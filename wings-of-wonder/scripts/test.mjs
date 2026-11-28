@@ -1194,8 +1194,8 @@ vm.runInContext(`
  const role0=cloudPortalSlots[0][0];if(Math.abs(cloudBattle.dur-CLOUD_FIGHT[role0]*1000)>1)throw Error('A full fight lasts CLOUD_FIGHT[role]');
  go('home');cloudPill();if(!cloudBattle||cloudBattle.done)throw Error('The fight keeps running on other screens');
  cloudBattle.start-=cloudBattle.dur+10;cloudFightTick();if(!cloudBattle.done||cloudDamage(idx,0)<cloudEnemyHealth[role0]||!(WonderGear.cloudState(S).carnage>0))throw Error('Fight settles in the background');
- cloudBattle.doneAt-=CLOUD_LOOT_MS+10;cloudFightTick();if(cloudAutoNext&&(!cloudBattle||cloudBattle.slot===0))throw Error('Auto next rides on');
- const b=cloudBattle;b.start=Date.now()-b.dur/2;cloudFightStop(true);if(cloudBattle||!(cloudDamage(idx,b.slot)>0))throw Error('Stop keeps the damage');if(!valid(S))throw Error('valid after cloud fights');}
+ cloudBattle.doneAt-=CLOUD_LOOT_MS+10;cloudFightTick();if(cloudBattle)throw Error('No auto next: the fight ends after the win, she picks the next defender');
+ go('cloudWar');cloudStrike(idx,1);const b=cloudBattle;b.start=Date.now()-b.dur/2;cloudFightStop(true);if(cloudBattle||!(cloudDamage(idx,b.slot)>0))throw Error('Stop keeps the damage');if(!valid(S))throw Error('valid after cloud fights');}
 `,context);
 console.log('PASS: Cloud War timed fights: view, background settle, pill, auto next, stop keeps damage.');
 

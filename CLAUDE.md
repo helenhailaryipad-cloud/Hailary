@@ -1609,6 +1609,8 @@ territory windows with ten defenders and the fight; defenders never came back an
   animated (54 of them).
   Ground shadows fade with their figure (`cloudArenaFloor(ctx,heroA,foeA)`: no shadow under a defeated boss), and while she
   rides to the next defender the standing Reina, her pets and her shadow are hidden (user: "why two Reinas").
+- No Auto next (2026-11-28, user: "no auto hop from boss to boss, I choose myself"): `cloudAutoNext` is false and its toggle
+  is gone; after a win (loot shown) the fight returns to the city window, where she picks the next defender.
 - Not done: Cloud Hunt, buying extra Carnage, Bizarre Lands, other players' damage shares on the boss bar.
 
 ## Social room: chat, friends, mail (2026-11-21)

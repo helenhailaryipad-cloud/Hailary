@@ -2030,7 +2030,9 @@ function cloudArenaFloor(ctx,heroA=1,foeA=1){
  }
  ctx.restore();
 }
-let cloudMapOffset=[0,0],cloudAutoNext=true,cloudHallTab='Boss';
+// No automatic jump to the next defender (user: "no auto hop from boss to boss in Cloud War, I choose myself"):
+// after a win the fight returns to the city window, where she picks the next one.
+let cloudMapOffset=[0,0],cloudAutoNext=false,cloudHallTab='Boss';
 const cloudRideMs=1900;
 // The hall of a city: who is left, who is back by the round's end, which faction beat whom; tap a row to fight it.
 function cloudBossName(slot){const art=cloudPortalSlots[slot][3],same=cloudPortalSlots.slice(0,slot).filter(x=>x[3]===art).length;return (WonderGear.tierGuardians.find(g=>g.id==='guardian-t'+art)?.name||'Defender')+(same?' II':'')}
@@ -2118,7 +2120,7 @@ function cloudBattleView(){
  const {index,slot,role}=b,place=cloudTerritories()[index],art=cloudPortalSlots[slot][3],gen=++cloudViewGen,mapOffset=cloudMapOffset;
  $('#modal').close();cloudPill();
  const body=$('#main'),maxHp=role==='Boss'?3000000:role==='Elite'?2100000:1500000;
- body.innerHTML=`<section class="cloud-encounter cf2" style="${cloudArenaStyle(slot)}"><div class="cf-top"><button data-back data-exit aria-label="Leave · keeps fighting">‹</button><h2>${place.name} · ${cloudBossName(slot)}</h2><span class="cf-clock">⏱ <b data-clock></b></span></div><div class="cloud-battlefield"><canvas width="1280" height="840" aria-label="Reina fighting the ${role}"></canvas><label class="cf-hp role-${role.toLowerCase()}"><i>${role==='Boss'?'Golden Boss':role}</i><progress max="1000" value="1000"></progress><b data-enemy-hp></b></label><p data-status class="cf-status">Auto-fighting</p></div><div class="cloud-hall-buttons"><button class="cf-burst" data-burst>${denPlain}Celestial Arrow</button><button class="cloud-auto" aria-pressed="${cloudAutoNext}" onclick="cloudAutoNext=!cloudAutoNext;this.setAttribute('aria-pressed',cloudAutoNext);if(cloudBattle&&cloudBattle.done&&!cloudAutoNext)cloudBattle.next=-1">${denPlain}<span class="cf-tick"></span>Auto next</button><button class="cf-stop" data-stop>${denPlain}Stop</button></div>${cloudHall(index,slot)}</section>`;
+ body.innerHTML=`<section class="cloud-encounter cf2" style="${cloudArenaStyle(slot)}"><div class="cf-top"><button data-back data-exit aria-label="Leave · keeps fighting">‹</button><h2>${place.name} · ${cloudBossName(slot)}</h2><span class="cf-clock">⏱ <b data-clock></b></span></div><div class="cloud-battlefield"><canvas width="1280" height="840" aria-label="Reina fighting the ${role}"></canvas><label class="cf-hp role-${role.toLowerCase()}"><i>${role==='Boss'?'Golden Boss':role}</i><progress max="1000" value="1000"></progress><b data-enemy-hp></b></label><p data-status class="cf-status">Auto-fighting</p></div><div class="cloud-hall-buttons"><button class="cf-burst" data-burst>${denPlain}Celestial Arrow</button><button class="cf-stop" data-stop>${denPlain}Stop</button></div>${cloudHall(index,slot)}</section>`;
  if(typeof body.querySelector!=='function')return;   // test page without a DOM: the fight still runs on the clock
  const canvas=body.querySelector('canvas'),ctx=canvas.getContext('2d'),burst=body.querySelector('[data-burst]'),bar=body.querySelector('progress'),number=body.querySelector('[data-enemy-hp]'),clock=body.querySelector('[data-clock]'),status=body.querySelector('[data-status]');
  const pets=(WonderGear.petTeam(S)||[]).slice(0,3).filter(Boolean).map((id,i)=>({id,i,next:.8+i*.7,kick:0}));
