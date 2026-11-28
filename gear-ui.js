@@ -1231,13 +1231,18 @@ const petRarity={Common:['Common','c'],Rare:['Rare','r'],Epic:['Epic','e'],'Supe
 const denPlain='<svg class="den-x" width="0" height="0" aria-hidden="true"></svg>';
 function petPicture(p){return p.portrait||artPath(p.id)}
 function petStarCount(id){return id==='d1'?S.emberStars||0:S.petStars?.[id]||0}
+// Pet strips in order (user: "if the pets are locked they should go in order, not mixed"): her pets first (deployed,
+// then the strongest rarity first), then the locked ones from Common up to Legendary, most shards first.
+const PET_RANK=['Common','Rare','Epic','Super Rare','Legendary'];
+function petOrder(list){const team=WonderGear.petTeam(S),r=p=>PET_RANK.indexOf(p.rarity),sh=p=>WonderGear.petShards?.(S,p.id)||0;
+ return list.map((p,i)=>({p,i,own:S.owned.includes(p.id),dep:team.includes(p.id)})).sort((a,b)=>b.own-a.own||(a.own?b.dep-a.dep||r(b.p)-r(a.p):r(a.p)-r(b.p)||sh(b.p)-sh(a.p))||a.i-b.i).map(x=>x.p)}
 function petCard(id,click,label,selected=false){
  if(!id)return '<button class="den-card den-empty" onclick="'+click+'" aria-label="'+label+'">'+denPlain+'<i>+</i><small>'+label+'</small></button>';
  const p=item(id),[tag,key]=petRarity[p.rarity]||[p.rarity,'r'],stars=petStarCount(id);
  return '<button class="den-card den-'+key+(S.owned.includes(id)?'':' den-locked')+'" aria-pressed="'+selected+'" aria-label="'+esc(p.name)+', '+p.rarity+', '+label+'" onclick="'+click+'"><em>'+tag+'</em>'+(S.owned.includes(id)?'':'<i class="den-lockchip" aria-hidden="true">🔒</i>')+'<img src="'+petPicture(p)+'" alt="" draggable="false"><span class="den-stars">'+'★'.repeat(stars)+'</span><b>'+esc(p.name)+'</b><small>'+label+'</small></button>';
 }
 function pickPet(slot){
- const team=WonderGear.petTeam(S),owned=ITEMS.filter(p=>p.type==='dragon'&&S.owned.includes(p.id));
+ const team=WonderGear.petTeam(S),owned=petOrder(ITEMS.filter(p=>p.type==='dragon'&&S.owned.includes(p.id)));
  popup('<h2>'+ (slot<3?'Primary Pet':'Pet Assist')+'</h2><div class="den-picker">'+owned.map(p=>petCard(p.id,"assignPet("+slot+",'"+p.id+"')",team.includes(p.id)?'Deployed':'Select',team[slot]===p.id)).join('')+'</div>'+(slot&&team[slot]?'<button onclick="assignPet('+slot+',null)">'+denPlain+'Remove</button>':''));
 }
 // Assist pages and the Synthesize room.
@@ -1297,7 +1302,7 @@ function forgePetBadge(){
 }
 function cityPet(){
  petArtVars();
- const rules=WonderGear,team=rules.petTeam(S),pets=ITEMS.filter(p=>p.type==='dragon');
+ const rules=WonderGear,team=rules.petTeam(S),pets=petOrder(ITEMS.filter(p=>p.type==='dragon'));
  if(!petFocus||petPage==='Formation'&&!team.slice(0,3).includes(petFocus))petFocus=S.dragon;
  if(petPage==='Badge'&&emblemFilter!=='All'&&item(petFocus).rarity!==emblemFilter)petFocus=pets.find(p=>p.rarity===emblemFilter)?.id||S.dragon;
  const p=item(petFocus),owned=S.owned.includes(p.id),lv=rules.petLevel(S,p.id),atk=rules.petAttack(S,p.id),rank=rules.badgeRank(S,p.id),stars=petStarCount(p.id);
