@@ -12063,3 +12063,21 @@ html body #stage .city-hud .city-skills button:last-child{grid-column:auto}
 .city-hud .city-hero .hl-spark.big{width:2.2%}
 .city-hud .city-hero .hl-spark.big::after{inset:-90%;opacity:.6}
 @keyframes bow-spark{0%{opacity:0;transform:translate(0,0) scale(.5)}20%{opacity:.9;transform:translate(0,-6px) scale(1)}100%{opacity:0;transform:translate(8px,-60px) scale(.4)}}
+
+/* Iridescent shimmer along the bow (2026-11-28, user: "some animated shimmer"): two slanted bands run down the bow
+   (masked to its shape by .hl-sweep), white core with the bow's colour, pink and cyan fringes; the second band is
+   fainter and later. Only the bow shimmers, never buttons (see "No button shimmer"). */
+.city-hud .city-hero .hl-sweep{mix-blend-mode:normal}
+.city-hud .city-hero .hl-sweep::before,.city-hud .city-hero .hl-sweep::after{content:"";position:absolute;left:-30%;right:-30%;top:-45%;height:45%;
+ background:linear-gradient(162deg,transparent 22%,color-mix(in srgb,var(--bow-glow) 55%,transparent) 36%,#ffffffee 46%,#ffd8f6cc 51%,#bff3ffcc 56%,color-mix(in srgb,var(--bow-glow) 45%,transparent) 64%,transparent 78%);
+ animation:bow-iris 3.4s cubic-bezier(.45,.05,.55,.95) infinite}
+.city-hud .city-hero .hl-sweep::after{opacity:.55;animation-delay:1.25s}
+@keyframes bow-iris{0%{transform:translateY(0)}62%,100%{transform:translateY(330%)}}
+@media (prefers-reduced-motion:reduce){.city-hud .city-hero .hl-sweep::before,.city-hud .city-hero .hl-sweep::after{animation:none;opacity:0}}
+/* ...and a slow colour play over the whole bow, always moving (pink, cyan, gold drifting across it), so it never sits still. */
+.city-hud .city-hero .hl-sweep{background:linear-gradient(125deg,#ff9fe633 0%,#9fefff40 18%,#fff3a033 34%,#c9a8ff3a 50%,#ff9fe633 66%,#9fefff40 84%,#fff3a033 100%);
+ background-size:100% 300%;animation:hero-breathe 3.6s ease-in-out infinite,bow-iris-flow 6s linear infinite}
+.city-hud .city-hero .hl-sweep::before,.city-hud .city-hero .hl-sweep::after{animation-duration:2.6s;height:55%;top:-55%}
+.city-hud .city-hero .hl-sweep::after{animation-delay:1.3s}
+@keyframes bow-iris{0%{transform:translateY(0)}85%,100%{transform:translateY(300%)}}
+@keyframes bow-iris-flow{0%{background-position:0 0}100%{background-position:0 300%}}
