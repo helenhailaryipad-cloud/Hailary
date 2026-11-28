@@ -11978,3 +11978,21 @@ body[data-playing] #main .crawl-actions button.auto-toggle{min-width:62px;min-he
 body[data-playing] #main .crawl-actions button.auto-toggle[aria-pressed=true]{background:linear-gradient(#d9ffd0,#8fdc86)!important;color:#173d14!important;border-color:#5cae52!important;box-shadow:0 0 10px #7dff7a88,0 2px 6px #0003!important}
 body[data-playing] #main .crawl-actions .auto-dot{width:9px;height:9px;border-radius:50%;background:#c9b48a}
 body[data-playing] #main .crawl-actions button.auto-toggle[aria-pressed=true] .auto-dot{background:#2fbf3a;box-shadow:0 0 6px #4cff5a}
+
+/* Garden, Challenge and Mini Games: one even column of equal icons (user: "about the same size and visibility"). */
+html body #stage .city-hud :is(button.city-garden,button.city-reward,button.city-minigames.corner){position:absolute!important;left:.5%!important;top:auto!important;
+ width:15%!important;height:9.6%!important;display:grid!important;grid-template-rows:minmax(0,1fr) auto!important;justify-items:center!important;align-items:end!important;
+ padding:0!important;margin:0!important;border:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important;z-index:3}
+html body #stage .city-hud button.city-garden{bottom:23%!important}
+html body #stage .city-hud button.city-reward{bottom:12.6%!important}
+html body #stage .city-hud button.city-minigames.corner{bottom:2.2%!important}
+html body #stage .city-hud :is(button.city-garden,button.city-reward)>img,
+html body #stage .city-hud button.city-minigames.corner .city-glyph{position:static!important;width:auto!important;height:100%!important;max-width:100%!important;max-height:100%!important;min-height:0;transform:none!important;margin:0!important}
+html body #stage .city-hud :is(button.city-garden,button.city-reward)>img,
+html body #stage .city-hud button.city-minigames.corner .city-glyph img{object-fit:contain!important;filter:drop-shadow(0 3px 4px #0005)!important}
+html body #stage .city-hud button.city-minigames.corner .city-glyph{display:grid;place-items:end center;width:100%!important;overflow:visible}
+html body #stage .city-hud button.city-minigames.corner .city-glyph img{height:100%!important;width:auto!important;max-width:100%!important}
+html body #stage .city-hud :is(button.city-garden small,button.city-reward small,button.city-minigames.corner .city-caption){margin:0!important;
+ font:900 clamp(11px,2.4vw,17px)/1.1 Arial,sans-serif!important;color:#fff!important;white-space:nowrap;
+ text-shadow:0 1px 2px #2a3a20,0 0 3px #2a3a20,0 0 1px #000!important}
+html body #stage .city-hud button.city-minigames.corner .city-glyph img{width:auto!important;height:100%!important;aspect-ratio:1;max-height:100%!important;min-height:0!important}
