@@ -14,7 +14,8 @@ const MatDun = {
     { id: 'tail', comp: 'tail', mat: 'matTail', name: 'Plume Dungeon', what: 'Tail', open: [45, 70, 100, 130] }
   ],
   diffs: ['Hard', 'Elite', 'Nightmare', 'Hell'],
-  free: 2, buyMax: 3, buyPrice: 30,          // attempts a UTC day, extra attempts a day, prisms each
+  free: 2, buyMax: 3, buyBase: 1, buyPrice: 30, // attempts a UTC day; extra attempts a day: 1 + SVIP perk `matBuy` (max 3); prisms each
+  maxBuy(s) { return Math.min(this.buyMax, this.buyBase + (typeof Patron !== 'undefined' ? Patron.perk(s, 'matBuy') : 0)); },
   doublePrice: 500,                           // Moon Pearls for a Double Sweep (x3)
   sweepMul: 2, doubleMul: 3,
   starAt: [1, 1.25, 1.6],                     // power / need for 1, 2, 3 stars
@@ -33,7 +34,7 @@ const MatDun = {
   unlocked(id, diff, lv) { return lv >= this.get(id).open[diff]; },
   starsFor(power, need) { let n = 0; for (const k of this.starAt) if (power >= need * k) n++; return n; },
   buy(s, id, now) {
-    const v = this.state(s, now); if ((v.bought[id] || 0) >= this.buyMax || (s.scales || 0) < this.buyPrice) return false;
+    const v = this.state(s, now); if ((v.bought[id] || 0) >= this.maxBuy(s) || (s.scales || 0) < this.buyPrice) return false;
     s.scales -= this.buyPrice; v.bought[id] = (v.bought[id] || 0) + 1; return true;
   },
   pay(s, id, diff, mul) {
@@ -57,12 +58,27 @@ const MatDun = {
     const v = this.state(s, now); s.pearls -= this.doublePrice; v.used[id] = (v.used[id] || 0) + 1;
     return { win: true, sweep: true, stars: 3, ...this.pay(s, id, diff, this.doubleMul) };
   },
-  // Auto Sweep: every dungeon's best 3-star difficulty, all attempts left, 2x each.
-  autoSweep(s, lv, now) {
-    const out = [];
+  best(s, id, lv) { for (let i = 3; i >= 0; i--) if (this.stars(s, id, i) >= 3 && this.unlocked(id, i, lv)) return i; return -1; },
+  // Auto Sweep (Daily -> Auto Sweep and the Material room): every dungeon's best 3-star difficulty, all attempts left;
+  // `buy` also buys the extra attempts the day allows (prisms), `double` turns sweeps into Double Sweeps while the
+  // Moon Pearls last. `plan` counts the same without changing the save.
+  plan(s, lv, now, opt = {}) {
+    let prisms = s.scales || 0, pearls = s.pearls || 0; const out = [];
     for (const d of this.list) {
-      let best = -1; for (let i = 3; i >= 0; i--) if (this.stars(s, d.id, i) >= 3 && this.unlocked(d.id, i, lv)) { best = i; break; }
-      while (best >= 0 && this.left(s, d.id, now) > 0) out.push({ id: d.id, ...this.raid(s, d.id, best, 0, lv, now) });
+      const best = this.best(s, d.id, lv); if (best < 0) continue;
+      let left = this.left(s, d.id, now), buys = 0;
+      if (opt.buy) { const v = this.state(s, now); while ((v.bought[d.id] || 0) + buys < this.maxBuy(s) && prisms >= this.buyPrice) { prisms -= this.buyPrice; buys++; } }
+      let doubles = 0; const runs = Math.max(0, left + buys);
+      if (opt.double) while (doubles < runs && pearls >= this.doublePrice) { pearls -= this.doublePrice; doubles++; }
+      if (runs) out.push({ id: d.id, diff: best, runs, buys, doubles });
+    }
+    return { rows: out, prisms: (s.scales || 0) - prisms, pearls: (s.pearls || 0) - pearls, runs: out.reduce((a, r) => a + r.runs, 0) };
+  },
+  autoSweep(s, lv, now, opt = {}) {
+    const out = [];
+    for (const r of this.plan(s, lv, now, opt).rows) {
+      for (let k = 0; k < r.buys; k++) this.buy(s, r.id, now);
+      for (let k = 0; k < r.runs; k++) { const x = k < r.doubles ? this.double(s, r.id, r.diff, lv, now) : this.raid(s, r.id, r.diff, 0, lv, now); if (x) out.push({ id: r.id, ...x }); }
     }
     return out;
   },
@@ -71,7 +87,7 @@ const MatDun = {
     if (v === undefined) return true;
     if (!v || typeof v !== 'object' || Array.isArray(v) || typeof v.day !== 'string') return false;
     const ids = new Set(this.list.map(d => d.id)), num = (o, max) => o === undefined || (o && typeof o === 'object' && !Array.isArray(o) && Object.entries(o).every(([k, n]) => ids.has(k) && Number.isInteger(n) && n >= 0 && n <= max));
-    return num(v.used, 99) && num(v.bought, this.buyMax) && (v.stars === undefined || (v.stars && typeof v.stars === 'object' && Object.entries(v.stars).every(([k, a]) => ids.has(k) && Array.isArray(a) && a.length === 4 && a.every(n => Number.isInteger(n) && n >= 0 && n <= 3))));
+    return num(v.used, 99) && num(v.bought, this.buyMax) && (v.opt === undefined || (v.opt && typeof v.opt === 'object' && Object.values(v.opt).every(x => typeof x === 'boolean'))) && (v.stars === undefined || (v.stars && typeof v.stars === 'object' && Object.entries(v.stars).every(([k, a]) => ids.has(k) && Array.isArray(a) && a.length === 4 && a.every(n => Number.isInteger(n) && n >= 0 && n <= 3))));
   }
 };
 if (typeof globalThis !== 'undefined') globalThis.MatDun = MatDun;
@@ -105,7 +121,7 @@ function matDunRoom(tabs) {
     <div class="md-act"><button class="md-auto" onclick="matAuto()">${denPlain}<i>⟳</i><small>Auto Sweep</small></button>
       <div class="md-go"><button class="md-raid" ${open ? '' : 'disabled'} onclick="matRaid()">${denPlain}${three ? '<em>2×</em>' : ''}Dungeon Raid</button><small>${left > 0 ? 'Free' : 'No attempts'}</small></div>
       <div class="md-go"><button class="md-raid dbl" ${three && open ? '' : 'disabled'} onclick="matDouble()">${denPlain}<em>3×</em>Double Sweep</button><small>${typeof pearlIcon === 'function' ? pearlIcon() : ''}${fmt(MatDun.doublePrice)}</small></div>
-      <div class="md-att"><small>Attempts</small><b class="${left > 0 ? '' : 'no'}">${Math.max(0, left)}/${MatDun.free + (v.bought[d.id] || 0)}</b><button onclick="matBuyPop()">${denPlain}+</button><small>Extra ${v.bought[d.id] || 0}/${MatDun.buyMax}</small></div></div>
+      <div class="md-att"><small>Attempts</small><b class="${left > 0 ? '' : 'no'}">${Math.max(0, left)}/${MatDun.free + (v.bought[d.id] || 0)}</b><button onclick="matBuyPop()">${denPlain}+</button><small>Extra ${v.bought[d.id] || 0}/${MatDun.maxBuy(S)}</small></div></div>
     <div class="md-strip">${strip}</div>${tabs}</div>`;
 }
 function matShow(title, res, d) {
@@ -129,19 +145,28 @@ function matDouble() {
   const res = MatDun.double(S, d.id, matDiff, level()); if (!res) return;
   save(); cityGameplay(); matShow('Double Sweep!', res, d);
 }
-function matAuto() {
-  const all = MatDun.autoSweep(S, level());
+// Auto Sweep lives in Daily -> Auto Sweep (user photo); the Material room's button opens it.
+function matAuto() { mustTab = 'sweep'; go('mustdo'); }
+function matSweepShow(all) {
   if (!all.length) return toast('Clear a difficulty with 3 stars first: Auto Sweep then uses all attempts left');
   const sum = {}; let gold = 0, exp1 = 0;
   for (const r of all) { sum[r.mat] = (sum[r.mat] || 0) + r.n; gold += r.gold; exp1 += r.exp1; }
-  save(); cityGameplay();
   resultShow({ win: true, title: 'Auto Sweep', kicker: all.length + ' sweeps', stars: null,
     body: `<div class="bag-gains">${Object.entries(sum).map(([id, n]) => bagGain({ kind: 'item', id, n })).join('')}${bagGain({ kind: 'gold', n: gold })}${bagGain({ kind: 'item', id: 'exp1', n: exp1 })}</div>`,
     buttons: [['OK', 'gold', 'resultClose()']] });
 }
-function matBuyPop() {
-  const d = MatDun.get(matPick), v = MatDun.state(S), b = v.bought[d.id] || 0;
-  popup(`<div class="md-pop"><h2>Extra attempts</h2><p>${d.name}: ${Math.max(0, MatDun.left(S, d.id))} left today. Buy up to ${MatDun.buyMax} more a day (${b}/${MatDun.buyMax} bought).</p>
-    <div class="den-actions"><button class="den-gold" ${b >= MatDun.buyMax || (S.scales || 0) < MatDun.buyPrice ? 'disabled' : ''} onclick="matBuy()">${denPlain}+1 · ${MatDun.buyPrice} prisms</button></div></div>`);
+// Number of purchases (user photo): stepper, what her SVIP level allows today, and the next SVIP level that allows more.
+let matBuyN = 1, matBuyId = '';
+function matBuyPop(id = matPick) {
+  matBuyId = id;
+  const d = MatDun.get(id), v = MatDun.state(S), b = v.bought[d.id] || 0, max = MatDun.maxBuy(S), room = Math.max(0, max - b);
+  matBuyN = Math.max(room ? 1 : 0, Math.min(matBuyN, room));
+  const lv = typeof Patron !== 'undefined' ? Patron.level(S) : 0;
+  let nx = -1; if (typeof Patron !== 'undefined') for (let k = lv + 1; k <= 10; k++) if (Math.min(MatDun.buyMax, MatDun.buyBase + Patron.perks.matBuy.v[k]) > max) { nx = k; break; }
+  const crown = (n, txt, cls) => `<div class="mb-lv ${cls}"><span>👑<b>SVIP ${n}</b></span><small>${txt}</small></div>`;
+  popup(`<div class="md-pop mb-pop"><h2>Number of purchases</h2><p>Spend <b>${fmt(matBuyN * MatDun.buyPrice)}</b> prisms to buy <b>${matBuyN}</b> ${esc(d.name)} attempt${matBuyN === 1 ? '' : 's'}?</p>
+    <div class="mb-row">${crown(lv, `Can buy <b>${b}/${max}</b> a day`, 'now')}${nx > 0 ? `<i>➜</i>${crown(nx, `Can buy <b>${Math.min(MatDun.buyMax, MatDun.buyBase + Patron.perks.matBuy.v[nx])}</b> a day`, 'next')}` : ''}</div>
+    <div class="mb-step"><button onclick="matBuyN=Math.max(1,matBuyN-1);matBuyPop(matBuyId)">${denPlain}−</button><b>${matBuyN}</b><button onclick="matBuyN++;matBuyPop(matBuyId)">${denPlain}+</button></div>
+    <div class="den-actions"><button class="den-gold" onclick="$('#modal').close();go('patron')">${denPlain}Upgrade SVIP</button><button class="den-gold" ${!room || (S.scales || 0) < matBuyN * MatDun.buyPrice ? 'disabled' : ''} onclick="matBuy()">${denPlain}Buy Now</button></div></div>`);
 }
-function matBuy() { if (!MatDun.buy(S, matPick)) return toast('Not enough prisms or no extra attempts left today'); save(); $('#modal').close(); cityGameplay(); }
+function matBuy() { let n = 0; for (let k = 0; k < matBuyN; k++) if (MatDun.buy(S, matBuyId)) n++; if (!n) return toast('Not enough prisms or no purchases left today'); save(); $('#modal').close(); toast('+' + n + ' attempt' + (n === 1 ? '' : 's')); render(); }
