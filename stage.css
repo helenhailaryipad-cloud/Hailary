@@ -12055,3 +12055,11 @@ html body #stage .city-hud .city-skills button:last-child{grid-column:auto}
 .den-shardbar b{color:#5a2ca8}
 .bag-tile .bag-shard{filter:saturate(1.1)}
 .bag-tile .bag-shard-gem{position:absolute;right:6%;top:6%;font-style:normal;font-size:14px;color:#9fdcff;text-shadow:0 0 4px #2a5bd8,0 0 1px #fff}
+
+/* Softer bow glow (2026-11-28, user: "a slightly strange glow"): the halo is a real blur now, drawn behind her body,
+   and the sparks are small twinkles instead of big balls. */
+@keyframes bow-glow{0%,100%{opacity:.55}50%{opacity:.95}}
+.city-hud .city-hero .hl-spark{width:1.5%;box-shadow:0 0 3px 1px var(--bow-glow);background:radial-gradient(#fff 0,#fff 30%,var(--bow-glow) 60%,transparent 75%)}
+.city-hud .city-hero .hl-spark.big{width:2.2%}
+.city-hud .city-hero .hl-spark.big::after{inset:-90%;opacity:.6}
+@keyframes bow-spark{0%{opacity:0;transform:translate(0,0) scale(.5)}20%{opacity:.9;transform:translate(0,-6px) scale(1)}100%{opacity:0;transform:translate(8px,-60px) scale(.4)}}
