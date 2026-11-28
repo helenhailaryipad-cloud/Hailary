@@ -1,205 +1,262 @@
 'use strict';
-// Sky Arena (user 2026-11-28: "Gameplay is the section where upgrade materials are given; the arena is here too").
-// A ranking ladder in Gameplay -> Arena: 2,000 simulated AI adventurers (labelled AI), Reina challenges one of three
-// rivals above her, a won fight takes the rival's place, every fight pays Arena Coins, the rank she holds when the UTC
-// day turns pays a daily reward, the Arena Shop sells companion materials and items for coins (weekly limits).
-// The field is fixed to her power when she first enters (`base`), like the Pet Siege defenders. Rules first, UI below
-// LADDER_UI. All numbers are placeholders.
+// Sky Arena (user 2026-11-28: "Gameplay is where upgrade materials are given; the arena is here too", then five photos
+// of the reference's Arena: three rivals standing on the arena floor with name, crown points, Easy tag and power; Ranking
+// Reward / Honor / Competition Ranking; Your Power, Challenge Record, My Ranking + points; Refresh / Challenge;
+// "Challenge restores in", Attempts +; a points ranking with medals and likes; Ranking Reward settled at 22:00 every day
+// (honor + blue diamonds = our Moon Pearls); an Honor Shop restocked every day at 00:00). Own names, art and wording.
+// 2,000 simulated AI adventurers (labelled AI), ranked by Arena Points (crowns). Rules first, UI below LADDER_UI.
+// All numbers are placeholders.
 const Ladder = {
-  size: 2000,
-  free: 5, buyMax: 5, buyPrice: 20,            // challenges a UTC day, extra a day, prisms each
-  coinsWin: 30, coinsLoss: 10,
-  names: ['Lyra', 'Kaelen', 'Mirabel', 'Thorne', 'Seraphine', 'Orrin', 'Elowen', 'Bram', 'Isolde', 'Fennick', 'Rowan',
-    'Calla', 'Darian', 'Nimue', 'Perrin', 'Sylva', 'Tobiah', 'Wren', 'Aldric', 'Junie', 'Corwin', 'Maelis', 'Hollis',
-    'Aveline', 'Galen', 'Ilsa', 'Juno', 'Lorcan', 'Niamh', 'Sela'],
-  titles: ['Swift', 'Brave', 'Silver', 'Starlit', 'Gale', 'Ember', 'Frost', 'Moon', 'Sun', 'Thorn', 'Storm', 'Dawn'],
-  // Daily reward by the rank held when the UTC day turns: [last rank of the bracket, prisms, coins, bag items].
-  daily: [[1, 200, 500, { chest3: 1 }], [3, 150, 400, { chest3: 1 }], [10, 100, 300, { chest2: 2 }], [50, 60, 200, { chest2: 1 }],
-    [200, 40, 150, { chest1: 2 }], [1000, 20, 100, { chest1: 1 }], [2000, 10, 50, {}]],
-  // Arena Shop: [bag item, coins, a week].
-  shop: [['matMount', 40, 10], ['matElf', 40, 10], ['matCloak', 40, 10], ['matBack', 40, 10], ['matFootprint', 40, 10],
-    ['matTail', 40, 10], ['awakenCore', 100, 5], ['shardbag', 80, 5], ['wish', 120, 5], ['gembox', 150, 3], ['chest2', 200, 3], ['petegg', 400, 1]],
+  size: 2000, startPts: 1000,
+  max: 5, regenMs: 2 * 3600e3,                 // stored challenges, one comes back every 2 h
+  buyMax: 5, buyPrice: 20,                     // extra challenges a UTC day, prisms each
+  honorWin: 60, honorLoss: 20,
+  settleHour: 22,                              // ranking reward settles at 22:00 UTC
+  likeMax: 10, likeGold: 100,
+  men: ['Kaelen', 'Thorne', 'Orrin', 'Bram', 'Fennick', 'Rowan', 'Darian', 'Perrin', 'Tobiah', 'Aldric', 'Corwin', 'Hollis', 'Galen', 'Lorcan', 'Caspian', 'Evander'],
+  women: ['Lyra', 'Mirabel', 'Seraphine', 'Elowen', 'Isolde', 'Calla', 'Nimue', 'Sylva', 'Wren', 'Junie', 'Maelis', 'Aveline', 'Ilsa', 'Juno', 'Niamh', 'Sela'],
+  // Fighter pictures 1-8 (`arena-fig-<n>`): odd numbers are men, even numbers women.
+  figs: 8,
+  // Ranking Reward (photo): [last rank, honor, Moon Pearls].
+  daily: [[1, 20000, 5000], [5, 16000, 4000], [10, 12000, 3000], [20, 10000, 2500], [50, 8000, 2000], [100, 6000, 1500],
+    [200, 4000, 1000], [500, 3000, 800], [Infinity, 2000, 600]],
+  // Honor Shop, restocked every day at 00:00 UTC: [id, honor, a day]; id 'pearls:<n>' pays Moon Pearls.
+  shop: [['matMount', 1000, 6], ['matElf', 1000, 6], ['sealbag', 600, 9], ['awakenCore', 1000, 2], ['matCloak', 1000, 3],
+    ['matBack', 1000, 3], ['matFootprint', 1000, 3], ['matTail', 1000, 3], ['chest3', 20000, 1], ['petegg', 20000, 1], ['pearls:5000', 30000, 1]],
   logMax: 20,
   day(now = Date.now()) { return new Date(now).toISOString().slice(0, 10); },
-  week(now = Date.now()) { const d = new Date(now); d.setUTCHours(0, 0, 0, 0); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); return d.toISOString().slice(0, 10); },
+  period(now = Date.now()) { return this.day(now - this.settleHour * 3600e3); },
+  nextSettle(now = Date.now()) { const d = new Date(now); d.setUTCHours(this.settleHour, 0, 0, 0); if (d.getTime() <= now) d.setUTCDate(d.getUTCDate() + 1); return d.getTime(); },
   rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; },
-  // The AI at a rank (rank 1 is the strongest).
-  ai(base, rank) {
-    const r = this.rng(rank * 7919 + 17), n = this.names[Math.floor(r() * this.names.length)], t = this.titles[Math.floor(r() * this.titles.length)];
-    const k = (this.size - rank) / (this.size - 1), power = Math.round(base * (.5 + 3.5 * k ** 3) * (.97 + r() * .06));
-    return { rank, name: t + ' ' + n, power, level: Math.max(1, Math.round(10 + 140 * k ** 2 + r() * 6)), face: Math.floor(r() * 7) + 1, server: 1 + Math.floor(r() * 40), ai: true };
+  // AI number i (1 = the strongest) of the field; its shown place also depends on where Reina stands.
+  aiPts(i) { const k = (this.size - i) / (this.size - 1); return Math.round(800 + 8000 * k ** 2.2); },
+  ai(base, i) {
+    const r = this.rng(i * 7919 + 17), k = (this.size - i) / (this.size - 1), fig = 1 + Math.floor(r() * this.figs), list = fig % 2 ? this.men : this.women;
+    return { i, name: list[Math.floor(r() * list.length)] + (i % 3 ? '' : ' ' + 'ABCDEFGHJKLMNPRSTVW'[Math.floor(r() * 19)] + '.'),
+      pts: this.aiPts(i), power: Math.round(base * (.5 + 3.5 * k ** 3) * (.97 + r() * .06)), level: Math.max(1, Math.round(10 + 140 * k ** 2 + r() * 6)),
+      fig, likes: Math.round(4 + 160 * k ** 3 + r() * 12), ai: true };
   },
-  // State with the day's reset; `due` = the daily reward of a finished day (paid once by `roll`).
+  // Her place: one more than the AI with more points (AI with equal points stay ahead).
+  rankOf(pts) { let lo = 1, hi = this.size + 1; while (lo < hi) { const m = (lo + hi) >> 1; if (this.aiPts(m) >= pts) lo = m + 1; else hi = m; } return lo; },
+  shownRank(i, mine) { return i >= mine ? i + 1 : i; },
   state(s, now = Date.now()) {
     const v = s.arena && typeof s.arena === 'object' ? s.arena : {};
-    v.rank ??= this.size + 1; v.best ??= v.rank; v.coins ??= 0; v.used ??= 0; v.bought ??= 0; v.seed ??= 0; v.log ??= [];
-    v.shop ??= { week: this.week(now), b: {} };
-    if (v.shop.week !== this.week(now)) v.shop = { week: this.week(now), b: {} };
+    if (v.pts === undefined) {   // saves from the first Sky Arena build (rank swap, Arena Coins)
+      v.pts = this.startPts; v.honor = v.coins || 0;
+      for (const k of ['rank', 'best', 'coins', 'used', 'bought', 'day']) delete v[k];
+      if (v.shop && v.shop.week) delete v.shop;
+    }
+    v.honor ??= 0; v.seed ??= 0; v.log ??= []; v.att ??= this.max; v.at ??= now;
+    if (v.att < this.max) { const n = Math.floor((now - v.at) / this.regenMs); if (n > 0) { v.att = Math.min(this.max, v.att + n); v.at += n * this.regenMs; } }
+    if (v.att >= this.max) v.at = now;
+    const today = this.day(now);
+    if (v.bday !== today) { v.bday = today; v.bought = 0; }
+    if (!v.shop || v.shop.day !== today) v.shop = { day: today, b: {} };
+    if (!v.liked || v.liked.day !== today) v.liked = { day: today, ids: [] };
     s.arena = v; return v;
   },
+  // Sets the field's power scale once and pays the ranking reward of every 22:00 settlement that passed.
   roll(s, power, now = Date.now()) {
-    const v = this.state(s, now), today = this.day(now); let due = null;
+    const v = this.state(s, now), p = this.period(now); let due = null;
     if (!v.base) v.base = Math.max(1000, Math.round(power || 1000));
-    if (v.day !== today) {
-      if (v.day && v.rank <= this.size) { const b = this.bracket(v.rank); due = { day: v.day, rank: v.rank, prisms: b[1], coins: b[2], items: b[3] }; s.scales = (s.scales || 0) + b[1]; v.coins += b[2]; }
-      v.day = today; v.used = 0; v.bought = 0;
+    if (v.period !== p) {
+      if (v.period && v.in) { const rank = this.rankOf(v.pts), b = this.bracket(rank); due = { period: v.period, rank, honor: b[1], pearls: b[2] }; v.honor += b[1]; s.pearls = (s.pearls || 0) + b[2]; }
+      v.period = p;
     }
     return { v, due };
   },
-  bracket(rank) { return this.daily.find(b => rank <= b[0]) || this.daily[this.daily.length - 1]; },
-  left(s, now) { const v = this.state(s, now); return this.free + v.bought - v.used; },
-  // Three rivals above her: near, middle, far; Refresh draws another three.
+  bracket(rank) { return this.daily.find(b => rank <= b[0]); },
+  restoreIn(s, now = Date.now()) { const v = this.state(s, now); return v.att >= this.max ? 0 : v.at + this.regenMs - now; },
+  // Three rivals: two above her, one just below (at the top: the three below).
   rivals(s, now) {
-    const v = this.state(s, now), me = v.rank;
-    if (me <= 1) return [2, 3, 4].map(r => this.ai(v.base, r));
-    const gap = Math.max(1, Math.ceil(me * .03)), r = this.rng(v.seed * 31 + me), out = [];
-    for (const k of [1, 3, 6]) {
-      let rank = Math.max(1, me - Math.max(1, Math.round(gap * k * (.6 + r() * .8))));
-      while (out.includes(rank) && rank > 1) rank--;
-      if (!out.includes(rank) && rank < me) out.push(rank);
+    const v = this.state(s, now), me = this.rankOf(v.pts);
+    if (me <= 1) return [1, 2, 3].map(i => this.ai(v.base, i));
+    const gap = Math.max(1, Math.ceil(me * .025)), r = this.rng(v.seed * 31 + me), out = [];
+    for (const k of [-2.5, -1, 1]) {
+      let i = Math.min(this.size, Math.max(1, me + Math.round(gap * k * (.6 + r() * .8)) - (k > 0 ? 1 : 0)));
+      const used = () => out.includes(i) || out.some(j => this.ai(v.base, j).fig === this.ai(v.base, i).fig);
+      for (let t = 0; t < 12 && used(); t++) i = Math.min(this.size, Math.max(1, i + (k > 0 ? 1 : -1)));
+      while (out.includes(i)) i = i > 1 ? i - 1 : i + 1;
+      out.push(i);
     }
-    return out.sort((a, b) => b - a).map(x => this.ai(v.base, x));
+    return out.map(i => this.ai(v.base, i));
   },
   refresh(s, now) { this.state(s, now).seed++; },
   chance(power, foe) { return Math.max(.05, Math.min(.97, .5 + (power / foe - 1) * 1.5)); },
-  // A challenge: decided by power with a seeded roll; a win against a higher rank takes that rank.
-  fight(s, rank, power, now = Date.now()) {
-    const v = this.state(s, now);
-    if (this.left(s, now) < 1 || !this.rivals(s, now).some(f => f.rank === rank)) return null;
-    const foe = this.ai(v.base, rank), roll = this.rng(v.seed * 977 + v.used * 131 + rank + v.log.length * 7)();
-    const win = roll < this.chance(power, foe.power), from = v.rank;
-    v.used++;
-    let climb = 0;
-    if (win && rank < v.rank) { v.rank = rank; if (rank < v.best) { climb = Math.min(500, Math.ceil((Math.min(v.best, this.size + 1) - rank) / 4)); v.best = rank; s.scales = (s.scales || 0) + climb; } }
-    const coins = win ? this.coinsWin : this.coinsLoss; v.coins += coins;
-    if (win) v.seed++;
-    v.log.unshift({ t: now, foe: foe.name, rank, win, from, to: v.rank }); v.log.length = Math.min(v.log.length, this.logMax);
-    return { win, foe, from, to: v.rank, coins, climb };
+  gain(my, foe, win) { const d = foe - my; return win ? Math.max(5, Math.min(40, Math.round(20 + d / 20))) : -Math.max(4, Math.min(20, Math.round(12 - d / 40))); },
+  fight(s, i, power, now = Date.now()) {
+    const { v } = this.roll(s, power, now);
+    if (v.att < 1 || !this.rivals(s, now).some(f => f.i === i)) return null;
+    const foe = this.ai(v.base, i), roll = this.rng(v.seed * 977 + v.pts * 13 + i + v.log.length * 7)();
+    const win = roll < this.chance(power, foe.power), from = this.rankOf(v.pts), gain = this.gain(v.pts, foe.pts, win);
+    if (v.att >= this.max) v.at = now;
+    v.att--; v.in = true; v.pts = Math.max(0, v.pts + gain); v.seed++;
+    const honor = win ? this.honorWin : this.honorLoss; v.honor += honor;
+    const to = this.rankOf(v.pts);
+    v.log.unshift({ t: now, foe: foe.name, pts: foe.pts, win, gain, from, to }); v.log.length = Math.min(v.log.length, this.logMax);
+    return { win, foe, from, to, gain, pts: v.pts, honor };
   },
-  buy(s, now) { const v = this.state(s, now); if (v.bought >= this.buyMax || (s.scales || 0) < this.buyPrice) return false; s.scales -= this.buyPrice; v.bought++; return true; },
-  shopLeft(s, id, now) { const w = this.shop.find(x => x[0] === id); return w ? w[2] - (this.state(s, now).shop.b[id] || 0) : 0; },
+  buy(s, now) { const v = this.state(s, now); if (v.bought >= this.buyMax || (s.scales || 0) < this.buyPrice) return false; s.scales -= this.buyPrice; v.bought++; v.att++; return true; },
+  ware(id) { return this.shop.find(x => x[0] === id); },
+  shopLeft(s, id, now) { const w = this.ware(id); return w ? w[2] - (this.state(s, now).shop.b[id] || 0) : 0; },
   shopBuy(s, id, now) {
-    const w = this.shop.find(x => x[0] === id), v = this.state(s, now);
-    if (!w || this.shopLeft(s, id, now) < 1 || v.coins < w[1]) return false;
-    v.coins -= w[1]; v.shop.b[id] = (v.shop.b[id] || 0) + 1; WonderGear.bagAdd(s, id, 1); return true;
+    const w = this.ware(id), v = this.state(s, now);
+    if (!w || this.shopLeft(s, id, now) < 1 || v.honor < w[1]) return false;
+    v.honor -= w[1]; v.shop.b[id] = (v.shop.b[id] || 0) + 1;
+    if (id.startsWith('pearls:')) s.pearls = (s.pearls || 0) + Number(id.slice(7)); else WonderGear.bagAdd(s, id, 1);
+    return true;
   },
-  // The ranking around the top and her own place.
-  top(s, n = 50) { const v = this.state(s); const rows = []; for (let r = 1; rows.length < n && r <= this.size; r++) rows.push(r === v.rank ? { rank: r, me: true } : this.ai(v.base || 1000, r)); return rows; },
-  due(s, now) { return this.left(s, now) > 0; },
+  // Likes in the ranking: one per player a day, up to `likeMax`, each pays a little gold.
+  like(s, i, now) { const v = this.state(s, now); if (v.liked.ids.includes(i) || v.liked.ids.length >= this.likeMax) return false; v.liked.ids.push(i); s.gold = (s.gold || 0) + this.likeGold; return true; },
+  top(s, n = 50) {
+    const v = this.state(s), me = this.rankOf(v.pts), rows = [];
+    for (let k = 1; k <= Math.min(n, this.size + 1); k++) rows.push(k === me ? { me: true, rank: me, pts: v.pts } : { ...this.ai(v.base || 1000, k < me ? k : k - 1), rank: k });
+    return rows;
+  },
+  due(s, now) { return this.state(s, now).att > 0; },
   valid(v) {
     if (v === undefined) return true;
     if (!v || typeof v !== 'object' || Array.isArray(v)) return false;
-    const int = (n, lo, hi) => Number.isInteger(n) && n >= lo && n <= hi;
-    if (!int(v.rank, 1, this.size + 1) || !int(v.best, 1, this.size + 1) || v.best > v.rank) return false;
-    if (!int(v.coins, 0, 1e9) || !int(v.used, 0, 99) || !int(v.bought, 0, this.buyMax) || !int(v.seed, 0, 1e9)) return false;
-    if (v.base !== undefined && !int(v.base, 1, 1e12)) return false;
-    if (v.day !== undefined && typeof v.day !== 'string') return false;
-    if (!Array.isArray(v.log) || v.log.length > this.logMax) return false;
-    const ids = new Set(this.shop.map(x => x[0]));
-    return !!v.shop && typeof v.shop.week === 'string' && v.shop.b && typeof v.shop.b === 'object' && Object.entries(v.shop.b).every(([k, n]) => ids.has(k) && int(n, 0, 99));
+    const int = (n, lo, hi) => Number.isInteger(n) && n >= lo && n <= hi, opt = (n, lo, hi) => n === undefined || int(n, lo, hi);
+    if (!opt(v.pts, 0, 1e7) || !opt(v.honor, 0, 1e12) || !opt(v.att, 0, this.max + this.buyMax) || !opt(v.bought, 0, this.buyMax) || !opt(v.seed, 0, 1e9) || !opt(v.base, 1, 1e12)) return false;
+    if (!opt(v.rank, 1, this.size + 1) || !opt(v.best, 1, this.size + 1) || !opt(v.coins, 0, 1e9) || !opt(v.used, 0, 99)) return false;
+    if (v.at !== undefined && !Number.isFinite(v.at)) return false;
+    for (const k of ['day', 'bday', 'period']) if (v[k] !== undefined && typeof v[k] !== 'string') return false;
+    if (v.log !== undefined && (!Array.isArray(v.log) || v.log.length > this.logMax)) return false;
+    if (v.liked !== undefined && !(v.liked && typeof v.liked.day === 'string' && Array.isArray(v.liked.ids) && v.liked.ids.length <= this.likeMax && v.liked.ids.every(i => int(i, 1, this.size)))) return false;
+    if (v.shop === undefined) return true;
+    return !!v.shop && typeof (v.shop.day ?? v.shop.week) === 'string' && v.shop.b && typeof v.shop.b === 'object' && Object.values(v.shop.b).every(n => int(n, 0, 99));
   }
 };
 if (typeof globalThis !== 'undefined') globalThis.Ladder = Ladder;
 
 // LADDER_UI ---------------------------------------------------------------------------------------------------------
-let ladderBusy = false;
+let ladderBusy = false, ladderPick = 0, ladderPage = 'arena', ladderTimer = 0, ladderPending = null, ladderClock = 0;
 function ladderState() {
   const { v, due } = Ladder.roll(S, stats().power);
   if (due) {
-    const label = 'No.' + due.rank;
-    if (WonderGear.mailGift) WonderGear.mailGift(S, { title: 'Sky Arena: ' + label, from: 'Arena Herald', text: 'Your place in the Sky Arena when ' + due.day + ' ended: ' + label + '. ' + fmt(due.prisms) + ' prisms and ' + fmt(due.coins) + ' Arena Coins went straight to your wallet.', items: { ...due.items } });
+    if (WonderGear.mailGift) WonderGear.mailGift(S, { title: 'Sky Arena: No.' + fmt(due.rank), from: 'Arena Herald', text: 'The arena ranking was settled at 22:00 UTC. Your place: No.' + fmt(due.rank) + '. ' + fmt(due.honor) + ' Honor and ' + fmt(due.pearls) + ' Moon Pearls went straight to your wallet.', items: {} });
     save();
   }
   return v;
 }
-function ladderFace(f, cls = '') { return `<span class="ar-face ${cls}">${portrait(['nyra', 'kael', 'pip', 'vesper', 'briar', 'orin', 'guest'][f.face - 1] || 'guest')}</span>`; }
-function ladderCoin() { return '<i class="ar-coin" aria-hidden="true">✦</i>'; }
+const ladderHonor = (cls = '') => `<i class="ar-coin ${cls}" aria-hidden="true">✦</i>`;
+const ladderFig = (f, cls = '') => `<img class="${cls}" src="${artPath('arena-fig-' + f.fig)}" alt="">`;
+function ladderClockText(ms) { const t = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(t / 3600) + ':' + String(Math.floor(t / 60) % 60).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); }
+function ladderTick() {
+  const el = $('#arRestore');
+  if (!el || screen !== 'cityGameplay') { clearInterval(ladderClock); ladderClock = 0; return; }
+  const ms = Ladder.restoreIn(S); if (!ms && el.dataset.full !== '1') return cityGameplay();
+  el.textContent = ms ? ladderClockText(ms) : 'Challenges full';
+}
 function ladderRoom(tabs) {
-  const v = ladderState(), power = stats().power, left = Ladder.left(S), me = v.rank <= Ladder.size ? 'No.' + fmt(v.rank) : 'Unranked';
-  const cards = Ladder.rivals(S).map(f => {
+  if (ladderPage === 'shop') return ladderShopPage(tabs);
+  const v = ladderState(), power = stats().power, me = Ladder.rankOf(v.pts), rivals = Ladder.rivals(S);
+  if (!rivals[ladderPick]) ladderPick = 0;
+  const spots = ['back', 'left', 'right'];
+  const figs = rivals.map((f, k) => {
     const c = Ladder.chance(power, f.power), tone = c >= .7 ? 'easy' : c >= .4 ? 'even' : 'hard';
-    return `<div class="ar-rival ${tone}">${ladderFace(f)}<div class="ar-who"><b>${esc(f.name)} <em>AI</em></b><small>No.${fmt(f.rank)} · Lv. ${f.level} · S${f.server}</small><span>⚔ ${fmt(f.power)}</span></div>
-      <div class="ar-go"><small>${{ easy: 'Likely win', even: 'Even fight', hard: 'Tough' }[tone]}</small><button class="ar-btn" ${left < 1 || ladderBusy ? 'disabled' : ''} onclick="ladderGo(${f.rank})">${denPlain}Challenge</button></div></div>`;
+    return `<button class="ar-fig ${spots[k]} ${k === ladderPick ? 'on' : ''}" onclick="ladderPick=${k};cityGameplay()" aria-label="${esc(f.name)}">${denPlain}
+      <span class="ar-tag"><b>${esc(f.name)} <em>AI</em></b><span class="ar-crown">👑 ${fmt(f.pts)}</span><span class="ar-pw ${tone}"><i>${{ easy: 'Easy', even: 'Even', hard: 'Tough' }[tone]}</i>⚔ ${fmt(f.power)}</span></span>
+      <span class="ar-ring"></span>${ladderFig(f, 'ar-body')}</button>`;
   }).join('');
-  return `<div class="ar-room">
-    <div class="ar-head"><img src="${artPath('arena-bg')}" alt="">
-      <div class="ar-me"><img class="ar-reina" src="${reinaWorldLookPath()}" alt="Reina"><div><small>Sky Arena</small><b>${me}</b><span>Best ${v.best <= Ladder.size ? 'No.' + fmt(v.best) : '—'} · ⚔ ${fmt(power)}</span></div></div>
-      <div class="ar-wallet">${ladderCoin()}<b>${fmt(v.coins)}</b><small>Arena Coins</small></div></div>
-    <div class="ar-bar"><span>Challenges <b class="${left > 0 ? '' : 'no'}">${Math.max(0, left)}/${Ladder.free + v.bought}</b></span><button class="ar-plus" onclick="ladderBuyPop()">${denPlain}+</button>
-      <button class="ar-small" onclick="ladderRefresh()">${denPlain}⟳ Refresh</button></div>
-    <div class="ar-list">${cards || '<p class="ar-none">You hold No.1. Defend it every day!</p>'}</div>
-    <div class="ar-tools">${[['Rankings', 'ladderRanks()', '🏆'], ['Daily Reward', 'ladderRewards()', '🎁'], ['Arena Shop', 'ladderShop()', '🛒'], ['Record', 'ladderRecord()', '📜'], ['Rules', 'ladderRules()', '?']].map(([n, f, i]) => `<button onclick="${f}">${denPlain}<i>${i}</i><small>${n}</small></button>`).join('')}</div>
-    ${tabs}</div>`;
+  const ms = Ladder.restoreIn(S);
+  if (!ladderClock) ladderClock = setInterval(ladderTick, 1000);
+  return `<div class="ar2">
+    <img class="ar2-bg" src="${artPath('arena-bg')}" alt="">
+    <div class="ar2-top"><span class="ar2-title">Arena</span><button class="ar2-q" onclick="ladderRules()">${denPlain}?</button>
+      <span class="ar2-chip">${ladderHonor()}${fmt(v.honor)}</span><span class="ar2-chip">${typeof pearlIcon === 'function' ? pearlIcon() : ''}${fmt(S.pearls || 0)}</span><span class="ar2-chip">${uiIcon('crystals')}${fmt(S.scales || 0)}</span></div>
+    <div class="ar2-stage">${figs}</div>
+    <div class="ar2-panel">
+      <div class="ar2-tools">${[['Ranking Reward', 'ladderRewards()', '🎁'], ['Honor Shop', "ladderPage='shop';cityGameplay()", '🏅'], ['Competition Ranking', 'ladderRanks()', '🏆']].map(([n, f, i]) => `<button onclick="${f}">${denPlain}<i>${i}</i><small>${n}</small></button>`).join('')}</div>
+      <div class="ar2-info"><span>Your Power: <b>${fmt(power)}</b></span><button class="ar2-link" onclick="ladderRecord()">${denPlain}Challenge Record</button>
+        <span>My Ranking: <b>${me > Ladder.size ? '—' : fmt(me)}</b></span><span class="ar-crown">👑 ${fmt(v.pts)}</span></div>
+      <div class="ar2-btns"><button class="ar2-refresh" onclick="ladderRefresh()">${denPlain}Refresh</button><button class="ar2-go" ${ladderBusy ? 'disabled' : ''} onclick="ladderGo()">${denPlain}Challenge</button></div>
+      <div class="ar2-foot"><span>${ms ? `Challenge restores in <b id="arRestore">${ladderClockText(ms)}</b>` : `<b id="arRestore" data-full="1">Challenges full</b>`}</span>
+        <span class="ar2-att">Attempts: <b class="${v.att ? '' : 'no'}">${v.att} times</b><button class="ar-plus" onclick="ladderBuyPop()">${denPlain}+</button></span></div>
+    </div>${tabs}</div>`;
 }
 // The duel: both fighters, health bars that drain with hits for about three seconds, then the result window.
-function ladderGo(rank) {
+function ladderGo() {
   if (ladderBusy) return;
-  if (Ladder.left(S) < 1) return ladderBuyPop();
-  const power = stats().power, res = Ladder.fight(S, rank, power); if (!res) return;
+  const v = ladderState(); if (v.att < 1) return ladderBuyPop();
+  const f = Ladder.rivals(S)[ladderPick]; if (!f) return;
+  const power = stats().power, res = Ladder.fight(S, f.i, power); if (!res) return;
   if (typeof trailTick === 'function') trailTick('arena');
   save(); ladderBusy = true;
-  const room = $('.ar-room'); if (!room) { ladderBusy = false; return ladderResult(res); }
+  const room = $('.ar2'); if (!room) { ladderBusy = false; return ladderResult(res); }
   const ov = document.createElement('div'); ov.className = 'ar-duel';
   ov.innerHTML = `<div class="ar-side me"><img src="${reinaWorldLookPath()}" alt=""><b>Reina</b><i><em></em></i><small>⚔ ${fmt(power)}</small></div><div class="ar-vs">VS</div>
-    <div class="ar-side foe">${ladderFace(res.foe, 'big')}<b>${esc(res.foe.name)} <em>AI</em></b><i><em></em></i><small>⚔ ${fmt(res.foe.power)}</small></div>
+    <div class="ar-side foe">${ladderFig(res.foe)}<b>${esc(res.foe.name)} <em>AI</em></b><i><em></em></i><small>⚔ ${fmt(res.foe.power)}</small></div>
     <button class="ar-skip" onclick="ladderSkip()">${denPlain}Skip</button>`;
   room.appendChild(ov);
-  const bars = ov.querySelectorAll('.ar-side i em'), sides = ov.querySelectorAll('.ar-side'), r = Ladder.rng(res.foe.rank + res.from);
-  let hp = [100, 100], step = 0;
-  const end = res.win ? [Math.round(15 + r() * 55), 0] : [0, Math.round(15 + r() * 55)];
+  const bars = ov.querySelectorAll('.ar-side i em'), sides = ov.querySelectorAll('.ar-side'), r = Ladder.rng(res.foe.i + res.pts);
+  let step = 0; const end = res.win ? [Math.round(15 + r() * 55), 0] : [0, Math.round(15 + r() * 55)];
   const tick = () => {
     if (!ov.isConnected) return;
     step++; const side = step % 2, k = Math.min(1, step / 10);
-    hp = [100 - (100 - end[0]) * k, 100 - (100 - end[1]) * k];
-    bars[0].style.width = Math.max(0, hp[0]) + '%'; bars[1].style.width = Math.max(0, hp[1]) + '%';
+    bars[0].style.width = (100 - (100 - end[0]) * k) + '%'; bars[1].style.width = (100 - (100 - end[1]) * k) + '%';
     const hit = sides[side ? 1 : 0]; hit.classList.remove('hit'); void hit.offsetWidth; hit.classList.add('hit');
     const n = document.createElement('span'); n.className = 'ar-num'; n.textContent = '-' + fmt(Math.round((side ? res.foe.power : power) * (.08 + r() * .06))); hit.appendChild(n); setTimeout(() => n.remove(), 900);
-    if (step < 11) ladderTimer = setTimeout(tick, 280); else ladderTimer = setTimeout(() => ladderFinish(res), 650);
+    ladderTimer = setTimeout(step < 11 ? tick : () => ladderFinish(res), step < 11 ? 280 : 650);
   };
   ladderPending = res; ladderTimer = setTimeout(tick, 450);
 }
-let ladderTimer = 0, ladderPending = null;
 function ladderSkip() { clearTimeout(ladderTimer); if (ladderPending) ladderFinish(ladderPending); }
 function ladderFinish(res) { clearTimeout(ladderTimer); ladderPending = null; ladderBusy = false; $('.ar-duel')?.remove(); if (screen !== 'cityGameplay') return; cityGameplay(); ladderResult(res); }
 function ladderResult(res) {
-  const up = res.to < res.from;
+  const rk = n => n > Ladder.size ? '—' : fmt(n);
   resultShow({ win: res.win, title: res.win ? 'Victory!' : 'Defeat', kicker: 'Sky Arena · ' + res.foe.name + ' (AI)', stars: null,
-    body: `<p class="ar-moved">${up ? `No.${res.from > Ladder.size ? '—' : fmt(res.from)} → <b>No.${fmt(res.to)}</b>` : res.win ? 'Your rank holds' : 'Your rank stays No.' + (res.to > Ladder.size ? '—' : fmt(res.to))}</p>
-      <div class="bag-gains"><span class="bag-gain" style="--rarity:#58b7ff">${ladderCoin()}<b>+${res.coins}</b><small>Arena Coins</small></span>${res.climb ? `<span class="bag-gain" style="--rarity:#a35ee8">${uiIcon('crystals')}<b>+${res.climb}</b><small>New best: prisms</small></span>` : ''}</div>`,
+    body: `<p class="ar-moved">👑 <b class="${res.gain > 0 ? 'up' : 'down'}">${res.gain > 0 ? '+' : ''}${res.gain}</b> · ${fmt(res.pts)} points<br>Ranking ${res.to !== res.from ? `No.${rk(res.from)} → <b class="${res.to < res.from ? 'up' : 'down'}">No.${rk(res.to)}</b>` : 'No.' + rk(res.to)}</p>
+      <div class="bag-gains"><span class="bag-gain" style="--rarity:#e0a030">${ladderHonor()}<b>+${res.honor}</b><small>Honor</small></span></div>`,
     buttons: [['Arena', 'gold', 'resultClose();cityGameplay()']] });
 }
-function ladderRefresh() { Ladder.refresh(S); save(); cityGameplay(); }
+function ladderRefresh() { Ladder.refresh(S); ladderPick = 0; save(); cityGameplay(); }
 function ladderBuyPop() {
   const v = Ladder.state(S);
-  popup(`<div class="ar-pop"><h2>Extra challenges</h2><p>${Math.max(0, Ladder.left(S))} left today. Buy up to ${Ladder.buyMax} more a day (${v.bought}/${Ladder.buyMax} bought).</p>
+  popup(`<div class="ar-pop"><h2>Extra challenges</h2><p>${v.att} left. One comes back every ${Ladder.regenMs / 3600e3} hours (up to ${Ladder.max}). Buy up to ${Ladder.buyMax} more a day (${v.bought}/${Ladder.buyMax} bought).</p>
     <div class="den-actions"><button class="den-gold" ${v.bought >= Ladder.buyMax || (S.scales || 0) < Ladder.buyPrice ? 'disabled' : ''} onclick="ladderBuy()">${denPlain}+1 · ${Ladder.buyPrice} prisms</button></div></div>`);
 }
 function ladderBuy() { if (!Ladder.buy(S)) return toast('Not enough prisms or no extra challenges left today'); save(); $('#modal').close(); cityGameplay(); }
+function ladderMedal(rank) { return rank <= 3 ? `<span class="ar-medal m${rank}">${rank}</span>` : `<span class="ar-medal">${fmt(rank)}</span>`; }
+function ladderRow(f, v) {
+  if (f.me) return `<li class="me">${ladderMedal(f.rank)}<span class="ar-av me"><img src="${reinaFaceUrl() || artPath('reina-avatar')}" alt=""><em>${level()}</em></span><span class="ar-nm"><b>Reina</b><small>👑 ${fmt(f.pts)}</small></span><span class="ar-like on">👍<small>${fmt(7 + (v.log.length || 0))}</small></span></li>`;
+  const liked = v.liked.ids.includes(f.i);
+  return `<li>${ladderMedal(f.rank)}<span class="ar-av">${ladderFig(f)}<em>${f.level}</em></span><span class="ar-nm"><b>${esc(f.name)} <i>AI</i></b><small>👑 ${fmt(f.pts)}</small></span><button class="ar-like ${liked ? 'on' : ''}" onclick="ladderLike(${f.i})">${denPlain}👍<small>${fmt(f.likes + (liked ? 1 : 0))}</small></button></li>`;
+}
 function ladderRanks() {
-  const v = Ladder.state(S), rows = Ladder.top(S, 50).map(f => f.me ? `<li class="me"><b>${f.rank}</b><span>Reina</span><small>⚔ ${fmt(stats().power)}</small></li>` : `<li><b>${f.rank}</b><span>${esc(f.name)} <em>AI</em></span><small>⚔ ${fmt(f.power)}</small></li>`).join('');
-  popup(`<div class="ar-pop"><h2>Sky Arena Rankings</h2><ol class="ar-ranks">${rows}</ol><p class="ar-mine">Your place: <b>${v.rank <= Ladder.size ? 'No.' + fmt(v.rank) : 'Unranked'}</b> · Best ${v.best <= Ladder.size ? 'No.' + fmt(v.best) : '—'}</p></div>`);
+  const v = Ladder.state(S), me = Ladder.rankOf(v.pts), rows = Ladder.top(S, 50).map(f => ladderRow(f, v)).join('');
+  popup(`<div class="ar-pop ar-rk"><h2>Competition Ranking</h2><ol class="ar-ranks">${rows}</ol><ol class="ar-ranks mine">${ladderRow({ me: true, rank: me > Ladder.size ? Ladder.size + 1 : me, pts: v.pts }, v)}</ol><p class="ar-note">Likes today ${v.liked.ids.length}/${Ladder.likeMax} · each pays ${Ladder.likeGold} gold</p></div>`);
 }
+function ladderLike(i) { if (!Ladder.like(S, i)) return toast('One like per player, ' + Ladder.likeMax + ' a day'); save(); const top = $('#modal .ar-ranks')?.scrollTop || 0; ladderRanks(); const l = $('#modal .ar-ranks'); if (l) l.scrollTop = top; }
 function ladderRewards() {
-  const v = Ladder.state(S); let prev = 0;
-  const rows = Ladder.daily.map(b => { const lo = prev + 1; prev = b[0]; const on = v.rank >= lo && v.rank <= b[0];
-    return `<li class="${on ? 'on' : ''}"><b>${lo === b[0] ? 'No.' + lo : 'No.' + fmt(lo) + '-' + fmt(b[0])}</b><span>${uiIcon('crystals')}${b[1]}</span><span>${ladderCoin()}${b[2]}</span>${Object.entries(b[3]).map(([id, n]) => `<span>${bagIcon(id)}${n}</span>`).join('')}${on ? '<em>Now</em>' : ''}</li>`; }).join('');
-  popup(`<div class="ar-pop"><h2>Daily Reward</h2><p>Paid for the rank you hold when the day turns (00:00 UTC). Prisms and coins go to the wallet, items by mail.</p><ul class="ar-rew">${rows}</ul></div>`);
+  const v = Ladder.state(S), me = Ladder.rankOf(v.pts); let prev = 0;
+  const rows = Ladder.daily.map(b => { const lo = prev + 1; prev = b[0]; const on = v.in && me >= lo && me <= b[0];
+    const label = b[0] === Infinity ? 'After No.' + fmt(lo - 1) : lo === b[0] ? '' : fmt(lo) + '-' + fmt(b[0]);
+    return `<li class="${on ? 'on' : ''}">${lo === b[0] ? ladderMedal(lo) : `<span class="ar-medal">${label}</span>`}<span class="ar-rt">${ladderHonor('big')}<b>${fmt(b[1])}</b></span><span class="ar-rt">${typeof pearlIcon === 'function' ? pearlIcon() : ''}<b>${fmt(b[2])}</b></span>${on ? '<em>Now</em>' : ''}</li>`; }).join('');
+  popup(`<div class="ar-pop"><h2>Ranking Reward</h2><ul class="ar-rew">${rows}</ul><p class="ar-note">Settled at 22:00 UTC every day · next in ${ladderClockText(Ladder.nextSettle() - Date.now())}</p></div>`);
 }
-function ladderShop() {
-  const v = Ladder.state(S), items = Ladder.shop.map(([id, price]) => { const left = Ladder.shopLeft(S, id), it = WonderGear.bagItemById[id];
-    return `<button class="ar-ware ${left < 1 || v.coins < price ? 'off' : ''}" onclick="ladderBuyWare('${id}')">${denPlain}${bagIcon(id)}<small>${esc(it.name)}</small><b>${ladderCoin()}${price}</b><em>${left}/${Ladder.shop.find(x => x[0] === id)[2]}</em></button>`; }).join('');
-  popup(`<div class="ar-pop"><h2>Arena Shop</h2><p>${ladderCoin()}<b>${fmt(v.coins)}</b> Arena Coins · limits renew on Monday 00:00 UTC</p><div class="ar-shop">${items}</div></div>`);
+function ladderWareName(id) { return id.startsWith('pearls:') ? fmt(Number(id.slice(7))) + ' Moon Pearls' : WonderGear.bagItemById[id].name; }
+function ladderWareIcon(id) { return id.startsWith('pearls:') ? (typeof pearlIcon === 'function' ? pearlIcon('big') : '') : bagIcon(id); }
+function ladderShopPage(tabs) {
+  const v = Ladder.state(S);
+  const cards = Ladder.shop.map(([id, price, lim]) => { const left = Ladder.shopLeft(S, id), it = id.startsWith('pearls:') ? { rarity: 'r' } : WonderGear.bagItemById[id];
+    return `<button class="ar-card r-${it.rarity} ${left < 1 ? 'sold' : v.honor < price ? 'poor' : ''}" onclick="ladderBuyWare('${id}')">${denPlain}<b>${esc(ladderWareName(id))}</b><span class="ar-ico">${ladderWareIcon(id)}${left < 1 ? '<em>Sold Out</em>' : ''}</span><small>Limited: ${left}/${lim}</small><span class="ar-price">${ladderHonor()}${price >= 10000 ? fmt(price / 1000) + 'K' : fmt(price)}</span></button>`; }).join('');
+  return `<div class="ar-shop2">
+    <div class="ar-sbanner"><img src="${artPath('arena-shop')}" alt=""><button class="ar-sback" data-back aria-label="Back to the arena" onclick="ladderPage='arena';cityGameplay()">‹</button>
+      <span class="ar2-chip">${ladderHonor()}${fmt(v.honor)}</span><h2>Honor Shop</h2><p>Restock every day at <b>00:00 UTC</b></p></div>
+    <div class="ar-cards">${cards}</div>${tabs}</div>`;
 }
 function ladderBuyWare(id) {
-  if (!Ladder.shopBuy(S, id)) return toast(Ladder.shopLeft(S, id) < 1 ? 'Sold out this week' : 'Not enough Arena Coins');
-  save(); toast('+1 ' + WonderGear.bagItemById[id].name); ladderShop(); if (screen === 'cityGameplay') cityGameplay();
+  if (!Ladder.shopBuy(S, id)) return toast(Ladder.shopLeft(S, id) < 1 ? 'Sold out today' : 'Not enough Honor');
+  save(); toast('+ ' + ladderWareName(id)); cityGameplay();
 }
 function ladderRecord() {
-  const v = Ladder.state(S), rows = v.log.map(l => `<li class="${l.win ? 'w' : 'l'}"><b>${l.win ? 'Won' : 'Lost'}</b><span>vs ${esc(l.foe)} (AI, No.${fmt(l.rank)})</span><small>${l.to < l.from ? 'No.' + (l.from > Ladder.size ? '—' : fmt(l.from)) + ' → No.' + fmt(l.to) : 'Rank kept'}</small></li>`).join('');
-  popup(`<div class="ar-pop"><h2>Record</h2>${rows ? `<ul class="ar-log">${rows}</ul>` : '<p>No fights yet.</p>'}</div>`);
+  const v = Ladder.state(S), rk = n => n > Ladder.size ? '—' : fmt(n), rows = v.log.map(l => `<li class="${l.win ? 'w' : 'l'}"><b>${l.win ? 'Won' : 'Lost'}</b><span>vs ${esc(l.foe)} (AI, 👑 ${fmt(l.pts)})</span><small>${l.gain > 0 ? '+' : ''}${l.gain} · No.${rk(l.to)}</small></li>`).join('');
+  popup(`<div class="ar-pop"><h2>Challenge Record</h2>${rows ? `<ul class="ar-log">${rows}</ul>` : '<p>No fights yet.</p>'}</div>`);
 }
 function ladderRules() {
-  popup(`<div class="ar-pop"><h2>Sky Arena</h2><ul class="ar-rules"><li>Challenge one of three rivals above you. Power decides, with a little luck.</li><li>Win and you take the rival's place; lose and nothing changes.</li>
-    <li>${Ladder.free} challenges a day (reset 00:00 UTC), up to ${Ladder.buyMax} more for ${Ladder.buyPrice} prisms each.</li><li>Every fight pays Arena Coins (${Ladder.coinsWin} for a win, ${Ladder.coinsLoss} for a loss); a new best rank pays prisms.</li>
-    <li>The rank you hold when the day turns pays the Daily Reward. Spend coins in the Arena Shop.</li><li>Everyone else in the arena is an AI adventurer.</li></ul></div>`);
+  popup(`<div class="ar-pop"><h2>Sky Arena</h2><ul class="ar-rules"><li>Tap one of the three rivals, then Challenge. Power decides, with a little luck.</li><li>A win adds Arena Points (more against a stronger rival), a loss takes a few. The ranking goes by points.</li>
+    <li>Up to ${Ladder.max} challenges are stored; one comes back every ${Ladder.regenMs / 3600e3} hours. Buy up to ${Ladder.buyMax} more a day for ${Ladder.buyPrice} prisms each.</li><li>Every fight pays Honor (${Ladder.honorWin} for a win, ${Ladder.honorLoss} for a loss). Spend it in the Honor Shop, restocked every day at 00:00 UTC.</li>
+    <li>The ranking is settled every day at 22:00 UTC: Honor and Moon Pearls by your place.</li><li>Everyone else in the arena is an AI adventurer.</li></ul></div>`);
 }

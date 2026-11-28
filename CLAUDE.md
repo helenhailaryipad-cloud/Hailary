@@ -1873,15 +1873,22 @@ matFootprint matTail`, art `forge-<id>` from `art-source/forge/`, `build-forge-a
   Lv. 10, then floor(level / 10) per level, tier-up 10 x tier. The Companion room shows have/need and "Get more".
 
 ## Sky Arena (2026-11-28)
-User: "Gameplay is where upgrade materials are given; the arena is here too". Gameplay -> Arena (`playSection===3`) is
-`ladderRoom()` (`src/ladder.js`: rules `Ladder`, UI below `LADDER_UI`; CSS "Sky Arena" at the end of `stage.css`). No
-reference photos were sent: own design, placeholders. 2,000 simulated AI ranks (`Ladder.ai(base,rank)`, labelled AI,
-portrait badges), powers fixed to her power when she first enters (`base`: rank 2,000 = 0.5x, rank 1 = 4x). Three rivals
-above her (near / middle / far, `rivals`, Refresh = new seed), a fight is power + a seeded roll (`chance`), a win over a
-higher rank takes it; 5 challenges a UTC day + 5 for 20 prisms; 30 / 10 Arena Coins; a new best rank pays prisms. The rank
-held when the day turns pays the Daily Reward (`daily` brackets; prisms and coins to the wallet, chests by mail "Arena
-Herald", `ladderState`). Arena Shop (`shop`, weekly limits, Monday): the six companion materials, Awakening Crystal,
-chests, Wish Ticket, Pet Egg. Duel overlay `.ar-duel` (Reina's figure vs the rival's face, draining bars, Skip), then
-`resultShow`. Optional save `S.arena {rank, best, base, day, used, bought, seed, coins, shop{week,b}, log[]}`
-(`Ladder.valid`). Art: `art-source/arena/bg.webp` (image model) -> `arena-bg` by `scripts/build-arena-art.py`; chat
-preview packs `arena-*` into pack-realms.
+User: "Gameplay is where upgrade materials are given; the arena is here too", then five photos of the reference's Arena.
+Gameplay -> Arena (`playSection===3`) is `ladderRoom()` (`src/ladder.js`: rules `Ladder`, UI below `LADDER_UI`; CSS
+"Sky Arena, second look" at the end of `stage.css`). Own names, art and wording; placeholders.
+- Points ranking (crowns): 2,000 simulated AI (`ai(base,i)`, `aiPts(i)` 8,800 ... 800, labelled AI, powers fixed to her
+  power when she first enters = `base`); she starts at `startPts` 1,000, her place = `rankOf(pts)`. Three rivals stand on
+  the painted arena (two above, one below; distinct pictures), tap one, then Challenge: power + a seeded roll (`chance`);
+  a win adds 5-40 points (more against a stronger rival, `gain`), a loss takes 4-20. Honor 60 / 20 a fight.
+- Challenges: up to `max` 5 stored, one back every 2 h ("Challenge restores in", `restoreIn`), 5 more a day for 20 prisms.
+- Ranking Reward settled every day at 22:00 UTC (`settleHour`, `period`, paid in `roll` once she has fought: `daily`
+  brackets of Honor + Moon Pearls as in the photo, letter from "Arena Herald").
+- Competition Ranking pop-up: medals 1-3, faces (the fighter pictures), level, points, likes (one per player, 10 a day,
+  100 gold each, `like`), her row pinned at the bottom. Challenge Record, Rules.
+- Honor Shop page (`ladderPage='shop'`, owl merchant banner): companion materials, Seal Satchel, Awakening Crystal,
+  Winged Chest, Pet Egg, 5,000 Moon Pearls; daily limits, restock 00:00 UTC (`shop`).
+- Optional save `S.arena {pts, honor, att, at, bought, bday, seed, base, period, in, shop{day,b}, liked{day,ids}, log[]}`
+  (`Ladder.valid`); saves from the first build (rank / coins) still load and move to 1,000 points (`state`).
+- Art (image model): `art-source/arena/{bg,shop,fig-1..8}.webp` -> `arena-bg`, `arena-shop`, `arena-fig-<n>` (eight
+  original fighters, odd = men, even = women, names match) by `scripts/build-arena-art.py`; chat preview packs `arena-*`
+  into pack-realms.
