@@ -1490,6 +1490,10 @@ gold colour drift (`bow-iris-flow` 6 s) and two slanted bands with a white core 
 Wings too (same day, user: "the wings the same running shimmer with a glow"): `heroLiveLayers` runs `bowGlow` on the wings layer
 (`entry.wingGlow`, `--wing-glow`); `.hl-wglow` halo behind the wings, `.hl-wsweep` (masked to the wings) with a colour drift
 and two bands running across (`wing-iris`); all beat with the wings (`hero-wings`). Home screen only.
+Fashion too (user: "wings with the shimmer in Fashion too"): `fxWingApply(img)` (app.js, after `heroLiveLayers`) runs on every load of
+a `.fx-stage .fashion-model>img` whose look key has wings (`#registered-...~wings`): it composes the wings and the rest apart,
+keeps the wing pixels the body does not cover (`destination-out`) as the mask, and adds `.fxw-glow` behind and `.fxw-sweep`
+over the picture (same box, `reina-alive` breathing). Not in the Hair close-up; the Garment tab shows no wings.
 Sparks (user: "more animation, better visually"): `bowSparks(bowBox)` on the home screen (14 sparks of the bow's colour rise
 from along the bow, CSS `bow-spark`), `REINA_SPARKS` in battles (drawn in `drawReina` from `shoot.box` / `shoot.color`);
 Cloud War arrows leave a glowing trail of the bow's colour (longer for Celestial Arrow).
