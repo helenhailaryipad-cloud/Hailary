@@ -214,10 +214,17 @@ function crawlHUD(g){const a=g.crawl;if(!a)return;const buttons=$('#crawlCombatB
  const cueEl=$('#crawlCue');if(cueEl&&cueEl.textContent!==cue)cueEl.textContent=cue;
  const dodge=$('#skillDodge');if(dodge?.dataset)dodge.dataset.warning=String(warning);
 const route=$('#dungeonRoute');if(route)paintGameHTML('#dungeonRoute',CRAWL_ROOMS.map((label,i)=>`<span class="${i===g.stage?'current':i<g.stage?'cleared':''}">${i<g.stage?uiIcon('check'):i+1} ${label}</span>`).join('<b>›</b>'));const objective=$('#dungeonObjective');if(objective)objective.textContent=g.ended?(g.won?'Boss defeated! Your treasure is ready.':'Retreat, upgrade and try again.'):a.exitReady?'Hall cleared! Tap the glowing arrow on the right.':g.stage===2?'Final boss: '+g.enemy.name+' · Dodge the incoming strike!':a.engaged?'Defeat the guardian to open the next hall.':'Explore the hall. Tap the floor to guide REINA.';}
+// Figures stand out in the halls: a white rim (shadowBlur, which iPad Safari draws) and a soft coloured light pool on
+// the floor under each of them.
+const CRAWL_RIM=10;
+function crawlSpot(c,x,y,r,rgb){c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba('+rgb+',.45)');g.addColorStop(1,'rgba('+rgb+',0)');c.fillStyle=g;c.beginPath();c.ellipse(x,y,r,r*.32,0,0,7);c.fill();c.restore()}
 function drawCrawl(c,g){const a=g.crawl,h=a.hero,e=a.enemy,index=Math.max(0,DUNGEONS.findIndex(d=>d.id===g.source)),color=g.dungeon.color; c.clearRect(0,0,720,520);const bg=c.createLinearGradient(0,0,0,520);bg.addColorStop(0,['#416b74','#626783','#925c68'][index%3]);bg.addColorStop(1,'#233e59');c.fillStyle=bg;c.fillRect(0,0,720,520);
 drawArtScene(c,'battle-dungeon',720,520,1);
 // Soften the painted scenery before drawing the combatants and effects.
-c.fillStyle='rgba(33,48,58,.08)';c.fillRect(0,77,720,375);
+// (user: "Reina and the bosses blend into the background"): a light veil over the busy painting, a little darker at the
+// edges, so the figures stand out; canvas filters are not used (iPad Safari ignores them).
+c.fillStyle='rgba(240,236,226,.24)';c.fillRect(0,77,720,375);
+{const v=c.createRadialGradient(360,330,120,360,330,470);v.addColorStop(0,'rgba(20,30,40,0)');v.addColorStop(1,'rgba(20,30,40,.30)');c.fillStyle=v;c.fillRect(0,77,720,375)}
 // End doorway opens only after the guardian is defeated.
 c.save();
 if(a.exitReady){
@@ -227,14 +234,14 @@ if(a.exitReady){
 drawAtlasIcon(c,a.exitReady?'play':'lock',649,316,62);
 c.restore();
 
-if(g.enemy.hp>0){c.save();c.translate(e.x,e.y);c.scale(g.enemy.boss?.88:.68,g.enemy.boss?.88:.68);c.translate(-520,-290);drawDungeonCreature(c,{...g,clock:motionAllowed()?g.clock:0});c.restore();if(!g.enemy.boss){c.fillStyle='#193444';c.fillRect(e.x-52,e.y-175,104,7);c.fillStyle=color;c.fillRect(e.x-52,e.y-175,104*g.enemy.hp/g.enemy.maxhp,7);}}
+if(g.enemy.hp>0){crawlSpot(c,e.x,e.y+4,g.enemy.boss?120:86,g.enemy.boss?'255,120,90':'255,210,140');c.save();c.shadowColor='rgba(255,250,235,.95)';c.shadowBlur=CRAWL_RIM;c.translate(e.x,e.y);c.scale(g.enemy.boss?.88:.68,g.enemy.boss?.88:.68);c.translate(-520,-290);drawDungeonCreature(c,{...g,clock:motionAllowed()?g.clock:0});c.restore();if(!g.enemy.boss){c.fillStyle='#193444';c.fillRect(e.x-52,e.y-175,104,7);c.fillStyle=color;c.fillRect(e.x-52,e.y-175,104*g.enemy.hp/g.enemy.maxhp,7);}}
 
 // Pets standing farther back are drawn before Reina, nearer ones after her.
 const crew=crawlPets(g);for(const p of crew)if(p.y<=h.y)drawCrawlPet(c,g,p);
+crawlSpot(c,h.x,h.y+6,70,'150,235,255');
 c.save();
-c.shadowColor='rgba(40,31,48,.78)';
-c.shadowBlur=3;
-c.shadowOffsetY=1;
+c.shadowColor='rgba(255,252,240,.95)';
+c.shadowBlur=CRAWL_RIM;
 drawReina(c,g,h.x,h.y+5,135,180);
 c.restore();
 for(const p of crew)if(p.y>h.y)drawCrawlPet(c,g,p);

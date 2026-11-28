@@ -983,6 +983,10 @@ dungeon her level allows), Fight again · ⚡cost (not for the Try-out), Guardia
 ("Defeat", hall count, partial rewards, Try again / Power Up / Guardian Hunt) instead of the old dark modal. Prize-tile
 numbers in every result window are dark green now (they were white on the light card).
 
+Figures stand out in the halls (2026-11-28, user: "Reina and the bosses blend into the background in dungeons"):
+`drawCrawl` lays a light veil over the painting with darker edges, a soft light pool under Reina (blue) and the guardian
+(gold, red for the boss) (`crawlSpot`), and a white rim (`shadowBlur` `CRAWL_RIM`) on both. No canvas `filter` (Safari).
+
 ## Sharp guardian art (2026-11-19)
 The 25 tier guardians (`guardian-t7..t31`) were 240 px sprites stretched on the lobby stage. They were repainted at
 1024 px by the image model from the old sprites (same designs), sources in `art-source/guardians/`, built to 600 px by
