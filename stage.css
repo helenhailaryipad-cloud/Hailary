@@ -12306,3 +12306,105 @@ html body #stage #main .tq-room .tq-ms button{border:0!important;background:none
 #modal .ar-pop .ar-log li.w b{color:#2f9a3a}#modal .ar-pop .ar-log li.l b{color:#d0402a}
 #modal .ar-ware small{color:#2a3a5a}
 #modal .ar-pop>p b{color:#2a3a5a;font-weight:900}
+
+/* Sky Arena, second look (user photos of the reference Arena): rivals stand on the painted arena floor (back centre, front
+   left, front right) with name, crown points and an Easy / Even / Tough + power tag; a light panel below with the three
+   tools, power / ranking plate, Refresh / Challenge, restore clock and attempts. Honor Shop page with the owl banner. */
+.ar2,.ar-shop2{position:relative;height:100%;display:flex;flex-direction:column;padding-bottom:100px;box-sizing:border-box;color:#2a3a5a;overflow:hidden;text-align:left}
+.ar2 button>svg,.ar-shop2 button>svg{display:none}
+#stage #main :is(.ar2,.ar-shop2) button::before,#stage #main :is(.ar2,.ar-shop2) button::after{content:none;display:none}
+.ar2-bg{position:absolute;left:0;right:0;top:0;width:100%;height:68%;object-fit:cover;object-position:50% 70%;-webkit-mask:linear-gradient(#000 80%,transparent);mask:linear-gradient(#000 80%,transparent)}
+.ar2-top{position:relative;z-index:2;flex:none;display:flex;align-items:center;gap:6px;padding:8px 10px}
+.ar2-title{padding:5px 22px 5px 14px;border-radius:0 99px 99px 0;margin-left:-10px;background:linear-gradient(90deg,#3a8ae8,#7cc4ff);color:#fff;font:900 min(5cqw,3.2cqh)/1 Georgia,serif;text-shadow:0 1px 2px #1a4a8a;box-shadow:0 2px 6px #1a4a8a44}
+#stage #main .ar2-q{min-height:0;width:28px;height:28px;padding:0;border-radius:50%;border:2px solid #fff;background:radial-gradient(#fff,#d6ebff);color:#2a5a9a;font:900 15px/1 Arial,sans-serif;box-shadow:0 1px 3px #0003}
+.ar2-chip{display:inline-flex;align-items:center;gap:4px;margin-left:auto;padding:4px 10px 4px 5px;border-radius:99px;background:#ffffffd9;box-shadow:0 1px 4px #2a4a7a33;font:900 min(3.2cqw,2cqh)/1 Arial,sans-serif;color:#2a3a5a}
+.ar2-chip+.ar2-chip{margin-left:0}.ar2-chip :is(.pearl-ico,.gpt-icon,.ui-icon){width:1.4em;height:1.4em}
+.ar2-stage{position:relative;z-index:1;flex:1;min-height:0}
+#stage #main .ar-fig{position:absolute;display:block;min-height:0;padding:0;border:0;background:none;box-shadow:none;width:34%;height:62%;cursor:pointer}
+#stage #main .ar-fig.back{left:33%;top:4%;height:56%}
+#stage #main .ar-fig.left{left:4%;top:28%;height:66%}
+#stage #main .ar-fig.right{right:4%;top:28%;height:66%}
+.ar-body{position:absolute;left:50%;bottom:0;height:72%;width:auto;max-width:130%;transform:translateX(-50%);filter:drop-shadow(0 0 2px #fff) drop-shadow(0 6px 6px #0004);transition:filter .2s}
+.ar-fig.on .ar-body{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 10px #ffd24a) drop-shadow(0 6px 6px #0004)}
+.ar-ring{position:absolute;left:50%;bottom:-3%;width:70%;height:10%;transform:translateX(-50%);border-radius:50%;background:radial-gradient(#ffffff99,transparent 70%)}
+.ar-fig.on .ar-ring{background:radial-gradient(#fff6c8,#ffd24a88 45%,transparent 70%);box-shadow:0 0 0 2px #ffd24a}
+.ar-tag{position:absolute;left:50%;top:0;transform:translateX(-50%);display:grid;justify-items:center;gap:2px;width:max-content;max-width:150%;z-index:2}
+.ar-tag>b{font:900 min(3.4cqw,2.2cqh)/1 Arial,sans-serif;color:#fff;text-shadow:0 1px 2px #1a3a6a,0 0 4px #1a3a6a}
+.ar-tag em,.ar2 .ar-tag em{font:800 .6em/1 Arial,sans-serif;font-style:normal;padding:1px 4px;border-radius:4px;background:#ffffffcc;color:#4a6a98;text-shadow:none;vertical-align:middle}
+.ar-crown{display:inline-flex;align-items:center;gap:3px;padding:3px 10px;border-radius:99px;background:#ffffffe0;color:#8a4a10;font:900 min(3.2cqw,2cqh)/1 Arial,sans-serif;box-shadow:0 1px 3px #0002}
+.ar-pw{display:inline-flex;align-items:center;gap:4px;padding:2px 9px 2px 2px;border-radius:99px;background:#fffaf0e6;color:#6a3a08;font:800 min(2.8cqw,1.8cqh)/1 Arial,sans-serif;box-shadow:0 1px 3px #0002}
+.ar-pw i{font-style:normal;padding:2px 7px;border-radius:99px;color:#fff;font-weight:900}
+.ar-pw.easy i{background:#5cbf4a}.ar-pw.even i{background:#f0a52a}.ar-pw.hard i{background:#e0503a}
+.ar2-panel{position:relative;z-index:2;flex:none;display:grid;gap:7px;padding:8px 12px 4px;margin:0 8px;border-radius:18px;background:linear-gradient(#ffffffe8,#fffaf0f0);box-shadow:0 -2px 10px #2a4a7a22}
+.ar2-tools{display:flex;justify-content:center;gap:min(8cqw,5cqh)}
+#stage #main .ar2-tools button{display:grid;justify-items:center;gap:2px;min-height:0;padding:0;border:0!important;background:none!important;box-shadow:none!important;color:#2a5a9a}
+.ar2-tools i{display:grid;place-items:center;width:min(10cqw,6.4cqh);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,#ffe9b0);border:2px solid #fff;box-shadow:0 0 0 1.5px #e2c58a,0 2px 4px #6a4a1a33;font:900 min(4.6cqw,3cqh)/1 Arial,sans-serif;font-style:normal}
+.ar2-tools small{font:800 min(2.6cqw,1.7cqh)/1.1 Arial,sans-serif;color:#2a5a9a!important;text-align:center;max-width:7em}
+.ar2-info{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center;padding:6px 12px;border-radius:12px;background:#eef6ff;font:700 min(3.1cqw,2cqh)/1.1 Arial,sans-serif;color:#4a5a7a}
+.ar2-info b{color:#c0631a;font-weight:900}.ar2-info .ar-crown{justify-self:end;box-shadow:none;background:#fff6dc}
+#stage #main .ar2-link{min-height:0;padding:0;border:0;background:none;box-shadow:none;color:#2f9a3a;font:800 min(3.1cqw,2cqh)/1 Arial,sans-serif;text-decoration:underline;justify-self:end}
+.ar2-btns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#stage #main .ar2-refresh,#stage #main .ar2-go{min-height:0;height:min(11cqw,7cqh);padding:0;border-radius:16px;border:2px solid #fff;font:900 min(4.6cqw,3cqh)/1 Georgia,serif}
+#stage #main .ar2-refresh{background:linear-gradient(#e6f6ff,#a8dcf8);color:#2a5a9a;box-shadow:0 3px 0 #6aaed8,0 4px 8px #2a5a9a33}
+#stage #main .ar2-go{background:linear-gradient(#fff3a8,#f5c242);color:#6a3a08;box-shadow:0 3px 0 #c9901a,0 4px 8px #8a6a1a33}
+#stage #main .ar2-go:disabled{filter:grayscale(.6);opacity:.6}
+.ar2-foot{display:flex;justify-content:space-between;align-items:center;gap:6px;font:700 min(2.9cqw,1.9cqh)/1 Arial,sans-serif;color:#4a5a7a}
+.ar2-foot b{color:#2f9a3a;font-weight:900}.ar2-foot b.no{color:#d0402a}
+.ar2-att{display:inline-flex;align-items:center;gap:5px;padding:3px 3px 3px 10px;border-radius:99px;background:#eef6ff}
+#stage #main .ar2 .ar-plus{width:24px;height:24px;font-size:16px}
+.ar2>.spirit-nav,.ar-shop2>.spirit-nav{margin-top:auto}
+.ar-duel{padding-bottom:36%}
+/* Ranking pop-up */
+#modal .ar-rk .ar-ranks{max-height:46vh}
+#modal .ar-ranks li{gap:10px;padding:5px 10px;background:#fffdf6;border:1.5px solid #ecd9a8}
+#modal .ar-ranks.mine{margin-top:6px;max-height:none}#modal .ar-ranks.mine li{background:#fff3c8;border-color:#f5c242}
+.ar-medal{flex:none;display:grid;place-items:center;min-width:2.4em;height:2.4em;padding:0 4px;border-radius:10px;background:#dbeeff;color:#4a6a98;font:900 13px/1 Arial,sans-serif;box-sizing:border-box}
+.ar-medal.m1,.ar-medal.m2,.ar-medal.m3{border-radius:50%;width:2.4em;color:#fff;font:900 17px/1 Georgia,serif;text-shadow:0 1px 2px #0006;border:2px solid #fff;box-shadow:0 1px 4px #0003}
+.ar-medal.m1{background:radial-gradient(circle at 40% 35%,#fff3a0,#f0b52a 55%,#b8741a)}.ar-medal.m2{background:radial-gradient(circle at 40% 35%,#fff,#c8d4e6 55%,#7a8aa8)}.ar-medal.m3{background:radial-gradient(circle at 40% 35%,#ffd8b0,#e08a4a 55%,#9a4a1a)}
+.ar-av{position:relative;flex:none;width:46px;height:46px;border-radius:50%;overflow:hidden;background:radial-gradient(#fff,#d6ebff);border:2px solid #fff;box-shadow:0 0 0 1.5px #e2c58a}
+.ar-av img{position:absolute;left:50%;top:0;width:250%;transform:translateX(-50%)}.ar-av.me img{width:100%;height:100%;object-fit:cover}
+.ar-av em{position:absolute;left:0;right:0;bottom:0;background:#2a5a9acc;color:#fff;font:800 9px/1.3 Arial,sans-serif;font-style:normal;text-align:center}
+.ar-nm{flex:1;display:grid;gap:3px;min-width:0}.ar-nm b{font:800 14px/1.1 Arial,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ar-nm i{font:800 9px/1 Arial,sans-serif;font-style:normal;padding:1px 4px;border-radius:4px;background:#e6eef9;color:#5a7aa8;vertical-align:middle}
+#modal .ar-nm small{color:#8a4a10;font:800 12px/1 Arial,sans-serif}
+#modal .ar-like{display:grid;justify-items:center;gap:1px;min-height:0;padding:3px 6px;border-radius:10px;border:1.5px solid #e2c58a;background:#fffaf0;font-size:16px;line-height:1}
+#modal .ar-like.on{background:#fff0b8;border-color:#f5c242}#modal .ar-like small{font:800 10px/1 Arial,sans-serif;color:#6a7a9a}#modal .ar-like>svg{display:none}
+.ar-note{margin:8px 0 0;text-align:center;font:600 12px/1.3 Arial,sans-serif;color:#6a7a9a}
+#modal .ar-rew li{gap:12px;padding:6px 10px;background:#fffdf6;border:1.5px solid #ecd9a8}
+.ar-rt{display:inline-flex;align-items:center;gap:5px}.ar-rt b{color:#2a3a5a!important;font:900 14px/1 Arial,sans-serif}
+.ar-rt :is(.pearl-ico,.ar-coin){width:26px;height:26px}
+#modal .ar-rew .ar-medal{min-width:5.6em}#modal .ar-rew .ar-medal.m1{min-width:0}
+/* Honor Shop page */
+.ar-sbanner{position:relative;flex:none;height:min(52cqw,36cqh);overflow:hidden}
+.ar-sbanner>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 40%}
+#stage #main .ar-sback{position:absolute;left:8px;top:8px;z-index:2}
+.ar-sbanner .ar2-chip{position:absolute;right:10px;top:10px}
+.ar-sbanner h2{position:absolute;left:5%;top:30%;margin:0;font:900 min(9cqw,6cqh)/1 Georgia,serif;color:#fff;-webkit-text-stroke:2px #b8561a;paint-order:stroke;text-shadow:0 3px 0 #b8561a,0 0 16px #ffd27a;transform:rotate(-3deg)}
+.ar-sbanner p{position:absolute;left:5%;bottom:10%;margin:0;padding:5px 12px;border-radius:10px;background:#fffaf0e6;border:1.5px solid #e2c58a;font:700 min(3cqw,1.9cqh)/1.2 Arial,sans-serif;color:#6a4a2a}.ar-sbanner p b{color:#2f9a3a}
+.ar-cards{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(3,1fr);align-content:start;gap:10px;padding:10px 12px;background:linear-gradient(#f8eed8,#efe0bc)}
+#stage #main .ar-card{position:relative;display:grid;justify-items:center;gap:4px;min-height:0;padding:8px 6px 0;border-radius:12px;border:2px solid #fff;background:#fffdf8;box-shadow:0 3px 8px #6a4a1a33;overflow:hidden;color:#2a3a5a}
+.ar-card>b{font:800 min(3.2cqw,2cqh)/1.1 Arial,sans-serif;text-align:center;min-height:2.2em;display:grid;place-items:center}
+.ar-card.r-b>b{color:#2a7ad0}.ar-card.r-p>b{color:#8a3ad0}.ar-card.r-o>b{color:#d0701a}.ar-card.r-r>b{color:#d0402a}
+.ar-ico{position:relative;display:grid;place-items:center;width:min(16cqw,10cqh);aspect-ratio:1;border-radius:12px;background:linear-gradient(#fff,#f1ead4);border:1.5px solid #e2c58a}
+.ar-ico :is(.bag-ico,.pearl-ico){width:82%;height:82%}
+.ar-ico em{position:absolute;left:-10%;right:-10%;top:38%;padding:3px 0;background:#d8403a;color:#fff;font:900 min(3cqw,1.9cqh)/1 Arial,sans-serif;font-style:normal;text-align:center;transform:rotate(-12deg);border:1.5px solid #fff}
+.ar-card small{font:700 min(2.8cqw,1.8cqh)/1 Arial,sans-serif;color:#6a7a9a}
+.ar-price{align-self:stretch;margin:2px -6px 0;display:flex;justify-content:center;align-items:center;gap:4px;padding:7px 0;background:linear-gradient(#fff3a8,#f5c242);color:#6a3a08;font:900 min(3.6cqw,2.3cqh)/1 Arial,sans-serif}
+#stage #main .ar-card.sold{filter:grayscale(.5)}#stage #main .ar-card.poor .ar-price{color:#b05a3a}
+html body #stage #main .ar2 :is(.ar-fig,.ar2-tools button){border:0!important;background:none!important;box-shadow:none!important;outline:0!important}
+#stage #main .ar-fig.back{left:33%;top:0;height:70%}
+#stage #main .ar-fig.left{left:2%;top:18%;height:82%}
+#stage #main .ar-fig.right{right:2%;top:18%;height:82%}
+.ar-body{height:78%}
+.ar2-panel{gap:5px;padding:6px 12px 4px}
+.ar2-tools i{width:min(9cqw,5.6cqh)}
+#stage #main .ar2-link{text-shadow:none!important;-webkit-text-stroke:0!important}
+#modal .ar-ranks li>.ar-medal{flex:0 0 auto;width:2.6em;min-width:0;padding:0}
+#modal .ar-ranks li>.ar-medal.m1,#modal .ar-ranks li>.ar-medal.m2,#modal .ar-ranks li>.ar-medal.m3{width:2.4em;height:2.4em}
+#modal .ar-ranks li>.ar-nm{flex:1 1 auto;width:auto}
+#modal .ar-ranks li>.ar-av{flex:0 0 46px}
+#modal .ar-ranks li>.ar-like{flex:0 0 auto}
+html body #stage #main .ar-card{height:auto!important;max-height:none!important;min-height:0!important;align-content:start}
+#modal .ar-ranks li .ar-nm b{width:auto;color:#2a3a5a!important}
+.ar-cards{grid-auto-rows:max-content}
+.ar-card .ar-price{justify-self:stretch;margin:2px -6px 0}.ar-sbanner{height:min(44cqw,30cqh)}
