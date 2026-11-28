@@ -21,6 +21,7 @@ const Patron = {
     chests: { text: n => `Oak Chests per guardian win: ${n}`, v: [1, 1, 2, 3, 3, 3, 4, 4, 5, 5, 6] },
     energy: { text: n => `Boss energy cap +${n}%`, v: [0, 2, 4, 6, 6, 8, 8, 10, 12, 12, 15] },
     realmFree: { text: n => `Resource Realm free entries +${n}`, v: [0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2] },
+    matBuy: { text: n => `Material dungeon purchases +${n} a day`, v: [0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 2] },
     realmBuy: { text: n => `Resource Realm purchase attempts +${n}`, v: [0, 0, 0, 0, 1, 1, 1, 1, 1, 2, 2] },
     sweep: { text: n => `Boss Sweeps a day +${n}`, v: [0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3] }
   },

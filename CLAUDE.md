@@ -1892,3 +1892,22 @@ Gameplay -> Arena (`playSection===3`) is `ladderRoom()` (`src/ladder.js`: rules 
 - Art (image model): `art-source/arena/{bg,shop,fig-1..8}.webp` -> `arena-bg`, `arena-shop`, `arena-fig-<n>` (eight
   original fighters, odd = men, even = women, names match) by `scripts/build-arena-art.py`; chat preview packs `arena-*`
   into pack-realms.
+
+## Daily Must-Do and Auto Sweep (2026-11-28)
+User pointed at the home "Daily" button and sent photos of the reference's Daily (Daily Must-Do list, Auto Sweep page)
+and the Material dungeons' "Number of purchases" window. Home Daily now opens screen `mustdo` (`src/mustdo.js`: rules
+`MustDo`, UI below `MUSTDO_UI`, CSS "Daily Must-Do" at the end of `stage.css`; Bounty still opens Wayfarer Quests).
+- Activity cards (`MustDo.rows` + one per material dungeon, locked ones show their level): picture, tag, Times x/y,
+  Activity x/y (share of the row's points), Go / Completed. Counts come from the systems (EXP Forest `WonderProgress.daily`,
+  Resource Realms `used`, Challenge `day.clears`, `MatDun` used) or from `trailTick` (which now also calls `MustDo.tick`).
+  Activeness chests at 60 / 120 / 180 / 240 / 300 (`track`), claimed by hand, reset 00:00 UTC; red dot on the home Daily
+  button (`MustDo.due`). Optional save `S.mustdo {day, c{}, got[]}` (`MustDo.valid`).
+- Auto Sweep tab (`mustSweep`): each material dungeon at its best 3-star difficulty (`MatDun.best`), attempts +, drops,
+  "Sweep not available" / "Unlocks at Lv. N" / "Ready ×n"; Auto-purchase (buys the day's extra attempts for prisms) and
+  Double Raid (×3 for 500 Moon Pearls while they last), cost shown (`MatDun.plan`, `autoSweep(s,lv,now,{buy,double})`,
+  options in optional `S.matdun.opt`). The Material room's Auto Sweep button opens this tab.
+- Number of purchases (`matBuyPop`): stepper, "Can buy b/max a day" for her SVIP and the next SVIP level that allows more,
+  Upgrade SVIP / Buy Now. Extra attempts a day = 1 + SVIP perk `matBuy` (SVIP 5-9 +1, SVIP 10 +2; `MatDun.maxBuy`).
+- Not built from the photos: Time limited, Retrieve, Weekly Lucky Bag tabs, the Super Dungeon / Super Chance tickets.
+- Banner `art-source/mustdo/banner.webp` (image model, Reina from `leaflight/master.png`) -> `mustdo-banner` by
+  `scripts/build-mustdo-art.py`; chat preview packs `mustdo-*` into pack-realms.
