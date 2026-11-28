@@ -340,6 +340,14 @@ Then (user: "add animation to Reina as well"): the Fashion stage figure, the Sup
 figure breathe and sway too (`reina-alive`, individual `scale`/`rotate` properties so existing transforms stay), the
 Character page wings beat (`reina-wingbeat`); not in the Hair close-up.
 
+## Home tools Auto battle and Mount (2026-11-28)
+User circled the small grey round tools at the bottom right (crossed out Realm, wrote "auto" and "mount"). `.city-skills`
+in `home()` is now Auto battle | Pet, Mount | Companion, Travel | Wardrobe: Realm and Combat are gone. Auto battle
+(`homeAutoToggle`) switches the dungeon auto-battle setting (localStorage `wow-auto-fight`, the same as the halls' Auto
+button); Mount is `toggleMount()`. Both are painted discs (image model with `tool-elf` as the style reference:
+`art-source/ui/tool-{auto,mount}.webp` -> `tool-auto`, `tool-mount` by `build-home-tools.py`) with a caption and a green
+glow while on (`cityTool` adds `.tool-<icon>.on`, `aria-pressed`).
+
 ## Home Claim / Power Up tools (2026-11-27)
 User photos of the reference's two round icons above the quest line ("change these 2 icons like the photo"). The two
 round tools above the Quest Board (`cityTool` in `app.js`, art `tool-rewards` / `tool-upgrade`, rebuilt at 384 px q95 by

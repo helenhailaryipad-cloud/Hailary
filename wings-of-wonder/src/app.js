@@ -180,6 +180,10 @@ function reconcileLeaflightMount(){
 }
 // The mount Reina last chose in Fashion; riding and dismounting keep that choice.
 function chosenMount(){return mounts.find(m=>m.id===S.mountPick&&ownsMount(m.id))||mounts[0];}
+// Home "Auto battle" tool (user replaced the old Realm / Combat icons): turns dungeon auto battle on or off for the next
+// fights (the same setting as the Auto button in the halls); the tool shows a green ring while it is on.
+function homeAutoToggle(btn){const on=!(typeof autoFightOn==='function'&&autoFightOn());try{localStorage.setItem('wow-auto-fight',on?'1':'0')}catch{}
+ if(btn){btn.classList.toggle('on',on);btn.setAttribute('aria-pressed',String(on))}toast(on?'Auto battle on: Reina fights the dungeons on her own.':'Auto battle off: you steer in the dungeons.')}
 function toggleMount(){
   if(!leaflightMountCompatible()){toast('This combination is shown standing. The complete Leaflight set supports riding.');return;}
   S.mountId = currentMount() ? '' : chosenMount().id;
@@ -1281,7 +1285,8 @@ function foldCityMenu(button){
  button.setAttribute('aria-label',cityExpanded?'Hide events':'Show events');
 }
 function cityTool(icon,label,action){
- return `<button class="city-tool" aria-label="${label}" title="${label}" onclick="${action.replace(/"/g,'&quot;')}"><img src="${artPath((['rewards','upgrade'].includes(icon)?'tool-':'hud-')+icon)}" alt="">${cityDue(label.toLowerCase())?'<i class="city-notice" aria-hidden="true">!</i>':''}</button>`;
+ const on=icon==='auto'?(typeof autoFightOn==='function'&&autoFightOn()):icon==='mount'?!!currentMount():null;
+ return `<button class="city-tool${on===null?'':' tool-'+icon+(on?' on':'')}" aria-label="${label}" title="${label}"${on===null?'':` aria-pressed="${on}"`} onclick="${action.replace(/"/g,'&quot;')}"><img src="${artPath((['rewards','upgrade','auto','mount'].includes(icon)?'tool-':'hud-')+icon)}" alt="">${on===null?'':`<small class="tool-cap">${icon==='auto'?'Auto':'Mount'}</small>`}${cityDue(label.toLowerCase())?'<i class="city-notice" aria-hidden="true">!</i>':''}</button>`;
 }
 function home(){
  if(typeof titlesCheck==='function')titlesCheck();
@@ -1300,7 +1305,7 @@ function home(){
  ${mount?`<div class="city-wings riding">${artImage(fashionWing().id,'Reina’s wings')}</div>`:''}${typeof titleHome==='function'&&S.titles?.worn?titleHome():`<div class="city-aura"><img src="${artPath('hud-aura')}" alt="Overlord’s Aura"></div>`}${cityCompanionEffects(['footprint'])}${pets.map(pet=>`<div class="city-pet city-pet-${pet.slot}" title="${esc(pet.name)}">${typeof petAnimSvg==='function'&&PET_ANIM_IDS.has(petArtId(pet.id))?petAnimSvg(pet.id,pet.slot*1.9):`<img src="${pet.portrait||artPath(pet.id)}" alt="${esc(pet.name)}" draggable="false">`}</div>`).join('')}<div class="city-hero${mount?' riding':''}">${S.rites?.aura&&!mount?`<img class="rite-aura" src="${artPath('comp-rites-aura-'+S.rites.aura)}" alt="${Rites.auras[S.rites.aura]}">`:''}<b>${esc(S.name)}</b>${mount?`<img src="${reinaLookPath(true)}" alt="Reina">`:(heroLive=>heroLive?heroLiveHtml(heroLive):`<img class="winged-portrait" src="${reinaWorldLookPath()}" alt="Reina">`)(heroLiveLayers())}</div>${cityCompanionEffects(['elf'])}
  <div class="city-jobs">${[['Daily','cityTrail'],['Gameplay','cityGameplay'],['Bounty','cityBounty'],['Hunting','cityHunting']].map(([name,id])=>`<button onclick="go('${id}')"><img src="${artPath('wing-menu-'+name.toLowerCase())}" alt="">${name}</button>`).join('')}</div>
  <div class="city-tools">${[['broadcast','Elf Broadcast']].map(item=>cityIcon(item)).join('')}</div>
- <div class="city-skills">${[['move','Realm',"go('world')"],['ally1','Pet',"chooseSectionPage('collection')"],['combat','Combat',"go('dungeons')"],['ally2','Companion',"go('cityCompanion')"],['ride','Ride','toggleMount()'],['ally3','Wardrobe',"go('fashion')"],['travel','Travel',"go('world')"]].map(a=>cityTool(...a)).join('')}</div>
+ <div class="city-skills">${[['auto','Auto battle','homeAutoToggle(this)'],['ally1','Pet',"chooseSectionPage('collection')"],['mount','Mount','toggleMount()'],['ally2','Companion',"go('cityCompanion')"],['travel','Travel',"go('world')"],['ally3','Wardrobe',"go('fashion')"]].map(a=>cityTool(...a)).join('')}</div>
  <div class="city-quick">${cityTool('rewards','Rewards',"homeMenu('claim',this)")}${cityTool('upgrade','Upgrade',"homeMenu('power',this)")}</div>
  <button class="city-garden" aria-label="Sky Garden" onclick="go('garden')"><img src="${artPath('garden-icon')}" alt="">${homeTry(()=>Garden.due(S))?'<i class="city-notice" aria-hidden="true">!</i>':''}<small>Garden</small></button><button class="city-icon city-minigames corner" onclick="go('games')" aria-label="Mini Games"><span class="city-glyph"><img src="${artPath('comp-minigames-icon')}" alt=""></span><span class="city-caption">Mini Games</span></button><button class="city-reward" aria-label="Challenge" onclick="go('cityExplore')"><img src="${artPath('left-explore')}" alt=""><small>Challenge</small></button><button class="city-quest" onclick="go('quests')"><img src="${artPath('hud-quest')}" alt=""> Quest Board</button>
  ${homeChat()}${cityDrawerMarkup()}<div class="city-dock">${cityGroups[2].map(item=>cityIcon(item)).join('')}</div></section>`;

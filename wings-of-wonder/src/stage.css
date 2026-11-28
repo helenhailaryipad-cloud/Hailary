@@ -12013,3 +12013,11 @@ html body #stage .city-hud button.city-minigames.corner .city-glyph img{width:au
 #resultCard .dg-wrprizes .wr-prize b{font-size:13px!important}
 #resultCard .dg-wrprizes .wr-prize small{font-size:9px!important;line-height:1.05}
 #resultCard .wr-line{margin:6px 0 2px;font:800 12px/1.3 Arial,sans-serif;color:#7a4a12;text-align:center}
+
+/* Home tools Auto battle and Mount: painted discs, a caption, a green ring while on */
+html body #stage .city-hud .city-skills{width:12%!important;height:17%!important;top:70.5%!important}
+html body #stage .city-hud .city-skills .city-tool{position:relative}
+html body #stage .city-hud .city-skills .city-tool.tool-auto img,html body #stage .city-hud .city-skills .city-tool.tool-mount img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 3px #0005)}
+html body #stage .city-hud .city-skills .city-tool.on img{filter:drop-shadow(0 0 4px #7dff7a) drop-shadow(0 0 2px #2fbf3a)}
+html body #stage .city-hud .city-skills .tool-cap{position:absolute;left:50%;bottom:-4%;transform:translateX(-50%);font:900 clamp(8px,1.7vw,12px)/1 Arial,sans-serif;color:#fff;white-space:nowrap;text-shadow:0 1px 2px #2a3a20,0 0 3px #2a3a20}
+html body #stage .city-hud .city-skills .city-tool.on .tool-cap{color:#b8ffb0}
