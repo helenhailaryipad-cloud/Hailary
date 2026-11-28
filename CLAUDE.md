@@ -1871,3 +1871,17 @@ matFootprint matTail`, art `forge-<id>` from `art-source/forge/`, `build-forge-a
   `S.matdun {day, used{}, bought{}, stars{id:[4]}}` (`MatDun.valid`). Daily quest hook `trailTick('matdun')`.
 - Companion upgrades (`improveCompanion`) now also take the slot's material: `companionMatCost` = none below companion
   Lv. 10, then floor(level / 10) per level, tier-up 10 x tier. The Companion room shows have/need and "Get more".
+
+## Sky Arena (2026-11-28)
+User: "Gameplay is where upgrade materials are given; the arena is here too". Gameplay -> Arena (`playSection===3`) is
+`ladderRoom()` (`src/ladder.js`: rules `Ladder`, UI below `LADDER_UI`; CSS "Sky Arena" at the end of `stage.css`). No
+reference photos were sent: own design, placeholders. 2,000 simulated AI ranks (`Ladder.ai(base,rank)`, labelled AI,
+portrait badges), powers fixed to her power when she first enters (`base`: rank 2,000 = 0.5x, rank 1 = 4x). Three rivals
+above her (near / middle / far, `rivals`, Refresh = new seed), a fight is power + a seeded roll (`chance`), a win over a
+higher rank takes it; 5 challenges a UTC day + 5 for 20 prisms; 30 / 10 Arena Coins; a new best rank pays prisms. The rank
+held when the day turns pays the Daily Reward (`daily` brackets; prisms and coins to the wallet, chests by mail "Arena
+Herald", `ladderState`). Arena Shop (`shop`, weekly limits, Monday): the six companion materials, Awakening Crystal,
+chests, Wish Ticket, Pet Egg. Duel overlay `.ar-duel` (Reina's figure vs the rival's face, draining bars, Skip), then
+`resultShow`. Optional save `S.arena {rank, best, base, day, used, bought, seed, coins, shop{week,b}, log[]}`
+(`Ladder.valid`). Art: `art-source/arena/bg.webp` (image model) -> `arena-bg` by `scripts/build-arena-art.py`; chat
+preview packs `arena-*` into pack-realms.

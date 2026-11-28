@@ -33,6 +33,7 @@ vm.runInContext(fs.readFileSync('src/app.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/garden.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/realms.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/materials.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/ladder.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/topup.js','utf8'),context);
 vm.runInContext(`{const r=WonderGear,G=defaults();r.bagAdd(G,'gearbox',1);const out=r.useBagItem(G,'gearbox',1,()=>.5),g=out.gains.find(x=>x.kind==='gear'),e=r.state(G).items.find(x=>x.uid===g.uid);if(r.gearRank(e)!==2)throw Error('Crate gives Orange');}`,context);
 vm.runInContext(`{const E=defaults(),id=DUNGEONS[0].id;WonderAdventure.victory(E,id);if(E.emberShards!==10)throw Error('Ember shards');E.emberStars=6;const sh=WonderGear.state(E).materials.shard;WonderAdventure.victory(E,id);if(E.emberShards!==10||WonderGear.state(E).materials.shard!==sh+5)throw Error('Ember at max gives star shards');}`,context);
@@ -642,6 +643,20 @@ vm.runInContext(`{
  if(r.companionMatCost({level:5},false)!==0||r.companionMatCost({level:10},false)!==1||r.companionMatCost({tier:2},true)!==20)throw Error('Companion material cost');
  playSection=0;matPick='mount';go('cityGameplay');if(!$('#main').innerHTML.includes('md-room'))throw Error('Gameplay Material shows the dungeons');
 }`,context);
+vm.runInContext(`{
+ const L=Ladder;S=defaults();const t=Date.UTC(2026,10,28,12);L.roll(S,5000,t);const v=S.arena;
+ if(v.base!==5000||v.rank!==L.size+1||L.left(S,t)!==5)throw Error('Arena starts unranked with 5 challenges');
+ const f=L.rivals(S,t);if(f.length!==3||f.some(x=>x.rank>L.size||!x.ai))throw Error('Three AI rivals');
+ const w=L.fight(S,f[0].rank,1e9,t);if(!w.win||v.rank!==f[0].rank||v.coins!==30||!(S.scales>0))throw Error('A win takes the rank, coins and best-rank prisms');
+ const top=L.ai(5000,1);const lost=L.fight(S,L.rivals(S,t)[0].rank,1,t);if(lost.win||lost.to!==v.rank)throw Error('A loss keeps the rank');
+ if(L.fight(S,top.rank,1e9,t))throw Error('Only offered rivals');
+ while(L.left(S,t)>0)L.fight(S,L.rivals(S,t)[0].rank,1e9,t);if(L.fight(S,L.rivals(S,t)[0].rank,1e9,t))throw Error('5 a day');
+ const rank=v.rank,pr=S.scales;const {due}=L.roll(S,5000,t+864e5);if(!due||due.rank!==rank||S.scales!==pr+L.bracket(rank)[1]||L.left(S,t+864e5)!==5)throw Error('Daily reward and reset');
+ v.coins=100;if(!L.shopBuy(S,'matMount',t+864e5)||WonderGear.bagCount(S,'matMount')<1||v.coins!==60)throw Error('Arena Shop');
+ if(!valid(S))throw Error('Arena save valid');S.arena.best=S.arena.rank+1;if(valid(S))throw Error('Best below rank refused');
+ S=defaults();go('cityGameplay');playSection=3;cityGameplay();if(!$('#main').innerHTML.includes('ar-room'))throw Error('Gameplay Arena shows the Sky Arena');
+}`,context);
+console.log('PASS: Sky Arena: rivals, rank swap, coins, best-rank prisms, 5 a day, daily reward, shop, validation.');
 console.log('PASS: Material dungeons: locks, stars, sweep, attempts, extra, Double Sweep, companion material cost.');
 console.log('PASS: pet shards: 50 unlock a pet, the rest and spare copies raise its stars, bag tiles, validation.');
 // Pet talents and pet gear: rules, validation, effect on Reina and on pet bolts, and the three new pages.
