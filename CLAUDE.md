@@ -1845,6 +1845,8 @@ The user wants to play the game inside the chat, and wants SHORT replies in Russ
   gear/familiar/guardian/fish/wardrobe-card/bow icons into `pack-*.js` data URIs. The builder only sees files tracked by
   git (commit new art first) and writes `files-delta.json` (what to send, `null` = remove) against
   `<scratchpad>/chat-published.json`; copy `files-now.json` over that file after each publish.
+- File limit: the builder serves forge, patron, challenge, garden, realms, materials, ladder and topup as ONE file
+  `bundle-systems.js` (`BUNDLE`, same order as index.html; all strict mode). A new system script next to them can join it.
 
 Still to do:
 - Mounted hair: small redraw specks can remain along the jaw at high zoom (hairs 2, 10); hair 8 has a dark spot in

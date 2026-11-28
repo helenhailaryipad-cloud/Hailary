@@ -78,10 +78,19 @@ prev = json.loads(state.read_text()) if state.exists() else {}
 for page in ('fishing.html', 'fish-journal.html'):
     patch(page, '<script src="fish-catalog.js"></script>', '<script src="pack-fish.js"></script><script src="fish-catalog.js"></script>')
 
+# File limit (511 per artifact version): the strict-mode system scripts that sit next to each other in index.html are
+# served as one file, in the same order (each starts with 'use strict', so the bundle keeps their mode).
+BUNDLE = ['forge.js', 'patron.js', 'challenge.js', 'garden.js', 'realms.js', 'materials.js', 'ladder.js', 'topup.js']
+(files/'bundle-systems.js').write_text(''.join((files/n).read_text() + '\n;\n' for n in BUNDLE))
+for n in BUNDLE: (files/n).unlink()
+
 # The artifact host wraps the page in its own skeleton: keep only head links and body content.
 html = (SRC/'index.html').read_text()
 body = html[html.index('<body>')+6:]
 body = body.replace('<script src="art-meta.js"></script>', ''.join(f'<script src="pack-{k}.js"></script>' for k in PACKS) + '<script src="art-meta.js"></script>')
+bundle_tags = ''.join(f'<script src="{n}"></script>' for n in BUNDLE)
+assert bundle_tags in body, 'index.html script order changed: update BUNDLE'
+body = body.replace(bundle_tags, '<script src="bundle-systems.js"></script>')
 body = re.sub(r'</body>|</html>', '', body)
 (out/'wings-of-wonder.html').write_text('<title>Wings of Wonder</title>\n<meta name="theme-color" content="#172d36">\n<link rel="stylesheet" href="stage.css">\n' + body)
 
