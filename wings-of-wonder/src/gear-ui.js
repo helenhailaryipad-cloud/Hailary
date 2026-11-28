@@ -1886,7 +1886,7 @@ function cloudDamage(index,slot){
  return Math.min(cloudEnemyHealth[cloudPortalSlots[slot][0]],cloudBotDamage(index,slot)+(S.cloudWarHits?.[index]?.[slot]||0));
 }
 function cloudFactionScores(index){
- const section=Math.floor(index/6),scores=[cloudScore(index),0,0,0];
+ const section=S.cloudPatrol?.by?.[index]??Math.floor(index/6),scores=[cloudScore(index),0,0,0];
  cloudPortalSlots.forEach(([role],slot)=>{
   if(cloudDamage(index,slot)>=cloudEnemyHealth[role]&&(S.cloudWarHits?.[index]?.[slot]||0)<cloudEnemyHealth[role])scores[section]+=cloudEnemyScore[role];
  });
@@ -1904,12 +1904,31 @@ const cloudOpen=f=>[0,1,2,3,4,5].filter(j=>cloudOwner(f*6+j)===f).length;
 // 4 perimeter island, 5 inner island). Her faction can open the entry island, then any city joined by a road to one
 // it holds.
 const cloudLocalRoads=[[0,1],[0,2],[1,2],[1,5],[2,5],[2,4],[3,4],[3,5]];
-function cloudReachable(i){
- if(cloudCount!==4)return true;const sec=Math.floor(i/6),j=i%6;if(sec!==cloudMine)return false;
- if(cloudOwner(i)===cloudMine||j===3)return true;
- return cloudLocalRoads.some(([a,b])=>(a===j&&cloudOwner(sec*6+b)===cloudMine)||(b===j&&cloudOwner(sec*6+a)===cloudMine));
+// Roads between neighbouring sectors (user drew them on the map, 2026-11-28: "for every faction, paths can be opened like
+// this"): from a city a faction holds it may push along the dashed road into the next faction's city (Wispwake / Kitewatch
+// -> Emberfen, Larkspire -> Lunavale -> Duskhaven, Galehold -> Duskhaven ...). Sectors go clockwise NW, NE, SE, SW.
+const cloudSectorRing=[0,6,18,12],cloudAcross=[[0,0],[0,2],[1,2],[1,4],[3,4]];
+function cloudRoads(){
+ const out=[];
+ for(const [q,base] of cloudSectorRing.entries()){
+  const next=cloudSectorRing[(q+1)%4];
+  for(const [a,b] of cloudLocalRoads)out.push([base+a,base+b,false]);
+  for(const [a,b] of cloudAcross)out.push([base+a,next+b,true]);
+ }
+ return out;
 }
-const cloudVeiled=i=>cloudCount===4&&!(Math.floor(i/6)===cloudMine&&cloudReachable(i));
+// Can faction f open city i now? Its own entry island always; any other city joined by a road to one f holds.
+function cloudCanOpen(f,i){
+ if(cloudOwner(i)===f)return false;
+ if(i===f*6+3)return true;
+ return cloudRoads().some(([a,b])=>(a===i&&cloudOwner(b)===f)||(b===i&&cloudOwner(a)===f));
+}
+function cloudReachable(i){
+ if(cloudCount!==4)return true;
+ return cloudOwner(i)===cloudMine||cloudCanOpen(cloudMine,i);
+}
+const cloudVeiled=i=>cloudCount===4&&!cloudReachable(i);
+const cloudHeld=f=>cloudTerritories().filter((_,i)=>cloudOwner(i)===f).length;
 let cloudSeenOpen=null;// cities seen unveiled on the last map render (null until the first render)
 const cloudAlive=index=>cloudPortalSlots.filter(([role],slot)=>cloudDamage(index,slot)<cloudEnemyHealth[role]).length;
 const cloudClock=()=>{const n=Math.max(0,Math.ceil((WonderGear.cloudRoundEnds(Date.now())-Date.now())/1000));return String(Math.floor(n/3600)).padStart(2,'0')+':'+String(Math.floor(n%3600/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')};
@@ -1975,11 +1994,19 @@ function cloudHud(){
  if(clock)clock.textContent=cloudClock();if(pts)pts.textContent=cloudCarnageLeft()+' / '+WonderGear.cloudRules.carnageCap;if(dot)dot.hidden=!cloudClaimable();
 }
 function cloudBotTarget(faction){
+ const hit=index=>{if(S.cloudPatrol?.by?.[index]!==undefined&&S.cloudPatrol.by[index]!==faction&&cloudFactionScores(index).some(n=>n>0))return null;
+  for(const slot of [4,1,0,5,2,6,3,7,8,9])if(cloudDamage(index,slot)<cloudEnemyHealth[cloudPortalSlots[slot][0]]&&cloudPlayerDuel!==index*10+slot)return {index,slot};return null};
  for(const position of cloudPatrol){
   const index=faction*6+position;
-  if(cloudOwner(index)===faction)continue;
-  for(const slot of [4,1,0,5,2,6,3,7,8,9]){
-   if(cloudDamage(index,slot)<cloudEnemyHealth[cloudPortalSlots[slot][0]]&&cloudPlayerDuel!==index*10+slot)return {index,slot};
+  if(cloudOwner(index)===faction||(faction!==cloudMine&&cloudOwner(index)===cloudMine))continue;
+  const t=hit(index);if(t)return t;
+ }
+ // Its own six held: the AI faction pushes into a neighbour along a road (a city of Reina's faction stays hers).
+ if(faction!==cloudMine&&cloudOpen(faction)===6){
+  const n=cloudTerritories().length;
+  for(let index=0;index<n;index++){
+   if(Math.floor(index/6)===faction||cloudOwner(index)===cloudMine||!cloudCanOpen(faction,index))continue;
+   const t=hit(index);if(t)return t;
   }
  }
  return null;
@@ -2008,7 +2035,7 @@ function startCloudPatrol(){
    if(!target)continue;
    const {index,slot}=target;
    const hits=S.cloudPatrol.hits[index]??=Array(10).fill(0);
-   hits[slot]++;
+   hits[slot]++;(S.cloudPatrol.by??={})[index]=faction;
    moved=true;
   }
   if(!moved)return;
@@ -2135,7 +2162,7 @@ function cloudPill(){
 }
 function cloudStrike(index,slot){
  const defender=cloudPortalSlots[slot],place=cloudTerritories()[index];
- if(screen!=='cloudWar'||cloudCount!==4||!defender||!place||Math.floor(index/6)!==cloudMine)return;
+ if(screen!=='cloudWar'||cloudCount!==4||!defender||!place||(Math.floor(index/6)!==cloudMine&&cloudVeiled(index)))return;
  if(cloudDamage(index,slot)>=cloudEnemyHealth[defender[0]])return;
  const field=$('.cloud-field.map-4');if(field)cloudMapOffset=[field.scrollLeft,field.scrollTop];
  if(!cloudBattle||cloudBattle.index!==index||cloudBattle.slot!==slot||cloudBattle.done){if(cloudBattle)cloudFightStop(true);cloudFightStart(index,slot)}
@@ -2207,7 +2234,7 @@ function cloudChoose(index,slot){
  cloudPick={index,slot};cloudTerritory(index);
 }
 function cloudGo(index){
- if(cloudVeiled(index)){toast(Math.floor(index/6)===cloudMine?'Hidden in clouds: open a neighbouring city first.':'This city belongs to another faction.');return}
+ if(cloudVeiled(index)){toast('Hidden in clouds: hold a city joined to it by a road first.');return}
  const slot=cloudPick?.index===index?cloudPick.slot:cloudNextTarget(index);
  if(slot<0){toast('Every defender here is defeated. They return in '+cloudClock()+'.');return}
  cloudPick=null;cloudStrike(index,slot);
@@ -2225,7 +2252,7 @@ function cloudPortalPreview(place,index){
   const defenders=cloudPortalSlots.map(([role,x,y,art])=>`<div class="portal-defender" data-role="${role}" style="left:${x}%;top:${y}%"><small>${role==='Boss'?'Golden Boss':role}</small>${artImage('guardian-t'+art,role)}</div>`).join('');
   return `<section class="cloud-portal-preview"><h2>${place.name}</h2><p>${place.owner} · ${place.rank==='Capital'?'Holy City':place.rank}</p><div class="portal-defenders"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${paths}"/></svg>${defenders}</div><p>Boss personal point pool <b>${rewards.personal}</b></p><div>${dailyTokens(['hud-prisms','hud-gems',rewards.armor])}</div></section>`;
  }
- const sector=Math.floor(index/6),mine=sector===cloudMine,owner=cloudOwner(index),scores=cloudFactionScores(index);
+ const sector=Math.floor(index/6),mine=!cloudVeiled(index),home=sector===cloudMine,owner=cloudOwner(index),scores=cloudFactionScores(index);
  if(cloudPick?.index!==index||cloudDamage(index,cloudPick.slot)>=cloudEnemyHealth[cloudPortalSlots[cloudPick.slot][0]])cloudPick=mine&&cloudNextTarget(index)>=0?{index,slot:cloudNextTarget(index)}:null;
  const pick=cloudPick?.slot??-1;
  const defenders=cloudPortalSlots.map(([role,,,art],slot)=>{const lim=cloudEnemyHealth[role],left=lim-cloudDamage(index,slot),down=left<=0;
@@ -2233,7 +2260,7 @@ function cloudPortalPreview(place,index){
  const rows=cloudFactions.map((f,i)=>[f,i,scores[i]||0]).filter(([,i,n])=>n>0||i===sector||i===cloudMine).sort((a,b)=>b[2]-a[2]);
  const role=pick>=0?cloudPortalSlots[pick][0]:'Boss';
  return `<section class="cloud-portal-preview cloud-city"><h2>${place.name}</h2><p class="city-owner">Ownership: <b style="color:${owner>=0?cloudFactions[owner][3]:'#fff'}">${owner>=0?cloudFactions[owner][0]:'None'}</b> · ${place.rank==='Capital'?'Holy City':place.rank}</p>
-  ${mine?'':'<p class="cloud-foreign">A city of '+place.owner+'. '+cloudFactions[cloudMine][0]+' opens only its own six cities; this one is left to its faction.</p>'}
+  ${home?'':mine?'<p class="cloud-foreign open">A city of '+place.owner+'. A road from your cities reaches it: 80 points take it for '+cloudFactions[cloudMine][0]+'.</p>':'<p class="cloud-foreign">A city of '+place.owner+'. Hold a city joined to it by a road to open it.</p>'}
   <div class="portal-defenders" data-terrain="${place.rank}">${defenders}</div>
   <div class="city-points"><b>Current points:</b>${rows.map(([f,i,n],k)=>`<span style="color:${f[3]}">${k+1}. ${f[0]}: ${n}</span>`).join('')}<small>80 points open the city</small></div>
   <div class="city-kill"><h3>Killing Rewards${pick>=0?' · '+cloudBossName(pick):''}</h3><p>Territory <b>+${cloudEnemyScore[role]}</b> · Carnage <b>−${cloudCarnageCost[role]}</b> (${cloudCarnageLeft()} left) · Possible rewards:</p><div class="bag-gains">${cloudLootView(role)}</div></div>
@@ -2250,7 +2277,7 @@ function cloudBrief(page){
  const names=['3-Faction War','2-Faction War','4-Faction War','Twin Sanctum','Four Sanctums'];
  const descriptions=['Three capitals command the sky roads.','Two factions compete for the sky island.','Four factions defend their own capitals.','Four factions contest two holy cities.','Four factions contest four holy cities.'];
  const days=[null,10,14,50,90];
- const body='<h2>'+names[page]+'</h2><p>'+descriptions[page]+'</p>'+(days[page]?'<p>Opens on server day '+days[page]+'</p>':'')+(page===2?'<p>Each faction has six cities: its Holy City, two fortresses and three islands. A city opens for the faction when it scores 80 points there by defeating defenders. When both cities at the ends of a road are open, the road lights up; open all six and the whole network shines.</p><p>Dashed roads lead into other factions\' lands. Those cities could be opened, but they belong to other factions and are left alone.</p><p>Daily Carnage Point allowance: 1200. Weekly shop allowance: 80 additional points.</p>':page===1?'<p>Each capital connects to two fortresses guarding three islands.</p>':page<3?'<p>Each faction holds three outposts, two strongholds and one capital.</p>':'')+'<div class="cloud-brief-tabs">'+names.map((n,i)=>'<button aria-pressed="'+(i===page)+'" onclick="cloudBrief('+i+')">'+n+'</button>').join('')+'</div>';
+ const body='<h2>'+names[page]+'</h2><p>'+descriptions[page]+'</p>'+(days[page]?'<p>Opens on server day '+days[page]+'</p>':'')+(page===2?'<p>Each faction has six cities: its Holy City, two fortresses and three islands. A city opens for the faction when it scores 80 points there by defeating defenders. When both cities at the ends of a road are open, the road lights up; open all six and the whole network shines.</p><p>Dashed roads lead into other factions\' lands. From any city your faction holds you can push along a road into the next one: a gold dashed road marks where you can go now, and 80 points take the city for your faction. Every faction can do the same; a city taken this way stays yours for the next rounds.</p><p>Daily Carnage Point allowance: 1200. Weekly shop allowance: 80 additional points.</p>':page===1?'<p>Each capital connects to two fortresses guarding three islands.</p>':page<3?'<p>Each faction holds three outposts, two strongholds and one capital.</p>':'')+'<div class="cloud-brief-tabs">'+names.map((n,i)=>'<button aria-pressed="'+(i===page)+'" onclick="cloudBrief('+i+')">'+n+'</button>').join('')+'</div>';
  if($('#modal').open)$('#modalBody').innerHTML=body;else modal(body);
 }
 function cloudFourBoard(nodes){
@@ -2261,23 +2288,17 @@ function cloudFourBoard(nodes){
   const x=start.x*6,y=start.y*8,dx=(end.x-start.x)*6,dy=(end.y-start.y)*8;
   const bend=.055;
   const path=`M ${x} ${y} Q ${x+dx/2-dy*bend} ${y+dy/2+dx*bend} ${x+dx} ${y+dy}`;
-  const sa=Math.floor(a/6),sb=Math.floor(b/6);
+  const sa=Math.floor(a/6),sb=Math.floor(b/6),oa=cloudOwner(a),ob=cloudOwner(b);
+  // Lit when one faction holds both ends (gold for hers, the faction's colour for the others).
+  if(oa>=0&&oa===ob){const glow=oa===cloudMine?'#ffd86b':cloudFactions[oa][3];
+   return `<g fill="none" stroke-linecap="round" pointer-events="none"><path d="${path}" stroke="${glow}" stroke-width="13" opacity=".6" filter="url(#cloudRoadGlow)"/><path d="${path}" stroke="${glow}" stroke-width="5.5"/><path d="${path}" stroke="#fffbe8" stroke-width="1.8"/></g>`}
+  // A road she can push along now (one end hers, the other not yet): a bright gold dashed path.
+  const push=(oa===cloudMine&&ob!==cloudMine)||(ob===cloudMine&&oa!==cloudMine);
+  if(push)return `<g fill="none" stroke-linecap="round" pointer-events="none"><path d="${path}" stroke="#ffd86b" stroke-width="9" opacity=".35" filter="url(#cloudRoadGlow)"/><path d="${path}" stroke="#ffcf4a" stroke-width="3.4" stroke-dasharray="7 7" class="cloud-push"/></g>`;
   if(sa!==sb)return `<path d="${path}" fill="none" stroke="#fff3cf" stroke-width="2.4" stroke-dasharray="3 7" stroke-linecap="round" opacity=".8" pointer-events="none"/>`;
-  const open=cloudOwner(a)===sa&&cloudOwner(b)===sa,glow=sa===cloudMine?'#ffd86b':cloudFactions[sa][3];
-  return open?`<g fill="none" stroke-linecap="round" pointer-events="none"><path d="${path}" stroke="${glow}" stroke-width="13" opacity=".6" filter="url(#cloudRoadGlow)"/><path d="${path}" stroke="${glow}" stroke-width="5.5"/><path d="${path}" stroke="#fffbe8" stroke-width="1.8"/></g>`
-   :`<path d="${path}" fill="none" stroke="${nodes[a].color}" stroke-width="2.2" opacity=".55" stroke-linecap="round" pointer-events="none"/>`;
+  return `<path d="${path}" fill="none" stroke="${nodes[a].color}" stroke-width="2.2" opacity=".55" stroke-linecap="round" pointer-events="none"/>`;
  };
- const roads=[];
- // Repeat the drawn north-west quarter clockwise. Slots are city, corner fort,
- // side fort, entry island, perimeter island and inner island.
- const clockwise=[0,6,18,12];
- for(const [quarter,base] of clockwise.entries()){
-  const next=clockwise[(quarter+1)%4];
-  const local=[[0,1],[0,2],[1,2],[1,5],[2,5],[2,4],[3,4],[3,5]];
-  for(const [a,b] of local)roads.push(route(base+a,base+b));
-  const across=[[0,0],[0,2],[1,2],[1,4],[3,4]];
-  for(const [a,b] of across)roads.push(route(base+a,next+b));
- }
+ const roads=cloudRoads().map(([a,b])=>route(a,b));
  const ships=cloudFactions.map((faction,sector)=>{
   const first=sector*6+3, island=nodes[first];
   const x=sector%2?552:48,y=sector<2?49:751;
@@ -2344,7 +2365,7 @@ function cityCloudWar(){
  const markers=nodes.map((p,i)=>`<button class="cloud-place" data-rank="${p.rank}" aria-label="${p.owner}: ${p.name}, ${p.rank}" title="${p.name} · ${p.rank}" style="left:${p.x}%;top:${p.y}%;--banner:${p.color}" onclick="cloudTerritory(${i})"><span class="map-token" aria-hidden="true">${symbols[p.rank]}</span></button>`).join('');
  if(cloudCount===4)cloudRoundCheck();
  const cv=WonderGear.cloudState(S);
- $('#main').innerHTML='<section class="cloud-war"><div class="cloud-heading"><strong>Cloud War</strong>'+(cloudCount===4?'<span class="cloud-round">This round ends in <b data-round>'+cloudClock()+'</b></span>':'<small>Battle starts at 19:30</small>')+'</div><div class="cloud-field map-'+cloudCount+'"><div class="cloud-map-plane">'+(cloudCount===4?cloudFourBoard(nodes):cloudCount===2?cloudLinkedMap(nodes):markers)+'</div></div>'+(cloudCount===4?'<div class="cloud-carnage">'+artImage('hud-rush','')+'<span>Carnage Points<b data-carnage>'+cloudCarnageLeft()+' / '+WonderGear.cloudRules.carnageCap+'</b><button class="cloud-plus" onclick="cloudFlaskShow()" aria-label="Buy Carnage Points">'+denPlain+'+</button></span><span class="cloud-open">'+cloudFactions[cloudMine][0]+' cities open <b>'+cloudOpen(cloudMine)+' / 6</b></span></div>':'')+'<div class="cloud-actions"><button data-back aria-label="Back to city" onclick="go(\'home\')">‹</button>'+(cloudCount===4?[[0,'Cloud Shop','cloudShopShow()'],[1,'Faction Status','cloudStatusShow()'],[2,'Point Rewards','cloudPointsShow()'],[3,'Rankings','cloudRankShow()']].map(([icon,name,act])=>'<button class="cloud-tool" onclick="'+act+'">'+denPlain+cloudToolIcon(icon)+name+(name==='Point Rewards'?'<i class="cloud-dot"'+(cloudClaimable()?'':' hidden')+'></i>':'')+'</button>').join(''):'')+'<button class="cloud-tool" onclick="cloudBrief('+[3,2,4].indexOf(cloudCount)+')">'+denPlain+cloudToolIcon(4)+'Guide</button></div></section>';
+ $('#main').innerHTML='<section class="cloud-war"><div class="cloud-heading"><strong>Cloud War</strong>'+(cloudCount===4?'<span class="cloud-round">This round ends in <b data-round>'+cloudClock()+'</b></span>':'<small>Battle starts at 19:30</small>')+'</div><div class="cloud-field map-'+cloudCount+'"><div class="cloud-map-plane">'+(cloudCount===4?cloudFourBoard(nodes):cloudCount===2?cloudLinkedMap(nodes):markers)+'</div></div>'+(cloudCount===4?'<div class="cloud-carnage">'+artImage('hud-rush','')+'<span>Carnage Points<b data-carnage>'+cloudCarnageLeft()+' / '+WonderGear.cloudRules.carnageCap+'</b><button class="cloud-plus" onclick="cloudFlaskShow()" aria-label="Buy Carnage Points">'+denPlain+'+</button></span><span class="cloud-open">'+cloudFactions[cloudMine][0]+' cities open <b>'+cloudOpen(cloudMine)+' / 6</b>'+(cloudHeld(cloudMine)>cloudOpen(cloudMine)?' · <b>+'+(cloudHeld(cloudMine)-cloudOpen(cloudMine))+'</b> taken':'')+'</span></div>':'')+'<div class="cloud-actions"><button data-back aria-label="Back to city" onclick="go(\'home\')">‹</button>'+(cloudCount===4?[[0,'Cloud Shop','cloudShopShow()'],[1,'Faction Status','cloudStatusShow()'],[2,'Point Rewards','cloudPointsShow()'],[3,'Rankings','cloudRankShow()']].map(([icon,name,act])=>'<button class="cloud-tool" onclick="'+act+'">'+denPlain+cloudToolIcon(icon)+name+(name==='Point Rewards'?'<i class="cloud-dot"'+(cloudClaimable()?'':' hidden')+'></i>':'')+'</button>').join(''):'')+'<button class="cloud-tool" onclick="cloudBrief('+[3,2,4].indexOf(cloudCount)+')">'+denPlain+cloudToolIcon(4)+'Guide</button></div></section>';
  if(cloudCount===4){
   cloudPlayerDuel=null;
   startCloudPatrol();

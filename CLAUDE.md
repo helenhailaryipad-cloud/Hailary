@@ -1913,3 +1913,14 @@ and the Material dungeons' "Number of purchases" window. Home Daily now opens sc
 - Not built from the photos: Time limited, Retrieve, Weekly Lucky Bag tabs, the Super Dungeon / Super Chance tickets.
 - Banner `art-source/mustdo/banner.webp` (image model, Reina from `leaflight/master.png`) -> `mustdo-banner` by
   `scripts/build-mustdo-art.py`; chat preview packs `mustdo-*` into pack-realms.
+
+## Cloud War roads into other factions (2026-11-28)
+User drew paths on the map ("for every faction, paths can be opened like this": Wispwake / Kitewatch -> Emberfen, Larkspire
+-> Lunavale -> Duskhaven, Galehold -> Duskhaven). Roads are data now (`cloudRoads()`: the eight local roads of each sector +
+`cloudAcross` between clockwise neighbours, `cloudSectorRing` NW, NE, SE, SW). `cloudCanOpen(f,i)`: a faction can open its
+own entry island and any city joined by a road to one it holds, in ANY sector; `cloudReachable` / `cloudVeiled` use it for
+Galewing, so foreign cities next to hers are unveiled and can be fought (`cloudGo`, `cloudStrike`). Roads: lit when one
+faction holds both ends (gold for hers, faction colour for others), a bright gold dashed road where she can push now, plain
+dashed otherwise. AI factions: once they hold their own six, their patrol (`cloudBotTarget`) pushes along roads too, but
+never into a city Galewing holds; the attacking faction is kept in optional `S.cloudPatrol.by{index:f}` so its points count
+(`cloudFactionScores`). Counter shows "+N taken" for foreign cities she holds; Guide text updated.

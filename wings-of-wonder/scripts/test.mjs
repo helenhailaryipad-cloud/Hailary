@@ -679,6 +679,14 @@ vm.runInContext(`{
  if(WonderGear.bagCount(S,'matMount')!==10*3*2+10*2)throw Error('Mount: Elite 10 x (two doubles x3 + one sweep x2)');
  S=defaults();go('mustdo');if(!$('#main').innerHTML.includes('Daily Must-Do'))throw Error('Daily Must-Do screen');mustTab='sweep';showMustDo();if(!$('#main').innerHTML.includes('Auto-purchase'))throw Error('Auto Sweep page');mustTab='daily';
 }`,context);
+vm.runInContext(`{
+ S=defaults();const v=WonderGear.cloudState(S);v.held={0:0,1:0,2:0,3:0,4:0,5:0};S.cloud=v;
+ if(!cloudReachable(6+4)||!cloudReachable(12+0)||!cloudReachable(12+1)||cloudReachable(18+0)||cloudReachable(6+0+5))throw Error('Roads from her cities reach Emberfen, Lunavale, Duskhaven; Briarcrest stays hidden');
+ S.cloud.held[16]=0;if(!cloudReachable(19)||!cloudReachable(21)||cloudReachable(18))throw Error('A taken city opens its own roads');
+ for(let j=0;j<6;j++)S.cloud.held[6+j]=1;const t=cloudBotTarget(1);if(!t||Math.floor(t.index/6)===1||cloudOwner(t.index)===cloudMine)throw Error('AI faction with its six cities pushes along a road, never into hers');
+ if(!valid(S))throw Error('Cloud save with foreign holdings valid');
+}`,context);
+console.log('PASS: Cloud War roads: every faction can push from its cities along the roads into neighbours.');
 console.log('PASS: Daily Must-Do: counts, activity, chests; Auto Sweep plan with purchases and Double Raid; SVIP purchase limit.');
 console.log('PASS: Sky Arena: points ranking, rivals, attempts restore, 22:00 settlement, Honor Shop, likes, old saves.');
 console.log('PASS: Material dungeons: locks, stars, sweep, attempts, extra, Double Sweep, companion material cost.');
