@@ -1298,6 +1298,16 @@ packs[], day, hide, shop{week,b}}` (`Patron.valid`). Placeholders.
 - Art (image model): `art-source/patron/{banner,badge}.webp` (original star priestess, purple-gold diamond crest) ->
   `patron-banner`, `patron-badge` by `scripts/build-patron-art.py`; chat preview packs `patron-*` into pack-realms.
 
+## Pet shards (2026-11-28)
+User: "shards, 50 of them = a pet, come from Pet Summon". A summon draw (Basic, Advanced, the Pets room's Pet Summon) no
+longer gives a whole pet or a spare copy + gold: it gives shards of ONE pet (`summonShardN` Common 25, Rare 20, Epic 15,
+Super Rare 10; the Advanced Super Rare guarantee and Festival pet milestones give a whole `petShardNeed` 50).
+`addPetShards`: 50 shards of a pet she lacks unlock it (rest stays); shards of an owned familiar pay its stars
+(`petStarShards` 20 / 40 / ... / 120, `starFamiliar`; a spare copy counts as 50 shards, `petStarFund`). d0-d3 keep the
+general shards. Optional save `S.petShards {id:n}` (validated). UI: result cards "+N shards" / "New!", Gallery shard bar
+(`.den-shardbar`), bag Pet tab tiles `q:<id>` with n/goal. Mark Shop, Pet Eggs, Synthesize still give whole pets / spare
+copies. Pet upgrade plan offered to the user (food items for levels, badge ore, rebirth, one Upgrade screen): not built.
+
 ## Summon room (2026-11-21)
 User sent nine reference photos (no text): a Summon icon on the home screen, Basic Summon, Advanced Summon, a shop
 for summon by-products, and an event that pays advanced tickets for basic summons. Home -> Summon now opens

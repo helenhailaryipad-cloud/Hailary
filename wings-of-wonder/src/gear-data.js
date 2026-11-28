@@ -423,6 +423,7 @@ function validPets(s){
  if(!validSocial(s.social))return false;
  if(!validGuild(s.guild))return false; if(!validDuel(s.duel))return false; if(!validSupreme(s.supreme))return false;
  if(s.emberShards!==undefined&&(!Number.isSafeInteger(s.emberShards)||s.emberShards<0))return false;
+ if(s.petShards!==undefined&&(!s.petShards||typeof s.petShards!=='object'||Array.isArray(s.petShards)||!Object.entries(s.petShards).every(([id,n])=>Object.hasOwn(familiarById,id)&&Number.isInteger(n)&&n>0&&n<=999999)))return false;
  if(s.petSpares!==undefined&&(!s.petSpares||typeof s.petSpares!=='object'||Array.isArray(s.petSpares)||!Object.entries(s.petSpares).every(([id,n])=>Object.hasOwn(familiarById,id)&&Number.isInteger(n)&&n>0&&n<=9999)))return false;
  if(s.emberStars!==undefined&&(!Number.isInteger(s.emberStars)||s.emberStars<0||s.emberStars>6||!s.owned?.includes('d1')))return false;
  return s.petLevels===undefined||(s.petLevels!==null&&typeof s.petLevels==='object'&&!Array.isArray(s.petLevels)&&Object.entries(s.petLevels).every(([id,n])=>Object.hasOwn(petStarts,id)&&s.owned?.includes(id)&&Number.isInteger(n)&&n>=petStarts[id]&&n<=petCap))}
@@ -700,10 +701,32 @@ function summonPay(s,kind,count){
  if(kind==='basic')return bagCount(s,'wish')>=count?{item:'wish',n:count}:s.tickets>=count*well.unit?{tickets:count*well.unit}:null;
  return (s.summon?.orbs||0)>=count?{orbs:count}:s.scales>=count*well.unit?{scales:count*well.unit}:null;
 }
-function summonPet(s,rarity,rng){
- const pool=familiars.filter(p=>p.rarity===rarity),p=pool[Math.min(pool.length-1,Math.floor(rng()*pool.length))],spare=s.owned.includes(p.id);
- if(spare){addPetSpare(s,p.id);s.gold+=summonDupGold}else s.owned.push(p.id);
- return {id:p.id,rarity,spare};
+// Pet shards (user: "shards, 50 of them = a pet, come from Pet Summon"): a draw gives shards of ONE pet
+// (`summonShardN` by rarity, the Super Rare guarantee a whole `petShardNeed`). 50 shards of a pet she lacks unlock it;
+// shards of a pet she has raise its stars (`petStarShards`). A spare copy counts as 50 shards for stars.
+const petShardNeed=50,summonShardN=Object.freeze({Common:25,Rare:20,Epic:15,'Super Rare':10}),petStarShards=Object.freeze([20,40,60,80,100,120]);
+function petShards(s,id){const n=s.petShards?.[id];return Number.isInteger(n)&&n>0?n:0}
+function addPetShards(s,id,n){
+ if(!Object.hasOwn(familiarById,id)||!(n>0))return false;
+ let have=petShards(s,id)+n,isNew=false;
+ if(!s.owned.includes(id)&&have>=petShardNeed){s.owned.push(id);have-=petShardNeed;isNew=true}
+ if(have)(s.petShards??={})[id]=have;else if(s.petShards)delete s.petShards[id];
+ return isNew;
+}
+// Shards a star-up can use: her shards of the pet plus 50 for every spare copy.
+function petStarFund(s,id){return petShards(s,id)+petSpares(s,id)*petShardNeed}
+function petStarCost(s,id){const st=s.petStars?.[id]||0;return st>=petStarShards.length?null:petStarShards[st]}
+function starFamiliar(s,id){
+ const cost=petStarCost(s,id);if(!familiarById[id]||!s.owned.includes(id)||cost===null||petStarFund(s,id)<cost)return false;
+ let left=petShards(s,id)-cost;
+ while(left<0){const sp=petSpares(s,id)-1;if(sp)s.petSpares[id]=sp;else delete s.petSpares[id];left+=petShardNeed}
+ if(left)(s.petShards??={})[id]=left;else if(s.petShards)delete s.petShards[id];
+ (s.petStars??={})[id]=(s.petStars?.[id]||0)+1;return true;
+}
+function summonPet(s,rarity,rng,n=summonShardN[rarity]){
+ const pool=familiars.filter(p=>p.rarity===rarity),p=pool[Math.min(pool.length-1,Math.floor(rng()*pool.length))];
+ const had=s.owned.includes(p.id),isNew=addPetShards(s,p.id,n);
+ return {id:p.id,rarity,shards:n,isNew,spare:had,have:petShards(s,p.id)};
 }
 function summonDraw(s,kind,count=1,rng=Math.random,now=Date.now()){
  const pay=summonPay(s,kind,count);if(!pay)return {ok:false,error:summonWells[kind]?'Not enough to summon.':'Unknown summon.'};
@@ -716,10 +739,10 @@ function summonDraw(s,kind,count=1,rng=Math.random,now=Date.now()){
   if(kind==='advanced'){
    v.adv++;v.pityE++;v.pityS++;
    if(v.pityS>=summonPity.top)rarity='Super Rare';else if(v.pityE>=summonPity.epic&&rarity==='Rare')rarity='Epic';
-   if(rarity==='Super Rare')v.pityS=0;if(rarity!=='Rare')v.pityE=0;
-  }else v.gala.basic++;
+   var whole=v.pityS>=summonPity.top;if(rarity==='Super Rare')v.pityS=0;if(rarity!=='Rare')v.pityE=0;
+  }else{v.gala.basic++;var whole=false}
   if(markKey[rarity])v.marks[markKey[rarity]]++;
-  results.push(summonPet(s,rarity,rng));
+  results.push(summonPet(s,rarity,rng,whole?petShardNeed:summonShardN[rarity]));
  }
  s.summon=v;return {ok:true,results,pay};
 }
@@ -743,7 +766,7 @@ function galaReward(s,n,rng=Math.random,now=Date.now()){
  const m=galaMilestones[n],v=summonState(s,now);if(!m||v.gala.got.includes(n)||v.gala.tokens<m.at)return null;
  v.gala.got.push(n);s.summon=v;
  if(m.item){bagAdd(s,m.item,m.n);return {kind:'item',id:m.item,n:m.n}}
- return {kind:'pet',...summonPet(s,m.pet,rng)};
+ return {kind:'pet',...summonPet(s,m.pet,rng,petShardNeed)};
 }
 function validSummon(v){
  if(v===undefined)return true;
@@ -1463,5 +1486,5 @@ function validSupreme(v){
   &&(v.frame===undefined||Object.hasOwn(supremeById,v.frame)&&(v.own[v.frame+':frame']||0)>0||Object.hasOwn(frameById,v.frame)&&(v.frames?.[v.frame]||0)>0)
   &&!!v.sale&&Number.isInteger(v.sale.period)&&!!v.sale.bought&&Object.entries(v.sale.bought).every(([k,n])=>{const p=supremePieces.find(x=>x.id===k);return p&&int(n)});
 }
-return Object.freeze({wareLeft,validShopWeek,markOrbRate,markToOrb,themeBows,themeOfDress,themeOfBow,chatBubbles,bubbleById,decoKinds,decoById,decoCopies,decoTier,decoStats,decoBuy,avatarFrames,frameRules,frameById,frameCopies,frameTier,frameStats,frameBuy,supremePieceStars,supremePieceIds,supremePieces,supremeSets,supremeStats,supremeRules,supremeById,supremeSale,supremeState,supremePack,supremeCopies,supremeCount,supremeStars,supremePieceStats,supremeBonus,supremeBuy,supremeWear,validSupreme,talentOdds,talentNums,duelBoost,duelRules,duelPart,duelRanks,duelSeason,duelAi,duelField,duelState,duelQualRank,duelSim,duelInspire,duelAuto,duelQualFight,duelGroup,duelGroupFight,duelPeak,duelPeakFight,duelBet,duelGuess,duelPlace,duelSettle,validDuel,guildRules,guildUpFund,guildSignBoxes,guildAcademy,guildList,guildRivals,guildCrests,guildRoles,guildShop,guildBossRank,guildLevel,guildCap,guildState,guildJoin,guildCreate,guildLeave,guildUpgrade,guildNote,guildSpeaker,guildSign,guildDonate,guildFolkPower,guildPower,guildRanking,guildActivity,guildBoxClaim,guildEnvelopes,guildEnvClaim,guildEnvSend,guildBeastTier,guildBossHp,guildReserve,guildBoss,guildHit,guildBossClaim,guildBuy,guildAcademyCost,guildAcademyCap,guildLearn,guildBonus,validGuild,socialNote,mailGift,socialGiftHearts,chatBlockX,squadOf,socialFolk,socialRules,socialById,chatChannels,socialState,heartsOf,socialTick,sendFlower,giftAll,friendAnswer,friendAdd,friendBlock,mailClaim,mailDelete,mailRead,chatFeed,chatSay,chatLiveLeft,chatLiveSet,validSocial,cloudOwnReward,cloudOwnTake,cloudRules,cloudFlask,cloudPointRewards,cloudShop,cloudRound,cloudRoundEnds,cloudState,cloudNewRound,cloudGain,cloudClaim,buyCloud,validCloud,warFactions,warTotems,warRules,warQuests,warRanks,contestShop,contestState,warNew,warHeld,warHero,warOrder,warTally,warStep,warStanding,warRankPrize,warQuestsDue,warStart,warSettle,buyContest,validContest,summonWells,summonPity,summonLevelMax,summonDupGold,markKinds,markPrice,markLimit,markNeed,galaQuests,galaMilestones,galaEnds,summonState,summonLevel,summonPay,summonDraw,markOffer,buyMarkPet,galaClaim,galaReward,validSummon,bossRare,bossBag,gearRanks,gearRank,gearFood,gearOrder,gearCraftFrom,gearNoDevour,bossDropRanks,bossDropTable,bossTryoutTable,bossTryout,bossDropsOf,bossDropCount,bossDropRank,craftRecipe,craftWide,craftInputs,craftChance,craftGear,gearGroups,gearGroup,bagCapacity,bagStarter,bagRarity,bagItems,bagItemById,bagCount,bagAdd,bagStacks,bagUsed,vaultCount,vaultMove,useBagItem,devourStep,devourMax,devourNeed,devourWorth,devourState,devourBonus,devourable,devourGear,validBag,riposteShare,riposteEvery,talentCells,talentFree,talentLearn,talentBook,talentScroll,talentTopScroll,talentPrice,talentSupremeAt,talentSupreme,petTalents,talentState,talentIds,supremeReady,addSeals,openCellCost,openTalentCell,learnCost,rollTalent,keepTalent,learnTalent,lockTalent,forgetTalent,setTalentTarget,buyTalentScroll,buyTalentBook,sealRates,sealGold,buySeals,exchangeSpares,talentBonus,guardTalents,petGearPieces,petGearMax,petGearStep,petGearSetStep,petGearLevels,petGearTier,petGearCost,petGearBonus,upgradePetGear,petBolt,petBoltPace,petHit,petPace,assistPages,assistSlots,synthChain,synthNeed,petSpares,addPetSpare,synthesizePet,fashionTraits,companionTypes,companionSkins,companionSkin,ownsCompanionSkin,useCompanionSkin,companionState,companionPoints,improveCompanion,petTeam,petTeamAttack,badgeRank,familiars,emberCost,evolveEmber,petLevel,petAttack,petCap,validPets,trainPet,slots,tiers,stonePrice,buyStone,maxTier,requiredLevel,unlockedTier,artTier,catalog,labels,percentKeys,materialDefs,fresh,valid,repairLoadout,equipBasicSet,state,detail,bonuses,stats,cost,equipped,perform,salvage,addDrop,grant,tierGuardians,encounters,bossGearTier,bossGearLabel,bossLoot,bossLootTables});
+return Object.freeze({petShardNeed,summonShardN,petStarShards,petShards,addPetShards,petStarFund,petStarCost,starFamiliar,wareLeft,validShopWeek,markOrbRate,markToOrb,themeBows,themeOfDress,themeOfBow,chatBubbles,bubbleById,decoKinds,decoById,decoCopies,decoTier,decoStats,decoBuy,avatarFrames,frameRules,frameById,frameCopies,frameTier,frameStats,frameBuy,supremePieceStars,supremePieceIds,supremePieces,supremeSets,supremeStats,supremeRules,supremeById,supremeSale,supremeState,supremePack,supremeCopies,supremeCount,supremeStars,supremePieceStats,supremeBonus,supremeBuy,supremeWear,validSupreme,talentOdds,talentNums,duelBoost,duelRules,duelPart,duelRanks,duelSeason,duelAi,duelField,duelState,duelQualRank,duelSim,duelInspire,duelAuto,duelQualFight,duelGroup,duelGroupFight,duelPeak,duelPeakFight,duelBet,duelGuess,duelPlace,duelSettle,validDuel,guildRules,guildUpFund,guildSignBoxes,guildAcademy,guildList,guildRivals,guildCrests,guildRoles,guildShop,guildBossRank,guildLevel,guildCap,guildState,guildJoin,guildCreate,guildLeave,guildUpgrade,guildNote,guildSpeaker,guildSign,guildDonate,guildFolkPower,guildPower,guildRanking,guildActivity,guildBoxClaim,guildEnvelopes,guildEnvClaim,guildEnvSend,guildBeastTier,guildBossHp,guildReserve,guildBoss,guildHit,guildBossClaim,guildBuy,guildAcademyCost,guildAcademyCap,guildLearn,guildBonus,validGuild,socialNote,mailGift,socialGiftHearts,chatBlockX,squadOf,socialFolk,socialRules,socialById,chatChannels,socialState,heartsOf,socialTick,sendFlower,giftAll,friendAnswer,friendAdd,friendBlock,mailClaim,mailDelete,mailRead,chatFeed,chatSay,chatLiveLeft,chatLiveSet,validSocial,cloudOwnReward,cloudOwnTake,cloudRules,cloudFlask,cloudPointRewards,cloudShop,cloudRound,cloudRoundEnds,cloudState,cloudNewRound,cloudGain,cloudClaim,buyCloud,validCloud,warFactions,warTotems,warRules,warQuests,warRanks,contestShop,contestState,warNew,warHeld,warHero,warOrder,warTally,warStep,warStanding,warRankPrize,warQuestsDue,warStart,warSettle,buyContest,validContest,summonWells,summonPity,summonLevelMax,summonDupGold,markKinds,markPrice,markLimit,markNeed,galaQuests,galaMilestones,galaEnds,summonState,summonLevel,summonPay,summonDraw,markOffer,buyMarkPet,galaClaim,galaReward,validSummon,bossRare,bossBag,gearRanks,gearRank,gearFood,gearOrder,gearCraftFrom,gearNoDevour,bossDropRanks,bossDropTable,bossTryoutTable,bossTryout,bossDropsOf,bossDropCount,bossDropRank,craftRecipe,craftWide,craftInputs,craftChance,craftGear,gearGroups,gearGroup,bagCapacity,bagStarter,bagRarity,bagItems,bagItemById,bagCount,bagAdd,bagStacks,bagUsed,vaultCount,vaultMove,useBagItem,devourStep,devourMax,devourNeed,devourWorth,devourState,devourBonus,devourable,devourGear,validBag,riposteShare,riposteEvery,talentCells,talentFree,talentLearn,talentBook,talentScroll,talentTopScroll,talentPrice,talentSupremeAt,talentSupreme,petTalents,talentState,talentIds,supremeReady,addSeals,openCellCost,openTalentCell,learnCost,rollTalent,keepTalent,learnTalent,lockTalent,forgetTalent,setTalentTarget,buyTalentScroll,buyTalentBook,sealRates,sealGold,buySeals,exchangeSpares,talentBonus,guardTalents,petGearPieces,petGearMax,petGearStep,petGearSetStep,petGearLevels,petGearTier,petGearCost,petGearBonus,upgradePetGear,petBolt,petBoltPace,petHit,petPace,assistPages,assistSlots,synthChain,synthNeed,petSpares,addPetSpare,synthesizePet,fashionTraits,companionTypes,companionSkins,companionSkin,ownsCompanionSkin,useCompanionSkin,companionState,companionPoints,improveCompanion,petTeam,petTeamAttack,badgeRank,familiars,emberCost,evolveEmber,petLevel,petAttack,petCap,validPets,trainPet,slots,tiers,stonePrice,buyStone,maxTier,requiredLevel,unlockedTier,artTier,catalog,labels,percentKeys,materialDefs,fresh,valid,repairLoadout,equipBasicSet,state,detail,bonuses,stats,cost,equipped,perform,salvage,addDrop,grant,tierGuardians,encounters,bossGearTier,bossGearLabel,bossLoot,bossLootTables});
 })();

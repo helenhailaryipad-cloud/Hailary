@@ -602,11 +602,23 @@ vm.runInContext(`{
  petTab('Summon');if(!$('#main').innerHTML.includes('summonPets(10)'))throw Error('Summon page is inside the room');
  S.tickets=500;const had=S.owned.length,keep=Math.random;Math.random=()=>.99;summonPets(10);Math.random=keep;
  if(S.tickets!==0||S.owned.length!==had+1||screen!=='cityPet'||petPage!=='Summon')throw Error('Summoning spends wishes and stays in the room');
- const pulled=S.owned[S.owned.length-1];if(S.petSpares[pulled]!==9||!valid(S))throw Error('Repeats of one pet become spare copies');
+ const pulled=S.owned[S.owned.length-1];if(S.petShards[pulled]!==50||S.petSpares?.[pulled]||!valid(S))throw Error('Ten draws of one Super Rare pet: 100 shards, 50 unlock it, 50 stay');
  for(const id of ['d0','d1','d2','d3'])if(dragonSVG(item(id)).includes('<svg')||!dragonSVG(item(id)).includes(id+'.webp'))throw Error('Painted art for '+id);
  if(!dragonSVG(item('d1'),5).includes('<svg'))throw Error('Evolution preview keeps its star forms');
 }`,context);
 console.log('PASS: Wonders > Pets opens the Pets room and returns; Summon inside the room; painted pets replace the flat drawings.');
+vm.runInContext(`{
+ const r=WonderGear;S=defaults();const p=r.familiars.find(q=>!S.owned.includes(q.id));
+ if(r.addPetShards(S,p.id,49)||S.owned.includes(p.id)||r.petShards(S,p.id)!==49||!valid(S))throw Error('49 shards do not unlock a pet');
+ if(!r.addPetShards(S,p.id,21)||!S.owned.includes(p.id)||r.petShards(S,p.id)!==20)throw Error('50 shards unlock it, the rest stay');
+ if(!r.starFamiliar(S,p.id)||S.petStars[p.id]!==1||r.petShards(S,p.id)||S.petShards[p.id]!==undefined)throw Error('Star 1 costs 20 of its shards');
+ if(r.starFamiliar(S,p.id))throw Error('No shards, no star');
+ r.addPetSpare(S,p.id);r.addPetShards(S,p.id,5);if(r.petStarFund(S,p.id)!==55||!r.starFamiliar(S,p.id)||r.petSpares(S,p.id)||r.petShards(S,p.id)!==15)throw Error('A spare copy counts as 50 shards');
+ S.petShards={[p.id]:0};if(valid(S))throw Error('Zero shards accepted');S.petShards={d0:5};if(valid(S))throw Error('Shards of a starter accepted');delete S.petShards;
+ petFocus=p.id;petPage='Gallery';cityPet();if(!$('#main').innerHTML.includes('den-shardbar'))throw Error('Gallery shows the shard bar');
+ r.addPetShards(S,p.id,30);if(!bagThings('Pet').some(t=>t.key==='q:'+p.id))throw Error('Shards in the bag');
+}`,context);
+console.log('PASS: pet shards: 50 unlock a pet, the rest and spare copies raise its stars, bag tiles, validation.');
 // Pet talents and pet gear: rules, validation, effect on Reina and on pet bolts, and the three new pages.
 vm.runInContext(`{
  const r=WonderGear;stopGame();S=defaults();
@@ -761,7 +773,7 @@ vm.runInContext(`
  if(r.summonDraw(S,'basic',3).ok||r.summonDraw(S,'nope',1).ok||JSON.stringify(r.summonPay(S,'basic',1))!=='{"tickets":50}')throw Error('Draw sizes and payment');
  r.bagAdd(S,'wish',1);let wishes=S.tickets,draw=r.summonDraw(S,'basic',1,()=>.5,T0);
  if(!draw.ok||draw.pay.item!=='wish'||r.bagCount(S,'wish')||S.tickets!==wishes||draw.results[0].rarity!=='Rare'||S.summon.marks.r!==1||S.summon.gala.basic!==1)throw Error('Ticket draw');
- draw=r.summonDraw(S,'basic',10,()=>.99,T0);if(S.tickets!==wishes-500||draw.results.some(x=>x.rarity!=='Super Rare')||S.summon.marks.s!==10||S.summon.gala.basic!==11||draw.results.filter(x=>x.spare).length!==9||!valid(JSON.parse(JSON.stringify(S))))throw Error('Ten draws for wishes');
+ draw=r.summonDraw(S,'basic',10,()=>.99,T0);if(S.tickets!==wishes-500||draw.results.some(x=>x.rarity!=='Super Rare')||S.summon.marks.s!==10||S.summon.gala.basic!==11||draw.results.filter(x=>x.isNew).length!==1||r.petShards(S,draw.results[0].id)!==50||!valid(JSON.parse(JSON.stringify(S))))throw Error('Ten draws for wishes');
  S.tickets=0;if(r.summonDraw(S,'basic',1,Math.random,T0).ok)throw Error('Unaffordable basic draw');
  // Advanced: Star Orbs or prisms; guarantees and the Summon Level.
  if(r.summonPay(S,'advanced',1)||r.summonDraw(S,'advanced',1,Math.random,T0).ok)throw Error('Advanced needs orbs or prisms');
