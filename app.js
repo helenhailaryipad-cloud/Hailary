@@ -990,7 +990,14 @@ function bowGlow(bow){
  const [R,G,B]=n?[r/n/255,g/n/255,b/n/255]:[1,.82,.47],mx=Math.max(R,G,B),mn=Math.min(R,G,B),dd=mx-mn||1e-6;
  const hue=Math.round(60*(mx===R?((G-B)/dd+6)%6:mx===G?(B-R)/dd+2:(R-G)/dd+4));
  const color=`hsl(${hue},100%,58%)`,o=document.createElement('canvas');o.width=w;o.height=h;const y=o.getContext('2d');
- for(const [blur,times] of [[w/28,3],[w/70,2]]){y.filter=`blur(${Math.round(blur)}px)`;for(let i=0;i<times;i++)y.drawImage(bow,0,0)}y.filter='none';y.globalCompositeOperation='source-in';y.fillStyle=color;y.fillRect(0,0,w,h);
+ // Blur by scaling down and back up (iPad Safari ignores the canvas `filter`, so a filter blur left an exact copy of
+ // the bow hidden under it): a wide soft halo from a tiny copy, a tighter one from a less tiny copy, each drawn twice.
+ y.imageSmoothingEnabled=true;y.imageSmoothingQuality='high';
+ for(const [div,times] of [[40,3],[16,2]]){const m=document.createElement('canvas');m.width=Math.max(2,Math.round(w/div));m.height=Math.max(2,Math.round(h/div));
+  const mx=m.getContext('2d');mx.imageSmoothingEnabled=true;mx.imageSmoothingQuality='high';
+  // spread the shape a little first (the bow and its copies nudged around), so the halo reaches past the outline
+  for(const [dx,dy] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]])mx.drawImage(bow,dx*div*.6,dy*div*.6,w,h,0,0,m.width,m.height);
+  for(let i=0;i<times;i++)y.drawImage(m,0,0,w,h)}y.globalCompositeOperation='source-in';y.fillStyle=color;y.fillRect(0,0,w,h);
  // where the bow is (fractions of the picture), for the sparks that rise from it
  let x0=sw,y0=sh,x1=0,y1=0;for(let yy=0;yy<sh;yy+=2)for(let xx=0;xx<sw;xx+=2)if(d[(yy*sw+xx)*4+3]>120){if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(yy<y0)y0=yy;if(yy>y1)y1=yy}
  const box=x1>x0?[x0/sw,y0/sh,(x1-x0)/sw,(y1-y0)/sh]:[.6,.3,.3,.4];
