@@ -871,6 +871,9 @@ the home "Daily" button (the old `cityDaily` shell is unused).
   "Wayfarer Quests, polished look" at the end of `stage.css`: light meadow page (no dark green), honey row ribbons on
   ivory cards, every reward tile ivory with a gold rim (EXP lilac), icons 78% of a 64 px tile, chest track on a light
   strip without frames, a green tick on taken chests, light bottom bars and wallet chips, nothing pulses.
+- Bounty (2026-11-28, user: "Bounty gives rewards for the quests done during the day"): the home Bounty button opens Wayfarer
+  Quests too (`go('cityTrail')`); the old placeholder `cityBounty()` (dead Adventure Quest mock-up) is unreachable, a saved
+  `cityBounty` screen opens `cityTrail` (`render`, `RESUME_AS`). Daily opens the same room; what Daily should be is open.
 - Optional save field `S.trail {day, c, got{s,g,d}, season, exp, ms, pass}` (`Trail.valid`). Banner art
   `comp-trail-banner` (image model, `art-source/trail/banner.png`, built in `build-rites-art.py`).
 
