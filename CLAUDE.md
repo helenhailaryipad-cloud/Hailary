@@ -351,6 +351,10 @@ Realm retired (same day, user circled Travel and its old v301 "Realm" gathering 
 the More-menu Realm tile and the nav "Realm" tab are gone; `render()` and `RESUME_AS` send a saved `screen==='world'` home;
 the spar back button goes home. The dungeon lobby's Party button opens `partyPick()` (world.js): a light pop-up listing the
 AI allies (portrait, role, level, passive) with Invite / In party (`inviteBot`, `activeAlly`). `realm()` still exists.
+Her pets in the right column (user: "these must change to our 3 pets automatically"): the old Pet / Companion / Wardrobe
+tools (grey ally faces) are gone; `homePetTool(id,slot)` draws the pet of each Primary Pet slot (`petTeam(S)[0..2]`) as a
+round disc, a tap opens the Pets room on it (`homePetPick`, read by `openScreen('cityPet')`); an empty slot is a "+".
+Grid: Auto | pet 1, Mount | pet 2, gap | pet 3.
 
 ## Home Claim / Power Up tools (2026-11-27)
 User photos of the reference's two round icons above the quest line ("change these 2 icons like the photo"). The two

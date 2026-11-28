@@ -12039,3 +12039,11 @@ html body #modal .pp-pick>p{color:#5a4a30!important;text-shadow:none!important}
 html body #modal .pp-pick .pp-ally b{color:#5a2e0a!important;text-shadow:none!important}
 html body #modal .pp-pick .pp-ally small{color:#8a6a40!important;text-shadow:none!important}
 html body #modal .pp-pick .pp-ally i{color:#3e6a2e!important;text-shadow:none!important}
+
+/* Home right column: her three Primary Pets as round discs */
+html body[data-screen] #stage #main .city-hud .city-skills .city-tool.home-pet{position:relative;padding:0!important;border-radius:50%!important;overflow:hidden;
+ background:radial-gradient(circle at 50% 35%,#fffaf0,#d9ecff 70%)!important;border:2px solid #e2c47a!important;box-shadow:0 2px 5px #0004!important;aspect-ratio:1;height:auto!important;align-self:center;justify-self:center;width:92%!important}
+html body[data-screen] #stage #main .city-hud .city-skills .city-tool.home-pet img{width:118%;height:118%;margin:-9%;object-fit:contain;object-position:50% 60%}
+html body[data-screen] #stage #main .city-hud .city-skills .city-tool.home-pet.empty span{display:grid;place-items:center;width:100%;height:100%;font:900 clamp(16px,3.4vw,26px)/1 Arial,sans-serif;color:#b08a3a}
+html body #stage .city-hud .city-skills .city-skill-gap{display:block}
+html body #stage .city-hud .city-skills button:last-child{grid-column:auto}
