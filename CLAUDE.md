@@ -1308,6 +1308,9 @@ general shards. Optional save `S.petShards {id:n}` (validated). UI: result cards
 (`.den-shardbar`), bag Pet tab tiles `q:<id>` with n/goal. Mark Shop, Pet Eggs, Synthesize still give whole pets / spare
 copies. Pet upgrade plan offered to the user (food items for levels, badge ore, rebirth, one Upgrade screen): not built.
 
+Pet order (same day, user: "locked pets should go in order, not mixed"): `petOrder(list)` in gear-ui.js sorts the Gallery /
+Badge strips and the slot picker: owned first (deployed, then rarest), then locked Common -> Legendary, most shards first.
+
 ## Summon room (2026-11-21)
 User sent nine reference photos (no text): a Summon icon on the home screen, Basic Summon, Advanced Summon, a shop
 for summon by-products, and an event that pays advanced tickets for basic summons. Home -> Summon now opens
