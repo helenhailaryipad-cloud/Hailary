@@ -972,6 +972,17 @@ A tap on the floor takes control for `AUTO_HOLD` 2.5 s. In auto mode a hall last
 `AUTO_BOSS_MIN` 20 s; user: "20 seconds a fight in the dungeon"): `autoFloor` keeps the guardian's health above the share the clock allows ("Guarded"), so a whole
 dungeon takes ~70 s with the walking even for a strong Reina (her own estimate: all dungeons 2-3 h a day). Manual fights are unchanged.
 
+Victory and defeat (2026-11-28, user: "how the boss ends: it just broke off; rewards should fly out or pop up; check
+carefully"): a won dungeon no longer cuts to the lobby with a toast. `endBattle` keeps `g.prize` (gold, XP, pearls,
+seals, vouchers, chest, boss loot, Vow drop), sets `g.victoryAt`, and `drawCrawlVictory` (dungeon-crawl.js) plays in the
+hall: the guardian shakes, flashes and swells out, rays and a ring, a chest, coins and one glowing orb per equipment
+piece (quality colour) fly out on arcs and land, the chest opens, "Victory!" rises. After `DUNGEON_WIN_SHOW` 2.6 s
+`dungeonVictory` opens the shared `resultShow`: stars by health left, every prize as a tile (`.dg-wrprizes`, rows of
+six, the body scrolls), the equipment pieces, rare drops, first clear, Boss Roulette link; buttons Next guardian (the next
+dungeon her level allows), Fight again · ⚡cost (not for the Try-out), Guardian Hunt. A lost dungeon shows the same window
+("Defeat", hall count, partial rewards, Try again / Power Up / Guardian Hunt) instead of the old dark modal. Prize-tile
+numbers in every result window are dark green now (they were white on the light card).
+
 ## Sharp guardian art (2026-11-19)
 The 25 tier guardians (`guardian-t7..t31`) were 240 px sprites stretched on the lobby stage. They were repainted at
 1024 px by the image model from the old sprites (same designs), sources in `art-source/guardians/`, built to 600 px by

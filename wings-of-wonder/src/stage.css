@@ -11996,3 +11996,20 @@ html body #stage .city-hud :is(button.city-garden small,button.city-reward small
  font:900 clamp(11px,2.4vw,17px)/1.1 Arial,sans-serif!important;color:#fff!important;white-space:nowrap;
  text-shadow:0 1px 2px #2a3a20,0 0 3px #2a3a20,0 0 1px #000!important}
 html body #stage .city-hud button.city-minigames.corner .city-glyph img{width:auto!important;height:100%!important;aspect-ratio:1;max-height:100%!important;min-height:0!important}
+
+/* Dungeon victory window: equipment row and the roulette link */
+#resultCard .dg-wrgear{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:4px 0}
+#resultCard .dg-wrgear>*{width:min(13cqw,58px)!important;height:min(13cqw,58px)!important}
+#resultCard .dg-rare{color:#c0392b;font-weight:900}
+#resultCard button.dg-wheel{all:unset;cursor:pointer;color:#7a4a00;font:800 14px Arial,sans-serif;text-decoration:underline}
+/* Prize tiles of the shared result window are light: their numbers must be dark (they were white on ivory everywhere). */
+#resultCard .wr-prize b{color:#2e7a3a!important;text-shadow:0 1px 0 #fff!important}
+#resultCard .wr-prize small{color:#5a4a30!important;text-shadow:none!important}
+/* Dungeon victory window: many prizes, so smaller tiles in rows of six and a scrolling body */
+#resultCard .wr-body:has(.dg-wrprizes){max-height:min(46dvh,420px);overflow:auto;overscroll-behavior:contain}
+#resultCard .dg-wrprizes{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;max-width:430px;margin:0 auto}
+#resultCard .dg-wrprizes .wr-prize{width:min(64px,14.5vw)!important;padding:5px 2px 4px!important;gap:1px}
+#resultCard .dg-wrprizes .wr-prize :is(.bag-ico,img,.ui-icon,.den-ico,i){width:32px!important;height:32px!important}
+#resultCard .dg-wrprizes .wr-prize b{font-size:13px!important}
+#resultCard .dg-wrprizes .wr-prize small{font-size:9px!important;line-height:1.05}
+#resultCard .wr-line{margin:6px 0 2px;font:800 12px/1.3 Arial,sans-serif;color:#7a4a12;text-align:center}
