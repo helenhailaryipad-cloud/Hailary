@@ -32,6 +32,7 @@ vm.runInContext(fs.readFileSync('src/trail.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/app.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/garden.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/realms.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/materials.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/topup.js','utf8'),context);
 vm.runInContext(`{const r=WonderGear,G=defaults();r.bagAdd(G,'gearbox',1);const out=r.useBagItem(G,'gearbox',1,()=>.5),g=out.gains.find(x=>x.kind==='gear'),e=r.state(G).items.find(x=>x.uid===g.uid);if(r.gearRank(e)!==2)throw Error('Crate gives Orange');}`,context);
 vm.runInContext(`{const E=defaults(),id=DUNGEONS[0].id;WonderAdventure.victory(E,id);if(E.emberShards!==10)throw Error('Ember shards');E.emberStars=6;const sh=WonderGear.state(E).materials.shard;WonderAdventure.victory(E,id);if(E.emberShards!==10||WonderGear.state(E).materials.shard!==sh+5)throw Error('Ember at max gives star shards');}`,context);
@@ -626,6 +627,22 @@ vm.runInContext(`{
  $('#modal').close();bagSortOpen();if($('#modal').open&&$('#modalBody').innerHTML.includes('Opened'))throw Error('Nothing left to open');
 }`,context);
 console.log('PASS: bag Sort opens every chest, coffer, bundle and seal satchel at once.');
+vm.runInContext(`{
+ const r=WonderGear,M=MatDun;S=defaults();const t=Date.UTC(2026,10,28,12);
+ if(M.raid(S,'mount',0,1e9,10,t))throw Error('Mount Dungeon locked below Lv. 20');
+ if(M.raid(S,'mount',0,100,30,t).win)throw Error('Too weak loses');if(M.left(S,'mount',t)!==2)throw Error('A lost raid keeps the attempt');
+ const a=M.raid(S,'mount',0,1e9,30,t);if(!a.win||a.stars!==3||r.bagCount(S,'matMount')!==6)throw Error('First clear pays 6 Steed Charms');
+ const b=M.raid(S,'mount',0,0,30,t);if(!b.sweep||b.n!==12)throw Error('3 stars = 2x sweep');
+ if(M.left(S,'mount',t)!==0||M.raid(S,'mount',0,1e9,30,t))throw Error('2 attempts a day');
+ if(M.left(S,'mount',t+864e5)!==2)throw Error('Attempts reset at 00:00 UTC');
+ S.scales=100;if(!M.buy(S,'mount',t+864e5)||S.scales!==70)throw Error('Extra attempt for 30 prisms');
+ S.pearls=600;const d=M.double(S,'mount',0,30,t+864e5);if(!d||d.n!==18||S.pearls!==100)throw Error('Double Sweep 3x for 500 pearls');
+ if(!valid(S))throw Error('Material save valid');S.matdun.stars={mount:[4,0,0,0]};if(valid(S))throw Error('5 stars refused');
+ S=defaults();
+ if(r.companionMatCost({level:5},false)!==0||r.companionMatCost({level:10},false)!==1||r.companionMatCost({tier:2},true)!==20)throw Error('Companion material cost');
+ playSection=0;matPick='mount';go('cityGameplay');if(!$('#main').innerHTML.includes('md-room'))throw Error('Gameplay Material shows the dungeons');
+}`,context);
+console.log('PASS: Material dungeons: locks, stars, sweep, attempts, extra, Double Sweep, companion material cost.');
 console.log('PASS: pet shards: 50 unlock a pet, the rest and spare copies raise its stars, bag tiles, validation.');
 // Pet talents and pet gear: rules, validation, effect on Reina and on pet bolts, and the three new pages.
 vm.runInContext(`{

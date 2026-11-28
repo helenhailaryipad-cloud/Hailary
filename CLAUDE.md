@@ -1856,3 +1856,18 @@ Still to do:
 - Hairs 1, 2, 4-8 still use the fixed front/back rectangle; hair portraits are low-res (154x196).
 - Fresh save shows short auburn hair (hair 1), not silver hair as the handover describes.
 - `dist/` was NOT rebuilt or published; the live site is still v301.
+
+## Material Dungeons (2026-11-28)
+User photos of the reference's Gameplay -> Material (one dungeon per upgrade system, Hard / Elite / Nightmare / Hell, three
+stars, Dungeon Raid, Double Sweep, Auto Sweep, 2 attempts a day + extra). `src/materials.js` (rules `MatDun`, UI below
+`MATDUN_UI`), shown in `cityGameplay` when `playSection===0` (`matDunRoom`, `.md-*` CSS at the end of `stage.css`; the
+strip's "Realms" (`matPick='realms'`) shows the old realms list). Six dungeons, one per companion slot: Mount, Elf, Cloak,
+Satchel (back), Starstep (footprint), Plume (tail); the reference's Wings / Soulforge / Radiance / Aura / Shield / Dragon
+dungeons are NOT built (no matching upgrade systems). Each pays its material (bag items `matMount matElf matCloak matBack
+matFootprint matTail`, art `forge-<id>` from `art-source/forge/`, `build-forge-art.py`) + gold + Dew of Wisdom.
+- Opens by hero level (`open`, Mount Hard Lv. 20 ... Plume Hell Lv. 130); stars from power / `need` (`starAt` 1 / 1.25 /
+  1.6); a lost raid keeps the attempt; at 3 stars a raid is a 2x sweep; Double Sweep 3x for 500 Moon Pearls; Auto Sweep
+  uses every attempt left on the best 3-star difficulty. 2 free a UTC day + 3 extra for 30 prisms. Optional save
+  `S.matdun {day, used{}, bought{}, stars{id:[4]}}` (`MatDun.valid`). Daily quest hook `trailTick('matdun')`.
+- Companion upgrades (`improveCompanion`) now also take the slot's material: `companionMatCost` = none below companion
+  Lv. 10, then floor(level / 10) per level, tier-up 10 x tier. The Companion room shows have/need and "Get more".
