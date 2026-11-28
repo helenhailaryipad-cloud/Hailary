@@ -966,9 +966,9 @@ User: "make an auto-bot, but the fights must not be very short". An Auto toggle 
 crawl actions, remembered in localStorage `wow-auto-fight`; `autoFightToggle`, `autoPilot` in `dungeon-crawl.js`, run each
 frame from `updateBattle`): Reina walks to the guardian, shoots, Windsteps away from power strikes (or steps out of the
 danger ring), heals below `AUTO_HEAL_AT` 45%, fires Celestial Arrow when ready, walks through the door to the next hall.
-A tap on the floor takes control for `AUTO_HOLD` 2.5 s. In auto mode a hall lasts at least `AUTO_HALL_MIN` 35 s (boss hall
-`AUTO_BOSS_MIN` 70 s): `autoFloor` keeps the guardian's health above the share the clock allows ("Guarded"), so a whole
-dungeon takes ~2.5 min even for a strong Reina (her own estimate: all dungeons 2-3 h a day). Manual fights are unchanged.
+A tap on the floor takes control for `AUTO_HOLD` 2.5 s. In auto mode a hall lasts at least `AUTO_HALL_MIN` 20 s (boss hall
+`AUTO_BOSS_MIN` 20 s; user: "20 seconds a fight in the dungeon"): `autoFloor` keeps the guardian's health above the share the clock allows ("Guarded"), so a whole
+dungeon takes ~70 s with the walking even for a strong Reina (her own estimate: all dungeons 2-3 h a day). Manual fights are unchanged.
 
 ## Sharp guardian art (2026-11-19)
 The 25 tier guardians (`guardian-t7..t31`) were 240 px sprites stretched on the lobby stage. They were repainted at
