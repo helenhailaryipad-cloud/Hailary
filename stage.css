@@ -12047,3 +12047,11 @@ html body[data-screen] #stage #main .city-hud .city-skills .city-tool.home-pet i
 html body[data-screen] #stage #main .city-hud .city-skills .city-tool.home-pet.empty span{display:grid;place-items:center;width:100%;height:100%;font:900 clamp(16px,3.4vw,26px)/1 Arial,sans-serif;color:#b08a3a}
 html body #stage .city-hud .city-skills .city-skill-gap{display:block}
 html body #stage .city-hud .city-skills button:last-child{grid-column:auto}
+
+/* Pet shards (2026-11-28): progress bar in the Gallery, a gem mark on bag shard tiles. */
+.den-shardbar{position:relative;height:18px;margin:6px 0 2px;border-radius:9px;background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 1px rgba(196,150,60,.55);overflow:hidden}
+.den-shardbar u{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#9be7ff,#7a8cff 60%,#c58cff);text-decoration:none}
+.den-shardbar span{position:relative;display:block;text-align:center;font-size:11px;line-height:18px;color:#24305a;font-weight:700}
+.den-shardbar b{color:#5a2ca8}
+.bag-tile .bag-shard{filter:saturate(1.1)}
+.bag-tile .bag-shard-gem{position:absolute;right:6%;top:6%;font-style:normal;font-size:14px;color:#9fdcff;text-shadow:0 0 4px #2a5bd8,0 0 1px #fff}
