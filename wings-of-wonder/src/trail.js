@@ -205,7 +205,7 @@ function cityTrail() {
    <div class="tq-banner"><h1>Wayfarer Quests</h1><p>New tasks and chests in ${riteClock(Trail.nextDay() - Date.now())}</p></div>
    ${body ? body + trailNav() + '</section>' : `<div class="tq-track"><span class="tq-exp"><b>${fmt(v.exp)}</b><small>Wayfarer EXP</small></span><div class="tq-ms">${Trail.track.map((m, i) => `<button class="${v.ms.includes(i) ? 'got' : v.exp >= m[0] ? 'ready' : ''} ${i === next ? 'next' : ''}" onclick="trailMilestone(${i})">${denPlain}<i>${trailGive(m[1])}</i><small>${fmt(m[0])}</small></button>`).join('')}</div></div>
    <div class="tq-list">${rows}</div>
-   <div class="tq-tabs">${Trail.tiers.map(t => { const r = Trail.readyIn(S, t.id); return `<button class="${t.id === trailTab ? 'on' : ''} ${t.id}" onclick="trailTab='${t.id}';cityTrail()">${denPlain}${t.name} Quests${r ? `<em>${r}</em>` : ''}</button>`; }).join('')}<button class="all" onclick="trailClaimAll()">${denPlain}Claim all</button></div>
+   <div class="tq-tabs">${Trail.tiers.map(t => { const r = Trail.readyIn(S, t.id); return `<button class="${t.id === trailTab ? 'on' : ''} ${t.id}" onclick="trailTab='${t.id}';cityTrail()">${denPlain}${t.name} Quests${r ? `<em>${r}</em>` : ''}</button>`; }).join('')}</div>
    ${trailNav()}</section>`}`;
   const nx = document.querySelector('.tq-ms .next'); if (nx?.scrollIntoView) nx.scrollIntoView({ block: 'nearest', inline: 'center' });
 }
