@@ -347,6 +347,10 @@ in `home()` is now Auto battle | Pet, Mount | Companion, Travel | Wardrobe: Real
 button); Mount is `toggleMount()`. Both are painted discs (image model with `tool-elf` as the style reference:
 `art-source/ui/tool-{auto,mount}.webp` -> `tool-auto`, `tool-mount` by `build-home-tools.py`) with a caption and a green
 glow while on (`cityTool` adds `.tool-<icon>.on`, `aria-pressed`).
+Realm retired (same day, user circled Travel and its old v301 "Realm" gathering screen: "remove it"): the Travel tool,
+the More-menu Realm tile and the nav "Realm" tab are gone; `render()` and `RESUME_AS` send a saved `screen==='world'` home;
+the spar back button goes home. The dungeon lobby's Party button opens `partyPick()` (world.js): a light pop-up listing the
+AI allies (portrait, role, level, passive) with Invite / In party (`inviteBot`, `activeAlly`). `realm()` still exists.
 
 ## Home Claim / Power Up tools (2026-11-27)
 User photos of the reference's two round icons above the quest line ("change these 2 icons like the photo"). The two
