@@ -1265,6 +1265,12 @@ unchanged), Warehouse (`cityVault`), Devour (`cityDevour`). Rules in `gear-data.
   capacity limits, Convert in bulk. Hosted bundle headroom is about 0.14 MB after the Summon room: add AVIF
   copies of older art (or lower their quality) before adding more pictures.
 
+## Bag Sort opens chests (2026-11-28)
+User (screenshot, Sort circled): "when you press Sort, every chest that can be opened should open". The Bag's Sort button is
+`bagSortOpen()` (gear-ui.js): it uses up every item of `BAG_OPEN_KINDS` (Chest, Treasure, Bundle) and `BAG_OPEN_IDS`
+(Seal Satchel), repeating while a chest drops another, shows ONE "Opened N chests" pop-up with the gains merged (opened
+containers left out), then sorts by rarity. Pet Eggs, XP items, tonics, tickets and set / awaken materials are kept.
+
 ## Forge: Set and Awaken (2026-11-27)
 User photos of the reference's Forge (Set tab Aurora / Star / Moon / Sun, Awaken tab; also Gear Evolution, Enchant, Deify
 NOT built yet). `src/forge.js` (rules `Forge`, UI below `FORGE_UI`), shown inside the old `cityForge` room when

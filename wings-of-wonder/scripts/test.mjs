@@ -618,6 +618,14 @@ vm.runInContext(`{
  petFocus=p.id;petPage='Gallery';cityPet();if(!$('#main').innerHTML.includes('den-shardbar'))throw Error('Gallery shows the shard bar');
  r.addPetShards(S,p.id,30);if(!bagThings('Pet').some(t=>t.key==='q:'+p.id))throw Error('Shards in the bag');
 }`,context);
+vm.runInContext(`{
+ const r=WonderGear;S=defaults();for(const id of ['chest1','chest2','gold2','stonebag','sealbag','petegg','exp1'])r.bagAdd(S,id,2);
+ const gold=S.gold;go('cityBag');bagSortOpen();
+ for(const id of ['chest1','chest2','gold2','stonebag','sealbag'])if(r.bagCount(S,id))throw Error('Sort opens '+id);
+ if(r.bagCount(S,'petegg')<2||r.bagCount(S,'exp1')<2||S.gold<=gold||!$('#modal').open||!$('#modalBody').innerHTML.includes('Opened'))throw Error('Sort keeps eggs and XP items and shows what came out');
+ $('#modal').close();bagSortOpen();if($('#modal').open&&$('#modalBody').innerHTML.includes('Opened'))throw Error('Nothing left to open');
+}`,context);
+console.log('PASS: bag Sort opens every chest, coffer, bundle and seal satchel at once.');
 console.log('PASS: pet shards: 50 unlock a pet, the rest and spare copies raise its stars, bag tiles, validation.');
 // Pet talents and pet gear: rules, validation, effect on Reina and on pet bolts, and the three new pages.
 vm.runInContext(`{
