@@ -1482,6 +1482,8 @@ iPad Safari ignores the canvas `filter` (user: "I don't see the bow glow"): the 
 Soft halo (2026-11-28, user screenshot: "a slightly strange glow" - the scaled-up tiny copy showed as a solid blocky slab over her arm):
 `bowGlow` blurs the bow's alpha in JS (1/6 size, three box-blur passes, tight r 2 + wide r 6, `BOW_GLOW_MAX` .8) and
 `.hl-glow` sits BEHIND the body; sparks are small twinkles (`BOW_SPARKS` 9).
+Iridescent shimmer (2026-11-28, user: "some animated shimmer"): `.hl-sweep` (masked to the bow) carries a slow pink / cyan /
+gold colour drift (`bow-iris-flow` 6 s) and two slanted bands with a white core and pink / cyan fringes (`bow-iris` 2.6 s).
 Sparks (user: "more animation, better visually"): `bowSparks(bowBox)` on the home screen (14 sparks of the bow's colour rise
 from along the bow, CSS `bow-spark`), `REINA_SPARKS` in battles (drawn in `drawReina` from `shoot.box` / `shoot.color`);
 Cloud War arrows leave a glowing trail of the bow's colour (longer for Celestial Arrow).
