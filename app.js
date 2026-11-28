@@ -986,7 +986,7 @@ function heroLiveLayers(){
   const entry={};heroLiveCache.set(key,entry);ensureWardrobeCatalog();
   const hand=['wingsBack','weapon','gripFingers'],rest=WonderWardrobe.slots.filter(slot=>!hand.includes(slot));
   Promise.all([composeWardrobeCanvas(dress,hair,weapon,wings,tag,rest),wings?composeWardrobeCanvas(dress,hair,weapon,wings,tag,['wingsBack']):null,composeWardrobeCanvas(dress,hair,weapon,wings,tag,['weapon','gripFingers'])])
-   .then(([body,wing,bow])=>{entry.body=body.toDataURL('image/png');entry.wings=wing?wing.toDataURL('image/png'):'';entry.bow=bow.toDataURL('image/png');Object.assign(entry,bowGlow(bow));entry.ready=true;
+   .then(([body,wing,bow])=>{entry.body=body.toDataURL('image/png');entry.wings=wing?wing.toDataURL('image/png'):'';if(wing){const wg=bowGlow(wing);entry.wingGlow=wg.glow;entry.wingColor=wg.glowColor}entry.bow=bow.toDataURL('image/png');Object.assign(entry,bowGlow(bow));entry.ready=true;
     const old=screen==='home'&&document.querySelector('.city-hero:not(.riding) img.winged-portrait');if(old)old.outerHTML=heroLiveHtml(entry)})
    .catch(()=>heroLiveCache.delete(key));
  }
@@ -1026,7 +1026,7 @@ function bowGlow(bow){
  const box=x1>x0?[x0/sw,y0/sh,(x1-x0)/sw,(y1-y0)/sh]:[.6,.3,.3,.4];
  return {glow:o.toDataURL('image/png'),glowColor:color,glowCanvas:o,bowBox:box};
 }
-function heroLiveHtml(e){return `<div class="hero-live" style="--bow-glow:${e.glowColor||'#ffd36a'}">${e.wings?`<img class="hl-wings" src="${e.wings}" alt="" draggable="false">`:''}${e.bow?`<img class="hl-glow" src="${e.glow}" alt="" draggable="false">`:''}<img class="hl-body" src="${e.body}" alt="Reina" draggable="false">${e.bow?`<img class="hl-bow" src="${e.bow}" alt="" draggable="false"><i class="hl-sweep" style="-webkit-mask-image:url(${e.bow});mask-image:url(${e.bow})"></i>${bowSparks(e.bowBox)}`:''}</div>`}
+function heroLiveHtml(e){return `<div class="hero-live" style="--bow-glow:${e.glowColor||'#ffd36a'};--wing-glow:${e.wingColor||'#ffd36a'}">${e.wings?`${e.wingGlow?`<img class="hl-wglow" src="${e.wingGlow}" alt="" draggable="false">`:''}<img class="hl-wings" src="${e.wings}" alt="" draggable="false"><i class="hl-wsweep" style="-webkit-mask-image:url(${e.wings});mask-image:url(${e.wings})"></i>`:''}${e.bow?`<img class="hl-glow" src="${e.glow}" alt="" draggable="false">`:''}<img class="hl-body" src="${e.body}" alt="Reina" draggable="false">${e.bow?`<img class="hl-bow" src="${e.bow}" alt="" draggable="false"><i class="hl-sweep" style="-webkit-mask-image:url(${e.bow});mask-image:url(${e.bow})"></i>${bowSparks(e.bowBox)}`:''}</div>`}
 // Sparks of the bow's colour rise from along the bow, each on its own delay (CSS `bow-spark`).
 function bowSparks(b){if(!b)return '';let h='';for(let i=0;i<BOW_SPARKS;i++){const t=(i*0.618)%1,x=(b[0]+b[2]*(.15+.7*((i*0.37)%1)))*100,y=(b[1]+b[3]*t)*100;h+=`<i class="hl-spark${i%3?'':' big'}" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;animation-delay:-${(i*0.43%2.6).toFixed(2)}s;animation-duration:${(2.2+(i%4)*.35).toFixed(2)}s"></i>`}return `<span class="hl-sparks">${h}</span>`}
 const BOW_SPARKS=9,BOW_GLOW_PAD=0,BOW_GLOW_MAX=.8;
