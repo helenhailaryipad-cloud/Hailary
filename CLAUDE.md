@@ -1425,6 +1425,8 @@ Glowing bow (same day, user: "and animated, glowing all over"): `bowGlow(canvas)
 saturated pixels, `hsl(h,100%,58%)`) and makes a blurred halo picture of it. Home: `heroLiveLayers` renders the bow
 (+ fingers) as its own layer: `.hl-glow` halo pulses (`bow-glow`), `.hl-sweep` runs a band of light along the bow
 (masked to the bow's shape). Battles: `registeredShootBitmap` keeps `glow` and `drawReina` pulses it behind the figure.
+iPad Safari ignores the canvas `filter` (user: "I don't see the bow glow"): the halo hid as an exact copy under the bow.
+`bowGlow` now blurs by scaling down and back up (no `ctx.filter`); never rely on `ctx.filter` for something that must show.
 Sparks (user: "more animation, better visually"): `bowSparks(bowBox)` on the home screen (14 sparks of the bow's colour rise
 from along the bow, CSS `bow-spark`), `REINA_SPARKS` in battles (drawn in `drawReina` from `shoot.box` / `shoot.color`);
 Cloud War arrows leave a glowing trail of the bow's colour (longer for Celestial Arrow).
