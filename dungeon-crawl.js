@@ -96,7 +96,7 @@ function drawCrawlPet(c,g,p){
  drawPetAnim(c,p.id,p.x+lunge,p.y+7-hop,76,76,(g.clock||0)+p.i*.37,p.kick>.3);c.restore();
 }
 function setupCrawl(g){g.crawl={hero:{x:118,y:330,tx:285,ty:310},enemy:{x:520,y:300},engaged:false,exitReady:false,shots:[],danger:null,roomTime:0};}
-function crawlRoom(g){const a=g.crawl;a.hero={x:118,y:330,tx:285,ty:310};a.enemy={x:520,y:g.stage===2?BOSS_LANE.top:300};a.engaged=false;a.exitReady=false;a.shots=[];a.danger=null;a.roomTime=0;g.transition=0;if(a.pets){for(const p of a.pets){p.x=a.hero.x+PET_SPOTS[p.i][0];p.y=a.hero.y+PET_SPOTS[p.i][1];p.cd=1.2+p.i*.8;p.kick=0;p.fired=false}a.petShots=[]}}
+function crawlRoom(g){const a=g.crawl;a.hero={x:118,y:330,tx:285,ty:310};a.enemy={x:520,y:g.stage===2?BOSS_LANE.top:300};a.engaged=false;a.engagedAt=null;a.exitReady=false;a.shots=[];a.danger=null;a.roomTime=0;g.transition=0;if(a.pets){for(const p of a.pets){p.x=a.hero.x+PET_SPOTS[p.i][0];p.y=a.hero.y+PET_SPOTS[p.i][1];p.cd=1.2+p.i*.8;p.kick=0;p.fired=false}a.petShots=[]}}
 function moveRanger(x,y){const g=game;if(!g?.crawl||g.ended||gamePaused||!Number.isFinite(x)||!Number.isFinite(y))return;g.crawl.hero.tx=Math.max(84,Math.min(640,x));g.crawl.hero.ty=Math.max(235,Math.min(406,y));}
 function beginCrawlDodge(g){
  const {hero,enemy,danger}=g.crawl;
@@ -108,7 +108,7 @@ function beginCrawlDodge(g){
  hero.dodgeUntil=g.clock+.22;
 }
 function walkDungeon(){const g=game;if(!g?.crawl||g.ended||gamePaused)return;if(g.crawl.exitReady)moveRanger(639,316);else moveRanger(Math.max(100,g.crawl.enemy.x-(g.enemy.boss ? BOSS_STANDOFF : 195)),g.crawl.enemy.y);}
-function bindCrawlInput(canvas){canvas.tabIndex=0;canvas.setAttribute('aria-label','Dungeon room. Tap the floor to move, tap an enemy to attack. Arrow keys move, E follows the path.');let pointer=null;const point=e=>{const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*720/r.width,y:(e.clientY-r.top)*520/r.height};};canvas.addEventListener('pointerdown',e=>{if(game?.kind!=='battle'||!game.crawl||game.ended||gamePaused||pointer!==null)return;pointer=e.pointerId;canvas.setPointerCapture?.(pointer);const p=point(e),a=game.crawl;if(a.exitReady&&Math.hypot(p.x-649,p.y-316)<43){walkDungeon();return;}if(!a.exitReady&&hitsDungeonEnemy(game,p.x,p.y)){walkDungeon();battleSkill('burst');}else moveRanger(p.x,p.y);});canvas.addEventListener('pointermove',e=>{if(e.pointerId===pointer&&game?.crawl){const p=point(e);moveRanger(p.x,p.y);}});for(const event of ['pointerup','pointercancel'])canvas.addEventListener(event,()=>{pointer=null;});canvas.addEventListener('keydown',e=>{const g=game;if(!g?.crawl||g.ended||gamePaused)return;const delta={ArrowLeft:[-75,0],ArrowRight:[75,0],ArrowUp:[0,-55],ArrowDown:[0,55],a:[-75,0],d:[75,0],w:[0,-55],s:[0,55]}[e.key];if(delta){e.preventDefault();moveRanger(g.crawl.hero.x+delta[0],g.crawl.hero.y+delta[1]);}else if(e.key.toLowerCase()==='e'){e.preventDefault();walkDungeon();}});}
+function bindCrawlInput(canvas){canvas.tabIndex=0;canvas.setAttribute('aria-label','Dungeon room. Tap the floor to move, tap an enemy to attack. Arrow keys move, E follows the path.');let pointer=null;const point=e=>{const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*720/r.width,y:(e.clientY-r.top)*520/r.height};};canvas.addEventListener('pointerdown',e=>{if(game?.kind!=='battle'||!game.crawl||game.ended||gamePaused||pointer!==null)return;pointer=e.pointerId;canvas.setPointerCapture?.(pointer);const p=point(e),a=game.crawl;if(a.exitReady&&Math.hypot(p.x-649,p.y-316)<43){walkDungeon();return;}game.autoHold=AUTO_HOLD;if(!a.exitReady&&hitsDungeonEnemy(game,p.x,p.y)){walkDungeon();battleSkill('burst');}else moveRanger(p.x,p.y);});canvas.addEventListener('pointermove',e=>{if(e.pointerId===pointer&&game?.crawl){const p=point(e);moveRanger(p.x,p.y);}});for(const event of ['pointerup','pointercancel'])canvas.addEventListener(event,()=>{pointer=null;});canvas.addEventListener('keydown',e=>{const g=game;if(!g?.crawl||g.ended||gamePaused)return;const delta={ArrowLeft:[-75,0],ArrowRight:[75,0],ArrowUp:[0,-55],ArrowDown:[0,55],a:[-75,0],d:[75,0],w:[0,-55],s:[0,55]}[e.key];if(delta){e.preventDefault();moveRanger(g.crawl.hero.x+delta[0],g.crawl.hero.y+delta[1]);}else if(e.key.toLowerCase()==='e'){e.preventDefault();walkDungeon();}});}
 function crawlShot(g,enemy=false,burst=false,strike=null){
  const a=g.crawl;
  if(!enemy)g.heroShotAt=g.clock;
@@ -150,11 +150,39 @@ if(g.telegraph<=0 && g.enemy.boss){
   a.enemy.y+=(h.y-a.enemy.y)/gap*travel;
 }
 return false;}
+// Auto battle in the dungeon halls (user: "make an auto-bot, but the fights must not be very short"). Reina walks to
+// the guardian, keeps shooting, steps aside from power strikes (Windstep when ready), heals below AUTO_HEAL_AT, fires
+// Celestial Arrow when ready, and walks on through the door. A hall in auto mode lasts at least AUTO_HALL_MIN seconds
+// (the boss hall AUTO_BOSS_MIN): until then the guardian cannot drop below the share of its health the clock allows,
+// so a strong Reina still sees a real fight. A tap on the floor takes the wheel for AUTO_HOLD seconds.
+const AUTO_HEAL_AT=.45,AUTO_HALL_MIN=35,AUTO_BOSS_MIN=70,AUTO_HOLD=2.5,AUTO_KEY='wow-auto-fight';
+function autoFightOn(){try{return localStorage.getItem(AUTO_KEY)==='1'}catch{return false}}
+function autoFightToggle(){const g=game;if(!g?.crawl)return;g.auto=!g.auto;if(g.auto&&g.crawl.engaged&&g.enemy)g.crawl.engagedAt=g.crawl.roomTime-(1-g.enemy.hp/g.enemy.maxhp)*(g.enemy.boss?AUTO_BOSS_MIN:AUTO_HALL_MIN);try{localStorage.setItem(AUTO_KEY,g.auto?'1':'0')}catch{}battleLog(g.auto?'Auto battle on: REINA fights on her own.':'Auto battle off: you are in control.');autoButton(g);battleHUD()}
+function autoButton(g){const b=$('#skillAuto');if(!b)return;b.setAttribute('aria-pressed',String(!!g.auto));paintGameHTML('#skillAuto',`<span class="auto-dot"></span><strong>Auto</strong><small>${g.auto?'On':'Off'}</small>`)}
+function autoFloor(g){   // the least health the guardian may have right now in auto mode
+ if(!g.auto||!g.crawl||!g.enemy)return 0;const min=g.enemy.boss?AUTO_BOSS_MIN:AUTO_HALL_MIN,t=g.crawl.roomTime-(g.crawl.engagedAt??g.crawl.roomTime);
+ return Math.max(0,1-t/min)*g.enemy.maxhp;
+}
+function autoPilot(g,dt){
+ const a=g.crawl;if(!a||g.ended||gamePaused||g.transition>0)return;
+ if(a.engaged&&a.engagedAt==null)a.engagedAt=a.roomTime;
+ if((g.autoHold=(g.autoHold||0)-dt)>0)return;
+ const h=a.hero;
+ if(a.exitReady){walkDungeon();return}
+ const warning=g.telegraph>0||a.shots.some(p=>p.strike?.special);
+ if(warning&&g.evade<=0){if(g.dodgeCD<=0){battleSkill('dodge');return}const dz=a.danger;if(dz&&Math.hypot(h.x-dz.x,(h.y-dz.y)/.55)<dz.r+10){moveRanger(h.x-30,h.y+(h.y>=dz.y?60:-60));return}}
+ if(g.hp<g.maxhp*AUTO_HEAL_AT&&g.healCD<=0){battleSkill('heal');return}
+ const gap=Math.hypot(h.x-a.enemy.x,h.y-a.enemy.y);
+ if(!a.engaged||gap>290){walkDungeon();return}
+ if(g.burstCD<=0&&gap<=300){battleSkill('burst');return}
+ // a little footwork while she shoots, so she does not stand still
+ if(Math.hypot(h.tx-h.x,h.ty-h.y)<2&&Math.random()<dt*.6)moveRanger(h.x+(Math.random()*40-20),Math.max(250,Math.min(400,a.enemy.y+(Math.random()*90-45))));
+}
 function crawlHUD(g){const a=g.crawl;if(!a)return;const buttons=$('#crawlCombatButtons');if(buttons)buttons.hidden=a.exitReady||g.ended;
  const heal=$('#skillHeal');if(heal)heal.hidden=g.hp>=g.maxhp||a.exitReady||g.ended;
  const dodged=g.particles.some(p=>p.text==='EVADED'||p.text==='DODGED');
  const warning=(g.telegraph>0||a.shots.some(p=>p.strike?.special))&&!a.exitReady&&!g.ended;
- const cue=g.ended?(g.won?'Boss defeated':'Retreat'):a.exitReady?'Hall cleared':warning&&g.evade<=0?(g.dodgeCD>0?'Incoming strike! Move aside':'Incoming strike! Tap Dodge'):dodged?'Dodged!':g.evade>0?'Evading':a.engaged?'Tap the enemy to attack':'Tap the floor to move';
+ const cue=g.ended?(g.won?'Boss defeated':'Retreat'):a.exitReady?'Hall cleared':warning&&g.evade<=0?(g.dodgeCD>0?'Incoming strike! Move aside':'Incoming strike! Tap Dodge'):dodged?'Dodged!':g.evade>0?'Evading':g.auto?'Auto battle · REINA fights on her own':a.engaged?'Tap the enemy to attack':'Tap the floor to move';
  const cueEl=$('#crawlCue');if(cueEl&&cueEl.textContent!==cue)cueEl.textContent=cue;
  const dodge=$('#skillDodge');if(dodge?.dataset)dodge.dataset.warning=String(warning);
 const route=$('#dungeonRoute');if(route)paintGameHTML('#dungeonRoute',CRAWL_ROOMS.map((label,i)=>`<span class="${i===g.stage?'current':i<g.stage?'cleared':''}">${i<g.stage?uiIcon('check'):i+1} ${label}</span>`).join('<b>›</b>'));const objective=$('#dungeonObjective');if(objective)objective.textContent=g.ended?(g.won?'Boss defeated! Your treasure is ready.':'Retreat, upgrade and try again.'):a.exitReady?'Hall cleared! Tap the glowing arrow on the right.':g.stage===2?'Final boss: '+g.enemy.name+' · Dodge the incoming strike!':a.engaged?'Defeat the guardian to open the next hall.':'Explore the hall. Tap the floor to guide REINA.';}
