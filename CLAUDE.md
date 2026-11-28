@@ -1479,6 +1479,9 @@ saturated pixels, `hsl(h,100%,58%)`) and makes a blurred halo picture of it. Hom
 (masked to the bow's shape). Battles: `registeredShootBitmap` keeps `glow` and `drawReina` pulses it behind the figure.
 iPad Safari ignores the canvas `filter` (user: "I don't see the bow glow"): the halo hid as an exact copy under the bow.
 `bowGlow` now blurs by scaling down and back up (no `ctx.filter`); never rely on `ctx.filter` for something that must show.
+Soft halo (2026-11-28, user screenshot: "a slightly strange glow" - the scaled-up tiny copy showed as a solid blocky slab over her arm):
+`bowGlow` blurs the bow's alpha in JS (1/6 size, three box-blur passes, tight r 2 + wide r 6, `BOW_GLOW_MAX` .8) and
+`.hl-glow` sits BEHIND the body; sparks are small twinkles (`BOW_SPARKS` 9).
 Sparks (user: "more animation, better visually"): `bowSparks(bowBox)` on the home screen (14 sparks of the bow's colour rise
 from along the bow, CSS `bow-spark`), `REINA_SPARKS` in battles (drawn in `drawReina` from `shoot.box` / `shoot.color`);
 Cloud War arrows leave a glowing trail of the bow's colour (longer for Celestial Arrow).

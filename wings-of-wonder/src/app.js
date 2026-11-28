@@ -1000,24 +1000,36 @@ function bowGlow(bow){
  for(let i=0;i<d.length;i+=4){if(d[i+3]<160)continue;const mx=Math.max(d[i],d[i+1],d[i+2]),mn=Math.min(d[i],d[i+1],d[i+2]),wgt=(mx-mn)*mx/255;r+=d[i]*wgt;g+=d[i+1]*wgt;b+=d[i+2]*wgt;n+=wgt}
  const [R,G,B]=n?[r/n/255,g/n/255,b/n/255]:[1,.82,.47],mx=Math.max(R,G,B),mn=Math.min(R,G,B),dd=mx-mn||1e-6;
  const hue=Math.round(60*(mx===R?((G-B)/dd+6)%6:mx===G?(B-R)/dd+2:(R-G)/dd+4));
- const color=`hsl(${hue},100%,58%)`,o=document.createElement('canvas');o.width=w;o.height=h;const y=o.getContext('2d');
- // Blur by scaling down and back up (iPad Safari ignores the canvas `filter`, so a filter blur left an exact copy of
- // the bow hidden under it): a wide soft halo from a tiny copy, a tighter one from a less tiny copy, each drawn twice.
- y.imageSmoothingEnabled=true;y.imageSmoothingQuality='high';
- for(const [div,times] of [[40,3],[16,2]]){const m=document.createElement('canvas');m.width=Math.max(2,Math.round(w/div));m.height=Math.max(2,Math.round(h/div));
-  const mx=m.getContext('2d');mx.imageSmoothingEnabled=true;mx.imageSmoothingQuality='high';
-  // spread the shape a little first (the bow and its copies nudged around), so the halo reaches past the outline
-  for(const [dx,dy] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]])mx.drawImage(bow,dx*div*.6,dy*div*.6,w,h,0,0,m.width,m.height);
-  for(let i=0;i<times;i++)y.drawImage(m,0,0,w,h)}y.globalCompositeOperation='source-in';y.fillStyle=color;y.fillRect(0,0,w,h);
+ const color=`hsl(${hue},100%,62%)`;
+ // A real soft halo, blurred in JS (iPad Safari ignores the canvas `filter`; scaling a tiny copy up gave a blocky slab,
+ // user: "strange glow"): the bow's alpha at 1/6 size, three box-blur passes each way for a tight and a wide halo,
+ // their sum with a soft falloff, tinted with the bow's colour; drawn up to full size (it is smooth, so no blocks).
+ const q=Math.min(1,1/6),gw=Math.max(8,Math.round(w*q)),gh=Math.max(8,Math.round(h*q)),pad=BOW_GLOW_PAD,GW=gw+2*pad,GH=gh+2*pad;
+ const sm=document.createElement('canvas');sm.width=GW;sm.height=GH;const sx=sm.getContext('2d',{willReadFrequently:true});
+ sx.drawImage(bow,pad,pad,gw,gh);const A=sx.getImageData(0,0,GW,GH),src=new Float32Array(GW*GH);
+ for(let i=0;i<src.length;i++)src[i]=A.data[i*4+3]/255;
+ const blur=(f,r)=>{const t=new Float32Array(f.length);let a=f;for(let pass=0;pass<3;pass++){
+   for(let y=0;y<GH;y++){let acc=0;const row=y*GW;for(let x=-r;x<=r;x++)acc+=a[row+Math.min(GW-1,Math.max(0,x))];
+    for(let x=0;x<GW;x++){t[row+x]=acc/(2*r+1);acc+=a[row+Math.min(GW-1,x+r+1)]-a[row+Math.max(0,x-r)]}}
+   const u=new Float32Array(f.length);
+   for(let x=0;x<GW;x++){let acc=0;for(let y=-r;y<=r;y++)acc+=t[Math.min(GH-1,Math.max(0,y))*GW+x];
+    for(let y=0;y<GH;y++){u[y*GW+x]=acc/(2*r+1);acc+=t[Math.min(GH-1,y+r+1)*GW+x]-t[Math.max(0,y-r)*GW+x]}}
+   a=u}return a};
+ const tight=blur(src,2),wide=blur(src,6),[cr,cg,cb]=(()=>{const c=document.createElement('canvas').getContext('2d');c.fillStyle=color;c.fillRect(0,0,1,1);return c.getImageData(0,0,1,1).data})();
+ for(let i=0;i<src.length;i++){const v=Math.min(1,tight[i]*2.4+wide[i]*2.6);const al=Math.pow(v,.85)*BOW_GLOW_MAX;
+  A.data[i*4]=cr;A.data[i*4+1]=cg;A.data[i*4+2]=cb;A.data[i*4+3]=Math.round(al*255)}
+ sx.putImageData(A,0,0);
+ const o=document.createElement('canvas');o.width=w;o.height=h;const y=o.getContext('2d');y.imageSmoothingEnabled=true;y.imageSmoothingQuality='high';
+ y.drawImage(sm,pad,pad,gw,gh,0,0,w,h);
  // where the bow is (fractions of the picture), for the sparks that rise from it
  let x0=sw,y0=sh,x1=0,y1=0;for(let yy=0;yy<sh;yy+=2)for(let xx=0;xx<sw;xx+=2)if(d[(yy*sw+xx)*4+3]>120){if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(yy<y0)y0=yy;if(yy>y1)y1=yy}
  const box=x1>x0?[x0/sw,y0/sh,(x1-x0)/sw,(y1-y0)/sh]:[.6,.3,.3,.4];
  return {glow:o.toDataURL('image/png'),glowColor:color,glowCanvas:o,bowBox:box};
 }
-function heroLiveHtml(e){return `<div class="hero-live" style="--bow-glow:${e.glowColor||'#ffd36a'}">${e.wings?`<img class="hl-wings" src="${e.wings}" alt="" draggable="false">`:''}<img class="hl-body" src="${e.body}" alt="Reina" draggable="false">${e.bow?`<img class="hl-glow" src="${e.glow}" alt="" draggable="false"><img class="hl-bow" src="${e.bow}" alt="" draggable="false"><i class="hl-sweep" style="-webkit-mask-image:url(${e.bow});mask-image:url(${e.bow})"></i>${bowSparks(e.bowBox)}`:''}</div>`}
+function heroLiveHtml(e){return `<div class="hero-live" style="--bow-glow:${e.glowColor||'#ffd36a'}">${e.wings?`<img class="hl-wings" src="${e.wings}" alt="" draggable="false">`:''}${e.bow?`<img class="hl-glow" src="${e.glow}" alt="" draggable="false">`:''}<img class="hl-body" src="${e.body}" alt="Reina" draggable="false">${e.bow?`<img class="hl-bow" src="${e.bow}" alt="" draggable="false"><i class="hl-sweep" style="-webkit-mask-image:url(${e.bow});mask-image:url(${e.bow})"></i>${bowSparks(e.bowBox)}`:''}</div>`}
 // Sparks of the bow's colour rise from along the bow, each on its own delay (CSS `bow-spark`).
 function bowSparks(b){if(!b)return '';let h='';for(let i=0;i<BOW_SPARKS;i++){const t=(i*0.618)%1,x=(b[0]+b[2]*(.15+.7*((i*0.37)%1)))*100,y=(b[1]+b[3]*t)*100;h+=`<i class="hl-spark${i%3?'':' big'}" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;animation-delay:-${(i*0.43%2.6).toFixed(2)}s;animation-duration:${(2.2+(i%4)*.35).toFixed(2)}s"></i>`}return `<span class="hl-sparks">${h}</span>`}
-const BOW_SPARKS=14;
+const BOW_SPARKS=9,BOW_GLOW_PAD=0,BOW_GLOW_MAX=.8;
 function reinaWorldLookPath(){
  return registeredLookPath(undefined,undefined,S.atelier?.weapon||((S.reinaFashion?.equipped&4)?12:13),fashionWing().id);
 }
