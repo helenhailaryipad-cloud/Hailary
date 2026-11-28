@@ -308,6 +308,23 @@ function bagGain(g){
  if(g.kind==='pet'){const p=r.familiars.find(p=>p.id===g.id);return cell('<img src="'+petPicture(p)+'" alt="">',0,p.name+(g.spare?' (copy)':''),bagHue('o'))}
  return '';
 }
+// Sort (user: "when you press Sort, every chest that can be opened should open"): opens all chests, coffers, bundles and
+// seal satchels in the bag (a chest that drops another chest opens that too), shows one window with everything merged,
+// then sorts the bag. Pet Eggs, XP items, tonics, tickets and set / awaken materials stay for her to use herself.
+const BAG_OPEN_KINDS=['Chest','Treasure','Bundle'],BAG_OPEN_IDS=['sealbag'];
+function bagSortOpen(){
+ const r=WonderGear,merged=new Map(),gear=[];let opened=0;
+ for(let pass=0;pass<6;pass++){
+  const ids=r.bagItems.filter(i=>(BAG_OPEN_KINDS.includes(i.kind)||BAG_OPEN_IDS.includes(i.id))&&r.bagCount(S,i.id)>0).map(i=>i.id);
+  if(!ids.length)break;
+  for(const id of ids){const n=r.bagCount(S,id),res=r.useBagItem(S,id,n);if(!res.ok)continue;opened+=res.used||n;
+   for(const g of res.gains){if(g.kind==='gear'||g.kind==='pet'){gear.push(g);continue}const k=g.kind+':'+(g.id||'');const m=merged.get(k);if(m)m.n=(m.n||0)+(g.n||0);else merged.set(k,{...g})}}
+ }
+ cityBagOrder='power';
+ if(!opened){cityBag();toast('Sorted by rarity · no chests to open');return}
+ save();refreshEquipmentSurface();cityBag();
+ popup('<h2>Opened '+opened+' chest'+(opened>1?'s':'')+'</h2><div class="bag-gains">'+[...merged.values()].filter(g=>!(g.kind==='item'&&(BAG_OPEN_IDS.includes(g.id)||BAG_OPEN_KINDS.includes(r.bagItemById[g.id]?.kind)))).concat(gear).map(bagGain).join('')+'</div>');
+}
 function bagUse(id,count){
  const r=WonderGear,result=r.useBagItem(S,id,count);
  if(!result.ok){toast(result.error);return}
@@ -325,7 +342,7 @@ function cityBag(){
  <div class="satchel-actions"><button aria-label="Equipped wings" onclick="chooseSectionPage('wings')">${artImage(S.wings,'')}</button>${[['gem','Gem'],['star','Star'],['equipment','Enhance']].map(([i,n])=>`<button onclick="cityBagPick('${n}')">${uiIcon(i)}${n}</button>`).join('')}<button aria-label="Equipped pet" onclick="selectedPetId=S.dragon;chooseSectionPage('collection')">${dragonSVG(pet)}</button></div>
  <div class="satchel-tabs">${bagTabs.map(t=>`<button aria-pressed="${t===cityBagFilter}" onclick="cityBagFilter='${t}';cityBag()">${denPlain}${t}</button>`).join('')}</div>
  <div class="satchel-scroll"><div class="satchel-grid">${bagPad(things.map(t=>t.gear?equipmentCell(t.gear):bagTile(t,"bagOpen('"+t.key+"')")))}</div></div>
- <div class="satchel-foot"><span>Capacity: ${petTab?things.length+'/'+bagPetCapacity:r.bagUsed(S)+'/'+r.bagCapacity}</span><button onclick="cityBagPick('Convert')">Convert</button><button onclick="go('cityDevour')">Devour</button><button onclick="cityBagOrder=cityBagOrder==='slot'?'power':'slot';cityBag();toast(cityBagOrder==='power'?'Sorted by rarity':'Sorted by kind')">Sort</button></div>
+ <div class="satchel-foot"><span>Capacity: ${petTab?things.length+'/'+bagPetCapacity:r.bagUsed(S)+'/'+r.bagCapacity}</span><button onclick="cityBagPick('Convert')">Convert</button><button onclick="go('cityDevour')">Devour</button><button onclick="bagSortOpen()">Sort</button></div>
  ${satchelNav('Bag')}</section>`;
 }
 // ---- Warehouse: the first tap chooses a thing, the second tap on it moves it ---------------------------------------
