@@ -178,6 +178,34 @@ function autoPilot(g,dt){
  // a little footwork while she shoots, so she does not stand still
  if(Math.hypot(h.tx-h.x,h.ty-h.y)<2&&Math.random()<dt*.6)moveRanger(h.x+(Math.random()*40-20),Math.max(250,Math.min(400,a.enemy.y+(Math.random()*90-45))));
 }
+// The guardian's end (endBattle sets g.victoryAt; the frame loop keeps drawing after the fight ends): it shakes and
+// flashes, bursts in rays and a ring, fades out growing, and its loot flies out on arcs and lands on the floor: a chest
+// that pops open, gold coins and a glowing orb per equipment piece in its quality colour. "Victory!" rises over it.
+function drawCrawlVictory(c,g){
+ const now=typeof performance!=='undefined'?performance.now():Date.now(),k=g.victoryK??(now-g.victoryAt)/1000,e=g.crawl.enemy,ex=e.x,ey=e.y-110;
+ const ease=t=>1-Math.pow(1-Math.max(0,Math.min(1,t)),3);
+ c.save();
+ // the guardian: shake + white flash, then a fade out as it swells
+ if(k<1.1){const fade=1-ease((k-.45)/.65),shake=k<.5?Math.sin(k*70)*6*(1-k/.5):0,sc=1+ease((k-.45)/.65)*.25;
+  c.save();c.globalAlpha=fade;c.translate(e.x+shake,e.y);c.scale(.88*sc,.88*sc);c.translate(-520,-290);
+  try{drawDungeonCreature(c,{...g,clock:0,enemy:{...g.enemy,hp:1}})}catch{}c.restore();
+  if(k<.6){c.globalCompositeOperation='lighter';c.globalAlpha=.55*(1-k/.6);const w=c.createRadialGradient(ex,ey,0,ex,ey,170);w.addColorStop(0,'#ffffff');w.addColorStop(1,'#ffffff00');c.fillStyle=w;c.beginPath();c.arc(ex,ey,170,0,7);c.fill();c.globalCompositeOperation='source-over'}}
+ // rays and a ring
+ if(k>.3&&k<2.2){const t=(k-.3)/1.9;c.save();c.globalCompositeOperation='lighter';c.translate(ex,ey);c.rotate(k*.6);c.globalAlpha=.7*(1-t);
+  for(let i=0;i<14;i++){c.rotate(Math.PI*2/14);const len=120+260*ease(t*1.6);const gr=c.createLinearGradient(0,0,len,0);gr.addColorStop(0,'#fff6c8');gr.addColorStop(1,'#ffd36a00');c.fillStyle=gr;c.beginPath();c.moveTo(0,-7);c.lineTo(len,-24);c.lineTo(len,24);c.lineTo(0,7);c.closePath();c.fill()}
+  c.restore();c.save();c.globalAlpha=Math.max(0,1-t*1.4);c.strokeStyle='#ffe9a0';c.lineWidth=6*(1-t)+1;c.beginPath();c.ellipse(ex,ey+60,40+380*ease(t),14+120*ease(t),0,0,7);c.stroke();c.restore()}
+ // loot on arcs
+ const ranks=((g.prize?.loot?.entries)||[]).slice(0,6).map(x=>WonderGear.gearRanks[WonderGear.gearRank(x)]?.color||'#b89cff');
+ const items=[{kind:'chest',tx:360,ty:400,at:.55},...Array.from({length:8},(_,i)=>({kind:'coin',tx:250+i*30+(i%2)*9,ty:420+(i%3)*12,at:.6+i*.06})),...ranks.map((col,i)=>({kind:'orb',col,tx:300+i*42-(ranks.length-1)*21+60,ty:356,at:.75+i*.1}))];
+ for(const it of items){const t=(k-it.at)/.75;if(t<0)continue;const q=ease(t),x=ex+(it.tx-ex)*q,y=ey+(it.ty-ey)*q-Math.sin(Math.min(1,t)*Math.PI)*150,land=t>=1?Math.abs(Math.sin((k-it.at-.75)*9))*Math.max(0,1-(k-it.at-.75)*2)*10:0;
+  if(it.kind==='chest'){const im=artBitmap(k>1.6?'trek-chest-open':'trek-chest'),sz=86;if(im?.complete&&im.naturalWidth){if(k>1.6){c.save();c.globalCompositeOperation='lighter';c.globalAlpha=Math.min(1,(k-1.6)*2)*.8;const gl=c.createRadialGradient(x,y-30,0,x,y-30,90);gl.addColorStop(0,'#fff3b0');gl.addColorStop(1,'#ffd36a00');c.fillStyle=gl;c.beginPath();c.arc(x,y-30,90,0,7);c.fill();c.restore()}c.drawImage(im,x-sz/2,y-sz-land,sz,sz)}}
+  else if(it.kind==='coin'){const r=9;c.save();c.translate(x,y-land);c.scale(Math.abs(Math.cos(k*6+it.tx)),1);const gr=c.createRadialGradient(-3,-3,1,0,0,r);gr.addColorStop(0,'#fff6c0');gr.addColorStop(.6,'#ffcf3e');gr.addColorStop(1,'#b07a10');c.fillStyle=gr;c.beginPath();c.arc(0,0,r,0,7);c.fill();c.strokeStyle='#8a5a08';c.lineWidth=1.4;c.stroke();c.restore()}
+  else{const r=13;c.save();c.globalCompositeOperation='lighter';const gl=c.createRadialGradient(x,y-land,0,x,y-land,r*2.6);gl.addColorStop(0,'#ffffff');gl.addColorStop(.35,it.col);gl.addColorStop(1,'#0000');c.fillStyle=gl;c.beginPath();c.arc(x,y-land,r*2.6,0,7);c.fill();c.restore()}}
+ // banner
+ if(k>.5){const t=ease((k-.5)/.5),y=190-18*t;c.save();c.globalAlpha=Math.min(1,(k-.5)*3);c.textAlign='center';c.font='bold 64px WonderDisplay';c.lineWidth=8;c.strokeStyle='#5a3208';c.strokeText('Victory!',360,y);
+  const gr=c.createLinearGradient(0,y-50,0,y);gr.addColorStop(0,'#fffbe0');gr.addColorStop(1,'#ffc23e');c.fillStyle=gr;c.fillText('Victory!',360,y);c.restore()}
+ c.restore();
+}
 function crawlHUD(g){const a=g.crawl;if(!a)return;const buttons=$('#crawlCombatButtons');if(buttons)buttons.hidden=a.exitReady||g.ended;
  const heal=$('#skillHeal');if(heal)heal.hidden=g.hp>=g.maxhp||a.exitReady||g.ended;
  const dodged=g.particles.some(p=>p.text==='EVADED'||p.text==='DODGED');
