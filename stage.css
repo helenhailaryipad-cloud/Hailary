@@ -12021,3 +12021,21 @@ html body #stage .city-hud .city-skills .city-tool.tool-auto img,html body #stag
 html body #stage .city-hud .city-skills .city-tool.on img{filter:drop-shadow(0 0 4px #7dff7a) drop-shadow(0 0 2px #2fbf3a)}
 html body #stage .city-hud .city-skills .tool-cap{position:absolute;left:50%;bottom:-4%;transform:translateX(-50%);font:900 clamp(8px,1.7vw,12px)/1 Arial,sans-serif;color:#fff;white-space:nowrap;text-shadow:0 1px 2px #2a3a20,0 0 3px #2a3a20}
 html body #stage .city-hud .city-skills .city-tool.on .tool-cap{color:#b8ffb0}
+/* Party ally picker (dungeon lobby's Party button; the old Realm screen is retired) */
+#modal .pp-pick h3{margin:0 0 4px;text-align:center;font:900 18px/1.2 Georgia,serif;color:#7a4a0e}
+#modal .pp-pick>p{margin:0 0 8px;text-align:center;font:600 12px/1.3 Arial,sans-serif;color:#5a4a30}
+html body #modal .pp-pick button.pp-ally{position:relative;display:grid!important;grid-template-columns:52px 1fr auto;align-items:center;gap:8px;width:100%;min-height:0;height:auto;margin:0 0 6px;padding:6px 10px!important;border-radius:12px;border:1px solid #e6d3a6!important;background:linear-gradient(#fffaf0,#f1e4c6)!important;box-shadow:0 1px 3px #8a6a4a26!important;color:#5a3a12!important;text-align:left}
+html body #modal .pp-pick button.pp-ally::before,html body #modal .pp-pick button.pp-ally::after{content:none!important}
+html body #modal .pp-pick button.pp-ally.on{border-color:#5cae52!important;background:linear-gradient(#f2fff0,#d6f5cf)!important}
+#modal .pp-pick .pp-ally>span:first-of-type{width:52px;height:52px;border-radius:50%;overflow:hidden}
+#modal .pp-pick .pp-ally b{display:block;font:900 14px/1.2 Georgia,serif}
+#modal .pp-pick .pp-ally small{display:block;font:700 11px/1.2 Arial,sans-serif;color:#8a6a40}
+#modal .pp-pick .pp-ally i{display:block;font:600 11px/1.25 Arial,sans-serif;font-style:normal;color:#4a6a3a}
+#modal .pp-pick .pp-ally em{font:900 12px/1 Arial,sans-serif;font-style:normal;color:#7a4a0e;padding:6px 10px;border-radius:999px;background:#ffe9a8}
+#modal .pp-pick .pp-ally.on em{background:#a8f0a0;color:#173d14}
+html body #modal.den-pop:has(.pp-pick){background:linear-gradient(170deg,#fffdf6,#f6ecd8)!important;border:2px solid #e2c47a!important;box-shadow:0 10px 30px #3a2a5a55!important}
+html body #modal .pp-pick h3{color:#7a4a0e!important;text-shadow:none!important}
+html body #modal .pp-pick>p{color:#5a4a30!important;text-shadow:none!important}
+html body #modal .pp-pick .pp-ally b{color:#5a2e0a!important;text-shadow:none!important}
+html body #modal .pp-pick .pp-ally small{color:#8a6a40!important;text-shadow:none!important}
+html body #modal .pp-pick .pp-ally i{color:#3e6a2e!important;text-shadow:none!important}
