@@ -992,6 +992,37 @@ function heroLiveLayers(){
  }
  const e=heroLiveCache.get(key);return e?.ready?e:null;
 }
+// Wings shimmer in Fashion too (user 2026-11-28: "wings with the shimmer in Fashion too"): the stage picture is one
+// portrait (`registered-<dress>-<hair>-<weapon>~<wings>`); for it we compose the wings alone and the rest alone at the same
+// size, keep the part of the wings the body does not cover, and lay a halo BEHIND the portrait (`.fxw-glow`) and the
+// running colour bands over the visible wings (`.fxw-sweep`, masked to them). Applied whenever a stage picture loads.
+const fxWingCache=new Map();
+function fxWingKey(src){
+ if(!src)return '';if(src.includes('#registered-'))return src;
+ for(const [k,v] of readyRegisteredLooks)if(v===src&&k.includes('#registered-'))return k;return '';
+}
+function fxWingApply(img){
+ if(typeof document==='undefined'||!img?.isConnected||screen!=='fashion'||typeof WonderWardrobe==='undefined')return;
+ const box=img.parentElement;box.querySelectorAll('.fxw-glow,.fxw-sweep').forEach(e=>e.remove());
+ if(img.closest('.fx-room')?.dataset.category==='Hair')return;
+ const key=fxWingKey(img.getAttribute('src')),m=key.match(/#registered-(.+?)-(\d+)-(-?\d+)~([^!]+)(?:!(.*))?$/);if(!m)return;
+ const [,dress,hair,weapon,wings,tag='']=m;
+ let e=fxWingCache.get(key);
+ if(!e){e={};fxWingCache.set(key,e);ensureWardrobeCatalog();
+  const rest=WonderWardrobe.slots.filter(slot=>slot!=='wingsBack');
+  Promise.all([composeWardrobeCanvas(dress,+hair,+weapon,wings,tag,['wingsBack']),composeWardrobeCanvas(dress,+hair,+weapon,wings,tag,rest)]).then(([wing,body])=>{
+   const vis=document.createElement('canvas');vis.width=wing.width;vis.height=wing.height;const v=vis.getContext('2d');
+   v.drawImage(wing,0,0);v.globalCompositeOperation='destination-out';v.drawImage(body,0,0,wing.width,wing.height);
+   const g=bowGlow(wing);e.glow=g.glow;e.color=g.glowColor;e.mask=vis.toDataURL('image/png');e.ready=true;
+   if(img.isConnected&&fxWingKey(img.getAttribute('src'))===key)fxWingApply(img);
+  }).catch(()=>fxWingCache.delete(key));
+ }
+ if(!e.ready)return;
+ box.style.setProperty('--wing-glow',e.color);
+ img.insertAdjacentHTML('beforebegin',`<i class="fxw-glow" style="background-image:url(${e.glow})"></i>`);
+ img.insertAdjacentHTML('afterend',`<i class="fxw-sweep" style="-webkit-mask-image:url(${e.mask});mask-image:url(${e.mask})"></i>`);
+}
+document.addEventListener?.('load',ev=>{const t=ev.target;if(t?.matches?.('.fx-stage .fashion-model>img'))fxWingApply(t)},true);
 // The bow glows (user: "and animated, glowing all over", photos of the reference's flaming bows): from a canvas holding
 // the bow alone, its own colour (mean of its brightest, most saturated pixels) and a soft halo picture of that colour.
 function bowGlow(bow){

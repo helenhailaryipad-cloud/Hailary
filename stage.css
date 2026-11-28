@@ -12098,3 +12098,17 @@ html body #stage .city-hud .city-skills button:last-child{grid-column:auto}
 @keyframes wing-iris-flow{0%{background-position:0 0}100%{background-position:300% 0}}
 @media (prefers-reduced-motion:reduce){.city-hud .city-hero .hl-wglow,.city-hud .city-hero .hl-wsweep,.city-hud .city-hero .hl-wsweep::before,.city-hud .city-hero .hl-wsweep::after{animation:none}}
 .city-hud .city-hero .hl-wglow{opacity:.8}@keyframes wing-glow{0%,100%{opacity:.45}50%{opacity:.8}}.city-hud .city-hero .hl-wglow{animation:hero-wings 3.6s ease-in-out infinite,wing-glow 2.8s ease-in-out infinite}
+
+/* Wings shimmer in Fashion (fxWingApply): halo behind the stage picture, colour drift and running bands over the visible
+   wings; both share the picture's box (absolute, inset 0, contain, bottom-centred) and its breathing animation. */
+.fx-stage .fashion-model .fxw-glow,.fx-stage .fashion-model .fxw-sweep{position:absolute;inset:0;pointer-events:none;transform-origin:50% 100%;animation:reina-alive 4.2s ease-in-out infinite}
+.fx-stage .fashion-model .fxw-glow{z-index:0;background:no-repeat 50% 100%/contain;opacity:.8;animation:reina-alive 4.2s ease-in-out infinite,wing-glow 2.8s ease-in-out infinite}
+.fx-stage .fashion-model>img{z-index:1}
+.fx-stage .fashion-model .fxw-sweep{z-index:2;overflow:hidden;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-position:50% 100%;mask-position:50% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+ background:linear-gradient(125deg,#ff9fe62e 0%,#9fefff38 18%,#fff3a02e 34%,#c9a8ff33 50%,#ff9fe62e 66%,#9fefff38 84%,#fff3a02e 100%);background-size:300% 100%;
+ animation:reina-alive 4.2s ease-in-out infinite,wing-iris-flow 7s linear infinite}
+.fx-stage .fashion-model .fxw-sweep::before,.fx-stage .fashion-model .fxw-sweep::after{content:"";position:absolute;top:-20%;bottom:-20%;left:-40%;width:40%;
+ background:linear-gradient(105deg,transparent 18%,color-mix(in srgb,var(--wing-glow) 50%,transparent) 34%,#ffffffdd 46%,#ffd8f6bb 52%,#bff3ffbb 58%,color-mix(in srgb,var(--wing-glow) 40%,transparent) 68%,transparent 82%);
+ animation:wing-iris 3.2s cubic-bezier(.45,.05,.55,.95) infinite}
+.fx-stage .fashion-model .fxw-sweep::after{opacity:.5;animation-delay:1.6s}
+@media (prefers-reduced-motion:reduce){.fx-stage .fashion-model .fxw-glow,.fx-stage .fashion-model .fxw-sweep,.fx-stage .fashion-model .fxw-sweep::before,.fx-stage .fashion-model .fxw-sweep::after{animation:none}}
