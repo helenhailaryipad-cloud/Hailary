@@ -867,6 +867,10 @@ the home "Daily" button (the old `cityDaily` shell is unused).
   at a fixed rate): `S.rites.v`, +20 per dungeon guardian and two boss-wheel slots (30 / 60); swapped 1:1 for tickets of
   the running rite (`Rites.redeem`, Rite Shop "Swap all", the item card `riteVoucher()` from the wallet chip), so she
   can save them for the rite she wants. Icon `comp-rites-voucher` (image model, `art-source/rites/voucher.png`).
+- Polished look (2026-11-28, user with a reference photo: "ours is small, red and motley; the original is polished"): CSS block
+  "Wayfarer Quests, polished look" at the end of `stage.css`: light meadow page (no dark green), honey row ribbons on
+  ivory cards, every reward tile ivory with a gold rim (EXP lilac), icons 78% of a 64 px tile, chest track on a light
+  strip without frames, a green tick on taken chests, light bottom bars and wallet chips, nothing pulses.
 - Optional save field `S.trail {day, c, got{s,g,d}, season, exp, ms, pass}` (`Trail.valid`). Banner art
   `comp-trail-banner` (image model, `art-source/trail/banner.png`, built in `build-rites-art.py`).
 
