@@ -155,7 +155,7 @@ return false;}
 // Celestial Arrow when ready, and walks on through the door. A hall in auto mode lasts at least AUTO_HALL_MIN seconds
 // (the boss hall AUTO_BOSS_MIN): until then the guardian cannot drop below the share of its health the clock allows,
 // so a strong Reina still sees a real fight. A tap on the floor takes the wheel for AUTO_HOLD seconds.
-const AUTO_HEAL_AT=.45,AUTO_HALL_MIN=35,AUTO_BOSS_MIN=70,AUTO_HOLD=2.5,AUTO_KEY='wow-auto-fight';
+const AUTO_HEAL_AT=.45,AUTO_HALL_MIN=20,AUTO_BOSS_MIN=20,AUTO_HOLD=2.5,AUTO_KEY='wow-auto-fight';
 function autoFightOn(){try{return localStorage.getItem(AUTO_KEY)==='1'}catch{return false}}
 function autoFightToggle(){const g=game;if(!g?.crawl)return;g.auto=!g.auto;if(g.auto&&g.crawl.engaged&&g.enemy)g.crawl.engagedAt=g.crawl.roomTime-(1-g.enemy.hp/g.enemy.maxhp)*(g.enemy.boss?AUTO_BOSS_MIN:AUTO_HALL_MIN);try{localStorage.setItem(AUTO_KEY,g.auto?'1':'0')}catch{}battleLog(g.auto?'Auto battle on: REINA fights on her own.':'Auto battle off: you are in control.');autoButton(g);battleHUD()}
 function autoButton(g){const b=$('#skillAuto');if(!b)return;b.setAttribute('aria-pressed',String(!!g.auto));paintGameHTML('#skillAuto',`<span class="auto-dot"></span><strong>Auto</strong><small>${g.auto?'On':'Off'}</small>`)}
