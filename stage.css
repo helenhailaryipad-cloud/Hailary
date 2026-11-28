@@ -12221,3 +12221,88 @@ html body #stage #main .tq-room .tq-ms button{border:0!important;background:none
 #stage #main .md-card{height:min(11cqw,6.6cqh)}
 #stage #main .md-card{height:min(12.6cqw,7.6cqh)}
 .md-room{padding-bottom:104px}
+
+/* Sky Arena (ladder.js, Gameplay -> Arena): light sky room, painted arena header with Reina and her rank, three rival
+   cards, small light tool row, the duel overlay. */
+#stage #main .gp-room.ar-on{background:linear-gradient(#cfe9ff,#eef7ff 50%,#fbf6e8)}
+.ar-room{position:relative;height:100%;display:flex;flex-direction:column;gap:min(1.6cqw,1.1cqh);padding:0 min(2.4cqw,1.6cqh) 104px;box-sizing:border-box;color:#2a3a5a;text-align:left}
+.ar-room button>svg{display:none}
+#stage #main .ar-room button::before,#stage #main .ar-room button::after{content:none;display:none}
+.ar-head{position:relative;flex:none;height:min(44cqw,30cqh);margin:0 calc(-1*min(2.4cqw,1.6cqh));overflow:hidden;border-radius:0 0 22px 22px;box-shadow:0 4px 12px #2a5a9a33}
+.ar-head>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%}
+.ar-me{position:absolute;left:3%;bottom:6%;display:flex;align-items:flex-end;gap:2%;width:70%}
+.ar-reina{height:min(40cqw,27cqh);width:auto;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 4px 6px #0004)}
+.ar-me>div{display:grid;gap:2px;margin-bottom:6%;padding:6px 12px;border-radius:14px;background:#ffffffd0;box-shadow:0 2px 6px #2a4a7a33}
+.ar-me small{font:800 min(2.8cqw,1.8cqh)/1 Arial,sans-serif;color:#3a7ad0;letter-spacing:.04em;text-transform:uppercase}
+.ar-me b{font:900 min(7cqw,4.6cqh)/1 Georgia,serif;color:#c0631a;text-shadow:0 1px 0 #fff}
+.ar-me span{font:700 min(2.8cqw,1.8cqh)/1.1 Arial,sans-serif;color:#4a5a7a}
+.ar-wallet{position:absolute;right:3%;top:6%;display:flex;align-items:center;gap:4px;padding:5px 12px 5px 6px;border-radius:99px;background:#ffffffd9;box-shadow:0 2px 6px #2a4a7a33}
+.ar-wallet b{font:900 min(3.8cqw,2.4cqh)/1 Arial,sans-serif;color:#2a3a5a}.ar-wallet small{font:700 min(2.4cqw,1.5cqh)/1 Arial,sans-serif;color:#6a7a9a}
+.ar-coin{display:inline-grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff6c8,#f5c242 55%,#c98a1a);border:1.5px solid #fff;color:#8a4a10;font:900 .8em/1 Arial,sans-serif;font-style:normal;vertical-align:middle;box-shadow:0 1px 2px #8a5a1a55}
+.ar-bar{flex:none;display:flex;align-items:center;gap:8px;font:800 min(3.2cqw,2cqh)/1 Arial,sans-serif;color:#2a5a9a}
+.ar-bar b{color:#2a3a5a}.ar-bar b.no{color:#d0402a}
+#stage #main .ar-plus{min-height:0;width:min(7cqw,4.4cqh);height:min(7cqw,4.4cqh);padding:0;border-radius:50%;border:2px solid #fff;background:linear-gradient(#8de08a,#3aa04a);color:#fff;font:900 min(4.6cqw,2.9cqh)/1 Arial,sans-serif;box-shadow:0 1px 3px #0003}
+#stage #main .ar-small{margin-left:auto;min-height:0;padding:7px 14px;border-radius:99px;border:1.5px solid #bcd8f2;background:#ffffffd9;color:#2a5a9a;font:800 min(3cqw,1.9cqh)/1 Arial,sans-serif}
+.ar-list{flex:1;min-height:0;overflow-y:auto;display:grid;align-content:start;gap:min(1.4cqw,1cqh)}
+.ar-rival{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:3%;padding:min(1.6cqw,1.1cqh) 3%;border-radius:16px;background:#fffdf8;border:2px solid #fff;box-shadow:0 2px 8px #2a4a7a22;border-left:6px solid var(--t,#58b7ff)}
+.ar-rival.easy{--t:#3aa04a}.ar-rival.even{--t:#f0b52a}.ar-rival.hard{--t:#e0583a}
+.ar-face{display:grid;place-items:center;width:min(15cqw,10cqh);aspect-ratio:1;border-radius:50%;overflow:hidden;background:radial-gradient(#fff,#d8ecff);border:3px solid #fff;box-shadow:0 0 0 2px #e2c58a,0 2px 5px #0003}
+.ar-face .portrait-badge{width:100%;height:100%}
+.ar-who{display:grid;gap:3px;min-width:0}.ar-who b{font:800 min(3.8cqw,2.4cqh)/1.1 Arial,sans-serif;color:#2a3a5a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ar-who em,.ar-pop em.ai,.ar-ranks em,.ar-side em{font:800 .62em/1 Arial,sans-serif;font-style:normal;padding:2px 5px;border-radius:5px;background:#e6eef9;color:#5a7aa8;vertical-align:middle}
+.ar-who small{font:700 min(2.8cqw,1.8cqh)/1 Arial,sans-serif;color:#6a7a9a}.ar-who span{font:900 min(3.4cqw,2.2cqh)/1 Arial,sans-serif;color:#c0631a}
+.ar-go{display:grid;justify-items:center;gap:4px}.ar-go small{font:800 min(2.6cqw,1.7cqh)/1 Arial,sans-serif;color:var(--t)}
+#stage #main .ar-btn{min-height:0;padding:min(2.4cqw,1.5cqh) min(4.4cqw,2.8cqh);border-radius:99px;border:2px solid #fff;background:linear-gradient(#fff3a8,#f5c242);color:#6a3a08;font:900 min(3.6cqw,2.3cqh)/1 Georgia,serif;box-shadow:0 3px 0 #c9901a,0 4px 8px #8a6a1a33}
+#stage #main .ar-btn:disabled{filter:grayscale(.7);opacity:.6}
+.ar-none{text-align:center;font:800 15px/1.3 Arial,sans-serif;color:#2a5a9a}
+.ar-tools{flex:none;display:flex;justify-content:space-around;gap:4px}
+#stage #main .ar-tools button{display:grid;justify-items:center;gap:3px;min-height:0;padding:0;border:0;background:none;box-shadow:none;color:#2a5a9a}
+.ar-tools i{display:grid;place-items:center;width:min(11cqw,7cqh);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,#d6ebff);border:2px solid #fff;box-shadow:0 2px 5px #2a4a7a33;font:900 min(5cqw,3.2cqh)/1 Arial,sans-serif;font-style:normal;color:#2a5a9a}
+.ar-tools small{font:800 min(2.6cqw,1.7cqh)/1 Arial,sans-serif}
+.ar-room>.spirit-nav{margin-top:auto}
+/* The duel */
+.ar-duel{position:absolute;inset:0;z-index:30;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:2%;padding:0 4% 30%;background:linear-gradient(#dff0ffee,#fffaf0f2);animation:ar-in .3s ease-out}
+@keyframes ar-in{from{opacity:0}}
+.ar-side{position:relative;display:grid;justify-items:center;gap:6px;text-align:center}
+.ar-side img{height:min(70cqw,46cqh);width:auto;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 6px 8px #0004)}
+.ar-side .ar-face.big{width:min(40cqw,28cqh)}
+.ar-side b{font:900 min(3.8cqw,2.4cqh)/1.1 Arial,sans-serif;color:#2a3a5a}
+.ar-side>i{display:block;width:90%;height:12px;border-radius:99px;background:#e3e8f0;border:2px solid #fff;box-shadow:0 1px 3px #0002;overflow:hidden}
+.ar-side>i em{display:block;width:100%;height:100%;padding:0;border-radius:0;background:linear-gradient(#8de08a,#3aa04a);transition:width .25s}
+.ar-side.foe>i em{background:linear-gradient(#ff9a7a,#e0443a)}
+.ar-side small{font:800 min(3cqw,1.9cqh)/1 Arial,sans-serif;color:#c0631a}
+.ar-side.hit>img,.ar-side.hit>.ar-face{animation:ar-hit .25s}
+@keyframes ar-hit{30%{transform:translateX(-6px);filter:brightness(1.6)}60%{transform:translateX(5px)}}
+.ar-num{position:absolute;top:20%;left:50%;font:900 min(6cqw,4cqh)/1 Georgia,serif;color:#fff;-webkit-text-stroke:2px #c0392b;paint-order:stroke;animation:ar-num .9s ease-out forwards;pointer-events:none}
+@keyframes ar-num{from{transform:translate(-50%,0) scale(.6);opacity:0}20%{transform:translate(-50%,-10px) scale(1.15);opacity:1}to{transform:translate(-50%,-60px);opacity:0}}
+.ar-vs{font:900 min(11cqw,7cqh)/1 Georgia,serif;color:#fff;-webkit-text-stroke:3px #c0631a;paint-order:stroke;text-shadow:0 0 16px #ffd27a}
+#stage #main .ar-skip{position:absolute;right:4%;bottom:22%;min-height:0;padding:8px 18px;border-radius:99px;border:1.5px solid #bcd8f2;background:#fff;color:#2a5a9a;font:800 14px/1 Arial,sans-serif}
+/* Pop-ups */
+#modal .ar-pop{color:#2a3a5a}#modal .ar-pop h2{margin:0 0 8px;color:#c0631a}
+.ar-ranks,.ar-rew,.ar-log,.ar-rules{list-style:none;margin:0;padding:0;display:grid;gap:5px;max-height:50vh;overflow-y:auto}
+.ar-ranks li,.ar-rew li,.ar-log li{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;background:#f4f8ff;font:700 13px/1.2 Arial,sans-serif}
+.ar-ranks li b{width:2.4em;color:#c0631a}.ar-ranks li span{flex:1}.ar-ranks li small{color:#6a7a9a}
+.ar-ranks li.me,.ar-rew li.on{background:#fff3c8;box-shadow:inset 0 0 0 2px #f5c242}
+.ar-rew li b{min-width:6.5em}.ar-rew li span{display:inline-flex;align-items:center;gap:2px}.ar-rew li :is(.gpt-icon,.ui-icon,.bag-ico){width:22px;height:22px}
+.ar-rew li em{margin-left:auto;padding:2px 6px;border-radius:6px;background:#3aa04a;color:#fff;font:800 11px/1 Arial,sans-serif;font-style:normal}
+.ar-log li.w b{color:#2f9a3a}.ar-log li.l b{color:#d0402a}.ar-log li span{flex:1}.ar-log li small{color:#6a7a9a}
+.ar-rules li{padding:4px 0 4px 18px;position:relative;font:600 13px/1.35 Arial,sans-serif}.ar-rules li::before{content:"✦";position:absolute;left:0;color:#f0b52a}
+.ar-shop{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-height:52vh;overflow-y:auto}
+#modal .ar-ware{position:relative;display:grid;justify-items:center;gap:2px;min-height:0;padding:6px 3px;border-radius:12px;border:1.5px solid #e2c58a;background:linear-gradient(#fff,#f6eed8);color:#2a3a5a}
+#modal .ar-ware>svg{display:none}
+#modal .ar-ware .bag-ico{width:44px;height:44px}#modal .ar-ware small{font:700 10px/1.1 Arial,sans-serif;text-align:center}
+#modal .ar-ware b{font:900 12px/1 Arial,sans-serif;color:#8a4a10}#modal .ar-ware em{position:absolute;right:4px;top:3px;font:800 9px/1 Arial,sans-serif;font-style:normal;color:#6a7a9a}
+#modal .ar-ware.off{opacity:.5}
+.ar-moved{font:800 16px/1.3 Arial,sans-serif;text-align:center}.ar-moved b{color:#2f9a3a}
+#stage #main .ar-tools button{border:0!important;background:none!important;box-shadow:none!important;outline:0}
+#stage #main .ar-tools small{color:#2a5a9a!important;text-shadow:none!important;-webkit-text-stroke:0!important}
+.ar-head{height:min(38cqw,26cqh)}.ar-reina{height:min(34cqw,23cqh)}
+.ar-face{width:min(13cqw,8.6cqh)}
+#stage #modal.den-pop:has(.ar-pop){background:linear-gradient(#eef7ff,#fffaf0)!important;border:2px solid #f0d290!important;box-shadow:0 18px 50px #1a3a6a55}
+#modal .ar-pop,#modal .ar-pop :is(p,li,span,b,small){font-family:Arial,sans-serif;text-shadow:none}
+#modal .ar-pop{color:#2a3a5a}#modal .ar-pop h2{font:900 20px/1.1 Georgia,serif;color:#c0631a;text-align:center}
+#modal .ar-pop>p{margin:0 0 10px;font:600 13px/1.35 Arial,sans-serif;color:#4a5a7a;text-align:center}
+#modal .ar-pop li,#modal .ar-pop li :is(b,span){color:#2a3a5a}#modal .ar-pop .ar-ranks li b,#modal .ar-pop .ar-rew li b{color:#c0631a}
+#modal .ar-pop .ar-log li.w b{color:#2f9a3a}#modal .ar-pop .ar-log li.l b{color:#d0402a}
+#modal .ar-ware small{color:#2a3a5a}
+#modal .ar-pop>p b{color:#2a3a5a;font-weight:900}
