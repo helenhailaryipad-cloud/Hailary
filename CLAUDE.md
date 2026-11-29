@@ -1996,6 +1996,14 @@ a name with a dice, then a list of up to three characters (face, name, level), t
   riders in pack-maleride, looks and faces in pack-hairs (510 of 511 files). The class picker's diamonds are smaller
   so four fit above the class card. Bigger blades (user: "the knives are very small"): all 40 Assassin pictures were
   edited to forearm-length curved blades; the riding head box now cuts only where the cat is, so a long blade over the sky stays.
+- Summoner (2026-11-29, user: "one more class, the skills are the same for all anyway"; chose Summoner): an elf girl with a
+  spellbook, eight painted looks `SUMMON_LOOKS` (Grove Caller free; Moonfeather, Tidesong, Frostfang Caller 1,200; Ember
+  Phoenix, Jade Dragon, Blossom Fawn, Starlight Cat 2,400), each with its own spirit companion and colour. Art prefix `summ`,
+  sources `art-source/fitting-control/summ/{looks,fight,ride}` (ready / windup / cast), `build-male.py --hero summ`
+  (`SUMMON_FIGHT`, fixed `FACE_BOX`) and `build-male-ride.py --hero summ`. Blows are spirit beasts (`drawSpiritBolt`, bolt
+  'spirit'); labels Spirit Call / Spirit Stampede. Chat preview: summ fights in pack-summfight, riders in pack-maleride,
+  looks / faces in pack-hairs (511 of 511 files). To make room, every painted-hero LOOK (`<art>-look-<id>`) is now stored at
+  0.75 too (build-male.py). The class picker's diamonds are smaller again so five fit.
 - Artifact TOTAL size limit (2026-11-29): one version may hold at most 256 MiB (268,435,456 bytes; publish fails with
   "manifest total size exceeds"). After the Assassin the preview was 270.6 MB, so every painted-hero fight sheet is stored
   at 0.75 (1152 x 2304; `build-male.py`, meta still in 1536 x 1024 units, `saberDraw` scales by the sheet width): now

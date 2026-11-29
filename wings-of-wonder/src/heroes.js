@@ -15,7 +15,8 @@ const Heroes = {
     { id: 'archer', name: 'Archer', weapon: 'Bow', sex: 'f', icon: '🏹', fig: 'title-archer', text: 'Swift arrows from afar, a winged bow and a loyal pet team.' },
     { id: 'saber', name: 'Saber', weapon: 'Greatsword', sex: 'm', icon: '⚔', fig: 'male-look-ranger', face: 'male-face-ranger', text: 'A mighty swordsman: a huge blade, heavy blows up close.' },
     { id: 'caster', name: 'Caster', weapon: 'Staff', sex: 'f', icon: '✦', fig: 'mage-look-twilight', face: 'mage-face-twilight', text: 'A sorceress: bolts of starlight from afar, spells that burst on the foe.' },
-    { id: 'assassin', name: 'Assassin', weapon: 'Twin Daggers', sex: 'm', icon: '🗡', fig: 'rogue-look-shade', face: 'rogue-face-shade', text: 'A shadow blade: twin daggers and lightning-fast strikes.' }
+    { id: 'assassin', name: 'Assassin', weapon: 'Twin Daggers', sex: 'm', icon: '🗡', fig: 'rogue-look-shade', face: 'rogue-face-shade', text: 'A shadow blade: twin daggers and lightning-fast strikes.' },
+    { id: 'summoner', name: 'Summoner', weapon: 'Spellbook', sex: 'f', icon: '📖', fig: 'summ-look-grove', face: 'summ-face-grove', text: 'A spirit caller: beasts of light leap from her book at the foe.' }
   ],
   menNames: ['Arden', 'Kaelen', 'Thorne', 'Rowan', 'Darian', 'Corwin', 'Galen', 'Lorcan', 'Evander', 'Caspian', 'Aldric', 'Bram'],
   cls(id) { return this.classes.find(c => c.id === id) || this.classes[0]; },
@@ -147,7 +148,7 @@ function heroSaber() { return !!heroPainted(); }
 function heroCaster() { return typeof S !== 'undefined' && S?.hero?.cls === 'caster'; }
 function heroArt(kind, id) { const p = heroPainted() || HERO_ART.saber; return p.art + '-' + kind + '-' + (id ?? saberLook().id); }
 // Words that depend on the class: the burst skill in halls / Cloud War, and the pronoun of auto battle notes.
-function heroWord(key) { const c = S?.hero?.cls; return ({ burst: { saber: 'Blade', caster: 'Starfall', assassin: 'Shadowstrike' }, cloud: { saber: 'Sky Cleave', caster: 'Starfall Nova', assassin: 'Phantom Rush' }, own: { saber: 'his own', assassin: 'his own' } })[key]?.[c] ?? ({ burst: 'Arrow', cloud: 'Celestial Arrow', own: 'her own' })[key]; }
+function heroWord(key) { const c = S?.hero?.cls; return ({ burst: { saber: 'Blade', caster: 'Starfall', assassin: 'Shadowstrike', summoner: 'Spirit Call' }, cloud: { saber: 'Sky Cleave', caster: 'Starfall Nova', assassin: 'Phantom Rush', summoner: 'Spirit Stampede' }, own: { saber: 'his own', assassin: 'his own' } })[key]?.[c] ?? ({ burst: 'Arrow', cloud: 'Celestial Arrow', own: 'her own' })[key]; }
 // Saber wardrobe (user 2026-11-29: "the same number of outfits for the male hero"): each look is a full painted set
 // (outfit + hairstyle + sword), with its own battle frames. The first is his starting look. Placeholder prices.
 const SABER_LOOKS = [
@@ -191,6 +192,18 @@ const ROGUE_LOOKS = [
   { id: 'storm', name: 'Thunder Step', rar: 'SSR', gold: 2400, sword: 'Stormfangs', col: '#8fb8ff' },
   { id: 'lunar', name: 'Moon Dancer', rar: 'SSR', gold: 2400, sword: 'Crescent Pair', col: '#e8e4ff' },
   { id: 'phantom', name: 'Phantom Veil', rar: 'SSR', gold: 2400, sword: 'Ghostfire', col: '#b36bff' }
+];
+// Summoner (user 2026-11-29: a fifth class, "Summoner"): an elf girl with a spellbook; every look has its own spirit
+// companion, and her blows are glowing spirit beasts that leap from the book (`drawSpiritBolt`). Art prefix `summ`.
+const SUMMON_LOOKS = [
+  { id: 'grove', name: 'Grove Caller', rar: 'SR', gold: 0, sword: 'Spirit Fox', col: '#7ff0c8' },
+  { id: 'owl', name: 'Moonfeather', rar: 'SR', gold: 1200, sword: 'Spirit Owl', col: '#b8c8ff' },
+  { id: 'koi', name: 'Tidesong', rar: 'SR', gold: 1200, sword: 'Spirit Koi', col: '#ff9fb8' },
+  { id: 'wolf', name: 'Frostfang Caller', rar: 'SR', gold: 1200, sword: 'Spirit Wolf', col: '#9fe0ff' },
+  { id: 'phoenix', name: 'Ember Phoenix', rar: 'SSR', gold: 2400, sword: 'Spirit Phoenix', col: '#ff8a3a' },
+  { id: 'dragon', name: 'Jade Dragon', rar: 'SSR', gold: 2400, sword: 'Spirit Dragonling', col: '#6ee08a' },
+  { id: 'bloom', name: 'Blossom Fawn', rar: 'SSR', gold: 2400, sword: 'Spirit Fawn', col: '#ffb0d8' },
+  { id: 'star', name: 'Starlight Cat', rar: 'SSR', gold: 2400, sword: 'Spirit Starcat', col: '#c8a0ff' }
 ];
 function heroLooks() { return (heroPainted() || HERO_ART.saber).looks; }
 function saberLook() { const L = heroLooks(); return L.find(l => l.id === S?.hero?.look) || L[0]; }
@@ -261,7 +274,9 @@ const SABER_WIND = .12, SABER_SLASH = .34, SABER_HOLD = 1.6, SABER_BODY = .92, C
 const CASTER_FIGHT = {bloom: [[609, 1012, 13], [752, 1018, 8], [544, 1002, 39]], cosmos: [[712, 1017, 7], [739, 1018, 0], [604, 1001, 24]], ember: [[629, 1016, 12], [675, 1017, 0], [538, 1008, 10]], frost: [[608, 1009, 19], [769, 1011, 2], [548, 997, 25]], storm: [[660, 1018, 3], [862, 1013, 0], [559, 1015, 9]], sun: [[626, 1013, 4], [795, 1007, 7], [550, 1010, 3]], tide: [[631, 1008, 18], [764, 1016, 0], [530, 1003, 21]], twilight: [[650, 1017, 9], [839, 1015, 2], [525, 1016, 6]]};
 const ROGUE_FIGHT = {crimson: [[725, 1016, 13], [705, 1013, 6], [550, 1016, 10]], frost: [[672, 1010, 9], [673, 1011, 1], [711, 1001, 4]], lunar: [[559, 1021, 5], [805, 1012, 3], [550, 1011, 5]], phantom: [[723, 1012, 9], [693, 1016, 8], [529, 1016, 10]], sand: [[715, 1008, 5], [704, 1011, 4], [734, 1006, 12]], shade: [[709, 1015, 9], [775, 1015, 2], [545, 1011, 2]], storm: [[706, 1012, 9], [802, 1014, 0], [516, 1018, 7]], viper: [[648, 1016, 6], [709, 1008, 6], [541, 1010, 36]]};
 const ROGUE_WIND = .08, ROGUE_STRIKE = .28;
+const SUMMON_FIGHT = {bloom: [[671, 1013, 5], [714, 1021, 4], [591, 1006, 11]], dragon: [[728, 1014, 9], [734, 1020, 1], [470, 1015, 6]], grove: [[671, 1015, 8], [682, 1018, 0], [511, 1012, 15]], koi: [[707, 1009, 7], [737, 1022, 7], [588, 1010, 16]], owl: [[688, 1014, 6], [710, 1022, 3], [542, 1020, 1]], phoenix: [[724, 1012, 11], [696, 1020, 0], [536, 1019, 3]], star: [[692, 1020, 9], [668, 1023, 0], [562, 1014, 7]], wolf: [[664, 1011, 12], [645, 1020, 1], [487, 1012, 1]]};
 const HERO_ART = {
+  summoner: { art: 'summ', looks: SUMMON_LOOKS, fight: () => SUMMON_FIGHT, wind: CASTER_WIND, strike: CASTER_CAST, bolt: 'spirit' },
   assassin: { art: 'rogue', looks: ROGUE_LOOKS, fight: () => ROGUE_FIGHT, wind: ROGUE_WIND, strike: ROGUE_STRIKE, bolt: 'dagger' },
   saber: { art: 'male', looks: SABER_LOOKS, fight: () => SABER_FIGHT, wind: SABER_WIND, strike: SABER_SLASH, bolt: 'sword' },
   caster: { art: 'mage', looks: CASTER_LOOKS, fight: () => CASTER_FIGHT, wind: CASTER_WIND, strike: CASTER_CAST, bolt: 'orb' }
@@ -287,7 +302,7 @@ function saberDraw(c, g, x, floor, width, height) {
   c.scale(facing, 1);
   const sx = sheet.naturalWidth / 1536;   // sheets are stored smaller than the 1536 x 1024 rows the meta is measured in
   c.drawImage(sheet, 0, 1024 * f * sx, 1536 * sx, 1024 * sx, -fx * k + lunge, -gy * k, 1536 * k, 1024 * k);
-  if (f === 2 && motionAllowed() && P.bolt === 'orb') {   // the cast: a burst of light at the crystal, in the look's colour
+  if (f === 2 && motionAllowed() && (P.bolt === 'orb' || P.bolt === 'spirit')) {   // the cast: a burst of light at the crystal, in the look's colour
     const p = (age - WIND) / (STRIKE - WIND), col = saberLook().col || '#b98cff', cx = h * .42, cy = -h * .56, r = h * (.08 + .14 * p);
     c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 1 - p * .8;
     const gl = c.createRadialGradient(cx, cy, 0, cx, cy, r * 2.2); gl.addColorStop(0, '#ffffff'); gl.addColorStop(.25, col); gl.addColorStop(1, col + '00');
@@ -314,6 +329,19 @@ function drawMagicOrb(c, x, y, width, angle) {
   c.fillStyle = tail; c.beginPath(); c.moveTo(-r * 5, 0); c.quadraticCurveTo(-r * 2, -r * .9, 0, -r * .8); c.lineTo(0, r * .8); c.quadraticCurveTo(-r * 2, r * .9, -r * 5, 0); c.fill();
   const gl = c.createRadialGradient(0, 0, 0, 0, 0, r * 1.8); gl.addColorStop(0, '#ffffff'); gl.addColorStop(.3, col); gl.addColorStop(1, col + '00');
   c.fillStyle = gl; c.beginPath(); c.arc(0, 0, r * 1.8, 0, 7); c.fill(); c.restore(); return true;
+}
+// The Summoner's spirit beast in flight: a glowing head with two ears and a wispy tail in the look's colour.
+function drawSpiritBolt(c, x, y, width, angle) {
+  const r = width * .2, col = saberLook().col || '#7ff0c8', t = (typeof performance !== 'undefined' ? performance.now() : 0) / 120;
+  c.save(); c.translate(x, y); c.rotate(angle); c.globalCompositeOperation = 'lighter';
+  const tail = c.createLinearGradient(-r * 5, 0, 0, 0); tail.addColorStop(0, col + '00'); tail.addColorStop(1, col + 'aa');
+  c.fillStyle = tail; c.beginPath(); c.moveTo(0, -r * .7);
+  c.bezierCurveTo(-r * 2, -r * (1 + .4 * Math.sin(t)), -r * 3.5, r * .6, -r * 5, Math.sin(t * 1.3) * r * .5);
+  c.bezierCurveTo(-r * 3.4, r * 1.1, -r * 2, r * .9, 0, r * .7); c.fill();
+  const gl = c.createRadialGradient(0, 0, 0, 0, 0, r * 1.7); gl.addColorStop(0, '#ffffff'); gl.addColorStop(.35, col); gl.addColorStop(1, col + '00');
+  c.fillStyle = gl; c.beginPath(); c.arc(0, 0, r * 1.7, 0, 7); c.fill();
+  c.fillStyle = '#ffffffdd'; for (const s of [-1, 1]) { c.beginPath(); c.moveTo(-r * .2, s * r * .45); c.lineTo(-r * .55, s * r * 1.25); c.lineTo(r * .25, s * r * .55); c.fill(); }
+  c.restore(); return true;
 }
 // The Assassin's throw: a spinning blade with a short tail in the look's colour.
 function drawDaggerBolt(c, x, y, width, angle) {

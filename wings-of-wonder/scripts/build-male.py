@@ -22,7 +22,9 @@ ROOT = Path(__file__).resolve().parent.parent
 # `--hero rogue` builds the Assassin the same way (ROGUE_FIGHT, third frame 'strike').
 HERO = sys.argv[sys.argv.index('--hero') + 1] if '--hero' in sys.argv else 'male'
 MAGE = HERO == 'mage'
-PREFIX, CONST, LAST = {'male': ('male', 'SABER_FIGHT', 'slash'), 'mage': ('mage', 'CASTER_FIGHT', 'cast'), 'rogue': ('rogue', 'ROGUE_FIGHT', 'strike')}[HERO]
+PREFIX, CONST, LAST = {'male': ('male', 'SABER_FIGHT', 'slash'), 'mage': ('mage', 'CASTER_FIGHT', 'cast'), 'rogue': ('rogue', 'ROGUE_FIGHT', 'strike'), 'summ': ('summ', 'SUMMON_FIGHT', 'cast')}[HERO]
+# Face boxes for heroes whose weapon or spell rises above the head (every look keeps the base framing).
+FACE_BOX = {'mage': (375, 50, 605, 280), 'summ': (365, 60, 595, 290)}.get(HERO)
 SRC, OUT = ROOT / 'scripts/art-source/fitting-control' / PREFIX, ROOT / 'src/assets/generated'
 FIST = (785, 690)      # centre of his right fist in the dressed paintings (measured; the base fist sits a bit lower)
 GROUND = 1492          # where the sword's tip rests
@@ -112,13 +114,14 @@ if HERO == 'male':
 # composed first look so his right fist really grips the sword: male/looks/<id>.webp -> male-look-<id>, face male-face-<id>.
 for lp in sorted((SRC / 'looks').glob('*.webp')):
     L = Image.open(lp).convert('RGBA')
-    if MAGE:   # her staff rises above her head, so the face box is fixed (every look keeps the base framing)
-        L.crop((375, 50, 605, 280)).resize((256, 256), Image.LANCZOS).save(OUT / f'{PREFIX}-face-{lp.stem}.webp', quality=93, method=6)
+    if FACE_BOX:   # the staff / rune circle rises above the head, so the face box is fixed
+        L.crop(FACE_BOX).resize((256, 256), Image.LANCZOS).save(OUT / f'{PREFIX}-face-{lp.stem}.webp', quality=93, method=6)
     L = L.crop(L.split()[3].point(lambda v: 255 if v > 12 else 0).getbbox())
-    L.save(OUT / f'{PREFIX}-look-{lp.stem}.webp', quality=93, method=6)
+    # Stored at 0.75: still more than twice the largest on-screen figure, and it keeps the chat artifact under 256 MiB.
+    L.resize((round(L.width * .75), round(L.height * .75)), Image.LANCZOS).save(OUT / f'{PREFIX}-look-{lp.stem}.webp', quality=93, method=6)
     a = np.array(L)[..., 3] > 40; top = int(np.argmax(a.any(1))); xs = np.where(a[top + 60])[0]; cx = int(xs.mean())
     side = int(L.height * .16); F = L.crop((cx - side // 2, top + 10, cx + side // 2, top + 10 + side)).resize((256, 256), Image.LANCZOS)
-    if not MAGE: F.save(OUT / f'{PREFIX}-face-{lp.stem}.webp', quality=93, method=6)
+    if not FACE_BOX: F.save(OUT / f'{PREFIX}-face-{lp.stem}.webp', quality=93, method=6)
     print(f'{PREFIX}-look-{lp.stem}', L.size, 'face', (cx, top))
 
 # Battle frames of the Saber (image-model paintings of the dressed look facing right): ready stance, wind-up overhead,

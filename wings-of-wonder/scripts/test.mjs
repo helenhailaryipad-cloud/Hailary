@@ -709,6 +709,7 @@ await vm.runInContext(`(async()=>{
  S.gold=3000;saberBuy('ember');if(S.hero.look!=='ember'||!reinaFaceUrl().includes('mage-face-ember'))throw Error('Caster buys a look');
  S.hero={cls:'caster',look:'ranger'};if(valid(S))throw Error('Saber look refused for the Caster');
  S.hero={cls:'assassin'};if(!valid(S)||!reinaWorldLookPath().includes('rogue-look-shade')||heroWord('burst')!=='Shadowstrike'||heroPainted().bolt!=='dagger')throw Error('Assassin shows his own look');
+ S.hero={cls:'summoner'};if(!valid(S)||!reinaWorldLookPath().includes('summ-look-grove')||heroWord('burst')!=='Spirit Call'||heroPainted().bolt!=='spirit')throw Error('Summoner shows her own look');
  S.hero={cls:'saber',look:'nope'};if(valid(S))throw Error('Unknown look refused');S.hero={cls:'saber',owned:['ember']};
  if(!valid(S))throw Error('Hero save valid');S.hero={cls:'nope'};if(valid(S))throw Error('Unknown class refused');S.hero={cls:'archer'};
  go('title');if(!$('#main').innerHTML.includes('ht-start'))throw Error('Title');go('heroes');if(!$('#main').innerHTML.includes('Calla'))throw Error('Hero list');

@@ -12570,3 +12570,7 @@ body[data-screen=fashion]:has(.sw-room) #stage>#main{inset:0!important;width:100
 .hn-classes{top:3%;gap:6px}
 .hn-cls i{width:min(12cqw,7.6cqh)}
 .hn-cls{font-size:min(2.8cqw,1.8cqh)}
+/* Five classes: smaller diamonds, tighter column. */
+.hn-classes{top:2%;gap:2px}
+.hn-cls i{width:min(10cqw,6.2cqh);border-radius:8px;font-size:min(5.5cqw,3.6cqh)}
+.hn-cls{font-size:min(2.6cqw,1.7cqh)}
