@@ -1994,7 +1994,8 @@ a name with a dice, then a list of up to three characters (face, name, level), t
   `ROGUE_STRIKE`) with two crossing arcs, throws spinning blades (`drawDaggerBolt`); labels Shadowstrike / Phantom Rush.
   Chat preview: gear, bows and erase layers now share pack-gear (frees two files); rogue fights in pack-roguefight,
   riders in pack-maleride, looks and faces in pack-hairs (510 of 511 files). The class picker's diamonds are smaller
-  so four fit above the class card.
+  so four fit above the class card. Bigger blades (user: "the knives are very small"): all 40 Assassin pictures were
+  edited to forearm-length curved blades; the riding head box now cuts only where the cat is, so a long blade over the sky stays.
 - Artifact TOTAL size limit (2026-11-29): one version may hold at most 256 MiB (268,435,456 bytes; publish fails with
   "manifest total size exceeds"). After the Assassin the preview was 270.6 MB, so every painted-hero fight sheet is stored
   at 0.75 (1152 x 2304; `build-male.py`, meta still in 1536 x 1024 units, `saberDraw` scales by the sheet width): now

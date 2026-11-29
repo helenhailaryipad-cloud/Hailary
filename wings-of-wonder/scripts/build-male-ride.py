@@ -45,7 +45,7 @@ for p in ([] if MAGE else sorted(SRC.glob('empty-*.webp'))):
 for p in sorted(RIDERS.glob('*.webp')):
     if p.stem.startswith('empty-') or not want(p.stem): continue
     P = arr(p); d = np.maximum(np.abs(comp(P) - comp(E)).max(-1), np.where(E[..., 3] < 40, P[..., 3] - E[..., 3], 0))   # alpha too: a silver blade over the empty background is close to grey
-    yy, xx = np.mgrid[0:1024, 0:1024]; HEAD = (xx >= 690) & (yy <= 520)   # the tabby's head: the model redraws it a little; the rider never reaches it
+    yy, xx = np.mgrid[0:1024, 0:1024]; HEAD = (xx >= 690) & (yy <= 520) & (E[..., 3] > 40)   # only where the cat is: a long blade over empty sky stays   # the tabby's head: the model redraws it a little; the rider never reaches it
     d = np.where(HEAD, 0, d)
     core = big(dil(ero(d > 34, 2), 2), 3000)
     m = core.copy()
