@@ -29,6 +29,7 @@ vm.runInContext(fs.readFileSync('src/titles.js','utf8'),context);vm.runInContext
 vm.runInContext(fs.readFileSync('src/challenge.js','utf8'),context);
 
 vm.runInContext(fs.readFileSync('src/trail.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/heroes.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/app.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/garden.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/realms.js','utf8'),context);
@@ -687,6 +688,22 @@ vm.runInContext(`{
  if(!valid(S))throw Error('Cloud save with foreign holdings valid');
 }`,context);
 console.log('PASS: Cloud War roads: every faction can push from its cities along the roads into neighbours.');
+vm.runInContext(`{
+ const ls=new Map();globalThis.heroLS={g:localStorage.getItem,s:localStorage.setItem};localStorage.getItem=k=>ls.has(k)?ls.get(k):null;localStorage.setItem=(k,v)=>ls.set(k,String(v));
+ S=defaults();S.name='REINA';save();
+ let r=heroRoster();if(r.active!==0||r.slots[0].name!=='REINA'||r.slots[1]!==null)throw Error('Old save is hero 1');
+ S.gold=12345;if(!heroCreate(1,'archer','Calla'))throw Error('Create hero 2');if(S.name!=='Calla'||S.gold===12345||heroRoster().active!==1)throw Error('A new hero starts fresh');
+ if(JSON.parse(localStorage.getItem(Heroes.slotKey(0))).gold!==12345)throw Error('Hero 1 is parked in its slot');
+ S.gold=777;save();
+}`,context);
+await vm.runInContext(`(async()=>{
+ if(!(await heroSwitch(0))||S.name!=='REINA'||S.gold!==12345)throw Error('Switch back to hero 1');
+ if(!(await heroSwitch(1))||S.name!=='Calla'||S.gold!==777)throw Error('Switch to hero 2 keeps its progress');
+ if(!valid(S))throw Error('Hero save valid');S.hero={cls:'nope'};if(valid(S))throw Error('Unknown class refused');S.hero={cls:'archer'};
+ go('title');if(!$('#main').innerHTML.includes('ht-start'))throw Error('Title');go('heroes');if(!$('#main').innerHTML.includes('Calla'))throw Error('Hero list');
+ await heroSwitch(0);localStorage.getItem=heroLS.g;localStorage.setItem=heroLS.s;
+})()`,context);
+console.log('PASS: heroes: up to three characters, each its own save, switch keeps progress, title and select screens.');
 console.log('PASS: Daily Must-Do: counts, activity, chests; Auto Sweep plan with purchases and Double Raid; SVIP purchase limit.');
 console.log('PASS: Sky Arena: points ranking, rivals, attempts restore, 22:00 settlement, Honor Shop, likes, old saves.');
 console.log('PASS: Material dungeons: locks, stars, sweep, attempts, extra, Double Sweep, companion material cost.');

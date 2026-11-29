@@ -1924,3 +1924,22 @@ faction holds both ends (gold for hers, faction colour for others), a bright gol
 dashed otherwise. AI factions: once they hold their own six, their patrol (`cloudBotTarget`) pushes along roads too, but
 never into a city Galewing holds; the attacking faction is kept in optional `S.cloudPatrol.by{index:f}` so its points count
 (`cloudFactionScores`). Counter shows "+N taken" for foreign cities she holds; Guide text updated.
+
+## Title, hero select, up to three heroes (2026-11-29)
+User photos of the reference's start: title with Start, class picker (Saber / Caster / Assassin / Archer) with a big figure,
+a name with a dice, then a list of up to three characters (face, name, level), the chosen one big, "Start game".
+`src/heroes.js` (rules `Heroes`, UI below `HEROES_UI`; loaded before app.js; CSS "Title, hero select and new hero").
+- Start-up opens screen `title` (unless the page reloaded within 30 min: `resumeScreen` wins) -> `heroes` -> `heroNew`.
+  More menu has a "Heroes" tile.
+- Every hero is its own FULL save: the active one stays in `wow-save-v1` (old saves = hero 1, unchanged), the others are
+  parked in `wow-save-v1-s<i>`; roster `wow-roster-v1 {active, slots[3]{name, cls, lv, power, updated, pic, face}}`
+  (`heroRoster`, `heroSwitch`, `heroCreate`; `pic` / `face` = snapshots of the worn look for the list). Chat preview:
+  each slot has its own db document (`save`, `save-s1`, `save-s2`, `Heroes.docName`) plus `roster`; `initDbSave` binds
+  the active one through `heroDbInit`. Optional save field `S.hero {cls}` (`Heroes.validHero`); `S.name` is the hero's name.
+- Classes (`Heroes.classes`): only the Archer is built (Reina's look, bow fights). Male figure candidates were painted
+  (session scratch `male-bases.png`); the user's draft answer was "figure 1, second character"; which male class / classes
+  to build is still open.
+- Art: `art-source/start/{title,select}.webp` (image model, Reina from `leaflight/master.png`) -> `title-bg`, `title-select`;
+  `title-archer` = the Leaflight painting trimmed, by `scripts/build-start-art.py`; chat preview packs `title-*` (minis).
+- Fixed on the way: `MatDun.stars` reset the day when read (it called `state` without `now`), so a raid on a past
+  date lost its attempts; stars are now read without a day reset.
