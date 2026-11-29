@@ -1962,7 +1962,10 @@ a name with a dice, then a list of up to three characters (face, name, level), t
   `male/fight/<id>-{ready,windup,slash}.webp` -> `male-look-<id>`, `male-face-<id>`, `male-fight-<id>`; build-male.py
   writes every look's anchors into `SABER_FIGHT`. `saberLook()` drives the world look, the face, `saberDraw` and the
   hero list (roster slot `look`). Fashion opens `saberFashion()` for him (light room, big figure, Buy / Wear, six cards).
-  Optional `S.hero.look`, `S.hero.owned[]` (validated). Still to come: more looks.
+  Optional `S.hero.look`, `S.hero.owned[]` (validated). Second batch (same day, "go on"): ten more looks = 16 (autumn, dune,
+  tide, thorn, petal SR 1,200; raven, amethyst, star, sun, dragon SSR 2,400), painted by editing the composed sword look
+  (session helpers `/tmp/claude-0/male/runw2.py` looks, `runwf2.py` fight frames + riding); the Fashion grid is 4 columns
+  and scrolls. Dungeon HUD shows his face (`saberHudFace`), not Reina's elf icon.
 - Saber riding (2026-11-29): every mount without art per mount x look. `male/ride/empty-<mount>.webp` = each mount painting
   with the rider erased (image model; empty saddle), `male/ride/<look>.webp` = the Saber in that look riding the EMPTY
   Silver Tabby. `scripts/build-male-ride.py` writes `male-mount-<mount>` (empty creature) and `male-ride-<look>` (pixels that
