@@ -19,8 +19,10 @@ from PIL import Image, ImageFilter
 import sys
 ROOT = Path(__file__).resolve().parent.parent
 # `--hero mage` builds the Caster from art-source/fitting-control/mage (looks + fight frames only; CASTER_FIGHT).
-MAGE = '--hero' in sys.argv and sys.argv[sys.argv.index('--hero') + 1] == 'mage'
-PREFIX, CONST = ('mage', 'CASTER_FIGHT') if MAGE else ('male', 'SABER_FIGHT')
+# `--hero rogue` builds the Assassin the same way (ROGUE_FIGHT, third frame 'strike').
+HERO = sys.argv[sys.argv.index('--hero') + 1] if '--hero' in sys.argv else 'male'
+MAGE = HERO == 'mage'
+PREFIX, CONST, LAST = {'male': ('male', 'SABER_FIGHT', 'slash'), 'mage': ('mage', 'CASTER_FIGHT', 'cast'), 'rogue': ('rogue', 'ROGUE_FIGHT', 'strike')}[HERO]
 SRC, OUT = ROOT / 'scripts/art-source/fitting-control' / PREFIX, ROOT / 'src/assets/generated'
 FIST = (785, 690)      # centre of his right fist in the dressed paintings (measured; the base fist sits a bit lower)
 GROUND = 1492          # where the sword's tip rests
@@ -50,7 +52,7 @@ def clean(a):
 def save(name, a, q=93):
     im = img(clean(a)); im.save(OUT / f'{name}.webp', quality=q, method=6); return im
 
-if not MAGE:
+if HERO == 'male':
     B = arr(SRC / 'base.webp')
     H, W = B.shape[:2]; yy = np.mgrid[0:H, 0:W][0]
     save('male-body', B)
@@ -125,7 +127,7 @@ for lp in sorted((SRC / 'looks').glob('*.webp')):
 FIGHT = {}
 for dress in sorted({p.name.split('-')[0] for p in (SRC / 'fight').glob('*-ready.webp')}):
     sheet = Image.new('RGBA', (1536, 3072)); meta = []
-    for k, f in enumerate(('ready', 'windup', 'cast' if MAGE else 'slash')):
+    for k, f in enumerate(('ready', 'windup', LAST)):
         F = Image.open(SRC / 'fight' / f'{dress}-{f}.webp').convert('RGBA').resize((1536, 1024), Image.LANCZOS)
         a = np.array(F)[..., 3] > 60; ys = np.where(a.any(1))[0]; ground = int(ys.max())
         band = a[max(0, ground - 40):ground + 1]; xs = np.where(band.any(0))[0]

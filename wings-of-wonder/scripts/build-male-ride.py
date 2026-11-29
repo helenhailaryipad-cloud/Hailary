@@ -33,11 +33,12 @@ def save(name, a):
 comp = lambda a: a[..., :3] * (a[..., 3:4] / 255) + 128 * (1 - a[..., 3:4] / 255)
 # `--hero mage`: the Caster's riders (art-source/fitting-control/mage/ride/<look>.webp -> mage-ride-<look>), measured against
 # the same empty tabby; the empty mounts are shared (male-mount-<mount>).
-MAGE = '--hero' in sys.argv and sys.argv[sys.argv.index('--hero') + 1] == 'mage'
-args = [a for a in sys.argv[1:] if a not in ('--hero', 'mage')]
+HERO = sys.argv[sys.argv.index('--hero') + 1] if '--hero' in sys.argv else None   # mage | rogue
+MAGE = bool(HERO)
+args = [a for a in sys.argv[1:] if a not in ('--hero', HERO)]
 only = set(args); want = lambda n: not only or n in only
 E = arr(SRC / 'empty-silver-tabby.webp')
-RIDERS, PREFIX = (ROOT / 'scripts/art-source/fitting-control/mage/ride', 'mage') if MAGE else (SRC, 'male')
+RIDERS, PREFIX = (ROOT / 'scripts/art-source/fitting-control' / HERO / 'ride', HERO) if HERO else (SRC, 'male')
 for p in ([] if MAGE else sorted(SRC.glob('empty-*.webp'))):
     k = p.stem[6:]
     if want(k): save('male-mount-' + k, arr(p)); print('mount', k)

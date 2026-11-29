@@ -122,7 +122,7 @@ function drawReina(c,g,x,floor,width,height){if(typeof heroSaber==='function'&&h
  }
  if(!motionAllowed()||(!pose.moving&&!pose.shooting)){if(!g.spriteIdle&&!g.crawl)return drawArtSprite(c,'reina',x,floor,width,height);pose.id='reina-shoot';pose.frame=0;}if(g.crawl&&!pose.moving&&motionAllowed())pose.frame=3;const im=artBitmap(pose.id),m=globalThis.WonderArtMeta?.[pose.id],rect=m?.frames?.[pose.frame];if(!im?.complete||!im.naturalWidth||!rect)return drawArtSprite(c,'reina',x,floor,width,height);const box=g.crawl?dungeonReinaBox(pose,rect,width,height):reinaSpriteBox(rect,width,height,m.maxFrameHeight);c.save();c.translate(x,floor);if(aim)c.scale(aim.facing,1);else if(pose.moving&&g.crawl.hero.tx<x)c.scale(-1,1);if(aim)drawAimedRanger(c,im,rect,box.w,box.h);else c.drawImage(im,...rect,-box.w/2,-box.h,box.w,box.h);c.restore();return true;}
 function drawMotionSprite(c,id,row,x,floor,width,height,clock=0,cols=4,rows=3){const im=artBitmap(id);if(!im?.complete||!im.naturalWidth)return false;const frame=motionAllowed()?Math.floor(clock*7)%cols:0,sw=im.naturalWidth/cols,sh=im.naturalHeight/rows,scale=Math.min(width/sw,height/sh),w=sw*scale,h=sh*scale;c.drawImage(im,frame*sw,row*sh,sw,sh,x-w/2,floor-h,w,h);return true;}
-function drawGoldenArrow(c,x,y,width,angle){if(typeof heroSaber==='function'&&heroSaber())return heroCaster()?drawMagicOrb(c,x,y,width*1.25,angle):drawSwordWave(c,x,y,width*1.25,angle);
+function drawGoldenArrow(c,x,y,width,angle){if(typeof heroSaber==='function'&&heroSaber()){const b=heroPainted().bolt;return b==='orb'?drawMagicOrb(c,x,y,width*1.25,angle):b==='dagger'?drawDaggerBolt(c,x,y,width*1.25,angle):drawSwordWave(c,x,y,width*1.25,angle)}
  c.save();
  c.translate(x,y);
  c.rotate(angle);

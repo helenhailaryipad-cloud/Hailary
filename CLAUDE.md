@@ -1986,5 +1986,14 @@ a name with a dice, then a list of up to three characters (face, name, level), t
   colour (`drawMagicOrb`) with a burst at the crystal; labels via `heroWord` (Starfall / Starfall Nova / her own). Riding
   key `#heroride-<art>-ride-<look>~<mount>`. Chat preview: mage fights in pack-magefight, riders in pack-maleride, looks and
   faces in pack-hairs; the preview is now at 511 of 511 files: merge packs before adding any new file.
+- Assassin (2026-11-29, user: "Assassin"; a male class to balance two female and one male class): a lean elf with
+  twin daggers, eight painted looks `ROGUE_LOOKS` (Night Shade free; Venom Viper, Frostbite, Dune Stalker 1,200; Crimson
+  Fang, Thunder Step, Moon Dancer, Phantom Veil 2,400; each with a colour `col`). Art prefix `rogue`, sources
+  `art-source/fitting-control/rogue/{looks,fight,ride}` (fight frames ready / windup / strike), built with
+  `build-male.py --hero rogue` (writes `ROGUE_FIGHT`) and `build-male-ride.py --hero rogue`. Fast strikes (`ROGUE_WIND`,
+  `ROGUE_STRIKE`) with two crossing arcs, throws spinning blades (`drawDaggerBolt`); labels Shadowstrike / Phantom Rush.
+  Chat preview: gear, bows and erase layers now share pack-gear (frees two files); rogue fights in pack-roguefight,
+  riders in pack-maleride, looks and faces in pack-hairs (510 of 511 files). The class picker's diamonds are smaller
+  so four fit above the class card.
 - Fixed on the way: `MatDun.stars` reset the day when read (it called `state` without `now`), so a raid on a past
   date lost its attempts; stars are now read without a day reset.
