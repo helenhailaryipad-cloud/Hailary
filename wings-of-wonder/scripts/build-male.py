@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""Male hero (Saber) art, first slice (user 2026-11-29: "the more muscular the more interesting", "a sword for the
+muscular one"). Same idea as Reina's wardrobe: paintings made on ONE bald base body are split into layers.
+
+Sources in art-source/fitting-control/male/ (image model, 1024 x 1536):
+  base.webp          bald muscular elf in plain shorts (candidate "2++")
+  dress-<id>.webp    the base wearing an outfit (bald, empty hands)
+  hair-<n>.webp      the base with a hairstyle only
+  sword-<n>.webp     a greatsword alone, vertical, tip down
+Outputs (src/assets/generated):
+  male-body, male-dress-<id> (+ -erase), male-hair-<n>, male-sword-<n> (trimmed)  -> layers for his later wardrobe
+  male-look-<id>     the composed default look (sword planted in his right fist, behind the body; 1024 x 1536)
+Prints SWORD grip metadata.
+"""
+from pathlib import Path
+import numpy as np
+from PIL import Image, ImageFilter
+
+ROOT = Path(__file__).resolve().parent.parent
+SRC, OUT = ROOT / 'scripts/art-source/fitting-control/male', ROOT / 'src/assets/generated'
+FIST = (785, 690)      # centre of his right fist in the dressed paintings (measured; the base fist sits a bit lower)
+GROUND = 1492          # where the sword's tip rests
+HEAD_Y = 178           # above this line nothing of an outfit is taken (the head is never repainted)
+
+def arr(p): return np.array(Image.open(p).convert('RGBA')).astype(np.float32)
+def img(a): return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGBA')
+def dil(m, r): return np.array(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(2 * r + 1))) > 127
+def ero(m, r): return np.array(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(2 * r + 1))) > 127
+def big(m, area):
+    # connected parts of at least `area` pixels (labels with PIL's flood fill, no scipy needed)
+    lab = Image.fromarray((m * 255).astype(np.uint8)); out = np.zeros_like(m); seen = np.zeros_like(m)
+    from PIL import ImageDraw
+    work = lab.copy()
+    for y, x in zip(*np.nonzero(m)):
+        if seen[y, x]: continue
+        ImageDraw.floodfill(work, (int(x), int(y)), 128)
+        c = np.array(work) == 128; seen |= c
+        if c.sum() >= area: out |= c
+        work.paste(0, mask=Image.fromarray((c * 255).astype(np.uint8)))
+    return out
+def diff(p, b):
+    comp = lambda a: a[..., :3] * (a[..., 3:4] / 255) + 128 * (1 - a[..., 3:4] / 255)
+    return np.abs(comp(p) - comp(b)).max(-1)
+def clean(a):
+    a = a.copy(); a[a[..., 3] == 0, :3] = 0; return a
+def save(name, a, q=93):
+    im = img(clean(a)); im.save(OUT / f'{name}.webp', quality=q, method=6); return im
+
+B = arr(SRC / 'base.webp')
+H, W = B.shape[:2]; yy = np.mgrid[0:H, 0:W][0]
+save('male-body', B)
+
+def layer(P, allow):
+    d = diff(P, B)
+    core = big(dil(ero((d > 22) & allow, 1), 1), 300)
+    grown = core.copy()
+    for _ in range(10): grown |= dil(grown, 1) & (d > 8) & allow
+    m = core | grown
+    m |= dil(m, 4) & (B[..., 3] < 8) & (P[..., 3] > 0) & allow
+    return m
+
+for p in sorted(SRC.glob('dress-*.webp')):
+    P = arr(p); m = layer(P, yy >= HEAD_Y)
+    raw = (B[..., 3] > 0) & (P[..., 3] < 60) & dil(m, 12) & (yy >= HEAD_Y)
+    erase = dil(big(raw, 40), 1) & raw
+    out = P.copy(); out[..., 3] = np.where(m, P[..., 3], 0); save('male-' + p.stem, out)
+    e = np.zeros_like(P); e[..., 3] = np.where(erase, 255, 0); save('male-' + p.stem + '-erase', e, 80)
+    print(p.stem, 'garment px', int(m.sum()), 'erase px', int(erase.sum()))
+
+for p in sorted(SRC.glob('hair-*.webp')):
+    P = arr(p); m = layer(P, yy < 560)
+    out = P.copy(); out[..., 3] = np.where(m, P[..., 3], 0); save('male-' + p.stem, out)
+    print(p.stem, 'hair px', int(m.sum()))
+
+swords = {}
+for p in sorted(SRC.glob('sword-*.webp')):
+    S = Image.open(p).convert('RGBA'); S = S.crop(S.split()[3].point(lambda v: 255 if v > 12 else 0).getbbox())
+    a = np.array(S)[..., 3] > 40
+    # grip = the narrowest dark band between the guard and the pommel in the top quarter
+    rows = range(int(S.height * .03), int(S.height * .3)); w = {y: a[y].sum() for y in rows}; narrow = min(w.values())
+    grip = [y for y in rows if w[y] <= narrow * 1.3]   # the wrapped grip: the long narrow band between pommel and guard
+    grip_y = (grip[0] + grip[-1]) // 2
+    S.save(OUT / f'male-{p.stem}.webp', quality=93, method=6)
+    swords[p.stem] = (S.width, S.height, grip_y)
+    print(p.stem, S.size, 'grip y', grip_y)
+
+def compose(dress, hair, sword):
+    canvas = Image.new('RGBA', (W, H))
+    sw, sh, gy = swords[sword]; scale = (GROUND - FIST[1]) / (sh - gy)
+    S = Image.open(OUT / f'male-{sword}.webp').resize((round(sw * scale), round(sh * scale)), Image.LANCZOS)
+    canvas.alpha_composite(S, (FIST[0] - S.width // 2, FIST[1] - round(gy * scale)))
+    body = arr(OUT / 'male-body.webp'); er = arr(OUT / f'male-{dress}-erase.webp')[..., 3] > 127
+    body[..., 3] = np.where(er, 0, body[..., 3]); canvas.alpha_composite(img(body))
+    canvas.alpha_composite(Image.open(OUT / f'male-{dress}.webp').convert('RGBA'))
+    canvas.alpha_composite(Image.open(OUT / f'male-{hair}.webp').convert('RGBA'))
+    return canvas
+
+look = compose('dress-ranger', 'hair-1', 'sword-1')
+look = look.crop(look.split()[3].getbbox())
+look.save(OUT / 'male-look-ranger.webp', quality=93, method=6)
+print('male-look-ranger', look.size)
+
+# The default look painted with the sword in his fist (image-model edit of the composed look + the sword): this is the
+# picture the game shows until his wardrobe is wired. Face crop for the profile plate and the hero list.
+L = Image.open(SRC / 'look-ranger.webp').convert('RGBA'); L = L.crop(L.split()[3].point(lambda v: 255 if v > 12 else 0).getbbox())
+L.save(OUT / 'male-look-ranger.webp', quality=93, method=6)
+a = np.array(L)[..., 3] > 40; top = int(np.argmax(a.any(1))); xs = np.where(a[top + 60])[0]; cx = int(xs.mean())
+side = int(L.height * .16); F = L.crop((cx - side // 2, top + 10, cx + side // 2, top + 10 + side)).resize((256, 256), Image.LANCZOS)
+F.save(OUT / 'male-face.webp', quality=93, method=6)
+print('male-look-ranger (painted)', L.size, 'face', (cx, top))

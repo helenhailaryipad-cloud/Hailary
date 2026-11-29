@@ -699,6 +699,7 @@ vm.runInContext(`{
 await vm.runInContext(`(async()=>{
  if(!(await heroSwitch(0))||S.name!=='REINA'||S.gold!==12345)throw Error('Switch back to hero 1');
  if(!(await heroSwitch(1))||S.name!=='Calla'||S.gold!==777)throw Error('Switch to hero 2 keeps its progress');
+ S.hero={cls:'saber'};if(!valid(S)||!reinaWorldLookPath().includes('male-look')||heroLiveLayers()!==null)throw Error('Saber shows his own look');
  if(!valid(S))throw Error('Hero save valid');S.hero={cls:'nope'};if(valid(S))throw Error('Unknown class refused');S.hero={cls:'archer'};
  go('title');if(!$('#main').innerHTML.includes('ht-start'))throw Error('Title');go('heroes');if(!$('#main').innerHTML.includes('Calla'))throw Error('Hero list');
  await heroSwitch(0);localStorage.getItem=heroLS.g;localStorage.setItem=heroLS.s;
