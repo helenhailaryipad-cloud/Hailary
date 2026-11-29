@@ -1938,7 +1938,7 @@ a name with a dice, then a list of up to three characters (face, name, level), t
   the active one through `heroDbInit`. Optional save field `S.hero {cls}` (`Heroes.validHero`); `S.name` is the hero's name.
 - Classes (`Heroes.classes`): Archer (Reina's look, bow fights) and Saber (user 2026-11-29: "the more muscular the more
   interesting", "a sword for the muscular one"): male hero, default name Arden (`menNames`; the dice picks men's names).
-- Saber, first slice: base body = the most muscular candidate "2++" (`art-source/fitting-control/male/base.webp`; all
+- Saber, first slice: base body = the middle candidate "2+" (user: "the middle one is fine"; `art-source/fitting-control/male/base.webp`; all
   candidates in `male/candidates/`), one outfit `dress-ranger`, hair `hair-1`, greatsword `sword-1`, all painted on that
   base by the image model; `scripts/build-male.py` splits them into layers (`male-body`, `male-dress-<id>` + `-erase`,
   `male-hair-<n>`, `male-sword-<n>`) for his future wardrobe, and builds the shown look `male-look-ranger` from
