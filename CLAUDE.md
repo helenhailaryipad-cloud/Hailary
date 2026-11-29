@@ -1945,7 +1945,7 @@ a name with a dice, then a list of up to three characters (face, name, level), t
   `male/look-ranger.webp` (an image-model edit of the composed look so his right fist really grips the sword) and the
   face `male-face`. `heroSaber()` makes `reinaWorldLookPath` / `reinaFaceUrl` return them and turns off `heroLiveLayers`
   (home, character, select screens). NOT built yet: his wardrobe in Fashion, mounted pose, more outfits / hairs /
-  swords. Chat preview packs `male-*` into minis.
+  swords. Chat preview packs `male-*` into its own pack-male.js.
 - Saber fights (2026-11-29, user: "start one by one"): three image-model frames of the dressed look facing right
   (`male/fight/ranger-{ready,windup,slash}.webp`) -> sheet `male-fight-ranger` (rows of 1536 x 1024) by build-male.py,
   which prints the feet anchors (`SABER_FIGHT` in heroes.js). `drawReina` hands over to `saberDraw` for the Saber
