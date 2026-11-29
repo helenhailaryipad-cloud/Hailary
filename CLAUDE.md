@@ -1995,5 +1995,9 @@ a name with a dice, then a list of up to three characters (face, name, level), t
   Chat preview: gear, bows and erase layers now share pack-gear (frees two files); rogue fights in pack-roguefight,
   riders in pack-maleride, looks and faces in pack-hairs (510 of 511 files). The class picker's diamonds are smaller
   so four fit above the class card.
+- Artifact TOTAL size limit (2026-11-29): one version may hold at most 256 MiB (268,435,456 bytes; publish fails with
+  "manifest total size exceeds"). After the Assassin the preview was 270.6 MB, so every painted-hero fight sheet is stored
+  at 0.75 (1152 x 2304; `build-male.py`, meta still in 1536 x 1024 units, `saberDraw` scales by the sheet width): now
+  256.8 MB. Check the builder's total before each publish; the next big art needs room (shrink or drop old unused art).
 - Fixed on the way: `MatDun.stars` reset the day when read (it called `state` without `now`), so a raid on a past
   date lost its attempts; stars are now read without a day reset.
