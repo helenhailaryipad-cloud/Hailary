@@ -30,7 +30,7 @@ const MatDun = {
     s.matdun = v; return v;
   },
   left(s, id, now) { const v = this.state(s, now); return this.free + (v.bought[id] || 0) - (v.used[id] || 0); },
-  stars(s, id, diff) { return this.state(s).stars[id]?.[diff] || 0; },
+  stars(s, id, diff) { return s.matdun?.stars?.[id]?.[diff] || 0; },   // stars stay across days: no day reset here
   unlocked(id, diff, lv) { return lv >= this.get(id).open[diff]; },
   starsFor(power, need) { let n = 0; for (const k of this.starAt) if (power >= need * k) n++; return n; },
   buy(s, id, now) {
