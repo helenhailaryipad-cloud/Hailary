@@ -12,12 +12,12 @@ const Heroes = {
   docName(i) { return i ? 'save-s' + i : 'save'; },
   // Hero classes. Only the Archer (Reina's look and bow fights) is built; more come with their own art.
   classes: [
-    { id: 'archer', name: 'Archer', weapon: 'Bow', sex: 'f', icon: '🏹', fig: 'title-archer', text: 'Swift arrows from afar, a winged bow and a loyal pet team.' },
-    { id: 'saber', name: 'Saber', weapon: 'Greatsword', sex: 'm', icon: '⚔', fig: 'male-look-ranger', face: 'male-face-ranger', text: 'A mighty swordsman: a huge blade, heavy blows up close.' },
-    { id: 'caster', name: 'Caster', weapon: 'Staff', sex: 'f', icon: '✦', fig: 'mage-look-twilight', face: 'mage-face-twilight', text: 'A sorceress: bolts of starlight from afar, spells that burst on the foe.' },
-    { id: 'assassin', name: 'Assassin', weapon: 'Twin Daggers', sex: 'm', icon: '🗡', fig: 'rogue-look-shade', face: 'rogue-face-shade', text: 'A shadow blade: twin daggers and lightning-fast strikes.' },
-    { id: 'paladin', name: 'Paladin', weapon: 'Hammer & Shield', sex: 'm', icon: '🛡', fig: 'pal-look-dawn', face: 'pal-face-dawn', text: 'A holy guardian: a great hammer, a sun shield and blows that shake the ground.' },
-    { id: 'summoner', name: 'Summoner', weapon: 'Spellbook', sex: 'f', icon: '📖', fig: 'summ-look-grove', face: 'summ-face-grove', text: 'A spirit caller: beasts of light leap from her book at the foe.' }
+    { id: 'archer', name: 'Windstrider', weapon: 'Bow', sex: 'f', icon: '🏹', fig: 'title-archer', text: 'Swift arrows from afar, a winged bow and a loyal pet team.' },
+    { id: 'saber', name: 'Bladeheart', weapon: 'Greatsword', sex: 'm', icon: '⚔', fig: 'male-look-ranger', face: 'male-face-ranger', text: 'A mighty swordsman: a huge blade, heavy blows up close.' },
+    { id: 'caster', name: 'Starweaver', weapon: 'Staff', sex: 'f', icon: '✦', fig: 'mage-look-twilight', face: 'mage-face-twilight', text: 'A sorceress: bolts of starlight from afar, spells that burst on the foe.' },
+    { id: 'assassin', name: 'Nightblade', weapon: 'Twin Daggers', sex: 'm', icon: '🗡', fig: 'rogue-look-shade', face: 'rogue-face-shade', text: 'A shadow blade: twin daggers and lightning-fast strikes.' },
+    { id: 'paladin', name: 'Sunguard', weapon: 'Hammer & Shield', sex: 'm', icon: '🛡', fig: 'pal-look-dawn', face: 'pal-face-dawn', text: 'A holy guardian: a great hammer, a sun shield and blows that shake the ground.' },
+    { id: 'summoner', name: 'Spiritcaller', weapon: 'Spellbook', sex: 'f', icon: '📖', fig: 'summ-look-grove', face: 'summ-face-grove', text: 'A spirit caller: beasts of light leap from her book at the foe.' }
   ],
   menNames: ['Arden', 'Kaelen', 'Thorne', 'Rowan', 'Darian', 'Corwin', 'Galen', 'Lorcan', 'Evander', 'Caspian', 'Aldric', 'Bram'],
   cls(id) { return this.classes.find(c => c.id === id) || this.classes[0]; },
