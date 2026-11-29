@@ -12574,3 +12574,6 @@ body[data-screen=fashion]:has(.sw-room) #stage>#main{inset:0!important;width:100
 .hn-classes{top:2%;gap:2px}
 .hn-cls i{width:min(10cqw,6.2cqh);border-radius:8px;font-size:min(5.5cqw,3.6cqh)}
 .hn-cls{font-size:min(2.6cqw,1.7cqh)}
+/* Six classes: two columns of diamonds. */
+.hn-classes{grid-template-columns:repeat(2,auto);column-gap:6px;row-gap:4px;top:3%}
+.hn-cls i{width:min(11cqw,7cqh)}
