@@ -1975,5 +1975,16 @@ a name with a dice, then a list of up to three characters (face, name, level), t
   If a new riding painting leaks fur or saddle, repaint it (pick the try whose cat differs least from the empty tabby).
   Chat preview packs `male-mount-` / `male-ride-` into pack-maleride.js, `male-fight-[a-k]*` / the rest into pack-malefight1 / 2
   (16 MB a file). The preview is at 510 of 511 files: more male looks fit into these packs, not new files.
+- Caster (2026-11-29, user: "yes, the mage"): an original elf sorceress (not Reina), eight painted looks `CASTER_LOOKS`
+  (Twilight Sorceress free; Frost Enchantress, Bloom Druid, Tide Priestess 1,200; Ember Witch, Sun Oracle, Storm Caller,
+  Astral Archmage 2,400; each has a staff name and a spell colour `col`). Sources `art-source/fitting-control/mage/{looks,
+  fight,ride}` (looks = edits of the base sorceress keeping face and pose; fight frames ready / windup / cast; riders on the
+  empty tabby). Built with `build-male.py --hero mage` (writes `CASTER_FIGHT`; faces from a fixed box because the staff
+  rises above her head) and `build-male-ride.py --hero mage` (riders `mage-ride-<look>`, the empty mounts are shared).
+  The code is shared with the Saber: `HERO_ART` {art prefix, looks, fight meta, wind / strike times, bolt}, `heroPainted()`,
+  `heroArt(kind,id)`, `heroLooks()`; `heroSaber()` now means "any painted hero". Her blows are spell orbs in the look's
+  colour (`drawMagicOrb`) with a burst at the crystal; labels via `heroWord` (Starfall / Starfall Nova / her own). Riding
+  key `#heroride-<art>-ride-<look>~<mount>`. Chat preview: mage fights in pack-magefight, riders in pack-maleride, looks and
+  faces in pack-hairs; the preview is now at 511 of 511 files: merge packs before adding any new file.
 - Fixed on the way: `MatDun.stars` reset the day when read (it called `state` without `now`), so a raid on a past
   date lost its attempts; stars are now read without a day reset.

@@ -31,12 +31,17 @@ def save(name, a):
     a = a.copy(); a[a[..., 3] == 0, :3] = 0
     Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).crop((0, TOP, 1024, BOTTOM)).save(OUT / f'{name}.webp', quality=93, method=6)
 comp = lambda a: a[..., :3] * (a[..., 3:4] / 255) + 128 * (1 - a[..., 3:4] / 255)
-only = set(sys.argv[1:]); want = lambda n: not only or n in only
+# `--hero mage`: the Caster's riders (art-source/fitting-control/mage/ride/<look>.webp -> mage-ride-<look>), measured against
+# the same empty tabby; the empty mounts are shared (male-mount-<mount>).
+MAGE = '--hero' in sys.argv and sys.argv[sys.argv.index('--hero') + 1] == 'mage'
+args = [a for a in sys.argv[1:] if a not in ('--hero', 'mage')]
+only = set(args); want = lambda n: not only or n in only
 E = arr(SRC / 'empty-silver-tabby.webp')
-for p in sorted(SRC.glob('empty-*.webp')):
+RIDERS, PREFIX = (ROOT / 'scripts/art-source/fitting-control/mage/ride', 'mage') if MAGE else (SRC, 'male')
+for p in ([] if MAGE else sorted(SRC.glob('empty-*.webp'))):
     k = p.stem[6:]
     if want(k): save('male-mount-' + k, arr(p)); print('mount', k)
-for p in sorted(SRC.glob('*.webp')):
+for p in sorted(RIDERS.glob('*.webp')):
     if p.stem.startswith('empty-') or not want(p.stem): continue
     P = arr(p); d = np.maximum(np.abs(comp(P) - comp(E)).max(-1), np.where(E[..., 3] < 40, P[..., 3] - E[..., 3], 0))   # alpha too: a silver blade over the empty background is close to grey
     yy, xx = np.mgrid[0:1024, 0:1024]; HEAD = (xx >= 690) & (yy <= 520)   # the tabby's head: the model redraws it a little; the rider never reaches it
@@ -47,4 +52,4 @@ for p in sorted(SRC.glob('*.webp')):
     m = dil(ero(m, 1), 1) | core
     soft = np.array(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(.8))).astype(np.float32) / 255
     out = P.copy(); out[..., 3] = P[..., 3] * soft; out[..., 3] = np.where(out[..., 3] < 16, 0, out[..., 3])
-    save('male-ride-' + p.stem, out); print('rider', p.stem, int(m.sum()))
+    save(PREFIX + '-ride-' + p.stem, out); print('rider', p.stem, int(m.sum()))

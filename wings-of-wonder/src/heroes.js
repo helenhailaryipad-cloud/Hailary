@@ -13,7 +13,8 @@ const Heroes = {
   // Hero classes. Only the Archer (Reina's look and bow fights) is built; more come with their own art.
   classes: [
     { id: 'archer', name: 'Archer', weapon: 'Bow', sex: 'f', icon: '🏹', fig: 'title-archer', text: 'Swift arrows from afar, a winged bow and a loyal pet team.' },
-    { id: 'saber', name: 'Saber', weapon: 'Greatsword', sex: 'm', icon: '⚔', fig: 'male-look-ranger', face: 'male-face-ranger', text: 'A mighty swordsman: a huge blade, heavy blows up close.' }
+    { id: 'saber', name: 'Saber', weapon: 'Greatsword', sex: 'm', icon: '⚔', fig: 'male-look-ranger', face: 'male-face-ranger', text: 'A mighty swordsman: a huge blade, heavy blows up close.' },
+    { id: 'caster', name: 'Caster', weapon: 'Staff', sex: 'f', icon: '✦', fig: 'mage-look-twilight', face: 'mage-face-twilight', text: 'A sorceress: bolts of starlight from afar, spells that burst on the foe.' }
   ],
   menNames: ['Arden', 'Kaelen', 'Thorne', 'Rowan', 'Darian', 'Corwin', 'Galen', 'Lorcan', 'Evander', 'Caspian', 'Aldric', 'Bram'],
   cls(id) { return this.classes.find(c => c.id === id) || this.classes[0]; },
@@ -30,7 +31,7 @@ const Heroes = {
   validHero(h) {
     if (h === undefined) return true;
     if (!h || typeof h !== 'object' || !this.classes.some(c => c.id === h.cls)) return false;
-    const ids = new Set(SABER_LOOKS.map(l => l.id));
+    const ids = new Set((HERO_ART[h.cls]?.looks || []).map(l => l.id));
     return (h.look === undefined || ids.has(h.look)) && (h.owned === undefined || (Array.isArray(h.owned) && h.owned.length <= ids.size && h.owned.every(i => ids.has(i))));
   }
 };
@@ -55,7 +56,7 @@ function heroSnapshot() {
     return c.toDataURL('image/webp', .86);
   } catch { return ''; }
 }
-function heroFace(slot, i, r) { if (Heroes.cls(slot?.cls).face) return artPath(slot?.look ? 'male-face-' + slot.look : Heroes.cls(slot.cls).face); return i === r.active && typeof reinaFaceUrl === 'function' && reinaFaceUrl() ? reinaFaceUrl() : slot?.face || artPath('reina-avatar'); }
+function heroFace(slot, i, r) { if (Heroes.cls(slot?.cls).face) return artPath(slot?.look && HERO_ART[slot.cls] ? HERO_ART[slot.cls].art + '-face-' + slot.look : Heroes.cls(slot.cls).face); return i === r.active && typeof reinaFaceUrl === 'function' && reinaFaceUrl() ? reinaFaceUrl() : slot?.face || artPath('reina-avatar'); }
 function heroFaceShot() { try { return typeof reinaFaceUrl === 'function' ? reinaFaceUrl() || '' : ''; } catch { return ''; } }
 // Switch the playing character: park the current one in its slot, bring the other one in.
 async function heroSwitch(i) {
@@ -93,7 +94,7 @@ function showHeroes() {
   const list = r.slots.map((x, i) => x ? `<button class="hs-slot ${i === heroPick ? 'on' : ''}" onclick="heroPick=${i};showHeroes()">${denPlain}<img src="${heroFace(x, i, r)}" alt=""><span><b>${esc(x.name)}</b><small>Lv.${fmt(x.lv)}</small></span></button>`
     : `<button class="hs-slot add" onclick="heroNewName='';heroNewClass='archer';go('heroNew')">${denPlain}<i>+</i><span><b>New hero</b><small>Slot ${i + 1}</small></span></button>`).join('');
   const x = r.slots[heroPick], cls = Heroes.classes.find(c => c.id === x?.cls) || Heroes.classes[0];
-  const fig = cls.id !== 'archer' ? `<img class="hs-fig" src="${artPath(x?.look ? 'male-look-' + x.look : cls.fig)}" alt="">` : heroPick === r.active ? `<img class="hs-fig live" src="${reinaWorldLookPath()}" alt="">` : x?.pic ? `<img class="hs-fig" src="${x.pic}" alt="">` : `<img class="hs-fig" src="${artPath('title-archer')}" alt="">`;
+  const fig = cls.id !== 'archer' ? `<img class="hs-fig" src="${artPath(x?.look && HERO_ART[cls.id] ? HERO_ART[cls.id].art + '-look-' + x.look : cls.fig)}" alt="">` : heroPick === r.active ? `<img class="hs-fig live" src="${reinaWorldLookPath()}" alt="">` : x?.pic ? `<img class="hs-fig" src="${x.pic}" alt="">` : `<img class="hs-fig" src="${artPath('title-archer')}" alt="">`;
   $('#main').innerHTML = `<section class="hs-room"><img class="hs-bg" src="${artPath('title-select')}" alt="">
     <div class="hs-list">${list}</div>
     <div class="hs-stage">${fig}<div class="hs-info"><b>${esc(x?.name || '')}</b><small>${cls.name} · Lv.${fmt(x?.lv || 1)} · ⚔ ${fmt(x?.power || 0)}</small></div></div>
@@ -137,7 +138,15 @@ async function heroDbInit(db, id) {
 }
 
 // The Saber's look (first slice): his painted default look and face stand in wherever the hero is shown standing.
-function heroSaber() { return typeof S !== 'undefined' && S?.hero?.cls === 'saber'; }
+// Painted heroes (Saber, Caster): every outfit is one full painting (outfit + hair + weapon) with its own battle frames and
+// riding layer; art names are `<art>-look-<id>`, `<art>-face-<id>`, `<art>-fight-<id>`, `<art>-ride-<id>`.
+// heroSaber() keeps its old name but means "a painted hero" (callers use it for "not Reina's layered wardrobe").
+function heroPainted() { return typeof S !== 'undefined' && typeof HERO_ART !== 'undefined' && HERO_ART[S?.hero?.cls] || null; }
+function heroSaber() { return !!heroPainted(); }
+function heroCaster() { return typeof S !== 'undefined' && S?.hero?.cls === 'caster'; }
+function heroArt(kind, id) { const p = heroPainted() || HERO_ART.saber; return p.art + '-' + kind + '-' + (id ?? saberLook().id); }
+// Words that depend on the class: the burst skill in halls / Cloud War, and the pronoun of auto battle notes.
+function heroWord(key) { const c = S?.hero?.cls; return ({ burst: { saber: 'Blade', caster: 'Starfall' }, cloud: { saber: 'Sky Cleave', caster: 'Starfall Nova' }, own: { saber: 'his own' } })[key]?.[c] ?? ({ burst: 'Arrow', cloud: 'Celestial Arrow', own: 'her own' })[key]; }
 // Saber wardrobe (user 2026-11-29: "the same number of outfits for the male hero"): each look is a full painted set
 // (outfit + hairstyle + sword), with its own battle frames. The first is his starting look. Placeholder prices.
 const SABER_LOOKS = [
@@ -158,8 +167,21 @@ const SABER_LOOKS = [
   { id: 'sun', name: 'Sunforged Paladin', rar: 'SSR', gold: 2400, sword: 'Dawnbringer' },
   { id: 'dragon', name: 'Dragonscale Champion', rar: 'SSR', gold: 2400, sword: 'Wyrmhorn' }
 ];
-function saberLook() { return SABER_LOOKS.find(l => l.id === S?.hero?.look) || SABER_LOOKS[0]; }
-function saberOwns(id) { return id === 'ranger' || (S.hero?.owned || []).includes(id); }
+// Caster (user 2026-11-29: "yes, let's do the mage"): an elf sorceress, eight painted looks (outfit + hair + staff), her
+// spells fly as orbs in the look's colour (`col`). Sources art-source/fitting-control/mage/, built like the Saber's.
+const CASTER_LOOKS = [
+  { id: 'twilight', name: 'Twilight Sorceress', rar: 'SR', gold: 0, sword: 'Crescent Staff', col: '#b98cff' },
+  { id: 'frost', name: 'Frost Enchantress', rar: 'SR', gold: 1200, sword: 'Snowspire', col: '#8fd8ff' },
+  { id: 'bloom', name: 'Bloom Druid', rar: 'SR', gold: 1200, sword: 'Bloomwood', col: '#8fe36a' },
+  { id: 'tide', name: 'Tide Priestess', rar: 'SR', gold: 1200, sword: 'Pearlcrest', col: '#5fe3d4' },
+  { id: 'ember', name: 'Ember Witch', rar: 'SSR', gold: 2400, sword: 'Cinderclaw', col: '#ff7a3a' },
+  { id: 'sun', name: 'Sun Oracle', rar: 'SSR', gold: 2400, sword: 'Dawnstaff', col: '#ffcf4a' },
+  { id: 'storm', name: 'Storm Caller', rar: 'SSR', gold: 2400, sword: 'Thunderveil', col: '#8fa8ff' },
+  { id: 'cosmos', name: 'Astral Archmage', rar: 'SSR', gold: 2400, sword: 'Orrery', col: '#c78cff' }
+];
+function heroLooks() { return (heroPainted() || HERO_ART.saber).looks; }
+function saberLook() { const L = heroLooks(); return L.find(l => l.id === S?.hero?.look) || L[0]; }
+function saberOwns(id) { return id === heroLooks()[0].id || (S.hero?.owned || []).includes(id); }
 let saberPick = null;
 let saberTab = 'looks', saberMountPick = null;
 function saberFashion() {
@@ -172,13 +194,13 @@ function saberFashion() {
     info = `<b>${esc(m.name)}</b><small>Mount · cosmetic</small>${act}`;
     cards = mounts.map(x => `<button class="sw-card mount ${x.id === m.id ? 'on' : ''}" onclick="saberMountPick='${x.id}';saberFashion()">${denPlain}<span class="sw-face"><img src="${artPath(x.icon)}" alt=""></span><b>${esc(x.name)}</b>${ownsMount(x.id) ? (currentMount()?.id === x.id ? '<i class="sw-tick">✓</i>' : '') : '<i class="sw-lock">🔒</i>'}</button>`).join('');
   } else {
-    const pick = SABER_LOOKS.find(l => l.id === saberPick) || cur, owned = saberOwns(pick.id), worn = pick.id === cur.id;
-    fig = `<img class="sw-fig" src="${artPath('male-look-' + pick.id)}" alt="">`;
+    const pick = heroLooks().find(l => l.id === saberPick) || cur, owned = saberOwns(pick.id), worn = pick.id === cur.id;
+    fig = `<img class="sw-fig" src="${artPath(heroArt('look', pick.id))}" alt="">`;
     const act = worn ? `<button class="sw-btn" disabled>${denPlain}Wearing</button>` : owned ? `<button class="sw-btn" onclick="saberWear('${pick.id}')">${denPlain}Wear</button>` : `<button class="sw-btn" onclick="saberBuy('${pick.id}')">${denPlain}${uiIcon('gold')} ${fmt(pick.gold)} · Buy</button>`;
     info = `<b>${esc(pick.name)}</b><small>${pick.rar} · Outfit, hairstyle and ${esc(pick.sword)}</small>${act}`;
-    cards = SABER_LOOKS.map(l => `<button class="sw-card r-${l.rar.toLowerCase()} ${l.id === pick.id ? 'on' : ''}" onclick="saberPick='${l.id}';saberFashion()">${denPlain}<span class="sw-face"><img src="${artPath('male-face-' + l.id)}" alt=""></span><b>${esc(l.name)}</b><em>${l.rar}</em>${saberOwns(l.id) ? (l.id === cur.id ? '<i class="sw-tick">✓</i>' : '') : '<i class="sw-lock">🔒</i>'}</button>`).join('');
+    cards = heroLooks().map(l => `<button class="sw-card r-${l.rar.toLowerCase()} ${l.id === pick.id ? 'on' : ''}" onclick="saberPick='${l.id}';saberFashion()">${denPlain}<span class="sw-face"><img src="${artPath(heroArt('face', l.id))}" alt=""></span><b>${esc(l.name)}</b><em>${l.rar}</em>${saberOwns(l.id) ? (l.id === cur.id ? '<i class="sw-tick">✓</i>' : '') : '<i class="sw-lock">🔒</i>'}</button>`).join('');
   }
-  const grid = document.querySelector('.sw-grid'), keep = grid && saberTab === grid.dataset.tab ? grid.scrollTop : 0;
+  const grid = document.querySelector('.sw-grid'), keep = grid && saberTab === grid.dataset?.tab ? grid.scrollTop || 0 : 0;
   $('#main').innerHTML = `<section class="sw-room"><div class="sw-top"><button data-back aria-label="Back" onclick="go('home')">‹</button><span class="sw-title">Fashion</span><span class="sw-gold">${uiIcon('gold')}${fmt(S.gold || 0)}</span></div>
     <div class="sw-stage">${fig}<div class="sw-info">${info}</div></div>${tabs}
     <div class="sw-grid ${saberTab}" data-tab="${saberTab}">${cards}</div></section>`;
@@ -191,16 +213,16 @@ function saberRide(id) {
   S.mountPick = id; S.mountId = id; delete S.ridingSilverTabby; save(); saberFashion(); toast('Riding ' + m.name);
 }
 function saberBuy(id) {
-  const l = SABER_LOOKS.find(x => x.id === id); if (!l || saberOwns(id)) return;
+  const l = heroLooks().find(x => x.id === id); if (!l || saberOwns(id)) return;
   if ((S.gold || 0) < l.gold) return toast('Not enough gold');
   S.gold -= l.gold; S.hero.owned = [...new Set([...(S.hero.owned || []), id])]; S.hero.look = id; save(); saberFashion(); toast(l.name + ' is yours!');
 }
 // Riding (build-male-ride.py): the empty creature + the rider of the worn look, composed once and cached.
-function saberRidePath(mount = 'silver-tabby') { return 'wardrobe-placeholder.svg#saberride-' + saberLook().id + '~' + mount; }
+function saberRidePath(mount = 'silver-tabby') { return 'wardrobe-placeholder.svg#heroride-' + heroArt('ride') + '~' + mount; }
 const saberRideCache = new Map();
 function saberRideLoad(img, src) {
-  const m = src.match(/#saberride-([a-z]+)~([a-z-]+)$/); if (!m) return false;
-  if (!saberRideCache.has(src)) saberRideCache.set(src, Promise.all(['male-mount-' + m[2], 'male-ride-' + m[1]].map(id => styleImage(artPath(id)))).then(([a, b]) => {
+  const m = src.match(/#heroride-([a-z]+-ride-[a-z]+)~([a-z-]+)$/); if (!m) return false;
+  if (!saberRideCache.has(src)) saberRideCache.set(src, Promise.all(['male-mount-' + m[2], m[1]].map(id => styleImage(artPath(id)))).then(([a, b]) => {
     const c = document.createElement('canvas'); c.width = 1024; c.height = 936; const x = c.getContext('2d');
     x.drawImage(a, 0, 0, 1024, 936); x.drawImage(b, 0, 0, 1024, 936); return c.toDataURL('image/webp', .92);
   }));
@@ -209,12 +231,12 @@ function saberRideLoad(img, src) {
 }
 // His face in a round frame for canvas HUDs (the dungeon halls drew Reina's elf icon for him).
 function saberHudFace(c, x, y, size) {
-  const im = artBitmap('male-face-' + saberLook().id); if (!im?.complete || !im.naturalWidth) return false;
+  const im = artBitmap(heroArt('face')); if (!im?.complete || !im.naturalWidth) return false;
   c.save(); c.beginPath(); c.arc(x, y, size / 2, 0, Math.PI * 2); c.closePath(); c.fillStyle = '#f3e6c8'; c.fill(); c.clip();
   c.drawImage(im, x - size / 2, y - size / 2, size, size); c.restore();
   c.save(); c.beginPath(); c.arc(x, y, size / 2, 0, Math.PI * 2); c.lineWidth = 2.5; c.strokeStyle = '#e8c46a'; c.stroke(); c.restore(); return true;
 }
-function saberWear(id) { if (!saberOwns(id)) return; S.hero.look = id; save(); saberFashion(); toast('Wearing ' + SABER_LOOKS.find(x => x.id === id).name); }
+function saberWear(id) { if (!saberOwns(id)) return; S.hero.look = id; save(); saberFashion(); toast('Wearing ' + heroLooks().find(x => x.id === id).name); }
 
 // SABER_FIGHT: the Saber in battles (user 2026-11-29: "start one by one": sword fights first). Three painted frames per
 // outfit in `male-fight-<dress>` (build-male.py: rows ready / wind-up / slash, 1536 x 1024 each; meta = feet centre x,
@@ -222,16 +244,21 @@ function saberWear(id) { if (!saberOwns(id)) return; S.hero.look = id; save(); s
 // slash with a bright arc; between blows he holds the ready stance while fighting, outside a fight he stands as painted.
 // His blows fly as a crescent of sword light instead of an arrow (`drawSwordWave`, used by drawGoldenArrow).
 const SABER_FIGHT = {amethyst: [[602, 1007, 27], [927, 1013, 9], [435, 988, 105]], autumn: [[563, 1013, 13], [843, 1011, 7], [439, 993, 78]], dragon: [[590, 1008, 21], [929, 1009, 8], [558, 978, 93]], dune: [[544, 1012, 8], [880, 1010, 2], [511, 987, 65]], ember: [[600, 1012, 36], [951, 1015, 7], [481, 977, 115]], frost: [[564, 1015, 7], [936, 1014, 7], [470, 1013, 17]], jade: [[627, 1014, 16], [861, 1014, 9], [524, 978, 105]], knight: [[568, 1013, 12], [935, 1010, 2], [528, 980, 131]], petal: [[612, 1014, 11], [950, 1016, 6], [537, 999, 30]], ranger: [[522, 1014, 11], [906, 1018, 6], [488, 991, 72]], raven: [[549, 1016, 7], [792, 1015, 7], [542, 1010, 96]], star: [[600, 1014, 26], [965, 1013, 2], [513, 998, 51]], storm: [[596, 1014, 22], [928, 1018, 4], [547, 1001, 127]], sun: [[609, 1017, 15], [976, 1014, 8], [531, 994, 64]], thorn: [[556, 1014, 18], [894, 1015, 4], [527, 1007, 13]], tide: [[542, 1007, 26], [869, 1012, 8], [443, 974, 129]]};
-const SABER_WIND = .12, SABER_SLASH = .34, SABER_HOLD = 1.6, SABER_BODY = .92;   // seconds; body height in a stance vs standing
+const SABER_WIND = .12, SABER_SLASH = .34, SABER_HOLD = 1.6, SABER_BODY = .92, CASTER_WIND = .2, CASTER_CAST = .46;
+const CASTER_FIGHT = {bloom: [[609, 1012, 13], [752, 1018, 8], [544, 1002, 39]], cosmos: [[712, 1017, 7], [739, 1018, 0], [604, 1001, 24]], ember: [[629, 1016, 12], [675, 1017, 0], [538, 1008, 10]], frost: [[608, 1009, 19], [769, 1011, 2], [548, 997, 25]], storm: [[660, 1018, 3], [862, 1013, 0], [559, 1015, 9]], sun: [[626, 1013, 4], [795, 1007, 7], [550, 1010, 3]], tide: [[631, 1008, 18], [764, 1016, 0], [530, 1003, 21]], twilight: [[650, 1017, 9], [839, 1015, 2], [525, 1016, 6]]};
+const HERO_ART = {
+  saber: { art: 'male', looks: SABER_LOOKS, fight: () => SABER_FIGHT, wind: SABER_WIND, strike: SABER_SLASH, bolt: 'sword' },
+  caster: { art: 'mage', looks: CASTER_LOOKS, fight: () => CASTER_FIGHT, wind: CASTER_WIND, strike: CASTER_CAST, bolt: 'orb' }
+};   // seconds; body height in a stance vs standing
 function saberDraw(c, g, x, floor, width, height) {
   const scale = Math.min(width / 450, height / 740), h = 740 * scale;
   const age = (g.clock || 0) - (g.heroShotAt ?? -100), fight = age >= 0 && age < SABER_HOLD;
   const facing = g.crawl?.enemy && g.crawl?.hero ? (g.crawl.enemy.x < g.crawl.hero.x ? -1 : 1) : 1;
   const moving = !!g.crawl?.hero && Math.hypot(g.crawl.hero.tx - g.crawl.hero.x, g.crawl.hero.ty - g.crawl.hero.y) > 2;
-  const look = saberLook().id, sheet = artBitmap('male-fight-' + look);
+  const P = heroPainted() || HERO_ART.saber, look = saberLook().id, sheet = artBitmap(heroArt('fight')), FM = P.fight(), WIND = P.wind, STRIKE = P.strike;
   c.save(); c.translate(x, floor);
   if (!fight || !sheet?.complete || !sheet.naturalWidth) {
-    const im = artBitmap('male-look-' + saberLook().id);
+    const im = artBitmap(heroArt('look'));
     if (im?.complete && im.naturalWidth) {
       const H = h * 1.02, W = H * im.naturalWidth / im.naturalHeight, lift = moving && motionAllowed() ? Math.abs(Math.sin((g.clock || 0) * 9)) * 3 : 0;
       if (moving && g.crawl.hero.tx < g.crawl.hero.x) c.scale(-1, 1);
@@ -239,17 +266,32 @@ function saberDraw(c, g, x, floor, width, height) {
     }
     c.restore(); return true;
   }
-  const f = age < SABER_WIND ? 1 : age < SABER_SLASH ? 2 : 0, [fx, gy, ty] = SABER_FIGHT[look][f], body = SABER_FIGHT[look][0][1] - SABER_FIGHT[look][0][2];
-  const k = h * SABER_BODY / body, lunge = f === 2 ? Math.sin(Math.min(1, (age - SABER_WIND) / (SABER_SLASH - SABER_WIND)) * Math.PI) * 14 * scale : 0;
+  const f = age < WIND ? 1 : age < STRIKE ? 2 : 0, [fx, gy, ty] = FM[look][f], body = FM[look][0][1] - FM[look][0][2];
+  const k = h * SABER_BODY / body, lunge = f === 2 ? Math.sin(Math.min(1, (age - WIND) / (STRIKE - WIND)) * Math.PI) * 14 * scale : 0;
   c.scale(facing, 1);
   c.drawImage(sheet, 0, 1024 * f, 1536, 1024, -fx * k + lunge, -gy * k, 1536 * k, 1024 * k);
-  if (f === 2 && motionAllowed()) {   // the slash: a bright arc where the blade passed
-    const p = (age - SABER_WIND) / (SABER_SLASH - SABER_WIND), r = h * .5, cx = 40 * scale, cy = -h * .5;
+  if (f === 2 && motionAllowed() && P.bolt === 'orb') {   // the cast: a burst of light at the crystal, in the look's colour
+    const p = (age - WIND) / (STRIKE - WIND), col = saberLook().col || '#b98cff', cx = h * .42, cy = -h * .56, r = h * (.08 + .14 * p);
+    c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 1 - p * .8;
+    const gl = c.createRadialGradient(cx, cy, 0, cx, cy, r * 2.2); gl.addColorStop(0, '#ffffff'); gl.addColorStop(.25, col); gl.addColorStop(1, col + '00');
+    c.fillStyle = gl; c.beginPath(); c.arc(cx, cy, r * 2.2, 0, 7); c.fill();
+    c.strokeStyle = col; c.lineWidth = 3 * scale; c.beginPath(); c.arc(cx, cy, r * 1.6, 0, 7); c.stroke(); c.restore();
+  } else if (f === 2 && motionAllowed()) {   // the slash: a bright arc where the blade passed
+    const p = (age - WIND) / (STRIKE - WIND), r = h * .5, cx = 40 * scale, cy = -h * .5;
     c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 1 - p; c.lineCap = 'round';
     for (const [w, col] of [[18, '#7fd4ff66'], [8, '#d6f3ffcc'], [3, '#ffffff']]) { c.strokeStyle = col; c.lineWidth = w * scale; c.beginPath(); c.arc(cx, cy, r, -Math.PI * .55, Math.PI * .35 * (.4 + p)); c.stroke(); }
     c.restore();
   }
   c.restore(); return true;
+}
+// The Caster's spell in flight: a glowing orb in her look's colour with a soft tail (swapped in by drawGoldenArrow).
+function drawMagicOrb(c, x, y, width, angle) {
+  const r = width * .22, col = saberLook().col || '#b98cff';
+  c.save(); c.translate(x, y); c.rotate(angle); c.globalCompositeOperation = 'lighter';
+  const tail = c.createLinearGradient(-r * 5, 0, 0, 0); tail.addColorStop(0, col + '00'); tail.addColorStop(1, col + 'aa');
+  c.fillStyle = tail; c.beginPath(); c.moveTo(-r * 5, 0); c.quadraticCurveTo(-r * 2, -r * .9, 0, -r * .8); c.lineTo(0, r * .8); c.quadraticCurveTo(-r * 2, r * .9, -r * 5, 0); c.fill();
+  const gl = c.createRadialGradient(0, 0, 0, 0, 0, r * 1.8); gl.addColorStop(0, '#ffffff'); gl.addColorStop(.3, col); gl.addColorStop(1, col + '00');
+  c.fillStyle = gl; c.beginPath(); c.arc(0, 0, r * 1.8, 0, 7); c.fill(); c.restore(); return true;
 }
 function drawSwordWave(c, x, y, width, angle) {
   const r = width * .42;
