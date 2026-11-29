@@ -2006,6 +2006,20 @@ a name with a dice, then a list of up to three characters (face, name, level), t
   0.75 too (build-male.py). The class picker's diamonds are smaller again so five fit. The chat build also skips the
   unused male layers (male-body / dress / hair / sword, UNUSED): 267,860,022 of 268,435,456 bytes, 511 of 511 files.
   NO ROOM LEFT: before any new art, shrink or drop old art (e.g. fight sheets to 0.66, or pack them as images).
+- Paladin (2026-11-29, user: "yes, do the paladin"; sixth class, a man so three and three): an elf in heavy plate with a
+  holy warhammer and a shield, eight painted looks `PALADIN_LOOKS` (Dawn Paladin free; Azure Vanguard, Oakheart Warden,
+  Frost Bulwark 1,200; Lionheart, Eclipse Knight, Thunder Templar, Celestial Aegis 2,400). Art prefix `pal`, sources
+  `art-source/fitting-control/pal/` (fight ready / windup / smash), `build-male.py --hero pal`, `build-male-ride.py --hero pal`.
+  Golden ground rings on the smash, shockwave blows (`drawHammerWave`, bolt 'hammer'); labels Sunsmite / Dawnbreaker.
+  The class picker shows the six diamonds in two columns.
+- Repack for room (same day; user: "do not shrink anything"): fight sheets are no longer base64 packs but real files,
+  TWO looks per file (`<art>-fights-<n>`, 2304 x 2304; `<CONST>_AT` = look -> [file, column], written by build-male.py;
+  `saberDraw` reads the column). Riders and empty mounts are atlases of 4 x 2 cells of 1024 x 936 (`<art>-riders-<n>`,
+  `male-mounts-<n>`; `RIDE_AT.<art>` / `RIDE_AT.mounts` = id -> [file, cell], keys quoted; per-item pictures live in the
+  untracked build cache `scripts/.build-cache/ride/`, which build-male-ride.py reuses). The chat build serves the scripts
+  as four bundles (`BUNDLES`, each led by a non-strict script) + fish-catalog.js + effects.js. Result: 509 of 511 files,
+  265,311,341 of 268,435,456 bytes (about 3 MB spare), biggest pack 14.9 MB. Nothing was shrunk further; the 0.75 size
+  of painted-hero looks / fight sheets from earlier stays (restoring 1.0 would need ~45 MB more than the artifact allows).
 - Artifact TOTAL size limit (2026-11-29): one version may hold at most 256 MiB (268,435,456 bytes; publish fails with
   "manifest total size exceeds"). After the Assassin the preview was 270.6 MB, so every painted-hero fight sheet is stored
   at 0.75 (1152 x 2304; `build-male.py`, meta still in 1536 x 1024 units, `saberDraw` scales by the sheet width): now
