@@ -133,6 +133,9 @@ for dress in sorted({p.name.split('-')[0] for p in (SRC / 'fight').glob('*-ready
         band = a[max(0, ground - 40):ground + 1]; xs = np.where(band.any(0))[0]
         meta.append([int((xs.min() + xs.max()) / 2), ground, int(ys.min())])
         F = Image.fromarray(clean(np.array(F).astype(np.float32)).astype(np.uint8)); sheet.alpha_composite(F, (0, 1024 * k))
+    # Stored at 0.75 (1152 x 2304): still more than twice the largest on-screen figure, and it keeps the chat artifact
+    # under its 256 MiB total. FIGHT meta stays in 1536 x 1024 row units; saberDraw scales by the sheet's real width.
+    sheet = sheet.resize((1152, 2304), Image.LANCZOS)
     sheet.save(OUT / f'{PREFIX}-fight-{dress}.webp', quality=92, method=6)
     print(f'{PREFIX}-fight-{dress}', 'FIGHT', meta); FIGHT[dress] = meta
 
