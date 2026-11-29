@@ -146,7 +146,17 @@ const SABER_LOOKS = [
   { id: 'jade', name: 'Jade Guardian', rar: 'SR', gold: 1200, sword: 'Verdant Greatsword' },
   { id: 'storm', name: 'Storm Lord', rar: 'SSR', gold: 2400, sword: 'Thunderclap' },
   { id: 'frost', name: 'Frost Warden', rar: 'SSR', gold: 2400, sword: 'Glacier Fang' },
-  { id: 'ember', name: 'Ember Warlord', rar: 'SSR', gold: 2400, sword: 'Dragonflame' }
+  { id: 'ember', name: 'Ember Warlord', rar: 'SSR', gold: 2400, sword: 'Dragonflame' },
+  { id: 'autumn', name: 'Harvest Ranger', rar: 'SR', gold: 1200, sword: 'Maplewood Blade' },
+  { id: 'dune', name: 'Dune Nomad', rar: 'SR', gold: 1200, sword: 'Sandstorm Edge' },
+  { id: 'tide', name: 'Tide Corsair', rar: 'SR', gold: 1200, sword: 'Breaker' },
+  { id: 'thorn', name: 'Rosethorn Duelist', rar: 'SR', gold: 1200, sword: 'Briar Fang' },
+  { id: 'petal', name: 'Petal Wanderer', rar: 'SR', gold: 1200, sword: 'Blossomfall' },
+  { id: 'raven', name: 'Night Raven', rar: 'SSR', gold: 2400, sword: 'Duskwing' },
+  { id: 'amethyst', name: 'Amethyst Arcanist', rar: 'SSR', gold: 2400, sword: 'Runeshard' },
+  { id: 'star', name: 'Starlit Sentinel', rar: 'SSR', gold: 2400, sword: 'Nightsky' },
+  { id: 'sun', name: 'Sunforged Paladin', rar: 'SSR', gold: 2400, sword: 'Dawnbringer' },
+  { id: 'dragon', name: 'Dragonscale Champion', rar: 'SSR', gold: 2400, sword: 'Wyrmhorn' }
 ];
 function saberLook() { return SABER_LOOKS.find(l => l.id === S?.hero?.look) || SABER_LOOKS[0]; }
 function saberOwns(id) { return id === 'ranger' || (S.hero?.owned || []).includes(id); }
@@ -197,6 +207,13 @@ function saberRideLoad(img, src) {
   saberRideCache.get(src).then(url => { if (img.src === src) img.src = url; }).catch(() => { saberRideCache.delete(src); img.alt = 'Could not load the rider'; });
   return true;
 }
+// His face in a round frame for canvas HUDs (the dungeon halls drew Reina's elf icon for him).
+function saberHudFace(c, x, y, size) {
+  const im = artBitmap('male-face-' + saberLook().id); if (!im?.complete || !im.naturalWidth) return false;
+  c.save(); c.beginPath(); c.arc(x, y, size / 2, 0, Math.PI * 2); c.closePath(); c.fillStyle = '#f3e6c8'; c.fill(); c.clip();
+  c.drawImage(im, x - size / 2, y - size / 2, size, size); c.restore();
+  c.save(); c.beginPath(); c.arc(x, y, size / 2, 0, Math.PI * 2); c.lineWidth = 2.5; c.strokeStyle = '#e8c46a'; c.stroke(); c.restore(); return true;
+}
 function saberWear(id) { if (!saberOwns(id)) return; S.hero.look = id; save(); saberFashion(); toast('Wearing ' + SABER_LOOKS.find(x => x.id === id).name); }
 
 // SABER_FIGHT: the Saber in battles (user 2026-11-29: "start one by one": sword fights first). Three painted frames per
@@ -204,7 +221,7 @@ function saberWear(id) { if (!saberOwns(id)) return; S.hero.look = id; save(); s
 // ground y, top y). A hit (the moment `heroShotAt` is set, when the archer would loose an arrow) plays wind-up, then the
 // slash with a bright arc; between blows he holds the ready stance while fighting, outside a fight he stands as painted.
 // His blows fly as a crescent of sword light instead of an arrow (`drawSwordWave`, used by drawGoldenArrow).
-const SABER_FIGHT = {ember: [[600, 1012, 36], [951, 1015, 7], [481, 977, 115]], frost: [[564, 1015, 7], [936, 1014, 7], [470, 1013, 17]], jade: [[627, 1014, 16], [861, 1014, 9], [524, 978, 105]], knight: [[568, 1013, 12], [935, 1010, 2], [528, 980, 131]], ranger: [[522, 1014, 11], [906, 1018, 6], [488, 991, 72]], storm: [[596, 1014, 22], [928, 1018, 4], [547, 1001, 127]]};
+const SABER_FIGHT = {amethyst: [[602, 1007, 27], [927, 1013, 9], [435, 988, 105]], autumn: [[563, 1013, 13], [843, 1011, 7], [439, 993, 78]], dragon: [[590, 1008, 21], [929, 1009, 8], [558, 978, 93]], dune: [[544, 1012, 8], [880, 1010, 2], [511, 987, 65]], ember: [[600, 1012, 36], [951, 1015, 7], [481, 977, 115]], frost: [[564, 1015, 7], [936, 1014, 7], [470, 1013, 17]], jade: [[627, 1014, 16], [861, 1014, 9], [524, 978, 105]], knight: [[568, 1013, 12], [935, 1010, 2], [528, 980, 131]], petal: [[612, 1014, 11], [950, 1016, 6], [537, 999, 30]], ranger: [[522, 1014, 11], [906, 1018, 6], [488, 991, 72]], raven: [[549, 1016, 7], [792, 1015, 7], [542, 1010, 96]], star: [[600, 1014, 26], [965, 1013, 2], [513, 998, 51]], storm: [[596, 1014, 22], [928, 1018, 4], [547, 1001, 127]], sun: [[609, 1017, 15], [976, 1014, 8], [531, 994, 64]], thorn: [[556, 1014, 18], [894, 1015, 4], [527, 1007, 13]], tide: [[542, 1007, 26], [869, 1012, 8], [443, 974, 129]]};
 const SABER_WIND = .12, SABER_SLASH = .34, SABER_HOLD = 1.6, SABER_BODY = .92;   // seconds; body height in a stance vs standing
 function saberDraw(c, g, x, floor, width, height) {
   const scale = Math.min(width / 450, height / 740), h = 740 * scale;
