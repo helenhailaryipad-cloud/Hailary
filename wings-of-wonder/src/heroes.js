@@ -151,18 +151,51 @@ const SABER_LOOKS = [
 function saberLook() { return SABER_LOOKS.find(l => l.id === S?.hero?.look) || SABER_LOOKS[0]; }
 function saberOwns(id) { return id === 'ranger' || (S.hero?.owned || []).includes(id); }
 let saberPick = null;
+let saberTab = 'looks', saberMountPick = null;
 function saberFashion() {
-  const cur = saberLook(), pick = SABER_LOOKS.find(l => l.id === saberPick) || cur, owned = saberOwns(pick.id), worn = pick.id === cur.id;
-  const cards = SABER_LOOKS.map(l => `<button class="sw-card r-${l.rar.toLowerCase()} ${l.id === pick.id ? 'on' : ''}" onclick="saberPick='${l.id}';saberFashion()">${denPlain}<span class="sw-face"><img src="${artPath('male-face-' + l.id)}" alt=""></span><b>${esc(l.name)}</b><em>${l.rar}</em>${saberOwns(l.id) ? (l.id === cur.id ? '<i class="sw-tick">✓</i>' : '') : '<i class="sw-lock">🔒</i>'}</button>`).join('');
-  const act = worn ? `<button class="sw-btn" disabled>${denPlain}Wearing</button>` : owned ? `<button class="sw-btn" onclick="saberWear('${pick.id}')">${denPlain}Wear</button>` : `<button class="sw-btn" onclick="saberBuy('${pick.id}')">${denPlain}${uiIcon('gold')} ${fmt(pick.gold)} · Buy</button>`;
+  const cur = saberLook(), tabs = `<div class="sw-tabs">${[['looks', 'Outfits'], ['mounts', 'Mounts']].map(([k, n]) => `<button class="${saberTab === k ? 'on' : ''}" onclick="saberTab='${k}';saberFashion()">${denPlain}${n}</button>`).join('')}</div>`;
+  let fig, info, cards;
+  if (saberTab === 'mounts') {
+    const m = mounts.find(x => x.id === saberMountPick) || chosenMount(), owned = ownsMount(m.id), riding = currentMount()?.id === m.id;
+    fig = `<img class="sw-fig sw-ride" src="${saberRidePath(m.id)}" alt="">`;
+    const act = riding ? `<button class="sw-btn" onclick="saberRide('')">${denPlain}Dismount</button>` : owned ? `<button class="sw-btn" onclick="saberRide('${m.id}')">${denPlain}Ride</button>` : `<button class="sw-btn" onclick="saberRide('${m.id}')">${denPlain}${uiIcon('gold')} ${fmt(m.cost)} · Buy</button>`;
+    info = `<b>${esc(m.name)}</b><small>Mount · cosmetic</small>${act}`;
+    cards = mounts.map(x => `<button class="sw-card mount ${x.id === m.id ? 'on' : ''}" onclick="saberMountPick='${x.id}';saberFashion()">${denPlain}<span class="sw-face"><img src="${artPath(x.icon)}" alt=""></span><b>${esc(x.name)}</b>${ownsMount(x.id) ? (currentMount()?.id === x.id ? '<i class="sw-tick">✓</i>' : '') : '<i class="sw-lock">🔒</i>'}</button>`).join('');
+  } else {
+    const pick = SABER_LOOKS.find(l => l.id === saberPick) || cur, owned = saberOwns(pick.id), worn = pick.id === cur.id;
+    fig = `<img class="sw-fig" src="${artPath('male-look-' + pick.id)}" alt="">`;
+    const act = worn ? `<button class="sw-btn" disabled>${denPlain}Wearing</button>` : owned ? `<button class="sw-btn" onclick="saberWear('${pick.id}')">${denPlain}Wear</button>` : `<button class="sw-btn" onclick="saberBuy('${pick.id}')">${denPlain}${uiIcon('gold')} ${fmt(pick.gold)} · Buy</button>`;
+    info = `<b>${esc(pick.name)}</b><small>${pick.rar} · Outfit, hairstyle and ${esc(pick.sword)}</small>${act}`;
+    cards = SABER_LOOKS.map(l => `<button class="sw-card r-${l.rar.toLowerCase()} ${l.id === pick.id ? 'on' : ''}" onclick="saberPick='${l.id}';saberFashion()">${denPlain}<span class="sw-face"><img src="${artPath('male-face-' + l.id)}" alt=""></span><b>${esc(l.name)}</b><em>${l.rar}</em>${saberOwns(l.id) ? (l.id === cur.id ? '<i class="sw-tick">✓</i>' : '') : '<i class="sw-lock">🔒</i>'}</button>`).join('');
+  }
+  const grid = document.querySelector('.sw-grid'), keep = grid && saberTab === grid.dataset.tab ? grid.scrollTop : 0;
   $('#main').innerHTML = `<section class="sw-room"><div class="sw-top"><button data-back aria-label="Back" onclick="go('home')">‹</button><span class="sw-title">Fashion</span><span class="sw-gold">${uiIcon('gold')}${fmt(S.gold || 0)}</span></div>
-    <div class="sw-stage"><img class="sw-fig" src="${artPath('male-look-' + pick.id)}" alt=""><div class="sw-info"><b>${esc(pick.name)}</b><small>${pick.rar} · Outfit, hairstyle and ${esc(pick.sword)}</small>${act}</div></div>
-    <div class="sw-grid">${cards}</div></section>`;
+    <div class="sw-stage">${fig}<div class="sw-info">${info}</div></div>${tabs}
+    <div class="sw-grid ${saberTab}" data-tab="${saberTab}">${cards}</div></section>`;
+  const g2 = document.querySelector('.sw-grid'); if (g2) g2.scrollTop = keep;
+}
+function saberRide(id) {
+  if (!id) { S.mountId = ''; delete S.ridingSilverTabby; save(); saberFashion(); return; }
+  const m = mounts.find(x => x.id === id); if (!m) return;
+  if (!ownsMount(id)) { if ((S.gold || 0) < m.cost) return toast('Not enough gold'); S.gold -= m.cost; S.mountsOwned = [...new Set([...(S.mountsOwned || []), id])]; }
+  S.mountPick = id; S.mountId = id; delete S.ridingSilverTabby; save(); saberFashion(); toast('Riding ' + m.name);
 }
 function saberBuy(id) {
   const l = SABER_LOOKS.find(x => x.id === id); if (!l || saberOwns(id)) return;
   if ((S.gold || 0) < l.gold) return toast('Not enough gold');
   S.gold -= l.gold; S.hero.owned = [...new Set([...(S.hero.owned || []), id])]; S.hero.look = id; save(); saberFashion(); toast(l.name + ' is yours!');
+}
+// Riding (build-male-ride.py): the empty creature + the rider of the worn look, composed once and cached.
+function saberRidePath(mount = 'silver-tabby') { return 'wardrobe-placeholder.svg#saberride-' + saberLook().id + '~' + mount; }
+const saberRideCache = new Map();
+function saberRideLoad(img, src) {
+  const m = src.match(/#saberride-([a-z]+)~([a-z-]+)$/); if (!m) return false;
+  if (!saberRideCache.has(src)) saberRideCache.set(src, Promise.all(['male-mount-' + m[2], 'male-ride-' + m[1]].map(id => styleImage(artPath(id)))).then(([a, b]) => {
+    const c = document.createElement('canvas'); c.width = 1024; c.height = 936; const x = c.getContext('2d');
+    x.drawImage(a, 0, 0, 1024, 936); x.drawImage(b, 0, 0, 1024, 936); return c.toDataURL('image/webp', .92);
+  }));
+  saberRideCache.get(src).then(url => { if (img.src === src) img.src = url; }).catch(() => { saberRideCache.delete(src); img.alt = 'Could not load the rider'; });
+  return true;
 }
 function saberWear(id) { if (!saberOwns(id)) return; S.hero.look = id; save(); saberFashion(); toast('Wearing ' + SABER_LOOKS.find(x => x.id === id).name); }
 

@@ -12555,3 +12555,12 @@ body:is([data-screen=title],[data-screen=heroes],[data-screen=heroNew]) #stage>#
 body[data-screen=fashion]:has(.sw-room) #stage>:is(header,nav,footer),body[data-screen=fashion]:has(.sw-room) .return-to-menu{display:none!important}
 body[data-screen=fashion]:has(.sw-room) #stage>#main{inset:0!important;width:100%;height:100%;padding:0!important;display:block;overflow:hidden}
 #stage #main .sw-card b{color:#2a3a5a;text-shadow:none}
+.sw-tabs{flex:none;display:flex;gap:6px;padding:6px 12px 0;background:linear-gradient(#ffffff00,#ffffff99)}
+#stage #main .sw-tabs button{flex:1;min-height:0;padding:min(2cqw,1.3cqh) 6px;border-radius:12px 12px 0 0;border:1.5px solid #fff;border-bottom:0;background:#d6e8fb;color:#4a5a7a;font:900 min(3.4cqw,2.1cqh)/1 Georgia,serif;box-shadow:none}
+#stage #main .sw-tabs button.on{background:#fff;color:#c0631a}
+.sw-grid.mounts{grid-template-columns:repeat(4,1fr);max-height:34cqh;overflow-y:auto}
+#stage #main .sw-card.mount{background:linear-gradient(#ffffff,#e4f0fd)}
+.sw-grid.mounts .sw-face{width:min(13cqw,8cqh)}.sw-grid.mounts .sw-card b{font-size:min(2.4cqw,1.5cqh)}
+.sw-fig.sw-ride{left:0;max-width:66%;height:auto;width:66%;bottom:6%}
+.sw-grid.mounts{grid-auto-rows:max-content;align-content:start}
+.sw-fig.sw-ride{width:60%;max-height:88%;object-fit:contain;bottom:2%}

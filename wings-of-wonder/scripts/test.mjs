@@ -703,6 +703,8 @@ await vm.runInContext(`(async()=>{
  S.gold=5000;go('fashion');if(!$('#main').innerHTML.includes('sw-room')||!$('#main').innerHTML.includes('Ember Warlord'))throw Error('Saber wardrobe');
  saberBuy('ember');if(S.hero.look!=='ember'||S.gold!==2600||!reinaWorldLookPath().includes('male-look-ember'))throw Error('Buy a Saber look');
  saberWear('knight');if(S.hero.look!=='ember')throw Error('Cannot wear an unowned look');saberWear('ranger');if(S.hero.look!=='ranger'||!valid(S))throw Error('Wear the free look');
+ S.mountsOwned=['lotus-koi'];S.mountId='lotus-koi';if(!reinaLookPath(true).includes('#saberride-ranger~lotus-koi'))throw Error('Saber rides his own look');S.mountId='';
+ saberTab='mounts';go('fashion');if(!$('#main').innerHTML.includes('Lotus Koi'))throw Error('Saber mounts tab');saberTab='looks';
  S.hero={cls:'saber',look:'nope'};if(valid(S))throw Error('Unknown look refused');S.hero={cls:'saber',owned:['ember']};
  if(!valid(S))throw Error('Hero save valid');S.hero={cls:'nope'};if(valid(S))throw Error('Unknown class refused');S.hero={cls:'archer'};
  go('title');if(!$('#main').innerHTML.includes('ht-start'))throw Error('Title');go('heroes');if(!$('#main').innerHTML.includes('Calla'))throw Error('Hero list');

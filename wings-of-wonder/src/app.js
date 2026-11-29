@@ -912,6 +912,7 @@ document.addEventListener('load',async event=>{
   const img=event.target;if(img.tagName!=='IMG')return;
   const src=img.src,icon=src.match(/#leaflight-icon-(hair|dress|bow)$/);
   if(icon){try{if(!styleRenderCache.has(src))styleRenderCache.set(src,renderLeaflightIcon(icon[1]));const result=await styleRenderCache.get(src);readyRegisteredLooks.set(src,result);if(img.src===src)img.src=result;}catch{img.alt='Style';}return;}
+  if(typeof saberRideLoad==='function'&&saberRideLoad(img,src))return;
   const ride=src.match(/#mounted-([a-z]+)-(\d+)(?:~([a-z-]+))?$/);
   if(ride&&fittingDresses.some(([id])=>id===ride[1])){
    if(!styleRenderCache.has(src))styleRenderCache.set(src,composeMountedCanvas(ride[1],+ride[2],ride[3]||'silver-tabby').then(canvas=>canvas.toDataURL('image/png')));
@@ -1078,6 +1079,7 @@ function mountedLookKey(dress,hair,mount='silver-tabby'){
  return 'wardrobe-placeholder.svg'+(release?'?'+release:'')+'#mounted-'+dress+'-'+hair+(mount==='silver-tabby'?'':'~'+mount);
 }
 function mountedLookPath(mount=currentMount()?.id||'silver-tabby'){
+ if(typeof heroSaber==='function'&&heroSaber())return saberRidePath(mount);
  const {dress,hair}=registeredLook(),key=mountedLookKey(dress,hair,mount);
  return readyRegisteredLooks.get(key)||key;
 }
@@ -1355,7 +1357,7 @@ function home(){
  <div id="city-promotions" class="city-promos">${cityGroups[1].map(item=>cityIcon(item,'left-')).join('')}</div></div>
  ${homeGacha()}
  <button class="city-reinforce" onclick="go('forge')"><span>Reinforce<small>Gear upgrades</small></span><img src="${artPath('hud-reinforce')}"></button><div class="city-extra"><button class="city-icon" onclick="go('fishing')" aria-label="Fishing"><span class="city-glyph"><img class="city-fish" src="assets/generated/fishing-crowned-goldfish.webp" alt=""></span><span class="city-caption">Fishing</span></button>${[['isle-skyship','Isle Expedition','isleArena'],['cloud-war-citadel','Cloud War','cloudWar']].map(item=>cityIcon(item)).join('')}</div>
- ${mount?`<div class="city-wings riding">${artImage(fashionWing().id,'Reina’s wings')}</div>`:''}${typeof titleHome==='function'&&S.titles?.worn?titleHome():`<div class="city-aura"><img src="${artPath('hud-aura')}" alt="Overlord’s Aura"></div>`}${cityCompanionEffects(['footprint'])}${pets.map(pet=>`<div class="city-pet city-pet-${pet.slot}" title="${esc(pet.name)}">${typeof petAnimSvg==='function'&&PET_ANIM_IDS.has(petArtId(pet.id))?petAnimSvg(pet.id,pet.slot*1.9):`<img src="${pet.portrait||artPath(pet.id)}" alt="${esc(pet.name)}" draggable="false">`}</div>`).join('')}<div class="city-hero${mount?' riding':''}">${S.rites?.aura&&!mount?`<img class="rite-aura" src="${artPath('comp-rites-aura-'+S.rites.aura)}" alt="${Rites.auras[S.rites.aura]}">`:''}<b>${esc(S.name)}</b>${mount&&!(typeof heroSaber==='function'&&heroSaber())?`<img src="${reinaLookPath(true)}" alt="Reina">`:(heroLive=>heroLive?heroLiveHtml(heroLive):`<img class="winged-portrait" src="${reinaWorldLookPath()}" alt="Reina">`)(heroLiveLayers())}</div>${cityCompanionEffects(['elf'])}
+ ${mount&&!(typeof heroSaber==='function'&&heroSaber())?`<div class="city-wings riding">${artImage(fashionWing().id,'Reina’s wings')}</div>`:''}${typeof titleHome==='function'&&S.titles?.worn?titleHome():`<div class="city-aura"><img src="${artPath('hud-aura')}" alt="Overlord’s Aura"></div>`}${cityCompanionEffects(['footprint'])}${pets.map(pet=>`<div class="city-pet city-pet-${pet.slot}" title="${esc(pet.name)}">${typeof petAnimSvg==='function'&&PET_ANIM_IDS.has(petArtId(pet.id))?petAnimSvg(pet.id,pet.slot*1.9):`<img src="${pet.portrait||artPath(pet.id)}" alt="${esc(pet.name)}" draggable="false">`}</div>`).join('')}<div class="city-hero${mount?' riding':''}">${S.rites?.aura&&!mount?`<img class="rite-aura" src="${artPath('comp-rites-aura-'+S.rites.aura)}" alt="${Rites.auras[S.rites.aura]}">`:''}<b>${esc(S.name)}</b>${mount?`<img src="${reinaLookPath(true)}" alt="Reina">`:(heroLive=>heroLive?heroLiveHtml(heroLive):`<img class="winged-portrait" src="${reinaWorldLookPath()}" alt="Reina">`)(heroLiveLayers())}</div>${cityCompanionEffects(['elf'])}
  <div class="city-jobs">${[['Daily','mustdo'],['Gameplay','cityGameplay'],['Bounty','cityTrail'],['Hunting','cityHunting']].map(([name,id])=>`<button onclick="${id==='mustdo'?"mustTab='daily';":''}go('${id}')"><img src="${artPath('wing-menu-'+name.toLowerCase())}" alt="">${name}${id==='mustdo'&&typeof MustDo!=='undefined'&&MustDo.due(S,level())?'<em class="job-dot"></em>':''}</button>`).join('')}</div>
  <div class="city-tools">${[['broadcast','Elf Broadcast']].map(item=>cityIcon(item)).join('')}</div>
  <div class="city-skills">${(()=>{const team=WonderGear.petTeam(S).slice(0,3);return [cityTool('auto','Auto battle','homeAutoToggle(this)'),homePetTool(team[0],0),cityTool('mount','Mount','toggleMount()'),homePetTool(team[1],1),'<i class="city-skill-gap"></i>',homePetTool(team[2],2)].join('')})()}</div>

@@ -1962,6 +1962,14 @@ a name with a dice, then a list of up to three characters (face, name, level), t
   `male/fight/<id>-{ready,windup,slash}.webp` -> `male-look-<id>`, `male-face-<id>`, `male-fight-<id>`; build-male.py
   writes every look's anchors into `SABER_FIGHT`. `saberLook()` drives the world look, the face, `saberDraw` and the
   hero list (roster slot `look`). Fashion opens `saberFashion()` for him (light room, big figure, Buy / Wear, six cards).
-  Optional `S.hero.look`, `S.hero.owned[]` (validated). Still to come: more looks, his mounted pose.
+  Optional `S.hero.look`, `S.hero.owned[]` (validated). Still to come: more looks.
+- Saber riding (2026-11-29): every mount without art per mount x look. `male/ride/empty-<mount>.webp` = each mount painting
+  with the rider erased (image model; empty saddle), `male/ride/<look>.webp` = the Saber in that look riding the EMPTY
+  Silver Tabby. `scripts/build-male-ride.py` writes `male-mount-<mount>` (empty creature) and `male-ride-<look>` (pixels that
+  differ from the empty tabby, by colour or by alpha over empty background; the tabby's head box is excluded because the
+  model redraws it). `mountedLookPath` returns `#saberride-<look>~<mount>` for him; `saberRideLoad` (called from the
+  app.js image load handler) draws mount + rider. Fashion has Outfits / Mounts tabs for him (`saberTab`, `saberRide`).
+  If a new riding painting leaks fur or saddle, repaint it (pick the try whose cat differs least from the empty tabby).
+  Chat preview packs `male-mount-` / `male-ride-` into pack-maleride.js.
 - Fixed on the way: `MatDun.stars` reset the day when read (it called `state` without `now`), so a raid on a past
   date lost its attempts; stars are now read without a day reset.
