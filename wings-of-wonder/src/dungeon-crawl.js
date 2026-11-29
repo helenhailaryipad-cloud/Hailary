@@ -157,7 +157,7 @@ return false;}
 // so a strong Reina still sees a real fight. A tap on the floor takes the wheel for AUTO_HOLD seconds.
 const AUTO_HEAL_AT=.45,AUTO_HALL_MIN=20,AUTO_BOSS_MIN=20,AUTO_HOLD=2.5,AUTO_KEY='wow-auto-fight';
 function autoFightOn(){try{return localStorage.getItem(AUTO_KEY)==='1'}catch{return false}}
-function autoFightToggle(){const g=game;if(!g?.crawl)return;g.auto=!g.auto;if(g.auto&&g.crawl.engaged&&g.enemy)g.crawl.engagedAt=g.crawl.roomTime-(1-g.enemy.hp/g.enemy.maxhp)*(g.enemy.boss?AUTO_BOSS_MIN:AUTO_HALL_MIN);try{localStorage.setItem(AUTO_KEY,g.auto?'1':'0')}catch{}battleLog(g.auto?'Auto battle on: REINA fights on her own.':'Auto battle off: you are in control.');autoButton(g);battleHUD()}
+function autoFightToggle(){const g=game;if(!g?.crawl)return;g.auto=!g.auto;if(g.auto&&g.crawl.engaged&&g.enemy)g.crawl.engagedAt=g.crawl.roomTime-(1-g.enemy.hp/g.enemy.maxhp)*(g.enemy.boss?AUTO_BOSS_MIN:AUTO_HALL_MIN);try{localStorage.setItem(AUTO_KEY,g.auto?'1':'0')}catch{}battleLog(g.auto?'Auto battle on: '+(S.name||'REINA')+(typeof heroSaber==='function'&&heroSaber()?' fights on his own.':' fights on her own.'):'Auto battle off: you are in control.');autoButton(g);battleHUD()}
 function autoButton(g){const b=$('#skillAuto');if(!b)return;b.setAttribute('aria-pressed',String(!!g.auto));paintGameHTML('#skillAuto',`<span class="auto-dot"></span><strong>Auto</strong><small>${g.auto?'On':'Off'}</small>`)}
 function autoFloor(g){   // the least health the guardian may have right now in auto mode
  if(!g.auto||!g.crawl||!g.enemy)return 0;const min=g.enemy.boss?AUTO_BOSS_MIN:AUTO_HALL_MIN,t=g.crawl.roomTime-(g.crawl.engagedAt??g.crawl.roomTime);
@@ -210,7 +210,7 @@ function crawlHUD(g){const a=g.crawl;if(!a)return;const buttons=$('#crawlCombatB
  const heal=$('#skillHeal');if(heal)heal.hidden=g.hp>=g.maxhp||a.exitReady||g.ended;
  const dodged=g.particles.some(p=>p.text==='EVADED'||p.text==='DODGED');
  const warning=(g.telegraph>0||a.shots.some(p=>p.strike?.special))&&!a.exitReady&&!g.ended;
- const cue=g.ended?(g.won?'Boss defeated':'Retreat'):a.exitReady?'Hall cleared':warning&&g.evade<=0?(g.dodgeCD>0?'Incoming strike! Move aside':'Incoming strike! Tap Dodge'):dodged?'Dodged!':g.evade>0?'Evading':g.auto?'Auto battle · REINA fights on her own':a.engaged?'Tap the enemy to attack':'Tap the floor to move';
+ const cue=g.ended?(g.won?'Boss defeated':'Retreat'):a.exitReady?'Hall cleared':warning&&g.evade<=0?(g.dodgeCD>0?'Incoming strike! Move aside':'Incoming strike! Tap Dodge'):dodged?'Dodged!':g.evade>0?'Evading':g.auto?'Auto battle · '+(S.name||'REINA')+(typeof heroSaber==='function'&&heroSaber()?' fights on his own':' fights on her own'):a.engaged?'Tap the enemy to attack':'Tap the floor to move';
  const cueEl=$('#crawlCue');if(cueEl&&cueEl.textContent!==cue)cueEl.textContent=cue;
  const dodge=$('#skillDodge');if(dodge?.dataset)dodge.dataset.warning=String(warning);
 const route=$('#dungeonRoute');if(route)paintGameHTML('#dungeonRoute',CRAWL_ROOMS.map((label,i)=>`<span class="${i===g.stage?'current':i<g.stage?'cleared':''}">${i<g.stage?uiIcon('check'):i+1} ${label}</span>`).join('<b>›</b>'));const objective=$('#dungeonObjective');if(objective)objective.textContent=g.ended?(g.won?'Boss defeated! Your treasure is ready.':'Retreat, upgrade and try again.'):a.exitReady?'Hall cleared! Tap the glowing arrow on the right.':g.stage===2?'Final boss: '+g.enemy.name+' · Dodge the incoming strike!':a.engaged?'Defeat the guardian to open the next hall.':'Explore the hall. Tap the floor to guide REINA.';}

@@ -108,3 +108,17 @@ a = np.array(L)[..., 3] > 40; top = int(np.argmax(a.any(1))); xs = np.where(a[to
 side = int(L.height * .16); F = L.crop((cx - side // 2, top + 10, cx + side // 2, top + 10 + side)).resize((256, 256), Image.LANCZOS)
 F.save(OUT / 'male-face.webp', quality=93, method=6)
 print('male-look-ranger (painted)', L.size, 'face', (cx, top))
+
+# Battle frames of the Saber (image-model paintings of the dressed look facing right): ready stance, wind-up overhead,
+# the slash done. One sheet `male-fight-<dress>` of three 1536 x 1024 rows; FIGHT meta = feet centre x and ground y per
+# frame (the game anchors every frame on his feet), printed for app code (SABER_FIGHT in heroes.js).
+for dress in sorted({p.name.split('-')[0] for p in (SRC / 'fight').glob('*-ready.webp')}):
+    sheet = Image.new('RGBA', (1536, 3072)); meta = []
+    for k, f in enumerate(('ready', 'windup', 'slash')):
+        F = Image.open(SRC / 'fight' / f'{dress}-{f}.webp').convert('RGBA').resize((1536, 1024), Image.LANCZOS)
+        a = np.array(F)[..., 3] > 60; ys = np.where(a.any(1))[0]; ground = int(ys.max())
+        band = a[max(0, ground - 40):ground + 1]; xs = np.where(band.any(0))[0]
+        meta.append([int((xs.min() + xs.max()) / 2), ground, int(ys.min())])
+        F = Image.fromarray(clean(np.array(F).astype(np.float32)).astype(np.uint8)); sheet.alpha_composite(F, (0, 1024 * k))
+    sheet.save(OUT / f'male-fight-{dress}.webp', quality=92, method=6)
+    print(f'male-fight-{dress}', 'FIGHT', meta)

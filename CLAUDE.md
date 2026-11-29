@@ -1944,8 +1944,16 @@ a name with a dice, then a list of up to three characters (face, name, level), t
   `male-hair-<n>`, `male-sword-<n>`) for his future wardrobe, and builds the shown look `male-look-ranger` from
   `male/look-ranger.webp` (an image-model edit of the composed look so his right fist really grips the sword) and the
   face `male-face`. `heroSaber()` makes `reinaWorldLookPath` / `reinaFaceUrl` return them and turns off `heroLiveLayers`
-  (home, character, select screens). NOT built yet: his wardrobe in Fashion, mounted pose, sword fight animation
-  (battles still draw Reina's shooting pose), more outfits / hairs / swords. Chat preview packs `male-*` into minis.
+  (home, character, select screens). NOT built yet: his wardrobe in Fashion, mounted pose, more outfits / hairs /
+  swords. Chat preview packs `male-*` into minis.
+- Saber fights (2026-11-29, user: "start one by one"): three image-model frames of the dressed look facing right
+  (`male/fight/ranger-{ready,windup,slash}.webp`) -> sheet `male-fight-ranger` (rows of 1536 x 1024) by build-male.py,
+  which prints the feet anchors (`SABER_FIGHT` in heroes.js). `drawReina` hands over to `saberDraw` for the Saber
+  (dungeons, EXP dungeon, Cloud War fight, spars): each blow (`heroShotAt`) plays wind-up (`SABER_WIND`) then the slash
+  with a light arc (`SABER_SLASH`), the ready stance between blows (`SABER_HOLD`), the painted standing look outside a
+  fight; facing from the crawl's enemy. His blows fly as a crescent of sword light (`drawSwordWave`, swapped in by
+  `drawGoldenArrow`); `reinaBowPoint` returns the blade point. Labels: the battle HUD uses `S.name`, the burst skill is
+  "Blade" (crawl) / "Sky Cleave" (Cloud War), the auto-battle note says "his own".
 - Art: `art-source/start/{title,select}.webp` (image model, Reina from `leaflight/master.png`) -> `title-bg`, `title-select`;
   `title-archer` = the Leaflight painting trimmed, by `scripts/build-start-art.py`; chat preview packs `title-*` (minis).
 - Fixed on the way: `MatDun.stars` reset the day when read (it called `state` without `now`), so a raid on a past
