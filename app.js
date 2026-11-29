@@ -934,7 +934,7 @@ let lastRegisteredCombatImage=null;
 // per look. Until it is ready the painted avatar shows; img.pf2-face is swapped when the crop is done.
 const reinaFaceCache=new Map();
 function reinaFaceUrl(){
- if(typeof heroSaber==='function'&&heroSaber())return artPath('male-face-'+saberLook().id);
+ if(typeof heroSaber==='function'&&heroSaber())return artPath(heroArt('face'));
  if(typeof document==='undefined'||typeof document.createElement!=='function')return '';
  const {dress,hair}=registeredLook(),key=dress+'/'+hair;if(reinaFaceCache.has(key))return reinaFaceCache.get(key)||'';
  const img=registeredCombatBitmap(true);
@@ -1065,7 +1065,7 @@ function heroLiveHtml(e){return `<div class="hero-live" style="--bow-glow:${e.gl
 function bowSparks(b){if(!b)return '';let h='';for(let i=0;i<BOW_SPARKS;i++){const t=(i*0.618)%1,x=(b[0]+b[2]*(.15+.7*((i*0.37)%1)))*100,y=(b[1]+b[3]*t)*100;h+=`<i class="hl-spark${i%3?'':' big'}" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;animation-delay:-${(i*0.43%2.6).toFixed(2)}s;animation-duration:${(2.2+(i%4)*.35).toFixed(2)}s"></i>`}return `<span class="hl-sparks">${h}</span>`}
 const BOW_SPARKS=9,BOW_GLOW_PAD=0,BOW_GLOW_MAX=.8;
 function reinaWorldLookPath(){
- if(typeof heroSaber==='function'&&heroSaber())return artPath('male-look-'+saberLook().id);
+ if(typeof heroSaber==='function'&&heroSaber())return artPath(heroArt('look'));
  return registeredLookPath(undefined,undefined,S.atelier?.weapon||((S.reinaFashion?.equipped&4)?12:13),fashionWing().id);
 }
 function reinaLookPath(riding,mask=S.reinaFashion?.equipped||0,shared=S.costumes?.equipped?.reina,styles=S.atelier){
