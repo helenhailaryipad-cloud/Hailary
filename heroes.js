@@ -285,7 +285,8 @@ function saberDraw(c, g, x, floor, width, height) {
   const f = age < WIND ? 1 : age < STRIKE ? 2 : 0, [fx, gy, ty] = FM[look][f], body = FM[look][0][1] - FM[look][0][2];
   const k = h * SABER_BODY / body, lunge = f === 2 ? Math.sin(Math.min(1, (age - WIND) / (STRIKE - WIND)) * Math.PI) * 14 * scale : 0;
   c.scale(facing, 1);
-  c.drawImage(sheet, 0, 1024 * f, 1536, 1024, -fx * k + lunge, -gy * k, 1536 * k, 1024 * k);
+  const sx = sheet.naturalWidth / 1536;   // sheets are stored smaller than the 1536 x 1024 rows the meta is measured in
+  c.drawImage(sheet, 0, 1024 * f * sx, 1536 * sx, 1024 * sx, -fx * k + lunge, -gy * k, 1536 * k, 1024 * k);
   if (f === 2 && motionAllowed() && P.bolt === 'orb') {   // the cast: a burst of light at the crystal, in the look's colour
     const p = (age - WIND) / (STRIKE - WIND), col = saberLook().col || '#b98cff', cx = h * .42, cy = -h * .56, r = h * (.08 + .14 * p);
     c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 1 - p * .8;
