@@ -13,7 +13,7 @@ const Heroes = {
   // Hero classes. Only the Archer (Reina's look and bow fights) is built; more come with their own art.
   classes: [
     { id: 'archer', name: 'Archer', weapon: 'Bow', sex: 'f', icon: '🏹', fig: 'title-archer', text: 'Swift arrows from afar, a winged bow and a loyal pet team.' },
-    { id: 'saber', name: 'Saber', weapon: 'Greatsword', sex: 'm', icon: '⚔', fig: 'male-look-ranger', face: 'male-face', text: 'A mighty swordsman: a huge blade, heavy blows up close.' }
+    { id: 'saber', name: 'Saber', weapon: 'Greatsword', sex: 'm', icon: '⚔', fig: 'male-look-ranger', face: 'male-face-ranger', text: 'A mighty swordsman: a huge blade, heavy blows up close.' }
   ],
   menNames: ['Arden', 'Kaelen', 'Thorne', 'Rowan', 'Darian', 'Corwin', 'Galen', 'Lorcan', 'Evander', 'Caspian', 'Aldric', 'Bram'],
   cls(id) { return this.classes.find(c => c.id === id) || this.classes[0]; },
@@ -21,13 +21,18 @@ const Heroes = {
   cleanName(n) { return String(n || '').replace(/[^\p{L}\p{N} _-]/gu, '').trim().slice(0, 14); },
   summary(s) {
     let power = 0; try { power = WonderGear.stats(s).power; } catch { }
-    return { name: s.name || 'REINA', cls: s.hero?.cls || 'archer', lv: WonderProgress.level(s.xp || 0), power, updated: s.updated || 0 };
+    return { name: s.name || 'REINA', cls: s.hero?.cls || 'archer', lv: WonderProgress.level(s.xp || 0), power, updated: s.updated || 0, ...(s.hero?.look ? { look: s.hero.look } : {}) };
   },
   validRoster(r) {
     return !!r && typeof r === 'object' && Number.isInteger(r.active) && r.active >= 0 && r.active < this.max && Array.isArray(r.slots) && r.slots.length === this.max
       && r.slots.every(x => x === null || (x && typeof x.name === 'string' && typeof x.cls === 'string' && Number.isInteger(x.lv)));
   },
-  validHero(h) { return h === undefined || (!!h && typeof h === 'object' && this.classes.some(c => c.id === h.cls)); }
+  validHero(h) {
+    if (h === undefined) return true;
+    if (!h || typeof h !== 'object' || !this.classes.some(c => c.id === h.cls)) return false;
+    const ids = new Set(SABER_LOOKS.map(l => l.id));
+    return (h.look === undefined || ids.has(h.look)) && (h.owned === undefined || (Array.isArray(h.owned) && h.owned.length <= ids.size && h.owned.every(i => ids.has(i))));
+  }
 };
 if (typeof globalThis !== 'undefined') globalThis.Heroes = Heroes;
 
@@ -50,7 +55,7 @@ function heroSnapshot() {
     return c.toDataURL('image/webp', .86);
   } catch { return ''; }
 }
-function heroFace(slot, i, r) { if (Heroes.cls(slot?.cls).face) return artPath(Heroes.cls(slot.cls).face); return i === r.active && typeof reinaFaceUrl === 'function' && reinaFaceUrl() ? reinaFaceUrl() : slot?.face || artPath('reina-avatar'); }
+function heroFace(slot, i, r) { if (Heroes.cls(slot?.cls).face) return artPath(slot?.look ? 'male-face-' + slot.look : Heroes.cls(slot.cls).face); return i === r.active && typeof reinaFaceUrl === 'function' && reinaFaceUrl() ? reinaFaceUrl() : slot?.face || artPath('reina-avatar'); }
 function heroFaceShot() { try { return typeof reinaFaceUrl === 'function' ? reinaFaceUrl() || '' : ''; } catch { return ''; } }
 // Switch the playing character: park the current one in its slot, bring the other one in.
 async function heroSwitch(i) {
@@ -88,7 +93,7 @@ function showHeroes() {
   const list = r.slots.map((x, i) => x ? `<button class="hs-slot ${i === heroPick ? 'on' : ''}" onclick="heroPick=${i};showHeroes()">${denPlain}<img src="${heroFace(x, i, r)}" alt=""><span><b>${esc(x.name)}</b><small>Lv.${fmt(x.lv)}</small></span></button>`
     : `<button class="hs-slot add" onclick="heroNewName='';heroNewClass='archer';go('heroNew')">${denPlain}<i>+</i><span><b>New hero</b><small>Slot ${i + 1}</small></span></button>`).join('');
   const x = r.slots[heroPick], cls = Heroes.classes.find(c => c.id === x?.cls) || Heroes.classes[0];
-  const fig = cls.id !== 'archer' ? `<img class="hs-fig" src="${artPath(cls.fig)}" alt="">` : heroPick === r.active ? `<img class="hs-fig live" src="${reinaWorldLookPath()}" alt="">` : x?.pic ? `<img class="hs-fig" src="${x.pic}" alt="">` : `<img class="hs-fig" src="${artPath('title-archer')}" alt="">`;
+  const fig = cls.id !== 'archer' ? `<img class="hs-fig" src="${artPath(x?.look ? 'male-look-' + x.look : cls.fig)}" alt="">` : heroPick === r.active ? `<img class="hs-fig live" src="${reinaWorldLookPath()}" alt="">` : x?.pic ? `<img class="hs-fig" src="${x.pic}" alt="">` : `<img class="hs-fig" src="${artPath('title-archer')}" alt="">`;
   $('#main').innerHTML = `<section class="hs-room"><img class="hs-bg" src="${artPath('title-select')}" alt="">
     <div class="hs-list">${list}</div>
     <div class="hs-stage">${fig}<div class="hs-info"><b>${esc(x?.name || '')}</b><small>${cls.name} · Lv.${fmt(x?.lv || 1)} · ⚔ ${fmt(x?.power || 0)}</small></div></div>
@@ -133,23 +138,50 @@ async function heroDbInit(db, id) {
 
 // The Saber's look (first slice): his painted default look and face stand in wherever the hero is shown standing.
 function heroSaber() { return typeof S !== 'undefined' && S?.hero?.cls === 'saber'; }
+// Saber wardrobe (user 2026-11-29: "the same number of outfits for the male hero"): each look is a full painted set
+// (outfit + hairstyle + sword), with its own battle frames. The first is his starting look. Placeholder prices.
+const SABER_LOOKS = [
+  { id: 'ranger', name: 'Teal Wayfarer', rar: 'SR', gold: 0, sword: 'Runeblade' },
+  { id: 'knight', name: 'Silver Knight', rar: 'SR', gold: 1200, sword: 'Sapphire Oathblade' },
+  { id: 'jade', name: 'Jade Guardian', rar: 'SR', gold: 1200, sword: 'Verdant Greatsword' },
+  { id: 'storm', name: 'Storm Lord', rar: 'SSR', gold: 2400, sword: 'Thunderclap' },
+  { id: 'frost', name: 'Frost Warden', rar: 'SSR', gold: 2400, sword: 'Glacier Fang' },
+  { id: 'ember', name: 'Ember Warlord', rar: 'SSR', gold: 2400, sword: 'Dragonflame' }
+];
+function saberLook() { return SABER_LOOKS.find(l => l.id === S?.hero?.look) || SABER_LOOKS[0]; }
+function saberOwns(id) { return id === 'ranger' || (S.hero?.owned || []).includes(id); }
+let saberPick = null;
+function saberFashion() {
+  const cur = saberLook(), pick = SABER_LOOKS.find(l => l.id === saberPick) || cur, owned = saberOwns(pick.id), worn = pick.id === cur.id;
+  const cards = SABER_LOOKS.map(l => `<button class="sw-card r-${l.rar.toLowerCase()} ${l.id === pick.id ? 'on' : ''}" onclick="saberPick='${l.id}';saberFashion()">${denPlain}<span class="sw-face"><img src="${artPath('male-face-' + l.id)}" alt=""></span><b>${esc(l.name)}</b><em>${l.rar}</em>${saberOwns(l.id) ? (l.id === cur.id ? '<i class="sw-tick">✓</i>' : '') : '<i class="sw-lock">🔒</i>'}</button>`).join('');
+  const act = worn ? `<button class="sw-btn" disabled>${denPlain}Wearing</button>` : owned ? `<button class="sw-btn" onclick="saberWear('${pick.id}')">${denPlain}Wear</button>` : `<button class="sw-btn" onclick="saberBuy('${pick.id}')">${denPlain}${uiIcon('gold')} ${fmt(pick.gold)} · Buy</button>`;
+  $('#main').innerHTML = `<section class="sw-room"><div class="sw-top"><button data-back aria-label="Back" onclick="go('home')">‹</button><span class="sw-title">Fashion</span><span class="sw-gold">${uiIcon('gold')}${fmt(S.gold || 0)}</span></div>
+    <div class="sw-stage"><img class="sw-fig" src="${artPath('male-look-' + pick.id)}" alt=""><div class="sw-info"><b>${esc(pick.name)}</b><small>${pick.rar} · Outfit, hairstyle and ${esc(pick.sword)}</small>${act}</div></div>
+    <div class="sw-grid">${cards}</div></section>`;
+}
+function saberBuy(id) {
+  const l = SABER_LOOKS.find(x => x.id === id); if (!l || saberOwns(id)) return;
+  if ((S.gold || 0) < l.gold) return toast('Not enough gold');
+  S.gold -= l.gold; S.hero.owned = [...new Set([...(S.hero.owned || []), id])]; S.hero.look = id; save(); saberFashion(); toast(l.name + ' is yours!');
+}
+function saberWear(id) { if (!saberOwns(id)) return; S.hero.look = id; save(); saberFashion(); toast('Wearing ' + SABER_LOOKS.find(x => x.id === id).name); }
 
 // SABER_FIGHT: the Saber in battles (user 2026-11-29: "start one by one": sword fights first). Three painted frames per
 // outfit in `male-fight-<dress>` (build-male.py: rows ready / wind-up / slash, 1536 x 1024 each; meta = feet centre x,
 // ground y, top y). A hit (the moment `heroShotAt` is set, when the archer would loose an arrow) plays wind-up, then the
 // slash with a bright arc; between blows he holds the ready stance while fighting, outside a fight he stands as painted.
 // His blows fly as a crescent of sword light instead of an arrow (`drawSwordWave`, used by drawGoldenArrow).
-const SABER_FIGHT = { ranger: [[522, 1014, 11], [906, 1018, 6], [488, 991, 72]] };
+const SABER_FIGHT = {ember: [[600, 1012, 36], [951, 1015, 7], [481, 977, 115]], frost: [[564, 1015, 7], [936, 1014, 7], [470, 1013, 17]], jade: [[627, 1014, 16], [861, 1014, 9], [524, 978, 105]], knight: [[568, 1013, 12], [935, 1010, 2], [528, 980, 131]], ranger: [[522, 1014, 11], [906, 1018, 6], [488, 991, 72]], storm: [[596, 1014, 22], [928, 1018, 4], [547, 1001, 127]]};
 const SABER_WIND = .12, SABER_SLASH = .34, SABER_HOLD = 1.6, SABER_BODY = .92;   // seconds; body height in a stance vs standing
 function saberDraw(c, g, x, floor, width, height) {
   const scale = Math.min(width / 450, height / 740), h = 740 * scale;
   const age = (g.clock || 0) - (g.heroShotAt ?? -100), fight = age >= 0 && age < SABER_HOLD;
   const facing = g.crawl?.enemy && g.crawl?.hero ? (g.crawl.enemy.x < g.crawl.hero.x ? -1 : 1) : 1;
   const moving = !!g.crawl?.hero && Math.hypot(g.crawl.hero.tx - g.crawl.hero.x, g.crawl.hero.ty - g.crawl.hero.y) > 2;
-  const sheet = artBitmap('male-fight-ranger');
+  const look = saberLook().id, sheet = artBitmap('male-fight-' + look);
   c.save(); c.translate(x, floor);
   if (!fight || !sheet?.complete || !sheet.naturalWidth) {
-    const im = artBitmap('male-look-ranger');
+    const im = artBitmap('male-look-' + saberLook().id);
     if (im?.complete && im.naturalWidth) {
       const H = h * 1.02, W = H * im.naturalWidth / im.naturalHeight, lift = moving && motionAllowed() ? Math.abs(Math.sin((g.clock || 0) * 9)) * 3 : 0;
       if (moving && g.crawl.hero.tx < g.crawl.hero.x) c.scale(-1, 1);
@@ -157,7 +189,7 @@ function saberDraw(c, g, x, floor, width, height) {
     }
     c.restore(); return true;
   }
-  const f = age < SABER_WIND ? 1 : age < SABER_SLASH ? 2 : 0, [fx, gy, ty] = SABER_FIGHT.ranger[f], body = SABER_FIGHT.ranger[0][1] - SABER_FIGHT.ranger[0][2];
+  const f = age < SABER_WIND ? 1 : age < SABER_SLASH ? 2 : 0, [fx, gy, ty] = SABER_FIGHT[look][f], body = SABER_FIGHT[look][0][1] - SABER_FIGHT[look][0][2];
   const k = h * SABER_BODY / body, lunge = f === 2 ? Math.sin(Math.min(1, (age - SABER_WIND) / (SABER_SLASH - SABER_WIND)) * Math.PI) * 14 * scale : 0;
   c.scale(facing, 1);
   c.drawImage(sheet, 0, 1024 * f, 1536, 1024, -fx * k + lunge, -gy * k, 1536 * k, 1024 * k);

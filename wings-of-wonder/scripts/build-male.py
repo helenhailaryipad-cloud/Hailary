@@ -100,18 +100,20 @@ look = look.crop(look.split()[3].getbbox())
 look.save(OUT / 'male-look-ranger.webp', quality=93, method=6)
 print('male-look-ranger', look.size)
 
-# The default look painted with the sword in his fist (image-model edit of the composed look + the sword): this is the
-# picture the game shows until his wardrobe is wired. Face crop for the profile plate and the hero list.
-L = Image.open(SRC / 'look-ranger.webp').convert('RGBA'); L = L.crop(L.split()[3].point(lambda v: 255 if v > 12 else 0).getbbox())
-L.save(OUT / 'male-look-ranger.webp', quality=93, method=6)
-a = np.array(L)[..., 3] > 40; top = int(np.argmax(a.any(1))); xs = np.where(a[top + 60])[0]; cx = int(xs.mean())
-side = int(L.height * .16); F = L.crop((cx - side // 2, top + 10, cx + side // 2, top + 10 + side)).resize((256, 256), Image.LANCZOS)
-F.save(OUT / 'male-face.webp', quality=93, method=6)
-print('male-look-ranger (painted)', L.size, 'face', (cx, top))
+# The looks shown in the game: one full painting per outfit set (outfit + hairstyle + sword), image-model edits of the
+# composed first look so his right fist really grips the sword: male/looks/<id>.webp -> male-look-<id>, face male-face-<id>.
+for lp in sorted((SRC / 'looks').glob('*.webp')):
+    L = Image.open(lp).convert('RGBA'); L = L.crop(L.split()[3].point(lambda v: 255 if v > 12 else 0).getbbox())
+    L.save(OUT / f'male-look-{lp.stem}.webp', quality=93, method=6)
+    a = np.array(L)[..., 3] > 40; top = int(np.argmax(a.any(1))); xs = np.where(a[top + 60])[0]; cx = int(xs.mean())
+    side = int(L.height * .16); F = L.crop((cx - side // 2, top + 10, cx + side // 2, top + 10 + side)).resize((256, 256), Image.LANCZOS)
+    F.save(OUT / f'male-face-{lp.stem}.webp', quality=93, method=6)
+    print(f'male-look-{lp.stem}', L.size, 'face', (cx, top))
 
 # Battle frames of the Saber (image-model paintings of the dressed look facing right): ready stance, wind-up overhead,
 # the slash done. One sheet `male-fight-<dress>` of three 1536 x 1024 rows; FIGHT meta = feet centre x and ground y per
 # frame (the game anchors every frame on his feet), printed for app code (SABER_FIGHT in heroes.js).
+FIGHT = {}
 for dress in sorted({p.name.split('-')[0] for p in (SRC / 'fight').glob('*-ready.webp')}):
     sheet = Image.new('RGBA', (1536, 3072)); meta = []
     for k, f in enumerate(('ready', 'windup', 'slash')):
@@ -121,4 +123,10 @@ for dress in sorted({p.name.split('-')[0] for p in (SRC / 'fight').glob('*-ready
         meta.append([int((xs.min() + xs.max()) / 2), ground, int(ys.min())])
         F = Image.fromarray(clean(np.array(F).astype(np.float32)).astype(np.uint8)); sheet.alpha_composite(F, (0, 1024 * k))
     sheet.save(OUT / f'male-fight-{dress}.webp', quality=92, method=6)
-    print(f'male-fight-{dress}', 'FIGHT', meta)
+    print(f'male-fight-{dress}', 'FIGHT', meta); FIGHT[dress] = meta
+
+# Write the anchors into heroes.js (SABER_FIGHT).
+import json, re
+H = ROOT / 'src/heroes.js'; t = H.read_text()
+t = re.sub(r'const SABER_FIGHT = \{[^\n]*\};', 'const SABER_FIGHT = ' + json.dumps(FIGHT, separators=(', ', ': ')).replace('"', '') + ';', t)
+H.write_text(t)

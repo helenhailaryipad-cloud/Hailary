@@ -12531,3 +12531,27 @@ body:is([data-screen=title],[data-screen=heroes],[data-screen=heroNew]) #stage>#
 #stage #main .hs-slot b{color:#2a3a5a!important;text-shadow:none!important}#stage #main .hs-slot small{color:#8a4a10!important;text-shadow:none!important}
 .hs-room.hn .hs-stage{bottom:29%}
 .hn-name{bottom:15.5%}
+
+/* Saber wardrobe (heroes.js saberFashion): light sky room, big figure, info card, a grid of look cards. */
+.sw-room{position:relative;height:100%;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 38%,#ffffff 0,#dcefff 45%,#bcdcff 100%);color:#2a3a5a;container-type:size;overflow:hidden}
+.sw-room button>svg{display:none}
+#stage #main .sw-room button::before,#stage #main .sw-room button::after{content:none;display:none}
+.sw-top{flex:none;display:flex;align-items:center;gap:10px;padding:8px 10px}
+.sw-title{padding:5px 22px 5px 14px;border-radius:0 99px 99px 0;background:linear-gradient(90deg,#3a8ae8,#7cc4ff);color:#fff;font:900 min(5cqw,3.2cqh)/1 Georgia,serif;text-shadow:0 1px 2px #1a4a8a}
+.sw-gold{margin-left:auto;display:inline-flex;align-items:center;gap:4px;padding:4px 10px 4px 5px;border-radius:99px;background:#ffffffd9;font:900 min(3.2cqw,2cqh)/1 Arial,sans-serif;box-shadow:0 1px 4px #2a4a7a33}.sw-gold :is(.gpt-icon,.ui-icon){width:1.4em;height:1.4em}
+.sw-stage{position:relative;flex:1;min-height:0;display:flex;align-items:flex-end;justify-content:center}
+.sw-fig{position:absolute;left:4%;bottom:0;height:100%;max-width:60%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 8px 10px #0004)}
+.sw-info{position:absolute;right:4%;bottom:12%;width:38%;display:grid;gap:6px;padding:12px;border-radius:16px;background:#ffffffe6;box-shadow:0 3px 10px #2a4a7a33;text-align:center}
+.sw-info b{font:900 min(5cqw,3.2cqh)/1.1 Georgia,serif;color:#c0631a}.sw-info small{font:700 min(3cqw,1.9cqh)/1.3 Arial,sans-serif;color:#4a5a7a}
+#stage #main .sw-btn{min-height:0;padding:min(2.4cqw,1.5cqh) 8px;border-radius:99px;border:2px solid #fff;background:linear-gradient(#fff3a8,#f5c242);color:#6a3a08;font:900 min(3.6cqw,2.3cqh)/1 Georgia,serif;box-shadow:0 3px 0 #c9901a;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+#stage #main .sw-btn:disabled{filter:grayscale(.4);opacity:.7}.sw-btn :is(.gpt-icon,.ui-icon){width:1.3em;height:1.3em}
+.sw-grid{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px 12px 14px;background:linear-gradient(#ffffff99,#eaf4ffee);border-top:1.5px solid #ffffff}
+#stage #main .sw-card{position:relative;display:grid;justify-items:center;gap:3px;min-height:0;padding:6px 4px 8px;border-radius:14px;border:2px solid #fff;background:linear-gradient(#f6eaff,#dcc8ff);color:#2a3a5a;box-shadow:0 2px 6px #2a4a7a22}
+#stage #main .sw-card.r-ssr{background:linear-gradient(#fff2dc,#ffd89a)}
+#stage #main .sw-card.on{border-color:#ffc83a;box-shadow:0 0 0 2px #ffe58a,0 3px 10px #c9901a55}
+.sw-face{width:min(16cqw,10cqh);aspect-ratio:1;border-radius:50%;overflow:hidden;border:2px solid #fff;box-shadow:0 0 0 1.5px #e2c58a}.sw-face img{width:100%;height:100%;object-fit:cover}
+.sw-card b{font:800 min(2.9cqw,1.8cqh)/1.1 Arial,sans-serif}.sw-card em{position:absolute;left:5px;top:5px;font:900 min(2.4cqw,1.5cqh)/1 Arial,sans-serif;font-style:normal;color:#8a3ad0}.sw-card.r-ssr em{color:#d0701a}
+.sw-tick,.sw-lock{position:absolute;right:5px;top:5px;font-style:normal;font:900 13px/1 Arial,sans-serif}.sw-tick{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#3aa04a;color:#fff;border:2px solid #fff}
+body[data-screen=fashion]:has(.sw-room) #stage>:is(header,nav,footer),body[data-screen=fashion]:has(.sw-room) .return-to-menu{display:none!important}
+body[data-screen=fashion]:has(.sw-room) #stage>#main{inset:0!important;width:100%;height:100%;padding:0!important;display:block;overflow:hidden}
+#stage #main .sw-card b{color:#2a3a5a;text-shadow:none}

@@ -1956,5 +1956,12 @@ a name with a dice, then a list of up to three characters (face, name, level), t
   "Blade" (crawl) / "Sky Cleave" (Cloud War), the auto-battle note says "his own".
 - Art: `art-source/start/{title,select}.webp` (image model, Reina from `leaflight/master.png`) -> `title-bg`, `title-select`;
   `title-archer` = the Leaflight painting trimmed, by `scripts/build-start-art.py`; chat preview packs `title-*` (minis).
+- Saber wardrobe (2026-11-29, user: "the same number of outfits for the male hero", "one at a time"): `SABER_LOOKS` in
+  heroes.js = six full looks (outfit + hairstyle + sword painted together): Teal Wayfarer (free), Silver Knight, Jade
+  Guardian (1,200 gold), Storm Lord, Frost Warden, Ember Warlord (2,400). Sources `male/looks/<id>.webp` and battle frames
+  `male/fight/<id>-{ready,windup,slash}.webp` -> `male-look-<id>`, `male-face-<id>`, `male-fight-<id>`; build-male.py
+  writes every look's anchors into `SABER_FIGHT`. `saberLook()` drives the world look, the face, `saberDraw` and the
+  hero list (roster slot `look`). Fashion opens `saberFashion()` for him (light room, big figure, Buy / Wear, six cards).
+  Optional `S.hero.look`, `S.hero.owned[]` (validated). Still to come: more looks, his mounted pose.
 - Fixed on the way: `MatDun.stars` reset the day when read (it called `state` without `now`), so a raid on a past
   date lost its attempts; stars are now read without a day reset.
