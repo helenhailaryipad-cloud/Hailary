@@ -12566,3 +12566,7 @@ body[data-screen=fashion]:has(.sw-room) #stage>#main{inset:0!important;width:100
 .sw-fig.sw-ride{width:60%;max-height:88%;object-fit:contain;bottom:2%}
 .sw-grid.looks{grid-template-columns:repeat(4,1fr);grid-auto-rows:max-content;align-content:start;max-height:34cqh;overflow-y:auto}
 .sw-grid.looks .sw-face{width:min(13cqw,8cqh)}.sw-grid.looks .sw-card b{font-size:min(2.4cqw,1.5cqh)}
+/* Four classes (Archer, Saber, Caster, Assassin): smaller diamonds so the column ends above the class card. */
+.hn-classes{top:3%;gap:6px}
+.hn-cls i{width:min(12cqw,7.6cqh)}
+.hn-cls{font-size:min(2.8cqw,1.8cqh)}
