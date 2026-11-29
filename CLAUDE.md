@@ -2003,7 +2003,9 @@ a name with a dice, then a list of up to three characters (face, name, level), t
   (`SUMMON_FIGHT`, fixed `FACE_BOX`) and `build-male-ride.py --hero summ`. Blows are spirit beasts (`drawSpiritBolt`, bolt
   'spirit'); labels Spirit Call / Spirit Stampede. Chat preview: summ fights in pack-summfight, riders in pack-maleride,
   looks / faces in pack-hairs (511 of 511 files). To make room, every painted-hero LOOK (`<art>-look-<id>`) is now stored at
-  0.75 too (build-male.py). The class picker's diamonds are smaller again so five fit.
+  0.75 too (build-male.py). The class picker's diamonds are smaller again so five fit. The chat build also skips the
+  unused male layers (male-body / dress / hair / sword, UNUSED): 267,860,022 of 268,435,456 bytes, 511 of 511 files.
+  NO ROOM LEFT: before any new art, shrink or drop old art (e.g. fight sheets to 0.66, or pack them as images).
 - Artifact TOTAL size limit (2026-11-29): one version may hold at most 256 MiB (268,435,456 bytes; publish fails with
   "manifest total size exceeds"). After the Assassin the preview was 270.6 MB, so every painted-hero fight sheet is stored
   at 0.75 (1152 x 2304; `build-male.py`, meta still in 1536 x 1024 units, `saberDraw` scales by the sheet width): now

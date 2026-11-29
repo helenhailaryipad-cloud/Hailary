@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]; SRC = ROOT/'src'
 out = Path(sys.argv[1]).resolve(); files = out/'files'
 shutil.rmtree(out, ignore_errors=True); files.mkdir(parents=True)
 
-UNUSED = re.compile(r'^assets/generated/(?:fitting-|atelier-(?!icon-)|parts-|fit-mask-|skin2-|leaflight-(?:master|riding)|fit-control-hand\.)')
+UNUSED = re.compile(r'^assets/generated/(?:male-(?:body|dress-|hair-|sword-)|fitting-|atelier-(?!icon-)|parts-|fit-mask-|skin2-|leaflight-(?:master|riding)|fit-control-hand\.)')
 PACKS = {'gear': re.compile(r'^assets/generated/(?:gear-|weapon-style-|fit-control-[a-z]+-erase\.)'), 'familiar': re.compile(r'^assets/generated/familiar-'),
          'guardian': re.compile(r'^assets/generated/guardian-t'), 'fish': re.compile(r'^assets/moonwater/'),
          'icons': re.compile(r'^assets/generated/(?:fit-icon-|atelier-icon-|mount-icon-|fashion-cards\.|fashion-bows\.)'), 'wings': re.compile(r'^assets/generated/fashion-wing-'), 'rites': re.compile(r'^assets/generated/comp-(?:rites-|secret-|trail-)'), 'garden': re.compile(r'^assets/generated/garden-'), 'realms': re.compile(r'^assets/generated/(?:realm-|topup-|forge-|patron-|arena-|mustdo-)'), 'comp': re.compile(r'^assets/generated/(?:comp-|explore-marker-)'),
