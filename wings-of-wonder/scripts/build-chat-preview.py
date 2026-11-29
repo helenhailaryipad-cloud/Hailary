@@ -22,8 +22,8 @@ UNUSED = re.compile(r'^assets/generated/(?:male-(?:body|dress-|hair-|sword-)|fit
 PACKS = {'gear': re.compile(r'^assets/generated/(?:gear-|weapon-style-|fit-control-[a-z]+-erase\.)'), 'familiar': re.compile(r'^assets/generated/familiar-'),
          'guardian': re.compile(r'^assets/generated/guardian-t'), 'fish': re.compile(r'^assets/moonwater/'),
          'icons': re.compile(r'^assets/generated/(?:fit-icon-|atelier-icon-|mount-icon-|fashion-cards\.|fashion-bows\.)'), 'wings': re.compile(r'^assets/generated/fashion-wing-'), 'rites': re.compile(r'^assets/generated/comp-(?:rites-|secret-|trail-)'), 'garden': re.compile(r'^assets/generated/garden-'), 'realms': re.compile(r'^assets/generated/(?:realm-|topup-|forge-|patron-|arena-|mustdo-)'), 'comp': re.compile(r'^assets/generated/(?:comp-|explore-marker-)'),
-         'maleride': re.compile(r'^assets/generated/(?:male-(?:mount|ride)|mage-ride|rogue-ride|summ-ride)-'), 'magefight': re.compile(r'^assets/generated/mage-fight-'), 'roguefight': re.compile(r'^assets/generated/rogue-fight-'), 'summfight': re.compile(r'^assets/generated/summ-fight-'), 'malefight1': re.compile(r'^assets/generated/male-fight-[a-k]'), 'malefight2': re.compile(r'^assets/generated/male-fight-'), 'male': re.compile(r'^assets/generated/male-'), 'minis': re.compile(r'^assets/generated/(?:trek-pickup-|pairs-tile-|pairs-sprout\.|pairs-lobby\.|cascade-fx\.|cascade-pad\.|cascade-cover\.|td-|burrow-|talent-|wishwell-|blessings-|scene-ranking\.|tool-|drawer-|title-|challenge-)'),
-         'hairs': re.compile(r'^assets/generated/(?:fit-control-(?:mount)?hair-|mage-look-|mage-face-|rogue-look-|rogue-face-|summ-look-|summ-face-)'),
+         'male': re.compile(r'^assets/generated/male-(?:look|face)-'), 'minis': re.compile(r'^assets/generated/(?:trek-pickup-|pairs-tile-|pairs-sprout\.|pairs-lobby\.|cascade-fx\.|cascade-pad\.|cascade-cover\.|td-|burrow-|talent-|wishwell-|blessings-|scene-ranking\.|tool-|drawer-|title-|challenge-)'),
+         'hairs': re.compile(r'^assets/generated/(?:fit-control-(?:mount)?hair-|mage-look-|mage-face-|rogue-look-|rogue-face-|summ-look-|summ-face-|pal-look-|pal-face-)'),
          'small': re.compile(r'^assets/generated/(?:hud-(?!bag\.|isle-skyship\.)|left-(?!fold\.|explore\.)|hair-style-|party-|cloud-sky-|cloud-(?:galewing|embercrest|moonveil|thornhart)-)')}
 packed = {k: {} for k in PACKS}
 lazy = {}
@@ -78,19 +78,31 @@ prev = json.loads(state.read_text()) if state.exists() else {}
 for page in ('fishing.html', 'fish-journal.html'):
     patch(page, '<script src="fish-catalog.js"></script>', '<script src="pack-fish.js"></script><script src="fish-catalog.js"></script>')
 
-# File limit (511 per artifact version): the strict-mode system scripts that sit next to each other in index.html are
-# served as one file, in the same order (each starts with 'use strict', so the bundle keeps their mode).
-BUNDLE = ['forge.js', 'patron.js', 'challenge.js', 'garden.js', 'realms.js', 'materials.js', 'ladder.js', 'topup.js']
-(files/'bundle-systems.js').write_text(''.join((files/n).read_text() + '\n;\n' for n in BUNDLE))
-for n in BUNDLE: (files/n).unlink()
+# File limit (511 per artifact version): runs of scripts that sit next to each other in index.html are served as one
+# file each, in the same order. Every bundle STARTS with a non-strict script, so strict scripts inside it run sloppy
+# (harmless for this code); a strict file at the head would have turned sloppy files strict. fish-catalog.js stays a
+# file of its own (fishing.html and fish-journal.html load it).
+BUNDLES = {
+  'bundle-core.js': ['art-meta.js', 'generated-art.js', 'progression-data.js'],
+  'bundle-gear.js': ['gear-data.js', 'gear-ui.js', 'adventure-data.js', 'adventure-ui.js', 'boss-art.js', 'dungeon-crawl.js',
+                     'exp-dungeon.js', 'world.js', 'arena.js', 'game-polish.js', 'minigame-engine.js'],
+  'bundle-events.js': ['jungle.js', 'pairs.js', 'cascade.js', 'party.js', 'burrow.js', 'talents.js', 'siege.js', 'vow.js', 'rites.js',
+                       'wishwell.js', 'checkin.js', 'titles.js', 'forge.js', 'patron.js', 'challenge.js', 'garden.js', 'realms.js',
+                       'materials.js', 'ladder.js', 'topup.js'],
+  'bundle-app.js': ['trail.js', 'mustdo.js', 'heroes.js', 'crownfall.js', 'wardrobe-engine.js', 'app.js'],
+}
+for out_name, names in BUNDLES.items():
+    (files/out_name).write_text(''.join((files/n).read_text() + '\n;\n' for n in names))
+    for n in names: (files/n).unlink()
 
 # The artifact host wraps the page in its own skeleton: keep only head links and body content.
 html = (SRC/'index.html').read_text()
 body = html[html.index('<body>')+6:]
 body = body.replace('<script src="art-meta.js"></script>', ''.join(f'<script src="pack-{k}.js"></script>' for k in PACKS) + '<script src="art-meta.js"></script>')
-bundle_tags = ''.join(f'<script src="{n}"></script>' for n in BUNDLE)
-assert bundle_tags in body, 'index.html script order changed: update BUNDLE'
-body = body.replace(bundle_tags, '<script src="bundle-systems.js"></script>')
+for out_name, names in BUNDLES.items():
+    tags = ''.join(f'<script src="{n}"></script>' for n in names)
+    assert tags in body, 'index.html script order changed: update BUNDLES (' + out_name + ')'
+    body = body.replace(tags, f'<script src="{out_name}"></script>')
 body = re.sub(r'</body>|</html>', '', body)
 (out/'wings-of-wonder.html').write_text('<title>Wings of Wonder</title>\n<meta name="theme-color" content="#172d36">\n<link rel="stylesheet" href="stage.css">\n' + body)
 

@@ -5,3 +5,4 @@ outputs/
 .dev.vars*
 
 src/intro3d.bundle.js
+scripts/.build-cache/

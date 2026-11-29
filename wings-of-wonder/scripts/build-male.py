@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parent.parent
 # `--hero rogue` builds the Assassin the same way (ROGUE_FIGHT, third frame 'strike').
 HERO = sys.argv[sys.argv.index('--hero') + 1] if '--hero' in sys.argv else 'male'
 MAGE = HERO == 'mage'
-PREFIX, CONST, LAST = {'male': ('male', 'SABER_FIGHT', 'slash'), 'mage': ('mage', 'CASTER_FIGHT', 'cast'), 'rogue': ('rogue', 'ROGUE_FIGHT', 'strike'), 'summ': ('summ', 'SUMMON_FIGHT', 'cast')}[HERO]
+PREFIX, CONST, LAST = {'male': ('male', 'SABER_FIGHT', 'slash'), 'mage': ('mage', 'CASTER_FIGHT', 'cast'), 'rogue': ('rogue', 'ROGUE_FIGHT', 'strike'), 'summ': ('summ', 'SUMMON_FIGHT', 'cast'), 'pal': ('pal', 'PALADIN_FIGHT', 'smash')}[HERO]
 # Face boxes for heroes whose weapon or spell rises above the head (every look keeps the base framing).
 FACE_BOX = {'mage': (375, 50, 605, 280), 'summ': (365, 60, 595, 290)}.get(HERO)
 SRC, OUT = ROOT / 'scripts/art-source/fitting-control' / PREFIX, ROOT / 'src/assets/generated'
@@ -127,7 +127,7 @@ for lp in sorted((SRC / 'looks').glob('*.webp')):
 # Battle frames of the Saber (image-model paintings of the dressed look facing right): ready stance, wind-up overhead,
 # the slash done. One sheet `male-fight-<dress>` of three 1536 x 1024 rows; FIGHT meta = feet centre x and ground y per
 # frame (the game anchors every frame on his feet), printed for app code (SABER_FIGHT in heroes.js).
-FIGHT = {}
+FIGHT = {}; SHEETS = {}
 for dress in sorted({p.name.split('-')[0] for p in (SRC / 'fight').glob('*-ready.webp')}):
     sheet = Image.new('RGBA', (1536, 3072)); meta = []
     for k, f in enumerate(('ready', 'windup', LAST)):
@@ -136,14 +136,26 @@ for dress in sorted({p.name.split('-')[0] for p in (SRC / 'fight').glob('*-ready
         band = a[max(0, ground - 40):ground + 1]; xs = np.where(band.any(0))[0]
         meta.append([int((xs.min() + xs.max()) / 2), ground, int(ys.min())])
         F = Image.fromarray(clean(np.array(F).astype(np.float32)).astype(np.uint8)); sheet.alpha_composite(F, (0, 1024 * k))
-    # Stored at 0.75 (1152 x 2304): still more than twice the largest on-screen figure, and it keeps the chat artifact
-    # under its 256 MiB total. FIGHT meta stays in 1536 x 1024 row units; saberDraw scales by the sheet's real width.
-    sheet = sheet.resize((1152, 2304), Image.LANCZOS)
-    sheet.save(OUT / f'{PREFIX}-fight-{dress}.webp', quality=92, method=6)
-    print(f'{PREFIX}-fight-{dress}', 'FIGHT', meta); FIGHT[dress] = meta
+    # Stored at 0.75 (1152 x 2304 per look): more than twice the largest on-screen figure. FIGHT meta stays in
+    # 1536 x 1024 row units; saberDraw scales by the sheet's real height.
+    SHEETS[dress] = sheet.resize((1152, 2304), Image.LANCZOS)
+    print(f'{PREFIX} fight {dress}', meta); FIGHT[dress] = meta
+# Two looks per file (`<prefix>-fights-<n>`, 2304 x 2304): the chat artifact allows only 511 files. AT = look -> [file, column].
+AT = {}
+for old in OUT.glob(f'{PREFIX}-fight-*.webp'): old.unlink()
+for old in OUT.glob(f'{PREFIX}-fights-*.webp'): old.unlink()
+ids = sorted(SHEETS)
+for n in range(0, len(ids), 2):
+    pair = ids[n:n + 2]; atlas = Image.new('RGBA', (1152 * len(pair), 2304))
+    for col, d in enumerate(pair): atlas.alpha_composite(SHEETS[d], (1152 * col, 0)); AT[d] = [n // 2, col]
+    atlas.save(OUT / f'{PREFIX}-fights-{n // 2}.webp', quality=92, method=6)
+    print(f'{PREFIX}-fights-{n // 2}', pair)
 
-# Write the anchors into heroes.js (SABER_FIGHT).
+# Write the anchors and the atlas places into heroes.js (e.g. SABER_FIGHT, SABER_FIGHT_AT).
 import json, re
 H = ROOT / 'src/heroes.js'; t = H.read_text()
-t = re.sub(r'const ' + CONST + r' = \{[^\n]*\};', 'const ' + CONST + ' = ' + json.dumps(FIGHT, separators=(', ', ': ')).replace('"', '') + ';', t)
+js = lambda o: json.dumps(o, separators=(', ', ': ')).replace('"', '')
+t = re.sub(r'const ' + CONST + r' = \{[^\n]*\};', 'const ' + CONST + ' = ' + js(FIGHT) + ';', t)
+line = 'const ' + CONST + '_AT = ' + js(AT) + ';'
+t = re.sub(r'const ' + CONST + r'_AT = \{[^\n]*\};', line, t) if ('const ' + CONST + '_AT = ') in t else t.replace('const ' + CONST + ' = ', line + '\nconst ' + CONST + ' = ', 1)
 H.write_text(t)

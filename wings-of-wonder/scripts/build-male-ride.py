@@ -27,9 +27,21 @@ def big(m, area):
         if c.sum() >= area: out |= c
         work.paste(0, mask=Image.fromarray((c * 255).astype(np.uint8)))
     return out
+# Every rider / empty mount is first kept as its own picture in a build cache (untracked), then packed into atlases of
+# 4 x 2 cells of 1024 x 936 (`<prefix>-riders-<n>`, `male-mounts-<n>`): the chat artifact allows only 511 files.
+CACHE = ROOT / 'scripts/.build-cache/ride'; CACHE.mkdir(parents=True, exist_ok=True)
 def save(name, a):
     a = a.copy(); a[a[..., 3] == 0, :3] = 0
-    Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).crop((0, TOP, 1024, BOTTOM)).save(OUT / f'{name}.webp', quality=93, method=6)
+    Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).crop((0, TOP, 1024, BOTTOM)).save(CACHE / f'{name}.png')
+def atlas(names, base):
+    at = {}
+    for old in OUT.glob(base + '-*.webp'): old.unlink()
+    for n in range(0, len(names), 8):
+        group = names[n:n + 8]; sheet = Image.new('RGBA', (1024 * min(4, len(group)), 936 * ((len(group) + 3) // 4)))
+        for i, (key, file) in enumerate(group):
+            sheet.alpha_composite(Image.open(file).convert('RGBA'), (1024 * (i % 4), 936 * (i // 4))); at[key] = [n // 8, i]
+        sheet.save(OUT / f'{base}-{n // 8}.webp', quality=93, method=6); print(base, n // 8, [k for k, _ in group])
+    return at
 comp = lambda a: a[..., :3] * (a[..., 3:4] / 255) + 128 * (1 - a[..., 3:4] / 255)
 # `--hero mage`: the Caster's riders (art-source/fitting-control/mage/ride/<look>.webp -> mage-ride-<look>), measured against
 # the same empty tabby; the empty mounts are shared (male-mount-<mount>).
@@ -37,13 +49,15 @@ HERO = sys.argv[sys.argv.index('--hero') + 1] if '--hero' in sys.argv else None 
 MAGE = bool(HERO)
 args = [a for a in sys.argv[1:] if a not in ('--hero', HERO)]
 only = set(args); want = lambda n: not only or n in only
+# Without names only items missing from the cache (or older than their source) are built.
+fresh = lambda name, src: not only and (CACHE / f'{name}.png').exists() and (CACHE / f'{name}.png').stat().st_mtime >= src.stat().st_mtime
 E = arr(SRC / 'empty-silver-tabby.webp')
 RIDERS, PREFIX = (ROOT / 'scripts/art-source/fitting-control' / HERO / 'ride', HERO) if HERO else (SRC, 'male')
 for p in ([] if MAGE else sorted(SRC.glob('empty-*.webp'))):
     k = p.stem[6:]
-    if want(k): save('male-mount-' + k, arr(p)); print('mount', k)
+    if want(k) and not fresh('male-mount-' + k, p): save('male-mount-' + k, arr(p)); print('mount', k)
 for p in sorted(RIDERS.glob('*.webp')):
-    if p.stem.startswith('empty-') or not want(p.stem): continue
+    if p.stem.startswith('empty-') or not want(p.stem) or fresh(PREFIX + '-ride-' + p.stem, p): continue
     P = arr(p); d = np.maximum(np.abs(comp(P) - comp(E)).max(-1), np.where(E[..., 3] < 40, P[..., 3] - E[..., 3], 0))   # alpha too: a silver blade over the empty background is close to grey
     yy, xx = np.mgrid[0:1024, 0:1024]; HEAD = (xx >= 690) & (yy <= 520) & (E[..., 3] > 40)   # only where the cat is: a long blade over empty sky stays   # the tabby's head: the model redraws it a little; the rider never reaches it
     d = np.where(HEAD, 0, d)
@@ -54,3 +68,16 @@ for p in sorted(RIDERS.glob('*.webp')):
     soft = np.array(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(.8))).astype(np.float32) / 255
     out = P.copy(); out[..., 3] = P[..., 3] * soft; out[..., 3] = np.where(out[..., 3] < 16, 0, out[..., 3])
     save(PREFIX + '-ride-' + p.stem, out); print('rider', p.stem, int(m.sum()))
+
+# Atlases from the whole cache (also items built in earlier runs), and their places in heroes.js (RIDE_AT.<prefix>).
+import json, re
+def write_at(key, at):
+    H = ROOT / 'src/heroes.js'; t = H.read_text()
+    line = 'RIDE_AT.' + key + ' = ' + json.dumps(at, separators=(', ', ': ')) + ';'   # keys keep quotes: mount ids have dashes
+    t = re.sub(r'RIDE_AT\.' + key + r' = \{[^\n]*\};', line, t) if ('RIDE_AT.' + key + ' = ') in t else t.replace('const RIDE_AT = {};', 'const RIDE_AT = {};\n' + line, 1)
+    H.write_text(t)
+riders = sorted((f.stem[len(PREFIX) + 6:], f) for f in CACHE.glob(PREFIX + '-ride-*.png'))
+write_at(PREFIX, atlas(riders, PREFIX + '-riders'))
+if not HERO:
+    mounts = sorted((f.stem[11:], f) for f in CACHE.glob('male-mount-*.png'))
+    write_at('mounts', atlas(mounts, 'male-mounts'))
