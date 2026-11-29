@@ -133,3 +133,47 @@ async function heroDbInit(db, id) {
 
 // The Saber's look (first slice): his painted default look and face stand in wherever the hero is shown standing.
 function heroSaber() { return typeof S !== 'undefined' && S?.hero?.cls === 'saber'; }
+
+// SABER_FIGHT: the Saber in battles (user 2026-11-29: "start one by one": sword fights first). Three painted frames per
+// outfit in `male-fight-<dress>` (build-male.py: rows ready / wind-up / slash, 1536 x 1024 each; meta = feet centre x,
+// ground y, top y). A hit (the moment `heroShotAt` is set, when the archer would loose an arrow) plays wind-up, then the
+// slash with a bright arc; between blows he holds the ready stance while fighting, outside a fight he stands as painted.
+// His blows fly as a crescent of sword light instead of an arrow (`drawSwordWave`, used by drawGoldenArrow).
+const SABER_FIGHT = { ranger: [[522, 1014, 11], [906, 1018, 6], [488, 991, 72]] };
+const SABER_WIND = .12, SABER_SLASH = .34, SABER_HOLD = 1.6, SABER_BODY = .92;   // seconds; body height in a stance vs standing
+function saberDraw(c, g, x, floor, width, height) {
+  const scale = Math.min(width / 450, height / 740), h = 740 * scale;
+  const age = (g.clock || 0) - (g.heroShotAt ?? -100), fight = age >= 0 && age < SABER_HOLD;
+  const facing = g.crawl?.enemy && g.crawl?.hero ? (g.crawl.enemy.x < g.crawl.hero.x ? -1 : 1) : 1;
+  const moving = !!g.crawl?.hero && Math.hypot(g.crawl.hero.tx - g.crawl.hero.x, g.crawl.hero.ty - g.crawl.hero.y) > 2;
+  const sheet = artBitmap('male-fight-ranger');
+  c.save(); c.translate(x, floor);
+  if (!fight || !sheet?.complete || !sheet.naturalWidth) {
+    const im = artBitmap('male-look-ranger');
+    if (im?.complete && im.naturalWidth) {
+      const H = h * 1.02, W = H * im.naturalWidth / im.naturalHeight, lift = moving && motionAllowed() ? Math.abs(Math.sin((g.clock || 0) * 9)) * 3 : 0;
+      if (moving && g.crawl.hero.tx < g.crawl.hero.x) c.scale(-1, 1);
+      c.drawImage(im, -W / 2, -H - lift, W, H);
+    }
+    c.restore(); return true;
+  }
+  const f = age < SABER_WIND ? 1 : age < SABER_SLASH ? 2 : 0, [fx, gy, ty] = SABER_FIGHT.ranger[f], body = SABER_FIGHT.ranger[0][1] - SABER_FIGHT.ranger[0][2];
+  const k = h * SABER_BODY / body, lunge = f === 2 ? Math.sin(Math.min(1, (age - SABER_WIND) / (SABER_SLASH - SABER_WIND)) * Math.PI) * 14 * scale : 0;
+  c.scale(facing, 1);
+  c.drawImage(sheet, 0, 1024 * f, 1536, 1024, -fx * k + lunge, -gy * k, 1536 * k, 1024 * k);
+  if (f === 2 && motionAllowed()) {   // the slash: a bright arc where the blade passed
+    const p = (age - SABER_WIND) / (SABER_SLASH - SABER_WIND), r = h * .5, cx = 40 * scale, cy = -h * .5;
+    c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 1 - p; c.lineCap = 'round';
+    for (const [w, col] of [[18, '#7fd4ff66'], [8, '#d6f3ffcc'], [3, '#ffffff']]) { c.strokeStyle = col; c.lineWidth = w * scale; c.beginPath(); c.arc(cx, cy, r, -Math.PI * .55, Math.PI * .35 * (.4 + p)); c.stroke(); }
+    c.restore();
+  }
+  c.restore(); return true;
+}
+function drawSwordWave(c, x, y, width, angle) {
+  const r = width * .42;
+  c.save(); c.translate(x, y); c.rotate(angle); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
+  const glow = c.createRadialGradient(0, 0, 0, 0, 0, r * 1.4); glow.addColorStop(0, '#bfeaff88'); glow.addColorStop(1, '#4aa8ff00');
+  c.fillStyle = glow; c.beginPath(); c.arc(0, 0, r * 1.4, 0, 7); c.fill();
+  for (const [w, col] of [[r * .55, '#5ab8ff55'], [r * .26, '#bfe8ffcc'], [r * .1, '#ffffff']]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.arc(-r * .55, 0, r, -1.05, 1.05); c.stroke(); }
+  c.restore(); return true;
+}

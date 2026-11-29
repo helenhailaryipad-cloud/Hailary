@@ -69,8 +69,8 @@ function drawAimedRanger(c,image,rect,w,h){
 // Shooting pose in fights: seconds it stays after a shot, the string's snap after a release, until the next arrow is nocked.
 const REINA_AIM_HOLD=1.4,REINA_SNAP=.09,REINA_RELOAD=.22,REINA_FLASH=.16,REINA_SPARKS=10;
 // Where her arrows leave the bow for a figure drawn by drawReina(c,g,x,floor,width,height): the grip of the shooting pose.
-function reinaBowPoint(x,floor,width,height){const k=Math.min(width/450,height/740),geo=typeof registeredShootBitmap==='function'?registeredShootBitmap()?.geom:null,[fx,fy]=geo?[geo.gx+12,geo.gy]:[420,330];return [x-250*k+fx*k,floor-740*k-40*k+fy*k]}
-function drawReina(c,g,x,floor,width,height){const pose=reinaFrame(g),costume=equippedRanger(),aim=pose.shooting&&g.crawl?.enemy&&motionAllowed()?dungeonBowAim(g):null;
+function reinaBowPoint(x,floor,width,height){if(typeof heroSaber==='function'&&heroSaber()){const k=Math.min(width/450,height/740);return [x+150*k,floor-420*k]}const k=Math.min(width/450,height/740),geo=typeof registeredShootBitmap==='function'?registeredShootBitmap()?.geom:null,[fx,fy]=geo?[geo.gx+12,geo.gy]:[420,330];return [x-250*k+fx*k,floor-740*k-40*k+fy*k]}
+function drawReina(c,g,x,floor,width,height){if(typeof heroSaber==='function'&&heroSaber())return saberDraw(c,g,x,floor,width,height);const pose=reinaFrame(g),costume=equippedRanger(),aim=pose.shooting&&g.crawl?.enemy&&motionAllowed()?dungeonBowAim(g):null;
  const registered=typeof registeredCombatBitmap==='function'?registeredCombatBitmap():null;
  if(registered){
   // One complete silhouette: do not warp or cut its head/arm to animate a shot.
@@ -122,7 +122,7 @@ function drawReina(c,g,x,floor,width,height){const pose=reinaFrame(g),costume=eq
  }
  if(!motionAllowed()||(!pose.moving&&!pose.shooting)){if(!g.spriteIdle&&!g.crawl)return drawArtSprite(c,'reina',x,floor,width,height);pose.id='reina-shoot';pose.frame=0;}if(g.crawl&&!pose.moving&&motionAllowed())pose.frame=3;const im=artBitmap(pose.id),m=globalThis.WonderArtMeta?.[pose.id],rect=m?.frames?.[pose.frame];if(!im?.complete||!im.naturalWidth||!rect)return drawArtSprite(c,'reina',x,floor,width,height);const box=g.crawl?dungeonReinaBox(pose,rect,width,height):reinaSpriteBox(rect,width,height,m.maxFrameHeight);c.save();c.translate(x,floor);if(aim)c.scale(aim.facing,1);else if(pose.moving&&g.crawl.hero.tx<x)c.scale(-1,1);if(aim)drawAimedRanger(c,im,rect,box.w,box.h);else c.drawImage(im,...rect,-box.w/2,-box.h,box.w,box.h);c.restore();return true;}
 function drawMotionSprite(c,id,row,x,floor,width,height,clock=0,cols=4,rows=3){const im=artBitmap(id);if(!im?.complete||!im.naturalWidth)return false;const frame=motionAllowed()?Math.floor(clock*7)%cols:0,sw=im.naturalWidth/cols,sh=im.naturalHeight/rows,scale=Math.min(width/sw,height/sh),w=sw*scale,h=sh*scale;c.drawImage(im,frame*sw,row*sh,sw,sh,x-w/2,floor-h,w,h);return true;}
-function drawGoldenArrow(c,x,y,width,angle){
+function drawGoldenArrow(c,x,y,width,angle){if(typeof heroSaber==='function'&&heroSaber())return drawSwordWave(c,x,y,width*1.25,angle);
  c.save();
  c.translate(x,y);
  c.rotate(angle);
