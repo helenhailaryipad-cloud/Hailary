@@ -1973,6 +1973,7 @@ a name with a dice, then a list of up to three characters (face, name, level), t
   model redraws it). `mountedLookPath` returns `#saberride-<look>~<mount>` for him; `saberRideLoad` (called from the
   app.js image load handler) draws mount + rider. Fashion has Outfits / Mounts tabs for him (`saberTab`, `saberRide`).
   If a new riding painting leaks fur or saddle, repaint it (pick the try whose cat differs least from the empty tabby).
-  Chat preview packs `male-mount-` / `male-ride-` into pack-maleride.js.
+  Chat preview packs `male-mount-` / `male-ride-` into pack-maleride.js, `male-fight-[a-k]*` / the rest into pack-malefight1 / 2
+  (16 MB a file). The preview is at 510 of 511 files: more male looks fit into these packs, not new files.
 - Fixed on the way: `MatDun.stars` reset the day when read (it called `state` without `now`), so a raid on a past
   date lost its attempts; stars are now read without a day reset.
