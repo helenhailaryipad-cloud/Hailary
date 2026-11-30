@@ -276,7 +276,7 @@ standings();setInterval(standings,1000);
 // ---- anglers on the shore ----
 const art=id=>{try{if(parent!==window&&typeof parent.artPath==='function')return parent.artPath(id)}catch{}return 'assets/generated/'+id+'.webp'};
 const ROD={reina:[.998,.002],folk:[[.995,.057],[.996,.003],[.96,.06]]},FOLK_SPOT=[[47,.95],[62,1],[76,.9]];
-el('reinaAngler').src=art('comp-fish-reina');el('exitFishing').style.backgroundImage='url("'+art('ui-back')+'")';el('exitFishing').setAttribute('aria-label','Back to the main menu');el('lake').style.backgroundImage='url("'+art('comp-fish-water')+'")';
+const anglerArt=(()=>{try{const h=parent!==window&&typeof parent.heroPainted==='function'&&parent.heroPainted();return h?'comp-fish-'+h.art:'comp-fish-reina'}catch{return 'comp-fish-reina'}})();el('reinaAngler').src=art(anglerArt);el('exitFishing').style.backgroundImage='url("'+art('ui-back')+'")';el('exitFishing').setAttribute('aria-label','Back to the main menu');el('lake').style.backgroundImage='url("'+art('comp-fish-water')+'")';
 el('folkRow').innerHTML=anglers.slice(0,3).map((n,i)=>`<div class="folk" id="folk${i}" style="left:${FOLK_SPOT[i][0]}%;height:${30*FOLK_SPOT[i][1]}%"><b>${n} <small>AI</small></b><img src="${art('comp-fish-folk-'+(i+1))}" alt=""><svg class="fl" aria-hidden="true"><path fill="none" stroke="#fff4cdaa" stroke-width="1"/></svg><i></i></div>`).join('');
 function drawLine(){
  const L=el('lagoon').getBoundingClientRect(),R=el('reinaAngler').getBoundingClientRect(),F=el('float').getBoundingClientRect();if(!L.width||!R.width)return;

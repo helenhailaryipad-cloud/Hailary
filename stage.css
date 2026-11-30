@@ -12608,3 +12608,4 @@ body[data-screen=fashion]:has(.sw-room) #stage>#main{inset:0!important;width:100
 .vw-nav .vw-nico{filter:drop-shadow(0 2px 2px #8a3a5a44)}
 .vw-nav button.on small{color:#c0631a!important}
 #stage #main .vw-nav button.on .vw-nico{filter:drop-shadow(0 0 6px #ffd36a)}
+.vw-photo img{filter:saturate(.72) brightness(1.05)}
