@@ -18,6 +18,9 @@ def save(name, im, h):
     im = im.resize((round(im.width*h/im.height), h), Image.Resampling.LANCZOS)
     im.save(OUT/(name+'.webp'), quality=88, method=6); im.save(HOST/(name+'.avif'), quality=40); print(name, im.size, tip(im))
 save('comp-fish-reina', trim(Image.open(SRC/'reina.png')), 520)
+# Every painted class on the same bench (2026-11-30, image model: reina.png pose + the class look).
+for art in ('male', 'rogue', 'pal', 'mage', 'summ'):
+    save('comp-fish-'+art, trim(Image.open(SRC/'heroes'/(art+'.webp'))), 520)
 def grow(seed, m):  # the opaque region joined to the seed (8-neighbours)
     r = seed.copy()
     while True:

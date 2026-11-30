@@ -688,7 +688,7 @@ the round back button. Tab in `vowTab`; the room's class is `vw-tab-<tab>` (do n
   bond starts at 0; optional `S.vow.moved`), Bond Gift (`vowShopPop`, `vowBuyPop`) and Bond Reward (`vowRewards`), all
   `.vp` cards (`vpHead`, `vpPair`). The old full-page Bond and Shop views are gone (`vowGo('bond'|'shop')` opens the pop-up).
 - Softer (2026-11-30, user: "too red"): a light, less saturated veil over the art (`.vw-room::before`, backdrop
-  saturate .55) and a light blossom-glass bottom bar with plum labels (CSS "Blossom Vow, softer" at the end of `stage.css`).
+  saturate .55), the Oath Witness photo less saturated, and a light blossom-glass bottom bar with plum labels (CSS "Blossom Vow, softer" at the end of `stage.css`).
 - Not done: a real parade with other couples, blessings / wishes in the venue, the reference's outfit
   and weapon-skin rank prizes (rewards are gifts, crystals and bag items), Nearby / Cross-Server players (nobody there).
   All numbers are placeholders.
@@ -1945,7 +1945,8 @@ a name with a dice, then a list of up to three characters (face, name, level), t
   slots in a row on top); CSS "Captions never over the hero" at the end of `stage.css`.
 - Every class everywhere (2026-11-30): `reinaLookPath(false)` with no other arguments, `portrait('reina')` and the
   Jungle Trek runner use the painted look / face of a painted hero; texts say `S.name` (Totem Arena, Totem War, Realms
-  log, Top-up news, craft card). Still Reina only: Fishing pier painting, Jungle Trek cover, Supreme Set figures,
+  log, Top-up news, craft card). Fishing pier: `comp-fish-<art>` per painted class (image model, reina.png pose +
+  the class look, `art-source/fishing/heroes/`, `build-fishing-anglers.py`; same rod tip). Still Reina only: Jungle Trek cover, Supreme Set figures,
   Blossom Vow only in the main carpet art. Blossom Vow partner = the other sex (`vowPartnerSex`, `vowMate`: AI women
   Nyra / Briar / Wren / Juno / Lumi for a male class), and Oath Witness shows `vow-couple-<art>` (image model: the hero
   with an original partner, `art-source/vow/couples/`, `build-vow-art.py`; chat preview packs them in pack-minis).
