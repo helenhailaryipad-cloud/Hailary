@@ -2390,10 +2390,19 @@ function frameArt(setId,face=true,cls=''){frameArtVars();const g=WonderGear;let 
 function bubbleAt(id){const g=WonderGear;let n=g.supremeSets.findIndex(x=>x.id===id);if(n<0)n=g.supremeSets.length+g.chatBubbles.findIndex(x=>x.id===id);return n<0?'':(n%4)/3*100+'% '+Math.floor(n/4)/(FRAME_ROWS-1)*100+'%'}
 function bubbleVars(){const root=document.documentElement;if(!root?.style?.setProperty||root.style.getPropertyValue('--avb'))return;root.style.setProperty('--avb','url("'+artPath('comp-chat-bubbles')+'")')}
 function bubbleArt(id,text=''){bubbleVars();return '<span class="pb" style="background-position:'+bubbleAt(id)+'"><i>'+text+'</i></span>'}
+// Supreme Sets for the painted classes (2026-11-30, user: "draw them their own sets"): each set is one painted look of the
+// class (`sup<set>` in its looks list, heroes.js; art in the chat asset store). Figures, head close-ups and the weapon
+// piece show that look; Wear set puts it on.
+function supPainted(){return typeof heroPainted==='function'&&heroPainted()}
+function supLookPath(set,...rest){const h=supPainted();return h?artPath(h.art+'-look-sup'+set.id):registeredLookPath(set.dress,set.hair,...rest)}
+function supHeadPath(set){const h=supPainted();return h?artPath(h.art+'-face-sup'+set.id):registeredLookPath(set.dress,set.hair,0,'','')}
+function supSetName(set){const h=supPainted(),l=h&&h.looks.find(x=>x.sup===set.id);return l?l.name:set.name}
+function supHeadCls(){return supPainted()?' pface':''}
+function supWeaponPath(set){const h=supPainted();return h?artPath(h.art+'-look-sup'+set.id):artPath('weapon-style-'+set.bow)}
 function supPieceArt(set,piece,big=false){
- if(piece==='outfit')return '<img src="'+artPath('fit-icon-'+set.dress)+'" alt="">';
- if(piece==='hair')return '<img src="'+artPath('fit-icon-hair-'+set.hair)+'" alt="">';
- if(piece==='weapon')return '<img src="'+artPath('weapon-style-'+set.bow)+'" alt="">';
+ if(piece==='outfit')return '<img src="'+(supPainted()?supHeadPath(set):artPath('fit-icon-'+set.dress))+'" alt="">';
+ if(piece==='hair')return '<img src="'+(supPainted()?supHeadPath(set):artPath('fit-icon-hair-'+set.hair))+'" alt="">';
+ if(piece==='weapon')return '<img src="'+supWeaponPath(set)+'" alt="">';
  if(piece==='wings')return '<img src="'+artPath(set.wings)+'" alt="">';
  if(piece==='bubble')return bubbleArt(set.id,big?'Hello!':'');
  return frameArt(set.id,true);
@@ -2413,40 +2422,41 @@ const supStarRow=(n,max)=>'<span class="sup-pstars">'+'★'.repeat(n)+'<i>'+'★
 function supremeInfo(setId,piece){
  const r=WonderGear,set=supSet(setId),p=r.supremePieces.find(x=>x.id===piece),stars=r.supremePieceStars(S,setId,piece),own=r.supremeCopies(S,setId,piece);
  const sale=r.supremeSale(),onSale=sale.set.id===setId;
- popup(`<div class="sup-info"><div class="sup-info-art" style="--hue:${set.hue}">${piece==='outfit'||piece==='wings'?`<img class="sup-figure" src="${registeredLookPath(set.dress,set.hair,0,piece==='wings'?set.wings:'','')}" alt="">`:piece==='hair'?`<span class="sup-head"><img src="${registeredLookPath(set.dress,set.hair,0,'','')}" alt=""></span>`:piece==='weapon'?`<img class="sup-weapon" src="${artPath('weapon-style-'+set.bow)}" alt="">`:supPieceArt(set,piece,true)}<b class="sup-cp">⚔ ${fmt(supremeCp(setId,piece))}</b></div>
- <div class="sup-info-head">${supTile(set,piece)}<div><h2>${set.name} (${p.name})</h2><small>${supStarRow(stars,r.supremeRules.pieceStars)}</small><small>Usage Level: <i>Unlimited</i></small><small>Type: <i>Fashion Materials</i></small></div></div>
- <div class="sup-info-body"><p>${own?'Activated · '+own+(own>1?' copies':' copy'):'Use to activate Fashion Materials'} <b>${set.name} (${p.name})</b><br>Activated CP: <i>+${fmt(supremeCp(setId,piece))}</i></p>
+ popup(`<div class="sup-info"><div class="sup-info-art" style="--hue:${set.hue}">${piece==='outfit'||piece==='wings'?`<img class="sup-figure" src="${supLookPath(set,0,piece==='wings'?set.wings:'','')}" alt="">`:piece==='hair'?`<span class="sup-head${supHeadCls()}"><img src="${supHeadPath(set)}" alt=""></span>`:piece==='weapon'?`<img class="sup-weapon" src="${supWeaponPath(set)}" alt="">`:supPieceArt(set,piece,true)}<b class="sup-cp">⚔ ${fmt(supremeCp(setId,piece))}</b></div>
+ <div class="sup-info-head">${supTile(set,piece)}<div><h2>${supSetName(set)} (${p.name})</h2><small>${supStarRow(stars,r.supremeRules.pieceStars)}</small><small>Usage Level: <i>Unlimited</i></small><small>Type: <i>Fashion Materials</i></small></div></div>
+ <div class="sup-info-body"><p>${own?'Activated · '+own+(own>1?' copies':' copy'):'Use to activate Fashion Materials'} <b>${supSetName(set)} (${p.name})</b><br>Activated CP: <i>+${fmt(supremeCp(setId,piece))}</i></p>
  <h3>◆ Activation Stats</h3><ul>${supremeStatLines(r.supremePieceStats(setId,piece,stars))}</ul>
- <h3>◆ ${set.name} (${r.supremeCount(S,setId)}/${r.supremePieceIds.length})</h3><p class="sup-setline"><span>[${r.supremePieceIds.length} Pieces]</span> ${supremeSetBonusText()}</p>
+ <h3>◆ ${supSetName(set)} (${r.supremeCount(S,setId)}/${r.supremePieceIds.length})</h3><p class="sup-setline"><span>[${r.supremePieceIds.length} Pieces]</span> ${supremeSetBonusText()}</p>
  <p class="sup-where">${onSale?'On sale now in the Fashion Elite Sale · buy as many as you like (spare copies add stars).':'Comes back in a later Fashion Elite Sale.'}</p></div></div>`);
 }
 function eliteBuy(piece){
  const r=WonderGear,got=r.supremeBuy(S,piece);
  if(!got){toast((S.scales||0)<r.supremeRules.price?'Not enough prisms.':'Sold out for this sale.');return}
  save();eliteStore();bagArtVars();
- popup(`<h2>You received</h2><div class="bag-gains"><span class="bag-gain" style="--rarity:${got.set.hue}">${supPieceArt(got.set,piece)}<b>×1</b><small>${got.set.name} (${r.supremePieces.find(x=>x.id===piece).name})</small></span><span class="bag-gain" style="--rarity:#ffcf5a">${uiIcon('gold')}<b>+${got.gold}</b><small>Gold</small></span></div><p>${got.first?'Activated! The piece now strengthens Reina'+(piece==='outfit'||piece==='hair'||piece==='weapon'?' and is in your wardrobe.':'.'):'A spare copy: the set gains a star.'}</p>`);
+ popup(`<h2>You received</h2><div class="bag-gains"><span class="bag-gain" style="--rarity:${got.set.hue}">${supPieceArt(got.set,piece)}<b>×1</b><small>${supSetName(got.set)} (${r.supremePieces.find(x=>x.id===piece).name})</small></span><span class="bag-gain" style="--rarity:#ffcf5a">${uiIcon('gold')}<b>+${got.gold}</b><small>Gold</small></span></div><p>${got.first?'Activated! The piece now strengthens Reina'+(piece==='outfit'||piece==='hair'||piece==='weapon'?' and is in your wardrobe.':'.'):'A spare copy: the set gains a star.'}</p>`);
 }
 function eliteStore(){
  const r=WonderGear,R=r.supremeRules,sale=r.supremeSale(),set=sale.set,v=r.supremeState(S);
  const left=Math.max(0,sale.end-Date.now()),d=Math.floor(left/864e5),h=Math.floor(left%864e5/36e5),m=Math.floor(left%36e5/6e4);
  const packs=r.supremePieces.filter(p=>p.tab===eliteTab);
- const figure=piece=>piece==='weapon'?`<div class="el-bow"><img src="${artPath('weapon-style-'+set.bow)}" alt="${set.name} bow"></div>`
-  :piece==='wings'?`<div class="el-wings"><img src="${artPath(set.wings)}" alt="${set.name} wings"></div>`
-  :piece==='hair'?`<div class="el-head"><img src="${registeredLookPath(set.dress,set.hair,0,'','')}" alt="${set.name} hairstyle"></div>`
-  :piece==='bubble'||piece==='frame'?`<div class="el-deco">${supPieceArt(set,piece,true)}</div>`:`<img class="el-fig" src="${registeredLookPath(set.dress,set.hair,piece==='outfit'?set.bow:0,piece==='outfit'?set.wings:'','')}" alt="${set.name}">`;
+ const figure=piece=>piece==='weapon'?`<div class="el-bow"><img src="${supWeaponPath(set)}" alt="${supSetName(set)} bow"></div>`
+  :piece==='wings'?`<div class="el-wings"><img src="${artPath(set.wings)}" alt="${supSetName(set)} wings"></div>`
+  :piece==='hair'?`<div class="el-head${supHeadCls()}"><img src="${supHeadPath(set)}" alt="${supSetName(set)} hairstyle"></div>`
+  :piece==='bubble'||piece==='frame'?`<div class="el-deco">${supPieceArt(set,piece,true)}</div>`:`<img class="el-fig" src="${supLookPath(set,piece==='outfit'?set.bow:0,piece==='outfit'?set.wings:'','')}" alt="${supSetName(set)}">`;
  const card=p=>{const out=false;
-  return `<div class="el-col">${figure(p.id)}<div class="el-tag"><b>UR</b><span>Exclusive<br>${set.name}</span></div><div class="el-cp">⚔ ${fmt(supremeCp(set.id,p.id))}</div>
+  return `<div class="el-col">${figure(p.id)}<div class="el-tag"><b>UR</b><span>Exclusive<br>${supSetName(set)}</span></div><div class="el-cp">⚔ ${fmt(supremeCp(set.id,p.id))}</div>
   <div class="el-card"><h3>${p.pack}</h3><div class="el-items">${supTile(set,p.id,'<em>1</em>')}<span class="sup-tile gold">${denPlain}${uiIcon('gold')}<em>${R.gold}</em></span></div>
   <p class="el-old">Original price: <s>${fmt(R.oldPrice)} prisms</s> <i class="el-off">-67%</i></p><button class="den-gold el-buy" ${out?'disabled':''} onclick="eliteBuy('${p.id}')">${denPlain}${out?'Sold out':uiIcon('crystals')+' '+R.price}</button></div></div>`};
  $('#main').innerHTML=`<section class="elite-sale el-t${eliteTab}">
   <div class="el-top">${sumChip(uiIcon('gold'),S.gold,'Gold')}${sumChip(uiIcon('crystals'),S.scales||0,'Prisms')}</div>
-  <h1 class="el-title">Fashion Elite Sale</h1><p class="el-time">${set.name} · Remaining Time for Direct Purchase: <b>${d}d ${String(h).padStart(2,'0')}h ${String(m).padStart(2,'0')}m</b></p>
+  <h1 class="el-title">Fashion Elite Sale</h1><p class="el-time">${supSetName(set)} · Remaining Time for Direct Purchase: <b>${d}d ${String(h).padStart(2,'0')}h ${String(m).padStart(2,'0')}m</b></p>
   <div class="el-cols n${packs.length}">${packs.map(card).join('')}</div>
   <div class="satchel-nav well-nav el-nav"><button data-back aria-label="Back to city" onclick="go('home')">‹</button>${['Outfit Pack','Weapon Pack','Chat Bubble Pack'].map((t,i)=>`<button ${i===eliteTab?'aria-current="page"':''} onclick="eliteTab=${i};eliteStore()">${denPlain}${t}</button>`).join('')}<button onclick="supremePick='${set.id}';go('citySupreme')">${denPlain}Supreme Set</button></div></section>`;
 }
 function supremeWearSet(setId){
  const r=WonderGear,set=supSet(setId),has=p=>r.supremeCopies(S,setId,p)>0;let worn=0;
- if(has('outfit')&&ownsOutfit(set.dress)){wearOutfit('reina',set.dress,false);worn++}
+ if(supPainted()){if(has('outfit')||has('hair')||has('weapon')){S.hero.look='sup'+setId;worn++}}
+ else if(has('outfit')&&ownsOutfit(set.dress)){wearOutfit('reina',set.dress,false);worn++}
  S.atelier??={owned:[]};const legacy=S.reinaFashion??={equipped:0,owned:0};
  if(has('hair')){S.atelier.hair=set.hair;legacy.equipped&=~1;S.reinaLayers={...registeredLook(),hair:fittedHairId(set.hair)};worn++}
  if(has('weapon')){S.atelier.weapon=set.bow;legacy.equipped&=~4;worn++}
@@ -2456,9 +2466,9 @@ function supremeWearSet(setId){
  save();citySupreme();toast(set.name+': '+worn+' piece'+(worn>1?'s':'')+' worn.');
 }
 function supremeStarsPop(setId){const r=WonderGear,set=supSet(setId),st=r.supremeStars(S,setId);
- popup(`<h2>Activate Stat · ${set.name}</h2><p>The first copy of a piece activates it. Every further copy you buy raises that piece one tier (T1 to T${r.supremeRules.pieceStars}); each tier adds the piece's full stats once more, so 4 copies (T3) give 4 times the stats. Tap a piece in the set room to see the next tier.</p><p class="sup-stars">${'★'.repeat(st)}<span>${'★'.repeat(r.supremeRules.maxStars-st)}</span></p><div class="gld-board">${r.supremePieces.map(p=>`<div><b>${r.supremeCopies(S,setId,p.id)}</b><span>${p.name}</span><em>${r.supremeCopies(S,setId,p.id)>1?'+'+(r.supremeCopies(S,setId,p.id)-1)+'★':''}</em></div>`).join('')}</div>`)}
+ popup(`<h2>Activate Stat · ${supSetName(set)}</h2><p>The first copy of a piece activates it. Every further copy you buy raises that piece one tier (T1 to T${r.supremeRules.pieceStars}); each tier adds the piece's full stats once more, so 4 copies (T3) give 4 times the stats. Tap a piece in the set room to see the next tier.</p><p class="sup-stars">${'★'.repeat(st)}<span>${'★'.repeat(r.supremeRules.maxStars-st)}</span></p><div class="gld-board">${r.supremePieces.map(p=>`<div><b>${r.supremeCopies(S,setId,p.id)}</b><span>${p.name}</span><em>${r.supremeCopies(S,setId,p.id)>1?'+'+(r.supremeCopies(S,setId,p.id)-1)+'★':''}</em></div>`).join('')}</div>`)}
 function supremeFullPop(setId){const r=WonderGear,set=supSet(setId),st=r.supremeStars(S,setId);
- popup(`<h2>Full Set Preview · ${set.name}</h2><div class="sup-full">${r.supremePieces.map(p=>`<div>${supTile(set,p.id)}<div><b>${p.name}</b><ul>${supremeStatLines(r.supremePieceStats(setId,p.id,r.supremePieceStars(S,setId,p.id)))}</ul></div></div>`).join('')}</div><p class="sup-setline"><span>[${r.supremePieceIds.length} Pieces]</span> ${supremeSetBonusText()}</p>`)}
+ popup(`<h2>Full Set Preview · ${supSetName(set)}</h2><div class="sup-full">${r.supremePieces.map(p=>`<div>${supTile(set,p.id)}<div><b>${p.name}</b><ul>${supremeStatLines(r.supremePieceStats(setId,p.id,r.supremePieceStars(S,setId,p.id)))}</ul></div></div>`).join('')}</div><p class="sup-setline"><span>[${r.supremePieceIds.length} Pieces]</span> ${supremeSetBonusText()}</p>`)}
 function supremeSetBonusText(){return Object.entries(WonderGear.supremeRules.setBonus).map(([k,n])=>(WonderGear.labels[k]||k)+' +'+n+(WonderGear.percentKeys.has(k)?'%':'')).join(', ')}
 // The panel of one piece: its stats now and after the next star, the copies owned, and how to get the next one.
 function supremePiecePanel(set,p,st){
@@ -2484,13 +2494,13 @@ function citySupreme(){
  const rows=['defense','penetration','health','attack'].map(k=>`<div><span>${r.labels[k]==='Armor Piercing'?'ARP':r.labels[k]}</span><b>${fmt(total[k]||0)}</b></div>`).join('')+Object.entries(total).filter(([k])=>r.percentKeys.has(k)).map(([k,x])=>`<div><span>Fashion ${(r.labels[k]||k).replace(' Bonus','')}</span><b>${x}%</b></div>`).join('');
  $('#main').innerHTML=`<section class="sup-room" style="--hue:${set.hue};--hue2:${set.hue2}">
   <div class="sup-top"><strong>Supreme Set</strong>${sumChip(uiIcon('gold'),S.gold,'Gold')}${sumChip(uiIcon('crystals'),S.scales||0,'Prisms')}</div>
-  ${sel?`<h1>${set.name} (${sel.name})${selStars?' · T'+selStars:''}</h1><p class="sup-stars">${'★'.repeat(selStars)}<span>${'★'.repeat(r.supremeRules.pieceStars-selStars)}</span></p>`:`<h1>${set.name}</h1><p class="sup-stars">${'★'.repeat(stars)}<span>${'★'.repeat(r.supremeRules.maxStars-stars)}</span></p>`}
+  ${sel?`<h1>${supSetName(set)} (${sel.name})${selStars?' · T'+selStars:''}</h1><p class="sup-stars">${'★'.repeat(selStars)}<span>${'★'.repeat(r.supremeRules.pieceStars-selStars)}</span></p>`:`<h1>${supSetName(set)}</h1><p class="sup-stars">${'★'.repeat(stars)}<span>${'★'.repeat(r.supremeRules.maxStars-stars)}</span></p>`}
   <div class="sup-stage"><div class="sup-side">${['outfit','hair','bubble'].map(p=>supTile(set,p)).join('')}</div>
-   <div class="sup-center ${sel?'piece p-'+sel.id:''}">${sel?(sel.id==='hair'?`<span class="sup-head big"><img src="${registeredLookPath(set.dress,set.hair,0,'','')}" alt=""></span>`:sel.id==='weapon'?`<img class="sup-bigbow" src="${artPath('weapon-style-'+set.bow)}" alt="">`:sel.id==='bubble'||sel.id==='frame'?`<div class="sup-bigdeco">${supPieceArt(set,sel.id,true)}</div>`:`<img src="${registeredLookPath(set.dress,set.hair,0,sel.id==='wings'?set.wings:'','')}" alt="">`):`<img class="${n?'':'shade'}" src="${registeredLookPath(set.dress,set.hair,set.bow,set.wings,'')}" alt="${set.name}">`}<span class="sup-ribbon">${set.title}</span><b class="sup-cp">⚔ ${fmt(sel?supremeCp(set.id,sel.id):cp)}</b></div>
+   <div class="sup-center ${sel?'piece p-'+sel.id:''}">${sel?(sel.id==='hair'?`<span class="sup-head big${supHeadCls()}"><img src="${supHeadPath(set)}" alt=""></span>`:sel.id==='weapon'?`<img class="sup-bigbow" src="${supWeaponPath(set)}" alt="">`:sel.id==='bubble'||sel.id==='frame'?`<div class="sup-bigdeco">${supPieceArt(set,sel.id,true)}</div>`:`<img src="${supLookPath(set,0,sel.id==='wings'?set.wings:'','')}" alt="">`):`<img class="${n?'':'shade'}" src="${supLookPath(set,set.bow,set.wings,'')}" alt="${supSetName(set)}">`}<span class="sup-ribbon">${set.title}</span><b class="sup-cp">⚔ ${fmt(sel?supremeCp(set.id,sel.id):cp)}</b></div>
    <div class="sup-side">${['weapon','wings','frame'].map(p=>supTile(set,p)).join('')}</div>
    <button class="sup-round l" onclick="supremeFullPop('${set.id}')">${denPlain}✦<small>Full Set Preview</small></button><button class="sup-round r" onclick="supremeStarsPop('${set.id}')">${denPlain}✧<small>Activate Stat</small></button></div>
   ${sel?supremePiecePanel(set,sel,selStars):`<div class="sup-stats"><div class="sup-rows">${rows}</div><button class="den-gold sup-wear" onclick="supremeWearSet('${set.id}')">${denPlain}Wear set</button></div>`}
-  <div class="sup-sets">${r.supremeSets.map(x=>`<button class="${x.id===set.id?'on':''} ${r.supremeCount(S,x.id)?'':'none'}" style="--hue:${x.hue}" onclick="supremePick='${x.id}';supremeSel=null;citySupreme()">${denPlain}<img src="${artPath('fit-icon-'+x.dress)}" alt=""><b>${x.name}</b><small>${r.supremeCount(S,x.id)}/${r.supremePieceIds.length}${x.id===sale.set.id?' · on sale':''}</small></button>`).join('')}</div>
+  <div class="sup-sets">${r.supremeSets.map(x=>`<button class="${x.id===set.id?'on':''} ${r.supremeCount(S,x.id)?'':'none'}" style="--hue:${x.hue}" onclick="supremePick='${x.id}';supremeSel=null;citySupreme()">${denPlain}<img src="${supPainted()?supHeadPath(x):artPath('fit-icon-'+x.dress)}" alt=""><b>${supSetName(x)}</b><small>${r.supremeCount(S,x.id)}/${r.supremePieceIds.length}${x.id===sale.set.id?' · on sale':''}</small></button>`).join('')}</div>
   <div class="satchel-nav well-nav sup-nav"><button data-back aria-label="Back to Fashion" onclick="go('fashion')">‹</button><button onclick="go('fashion')">${denPlain}Wardrobe</button><button onclick="go('eliteSale')">${denPlain}Elite Sale</button><button aria-current="page">${denPlain}Supreme Set</button></div></section>`;
  // The set strip keeps its place, and the chosen set stays in view (user: tapping Sweetheart / Ice Queen jumped the strip back to the start).
  {const strip=document.querySelector('.sup-sets');if(typeof strip?.querySelector==='function'){if(keepSets!=null)strip.scrollLeft=keepSets;const on=strip.querySelector('button.on');if(on){const l=on.offsetLeft-strip.offsetLeft,r=l+on.offsetWidth;if(l<strip.scrollLeft||r>strip.scrollLeft+strip.clientWidth)strip.scrollLeft=Math.max(0,l-(strip.clientWidth-on.offsetWidth)/2)}}}
