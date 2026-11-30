@@ -202,9 +202,9 @@ const TREK_PAUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" 
   TREK_OUTRO={win:1.7,lose:2.3};   // seconds the field keeps playing after the end before the result window
 function trekLobby(){
   const tip=(ico,text)=>`<li>${ico}<span>${text}</span></li>`,img=(id,alt)=>`<img src="${artPath(id)}" alt="${alt}">`;
-  return `<div class="tl-cover" style="background-image:url('${artPath('cover-jungle')}')"><small>Mini game</small><h2>Jungle Trek</h2></div>
+  return `<div class="tl-cover" style="background-image:url('${artPath(typeof gameArt==='function'?gameArt('cover-jungle'):'cover-jungle')}')"><small>Mini game</small><h2>Jungle Trek</h2></div>
   <p class="tl-hook">Smash the barrels, dodge the fire, topple the dragon!</p>
-  <ul class="tl-rules">${tip('<i class="tl-drag"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 24l7-6v4h22v-4l7 6-7 6v-4H13v4z"/><circle cx="24" cy="24" r="5.5"/></svg></i>','Drag to steer')}${tip(img('trek-pickup-4','Arrows'),'Arrows fire by themselves')}${tip(img('trek-pickup-6','Power orb'),'Grab orbs for power')}${tip(img('trek-chest','Chest'),'Beat the dragon for chests')}</ul>
+  <ul class="tl-rules">${tip('<i class="tl-drag"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 24l7-6v4h22v-4l7 6-7 6v-4H13v4z"/><circle cx="24" cy="24" r="5.5"/></svg></i>','Drag to steer')}${tip(img('trek-pickup-4','Arrows'),(typeof heroPainted==='function'&&heroPainted()?'Attacks':'Arrows')+' fire by themselves')}${tip(img('trek-pickup-6','Power orb'),'Grab orbs for power')}${tip(img('trek-chest','Chest'),'Beat the dragon for chests')}</ul>
   <div class="tl-meta"><span><b class="tl-heart">♥♥♥</b>3 lives</span><span><b>${Trek.length}</b>seconds</span><span><b>${fmt(S.jungleBest||0)}</b>best</span></div>
   <div class="tl-prizes"><small>Rewards</small>${uiIcon('gold')}${uiIcon('wishes')}${uiIcon('exp')}${img('trek-chest-open','Chests')}</div>
   <button class="trek-btn gold" onclick="startJungle()">${denPlain}<span>Play</span></button>`}
