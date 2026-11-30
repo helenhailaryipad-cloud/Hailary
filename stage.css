@@ -12599,3 +12599,12 @@ body[data-screen=fashion]:has(.sw-room) #stage>#main{inset:0!important;width:100
   #stage #main .hs-room .hs-slot{min-width:0}.hs-room .hs-slot span{min-width:0}.hs-room .hs-slot b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
 #stage #main .hs-room .hn-cls small{font:800 min(2.2cqw,1.6cqh)/1 Arial,sans-serif;letter-spacing:-.01em}
+/* Blossom Vow, softer (user 2026-11-30: "too red"): the red carpet art sits under a light, less saturated veil,
+   the dark crimson bottom bar is a light blossom-glass bar with plum labels. */
+.vw-room::before{background:linear-gradient(#fff8fb26,#fff4f899 45%,#fdf0f5d9);-webkit-backdrop-filter:saturate(.55) brightness(1.06);backdrop-filter:saturate(.55) brightness(1.06)}
+.vw-nav{background:linear-gradient(#fff4f800,#fff6f9e0 30%,#fdeef4f5)!important;border-top:0}
+#stage #main .vw-nav button{color:#6a2c48}
+.vw-nav small{text-shadow:0 1px 0 #fff!important;color:#6a2c48}
+.vw-nav .vw-nico{filter:drop-shadow(0 2px 2px #8a3a5a44)}
+.vw-nav button.on small{color:#c0631a!important}
+#stage #main .vw-nav button.on .vw-nico{filter:drop-shadow(0 0 6px #ffd36a)}
