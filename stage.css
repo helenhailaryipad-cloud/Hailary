@@ -12580,3 +12580,22 @@ body[data-screen=fashion]:has(.sw-room) #stage>#main{inset:0!important;width:100
 /* Own class names are longer: wider gap, slightly smaller captions. */
 .hn-classes{column-gap:16px}
 .hn-cls{font-size:min(2.3cqw,1.5cqh)}
+/* Captions never over the hero (user 2026-11-30: "do not cover the heroes with captions"):
+   New hero = the six classes in one row along the top, the figure below it; hero select = list on the left, figure right of it. */
+.hn-classes{left:2%;right:2%;top:2%;grid-template-columns:repeat(6,1fr);column-gap:2px;row-gap:0;justify-items:center}
+.hn-cls i{width:min(9.5cqw,6.4cqh);font-size:min(5cqw,3.4cqh)}
+#stage #main .hn-cls{gap:min(3cqw,2cqh);font-size:min(2.6cqw,1.8cqh);padding-top:min(2cqw,1.4cqh)}
+.hs-room.hn .hs-stage{top:17%}
+.hs-room:not(.hn) .hs-stage{left:calc(3% + min(44cqw,30cqh) + 2%);right:1%}
+.hs-room:not(.hn) .hs-fig{max-width:100%}
+.hs-room:not(.hn) .hs-info{max-width:96%}
+.hn-classes{grid-template-columns:repeat(6,minmax(0,1fr))}
+#stage #main .hs-room .hn-cls{width:100%;min-width:0;border:0!important;outline:0;background:none!important;box-shadow:none!important;font-size:min(2.3cqw,1.6cqh)}
+.hn-cls small{max-width:100%;white-space:nowrap}
+/* Tall screens (iPad portrait): the three hero slots in one row on top, the figure full width below. */
+@container (max-aspect-ratio: 4/5){
+  .hs-room:not(.hn) .hs-list{left:2%;right:2%;width:auto;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .hs-room:not(.hn) .hs-stage{left:0;right:0;top:15%}
+  #stage #main .hs-room .hs-slot{min-width:0}.hs-room .hs-slot span{min-width:0}.hs-room .hs-slot b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+#stage #main .hs-room .hn-cls small{font:800 min(2.2cqw,1.6cqh)/1 Arial,sans-serif;letter-spacing:-.01em}
