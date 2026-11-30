@@ -12609,3 +12609,7 @@ body[data-screen=fashion]:has(.sw-room) #stage>#main{inset:0!important;width:100
 .vw-nav button.on small{color:#c0631a!important}
 #stage #main .vw-nav button.on .vw-nico{filter:drop-shadow(0 0 6px #ffd36a)}
 .vw-photo img{filter:saturate(.72) brightness(1.05)}
+/* Supreme Sets for the painted classes: head close-ups show the look's painted face, the weapon piece the whole look. */
+#stage .pface img,#stage #modal .sup-info-art .pface img,#stage #main .elite-sale .pface img{position:static!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;transform:none!important;left:auto;top:auto}
+body.painted-hero .sup-info-art .sup-weapon,body.painted-hero .sup-bigbow{transform:none!important;object-fit:contain}
+#stage #main .sw-card.r-ur{background:linear-gradient(#ffe0e0,#ffb0a8 60%,#ffd36b)}.sw-card.r-ur em{color:#c0202a!important}

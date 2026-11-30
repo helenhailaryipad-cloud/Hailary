@@ -33,14 +33,15 @@ CACHE = ROOT / 'scripts/.build-cache/ride'; CACHE.mkdir(parents=True, exist_ok=T
 def save(name, a):
     a = a.copy(); a[a[..., 3] == 0, :3] = 0
     Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).crop((0, TOP, 1024, BOTTOM)).save(CACHE / f'{name}.png')
-def atlas(names, base):
+def atlas(names, base, first=0, clear=True):
     at = {}
-    for old in OUT.glob(base + '-*.webp'): old.unlink()
+    if clear:
+        for old in OUT.glob(base + '-*.webp'): old.unlink()
     for n in range(0, len(names), 8):
         group = names[n:n + 8]; sheet = Image.new('RGBA', (1024 * min(4, len(group)), 936 * ((len(group) + 3) // 4)))
         for i, (key, file) in enumerate(group):
-            sheet.alpha_composite(Image.open(file).convert('RGBA'), (1024 * (i % 4), 936 * (i // 4))); at[key] = [n // 8, i]
-        sheet.save(OUT / f'{base}-{n // 8}.webp', quality=93, method=6); print(base, n // 8, [k for k, _ in group])
+            sheet.alpha_composite(Image.open(file).convert('RGBA'), (1024 * (i % 4), 936 * (i // 4))); at[key] = [first + n // 8, i]
+        sheet.save(OUT / f'{base}-{first + n // 8}.webp', quality=93, method=6); print(base, first + n // 8, [k for k, _ in group])
     return at
 comp = lambda a: a[..., :3] * (a[..., 3:4] / 255) + 128 * (1 - a[..., 3:4] / 255)
 # `--hero mage`: the Caster's riders (art-source/fitting-control/mage/ride/<look>.webp -> mage-ride-<look>), measured against
@@ -77,7 +78,10 @@ def write_at(key, at):
     t = re.sub(r'RIDE_AT\.' + key + r' = \{[^\n]*\};', line, t) if ('RIDE_AT.' + key + ' = ') in t else t.replace('const RIDE_AT = {};', 'const RIDE_AT = {};\n' + line, 1)
     H.write_text(t)
 riders = sorted((f.stem[len(PREFIX) + 6:], f) for f in CACHE.glob(PREFIX + '-ride-*.png'))
-write_at(PREFIX, atlas(riders, PREFIX + '-riders'))
+# Supreme looks' riders (`sup<set>`) go into their own atlases from number 100 (chat asset store).
+at = atlas([r for r in riders if not r[0].startswith('sup')], PREFIX + '-riders')
+at.update(atlas([r for r in riders if r[0].startswith('sup')], PREFIX + '-riders', 100, False))
+write_at(PREFIX, at)
 if not HERO:
     mounts = sorted((f.stem[11:], f) for f in CACHE.glob('male-mount-*.png'))
     write_at('mounts', atlas(mounts, 'male-mounts'))

@@ -12,7 +12,7 @@ Writes the page as <output-dir>/wings-of-wonder.html, its files under
 published path -> source path, at most 250 entries each (publish limit 255).
 """
 from pathlib import Path
-import base64, json, re, shutil, subprocess, sys
+import base64, hashlib, json, re, shutil, subprocess, sys
 
 ROOT = Path(__file__).resolve().parents[1]; SRC = ROOT/'src'
 out = Path(sys.argv[1]).resolve(); files = out/'files'
@@ -29,13 +29,26 @@ PACKS = {'gear': re.compile(r'^assets/generated/(?:gear-|weapon-style-|fit-contr
          'hairs': re.compile(r'^assets/generated/(?:fit-control-(?:mount)?hair-|mage-look-|mage-face-|rogue-look-|rogue-face-|summ-look-|summ-face-)'),
          'small': re.compile(r'^assets/generated/(?:hud-(?!bag\.|isle-skyship\.)|left-(?!fold\.|explore\.)|hair-style-|party-|cloud-sky-|cloud-(?:galewing|embercrest|moonveil|thornhart)-)')}
 packed = {k: {} for k in PACKS}
+# Asset store (2026-11-30): art too big for the version's 256 MiB lives in the artifact's own asset store (1 GiB). The
+# Supreme looks of the painted classes (look / face / fight and rider atlases from number 100) go there. chat-assets.json
+# (next to chat-published.json) maps each path to the sha256 and /_blob/ url of its upload; anything new or changed is
+# listed in assets-todo.json for upload (Artifact publish with asset: true), then recorded there and the build re-run.
+STORE = re.compile(r'^assets/generated/(?:male|mage|rogue|summ|pal)-(?:(?:look|face)-sup[a-z]+|(?:fights|riders)-1\d\d)\.webp$')
+ASSETS = out.parent / "chat-assets.json"
+stored = json.loads(ASSETS.read_text()) if ASSETS.exists() else {}
+store_map, store_todo = {}, []
 lazy = {}
 tracked = subprocess.run(['git', 'ls-files', 'src'], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split('\n')
 for f in filter(None, tracked):
     rel = f[4:]
     if rel == 'server.js' or 'intro3d' in rel or rel.endswith('.glb') or UNUSED.match(rel) or UNUSED_MORE.match(rel) or rel == 'index.html': continue   # .glb is not a served type
-    group = next((k for k, rx in PACKS.items() if rx.match(rel)), None)
     data = (SRC/rel).read_bytes()
+    if STORE.match(rel):
+        rec = stored.get(rel); sha = hashlib.sha256(data).hexdigest()
+        if rec and rec.get('sha') == sha: store_map[rel] = rec['url']
+        else: store_todo.append(str(SRC/rel))
+        continue
+    group = next((k for k, rx in PACKS.items() if rx.match(rel)), None)
     shoot = re.match(r'^assets/generated/fit-shoot-([a-z]+)', rel)
     if shoot:
         lazy.setdefault(shoot.group(1), {})[rel] = data
@@ -45,6 +58,9 @@ for f in filter(None, tracked):
         packed[group][rel] = f'data:{mime};base64,' + base64.b64encode(data).decode()
         continue
     (files/rel).parent.mkdir(parents=True, exist_ok=True); (files/rel).write_bytes(data)
+(files/'pack-store.js').write_text('(globalThis.WOW_PACK??={});Object.assign(WOW_PACK,' + json.dumps(store_map, separators=(',', ':')) + ');')
+(out/'assets-todo.json').write_text(json.dumps(store_todo, indent=0))
+if store_todo: print(f'ASSET STORE: {len(store_todo)} files to upload (assets-todo.json); their art is missing until then')
 for k, m in packed.items():
     (files/f'pack-{k}.js').write_text('(globalThis.WOW_PACK??={});Object.assign(WOW_PACK,' + json.dumps(m, separators=(',', ':')) + ');')
 # Shooting pose (fit-shoot-<dress>, -hands, -erase): one atlas picture per dress, 3000 x 1600 (garment | hands |
@@ -101,7 +117,7 @@ for out_name, names in BUNDLES.items():
 # The artifact host wraps the page in its own skeleton: keep only head links and body content.
 html = (SRC/'index.html').read_text()
 body = html[html.index('<body>')+6:]
-body = body.replace('<script src="art-meta.js"></script>', ''.join(f'<script src="pack-{k}.js"></script>' for k in PACKS) + '<script src="art-meta.js"></script>')
+body = body.replace('<script src="art-meta.js"></script>', ''.join(f'<script src="pack-{k}.js"></script>' for k in [*PACKS, 'store']) + '<script src="art-meta.js"></script>')
 for out_name, names in BUNDLES.items():
     tags = ''.join(f'<script src="{n}"></script>' for n in names)
     assert tags in body, 'index.html script order changed: update BUNDLES (' + out_name + ')'

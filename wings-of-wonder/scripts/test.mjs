@@ -711,6 +711,15 @@ await vm.runInContext(`(async()=>{
  S.hero={cls:'assassin'};if(!valid(S)||!reinaWorldLookPath().includes('rogue-look-shade')||heroWord('burst')!=='Shadowstrike'||heroPainted().bolt!=='dagger')throw Error('Assassin shows his own look');
  S.hero={cls:'summoner'};if(!valid(S)||!reinaWorldLookPath().includes('summ-look-grove')||heroWord('burst')!=='Spirit Call'||heroPainted().bolt!=='spirit')throw Error('Summoner shows her own look');
  S.hero={cls:'paladin'};if(!valid(S)||!reinaWorldLookPath().includes('pal-look-dawn')||heroWord('burst')!=='Sunsmite'||heroPainted().bolt!=='hammer'||!PALADIN_FIGHT_AT.dawn||!RIDE_AT.pal.dawn||!RIDE_AT.mounts['lotus-koi'])throw Error('Paladin shows his own look');
+ // Supreme Set looks of the painted classes: seven per class, each with fight frames and a rider, owned with a set piece.
+ for(const [cls,art] of [['saber','male'],['caster','mage'],['assassin','rogue'],['summoner','summ'],['paladin','pal']]){
+  S.hero={cls};const L=heroLooks().filter(l=>l.sup);if(L.length!==7)throw Error('Seven Supreme looks for '+cls);
+  for(const l of L)if(!heroPainted().fightAt()[l.id]||!heroPainted().fight()[l.id]||!RIDE_AT[art][l.id])throw Error('Supreme look art '+cls+' '+l.id);
+  S.supreme={own:{},sale:{period:0,bought:{}}};if(saberOwns('supember'))throw Error('Supreme look locked without the set');
+  S.supreme.own['ember:outfit']=1;if(!saberOwns('supember'))throw Error('Supreme look owned with the outfit piece');
+  S.hero={cls,look:'supember'};if(!valid(S)||!reinaWorldLookPath().includes(art+'-look-supember'))throw Error('Wearing the Supreme look');
+ }
+ delete S.supreme;S.hero={cls:'archer'};
  S.hero={cls:'saber',look:'nope'};if(valid(S))throw Error('Unknown look refused');S.hero={cls:'saber',owned:['ember']};
  if(!valid(S))throw Error('Hero save valid');S.hero={cls:'nope'};if(valid(S))throw Error('Unknown class refused');S.hero={cls:'archer'};
  go('title');if(!$('#main').innerHTML.includes('ht-start'))throw Error('Title');go('heroes');if(!$('#main').innerHTML.includes('Calla'))throw Error('Hero list');

@@ -1953,6 +1953,21 @@ a name with a dice, then a list of up to three characters (face, name, level), t
   with an original partner, `art-source/vow/couples/`, `build-vow-art.py`; chat preview packs them in pack-minis).
   Room (2026-11-30): the chat build skips art no screen reaches (`UNUSED_MORE` in build-chat-preview.py: Cloud War
   maps other than the four-faction one, reina-3d-intro / -world); with the Trek covers: 506 files, about 266 MB. Only `name` changed; the ids in saves stay. The notes below still use the old names.
+- Supreme Sets for the painted classes (2026-11-30, user: "draw them their own sets"): every class has seven more looks
+  `sup<set>` (ember frost jade star mermaid icequeen love; `SUP_SETS`, names `SUP_NAME` m / f, weapons `SUP_WORD`) appended
+  to its looks list, UR, never sold for gold; owned while the save has that set's Outfit, Hair or Weapon piece
+  (`supLookOwned`, `saberOwns`); Fashion shows them with a "Supreme Set" button. Elite Sale / Supreme Set screens show the
+  class's set look instead of Reina (`supPainted`, `supLookPath`, `supHeadPath` (the look's face, `.pface`), `supWeaponPath`,
+  `supSetName` in gear-ui.js); Wear set puts the look on (`S.hero.look`). Art (image model, 35 looks from each class's free
+  look + 3 fight frames + a rider each): `art-source/fitting-control/<art>/{looks,fight,ride}/sup<set>.*`; build-male.py keeps
+  them at FULL size and pairs their fight sheets from file number 100 (`<art>-fights-100..103`), build-male-ride.py puts
+  their riders in `<art>-riders-100`. Session runners `/tmp/claude-0/sup/{looks,frames}.py`.
+- Chat asset store (2026-11-30): the artifact declares `assets` too (`{sample, db, user, assets}`); its store holds 1 GiB /
+  5,000 files outside the version's 256 MiB. build-chat-preview.py `STORE` = the Supreme look / face / fight-100+ /
+  rider-100+ files: they are NOT copied into the version; `pack-store.js` maps their paths to `/_blob/<id>` urls from
+  `<scratchpad>/chat-assets.json` ({path: {sha, url}}). New or changed files are listed in `chat/assets-todo.json`: upload
+  them (Artifact publish, `url`, `asset: true`, `file_paths` up to 25), record path -> sha256 + url, rebuild, publish.
+  More old art can move there to free version room (widen `STORE`).
 - Classes (`Heroes.classes`): Archer (Reina's look, bow fights) and Saber (user 2026-11-29: "the more muscular the more
   interesting", "a sword for the muscular one"): male hero, default name Arden (`menNames`; the dice picks men's names).
 - Saber, first slice: base body = the middle candidate "2+" (user: "the middle one is fine"; `art-source/fitting-control/male/base.webp`; all

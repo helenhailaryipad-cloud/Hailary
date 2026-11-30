@@ -118,7 +118,9 @@ for lp in sorted((SRC / 'looks').glob('*.webp')):
         L.crop(FACE_BOX).resize((256, 256), Image.LANCZOS).save(OUT / f'{PREFIX}-face-{lp.stem}.webp', quality=93, method=6)
     L = L.crop(L.split()[3].point(lambda v: 255 if v > 12 else 0).getbbox())
     # Stored at 0.75: still more than twice the largest on-screen figure, and it keeps the chat artifact under 256 MiB.
-    L.resize((round(L.width * .75), round(L.height * .75)), Image.LANCZOS).save(OUT / f'{PREFIX}-look-{lp.stem}.webp', quality=93, method=6)
+    # Supreme looks (`sup<set>`, 2026-11-30) live in the chat artifact's asset store, not in its 256 MiB: full size.
+    k = 1 if lp.stem.startswith('sup') else .75
+    L.resize((round(L.width * k), round(L.height * k)), Image.LANCZOS).save(OUT / f'{PREFIX}-look-{lp.stem}.webp', quality=93, method=6)
     a = np.array(L)[..., 3] > 40; top = int(np.argmax(a.any(1))); xs = np.where(a[top + 60])[0]; cx = int(xs.mean())
     side = int(L.height * .16); F = L.crop((cx - side // 2, top + 10, cx + side // 2, top + 10 + side)).resize((256, 256), Image.LANCZOS)
     if not FACE_BOX: F.save(OUT / f'{PREFIX}-face-{lp.stem}.webp', quality=93, method=6)
@@ -138,18 +140,20 @@ for dress in sorted({p.name.split('-')[0] for p in (SRC / 'fight').glob('*-ready
         F = Image.fromarray(clean(np.array(F).astype(np.float32)).astype(np.uint8)); sheet.alpha_composite(F, (0, 1024 * k))
     # Stored at 0.75 (1152 x 2304 per look): more than twice the largest on-screen figure. FIGHT meta stays in
     # 1536 x 1024 row units; saberDraw scales by the sheet's real height.
-    SHEETS[dress] = sheet.resize((1152, 2304), Image.LANCZOS)
+    SHEETS[dress] = sheet if dress.startswith('sup') else sheet.resize((1152, 2304), Image.LANCZOS)
     print(f'{PREFIX} fight {dress}', meta); FIGHT[dress] = meta
 # Two looks per file (`<prefix>-fights-<n>`, 2304 x 2304): the chat artifact allows only 511 files. AT = look -> [file, column].
 AT = {}
 for old in OUT.glob(f'{PREFIX}-fight-*.webp'): old.unlink()
 for old in OUT.glob(f'{PREFIX}-fights-*.webp'): old.unlink()
-ids = sorted(SHEETS)
-for n in range(0, len(ids), 2):
-    pair = ids[n:n + 2]; atlas = Image.new('RGBA', (1152 * len(pair), 2304))
-    for col, d in enumerate(pair): atlas.alpha_composite(SHEETS[d], (1152 * col, 0)); AT[d] = [n // 2, col]
-    atlas.save(OUT / f'{PREFIX}-fights-{n // 2}.webp', quality=92, method=6)
-    print(f'{PREFIX}-fights-{n // 2}', pair)
+# Supreme looks pair up in their own files from number 100 (full size, asset store); the others stay as they were.
+for group, first in (([d for d in sorted(SHEETS) if not d.startswith('sup')], 0), ([d for d in sorted(SHEETS) if d.startswith('sup')], 100)):
+    for n in range(0, len(group), 2):
+        pair = group[n:n + 2]; W = SHEETS[pair[0]].width; num = first + n // 2
+        atlas = Image.new('RGBA', (W * len(pair), SHEETS[pair[0]].height))
+        for col, d in enumerate(pair): atlas.alpha_composite(SHEETS[d], (W * col, 0)); AT[d] = [num, col]
+        atlas.save(OUT / f'{PREFIX}-fights-{num}.webp', quality=92, method=6)
+        print(f'{PREFIX}-fights-{num}', pair)
 
 # Write the anchors and the atlas places into heroes.js (e.g. SABER_FIGHT, SABER_FIGHT_AT).
 import json, re
