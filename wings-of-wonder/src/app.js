@@ -1069,6 +1069,7 @@ function reinaWorldLookPath(){
  return registeredLookPath(undefined,undefined,S.atelier?.weapon||((S.reinaFashion?.equipped&4)?12:13),fashionWing().id);
 }
 function reinaLookPath(riding,mask=S.reinaFashion?.equipped||0,shared=S.costumes?.equipped?.reina,styles=S.atelier){
+  if(!riding&&arguments.length<=1&&typeof heroSaber==='function'&&heroSaber())return artPath(heroArt('look'));
   if(!riding)return registeredLookPath(arguments.length>=3&&shared!==currentDress()?fittedDressId(shared):undefined,undefined,styles?.weapon||((mask&4)?12:13));
   return mountedLookPath();
 }

@@ -816,7 +816,7 @@ function warNew(faction=0,rng=Math.random){
  let name=0;
  for(let f=0;f<3;f++)for(let n=0;n<warRules.team;n++){
   const hero=f===faction&&n===0,power=hero?warRules.hero:.8+rng()*.35,home=warHomes[f];
-  g.fighters.push({id:g.fighters.length,faction:f,hero,name:hero?'Reina':warNames[name++],face:hero?0:1+(name-1)%6,power,maxhp:Math.round(900*power),hp:Math.round(900*power),atk:Math.round(60*power),
+  g.fighters.push({id:g.fighters.length,faction:f,hero,name:hero?((typeof S!=='undefined'&&S?.name)||'Reina'):warNames[name++],face:hero?0:1+(name-1)%6,power,maxhp:Math.round(900*power),hp:Math.round(900*power),atk:Math.round(60*power),
    x:home.x+(n-2)*3,y:home.y,target:f,order:null,dead:0,kills:0,assists:0,hits:0,pending:{kills:0,assists:0,hits:0},points:0,hurtBy:[]});
  }
  return g;

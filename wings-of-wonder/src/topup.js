@@ -310,6 +310,6 @@ function festSpin(t) {
 function festNews() {
   const f = Topup.festFill(Topup.festState(S)), names = ['Mawi', 'Orrin', 'Sela', 'Brisk', 'Lumi', 'Tavi', 'Corin', 'Fen'], base = [60, 300, 680, 1280], seed = Topup.festPeriod() * 97 + Math.floor(Date.now() / 36e5);
   const ai = Array.from({ length: 8 }, (_, i) => { const k = (seed * 31 + i * 17) % 997, b = base[k % 4], m = Topup.wheel[k % 8]; return `<p><b>${names[k % names.length]}</b> <i>AI</i> topped up ${fmt(b)} prisms and spun ${m}× for <b>${fmt(Math.round(b * m))}</b> prisms!</p>`; }).join('');
-  const mine = f.rl.map(([b, m, g]) => `<p><b>Reina</b> topped up ${fmt(b)} prisms and spun ${m}× for <b>${fmt(g)}</b> prisms!</p>`).join('') || '<p>No spins yet.</p>';
+  const mine = f.rl.map(([b, m, g]) => `<p><b>${esc(S.name || 'Reina')}</b> topped up ${fmt(b)} prisms and spun ${m}× for <b>${fmt(g)}</b> prisms!</p>`).join('') || '<p>No spins yet.</p>';
   popup(`<div class="tp-news"><h2>Lucky Star</h2><h3>Server news</h3>${ai}<h3>Your spins</h3>${mine}</div>`); $('#modal').classList.add('bw-pop');
 }

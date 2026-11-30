@@ -230,7 +230,7 @@ function realmLoot(id) {
   rlPop(`<h2>Loot Records</h2><p class="rl-sub">${Realms.get(id).name} · your last runs</p>${log.length ? `<div class="rl-recs">${log.map(e => `<div><small>${rlAgo(e.t)} · ${e.f}F · ${e.k ? e.k + (e.k === 1 ? ' boss' : ' bosses') : 'Sweep'}${e.m > 1 ? ' · Merge ×' + e.m : ''}</small><div class="bag-gains">${rlGains(e.r)}</div></div>`).join('')}</div>` : '<p>No runs here yet.</p>'}`);
 }
 function realmLog(id) {
-  const mine = Realms.state(S).log.filter(e => e.id === id && e.k).map(e => ({ t: e.t, txt: `<b>Reina</b> defeated ${e.k} ${e.k === 1 ? 'boss' : 'bosses'} on ${e.f}F` }));
+  const mine = Realms.state(S).log.filter(e => e.id === id && e.k).map(e => ({ t: e.t, txt: `<b>${esc(S.name || 'Reina')}</b> defeated ${e.k} ${e.k === 1 ? 'boss' : 'bosses'} on ${e.f}F` }));
   const ai = Realms.aiLog(id).map(e => ({ t: e.t, txt: `<b>${e.who}</b> <small class="ai">AI</small> defeated ${Realms.boss(id, e.f, e.b).name} on ${e.f}F` }));
   rlPop(`<h2>Killing Log</h2><p class="rl-sub">${Realms.get(id).name}</p><div class="rl-kl">${[...mine, ...ai].sort((a, b) => b.t - a.t).slice(0, 12).map(e => `<div><span>${e.txt}</span><small>${rlAgo(e.t)}</small></div>`).join('')}</div>`);
 }
