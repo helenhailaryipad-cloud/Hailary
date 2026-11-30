@@ -54,3 +54,6 @@ save(atlas(Image.open(SRC/'badges.webp').convert('RGBA'), 3, 1, 192), 'comp-vow-
 save(atlas(Image.open(SRC/'nav.webp').convert('RGBA'), 3, 2, 160), 'comp-vow-nav')
 save(Image.open(SRC/'shrine.webp').convert('RGBA').resize((512, 512), Image.Resampling.LANCZOS), 'comp-vow-shrine')
 save(Image.open(SRC/'couple.webp').convert('RGB').resize((900, 600), Image.Resampling.LANCZOS), 'comp-vow-couple', 78, 34)
+# Oath Witness couple for every painted class (2026-11-30): the hero with an AI partner of the other sex.
+for art in ('male', 'rogue', 'pal', 'mage', 'summ'):
+    save(Image.open(SRC/'couples'/f'{art}.webp').convert('RGB').resize((1200, 800), Image.Resampling.LANCZOS), f'vow-couple-{art}', 90, 40)

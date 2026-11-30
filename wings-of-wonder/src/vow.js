@@ -253,7 +253,7 @@ function vowTest(v) {
 function vowWitness(v) {
   const cards = [['Until 21:00 UTC the No.1 couple earns the Ceremony Parade.', 0], ['21:10 – 21:30 UTC the Oath Ceremony begins.', 1], ['Join the parade: catch bouquets, send blessings and make wishes for gifts.', 2], [`Next day: EXP +${Vow.expBuff}% if the No.1 couple is yours.`, 3]];
   const buff = Vow.buffOn(v) ? `<p class="vw-buff">EXP +${Vow.expBuff}% is active today!</p>` : '';
-  const body = `<div class="vw-photo"><img src="${artPath('comp-vow-couple')}" alt="A couple under the blossom tree"></div>${buff}<div class="vw-wcards">${cards.map(([t, n]) => `<div class="vw-wcard"><i style="background-position:${['27% 16%', '50% 50%', '60% 8%', '92% 24%'][n]}"></i><p>${t}</p></div>`).join('')}</div>
+  const body = `<div class="vw-photo"><img src="${artPath(typeof heroPainted === 'function' && heroPainted() ? 'vow-couple-' + heroPainted().art : 'comp-vow-couple')}" alt="A couple under the blossom tree"></div>${buff}<div class="vw-wcards">${cards.map(([t, n]) => `<div class="vw-wcard"><i style="background-position:${['27% 16%', '50% 50%', '60% 8%', '92% 24%'][n]}"></i><p>${t}</p></div>`).join('')}</div>
    <button class="vw-go" onclick="vowGo('venue')">${denPlain}Enter the Venue</button>`;
   $('#main').innerHTML = vowChrome('Oath Witness', 'A sincere oath, witnessed by all', body);
 }
@@ -271,11 +271,11 @@ function vowBondPop() {
 let vowMoveTo = '';
 function vowTransferPop() {
   const v = vowState(), soc = WonderGear.socialState ? WonderGear.socialState(S) : { friends: [] }, p = v.partner;
-  if (!p) return popup(`<div class="vp">${vpHead('Bond Transfer')}${vpPair(v, 'Bond with someone first')}<p class="vp-lead">Bond Transfer passes your vow to another gentleman. Find a partner first.</p><button class="vp-wide" onclick="vowFindPop()">${denPlain}Find a partner</button></div>`);
+  if (!p) return popup(`<div class="vp">${vpHead('Bond Transfer')}${vpPair(v, 'Bond with someone first')}<p class="vp-lead">Bond Transfer passes your vow to another ${vowMate()}. Find a partner first.</p><button class="vp-wide" onclick="vowFindPop()">${denPlain}Find a partner</button></div>`);
   const men = vowMen(Object.keys(vwFolk())).filter(id => id !== p); if (!men.includes(vowMoveTo)) vowMoveTo = men.find(id => soc.friends.includes(id)) || men[0] || '';
   const c = Vow.transferCost;
   popup(`<div class="vp vp-move">${vpHead('Bond Transfer')}${vpPair(v, v.moved ? 'Transfer already used this event' : 'Once per event')}
-   <p class="vp-lead">Pass your vow to another gentleman. Today's Bond Points stay yours; the new bond starts fresh.</p>
+   <p class="vp-lead">Pass your vow to another ${vowMate()}. Today's Bond Points stay yours; the new bond starts fresh.</p>
    <div class="vp-who">${men.map(id => `<button class="${id === vowMoveTo ? 'on' : ''}" ${v.moved ? 'disabled' : ''} onclick="vowMoveTo='${id}';vowTransferPop()">${denPlain}${vwFace(id)}<small>${esc(vwName(id))}</small></button>`).join('')}</div>
    ${v.moved ? '<p class="vp-empty">You have already transferred your vow this event. A new event starts with a free choice.</p>' : `<div class="vp-two">
     <button class="vp-pay" onclick="vowTransfer('crystal')">${denPlain}<span>${vwIco('crystal')}${fmt(c.crystal)}</span><small>Heart crystals · you have ${fmt(v.crystal)}</small></button>
@@ -308,12 +308,16 @@ function vowRewards() {
   popup(`<div class="vp vp-rew">${vpHead('Bond Reward')}<div class="vp-pair one"><p><b>Current reward: ${rank ? 'No.' + rank : 'not ranked'}</b><small>Sent by mail after 21:00 UTC${v.last ? ' · last day: ' + (v.last.rank ? 'No.' + v.last.rank : 'not ranked') + ', ' + fmt(v.last.score) + ' pts' : ''}</small></p></div>
    <div class="vp-list">${rows.map(([t, g, n]) => `<div class="vp-card rw ${n <= 3 ? 'top t' + n : ''}"><span class="vp-rank">${n <= 3 ? `<i class="vw-badge" style="background-position:${(n - 1) * 50}% 0"></i>` : ''}<b>${t}</b></span><div class="vw-tiles">${vwTiles(g)}</div></div>`).join('')}</div></div>`);
 }
-// Searching Partner (user: "opposite sex; much better, stylish pop-ups"): only young men can bond with Reina
-// (`VOW_PARTNER_SEX`). Friends = her male friends, Guild = male guild members, Nearby = every other male AI
+// Searching Partner (user: "opposite sex; much better, stylish pop-ups"): the partner is of the other sex (`vowPartnerSex`: men for a heroine, AI women for a male class)
+// Friends = her male friends, Guild = male guild members, Nearby = every other male AI
 // adventurer, Cross-Server = nobody. Each card: portrait in a gold ring, name, level, intimacy hearts, Invite.
-const VOW_PARTNER_SEX = 'm', VOW_TAGS = { kael: 'Gallant knight · loves red roses', pip: 'Cheerful tinkerer · loves sweet gifts', orin: 'Silver-haired sage · loves rings',
+// The partner is of the other sex than the hero (2026-11-30): a male class bonds with the AI women.
+function vowPartnerSex() { const c = typeof Heroes !== 'undefined' && Heroes.cls ? Heroes.cls(S?.hero?.cls) : null; return c?.sex === 'm' ? 'f' : 'm'; }
+function vowMate() { return vowPartnerSex() === 'f' ? 'lady' : 'gentleman'; }
+const VOW_TAGS = { nyra: 'Bright archer · loves red roses', briar: 'Gentle herbalist · loves wild flowers', wren: 'Merry songbird · loves sweet gifts',
+  juno: 'Proud sky-rider · loves rings', lumi: 'Dreamy stargazer · loves moonlit walks', kael: 'Gallant knight · loves red roses', pip: 'Cheerful tinkerer · loves sweet gifts', orin: 'Silver-haired sage · loves rings',
   vesper: 'Mysterious ranger · loves moonlit walks', thane: 'Quiet wanderer · loves wild flowers' };
-function vowMen(ids) { return ids.filter(id => vwFolk()[id]?.sex === VOW_PARTNER_SEX); }
+function vowMen(ids) { const x = vowPartnerSex(); return ids.filter(id => vwFolk()[id]?.sex === x); }
 function vowHearts(id) { const soc = WonderGear.socialState ? WonderGear.socialState(S) : { hearts: {} }, h = (soc.hearts?.[id] || 0) / 100; return Array.from({ length: 5 }, (_, i) => `<i class="${h >= i + 1 ? 'on' : h > i ? 'half' : ''}">♥</i>`).join(''); }
 function vowFindPop(tab = vowFind) {
   vowFind = tab; const v = S.vow, soc = WonderGear.socialState ? WonderGear.socialState(S) : { friends: [] }, g = WonderGear.guildState ? WonderGear.guildState(S) : null;
@@ -324,12 +328,12 @@ function vowFindPop(tab = vowFind) {
   const list = ids.length ? ids.map(id => `<div class="vp-card ${v.partner === id ? 'is' : ''}"><span class="vp-face">${vwFace(id)}</span><div class="vp-info"><b>${esc(vwName(id))}<small>AI</small><em>Lv. ${lv(id)}</em></b><span class="vp-hearts">${vowHearts(id)}</span><span class="vp-tag">${VOW_TAGS[id] || 'Brave adventurer'}</span></div>${v.partner === id ? '<span class="vp-bonded">♥ Bonded</span>' : `<button class="vp-invite" ${v.partner ? 'disabled' : ''} onclick="vowInvite('${id}')">${denPlain}Invite</button>`}</div>`).join('')
     : `<p class="vp-empty">${empty}</p>`;
   const head = v.partner ? `<div class="vp-pair"><span class="vp-face me">${portrait('reina')}</span><i>♥</i><span class="vp-face">${vwFace(v.partner)}</span><p><b>${esc(S.name || 'Reina')} &amp; ${esc(vwName(v.partner))}</b><small>Your vow for this event</small></p></div>`
-    : `<p class="vp-lead">Choose a gentleman to share your vow with in this event. Mutual gifts count double!</p>`;
+    : `<p class="vp-lead">Choose a ${vowMate()} to share your vow with in this event. Mutual gifts count double!</p>`;
   popup(`<div class="vp vp-find"><div class="vp-head"><h2>Searching Partner</h2><span class="vp-petal l"></span><span class="vp-petal r"></span></div>${head}
    <div class="vp-tabs">${['Friends', 'Nearby', 'Guild', 'Cross-Server'].map(t => `<button class="${t === tab ? 'on' : ''}" onclick="vowFindPop('${t}')">${denPlain}${t}</button>`).join('')}</div>
    <div class="vp-list">${list}</div></div>`);
 }
-function vowInvite(id) { if (S.vow.partner || vwFolk()[id]?.sex !== VOW_PARTNER_SEX) return; toast('Invitation sent to ' + vwName(id) + '…'); setTimeout(() => vowAccept(id), 1200); }
+function vowInvite(id) { if (S.vow.partner || vwFolk()[id]?.sex !== vowPartnerSex()) return; toast('Invitation sent to ' + vwName(id) + '…'); setTimeout(() => vowAccept(id), 1200); }
 function vowAccept(id) {
   if (!Vow.bond(S.vow, id)) return; if (WonderGear.socialNote) WonderGear.socialNote(S, vwName(id) + ' accepted your Blossom Vow.');
   save(); if (screen === 'vow') { document.querySelector('#modal')?.close?.(); showVow(); } toast(vwName(id) + ' (AI) accepted! You are a team now.');
