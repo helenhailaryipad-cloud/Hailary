@@ -1938,7 +1938,9 @@ a name with a dice, then a list of up to three characters (face, name, level), t
   the active one through `heroDbInit`. Optional save field `S.hero {cls}` (`Heroes.validHero`); `S.name` is the hero's name.
 - Own class names (2026-11-29, user: "name them our own way"; the reference used Saber / Caster / Assassin / Archer):
   Skyarcher (archer), Stormblade (saber), Starweaver (caster), Shadewing (assassin), Sunwarden (paladin), Spiritsong
-  (summoner) (2026-11-30, second set: sky / star / wing theme, user: "as you like"). Only `name` changed; the ids in saves stay. The notes below still use the old names.
+  (summoner) (2026-11-30, second set: sky / star / wing theme, user: "as you like"). Captions never over a hero
+  (user): New hero has the six classes in one row on top, hero select puts the figure right of the slot list (tall screens:
+  slots in a row on top); CSS "Captions never over the hero" at the end of `stage.css`. Only `name` changed; the ids in saves stay. The notes below still use the old names.
 - Classes (`Heroes.classes`): Archer (Reina's look, bow fights) and Saber (user 2026-11-29: "the more muscular the more
   interesting", "a sword for the muscular one"): male hero, default name Arden (`menNames`; the dice picks men's names).
 - Saber, first slice: base body = the middle candidate "2+" (user: "the middle one is fine"; `art-source/fitting-control/male/base.webp`; all
