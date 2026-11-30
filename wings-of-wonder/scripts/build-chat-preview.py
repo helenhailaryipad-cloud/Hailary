@@ -37,6 +37,13 @@ STORE = re.compile(r'^assets/generated/(?:male|mage|rogue|summ|pal)-(?:(?:look|f
 ASSETS = out.parent / "chat-assets.json"
 stored = json.loads(ASSETS.read_text()) if ASSETS.exists() else {}
 store_map, store_todo = {}, []
+# Full-size painted-hero looks and fight sheets (build-male.py, 2026-11-30): the full pictures go to the asset store and
+# replace the version's 0.75 copies only once a probe image from the store has loaded (pack-store.js), so a store that
+# does not answer leaves the game as it was. The 0.75 copies come from scripts/.build-cache/lowres (the files as they
+# were stored before) or are made here.
+UPGRADE = re.compile(r'^assets/generated/(?:male|mage|rogue|summ|pal)-(?:look-(?!sup)[a-z]+|fights-\d)\.webp$')
+LOWRES = ROOT / 'scripts/.build-cache/lowres'
+store_up = {}
 lazy = {}
 tracked = subprocess.run(['git', 'ls-files', 'src'], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split('\n')
 for f in filter(None, tracked):
@@ -48,6 +55,17 @@ for f in filter(None, tracked):
         if rec and rec.get('sha') == sha: store_map[rel] = rec['url']
         else: store_todo.append(str(SRC/rel))
         continue
+    if UPGRADE.match(rel):
+        rec = stored.get(rel); sha = hashlib.sha256(data).hexdigest()
+        if rec and rec.get('sha') == sha: store_up[rel] = rec['url']
+        else: store_todo.append(str(SRC/rel))
+        low = LOWRES / Path(rel).name
+        if low.exists(): data = low.read_bytes()
+        else:
+            from PIL import Image as _I
+            import io as _io
+            im = _I.open(_io.BytesIO(data)); buf = _io.BytesIO()
+            im.resize((round(im.width * .75), round(im.height * .75)), _I.LANCZOS).save(buf, 'WEBP', quality=93, method=6); data = buf.getvalue()
     group = next((k for k, rx in PACKS.items() if rx.match(rel)), None)
     shoot = re.match(r'^assets/generated/fit-shoot-([a-z]+)', rel)
     if shoot:
@@ -58,7 +76,9 @@ for f in filter(None, tracked):
         packed[group][rel] = f'data:{mime};base64,' + base64.b64encode(data).decode()
         continue
     (files/rel).parent.mkdir(parents=True, exist_ok=True); (files/rel).write_bytes(data)
-(files/'pack-store.js').write_text('(globalThis.WOW_PACK??={});Object.assign(WOW_PACK,' + json.dumps(store_map, separators=(',', ':')) + ');')
+(files/'pack-store.js').write_text('(globalThis.WOW_PACK??={});Object.assign(WOW_PACK,' + json.dumps(store_map, separators=(',', ':')) + ');'
+  + '(()=>{const up=' + json.dumps(store_up, separators=(',', ':')) + ',k=Object.keys(up);if(!k.length||typeof Image==="undefined")return;'
+  + 'const im=new Image();im.onload=()=>{Object.assign(WOW_PACK,up);globalThis.WOW_STORE_OK=true};im.src=up[k[0]]})();')
 (out/'assets-todo.json').write_text(json.dumps(store_todo, indent=0))
 if store_todo: print(f'ASSET STORE: {len(store_todo)} files to upload (assets-todo.json); their art is missing until then')
 for k, m in packed.items():

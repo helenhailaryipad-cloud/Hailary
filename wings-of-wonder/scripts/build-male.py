@@ -117,10 +117,9 @@ for lp in sorted((SRC / 'looks').glob('*.webp')):
     if FACE_BOX:   # the staff / rune circle rises above the head, so the face box is fixed
         L.crop(FACE_BOX).resize((256, 256), Image.LANCZOS).save(OUT / f'{PREFIX}-face-{lp.stem}.webp', quality=93, method=6)
     L = L.crop(L.split()[3].point(lambda v: 255 if v > 12 else 0).getbbox())
-    # Stored at 0.75: still more than twice the largest on-screen figure, and it keeps the chat artifact under 256 MiB.
-    # Supreme looks (`sup<set>`, 2026-11-30) live in the chat artifact's asset store, not in its 256 MiB: full size.
-    k = 1 if lp.stem.startswith('sup') else .75
-    L.resize((round(L.width * k), round(L.height * k)), Image.LANCZOS).save(OUT / f'{PREFIX}-look-{lp.stem}.webp', quality=93, method=6)
+    # Full size (2026-11-30): the chat artifact keeps the big pictures in its asset store; its version carries 0.75
+    # copies made by build-chat-preview.py as a fallback (they were the stored size before, to fit 256 MiB).
+    L.save(OUT / f'{PREFIX}-look-{lp.stem}.webp', quality=93, method=6)
     a = np.array(L)[..., 3] > 40; top = int(np.argmax(a.any(1))); xs = np.where(a[top + 60])[0]; cx = int(xs.mean())
     side = int(L.height * .16); F = L.crop((cx - side // 2, top + 10, cx + side // 2, top + 10 + side)).resize((256, 256), Image.LANCZOS)
     if not FACE_BOX: F.save(OUT / f'{PREFIX}-face-{lp.stem}.webp', quality=93, method=6)
@@ -138,9 +137,8 @@ for dress in sorted({p.name.split('-')[0] for p in (SRC / 'fight').glob('*-ready
         band = a[max(0, ground - 40):ground + 1]; xs = np.where(band.any(0))[0]
         meta.append([int((xs.min() + xs.max()) / 2), ground, int(ys.min())])
         F = Image.fromarray(clean(np.array(F).astype(np.float32)).astype(np.uint8)); sheet.alpha_composite(F, (0, 1024 * k))
-    # Stored at 0.75 (1152 x 2304 per look): more than twice the largest on-screen figure. FIGHT meta stays in
-    # 1536 x 1024 row units; saberDraw scales by the sheet's real height.
-    SHEETS[dress] = sheet if dress.startswith('sup') else sheet.resize((1152, 2304), Image.LANCZOS)
+    # FIGHT meta is in 1536 x 1024 row units; saberDraw scales by the sheet's real height (full or 0.75 copy).
+    SHEETS[dress] = sheet   # full size (1536 x 3072 a look); the chat version gets 0.75 copies (build-chat-preview.py)
     print(f'{PREFIX} fight {dress}', meta); FIGHT[dress] = meta
 # Two looks per file (`<prefix>-fights-<n>`, 2304 x 2304): the chat artifact allows only 511 files. AT = look -> [file, column].
 AT = {}

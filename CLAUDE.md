@@ -1968,6 +1968,10 @@ a name with a dice, then a list of up to three characters (face, name, level), t
   `<scratchpad>/chat-assets.json` ({path: {sha, url}}). New or changed files are listed in `chat/assets-todo.json`: upload
   them (Artifact publish, `url`, `asset: true`, `file_paths` up to 25), record path -> sha256 + url, rebuild, publish.
   More old art can move there to free version room (widen `STORE`).
+  Full-size painted heroes (2026-11-30, user rule "do not shrink"): build-male.py now writes every look and fight sheet at
+  FULL size (fight pairs 3072 x 3072). The chat build sends those (`UPGRADE`) to the store and keeps 0.75 copies in the
+  version (from the untracked `scripts/.build-cache/lowres/`, else resized); pack-store.js swaps WOW_PACK to the store
+  urls only after a probe image from the store has loaded (`WOW_STORE_OK`), so a broken store falls back to the copies.
 - Classes (`Heroes.classes`): Archer (Reina's look, bow fights) and Saber (user 2026-11-29: "the more muscular the more
   interesting", "a sword for the muscular one"): male hero, default name Arden (`menNames`; the dice picks men's names).
 - Saber, first slice: base body = the middle candidate "2+" (user: "the middle one is fine"; `art-source/fitting-control/male/base.webp`; all
