@@ -1950,7 +1950,7 @@ a name with a dice, then a list of up to three characters (face, name, level), t
   Blossom Vow only in the main carpet art. Blossom Vow partner = the other sex (`vowPartnerSex`, `vowMate`: AI women
   Nyra / Briar / Wren / Juno / Lumi for a male class), and Oath Witness shows `vow-couple-<art>` (image model: the hero
   with an original partner, `art-source/vow/couples/`, `build-vow-art.py`; chat preview packs them in pack-minis).
-  Chat build is now 267.8 MB of 268.4 MB: about 0.6 MB left. Only `name` changed; the ids in saves stay. The notes below still use the old names.
+  Chat build is now 268.2 MB of 268.4 MB (after the fishing anglers): about 0.2 MB left; free room before new art. Only `name` changed; the ids in saves stay. The notes below still use the old names.
 - Classes (`Heroes.classes`): Archer (Reina's look, bow fights) and Saber (user 2026-11-29: "the more muscular the more
   interesting", "a sword for the muscular one"): male hero, default name Arden (`menNames`; the dice picks men's names).
 - Saber, first slice: base body = the middle candidate "2+" (user: "the middle one is fine"; `art-source/fitting-control/male/base.webp`; all
