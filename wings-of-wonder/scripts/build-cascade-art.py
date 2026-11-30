@@ -66,3 +66,6 @@ save(cells(SRC/'stats.webp', 4, 1, 160, 12), 'cascade-stats')
 fx = Image.open(SRC/'fx.webp').convert('RGB').resize((512, 512), Image.Resampling.LANCZOS)
 fx.save(OUT/'cascade-fx.webp', quality=84, method=6); fx.save(HOST/'cascade-fx.avif', quality=40)
 print('cascade-fx', fx.size, (OUT/'cascade-fx.webp').stat().st_size)
+# Jungle Trek cover per painted class (2026-11-30, image model: cover.webp + the class look; `gameArt` picks it).
+for art in ('male', 'rogue', 'pal', 'mage', 'summ'):
+    save(Image.open(f"scripts/art-source/trek/covers/{art}.webp").convert("RGB").resize((1200, 800), Image.Resampling.LANCZOS), f"cover-jungle-{art}", 90)

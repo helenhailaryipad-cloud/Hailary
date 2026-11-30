@@ -19,6 +19,9 @@ out = Path(sys.argv[1]).resolve(); files = out/'files'
 shutil.rmtree(out, ignore_errors=True); files.mkdir(parents=True)
 
 UNUSED = re.compile(r'^assets/generated/(?:male-(?:body|dress-|hair-|sword-)|fitting-|atelier-(?!icon-)|parts-|fit-mask-|skin2-|leaflight-(?:master|riding)|fit-control-hand\.)')
+# Art no screen reaches (2026-11-30, to make room): Cloud War has only the four-faction map (cloudCount is 4), and the
+# intro 3D pictures other than the soft world are never referenced. The files stay in the repository.
+UNUSED_MORE = re.compile(r'^assets/(?:generated/(?:cloud-war-(?:realms-[23]|twin-islands|three|four)|cloud-duel-terrain)\.|reina-3d-(?:intro|world)\.)')
 PACKS = {'gear': re.compile(r'^assets/generated/(?:gear-|weapon-style-|fit-control-[a-z]+-erase\.)'), 'familiar': re.compile(r'^assets/generated/familiar-'),
          'guardian': re.compile(r'^assets/generated/guardian-t'), 'fish': re.compile(r'^assets/moonwater/'),
          'icons': re.compile(r'^assets/generated/(?:fit-icon-|atelier-icon-|mount-icon-|fashion-cards\.|fashion-bows\.)'), 'wings': re.compile(r'^assets/generated/fashion-wing-'), 'rites': re.compile(r'^assets/generated/comp-(?:rites-|secret-|trail-)'), 'garden': re.compile(r'^assets/generated/garden-'), 'realms': re.compile(r'^assets/generated/(?:realm-|topup-|forge-|patron-|arena-|mustdo-)'), 'comp': re.compile(r'^assets/generated/(?:comp-|explore-marker-)'),
@@ -30,7 +33,7 @@ lazy = {}
 tracked = subprocess.run(['git', 'ls-files', 'src'], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split('\n')
 for f in filter(None, tracked):
     rel = f[4:]
-    if rel == 'server.js' or 'intro3d' in rel or rel.endswith('.glb') or UNUSED.match(rel) or rel == 'index.html': continue   # .glb is not a served type
+    if rel == 'server.js' or 'intro3d' in rel or rel.endswith('.glb') or UNUSED.match(rel) or UNUSED_MORE.match(rel) or rel == 'index.html': continue   # .glb is not a served type
     group = next((k for k, rx in PACKS.items() if rx.match(rel)), None)
     data = (SRC/rel).read_bytes()
     shoot = re.match(r'^assets/generated/fit-shoot-([a-z]+)', rel)

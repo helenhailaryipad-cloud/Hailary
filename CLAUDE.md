@@ -1946,11 +1946,13 @@ a name with a dice, then a list of up to three characters (face, name, level), t
 - Every class everywhere (2026-11-30): `reinaLookPath(false)` with no other arguments, `portrait('reina')` and the
   Jungle Trek runner use the painted look / face of a painted hero; texts say `S.name` (Totem Arena, Totem War, Realms
   log, Top-up news, craft card). Fishing pier: `comp-fish-<art>` per painted class (image model, reina.png pose +
-  the class look, `art-source/fishing/heroes/`, `build-fishing-anglers.py`; same rod tip). Still Reina only: Jungle Trek cover, Supreme Set figures,
+  the class look, `art-source/fishing/heroes/`, `build-fishing-anglers.py`; same rod tip). Jungle Trek cover: `gameArt(id)` in app.js
+  returns `cover-jungle-<art>` (image model, `art-source/trek/covers/`, `build-cascade-art.py`). Still Reina only: Supreme Set figures,
   Blossom Vow only in the main carpet art. Blossom Vow partner = the other sex (`vowPartnerSex`, `vowMate`: AI women
   Nyra / Briar / Wren / Juno / Lumi for a male class), and Oath Witness shows `vow-couple-<art>` (image model: the hero
   with an original partner, `art-source/vow/couples/`, `build-vow-art.py`; chat preview packs them in pack-minis).
-  Chat build is now 268.2 MB of 268.4 MB (after the fishing anglers): about 0.2 MB left; free room before new art. Only `name` changed; the ids in saves stay. The notes below still use the old names.
+  Room (2026-11-30): the chat build skips art no screen reaches (`UNUSED_MORE` in build-chat-preview.py: Cloud War
+  maps other than the four-faction one, reina-3d-intro / -world); with the Trek covers: 506 files, about 266 MB. Only `name` changed; the ids in saves stay. The notes below still use the old names.
 - Classes (`Heroes.classes`): Archer (Reina's look, bow fights) and Saber (user 2026-11-29: "the more muscular the more
   interesting", "a sword for the muscular one"): male hero, default name Arden (`menNames`; the dice picks men's names).
 - Saber, first slice: base body = the middle candidate "2+" (user: "the middle one is fine"; `art-source/fitting-control/male/base.webp`; all
