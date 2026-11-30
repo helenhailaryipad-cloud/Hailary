@@ -687,6 +687,8 @@ the round back button. Tab in `vowTab`; the room's class is `vw-tab-<tab>` (do n
   `Vow.transfer`: once per event week, 30 heart crystals or 120 prisms, `transferCost`; today's points stay, the new
   bond starts at 0; optional `S.vow.moved`), Bond Gift (`vowShopPop`, `vowBuyPop`) and Bond Reward (`vowRewards`), all
   `.vp` cards (`vpHead`, `vpPair`). The old full-page Bond and Shop views are gone (`vowGo('bond'|'shop')` opens the pop-up).
+- Softer (2026-11-30, user: "too red"): a light, less saturated veil over the art (`.vw-room::before`, backdrop
+  saturate .55) and a light blossom-glass bottom bar with plum labels (CSS "Blossom Vow, softer" at the end of `stage.css`).
 - Not done: a real parade with other couples, blessings / wishes in the venue, the reference's outfit
   and weapon-skin rank prizes (rewards are gifts, crystals and bag items), Nearby / Cross-Server players (nobody there).
   All numbers are placeholders.
