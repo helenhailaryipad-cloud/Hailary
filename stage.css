@@ -12642,3 +12642,9 @@ body.painted-hero .sup-info-art .sup-weapon,body.painted-hero .sup-bigbow{transf
 .fg-room .fg-need{display:flex;gap:8px;justify-content:center;margin:4px 0}
 .fg-room .fg-need span{font-size:.8em;font-weight:700;padding:3px 9px;border-radius:999px;background:#fde8e6;color:#b9473b}
 .fg-room .fg-need span.ok{background:#e3f5e3;color:#2f7d38}
+
+/* Pet upgrades: rebirth tag on the level bar (2026-12-01) */
+#stage .den-exp .den-reborn{display:block;margin-top:2px;font:800 11px/1.2 Arial,sans-serif;color:#c2571f;text-align:center;font-style:normal}
+#stage .pr-note{font:700 15px/1.4 Arial,sans-serif;color:#3b4a57;text-align:center;margin:6px 0}
+#stage .den-cost .bag-ico{display:inline-block;width:1.7em;height:1.7em;vertical-align:middle;margin-right:3px;flex:none}
+#stage .den-cost{white-space:nowrap}
