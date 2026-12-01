@@ -24,7 +24,7 @@ UNUSED = re.compile(r'^assets/generated/(?:male-(?:body|dress-|hair-|sword-)|fit
 UNUSED_MORE = re.compile(r'^assets/(?:generated/(?:cloud-war-(?:realms-[23]|twin-islands|three|four)|cloud-duel-terrain)\.|reina-3d-(?:intro|world)\.)')
 PACKS = {'gear': re.compile(r'^assets/generated/(?:gear-|weapon-style-|fit-control-[a-z]+-erase\.)'), 'familiar': re.compile(r'^assets/generated/familiar-'),
          'guardian': re.compile(r'^assets/generated/guardian-t'), 'fish': re.compile(r'^assets/moonwater/'),
-         'icons': re.compile(r'^assets/generated/(?:fit-icon-|atelier-icon-|mount-icon-|fashion-cards\.|fashion-bows\.)'), 'wings': re.compile(r'^assets/generated/fashion-wing-'), 'rites': re.compile(r'^assets/generated/comp-(?:rites-|secret-|trail-)'), 'garden': re.compile(r'^assets/generated/garden-'), 'realms': re.compile(r'^assets/generated/(?:realm-|topup-|patron-|arena-|mustdo-(?!bag-))'), 'contest': re.compile(r'^assets/generated/(?:brawl-|hunt-|gquest-|gwar-|mustdo-bag-)'), 'comp': re.compile(r'^assets/generated/(?:comp-|explore-marker-)'),
+         'icons': re.compile(r'^assets/generated/(?:fit-icon-|atelier-icon-|mount-icon-|fashion-cards\.|fashion-bows\.)'), 'wings': re.compile(r'^assets/generated/fashion-wing-'), 'rites': re.compile(r'^assets/generated/comp-(?:rites-|secret-|trail-)'), 'garden': re.compile(r'^assets/generated/garden-'), 'realms': re.compile(r'^assets/generated/(?:realm-|topup-|patron-|arena-|mustdo-(?!bag-))'), 'comp': re.compile(r'^assets/generated/(?:comp-|explore-marker-)'),
          'male': re.compile(r'^assets/generated/(?:male|pal)-(?:look|face)-'), 'minis': re.compile(r'^assets/generated/(?:trek-pickup-|pairs-tile-|pairs-sprout\.|pairs-lobby\.|cascade-fx\.|cascade-pad\.|cascade-cover\.|td-|burrow-|talent-|wishwell-|blessings-|scene-ranking\.|tool-|drawer-|title-|challenge-|vow-couple-)'),
          'hairs': re.compile(r'^assets/generated/(?:fit-control-(?:mount)?hair-|mage-look-|mage-face-|rogue-look-|rogue-face-|summ-look-|summ-face-)'),
          'small': re.compile(r'^assets/generated/(?:forge-|hud-(?!bag\.|isle-skyship\.)|left-(?!fold\.|explore\.)|hair-style-|party-|cloud-sky-|cloud-(?:galewing|embercrest|moonveil|thornhart)-)')}
@@ -33,7 +33,7 @@ packed = {k: {} for k in PACKS}
 # Supreme looks of the painted classes (look / face / fight and rider atlases from number 100) go there. chat-assets.json
 # (next to chat-published.json) maps each path to the sha256 and /_blob/ url of its upload; anything new or changed is
 # listed in assets-todo.json for upload (Artifact publish with asset: true), then recorded there and the build re-run.
-STORE = re.compile(r'^assets/generated/(?:male|mage|rogue|summ|pal)-(?:(?:look|face)-sup[a-z]+|(?:fights|riders)-1\d\d)\.webp$')
+STORE = re.compile(r'^assets/generated/(?:(?:male|mage|rogue|summ|pal)-(?:(?:look|face)-sup[a-z]+|(?:fights|riders)-1\d\d)|brawl-[a-z]+|hunt-[a-z]+|gquest-[a-z]+|gwar-[a-z]+|mustdo-bag-\d)\.webp$')
 ASSETS = out.parent / "chat-assets.json"
 stored = json.loads(ASSETS.read_text()) if ASSETS.exists() else {}
 store_map, store_todo = {}, []

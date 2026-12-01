@@ -1794,7 +1794,7 @@ gear-ui.js draws the bar incl. the Quests entry, `cityGuild()` hands the page to
 - Optional save `S.gwar {week, gid, foes[3], pw[4], base, own[9], fell[9], fday, hour, score[4], merit, day, used, bought,
   claim, wins, caps, log[], news[]}` (`GuildWar.valid`).
 - Art: `art-source/guildwar/{map,keep}.webp` -> `gwar-map` (1024 x 1536), `gwar-keep` by `scripts/build-guildwar-art.py`.
-- Chat preview packs `brawl-`, `hunt-`, `gquest-`, `gwar-`, `mustdo-bag-` into `pack-contest.js` (file limit).
+- Chat preview: `brawl-`, `hunt-`, `gquest-`, `gwar-`, `mustdo-bag-` live in the asset store (`STORE`), not in the version.
 - Not built: Guild War tasks in Wayfarer / Must-Do (`trailTick('guildwar')` fires, nothing counts it), red dot on the tab.
 
 ## Social room: chat, friends, mail (2026-11-21)
