@@ -611,14 +611,14 @@ function citySummon(){
 // ---- Sky Contest: Totem War (rules: WonderGear.war*). Gameplay > Sky Contest lists the modes; this room has the
 // lobby, the fight and the Contest Shop. ------------------------------------------------------------------------------
 let contestPage='War',warFaction=0,warGame=null,warPaid=false,warTimer=0,warFast=false;
-const contestModes=[['Star Duel','One against one, by rank','#4f8fe0','guardian-t9','Duel'],['Totem War','Three factions, three totems','#3f9a62','guardian-t12',true],['Storm Brawl','Everyone for themselves','#d0553a','guardian-t20',false],['Shadow Hunt','Hunt the season boss','#7a55d0','guardian-t27',false]];
+const contestModes=[['Star Duel','One against one, by rank','#4f8fe0','guardian-t9','Duel'],['Totem War','Three factions, three totems','#3f9a62','guardian-t12',true],['Storm Brawl','Everyone for themselves','#d0553a','guardian-t20','Brawl'],['Shadow Hunt','Hunt the weekly shadow boss','#7a55d0','guardian-t27','Hunt']];
 function warArtVars(){const root=document.documentElement;if(!root?.style?.setProperty||root.style.getPropertyValue('--war-icons'))return;root.style.setProperty('--war-icons','url("'+artPath('comp-war-icons')+'")')}
 // 0-2 totems (Ember, Tide, Gale), 3 medal, 4-6 emblems, 7 crown
 const warIcon=n=>'<i class="war-ico" style="background-position:'+(n%4)/3*100+'% '+Math.floor(n/4)*100+'%"></i>';
-function contestGo(page){contestPage=page;if(page!=='Fight')warStop();if(screen==='cityContest')cityContest();else go('cityContest')}
-function contestLeave(){warStop();if(contestPage==='War'||contestPage==='Duel'){go('cityGameplay');playSection=4;cityGameplay()}else contestGo('War')}
+function contestGo(page){contestPage=page;if(page!=='Fight')warStop();if(typeof brawlStop==='function')brawlStop();if(screen==='cityContest')cityContest();else go('cityContest')}
+function contestLeave(){warStop();if(typeof brawlStop==='function')brawlStop();if(contestPage==='BrawlFight'){brawlGame=null;contestGo('Brawl');return}if(contestPage==='HuntFight'){huntPlay=null;contestGo('Hunt');return}if(['War','Duel','Brawl','Hunt'].includes(contestPage)){go('cityGameplay');playSection=4;cityGameplay()}else contestGo('War')}
 function contestList(){
- return '<div class="sky-list">'+contestModes.map(([name,note,color,art,open])=>`<button class="sky-mode ${open?'':'soon'}" style="--tone:${color}" onclick="${open?(open==='Duel'?"duelGo('Qualification')":"contestGo('War')"):"toast('"+name+" is not open yet.')"}">${denPlain}<b>${name}</b><small>${note}</small><em>${open==='Duel'?'Every two weeks · now: '+duelWindow(WonderGear.duelState(S)):open?'Open every day · '+WonderGear.contestState(S).runs+' / '+WonderGear.warRules.daily+' rewarded fights today':'Coming later'}</em>${bossArtMarkup(art)}</button>`).join('')+'</div>';
+ return '<div class="sky-list">'+contestModes.map(([name,note,color,art,open])=>`<button class="sky-mode ${open?'':'soon'}" style="--tone:${color}" onclick="${open?(open==='Duel'?"duelGo('Qualification')":open===true?"contestGo('War')":"contestGo('"+open+"')"):"toast('"+name+" is not open yet.')"}">${denPlain}<b>${name}</b><small>${note}</small><em>${open==='Duel'?'Every two weeks · now: '+duelWindow(WonderGear.duelState(S)):open==='Brawl'?'Open every day · '+Brawl.state(S).runs+' / '+Brawl.daily+' rewarded fights today':open==='Hunt'?'New shadow every Monday · '+Hunt.left(Hunt.state(S))+' hunts left today':open?'Open every day · '+WonderGear.contestState(S).runs+' / '+WonderGear.warRules.daily+' rewarded fights today':'Coming later'}</em>${bossArtMarkup(art)}</button>`).join('')+'</div>';
 }
 function warRulesShow(){const w=WonderGear.warRules;popup('<h2>Totem War</h2><p>1. Three factions of '+w.team+' fight for '+w.length/60+' minutes. Reina leads the faction you choose; the other fighters are AI adventurers.</p><p>2. Every '+w.tally+' seconds your deeds turn into points: a defeated enemy '+w.kill+', an assist '+w.assist+', a hit on an enemy totem '+w.hit+'.</p><p>3. Each totem your faction holds at that moment adds '+Math.round(w.flag*100)+'% to those points. A totem falls to the faction that damaged it most.</p><p>4. Tap a totem to send Reina there; Auto lets her choose. She fights by herself.</p><p>5. Points open quest rewards during the fight, and the final ranking gives contest medals. Rewards are paid for '+w.daily+' fights a day; later fights are practice.</p>')}
 function warPrizes(items){return Object.entries(items).map(([id,n])=>'<span class="bag-gain" style="--rarity:'+bagHue(WonderGear.bagItemById[id].rarity)+'">'+bagIcon(id)+'<b>×'+n+'</b></span>').join('')}
@@ -683,6 +683,8 @@ function contestAsk(id){
 function cityContest(){
  const r=WonderGear,v=r.contestState(S),w=r.warRules;warArtVars();bagArtVars();
  if(contestPage==='Duel'){duelRoom();return}
+ if(contestPage==='Brawl'||contestPage==='BrawlFight'){brawlRoom();return}
+ if(contestPage==='Hunt'||contestPage==='HuntFight'){huntRoom();return}
  if(!['War','Shop','Fight'].includes(contestPage)||contestPage==='Fight'&&!warGame)contestPage='War';
  const medals=sumChip(warIcon(3),v.medals,'Contest medals');
  if(contestPage==='Fight'){
