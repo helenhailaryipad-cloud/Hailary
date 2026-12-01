@@ -36,6 +36,7 @@ vm.runInContext(fs.readFileSync('src/realms.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/materials.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/ladder.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/brawl.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/guildquests.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/mustdo.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/topup.js','utf8'),context);
 vm.runInContext(`{const r=WonderGear,G=defaults();r.bagAdd(G,'gearbox',1);const out=r.useBagItem(G,'gearbox',1,()=>.5),g=out.gains.find(x=>x.kind==='gear'),e=r.state(G).items.find(x=>x.uid===g.uid);if(r.gearRank(e)!==2)throw Error('Crate gives Orange');}`,context);
@@ -699,6 +700,30 @@ vm.runInContext(`{
  const all=D.autoSweep(S,50,t,{buy:true,double:true});if(all.length!==6||S.scales!==40||S.pearls!==0||D.left(S,'mount',t)!==0)throw Error('Auto Sweep buys and doubles');
  if(WonderGear.bagCount(S,'matMount')!==10*3*2+10*2)throw Error('Mount: Elite 10 x (two doubles x3 + one sweep x2)');
  S=defaults();go('mustdo');if(!$('#main').innerHTML.includes('Daily Must-Do'))throw Error('Daily Must-Do screen');mustTab='sweep';showMustDo();if(!$('#main').innerHTML.includes('Auto-purchase'))throw Error('Auto Sweep page');mustTab='daily';
+}`,context);
+vm.runInContext(`{
+ const Q=GuildQuests,W=WonderGear;S=defaults();
+ trailTick('dungeon',3);if(Q.count(S,'dungeon'))throw Error('Guild Quests count only in a guild');
+ go('guildQuests');if(!$('#main').innerHTML.includes('Join a guild first'))throw Error('Guild Quests without a guild');
+ if(!W.guildJoin(S,W.guildList[0].id))throw Error('Join guild');
+ trailTick('dungeon',3);trailTick('pull',4);if(Q.count(S,'dungeon')!==3||Q.count(S,'pull')!==4)throw Error('Guild Quests count through trailTick');
+ W.guildSign(S);S.gold=5000;W.guildDonate(S,'gold');W.guildDonate(S,'gold');if(Q.count(S,'guildsign')!==1||Q.count(S,'donate')!==2)throw Error('Guild quests read the guild');
+ const c0=W.guildState(S).contrib,k0=W.guildState(S).coins,r=Q.claim(S,'dungeon');
+ if(!r||W.guildState(S).contrib!==c0+r.contrib||W.guildState(S).coins!==k0+r.coins||Q.claim(S,'dungeon')||Q.claim(S,'pull'))throw Error('Guild quest claims once, only when done');
+ if(!Q.due(S)||!valid(JSON.parse(JSON.stringify(S))))throw Error('Guild Quests due and save valid');
+ go('guildQuests');if(!$('#main').innerHTML.includes('gq-card')||!$('#main').innerHTML.includes('Claim'))throw Error('Guild Quests room');
+ gqTab='comm';showGuildQuests();if(!$('#main').innerHTML.includes('gq-comm'))throw Error('Guild Commission page');gqTab='daily';
+ guildPage='Info';go('cityGuild');if(!$('#main').innerHTML.includes("go('guildQuests')"))throw Error('Guild nav opens Quests');
+ const T=defaults(),t=Date.UTC(2026,11,2,23,30),e=Date.UTC(2026,11,2,0,10);W.guildJoin(T,'dawn');
+ if(Q.boxClaim(T,0,e))throw Error('Chest needs guild activity');
+ Q.tick(T,'dungeon',3,t);Q.tick(T,'pull',10,t);Q.tick(T,'summon',5,t);const a=Q.activity(T,t);
+ if(a.mine!==40||a.total<=a.mine||!a.boxes[0].ready||!Q.boxClaim(T,0,t)||Q.boxClaim(T,0,t))throw Error('Activity chest once: '+a.total);
+ if(Q.state(T,t+864e5).c.dungeon||Q.state(T,t+864e5).box.length)throw Error('Guild Quests reset daily');
+ const w=Q.week(t),c=Q.commissionOf(w),gm=T.guild.members.length,wc0=T.gquest.wc;Q.tick(T,c.key,Q.goalOf(w,gm),t);const cm=Q.commission(T,t);
+ if(cm.mine!==wc0+Q.goalOf(w,gm)||cm.stage!==2)throw Error('Commission counts her share');
+ const mails=(T.social?.mail||[]).length,coins=T.guild.coins,paid=Q.roll(T,t+7*864e5);
+ if(!paid||paid.stage!==2||T.guild.coins!==coins+Q.stages[2].coins||(T.social?.mail||[]).length!==mails+1||Q.roll(T,t+7*864e5)||T.gquest.wc!==0)throw Error('Commission settles once');
+ if(!Q.valid(T.gquest)||!valid(JSON.parse(JSON.stringify(T)))||Q.valid({day:'2026-12-01',got:['nope']})||Q.valid({day:'2026-12-01',box:[7]}))throw Error('Guild Quests save');
 }`,context);
 vm.runInContext(`{
  S=defaults();const v=WonderGear.cloudState(S);v.held={0:0,1:0,2:0,3:0,4:0,5:0};S.cloud=v;
