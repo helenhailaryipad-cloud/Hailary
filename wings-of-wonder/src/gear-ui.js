@@ -287,7 +287,7 @@ function bagCard(icon,hue,name,type,have,text,buttons=''){
 function bagOpen(key){
  const r=WonderGear,id=key.slice(2),gold=(label,action)=>'<button class="den-gold" onclick="'+action+'">'+denPlain+label+'</button>';
  if(key[0]==='i'){const i=r.bagItemById[id],n=r.bagCount(S,id);if(!i||!n)return;const many=Math.min(n,bagUseMany);
-  bagCard(bagIcon(id),bagHue(i.rarity),i.name,i.kind,n,i.text,i.comp?gold('Companion',"$('#modal').close();companionKey='"+i.comp+"';go('cityCompanion')"):i.mat?gold('Forge',"$('#modal').close();forgeGo('"+(id==='awakenCore'?'Awaken':'Set')+"','"+(id==='awakenCore'?'Awaken':'Aurora Set')+"')"):gold('Use',"bagUse('"+id+"',1)")+(many>1?gold('Use '+many,"bagUse('"+id+"',"+many+")"):''))}
+  bagCard(bagIcon(id),bagHue(i.rarity),i.name,i.kind,n,i.text,i.comp?gold('Companion',"$('#modal').close();companionKey='"+i.comp+"';go('cityCompanion')"):i.mat?gold('Forge',"$('#modal').close();forgeGo('"+(/^(awakenCore|evoOre|enchantScroll|divineSpark)$/.test(id)?'Awaken':'Set')+"','"+({awakenCore:'Awaken',evoOre:'Gear Evolution',enchantScroll:'Enchant',divineSpark:'Deify'}[id]||'Aurora Set')+"')"):gold('Use',"bagUse('"+id+"',1)")+(many>1?gold('Use '+many,"bagUse('"+id+"',"+many+")"):''))}
  else if(key[0]==='m'){const m=r.materialDefs.find(m=>m.id===id);if(m)bagCard(equipmentIcon(m.icon),m.color,m.name,'Material',r.state(S).materials[id],bagNotes[id])}
  else if(key==='t:seals')bagCard(denIcon('misc',0,4,1),bagHue('p'),'Talent Seal','Pet material',r.talentState(S).seals,'Pays for learning pet talents and for scrolls in the Talent Shop. Dungeon guardians and Jungle Trek chests give seals.',gold('Pet Talent',"$('#modal').close();go('cityPet');talentGo(0)"));
  else if(key==='t:books')bagCard(denIcon('misc',1,4,1),bagHue('o'),'Prophecy Book','Pet material',r.talentState(S).books,'Shows which talent Learn would inscribe before you decide to keep it.',gold('Pet Talent',"$('#modal').close();go('cityPet');talentGo(0)"));
@@ -1599,7 +1599,7 @@ function smithTab(page,mode){
  smithPage=page;smithMode=mode||smithPages[page][0];cityForge();
 }
 function cityForge(){
- if(typeof Forge!=='undefined'){if(smithPage==='Set'){fgSet=Math.max(0,Forge.sets.findIndex(x=>x.name+' Set'===smithMode));forgeSetView();return}if(smithPage==='Awaken'&&smithMode==='Awaken'){forgeAwakenView();return}}
+ if(typeof Forge!=='undefined'){if(smithPage==='Set'){fgSet=Math.max(0,Forge.sets.findIndex(x=>x.name+' Set'===smithMode));forgeSetView();return}if(smithPage==='Awaken'){if(smithMode==='Awaken'){forgeAwakenView();return}if(smithMode==='Gear Evolution'){forgeEvoView();return}if(smithMode==='Enchant'){forgeEnchantView();return}if(smithMode==='Deify'){forgeDeifyView();return}}}
  const r=eqRules(),eq=r.state(S),pieces=eq.items.filter(e=>!e.stored);
  const e=pieces.find(x=>x.uid===smithUid)||pieces.find(x=>x.uid===eq.equipped.bow)||pieces[0];
  const sub=smithMode,page=smithPage;

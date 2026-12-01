@@ -1320,6 +1320,16 @@ NOT built yet). `src/forge.js` (rules `Forge`, UI below `FORGE_UI`), shown insid
 - Art (image model): `art-source/forge/*.webp` -> `forge-<id>` 384 px q95 by `scripts/build-forge-art.py`; `bagIcon`
   uses them for items with `art:true`. Chat preview packs `forge-*` into pack-realms. Home Power Up: Set Forge, Awaken.
 
+Gear Evolution, Enchant, Deify (2026-12-01, the other three Awaken-tab pages; slot systems like Set / Awaken, optional
+`S.forge.ev {slot:0-10}`, `en {slot:[[stat,value,grade,locked]x3]}`, `de {slot:0-5}`, validated in `Forge.valid`):
+Evolution I-X for Evolution Ore + gold, cap ceil(tier / 2), +`evoShare` 6% of the worn piece's base stats per stage;
+Enchant = three lines drawn from the slot's pool (`enchantPools` offense / defense, grades Common / Rare / Epic / Legend,
+value by the tier worn), reroll for Enchant Scrolls (+1 per locked line, `lock`); Deify 1-5 for Divine Sparks
+(`deifyCost` 1/2/3/5/8), stage n needs Evolution 2n and Awakening 4n, +1.5% ATK or HP and +0.5% DMG Bonus / Reduction
+per stage. Views `forgeEvoView`, `forgeEnchantView`, `forgeDeifyView` (CSS "Forge: Gear Evolution, Enchant, Deify").
+Bag items `evoOre`, `enchantScroll`, `divineSpark` (icons `forge-<id>`, image model); every guardian 2 ore (`bossBag`),
+scroll 30%, spark 3% (`bossRare`). Fixed: `Forge.bonus` returned nothing for a save without `S.equipment` (starter set).
+
 ## VIP and SVIP (2026-11-27)
 User: "the game treats free and paying players the same; reward those who invest", then 13 photos of the reference's VIP
 room. `src/patron.js` (rules `Patron`, UI below `PATRON_UI`), screen `patron`: opened only by the SVIP emblem (the separate "VIP"
