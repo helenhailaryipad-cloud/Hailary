@@ -13090,3 +13090,53 @@ body[data-screen=guildQuests] #stage>#main{inset:0!important;width:100%;height:1
 .gw-bgkeep{position:absolute;right:2%;top:2%;width:44%;opacity:.5;filter:saturate(.7)}
 #stage #main .satchel.gw .gw-hold :is(b,small){color:#5a3a12!important;text-shadow:0 1px 0 #fff8}
 #stage #main .satchel.gw .gw-hold.done :is(b,small){color:#6a7aa0!important}
+
+/* Gear Tier-up (tierup.js, 2026-12-01) */
+#stage #main .loom-body aside button.tu-tab{display:flex;align-items:center;justify-content:center;gap:.3em;background:linear-gradient(#fff6d8,#f3d68c);border:1px solid #c99a3c;color:#5a3a12;text-shadow:0 1px 0 #fff8}
+#stage #main .loom-body aside button.tu-tab[aria-pressed=true]{background:linear-gradient(#ffe7a0,#e9b552);border-color:#fff3c4;box-shadow:0 0 0 2px #c98a2a66,0 0 10px #ffd76a88;color:#4a2a08}
+#stage #main .loom-body aside button.tu-tab i{font-style:normal;font-size:1.15em;color:#3aa060;text-shadow:none}
+#stage #main .loom .tu-work{display:flex;flex-direction:column;gap:min(1.4cqh,10px);padding:min(1cqh,8px) 1cqw 2cqh}
+#stage #main button.tu-help{position:absolute;top:6px;right:6px;width:min(7cqw,4.6cqh,34px);height:auto;aspect-ratio:1;min-height:0;margin:0;padding:0;border:2px solid #e2bf6e!important;border-radius:50%;background:radial-gradient(#fff,#fbefd2)!important;box-shadow:0 1px 3px #0002!important;color:#8a5a12;font:900 min(3.6cqw,2.4cqh,18px)/1 Georgia,serif;cursor:pointer}
+#stage #main button.tu-help::before,#stage #main button.tu-help::after{content:none!important}
+.tu-card,.tu-empty{position:relative;margin:0 auto;width:100%;box-sizing:border-box;padding:min(1.1cqh,12px) min(2.4cqw,14px) min(1.3cqh,14px);border-radius:16px;background:linear-gradient(170deg,#fffdf4,#fbf0d4 60%,#e9f3ff);border:2px solid #e2bf6e;box-shadow:0 3px 12px #0b163a33,inset 0 1px 0 #fff;color:#3a3020;text-align:center}
+.tu-head h2,.tu-empty h2{margin:0 2em;font:900 min(4.2cqw,2.8cqh)/1.1 Georgia,serif;color:#8a5a12;text-shadow:0 1px 0 #fff}
+.tu-head small{display:block;margin-top:.25em;font:700 min(2.6cqw,1.85cqh)/1.25 Arial,sans-serif;color:#6a4a20}
+.tu-head small u{text-decoration:none;padding:0 .45em;border-radius:1em;background:#3aa06022;color:#257a45}
+.tu-pair,.tu-res{display:flex;align-items:center;justify-content:center;gap:min(3cqw,16px);margin:min(.8cqh,8px) 0 min(.3cqh,4px)}
+.tu-pair .tu-face{width:min(17cqw,10cqh);flex:none}
+.tu-res .tu-face{width:84px;flex:none}
+.loom-face.tu-face{background:linear-gradient(#fff,color-mix(in srgb,var(--rarity) 28%,#fff))!important;border:3px solid var(--rarity);border-radius:14%;box-shadow:0 2px 8px color-mix(in srgb,var(--rarity) 45%,transparent)}
+.loom-face.tu-face b{background:color-mix(in srgb,var(--rarity) 80%,#3a1a10);font-size:min(2.6cqw,15px);border-radius:0 0 0 .5em}
+.tu-res .loom-face.tu-face b{font-size:14px}
+.loom-face.tu-face small{font-size:min(2.3cqw,14px)!important;text-shadow:0 1px 1px #6a3a00}
+.tu-face em{position:absolute;left:4%;bottom:3%;font:900 min(2.4cqw,14px)/1 Arial,sans-serif;font-style:normal;color:#fff;text-shadow:0 1px 2px #000a}
+.tu-arrow{font-style:normal;font-size:min(6cqw,4cqh);color:#d9952a;text-shadow:0 1px 0 #fff}
+.tu-max{display:grid;place-items:center;width:min(17cqw,10cqh);aspect-ratio:1;border:2px dashed #d8b870;border-radius:14%;font:800 min(2.8cqw,15px)/1.2 Arial,sans-serif;color:#9a7a40}
+.tu-card p{margin:min(.6cqh,5px) 0 0}
+#stage #main .loom .tu-card p,#stage #main .loom .tu-empty p{font:600 min(2.6cqw,1.85cqh)/1.35 Arial,sans-serif;color:#4a4030}
+#stage #main .loom .tu-card p.tu-power{font:800 min(3cqw,2.15cqh)/1.3 Arial,sans-serif;color:#3a3020}
+.tu-power b{color:#3a3020}.tu-up,.tu-power .tu-up{color:#22914a!important}.tu-power small{font-weight:800;color:#22914a}
+.tu-stats{display:grid;grid-template-columns:minmax(0,1fr);gap:1px;width:min(100%,46cqh);margin-inline:auto!important;box-sizing:border-box;margin:min(.8cqh,6px) 0 0;padding:min(.8cqh,6px) min(1.4cqw,8px);border-radius:10px;background:#fff9;border:1px solid #ead7a6}
+#stage #main .loom .tu-stats p,.tu-stats p{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto 3.3em;align-items:baseline;gap:0 .25em;margin:0;text-align:left;font:600 min(2.3cqw,1.55cqh)/1.35 Arial,sans-serif;color:#4a4030}
+.tu-stats p span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tu-stats p b{font-weight:800;color:#3a3020}.tu-stats p i{font-style:normal;color:#c08a2a}
+.tu-stats p small{font:800 .9em/1 Arial,sans-serif;color:#22914a;text-align:right}
+#stage #main .loom .tu-stats p.tu-more,.tu-stats p.tu-more{display:block;text-align:center;font-size:.85em;color:#8a7a5a}
+#stage #main .loom .tu-card p.tu-keep{font-size:min(2.25cqw,1.6cqh);color:#6a5a40}
+.tu-costs{display:flex;justify-content:center;gap:min(2cqw,12px);margin:min(1cqh,8px) 0 0}
+#stage #main button.tu-cost{position:relative;display:grid;justify-items:center;gap:1px;width:min(15cqw,9cqh);min-width:0;min-height:0;margin:0;padding:4px 2px 3px;border:2px solid #e2bf6e!important;border-radius:12px;background:linear-gradient(#fff,#fbefd2)!important;box-shadow:0 1px 3px #0002!important;color:#3a3020;cursor:pointer}
+#stage #main button.tu-cost::before,#stage #main button.tu-cost::after{content:none!important}
+.tu-ci{display:grid;place-items:center;width:54%;aspect-ratio:1}.tu-ci>*{width:100%!important;height:100%!important;max-width:none!important;margin:0!important;object-fit:contain}.tu-ci>.equipment-art{display:block}
+.tu-cost b{font:900 min(2.4cqw,14px)/1.1 Arial,sans-serif;color:#22814a}.tu-cost b.low{color:#d43a3a}
+.tu-cost small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 min(1.9cqw,11px)/1.1 Arial,sans-serif;color:#6a5a40}
+#stage #main .loom .tu-card p.tu-why{margin-top:min(.8cqh,6px);font:800 min(2.6cqw,1.8cqh)/1.25 Arial,sans-serif;color:#c83a3a}
+#stage #main button.tu-go{display:block;margin:min(.9cqh,9px) auto 0;width:min(40cqw,24cqh,220px);height:min(11cqw,6.4cqh,62px);min-height:0;padding:0 0 3px;border:0!important;border-radius:40px;box-shadow:none!important;background:url(assets/generated/ui-btn-gold.webp) center/100% 100% no-repeat!important;color:#5a2a06;font:900 min(4cqw,2.7cqh,22px)/1 Georgia,serif;text-shadow:0 1px 0 #fff6c8;cursor:pointer}
+#stage #main button.tu-go::before,#stage #main button.tu-go::after{content:none!important}
+#stage #main button.tu-go:disabled{filter:grayscale(.85) brightness(1.05);opacity:.6;cursor:default}
+.tu-list{display:flex;gap:min(1.6cqw,9px);overflow-x:auto;overflow-y:hidden;flex:none;padding:min(.9cqh,7px) min(1cqh,8px) min(2.4cqh,16px);scrollbar-width:thin;border-radius:14px;background:linear-gradient(#ffffff2e,#dbeaff1f);border:1px solid #ffffff40}
+.tu-cell{position:relative;display:block;flex:none;width:min(12cqw,8.5cqh)}
+.tu-cell>em{position:absolute;left:50%;bottom:-1.15em;translate:-50% 0;padding:0 .45em;border-radius:1em;background:#3aa060;color:#fff;font:800 min(1.8cqw,10px)/1.4 Arial,sans-serif;font-style:normal;pointer-events:none}
+#stage #main .satchel.tu-room .tu-list .equipment-cell{background:linear-gradient(#fff,color-mix(in srgb,var(--rarity) 30%,#fff));border-width:2.5px}
+#stage #main .satchel.tu-room .tu-list .equipment-cell .gear-illustration{width:84%;height:84%;object-fit:contain}
+#resultCard .wr-body .tu-resstats{width:min(340px,86vw);box-sizing:border-box}
+#resultCard .wr-body .tu-resstats p{font-size:13px}

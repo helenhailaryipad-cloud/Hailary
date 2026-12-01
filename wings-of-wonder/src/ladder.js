@@ -22,7 +22,7 @@ const Ladder = {
     [200, 4000, 1000], [500, 3000, 800], [Infinity, 2000, 600]],
   // Honor Shop, restocked every day at 00:00 UTC: [id, honor, a day]; id 'pearls:<n>' pays Moon Pearls.
   shop: [['matMount', 1000, 6], ['matElf', 1000, 6], ['sealbag', 600, 9], ['awakenCore', 1000, 2], ['matCloak', 1000, 3],
-    ['matBack', 1000, 3], ['matFootprint', 1000, 3], ['matTail', 1000, 3], ['chest3', 20000, 1], ['petegg', 20000, 1], ['pearls:5000', 30000, 1]],
+    ['matBack', 1000, 3], ['matFootprint', 1000, 3], ['matTail', 1000, 3], ['ascendShard', 1200, 3], ['chest3', 20000, 1], ['petegg', 20000, 1], ['pearls:5000', 30000, 1]],
   logMax: 20,
   day(now = Date.now()) { return new Date(now).toISOString().slice(0, 10); },
   period(now = Date.now()) { return this.day(now - this.settleHour * 3600e3); },
