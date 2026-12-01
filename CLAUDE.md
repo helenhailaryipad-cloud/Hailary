@@ -1359,6 +1359,14 @@ general shards. Optional save `S.petShards {id:n}` (validated). UI: result cards
 (`.den-shardbar`), bag Pet tab tiles `q:<id>` with n/goal. Mark Shop, Pet Eggs, Synthesize still give whole pets / spare
 copies. Pet upgrade plan offered to the user (food items for levels, badge ore, rebirth, one Upgrade screen): not built.
 
+Pet upgrades (2026-12-01, the plan offered earlier): feeding a level takes Pet Treats (`petFeedCost`: level x 100 gold +
+ceil(level / 4) treats) as well as gold; at the level cap the Feed button turns into Rebirth (`rebirthPet`, `petRebirthCost`:
+2 x (n+1) Rebirth Stones + 5,000 x (n+1) gold): +`petRebirthStep` 20 to the cap and +`petRebirthAtk` 10% pet ATK per rebirth,
+up to `petRebirthMax` 5 (cap 120); `resultShow` "Reborn!". Badges are forged with Badge Ore (`badgeCost` 2 + rank) instead
+of equipment shards. Optional `S.petRebirth {id:n}` (validated with `petCapOf`). Bag items `petTreat`, `badgeOre`,
+`rebirthStone` (`pet:true`, the item card opens the Pets room; icons `forge-<id>`, image model); every guardian 3 treats +
+1 ore (`bossBag`), stone 6% (`bossRare`); a new bag starts with 20 treats and 6 ore.
+
 Pet order (same day, user: "locked pets should go in order, not mixed"): `petOrder(list)` in gear-ui.js sorts the Gallery /
 Badge strips and the slot picker: owned first (deployed, then rarest), then locked Common -> Legendary, most shards first.
 

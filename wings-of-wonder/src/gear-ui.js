@@ -287,7 +287,7 @@ function bagCard(icon,hue,name,type,have,text,buttons=''){
 function bagOpen(key){
  const r=WonderGear,id=key.slice(2),gold=(label,action)=>'<button class="den-gold" onclick="'+action+'">'+denPlain+label+'</button>';
  if(key[0]==='i'){const i=r.bagItemById[id],n=r.bagCount(S,id);if(!i||!n)return;const many=Math.min(n,bagUseMany);
-  bagCard(bagIcon(id),bagHue(i.rarity),i.name,i.kind,n,i.text,i.comp?gold('Companion',"$('#modal').close();companionKey='"+i.comp+"';go('cityCompanion')"):i.mat?gold('Forge',"$('#modal').close();forgeGo('"+(/^(awakenCore|evoOre|enchantScroll|divineSpark)$/.test(id)?'Awaken':'Set')+"','"+({awakenCore:'Awaken',evoOre:'Gear Evolution',enchantScroll:'Enchant',divineSpark:'Deify'}[id]||'Aurora Set')+"')"):gold('Use',"bagUse('"+id+"',1)")+(many>1?gold('Use '+many,"bagUse('"+id+"',"+many+")"):''))}
+  bagCard(bagIcon(id),bagHue(i.rarity),i.name,i.kind,n,i.text,i.comp?gold('Companion',"$('#modal').close();companionKey='"+i.comp+"';go('cityCompanion')"):i.pet?gold('Pets',"$('#modal').close();petPage='"+(id==='badgeOre'?'Badge':'Formation')+"';go('cityPet')"):i.mat?gold('Forge',"$('#modal').close();forgeGo('"+(/^(awakenCore|evoOre|enchantScroll|divineSpark)$/.test(id)?'Awaken':'Set')+"','"+({awakenCore:'Awaken',evoOre:'Gear Evolution',enchantScroll:'Enchant',divineSpark:'Deify'}[id]||'Aurora Set')+"')"):gold('Use',"bagUse('"+id+"',1)")+(many>1?gold('Use '+many,"bagUse('"+id+"',"+many+")"):''))}
  else if(key[0]==='m'){const m=r.materialDefs.find(m=>m.id===id);if(m)bagCard(equipmentIcon(m.icon),m.color,m.name,'Material',r.state(S).materials[id],bagNotes[id])}
  else if(key==='t:seals')bagCard(denIcon('misc',0,4,1),bagHue('p'),'Talent Seal','Pet material',r.talentState(S).seals,'Pays for learning pet talents and for scrolls in the Talent Shop. Dungeon guardians and Jungle Trek chests give seals.',gold('Pet Talent',"$('#modal').close();go('cityPet');talentGo(0)"));
  else if(key==='t:books')bagCard(denIcon('misc',1,4,1),bagHue('o'),'Prophecy Book','Pet material',r.talentState(S).books,'Shows which talent Learn would inscribe before you decide to keep it.',gold('Pet Talent',"$('#modal').close();go('cityPet');talentGo(0)"));
@@ -1311,11 +1311,14 @@ function starPet(){
  save();cityPet();
 }
 function forgePetBadge(){
- const rank=WonderGear.badgeRank(S,petFocus),price=5*(rank+1);
- if(!S.owned.includes(petFocus)||rank>=20)return;
- const eq=WonderGear.state(S);
- if(eq.materials.shard<price)return;
- eq.materials.shard-=price;S.equipment=eq;(S.petBadges??={})[petFocus]=rank+1;save();cityPet();
+ const r=WonderGear,rank=r.badgeRank(S,petFocus),price=r.badgeCost(S,petFocus);
+ if(!S.owned.includes(petFocus)||rank>=20||r.bagCount(S,'badgeOre')<price)return;
+ r.bagTake(S,'badgeOre',price);(S.petBadges??={})[petFocus]=rank+1;save();cityPet();
+}
+function petRebirthGo(){
+ if(!WonderGear.rebirthPet(S,petFocus))return;
+ save();const n=WonderGear.petRebirth(S,petFocus);cityPet();
+ resultShow({title:'Reborn!',kicker:item(petFocus).name,win:true,stars:Math.min(3,n),body:'<p class="pr-note">Rebirth '+n+' · level cap <b>'+WonderGear.petCapOf(S,petFocus)+'</b> · ATK <b>+'+Math.round(n*WonderGear.petRebirthAtk*100)+'%</b></p>',buttons:[['Confirm','gold','']]});
 }
 function cityPet(){
  petArtVars();
@@ -1334,10 +1337,15 @@ function cityPet(){
  const gem='<span class="den-gem" aria-hidden="true">◆</span>';
  // One purchase line: what you have, what it costs, and the golden button.
  const buy=(m)=>'<div class="den-cost">'+(m.max?'Maximum reached':m.icon+'<b class="'+(m.have<m.cost?'low':'')+'">'+fmt(m.have)+'</b> / '+fmt(m.cost)+' '+m.unit)+'</div><button class="den-gold" onclick="'+m.act+'" '+(m.max||m.have<m.cost||m.off?'disabled':'')+'>'+denPlain+(m.max?'Max':m.label)+'</button>';
+ const cap=rules.petCapOf(S,p.id),reb=rules.petRebirth(S,p.id),fc=rules.petFeedCost(S,p.id),rc=rules.petRebirthCost(S,p.id),treats=rules.bagCount(S,'petTreat'),stones=rules.bagCount(S,'rebirthStone');
+ // Feeding: gold + Pet Treats; at the cap the button turns into Rebirth (Rebirth Stones + gold) until the last rebirth.
+ const atCap=lv>=cap,canReborn=atCap&&reb<rules.petRebirthMax;
+ const feedOffer=canReborn?{have:stones,cost:rc.stones,unit:'stones · '+fmt(rc.gold)+' gold',label:'Rebirth',act:'petRebirthGo()',icon:bagIcon('rebirthStone'),off:!owned||S.gold<rc.gold}
+  :{have:treats,cost:fc.treats,unit:'treats · '+fmt(fc.gold)+' gold',max:atCap,label:'Fast Feed',act:'petFeed()',icon:bagIcon('petTreat'),off:!owned||S.gold<fc.gold};
  const offers={
-  Feeding:{have:S.gold,cost:lv*100,unit:'gold',max:lv>=rules.petCap,label:'Fast Feed',act:'petFeed()',icon:uiIcon('gold')},
+  Feeding:feedOffer,
   Stars:{have:starShards,cost:fam?rules.petStarCost(S,p.id)??0:10*(stars+1),unit:p.id==='d1'?'Ember shards':fam?esc(p.name)+' shards':'shards',max:stars>=6,label:'Star-up',act:'starPet()',icon:gem,off:!owned},
-  Badge:{have:shards,cost:5*(rank+1),unit:'shards',max:rank>=20,label:'Forge Badge',act:'forgePetBadge()',icon:gem,off:!owned}
+  Badge:{have:rules.bagCount(S,'badgeOre'),cost:rules.badgeCost(S,p.id),unit:'ore',max:rank>=20,label:'Forge Badge',act:'forgePetBadge()',icon:bagIcon('badgeOre'),off:!owned}
  };
  let body,top='';
  if(petPage==='Formation'){
@@ -1359,8 +1367,8 @@ function cityPet(){
    +'<div class="den-skills"><div><span class="den-orb">'+art(p,'')+'<u>'+rank+'</u></span><small>Deploy</small><b class="den-tag o">Team ATK +'+fmt(atk+rank*5)+'</b><b class="den-tag v">Badge Lv.'+rank+' · +'+rank*5+'</b></div>'
    +'<div><span class="den-orb den-aura den-'+key+'">✦</span><small>Aura</small><b class="den-tag o">'+kind+'</b><b class="den-tag v">Stars '+stars+'/6 · +'+stars*30+'</b></div></div>'
    +'<div class="den-level"><span>Lv. '+lv+'</span></div>'
-   +'<div class="den-exp"><small>LEVEL</small><span><i style="width:'+lv/rules.petCap*100+'%"></i><b>'+lv+' / '+rules.petCap+'</b></span></div>'
-   +'<div class="den-stats"><span>ATK : <b>'+fmt(atk)+'</b>'+(lv<rules.petCap?up(12):'')+'</span><span>BADGE : <b>+'+rank*5+'</b>'+(rank<20?up(5):'')+'</span><span>STARS : <b>+'+stars*30+'</b>'+(stars<6?up(30):'')+'</span><span>TEAM : <b>'+fmt(teamAtk)+'</b></span></div>'
+   +'<div class="den-exp"><small>LEVEL</small><span><i style="width:'+lv/cap*100+'%"></i><b>'+lv+' / '+cap+'</b></span>'+(reb?'<em class="den-reborn">✦ Rebirth '+reb+' · ATK +'+Math.round(reb*rules.petRebirthAtk*100)+'%</em>':'')+'</div>'
+   +'<div class="den-stats"><span>ATK : <b>'+fmt(atk)+'</b>'+(lv<cap?up(12):'')+'</span><span>BADGE : <b>+'+rank*5+'</b>'+(rank<20?up(5):'')+'</span><span>STARS : <b>+'+stars*30+'</b>'+(stars<6?up(30):'')+'</span><span>TEAM : <b>'+fmt(teamAtk)+'</b></span></div>'
    +buy(offers.Feeding)
    +modes
    +lineup;
