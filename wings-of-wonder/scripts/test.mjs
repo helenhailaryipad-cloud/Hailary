@@ -701,6 +701,35 @@ vm.runInContext(`{
  S=defaults();go('mustdo');if(!$('#main').innerHTML.includes('Daily Must-Do'))throw Error('Daily Must-Do screen');mustTab='sweep';showMustDo();if(!$('#main').innerHTML.includes('Auto-purchase'))throw Error('Auto Sweep page');mustTab='daily';
 }`,context);
 vm.runInContext(`{
+ const M=MustDo,t0=Date.UTC(2026,10,30,12),t1=t0+864e5,lv=30;S=defaults();S.xp=WonderProgress.xpPerLevel*29;
+ if(M.week(t0)!=='2026-11-30'||M.week(t1)!=='2026-11-30'||M.week(t0-864e5)!=='2026-11-23')throw Error('Week starts Monday UTC');
+ M.state(S,t0);M.tick(S,'arena',5,t0);M.tick(S,'dungeon',5,t0);S.matdun={day:M.day(t0),used:{mount:1},bought:{}};
+ M.state(S,t1);const e=S.mustdo.miss;if(e.length!==1||e[0].d!=='2026-11-30'||e[0].m.arena||e[0].m.dungeon!==10||e[0].m.exp!==2||e[0].m['md-mount']!==1||e[0].m['md-elf']!==2||e[0].m['md-back'])throw Error('Missed rows recorded at the day change: '+JSON.stringify(e));
+ if(M.wk(S,t1).pts!==20+13+5)throw Error('Yesterday adds to the week: '+M.wk(S,t1).pts);
+ const row=M.misses(S,lv,t1).find(r=>r.id==='dungeon');if(!row||row.missed!==10||row.days!==1)throw Error('Missed row card');
+ S.gold=1e6;const g=M.retrieve(S,'dungeon','gold',lv,t1);if(!g||S.gold!==1e6-row.gold+g.gold||g.gold!==row.cheap.gold||g.pearls!==Math.round(3000*10/15*M.retrieveRate))throw Error('Retrieve for gold pays 60%: '+JSON.stringify(g));
+ if(M.retrieve(S,'dungeon','gold',lv,t1)||M.retrieve(S,'dungeon','prisms',lv,t1))throw Error('A row retrieves once');
+ S.scales=0;if(M.retrieve(S,'exp','prisms',lv,t1))throw Error('Prisms needed');S.scales=1000;const xr=M.misses(S,lv,t1).find(r=>r.id==='exp'),b0=WonderGear.bagCount(S,'exp2');
+ if(!M.retrieve(S,'exp','prisms',lv,t1)||S.scales!==1000-xr.prisms||WonderGear.bagCount(S,'exp2')!==b0+2)throw Error('Retrieve for prisms pays 100%');
+ S.gold=0;if(M.retrieveAll(S,'gold',lv,t1))throw Error('Retrieve all needs the gold');S.gold=1e7;const cost=M.retrieveCost(S,'gold',lv,t1);
+ if(!M.retrieveAll(S,'gold',lv,t1)||M.misses(S,lv,t1).length||S.gold<1e7-cost)throw Error('Retrieve all');
+ if(!valid(S))throw Error('Missed save valid');
+ M.state(S,t1+5*864e5);const days=S.mustdo.miss.map(x=>x.d);if(days.join()!=='2026-12-03,2026-12-04,2026-12-05'||S.mustdo.miss.some(x=>x.r.length)||S.mustdo.miss[0].m.arena!==5)throw Error('Only the last 3 days kept, skipped days fully missed: '+days);
+ if(!valid(S))throw Error('Save valid after days off');
+ S=defaults();M.state(S,t0);M.wk(S,t0).pts=420;if(!M.bagDue(S,1,t0)||!M.due(S,1,t0))throw Error('Bag due');const gold0=S.gold||0;
+ const b=M.bagOpen(S,0,1,t0);if(!b||M.bagOpen(S,0,1,t0)||M.bagOpen(S,2,1,t0)||!M.bagOpen(S,1,1,t0)||(S.gold||0)<gold0+M.bags[0].gold+M.bags[1].gold)throw Error('Bags open at thresholds once');
+ if(M.bagRoll('2026-11-30',3)!==M.bagRoll('2026-11-30',3))throw Error('Bag prize seeded');
+ const seen=new Set();for(let w=0;w<60;w++)seen.add(M.bagRoll(M.addDays('2026-11-30',7*w),5));if(seen.size<3)throw Error('Bag prizes vary by week');
+ if(!valid(S))throw Error('Bag save valid');S.mustdo.wk.got=[9];if(valid(S))throw Error('Bad bag refused');S.mustdo.wk.got=[0];
+ S.mustdo.miss=[{d:'2026-11-29',m:{nope:1},r:[]}];if(valid(S))throw Error('Unknown missed row refused');delete S.mustdo.miss;
+ if(M.wk(S,t0+7*864e5).got.length||M.wk(S,t0+7*864e5).w!=='2026-12-07')throw Error('Week resets');
+ S=defaults();const today=M.day(Date.now());M.state(S);S.mustdo.miss=[{d:M.addDays(today,-1),m:{arena:3,flower:1},r:[]}];M.wk(S).pts=200;
+ go('mustdo');mustTab='retrieve';showMustDo();if(!$('#main').innerHTML.includes('Missed Rewards')||!$('#main').innerHTML.includes("mustRetrieveGo('arena','gold')"))throw Error('Missed Rewards tab');
+ mustTab='bags';showMustDo();if(!$('#main').innerHTML.includes('mustdo-bag-4')||!$('#main').innerHTML.includes('mustBagTap(5)'))throw Error('Lucky Bags tab');
+ mustBagTap(5);mustBagTap(0);if(!S.mustdo.wk.got.includes(0))throw Error('Bag opens from the tab');mustRetrieveGo('flower','gold');mustTab='daily';
+ if(!valid(S))throw Error('Save valid after the tabs');
+}`,context);
+vm.runInContext(`{
  S=defaults();const v=WonderGear.cloudState(S);v.held={0:0,1:0,2:0,3:0,4:0,5:0};S.cloud=v;
  if(!cloudReachable(6+4)||!cloudReachable(12+0)||!cloudReachable(12+1)||cloudReachable(18+0)||cloudReachable(6+0+5))throw Error('Roads from her cities reach Emberfen, Lunavale, Duskhaven; Briarcrest stays hidden');
  S.cloud.held[16]=0;if(!cloudReachable(19)||!cloudReachable(21)||cloudReachable(18))throw Error('A taken city opens its own roads');
