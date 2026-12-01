@@ -2191,3 +2191,21 @@ item `ascendShard` (Ascension Shard, icon `forge-ascendShard`; its bag card open
 (`bossBag`) + 25% (`bossRare`), Contest Shop 45 medals (5 a week), Honor Shop 1,200 honor (3 a day). No new save fields.
 The old v301 "Craft next tier" in the equipment dialog (`perform(...,'craft')`) still exists. `gear-data.js` defines `bagTake`
 twice (the second, returning nothing, wins). Placeholders.
+
+## Cloud Hunt (2026-12-01, built by a helper agent)
+Cloud War four-faction map: roaming sky beasts. `src/cloudhunt.js` (rules `CloudHunt`, UI below `CLOUDHUNT_UI`, CSS "Cloud
+Hunt" at the end of `stage.css`, prefix `.ch2-`; in the chat build's bundle-events.js).
+- Spawns: `perHour` 4 beasts a UTC hour, one every `stagger` 15 min, each for `life` 45 min, on fixed open-sky `spots` (% of
+  the 600 x 800 board). Everything comes from the beast id = hour x 10 + k (`beast`, seeded): picture (`foes` = the eight
+  animated cloud-foe sheets), level 1-5 (`lvOdds`), golden 10% (`goldChance`, +1 level), spot, and whether an AI hunter
+  (`aiTake` 30%, `hunters`, labelled AI) takes it and when (`takenAt`).
+- Map: `cloudHuntLayer()` in `cloudFourBoard` draws the open beasts (bobbing, glow; golden = gold glow + sparkles, "Lv.N · Xm"
+  pill); tap = light card `cloudHuntCard(id)` (Lv, recommended power, possible drops, Hunt). Tool bar "Cloud Hunt"
+  (`cloudHuntTool`) opens `cloudHuntShow()` (stamina, beasts with status, Hunt Log `cloudHuntLog`, Rules).
+- Hunt Stamina: `daily` 5 a UTC day + `buyMax` 2 for `buyPrice` 20 prisms. Recommended power = `needMul` x her power when the
+  UTC week opened (`roll`, golden x1.2); a beast above her power cannot be hunted. A hunt (`hunt`) pays `tokens[lv]` Cloud Tokens
+  (golden x3) and items from `loot` / `goldLoot`, once per beast; `trailTick('cloudhunt')` (Wayfarer Gold 2 / Diamond 4,
+  Must-Do row Cloud Hunt 3). Fight `chuntFightView` (drawReina + drawCloudFoe, 7.5-13.5 s, Skip), then `resultShow`.
+- Optional save `S.chunt {day, used, bought, week, base, got[], wins, golden, log[]}` (`CloudHunt.valid`).
+- Art: `art-source/cloudhunt/{icon,stamina}.webp` -> `chunt-icon`, `chunt-stamina` by `scripts/build-cloudhunt-art.py`.
+- Not built: live map refresh of the beast clocks (they update on redraw). Placeholders throughout.
