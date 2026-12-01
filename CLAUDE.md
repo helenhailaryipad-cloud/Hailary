@@ -1795,7 +1795,9 @@ gear-ui.js draws the bar incl. the Quests entry, `cityGuild()` hands the page to
   claim, wins, caps, log[], news[]}` (`GuildWar.valid`).
 - Art: `art-source/guildwar/{map,keep}.webp` -> `gwar-map` (1024 x 1536), `gwar-keep` by `scripts/build-guildwar-art.py`.
 - Chat preview: `brawl-`, `hunt-`, `gquest-`, `gwar-`, `mustdo-bag-` live in the asset store (`STORE`), not in the version.
-- Not built: Guild War tasks in Wayfarer / Must-Do (`trailTick('guildwar')` fires, nothing counts it), red dot on the tab.
+- Daily lists: Wayfarer task `guildwar` (Gold 1, Diamond 2), Must-Do row Guild War (3 attacks = 20 activity), Guild Quest
+  "Attack in the Guild War" (2). Red dot on the Guild War tab = `GuildWar.due` (attacks left or Holding Reward unclaimed);
+  Sky Contest cards get a red dot from `contestDue(open)` (`Brawl.due`, `Hunt.due` incl. a damage reward ready, Totem War runs).
 
 ## Social room: chat, friends, mail (2026-11-21)
 User: "let's launch the chat", with photos of the reference's chat strip, Friends (Giftable / Receivable, hearts,

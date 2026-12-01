@@ -19,7 +19,8 @@ const GuildQuests = {
     { id: 'contest', name: 'Fight in the Sky Contest', goal: 2, pts: 10, src: 'tick', give: { contrib: 20, coins: 10, fund: 60 } },
     { id: 'carnage', name: 'Earn Cloud War Carnage', goal: 300, pts: 10, src: 'tick', give: { contrib: 20, coins: 10, fund: 60 } },
     { id: 'summon', name: 'Summon pets', goal: 5, pts: 10, src: 'tick', give: { contrib: 20, coins: 10, fund: 60, items: { gold1: 1 } } },
-    { id: 'pull', name: 'Pull in Star Rites', goal: 10, pts: 15, src: 'tick', give: { contrib: 30, coins: 15, fund: 100 } }
+    { id: 'pull', name: 'Pull in Star Rites', goal: 10, pts: 15, src: 'tick', give: { contrib: 30, coins: 15, fund: 100 } },
+    { id: 'guildwar', name: 'Attack in the Guild War', goal: 2, pts: 15, src: 'tick', give: { contrib: 30, coins: 20, fund: 100, items: { chest1: 1 } } }
   ],
   // Activity chests: threshold = `per` x guild heads (her + AI members); she needs `selfMin` points of her own.
   boxes: [{ per: 25, coins: 30, items: { chest1: 1 } }, { per: 50, coins: 50, items: { stonebag: 1, exp1: 1 } },

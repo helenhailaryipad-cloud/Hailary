@@ -13090,3 +13090,7 @@ body[data-screen=guildQuests] #stage>#main{inset:0!important;width:100%;height:1
 .gw-bgkeep{position:absolute;right:2%;top:2%;width:44%;opacity:.5;filter:saturate(.7)}
 #stage #main .satchel.gw .gw-hold :is(b,small){color:#5a3a12!important;text-shadow:0 1px 0 #fff8}
 #stage #main .satchel.gw .gw-hold.done :is(b,small){color:#6a7aa0!important}
+
+/* Red dots: Sky Contest cards, Guild War tab (2026-12-01) */
+#stage #main .gp-room .sky-mode .sky-dot{position:absolute;top:8px;right:9px;width:15px;height:15px;padding:0;border-radius:50%;background:#e0443a;border:2px solid #fff;box-shadow:0 1px 3px #0004;z-index:3}
+#stage #main .gld-nav .gw-dot{position:absolute;right:6px;top:3px;width:10px;height:10px;border-radius:50%;background:#e0443a;border:1.5px solid #fff;box-shadow:none}
