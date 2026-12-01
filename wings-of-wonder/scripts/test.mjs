@@ -35,6 +35,7 @@ vm.runInContext(fs.readFileSync('src/garden.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/realms.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/materials.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/ladder.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/brawl.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/mustdo.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/topup.js','utf8'),context);
 vm.runInContext(`{const r=WonderGear,G=defaults();r.bagAdd(G,'gearbox',1);const out=r.useBagItem(G,'gearbox',1,()=>.5),g=out.gains.find(x=>x.kind==='gear'),e=r.state(G).items.find(x=>x.uid===g.uid);if(r.gearRank(e)!==2)throw Error('Crate gives Orange');}`,context);
@@ -665,6 +666,25 @@ vm.runInContext(`{
  S=defaults();S.arena={rank:1959,best:1959,coins:30,used:1,bought:0,seed:1,base:2600,day:'2026-11-28',log:[],shop:{week:'2026-11-23',b:{}}};if(!valid(S))throw Error('First-build arena save still loads');L.state(S);if(S.arena.pts!==1000||S.arena.honor!==30||!valid(S))throw Error('Old save moved to points');
  S=defaults();go('cityGameplay');playSection=3;cityGameplay();if(!$('#main').innerHTML.includes('ar2'))throw Error('Gameplay Arena shows the Sky Arena');
  ladderPage='shop';cityGameplay();if(!$('#main').innerHTML.includes('Honor Shop'))throw Error('Honor Shop page');ladderPage='arena';
+}`,context);
+vm.runInContext(`{
+ const B=Brawl,H=Hunt,t=Date.UTC(2026,11,1,12);S=defaults();
+ let wins=0;for(let k=0;k<20;k++){const r=B.rng?B.rng(k):null;const g=B.fresh(Hunt.rng(k+1));let n=0;while(!g.over&&n++<1000)B.tick(g,Hunt.rng(k+99));if(!g.over)throw Error('Brawl ends');const places=g.fighters.map(f=>f.place).sort((a,b)=>a-b);if(places.join()!==Array.from({length:12},(_,i)=>i+1).join())throw Error('Brawl places 1-12: '+places);if(B.hero(g).place===1)wins++}
+ if(wins<1||wins>18)throw Error('Brawl hero wins sometimes: '+wins);
+ if(!B.start(S,t)||!B.start(S,t)||B.start(S,t)||B.state(S,t).runs!==2)throw Error('Two rewarded brawls a day');
+ const g=B.fresh(Hunt.rng(5));while(!g.over)B.tick(g,Hunt.rng(6));const m0=WonderGear.contestState(S).medals,res=B.settle(S,g,true,t);if(!res||WonderGear.contestState(S).medals!==m0+B.prize(res.place).medals||B.settle(S,g,true,t))throw Error('Brawl pays once');
+ if(!B.valid(S.brawl)||B.valid({...S.brawl,runs:3}))throw Error('Brawl save');
+ const {v}=H.roll(S,1000,t);if(v.base!==1000||H.left(v)!==3)throw Error('Hunt week opens');
+ const r=H.hunt(S,1000,()=>.5,t);if(!r||r.hits.length!==60||!r.fell.includes(1)||v.lv<2||r.paid.medals<H.cache(1).medals)throw Error('A hunt fells level 1');
+ H.hunt(S,1000,()=>.5,t);H.hunt(S,1000,()=>.5,t);if(H.hunt(S,1000,()=>.5,t))throw Error('Three hunts a day');
+ S.scales=100;if(!H.buy(S,t)||S.scales!==70||!H.hunt(S,1000,()=>.5,t))throw Error('Bought hunt');
+ if(!H.mileDue(v).includes(0)||!H.claim(S,0,t)||H.claim(S,0,t))throw Error('Damage milestone once');
+ if(!H.valid(S.hunt)||!valid(S))throw Error('Hunt save valid');
+ const mail=S.social?.mail?.length||0,{due}=H.roll(S,2000,t+7*864e5);if(!due||!due.rank||S.hunt.dmg!==0||S.hunt.base!==2000)throw Error('Week settles');
+ S=defaults();go('cityContest');contestGo('Brawl');if(!$('#main').innerHTML.includes('sb-lobby'))throw Error('Brawl lobby');brawlEnter();if(!$('#main').innerHTML.includes('sb-field'))throw Error('Brawl fight');brawlStop();contestLeave();
+ contestGo('Hunt');if(!$('#main').innerHTML.includes('sh-lobby'))throw Error('Hunt lobby');huntGo();if(!$('#main').innerHTML.includes('sh-arena'))throw Error('Hunt fight');huntSkip();brawlStop();
+ if(!contestList().includes("contestGo('Brawl')")||!contestList().includes("contestGo('Hunt')"))throw Error('Contest list opens both');
+ if(!valid(S))throw Error('Save valid after brawl and hunt');
 }`,context);
 vm.runInContext(`{
  const M=MustDo,D=MatDun;S=defaults();const t=Date.UTC(2026,10,28,12);

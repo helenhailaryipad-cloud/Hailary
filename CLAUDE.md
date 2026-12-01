@@ -1417,7 +1417,28 @@ War = lobby, Fight, Shop). Rules in `gear-data.js` (placeholders, `warRules`), o
 - Fixed on the way: the Gameplay banner was a `<header>` (hidden/out of flow inside `#main`), so every Gameplay page
   was squeezed into its top 18%; it is a `div` now. `scripts/build-hosting-avif.py` added AVIF copies of five big
   atlases (headroom about 0.42 MB after this pass).
-- Not done: Star Duel, Storm Brawl, Shadow Hunt, betting, the contest privilege, timed opening hours.
+- Not done: betting, the contest privilege, timed opening hours (Star Duel, Storm Brawl, Shadow Hunt are built).
+
+## Sky Contest: Storm Brawl and Shadow Hunt (2026-12-01)
+The two "Coming later" modes of Gameplay -> Sky Contest are open (`contestModes` flags 'Brawl' / 'Hunt', pages of the
+`cityContest` screen: `Brawl`, `BrawlFight`, `Hunt`, `HuntFight`). `src/brawl.js` (rules `Brawl`, `Hunt`, UI below
+`BRAWL_UI`; in the chat build's `bundle-systems.js`). Both pay contest medals (`addMedals`, the Contest Shop currency) and
+bag items. Light screens and light pop-ups (`skPop` = popup + `bw-pop sk-pop`; `modal()` now also clears `bw-pop`).
+- Storm Brawl: twelve fighters, the hero + 11 AI (arena-fig pictures, labelled AI), everyone for themselves, no respawn.
+  A storm ring closes at 30 / 60 / 90 / 120 s (`ring`, outside = -7% health a second), a Storm Shard every 15 s (+35%
+  damage 12 s), a defeat heals 25%. Tap a rival to focus, Auto, x2. Ends when one stands, the clock runs out or she
+  falls (others placed by health). Points = 30 a defeat + place points; rank rewards `ranks` for the first `daily` 2
+  fights a UTC day (`start`), then practice. `heroPow` 1.15 vs AI .75-1.3: bot sims win ~12%, top 3 ~40%, ~80 s a fight.
+  The painted floor is an ellipse (`SB_FLOOR`, build prints nothing: centre 50.3 / 44.1 %, half-axes 43 x 31 %).
+  Optional save `S.brawl {day, runs, best, top, wins, kills}` (`Brawl.valid`).
+- Shadow Hunt: a shadow boss a UTC week (Monday; `Hunt.bosses` Gloomfang Chimera t27, Duskclaw Scorpion t22, Nightspire
+  Dragon t31, Twilight Gryphon t26 in turn), 3 hunts a UTC day + 2 for 30 prisms. A hunt = 60 hits in 30 s (played back,
+  Skip), damage carries through levels (hp = week base power x 30 x 1.45^(lv-1)); every fallen level pays a Shadow
+  Cache at once (`cache`). Damage Rewards at 30 / 100 / 250 / 500 / 900 x base (`miles`, `claim`); weekly ranking vs 40
+  AI hunters (`ai`, `board`), settled when the week turns (`roll`: medals at once, items by mail from "Hunt Master").
+  Optional save `S.hunt {week, base, dmg, lv, hp, day, used, bought, ms[], best, log[]}` (`Hunt.valid`).
+- Art (image model): `art-source/brawl/{arena,lair}.webp` -> `brawl-arena` (1024), `hunt-lair` (1024 x 1536) by
+  `scripts/build-brawl-art.py`. Placeholders throughout.
 
 ## Sky Contest: Star Duel (2026-11-22)
 User sent ten photos of the reference's Peak Duel ("held every two weeks") and chose a schedule by DAYS. Sky Contest ->
