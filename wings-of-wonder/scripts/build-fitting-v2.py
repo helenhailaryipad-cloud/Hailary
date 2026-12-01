@@ -30,15 +30,23 @@ HOST = ROOT / 'scripts/hosting-art'
 FRAME = (500, 800)
 BODY_SIZE = (500, 750)
 BODY_Y = 40
+# Layers made from the 1024 x 1536 paintings are saved at twice the frame (1000 x 1600, user 2026-12-01: "do not
+# save on size"); the compositor always draws a layer into the 500 x 800 frame, whatever its pixel size.
+HI = 2
 
 # ---------- helpers ----------
 def arr(im): return np.array(im.convert('RGBA')).astype(np.float32)
 def img(a): return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGBA')
-def to_frame(im):
-    im = im.convert('RGBA')
-    if im.size == FRAME: return im
-    if im.size != BODY_SIZE: im = im.resize(BODY_SIZE, Image.Resampling.LANCZOS)
-    fr = Image.new('RGBA', FRAME); fr.alpha_composite(im, (0, BODY_Y)); return fr
+def to_frame(im, s=1):
+    im = im.convert('RGBA'); frame = (FRAME[0]*s, FRAME[1]*s); size = (BODY_SIZE[0]*s, BODY_SIZE[1]*s)
+    if im.size == frame: return im
+    if im.size == FRAME: return im.resize(frame, Image.Resampling.LANCZOS)
+    if im.size != size: im = im.resize(size, Image.Resampling.LANCZOS)
+    fr = Image.new('RGBA', frame); fr.alpha_composite(im, (0, BODY_Y*s)); return fr
+def build_body():
+    """The fixed body at twice the frame (1000 x 1500); the compositor draws it at (0, 40), 500 x 750."""
+    im = Image.open(SRC/'fitting-control/base-v2.png').convert('RGBA').resize((BODY_SIZE[0]*HI, BODY_SIZE[1]*HI), Image.Resampling.LANCZOS)
+    im = img(clean_rgb(arr(im))); im.save(OUT/'fit-control-body.webp', lossless=True); im.save(HOST/'fit-control-body.avif', quality=80, speed=4)
 def dilate(m, r=1): return np.array(Image.fromarray((m*255).astype(np.uint8)).filter(ImageFilter.MaxFilter(2*r+1))) > 127
 def erode(m, r=1): return np.array(Image.fromarray((m*255).astype(np.uint8)).filter(ImageFilter.MinFilter(2*r+1))) > 127
 def flood(mask, seeds):
@@ -169,6 +177,11 @@ def painted_layer(P, Bb, allow=None):
     m |= dilate(bodysuit(Bb), r(5)) & (P[..., 3] > 0) & ok          # the bodysuit never shows
     m |= dilate(m, r(5)) & (Bb[..., 3] < 8) & (P[..., 3] > 0) & ok  # soft outer edges stay soft
     m = fill_holes(m, int(150*k*k))
+    # The hand resting on her hip: re-shaded skin there is not cloth (it left light streaks on the fingers).
+    xx = np.mgrid[0:H, 0:W][1]
+    if H == 800: hand = (xx > 181) & (xx < 259) & (yy > 262) & (yy < 338)          # 500 x 800 frame
+    else: hand = (xx > 370*W/1024) & (xx < 530*W/1024) & (yy > 455*H/1536) & (yy < 610*H/1536)   # 1024 x 1536 painting
+    m &= ~(hand & skin_like(P) & skin_like(Bb) & (d < 60))
     # Real hidden areas are several pixels wide; one-pixel rims where the two
     # silhouettes merely anti-alias differently are left alone.
     raw = (Bb[..., 3] > 0) & (P[..., 3] < 60) & dilate(m, r(10)) & ok
@@ -178,14 +191,14 @@ def painted_layer(P, Bb, allow=None):
     low = yy > (H*0.55)
     erase |= raw & low & dilate(m, r(3))
     return m, erase
-def save_painted(name, P, m, erase):
+def save_painted(name, P, m, erase, s=1):
     out = P.copy(); out[..., 3] = np.where(m, P[..., 3], 0)
-    layer = save('fit-control-'+name, to_frame(img(out)), 72)
-    icon = layer.crop(layer.getbbox()); icon.thumbnail((128, 146), Image.Resampling.LANCZOS)
-    tile = Image.new('RGBA', (144, 160)); tile.alpha_composite(icon, ((144-icon.width)//2, (160-icon.height)//2))
+    layer = save('fit-control-'+name, to_frame(img(out), s), 72)
+    icon = layer.crop(layer.getbbox()); icon.thumbnail((128*s, 146*s), Image.Resampling.LANCZOS)
+    tile = Image.new('RGBA', (144*s, 160*s)); tile.alpha_composite(icon, ((144*s-icon.width)//2, (160*s-icon.height)//2))
     if name != 'leaflight': save('fit-icon-'+name, tile)     # wardrobe card picture
     e = np.zeros_like(P); e[..., 3] = np.where(erase, 255, 0)
-    save('fit-control-'+name+'-erase', to_frame(img(e)), 50)
+    save('fit-control-'+name+'-erase', to_frame(img(e), s), 50)
     return layer
 
 def build_grove():      # Emerald Leaves, painted at 500 x 750
@@ -205,7 +218,7 @@ PAINTED = ['emberveil', 'dawnpetal', 'nightbloom', 'sunweave', 'tidal', 'willow'
             'thsakura', 'thmeadow', 'thcandy', 'thteaparty', 'thbunny', 'thcarnival', 'thlibrary', 'thmelody', 'thsnowfall', 'thnorthlight', 'thoasis', 'thtropic', 'thpapillon', 'thkitty', 'thfoxwood', 'throyal', 'thknight', 'thowl', 'thstorm', 'thgem', 'thhoney', 'thrainbow', 'thgothic', 'thlotus']]   # fashion themes (frame + bubble + gown + bow)
 def build_painted(name):  # repainted on the base body at 1024 x 1536
     P = arr(Image.open(SRC/'fitting-control/painted'/(name+'.png')))
-    return save_painted(name, P, *painted_layer(P, arr(body_hi)))
+    return save_painted(name, P, *painted_layer(P, arr(body_hi)), s=HI)
 
 # ---------- Leaflight: painted on the base body at 1024 x 1536, with hair and bow ----------
 LEAF = {
@@ -228,7 +241,7 @@ def build_leaflight():
     string = (np.abs(xx-(sx0+(yy-sy0)*(sx1-sx0)/(sy1-sy0))) < 7) & (yy > sy0) & (yy < sy1)
     zone = dilate(path_mask(LEAF['dress'], (W, H)), 5) & ~bow & ~string
     dress, erase = painted_layer(M, Bh, zone & ~hair_seed & ~lilac)
-    save_painted('leaflight', M, dress, erase)
+    save_painted('leaflight', M, dress, erase, s=HI)
     # Lavender Braid: every hair pixel of the same painting, drawn in front.
     hzone = dilate(path_mask(LEAF['hairBack'], (W, H)) | path_mask(LEAF['hairFront'], (W, H)), 8) & ~bow
     # Hair is everything painted there except skin (the braid shades the arm)
@@ -242,12 +255,13 @@ def build_leaflight():
     hair = fill_holes(hair, 200) & ~dress & ~dilate(strap, 1)
     hair |= dilate(hair, 1) & (d > 8) & hzone & ~dress & ~skinish & ~strap
     ho = M.copy(); ho[..., 3] = np.where(hair, M[..., 3], 0)
-    layer = save('fit-control-hair-11', to_frame(img(ho)))
+    layer = save('fit-control-hair-11', to_frame(img(ho), HI))
 
 
 # ---------- hairstyles painted on the bald base body (1024 x 1536) ----------
 # number -> True when the hair hangs down her back (that part is drawn behind body and clothes)
-PAINTED_HAIR = {12: True, 13: True, 14: False, 15: False, 16: False, 17: False, 18: False, 19: True, 20: True, 21: False}
+PAINTED_HAIR = {1: False, 2: False, 3: False, 4: False, 5: False, 6: False, 7: False, 8: False, 9: False, 10: False,   # repainted at 1024 (2026-12-01)
+                12: True, 13: True, 14: False, 15: False, 16: False, 17: False, 18: False, 19: True, 20: True, 21: False}
 def build_painted_hair(i):
     P = arr(Image.open(SRC/'fitting-control/hair'/f'hair-{i}.webp')); Bh = arr(body_hi); H, W = P.shape[:2]
     yy, xx = np.mgrid[0:H, 0:W]; solid = Bh[..., 3] > 128
@@ -262,9 +276,14 @@ def build_painted_hair(i):
     m = core | (dilate(erode(grown, 2), 2) & grown)
     m = flood(m, [(x, y) for y, x in zip(*np.nonzero(m & dilate(head, 10)))])   # only hair that hangs from the head
     m = fill_holes(m, 200) & (P[..., 3] > 100)
+    if i <= 10:
+        # Pale blonde hair on the forehead reads as skin to the filter above and came out in patches: inside the
+        # head everything the painting changed is taken (the face there is the painting's own anyway).
+        m |= head & (d > 10) & (P[..., 3] > 100)
+        m = fill_holes(m, 400) & (P[..., 3] > 100)
     # On her skin, hairline-thin specks are re-drawn outlines, not hair.
     on = m & solid; thick = dilate(erode(on, 2), 2) & on; hairbody = (m & ~solid) | thick
-    for c in components(on & ~thick):
+    for c in components(on & ~thick & ~(dilate(head, 2) if i <= 10 else np.zeros_like(head))):
         if c.sum() < 500 and not (dilate(c, 1) & hairbody).any(): m &= ~c
     # Inner face from the painting through a soft ellipse, so a fringe is never cut.
     face = np.clip((1-np.sqrt(((xx-508)/76.0)**2+((yy-186)/80.0)**2))*5.5, 0, 1)*head
@@ -276,21 +295,23 @@ def build_painted_hair(i):
         # The back layer also carries a strip above the split, hidden under the front layer,
         # so no hairline seam shows where the two meet.
         bo = P.copy(); bo[..., 3] = np.where(back | (dilate(back, 8) & m & ~head), 255, 0)
-        save(f'fit-control-hair-{i}-back', to_frame(img(bo)), 70)
+        save(f'fit-control-hair-{i}-back', to_frame(img(bo), HI), 70)
     out = P.copy(); out[..., 3] = np.maximum(np.where(m & ~back, 255, 0), face*255*(P[..., 3] > 100))
-    layer = save(f'fit-control-hair-{i}', to_frame(img(out)), 72)
+    layer = save(f'fit-control-hair-{i}', to_frame(img(out), HI), 72)
 
 def build_hair_cards():
     """Wardrobe cards for every hairstyle: the same head, at the same size and place, wearing it."""
-    rows = np.arange(800)[:, None]
+    rows = np.arange(800*HI)[:, None]
+    hi = lambda f: to_frame(Image.open(f), HI)
+    body2 = hi(OUT/'fit-control-body.webp')
     for i in range(1, 22):
-        card = Image.new('RGBA', FRAME)
+        card = Image.new('RGBA', (FRAME[0]*HI, FRAME[1]*HI))
         back = OUT/f'fit-control-hair-{i}-back.webp'
-        if back.exists(): card.alpha_composite(Image.open(back).convert('RGBA'))
-        card.alpha_composite(body); card.alpha_composite(Image.open(OUT/f'fit-control-hair-{i}.webp').convert('RGBA'))
+        if back.exists(): card.alpha_composite(hi(back))
+        card.alpha_composite(body2); card.alpha_composite(hi(OUT/f'fit-control-hair-{i}.webp'))
         # Cards are wide: crop to the head so it fills the card, fading out at the neck.
-        c = arr(card); c[..., 3] *= np.clip((184-rows)/16, 0, 1)
-        save(f'fit-icon-hair-{i}', img(c).crop((136, 44, 360, 184)).resize((336, 210), Image.Resampling.LANCZOS))
+        c = arr(card); c[..., 3] *= np.clip((184*HI-rows)/(16*HI), 0, 1)
+        save(f'fit-icon-hair-{i}', img(c).crop((136*HI, 44*HI, 360*HI, 184*HI)))
 
 LEAF['grip'] = 'M746 639 Q767 633 784 644 Q798 638 813 647 Q839 655 837 680 Q840 701 820 718 Q800 733 781 721 Q761 712 752 692 Q741 675 746 639 Z'
 def build_leaf_bow():
@@ -298,7 +319,7 @@ def build_leaf_bow():
     master = Image.open(SRC/'leaflight/master.png').convert('RGBA'); M = arr(master); H, W = M.shape[:2]
     keep = dilate(path_mask(LEAF['bow'], (W, H)) | path_mask(LEAF['grip'], (W, H)), 4)
     M[..., 3] = np.where(keep, M[..., 3], 0)
-    save('fit-control-bow-11', to_frame(img(M)))
+    save('fit-control-bow-11', to_frame(img(M), HI))
 
 # ---------- portrait hair: fill polygon gaps, drop remnants ----------
 OPENINGS = {
@@ -367,26 +388,27 @@ if __name__ == '__main__':
     import sys
     only = set(sys.argv[1:])
     want = lambda n: not only or n in only
+    if want('body'): build_body()
     if want('grove'): build_grove()
     if want('frostlace'): build_frostlace()
     if want('leaflight'): build_leaflight(); build_leaf_bow()
     for name in PAINTED:
         if want(name): build_painted(name)
-    for i in (3, 9, 10):
-        if want('hair'): build_hair(i)
+    # Hairs 3, 9, 10 were cut from small portraits (build_hair); since 2026-12-01 every hairstyle is a 1024 painting.
     for i in PAINTED_HAIR:
         if want('newhair') or want(str(i)): build_painted_hair(i)
     build_hair_cards()
     names = ['leaflight', 'grove', 'frostlace'] + PAINTED
-    hair_ids = [3, 9, 10, 11] + list(PAINTED_HAIR)
+    hair_ids = [11] + list(PAINTED_HAIR)
     sheet = Image.new('RGB', (500*6, 800*((len(names)+5)//6)), '#dfe9ef')
     for i, name in enumerate(names):
-        er = np.array(Image.open(OUT/f'fit-control-{name}-erase.webp').convert('RGBA'))[..., 3] > 127
+        lo = lambda f: Image.open(f).convert('RGBA').resize(FRAME, Image.Resampling.LANCZOS)
+        er = np.array(lo(OUT/f'fit-control-{name}-erase.webp'))[..., 3] > 127
         bb = B.copy(); bb[er, 3] = 0
         h = hair_ids[i % len(hair_ids)]; look = Image.new('RGBA', (500, 800))
-        if (OUT/f'fit-control-hair-{h}-back.webp').exists(): look.alpha_composite(Image.open(OUT/f'fit-control-hair-{h}-back.webp').convert('RGBA'))
-        look.alpha_composite(img(bb)); look.alpha_composite(Image.open(OUT/f'fit-control-{name}.webp').convert('RGBA'))
-        look.alpha_composite(Image.open(OUT/f'fit-control-hair-{h}.webp').convert('RGBA'))
+        if (OUT/f'fit-control-hair-{h}-back.webp').exists(): look.alpha_composite(lo(OUT/f'fit-control-hair-{h}-back.webp'))
+        look.alpha_composite(img(bb)); look.alpha_composite(lo(OUT/f'fit-control-{name}.webp'))
+        look.alpha_composite(lo(OUT/f'fit-control-hair-{h}.webp'))
         sheet.paste(look, ((i % 6)*500, (i//6)*800), look)
     sheet.save('/tmp/fitting-v2.png')
     print('Built pixel-accurate layers; review /tmp/fitting-v2.png')

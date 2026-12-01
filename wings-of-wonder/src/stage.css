@@ -12613,3 +12613,14 @@ body[data-screen=fashion]:has(.sw-room) #stage>#main{inset:0!important;width:100
 #stage .pface img,#stage #modal .sup-info-art .pface img,#stage #main .elite-sale .pface img{position:static!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;transform:none!important;left:auto;top:auto}
 body.painted-hero .sup-info-art .sup-weapon,body.painted-hero .sup-bigbow{transform:none!important;object-fit:contain}
 #stage #main .sw-card.r-ur{background:linear-gradient(#ffe0e0,#ffb0a8 60%,#ffd36b)}.sw-card.r-ur em{color:#c0202a!important}
+
+/* Painted heroes alive on the home screen (2026-12-01): breathing and sway come from the .hero-live rules above; a soft
+   halo in the look's colour pulses behind the figure. */
+.city-hud .city-hero .hero-live.painted .hl-phalo{position:absolute;left:12%;right:12%;top:8%;bottom:2%;border-radius:50%;pointer-events:none;
+ background:radial-gradient(ellipse at 50% 58%,color-mix(in srgb,var(--bow-glow) 42%,transparent) 0,color-mix(in srgb,var(--bow-glow) 16%,transparent) 42%,transparent 68%);
+ filter:blur(6px);animation:hero-phalo 3.2s ease-in-out infinite}
+@keyframes hero-phalo{0%,100%{opacity:.55;transform:scale(.97)}50%{opacity:1;transform:scale(1.03)}}
+@media (prefers-reduced-motion:reduce){.city-hud .city-hero .hero-live.painted .hl-phalo{animation:none}}
+/* The painted heroes breathe in their Fashion room too (not while riding). */
+.sw-fig:not(.sw-ride){transform-origin:50% 100%;animation:reina-alive 4.2s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.sw-fig{animation:none}}

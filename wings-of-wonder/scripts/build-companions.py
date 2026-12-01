@@ -31,7 +31,7 @@ def whole_item(path):
     a = arr(Image.open(path)); a[..., 3] = np.where(a[..., 3] < 24, 0, a[..., 3])
     keep = keep_big(a[..., 3] > 0, 200); a[..., 3] = np.where(dilate(keep, 3), a[..., 3], 0)
     return img(fit.clean_rgb(a))
-def icon(im, size=168):
+def icon(im, size=336):
     cut = im.crop(im.getbbox()); cut.thumbnail((size-8, size-8), Image.Resampling.LANCZOS)
     tile = Image.new('RGBA', (size, size)); tile.alpha_composite(cut, ((size-cut.width)//2, (size-cut.height)//2)); return tile
 
@@ -51,7 +51,7 @@ def behind_layer(kind, key):
         todo = ~known & BODY & (cnt > 0)
         col[todo] = acc[todo]/cnt[todo][:, None]; known |= todo
     out[..., :3] = col; out[..., 3] = np.where(known, 255, 0)
-    save(f'comp-{kind}-{key}', fit.to_frame(img(fit.clean_rgb(out, 2))))
+    save(f'comp-{kind}-{key}', fit.to_frame(img(fit.clean_rgb(out, 2)), fit.HI))
     # Cards for cloaks and back items use a separate painting of the whole item (art-source/icons):
     # the layer alone has a body-shaped hole in it.
     whole = ROOT/'scripts/art-source/icons'/f'{kind}-{key}.webp'
@@ -71,7 +71,7 @@ if __name__ == '__main__':
         for key in IDS[kind]: behind_layer(kind, key)
     # Mount cards: the whole creature without rider or saddle.
     for path in sorted((ROOT/'scripts/art-source/icons').glob('mount-*.webp')):
-        save('mount-icon-'+path.stem[6:], icon(whole_item(path), 200), 55)
-    sheet('elves', 2, 2, IDS['elf'], 'comp-elf', 300)
-    sheet('steps', 3, 2, IDS['step'], 'comp-step', 280)
+        save('mount-icon-'+path.stem[6:], icon(whole_item(path), 400), 55)
+    sheet('elves', 2, 2, IDS['elf'], 'comp-elf', 600)
+    sheet('steps', 3, 2, IDS['step'], 'comp-step', 512)
     print('Built companion art')

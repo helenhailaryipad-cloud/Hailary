@@ -89,6 +89,19 @@ To add or redo a dress: put a 1024x1536 transparent painting of base-v2.png wear
 add the id to `PAINTED` in `scripts/build-fitting-v2.py`, run `python3 scripts/build-fitting-v2.py <id>`, then
 render and LOOK at hand, neck, feet (`composeWardrobeCanvas` in the preview) before committing.
 
+## Wardrobe at twice the frame (2026-12-01)
+User: "use as much size as needed". `build-fitting-v2.py` saves every layer made from a 1024 x 1536 painting at 2x
+(`HI` = 2: 1000 x 1600, body `fit-control-body` 1000 x 1500 from base-v2.png, `build_body`, `to_frame(im, s)`); grove /
+frostlace (500 x 750 paintings) stay 1x. The compositor draws every layer into the 500 x 800 frame whatever its pixel size,
+so no game code changed. Cloaks, back items and tails (`build-companions.py`) are 2x too; companion cards 336 px, mount
+cards 400. Hairs 1-10 (old cut-outs of small portraits) were REPAINTED on the bald base by the image model at 1024 x 1536
+(reference = the old hair on the body; `fitting-control/hair/hair-1..10.webp`) and go through `build_painted_hair` like
+12-21 (`PAINTED_HAIR` 1-10 False = front only; app.js registers every hair but 11 the painted way). For 1-10 everything
+the painting changed inside the head is hair (pale blonde over the forehead read as skin and came out in patches). Hand on
+the hip: `painted_layer` drops re-shaded skin in the hand box (light streaks on the fingers). `test-wardrobe-render.mjs`
+(needs `npm i --no-save @napi-rs/canvas`) skips samples the dress itself covers, checks the face only with hair 11 (painted
+hairs bring their painting's face through the soft ellipse, as 12-21 always did) and reads wing renders with their padding.
+
 ## Mounted pose and battles (fourth pass, 2026-11-18)
 - Riding uses the same idea with its own base: `scripts/art-source/mounted/base.webp` (bald Reina in a bodysuit on the
   Silver Tabby, made from `leaflight/riding.png`), plus one painting per dress (`dress-<id>.webp`) and per hairstyle
@@ -348,6 +361,10 @@ the riding wings beat too; all off under prefers-reduced-motion. No new art: arm
 Then (user: "add animation to Reina as well"): the Fashion stage figure, the Supreme Set figure and the Character page
 figure breathe and sway too (`reina-alive`, individual `scale`/`rotate` properties so existing transforms stay), the
 Character page wings beat (`reina-wingbeat`); not in the Hair close-up.
+
+Painted heroes alive (2026-12-01): every class but the archer has one picture; `heroPaintedLive()` puts it in
+`.hero-live.painted` (same breathe / sway as Reina) over a halo `.hl-phalo` in the look's colour (`saberLook().col`) with
+`bowSparks` around the figure; the Fashion figure `.sw-fig` breathes too (not riding).
 
 ## Home tools Auto battle and Mount (2026-11-28)
 User circled the small grey round tools at the bottom right (crossed out Realm, wrote "auto" and "mount"). `.city-skills`
