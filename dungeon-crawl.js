@@ -10,6 +10,7 @@ function petArtId(id){return Number(id.slice(1))>3?'familiar-'+id.slice(1):id}
 // Pet animation (user: "animate the three pets beside her"): sheets `pet-anim-<art>` from scripts/build-pet-anim.py hold
 // three cells (painting, breath, attack); the pet's picture square sits at PET_ANIM_PAD..+PET_ANIM_SQ of a cell, so a
 // frame lines up with the plain picture. Idle = breath every half PET_ANIM_IDLE, attack frame while it strikes.
+// Units: the cell is drawn as 640 units whatever its pixel size (the sheets are built at 1280 px since 2026-12-01).
 const PET_ANIM_CELL=640,PET_ANIM_SQ=492,PET_ANIM_PAD=74,PET_ANIM_IDLE=1.3;
 const PET_ANIM_IDS=new Set(['d0','d1','d2','d3',...Array.from({length:50},(_,i)=>'familiar-'+(i+4))]);
 function drawPetAnim(c,id,x,floor,w,h,t,attacking){

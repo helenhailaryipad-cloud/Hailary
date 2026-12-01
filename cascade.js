@@ -105,7 +105,7 @@ function showCascade() { if (typeof screenChangedAt !== "undefined") screenChang
   cascadeStop();
   const left = Cascade.runsLeft(S);
   $('#main').innerHTML = `<section class="cas-lobby" style="background-image:url('${artPath('cascade-cover')}')">
-    <h1>Crystal Cascade</h1><p class="cas-sub">A Tetris-like crystal puzzle · very easy!</p>
+    <h1>Crystal Cascade</h1><p class="cas-sub">A falling-crystal puzzle · very easy!</p>
     <div class="cas-card">
       <div class="cas-how">${[[0, 'Move'], [1, 'Turn'], [2, 'Drop']].map(([n, t]) => `<span><i class="cas-hico" style="--bp:${casBp(n)}"></i>${t}</span>`).join('')}<span><i class="cas-hrow">${[0, 1, 2, 3].map(cascadeTile).join('')}</i>Fill a row</span></div>
       <p class="cas-runs">Rewarded runs today <b>${left} / ${Cascade.dailyRuns}</b> · Best <b>${fmt(S.cascadeBest || 0)}</b></p>
