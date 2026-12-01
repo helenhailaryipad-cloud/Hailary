@@ -14,6 +14,7 @@ const MustDo = {
     ['realms', 'Resource Realms', 'Material', 6, 30, 'realm-hub', "go('realms')"],
     ['challenge', 'Challenge stages', 'EXP', 3, 20, 'challenge-bg-blossom', "go('cityExplore')"],
     ['carnage', 'Cloud War', 'Gear', 600, 30, 'cloud-war-citadel', "go('cloudWar')"],
+    ['cloudhunt', 'Cloud Hunt', 'Gear', 3, 20, 'chunt-icon', "go('cloudWar')"],
     ['wheel', 'Boss Roulette', 'Gear', 3, 20, 'realm-gem', 'openBossWheel()'],
     ['arcade', 'Featured mini game', 'Fun', 2, 20, 'comp-minigames-icon', "go('games')"],
     ['contest', 'Sky Contest', 'Honor', 2, 20, 'comp-war-field', "go('cityContest')"],
@@ -21,6 +22,7 @@ const MustDo = {
     ['pull', 'Star Rites', 'Fun', 1, 10, 'comp-rites-bg-moon', "go('rites')"],
     ['summon', 'Pet Summon', 'Pet', 1, 10, 'comp-summon-glade', "go('citySummon')"],
     ['guildsign', 'Guild sign-in', 'Guild', 1, 10, 'comp-guild-hall', "go('cityGuild')"],
+    ['guildwar', 'Guild War', 'Guild', 3, 20, 'gwar-keep', "guildPage='War';go('cityGuild')"],
     ['flower', 'Send flowers', 'Friends', 3, 10, 'comp-social-banner', "go('citySocial')"]
   ],
   matTimes: 2, matAct: 10,                     // each material dungeon: 2 runs = 10 activity
@@ -92,7 +94,7 @@ const MustDo = {
     challenge: { gold: 1500, items: { exp1: 6 } }, carnage: { items: { chest1: 3, chest2: 1 } },
     wheel: { gold: 700, items: { wish: 2 } }, arcade: { gold: 800, items: { gold1: 2 } },
     contest: { gold: 1000, items: { gearbox: 1 } }, siege: { gold: 600, items: { sealbag: 1 } },
-    pull: { items: { wish: 1 } }, summon: { items: { wish: 1 } }, guildsign: { gold: 500 }, flower: { gold: 300 }
+    pull: { items: { wish: 1 } }, summon: { items: { wish: 1 } }, guildsign: { gold: 500 }, guildwar: { gold: 900, items: { chest1: 2 } }, cloudhunt: { items: { chest1: 2 } }, flower: { gold: 300 }
   },
   give(id) {
     if (id.startsWith('md-')) {

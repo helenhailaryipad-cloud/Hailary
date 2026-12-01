@@ -184,6 +184,8 @@ const GuildWar = {
     s.gwar = v;
     return { foe, res, win: res.win, cap, merit, coins, contrib, fell: cap ? f.def : v.fell[i], def: f.def };
   },
+  // Red dot on the Guild War tab: attacks left today or the day's Holding Reward waiting (read only, no roll).
+  due(s, now = Date.now()) { const v = s.guild && s.gwar && s.gwar.week === this.week(now) ? this.state(s, now) : null; return !!v && (this.left(v) > 0 || v.claim !== this.day(now)); },
   holdReward(v) { const p = this.points(v, 0); return { coins: this.holdBase + this.holdPer * p, items: v.own[4] === 0 ? { chest2: 1 } : { chest1: 1 }, points: p }; },
   claimHold(s, now = Date.now()) {
     const v = this.state(s, now); if (!v || !s.guild || v.claim === this.day(now)) return null;

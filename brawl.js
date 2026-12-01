@@ -31,6 +31,7 @@ const Brawl = {
     return v === undefined || !!v && typeof v === 'object' && !Array.isArray(v) && typeof v.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v.day)
       && [v.runs, v.best, v.top, v.wins, v.kills].every(int) && v.runs <= this.daily && v.top <= this.size;
   },
+  due(s, now = Date.now()) { return this.state(s, now).runs < this.daily; },
   start(s, now = Date.now()) {
     const v = this.state(s, now), paid = v.runs < this.daily;
     if (paid) v.runs++;
@@ -185,6 +186,7 @@ const Hunt = {
       && Array.isArray(v.log) && v.log.length <= this.logMax && v.log.every(x => x && Number.isSafeInteger(x.t) && int(x.dmg) && Number.isInteger(x.lv));
   },
   left(v) { return v ? this.daily + v.bought - v.used : this.daily; },
+  due(s, now = Date.now()) { const v = this.state(s, now); return !v || v.week !== this.week(now) || this.left(v) > 0 || this.mileDue(v).length > 0; },
   buy(s, now = Date.now()) {
     const v = this.state(s, now); if (!v || v.bought >= this.buyMax || (s.scales || 0) < this.buyPrice) return false;
     s.scales -= this.buyPrice; v.bought++; return true;
