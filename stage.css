@@ -12624,3 +12624,21 @@ body.painted-hero .sup-info-art .sup-weapon,body.painted-hero .sup-bigbow{transf
 /* The painted heroes breathe in their Fashion room too (not while riding). */
 .sw-fig:not(.sw-ride){transform-origin:50% 100%;animation:reina-alive 4.2s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.sw-fig{animation:none}}
+/* Forge: Gear Evolution, Enchant, Deify (2026-12-01) */
+.fg-room .fg-pips{display:flex;gap:1.2%;justify-content:center;margin:1% 0}
+.fg-room .fg-pips{gap:6px}.fg-room .fg-pips i{width:16px;height:16px;flex:none;border-radius:50%;background:#dfe8ef;border:2px solid #b9c9d6;box-shadow:inset 0 1px 2px #0002}
+.fg-room .fg-pips i.on{background:radial-gradient(circle at 35% 30%,#fff7c8,#f2b739 55%,#b97a10);border-color:#e9b23f;box-shadow:0 0 6px #ffd35a}
+.fg-room .fg-pips i.lock{opacity:.35}
+.fg-room .fg-lines{display:grid;gap:6px;margin:0 3%}
+.fg-room .fg-line{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:8px;padding:6px 8px;border-radius:12px;background:#fffdf6;border:1.5px solid var(--g,#cbd5dc);box-shadow:0 2px 6px #0001}
+.fg-room .fg-line.empty{grid-template-columns:auto 1fr;color:#7c8a95;border-style:dashed}
+.fg-room .fg-line .fg-grade{font-size:.72em;font-weight:800;color:#fff;background:var(--g);padding:2px 7px;border-radius:999px}
+.fg-room .fg-line b{color:#2c3e50}.fg-room .fg-line em{font-style:normal;font-weight:800;color:var(--g)}
+#main .fg-room .fg-lock{position:static;min-width:0;min-height:0;height:2em;padding:0 10px;border-radius:999px;font-weight:800;color:#5a6b78;white-space:nowrap;border:1.5px solid #d3dbe2;background:#f2f6f9;font-size:.9em;box-shadow:none}
+#main .fg-room .fg-lock.on{background:#fff2c8;border-color:#e9b23f}
+#main .fg-room .fg-lock::before{display:none}
+.fg-room .fg-divine{display:flex;justify-content:center;gap:2%;margin:1% 0;font-size:1.5em}
+.fg-room .fg-divine i{font-style:normal;color:#d3dbe2}.fg-room .fg-divine i.on{color:#f6c33f;text-shadow:0 0 8px #ffe28a}
+.fg-room .fg-need{display:flex;gap:8px;justify-content:center;margin:4px 0}
+.fg-room .fg-need span{font-size:.8em;font-weight:700;padding:3px 9px;border-radius:999px;background:#fde8e6;color:#b9473b}
+.fg-room .fg-need span.ok{background:#e3f5e3;color:#2f7d38}
