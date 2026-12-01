@@ -64,7 +64,7 @@ const legacyRanks=[0,1,2,4,5,6],gearCraftFrom=3,gearNoDevour=7;
 // Per guardian (user photo of one reference boss's loot, 2026-11-27): six pieces (one Orange, five Purple there), a
 // material pouch, small XP items and a gold coffer; `bossBag` is paid on every win. The red oval in that photo was a
 // SET STONE (set material), not a pet egg; sets are not built yet. Placeholders.
-const bossBag=[['stonebag',1],['exp1',3],['gold2',1],['setAurora',2],['awakenCore',2],['evoOre',2],['petTreat',3],['badgeOre',1],['ascendShard',1]];
+const bossBag=[['stonebag',1],['exp1',3],['gold2',1],['setAurora',2],['awakenCore',2],['evoOre',2],['petTreat',3],['badgeOre',1],['ascendShard',1],['spiritEmber',1]];
 const bossDropCount=6,bossDropTable=[[1,.8],[10,.095],[2,.095],[3,.01]],bossTryoutTable=[[1,.7],[0,.1],[10,.095],[2,.095],[3,.01]],bossDropRanks=bossTryoutTable.map(x=>x[0]);
 const bossTryout=id=>encounters.some(e=>e.id===id&&e.slot===0),bossDropsOf=id=>bossTryout(id)?bossTryoutTable:bossDropTable;
 function bossDropRank(roll,table=bossDropTable){let acc=0;for(const [rank,p]of table){acc+=p;if(roll<acc)return rank}return table[0][0]}
@@ -72,7 +72,7 @@ function bossDropRank(roll,table=bossDropTable){let acc=0;for(const [rank,p]of t
 const gearFood=rank=>rank<2||!!gearRanks[rank]?.food,gearOrder=rank=>gearRanks[rank]?.order??rank;
 // Rare guardian drops, each rolled on its own after the three sure pieces. The chances are real and shown in the lobby.
 // Rare extras rolled on their own after the gear (the 2-Star Red chance is in `bossDropTable`).
-const bossRare=[{kind:'item',id:'gembox',chance:.1},{kind:'item',id:'setStar',chance:.25},{kind:'item',id:'setMoon',chance:.06},{kind:'item',id:'setSun',chance:.02},{kind:'item',id:'enchantScroll',chance:.3},{kind:'item',id:'divineSpark',chance:.03},{kind:'item',id:'rebirthStone',chance:.06},{kind:'item',id:'ascendShard',chance:.25},{kind:'item',id:'petegg',chance:.05},{kind:'item',id:'chest3',chance:.02}];
+const bossRare=[{kind:'item',id:'gembox',chance:.1},{kind:'item',id:'setStar',chance:.25},{kind:'item',id:'setMoon',chance:.06},{kind:'item',id:'setSun',chance:.02},{kind:'item',id:'enchantScroll',chance:.3},{kind:'item',id:'divineSpark',chance:.03},{kind:'item',id:'rebirthStone',chance:.06},{kind:'item',id:'ascendShard',chance:.25},{kind:'item',id:'petegg',chance:.05},{kind:'item',id:'chest3',chance:.02},{kind:'item',id:'mythPlume',chance:.04}];
 function gearRank(entry){return Number.isInteger(entry.rank)?entry.rank:legacyRanks[entry.stars]??0}
 function fresh(save){const eq={version:1,nextId:15,items:[],equipped:{},materials:{stone:60,shard:12,gem:4,essence:8,synthesis:0}};for(let i=0;i<slots.length;i++){const slot=slots[i],legacy={bow:'bow',crown:'crown',armor:'armor',boots:'boots',spiritluck:'ring',amulet:'charm'}[slot.id];const entry={uid:i+1,template:slot.id+'-t1',enhance:legacy?(save.upgrades?.[legacy]||0):0,stars:0,gems:0};eq.items.push(entry);eq.equipped[slot.id]=entry.uid}for(const [j,id]of ['bow-t3','boots-t3','spiritguard-t3','spiritluck-t1'].entries())eq.items.push({uid:11+j,template:id,enhance:0,stars:0,gems:0});return eq}
 function valid(eq){if(eq===undefined)return true;return !!eq&&eq.version===1&&Number.isSafeInteger(eq.nextId)&&eq.nextId>0&&eq.nextId<1e9&&Array.isArray(eq.items)&&eq.items.length<=80+slots.length&&new Set(eq.items.map(i=>i?.uid)).size===eq.items.length&&eq.items.every(i=>i&&(i.stored===undefined||typeof i.stored==='boolean')&&Number.isSafeInteger(i.uid)&&i.uid>0&&i.uid<eq.nextId&&typeof i.template==='string'&&Object.hasOwn(catalog,i.template)&&Number.isInteger(i.enhance)&&i.enhance>=0&&i.enhance<=20&&Number.isInteger(i.stars)&&i.stars>=0&&i.stars<=5&&Number.isInteger(i.gems)&&i.gems>=0&&i.gems<=3&&(i.rank===undefined||Number.isInteger(i.rank)&&i.rank>=0&&i.rank<gearRanks.length&&gearRanks[i.rank].stars===i.stars))&&!!eq.equipped&&Object.keys(eq.equipped).length===10&&slots.every(slot=>eq.equipped[slot.id]===null||eq.items.some(i=>!i.stored&&i.uid===eq.equipped[slot.id]&&catalog[i.template].slot===slot.id))&&!!eq.materials&&materialDefs.every(m=>(m.id==='synthesis'&&eq.materials.synthesis===undefined)||Number.isSafeInteger(eq.materials[m.id])&&eq.materials[m.id]>=0&&eq.materials[m.id]<=1e9)}
@@ -231,7 +231,7 @@ function synthesizePet(s,tier,ids,rng=Math.random){
  if(isNew)s.owned.push(p.id);else addPetSpare(s,p.id);
  return {id:p.id,isNew};
 }
-function petAttack(s,id){return Math.round(((familiarById[id]?.power??[60,150,190,280][Number(id.slice(1))])+12*(petLevel(s,id)-petStarts[id])+30*(id==='d1'?s.emberStars||0:s.petStars?.[id]||0))*(1+petRebirthAtk*petRebirth(s,id)))}
+function petAttack(s,id){return Math.round(((familiarById[id]?.power??[60,150,190,280][Number(id.slice(1))])+12*(petLevel(s,id)-petStarts[id])+30*(id==='d1'?s.emberStars||0:s.petStars?.[id]||0))*(1+petRebirthAtk*petRebirth(s,id))*(typeof PetEvo!=='undefined'?PetEvo.atkMul(s,id):1))}
 function petTeam(s){
  const used=new Set([s.dragon]);
  function slots(source,n){
@@ -404,7 +404,7 @@ function validPetGear(g){return g===undefined||Array.isArray(g)&&g.length===3&&g
 // Damage of one bolt of the pet in `slot`. ctx: first bolt of the hall, enemy health ratio, boss, this pet's bolt number.
 function petBolt(s,slot,id,ctx={},rng=Math.random){
  const have=new Set(talentIds(s,slot)),gear=petGearBonus(s,slot);
- let dmg=(petAttack(s,id)+gear.atk)*petHit*(1+gear.dmg/100);
+ let dmg=(petAttack(s,id)+gear.atk)*petHit*(1+gear.dmg/100)*(typeof PetEvo!=='undefined'?PetEvo.boltMul(s,id):1);   // Pet Evolution: bigger bolts (petevo.js)
  if(have.has('fang'))dmg*=1.25;
  if(have.has('surge'))dmg*=.9+rng()*.6;
  if(have.has('star')&&rng()<.2)dmg*=2;
@@ -648,6 +648,8 @@ const bagItems=[
  {id:'badgeOre',name:'Badge Ore',kind:'Pet Material',rarity:'o',mat:true,art:true,pet:true,text:'Forges a pet\'s badge one rank higher (Pets room, Badge). Dungeon guardians drop it.'},
  {id:'rebirthStone',name:'Rebirth Stone',kind:'Pet Material',rarity:'r',mat:true,art:true,pet:true,text:'Rebirth: a pet at its level cap is reborn: +20 levels to its cap and +10% ATK, up to five times.'},
  {id:'ascendShard',name:'Ascension Shard',kind:'Tier-up Material',rarity:'o',mat:true,art:true,text:'Raises an Orange (2★) or finer piece one tier in Gear Crafting (Tier-up): it keeps its enhancement, gems and quality. A T5 piece takes 5 shards, a T6 piece 6. Dungeon guardians, the Contest Shop and the Honor Shop have them.'},
+ {id:'spiritEmber',name:'Spirit Ember',kind:'Pet Material',rarity:'o',mat:true,art:true,pet:true,text:'Evolves a pet in the Pets room (Gallery, Evolve): every stage takes embers. Every dungeon guardian brings one; the Talent Shop sells a few a week.'},
+ {id:'mythPlume',name:'Mythic Plume',kind:'Pet Material',rarity:'r',mat:true,art:true,pet:true,text:'A rare plume for the higher evolution stages of a pet (Starlit and Mythic). Dungeon guardians drop it now and then.'},
  {id:'divineSpark',name:'Divine Spark',kind:'Deify Material',rarity:'r',mat:true,art:true,text:'Deifies an evolved and awakened equipment slot one stage in the Forge (Deify): a lasting ATK or HP bonus.'},
  {id:'matMount',name:'Steed Charm',kind:'Companion Material',rarity:'p',mat:true,art:true,comp:'mount',text:'Upgrades and tiers up your Mount in the Companion room. Material Dungeons (Gameplay) give it.'},
  {id:'matElf',name:'Fairy Dew',kind:'Companion Material',rarity:'p',mat:true,art:true,comp:'elf',text:'Upgrades and tiers up your Elf in the Companion room. Material Dungeons (Gameplay) give it.'},

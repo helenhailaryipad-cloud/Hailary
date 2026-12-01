@@ -2209,3 +2209,17 @@ Hunt" at the end of `stage.css`, prefix `.ch2-`; in the chat build's bundle-even
 - Optional save `S.chunt {day, used, bought, week, base, got[], wins, golden, log[]}` (`CloudHunt.valid`).
 - Art: `art-source/cloudhunt/{icon,stamina}.webp` -> `chunt-icon`, `chunt-stamina` by `scripts/build-cloudhunt-art.py`.
 - Not built: live map refresh of the beast clocks (they update on redraw). Placeholders throughout.
+
+## Pet Evolution (2026-12-01, built by a helper agent)
+Every pet (d0-d3 and the familiars) evolves three times: Dawnborn -> Starlit -> Mythic. `src/petevo.js` (rules `PetEvo`, UI
+below `PETEVO_UI`, CSS "Pet Evolution" at the end of `stage.css`, `.pe-*`), opened by the Gallery side button "Evolve"
+(`petPage==='Evolve'`, Back returns to Gallery; Gallery side buttons now sit in two columns).
+- A stage (`PetEvo.stages`) needs pet level 20 / 40 / 80, stars 2 / 4 / 6 (d1 = Ember stars), rebirths 0 / 1 / 3; costs Spirit
+  Embers 10 / 25 / 50, Mythic Plumes 0 / 2 / 6, gold 20k / 60k / 150k, and for familiars 20 / 40 / 80 own shards (spare copies
+  count 50). Effects: pet ATK x1.15 / 1.35 / 1.6 (`atkMul` in `petAttack`), bolts x1.1 / 1.25 / 1.45 (`boltMul` in `petBolt`),
+  bolts drawn bigger in the halls (`petShots.sz`).
+- Visuals, CSS only: `petEvoAura(id)` (halo, turning rays, rising sparkles in the stage colour) behind every big pet picture of
+  the Pets room; `petEvoBadge` = roman-numeral disc on pet cards. Not on home / dungeon / Trek pets yet.
+- Bag items `spiritEmber` (1 per guardian, `bossBag`) and `mythPlume` (4%, `bossRare`); icons `forge-<id>` (image model).
+  Talent Shop sells them for seals: 150 (10 a UTC week) / 900 (2 a week) (`PetEvo.wares`, `buy`, `left`).
+- Optional save `S.petEvo {st:{id:1-3}, wk, b{ware:n}}` (`PetEvo.valid(v,s)`; only owned pets). No red dot yet. Placeholders.
