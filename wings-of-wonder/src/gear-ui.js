@@ -918,6 +918,8 @@ function guildBeastPreview(){
 function guildBuyNow(id){if(WonderGear.guildBuy(S,id)){save();cityGuild();toast(WonderGear.bagItemById[id].name+' sent to the bag')}else toast('Not enough guild coins, sold out, or the guild level is too low.')}
 function guildLearnNow(){if(WonderGear.guildLearn(S,guildPick)){save();cityGuild()}else toast('Not enough contribution, or the guild level caps this stat.')}
 function guildAcademyValue(a,n){const v=Math.round(n*a.step*100)/100;return '+'+fmt(v)+(WonderGear.percentKeys.has(a.key)?'%':'')}
+// Bottom bar of the guild room; Guild War (guildwar.js) draws it too.
+function guildNav(){return `<div class="satchel-nav well-nav gld-nav"><button data-back aria-label="Back to city" onclick="go('home')">‹</button>${[['Info','Info',0],['Academy','Academy',6],['Beast','Guild Beast',4],['War','Guild War',-1],['Shop','Shop',7]].map(([p,n,i])=>`<button ${p===guildPage?'aria-current="page"':''} onclick="guildGo('${p}')">${denPlain}${i<0?`<img class="gld-ico gw-navico" src="${artPath('gwar-keep')}" alt="">`:gldIcon(i)}${n}</button>`).join('')}<button class="gld-quests" onclick="gqTab='daily';go('guildQuests')">${denPlain}${gldIcon(1)}Quests${typeof GuildQuests!=='undefined'&&GuildQuests.due(S)?'<i class="gld-dot"></i>':''}</button></div>`}
 function cityGuild(){
  const r=WonderGear,g=r.guildState(S),R=r.guildRules;guildArtVars();bagArtVars();
  const wallet=g?sumChip(gldIcon(5),g.coins,'Guild coins')+sumChip(gldIcon(1),g.contrib,'Contribution'):sumChip(uiIcon('gold'),S.gold,'Gold');
@@ -928,6 +930,7 @@ function cityGuild(){
   <div class="satchel-nav well-nav gld-nav"><button data-back aria-label="Back to city" onclick="go('home')">‹</button></div></section>`;
   return;
  }
+ if(guildPage==='War'&&typeof guildWarRoom==='function')return guildWarRoom();
  if(!['Info','Academy','Beast','Shop'].includes(guildPage))guildPage='Info';
  if(!['Info','Member','Ranking','Envelope'].includes(guildTab))guildTab='Info';
  const leader=g.role===0?esc(S.name):folk(g.members[0]).name+' <small>AI</small>',cap=r.guildCap(g.lv);
@@ -979,7 +982,7 @@ function cityGuild(){
    return `<button class="shop-card ${shut?'shut':''}" style="--edge:${bagHue(i.rarity)}" onclick="guildBuyNow('${w.id}')">${denPlain}<small>Limit ${left}/${w.limit}</small>${bagIcon(w.id)}<b>${i.name}</b><em>${g.lv<w.lv?'Guild Lv. '+w.lv:i.kind}</em><span>${gldIcon(5)}${w.price}</span></button>`}).join('')}</div></div>`;
  }
  warArtVars();
- const nav=`<div class="satchel-nav well-nav gld-nav"><button data-back aria-label="Back to city" onclick="go('home')">‹</button>${[['Info','Info',0],['Academy','Academy',6],['Beast','Guild Beast',4],['Shop','Shop',7]].map(([p,n,i])=>`<button ${p===guildPage?'aria-current="page"':''} onclick="guildGo('${p}')">${denPlain}${gldIcon(i)}${n}</button>`).join('')}<button class="gld-quests" onclick="gqTab='daily';go('guildQuests')">${denPlain}${gldIcon(1)}Quests${typeof GuildQuests!=='undefined'&&GuildQuests.due(S)?'<i class="gld-dot"></i>':''}</button></div>`;
+ const nav=guildNav();
  $('#main').innerHTML=`<section class="satchel gld gld-p-${guildPage.toLowerCase()} ${tabs?'gld-tabbed':''} gld-t-${guildTab.toLowerCase()}" style="background-image:url('${artPath('comp-guild-hall')}')"><div class="satchel-top"><strong>Guild</strong>${wallet}</div>${body}${tabs}${nav}</section>`;
 }
 

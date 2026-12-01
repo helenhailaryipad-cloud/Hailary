@@ -1775,6 +1775,28 @@ Only while she is in a guild; otherwise a light "Join a guild first" card. Place
 - Optional save `S.gquest {day, c{}, got[], box[], week, wc, gid, gm}` (`GuildQuests.valid`).
 - Art: `art-source/guildquests/board.webp` -> `gquest-board` 1536 x 1024 by `scripts/build-guildquests-art.py`.
 
+## Guild War (2026-12-01, built by a helper agent)
+User: "войны гильдий". Guild room -> bottom bar "Guild War" (`guildPage==='War'` in screen `cityGuild`; `guildNav()` in
+gear-ui.js draws the bar incl. the Quests entry, `cityGuild()` hands the page to `guildWarRoom()`). `src/guildwar.js` (rules
+`GuildWar`, UI below `GUILDWAR_UI`; in the chat build's `bundle-events.js`). Placeholders throughout.
+- A war = one UTC week (Monday 00:00, `anchor` 2026-11-30): her guild (side 0) and three AI guilds from `guildRanking`
+  (`fresh`, `foes`, powers `pw`). Nine strongholds (`forts`, `GW_SPOTS`): four Home Gates (never lost, +1/h), Cloudcrown
+  Bastion, Hazelmoor Keep, Amberwatch Hold, Dewmere Fort (+2/h, 3 defenders), Skyheart Citadel (+4/h, 5 defenders); roads
+  `links` (3 x 3 grid). Unclaimed ones are held by Sky Wardens.
+- AI: every hour each contested stronghold is attacked with `aiOdds` 5% by a side holding a neighbour (seeded by week +
+  hour, `step`, `advance` on every read); her AI guildmates are side 0. Hourly score = points held (`score`); `news`.
+- She attacks a stronghold joined by a road to one her guild holds (`reachable`): automatic fight vs its next defender
+  (`defender`, arena-fig AI, `fight`, Skip, `resultShow`); all defenders down = hers (`attack`); defenders regroup at 00:00
+  UTC (`fell`). 5 attacks a UTC day + 2 for 20 prisms (`buy`). Merit and guild coins / contribution per win and capture.
+- Holding Reward once a UTC day (`claimHold`). When the week turns `roll` plays the old week out and, if her merit > 0,
+  pays the guild rank (`guildRanks`) and her merit rank vs 30 AI (`meritRanks`) by mail from "War Herald" (`settle`).
+  Changing guild mid-week starts a fresh war state (old merit dropped).
+- Optional save `S.gwar {week, gid, foes[3], pw[4], base, own[9], fell[9], fday, hour, score[4], merit, day, used, bought,
+  claim, wins, caps, log[], news[]}` (`GuildWar.valid`).
+- Art: `art-source/guildwar/{map,keep}.webp` -> `gwar-map` (1024 x 1536), `gwar-keep` by `scripts/build-guildwar-art.py`.
+- Chat preview packs `brawl-`, `hunt-`, `gquest-`, `gwar-`, `mustdo-bag-` into `pack-contest.js` (file limit).
+- Not built: Guild War tasks in Wayfarer / Must-Do (`trailTick('guildwar')` fires, nothing counts it), red dot on the tab.
+
 ## Social room: chat, friends, mail (2026-11-21)
 User: "let's launch the chat", with photos of the reference's chat strip, Friends (Giftable / Receivable, hearts,
 Management / Send Flowers / Apply / Add / Gift All, Recent Contacts / Friends / Blacklist), Mail and Thank-you Note.
