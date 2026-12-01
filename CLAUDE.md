@@ -1760,6 +1760,21 @@ territory windows with ten defenders and the fight; defenders never came back an
   is gone; after a win (loot shown) the fight returns to the city window, where she picks the next defender.
 - Not done: Cloud Hunt, buying extra Carnage, Bizarre Lands, other players' damage shares on the boss bar.
 
+## Guild Quests (2026-12-01, built by a helper agent)
+Guild -> bottom bar "Quests" (red dot `GuildQuests.due`) opens screen `guildQuests` (`src/guildquests.js`: rules
+`GuildQuests`, UI below `GQUESTS_UI`, CSS "Guild Quests" at the end of `stage.css`; in the chat build's bundle-events.js).
+Only while she is in a guild; otherwise a light "Join a guild first" card. Placeholders throughout.
+- Daily quests (reset 00:00 UTC, `quests`): sign-in, donate x2, Guild Beast x3 (read from `guildState`), guardians x3,
+  Sky Contest x2, Carnage 300, pet summons x5, Star Rites pulls x10 (through `trailTick` -> `GuildQuests.tick`, counted
+  only in a guild). Each is claimed by hand (`claim`): contribution, guild coins, guild fund, sometimes a bag item.
+- Guild Activity: her points + AI guildmates' points (`aiToday`, seeded by guild / member / day) fill four chests at
+  25 / 50 / 70 / 85 x heads (`boxes`); she needs `selfMin` 20 points herself (`boxClaim`).
+- Guild Commission (`commissions`, one a UTC week from Monday 2026-11-30: Guardian Purge / Cloud Sweep / Starlit Offering /
+  Spirit Muster): goal = `per` x heads; AI shares `aiWeekly`; `roll` settles when the week turns: the highest stage
+  (40 / 70 / 100%) pays coins + fund at once (if still in that guild) and items by mail ("Guild Steward").
+- Optional save `S.gquest {day, c{}, got[], box[], week, wc, gid, gm}` (`GuildQuests.valid`).
+- Art: `art-source/guildquests/board.webp` -> `gquest-board` 1536 x 1024 by `scripts/build-guildquests-art.py`.
+
 ## Social room: chat, friends, mail (2026-11-21)
 User: "let's launch the chat", with photos of the reference's chat strip, Friends (Giftable / Receivable, hearts,
 Management / Send Flowers / Apply / Add / Gift All, Recent Contacts / Friends / Blacklist), Mail and Thank-you Note.
