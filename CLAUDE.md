@@ -1996,6 +1996,18 @@ and the Material dungeons' "Number of purchases" window. Home Daily now opens sc
 - Banner `art-source/mustdo/banner.webp` (image model, Reina from `leaflight/master.png`) -> `mustdo-banner` by
   `scripts/build-mustdo-art.py`; chat preview packs `mustdo-*` into pack-realms.
 
+Missed Rewards and Weekly Lucky Bags (2026-12-01, helper agent): the room has four tabs (Daily, Auto Sweep, Missed, Lucky
+Bags; red dots). Missed (the reference's Retrieve): when the UTC day turns `MustDo.state` -> `roll` records what each open row
+lacked (`miss` [{d, m{id: times missed}, r[]}], the last `keepDays` 3 days; days not played count as fully missed). Rows other
+systems count (EXP Forest, Realms, Challenge, material dungeons) are read for the old day without resetting them
+(`rawCount`), else from what the room last saw (`seen`). A row is retrieved once for all its days (`retrieve`): gold =
+`retrieveRate` 60% of the rewards, prisms = 100%; cost `goldPerAct` 120 gold / `prismPerAct` .5 prisms per Activity point of
+the missed share; Retrieve all (`retrieveAll`) all or nothing. Rewards per full day: `gives` (placeholders), material
+dungeons from `MatDun.loot(0)`. Lucky Bags: the week's Activeness (finished days in `wk.pts` + today, Monday 00:00 UTC) opens
+six bags (`bags` 150 ... 1,800): gold + one prize seeded by week and bag (`bagRoll`, `bagOpen`), `resultShow`; a closed bag
+shows its odds. `MustDo.due` also lights for a ready bag. Optional `S.mustdo.miss`, `wk {w, pts, got[]}`, `seen` (validated).
+Art (image model, transparent): `art-source/mustdo/bag-1..4.webp` -> `mustdo-bag-1..4` by `build-mustdo-art.py`.
+
 ## Cloud War roads into other factions (2026-11-28)
 User drew paths on the map ("for every faction, paths can be opened like this": Wispwake / Kitewatch -> Emberfen, Larkspire
 -> Lunavale -> Duskhaven, Galehold -> Duskhaven). Roads are data now (`cloudRoads()`: the eight local roads of each sector +
