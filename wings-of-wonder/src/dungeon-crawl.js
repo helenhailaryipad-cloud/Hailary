@@ -81,7 +81,7 @@ function petSupport(g,dt){
  if(pets.length&&!a.petsHailed){a.petsHailed=true;battleLog(pets.map(p=>item(p.id).name).join(', ')+(pets.length>1?' fight':' fights')+' beside REINA.');}
  for(const p of pets){
   p.cd-=dt;if(p.cd>0)continue;p.cd=WonderGear.petBoltPace(S,p.slot);p.kick=.28;p.count++;
-  a.petShots.push({x:p.x+16,y:p.y-34,tx:a.enemy.x,ty:a.enemy.y-(g.enemy.boss?110:70),life:.36,max:.36,color:item(p.id).color});
+  a.petShots.push({x:p.x+16,y:p.y-34,tx:a.enemy.x,ty:a.enemy.y-(g.enemy.boss?110:70),life:.36,max:.36,color:item(p.id).color,sz:typeof PetEvo!=='undefined'?PetEvo.size(S,p.id):1});
   const ctx={first:!p.fired,enemyRatio:g.enemy.hp/g.enemy.maxhp,boss:!!g.enemy.boss,count:p.count,charged:!!p.charged};
   battleDamage(WonderGear.petBolt(S,p.slot,p.id,ctx));p.fired=true;p.charged=false;
   if(ctx.crit)g.particles.push({text:'CRIT',x:p.x-16,y:p.y-74,color:'#ffd36b',life:.8});
@@ -246,7 +246,7 @@ c.shadowBlur=CRAWL_RIM;
 drawReina(c,g,h.x,h.y+5,135,180);
 c.restore();
 for(const p of crew)if(p.y>h.y)drawCrawlPet(c,g,p);
-for(const shot of motionAllowed()?a.petShots:[]){const t=1-shot.life/shot.max,x=shot.x+(shot.tx-shot.x)*t,y=shot.y+(shot.ty-shot.y)*t-Math.sin(t*Math.PI)*20;c.save();c.globalCompositeOperation='lighter';for(const [r,alpha] of [[20,.55],[11,1]]){const glow=c.createRadialGradient(x,y,0,x,y,r);glow.addColorStop(0,'#ffffff');glow.addColorStop(.4,shot.color);glow.addColorStop(1,'rgba(255,255,255,0)');c.globalAlpha=alpha;c.fillStyle=glow;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();}c.restore();}
+for(const shot of motionAllowed()?a.petShots:[]){const t=1-shot.life/shot.max,x=shot.x+(shot.tx-shot.x)*t,y=shot.y+(shot.ty-shot.y)*t-Math.sin(t*Math.PI)*20;c.save();c.globalCompositeOperation='lighter';for(const [r0,alpha] of [[20,.55],[11,1]]){const r=r0*(shot.sz||1),glow=c.createRadialGradient(x,y,0,x,y,r);glow.addColorStop(0,'#ffffff');glow.addColorStop(.4,shot.color);glow.addColorStop(1,'rgba(255,255,255,0)');c.globalAlpha=alpha;c.fillStyle=glow;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();}c.restore();}
 if(g.expRun?.party.length>1){const ally=ADVENTURERS.find(b=>b.id===g.expRun.party[1]);drawArtSprite(c,ally.id,h.x+55,h.y,65,105);}if(g.ally){drawArtSprite(c,g.ally.id,h.x-55,h.y,65,105);}
 for(const p of motionAllowed()?a.shots:[]){if(!p.enemy&&p.life>.37)continue;const t=p.enemy?1-p.life/p.max:Math.max(0,1-p.life/.37),x=p.x+(p.tx-p.x)*t,dy=p.ty-p.y,initial=bowSlope*Math.abs(p.tx-p.x),y=p.y+(p.enemy?dy*t:initial*t+(dy-initial)*t*t);drawSpell(c,p.enemy?'fire':'arrow',x,y,p.burst?98:70,45,g.clock,Math.atan2(p.enemy?dy:initial+2*(dy-initial)*t,p.tx-p.x));}
 for(const fx of motionAllowed()?g.effects:[]){if(fx.type==='dodge')continue;c.save();c.globalAlpha=Math.min(1,fx.life*2);if(fx.type==='beam'){drawRasterFX(c,'impact',e.x,e.y-60,100);}else drawSpell(c,fx.type==='heal'?'heal':'wind',h.x,h.y-45,150,130,g.clock);c.restore();}paintImpacts(c,g);drawBattleAtmosphere(c,g);c.globalAlpha=1;

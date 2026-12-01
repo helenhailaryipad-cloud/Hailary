@@ -13090,3 +13090,85 @@ body[data-screen=guildQuests] #stage>#main{inset:0!important;width:100%;height:1
 .gw-bgkeep{position:absolute;right:2%;top:2%;width:44%;opacity:.5;filter:saturate(.7)}
 #stage #main .satchel.gw .gw-hold :is(b,small){color:#5a3a12!important;text-shadow:0 1px 0 #fff8}
 #stage #main .satchel.gw .gw-hold.done :is(b,small){color:#6a7aa0!important}
+
+/* Pet Evolution (petevo.js, 2026-12-01) */
+/* aura behind a big pet picture: soft halo + turning rays + rising sparkles in the stage colour (--pe) */
+.pe-aura{position:absolute;left:50%;bottom:-17%;height:134%;aspect-ratio:1;max-width:100%;transform:translateX(-50%);z-index:1;pointer-events:none}
+.pe-aura::before{content:"";position:absolute;inset:6%;border-radius:50%;background:radial-gradient(circle,#fff 0,var(--pe) 30%,transparent 68%);opacity:.8;animation:pe-breathe 3.8s ease-in-out infinite}
+.pe-aura>b{position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(from 0deg,transparent 0 7deg,var(--pe) 9deg,transparent 11deg 30deg);-webkit-mask:radial-gradient(circle,transparent 18%,#000 30%,transparent 62%);mask:radial-gradient(circle,transparent 16%,#000 30%,transparent 68%);opacity:.5;animation:pe-spin 26s linear infinite}
+.pe-s2>b{opacity:.6}
+.pe-s3>b{opacity:.72;background:repeating-conic-gradient(from 0deg,transparent 0 5deg,var(--pe) 7deg,#fff8 8deg,transparent 10deg 20deg)}
+.pe-s2::after,.pe-s3::after{content:"";position:absolute;inset:16%;border-radius:50%;border:.35cqw solid var(--pe);box-shadow:0 0 2cqw var(--pe),inset 0 0 2cqw var(--pe);opacity:.45;animation:pe-breathe 3.8s ease-in-out infinite reverse}
+.pe-s3::after{inset:11%;border-width:.5cqw;opacity:.6}
+.pe-aura>i{position:absolute;bottom:22%;width:5%;aspect-ratio:1;background:radial-gradient(circle,#fff 0 20%,var(--pe) 45%,transparent 70%);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);opacity:0;animation:pe-rise 3.6s ease-in infinite}
+.pe-aura>i:nth-of-type(1){left:22%;animation-delay:0s}.pe-aura>i:nth-of-type(2){left:70%;animation-delay:.6s;width:4%}
+.pe-aura>i:nth-of-type(3){left:38%;animation-delay:1.3s;width:3.5%}.pe-aura>i:nth-of-type(4){left:58%;animation-delay:1.9s}
+.pe-aura>i:nth-of-type(5){left:16%;animation-delay:2.5s;width:3%}.pe-aura>i:nth-of-type(6){left:80%;animation-delay:3s;width:4.5%}
+.pe-aura>i:nth-of-type(7){left:46%;animation-delay:.9s;width:3%}.pe-aura>i:nth-of-type(8){left:28%;animation-delay:2.2s;width:4%}
+.pe-aura>i:nth-of-type(9){left:66%;animation-delay:1.6s;width:3.5%}.pe-aura>i:nth-of-type(10){left:52%;animation-delay:2.8s;width:5%}
+@keyframes pe-breathe{0%,100%{transform:scale(.94);opacity:.6}50%{transform:scale(1.04);opacity:.9}}
+@keyframes pe-spin{to{transform:rotate(1turn)}}
+@keyframes pe-rise{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1}100%{transform:translateY(-260%) scale(1.1);opacity:0}}
+@media (prefers-reduced-motion:reduce){.pe-aura::before,.pe-aura::after,.pe-aura>b,.pe-aura>i{animation:none}.pe-aura>i{opacity:.8}}
+/* stage badge on pet cards */
+.den-card .pe-badge{position:absolute;right:3%;top:3%;z-index:2;display:grid;place-items:center;min-width:1.75em;height:1.75em;padding:0 .2em;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--pe) 70%);border:1.5px solid #ffe38a;box-shadow:0 0 6px var(--pe);color:#3a2a10;font:900 .7em/1 Georgia,serif;font-style:normal;text-shadow:0 1px 0 #fff8}
+/* Evolve page */
+.den[data-page=Evolve] .den-head{position:relative;padding-right:9cqw}
+#main .den .pe-help{position:absolute;right:0;top:50%;transform:translateY(-50%);width:min(7.4cqw,5.4cqh);height:min(7.4cqw,5.4cqh);padding:0;border-radius:50%;border:2px solid #f0c25a;background:radial-gradient(circle at 35% 30%,#fffdf4,#ffe7a8);color:#7a4a0e;font:900 min(4cqw,3cqh)/1 Georgia,serif;box-shadow:0 2px 4px #0004}
+.pe-stage{min-height:16cqh}
+/* the evolved pet itself glows in its stage colour */
+.pe-s1+img{filter:drop-shadow(0 0 .9cqw #4fdcb0) drop-shadow(0 1cqh 1.2cqh #050b2a88)!important}.pe-s2+img{filter:drop-shadow(0 0 1.1cqw #8a9cff) drop-shadow(0 1cqh 1.2cqh #050b2a88)!important}.pe-s3+img{filter:drop-shadow(0 0 1.4cqw #ffbf3c) drop-shadow(0 0 .4cqw #fff6) drop-shadow(0 1cqh 1.2cqh #050b2a88)!important}
+.pe-stage .den-main{z-index:2}
+.pe-next{position:absolute;left:0;top:0;z-index:3;display:grid;justify-items:center;width:min(17cqw,13cqh);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fff 0,#fffdf6 30%,var(--pe) 100%);border:2px solid #ffe7a0;box-shadow:0 0 1.6cqw var(--pe)}
+.pe-next .pe-aura.pe-mini{bottom:6%;height:88%}
+.pe-next img{position:absolute;left:14%;top:12%;width:72%;height:72%;object-fit:contain;z-index:2}
+.pe-next small{position:absolute;left:50%;bottom:-.7em;transform:translateX(-50%);z-index:3;padding:.15em .6em;border-radius:99px;background:#fffaf0;border:1px solid var(--pe);color:#4a3a20;font:700 min(2.5cqw,1.9cqh)/1.2 Arial,sans-serif;white-space:nowrap;text-shadow:none}
+.pe-track{position:relative;margin-top:.6cqh;display:grid;grid-template-columns:repeat(4,1fr);flex:none;padding:0 2cqw}
+.pe-track::before{content:"";position:absolute;left:14%;right:14%;top:min(2.6cqw,1.9cqh);height:.5cqw;border-radius:99px;background:linear-gradient(90deg,#ffffffaa,#ffe39a)}
+.pe-track>span{position:relative;display:grid;justify-items:center;gap:.25em}
+.pe-track i{display:grid;place-items:center;width:min(5.4cqw,4cqh);height:min(5.4cqw,4cqh);border-radius:50%;background:#eef4ff;border:2px solid #c9d6ec;color:#7a88a8;font:900 min(2.6cqw,2cqh)/1 Georgia,serif;font-style:normal}
+.pe-track .on i{background:radial-gradient(circle at 35% 30%,#fff,var(--pe) 72%);border-color:#ffe38a;color:#3a2a10;box-shadow:0 0 1.2cqw var(--pe)}
+.pe-track .nx i{border-color:var(--pe);border-style:dashed;color:#3a3a5a}
+.pe-track small{font:700 min(2.5cqw,1.9cqh)/1.1 Arial,sans-serif;color:#eaf4ff;text-shadow:0 1px 2px #0b1a44}
+.pe-card{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:2cqw;padding:1cqh 3cqw;border-radius:.7em;background:linear-gradient(#fffdf6,#f4ead2);border:1px solid #f0d58a;box-shadow:0 2px 6px #0004}
+.pe-card ul{margin:0;padding:0;list-style:none;display:grid;gap:.35em;align-content:center}
+.pe-card li{display:flex;align-items:center;gap:.4em;font:600 min(3cqw,2.2cqh)/1.2 Arial,sans-serif;color:#4a3a20;text-align:left}
+.pe-stats li{white-space:nowrap}.pe-card li b{color:#3a2a10}.pe-card li b.up{color:#2e8a3a}
+.pe-req li>i{display:grid;place-items:center;flex:none;width:1.3em;height:1.3em;border-radius:50%;font:900 .8em/1 Arial,sans-serif;font-style:normal;color:#fff}
+.pe-req li.ok>i{background:#4cbb62}.pe-req li.no>i{background:#e05a5a}
+.pe-req li.ok{color:#2e6a3a}.pe-req li.no{color:#b23a3a}
+.pe-stats{border-left:1px solid #ead8a8;padding-left:2cqw!important}
+.pe-buy{flex:none;display:flex;align-items:center;justify-content:center;gap:2cqw}
+.pe-tiles{display:flex;gap:1.6cqw}
+.pe-tile{position:relative;display:grid;justify-items:center;width:min(12cqw,8.6cqh);padding:.35em .1em .3em;border-radius:.55em;background:linear-gradient(#fffdf6,#f6ecd4);border:1.5px solid #e8c46a;box-shadow:0 1px 3px #0003}
+.pe-tile .bag-ico,.pe-tile .ui-icon,.pe-tile img{width:70%;height:auto;aspect-ratio:1;object-fit:contain}
+.pe-tile small{font:600 min(2.3cqw,1.75cqh)/1.1 Arial,sans-serif;color:#6a5a40;white-space:nowrap}
+.pe-tile small b{color:#2e7a3a}.pe-tile.low small b{color:#c23a3a}
+#main .den .pe-shop{text-shadow:none;padding:.5em 1.2em;border-radius:99px;border:1.5px solid #9cc8f0;background:linear-gradient(#f4fbff,#d8ecff);color:#2a4a7a;font:700 min(3.2cqw,2.4cqh)/1 Arial,sans-serif;box-shadow:0 2px 4px #0003}
+.pe-go{flex:none;display:grid;justify-items:center;gap:.3em}
+.pe-go small{font:600 min(2.7cqw,2cqh)/1.2 Arial,sans-serif;color:#ffe0a0;text-shadow:0 1px 2px #0b1a44}
+#main .den .pe-go .den-gold{padding:.45em 3em;font-size:min(4.4cqw,3.2cqh)}
+#main .den[data-page=Evolve] .den-strip .den-card{flex-basis:13cqw;width:13cqw;font-size:.9em}
+#main .den[data-page=Evolve] .den-body{gap:.7cqh}
+/* Gallery side buttons: four now (Evolve added), two columns so they stay on the stage */
+#main .den[data-page=Gallery] .den-side{grid-template-columns:repeat(2,auto);column-gap:1.2cqw;row-gap:1cqh}
+#main .den[data-page=Gallery] .den-side button{font-size:min(2.4cqw,1.8cqh)}
+/* Talent Shop wares and pop-ups */
+.pe-ware .den-wareart .bag-ico{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain}
+.pe-pop{text-align:center}
+.pe-pop .pe-rows{display:grid;gap:8px;margin:8px 0}
+.pe-pop .pe-rows>div{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:#fffaf0;border:1px solid #f0e0b0;text-align:left}
+.pe-pop .pe-rows>div>i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--pe) 72%);border:1.5px solid #ffe38a;font:900 14px/1 Georgia,serif;font-style:normal;color:#3a2a10}
+.pe-pop .pe-rows span{display:grid;gap:2px}
+#stage #modal.sk-pop .pe-pop .pe-rows b{color:#3a2a10;font:700 15px/1.1 Arial,sans-serif}
+.pe-pop .pe-rows small{font:400 12.5px/1.2 Arial,sans-serif;color:#6a5a40}
+.pe-pop .pe-wrow .bag-ico{width:44px;height:44px;object-fit:contain}
+#stage #modal.sk-pop .pe-pop .den-gold{padding:6px 14px;font-size:14px}
+#stage #modal.sk-pop .pe-pop .den-gold .den-ico{width:1.3em}
+.pe-seals{display:flex;align-items:center;justify-content:center;gap:6px}.pe-seals .den-ico{display:inline-block;width:26px}
+#stage #modal.sk-pop p.pe-seals{text-align:center}
+#stage #modal.sk-pop p.pe-small{font-size:12.5px!important;color:#7a6a50!important;text-align:center}
+/* result window */
+.pe-won{position:relative;width:min(46vw,200px);margin-top:14px!important;aspect-ratio:1;margin:0 auto}
+.pe-won .pe-aura{bottom:-12%;height:124%}.pe-won .pe-aura::before{opacity:1}.pe-won .pe-aura>b{opacity:.75}
+.pe-won img{position:absolute;inset:8%;width:84%;height:84%;object-fit:contain;z-index:2;filter:drop-shadow(0 3px 4px #0005)}

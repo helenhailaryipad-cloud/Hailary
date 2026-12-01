@@ -287,7 +287,7 @@ function bagCard(icon,hue,name,type,have,text,buttons=''){
 function bagOpen(key){
  const r=WonderGear,id=key.slice(2),gold=(label,action)=>'<button class="den-gold" onclick="'+action+'">'+denPlain+label+'</button>';
  if(key[0]==='i'){const i=r.bagItemById[id],n=r.bagCount(S,id);if(!i||!n)return;const many=Math.min(n,bagUseMany);
-  bagCard(bagIcon(id),bagHue(i.rarity),i.name,i.kind,n,i.text,i.comp?gold('Companion',"$('#modal').close();companionKey='"+i.comp+"';go('cityCompanion')"):i.pet?gold('Pets',"$('#modal').close();petPage='"+(id==='badgeOre'?'Badge':'Formation')+"';go('cityPet')"):i.mat?gold('Forge',"$('#modal').close();forgeGo('"+(/^(awakenCore|evoOre|enchantScroll|divineSpark)$/.test(id)?'Awaken':'Set')+"','"+({awakenCore:'Awaken',evoOre:'Gear Evolution',enchantScroll:'Enchant',divineSpark:'Deify'}[id]||'Aurora Set')+"')"):gold('Use',"bagUse('"+id+"',1)")+(many>1?gold('Use '+many,"bagUse('"+id+"',"+many+")"):''))}
+  bagCard(bagIcon(id),bagHue(i.rarity),i.name,i.kind,n,i.text,i.comp?gold('Companion',"$('#modal').close();companionKey='"+i.comp+"';go('cityCompanion')"):i.pet?gold('Pets',"$('#modal').close();petPage='"+(id==='badgeOre'?'Badge':/^(spiritEmber|mythPlume)$/.test(id)?'Evolve':'Formation')+"';go('cityPet')"):i.mat?gold('Forge',"$('#modal').close();forgeGo('"+(/^(awakenCore|evoOre|enchantScroll|divineSpark)$/.test(id)?'Awaken':'Set')+"','"+({awakenCore:'Awaken',evoOre:'Gear Evolution',enchantScroll:'Enchant',divineSpark:'Deify'}[id]||'Aurora Set')+"')"):gold('Use',"bagUse('"+id+"',1)")+(many>1?gold('Use '+many,"bagUse('"+id+"',"+many+")"):''))}
  else if(key[0]==='m'){const m=r.materialDefs.find(m=>m.id===id);if(m)bagCard(equipmentIcon(m.icon),m.color,m.name,'Material',r.state(S).materials[id],bagNotes[id])}
  else if(key==='t:seals')bagCard(denIcon('misc',0,4,1),bagHue('p'),'Talent Seal','Pet material',r.talentState(S).seals,'Pays for learning pet talents and for scrolls in the Talent Shop. Dungeon guardians and Jungle Trek chests give seals.',gold('Pet Talent',"$('#modal').close();go('cityPet');talentGo(0)"));
  else if(key==='t:books')bagCard(denIcon('misc',1,4,1),bagHue('o'),'Prophecy Book','Pet material',r.talentState(S).books,'Shows which talent Learn would inscribe before you decide to keep it.',gold('Pet Talent',"$('#modal').close();go('cityPet');talentGo(0)"));
@@ -1261,7 +1261,7 @@ function petOrder(list){const team=WonderGear.petTeam(S),r=p=>PET_RANK.indexOf(p
 function petCard(id,click,label,selected=false){
  if(!id)return '<button class="den-card den-empty" onclick="'+click+'" aria-label="'+label+'">'+denPlain+'<i>+</i><small>'+label+'</small></button>';
  const p=item(id),[tag,key]=petRarity[p.rarity]||[p.rarity,'r'],stars=petStarCount(id);
- return '<button class="den-card den-'+key+(S.owned.includes(id)?'':' den-locked')+'" aria-pressed="'+selected+'" aria-label="'+esc(p.name)+', '+p.rarity+', '+label+'" onclick="'+click+'"><em>'+tag+'</em>'+(S.owned.includes(id)?'':'<i class="den-lockchip" aria-hidden="true">🔒</i>')+'<img src="'+petPicture(p)+'" alt="" draggable="false"><span class="den-stars">'+'★'.repeat(stars)+'</span><b>'+esc(p.name)+'</b><small>'+label+'</small></button>';
+ return '<button class="den-card den-'+key+(S.owned.includes(id)?'':' den-locked')+'" aria-pressed="'+selected+'" aria-label="'+esc(p.name)+', '+p.rarity+', '+label+'" onclick="'+click+'"><em>'+tag+'</em>'+(typeof petEvoBadge==='function'?petEvoBadge(id):'')+(S.owned.includes(id)?'':'<i class="den-lockchip" aria-hidden="true">🔒</i>')+'<img src="'+petPicture(p)+'" alt="" draggable="false"><span class="den-stars">'+'★'.repeat(stars)+'</span><b>'+esc(p.name)+'</b><small>'+label+'</small></button>';
 }
 function pickPet(slot){
  const team=WonderGear.petTeam(S),owned=petOrder(ITEMS.filter(p=>p.type==='dragon'&&S.owned.includes(p.id)));
@@ -1334,7 +1334,7 @@ function cityPet(){
  const [tag,key]=petRarity[p.rarity]||[p.rarity,'r'],kind=p.title.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
  const fam=rules.familiars.some(q=>q.id===p.id),shards=rules.state(S).materials.shard,starShards=p.id==='d1'?S.emberShards||0:fam?rules.petStarFund(S,p.id):shards,teamAtk=rules.petTeamAttack(S);
  const switchTo=(page,id)=>"petTab('"+page+"','"+id+"')";
- const art=(q,cls)=>'<img class="'+cls+'" src="'+petPicture(q)+'" alt="'+esc(q.name)+'" draggable="false">';
+ const art=(q,cls)=>(cls.startsWith('den-main')&&typeof petEvoAura==='function'?petEvoAura(q.id):'')+'<img class="'+cls+'" src="'+petPicture(q)+'" alt="'+esc(q.name)+'" draggable="false">';
  const strip=(list,page)=>'<div class="den-strip">'+list.map(q=>petCard(q.id,switchTo(page,q.id),S.owned.includes(q.id)?'Lv. '+rules.petLevel(S,q.id):'Locked',q.id===p.id)).join('')+'</div>';
  const lineup='<div class="den-lineup">'+team.slice(0,3).map((id,i)=>'<div>'+petCard(id,id?switchTo('Formation',id):'pickPet('+i+')',id?'Lv. '+rules.petLevel(S,id):'Deploy',id===p.id)+(id?'<button class="den-link" onclick="pickPet('+i+')">'+denPlain+'Replace</button>':'<span class="den-link"></span>')+'</div>').join('')+'</div>';
  const power=n=>'<div class="den-power">⚔ <b>'+fmt(n)+'</b></div>';
@@ -1390,7 +1390,7 @@ function cityPet(){
   top=power(atk);
   const state=team.includes(p.id)?'Deployed':owned?'Collected':'Not collected';
   body='<div class="den-head"><em class="den-rarity den-'+key+'">'+tag+'</em><div><h2>'+esc(p.name)+'</h2><small>'+kind+' · '+state+'</small></div></div>'
-   +'<div class="den-stage den-solo"><span class="den-glow"></span>'+art(p,'den-main'+(owned?'':' den-dim'))+(owned?'':'<span class="den-notyet">🔒 Not collected yet</span>')+'<div class="den-side"><button onclick="petTab(\'Summon\')">'+denPlain+'<i>✧</i>Summon</button><button onclick="petTab(\'Synthesize\')">'+denPlain+'<i>❖</i>Synthesize</button><button onclick="'+switchTo('Badge',p.id)+'">'+denPlain+'<i>⬟</i>Badge</button></div><p class="den-starrow">'+(stars?'★'.repeat(stars):'<s>☆</s>')+(stars<6?'<u>▲</u>'+'★'.repeat(stars+1):'')+'</p></div>'
+   +'<div class="den-stage den-solo"><span class="den-glow"></span>'+art(p,'den-main'+(owned?'':' den-dim'))+(owned?'':'<span class="den-notyet">🔒 Not collected yet</span>')+'<div class="den-side"><button onclick="petTab(\'Summon\')">'+denPlain+'<i>✧</i>Summon</button><button onclick="petTab(\'Synthesize\')">'+denPlain+'<i>❖</i>Synthesize</button>'+(typeof petEvoView==='function'?'<button onclick="petTab(\'Evolve\')">'+denPlain+'<i>✺</i>Evolve</button>':'')+'<button onclick="'+switchTo('Badge',p.id)+'">'+denPlain+'<i>⬟</i>Badge</button></div><p class="den-starrow">'+(stars?'★'.repeat(stars):'<s>☆</s>')+(stars<6?'<u>▲</u>'+'★'.repeat(stars+1):'')+'</p></div>'
    +'<section class="den-panel"><h3>Pet ATK <b>'+fmt(atk)+'</b>'+(stars<6?' ▲ <b>'+fmt(atk+30)+'</b>':'')+' <span>Star bonus <b>+'+stars*30+'</b>'+(stars<6?' ▲ <b>+'+(stars+1)*30+'</b>':'')+'</span></h3><div class="den-track">'+[1,2,3,4,5,6].map(n=>'<span class="'+(n<=stars?'on':'')+'"><b>'+(n<=stars?'✦':'+'+n*30)+'</b><small>★'+n+'</small></span>').join('')+'</div><p>Total star bonus: <b>+'+stars*30+' ATK</b>'+(rules.petSpares(S,p.id)?' · spare copies <b>×'+rules.petSpares(S,p.id)+'</b>':'')+'</p>'+(fam?'<div class="den-shardbar"><u style="width:'+Math.min(100,owned?rules.petShards(S,p.id)/(rules.petStarCost(S,p.id)||1)*100:rules.petShards(S,p.id)/rules.petShardNeed*100)+'%"></u><span>'+(owned?'Shards <b>'+fmt(rules.petShards(S,p.id))+'</b>'+(rules.petStarCost(S,p.id)?' / '+rules.petStarCost(S,p.id)+' for ★'+(stars+1):''):'Shards <b>'+rules.petShards(S,p.id)+'</b> / '+rules.petShardNeed+' to unlock')+'</span></div><p class="den-hint">'+(owned?'Pet Summon gives shards of this pet; they raise its stars. A spare copy counts as '+rules.petShardNeed+' shards.':rules.petShardNeed+' shards from Pet Summon unlock this pet.')+'</p>':'')+'</section>'
    +'<div class="den-starup"><span class="den-orb">'+art(p,'')+'</span>'+(owned?buy(offers.Stars):buy({have:S.gold,cost:p.cost,unit:'gold',label:'Unlock',act:'petUnlock()',icon:uiIcon('gold')}))+'</div>'
    +strip(pets,'Gallery');
@@ -1426,7 +1426,7 @@ function cityPet(){
    const ware=(id,icon,name,price,note,off,kind='')=>'<button class="den-ware'+(off?' den-off':'')+(kind==='top'?' den-topware':'')+'" onclick="talentWare(\''+id+'\')">'+denPlain+'<b>'+name+'</b><span class="den-wareart">'+icon+(kind?'<i class="den-kindchip" aria-hidden="true">'+(kind==='top'?'★':'')+'</i>':'')+'</span><small>'+note+'</small><em>'+misc(0)+fmt(price)+'</em></button>';
    body='<div class="den-shophead">'+artImage('pairs-sprout','Sprout the shopkeeper')+'<div><h2>Talent Shop</h2><p>A scroll inscribes the talent you choose into the first empty cell of the slot below.</p><button class="den-plain" onclick="talentExchange()">'+denPlain+'✦ Fragment exchange</button></div></div>'
     +slots
-    +'<div class="den-wares">'+ware('book',misc(1),'Prophecy Book',rules.talentBook,'Shows a Learn result first',st.seals<rules.talentBook)
+    +'<div class="den-wares">'+ware('book',misc(1),'Prophecy Book',rules.talentBook,'Shows a Learn result first',st.seals<rules.talentBook)+(typeof petEvoWares==='function'?petEvoWares():'')
     +rules.petTalents.map(t=>{const has=v.cells.includes(t.id),price=rules.talentPrice(t.id);return ware(t.id,talentIcon(t.id),t.name,price,has?'In Slot '+(talentSlotPick+1)+' already':empty?talentKind(t):'No empty cell',has||!empty||st.seals<price,t.top?'top':t.kind)}).join('')+'</div>';
   }
  }else if(petPage==='Summon'){
@@ -1438,6 +1438,7 @@ function cityPet(){
    +'<div class="den-cost">'+uiIcon('wishes')+'<b class="'+(S.tickets<50?'low':'')+'">'+fmt(S.tickets)+'</b> wishes · collected <b>'+have+'</b> / '+WonderGear.familiars.length+'</div>'
    +'<div class="den-actions">'+call(1)+call(10)+'</div>'
    +'<p class="den-note">Every draw gives shards of one pet: 50 shards unlock it, more raise its stars.</p></div>';
+ }else if(petPage==='Evolve'){top=power(atk);body=petEvoView(p,strip(pets,'Evolve'));   // Pet Evolution (petevo.js)
  }else if(petPage==='Synthesize'){
   const need=rules.synthNeed,from=rules.synthChain[synthTier],[stag,skey]=petRarity[synthTier],[,fkey]=petRarity[from];
   synthPicks=synthPicks.filter((id,i)=>rules.petSpares(S,id)>=synthPicks.slice(0,i+1).filter(x=>x===id).length).slice(0,need);
@@ -1458,7 +1459,7 @@ function cityPet(){
    +strip(pets.filter(q=>emblemFilter==='All'||q.rarity===emblemFilter),'Badge')
    +'<div class="den-filters">'+['All',...new Set(pets.map(q=>q.rarity))].map(f=>'<button aria-pressed="'+(emblemFilter===f)+'" onclick="emblemFilter=\''+f+'\';cityPet()">'+denPlain+f+'</button>').join('')+'</div>';
  }
- const side=petPage==='Synthesize'||petPage==='Summon',inner=petPage==='Talent'||petPage==='TalentShop';   // side rooms of the Gallery and of Formation
+ const side=petPage==='Synthesize'||petPage==='Summon'||petPage==='Evolve',inner=petPage==='Talent'||petPage==='TalentShop';   // side rooms of the Gallery and of Formation
  $('#main').innerHTML='<section class="spirit-room den" data-page="'+petPage+'"><div class="den-top"><strong class="den-ribbon">'+(petPage==='TalentShop'?'Talent Shop':petPage)+'</strong>'+top+'</div><div class="den-body">'+body+'</div><div class="spirit-nav"><button data-back aria-label="'+(petPage==='TalentShop'?'Back to Talents':inner?'Back to Formation':side?'Back to Gallery':petBack==='wonders'?'Back to Wonders':'Back to city')+'" onclick="'+(petPage==='TalentShop'?'petTab(\'Talent\')':inner?'petTab(\'Formation\')':side?'petTab(\'Gallery\')':'petLeave()')+'">‹</button>'+petPages.map((page,i)=>'<button aria-pressed="'+(page===petPage||side&&page==='Gallery'||inner&&page==='Formation')+'" onclick="petTab(\''+page+'\')">'+artImage(['hud-pet','hud-bag','hud-companion','hud-forge'][i],'')+page+'</button>').join('')+'</div></section>';
 }
 
