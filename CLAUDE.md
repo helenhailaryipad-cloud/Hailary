@@ -2178,3 +2178,16 @@ a name with a dice, then a list of up to three characters (face, name, level), t
   256.8 MB. Check the builder's total before each publish; the next big art needs room (shrink or drop old unused art).
 - Fixed on the way: `MatDun.stars` reset the day when read (it called `state` without `now`), so a raid on a past
   date lost its attempts; stars are now read without a day reset.
+
+## Gear Tier-up (2026-12-01, built by a helper agent)
+Gear Crafting has a "Tier-up" button at the top of its quality list (`tierUpTab`; `cityCraft` hands over to `tierUpView` while
+`tierUpShown()`, only on the visit it was opened in, via `tierUpAt` = `screenChangedAt`). An Orange (2★) or finer piece (not
+1-Star Orange) moves to the next tier IN PLACE: same uid, slot, quality, enhancement, gems, stars; the new tier must be open for
+her level (`unlockedTier`). Cost for a T<n> piece: n Ascension Shards + 25n enhancement crystals + 1,500n gold (`tierUpRules`);
+always succeeds. Rules in gear-data.js next to `craftGear`: `tierUpCost`, `tierUpList`, `tierUpWhy`, `tierUpGear`. UI in
+`src/tierup.js` (below `TIERUP_UI`; CSS "Gear Tier-up", `.tu-*`): strip of her pieces (worn first), light card now -> next,
+Gear Power, changed stats, cost tiles (red when short), reason when blocked, gold Tier-up, then `resultShow` "Tier Up!". Bag
+item `ascendShard` (Ascension Shard, icon `forge-ascendShard`; its bag card opens Tier-up via `tierUpGo()`): 1 per guardian
+(`bossBag`) + 25% (`bossRare`), Contest Shop 45 medals (5 a week), Honor Shop 1,200 honor (3 a day). No new save fields.
+The old v301 "Craft next tier" in the equipment dialog (`perform(...,'craft')`) still exists. `gear-data.js` defines `bagTake`
+twice (the second, returning nothing, wins). Placeholders.
