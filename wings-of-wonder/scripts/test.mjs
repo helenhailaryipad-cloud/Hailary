@@ -38,6 +38,7 @@ vm.runInContext(fs.readFileSync('src/ladder.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/brawl.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/guildquests.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/guildwar.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/cloudhunt.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/mustdo.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/topup.js','utf8'),context);
 vm.runInContext(`{const r=WonderGear,G=defaults();r.bagAdd(G,'gearbox',1);const out=r.useBagItem(G,'gearbox',1,()=>.5),g=out.gains.find(x=>x.kind==='gear'),e=r.state(G).items.find(x=>x.uid===g.uid);if(r.gearRank(e)!==2)throw Error('Crate gives Orange');}`,context);
@@ -687,6 +688,31 @@ vm.runInContext(`{
  contestGo('Hunt');if(!$('#main').innerHTML.includes('sh-lobby'))throw Error('Hunt lobby');huntGo();if(!$('#main').innerHTML.includes('sh-arena'))throw Error('Hunt fight');huntSkip();brawlStop();
  if(!contestList().includes("contestGo('Brawl')")||!contestList().includes("contestGo('Hunt')"))throw Error('Contest list opens both');
  if(!valid(S))throw Error('Save valid after brawl and hunt');
+}`,context);
+vm.runInContext(`{
+ const C=CloudHunt,t=Date.UTC(2026,11,1,12,20);S=defaults();
+ const a=C.sky(t),b=C.sky(t);if(!a.length||JSON.stringify(a)!==JSON.stringify(b))throw Error('Cloud Hunt sky is deterministic');
+ if(a.some(x=>x.at>t||x.ends<=t)||new Set(a.map(x=>x.spot.join())).size!==a.length)throw Error('Beasts alive on distinct spots');
+ const hours=[];for(let h=0;h<300;h++)for(let k=0;k<C.perHour;k++)hours.push(C.beast((C.hour(t)+h)*10+k));
+ const gold=hours.filter(x=>x.golden).length,ai=hours.filter(x=>x.takenAt!==null).length;
+ if(gold<40||gold>200||ai<200||ai>520||hours.some(x=>x.lv<1||x.lv>5||!C.names[x.art]))throw Error('Golden and AI shares: '+gold+' '+ai);
+ const T=Date.UTC(2026,11,1,12,50),free=C.sky(T).filter(x=>x.takenAt===null||x.takenAt>T);if(!free.length)throw Error('A free beast');
+ const f=free[0],power=1e6,tok=WonderGear.cloudState(S,T).tokens;C.roll(S,1000,T);
+ const r=C.hunt(S,f.id,power,T,()=>0);if(!r.ok||r.stars!==3||WonderGear.cloudState(S,T).tokens!==tok+C.prize(f)||!Object.keys(r.items).length)throw Error('Hunt pays tokens and items');
+ if(C.hunt(S,f.id,power,T).ok||C.status(S,f,T)!=='hunted'||C.onMap(S,T).some(x=>x.id===f.id))throw Error('A beast pays once');
+ const taken=hours.find(x=>x.takenAt!==null);if(C.hunt(S,taken.id,power,taken.takenAt+1).ok||C.status(S,taken,taken.takenAt+1)!=='taken'||C.status(S,taken,taken.takenAt-1)!=='open')throw Error('AI takes a beast');
+ if(!C.log(S,taken.takenAt+1).some(x=>x.ai&&x.b.id===taken.id)||!C.log(S,T).some(x=>x.me&&x.b.id===f.id))throw Error('Hunt Log');
+ const strong=hours.find(x=>x.lv>=4&&x.takenAt===null);S.chunt.base=1000;S.chunt.week=C.week(strong.at+1);if(C.hunt(S,strong.id,500,strong.at+1).ok)throw Error('Too strong');
+ S.chunt.day=C.day(T);S.chunt.used=C.daily;S.chunt.week=C.week(T);const more=C.sky(T).find(x=>C.status(S,x,T)==='open');if(more&&C.hunt(S,more.id,1e6,T).ok)throw Error('Daily stamina');
+ S.scales=100;if(!C.buy(S,T)||S.scales!==80||C.left(S.chunt)!==1||!C.buy(S,T)||C.buy(S,T))throw Error('Buy stamina');
+ if(!C.valid(S.chunt)||!valid(JSON.parse(JSON.stringify(S)))||C.valid({...S.chunt,used:99})||C.valid({...S.chunt,got:[1,1]}))throw Error('Cloud Hunt save');
+ S=defaults();cloudCount=4;openScreen('cloudWar');if(!$('#main').innerHTML.includes('cloudHuntShow()'))throw Error('Cloud Hunt tool');
+ if(C.onMap(S).length&&!$('#main').innerHTML.includes('ch2-beast'))throw Error('Beasts on the map');
+ cloudHuntShow();if(!$('#modalBody').innerHTML.includes('Hunt Stamina'))throw Error('Cloud Hunt overview');
+ const sky=C.sky();if(sky.length){cloudHuntCard(sky[0].id);if(!$('#modalBody').innerHTML.includes('Possible rewards'))throw Error('Beast card')}
+ cloudHuntLog();if(!$('#modalBody').innerHTML.includes('Hunt Log'))throw Error('Hunt Log pop-up');
+ const go=C.onMap(S)[0];if(go){chuntState();S.chunt.base=1;cloudHuntGo(go.id);if(!$('#main').innerHTML.includes('ch2-fight'))throw Error('Hunt fight');cloudHuntFinish();cloudHuntBack()}
+ if(!valid(S))throw Error('Save valid after a hunt');
 }`,context);
 vm.runInContext(`{
  const G=GuildWar,t=Date.UTC(2026,11,1,12);S=defaults();
