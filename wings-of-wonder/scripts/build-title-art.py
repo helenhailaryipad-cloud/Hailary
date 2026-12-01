@@ -16,7 +16,7 @@ SRC = ROOT/'scripts/art-source/titles'; OUT = ROOT/'src/assets/generated'; HOST 
 js = (ROOT/'src/titles.js').read_text()
 IDS = [x.strip().strip("'") for x in re.search(r"markOrder: \[([^\]]+)\]", js).group(1).split(',')]
 ROWS = int(re.search(r"markRows: (\d+)", js).group(1))
-CW, CH = 360, 216
+CW, CH = 720, 432
 atlas = Image.new('RGBA', (CW*4, CH*ROWS))
 for i, k in enumerate(IDS):
     im = Image.open(SRC/f'mark-{k}.webp').convert('RGBA'); a = np.array(im)
@@ -24,6 +24,6 @@ for i, k in enumerate(IDS):
     im = Image.fromarray(a); im = im.crop(im.getbbox())
     im.thumbnail((CW - 8, CH - 8), Image.Resampling.LANCZOS)
     atlas.alpha_composite(im, ((i % 4)*CW + (CW - im.width)//2, (i//4)*CH + (CH - im.height)//2))
-atlas.save(OUT/'title-marks.webp', quality=84, method=4)
+atlas.save(OUT/'title-marks.webp', quality=95, method=4)
 atlas.save(HOST/'title-marks.avif', quality=26, speed=6)
 print('title-marks', atlas.size, (OUT/'title-marks.webp').stat().st_size, (HOST/'title-marks.avif').stat().st_size)

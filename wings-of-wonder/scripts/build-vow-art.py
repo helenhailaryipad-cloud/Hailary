@@ -40,20 +40,20 @@ def atlas(sheet, cols, rows, size):
     return out
 
 
-def save(im, name, q=80, aq=36):
+def save(im, name, q=95, aq=36):
     if im.mode == 'RGBA': im = clean(im)
     im.save(OUT/f'{name}.webp', quality=q, method=6); im.save(HOST/f'{name}.avif', quality=aq)
     print(name, im.size, (OUT/f'{name}.webp').stat().st_size, (HOST/f'{name}.avif').stat().st_size)
 
 
 icons = Image.open(SRC/'icons.webp').convert('RGBA')
-save(Image.open(SRC/'bg.webp').convert('RGB').resize((768, 1152), Image.Resampling.LANCZOS), 'comp-vow-bg', 78, 34)
+save(Image.open(SRC/'bg.webp').convert('RGB').resize((1024, 1536), Image.Resampling.LANCZOS), 'comp-vow-bg', 93, 34)
 save(atlas(icons, 4, 2, 192), 'comp-vow-icons')
 save(cell(icons, (768, 512, 1152, 1024), 160), 'comp-vow-icon')
 save(atlas(Image.open(SRC/'badges.webp').convert('RGBA'), 3, 1, 192), 'comp-vow-badges')
 save(atlas(Image.open(SRC/'nav.webp').convert('RGBA'), 3, 2, 160), 'comp-vow-nav')
 save(Image.open(SRC/'shrine.webp').convert('RGBA').resize((512, 512), Image.Resampling.LANCZOS), 'comp-vow-shrine')
-save(Image.open(SRC/'couple.webp').convert('RGB').resize((900, 600), Image.Resampling.LANCZOS), 'comp-vow-couple', 78, 34)
+save(Image.open(SRC/'couple.webp').convert('RGB').resize((1536, 1024), Image.Resampling.LANCZOS), 'comp-vow-couple', 93, 34)
 # Oath Witness couple for every painted class (2026-11-30): the hero with an AI partner of the other sex.
 for art in ('male', 'rogue', 'pal', 'mage', 'summ'):
-    save(Image.open(SRC/'couples'/f'{art}.webp').convert('RGB').resize((1200, 800), Image.Resampling.LANCZOS), f'vow-couple-{art}', 90, 40)
+    save(Image.open(SRC/'couples'/f'{art}.webp').convert('RGB').resize((1536, 1024), Image.Resampling.LANCZOS), f'vow-couple-{art}', 95, 40)

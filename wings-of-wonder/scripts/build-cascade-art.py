@@ -17,12 +17,12 @@ def trimmed(img):
     a = np.array(img.convert('RGBA')); a[..., 3] = np.where(a[..., 3] < 24, 0, a[..., 3]); a[a[..., 3] == 0] = 0
     im = Image.fromarray(a); return im.crop(im.getbbox())
 
-def save(im, name, q=88):
+def save(im, name, q=95):
     im.save(OUT/f'{name}.webp', quality=q, method=6); im.save(HOST/f'{name}.avif', quality=45)
     print(name, im.size, (OUT/f'{name}.webp').stat().st_size, (HOST/f'{name}.avif').stat().st_size)
 
 # Tiles: 8 cells of the sheet, each trimmed to its gem and set on a square tile.
-sheet = Image.open(SRC/'tiles.webp'); T = 128; cw, ch = sheet.width//4, sheet.height//2; atlas = Image.new('RGBA', (4*T, 2*T))
+sheet = Image.open(SRC/'tiles.webp'); T = 256; cw, ch = sheet.width//4, sheet.height//2; atlas = Image.new('RGBA', (4*T, 2*T))
 for n in range(8):
     g = trimmed(sheet.crop(((n % 4)*cw, (n//4)*ch, (n % 4+1)*cw, (n//4+1)*ch))).resize((T, T), Image.Resampling.LANCZOS)
     atlas.alpha_composite(g, ((n % 4)*T, (n//4)*T))
@@ -42,13 +42,13 @@ for n, (x0, x1) in enumerate(spans):
     atlas.alpha_composite(g, (n*C+(C-g.width)//2, C-g.height-4))
 save(atlas, 'cascade-chests')
 
-save(Image.open(SRC/'cover.webp').convert('RGB').resize((720, 1080), Image.Resampling.LANCZOS), 'cascade-cover', 82)
+save(Image.open(SRC/'cover.webp').convert('RGB').resize((1024, 1536), Image.Resampling.LANCZOS), 'cascade-cover', 93)
 # Jungle Trek mini-game cover (art-source/trek/cover.webp) is built the same way.
-jt = Image.open("scripts/art-source/trek/cover.webp").convert("RGB").resize((960, 640), Image.Resampling.LANCZOS); save(jt, "cover-jungle", 82)
+jt = Image.open("scripts/art-source/trek/cover.webp").convert("RGB").resize((1536, 1024), Image.Resampling.LANCZOS); save(jt, "cover-jungle", 93)
 
 # Fishing mini-game cover (art-source/fishing/cover.webp).
-fc = Image.open("scripts/art-source/fishing/cover.webp").convert("RGB").resize((960, 640), Image.Resampling.LANCZOS); save(fc, "cover-fishing", 80)
-el=Image.open("scripts/art-source/fashion/elite-hall.webp").convert("RGB").resize((720,1080),Image.Resampling.LANCZOS); save(el,"elite-hall",78)  # Fashion Elite Sale hall
+fc = Image.open("scripts/art-source/fishing/cover.webp").convert("RGB").resize((1536, 1024), Image.Resampling.LANCZOS); save(fc, "cover-fishing", 93)
+el=Image.open("scripts/art-source/fashion/elite-hall.webp").convert("RGB").resize((1024,1536),Image.Resampling.LANCZOS); save(el,"elite-hall",93)  # Fashion Elite Sale hall
 
 # Control buttons (user: "the buttons at the bottom are ugly, redraw them"): 4 x 2 sheet of round gem buttons:
 # left, turn, drop, right / fall faster, pause, play, star -> cascade-pad (192 px cells).
@@ -64,8 +64,8 @@ save(cells(SRC/'stats.webp', 4, 1, 160, 12), 'cascade-stats')
 # Burst effects (image model, on black, drawn with additive blending): starburst, crystal blast, light streak, ring
 # -> cascade-fx (2 x 2 cells of 256 px, black background kept on purpose).
 fx = Image.open(SRC/'fx.webp').convert('RGB').resize((512, 512), Image.Resampling.LANCZOS)
-fx.save(OUT/'cascade-fx.webp', quality=84, method=6); fx.save(HOST/'cascade-fx.avif', quality=40)
+fx.save(OUT/'cascade-fx.webp', quality=95, method=6); fx.save(HOST/'cascade-fx.avif', quality=40)
 print('cascade-fx', fx.size, (OUT/'cascade-fx.webp').stat().st_size)
 # Jungle Trek cover per painted class (2026-11-30, image model: cover.webp + the class look; `gameArt` picks it).
 for art in ('male', 'rogue', 'pal', 'mage', 'summ'):
-    save(Image.open(f"scripts/art-source/trek/covers/{art}.webp").convert("RGB").resize((1200, 800), Image.Resampling.LANCZOS), f"cover-jungle-{art}", 90)
+    save(Image.open(f"scripts/art-source/trek/covers/{art}.webp").convert("RGB").resize((1536, 1024), Image.Resampling.LANCZOS), f"cover-jungle-{art}", 95)

@@ -19,7 +19,7 @@ from pathlib import Path
 from PIL import Image
 import numpy as np
 
-SRC = Path('scripts/art-source/pets'); OUT = Path('src/assets/generated'); TILE = 144
+SRC = Path('scripts/art-source/pets'); OUT = Path('src/assets/generated'); TILE = 256
 
 def tiles(name, cols, rows):
     sheet = Image.open(SRC/f'{name}.webp').convert('RGBA'); cw, ch = sheet.width//cols, sheet.height//rows; out = []
@@ -33,7 +33,7 @@ def tiles(name, cols, rows):
 def atlas(name, icons, cols):
     rows = -(-len(icons)//cols); sheet = Image.new('RGBA', (cols*TILE, rows*TILE))
     for n, icon in enumerate(icons): sheet.alpha_composite(icon, ((n % cols)*TILE, (n//cols)*TILE))
-    sheet.save(OUT/f'{name}.webp', quality=90, method=6); print(name, sheet.size, (OUT/f'{name}.webp').stat().st_size)
+    sheet.save(OUT/f'{name}.webp', quality=95, method=6); print(name, sheet.size, (OUT/f'{name}.webp').stat().st_size)
 
 import re, colorsys
 block = Path('src/gear-data.js').read_text().split('const petTalents=[', 1)[1].split('\n];', 1)[0]

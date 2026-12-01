@@ -13,14 +13,14 @@ from pathlib import Path
 from PIL import Image
 import numpy as np
 
-SRC = Path('scripts/art-source/guild'); OUT = Path('src/assets/generated'); HOST = Path('scripts/hosting-art'); TILE = 140
+SRC = Path('scripts/art-source/guild'); OUT = Path('src/assets/generated'); HOST = Path('scripts/hosting-art'); TILE = 256
 def save(im, name, q, aq):
     im.save(OUT/f'{name}.webp', quality=q, method=6); im.save(HOST/f'{name}.avif', quality=aq)
     print(name, im.size, (OUT/f'{name}.webp').stat().st_size, (HOST/f'{name}.avif').stat().st_size)
-save(Image.open(SRC/'hall.webp').convert('RGB').resize((720, 1080), Image.Resampling.LANCZOS), 'comp-guild-hall', 78, 40)
+save(Image.open(SRC/'hall.webp').convert('RGB').resize((1024, 1536), Image.Resampling.LANCZOS), 'comp-guild-hall', 93, 40)
 sheet = Image.open(SRC/'icons.webp').convert('RGBA'); cw, ch = sheet.width//4, sheet.height//2; atlas = Image.new('RGBA', (4*TILE, 2*TILE))
 for n in range(8):
     a = np.array(sheet.crop(((n % 4)*cw, (n//4)*ch, (n % 4+1)*cw, (n//4+1)*ch))); a[..., 3] = np.where(a[..., 3] < 70, 0, a[..., 3]); a[a[..., 3] == 0] = 0
     cut = Image.fromarray(a); cut = cut.crop(cut.getbbox()); cut.thumbnail((TILE-6, TILE-6), Image.Resampling.LANCZOS)
     atlas.alpha_composite(cut, ((n % 4)*TILE+(TILE-cut.width)//2, (n//4)*TILE+(TILE-cut.height)//2))
-save(atlas, 'comp-guild-icons', 88, 55)
+save(atlas, 'comp-guild-icons', 95, 55)

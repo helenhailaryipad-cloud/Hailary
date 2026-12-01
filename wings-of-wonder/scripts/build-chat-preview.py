@@ -37,7 +37,9 @@ STORE = re.compile(r'^assets/generated/(?:male|mage|rogue|summ|pal)-(?:(?:look|f
 ASSETS = out.parent / "chat-assets.json"
 stored = json.loads(ASSETS.read_text()) if ASSETS.exists() else {}
 store_map, store_todo = {}, []
-# Full-size painted-hero looks and fight sheets (build-male.py, 2026-11-30): the full pictures go to the asset store and
+# Upgraded art (2026-11-30, user: "do not save on size"): scripts/.build-cache/lowres holds a snapshot of every generated
+# picture as it was when the version had to fit 256 MiB. Any picture that now differs from its snapshot (rebuilt at full
+# size / quality) and the full-size painted-hero looks and fight sheets (build-male.py): the full pictures go to the asset store and
 # replace the version's 0.75 copies only once a probe image from the store has loaded (pack-store.js), so a store that
 # does not answer leaves the game as it was. The 0.75 copies come from scripts/.build-cache/lowres (the files as they
 # were stored before) or are made here.
@@ -55,11 +57,11 @@ for f in filter(None, tracked):
         if rec and rec.get('sha') == sha: store_map[rel] = rec['url']
         else: store_todo.append(str(SRC/rel))
         continue
-    if UPGRADE.match(rel):
+    low = LOWRES / Path(rel).name
+    if UPGRADE.match(rel) or (rel.startswith('assets/generated/') and low.exists() and low.read_bytes() != data):
         rec = stored.get(rel); sha = hashlib.sha256(data).hexdigest()
         if rec and rec.get('sha') == sha: store_up[rel] = rec['url']
         else: store_todo.append(str(SRC/rel))
-        low = LOWRES / Path(rel).name
         if low.exists(): data = low.read_bytes()
         else:
             from PIL import Image as _I
@@ -78,7 +80,16 @@ for f in filter(None, tracked):
     (files/rel).parent.mkdir(parents=True, exist_ok=True); (files/rel).write_bytes(data)
 (files/'pack-store.js').write_text('(globalThis.WOW_PACK??={});Object.assign(WOW_PACK,' + json.dumps(store_map, separators=(',', ':')) + ');'
   + '(()=>{const up=' + json.dumps(store_up, separators=(',', ':')) + ',k=Object.keys(up);if(!k.length||typeof Image==="undefined")return;'
-  + 'const im=new Image();im.onload=()=>{Object.assign(WOW_PACK,up);globalThis.WOW_STORE_OK=true};im.src=up[k[0]]})();')
+  + 'const im=new Image();im.onload=()=>{Object.assign(WOW_PACK,up);globalThis.WOW_STORE_OK=true;wowCssUp(up)};im.src=up[k[0]]})();'
+  # Pictures named in stage.css (backgrounds, masks, CSS variables) do not go through WOW_PACK: once the store answers,
+  # every rule that names an upgraded picture is pointed at its full-size copy (rules with a background-size, a mask or a
+  # custom property only, so a picture drawn at its natural size does not grow).
+  + 'function wowCssUp(up){const one=(st,p)=>{const v=st.getPropertyValue(p);if(!v||v.indexOf("assets/generated/")<0)return;'
+  + 'const n=v.replace(/assets\\/generated\\/[^"\')\\s?]+/g,m=>up[m]||m);if(n!==v)st.setProperty(p,n,st.getPropertyPriority(p))};'
+  + 'const walk=rules=>{for(const r of rules){try{if(r.cssRules)walk(r.cssRules)}catch(e){}const st=r.style;if(!st)continue;'
+  + 'const sized=(st.getPropertyValue("background-size")||"auto")!=="auto";for(let i=0;i<st.length;i++){const p=st[i];'
+  + 'if(p.startsWith("--")||/mask/.test(p)||(sized&&p==="background-image"))one(st,p)}}};'
+  + 'for(const sh of document.styleSheets){try{walk(sh.cssRules)}catch(e){}}}')
 (out/'assets-todo.json').write_text(json.dumps(store_todo, indent=0))
 if store_todo: print(f'ASSET STORE: {len(store_todo)} files to upload (assets-todo.json); their art is missing until then')
 for k, m in packed.items():
@@ -106,6 +117,16 @@ globalThis.wowArtLazy=ids=>Promise.all([].concat(ids).map(id=>/^fit-shoot-([a-z]
  const im=new Image();im.onload=()=>{const P=globalThis.WOW_PACK??={};['','-hands','-erase'].forEach((suffix,k)=>{const c=document.createElement('canvas');c.width=1000;c.height=1600;c.getContext('2d').drawImage(im,k*1000,0,1000,1600,0,0,1000,1600);P['assets/generated/fit-shoot-'+d+suffix+'.webp']=c.toDataURL('image/png')});ok()};
  im.onerror=()=>{delete wowShootDone[d];no()};im.src='assets/generated/shoot-'+d+'.webp'})));
 ''')
+# Canvas art cropped by WonderArtMeta (pixel bounds of the full picture): the meta learns the full width, and a picture
+# that loads at another width (the version's 0.75 copy before the store answers) scales its bounds to match.
+from PIL import Image as _Im
+_meta = {}
+for _k in re.findall(r'"([a-z0-9-]+)": \{"bounds"', (SRC/'art-meta.js').read_text()):
+    _f = SRC/'assets/generated'/(_k+'.webp')
+    if _f.exists(): _meta[_k] = _Im.open(_f).size[0]
+(files/'art-meta.js').write_text((files/'art-meta.js').read_text() + '\nfor(const [k,w] of Object.entries(' + json.dumps(_meta, separators=(',', ':')) + '))if(globalThis.WonderArtMeta?.[k])WonderArtMeta[k].w=w;\n')
+(files/'generated-art.js').write_text((files/'generated-art.js').read_text() + '\nfunction wowMetaFit(id,im){const m=globalThis.WonderArtMeta?.[id];if(!m?.w||!im.naturalWidth||im.naturalWidth===m.w)return;const r=im.naturalWidth/m.w,sc=a=>a.map(v=>v*r);if(m.bounds)m.bounds=sc(m.bounds);if(m.frames)m.frames=m.frames.map(sc);if(m.maxFrameHeight)m.maxFrameHeight*=r;m.w=im.naturalWidth;}\n')
+patch('generated-art.js', 'image.onload=()=>{if(typeof game', 'image.onload=()=>{wowMetaFit(id,image);if(typeof game')
 patch('generated-art.js', 'function artPath(id){', "function artPath(id){const packedArt=globalThis.WOW_PACK?.['assets/generated/'+id+'.webp'];if(packedArt)return packedArt;")
 patch('gear-ui.js', 'src="assets/generated/gear-${template.slot}-t${eqRules().artTier(template.tier)}.webp?v=4">', 'src="${artPath(\'gear-\'+template.slot+\'-t\'+eqRules().artTier(template.tier))}">')
 patch('gear-data.js', "portrait:'assets/generated/familiar-'+index+'.webp?v=sharp3'", "portrait:globalThis.WOW_PACK?.['assets/generated/familiar-'+index+'.webp']||'assets/generated/familiar-'+index+'.webp?v=fullbody2'")

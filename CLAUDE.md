@@ -29,6 +29,15 @@ The only real limits are the chat artifact's (16 MB per file, 511 files): split 
 Star Rites / Secret Shop art (`build-rites-art.py`: icons 256 px cells, banner 1536 x 1024, backgrounds 1024 x 1536,
 auras 1024, voucher 384) and the shared UI plates (`build-ui-icons.py`: gold / violet buttons 720 px, back 384,
 ribbon 1024, burst 1024). Secret Shop list and the rites bottom bar are light now; prisms there use `ui-prism`.
+Full sweep (2026-12-01, user: "use as much size as needed, do not save on size"): every builder stopped downscaling:
+backgrounds / covers 1024 x 1536 or 1536 x 1024 q93, WebP q95 elsewhere, icon atlases 256 px cells (bag, cascade,
+cloud tools, contest, guild, pet talents, social, summon, talents), title marks 720 x 432, gear 384, Fashion bow atlas
+400 cells, familiars and guardians 1024, fishing anglers 1000 / 600, wings up to 1440 wide, bows up to 1400 high, pet
+animation sheets 1280 px cells (`PET_ANIM_*` stay in 640 units). All consumers read atlases proportionally
+(background-size %, naturalWidth / cells); canvas sprites cropped by `WonderArtMeta` bounds get the bounds rewritten by
+the builder. Chat preview: everything that differs from its snapshot in `scripts/.build-cache/lowres/` goes to the
+asset store (see In-chat playable preview); the version keeps the old copy, `wowMetaFit` rescales meta bounds for a
+picture that loads at the old width, `wowCssUp` points stage.css rules at the full copies once the store answers.
 
 ## Current priority (user, 2026-11-20)
 Build the SKELETON of the game first: screens, systems and flows that exist and work. Prices, bonuses and all stat

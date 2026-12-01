@@ -22,14 +22,14 @@ def trim(path, floor=24):
     keep = fit.keep_big(a[..., 3] > 0, 60); a[..., 3] = np.where(fit.dilate(keep, 2), a[..., 3], 0)
     im = fit.img(fit.clean_rgb(a)); return im.crop(im.getbbox())
 def save(name, im, quality):
-    im.save(OUT/(name+'.webp'), quality=92, method=6); im.save(HOST/(name+'.avif'), quality=quality, speed=4)
+    im.save(OUT/(name+'.webp'), quality=95, method=6); im.save(HOST/(name+'.avif'), quality=quality, speed=4)
 
 for n in range(11, 32):
-    w = trim(SRC/'wings'/f'wing-{n}.webp'); w = w.resize((860, round(w.height*860/w.width)), Image.Resampling.LANCZOS)
+    w = trim(SRC/'wings'/f'wing-{n}.webp'); W = min(1440, w.width); w = w.resize((W, round(w.height*W/w.width)), Image.Resampling.LANCZOS)
     save(f'fashion-wing-{n}', w, 58)
 grips = {}
 for n in range(14, 64):
-    b = trim(SRC/'bows'/f'bow-{n}.webp'); b = b.resize((round(b.width*560/b.height), 560), Image.Resampling.LANCZOS)
+    b = trim(SRC/'bows'/f'bow-{n}.webp'); H = min(1400, b.height); b = b.resize((round(b.width*H/b.height), H), Image.Resampling.LANCZOS)
     save(f'weapon-style-{n}', b, 62)
     a = np.array(b)[..., 3] > 128; band = a[int(b.height*.46):int(b.height*.54)]
     xs = np.nonzero(band)[1]; xs = xs[xs > b.width*.3]          # skip the bowstring on the left
@@ -45,15 +45,15 @@ for n in range(8):
     icon = fit.img(fit.clean_rgb(a)); icon = icon.crop(icon.getbbox()); icon.thumbnail((236, 236), Image.Resampling.LANCZOS)
     tile = Image.new('RGBA', (256, 256)); tile.alpha_composite(icon, ((256-icon.width)//2, (256-icon.height)//2))
     save(f'pairs-tile-{n+1}', tile, 70)
-cover = Image.open(SRC/'pairs/cover.webp').convert('RGB').resize((1152, 768), Image.Resampling.LANCZOS)
+cover = Image.open(SRC/'pairs/cover.webp').convert('RGB').resize((1536, 1024), Image.Resampling.LANCZOS)
 save('pairs-cover', cover, 55)
-lobby = Image.open(SRC/'pairs/lobby.webp').convert('RGB').resize((768, 1152), Image.Resampling.LANCZOS)
+lobby = Image.open(SRC/'pairs/lobby.webp').convert('RGB').resize((1024, 1536), Image.Resampling.LANCZOS)
 save('pairs-lobby', lobby, 55)
 sprout = trim(SRC/'pairs/sprout.webp'); sprout.thumbnail((320, 320), Image.Resampling.LANCZOS)
 save('pairs-sprout', sprout, 70)
 
 # Jungle Trek: painted clearing, barrel and three power-up orbs.
-bg = Image.open(SRC/'trek/bg.webp').convert('RGB').resize((900, 1350), Image.Resampling.LANCZOS)   # the field is drawn up to 1200 px wide
+bg = Image.open(SRC/'trek/bg.webp').convert('RGB').resize((1024, 1536), Image.Resampling.LANCZOS)   # the field is drawn up to 1200 px wide
 save('trek-bg', bg, 55)
 barrel = trim(SRC/'trek/barrel.webp'); barrel = barrel.resize((360, round(barrel.height*360/barrel.width)), Image.Resampling.LANCZOS)
 save('trek-barrel', barrel, 70)
@@ -66,7 +66,7 @@ for n in range(3):
 
 # Tier guardians (bosses 7-31): repainted at high resolution from the old 240 px sprites, same designs.
 for n in range(7, 32):
-    g = trim(SRC/'guardians'/f'guardian-t{n}.webp'); g.thumbnail((600, 600), Image.Resampling.LANCZOS)
+    g = trim(SRC/'guardians'/f'guardian-t{n}.webp'); g.thumbnail((1024, 1024), Image.Resampling.LANCZOS)
     save(f'guardian-t{n}', g, 46)   # 25 images: keep the hosted bundle well under its limit
 # Canvas battles crop each guardian to the bounds stored in art-meta.js: keep them in step with the art.
 meta = Path('src/art-meta.js'); text = meta.read_text()

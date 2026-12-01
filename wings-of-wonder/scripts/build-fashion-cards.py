@@ -17,6 +17,6 @@ for i, n in enumerate(ids):
     im = Image.open(SRC/f'{n}.png').convert('RGBA'); x0, y0, x1, y1 = im.getbbox(); H = y1 - y0; s = int(.60*H); cx = (x0+x1)//2
     c = im.crop((cx - s//2, y0, cx + s//2, y0 + s)).resize((T, T), Image.Resampling.LANCZOS)
     atlas.alpha_composite(c, ((i % COLS)*T, (i // COLS)*T))
-atlas.save(OUT/'fashion-cards.webp', quality=72, method=6)
+atlas.save(OUT/'fashion-cards.webp', quality=95, method=6)
 atlas.save(Path('scripts/hosting-art')/'fashion-cards.avif', quality=26)
 print('fashion-cards', atlas.size, (OUT/'fashion-cards.webp').stat().st_size, (Path('scripts/hosting-art')/'fashion-cards.avif').stat().st_size)

@@ -20,6 +20,6 @@ rgb = np.where(alpha[..., None] > 0, np.clip(a * 255 / np.maximum(alpha[..., Non
 rgb = np.where(mask[..., None] > 200, a, rgb)
 im = Image.fromarray(np.dstack([rgb, alpha]).astype(np.uint8), 'RGBA')
 im = im.crop(im.getbbox()).resize((128, 128), Image.Resampling.LANCZOS)
-im.save(ROOT/'src/assets/generated/ui-prism.webp', quality=82, method=6)
+im.save(ROOT/'src/assets/generated/ui-prism.webp', quality=95, method=6)
 im.save(ROOT/'scripts/hosting-art/ui-prism.avif', quality=40, speed=6)
 print((ROOT/'src/assets/generated/ui-prism.webp').stat().st_size, (ROOT/'scripts/hosting-art/ui-prism.avif').stat().st_size)

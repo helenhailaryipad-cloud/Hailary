@@ -5,7 +5,7 @@ alike and differ a little and by colour, as in the reference game).
 Sources: scripts/art-source/gear/<slot>.webp, a 4 x 2 sheet in tier order (ivory-green, silver-emerald, silver-indigo,
 pearl-violet, gold-white, bronze-crimson, midnight-silver, crimson-rose gold). Cell edges are moved to the nearest
 empty column or row so parts that reach over the nominal grid line are not clipped. All eight pieces of a slot are
-scaled by the SAME factor, so the tiers keep one size. Output: src/assets/generated/gear-<slot>-t<n>.webp (192 px) and
+scaled by the SAME factor, so the tiers keep one size. Output: src/assets/generated/gear-<slot>-t<n>.webp (384 px) and
 the build-time AVIF copy in scripts/hosting-art.
 
     python3 scripts/build-gear-sets.py [slot ...]
@@ -15,7 +15,7 @@ from pathlib import Path
 from PIL import Image
 import numpy as np
 
-SRC = Path('scripts/art-source/gear'); OUT = Path('src/assets/generated'); HOST = Path('scripts/hosting-art'); SIZE = 192
+SRC = Path('scripts/art-source/gear'); OUT = Path('src/assets/generated'); HOST = Path('scripts/hosting-art'); SIZE = 384
 SLOTS = ['bow', 'crown', 'armor', 'leggings', 'boots', 'bracers', 'necklace', 'amulet', 'spiritguard', 'spiritluck']
 
 def gap(filled, near, reach):
@@ -32,11 +32,11 @@ def build(slot):
         band = a[rows[n//4]:rows[n//4+1]]; filled = band[..., 3].any(axis=0); c = n % 4
         left = 0 if c == 0 else gap(filled, c*w//4, w//16); right = w if c == 3 else gap(filled, (c+1)*w//4, w//16)
         cut = Image.fromarray(band[:, left:right]); cuts.append(cut.crop(cut.getbbox()))
-    scale = (SIZE-8)/max(max(c.size) for c in cuts)
+    scale = (SIZE-16)/max(max(c.size) for c in cuts)
     for n, cut in enumerate(cuts):
         cut = cut.resize((max(1, round(cut.width*scale)), max(1, round(cut.height*scale))), Image.Resampling.LANCZOS)
         tile = Image.new('RGBA', (SIZE, SIZE)); tile.alpha_composite(cut, ((SIZE-cut.width)//2, (SIZE-cut.height)//2))
-        tile.save(OUT/f'gear-{slot}-t{n+1}.webp', quality=90, method=6); tile.save(HOST/f'gear-{slot}-t{n+1}.avif', quality=60)
+        tile.save(OUT/f'gear-{slot}-t{n+1}.webp', quality=95, method=6); tile.save(HOST/f'gear-{slot}-t{n+1}.avif', quality=60)
     print(slot, [c.size for c in cuts])
 
 for slot in sys.argv[1:] or SLOTS: build(slot)

@@ -24,7 +24,7 @@ def clean(im, cut=28):
     a = np.array(im.convert('RGBA')); a[..., 3] = np.where(a[..., 3] < cut, 0, a[..., 3]); a[a[..., 3] == 0] = 0
     return Image.fromarray(a)
 
-def save(im, name, q=80, aq=34):
+def save(im, name, q=95, aq=34):
     im.save(OUT/f'{name}.webp', quality=q, method=6); im.save(HOST/f'{name}.avif', quality=aq)
     print(name, im.size, (OUT/f'{name}.webp').stat().st_size, (HOST/f'{name}.avif').stat().st_size)
 
@@ -95,8 +95,8 @@ at = Image.new('RGB', (1024, 512))
 for i in range(8):
     sx, sy = (i//4)*512 + (i % 2)*256, ((i % 4)//2)*256
     at.paste(fx.crop((sx, sy, sx+256, sy+256)), ((i % 4)*256, (i//4)*256))
-at.save(OUT/'td-fx.webp', quality=80, method=6); at.save(HOST/'td-fx.avif', quality=36)
+at.save(OUT/'td-fx.webp', quality=95, method=6); at.save(HOST/'td-fx.avif', quality=36)
 print('td-fx', at.size, (OUT/'td-fx.webp').stat().st_size, (HOST/'td-fx.avif').stat().st_size)
 
 sun = clean(Image.open(SRC/'sun.webp'), 20); sun = sun.crop(sun.getbbox()); sun.thumbnail((160, 160), Image.Resampling.LANCZOS)
-save(sun, 'td-sun', 84, 40)
+save(sun, 'td-sun', 95, 40)

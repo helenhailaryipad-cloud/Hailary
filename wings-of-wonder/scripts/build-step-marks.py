@@ -40,5 +40,5 @@ for path in sorted(OUT.glob('comp-step-*.webp')):
             p = np.array(part); keep[p[:, 0].min()-4:p[:, 0].max()+5, p[:, 1].min()-4:p[:, 1].max()+5] = False
     a[..., 3] = np.where(keep, a[..., 3], 0); a[a[..., 3] == 0] = 0
     cut = Image.fromarray(a).crop((x0, y0, x1, y1)); cut = cut.crop(cut.getbbox())
-    cut.save(OUT/(path.stem+'-mark.webp'), quality=90, method=6)
+    cut.save(OUT/(path.stem+'-mark.webp'), quality=95, method=6)
     print(path.stem, cut.size)

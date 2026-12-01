@@ -22,7 +22,7 @@ IDS = json.loads((SRC/'ids.json').read_text())
 B = arr(fit.body_hi); BODY = B[..., 3] > 128
 
 def save(name, im, quality=46):
-    im.save(OUT/(name+'.webp'), quality=88, method=6); im.save(HOST/(name+'.avif'), quality=quality, speed=4)
+    im.save(OUT/(name+'.webp'), quality=95, method=6); im.save(HOST/(name+'.avif'), quality=quality, speed=4)
 def icon(im, size=132):
     cut = im.crop(im.getbbox()); cut.thumbnail((size-8, size-8), Image.Resampling.LANCZOS)
     tile = Image.new('RGBA', (size, size)); tile.alpha_composite(cut, ((size-cut.width)//2, (size-cut.height)//2)); return tile

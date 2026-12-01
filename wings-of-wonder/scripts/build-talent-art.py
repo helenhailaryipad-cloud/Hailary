@@ -12,11 +12,11 @@ from PIL import Image, ImageDraw
 import numpy as np
 
 SRC = Path('scripts/art-source/talents'); OUT = Path('src/assets/generated'); HOST = Path('scripts/hosting-art')
-def save(im, name, q=84, aq=34):
+def save(im, name, q=95, aq=34):
     im.save(OUT/f'{name}.webp', quality=q, method=6); im.save(HOST/f'{name}.avif', quality=aq)
     print(name, im.size, (OUT/f'{name}.webp').stat().st_size, (HOST/f'{name}.avif').stat().st_size)
 
-T = 128; cells = []
+T = 256; cells = []
 for sheet in ('icons1', 'icons2', 'icons3'):
     sh = Image.open(SRC/f'{sheet}.webp').convert('RGB'); cw, ch = sh.width//4, sh.height//4
     for n in range(16):
@@ -27,6 +27,6 @@ for sheet in ('icons1', 'icons2', 'icons3'):
         cells.append(icon)
 atlas = Image.new('RGBA', (7*T, 6*T))
 for n in range(42): atlas.alpha_composite(cells[n], ((n % 7)*T, (n//7)*T))
-save(atlas, 'talent-icons', 86, 40)
+save(atlas, 'talent-icons', 95, 40)
 for b in ('off', 'def', 'uni', 'mas'):
-    save(Image.open(SRC/f'{b}.webp').convert('RGB').resize((720, 1080), Image.Resampling.LANCZOS), f'talent-sky-{b}', 78, 30)
+    save(Image.open(SRC/f'{b}.webp').convert('RGB').resize((1024, 1536), Image.Resampling.LANCZOS), f'talent-sky-{b}', 93, 30)

@@ -22,5 +22,5 @@ for n, i in enumerate(IDS):
     im = Image.fromarray(a); im = im.crop(im.getbbox()); side = max(im.size)
     sq = Image.new('RGBA', (side, side)); sq.alpha_composite(im, ((side-im.width)//2, (side-im.height)//2))
     atlas.alpha_composite(sq.resize((T, T), Image.Resampling.LANCZOS), ((n % 4)*T, (n//4)*T))
-atlas.save(OUT/'comp-avatar-frames.webp', quality=88, method=6); atlas.save(HOST/'comp-avatar-frames.avif', quality=36)
+atlas.save(OUT/'comp-avatar-frames.webp', quality=95, method=6); atlas.save(HOST/'comp-avatar-frames.avif', quality=36)
 print('comp-avatar-frames', (OUT/'comp-avatar-frames.webp').stat().st_size, (HOST/'comp-avatar-frames.avif').stat().st_size)

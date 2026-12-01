@@ -9,7 +9,7 @@ scripts/art-source/fashion-cards/bow-{original,frost}.webp; the others from weap
 import re, json
 from pathlib import Path
 from PIL import Image
-OUT = Path('src/assets/generated'); SRC = Path('scripts/art-source'); T = 200; COLS = 10; PAD = 10
+OUT = Path('src/assets/generated'); SRC = Path('scripts/art-source'); T = 400; COLS = 10; PAD = 20
 ids = json.loads(re.search(r"const FX_BOW_IDS=(\[[^\]]*\])", Path('src/app.js').read_text()).group(1))
 def source(n):
     if n in (0, 11): return Image.open(SRC/'fashion-cards/bow-original.webp')
@@ -23,6 +23,6 @@ for i, n in enumerate(ids):
     im = im.rotate(-38, resample=Image.Resampling.BICUBIC, expand=True); im = im.crop(im.getbbox())
     k = (T - 2*PAD) / max(im.size); im = im.resize((max(1, round(im.width*k)), max(1, round(im.height*k))), Image.Resampling.LANCZOS)
     atlas.alpha_composite(im, ((i % COLS)*T + (T-im.width)//2, (i // COLS)*T + (T-im.height)//2))
-atlas.save(OUT/'fashion-bows.webp', quality=78, method=6)
+atlas.save(OUT/'fashion-bows.webp', quality=95, method=6)
 atlas.save(Path('scripts/hosting-art')/'fashion-bows.avif', quality=30)
 print('fashion-bows', atlas.size, len(ids), (OUT/'fashion-bows.webp').stat().st_size, (Path('scripts/hosting-art')/'fashion-bows.avif').stat().st_size)

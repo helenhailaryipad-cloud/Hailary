@@ -15,7 +15,7 @@ from PIL import Image
 import numpy as np
 
 SRC = Path('scripts/art-source/familiars'); OUT = Path('src/assets/generated'); HOST = Path('scripts/hosting-art')
-SIZE, MARGIN = 720, .03
+SIZE, MARGIN = 1024, .03
 
 def build(n):
     a = np.array(Image.open(SRC/f'familiar-{n}.webp').convert('RGBA'))
@@ -24,7 +24,7 @@ def build(n):
     side = round(max(im.size)*(1+2*MARGIN)); square = Image.new('RGBA', (side, side))
     square.alpha_composite(im, ((side-im.width)//2, (side-im.height)//2))
     square = square.resize((SIZE, SIZE), Image.Resampling.LANCZOS)
-    square.save(OUT/f'familiar-{n}.webp', quality=88, method=6); square.save(HOST/f'familiar-{n}.avif', quality=44, speed=4)
+    square.save(OUT/f'familiar-{n}.webp', quality=95, method=6); square.save(HOST/f'familiar-{n}.avif', quality=44, speed=4)
 
 for n in [int(x) for x in sys.argv[1:]] or range(4, 54):
     build(n); print('familiar', n)

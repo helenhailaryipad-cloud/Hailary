@@ -25,7 +25,7 @@ def save(name, im, q=95, aq=60):
 for n in range(28, 33):   # exclusive wings (32 = Aurelian Sunwings, the ultra prize): keep a WebP source like the others, then the same size as wing 11-27
     src = SRC/'wings'/f'wing-{n}.webp'
     if not src.exists(): Image.open(SRC/'wings'/f'wing-{n}.png').save(src, quality=95, method=6)
-    w = trim(Image.open(src)); w = w.resize((860, round(w.height*860/w.width)), Image.Resampling.LANCZOS)
+    w = trim(Image.open(src)); W = min(1440, w.width); w = w.resize((W, round(w.height*W/w.width)), Image.Resampling.LANCZOS)
     w.save(OUT/f'fashion-wing-{n}.webp', quality=92, method=6); w.save(HOST/f'fashion-wing-{n}.avif', quality=40, speed=4)
     print(f'fashion-wing-{n}', w.size)
 for k in ('moon', 'ember', 'star', 'bloom'):

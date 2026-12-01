@@ -8,4 +8,4 @@ from pathlib import Path
 from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]; SRC = ROOT/'scripts/art-source/realms'; OUT = ROOT/'src/assets/generated'
 for n in ['gold', 'crystal', 'gem', 'essence', 'shard', 'seal', 'beast', 'wish', 'hub']:
-    Image.open(SRC/f'{n}.webp').convert('RGB').save(OUT/f'realm-{n}.webp', quality=90, method=6); print(n)
+    Image.open(SRC/f'{n}.webp').convert('RGB').save(OUT/f'realm-{n}.webp', quality=95, method=6); print(n)

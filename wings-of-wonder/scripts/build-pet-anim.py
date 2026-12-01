@@ -16,7 +16,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC, OUT = ROOT/'scripts/art-source', ROOT/'src/assets/generated'
-CELL, PAD, MARGIN = 640, .15, .03
+CELL, PAD, MARGIN = 1280, .15, .03
 SQ = round(CELL/(1+2*PAD)); PADPX = (CELL-SQ)//2
 
 def clean(im):
@@ -41,7 +41,7 @@ def build(pid):
         x0, y0 = 512+sq[0]-PADPX/k, 512+sq[1]-PADPX/k          # the cell's box in `big`
         part = big.crop((round(x0), round(y0), round(x0+CELL/k), round(y0+CELL/k))).resize((CELL, CELL), Image.Resampling.LANCZOS)
         sheet.alpha_composite(part, (i*CELL, 0))
-    sheet.save(OUT/f'pet-anim-{pid}.webp', quality=93, alpha_quality=100, method=6)
+    sheet.save(OUT/f'pet-anim-{pid}.webp', quality=95, alpha_quality=100, method=6)
 
 if __name__ == '__main__':
     ids = sys.argv[1:] or ['d0', 'd1', 'd2', 'd3'] + [f'familiar-{n}' for n in range(4, 54)]
