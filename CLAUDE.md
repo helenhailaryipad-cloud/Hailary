@@ -2209,7 +2209,14 @@ Hunt" at the end of `stage.css`, prefix `.ch2-`; in the chat build's bundle-even
   Must-Do row Cloud Hunt 3). Fight `chuntFightView` (drawReina + drawCloudFoe, 7.5-13.5 s, Skip), then `resultShow`.
 - Optional save `S.chunt {day, used, bought, week, base, got[], wins, golden, log[]}` (`CloudHunt.valid`).
 - Art: `art-source/cloudhunt/{icon,stamina}.webp` -> `chunt-icon`, `chunt-stamina` by `scripts/build-cloudhunt-art.py`.
-- Not built: live map refresh of the beast clocks (they update on redraw). Placeholders throughout.
+- Live sky (2026-12-02): `cloudHuntWatch()` (started by `cityCloudWar` beside `startCloudPatrol`) runs `cloudHuntLive()` every
+  `CHUNT_LIVE_MS` 10 s while screen `cloudWar` with the four-faction map is open (stops itself on leaving, skips hidden
+  pages). It patches ONLY the `.ch2-layer` group (always drawn, even empty; beasts `g[data-ch2=id]` from `chuntBeastSvg`):
+  "Lv.N · Xm" pills count down, flown / AI-taken beasts fade out (`.ch2-out`, no taps), new ones fade in (`.ch2-in`); the
+  tool's count; an open Cloud Hunt list (`chuntRows`, scroll kept); an open beast card (`data-ch2-card`, `chuntCardLive`:
+  "flown away" / "taken", reason line, Hunt disabled, picture dimmed). The board is never redrawn by it (the bot patrol
+  still redraws the board when AI factions move). `CloudHunt.hunt` refuses gone / taken / hunted beasts anyway.
+  Placeholders throughout.
 
 ## Pet Evolution (2026-12-01, built by a helper agent)
 Every pet (d0-d3 and the familiars) evolves three times: Dawnborn -> Starlit -> Mythic. `src/petevo.js` (rules `PetEvo`, UI

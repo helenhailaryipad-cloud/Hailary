@@ -133,21 +133,56 @@ function cloudHuntTool() {
   const n = CloudHunt.onMap(S).length;
   return `<button class="cloud-tool ch2-tool" onclick="cloudHuntShow()">${denPlain}${chuntIcon('cloud-ti')}Cloud Hunt${n ? `<i class="ch2-count">${n}</i>` : ''}</button>`;
 }
-// Beasts drawn on the four-faction board (cloudFourBoard, viewBox 600 x 800).
+// Beasts drawn on the four-faction board (cloudFourBoard, viewBox 600 x 800). The layer is always there (even with no
+// beast) so `cloudHuntLive` can patch it in place.
 function cloudHuntLayer(now = Date.now()) {
-  const list = CloudHunt.onMap(S, now); if (!list.length) return '';
-  return `<g class="ch2-layer"><defs><radialGradient id="ch2Glow"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".55" stop-color="#cfe8ff" stop-opacity=".55"/><stop offset="1" stop-color="#9fd0ff" stop-opacity="0"/></radialGradient><radialGradient id="ch2GoldGlow"><stop offset="0" stop-color="#fff6c0" stop-opacity="1"/><stop offset=".5" stop-color="#ffcf4a" stop-opacity=".65"/><stop offset="1" stop-color="#ff9a2a" stop-opacity="0"/></radialGradient></defs>${list.map(b => {
-    const x = b.spot[0] * 6, y = b.spot[1] * 8, s = b.golden ? 54 : 46, left = chuntMin(b.ends - now), d = (1.8 + b.k * .3).toFixed(1);
-    return `<g class="ch2-beast${b.golden ? ' gold' : ''}" transform="translate(${x} ${y})" role="button" tabindex="0" aria-label="${b.name}, level ${b.lv}, sky beast" onclick="event.stopPropagation();cloudHuntCard(${b.id})" style="cursor:pointer">
+  const list = CloudHunt.onMap(S, now);
+  return `<g class="ch2-layer"><defs><radialGradient id="ch2Glow"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".55" stop-color="#cfe8ff" stop-opacity=".55"/><stop offset="1" stop-color="#9fd0ff" stop-opacity="0"/></radialGradient><radialGradient id="ch2GoldGlow"><stop offset="0" stop-color="#fff6c0" stop-opacity="1"/><stop offset=".5" stop-color="#ffcf4a" stop-opacity=".65"/><stop offset="1" stop-color="#ff9a2a" stop-opacity="0"/></radialGradient></defs>${list.map(b => chuntBeastSvg(b, now)).join('')}</g>`;
+}
+const chuntPill = (b, now) => `Lv.${b.lv} · ${chuntMin(b.ends - now)}`;
+function chuntBeastSvg(b, now) {
+  const x = b.spot[0] * 6, y = b.spot[1] * 8, s = b.golden ? 54 : 46, d = (1.8 + b.k * .3).toFixed(1);
+  return `<g class="ch2-beast${b.golden ? ' gold' : ''}" data-ch2="${b.id}" transform="translate(${x} ${y})" role="button" tabindex="0" aria-label="${b.name}, level ${b.lv}, sky beast" onclick="event.stopPropagation();cloudHuntCard(${b.id})" style="cursor:pointer">
 <rect x="-34" y="${-s - 6}" width="68" height="${s + 26}" fill="transparent"/><ellipse cx="0" cy="${-s * .45}" rx="${s * .72}" ry="${s * .62}" fill="url(#${b.golden ? 'ch2GoldGlow' : 'ch2Glow'})"><animate attributeName="opacity" values=".75;1;.75" dur="${d}s" repeatCount="indefinite"/></ellipse>
 <g><animateTransform attributeName="transform" type="translate" values="0 0;0 -4;0 0" dur="${d}s" repeatCount="indefinite"/><image href="${artPath('guardian-t' + b.art)}" x="${-s / 2}" y="${-s}" width="${s}" height="${s}"/>${b.golden ? '<path d="M-20 -46l1.4 3.4 3.4 1.4-3.4 1.4-1.4 3.4-1.4-3.4-3.4-1.4 3.4-1.4z" fill="#fff8c0"><animate attributeName="opacity" values="0;1;0" dur="1.3s" repeatCount="indefinite"/></path><path d="M21 -30l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z" fill="#fff"><animate attributeName="opacity" values="1;0;1" dur="1.1s" repeatCount="indefinite"/></path>' : ''}</g>
-<rect x="-25" y="2" width="50" height="12" rx="6" fill="${b.golden ? '#fff3c4' : '#f4f9ff'}" stroke="${b.golden ? '#d79a1e' : '#8fb3dc'}" stroke-width="1.2"/><text y="11" font-size="7.6" font-weight="800" fill="${b.golden ? '#8a5a08' : '#2c4a72'}">Lv.${b.lv} · ${left}</text></g>`;
-  }).join('')}</g>`;
+<rect x="-25" y="2" width="50" height="12" rx="6" fill="${b.golden ? '#fff3c4' : '#f4f9ff'}" stroke="${b.golden ? '#d79a1e' : '#8fb3dc'}" stroke-width="1.2"/><text y="11" font-size="7.6" font-weight="800" fill="${b.golden ? '#8a5a08' : '#2c4a72'}" data-ch2-left>${chuntPill(b, now)}</text></g>`;
 }
-function chuntRedrawBoard() {
+// Live sky (2026-12-02): while the four-faction map is open, a light timer patches only the beast layer, the tool's count
+// and an open Cloud Hunt pop-up: pills count down, beasts that flew away or an AI hunter took fade out, new ones fade in.
+// The board itself is never redrawn here (no flicker; scroll and the fog reveal stay as they are).
+const CHUNT_LIVE_MS = 10000;
+let chuntTimer = 0;
+function cloudHuntWatch() {
+  clearInterval(chuntTimer);
+  chuntTimer = setInterval(() => {
+    if (screen !== 'cloudWar' || cloudCount !== 4) { clearInterval(chuntTimer); chuntTimer = 0; return; }
+    if (!document.hidden) cloudHuntLive();
+  }, CHUNT_LIVE_MS);
+}
+function cloudHuntLive(now = Date.now()) {
   if (typeof document === 'undefined' || typeof document.querySelector !== 'function') return;
-  const board = document.querySelector('.cloud-four-board'); if (board && typeof cloudFourBoard === 'function') board.outerHTML = cloudFourBoard(cloudTerritories());
-  const tool = document.querySelector('.ch2-tool'); if (tool) tool.outerHTML = cloudHuntTool();
+  const layer = document.querySelector('.cloud-four-board .ch2-layer');
+  if (layer && typeof layer.querySelectorAll === 'function') {
+    const list = CloudHunt.onMap(S, now), ids = new Set(list.map(b => String(b.id)));
+    layer.querySelectorAll('.ch2-beast[data-ch2]').forEach(el => {
+      if (ids.has(el.getAttribute('data-ch2')) || el.classList.contains('ch2-out')) return;
+      el.classList.add('ch2-out'); el.removeAttribute('onclick'); el.removeAttribute('role'); el.removeAttribute('tabindex'); setTimeout(() => el.remove(), 700);
+    });
+    for (const b of list) {
+      const el = layer.querySelector(`.ch2-beast[data-ch2="${b.id}"]:not(.ch2-out)`);
+      if (el) { const t = el.querySelector('[data-ch2-left]'), txt = chuntPill(b, now); if (t && t.textContent !== txt) t.textContent = txt; continue; }
+      const tmp = document.createElementNS('http://www.w3.org/2000/svg', 'g'); tmp.innerHTML = chuntBeastSvg(b, now);
+      const g = tmp.firstElementChild; if (!g) continue; g.classList.add('ch2-in'); layer.appendChild(g);
+    }
+  }
+  const tool = document.querySelector('.ch2-tool');
+  if (tool && typeof tool.querySelector === 'function') { const n = CloudHunt.onMap(S, now).length, c = tool.querySelector('.ch2-count'); if ((c ? c.textContent : '') !== (n ? String(n) : '')) tool.outerHTML = cloudHuntTool(); }
+  const modal = document.querySelector('#modal');
+  if (!modal || !modal.open || typeof modal.querySelector !== 'function') return;
+  const list = modal.querySelector('.ch2-list');
+  if (list) { const html = chuntRows(now), top = list.scrollTop; if (list.dataset.sig !== html) { list.innerHTML = html; list.dataset.sig = html; list.scrollTop = top; } }
+  const card = modal.querySelector('[data-ch2-card]');
+  if (card) chuntCardLive(card, now);
 }
 function chuntDrops(b) {
   bagArtVars();
@@ -155,28 +190,50 @@ function chuntDrops(b) {
 }
 function chuntStamina(v) { return `<span class="ch2-stamina">${chuntStaminaIcon()}Hunt Stamina <b>${CloudHunt.left(v)} / ${CloudHunt.daily + v.bought}</b><button class="ch2-plus" aria-label="Buy Hunt Stamina" onclick="cloudHuntBuyAsk()">${denPlain}+</button></span>`; }
 // Overview: stamina, the beasts in the sky now, Hunt Log and rules.
-function cloudHuntShow() {
-  const now = Date.now(), v = chuntState(), power = stats().power, sky = CloudHunt.sky(now);
-  const rows = sky.map(b => {
+function chuntRows(now = Date.now()) {
+  const v = chuntState(), power = stats().power;
+  return CloudHunt.sky(now).map(b => {
     const st = CloudHunt.status(S, b, now), need = CloudHunt.need(b, v.base);
     const tag = st === 'hunted' ? '<em class="done">Hunted</em>' : st === 'taken' ? `<em class="off">${esc(b.by)} <small>AI</small> got it</em>` : power < need ? '<em class="off">Too strong</em>' : `<em class="go">Hunt ›</em>`;
     return `<button class="ch2-row${b.golden ? ' gold' : ''}${st === 'open' ? '' : ' shut'}" onclick="cloudHuntCard(${b.id})">${denPlain}<img src="${artPath('guardian-t' + b.art)}" alt=""><span><b>${esc(b.name)}</b><small>Lv. ${b.lv} · power ${chuntFmt(need)} · ${st === 'open' ? 'leaves in ' + chuntMin(b.ends - now) : st === 'hunted' ? 'yours' : 'gone'}</small></span>${tag}</button>`;
   }).join('') || '<p class="ch2-empty">The sky is quiet. New beasts come every 15 minutes.</p>';
+}
+// Overview: stamina, the beasts in the sky now, Hunt Log and rules.
+function cloudHuntShow() {
+  const v = chuntState(), rows = chuntRows();
   chuntPop(`<div class="ch2-head">${chuntIcon()}<div><h2>Cloud Hunt</h2><p>Sky beasts roam between the cities. Tap one on the map or below.</p></div></div>
   ${chuntStamina(v)}<div class="ch2-list">${rows}</div>
   <div class="den-actions ch2-acts"><button class="ch2-soft" onclick="cloudHuntLog()">${denPlain}Hunt Log</button><button class="ch2-soft" onclick="cloudHuntRules()">${denPlain}Rules</button></div>`);
+  const list = typeof document !== 'undefined' && typeof document.querySelector === 'function' && document.querySelector('#modal .ch2-list');
+  if (list && list.dataset) list.dataset.sig = rows;
+}
+// What the beast card says about a beast at `now` (also refreshes an open card).
+function chuntCardInfo(b, now = Date.now()) {
+  const v = chuntState(), st = CloudHunt.status(S, b, now), need = CloudHunt.need(b, v.base), power = stats().power;
+  const ok = st === 'open' && power >= need && CloudHunt.left(v) > 0;
+  const why = st === 'gone' ? 'This beast has flown away.' : st === 'hunted' ? 'You hunted this beast.' : st === 'taken' ? esc(b.by) + ' <small>AI</small> got it first.' : power < need ? 'Too strong for you now.' : CloudHunt.left(v) < 1 ? 'No Hunt Stamina left today.' : '';
+  const left = st === 'open' ? 'leaves in <b>' + chuntMin(b.ends - now) + '</b>' : st === 'gone' ? '<b>flown away</b>' : st === 'taken' ? '<b>taken</b>' : '<b>hunted</b>';
+  return { v, st, need, power, ok, why, left };
+}
+function chuntCardLive(card, now) {
+  const b = CloudHunt.beast(Number(card.getAttribute('data-ch2-card'))); if (!b) return;
+  const c = chuntCardInfo(b, now), sub = card.querySelector('[data-ch2-sub]'), why = card.querySelector('.ch2-why'), btn = card.querySelector('[data-ch2-hunt]');
+  const subHtml = `Lv. ${b.lv} sky beast · ${c.left}`;
+  if (sub && sub.innerHTML !== subHtml) sub.innerHTML = subHtml;
+  if (why) { if (why.innerHTML !== c.why) why.innerHTML = c.why; why.hidden = !c.why; }
+  if (btn) btn.disabled = !c.ok;
+  card.classList.toggle('ch2-gone', c.st !== 'open');
 }
 function cloudHuntCard(id) {
-  const now = Date.now(), b = CloudHunt.beast(id), v = chuntState(), st = CloudHunt.status(S, b, now);
-  if (!b || st === 'gone') { toast('This beast has flown away.'); chuntRedrawBoard(); return; }
-  const need = CloudHunt.need(b, v.base), power = stats().power, ok = st === 'open' && power >= need && CloudHunt.left(v) > 0;
-  const why = st === 'hunted' ? 'You hunted this beast.' : st === 'taken' ? esc(b.by) + ' <small>AI</small> got it first.' : power < need ? 'Too strong for you now.' : CloudHunt.left(v) < 1 ? 'No Hunt Stamina left today.' : '';
-  chuntPop(`<div class="ch2-card${b.golden ? ' gold' : ''}"><div class="ch2-stage"><img src="${artPath('guardian-t' + b.art)}" alt="${esc(b.name)}" draggable="false">${b.golden ? '<i class="ch2-rare">Golden beast</i>' : ''}</div>
-  <h2>${esc(b.name)}</h2><p class="ch2-sub">Lv. ${b.lv} sky beast · leaves in <b>${chuntMin(b.ends - now)}</b></p>
+  const now = Date.now(), b = CloudHunt.beast(id);
+  if (!b || CloudHunt.status(S, b, now) === 'gone') { toast('This beast has flown away.'); cloudHuntLive(now); return; }
+  const c = chuntCardInfo(b, now), { v, need, power, ok, why } = c;
+  chuntPop(`<div class="ch2-card${b.golden ? ' gold' : ''}" data-ch2-card="${b.id}"><div class="ch2-stage"><img src="${artPath('guardian-t' + b.art)}" alt="${esc(b.name)}" draggable="false">${b.golden ? '<i class="ch2-rare">Golden beast</i>' : ''}</div>
+  <h2>${esc(b.name)}</h2><p class="ch2-sub" data-ch2-sub>Lv. ${b.lv} sky beast · ${c.left}</p>
   <p class="ch2-pow">Recommended power <b class="${power >= need ? 'ok' : 'low'}">${chuntFmt(need)}</b> · yours ${chuntFmt(power)}</p>
   <h3>Possible rewards</h3><div class="bag-gains ch2-drops"><span class="bag-gain" style="--rarity:#9fd3ff">${cloudTokenIcon()}<b>×${CloudHunt.prize(b)}</b></span>${chuntDrops(b)}</div>
-  ${chuntStamina(v)}${why ? `<p class="ch2-why">${why}</p>` : ''}
-  <div class="den-actions"><button class="ch2-soft" onclick="cloudHuntShow()">${denPlain}All beasts</button><button class="den-gold" onclick="cloudHuntGo(${b.id})" ${ok ? '' : 'disabled'}>${denPlain}Hunt · 1 stamina</button></div></div>`);
+  ${chuntStamina(v)}<p class="ch2-why"${why ? '' : ' hidden'}>${why}</p>
+  <div class="den-actions"><button class="ch2-soft" onclick="cloudHuntShow()">${denPlain}All beasts</button><button class="den-gold" data-ch2-hunt onclick="cloudHuntGo(${b.id})" ${ok ? '' : 'disabled'}>${denPlain}Hunt · 1 stamina</button></div></div>`);
 }
 function cloudHuntBuyAsk() {
   const v = chuntState();
@@ -199,7 +256,7 @@ function cloudHuntLog() {
 }
 function cloudHuntGo(id) {
   const r = CloudHunt.hunt(S, id, stats().power);
-  if (!r.ok) { toast(r.why); cloudHuntCard(id); return; }
+  if (!r.ok) { toast(r.why); cloudHuntLive(); cloudHuntCard(id); return; }
   if (typeof trailTick === 'function') trailTick('cloudhunt');
   save();
   if ($('#modal').open) $('#modal').close();

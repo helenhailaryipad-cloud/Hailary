@@ -13324,3 +13324,11 @@ html body #stage #main .cloud-war .cloud-actions button.ch2-tool{position:relati
 .pe-won{position:relative;width:min(46vw,200px);margin-top:14px!important;aspect-ratio:1;margin:0 auto}
 .pe-won .pe-aura{bottom:-12%;height:124%}.pe-won .pe-aura::before{opacity:1}.pe-won .pe-aura>b{opacity:.75}
 .pe-won img{position:absolute;inset:8%;width:84%;height:84%;object-fit:contain;z-index:2;filter:drop-shadow(0 3px 4px #0005)}
+/* Cloud Hunt, live sky (2026-12-02): cloudHuntLive patches only the beast layer; new beasts fade in, gone ones fade out;
+   an open beast card whose beast flew away / was taken turns quiet (Hunt disabled). */
+.ch2-beast.ch2-in{animation:ch2-in .7s ease-out both}
+.ch2-beast.ch2-out{opacity:0;transition:opacity .6s ease-in;pointer-events:none}
+@keyframes ch2-in{from{opacity:0}to{opacity:1}}
+#stage #modal.ch2-pop .ch2-why[hidden]{display:none}
+.ch2-card.ch2-gone .ch2-stage img{opacity:.45;filter:grayscale(.6) drop-shadow(0 4px 6px #1d3a5a33)}
+@media (prefers-reduced-motion:reduce){.ch2-beast.ch2-in{animation:none}.ch2-beast.ch2-out{transition:none}}
