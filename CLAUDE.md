@@ -2026,6 +2026,12 @@ column on purpose. A new screen must not add its own width cap.
 - Elite Sale and Supreme Set buttons are the painted plates (`ui-btn-gold` for the price and the current tab,
   `ui-btn-violet` for the other tabs). Sheets: `fw-sheet-590-*.png`, `fw-sheet-1024-*.png` (session scratch).
 
+## Layout fixes (2026-12-02)
+App header wallet: four light pills in one row (the v301 grid had three columns, so pearls wrapped and the chips were cut
+off at the top). Forge slot rail names on one line (the "+0" fell out of the card). Wishes Trade / Choose reward buttons at
+the wish buttons' size. Totem Arena: compact rules card, larger field, fighters 22%, tags under their feet. Supreme Full
+Set Preview tiles 76 px with filling pictures. `actionArtName` no longer gives "returned" the Back icon.
+
 ## In-chat playable preview (user requirement)
 The user wants to play the game inside the chat, and wants SHORT replies in Russian, no fluff.
 - Artifact: https://claude.ai/artifact/L9owNJPMaZjAsTmU3tDGs6 (private). After game changes, rebuild and republish:
