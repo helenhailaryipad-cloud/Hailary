@@ -2407,3 +2407,20 @@ The reference's Relic tab: twelve original magic artefacts with lasting stats. `
   padlock chip, red dot when something can be done), collection rows, total; `resultShow` "Relic Unlocked!" / "Star Lit!".
 - Art (image model): `art-source/relics/<id>.webp` + `relicDust`, `relicChest` -> `relic-<id>` 512 px and `forge-relicDust`,
   `forge-relicChest` 384 px q95 by `scripts/build-relic-art.py`; the chat preview packs `relic-*` into pack-small. Placeholders.
+
+## General Store (2026-12-02, built by a helper agent)
+The home promo "Shop" (`cityGroups[0]`) opens screen `shop` (`src/store.js`: rules `Store`, UI below `STORE_UI`, CSS "General
+Store" at the end of `stage.css`, prefix `.gs-` (`.sh-` belongs to Shadow Hunt); in the chat build's bundle-events.js after
+relics.js). Full-screen light room: Back home, title, gold / prisms, banner `store-banner` (image model: original red panda
+shopkeeper Maple at a sky-market stall, `art-source/store/banner.webp`, `scripts/build-store-art.py`, 1536 x 1024 q93; chat
+preview: asset store `STORE`), tabs Market / All Shops. Placeholders throughout.
+- Market: six gold wares (`pool`) + two prism wares (`prismPool`) of existing bag items, seeded by UTC day + refresh count
+  (`wares`, same all day), daily limit per ware, one gold ware "Today's discount" -50% (`off`); item card `storeWare` (`.den-item`
+  + `bw-pop gs-pop`), Buy there (`Store.buy`, toast). Free gift once a UTC day (`gifts` in turn, `claimGift`, `resultShow`);
+  red "!" on the home icon via `cityDue('shop')` = `Store.due`. Refresh redraws all eight and clears the limits: 200, 400, 800 ...
+  gold, `refreshMax` 5 a day. Optional save `S.store {day, b{g0-5|p0-1: n}, refresh, gift}` (`Store.valid`).
+- All Shops: eleven cards (`storeShops()`: Contest, Honor, Guild, Wayfarer, Mark, Dust, Cloud, Talent, SVIP, Secret, Prism Bazaar)
+  with the currency balance and a red dot when something can be bought; `storeOpen(id)` opens the real shop. Back returns to the
+  Store: `storeRet` = the screen it opened, a capture-phase click on `[data-back]` there goes to `shop` (once);
+  `openScreen` calls `storeLeave(id)`, so leaving another way forgets it. Pop-up shops (Cloud Shop) open over the Store and
+  redraw it on close; Dust Shop opens the Star Rites altar with its Rite Shop pop-up.
