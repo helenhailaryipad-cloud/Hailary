@@ -72,7 +72,7 @@ function bossDropRank(roll,table=bossDropTable){let acc=0;for(const [rank,p]of t
 const gearFood=rank=>rank<2||!!gearRanks[rank]?.food,gearOrder=rank=>gearRanks[rank]?.order??rank;
 // Rare guardian drops, each rolled on its own after the three sure pieces. The chances are real and shown in the lobby.
 // Rare extras rolled on their own after the gear (the 2-Star Red chance is in `bossDropTable`).
-const bossRare=[{kind:'item',id:'gembox',chance:.1},{kind:'item',id:'setStar',chance:.25},{kind:'item',id:'setMoon',chance:.06},{kind:'item',id:'setSun',chance:.02},{kind:'item',id:'enchantScroll',chance:.3},{kind:'item',id:'divineSpark',chance:.03},{kind:'item',id:'rebirthStone',chance:.06},{kind:'item',id:'ascendShard',chance:.25},{kind:'item',id:'petegg',chance:.05},{kind:'item',id:'chest3',chance:.02},{kind:'item',id:'mythPlume',chance:.04},{kind:'item',id:'relicChest',chance:.03}];
+const bossRare=[{kind:'item',id:'gembox',chance:.1},{kind:'item',id:'titanKey',chance:.05},{kind:'item',id:'titanSeal',chance:.04},{kind:'item',id:'setStar',chance:.25},{kind:'item',id:'setMoon',chance:.06},{kind:'item',id:'setSun',chance:.02},{kind:'item',id:'enchantScroll',chance:.3},{kind:'item',id:'divineSpark',chance:.03},{kind:'item',id:'rebirthStone',chance:.06},{kind:'item',id:'ascendShard',chance:.25},{kind:'item',id:'petegg',chance:.05},{kind:'item',id:'chest3',chance:.02},{kind:'item',id:'mythPlume',chance:.04},{kind:'item',id:'relicChest',chance:.03}];
 function gearRank(entry){return Number.isInteger(entry.rank)?entry.rank:legacyRanks[entry.stars]??0}
 function fresh(save){const eq={version:1,nextId:15,items:[],equipped:{},materials:{stone:60,shard:12,gem:4,essence:8,synthesis:0}};for(let i=0;i<slots.length;i++){const slot=slots[i],legacy={bow:'bow',crown:'crown',armor:'armor',boots:'boots',spiritluck:'ring',amulet:'charm'}[slot.id];const entry={uid:i+1,template:slot.id+'-t1',enhance:legacy?(save.upgrades?.[legacy]||0):0,stars:0,gems:0};eq.items.push(entry);eq.equipped[slot.id]=entry.uid}for(const [j,id]of ['bow-t3','boots-t3','spiritguard-t3','spiritluck-t1'].entries())eq.items.push({uid:11+j,template:id,enhance:0,stars:0,gems:0});return eq}
 function valid(eq){if(eq===undefined)return true;return !!eq&&eq.version===1&&Number.isSafeInteger(eq.nextId)&&eq.nextId>0&&eq.nextId<1e9&&Array.isArray(eq.items)&&eq.items.length<=80+slots.length&&new Set(eq.items.map(i=>i?.uid)).size===eq.items.length&&eq.items.every(i=>i&&(i.stored===undefined||typeof i.stored==='boolean')&&Number.isSafeInteger(i.uid)&&i.uid>0&&i.uid<eq.nextId&&typeof i.template==='string'&&Object.hasOwn(catalog,i.template)&&Number.isInteger(i.enhance)&&i.enhance>=0&&i.enhance<=20&&Number.isInteger(i.stars)&&i.stars>=0&&i.stars<=5&&Number.isInteger(i.gems)&&i.gems>=0&&i.gems<=3&&(i.rank===undefined||Number.isInteger(i.rank)&&i.rank>=0&&i.rank<gearRanks.length&&gearRanks[i.rank].stars===i.stars))&&!!eq.equipped&&Object.keys(eq.equipped).length===10&&slots.every(slot=>eq.equipped[slot.id]===null||eq.items.some(i=>!i.stored&&i.uid===eq.equipped[slot.id]&&catalog[i.template].slot===slot.id))&&!!eq.materials&&materialDefs.every(m=>(m.id==='synthesis'&&eq.materials.synthesis===undefined)||Number.isSafeInteger(eq.materials[m.id])&&eq.materials[m.id]>=0&&eq.materials[m.id]<=1e9)}
@@ -476,6 +476,7 @@ function stats(save){const b=bonuses(save);
  if(typeof Patron!=='undefined')for(const [key,n] of Object.entries(Patron.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof WingUp!=='undefined')for(const [key,n] of Object.entries(WingUp.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof Relics!=='undefined')for(const [key,n] of Object.entries(Relics.bonus(save)))b[key]=(b[key]||0)+n;
+ if(typeof Titans!=='undefined')for(const [key,n] of Object.entries(Titans.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof Vow!=='undefined')for(const [key,n] of Object.entries(Vow.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof Talents!=='undefined')for(const [key,n] of Object.entries(Talents.bonus(save)))b[key]=(b[key]||0)+n;
  const cards=globalThis.MoonwaterFish.totals(save.fishCards);
@@ -664,6 +665,10 @@ const bagItems=[
  // Relics (2026-12-02, src/relics.js): dust unlocks and stars relics; a Relic Chest holds dust and sometimes a relic copy.
  {id:'relicDust',name:'Relic Dust',kind:'Relic Material',rarity:'o',mat:true,art:true,relic:true,text:'Unlocks a relic and lights its stars in the Relics room (Fashion, Relics). Every dungeon guardian brings 2; Shadow Hunt caches, the Honor Shop and the Contest Shop have more.'},
  {id:'relicChest',name:'Relic Chest',kind:'Chest',rarity:'r',art:true,relic:true,text:'Holds 15 Relic Dust and a 20% chance at a copy of a random relic: a new relic is unlocked, an owned one lights a star.',give:{item:{relicDust:15},relic:true}},
+ // Ancient Titans (2026-12-02, src/titans.js): a key for the Tomb Chamber, a casket with one rune stone, the summon-slot card.
+ {id:'titanKey',name:'Tomb Key',kind:'Titan Material',rarity:'p',mat:true,art:true,titan:'tomb',text:'Opens the Tomb Chamber in Tomb Searching (Ancient Titans): two rune stones, Purple or better. Dungeon guardians drop it now and then; the Dust Shop sells one a day.'},
+ {id:'titanSeal',name:'Sealed Rune Casket',kind:'Chest',rarity:'o',art:true,titan:'shrine',text:'Holds one rune stone for the Ancient Titans: Purple 60%, Orange 35%, Red 5%.',give:{titan:true}},
+ {id:'titanCard',name:'Titan Summon Card',kind:'Titan Material',rarity:'r',mat:true,art:true,titan:'slot',text:'Unlocks Ancient Titans summon slots: slot 2 takes 3 (hero Lv. 60), slot 3 takes 6 (Lv. 150). Drops in the Forgotten Realm.'},
 ];
 const bagItemById=Object.fromEntries(bagItems.map(i=>[i.id,i]));
 const bagOf=s=>s.bag||{...bagStarter},vaultOf=s=>s.vault||{};
@@ -709,6 +714,7 @@ function useBagItem(s,id,count=1,rng=Math.random){
   if(g.pet)gains.push(eggPet(s,rng));
   for(const [other,n] of Object.entries(g.item||{})){bagAdd(s,other,n);note('i:'+other,n)}
   if(g.relic&&typeof Relics!=='undefined'){const c=Relics.chestRoll(s,rng);if(c)gains.push({kind:'relic',...c})}
+  if(g.titan&&typeof Titans!=='undefined'){const p=Titans.sealRoll(s,rng);if(p)gains.push({kind:'titan',k:p.k,q:p.q,t:p.t,sm:p.sm||0})}
   if(item.pick){const other=item.pick[Math.min(item.pick.length-1,Math.floor(rng()*item.pick.length))];bagAdd(s,other,1);note('i:'+other,1)}
  }
  if(!used)return {ok:false,error:item.give?.stamina?'Stamina is already full.':'Nothing to use.'};

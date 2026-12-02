@@ -161,7 +161,8 @@ function rlPick(id) {
 }
 function rlStrip(on) {
   return `<button class="rl-sc gh ${on === 'guardian' ? 'on' : ''}" style="--art:url('${artPath('emberpeak')}')" onclick="go('dungeons')">${denPlain}<i class="rl-red">Equipment</i><b>Guardian Hunt</b></button>` + Realms.list.map(r => { const l = Realms.left(S, r.id);
-    return `<button class="rl-sc ${r.id === on ? 'on' : ''}" style="--art:url('${rlArt(r.id)}')" onclick="rlPick('${r.id}');${on === 'guardian' ? "realmFrom='dungeons';go('realms')" : `showRealm('${r.id}')`}">${denPlain}<i class="rl-red">${r.gives}</i><b>${r.name}</b>${l > 0 ? `<em>${l}</em>` : ''}</button>`; }).join('');
+    return `<button class="rl-sc ${r.id === on ? 'on' : ''}" style="--art:url('${rlArt(r.id)}')" onclick="rlPick('${r.id}');${on === 'guardian' ? "realmFrom='dungeons';go('realms')" : `showRealm('${r.id}')`}">${denPlain}<i class="rl-red">${r.gives}</i><b>${r.name}</b>${l > 0 ? `<em>${l}</em>` : ''}</button>`; }).join('')
+    + (typeof Titans === 'undefined' ? '' : `<button class="rl-sc" style="--art:url('${artPath('guardian-t27')}')" onclick="titanOpen('realm','${on === 'guardian' ? 'dungeons' : 'realms'}')">${denPlain}<i class="rl-red">Titan Runes</i><b>Forgotten Realm</b>${Titans.realmLeft(S) > 0 ? `<em>${Titans.realmLeft(S)}</em>` : ''}</button>`);
 }
 function showRealms() { if (!realmPick || !Realms.get(realmPick)) rlPick('gold'); showRealm(realmPick); }
 function showRealm(id) {

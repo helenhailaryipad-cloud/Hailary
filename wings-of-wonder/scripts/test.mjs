@@ -45,6 +45,7 @@ vm.runInContext(fs.readFileSync('src/cloudhunt.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/petevo.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/wingup.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/relics.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/titans.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/store.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/mustdo.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/topup.js','utf8'),context);
@@ -714,6 +715,74 @@ vm.runInContext(`{
  go('fashion');reinaAtelier();if(!$('#main').innerHTML.includes('fx-relics'))throw Error('Fashion bottom bar has Relics');
 }`,context);
 console.log('PASS: Relics unlock with dust, star up to 5, collection bonuses at 4 / 8 / 12, stats in stats(), chests and shops pay dust.');
+vm.runInContext(`{
+ const T=Titans,g=WonderGear;S=defaults();
+ if(T.list.length!==25||new Set(T.list.map(t=>t.id)).size!==25||T.quals.length!==12||T.kinds.length!==8)throw Error('25 titans, 12 qualities, 8 kinds');
+ if(Object.keys(T.bonus(S)).length||!valid(S))throw Error('A fresh save has no titans field and stays valid');
+ for(let k=0;k<8;k++)for(let q=0;q<12;q++)for(const n of T.sizes[q])for(const vv of [0,1]){const c=T.shape(T.shapeIx(k,n,vv));if(c.length!==n)throw Error('shape size');const set=new Set(c.map(p=>p+''));const seen=new Set([c[0]+'']),st=[c[0]];while(st.length){const [x,y]=st.pop();for(const d of [[1,0],[-1,0],[0,1],[0,-1]]){const k2=[x+d[0],y+d[1]]+'';if(set.has(k2)&&!seen.has(k2)){seen.add(k2);st.push([x+d[0],y+d[1]])}}}if(seen.size!==n)throw Error('shapes are joined: kind '+k+' size '+n)}
+ if(T.sizes[0][0]!==8||T.sizes[3][0]!==7||T.sizes[4][0]!==6||T.sizes[5][0]!==5||Math.max(...T.sizes[11])>2)throw Error('Higher quality, fewer cells');
+ const v=T.data(S);if(v.p.length!==8||v.ch!==2000)throw Error('Starter stones and essence');
+ // placement: refuse overlap and out of bounds, rotate
+ const a=v.p[0],b=v.p[1];if(!T.place(S,'tortoise',a.i,1,1,0))throw Error('Place a stone');
+ if(T.place(S,'tortoise',a.i,3,5,0))throw Error('A placed stone cannot be placed twice');
+ const cnt=T.grid(S,'tortoise').filter(x=>x===a.i).length;if(cnt!==8)throw Error('A White stone takes 8 cells');
+ if(T.fits(S,'tortoise',b,0,0,0)&&T.shape(b.s).some(([x,y])=>T.grid(S,'tortoise')[y*5+x]===a.i))throw Error('Overlap refused');
+ if(T.fits(S,'tortoise',b,4,7,0))throw Error('Out of bounds refused');
+ if(T.fits(S,'lion',b,0,0,0)&&T.shape(b.s).some(([x,y])=>x===0&&y===0))throw Error('Blocked corner refused');
+ T.unplace(S,a.i);if(T.where(S,a.i))throw Error('Unplace');
+ // fill the first titan, summon it, stats go through stats()
+ const p0=stats().power;for(const p of T.free(S))for(let y=0;y<8&&!T.where(S,p.i);y++)for(let x=0;x<5&&!T.where(S,p.i);x++)for(let r=0;r<4&&!T.where(S,p.i);r++)T.place(S,'tortoise',p.i,x,y,r);
+ if(!T.meets(S,'tortoise'))throw Error('Starter stones awaken Mossback');
+ if(T.summonWhy(S,'eagle',1)!=='Its rune mix is not complete yet.')throw Error('Mix needed');
+ if(!T.summon(S,'tortoise',1)||!T.isOn(S,'tortoise')||!(stats().power>p0)||!(T.bonus(S).attack>0))throw Error('Summoned titan adds stats');
+ if(!valid(JSON.parse(JSON.stringify(S))))throw Error('Titan save valid');
+ // Restore = layout of the last summoning; Quick Unequip cancels the summoning
+ const lay=JSON.stringify(v.g.tortoise),one=v.g.tortoise[0][0];T.unplace(S,one);if(!T.isOn(S,'tortoise')||T.meets(S,'tortoise')&&T.progress(S,'tortoise').every(r=>r.got>=r.n)&&false)throw Error('Moving stones keeps the summon');
+ if(T.restoreWhy(S,'tortoise')||T.restore(S,'tortoise')<1||JSON.stringify(v.g.tortoise)!==lay)throw Error('Restore puts the summon layout back');
+ if(T.restoreWhy(S,'eagle')!=='Restore works for summoned titans only.')throw Error('Restore only for summoned');
+ // summon slots: level + Titan Summon Cards
+ if(T.slots(S)!==1||T.unlockWhy(S,10).indexOf('hero Lv. 60')<0||T.unlockWhy(S,60)!=='Needs 3 Titan Summon Cards.')throw Error('Slot 2 needs Lv. 60 and cards');
+ g.bagAdd(S,'titanCard',3);if(!T.unlock(S,60)||T.slots(S)!==2||g.bagCount(S,'titanCard')!==0)throw Error('Unlock slot 2 with 3 cards');
+ const n=T.clear(S,'tortoise');if(!n||T.isOn(S,'tortoise')||T.placed(S,'tortoise').length)throw Error('Quick Unequip cancels and takes off');
+ // enhance with Rune Essence, cap per tier, tier-up keeps the level
+ const s0=v.p[0];v.ch=1e6;const up=T.enhance(S,s0.i,'next');if(up!==1||s0.l!==2||v.ch!==1e6-T.needExp(1))throw Error('Enhance = one level');
+ T.enhance(S,s0.i,'all');if(s0.l!==20||T.enhanceWhy(S,s0.i).indexOf('Tier-up')<0)throw Error('Quick Enhance stops at the T1 cap 20');
+ v.dust=1e6;if(!T.tierUp(S,s0.i)||s0.t!==2||s0.l!==20||T.cap(s0)!==30)throw Error('Tier-up keeps the level, cap 30');
+ if(T.needExp(10)<900||T.needExp(10)>960)throw Error('EXP curve like the reference');
+ // smelt -> essence (+ EXP back), never stones on a tablet; Automatic Smelt
+ const sv=T.smeltValue(s0),c0=v.ch;if(sv<T.spent(s0)||T.smelt(S,[s0.i])!==sv||v.ch!==c0+sv||T.piece(S,s0.i))throw Error('Smelt pays essence and the EXP back');
+ const pl=T.free(S)[0];T.place(S,'tortoise',pl.i,0,0,0)||T.place(S,'tortoise',pl.i,2,4,1);if(T.where(S,pl.i)&&T.smelt(S,[pl.i]))throw Error('Placed stones are not smelted');
+ if(T.smeltUpTo(S,0).some(id=>T.piece(S,id).q>0))throw Error('Filter up to a quality');
+ T.setAuto(S,1);const c1=v.ch,auto=T.add(S,0,1,1,()=>.3);if(!auto.sm||v.ch!==c1+auto.sm||T.piece(S,auto.i))throw Error('Automatic Smelt');
+ const keep=T.add(S,0,3,1,()=>.3);if(keep.sm||!T.piece(S,keep.i))throw Error('Above the auto quality stays');T.setAuto(S,null);
+ // synthesize: 3 Orange -> Red (any kinds), Pink needs Rose Shards, 100%
+ for(let k=0;k<3;k++)T.add(S,k,3,1,()=>.5);const ins=T.synthInputs(S,4,1).slice(0,3).map(p=>p.i);
+ const red=T.synthesize(S,4,1,2,ins,()=>.5);if(!red||red.q!==4||red.k!==2||ins.some(id=>T.piece(S,id)))throw Error('Three Orange make a Red');
+ if(T.synth(5).shard!==50||T.synth(7).n!==2)throw Error('Pink takes shards, Moonlit steps two of the step below');
+ // Tomb Searching: torches, prisms, keys, exploration EXP
+ const t=Date.UTC(2026,11,2,10),tb=T.tomb(S,t);const r1=T.explore(S,'gate',false,()=>.2,t);if(!r1||r1.got.length!==1||T.torches(S,t)!==2)throw Error('Exploring takes a torch');
+ if(T.explore(S,'altar',false,()=>.2,t))throw Error('Rooms open by Exploration level');
+ S.scales=100;if(!T.buyTorch(S,t)||S.scales!==70||T.torches(S,t)!==3)throw Error('Buy a torch for prisms');
+ g.bagAdd(S,'titanKey',1);const r2=T.explore(S,'gate',true,()=>.9,t);if(!r2||r2.got.length!==2||r2.got.some(p=>p.q<1)||g.bagCount(S,'titanKey'))throw Error('Tomb Chamber with a key');
+ v.dust=1000;if(!T.shopBuy(S,'blue',()=>.5,t)||v.dust!==920||T.shopLeft(S,'blue',t)!==2)throw Error('Dust Shop');
+ // Forgotten Realm windows: Tue / Thu / Sat 20:45-21:25 UTC, 2 entries, a card chance
+ const tue=Date.UTC(2026,11,1,21,0),wed=Date.UTC(2026,11,2,21,0);if(!T.realmWin(tue).open||T.realmWin(wed).open||T.realmWin(Date.UTC(2026,11,1,21,30)).open)throw Error('Realm windows');
+ const ch=T.challenge(S,'f1',1e5,()=>.1,tue);if(!ch||!ch.got.length||ch.card!==1||g.bagCount(S,'titanCard')!==1||T.realmLeft(S,tue)!==1)throw Error('A challenge pays stones, essence and maybe a card');
+ T.challenge(S,'w1',1e5,()=>.9,tue);if(T.challenge(S,'w1',1e5,()=>.9,tue)||T.realmLeft(S,tue))throw Error('Two entries a window');
+ if(!T.ranking(S,1e5,tue).some(x=>x.me)||!T.ranking(S,1e5,tue).filter(x=>x.ai).length)throw Error('Ranking with AI');
+ // bag items and guardian drops
+ g.bagAdd(S,'titanSeal',1);const o=g.useBagItem(S,'titanSeal',1,()=>.5);if(!o.ok||!o.gains.some(x=>x.kind==='titan'))throw Error('Sealed Rune Casket gives a stone');
+ if(!g.bossRare.some(x=>x.id==='titanKey')||!g.bossRare.some(x=>x.id==='titanSeal'))throw Error('Guardians drop keys and caskets');
+ if(!valid(JSON.parse(JSON.stringify(S))))throw Error('Titan save valid after everything');
+ for(const bad of ['x',[],{p:[{i:1,k:0,q:0,t:1,l:1,x:0,s:20}]},{p:[{i:1,k:0,q:0,t:1,l:25,x:0,s:0}]},{sl:5},{au:9},{on:['tortoise','eagle']},{g:{nope:[]}},{lay:{nope:[]}}])if(T.valid(bad))throw Error('Bad titan data refused: '+JSON.stringify(bad));
+ const B=JSON.parse(JSON.stringify(S));B.titans.g={tortoise:[[B.titans.p[0].i,4,7,0]]};if(valid(B))throw Error('valid() checks titan placements');
+ // ways in and the room
+ if(!homePowers().some(([n])=>n==='Ancient Titans')||!cityDrawerItems.some(x=>x[2]==='titans'))throw Error('Power Up row and drawer item');
+ titanOpen('shrine','home');if(screen!=='titans'||!$('#main').innerHTML.includes('ti-room')||!$('#main').innerHTML.includes('data-back'))throw Error('Titan Shrine');
+ for(const pg of ['synth','tomb','realm'])tiGo(pg);if(!$('#main').innerHTML.includes('rl-v2'))throw Error('Forgotten Realm hall');
+ tiPreview();tiSmeltPop();tiEnhance();tiSlotPop();
+}`,context);
+console.log('PASS: Ancient Titans: shapes by kind, placement, summon / Restore / Quick Unequip, card slots, enhance / tier-up, smelt to essence, synthesis, Tomb Searching, Forgotten Realm.');
 vm.runInContext(`{
  const T=Store,g=WonderGear;S=defaults();const t=Date.UTC(2026,11,2,10),t2=t+864e5;
  if(T.pool.concat(T.prismPool).some(w=>!g.bagItemById[w[0]])||Object.values(T.gifts).some(x=>Object.keys(x.items).some(id=>!g.bagItemById[id])))throw Error('Store wares are bag items');
