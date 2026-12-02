@@ -760,15 +760,23 @@ vm.runInContext(`{
  for(let k=0;k<3;k++)T.add(S,k,3,1,()=>.5);const ins=T.synthInputs(S,4,1).slice(0,3).map(p=>p.i);
  const red=T.synthesize(S,4,1,2,ins,()=>.5);if(!red||red.q!==4||red.k!==2||ins.some(id=>T.piece(S,id)))throw Error('Three Orange make a Red');
  if(T.synth(5).shard!==50||T.synth(7).n!==2)throw Error('Pink takes shards, Moonlit steps two of the step below');
- // Tomb Searching: torches, prisms, keys, exploration EXP
- const t=Date.UTC(2026,11,2,10),tb=T.tomb(S,t);const r1=T.explore(S,'gate',false,()=>.2,t);if(!r1||r1.got.length!==1||T.torches(S,t)!==2)throw Error('Exploring takes a torch');
- if(T.explore(S,'altar',false,()=>.2,t))throw Error('Rooms open by Exploration level');
- S.scales=100;if(!T.buyTorch(S,t)||S.scales!==70||T.torches(S,t)!==3)throw Error('Buy a torch for prisms');
- g.bagAdd(S,'titanKey',1);const r2=T.explore(S,'gate',true,()=>.9,t);if(!r2||r2.got.length!==2||r2.got.some(p=>p.q<1)||g.bagCount(S,'titanKey'))throw Error('Tomb Chamber with a key');
+ // Tomb Searching: five chambers, compasses (free first), torches / prisms jump to the Grand Hall, Open all, exploration gates
+ const t=Date.UTC(2026,11,2,10),c=T.tc(S);if(c.a!==0||c.h!==-1||T.keys(S)!==5||T.torches(S)!==1||T.compasses(S,t)!==7)throw Error('Fresh tomb: Mossy Wing lit, 5 compasses + 2 free, 1 torch');
+ const r1=T.open(S,()=>.2,t);if(!r1||r1.got.length!==1||r1.got[0].q!==0||r1.exp!==10||T.keys(S)!==5||T.freeLeft(S,t)!==1||c.a!==0||c.h!==0||v.tx!==10)throw Error('A free chest in the Mossy Wing, the light stays');
+ if(!T.jump(S)||T.torches(S)!==0||c.a!==2||!T.jumpWhy(S))throw Error('A torch lights the Grand Hall');
+ const r2=T.open(S,()=>.1,t);if(!r2||r2.got.length!==2||r2.got.some(p=>p.q!==2)||c.a!==1||c.h!==2||T.freeLeft(S,t)!==0)throw Error('Grand Hall: two Purple stones, the light moves back');
+ S.scales=100;if(!T.jump(S)||S.scales!==80||c.a!==2)throw Error('Prisms light the Grand Hall when no torch is left');
+ const all=T.openAll(S,true,()=>.5,t);if(all.runs!==5||T.keys(S)!==0||all.exp!==200||all.lv1!==2||T.tombLv(S).lv!==2||T.openAll(S,true,()=>.5,t).runs)throw Error('Open all spends every compass, one result');
+ if(T.tombTop(S,4)!==2||T.tombCap(5)!==4||T.awakenLv(0)!==1||T.awakenLv(24)!==9)throw Error('Exploration level caps quality and gates titans');
+ {const m=T.meets;T.meets=()=>true;const w=T.summonWhy(S,'dragon',999);T.meets=m;if(w.indexOf('Exploration Lv. 9')<0)throw Error('Late titans need Exploration levels')}
+ {const r=T.route(-1,4),q=T.route(4,0);if(r[0][0]!==T.tombEntry.x||r[r.length-1][0]!==T.chambers[4].x||q[q.length-1][1]!==T.chambers[0].y||r.length<8)throw Error('Walkway routes')}
+ if(!valid(JSON.parse(JSON.stringify(S)))||T.valid({tc:{a:7,h:0}})||T.valid({tc:{a:1,h:-2}})||T.valid({tc:{a:1,h:0,skip:2}}))throw Error('Tomb state validated');
+ T.setOpt(S,'skip',false);if(T.opt(S,'skip')||!T.opt(S,'auto'))throw Error('Skip / Auto boxes (on by default)');T.setOpt(S,'skip',true);
  v.dust=1000;if(!T.shopBuy(S,'blue',()=>.5,t)||v.dust!==920||T.shopLeft(S,'blue',t)!==2)throw Error('Dust Shop');
+ if(!T.shopBuy(S,'torch',()=>.5,t)||T.torches(S)!==1||!T.shopBuy(S,'key',()=>.5,t)||T.keys(S)!==1)throw Error('Dust Shop sells torches and compasses');
  // Forgotten Realm windows: Tue / Thu / Sat 20:45-21:25 UTC, 2 entries, a card chance
  const tue=Date.UTC(2026,11,1,21,0),wed=Date.UTC(2026,11,2,21,0);if(!T.realmWin(tue).open||T.realmWin(wed).open||T.realmWin(Date.UTC(2026,11,1,21,30)).open)throw Error('Realm windows');
- const ch=T.challenge(S,'f1',1e5,()=>.1,tue);if(!ch||!ch.got.length||ch.card!==1||g.bagCount(S,'titanCard')!==1||T.realmLeft(S,tue)!==1)throw Error('A challenge pays stones, essence and maybe a card');
+ const ch=T.challenge(S,'f1',1e5,()=>.1,tue);if(!ch||!ch.got.length||ch.card!==1||g.bagCount(S,'titanCard')!==1||ch.key!==1||T.realmLeft(S,tue)!==1)throw Error('A challenge pays stones, essence and maybe a card / compass');
  T.challenge(S,'w1',1e5,()=>.9,tue);if(T.challenge(S,'w1',1e5,()=>.9,tue)||T.realmLeft(S,tue))throw Error('Two entries a window');
  if(!T.ranking(S,1e5,tue).some(x=>x.me)||!T.ranking(S,1e5,tue).filter(x=>x.ai).length)throw Error('Ranking with AI');
  // bag items and guardian drops
@@ -782,8 +790,9 @@ vm.runInContext(`{
  titanOpen('shrine','home');if(screen!=='titans'||!$('#main').innerHTML.includes('ti-room')||!$('#main').innerHTML.includes('data-back'))throw Error('Titan Shrine');
  for(const pg of ['synth','tomb','realm'])tiGo(pg);if(!$('#main').innerHTML.includes('rl-v2'))throw Error('Forgotten Realm hall');
  tiPreview();tiSmeltPop();tiEnhance();tiSlotPop();
+ tiGo('tomb');if(!$('#main').innerHTML.includes('tz-map')||!$('#main').innerHTML.includes('Open all'))throw Error('Tomb Searching map');tzPreview();tzRules();tzItem('titanKey');tzItem('titanTorch');tzLvPop();tzChamber(2);g.bagAdd(S,'titanKey',2);tzOpenAll();if(T.keys(S))throw Error('Open all from the room');
 }`,context);
-console.log('PASS: Ancient Titans: shapes by kind, placement, summon / Restore / Quick Unequip, card slots, enhance / tier-up, smelt to essence, synthesis, Tomb Searching, Forgotten Realm.');
+console.log('PASS: Ancient Titans: shapes by kind, placement, summon / Restore / Quick Unequip, card slots, enhance / tier-up, smelt to essence, synthesis, Tomb Searching (chambers, compasses, torches, Open all), Forgotten Realm.');
 vm.runInContext(`{
  const T=Store,g=WonderGear;S=defaults();const t=Date.UTC(2026,11,2,10),t2=t+864e5;
  if(T.pool.concat(T.prismPool).some(w=>!g.bagItemById[w[0]])||Object.values(T.gifts).some(x=>Object.keys(x.items).some(id=>!g.bagItemById[id])))throw Error('Store wares are bag items');

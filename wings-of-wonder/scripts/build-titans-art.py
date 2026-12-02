@@ -8,9 +8,11 @@
                         tile is lightened (visual rule: no dark boxes)
 - titan-passives.webp   12 round skill emblems 4 x 3, 256 px cells
 - titan-tools.webp      8 side buttons 4 x 2, 256 px cells (preview, enhance, synthesize, smelt, restore, unequip, summon, rotate)
-- titan-items.webp      6 items 3 x 2, 256 px cells (dust, essence scroll, rose shard, key, sealed casket, torch);
-                        forge-titanKey / -titanSeal / -titanCard 384 px for the bag (card from card.webp)
-- titan-tomb.webp       the painted temple map for Tomb Searching, 1024 x 1536 q93
+- titan-items.webp      6 items 3 x 2, 256 px cells (dust, essence scroll, rose shard, Seeker's Compass, sealed casket,
+                        Ember Torch); cell 3 is the compass painting (compass.webp, it replaced the old key);
+                        forge-titanKey (compass) / -titanSeal / -titanTorch / -titanCard 384 px for the bag
+- titan-tomb.webp       the first temple map (Forgotten Realm background), 1024 x 1536 q93
+- titan-tomb2.webp      the Tomb Searching map (tomb-map-2.webp: ruins on water, five chambers + entry plate), 1024 x 1536 q93
 Usage: build-titans-art.py [part ...]   parts: titans carve pieces passives tools items tomb (none = all)."""
 import sys, colorsys
 from pathlib import Path
@@ -121,14 +123,20 @@ if 'pieces' in parts:
     clean(atlas).save(OUT / 'titan-pieces.webp', quality=95, method=4); print('pieces')
 for name, cols, rows in (('passives', 4, 3), ('tools', 4, 2), ('items', 3, 2)):
     if name in parts:
-        clean(cells(Image.open(SRC / f'{name}.webp').convert('RGBA'), cols, rows)).save(OUT / f'titan-{name}.webp', quality=95, method=4)
+        at = cells(Image.open(SRC / f'{name}.webp').convert('RGBA'), cols, rows)
+        if name == 'items':   # the compass painting replaces the key cell
+            at.paste(Image.new('RGBA', (256, 256)), (0, 256))
+            at.alpha_composite(cells(Image.open(SRC / 'compass.webp').convert('RGBA'), 1, 1, 256, .04), (0, 256))
+        clean(at).save(OUT / f'titan-{name}.webp', quality=95, method=4)
         print(name)
-if 'items' in parts:   # bag item icons read by bagIcon (art:true): key (cell 3) and sealed casket (cell 4), 384 px
+if 'items' in parts:   # bag item icons read by bagIcon (art:true): casket (cell 4), torch (cell 5), compass, card; 384 px
     it = cells(Image.open(SRC / 'items.webp').convert('RGBA'), 3, 2, 384)
-    for name, k in (('titanKey', 3), ('titanSeal', 4)):
+    for name, k in (('titanSeal', 4), ('titanTorch', 5)):
         clean(it.crop(((k % 3) * 384, (k // 3) * 384, (k % 3 + 1) * 384, (k // 3 + 1) * 384))).save(OUT / f'forge-{name}.webp', quality=95, method=4)
+    clean(cells(Image.open(SRC / 'compass.webp').convert('RGBA'), 1, 1, 384, .04)).save(OUT / 'forge-titanKey.webp', quality=95, method=4)
     # the Titan Summon Card (its own painting, art-source/titans/card.webp)
     card = cells(Image.open(SRC / 'card.webp').convert('RGBA'), 1, 1, 384, .03)
     clean(card).save(OUT / 'forge-titanCard.webp', quality=95, method=4)
 if 'tomb' in parts:
-    Image.open(SRC / 'tomb-map.webp').convert('RGB').save(OUT / 'titan-tomb.webp', quality=93, method=4); print('tomb')
+    Image.open(SRC / 'tomb-map.webp').convert('RGB').save(OUT / 'titan-tomb.webp', quality=93, method=4)
+    Image.open(SRC / 'tomb-map-2.webp').convert('RGB').save(OUT / 'titan-tomb2.webp', quality=93, method=4); print('tomb')

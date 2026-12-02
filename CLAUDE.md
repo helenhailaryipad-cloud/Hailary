@@ -2500,19 +2500,32 @@ the reference's "OldGods". Own names, art and wording; placeholders throughout.
   `smeltExp` White 50 ... Red 1000 x tier + all EXP spent. A full bag (240) smelts new stones too.
 - Synthesize: quality list with T1-T3, rune circle, 10 places (the needed ones open), Add / Synthesize at 100%: Blue..Pink from 3
   of the quality below (any kinds, same tier; Pink + 50 Rose Shards), Moonlit / Sunlit steps from 2 + 50 shards; input EXP back.
-- Tomb Searching: painted map (`titan-tomb`), six rooms by Exploration level (best quality per room), the hero's face walks there;
-  3 free torches a UTC day + 5 for 30 prisms; Tomb Chamber = a Tomb Key (bag `titanKey`), two stones Purple+; Auto Explore,
-  Skip; Dust Shop (Titan Dust from searches: stones, essence, Rose Shards, a key; daily limits).
+- Tomb Searching (second look 2026-12-02, reference photos; user: "never clear what it is for, I just press skip"): a sunken
+  jungle temple on water (`titan-tomb2`, 1024 x 1536, shown cropped to `TZ_SHOW` .853), entry plate + five chambers
+  (`Titans.chambers` with % positions and walkway points `way`): Mossy Wing / Front Court / Grand Hall / Gilded Vault / Sun Altar,
+  1 / 1 / 2 / 2 / 3 stones up to White / Blue / Purple / Orange / Red, Exploration EXP 10 / 20 / 40 / 100 / 200, Titan Dust.
+  ONE chamber is lit (`tc.a`); each chest = a free opening (`freeDaily` 2 a UTC day) or a Seeker's Compass (bag `titanKey`, id
+  kept, "Tomb Searching Item"); after a chest the light moves on / back / stays (`tombMove`). While Mossy Wing or Front Court is
+  lit, Exploring lights the Grand Hall (`jump`): an Ember Torch (bag `titanTorch`) first, else `jumpPrice` 20 prisms. The hero's
+  face walks the gold path to the chamber (`route`, `tzWalk`). Exploration Level (`tombLv`, 100 x n EXP, max 10) caps the best
+  quality (`tombCap`: Purple, Orange from Lv. 3, Red from Lv. 5) and gates awakening (`awakenLv`: titans 1-3 Lv. 1 ... 25 Lv. 9,
+  in `summonWhy`). Simple use: Skip and "Auto to Grand Hall" are ticked by default (remembered in `tc.skip` / `tc.auto`); the big
+  gold "Open all (N)" (`openAll`) spends every free opening and compass at once and shows ONE merged `resultShow`; one hint line,
+  rules behind "?". Pop-ups: Chest Preview (Grand Hall / Vault / Altar, 4 x 2), chamber card, level list, item cards.
+  Compasses: 5 + 1 torch on a fresh titans save, guardians 5% (`bossRare`), Forgotten Realm 50% / 25%, Dust Shop 300 dust (2 a
+  day); torches: Forgotten Realm 20% / 10%, Dust Shop 120 (1 a day). The old six-room / torch-per-search model is gone (`tb.used`
+  now counts free openings).
 - Forgotten Realm (reference "LostRealm"): `.rl-v2` hall, 3 Fallen Titans + 3 Rune Wraiths (existing guardian paintings), open
   Tue / Thu / Sat 20:45-21:25 UTC, 2 entries a window, pays stones, essence, Rose Shards, cards; damage ranking vs 24 AI
   (display only, no rank payout yet). Also in every hall's mode strip (`rlStrip`, tag "Titan Runes").
-- Guardians: Tomb Key 5%, Sealed Rune Casket 4% (`bossRare`; casket = one Purple / Orange / Red stone, gain kind 'titan').
+- Guardians: Seeker's Compass 5%, Sealed Rune Casket 4% (`bossRare`; casket = one Purple / Orange / Red stone, gain kind 'titan').
   Ways in: drawer "Titans", Power Up row "Ancient Titans" (`Titans.due`), bag item cards. Red dots: summon ready, slot
-  unlockable, torches left, realm entries.
-- Optional save `S.titans {n, p[{i,k,q,t,l,x,s}], g{tid:[[id,x,y,r]]}, on[], lay{}, sl, au, ch, dust, rs, tx, tb, fr}`
+  unlockable, chests to open (free or compasses), realm entries.
+- Optional save `S.titans {n, p[{i,k,q,t,l,x,s}], g{tid:[[id,x,y,r]]}, on[], lay{}, sl, au, ch, dust, rs, tx, tb, fr, tc{a,h,n,j,skip,auto}}`
   (`Titans.valid`: shapes belong to their kind, placements inside the mask without overlap, levels within the tier cap).
 - Art (image model): `art-source/titans/` -> `titan-<id>` 1024 x 1536, `titan-carve-<id>`, atlases `titan-pieces` (8 x 12, gem
-  hue per quality), `titan-passives`, `titan-tools`, `titan-items`, `titan-tomb`, `forge-titanKey/Seal/Card` by
+  hue per quality), `titan-passives`, `titan-tools`, `titan-items`, `titan-tomb` (Forgotten Realm), `titan-tomb2`,
+  `forge-titanKey` (compass) / `Torch` / `Seal` / `Card` by
   `scripts/build-titans-art.py`; chat preview: `titan-*`, `forge-titan*` in `STORE`.
 - Not built: rank rewards of the Forgotten Realm, Sunlit II / III titans' own art (they exist as qualities), the reference's
   "Divine Realm" event shop.
