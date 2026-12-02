@@ -13414,3 +13414,168 @@ html body[data-screen=cityBag] #stage #main .satchel-actions button :is(img,svg,
 .city-hud .city-pet.pe-lit.pe-l3>svg.pet-anim,.city-hud .city-pet.pe-lit.pe-l3>img{filter:drop-shadow(0 0 5px var(--pe)) drop-shadow(0 0 1px #fff)}
 /* home right column: an evolved pet's disc gets a still ring in its stage colour (no animation on buttons) */
 html body[data-screen] #stage #main .city-hud .city-skills .city-tool.home-pet.pe-ring{border-color:var(--pe)!important;box-shadow:0 0 0 1.5px #fff,0 0 7px 1px var(--pe),0 2px 5px #0004!important}
+/* Wing Ascension (2026-12-02): Ascend button in the Fashion Wings panel, light pop-up `wingUpPop` (popup + bw-pop sk-pop) */
+#stage #main .fx-pick .fx-btn.wu-asc{position:relative;background:linear-gradient(#e6f4ff,#9ccdf5);color:#123a66;box-shadow:0 2px 0 #5a8cc0}
+.fx-btn.wu-asc .wu-dot{position:absolute;right:.35em;top:-.25em;width:.7em;height:.7em;border-radius:50%;background:#e0443a;border:1.5px solid #fff;box-shadow:0 1px 2px #0005}
+.wu-pop{text-align:center;font:500 14px/1.35 Arial,sans-serif;color:#3a3020}
+.wu-head{display:flex;align-items:center;gap:12px;margin:4px 0 8px;text-align:left}
+.wu-pic{flex:none;display:grid;place-items:center;width:96px;height:72px;border-radius:14px;background:radial-gradient(#ffffff,#dcecff);border:1.5px solid #9cc4ee}
+.wu-pic.r-ssr{background:radial-gradient(#fffdf4,#ffe3b8);border-color:#f0a848}.wu-pic.r-ur{background:radial-gradient(#fff6f6,#ffd0d8);border-color:#e0566a}
+.wu-pic img{width:92%;height:92%;object-fit:contain}
+.wu-head>div{display:grid;gap:2px;min-width:0}
+#stage #modal.sk-pop .wu-head>div>b{color:#5a3a0e;font:900 17px/1.15 Georgia,serif}
+.wu-rar{justify-self:start;padding:0 .5em;border-radius:.4em;font:800 11px/1.5 Arial,sans-serif;font-style:normal;color:#fff;background:#8a6ae0}
+.wu-rar.r-ssr{background:#f09a2a}.wu-rar.r-ur{background:#e0445a}
+.wu-head small{color:#6a5a40;font-size:13px}#stage #modal.sk-pop .wu-head small b{color:#2e6a9a}
+.wu-stars i{font-style:normal;font-size:17px;color:#d8cfbd;letter-spacing:1px}.wu-stars i.on{color:#f2b322;text-shadow:0 0 4px #ffd86a}
+.wu-stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 8px;padding:0;list-style:none}
+.wu-stats li{display:flex;align-items:baseline;justify-content:center;gap:5px;padding:5px 6px;border-radius:9px;background:#f2f8ff;border:1px solid #cfe2f6}
+.wu-stats li span{color:#6a5a40;font-weight:700}.wu-stats li em{font-style:normal;color:#2e8a3a;font-weight:700}.wu-stats li em.max{color:#b5762a}
+.wu-sec{margin:6px 0;padding:6px 8px 8px;border-radius:12px;background:#fffaf0;border:1px solid #f0e0b0}
+#stage #modal.sk-pop .wu-sec h3{margin:0 0 6px;font-size:15px}.wu-sec h3 small{display:block;font:600 12px/1.3 Arial,sans-serif;color:#8a7a5a}
+.wu-cost{display:flex;justify-content:center;gap:8px}
+.wu-tile{display:grid;justify-items:center;width:62px;padding:4px 2px 3px;border-radius:10px;background:linear-gradient(#fffdf6,#f6ecd4);border:1.5px solid #e8c46a}
+.wu-tile .bag-ico,.wu-tile .ui-icon,.wu-tile img{width:38px;height:38px;object-fit:contain}
+.wu-tile small{font:600 12px/1.1 Arial,sans-serif;color:#6a5a40;white-space:nowrap}#stage #modal.sk-pop .wu-tile small b{color:#2e7a3a}#stage #modal.sk-pop .wu-tile.low small b{color:#c23a3a}
+.wu-btns{display:flex;justify-content:center;gap:8px;margin-top:6px}
+#stage #modal.sk-pop p.wu-why{margin:5px 0 0;text-align:center;font-size:12.5px!important;color:#b04030!important}
+#stage #modal.sk-pop p.wu-why.ok{color:#2e7a3a!important}
+#stage #modal.sk-pop p.wu-total{margin:6px 0 4px;text-align:center;font-size:12.5px!important;color:#5a4a30!important}
+.wu-secs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wu-secs .wu-sec{margin:0}
+#stage #modal.sk-pop .wu-btns .den-gold{min-width:0;padding-left:.9em;padding-right:.9em}
+
+/* Item cards, light look (2026-12-02, visual rule): ivory body, dark text, the coloured head stays */
+#stage #modal.den-pop:has(.den-item){background:linear-gradient(180deg,#fffdf6,#f4ecd8);border:2px solid #e2c27a;box-shadow:0 14px 40px #1a2a5540}
+#stage #modal.den-pop:has(.den-item) #modalBody,#stage #modal.den-pop .den-item{color:#3b3550}
+#stage #modal.den-pop .den-item h3{color:#9a6a12}
+#stage #modal.den-pop .den-item p{color:#3b3550}
+#stage #modal.den-pop .den-item .den-why{color:#c0283c}
+#stage #modal.den-pop .den-item :is(input,select){background:#fff;color:#3b3550;border:1px solid #d9c28e;border-radius:8px}
+#stage #modal.den-pop .den-item :is(label,small,span):not(.den-item-head *){color:inherit}
+/* Guild Auction (guildauction.js, 2026-12-02): light room inside the guild (guildPage 'Auction') */
+.satchel.gld.ga-room{grid-template-rows:5.6% auto minmax(0,1fr) 8%;color:#3a3020;background:radial-gradient(ellipse at 50% 20%,#ffffffcc,transparent 55%),linear-gradient(#d4e9fb,#e8f3fd 36%,#f8f5ec 72%,#fbefd6)}
+#stage #main .satchel.ga-room button::before,#stage #main .satchel.ga-room button::after{display:none}
+.ga-room .satchel-top{padding:0 2%;gap:2%}
+#stage #main .ga-room .satchel-top strong{background:linear-gradient(#fff6d8,#f3d68c);border:1px solid #d6a94a;border-radius:0 2em 2em 0;color:#6b3f0c;text-shadow:0 1px 0 #fff8}
+#stage #main .ga-room .satchel-top>span{background:#fffffff0;border:1px solid #e2c47a;color:#3a3020}
+.ga-prism{width:1.3em;height:1.3em;object-fit:contain;vertical-align:-.25em;margin-right:.15em}
+#stage #main .ga-room .ga-q{flex:none;width:min(7.4cqw,5cqh);aspect-ratio:1;padding:0;border-radius:50%;border:2px solid #f0d28a;background:#fff;font:900 min(3.6cqw,2.4cqh)/1 Georgia,serif;color:#b5762a;box-shadow:0 2px 5px #2a3a7a33}
+.ga-tabs{display:flex;justify-content:center;gap:2cqw;margin:1cqh 3% .6cqh}
+#stage #main .ga-tabs button{position:relative;flex:1;min-height:0;padding:min(2.2cqw,1.4cqh) 0;border-radius:99px;border:1.5px solid #e0c58a;background:#fffaf0;color:#6a4a1a;font:800 min(3.4cqw,2.2cqh)/1 Arial,sans-serif;box-shadow:none}
+#stage #main .ga-tabs button[aria-current]{background:linear-gradient(#ffe48a,#e9a63a);color:#4a2400;border-color:#fff;box-shadow:0 2px 6px #a0601a33}
+.ga-dot{position:absolute;right:8px;top:-3px;width:11px;height:11px;border-radius:50%;background:#e0443a;border:1.5px solid #fff}
+.ga-list{min-height:0;overflow:auto;overscroll-behavior:contain;display:grid;align-content:start;gap:min(1.6cqw,1cqh);padding:.4cqh 3% 1.6cqh}
+.ga-lot{display:grid;grid-template-columns:min(16cqw,10cqh) minmax(0,1fr) auto;align-items:center;gap:2.4cqw;padding:min(2cqw,1.3cqh) min(2.6cqw,1.7cqh);border-radius:14px;background:#fffdf8;border:2px solid #fff;box-shadow:0 2px 8px #2a4a7a22}
+.ga-lot.lead{background:linear-gradient(90deg,#f0fff0,#fffdf8 60%);border-color:#bfe8c4}
+.ga-lot.shut{opacity:.78;background:#f6f4ee}
+.ga-tile{position:relative;display:grid;place-items:center;aspect-ratio:1;border-radius:12px;background:linear-gradient(#fff,color-mix(in srgb,var(--rarity) 32%,#fff));border:2px solid var(--rarity);box-shadow:0 1px 4px color-mix(in srgb,var(--rarity) 40%,transparent)}
+.ga-tile .bag-ico{width:78%;height:78%}
+.ga-tile b{position:absolute;right:4%;bottom:2%;font:900 min(3cqw,1.9cqh)/1 Arial,sans-serif;color:#3a3020;text-shadow:0 0 2px #fff,0 0 3px #fff,0 0 4px #fff}
+.ga-info{display:grid;gap:.35em;min-width:0}
+.ga-name{font:900 min(3.8cqw,2.4cqh)/1.1 Georgia,serif;color:#7a4a12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stage #main .ga-src{justify-self:start;padding:.15em .6em;border-radius:99px;background:#eaf3ff;font:700 min(2.5cqw,1.6cqh)/1.2 Arial,sans-serif;color:#3a5a8a}
+.ga-price{display:flex;align-items:center;gap:.25em;font:700 min(2.8cqw,1.8cqh)/1 Arial,sans-serif;color:#6a5a40}.ga-price b{font-size:1.2em;color:#2a3a6e}
+.ga-lead{font:600 min(2.7cqw,1.7cqh)/1.2 Arial,sans-serif;color:#4a5a7a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ga-you{color:#2f8a3a}.ga-none{color:#9a8a6a}
+.ga-side{display:grid;justify-items:end;gap:.6em}
+.ga-time{padding:.25em .7em;border-radius:99px;background:#fff3d6;border:1px solid #f0d28a;font:800 min(2.7cqw,1.7cqh)/1 Arial,sans-serif;color:#a0560a;white-space:nowrap}
+.ga-btns{display:grid;gap:.45em}
+#stage #main .ga-room :is(.ga-bid,.ga-buy){min-height:0;padding:min(1.8cqw,1.15cqh) min(3cqw,1.9cqh);border-radius:99px;font:900 min(3cqw,1.9cqh)/1 Arial,sans-serif;white-space:nowrap;box-shadow:0 2px 0 #c9901a,0 3px 6px #8a6a1a33}
+#stage #main .ga-room .ga-bid{border:2px solid #fff;background:linear-gradient(#fff3a8,#f5c242);color:#6a3a08}
+#stage #main .ga-room .ga-buy{border:2px solid #fff;background:linear-gradient(#f1e8ff,#cdb6f6);color:#4a2a8a;box-shadow:0 2px 0 #9a7ad0,0 3px 6px #4a2a8a33}
+#stage #main .ga-room :is(.ga-bid,.ga-buy):disabled{background:#f1ece2;color:#a89a80;box-shadow:none;opacity:1;filter:none}
+.ga-stamp{padding:5px 9px;border-radius:8px;border:2px solid #9aa8c0;color:#6a7aa0;font:900 min(2.9cqw,1.8cqh)/1 Arial,sans-serif;transform:rotate(-6deg);background:#f6f8fc;white-space:nowrap}
+.ga-stamp.won,.ga-stamp.lead{border-color:#3aa04a;color:#2f8a3a;background:#f0fff0}.ga-stamp.out,.ga-stamp.lost{border-color:#d0604a;color:#c0392b;background:#fff3f0}.ga-stamp.sold{border-color:#c9a04a;color:#9a6a12;background:#fffaf0}
+.ga-sub{margin:.8cqh 1% 0;font:900 min(3.6cqw,2.3cqh)/1.1 Georgia,serif;color:#8a5a12}
+.ga-empty{display:grid;justify-items:center;gap:8px;margin:3cqh 4%;padding:4cqh 6%;border-radius:18px;background:#fffdf8;border:2px solid #fff;box-shadow:0 3px 12px #2a4a7a22;text-align:center}
+.ga-empty .bag-ico{width:min(22cqw,13cqh);height:min(22cqw,13cqh)}
+.ga-empty h3{margin:0;font:900 min(5cqw,3.2cqh)/1.1 Georgia,serif;color:#8a4a10}.ga-empty p{margin:0;font:600 min(3.2cqw,2cqh)/1.35 Arial,sans-serif;color:#4a5a7a}
+.ga-div{display:grid;gap:1.2cqh;padding:min(3cqw,2cqh);border-radius:16px;background:#fffdf8;border:2px solid #fff;box-shadow:0 2px 8px #2a4a7a22}
+.ga-divtop{display:flex;align-items:center;gap:3cqw}.ga-divtop>.ga-prism{width:min(13cqw,8cqh);height:min(13cqw,8cqh)}
+.ga-divtop span{display:grid;gap:.2em;margin-right:auto}.ga-divtop small{font:700 min(2.8cqw,1.8cqh)/1 Arial,sans-serif;color:#6a5a40}.ga-divtop b{font:900 min(7cqw,4.4cqh)/1 Georgia,serif;color:#2a3a6e}
+#stage #main .ga-room .ga-claim{min-height:0;padding:min(2.4cqw,1.5cqh) min(6cqw,3.8cqh);border-radius:99px;border:2px solid #fff;background:linear-gradient(#fff3a8,#f5c242);color:#6a3a08;font:900 min(3.8cqw,2.4cqh)/1 Georgia,serif;box-shadow:0 3px 0 #c9901a,0 4px 8px #8a6a1a33}
+#stage #main .ga-room .ga-claim:disabled{background:#f1ece2;color:#a89a80;box-shadow:none;opacity:1;filter:none}
+.ga-div>p{margin:0;font:600 min(2.9cqw,1.85cqh)/1.35 Arial,sans-serif;color:#4a5a7a}
+.ga-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.6cqw}
+.ga-stats span{display:grid;gap:.3em;justify-items:center;padding:.6em .2em;border-radius:10px;background:#f2f8ff;border:1px solid #d4e6f8;text-align:center}
+.ga-stats small{font:700 min(2.4cqw,1.5cqh)/1.1 Arial,sans-serif;color:#6a7aa0}.ga-stats b{display:flex;align-items:center;font:900 min(3.4cqw,2.2cqh)/1 Arial,sans-serif;color:#2a3a6e}
+.ga-row{display:grid;grid-template-columns:min(10cqw,6.4cqh) minmax(0,1fr) auto;align-items:center;gap:2.4cqw;padding:min(1.4cqw,.9cqh) min(2.4cqw,1.5cqh);border-radius:12px;background:#fffdf8;border:1px solid #f0e0b0}
+.ga-row.ga-log{grid-template-columns:minmax(0,1fr) auto}
+.ga-row span{display:grid;gap:.25em;min-width:0}.ga-row span b{font:800 min(3cqw,1.9cqh)/1.1 Arial,sans-serif;color:#3a3020}.ga-row span small{font:600 min(2.5cqw,1.6cqh)/1.2 Arial,sans-serif;color:#6a5a40;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ga-row em{font:900 normal min(3.4cqw,2.2cqh)/1 Arial,sans-serif;color:#2f8a3a}.ga-row em.done{color:#8a9aa0}
+.ga-note{margin:0 2%;font:600 min(2.9cqw,1.85cqh)/1.3 Arial,sans-serif;color:#6a7aa0}
+.ga-navico{display:grid!important;place-items:center;aspect-ratio:1;background:none!important}.ga-navico .bag-ico{width:100%;height:100%}
+html body #stage #main .satchel-nav.gld-nav{gap:.5%}
+html body #stage #main .satchel-nav.gld-nav button:not([data-back]){width:13.4%;font-size:clamp(10px,2.25cqw,16px)!important;white-space:nowrap;letter-spacing:-.01em;padding-left:0!important;padding-right:0!important}
+#stage #main .ga-room :is(.ga-tabs button,.ga-bid,.ga-buy,.ga-claim,.ga-q){text-shadow:none}
+/* pop-ups */
+.ga-pc .ga-phead{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;gap:10px;margin:0 30px 8px 0}
+#stage #modal.sk-pop .ga-pc .ga-phead h2{margin:0;text-align:left}#stage #modal.sk-pop .ga-pc .ga-phead p{margin:2px 0 0;font-size:13px!important;text-align:left}
+.ga-pc .ga-tile b{font-size:13px}
+.ga-plines{display:grid;gap:4px;margin:6px 0}
+.ga-plines span{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:10px;background:#fff8e6;border:1px solid #f0e0b0;font:600 14px/1.1 Arial,sans-serif;color:#5a4a30}
+.ga-plines b{display:flex;align-items:center;gap:2px;font:800 15px/1 Arial,sans-serif;color:#2a3a6e}.ga-plines b.ga-mybid{font-size:18px;color:#a0560a}
+.ga-why{margin:6px 0 0;text-align:center;font:700 14px/1.2 Arial,sans-serif;color:#c0392b}
+/* Skin room, light fix (2026-12-02): the v301 room was dark, its ring strip and disabled Upgrade did nothing, the stat
+   list was cut and the seven tabs scrolled under the back button. Light sky-to-ivory room like the satchel rooms, the
+   strip and the Transform pill are gone (Morphing does that), the right card links to where the stats really grow
+   (`grow` in skinPages), stats in two columns, all seven tabs in one row. */
+html body[data-screen=citySkin] #stage{width:min(100%,86dvh)}
+html body[data-screen=citySkin] #stage #main .skin-room{grid-template-rows:auto auto minmax(0,1fr) auto auto auto;gap:min(1.1cqh,1.6cqw);padding:min(1.2cqh,1.6cqw) 2.2% 0;color:#3a3020;text-shadow:none;background:radial-gradient(ellipse at 50% 34%,#ffffffd9,transparent 50%),linear-gradient(#cfe6fb,#e6f2fd 34%,#f7f6ee 70%,#fbf1dc)}
+html body[data-screen=citySkin] #stage #main .skin-room:has(>.companion-forms){grid-template-rows:auto auto minmax(0,1fr) auto auto auto auto}
+html body[data-screen=citySkin] #stage #main .skin-room .satchel-top{gap:1.2%;font-size:min(2.6cqw,1.9cqh)}
+html body[data-screen=citySkin] #stage #main .skin-room .satchel-top strong{margin-right:auto;padding:.3em 1.1em .3em .8em;background:linear-gradient(#fff6d8,#f3d68c);border:1px solid #d6a94a;border-radius:0 2em 2em 0;color:#6b3f0c;font-size:min(3.4cqw,2.5cqh);text-shadow:0 1px 0 #fff8;box-shadow:0 2px 6px #8a5a1222}
+html body[data-screen=citySkin] #stage #main .skin-room .satchel-top>span{display:flex;align-items:center;gap:.3em;padding:.2em .7em .2em .25em;background:#fffffff0;border:1px solid #e2c47a;border-radius:2em;color:#3a3020;font-size:min(2.6cqw,1.9cqh);box-shadow:0 1px 3px #0b163a1a}
+html body[data-screen=citySkin] #stage #main .skin-room .satchel-top img{width:min(4.4cqw,3.2cqh);height:min(4.4cqw,3.2cqh)}
+html body[data-screen=citySkin] #stage #main .skin-room>header{padding:0 1%}
+html body[data-screen=citySkin] #stage #main .skin-room>header h2{color:#8a5a12;font:700 min(4.6cqw,3.3cqh) Georgia,serif;text-shadow:0 1px 0 #fff}
+html body[data-screen=citySkin] #stage #main .skin-room .spirit-value{color:#a0560a;font-size:min(4.4cqw,3.2cqh);text-shadow:0 1px 0 #fff}
+/* the picture floats on a soft light disc */
+html body[data-screen=citySkin] #stage #main .skin-room .companion-show{background:radial-gradient(closest-side,#ffffff 0,#ffffffb3 45%,#dcefff55 72%,transparent 100%)}
+html body[data-screen=citySkin] #stage #main .skin-room .skin-object{width:min(88%,62cqh);height:92%}
+html body[data-screen=citySkin] #stage #main .skin-room .skin-object>:is(img,svg){filter:drop-shadow(0 6px 10px #3a5a8a40)}
+html body[data-screen=citySkin] #stage #main .skin-room .companion-show label{top:0;left:0;padding:.3em .8em .3em .45em;background:#ffffffe6;border:1px solid #e2c47a;border-radius:2em;color:#6a5a40;font:700 min(2.6cqw,1.9cqh) Arial,sans-serif;box-shadow:0 1px 3px #8a5a1222;cursor:pointer}
+html body[data-screen=citySkin] #stage #main .skin-room .companion-show input{accent-color:#e0a030;width:min(3.2cqw,2.3cqh)!important;height:min(3.2cqw,2.3cqh)!important;font-size:inherit;padding:0!important;border-radius:4px}
+/* Morphing: three preview cards */
+html body[data-screen=citySkin] #stage #main .skin-room>.companion-forms{gap:2%;height:min(13cqh,19cqw);padding:0;background:none;border:0}
+html body[data-screen=citySkin] #stage #main .skin-room .companion-forms button{padding:.3em .2em .25em;background:linear-gradient(#fff,#eef6fd);border:1px solid #bcd8f2;border-radius:12px;color:#4a6a8a;font:700 min(2.8cqw,2cqh) Arial,sans-serif;box-shadow:0 1px 3px #3a5a8a1f}
+html body[data-screen=citySkin] #stage #main .skin-room .companion-forms button>small{font:inherit;color:inherit!important;text-shadow:0 1px 0 #fff!important}
+html body[data-screen=citySkin] #stage #main .skin-room .companion-forms button[aria-pressed=true]{background:linear-gradient(#fffdf4,#fbefd2);border:2px solid #f0b830;color:#6b3f0c;box-shadow:0 0 8px #ffd76a77}
+html body[data-screen=citySkin] #stage #main .skin-room .companion-forms :is(img,svg,.generated-image){min-height:0;width:100%;height:100%;object-fit:contain}
+/* stats card + where they grow */
+html body[data-screen=citySkin] #stage #main .skin-room .companion-stats{overflow:visible;margin:0;padding:min(1.4cqh,2cqw) 3%;grid-template-columns:1.7fr 1fr;gap:3%;background:linear-gradient(#fffdf6,#fbf0d6);border:1px solid #ead7a6;border-radius:14px;color:#4a4030;box-shadow:0 2px 6px #8a5a1214}
+html body[data-screen=citySkin] #stage #main .skin-room .companion-stats>div:first-child{display:grid;grid-template-columns:1fr 1fr;gap:min(.5cqh,.7cqw) 6%}
+html body[data-screen=citySkin] #stage #main .skin-room .companion-stats>div:first-child>small{grid-column:1/-1;text-align:left;color:#8a5a12;font:700 min(2.6cqw,1.85cqh) Arial,sans-serif}
+html body[data-screen=citySkin] #stage #main .skin-room .companion-stats>div:first-child>div{display:flex;justify-content:space-between;gap:.4em;padding:.25em .5em;background:#ffffffb3;border-radius:8px;font:600 min(2.7cqw,1.9cqh) Arial,sans-serif;color:#5a4a30}
+html body[data-screen=citySkin] #stage #main .skin-room .companion-stats>div:first-child>div>span{color:#3a3020;font-weight:800}
+html body[data-screen=citySkin] #stage #main .skin-room .companion-stats>div:first-child>div>b{color:#7a6a50!important;font-weight:700;text-shadow:none}
+html body[data-screen=citySkin] #stage #main .skin-room .companion-stats>div+div{border-left:1px dashed #e2c47a;gap:min(.8cqh,1.1cqw);align-content:center}
+html body[data-screen=citySkin] #stage #main .skin-room .companion-stats>div+div small{color:#8a7a5a;font:600 min(2.4cqw,1.7cqh) Arial,sans-serif}
+html body[data-screen=citySkin] #stage #main .skin-room .companion-stats>div+div strong{color:#6b3f0c;font:700 min(3cqw,2.15cqh) Georgia,serif}
+html body[data-screen=citySkin] #stage #main .skin-room .skin-go{min-width:46%;padding:.45em 1.4em;border:1px solid #d9a23a;border-radius:2em;background:linear-gradient(#fff3a8,#f0b830);color:#5a2a06;font:800 min(2.9cqw,2.1cqh) Arial,sans-serif;text-shadow:0 1px 0 #fff8;box-shadow:0 2px 4px #8a5a1233}
+/* mode pills */
+html body[data-screen=citySkin] #stage #main .skin-room .companion-modes{gap:2%;padding:0;background:none;border:0}
+html body[data-screen=citySkin] #stage #main .skin-room .companion-modes button{padding:.5em .3em;background:#e9f3fc;border:1px solid #bcd8f2;border-radius:2em;color:#4a6a8a;font:700 min(2.8cqw,2cqh) Arial,sans-serif;text-shadow:none}
+html body[data-screen=citySkin] #stage #main .skin-room .companion-modes button[aria-pressed=true]{background:linear-gradient(#ffe7a0,#e9b552);border-color:#d9a23a;color:#4a2a08;box-shadow:0 0 6px #ffd76a88}
+/* bottom bar: back + seven tabs in one row, no scrolling */
+html body #stage #main .skin-room>.skin-nav{display:flex;align-items:center;gap:1%;margin:0 -2.4%;padding:min(.8cqh,1cqw) 1.5% min(1cqh,1.4cqw);background:linear-gradient(#fffdf6,#f3e6c6);border-top:1px solid #e2c47a;box-shadow:0 -2px 8px #8a5a1214}
+html body #stage #main .skin-room>.skin-nav>button[data-back]{flex:0 0 auto!important;width:min(12cqw,8cqh)!important;height:min(12cqw,8cqh)!important;padding:3px!important}
+html body #stage #main .skin-room .skin-scroll{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.8%;overflow:visible;flex:1}
+html body #stage #main .skin-room .skin-scroll button{display:grid;grid-template-rows:auto auto;justify-items:center;align-content:start;gap:.15em;min-width:0;padding:.3em .1em;background:transparent;border:1px solid transparent;border-radius:10px;color:#6a5a40;font:700 min(2.2cqw,1.6cqh)/1.1 Arial,sans-serif;white-space:normal;text-align:center;text-shadow:0 1px 0 #fff;overflow:hidden}
+html body #stage #main .skin-room .skin-scroll button[aria-pressed=true]{background:linear-gradient(#fffdf4,#fbe7b4);border-color:#e2bf6e;color:#a0560a;box-shadow:inset 0 -3px 0 #f0b830}
+html body #stage #main .skin-room .skin-scroll button :is(img,svg,.generated-image){width:min(8.5cqw,6cqh)!important;height:min(8.5cqw,6cqh)!important;object-fit:contain;filter:drop-shadow(0 1px 2px #5a3a1255)}
+/* Gear Crafting fit (2026-12-02): at 590 x 690 the work column overflowed and the counts under the slot tiles hid
+   behind the family tabs. Smaller orbit, material and place tiles, tighter gaps; tall screens keep a bigger orbit.
+   The round back button of the four satchel rooms' bottom bar grows with the bar (it stayed 52 px on the iPad). */
+html body[data-screen=cityCraft] #stage #main .loom .loom-work:not(.tu-work){display:flex;flex-direction:column;justify-content:space-between;padding:min(.6cqh,1cqw) 1cqw min(.6cqh,1cqw)}
+html body[data-screen=cityCraft] #stage #main .loom .loom-work:not(.tu-work)>*{flex-shrink:0}
+html body[data-screen=cityCraft] #stage #main .loom button.loom-orbit{width:min(60%,max(13.5cqh,calc(17cqh - 30px)))}
+html body[data-screen=cityCraft] #stage #main .loom .loom-work:not(.tu-work) h2{margin:.2em 0 .1em}
+html body[data-screen=cityCraft] #stage #main .loom .loom-row{margin:min(.9cqh,1.4cqw) 0 0;gap:1.2cqw}
+html body[data-screen=cityCraft] #stage #main .loom .loom-row>*{width:min(15%,9cqh)}
+html body[data-screen=cityCraft] #stage #main .loom .loom-row:has(>:nth-child(6))>*{width:min(14.2%,9cqh)}
+html body[data-screen=cityCraft] #stage #main .loom .loom-work:not(.tu-work)>p{margin:min(.5cqh,.8cqw) 0 0;line-height:1.3}
+html body[data-screen=cityCraft] #stage #main .loom .loom-buttons{margin:min(1cqh,1.5cqw) 0}
+html body[data-screen=cityCraft] #stage #main .loom .loom-buttons button{padding:.55em .2em}
+html body[data-screen=cityCraft] #stage #main .loom .loom-slots{gap:1cqw 1.4cqw;padding-bottom:2px}
+html body:is([data-screen=cityBag],[data-screen=cityCraft],[data-screen=cityVault],[data-screen=cityDevour]) #stage #main .satchel-nav>button[data-back]{width:min(12cqw,6.6cqh)!important;height:min(12cqw,6.6cqh)!important;min-width:52px!important;min-height:52px!important;padding:3px!important;flex:none}

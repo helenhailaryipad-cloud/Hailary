@@ -474,6 +474,7 @@ function stats(save){const b=bonuses(save);
  if(typeof Titles!=='undefined')for(const [key,n] of Object.entries(Titles.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof Forge!=='undefined')for(const [key,n] of Object.entries(Forge.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof Patron!=='undefined')for(const [key,n] of Object.entries(Patron.bonus(save)))b[key]=(b[key]||0)+n;
+ if(typeof WingUp!=='undefined')for(const [key,n] of Object.entries(WingUp.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof Vow!=='undefined')for(const [key,n] of Object.entries(Vow.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof Talents!=='undefined')for(const [key,n] of Object.entries(Talents.bonus(save)))b[key]=(b[key]||0)+n;
  const cards=globalThis.MoonwaterFish.totals(save.fishCards);
@@ -656,13 +657,14 @@ const bagItems=[
  {id:'matCloak',name:'Moonsilk Spool',kind:'Companion Material',rarity:'p',mat:true,art:true,comp:'cloak',text:'Upgrades and tiers up your Cloak in the Companion room. Material Dungeons (Gameplay) give it.'},
  {id:'matBack',name:'Wayfarer Buckle',kind:'Companion Material',rarity:'p',mat:true,art:true,comp:'back',text:'Upgrades and tiers up your Back Accessory in the Companion room. Material Dungeons (Gameplay) give it.'},
  {id:'matFootprint',name:'Starstep Pebble',kind:'Companion Material',rarity:'p',mat:true,art:true,comp:'footprint',text:'Upgrades and tiers up your Footprint in the Companion room. Material Dungeons (Gameplay) give it.'},
- {id:'matTail',name:'Plume Tuft',kind:'Companion Material',rarity:'p',mat:true,art:true,comp:'tail',text:'Upgrades and tiers up your Tail in the Companion room. Material Dungeons (Gameplay) give it.'}
+ {id:'matTail',name:'Plume Tuft',kind:'Companion Material',rarity:'p',mat:true,art:true,comp:'tail',text:'Upgrades and tiers up your Tail in the Companion room. Material Dungeons (Gameplay) give it.'},
+ {id:'wingPlume',name:'Wing Plume',kind:'Wing Material',rarity:'p',mat:true,art:true,wing:true,text:'Raises a pair of owned wings one level in Wing Ascension (Fashion, Wings, Ascend). Skyplume Spire (Gameplay, Material) gives them.'},
+ {id:'wingQuill',name:'Starlight Quill',kind:'Wing Material',rarity:'r',mat:true,art:true,wing:true,text:'Lights a star of a pair of owned wings in Wing Ascension (at Lv. 10, 20, 30, 40 and 50). A rarer find in Skyplume Spire.'},
 ];
 const bagItemById=Object.fromEntries(bagItems.map(i=>[i.id,i]));
 const bagOf=s=>s.bag||{...bagStarter},vaultOf=s=>s.vault||{};
 function bagCount(s,id){const n=bagOf(s)[id];return Number.isInteger(n)&&n>0?n:0}
 function bagTake(s,id,n){if(!(n>0))return true;const bag=bagOf(s);if((bag[id]||0)<n)return false;bag[id]-=n;if(!bag[id])delete bag[id];s.bag=bag;return true}
-function bagTake(s,id,n){const bag=bagOf(s),left=(bag[id]||0)-n;if(left>0)bag[id]=left;else delete bag[id];s.bag=bag}
 function bagAdd(s,id,n=1){if(!Object.hasOwn(bagItemById,id)||!(n>0))return 0;const bag=bagOf(s);bag[id]=Math.min(bagStackMax,(bag[id]||0)+Math.round(n));s.bag=bag;return bag[id]}
 function bagStacks(s){const bag=bagOf(s);return bagItems.filter(i=>bag[i.id]>0).map(i=>({id:i.id,n:bag[i.id],item:i}))}
 // Places taken in the bag: every stack and every piece of equipment that is not in the warehouse.
@@ -1271,6 +1273,7 @@ function guildBossClaim(s,rng=Math.random,now=Date.now()){
  const prize=guildBossRank.find(x=>b.rank<=x.to);g.bossDone=true;g.coins+=guildRules.bossCoins;s.guild=guildPack(g);
  for(const [id,n] of Object.entries(prize.items))bagAdd(s,id,n);
  const gear=addDrop(s,b.tier,slots[Math.floor(rng()*slots.length)].id,prize.rank);
+ if(typeof GuildAuction!=='undefined')GuildAuction.fromBeast(s,now);
  return {coins:guildRules.bossCoins,items:prize.items,rank:b.rank,gear:gear.uid?gear:null,quality:prize.rank};
 }
 function guildBuy(s,id,now=Date.now()){
