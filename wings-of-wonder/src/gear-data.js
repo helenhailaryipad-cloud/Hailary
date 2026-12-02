@@ -535,7 +535,7 @@ function tierUpGear(save,uid,rng=Math.random){
  e.template=t.slot+'-t'+(t.tier+1);save.equipment=eq;
  return {ok:true,entry:e,from:t.tier,to:t.tier+1,cost:c,before,after:detail(e).power};
 }
-function perform(save,uid,action,donors=[]){const eq=state(save);const i=eq.items.find(e=>e.uid===uid);if(!i)return {ok:false,error:'Item not found.'};if(i.stored)return {ok:false,error:'Withdraw this item first.'};if(action==='star')return {ok:false,error:'Stars are made in Gear Crafting.'};if(action==='equip'||action==='craft'){
+function perform(save,uid,action,donors=[]){const eq=state(save);const i=eq.items.find(e=>e.uid===uid);if(!i)return {ok:false,error:'Item not found.'};if(i.stored)return {ok:false,error:'Withdraw this item first.'};if(action==='star')return {ok:false,error:'Stars are made in Gear Crafting.'};if(action==='craft')return {ok:false,error:'Tier-up is in Gear Crafting.'};if(action==='equip'||action==='craft'){
  if(action==='craft'&&i.starter)return {ok:false,error:'Use a spare item for tier synthesis.'};
  const target=catalog[i.template].tier+(action==='craft'?1:0);
  if(target<=maxTier&&target>unlockedTier(save))return {ok:false,error:'T'+target+' unlocks at hero level '+requiredLevel(target)+'.'};
