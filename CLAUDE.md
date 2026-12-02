@@ -2536,17 +2536,28 @@ the reference's "OldGods". Own names, art and wording; placeholders throughout.
   now counts free openings).
 - Forgotten Realm (reference "LostRealm"): `.rl-v2` hall, 3 Fallen Titans + 3 Rune Wraiths (existing guardian paintings), open
   Tue / Thu / Sat 20:45-21:25 UTC, 2 entries a window, pays stones, essence, Rose Shards, cards; damage ranking vs 24 AI
-  (display only, no rank payout yet). Also in every hall's mode strip (`rlStrip`, tag "Titan Runes").
+  (`rankList`: AI scaled by her power when she first entered the window, `fr.pw`). Also in every hall's mode strip (`rlStrip`,
+  tag "Titan Runes").
+- Realm rank rewards (2026-12-02): when a window she dealt damage in has closed, `Titans.realm` settles it once
+  (`realmSettle`): bracket `realmRanks` No.1 / 2-3 / 4-10 / 11-25 = 1 Pink / 2 Red / 2 Orange / 2 Purple stones + 600 / 400 /
+  250 / 120 Titan Dust (straight into the shrine) + Seeker's Compasses 3 / 2 / 1 / 1, Ember Torches 2 / 1 / 1 / 0, a Titan
+  Summon Card for No.1 (by mail from the "Realm Warden", `titansRealmState()` from `home()` and `showTitans`, `realmTake`).
+  Last result `frl {w,rank,dmg,q,n,dust}` (no second payout for a window <= `frl.w`), letter part `frd` until mailed. Hall: a
+  tappable line "Last window: place N · ..." opens the Ranking Rewards pop-up (`tiRankRewards`, brackets as tiles).
+- Compasses / torches in shops: General Store `pool` Seeker's Compass (1 a day, 2,800 gold), Sky Arena Honor Shop Seeker's
+  Compass 1,500 (2 a day) and Ember Torch 900 (2 a day). Daily Must-Do row "Tomb Searching" (2 chests = 10 activity, key `tomb`:
+  `tiTick(n,'tomb')` on every chest opening; the realm still ticks `titans`; Missed gives 600 gold + 1 compass).
+- Stone tiles: the "T1" chip is dark text on an ivory pill rimmed in the quality colour (white on White / Orange was unreadable).
 - Guardians: Seeker's Compass 5%, Sealed Rune Casket 4% (`bossRare`; casket = one Purple / Orange / Red stone, gain kind 'titan').
   Ways in: drawer "Titans", Power Up row "Ancient Titans" (`Titans.due`), bag item cards. Red dots: summon ready, slot
   unlockable, chests to open (free or compasses), realm entries.
-- Optional save `S.titans {n, p[{i,k,q,t,l,x,s}], g{tid:[[id,x,y,r]]}, on[], lay{}, sl, au, ch, dust, rs, tx, tb, fr, tc{a,h,n,j,skip,auto}}`
+- Optional save `S.titans {n, p[{i,k,q,t,l,x,s}], g{tid:[[id,x,y,r]]}, on[], lay{}, sl, au, ch, dust, rs, tx, tb, fr, tc{a,h,n,j,skip,auto}, frl, frd}`
   (`Titans.valid`: shapes belong to their kind, placements inside the mask without overlap, levels within the tier cap).
 - Art (image model): `art-source/titans/` -> `titan-<id>` 1024 x 1536, `titan-carve-<id>`, atlases `titan-pieces` (8 x 12, gem
   hue per quality), `titan-passives`, `titan-tools`, `titan-items`, `titan-tomb` (Forgotten Realm), `titan-tomb2`,
   `forge-titanKey` (compass) / `Torch` / `Seal` / `Card` by
   `scripts/build-titans-art.py`; chat preview: `titan-*`, `forge-titan*` in `STORE`.
-- Not built: rank rewards of the Forgotten Realm, Sunlit II / III titans' own art (they exist as qualities), the reference's
+- Not built: Sunlit II / III titans' own art (they exist as qualities), the reference's
   "Divine Realm" event shop.
 
 ## Starlight Grace (2026-12-02, built by a helper agent)

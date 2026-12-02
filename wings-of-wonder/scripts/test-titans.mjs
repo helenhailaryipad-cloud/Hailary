@@ -30,3 +30,23 @@ for (const t of T.list) {
 }
 if (bad) { console.error(bad + ' titans cannot be filled'); process.exit(1); }
 console.log('PASS: every titan mix fits its tablet with the largest stones of its qualities');
+
+// Forgotten Realm rank rewards: paid once after the window closes, only with damage dealt
+{
+  const fail = m => { console.error(m); process.exit(1); };
+  let t0 = Date.UTC(2026, 11, 1, 20, 50); while (!T.realmWin(t0).open) t0 += 864e5;
+  const w = T.realmWin(t0), s = {}; T.data(s);
+  if (!T.challenge(s, 'w1', 50000, T.rngOf('t'), t0)) fail('challenge failed');
+  const n0 = s.titans.p.length, d0 = s.titans.dust;
+  if (T.realmTake(s, t0 + 6e4)) fail('paid while the window is open');
+  const after = w.end + 5e3, d = T.realmTake(s, after), v = s.titans, b = T.realmRank(d ? d.rank : 99);
+  if (!d || d.rank < 1 || d.rank > 25 || v.frl.rank !== d.rank || v.p.length - n0 !== b.n || v.dust - d0 !== b.dust || v.p.slice(n0).some(p => p.q !== b.q)) fail('rank payout wrong');
+  if (!Object.keys(d.items).length || !Object.keys(d.items).every(k => ['titanKey', 'titanTorch', 'titanCard'].includes(k))) fail('mail items wrong');
+  if (!T.valid(v)) fail('settled save invalid');
+  if (T.realmTake(s, after + 6e4) || T.realmTake(s, after + 7 * 864e5) || v.dust - d0 !== b.dust) fail('paid twice');
+  const e = {}; T.data(e); T.realm(e, t0); if (T.realmTake(e, after) || e.titans.frl) fail('paid without damage');
+  const bad = JSON.parse(JSON.stringify(v)); bad.frl.rank = 40; if (T.valid(bad)) fail('valid() accepts a bad frl');
+  const bad2 = JSON.parse(JSON.stringify(v)); bad2.frd = { w: 1, rank: 1, dmg: 1, items: { gold: 5 } }; if (T.valid(bad2)) fail('valid() accepts bad frd items');
+  if (T.realmRanks.map(r => T.realmRank(r.top).top).join() !== '1,3,10,25' || T.realmRank(1).card !== 1 || T.realmRank(2).card) fail('brackets wrong');
+  console.log('PASS: Forgotten Realm rank rewards pay once after the window, only with damage, and validate');
+}

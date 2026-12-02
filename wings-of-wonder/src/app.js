@@ -1361,6 +1361,7 @@ function cityTool(icon,label,action){
 }
 function home(){
  if(typeof titlesCheck==='function')titlesCheck();
+ if(typeof titansRealmState==='function')titansRealmState();
  const mount=currentMount(),st=stats();
  // Beside Reina stand exactly the pets placed in the three Primary Pet slots (Pet -> Formation), each in its own spot.
  const pets=WonderGear.petTeam(S).slice(0,3).map((id,slot)=>id?{...item(id),slot}:null).filter(Boolean);

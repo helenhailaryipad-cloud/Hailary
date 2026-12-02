@@ -16,7 +16,7 @@ const Store = {
     ['wish', 1, 1800, 3], ['stonebag', 2, 800, 3], ['shardbag', 1, 1400, 2], ['essence', 2, 1600, 2], ['gembox', 1, 3000, 1],
     ['petTreat', 10, 1200, 3], ['badgeOre', 3, 1500, 2], ['wingPlume', 3, 1800, 2], ['evoOre', 2, 2000, 2], ['awakenCore', 2, 2200, 2],
     ['setAurora', 2, 2000, 2], ['relicDust', 5, 2500, 2], ['spiritEmber', 3, 2400, 2], ['sealbag', 1, 1600, 2], ['ascendShard', 1, 2600, 2],
-    ['matMount', 2, 1500, 2], ['matElf', 2, 1500, 2], ['matCloak', 2, 1500, 2], ['matBack', 2, 1500, 2], ['matFootprint', 2, 1500, 2], ['matTail', 2, 1500, 2]
+    ['titanKey', 1, 2800, 1], ['matMount', 2, 1500, 2], ['matElf', 2, 1500, 2], ['matCloak', 2, 1500, 2], ['matBack', 2, 1500, 2], ['matFootprint', 2, 1500, 2], ['matTail', 2, 1500, 2]
   ],
   // [bag item, count, prisms, limit a day]
   prismPool: [['chest3', 1, 90, 1], ['petegg', 1, 60, 1], ['mythPlume', 1, 80, 1], ['wingQuill', 1, 70, 1], ['divineSpark', 1, 90, 1],

@@ -163,6 +163,15 @@ const Titans = {
   ],
   realmLoot: { fallen: { odds: [[3, .7], [4, .3]], ch: 1500, rs: 10, card: .2, key: .5, torch: .2 }, wraith: { odds: [[2, .55], [3, .45]], ch: 800, rs: 0, card: .08, key: .25, torch: .1 } },
   realmAi: 24,
+  // rank rewards of a closed window (paid once, only with damage dealt): stones `n` of quality `q`, Titan Dust, Seeker's
+  // Compasses, Ember Torches, Titan Summon Cards. Stones and dust go straight into the shrine, the bag items by mail.
+  realmRanks: [
+    { top: 1, label: 'No.1', q: 5, n: 1, dust: 600, key: 3, torch: 2, card: 1 },
+    { top: 3, label: 'No.2-3', q: 4, n: 2, dust: 400, key: 2, torch: 1, card: 0 },
+    { top: 10, label: 'No.4-10', q: 3, n: 2, dust: 250, key: 1, torch: 1, card: 0 },
+    { top: 25, label: 'No.11-25', q: 2, n: 2, dust: 120, key: 1, torch: 0, card: 0 }
+  ],
+  realmFromName: 'Realm Warden',
   // starter stones so the first titan can be awakened at once
   starter: [[0, 0], [1, 0], [0, 1], [7, 0], [1, 1], [5, 1], [3, 1], [6, 1]],
 
@@ -449,7 +458,23 @@ const Titans = {
     }
     return { open: false, start: 0, end: 0 };
   },
-  realm(s, now = Date.now()) { const v = this.data(s), w = this.realmWin(now); if (!v.fr || v.fr.w !== w.start) v.fr = { w: w.start, used: 0, dmg: 0, log: [] }; return v.fr; },
+  realm(s, now = Date.now()) { const v = this.data(s), w = this.realmWin(now); if (!v.fr || v.fr.w !== w.start) { this.realmSettle(s, v.fr, now); v.fr = { w: w.start, used: 0, dmg: 0, log: [] }; } return v.fr; },
+  realmLen() { return (this.realmTo - this.realmFrom) * 6e4; },
+  realmRank(rank) { return this.realmRanks.find(b => rank <= b.top) || this.realmRanks[this.realmRanks.length - 1]; },
+  // a closed window with damage: rank it once (AI field of that window, her power when she first entered it), put the
+  // stones and dust into the shrine, keep the last result in `frl` and the letter's part in `frd` (taken by `realmTake`)
+  realmSettle(s, f, now = Date.now()) {
+    const v = this.data(s); if (!f || !f.w || !(f.dmg > 0) || now < f.w + this.realmLen() || (v.frl && v.frl.w >= f.w)) return null;
+    const rank = this.rankList(f.w, f.pw || 1, f.dmg, 1).find(x => x.me).rank, b = this.realmRank(rank), rng = this.rngOf('frp' + f.w), got = [];
+    for (let k = 0; k < b.n; k++) got.push(this.add(s, Math.floor(rng() * 8), b.q, 1, rng).i);
+    v.dust += b.dust;
+    const items = {}; if (b.key) items.titanKey = b.key; if (b.torch) items.titanTorch = b.torch; if (b.card) items.titanCard = b.card;
+    v.frl = { w: f.w, rank, dmg: f.dmg, q: b.q, n: b.n, dust: b.dust };
+    v.frd = { w: f.w, rank, dmg: f.dmg, items };
+    return v.frd;
+  },
+  // the letter part of a settled window, once (the UI mails it)
+  realmTake(s, now = Date.now()) { const v = this.data(s); this.realm(s, now); const d = v.frd; if (!d) return null; delete v.frd; return d; },
   realmLeft(s, now = Date.now()) { const w = this.realmWin(now); return w.open ? this.realmEntries - this.realm(s, now).used : 0; },
   bossNeed(b, base) { return Math.round(b.need * base); },
   realmWhy(s, bid, now = Date.now()) { const w = this.realmWin(now); if (!this.bosses.find(b => b.id === bid)) return 'Unknown foe.'; if (!w.open) return 'The Forgotten Realm is sealed now.'; if (this.realmLeft(s, now) < 1) return 'No entries left in this window.'; return ''; },
@@ -458,7 +483,7 @@ const Titans = {
     if (this.realmWhy(s, bid, now)) return null;
     const b = this.bosses.find(x => x.id === bid), f = this.realm(s, now), v = this.data(s), L = this.realmLoot[b.tier];
     const dmg = Math.round(power * (24 + rng() * 12) / (b.tier === 'fallen' ? 1.4 : 1));
-    f.used++; f.dmg += dmg; f.log = f.log.concat([[bid, dmg]]).slice(-6);
+    if (!f.pw) f.pw = Math.max(1, Math.round(power)); f.used++; f.dmg += dmg; f.log = f.log.concat([[bid, dmg]]).slice(-6);
     const got = [], n = b.tier === 'fallen' ? 1 : 1 + (rng() < .5 ? 1 : 0);
     for (let k = 0; k < n; k++) { let x = rng(), q = L.odds[L.odds.length - 1][0]; for (const [qq, p] of L.odds) { if (x < p) { q = qq; break; } x -= p; } const p = this.add(s, Math.floor(rng() * 8), q, 1, rng); got.push(p); }
     v.ch += L.ch; v.rs += L.rs;
@@ -469,11 +494,16 @@ const Titans = {
   },
   // damage ranking of the window: AI hunters (seeded by the window) + her total
   ranking(s, power, now = Date.now()) {
-    const w = this.realmWin(now), f = this.realm(s, now), rng = this.rngOf('fr' + w.start);
-    const names = ['Lyra', 'Bram', 'Sorrel', 'Ivo', 'Maren', 'Teo', 'Wynn', 'Calla', 'Rook', 'Elowen', 'Fenn', 'Isolde', 'Juniper', 'Kestrel', 'Orrin', 'Pell', 'Quill', 'Rhea', 'Soren', 'Tamsin', 'Ulric', 'Vale', 'Wren', 'Yara'];
+    const w = this.realmWin(now), f = this.realm(s, now);
     const share = w.open ? Math.min(1, Math.max(.15, (now - w.start) / (w.end - w.start))) : 1;
+    return this.rankList(w.start, f.pw || power, f.dmg, share);
+  },
+  // the field of window `start`: AI hunters scaled by `power` (her power when she entered), `share` of the window gone
+  rankList(start, power, mine, share = 1) {
+    const rng = this.rngOf('fr' + start);
+    const names = ['Lyra', 'Bram', 'Sorrel', 'Ivo', 'Maren', 'Teo', 'Wynn', 'Calla', 'Rook', 'Elowen', 'Fenn', 'Isolde', 'Juniper', 'Kestrel', 'Orrin', 'Pell', 'Quill', 'Rhea', 'Soren', 'Tamsin', 'Ulric', 'Vale', 'Wren', 'Yara'];
     const list = names.slice(0, this.realmAi).map((n, i) => ({ name: n, ai: true, dmg: Math.round(power * (20 + rng() * 60) * (1.6 - i / this.realmAi) * share) }));
-    list.push({ name: 'You', me: true, dmg: f.dmg });
+    list.push({ name: 'You', me: true, dmg: mine });
     return list.sort((a, b) => b.dmg - a.dmg).map((x, i) => ({ ...x, rank: i + 1 }));
   },
 
@@ -514,7 +544,11 @@ const Titans = {
     if (v.tb !== undefined && (!v.tb || typeof v.tb.d !== 'string' || !int(v.tb.used, 99) || !int(v.tb.bought, 99) || !v.tb.shop || typeof v.tb.shop !== 'object' || !Object.entries(v.tb.shop).every(([k, n]) => this.shop.some(w => w.id === k) && int(n, 99)))) return false;
     if (v.tc !== undefined && (!v.tc || typeof v.tc !== 'object' || Array.isArray(v.tc) || !int(v.tc.a, this.chambers.length - 1) || !Number.isInteger(v.tc.h) || v.tc.h < -1 || v.tc.h >= this.chambers.length
       || (v.tc.n !== undefined && !int(v.tc.n)) || (v.tc.j !== undefined && !int(v.tc.j)) || ['skip', 'auto'].some(k => v.tc[k] !== undefined && v.tc[k] !== 0 && v.tc[k] !== 1))) return false;
-    if (v.fr !== undefined && (!v.fr || !int(v.fr.w, 1e15) || !int(v.fr.used, this.realmEntries) || !int(v.fr.dmg) || !Array.isArray(v.fr.log) || v.fr.log.length > 6)) return false;
+    if (v.fr !== undefined && (!v.fr || !int(v.fr.w, 1e15) || !int(v.fr.used, this.realmEntries) || !int(v.fr.dmg) || !Array.isArray(v.fr.log) || v.fr.log.length > 6 || (v.fr.pw !== undefined && !int(v.fr.pw, 1e15)))) return false;
+    const rk = this.realmRanks[this.realmRanks.length - 1].top;
+    if (v.frl !== undefined && (!v.frl || typeof v.frl !== 'object' || !int(v.frl.w, 1e15) || !int(v.frl.rank, rk) || v.frl.rank < 1 || !int(v.frl.dmg) || !int(v.frl.q, this.quals.length - 1) || !int(v.frl.n, 9) || !int(v.frl.dust, 1e6))) return false;
+    if (v.frd !== undefined && (!v.frd || typeof v.frd !== 'object' || !int(v.frd.w, 1e15) || !int(v.frd.rank, rk) || !int(v.frd.dmg) || !v.frd.items || typeof v.frd.items !== 'object' || Array.isArray(v.frd.items)
+      || !Object.entries(v.frd.items).every(([k, n]) => ['titanKey', 'titanTorch', 'titanCard'].includes(k) && int(n, 99)))) return false;
     return true;
   }
 };
@@ -552,10 +586,10 @@ function tiTile(p, extra = '', act = '', on = p.i === tiPick) {
   return `<button class="ti-tile${on ? ' on' : ''}" style="--qc:${Q.col}" onclick="${act || `tiPickStone(${p.i})`}" aria-label="${esc(Titans.name(p))}">${denPlain}${tiIco(p.k, p.q)}${Q.mark ? `<em class="ti-mk">${Q.mark}</em>` : ''}<b class="ti-t">T${p.t}</b><small>Lv.${p.l}</small>${tiShapeSvg(p.s, 0, '#fff')}${extra}</button>`;
 }
 function titanOpen(page, from) { tiFrom = from || 'home'; tiPage = page || 'shrine'; Titans.data(S); if (!Titans.get(tiSel)) tiSel = Titans.list[0].id; go('titans'); }
-function titanBack() { clearInterval(tiTimer); go(tiFrom === 'realms' ? 'realms' : tiFrom === 'bag' ? 'cityBag' : tiFrom === 'dungeons' ? 'dungeons' : 'home'); }
+function titanBack() { clearInterval(tiTimer); go(({ realms: 'realms', bag: 'cityBag', dungeons: 'dungeons', mustdo: 'mustdo' })[tiFrom] || 'home'); }
 function tiGo(page) { tiPage = page; showTitans(); }
 function showTitans() {
-  Titans.data(S); clearInterval(tiTimer);
+  Titans.data(S); clearInterval(tiTimer); titansRealmState();
   if (tiPage === 'tomb') return tiTomb();
   if (tiPage === 'realm') return tiRealm();
   if (tiPage === 'synth') return tiSynth();
@@ -833,7 +867,7 @@ function tzOpen() {
   if (tzBusy) return; if (Titans.compasses(S) < 1) { toast("No Seeker's Compass left"); return; }
   let jump = null; if (Titans.opt(S, 'auto') && !Titans.jumpWhy(S)) jump = Titans.jump(S);
   const c = Titans.tc(S), route = Titans.route(c.h, c.a), r = Titans.open(S); if (!r) { toast('No compass'); return; }
-  tiTick(1); save();
+  tiTick(1, 'tomb'); save();
   const show = () => { tzBusy = false; showTitans(); tzResult({ runs: 1, got: r.got, dust: r.dust, exp: r.exp, lv0: r.lv0, lv1: r.lv1, jumps: jump ? 1 : 0, torches: jump && jump.torch ? 1 : 0, prisms: jump ? jump.prisms : 0, cs: Titans.chambers.map((_, i) => i === r.c ? 1 : 0) }); };
   if (Titans.opt(S, 'skip') || !document.getElementById?.('tzMe')) return show();
   tzBusy = true;
@@ -844,7 +878,7 @@ function tzOpen() {
 function tzOpenAll() {
   if (tzBusy) return; const r = Titans.openAll(S, Titans.opt(S, 'auto'));
   if (!r.runs) { toast("No Seeker's Compass left"); return; }
-  tiTick(r.runs); save(); showTitans(); tzResult(r);
+  tiTick(r.runs, 'tomb'); save(); showTitans(); tzResult(r);
 }
 // stones grouped by kind + quality; smelted ones (Automatic Smelt / full bag) as one essence line
 function tzGains(got) {
@@ -900,7 +934,7 @@ function tzLvPop() {
   tiPop(`<h3>Exploration Level ${L.lv}</h3><p class="ti-note">Titans that can awaken from each level, and the best chest quality.</p><div class="ti-rows">${rows.join('')}</div>`);
 }
 function tiGain(p) { return `<span class="ti-gain${p.sm ? ' smelted' : ''}" style="--qc:${Titans.quals[p.q].col}">${tiIco(p.k, p.q)}<small>${p.sm ? 'Smelted +' + fmt(p.sm) : Titans.quals[p.q].name + ' ' + Titans.kinds[p.k].name}</small></span>`; }
-function tiTick(n) { try { if (typeof trailTick === 'function') trailTick('titans', n); } catch { } }
+function tiTick(n, key = 'titans') { try { if (typeof trailTick === 'function') trailTick(key, n); } catch { } }
 function tiShopPop() {
   const v = Titans.data(S), ic = w => w.q !== undefined ? tiIco(0, w.q) : w.ch ? tiItem(1) : w.rs ? tiItem(2) : w.torch ? tiItem(5) : tiItem(3);
   tiPop(`<h3>Dust Shop</h3><p class="ti-have">${tiItem(0)} Titan Dust <b>${tiN(v.dust)}</b> · restocks 00:00 UTC</p><div class="ti-rows">${Titans.shop.map(w => { const left = Titans.shopLeft(S, w.id);
@@ -927,6 +961,7 @@ function tiRealm() {
     <div class="rl-cards ti-rcards">${cards}</div>
     <div class="rl-line"><span>${w.open ? `Open now · closes in <b data-ti-until="${w.end}">${tiRealmClock(w.end - now)}</b>` : `Tue · Thu · Sat 20:45-21:25 UTC · opens in <b data-ti-until="${w.start}">${tiRealmClock(w.start - now)}</b>`}</span>
      <span>◆ Entries: <b class="${left ? '' : 'none'}">${w.open ? left : 0}</b>/${Titans.realmEntries}</span><span>Damage: <b>${tiShort(f.dmg)}</b></span></div>
+    ${tiLastLine()}
     <div class="rl-act"><span></span><button class="rl-go" ${w.open && left ? '' : 'disabled'} onclick="tiChallenge()">${denPlain}${w.open ? left ? 'Challenge' : 'No entries left' : 'Sealed'}</button><button class="rl-help" onclick="tiRealmRules()" aria-label="Rules">${denPlain}?</button></div>
    </div>${tiNav()}</section>`;
   tiTimer = setInterval(() => { if (screen !== 'titans' || tiPage !== 'realm') return clearInterval(tiTimer); let again = false;
@@ -943,4 +978,34 @@ function tiRankPop() { const list = Titans.ranking(S, tiPow()), me = list.find(x
 function tiLootPop() { const f = Titans.realm(S); tiPop(`<h3>Loot Records</h3><div class="ti-rows">${f.log.length ? f.log.slice().reverse().map(([bid, d]) => `<div class="ti-rrow"><span><b>${esc(Titans.bosses.find(b => b.id === bid)?.name || bid)}</b><small>${tiShort(d)} damage</small></span></div>`).join('') : '<p class="ti-empty">No challenges in this window yet.</p>'}</div>`); }
 function tiBossStats(bid) { const b = Titans.bosses.find(x => x.id === bid), L = Titans.realmLoot[b.tier];
   tiPop(`<h3>${esc(b.name)}</h3><p class="ti-l">Lv. <b>${b.lv}</b> · ${b.tier === 'fallen' ? 'Fallen Titan' : 'Rune Wraith'}</p><h4>Possible drops</h4>${L.odds.map(([q, p]) => `<p class="ti-l">${Titans.quals[q].name} rune stone (any kind) <b>${Math.round(p * 100)}%</b></p>`).join('')}<p class="ti-l">Rune Essence <b>×${fmt(L.ch)}</b> · Titan Summon Card <b>${Math.round(L.card * 100)}%</b> · Seeker's Compass <b>${Math.round(L.key * 100)}%</b> · Ember Torch <b>${Math.round(L.torch * 100)}%</b>${L.rs ? ` · Rose Shards <b>×${L.rs}</b>` : ''}</p>`); }
-function tiRealmRules() { tiPop(`<h3>Forgotten Realm</h3><p class="ti-l">Open on Tuesday, Thursday and Saturday, 20:45-21:25 UTC.</p><p class="ti-l">${Titans.realmEntries} entries a window. Every challenge pays rune stones and Rune Essence; Fallen Titans also give Rose Shards. Titan Summon Cards (summon slots 2 and 3) drop here.</p><p class="ti-l">The window's damage is ranked against AI hunters.</p><p class="ti-l">Seeker's Compasses and Ember Torches for Tomb Searching drop here too. More stones: Tomb Searching, the Dust Shop and Sealed Rune Caskets from dungeon guardians.</p>`); }
+// rank rewards: a closed window with her damage is settled by `Titans.realm` (stones + dust into the shrine); the bag
+// part goes out by mail from the Realm Warden, once, when she next opens the game (home) or the Titans
+function titansRealmState() {
+  try {
+    if (typeof S === 'undefined' || !S || !S.titans) return; const d = Titans.realmTake(S); if (!d) return;
+    const b = Titans.realmRank(d.rank), q = Titans.quals[b.q].name, when = new Date(d.w).toISOString().slice(0, 10);
+    const text = `The Forgotten Realm window of ${when} is closed. Your damage: ${fmt(d.dmg)}, place No.${d.rank} (${b.label}). ${b.n} ${q} rune stone${b.n > 1 ? 's' : ''} and ${fmt(b.dust)} Titan Dust went straight to your Titan Shrine.`;
+    if (WonderGear.mailGift) WonderGear.mailGift(S, { title: 'Forgotten Realm: No.' + d.rank, from: Titans.realmFromName, text, items: { ...d.items } });
+    else for (const [k, n] of Object.entries(d.items)) WonderGear.bagAdd(S, k, n);
+    if (WonderGear.socialNote) WonderGear.socialNote(S, 'Forgotten Realm: No.' + d.rank + ', rewards sent by mail.');
+    if (typeof toast === 'function') toast('Forgotten Realm: No.' + d.rank + ' · rewards sent by mail');
+    save();
+  } catch { }
+}
+function tiRankGive(b) {
+  const Q = Titans.quals[b.q], it = (id, n, name) => n ? `<span class="ti-rg" title="${name}"><img src="${artPath('forge-' + id)}" alt=""><b>×${n}</b></span>` : '';
+  return `<span class="ti-rg" style="--qc:${Q.col}" title="${Q.name} rune stone">${tiIco(0, b.q)}<b>×${b.n}</b></span><span class="ti-rg" title="Titan Dust">${tiItem(0)}<b>${fmt(b.dust)}</b></span>${it('titanKey', b.key, "Seeker's Compass")}${it('titanTorch', b.torch, 'Ember Torch')}${it('titanCard', b.card, 'Titan Summon Card')}`;
+}
+function tiRewardText(b) { return `${b.n} ${Titans.quals[b.q].name} stone${b.n > 1 ? 's' : ''}, ${fmt(b.dust)} dust${b.key ? ', ' + b.key + ' compass' + (b.key > 1 ? 'es' : '') : ''}${b.torch ? ', ' + b.torch + ' torch' + (b.torch > 1 ? 'es' : '') : ''}${b.card ? ', ' + b.card + ' Summon Card' : ''}`; }
+// one tappable line in the hall: the last window's place and reward, opens Ranking Rewards
+function tiLastLine() {
+  const l = Titans.data(S).frl;
+  return `<button class="ti-last" onclick="tiRankRewards()">${denPlain}<img src="${artPath('forge-titanCard')}" alt=""><span>${l ? `Last window: <b>place ${l.rank}</b> · ${tiRewardText(Titans.realmRank(l.rank))}` : 'Last window: no damage yet · rank rewards come by mail'}</span><em>Ranking Rewards ›</em></button>`;
+}
+function tiRankRewards() {
+  const l = Titans.data(S).frl, me = l ? Titans.realmRank(l.rank) : null;
+  tiPop(`<h3>Ranking Rewards</h3><p class="ti-note">After each window closes, the damage ranking pays once, if you dealt damage. Rune stones and Titan Dust go straight to the shrine; compasses, torches and cards come by mail from the ${Titans.realmFromName}.</p>
+   <div class="ti-rows ti-rk">${Titans.realmRanks.map(b => `<div class="ti-rrow${me === b ? ' me' : ''}"><b class="ti-no">${b.label}</b><span class="ti-rgs">${tiRankGive(b)}</span></div>`).join('')}</div>
+   ${l ? `<p class="ti-l c">Last window: <b>place ${l.rank}</b> with ${tiShort(l.dmg)} damage.</p>` : ''}`);
+}
+function tiRealmRules() { tiPop(`<h3>Forgotten Realm</h3><p class="ti-l">Open on Tuesday, Thursday and Saturday, 20:45-21:25 UTC.</p><p class="ti-l">${Titans.realmEntries} entries a window. Every challenge pays rune stones and Rune Essence; Fallen Titans also give Rose Shards. Titan Summon Cards (summon slots 2 and 3) drop here.</p><p class="ti-l">The window's damage is ranked against AI hunters. When the window closes the ranking pays once by place (No.1 / 2-3 / 4-10 / 11-25), if you dealt damage: see Ranking Rewards.</p><p class="ti-l">Seeker's Compasses and Ember Torches for Tomb Searching drop here too. More stones: Tomb Searching, the Dust Shop and Sealed Rune Caskets from dungeon guardians.</p>`); }
