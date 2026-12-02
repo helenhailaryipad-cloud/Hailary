@@ -191,7 +191,7 @@ const Hunt = {
     const v = this.state(s, now); if (!v || v.bought >= this.buyMax || (s.scales || 0) < this.buyPrice) return false;
     s.scales -= this.buyPrice; v.bought++; return true;
   },
-  cache(lv) { return { medals: 8 + 4 * lv, items: lv % 5 === 0 ? { chest2: 1, enchantScroll: 1 } : lv % 2 ? { chest1: 1 } : { chest1: 1, exp1: 1 } }; },
+  cache(lv) { return { medals: 8 + 4 * lv, items: { ...(lv % 5 === 0 ? { chest2: 1, enchantScroll: 1 } : lv % 2 ? { chest1: 1 } : { chest1: 1, exp1: 1 }), relicDust: 2 + Math.floor(lv / 5) } }; },
   // One hunt: the hits of a 30 s fight; damage flows through the levels; caches are paid at once.
   hunt(s, power, rng = Math.random, now = Date.now()) {
     const v = this.state(s, now); if (!v || this.left(v) < 1) return null;

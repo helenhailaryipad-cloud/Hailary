@@ -64,7 +64,7 @@ const legacyRanks=[0,1,2,4,5,6],gearCraftFrom=3,gearNoDevour=7;
 // Per guardian (user photo of one reference boss's loot, 2026-11-27): six pieces (one Orange, five Purple there), a
 // material pouch, small XP items and a gold coffer; `bossBag` is paid on every win. The red oval in that photo was a
 // SET STONE (set material), not a pet egg; sets are not built yet. Placeholders.
-const bossBag=[['stonebag',1],['exp1',3],['gold2',1],['setAurora',2],['awakenCore',2],['evoOre',2],['petTreat',3],['badgeOre',1],['ascendShard',1],['spiritEmber',1]];
+const bossBag=[['stonebag',1],['exp1',3],['gold2',1],['setAurora',2],['awakenCore',2],['evoOre',2],['petTreat',3],['badgeOre',1],['ascendShard',1],['spiritEmber',1],['relicDust',2]];
 const bossDropCount=6,bossDropTable=[[1,.8],[10,.095],[2,.095],[3,.01]],bossTryoutTable=[[1,.7],[0,.1],[10,.095],[2,.095],[3,.01]],bossDropRanks=bossTryoutTable.map(x=>x[0]);
 const bossTryout=id=>encounters.some(e=>e.id===id&&e.slot===0),bossDropsOf=id=>bossTryout(id)?bossTryoutTable:bossDropTable;
 function bossDropRank(roll,table=bossDropTable){let acc=0;for(const [rank,p]of table){acc+=p;if(roll<acc)return rank}return table[0][0]}
@@ -72,7 +72,7 @@ function bossDropRank(roll,table=bossDropTable){let acc=0;for(const [rank,p]of t
 const gearFood=rank=>rank<2||!!gearRanks[rank]?.food,gearOrder=rank=>gearRanks[rank]?.order??rank;
 // Rare guardian drops, each rolled on its own after the three sure pieces. The chances are real and shown in the lobby.
 // Rare extras rolled on their own after the gear (the 2-Star Red chance is in `bossDropTable`).
-const bossRare=[{kind:'item',id:'gembox',chance:.1},{kind:'item',id:'setStar',chance:.25},{kind:'item',id:'setMoon',chance:.06},{kind:'item',id:'setSun',chance:.02},{kind:'item',id:'enchantScroll',chance:.3},{kind:'item',id:'divineSpark',chance:.03},{kind:'item',id:'rebirthStone',chance:.06},{kind:'item',id:'ascendShard',chance:.25},{kind:'item',id:'petegg',chance:.05},{kind:'item',id:'chest3',chance:.02},{kind:'item',id:'mythPlume',chance:.04}];
+const bossRare=[{kind:'item',id:'gembox',chance:.1},{kind:'item',id:'setStar',chance:.25},{kind:'item',id:'setMoon',chance:.06},{kind:'item',id:'setSun',chance:.02},{kind:'item',id:'enchantScroll',chance:.3},{kind:'item',id:'divineSpark',chance:.03},{kind:'item',id:'rebirthStone',chance:.06},{kind:'item',id:'ascendShard',chance:.25},{kind:'item',id:'petegg',chance:.05},{kind:'item',id:'chest3',chance:.02},{kind:'item',id:'mythPlume',chance:.04},{kind:'item',id:'relicChest',chance:.03}];
 function gearRank(entry){return Number.isInteger(entry.rank)?entry.rank:legacyRanks[entry.stars]??0}
 function fresh(save){const eq={version:1,nextId:15,items:[],equipped:{},materials:{stone:60,shard:12,gem:4,essence:8,synthesis:0}};for(let i=0;i<slots.length;i++){const slot=slots[i],legacy={bow:'bow',crown:'crown',armor:'armor',boots:'boots',spiritluck:'ring',amulet:'charm'}[slot.id];const entry={uid:i+1,template:slot.id+'-t1',enhance:legacy?(save.upgrades?.[legacy]||0):0,stars:0,gems:0};eq.items.push(entry);eq.equipped[slot.id]=entry.uid}for(const [j,id]of ['bow-t3','boots-t3','spiritguard-t3','spiritluck-t1'].entries())eq.items.push({uid:11+j,template:id,enhance:0,stars:0,gems:0});return eq}
 function valid(eq){if(eq===undefined)return true;return !!eq&&eq.version===1&&Number.isSafeInteger(eq.nextId)&&eq.nextId>0&&eq.nextId<1e9&&Array.isArray(eq.items)&&eq.items.length<=80+slots.length&&new Set(eq.items.map(i=>i?.uid)).size===eq.items.length&&eq.items.every(i=>i&&(i.stored===undefined||typeof i.stored==='boolean')&&Number.isSafeInteger(i.uid)&&i.uid>0&&i.uid<eq.nextId&&typeof i.template==='string'&&Object.hasOwn(catalog,i.template)&&Number.isInteger(i.enhance)&&i.enhance>=0&&i.enhance<=20&&Number.isInteger(i.stars)&&i.stars>=0&&i.stars<=5&&Number.isInteger(i.gems)&&i.gems>=0&&i.gems<=3&&(i.rank===undefined||Number.isInteger(i.rank)&&i.rank>=0&&i.rank<gearRanks.length&&gearRanks[i.rank].stars===i.stars))&&!!eq.equipped&&Object.keys(eq.equipped).length===10&&slots.every(slot=>eq.equipped[slot.id]===null||eq.items.some(i=>!i.stored&&i.uid===eq.equipped[slot.id]&&catalog[i.template].slot===slot.id))&&!!eq.materials&&materialDefs.every(m=>(m.id==='synthesis'&&eq.materials.synthesis===undefined)||Number.isSafeInteger(eq.materials[m.id])&&eq.materials[m.id]>=0&&eq.materials[m.id]<=1e9)}
@@ -475,6 +475,7 @@ function stats(save){const b=bonuses(save);
  if(typeof Forge!=='undefined')for(const [key,n] of Object.entries(Forge.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof Patron!=='undefined')for(const [key,n] of Object.entries(Patron.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof WingUp!=='undefined')for(const [key,n] of Object.entries(WingUp.bonus(save)))b[key]=(b[key]||0)+n;
+ if(typeof Relics!=='undefined')for(const [key,n] of Object.entries(Relics.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof Vow!=='undefined')for(const [key,n] of Object.entries(Vow.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof Talents!=='undefined')for(const [key,n] of Object.entries(Talents.bonus(save)))b[key]=(b[key]||0)+n;
  const cards=globalThis.MoonwaterFish.totals(save.fishCards);
@@ -660,6 +661,9 @@ const bagItems=[
  {id:'matTail',name:'Plume Tuft',kind:'Companion Material',rarity:'p',mat:true,art:true,comp:'tail',text:'Upgrades and tiers up your Tail in the Companion room. Material Dungeons (Gameplay) give it.'},
  {id:'wingPlume',name:'Wing Plume',kind:'Wing Material',rarity:'p',mat:true,art:true,wing:true,text:'Raises a pair of owned wings one level in Wing Ascension (Fashion, Wings, Ascend). Skyplume Spire (Gameplay, Material) gives them.'},
  {id:'wingQuill',name:'Starlight Quill',kind:'Wing Material',rarity:'r',mat:true,art:true,wing:true,text:'Lights a star of a pair of owned wings in Wing Ascension (at Lv. 10, 20, 30, 40 and 50). A rarer find in Skyplume Spire.'},
+ // Relics (2026-12-02, src/relics.js): dust unlocks and stars relics; a Relic Chest holds dust and sometimes a relic copy.
+ {id:'relicDust',name:'Relic Dust',kind:'Relic Material',rarity:'o',mat:true,art:true,relic:true,text:'Unlocks a relic and lights its stars in the Relics room (Fashion, Relics). Every dungeon guardian brings 2; Shadow Hunt caches, the Honor Shop and the Contest Shop have more.'},
+ {id:'relicChest',name:'Relic Chest',kind:'Chest',rarity:'r',art:true,relic:true,text:'Holds 15 Relic Dust and a 20% chance at a copy of a random relic: a new relic is unlocked, an owned one lights a star.',give:{item:{relicDust:15},relic:true}},
 ];
 const bagItemById=Object.fromEntries(bagItems.map(i=>[i.id,i]));
 const bagOf=s=>s.bag||{...bagStarter},vaultOf=s=>s.vault||{};
@@ -704,6 +708,7 @@ function useBagItem(s,id,count=1,rng=Math.random){
   if(g.gear!==undefined){const drop=addDrop(s,Math.min(maxTier,unlockedTier(s)+g.gear),null,g.rank||0);if(drop.converted)note('m:stone',5);else gains.push({kind:'gear',uid:drop.uid,template:drop.template})}
   if(g.pet)gains.push(eggPet(s,rng));
   for(const [other,n] of Object.entries(g.item||{})){bagAdd(s,other,n);note('i:'+other,n)}
+  if(g.relic&&typeof Relics!=='undefined'){const c=Relics.chestRoll(s,rng);if(c)gains.push({kind:'relic',...c})}
   if(item.pick){const other=item.pick[Math.min(item.pick.length-1,Math.floor(rng()*item.pick.length))];bagAdd(s,other,1);note('i:'+other,1)}
  }
  if(!used)return {ok:false,error:item.give?.stamina?'Stamina is already full.':'Nothing to use.'};
@@ -856,7 +861,7 @@ const warQuests=[{at:60,medals:5,item:'exp1',n:1},{at:150,medals:10,item:'gold1'
 const warRanks=[{to:1,medals:35,items:{chest2:1,wish:2}},{to:3,medals:30,items:{chest1:2,wish:1}},{to:6,medals:25,items:{chest1:1,wish:1}},{to:10,medals:20,items:{chest1:1}},{to:15,medals:15,items:{exp1:1}}];
 // Every shop has its speciality (`sig`: cheaper, bigger weekly limit) and sells the common wares with weekly limits
 // (economy map 2026-11-27). Contest medals: equipment for crafting. Cloud tokens: chests. Guild coins: materials.
-const contestShop=[{id:'gearbox',price:40,limit:7,sig:true},{id:'sealbag',price:30,limit:5,sig:true},{id:'wish',price:15,limit:5},{id:'exp2',price:20,limit:5},{id:'gembox',price:50,limit:3},{id:'chest2',price:60,limit:3},{id:'ascendShard',price:45,limit:5},{id:'petegg',price:80,limit:1},{id:'chest3',price:200,limit:1}];
+const contestShop=[{id:'gearbox',price:40,limit:7,sig:true},{id:'sealbag',price:30,limit:5,sig:true},{id:'wish',price:15,limit:5},{id:'exp2',price:20,limit:5},{id:'gembox',price:50,limit:3},{id:'chest2',price:60,limit:3},{id:'ascendShard',price:45,limit:5},{id:'relicDust',price:30,limit:10},{id:'petegg',price:80,limit:1},{id:'chest3',price:200,limit:1}];
 // Weekly purchase counts of the limited shops, Monday 00:00 UTC. Optional save field S.shopWeek {week, b{"shop:id":n}}.
 const shopWeek=now=>Math.floor((Math.floor(now/864e5)+3)/7);
 function weekBuys(s,now=Date.now()){const w=shopWeek(now);if(!s.shopWeek||s.shopWeek.week!==w)s.shopWeek={week:w,b:{}};return s.shopWeek}

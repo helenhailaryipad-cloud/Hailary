@@ -1642,7 +1642,7 @@ field `S.supreme {own{"set:piece":copies}, bubble, frame, sale{period,bought}}`.
 - Title and power under the figure (2026-11-28, user circled the ribbon over the dress and the power over the ribbon;
   reference photo: small red title badge under the feet, power on its own line): `.sup-center` is a flex column
   (figure, `.sup-ribbon` badge with a ✦, `.sup-cp` gold line), nothing overlaps; CSS at the end of `stage.css`.
-- Not done: Relic tab, Apparel Records, fashion Tier-up, male sets.
+- Not done: Apparel Records, fashion Tier-up, male sets (the Relic tab is now the Relics room, see Relics).
 
 ## Cloud War second pass (2026-11-21)
 User sent two photos of the reference's cloud war (territory map with owners and "Boss: N", round timer, Killing
@@ -2298,3 +2298,23 @@ below `PETEVO_UI`, CSS "Pet Evolution" at the end of `stage.css`, `.pe-*`), open
   on the pet's card in the Gallery / Evolve strips; home Power Up row "Pet Evolution" with the dot (`petOpen('Evolve',...)`).
   `petOpen(page,id)` (gear-ui.js) opens the Pets room on a page: `openScreen('cityPet')` reads `petPageNext` (setting
   `petPage` before `go('cityPet')` was reset to Formation; the bag item cards' Pets button uses `petOpen` now).
+
+## Relics (2026-12-02, built by a helper agent)
+The reference's Relic tab: twelve original magic artefacts with lasting stats. `src/relics.js` (rules `Relics`, UI below
+`RELICS_UI`, CSS "Relics" at the end of `stage.css`, prefix `.rc-`; in the chat build's bundle-events.js), screen `relics`.
+- `Relics.list`: SR Tidecaller Conch, Starwoven Compass, Lantern of Lost Wishes, Dewdrop Chalice; SSR Moonlit Hourglass,
+  Frostglass Mirror, Stormcaller Horn, Whispering Starbook; UR Ember Crown Shard, Verdant Seed of Ages, Phoenix Dawn Feather,
+  Sunscale Aegis; two stats each (at ★0). Unlock = Relic Dust 30 / 60 / 120 by rarity (`rar[].unlock`); star 0 -> 5 takes
+  dust `starDust` x rarity `mul` + gold `starGold` x `mul`; each star +`starPct` 25% of the relic's stats (`stats(id,star)`).
+  Collection bonuses at 4 / 8 / 12 owned (`sets`: Seeker, Curator, Keeper of Wonders). All owned relics count
+  (`Relics.bonus` in `stats()`). Optional save `S.relics {own:{id:star}}` (`Relics.valid` from `valid()`).
+- Bag items `relicDust` (`mat`, `relic`) and `relicChest` (Chest, `give` 15 dust + `relic:true`: `Relics.chestRoll` in
+  `useBagItem`, `chestCopy` 20% a random copy by `chestOdds`; a copy unlocks or lights a star free, at ★5 it is `copyDust`
+  20 dust; gain kind 'relic' in `bagGain`, kept apart in bag Sort). Sources: every guardian 2 dust (`bossBag`), chest 3%
+  (`bossRare`), Shadow Hunt caches 2 + lv/5 (`Hunt.cache`), Honor Shop 800 honor (5 a day), Contest Shop 30 medals (10 a week).
+- Ways in: Fashion bottom bar "Relics" (red dot), home Power Up row "Relics" (`Relics.due`), the two bag item cards
+  (`relicsOpen(from)`, Back returns there via `relicFrom`). Room: top bar (data-back, n/12, dust, gold), chosen relic panel
+  (art, rarity, stars, stats now -> next, cost tiles, Unlock / Star-up, reason), 12 cards (locked in full colour with a
+  padlock chip, red dot when something can be done), collection rows, total; `resultShow` "Relic Unlocked!" / "Star Lit!".
+- Art (image model): `art-source/relics/<id>.webp` + `relicDust`, `relicChest` -> `relic-<id>` 512 px and `forge-relicDust`,
+  `forge-relicChest` 384 px q95 by `scripts/build-relic-art.py`; the chat preview packs `relic-*` into pack-small. Placeholders.
