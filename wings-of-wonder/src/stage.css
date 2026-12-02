@@ -14109,3 +14109,150 @@ html body[data-screen=cityPet] #stage #main .den-panel p{color:#3a3020}
 html body[data-screen=cityPet] #stage #main .den-note b{color:#2a5a9a}
 html body[data-screen=cityPet] #stage #main .den .den-slots button b,html body[data-screen=cityPet] #stage #main .den .den-gold small{color:inherit}
 html body[data-screen=cityPet] #stage #main .den :is(.den-modes,.den-slots,.den-filters,.den-tiers,.den-pager) button,html body[data-screen=cityPet] #stage #main .den :is(.den-plain,.den-check,.den-link){text-shadow:none}
+/* More menu, light look (2026-12-02, visual rule): the More menu and the three old v301 pages it opens (Quest
+   Journal, Journal, Wishes) share their chrome, so it is set once here for all four: an ivory Menu pill, a dark-gold
+   title with a white glow, the section sub-tab strip as light glass with a gold current tab, the bottom nav as an ivory
+   bar with light plates (painted icons kept), the old generic buttons as ivory pills (primary = gold) and their dialogs
+   as ivory cards. The More tiles are paintings and keep them; only the frame and the shade are lighter. */
+html body:is([data-screen=more],[data-screen=quests],[data-screen=settings],[data-screen=wish]) #stage>.return-to-menu{background:url(assets/generated/ui-back.webp) 4px center/40px 40px no-repeat,linear-gradient(#fffdf6,#fbefd2);border:1.5px solid #e2c47a;color:#6b3f0c;text-shadow:none;box-shadow:0 2px 8px #2a4a7a33}
+html body:is([data-screen=more],[data-screen=quests],[data-screen=settings],[data-screen=wish]) #stage #main :is(.topline h1,.game-section-title h1){color:#6b3f0c;text-shadow:0 1px 0 #fff,0 0 8px #fff,0 0 16px #fff}
+html body:is([data-screen=more],[data-screen=quests],[data-screen=settings],[data-screen=wish]) #stage #main .topline .badge{background:#fffdf6e6;border:1px solid #e2c47a;color:#7a4a12;text-shadow:none}
+html body:is([data-screen=more],[data-screen=quests],[data-screen=settings],[data-screen=wish]) #stage #main button:not(.launcher-tile){background:linear-gradient(#fffdf6,#fbefd2);border:1.5px solid #e2bf6e;color:#6b3f0c;text-shadow:none;box-shadow:0 2px 5px #8a6a1a26}
+html body:is([data-screen=more],[data-screen=quests],[data-screen=settings],[data-screen=wish]) #stage #main button.primary{background:linear-gradient(#fff3a8,#f5c242);border:2px solid #fff;color:#6a3a08;box-shadow:0 2px 0 #c9901a,0 3px 6px #8a6a1a33}
+html body:is([data-screen=more],[data-screen=quests],[data-screen=settings],[data-screen=wish]) #stage #main button:disabled{background:#f1ece2;border-color:#e0d6c0;color:#a08e70;box-shadow:none;filter:none;opacity:1}
+html body:is([data-screen=more],[data-screen=quests],[data-screen=settings],[data-screen=wish]):not([data-playing]) #stage>nav{background:linear-gradient(#fffdf6f0,#f6ead0f5);border-top:1.5px solid #e2c47a;box-shadow:0 -3px 12px #2a4a7a22}
+html body:is([data-screen=more],[data-screen=quests],[data-screen=settings],[data-screen=wish]):not([data-playing]) #stage>nav>button{background:linear-gradient(#ffffff,#fbf1dc);border:1px solid #ead29a;box-shadow:0 1px 3px #8a6a1a1f;color:#6b4a1a;text-shadow:none}
+html body:is([data-screen=more],[data-screen=quests],[data-screen=settings],[data-screen=wish]):not([data-playing]) #stage>nav>button.active{background:linear-gradient(#fff3b8,#f3cf6a);border-color:#fff;box-shadow:0 2px 0 #c9901a,0 2px 8px #a0601a33;color:#5a2a06}
+html body:is([data-screen=more],[data-screen=quests],[data-screen=settings],[data-screen=wish]):not([data-playing]) #stage>nav .nav-label{color:inherit;text-shadow:none}
+html body:is([data-screen=more],[data-screen=quests],[data-screen=settings],[data-screen=wish]) #stage>#nav .section-tabs{background:#fffdf6d9;border-bottom:1px solid #e2c47a}
+html body:is([data-screen=more],[data-screen=quests],[data-screen=settings],[data-screen=wish]) #stage>#nav .section-tabs button{background:none;border:0;border-bottom:2px solid transparent;box-shadow:none;outline:0;color:#7a6a50;text-shadow:none}
+html body:is([data-screen=more],[data-screen=quests],[data-screen=settings],[data-screen=wish]) #stage>#nav .section-tabs button[aria-current=page]{background:linear-gradient(#fff3b8,#f3cf6a);border-radius:8px 8px 0 0;border-bottom-color:#d6a94a;color:#5a2a06}
+/* the old generic dialogs opened from these pages (wish results, reward choice, cloud conflict) and from Dragon Merge
+   (How to play, run result) and the Totem Arena: ivory card, dark text, light reward chips */
+html body:is([data-screen=more],[data-screen=quests],[data-screen=settings],[data-screen=wish],[data-screen=merge],[data-screen=isleArena]) #stage #modal:not(.den-pop){background:linear-gradient(180deg,#fffdf6,#f6ecd6);border:2px solid #e2c27a;box-shadow:0 14px 40px #1a2a5540;color:#3a3020}
+html body:is([data-screen=more],[data-screen=quests],[data-screen=settings],[data-screen=wish],[data-screen=merge],[data-screen=isleArena]) #stage #modal:not(.den-pop) :is(p,small,label,b,strong,em,h1,h2,h3,span,div){color:#3a3020;text-shadow:none}
+html body:is([data-screen=more],[data-screen=quests],[data-screen=settings],[data-screen=wish],[data-screen=merge],[data-screen=isleArena]) #stage #modal:not(.den-pop) :is(h1,h2){color:#7a4a12}
+html body:is([data-screen=more],[data-screen=quests],[data-screen=settings],[data-screen=wish],[data-screen=merge],[data-screen=isleArena]) #stage #modal:not(.den-pop) .eyebrow{color:#a0700a}
+html body:is([data-screen=more],[data-screen=quests],[data-screen=settings],[data-screen=wish],[data-screen=merge],[data-screen=isleArena]) #stage #modal:not(.den-pop) #modalBody button{background:linear-gradient(#fffdf6,#fbefd2);border:1.5px solid #e2bf6e;color:#6b3f0c;text-shadow:none;box-shadow:0 2px 5px #8a6a1a26}
+html body:is([data-screen=more],[data-screen=quests],[data-screen=settings],[data-screen=wish],[data-screen=merge],[data-screen=isleArena]) #stage #modal:not(.den-pop) #modalBody button.primary{background:linear-gradient(#fff3a8,#f5c242);border:2px solid #fff;color:#6a3a08}
+html body:is([data-screen=more],[data-screen=quests],[data-screen=settings],[data-screen=wish],[data-screen=merge],[data-screen=isleArena]) #stage #modal:not(.den-pop) .dialog-menu-exit .return-to-menu{background:url(assets/generated/ui-back.webp) 4px center/40px 40px no-repeat,linear-gradient(#fffdf6,#fbefd2);border:1.5px solid #e2c47a;color:#6b3f0c;text-shadow:none}
+html body:is([data-screen=more],[data-screen=quests],[data-screen=settings],[data-screen=wish],[data-screen=merge],[data-screen=isleArena]) #stage #modal:not(.den-pop) .rewards .reward{background:#fffaf0;border:1.5px solid #e8cf8f;box-shadow:0 1px 3px #8a6a1a1f;color:#3a3020}
+/* More tiles: paintings with a light gold frame */
+html body[data-screen=more] #stage #main .launcher-tile{background:#fffdf6;border:2px solid #fff;box-shadow:0 0 0 1.5px #e2c47a,0 4px 12px #2a4a7a33}
+html body[data-screen=more] #stage #main .launcher-tile strong{color:#fff;text-shadow:0 1px 0 #6a3a10,0 0 6px #3a2008cc,0 2px 10px #3a2008aa}
+html body[data-screen=more] #stage #main .launcher-shade{background:linear-gradient(180deg,transparent 42%,#4a2a0a52)}
+/* Quest Journal, light look (2026-12-02, visual rule): ivory quest cards with a gold rim, dark text, a gold reward
+   line, light progress bars; the list frame and the intro line are light glass. Reward-ready cards get a warm glow. */
+html body[data-screen=quests] #stage #main .quest-intro{background:#fffdf6e6;border:1px solid #e2c47a;color:#6a5a40;text-shadow:none;box-shadow:0 2px 6px #2a4a7a1f}
+html body[data-screen=quests] #stage #main .quest-list{background:#ffffff40;border:1px solid #ffffffaa;box-shadow:inset 0 0 0 1px #e2c47a66}
+html body[data-screen=quests] #stage #main .quest-card{background:linear-gradient(#fffdf6f5,#fff6e2f2);border:2px solid #fff;box-shadow:0 0 0 1.5px #e8cf8f,0 3px 12px #2a4a7a2e;color:#3a3020}
+html body[data-screen=quests] #stage #main .quest-card:has(button:not(:disabled)){box-shadow:0 0 0 2px #f0b548,0 0 16px #f5c24266,0 3px 12px #2a4a7a2e}
+html body[data-screen=quests] #stage #main .quest-card h2{color:#7a4a12;text-shadow:none}
+html body[data-screen=quests] #stage #main .quest-card p{color:#4a5a7a;text-shadow:none}
+html body[data-screen=quests] #stage #main .quest-card small{color:#a0700a;text-shadow:none}
+html body[data-screen=quests] #stage #main .quest-card :is(strong,b){color:#7a4a12;text-shadow:none}
+html body[data-screen=quests] #stage #main .quest-card .quest-progress{color:#3a3020}
+html body[data-screen=quests] #stage #main .quest-card .progress{background:#efe6d0;border:1px solid #d8c08a}
+html body[data-screen=quests] #stage #main .quest-card .progress b{background:linear-gradient(#b8f29a,#4cc456)}
+html body[data-screen=quests] #stage #main .quest-card.quest-done{opacity:.8;filter:saturate(.7)}
+/* Journal, light look (2026-12-02, visual rule): the story, save and Hall of Wonders panels are ivory cards with dark
+   text; the name field is white with a gold rim; the leaderboard rows are light, her own row warm gold. */
+html body[data-screen=settings] #stage #main .panel{background:linear-gradient(#fffdf6f5,#fff6e2f2);border:2px solid #fff;box-shadow:0 0 0 1.5px #e8cf8f,0 3px 12px #2a4a7a2e;color:#3a3020;backdrop-filter:none}
+html body[data-screen=settings] #stage #main .panel :is(p,small,label,b,strong,em,h2,h3,.rules,.eyebrow){color:#3a3020;text-shadow:none}
+html body[data-screen=settings] #stage #main .panel h2{color:#7a4a12}
+html body[data-screen=settings] #stage #main .panel :is(.rules,#cloudState){color:#4a5a7a}
+html body[data-screen=settings] #stage #main .panel .eyebrow{color:#a0700a}
+html body[data-screen=settings] #stage #main #heroName{background:#fffdf8;border:2px solid #e2c47a;color:#3a3020;text-shadow:none;box-shadow:inset 0 1px 3px #8a6a1a1f}
+html body[data-screen=settings] #stage #main #heroName:focus{outline:2px solid #f0b548;outline-offset:1px}
+html body[data-screen=settings] #stage #main .ranking-row{background:#fffaf0;border:1px solid #f0e0b0;box-shadow:0 1px 3px #8a6a1a14;color:#3a3020}
+html body[data-screen=settings] #stage #main .ranking-row.ranking-self{background:linear-gradient(90deg,#fff3c8,#fffaf0);border:1.5px solid #f0b548}
+html body[data-screen=settings] #stage #main .ranking-row :is(strong,b,em,small,div){color:#3a3020;text-shadow:none}
+html body[data-screen=settings] #stage #main .ranking-row>div>small{color:#6a5a40}
+html body[data-screen=settings] #stage #main .ranking-row>b{color:#a0560a}
+html body[data-screen=settings] #stage #main .ranking-row>b small{color:#8a7a5a}
+html body[data-screen=settings] #stage #main .ranking-row .rank-number em{color:#fff;text-shadow:0 1px 2px #5a2a06}
+html body[data-screen=settings] #stage #main .ranking-row small.player-kind{background:#eef2fb;border:1px solid #c8d4ef;color:#4a5a8a}
+html body[data-screen=settings] #stage #main .ranking-row.ranking-self small.player-kind{background:#fff0c0;border-color:#f0b548;color:#8a4a10}
+/* Wishes, light look (2026-12-02, visual rule): the Wishing Tree card, the journey card and the rules are ivory cards
+   with dark text; milestones are light rows (received ones green); the tree picture keeps its colours. */
+html body[data-screen=wish] #stage #main .panel,html body[data-screen=wish] #stage #main .panel.summon{background:linear-gradient(#fffdf6f5,#fff6e2f2);border:2px solid #fff;box-shadow:0 0 0 1.5px #e8cf8f,0 3px 12px #2a4a7a2e;color:#3a3020;backdrop-filter:none}
+html body[data-screen=wish] #stage #main .panel :is(p,small,label,b,strong,em,h2,h3,span,summary,.rules,.eyebrow){color:#3a3020;text-shadow:none}
+html body[data-screen=wish] #stage #main .panel h2{color:#7a4a12}
+html body[data-screen=wish] #stage #main .panel :is(p,.rules){color:#4a5a7a}
+html body[data-screen=wish] #stage #main .panel .eyebrow{color:#a0700a}
+html body[data-screen=wish] #stage #main .wish-rules>summary{color:#7a4a12}
+html body[data-screen=wish] #stage #main .panel .progress{background:#efe6d0;border:1px solid #d8c08a}
+html body[data-screen=wish] #stage #main .panel .progress b{background:linear-gradient(#ffe48a,#e9a63a)}
+html body[data-screen=wish] #stage #main .milestone{background:#fffaf0;border:1px solid #f0e0b0;border-radius:10px;color:#3a3020}
+html body[data-screen=wish] #stage #main .milestone.done{background:#eefbe8;border-color:#a8dc96}
+html body[data-screen=wish] #stage #main .milestone.done span{color:#2e6a3a}
+html body[data-screen=wish] #stage #main .summon-tree{box-shadow:0 0 0 2px #fff,0 0 0 3.5px #e8cf8f,0 3px 10px #2a4a7a33}
+/* Hall of Wonders, light look (2026-12-02, visual rule): the ranking painting under a sky-blue to ivory veil, ivory
+   category tabs (gold when chosen), dark names on the podium with lighter steps, the list as an ivory board with dark
+   rows and gold numbers, her pinned row warm gold. Faces and medals keep their colours. */
+html body[data-screen=rankings] #stage #main .rk-room{background:linear-gradient(#d4e9fbcc,#e8f3fdeb 40%,#f8f5ecf5 75%,#fbefd6),var(--rk-bg) center top/cover no-repeat,#d4e9fb;color:#3a3020}
+html body[data-screen=rankings] #stage #main .rk-top h1{filter:drop-shadow(0 1px 0 #8a5a12) drop-shadow(0 0 8px #ffffff)}
+html body[data-screen=rankings] #stage #main .rk-room .rk-tabs button{background:linear-gradient(#ffffff,#fbf1dc);box-shadow:inset 0 0 0 1.5px #e2c47a,0 2px 5px #2a4a7a22;color:#6b4a1a;text-shadow:none}
+html body[data-screen=rankings] #stage #main .rk-room .rk-tabs button.on{background:linear-gradient(#fff3a8,#f5c242);color:#5a2a06;box-shadow:inset 0 0 0 2px #fff,0 2px 0 #c9901a,0 3px 8px #a0601a33}
+html body[data-screen=rankings] #stage #main .rk-pod :is(b,span){text-shadow:0 0 4px #fff,0 0 2px #fff}
+html body[data-screen=rankings] #stage #main .rk-pod b{color:#3a3020}
+html body[data-screen=rankings] #stage #main .rk-pod>span{color:#a0560a}
+html body[data-screen=rankings] #stage #main .rk-pod.me b,html body[data-screen=rankings] #stage #main .rk-row.me b{color:#2e8a3a}
+html body[data-screen=rankings] #stage #main .rk-pod .rk-face{box-shadow:0 0 0 3px #fff,0 0 0 4.5px #a8b8d8,0 4px 10px #2a4a7a44}
+html body[data-screen=rankings] #stage #main .rk-pod.p1 .rk-face{box-shadow:0 0 0 4px #ffd76a,0 0 16px #ffd76a99,0 4px 10px #2a4a7a44}
+html body[data-screen=rankings] #stage #main .rk-pod.p3 .rk-face{box-shadow:0 0 0 3px #fff,0 0 0 4.5px #e8a07a,0 4px 10px #2a4a7a44}
+html body[data-screen=rankings] #stage #main .rk-pod u{background:linear-gradient(#e6f0ff,#b8ccf0);box-shadow:inset 0 2px 0 #fff,0 2px 6px #2a4a7a33}
+html body[data-screen=rankings] #stage #main .rk-pod.p1 u{background:linear-gradient(#fff3a8,#f0c24a);box-shadow:inset 0 2px 0 #fff,0 2px 6px #a0601a44}
+html body[data-screen=rankings] #stage #main .rk-pod.p3 u{background:linear-gradient(#ffe6d4,#eab08a);box-shadow:inset 0 2px 0 #fff,0 2px 6px #8a4a2a33}
+html body[data-screen=rankings] #stage #main .rk-tag{background:#eef2fb;border:1px solid #c8d4ef;color:#4a5a8a}
+html body[data-screen=rankings] #stage #main .rk-board{background:#fffdf6f2;box-shadow:0 0 0 1.5px #e8cf8f,0 3px 12px #2a4a7a2e;border:2px solid #fff}
+html body[data-screen=rankings] #stage #main .rk-head{color:#8a7a5a;border-bottom:1px solid #f0e0b0}
+html body[data-screen=rankings] #stage #main .rk-list{scrollbar-color:#e2c47a #0000}
+html body[data-screen=rankings] #stage #main .rk-row{border-bottom:1px solid #f3e7c6}
+html body[data-screen=rankings] #stage #main .rk-row em{color:#7a6a50}
+html body[data-screen=rankings] #stage #main .rk-row b{color:#3a3020}
+html body[data-screen=rankings] #stage #main .rk-row small:not(.rk-tag){color:#6a5a40}
+html body[data-screen=rankings] #stage #main .rk-row strong{color:#a0560a}
+html body[data-screen=rankings] #stage #main .rk-row .rk-face{box-shadow:0 0 0 2px #fff,0 0 0 3px #e2c47a}
+html body[data-screen=rankings] #stage #main .rk-mine{background:linear-gradient(90deg,#fff3c8,#fffaf0);border-top:2px solid #f0b548}
+html body[data-screen=rankings] #stage #main .rk-row.me .rk-tag{background:#fff0c0;border-color:#f0b548;color:#8a4a10}
+/* Dragon Merge, light look (2026-12-02, visual rule): the chrome around the board is light (sky-blue to ivory page,
+   ivory score plaques, an ivory control dock, light lilac secondary buttons, the gold Drop egg plate unchanged). The
+   painted nest and the board inside it stay as drawn, so the eggs read as before. */
+html body[data-screen=merge][data-playing=merge] #stage #main{background:radial-gradient(ellipse at 50% 30%,#ffffffcc,transparent 60%),linear-gradient(#d4e9fb,#e8f3fd 40%,#f8f5ec 75%,#fbefd6)!important}
+html body[data-screen=merge][data-playing=merge] #stage #hud>*{background:linear-gradient(#fffdf6,#fbf1dc)!important;box-shadow:0 0 0 1.5px #e2c47a,0 3px 8px #2a4a7a22,inset 0 1px 0 #fff!important}
+html body[data-screen=merge][data-playing=merge] #stage #hud :is(strong,b){color:#7a4a12!important;text-shadow:none!important}
+html body[data-screen=merge][data-playing=merge] #stage #hud :is(span,small){color:#6a5a40!important;text-shadow:none!important}
+html body[data-screen=merge][data-playing=merge] #stage #game{box-shadow:0 0 0 3px #e2c47a,0 0 0 5px #fff,0 8px 20px #2a4a7a44!important}
+html body[data-screen=merge][data-playing=merge] #stage .game-action-dock{background:linear-gradient(#fffdf6f5,#fff6e2f5)!important;box-shadow:0 0 0 1.5px #e8cf8f,0 0 0 3.5px #fff,0 6px 16px #2a4a7a33!important;color:#3a3020;backdrop-filter:none}
+html body[data-screen=merge][data-playing=merge] #stage .next-egg-card{border-bottom-color:#f0e0b0}
+html body[data-screen=merge][data-playing=merge] #stage .next-egg-card .eyebrow{color:#a0700a!important;text-shadow:none}
+html body[data-screen=merge][data-playing=merge] #stage .game-action-dock :is(p,small,b,strong,em,span,.rules){color:#3a3020;text-shadow:none}
+html body[data-screen=merge][data-playing=merge] #stage .game-action-dock #nextEgg *{color:#7a4a12}
+html body[data-screen=merge][data-playing=merge] #stage .game-action-dock .egg-journey{border-color:#f0e0b0}
+html body[data-screen=merge][data-playing=merge] #stage #main .game-action-dock button:not(#dropEgg){background:linear-gradient(#fbf7ff,#e6dbff)!important;box-shadow:inset 0 0 0 1.5px #b79be8,0 2px 5px #5a3a8a26!important;color:#4a2a7a!important;text-shadow:none!important}
+html body[data-screen=merge][data-playing=merge] #stage #main .game-action-dock button:not(#dropEgg):disabled{background:#f1ece2!important;box-shadow:inset 0 0 0 1px #e0d6c0!important;color:#a08e70!important;filter:none}
+/* Totem Arena, light look (2026-12-02, visual rule): the rules / status plate is an ivory card with dark text (gold
+   Enter / Strike, ivory Return), the totem names, owners and health bars sit on small ivory pills, the fighters' tags
+   are ivory with their side's colour, her own tag gold. The battlefield painting is unchanged. */
+html body[data-screen=isleArena] #stage #main .isle-heading small{color:#4a3a20;text-shadow:0 0 6px #fff,0 0 3px #fff}
+html body[data-screen=isleArena] #stage #main .isle-heading #isle-clock{color:#6b3f0c;text-shadow:0 0 6px #fff,0 0 3px #fff,0 1px 0 #fff}
+html body[data-screen=isleArena] #stage #main .isle-controls{background:linear-gradient(#fffdf6f2,#fff6e2f2);border:2px solid #fff;box-shadow:0 0 0 1.5px #e8cf8f,0 4px 14px #2a4a2a40;color:#3a3020;text-shadow:none}
+html body[data-screen=isleArena] #stage #main .isle-controls :is(strong,p){color:#3a3020;text-shadow:none}
+html body[data-screen=isleArena] #stage #main .isle-controls strong{color:#7a4a12}
+html body[data-screen=isleArena] #stage #main .isle-controls p{color:#4a5a7a}
+html body[data-screen=isleArena] #stage #main .isle-controls button{background:linear-gradient(#fffdf6,#fbefd2);border:1.5px solid #e2bf6e;color:#6b3f0c;text-shadow:none;box-shadow:0 2px 5px #8a6a1a26}
+html body[data-screen=isleArena] #stage #main .isle-controls button.spirit-gold{background:linear-gradient(#fff3a8,#f5c242);border:2px solid #fff;color:#6a3a08;box-shadow:0 2px 0 #c9901a,0 3px 6px #8a6a1a33}
+html body[data-screen=isleArena] #stage #main .isle-totem{text-shadow:none}
+html body[data-screen=isleArena] #stage #main .isle-totem :is(b,span:not(.isle-vital)){background:#fffdf6eb;color:#3a3020;box-shadow:0 1px 3px #2a4a2a33}
+html body[data-screen=isleArena] #stage #main .isle-totem>span:not(.isle-vital){color:#6a5a40}
+html body[data-screen=isleArena] #stage #main .isle-totem[aria-pressed=true] b{background:linear-gradient(#fff3b8,#f3cf6a);color:#5a2a06}
+html body[data-screen=isleArena] #stage #main .isle-totem .isle-vital{background:#fffaf0;border-color:#e2bf6e;box-shadow:0 1px 3px #2a4a2a33}
+html body[data-screen=isleArena] #stage #main .isle-vital::before,html body[data-screen=isleArena] #stage #main .isle-vital::after{background:#fff3b8;border-color:#d6a94a}
+html body[data-screen=isleArena] #stage #main .isle-totem .isle-vital progress{background:#efe6d0}
+html body[data-screen=isleArena] #stage #main .isle-vital progress::-webkit-progress-bar{background:#efe6d0}
+html body[data-screen=isleArena] #stage #main .isle-vital strong{color:#2a2010;text-shadow:0 0 3px #fff,0 0 2px #fff,0 0 1px #fff}
+html body[data-screen=isleArena] #stage #main .isle-fighter b{background:#fffdf6f0;color:#5a3a8a;text-shadow:none;box-shadow:0 1px 3px #2a4a2a40}
+html body[data-screen=isleArena] #stage #main #isle-actor-2 b{color:#a0461a}
+html body[data-screen=isleArena] #stage #main #isle-actor-0 b{background:linear-gradient(#fff3b8,#f3cf6a);color:#5a2a06}
+html body[data-screen=isleArena] #stage>.return-to-menu{background:url(assets/generated/ui-back.webp) 4px center/40px 40px no-repeat,linear-gradient(#fffdf6,#fbefd2);border:1.5px solid #e2c47a;color:#6b3f0c;text-shadow:none;box-shadow:0 2px 8px #2a4a7a33}
