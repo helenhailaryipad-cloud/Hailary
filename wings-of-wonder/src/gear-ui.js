@@ -506,7 +506,7 @@ function markTrade(key){if(!WonderGear.markToOrb(S,key)){toast('Not enough marks
 function summonLeave(){if(summonPage==='Shop')summonGo('Advanced');else go('home')}
 // The result window. Cards turn up one after another unless Skip is ticked.
 function summonShow(title,results,note=''){
- const cards=results.map((x,i)=>'<span class="sum-card" style="animation-delay:'+(i*.13).toFixed(2)+'s">'+petCard(x.id,'',x.isNew?'New!':x.shards?'+'+x.shards+' shards':x.spare?'+1 copy':'New!')+'</span>').join('');
+ const cards=results.map((x,i)=>'<span class="sum-card'+(x.feat?' sum-feat':'')+'" style="animation-delay:'+(i*.13).toFixed(2)+'s">'+petCard(x.id,'',(x.feat?'★ ':'')+(x.isNew?'New!':x.shards?'+'+x.shards+' shards':x.spare?'+1 copy':'New!'))+'</span>').join('');
  popup('<div class="den-congrats'+(summonSkip?'':' sum-reveal')+'" onclick="$(\'#modal\').close()"><h2>'+title+'</h2><div class="den-picker den-summoned">'+cards+'</div>'+(note?'<p>'+note+'</p>':'')+'<small>Tap anywhere to close</small></div>');
 }
 function summonDo(kind,count){
@@ -517,6 +517,44 @@ function summonDo(kind,count){
  save();citySummon();
  const after=r.summonState(S).marks,gained=r.markKinds.map(([,key,name])=>after[key]>before[key]?'+'+(after[key]-before[key])+' '+name:'').filter(Boolean);
  summonShow(r.summonWells[kind].name,result.results,gained.length?'Spirit Marks: '+gained.join(' · '):'');
+}
+// Featured Summon page: this week's Super Rare pet, the spark and next week's pet (rules: WonderGear.feat*).
+let featTimer=0;
+function featLeftText(now=Date.now()){const t=Math.max(0,WonderGear.featEnds(now)-now),d=Math.floor(t/864e5),h=Math.floor(t%864e5/36e5),m=Math.floor(t%36e5/6e4),sec=Math.floor(t%6e4/1e3),p=n=>String(n).padStart(2,'0');return (d?d+' d ':'')+p(h)+':'+p(m)+':'+p(sec)}
+function featTick(){const el=typeof document!=='undefined'&&document.getElementById?.('featLeft');if(!el||screen!=='citySummon'||summonPage!=='Featured'){clearInterval(featTimer);featTimer=0;return}el.textContent=featLeftText()}
+function featTake(){
+ const got=WonderGear.featClaim(S);if(!got){toast('The spark is not full yet.');return}
+ WonderGear.socialNote(S,'Took the featured pet '+WonderGear.familiars.find(p=>p.id===got.id).name+' from the spark!');
+ save();citySummon();summonShow('Spark claimed',[got],got.isNew?'A new pet joins the collection.':'+'+got.shards+' shards for its stars.');
+}
+function featOdds(){
+ const r=WonderGear,well=r.summonWells.featured,f=r.featRules,p=r.familiars.find(p=>p.id===r.featPet());
+ popup('<h2>'+well.name+'</h2><div class="den-odds sum-odds">'+well.odds.map(([name,chance])=>'<span class="den-'+petRarity[name][1]+'"><b>'+Math.round(chance*100)+'%</b><small>'+name+'</small></span>').join('')+'</div>'
+  +'<p>One draw costs a Star Orb or '+well.unit+' prisms. '+Math.round(f.share*100)+'% of the Super Rare results are this week\'s featured pet, <b>'+esc(p.name)+'</b> ('+(well.odds[2][1]*f.share*100).toFixed(1)+'% a draw).</p>'
+  +'<p>Every draw adds 1 spark point. At '+f.spark+' points take '+r.petShardNeed+' shards of the featured pet, once a week. Points reset on Monday at 00:00 UTC, when the next pet is featured.</p>'
+  +'<p>Shards: Rare '+r.summonShardN.Rare+', Epic '+r.summonShardN.Epic+', Super Rare '+r.summonShardN['Super Rare']+'. '+r.petShardNeed+' shards unlock a pet, more raise its stars. Rare and finer pets leave a Spirit Mark.</p>');
+}
+function featPage(top,nav,v){
+ const r=WonderGear,f=r.featRules,now=Date.now(),p=r.familiars.find(x=>x.id===r.featPet(now)),next=r.featPet(now,1),fe=v.feat,well=r.summonWells.featured;
+ const pts=Math.min(fe.pts,f.spark),ready=!fe.took&&fe.pts>=f.spark,until=new Date(r.featEnds(now)).toLocaleDateString('en-GB',{weekday:'long',timeZone:'UTC'});
+ const draw=n=>{const pay=r.summonPay(S,'featured',n);return `<button class="well-draw-${n}" onclick="summonDo('featured',${n})" ${pay?'':'disabled'}>${denPlain}<b>Draw ×${n}</b><small>${fmt(n*well.unit)}${uiIcon('crystals')} or ${n}${sumIcon(0)}</small></button>`};
+ const owned=S.owned.includes(p.id),sh=r.petShards(S,p.id);
+ if(!featTimer&&typeof setInterval==='function')featTimer=setInterval(featTick,1000);
+ return `<section class="satchel well well-feat">
+ ${top}
+ <div class="feat-card">
+  <button class="maw-help" aria-label="Chances" onclick="featOdds()">${denPlain}?</button>
+  <p class="feat-kicker">Featured Summon</p>
+  <h2>${esc(p.name)}</h2>
+  <p class="feat-tags"><span class="feat-rar">${p.rarity}</span><span>${owned?'Collected · '+sh+' shards':'Not collected · '+sh+' / '+r.petShardNeed+' shards'}</span></p>
+  <div class="feat-art"><img src="${petPicture(p)}" alt="${esc(p.name)}" draggable="false"></div>
+  <p class="feat-until">Featured until ${until} 00:00 UTC · <b id="featLeft">${featLeftText(now)}</b></p>
+  <p class="feat-odds">Super Rare ${Math.round(well.odds[2][1]*100)}% · half of them ${esc(p.name)} · Epic ${Math.round(well.odds[1][1]*100)}% · Rare ${Math.round(well.odds[0][1]*100)}%</p>
+ </div>
+ <div class="feat-spark"><span>Spark</span><i><u style="width:${pts/f.spark*100}%"></u><em>${fe.pts} / ${f.spark}</em></i>${fe.took?'<em class="feat-took">Claimed ✓</em>':`<button class="feat-claim" onclick="featTake()" ${ready?'':'disabled'}>${denPlain}${ready?'Claim':'Claim at '+f.spark}</button>`}<small>${fe.took?'Taken this week. A new spark starts on Monday.':'At '+f.spark+' points take '+r.petShardNeed+' '+esc(p.name)+' shards, once a week.'}</small></div>
+ <div class="well-draw">${draw(1)}${draw(10)}<button class="well-skip" aria-pressed="${summonSkip}" onclick="summonSkipToggle()">${denPlain}<i></i>Skip</button></div>
+ <div class="feat-next">${petCard(next,"toast('Featured from next Monday.')",'Next week')}<p><small>Next week</small><b>${esc(r.familiars.find(x=>x.id===next).name)}</b><span>from Monday 00:00 UTC</span></p></div>
+ ${nav}</section>`;
 }
 function summonSkipToggle(){summonSkip=!summonSkip;citySummon()}
 function summonOdds(kind){
@@ -544,12 +582,13 @@ function galaOpen(n){
 }
 function citySummon(){
  const r=WonderGear,v=r.summonState(S),lv=r.summonLevel(S);summonArtVars();bagArtVars();
- if(!['Basic','Advanced','Shop','Gala'].includes(summonPage))summonPage='Basic';
- const tab=summonPage==='Gala'?'Gala':'Summon';
- const nav=`<div class="satchel-nav well-nav"><button data-back aria-label="Back" onclick="summonLeave()">‹</button><button ${tab==='Summon'?'aria-current="page"':''} onclick="summonGo('Basic')">${denPlain}${sumIcon(0)}Summon</button><button ${tab==='Gala'?'aria-current="page"':''} onclick="summonGo('Gala')">${denPlain}${sumIcon(4)}Summon Festival</button></div>`;
+ if(!['Basic','Advanced','Shop','Gala','Featured'].includes(summonPage))summonPage='Basic';
+ const tab=summonPage==='Gala'||summonPage==='Featured'?summonPage:'Summon',featDot=r.featDue(S)?'<u class="feat-dot" aria-label="spark ready"></u>':'';
+ const nav=`<div class="satchel-nav well-nav"><button data-back aria-label="Back" onclick="summonLeave()">‹</button><button ${tab==='Summon'?'aria-current="page"':''} onclick="summonGo('Basic')">${denPlain}${sumIcon(0)}Summon</button><button class="feat-tab" ${tab==='Featured'?'aria-current="page"':''} onclick="summonGo('Featured')">${denPlain}${sumIcon(3)}Featured${featDot}</button><button ${tab==='Gala'?'aria-current="page"':''} onclick="summonGo('Gala')">${denPlain}${sumIcon(4)}Summon Festival</button></div>`;
  const wishes=sumChip(uiIcon('wishes'),S.tickets,'Wishes'),prisms=sumChip(uiIcon('crystals'),S.scales,'Prisms');
  const top=(title,chips)=>`<div class="satchel-top"><strong>${title}</strong>${chips}</div>`;
  const sr=r.familiars.filter(p=>p.rarity==='Super Rare').sort((a,b)=>b.power-a.power);
+ if(summonPage==='Featured'){$('#main').innerHTML=featPage(top('Featured',sumChip(sumIcon(0),v.orbs,'Star Orbs')+prisms),nav,v);return}
  if(summonPage==='Basic'||summonPage==='Advanced'){
   const basic=summonPage==='Basic',kind=basic?'basic':'advanced',well=r.summonWells[kind];
   const draw=n=>{const pay=r.summonPay(S,kind,n);return `<button class="well-draw-${n}" onclick="summonDo('${kind}',${n})" ${pay?'':'disabled'}>${denPlain}<b>Draw ×${n}</b><small>${fmt(n*well.unit)}${basic?uiIcon('wishes'):uiIcon('crystals')} or ${n}${basic?bagIcon('wish'):sumIcon(0)}</small></button>`};

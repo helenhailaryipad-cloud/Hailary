@@ -1252,6 +1252,49 @@ vm.runInContext(`
 console.log('PASS: Summon room: Basic and Advanced wells, guarantees, Summon Level, Spirit Marks and the Mark Shop, Summon Festival quests and milestones.');
 
 vm.runInContext(`
+{const r=WonderGear,f=r.featRules,pool=r.featPool,day=864e5,wk=7*day,M0=Date.UTC(2026,10,30),T=M0+2*day+5*36e5;   // M0 a Monday
+ // Rotation: one Super Rare a UTC week from Monday 00:00, in a fixed order; before the anchor it wraps backwards.
+ if(pool.length!==10||pool.some(id=>r.familiars.find(p=>p.id===id).rarity!=='Super Rare'))throw Error('Featured pool');
+ if(r.featPet(M0)!==pool[0]||r.featPet(M0+wk-1)!==pool[0]||r.featPet(M0+wk)!==pool[1]||r.featPet(T,1)!==pool[1]||r.featPet(M0+10*wk)!==pool[0]||r.featPet(M0-1)!==pool[9])throw Error('Weekly rotation');
+ if(r.featEnds(T)!==M0+wk||r.featEnds(M0+wk)!==M0+2*wk||new Date(r.featEnds(T)).getUTCDay()!==1)throw Error('Featured until Monday');
+ // Draws: a Star Orb or prisms like Advanced, no Advanced pity or Summon Level; every draw is a spark point.
+ S=defaults();S.scales=0;if(r.summonPay(S,'featured',1)||r.summonDraw(S,'featured',1,Math.random,T).ok)throw Error('Featured needs orbs or prisms');
+ S.scales=30;const seq=[.99,.1,.5];let d=r.summonDraw(S,'featured',1,()=>seq.shift(),T);
+ if(!d.ok||S.scales!==0||d.results[0].rarity!=='Super Rare'||!d.results[0].feat||d.results[0].id!==pool[0]||r.petShards(S,pool[0])!==r.summonShardN['Super Rare']||S.summon.feat.pts!==1||S.summon.adv!==0||S.summon.pityS!==0||S.summon.marks.s!==1)throw Error('One featured draw');
+ // Bias: over many seeded draws half of the Super Rare results are the featured pet.
+ let seed=7;const rng=()=>(seed=(seed*1103515245+12345)%2147483648)/2147483648;
+ S=defaults();S.scales=30*4000;const sr={};let n=0;
+ for(let i=0;i<400;i++)for(const x of r.summonDraw(S,'featured',10,rng,T).results)if(x.rarity==='Super Rare'){n++;sr[x.id]=(sr[x.id]||0)+1}
+ const share=sr[pool[0]]/n,other=Math.max(...Object.entries(sr).filter(([id])=>id!==pool[0]).map(([,c])=>c))/n;
+ if(n<380||n>580||share<.42||share>.58||other>.12||Object.keys(sr).length!==10)throw Error('Featured share '+n+' '+share.toFixed(3)+' '+other.toFixed(3));
+ // Spark: at 80 points take a whole pet of the featured pet's shards, once a week; points reset on Monday.
+ S=defaults();S.scales=30*100;const id=pool[0];
+ for(let i=0;i<79;i++)r.summonDraw(S,'featured',1,()=>0,T);
+ if(r.featDue(S,T)||r.featClaim(S,T)||S.owned.includes(id))throw Error('Spark not full');
+ r.summonDraw(S,'featured',1,()=>0,T);if(!r.featDue(S,T))throw Error('Spark full');
+ const got=r.featClaim(S,T);if(!got||got.id!==id||got.shards!==r.petShardNeed||!got.isNew||!S.owned.includes(id)||r.featDue(S,T)||r.featClaim(S,T)||!S.summon.feat.took)throw Error('Spark claim');
+ for(let i=0;i<20;i++)r.summonDraw(S,'featured',1,()=>0,T);if(r.featClaim(S,T)||r.summonState(S,T).feat.pts!==100)throw Error('Once a week');
+ let next=r.summonState(S,M0+wk);if(next.feat.pts!==0||next.feat.took||next.feat.week!=='2026-12-07')throw Error('Spark resets with the week');
+ S.scales=30*80;for(let i=0;i<80;i++)r.summonDraw(S,'featured',1,()=>0,M0+wk);const again=r.featClaim(S,M0+wk);if(!again||again.id!==pool[1])throw Error('Next week spark');
+ // Saves: old summon records (no feat) stay valid; bad feat records are refused.
+ if(!valid(JSON.parse(JSON.stringify(S))))throw Error('Featured save');
+ const old={...S.summon};delete old.feat;if(!valid({...S,summon:old}))throw Error('Old summon save');
+ for(const bad of [{feat:[]},{feat:null},{feat:{week:'x',pts:0,took:false}},{feat:{week:'2026-12-07',pts:-1,took:false}},{feat:{week:'2026-12-07',pts:5,took:'no'}},{feat:{week:'2026-12-07',pts:10,took:true}},{feat:{week:'2026-12-07',pts:1.5,took:false}}])
+  if(valid({...S,summon:{...S.summon,...bad}}))throw Error('Invalid featured accepted '+JSON.stringify(bad));
+ // The page: fourth tab, draws, spark Claim with a red dot, next week's pet.
+ S=defaults();S.scales=3000;summonPage='Basic';openScreen('citySummon');let html=$('#main').innerHTML;
+ if(!html.includes("summonGo('Featured')")||html.includes('feat-dot'))throw Error('Featured tab');
+ summonGo('Featured');html=$('#main').innerHTML;const now=r.featPet(),nx=r.featPet(Date.now(),1),nm=x=>r.familiars.find(p=>p.id===x).name;
+ if(!html.includes('well-feat')||!html.includes(nm(now))||!html.includes(nm(nx))||!html.includes('Next week')||!html.includes('Featured until Monday 00:00 UTC')||!html.includes("summonDo('featured',10)")||!html.includes('Claim at 80'))throw Error('Featured page');
+ summonDo('featured',10);if(S.scales!==2700||r.summonState(S).feat.pts!==10||!$('#modalBody').innerHTML.includes('Featured Summon'))throw Error('Draw from the Featured page');
+ const v=r.summonState(S);v.feat.pts=80;S.summon=v;citySummon();html=$('#main').innerHTML;if(!html.includes('feat-dot')||!html.includes('featTake()'))throw Error('Spark ready on the page');
+ featTake();if(!r.summonState(S).feat.took||!$('#main').innerHTML.includes('Claimed ✓')||$('#main').innerHTML.includes('feat-dot'))throw Error('Claim from the page');
+ summonLeave();if(screen!=='home')throw Error('Featured back to the city');
+}
+`,context);
+console.log('PASS: Featured Summon: weekly Super Rare rotation, half of the Super Rare draws featured, the spark once a week, save validation and the page.');
+
+vm.runInContext(`
 {const r=WonderGear,w=r.warRules,T0=Date.UTC(2026,10,21,12),day=864e5;
  let seed=11;const rng=()=>(seed=(seed*16807)%2147483647)/2147483647;
  // A fresh fight: three factions of five, each holding its own totem; Reina leads the chosen faction.

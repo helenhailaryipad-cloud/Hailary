@@ -1283,7 +1283,7 @@ function cityDue(icon){try{switch(icon){
  case 'goldpass':return Patron.due(S);
  case 'snow':{const v=Wishwell.state(S);return Wishwell.due(S)>0||Wishwell.tasks.some(t=>!v.done.includes(t.id)&&Wishwell.progress(S,t)>=t.goal)}
  case 'clan':{const g=WonderGear.guildState(S);return !!g&&!g.signed}
- case 'summon':return WonderGear.bagCount(S,'wish')>0||(WonderGear.summonState(S).orbs||0)>0;
+ case 'summon':return WonderGear.bagCount(S,'wish')>0||(WonderGear.summonState(S).orbs||0)>0||!!WonderGear.featDue?.(S);
  case 'rewards':return homeClaims().length>0;
  case 'rewards-old':{const A=WonderAdventure,a=A.state(S),d=A.dailyForge(S);return A.quests.some(q=>!a.claimed.includes(q.id)&&A.progress(S,q)>=q.target)||d.wins>d.claimed||Math.floor((S.dungeonWins||0)/3)>a.contracts}
  case 'upgrade':{const eq=WonderGear.state(S),m=eq.materials||{};return Object.values(eq.equipped).some(uid=>{const e=eq.items.find(x=>x.uid===uid),c=e&&WonderGear.cost(e,'enhance');return c&&S.gold>=c.gold&&(m.stone||0)>=c.stone})}

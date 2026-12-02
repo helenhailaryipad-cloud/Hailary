@@ -1398,7 +1398,16 @@ read through `summonState(s,now)` which applies the resets.
   three marks, token, level card).
 - Fixed on the way: `.satchel-top span` also styled the icon inside each wallet chip, so the wallet icons of the Bag,
   Warehouse, Devour and Gear Crafting were dark blobs (`.satchel-top>span` now).
-- Not done from the photos: element badges on pets, "need N more stars" conditions, the per-pet banner rotation.
+- Featured Summon (2026-12-02): fourth nav tab "Featured" (`summonPage==='Featured'`, `featPage`, light card, CSS "Featured
+  Summon" at the end of `stage.css`). One Super Rare familiar a UTC week (Monday 00:00 from `featRules.anchor` 2026-11-30)
+  in the order of `featPool` (`featPet(now,ahead)`, `featEnds`). Draws = well `summonWells.featured` (Star Orb or 30
+  prisms, Rare 50 / Epic 38 / Super Rare 12; no Advanced pity or Summon Level, marks yes); `featRules.share` 50% of its Super
+  Rare results are the featured pet (`feat:true`, gold card in `summonShow`). Every draw +1 spark point; at `spark` 80 she
+  takes a whole `petShardNeed` of the featured pet's shards once a week (`featDue`, `featClaim`; red dot on the tab and the
+  home Summon icon). Optional `S.summon.feat {week, pts, took}` (reset by `summonState`, validated in `validSummon`).
+  Page: painting, rarity, shards, "Featured until Monday 00:00 UTC" + live countdown (`featTick`), odds, spark bar + Claim,
+  Draw ×1 / ×10, Skip, "Next week" card. No new art. Placeholders.
+- Not done from the photos: element badges on pets, "need N more stars" conditions.
 
 ## Sky Contest: Totem War (2026-11-21)
 User sent the reference's battlefield rules, then nine photos (Gameplay hub, Peak Contest list, Elements lobby with
