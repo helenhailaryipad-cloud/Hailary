@@ -13689,3 +13689,33 @@ body[data-screen=relics] #stage>#main{inset:0!important;width:100%;height:100%;p
 /* Fashion bottom bar: Relics button with a red dot */
 #stage #main .fx-nav .fx-relics{position:relative}
 .fx-relics .fx-dot{position:absolute;right:18%;top:.3cqh;width:.7em;height:.7em;border-radius:50%;background:#e0443a;border:1.5px solid #fff}
+/* Guild Warehouse (guildvault.js, 2026-12-02): light room inside the guild (guildPage 'Warehouse'); reuses the Guild
+   Auction room look (.ga-*). The guild bar has eight entries now: narrower buttons, smaller labels. */
+html body #stage #main .satchel-nav.gld-nav{gap:.35%}
+html body #stage #main .satchel-nav.gld-nav button:not([data-back]){width:11.7%;font-size:clamp(9px,1.95cqw,14px)!important;letter-spacing:-.02em}
+.gv-navico img{width:100%;height:100%;object-fit:contain}
+.satchel.gld.ga-room.gv-room{grid-template-rows:5.6% auto auto minmax(0,1fr) 8%}
+.gv-bar{display:grid;gap:.6cqh;margin:0 3% .4cqh}
+.gv-fams{display:flex;gap:1.4cqw}
+#stage #main .gv-room .gv-fams button{flex:1 1 auto;min-height:0;padding:min(1.5cqw,1cqh) .4em;border-radius:99px;border:1px solid #bcd8f2;background:#f4f9ff;color:#4a6a8a;font:800 min(2.8cqw,1.8cqh)/1 Arial,sans-serif;white-space:nowrap;box-shadow:none;text-shadow:none}
+#stage #main .gv-room .gv-fams button[aria-pressed=true]{background:linear-gradient(#fffdf4,#fbefd2);border-color:#e2bf6e;color:#6b3f0c;box-shadow:inset 0 -2px 0 #f0b830}
+.gv-line{margin:0;text-align:center;font:600 min(2.7cqw,1.75cqh)/1.25 Arial,sans-serif;color:#4a5a7a}.gv-line b{color:#2a3a6e}
+.gv-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:min(2cqw,1.3cqh);padding:min(2cqw,1.3cqh);border-radius:12px;background:#ffffffa6;border:1px solid #cfe0ef}
+.gv-cell{display:grid;gap:.4em;justify-items:center;min-width:0}
+.gv-cell>small{display:flex;align-items:center;gap:.15em;padding:.15em .55em;border-radius:99px;background:#fff8e6;border:1px solid #f0e0b0;font:800 min(2.6cqw,1.7cqh)/1 Arial,sans-serif;color:#7a4a12;white-space:nowrap}
+.gv-cell .gld-ico,.gv-pc .gld-ico,.gv-room .ga-plines .gld-ico{display:inline-block;width:1.3em;height:1.3em;background-size:400% 200%;vertical-align:-.3em}
+#stage #main .gv-room .equipment-cell:not(.q-relic5,.q-rainbow,.q-god),.gv-pc .equipment-cell,.wr-body .gv-won .equipment-cell{background:linear-gradient(#fff,color-mix(in srgb,var(--rarity,#ad86c9) 30%,#fff));box-shadow:0 1px 4px color-mix(in srgb,var(--rarity,#ad86c9) 35%,transparent)}
+.gv-q{color:color-mix(in srgb,var(--rarity) 70%,#3a2a10)}
+.gv-logrow{grid-template-columns:min(10cqw,6.4cqh) minmax(0,1fr) auto}
+.gv-mini{display:grid;place-items:center;aspect-ratio:1;border-radius:10px;border:2px solid var(--rarity);background:linear-gradient(#fff,color-mix(in srgb,var(--rarity) 30%,#fff))}
+.gv-mini img{width:86%;height:86%;object-fit:contain}
+/* pop-ups and result window */
+.gv-pc .gv-phead{grid-template-columns:76px minmax(0,1fr)}
+.gv-pc .gv-big .equipment-cell,.wr-body .gv-won .equipment-cell{position:relative;width:76px;height:76px;display:grid;place-items:center;border:2px solid var(--rarity);border-radius:10px;overflow:hidden;padding:0;pointer-events:none}
+.gv-pc .gv-big .gear-illustration,.wr-body .gv-won .gear-illustration{width:88%;height:88%;object-fit:contain}
+.gv-stats{display:grid;gap:3px;margin:6px 0;max-height:30vh;overflow:auto;padding:6px 8px;border-radius:10px;background:#f4f9ff;border:1px solid #d4e6f8}
+.gv-stats .gear-stat-line{display:flex;justify-content:space-between;gap:8px;font:600 13px/1.2 Arial,sans-serif;color:#3a4a6a}
+.gv-stats .stat-art{width:16px;height:16px;vertical-align:-3px;margin-right:4px}
+.gv-power{display:flex;justify-content:space-between;font:800 14px/1.2 Arial,sans-serif;color:#7a4a12}.gv-power b{color:#a0560a}
+.wr-body .gv-won{display:grid;justify-items:center;gap:6px}
+#stage #modal .gv-stats .gear-stat-line{display:flex;padding:1px 0;font:600 13px/1.25 Arial,sans-serif!important}#stage #modal .gv-stats .gear-stat-line span{display:flex;align-items:center;color:#3a4a6a!important;font:600 13px/1.25 Arial,sans-serif!important}#stage #modal .gv-stats .gear-stat-line b{color:#2e6a3a!important;font:800 13px/1.25 Arial,sans-serif!important}

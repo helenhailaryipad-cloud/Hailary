@@ -1195,7 +1195,7 @@ function guildCreate(s,name,crest=0){
  s.guild=guildFresh({id:'own',name:clean,crest,lv:1},0,friends);return true;
 }
 // Leaving keeps nothing: guild coins, contribution and academy levels stay with the guild.
-function guildLeave(s){if(!s.guild)return false;delete s.guild;return true}
+function guildLeave(s){if(!s.guild)return false;delete s.guild;delete s.gvault;return true}
 // In an AI guild the AI leader raises the level as soon as the fund allows it.
 function guildGain(g,fund,contrib,coins){g.fund+=fund;g.contrib+=contrib;g.coins+=coins;
  while(g.role===2&&g.lv<guildRules.maxLevel&&g.fund>=guildUpFund(g.lv)){g.fund-=guildUpFund(g.lv);g.lv++}}
