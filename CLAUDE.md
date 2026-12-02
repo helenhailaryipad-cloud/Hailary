@@ -517,6 +517,9 @@ the mode strip at the bottom of every boss hall.
 - Art (image model): `art-source/realms/` -> `realm-<id>` banners 1536 x 1024 and `realm-hub` by
   `scripts/build-realm-art.py`; chat preview packs `realm-*` into pack-realms. Not built: Home Chest (VIP-bound in the
   reference), cross-server tab, shared rewards. Placeholders throughout.
+- Hunting hall (`cityHunting`: World Boss / Personal Boss / Eternal Abyss / X-server), light look 2026-12-02 (CSS "Hunting hall,
+  light look"): hall painting kept, ivory plates and cards on it, white floor tabs / boss cards, light pills and bar; Boss Stats
+  opens as a light card (`huntPopLight()` adds `#modal.hunt-pop`, cleared by `modal()`).
 
 ## Economy map and first fixes (2026-11-27)
 User: "the hardest part is tying all the updates into a system". A read-only audit of every resource (sources, sinks,
@@ -1087,6 +1090,8 @@ preview, a scrollable strip of appearance cards, stats with Looks / Upgrade / Ti
   Nothing is worn on a fresh save (`equipped:false`). Tapping a card she owns (the first of each slot is free)
   wears it at once (`pickCompanion`); unowned cards only preview until Buy & use. Screen id is `cityCompanion`.
 - Chat preview packs all `comp-*` art into `pack-comp.js` (file limit). Hosted bundle headroom after this: see build.
+- Light look (2026-12-02, CSS "Companion room, light look"): sky-to-ivory room, gold title ribbon, white cards (gold when
+  chosen), ivory stats card, gold action button, light mode pills and bottom bar; painted art unchanged.
 
 ## Pets tab (2026-11-19)
 Home -> Pet (`cityPet()` in `gear-ui.js`, screen id `cityPet`) was rebuilt after four reference photos (root
@@ -1335,6 +1340,8 @@ Enchant = three lines drawn from the slot's pool (`enchantPools` offense / defen
 value by the tier worn), reroll for Enchant Scrolls (+1 per locked line, `lock`); Deify 1-5 for Divine Sparks
 (`deifyCost` 1/2/3/5/8), stage n needs Evolution 2n and Awakening 4n, +1.5% ATK or HP and +0.5% DMG Bonus / Reduction
 per stage. Views `forgeEvoView`, `forgeEnchantView`, `forgeDeifyView` (CSS "Forge: Gear Evolution, Enchant, Deify").
+Light look (2026-12-02, CSS "Forge room, light look" at the end of `stage.css`): the v301 pages Forge / Gem / Exalt (`.smith-room`)
+match the light Set / Awaken pages: sky-blue room, pale-blue rune circle, tier-tinted tiles, white slot cards, light tabs and bar.
 Bag items `evoOre`, `enchantScroll`, `divineSpark` (icons `forge-<id>`, image model); every guardian 2 ore (`bossBag`),
 scroll 30%, spark 3% (`bossRare`). Fixed: `Forge.bonus` returned nothing for a save without `S.equipment` (starter set).
 
