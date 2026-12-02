@@ -940,6 +940,39 @@ vm.runInContext(`{
  if(!valid(S))throw Error('Save valid after the tabs');
 }`,context);
 vm.runInContext(`{
+ const M=MustDo,d0=Date.UTC(2026,11,2),h=n=>d0+n*36e5,duel=M.timedById('duel');
+ if(M.timed.length<6||new Set(M.timed.map(w=>w.id)).size!==M.timed.length||M.timed.some(w=>!(w.from>=0&&w.to<=24&&w.from<w.to&&w.mul>1&&w.keys.length)))throw Error('Time Limited windows well formed');
+ if(M.timedLive(duel,h(18.99))||!M.timedLive(duel,h(19))||!M.timedLive(duel,h(19.99))||M.timedLive(duel,h(20)))throw Error('Window open only in its UTC hours');
+ if(M.timedMul('honor',h(19.5))!==1.5||M.timedMul('honor',h(20.5))!==1||M.timedMul('gold',h(20.5))!==1.5||M.timedMul('nope',h(20.5))!==1)throw Error('Multiplier hook');
+ S=defaults();if(M.timedStatus(S,duel,h(10)).st!=='soon'||M.timedStatus(S,duel,h(10)).left!==9*36e5||M.timedStatus(S,duel,h(19.5)).left!==18e5||M.timedStatus(S,duel,h(21)).st!=='ended'||M.timedStatus(S,duel,h(21)).left!==22*36e5)throw Error('Window status and countdown');
+ if(!M.due(S,1,h(19.5))||M.timedDue(S,h(17)))throw Error('Due while a window is live and not joined');
+ M.tick(S,'arena',1,h(18.5));if(M.tl(S,h(18.5)).joined.length)throw Error('No join outside the window');
+ M.tick(S,'arena',1,h(19.5));M.tick(S,'arena',1,h(19.6));M.tick(S,'guildhit',1,h(19.6));if(M.tl(S,h(19.6)).joined.join()!=='duel')throw Error('Joined once while live: '+M.tl(S,h(19.6)).joined);
+ if(S.mustdo.c.arena!==3)throw Error('Daily count still kept');
+ if(!M.timedDue(S,h(19.6)))throw Error('Track step due after joining');
+ const g0=S.gold||0,c=M.timedClaim(S,0,h(19.6));if(!c||(S.gold||0)!==g0+M.timedTrack[0][1].gold||M.timedClaim(S,0,h(19.6))||M.timedClaim(S,1,h(19.6)))throw Error('Track claim once, at its threshold');
+ if(M.timedDue(S,h(19.7)))throw Error('Nothing due after join and claim');
+ M.tick(S,'dungeon',1,h(20.2));M.tick(S,'carnage',40,h(21.1));if(!M.timedClaim(S,1,h(21.2))||M.tl(S,h(21.2)).joined.length!==3)throw Error('Second step');
+ if(!valid(JSON.parse(JSON.stringify(S))))throw Error('Time Limited save valid');
+ if(M.tl(S,h(24+13)).joined.length||M.tl(S,h(24+13)).got.length)throw Error('Resets at 00:00 UTC');
+ S.mustdo.tl={day:'2026-12-03',joined:['nope'],got:[]};if(valid(S))throw Error('Unknown window refused');
+ S.mustdo.tl={day:'2026-12-03',joined:['duel','duel'],got:[]};if(valid(S))throw Error('Duplicate join refused');
+ S.mustdo.tl={day:'2026-12-03',joined:[],got:[9]};if(valid(S))throw Error('Bad track step refused');delete S.mustdo.tl;if(!valid(S))throw Error('Old save without tl valid');
+ // real bonuses: arena honor, realm gold, garden harvest, guild beast
+ S=defaults();const ar=Ladder.state(S,h(19.5));ar.att=5;let win=null,tries=0;
+ while(!win&&tries++<40){const f=Ladder.rivals(S,h(19.5))[0];const r=Ladder.fight(S,f.i,1e9,h(19.5));if(r&&r.win)win=r;Ladder.state(S,h(19.5)).att=5}
+ if(!win||win.honor!==Math.round(Ladder.honorWin*1.5))throw Error('Sky Duel Hour honor: '+JSON.stringify(win&&win.honor));
+ const lw=Ladder.fight(S,Ladder.rivals(S,h(10))[0].i,1e9,h(10));if(lw&&lw.win&&lw.honor!==Ladder.honorWin)throw Error('Normal honor outside');
+ S=defaults();const ga=S.gold,sw=(()=>{const v=Realms.state(S,h(20.5));v.best.gold=2;return Realms.sweep(S,'gold',1,h(20.5))})();
+ if(!sw||sw.reward.gold!==Math.round(Realms.get('gold').reward(2).gold*1.5)||S.gold!==ga+sw.reward.gold)throw Error('Golden Hour realm gold');
+ S=defaults();Garden.state(S,h(18.2));Garden.plant(S,0,'sunpetal',h(18.2));const hv=Garden.harvest(S,0,h(18.8),()=>1);if(!hv||hv.gold!==Math.round(180*1.25))throw Error('Twilight Harvest: '+JSON.stringify(hv));
+ S=defaults();Garden.state(S,h(9));Garden.plant(S,0,'sunpetal',h(9));if(Garden.harvest(S,0,h(10),()=>1).gold!==180)throw Error('Plain harvest');
+ go('mustdo');mustTab='timed';showMustDo();const html=$('#main').innerHTML;
+ if(!html.includes('Time Limited')||!html.includes('data-tl="duel"')||!html.includes('mustTimedClaim(3)')||!html.includes('UTC'))throw Error('Time Limited tab');
+ mustTimedStop();mustTab='daily';if(!valid(S))throw Error('Save valid after the Time Limited tab');
+}`,context);
+console.log('PASS: Daily Must-Do Time Limited: windows by UTC hour, multiplier hooks (honor, realm gold, harvest), joining while live, track claims, reset and validation.');
+vm.runInContext(`{
  S=defaults();const v=WonderGear.cloudState(S);v.held={0:0,1:0,2:0,3:0,4:0,5:0};S.cloud=v;
  if(!cloudReachable(6+4)||!cloudReachable(12+0)||!cloudReachable(12+1)||cloudReachable(18+0)||cloudReachable(6+0+5))throw Error('Roads from her cities reach Emberfen, Lunavale, Duskhaven; Briarcrest stays hidden');
  S.cloud.held[16]=0;if(!cloudReachable(19)||!cloudReachable(21)||cloudReachable(18))throw Error('A taken city opens its own roads');
@@ -1234,8 +1267,8 @@ vm.runInContext(`
 {const r=WonderGear,T0=Date.UTC(2026,10,21,21,10),hour=36e5,day=864e5;
  S=defaults();if(S.cloud!==undefined||!valid(S)||r.cloudRound(T0)!=='2026-11-21T21'||r.cloudRoundEnds(T0)!==Date.UTC(2026,10,21,22))throw Error('Round clock');
  // Carnage Points are capped per UTC day and pay the same number of Cloud Tokens.
- if(r.cloudGain(S,390,T0)!==390||r.cloudGain(S,1000,T0)!==810||r.cloudGain(S,30,T0)!==0||r.cloudState(S,T0).carnage!==1200||r.cloudState(S,T0).tokens!==1200)throw Error('Carnage cap');
- if(r.cloudState(S,T0+day).carnage!==0||r.cloudState(S,T0+day).tokens!==1200)throw Error('Daily reset keeps tokens');
+ if(r.cloudGain(S,390,T0)!==390||r.cloudGain(S,1000,T0)!==810||r.cloudGain(S,30,T0)!==0||r.cloudState(S,T0).carnage!==1200||r.cloudState(S,T0).tokens!==Math.round(390*MustDo.timedMul('tokens',T0))+Math.round(810*MustDo.timedMul('tokens',T0)))throw Error('Carnage cap (tokens +50% in the Cloud Surge window, T0 is 21:10 UTC)');
+ if(r.cloudState(S,T0+day).carnage!==0||r.cloudState(S,T0+day).tokens!==Math.round(390*MustDo.timedMul('tokens',T0))+Math.round(810*MustDo.timedMul('tokens',T0)))throw Error('Daily reset keeps tokens');
  // Point Rewards: each step once a day, into the bag.
  const oak=r.bagCount(S,'chest1');if(!r.cloudClaim(S,0,T0)||r.cloudClaim(S,0,T0)||r.bagCount(S,'chest1')!==oak+1||r.cloudClaim(S,9,T0))throw Error('Point reward');
  const T=defaults();r.cloudGain(T,200,T0);if(r.cloudClaim(T,2,T0)||!r.cloudClaim(T,0,T0))throw Error('Reward before its points');

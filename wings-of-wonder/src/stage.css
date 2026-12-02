@@ -13579,3 +13579,35 @@ html body[data-screen=cityCraft] #stage #main .loom .loom-buttons{margin:min(1cq
 html body[data-screen=cityCraft] #stage #main .loom .loom-buttons button{padding:.55em .2em}
 html body[data-screen=cityCraft] #stage #main .loom .loom-slots{gap:1cqw 1.4cqw;padding-bottom:2px}
 html body:is([data-screen=cityBag],[data-screen=cityCraft],[data-screen=cityVault],[data-screen=cityDevour]) #stage #main .satchel-nav>button[data-back]{width:min(12cqw,6.6cqh)!important;height:min(12cqw,6.6cqh)!important;min-width:52px!important;min-height:52px!important;padding:3px!important;flex:none}
+
+/* Daily Must-Do: Time Limited tab (2026-12-02). Light cards, no looping animation. Five tabs: icon over label. */
+#stage #main .mu-nav.mu-nav5{gap:4px;padding-left:6px;padding-right:6px}
+#stage #main .mu-nav.mu-nav5 button{flex-direction:column;gap:3px;padding:6px 2px;font-size:min(2.9cqw,1.8cqh);border-radius:14px}
+#stage #main .mu-nav.mu-nav5 button>i{font-size:1.25em;line-height:1}
+#stage #main .mu-nav.mu-nav5 button>span{max-width:100%}
+.mu-tltrack{flex:none;display:flex;align-items:center;gap:4%;margin:min(2.4cqw,1.5cqh) min(2.4cqw,1.6cqh) 0;padding:min(2cqw,1.3cqh) 4%;border-radius:16px;background:linear-gradient(#fffdf8,#fff6df);border:2px solid #fff;box-shadow:0 2px 8px #6a4a1a1f}
+.mu-tltrack .mu-act{flex:none;width:min(14cqw,9cqh);gap:3px}
+.mu-tltrack .mu-act b{font-size:min(3.4cqw,2.1cqh)}
+.mu-tltrack .mu-act small{font-size:min(2.1cqw,1.35cqh)}
+.mu-actin{display:grid;justify-items:center;gap:3px}
+.mu-tlsteps{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:min(1.6cqw,1cqh)}
+#stage #main .mu-tlstep{display:grid;justify-items:center;gap:2px;min-height:0;padding:4px 2px 5px;border-radius:12px;border:1.5px solid #ecd9a8;background:#fffaf0;box-shadow:none;color:#6a5a3a}
+.mu-tlstep .bag-ico{width:min(10cqw,6.4cqh);height:min(10cqw,6.4cqh);filter:drop-shadow(0 2px 2px #0003)}
+.mu-tlstep small{font:800 min(2.6cqw,1.7cqh)/1.1 Arial,sans-serif;color:#7a6a4a;white-space:nowrap}
+#stage #main .mu-tlstep.ready{border-color:#ffd24a;background:linear-gradient(#fffbe6,#ffefb8);box-shadow:0 0 0 2px #fff,0 0 12px #ffc83a88}
+.mu-tlstep.ready small{color:#b0600a}
+.mu-tlstep.got .bag-ico{filter:grayscale(.6) brightness(1.1);opacity:.65}.mu-tlstep.got small{color:#2f8a3a}
+.mu-card.mu-tl{grid-template-columns:min(24cqw,15cqh) minmax(0,1fr) auto;min-height:min(25cqw,16cqh)}
+.mu-tl .mu-txt{gap:4px;min-width:0;padding:7px 0}
+.mu-tl .mu-tlh{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;color:#2a5a9a;font-weight:900}
+.mu-tl .mu-tlh small{font:700 min(2.5cqw,1.6cqh)/1 Arial,sans-serif;color:#7a8aa8}
+.mu-tl .mu-tlb{font:700 min(2.8cqw,1.8cqh)/1.25 Arial,sans-serif;color:#6a5a3a}
+.mu-tl .mu-tlst{justify-self:start;padding:3px 9px;border-radius:99px;background:#eef3f8;color:#5a6a8a;font:900 min(2.7cqw,1.75cqh)/1.1 Arial,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mu-tl.live{border-color:#9ee08e;box-shadow:0 0 0 2px #c8f0bc,0 2px 8px #2a7a3a22}
+.mu-tl.live .mu-tlst{background:#e4f8de;color:#2f8a3a}
+.mu-tl.live:not(.joined) .mu-tlst::before{content:"";display:inline-block;width:7px;height:7px;margin-right:5px;border-radius:50%;background:#3aa04a;vertical-align:1px}
+.mu-tl.soon .mu-tlst{background:#fff4d8;color:#a8641a}
+.mu-tl.ended{opacity:.72}.mu-tl.ended .mu-pic{filter:saturate(.5)}
+.mu-tl.joined .mu-tlst{background:#e4f8de;color:#2f8a3a}
+.mu-tlnext{padding:5px 9px;border-radius:8px;background:#eef1f6;color:#7a8aa8;font:800 min(2.8cqw,1.8cqh)/1 Arial,sans-serif}
+.mu-tlnote{margin:2px 0 6px;text-align:center;font:600 min(2.6cqw,1.7cqh)/1.3 Arial,sans-serif;color:#7a8aa8}

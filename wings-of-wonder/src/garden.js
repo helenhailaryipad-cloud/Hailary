@@ -149,6 +149,9 @@ const Garden = {
     const v = Garden.state(s, now), p = v.plots[bed]; if (!Garden.ripe(p, now)) return null;
     const sd = Garden.seed(p.seed), out = { ...sd.give, items: { ...(sd.give.items || {}) } };
     for (const [id, ch] of Object.entries(sd.rare || {})) if (rng() < ch) out.items[id] = (out.items[id] || 0) + 1;
+    // Twilight Harvest (Daily Must-Do, Time Limited): gold, XP, materials and feed of a harvest x mul while it is live
+    const m = typeof MustDo !== 'undefined' ? MustDo.timedMul('harvest', now) : 1;
+    if (m !== 1) { for (const k of ['gold', 'xp', 'stone', 'gem', 'essence']) if (out[k]) out[k] = Math.round(out[k] * m); if (out.feed) out.feed = Object.fromEntries(Object.entries(out.feed).map(([k, n]) => [k, Math.round(n * m)])); }
     Garden.give(s, out); v.plots[bed] = sd.regrow ? { seed: sd.id, at: now + sd.min * 60e3, set: now } : null; v.harvests++; v.exp += sd.gexp; return { seed: sd, ...out };
   },
   give(s, r) {
@@ -239,7 +242,7 @@ function gardenPlant(bed, id) { if (!Garden.plant(S, bed, id)) { toast('Not enou
 function gardenTap(bed) {
   const v = Garden.state(S), p = v.plots[bed]; if (!p) return gardenSeeds(bed);
   if (Garden.ripe(p)) {
-    const r = Garden.harvest(S, bed); if (!r) return; save(); wallet(); showGarden();
+    const r = Garden.harvest(S, bed); if (!r) return; if (typeof trailTick === 'function') trailTick('harvest'); save(); wallet(); showGarden();
     resultShow({ title: 'Harvest!', kicker: r.seed.name, win: true, body: `<img class="gd-win" src="${gdArt(r.seed.id)}" alt=""><div class="bag-gains">${gdFeedTiles(r.feed)}${typeof chGains === 'function' ? chGains(r) : ''}</div>`, buttons: [['Lovely', 'gold', '']] });
     return;
   }
