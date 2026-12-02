@@ -1946,6 +1946,9 @@ counters reset 00:00 UTC, shop limits on Monday). Every member besides Reina is 
     Academy levels. No new pictures (headroom).
 - Hosted bundle headroom is only about 0.1 MB now: compress older art before adding pictures.
 - Not done: guild wars, guild quests, applications from other players, roles management, Hire.
+- Light look (2026-12-02): Info / Member / Ranking / Red Envelope, Academy, Beast, Shop and the join screen keep the hall
+  picture with ivory cards and dark text (CSS "Guild rooms, light look" at the end of `stage.css`); guild pop-ups open
+  through `gldPop()` (popup + `bw-pop sk-pop gld-pop`); the ready sign-in chest no longer bobs.
 
 ## Castle Defense restyle (2026-11-24)
 User: "made by ChatGPT, very primitive; animate the characters, preload everything, beautiful explosions and hits, the
