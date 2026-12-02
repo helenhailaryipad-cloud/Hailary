@@ -1225,6 +1225,8 @@ Checked on 36 screens at 590 x 690. Never use a bare "‹" or "←" for going ba
 Light since 2026-12-02 (visual rule): Bag, Gear Crafting (+ Tier-up), Warehouse, Devour and their bottom bar use the CSS
 block "Satchel rooms, light look" at the end of `stage.css` (scoped by `body[data-screen=...]`; other rooms reuse
 `.satchel` and stay as they were): sky-blue to ivory room, ivory / gold cards and pills, tiles white fading into `--rarity`.
+Gear Crafting fits 590 x 690 without scrolling (CSS "Gear Crafting fit": smaller orbit / tiles, the work column spreads on tall
+screens); the bottom-bar back button of the four rooms grows with the bar (52 px minimum, ~77 px on the iPad).
 User sent 12 reference photos ("the bag and its contents"). Home -> Bag (`cityBag()` in `gear-ui.js`) kept its layout and
 got contents; the bottom bar (`satchelNav(here)`) now leads to four real screens: Bag, Gear Crafting (`cityCraft`,
 unchanged), Warehouse (`cityVault`), Devour (`cityDevour`). Rules in `gear-data.js`, all numbers are placeholders.
@@ -1586,8 +1588,12 @@ Cloud War fight: her arrows leave from the bow (`drawGoldenArrow` from x 196, y 
 Tabs like notebook index tabs (user): all seven in one fixed row (grid, no scrolling), short labels (Garment, Bow,
 Avatar, Bubble, Hair, Wings, Mounts), the chosen tab taller, in the colour of the card sheet and joined to it; the
 others lower and darker.
-Found, not fixed: the Skin room (`citySkin`) layout is
-broken (overlapping title, blank square, cut labels) - it was like that before this pass.
+Skin room (`citySkin`) fixed 2026-12-02 (CSS "Skin room, light fix"): light sky-to-ivory room, stats in two columns,
+all seven tabs in one row (no scrolling). Its v301 dead parts are gone: the decorative ring strip, the Transform pill (same as
+Morphing) and the disabled Upgrade with an empty bar; the right card now says where the stats grow and its Go opens that
+system (`grow` in `skinPages`: Fashion Wings / Bow, Forge Awaken / Set, Pets, Pet Evolution, Star Rites). Morphing stays a
+preview (wings too), Appearance opens the real Fashion room on Wings / Bow (`fashionOpen(cat)`: `go('fashion')` resets the
+tab to Garment, which also broke the Power Up "Upgrade Frame / Bubble" rows; they use it now).
 
 ## Fashion Elite Sale and Supreme Sets (2026-11-22)
 User sent twelve photos (Fashion Elite Sale with Outfit / Weapon / Chat Bubble packs, item cards with Activation
