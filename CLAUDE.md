@@ -2084,10 +2084,22 @@ a dungeon on auto to the result window, every mini game poked. No page errors an
 - SVIP / VIP level strip numbers white on ivory (`color:inherit`); home "Fashion Sale" caption hid its second line under the
   Star Rites card (one line, smaller). Drawer "Couple" opened nothing (now Blossom Vow); old Forge page piece tiles did
   nothing (open Tier-up); EXP dungeon third ally silently refused (toast).
-Left: drawer stubs Advance / Otherworld / Fane / Diviniform / Element / BonusCard and the Discord promo have no screen;
-Blessings day cells other than today are buttons with no action; dungeon hall HUD and Dragon Merge board still dark v301;
-Crownfall Vale and VIP leave empty space at 820 x 1180; mail tick boxes are dark navy squares; `test-3d.mjs` needs a
-rebuilt `dist/`.
+Leftovers fixed (helper agent, same day; CSS blocks at the end of `stage.css`):
+- Home: the "Discord" promo (brand name, no screen) is gone; drawer stubs Advance / Otherworld / Fane / Diviniform / Element /
+  BonusCard are hidden (commented list above `cityDrawerItems`; drawer is two rows now). Add them back with their screen.
+- Dungeon halls / spars (screen `dungeon`): light page, chips, cue, dock, HP tracks (CSS "Dungeon hall, light look"); the canvas
+  HUD band is two ivory cards (`drawCrawlHud`, `crawlCard`, `crawlBar` in dungeon-crawl.js); spar texts dark, warning / hint
+  as ivory pills. Shared canvas bits light: pause veil (`gameLoop`), `canvasPill` (ivory, `ink` = text colour).
+- Dragon Merge: the painted nest's dark teal well is recoloured to pale jade once per picture at run time (`mergeBoardBitmap`,
+  `MERGE_BOARD_TINT` / `_MIX`; frame, flowers, gems keep their colours; falls back to the painting); end veil light.
+- Social tick boxes (`.soc-check`, also Star Duel auto): ivory with a CSS gold tick (CSS "Tick boxes, light look").
+- Blessings: every calendar cell opens `blessDay(i)` (light card: reward, Claimed / Tomorrow / Upcoming, Pass note); today
+  still claims.
+- Tall screens (`max-aspect-ratio:4/5`): Vale map under the level bar, bigger dock with the rules card open; VIP card grows
+  with cqh text / tiles (CSS "Tall screens, Crownfall Vale and VIP"). 590 x 690 unchanged. The SVIP Shop page stays a grid.
+- Cloud Shop: wares she cannot afford are disabled with "Need N more" / "Sold out" and a line where tokens come from; Carnage
+  Flask card is light (`cf-pop`), Buy disabled with the reason and where prisms come from (no toasts).
+Left: `test-3d.mjs` needs a rebuilt `dist/`.
 
 ## In-chat playable preview (user requirement)
 The user wants to play the game inside the chat, and wants SHORT replies in Russian, no fluff.
