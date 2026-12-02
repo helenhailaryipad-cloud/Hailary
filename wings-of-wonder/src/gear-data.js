@@ -474,6 +474,7 @@ function stats(save){const b=bonuses(save);
  if(typeof Titles!=='undefined')for(const [key,n] of Object.entries(Titles.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof Forge!=='undefined')for(const [key,n] of Object.entries(Forge.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof Patron!=='undefined')for(const [key,n] of Object.entries(Patron.bonus(save)))b[key]=(b[key]||0)+n;
+ if(typeof WingUp!=='undefined')for(const [key,n] of Object.entries(WingUp.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof Vow!=='undefined')for(const [key,n] of Object.entries(Vow.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof Talents!=='undefined')for(const [key,n] of Object.entries(Talents.bonus(save)))b[key]=(b[key]||0)+n;
  const cards=globalThis.MoonwaterFish.totals(save.fishCards);
@@ -656,7 +657,9 @@ const bagItems=[
  {id:'matCloak',name:'Moonsilk Spool',kind:'Companion Material',rarity:'p',mat:true,art:true,comp:'cloak',text:'Upgrades and tiers up your Cloak in the Companion room. Material Dungeons (Gameplay) give it.'},
  {id:'matBack',name:'Wayfarer Buckle',kind:'Companion Material',rarity:'p',mat:true,art:true,comp:'back',text:'Upgrades and tiers up your Back Accessory in the Companion room. Material Dungeons (Gameplay) give it.'},
  {id:'matFootprint',name:'Starstep Pebble',kind:'Companion Material',rarity:'p',mat:true,art:true,comp:'footprint',text:'Upgrades and tiers up your Footprint in the Companion room. Material Dungeons (Gameplay) give it.'},
- {id:'matTail',name:'Plume Tuft',kind:'Companion Material',rarity:'p',mat:true,art:true,comp:'tail',text:'Upgrades and tiers up your Tail in the Companion room. Material Dungeons (Gameplay) give it.'}
+ {id:'matTail',name:'Plume Tuft',kind:'Companion Material',rarity:'p',mat:true,art:true,comp:'tail',text:'Upgrades and tiers up your Tail in the Companion room. Material Dungeons (Gameplay) give it.'},
+ {id:'wingPlume',name:'Wing Plume',kind:'Wing Material',rarity:'p',mat:true,art:true,wing:true,text:'Raises a pair of owned wings one level in Wing Ascension (Fashion, Wings, Ascend). Skyplume Spire (Gameplay, Material) gives them.'},
+ {id:'wingQuill',name:'Starlight Quill',kind:'Wing Material',rarity:'r',mat:true,art:true,wing:true,text:'Lights a star of a pair of owned wings in Wing Ascension (at Lv. 10, 20, 30, 40 and 50). A rarer find in Skyplume Spire.'},
 ];
 const bagItemById=Object.fromEntries(bagItems.map(i=>[i.id,i]));
 const bagOf=s=>s.bag||{...bagStarter},vaultOf=s=>s.vault||{};
