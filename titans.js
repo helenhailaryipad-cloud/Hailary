@@ -6,9 +6,9 @@
 // painting) and a quality mix that awakens it. Rune stones (pieces) = kind (8 stats) + quality (12 steps White .. Sunlit
 // III) + tier (T1-T3, level cap 20 / 30 / 60) + level + a shape (each kind has one 8-cell form, better qualities trim it).
 // Summoned titans (slot 1 free, 2-3 need hero level + Titan Summon Cards) give Reina their base stats + their placed stones, raised by the Titan's Chorus aura and the stones' Perfect
-// Stat, plus their own two passives (`Titans.bonus` in `stats()`). Sources: Tomb Searching (torches / Tomb Keys), the
+// Stat, plus their own two passives (`Titans.bonus` in `stats()`). Sources: Tomb Searching (Seeker's Compasses), the
 // Forgotten Realm (Tue / Thu / Sat 20:45-21:25 UTC, 2 entries a window, AI damage ranking), the Dust Shop, Sealed Rune
-// Caskets and Tomb Keys as rare guardian drops (`bossRare`). Optional save `S.titans` (`Titans.valid`). Rules first
+// Caskets and Seeker's Compasses as rare guardian drops (`bossRare`). Optional save `S.titans` (`Titans.valid`). Rules first
 // (pure), UI below TITANS_UI. All numbers are placeholders in named constants.
 const Titans = {
   W: 5, H: 8,
@@ -120,26 +120,36 @@ const Titans = {
   synth: q => q <= 0 ? null : { from: q - 1, n: q <= 5 ? 3 : 2, shard: q >= 5 ? 50 : 0 },
   places: 10,
   bagMax: 240,
-  // Tomb Searching: rooms on the painted temple map (x, y % of the picture), exploration level to enter, best quality
-  rooms: [
-    { id: 'gate', name: 'Moss Gate', x: 50, y: 84, lv: 1, top: 1 },
-    { id: 'west', name: 'Lantern Cloister', x: 24, y: 61, lv: 2, top: 2 },
-    { id: 'east', name: 'Echo Cloister', x: 77, y: 61, lv: 3, top: 2 },
-    { id: 'main', name: 'Hall of Giants', x: 50, y: 40, lv: 5, top: 3 },
-    { id: 'vault', name: 'Gilded Reliquary', x: 26, y: 18, lv: 7, top: 4 },
-    { id: 'altar', name: 'Heart Altar', x: 56, y: 10, lv: 9, top: 5 }
+  // Tomb Searching (user photos 2026-12-02): five chambers on the sunken temple map (titan-tomb2), lit one at a time.
+  // A Seeker's Compass (bag item `titanKey`, id kept for saves) opens the chest of the lit chamber: `n` stones of up to
+  // `top` quality (capped by the Exploration level, `tombCap`), Titan Dust, `exp` Exploration EXP. Then the light moves
+  // to the next / previous chamber or stays (`tombMove` [prev, stay, next]). While the Mossy Wing or the Front Court is
+  // lit, an Ember Torch (bag `titanTorch`, used first) or `jumpPrice` prisms light the Grand Hall at once.
+  // x, y = chest centre in % of the 1024 x 1536 painting (measured); `way` = walkway points from this chamber to the next.
+  chambers: [
+    { id: 'moss', name: 'Mossy Wing', exp: 10, top: 0, n: 1, dust: 5, x: 19, y: 57, way: [[30, 59.5], [41, 59.5]] },
+    { id: 'court', name: 'Front Court', exp: 20, top: 1, n: 1, dust: 8, x: 52, y: 60, way: [[65, 60.3], [76, 60.3], [76, 50]] },
+    { id: 'grand', name: 'Grand Hall', exp: 40, top: 2, n: 2, dust: 15, x: 75.5, y: 44, way: [[64, 43.4], [39, 43.4], [39, 38], [27.3, 37.5], [27.3, 33]] },
+    { id: 'vault', name: 'Gilded Vault', exp: 100, top: 3, n: 2, dust: 30, x: 27, y: 27, way: [[37.8, 23], [37.8, 17.4], [52, 17.4]] },
+    { id: 'altar', name: 'Sun Altar', exp: 200, top: 4, n: 3, dust: 60, x: 70, y: 16, way: [] }
   ],
-  roomWeights: [50, 30, 14, 5, 1, .3],      // odds of qualities 0..top (cut at the room's top, renormalised)
-  tombExp: 20, keyExp: 40, tombLvExp: n => 100 * n, tombMaxLv: 10,
-  freeTorch: 3, torchPrice: 30, torchBuy: 5,
-  searchDust: [5, 15],
+  tombEntry: { x: 51.5, y: 78.5, way: [[51.5, 66]] },   // the round entry plate, joined to the Front Court
+  tombMove: [[0, .45, .55], [.3, .3, .4], [.35, .3, .35], [.4, .3, .3], [.7, .3, 0]],
+  tombBest: .35, tombBestStep: .03,          // chance of the chamber's best quality, + per Exploration level
+  tombCap: lv => lv < 3 ? 2 : lv < 5 ? 3 : 4, // best quality any chest gives at this Exploration level (Purple / Orange / Red)
+  tombLvExp: n => 100 * n, tombMaxLv: 10,
+  awakenLv: i => Math.min(10, 1 + Math.floor(i / 3)),   // Exploration level a titan needs before it can be summoned
+  jumpTo: 2, jumpPrice: 20,                 // Grand Hall, prisms when no torch is left
+  freeDaily: 2,                             // free chest openings a UTC day (no compass needed)
+  starterCompass: 5, starterTorch: 1,       // given once with the first Titans data
   shop: [
     { id: 'blue', name: 'Blue Rune Stone', q: 1, dust: 80, day: 3 },
     { id: 'purple', name: 'Purple Rune Stone', q: 2, dust: 200, day: 2 },
     { id: 'orange', name: 'Orange Rune Stone', q: 3, dust: 600, day: 1 },
     { id: 'chisel', name: 'Rune Essence ×500', ch: 500, dust: 50, day: 10 },
     { id: 'shard', name: 'Rose Shard ×10', rs: 10, dust: 150, day: 2 },
-    { id: 'key', name: 'Tomb Key', key: 1, dust: 300, day: 1 }
+    { id: 'key', name: "Seeker's Compass", key: 1, dust: 300, day: 2 },
+    { id: 'torch', name: 'Ember Torch', torch: 1, dust: 120, day: 1 }
   ],
   // Forgotten Realm: windows on UTC days (0 = Sunday), minutes from 00:00
   realmDays: [2, 4, 6], realmFrom: 20 * 60 + 45, realmTo: 21 * 60 + 25, realmEntries: 2,
@@ -151,7 +161,7 @@ const Titans = {
     { id: 'w2', art: 'guardian-t24', name: 'Rune Wraith of Copper', tier: 'wraith', lv: 620, need: 1.8 },
     { id: 'w3', art: 'guardian-t21', name: 'Rune Wraith of Ivory', tier: 'wraith', lv: 640, need: 2 }
   ],
-  realmLoot: { fallen: { odds: [[3, .7], [4, .3]], ch: 1500, rs: 10, card: .2 }, wraith: { odds: [[2, .55], [3, .45]], ch: 800, rs: 0, card: .08 } },
+  realmLoot: { fallen: { odds: [[3, .7], [4, .3]], ch: 1500, rs: 10, card: .2, key: .5, torch: .2 }, wraith: { odds: [[2, .55], [3, .45]], ch: 800, rs: 0, card: .08, key: .25, torch: .1 } },
   realmAi: 24,
   // starter stones so the first titan can be awakened at once
   starter: [[0, 0], [1, 0], [0, 1], [7, 0], [1, 1], [5, 1], [3, 1], [6, 1]],
@@ -191,6 +201,7 @@ const Titans = {
     if (!v || typeof v !== 'object' || Array.isArray(v)) {
       v = { n: 1, p: [], g: {}, on: [], ch: 2000, dust: 0, rs: 0 };
       for (const [k, q] of this.starter) v.p.push(this.make(v, k, q, 1, this.rngOf('starter' + v.n)));
+      globalThis.WonderGear?.bagAdd?.(s, 'titanKey', this.starterCompass); globalThis.WonderGear?.bagAdd?.(s, 'titanTorch', this.starterTorch);
     }
     v.p = Array.isArray(v.p) ? v.p : []; v.g = v.g && typeof v.g === 'object' && !Array.isArray(v.g) ? v.g : {};
     v.on = Array.isArray(v.on) ? v.on : [];
@@ -255,6 +266,7 @@ const Titans = {
     if (!this.get(tid)) return 'Unknown titan.';
     if (this.isOn(s, tid)) return '';
     if (!this.meets(s, tid)) return 'Its rune mix is not complete yet.';
+    const need = this.awakenLv(this.get(tid).i); if (this.tombLv(s).lv < need) return 'Needs Exploration Lv. ' + need + ' (Tomb Searching).';
     if (this.data(s).on.length >= this.slots(s)) return 'All summon slots are taken: cancel a summoning or unlock the next slot.';
     return '';
   },
@@ -354,39 +366,74 @@ const Titans = {
   },
 
   // ---------------------------------------------------------------- Tomb Searching
+  // v.tb = today's counters {d, used = free openings, bought (old builds), shop}; v.tc = {a: lit chamber 0-4, h: where the
+  // hero stands (-1 = entry plate), n: chests opened, j: jumps, skip / auto 0|1 (both on by default)}
   tomb(s, now = Date.now()) {
     const v = this.data(s), d = this.day(now);
     if (!v.tb || v.tb.d !== d) v.tb = { d, used: 0, bought: 0, shop: {} };
     v.tx = Number.isSafeInteger(v.tx) && v.tx >= 0 ? v.tx : 0;
     return v.tb;
   },
+  tc(s) { const v = this.data(s); if (!v.tc || typeof v.tc !== 'object') v.tc = { a: 0, h: -1, n: 0, j: 0 }; return v.tc; },
   tombLv(s) { let e = this.data(s).tx || 0, lv = 1; while (lv < this.tombMaxLv && e >= this.tombLvExp(lv)) { e -= this.tombLvExp(lv); lv++; } return { lv, exp: e, need: lv < this.tombMaxLv ? this.tombLvExp(lv) : 0 }; },
-  torches(s, now = Date.now()) { const b = this.tomb(s, now); return this.freeTorch + b.bought - b.used; },
-  keys(s) { return globalThis.WonderGear?.bagCount ? globalThis.WonderGear.bagCount(s, 'titanKey') : 0; },
-  roomOpen(s, r) { return this.tombLv(s).lv >= r.lv; },
-  rollQ(top, rng, floor = 0) {
-    const w = this.roomWeights.slice(0, top + 1).map((x, q) => q < floor ? 0 : x), sum = w.reduce((a, b) => a + b, 0);
-    let x = rng() * sum; for (let q = 0; q < w.length; q++) { if (x < w[q]) return q; x -= w[q]; } return top;
+  bag(s, id) { return globalThis.WonderGear?.bagCount ? globalThis.WonderGear.bagCount(s, id) : 0; },
+  keys(s) { return this.bag(s, 'titanKey'); },
+  torches(s) { return this.bag(s, 'titanTorch'); },
+  freeLeft(s, now = Date.now()) { return Math.max(0, this.freeDaily - this.tomb(s, now).used); },
+  compasses(s, now = Date.now()) { return this.keys(s) + this.freeLeft(s, now); },
+  lit(s) { return this.chambers[this.tc(s).a]; },
+  // the best quality the lit chamber can give now (the "can yield up to" line)
+  tombTop(s, c = this.tc(s).a) { return Math.min(this.chambers[c].top, this.tombCap(this.tombLv(s).lv)); },
+  opt(s, k) { const o = this.tc(s)[k]; return o === undefined ? true : !!o; },
+  setOpt(s, k, on) { this.tc(s)[k] = on ? 1 : 0; },
+  jumpWhy(s) {
+    if (this.tc(s).a >= this.jumpTo) return 'The light is already past the Front Court.';
+    if (this.torches(s) < 1 && (s.scales || 0) < this.jumpPrice) return 'Needs an Ember Torch or ' + this.jumpPrice + ' prisms.';
+    return '';
   },
-  // one search: `key` = the gold Tomb Chamber (a key, two stones, never below Purple, up to one quality more)
-  explore(s, roomId, key = false, rng = Math.random, now = Date.now()) {
-    const r = this.rooms.find(x => x.id === roomId); if (!r || !this.roomOpen(s, r)) return null;
-    const b = this.tomb(s, now), v = this.data(s);
-    if (key) { if (this.keys(s) < 1) return null; globalThis.WonderGear.bagTake(s, 'titanKey', 1); }
-    else { if (this.torches(s, now) < 1) return null; b.used++; }
-    const got = [];
-    for (let k = 0; k < (key ? 2 : 1); k++) { const top = Math.min(this.quals.length - 1, r.top + (key ? 1 : 0)), q = this.rollQ(top, rng, key ? Math.min(2, top) : 0); const p = this.add(s, Math.floor(rng() * 8), q, 1, rng); got.push(p); }
-    const dust = this.searchDust[0] + Math.floor(rng() * (this.searchDust[1] - this.searchDust[0] + 1));
-    v.dust += dust; v.tx += key ? this.keyExp : this.tombExp;
-    return { got, dust };
+  // light the Grand Hall at once: a torch first, else prisms
+  jump(s) {
+    if (this.jumpWhy(s)) return null; const c = this.tc(s), torch = this.torches(s) > 0;
+    if (torch) globalThis.WonderGear.bagTake(s, 'titanTorch', 1); else s.scales -= this.jumpPrice;
+    c.a = this.jumpTo; c.j = (c.j || 0) + 1; return { torch, prisms: torch ? 0 : this.jumpPrice };
   },
-  buyTorch(s, now = Date.now()) { const b = this.tomb(s, now); if (b.bought >= this.torchBuy || (s.scales || 0) < this.torchPrice) return false; s.scales -= this.torchPrice; b.bought++; return true; },
+  // one chest of the lit chamber: a free opening first, else a compass
+  open(s, rng = Math.random, now = Date.now()) {
+    const b = this.tomb(s, now), c = this.tc(s), v = this.data(s);
+    if (this.freeLeft(s, now) > 0) b.used++; else if (this.keys(s) > 0) globalThis.WonderGear.bagTake(s, 'titanKey', 1); else return null;
+    const ch = this.chambers[c.a], lv0 = this.tombLv(s).lv, top = this.tombTop(s, c.a), best = this.tombBest + this.tombBestStep * (lv0 - 1), got = [];
+    for (let k = 0; k < ch.n; k++) { const q = rng() < best ? top : Math.max(0, top - 1); got.push(this.add(s, Math.floor(rng() * 8), q, 1, rng)); }
+    v.dust += ch.dust; v.tx += ch.exp; c.n = (c.n || 0) + 1;
+    const from = c.a, m = this.tombMove[from], x = rng(), step = x < m[0] ? -1 : x < m[0] + m[1] ? 0 : 1;
+    c.h = from; c.a = Math.max(0, Math.min(this.chambers.length - 1, from + step));
+    return { c: from, to: c.a, got, dust: ch.dust, exp: ch.exp, lv0, lv1: this.tombLv(s).lv };
+  },
+  // Open all: every compass (and the free openings); with `auto` a torch / prisms light the Grand Hall first whenever the
+  // Mossy Wing or the Front Court is lit. One merged result.
+  openAll(s, auto = true, rng = Math.random, now = Date.now()) {
+    const out = { runs: 0, got: [], dust: 0, exp: 0, jumps: 0, torches: 0, prisms: 0, lv0: this.tombLv(s).lv, lv1: 0, cs: [0, 0, 0, 0, 0] };
+    while (this.compasses(s, now) > 0 && out.runs < 999) {
+      if (auto && !this.jumpWhy(s)) { const j = this.jump(s); out.jumps++; if (j.torch) out.torches++; out.prisms += j.prisms; }
+      const r = this.open(s, rng, now); if (!r) break;
+      out.runs++; out.got.push(...r.got); out.dust += r.dust; out.exp += r.exp; out.cs[r.c]++;
+    }
+    out.lv1 = this.tombLv(s).lv; return out;
+  },
+  // walkway points from chamber i to chamber j (i = -1: the entry plate), along the chain moss - court - grand - vault - altar
+  route(i, j) {
+    const P = c => c < 0 ? this.tombEntry : this.chambers[c], pts = [[P(i).x, P(i).y]];
+    if (i === j) return pts;
+    if (i < 0) { pts.push(...this.tombEntry.way, [this.chambers[1].x, this.chambers[1].y]); if (j === 1) return pts; i = 1; }
+    const d = j > i ? 1 : -1;
+    for (let c = i; c !== j; c += d) { const w = d > 0 ? this.chambers[c].way : this.chambers[c - 1].way.slice().reverse(); pts.push(...w, [this.chambers[c + d].x, this.chambers[c + d].y]); }
+    return pts;
+  },
   shopLeft(s, id, now = Date.now()) { const w = this.shop.find(x => x.id === id), b = this.tomb(s, now); return w ? w.day - (b.shop[id] || 0) : 0; },
   shopBuy(s, id, rng = Math.random, now = Date.now()) {
     const w = this.shop.find(x => x.id === id), v = this.data(s); if (!w || this.shopLeft(s, id, now) < 1 || v.dust < w.dust) return null;
         v.dust -= w.dust; const b = this.tomb(s, now); b.shop[id] = (b.shop[id] || 0) + 1;
     if (w.q !== undefined) return { p: this.add(s, Math.floor(rng() * 8), w.q, 1, rng) };
-    if (w.ch) v.ch += w.ch; if (w.rs) v.rs += w.rs; if (w.key) globalThis.WonderGear?.bagAdd?.(s, 'titanKey', w.key);
+    if (w.ch) v.ch += w.ch; if (w.rs) v.rs += w.rs; if (w.key) globalThis.WonderGear?.bagAdd?.(s, 'titanKey', w.key); if (w.torch) globalThis.WonderGear?.bagAdd?.(s, 'titanTorch', w.torch);
     return { ok: true };
   },
   // a Sealed Rune Casket (bag item): one Purple / Orange stone, rarely Red
@@ -416,7 +463,9 @@ const Titans = {
     for (let k = 0; k < n; k++) { let x = rng(), q = L.odds[L.odds.length - 1][0]; for (const [qq, p] of L.odds) { if (x < p) { q = qq; break; } x -= p; } const p = this.add(s, Math.floor(rng() * 8), q, 1, rng); got.push(p); }
     v.ch += L.ch; v.rs += L.rs;
     const card = rng() < L.card ? 1 : 0; if (card) globalThis.WonderGear?.bagAdd?.(s, 'titanCard', 1);
-    return { dmg, got, ch: L.ch, rs: L.rs, card };
+    const key = rng() < L.key ? 1 : 0, torch = rng() < L.torch ? 1 : 0;
+    if (key) globalThis.WonderGear?.bagAdd?.(s, 'titanKey', 1); if (torch) globalThis.WonderGear?.bagAdd?.(s, 'titanTorch', 1);
+    return { dmg, got, ch: L.ch, rs: L.rs, card, key, torch };
   },
   // damage ranking of the window: AI hunters (seeded by the window) + her total
   ranking(s, power, now = Date.now()) {
@@ -432,7 +481,7 @@ const Titans = {
   canUnlock(s, lv) { return !this.unlockWhy(s, lv); },
   canSummonAny(s, lv) { return this.list.some(t => !this.isOn(s, t.id) && !this.summonWhy(s, t.id, lv)); },
   dueOf(s, tid, lv) { return !this.isOn(s, tid) && !this.summonWhy(s, tid, lv); },
-  due(s, lv = 1, now = Date.now()) { try { if (!s.titans) return true; return this.torches(s, now) > 0 || this.canSummonAny(s, lv) || this.canUnlock(s, lv) || this.realmLeft(s, now) > 0; } catch { return false; } },
+  due(s, lv = 1, now = Date.now()) { try { if (!s.titans) return true; return this.compasses(s, now) > 0 || this.canSummonAny(s, lv) || this.canUnlock(s, lv) || this.realmLeft(s, now) > 0; } catch { return false; } },
 
   // ---------------------------------------------------------------- validation (all fields optional)
   valid(v) {
@@ -463,6 +512,8 @@ const Titans = {
       for (const [tid, list] of Object.entries(v.lay)) if (!this.get(tid) || !Array.isArray(list) || list.length > 40 || !list.every(e => Array.isArray(e) && e.length === 4 && e.every(Number.isInteger))) return false;
     }
     if (v.tb !== undefined && (!v.tb || typeof v.tb.d !== 'string' || !int(v.tb.used, 99) || !int(v.tb.bought, 99) || !v.tb.shop || typeof v.tb.shop !== 'object' || !Object.entries(v.tb.shop).every(([k, n]) => this.shop.some(w => w.id === k) && int(n, 99)))) return false;
+    if (v.tc !== undefined && (!v.tc || typeof v.tc !== 'object' || Array.isArray(v.tc) || !int(v.tc.a, this.chambers.length - 1) || !Number.isInteger(v.tc.h) || v.tc.h < -1 || v.tc.h >= this.chambers.length
+      || (v.tc.n !== undefined && !int(v.tc.n)) || (v.tc.j !== undefined && !int(v.tc.j)) || ['skip', 'auto'].some(k => v.tc[k] !== undefined && v.tc[k] !== 0 && v.tc[k] !== 1))) return false;
     if (v.fr !== undefined && (!v.fr || !int(v.fr.w, 1e15) || !int(v.fr.used, this.realmEntries) || !int(v.fr.dmg) || !Array.isArray(v.fr.log) || v.fr.log.length > 6)) return false;
     return true;
   }
@@ -474,7 +525,7 @@ if (typeof globalThis !== 'undefined') globalThis.Titans = Titans;
 // Screen `titans` (light, full screen). Pages: shrine (the tablet of the chosen titan, side tools, Bag / Stat panel,
 // titan strip), synth (Synthesize), tomb (Tomb Searching map), realm (Forgotten Realm hall, `.rl-v2` layout). Bottom
 // tabs: Titan Shrine / Tomb Searching / Forgotten Realm. Placement: choose a stone in the Bag, Rotate, tap a cell.
-let tiPage = 'shrine', tiTab = 'bag', tiSel = 'tortoise', tiPick = 0, tiRot = 0, tiFrom = 'home', tiRoom = 'gate', tiAuto = false, tiSkip = false,
+let tiPage = 'shrine', tiTab = 'bag', tiSel = 'tortoise', tiPick = 0, tiRot = 0, tiFrom = 'home',
   tiSq = 3, tiSt = 1, tiSk = 0, tiIn = [], tiTimer = 0, tiBoss = 'w1', tiPq = 0, tiSmSel = [], tiSmQ = -1, tiNoTip = {};
 const tiLv = () => globalThis.WonderProgress.level(S.xp);
 const tiPow = () => stats().power;
@@ -516,7 +567,7 @@ function tiTop(title) {
    <div class="ti-wallet"><span title="Titan Dust">${tiItem(0)}${tiShort(v.dust)}</span><span title="Rune Essence (Enhancement EXP)">${tiItem(1)}${tiShort(v.ch)}</span><span title="Rose Shards">${tiItem(2)}${tiShort(v.rs)}</span></div></div>`;
 }
 function tiNav() {
-  const lv = tiLv(), t = Titans.torches(S), rl = Titans.realmLeft(S);
+  const lv = tiLv(), t = Titans.compasses(S), rl = Titans.realmLeft(S);
   const b = (p, label, dot) => `<button class="${tiPage === p || (p === 'shrine' && tiPage === 'synth') ? 'on' : ''}" onclick="tiGo('${p}')">${denPlain}<span>${label}</span>${dot ? '<i class="ti-dot"></i>' : ''}</button>`;
   return `<div class="ti-nav">${b('shrine', 'Titan Shrine', Titans.canSummonAny(S, lv))}${b('tomb', 'Tomb Searching', t > 0)}${b('realm', 'Forgotten Realm', rl > 0)}</div>`;
 }
@@ -721,42 +772,137 @@ function tiSyn() {
   const p = Titans.synthesize(S, tiSq, tiSt, tiSk, tiIn); if (!p) { toast(Titans.synthWhy(S, tiSq, tiSt, tiIn)); return; } tiIn = []; save(); showTitans();
   resultShow({ title: 'Synthesized!', kicker: esc(Titans.name(p)) + ' · T' + p.t, win: true, body: `<div class="ti-won small" style="--qc:${Titans.quals[p.q].col}">${tiIco(p.k, p.q, 'big')}</div><div class="ti-cardrow c">${tiMini(p)}</div>`, buttons: [['Confirm', 'gold', ''], ['Place it', 'violet', `tiPick=${p.i};tiRot=0;tiGo('shrine')`]] });
 }
-// Tomb Searching: painted temple map, rooms, the hero's face walking there, torches / keys, Auto Explore, Skip, Dust Shop
+// Tomb Searching (second look, 2026-12-02): the sunken temple map `titan-tomb2` (shown down to TZ_SHOW of its height, the
+// foliage under it is cut), five chamber plates, a gold path from the hero (face token) to the lit chamber, the level card,
+// Preview / Dust Shop / ?, then Exploring (torch / prisms -> Grand Hall) | Open all (N) | Tomb Chamber (one chest) with the
+// Auto and Skip boxes (both on by default, kept in S.titans.tc). Open all = every compass at once, one merged result.
+const TZ_SHOW = .853, TZ_STEP = 16;   // share of the painting shown; walk ms per % of the map
+let tzBusy = false;
+const tzY = y => y / TZ_SHOW;
+const tzPts = list => list.map(([x, y]) => x + ',' + tzY(y).toFixed(2)).join(' ');
+const tzPath = list => list.length > 1 ? ['tz-glow', 'tz-gold', 'tz-line'].map(c => `<polyline class="${c}" points="${tzPts(list)}"/>`).join('') : '';
+function tzFace() { const f = typeof reinaFaceUrl === 'function' ? reinaFaceUrl() : ''; if (!f) setTimeout(() => tzFaceRetry(0), 400); return `<img src="${f || artPath('reina-avatar')}" alt="">`; }
+function tzFaceRetry(k) { if (screen !== 'titans' || tiPage !== 'tomb' || k > 8) return; const u = typeof reinaFaceUrl === 'function' ? reinaFaceUrl() : '', img = document.querySelector('.tz-me img'); if (u && img) { img.src = u; return; } setTimeout(() => tzFaceRetry(k + 1), 500); }
 function tiTomb() {
-  const L = Titans.tombLv(S), tor = Titans.torches(S), keys = Titans.keys(S), r = Titans.rooms.find(x => x.id === tiRoom) || Titans.rooms[0], open = Titans.roomOpen(S, r);
-  const face = typeof reinaFaceUrl === 'function' ? reinaFaceUrl() : '';
-  const rooms = Titans.rooms.map(x => { const o = Titans.roomOpen(S, x);
-    return `<button class="ti-rm${x.id === r.id ? ' on' : ''}${o ? '' : ' lock'}" style="left:${x.x}%;top:${x.y}%" onclick="tiRoom='${x.id}';showTitans()">${denPlain}<b>${x.name}</b>${x.id === r.id ? `<em>${o ? 'Accessible' : 'Lv. ' + x.lv}</em>` : o ? '' : `<small>Lv. ${x.lv}</small>`}</button>`; }).join('');
-  $('#main').innerHTML = `<section class="ti-room tomb">${tiTop('Tomb Searching')}
-   <div class="ti-map"><div class="ti-mapbox"><img src="${artPath('titan-tomb')}" alt=""><svg class="ti-path" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="50,97 50,${Math.max(r.y, 61)} ${r.x},${Math.max(r.y, 61)} ${r.x},${r.y}"/></svg>${rooms}
-    <i class="ti-me" id="tiMe" style="left:${r.x}%;top:${r.y}%">${face ? `<img src="${face}" alt="">` : portrait('reina')}</i></div></div>
-   <div class="ti-tpanel">
-    <div class="ti-lvrow"><b>Exploration Lv. ${L.lv}</b><div class="ti-bar"><i style="width:${L.need ? L.exp / L.need * 100 : 100}%"></i><span>${L.need ? tiN(L.exp) + ' / ' + tiN(L.need) : 'Max'}</span></div></div>
-    <p class="ti-yield">${esc(r.name)}: this exploration can yield up to <b class="ti-qn" style="--qc:${Titans.quals[r.top].col}">${Titans.quals[r.top].name}</b>${open ? '' : ` · opens at Exploration Lv. ${r.lv}`}</p>
-    <div class="ti-checks"><label><input type="checkbox" ${tiAuto ? 'checked' : ''} onchange="tiAuto=this.checked"><span>Auto Explore</span></label><label><input type="checkbox" ${tiSkip ? 'checked' : ''} onchange="tiSkip=this.checked"><span>Skip</span></label><button class="ti-link" onclick="tiShopPop()">${denPlain}${tiItem(0)}Dust Shop</button></div>
-    <div class="ti-acts"><button class="ti-btn big" ${open && tor > 0 ? '' : 'disabled'} onclick="tiExplore(false)">${denPlain}${tiItem(5)}<span>Exploring<small>Torch ${tor}/1</small></span></button>
-     <button class="ti-plus" onclick="tiTorchBuy()" aria-label="Buy a torch">${denPlain}+</button>
-     <button class="ti-btn big gold" ${open && keys > 0 ? '' : 'disabled'} onclick="tiExplore(true)">${denPlain}${tiItem(3)}<span>Tomb Chamber<small>Key ${keys}/1</small></span></button></div>
-    <p class="ti-note">${Titans.freeTorch} free torches a day (00:00 UTC), ${Titans.torchBuy} more for ${Titans.torchPrice} prisms each. A Tomb Key opens the Tomb Chamber: two stones, Purple or better.</p></div>${tiNav()}</section>`;
+  const c = Titans.tc(S), L = Titans.tombLv(S), tor = Titans.torches(S), comp = Titans.compasses(S), free = Titans.freeLeft(S), top = Titans.quals[Titans.tombTop(S)];
+  const auto = Titans.opt(S, 'auto'), skip = Titans.opt(S, 'skip'), canJump = c.a < Titans.jumpTo, why = Titans.jumpWhy(S);
+  const here = c.h < 0 ? Titans.tombEntry : Titans.chambers[c.h];
+  const plates = Titans.chambers.map((x, i) => `<button class="tz-ch${i === c.a ? ' lit' : ''}" style="left:${x.x}%;top:${tzY(x.y) + 5.2}%" onclick="tzChamber(${i})" aria-label="${x.name}">${denPlain}${i === c.a ? '<em>Lit now</em>' : ''}<b>${x.name}</b></button>`).join('');
+  const route = Titans.route(c.h, c.a);
+  $('#main').innerHTML = `<section class="ti-room tz">${tiTop('Tomb Searching')}
+   <div class="tz-stage" style="--tzbg:url('${artPath('titan-tomb2')}')"><div class="tz-map" id="tzMap"><img src="${artPath('titan-tomb2')}" alt="">
+     <svg class="tz-path" viewBox="0 0 100 100" preserveAspectRatio="none">${tzPath(route)}</svg>
+     <i class="tz-ring" style="left:${Titans.chambers[c.a].x}%;top:${tzY(Titans.chambers[c.a].y)}%"></i>${plates}
+     <i class="tz-me" id="tzMe" style="left:${here.x}%;top:${tzY(here.y)}%">${tzFace()}</i></div>
+    <div class="tz-hud"><button class="tz-lv" onclick="tzLvPop()" aria-label="Exploration level">${denPlain}<b>${L.lv}</b><small>Level</small></button>
+     <div class="tz-info"><p>${Titans.lit(S).name} can yield up to <b class="tz-q" style="--qc:${top.col}">${top.name}</b> runes</p>
+      <div class="tz-bar"><i style="width:${L.need ? L.exp / L.need * 100 : 100}%"></i><span>${L.need ? tiN(L.exp) + ' / ' + tiN(L.need) + ' EXP' : 'Max level'}</span></div></div></div>
+    <div class="tz-side"><button class="tz-pill" onclick="tzPreview()">${denPlain}${tiTool(0)}<span>Preview</span></button><button class="tz-pill" onclick="tiShopPop()">${denPlain}${tiItem(0)}<span>Dust Shop</span></button></div>
+    <button class="tz-help" onclick="tzRules()" aria-label="Rules">${denPlain}?</button></div>
+   <p class="tz-hint">Tap Open: each compass opens a chest of runes</p>
+   <div class="tz-ctl">
+    <div class="tz-col"><button class="tz-cnt" onclick="tzItem('titanTorch')" aria-label="Ember Torch">${denPlain}${tiItem(5)}<b class="${tor ? '' : 'none'}">${tor}</b>/1</button>
+     <button class="tz-btn" ${canJump && !why ? '' : 'disabled'} onclick="tzJump()">${denPlain}<span>Exploring</span><small>${canJump ? (tor ? '1 torch' : Titans.jumpPrice + ' prisms') + ' → Grand Hall' : 'Grand Hall or further'}</small></button>
+     <label class="tz-box"><input type="checkbox" ${auto ? 'checked' : ''} onchange="Titans.setOpt(S,'auto',this.checked);save()"><span>Auto to Grand Hall</span></label></div>
+    <div class="tz-col mid"><button class="tz-all" ${comp ? '' : 'disabled'} onclick="tzOpenAll()">${denPlain}<span>Open all (${comp})</span>${comp ? '<i class="tz-dot"></i>' : ''}</button>
+     <small class="tz-sub">${auto ? `Torches first, then ${Titans.jumpPrice} prisms a jump` : 'No jumps: chests where the light is'}</small></div>
+    <div class="tz-col"><button class="tz-cnt" onclick="tzItem('titanKey')" aria-label="Seeker's Compass">${denPlain}${tiItem(3)}<b class="${comp ? 'ok' : 'none'}">${comp}</b>/1${free ? `<em>${free} free</em>` : ''}</button>
+     <button class="tz-btn gold" ${comp ? '' : 'disabled'} onclick="tzOpen()">${denPlain}<span>Tomb Chamber</span><small>open 1 chest</small></button>
+     <label class="tz-box"><input type="checkbox" ${skip ? 'checked' : ''} onchange="Titans.setOpt(S,'skip',this.checked);save()"><span>Skip</span></label></div>
+   </div>${tiNav()}</section>`;
 }
-function tiTorchBuy() { if (!Titans.buyTorch(S)) { toast(Titans.tomb(S).bought >= Titans.torchBuy ? 'No more torches today' : 'Not enough prisms'); return; } save(); showTitans(); toast('+1 torch'); }
-function tiExplore(key) {
-  const r = Titans.rooms.find(x => x.id === tiRoom), got = []; let dust = 0, runs = 0;
-  do { const res = Titans.explore(S, tiRoom, key); if (!res) break; got.push(...res.got); dust += res.dust; runs++; } while (tiAuto && !key && Titans.torches(S) > 0);
-  if (!runs) { toast(key ? 'No Tomb Key' : 'No torches left'); return; }
-  tiTick(runs); save();
-  const show = () => { showTitans(); resultShow({ title: 'Treasure Found!', kicker: esc(r.name) + (runs > 1 ? ' · ' + runs + ' searches' : ''), win: got.some(p => p.q >= 3),
-    body: `<div class="ti-gains">${got.map(tiGain).join('')}<span class="ti-gain">${tiItem(0)}<small>+${dust} dust</small></span></div>`, buttons: [['Confirm', 'gold', '']] }); };
-  const me = document.getElementById?.('tiMe');
-  if (tiSkip || !me) return show();
-  me.classList.remove('walk'); me.style.left = '50%'; me.style.top = '97%';
-  requestAnimationFrame(() => requestAnimationFrame(() => { me.classList.add('walk'); me.style.left = r.x + '%'; me.style.top = r.y + '%'; }));
-  setTimeout(show, 1150);
+// the hero walks the walkway point by point (Skip off)
+function tzWalk(pts, done) {
+  const me = document.getElementById?.('tzMe'); if (!me || pts.length < 2) return done();
+  let i = 1; const step = () => {
+    if (i >= pts.length || !me.isConnected) return done();
+    const [x0, y0] = pts[i - 1], [x, y] = pts[i], ms = Math.max(120, Math.hypot(x - x0, y - y0) * TZ_STEP);
+    me.style.transition = `left ${ms}ms linear, top ${ms}ms linear`; me.style.left = x + '%'; me.style.top = tzY(y) + '%'; i++; setTimeout(step, ms);
+  };
+  me.classList.add('walk'); step();
+}
+function tzBurst(c) {
+  const m = document.getElementById?.('tzMap'); if (!m) return; const ch = Titans.chambers[c], b = document.createElement('i');
+  b.className = 'tz-burst'; b.style.left = ch.x + '%'; b.style.top = tzY(ch.y) + '%'; m.appendChild(b);
+}
+function tzJump() {
+  if (tzBusy) return; const j = Titans.jump(S); if (!j) { toast(Titans.jumpWhy(S)); return; }
+  save(); showTitans(); toast('Grand Hall lit' + (j.torch ? ' · 1 Ember Torch used' : ' · ' + j.prisms + ' prisms'));
+}
+function tzOpen() {
+  if (tzBusy) return; if (Titans.compasses(S) < 1) { toast("No Seeker's Compass left"); return; }
+  let jump = null; if (Titans.opt(S, 'auto') && !Titans.jumpWhy(S)) jump = Titans.jump(S);
+  const c = Titans.tc(S), route = Titans.route(c.h, c.a), r = Titans.open(S); if (!r) { toast('No compass'); return; }
+  tiTick(1); save();
+  const show = () => { tzBusy = false; showTitans(); tzResult({ runs: 1, got: r.got, dust: r.dust, exp: r.exp, lv0: r.lv0, lv1: r.lv1, jumps: jump ? 1 : 0, torches: jump && jump.torch ? 1 : 0, prisms: jump ? jump.prisms : 0, cs: Titans.chambers.map((_, i) => i === r.c ? 1 : 0) }); };
+  if (Titans.opt(S, 'skip') || !document.getElementById?.('tzMe')) return show();
+  tzBusy = true;
+  if (jump) { const s = document.querySelector('.tz-path'), lit = document.querySelectorAll('.tz-ch');
+    if (s) s.innerHTML = tzPath(route); lit.forEach((b, i) => { b.classList.toggle('lit', i === r.c); b.querySelector('em')?.remove(); if (i === r.c) b.insertAdjacentHTML('afterbegin', '<em>Lit now</em>'); }); const g = document.querySelector('.tz-ring'); if (g) { g.style.left = Titans.chambers[r.c].x + '%'; g.style.top = tzY(Titans.chambers[r.c].y) + '%'; } }
+  tzWalk(route, () => { tzBurst(r.c); setTimeout(show, 650); });
+}
+function tzOpenAll() {
+  if (tzBusy) return; const r = Titans.openAll(S, Titans.opt(S, 'auto'));
+  if (!r.runs) { toast("No Seeker's Compass left"); return; }
+  tiTick(r.runs); save(); showTitans(); tzResult(r);
+}
+// stones grouped by kind + quality; smelted ones (Automatic Smelt / full bag) as one essence line
+function tzGains(got) {
+  const m = new Map(); let sm = 0;
+  for (const p of got) { if (p.sm) { sm += p.sm; continue; } const k = p.q * 8 + p.k; m.set(k, (m.get(k) || 0) + 1); }
+  return [...m.entries()].sort((a, b) => b[0] - a[0]).map(([k, n]) => { const q = Math.floor(k / 8), kk = k % 8;
+    return `<span class="ti-gain" style="--qc:${Titans.quals[q].col}">${tiIco(kk, q)}${n > 1 ? `<em class="tz-n">×${n}</em>` : ''}<small>${Titans.quals[q].name} ${Titans.kinds[kk].name}</small></span>`; }).join('')
+    + (sm ? `<span class="ti-gain">${tiItem(1)}<small>Smelted +${fmt(sm)}</small></span>` : '');
+}
+function tzResult(r) {
+  const lit = Titans.lit(S), where = Titans.chambers.map((x, i) => r.cs[i] ? `${x.name}${r.cs[i] > 1 ? ' ×' + r.cs[i] : ''}` : '').filter(Boolean).join(' · ');
+  const best = r.got.reduce((a, p) => Math.max(a, p.q), 0);
+  resultShow({ title: r.runs > 1 ? r.runs + ' Chests Opened!' : 'Chest Opened!', kicker: esc(where), win: true,
+    body: `<div class="ti-gains tz-gains">${tzGains(r.got)}<span class="ti-gain">${tiItem(0)}<small>+${fmt(r.dust)} dust</small></span><span class="ti-gain tz-exp"><b>EXP</b><small>+${fmt(r.exp)} Exploration</small></span></div>
+     ${r.lv1 > r.lv0 ? `<p class="ti-wonp tz-up">Exploration Lv. ${r.lv0} → <b>${r.lv1}</b>!</p>` : ''}
+     ${r.jumps ? `<p class="ti-wonp">Grand Hall lit ${r.jumps}×${r.torches ? ' · ' + r.torches + ' Ember Torch' + (r.torches > 1 ? 'es' : '') : ''}${r.prisms ? ' · ' + r.prisms + ' prisms' : ''}</p>` : ''}
+     <p class="ti-wonp">Now lit: <b>${lit.name}</b>${best >= 3 ? ' · a fine haul!' : ''}</p>`,
+    buttons: [['Confirm', 'gold', ''], ['To the Shrine', 'violet', "tiGo('shrine')"]] });
+}
+function tzChamber(i) {
+  const x = Titans.chambers[i], c = Titans.tc(S), q = Titans.quals[Titans.tombTop(S, i)], capped = Titans.tombTop(S, i) < x.top;
+  tiPop(`<h3>${x.name}</h3><p class="tz-txt">${i === c.a ? '<b class="tz-ok">Lit now</b>: the next chest opens here.' : 'Not lit now. The light moves after every chest.'}</p>
+   <p class="tz-txt">A chest: <b>${x.n}</b> rune stone${x.n > 1 ? 's' : ''}, up to <b class="tz-q" style="--qc:${q.col}">${q.name}</b>, <b>${x.exp}</b> Exploration EXP, <b>${x.dust}</b> Titan Dust.</p>
+   ${capped ? `<p class="tz-txt">${Titans.quals[x.top].name} stones here from Exploration Lv. ${[3, 5][x.top - 3] || ''}.</p>` : ''}`);
+}
+function tzPreview() {
+  const lvq = Titans.tombCap(Titans.tombLv(S).lv);
+  const sec = i => { const x = Titans.chambers[i], q = x.top, Q = Titans.quals[q];
+    return `<div class="tz-psec" style="--qc:${Q.col}"><h4>${x.name} Chest · <b>${Q.name}</b>${q > lvq ? ` <small>from Exploration Lv. ${q === 3 ? 3 : 5}</small>` : ''}</h4><div class="tz-pgrid">${Titans.kinds.map((K, k) => `<span>${tiIco(k, q)}<em>T1</em><small>${K.name} Rune</small></span>`).join('')}</div></div>`; };
+  tiPop(`<h3>Chest Preview</h3>${[2, 3, 4].map(sec).join('')}<p class="ti-note c">Mossy Wing and Front Court chests hold White and Blue stones. Every chest can also give one quality lower.</p>`);
+}
+function tzRules() {
+  const ch = Titans.chambers;
+  tiPop(`<h3>Tomb Searching</h3><div class="tz-rules">
+   <p><b>1.</b> One chamber of the sunken temple is lit. A Seeker's Compass opens its chest: rune stones and Exploration EXP every time.</p>
+   <p><b>2.</b> Exploration EXP per chest: ${ch.map(x => `${x.name} ${x.exp}`).join(', ')}. EXP raises the Exploration Level.</p>
+   <p><b>3.</b> A higher Exploration Level lets more titans awaken (later titans need Lv. 2 ... 9) and raises the best quality a chest can give.</p>
+   <p><b>4.</b> After each chest the light moves to the next chamber, back to the previous one, or stays.</p>
+   <p><b>5.</b> While the Mossy Wing or the Front Court is lit, Exploring lights the Grand Hall at once for ${Titans.jumpPrice} prisms.</p>
+   <p><b>6.</b> An Ember Torch does the same for free and is always used first.</p>
+   <p><b>Open all</b> uses every compass in one go (with "Auto to Grand Hall" it jumps first whenever it can). ${Titans.freeDaily} chests a day are free (00:00 UTC).</p></div>`);
+}
+function tzItem(id) {
+  const it = WonderGear.bagItemById[id], n = Titans.bag(S, id), free = id === 'titanKey' ? Titans.freeLeft(S) : 0;
+  tiPop(`<div class="tz-icard"><img src="${artPath('forge-' + id)}" alt=""><div><b>${esc(it.name)}</b><small>Usable at: any level</small><small>Type: <em>Tomb Searching Item</em></small></div></div>
+   <h4>Item Description</h4><p class="ti-l">${esc(it.text)}</p><p class="ti-l">Owned: <b>${n}</b>${free ? ` · free chests today: <b>${free}</b>` : ''}</p>
+   <div class="ti-acts"><button class="ti-btn" onclick="tiShopPop()">${denPlain}${tiItem(0)}Dust Shop</button></div>`);
+}
+function tzLvPop() {
+  const L = Titans.tombLv(S), rows = [];
+  for (let lv = 1; lv <= Titans.tombMaxLv; lv++) { const ts = Titans.list.filter(t => Titans.awakenLv(t.i) === lv), q = Titans.quals[Titans.tombCap(lv)];
+    rows.push(`<div class="ti-rrow${lv === L.lv ? ' me' : ''}"><b class="ti-no">${lv}</b><span><b>${ts.length ? ts.map(t => esc(t.name.split(',')[0])).join(', ') : '—'}</b><small>chests up to <b class="tz-q" style="--qc:${q.col}">${q.name}</b></small></span></div>`); }
+  tiPop(`<h3>Exploration Level ${L.lv}</h3><p class="ti-note">Titans that can awaken from each level, and the best chest quality.</p><div class="ti-rows">${rows.join('')}</div>`);
 }
 function tiGain(p) { return `<span class="ti-gain${p.sm ? ' smelted' : ''}" style="--qc:${Titans.quals[p.q].col}">${tiIco(p.k, p.q)}<small>${p.sm ? 'Smelted +' + fmt(p.sm) : Titans.quals[p.q].name + ' ' + Titans.kinds[p.k].name}</small></span>`; }
 function tiTick(n) { try { if (typeof trailTick === 'function') trailTick('titans', n); } catch { } }
 function tiShopPop() {
-  const v = Titans.data(S), ic = w => w.q !== undefined ? tiIco(0, w.q) : w.ch ? tiItem(1) : w.rs ? tiItem(2) : tiItem(3);
+  const v = Titans.data(S), ic = w => w.q !== undefined ? tiIco(0, w.q) : w.ch ? tiItem(1) : w.rs ? tiItem(2) : w.torch ? tiItem(5) : tiItem(3);
   tiPop(`<h3>Dust Shop</h3><p class="ti-have">${tiItem(0)} Titan Dust <b>${tiN(v.dust)}</b> · restocks 00:00 UTC</p><div class="ti-rows">${Titans.shop.map(w => { const left = Titans.shopLeft(S, w.id);
     return `<div class="ti-rrow">${ic(w)}<span><b>${w.name}</b><small>${w.q !== undefined ? 'random kind and shape · ' : ''}${left}/${w.day} left today</small></span><button class="ti-btn" ${left > 0 && v.dust >= w.dust ? '' : 'disabled'} onclick="tiBuy('${w.id}')">${denPlain}${w.dust} dust</button></div>`; }).join('')}</div>`);
 }
@@ -790,11 +936,11 @@ function tiChallenge() {
   const B = Titans.bosses.find(b => b.id === tiBoss), r = Titans.challenge(S, tiBoss, tiPow());
   if (!r) { toast(Titans.realmWhy(S, tiBoss)); return; }
   tiTick(1); save(); showTitans(); const rank = Titans.ranking(S, tiPow()).find(x => x.me).rank;
-  resultShow({ title: 'Challenge Over', kicker: esc(B.name), win: true, score: r.dmg, label: 'Damage', body: `<p class="ti-wonp">Damage ranking of this window: <b>No. ${rank}</b></p><div class="ti-gains">${r.got.map(tiGain).join('')}<span class="ti-gain">${tiItem(1)}<small>+${fmt(r.ch)} essence</small></span>${r.rs ? `<span class="ti-gain">${tiItem(2)}<small>+${r.rs} Rose Shards</small></span>` : ''}${r.card ? `<span class="ti-gain"><img src="${artPath('forge-titanCard')}" alt=""><small>Titan Summon Card</small></span>` : ''}</div>`, buttons: [['Confirm', 'gold', '']] });
+  resultShow({ title: 'Challenge Over', kicker: esc(B.name), win: true, score: r.dmg, label: 'Damage', body: `<p class="ti-wonp">Damage ranking of this window: <b>No. ${rank}</b></p><div class="ti-gains">${r.got.map(tiGain).join('')}<span class="ti-gain">${tiItem(1)}<small>+${fmt(r.ch)} essence</small></span>${r.rs ? `<span class="ti-gain">${tiItem(2)}<small>+${r.rs} Rose Shards</small></span>` : ''}${r.card ? `<span class="ti-gain"><img src="${artPath('forge-titanCard')}" alt=""><small>Titan Summon Card</small></span>` : ''}${r.key ? `<span class="ti-gain"><img src="${artPath('forge-titanKey')}" alt=""><small>Seeker's Compass</small></span>` : ''}${r.torch ? `<span class="ti-gain"><img src="${artPath('forge-titanTorch')}" alt=""><small>Ember Torch</small></span>` : ''}</div>`, buttons: [['Confirm', 'gold', '']] });
 }
 function tiRankPop() { const list = Titans.ranking(S, tiPow()), me = list.find(x => x.me);
   tiPop(`<h3>DMG Ranking</h3><p class="ti-note">Damage of this window. AI hunters are simulated.</p><div class="ti-rows rk">${list.slice(0, 20).map(x => `<div class="ti-rrow${x.me ? ' me' : ''}"><b class="ti-no">${x.rank}</b><span><b>${esc(x.name)}</b>${x.ai ? '<small>AI</small>' : ''}</span><em>${tiShort(x.dmg)}</em></div>`).join('')}</div>${me.rank > 20 ? `<div class="ti-rrow me"><b class="ti-no">${me.rank}</b><span><b>You</b></span><em>${tiShort(me.dmg)}</em></div>` : ''}`); }
 function tiLootPop() { const f = Titans.realm(S); tiPop(`<h3>Loot Records</h3><div class="ti-rows">${f.log.length ? f.log.slice().reverse().map(([bid, d]) => `<div class="ti-rrow"><span><b>${esc(Titans.bosses.find(b => b.id === bid)?.name || bid)}</b><small>${tiShort(d)} damage</small></span></div>`).join('') : '<p class="ti-empty">No challenges in this window yet.</p>'}</div>`); }
 function tiBossStats(bid) { const b = Titans.bosses.find(x => x.id === bid), L = Titans.realmLoot[b.tier];
-  tiPop(`<h3>${esc(b.name)}</h3><p class="ti-l">Lv. <b>${b.lv}</b> · ${b.tier === 'fallen' ? 'Fallen Titan' : 'Rune Wraith'}</p><h4>Possible drops</h4>${L.odds.map(([q, p]) => `<p class="ti-l">${Titans.quals[q].name} rune stone (any kind) <b>${Math.round(p * 100)}%</b></p>`).join('')}<p class="ti-l">Rune Essence <b>×${fmt(L.ch)}</b> · Titan Summon Card <b>${Math.round(L.card * 100)}%</b>${L.rs ? ` · Rose Shards <b>×${L.rs}</b>` : ''}</p>`); }
-function tiRealmRules() { tiPop(`<h3>Forgotten Realm</h3><p class="ti-l">Open on Tuesday, Thursday and Saturday, 20:45-21:25 UTC.</p><p class="ti-l">${Titans.realmEntries} entries a window. Every challenge pays rune stones and Rune Essence; Fallen Titans also give Rose Shards. Titan Summon Cards (summon slots 2 and 3) drop here.</p><p class="ti-l">The window's damage is ranked against AI hunters.</p><p class="ti-l">More stones: Tomb Searching, the Dust Shop, Sealed Rune Caskets and Tomb Keys from dungeon guardians.</p>`); }
+  tiPop(`<h3>${esc(b.name)}</h3><p class="ti-l">Lv. <b>${b.lv}</b> · ${b.tier === 'fallen' ? 'Fallen Titan' : 'Rune Wraith'}</p><h4>Possible drops</h4>${L.odds.map(([q, p]) => `<p class="ti-l">${Titans.quals[q].name} rune stone (any kind) <b>${Math.round(p * 100)}%</b></p>`).join('')}<p class="ti-l">Rune Essence <b>×${fmt(L.ch)}</b> · Titan Summon Card <b>${Math.round(L.card * 100)}%</b> · Seeker's Compass <b>${Math.round(L.key * 100)}%</b> · Ember Torch <b>${Math.round(L.torch * 100)}%</b>${L.rs ? ` · Rose Shards <b>×${L.rs}</b>` : ''}</p>`); }
+function tiRealmRules() { tiPop(`<h3>Forgotten Realm</h3><p class="ti-l">Open on Tuesday, Thursday and Saturday, 20:45-21:25 UTC.</p><p class="ti-l">${Titans.realmEntries} entries a window. Every challenge pays rune stones and Rune Essence; Fallen Titans also give Rose Shards. Titan Summon Cards (summon slots 2 and 3) drop here.</p><p class="ti-l">The window's damage is ranked against AI hunters.</p><p class="ti-l">Seeker's Compasses and Ember Torches for Tomb Searching drop here too. More stones: Tomb Searching, the Dust Shop and Sealed Rune Caskets from dungeon guardians.</p>`); }

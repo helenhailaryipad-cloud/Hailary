@@ -49,7 +49,7 @@ function sweepLeft(s,now){return Math.max(0,sweepLimit(s,now)-sweepUsed(s,now))}
 function sweepPrice(s,now){const k=sweepUsed(s,now);return s.adventure?.sweepVip?{prisms:SWEEP_PRISMS,pearls:0}:{prisms:0,pearls:k?SWEEP_PEARLS*2**(k-1):0}}
 function sweepMore(s,now){if(s.adventure?.sweepVip)return false;const d=sweepDay(s,now);if((d.x||0)>=SWEEP_EXTRA)return false;state(s).sweepDay={...d,x:(d.x||0)+1};return true}
 function sweepTake(s,cost,now){const p=sweepPrice(s,now);if(sweepLeft(s,now)<1||(s.scales||0)<p.prisms||(s.pearls||0)<p.pearls||energyLeft(s,now)<cost)return false;if(!spendStamina(s,now,cost))return false;s.scales=(s.scales||0)-p.prisms;if(p.pearls)s.pearls-=p.pearls;const d=sweepDay(s,now);state(s).sweepDay={...d,n:d.n+1};return true}
-function sweepVipGrant(s){const a=state(s);if(a.sweepVip)return false;a.sweepVip=true;s.scales=(s.scales||0)+SWEEP_VIP.rebate;return true}
+function sweepVipGrant(s){const a=state(s);if(a.sweepVip)return false;a.sweepVip=true;s.scales=(s.scales||0)+SWEEP_VIP.rebate;globalThis.Grace?.thank(s,SWEEP_VIP.eur);return true}
 function dailyDungeon(s,now){
  const day=WonderProgress.day(now),record=s.adventure?.dungeonDay;
  return record?.day===day?record:{day,spent:0,wins:0};
