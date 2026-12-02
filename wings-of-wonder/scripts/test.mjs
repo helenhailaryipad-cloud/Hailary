@@ -39,6 +39,7 @@ vm.runInContext(fs.readFileSync('src/brawl.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/guildquests.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/guildwar.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/guildauction.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/guildvault.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/tierup.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/cloudhunt.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/petevo.js','utf8'),context);
@@ -858,6 +859,49 @@ vm.runInContext(`{
  if(!valid(S))throw Error('Save valid after the auction room');guildPage='Info';gaTab='lots';
 }`,context);
 console.log('PASS: Guild Auction: lots from the beast and the war, outbid refunds, buy-out, dividend once a day.');
+vm.runInContext(`{
+ const V=GuildVault,r=WonderGear,t=Date.UTC(2026,11,2,9),day=864e5;S=defaults();
+ if(V.state(S,t)||S.gvault)throw Error('No warehouse without a guild');
+ r.guildJoin(S,r.guildList[0].id);
+ const v=V.state(S,t);if(!v||!v.items.length||v.gid!==S.guild.id||!v.items.every(x=>x.by!=='me'&&S.guild.members.includes(x.by)&&V.ranks.includes(x.r)))throw Error('AI deposits fill a new warehouse');
+ const T=JSON.parse(JSON.stringify(S));delete T.gvault;V.state(T,t);if(JSON.stringify(T.gvault)!==JSON.stringify(v))throw Error('AI deposits are seeded by guild and day');
+ const U=JSON.parse(JSON.stringify(S));delete U.gvault;V.state(U,t+3*36e5);V.state(U,t+30*36e5);const W=JSON.parse(JSON.stringify(S));delete W.gvault;V.state(W,t);V.state(W,t+30*36e5);
+ if(JSON.stringify(U.gvault.items)!==JSON.stringify(W.gvault.items)||JSON.stringify(U.gvault.log)!==JSON.stringify(W.gvault.log)||!(W.gvault.log[0].t>t))throw Error('AI moments play back the same whenever she looks');
+ // Donate: a worn piece is refused; a spare Orange leaves her equipment and pays contribution.
+ const eq=r.state(S),worn=eq.equipped.bow;if(!V.whyDonate(S,worn,t)||V.donate(S,worn,t))throw Error('Worn piece refused');
+ const d=r.addDrop(S,2,'bow',2),blue=r.addDrop(S,1,'boots',0);S.guild.contrib=0;const before=r.state(S).items.length,len=v.items.length;
+ if(V.donate(S,blue.uid,t))throw Error('Blue piece refused');
+ const out=V.donate(S,d.uid,t);
+ if(!out||out.give!==V.reward(d.template,2)||out.give!==Math.round(V.give[2]*(1+V.tierStep))||S.guild.contrib!==out.give||r.state(S).items.some(e=>e.uid===d.uid)||r.state(S).items.length!==before-1||S.gvault.items.length!==len+1||S.gvault.log[0].who!=='me'||S.gvault.log[0].k!=='in')throw Error('Donate moves the piece and pays contribution');
+ if(V.donate(S,d.uid,t))throw Error('A piece is donated once');
+ for(let k=0;k<3;k++){const p=r.addDrop(S,1,'boots',1);if(!V.donate(S,p.uid,t))throw Error('Purple donated')}
+ // Withdraw: costs contribution, three a UTC day, becomes a normal piece with a new uid.
+ const x=S.gvault.items.find(i=>i.id==='u'+d.uid),price=V.price(x.tp,x.r);S.guild.contrib=price-1;
+ if(!V.whyTake(S,x.id,t)||V.take(S,x.id,t))throw Error('Withdraw needs contribution');
+ S.guild.contrib=1e6;const nid=r.state(S).nextId,w=V.take(S,x.id,t);
+ if(!w||w.price!==price||w.entry.uid!==nid||w.entry.template!==x.tp||r.gearRank(w.entry)!==2||!r.state(S).items.includes(w.entry)||S.guild.contrib!==1e6-price||S.gvault.items.some(i=>i.id===x.id)||S.gvault.took!==1||S.gvault.log[0].k!=='out')throw Error('Withdraw makes the piece hers');
+ const mine=S.gvault.items.filter(i=>i.by==='me');if(mine.length!==3)throw Error('Her donations stay');
+ if(!V.take(S,mine[0].id,t)||!V.take(S,mine[1].id,t)||V.take(S,mine[2].id,t)||V.left(S,t)!==0||!/withdrawn 3/.test(V.whyTake(S,mine[2].id,t)))throw Error('Withdraw limit 3 a day');
+ if(V.whyTake(S,mine[2].id,t+day)||!V.take(S,mine[2].id,t+day))throw Error('Withdraw limit resets at 00:00 UTC');
+ if(S.gvault.log.length>V.logMax||!V.valid(S.gvault)||!valid(JSON.parse(JSON.stringify(S))))throw Error('Warehouse save valid');
+ // Leaving the guild keeps nothing; another guild has its own warehouse.
+ const old=S.gvault.gid;r.guildLeave(S);if(S.gvault)throw Error('Leaving keeps nothing');
+ r.guildJoin(S,r.guildList[1].id);const n=V.state(S,t+day);if(n.gid===old||n.items.some(i=>i.by==='me')||n.took)throw Error('New guild, new warehouse');
+ S.gvault.gid=old;V.state(S,t+day);if(S.gvault.gid!==S.guild.id||S.gvault.items.some(i=>i.by==='me'))throw Error('Stale warehouse dropped');
+ delete S.guild;V.state(S,t);if(S.gvault)throw Error('No guild, no warehouse');
+ const D=defaults();delete D.gvault;if(!valid(D)||!V.valid(undefined))throw Error('Old save without warehouse');
+ const g=n,bad=[{...g,took:V.withdrawDaily+1},{...g,day:'x'},{...g,items:[{...g.items[0],r:4}]},{...g,items:[{...g.items[0],tp:'nope'}]},{...g,items:[g.items[0],g.items[0]]},{...g,items:[{...g.items[0],e:21}]},{...g,log:[{t:1,who:'me',k:'gone',tp:'bow-t1',r:1}]},{...g,gid:''},[]];
+ for(const b of bad)if(V.valid(b)||valid({...D,gvault:b}))throw Error('Bad warehouse save refused');
+ // The room.
+ S=defaults();r.guildJoin(S,r.guildList[0].id);if(!guildNav().includes("guildGo('Warehouse')"))throw Error('Guild bar opens the warehouse');
+ guildPage='Warehouse';go('cityGuild');if(!$('#main').innerHTML.includes('gv-room')||!$('#main').innerHTML.includes('gvOpen('))throw Error('Warehouse page');
+ const id=S.gvault.items[0].id;S.guild.contrib=1e5;gvOpen(id);if(!$('#modalBody').innerHTML.includes('Withdraw'))throw Error('Withdraw card');gvTake(id);if(S.gvault.items.some(i=>i.id===id))throw Error('Withdraw from the card');
+ const p=r.addDrop(S,1,'bow',1);gvGo('give');if(!$('#main').innerHTML.includes('gvGive('+p.uid+')'))throw Error('Donate tab');gvGive(p.uid);if(!$('#modalBody').innerHTML.includes('Donate'))throw Error('Donate card');gvDonate(p.uid);
+ if(r.state(S).items.some(e=>e.uid===p.uid))throw Error('Donate from the card');
+ gvFamPick('Rings');gvFamPick('');gvGo('log');if(!$('#main').innerHTML.includes('gv-logrow'))throw Error('Log tab');gvRules();
+ if(!valid(S))throw Error('Save valid after the warehouse room');guildPage='Info';gvTab='store';
+}`,context);
+console.log('PASS: Guild Warehouse: donate spare gear for contribution, worn refused, withdraw 3 a day, seeded AI deposits, leaving keeps nothing, validation.');
 vm.runInContext(`{
  const P=PetEvo,r=WonderGear,id='d4';S=defaults();if(!S.owned.includes(id))S.owned.push(id);
  if(P.stage(S,id)!==0||P.evolve(S,id)||!P.why(S,id))throw Error('Evolution needs requirements');

@@ -1834,6 +1834,24 @@ UI below `GAUCTION_UI`, CSS "Guild Auction" at the end of `stage.css`, `.ga-*`; 
 - Optional save `S.gauction {gid, keys[], lots[{id,item,n,start,buy,at,end,heads,src,bid,lead,my,e,me,done,win,paid,dv,dc,seen}],
   pend, claim, got, ob, log[]}` (`GuildAuction.valid`). Tabs Guild Auction / My Bids / Dividends, "?" rules. Placeholders.
 
+## Guild Warehouse (2026-12-02, built by a helper agent)
+Guild room -> bottom bar "Warehouse" (`guildPage==='Warehouse'`, `cityGuild()` hands the page to `guildVaultRoom()`; the bar has
+eight entries now, narrower buttons and smaller labels, CSS "Guild Warehouse" at the end of `stage.css`). `src/guildvault.js`
+(rules `GuildVault`, UI below `GVAULT_UI`, `.gv-*` on top of the Guild Auction look; in the chat build's bundle after
+guildauction.js). A shared store of spare equipment. Placeholders throughout.
+- Donate (`donate`, `whyDonate`, `spares`): spare Purple / Orange (2★) / 2-Star Red pieces she does not wear (not starter, not in
+  her own warehouse); the piece leaves `S.equipment` with its enhancement and gems and pays contribution `give` 10 / 30 / 90 x
+  (1 + .25 per tier above T1) (`reward`). Capacity `cap` = 20 + 4 x guild level.
+- Withdraw (`take`, `whyTake`): `price` = 3 x the donation value in contribution, `withdrawDaily` 3 a UTC day, refused when her
+  equipment list is full (80); made by `WonderGear.addDrop(s,tier,slot,rank)` (new uid), enhancement / gems copied; `resultShow`.
+- AI guildmates (labelled AI) deposit 3-5 and take 1-2 pieces a UTC day at moments seeded by guild id + day (`events`, played back
+  lazily by `advance` with the cursor `ai`, at most 7 days back); a new warehouse starts with the last 4 days. AI pieces are of
+  her unlocked tier or one below (Purple 60 / Orange 32 / 2-Star Red 8%); AI take only AI pieces. Log: last 20 (`log`).
+- Leaving keeps nothing (`guildLeave` deletes `S.gvault`; another guild id starts a fresh one).
+- Optional save `S.gvault {gid, items[{id,tp,r,e,g,by,at}], day, took, ai, log[{t,who,k,tp,r}]}` (`GuildVault.valid`).
+- Page: tabs Warehouse / Donate / Log, slot family filter (All + `gearGroups`), tiles = `equipmentCell` with a contribution chip,
+  light item card (`gvCard`: quality, tier, slot, Gear Power, stats, price / reward, Withdraw / Donate), rules "?". No new art.
+
 ## Social room: chat, friends, mail (2026-11-21)
 User: "let's launch the chat", with photos of the reference's chat strip, Friends (Giftable / Receivable, hearts,
 Management / Send Flowers / Apply / Add / Gift All, Recent Contacts / Friends / Blacklist), Mail and Thank-you Note.
@@ -1926,7 +1944,7 @@ counters reset 00:00 UTC, shop limits on Monday). Every member besides Reina is 
     `skills`) still load: `guildState()` derives the level from `exp` and turns the old ATK/HP/DEF blessings into
     Academy levels. No new pictures (headroom).
 - Hosted bundle headroom is only about 0.1 MB now: compress older art before adding pictures.
-- Not done: guild wars, guild quests, applications from other players, roles management, Warehouse, Hire.
+- Not done: guild wars, guild quests, applications from other players, roles management, Hire.
 
 ## Castle Defense restyle (2026-11-24)
 User: "made by ChatGPT, very primitive; animate the characters, preload everything, beautiful explosions and hits, the
