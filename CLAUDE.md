@@ -351,6 +351,9 @@ only the centred power and the XP bar.
 The old v301 profile page (`heroProfile`, blue card with party heroes, Fashion / Mount, Attributes; user: "what is
 this? my eyes rolled up") is retired: `go('profile')` and a saved `screen==='profile'` open `character` instead; the
 plate and the Character page no longer link to it; the city skill "Companion" opens `cityCompanion`.
+Character and Attributes light (2026-12-02, visual rule): the Character page (`reinaCharacter`) is a sky-to-ivory room with a
+gold ribbon, an ivory stat card and a light bottom bar; its All attributes pop-up (`openHeroStats`, `#modal.bw-pop.hs-pop`)
+and the v301 Attributes sheet (`characterSheet`) are ivory with gold tabs (CSS "Character / Attributes, light look").
 
 ## Home Reina alive (2026-11-28)
 User: "animate Reina too, she stands like a statue". `heroLiveLayers()` in `app.js` composes the worn look twice at the
@@ -832,6 +835,8 @@ pictures). `src/titles.js` (rules `Titles`, pure, `node scripts/test-titles.mjs`
   "Source of Title" got/total per category. Activate (Activatable) -> Equip (Forever) / Unequip. The Character page has
   a Title button (red dot when one is activatable, `titleDue`; `openTitles(from)` returns there). Hosted bundle:
   comp-rites-icons, talent-icons, comp-avatar-frames, cloud-war-twin-islands AVIF at q28 -> 33,489,680 bytes.
+- Light look (2026-12-02, visual rule): sky-to-ivory room without the night sky, ivory category column and panel, gold
+  category pills, light title rows; titles not obtained are not dimmed (CSS "Titles, light look").
 
 ## Wishwell: Star Rites carry-over (2026-11-25)
 User sent photos of the reference's "Adventure Goals" behind its Snowland home icon ("tickets for the next gacha for
@@ -1655,6 +1660,10 @@ field `S.supreme {own{"set:piece":copies}, bubble, frame, sale{period,bought}}`.
 - Title and power under the figure (2026-11-28, user circled the ribbon over the dress and the power over the ribbon;
   reference photo: small red title badge under the feet, power on its own line): `.sup-center` is a flex column
   (figure, `.sup-ribbon` badge with a ✦, `.sup-cp` gold line), nothing overlaps; CSS at the end of `stage.css`.
+- Light look (2026-12-02, visual rule): Supreme Set room light (set-tinted sky / lilac to ivory, ivory stat card and set
+  cards, light bottom bar; locked piece tiles no longer darkened; compact chosen-piece panel); its pop-ups open through
+  `supPop()` (popup + `bw-pop sup-pop`). Elite Sale: light clock pill, light lilac pack cards and bottom bar; the Weapon
+  Pack bow had fallen under the bottom bar (grid row took the picture's 1400 px) and shows again. CSS "... light look".
 - Not done: Apparel Records, fashion Tier-up, male sets (the Relic tab is now the Relics room, see Relics).
 
 ## Cloud War second pass (2026-11-21)
