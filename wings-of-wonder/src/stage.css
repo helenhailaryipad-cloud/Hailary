@@ -13953,3 +13953,159 @@ html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gi-sign{top:7.
 html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gi-sign>:is(.gi-signbtn,.gld-bar){grid-column:1/-1}
 html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gi-signbtn .gld-ico{width:7cqw}
 html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gld-box .bag-ico{width:8.5cqw}
+/* Pets room, light look (2026-12-02, visual rule): the room (Formation with Pet Feeding / Pet Gear / Pet Talent,
+   Gallery, Assist, Badge, Synthesize, Summon, Talent, Talent Shop, Evolve) follows the Summon / Bag rooms: sky-blue to
+   ivory room, gold title ribbon, ivory panels with gold rims, light tabs and chips, dark text, light bottom bar.
+   Pet cards and the odds tiles keep their rarity colours; evolution auras stay. Its pop-ups (popup() = #modal.den-pop)
+   are light cards too. */
+html body[data-screen=cityPet] #stage #main .den{color:#3a3020;background:radial-gradient(ellipse at 50% 27%,#ffffffd9 0,transparent 52%),linear-gradient(#c9e3fa,#e4f1fd 36%,#f6f6ef 72%,#fbefd6)}
+html body[data-screen=cityPet] #stage #main .den[data-page=Assist]{background:radial-gradient(ellipse at 50% 100%,#e6d8ff 0,transparent 55%),linear-gradient(#d6e6fb,#ebe6fb 50%,#f6f0fb 80%,#fbf3e6)}
+html body[data-screen=cityPet] #stage #main .den[data-page=TalentShop]{background:radial-gradient(ellipse at 50% 0,#fff8e6 0,transparent 60%),linear-gradient(#fbecd2,#f8e3c0 55%,#f3d7a8)}
+/* top: title ribbon, team power, Recommended Lineup, wallet chips */
+html body[data-screen=cityPet] #stage #main .den-ribbon{background:linear-gradient(#fff6d8,#f3d68c);color:#6b3f0c;text-shadow:0 1px 0 #fff8;filter:drop-shadow(0 2px 3px #8a5a1230)}
+html body[data-screen=cityPet] #stage #main .den-power{background:#fffdf6f0;border:1px solid #e2c47a;color:#a0660a;box-shadow:0 1px 4px #8a5a1222}
+html body[data-screen=cityPet] #stage #main .den-power b{color:#5a3a12}
+html body[data-screen=cityPet] #stage #main .den .den-rec{color:#2a4a7a;text-shadow:0 1px 0 #fff}
+html body[data-screen=cityPet] #stage #main .den-chips>span{background:#fffdf6f0;border:1px solid #e2c47a;color:#5a4020;box-shadow:0 1px 3px #0b163a1a}
+/* stage: softer shadows, readable name */
+html body[data-screen=cityPet] #stage #main .den-main{filter:drop-shadow(0 1cqh 1.2cqh #1d3a5a44)}
+html body[data-screen=cityPet] #stage #main .den-flank{filter:saturate(.9) drop-shadow(0 .8cqh 1cqh #1d3a5a44);opacity:.85}
+html body[data-screen=cityPet] #stage #main .den-glow{background:radial-gradient(ellipse,#ffffffcc 0,#bfe0ff66 40%,transparent 70%)}
+html body[data-screen=cityPet] #stage #main .den-name{color:#3a3050;text-shadow:0 1px 0 #fff,0 0 6px #fff,0 0 10px #fff}
+html body[data-screen=cityPet] #stage #main .den-head h2{color:#3a3050;text-shadow:0 1px 0 #fff}
+html body[data-screen=cityPet] #stage #main .den-head small{color:#4a6a8a}
+html body[data-screen=cityPet] #stage #main .den-stage .den-notyet{background:#fffdf6f0;border:1px solid #e2c47a;color:#7a4a0e;box-shadow:0 1px 4px #8a5a1222}
+html body[data-screen=cityPet] #stage #main .den-starrow{text-shadow:0 1px 0 #fff,0 0 4px #fff}
+html body[data-screen=cityPet] #stage #main .den-starrow s{color:#3a305033}
+html body[data-screen=cityPet] #stage #main .den-starrow u{color:#22914a}
+html body[data-screen=cityPet] #stage #main .den .den-side button{color:#2a4a7a;text-shadow:0 1px 0 #fff}
+/* skill rows (Formation) */
+html body[data-screen=cityPet] #stage #main .den-skills>div{background:linear-gradient(90deg,#fffdf6f2,#fffdf680);border:1px solid #e2c47a;box-shadow:0 1px 4px #8a5a1218}
+html body[data-screen=cityPet] #stage #main .den-skills small{color:#6b3f0c;text-shadow:0 1px 0 #fff}
+html body[data-screen=cityPet] #stage #main .den-orb{border-color:#e2c47a;background:radial-gradient(#fff,#dcecfb);box-shadow:0 1px 3px #0b163a22}
+html body[data-screen=cityPet] #stage #main .den-orb u{background:#fffdf6;border-color:#e2c47a;color:#6b3f0c}
+html body[data-screen=cityPet] #stage #main .den-orb.den-aura{background:radial-gradient(#fff 0,var(--edge) 82%);color:#fff;text-shadow:0 1px 2px #3a3050aa}
+html body[data-screen=cityPet] #stage #main .den-tag{color:#fff;text-shadow:0 1px 1px #0005}
+/* level, bars, stats, cost */
+html body[data-screen=cityPet] #stage #main .den-level{color:#5a3a12}
+html body[data-screen=cityPet] #stage #main .den-level::before,html body[data-screen=cityPet] #stage #main .den-level::after{background:linear-gradient(90deg,transparent,#d6a94a)}
+html body[data-screen=cityPet] #stage #main .den-exp{color:#4a3a20}
+html body[data-screen=cityPet] #stage #main .den-exp>span{background:#fff;border-color:#c9dbeb;box-shadow:inset 0 1px 2px #1d3a5a22}
+html body[data-screen=cityPet] #stage #main .den-exp b{color:#3a3020;text-shadow:0 0 2px #fff,0 0 3px #fff,0 0 4px #fff}
+html body[data-screen=cityPet] #stage #main .den-stats{color:#4a4030}
+html body[data-screen=cityPet] #stage #main .den-stats b{color:#3a3020}
+html body[data-screen=cityPet] #stage #main .den-up{color:#22914a}
+html body[data-screen=cityPet] #stage #main .den-cost{color:#4a4030}
+html body[data-screen=cityPet] #stage #main .den-cost .low{color:#d43a3a}
+html body[data-screen=cityPet] #stage #main .den-gem{color:#2a8ad8;text-shadow:0 0 4px #9fd8ff}
+html body[data-screen=cityPet] #stage #main .den .den-gold{filter:drop-shadow(0 2px 2px #8a5a1240)}
+html body[data-screen=cityPet] #stage #main .den .den-gold:disabled{background:#ece6d8;color:#a89a80;filter:none;opacity:1;text-shadow:none}
+/* sub-mode tabs (Pet Feeding / Gear / Talent, Common / Supreme) */
+html body[data-screen=cityPet] #stage #main .den .den-modes button{background:linear-gradient(#f2f8ff,#dcecfb);color:#3a5a7a;border-bottom-color:#bcd8f2}
+html body[data-screen=cityPet] #stage #main .den .den-modes button[aria-pressed=true]{background:linear-gradient(#fffdf4,#fbe7b8);color:#6b3f0c;border-bottom-color:#f0b830}
+/* panels (gallery star track, badge forge, gear info, assist, talent text) */
+html body[data-screen=cityPet] #stage #main .den-panel{background:#fffdf6e6;border:1px solid #e2c47a;color:#3a3020;box-shadow:0 1px 4px #8a5a1218}
+html body[data-screen=cityPet] #stage #main .den-panel h3{color:#6b3f0c}
+html body[data-screen=cityPet] #stage #main .den-panel>h3 b,html body[data-screen=cityPet] #stage #main .den-panel>p b{color:#22914a}
+html body[data-screen=cityPet] #stage #main .den-panel h3 span{color:#4a6a8a}
+html body[data-screen=cityPet] #stage #main .den-gearinfo p u,html body[data-screen=cityPet] #stage #main .den-hint u,html body[data-screen=cityPet] #stage #main .den-note u{color:#b0700a}
+html body[data-screen=cityPet] #stage #main .den-track span::before{background:#bcd8f2}
+html body[data-screen=cityPet] #stage #main .den-track span.on::before{background:#f0b830}
+html body[data-screen=cityPet] #stage #main .den-track b{background:#f2f8ff;border-color:#bcd8f2;color:#3a5a7a!important}
+html body[data-screen=cityPet] #stage #main .den-track small{color:#4a6a8a}
+html body[data-screen=cityPet] #stage #main .den-track .on small{color:#b0700a}
+html body[data-screen=cityPet] #stage #main .den-shardbar{background:#fff;box-shadow:inset 0 0 0 1px #e2c47a}
+/* cards area: empty places, Replace links, notes, filters, pager */
+html body[data-screen=cityPet] #stage #main .den .den-empty{background:#ffffffa6;border-color:#9fc0de;color:#4a6a8a}
+html body[data-screen=cityPet] #stage #main .den .den-empty small{color:#4a6a8a;text-shadow:none}
+html body[data-screen=cityPet] #stage #main .den .den-link{color:#2a5a9a}
+html body[data-screen=cityPet] #stage #main .den-card .den-lockchip{background:#fffdf6e6;border-color:#e2c47a}
+html body[data-screen=cityPet] #stage #main .den-note{color:#4a5a70}
+html body[data-screen=cityPet] #stage #main .den-note i{background:#2a5fae;color:#fff}
+html body[data-screen=cityPet] #stage #main .den-lock{color:#5a4a8a}
+html body[data-screen=cityPet] #stage #main .den-rule{color:#5a3a8a}
+html body[data-screen=cityPet] #stage #main .den-rule::before,html body[data-screen=cityPet] #stage #main .den-rule::after{background:linear-gradient(90deg,transparent,#b9a2e8)}
+html body[data-screen=cityPet] #stage #main .den .den-pager button{color:#8a80b8}
+html body[data-screen=cityPet] #stage #main .den .den-pager button[aria-pressed=true]{color:#5a3a8a;text-shadow:none;border-bottom-color:#f0b830}
+html body[data-screen=cityPet] #stage #main .den .den-filters button{background:#f2f8ff;border-color:#bcd8f2;color:#3a5a7a}
+html body[data-screen=cityPet] #stage #main .den .den-filters button[aria-pressed=true]{background:linear-gradient(#fff6d8,#f3d68c);border-color:#d6a94a;color:#6b3f0c}
+/* Pet Gear tiles */
+html body[data-screen=cityPet] #stage #main .den .den-gear{background:linear-gradient(#fff,#ecdcff);border-color:#c39aee;box-shadow:0 1px 4px #5a3a8a2a}
+html body[data-screen=cityPet] #stage #main .den .den-gear-none{background:#ffffffa6;border-color:#b9a8e0}
+html body[data-screen=cityPet] #stage #main .den .den-gear[aria-pressed=true]{border-color:#f0b830;box-shadow:0 0 0 2px #fff,0 0 10px #ffd95a}
+html body[data-screen=cityPet] #stage #main .den-gear em{color:#5a3a8a;text-shadow:0 0 2px #fff,0 0 3px #fff}
+html body[data-screen=cityPet] #stage #main .den-gear b{color:#7a4a0e;text-shadow:0 0 2px #fff,0 0 3px #fff,0 0 4px #fff}
+html body[data-screen=cityPet] #stage #main .den-gear-none .den-ico{opacity:.6}
+/* Talent page: cells, round tools, panel, Learn line, slot pills */
+html body[data-screen=cityPet] #stage #main .den .den-hex.den-free{background:linear-gradient(#eef6ff,#c6dcf2);box-shadow:inset 0 0 0 2px #9fc4e8}
+html body[data-screen=cityPet] #stage #main .den .den-hex.den-shut{background:linear-gradient(#e6e3f0,#cfcadf)}
+html body[data-screen=cityPet] #stage #main .den .den-hex{color:#5a4a7a}
+html body[data-screen=cityPet] #stage #main .den-hex small{color:#7a4a0e}html body[data-screen=cityPet] #stage #main .den-hex small.low{color:#d43a3a}
+html body[data-screen=cityPet] #stage #main .den-hex u{background:#fffdf6;border-color:#e2c47a}
+html body[data-screen=cityPet] #stage #main .den .den-hex[aria-pressed=true]{filter:drop-shadow(0 0 4px #f0b830) drop-shadow(0 0 2px #fff)}
+html body[data-screen=cityPet] #stage #main .den .den-rounds button{color:#2a4a7a;text-shadow:0 1px 0 #fff}
+html body[data-screen=cityPet] #stage #main .den-rounds i{background:radial-gradient(#fff,#d8ecff);border-color:#9cc8f0;color:#2a5a9a;box-shadow:0 1px 3px #0b163a22}
+html body[data-screen=cityPet] #stage #main .den .den-plain{background:linear-gradient(#f4fbff,#d8ecff);border-color:#9cc8f0;color:#2a4a7a;box-shadow:0 1px 3px #0b163a22}
+html body[data-screen=cityPet] #stage #main .den-trow b{color:#3a3020}
+html body[data-screen=cityPet] #stage #main .den-trow small{color:#7a4ac0}
+html body[data-screen=cityPet] #stage #main .den-trow p{color:#4a4030}
+html body[data-screen=cityPet] #stage #main .den-hint{color:#4a5a70}
+html body[data-screen=cityPet] #stage #main .den-hint b{color:#7a4a0e}
+html body[data-screen=cityPet] #stage #main .den-kind{color:#a0660a}
+html body[data-screen=cityPet] #stage #main .den .den-check{color:#3a3020}
+html body[data-screen=cityPet] #stage #main .den-check>i{border-color:#9cc8f0;background:#fff}
+html body[data-screen=cityPet] #stage #main .den-check[aria-pressed=true]>i{background:#6fe07f;border-color:#3aa060;box-shadow:inset 0 0 0 .2em #fff}
+html body[data-screen=cityPet] #stage #main .den-check small{color:#7a4ac0}
+html body[data-screen=cityPet] #stage #main .den .den-slots button{background:#fffdf6f0;border-color:#e2c47a55;color:#5a4020;box-shadow:0 1px 3px #0b163a1a}
+html body[data-screen=cityPet] #stage #main .den .den-slots button[aria-pressed=true]{background:linear-gradient(#fff6d8,#f3d68c);border-color:#d6a94a;color:#6b3f0c}
+html body[data-screen=cityPet] #stage #main .den .den-slots button:disabled{opacity:.6}
+html body[data-screen=cityPet] #stage #main .den-slots :is(img,i){background:radial-gradient(#fff,#dcecfb);border-color:#c9a6f0;color:#6a5a90}
+/* Talent Shop head */
+html body[data-screen=cityPet] #stage #main .den-shophead h2{color:#a0401a;text-shadow:0 1px 0 #fff,0 0 8px #fff6}
+html body[data-screen=cityPet] #stage #main .den-shophead p{color:#5a4020}
+html body[data-screen=cityPet] #stage #main .den-shophead img{filter:drop-shadow(0 4px 5px #7a4a1a33)}
+html body[data-screen=cityPet] #stage #main .den .den-ware{box-shadow:0 1px 4px #7a4a1a33;border:1px solid #ecd9a6}
+/* Synthesize / Summon ring on a light room */
+html body[data-screen=cityPet] #stage #main .den-ring{background:radial-gradient(circle,#ffffffcc 0 22%,transparent 23%),repeating-conic-gradient(from 0deg,#7fb4ff40 0 6deg,transparent 6deg 15deg),radial-gradient(circle,transparent 0 44%,#7fb4ff88 45% 47%,transparent 48% 62%,#7fb4ff55 63% 64%,transparent 65%)}
+html body[data-screen=cityPet] #stage #main .den-banner{background:linear-gradient(90deg,transparent,#fffdf6 12% 88%,transparent);color:#5a3a12}
+html body[data-screen=cityPet] #stage #main .den .den-tiers button{background:linear-gradient(#f4fbff,#d8ecff);border-color:#9cc8f0}
+html body[data-screen=cityPet] #stage #main .den .den-tiers button[aria-pressed=true]{background:linear-gradient(#ffe89a,#f0b548);border-color:#d9a23a;color:#5a3a12}
+/* Evolve page captions */
+html body[data-screen=cityPet] #stage #main .pe-track small{color:#4a5a70;text-shadow:0 1px 0 #fff}
+html body[data-screen=cityPet] #stage #main .pe-go small{color:#a0560a;text-shadow:0 1px 0 #fff}
+html body[data-screen=cityPet] #stage #main .pe-track::before{background:linear-gradient(90deg,#c9dbeb,#f0c25a)}
+/* bottom bar */
+html body[data-screen=cityPet] #stage #main .den>.spirit-nav{background:linear-gradient(#fffdf6,#f3e6c6);border-top:1px solid #e2c47a;box-shadow:0 -2px 8px #8a5a1214}
+html body[data-screen=cityPet] #stage #main .den>.spirit-nav button:not([data-back]){color:#6a5a40;text-shadow:0 1px 0 #fff;background:transparent}
+html body[data-screen=cityPet] #stage #main .den>.spirit-nav button[aria-pressed=true]:not([data-back]){color:#a0560a;background:#ffe9b866}
+html body[data-screen=cityPet] #stage #main .den>.spirit-nav img{filter:drop-shadow(0 1px 2px #5a3a1255)}
+/* pop-ups of the room (pet picker, talent guide / target / log, gear sets, fragment exchange, Congratulations);
+   item cards (.den-item) and the summon result (.sum-result) are light already */
+html body[data-screen=cityPet] #stage #modal.den-pop:not(:has(.den-item,.sum-result)){background:linear-gradient(#fffdf6,#f6eedb);border:2px solid #e2c47a;box-shadow:0 14px 50px #1d3a5a55;color:#3a3020}
+html body[data-screen=cityPet] #stage #modal.den-pop:not(:has(.den-item,.sum-result))::backdrop{background:#2a4a6a55}
+html body[data-screen=cityPet] #stage #modal.den-pop:not(:has(.den-item,.sum-result)) h2{color:#8a4a0e;text-shadow:0 1px 0 #fff}
+html body[data-screen=cityPet] #stage #modal.den-pop:not(:has(.den-item,.sum-result)) #modalBody>p{color:#4a4030}
+html body[data-screen=cityPet] #stage #modal.den-pop:not(:has(.den-item,.sum-result)) #modalBody>p b{color:#a0560a}
+html body[data-screen=cityPet] #stage #modal.den-pop .den-tlist{color:#3a3020}
+html body[data-screen=cityPet] #stage #modal.den-pop .den-tlist>p{color:#4a4030;padding:4px 8px;border-radius:8px;background:#fffaf0;border:1px solid #f0e0b0}
+html body[data-screen=cityPet] #stage #modal.den-pop .den-trow b{color:#3a3020}
+html body[data-screen=cityPet] #stage #modal.den-pop .den-trow small{color:#7a4ac0}
+html body[data-screen=cityPet] #stage #modal.den-pop .den-trow p{color:#4a4030}
+html body[data-screen=cityPet] #stage #modal.den-pop .den-trow button:not(.den-gold),html body[data-screen=cityPet] #stage #modal.den-pop #modalBody>button{border:1px solid #9cc8f0;border-radius:99px;background:linear-gradient(#f4fbff,#d8ecff);color:#2a4a7a;text-shadow:none;box-shadow:0 1px 3px #0b163a22}
+html body[data-screen=cityPet] #stage #modal.den-pop .den-trow button:disabled{opacity:.55}
+html body[data-screen=cityPet] #stage #modal.den-pop .den-gold:disabled{background:#ece6d8;color:#a89a80;filter:none;opacity:1}
+html body[data-screen=cityPet] #stage #modal.den-pop .den-congrats{color:#3a2a20}
+html body[data-screen=cityPet] #stage #modal.den-pop .den-congrats h2{color:#a0560a;text-shadow:0 1px 0 #fff,0 0 10px #ffd76a}
+html body[data-screen=cityPet] #stage #modal.den-pop .den-congrats h3{color:#3a3050}
+html body[data-screen=cityPet] #stage #modal.den-pop .den-congrats p{color:#5a3a8a}
+html body[data-screen=cityPet] #stage #modal.den-pop .den-congrats small{color:#8a7a5a;opacity:1}
+html body[data-screen=cityPet] #stage #modal.den-pop:has(.den-congrats){background:radial-gradient(ellipse at 50% 30%,#fff8dc,transparent 60%),linear-gradient(170deg,#fffdf6,#fbf3ff 55%,#f3e8ff)}
+html body[data-screen=cityPet] #stage #modal.den-pop .den-burst{background:radial-gradient(circle,#fff6c866 0 30%,transparent 62%),repeating-conic-gradient(from 0deg,#f0b83066 0 8deg,transparent 8deg 20deg)}
+html body[data-screen=cityPet] #stage #modal.den-pop :is(.den-picker,.den-congrats) .den-card{box-shadow:0 2px 6px #3a2a5a33}
+/* texts a global `main :is(p,small,b,...)` rule paints white, and the dark button text-shadow on light controls */
+html body[data-screen=cityPet] #stage #main .den-exp small{color:#5a3a12}
+html body[data-screen=cityPet] #stage #main .den-cost b:not(.low){color:#3a3020}
+html body[data-screen=cityPet] #stage #main .den-panel p{color:#3a3020}
+html body[data-screen=cityPet] #stage #main .den-note b{color:#2a5a9a}
+html body[data-screen=cityPet] #stage #main .den .den-slots button b,html body[data-screen=cityPet] #stage #main .den .den-gold small{color:inherit}
+html body[data-screen=cityPet] #stage #main .den :is(.den-modes,.den-slots,.den-filters,.den-tiers,.den-pager) button,html body[data-screen=cityPet] #stage #main .den :is(.den-plain,.den-check,.den-link){text-shadow:none}
