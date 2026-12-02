@@ -328,6 +328,25 @@ CSS blocks at the end of `stage.css`, scoped by `body[data-screen=...]`; no mark
   leaderboard / milestone rows light (her row gold, received milestones green), white name field.
 - Totem Arena (`isleArena`): ivory rules / status plate, ivory totem labels and health bars, ivory fighter tags (hers gold).
 
+## Light pass, remaining rooms (2026-12-02)
+Audit of every `render()` screen at 590 x 690 for dark v301 panels; the rest is now light (CSS only, blocks "<Room>, light
+look" at the end of `stage.css`, scoped `body[data-screen=...]`; no markup, rule or save changes). Kept dark on purpose:
+Fashion and Star Talents skies, painted art, the Cloud War map, the Crystal Cascade well.
+- Global: the toast (`#toast.toast`) is an ivory pill with dark text and a gold rim; the "Menu" pill (`.return-to-menu`) is ivory.
+- Home: Daily / Gameplay / Bounty / Hunting, Reinforce, Hall of Wonders card, Quest Board, place and wallet pills, chat strip,
+  bottom dock and the More drawer are ivory glass; the Star Rites card has a light ground in the rite's colour.
+- Mini games: hub tiles; Castle Defense and Crownfall Vale (page, dock, vitals, cards); Jungle Trek (page, rules card, run
+  plates, bonus pills; the Play plate no longer breathes); Harvest Pairs (page, rules card, board bar, light green board);
+  Burrow Blitz (Rankings / Rules, tools, run plates); Crystal Cascade (rules card, lilac veil, stat plaques); Lagoon Gala
+  resting card. Fishing (`fishing.html`, own styles): tackle cards, cup pill, name tags, % chip, catch window, gold Cast line,
+  status as an ivory pill, pale footer veil.
+- v301 gear pages (`bag`, `inventory`, `forge`, `warehouse`), Wishwell, Daily Blessings, Pet Siege (map / hall plates, tools),
+  Gameplay (Challenge / Team Dungeon / Sky Contest page, banner, bottom bar with wrapping labels).
+- Shared `popup()` card is ivory in Wishwell, Pet Siege, Wayfarer Quests and Gear Crafting (selector on `#modal.den-pop`, no JS).
+- Totem Arena: bot name tags hang under the bar row (`bottom:-2.8em`): no tag touches a bar, label or another tag in any of
+  the 27 totem combinations (590 x 690 and 820 x 1180).
+- Not done: the old `cityDaily` shell (no button opens it) stays dark.
+
 ## Home icons: "!" only when something is due (2026-11-25)
 User: "all icons clean, no exclamation marks; the mark only when there is something to upgrade". The fixed set
 `cityNotices` is gone; `cityDue(icon)` in `app.js` decides: Blessings (today's sign-in or a reached milestone), Star
