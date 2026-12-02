@@ -100,7 +100,7 @@ const GuildWar = {
     let v = this.state(s, now), due = null;
     if (v && v.week !== w) {
       this.advance(v, this.weekStart(v.week + 1));
-      if (v.merit > 0) due = this.settle(s, v);
+      if (v.merit > 0) due = this.settle(s, v, now);
       v = null;
     }
     if (v && v.gid !== gid) v = null;
@@ -110,7 +110,7 @@ const GuildWar = {
     return { v, due };
   },
   guildOrder(v) { return [0, 1, 2, 3].sort((a, b) => v.score[b] - v.score[a] || a - b); },
-  settle(s, v) {
+  settle(s, v, now = Date.now()) {
     const grank = this.guildOrder(v).indexOf(0) + 1, mrank = this.meritRank(v, v.merit, 1), gp = this.guildRanks[grank - 1], mp = this.meritRanks.find(r => mrank <= r.to);
     const items = { ...gp.items };
     if (mp) for (const [id, n] of Object.entries(mp.items)) items[id] = (items[id] || 0) + n;
@@ -118,6 +118,7 @@ const GuildWar = {
     const due = { week: v.week, grank, mrank, merit: v.merit, coins: gp.coins, items, score: v.score[0] };
     if (typeof WonderGear !== 'undefined' && WonderGear.mailGift) WonderGear.mailGift(s, { title: 'Guild War: guild No.' + grank, from: 'War Herald',
       text: 'The Guild War of the week is over. Your guild finished No.' + grank + ' with ' + v.score[0] + ' war points; your merit ' + v.merit + ' ranks No.' + mrank + '. ' + gp.coins + ' guild coins went straight to your guild pouch.', items });
+    if (typeof GuildAuction !== 'undefined') GuildAuction.fromWar(s, v.week, grank, now);
     return due;
   },
   // The AI warriors of a week (all four guilds; g = their guild), merit at a share of the week.

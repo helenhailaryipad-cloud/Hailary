@@ -38,6 +38,7 @@ vm.runInContext(fs.readFileSync('src/ladder.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/brawl.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/guildquests.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/guildwar.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/guildauction.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/tierup.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/cloudhunt.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/petevo.js','utf8'),context);
@@ -782,6 +783,51 @@ vm.runInContext(`{
  delete S.guild;guildWarRoom();if(!$('#main').innerHTML.includes('gw-join'))throw Error('No guild: join card');
  if(!valid(S))throw Error('Save valid after the war room');guildPage='Info';
 }`,context);
+vm.runInContext(`{
+ const A=GuildAuction,r=WonderGear,t=Date.UTC(2026,11,2,9),day=864e5;S=defaults();
+ if(A.state(S,t)||A.fromBeast(S,t).length||S.gauction)throw Error('No auction without a guild');
+ r.guildJoin(S,r.guildList[0].id);S.guild.day=A.day(t);S.guild.dmg=r.guildBossHp(S);
+ if(!r.guildBossClaim(S,()=>.1,t))throw Error('Beast claim');
+ const v=S.gauction;if(!v||v.lots.length!==A.beastLots||v.lots.some(l=>l.src!=='b'||l.end!==t+A.life||l.heads!==S.guild.members.length+1||!r.bagItemById[l.item]||l.buy!==l.start*A.buyMul))throw Error('Beast claim opens lots');
+ if(A.fromBeast(S,t+1000).length||v.lots.length!==A.beastLots)throw Error('Beast lots once a day');
+ const T={guild:JSON.parse(JSON.stringify(S.guild)),scales:0};A.fromBeast(T,t);
+ if(JSON.stringify(T.gauction.lots.map(l=>[l.item,l.n,l.start]))!==JSON.stringify(v.lots.map(l=>[l.item,l.n,l.start])))throw Error('Lots are seeded');
+ // Outbid: her prisms come back at once, with a letter.
+ S.scales=10000;const l=v.lots[0],ev=A.events(v,l),mail=(S.social?.mail||[]).length;
+ if(!A.bid(S,l.id,t)||S.scales!==10000-l.start||l.lead!=='me'||l.my!==l.start||A.bid(S,l.id,t))throw Error('Bid');
+ const t1=ev[0].t;A.state(S,t1);
+ if(l.lead==='me'||!l.lead||S.scales!==10000||l.my||v.ob!==1||S.social.mail.length!==mail+1||S.social.mail[0].from!=='Guild Auctioneer'||!A.due(S,t1))throw Error('Outbid refunds at once with a letter');
+ if(!A.valid(S.gauction)||!valid(S))throw Error('Save valid after an outbid');
+ // Buy-out wins at once and puts the item into the bag.
+ const l2=v.lots[1],n2=r.bagCount(S,l2.item),p0=v.pend;
+ if(!A.buyout(S,l2.id,t1)||S.scales!==10000-l2.buy||r.bagCount(S,l2.item)!==n2+l2.n||!l2.done||l2.win!=='me'||v.pend!==p0+Math.floor(l2.buy/l2.heads)||A.buyout(S,l2.id,t1)||A.bid(S,l2.id,t1))throw Error('Buy-out wins');
+ // A bid after the last AI moment wins when the lot closes.
+ const l3=v.lots[2],e3=A.events(v,l3),late=e3[e3.length-1].t+1;
+ if(!A.why(S,l3.id,late)){const n3=r.bagCount(S,l3.item);A.bid(S,l3.id,late);A.state(S,t+A.life);if(l3.win!=='me'||r.bagCount(S,l3.item)!==n3+l3.n||A.takeWins(S,t+A.life).length!==1||A.takeWins(S,t+A.life).length)throw Error('Highest bid wins at the close')}
+ A.state(S,t+A.life);if(!l.done||!l.win||l.win==='me'||l.dv!==Math.floor(l.paid/l.heads))throw Error('AI wins its lot');
+ // Dividend: once a UTC day.
+ const pend=v.pend,sc=S.scales,now=t+A.life+1;if(!(pend>0)||A.claim(S,now)!==pend||S.scales!==sc+pend||v.pend||A.claim(S,now)!==null||v.got!==pend)throw Error('Dividend claimed once');
+ if(A.claim(S,now+day)!==null)throw Error('No dividend without sales');
+ // Guild War week: lots by the final place; leaving the guild returns open bids.
+ const gw=GuildWar.roll(S,gwCtx(),t).v;gw.merit=10;const nx=GuildWar.roll(S,gwCtx(),t+7*day);
+ const wl=S.gauction.lots.filter(x=>x.src==='w');if(!nx.due||wl.length!==A.warLots[nx.due.grank-1])throw Error('War week opens lots');
+ const s1=S.scales;A.bid(S,wl[0].id,t+7*day);if(S.scales!==s1-wl[0].start)throw Error('War lot bid');
+ r.guildLeave(S);r.guildJoin(S,r.guildList[1].id);A.state(S,t+7*day);if(S.scales!==s1||S.gauction.lots.length||S.gauction.gid!==S.guild.id)throw Error('New guild returns her bids');
+ if(!A.valid(S.gauction)||!valid(S))throw Error('Auction save valid');
+ const D=defaults();delete D.gauction;if(!valid(D))throw Error('Old save without auction');
+ const bad=[{...v,pend:-1},{...v,claim:'x'},{...v,lots:[{...v.lots[0],item:'nope'}]},{...v,lots:[v.lots[0],v.lots[0]]},{...v,lots:[{...v.lots[0],lead:'kael',my:5}]},{...v,keys:'b'},[]];
+ for(const x of bad)if(A.valid(x)||valid({...S,gauction:x}))throw Error('Bad auction save refused');
+ // The room.
+ S=defaults();r.guildJoin(S,r.guildList[0].id);if(!guildNav().includes("guildGo('Auction')"))throw Error('Guild bar opens the auction');
+ guildPage='Auction';go('cityGuild');if(!$('#main').innerHTML.includes('ga-empty'))throw Error('Empty auction');
+ S.guild.day=A.day();S.guild.dmg=r.guildBossHp(S);r.guildBossClaim(S);guildAuctionRoom();
+ if(($('#main').innerHTML.match(/class="ga-lot/g)||[]).length!==A.beastLots)throw Error('Lot list renders');
+ const id=S.gauction.lots[0].id;S.scales=5000;gaBidAsk(id);if(!$('#modalBody').innerHTML.includes('Your bid'))throw Error('Bid pop-up');gaBid(id);
+ gaBuyAsk(S.gauction.lots[1].id);gaBuy(S.gauction.lots[1].id);gaGo('mine');if(!$('#main').innerHTML.includes('ga-my'))throw Error('My Bids');
+ gaGo('div');if(!$('#main').innerHTML.includes('ga-div'))throw Error('Dividends');gaClaim();gaRules();gaStop();
+ if(!valid(S))throw Error('Save valid after the auction room');guildPage='Info';gaTab='lots';
+}`,context);
+console.log('PASS: Guild Auction: lots from the beast and the war, outbid refunds, buy-out, dividend once a day.');
 vm.runInContext(`{
  const P=PetEvo,r=WonderGear,id='d4';S=defaults();if(!S.owned.includes(id))S.owned.push(id);
  if(P.stage(S,id)!==0||P.evolve(S,id)||!P.why(S,id))throw Error('Evolution needs requirements');

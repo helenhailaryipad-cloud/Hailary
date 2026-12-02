@@ -1273,6 +1273,7 @@ function guildBossClaim(s,rng=Math.random,now=Date.now()){
  const prize=guildBossRank.find(x=>b.rank<=x.to);g.bossDone=true;g.coins+=guildRules.bossCoins;s.guild=guildPack(g);
  for(const [id,n] of Object.entries(prize.items))bagAdd(s,id,n);
  const gear=addDrop(s,b.tier,slots[Math.floor(rng()*slots.length)].id,prize.rank);
+ if(typeof GuildAuction!=='undefined')GuildAuction.fromBeast(s,now);
  return {coins:guildRules.bossCoins,items:prize.items,rank:b.rank,gear:gear.uid?gear:null,quality:prize.rank};
 }
 function guildBuy(s,id,now=Date.now()){
