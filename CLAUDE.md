@@ -1879,7 +1879,7 @@ gear-ui.js draws the bar incl. the Quests entry, `cityGuild()` hands the page to
 - Optional save `S.gwar {week, gid, foes[3], pw[4], base, own[9], fell[9], fday, hour, score[4], merit, day, used, bought,
   claim, wins, caps, log[], news[]}` (`GuildWar.valid`).
 - Art: `art-source/guildwar/{map,keep}.webp` -> `gwar-map` (1024 x 1536), `gwar-keep` by `scripts/build-guildwar-art.py`.
-- Chat preview: `brawl-`, `hunt-`, `gquest-`, `gwar-`, `mustdo-bag-` live in the asset store (`STORE`), not in the version Relic art too (2026-12-02): the version is at 267.9 of 268.4 MB, so NEW art goes to `STORE` (upload the files in
+- Chat preview: `brawl-`, `hunt-`, `gquest-`, `gwar-`, `mustdo-bag-` (and since 2026-12-03 `garden-`, `challenge-`, freeing ~10 MB) live in the asset store (`STORE`), not in the version Relic art too (2026-12-02): the version is at 267.9 of 268.4 MB, so NEW art goes to `STORE` (upload the files in
   `assets-todo.json`, record them in `<scratchpad>/chat-assets.json`, rebuild).
 - Daily lists: Wayfarer task `guildwar` (Gold 1, Diamond 2), Must-Do row Guild War (3 attacks = 20 activity), Guild Quest
   "Attack in the Guild War" (2). Red dot on the Guild War tab = `GuildWar.due` (attacks left or Holding Reward unclaimed);
