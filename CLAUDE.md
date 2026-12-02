@@ -2424,3 +2424,34 @@ preview: asset store `STORE`), tabs Market / All Shops. Placeholders throughout.
   Store: `storeRet` = the screen it opened, a capture-phase click on `[data-back]` there goes to `shop` (once);
   `openScreen` calls `storeLeave(id)`, so leaving another way forgets it. Pop-up shops (Cloud Shop) open over the Store and
   redraw it on close; Dust Shop opens the Star Rites altar with its Rite Shop pop-up.
+
+## Treasure Hunt (2026-12-02, built by a helper agent)
+The home promo `treasure` (was "TresHunt" with nothing behind it) is "Treasure Hunt", screen `treasure` (`src/treasure.js`: rules
+`Treasure`, UI below `TREASURE_UI`, CSS "Treasure Hunt" at the end of `stage.css`, `.th-*`; in the chat build's bundle-events.js
+after relics.js). A board-game event on the painted Sunstone Isle. Placeholders throughout.
+- Board `Treasure.board`: 30 tiles, 0 = Harbor (start). Gold (600 + 60 per lap), Explorer Satchel (a weighted bag item, `items`),
+  Prism Vein 5, Pearl Shell 300 Moon Pearls, Compass Shrine +1 die, Dig Site, Squall, Wandering Merchant; landing on the Harbor
+  exactly pays 1,500 gold. Passing tile 0 = a lap (`lapAt` for ties).
+- Roll (`roll`): free dice first (`freeDaily` 3 a UTC day), then stored ones (`dice`, kept across events). Squall: 50% back 3
+  tiles (never across the Harbor), else `calm` = the next roll is lost. Dig Site: `dig {seed, picks}` blocks rolling until three of
+  nine mounds are dug (`digGrid(seed)`: the Grand Chest in a grid with `grandOdds` 40%, others from `digPool`; each pick pays at
+  once, `dig`). Merchant: `shop {seed, bought}` = three of `shopPool` (`offers`), each once, gone at the next roll (`shopBuy`).
+- Dice also from: Wayfarer Quests claims (`Trail.claim` -> `Treasure.earn(s,'quest')`, `questMax` 3 a day), Daily Must-Do chests
+  120 / 300 (`MustDo.claim` -> `earn(s,'must',now,k)`, `mustDice`; the claim result carries `dice`), `buy` 20 prisms each
+  (`buyMax` 10 a day).
+- Lap rewards at 1 / 3 / 5 / 10 / 20 laps (`laps`, `claimLap`). Event = 7 UTC days from `anchor` 2026-11-30 (`period`);
+  `advance` starts a fresh board when it turns and parks the old ranking in `v.due` (laps vs 40 simulated AI explorers, `field`,
+  `rankOf`, `ranks` No.1 / 2-3 / 4-10 / 11-20 / 21-41); `treasureState()` mails it once from "Harbor Master" (`takeDue`).
+- Home "!" (`cityDue('treasure')` = `Treasure.due`: a free die unused, a lap reward ready, or a dig waiting).
+- Optional save `S.treasure {period, pos, laps, lapAt, rolls, got[], calm, dig, shop, grands, dice, fday, fused, qday, qn, bday,
+  bn, seq, due?}` (`Treasure.valid`).
+- Room: the island fills the screen (cover), `thLayout()` places the 30 tiles and the sandy dashed trail at equal spacing along a
+  rounded loop measured in the board's pixels (any window shape, relaid on resize; `--ts` tile size); the token is the hero's face
+  (`reinaFaceUrl()`, `reina-avatar` until ready) in a gold ring that hops tile by tile; ivory centre card with a CSS Compass Die
+  (short spin), lap, tile, rank, last result; floating "+600 gold" notes. Light top strip (back, title, time left, prisms, pearls)
+  and bottom bar (dice + buy, gold Roll / Dig!, Laps, Ranking, ?). Pop-ups are light cards `thPop` (`#modal.bw-pop.th-mpop`):
+  tile info, Dig Site 3 x 3, merchant, dice, Lap Rewards, Explorers' Ranking (AI labelled), Rules; `resultShow` for a lap with a
+  reward ready, the dig (Grand Chest!) and lap claims.
+- Art (image model): `art-source/treasure/map.webp` (island, no trail painted) and `icon-*.webp` -> `treasure-map` 1024 x 1536 q93
+  and atlas `treasure-icons` 4 x 3 of 256 px (`TH_ICONS` order; CSS var `--th-icons` set by `thIcon`) by
+  `scripts/build-treasure-art.py`; chat preview: `treasure-*` in `STORE`. Tests: `node scripts/test-treasure.mjs` + a test.mjs PASS.
