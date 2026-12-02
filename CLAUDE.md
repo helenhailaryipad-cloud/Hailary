@@ -2220,7 +2220,17 @@ below `PETEVO_UI`, CSS "Pet Evolution" at the end of `stage.css`, `.pe-*`), open
   count 50). Effects: pet ATK x1.15 / 1.35 / 1.6 (`atkMul` in `petAttack`), bolts x1.1 / 1.25 / 1.45 (`boltMul` in `petBolt`),
   bolts drawn bigger in the halls (`petShots.sz`).
 - Visuals, CSS only: `petEvoAura(id)` (halo, turning rays, rising sparkles in the stage colour) behind every big pet picture of
-  the Pets room; `petEvoBadge` = roman-numeral disc on pet cards. Not on home / dungeon / Trek pets yet.
+  the Pets room; `petEvoBadge` = roman-numeral disc on pet cards. Home (2026-12-02): the three pets beside the hero get a
+  lighter aura (`petEvoAura(id,'pe-home')`: halo + a few sparkles, no rays, behind the pet) and a still rim of the stage colour
+  on the figure (`.city-pet.pe-lit.pe-l<n>`; do NOT put `pe-s<n>` on the pet div, the Pets-room `.pe-s2::after` ring rule
+  would hit it); their discs in the right column get a still ring (`.home-pet.pe-ring`, no animation on buttons). Dungeon halls
+  and the Cloud War fight: `drawPetEvoGlow` (dungeon-crawl.js) draws a soft radial glow and a thin ground ring in the stage
+  colour behind an evolved pet (plain gradients, no ctx.filter). Not on Jungle Trek pets.
 - Bag items `spiritEmber` (1 per guardian, `bossBag`) and `mythPlume` (4%, `bossRare`); icons `forge-<id>` (image model).
   Talent Shop sells them for seals: 150 (10 a UTC week) / 900 (2 a week) (`PetEvo.wares`, `buy`, `left`).
-- Optional save `S.petEvo {st:{id:1-3}, wk, b{ware:n}}` (`PetEvo.valid(v,s)`; only owned pets). No red dot yet. Placeholders.
+- Optional save `S.petEvo {st:{id:1-3}, wk, b{ware:n}}` (`PetEvo.valid(v,s)`; only owned pets). Placeholders.
+- Red dots (2026-12-02): `PetEvo.can(s,id)` / `first(s)` / `due(s)` (read only: an owned pet meets every requirement and cost
+  now). Dots (`.pe-dot`) on the Gallery side button Evolve (it opens on the focused pet if it can evolve, else on `first`) and
+  on the pet's card in the Gallery / Evolve strips; home Power Up row "Pet Evolution" with the dot (`petOpen('Evolve',...)`).
+  `petOpen(page,id)` (gear-ui.js) opens the Pets room on a page: `openScreen('cityPet')` reads `petPageNext` (setting
+  `petPage` before `go('cityPet')` was reset to Formation; the bag item cards' Pets button uses `petOpen` now).

@@ -13324,3 +13324,21 @@ html body #stage #main .cloud-war .cloud-actions button.ch2-tool{position:relati
 .pe-won{position:relative;width:min(46vw,200px);margin-top:14px!important;aspect-ratio:1;margin:0 auto}
 .pe-won .pe-aura{bottom:-12%;height:124%}.pe-won .pe-aura::before{opacity:1}.pe-won .pe-aura>b{opacity:.75}
 .pe-won img{position:absolute;inset:8%;width:84%;height:84%;object-fit:contain;z-index:2;filter:drop-shadow(0 3px 4px #0005)}
+/* Pet Evolution follow-ups (2026-12-02): red dots, auras outside the Pets room */
+#main .den .den-side button{position:relative}
+.den-side .pe-dot{position:absolute;top:-.1em;right:.15em;width:.75em;height:.75em;border-radius:50%;background:#e0443a;border:1.5px solid #fff;box-shadow:0 1px 2px #0005;z-index:2}
+.den-card .pe-dot{position:absolute;right:1%;top:1%;z-index:4;width:.8em;height:.8em;border-radius:50%;background:#e0443a;border:1.5px solid #fff;box-shadow:0 1px 2px #0006}
+/* home: a lighter aura behind each evolved pet beside the hero (halo + a few sparkles, no rays) */
+.city-hud .city-pet>.pe-aura.pe-home{z-index:0;left:50%;bottom:-22%;width:auto;height:140%;max-width:none;aspect-ratio:1}
+.city-hud .city-pet>.pe-aura.pe-home::before{inset:10% 4% 4%;border-radius:50%;background:radial-gradient(closest-side at 50% 56%,color-mix(in srgb,var(--pe) 85%,#fff) 0,color-mix(in srgb,var(--pe) 60%,transparent) 50%,transparent 100%);opacity:.75}
+.city-hud .city-pet>.pe-aura.pe-home::after{display:none}
+.city-hud .city-pet>.pe-aura.pe-home>b{display:none}
+.city-hud .city-pet>.pe-aura.pe-home>i{bottom:26%}
+.city-hud .city-pet>.pe-aura.pe-home>i:nth-of-type(n+5){display:none}
+.city-hud .city-pet>.pe-aura.pe-home.pe-s3>i:nth-of-type(5),.city-hud .city-pet>.pe-aura.pe-home.pe-s3>i:nth-of-type(6){display:block}
+.city-hud .city-pet>svg.pet-anim,.city-hud .city-pet>img{position:relative;z-index:1}
+/* the evolved pet itself carries a soft rim of its stage colour (a still glow on the figure, not a button) */
+.city-hud .city-pet.pe-lit>svg.pet-anim,.city-hud .city-pet.pe-lit>img{filter:drop-shadow(0 0 3px var(--pe)) drop-shadow(0 0 1px #fff)}
+.city-hud .city-pet.pe-lit.pe-l3>svg.pet-anim,.city-hud .city-pet.pe-lit.pe-l3>img{filter:drop-shadow(0 0 5px var(--pe)) drop-shadow(0 0 1px #fff)}
+/* home right column: an evolved pet's disc gets a still ring in its stage colour (no animation on buttons) */
+html body[data-screen] #stage #main .city-hud .city-skills .city-tool.home-pet.pe-ring{border-color:var(--pe)!important;box-shadow:0 0 0 1.5px #fff,0 0 7px 1px var(--pe),0 2px 5px #0004!important}
