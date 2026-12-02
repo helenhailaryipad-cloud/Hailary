@@ -13414,3 +13414,32 @@ html body[data-screen=cityBag] #stage #main .satchel-actions button :is(img,svg,
 .city-hud .city-pet.pe-lit.pe-l3>svg.pet-anim,.city-hud .city-pet.pe-lit.pe-l3>img{filter:drop-shadow(0 0 5px var(--pe)) drop-shadow(0 0 1px #fff)}
 /* home right column: an evolved pet's disc gets a still ring in its stage colour (no animation on buttons) */
 html body[data-screen] #stage #main .city-hud .city-skills .city-tool.home-pet.pe-ring{border-color:var(--pe)!important;box-shadow:0 0 0 1.5px #fff,0 0 7px 1px var(--pe),0 2px 5px #0004!important}
+/* Wing Ascension (2026-12-02): Ascend button in the Fashion Wings panel, light pop-up `wingUpPop` (popup + bw-pop sk-pop) */
+#stage #main .fx-pick .fx-btn.wu-asc{position:relative;background:linear-gradient(#e6f4ff,#9ccdf5);color:#123a66;box-shadow:0 2px 0 #5a8cc0}
+.fx-btn.wu-asc .wu-dot{position:absolute;right:.35em;top:-.25em;width:.7em;height:.7em;border-radius:50%;background:#e0443a;border:1.5px solid #fff;box-shadow:0 1px 2px #0005}
+.wu-pop{text-align:center;font:500 14px/1.35 Arial,sans-serif;color:#3a3020}
+.wu-head{display:flex;align-items:center;gap:12px;margin:4px 0 8px;text-align:left}
+.wu-pic{flex:none;display:grid;place-items:center;width:96px;height:72px;border-radius:14px;background:radial-gradient(#ffffff,#dcecff);border:1.5px solid #9cc4ee}
+.wu-pic.r-ssr{background:radial-gradient(#fffdf4,#ffe3b8);border-color:#f0a848}.wu-pic.r-ur{background:radial-gradient(#fff6f6,#ffd0d8);border-color:#e0566a}
+.wu-pic img{width:92%;height:92%;object-fit:contain}
+.wu-head>div{display:grid;gap:2px;min-width:0}
+#stage #modal.sk-pop .wu-head>div>b{color:#5a3a0e;font:900 17px/1.15 Georgia,serif}
+.wu-rar{justify-self:start;padding:0 .5em;border-radius:.4em;font:800 11px/1.5 Arial,sans-serif;font-style:normal;color:#fff;background:#8a6ae0}
+.wu-rar.r-ssr{background:#f09a2a}.wu-rar.r-ur{background:#e0445a}
+.wu-head small{color:#6a5a40;font-size:13px}#stage #modal.sk-pop .wu-head small b{color:#2e6a9a}
+.wu-stars i{font-style:normal;font-size:17px;color:#d8cfbd;letter-spacing:1px}.wu-stars i.on{color:#f2b322;text-shadow:0 0 4px #ffd86a}
+.wu-stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 8px;padding:0;list-style:none}
+.wu-stats li{display:flex;align-items:baseline;justify-content:center;gap:5px;padding:5px 6px;border-radius:9px;background:#f2f8ff;border:1px solid #cfe2f6}
+.wu-stats li span{color:#6a5a40;font-weight:700}.wu-stats li em{font-style:normal;color:#2e8a3a;font-weight:700}.wu-stats li em.max{color:#b5762a}
+.wu-sec{margin:6px 0;padding:6px 8px 8px;border-radius:12px;background:#fffaf0;border:1px solid #f0e0b0}
+#stage #modal.sk-pop .wu-sec h3{margin:0 0 6px;font-size:15px}.wu-sec h3 small{display:block;font:600 12px/1.3 Arial,sans-serif;color:#8a7a5a}
+.wu-cost{display:flex;justify-content:center;gap:8px}
+.wu-tile{display:grid;justify-items:center;width:62px;padding:4px 2px 3px;border-radius:10px;background:linear-gradient(#fffdf6,#f6ecd4);border:1.5px solid #e8c46a}
+.wu-tile .bag-ico,.wu-tile .ui-icon,.wu-tile img{width:38px;height:38px;object-fit:contain}
+.wu-tile small{font:600 12px/1.1 Arial,sans-serif;color:#6a5a40;white-space:nowrap}#stage #modal.sk-pop .wu-tile small b{color:#2e7a3a}#stage #modal.sk-pop .wu-tile.low small b{color:#c23a3a}
+.wu-btns{display:flex;justify-content:center;gap:8px;margin-top:6px}
+#stage #modal.sk-pop p.wu-why{margin:5px 0 0;text-align:center;font-size:12.5px!important;color:#b04030!important}
+#stage #modal.sk-pop p.wu-why.ok{color:#2e7a3a!important}
+#stage #modal.sk-pop p.wu-total{margin:6px 0 4px;text-align:center;font-size:12.5px!important;color:#5a4a30!important}
+.wu-secs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wu-secs .wu-sec{margin:0}
+#stage #modal.sk-pop .wu-btns .den-gold{min-width:0;padding-left:.9em;padding-right:.9em}

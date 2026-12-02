@@ -2196,6 +2196,22 @@ The old v301 "Craft next tier" (equipment dialog) and "Raise tier" (old `forge` 
 Tier-up card that opens `tierUpGo(uid)`; `perform(...,'craft')` refuses. `gear-data.js` defines `bagTake`
 twice (the second, returning nothing, wins). Placeholders.
 
+## Wing Ascension (2026-12-02, built by a helper agent)
+Owned fashion wings (`fashion-wing-N` in `S.reinaFashion.wingSkins` / `wingSkin`) level up 0-50 and light stars 0-5. `src/wingup.js`
+(rules `WingUp`, UI below `WINGUP_UI`, CSS "Wing Ascension" at the end of `stage.css`; in the chat build's bundle-events.js).
+- Level lv -> lv+1: 2 + floor(lv / 5) Wing Plumes + 1,000 + 500 x lv gold (`lvCost`); star n needs Lv. 10 / 20 / 30 / 40 / 50
+  (`starLv`) and 3 / 6 / 10 / 15 / 22 Starlight Quills + 20k ... 160k gold (`starCost`). A level adds ATK 10 / HP 120 x rarity
+  (`rarMul` SR 1, SSR 1.5 = wings 11-20, UR 2.2 = wings 21+ exclusives / gacha); each star +12% of that wing's stats (`starPct`).
+  ALL owned wings count, worn or not (`WingUp.bonus` in `stats()`). Optional save `S.wingup {lv:{id:n}, st:{id:n}}`
+  (`WingUp.valid(v,s)`: owned ids, ranges, a star needs its level).
+- UI: Fashion -> Wings, an owned wing's panel has a light "Ascend · Lv.N ★M" button (`wingUpButton`, red dot `WingUp.can`;
+  `fashionShowcase` takes `alt2`) opening the light pop-up `wingUpPop(id)` (stats now -> next, Level up / ×10, Star-up, total of
+  all wings, Get Wing Plumes). `wingUpOpen(id)` (Power Up row "Wing Ascension" with `WingUp.due`, bag item cards "Ascend").
+- Bag items `wingPlume` (Wing Plume), `wingQuill` (Starlight Quill), flag `wing:true`, icons `forge-<id>` (image model).
+- Seventh Material Dungeon Skyplume Spire (`MatDun.list` id `wing`, `short` Skyplume, opens Lv. 50 / 75 / 105 / 140): Wing Plumes +
+  a Starlight Quill chance per run x multiplier (`extra` [item, odds per difficulty] 20 / 30 / 45 / 60%, `MatDun.rng`); Must-Do
+  card and Auto Sweep row come from the list. `build-forge-art.py [ids]` rebuilds only the given icons. Placeholders.
+
 ## Cloud Hunt (2026-12-01, built by a helper agent)
 Cloud War four-faction map: roaming sky beasts. `src/cloudhunt.js` (rules `CloudHunt`, UI below `CLOUDHUNT_UI`, CSS "Cloud
 Hunt" at the end of `stage.css`, prefix `.ch2-`; in the chat build's bundle-events.js).
