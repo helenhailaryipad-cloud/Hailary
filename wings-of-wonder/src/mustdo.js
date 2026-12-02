@@ -34,7 +34,7 @@ const MustDo = {
     if (v.day !== today) { if (typeof v.day === 'string' && v.day < today) this.roll(s, v, today); v.day = today; v.c = {}; v.got = []; v.seen = {}; }
     v.c ??= {}; v.got ??= []; s.mustdo = v; return v;
   },
-  tick(s, key, n = 1, now) { if (!this.rows.some(r => r[0] === key) || !(n > 0)) return; const v = this.state(s, now); v.c[key] = (v.c[key] || 0) + Math.round(n); },
+  tick(s, key, n = 1, now) { if (!(n > 0)) return; this.timedJoin(s, key, now); if (!this.rows.some(r => r[0] === key)) return; const v = this.state(s, now); v.c[key] = (v.c[key] || 0) + Math.round(n); },
   count(s, id, now = Date.now()) {
     const v = this.state(s, now), today = this.day(now);
     if (!this.outside(id)) return v.c[id] || 0;
@@ -80,7 +80,7 @@ const MustDo = {
     for (const [id, n] of Object.entries(g.items || {})) WonderGear.bagAdd(s, id, n);
     return g;
   },
-  due(s, lv, now) { const p = this.points(s, lv, now), v = this.state(s, now); return this.track.some((t, k) => p >= t[0] && !v.got.includes(k)) || this.bagDue(s, lv, now); },
+  due(s, lv, now) { const p = this.points(s, lv, now), v = this.state(s, now); return this.track.some((t, k) => p >= t[0] && !v.got.includes(k)) || this.bagDue(s, lv, now) || this.timedDue(s, now); },
 
   // Missed Rewards (the reference's "Retrieve"): when the UTC day turns, `roll` records what each open row still lacked
   // (`miss` [{d, m{id: times missed}, r[ids retrieved]}], the last `keepDays` days; days she did not play at all count
@@ -200,6 +200,56 @@ const MustDo = {
   },
   bagDue(s, lv, now) { const p = this.weekPoints(s, lv, now), w = this.wk(s, now); return this.bags.some((b, k) => p >= b.need && !w.got.includes(k)); },
 
+  // Time Limited (the reference's "Time limited" tab): windows of set UTC hours each day (whole hours, none crosses
+  // 00:00 UTC). While a window is live its bonus applies in the real system (`timedMul(kind, now)` returns `mul`, else
+  // 1; hooks in guildHit, Ladder.fight, endBattle / sweepGo, Realms.run / sweep, cloudGain, Garden.harvest, fishing.html).
+  // Doing the window's activity (`keys`, through trailTick -> MustDo.tick) while it is live JOINS it; joined windows of
+  // the UTC day fill the Time Limited track (`timedTrack` [joined, rewards]). Optional `S.mustdo.tl {day, joined[], got[]}`.
+  // Placeholders.
+  timed: [
+    { id: 'beast', name: 'Guild Beast Rally', from: 12, to: 14, kind: 'guildhit', mul: 2, keys: ['guildhit'], bonus: 'Guild Beast hits count double toward the guild boss', art: 'guardian-t21', go: "guildGo('Beast')" },
+    { id: 'harvest', name: 'Twilight Harvest', from: 18, to: 19, kind: 'harvest', mul: 1.25, keys: ['harvest'], bonus: 'Sky Garden harvests +25%', art: 'garden-sunpetal', go: "go('garden')" },
+    { id: 'duel', name: 'Sky Duel Hour', from: 19, to: 20, kind: 'honor', mul: 1.5, keys: ['arena'], bonus: 'Sky Arena wins +50% Honor', art: 'arena-bg', go: "go('cityGameplay');playSection=3;cityGameplay()" },
+    { id: 'golden', name: 'Golden Hour', from: 20, to: 21, kind: 'gold', mul: 1.5, keys: ['dungeon', 'realm'], bonus: 'Guardian Hunt and Resource Realm gold ×1.5', art: 'realm-gold', go: "go('dungeons')" },
+    { id: 'surge', name: 'Cloud Surge', from: 21, to: 22, kind: 'tokens', mul: 1.5, keys: ['carnage'], bonus: 'Cloud War defenders give +50% Cloud Tokens', art: 'cloud-war-citadel', go: "go('cloudWar')" },
+    // fishing: species are drawn with random() ** (1.7 / mul), so 1.36 turns the usual 1.7 into 1.25 (rarer fish)
+    { id: 'moon', name: 'Moonlit Fishing', from: 22, to: 23, kind: 'fish', mul: 1.36, keys: ['fish'], bonus: 'Rarer fish bite at Moonwater Lake', art: 'cover-fishing', go: "go('fishing')" }
+  ],
+  timedTrack: [[1, { gold: 2000, items: { exp1: 2 } }], [2, { pearls: 500, items: { chest1: 2 } }], [3, { prisms: 10, items: { stonebag: 1 } }], [4, { prisms: 20, items: { chest2: 1 } }]],
+  timedById(id) { return this.timed.find(w => w.id === id); },
+  dayStart(now = Date.now()) { return Date.parse(this.day(now) + 'T00:00:00Z'); },
+  timedSpan(w, now = Date.now()) { const d = this.dayStart(now); return { start: d + w.from * 36e5, end: d + w.to * 36e5 }; },
+  timedLive(w, now = Date.now()) { const { start, end } = this.timedSpan(w, now); return now >= start && now < end; },
+  timedMul(kind, now = Date.now()) { const w = this.timed.find(w => w.kind === kind && this.timedLive(w, now)); return w ? w.mul : 1; },
+  tl(s, now = Date.now()) {
+    const v = this.state(s, now), today = this.day(now);
+    if (!v.tl || typeof v.tl !== 'object' || v.tl.day !== today) v.tl = { day: today, joined: [], got: [] };
+    v.tl.joined ??= []; v.tl.got ??= []; return v.tl;
+  },
+  // Called by tick for every trailTick key: joins each live window that counts this key. Returns the ids joined now.
+  timedJoin(s, key, now = Date.now()) {
+    const ws = this.timed.filter(w => w.keys.includes(key) && this.timedLive(w, now)); if (!ws.length) return [];
+    const t = this.tl(s, now), out = [];
+    for (const w of ws) if (!t.joined.includes(w.id)) { t.joined.push(w.id); out.push(w.id); }
+    return out;
+  },
+  // st: 'live' (left = until it ends), 'soon' (left = until it starts), 'ended' (left = until tomorrow's start).
+  timedStatus(s, w, now = Date.now()) {
+    const { start, end } = this.timedSpan(w, now), joined = this.tl(s, now).joined.includes(w.id);
+    if (now < start) return { st: 'soon', left: start - now, joined };
+    if (now < end) return { st: 'live', left: end - now, joined };
+    return { st: 'ended', left: start + 864e5 - now, joined };
+  },
+  timedClaim(s, k, now = Date.now()) {
+    const t = this.tl(s, now), tr = this.timedTrack[k];
+    if (!tr || t.got.includes(k) || t.joined.length < tr[0]) return null;
+    t.got.push(k); this.pay(s, tr[1]); return tr[1];
+  },
+  timedDue(s, now = Date.now()) {
+    const t = this.tl(s, now);
+    return this.timed.some(w => this.timedLive(w, now) && !t.joined.includes(w.id)) || this.timedTrack.some((tr, k) => t.joined.length >= tr[0] && !t.got.includes(k));
+  },
+
   valid(v) {
     if (v === undefined) return true;
     if (!v || typeof v !== 'object' || Array.isArray(v) || typeof v.day !== 'string') return false;
@@ -212,7 +262,9 @@ const MustDo = {
         && Object.entries(e.m).every(([k, n]) => ids.has(k) && Number.isInteger(n) && n > 0 && n <= 1e6)
         && Array.isArray(e.r) && new Set(e.r).size === e.r.length && e.r.every(k => k in e.m))))
       && (v.wk === undefined || (obj(v.wk) && date(v.wk.w) && Number.isInteger(v.wk.pts) && v.wk.pts >= 0 && v.wk.pts <= 1e7
-        && Array.isArray(v.wk.got) && new Set(v.wk.got).size === v.wk.got.length && v.wk.got.every(k => Number.isInteger(k) && k >= 0 && k < this.bags.length)));
+        && Array.isArray(v.wk.got) && new Set(v.wk.got).size === v.wk.got.length && v.wk.got.every(k => Number.isInteger(k) && k >= 0 && k < this.bags.length)))
+      && (v.tl === undefined || (obj(v.tl) && date(v.tl.day) && Array.isArray(v.tl.joined) && v.tl.joined.length <= this.timed.length && new Set(v.tl.joined).size === v.tl.joined.length && v.tl.joined.every(id => !!this.timedById(id))
+        && Array.isArray(v.tl.got) && new Set(v.tl.got).size === v.tl.got.length && v.tl.got.every(k => Number.isInteger(k) && k >= 0 && k < this.timedTrack.length)));
   }
 };
 if (typeof globalThis !== 'undefined') globalThis.MustDo = MustDo;
@@ -222,13 +274,15 @@ let mustTab = 'daily';
 function showMustDo() {
   if (typeof bagArtVars === 'function') bagArtVars();
   const lv = level(), v = MustDo.state(S), pts = MustDo.points(S, lv), top = MustDo.track[MustDo.track.length - 1][0];
-  const dots = { retrieve: MustDo.misses(S, lv).length > 0, bags: MustDo.bagDue(S, lv) };
-  const nav = `<div class="mu-nav mu-nav4">${[['daily', 'Daily', '📜'], ['sweep', 'Auto Sweep', '⚔'], ['retrieve', 'Missed', '↺'], ['bags', 'Lucky Bags', '🎁']].map(([k, n, i]) => `<button class="${mustTab === k ? 'on' : ''}" onclick="mustTab='${k}';showMustDo()">${denPlain}<i>${i}</i><span>${n}</span>${dots[k] ? '<em class="mu-dot"></em>' : ''}</button>`).join('')}</div>`;
+  const dots = { retrieve: MustDo.misses(S, lv).length > 0, bags: MustDo.bagDue(S, lv), timed: MustDo.timedDue(S) };
+  if (mustTab !== 'timed') mustTimedStop();
+  const nav = `<div class="mu-nav mu-nav4 mu-nav5">${[['daily', 'Daily', '📜'], ['sweep', 'Auto Sweep', '⚔'], ['retrieve', 'Missed', '↺'], ['bags', 'Lucky Bags', '🎁'], ['timed', 'Time Limited', '⏰']].map(([k, n, i]) => `<button class="${mustTab === k ? 'on' : ''}" onclick="mustTab='${k}';showMustDo()">${denPlain}<i>${i}</i><span>${n}</span>${dots[k] ? '<em class="mu-dot"></em>' : ''}</button>`).join('')}</div>`;
   const back = `<button class="mu-back" data-back aria-label="Back to the city" onclick="go('home')">‹</button>`;
   const wallet = `<span class="mu-chip">${uiIcon('gold')}${fmt(S.gold || 0)}</span><span class="mu-chip">${typeof pearlIcon === 'function' ? pearlIcon() : ''}${fmt(S.pearls || 0)}</span><span class="mu-chip">${uiIcon('crystals')}${fmt(S.scales || 0)}</span>`;
   if (mustTab === 'sweep') { $('#main').innerHTML = `<section class="mu-room">${mustSweep(back, wallet)}${nav}</section>`; return; }
   if (mustTab === 'retrieve') { $('#main').innerHTML = `<section class="mu-room">${mustRetrieve(back, wallet)}${nav}</section>`; return; }
   if (mustTab === 'bags') { $('#main').innerHTML = `<section class="mu-room">${mustBags(back, wallet)}${nav}</section>`; return; }
+  if (mustTab === 'timed') { const y = $('.mu-room .mu-tlist')?.scrollTop || 0; $('#main').innerHTML = `<section class="mu-room">${mustTimed(back, wallet)}${nav}</section>`; const l = $('.mu-room .mu-tlist'); if (l) l.scrollTop = y; mustTimedStart(); return; }
   const chests = MustDo.track.map(([need], k) => { const got = v.got.includes(k), ready = !got && pts >= need;
     return `<button class="mu-chest ${got ? 'got' : ready ? 'ready' : ''}" style="left:${need / top * 100}%" onclick="mustClaim(${k})">${denPlain}${bagIcon(k < 2 ? 'chest1' : k < 4 ? 'chest2' : 'chest3')}<small>${need}</small></button>`; }).join('');
   const cards = MustDo.list(S, lv).map(r => `<div class="mu-card ${r.done ? 'done' : ''} ${r.lock ? 'lock' : ''}">
@@ -332,4 +386,52 @@ function mustBagTap(k) {
   const total = b.pick.reduce((a, p) => a + p[0], 0);
   popup(`<div class="md-pop mu-lbpop"><h2>${esc(b.name)}</h2><img src="${artPath('mustdo-bag-' + b.art)}" alt=""><p>${w.got.includes(k) ? 'Opened this week. A new bag waits next Monday.' : `Reach <b>${fmt(b.need)}</b> Activeness this week to open it.`}</p>
     <h3>Always</h3><div class="bag-gains">${mustGains({ gold: b.gold })}</div><h3>One lucky prize</h3><div class="mu-odds">${b.pick.map(([n, g]) => `<span class="mu-odd">${mustGains(g)}<em>${Math.round(n / total * 100)}%</em></span>`).join('')}</div></div>`);
+}
+// Time Limited page (tab "Time Limited"): today's bonus windows with live countdowns; a 1 s timer patches only the
+// status texts (`data-tl`) and redraws the room (scroll kept) only when a window changes state.
+let mustTimer = null;
+function mustClock(ms) { const t = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60; return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`; }
+function mustHm(t, utc) { const d = new Date(t); return utc ? d.toISOString().slice(11, 16) : d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }); }
+function mustTimedText(st) {
+  if (st.st === 'live') return { cls: 'live' + (st.joined ? ' joined' : ''), text: (st.joined ? 'Joined ✓ · ' : 'Live now · ') + mustClock(st.left) + ' left' };
+  if (st.st === 'soon') return { cls: 'soon', text: 'Starts in ' + mustClock(st.left) };
+  return { cls: 'ended' + (st.joined ? ' joined' : ''), text: st.joined ? 'Joined ✓ · ended' : 'Ended today' };
+}
+function mustTimed(back, wallet) {
+  const now = Date.now(), t = MustDo.tl(S, now), n = t.joined.length, local = new Date(now).getTimezoneOffset() !== 0;
+  const steps = MustDo.timedTrack.map(([need], k) => { const got = t.got.includes(k), ready = !got && n >= need;
+    return `<button class="mu-tlstep ${got ? 'got' : ready ? 'ready' : ''}" onclick="mustTimedClaim(${k})">${denPlain}${bagIcon(k < 2 ? 'chest1' : k < 3 ? 'chest2' : 'chest3')}<small>${got ? 'Claimed ✓' : ready ? 'Claim!' : `Join ${need}`}</small></button>`; }).join('');
+  const order = { live: 0, soon: 1, ended: 2 };   // live first, then today's later ones, then those already over
+  const cards = MustDo.timed.map(w => [w, MustDo.timedStatus(S, w, now)]).sort((a, b) => order[a[1].st] - order[b[1].st]).map(([w, st]) => {
+    const sp = MustDo.timedSpan(w, now), tx = mustTimedText(st);
+    const right = st.st === 'ended' ? `<span class="mu-tlnext">Tomorrow</span>` : `<button class="mu-go" onclick="${w.go}">${denPlain}Go</button>`;
+    return `<div class="mu-card mu-tl ${tx.cls}" data-tlc="${w.id}"><span class="mu-pic"><img src="${artPath(w.art)}" alt=""></span>
+      <div class="mu-txt"><b>${esc(w.name)}</b><span class="mu-tlh">${mustHm(sp.start, true)}–${mustHm(sp.end, true)} UTC${local ? `<small>${mustHm(sp.start)}–${mustHm(sp.end)} your time</small>` : ''}</span>
+        <span class="mu-tlb">${esc(w.bonus)}</span><span class="mu-tlst" data-tl="${w.id}" data-st="${st.st}${st.joined ? 'j' : ''}">${tx.text}</span></div>${right}</div>`;
+  }).join('');
+  return `<div class="mu-banner sw"><img src="${artPath('mustdo-banner')}" alt="">${back}<div class="mu-wallet">${wallet}</div><h2>Time Limited</h2><p>Bonus hours every day · do the activity while it is live to join</p></div>
+    <div class="mu-tltrack"><span class="mu-act"><span class="mu-actin"><b>${n}/${MustDo.timed.length}</b><small>Joined</small></span></span><div class="mu-tlsteps">${steps}</div></div>
+    <div class="mu-list mu-tlist">${cards}<p class="mu-tlnote">Bonuses apply only while a window is live. Joined windows reset at 00:00 UTC.</p></div>`;
+}
+function mustTimedTick() {
+  if (typeof screen === 'undefined' || screen !== 'mustdo' || mustTab !== 'timed' || !$('.mu-tlist')) return mustTimedStop();
+  if (document.hidden) return;
+  const now = Date.now(); let changed = false;
+  for (const el of document.querySelectorAll('.mu-tlst[data-tl]')) {
+    const w = MustDo.timedById(el.dataset.tl); if (!w) continue;
+    const st = MustDo.timedStatus(S, w, now);
+    if (el.dataset.st !== st.st + (st.joined ? 'j' : '')) { changed = true; break; }
+    const tx = mustTimedText(st).text; if (el.textContent !== tx) el.textContent = tx;
+  }
+  if (changed) showMustDo();
+}
+function mustTimedStart() { if (!mustTimer) mustTimer = setInterval(mustTimedTick, 1000); }
+function mustTimedStop() { if (mustTimer) { clearInterval(mustTimer); mustTimer = null; } }
+function mustTimedClaim(k) {
+  const tr = MustDo.timedTrack[k], t = MustDo.tl(S); if (!tr) return;
+  if (t.got.includes(k)) return toast('Already claimed today');
+  const g = MustDo.timedClaim(S, k);
+  if (!g) return popup(`<div class="md-pop"><h2>Join ${tr[0]} window${tr[0] > 1 ? 's' : ''}</h2><p>Do a Time Limited activity while its window is live. Join ${tr[0]} window${tr[0] > 1 ? 's' : ''} today to claim this. Resets at 00:00 UTC.</p><div class="bag-gains">${mustGains(tr[1])}</div></div>`);
+  save(); showMustDo();
+  resultShow({ win: true, title: 'Time Limited', kicker: tr[0] + ' window' + (tr[0] > 1 ? 's' : '') + ' joined', stars: null, body: `<div class="bag-gains">${mustGains(g)}</div>`, buttons: [['OK', 'gold', 'resultClose()']] });
 }

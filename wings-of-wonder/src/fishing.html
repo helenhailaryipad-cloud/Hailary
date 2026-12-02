@@ -391,10 +391,12 @@ function controls(){
 }
 window.addEventListener('blur',stopArrow);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopArrow()});
+// Moonlit Fishing (Daily Must-Do, Time Limited): while the window is live species are drawn with 1.7 / mul (rarer fish)
+function moonMul(){try{const m=parent!==window&&parent.MustDo?parent.MustDo.timedMul('fish'):1;return m>0?m:1}catch{return 1}}
 function finish(won){
  phase=won?'landed':'idle';stopArrow();controls();el('castLabel').textContent='Cast again';
  if(!won){popup('The fish slipped away','Cast again and keep the marker inside the green band.');return}
- const {id,name,min:low,max:high,bonus}=fish[Math.floor(Math.random()**(castFed?1:1.7)*fish.length)];
+ const {id,name,min:low,max:high,bonus}=fish[Math.floor(Math.random()**(castFed?1:1.7/moonMul())*fish.length)];
  const kg=+(low+(high-low)*(castFed?.35+.65*Math.random():Math.random())).toFixed(2),old=album.catch(id,kg);
  const t=eventTime();
  {

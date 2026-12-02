@@ -2041,7 +2041,8 @@ and the Material dungeons' "Number of purchases" window. Home Daily now opens sc
   options in optional `S.matdun.opt`). The Material room's Auto Sweep button opens this tab.
 - Number of purchases (`matBuyPop`): stepper, "Can buy b/max a day" for her SVIP and the next SVIP level that allows more,
   Upgrade SVIP / Buy Now. Extra attempts a day = 1 + SVIP perk `matBuy` (SVIP 5-9 +1, SVIP 10 +2; `MatDun.maxBuy`).
-- Not built from the photos: Time limited, Retrieve, Weekly Lucky Bag tabs, the Super Dungeon / Super Chance tickets.
+- Not built from the photos: the Super Dungeon / Super Chance tickets (Retrieve = Missed, Weekly Lucky Bags and Time
+  Limited are built, below).
 - Banner `art-source/mustdo/banner.webp` (image model, Reina from `leaflight/master.png`) -> `mustdo-banner` by
   `scripts/build-mustdo-art.py`; chat preview packs `mustdo-*` into pack-realms.
 
@@ -2056,6 +2057,21 @@ dungeons from `MatDun.loot(0)`. Lucky Bags: the week's Activeness (finished days
 six bags (`bags` 150 ... 1,800): gold + one prize seeded by week and bag (`bagRoll`, `bagOpen`), `resultShow`; a closed bag
 shows its odds. `MustDo.due` also lights for a ready bag. Optional `S.mustdo.miss`, `wk {w, pts, got[]}`, `seen` (validated).
 Art (image model, transparent): `art-source/mustdo/bag-1..4.webp` -> `mustdo-bag-1..4` by `build-mustdo-art.py`.
+
+Time Limited (2026-12-02, helper agent): fifth tab of the room (`mustTab==='timed'`, `mustTimed`; nav `.mu-nav5`, icon over
+label). `MustDo.timed`: six daily UTC windows (whole hours, none crosses 00:00): Guild Beast Rally 12-14 (`guildhit` x2:
+`guildHit` damage), Twilight Harvest 18-19 (`harvest` x1.25: gold / XP / materials / feed in `Garden.harvest`), Sky Duel Hour
+19-20 (`honor` x1.5 on Sky Arena wins, `Ladder.fight`), Golden Hour 20-21 (`gold` x1.5: guardian wins in `endBattle`, Boss
+Sweep `sweepGo`, `Realms.run` / `sweep` via `Realms.goldMul`), Cloud Surge 21-22 (`tokens` x1.5 in `cloudGain`; Carnage
+points unchanged), Moonlit Fishing 22-23 (`fish` 1.36: fishing.html `moonMul()` draws species with 1.7 / mul). All six are
+real bonuses through `MustDo.timedMul(kind, now)` (1 outside), none reminder-only. Doing a window's `keys` while it is live
+joins it (`MustDo.tick` -> `timedJoin` for EVERY trailTick key; new keys `realm` from the realm UI, `harvest` from
+`gardenTap`); `timedTrack` 1 / 2 / 3 / 4 joined pays chests by hand (`timedClaim`). Cards: picture, UTC range + the
+viewer's local range, bonus, status pill (Live now · hh:mm:ss left / Starts in / Ended today / Joined ✓), Go; live first. A 1 s
+timer (`mustTimedTick`) patches only the pills (`data-tl`), redraws (scroll kept) when a window changes state, stops off
+the tab. Red dot on the tab and in `MustDo.due` (`timedDue`: a live window not joined, or a track step ready). Optional
+`S.mustdo.tl {day, joined[], got[]}` (own UTC day; validated). The Cloud War test's T0 is 21:10 UTC, so its token checks
+read `timedMul`. Placeholders.
 
 ## Cloud War roads into other factions (2026-11-28)
 User drew paths on the map ("for every faction, paths can be opened like this": Wispwake / Kitewatch -> Emberfen, Larkspire

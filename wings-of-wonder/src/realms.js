@@ -79,6 +79,7 @@ const Realms = {
   scale(r, m) { const o = {}; for (const [k, v] of Object.entries(r)) o[k] = k === 'items' ? Object.fromEntries(Object.entries(v).map(([a, b]) => [a, b * m])) : v * m; return o; },
   double(r) { return Realms.scale(r, 2); },
   add(a, b) { const o = { ...a }; for (const [k, v] of Object.entries(b)) { if (k === 'items') { o.items = { ...(o.items || {}) }; for (const [i, n] of Object.entries(v)) o.items[i] = (o.items[i] || 0) + n; } else o[k] = (o[k] || 0) + v; } return o; },
+  goldMul(now) { return typeof MustDo !== 'undefined' ? MustDo.timedMul('gold', now) : 1; },
   give(s, r) {
     s.gold += r.gold || 0; s.tickets = (s.tickets || 0) + (r.tickets || 0);
     if (r.seals && globalThis.WonderGear?.addSeals) WonderGear.addSeals(s, r.seals);
@@ -103,6 +104,7 @@ const Realms = {
       if (f > (v.best[id] || 0)) (v.beat[id] ??= {})[f] = (v.beat[id][f] || 0) | (1 << b);
     }
     if (!kills.length) return { win: false, strong, ready: order.length };
+    if (total.gold) total.gold = Math.round(total.gold * Realms.goldMul(now));   // Golden Hour (Daily Must-Do, Time Limited)
     v.used[id] = (v.used[id] || 0) + merge; Realms.give(s, total);
     let cleared = false; if (f > (v.best[id] || 0) && v.beat[id]?.[f] === 15) { v.best[id] = f; delete v.beat[id][f]; cleared = true; }
     if (v.beat[id] && !Object.keys(v.beat[id]).length) delete v.beat[id];
@@ -112,7 +114,7 @@ const Realms = {
   sweep(s, id, merge = 1, now = Date.now()) {
     const v = Realms.state(s, now), f = v.best[id] || 0, R = Realms.get(id);
     if (!R || !f || !Number.isInteger(merge) || merge < 1 || merge > Realms.left(s, id, now)) return null;
-    v.used[id] = (v.used[id] || 0) + merge; const r = Realms.scale(R.reward(f), merge); Realms.give(s, r);
+    v.used[id] = (v.used[id] || 0) + merge; const r = Realms.scale(R.reward(f), merge); if (r.gold) r.gold = Math.round(r.gold * Realms.goldMul(now)); Realms.give(s, r);
     v.log.unshift({ t: now, id, f, k: 0, m: merge, r }); v.log.length = Math.min(v.log.length, Realms.logMax);
     return { floor: f, reward: r, merge };
   },
@@ -243,7 +245,7 @@ function realmRules() {
    <li>Merge spends several entries on one run for that many times the loot. Sweep repeats your best cleared floor without a fight.</li>
    <li>${Realms.free} free entries per realm a day (00:00 UTC), up to ${Realms.buyMax} more for ${Realms.buyPrice} prisms each.</li><li>The last realm, ${Realms.list.find(r => r.paid).name}, has no free entries: entries cost ${fmt(Realms.list.find(r => r.paid).paid)} Moon Pearls, then each entry doubles, up to ${Realms.paidMax} a day (reset at 00:00 UTC).</li></ul>`);
 }
-function realmSweep(id) { const out = Realms.sweep(S, id, realmMerge); if (!out) return; save(); wallet(); realmMerge = 1; showRealm(id); resultShow({ title: 'Swept!', kicker: Realms.get(id).name + ' · ' + out.floor + 'F' + (out.merge > 1 ? ' · Merge ×' + out.merge : ''), win: true, body: `<div class="bag-gains">${rlGains(out.reward)}</div>`, buttons: [['Lovely', 'gold', '']] }); }
+function realmSweep(id) { const out = Realms.sweep(S, id, realmMerge); if (!out) return; if (typeof trailTick === 'function') trailTick('realm'); save(); wallet(); realmMerge = 1; showRealm(id); resultShow({ title: 'Swept!', kicker: Realms.get(id).name + ' · ' + out.floor + 'F' + (out.merge > 1 ? ' · Merge ×' + out.merge : ''), win: true, body: `<div class="bag-gains">${rlGains(out.reward)}</div>`, buttons: [['Lovely', 'gold', '']] }); }
 function realmGo(id) {
   const f = realmFloor, power = stats().power;
   if (Realms.left(S, id) < 1) return realmNotice(id);
@@ -252,6 +254,7 @@ function realmGo(id) {
     if (!out.ready) return rlPop(`<h2>All bosses are resting</h2><p>Every boss on ${f}F was defeated a moment ago. Come back when a timer runs out, or pick another floor.</p>`);
     return rlPop(`<h2>Too strong for now</h2><p>The ready bosses on ${f}F need power <b>${fmt(Math.min(...out.strong.map(b => Realms.need(id, f, b))))}</b>; you have ${fmt(power)}. Your entry is kept.</p><button class="gd-big" onclick="$('#modal').close();go('cityForge')">${denPlain}Power Up</button>`);
   }
+  if (typeof trailTick === 'function') trailTick('realm');
   save(); wallet(); realmMerge = 1; realmRunView(id, f, out);
 }
 function realmRunView(id, f, out) {

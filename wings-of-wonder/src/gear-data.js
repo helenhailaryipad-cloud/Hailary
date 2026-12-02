@@ -972,7 +972,7 @@ function cloudNewRound(s,owners={},now=Date.now()){
 }
 function cloudGain(s,points,now=Date.now()){
  const v=cloudState(s,now),want=Math.max(0,Math.round(points)),free=Math.min(want,cloudRules.carnageCap-v.carnage),bought=Math.min(want-free,v.extra),gain=free+bought;
- v.carnage+=free;v.extra-=bought;v.tokens+=gain;s.cloud=v;if(gain)if(typeof trailTick==='function')trailTick('carnage',gain);return gain;
+ v.carnage+=free;v.extra-=bought;v.tokens+=Math.round(gain*(typeof MustDo!=='undefined'?MustDo.timedMul('tokens',now):1));s.cloud=v;if(gain)if(typeof trailTick==='function')trailTick('carnage',gain);return gain;
 }
 function cloudFlask(s,count=1,now=Date.now()){
  const v=cloudState(s,now),r=cloudRules,n=Math.min(count,r.flaskWeek-v.fw.n);
@@ -1266,7 +1266,7 @@ function guildBoss(s,now=Date.now()){
 }
 function guildHit(s,rng=Math.random,now=Date.now()){
  const g=guildState(s,now);if(!g||!g.reserved||g.hits>=guildRules.bossHits||guildBoss(s,now).dead)return null;
- const dmg=Math.round(stats(s).power*(.8+rng()*.4)*1.5);g.hits++;g.dmg+=dmg;if(typeof trailTick==='function')trailTick('guildhit');guildGain(g,0,10,10);s.guild=guildPack(g);return dmg;
+ const dmg=Math.round(stats(s).power*(.8+rng()*.4)*1.5*(typeof MustDo!=='undefined'?MustDo.timedMul('guildhit',now):1));g.hits++;g.dmg+=dmg;if(typeof trailTick==='function')trailTick('guildhit');guildGain(g,0,10,10);s.guild=guildPack(g);return dmg;
 }
 function guildBossClaim(s,rng=Math.random,now=Date.now()){
  const b=guildBoss(s,now),g=guildState(s,now);if(!b||!b.dead||g.bossDone||!g.dmg)return null;

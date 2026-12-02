@@ -91,7 +91,7 @@ const Ladder = {
     const win = roll < this.chance(power, foe.power), from = this.rankOf(v.pts), gain = this.gain(v.pts, foe.pts, win);
     if (v.att >= this.max) v.at = now;
     v.att--; v.in = true; v.pts = Math.max(0, v.pts + gain); v.seed++;
-    const honor = win ? this.honorWin : this.honorLoss; v.honor += honor;
+    const honor = win ? Math.round(this.honorWin * (typeof MustDo !== 'undefined' ? MustDo.timedMul('honor', now) : 1)) : this.honorLoss; v.honor += honor;
     const to = this.rankOf(v.pts);
     v.log.unshift({ t: now, foe: foe.name, pts: foe.pts, win, gain, from, to }); v.log.length = Math.min(v.log.length, this.logMax);
     return { win, foe, from, to, gain, pts: v.pts, honor };
