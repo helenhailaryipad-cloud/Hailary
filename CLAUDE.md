@@ -2070,6 +2070,25 @@ off at the top). Forge slot rail names on one line (the "+0" fell out of the car
 the wish buttons' size. Totem Arena: compact rules card, larger field, fighters 22%, tags under their feet. Supreme Full
 Set Preview tiles 76 px with filling pictures. `actionArtName` no longer gives "returned" the Back icon.
 
+## QA sweep (2026-12-03, helper agent)
+Fresh and rich save, every `render()` screen and its buttons / pop-ups (Playwright, 590 x 690, home / patron at 820 x 1180),
+a dungeon on auto to the result window, every mini game poked. No page errors anywhere. Fixed:
+- SAVES WERE LOST ON EVERY RELOAD: `valid()` (run at the top of app.js) read `ARCADE` / `RUN_GAMES` / `RUN_DAILY`, consts declared
+  later (temporal dead zone), threw, and start-up fell back to a fresh save (only the chat preview's db copy hid it). Now
+  hoisted functions `arcadeGames`, `arcadeValid`, `runGames`, `runDailyMax`. Never call a later `const` from `valid()`.
+- Mail: `socialNote` / `mailGift` stamp `S.social.day`, which `socialTick` read as "courier came today", so a System note or
+  event letter first on a UTC day swallowed the Morning Parcel and notes (and the welcome letter). Optional `S.social.post` =
+  courier day (validated); older saves: today's Morning Parcel in the box counts.
+- `test-trail.mjs` welcome-tickets assertion was stale-clock: `Trail.pay` used `Date.now()` for the rite; it takes `now` now.
+- Gear / forge / warehouse tier chips were dark text on their dark chip (light-look span rule; `:not(.equipment-cell *)`).
+- SVIP / VIP level strip numbers white on ivory (`color:inherit`); home "Fashion Sale" caption hid its second line under the
+  Star Rites card (one line, smaller). Drawer "Couple" opened nothing (now Blossom Vow); old Forge page piece tiles did
+  nothing (open Tier-up); EXP dungeon third ally silently refused (toast).
+Left: drawer stubs Advance / Otherworld / Fane / Diviniform / Element / BonusCard and the Discord promo have no screen;
+Blessings day cells other than today are buttons with no action; dungeon hall HUD and Dragon Merge board still dark v301;
+Crownfall Vale and VIP leave empty space at 820 x 1180; mail tick boxes are dark navy squares; `test-3d.mjs` needs a
+rebuilt `dist/`.
+
 ## In-chat playable preview (user requirement)
 The user wants to play the game inside the chat, and wants SHORT replies in Russian, no fluff.
 - Artifact: https://claude.ai/artifact/L9owNJPMaZjAsTmU3tDGs6 (private). After game changes, rebuild and republish:

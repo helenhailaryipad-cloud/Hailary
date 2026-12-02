@@ -15370,7 +15370,7 @@ html body:is([data-screen=inventory],[data-screen=forge],[data-screen=warehouse]
 html body:is([data-screen=inventory],[data-screen=forge],[data-screen=warehouse]) #stage #main :is(.gear-workspace:not(:has(>.warehouse-pane)),.forge-recipe,.warehouse-pane){background:linear-gradient(#fffdf6f2,#fff6e2f2)!important;border:2px solid #fff!important;box-shadow:0 0 0 1.5px #e8cf8f,0 3px 12px #2a4a7a2e!important;color:#3a3020;backdrop-filter:none}
 html body:is([data-screen=inventory],[data-screen=forge],[data-screen=warehouse]) #stage #main .forge-recipe{background:#ffffff!important;box-shadow:0 0 0 1.5px #ead29a,0 2px 6px #8a6a1a1f!important}
 html body:is([data-screen=inventory],[data-screen=forge],[data-screen=warehouse]) #stage #main .gear-workspace :is(h2,h3){color:#7a4a12!important;text-shadow:none!important}
-html body:is([data-screen=inventory],[data-screen=forge],[data-screen=warehouse]) #stage #main .gear-workspace :is(p,label,span:not(.gpt-icon):not(.equipment-art),b,strong){color:#3a3020;text-shadow:none}
+html body:is([data-screen=inventory],[data-screen=forge],[data-screen=warehouse]) #stage #main .gear-workspace :is(p,label,span:not(.gpt-icon):not(.equipment-art),b,strong):not(.equipment-cell *){color:#3a3020;text-shadow:none}
 html body:is([data-screen=inventory],[data-screen=forge],[data-screen=warehouse]) #stage #main .gear-workspace button:not(.equipment-cell){background:linear-gradient(#fff3a8,#f5c242)!important;border:2px solid #fff!important;color:#5a2a06!important;text-shadow:none!important;box-shadow:0 2px 0 #c9901a,0 3px 6px #8a6a1a33!important}
 html body:is([data-screen=inventory],[data-screen=forge],[data-screen=warehouse]) #stage #main .gear-workspace button:not(.equipment-cell):disabled{background:#f1ece2!important;border-color:#e0d6c0!important;color:#a08e70!important;box-shadow:none!important}
 /* Wishwell, light look (2026-12-02, visual rule): the glade painting stays; the wooden goal board, its ribbons, the
@@ -15777,3 +15777,8 @@ body[data-screen=titans] #stage>#main{inset:0!important;width:100%;height:100%;p
 #stage #modal.ti-modal input[type=checkbox]{appearance:auto;-webkit-appearance:checkbox;width:16px!important;height:16px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;outline:0!important;box-shadow:none!important;background:none!important;accent-color:#2e9a4a}
 #stage #main .ti-bag{grid-auto-rows:min-content}
 #stage #main .ti-bag>.ti-tile{width:100%;height:auto;align-self:start}
+
+/* QA sweep (2026-12-03): the global white text of <small>/<b> made the SVIP / VIP level strip white on ivory */
+#stage #main .pt-room .pt-strip button :is(small,b){color:inherit;text-shadow:none}
+/* QA sweep: "Fashion Sale" wrapped and its second line hid under the Star Rites card on the home screen */
+#stage #main .city-promos .city-icon[aria-label="Fashion Sale"] .city-caption{white-space:nowrap;font-size:.84em;letter-spacing:-.02em}

@@ -179,7 +179,8 @@ function characterSheet(){
 }
 let forgeUid=null,forgeMode='tier',forgeDonors=[];
 function setForgeMode(mode){forgeMode='tier';forgeDonors=[];gearWorkspace()}
-function selectForgePiece(uid){forgeUid=uid;forgeDonors=[];gearWorkspace()}
+// The old v301 Forge page only lists pieces; a tap opens Gear Crafting · Tier-up on that piece (QA 2026-12-03: it did nothing).
+function selectForgePiece(uid){forgeUid=uid;forgeDonors=[];if(typeof tierUpGo==='function')tierUpGo(uid);else gearWorkspace()}
 function buyForgeStone(){if(!eqRules().buyStone(S))return;save();wallet();gearWorkspace();toast('Synthesis stone +1')}
 function forgeRecipe(){return `<section class="forge-recipe"><h2>Tier-up</h2><p>Raising a piece's tier now lives in Gear Crafting · Tier-up: the piece keeps its quality, enhancement and gems.</p><button onclick="tierUpGo()">Open Tier-up</button></section>`}
 function gearWorkspace(){
