@@ -13766,3 +13766,346 @@ html body #stage #main .satchel-nav.gld-nav button:not([data-back]){width:11.7%;
 html body:is([data-screen=cityGuild],[data-screen=guildQuests]) #stage #main .satchel-nav{background:linear-gradient(#fffdf6,#f3e6c6);border-top:1px solid #e2c47a;box-shadow:0 -2px 8px #8a5a1214}
 html body:is([data-screen=cityGuild],[data-screen=guildQuests]) #stage #main .satchel-nav button:not([data-back]){color:#6a5a40!important;text-shadow:0 1px 0 #fff;background:transparent}
 html body:is([data-screen=cityGuild],[data-screen=guildQuests]) #stage #main .satchel-nav button[aria-current]:not([data-back]){color:#a0560a!important;background:#ffe9b866}
+/* Summon room, light look (2026-12-02, visual rule): Basic / Advanced wells, Mark Shop and Summon Festival match the
+   light Featured page and bottom bar: gold title ribbon, ivory wallet chips, light switch tiles, ivory Summon Level card,
+   honey quest ribbons on ivory rows, light Mark Shop room. Pet cards and odds chips keep their rarity colours. The
+   result window (summonShow, .sum-result, also used by the Pets room) and the room's pop-ups are light cards. */
+html body[data-screen=citySummon] #stage #main .well .satchel-top strong{background:linear-gradient(#fff6d8,#f3d68c);border:1px solid #d6a94a;border-left:0;border-radius:0 2em 2em 0;color:#6b3f0c;text-shadow:0 1px 0 #fff8;box-shadow:0 2px 6px #8a5a1222}
+html body[data-screen=citySummon] #stage #main .well .satchel-top>span{background:#fffdf6f0;border:1px solid #e2c47a;color:#5a4020;text-shadow:none;box-shadow:0 1px 3px #0b163a1a}
+html body[data-screen=citySummon] #stage #main .well .satchel-top>span b{color:#5a4020}
+html body[data-screen=citySummon] #stage #main .satchel.well .maw-help{display:grid;place-items:center;width:min(8cqw,5cqh);height:min(8cqw,5cqh);min-height:0;padding:0;border-radius:50%;border:2px solid #e2bf6e;background:radial-gradient(#fff,#fbefd2);box-shadow:0 1px 3px #0002;color:#8a5a12;font:900 min(4.4cqw,2.8cqh)/1 Georgia,serif;text-shadow:none}
+html body[data-screen=citySummon] #stage #main .satchel.well .maw-help::before{display:none}
+/* wells: ribbon, Summon Level card, Skip, Mark Shop link, the Advanced / Basic switch */
+html body[data-screen=citySummon] #stage #main .well-ribbon{background:linear-gradient(#fffaf0,#fbe7b8);color:#5a3a12;text-shadow:none;box-shadow:inset 0 0 0 1px #e2c47a}
+html body[data-screen=citySummon] #stage #main .well-ribbon b{color:#c0561a}
+html body[data-screen=citySummon] #stage #main .well-level{background:linear-gradient(#fffdf6f2,#fbf0d6f2);border:1.5px solid #e2c47a;box-shadow:0 .4cqh 1.2cqh #8a5a1230;color:#4a3a20}
+html body[data-screen=citySummon] #stage #main .well-level>span b{color:#c0661a}
+html body[data-screen=citySummon] #stage #main .well-level>i{background:#f1e6cc;border-color:#d9b25a}
+html body[data-screen=citySummon] #stage #main .well-level>i u{background:linear-gradient(#bff0a6,#5cc25e)}
+html body[data-screen=citySummon] #stage #main .well-level>i em{color:#3a3020;text-shadow:0 0 2px #fff,0 0 3px #fff}
+html body[data-screen=citySummon] #stage #main .well-level .hot{color:#d63a5e}html body[data-screen=citySummon] #stage #main .well-level .warm{color:#7a3fc0}
+html body[data-screen=citySummon] #stage #main .well-level :is(p,span){color:#4a3a20;text-shadow:none}
+html body[data-screen=citySummon] #stage #main .well-draw .well-skip{padding:.3em .8em;border-radius:2em;background:#fffdf6e6;border:1px solid #e2c47a;color:#5a4a30;text-shadow:none;box-shadow:0 1px 3px #0002}
+html body[data-screen=citySummon] #stage #main .well-skip i{border-color:#b99a5a;background:#fffdf6}
+html body[data-screen=citySummon] #stage #main .well-skip[aria-pressed=true] i{background:#6fe07f;border-color:#3aa060;box-shadow:inset 0 0 0 2px #fff}
+html body[data-screen=citySummon] #stage #main .satchel .well-shop{padding:.35em .6em .45em;border-radius:1em;background:#fffdf6e6;border:1px solid #e2c47a;color:#6b3f0c;text-shadow:none;box-shadow:0 1px 4px #0002}
+html body[data-screen=citySummon] #stage #main .well-banners button{border:2px solid #fff;text-shadow:0 1px 0 #fff8;box-shadow:0 .3cqh .8cqh #3a2a1a2a}
+html body[data-screen=citySummon] #stage #main .well-banners .ban-adv{background:linear-gradient(120deg,#fff4e6,#ffd2b0);color:#a0400e}
+html body[data-screen=citySummon] #stage #main .well-banners .ban-basic{background:linear-gradient(120deg,#f2f9ff,#c4e2fb);color:#24548e}
+html body[data-screen=citySummon] #stage #main .well-banners button[aria-pressed=true]{border-color:#f0b830;box-shadow:0 0 0 2px #fff,0 0 10px #ffd95a}
+/* Mark Shop */
+html body[data-screen=citySummon] #stage #main .satchel.well-mart{background:radial-gradient(ellipse at 50% 30%,#fff9e6 0,transparent 55%),linear-gradient(#cfe6fb,#e8f3fd 40%,#f8f4ea 75%,#fbefd6);color:#3a3020}
+html body[data-screen=citySummon] #stage #main .mart-banner p{background:linear-gradient(#fffaf0f0,#fbe7b8f0);color:#5a3a12;box-shadow:inset 0 0 0 1px #e2c47a}
+html body[data-screen=citySummon] #stage #main .well-mart .satchel-scroll{background:#ffffffa6;border:1px solid #cfe0ef;border-radius:12px;box-shadow:inset 0 1px 0 #fff}
+html body[data-screen=citySummon] #stage #main .mart-note{color:#4a4030}html body[data-screen=citySummon] #stage #main .mart-note b{color:#2f8a3a}
+html body[data-screen=citySummon] #stage #main .satchel .shop-card{background:linear-gradient(#fffdf8,color-mix(in srgb,var(--edge,#e2c47a) 22%,#fffaf0));border:2px solid color-mix(in srgb,var(--edge,#e2c47a) 80%,#c79a5a);box-shadow:0 2px 6px #8a5a1222}
+html body[data-screen=citySummon] #stage #main .shop-card img{background:radial-gradient(circle at 50% 40%,#fff,color-mix(in srgb,var(--edge,#e2c47a) 45%,#fff));border-color:color-mix(in srgb,var(--edge,#e2c47a) 85%,#a07a3a)}
+html body[data-screen=citySummon] #stage #main .shop-card>span{background:linear-gradient(#fff3c4,#f3cf72);color:#5a3a12;border-top:1px solid #e2b04a}
+html body[data-screen=citySummon] #stage #main .shop-card.shut>span{filter:none;background:#f1ebdf;color:#8a7a5a;border-top-color:#e0d6c0}
+html body[data-screen=citySummon] #stage #main .mart-filters button{clip-path:none;border-radius:2em;background:#f2f8ff;border:1px solid #bcd8f2;color:#3a5a7a;text-shadow:none;box-shadow:0 1px 3px #0b163a14}
+html body[data-screen=citySummon] #stage #main .mart-filters button[aria-pressed=true]{background:linear-gradient(#fff6d8,#f3d68c);border-color:#d6a94a;color:#6b3f0c}
+html body[data-screen=citySummon] #stage #main .mart-filters button::before{display:none}
+/* Summon Festival */
+html body[data-screen=citySummon] #stage #main .gala-head>em{background:#fffdf6ee;border:1px solid #bfe3c0;color:#2f7a3a}
+html body[data-screen=citySummon] #stage #main .gala-head p{display:table;margin:.4cqh auto 0;padding:.25em .9em;border-radius:1em;background:#fffdf6e0;color:#4a3a20;text-shadow:none}
+html body[data-screen=citySummon] #stage #main .gala-head p b{color:#c0306a}
+html body[data-screen=citySummon] #stage #main .gala-track{background:linear-gradient(#fffdf6f2,#f8ead0f2);border-block:1px solid #e2c47a;box-shadow:0 2px 6px #8a5a1218}
+html body[data-screen=citySummon] #stage #main .gala-tokens b{background:#fff;border:1px solid #e2c47a;color:#7a4a0e}
+html body[data-screen=citySummon] #stage #main .mile span{border:2px solid #e2c47a;background:radial-gradient(circle at 50% 35%,#fff,#fbefd2)}
+html body[data-screen=citySummon] #stage #main .mile small{background:#fffdf6e6;color:#6b3f0c!important;border-top:1px solid #ecd9a6}
+html body[data-screen=citySummon] #stage #main .mile b{background:#fff3d6;border:1px solid #e2c47a;color:#6b3f0c}
+html body[data-screen=citySummon] #stage #main .mile.ready span{border-color:#f0b830;box-shadow:0 0 0 2px #fff,0 0 10px #ffd95a;animation:none}
+html body[data-screen=citySummon] #stage #main .mile.ready b{background:linear-gradient(#fff0a8,#f0b548);color:#5a3a12}
+html body[data-screen=citySummon] #stage #main .mile.got span{filter:grayscale(.5);opacity:.6}
+html body[data-screen=citySummon] #stage #main .well-gala .gala-list{background:#ffffffa6;border:1px solid #cfe0ef;border-radius:12px;box-shadow:inset 0 1px 0 #fff}
+html body[data-screen=citySummon] #stage #main .gala-row{background:#fffdf6;border:1px solid #ecd9a6;box-shadow:0 1px 3px #8a5a1214}
+html body[data-screen=citySummon] #stage #main .gala-row h3{background:linear-gradient(#fff6dc,#fbe6b2);border-bottom:1px solid #ecd9a6;color:#5a3a12}
+html body[data-screen=citySummon] #stage #main .gala-row h3 .ok{color:#2f8a3a}html body[data-screen=citySummon] #stage #main .gala-row h3 .low{color:#c4402e}
+html body[data-screen=citySummon] #stage #main .gala-prize{border:1.5px solid #e2c47a;background:radial-gradient(circle at 50% 35%,#fff,#fbefd2)}
+html body[data-screen=citySummon] #stage #main .gala-prize b{color:#3a3020;text-shadow:0 0 2px #fff,0 0 3px #fff,0 0 4px #fff}
+html body[data-screen=citySummon] #stage #main .gala-row.done{filter:none;opacity:.62}
+html body[data-screen=citySummon] #stage #main .gala-foot{background:linear-gradient(#fffdf600,#fffdf6d9 40%);color:#5a4a30;text-shadow:none}
+/* pop-ups of the room (odds, festival reward); the Mark Shop item card (.den-item) is light already */
+html body[data-screen=citySummon] #stage #modal.den-pop:not(:has(.den-item)){background:linear-gradient(#fffdf6,#f6eedb);border:2px solid #e2c47a;box-shadow:0 14px 50px #1d3a5a55;color:#3a3020}
+html body[data-screen=citySummon] #stage #modal.den-pop:not(:has(.den-item))::backdrop{background:#2a4a6a55}
+html body[data-screen=citySummon] #stage #modal.den-pop:not(:has(.den-item)) h2{color:#8a4a0e;text-shadow:0 1px 0 #fff}
+html body[data-screen=citySummon] #stage #modal.den-pop:not(:has(.den-item)) #modalBody>p{color:#4a4030}
+html body[data-screen=citySummon] #stage #modal.den-pop:not(:has(.den-item)) #modalBody>p b{color:#a0560a}
+/* result window (summonShow): light card, pet cards keep their rarity colours */
+#stage #modal.den-pop:has(.sum-result){background:radial-gradient(ellipse at 50% 18%,#fff8dc,transparent 60%),linear-gradient(170deg,#fffdf6,#fbf3ff 55%,#f3e8ff);border:2px solid #e2c47a;box-shadow:0 0 30px #ffd76a66,0 14px 50px #3a2a5a55;color:#3a2a20}
+#stage #modal.den-pop:has(.sum-result)::backdrop{background:#2a3a6a59}
+#stage #modal.den-pop .sum-result{color:#3a2a20}
+#stage #modal.den-pop .sum-result h2{color:#a0560a;text-shadow:0 1px 0 #fff,0 0 10px #ffd76a}
+#stage #modal.den-pop .sum-result p{color:#5a3a8a}
+#stage #modal.den-pop .sum-result>small{color:#8a7a5a;opacity:1}
+#stage #modal.den-pop .sum-result .den-card{box-shadow:0 2px 6px #3a2a5a33}
+/* Guild rooms, light look (2026-12-02, visual rule): Info / Member / Ranking / Red Envelope, Academy, Guild Beast, Shop
+   and the join screen keep the hall picture, but every panel is an ivory card with dark text, like Guild Auction /
+   Warehouse (.ga-*). Guild pop-ups open through gldPop() (gear-ui.js) = popup + bw-pop sk-pop gld-pop. The ready
+   sign-in chest glows but no longer bobs (no looping motion on buttons). */
+html body[data-screen=cityGuild] #stage #main .satchel.gld:not(.ga-room){background-color:#d4e9fb;color:#3a3020}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .satchel-top{padding:0 2%;gap:2%}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .satchel-top strong{background:linear-gradient(#fff6d8,#f3d68c);border:1px solid #d6a94a;border-radius:0 2em 2em 0;color:#6b3f0c;text-shadow:0 1px 0 #fff8;box-shadow:0 2px 6px #8a5a1222}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .satchel-top>span{background:#fffffff0;border:1px solid #e2c47a;color:#3a3020;box-shadow:0 1px 3px #0b163a1a}
+/* cards */
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) :is(.gld-card,.gi-panel){background:#fffdf6f2;border:2px solid #fff;box-shadow:0 3px 12px #2a4a7a2e;color:#3a3020}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gld-card h2{color:#8a4a10;text-shadow:none}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gld-card h2 small{color:#6a7aa0}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gld-card>p{color:#4a5a7a}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) :is(.gld-row,.gld-act){background:#fffaf0;border:1px solid #f0e0b0;box-shadow:0 1px 3px #8a6a1a14}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) :is(.gld-row,.gld-act) b{color:#3a3020}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) :is(.gld-row,.gld-act) small{color:#6a5a40!important}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gld-row b small{color:#7a6aa0!important;opacity:1}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gld-row.me{background:linear-gradient(90deg,#fff3c8,#fffaf0);outline:0;border:1.5px solid #f0b548}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gld-row em{color:#a0560a}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gld-cols{color:#8a7a5a!important}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gld-no{color:#b5762a!important}
+/* bars */
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gld-bar{background:#efe6d0;border:1px solid #d8c08a}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gld-bar u{background:linear-gradient(#b8f29a,#4cc456)}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gld-bar.boss u{background:linear-gradient(#ffaa9a,#e2564c)}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gld-bar em{color:#3a2a10;text-shadow:0 0 3px #fff,0 0 2px #fff}
+/* buttons */
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .den-gold{border:2px solid #fff;background:linear-gradient(#fff3a8,#f5c242);color:#6a3a08;box-shadow:0 2px 0 #c9901a,0 3px 6px #8a6a1a33;text-shadow:none}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .den-gold:disabled{background:#f1ece2;color:#a89a80;box-shadow:none;filter:none;opacity:1}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gld-leave{background:#fff3f0;border:1px solid #e0907a;color:#b03a2a}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gld-foot{color:#6a5a40;text-shadow:none}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gld-dot{box-shadow:0 0 0 2px #fff}
+/* sub-tabs */
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gld-tabs{background:#fffdf6eb;border:1px solid #e2c47a;box-shadow:0 2px 6px #2a4a7a22}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gld-tabs button{color:#6a4a1a;text-shadow:none}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gld-tabs button[aria-current]{background:linear-gradient(#ffe48a,#e9a63a);color:#4a2400;box-shadow:0 2px 6px #a0601a33}
+/* Info page */
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gi-banner{background:linear-gradient(#fff6d8,#f3d68c);border:2px solid #fff;box-shadow:0 3px 10px #8a5a1240}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gi-banner b{color:#7a3a0a;text-shadow:0 1px 0 #fff8}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gi-sign{background:#fffdf6e6;border:2px solid #fff;box-shadow:0 3px 10px #2a4a7a2e}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gi-signbtn{border:2px solid #fff;background:linear-gradient(#fff3a8,#f5c242);color:#6a3a08;box-shadow:0 2px 0 #c9901a}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gi-signbtn.done{background:#f1ece2;color:#8a7a60;box-shadow:none;filter:none;opacity:1}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gld-box{color:#3a3020}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gld-box small{color:#7a4a12;text-shadow:none}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gld-box .bag-ico{filter:saturate(.6)}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gld-box.ready .bag-ico{filter:drop-shadow(0 0 6px #ffc83a);animation:none}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gi-lead span{color:#3a3020}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gi-lead small{color:#7a6aa0;opacity:1}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gi-up{background:linear-gradient(#fffdf4,#fbefd2);border:1.5px solid #e2bf6e;color:#7a4a12;box-shadow:0 1px 3px #8a6a1a22}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gi-up i{color:#2f9a3a}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gi-note{background:#fbf1da;border:1px solid #f0e0b0}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gi-card{background:#fffaf0;border:1px solid #f0e0b0}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gi-card small{color:#6a5a40}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gi-card b{color:#a0560a}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gi-speak{background:#eef6ff;border:1px solid #cfe0ef}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gi-speak p{color:#3a4a6a}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gi-speak button{background:linear-gradient(#f4faff,#cfe6ff);border:1px solid #8fbbe6;color:#1f4f88}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gi-give button{background:#fffaf0;border:1px solid #e0c58a;color:#4a3a20}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gi-give small{color:#a0560a}
+/* Red Envelope: ivory cards carrying the red envelope */
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gld-envc{background:linear-gradient(#fffaf4,#ffe9e2);border:1.5px solid #f0b0a0;color:#3a3020;box-shadow:0 2px 6px #c0392b1a}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gld-envc.claimed{filter:saturate(.55);opacity:.8}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gld-envc b small{color:#7a6aa0;opacity:1}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gld-envc>small{color:#7a5a4a}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gld-envc em{color:#c0392b}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gld-env{box-shadow:0 2px 4px #8a1a2a33}
+/* Academy */
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gld-acgrid button{background:#fffaf0;border:1px solid #f0e0b0;color:#3a3020}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gld-acgrid button.on{background:linear-gradient(#fffdf4,#fbefd2);border-color:#e2bf6e;box-shadow:inset 0 -2px 0 #f0b830}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gld-acgrid small{color:#a0560a}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gld-acdetail{background:#fffdf6f2;border:2px solid #fff;box-shadow:0 3px 12px #2a4a7a2e}
+/* Guild Beast */
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gld-boss-art img{filter:drop-shadow(0 6px 8px #2a3a5a55)}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gld-dropbox{background:#fff8ec;border:1px solid #f0e0b0}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gld-dropbox h3{color:#8a4a10}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gld-dropbox p{color:#6a5a40}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gld-drop{background:linear-gradient(#fff,color-mix(in srgb,var(--rarity) 30%,#fff));box-shadow:0 1px 4px color-mix(in srgb,var(--rarity) 40%,transparent)}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gld-drop small{color:#3a2a10;text-shadow:0 0 2px #fff,0 0 3px #fff}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gld-when{color:#4a5a7a}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) :is(.gi-edit,.gi-rec){background:#fff8e6;border:1px solid #e2bf6e;color:#7a4a12;text-shadow:none}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gld-board>div{background:#fffaf0;border:1px solid #f0e0b0;color:#3a3020}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gld-board>div.me{background:#fff3c8;outline:0;border-color:#f0b548}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gld-board b{color:#a0560a}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gld-board em{color:#c0392b}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gld-board small{color:#7a6aa0;opacity:1}
+/* pop-ups (gldPop) */
+#stage #modal.gld-pop p{text-align:center}
+#stage #modal.gld-pop p b{color:#2e6a3a}
+#stage #modal.gld-pop.den-pop .gld-name{background:#fffdf8;border:2px solid #e2c47a;color:#3a3020}
+#stage #modal.gld-pop.den-pop .gld-name::placeholder{color:#a89a80}
+#stage #modal.gld-pop.den-pop .gld-crests button{background:#fff8e6;border:2px solid #f0e0b0;box-shadow:none}
+#stage #modal.gld-pop.den-pop .gld-crests button[aria-pressed=true]{background:#fff0b0;border-color:#f0b548;box-shadow:0 0 0 2px #fff,0 2px 6px #a0601a33}
+#stage #modal.gld-pop.den-pop .gld-board>div{background:#fff8e6;border:1px solid #f0e0b0;color:#3a3020}
+#stage #modal.gld-pop.den-pop .gld-board>div.me{background:#fff0b0;border-color:#f0b548}
+#stage #modal.gld-pop.den-pop .gld-board b{color:#8a5a12}
+#stage #modal.gld-pop.den-pop .gld-board em{color:#a0560a}
+#stage #modal.gld-pop.den-pop .gld-board small{color:#7a6aa0;opacity:1}
+#stage #modal.gld-pop.den-pop .gld-prev i{text-shadow:0 0 1px #fff}
+#stage #modal.gld-pop.den-pop .gld-env-pop h2 small{font-size:12px;color:#7a6aa0}
+#stage #modal.gld-pop.den-pop .gld-env-pop h3{color:#7a4a0e}
+#stage #modal.gld-pop .gld-env-got{color:#4a4030!important}
+#stage #modal.gld-pop .den-actions{justify-content:center}
+#stage #modal.gld-pop.den-pop .gld-board :is(span,b,em){color:#3a3020}
+#stage #modal.gld-pop.den-pop .gld-name:focus{outline:2px solid #f0b548;outline-offset:1px}
+#stage #modal.gld-pop.den-pop .gld-board>div>b{color:#8a5a12}
+#stage #modal.gld-pop.den-pop .gld-board>div>em{color:#a0560a}
+/* the global `main :is(b, small, ...)` white text, and the old sign-in column that ran into the panel */
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) :is(.gi-lead b,.gld-envc b,.gld-acgrid b,.gld-board span){color:#3a3020}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gi-up b{color:#a0560a}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gi-panel{position:relative;z-index:1}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gi-sign{top:7.5cqh;grid-template-columns:1fr 1fr;column-gap:.8cqw;width:21cqw}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gi-sign>:is(.gi-signbtn,.gld-bar){grid-column:1/-1}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gi-signbtn .gld-ico{width:7cqw}
+html body[data-screen=cityGuild] #stage #main .gld:not(.ga-room) .gld-box .bag-ico{width:8.5cqw}
+/* Pets room, light look (2026-12-02, visual rule): the room (Formation with Pet Feeding / Pet Gear / Pet Talent,
+   Gallery, Assist, Badge, Synthesize, Summon, Talent, Talent Shop, Evolve) follows the Summon / Bag rooms: sky-blue to
+   ivory room, gold title ribbon, ivory panels with gold rims, light tabs and chips, dark text, light bottom bar.
+   Pet cards and the odds tiles keep their rarity colours; evolution auras stay. Its pop-ups (popup() = #modal.den-pop)
+   are light cards too. */
+html body[data-screen=cityPet] #stage #main .den{color:#3a3020;background:radial-gradient(ellipse at 50% 27%,#ffffffd9 0,transparent 52%),linear-gradient(#c9e3fa,#e4f1fd 36%,#f6f6ef 72%,#fbefd6)}
+html body[data-screen=cityPet] #stage #main .den[data-page=Assist]{background:radial-gradient(ellipse at 50% 100%,#e6d8ff 0,transparent 55%),linear-gradient(#d6e6fb,#ebe6fb 50%,#f6f0fb 80%,#fbf3e6)}
+html body[data-screen=cityPet] #stage #main .den[data-page=TalentShop]{background:radial-gradient(ellipse at 50% 0,#fff8e6 0,transparent 60%),linear-gradient(#fbecd2,#f8e3c0 55%,#f3d7a8)}
+/* top: title ribbon, team power, Recommended Lineup, wallet chips */
+html body[data-screen=cityPet] #stage #main .den-ribbon{background:linear-gradient(#fff6d8,#f3d68c);color:#6b3f0c;text-shadow:0 1px 0 #fff8;filter:drop-shadow(0 2px 3px #8a5a1230)}
+html body[data-screen=cityPet] #stage #main .den-power{background:#fffdf6f0;border:1px solid #e2c47a;color:#a0660a;box-shadow:0 1px 4px #8a5a1222}
+html body[data-screen=cityPet] #stage #main .den-power b{color:#5a3a12}
+html body[data-screen=cityPet] #stage #main .den .den-rec{color:#2a4a7a;text-shadow:0 1px 0 #fff}
+html body[data-screen=cityPet] #stage #main .den-chips>span{background:#fffdf6f0;border:1px solid #e2c47a;color:#5a4020;box-shadow:0 1px 3px #0b163a1a}
+/* stage: softer shadows, readable name */
+html body[data-screen=cityPet] #stage #main .den-main{filter:drop-shadow(0 1cqh 1.2cqh #1d3a5a44)}
+html body[data-screen=cityPet] #stage #main .den-flank{filter:saturate(.9) drop-shadow(0 .8cqh 1cqh #1d3a5a44);opacity:.85}
+html body[data-screen=cityPet] #stage #main .den-glow{background:radial-gradient(ellipse,#ffffffcc 0,#bfe0ff66 40%,transparent 70%)}
+html body[data-screen=cityPet] #stage #main .den-name{color:#3a3050;text-shadow:0 1px 0 #fff,0 0 6px #fff,0 0 10px #fff}
+html body[data-screen=cityPet] #stage #main .den-head h2{color:#3a3050;text-shadow:0 1px 0 #fff}
+html body[data-screen=cityPet] #stage #main .den-head small{color:#4a6a8a}
+html body[data-screen=cityPet] #stage #main .den-stage .den-notyet{background:#fffdf6f0;border:1px solid #e2c47a;color:#7a4a0e;box-shadow:0 1px 4px #8a5a1222}
+html body[data-screen=cityPet] #stage #main .den-starrow{text-shadow:0 1px 0 #fff,0 0 4px #fff}
+html body[data-screen=cityPet] #stage #main .den-starrow s{color:#3a305033}
+html body[data-screen=cityPet] #stage #main .den-starrow u{color:#22914a}
+html body[data-screen=cityPet] #stage #main .den .den-side button{color:#2a4a7a;text-shadow:0 1px 0 #fff}
+/* skill rows (Formation) */
+html body[data-screen=cityPet] #stage #main .den-skills>div{background:linear-gradient(90deg,#fffdf6f2,#fffdf680);border:1px solid #e2c47a;box-shadow:0 1px 4px #8a5a1218}
+html body[data-screen=cityPet] #stage #main .den-skills small{color:#6b3f0c;text-shadow:0 1px 0 #fff}
+html body[data-screen=cityPet] #stage #main .den-orb{border-color:#e2c47a;background:radial-gradient(#fff,#dcecfb);box-shadow:0 1px 3px #0b163a22}
+html body[data-screen=cityPet] #stage #main .den-orb u{background:#fffdf6;border-color:#e2c47a;color:#6b3f0c}
+html body[data-screen=cityPet] #stage #main .den-orb.den-aura{background:radial-gradient(#fff 0,var(--edge) 82%);color:#fff;text-shadow:0 1px 2px #3a3050aa}
+html body[data-screen=cityPet] #stage #main .den-tag{color:#fff;text-shadow:0 1px 1px #0005}
+/* level, bars, stats, cost */
+html body[data-screen=cityPet] #stage #main .den-level{color:#5a3a12}
+html body[data-screen=cityPet] #stage #main .den-level::before,html body[data-screen=cityPet] #stage #main .den-level::after{background:linear-gradient(90deg,transparent,#d6a94a)}
+html body[data-screen=cityPet] #stage #main .den-exp{color:#4a3a20}
+html body[data-screen=cityPet] #stage #main .den-exp>span{background:#fff;border-color:#c9dbeb;box-shadow:inset 0 1px 2px #1d3a5a22}
+html body[data-screen=cityPet] #stage #main .den-exp b{color:#3a3020;text-shadow:0 0 2px #fff,0 0 3px #fff,0 0 4px #fff}
+html body[data-screen=cityPet] #stage #main .den-stats{color:#4a4030}
+html body[data-screen=cityPet] #stage #main .den-stats b{color:#3a3020}
+html body[data-screen=cityPet] #stage #main .den-up{color:#22914a}
+html body[data-screen=cityPet] #stage #main .den-cost{color:#4a4030}
+html body[data-screen=cityPet] #stage #main .den-cost .low{color:#d43a3a}
+html body[data-screen=cityPet] #stage #main .den-gem{color:#2a8ad8;text-shadow:0 0 4px #9fd8ff}
+html body[data-screen=cityPet] #stage #main .den .den-gold{filter:drop-shadow(0 2px 2px #8a5a1240)}
+html body[data-screen=cityPet] #stage #main .den .den-gold:disabled{background:#ece6d8;color:#a89a80;filter:none;opacity:1;text-shadow:none}
+/* sub-mode tabs (Pet Feeding / Gear / Talent, Common / Supreme) */
+html body[data-screen=cityPet] #stage #main .den .den-modes button{background:linear-gradient(#f2f8ff,#dcecfb);color:#3a5a7a;border-bottom-color:#bcd8f2}
+html body[data-screen=cityPet] #stage #main .den .den-modes button[aria-pressed=true]{background:linear-gradient(#fffdf4,#fbe7b8);color:#6b3f0c;border-bottom-color:#f0b830}
+/* panels (gallery star track, badge forge, gear info, assist, talent text) */
+html body[data-screen=cityPet] #stage #main .den-panel{background:#fffdf6e6;border:1px solid #e2c47a;color:#3a3020;box-shadow:0 1px 4px #8a5a1218}
+html body[data-screen=cityPet] #stage #main .den-panel h3{color:#6b3f0c}
+html body[data-screen=cityPet] #stage #main .den-panel>h3 b,html body[data-screen=cityPet] #stage #main .den-panel>p b{color:#22914a}
+html body[data-screen=cityPet] #stage #main .den-panel h3 span{color:#4a6a8a}
+html body[data-screen=cityPet] #stage #main .den-gearinfo p u,html body[data-screen=cityPet] #stage #main .den-hint u,html body[data-screen=cityPet] #stage #main .den-note u{color:#b0700a}
+html body[data-screen=cityPet] #stage #main .den-track span::before{background:#bcd8f2}
+html body[data-screen=cityPet] #stage #main .den-track span.on::before{background:#f0b830}
+html body[data-screen=cityPet] #stage #main .den-track b{background:#f2f8ff;border-color:#bcd8f2;color:#3a5a7a!important}
+html body[data-screen=cityPet] #stage #main .den-track small{color:#4a6a8a}
+html body[data-screen=cityPet] #stage #main .den-track .on small{color:#b0700a}
+html body[data-screen=cityPet] #stage #main .den-shardbar{background:#fff;box-shadow:inset 0 0 0 1px #e2c47a}
+/* cards area: empty places, Replace links, notes, filters, pager */
+html body[data-screen=cityPet] #stage #main .den .den-empty{background:#ffffffa6;border-color:#9fc0de;color:#4a6a8a}
+html body[data-screen=cityPet] #stage #main .den .den-empty small{color:#4a6a8a;text-shadow:none}
+html body[data-screen=cityPet] #stage #main .den .den-link{color:#2a5a9a}
+html body[data-screen=cityPet] #stage #main .den-card .den-lockchip{background:#fffdf6e6;border-color:#e2c47a}
+html body[data-screen=cityPet] #stage #main .den-note{color:#4a5a70}
+html body[data-screen=cityPet] #stage #main .den-note i{background:#2a5fae;color:#fff}
+html body[data-screen=cityPet] #stage #main .den-lock{color:#5a4a8a}
+html body[data-screen=cityPet] #stage #main .den-rule{color:#5a3a8a}
+html body[data-screen=cityPet] #stage #main .den-rule::before,html body[data-screen=cityPet] #stage #main .den-rule::after{background:linear-gradient(90deg,transparent,#b9a2e8)}
+html body[data-screen=cityPet] #stage #main .den .den-pager button{color:#8a80b8}
+html body[data-screen=cityPet] #stage #main .den .den-pager button[aria-pressed=true]{color:#5a3a8a;text-shadow:none;border-bottom-color:#f0b830}
+html body[data-screen=cityPet] #stage #main .den .den-filters button{background:#f2f8ff;border-color:#bcd8f2;color:#3a5a7a}
+html body[data-screen=cityPet] #stage #main .den .den-filters button[aria-pressed=true]{background:linear-gradient(#fff6d8,#f3d68c);border-color:#d6a94a;color:#6b3f0c}
+/* Pet Gear tiles */
+html body[data-screen=cityPet] #stage #main .den .den-gear{background:linear-gradient(#fff,#ecdcff);border-color:#c39aee;box-shadow:0 1px 4px #5a3a8a2a}
+html body[data-screen=cityPet] #stage #main .den .den-gear-none{background:#ffffffa6;border-color:#b9a8e0}
+html body[data-screen=cityPet] #stage #main .den .den-gear[aria-pressed=true]{border-color:#f0b830;box-shadow:0 0 0 2px #fff,0 0 10px #ffd95a}
+html body[data-screen=cityPet] #stage #main .den-gear em{color:#5a3a8a;text-shadow:0 0 2px #fff,0 0 3px #fff}
+html body[data-screen=cityPet] #stage #main .den-gear b{color:#7a4a0e;text-shadow:0 0 2px #fff,0 0 3px #fff,0 0 4px #fff}
+html body[data-screen=cityPet] #stage #main .den-gear-none .den-ico{opacity:.6}
+/* Talent page: cells, round tools, panel, Learn line, slot pills */
+html body[data-screen=cityPet] #stage #main .den .den-hex.den-free{background:linear-gradient(#eef6ff,#c6dcf2);box-shadow:inset 0 0 0 2px #9fc4e8}
+html body[data-screen=cityPet] #stage #main .den .den-hex.den-shut{background:linear-gradient(#e6e3f0,#cfcadf)}
+html body[data-screen=cityPet] #stage #main .den .den-hex{color:#5a4a7a}
+html body[data-screen=cityPet] #stage #main .den-hex small{color:#7a4a0e}html body[data-screen=cityPet] #stage #main .den-hex small.low{color:#d43a3a}
+html body[data-screen=cityPet] #stage #main .den-hex u{background:#fffdf6;border-color:#e2c47a}
+html body[data-screen=cityPet] #stage #main .den .den-hex[aria-pressed=true]{filter:drop-shadow(0 0 4px #f0b830) drop-shadow(0 0 2px #fff)}
+html body[data-screen=cityPet] #stage #main .den .den-rounds button{color:#2a4a7a;text-shadow:0 1px 0 #fff}
+html body[data-screen=cityPet] #stage #main .den-rounds i{background:radial-gradient(#fff,#d8ecff);border-color:#9cc8f0;color:#2a5a9a;box-shadow:0 1px 3px #0b163a22}
+html body[data-screen=cityPet] #stage #main .den .den-plain{background:linear-gradient(#f4fbff,#d8ecff);border-color:#9cc8f0;color:#2a4a7a;box-shadow:0 1px 3px #0b163a22}
+html body[data-screen=cityPet] #stage #main .den-trow b{color:#3a3020}
+html body[data-screen=cityPet] #stage #main .den-trow small{color:#7a4ac0}
+html body[data-screen=cityPet] #stage #main .den-trow p{color:#4a4030}
+html body[data-screen=cityPet] #stage #main .den-hint{color:#4a5a70}
+html body[data-screen=cityPet] #stage #main .den-hint b{color:#7a4a0e}
+html body[data-screen=cityPet] #stage #main .den-kind{color:#a0660a}
+html body[data-screen=cityPet] #stage #main .den .den-check{color:#3a3020}
+html body[data-screen=cityPet] #stage #main .den-check>i{border-color:#9cc8f0;background:#fff}
+html body[data-screen=cityPet] #stage #main .den-check[aria-pressed=true]>i{background:#6fe07f;border-color:#3aa060;box-shadow:inset 0 0 0 .2em #fff}
+html body[data-screen=cityPet] #stage #main .den-check small{color:#7a4ac0}
+html body[data-screen=cityPet] #stage #main .den .den-slots button{background:#fffdf6f0;border-color:#e2c47a55;color:#5a4020;box-shadow:0 1px 3px #0b163a1a}
+html body[data-screen=cityPet] #stage #main .den .den-slots button[aria-pressed=true]{background:linear-gradient(#fff6d8,#f3d68c);border-color:#d6a94a;color:#6b3f0c}
+html body[data-screen=cityPet] #stage #main .den .den-slots button:disabled{opacity:.6}
+html body[data-screen=cityPet] #stage #main .den-slots :is(img,i){background:radial-gradient(#fff,#dcecfb);border-color:#c9a6f0;color:#6a5a90}
+/* Talent Shop head */
+html body[data-screen=cityPet] #stage #main .den-shophead h2{color:#a0401a;text-shadow:0 1px 0 #fff,0 0 8px #fff6}
+html body[data-screen=cityPet] #stage #main .den-shophead p{color:#5a4020}
+html body[data-screen=cityPet] #stage #main .den-shophead img{filter:drop-shadow(0 4px 5px #7a4a1a33)}
+html body[data-screen=cityPet] #stage #main .den .den-ware{box-shadow:0 1px 4px #7a4a1a33;border:1px solid #ecd9a6}
+/* Synthesize / Summon ring on a light room */
+html body[data-screen=cityPet] #stage #main .den-ring{background:radial-gradient(circle,#ffffffcc 0 22%,transparent 23%),repeating-conic-gradient(from 0deg,#7fb4ff40 0 6deg,transparent 6deg 15deg),radial-gradient(circle,transparent 0 44%,#7fb4ff88 45% 47%,transparent 48% 62%,#7fb4ff55 63% 64%,transparent 65%)}
+html body[data-screen=cityPet] #stage #main .den-banner{background:linear-gradient(90deg,transparent,#fffdf6 12% 88%,transparent);color:#5a3a12}
+html body[data-screen=cityPet] #stage #main .den .den-tiers button{background:linear-gradient(#f4fbff,#d8ecff);border-color:#9cc8f0}
+html body[data-screen=cityPet] #stage #main .den .den-tiers button[aria-pressed=true]{background:linear-gradient(#ffe89a,#f0b548);border-color:#d9a23a;color:#5a3a12}
+/* Evolve page captions */
+html body[data-screen=cityPet] #stage #main .pe-track small{color:#4a5a70;text-shadow:0 1px 0 #fff}
+html body[data-screen=cityPet] #stage #main .pe-go small{color:#a0560a;text-shadow:0 1px 0 #fff}
+html body[data-screen=cityPet] #stage #main .pe-track::before{background:linear-gradient(90deg,#c9dbeb,#f0c25a)}
+/* bottom bar */
+html body[data-screen=cityPet] #stage #main .den>.spirit-nav{background:linear-gradient(#fffdf6,#f3e6c6);border-top:1px solid #e2c47a;box-shadow:0 -2px 8px #8a5a1214}
+html body[data-screen=cityPet] #stage #main .den>.spirit-nav button:not([data-back]){color:#6a5a40;text-shadow:0 1px 0 #fff;background:transparent}
+html body[data-screen=cityPet] #stage #main .den>.spirit-nav button[aria-pressed=true]:not([data-back]){color:#a0560a;background:#ffe9b866}
+html body[data-screen=cityPet] #stage #main .den>.spirit-nav img{filter:drop-shadow(0 1px 2px #5a3a1255)}
+/* pop-ups of the room (pet picker, talent guide / target / log, gear sets, fragment exchange, Congratulations);
+   item cards (.den-item) and the summon result (.sum-result) are light already */
+html body[data-screen=cityPet] #stage #modal.den-pop:not(:has(.den-item,.sum-result)){background:linear-gradient(#fffdf6,#f6eedb);border:2px solid #e2c47a;box-shadow:0 14px 50px #1d3a5a55;color:#3a3020}
+html body[data-screen=cityPet] #stage #modal.den-pop:not(:has(.den-item,.sum-result))::backdrop{background:#2a4a6a55}
+html body[data-screen=cityPet] #stage #modal.den-pop:not(:has(.den-item,.sum-result)) h2{color:#8a4a0e;text-shadow:0 1px 0 #fff}
+html body[data-screen=cityPet] #stage #modal.den-pop:not(:has(.den-item,.sum-result)) #modalBody>p{color:#4a4030}
+html body[data-screen=cityPet] #stage #modal.den-pop:not(:has(.den-item,.sum-result)) #modalBody>p b{color:#a0560a}
+html body[data-screen=cityPet] #stage #modal.den-pop .den-tlist{color:#3a3020}
+html body[data-screen=cityPet] #stage #modal.den-pop .den-tlist>p{color:#4a4030;padding:4px 8px;border-radius:8px;background:#fffaf0;border:1px solid #f0e0b0}
+html body[data-screen=cityPet] #stage #modal.den-pop .den-trow b{color:#3a3020}
+html body[data-screen=cityPet] #stage #modal.den-pop .den-trow small{color:#7a4ac0}
+html body[data-screen=cityPet] #stage #modal.den-pop .den-trow p{color:#4a4030}
+html body[data-screen=cityPet] #stage #modal.den-pop .den-trow button:not(.den-gold),html body[data-screen=cityPet] #stage #modal.den-pop #modalBody>button{border:1px solid #9cc8f0;border-radius:99px;background:linear-gradient(#f4fbff,#d8ecff);color:#2a4a7a;text-shadow:none;box-shadow:0 1px 3px #0b163a22}
+html body[data-screen=cityPet] #stage #modal.den-pop .den-trow button:disabled{opacity:.55}
+html body[data-screen=cityPet] #stage #modal.den-pop .den-gold:disabled{background:#ece6d8;color:#a89a80;filter:none;opacity:1}
+html body[data-screen=cityPet] #stage #modal.den-pop .den-congrats{color:#3a2a20}
+html body[data-screen=cityPet] #stage #modal.den-pop .den-congrats h2{color:#a0560a;text-shadow:0 1px 0 #fff,0 0 10px #ffd76a}
+html body[data-screen=cityPet] #stage #modal.den-pop .den-congrats h3{color:#3a3050}
+html body[data-screen=cityPet] #stage #modal.den-pop .den-congrats p{color:#5a3a8a}
+html body[data-screen=cityPet] #stage #modal.den-pop .den-congrats small{color:#8a7a5a;opacity:1}
+html body[data-screen=cityPet] #stage #modal.den-pop:has(.den-congrats){background:radial-gradient(ellipse at 50% 30%,#fff8dc,transparent 60%),linear-gradient(170deg,#fffdf6,#fbf3ff 55%,#f3e8ff)}
+html body[data-screen=cityPet] #stage #modal.den-pop .den-burst{background:radial-gradient(circle,#fff6c866 0 30%,transparent 62%),repeating-conic-gradient(from 0deg,#f0b83066 0 8deg,transparent 8deg 20deg)}
+html body[data-screen=cityPet] #stage #modal.den-pop :is(.den-picker,.den-congrats) .den-card{box-shadow:0 2px 6px #3a2a5a33}
+/* texts a global `main :is(p,small,b,...)` rule paints white, and the dark button text-shadow on light controls */
+html body[data-screen=cityPet] #stage #main .den-exp small{color:#5a3a12}
+html body[data-screen=cityPet] #stage #main .den-cost b:not(.low){color:#3a3020}
+html body[data-screen=cityPet] #stage #main .den-panel p{color:#3a3020}
+html body[data-screen=cityPet] #stage #main .den-note b{color:#2a5a9a}
+html body[data-screen=cityPet] #stage #main .den .den-slots button b,html body[data-screen=cityPet] #stage #main .den .den-gold small{color:inherit}
+html body[data-screen=cityPet] #stage #main .den :is(.den-modes,.den-slots,.den-filters,.den-tiers,.den-pager) button,html body[data-screen=cityPet] #stage #main .den :is(.den-plain,.den-check,.den-link){text-shadow:none}
