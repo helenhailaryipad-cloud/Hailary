@@ -1948,3 +1948,20 @@ vm.runInContext(`{
  tierUpLeave(3);if($('#main').innerHTML.includes('tu-card'))throw Error('Back to crafting');
 }`,context);
 console.log('PASS: Gear Tier-up keeps the piece, gates by level, takes its cost once.');
+// QA sweep (2026-12-03): a stored save must survive the page load. valid() runs at the top of app.js, before ARCADE and
+// RUN_GAMES exist; it threw (temporal dead zone) and every reload started from a fresh save.
+{
+ const saved=vm.runInContext(`JSON.stringify((()=>{const s=JSON.parse(JSON.stringify(S));s.gold=777777;s.arcade={slot:1,game:'pairs',best:5,at:1};s.runs={day:'2026-12-02',n:{defense:1}};return s})())`,context);
+ if(!vm.runInContext(`valid(${saved})`,context))throw Error('crafted save is valid');
+ const ctx2={...context,localStorage:{getItem:k=>k==='wow-save-v1'?saved:null,setItem(){},removeItem(){}}};vm.createContext(ctx2);
+ const files=fs.readFileSync('scripts/test.mjs','utf8').split('\n').slice(0,33).flatMap(l=>[...l.matchAll(/readFileSync\('(src\/[^']+)'/g)].map(m=>m[1]));
+ for(const f of files)vm.runInContext(fs.readFileSync(f,'utf8'),ctx2);
+ assert.equal(vm.runInContext('S.gold',ctx2),777777,'stored save loads');assert.equal(vm.runInContext('S.arcade.game',ctx2),'pairs');
+ // Mail: a System note written first on a new day no longer swallows the courier letters.
+ const m=vm.runInContext(`(()=>{const G=WonderGear,s={},t=Date.UTC(2026,11,3,9);G.socialNote(s,'Victory',t);const a=G.socialTick(s,t);G.socialNote(s,'Again',t+864e5);const b=G.socialTick(s,t+864e5);return [a,b,s.social.mail.length,G.socialTick(s,t+864e5),valid({...JSON.parse(JSON.stringify(S)),social:s.social})]})()`,context);
+ assert.ok(m[0]>=3&&m[1]>=2&&m[2]>=5&&m[3]===0&&m[4],'mail after a note: '+m);
+ // An event letter that lands before the first courier tick (a title on a fresh save) keeps the welcome letter and parcel.
+ const w=vm.runInContext(`(()=>{const G=WonderGear,s={},t=Date.UTC(2026,11,3,9);G.mailGift(s,{title:'Title earned',from:'Hall of Wonders',text:'x',items:{}},t);G.socialTick(s,t);return s.social.mail.map(x=>x.title)})()`,context);
+ assert.ok(w.includes('Welcome to Sky Garden')&&w.includes('Morning Parcel'),'welcome after an event letter: '+w);
+}
+console.log('PASS: QA sweep: a stored save loads (no TDZ in valid), courier mail arrives after a System note.');

@@ -1067,22 +1067,25 @@ function socialState(s,now=Date.now()){
  const v=s.social||{},day=utcDay(now),today=v.day===day;
  return {day,sent:today?[...(v.sent||[])]:[],got:today?v.got||0:0,hearts:{...v.hearts},friends:v.friends?[...v.friends]:['nyra','kael','pip','vesper'],
   requests:v.requests?[...v.requests]:['briar','wren'],blocked:[...(v.blocked||[])],recent:[...(v.recent||[])],mail:(v.mail||[]).map(m=>({...m,items:{...m.items}})),
-  nextId:v.nextId||1,chat:(v.chat||[]).map(c=>({...c,ch:chatOld[c.ch]||c.ch})),sys:(v.sys||[]).map(n=>({...n})),xblock:!!v.xblock,stamp:v.day||'',live:v.live&&v.live.day===day?v.live.n:0};
+  nextId:v.nextId||1,chat:(v.chat||[]).map(c=>({...c,ch:chatOld[c.ch]||c.ch})),sys:(v.sys||[]).map(n=>({...n})),xblock:!!v.xblock,post:v.post||'',stamp:v.post||((v.mail||[]).some(m=>m.title==='Morning Parcel'&&utcDay(m.t)===v.day)?v.day:''),live:v.live&&v.live.day===day?v.live.n:0};
 }
 function heartsOf(s,id){const pts=socialState(s).hearts[id]||0;return Math.min(socialRules.hearts,pts/socialRules.heartPoints)}
 function mailSend(v,m,now){v.mail.unshift({id:v.nextId++,kind:m.kind||'mail',title:m.title,text:m.text,from:m.from,items:m.items||{},t:now,read:false,claimed:!Object.keys(m.items||{}).length});
  while(v.mail.length>socialRules.mailMax){const old=[...v.mail].reverse().findIndex(x=>x.claimed);v.mail.splice(old>=0?v.mail.length-1-old:v.mail.length-1,1)}}
 // New UTC day: the daily courier letter and one or two thank-you notes from friends. Returns how many arrived.
+// The courier letters carry their own day stamp `post` (QA 2026-12-03): a System note or an event letter written first on a
+// new UTC day stamped `day` and so swallowed that day's Morning Parcel (on a fresh save also the welcome letter). Saves from
+// before `post`: today's Morning Parcel in the box means the courier has been.
 function socialTick(s,now=Date.now(),rng=Math.random){
  const v=socialState(s,now);if(v.stamp===v.day){return 0}
- const first=!s.social;
+ const first=!v.post&&!v.mail.some(m=>m.kind==='note'||m.title==='Welcome to Sky Garden'||m.title==='Morning Parcel');
  if(first)mailSend(v,{title:'Welcome to Sky Garden',from:'Sky Garden Post',text:'Your letters and gifts land here. Open them whenever you like: everything inside goes straight to your bag.',items:{chest1:1}},now);
  mailSend(v,{title:'Morning Parcel',from:'Sky Garden Post',text:'A small bundle for today\'s adventures. Fair winds!',items:{exp1:1,gold1:1}},now);
  const notes=1+(rng()<.5?1:0);
  for(let i=0;i<notes&&v.friends.length;i++){const f=v.friends[Math.floor(rng()*v.friends.length)];mailSend(v,{kind:'note',title:'Thank-you Note',from:socialById[f].name,text:thankLines[Math.floor(rng()*thankLines.length)],items:{stonebag:1}},now)}
- v.stamp=v.day;s.social=socialPack(v);return 1+notes+(first?1:0);
+ v.stamp=v.day;v.post=v.day;s.social=socialPack(v);return 1+notes+(first?1:0);
 }
-function socialPack(v){const out={day:v.day,sent:v.sent,got:v.got,hearts:v.hearts,friends:v.friends,requests:v.requests,blocked:v.blocked,recent:v.recent,mail:v.mail,nextId:v.nextId,chat:v.chat};if(v.sys.length)out.sys=v.sys;if(v.xblock)out.xblock=true;if(v.live)out.live={day:v.day,n:v.live};return out}
+function socialPack(v){const out={day:v.day,sent:v.sent,got:v.got,hearts:v.hearts,friends:v.friends,requests:v.requests,blocked:v.blocked,recent:v.recent,mail:v.mail,nextId:v.nextId,chat:v.chat};if(v.sys.length)out.sys=v.sys;if(v.xblock)out.xblock=true;if(v.post)out.post=v.post;if(v.live)out.live={day:v.day,n:v.live};return out}
 // A line in the System channel about something that happened to her (a victory, a summon, a craft...).
 function socialNote(s,text,now=Date.now()){const v=socialState(s,now);v.sys.push({text:String(text).replace(/[<>]/g,'').slice(0,120),t:now});v.sys=v.sys.slice(-20);s.social=socialPack(v)}
 // Event helpers: a letter with bag items into her mail (Blossom Vow ranking rewards), and intimacy from an event gift.
@@ -1170,7 +1173,7 @@ function validSocial(v){
   &&!!v.hearts&&typeof v.hearts==='object'&&Object.entries(v.hearts).every(([k,n])=>Object.hasOwn(socialById,k)&&int(n)&&n<=socialRules.hearts*socialRules.heartPoints)
   &&ids(v.friends)&&v.friends.length<=socialRules.friendsMax&&ids(v.requests)&&ids(v.blocked)&&ids(v.recent)&&int(v.nextId)
   &&Array.isArray(v.mail)&&v.mail.length<=socialRules.mailMax&&v.mail.every(m=>m&&int(m.id)&&m.id<v.nextId&&['mail','note'].includes(m.kind)&&[m.title,m.text,m.from].every(x=>typeof x==='string'&&x.length<=300)&&Number.isFinite(m.t)&&typeof m.read==='boolean'&&typeof m.claimed==='boolean'&&!!m.items&&Object.entries(m.items).every(([k,n])=>Object.hasOwn(bagItemById,k)&&int(n)&&n<=99))
-  &&(v.xblock===undefined||v.xblock===true)&&(v.sys===undefined||Array.isArray(v.sys)&&v.sys.length<=20&&v.sys.every(n=>n&&typeof n.text==='string'&&n.text.length<=120&&Number.isFinite(n.t)))&&Array.isArray(v.chat)&&v.chat.length<=socialRules.chatKeep&&v.chat.every(c=>c&&typeof c.ch==='string'&&c.ch.length<=20&&(c.from==='me'||Object.hasOwn(socialById,c.from))&&typeof c.text==='string'&&c.text.length<=(c.from==='me'?80:socialRules.liveMax)&&(c.live===undefined||c.live===true)&&Number.isFinite(c.t))
+  &&(v.xblock===undefined||v.xblock===true)&&(v.post===undefined||typeof v.post==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v.post))&&(v.sys===undefined||Array.isArray(v.sys)&&v.sys.length<=20&&v.sys.every(n=>n&&typeof n.text==='string'&&n.text.length<=120&&Number.isFinite(n.t)))&&Array.isArray(v.chat)&&v.chat.length<=socialRules.chatKeep&&v.chat.every(c=>c&&typeof c.ch==='string'&&c.ch.length<=20&&(c.from==='me'||Object.hasOwn(socialById,c.from))&&typeof c.text==='string'&&c.text.length<=(c.from==='me'?80:socialRules.liveMax)&&(c.live===undefined||c.live===true)&&Number.isFinite(c.t))
   &&(v.live===undefined||!!v.live&&typeof v.live.day==='string'&&Number.isInteger(v.live.n)&&v.live.n>=0&&v.live.n<=socialRules.liveDaily);
 }
 // ---- Guild ---------------------------------------------------------------------------------------------------------
