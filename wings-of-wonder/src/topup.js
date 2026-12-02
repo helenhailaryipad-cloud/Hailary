@@ -63,6 +63,7 @@ const Topup = {
     if (id === 'all') v.rebate = true;
     Topup.festRecord(s, p.eur, now, c.prisms || 0);
     if (typeof Patron !== 'undefined') Patron.addEur(s, p.eur);
+    if (typeof Grace !== 'undefined') out.grace = Grace.thank(s, p.eur, rng);
     return out;
   },
   allBought(s, now) { return Topup.caches.every(c => Topup.left(s, c.id, now) < 1); },
@@ -256,6 +257,7 @@ function showTopup() {
     body = `<div class="tp-fsub">${[['s', 'Single Top-up'], ['m', 'Multi-Day'], ['d', 'Daily Top-up'], ['mega', 'MegaPack'], ['fortune', 'Fortune'], ['double', 'Double Fortune'], ['meow', 'Top-up Meow'], ['kitten', 'Lucky Kitten'], ['wheel', 'Lucky Roulette']].map(([k, n]) => `<button class="${k === festTab ? 'on' : ''}" onclick="festTab='${k}';showTopup()">${denPlain}${n}</button>`).join('')}</div>
      <p class="tp-note">Rewards on top of every prism pack · ${festTab === 'd' ? 'resets' : 'ends'} in <b>${tpClock(ends)}</b>. Real-money payments are not connected yet, so progress stays at ${euro(0)} for now.</p><div class="tp-flist">${list}</div>`;
   }
+  if (topupTab === 'prisms' && typeof Grace !== 'undefined') body += `<button class="tp-grace" onclick="graceOpen('topup')">${denPlain}<img src="${artPath('grace-seal')}" alt=""><span><b>Every top-up brings Grace Sigils</b><small>A thank-you for each purchase: raise the seven emblems of Starlight Grace</small></span>${Grace.due(S) ? '<i class="gr-dot"></i>' : ''}<em>›</em></button>`;
   if (topupTab === 'prisms') body += `<div class="tp-swap"><h3>Spend Moon Pearls</h3><p>Swap pearls for tickets of the running rite, ${Rites.rite(Rites.period()).name}: ${pearlIcon()} ${fmt(Topup.pearlTicket)} = 1 ticket.</p><div class="tp-swaprow">${[1, 10, 50].map(n => `<button class="tp-buy" ${(S.pearls || 0) < n * Topup.pearlTicket ? 'disabled' : ''} onclick="topupSwap(${n})">${denPlain}${pearlIcon()}${fmt(n * Topup.pearlTicket)} → ${n}</button>`).join('')}</div></div>`;
   $('#main').innerHTML = `<section class="tp-room" data-tab="${topupTab}">
    <div class="tp-top"><button data-back aria-label="Back" onclick="go('home')">‹</button><div class="tp-ribbon">Prism Bazaar</div>
@@ -272,6 +274,7 @@ function topupAsk(id) {
   popup(`<div class="tp-pop"><h2>${id === 'all' ? 'Triple Treat · all three' : p.name || (p.prisms && id.startsWith('p') ? fmt(p.prisms) + ' prisms' : 'Weekly pack')}</h2>
    <div class="tp-ctiles">${tpTiles(c)}${(c.caches || (c.cache ? [c.cache] : [])).map(k => `<span class="tp-tile"><img src="${artPath('topup-cache-' + k)}" alt=""><b>1</b></span>`).join('')}</div>
    ${id === 'all' ? `<p>Plus the Grand Rebate:</p><div class="tp-ctiles">${tpTiles({ items: Topup.grandRebate.items })}</div>` : ''}
+   ${typeof Grace !== 'undefined' ? `<p class="tp-grace-line"><img src="${artPath('grace-seal')}" alt="">Thank-you gift: ${esc(Grace.promise(p.eur))} for Starlight Grace</p>` : ''}
    <p class="tp-small">Price ${euro(p.eur)}. Real-money payments are not connected in this prototype yet, so nothing is charged and nothing is given.</p></div>`);
   $('#modal').classList.add('bw-pop');
 }

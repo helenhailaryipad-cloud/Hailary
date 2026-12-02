@@ -2529,3 +2529,28 @@ the reference's "OldGods". Own names, art and wording; placeholders throughout.
   `scripts/build-titans-art.py`; chat preview: `titan-*`, `forge-titan*` in `STORE`.
 - Not built: rank rewards of the Forgotten Realm, Sunlit II / III titans' own art (they exist as qualities), the reference's
   "Divine Realm" event shop.
+
+## Starlight Grace (2026-12-02, built by a helper agent)
+User photos of the reference's "thank you for every top-up" constellation. Own name, art and wording: `src/grace.js` (rules
+`Grace`, UI below `GRACE_UI`, CSS "Starlight Grace" at the end of `stage.css`, prefix `.gr-`; in the chat build's bundle after
+titans.js), screen `grace`. Placeholders throughout.
+- Seven emblems around a winged star guardian: Faith (HP 4000(n+1), Base HP n+7 %), Valor (ATK 200(n+1), Base ATK n+7 %),
+  Insight (HP, Base ATK), Patience (ATK, Base HP), Resolve (DEF 200(n+1), Base DEF 2(n+7) %), Kindness (ARP, Base ARP
+  2(n+7) %), centre Radiance (DMG Bonus .3n+1.2, HP Bonus .5n+1.5, Crit DMG n+9 %). Level 0 = not active; a level costs one
+  sigil of the emblem's OWN kind (`up`); outer max 20, Radiance 10, Radiance L needs every outer at 2L-1 (`coreGate`).
+  "Base X %" = attackPercent / healthPercent / defensePercent and the new `penetrationPercent` (stats() multiplies ARP now).
+  All levels count through `Grace.bonus` in `stats()`.
+- Sigils ONLY from real-money purchases: `Topup.grant` (`out.grace`), `Rites.cashGrant` (`grace`), `sweepVipGrant`; by price
+  (`pay`): < EUR 5 one random outer, < 20 two, < 50 three + 25% a Radiance, 50+ four + one Radiance (`thank`, `promise`).
+  Payment is NOT connected, so sigils stay 0; `?debug=1` adds a "Test top-up" button (`graceDebugTopup(eur)`) and the
+  "Thank You!" result (`graceThankShow`). Price cards (Prism Bazaar, Secret Shop) name the thank-you gift.
+- Ways in: Bag tile `graceTile()` (gold star-seal on red, beside the wings) opens the light tooltip `graceTip()` (emblems with
+  their stats, Enhance); home Power Up row "Starlight Grace"; Prism Bazaar Prisms-tab line "Every top-up brings Grace Sigils".
+  Red dot = `Grace.due` (a sigil in hand can raise an emblem). `graceOpen(from,k)`, Back returns to bag / topup / home.
+- Room: the night-sky glade (constellation guardian, Reina by a campfire with her pets) with the seven emblems on ivory name
+  pills; the chosen one has a still glow ring (nothing pulses); light panel below: stats now -> next, sigil have / 1, Enhance /
+  Activate, reason in red; `resultShow` "Emblem Awakened!" / "Grace Rises!".
+- Optional save `S.grace {lv:{a..g:n}, it:{a..g:n}}` (`Grace.valid`; the Radiance gate is not re-checked there).
+- Art (image model): `art-source/grace/{bg,emblems,sigils,seal}.webp` -> `grace-bg` 1024 x 1536 q93, atlases `grace-emblems`
+  (4 x 2 of 320), `grace-sigils` (4 x 2 of 256, order of `Grace.list`), `grace-seal` 384 by `scripts/build-grace-art.py`;
+  chat preview: `grace-*` in `STORE`. Tests: `node scripts/test-grace.mjs` + a test.mjs PASS.

@@ -46,6 +46,7 @@ vm.runInContext(fs.readFileSync('src/petevo.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/wingup.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/relics.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/titans.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/grace.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/store.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/treasure.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/mustdo.js','utf8'),context);
@@ -845,6 +846,28 @@ vm.runInContext(`{
  thLapsPop();thRankPop();thRules();thBuyPop();
 }`,context);
 console.log('PASS: Treasure Hunt: home icon, room, rolls, Must-Do dice, validation and the mailed ranking.');
+vm.runInContext(`{
+ const G=Grace,g=WonderGear,now=Date.UTC(2026,11,2,12);S=defaults();
+ if(!valid(S)||G.due(S)||G.total(S))throw Error('A fresh save is valid, no sigils, no levels');
+ const s0=g.stats(S);const out=Topup.grant(S,'p7',()=>0,now);
+ if(!out||!out.grace||out.grace.a!==4||out.grace.g!==1||G.have(S,'a')!==4||!G.due(S))throw Error('A EUR 104.99 top-up pays 4 outer + 1 Radiance sigil');
+ const o1=Topup.grant(S,'p1',()=>.99,now);if(!o1.grace||o1.grace.f!==1)throw Error('A EUR 1.09 top-up pays one outer sigil');
+ if(!G.up(S,'a')||!G.up(S,'f')||G.level(S,'a')!==1)throw Error('Enhance with own sigils');
+ const s1=g.stats(S);if(!(s1.health>s0.health)||!(s1.penetration>s0.penetration))throw Error('Grace adds HP and ARP to stats()');
+ if(G.can(S,'g'))throw Error('Radiance waits for every outer emblem');
+ if(!valid(JSON.parse(JSON.stringify(S))))throw Error('Save with grace stays valid');
+ const X=JSON.parse(JSON.stringify(S));X.grace.lv.a=21;if(valid(X))throw Error('valid() checks grace levels');
+ const Y=JSON.parse(JSON.stringify(S));Y.grace.it={z:1};if(valid(Y))throw Error('valid() checks grace sigils');
+ if(!homePowers().some(([n])=>n==='Starlight Grace'))throw Error('Power Up row');
+ go('cityBag');if(!$('#main').innerHTML.includes('gr-bagtile'))throw Error('Bag tile');graceTip();if(!$('#modalBody').innerHTML.includes('Emblems active'))throw Error('Bag tooltip');$('#modal').close();
+ go('grace');let h=$('#main').innerHTML;if(screen!=='grace'||!h.includes('gr-room')||!h.includes('data-back')||(h.match(/class="gr-node/g)||[]).length!==7)throw Error('Grace room with seven emblems');
+ gracePick('g');if(!$('#main').innerHTML.includes('Radiance'))throw Error('Choose Radiance');
+ graceUp('a');if(G.level(S,'a')!==2)throw Error('graceUp');
+ go('topup');topupTab='prisms';render();if(!$('#main').innerHTML.includes('tp-grace'))throw Error('Prism Bazaar line');
+ const gs=G.total(S)+Object.values(S.grace.it).reduce((a,n)=>a+n,0),r=Rites.cashGrant(S,0,now);if(!r||!Object.keys(r.grace).length||Object.values(S.grace.it).reduce((a,n)=>a+n,0)+G.total(S)<=gs)throw Error('Secret Shop pack thanks too');
+ go('home');
+}`,context);
+console.log('PASS: Starlight Grace: top-ups pay sigils by price, emblems raise stats(), Radiance gate, Bag tile and tooltip, room, Power Up row, Prism Bazaar line, validation.');
 vm.runInContext(`{
  const L=Ladder;S=defaults();const t=Date.UTC(2026,10,28,12);L.roll(S,5000,t);const v=S.arena;
  if(v.base!==5000||v.pts!==1000||v.att!==5||L.rankOf(1000)<1000)throw Error('Arena starts at 1000 points with 5 challenges');
