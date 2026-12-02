@@ -1321,8 +1321,8 @@ function homePowers(){
   ['Pet Evolution',"petOpen('Evolve',PetEvo.first(S))",()=>typeof PetEvo!=='undefined'&&PetEvo.due(S)],
   ['Devour Spare Gear',"go('cityDevour')",()=>r.devourable(S).length>0],
   ['Guild Academy',"go('cityGuild')",()=>false],
-  ['Upgrade Frame',"fashionCategory='Avatar';go('fashion')",()=>false],
-  ['Upgrade Bubble',"fashionCategory='Bubble';go('fashion')",()=>false],
+  ['Upgrade Frame',"fashionOpen('Avatar')",()=>false],
+  ['Upgrade Bubble',"fashionOpen('Bubble')",()=>false],
   ['Companions',"go('cityCompanion')",()=>false],
  ].map(([n,a,f])=>[n,a,homeTry(f)]);
 }
