@@ -101,21 +101,21 @@ const Trail = {
   done(s, key, tier = 's', now = Date.now()) { const g = this.goal(tier, key), v = this.state(s, now); return !!g && (v.c[key] || 0) >= g; },
   hasPass() { return true; },
   // Pays a reward object into the save. rite tickets go to the running Star Rite.
-  pay(s, give) {
+  pay(s, give, now = Date.now()) {
     const out = {};
-    if (give.coins) { const v = s.trail || this.state(s); v.coins = (v.coins || 0) + give.coins; out.coins = give.coins; }
+    if (give.coins) { const v = s.trail || this.state(s, now); v.coins = (v.coins || 0) + give.coins; out.coins = give.coins; }
     if (give.gold) { s.gold = (s.gold || 0) + give.gold; out.gold = give.gold; }
     if (give.prisms) { s.scales = (s.scales || 0) + give.prisms; out.prisms = give.prisms; }
     if (give.pearls) { s.pearls = (s.pearls || 0) + give.pearls; out.pearls = give.pearls; }
-    if (give.voucher && typeof Rites !== 'undefined') { Rites.addVouchers(s, give.voucher); out.voucher = give.voucher; }
-    if (give.rite && typeof Rites !== 'undefined') { const v = Rites.state(s), id = Rites.rite(v.ev.period).id; v.t[id] = (v.t[id] || 0) + give.rite; out.rite = give.rite; out.riteId = id; }
+    if (give.voucher && typeof Rites !== 'undefined') { Rites.addVouchers(s, give.voucher, now); out.voucher = give.voucher; }
+    if (give.rite && typeof Rites !== 'undefined') { const v = Rites.state(s, now), id = Rites.rite(v.ev.period).id; v.t[id] = (v.t[id] || 0) + give.rite; out.rite = give.rite; out.riteId = id; }
     for (const [k, n] of Object.entries(give.items || {})) { s.bag ??= {}; s.bag[k] = (s.bag[k] || 0) + n; (out.items ??= {})[k] = n; }
     return out;
   },
   claim(s, key, tier, now = Date.now()) {
     const v = this.state(s, now), t = this.tiers.find(x => x.id === tier);
     if (!t || !this.done(s, key, tier, now) || v.got[tier].includes(key)) return null;
-    v.got[tier].push(key); const out = this.pay(s, t.give);
+    v.got[tier].push(key); const out = this.pay(s, t.give, now);
     if (t.give.exp) { v.exp += t.give.exp; out.exp = t.give.exp; }
     const dice = globalThis.Treasure?.earn?.(s, 'quest', now) || 0; if (dice) out.dice = dice; // Treasure Hunt: a die per claim (capped a day)
     return out;
@@ -123,7 +123,7 @@ const Trail = {
   claimAll(s, tier, now = Date.now()) { const all = []; for (const [key] of this.list(tier)) { const r = this.claim(s, key, tier, now); if (r) all.push(r); } return all; },
   readyIn(s, tier, now = Date.now()) { const v = this.state(s, now); return this.list(tier).filter(([key]) => this.done(s, key, tier, now) && !v.got[tier].includes(key)).length; },
   ready(s, now = Date.now()) { const v = this.state(s, now); return this.tiers.reduce((n, t) => n + this.readyIn(s, t.id, now), 0) + this.track.filter((m, i) => v.exp >= m[0] && !v.ms.includes(i)).length; },
-  milestone(s, i, now = Date.now()) { const v = this.state(s, now), m = this.track[i]; if (!m || v.exp < m[0] || v.ms.includes(i)) return null; v.ms.push(i); return this.pay(s, m[1]); },
+  milestone(s, i, now = Date.now()) { const v = this.state(s, now), m = this.track[i]; if (!m || v.exp < m[0] || v.ms.includes(i)) return null; v.ms.push(i); return this.pay(s, m[1], now); },
   valid(v) {
     if (v === undefined) return true;
     const int = n => Number.isSafeInteger(n) && n >= 0 && n <= 1e12, keys = this.kinds.map(q => q[0]), obj = o => !!o && typeof o === 'object' && !Array.isArray(o);
