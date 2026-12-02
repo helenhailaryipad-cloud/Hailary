@@ -1207,6 +1207,9 @@ of d0-d3 say what the paintings show (Grove Dragonling, Ember Drake, Moon Dragon
   common talents are green enamel, the Top talents red: `build-pet-talents.py` recolours each tile's enamel by hue
   (`enamel()`, tiers read from `petTalents` in `gear-data.js`). The kind is a corner chip like the reference
   (`talentIcon` adds `.tal-atk` orange sword / `.tal-def` green shield, CSS at the end of `stage.css`).
+- Light look (2026-12-02, visual rule): every page, sub-mode, the bottom bar and the room's pop-ups are light (sky-blue to
+  ivory, gold ribbon, ivory panels / chips, dark text); CSS only, block "Pets room, light look" at the end of `stage.css`
+  (scoped `body[data-screen=cityPet]`); pet cards, odds tiles and evolution auras keep their colours.
 
 ## Back buttons (2026-11-20)
 User circled a tiny "‹" in a corner: "check all back buttons everywhere, draw them clearer, not so small, with a special
