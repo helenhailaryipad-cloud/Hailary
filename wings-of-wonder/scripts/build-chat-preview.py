@@ -27,7 +27,7 @@ PACKS = {'gear': re.compile(r'^assets/generated/(?:gear-|weapon-style-|fit-contr
          'icons': re.compile(r'^assets/generated/(?:fit-icon-|atelier-icon-|mount-icon-|fashion-cards\.|fashion-bows\.)'), 'wings': re.compile(r'^assets/generated/fashion-wing-'), 'rites': re.compile(r'^assets/generated/comp-(?:rites-|secret-|trail-)'), 'garden': re.compile(r'^assets/generated/garden-'), 'realms': re.compile(r'^assets/generated/(?:realm-|topup-|patron-|arena-|mustdo-(?!bag-))'), 'comp': re.compile(r'^assets/generated/(?:comp-|explore-marker-)'),
          'male': re.compile(r'^assets/generated/(?:male|pal)-(?:look|face)-'), 'minis': re.compile(r'^assets/generated/(?:trek-pickup-|pairs-tile-|pairs-sprout\.|pairs-lobby\.|cascade-fx\.|cascade-pad\.|cascade-cover\.|td-|burrow-|talent-|wishwell-|blessings-|scene-ranking\.|tool-|drawer-|title-|challenge-|vow-couple-)'),
          'hairs': re.compile(r'^assets/generated/(?:fit-control-(?:mount)?hair-|mage-look-|mage-face-|rogue-look-|rogue-face-|summ-look-|summ-face-)'),
-         'small': re.compile(r'^assets/generated/(?:forge-|hud-(?!bag\.|isle-skyship\.)|left-(?!fold\.|explore\.)|hair-style-|party-|cloud-sky-|cloud-(?:galewing|embercrest|moonveil|thornhart)-)')}
+         'small': re.compile(r'^assets/generated/(?:forge-|relic-|hud-(?!bag\.|isle-skyship\.)|left-(?!fold\.|explore\.)|hair-style-|party-|cloud-sky-|cloud-(?:galewing|embercrest|moonveil|thornhart)-)')}
 packed = {k: {} for k in PACKS}
 # Asset store (2026-11-30): art too big for the version's 256 MiB lives in the artifact's own asset store (1 GiB). The
 # Supreme looks of the painted classes (look / face / fight and rider atlases from number 100) go there. chat-assets.json
@@ -148,7 +148,7 @@ BUNDLES = {
                      'exp-dungeon.js', 'world.js', 'arena.js', 'game-polish.js', 'minigame-engine.js'],
   'bundle-events.js': ['jungle.js', 'pairs.js', 'cascade.js', 'party.js', 'burrow.js', 'talents.js', 'siege.js', 'vow.js', 'rites.js',
                        'wishwell.js', 'checkin.js', 'titles.js', 'forge.js', 'patron.js', 'challenge.js', 'garden.js', 'realms.js',
-                       'materials.js', 'ladder.js', 'brawl.js', 'guildquests.js', 'guildwar.js', 'guildauction.js', 'tierup.js', 'cloudhunt.js', 'petevo.js', 'wingup.js', 'topup.js'],
+                       'materials.js', 'ladder.js', 'brawl.js', 'guildquests.js', 'guildwar.js', 'guildauction.js', 'tierup.js', 'cloudhunt.js', 'petevo.js', 'wingup.js', 'relics.js', 'topup.js'],
   'bundle-app.js': ['trail.js', 'mustdo.js', 'heroes.js', 'crownfall.js', 'wardrobe-engine.js', 'app.js'],
 }
 for out_name, names in BUNDLES.items():
