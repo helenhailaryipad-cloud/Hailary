@@ -78,7 +78,8 @@ const MustDo = {
     v.got.push(k); const g = t[1];
     if (g.gold) s.gold = (s.gold || 0) + g.gold; if (g.prisms) s.scales = (s.scales || 0) + g.prisms;
     for (const [id, n] of Object.entries(g.items || {})) WonderGear.bagAdd(s, id, n);
-    return g;
+    const dice = globalThis.Treasure?.earn?.(s, 'must', now, k) || 0; // Treasure Hunt: Compass Dice from the 120 / 300 chests
+    return dice ? { ...g, dice } : g;
   },
   due(s, lv, now) { const p = this.points(s, lv, now), v = this.state(s, now); return this.track.some((t, k) => p >= t[0] && !v.got.includes(k)) || this.bagDue(s, lv, now) || this.timedDue(s, now); },
 
@@ -302,7 +303,7 @@ function mustClaim(k) {
   save(); showMustDo();
   resultShow({ win: true, title: 'Activeness ' + t[0], kicker: 'Daily Must-Do', stars: null, body: `<div class="bag-gains">${mustGains(g)}</div>`, buttons: [['OK', 'gold', 'resultClose()']] });
 }
-function mustGains(g) { return (g.gold ? bagGain({ kind: 'gold', n: g.gold }) : '') + (g.prisms ? `<span class="bag-gain" style="--rarity:#a35ee8">${uiIcon('crystals')}<b>+${g.prisms}</b><small>Prisms</small></span>` : '') + (g.pearls ? `<span class="bag-gain" style="--rarity:#5aa8e8">${typeof pearlIcon === 'function' ? pearlIcon() : ''}<b>+${fmt(g.pearls)}</b><small>Moon Pearls</small></span>` : '') + Object.entries(g.items || {}).map(([id, n]) => bagGain({ kind: 'item', id, n })).join(''); }
+function mustGains(g) { return (g.gold ? bagGain({ kind: 'gold', n: g.gold }) : '') + (g.prisms ? `<span class="bag-gain" style="--rarity:#a35ee8">${uiIcon('crystals')}<b>+${g.prisms}</b><small>Prisms</small></span>` : '') + (g.pearls ? `<span class="bag-gain" style="--rarity:#5aa8e8">${typeof pearlIcon === 'function' ? pearlIcon() : ''}<b>+${fmt(g.pearls)}</b><small>Moon Pearls</small></span>` : '') + Object.entries(g.items || {}).map(([id, n]) => bagGain({ kind: 'item', id, n })).join('') + (g.dice && typeof thIcon === 'function' ? `<span class="bag-gain" style="--rarity:#2fb6b0">${thIcon('dice', 'bag-ico')}<b>+${g.dice}</b><small>Compass Dice</small></span>` : ''); }
 function mustChestPop(k) { const t = MustDo.track[k]; popup(`<div class="md-pop"><h2>Activeness ${t[0]}</h2><p>Reach ${t[0]} Activeness today to open this chest. Resets at 00:00 UTC.</p><div class="bag-gains">${mustGains(t[1])}</div></div>`); }
 // Auto Sweep page.
 function mustSweep(back, wallet) {
