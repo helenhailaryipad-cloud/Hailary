@@ -244,6 +244,8 @@ global `#main button` rules set position, borders and `::before`.
   (`drawMergeFx`), an elastic pop of the new egg (`b.pop`) with a glow, a bouncing gold "+points" / "CHAIN ×n" label and
   a small shake (`g.shake`). The global Menu pill is hidden on gameShell games (they have "Mini Games"), it covered
   the title.
+- Dragon Merge light look (2026-12-02, CSS "Dragon Merge, light look"): sky-blue to ivory page, ivory score plaques and
+  control dock, light lilac Help / Pause / Collect / Breeze (gold Drop egg kept); the painted nest and board are unchanged.
 - Covers (user: "you drew a character from someone else's game - never draw characters from other games"; covers must
   not be over-processed): Jungle Trek cover = OUR Reina (image-model edit with `art-source/leaflight/master.png` as the
   reference: lavender braid, green-gold dress over green leggings, blue-gold bow), a dragon and barrels; Crystal
@@ -314,6 +316,17 @@ User (screenshot of the rankings: "too much of the wrong stuff"): `rankings()` i
 hero" button and no prototype notes. Back (home), title, four category tabs (Power, Dungeons, Castle, Merge), a podium
 for the top three, the rest as a scrolling list, her own place pinned at the bottom (not repeated in the list). The 5 s
 live refresh redraws quietly (`rankings(true)`) and keeps the scroll position. `publishProfile` still exists (Journal).
+Light look (2026-12-02, CSS "Hall of Wonders, light look"): ranking painting under a sky-blue to ivory veil, ivory tabs
+(gold when chosen), light podium steps, an ivory board with dark rows, her pinned row warm gold.
+
+## Old v301 pages, light look (2026-12-02)
+CSS blocks at the end of `stage.css`, scoped by `body[data-screen=...]`; no markup changes.
+- More menu (`more`): shared chrome of More / Quests / Journal / Wishes: ivory Menu pill, dark-gold title, light sub-tab
+  strip and bottom nav (gold current), ivory buttons (primary gold), the old generic dialogs (also from Dragon Merge and
+  the Totem Arena) as ivory cards with light reward chips; More tiles keep their paintings in a light frame.
+- Quest Journal (`quests`), Journal (`settings`), Wishes (`wish`): ivory cards with dark text, light progress bars,
+  leaderboard / milestone rows light (her row gold, received milestones green), white name field.
+- Totem Arena (`isleArena`): ivory rules / status plate, ivory totem labels and health bars, ivory fighter tags (hers gold).
 
 ## Home icons: "!" only when something is due (2026-11-25)
 User: "all icons clean, no exclamation marks; the mark only when there is something to upgrade". The fixed set
