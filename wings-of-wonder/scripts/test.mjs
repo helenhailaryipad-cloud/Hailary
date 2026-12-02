@@ -45,6 +45,7 @@ vm.runInContext(fs.readFileSync('src/cloudhunt.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/petevo.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/wingup.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/relics.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/treasure.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/mustdo.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/topup.js','utf8'),context);
 vm.runInContext(`{const r=WonderGear,G=defaults();r.bagAdd(G,'gearbox',1);const out=r.useBagItem(G,'gearbox',1,()=>.5),g=out.gains.find(x=>x.kind==='gear'),e=r.state(G).items.find(x=>x.uid===g.uid);if(r.gearRank(e)!==2)throw Error('Crate gives Orange');}`,context);
@@ -713,6 +714,21 @@ vm.runInContext(`{
  go('fashion');reinaAtelier();if(!$('#main').innerHTML.includes('fx-relics'))throw Error('Fashion bottom bar has Relics');
 }`,context);
 console.log('PASS: Relics unlock with dust, star up to 5, collection bonuses at 4 / 8 / 12, stats in stats(), chests and shops pay dust.');
+vm.runInContext(`{
+ const T=Treasure,now=Date.now();S=defaults();
+ if(!valid(S)||!cityDue('treasure'))throw Error('A fresh save is valid and the free dice light the home icon');
+ if(!cityGroups[0].some(i=>i[0]==='treasure'&&i[1]==='Treasure Hunt'&&i[2]==='treasure'))throw Error('Home promo Treasure Hunt opens the screen');
+ go('treasure');const h=$('#main').innerHTML;if(screen!=='treasure'||!h.includes('th-room')||!h.includes('data-back')||(h.match(/class="th-tile /g)||[]).length!==30)throw Error('Treasure room with thirty tiles');
+ const r=T.roll(S,now,()=>0);if(r.err||S.treasure.pos!==1||!valid(JSON.parse(JSON.stringify(S))))throw Error('A roll keeps the save valid');
+ T.roll(S,now,()=>0);T.roll(S,now,()=>0);if(cityDue('treasure'))throw Error('No "!" once the free dice are used');
+ const d0=S.treasure.dice;MustDo.state(S);const pts=MustDo.points;MustDo.points=()=>999;const g=MustDo.claim(S,1,level());MustDo.points=pts;
+ if(!g||g.dice!==1||S.treasure.dice!==d0+1||MustDo.track[1][1].dice)throw Error('Must-Do 120 chest gives a Compass Die');
+ const X=JSON.parse(JSON.stringify(S));X.treasure.pos=31;if(valid(X))throw Error('valid() checks treasure');
+ S.treasure.laps=3;S.treasure.lapAt=now;const p=S.treasure.period;S.treasure.period=p-1;const m0=WonderGear.socialState(S).mail.length;treasureState();
+ if(S.treasure.period!==p||S.treasure.laps!==0||WonderGear.socialState(S).mail.length!==m0+1||S.treasure.due)throw Error('A finished hunt mails its ranking reward once');
+ thLapsPop();thRankPop();thRules();thBuyPop();
+}`,context);
+console.log('PASS: Treasure Hunt: home icon, room, rolls, Must-Do dice, validation and the mailed ranking.');
 vm.runInContext(`{
  const L=Ladder;S=defaults();const t=Date.UTC(2026,10,28,12);L.roll(S,5000,t);const v=S.arena;
  if(v.base!==5000||v.pts!==1000||v.att!==5||L.rankOf(1000)<1000)throw Error('Arena starts at 1000 points with 5 challenges');

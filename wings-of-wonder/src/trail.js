@@ -117,6 +117,7 @@ const Trail = {
     if (!t || !this.done(s, key, tier, now) || v.got[tier].includes(key)) return null;
     v.got[tier].push(key); const out = this.pay(s, t.give);
     if (t.give.exp) { v.exp += t.give.exp; out.exp = t.give.exp; }
+    const dice = globalThis.Treasure?.earn?.(s, 'quest', now) || 0; if (dice) out.dice = dice; // Treasure Hunt: a die per claim (capped a day)
     return out;
   },
   claimAll(s, tier, now = Date.now()) { const all = []; for (const [key] of this.list(tier)) { const r = this.claim(s, key, tier, now); if (r) all.push(r); } return all; },
@@ -191,6 +192,7 @@ function trailGive(out) {
   if (out.gold) bits.push(`<span class="tq-r">${uiIcon('gold')}<small>${fmt(out.gold)}</small></span>`);
   if (out.pearls && typeof pearlIcon === 'function') bits.push(`<span class="tq-r">${pearlIcon()}<small>${fmt(out.pearls)}</small></span>`);
   for (const [k, n] of Object.entries(out.items || {})) bits.push(`<span class="tq-r">${typeof bagIcon === 'function' ? bagIcon(k) : k}<small>${n}</small></span>`);
+  if (out.dice && typeof thIcon === 'function') bits.push(`<span class="tq-r" title="Compass Dice (Treasure Hunt)">${thIcon('dice')}<small>${out.dice}</small></span>`);
   return bits.join('');
 }
 function cityTrail() {

@@ -33,7 +33,7 @@ packed = {k: {} for k in PACKS}
 # Supreme looks of the painted classes (look / face / fight and rider atlases from number 100) go there. chat-assets.json
 # (next to chat-published.json) maps each path to the sha256 and /_blob/ url of its upload; anything new or changed is
 # listed in assets-todo.json for upload (Artifact publish with asset: true), then recorded there and the build re-run.
-STORE = re.compile(r'^assets/generated/(?:(?:male|mage|rogue|summ|pal)-(?:(?:look|face)-sup[a-z]+|(?:fights|riders)-1\d\d)|brawl-[a-z]+|hunt-[a-z]+|gquest-[a-z]+|gwar-[a-z]+|mustdo-bag-\d|relic-[a-z0-9]+)\.webp$')
+STORE = re.compile(r'^assets/generated/(?:(?:male|mage|rogue|summ|pal)-(?:(?:look|face)-sup[a-z]+|(?:fights|riders)-1\d\d)|brawl-[a-z]+|hunt-[a-z]+|gquest-[a-z]+|gwar-[a-z]+|mustdo-bag-\d|relic-[a-z0-9]+|treasure-[a-z]+)\.webp$')
 ASSETS = out.parent / "chat-assets.json"
 stored = json.loads(ASSETS.read_text()) if ASSETS.exists() else {}
 store_map, store_todo = {}, []
@@ -148,7 +148,7 @@ BUNDLES = {
                      'exp-dungeon.js', 'world.js', 'arena.js', 'game-polish.js', 'minigame-engine.js'],
   'bundle-events.js': ['jungle.js', 'pairs.js', 'cascade.js', 'party.js', 'burrow.js', 'talents.js', 'siege.js', 'vow.js', 'rites.js',
                        'wishwell.js', 'checkin.js', 'titles.js', 'forge.js', 'patron.js', 'challenge.js', 'garden.js', 'realms.js',
-                       'materials.js', 'ladder.js', 'brawl.js', 'guildquests.js', 'guildwar.js', 'guildauction.js', 'guildvault.js', 'tierup.js', 'cloudhunt.js', 'petevo.js', 'wingup.js', 'relics.js', 'topup.js'],
+                       'materials.js', 'ladder.js', 'brawl.js', 'guildquests.js', 'guildwar.js', 'guildauction.js', 'guildvault.js', 'tierup.js', 'cloudhunt.js', 'petevo.js', 'wingup.js', 'relics.js', 'treasure.js', 'topup.js'],
   'bundle-app.js': ['trail.js', 'mustdo.js', 'heroes.js', 'crownfall.js', 'wardrobe-engine.js', 'app.js'],
 }
 for out_name, names in BUNDLES.items():
