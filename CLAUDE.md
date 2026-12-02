@@ -2474,3 +2474,45 @@ after relics.js). A board-game event on the painted Sunstone Isle. Placeholders 
 - Art (image model): `art-source/treasure/map.webp` (island, no trail painted) and `icon-*.webp` -> `treasure-map` 1024 x 1536 q93
   and atlas `treasure-icons` 4 x 3 of 256 px (`TH_ICONS` order; CSS var `--th-icons` set by `thIcon`) by
   `scripts/build-treasure-art.py`; chat preview: `treasure-*` in `STORE`. Tests: `node scripts/test-treasure.mjs` + a test.mjs PASS.
+
+## Ancient Titans (2026-12-02, built by a helper agent)
+The drawer item "OldGods" (no screen before) is "Titans": screen `titans` (`src/titans.js`: rules `Titans`, UI below `TITANS_UI`,
+CSS "Ancient Titans" at the end of `stage.css`, prefix `.ti-`; in the chat build's bundle after relics.js). User sent ~70 photos of
+the reference's "OldGods". Own names, art and wording; placeholders throughout.
+- 25 titans (`list`: Mossback ... Aurelion; from No. 13 "Elder Titans", gold cards), each with its own 5 x 8 stone tablet (`masks`
+  full / c1 / c4 / cols, `tints`), a carving made from its painting and an awakening mix `need` [[quality, at least n]] (higher
+  qualities count). Rune stones = kind (8 stats: Blade ATK, Heart HP, Claw ARP, Aegis DEF, Eye Hit, Wing Dodge, Storm / Leaf Elem
+  ATK / DEF) + quality (12: White .. Pink, Moonlit I-III, Sunlit I-III) + tier T1-T3 + level + shape. Each kind has ONE 8-cell
+  form (`forms`, two growth orders); better qualities trim it (`sizes`: Orange 7, Red 6, Pink 5 ... Sunlit III 1-2), so a better
+  stone takes less room. `scripts/test-titans.mjs` proves every mix fits its tablet.
+- Shrine: tap a bag stone, Rotate, tap a cell (refuses overlap / blocked / outside); tap a placed stone = item card (Base Stats,
+  Perfect Stat lines from Orange, shape on a 5 x 5 grid). Summon (mix met + a free slot) saves the layout; Restore (summoned only,
+  Notice with "No more tips during this login") puts that layout back; Quick Unequip on a summoned titan asks, then cancels it.
+  A summoned titan keeps its slot while stones move but assists only while the mix is met. Slots: 1 free, 2 = hero Lv. 60 + 3
+  Titan Summon Cards, 3 = Lv. 150 + 6 (`slotLv`, `slotCards`, bag item `titanCard`, Forgotten Realm drop 20% / 8%).
+- Summoned titans give base stats (ATK +10% a titan, HP 30x) + their stones, x (1 + Titan's Chorus % of all summoned + Perfect
+  Stat "all titans" %), plus two own passives each (`Titans.bonus` in `stats()`).
+- Enhancement (reference curves): EXP `needExp` (Lv10 932, Lv35 ~2490), stat curve `curve` shared by kinds, x quality `mul`;
+  level cap T1 20 / T2 30 / T3 60 (`lvCap`), Tier-up (Titan Dust) keeps the level. Enhance = to the next level, Quick Enhance
+  = as far as Rune Essence goes; "Enhanced" banner + "Power +N" flash. Rune Essence (`S.titans.ch`) IS the Enhancement EXP.
+- Smelt pop-up (bag stones only): filter pill "<Quality> or below" / Clear selection, Automatic Smelt (up to Orange, `au`: new
+  stones of that quality turn into essence as they drop), 5-column grid with ticks, "Smelt to get <owned> + N"; value
+  `smeltExp` White 50 ... Red 1000 x tier + all EXP spent. A full bag (240) smelts new stones too.
+- Synthesize: quality list with T1-T3, rune circle, 10 places (the needed ones open), Add / Synthesize at 100%: Blue..Pink from 3
+  of the quality below (any kinds, same tier; Pink + 50 Rose Shards), Moonlit / Sunlit steps from 2 + 50 shards; input EXP back.
+- Tomb Searching: painted map (`titan-tomb`), six rooms by Exploration level (best quality per room), the hero's face walks there;
+  3 free torches a UTC day + 5 for 30 prisms; Tomb Chamber = a Tomb Key (bag `titanKey`), two stones Purple+; Auto Explore,
+  Skip; Dust Shop (Titan Dust from searches: stones, essence, Rose Shards, a key; daily limits).
+- Forgotten Realm (reference "LostRealm"): `.rl-v2` hall, 3 Fallen Titans + 3 Rune Wraiths (existing guardian paintings), open
+  Tue / Thu / Sat 20:45-21:25 UTC, 2 entries a window, pays stones, essence, Rose Shards, cards; damage ranking vs 24 AI
+  (display only, no rank payout yet). Also in every hall's mode strip (`rlStrip`, tag "Titan Runes").
+- Guardians: Tomb Key 5%, Sealed Rune Casket 4% (`bossRare`; casket = one Purple / Orange / Red stone, gain kind 'titan').
+  Ways in: drawer "Titans", Power Up row "Ancient Titans" (`Titans.due`), bag item cards. Red dots: summon ready, slot
+  unlockable, torches left, realm entries.
+- Optional save `S.titans {n, p[{i,k,q,t,l,x,s}], g{tid:[[id,x,y,r]]}, on[], lay{}, sl, au, ch, dust, rs, tx, tb, fr}`
+  (`Titans.valid`: shapes belong to their kind, placements inside the mask without overlap, levels within the tier cap).
+- Art (image model): `art-source/titans/` -> `titan-<id>` 1024 x 1536, `titan-carve-<id>`, atlases `titan-pieces` (8 x 12, gem
+  hue per quality), `titan-passives`, `titan-tools`, `titan-items`, `titan-tomb`, `forge-titanKey/Seal/Card` by
+  `scripts/build-titans-art.py`; chat preview: `titan-*`, `forge-titan*` in `STORE`.
+- Not built: rank rewards of the Forgotten Realm, Sunlit II / III titans' own art (they exist as qualities), the reference's
+  "Divine Realm" event shop.
