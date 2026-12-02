@@ -271,7 +271,7 @@ function bagCard(icon,hue,name,type,have,text,buttons=''){
 function bagOpen(key){
  const r=WonderGear,id=key.slice(2),gold=(label,action)=>'<button class="den-gold" onclick="'+action+'">'+denPlain+label+'</button>';
  if(key[0]==='i'){const i=r.bagItemById[id],n=r.bagCount(S,id);if(!i||!n)return;const many=Math.min(n,bagUseMany);
-  bagCard(bagIcon(id),bagHue(i.rarity),i.name,i.kind,n,i.text,i.comp?gold('Companion',"$('#modal').close();companionKey='"+i.comp+"';go('cityCompanion')"):i.wing?gold('Ascend',"$('#modal').close();wingUpOpen()"):i.relic?(i.mat?'':gold('Use',"bagUse('"+id+"',1)")+(many>1?gold('Use '+many,"bagUse('"+id+"',"+many+")"):''))+gold('Relics',"$('#modal').close();relicsOpen('bag')"):i.pet?gold('Pets',"$('#modal').close();petOpen('"+(id==='badgeOre'?'Badge':/^(spiritEmber|mythPlume)$/.test(id)?'Evolve':'Formation')+"')"):id==='ascendShard'?gold('Tier-up',"$('#modal').close();tierUpGo()"):i.mat?gold('Forge',"$('#modal').close();forgeGo('"+(/^(awakenCore|evoOre|enchantScroll|divineSpark)$/.test(id)?'Awaken':'Set')+"','"+({awakenCore:'Awaken',evoOre:'Gear Evolution',enchantScroll:'Enchant',divineSpark:'Deify'}[id]||'Aurora Set')+"')"):gold('Use',"bagUse('"+id+"',1)")+(many>1?gold('Use '+many,"bagUse('"+id+"',"+many+")"):''))}
+  bagCard(bagIcon(id),bagHue(i.rarity),i.name,i.kind,n,i.text,i.comp?gold('Companion',"$('#modal').close();companionKey='"+i.comp+"';go('cityCompanion')"):i.wing?gold('Ascend',"$('#modal').close();wingUpOpen()"):i.titan?(i.mat?'':gold('Use',"bagUse('"+id+"',1)")+(many>1?gold('Use '+many,"bagUse('"+id+"',"+many+")"):''))+gold('Titans',"$('#modal').close();titanOpen('"+(i.titan==='tomb'?'tomb':i.titan==='slot'?'realm':'shrine')+"','bag')"):i.relic?(i.mat?'':gold('Use',"bagUse('"+id+"',1)")+(many>1?gold('Use '+many,"bagUse('"+id+"',"+many+")"):''))+gold('Relics',"$('#modal').close();relicsOpen('bag')"):i.pet?gold('Pets',"$('#modal').close();petOpen('"+(id==='badgeOre'?'Badge':/^(spiritEmber|mythPlume)$/.test(id)?'Evolve':'Formation')+"')"):id==='ascendShard'?gold('Tier-up',"$('#modal').close();tierUpGo()"):i.mat?gold('Forge',"$('#modal').close();forgeGo('"+(/^(awakenCore|evoOre|enchantScroll|divineSpark)$/.test(id)?'Awaken':'Set')+"','"+({awakenCore:'Awaken',evoOre:'Gear Evolution',enchantScroll:'Enchant',divineSpark:'Deify'}[id]||'Aurora Set')+"')"):gold('Use',"bagUse('"+id+"',1)")+(many>1?gold('Use '+many,"bagUse('"+id+"',"+many+")"):''))}
  else if(key[0]==='m'){const m=r.materialDefs.find(m=>m.id===id);if(m)bagCard(equipmentIcon(m.icon),m.color,m.name,'Material',r.state(S).materials[id],bagNotes[id])}
  else if(key==='t:seals')bagCard(denIcon('misc',0,4,1),bagHue('p'),'Talent Seal','Pet material',r.talentState(S).seals,'Pays for learning pet talents and for scrolls in the Talent Shop. Dungeon guardians and Jungle Trek chests give seals.',gold('Pet Talent',"$('#modal').close();go('cityPet');talentGo(0)"));
  else if(key==='t:books')bagCard(denIcon('misc',1,4,1),bagHue('o'),'Prophecy Book','Pet material',r.talentState(S).books,'Shows which talent Learn would inscribe before you decide to keep it.',gold('Pet Talent',"$('#modal').close();go('cityPet');talentGo(0)"));
@@ -289,6 +289,7 @@ function bagGain(g){
  if(g.kind==='material'){const m=r.materialDefs.find(m=>m.id===g.id);return cell(equipmentIcon(m.icon),g.n,m.name,m.color)}
  if(g.kind==='item'){const i=r.bagItemById[g.id];return cell(bagIcon(g.id),g.n,i.name,bagHue(i.rarity))}
  if(g.kind==='gear'){const t=r.catalog[g.template];return cell(gearArt(t),0,'T'+t.tier+' '+t.name,t.color)}
+ if(g.kind==='titan'){const Q=Titans.quals[g.q];return cell('<i class="ti-ico bag-ico" style="background-image:url(\''+artPath('titan-pieces')+'\');background-position:'+(g.k/7*100)+'% '+(g.q/11*100)+'%"></i>',g.sm||0,g.sm?'Smelted → Rune Essence':Q.name+' '+Titans.kinds[g.k].name+' Rune',bagHue(g.q>=4?'r':g.q>=3?'o':g.q>=2?'p':'b'))}
  if(g.kind==='relic'){const x=Relics.get(g.id);return cell('<img class="bag-ico bag-art" src="'+artPath('relic-'+g.id)+'" alt="">',g.dust||0,x.name+(g.dust?' ★5 → dust':g.fresh?' (new)':' ★'+g.star),bagHue(x.rar==='ur'?'r':x.rar==='ssr'?'o':'p'))}
  if(g.kind==='pet'){const p=r.familiars.find(p=>p.id===g.id);return cell('<img src="'+petPicture(p)+'" alt="">',0,p.name+(g.spare?' (copy)':''),bagHue('o'))}
  return '';
@@ -303,7 +304,7 @@ function bagSortOpen(){
   const ids=r.bagItems.filter(i=>(BAG_OPEN_KINDS.includes(i.kind)||BAG_OPEN_IDS.includes(i.id))&&r.bagCount(S,i.id)>0).map(i=>i.id);
   if(!ids.length)break;
   for(const id of ids){const n=r.bagCount(S,id),res=r.useBagItem(S,id,n);if(!res.ok)continue;opened+=res.used||n;
-   for(const g of res.gains){if(g.kind==='gear'||g.kind==='pet'||g.kind==='relic'){gear.push(g);continue}const k=g.kind+':'+(g.id||'');const m=merged.get(k);if(m)m.n=(m.n||0)+(g.n||0);else merged.set(k,{...g})}}
+   for(const g of res.gains){if(g.kind==='gear'||g.kind==='pet'||g.kind==='relic'||g.kind==='titan'){gear.push(g);continue}const k=g.kind+':'+(g.id||'');const m=merged.get(k);if(m)m.n=(m.n||0)+(g.n||0);else merged.set(k,{...g})}}
  }
  cityBagOrder='power';
  if(!opened){cityBag();toast('Sorted by rarity · no chests to open');return}
