@@ -62,7 +62,9 @@ const Rites = {
     const v = this.state(s, now), p = this.cashPacks[i], rite = this.rite(v.ev.period);
     if (!p || (v.ev.cash || []).includes(i)) return null;
     v.ev.cash = [...(v.ev.cash || []), i]; s.scales = (s.scales || 0) + p.prisms; v.t[rite.id] = (v.t[rite.id] || 0) + p.tickets;
-    this.givePet(s, this.featuredPet(v.ev.period), p.pet); return { prisms: p.prisms, tickets: p.tickets, pet: p.pet, rite };
+    this.givePet(s, this.featuredPet(v.ev.period), p.pet);
+    const grace = typeof Grace !== 'undefined' ? Grace.thank(s, p.eur) : {};
+    return { prisms: p.prisms, tickets: p.tickets, pet: p.pet, rite, grace };
   },
   dust: { ultra: 1000, wings: 300, aura: 100, orb: 20, pull: 40, orbBuy: 300 },
   welcome: 1000,
@@ -337,6 +339,7 @@ function riteSecret() {
 function riteCash(i) {
   const p = Rites.cashPacks[i], rite = Rites.rite(Rites.period()), pet = WonderGear.familiars.find(f => f.id === Rites.featuredPet(Rites.period()));
   popup(`<div class="rt-pop"><h2>Prism Pack · €${p.eur.toFixed(2)}</h2><p>${uiIcon('crystals')}<b>${fmt(p.prisms)}</b> prisms, with a bonus of ${riteTicket(rite)}<b>${fmt(p.tickets)}</b> ${rite.ticket}s and <b>${p.pet}</b> ${esc(pet.name)} copies (the first one unlocks the pet).</p>
+   ${typeof Grace !== 'undefined' ? `<p class="tp-grace-line"><img src="${artPath('grace-seal')}" alt="">Thank-you gift: ${esc(Grace.promise(p.eur))} for Starlight Grace</p>` : ''}
    <p class="rt-small">Real-money payments are not connected in this prototype yet. Prisms can still buy every ticket pack below.</p></div>`);
 }
 function showRites() {
