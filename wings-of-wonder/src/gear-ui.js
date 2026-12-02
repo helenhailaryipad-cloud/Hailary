@@ -507,7 +507,7 @@ function summonLeave(){if(summonPage==='Shop')summonGo('Advanced');else go('home
 // The result window. Cards turn up one after another unless Skip is ticked.
 function summonShow(title,results,note=''){
  const cards=results.map((x,i)=>'<span class="sum-card'+(x.feat?' sum-feat':'')+'" style="animation-delay:'+(i*.13).toFixed(2)+'s">'+petCard(x.id,'',(x.feat?'★ ':'')+(x.isNew?'New!':x.shards?'+'+x.shards+' shards':x.spare?'+1 copy':'New!'))+'</span>').join('');
- popup('<div class="den-congrats'+(summonSkip?'':' sum-reveal')+'" onclick="$(\'#modal\').close()"><h2>'+title+'</h2><div class="den-picker den-summoned">'+cards+'</div>'+(note?'<p>'+note+'</p>':'')+'<small>Tap anywhere to close</small></div>');
+ popup('<div class="den-congrats sum-result'+(summonSkip?'':' sum-reveal')+'" onclick="$(\'#modal\').close()"><h2>'+title+'</h2><div class="den-picker den-summoned">'+cards+'</div>'+(note?'<p>'+note+'</p>':'')+'<small>Tap anywhere to close</small></div>');
 }
 function summonDo(kind,count){
  const r=WonderGear,before=r.summonState(S).marks,result=r.summonDraw(S,kind,count);

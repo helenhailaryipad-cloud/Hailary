@@ -1407,6 +1407,7 @@ read through `summonState(s,now)` which applies the resets.
   home Summon icon). Optional `S.summon.feat {week, pts, took}` (reset by `summonState`, validated in `validSummon`).
   Page: painting, rarity, shards, "Featured until Monday 00:00 UTC" + live countdown (`featTick`), odds, spark bar + Claim,
   Draw ×1 / ×10, Skip, "Next week" card. No new art. Placeholders.
+- Light look (2026-12-02, CSS "Summon room, light look" at the end of `stage.css`): gold title ribbon, ivory wallet chips and Summon Level card, light Advanced / Basic switch tiles, light Mark Shop room and cards (rarity-tinted), honey Festival ribbons on ivory rows, light pop-ups; the result window `summonShow` (`.sum-result`, also the Pets room's Pet Summon) is a light card. Pet cards keep their rarity colours.
 - Not done from the photos: element badges on pets, "need N more stars" conditions.
 
 ## Sky Contest: Totem War (2026-11-21)
