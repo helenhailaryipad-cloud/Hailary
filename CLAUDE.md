@@ -652,6 +652,9 @@ moment, the user asked for it back), the lift of the arrows applies only while r
 wait), the catch % chip fades in, and Fishing is no longer in the Mini
 Games hub or the games sub-tabs (its own home icon stays). While reeling the arrows are lifted beside the dial's horns (`placeArrows`: a transform only, footer unchanged).
 
+Fish Journal light (2026-12-02): the tabs, page buttons and Back to cards inside `fish-journal.html` (its own styles; stage.css
+does not reach the iframe) are light gold, the book frame gold, the card picture's backdrop pale sky.
+
 ## Pet Siege event (2026-11-23)
 User sent twelve photos of the reference's pet siege (no text). Home promo "Pet Siege" opens screen `siege`
 (`src/siege.js`: rules `Siege`, pure, `node scripts/test-siege.mjs`; UI below `SIEGE_UI`; loaded by `scripts/test.mjs`).
@@ -824,6 +827,10 @@ that said "GodGacha" (a reference name) is now "Star Rites".
   (`Rites.valid` from `valid()`). Art (image model): `art-source/rites/` + `art-source/wings/wing-28..31.webp`, built by
   `scripts/build-rites-art.py` (wings, auras, hall backgrounds `comp-rites-bg-<id>`, icon atlas `comp-rites-icons`:
   tickets, orbs, luck chest, stardust). Hosted bundle 33.03 MB (about 0.5 MB spare). All numbers are placeholders.
+
+- Light look (2026-12-02, CSS "Star Rites, light look"): hall painting, prize bubbles and painted pull buttons kept; the tier
+  rows, Luck row, lower area and bottom nav are ivory / lilac; every page and pop-up (Collection, Rewards, Rotation, Record,
+  tier pick, `riteInfo`, the Congratulations result) is a light card. The Secret Shop was already light.
 
 ## Titles (2026-11-25)
 User photo of the reference's Title screen (Celebrity Titles, title plate over the hero, CP and stats underlined,
@@ -1034,6 +1041,10 @@ of the chosen tier as cards (Open / Cleared xN / Locked), then Enter with stamin
 `lobbyPick`, `lobbyTierPick`, `dungeonRules`. All tiers can be browsed (before, only the current tier plus two were
 shown); entry rules are unchanged (`launchBattle` checks level and stamina). Use `div`, not `header/nav/footer`, inside
 `#main`, and note `decorateArt()` prepends icons to icon-less buttons after every click.
+
+EXP dungeon lobby light (2026-12-02, CSS "EXP dungeon lobby, light look"): ivory entries / XP card with the gold Enter button
+beside the numbers (portrait), light ally cards (portrait left, gold when invited). Boss Info in the dungeon lobby opens as
+the Hunting hall's light card (`inspectBoss(...);huntPopLight()`).
 
 ## Dungeon auto battle (2026-11-28)
 User: "make an auto-bot, but the fights must not be very short". An Auto toggle in the dungeon halls (`#skillAuto` in the
@@ -1510,6 +1521,10 @@ placeholders), optional save field `S.duel` (`validDuel`), read through `duelSta
 - Pop-ups: Match Description (three tabs, schedule + intro), Inspiration, Qualification Rankings, Ranking Rewards,
   player pick (bet / guess), the fight window (`duelShow`). No new art: background `comp-war-field`, icons `warIcon`.
 
+- Light look (2026-12-02, CSS "Sky Contest, light look"): Totem War lobby (ivory Reward Preview card and faction pills, the
+  chosen one tinted), Fight page (ivory score bar and panel), Contest Shop and the Star Duel room (ivory panel, light tabs,
+  dark bracket names on a white glow) plus their pop-ups are light; painted art kept. Storm Brawl / Shadow Hunt untouched.
+
 ## Fashion room redesign (2026-11-22)
 User: "I don't like how the Fashion page looks" (after the reference photo of its Fashion room). `fashionShowcase()` in
 `app.js` returns a new layout when `screen==='fashion'` (`.fx-room`, CSS at the end of `stage.css`; the Skin room's
@@ -1935,6 +1950,10 @@ There are no other players: every person is an AI adventurer and is labelled "AI
   failure keep the free stock lines; a refusal turns it off for the page load (`chatAiOff`). On gh-pages and in tests
   `window.claude` is absent, so nothing changes there.
 - Not done: a real guild, voice messages, the reference's Management page, sending mail to friends.
+
+- Light look (2026-12-02, CSS "Social room, light look"): Chat page and the chat sheet over home are ivory with a pale-blue
+  channel column (chosen channel gold), light message bubbles (painted `.pb` frames kept), light Friends / Mail / Notes rows,
+  ivory action discs, light bottom bar; the room's pop-ups (and Shortcut from home, `:has(.soc-list)`) are light cards.
 
 ## Guild (2026-11-21)
 User: "now let's make the guild" (no photos). Home -> Guild (the left promo icon, formerly ClanClash, and the drawer's
