@@ -31,6 +31,7 @@ function paintImpacts(c,g){if(!motionAllowed())return;c.save();c.globalComposite
         c.fill();
       }
     }}c.restore();}
-function canvasPill(c,text,x,y,width=190,color='#513724e8'){c.save();c.fillStyle=color;c.fillRect(x-width/2,y-19,width,36);c.strokeStyle='#f4d28c';c.lineWidth=1;c.strokeRect(x-width/2,y-19,width,36);c.font='bold 17px WonderStory';c.textAlign='center';c.fillStyle='#fff3cc';c.fillText(text,x,y+5,width-12);c.restore();}
+// Light pill (QA 2026-12-03): ivory with a gold rim; `ink` = text colour.
+function canvasPill(c,text,x,y,width=190,ink='#5a3a10'){c.save();c.beginPath();c.roundRect?c.roundRect(x-width/2,y-19,width,36,18):c.rect(x-width/2,y-19,width,36);c.fillStyle='#fffaf0f0';c.shadowColor='#2a4a7a40';c.shadowBlur=8;c.fill();c.shadowBlur=0;c.strokeStyle='#e2bf6e';c.lineWidth=2;c.stroke();c.font='bold 17px WonderStory';c.textAlign='center';c.fillStyle=ink;c.fillText(text,x,y+5,width-12);c.restore();}
 // The back anchor follows the actual contained image, never viewport percentages.
 function rangerBackAnchor(imageBox,naturalWidth,naturalHeight,stageBox){const scale=Math.min(imageBox.width/naturalWidth,imageBox.height/naturalHeight),w=naturalWidth*scale,h=naturalHeight*scale;return {x:imageBox.left-stageBox.left+(imageBox.width-w)/2+w*.5,y:imageBox.top-stageBox.top+(imageBox.height-h)/2+h*.32};}

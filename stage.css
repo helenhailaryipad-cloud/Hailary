@@ -15961,3 +15961,128 @@ body[data-screen=grace] #stage>#main{inset:0!important;width:100%;height:100%;pa
 #stage #main .pt-room .pt-strip button :is(small,b){color:inherit;text-shadow:none}
 /* QA sweep: "Fashion Sale" wrapped and its second line hid under the Star Rites card on the home screen */
 #stage #main .city-promos .city-icon[aria-label="Fashion Sale"] .city-caption{white-space:nowrap;font-size:.84em;letter-spacing:-.02em}
+/* Ancient Titans: Forgotten Realm rewards (2026-12-02): last result line in the hall, Ranking Rewards rows; the stone
+   tier chip "T1" is dark text on an ivory pill rimmed in the quality colour (white on White / Orange / Sunlit was unreadable) */
+#stage :is(#main,#modal) .ti-tile .ti-t{color:color-mix(in srgb,var(--qc) 45%,#1a1a2a)!important;background:#fffdf6!important;border:1.5px solid var(--qc);padding:0 3px;text-shadow:none!important;font-size:9.5px!important;line-height:1.2!important}
+#stage #main .ti-realm button.ti-last{position:static;display:flex;align-items:center;gap:6px;width:min(96%,560px);height:auto;min-height:0;margin:0 auto;padding:3px 10px 3px 4px;border-radius:999px;background:#fffdf6!important;border:1.5px solid #ecd8a6!important;box-shadow:0 2px 6px #3a4a7a1a;text-shadow:none;text-align:left;cursor:pointer}
+#stage #main .ti-realm button.ti-last img{flex:none;width:min(6.5cqw,30px);height:min(6.5cqw,30px);object-fit:contain}
+#stage #main .ti-realm button.ti-last span{flex:1;min-width:0;font:700 min(2.6cqw,12px)/1.25 Arial,sans-serif;color:#4a3a20!important}
+#stage #main .ti-realm button.ti-last b{color:#8a4a0e!important;font-weight:900}
+#stage #main .ti-realm button.ti-last em{flex:none;font:900 min(2.6cqw,12px)/1 Arial,sans-serif;font-style:normal;color:#9a5a10!important;white-space:nowrap}
+#modal.ti-modal .ti-rk .ti-no{width:auto;min-width:64px;font:900 13px/1.1 Arial,sans-serif;text-align:left}
+#modal.ti-modal .ti-rk .ti-rrow>span.ti-rgs{flex-direction:row;flex-wrap:wrap;gap:5px}
+#modal.ti-modal .ti-rg{position:relative;display:grid;place-items:center;width:42px;height:42px;border-radius:9px;background:linear-gradient(#fff,color-mix(in srgb,var(--qc,#e8c878) 22%,#fff));border:1.5px solid var(--qc,#e8c878)}
+#modal.ti-modal .ti-rg :is(img,.ti-ico,.ti-it){width:80%;height:80%;object-fit:contain}
+#modal.ti-modal .ti-rg b{position:absolute;right:2px;bottom:1px;font:900 10.5px/1 Arial,sans-serif;color:#2a3a20!important;text-shadow:0 0 2px #fff,0 0 2px #fff}
+/* Dungeon hall, light look (QA 2026-12-03, visual rule): the hall / spar page (screen `dungeon`, `gameShell`) was dark
+   teal with brown plates. Sky-blue to ivory page, ivory back pill, light skill chips (Arrow gold), an ivory status cue,
+   an ivory dock with dark vitals and light HP tracks, light Help / Pause / Finish. The canvas HUD itself is drawn light
+   (`drawCrawlHud` in dungeon-crawl.js); the painted hall is unchanged. */
+html body[data-screen=dungeon] #stage,html body[data-screen=dungeon] #stage #main{background:radial-gradient(ellipse at 50% 30%,#ffffffcc,transparent 60%),linear-gradient(#d4e9fb,#e8f3fd 40%,#f8f5ec 75%,#fbefd6)!important}
+html body[data-screen=dungeon] #stage #main .topline h1{color:#6b3f0c!important;text-shadow:0 1px 0 #fff,0 0 8px #fff!important}
+html body[data-screen=dungeon] #stage #main .topline .eyebrow{color:#a0700a!important;text-shadow:none!important}
+html body[data-screen=dungeon] #stage #main button.dungeon-back{background:linear-gradient(#fffdf6,#fbefd2)!important;border:1.5px solid #e2c47a!important;color:#6b3f0c!important;text-shadow:none!important;box-shadow:0 2px 6px #2a4a7a26!important}
+html body[data-screen=dungeon] #stage #main .canvas-wrap #game{box-shadow:0 0 0 3px #fff,0 0 0 4.5px #e2c47a,0 6px 16px #2a4a7a33!important}
+html body[data-screen=dungeon] #stage #main .crawl-actions #crawlCue{background:linear-gradient(#fffdf6f2,#fbf0d6f2);border:1.5px solid #e2bf6e;border-radius:999px;color:#4a3010;text-shadow:none;padding:3px 10px;box-shadow:0 2px 6px #2a4a7a26}
+html body[data-screen=dungeon] #stage #main .crawl-actions #crawlCue:empty{display:none}
+html body[data-screen=dungeon] #stage #main button.skill-chip{background:linear-gradient(#fffdf6f2,#f7ead0f2)!important;border:1.5px solid #e2bf6e!important;color:#4a3010!important;text-shadow:none!important;box-shadow:0 2px 6px #2a4a7a2e!important}
+html body[data-screen=dungeon] #stage #main button.skill-chip.primary{background:linear-gradient(#fff6c8f2,#f4d06af2)!important;border-color:#fff!important;box-shadow:0 0 0 1.5px #d9a632,0 2px 6px #8a6a1a3a!important}
+html body[data-screen=dungeon] #stage #main button.skill-chip :is(strong,b){color:#4a3010!important;text-shadow:none!important}
+html body[data-screen=dungeon] #stage #main button.skill-chip small{color:#7a5a20!important;text-shadow:none!important}
+html body[data-screen=dungeon] #stage #main button.skill-chip:after{background:#e9b23a;box-shadow:none}
+html body[data-screen=dungeon] #stage #main button.skill-chip:disabled{filter:saturate(.6);opacity:.85}
+html body[data-screen=dungeon] #stage #main button#skillAuto :is(strong,small){color:#5a3a12!important;text-shadow:none!important}
+html body[data-screen=dungeon] #stage #main .game-action-dock{background:linear-gradient(#fffdf6f5,#fff6e2f5)!important;border:2px solid #fff!important;box-shadow:0 0 0 1.5px #e8cf8f,0 6px 16px #2a4a7a33!important;color:#3a3020;backdrop-filter:none}
+html body[data-screen=dungeon] #stage #main .game-action-dock :is(p,.rules,small,span,label){color:#4a4030;text-shadow:none}
+html body[data-screen=dungeon] #stage #main .combat-vitals :is(strong,b){color:#4a3010!important;text-shadow:none!important}
+html body[data-screen=dungeon] #stage #main .combat-vitals strong{color:#7a4a12!important}
+html body[data-screen=dungeon] #stage #main .combat-vitals i{border-color:#d9b768;background:linear-gradient(to right,#4cc46e var(--hp),#ece2cc var(--hp))}
+html body[data-screen=dungeon] #stage #main .combat-vitals span+span i{background:linear-gradient(to right,#ef9a52 var(--hp),#ece2cc var(--hp))}
+html body[data-screen=dungeon] #stage #main .game-action-dock button:not(.skill-chip){background:linear-gradient(#fffdf6,#fbefd2)!important;border:1.5px solid #e2bf6e!important;color:#6b3f0c!important;text-shadow:none!important;box-shadow:0 2px 5px #8a6a1a26!important}
+html body[data-screen=dungeon] #stage #main :is(.battle-ally,.battle-log,.dungeon-objective,.dungeon-route){color:#4a3a20;text-shadow:none}
+html body[data-screen=dungeon] #stage #main :is(.battle-ally,.battle-log) :is(small,span,p){color:#5a4a30!important;text-shadow:none!important}
+/* Tick boxes, light look (QA 2026-12-03, visual rule): the painted `ui-check-off` / `-on` boxes of the Social room (mail,
+   notes, chat sheet) and the Star Duel auto box were dark navy squares. Ivory square with a gold rim; ticked = a gold
+   tick drawn in CSS on a pale honey fill. */
+html body #stage #main .soc-check,html body #stage #modal .soc-check{background:linear-gradient(#fffdf6,#fbefd2)!important;border:2px solid #e2bf6e!important;border-radius:22%!important;box-shadow:inset 0 1px 0 #fff,0 1px 4px #8a6a1a33!important;position:relative}
+html body #stage #main .soc-check[aria-pressed=true],html body #stage #modal .soc-check[aria-pressed=true]{background:linear-gradient(#fff8dc,#f8e3a6)!important;border-color:#d9a632!important}
+html body #stage #main .soc-check::before,html body #stage #modal .soc-check::before{display:none!important}
+html body #stage #main .soc-check::after,html body #stage #modal .soc-check::after{display:none!important}
+html body #stage #main .soc-check[aria-pressed=true]::after,html body #stage #modal .soc-check[aria-pressed=true]::after{content:""!important;display:block!important;position:absolute!important;left:34%!important;top:12%!important;right:auto!important;bottom:auto!important;width:26%!important;height:50%!important;background:none!important;border:solid #b87808!important;border-width:0 clamp(3px,.75cqw,6px) clamp(3px,.75cqw,6px) 0!important;border-radius:1px!important;transform:rotate(42deg)!important;box-shadow:none!important;animation:none!important;opacity:1!important;mix-blend-mode:normal!important;filter:none!important}
+/* Daily Blessings day card (QA 2026-12-03): `blessDay(i)` = a small light card of one calendar day (reward, Claimed /
+   Tomorrow / Upcoming, the Pass note). */
+html body #stage #modal.bl-pop{max-width:min(330px,86vw)!important}
+html body #stage #modal.bl-pop .bl-day{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font:500 14px/1.35 Arial,sans-serif;color:#3a3020}
+html body #stage #modal.bl-pop .bl-dkick{margin:0;color:#a0700a!important;font:800 12px/1 Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+html body #stage #modal.bl-pop .bl-dart{width:84px}
+html body #stage #modal.bl-pop .bl-dart .bl-tile{box-shadow:0 0 0 2px #fff,0 0 0 3.5px #e2bf6e,0 4px 10px #2a4a7a33}
+html body #stage #modal.bl-pop .bl-day h2{margin:2px 0 0;color:#7a4a12!important;font:900 19px/1.15 Georgia,serif;text-shadow:none!important}
+html body #stage #modal.bl-pop .bl-day p{margin:0;color:#4a4030!important;text-shadow:none!important;font:500 14px/1.35 Arial,sans-serif!important}
+html body #stage #modal.bl-pop .bl-day p.bl-dkick{font:800 12px/1 Arial,sans-serif!important;padding:0 34px}
+html body #stage #modal.bl-pop .bl-day p.bl-dpass{font-weight:700!important}
+html body #stage #modal.bl-pop .bl-dstate{display:inline-block;padding:3px 12px;border-radius:999px;font:800 12px/1.3 Arial,sans-serif;border:1.5px solid #e2bf6e;background:#fffaf0;color:#7a4a12}
+html body #stage #modal.bl-pop .bl-dstate.got{background:#e6f6e6;border-color:#8ccf8c;color:#2a6a2a}
+html body #stage #modal.bl-pop .bl-dstate.next{background:#fff3c8;border-color:#e2bf6e;color:#7a4a12}
+html body #stage #modal.bl-pop .bl-dstate.soon{background:#e8f2fc;border-color:#9cc0e8;color:#2a4a7a}
+html body #stage #modal.bl-pop .bl-dpass{color:#7a4fc8!important;font-weight:700}
+html body #stage #modal.bl-pop button.bl-dok{margin-top:6px;min-width:120px;padding:8px 22px;border-radius:999px;background:linear-gradient(#fff6c8,#f4d06a)!important;border:1.5px solid #d9a632!important;color:#5a3208!important;text-shadow:none!important;font:800 15px/1 Arial,sans-serif;box-shadow:0 2px 6px #8a6a1a33!important}
+/* Tall screens, Crownfall Vale and VIP (QA 2026-12-03): at iPad portrait (820 x 1180) both left big empty bands. Vale:
+   the map (fixed 720 x 520 canvas, already full width) sits right under the level bar and the dock takes the rest:
+   bigger status and buttons, and the rules card (`#gameHelp`) stays open. VIP: the level card grows to the height and
+   its text, reward tiles and buttons scale with the room (cqh). Only below a 4:5 aspect; 590 x 690 is unchanged. */
+@media (max-aspect-ratio:4/5){
+html body[data-screen=vale] #stage #main .game-layout{grid-template-rows:auto minmax(0,1fr)!important;gap:12px!important}
+html body[data-screen=vale] #stage #main .game-layout>div:first-child{height:auto!important;justify-content:flex-start!important;gap:10px}
+html body[data-screen=vale] #stage #main .game-layout .canvas-wrap{flex:none!important;height:auto!important;min-height:0!important;aspect-ratio:720/520}
+html body[data-screen=vale] #stage #main .game-layout .canvas-wrap #game{width:100%!important;height:auto!important;max-height:none!important}
+html body[data-screen=vale] #stage #main .game-layout #hud{min-height:clamp(55px,5.4vh,76px)}
+html body[data-screen=vale] #stage #main .game-layout #hud strong{font-size:clamp(20px,2.5vh,30px)!important}
+html body[data-screen=vale] #stage #main .game-action-dock{height:auto!important;max-height:none!important;align-self:stretch!important;justify-content:space-evenly!important;gap:clamp(6px,1vh,16px)!important;padding:clamp(8px,1.2vh,18px) clamp(12px,2vw,22px)!important}
+html body[data-screen=vale] #stage #main .game-action-dock .controls{display:flex!important;flex-direction:column;gap:clamp(8px,1.4vh,18px)!important;height:auto!important}
+html body[data-screen=vale] #stage #main .game-action-dock #valeStatus{font-size:clamp(18px,2.3vh,28px)!important;line-height:1.2;margin:0!important}
+html body[data-screen=vale] #stage #main .game-action-dock #valeUpgrade{min-height:clamp(44px,5.2vh,66px)!important;font-size:clamp(16px,2vh,24px)!important}
+html body[data-screen=vale] #stage #main .game-action-dock #gameHelp{display:block!important;margin:0;padding:clamp(10px,1.4vh,18px) clamp(12px,1.8vw,20px);border-radius:16px;background:linear-gradient(#f4f9fe,#eaf3fb);border:1.5px solid #c8dcf0;color:#3a3a40!important;font:500 clamp(14px,1.6vh,20px)/1.4 Georgia,serif!important;text-shadow:none!important}
+html body[data-screen=vale] #stage #main .game-action-dock #gameHelp::before{content:"How to play";display:block;margin-bottom:4px;color:#2a4a7a;font:800 clamp(12px,1.4vh,16px)/1.2 Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+html body[data-screen=vale] #stage #main .game-action-dock .game-panel-actions button{min-height:clamp(44px,5.2vh,66px)!important;font-size:clamp(16px,2vh,24px)!important}
+html body[data-screen=patron] #stage .pt-body{gap:min(1cqh,10px)}
+html body[data-screen=patron] #stage .pt-rule{font-size:min(3.4cqw,1.6cqh)}
+html body[data-screen=patron] #stage .pt-bar::before{height:min(3.6cqw,2cqh)}
+html body[data-screen=patron] #stage #main .pt-room .pt-strip button{padding:min(1.4cqw,.9cqh) 0!important}
+html body[data-screen=patron] #stage #main .pt-room .pt-strip button small{font-size:min(1.8cqw,1cqh)}
+html body[data-screen=patron] #stage #main .pt-room .pt-strip button b{font-size:min(4.4cqw,2.4cqh)}
+html body[data-screen=patron] #stage .pt-card{flex:1 0 auto;align-content:space-evenly;gap:min(1.6cqw,1cqh);padding:min(3cqw,1.6cqh) 48px}
+html body[data-screen=patron] #stage .pt-lvl{font-size:min(3.4cqw,1.7cqh);padding:.2em 1em}
+html body[data-screen=patron] #stage .pt-card h3{font-size:min(5.4cqw,2.8cqh)}
+html body[data-screen=patron] #stage .pt-card h3 small{font-size:min(3cqw,1.6cqh)}
+html body[data-screen=patron] #stage .pt-card ul{gap:min(1.2cqw,.8cqh);justify-items:center}
+html body[data-screen=patron] #stage .pt-card li{font-size:min(3.4cqw,1.7cqh)}
+html body[data-screen=patron] #stage .pt-card li em{font-size:min(1.9cqw,1.05cqh)}
+html body[data-screen=patron] #stage .pt-sub{font-size:min(3.2cqw,1.7cqh)}
+html body[data-screen=patron] #stage .pt-tiles{gap:min(2cqw,1.2cqh)}
+html body[data-screen=patron] #stage .pt-tiles .tp-tile{width:min(14cqw,6.6cqh,96px)}
+html body[data-screen=patron] #stage .pt-card s{font-size:min(3.6cqw,1.9cqh)}
+html body[data-screen=patron] #stage #main .pt-room button:is(.pt-go,.pt-buy){font-size:min(3.8cqw,1.9cqh)}
+html body[data-screen=patron] #stage #main .pt-room .pt-card button.pt-buy{padding:.5em 1.8em}
+html body[data-screen=patron] #stage .pt-why{font-size:min(3.2cqw,1.7cqh)}
+html body[data-screen=patron] #stage .pt-daily i{width:min(9cqw,5.4cqh);height:min(9cqw,5.4cqh);font-size:min(4.6cqw,2.6cqh)}
+html body[data-screen=patron] #stage .pt-daily span{font-size:min(2.2cqw,1.2cqh)}
+html body[data-screen=patron] #stage #main .pt-room button.pt-arr{font-size:min(7cqw,4cqh)}
+html body[data-screen=patron] #stage #main .pt-room .pt-seg button{font-size:min(3.8cqw,2cqh);padding:min(2.2cqw,1.2cqh)}
+html body[data-screen=patron] #stage .pt-shop{gap:min(2cqw,1.2cqh)}
+html body[data-screen=patron] #stage .pt-ware .tp-tile{width:min(17cqw,9cqh,110px)}
+html body[data-screen=patron] #stage .pt-ware small{font-size:min(2.8cqw,1.5cqh)}
+html body[data-screen=patron] #stage .pt-ware em{font-size:min(2.6cqw,1.4cqh)}
+}
+/* Cloud Shop / Carnage Flask, short of currency (QA 2026-12-03): a ware or flask she cannot afford is disabled and says
+   why ("Need N more", "Sold out", a line where tokens / prisms come from) instead of a toast. The flask card is light too
+   (`bw-pop cf-pop`; it was the dark brown default pop-up). */
+html body #stage #modal.cl-shop p.cloud-why,html body #stage #modal.cf-pop p.cf-why{margin:4px 0 8px!important;padding:6px 10px;border-radius:10px;background:#fff4e6;border:1px solid #f0c8a0;color:#9a3a1a!important;font:700 12.5px/1.35 Arial,sans-serif!important;text-shadow:none!important;text-align:center}
+html body #stage #modal.cl-shop .cloud-wares button:disabled{cursor:default}
+html body #stage #modal.cl-shop .cloud-wares em.cloud-need{display:block;margin-top:2px;color:#b0402a!important;font:800 11px/1.2 Arial,sans-serif!important;font-style:normal!important;text-shadow:none!important;-webkit-text-fill-color:currentColor}
+html body #stage #modal.cf-pop .cloud-flask h2{color:#7a4a0e!important;font:900 22px/1.1 Georgia,serif;text-shadow:none!important}
+html body #stage #modal.cf-pop .cloud-flask p{color:#4a3a20!important;text-shadow:none!important}
+html body #stage #modal.cf-pop .cloud-flask p b{color:#7a4a12!important;-webkit-text-fill-color:currentColor;text-shadow:none!important}
+html body #stage #modal.cf-pop .cloud-flask .den-actions button:disabled{background:#f1ece2!important;border:1px solid #e0d6c0!important;color:#a08e70!important;text-shadow:none!important;filter:none!important;box-shadow:none!important}
+/* Home drawer (QA 2026-12-03): the six stubs without a screen are hidden (see `cityDrawerItems` in app.js), so ten items
+   fill two rows of the six-column grid; the panel is two rows tall instead of three. */
+html body[data-screen=home] #stage .city-hud .city-drawer{grid-template-rows:repeat(2,minmax(0,1fr));height:17%}
