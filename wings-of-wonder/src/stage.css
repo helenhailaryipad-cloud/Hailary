@@ -14262,3 +14262,170 @@ html body[data-screen=cityHunting] #stage #main .hunt-room button:not([data-back
 #modal.hunt-pop .boss-inspection button.primary{border:1px solid #d9a23a;border-radius:2em;background:linear-gradient(#fff3a8,#f0b830);color:#5a2a06;text-shadow:0 1px 0 #fff8;box-shadow:0 2px 4px #8a5a1233}
 #modal.hunt-pop .boss-inspection button.primary:disabled{background:#f1ece2;border-color:#e0d0c0;color:#a89a80;box-shadow:none;text-shadow:none;opacity:1}
 #modal.hunt-pop .boss-inspection button.primary::before,#modal.hunt-pop .boss-inspection button.primary::after{content:none!important;display:none!important}
+/* Character, light look (2026-12-02, visual rule): sky-blue to ivory room, gold title ribbon, dark name, ivory stat card
+   with a gold rim and light rows, light EXP groove, light bottom bar. The "All attributes" pop-up (openHeroStats =
+   modal + bw-pop hs-pop) is a light card with light tabs and rows. The figure, wings and familiar keep their colours. */
+html body[data-screen=character] #stage #main .reina-sheet{color:#3a3020;background:radial-gradient(ellipse at 50% 42%,#ffffffd9 0,transparent 48%),linear-gradient(#c9e3fa,#e4f1fd 40%,#f6f6ef 76%,#fbefd6)}
+html body[data-screen=character] #stage #main .reina-sheet header strong{padding:.3em 1.1em .3em .8em;background:linear-gradient(#fff6d8,#f3d68c);border:1px solid #d6a94a;border-left:0;border-radius:0 2em 2em 0;color:#6b3f0c;text-shadow:0 1px 0 #fff8;box-shadow:0 2px 6px #8a5a1222}
+html body[data-screen=character] #stage #main .reina-sheet h1{color:#5a3a12;text-shadow:0 1px 0 #fff,0 0 8px #fff}
+html body[data-screen=character] #stage #main .reina-plinth{background:radial-gradient(ellipse,#d9b45a66,transparent 70%)}
+html body[data-screen=character] #stage #main .reina-figure{filter:drop-shadow(0 6px 10px #3a5a8a40)}
+html body[data-screen=character] #stage #main .reina-display aside button{color:#2a4a7a;text-shadow:0 1px 0 #fff,0 0 4px #fff}
+html body[data-screen=character] #stage #main .reina-power{margin:0 auto;padding:.15em .9em .15em .5em;background:#fffdf6e6;border:1px solid #e2c47a!important;border-radius:2em;color:#a0560a;text-shadow:0 1px 0 #fff;box-shadow:0 1px 4px #8a5a1222!important}
+html body[data-screen=character] #stage #main .reina-values{background:linear-gradient(#fffdf6,#fbf0d6);border:1px solid #e2c47a;border-radius:14px;color:#3a3020;box-shadow:0 2px 8px #8a5a1218}
+html body[data-screen=character] #stage #main .reina-values :is(span,b,div){text-shadow:none}
+html body[data-screen=character] #stage #main .reina-exp>b{color:#8a5a12}
+html body[data-screen=character] #stage #main .reina-exp>div{background:#fff;border:1px solid #c9dbeb;border-radius:1em;overflow:hidden;box-shadow:inset 0 1px 2px #1d3a5a22}
+html body[data-screen=character] #stage #main .reina-exp i{background:linear-gradient(#9be07a,#5cb84a)}
+html body[data-screen=character] #stage #main .reina-exp span{color:#3a3020;text-shadow:0 0 2px #fff,0 0 3px #fff}
+html body[data-screen=character] #stage #main .reina-grid>div,html body[data-screen=character] #stage #main .reina-records>div{color:#5a4a30;border-radius:8px}
+html body[data-screen=character] #stage #main :is(.reina-grid>div:nth-child(4n+1),.reina-grid>div:nth-child(4n+2),.reina-records>div:nth-child(odd)){background:#ffffffc0}
+html body[data-screen=character] #stage #main .reina-grid>div>span{color:#5a4a30}
+html body[data-screen=character] #stage #main :is(.reina-grid,.reina-records) b{color:#3a2a10}
+html body[data-screen=character] #stage #main .reina-details{color:#a0560a;text-shadow:none}
+html body[data-screen=character] #stage #main .reina-sheet-nav{background:linear-gradient(#fffdf6,#f3e6c6);border-top:1px solid #e2c47a;box-shadow:0 -2px 8px #8a5a1214}
+html body[data-screen=character] #stage #main .reina-sheet-nav button:not([data-back]){color:#6a5a40;text-shadow:0 1px 0 #fff}
+html body[data-screen=character] #stage #main .reina-sheet-nav button[aria-pressed=true]{color:#a0560a!important;border-bottom-color:#f0b830!important}
+/* the pop-up */
+#stage #modal.hs-pop #modalBody{outline:0}
+#stage #modal.hs-pop .dialog-menu-exit{display:none}
+#stage #modal.hs-pop .hero-stats-dialog{color:#3a3020;text-shadow:none}
+#stage #modal.hs-pop .hero-stats-dialog .eyebrow{color:#b0700a}
+#stage #modal.hs-pop .hero-stats-dialog h2{color:#6b3f0c;text-shadow:none}
+#stage #modal.hs-pop .hero-stats-power{border-color:#e2c47a;color:#5a4a30}
+#stage #modal.hs-pop .hero-stats-power :is(span,b){color:#5a3a12;text-shadow:none}
+#stage #modal.hs-pop .hero-stats-dialog .rules{color:#6a5a40}
+#stage #modal.hs-pop .hero-attribute-tabs button{background:#fffaf0;border:1.5px solid #e0c58a;outline:0;color:#6a4a1a;text-shadow:none;box-shadow:none}
+#stage #modal.hs-pop .hero-attribute-tabs button[aria-selected=true]{background:linear-gradient(#ffe48a,#e9a63a);border-color:#fff;color:#4a2400;box-shadow:0 2px 6px #a0601a33}
+#stage #modal.hs-pop .hero-attribute-tabs button::before,#stage #modal.hs-pop .hero-attribute-tabs button::after{display:none}
+#stage #modal.hs-pop .hero-attribute-grid{background:#fffdf8;border:1px solid #ecd9a8}
+#stage #modal.hs-pop .hero-attribute-grid .hero-attribute{border-bottom-color:#efe2c2;color:#4a4030;text-shadow:none}
+#stage #modal.hs-pop .hero-attribute-grid .hero-attribute:hover{background:#fff4d6}
+#stage #modal.hs-pop .hero-attribute span{color:#4a4030}
+#stage #modal.hs-pop .hero-attribute b{color:#3a2a10}
+#stage #modal.hs-pop .hero-stat-explanation{color:#4a4030}
+#stage #modal.hs-pop .hero-stat-explanation strong{color:#8a5a12}
+
+/* Attributes, light look (2026-12-02, visual rule): the v301 sheet (characterSheet, `.character-folio`) is an ivory card
+   with a gold rim over the city; light Basic / Advanced tabs (gold when chosen), white rows with dark text. */
+html body[data-screen=attributes] #stage #main .character-folio{background:linear-gradient(#fffdf6f5,#fbf0d6f5);border:1px solid #e2c47a;border-radius:16px;color:#3a3020;box-shadow:0 4px 16px #1d3a5a2a}
+html body[data-screen=attributes] #stage #main .character-folio :is(h1,strong,span,b){text-shadow:none}
+html body[data-screen=attributes] #stage #main .folio-portrait h1{color:#5a3a12}
+html body[data-screen=attributes] #stage #main .folio-portrait strong{color:#a0560a}
+html body[data-screen=attributes] #stage #main .folio-portrait img{filter:drop-shadow(0 3px 5px #3a5a8a40)}
+html body[data-screen=attributes] #stage #main .hero-attribute-tabs button{background:#fffaf0;border:1.5px solid #e0c58a;outline:0;color:#6a4a1a;text-shadow:none;box-shadow:none}
+html body[data-screen=attributes] #stage #main .hero-attribute-tabs button[aria-selected=true]{background:linear-gradient(#ffe48a,#e9a63a);border-color:#fff;color:#4a2400;box-shadow:0 2px 6px #a0601a33}
+html body[data-screen=attributes] #stage #main .hero-attribute-tabs button::before,html body[data-screen=attributes] #stage #main .hero-attribute-tabs button::after{display:none}
+html body[data-screen=attributes] #stage #main .hero-attribute-grid{background:#fffdf8;border:1px solid #ecd9a8}
+html body[data-screen=attributes] #stage #main .hero-attribute-grid .hero-attribute{border-bottom-color:#efe2c2;color:#4a4030}
+html body[data-screen=attributes] #stage #main .hero-attribute-grid .hero-attribute:hover{background:#fff4d6}
+html body[data-screen=attributes] #stage #main .hero-attribute span{color:#4a4030}
+html body[data-screen=attributes] #stage #main .hero-attribute b{color:#3a2a10}
+html body[data-screen=attributes] #stage #main .hero-stat-explanation{color:#4a4030}
+html body[data-screen=attributes] #stage #main .hero-stat-explanation strong{color:#8a5a12}
+
+/* Titles, light look (2026-12-02, visual rule): sky-blue to ivory room (no night sky), dark gold title, ivory category
+   column and main panel with gold rims, gold category pills, light title rows (sky-blue when chosen), dark stat text.
+   Titles not obtained yet stay readable (no dimming); the painted emblems and the figure keep their colours. */
+html body[data-screen=titles] #stage #main .tt-room{color:#3a3020;background:radial-gradient(ellipse at 62% 32%,#ffffffd9 0,transparent 50%),linear-gradient(#c9e3fa,#e4f1fd 40%,#f6f6ef 76%,#fbefd6)}
+html body[data-screen=titles] #stage #main .tt-room::before{display:none}
+html body[data-screen=titles] #stage #main .tt-head h1{color:#6b3f0c;text-shadow:0 1px 0 #fff,0 0 8px #fff}
+html body[data-screen=titles] #stage #main .tt-count{color:#4a6a8a}
+html body[data-screen=titles] #stage #main .tt-side{background:#fffdf6d9;box-shadow:inset 0 0 0 1px #e2c47a,0 2px 8px #8a5a1214}
+html body[data-screen=titles] #stage #main .tt-room .tt-side button{text-shadow:none;box-shadow:none}
+html body[data-screen=titles] #stage #main .tt-room .tt-side button.tt-cat{background:linear-gradient(#fff6d8,#f3d68c);border-color:#d6a94a;color:#6b3f0c;opacity:1}
+html body[data-screen=titles] #stage #main .tt-room .tt-side button.tt-cat.on{background:linear-gradient(#ffe48a,#e9a63a);border-color:#fff;color:#4a2400;box-shadow:0 2px 6px #a0601a33}
+html body[data-screen=titles] #stage #main .tt-room .tt-side button.tt-item{background:#f2f8ff;border-color:#bcd8f2;color:#2a4a7a}
+html body[data-screen=titles] #stage #main .tt-room .tt-side button.tt-item.on{background:linear-gradient(#ffffff,#d6ecff);border-color:#5aa8e8;color:#123a78;box-shadow:0 0 0 2px #fff,0 0 8px #7fc8ff99}
+html body[data-screen=titles] #stage #main .tt-room .tt-side button.s-locked{opacity:1;color:#5a6a80}
+html body[data-screen=titles] #stage #main .tt-room .tt-side button :is(span,i){color:inherit}
+html body[data-screen=titles] #stage #main .tt-room .tt-side button small{color:#2e8a3a}
+html body[data-screen=titles] #stage #main .tt-main{background:linear-gradient(#ffffffb8,#fffdf680);box-shadow:inset 0 0 0 1px #e2c47a,0 2px 8px #8a5a1214}
+html body[data-screen=titles] #stage #main .tt-hero::after{background:radial-gradient(ellipse,#d9b45a55,transparent 70%)}
+html body[data-screen=titles] #stage #main .tt-hero img,html body[data-screen=titles] #stage #main .tt-main.s-locked .tt-hero img{filter:drop-shadow(0 6px 10px #3a5a8a40)}
+html body[data-screen=titles] #stage #main .tt-cp{color:#a0560a;text-shadow:0 1px 0 #fff,0 0 6px #fff}
+html body[data-screen=titles] #stage #main :is(.tt-stats li span,.tt-src li){color:#4a4030;text-shadow:none}
+html body[data-screen=titles] #stage #main .tt-stats li b{color:#3a2a10;text-shadow:none}
+html body[data-screen=titles] #stage #main .tt-src li b{color:#a0560a}
+html body[data-screen=titles] #stage #main .tt-anec{border-top-color:#e2c47a}
+html body[data-screen=titles] #stage #main .tt-anec h3{color:#6b3f0c;text-shadow:none}
+html body[data-screen=titles] #stage #main .tt-anec p{color:#4a4030;text-shadow:none}
+html body[data-screen=titles] #stage #main .tt-state{color:#2e8a3a;text-shadow:none}
+html body[data-screen=titles] #stage #main .tt-state.off{color:#c0283c}
+
+/* Supreme Set, light look (2026-12-02, visual rule): a light room tinted by the set's colour (sky / lilac to ivory), gold
+   title ribbon, ivory wallet chips, dark set name, ivory stat card with a gold rim, ivory set cards (gold rim when
+   chosen), light bottom bar with the painted gold / violet plates. Piece tiles keep their red-gold jewel look and are no
+   longer darkened while locked (the padlock says it). With a piece chosen its panel is more compact so the round
+   Full Set Preview / Activate Stat buttons no longer cover the side tiles. Its pop-ups (supPop = popup + bw-pop
+   sup-pop: Full Set Preview, Activate Stat, the piece card, also opened from Elite Sale and Fashion) are light cards. */
+html body[data-screen=citySupreme] #stage #main .sup-room{color:#3a3020;background:radial-gradient(ellipse at 50% 36%,color-mix(in srgb,var(--hue) 28%,#fff) 0,transparent 55%),linear-gradient(#d6e6fb,#ebe8fb 42%,#f8f4ee 76%,#fbefd6)!important}
+html body[data-screen=citySupreme] #stage #main .sup-center::before{opacity:.7}
+html body[data-screen=citySupreme] #stage #main .sup-top strong{padding:.3em 1.1em .3em .8em;background:linear-gradient(#fff6d8,#f3d68c);border:1px solid #d6a94a;border-left:0;border-radius:0 2em 2em 0;color:#6b3f0c;text-shadow:0 1px 0 #fff8;box-shadow:0 2px 6px #8a5a1222}
+html body[data-screen=citySupreme] #stage #main .sup-top>span{background:#fffffff0;border:1px solid #e2c47a;color:#3a3020;box-shadow:0 1px 3px #0b163a1a}
+html body[data-screen=citySupreme] #stage #main .sup-top>span :is(b,span,small){color:#3a3020;text-shadow:none}
+html body[data-screen=citySupreme] #stage #main .sup-room h1{color:#3a2a50;text-shadow:0 1px 0 #fff,0 0 8px #fff}
+html body[data-screen=citySupreme] #stage #main .sup-room .sup-stars{color:#f0a820;text-shadow:0 1px 0 #fff}
+html body[data-screen=citySupreme] #stage #main .sup-room .sup-stars span{color:#3a305030}
+html body[data-screen=citySupreme] #stage #main .sup-center img{filter:drop-shadow(0 8px 10px #3a3a6a40)}
+html body[data-screen=citySupreme] #stage #main .sup-tile.locked>:is(img,span){filter:none}
+html body[data-screen=citySupreme] #stage #main .sup-round{color:#b0700a;text-shadow:0 1px 0 #fff}
+html body[data-screen=citySupreme] #stage #main .sup-round small{color:#3a3050;text-shadow:0 1px 0 #fff,0 0 4px #fff}
+html body[data-screen=citySupreme] #stage #main .sup-room .sup-center .sup-cp{color:#a0560a;text-shadow:0 1px 0 #fff,0 0 6px #fff;background:none}
+html body[data-screen=citySupreme] #stage #main .sup-stats{background:linear-gradient(#fffdf6,#fbf0d6);border:1px solid #e2c47a;border-radius:14px;color:#4a4030;box-shadow:0 2px 8px #8a5a1218}
+html body[data-screen=citySupreme] #stage #main .sup-rows>div{color:#4a4030;border-radius:6px}
+html body[data-screen=citySupreme] #stage #main .sup-rows>div:nth-child(odd){background:#ffffffc0}
+html body[data-screen=citySupreme] #stage #main .sup-rows :is(span,b){text-shadow:none}
+html body[data-screen=citySupreme] #stage #main .sup-rows b{color:#3a2a10}
+html body[data-screen=citySupreme] #stage #main .sup-stats.piece .up{color:#22914a}
+html body[data-screen=citySupreme] #stage #main .sup-room .sup-more{background:#fff6e0;border:1px solid #e2c47a;color:#6b3f0c;text-shadow:none}
+html body[data-screen=citySupreme] #stage #main .sup-room .sup-wear{box-shadow:0 0 0 4px #ffffffaa,0 2px 6px #8a5a1240}
+html body[data-screen=citySupreme] #stage #main .sup-room .den-gold{color:#5a2a06!important;text-shadow:0 1px 0 #fff8}
+html body[data-screen=citySupreme] #stage #main .sup-stats.piece{padding-block:.6cqh}
+html body[data-screen=citySupreme] #stage #main .sup-stats.piece .sup-pside{grid-template-columns:auto auto;align-items:center;gap:.6cqh 2cqw}
+html body[data-screen=citySupreme] #stage #main .sup-stats.piece .sup-pside .sup-tile{grid-row:span 2;width:min(13cqw,7.5cqh)}
+html body[data-screen=citySupreme] #stage #main .sup-sets button{background:linear-gradient(#ffffff,#eef4fd);border-color:#bcd8f2;color:#3a3050;box-shadow:0 1px 4px #3a5a8a1f}
+html body[data-screen=citySupreme] #stage #main .sup-sets button.on{background:linear-gradient(#fffdf4,#fbefd2);border-color:#f0b830;box-shadow:0 0 0 2px #fff,0 0 10px #ffd76a99}
+html body[data-screen=citySupreme] #stage #main .sup-sets b{color:#3a3050;text-shadow:none}
+html body[data-screen=citySupreme] #stage #main .sup-sets small{color:#6a7a9a;text-shadow:none}
+html body[data-screen=citySupreme] #stage #main .sup-sets img{filter:drop-shadow(0 2px 3px #3a3a6a40)}
+html body[data-screen=citySupreme] #stage #main .sup-room .sup-nav{background:linear-gradient(#fffdf6,#f3e6c6)!important;border-top:1px solid #e2c47a;box-shadow:0 -2px 8px #8a5a1214}
+/* the pop-ups */
+#stage #modal.sup-pop #modalBody{outline:0}
+#stage #modal.sup-pop h2{color:#6b3f0c;text-shadow:none}
+#stage #modal.sup-pop p{color:#4a4030;text-shadow:none}
+#stage #modal.sup-pop .sup-stars{color:#f0a820;text-shadow:0 1px 0 #fff}#stage #modal.sup-pop .sup-stars span{color:#3a305030}
+#stage #modal.sup-pop .gld-board>div{background:#fff8e6;border:1px solid #f0e0b0;color:#3a3020}
+#stage #modal.sup-pop .gld-board :is(span,b,em){text-shadow:none}#stage #modal.sup-pop .gld-board span{color:#3a3020}
+#stage #modal.sup-pop .gld-board b{color:#8a5a12}#stage #modal.sup-pop .gld-board em{color:#b0700a}
+#stage #modal.sup-pop .sup-full>div{padding:4px 6px;border-radius:10px;background:#fffdf8;border:1px solid #f0e0b0}
+#stage #modal.sup-pop .sup-full>div>div>b{color:#3a3020;text-shadow:none}
+#stage #modal.sup-pop .sup-tile.locked>:is(img,span){filter:none}
+#stage #modal.sup-pop :is(.sup-full ul,.sup-full li,.sup-info-body ul,.sup-info-body li){color:#22914a!important;text-shadow:none}
+#stage #modal.sup-pop .sup-setline{color:#4a4030}#stage #modal.sup-pop .sup-setline span{color:#6b3f0c}
+#stage #modal.sup-pop .sup-info-art{background:radial-gradient(#ffffff,color-mix(in srgb,var(--hue) 22%,#e9eefb));box-shadow:inset 0 0 0 1px #e2c47a}
+#stage #modal.sup-pop .sup-info-art .sup-cp{background:none;color:#a0560a;text-shadow:0 1px 0 #fff,0 0 6px #fff}
+#stage #modal.sup-pop .sup-info-head{box-shadow:0 2px 6px #a0202a33}
+#stage #modal.sup-pop .sup-info-head :is(h2,small){color:#fff;text-shadow:0 1px 1px #5a0e1488}
+#stage #modal.sup-pop .sup-info-head i{color:#fff6b0}
+#stage #modal.sup-pop .sup-info-body{color:#3b3550}
+#stage #modal.sup-pop .sup-info-body h3{color:#9a6a12;text-shadow:none}
+#stage #modal.sup-pop .sup-info-body p{color:#3b3550}
+#stage #modal.sup-pop .sup-info-body :is(b,i){color:#22914a;text-shadow:none}
+#stage #modal.sup-pop .sup-where{color:#a0560a!important}
+
+/* Elite Sale, light look (2026-12-02, visual rule): the lilac palace hall stays; the sale clock is a light pill, the
+   pack cards are light lilac-ivory with their violet header (locked piece tiles are not darkened), the bottom bar is
+   light lilac glass with the painted gold / violet plates. */
+html body[data-screen=eliteSale] #stage #main .elite-sale .el-top>span{background:#fffffff0;border:1px solid #e2c47a;color:#3a3020;box-shadow:0 1px 3px #0b163a1a}
+html body[data-screen=eliteSale] #stage #main .elite-sale .el-top>span :is(b,span,small){color:#3a3020;text-shadow:none}
+html body[data-screen=eliteSale] #stage #main .elite-sale .el-time{background:#fffdf8e6;border:1px solid #d9c6f4;color:#4a3a60;box-shadow:0 1px 4px #5a3a8a22}
+html body[data-screen=eliteSale] #stage #main .elite-sale .el-time b{color:#22914a;text-shadow:none}
+html body[data-screen=eliteSale] #stage #main .elite-sale .el-card{background:linear-gradient(#fdfbffee,#efe7fcee)!important;border:1px solid #e2c47a!important;box-shadow:0 0 0 1px #d9c6f4,0 4px 14px #5a3a8a2a}
+html body[data-screen=eliteSale] #stage #main .elite-sale .el-items{border-bottom-color:#d9c6f4}
+html body[data-screen=eliteSale] #stage #main .elite-sale .sup-tile.locked>:is(img,span){filter:none}
+/* the Weapon Pack bow: its grid row took the picture's natural 1400 px, so the bow fell below the bottom bar */
+html body[data-screen=eliteSale] #stage #main .elite-sale .el-bow{grid-template:minmax(0,1fr)/minmax(0,1fr)}
+html body[data-screen=eliteSale] #stage #main .elite-sale .el-old{color:#4a3a60;text-shadow:none}
+html body[data-screen=eliteSale] #stage #main .elite-sale .el-old s{color:#7a6a90}
+html body[data-screen=eliteSale] #stage #main .elite-sale .el-nav{background:linear-gradient(#faf6ffee,#e9e0fa)!important;border-top:1px solid #d9c6f4;box-shadow:0 -2px 8px #5a3a8a1a}
