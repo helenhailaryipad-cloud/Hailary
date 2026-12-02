@@ -13332,3 +13332,67 @@ html body #stage #main .cloud-war .cloud-actions button.ch2-tool{position:relati
 #stage #modal.ch2-pop .ch2-why[hidden]{display:none}
 .ch2-card.ch2-gone .ch2-stage img{opacity:.45;filter:grayscale(.6) drop-shadow(0 4px 6px #1d3a5a33)}
 @media (prefers-reduced-motion:reduce){.ch2-beast.ch2-in{animation:none}.ch2-beast.ch2-out{transition:none}}
+/* Satchel rooms, light look (2026-12-02): Bag, Gear Crafting (incl. Tier-up), Warehouse and Devour follow the visual
+   rule (no dark navy panels): sky-blue to ivory room, ivory cards with gold rims, dark text. Item quality colours stay:
+   tiles are white fading into --rarity, the frame is --rarity; Relic / Rainbow / Divine keep their own gradients.
+   Scoped to the four screens (other rooms reuse .satchel). */
+html body:is([data-screen=cityBag],[data-screen=cityCraft],[data-screen=cityVault],[data-screen=cityDevour]) #stage #main .satchel{color:#3a3020;background:radial-gradient(ellipse at 50% 26%,#ffffffcc,transparent 52%),linear-gradient(#cfe6fb,#e6f2fd 34%,#f7f6ee 70%,#fbf1dc)}
+html body:is([data-screen=cityBag],[data-screen=cityCraft],[data-screen=cityVault],[data-screen=cityDevour]) #stage #main .satchel-top strong{background:linear-gradient(#fff6d8,#f3d68c);border:1px solid #d6a94a;border-radius:0 2em 2em 0;color:#6b3f0c;text-shadow:0 1px 0 #fff8;box-shadow:0 2px 6px #8a5a1222}
+html body:is([data-screen=cityBag],[data-screen=cityCraft],[data-screen=cityVault],[data-screen=cityDevour]) #stage #main .satchel-top>span{background:#fffffff0;border:1px solid #e2c47a;color:#3a3020;box-shadow:0 1px 3px #0b163a1a}
+html body:is([data-screen=cityBag],[data-screen=cityCraft],[data-screen=cityVault],[data-screen=cityDevour]) #stage #main .satchel h1{color:#6b3f0c;font-family:Georgia,serif;text-shadow:0 1px 0 #fff}
+/* tiles: equipment and bag stacks */
+html body:is([data-screen=cityBag],[data-screen=cityCraft],[data-screen=cityVault],[data-screen=cityDevour]) #stage #main .satchel :is(.equipment-cell,.satchel-stack,.bag-tile):not(.q-relic5,.q-rainbow,.q-god){background:linear-gradient(#fff,color-mix(in srgb,var(--rarity,#ad86c9) 30%,#fff));box-shadow:0 1px 4px color-mix(in srgb,var(--rarity,#ad86c9) 35%,transparent)}
+html body:is([data-screen=cityBag],[data-screen=cityCraft],[data-screen=cityVault],[data-screen=cityDevour]) #stage #main .satchel .bag-tile b{color:#3a3020;text-shadow:0 0 2px #fff,0 0 3px #fff,0 0 4px #fff}
+html body:is([data-screen=cityBag],[data-screen=cityCraft],[data-screen=cityVault],[data-screen=cityDevour]) #stage #main .satchel .bag-tile b.low{color:#d43a3a}
+html body:is([data-screen=cityBag],[data-screen=cityCraft],[data-screen=cityVault],[data-screen=cityDevour]) #stage #main .satchel :is(.satchel-stack,.equipment-cell)[aria-pressed=true]{outline:3px solid #f0b830;box-shadow:0 0 0 2px #fff,0 0 10px #ffd95a}
+html body:is([data-screen=cityBag],[data-screen=cityCraft],[data-screen=cityVault],[data-screen=cityDevour]) #stage #main .satchel .bag-empty{background:#ffffff8c;border:1px dashed #c9dbeb}
+html body:is([data-screen=cityBag],[data-screen=cityCraft],[data-screen=cityVault],[data-screen=cityDevour]) #stage #main .satchel-scroll{background:#ffffffa6;border:1px solid #cfe0ef;border-radius:12px;box-shadow:inset 0 1px 0 #fff}
+/* tabs, foot bar, warehouse hint */
+html body:is([data-screen=cityBag],[data-screen=cityVault]) #stage #main .satchel-tabs button{background:#e9f3fc;border:1px solid #bcd8f2;border-bottom:0;color:#4a6a8a;text-shadow:none}
+html body:is([data-screen=cityBag],[data-screen=cityVault]) #stage #main .satchel-tabs button[aria-pressed=true]{background:linear-gradient(#fffdf4,#fbefd2);border-color:#e2bf6e;color:#6b3f0c;box-shadow:inset 0 3px 0 #f0b830}
+html body:is([data-screen=cityBag],[data-screen=cityCraft],[data-screen=cityVault],[data-screen=cityDevour]) #stage #main :is(.satchel-foot,.vault-hint){background:linear-gradient(#fffdf6,#fbf0d6);border:1px solid #ead7a6;border-radius:12px;color:#4a4030}
+html body[data-screen=cityVault] #stage #main .vault-hint{border-radius:0 0 12px 12px;border-top:0}
+html body:is([data-screen=cityBag],[data-screen=cityCraft],[data-screen=cityVault],[data-screen=cityDevour]) #stage #main :is(.satchel-foot,.vault-hint) button{background:linear-gradient(#fff3a8,#f0b830);border:1px solid #d9a23a;border-radius:2em;color:#5a2a06;text-shadow:0 1px 0 #fff8;box-shadow:0 1px 3px #8a5a1233}
+html body:is([data-screen=cityBag],[data-screen=cityCraft],[data-screen=cityVault],[data-screen=cityDevour]) #stage #main :is(.satchel-foot,.vault-hint) button:disabled{background:#f1ece2;border-color:#e0d6c0;color:#a89a80;filter:none;opacity:1;box-shadow:none}
+html body[data-screen=cityBag] #stage #main .satchel-actions button{color:#5a3a12;text-shadow:0 1px 0 #fff}
+/* bottom bar shared by the four rooms */
+html body:is([data-screen=cityBag],[data-screen=cityCraft],[data-screen=cityVault],[data-screen=cityDevour]) #stage #main .satchel-nav{background:linear-gradient(#fffdf6,#f3e6c6);border-top:1px solid #e2c47a;box-shadow:0 -2px 8px #8a5a1214}
+html body:is([data-screen=cityBag],[data-screen=cityCraft],[data-screen=cityVault],[data-screen=cityDevour]) #stage #main .satchel-nav button:not([data-back]){color:#6a5a40!important;text-shadow:0 1px 0 #fff}
+html body:is([data-screen=cityBag],[data-screen=cityCraft],[data-screen=cityVault],[data-screen=cityDevour]) #stage #main .satchel-nav button[aria-current]:not([data-back]){color:#a0560a!important}
+/* Gear Crafting: quality list, work area, family tabs */
+html body[data-screen=cityCraft] #stage #main .loom-body aside button:not(.tu-tab){background:linear-gradient(#fffdf6,#f5ead0);border:1px solid #e2c47a;border-radius:10px;color:#5a3a12;text-shadow:none;box-shadow:0 1px 3px #8a5a1218}
+html body[data-screen=cityCraft] #stage #main .loom-body aside button.loom-tier:not(.tu-tab){background:linear-gradient(#f7fbff,#e3f0fb);border-color:#bcd8f2;color:#3a5a7a}
+html body[data-screen=cityCraft] #stage #main .loom-body aside button[aria-pressed=true]:not(.tu-tab){background:linear-gradient(#ffe7a0,#e9b552);border-color:#fff3c4;color:#4a2a08;box-shadow:0 0 0 2px #c98a2a55,0 0 8px #ffd76a77}
+html body[data-screen=cityCraft] #stage #main .loom-work{color:#3a3020}
+html body[data-screen=cityCraft] #stage #main .loom-work h2{color:#8a5a12;text-shadow:0 1px 0 #fff}
+html body[data-screen=cityCraft] #stage #main .loom-work p{color:#4a4030}
+html body[data-screen=cityCraft] #stage #main .loom-rate{color:#22814a}html body[data-screen=cityCraft] #stage #main .loom-rate.low{color:#d43a3a}
+html body[data-screen=cityCraft] #stage #main .loom button.loom-orbit{display:grid;place-items:center;margin:0 auto;border-radius:50%!important;background:repeating-radial-gradient(circle,transparent 0 15%,#e2bf6e40 16% 17%,transparent 18% 23%),radial-gradient(#ffffff,#dcefff 58%,#ffffff00 71%)!important}
+html body[data-screen=cityCraft] #stage #main .loom .loom-face:not(.q-relic5,.q-rainbow,.q-god){background:linear-gradient(#fff,color-mix(in srgb,var(--rarity) 28%,#fff));box-shadow:0 2px 8px color-mix(in srgb,var(--rarity) 40%,transparent)}
+html body[data-screen=cityCraft] #stage #main .loom .loom-face b{background:color-mix(in srgb,var(--rarity) 80%,#3a1a10)}
+html body[data-screen=cityCraft] #stage #main .loom .loom-face small{text-shadow:0 1px 1px #6a3a00,0 0 2px #6a3a00}
+html body[data-screen=cityCraft] #stage #main .loom .loom-plus{background:#fffaf0;border:2px dashed #d6a94a;color:#c08a2a}
+html body[data-screen=cityCraft] #stage #main .loom .loom-lock{background:#f3ede0;border:2px solid #e0d3b0;opacity:.85}
+html body[data-screen=cityCraft] #stage #main .loom-buttons button{background:linear-gradient(#fff3a8,#f0b830);border:1px solid #d9a23a;color:#5a2a06;text-shadow:0 1px 0 #fff8;box-shadow:0 2px 4px #8a5a1233}
+html body[data-screen=cityCraft] #stage #main .loom-buttons button:disabled{background:#f1ece2;border-color:#e0d6c0;color:#a89a80;opacity:1;box-shadow:none}
+html body[data-screen=cityCraft] #stage #main .loom .loom-slot[aria-pressed=true]{outline:3px solid #f0b830;background:#ffe27a40}
+html body[data-screen=cityCraft] #stage #main .loom-slot em{color:#22814a}html body[data-screen=cityCraft] #stage #main .loom-slot em.low{color:#d43a3a}
+html body[data-screen=cityCraft] #stage #main .loom .loom-slots:has(>:nth-child(6)){grid-template-columns:repeat(6,minmax(0,1fr))}
+html body[data-screen=cityCraft] #stage #main .loom .loom-kinds{background:linear-gradient(#f7fbff,#e3f0fb);border-top:1px solid #bcd8f2}
+html body[data-screen=cityCraft] #stage #main .loom .loom-kinds button{border-right:1px solid #cfe0ef;color:#4a6a8a;text-shadow:none}
+html body[data-screen=cityCraft] #stage #main .loom .loom-kinds button[aria-pressed=true]{background:linear-gradient(#fffdf4,#fbefd2);color:#6b3f0c;box-shadow:inset 0 3px 0 #f0b830}
+html body[data-screen=cityCraft] #stage #main .satchel.tu-room .tu-list{background:#ffffffa6;border:1px solid #cfe0ef}
+/* help discs (craft and Devour) like Tier-up's */
+html body:is([data-screen=cityCraft],[data-screen=cityDevour]) #stage #main .satchel .maw-help{border:2px solid #e2bf6e;background:radial-gradient(#fff,#fbefd2);box-shadow:0 1px 3px #0002;color:#8a5a12;font-family:Georgia,serif;font-weight:900}
+/* Devour */
+html body[data-screen=cityDevour] #stage #main .maw-stage{background:radial-gradient(ellipse at 24% 55%,#d9c2ff88,transparent 58%)}
+html body[data-screen=cityDevour] #stage #main .maw-pic{filter:drop-shadow(0 6px 8px #5a3a8a44)}
+html body[data-screen=cityDevour] #stage #main .maw-info h2{color:#5a3a8a;text-shadow:0 1px 0 #fff}html body[data-screen=cityDevour] #stage #main .maw-info h2 b{color:#c07a10}
+html body[data-screen=cityDevour] #stage #main .maw-bar{background:#fff;border:1px solid #c9b2ef;box-shadow:inset 0 1px 2px #5a3a8a22}
+html body[data-screen=cityDevour] #stage #main .maw-bar span{color:#2a1a4a;text-shadow:0 0 2px #fff,0 0 3px #fff}
+html body[data-screen=cityDevour] #stage #main .maw-stats{color:#3a3020}html body[data-screen=cityDevour] #stage #main .maw-stats b{color:#3a3020}html body[data-screen=cityDevour] #stage #main .maw-stats em{color:#22914a}
+html body[data-screen=cityDevour] #stage #main .satchel .maw-auto{color:#4a4030}
+html body[data-screen=cityDevour] #stage #main .maw-auto i{background:#fff;border-color:#c9b2ef}
+html body[data-screen=cityDevour] #stage #main .maw-auto[aria-pressed=true] i{background:#6fe07f;border-color:#3aa060;box-shadow:inset 0 0 0 2px #fff}
+html body[data-screen=cityDevour] #stage #main .maw-none{color:#6a5a40}
+html body[data-screen=cityBag] #stage #main .satchel-actions button :is(img,svg,.generated-image,.pet-portrait){filter:drop-shadow(0 1px 2px #5a3a1266)}
