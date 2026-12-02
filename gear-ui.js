@@ -271,7 +271,7 @@ function bagCard(icon,hue,name,type,have,text,buttons=''){
 function bagOpen(key){
  const r=WonderGear,id=key.slice(2),gold=(label,action)=>'<button class="den-gold" onclick="'+action+'">'+denPlain+label+'</button>';
  if(key[0]==='i'){const i=r.bagItemById[id],n=r.bagCount(S,id);if(!i||!n)return;const many=Math.min(n,bagUseMany);
-  bagCard(bagIcon(id),bagHue(i.rarity),i.name,i.kind,n,i.text,i.comp?gold('Companion',"$('#modal').close();companionKey='"+i.comp+"';go('cityCompanion')"):i.pet?gold('Pets',"$('#modal').close();petPage='"+(id==='badgeOre'?'Badge':/^(spiritEmber|mythPlume)$/.test(id)?'Evolve':'Formation')+"';go('cityPet')"):id==='ascendShard'?gold('Tier-up',"$('#modal').close();tierUpGo()"):i.mat?gold('Forge',"$('#modal').close();forgeGo('"+(/^(awakenCore|evoOre|enchantScroll|divineSpark)$/.test(id)?'Awaken':'Set')+"','"+({awakenCore:'Awaken',evoOre:'Gear Evolution',enchantScroll:'Enchant',divineSpark:'Deify'}[id]||'Aurora Set')+"')"):gold('Use',"bagUse('"+id+"',1)")+(many>1?gold('Use '+many,"bagUse('"+id+"',"+many+")"):''))}
+  bagCard(bagIcon(id),bagHue(i.rarity),i.name,i.kind,n,i.text,i.comp?gold('Companion',"$('#modal').close();companionKey='"+i.comp+"';go('cityCompanion')"):i.pet?gold('Pets',"$('#modal').close();petOpen('"+(id==='badgeOre'?'Badge':/^(spiritEmber|mythPlume)$/.test(id)?'Evolve':'Formation')+"')"):id==='ascendShard'?gold('Tier-up',"$('#modal').close();tierUpGo()"):i.mat?gold('Forge',"$('#modal').close();forgeGo('"+(/^(awakenCore|evoOre|enchantScroll|divineSpark)$/.test(id)?'Awaken':'Set')+"','"+({awakenCore:'Awaken',evoOre:'Gear Evolution',enchantScroll:'Enchant',divineSpark:'Deify'}[id]||'Aurora Set')+"')"):gold('Use',"bagUse('"+id+"',1)")+(many>1?gold('Use '+many,"bagUse('"+id+"',"+many+")"):''))}
  else if(key[0]==='m'){const m=r.materialDefs.find(m=>m.id===id);if(m)bagCard(equipmentIcon(m.icon),m.color,m.name,'Material',r.state(S).materials[id],bagNotes[id])}
  else if(key==='t:seals')bagCard(denIcon('misc',0,4,1),bagHue('p'),'Talent Seal','Pet material',r.talentState(S).seals,'Pays for learning pet talents and for scrolls in the Talent Shop. Dungeon guardians and Jungle Trek chests give seals.',gold('Pet Talent',"$('#modal').close();go('cityPet');talentGo(0)"));
  else if(key==='t:books')bagCard(denIcon('misc',1,4,1),bagHue('o'),'Prophecy Book','Pet material',r.talentState(S).books,'Shows which talent Learn would inscribe before you decide to keep it.',gold('Pet Talent',"$('#modal').close();go('cityPet');talentGo(0)"));
@@ -1130,7 +1130,9 @@ function duelRoom(){
   ${nav}</section>`;
 }
 
-let petPage='Formation',petFocus=null,emblemFilter='All',petBack='',petBackNext='';
+let petPage='Formation',petFocus=null,emblemFilter='All',petBack='',petBackNext='',petPageNext='';
+// Open the Pets room on a page and pet from elsewhere (bag item cards, the home Power Up menu): openScreen reads both.
+function petOpen(page,id){petPageNext=page||'';if(id)homePetPick=id;go('cityPet')}
 // Leaving the room: back to Wonders when it was opened from the Pets tab there, otherwise to the city.
 function petLeave(){if(petBack==='wonders'){petBack='';filter='wings';go('collection')}else go('home')}
 const petPages=['Formation','Gallery','Assist','Badge'];
@@ -1245,10 +1247,10 @@ function petStarCount(id){return id==='d1'?S.emberStars||0:S.petStars?.[id]||0}
 const PET_RANK=['Common','Rare','Epic','Super Rare','Legendary'];
 function petOrder(list){const team=WonderGear.petTeam(S),r=p=>PET_RANK.indexOf(p.rarity),sh=p=>WonderGear.petShards?.(S,p.id)||0;
  return list.map((p,i)=>({p,i,own:S.owned.includes(p.id),dep:team.includes(p.id)})).sort((a,b)=>b.own-a.own||(a.own?b.dep-a.dep||r(b.p)-r(a.p):r(a.p)-r(b.p)||sh(b.p)-sh(a.p))||a.i-b.i).map(x=>x.p)}
-function petCard(id,click,label,selected=false){
+function petCard(id,click,label,selected=false,dot=false){
  if(!id)return '<button class="den-card den-empty" onclick="'+click+'" aria-label="'+label+'">'+denPlain+'<i>+</i><small>'+label+'</small></button>';
  const p=item(id),[tag,key]=petRarity[p.rarity]||[p.rarity,'r'],stars=petStarCount(id);
- return '<button class="den-card den-'+key+(S.owned.includes(id)?'':' den-locked')+'" aria-pressed="'+selected+'" aria-label="'+esc(p.name)+', '+p.rarity+', '+label+'" onclick="'+click+'"><em>'+tag+'</em>'+(typeof petEvoBadge==='function'?petEvoBadge(id):'')+(S.owned.includes(id)?'':'<i class="den-lockchip" aria-hidden="true">🔒</i>')+'<img src="'+petPicture(p)+'" alt="" draggable="false"><span class="den-stars">'+'★'.repeat(stars)+'</span><b>'+esc(p.name)+'</b><small>'+label+'</small></button>';
+ return '<button class="den-card den-'+key+(S.owned.includes(id)?'':' den-locked')+'" aria-pressed="'+selected+'" aria-label="'+esc(p.name)+', '+p.rarity+', '+label+'" onclick="'+click+'"><em>'+tag+'</em>'+(typeof petEvoBadge==='function'?petEvoBadge(id):'')+(S.owned.includes(id)?'':'<i class="den-lockchip" aria-hidden="true">🔒</i>')+(dot?'<u class="pe-dot" aria-label="can evolve"></u>':'')+'<img src="'+petPicture(p)+'" alt="" draggable="false"><span class="den-stars">'+'★'.repeat(stars)+'</span><b>'+esc(p.name)+'</b><small>'+label+'</small></button>';
 }
 function pickPet(slot){
  const team=WonderGear.petTeam(S),owned=petOrder(ITEMS.filter(p=>p.type==='dragon'&&S.owned.includes(p.id)));
@@ -1322,7 +1324,7 @@ function cityPet(){
  const fam=rules.familiars.some(q=>q.id===p.id),shards=rules.state(S).materials.shard,starShards=p.id==='d1'?S.emberShards||0:fam?rules.petStarFund(S,p.id):shards,teamAtk=rules.petTeamAttack(S);
  const switchTo=(page,id)=>"petTab('"+page+"','"+id+"')";
  const art=(q,cls)=>(cls.startsWith('den-main')&&typeof petEvoAura==='function'?petEvoAura(q.id):'')+'<img class="'+cls+'" src="'+petPicture(q)+'" alt="'+esc(q.name)+'" draggable="false">';
- const strip=(list,page)=>'<div class="den-strip">'+list.map(q=>petCard(q.id,switchTo(page,q.id),S.owned.includes(q.id)?'Lv. '+rules.petLevel(S,q.id):'Locked',q.id===p.id)).join('')+'</div>';
+ const strip=(list,page)=>'<div class="den-strip">'+list.map(q=>petCard(q.id,switchTo(page,q.id),S.owned.includes(q.id)?'Lv. '+rules.petLevel(S,q.id):'Locked',q.id===p.id,(page==='Gallery'||page==='Evolve')&&typeof PetEvo!=='undefined'&&PetEvo.can(S,q.id))).join('')+'</div>';
  const lineup='<div class="den-lineup">'+team.slice(0,3).map((id,i)=>'<div>'+petCard(id,id?switchTo('Formation',id):'pickPet('+i+')',id?'Lv. '+rules.petLevel(S,id):'Deploy',id===p.id)+(id?'<button class="den-link" onclick="pickPet('+i+')">'+denPlain+'Replace</button>':'<span class="den-link"></span>')+'</div>').join('')+'</div>';
  const power=n=>'<div class="den-power">⚔ <b>'+fmt(n)+'</b></div>';
  const up=n=>'<i class="den-up">▲ '+n+'</i>';
@@ -1377,7 +1379,7 @@ function cityPet(){
   top=power(atk);
   const state=team.includes(p.id)?'Deployed':owned?'Collected':'Not collected';
   body='<div class="den-head"><em class="den-rarity den-'+key+'">'+tag+'</em><div><h2>'+esc(p.name)+'</h2><small>'+kind+' · '+state+'</small></div></div>'
-   +'<div class="den-stage den-solo"><span class="den-glow"></span>'+art(p,'den-main'+(owned?'':' den-dim'))+(owned?'':'<span class="den-notyet">🔒 Not collected yet</span>')+'<div class="den-side"><button onclick="petTab(\'Summon\')">'+denPlain+'<i>✧</i>Summon</button><button onclick="petTab(\'Synthesize\')">'+denPlain+'<i>❖</i>Synthesize</button>'+(typeof petEvoView==='function'?'<button onclick="petTab(\'Evolve\')">'+denPlain+'<i>✺</i>Evolve</button>':'')+'<button onclick="'+switchTo('Badge',p.id)+'">'+denPlain+'<i>⬟</i>Badge</button></div><p class="den-starrow">'+(stars?'★'.repeat(stars):'<s>☆</s>')+(stars<6?'<u>▲</u>'+'★'.repeat(stars+1):'')+'</p></div>'
+   +'<div class="den-stage den-solo"><span class="den-glow"></span>'+art(p,'den-main'+(owned?'':' den-dim'))+(owned?'':'<span class="den-notyet">🔒 Not collected yet</span>')+'<div class="den-side"><button onclick="petTab(\'Summon\')">'+denPlain+'<i>✧</i>Summon</button><button onclick="petTab(\'Synthesize\')">'+denPlain+'<i>❖</i>Synthesize</button>'+(typeof petEvoView==='function'?(evoGo=>'<button onclick="petTab(\'Evolve\''+(evoGo?',\''+evoGo+'\'':'')+')">'+denPlain+'<i>✺</i>Evolve'+(evoGo?'<u class="pe-dot" aria-label="can evolve"></u>':'')+'</button>')(PetEvo.can(S,p.id)?p.id:PetEvo.first(S)):'')+'<button onclick="'+switchTo('Badge',p.id)+'">'+denPlain+'<i>⬟</i>Badge</button></div><p class="den-starrow">'+(stars?'★'.repeat(stars):'<s>☆</s>')+(stars<6?'<u>▲</u>'+'★'.repeat(stars+1):'')+'</p></div>'
    +'<section class="den-panel"><h3>Pet ATK <b>'+fmt(atk)+'</b>'+(stars<6?' ▲ <b>'+fmt(atk+30)+'</b>':'')+' <span>Star bonus <b>+'+stars*30+'</b>'+(stars<6?' ▲ <b>+'+(stars+1)*30+'</b>':'')+'</span></h3><div class="den-track">'+[1,2,3,4,5,6].map(n=>'<span class="'+(n<=stars?'on':'')+'"><b>'+(n<=stars?'✦':'+'+n*30)+'</b><small>★'+n+'</small></span>').join('')+'</div><p>Total star bonus: <b>+'+stars*30+' ATK</b>'+(rules.petSpares(S,p.id)?' · spare copies <b>×'+rules.petSpares(S,p.id)+'</b>':'')+'</p>'+(fam?'<div class="den-shardbar"><u style="width:'+Math.min(100,owned?rules.petShards(S,p.id)/(rules.petStarCost(S,p.id)||1)*100:rules.petShards(S,p.id)/rules.petShardNeed*100)+'%"></u><span>'+(owned?'Shards <b>'+fmt(rules.petShards(S,p.id))+'</b>'+(rules.petStarCost(S,p.id)?' / '+rules.petStarCost(S,p.id)+' for ★'+(stars+1):''):'Shards <b>'+rules.petShards(S,p.id)+'</b> / '+rules.petShardNeed+' to unlock')+'</span></div><p class="den-hint">'+(owned?'Pet Summon gives shards of this pet; they raise its stars. A spare copy counts as '+rules.petShardNeed+' shards.':rules.petShardNeed+' shards from Pet Summon unlock this pet.')+'</p>':'')+'</section>'
    +'<div class="den-starup"><span class="den-orb">'+art(p,'')+'</span>'+(owned?buy(offers.Stars):buy({have:S.gold,cost:p.cost,unit:'gold',label:'Unlock',act:'petUnlock()',icon:uiIcon('gold')}))+'</div>'
    +strip(pets,'Gallery');
@@ -2206,7 +2208,7 @@ function cloudBattleView(){
   }
   // Figures stand out from the painted hall (user: "Reina and the boss blend into the background"): a white rim and richer colour.
   if(!riding){ctx.save();ctx.shadowColor='#ffffffe6';ctx.shadowBlur=9;ctx.filter='saturate(1.18) contrast(1.06)';drawReina(ctx,actor,140,368,155,220);ctx.restore()}const bowAt=reinaBowPoint(140,368,155,220);
-  if(!riding)pets.forEach(p=>{const x=[70,205,110][p.i],y=[392,396,330][p.i],hop=Math.sin(t*3+p.i)*3+p.kick*6;ctx.save();ctx.globalAlpha=riding?.35:1;drawPetAnim(ctx,p.id,x,y-hop,72,72,t+p.i*.37,p.kick>.4);ctx.restore()});
+  if(!riding)pets.forEach(p=>{const x=[70,205,110][p.i],y=[392,396,330][p.i],hop=Math.sin(t*3+p.i)*3+p.kick*6;ctx.save();ctx.globalAlpha=riding?.35:1;if(typeof drawPetEvoGlow==='function')drawPetEvoGlow(ctx,p.id,x,y,72,t+p.i*.9);drawPetAnim(ctx,p.id,x,y-hop,72,72,t+p.i*.37,p.kick>.4);ctx.restore()});
   if(!c.done||wall-c.doneAt<600){ctx.save();ctx.filter='saturate(1.2) contrast(1.08)';if(role==='Boss'){ctx.shadowColor='#ffd361';ctx.shadowBlur=14}else{ctx.shadowColor='#ffffffe6';ctx.shadowBlur=10}if(t-hurt<.12)ctx.filter='brightness(1.8)';ctx.globalAlpha=foeA;drawCloudFoe(ctx,art,486,369,200,245,t,nextOrb,orb,hurt);ctx.restore()}
   for(let i=shots.length-1;i>=0;i--){const k=(t-shots[i].at)/.3;if(k>=1){const n=dmg(shots[i].big);nums.push({at:t,n,big:shots[i].big,x:470+Math.random()*40,y:200});addImpact(g,480,232,shots[i].big?'#ffe27a':'#fff0c0');hurt=t;shots.splice(i,1)}else{const ax=bowAt[0]+(470-bowAt[0])*k,ay=bowAt[1]+(236-bowAt[1])*k,col=registeredShootBitmap()?.color||'#ffe27a',len=Math.min(ax-bowAt[0],shots[i].big?150:95);
    // a glowing trail behind each arrow, in the bow's colour (the Celestial Arrow's is longer and wider)
@@ -2369,7 +2371,7 @@ function cityCloudWar(){
  $('#main').innerHTML='<section class="cloud-war"><div class="cloud-heading"><strong>Cloud War</strong>'+(cloudCount===4?'<span class="cloud-round">This round ends in <b data-round>'+cloudClock()+'</b></span>':'<small>Battle starts at 19:30</small>')+'</div><div class="cloud-field map-'+cloudCount+'"><div class="cloud-map-plane">'+(cloudCount===4?cloudFourBoard(nodes):cloudCount===2?cloudLinkedMap(nodes):markers)+'</div></div>'+(cloudCount===4?'<div class="cloud-carnage">'+artImage('hud-rush','')+'<span>Carnage Points<b data-carnage>'+cloudCarnageLeft()+' / '+WonderGear.cloudRules.carnageCap+'</b><button class="cloud-plus" onclick="cloudFlaskShow()" aria-label="Buy Carnage Points">'+denPlain+'+</button></span><span class="cloud-open">'+cloudFactions[cloudMine][0]+' cities open <b>'+cloudOpen(cloudMine)+' / 6</b>'+(cloudHeld(cloudMine)>cloudOpen(cloudMine)?' · <b>+'+(cloudHeld(cloudMine)-cloudOpen(cloudMine))+'</b> taken':'')+'</span></div>':'')+'<div class="cloud-actions"><button data-back aria-label="Back to city" onclick="go(\'home\')">‹</button>'+(cloudCount===4?[[0,'Cloud Shop','cloudShopShow()'],[1,'Faction Status','cloudStatusShow()'],[2,'Point Rewards','cloudPointsShow()'],[3,'Rankings','cloudRankShow()']].map(([icon,name,act])=>'<button class="cloud-tool" onclick="'+act+'">'+denPlain+cloudToolIcon(icon)+name+(name==='Point Rewards'?'<i class="cloud-dot"'+(cloudClaimable()?'':' hidden')+'></i>':'')+'</button>').join(''):'')+(cloudCount===4&&typeof cloudHuntTool==='function'?cloudHuntTool():'')+'<button class="cloud-tool" onclick="cloudBrief('+[3,2,4].indexOf(cloudCount)+')">'+denPlain+cloudToolIcon(4)+'Guide</button></div></section>';
  if(cloudCount===4){
   cloudPlayerDuel=null;
-  startCloudPatrol();
+  startCloudPatrol();if(typeof cloudHuntWatch==='function')cloudHuntWatch();
   const field=$('.cloud-field.map-4');
   field.scrollLeft=offset?offset[0]:0;
   field.scrollTop=offset?offset[1]:0;

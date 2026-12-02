@@ -91,9 +91,23 @@ function petSupport(g,dt){
  }
  return false;
 }
+// Pet Evolution glow in the halls and the Cloud War fight: a soft radial light behind an evolved pet and a thin ring on
+// the ground, in the stage colour (Dawnborn green, Starlit blue, Mythic gold). Plain gradients, no ctx.filter (Safari).
+function petEvoRgba(hex,a){const n=parseInt(hex.slice(1),16);return 'rgba('+(n>>16)+','+(n>>8&255)+','+(n&255)+','+a+')'}
+function drawPetEvoGlow(c,id,x,floor,size,t){
+ if(typeof PetEvo==='undefined'||typeof S==='undefined')return;
+ const n=PetEvo.stage(S,id);if(!n)return;
+ const col=PetEvo.stages[n].col,pulse=typeof motionAllowed==='function'&&!motionAllowed()?1:.9+.1*Math.sin(t*2.1),r=size*(.6+.07*n)*pulse,cy=floor-size*.45;
+ c.save();
+ const glow=c.createRadialGradient(x,cy,0,x,cy,r);glow.addColorStop(0,petEvoRgba(col,.38+.07*n));glow.addColorStop(.55,petEvoRgba(col,.18+.04*n));glow.addColorStop(1,petEvoRgba(col,0));
+ c.fillStyle=glow;c.beginPath();c.arc(x,cy,r,0,Math.PI*2);c.fill();
+ c.strokeStyle=petEvoRgba(col,.35+.1*n);c.lineWidth=1.5+n*.5;c.beginPath();c.ellipse(x,floor-1,size*.44,size*.11,0,0,Math.PI*2);c.stroke();
+ c.restore();
+}
 function drawCrawlPet(c,g,p){
  const still=!motionAllowed(),hop=still?0:p.moving?Math.abs(Math.sin(g.clock*9+p.i*1.7))*7:Math.sin(g.clock*2.6+p.i*2)*2+2,lunge=still?0:p.kick*46;
  c.save();c.fillStyle='rgba(20,28,40,.34)';c.beginPath();c.ellipse(p.x,p.y+6,28-hop*.6,7,0,0,Math.PI*2);c.fill();
+ drawPetEvoGlow(c,p.id,p.x,p.y+7,76,(g.clock||0)+p.i*.9);
  drawPetAnim(c,p.id,p.x+lunge,p.y+7-hop,76,76,(g.clock||0)+p.i*.37,p.kick>.3);c.restore();
 }
 function setupCrawl(g){g.crawl={hero:{x:118,y:330,tx:285,ty:310},enemy:{x:520,y:300},engaged:false,exitReady:false,shots:[],danger:null,roomTime:0};}
