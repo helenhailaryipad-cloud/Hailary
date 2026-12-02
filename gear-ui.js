@@ -44,13 +44,14 @@ function openEquipment(uid, view='summary', page=0){
   const primary=Object.keys(detail.base).filter(key=>detail.base[key]).slice(0,2);
   content=primary.map(key=>statLines({[key]:detail.total[key]})).join('');
  }else if(view==='upgrades'){
-  const options=[['enhance','Enhance'],['star','Gear Crafting'],['gem','Socket gem'],['craft','Craft next tier']];
+  const options=[['enhance','Enhance'],['star','Gear Crafting'],['gem','Socket gem'],['tierup','Tier-up']];
   pages=options.length;
   page=Math.max(0,Math.min(page,pages-1));
   const [action,label]=options[page],price=rules.cost(item,action);
-  const locked=action==='craft'&&template.tier+1>rules.unlockedTier(S);
+  const locked=false;
   const available=price&&!locked&&S.gold>=(price.gold||0)&&rules.materialDefs.every(m=>eq.materials[m.id]>=(price[m.id]||0));
-  content=action==='star'?`<strong>Quality · ${quality.name}</strong><p>Finer pieces are made in Gear Crafting out of spare pieces of the quality below.</p>
+  content=action==='tierup'?`<strong>Tier-up</strong><p>Orange (2★) and finer pieces move to the next tier in Gear Crafting · Tier-up. They keep quality, enhancement and gems.</p>
+   <button onclick="$('#modal').close();tierUpGo(${uid})">Open Tier-up</button>`:action==='star'?`<strong>Quality · ${quality.name}</strong><p>Finer pieces are made in Gear Crafting out of spare pieces of the quality below.</p>
    <button onclick="equipmentAction(${uid},'star','${stamp}')">Gear Crafting</button>`:`<strong>${label}</strong><p>${locked?'Requires Lv. '+rules.requiredLevel(template.tier+1):priceText(price)}</p>
    <button ${!available?'disabled':''} onclick="equipmentAction(${uid},'${action}','${stamp}')">${label}</button>`;
  }else{
@@ -180,24 +181,7 @@ let forgeUid=null,forgeMode='tier',forgeDonors=[];
 function setForgeMode(mode){forgeMode='tier';forgeDonors=[];gearWorkspace()}
 function selectForgePiece(uid){forgeUid=uid;forgeDonors=[];gearWorkspace()}
 function buyForgeStone(){if(!eqRules().buyStone(S))return;save();wallet();gearWorkspace();toast('Synthesis stone +1')}
-function synthesizePiece(uid,stamp){
- const r=eqRules(),e=r.state(S).items.find(i=>i.uid===uid);
- if(!e||equipmentStamp(e)!==stamp)return;
- const result=r.perform(S,uid,'craft');
- if(!result.ok){toast(result.error);return}
- save();wallet();gearWorkspace();toast(r.catalog[e.template].name+' crafted')
-}
-function forgeRecipe(pieces,eq){
- const r=eqRules(),e=pieces.find(i=>i.uid===forgeUid)||pieces[0];
- if(!e)return '';
- const source=r.catalog[e.template],price=r.cost(e,'craft'),next=r.catalog[source.slot+'-t'+(source.tier+1)];
- const icon=t=>`<span class="forge-piece" style="--rarity:${t.color}">${gearArt(t)}<b>T${t.tier}</b></span>`;
- const store=`<p>Forge keeper: up to 2 stones daily · Wishes: 10% · Boss wheel: 1 stone on the stone segment.</p><button ${S.gold<r.stonePrice?'disabled':''} onclick="buyForgeStone()">Buy 1 stone · ${fmt(r.stonePrice)} gold</button>`;
- if(!next)return `<section class="forge-recipe">${icon(source)}<h2>${source.name} · Maximum tier</h2>${store}</section>`;
- const required=r.requiredLevel(next.tier),ready=level()>=required&&Object.entries(price).every(([k,n])=>(k==='gold'?S.gold:eq.materials[k])>=n);
- const resources=Object.entries(price).map(([k,n])=>{const m=r.materialDefs.find(m=>m.id===k),owned=k==='gold'?S.gold:eq.materials[k];return `<div class="forge-resource ${owned<n?'short':''}">${m?equipmentIcon(m.icon):uiIcon('gold')}<span>${m?m.name:'Gold'}</span><b>${fmt(owned)} / ${fmt(n)}</b>${owned<n?`<small>Need ${fmt(n-owned)} more</small>`:''}</div>`}).join('');
- return `<section class="forge-recipe"><div class="forge-product">${icon(source)}<span aria-hidden="true">→</span>${icon(next)}<div><h2>${next.name}</h2><p>T${source.tier} → T${next.tier} · Requires Lv. ${required}</p></div></div><h3>In bag / required</h3><div class="forge-resources">${resources}</div><button class="primary" ${ready?'':'disabled'} onclick="synthesizePiece(${e.uid},'${equipmentStamp(e)}')">Synthesize T${next.tier}</button>${store}</section><h3>Select equipment</h3>`;
-}
+function forgeRecipe(){return `<section class="forge-recipe"><h2>Tier-up</h2><p>Raising a piece's tier now lives in Gear Crafting · Tier-up: the piece keeps its quality, enhancement and gems.</p><button onclick="tierUpGo()">Open Tier-up</button></section>`}
 function gearWorkspace(){
  const r=eqRules(),eq=r.state(S);
  const titles={inventory:'Bag',forge:'Gear Crafting',warehouse:'Warehouse'};
@@ -209,7 +193,7 @@ function gearWorkspace(){
   const stored=eq.items.filter(e=>e.stored),spares=pieces.filter(e=>!r.equipped(eq,e.uid));
   content=`<section class="warehouse-pane"><h2>Stored gear · ${stored.length}</h2><div class="work-grid">${stored.map(storage).join('')||'<p>Your vault is empty.</p>'}</div></section><section class="warehouse-pane"><h2>Bag · ${spares.length}</h2><div class="work-grid">${spares.map(storage).join('')||'<p>No spare gear to deposit.</p>'}</div></section>`;
  }else{
-  content=(screen==='forge'?`<div class="tabs">${[['tier','Raise tier']].map(([id,label])=>`<button class="${forgeMode===id?'active':''}" onclick="setForgeMode('${id}')">${label}</button>`).join('')}</div>`+forgeRecipe(pieces,eq):'')+'<div class="work-grid">'+pieces.map(card).join('')+'</div>';
+  content=(screen==='forge'?forgeRecipe():'')+'<div class="work-grid">'+pieces.map(card).join('')+'</div>';
   if(screen==='inventory')content+='<h2>Materials</h2><div class="work-grid">'+r.materialDefs.map(m=>`<button class="storage-slot material-cell" aria-label="${m.name}, ${fmt(eq.materials[m.id])}" onclick="materialInfo('${m.id}')">${equipmentIcon(m.icon)}<strong>${m.name}</strong><small>${fmt(eq.materials[m.id])}</small></button>`).join('')+'</div>';
  }
  $('#main').innerHTML=`<div class="topline"><h1>${titles[screen]}</h1></div><section class="gear-workspace">${content}</section>`;
