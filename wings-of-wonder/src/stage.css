@@ -13443,3 +13443,12 @@ html body[data-screen] #stage #main .city-hud .city-skills .city-tool.home-pet.p
 #stage #modal.sk-pop p.wu-total{margin:6px 0 4px;text-align:center;font-size:12.5px!important;color:#5a4a30!important}
 .wu-secs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wu-secs .wu-sec{margin:0}
 #stage #modal.sk-pop .wu-btns .den-gold{min-width:0;padding-left:.9em;padding-right:.9em}
+
+/* Item cards, light look (2026-12-02, visual rule): ivory body, dark text, the coloured head stays */
+#stage #modal.den-pop:has(.den-item){background:linear-gradient(180deg,#fffdf6,#f4ecd8);border:2px solid #e2c27a;box-shadow:0 14px 40px #1a2a5540}
+#stage #modal.den-pop:has(.den-item) #modalBody,#stage #modal.den-pop .den-item{color:#3b3550}
+#stage #modal.den-pop .den-item h3{color:#9a6a12}
+#stage #modal.den-pop .den-item p{color:#3b3550}
+#stage #modal.den-pop .den-item .den-why{color:#c0283c}
+#stage #modal.den-pop .den-item :is(input,select){background:#fff;color:#3b3550;border:1px solid #d9c28e;border-radius:8px}
+#stage #modal.den-pop .den-item :is(label,small,span):not(.den-item-head *){color:inherit}
