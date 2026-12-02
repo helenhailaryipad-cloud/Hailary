@@ -13728,3 +13728,7 @@ body[data-screen=relics] #stage>#main{inset:0!important;width:100%;height:100%;p
 #stage #main .well-nav button:not([data-back]){width:25%}
 .feat-dot{position:absolute;right:20%;top:.3cqh;width:.8em;height:.8em;border-radius:50%;background:#e0443a;border:1.5px solid #fff}
 #modalBody .sum-feat .den-card{border-color:#ffe27a;box-shadow:0 0 0 2px #ffb93c,0 0 10px #ffb93c}
+/* Summon room bottom bar, light (2026-12-02, visual rule): same light bar as the Bag rooms */
+html body[data-screen=citySummon] #stage #main .satchel-nav{background:linear-gradient(#fffdf6,#f3e6c6);border-top:1px solid #e2c47a;box-shadow:0 -2px 8px #8a5a1214}
+html body[data-screen=citySummon] #stage #main .satchel-nav button:not([data-back]){color:#6a5a40!important;text-shadow:0 1px 0 #fff;background:transparent}
+html body[data-screen=citySummon] #stage #main .satchel-nav button[aria-current]:not([data-back]){color:#a0560a!important;background:#ffe9b866}
