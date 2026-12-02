@@ -758,8 +758,10 @@ vm.runInContext(`{
  if(P.evolve(S,'d9')||P.why(S,'nope')!=='Unknown pet.')throw Error('Evolution: own pets only');
  S.petLevels={...(S.petLevels||{}),[id]:20};(S.petStars??={})[id]=2;
  if(!P.why(S,id).includes('Spirit Ember'))throw Error('Evolution needs embers');
+ if(P.due(S)||P.first(S))throw Error('No evolution due without embers');
  r.bagAdd(S,'spiritEmber',100);r.bagAdd(S,'mythPlume',10);S.gold=1e6;S.petShards={[id]:500};
  const a1=r.petAttack(S,id),e0=r.bagCount(S,'spiritEmber'),p0=r.bagCount(S,'mythPlume'),g0=S.gold,b0=r.petBolt(S,0,id,{},()=>.5);
+ if(!P.due(S)||P.first(S)!==id||!P.can(S,id))throw Error('Evolution due when a pet can evolve');
  if(P.why(S,id)!==''||!P.evolve(S,id)||P.stage(S,id)!==1)throw Error('Evolve to stage 1');
  if(r.bagCount(S,'spiritEmber')!==e0-10||r.bagCount(S,'mythPlume')!==p0||S.gold!==g0-20000||S.petShards[id]!==480)throw Error('Evolution cost taken once');
  if(Math.abs(r.petAttack(S,id)-a1*1.15)>1)throw Error('Evolution ATK multiplier in petAttack');
@@ -785,6 +787,13 @@ vm.runInContext(`{
  petEvoShop();petEvoHelp();petEvoWare('mythPlume');petEvoBuy('spiritEmber',true);
  petPage='TalentShop';cityPet();if(!$('#main').innerHTML.includes('pe-ware'))throw Error('Talent Shop sells evolution wares');
  const u='d0';S.petLevels[u]=20;(S.petStars??={})[u]=2;r.bagAdd(S,'spiritEmber',20);petFocus=u;petPage='Evolve';petEvoGo();if(P.stage(S,u)!==1)throw Error('Evolve button');
+ S.petEvo.st[u]=0;if(!P.due(S)||P.first(S)!==u)throw Error('Evolution due again');
+ petFocus='d5';petPage='Gallery';cityPet();h=$('#main').innerHTML;
+ if(!h.includes('pe-dot')||!h.includes("petTab('Evolve','d0')"))throw Error('Gallery shows the evolution red dot');
+ if(!homePowers().find(x=>x[0]==='Pet Evolution')?.[2])throw Error('Power Up menu: Pet Evolution dot');
+ petOpen('Evolve',P.first(S));if(screen!=='cityPet'||petPage!=='Evolve'||petFocus!==u)throw Error('Power Up opens the Evolve page');
+ S.petEvo.st[u]=1;if(P.due(S))throw Error('Nothing due after evolving');
+ petPage='Gallery';cityPet();if($('#main').innerHTML.includes('pe-dot')||homePowers().find(x=>x[0]==='Pet Evolution')[2])throw Error('No dot when nothing can evolve');
  if(!valid(S))throw Error('Save valid after evolving');petPage='Formation';
 }`,context);
 vm.runInContext(`{

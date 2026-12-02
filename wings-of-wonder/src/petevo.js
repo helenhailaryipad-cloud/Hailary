@@ -54,6 +54,11 @@ const PetEvo = {
     if (c) return c.kind === 'gold' ? 'Not enough gold.' : c.kind === 'shards' ? 'Not enough shards of this pet.' : 'Not enough ' + this.rules().bagItemById[c.id].name + 's.';
     return '';
   },
+  // Read only: can this pet evolve right now? `due`: can any pet she owns (red dots: Gallery Evolve button, pet cards,
+  // the home Power Up menu); `first`: the first such pet in the order of her collection, or ''.
+  can(s, id) { return this.isPet(id) && !this.why(s, id); },
+  first(s) { return (Array.isArray(s?.owned) ? s.owned : []).find(id => this.can(s, id)) || ''; },
+  due(s) { try { return !!this.first(s); } catch { return false; } },
   evolve(s, id) {
     if (this.why(s, id)) return false;
     const r = this.rules();
