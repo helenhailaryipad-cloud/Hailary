@@ -22,7 +22,7 @@ const Ladder = {
     [200, 4000, 1000], [500, 3000, 800], [Infinity, 2000, 600]],
   // Honor Shop, restocked every day at 00:00 UTC: [id, honor, a day]; id 'pearls:<n>' pays Moon Pearls.
   shop: [['matMount', 1000, 6], ['matElf', 1000, 6], ['sealbag', 600, 9], ['awakenCore', 1000, 2], ['matCloak', 1000, 3],
-    ['matBack', 1000, 3], ['matFootprint', 1000, 3], ['matTail', 1000, 3], ['ascendShard', 1200, 3], ['chest3', 20000, 1], ['petegg', 20000, 1], ['pearls:5000', 30000, 1]],
+    ['matBack', 1000, 3], ['matFootprint', 1000, 3], ['matTail', 1000, 3], ['ascendShard', 1200, 3], ['relicDust', 800, 5], ['chest3', 20000, 1], ['petegg', 20000, 1], ['pearls:5000', 30000, 1]],
   logMax: 20,
   day(now = Date.now()) { return new Date(now).toISOString().slice(0, 10); },
   period(now = Date.now()) { return this.day(now - this.settleHour * 3600e3); },
@@ -91,7 +91,7 @@ const Ladder = {
     const win = roll < this.chance(power, foe.power), from = this.rankOf(v.pts), gain = this.gain(v.pts, foe.pts, win);
     if (v.att >= this.max) v.at = now;
     v.att--; v.in = true; v.pts = Math.max(0, v.pts + gain); v.seed++;
-    const honor = win ? this.honorWin : this.honorLoss; v.honor += honor;
+    const honor = win ? Math.round(this.honorWin * (typeof MustDo !== 'undefined' ? MustDo.timedMul('honor', now) : 1)) : this.honorLoss; v.honor += honor;
     const to = this.rankOf(v.pts);
     v.log.unshift({ t: now, foe: foe.name, pts: foe.pts, win, gain, from, to }); v.log.length = Math.min(v.log.length, this.logMax);
     return { win, foe, from, to, gain, pts: v.pts, honor };
