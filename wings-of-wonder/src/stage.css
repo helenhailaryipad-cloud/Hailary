@@ -14576,3 +14576,17 @@ html body[data-screen=isleArena] #stage #main .isle-fighter b{background:#fffdf6
 html body[data-screen=isleArena] #stage #main #isle-actor-2 b{color:#a0461a}
 html body[data-screen=isleArena] #stage #main #isle-actor-0 b{background:linear-gradient(#fff3b8,#f3cf6a);color:#5a2a06}
 html body[data-screen=isleArena] #stage>.return-to-menu{background:url(assets/generated/ui-back.webp) 4px center/40px 40px no-repeat,linear-gradient(#fffdf6,#fbefd2);border:1.5px solid #e2c47a;color:#6b3f0c;text-shadow:none;box-shadow:0 2px 8px #2a4a7a33}
+/* App bottom nav and section sub-tabs, light everywhere (2026-12-02, visual rule): the More block above lit them only on
+   four screens, so the bar changed colour between screens. Same look on every screen that shows them. */
+html body:not([data-playing]):not([data-dark-nav]) #stage>nav{background:linear-gradient(#fffdf6f0,#f6ead0f5);border-top:1.5px solid #e2c47a;box-shadow:0 -3px 12px #2a4a7a22}
+html body:not([data-playing]):not([data-dark-nav]) #stage>nav>button{background:linear-gradient(#ffffff,#fbf1dc);border:1px solid #ead29a;box-shadow:0 1px 3px #8a6a1a1f;color:#6b4a1a;text-shadow:none}
+html body:not([data-playing]):not([data-dark-nav]) #stage>nav>button.active{background:linear-gradient(#fff3b8,#f3cf6a);border-color:#fff;box-shadow:0 2px 0 #c9901a,0 2px 8px #a0601a33;color:#5a2a06}
+html body:not([data-playing]):not([data-dark-nav]) #stage>nav .nav-label{color:inherit;text-shadow:none}
+html body:not([data-playing]):not([data-dark-nav]) #stage>#nav .section-tabs{background:#fffdf6d9;border-bottom:1px solid #e2c47a}
+html body:not([data-playing]):not([data-dark-nav]) #stage>#nav .section-tabs button{background:none;border:0;border-bottom:2px solid transparent;box-shadow:none;outline:0;color:#7a6a50;text-shadow:none}
+html body:not([data-playing]):not([data-dark-nav]) #stage>#nav .section-tabs button[aria-current=page]{background:linear-gradient(#fff3b8,#f3cf6a);border-radius:8px 8px 0 0;border-bottom-color:#d6a94a;color:#5a2a06}
+/* "Leave this game?" card, light (2026-12-02, visual rule) */
+html body #stage #modal.leave-modal{background:linear-gradient(180deg,#fffdf6,#f6ecd6);border:2px solid #e2c27a;box-shadow:0 14px 40px #2a3a6a55}
+html body #stage #modal.leave-modal .leave-pop h2{color:#7a4a12;text-shadow:none}
+html body #stage #modal.leave-modal .leave-pop p{color:#4a4030;text-shadow:none}
+html body #stage #modal.leave-modal .leave-go{background:linear-gradient(#fffdf6,#f3e6c6);border:1.5px solid #e2bf6e;color:#6b3f0c;text-shadow:none;box-shadow:0 2px 0 #c9a050}
