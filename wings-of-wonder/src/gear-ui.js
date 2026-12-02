@@ -906,7 +906,7 @@ function guildBuyNow(id){if(WonderGear.guildBuy(S,id)){save();cityGuild();toast(
 function guildLearnNow(){if(WonderGear.guildLearn(S,guildPick)){save();cityGuild()}else toast('Not enough contribution, or the guild level caps this stat.')}
 function guildAcademyValue(a,n){const v=Math.round(n*a.step*100)/100;return '+'+fmt(v)+(WonderGear.percentKeys.has(a.key)?'%':'')}
 // Bottom bar of the guild room; Guild War (guildwar.js) draws it too.
-function guildNav(){return `<div class="satchel-nav well-nav gld-nav"><button data-back aria-label="Back to city" onclick="go('home')">‹</button>${[['Info','Info',0],['Academy','Academy',6],['Beast','Guild Beast',4],['War','Guild War',-1],['Shop','Shop',7]].map(([p,n,i])=>`<button ${p===guildPage?'aria-current="page"':''} onclick="guildGo('${p}')">${denPlain}${i<0?`<img class="gld-ico gw-navico" src="${artPath('gwar-keep')}" alt="">`:gldIcon(i)}${n}${p==='War'&&typeof GuildWar!=='undefined'&&GuildWar.due(S)?'<i class="gld-dot gw-dot"></i>':''}</button>`).join('')}<button class="gld-quests" onclick="gqTab='daily';go('guildQuests')">${denPlain}${gldIcon(1)}Quests${typeof GuildQuests!=='undefined'&&GuildQuests.due(S)?'<i class="gld-dot"></i>':''}</button></div>`}
+function guildNav(){return `<div class="satchel-nav well-nav gld-nav"><button data-back aria-label="Back to city" onclick="go('home')">‹</button>${[['Info','Info',0],['Academy','Academy',6],['Beast','Guild Beast',4],['War','Guild War',-1],['Auction','Auction',-2],['Shop','Shop',7]].map(([p,n,i])=>`<button ${p===guildPage?'aria-current="page"':''} onclick="guildGo('${p}')">${denPlain}${i===-1?`<img class="gld-ico gw-navico" src="${artPath('gwar-keep')}" alt="">`:i===-2?`<span class="gld-ico ga-navico">${bagIcon('chest3')}</span>`:gldIcon(i)}${n}${p==='War'&&typeof GuildWar!=='undefined'&&GuildWar.due(S)||p==='Auction'&&typeof GuildAuction!=='undefined'&&GuildAuction.due(S)?'<i class="gld-dot gw-dot"></i>':''}</button>`).join('')}<button class="gld-quests" onclick="gqTab='daily';go('guildQuests')">${denPlain}${gldIcon(1)}Quests${typeof GuildQuests!=='undefined'&&GuildQuests.due(S)?'<i class="gld-dot"></i>':''}</button></div>`}
 function cityGuild(){
  const r=WonderGear,g=r.guildState(S),R=r.guildRules;guildArtVars();bagArtVars();
  const wallet=g?sumChip(gldIcon(5),g.coins,'Guild coins')+sumChip(gldIcon(1),g.contrib,'Contribution'):sumChip(uiIcon('gold'),S.gold,'Gold');
@@ -918,6 +918,7 @@ function cityGuild(){
   return;
  }
  if(guildPage==='War'&&typeof guildWarRoom==='function')return guildWarRoom();
+ if(guildPage==='Auction'&&typeof guildAuctionRoom==='function')return guildAuctionRoom();
  if(!['Info','Academy','Beast','Shop'].includes(guildPage))guildPage='Info';
  if(!['Info','Member','Ranking','Envelope'].includes(guildTab))guildTab='Info';
  const leader=g.role===0?esc(S.name):folk(g.members[0]).name+' <small>AI</small>',cap=r.guildCap(g.lv);

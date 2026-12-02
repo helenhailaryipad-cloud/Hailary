@@ -1802,6 +1802,22 @@ gear-ui.js draws the bar incl. the Quests entry, `cityGuild()` hands the page to
   "Attack in the Guild War" (2). Red dot on the Guild War tab = `GuildWar.due` (attacks left or Holding Reward unclaimed);
   Sky Contest cards get a red dot from `contestDue(open)` (`Brawl.due`, `Hunt.due` incl. a damage reward ready, Totem War runs).
 
+## Guild Auction (2026-12-02, built by a helper agent)
+Guild room -> bottom bar "Auction" (`guildPage==='Auction'`, `cityGuild()` hands the page to `guildAuctionRoom()`; red dot
+`GuildAuction.due`: dividend to claim, an outbid not looked at, a win not shown). `src/guildauction.js` (rules `GuildAuction`,
+UI below `GAUCTION_UI`, CSS "Guild Auction" at the end of `stage.css`, `.ga-*`; in the chat build's bundle with guildwar.js).
+- Lots (seeded by guild + key, `make`): `fromBeast` from `guildBossClaim` (3 lots, once a UTC day, key `b<day>`), `fromWar` from
+  `GuildWar.settle` when she fought that week (4 / 3 / 2 / 2 lots by guild place, key `w<week>`). Items from `pool` (set stones,
+  Awakening Crystals, Ascension Shards, Mythic Plume, Winged Chest, Pet Egg, Divine Spark), start = prisms per piece x count,
+  buy-out x3 (`buyMul`), each bid +10% (`step`), a lot runs `life` 4 h. Prisms are `S.scales`.
+- AI guildmates (labelled AI) bid at seeded moments (`events`) up to their own cap (below the buy-out). Outbid = her prisms back
+  at once + a letter from "Guild Auctioneer" (`mailGift`). Highest bid at the close wins; her lots go straight into the bag
+  (`resultShow` "Lot won!" when she next opens the room, `takeWins`). Everything settles lazily (`advance` in `state`).
+- Dividends: every closed sale pays floor(price / heads) to her (heads = guild members + her, at lot creation) into `pend`;
+  claimed once a UTC day (`claim`). Changing guild returns open bids and drops the old lots.
+- Optional save `S.gauction {gid, keys[], lots[{id,item,n,start,buy,at,end,heads,src,bid,lead,my,e,me,done,win,paid,dv,dc,seen}],
+  pend, claim, got, ob, log[]}` (`GuildAuction.valid`). Tabs Guild Auction / My Bids / Dividends, "?" rules. Placeholders.
+
 ## Social room: chat, friends, mail (2026-11-21)
 User: "let's launch the chat", with photos of the reference's chat strip, Friends (Giftable / Receivable, hearts,
 Management / Send Flowers / Apply / Add / Gift All, Recent Contacts / Friends / Blacklist), Mail and Thank-you Note.
@@ -1894,7 +1910,7 @@ counters reset 00:00 UTC, shop limits on Monday). Every member besides Reina is 
     `skills`) still load: `guildState()` derives the level from `exp` and turns the old ATK/HP/DEF blessings into
     Academy levels. No new pictures (headroom).
 - Hosted bundle headroom is only about 0.1 MB now: compress older art before adding pictures.
-- Not done: guild wars, guild quests, applications from other players, roles management, Warehouse, Hire, Auction.
+- Not done: guild wars, guild quests, applications from other players, roles management, Warehouse, Hire.
 
 ## Castle Defense restyle (2026-11-24)
 User: "made by ChatGPT, very primitive; animate the characters, preload everything, beautiful explosions and hits, the
