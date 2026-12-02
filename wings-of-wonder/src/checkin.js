@@ -74,7 +74,7 @@ function showBlessings() {
   if (blessTab === 'daily') {
     const grid = Blessings.days.slice(0, Blessings.length(v.cycle)).map((d, i) => {
       const got = i < v.n, today = i === v.n && ready, n = d[1] * (d[2] && v.pass ? 2 : 1);
-      return `<button class="bl-cell ${got ? 'got' : ''} ${today ? 'today' : ''}" ${today ? 'onclick="blessClaim()"' : ''}>${denPlain}${blessTile(d[0], n, '', d[2] ? `<i class="bl-x2 ${v.pass ? 'on' : ''}">Pass ×2</i>` : '')}<small>Day ${i + 1}</small>${got ? '<i class="bl-tick">✓</i>' : ''}</button>`;
+      return `<button class="bl-cell ${got ? 'got' : ''} ${today ? 'today' : ''}" onclick="${today ? 'blessClaim()' : 'blessDay(' + i + ')'}">${denPlain}${blessTile(d[0], n, '', d[2] ? `<i class="bl-x2 ${v.pass ? 'on' : ''}">Pass ×2</i>` : '')}<small>Day ${i + 1}</small>${got ? '<i class="bl-tick">✓</i>' : ''}</button>`;
     }).join('');
     const track = Blessings.milestones.map(([at, k, n]) => { const has = v.n >= at, got = v.got.includes(at);
       return `<button class="bl-ms ${has ? 'has' : ''} ${got ? 'got' : ''}" onclick="blessMilestone(${at})">${denPlain}${blessTile(k, n)}${got ? '<i class="bl-tick">✓</i>' : ''}<small>${at} days</small></button>`; }).join('');
@@ -97,6 +97,17 @@ function blessClaim() {
   const r = Blessings.claim(S); if (!r) return; { const m = typeof Patron !== 'undefined' ? Patron.perk(S, 'checkin') : 1; for (const k in r.give) r.give[k] *= m; } blessPay(r.give); save();
   const [k, n] = Object.entries(r.give)[0]; toast('Day ' + r.day + ': ' + fmt(n) + ' ' + blessName(k)); showBlessings();
   document.querySelectorAll('.bl-cell.got')[r.day - 1]?.classList.add('pop');
+}
+// Day card (QA 2026-12-03): a calendar cell other than today's claim opens a small light card of that day's reward.
+function blessDay(i) {
+  const v = Blessings.state(S), d = Blessings.days[i]; if (!d) return;
+  const ready = Blessings.ready(S), n = d[1] * (d[2] && v.pass ? 2 : 1), ahead = i - v.n + (ready ? 0 : 1);
+  const state = i < v.n ? ['got', 'Claimed', 'Signed in and received.']
+    : i === v.n && !ready ? ['next', 'Tomorrow', 'Today\'s blessing is claimed. This one comes next, after 00:00 UTC.']
+    : ['soon', 'Upcoming', 'Sign in on ' + ahead + ' more day' + (ahead > 1 ? 's' : '') + ' to reach it (one claim a UTC day).'];
+  const pass = d[2] ? `<p class="bl-dpass">${v.pass ? 'Blessing Pass active: doubled.' : 'Doubled with the Blessing Pass.'}</p>` : '';
+  popup(`<div class="bl-day"><p class="bl-dkick">Daily Blessings · Day ${i + 1}</p><div class="bl-dart">${blessTile(d[0], n)}</div><h2>${fmt(n)} ${blessName(d[0])}</h2><span class="bl-dstate ${state[0]}">${state[1]}</span><p>${state[2]}</p>${pass}<button class="bl-dok" onclick="document.getElementById('modal').close()">${denPlain}OK</button></div>`);
+  document.getElementById('modal').classList.add('bw-pop', 'bl-pop');
 }
 function blessMilestone(at) {
   const r = Blessings.milestone(S, at);

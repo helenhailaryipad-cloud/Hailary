@@ -1222,17 +1222,19 @@ function buyFashionBow(id){
 }
 let cityExpanded=true;
 const cityGroups=[
- [['top-up','Top-up','topup'],['shop','Shop','shop'],['benefits','Blessings','blessings'],['fest','Top-up Fest','festTop'],['treasure','Treasure Hunt','treasure'],['summon','Summon','citySummon'],['gear','Master of Gear','forge'],['discord','Discord']],
+ [['top-up','Top-up','topup'],['shop','Shop','shop'],['benefits','Blessings','blessings'],['fest','Top-up Fest','festTop'],['treasure','Treasure Hunt','treasure'],['summon','Summon','citySummon'],['gear','Master of Gear','forge']],
+ // 'Discord' promo removed (QA 2026-12-03): a brand name with no screen behind it.
 // Promotions: only events with a working screen (user: "too messy"). ValuePass, GoldPass, SuperPack, DreamPass,
  // FestEvent, SpendRank and Chain Buy had nothing behind them; Rush Rank only repeated the Rank button. Bring an icon
  // back here when its screen exists.
  [['siege','Pet Siege','siege'],['vow','Blossom Vow','vow'],['gift','DailyGift','quests'],['clan','Guild','cityGuild'],['fashion','Fashion Sale','sale'],['snow','Wishwell','wishwell']],
  [['character','Character','character'],['bag','Bag','cityBag'],['pet','Pet','cityPet'],['companion','Companion','cityCompanion'],['skin','Skin','citySkin'],['forge','Forge','cityForge'],['more','More','more']]
 ];
+// Drawer items with no screen yet are left out (QA 2026-12-03); add them back with their screen:
+// ['upgrade','Advance'],['isle','Otherworld'],['challenge','Fane'],['skin','Diviniform'],['gems','Element'],['gacha','BonusCard']
 const cityDrawerItems=[
- ['fashion','Fashion','fashion'],['combat','Skill','citySkill'],['upgrade','Advance'],['summon','Synthesize','cityCraft'],['clan','Guild','cityGuild'],['rank','Rankings','rankings'],
- ['pass','Gallery','petGallery'],['treasure','Titles','titles'],['benefits','Couple','vow'],['reinforce','Assist','petAssist'],['siege','Titans','titans'],
- ['isle','Otherworld'],['challenge','Fane'],['skin','Diviniform'],['gems','Element'],['gacha','BonusCard']
+ ['fashion','Fashion','fashion'],['combat','Skill','citySkill'],['summon','Synthesize','cityCraft'],['clan','Guild','cityGuild'],['rank','Rankings','rankings'],
+ ['pass','Gallery','petGallery'],['treasure','Titles','titles'],['benefits','Couple','vow'],['reinforce','Assist','petAssist'],['siege','Titans','titans']
 ];
 function toggleCityDrawer(){
  returnToDrawer=false;
@@ -1526,7 +1528,7 @@ function gameLoop(update,draw){
   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
  }
  if(canvas.getContext){fitCanvas();if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(fitCanvas);observer.observe(canvas);canvas._resize=observer;}}
- let prev=0;const frame=t=>{if(!game)return;const dt=prev?Math.min((t-prev)/1000,game.kind==='merge'||game.kind==='defense'?.1:.035):0;prev=t;if(!gamePaused&&!game.ended)update(dt);if(!game)return;draw();if(gamePaused){const c=$('#game').getContext('2d');c.fillStyle='#142a36bb';c.fillRect(0,0,720,520);c.fillStyle='#fff4d2';c.font='32px WonderDisplay';c.textAlign='center';c.fillText('Adventure paused',360,255);c.font='16px WonderStory';c.fillText('Tap Resume to continue',360,290)}loop=requestAnimationFrame(frame)};loop=requestAnimationFrame(frame)}
+ let prev=0;const frame=t=>{if(!game)return;const dt=prev?Math.min((t-prev)/1000,game.kind==='merge'||game.kind==='defense'?.1:.035):0;prev=t;if(!gamePaused&&!game.ended)update(dt);if(!game)return;draw();if(gamePaused){const c=$('#game').getContext('2d');c.fillStyle='#eef6fcc4';c.fillRect(0,0,720,520);c.fillStyle='#5a3a10';c.font='32px WonderDisplay';c.textAlign='center';c.fillText('Adventure paused',360,255);c.fillStyle='#6a5a40';c.font='16px WonderStory';c.fillText('Tap Resume to continue',360,290)}loop=requestAnimationFrame(frame)};loop=requestAnimationFrame(frame)}
 const sceneImage=typeof Image!=='undefined'?new Image():null,unitImage=typeof Image!=='undefined'?new Image():null,petImage=typeof Image!=='undefined'?new Image():null;if(sceneImage){sceneImage.src='assets/sunny-garden.webp';unitImage.src='assets/ranger-cartoon.webp';petImage.src='assets/dragon-cartoon.webp'}
 const TOWERS=[{name:'Archer',cost:60,color:'#e7ce95',damage:14,rate:.72,range:560},{name:'Frost Mage',cost:90,color:'#a3deee',damage:9,rate:1.1,range:510},{name:'Sun Tower',cost:130,color:'#f5a97d',damage:35,rate:1.6,range:450}];
 const TOWER_ROLES=['Golden arrows','Slows foes','Fire splash'];
