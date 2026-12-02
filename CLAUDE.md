@@ -1222,6 +1222,9 @@ icon in the style of our game". One painted icon, `ui-back.webp` (gold-rimmed bl
 Checked on 36 screens at 590 x 690. Never use a bare "‹" or "←" for going back again.
 
 ## Bag, Warehouse, Devour (2026-11-20)
+Light since 2026-12-02 (visual rule): Bag, Gear Crafting (+ Tier-up), Warehouse, Devour and their bottom bar use the CSS
+block "Satchel rooms, light look" at the end of `stage.css` (scoped by `body[data-screen=...]`; other rooms reuse
+`.satchel` and stay as they were): sky-blue to ivory room, ivory / gold cards and pills, tiles white fading into `--rarity`.
 User sent 12 reference photos ("the bag and its contents"). Home -> Bag (`cityBag()` in `gear-ui.js`) kept its layout and
 got contents; the bottom bar (`satchelNav(here)`) now leads to four real screens: Bag, Gear Crafting (`cityCraft`,
 unchanged), Warehouse (`cityVault`), Devour (`cityDevour`). Rules in `gear-data.js`, all numbers are placeholders.
