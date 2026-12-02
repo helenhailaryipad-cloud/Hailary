@@ -13762,3 +13762,7 @@ html body #stage #main .satchel-nav.gld-nav button:not([data-back]){width:11.7%;
 .gv-power{display:flex;justify-content:space-between;font:800 14px/1.2 Arial,sans-serif;color:#7a4a12}.gv-power b{color:#a0560a}
 .wr-body .gv-won{display:grid;justify-items:center;gap:6px}
 #stage #modal .gv-stats .gear-stat-line{display:flex;padding:1px 0;font:600 13px/1.25 Arial,sans-serif!important}#stage #modal .gv-stats .gear-stat-line span{display:flex;align-items:center;color:#3a4a6a!important;font:600 13px/1.25 Arial,sans-serif!important}#stage #modal .gv-stats .gear-stat-line b{color:#2e6a3a!important;font:800 13px/1.25 Arial,sans-serif!important}
+/* Guild room bottom bar, light (2026-12-02, visual rule) */
+html body:is([data-screen=cityGuild],[data-screen=guildQuests]) #stage #main .satchel-nav{background:linear-gradient(#fffdf6,#f3e6c6);border-top:1px solid #e2c47a;box-shadow:0 -2px 8px #8a5a1214}
+html body:is([data-screen=cityGuild],[data-screen=guildQuests]) #stage #main .satchel-nav button:not([data-back]){color:#6a5a40!important;text-shadow:0 1px 0 #fff;background:transparent}
+html body:is([data-screen=cityGuild],[data-screen=guildQuests]) #stage #main .satchel-nav button[aria-current]:not([data-back]){color:#a0560a!important;background:#ffe9b866}
