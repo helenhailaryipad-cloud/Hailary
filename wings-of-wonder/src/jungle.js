@@ -401,7 +401,7 @@ function drawJungle(c,g){
     if(ch.open){c.globalCompositeOperation='lighter';glow(p.x,p.y-h*.7,w*1.05,[[0,'#fff3b088'],[.5,'#ffcf5a44'],[1,'#ffb34700']]);for(let i=0;i<7;i++){const q=(rnd(i+ch.tx*9+40)+T*.9)%1;c.globalAlpha=fade*(1-q);star(p.x+(rnd(i+50)-.5)*w*.9,p.y-h*.6-q*70*p.s,(3+rnd(i+60)*4)*p.s,'#ffe27a')}c.globalAlpha=fade;c.globalCompositeOperation='source-over'}
     c.translate(p.x,p.y-up);if(k<1)c.rotate(Math.sin(k*9)*.25*(1-k));picture(art,-w/2,-h,w,h);c.restore()}
   // The two pets hop along a little behind her.
-  const pets=g.pets||[g.x,g.x,g.x];trekCrew().map((id,i)=>[id,[-84,84,-150][i],i]).reverse().forEach(([id,dx,i])=>{const at=P(pets[i]??g.x,.88).x+dx,hop=Math.abs(Math.sin(T*7.5+i*1.9))*7;ellipse(at,floor+1,27-hop,6.5-hop*.3,'#0c2a1f55');sprite(id,at,floor+2-hop,70,76)});
+  const pets=g.pets||[g.x,g.x,g.x];const crewIds=typeof WonderGear==='undefined'||typeof S==='undefined'?[]:WonderGear.petTeam(S).slice(0,3).filter(Boolean);trekCrew().map((id,i)=>[id,[-84,84,-150][i],i]).reverse().forEach(([id,dx,i])=>{const at=P(pets[i]??g.x,.88).x+dx,hop=Math.abs(Math.sin(T*7.5+i*1.9))*7;ellipse(at,floor+1,27-hop,6.5-hop*.3,'#0c2a1f55');const pid=crewIds[i];if(pid&&typeof drawPetEvoGlow==='function')drawPetEvoGlow(c,pid,at,floor+2-hop,76,T);sprite(id,at,floor+2-hop,70,76)});
   // Wings bonus: no pasted wings any more; a soft aura and rising motes, and her own wings beat faster.
   if(g.boost>0){const a=Math.min(1,g.boost);c.save();c.globalCompositeOperation='lighter';c.globalAlpha=a;glow(hero.x,floor-96,150,[[0,'#b9a4ff40'],[1,'#6a4dff00']]);
     for(let i=0;i<8;i++){const q=(i/8+T*1.5)%1,x=hero.x+Math.sin(i*4.7)*60,y=floor-24-q*170;c.globalAlpha=a*(1-q)*.7;star(x,y,7*(1-q*.4),'#e6dcff')}c.restore()}

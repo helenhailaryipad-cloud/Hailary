@@ -2235,7 +2235,7 @@ below `PETEVO_UI`, CSS "Pet Evolution" at the end of `stage.css`, `.pe-*`), open
   on the figure (`.city-pet.pe-lit.pe-l<n>`; do NOT put `pe-s<n>` on the pet div, the Pets-room `.pe-s2::after` ring rule
   would hit it); their discs in the right column get a still ring (`.home-pet.pe-ring`, no animation on buttons). Dungeon halls
   and the Cloud War fight: `drawPetEvoGlow` (dungeon-crawl.js) draws a soft radial glow and a thin ground ring in the stage
-  colour behind an evolved pet (plain gradients, no ctx.filter). Not on Jungle Trek pets.
+  colour behind an evolved pet (plain gradients, no ctx.filter); Jungle Trek pets too (`jungle.js`, same function).
 - Bag items `spiritEmber` (1 per guardian, `bossBag`) and `mythPlume` (4%, `bossRare`); icons `forge-<id>` (image model).
   Talent Shop sells them for seals: 150 (10 a UTC week) / 900 (2 a week) (`PetEvo.wares`, `buy`, `left`).
 - Optional save `S.petEvo {st:{id:1-3}, wk, b{ware:n}}` (`PetEvo.valid(v,s)`; only owned pets). Placeholders.
