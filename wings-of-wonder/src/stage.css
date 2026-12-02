@@ -14996,3 +14996,278 @@ html body[data-screen=cityContest] #stage #modal.den-pop:not(.bw-pop) .duel-figh
 html body[data-screen=cityContest] #stage #main .duel-room .duel-panel p{color:#4a4030}
 html body[data-screen=cityContest] #stage #main .duel-room .duel-panel :is(p,span) small{color:#7a6a8a}
 html body[data-screen=cityContest] #stage #main .duel-room .duel-ghead b{color:#7a4a0e}
+
+/* Toast, light look (2026-12-02, visual rule): the note pill that pops up on every screen was a dark navy / brown box;
+   now one light ivory pill with dark text and a gold rim everywhere (rooms keep their own position and size). */
+html body #stage #toast.toast,html body #toast.toast{background:linear-gradient(#fffdf6,#fbf0d4)!important;border:2px solid #e2bf6e!important;color:#4a3010!important;text-shadow:none!important;box-shadow:0 0 0 1px #fff inset,0 6px 18px #2a4a7a3a!important}
+html body #toast.toast *{color:inherit!important;text-shadow:none!important}
+/* Menu pill, light look (2026-12-02, visual rule): the global "Menu" pill was a dark plum box on Attributes, Bag,
+   Fish Journal, the EXP lobby and the old gear pages; ivory with the painted back icon everywhere now. */
+html body #stage>.return-to-menu{background:url(assets/generated/ui-back.webp) 4px center/40px 40px no-repeat,linear-gradient(#fffdf6,#fbefd2);border:1.5px solid #e2c47a;color:#6b3f0c;text-shadow:none;box-shadow:0 2px 8px #2a4a7a33}
+/* Castle Defense, light look (2026-12-02, visual rule): sky-blue to ivory page around the painted grove, ivory vitals
+   plaques and defender cards with dark text, an ivory control dock, light Help / Pause / Finish pills; the gold Wave
+   and violet Upgrade plates stay, but they no longer pulse (no looping glow on buttons). */
+html body[data-screen=defense] #stage #main{background:radial-gradient(ellipse at 50% 30%,#ffffffcc,transparent 60%),linear-gradient(#d4e9fb,#e8f3fd 40%,#f8f5ec 75%,#fbefd6)!important}
+html body[data-screen=defense] #stage #main .topline h1{color:#6b3f0c!important;text-shadow:0 1px 0 #fff,0 0 8px #fff!important}
+html body[data-screen=defense] #stage #main .topline .eyebrow{color:#a0700a!important;text-shadow:none!important}
+html body[data-screen=defense] #stage #main button.dungeon-back{background:linear-gradient(#fffdf6,#fbefd2)!important;border:1.5px solid #e2c47a!important;color:#6b3f0c!important;text-shadow:none!important;box-shadow:0 2px 6px #2a4a7a26!important}
+html body[data-screen=defense] #stage #main .game-action-dock{background:linear-gradient(#fffdf6f5,#fff6e2f5)!important;border:2px solid #fff!important;box-shadow:0 0 0 1.5px #e8cf8f,0 6px 16px #2a4a7a33!important;color:#3a3020;backdrop-filter:none}
+html body[data-screen=defense] #stage #main .game-action-dock :is(p,.rules){color:#4a4030!important;text-shadow:none!important}
+html body[data-screen=defense] #stage #main .td-vitals .hud-metric{background:linear-gradient(#ffffff,#fbf1dc);border:1px solid #e2c47a;box-shadow:0 1px 4px #8a6a1a26}
+html body[data-screen=defense] #stage #main .td-vitals .hud-metric small{color:#8a6a3a!important}
+html body[data-screen=defense] #stage #main .td-vitals .hud-metric b{color:#4a3010!important;text-shadow:none!important}
+html body[data-screen=defense] #stage #main .controls button.td-pick{background:linear-gradient(#ffffff,#fbf1dc)!important;border:2px solid #ead29a!important;box-shadow:0 2px 6px #8a6a1a2e!important;color:#4a3010!important}
+html body[data-screen=defense] #stage #main .controls button.td-pick[aria-pressed=true],html body[data-screen=defense] #stage #main .controls button.td-pick.selected{background:linear-gradient(#fff6c8,#f7d777)!important;border-color:#fff!important;box-shadow:0 0 0 2px #e9b23a,0 0 12px #f5c24266,0 2px 6px #8a6a1a33!important}
+html body[data-screen=defense] #stage #main .controls button.td-pick .td-ptxt b{color:#5a3208!important;text-shadow:none!important}
+html body[data-screen=defense] #stage #main .controls button.td-pick .td-ptxt small{color:#6a5a40!important}
+html body[data-screen=defense] #stage #main .controls button.td-pick .td-fig{box-shadow:inset 0 0 0 2px #fff,0 0 0 1px #e2c47a,0 2px 4px #8a6a1a33}
+html body[data-screen=defense] #stage #main .controls .td-cost{background:#fffaf0!important;border:1px solid #e2bf6e!important;color:#7a4a12!important;text-shadow:none!important}
+html body[data-screen=defense] #stage #main .controls .td-cost.short,html body[data-screen=defense] #stage #main .controls button:disabled .td-cost{color:#c0402a!important;border-color:#e8a090!important}
+html body[data-screen=defense] #stage #main .controls button.td-pick:disabled{filter:saturate(.7);opacity:.8!important}
+html body[data-screen=defense] #stage #main .controls button.td-act{animation:none!important}
+html body[data-screen=defense] #stage #main .controls button.td-act:disabled{filter:saturate(.5) brightness(1.05)}
+html body[data-screen=defense] #stage #main .game-panel-actions button{background:linear-gradient(#fffdf6,#fbefd2)!important;border:1.5px solid #e2bf6e!important;color:#6b3f0c!important;text-shadow:none!important;box-shadow:0 2px 5px #8a6a1a26!important}
+html body[data-screen=defense] #stage #main .canvas-wrap #game{box-shadow:0 0 0 3px #fff,0 0 0 4.5px #e2c47a,0 6px 16px #2a4a7a33!important}
+/* Crownfall Vale, light look (2026-12-02, visual rule): the same light chrome as Castle Defense around the painted map:
+   sky-blue to ivory page, an ivory level bar and control dock, light Upgrade / Help / Pause / Finish pills. */
+html body[data-screen=vale] #stage #main{background:radial-gradient(ellipse at 50% 30%,#ffffffcc,transparent 60%),linear-gradient(#d4e9fb,#e8f3fd 40%,#f8f5ec 75%,#fbefd6)!important}
+html body[data-screen=vale] #stage #main .topline h1{color:#6b3f0c!important;text-shadow:0 1px 0 #fff,0 0 8px #fff!important}
+html body[data-screen=vale] #stage #main button.dungeon-back{background:linear-gradient(#fffdf6,#fbefd2)!important;border:1.5px solid #e2c47a!important;color:#6b3f0c!important;text-shadow:none!important;box-shadow:0 2px 6px #2a4a7a26!important}
+html body[data-screen=vale] #stage #main #hud{background:linear-gradient(#fffdf6,#fbf1dc)!important;border:1.5px solid #e2c47a!important;box-shadow:0 2px 8px #2a4a7a22!important}
+html body[data-screen=vale] #stage #main #hud :is(strong,b,span,small){color:#5a3a10!important;text-shadow:none!important}
+html body[data-screen=vale] #stage #main .game-action-dock{background:linear-gradient(#fffdf6f5,#fff6e2f5)!important;border:2px solid #fff!important;box-shadow:0 0 0 1.5px #e8cf8f,0 6px 16px #2a4a7a33!important;color:#3a3020;backdrop-filter:none}
+html body[data-screen=vale] #stage #main .game-action-dock :is(p,.rules,#valeStatus){color:#4a3a20!important;text-shadow:none!important}
+html body[data-screen=vale] #stage #main .game-action-dock button{background:linear-gradient(#fffdf6,#fbefd2)!important;border:1.5px solid #e2bf6e!important;color:#6b3f0c!important;text-shadow:none!important;box-shadow:0 2px 5px #8a6a1a26!important}
+html body[data-screen=vale] #stage #main .game-action-dock button#valeUpgrade:not(.idle):not(:disabled){background:linear-gradient(#fff3a8,#f5c242)!important;border:2px solid #fff!important;color:#5a2a06!important;box-shadow:0 2px 0 #c9901a,0 3px 6px #8a6a1a33!important}
+html body[data-screen=vale] #stage #main .game-action-dock button#valeUpgrade.idle,html body[data-screen=vale] #stage #main .game-action-dock button:disabled{background:#f6f1e6!important;border-color:#e6dcc6!important;color:#9a8a6a!important;box-shadow:none!important}
+/* Mini Games hub, light look (2026-12-02, visual rule): the brown game tiles and the navy event banner became ivory
+   cards with a gold rim and dark text; covers keep their paintings, the banner's veil is a light wash from the left. */
+html body[data-screen=games] #stage #main .mg-hub :is(.mg-help,.mg-label>span){background:linear-gradient(#fffdf6,#fbefd2)!important;border:1.5px solid #e2c47a!important;color:#6b3f0c!important;text-shadow:none!important;box-shadow:0 2px 5px #8a6a1a26!important}
+html body[data-screen=games] #stage #main .mg-event{background-color:#eaf4fd!important;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #e2c47a,0 4px 14px #2a4a7a33!important}
+html body[data-screen=games] #stage #main .mg-event .mg-ev-veil{background:linear-gradient(90deg,#fffdf6f0 0%,#fffdf6c8 42%,#fffdf600 72%)!important}
+html body[data-screen=games] #stage #main .mg-event :is(b,strong,h2,h3){color:#6b3f0c!important;text-shadow:0 1px 0 #fff!important}
+html body[data-screen=games] #stage #main .mg-event :is(small,p,em){color:#4a4030!important;text-shadow:none!important}
+html body[data-screen=games] #stage #main .mg-event .mg-ev-rk{background:linear-gradient(#ffffff,#e6efff)!important;border:1.5px solid #a8bce6!important;color:#2a4a8a!important;text-shadow:none!important}
+html body[data-screen=games] #stage #main .mg-tile{background:linear-gradient(#fffdf6,#fbf0d8)!important;border:2px solid #fff!important;box-shadow:0 0 0 1.5px #e2c47a,0 4px 12px #2a4a7a2e!important}
+html body[data-screen=games] #stage #main .mg-tile .mg-art{background-color:#e6f0fb!important}
+html body[data-screen=games] #stage #main .mg-tile b{color:#6b3f0c!important;text-shadow:none!important}
+html body[data-screen=games] #stage #main .mg-tile small{color:#5a5040!important;text-shadow:none!important}
+html body[data-screen=games] #stage #main .mg-tile em{color:#2e7a3a!important;text-shadow:none!important}
+html body[data-screen=games] #stage #main .mg-tile .mg-shut{background:#fffdf6e8!important;color:#7a4a12!important;text-shadow:none!important}
+html body[data-screen=games] #stage #main .mg-head h1{color:#6b3f0c!important;text-shadow:0 1px 0 #fff,0 0 8px #fff,0 0 14px #fff!important}
+html body[data-screen=games] #stage #main .mg-next{width:max-content;max-width:100%;margin-left:auto;margin-right:auto;padding:3px 12px;border-radius:99px;background:#fffdf6e6;border:1px solid #e2c47a;color:#4a4030!important;text-shadow:none!important;box-sizing:border-box}
+html body[data-screen=games] #stage #main .mg-next b{color:#a0560a!important;text-shadow:none!important}
+/* Jungle Trek, light look (2026-12-02, visual rule): the page around the narrow run field is sky-blue to ivory, the
+   lobby rules card is ivory with dark text and light tip rows, the run's score / time plates and bonus pills are light
+   glass with dark text; the gold Play plate stays and no longer breathes (no looping scale on buttons). */
+html body[data-screen=jungle] #stage #main{background:radial-gradient(ellipse at 50% 30%,#ffffffcc,transparent 60%),linear-gradient(#d4e9fb,#e8f3fd 40%,#f8f5ec 75%,#fbefd6)!important}
+html body[data-screen=jungle] #stage #main .jungle-field{box-shadow:0 0 0 3px #fff,0 0 0 4.5px #e2c47a,0 8px 24px #2a4a7a44}
+html body[data-screen=jungle] #stage #main .jungle-field .jungle-overlay.trek-card{background:linear-gradient(#fffdf6,#fbf0d8)!important;box-shadow:0 0 0 2px #fff,0 0 0 4px #e2c47a,0 14px 34px #2a4a7a55!important;color:#3a3020}
+html body[data-screen=jungle] #stage #main .jungle-field .tl-cover::after{background:linear-gradient(#fffdf600 40%,#fffdf6cc 80%,#fffdf6)}
+html body[data-screen=jungle] #stage #main .jungle-field .trek-card .tl-cover small{color:#2e6a4a;text-shadow:0 0 4px #fff,0 0 2px #fff}
+html body[data-screen=jungle] #stage #main .jungle-field .trek-card .tl-cover h2{filter:drop-shadow(0 2px 0 #8a5a12) drop-shadow(0 0 6px #fff)}
+html body[data-screen=jungle] #stage #main .jungle-field .trek-card .tl-hook{color:#5a3a10;text-shadow:none}
+html body[data-screen=jungle] #stage #main .jungle-field .tl-rules li{background:#ffffff;box-shadow:inset 0 0 0 1.5px #ead29a,0 1px 3px #8a6a1a1f;color:#3a3020;text-shadow:none}
+html body[data-screen=jungle] #stage #main .jungle-field .tl-meta span{background:#fffaf0;box-shadow:inset 0 0 0 1.5px #e2c47a;color:#8a6a3a;text-shadow:none}
+html body[data-screen=jungle] #stage #main .jungle-field .tl-meta span :is(b,strong){color:#4a3010;text-shadow:none}
+html body[data-screen=jungle] #stage #main .jungle-field .trek-card :is(.tl-rewards,.tl-reward,small.tl-r){color:#8a6a3a;text-shadow:none}
+html body[data-screen=jungle] #stage #main .jungle-field .trek-lobby button.trek-btn{animation:none!important}
+html body[data-screen=jungle] #stage #main .jungle-field .trek-top>div:not(.trek-clock):not(:last-child),html body[data-screen=jungle] #stage #main .jungle-field .trek-top .trek-clock{background:#fffdf6e0!important;box-shadow:0 0 0 1.5px #e2c47a,0 2px 6px #2a4a7a33!important;color:#4a3010!important}
+html body[data-screen=jungle] #stage #main .jungle-field .trek-top :is(small,strong){color:#4a3010!important;text-shadow:none!important}
+html body[data-screen=jungle] #stage #main .jungle-field .trek-buffs .trek-buff{background:linear-gradient(90deg,#fffdf6f0,#fffdf6c0)!important;box-shadow:0 0 0 1.5px #e2c47a,0 2px 6px #2a4a7a33!important}
+html body[data-screen=jungle] #stage #main .jungle-field .trek-buffs .trek-buff b{color:#3a4a6a!important;text-shadow:none!important}
+html body[data-screen=jungle] #stage #main .jungle-field .trek-buffs .trek-buff small{color:#a0560a!important;text-shadow:none!important}
+html body[data-screen=jungle] #stage #main .jungle-field .trek-buffs .trek-buff u{background:#e8dcc0!important}
+/* Harvest Pairs, light look (2026-12-02, visual rule): sky-blue to ivory page beside the garden column, the rules card
+   and the runs line are ivory with dark text, the board's top bar is light glass with ivory chips. */
+html body[data-screen=pairs] #stage #main{background:radial-gradient(ellipse at 50% 30%,#ffffffcc,transparent 60%),linear-gradient(#d4e9fb,#e8f3fd 40%,#f8f5ec 75%,#fbefd6)!important}
+html body[data-screen=pairs] #stage #main .pairs-screen{box-shadow:0 0 0 3px #fff,0 0 0 4.5px #e2c47a,0 8px 24px #2a4a7a33}
+html body[data-screen=pairs] #stage #main .pairs-quick{background:linear-gradient(#fffdf6f5,#fbf0d8f5)!important;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #e2c47a,0 8px 20px #2a4a7a44!important}
+html body[data-screen=pairs] #stage #main .pairs-quick .pq-tag{color:#6b3f0c;text-shadow:0 1px 0 #fff}
+html body[data-screen=pairs] #stage #main .pairs-quick .pq-how span{color:#3a4a30;text-shadow:none}
+html body[data-screen=pairs] #stage #main .pairs-quick .pq-prize{color:#7a4a12;text-shadow:none}
+html body[data-screen=pairs] #stage #main .pairs-quick .pq-pair img{filter:drop-shadow(0 2px 3px #8a6a1a55)}
+html body[data-screen=pairs] #stage #main .pairs-runs{background:#fffdf6eb!important;border:1px solid #e2c47a!important;color:#4a4030!important;text-shadow:none!important;box-shadow:0 2px 6px #2a4a7a22!important}
+html body[data-screen=pairs] #stage #main .pairs-runs b{color:#2e7a3a!important;text-shadow:none!important}
+html body[data-screen=pairs] #stage #main .pairs-rank span{color:#5a3a10!important;text-shadow:0 0 4px #fff,0 0 2px #fff!important}
+html body[data-screen=pairs] #stage #main .pairs-bar{background:linear-gradient(#fffdf6f2,#fbf0d8f2)!important;border-top:1.5px solid #e2c47a!important;border-bottom:1.5px solid #e2c47a!important;box-shadow:0 3px 10px #2a4a7a2e!important}
+html body[data-screen=pairs] #stage #main .pairs-bar span{background:#ffffff!important;box-shadow:inset 0 0 0 1.5px #e2c47a!important;color:#4a4030!important;text-shadow:none!important}
+html body[data-screen=pairs] #stage #main .pairs-bar b{color:#a0560a!important;text-shadow:none!important}
+/* Burrow Blitz, light look (2026-12-02, visual rule): the Rankings board and the Rules card on the meadow are ivory with
+   dark names and green points, the attempts line is a light pill, the three round tools are light discs. */
+html body[data-screen=burrow] #stage #main :is(.bb-ranks,.bb-rules){background:linear-gradient(#fffdf6f5,#fbf3dff5)!important;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #e2c47a,0 4px 14px #2a4a2a40!important;color:#3a3020!important;text-shadow:none!important}
+html body[data-screen=burrow] #stage #main .bb-ranks h2,html body[data-screen=burrow] #stage #main .bb-ranks>p{background:linear-gradient(#fff3b8,#f6dc8a)!important;color:#6b3f0c!important;text-shadow:none!important}
+html body[data-screen=burrow] #stage #main .bb-rules h2 span{color:#6b3f0c!important;text-shadow:none!important}
+html body[data-screen=burrow] #stage #main :is(.bb-ranks,.bb-rules) :is(li,p,span,small){color:#3a3020!important;text-shadow:none!important}
+html body[data-screen=burrow] #stage #main :is(.bb-ranks,.bb-rules) b{color:#2e7a3a!important;text-shadow:none!important}
+html body[data-screen=burrow] #stage #main .bb-ranks .bb-rk:is(.r1,.r2,.r3){color:#4a2a06!important}
+html body[data-screen=burrow] #stage #main .bb-rules .bb-x{color:#5a1e00!important}
+html body[data-screen=burrow] #stage #main .bb-rules .bb-crit.mini{background-color:#eaf4e0!important}
+html body[data-screen=burrow] #stage #main .bb-tries{background:#fffdf6eb!important;border:1px solid #e2c47a!important;color:#4a4030!important;text-shadow:none!important;box-shadow:0 2px 6px #2a4a2a33!important}
+html body[data-screen=burrow] #stage #main .bb-tries b{color:#2e7a3a!important;text-shadow:none!important}
+html body[data-screen=burrow] #stage #main .bb-tools .bb-tool{background:radial-gradient(circle at 40% 35%,#ffffff,#e3f0fb 70%,#c8dcf2)!important;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #e2c47a,0 2px 6px #2a4a7a33!important}
+html body[data-screen=burrow] #stage #main .bb-tools button>span:not(.bb-tool){color:#4a3010!important;text-shadow:0 0 4px #fff,0 0 3px #fff,0 0 2px #fff!important}
+/* Crystal Cascade, light look (2026-12-02, visual rule): the lobby's rules card over the crystal hall is light lilac to
+   ivory with dark plum text (the painted pad icons and chests keep their colours). */
+html body[data-screen=cascade] #stage #main .cas-card{background:linear-gradient(170deg,#fbf8fff5,#fffaf0f5)!important;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #d9c27a,0 10px 28px #2a1a5a55!important;color:#3a2a5a}
+html body[data-screen=cascade] #stage #main .cas-card .cas-how span{color:#4a3a6a!important;text-shadow:none!important}
+html body[data-screen=cascade] #stage #main .cas-card .cas-runs{color:#5a4a7a!important;text-shadow:none!important}
+html body[data-screen=cascade] #stage #main .cas-card :is(.cas-runs b,.cas-chestrow small){color:#a0560a!important;text-shadow:none!important}
+/* Lagoon Gala, light look (2026-12-02, visual rule): the "lagoon is resting" card on the beach is an ivory card with
+   dark text and a gold button. */
+html body[data-screen=party] #stage #main .pp-closed-card{background:linear-gradient(#fffdf6f2,#fbf0d8f2)!important;border:2px solid #fff!important;box-shadow:0 0 0 1.5px #e2c47a,0 8px 22px #1a4a6a44!important;color:#3a3020!important}
+html body[data-screen=party] #stage #main .pp-closed-card p{color:#3a3020!important;text-shadow:none!important}
+html body[data-screen=party] #stage #main .pp-closed-card p b{color:#a0560a!important;text-shadow:none!important}
+html body[data-screen=party] #stage #main .pp-closed-card button.primary{background:linear-gradient(#fff3a8,#f5c242)!important;border:2px solid #fff!important;color:#5a2a06!important;text-shadow:none!important;box-shadow:0 2px 0 #c9901a,0 3px 8px #8a6a1a33!important}
+html body[data-screen=pairs] #stage #main .pairs-screen:not(.pairs-lobby){background:radial-gradient(ellipse at 50% 0%,#ffffffaa,transparent 60%),linear-gradient(#dff4cf,#bde6a8 55%,#a6da92)!important}
+html body[data-screen=pairs] #stage #main .pairs-gate small{color:#2e5a2a!important;text-shadow:0 0 4px #fff,0 0 2px #fff!important}
+html body[data-screen=pairs] #stage #main .pairs-banner h1{filter:drop-shadow(0 2px 0 #8a5a12)}
+html body[data-screen=burrow] #stage #main .bb-plate{background:linear-gradient(90deg,#fffdf600,#fffdf6ee 18%,#fffdf6ee 82%,#fffdf600)!important;border-color:#e2c47a!important;color:#6b3f0c!important;text-shadow:none!important}
+html body[data-screen=burrow] #stage #main .bb-bar{background:#fffdf6d9!important;box-shadow:0 0 0 1.5px #e2c47a,0 2px 6px #2a4a2a33!important}
+html body[data-screen=burrow] #stage #main .bb-bar :is(b,span,small){color:#2e5a2a!important;text-shadow:0 0 3px #fff!important}
+html body[data-screen=burrow] #stage #main .bb-pts{background:linear-gradient(#fffdf6,#fbf0d8)!important;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #e2c47a,0 3px 8px #2a4a2a40!important}
+html body[data-screen=burrow] #stage #main .bb-pts small{color:#6a5a40!important}
+html body[data-screen=burrow] #stage #main .bb-pts b{color:#b8600a!important;text-shadow:none!important}
+html body[data-screen=burrow] #stage #main .bb-room button.bb-sr{background:#fffdf6eb!important;box-shadow:inset 0 0 0 1.5px #e2c47a,0 2px 5px #2a4a2a33!important;color:#5a3a10!important;text-shadow:none!important}
+html body[data-screen=burrow] #stage #main .bb-srl{background:#fffdf6f2!important;box-shadow:0 0 0 1.5px #e2c47a,0 4px 10px #2a4a2a40!important}
+html body[data-screen=burrow] #stage #main .bb-srl p{color:#2e7a3a!important;text-shadow:none!important}
+html body[data-screen=burrow] #stage #main .bb-srl p.bad{color:#c0402a!important}
+html body[data-screen=burrow] #stage #main .bb-top3{background:#fffdf6eb!important;box-shadow:0 0 0 1.5px #e2c47a,0 3px 8px #2a4a2a40!important}
+html body[data-screen=burrow] #stage #main .bb-top3 p{color:#3a3020!important;text-shadow:none!important;border-bottom-color:#f0e0b0!important}
+html body[data-screen=burrow] #stage #main .bb-top3 b{color:#2e7a3a!important}
+/* Crystal Cascade run (same block): the crystal hall under a light lilac veil instead of the night-purple one, light
+   lilac stat plaques with dark numbers; the well itself (the drawn play field) keeps its colours. */
+html body[data-screen=cascade] #stage #main .cas-screen{background:radial-gradient(ellipse at 50% 30%,#ffffffb0,#f3ecffd9 70%),var(--cover) center/cover!important;background-color:#efe8ff!important;color:#3a2a5a}
+html body[data-screen=cascade] #stage #main .cas-screen .cas-motes{opacity:.35}
+html body[data-screen=cascade] #stage #main .cas-screen :is(h1,h2,.cas-title){color:#5a3a8a!important;text-shadow:0 1px 0 #fff,0 0 8px #fff!important}
+html body[data-screen=cascade] #stage #main .cas-stat{background:linear-gradient(#ffffffee,#f2ebffee)!important;border:1.5px solid #cdb8f0!important;box-shadow:0 0 0 1.5px #fff,0 3px 10px #4a2a8a2e!important}
+html body[data-screen=cascade] #stage #main .cas-stat small{color:#6a5a8a!important;text-shadow:none!important}
+html body[data-screen=cascade] #stage #main .cas-stat b{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:#8a4a0a!important;-webkit-text-fill-color:#8a4a0a;text-shadow:none!important;filter:none!important}
+html body[data-screen=cascade] #stage #main .cas-stat .cas-lvbar{background:#e6dcf6!important;box-shadow:inset 0 1px 2px #4a2a8a33,0 0 0 1px #d9a94a88!important}
+html body[data-screen=cascade] #stage #main .cas-chests b{color:#8a4a0a!important;text-shadow:none!important}
+html body[data-screen=cascade] #stage #main .cas-pad span,html body[data-screen=cascade] #stage #main .cas-pad small{color:#4a3a6a!important;text-shadow:0 0 3px #fff!important}
+/* Equipment loadout, light look (2026-12-02, visual rule): the v301 Gear tab page (screen `bag`): the Wings / Pet cards
+   and Equip best / All stats are ivory, "Your treasures" is an ivory card, its Gear / Materials / All tabs and footer
+   buttons are light pills (current one gold); the header's Power / HP chips are light too. Equipment tiles unchanged. */
+html body[data-screen=bag] #stage #main .topline h1{color:#6b3f0c;text-shadow:0 1px 0 #fff,0 0 8px #fff,0 0 14px #fff}
+html body[data-screen=bag] #stage #main :is(.bag-top>button,.equip-special,.doll-actions>button,.bag-tabs>button,.inventory-footer button){background:linear-gradient(#fffdf6,#fbefd2)!important;border:1.5px solid #e2bf6e!important;color:#6b3f0c!important;text-shadow:none!important;box-shadow:0 2px 5px #8a6a1a26!important}
+html body[data-screen=bag] #stage #main :is(.bag-tabs>button.active,.doll-actions>button:first-child){background:linear-gradient(#fff3a8,#f5c242)!important;border:2px solid #fff!important;color:#5a2a06!important;box-shadow:0 2px 0 #c9901a,0 3px 6px #8a6a1a33!important}
+html body[data-screen=bag] #stage #main .equip-special :is(b,strong,small,span){color:#6b3f0c!important;text-shadow:none!important}
+html body[data-screen=bag] #stage #main .inventory-panel{background:linear-gradient(#fffdf6f2,#fff6e2f2)!important;border:2px solid #fff!important;box-shadow:0 0 0 1.5px #e8cf8f,0 3px 12px #2a4a7a2e!important;color:#3a3020}
+html body[data-screen=bag] #stage #main .inventory-panel :is(h2,.inventory-head span,.inventory-footer span){color:#7a4a12!important;text-shadow:none!important}
+html body[data-screen=bag] #stage #main .inventory-panel .inventory-footer span{color:#5a5040!important}
+html body[data-screen=bag] #stage #main .inventory-panel .material-summary :is(b,small,span,strong){color:#4a3010!important;text-shadow:0 0 3px #fff,0 0 2px #fff!important}
+html body:is([data-screen=bag],[data-screen=inventory],[data-screen=forge],[data-screen=warehouse],[data-screen=attributes]) #stage>header #profileReadout .profile-hp{filter:hue-rotate(-20deg) saturate(.55) brightness(1.55);color:#2a4a2a;text-shadow:0 0 3px #fff}
+/* Old gear pages, light look (2026-12-02, visual rule): the v301 Bag / Gear Crafting / Warehouse pages (screens
+   `inventory`, `forge`, `warehouse`, one function `gearWorkspace`): ivory panes instead of the dark green ones, dark
+   headings and text, light buttons; equipment tiles keep their quality colours. */
+html body:is([data-screen=inventory],[data-screen=forge],[data-screen=warehouse]) #stage #main .topline h1{color:#6b3f0c;text-shadow:0 1px 0 #fff,0 0 8px #fff,0 0 14px #fff}
+html body:is([data-screen=inventory],[data-screen=forge],[data-screen=warehouse]) #stage #main :is(.gear-workspace:not(:has(>.warehouse-pane)),.forge-recipe,.warehouse-pane){background:linear-gradient(#fffdf6f2,#fff6e2f2)!important;border:2px solid #fff!important;box-shadow:0 0 0 1.5px #e8cf8f,0 3px 12px #2a4a7a2e!important;color:#3a3020;backdrop-filter:none}
+html body:is([data-screen=inventory],[data-screen=forge],[data-screen=warehouse]) #stage #main .forge-recipe{background:#ffffff!important;box-shadow:0 0 0 1.5px #ead29a,0 2px 6px #8a6a1a1f!important}
+html body:is([data-screen=inventory],[data-screen=forge],[data-screen=warehouse]) #stage #main .gear-workspace :is(h2,h3){color:#7a4a12!important;text-shadow:none!important}
+html body:is([data-screen=inventory],[data-screen=forge],[data-screen=warehouse]) #stage #main .gear-workspace :is(p,label,span:not(.gpt-icon):not(.equipment-art),b,strong){color:#3a3020;text-shadow:none}
+html body:is([data-screen=inventory],[data-screen=forge],[data-screen=warehouse]) #stage #main .gear-workspace button:not(.equipment-cell){background:linear-gradient(#fff3a8,#f5c242)!important;border:2px solid #fff!important;color:#5a2a06!important;text-shadow:none!important;box-shadow:0 2px 0 #c9901a,0 3px 6px #8a6a1a33!important}
+html body:is([data-screen=inventory],[data-screen=forge],[data-screen=warehouse]) #stage #main .gear-workspace button:not(.equipment-cell):disabled{background:#f1ece2!important;border-color:#e0d6c0!important;color:#a08e70!important;box-shadow:none!important}
+/* Wishwell, light look (2026-12-02, visual rule): the glade painting stays; the wooden goal board, its ribbons, the
+   wallet chips, the "?" disc and the bottom bar became light: an ivory board with a gold rim, honey ribbons on ivory
+   rows, ivory chips with dark numbers, a light claim pill and an ivory bottom bar (current tab gold). */
+html body[data-screen=wishwell] #stage #main .ww-board{background:linear-gradient(#fffdf6f2,#fbf0d8f2)!important;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #e2c47a,0 6px 18px #2a4a2a40!important}
+html body[data-screen=wishwell] #stage #main .ww-row{background:#ffffff!important;box-shadow:0 0 0 1.5px #ead29a,0 2px 5px #8a6a1a1f!important}
+html body[data-screen=wishwell] #stage #main .ww-row>p{background:linear-gradient(90deg,#fff1c4,#fbe2a0)!important;color:#6b3f0c!important;text-shadow:none!important}
+html body[data-screen=wishwell] #stage #main .ww-row>p :is(b,small,span){color:#8a4a0a!important;text-shadow:none!important}
+html body[data-screen=wishwell] #stage #main :is(.ww-wallet,.ww-top) span:not(.ww-plus){background:#fffdf6eb!important;box-shadow:inset 0 0 0 1px #e2c47a,0 1px 4px #2a4a7a26!important;color:#4a3410!important;text-shadow:none!important}
+html body[data-screen=wishwell] #stage #main .ww-help{background:linear-gradient(#fffdf6,#fbefd2)!important;box-shadow:0 0 0 1.5px #e2c47a,0 2px 5px #2a4a7a26!important;color:#7a4a12!important;text-shadow:none!important}
+html body[data-screen=wishwell] #stage #main .ww-claim{background:linear-gradient(#f3ffe6f2,#d8f4c2f2)!important;box-shadow:0 0 0 1.5px #8fd070,0 2px 6px #2a4a2a33!important;color:#2e5a1a!important;text-shadow:none!important}
+html body[data-screen=wishwell] #stage #main .ww-claim :is(b,span,small){color:#2e5a1a!important;text-shadow:none!important}
+html body[data-screen=wishwell] #stage #main .ww-nav{background:linear-gradient(#fffdf6f0,#f6ead0f5)!important;border-top:1.5px solid #e2c47a;box-shadow:0 -3px 12px #2a4a7a22!important}
+html body[data-screen=wishwell] #stage #main .ww-nav button:not(.ww-back){background:linear-gradient(#ffffff,#fbf1dc)!important;box-shadow:0 0 0 1px #ead29a,0 1px 3px #8a6a1a1f!important}
+html body[data-screen=wishwell] #stage #main .ww-nav button.on{background:linear-gradient(#fff3b8,#f3cf6a)!important;box-shadow:0 0 0 1.5px #fff,0 2px 0 #c9901a!important}
+html body[data-screen=wishwell] #stage #main .ww-nav button span{color:#6b4a1a!important;text-shadow:none!important}
+html body[data-screen=wishwell] #stage #main .ww-nav button.on span{color:#5a2a06!important}
+/* Daily Blessings, light look (2026-12-02, visual rule): the wooden room around the calendar is sky-blue to ivory, the
+   milestone strip under it an ivory card with dark text (the banner painting and the item tiles keep their colours). */
+html body[data-screen=blessings] #stage #main .bl-room{background:radial-gradient(ellipse at 50% 30%,#ffffffcc,transparent 60%),linear-gradient(#d4e9fb,#e8f3fd 40%,#f8f5ec 75%,#fbefd6)!important}
+html body[data-screen=blessings] #stage #main .bl-sheet{box-shadow:0 0 0 2px #fff,0 0 0 3.5px #e2c47a,0 4px 14px #2a4a7a2e!important}
+html body[data-screen=blessings] #stage #main .bl-total{background:linear-gradient(#fffdf6f2,#fbf0d8f2)!important;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #e2c47a,0 4px 14px #2a4a7a2e!important}
+html body[data-screen=blessings] #stage #main .bl-total>p{color:#4a3a20!important;text-shadow:none!important}
+html body[data-screen=blessings] #stage #main .bl-total>p b{color:#2e7a3a!important}
+html body[data-screen=blessings] #stage #main .bl-total :is(small,span,em,b):not(.gpt-icon){text-shadow:none!important}
+html body[data-screen=blessings] #stage #main .bl-nav button:not(.bl-back):not(.on){background:linear-gradient(#ffffff,#fbf1dc)!important;box-shadow:0 0 0 1px #ead29a,0 1px 3px #8a6a1a1f!important;color:#6b4a1a!important}
+/* Pet Siege, light look (2026-12-02, visual rule): on the map and in the city hall the slate plates (faction points,
+   city names, the stage line) are ivory glass with dark text, and the six round tools are light discs with dark
+   captions; the faction banners keep their colours. */
+html body[data-screen=siege] #stage #main .sg-pts{background:#fffdf6e6!important;box-shadow:0 0 0 1.5px #e2c47a,0 2px 6px #2a4a2a33!important}
+html body[data-screen=siege] #stage #main .sg-pts span{color:#3a3020!important;text-shadow:none!important}
+html body[data-screen=siege] #stage #main .sg-pts .sg-clock{color:#a0560a!important}
+html body[data-screen=siege] #stage #main .sg-stage{color:#2a3a20!important;text-shadow:0 0 4px #fff,0 0 3px #fff,0 0 2px #fff!important}
+html body[data-screen=siege] #stage #main .sg-stage b{color:#a0560a!important}
+html body[data-screen=siege] #stage #main .sg-city{background:#fffdf6eb!important;box-shadow:0 0 0 1.5px #e2c47a,0 2px 6px #2a4a2a40!important}
+html body[data-screen=siege] #stage #main .sg-city>b{color:#3a3020!important;text-shadow:none!important}
+html body[data-screen=siege] #stage #main .sg-city .sg-seg i:not(.on){background:#e6dcc6!important}
+html body[data-screen=siege] #stage #main .sg-bar button>i{background:radial-gradient(circle at 40% 35%,#ffffff,#e3f0fb 70%,#c8dcf2)!important;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #e2c47a,0 2px 6px #2a4a7a33!important}
+html body[data-screen=siege] #stage #main .sg-bar button>small{color:#3a2a10!important;text-shadow:0 0 4px #fff,0 0 3px #fff,0 0 2px #fff!important}
+html body[data-screen=siege] #stage #main .sg-title{color:#6b3f0c!important;text-shadow:0 1px 0 #fff,0 0 8px #fff!important}
+html body[data-screen=wishwell] #stage #main .ww-foot{color:#4a3a20!important;text-shadow:none!important}
+html body[data-screen=wishwell] #stage #main .ww-foot b,html body[data-screen=wishwell] #stage #main .ww-row>p b{color:#2e7a3a!important}
+html body[data-screen=wishwell] #stage #main .ww-claim>p{color:#2e5a1a!important;text-shadow:none!important}
+html body[data-screen=wishwell] #stage #main :is(.ww-shop,.ww-tasks,.ww-market)>p,html body[data-screen=wishwell] #stage #main .ww-board>p:first-child{color:#4a3a20!important;text-shadow:none!important}
+/* Shared pop-up card, light look (2026-12-02, visual rule): the generic `popup()` card (dark brown by default) is an
+   ivory card with dark text in the rooms whose own blocks never lit it: Wishwell (rules), Pet Siege (Siege Quest, Reward
+   Preview, Point Rewards, Rankings, Report, lineups), Wayfarer Quests (Wayfarer Coins, Obtain) and Gear Crafting's
+   Tier-up help. Primary buttons gold, the others ivory; siege tabs light (chosen one gold). */
+html body:is([data-screen=wishwell],[data-screen=siege],[data-screen=cityTrail],[data-screen=cityCraft]) #stage #modal.den-pop:not(.bw-pop):not(.gc-pop):not(.dv-pop){background:linear-gradient(180deg,#fffdf6,#f6ecd6)!important;border:2px solid #e2c27a!important;box-shadow:0 14px 40px #1a2a5540!important;color:#3a3020}
+html body:is([data-screen=wishwell],[data-screen=siege],[data-screen=cityTrail],[data-screen=cityCraft]) #stage #modal.den-pop:not(.bw-pop):not(.gc-pop):not(.dv-pop) #modalBody :is(h1,h2,h3){color:#7a4a12!important;text-shadow:none!important}
+html body:is([data-screen=wishwell],[data-screen=siege],[data-screen=cityTrail],[data-screen=cityCraft]) #stage #modal.den-pop:not(.bw-pop):not(.gc-pop):not(.dv-pop) #modalBody :is(p,li,ol,ul,small,label,i:not(.rt-ico):not(.bag-ico):not(.sg-badge)){color:#3a3020;text-shadow:none}
+html body:is([data-screen=wishwell],[data-screen=siege],[data-screen=cityTrail],[data-screen=cityCraft]) #stage #modal.den-pop:not(.bw-pop):not(.gc-pop):not(.dv-pop) #modalBody :is(p,li) b{color:#a0560a;text-shadow:none}
+html body:is([data-screen=wishwell],[data-screen=siege],[data-screen=cityTrail],[data-screen=cityCraft]) #stage #modal.den-pop:not(.bw-pop):not(.gc-pop):not(.dv-pop) #modalBody button.primary{background:linear-gradient(#fff3a8,#f5c242)!important;border:2px solid #fff!important;color:#5a2a06!important;text-shadow:none!important;box-shadow:0 2px 0 #c9901a,0 3px 6px #8a6a1a33!important}
+html body[data-screen=siege] #stage #modal.den-pop .sg-note{color:#6a5a40!important;text-shadow:none!important}
+html body[data-screen=siege] #stage #modal.den-pop .sg-qrow{box-shadow:0 0 0 1.5px #ead29a!important}
+html body[data-screen=siege] #stage #modal.den-pop :is(.sg-ptabs,.sg-tabs) button:not(.on){background:linear-gradient(#ffffff,#fbf1dc)!important;box-shadow:inset 0 0 0 1.5px #e2c47a!important;color:#6b4a1a!important;text-shadow:none!important}
+html body[data-screen=siege] #stage #modal.den-pop :is(.sg-ptabs,.sg-tabs) button.on{background:linear-gradient(#fff3a8,#f5c242)!important;box-shadow:0 0 0 2px #fff,0 1px 0 #c9901a!important;color:#5a2a06!important}
+html body[data-screen=siege] #stage #modal.den-pop .sg-list :is(span,div):not([class]){color:#3a3020;text-shadow:none}
+html body[data-screen=wishwell] #stage #main :is(.ww-wallet,.ww-top) span:not(.ww-plus) b{color:#4a3410!important;text-shadow:none!important}
+html body[data-screen=wishwell] #stage #main .ww-row>p em{color:#2e7a3a!important;text-shadow:none!important}
+html body[data-screen=siege] #stage #modal.den-pop .sg-who b{color:#4a3010!important;text-shadow:none!important}
+html body[data-screen=siege] #stage #modal.den-pop .sg-who span:not(.sg-tries){color:#7a6a50!important;text-shadow:none!important}
+/* Home screen, light look (2026-12-02, visual rule): the slate v301 plates over the garden painting are ivory glass with a
+   gold rim and dark text: Daily / Gameplay / Bounty / Hunting, Reinforce, the Hall of Wonders card, the Quest Board bar,
+   the place and wallet pills, the chat strip (channel tags light lilac), the bottom dock and the More drawer. The Star
+   Rites card keeps its painted wings and its border in the rite's colour on a light ground with a light name plate.
+   Painted icons, the profile plate and the SVIP emblem are unchanged. */
+html body[data-screen=home] #stage #main .city-hud :is(.city-jobs>button,.city-reinforce,.city-quest){background:linear-gradient(#fffdf6f0,#fbefd2f0)!important;border:1.5px solid #e2bf6e!important;color:#5a3a10!important;text-shadow:none!important;box-shadow:0 2px 6px #2a4a7a33!important}
+html body[data-screen=home] #stage #main .city-hud :is(.city-jobs>button,.city-reinforce,.city-quest) :is(span,small,b){color:#5a3a10!important;text-shadow:none!important}
+html body[data-screen=home] #stage #main .city-hud .city-reinforce small{color:#8a6a3a!important}
+html body[data-screen=home] #stage #main .city-hud .city-event{background:radial-gradient(circle at 50% 34%,#ffffff,#fff6dc 60%,#f6e4b4)!important;border:1.5px solid #e2bf6e!important;box-shadow:0 2px 8px #2a4a7a33!important;color:#6b3f0c!important}
+html body[data-screen=home] #stage #main .city-hud .city-event small{background:linear-gradient(#f6c45a,#d9962a)!important;color:#4a2406!important;text-shadow:none!important}
+html body[data-screen=home] #stage #main .city-hud .city-place{background:#fffdf6e6!important;border:1px solid #e2bf6e;color:#5a3a10!important;text-shadow:none!important;box-shadow:0 1px 4px #2a4a7a33}
+html body[data-screen=home] #stage #main .city-hud .city-wallet span{background:#fffdf6e6!important;border:1px solid #e2bf6e!important;color:#4a3410!important;text-shadow:none!important;box-shadow:0 1px 4px #2a4a7a33}
+html body[data-screen=home] #stage #main .city-hud .city-chat{background:linear-gradient(#fffdf6eb,#fbf1dceb)!important;border:1.5px solid #e2bf6e;border-bottom:0;color:#3a3020!important;text-shadow:none!important}
+html body[data-screen=home] #stage #main .city-hud .city-chat>div{color:#3a3020!important;text-shadow:none!important}
+html body[data-screen=home] #stage #main .city-hud .city-chat small{background:#ecdcf6!important;color:#5a2a75!important;border-radius:4px;text-shadow:none!important}
+html body[data-screen=home] #stage #main .city-hud .city-dock{background:linear-gradient(#fffdf6f2,#f6e8c8f5)!important;border:1.5px solid #e2bf6e!important;border-bottom:3px solid #d9a94a!important;box-shadow:0 -2px 10px #2a4a7a2e}
+html body[data-screen=home] #stage #main .city-hud :is(.city-dock,.city-drawer) .city-caption{color:#4a3010!important;text-shadow:0 0 3px #fff!important}
+html body[data-screen=home] #stage #main .city-hud .city-drawer{background:linear-gradient(#fffdf6f2,#f6ead0f5)!important;border:1.5px solid #e2bf6e!important;box-shadow:0 -4px 14px #2a4a7a33!important}
+html body[data-screen=home] #stage #main .city-hud .city-gacha{background:radial-gradient(circle at 50% 32%,#ffffff,color-mix(in srgb,var(--rt-hue) 22%,#fffaf0) 58%,color-mix(in srgb,var(--rt-hue) 40%,#f6e6c4))!important}
+html body[data-screen=home] #stage #main .city-hud .city-gacha>span{background:linear-gradient(#fffdf6e6,#fbefd2e6)!important;box-shadow:0 0 0 1px #e2bf6e}
+html body[data-screen=home] #stage #main .city-hud .city-gacha b{color:#5a2a75!important;text-shadow:none!important}
+html body[data-screen=home] #stage #main .city-hud .city-gacha em{color:#2e7a3a!important;text-shadow:none!important}
+html body[data-screen=home] #stage #main .city-hud .city-gacha img{filter:drop-shadow(0 2px 4px #8a6a1a66)}
+/* Gameplay, light look (2026-12-02, visual rule): the hub's plum page (Challenge, Team Dungeon, Sky Contest pages) is
+   sky-blue to ivory, the wallet chips and the title tab are light, the banner fades from ivory instead of night violet,
+   the empty strip over the bar is light and the bottom bar (all five pages) is an ivory strip with light buttons and dark
+   captions, the current page gold. The Material and Arena pages already had light grounds; their contents are untouched. */
+html body[data-screen=cityGameplay] #stage #main .gp-room:not(.md-on):not(.ar-on){background:radial-gradient(ellipse at 50% 30%,#ffffffcc,transparent 60%),linear-gradient(#d4e9fb,#e8f3fd 40%,#f8f5ec 75%,#fbefd6)!important;color:#3a3020}
+html body[data-screen=cityGameplay] #stage #main .gp-room>.satchel-top>strong{background:linear-gradient(#fff3a8,#f5c242)!important;color:#5a2a06!important;text-shadow:none!important;box-shadow:0 0 0 1.5px #fff,0 2px 0 #c9901a!important}
+html body[data-screen=cityGameplay] #stage #main .gp-room>.satchel-top>span{background:#fffdf6eb!important;box-shadow:inset 0 0 0 1px #e2c47a,0 1px 4px #2a4a7a26!important;color:#4a3410!important;text-shadow:none!important}
+html body[data-screen=cityGameplay] #stage #main .gp-room .gp-banner{background:linear-gradient(90deg,#fffdf6d9,#fffdf600 62%),url('assets/generated/scene-dungeons.webp') center/cover!important;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #e2c47a!important;border-radius:10px}
+html body[data-screen=cityGameplay] #stage #main .gp-room .gp-banner h2{color:#6b3f0c!important;text-shadow:0 1px 0 #fff,0 0 8px #fff!important}
+html body[data-screen=cityGameplay] #stage #main .gp-room .gp-empty{color:#4a4030!important;text-shadow:none!important}
+html body[data-screen=cityGameplay] #stage #main .gp-room .companion-modes{background:linear-gradient(#fffdf6,#f6ead0)!important;border-color:#e2c47a!important}
+html body[data-screen=cityGameplay] #stage #main .gp-room .spirit-nav{background:linear-gradient(#fffdf6f2,#f6e8c8f5)!important;border-top:1.5px solid #e2c47a!important;box-shadow:0 -3px 12px #2a4a7a22!important}
+html body[data-screen=cityGameplay] #stage #main .gp-room .spirit-nav button:not([data-back]){background:linear-gradient(#ffffff,#fbf1dc)!important;border:1px solid #ead29a!important;color:#6b4a1a!important;text-shadow:none!important;box-shadow:0 1px 3px #8a6a1a1f!important}
+html body[data-screen=cityGameplay] #stage #main .gp-room .spirit-nav button[aria-pressed=true]{background:linear-gradient(#fff3b8,#f3cf6a)!important;border:1.5px solid #fff!important;color:#5a2a06!important;box-shadow:0 2px 0 #c9901a!important}
+/* Totem Arena tags (2026-12-02): the bots stand on the totems' flanks at the height of the health bars, so their name tags
+   (under the feet) covered the bars' ends. Bot tags hang lower, under the bar row; Reina's tag stays under her feet
+   (checked for all 27 totem combinations: no tag touches a bar, a totem label or another tag). */
+html body[data-screen=isleArena] #stage #main .isle-field .isle-fighter:not(#isle-actor-0) b{top:auto;bottom:-2.8em}
+html body[data-screen=cityGameplay] #stage #main .gp-room .spirit-nav button:not([data-back]){white-space:normal;line-height:1.05;text-align:center}
