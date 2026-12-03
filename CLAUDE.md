@@ -1680,6 +1680,7 @@ Stars (`stars`) = item tiers + own frames / bubbles (1 + tier) + Supreme pieces 
 ARP 5n, DEF 5n and Apparel Bonus +0.5n % on all item stats (`bonus` in `stats()`). Light pop-up `apparelRecords()` (list
 scrolls to the next row, collection counts below), red dot on the round button (`Apparel.due`). Optional save
 `S.apparel {t:{"d:id"|"h:n"|"w:n": extra tiers}, rec}` (`Apparel.valid`). Placeholders.
+The bag's "You received" / "Opened N chests" and the Supreme pack result are light cards (`bw-pop bag-recv`).
 
 ## Fashion Elite Sale and Supreme Sets (2026-11-22)
 User sent twelve photos (Fashion Elite Sale with Outfit / Weapon / Chat Bubble packs, item cards with Activation
@@ -1732,7 +1733,7 @@ field `S.supreme {own{"set:piece":copies}, bubble, frame, sale{period,bought}}`.
   cards, light bottom bar; locked piece tiles no longer darkened; compact chosen-piece panel); its pop-ups open through
   `supPop()` (popup + `bw-pop sup-pop`). Elite Sale: light clock pill, light lilac pack cards and bottom bar; the Weapon
   Pack bow had fallen under the bottom bar (grid row took the picture's 1400 px) and shows again. CSS "... light look".
-- Not done: Apparel Records, fashion Tier-up, male sets (the Relic tab is now the Relics room, see Relics).
+- Not done: male sets (Apparel Records and fashion Tier-up: see Apparel; the Relic tab is now the Relics room, see Relics).
 
 ## Cloud War second pass (2026-11-21)
 User sent two photos of the reference's cloud war (territory map with owners and "Boss: N", round timer, Killing
