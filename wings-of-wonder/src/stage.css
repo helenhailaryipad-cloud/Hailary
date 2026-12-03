@@ -16088,3 +16088,10 @@ html body #stage #modal.cf-pop .cloud-flask .den-actions button:disabled{backgro
 /* Home drawer (QA 2026-12-03): the six stubs without a screen are hidden (see `cityDrawerItems` in app.js), so ten items
    fill two rows of the six-column grid; the panel is two rows tall instead of three. */
 html body[data-screen=home] #stage .city-hud .city-drawer{grid-template-rows:repeat(2,minmax(0,1fr));height:17%}
+
+/* Titans Synthesize, second look (2026-12-03, reference photos): red dots on the qualities / tiers that can be made now,
+   each kind tile shows how many can be made, tapping a kind or the circle opens the result card (tiSynCard). */
+#stage #main .ti-ql,#stage #main .ti-tiers button{position:relative}
+#stage #main .ti-kd b.ok{color:#2e8b3e}
+#stage #main button.ti-circle{border:0;padding:0;cursor:pointer;font:inherit}
+#stage #modal h4 small{font:600 11px/1.2 Arial,sans-serif!important;color:#7a6a4a!important;margin-left:6px}
