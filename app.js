@@ -1277,7 +1277,7 @@ const cityGroups=[
 // ['upgrade','Advance'],['isle','Otherworld'],['challenge','Fane'],['skin','Diviniform'],['gems','Element'],['gacha','BonusCard']
 const cityDrawerItems=[
  ['fashion','Fashion','fashion'],['combat','Skill','citySkill'],['summon','Synthesize','cityCraft'],['clan','Guild','cityGuild'],['rank','Rankings','rankings'],
- ['pass','Gallery','petGallery'],['treasure','Titles','titles'],['benefits','Couple','vow'],['reinforce','Assist','petAssist'],['siege','Titans','titans']
+ ['pass','Gallery','petGallery'],['treasure','Titles','titles'],['benefits','Couple','vow'],['reinforce','Assist','petAssist'],['siege','Titans','titans'],['heroes','Heroes','heroes']
 ];
 function toggleCityDrawer(){
  returnToDrawer=false;
@@ -1292,6 +1292,8 @@ function toggleCityDrawer(){
  }
 }
 let returnToDrawer=false;
+// Hero select opened from the home drawer: its back button returns home (from the title screen it returns to the title).
+var heroesBack='';
 function returnToMenu(){
  const dialog=$('#modal');
  if(dialog.open)dialog.close();
@@ -1300,12 +1302,13 @@ function returnToMenu(){
 function cityDrawerAction(index){
  returnToDrawer=true;
  const [,label,target]=cityDrawerItems[index];
+ heroesBack=target==='heroes'?'home':'';
  if(target==='petGallery'||target==='petAssist'){go('cityPet');petTab(target==='petGallery'?'Gallery':'Assist');return}
  if(target){go(target);return}
  modal('<h2>'+label+'</h2><p>This section is in development.</p>');
 }
 function cityDrawerMarkup(){
- return '<nav class="city-drawer" id="city-drawer" aria-label="More activities" hidden>'+cityDrawerItems.map(([icon,label],i)=>'<button class="city-icon" onclick="cityDrawerAction('+i+')"><span class="city-glyph"><img src="'+artPath('drawer-'+icon)+'" alt=""></span><span class="city-caption">'+label+'</span></button>').join('')+'</nav>';
+ return '<nav class="city-drawer" id="city-drawer" aria-label="More activities" hidden>'+cityDrawerItems.map(([icon,label],i)=>'<button class="city-icon" onclick="cityDrawerAction('+i+')"><span class="city-glyph"><img'+(icon==='heroes'?' class="drawer-face" src="'+(reinaFaceUrl()||artPath('reina-avatar')):' src="'+artPath('drawer-'+icon))+'" alt=""></span><span class="city-caption">'+label+'</span></button>').join('')+'</nav>';
 }
 function cityAction(target,label){
  if(target==='sale')go('eliteSale');

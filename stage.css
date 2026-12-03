@@ -16229,3 +16229,6 @@ html body #stage #main .fx-room .fx-round i.ap-dot{position:absolute;top:2%;righ
 #stage #modal.bag-recv .bag-gain b{color:#1f6a2a;text-shadow:none}
 #stage #modal.bag-recv .bag-gain small{color:#5a4a30;text-shadow:none}
 #stage #modal.bag-recv .den-gold{background:linear-gradient(#fff3a8,#f5c242)!important;border:2px solid #fff!important;color:#5a2a06!important;text-shadow:none!important}
+
+/* Drawer "Heroes" (2026-12-03, user: "how do I get to choosing another hero"): the hero's face in a gold ring */
+#stage #main .city-drawer .city-glyph img.drawer-face{border-radius:50%;border:3px solid #f0c75a;box-shadow:0 2px 6px #6a4a1055;background:#fff6dd;object-fit:cover;width:78%;height:auto;aspect-ratio:1;margin:auto}
