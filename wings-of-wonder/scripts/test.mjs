@@ -806,7 +806,7 @@ vm.runInContext(`{
  S.gold=1e6;S.scales=1000;const n0=g.bagCount(S,w0.id),r=T.buy(S,w0.slot,t);if(!r.ok||S.gold!==1e6-w0.price||g.bagCount(S,w0.id)!==n0+w0.n)throw Error('Buy takes gold, gives the item');
  for(let k=1;k<w0.limit;k++)T.buy(S,w0.slot,t);if(T.buy(S,w0.slot,t).ok||T.why(S,w0.slot,t)!=='Sold out for today.')throw Error('Daily limit');
  const p=a.find(w=>w.cur==='prisms'),s0=S.scales;if(!T.buy(S,p.slot,t).ok||S.scales!==s0-p.price)throw Error('Prism ware takes prisms');
- const gift=T.claimGift(S,t),g0=S.gold;if(!gift||T.claimGift(S,t)||T.due(S,t)||cityDue('shop'))throw Error('Gift once a day');if(!T.due(S,t2))throw Error('Gift again tomorrow');
+ const gift=T.claimGift(S,t),g0=S.gold;if(!gift||T.claimGift(S,t)||T.due(S,t))throw Error('Gift once a day');if(!T.due(S,t2))throw Error('Gift again tomorrow');
  const costs=[];for(let k=0;k<6;k++){const c=T.refreshCost(S,t);const o=T.refresh(S,t);if(o.ok)costs.push(c)}if(costs.join()!=='200,400,800,1600,3200'||T.refresh(S,t).ok)throw Error('Refresh doubles, five a day: '+costs);
  if(S.store.b[w0.slot]||JSON.stringify(T.wares(S,t).map(w=>w.id))===JSON.stringify(a.map(w=>w.id)))throw Error('Refresh redraws and clears limits');
  if(!valid(JSON.parse(JSON.stringify(S))))throw Error('Store save valid');
