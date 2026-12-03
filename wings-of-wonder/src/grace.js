@@ -94,7 +94,10 @@ const Grace = {
     if (v === undefined) return true;
     if (!v || typeof v !== 'object' || Array.isArray(v)) return false;
     const map = (o, ok) => o === undefined || (!!o && typeof o === 'object' && !Array.isArray(o) && Object.entries(o).every(([k, n]) => this.keys.includes(k) && Number.isInteger(n) && ok(k, n)));
-    return map(v.lv, (k, n) => n >= 0 && n <= this.max(k)) && map(v.it, (k, n) => n >= 0 && n <= 1e6);
+    if (!(map(v.lv, (k, n) => n >= 0 && n <= this.max(k)) && map(v.it, (k, n) => n >= 0 && n <= 1e6))) return false;
+    // Radiance (g) at level L needs every outer emblem at coreGate(L) or more
+    const lv = v.lv || {}, g = lv.g || 0;
+    return !g || this.outer.every(x => (lv[x] || 0) >= this.coreGate(g));
   }
 };
 if (typeof globalThis !== 'undefined') globalThis.Grace = Grace;
