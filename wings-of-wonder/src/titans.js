@@ -119,11 +119,11 @@ const Titans = {
   autoMax: 3,                               // Automatic Smelt reaches up to Orange
   // synthesis of quality q (same tier): up to Pink n pieces of q-1 (any kinds); from Moonlit I on (reference photos
   // 2026-12-03 of 1-, 2-, 3-Moon, 1-Sun): ONE `core` piece of q-1 (any kind; she picks it in "Select stone", else the
-  // lowest level) + n = 2 filler pieces (any kinds): Red on the Moonlit steps; on the Sunlit steps the reference leaves them
-  // empty while she holds many Red and Pink, so ours take Moonlit I (`synthSunFill`, a guess) + Rose Shards. The result's kind
-  // is chosen apart.
+  // lowest level) + n = 2 filler pieces (any kinds): Red on the Moonlit steps and on 1-Sun (her photo: Add fills both with
+  // Red); on 2-Sun / 3-Sun the reference leaves them empty while she holds many Red and Pink, so ours take Moonlit I there
+  // (`synthSunFill`, still a guess) + Rose Shards. The result's kind is chosen apart.
   synthRed: 4, synthSunFill: 6,
-  synth(q) { return q <= 0 ? null : q >= 6 ? { from: q >= 9 ? this.synthSunFill : this.synthRed, n: 2, shard: 50, core: q - 1 } : { from: q - 1, n: q <= 5 ? 3 : 2, shard: q >= 5 ? 50 : 0 }; },
+  synth(q) { return q <= 0 ? null : q >= 6 ? { from: q >= 10 ? this.synthSunFill : this.synthRed, n: 2, shard: 50, core: q - 1 } : { from: q - 1, n: q <= 5 ? 3 : 2, shard: q >= 5 ? 50 : 0 }; },
   places: 10,
   bagMax: 240,
   // Tomb Searching (user photos 2026-12-02): five chambers on the sunken temple map (titan-tomb2), lit one at a time.
