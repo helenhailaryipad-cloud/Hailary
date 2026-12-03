@@ -2595,6 +2595,10 @@ the reference's "OldGods". Own names, art and wording; placeholders throughout.
   are taken automatically, any kind: Synthesize fills empty places itself (Add only shows them). Perfect Stat from Moonlit I on reads the reference's steps (`pfSteps`: all-ATK / HP
   .83 ... 1.15, all-ARP / DEF 1.66 ... 2.3, second line .94 ... 1.30, third .47 ... .65; all six seen except 2-Sun / 3-Sun
   all-ARP). Forms stay 4-5 cells at Moonlit (the reference's two visible rows hide a third).
+- Rose Shards only from the gacha (2026-12-03, user photo of the reference's Sourcestone, Acquisition: Events; "only in the
+  gacha"): bag item `rosePouch` Rose Shard Bundle (Chest, `give.rose` 20 -> `S.titans.rs`, gain kind 'rose', icon
+  `forge-rosePouch` = cell 2 of titan-items) is a Star Rites rare prize (`Rites.rare`). The Dust Shop ware `shard` is `off`
+  (id kept for saves), the Forgotten Realm pays none.
 - Not built: Sunlit II / III titans' own art (they exist as qualities), the reference's
   "Divine Realm" event shop.
 

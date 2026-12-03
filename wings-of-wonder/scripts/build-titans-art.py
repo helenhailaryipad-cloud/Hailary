@@ -135,7 +135,7 @@ for name, cols, rows in (('passives', 4, 3), ('tools', 4, 2), ('items', 3, 2)):
         print(name)
 if 'items' in parts:   # bag item icons read by bagIcon (art:true): casket (cell 4), torch (cell 5), compass, card; 384 px
     it = cells(Image.open(SRC / 'items.webp').convert('RGBA'), 3, 2, 384)
-    for name, k in (('titanSeal', 4), ('titanTorch', 5)):
+    for name, k in (('titanSeal', 4), ('titanTorch', 5), ('rosePouch', 2)):
         clean(it.crop(((k % 3) * 384, (k // 3) * 384, (k % 3 + 1) * 384, (k // 3 + 1) * 384))).save(OUT / f'forge-{name}.webp', quality=95, method=4)
     clean(cells(Image.open(SRC / 'compass.webp').convert('RGBA'), 1, 1, 384, .04)).save(OUT / 'forge-titanKey.webp', quality=95, method=4)
     # the Titan Summon Card (its own painting, art-source/titans/card.webp)
