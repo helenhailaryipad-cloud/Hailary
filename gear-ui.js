@@ -311,14 +311,14 @@ function bagSortOpen(){
  cityBagOrder='power';
  if(!opened){cityBag();toast('Sorted by rarity · no chests to open');return}
  save();refreshEquipmentSurface();cityBag();
- popup('<h2>Opened '+opened+' chest'+(opened>1?'s':'')+'</h2><div class="bag-gains">'+[...merged.values()].filter(g=>!(g.kind==='item'&&(BAG_OPEN_IDS.includes(g.id)||BAG_OPEN_KINDS.includes(r.bagItemById[g.id]?.kind)))).concat(gear).map(bagGain).join('')+'</div>');
+ popup('<h2>Opened '+opened+' chest'+(opened>1?'s':'')+'</h2><div class="bag-gains">'+[...merged.values()].filter(g=>!(g.kind==='item'&&(BAG_OPEN_IDS.includes(g.id)||BAG_OPEN_KINDS.includes(r.bagItemById[g.id]?.kind)))).concat(gear).map(bagGain).join('')+'</div>');$('#modal').classList.add('bw-pop','bag-recv');
 }
 function bagUse(id,count){
  const r=WonderGear,result=r.useBagItem(S,id,count);
  if(!result.ok){toast(result.error);return}
  save();$('#modal').close();refreshEquipmentSurface();
  const left=r.bagCount(S,id);
- popup('<h2>You received</h2><div class="bag-gains">'+result.gains.map(bagGain).join('')+'</div>'+(left?'<div class="den-actions"><button class="den-gold" onclick="bagUse(\''+id+'\',1)">'+denPlain+'Use another · '+left+' left</button></div>':''));
+ popup('<h2>You received</h2><div class="bag-gains">'+result.gains.map(bagGain).join('')+'</div>'+(left?'<div class="den-actions"><button class="den-gold" onclick="bagUse(\''+id+'\',1)">'+denPlain+'Use another · '+left+' left</button></div>':''));$('#modal').classList.add('bw-pop','bag-recv');
 }
 const satchelWallet=()=>[['gold',S.gold],['wishes',S.tickets],['crystals',S.scales]].map(([icon,n])=>`<span>${uiIcon(icon)}${new Intl.NumberFormat('en',{notation:'compact'}).format(n)}</span>`).join('');
 function cityBag(){
@@ -2482,7 +2482,7 @@ function eliteBuy(piece){
  const r=WonderGear,got=r.supremeBuy(S,piece);
  if(!got){toast((S.scales||0)<r.supremeRules.price?'Not enough prisms.':'Sold out for this sale.');return}
  save();eliteStore();bagArtVars();
- popup(`<h2>You received</h2><div class="bag-gains"><span class="bag-gain" style="--rarity:${got.set.hue}">${supPieceArt(got.set,piece)}<b>×1</b><small>${supSetName(got.set)} (${r.supremePieces.find(x=>x.id===piece).name})</small></span><span class="bag-gain" style="--rarity:#ffcf5a">${uiIcon('gold')}<b>+${got.gold}</b><small>Gold</small></span></div><p>${got.first?'Activated! The piece now strengthens Reina'+(piece==='outfit'||piece==='hair'||piece==='weapon'?' and is in your wardrobe.':'.'):'A spare copy: the set gains a star.'}</p>`);
+ popup(`<h2>You received</h2><div class="bag-gains"><span class="bag-gain" style="--rarity:${got.set.hue}">${supPieceArt(got.set,piece)}<b>×1</b><small>${supSetName(got.set)} (${r.supremePieces.find(x=>x.id===piece).name})</small></span><span class="bag-gain" style="--rarity:#ffcf5a">${uiIcon('gold')}<b>+${got.gold}</b><small>Gold</small></span></div><p>${got.first?'Activated! The piece now strengthens Reina'+(piece==='outfit'||piece==='hair'||piece==='weapon'?' and is in your wardrobe.':'.'):'A spare copy: the set gains a star.'}</p>`);$('#modal').classList.add('bw-pop','bag-recv');
 }
 function eliteStore(){
  const r=WonderGear,R=r.supremeRules,sale=r.supremeSale(),set=sale.set,v=r.supremeState(S);

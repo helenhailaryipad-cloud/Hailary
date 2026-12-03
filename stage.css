@@ -16222,3 +16222,10 @@ html body #stage #main .fx-room .fx-round i.ap-dot{position:absolute;top:2%;righ
 .ap-list{min-height:200px}
 #stage #modal .ap-coll span{color:#4a3a20;font:600 11.5px/1.5 Arial,sans-serif;text-shadow:none}
 #stage #modal .ap-list{outline:0!important;border:0!important}
+
+/* Bag "You received" / "Opened N chests" / Supreme pack result: light card (visual rule, 2026-12-03) */
+#stage #modal.bag-recv #modalBody h2{color:#7a4a12!important;text-shadow:none!important}
+#stage #modal.bag-recv #modalBody p{color:#3a3020;text-shadow:none}
+#stage #modal.bag-recv .bag-gain b{color:#1f6a2a;text-shadow:none}
+#stage #modal.bag-recv .bag-gain small{color:#5a4a30;text-shadow:none}
+#stage #modal.bag-recv .den-gold{background:linear-gradient(#fff3a8,#f5c242)!important;border:2px solid #fff!important;color:#5a2a06!important;text-shadow:none!important}
