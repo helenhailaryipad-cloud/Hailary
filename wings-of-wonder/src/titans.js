@@ -782,6 +782,7 @@ function tiSmRules() { toast('Smelt turns bag stones into Rune Essence, the Enha
 function tiSmeltGo() { const n = tiSmSel.length, got = Titans.smelt(S, tiSmSel); if (!got) return; if (tiSmSel.includes(tiPick)) tiPick = 0; tiSmSel = []; save(); showTitans(); tiSmeltPop(); toast(n + ' stones smelted · +' + fmt(got) + ' Rune Essence'); }
 function tiSmeltOne(id) { tiSmSel = [id]; tiSmeltPop(); }
 // Synthesize: quality list (with tiers), target in a rune circle, ten places (the needed ones open), kinds grid
+const TI_SYN_STONES = 6; // stone places on the Synthesize page (the needed ones open)
 function tiSynth() {
   const sp = Titans.synth(tiSq), v = Titans.data(S), cand = Titans.synthInputs(S, tiSq, tiSt);
   tiIn = tiIn.filter(id => cand.some(p => p.i === id)).slice(0, sp.n);
@@ -789,8 +790,11 @@ function tiSynth() {
   const dot = '<i class="ti-dot"></i>', can = (q, t) => Titans.synthCount(S, q, t) > 0;
   const qlist = Titans.quals.map((Q, q) => q ? `<button class="ti-ql${q === tiSq ? ' on' : ''}" style="--qc:${Q.col}" onclick="tiSq=${q};tiIn=[];showTitans()">${denPlain}<span>${Q.name}</span>${[1, 2, 3].some(t => can(q, t)) ? dot : ''}</button>${q === tiSq ? `<div class="ti-tiers">${[1, 2, 3].map(t => `<button class="${t === tiSt ? 'on' : ''}" onclick="tiSt=${t};tiIn=[];showTitans()">${denPlain}T${t}${can(q, t) ? dot : ''}</button>`).join('')}</div>` : ''}` : '').join('');
   const crafts = Titans.synthCount(S, tiSq, tiSt);
-  const places = Array.from({ length: Titans.places }, (_, k) => {
-    if (k >= sp.n) return `<b class="ti-pl lock"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="2.5" y="7" width="11" height="8" rx="2" fill="currentColor"/></svg></b>`;
+  const lockPl = `<b class="ti-pl lock"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="2.5" y="7" width="11" height="8" rx="2" fill="currentColor"/></svg></b>`;
+  // material row (4 places: Rose Shards when needed, the rest locked) over the stone row (6 places, the needed ones open)
+  const mats = sp.shard ? `<b class="ti-pl full mat${v.rs >= sp.shard ? '' : ' short'}" title="Rose Shards">${tiItem(2)}<em>${tiN(v.rs)}/${sp.shard}</em></b>` + lockPl.repeat(3) : '';
+  const places = Array.from({ length: TI_SYN_STONES }, (_, k) => {
+    if (k >= sp.n) return lockPl;
     const id = tiIn[k], p = id && Titans.piece(S, id);
     return p ? `<button class="ti-pl full" style="--qc:${Titans.quals[p.q].col}" onclick="tiIn.splice(${k},1);showTitans()">${denPlain}${tiIco(p.k, p.q)}</button>` : `<button class="ti-pl" onclick="tiAdd()">${denPlain}+</button>`;
   }).join('');
@@ -800,8 +804,7 @@ function tiSynth() {
     <div class="ti-work"><button class="ti-circle" style="--qc:${Titans.quals[tiSq].col}" aria-label="Result details" onclick="tiSynCard(${tiSk})">${denPlain}${tiIco(tiSk, tiSq, 'big')}</button>
      <b class="ti-tname ti-qn" style="--qc:${Titans.quals[tiSq].col}">${Titans.quals[tiSq].name} ${Titans.kinds[tiSk].name} Rune · T${tiSt}</b>
      <p class="ti-rate"><span class="${tiIn.length >= sp.n ? 'ok' : 'low'}">At least ${sp.n} ${Titans.quals[sp.from].name} T${tiSt} stones (${tiIn.length}/${sp.n})</span> · Success rate <b>100%</b></p>
-     <div class="ti-places">${places}</div>
-     ${sp.shard ? `<p class="ti-have">${tiItem(2)} Rose Shards <b class="${v.rs >= sp.shard ? '' : 'low'}">${tiN(v.rs)}/${sp.shard}</b></p>` : ''}
+     ${mats ? `<div class="ti-places mats">${mats}</div>` : ''}<div class="ti-places stones">${places}</div>
      <div class="ti-acts"><button class="ti-btn" onclick="tiAdd(true)">${denPlain}Add</button><button class="ti-btn gold${why ? ' pale' : ''}" ${why ? 'disabled' : ''} onclick="tiSyn()">${denPlain}Synthesize</button></div>
      ${why ? `<p class="ti-why">${why}</p>` : ''}
      <h4>Choose the kind <small>${cand.length} ${Titans.quals[sp.from].name} T${tiSt} stones free · each kind can be made ${crafts}×</small></h4><div class="ti-kinds">${kinds}</div></div></div>${tiNav()}</section>`;

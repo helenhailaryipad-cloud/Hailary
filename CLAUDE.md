@@ -2572,7 +2572,8 @@ the reference's "OldGods". Own names, art and wording; placeholders throughout.
   `scripts/build-titans-art.py`; chat preview: `titan-*`, `forge-titan*` in `STORE`.
 - Synthesize second look (2026-12-03, reference photos): red dots on qualities / tiers that can be made now
   (`Titans.synthCount`), each kind tile shows how many times it can be made, tapping a kind or the circle opens the result
-  card `tiSynCard(k)` (Lv.1 base stats, Perfect Stat, the forms it can come out with, `Titans.synthForms`).
+  card `tiSynCard(k)` (Lv.1 base stats, Perfect Stat, the forms it can come out with, `Titans.synthForms`); places as a
+  material row of four (Rose Shards tile + locked) over a stone row of six (`TI_SYN_STONES`).
 - Not built: Sunlit II / III titans' own art (they exist as qualities), the reference's
   "Divine Realm" event shop.
 
