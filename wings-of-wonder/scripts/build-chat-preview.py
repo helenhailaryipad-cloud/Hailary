@@ -148,7 +148,7 @@ BUNDLES = {
                      'exp-dungeon.js', 'world.js', 'arena.js', 'game-polish.js', 'minigame-engine.js'],
   'bundle-events.js': ['jungle.js', 'pairs.js', 'cascade.js', 'party.js', 'burrow.js', 'talents.js', 'siege.js', 'vow.js', 'rites.js',
                        'wishwell.js', 'checkin.js', 'titles.js', 'forge.js', 'patron.js', 'challenge.js', 'garden.js', 'realms.js',
-                       'materials.js', 'ladder.js', 'brawl.js', 'guildquests.js', 'guildwar.js', 'guildauction.js', 'guildvault.js', 'tierup.js', 'cloudhunt.js', 'petevo.js', 'wingup.js', 'relics.js', 'titans.js', 'grace.js', 'store.js', 'treasure.js', 'topup.js'],
+                       'materials.js', 'ladder.js', 'brawl.js', 'guildquests.js', 'guildwar.js', 'guildauction.js', 'guildvault.js', 'tierup.js', 'cloudhunt.js', 'petevo.js', 'wingup.js', 'relics.js', 'titans.js', 'grace.js', 'apparel.js', 'store.js', 'treasure.js', 'topup.js'],
   'bundle-app.js': ['trail.js', 'mustdo.js', 'heroes.js', 'crownfall.js', 'wardrobe-engine.js', 'app.js'],
 }
 for out_name, names in BUNDLES.items():

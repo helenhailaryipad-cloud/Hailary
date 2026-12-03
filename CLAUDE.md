@@ -1668,6 +1668,19 @@ system (`grow` in `skinPages`: Fashion Wings / Bow, Forge Awaken / Set, Pets, Pe
 preview (wings too), Appearance opens the real Fashion room on Wings / Bow (`fashionOpen(cat)`: `go('fashion')` resets the
 tab to Garment, which also broke the Power Up "Upgrade Frame / Bubble" rows; they use it now).
 
+## Apparel tiers and Apparel Records (2026-12-03)
+User photos of the reference's Fashion page (item stats with ▲ next tier, Tier-up) and its Apparel Records (rows T1-T51
+"Total stars of fashion reached", Activate). `src/apparel.js` (rules `Apparel`; catalog from app.js `apparelCatalog(s)`:
+every garment, Fashion Bow and hairstyle with `own`; exclusives (PREMIUM_LOOKS) are left out, they tier up as Supreme
+pieces). Each owned item has activation stats by kind x rarity (`base`, `rarMul` SR 1 / SSR 1.5 / UR 2.5; flat only, no %)
+and a tier T1-T10; Tier-up = one more copy for gold (`cost` = item gold, at least 600, x tier), each tier +50% of T1.
+Fashion panel (Garment / Bow / Hair tabs) shows the item's stats with ▲ and a light "Tier-up · N gold" button; cards show Tn.
+Stars (`stars`) = item tiers + own frames / bubbles (1 + tier) + Supreme pieces (1 + tier) + wings (1 + Wing Ascension stars)
++ mounts. Records: row n needs 1, 2, 4 ... 100 stars (`need`), activated in order; the highest one gives ATK 10n, HP 200n,
+ARP 5n, DEF 5n and Apparel Bonus +0.5n % on all item stats (`bonus` in `stats()`). Light pop-up `apparelRecords()` (list
+scrolls to the next row, collection counts below), red dot on the round button (`Apparel.due`). Optional save
+`S.apparel {t:{"d:id"|"h:n"|"w:n": extra tiers}, rec}` (`Apparel.valid`). Placeholders.
+
 ## Fashion Elite Sale and Supreme Sets (2026-11-22)
 User sent twelve photos (Fashion Elite Sale with Outfit / Weapon / Chat Bubble packs, item cards with Activation
 Stats and a 5-piece set bonus, Fashion -> Supreme Set). Rules in `gear-data.js` (`supreme*`, placeholders), optional save
