@@ -101,7 +101,7 @@ function showHeroes() {
   $('#main').innerHTML = `<section class="hs-room"><img class="hs-bg" src="${artPath('title-select')}" alt="">
     <div class="hs-list">${list}</div>
     <div class="hs-stage">${fig}<div class="hs-info"><b>${esc(x?.name || '')}</b><small>${cls.name} · Lv.${fmt(x?.lv || 1)} · ⚔ ${fmt(x?.power || 0)}</small></div></div>
-    <div class="hs-bar"><button class="hs-back" data-back aria-label="Back to the title" onclick="go('title')">‹</button><button class="hs-go" onclick="heroStart()">${denPlain}Start game</button></div></section>`;
+    <div class="hs-bar"><button class="hs-back" data-back aria-label="Back to the title" onclick="go(heroesBack||'title');heroesBack=''">‹</button><button class="hs-go" onclick="heroStart()">${denPlain}Start game</button></div></section>`;
   // Keep a picture of the playing hero for when another one is chosen.
   setTimeout(() => { if (screen !== 'heroes') return; const p = heroSnapshot(), f = heroFaceShot(), rr = heroRoster(); if (p || f) { rr.slots[rr.active] = { ...rr.slots[rr.active], pic: p || rr.slots[rr.active].pic || '', face: f || rr.slots[rr.active].face || '' }; heroRosterSave(rr); } }, 1500);
 }
