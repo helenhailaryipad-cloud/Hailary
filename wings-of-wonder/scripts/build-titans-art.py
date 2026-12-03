@@ -12,8 +12,10 @@
                         Ember Torch); cell 3 is the compass painting (compass.webp, it replaced the old key);
                         forge-titanKey (compass) / -titanSeal / -titanTorch / -titanCard 384 px for the bag
 - titan-tomb.webp       the first temple map (Forgotten Realm background), 1024 x 1536 q93
+- titan-boss-<id>.webp  Forgotten Realm bosses f1 f2 f3 w1 w2 w3 (realm/boss-<id>.webp, image model), 1024 x 1024 q95
+- titan-bosshead-<id>.webp  round head card of the same painting (HEADS box: centre x, y, side in the 1024 source), 256 q95
 - titan-tomb2.webp      the Tomb Searching map (tomb-map-2.webp: ruins on water, five chambers + entry plate), 1024 x 1536 q93
-Usage: build-titans-art.py [part ...]   parts: titans carve pieces passives tools items tomb (none = all)."""
+Usage: build-titans-art.py [part ...]   parts: titans carve pieces passives tools items tomb bosses (none = all)."""
 import sys, colorsys
 from pathlib import Path
 from PIL import Image, ImageFilter, ImageChops, ImageOps
@@ -25,7 +27,9 @@ TITANS = ['tortoise', 'eagle', 'stag', 'bear', 'lion', 'wolf', 'serpent', 'ram',
 # quality tints of the rune gems: (hue degrees, saturation scale, value scale); None = keep the painted violet
 QUALS = [(215, .12, 1.12), (212, 1.0, 1.0), None, (30, 1.05, 1.08), (355, 1.0, 1.0), (325, .85, 1.1),
          (265, .75, 1.08), (255, .8, 1.06), (245, .85, 1.04), (42, 1.0, 1.1), (36, 1.05, 1.08), (28, 1.1, 1.06)]
-parts = set(sys.argv[1:]) or {'titans', 'carve', 'pieces', 'passives', 'tools', 'items', 'tomb'}
+parts = set(sys.argv[1:]) or {'titans', 'carve', 'pieces', 'passives', 'tools', 'items', 'tomb', 'bosses'}
+# Forgotten Realm boss head cards: (centre x, centre y, side) of the square cut from the 1024 x 1024 painting
+HEADS = {'f1': (650, 170, 320), 'f2': (380, 170, 330), 'f3': (460, 205, 300), 'w1': (300, 240, 440), 'w2': (235, 480, 380), 'w3': (470, 190, 320)}
 
 
 def clean(im):
@@ -140,3 +144,16 @@ if 'items' in parts:   # bag item icons read by bagIcon (art:true): casket (cell
 if 'tomb' in parts:
     Image.open(SRC / 'tomb-map.webp').convert('RGB').save(OUT / 'titan-tomb.webp', quality=93, method=4)
     Image.open(SRC / 'tomb-map-2.webp').convert('RGB').save(OUT / 'titan-tomb2.webp', quality=93, method=4); print('tomb')
+if 'bosses' in parts:
+    for bid, (cx, cy, side) in HEADS.items():
+        im = Image.open(SRC / 'realm' / f'boss-{bid}.webp').convert('RGBA')
+        clean(fit(im, 1024, 1024, .02)).save(OUT / f'titan-boss-{bid}.webp', quality=95, method=4)
+        h = side // 2
+        head = im.crop((cx - h, cy - h, cx + h, cy + h)).resize((256, 256), Image.LANCZOS)
+        m = Image.new('L', (1024, 1024), 0)
+        from PIL import ImageDraw
+        ImageDraw.Draw(m).ellipse((12, 12, 1012, 1012), fill=255)
+        m = m.resize((256, 256), Image.LANCZOS)
+        head.putalpha(ImageChops.multiply(head.getchannel('A'), m))
+        clean(head).save(OUT / f'titan-bosshead-{bid}.webp', quality=95, method=4)
+        print(bid)

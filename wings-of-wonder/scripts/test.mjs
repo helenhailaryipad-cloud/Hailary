@@ -776,10 +776,11 @@ vm.runInContext(`{
  v.dust=1000;if(!T.shopBuy(S,'blue',()=>.5,t)||v.dust!==920||T.shopLeft(S,'blue',t)!==2)throw Error('Dust Shop');
  if(!T.shopBuy(S,'torch',()=>.5,t)||T.torches(S)!==1||!T.shopBuy(S,'key',()=>.5,t)||T.keys(S)!==1)throw Error('Dust Shop sells torches and compasses');
  // Forgotten Realm windows: Tue / Thu / Sat 20:45-21:25 UTC, 2 entries, a card chance
- const tue=Date.UTC(2026,11,1,21,0),wed=Date.UTC(2026,11,2,21,0);if(!T.realmWin(tue).open||T.realmWin(wed).open||T.realmWin(Date.UTC(2026,11,1,21,30)).open)throw Error('Realm windows');
+ const tue=Date.UTC(2026,11,1,20,50),wed=Date.UTC(2026,11,2,21,0);if(!T.realmWin(tue).open||T.realmWin(wed).open||T.realmWin(Date.UTC(2026,11,1,21,30)).open)throw Error('Realm windows');
+ const gd=S.guild;delete S.guild;if(T.challenge(S,'f1',1e5,()=>.1,tue)||T.realmLeft(S,tue))throw Error('Forgotten Realm needs a guild');if(gd)S.guild=gd;else g.guildJoin(S,g.guildList[0].id);
  const ch=T.challenge(S,'f1',1e5,()=>.1,tue);if(!ch||!ch.got.length||ch.card!==1||g.bagCount(S,'titanCard')!==1||ch.key!==1||T.realmLeft(S,tue)!==1)throw Error('A challenge pays stones, essence and maybe a card / compass');
  T.challenge(S,'w1',1e5,()=>.9,tue);if(T.challenge(S,'w1',1e5,()=>.9,tue)||T.realmLeft(S,tue))throw Error('Two entries a window');
- if(!T.ranking(S,1e5,tue).some(x=>x.me)||!T.ranking(S,1e5,tue).filter(x=>x.ai).length)throw Error('Ranking with AI');
+ if(!T.ranking(S,1e5,tue,'w1').some(x=>x.me)||!T.ranking(S,1e5,tue,'f2').filter(x=>x.ai).length||T.ranking(S,1e5,tue,'f2').some(x=>x.me))throw Error('Ranking with AI per boss life');
  // bag items and guardian drops
  g.bagAdd(S,'titanSeal',1);const o=g.useBagItem(S,'titanSeal',1,()=>.5);if(!o.ok||!o.gains.some(x=>x.kind==='titan'))throw Error('Sealed Rune Casket gives a stone');
  if(!g.bossRare.some(x=>x.id==='titanKey')||!g.bossRare.some(x=>x.id==='titanSeal'))throw Error('Guardians drop keys and caskets');
@@ -789,7 +790,7 @@ vm.runInContext(`{
  // ways in and the room
  if(!homePowers().some(([n])=>n==='Ancient Titans')||!cityDrawerItems.some(x=>x[2]==='titans'))throw Error('Power Up row and drawer item');
  titanOpen('shrine','home');if(screen!=='titans'||!$('#main').innerHTML.includes('ti-room')||!$('#main').innerHTML.includes('data-back'))throw Error('Titan Shrine');
- for(const pg of ['synth','tomb','realm'])tiGo(pg);if(!$('#main').innerHTML.includes('rl-v2'))throw Error('Forgotten Realm hall');
+ for(const pg of ['synth','tomb','realm'])tiGo(pg);if(!$('#main').innerHTML.includes('rl-v2')||!$('#main').innerHTML.includes('titan-bosshead-w3'))throw Error('Forgotten Realm hall');tiRankPop();tiRankRewards('wraith');tiRetrievePop();tiBossStats('w2');tiLootPop();tiRealmRules();
  tiPreview();tiSmeltPop();tiEnhance();tiSlotPop();
  tiGo('tomb');if(!$('#main').innerHTML.includes('tz-map')||!$('#main').innerHTML.includes('Open all'))throw Error('Tomb Searching map');tzPreview();tzRules();tzItem('titanKey');tzItem('titanTorch');tzLvPop();tzChamber(2);g.bagAdd(S,'titanKey',2);tzOpenAll();if(T.keys(S))throw Error('Open all from the room');
 }`,context);

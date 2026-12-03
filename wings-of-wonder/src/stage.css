@@ -16111,3 +16111,66 @@ html body[data-screen=home] #stage .city-hud .city-drawer{grid-template-rows:rep
   #stage .pt-room.pt-p-must .tp-wtier small{font-size:min(3.2cqw,1.7cqh)}
   #stage .pt-room.pt-p-must .tp-fclaim{font-size:min(3.4cqw,1.8cqh);padding:.7em 1.6em}
 }
+/* Forgotten Realm, second look (2026-12-03): light boss hall after the reference photos. Stage: boss painting
+   (titan-boss-<id>), an ivory head card (round face, Lv, name, tier tag, HP bar of the current life, Recommended Power);
+   left column of five round tools, right "Rewards" column (scrolls); a strip of six boss cards with round faces, tier
+   tag (Fallen red / Wraith violet), a green Peace chip on wraiths and the live state; schedule, hunters, energy, guild
+   line, gold Challenge. Nothing pulses. */
+#stage .lr-hall .rl-stage{min-height:0}
+#stage .lr-hall .rl-stage::after{content:'';position:absolute;inset:0;background:linear-gradient(#f4faffb0,#eef7ff80 45%,#f4faffb8);pointer-events:none}
+#stage .lr-hall .rl-stage>*{z-index:2}
+#stage .lr-hall .rl-boss.lr-boss{height:70%;max-width:62%;bottom:4%;transition:opacity .3s}
+#stage .lr-hall .rl-boss.lr-boss.gone{opacity:.4;filter:saturate(.6) drop-shadow(0 12px 10px #2a3a6a33)}
+#stage .lr-hall .lr-top{position:absolute;z-index:3;top:min(12.5cqw,56px);left:21cqw;right:22cqw;display:flex;align-items:center;gap:8px;padding:6px 10px 6px 6px;border-radius:16px;background:#fffdf6e8;border:1.5px solid #f0d58a;box-shadow:0 3px 10px #3a5a8a22}
+#stage .lr-hall .lr-face{flex:none;width:min(11cqw,52px,7cqh);aspect-ratio:1;border-radius:50%;object-fit:cover;background:radial-gradient(#fff,#dcecff);border:2px solid #e8b84a}
+#stage .lr-hall .lr-meta{flex:1;min-width:0;display:grid;gap:3px}
+#stage #main .lr-hall .lr-meta p{margin:0;color:#2c3a58!important;text-shadow:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stage #main .lr-hall .lr-name{font:900 min(3.3cqw,15px)/1.15 Georgia,serif}
+#stage #main .lr-hall .lr-name b{color:#7a4a0e!important}
+#stage .lr-tier{display:inline-block;margin-left:2px;padding:1px 7px;border-radius:999px;font:900 min(2.3cqw,10.5px)/1.4 Arial,sans-serif;font-style:normal;color:#fff;vertical-align:middle}
+#stage .lr-tier.fallen{background:linear-gradient(#ff8a6a,#e2443a)}#stage .lr-tier.wraith{background:linear-gradient(#b68cf0,#8a5ad6)}
+#stage .lr-hall .lr-hp{position:relative;height:min(2.6cqh,15px);border-radius:999px;background:#e4edf7;border:1px solid #c8d8ea;overflow:hidden}
+#stage .lr-hall .lr-hp i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:linear-gradient(#a8ec7a,#4cbc3a);transition:width .8s}
+#stage #main .lr-hall .lr-hp span{position:absolute;inset:0;display:grid;place-items:center;font:900 min(2.4cqw,11px)/1 Arial,sans-serif;color:#1e3a1a!important;text-shadow:0 0 3px #fff,0 0 3px #fff}
+#stage #main .lr-hall .lr-need{font:800 min(2.6cqw,12px)/1.2 Arial,sans-serif}
+#stage #main .lr-hall .lr-need .ok{color:#24963a!important}#stage #main .lr-hall .lr-need .low{color:#d0402a!important}
+#stage #main .lr-hall .lr-fell{position:absolute;z-index:3;left:50%;bottom:6%;transform:translateX(-50%);margin:0;padding:5px 14px;border-radius:999px;background:#fffdf6ee;border:1.5px solid #f0b0a0;font:800 min(3cqw,13px)/1.2 Arial,sans-serif;color:#8a3020!important;white-space:nowrap;text-shadow:none}
+#stage #main .lr-hall .lr-fell b{color:#c0341e!important}
+#stage .lr-hall .rl-side.lr-side{top:min(12cqw,54px);gap:min(.6cqh,4px)}
+#stage #main .lr-hall button.rl-ic{position:relative;width:min(17cqw,76px)}
+#stage .lr-hall .rl-ic i{width:min(9cqw,42px,5.4cqh)}
+#stage .lr-hall .rl-ic i img{width:72%;height:72%;object-fit:contain}
+#stage #main .lr-hall .rl-ic span{font-size:min(2.2cqw,10.5px);color:#2c3a58!important}
+#stage .lr-hall .rl-ic .ti-dot{top:0;right:18%}
+#stage .lr-hall .rl-rew.lr-rew{top:min(12.5cqw,56px);bottom:5%;grid-template-rows:auto minmax(0,1fr);align-content:start;padding:10px 5px 8px}
+#stage .lr-hall .lr-rlist{display:grid;justify-items:center;align-content:start;gap:5px;min-height:0;overflow-y:auto;scrollbar-width:none}
+#stage .lr-hall .lr-rlist::-webkit-scrollbar{display:none}
+#stage .lr-hall .lr-rew .rl-rt{width:min(12cqw,54px,7.6cqh)}
+#stage .lr-hall .lr-rew .rl-rt img{width:66%;height:66%;object-fit:contain}
+#stage #main .lr-hall .lr-rew h3{color:#2c4a7a!important}
+#stage .lr-hall .lr-cards{display:flex;gap:min(2cqw,9px);overflow-x:auto;scrollbar-width:thin;padding:9px 2px 4px}
+#stage #main .lr-hall button.rl-bc.lr-bc{flex:0 0 min(25cqw,120px);padding-top:min(1.2cqh,8px)}
+#stage .lr-hall .lr-head{display:block;width:min(14cqw,62px,9cqh);aspect-ratio:1;margin:2px 0 4px;border-radius:50%;padding:2px;background:linear-gradient(135deg,#ffe9a0,#d8a040)}
+#stage .lr-hall .lr-head img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;background:radial-gradient(#fff,#dcecff)}
+#stage .lr-hall .rl-tag.vio{background:linear-gradient(#b68cf0,#8a5ad6)}
+#stage .lr-hall .rl-tag{right:auto;left:50%;transform:translateX(-50%);white-space:nowrap}
+#stage .lr-peace{position:absolute;top:13px;right:3px;padding:1px 6px;border-radius:6px;background:linear-gradient(#8ee08a,#3fae56);color:#fff;font:900 9.5px/1.3 Arial,sans-serif;font-style:normal;z-index:1}
+#stage #main .lr-hall .rl-bc b{color:#7a4a0e!important}
+#stage #main .lr-hall .rl-bc em{font-size:min(2.5cqw,11.5px);white-space:nowrap;color:#24963a!important}
+#stage #main .lr-hall .rl-bc em.wait{color:#c0442a!important}
+#stage #main .lr-hall .rl-bc em.lk{color:#7a8aa0!important}
+#stage #main .lr-hall .rl-bc em span{color:inherit!important}
+#stage #main .lr-hall .lr-sched{margin:0;text-align:center;font:800 min(2.8cqw,12.5px)/1.25 Arial,sans-serif;color:#2a6a4a!important;text-shadow:none}
+#stage #main .lr-hall .lr-sched b{color:#1a5a8a!important}
+#stage #main .lr-hall .lr-line span{color:#3a4a6a!important}
+#stage #main .lr-hall .lr-line b{color:#24963a!important}#stage #main .lr-hall .lr-line b.none{color:#d0402a!important}
+#stage #main .lr-hall .lr-line span.lr-guild{gap:8px;padding:2px 3px 2px 12px;border-radius:999px;background:#fff6dc;border:1.5px solid #f0c860;color:#7a4a0e!important}
+#stage #main .lr-hall .lr-line .lr-guild button{width:auto;height:auto;padding:5px 12px;border-radius:999px;border:1.5px solid #e2a830!important;background:linear-gradient(#fff6c8,#ffd76a)!important;color:#6a3a06!important;font:900 12.5px/1 Arial,sans-serif}
+#stage #main .lr-hall .rl-act button.rl-go{font-size:min(4.2cqw,19px)}
+#modal.ti-modal .lr-tabs{display:flex;gap:6px;justify-content:center}
+#stage #modal.ti-modal .lr-tabs button{padding:6px 16px;border-radius:999px;border:1.5px solid #cfe0f0;background:#f4f9ff;color:#3a5a8a;font:900 13px/1 Arial,sans-serif;text-shadow:none;box-shadow:none}
+#stage #modal.ti-modal .lr-tabs button.on{background:linear-gradient(#fff5c8,#ffd56a);border-color:#e8a830;color:#6a3a06}
+#modal.ti-modal .ti-rrow.lr-lucky{background:#f0fbe8;border-color:#a8dc8a}
+#modal.ti-modal .lr-pa{display:flex;justify-content:center}
+#stage #modal.ti-modal .lr-why{color:#b03a20!important;font-size:13px!important}
+#modal.ti-modal .lr-rk{max-height:44vh;overflow-y:auto}
