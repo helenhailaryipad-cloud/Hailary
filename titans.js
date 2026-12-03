@@ -118,9 +118,10 @@ const Titans = {
   smeltExp: [50, 150, 400, 600, 1000, 1600, 2200, 2800, 3400, 4000, 4600, 5200],   // Rune Essence of a T1 stone (x tierMul) + its EXP back
   autoMax: 3,                               // Automatic Smelt reaches up to Orange
   // synthesis of quality q (same tier): up to Pink n pieces of q-1 (any kinds); from Moonlit I on (reference photos
-  // 2026-12-03, 1-Moon from Pink): ONE `core` piece of q-1 of the result's own kind + n = 2 pieces of q-2 (any kinds) +
-  // Rose Shards. The core is taken automatically (lowest level).
-  synth: q => q <= 0 ? null : q >= 6 ? { from: q - 2, n: 2, shard: 50, core: q - 1 } : { from: q - 1, n: q <= 5 ? 3 : 2, shard: q >= 5 ? 50 : 0 },
+  // 2026-12-03 of 1-, 2-, 3-Moon): ONE `core` piece of q-1 of the result's own kind + n = 2 RED pieces (any kinds, every
+  // Moonlit / Sunlit step) + Rose Shards. The core is taken automatically (lowest level).
+  synthRed: 4,
+  synth(q) { return q <= 0 ? null : q >= 6 ? { from: this.synthRed, n: 2, shard: 50, core: q - 1 } : { from: q - 1, n: q <= 5 ? 3 : 2, shard: q >= 5 ? 50 : 0 }; },
   places: 10,
   bagMax: 240,
   // Tomb Searching (user photos 2026-12-02): five chambers on the sunken temple map (titan-tomb2), lit one at a time.
