@@ -2547,7 +2547,7 @@ the reference's "OldGods". Own names, art and wording; placeholders throughout.
   Compasses: 5 + 1 torch on a fresh titans save, guardians 5% (`bossRare`), Forgotten Realm 50% / 25%, Dust Shop 300 dust (2 a
   day); torches: Forgotten Realm 20% / 10%, Dust Shop 120 (1 a day). The old six-room / torch-per-search model is gone (`tb.used`
   now counts free openings).
-- Forgotten Realm (reference "LostRealm"): `.rl-v2` hall, 3 Fallen Titans + 3 Rune Wraiths (existing guardian paintings), open
+- Forgotten Realm (reference "LostRealm"): `.rl-v2` hall, 3 Fallen Titans + 3 Rune Wraiths (own paintings since 2026-12-03, see Forgotten Realm, second look), open
   Tue / Thu / Sat 20:45-21:25 UTC, 2 entries a window, pays stones, essence, Rose Shards, cards; damage ranking vs 24 AI
   (`rankList`: AI scaled by her power when she first entered the window, `fr.pw`). Also in every hall's mode strip (`rlStrip`,
   tag "Titan Runes").
@@ -2572,6 +2572,38 @@ the reference's "OldGods". Own names, art and wording; placeholders throughout.
   `scripts/build-titans-art.py`; chat preview: `titan-*`, `forge-titan*` in `STORE`.
 - Not built: Sunlit II / III titans' own art (they exist as qualities), the reference's
   "Divine Realm" event shop.
+
+## Forgotten Realm, second look (2026-12-03, built by a helper agent)
+User photos of the reference's "LostRealm" boss hall. Own names, art and wording; light `.rl-v2` hall (CSS "Forgotten Realm,
+second look" at the end of `stage.css`, classes `.lr-*`). Supersedes the window-wide ranking of "Realm rank rewards" above.
+- Six NEW bosses (ids kept): Fallen Titans Starlancer (f1, celestial knight on a star stag), Cinderwing (f2, magma dragon),
+  Haloward (f3, winged marble sentinel); Rune Wraiths Emberhowl (w1, three-headed ash hound), Geodehorn (w2, crystal-backed
+  behemoth), Mossfist (w3, moss brute with an amber fist). Image model, `art-source/titans/realm/boss-<id>.webp` ->
+  `titan-boss-<id>` 1024 q95 + round card `titan-bosshead-<id>` 256 (`HEADS` boxes) by `build-titans-art.py bosses`.
+- Lives (`realmLives(start,bid)`, seeded per window + boss): first rise 0-`realmRise` 4 min after 20:45, a life lasts
+  `realmLife` 9-16 min (HP falls linearly), returns `realmRespawn` 20 min after it falls; a life still up at 21:25 ends there
+  (`fled`: no final blow). `realmBoss(bid,now)` = closed / alive {life, hp} / dead {back, pre = not risen yet}. Challenge only a
+  living boss, only in a guild (`realmGuild` = `S.guild.id`; `realmLeft` is 0 without one), 2 energy a window as before.
+- Her damage is stored per life (`fr.hits [[bid, life, dmg, power then]]`). When a life she hit has ended, `realmSettle` (run by
+  `realm()`) ranks her vs that life's AI field (`lifeList`, 18-30 AI seeded, scaled by her power then, ~20% "your guild"),
+  pays `realmRanks` No.1 / 2-3 / 4-5 / 6-19 / 20-999 x `realmTiers` (Wraith: quality -1, dust / compasses x.5, no card) once
+  (`fr.paid`), stones + dust into the shrine, one letter per life in `frm` (mailed by `titansRealmState`, title names the boss).
+  Lucky Prize: one of the top 5 drawn with weights 5/4/3/2/1 (`luckyDraw`); hers = Sealed Rune Casket + 2 torches + 300 dust.
+  Final blow (Fallen only, not fled): a hunter drawn by damage share (`finalBlow`); her or an AI of her guild = Realm Chest
+  (`realmChest` in the letter). Wraiths carry a Peace chip (tooltip: everyone who hit it shares its drop).
+- Retrieve Chest: no damage in the last closed window (`realmPrev`) -> once, until the next opens, the No.20-999 Wraith reward
+  for `realmRetrieve` 50 prisms (`retrieve`, marker `rtv`). Hunters entered = seeded 40-75 rising through the window (+ her).
+- Hall: head card (face, Lv, name, tier tag, HP bar, Recommended Power), left Retrieve Chest / Ranking Rewards (Fallen / Wraith
+  tabs + Lucky Prize + final blow line) / DMG Leaderboard (chosen boss's current life, AI labelled, her row pinned) / Boss Stats
+  / Loot Records, right Rewards column (scrolls), six cards ("Alive · 63%", "Returns in 12:04", "Rises in", "Not risen"), schedule,
+  Hunters entered, Energy x/2 or "Join a guild to enter" + Guild button, gold Challenge, "?" (seven own rule lines). A 1 s timer
+  patches HP / clocks and redraws only when a boss changes state (not while a pop-up is open).
+- Save (optional, `Titans.valid`): `fr.hits`, `fr.paid`, `frm[]` (<= 12), `rtv`, `frl.b/k`; `frl` / `frd` rank up to 999. Old
+  saves load: a window with damage but no `hits` settles once as before (letter in `frd`), an old `frd` is mailed first.
+- Tests: `node scripts/test-titans.mjs` (lives, once per life, lucky weights, retrieve once, old saves; not in test.mjs's run),
+  test.mjs Titans block (guild needed, per-life ranking, the pop-ups). The Store test's real-clock `cityDue('shop')` check now
+  only runs on its own date (it failed on any other day). Placeholders throughout.
+- Not built: PvP outside Peace (no players), damage reset on leaving the scene, a Lv. gate, other hunters' guilds by name.
 
 ## Starlight Grace (2026-12-02, built by a helper agent)
 User photos of the reference's "thank you for every top-up" constellation. Own name, art and wording: `src/grace.js` (rules

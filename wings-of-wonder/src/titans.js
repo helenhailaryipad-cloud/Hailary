@@ -153,24 +153,42 @@ const Titans = {
   ],
   // Forgotten Realm: windows on UTC days (0 = Sunday), minutes from 00:00
   realmDays: [2, 4, 6], realmFrom: 20 * 60 + 45, realmTo: 21 * 60 + 25, realmEntries: 2,
+  // six bosses (ids are kept in saves): three Fallen Titans (stronger, better drops and rank rewards, the final blow
+  // wins a Realm Chest for the hunter's guild) and three Rune Wraiths (peaceful: everyone who hit one shares its drop).
+  // Art: titan-boss-<id> (full figure) and titan-bosshead-<id> (round card), build-titans-art.py bosses
   bosses: [
-    { id: 'f1', art: 'guardian-t27', name: 'Fallen Titan Gloomcrest', tier: 'fallen', lv: 700, need: 3.2 },
-    { id: 'f2', art: 'guardian-t31', name: 'Fallen Titan Nightspire', tier: 'fallen', lv: 720, need: 3.6 },
-    { id: 'f3', art: 'guardian-t26', name: 'Fallen Titan Duskwing', tier: 'fallen', lv: 740, need: 4 },
-    { id: 'w1', art: 'guardian-t18', name: 'Rune Wraith of Obsidian', tier: 'wraith', lv: 600, need: 1.6 },
-    { id: 'w2', art: 'guardian-t24', name: 'Rune Wraith of Copper', tier: 'wraith', lv: 620, need: 1.8 },
-    { id: 'w3', art: 'guardian-t21', name: 'Rune Wraith of Ivory', tier: 'wraith', lv: 640, need: 2 }
+    { id: 'f1', name: 'Fallen Titan Starlancer', tier: 'fallen', lv: 700, need: 3.2 },
+    { id: 'f2', name: 'Fallen Titan Cinderwing', tier: 'fallen', lv: 720, need: 3.6 },
+    { id: 'f3', name: 'Fallen Titan Haloward', tier: 'fallen', lv: 740, need: 4 },
+    { id: 'w1', name: 'Rune Wraith Emberhowl', tier: 'wraith', lv: 600, need: 1.6 },
+    { id: 'w2', name: 'Rune Wraith Geodehorn', tier: 'wraith', lv: 620, need: 1.8 },
+    { id: 'w3', name: 'Rune Wraith Mossfist', tier: 'wraith', lv: 640, need: 2 }
   ],
   realmLoot: { fallen: { odds: [[3, .7], [4, .3]], ch: 1500, rs: 10, card: .2, key: .5, torch: .2 }, wraith: { odds: [[2, .55], [3, .45]], ch: 800, rs: 0, card: .08, key: .25, torch: .1 } },
-  realmAi: 24,
-  // rank rewards of a closed window (paid once, only with damage dealt): stones `n` of quality `q`, Titan Dust, Seeker's
-  // Compasses, Ember Torches, Titan Summon Cards. Stones and dust go straight into the shrine, the bag items by mail.
+  // a boss lives a seeded `realmLife` minutes under the AI hunters' blows, then returns `realmRespawn` later; a life
+  // still running when the window closes ends there (it slips away: no final blow)
+  realmLife: [9, 16], realmRespawn: 20 * 6e4,
+  realmRise: 4,                               // the first rise of each boss: 0-4 whole minutes after the window opens (seeded)
+  realmAi: [18, 30],                          // AI hunters in one life's damage ranking (seeded)
+  realmGuildAi: .2,                           // share of those AI hunters who belong to her own guild
+  realmHunters: [40, 75],                     // hunters entered by the end of a window (seeded), rising through it
+  // rank rewards of one life (paid once when that life ends, only with her damage in it): stones `n` of quality `q`,
+  // Titan Dust, Seeker's Compasses, Ember Torches, Titan Summon Cards; scaled by the boss tier (`realmTiers`)
   realmRanks: [
     { top: 1, label: 'No.1', q: 5, n: 1, dust: 600, key: 3, torch: 2, card: 1 },
     { top: 3, label: 'No.2-3', q: 4, n: 2, dust: 400, key: 2, torch: 1, card: 0 },
-    { top: 10, label: 'No.4-10', q: 3, n: 2, dust: 250, key: 1, torch: 1, card: 0 },
-    { top: 25, label: 'No.11-25', q: 2, n: 2, dust: 120, key: 1, torch: 0, card: 0 }
+    { top: 5, label: 'No.4-5', q: 4, n: 1, dust: 300, key: 1, torch: 1, card: 0 },
+    { top: 19, label: 'No.6-19', q: 3, n: 2, dust: 200, key: 1, torch: 1, card: 0 },
+    { top: 999, label: 'No.20-999', q: 2, n: 1, dust: 120, key: 0, torch: 1, card: 0 }
   ],
+  realmTiers: {
+    fallen: { name: 'Fallen Titan', q: 0, mul: 1, card: 1 },
+    wraith: { name: 'Rune Wraith', q: -1, mul: .5, card: 0 }
+  },
+  realmLucky: { w: [5, 4, 3, 2, 1], seal: 1, torch: 2, dust: 300 },   // drawn among a life's top 5, weights by place
+  realmChest: { titanSeal: 2, titanKey: 2, titanTorch: 1 },          // a Fallen Titan's final blow by her guild (mail)
+  realmRetrieve: 50,                          // prisms: the No.20-999 Rune Wraith reward of a window she missed
+  realmMail: 12,
   realmFromName: 'Realm Warden',
   // starter stones so the first titan can be awakened at once
   starter: [[0, 0], [1, 0], [0, 1], [7, 0], [1, 1], [5, 1], [3, 1], [6, 1]],
@@ -458,53 +476,173 @@ const Titans = {
     }
     return { open: false, start: 0, end: 0 };
   },
-  realm(s, now = Date.now()) { const v = this.data(s), w = this.realmWin(now); if (!v.fr || v.fr.w !== w.start) { this.realmSettle(s, v.fr, now); v.fr = { w: w.start, used: 0, dmg: 0, log: [] }; } return v.fr; },
+  // the last window that has closed by `now` (null if none in the past 9 days)
+  realmPrev(now = Date.now()) {
+    const d0 = new Date(now); d0.setUTCHours(0, 0, 0, 0);
+    for (let k = 0; k < 9; k++) {
+      const day = d0.getTime() - k * 864e5; if (!this.realmDays.includes(new Date(day).getUTCDay())) continue;
+      const start = day + this.realmFrom * 6e4, end = day + this.realmTo * 6e4; if (end <= now) return { start, end };
+    }
+    return null;
+  },
+  // the window record: a new window settles the old one first (every life she hit has ended by then)
+  realm(s, now = Date.now()) {
+    const v = this.data(s), w = this.realmWin(now);
+    if (!v.fr || v.fr.w !== w.start) { this.realmSettle(s, v.fr, now); v.fr = { w: w.start, used: 0, dmg: 0, log: [], hits: [], paid: [] }; }
+    else this.realmSettle(s, v.fr, now);
+    return v.fr;
+  },
   realmLen() { return (this.realmTo - this.realmFrom) * 6e4; },
   realmRank(rank) { return this.realmRanks.find(b => rank <= b.top) || this.realmRanks[this.realmRanks.length - 1]; },
-  // a closed window with damage: rank it once (AI field of that window, her power when she first entered it), put the
-  // stones and dust into the shrine, keep the last result in `frl` and the letter's part in `frd` (taken by `realmTake`)
-  realmSettle(s, f, now = Date.now()) {
-    const v = this.data(s); if (!f || !f.w || !(f.dmg > 0) || now < f.w + this.realmLen() || (v.frl && v.frl.w >= f.w)) return null;
-    const rank = this.rankList(f.w, f.pw || 1, f.dmg, 1).find(x => x.me).rank, b = this.realmRank(rank), rng = this.rngOf('frp' + f.w), got = [];
-    for (let k = 0; k < b.n; k++) got.push(this.add(s, Math.floor(rng() * 8), b.q, 1, rng).i);
-    v.dust += b.dust;
-    const items = {}; if (b.key) items.titanKey = b.key; if (b.torch) items.titanTorch = b.torch; if (b.card) items.titanCard = b.card;
-    v.frl = { w: f.w, rank, dmg: f.dmg, q: b.q, n: b.n, dust: b.dust };
-    v.frd = { w: f.w, rank, dmg: f.dmg, items };
-    return v.frd;
+  realmBossOf(bid) { return this.bosses.find(b => b.id === bid) || null; },
+  // the reward of bracket `b` for a boss of `tier`
+  realmPay(b, tier) {
+    const T = this.realmTiers[tier] || this.realmTiers.wraith;
+    return { q: Math.max(1, b.q + T.q), n: b.n, dust: Math.round(b.dust * T.mul), key: Math.round(b.key * T.mul), torch: b.torch, card: b.card * T.card };
   },
-  // the letter part of a settled window, once (the UI mails it)
-  realmTake(s, now = Date.now()) { const v = this.data(s); this.realm(s, now); const d = v.frd; if (!d) return null; delete v.frd; return d; },
-  realmLeft(s, now = Date.now()) { const w = this.realmWin(now); return w.open ? this.realmEntries - this.realm(s, now).used : 0; },
+  // the lives of boss `bid` in the window that starts at `start`: [{k, a, e, d, fled}] (seeded, same for everyone)
+  realmLives(start, bid) {
+    const key = start + bid; this._lives = this._lives || {}; if (this._lives[key]) return this._lives[key];
+    const rng = this.rngOf('frlife' + key), end = start + this.realmLen(), [lo, hi] = this.realmLife, out = [];
+    for (let a = start + Math.floor(rng() * (this.realmRise + 1)) * 6e4, k = 0; a < end && k < 10; k++) {
+      const d = Math.round((lo + rng() * (hi - lo)) * 6e4), e = Math.min(end, a + d);
+      out.push({ k, a, e, d, fled: a + d > end }); a += d + this.realmRespawn;
+    }
+    const keys = Object.keys(this._lives); if (keys.length > 60) delete this._lives[keys[0]];
+    return (this._lives[key] = out);
+  },
+  // where boss `bid` stands now: closed (window not open), alive {life, hp 0-1, e}, dead {back: next life or 0}
+  realmBoss(bid, now = Date.now()) {
+    const w = this.realmWin(now); if (!w.open) return { st: 'closed', next: w.start, life: 0 };
+    const lives = this.realmLives(w.start, bid), L = lives.find(l => now >= l.a && now < l.e);
+    if (L) return { st: 'alive', life: L.k, hp: Math.max(.01, 1 - (now - L.a) / L.d), a: L.a, e: L.e, fled: L.fled };
+    const nx = lives.find(l => l.a > now), last = lives.filter(l => l.e <= now).pop();
+    return { st: 'dead', life: last ? last.k : 0, back: nx ? nx.a : 0, next: w.start, pre: !last };
+  },
+  // hunters who have entered so far (AI, rising through the window), 0 while it is sealed
+  realmHuntersIn(now = Date.now()) {
+    const w = this.realmWin(now); if (!w.open) return 0;
+    const [lo, hi] = this.realmHunters, n = lo + Math.floor(this.rngOf('frin' + w.start)() * (hi - lo + 1));
+    return Math.max(1, Math.round(n * Math.min(1, .15 + .85 * (now - w.start) / (this.realmLen() * .7))));
+  },
+  realmGuild(s) { return !!(s && s.guild && s.guild.id); },
+  realmLeft(s, now = Date.now()) { const w = this.realmWin(now); return w.open && this.realmGuild(s) ? this.realmEntries - this.realm(s, now).used : 0; },
   bossNeed(b, base) { return Math.round(b.need * base); },
-  realmWhy(s, bid, now = Date.now()) { const w = this.realmWin(now); if (!this.bosses.find(b => b.id === bid)) return 'Unknown foe.'; if (!w.open) return 'The Forgotten Realm is sealed now.'; if (this.realmLeft(s, now) < 1) return 'No entries left in this window.'; return ''; },
-  // a challenge: damage from her power, then the stones and the scrolls of that foe's tier
+  realmWhy(s, bid, now = Date.now()) {
+    if (!this.realmBossOf(bid)) return 'Unknown foe.';
+    if (!this.realmGuild(s)) return 'Join a guild to enter the Forgotten Realm.';
+    const w = this.realmWin(now); if (!w.open) return 'The Forgotten Realm is sealed now.';
+    if (this.realmLeft(s, now) < 1) return 'No entries left in this window.';
+    const st = this.realmBoss(bid, now); if (st.st !== 'alive') return st.pre ? 'This boss has not risen yet.' : st.back ? 'This boss has fallen. It returns soon.' : 'This boss has fallen and rests until the next window.';
+    return '';
+  },
+  // a challenge: damage from her power on the boss's current life, then the stones and the scrolls of that foe's tier
   challenge(s, bid, power, rng = Math.random, now = Date.now()) {
     if (this.realmWhy(s, bid, now)) return null;
-    const b = this.bosses.find(x => x.id === bid), f = this.realm(s, now), v = this.data(s), L = this.realmLoot[b.tier];
-    const dmg = Math.round(power * (24 + rng() * 12) / (b.tier === 'fallen' ? 1.4 : 1));
-    if (!f.pw) f.pw = Math.max(1, Math.round(power)); f.used++; f.dmg += dmg; f.log = f.log.concat([[bid, dmg]]).slice(-6);
+    const b = this.realmBossOf(bid), f = this.realm(s, now), v = this.data(s), L = this.realmLoot[b.tier], st = this.realmBoss(bid, now);
+    const dmg = Math.round(power * (24 + rng() * 12) / (b.tier === 'fallen' ? 1.4 : 1)), pw = Math.max(1, Math.round(power));
+    if (!Array.isArray(f.hits)) f.hits = f.dmg > 0 ? [[(f.log[f.log.length - 1] || ['w1'])[0], 0, f.dmg, f.pw || pw]] : [];   // a save from before the lives
+    if (!f.pw) f.pw = pw; f.used++; f.dmg += dmg; f.log = f.log.concat([[bid, dmg]]).slice(-6); f.paid = f.paid || [];
+    const h = f.hits.find(x => x[0] === bid && x[1] === st.life); if (h) h[2] += dmg; else f.hits.push([bid, st.life, dmg, pw]);
     const got = [], n = b.tier === 'fallen' ? 1 : 1 + (rng() < .5 ? 1 : 0);
     for (let k = 0; k < n; k++) { let x = rng(), q = L.odds[L.odds.length - 1][0]; for (const [qq, p] of L.odds) { if (x < p) { q = qq; break; } x -= p; } const p = this.add(s, Math.floor(rng() * 8), q, 1, rng); got.push(p); }
     v.ch += L.ch; v.rs += L.rs;
     const card = rng() < L.card ? 1 : 0; if (card) globalThis.WonderGear?.bagAdd?.(s, 'titanCard', 1);
     const key = rng() < L.key ? 1 : 0, torch = rng() < L.torch ? 1 : 0;
     if (key) globalThis.WonderGear?.bagAdd?.(s, 'titanKey', 1); if (torch) globalThis.WonderGear?.bagAdd?.(s, 'titanTorch', 1);
-    return { dmg, got, ch: L.ch, rs: L.rs, card, key, torch };
+    return { dmg, got, ch: L.ch, rs: L.rs, card, key, torch, life: st.life };
   },
-  // damage ranking of the window: AI hunters (seeded by the window) + her total
-  ranking(s, power, now = Date.now()) {
-    const w = this.realmWin(now), f = this.realm(s, now);
-    const share = w.open ? Math.min(1, Math.max(.15, (now - w.start) / (w.end - w.start))) : 1;
-    return this.rankList(w.start, f.pw || power, f.dmg, share);
+  // the damage field of one life: AI hunters (seeded by window + boss + life, scaled by `power` = her power when she
+  // first hit it), `share` of the life gone; AI in her own guild carry `guild`. Her row: `mine` (null = not in it)
+  lifeList(start, bid, life, power, mine, share = 1) {
+    const rng = this.rngOf('frf' + start + bid + '.' + life), b = this.realmBossOf(bid), div = b && b.tier === 'fallen' ? 1.4 : 1;
+    const names = ['Lyra', 'Bram', 'Sorrel', 'Ivo', 'Maren', 'Teo', 'Wynn', 'Calla', 'Rook', 'Elowen', 'Fenn', 'Isolde', 'Juniper', 'Kestrel', 'Orrin', 'Pell', 'Quill', 'Rhea', 'Soren', 'Tamsin', 'Ulric', 'Vale', 'Wren', 'Yara', 'Ansel', 'Brisa', 'Corin', 'Delphine', 'Emrys', 'Fiora'];
+    const [lo, hi] = this.realmAi, n = lo + Math.floor(rng() * (hi - lo + 1)), off = Math.floor(rng() * names.length);
+    const list = Array.from({ length: n }, (_, i) => ({ name: names[(off + i) % names.length], ai: true, guild: rng() < this.realmGuildAi, dmg: Math.round(power * (12 + rng() * 40) * (1.6 - i / n) * share / div) }));
+    if (mine !== null && mine !== undefined) list.push({ name: 'You', me: true, dmg: mine });
+    return list.sort((a, c) => c.dmg - a.dmg).map((x, i) => ({ ...x, rank: i + 1 }));
   },
-  // the field of window `start`: AI hunters scaled by `power` (her power when she entered), `share` of the window gone
-  rankList(start, power, mine, share = 1) {
-    const rng = this.rngOf('fr' + start);
-    const names = ['Lyra', 'Bram', 'Sorrel', 'Ivo', 'Maren', 'Teo', 'Wynn', 'Calla', 'Rook', 'Elowen', 'Fenn', 'Isolde', 'Juniper', 'Kestrel', 'Orrin', 'Pell', 'Quill', 'Rhea', 'Soren', 'Tamsin', 'Ulric', 'Vale', 'Wren', 'Yara'];
-    const list = names.slice(0, this.realmAi).map((n, i) => ({ name: n, ai: true, dmg: Math.round(power * (20 + rng() * 60) * (1.6 - i / this.realmAi) * share) }));
-    list.push({ name: 'You', me: true, dmg: mine });
-    return list.sort((a, b) => b.dmg - a.dmg).map((x, i) => ({ ...x, rank: i + 1 }));
+  // Lucky Prize: one of the top 5 of a life, weights 5 / 4 / 3 / 2 / 1 by place (seeded); returns the index 0-4
+  luckyDraw(seed, n = 5) {
+    const w = this.realmLucky.w.slice(0, n), sum = w.reduce((a, b) => a + b, 0); let x = this.rngOf('frk' + seed)() * sum;
+    for (let i = 0; i < w.length; i++) { if (x < w[i]) return i; x -= w[i]; } return w.length - 1;
+  },
+  // final blow of a life that fell (not one that slipped away): a hunter drawn by damage share (seeded)
+  finalBlow(seed, list) {
+    const sum = list.reduce((a, x) => a + x.dmg, 0); let x = this.rngOf('frb' + seed)() * sum;
+    for (const h of list) { if (x < h.dmg) return h; x -= h.dmg; } return list[list.length - 1];
+  },
+  // settle every life she hit that has ended by `now`, once each (`f.paid`): stones and dust into the shrine, the bag
+  // part (+ Lucky Prize, + Realm Chest) as a letter in `frm`; `frl` = the last result. Saves from before the lives
+  // (damage, no hits) settle the whole window once as before (letter in `frd`).
+  realmSettle(s, f, now = Date.now()) {
+    const v = this.data(s); if (!f || !f.w) return null;
+    if (!Array.isArray(f.hits)) {
+      if (!(f.dmg > 0) || now < f.w + this.realmLen() || (v.frl && v.frl.w >= f.w)) return null;
+      const rank = this.lifeList(f.w, 'w1', 0, f.pw || 1, f.dmg).find(x => x.me).rank, b = this.realmRank(rank), P = this.realmPay(b, 'wraith'), rng = this.rngOf('frp' + f.w);
+      for (let k = 0; k < P.n; k++) this.add(s, Math.floor(rng() * 8), P.q, 1, rng);
+      v.dust += P.dust; const items = {}; if (P.key) items.titanKey = P.key; if (P.torch) items.titanTorch = P.torch;
+      v.frl = { w: f.w, rank, dmg: f.dmg, q: P.q, n: P.n, dust: P.dust };
+      return (v.frd = { w: f.w, rank, dmg: f.dmg, items });
+    }
+    f.paid = f.paid || []; const out = [];
+    for (const [bid, k, dmg, pw] of f.hits) {
+      const id = bid + '.' + k, L = this.realmLives(f.w, bid)[k], b = this.realmBossOf(bid);
+      if (f.paid.includes(id) || !L || !b || now < L.e) continue;
+      f.paid.push(id);
+      const list = this.lifeList(f.w, bid, k, pw, dmg), me = list.find(x => x.me), br = this.realmRank(me.rank), P = this.realmPay(br, b.tier);
+      const rng = this.rngOf('frp' + f.w + id);
+      for (let j = 0; j < P.n; j++) this.add(s, Math.floor(rng() * 8), P.q, 1, rng);
+      v.dust += P.dust;
+      const items = {}, put = (k2, n) => { if (n) items[k2] = (items[k2] || 0) + n; };
+      put('titanKey', P.key); put('titanTorch', P.torch); put('titanCard', P.card);
+      const lk = list[this.luckyDraw(f.w + id, Math.min(5, list.length))], lucky = lk.me ? 1 : 0;
+      if (lucky) { put('titanSeal', this.realmLucky.seal); put('titanTorch', this.realmLucky.torch); v.dust += this.realmLucky.dust; }
+      let blow = 0, by = '';
+      if (b.tier === 'fallen' && !L.fled) { const fb = this.finalBlow(f.w + id, list); by = fb.me ? 'You' : fb.name; blow = fb.me || fb.guild ? 1 : 2; if (blow === 1) for (const [k2, n] of Object.entries(this.realmChest)) put(k2, n); }
+      v.frl = { w: f.w, rank: me.rank, dmg, q: P.q, n: P.n, dust: P.dust, b: bid, k };
+      const letter = { w: f.w, b: bid, k, rank: me.rank, dmg, q: P.q, n: P.n, dust: P.dust, items, lucky, blow, lw: lk.me ? 'You' : lk.name };
+      if (by) letter.by = by;
+      v.frm = (v.frm || []).concat([letter]).slice(-this.realmMail); out.push(letter);
+    }
+    return out.length ? out : null;
+  },
+  // the letters of settled lives (and an old window letter), once (the UI mails them)
+  realmTake(s, now = Date.now()) {
+    const v = this.data(s), out = [];
+    if (v.frd) { out.push(v.frd); delete v.frd; }   // an old letter first: settling may write a new one
+    this.realm(s, now);
+    if (v.frd) { out.push(v.frd); delete v.frd; }
+    if (v.frm && v.frm.length) { out.push(...v.frm); delete v.frm; }
+    return out.length ? out : null;
+  },
+  // Retrieve Chest: if she dealt no damage in the last closed window, once (until the next opens) for prisms
+  realmFought(s, start) { const v = this.data(s); return !!((v.frl && v.frl.w === start) || (v.fr && v.fr.w === start && v.fr.dmg > 0)); },
+  retrieveWhy(s, now = Date.now()) {
+    const v = this.data(s); if (this.realmWin(now).open) return 'The window is open now: challenge the bosses instead.';
+    const p = this.realmPrev(now); if (!p) return 'No window has closed yet.';
+    if (v.rtv === p.start) return 'Already retrieved for the last window.';
+    this.realm(s, now); if (this.realmFought(s, p.start)) return 'You fought in the last window: its rewards came by mail.';
+    if ((s.scales || 0) < this.realmRetrieve) return 'Needs ' + this.realmRetrieve + ' prisms.';
+    return '';
+  },
+  retrievePay() { return this.realmPay(this.realmRanks[this.realmRanks.length - 1], 'wraith'); },
+  retrieve(s, rng = Math.random, now = Date.now()) {
+    if (this.retrieveWhy(s, now)) return null;
+    const v = this.data(s), P = this.retrievePay(), got = [];
+    s.scales -= this.realmRetrieve; v.rtv = this.realmPrev(now).start;
+    for (let k = 0; k < P.n; k++) got.push(this.add(s, Math.floor(rng() * 8), P.q, 1, rng));
+    v.dust += P.dust;
+    if (P.key) globalThis.WonderGear?.bagAdd?.(s, 'titanKey', P.key); if (P.torch) globalThis.WonderGear?.bagAdd?.(s, 'titanTorch', P.torch);
+    return { got, ...P };
+  },
+  // damage ranking of boss `bid`'s current (or last) life in this window, with her damage in that life (if any)
+  ranking(s, power, now = Date.now(), bid = 'w1') {
+    const w = this.realmWin(now), f = this.realm(s, now), st = this.realmBoss(bid, now);
+    if (!w.open || st.pre) return [];
+    const L = this.realmLives(w.start, bid)[st.life], share = st.st === 'alive' ? Math.min(1, Math.max(.1, (now - L.a) / L.d)) : 1;
+    const h = (f.hits || []).find(x => x[0] === bid && x[1] === st.life);
+    return this.lifeList(w.start, bid, st.life, h ? h[3] : (f.pw || power), h ? h[2] : null, share);
   },
 
   // ---------------------------------------------------------------- red dots
@@ -544,11 +682,17 @@ const Titans = {
     if (v.tb !== undefined && (!v.tb || typeof v.tb.d !== 'string' || !int(v.tb.used, 99) || !int(v.tb.bought, 99) || !v.tb.shop || typeof v.tb.shop !== 'object' || !Object.entries(v.tb.shop).every(([k, n]) => this.shop.some(w => w.id === k) && int(n, 99)))) return false;
     if (v.tc !== undefined && (!v.tc || typeof v.tc !== 'object' || Array.isArray(v.tc) || !int(v.tc.a, this.chambers.length - 1) || !Number.isInteger(v.tc.h) || v.tc.h < -1 || v.tc.h >= this.chambers.length
       || (v.tc.n !== undefined && !int(v.tc.n)) || (v.tc.j !== undefined && !int(v.tc.j)) || ['skip', 'auto'].some(k => v.tc[k] !== undefined && v.tc[k] !== 0 && v.tc[k] !== 1))) return false;
-    if (v.fr !== undefined && (!v.fr || !int(v.fr.w, 1e15) || !int(v.fr.used, this.realmEntries) || !int(v.fr.dmg) || !Array.isArray(v.fr.log) || v.fr.log.length > 6 || (v.fr.pw !== undefined && !int(v.fr.pw, 1e15)))) return false;
-    const rk = this.realmRanks[this.realmRanks.length - 1].top;
-    if (v.frl !== undefined && (!v.frl || typeof v.frl !== 'object' || !int(v.frl.w, 1e15) || !int(v.frl.rank, rk) || v.frl.rank < 1 || !int(v.frl.dmg) || !int(v.frl.q, this.quals.length - 1) || !int(v.frl.n, 9) || !int(v.frl.dust, 1e6))) return false;
-    if (v.frd !== undefined && (!v.frd || typeof v.frd !== 'object' || !int(v.frd.w, 1e15) || !int(v.frd.rank, rk) || !int(v.frd.dmg) || !v.frd.items || typeof v.frd.items !== 'object' || Array.isArray(v.frd.items)
-      || !Object.entries(v.frd.items).every(([k, n]) => ['titanKey', 'titanTorch', 'titanCard'].includes(k) && int(n, 99)))) return false;
+    const bidOk = b => this.bosses.some(x => x.id === b), rk = this.realmRanks[this.realmRanks.length - 1].top;
+    const itemsOk = o => o && typeof o === 'object' && !Array.isArray(o) && Object.entries(o).every(([k, n]) => ['titanKey', 'titanTorch', 'titanCard', 'titanSeal'].includes(k) && int(n, 99));
+    if (v.fr !== undefined && (!v.fr || !int(v.fr.w, 1e15) || !int(v.fr.used, this.realmEntries) || !int(v.fr.dmg) || !Array.isArray(v.fr.log) || v.fr.log.length > 6 || (v.fr.pw !== undefined && !int(v.fr.pw, 1e15))
+      || (v.fr.hits !== undefined && (!Array.isArray(v.fr.hits) || v.fr.hits.length > 12 || !v.fr.hits.every(h => Array.isArray(h) && h.length === 4 && bidOk(h[0]) && int(h[1], 9) && int(h[2]) && int(h[3], 1e15))))
+      || (v.fr.paid !== undefined && (!Array.isArray(v.fr.paid) || v.fr.paid.length > 12 || !v.fr.paid.every(x => typeof x === 'string' && /^[fw][1-3]\.\d$/.test(x)))))) return false;
+    if (v.frl !== undefined && (!v.frl || typeof v.frl !== 'object' || !int(v.frl.w, 1e15) || !int(v.frl.rank, rk) || v.frl.rank < 1 || !int(v.frl.dmg) || !int(v.frl.q, this.quals.length - 1) || !int(v.frl.n, 9) || !int(v.frl.dust, 1e6)
+      || (v.frl.b !== undefined && !bidOk(v.frl.b)) || (v.frl.k !== undefined && !int(v.frl.k, 9)))) return false;
+    if (v.frd !== undefined && (!v.frd || typeof v.frd !== 'object' || !int(v.frd.w, 1e15) || !int(v.frd.rank, rk) || !int(v.frd.dmg) || !itemsOk(v.frd.items))) return false;
+    if (v.frm !== undefined && (!Array.isArray(v.frm) || v.frm.length > this.realmMail || !v.frm.every(m => m && typeof m === 'object' && int(m.w, 1e15) && bidOk(m.b) && int(m.k, 9) && int(m.rank, rk) && m.rank >= 1 && int(m.dmg)
+      && int(m.q, this.quals.length - 1) && int(m.n, 9) && int(m.dust, 1e6) && itemsOk(m.items) && int(m.lucky, 1) && int(m.blow, 2) && (m.by === undefined || (typeof m.by === 'string' && m.by.length < 30)) && (m.lw === undefined || (typeof m.lw === 'string' && m.lw.length < 30))))) return false;
+    if (v.rtv !== undefined && !int(v.rtv, 1e15)) return false;
     return true;
   }
 };
@@ -560,7 +704,7 @@ if (typeof globalThis !== 'undefined') globalThis.Titans = Titans;
 // titan strip), synth (Synthesize), tomb (Tomb Searching map), realm (Forgotten Realm hall, `.rl-v2` layout). Bottom
 // tabs: Titan Shrine / Tomb Searching / Forgotten Realm. Placement: choose a stone in the Bag, Rotate, tap a cell.
 let tiPage = 'shrine', tiTab = 'bag', tiSel = 'tortoise', tiPick = 0, tiRot = 0, tiFrom = 'home',
-  tiSq = 3, tiSt = 1, tiSk = 0, tiIn = [], tiTimer = 0, tiBoss = 'w1', tiPq = 0, tiSmSel = [], tiSmQ = -1, tiNoTip = {};
+  tiSq = 3, tiSt = 1, tiSk = 0, tiIn = [], tiTimer = 0, tiBoss = 'f1', tiPq = 0, tiSmSel = [], tiSmQ = -1, tiNoTip = {};
 const tiLv = () => globalThis.WonderProgress.level(S.xp);
 const tiPow = () => stats().power;
 const tiN = v => typeof fmt === 'function' ? (Math.abs(v) >= 100 || Number.isInteger(v) ? fmt(v) : (+v).toFixed(2).replace(/0$/, '').replace(/\.0$/, '')) : String(v);
@@ -941,71 +1085,133 @@ function tiShopPop() {
     return `<div class="ti-rrow">${ic(w)}<span><b>${w.name}</b><small>${w.q !== undefined ? 'random kind and shape · ' : ''}${left}/${w.day} left today</small></span><button class="ti-btn" ${left > 0 && v.dust >= w.dust ? '' : 'disabled'} onclick="tiBuy('${w.id}')">${denPlain}${w.dust} dust</button></div>`; }).join('')}</div>`);
 }
 function tiBuy(id) { const r = Titans.shopBuy(S, id); if (!r) { toast('Not now'); return; } save(); tiShopPop(); toast(r.p ? Titans.name(r.p) + ' added' : 'Bought'); }
-// Forgotten Realm: a boss hall like the hunting halls (`.rl-v2` layout): six foes in two tiers, timed windows
+// Forgotten Realm (second look, user photos of the reference's boss hall; light `.rl-v2` layout): boss on the stage with
+// Lv, tier tag, HP bar of its current life and Recommended Power; left column Retrieve Chest / Ranking Rewards / DMG
+// Leaderboard / Boss Stats / Loot Records; right column the chosen boss's drops; six boss cards (Fallen red, Wraith
+// violet with a Peace chip) with their state; schedule, hunters entered, energy, gold Challenge, rules. A guild is needed.
 function tiRealmClock(ms) { const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4), s = Math.floor(ms % 6e4 / 1e3); return d ? d + 'd ' + h + 'h' : (h ? h + 'h ' : '') + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0'); }
+const tiTierName = b => Titans.realmTiers[b.tier].name;
+const tiBossShort = b => b.name.replace(/^(Fallen Titan|Rune Wraith) /, '');
+// one boss's state line: [class, html] (countdowns carry data-ti-until, HP carries data-ti-hp)
+function tiBossState(b, now) {
+  const st = Titans.realmBoss(b.id, now);
+  if (st.st === 'alive') return ['ready', `Alive · <span data-ti-hp="${b.id}">${Math.ceil(st.hp * 100)}%</span>`];
+  if (st.st === 'dead' && st.pre) return ['lk', `Rises in <span data-ti-until="${st.back}">${tiRealmClock(st.back - now)}</span>`];
+  if (st.st === 'dead') return st.back ? ['wait', `Returns in <span data-ti-until="${st.back}">${tiRealmClock(st.back - now)}</span>`] : ['wait', 'Rests till next window'];
+  return ['lk', 'Not risen'];
+}
+function tiRealmSig(now) { return Titans.bosses.map(b => { const s = Titans.realmBoss(b.id, now); return s.st + s.life; }).join() + Titans.realmWin(now).open; }
 function tiRealm() {
-  const now = Date.now(), w = Titans.realmWin(now), f = Titans.realm(S, now), left = Titans.realmLeft(S, now), pw = tiPow();
-  const B = Titans.bosses.find(b => b.id === tiBoss) || Titans.bosses[0], need = Titans.bossNeed(B, pw * .8), L = Titans.realmLoot[B.tier];
-  const side = (icon, label, act) => `<button class="rl-ic" onclick="${act}">${denPlain}<i>${icon}</i><span>${label}</span></button>`;
-  const cards = Titans.bosses.map(b => `<button class="rl-bc ${b.id === B.id ? 'on' : ''}" onclick="tiBoss='${b.id}';showTitans()">${denPlain}<i class="rl-tag ${b.tier === 'fallen' ? 'red' : 'vio'}">${b.tier === 'fallen' ? 'Fallen Titan' : 'Rune Wraith'}</i>
-    <span class="rl-dia"><img src="${artPath(b.art)}" alt=""></span><i class="rl-lv">Lv.${b.lv}</i><b>${esc(b.name.replace(/^(Fallen Titan|Rune Wraith of) /, ''))}</b><em class="${w.open ? 'ready' : 'wait'}">${w.open ? 'Calm' : 'Not risen'}</em></button>`).join('');
-  const rew = L.odds.map(([q]) => `<span class="rl-rt" style="--rarity:${Titans.quals[q].col}" title="${Titans.quals[q].name} rune stone">${tiIco(B.tier === 'fallen' ? 0 : 1, q)}<b>T1</b></span>`).join('') + `<span class="rl-rt" title="Rune Essence">${tiItem(1)}<b>${tiShort(L.ch)}</b></span>` + (L.rs ? `<span class="rl-rt" title="Rose Shards">${tiItem(2)}<b>${L.rs}</b></span>` : '');
-  $('#main').innerHTML = `<section class="rl-room rl-v2 ti-realm" style="--rlbg:url('${artPath('titan-tomb')}')">
+  const now = Date.now(), w = Titans.realmWin(now), f = Titans.realm(S, now), left = Titans.realmLeft(S, now), pw = tiPow(), guild = Titans.realmGuild(S);
+  const B = Titans.realmBossOf(tiBoss) || Titans.bosses[0], need = Titans.bossNeed(B, pw * .8), L = Titans.realmLoot[B.tier], st = Titans.realmBoss(B.id, now);
+  const hp = st.st === 'alive' ? Math.ceil(st.hp * 100) : st.st === 'dead' ? 0 : 100, why = Titans.realmWhy(S, B.id, now);
+  const side = (icon, label, act, dot) => `<button class="rl-ic" onclick="${act}">${denPlain}<i>${icon}</i><span>${label}</span>${dot ? '<em class="ti-dot"></em>' : ''}</button>`;
+  const cards = Titans.bosses.map(b => { const [cls, txt] = tiBossState(b, now);
+    return `<button class="rl-bc lr-bc ${b.id === B.id ? 'on' : ''}" onclick="tiBoss='${b.id}';showTitans()">${denPlain}<i class="rl-tag ${b.tier === 'fallen' ? 'red' : 'vio'}">${tiTierName(b)}</i>${b.tier === 'wraith' ? '<i class="lr-peace" title="Peaceful: every hunter who hit it shares its drop">Peace</i>' : ''}
+    <span class="lr-head"><img src="${artPath('titan-bosshead-' + b.id)}" alt=""></span><i class="rl-lv">Lv.${b.lv}</i><b>${esc(tiBossShort(b))}</b><em class="${cls}">${txt}</em></button>`; }).join('');
+  const rt = (icon, n, title, col) => `<span class="rl-rt"${col ? ` style="--rarity:${col}"` : ''} title="${title}">${icon}${n !== '' ? `<b>${n}</b>` : ''}</span>`;
+  const rew = L.odds.map(([q]) => rt(tiIco(B.tier === 'fallen' ? 0 : 1, q), 'T1', Titans.quals[q].name + ' rune stone', Titans.quals[q].col)).join('') + rt(tiItem(1), tiShort(L.ch), 'Rune Essence')
+    + (L.rs ? rt(tiItem(2), L.rs, 'Rose Shards') : '') + rt(`<img src="${artPath('forge-titanTorch')}" alt="">`, '', 'Ember Torch') + rt(`<img src="${artPath('forge-titanKey')}" alt="">`, '', "Seeker's Compass") + rt(`<img src="${artPath('forge-titanCard')}" alt="">`, '', 'Titan Summon Card');
+  const retr = !Titans.retrieveWhy(S, now);
+  $('#main').innerHTML = `<section class="rl-room rl-v2 ti-realm lr-hall" style="--rlbg:url('${artPath('titan-tomb')}')">
    <div class="rl-top"><button data-back aria-label="Back" onclick="titanBack()">‹</button><div class="rl-ribbon">Forgotten Realm</div>
     <span class="rl-chip">${tiItem(1)}${tiShort(Titans.data(S).ch)}</span><span class="rl-chip">${tiItem(2)}${tiShort(Titans.data(S).rs)}</span></div>
-   <div class="rl-stage"><img class="rl-boss" src="${artPath(B.art)}" alt="">
-    <div class="rl-head"><h2>${esc(B.name)} · Lv.${B.lv}</h2><p>HP <b class="ok">100%</b> · Recommended Power: <b class="${pw >= need ? 'ok' : 'low'}">${fmt(need)}</b></p></div>
-    <div class="rl-side">${side(uiIcon('quests'), 'Boss Stats', `tiBossStats('${B.id}')`)}${side(uiIcon('attack'), 'DMG Ranking', 'tiRankPop()')}${side(uiIcon('equipment'), 'Loot Records', 'tiLootPop()')}</div>
-    <aside class="rl-rew"><h3>Rewards</h3>${rew}</aside></div>
+   <div class="rl-stage"><img class="rl-boss lr-boss ${st.st === 'dead' ? 'gone' : ''}" src="${artPath('titan-boss-' + B.id)}" alt="">
+    <div class="lr-top"><img class="lr-face" src="${artPath('titan-bosshead-' + B.id)}" alt="">
+     <div class="lr-meta"><p class="lr-name"><b>Lv.${B.lv}</b> ${esc(tiBossShort(B))} <i class="lr-tier ${B.tier}">${tiTierName(B)}</i></p>
+      <div class="lr-hp"><i data-ti-bar="${B.id}" style="width:${hp}%"></i><span data-ti-hp="${B.id}">${hp}%</span></div>
+      <p class="lr-need">Recommended Power: <b class="${pw >= need ? 'ok' : 'low'}">${fmt(need)}</b></p></div></div>
+    ${st.st === 'dead' ? `<p class="lr-fell">${st.pre ? `Rising · <b data-ti-until="${st.back}">${tiRealmClock(st.back - now)}</b>` : st.back ? `Fallen · returns in <b data-ti-until="${st.back}">${tiRealmClock(st.back - now)}</b>` : 'Fallen · rests till the next window'}</p>` : ''}
+    <div class="rl-side lr-side">${side(`<img src="${artPath('forge-titanSeal')}" alt="">`, 'Retrieve Chest', 'tiRetrievePop()', retr)}${side(uiIcon('gift'), 'Ranking Rewards', 'tiRankRewards()')}${side(uiIcon('ranking'), 'DMG Leaderboard', 'tiRankPop()')}${side(uiIcon('quests'), 'Boss Stats', `tiBossStats('${B.id}')`)}${side(uiIcon('equipment'), 'Loot Records', 'tiLootPop()')}</div>
+    <aside class="rl-rew lr-rew"><h3>Rewards</h3><div class="lr-rlist">${rew}</div></aside></div>
    <div class="rl-panel">
-    <div class="rl-cards ti-rcards">${cards}</div>
-    <div class="rl-line"><span>${w.open ? `Open now · closes in <b data-ti-until="${w.end}">${tiRealmClock(w.end - now)}</b>` : `Tue · Thu · Sat 20:45-21:25 UTC · opens in <b data-ti-until="${w.start}">${tiRealmClock(w.start - now)}</b>`}</span>
-     <span>◆ Entries: <b class="${left ? '' : 'none'}">${w.open ? left : 0}</b>/${Titans.realmEntries}</span><span>Damage: <b>${tiShort(f.dmg)}</b></span></div>
-    ${tiLastLine()}
-    <div class="rl-act"><span></span><button class="rl-go" ${w.open && left ? '' : 'disabled'} onclick="tiChallenge()">${denPlain}${w.open ? left ? 'Challenge' : 'No entries left' : 'Sealed'}</button><button class="rl-help" onclick="tiRealmRules()" aria-label="Rules">${denPlain}?</button></div>
+    <div class="lr-cards">${cards}</div>
+    <p class="lr-sched">Bosses rise Tue · Thu · Sat, 20:45-21:25 UTC · ${w.open ? `closes in <b data-ti-until="${w.end}">${tiRealmClock(w.end - now)}</b>` : `opens in <b data-ti-until="${w.start}">${tiRealmClock(w.start - now)}</b>`}</p>
+    <div class="rl-line lr-line"><span>👥 Hunters entered: <b>${Titans.realmHuntersIn(now) + (f.used ? 1 : 0)}</b></span>${guild ? `<span>⚡ Energy: <b class="${guild && w.open && left ? '' : 'none'}">${guild && w.open ? left : guild ? Titans.realmEntries : 0}/${Titans.realmEntries}</b></span>` : `<span class="lr-guild">Join a guild to enter <button onclick="go('cityGuild')">${denPlain}Guild ›</button></span>`}${f.dmg ? `<span>Damage: <b>${tiShort(f.dmg)}</b></span>` : ''}</div>
+    <div class="rl-act"><span></span><button class="rl-go" ${why ? 'disabled' : ''} title="${esc(why)}" onclick="tiChallenge()">${denPlain}${!guild ? 'Needs a guild' : !w.open ? 'Sealed' : !left ? 'No energy left' : st.st !== 'alive' ? 'Boss has fallen' : 'Challenge'}</button><button class="rl-help" onclick="tiRealmRules()" aria-label="Rules">${denPlain}?</button></div>
    </div>${tiNav()}</section>`;
-  tiTimer = setInterval(() => { if (screen !== 'titans' || tiPage !== 'realm') return clearInterval(tiTimer); let again = false;
-    document.querySelectorAll('[data-ti-until]').forEach(e => { const ms = +e.dataset.tiUntil - Date.now(); if (ms <= 0) again = true; else e.textContent = tiRealmClock(ms); }); if (again) showTitans(); }, 1000);
+  let sig = tiRealmSig(now);
+  tiTimer = setInterval(() => { if (screen !== 'titans' || tiPage !== 'realm') return clearInterval(tiTimer); const t = Date.now(); let again = tiRealmSig(t) !== sig;
+    document.querySelectorAll('[data-ti-until]').forEach(e => { const ms = +e.dataset.tiUntil - t; if (ms <= 0) again = true; else e.textContent = tiRealmClock(ms); });
+    document.querySelectorAll('[data-ti-hp]').forEach(e => { const s = Titans.realmBoss(e.dataset.tiHp, t); if (s.st === 'alive') e.textContent = Math.ceil(s.hp * 100) + '%'; });
+    document.querySelectorAll('[data-ti-bar]').forEach(e => { const s = Titans.realmBoss(e.dataset.tiBar, t); if (s.st === 'alive') e.style.width = Math.ceil(s.hp * 100) + '%'; });
+    if (again && !$('#modal')?.open) { sig = tiRealmSig(t); showTitans(); } }, 1000);
 }
 function tiChallenge() {
-  const B = Titans.bosses.find(b => b.id === tiBoss), r = Titans.challenge(S, tiBoss, tiPow());
+  const B = Titans.realmBossOf(tiBoss), r = Titans.challenge(S, tiBoss, tiPow());
   if (!r) { toast(Titans.realmWhy(S, tiBoss)); return; }
-  tiTick(1); save(); showTitans(); const rank = Titans.ranking(S, tiPow()).find(x => x.me).rank;
-  resultShow({ title: 'Challenge Over', kicker: esc(B.name), win: true, score: r.dmg, label: 'Damage', body: `<p class="ti-wonp">Damage ranking of this window: <b>No. ${rank}</b></p><div class="ti-gains">${r.got.map(tiGain).join('')}<span class="ti-gain">${tiItem(1)}<small>+${fmt(r.ch)} essence</small></span>${r.rs ? `<span class="ti-gain">${tiItem(2)}<small>+${r.rs} Rose Shards</small></span>` : ''}${r.card ? `<span class="ti-gain"><img src="${artPath('forge-titanCard')}" alt=""><small>Titan Summon Card</small></span>` : ''}${r.key ? `<span class="ti-gain"><img src="${artPath('forge-titanKey')}" alt=""><small>Seeker's Compass</small></span>` : ''}${r.torch ? `<span class="ti-gain"><img src="${artPath('forge-titanTorch')}" alt=""><small>Ember Torch</small></span>` : ''}</div>`, buttons: [['Confirm', 'gold', '']] });
+  tiTick(1); save(); showTitans(); const rank = Titans.ranking(S, tiPow(), Date.now(), B.id).find(x => x.me)?.rank || '-';
+  resultShow({ title: 'Challenge Over', kicker: esc(B.name), win: true, score: r.dmg, label: 'Damage', body: `<p class="ti-wonp">Damage ranking of this life of ${esc(tiBossShort(B))}: <b>No. ${rank}</b> · settled when it falls</p><div class="ti-gains">${r.got.map(tiGain).join('')}<span class="ti-gain">${tiItem(1)}<small>+${fmt(r.ch)} essence</small></span>${r.rs ? `<span class="ti-gain">${tiItem(2)}<small>+${r.rs} Rose Shards</small></span>` : ''}${r.card ? `<span class="ti-gain"><img src="${artPath('forge-titanCard')}" alt=""><small>Titan Summon Card</small></span>` : ''}${r.key ? `<span class="ti-gain"><img src="${artPath('forge-titanKey')}" alt=""><small>Seeker's Compass</small></span>` : ''}${r.torch ? `<span class="ti-gain"><img src="${artPath('forge-titanTorch')}" alt=""><small>Ember Torch</small></span>` : ''}</div>`, buttons: [['Confirm', 'gold', '']] });
 }
-function tiRankPop() { const list = Titans.ranking(S, tiPow()), me = list.find(x => x.me);
-  tiPop(`<h3>DMG Ranking</h3><p class="ti-note">Damage of this window. AI hunters are simulated.</p><div class="ti-rows rk">${list.slice(0, 20).map(x => `<div class="ti-rrow${x.me ? ' me' : ''}"><b class="ti-no">${x.rank}</b><span><b>${esc(x.name)}</b>${x.ai ? '<small>AI</small>' : ''}</span><em>${tiShort(x.dmg)}</em></div>`).join('')}</div>${me.rank > 20 ? `<div class="ti-rrow me"><b class="ti-no">${me.rank}</b><span><b>You</b></span><em>${tiShort(me.dmg)}</em></div>` : ''}`); }
-function tiLootPop() { const f = Titans.realm(S); tiPop(`<h3>Loot Records</h3><div class="ti-rows">${f.log.length ? f.log.slice().reverse().map(([bid, d]) => `<div class="ti-rrow"><span><b>${esc(Titans.bosses.find(b => b.id === bid)?.name || bid)}</b><small>${tiShort(d)} damage</small></span></div>`).join('') : '<p class="ti-empty">No challenges in this window yet.</p>'}</div>`); }
-function tiBossStats(bid) { const b = Titans.bosses.find(x => x.id === bid), L = Titans.realmLoot[b.tier];
-  tiPop(`<h3>${esc(b.name)}</h3><p class="ti-l">Lv. <b>${b.lv}</b> · ${b.tier === 'fallen' ? 'Fallen Titan' : 'Rune Wraith'}</p><h4>Possible drops</h4>${L.odds.map(([q, p]) => `<p class="ti-l">${Titans.quals[q].name} rune stone (any kind) <b>${Math.round(p * 100)}%</b></p>`).join('')}<p class="ti-l">Rune Essence <b>×${fmt(L.ch)}</b> · Titan Summon Card <b>${Math.round(L.card * 100)}%</b> · Seeker's Compass <b>${Math.round(L.key * 100)}%</b> · Ember Torch <b>${Math.round(L.torch * 100)}%</b>${L.rs ? ` · Rose Shards <b>×${L.rs}</b>` : ''}</p>`); }
-// rank rewards: a closed window with her damage is settled by `Titans.realm` (stones + dust into the shrine); the bag
-// part goes out by mail from the Realm Warden, once, when she next opens the game (home) or the Titans
+// DMG Leaderboard: the chosen boss's current (or last) life, AI labelled, her row pinned at the bottom
+function tiRankPop() {
+  const B = Titans.realmBossOf(tiBoss) || Titans.bosses[0], now = Date.now(), list = Titans.ranking(S, tiPow(), now, B.id), me = list.find(x => x.me), st = Titans.realmBoss(B.id, now);
+  const row = x => `<div class="ti-rrow${x.me ? ' me' : ''}"><b class="ti-no">${x.rank}</b><span><b>${esc(x.name)}</b><small>${x.me ? 'your damage in this life' : 'AI' + (x.guild ? ' · your guild' : '')}</small></span><em>${tiShort(x.dmg)}</em></div>`;
+  tiPop(`<h3>DMG Leaderboard</h3><p class="ti-note">${esc(B.name)} · ${st.st === 'closed' ? 'the realm is sealed: the next window starts a new ranking.' : `life ${st.life + 1} of this window${st.st === 'alive' ? ' (still standing). Settled when this life ends.' : ' (fallen). Its ranking is settled.'}`} AI hunters are simulated.</p>
+   ${st.pre ? '<p class="ti-empty">This boss has not risen yet.</p>' : list.length ? `<div class="ti-rows rk lr-rk">${list.filter(x => !x.me).slice(0, 20).map(row).join('')}</div>${row(me || { rank: '-', name: 'You', me: true, dmg: 0 })}` : '<p class="ti-empty">No ranking while the realm is sealed.</p>'}`);
+}
+function tiLootPop() {
+  const f = Titans.realm(S), l = Titans.data(S).frl;
+  tiPop(`<h3>Loot Records</h3><div class="ti-rows">${f.log.length ? f.log.slice().reverse().map(([bid, d]) => `<div class="ti-rrow"><span><b>${esc(Titans.realmBossOf(bid)?.name || bid)}</b><small>${tiShort(d)} damage</small></span></div>`).join('') : '<p class="ti-empty">No challenges in this window yet.</p>'}</div>
+   ${l ? `<p class="ti-l c">Last settled: <b>No.${l.rank}</b>${l.b ? ' on ' + esc(Titans.realmBossOf(l.b)?.name || '') : ''} · ${tiShort(l.dmg)} damage.</p>` : ''}`);
+}
+function tiBossStats(bid) { const b = Titans.realmBossOf(bid), L = Titans.realmLoot[b.tier];
+  tiPop(`<h3>${esc(b.name)}</h3><p class="ti-l">Lv. <b>${b.lv}</b> · ${tiTierName(b)}</p><p class="ti-l c">${b.tier === 'wraith' ? 'Peace: every hunter who hit it shares its drop.' : 'Its final blow wins a Realm Chest for that hunter\'s guild.'}</p>
+   <p class="ti-l c">Lives ${Titans.realmLife[0]}-${Titans.realmLife[1]} min under the hunters' blows, returns ${Titans.realmRespawn / 6e4} min after it falls.</p><h4>Drops of every challenge</h4>${L.odds.map(([q, p]) => `<p class="ti-l">${Titans.quals[q].name} rune stone (any kind) <b>${Math.round(p * 100)}%</b></p>`).join('')}<p class="ti-l">Rune Essence <b>×${fmt(L.ch)}</b> · Titan Summon Card <b>${Math.round(L.card * 100)}%</b> · Seeker's Compass <b>${Math.round(L.key * 100)}%</b> · Ember Torch <b>${Math.round(L.torch * 100)}%</b>${L.rs ? ` · Rose Shards <b>×${L.rs}</b>` : ''}</p>`); }
+// Retrieve Chest: missed the last window -> its smallest Rune Wraith reward for prisms, once
+function tiRetrievePop() {
+  const why = Titans.retrieveWhy(S), P = Titans.retrievePay();
+  tiPop(`<h3>Retrieve Chest</h3><p class="ti-note">Missed the last window? Once, until the next one opens, you can take the No.20-999 reward of a Rune Wraith for ${Titans.realmRetrieve} prisms.</p>
+   <div class="ti-rows ti-rk"><div class="ti-rrow"><b class="ti-no">Chest</b><span class="ti-rgs">${tiRankGive(P)}</span></div></div>
+   ${why ? `<p class="ti-l c lr-why">${esc(why)}</p>` : ''}<div class="lr-pa"><button class="ti-btn" ${why ? 'disabled' : ''} onclick="tiRetrieveGo()">${denPlain}Retrieve · ${Titans.realmRetrieve} prisms</button></div>`);
+}
+function tiRetrieveGo() {
+  const r = Titans.retrieve(S); if (!r) { toast(Titans.retrieveWhy(S)); return; }
+  save(); $('#modal')?.close?.(); showTitans();
+  resultShow({ title: 'Chest Retrieved', kicker: 'Forgotten Realm', win: true, body: `<div class="ti-gains">${r.got.map(tiGain).join('')}<span class="ti-gain">${tiItem(0)}<small>+${fmt(r.dust)} Titan Dust</small></span>${r.torch ? `<span class="ti-gain"><img src="${artPath('forge-titanTorch')}" alt=""><small>Ember Torch ×${r.torch}</small></span>` : ''}${r.key ? `<span class="ti-gain"><img src="${artPath('forge-titanKey')}" alt=""><small>Seeker's Compass ×${r.key}</small></span>` : ''}</div>`, buttons: [['Confirm', 'gold', '']] });
+}
+// rank rewards: every life she hit is settled when it ends (`Titans.realm`: stones + dust into the shrine); the bag
+// part (with a Lucky Prize or a Realm Chest) goes out by mail from the Realm Warden, one letter per life
 function titansRealmState() {
   try {
-    if (typeof S === 'undefined' || !S || !S.titans) return; const d = Titans.realmTake(S); if (!d) return;
-    const b = Titans.realmRank(d.rank), q = Titans.quals[b.q].name, when = new Date(d.w).toISOString().slice(0, 10);
-    const text = `The Forgotten Realm window of ${when} is closed. Your damage: ${fmt(d.dmg)}, place No.${d.rank} (${b.label}). ${b.n} ${q} rune stone${b.n > 1 ? 's' : ''} and ${fmt(b.dust)} Titan Dust went straight to your Titan Shrine.`;
-    if (WonderGear.mailGift) WonderGear.mailGift(S, { title: 'Forgotten Realm: No.' + d.rank, from: Titans.realmFromName, text, items: { ...d.items } });
-    else for (const [k, n] of Object.entries(d.items)) WonderGear.bagAdd(S, k, n);
-    if (WonderGear.socialNote) WonderGear.socialNote(S, 'Forgotten Realm: No.' + d.rank + ', rewards sent by mail.');
-    if (typeof toast === 'function') toast('Forgotten Realm: No.' + d.rank + ' · rewards sent by mail');
+    if (typeof S === 'undefined' || !S || !S.titans) return; const list = Titans.realmTake(S); if (!list) return;
+    for (const d of list) {
+      const B = d.b ? Titans.realmBossOf(d.b) : null, q = d.q !== undefined ? Titans.quals[d.q].name : '', when = new Date(d.w).toISOString().slice(0, 10);
+      const head = B ? `${B.name} fell (life ${d.k + 1} of the window of ${when}).` : `The Forgotten Realm window of ${when} is closed.`;
+      const text = head + ` Your damage: ${fmt(d.dmg)}, place No.${d.rank} (${Titans.realmRank(d.rank).label}).` + (d.n ? ` ${d.n} ${q} rune stone${d.n > 1 ? 's' : ''} and ${fmt(d.dust)} Titan Dust went straight to your Titan Shrine.` : '')
+        + (d.lucky ? ` You won the Lucky Prize (+${fmt(Titans.realmLucky.dust)} Titan Dust in the shrine, a Sealed Rune Casket and Ember Torches below).` : d.lw ? ` Lucky Prize: ${d.lw}.` : '')
+        + (d.blow === 1 ? ` The final blow (${d.by}) went to your guild: the Realm Chest is below.` : d.blow === 2 ? ` The final blow went to ${d.by}'s guild.` : '');
+      const title = B ? `${tiBossShort(B)}: No.${d.rank}${d.lucky ? ' · Lucky Prize' : ''}${d.blow === 1 ? ' · Realm Chest' : ''}` : 'Forgotten Realm: No.' + d.rank;
+      if (WonderGear.mailGift) WonderGear.mailGift(S, { title, from: Titans.realmFromName, text, items: { ...d.items } });
+      else for (const [k, n] of Object.entries(d.items)) WonderGear.bagAdd(S, k, n);
+    }
+    const last = list[list.length - 1];
+    if (WonderGear.socialNote) WonderGear.socialNote(S, 'Forgotten Realm: No.' + last.rank + ', rewards sent by mail.');
+    if (typeof toast === 'function') toast(list.length > 1 ? `Forgotten Realm: ${list.length} rewards sent by mail` : 'Forgotten Realm: No.' + last.rank + ' · rewards sent by mail');
     save();
   } catch { }
 }
 function tiRankGive(b) {
   const Q = Titans.quals[b.q], it = (id, n, name) => n ? `<span class="ti-rg" title="${name}"><img src="${artPath('forge-' + id)}" alt=""><b>×${n}</b></span>` : '';
-  return `<span class="ti-rg" style="--qc:${Q.col}" title="${Q.name} rune stone">${tiIco(0, b.q)}<b>×${b.n}</b></span><span class="ti-rg" title="Titan Dust">${tiItem(0)}<b>${fmt(b.dust)}</b></span>${it('titanKey', b.key, "Seeker's Compass")}${it('titanTorch', b.torch, 'Ember Torch')}${it('titanCard', b.card, 'Titan Summon Card')}`;
+  return `${b.n ? `<span class="ti-rg" style="--qc:${Q.col}" title="${Q.name} rune stone">${tiIco(0, b.q)}<b>×${b.n}</b></span>` : ''}<span class="ti-rg" title="Titan Dust">${tiItem(0)}<b>${fmt(b.dust)}</b></span>${it('titanKey', b.key, "Seeker's Compass")}${it('titanTorch', b.torch, 'Ember Torch')}${it('titanCard', b.card, 'Titan Summon Card')}${it('titanSeal', b.seal, 'Sealed Rune Casket')}`;
 }
-function tiRewardText(b) { return `${b.n} ${Titans.quals[b.q].name} stone${b.n > 1 ? 's' : ''}, ${fmt(b.dust)} dust${b.key ? ', ' + b.key + ' compass' + (b.key > 1 ? 'es' : '') : ''}${b.torch ? ', ' + b.torch + ' torch' + (b.torch > 1 ? 'es' : '') : ''}${b.card ? ', ' + b.card + ' Summon Card' : ''}`; }
-// one tappable line in the hall: the last window's place and reward, opens Ranking Rewards
-function tiLastLine() {
-  const l = Titans.data(S).frl;
-  return `<button class="ti-last" onclick="tiRankRewards()">${denPlain}<img src="${artPath('forge-titanCard')}" alt=""><span>${l ? `Last window: <b>place ${l.rank}</b> · ${tiRewardText(Titans.realmRank(l.rank))}` : 'Last window: no damage yet · rank rewards come by mail'}</span><em>Ranking Rewards ›</em></button>`;
+let tiRkTier = 'fallen';
+function tiRankRewards(tier) {
+  if (tier) tiRkTier = tier; const l = Titans.data(S).frl, lb = l && l.b ? Titans.realmBossOf(l.b) : null, me = l && (!lb || lb.tier === tiRkTier) ? Titans.realmRank(l.rank) : null, Lk = Titans.realmLucky;
+  const tab = t => `<button class="${tiRkTier === t ? 'on' : ''}" onclick="tiRankRewards('${t}')">${denPlain}${Titans.realmTiers[t].name}</button>`;
+  tiPop(`<h3>Ranking Rewards</h3><div class="lr-tabs">${tab('fallen')}${tab('wraith')}</div>
+   <p class="ti-note">Every life of a boss has its own damage ranking, settled once when that life ends, if you hit it. Stones and dust go straight to the shrine; the rest comes by mail from the ${Titans.realmFromName}.</p>
+   <div class="ti-rows ti-rk">${Titans.realmRanks.map(b => `<div class="ti-rrow${me === b ? ' me' : ''}"><b class="ti-no">${b.label}</b><span class="ti-rgs">${tiRankGive(Titans.realmPay(b, tiRkTier))}</span></div>`).join('')}
+    <div class="ti-rrow lr-lucky"><b class="ti-no">Lucky Prize</b><span class="ti-rgs">${tiRankGive({ q: 3, n: 0, dust: Lk.dust, key: 0, torch: Lk.torch, card: 0, seal: Lk.seal })}</span></div></div>
+   <p class="ti-l c">Lucky Prize: drawn among No.1-No.5 of each life; the higher the place, the better the odds (${Lk.w.join(' / ')}).</p>
+   ${tiRkTier === 'fallen' ? `<p class="ti-l c">Final blow: the guild of the hunter who fells a Fallen Titan wins its Realm Chest (2 Sealed Rune Caskets, 2 Seeker's Compasses, 1 Ember Torch), sent to you if it is yours.</p>` : '<p class="ti-l c">Rune Wraiths are peaceful: everyone who hit one shares its drop.</p>'}
+   ${l ? `<p class="ti-l c">Last result: <b>No.${l.rank}</b>${lb ? ' on ' + esc(lb.name) : ''} with ${tiShort(l.dmg)} damage.</p>` : ''}`);
 }
-function tiRankRewards() {
-  const l = Titans.data(S).frl, me = l ? Titans.realmRank(l.rank) : null;
-  tiPop(`<h3>Ranking Rewards</h3><p class="ti-note">After each window closes, the damage ranking pays once, if you dealt damage. Rune stones and Titan Dust go straight to the shrine; compasses, torches and cards come by mail from the ${Titans.realmFromName}.</p>
-   <div class="ti-rows ti-rk">${Titans.realmRanks.map(b => `<div class="ti-rrow${me === b ? ' me' : ''}"><b class="ti-no">${b.label}</b><span class="ti-rgs">${tiRankGive(b)}</span></div>`).join('')}</div>
-   ${l ? `<p class="ti-l c">Last window: <b>place ${l.rank}</b> with ${tiShort(l.dmg)} damage.</p>` : ''}`);
-}
-function tiRealmRules() { tiPop(`<h3>Forgotten Realm</h3><p class="ti-l">Open on Tuesday, Thursday and Saturday, 20:45-21:25 UTC.</p><p class="ti-l">${Titans.realmEntries} entries a window. Every challenge pays rune stones and Rune Essence; Fallen Titans also give Rose Shards. Titan Summon Cards (summon slots 2 and 3) drop here.</p><p class="ti-l">The window's damage is ranked against AI hunters. When the window closes the ranking pays once by place (No.1 / 2-3 / 4-10 / 11-25), if you dealt damage: see Ranking Rewards.</p><p class="ti-l">Seeker's Compasses and Ember Torches for Tomb Searching drop here too. More stones: Tomb Searching, the Dust Shop and Sealed Rune Caskets from dungeon guardians.</p>`); }
+function tiRealmRules() { tiPop(`<h3>Forgotten Realm</h3>
+ <p class="ti-l">1. Guild members only. The bosses rise on Tuesday, Thursday and Saturday at 20:45 UTC; the realm closes at 21:25.</p>
+ <p class="ti-l">2. A boss stands ${Titans.realmLife[0]}-${Titans.realmLife[1]} minutes under the hunters' blows. When it falls it comes back ${Titans.realmRespawn / 6e4} minutes later, as long as the window is open.</p>
+ <p class="ti-l">3. ${Titans.realmEntries} energy a window: each challenge strikes the boss's current life and pays rune stones, Rune Essence and sometimes Ember Torches and Seeker's Compasses for Tomb Searching.</p>
+ <p class="ti-l">4. Fallen Titans are tougher and pay better. The hunter who lands their final blow wins a Realm Chest for their guild.</p>
+ <p class="ti-l">5. Rune Wraiths are peaceful (Peace): everyone who hit one shares its drop.</p>
+ <p class="ti-l">6. Each life has its own damage ranking, paid once when that life ends. A Lucky Prize goes to one of the top five; higher places are likelier.</p>
+ <p class="ti-l">7. Missed a whole window? The Retrieve Chest sells its smallest Rune Wraith reward once, until the next window opens.</p>`); }
