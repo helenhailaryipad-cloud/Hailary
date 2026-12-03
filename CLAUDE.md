@@ -2576,7 +2576,7 @@ the reference's "OldGods". Own names, art and wording; placeholders throughout.
   material row of four (Rose Shards tile + locked) over a stone row of six (`TI_SYN_STONES`).
   Moonlit / Sunlit recipe (2026-12-03, photos of the reference's 1-Moon synthesis): ONE stone of the quality below of the
   result's own kind (`synth(q).core`, taken automatically, `synthCore`; shown in the material row next to the shards) + 2
-  stones two qualities below of any kind (Moonlit I = Pink of that kind + 2 Red) + 50 Rose Shards; kind tiles count per
+  RED stones of any kind for every Moonlit / Sunlit step (`synthRed`; 3-Moon photo: 2-Moon core + 2 Red) + 50 Rose Shards; kind tiles count per
   kind (`synthCount(s,q,t,k)`). Reference stone forms at 1-Moon also came in 1 cell; ours stay 4-5 (`sizes`).
 - Not built: Sunlit II / III titans' own art (they exist as qualities), the reference's
   "Divine Realm" event shop.
