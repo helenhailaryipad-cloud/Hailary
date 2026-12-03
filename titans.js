@@ -118,8 +118,8 @@ const Titans = {
   smeltExp: [50, 150, 400, 600, 1000, 1600, 2200, 2800, 3400, 4000, 4600, 5200],   // Rune Essence of a T1 stone (x tierMul) + its EXP back
   autoMax: 3,                               // Automatic Smelt reaches up to Orange
   // synthesis of quality q (same tier): up to Pink n pieces of q-1 (any kinds); from Moonlit I on (reference photos
-  // 2026-12-03 of 1-, 2-, 3-Moon): ONE `core` piece of q-1 of the result's own kind + n = 2 RED pieces (any kinds, every
-  // Moonlit / Sunlit step) + Rose Shards. The core is taken automatically (lowest level).
+  // 2026-12-03 of 1-, 2-, 3-Moon, 1-Sun): ONE `core` piece of q-1 (any kind; she picks it in "Select stone", else the
+  // lowest level) + n = 2 RED pieces (any kinds, every Moonlit / Sunlit step) + Rose Shards. The result's kind is chosen apart.
   synthRed: 4,
   synth(q) { return q <= 0 ? null : q >= 6 ? { from: this.synthRed, n: 2, shard: 50, core: q - 1 } : { from: q - 1, n: q <= 5 ? 3 : 2, shard: q >= 5 ? 50 : 0 }; },
   places: 10,
@@ -220,9 +220,13 @@ const Titans = {
   // stat of one stone
   stat(p) { const k = this.kinds[p.k]; return { [k.stat]: this.round(k.base * this.quals[p.q].mul * this.lvMul(p)) }; },
   power(p) { return Math.round(this.quals[p.q].mul * this.lvMul(p) * 2700); },
+  // Moonlit I ... Sunlit III read the reference's own steps (photos 2026-12-03: 1-Moon ... 1-Sun; 2-Sun / 3-Sun continue the
+  // steps): [all titans' ATK / HP, all titans' ARP / DEF, second line, third line]
+  pfSteps: [[.83, 1.66, .94, .47], [.9, 1.79, 1.01, .5], [.96, 1.92, 1.08, .54], [1.02, 2.05, 1.15, .58], [1.09, 2.18, 1.22, .61], [1.15, 2.31, 1.29, .65]],
   perfectOf(p) {
     const f = this.quals[p.q].pf; if (!f) return [];
-    return this.perfect[this.kinds[p.k].pair].filter(l => !l[3] || p.q >= l[3]).map(([stat, v, to]) => ({ stat, v: Math.round(v * f * 100) / 100, to }));
+    const pair = this.kinds[p.k].pair, st = this.pfSteps[p.q - 6];
+    return this.perfect[pair].filter(l => !l[3] || p.q >= l[3]).map(([stat, v, to], i) => ({ stat, v: st ? st[i ? i + 1 : pair % 2] : Math.round(v * f * 100) / 100, to }));
   },
   name(p) { return this.quals[p.q].name + ' ' + this.kinds[p.k].name + ' Rune'; },
 
@@ -383,34 +387,32 @@ const Titans = {
   // ---------------------------------------------------------------- synthesize
   synthInputs(s, q, t) { const sp = this.synth(q); if (!sp) return []; return this.free(s).filter(p => p.q === sp.from && p.t === t).sort((a, b) => a.l - b.l || a.i - b.i); },
   // the core piece a Moonlit / Sunlit synthesis of kind k would take (free, lowest level), or null
-  synthCores(s, q, t, k) { const sp = this.synth(q); if (!sp || sp.core == null) return []; return this.free(s).filter(p => p.q === sp.core && p.t === t && p.k === k).sort((a, b) => a.l - b.l || a.i - b.i); },
-  synthCore(s, q, t, k) { return this.synthCores(s, q, t, k)[0] || null; },
-  synthWhy(s, q, t, ids, k) {
+  synthCores(s, q, t) { const sp = this.synth(q); if (!sp || sp.core == null) return []; return this.free(s).filter(p => p.q === sp.core && p.t === t).sort((a, b) => a.l - b.l || a.i - b.i); },
+  synthCore(s, q, t, pick) { const c = this.synthCores(s, q, t); return c.find(p => p.i === pick) || c[0] || null; },
+  synthWhy(s, q, t, ids, k, pick) {
     const sp = this.synth(q); if (!sp || q >= this.quals.length) return 'Cannot be synthesized.';
     const ok = ids.filter(id => { const p = this.piece(s, id); return p && !this.where(s, id) && p.q === sp.from && p.t === t; });
     if (sp.core != null) {
       if (!this.kinds[k]) return 'Choose the kind.';
-      if (!this.synthCore(s, q, t, k)) return 'Needs a ' + this.quals[sp.core].name + ' T' + t + ' ' + this.kinds[k].name + ' stone.';
+      if (!this.synthCore(s, q, t, pick)) return 'Needs a ' + this.quals[sp.core].name + ' T' + t + ' stone.';
     }
     if (new Set(ok).size < sp.n || ok.length !== ids.length) return 'At least ' + sp.n + ' ' + this.quals[sp.from].name + ' T' + t + ' stones.';
     if (this.data(s).rs < sp.shard) return 'Needs ' + sp.shard + ' Rose Shards.';
     return '';
   },
-  // how many syntheses of quality q, tier t (kind k for the core recipes; any kind when k is left out) her free stones
-  // and Rose Shards allow now
-  synthCount(s, q, t, k) {
+  // how many syntheses of quality q, tier t her free stones and Rose Shards allow now (the same for every kind)
+  synthCount(s, q, t) {
     const sp = this.synth(q); if (!sp || q >= this.quals.length) return 0;
     let n = Math.floor(this.synthInputs(s, q, t).length / sp.n);
     if (sp.shard) n = Math.min(n, Math.floor(this.data(s).rs / sp.shard));
     if (sp.core == null) return n;
-    if (k == null) return Math.max(0, ...this.kinds.map((_, j) => Math.min(n, this.synthCores(s, q, t, j).length)));
-    return Math.min(n, this.synthCores(s, q, t, k).length);
+    return Math.min(n, this.synthCores(s, q, t).length);
   },
   // the forms a stone of kind k and quality q can come out with (distinct results of rollShape)
   synthForms(k, q) { const seen = new Map(); for (const n of new Set(this.sizes[q])) for (const o of [0, 1]) { const sh = this.shapeIx(k, n, o); seen.set(JSON.stringify(sh), sh); } return [...seen.values()]; },
-  synthesize(s, q, t, k, ids, rng = Math.random) {
-    if (this.synthWhy(s, q, t, ids, k)) return null; const v = this.data(s), sp = this.synth(q);
-    const use = ids.slice(); if (sp.core != null) use.push(this.synthCore(s, q, t, k).i);
+  synthesize(s, q, t, k, ids, rng = Math.random, pick) {
+    if (this.synthWhy(s, q, t, ids, k, pick)) return null; const v = this.data(s), sp = this.synth(q);
+    const use = ids.slice(); if (sp.core != null) use.push(this.synthCore(s, q, t, pick).i);
     let back = 0; for (const id of use) { const p = this.piece(s, id); back += this.spent(p); }
     v.p = v.p.filter(p => !use.includes(p.i)); v.rs -= sp.shard; v.ch += back;
     const p = this.make(v, k, q, t, rng); v.p.push(p); return p;
@@ -950,15 +952,15 @@ const TI_SYN_STONES = 6; // stone places on the Synthesize page (the needed ones
 function tiSynth() {
   const sp = Titans.synth(tiSq), v = Titans.data(S), cand = Titans.synthInputs(S, tiSq, tiSt);
   tiIn = tiIn.filter(id => cand.some(p => p.i === id)).slice(0, sp.n);
-  const why = Titans.synthWhy(S, tiSq, tiSt, tiIn, tiSk), core = sp.core != null ? Titans.synthCore(S, tiSq, tiSt, tiSk) : null;
+  const why = Titans.synthWhy(S, tiSq, tiSt, tiIn, tiSk, tiCore), core = sp.core != null ? Titans.synthCore(S, tiSq, tiSt, tiCore) : null;
   const dot = '<i class="ti-dot"></i>', can = (q, t) => Titans.synthCount(S, q, t) > 0;
   const qlist = Titans.quals.map((Q, q) => q ? `<button class="ti-ql${q === tiSq ? ' on' : ''}" style="--qc:${Q.col}" onclick="tiSq=${q};tiIn=[];showTitans()">${denPlain}<span>${Q.name}</span>${[1, 2, 3].some(t => can(q, t)) ? dot : ''}</button>${q === tiSq ? `<div class="ti-tiers">${[1, 2, 3].map(t => `<button class="${t === tiSt ? 'on' : ''}" onclick="tiSt=${t};tiIn=[];showTitans()">${denPlain}T${t}${can(q, t) ? dot : ''}</button>`).join('')}</div>` : ''}` : '').join('');
-  const crafts = Titans.synthCount(S, tiSq, tiSt, tiSk), kindN = k => Titans.synthCount(S, tiSq, tiSt, k);
+  const crafts = Titans.synthCount(S, tiSq, tiSt), kindN = () => crafts;
   const lockPl = `<b class="ti-pl lock"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="2.5" y="7" width="11" height="8" rx="2" fill="currentColor"/></svg></b>`;
-  // material row (4 places: Rose Shards when needed, the core stone of the chosen kind from Moonlit on, the rest locked)
+  // material row (4 places: Rose Shards when needed, the core stone from Moonlit on (tap = Select stone), the rest locked)
   // over the stone row (6 places, the needed ones open)
-  const coreN = sp.core != null ? Titans.synthCores(S, tiSq, tiSt, tiSk).length : 0;
-  const corePl = sp.core != null ? `<b class="ti-pl full mat${core ? '' : ' short'}" style="--qc:${Titans.quals[sp.core].col}" title="${Titans.quals[sp.core].name} T${tiSt} ${Titans.kinds[tiSk].name} stone">${tiIco(tiSk, sp.core)}<em>${coreN}/1</em></b>` : '';
+  const coreN = sp.core != null ? Titans.synthCores(S, tiSq, tiSt).length : 0;
+  const corePl = sp.core == null ? '' : core ? `<button class="ti-pl full mat" style="--qc:${Titans.quals[sp.core].col}" title="${esc(Titans.name(core))} · tap to choose another" onclick="tiCorePick()">${denPlain}${tiIco(core.k, core.q)}<em>Lv.${core.l}</em></button>` : `<button class="ti-pl" title="${Titans.quals[sp.core].name} T${tiSt} stone" onclick="tiCorePick()">${denPlain}+</button>`;
   const mats = sp.shard ? `<b class="ti-pl full mat${v.rs >= sp.shard ? '' : ' short'}" title="Rose Shards">${tiItem(2)}<em>${tiN(v.rs)}/${sp.shard}</em></b>` + corePl + lockPl.repeat(corePl ? 2 : 3) : '';
   const places = Array.from({ length: TI_SYN_STONES }, (_, k) => {
     if (k >= sp.n) return lockPl;
@@ -970,11 +972,11 @@ function tiSynth() {
    <div class="ti-syn"><div class="ti-qcol">${qlist}</div>
     <div class="ti-work"><button class="ti-circle" style="--qc:${Titans.quals[tiSq].col}" aria-label="Result details" onclick="tiSynCard(${tiSk})">${denPlain}${tiIco(tiSk, tiSq, 'big')}</button>
      <b class="ti-tname ti-qn" style="--qc:${Titans.quals[tiSq].col}">${Titans.quals[tiSq].name} ${Titans.kinds[tiSk].name} Rune · T${tiSt}</b>
-     <p class="ti-rate">${sp.core != null ? `<span class="${core ? 'ok' : 'low'}">1 ${Titans.quals[sp.core].name} ${Titans.kinds[tiSk].name} (${Math.min(1, coreN)}/1)</span> + ` : ''}<span class="${tiIn.length >= sp.n ? 'ok' : 'low'}">${sp.core != null ? '' : 'At least '}${sp.n} ${Titans.quals[sp.from].name} T${tiSt}${sp.core != null ? ' of any kind' : ' stones'} (${tiIn.length}/${sp.n})</span> · Success rate <b>100%</b></p>
+     <p class="ti-rate">${sp.core != null ? `<span class="${core ? 'ok' : 'low'}">1 ${Titans.quals[sp.core].name} of any kind (${Math.min(1, coreN)}/1)</span> + ` : ''}<span class="${tiIn.length >= sp.n ? 'ok' : 'low'}">${sp.core != null ? '' : 'At least '}${sp.n} ${Titans.quals[sp.from].name} T${tiSt}${sp.core != null ? ' of any kind' : ' stones'} (${tiIn.length}/${sp.n})</span> · Success rate <b>100%</b></p>
      ${mats ? `<div class="ti-places mats">${mats}</div>` : ''}<div class="ti-places stones">${places}</div>
      <div class="ti-acts"><button class="ti-btn" onclick="tiAdd(true)">${denPlain}Add</button><button class="ti-btn gold${why ? ' pale' : ''}" ${why ? 'disabled' : ''} onclick="tiSyn()">${denPlain}Synthesize</button></div>
      ${why ? `<p class="ti-why">${why}</p>` : ''}
-     <h4>Choose the kind <small>${cand.length} ${Titans.quals[sp.from].name} T${tiSt} stones free${sp.core != null ? ' · the number = how often that kind can be made' : ' · each kind can be made ' + crafts + '×'}</small></h4><div class="ti-kinds">${kinds}</div></div></div>${tiNav()}</section>`;
+     <h4>Choose the kind <small>${cand.length} ${Titans.quals[sp.from].name} T${tiSt} stones free${' · each kind can be made ' + crafts + '×'}</small></h4><div class="ti-kinds">${kinds}</div></div></div>${tiNav()}</section>`;
 }
 // the stone a synthesis would make (Lv.1): base stats, Perfect Stat, the forms it can take; tap a kind or the circle
 function tiSynCard(k) {
@@ -986,9 +988,15 @@ function tiSynCard(k) {
    <h4>Rune Form${forms.length > 1 ? ` <small>one of ${forms.length}, drawn when it is made</small>` : ''}</h4><div class="ti-cardrow c">${forms.slice(0, 4).map(s => tiMini({ ...p, s })).join('')}</div>
    <p class="ti-foot">Synthesis · T${t} ${K.name} Rune Stone</p>`);
 }
+// Select stone: the core of a Moonlit / Sunlit synthesis (any kind of the quality below); unchosen = lowest level
+let tiCore = 0;
+function tiCorePick() {
+  const sp = Titans.synth(tiSq), c = Titans.synthCores(S, tiSq, tiSt), on = Titans.synthCore(S, tiSq, tiSt, tiCore);
+  tiPop(`<h4>Select stone <small>${Titans.quals[sp.core].name} T${tiSt}, any kind</small></h4>${c.length ? `<div class="ti-corelist">${c.map(p => `<button class="${on && on.i === p.i ? 'on' : ''}" style="--qc:${Titans.quals[p.q].col}" onclick="tiCore=${p.i};$('#modal').close();showTitans()">${denPlain}${tiIco(p.k, p.q)}<span><b>${esc(Titans.name(p))}</b><small>T${p.t} · Lv.${p.l}${on && on.i === p.i ? ' · chosen' : ''}</small></span></button>`).join('')}</div>` : `<p class="ti-l off">No free ${Titans.quals[sp.core].name} T${tiSt} stone yet: synthesize one first.</p>`}`);
+}
 function tiAdd(all) { const sp = Titans.synth(tiSq), cand = Titans.synthInputs(S, tiSq, tiSt).filter(p => !tiIn.includes(p.i)); if (!cand.length) { toast('No free ' + Titans.quals[sp.from].name + ' T' + tiSt + ' stones'); return; } for (const p of cand) { if (tiIn.length >= sp.n) break; tiIn.push(p.i); if (!all) break; } showTitans(); }
 function tiSyn() {
-  const p = Titans.synthesize(S, tiSq, tiSt, tiSk, tiIn); if (!p) { toast(Titans.synthWhy(S, tiSq, tiSt, tiIn, tiSk)); return; } tiIn = []; save(); showTitans();
+  const p = Titans.synthesize(S, tiSq, tiSt, tiSk, tiIn, Math.random, tiCore); if (!p) { toast(Titans.synthWhy(S, tiSq, tiSt, tiIn, tiSk, tiCore)); return; } tiIn = []; tiCore = 0; save(); showTitans();
   resultShow({ title: 'Synthesized!', kicker: esc(Titans.name(p)) + ' · T' + p.t, win: true, body: `<div class="ti-won small" style="--qc:${Titans.quals[p.q].col}">${tiIco(p.k, p.q, 'big')}</div><div class="ti-cardrow c">${tiMini(p)}</div>`, buttons: [['Confirm', 'gold', ''], ['Place it', 'violet', `tiPick=${p.i};tiRot=0;tiGo('shrine')`]] });
 }
 // Tomb Searching (second look, 2026-12-02): the sunken temple map `titan-tomb2` (shown down to TZ_SHOW of its height, the
