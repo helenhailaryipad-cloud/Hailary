@@ -954,10 +954,11 @@ const TI_SYN_STONES = 6; // stone places on the Synthesize page (the needed ones
 function tiSynth() {
   const sp = Titans.synth(tiSq), v = Titans.data(S), cand = Titans.synthInputs(S, tiSq, tiSt);
   tiIn = tiIn.filter(id => cand.some(p => p.i === id)).slice(0, sp.n);
-  const why = Titans.synthWhy(S, tiSq, tiSt, tiIn, tiSk, tiCore), core = sp.core != null ? Titans.synthCore(S, tiSq, tiSt, tiCore) : null;
+  const autoIn = [...tiIn, ...cand.map(p => p.i).filter(i => !tiIn.includes(i))].slice(0, sp.n);   // Synthesize fills empty places itself
+  const why = Titans.synthWhy(S, tiSq, tiSt, autoIn, tiSk, tiCore), core = sp.core != null ? Titans.synthCore(S, tiSq, tiSt, tiCore) : null;
   const dot = '<i class="ti-dot"></i>', can = (q, t) => Titans.synthCount(S, q, t) > 0;
   const qlist = Titans.quals.map((Q, q) => q ? `<button class="ti-ql${q === tiSq ? ' on' : ''}" style="--qc:${Q.col}" onclick="tiSq=${q};tiIn=[];showTitans()">${denPlain}<span>${Q.name}</span>${[1, 2, 3].some(t => can(q, t)) ? dot : ''}</button>${q === tiSq ? `<div class="ti-tiers">${[1, 2, 3].map(t => `<button class="${t === tiSt ? 'on' : ''}" onclick="tiSt=${t};tiIn=[];showTitans()">${denPlain}T${t}${can(q, t) ? dot : ''}</button>`).join('')}</div>` : ''}` : '').join('');
-  const crafts = Titans.synthCount(S, tiSq, tiSt), kindN = () => crafts;
+  const crafts = Titans.synthCount(S, tiSq, tiSt), kindN = () => cand.length;   // the reference's number on each kind = filler stones in the bag
   const lockPl = `<b class="ti-pl lock"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="2.5" y="7" width="11" height="8" rx="2" fill="currentColor"/></svg></b>`;
   // material row (4 places: Rose Shards when needed, the core stone from Moonlit on (tap = Select stone), the rest locked)
   // over the stone row (6 places, the needed ones open)
@@ -969,7 +970,7 @@ function tiSynth() {
     const id = tiIn[k], p = id && Titans.piece(S, id);
     return p ? `<button class="ti-pl full" style="--qc:${Titans.quals[p.q].col}" onclick="tiIn.splice(${k},1);showTitans()">${denPlain}${tiIco(p.k, p.q)}</button>` : `<button class="ti-pl" onclick="tiAdd()">${denPlain}+</button>`;
   }).join('');
-  const kinds = Titans.kinds.map((K, k) => `<button class="ti-kd${k === tiSk ? ' on' : ''}" style="--qc:${Titans.quals[tiSq].col}" title="Can be made ${kindN(k)} times" onclick="tiSk=${k};showTitans();tiSynCard(${k})">${denPlain}${tiIco(k, tiSq)}<small>${K.name}</small><b class="${kindN(k) ? 'ok' : ''}">${kindN(k)}</b></button>`).join('');
+  const kinds = Titans.kinds.map((K, k) => `<button class="ti-kd${k === tiSk ? ' on' : ''}" style="--qc:${Titans.quals[tiSq].col}" title="${kindN(k)} ${Titans.quals[sp.from].name} T${tiSt} stones in the bag" onclick="tiSk=${k};showTitans();tiSynCard(${k})">${denPlain}${tiIco(k, tiSq)}<small>${K.name}</small><b class="${crafts ? 'ok' : ''}">${kindN(k)}</b></button>`).join('');
   $('#main').innerHTML = `<section class="ti-room syn">${tiTop('Synthesize')}
    <div class="ti-syn"><div class="ti-qcol">${qlist}</div>
     <div class="ti-work"><button class="ti-circle" style="--qc:${Titans.quals[tiSq].col}" aria-label="Result details" onclick="tiSynCard(${tiSk})">${denPlain}${tiIco(tiSk, tiSq, 'big')}</button>
@@ -978,7 +979,7 @@ function tiSynth() {
      ${mats ? `<div class="ti-places mats">${mats}</div>` : ''}<div class="ti-places stones">${places}</div>
      <div class="ti-acts"><button class="ti-btn" onclick="tiAdd(true)">${denPlain}Add</button><button class="ti-btn gold${why ? ' pale' : ''}" ${why ? 'disabled' : ''} onclick="tiSyn()">${denPlain}Synthesize</button></div>
      ${why ? `<p class="ti-why">${why}</p>` : ''}
-     <h4>Choose the kind <small>${cand.length} ${Titans.quals[sp.from].name} T${tiSt} stones free${' · each kind can be made ' + crafts + '×'}</small></h4><div class="ti-kinds">${kinds}</div></div></div>${tiNav()}</section>`;
+     <h4>Choose the kind <small>${cand.length} ${Titans.quals[sp.from].name} T${tiSt} stones in the bag · taken automatically, any kind${crafts ? ' · enough for ' + crafts + '×' : ''}</small></h4><div class="ti-kinds">${kinds}</div></div></div>${tiNav()}</section>`;
 }
 // the stone a synthesis would make (Lv.1): base stats, Perfect Stat, the forms it can take; tap a kind or the circle
 function tiSynCard(k) {
@@ -998,6 +999,8 @@ function tiCorePick() {
 }
 function tiAdd(all) { const sp = Titans.synth(tiSq), cand = Titans.synthInputs(S, tiSq, tiSt).filter(p => !tiIn.includes(p.i)); if (!cand.length) { toast('No free ' + Titans.quals[sp.from].name + ' T' + tiSt + ' stones'); return; } for (const p of cand) { if (tiIn.length >= sp.n) break; tiIn.push(p.i); if (!all) break; } showTitans(); }
 function tiSyn() {
+  // the filler stones are taken automatically (any kind, her photo: "the Red stone is picked automatically, any")
+  const sp = Titans.synth(tiSq); for (const q of Titans.synthInputs(S, tiSq, tiSt)) { if (tiIn.length >= sp.n) break; if (!tiIn.includes(q.i)) tiIn.push(q.i); }
   const p = Titans.synthesize(S, tiSq, tiSt, tiSk, tiIn, Math.random, tiCore); if (!p) { toast(Titans.synthWhy(S, tiSq, tiSt, tiIn, tiSk, tiCore)); return; } tiIn = []; tiCore = 0; save(); showTitans();
   resultShow({ title: 'Synthesized!', kicker: esc(Titans.name(p)) + ' · T' + p.t, win: true, body: `<div class="ti-won small" style="--qc:${Titans.quals[p.q].col}">${tiIco(p.k, p.q, 'big')}</div><div class="ti-cardrow c">${tiMini(p)}</div>`, buttons: [['Confirm', 'gold', ''], ['Place it', 'violet', `tiPick=${p.i};tiRot=0;tiGo('shrine')`]] });
 }
