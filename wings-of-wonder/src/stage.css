@@ -16174,3 +16174,12 @@ html body[data-screen=home] #stage .city-hud .city-drawer{grid-template-rows:rep
 #modal.ti-modal .lr-pa{display:flex;justify-content:center}
 #stage #modal.ti-modal .lr-why{color:#b03a20!important;font-size:13px!important}
 #modal.ti-modal .lr-rk{max-height:44vh;overflow-y:auto}
+
+/* Titans Synthesize: Select stone (core of a Moonlit / Sunlit synthesis) */
+#modal .ti-corelist{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:52dvh;overflow:auto;padding:2px}
+#modal .ti-corelist button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:12px;background:#fffaf0;border:2px solid color-mix(in srgb,var(--qc) 45%,#fff);cursor:pointer;color:#4a3410}
+#modal .ti-corelist button.on{border-color:#d9a63a;background:#fff3cf;box-shadow:0 0 0 2px #f4d27a}
+#modal .ti-corelist button>:first-child:not(span){width:44px;height:44px;flex:none}
+#modal .ti-corelist span{display:flex;flex-direction:column;min-width:0}
+#modal .ti-corelist b{font-size:13px;line-height:1.15}
+#modal .ti-corelist small{font-size:11px;color:#7a6440}
