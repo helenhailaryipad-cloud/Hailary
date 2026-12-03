@@ -153,7 +153,7 @@ const Titans = {
     { id: 'purple', name: 'Purple Rune Stone', q: 2, dust: 200, day: 2 },
     { id: 'orange', name: 'Orange Rune Stone', q: 3, dust: 600, day: 1 },
     { id: 'chisel', name: 'Rune Essence ×500', ch: 500, dust: 50, day: 10 },
-    { id: 'shard', name: 'Rose Shard ×10', rs: 10, dust: 150, day: 2 },
+    { id: 'shard', name: 'Rose Shard ×10', rs: 10, dust: 150, day: 2, off: true },   // retired: Rose Shards only from Star Rites (id kept for saves)
     { id: 'key', name: "Seeker's Compass", key: 1, dust: 300, day: 2 },
     { id: 'torch', name: 'Ember Torch', torch: 1, dust: 120, day: 1 }
   ],
@@ -170,7 +170,7 @@ const Titans = {
     { id: 'w2', name: 'Rune Wraith Geodehorn', tier: 'wraith', lv: 620, need: 1.8 },
     { id: 'w3', name: 'Rune Wraith Mossfist', tier: 'wraith', lv: 640, need: 2 }
   ],
-  realmLoot: { fallen: { odds: [[3, .7], [4, .3]], ch: 1500, rs: 10, card: .2, key: .5, torch: .2 }, wraith: { odds: [[2, .55], [3, .45]], ch: 800, rs: 0, card: .08, key: .25, torch: .1 } },
+  realmLoot: { fallen: { odds: [[3, .7], [4, .3]], ch: 1500, rs: 0, card: .2, key: .5, torch: .2 }, wraith: { odds: [[2, .55], [3, .45]], ch: 800, rs: 0, card: .08, key: .25, torch: .1 } },
   // a boss lives a seeded `realmLife` minutes under the AI hunters' blows, then returns `realmRespawn` later; a life
   // still running when the window closes ends there (it slips away: no final blow)
   realmLife: [9, 16], realmRespawn: 20 * 6e4,
@@ -399,7 +399,7 @@ const Titans = {
       if (!this.synthCore(s, q, t, pick)) return 'Needs a ' + this.quals[sp.core].name + ' T' + t + ' stone.';
     }
     if (new Set(ok).size < sp.n || ok.length !== ids.length) return 'At least ' + sp.n + ' ' + this.quals[sp.from].name + ' T' + t + ' stones.';
-    if (this.data(s).rs < sp.shard) return 'Needs ' + sp.shard + ' Rose Shards.';
+    if (this.data(s).rs < sp.shard) return 'Needs ' + sp.shard + ' Rose Shards (only from Star Rites pulls).';
     return '';
   },
   // how many syntheses of quality q, tier t her free stones and Rose Shards allow now (the same for every kind)
@@ -485,7 +485,7 @@ const Titans = {
   },
   shopLeft(s, id, now = Date.now()) { const w = this.shop.find(x => x.id === id), b = this.tomb(s, now); return w ? w.day - (b.shop[id] || 0) : 0; },
   shopBuy(s, id, rng = Math.random, now = Date.now()) {
-    const w = this.shop.find(x => x.id === id), v = this.data(s); if (!w || this.shopLeft(s, id, now) < 1 || v.dust < w.dust) return null;
+    const w = this.shop.find(x => x.id === id), v = this.data(s); if (!w || w.off || this.shopLeft(s, id, now) < 1 || v.dust < w.dust) return null;
         v.dust -= w.dust; const b = this.tomb(s, now); b.shop[id] = (b.shop[id] || 0) + 1;
     if (w.q !== undefined) return { p: this.add(s, Math.floor(rng() * 8), w.q, 1, rng) };
     if (w.ch) v.ch += w.ch; if (w.rs) v.rs += w.rs; if (w.key) globalThis.WonderGear?.bagAdd?.(s, 'titanKey', w.key); if (w.torch) globalThis.WonderGear?.bagAdd?.(s, 'titanTorch', w.torch);
@@ -964,7 +964,7 @@ function tiSynth() {
   // over the stone row (6 places, the needed ones open)
   const coreN = sp.core != null ? Titans.synthCores(S, tiSq, tiSt).length : 0;
   const corePl = sp.core == null ? '' : core ? `<button class="ti-pl full mat" style="--qc:${Titans.quals[sp.core].col}" title="${esc(Titans.name(core))} · tap to choose another" onclick="tiCorePick()">${denPlain}${tiIco(core.k, core.q)}<em>Lv.${core.l}</em></button>` : `<button class="ti-pl" title="${Titans.quals[sp.core].name} T${tiSt} stone" onclick="tiCorePick()">${denPlain}+</button>`;
-  const mats = sp.shard ? `<b class="ti-pl full mat${v.rs >= sp.shard ? '' : ' short'}" title="Rose Shards">${tiItem(2)}<em>${tiN(v.rs)}/${sp.shard}</em></b>` + corePl + lockPl.repeat(corePl ? 2 : 3) : '';
+  const mats = sp.shard ? `<b class="ti-pl full mat${v.rs >= sp.shard ? '' : ' short'}" title="Rose Shards · only from Star Rites pulls (Rose Shard Bundle)">${tiItem(2)}<em>${tiN(v.rs)}/${sp.shard}</em></b>` + corePl + lockPl.repeat(corePl ? 2 : 3) : '';
   const places = Array.from({ length: TI_SYN_STONES }, (_, k) => {
     if (k >= sp.n) return lockPl;
     const id = tiIn[k], p = id && Titans.piece(S, id);
@@ -1135,7 +1135,7 @@ function tiGain(p) { return `<span class="ti-gain${p.sm ? ' smelted' : ''}" styl
 function tiTick(n, key = 'titans') { try { if (typeof trailTick === 'function') trailTick(key, n); } catch { } }
 function tiShopPop() {
   const v = Titans.data(S), ic = w => w.q !== undefined ? tiIco(0, w.q) : w.ch ? tiItem(1) : w.rs ? tiItem(2) : w.torch ? tiItem(5) : tiItem(3);
-  tiPop(`<h3>Dust Shop</h3><p class="ti-have">${tiItem(0)} Titan Dust <b>${tiN(v.dust)}</b> · restocks 00:00 UTC</p><div class="ti-rows">${Titans.shop.map(w => { const left = Titans.shopLeft(S, w.id);
+  tiPop(`<h3>Dust Shop</h3><p class="ti-have">${tiItem(0)} Titan Dust <b>${tiN(v.dust)}</b> · restocks 00:00 UTC</p><div class="ti-rows">${Titans.shop.filter(w => !w.off).map(w => { const left = Titans.shopLeft(S, w.id);
     return `<div class="ti-rrow">${ic(w)}<span><b>${w.name}</b><small>${w.q !== undefined ? 'random kind and shape · ' : ''}${left}/${w.day} left today</small></span><button class="ti-btn" ${left > 0 && v.dust >= w.dust ? '' : 'disabled'} onclick="tiBuy('${w.id}')">${denPlain}${w.dust} dust</button></div>`; }).join('')}</div>`);
 }
 function tiBuy(id) { const r = Titans.shopBuy(S, id); if (!r) { toast('Not now'); return; } save(); tiShopPop(); toast(r.p ? Titans.name(r.p) + ' added' : 'Bought'); }

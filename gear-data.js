@@ -671,6 +671,7 @@ const bagItems=[
  {id:'titanKey',name:"Seeker's Compass",kind:'Tomb Searching Item',rarity:'p',mat:true,art:true,titan:'tomb',text:'An old rune compass that finds the hidden chambers of the sunken temple. In Tomb Searching (Ancient Titans) each compass opens the chest of the lit chamber: rune stones and Exploration EXP. From dungeon guardians, the Forgotten Realm and the Dust Shop.'},
  {id:'titanTorch',name:'Ember Torch',kind:'Tomb Searching Item',rarity:'p',mat:true,art:true,titan:'tomb',text:'Lights the way straight to the Grand Hall in Tomb Searching while the Mossy Wing or the Front Court is lit, instead of paying prisms. Torches are always used first. From the Dust Shop and the Forgotten Realm.'},
  {id:'titanSeal',name:'Sealed Rune Casket',kind:'Chest',rarity:'o',art:true,titan:'shrine',text:'Holds one rune stone for the Ancient Titans: Purple 60%, Orange 35%, Red 5%.',give:{titan:true}},
+ {id:'rosePouch',name:'Rose Shard Bundle',kind:'Chest',rarity:'p',art:true,titan:'shrine',text:'20 Rose Shards for the Ancient Titans: Moonlit and Sunlit runes are synthesized with them. Only from Star Rites pulls.',give:{rose:20}},
  {id:'titanCard',name:'Titan Summon Card',kind:'Titan Material',rarity:'r',mat:true,art:true,titan:'slot',text:'Unlocks Ancient Titans summon slots: slot 2 takes 3 (hero Lv. 60), slot 3 takes 6 (Lv. 150). Drops in the Forgotten Realm.'},
 ];
 const bagItemById=Object.fromEntries(bagItems.map(i=>[i.id,i]));
@@ -717,6 +718,7 @@ function useBagItem(s,id,count=1,rng=Math.random){
   if(g.pet)gains.push(eggPet(s,rng));
   for(const [other,n] of Object.entries(g.item||{})){bagAdd(s,other,n);note('i:'+other,n)}
   if(g.relic&&typeof Relics!=='undefined'){const c=Relics.chestRoll(s,rng);if(c)gains.push({kind:'relic',...c})}
+  if(g.rose&&typeof Titans!=='undefined'){Titans.data(s).rs+=g.rose;note('rose',g.rose)}
   if(g.titan&&typeof Titans!=='undefined'){const p=Titans.sealRoll(s,rng);if(p)gains.push({kind:'titan',k:p.k,q:p.q,t:p.t,sm:p.sm||0})}
   if(item.pick){const other=item.pick[Math.min(item.pick.length-1,Math.floor(rng()*item.pick.length))];bagAdd(s,other,1);note('i:'+other,1)}
  }

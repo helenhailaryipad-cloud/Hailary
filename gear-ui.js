@@ -285,6 +285,7 @@ function bagGain(g){
  if(g.kind==='gold')return cell(uiIcon('gold'),g.n,'Gold',bagHue('o'));
  if(g.kind==='xp')return cell(uiIcon('exp'),g.n,'XP');
  if(g.kind==='tickets')return cell(uiIcon('wishes'),g.n,'Wishes',bagHue('p'));
+ if(g.kind==='rose')return cell('<i class="ti-ico bag-ico" style="background-image:url(\''+artPath('titan-items')+'\');background-size:300% 200%;background-position:100% 0"></i>',g.n,'Rose Shards',bagHue('p'));
  if(g.kind==='seals')return cell(denIcon('misc',0,4,1),g.n,'Talent seals',bagHue('p'));
  if(g.kind==='stamina')return cell(bagIcon('stam'),g.n,'Boss energy');
  if(g.kind==='material'){const m=r.materialDefs.find(m=>m.id===g.id);return cell(equipmentIcon(m.icon),g.n,m.name,m.color)}
