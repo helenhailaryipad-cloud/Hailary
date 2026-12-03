@@ -2576,10 +2576,11 @@ the reference's "OldGods". Own names, art and wording; placeholders throughout.
   material row of four (Rose Shards tile + locked) over a stone row of six (`TI_SYN_STONES`).
   Moonlit / Sunlit recipe (2026-12-03, photos of the reference's 1-, 2-, 3-Moon and 1-Sun synthesis): ONE stone of the
   quality below of ANY kind (`synth(q).core`; "Select stone" pop-up `tiCorePick` / `tiCore`, else the lowest level,
-  `synthCore`) + 2 Red stones of any kind for every step (`synthRed`) + 50 Rose Shards; the result's kind is chosen apart,
+  `synthCore`) + 2 Red stones of any kind on the Moonlit steps (`synthRed`), 2 Moonlit I on the Sunlit steps (`synthSunFill`: the
+  reference's 2-/3-Sun filler places stay empty although she has Red and Pink, so a guess) + 50 Rose Shards; the result's kind is chosen apart,
   so every kind shows the same count. Perfect Stat from Moonlit I on reads the reference's steps (`pfSteps`: all-ATK / HP
-  .83 / .90 / .96 / 1.02, all-ARP / DEF 1.66 / 1.79 / 1.92 / 2.05, second line .94 ... 1.15, third .47 ... .58; 2-/3-Sun
-  continue the steps). Forms stay 4-5 cells at Moonlit (the reference's two visible rows hide a third).
+  .83 ... 1.15, all-ARP / DEF 1.66 ... 2.3, second line .94 ... 1.30, third .47 ... .65; all six seen except 2-Sun / 3-Sun
+  all-ARP). Forms stay 4-5 cells at Moonlit (the reference's two visible rows hide a third).
 - Not built: Sunlit II / III titans' own art (they exist as qualities), the reference's
   "Divine Realm" event shop.
 
