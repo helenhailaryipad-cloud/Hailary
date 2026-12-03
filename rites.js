@@ -63,6 +63,8 @@ const Rites = {
     if (!p || (v.ev.cash || []).includes(i)) return null;
     v.ev.cash = [...(v.ev.cash || []), i]; s.scales = (s.scales || 0) + p.prisms; v.t[rite.id] = (v.t[rite.id] || 0) + p.tickets;
     this.givePet(s, this.featuredPet(v.ev.period), p.pet);
+    // a real-money pack counts like any top-up: Top-up Fest progress, SVIP points, Starlight Grace sigils
+    globalThis.Topup?.festRecord?.(s, p.eur, now, p.prisms); globalThis.Patron?.addEur?.(s, p.eur);
     const grace = typeof Grace !== 'undefined' ? Grace.thank(s, p.eur) : {};
     return { prisms: p.prisms, tickets: p.tickets, pet: p.pet, rite, grace };
   },
