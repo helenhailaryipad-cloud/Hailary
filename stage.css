@@ -16095,3 +16095,10 @@ html body[data-screen=home] #stage .city-hud .city-drawer{grid-template-rows:rep
 #stage #main .ti-kd b.ok{color:#2e8b3e}
 #stage #main button.ti-circle{border:0;padding:0;cursor:pointer;font:inherit}
 #stage #modal h4 small{font:600 11px/1.2 Arial,sans-serif!important;color:#7a6a4a!important;margin-left:6px}
+/* Synthesize places like the reference: a material row of four (Rose Shards + locked) over a stone row of six */
+.ti-places.mats{grid-template-columns:repeat(4,1fr);width:min(80%,240px);margin-bottom:6px}
+.ti-places.stones{grid-template-columns:repeat(6,1fr);width:min(100%,330px)}
+#stage #main .ti-pl.mat{position:relative;--qc:#e0609a}
+#stage #main .ti-pl.mat em{position:absolute;left:0;right:0;bottom:2px;text-align:center;font:900 10px/1 Arial,sans-serif;font-style:normal;color:#2e8b3e}
+#stage #main .ti-pl.mat.short em{color:#c62f3f}
+#stage #main .ti-pl.mat>:first-child{width:62%;margin-bottom:8px}
