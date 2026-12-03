@@ -761,6 +761,12 @@ vm.runInContext(`{
  for(let k=0;k<3;k++)T.add(S,k,3,1,()=>.5);const ins=T.synthInputs(S,4,1).slice(0,3).map(p=>p.i);
  const red=T.synthesize(S,4,1,2,ins,()=>.5);if(!red||red.q!==4||red.k!==2||ins.some(id=>T.piece(S,id)))throw Error('Three Orange make a Red');
  if(T.synth(5).shard!==50||T.synth(7).n!==2)throw Error('Pink takes shards, Moonlit steps two of the step below');
+ // Moonlit I (reference photos): 1 Pink of the result's kind + 2 Red of any kind + 50 Rose Shards
+ {const sp=T.synth(6);if(sp.core!==5||sp.from!==4||sp.n!==2)throw Error('Moonlit I recipe');
+ v.rs=100;const r1=T.add(S,0,4,1,()=>.5),r2=T.add(S,4,4,1,()=>.5),pk=T.add(S,3,5,1,()=>.5),pk2=T.add(S,1,5,1,()=>.5);
+ if(T.synthCount(S,6,1,3)!==1||T.synthCount(S,6,1,1)!==1||T.synthCount(S,6,1,2)!==0)throw Error('Moonlit count per kind');
+ if(!T.synthWhy(S,6,1,[r1.i,r2.i],2).includes('Pink'))throw Error('No Pink of that kind');
+ const m=T.synthesize(S,6,1,3,[r1.i,r2.i],()=>.5);if(!m||m.q!==6||m.k!==3||T.piece(S,pk.i)||!T.piece(S,pk2.i)||T.piece(S,r1.i)||v.rs!==50)throw Error('Moonlit I takes the same-kind Pink and two Red');}
  // Tomb Searching: five chambers, compasses (free first), torches / prisms jump to the Grand Hall, Open all, exploration gates
  const t=Date.UTC(2026,11,2,10),c=T.tc(S);if(c.a!==0||c.h!==-1||T.keys(S)!==5||T.torches(S)!==1||T.compasses(S,t)!==7)throw Error('Fresh tomb: Mossy Wing lit, 5 compasses + 2 free, 1 torch');
  const r1=T.open(S,()=>.2,t);if(!r1||r1.got.length!==1||r1.got[0].q!==0||r1.exp!==10||T.keys(S)!==5||T.freeLeft(S,t)!==1||c.a!==0||c.h!==0||v.tx!==10)throw Error('A free chest in the Mossy Wing, the light stays');

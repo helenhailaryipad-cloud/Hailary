@@ -2574,6 +2574,10 @@ the reference's "OldGods". Own names, art and wording; placeholders throughout.
   (`Titans.synthCount`), each kind tile shows how many times it can be made, tapping a kind or the circle opens the result
   card `tiSynCard(k)` (Lv.1 base stats, Perfect Stat, the forms it can come out with, `Titans.synthForms`); places as a
   material row of four (Rose Shards tile + locked) over a stone row of six (`TI_SYN_STONES`).
+  Moonlit / Sunlit recipe (2026-12-03, photos of the reference's 1-Moon synthesis): ONE stone of the quality below of the
+  result's own kind (`synth(q).core`, taken automatically, `synthCore`; shown in the material row next to the shards) + 2
+  stones two qualities below of any kind (Moonlit I = Pink of that kind + 2 Red) + 50 Rose Shards; kind tiles count per
+  kind (`synthCount(s,q,t,k)`). Reference stone forms at 1-Moon also came in 1 cell; ours stay 4-5 (`sizes`).
 - Not built: Sunlit II / III titans' own art (they exist as qualities), the reference's
   "Divine Realm" event shop.
 
@@ -2629,7 +2633,7 @@ titans.js), screen `grace`. Placeholders throughout.
 - Room: the night-sky glade (constellation guardian, Reina by a campfire with her pets) with the seven emblems on ivory name
   pills; the chosen one has a still glow ring (nothing pulses); light panel below: stats now -> next, sigil have / 1, Enhance /
   Activate, reason in red; `resultShow` "Emblem Awakened!" / "Grace Rises!".
-- Optional save `S.grace {lv:{a..g:n}, it:{a..g:n}}` (`Grace.valid`; the Radiance gate is not re-checked there).
+- Optional save `S.grace {lv:{a..g:n}, it:{a..g:n}}` (`Grace.valid`, Radiance gate re-checked).
 - Art (image model): `art-source/grace/{bg,emblems,sigils,seal}.webp` -> `grace-bg` 1024 x 1536 q93, atlases `grace-emblems`
   (4 x 2 of 320), `grace-sigils` (4 x 2 of 256, order of `Grace.list`), `grace-seal` 384 by `scripts/build-grace-art.py`;
   chat preview: `grace-*` in `STORE`. Tests: `node scripts/test-grace.mjs` + a test.mjs PASS.
