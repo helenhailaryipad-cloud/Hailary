@@ -39,11 +39,12 @@ const Titans = {
     { id: 'eatk', stat: 'elementalAttack', name: 'Storm', base: 4, pair: 3 },
     { id: 'edef', stat: 'elementalDefense', name: 'Leaf', base: 4, pair: 3 }
   ],
-  // Perfect Stat lines (Orange+, x quals[q].pf): [all summoned titans' stat %, Reina stat, from quality]
+  // Perfect Stat lines (Orange+, x quals[q].pf): [all summoned titans' stat %, Reina stat, from quality]; reference
+  // 1-Moon ATK .83 / ARP Bonus .94 / ATK% .47, 2-Moon .90 / 1.01 / .50, all-ARP / all-DEF 1.66 / 1.79
   perfect: [
-    [['attack', .48, 'all'], ['penetration', .54, 'me'], ['attackPercent', .269, 'me', 5]],
+    [['attack', .4825, 'all'], ['penetration', .54, 'me'], ['attackPercent', .269, 'me', 5]],
     [['penetration', .96, 'all'], ['penetration', .54, 'me'], ['attackPercent', .269, 'me', 5]],
-    [['health', .48, 'all'], ['defensePercent', .54, 'me'], ['healthPercent', .269, 'me', 5]],
+    [['health', .4825, 'all'], ['defensePercent', .54, 'me'], ['healthPercent', .269, 'me', 5]],
     [['defense', .96, 'all'], ['defensePercent', .54, 'me'], ['healthPercent', .269, 'me', 5]]
   ],
   // stat curve per level, shared by every kind and tier (reference T2 Red: 369, 406, 444, 483 ... a gain of +37 rising ~1 a
