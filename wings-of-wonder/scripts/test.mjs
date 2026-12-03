@@ -769,7 +769,7 @@ vm.runInContext(`{
  const red=T.synthesize(S,4,1,2,ins,()=>.5);if(!red||red.q!==4||red.k!==2||ins.some(id=>T.piece(S,id)))throw Error('Three Orange make a Red');
  if(T.synth(5).shard!==50||T.synth(7).n!==2)throw Error('Pink takes shards, Moonlit steps two of the step below');
  // Moonlit I (reference photos): 1 Pink of the result's kind + 2 Red of any kind + 50 Rose Shards
- {const sp=T.synth(6);if(sp.core!==5||sp.from!==4||sp.n!==2)throw Error('Moonlit I recipe');if(T.synth(8).core!==7||T.synth(8).from!==4||T.synth(11).from!==6||T.synth(9).from!==4||T.synth(9).core!==8)throw Error('Moonlit steps and 1-Sun take two Red, 2-/3-Sun two Moonlit I');
+ {const sp=T.synth(6);if(sp.core!==5||sp.from!==4||sp.n!==2)throw Error('Moonlit I recipe');if(T.synth(8).core!==7||T.synth(8).from!==4||T.synth(11).from!==4||T.synth(10).core!==9||T.synth(9).from!==4||T.synth(9).core!==8)throw Error('Moonlit and Sunlit steps take two Red');
  v.rs=100;const r1=T.add(S,0,4,1,()=>.5),r2=T.add(S,4,4,1,()=>.5),pk=T.add(S,3,5,1,()=>.5),pk2=T.add(S,1,5,1,()=>.5);
  if(T.synthCount(S,6,1)!==1)throw Error('Moonlit count');
  if(T.synthWhy(S,6,1,[r1.i,r2.i],2))throw Error('Any Pink makes any kind');

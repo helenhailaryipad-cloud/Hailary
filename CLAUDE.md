@@ -2589,8 +2589,7 @@ the reference's "OldGods". Own names, art and wording; placeholders throughout.
   material row of four (Rose Shards tile + locked) over a stone row of six (`TI_SYN_STONES`).
   Moonlit / Sunlit recipe (2026-12-03, photos of the reference's 1-, 2-, 3-Moon and 1-Sun synthesis): ONE stone of the
   quality below of ANY kind (`synth(q).core`; "Select stone" pop-up `tiCorePick` / `tiCore`, else the lowest level,
-  `synthCore`) + 2 Red stones of any kind on the Moonlit steps and 1-Sun (`synthRed`; 1-Sun confirmed by her photo of Add),
-  2 Moonlit I on 2-Sun / 3-Sun (`synthSunFill`: the reference's filler places stay empty there although she has Red and Pink, a guess) + 50 Rose Shards; the result's kind is chosen apart,
+  `synthCore`) + 2 Red stones of any kind on every Moonlit and Sunlit step (`synthRed`; 1-Sun Add and the 2-Sun page confirm it) + 50 Rose Shards; the result's kind is chosen apart,
   so every kind shows the same number: the filler stones (e.g. Red T1) in the bag (user: "11 is how many Red I have"); the fillers
   are taken automatically, any kind: Synthesize fills empty places itself (Add only shows them). Perfect Stat from Moonlit I on reads the reference's steps (`pfSteps`: all-ATK / HP
   .83 ... 1.15, all-ARP / DEF 1.66 ... 2.3, second line .94 ... 1.30, third .47 ... .65; all six seen except 2-Sun / 3-Sun
