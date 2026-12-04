@@ -878,6 +878,14 @@ that said "GodGacha" (a reference name) is now "Star Rites".
   blessing `resTargets` (`resPick`, `S.rites.dt`), `resonate`; lit pearls `S.rites.dl` kept). Owners of the old Dragon Hoard
   wings `fashion-wing-29` keep them and their tiers (`legacyWings`). Art `scripts/build-dragon-art.py` -> `forge-dragonPearl`,
   `rite-dragon-scale`, `rite-dragon-resonance` (sockets `RES_SOCKETS`; chat preview: asset store). The other three rites keep wings.
+- Every rite its own skins (2026-12-04, user: "each gacha differs by loot; the way to get tickets is about the same"):
+  `Rites.skinsBy[rite]` (`skinsOf`, `allSkins`, `skinRite`, `skinsName`; `hoardSkins` = the ember list): Moonwell = elves
+  Lunamoth Sprite, Moonbun Dreamer, Moonwell Wisp + mounts Moonwell Swan (UR), Crescent Lynx (SSR); Starfall = Cometail Sprite,
+  Vaultkey Scholar, Nova Pixie + Starfall Skywhale (UR), Meteor Hound (SSR); Bloom = Sakura Sprite, Lotus Dreamer, Honeybloom
+  Pixie + Petal Qilin (UR), Blossom Capybara (SSR). Band `odds.skin` .6% (Dragon Hoard .8%), same rules as Hoard Skins (tiers,
+  stats, stardust). The altar's right bubble is the rite's skins for every rite; its pop-up also shows the rite's aura.
+  Ticket sources stay the same for all rites. Art `art-source/rites/skins/elf-<id>.webp` (build-hoard-art.py), mounts as for
+  the Hoard ones (`build-mounted.py mounts <ids>`, `build-male-ride.py <ids>`: atlas `male-mounts-3`); chat preview: STORE.
 - Ticket packs (2026-12-04, user photos of the reference's Secret Shop: "the more pulls the dearer; after 450 always 500"):
   `Rites.packs` = nine 500-ticket packs for 50 ... 450 prisms (once each per rite), then an open row 500 tickets for `packMore`
   500 prisms without limit (`buyPack(s, packs.length)`, count in optional `ev.more`); ticket packs are listed before the prism

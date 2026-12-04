@@ -119,7 +119,7 @@ def off_the_cat(m, P):
     return fill_holes(out, 5000)
 
 # ---------- extra mounts: the same rider and saddle on a different creature ----------
-MOUNTS = ["moon-unicorn", "emerald-stag", "ember-fox", "azure-drake", "golden-gryphon", "frost-wolf", "rose-pegasus", "star-kirin", "amethyst-panther", "sunfire-lion", "cloud-ram", "tide-turtle", "thunder-tiger", "snow-owl", "rainbow-phoenix", "midnight-steed", "honey-bear", "lotus-koi", "moon-rabbit", "bamboo-panda", "hoard-wyrm", "ember-salamander"]
+MOUNTS = ["moon-unicorn", "emerald-stag", "ember-fox", "azure-drake", "golden-gryphon", "frost-wolf", "rose-pegasus", "star-kirin", "amethyst-panther", "sunfire-lion", "cloud-ram", "tide-turtle", "thunder-tiger", "snow-owl", "rainbow-phoenix", "midnight-steed", "honey-bear", "lotus-koi", "moon-rabbit", "bamboo-panda", "hoard-wyrm", "ember-salamander", "moon-swan", "crescent-lynx", "star-whale", "meteor-hound", "petal-qilin", "bloom-capy"]
 MASK_FROM = MOUNTS[:20]   # the rider mask comes from the first twenty paintings (Star Rites mounts added later)
 ONLY_RIDE = [a for a in sys.argv[1:] if a in MOUNTS]   # `mounts hoard-wyrm ...`: write only these
 def build_mounts():

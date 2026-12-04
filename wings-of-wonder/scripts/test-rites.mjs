@@ -11,7 +11,7 @@ s.rites.t.moon=40;assert.equal(R.pull(s,1,rng,T0).err,'tickets');
 assert.equal(R.pull(s,1,rng,T0,true).ok,true);assert.equal(R.pull(s,1,rng,T0,true).err,'free');assert.equal(R.pull(s,1,rng,T0+day,true).ok,true);
 // Luck: never more than 14 pulls in a row without an orb or better.
 s={scales:0};R.state(s,T0);s.rites.t.moon=1e6;let run=0,worst=0;
-for(let i=0;i<600;i++){const r=R.pull(s,1,rng,T0).results[0];run=['orb','aura','wings','ultra'].includes(r.kind)?0:run+1;worst=Math.max(worst,run)}
+for(let i=0;i<600;i++){const r=R.pull(s,1,rng,T0).results[0];run=['orb','skin','aura','wings','ultra'].includes(r.kind)?0:run+1;worst=Math.max(worst,run)}
 assert.ok(worst<R.luckMax,'luck guarantee, longest dry run '+worst);
 // Wings only at pull 1,800 (user): 1,799 unlucky pulls give no wings and no aura, pull 1,800 gives the wings.
 const g={scales:0};R.state(g,T0);g.rites.t.moon=1e8;const never=()=>.999;const kinds=new Set();for(let i=0;i<R.grandAt-1;i++)for(const r of R.pull(g,1,never,T0).results)kinds.add(r.kind);
@@ -72,9 +72,9 @@ console.log('PASS Rites vouchers');
  // legacy Dragonfire Crest owners keep its stats and tiers
  const l={reinaFashion:{wingSkins:['fashion-wing-29']},rites:{t:{},auras:{},aura:'',orbs:{},dust:0,ev:null,wc:{'fashion-wing-29':2}}};assert.ok(R.valid(l.rites));assert.equal(R.bonus(l).attack,R.wingStats.attack*3);}
 console.log('PASS Rites Dragon Hoard');
-// Dragon Hoard skins: only that rite rolls them; first copy unlocks the elf / mount, copies are tiers, then stardust.
+// Rite skins: each rite rolls only its own; first copy unlocks the elf / mount, copies are tiers, then stardust.
 {const T1=R.anchor+R.eventDays*day+3600e3;assert.equal(R.rite(R.period(T1)).id,'ember');
- assert.equal(R.oddsOf(R.list[0]).skin,0);assert.ok(R.oddsOf(R.list[1]).skin>0);
+ assert.ok(R.list.every(r=>R.oddsOf(r).skin>0&&R.skinsOf(r).length>=5));assert.equal(new Set(R.allSkins.map(k=>k.id)).size,R.allSkins.length);
  const o={scales:0};R.state(o,T1);o.rites.t.ember=1e6;let got=0,sd=3;const rr=()=>(sd=(sd*1664525+1013904223)%4294967296)/4294967296;
  for(let i=0;i<600;i++){const r=R.pull(o,10,rr,T1);got+=r.results.filter(x=>x.kind==='skin').length;}
  assert.ok(got>=20&&got<=80,'skins in 6000 pulls: '+got);assert.ok(R.valid(o.rites));
@@ -83,8 +83,9 @@ console.log('PASS Rites Dragon Hoard');
  for(let i=0;i<4;i++)R.give(m,v,{...e});assert.equal(R.skinTier(m,'hoardjade'),5);const d=v.dust;assert.equal(R.give(m,v,{...e}).dust,R.skinDust.ur);assert.equal(v.dust,d+R.skinDust.ur);
  assert.equal(R.bonus(m).attack,R.skinStats['elf-ur'].attack*5+R.skinStats['mount-ur'].attack);assert.ok(R.valid(v));
  assert.equal(R.valid({...v,sk:{nope:1}}),false);assert.equal(R.valid({...v,sk:{hoardjade:6}}),false);
- // other rites never give skins
- const q={scales:0};R.state(q,T0);q.rites.t.moon=1e6;for(let i=0;i<300;i++)assert.ok(!R.pull(q,10,rr,T0).results.some(x=>x.kind==='skin'));}
+ // Moonwell gives only Moonwell skins
+ const q={scales:0};R.state(q,T0);q.rites.t.moon=1e6;const mine=new Set(R.skinsBy.moon.map(k=>k.id));let mg=0;for(let i=0;i<600;i++)for(const x of R.pull(q,10,rr,T0).results)if(x.kind==='skin'){mg++;assert.ok(mine.has(x.id),x.id);}
+ assert.ok(mg>=15,'moon skins '+mg);const sw=R.skinPrize(R.skinOf('moon-swan'));R.give(q,q.rites,{...sw});assert.ok(q.mountsOwned.includes('moon-swan'));assert.ok(R.valid(q.rites));}
 console.log('PASS Rites Hoard Skins');
 // Ticket packs: nine dearer-each-time packs once each, then 500 tickets for packMore prisms without limit; old index 9 still valid.
 {const p={scales:1e5};R.state(p,T0);assert.equal(R.packs.length,9);const n=R.packs.length;const t0=R.tickets(p,'moon');
