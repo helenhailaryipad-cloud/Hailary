@@ -59,9 +59,14 @@ vm.runInContext(`{const ids=Rites.list.map(r=>Rites.rareOf(r).join());if(new Set
  const s=defaults(),seen=new Set();let x=7;const rng=()=>(x=(x*16807)%2147483647)/2147483647;Rites.state(s);for(let k=0;k<3000;k++){const r=Rites.roll(s.rites,Rites.list[1],rng);if(r.kind==='item'&&r.rarity==='rare')seen.add(r.id)}
  if(seen.has('titanSeal')||seen.has('rosePouch')||!seen.has('relicChest'))throw Error('Dragon Hoard pool '+[...seen]);console.log('PASS every rite has its own rare prizes')}`,context);
 vm.runInContext(`{const s=defaults(),v=Rites.state(s),id=Rites.list[0].wings;s.reinaFashion={owned:0,equipped:0,wingSkins:[id]};
- const r=Rites.give(s,v,{kind:'wings',id,name:'x',rarity:'legend'});if(r.dust!==Rites.dust.wings||WingUp.level(s,id)!==10||(s.bag.wingQuill||0)<10)throw Error('repeat wings raise the wing');
+ const r=Rites.give(s,v,{kind:'wings',id,name:'x',rarity:'legend'});if(r.tier!==2||Rites.wingTier(s,id)!==2||WingUp.level(s,id)!==10||(s.bag.wingQuill||0)<10)throw Error('repeat wings raise the wing');
  s.wingup.lv[id]=48;const r2=Rites.give(s,v,{kind:'wings',id,name:'x',rarity:'legend'});if(WingUp.level(s,id)!==50||r2.dup.plume!==48)throw Error('repeat past cap');
  if(!WingUp.valid(s.wingup,s))throw Error('wingup valid after repeat');console.log('PASS repeat wings raise that wing')}`,context);
+vm.runInContext(`{const s=defaults(),v=Rites.state(s),P=()=>WonderGear.stats(s).power,id=Rites.list[1].wings;s.level=300;s.reinaFashion={owned:0,equipped:0,wingSkins:[]};
+ const g=f=>{const a=P();f();return P()-a},W=()=>Rites.give(s,v,{kind:'wings',id,name:'',rarity:'legend'}),O=()=>Rites.give(s,v,{kind:'orb',id:'tide',name:'',rarity:'epic'}),A=()=>Rites.give(s,v,{kind:'aura',id:'star',name:'',rarity:'mythic'});
+ const w1=g(W),w2=g(W),o1=g(O),o2=g(O),a1=g(A),a2=g(A);if(!(w1>0&&w2>=w1&&o2>=o1*.9&&o1>0&&a2>=a1*.9))throw Error('repeats worth as much '+[w1,w2,o1,o2,a1,a2]);
+ for(let k=0;k<12;k++)W();if(Rites.wingTier(s,id)!==Rites.wingTiers||!v.dust||!Rites.valid(v))throw Error('wing tier cap');for(let k=0;k<6;k++)O();if(Rites.orbTier(s,'tide')!==Rites.orbTiers)throw Error('orb cap');
+ if(Rites.valid({...v,wc:{x:1}})||Rites.valid({...v,wc:{[id]:Rites.wingTiers}}))throw Error('wc validation');console.log('PASS repeats add full stats (tiers)')}`,context);
 vm.runInContext(`{const A=Apparel,s=defaults();S=s;const own=A.items(s);if(!own.some(x=>x.key==='d:grove')||A.items(s).some(x=>x.key==='d:phoenix'))throw Error('Apparel catalog');
  const st0=A.stars(s).total,h0=stats().health;s.gold=10000;const u=A.up(s,'d:grove');if(!u||u.tier!==2||u.cost!==1200||s.gold!==8800||A.tier(s,'d:grove')!==2||A.stars(s).total!==st0+1)throw Error('Apparel tier-up');
  if(stats().health!==h0+200)throw Error('Apparel tier adds half the T1 stats');if(A.up(s,'d:phoenix')||A.activate(s,2)||!A.activate(s,1)||A.rec(s)!==1||stats().attack<=0)throw Error('Apparel records in order');

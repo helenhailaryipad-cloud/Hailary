@@ -17,6 +17,8 @@ assert.ok(worst<R.luckMax,'luck guarantee, longest dry run '+worst);
 const g={scales:0};R.state(g,T0);g.rites.t.moon=1e8;const never=()=>.999;const kinds=new Set();for(let i=0;i<R.grandAt-1;i++)for(const r of R.pull(g,1,never,T0).results)kinds.add(r.kind);
 assert.ok(!(g.reinaFashion?.wingSkins||[]).includes('fashion-wing-28')&&!kinds.has('aura')&&kinds.has('orb'));
 R.pull(g,1,never,T0);assert.ok(g.reinaFashion.wingSkins.includes('fashion-wing-28')&&g.rites.ev.grand&&R.grandProgress(g,T0)===100);
+// A repeat is a tier (full stats again) until the cap, stardust after it.
+const rw=R.give(g,g.rites,{kind:'wings',id:'fashion-wing-28',name:'x',rarity:'legend'});assert.equal(rw.tier,2);for(let i=0;i<R.wingTiers;i++)R.give(g,g.rites,{kind:'wings',id:'fashion-wing-28',name:'x',rarity:'legend'});
 const d0=g.rites.dust;R.give(g,g.rites,{kind:'wings',id:'fashion-wing-28',name:'x',rarity:'legend'});assert.equal(g.rites.dust-d0,R.dust.wings);
 // No automatic next-rite tickets here (they are Wishwell goals), no own-ticket returns in Moonwell (user).
 assert.ok(!g.rites.t.ember);assert.ok(!g.rites.ev.got.includes(120)&&!g.rites.ev.got.includes(250));assert.ok(R.orbCount(g)>=1);
@@ -35,7 +37,7 @@ assert.equal(R.exchange(p,50,T0),50);p.rites.dust=400;assert.ok(R.dustBuy(p,'orb
 const a={};R.state(a,T0);for(let i=0;i<7;i++)R.give(a,a.rites,{kind:'aura',id:'ember',name:'',rarity:'mythic'});assert.equal(R.auraTier(a,'ember'),5);assert.equal(a.rites.aura,'ember');
 assert.ok(R.wear(a,''));assert.equal(R.wear(a,'star'),false);
 for(const [id] of R.orbs)R.give(a,a.rites,{kind:'orb',id,name:'',rarity:'epic'});const bo=R.bonus(a);
-assert.equal(bo.damageBonus,5);assert.equal(bo.attackPercent,R.auraStats.attackPercent*3+4);assert.ok(bo.attack>0&&bo.health>0);
+assert.equal(bo.damageBonus,5);assert.equal(bo.attackPercent,R.auraStats.attackPercent*R.auraTiers+4);assert.ok(bo.attack>0&&bo.health>0);
 // Validation.
 for(const x of [g,st,b,p,a])assert.ok(R.valid(x.rites),'valid');
 assert.ok(!R.valid({...a.rites,aura:'star'}));assert.ok(!R.valid({...a.rites,t:{nope:5}}));assert.ok(!R.valid({...a.rites,auras:{ember:9}}));assert.ok(!R.valid({...a.rites,ev:{...a.rites.ev,luck:15}}));

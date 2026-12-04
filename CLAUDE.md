@@ -857,6 +857,12 @@ that said "GodGacha" (a reference name) is now "Star Rites".
   stardust, a repeat of owned rite wings raises THAT wing in Wing Ascension (`Rites.dup`, `dupWing`): +10 levels free and
   10 Starlight Quills (golden ultra wings +15 and 22); levels past Lv. 50 become 6 Wing Plumes each; the card says
   "Repeat: wing Lv.N (+10) · +10 Quills".
+- Repeats worth as much as the first copy (2026-12-04, user: "a new item gives 30 million CP, a repeat only 1,500 ATK"):
+  like the Supreme Sets, every copy of a Star Rites prize is a TIER that adds its full stats again: rite wings (new
+  `wingStats`, they gave nothing before Wing Ascension) up to `wingTiers` 10, golden wings `ultraTiers` 5, auras T5
+  (step 1, was .5), orbs `orbTiers` 5 (copies were already counted in `S.rites.orbs`, so old repeats count at once).
+  Wing copies in optional `S.rites.wc {wingId: n}` (validated); `wingTier`, `orbTier`, `wingCopy`. Stardust only past the
+  top tier. Cards show "T2", Collection shows each orb / wing tier, the wings card shows its Activation Stats.
 - Light look (2026-12-02, CSS "Star Rites, light look"): hall painting, prize bubbles and painted pull buttons kept; the tier
   rows, Luck row, lower area and bottom nav are ivory / lilac; every page and pop-up (Collection, Rewards, Rotation, Record,
   tier pick, `riteInfo`, the Congratulations result) is a light card. The Secret Shop was already light.

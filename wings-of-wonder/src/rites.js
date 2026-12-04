@@ -81,6 +81,11 @@ const Rites = {
   // A repeat of wings she owns (user: "wings dropped 2-3 times and that gives almost nothing") raises THAT wing in Wing
   // Ascension at once: +lv levels (free) and Starlight Quills for its stars; levels past the cap become Wing Plumes.
   dup: { wings: { lv: 10, quill: 10 }, ultra: { lv: 15, quill: 22 }, plumePerLv: 6 },
+  // a repeat of owned wings: one tier more (full activation stats again) until the cap, stardust after it
+  wingCopy(s, v, r, max, dust) {
+    v.wc ??= {}; const t = 1 + (v.wc[r.id] || 0);
+    if (t < max) { v.wc[r.id] = t; r.tier = t + 1; } else { v.dust += dust; r.dust = dust; }
+  },
   dupWing(s, r, d) {
     const W = globalThis.WingUp, max = W ? W.maxLv : 50; s.wingup ??= { lv: {}, st: {} }; s.wingup.lv ??= {}; s.wingup.st ??= {};
     const cur = s.wingup.lv[r.id] || 0, up = Math.min(d.lv, max - cur), plume = (d.lv - up) * this.dup.plumePerLv;
@@ -109,6 +114,13 @@ const Rites = {
   feedNames: ['Lyra', 'Kaelen', 'Mirabel', 'Thorne', 'Seraphine', 'Orrin', 'Elowen', 'Bram', 'Isolde', 'Fennick', 'Rowan',
     'Calla', 'Darian', 'Nimue', 'Perrin', 'Sylva', 'Tobiah', 'Wren', 'Aldric', 'Junie', 'Corwin', 'Maelis', 'Hollis', 'Aveline'],
   auraStats: { attack: 150, health: 1500, attackPercent: 3, healthPercent: 3 },
+  // Repeats are worth as much as the first copy (user: "a new item gives 30 million CP, a repeat only 1,500 ATK"): like the
+  // Supreme Sets, every copy is a tier and each tier adds the item's full stats once more. Rite wings now have their own
+  // activation stats (they gave none before Wing Ascension). Copies of wings live in optional `S.rites.wc {wingId: n}`.
+  wingStats: { attack: 900, health: 9000, penetration: 450, defense: 450, attackPercent: 2 },
+  wingTiers: 10, ultraTiers: 5, orbTiers: 5,
+  wingTier(s, id) { const own = (s.reinaFashion?.wingSkins || []).includes(id); if (!own) return 0; return Math.min(id === this.ultra.id ? this.ultraTiers : this.wingTiers, 1 + (s.rites?.wc?.[id] || 0)); },
+  orbTier(s, id) { return Math.min(this.orbTiers, s.rites?.orbs?.[id] || 0); },
   orbStats: { attack: 40, health: 400 },
   orbSets: [[4, { attackPercent: 2 }], [7, { attackPercent: 2, healthPercent: 3 }], [10, { damageBonus: 5 }]],
 
@@ -154,16 +166,16 @@ const Rites = {
   give(s, v, r) {
     if (r.kind === 'ultra') {
       s.reinaFashion ??= { owned: 0, equipped: 0 }; const own = s.reinaFashion.wingSkins || [];
-      if (own.includes(r.id)) { v.dust += this.dust.ultra; r.dust = this.dust.ultra; this.dupWing(s, r, this.dup.ultra); } else s.reinaFashion.wingSkins = [...own, r.id];
+      if (own.includes(r.id)) { this.wingCopy(s, v, r, this.ultraTiers, this.dust.ultra); this.dupWing(s, r, this.dup.ultra); } else { s.reinaFashion.wingSkins = [...own, r.id]; r.tier = 1; }
     } else if (r.kind === 'wings') {
       s.reinaFashion ??= { owned: 0, equipped: 0 }; const own = s.reinaFashion.wingSkins || [];
-      if (own.includes(r.id)) { v.dust += this.dust.wings; r.dust = this.dust.wings; this.dupWing(s, r, this.dup.wings); }
-      else s.reinaFashion.wingSkins = [...own, r.id];
+      if (own.includes(r.id)) { this.wingCopy(s, v, r, this.wingTiers, this.dust.wings); this.dupWing(s, r, this.dup.wings); }
+      else { s.reinaFashion.wingSkins = [...own, r.id]; r.tier = 1; }
     } else if (r.kind === 'aura') {
-      const c = v.auras[r.id] || 0; if (c >= this.auraTiers) { v.dust += this.dust.aura; r.dust = this.dust.aura; } else v.auras[r.id] = c + 1;
+      const c = v.auras[r.id] || 0; if (c >= this.auraTiers) { v.dust += this.dust.aura; r.dust = this.dust.aura; } else { v.auras[r.id] = c + 1; r.tier = c + 1; }
       if (!v.aura) v.aura = r.id;
     } else if (r.kind === 'orb') {
-      if (v.orbs[r.id]) { v.dust += this.dust.orb; r.dust = this.dust.orb; } v.orbs[r.id] = (v.orbs[r.id] || 0) + 1;
+      const c = v.orbs[r.id] || 0; if (c >= this.orbTiers) { v.dust += this.dust.orb; r.dust = this.dust.orb; } else r.tier = c + 1; v.orbs[r.id] = c + 1;
     } else if (r.kind === 'item') { s.bag ??= {}; s.bag[r.id] = (s.bag[r.id] || 0) + r.n; }
     return r;
   },
@@ -282,10 +294,11 @@ const Rites = {
   bonus(s) {
     const out = {}, add = (o, k = 1) => { for (const [key, n] of Object.entries(o)) out[key] = Math.round(((out[key] || 0) + n * k) * 100) / 100; };
     const v = s.rites; if (!v) return out;
-    for (const id of Object.keys(this.auras)) { const t = this.auraTier(s, id); if (t) add(this.auraStats, 1 + (t - 1) * .5); }
-    const n = this.orbCount(s); add(this.orbStats, n);
+    for (const id of Object.keys(this.auras)) { const t = this.auraTier(s, id); if (t) add(this.auraStats, t); }
+    const n = this.orbCount(s); for (const id of Object.keys(v.orbs || {})) add(this.orbStats, this.orbTier(s, id));
+    for (const r of this.list) { const t = this.wingTier(s, r.wings); if (t) add(this.wingStats, t); }
     for (const [k, b] of this.orbSets) if (n >= k) add(b);
-    if ((s.reinaFashion?.wingSkins || []).includes(this.ultra.id)) add(this.ultra.stats);
+    { const t = this.wingTier(s, this.ultra.id); if (t) add(this.ultra.stats, t); }
     return out;
   },
   valid(v) {
@@ -295,6 +308,7 @@ const Rites = {
     if (!Object.entries(v.t).every(([k, n]) => this.list.some(r => r.id === k) && int(n))) return false;
     if (!Object.entries(v.auras).every(([k, n]) => Object.hasOwn(this.auras, k) && int(n) && n >= 1 && n <= this.auraTiers)) return false;
     if (!Object.entries(v.orbs).every(([k, n]) => this.orbs.some(o => o[0] === k) && int(n) && n >= 1)) return false;
+    if (v.wc !== undefined && !(obj(v.wc) && Object.entries(v.wc).every(([k, n]) => (this.list.some(r => r.wings === k) || k === this.ultra.id) && Number.isInteger(n) && n >= 1 && n < (k === this.ultra.id ? this.ultraTiers : this.wingTiers)))) return false;
     if (v.aura && !v.auras[v.aura]) return false;
     if (!(v.auto === undefined || typeof v.auto === 'boolean') || !(v.log === undefined || Array.isArray(v.log) && v.log.length <= this.logMax)) return false;
     if (v.prev !== undefined && !(obj(v.prev) && Number.isSafeInteger(v.prev.period) && int(v.prev.pulls))) return false;
@@ -397,9 +411,9 @@ const RITE_STAT = { attack: 'ATK', health: 'HP', penetration: 'ARP', defense: 'D
 function riteCP(st) { return Math.round((st.attack || 0) * 5 + (st.defense || 0) * 4 + (st.health || 0) / 3 + (st.penetration || 0) * 3 + ((st.attackPercent || 0) + (st.healthPercent || 0) + (st.defensePercent || 0)) * 400); }
 function riteInfo(kind) {
   const rite = Rites.rite(Rites.period()), own = S.reinaFashion?.wingSkins || [];
-  const it = kind === 'ultra' ? { art: `<img src="${artPath(Rites.ultra.id)}" alt="">`, name: Rites.ultra.name, type: 'Wings Skin · Ultra', stats: Rites.ultra.stats, note: `Every pull of every rite has a ${Rites.pct(Rites.odds.ultra)} chance. No pity, never sold.`, owned: own.includes(Rites.ultra.id) }
-    : kind === 'wings' ? { art: riteWingArt(rite, ''), name: rite.wingName + ' Wings', type: 'Wings Skin · Legendary', stats: null, note: `Exclusive to ${rite.name}. ${Rites.pct(Rites.odds.wings)} a pull, certain only at pull ${fmt(Rites.grandAt)} of this rite.`, owned: own.includes(rite.wings) }
-    : { art: riteAuraArt(rite.id, ''), name: Rites.auras[rite.id], type: 'Aura · Mythic', stats: Rites.auraStats, note: `${Rites.pct(Rites.odds.aura)} a pull. Copies raise it up to T${Rites.auraTiers}.`, owned: Rites.auraTier(S, rite.id) > 0 };
+  const it = kind === 'ultra' ? { art: `<img src="${artPath(Rites.ultra.id)}" alt="">`, name: Rites.ultra.name, type: 'Wings Skin · Ultra', stats: Rites.ultra.stats, note: `Every pull of every rite has a ${Rites.pct(Rites.odds.ultra)} chance. No pity, never sold. Every repeat is a tier (up to T${Rites.ultraTiers}) that adds these stats again.`, owned: own.includes(Rites.ultra.id) }
+    : kind === 'wings' ? { art: riteWingArt(rite, ''), name: rite.wingName + ' Wings', type: 'Wings Skin · Legendary', stats: Rites.wingStats, note: `Exclusive to ${rite.name}. ${Rites.pct(Rites.odds.wings)} a pull, certain only at pull ${fmt(Rites.grandAt)} of this rite. Every repeat is a tier (up to T${Rites.wingTiers}) that adds these stats again.`, owned: own.includes(rite.wings) }
+    : { art: riteAuraArt(rite.id, ''), name: Rites.auras[rite.id], type: 'Aura · Mythic', stats: Rites.auraStats, note: `${Rites.pct(Rites.odds.aura)} a pull. Every copy is a tier (up to T${Rites.auraTiers}) that adds these stats again.`, owned: Rites.auraTier(S, rite.id) > 0 };
   const st = it.stats ? Object.entries(it.stats).map(([k, n]) => `<p class="${/Percent/.test(k) ? 'pct' : ''}">${/Percent/.test(k) ? '★ ' : ''}${RITE_STAT[k] || k} +${/Percent/.test(k) ? n.toFixed(2) + '%' : fmt(n)}</p>`).join('') : '<p>Look only: shown on Reina in every scene.</p>';
   popup(`<div class="ri-card k-${kind}"><div class="ri-stage"><i class="ri-rays"></i>${it.art}${it.stats ? `<b class="ri-cp">⚔ ${fmt(riteCP(it.stats))}</b>` : ''}</div>
    <div class="ri-head"><span class="ri-ico">${it.art}</span><div><b>${it.name}</b><small>Type: <em>${it.type}</em></small></div></div>
@@ -453,7 +467,7 @@ function riteExchange(n, count) { $('#modal').close(); if (!Rites.exchange(S, n)
 function riteCard(r, i) {
   const art = r.kind === 'wings' ? `<img src="${artPath(Rites.list.find(x => x.wings === r.id).wings)}" alt="">` : r.kind === 'aura' ? `<img src="${artPath('comp-rites-aura-' + r.id)}" alt="">` : r.kind === 'orb' ? riteOrbIcon(r.id) : (typeof bagIcon === 'function' ? bagIcon(r.id) : '');
   const name = r.kind === 'item' ? (WonderGear.bagItems.find(b => b.id === r.id)?.name || r.id) : r.kind === 'wings' ? r.name + ' Wings' : r.name;
-  return `<div class="rt-card r-${r.rarity}" style="--d:${.12 + i * .11}s"><span class="rt-cart">${art}</span><b>${name}</b><small>${RITE_RAR[r.rarity]}${r.dust ? ' · +' + r.dust + ' dust' : ''}</small>${r.dup ? `<small class="rt-dup">Repeat: ${r.dup.lv ? 'wing Lv.' + r.dup.to + ' (+' + r.dup.lv + ')' : 'max level'} · +${r.dup.quill} Quills${r.dup.plume ? ' · +' + r.dup.plume + ' Plumes' : ''}</small>` : ''}</div>`;
+  return `<div class="rt-card r-${r.rarity}" style="--d:${.12 + i * .11}s"><span class="rt-cart">${art}</span><b>${name}</b><small>${RITE_RAR[r.rarity]}${r.tier > 1 ? ' · T' + r.tier : ''}${r.dust ? ' · +' + r.dust + ' dust' : ''}</small>${r.dup ? `<small class="rt-dup">Repeat: ${r.dup.lv ? 'wing Lv.' + r.dup.to + ' (+' + r.dup.lv + ')' : 'max level'} · +${r.dup.quill} Quills${r.dup.plume ? ' · +' + r.dup.plume + ' Plumes' : ''}</small>` : ''}</div>`;
 }
 function riteShow(res) {
   if (typeof bagArtVars === 'function') bagArtVars();
@@ -498,7 +512,7 @@ function riteMore() {
    <div class="rt-packs">${Rites.packs.map((p, i) => `<button ${v.ev.packs.includes(i) ? 'disabled' : ''} onclick="riteBuyPack(${i})">${denPlain}${riteTicket(rite)}<b>${fmt(Rites.packTickets)}</b><small>${v.ev.packs.includes(i) ? 'Bought' : uiIcon('crystals') + p}</small>${p < Rites.packTickets ? `<em>-${Math.round((1 - p / Rites.packTickets) * 100)}%</em>` : ''}</button>`).join('')}</div>
    <div class="rt-vbar">${riteVoucherIcon()}<span><b>${fmt(Rites.vouchers(S))} Starlit Vouchers</b><small>Universal: swap 1:1 for ${rite.ticket}s</small></span><button ${Rites.vouchers(S) ? '' : 'disabled'} onclick="riteRedeem()">${denPlain}Swap all</button></div>
    <div class="rt-row"><button onclick="riteExchangeOnly(${Rites.cost})">${denPlain}${uiIcon('crystals')}${Rites.cost} → ${riteTicket(rite)}${Rites.cost}</button><button onclick="riteExchangeOnly(${Rites.cost * 10})">${denPlain}${uiIcon('crystals')}${Rites.cost * 10} → ${riteTicket(rite)}${Rites.cost * 10}</button></div>
-   <h3>Dust Shop · ${riteIcon(15)} ${fmt(v.dust)} stardust</h3><p class="rt-small">Repeats turn into stardust: wings ${Rites.dust.wings} (and +${Rites.dup.wings.lv} levels and ${Rites.dup.wings.quill} Starlight Quills for that wing), a full aura ${Rites.dust.aura}, an orb ${Rites.dust.orb}.</p>
+   <h3>Dust Shop · ${riteIcon(15)} ${fmt(v.dust)} stardust</h3><p class="rt-small">Every repeat is a tier that adds the full stats again (wings up to T${Rites.wingTiers}, golden wings T${Rites.ultraTiers}, auras T${Rites.auraTiers}, orbs T${Rites.orbTiers}); repeat wings also give +${Rites.dup.wings.lv} Ascension levels and ${Rites.dup.wings.quill} Starlight Quills. Past the top tier a repeat turns into stardust: wings ${Rites.dust.wings}, an aura ${Rites.dust.aura}, an orb ${Rites.dust.orb}.</p>
    <div class="rt-row"><button ${v.dust < Rites.dust.pull ? 'disabled' : ''} onclick="riteDust('pull')">${denPlain}${riteIcon(15)}${Rites.dust.pull} → ${riteTicket(rite)}${Rites.cost}</button><button ${v.dust < Rites.dust.orbBuy ? 'disabled' : ''} onclick="riteDustOrb()">${denPlain}${riteIcon(15)}${Rites.dust.orbBuy} → an orb you choose</button></div></div>`);
 }
 function riteVoucherIcon(cls = '') { return `<img class="rt-vico ${cls}" src="${artPath('comp-rites-voucher')}" alt="Starlit Voucher">`; }
@@ -522,9 +536,9 @@ function riteCollection() {
   const v = Rites.state(S), n = Rites.orbCount(S), b = Rites.bonus(S), stat = o => Object.entries(o).map(([k, x]) => `${{ attack: 'ATK', health: 'HP', attackPercent: 'ATK %', healthPercent: 'HP %', damageBonus: 'DMG %' }[k] || k} +${fmt(x)}`).join(' · ');
   popup(`<div class="rt-pop rt-coll"><h2>Star Rites Collection</h2>
    <h3>Auras <small>(wear one; every aura you own gives stats)</small></h3><div class="rt-pick">${Rites.list.map(r => { const t = Rites.auraTier(S, r.id); return `<button class="${v.aura === r.id ? 'on' : ''} ${t ? '' : 'locked'}" onclick="riteWear('${r.id}')">${denPlain}${riteAuraArt(r.id, '')}<small>${Rites.auras[r.id]}<br>${t ? 'T' + t + (v.aura === r.id ? ' · worn' : ' · tap to wear') : 'From ' + r.name}</small></button>`; }).join('')}</div>
-   <h3>Wish Orbs ${n} / ${Rites.orbs.length}</h3><div class="rt-pick orbs">${Rites.orbs.map(([id, name]) => `<span class="${v.orbs[id] ? '' : 'locked'}">${riteOrbIcon(id)}<small>${name}</small></span>`).join('')}</div>
+   <h3>Wish Orbs ${n} / ${Rites.orbs.length}</h3><div class="rt-pick orbs">${Rites.orbs.map(([id, name]) => `<span class="${v.orbs[id] ? '' : 'locked'}">${riteOrbIcon(id)}<small>${name}${v.orbs[id] ? ' · T' + Rites.orbTier(S, id) : ''}</small></span>`).join('')}</div>
    <p class="rt-small">Orb set: ${Rites.orbSets.map(([k, o]) => `<b class="${n >= k ? 'on' : ''}">${k}: ${stat(o)}</b>`).join(' · ')}</p>
-   <h3>Exclusive wings</h3><div class="rt-pick">${Rites.list.map(r => { const has = (S.reinaFashion?.wingSkins || []).includes(r.wings); return `<span class="${has ? '' : 'locked'}">${riteWingArt(r, '')}<small>${r.wingName}${has ? ' ✓ (Fashion → Wings)' : ''}</small></span>`; }).join('')}</div>
+   <h3>Exclusive wings</h3><div class="rt-pick">${Rites.list.map(r => { const has = (S.reinaFashion?.wingSkins || []).includes(r.wings); return `<span class="${has ? '' : 'locked'}">${riteWingArt(r, '')}<small>${r.wingName}${has ? ' · T' + Rites.wingTier(S, r.wings) + ' ✓' : ''}</small></span>`; }).join('')}</div>
    <p class="rt-total">Total from Star Rites: ${stat(b) || 'nothing yet'}</p></div>`);
 }
 function riteWear(id) { const v = S.rites; if (!v.auras[id]) return toast('Win this aura in ' + Rites.list.find(r => r.id === id).name); Rites.wear(S, v.aura === id ? '' : id); save(); riteCollection(); }
@@ -539,7 +553,7 @@ function riteRules() {
    <li>Luck rises with every pull: a full luck bar turns the next small prize into a Wish Orb.</li>
    <li>The rite's exclusive wings are certain only at pull ${fmt(Rites.grandAt)} of the rite; its aura and the ultra prize are never guaranteed.</li>
    <li>Pull goals on the Wishwell give tickets of the next rite (15, 30, 60, 135 and 240 pulls). Only Dragon Hoard returns some of its own tickets; Starfall Vault lets you choose a prize at 360, 720 and 800 pulls; Celestial Bloom pays prisms on its Petal Path.</li>
-   <li>Auras and orbs give stats for good. Repeats become stardust for the Dust Shop; repeat wings also raise that wing: +${Rites.dup.wings.lv} Ascension levels and ${Rites.dup.wings.quill} Starlight Quills (golden wings +${Rites.dup.ultra.lv} and ${Rites.dup.ultra.quill}).</li>
+   <li>Wings, auras and orbs give stats for good. Every repeat is a tier that adds the full stats again (like a Supreme Set piece); repeat wings also give +${Rites.dup.wings.lv} Ascension levels and ${Rites.dup.wings.quill} Starlight Quills. Past the top tier a repeat becomes stardust for the Dust Shop.</li>
    <li>Tickets come from the free pull, rewards, the Rite Shop (prisms) and the welcome gift.</li></ol></div>`);
 }
 
