@@ -62,7 +62,7 @@ vm.runInContext(`{const s=defaults(),v=Rites.state(s),id=Rites.list[0].wings;s.r
  const r=Rites.give(s,v,{kind:'wings',id,name:'x',rarity:'legend'});if(r.tier!==2||Rites.wingTier(s,id)!==2||WingUp.level(s,id)!==10||(s.bag.wingQuill||0)<10)throw Error('repeat wings raise the wing');
  s.wingup.lv[id]=48;const r2=Rites.give(s,v,{kind:'wings',id,name:'x',rarity:'legend'});if(WingUp.level(s,id)!==50||r2.dup.plume!==48)throw Error('repeat past cap');
  if(!WingUp.valid(s.wingup,s))throw Error('wingup valid after repeat');console.log('PASS repeat wings raise that wing')}`,context);
-vm.runInContext(`{const s=defaults(),v=Rites.state(s),P=()=>WonderGear.stats(s).power,id=Rites.list[1].wings;s.level=300;s.reinaFashion={owned:0,equipped:0,wingSkins:[]};
+vm.runInContext(`{const s=defaults(),v=Rites.state(s),P=()=>WonderGear.stats(s).power,id=Rites.list[2].wings;s.level=300;s.reinaFashion={owned:0,equipped:0,wingSkins:[]};
  const g=f=>{const a=P();f();return P()-a},W=()=>Rites.give(s,v,{kind:'wings',id,name:'',rarity:'legend'}),O=()=>Rites.give(s,v,{kind:'orb',id:'tide',name:'',rarity:'epic'}),A=()=>Rites.give(s,v,{kind:'aura',id:'star',name:'',rarity:'mythic'});
  const w1=g(W),w2=g(W),o1=g(O),o2=g(O),a1=g(A),a2=g(A);if(!(w1>0&&w2>=w1&&o2>=o1*.9&&o1>0&&a2>=a1*.9))throw Error('repeats worth as much '+[w1,w2,o1,o2,a1,a2]);
  for(let k=0;k<12;k++)W();if(Rites.wingTier(s,id)!==Rites.wingTiers||!v.dust||!Rites.valid(v))throw Error('wing tier cap');for(let k=0;k<6;k++)O();if(Rites.orbTier(s,'tide')!==Rites.orbTiers)throw Error('orb cap');

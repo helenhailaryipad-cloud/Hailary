@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Familiars (pets d4-d53): sharp art from the high-resolution repaints.
+"""Familiars (pets d4-d54): sharp art from the high-resolution repaints.
 
 The 50 familiars were 512 px paintings and looked soft on the Pets stage. They were repainted at 1024 px by the image
 model from the old paintings (same designs); the sources are scripts/art-source/familiars/familiar-<n>.webp.
@@ -26,5 +26,5 @@ def build(n):
     square = square.resize((SIZE, SIZE), Image.Resampling.LANCZOS)
     square.save(OUT/f'familiar-{n}.webp', quality=95, method=6); square.save(HOST/f'familiar-{n}.avif', quality=44, speed=4)
 
-for n in [int(x) for x in sys.argv[1:]] or range(4, 54):
+for n in [int(x) for x in sys.argv[1:]] or range(4, 55):
     build(n); print('familiar', n)

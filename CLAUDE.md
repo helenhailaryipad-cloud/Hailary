@@ -867,6 +867,17 @@ that said "GodGacha" (a reference name) is now "Star Rites".
   star needs 2 copies and adds only +20%): "N-star <name>", a star row, CP now, stats now with "▲ next star".
 - NO "new first" (2026-12-04): built and reverted the same day. User: "that is exactly how it should be: if we hand out
   everything new, people stop playing the gacha". Each rite's wings / aura come only from that rite; repeats stay repeats.
+- Dragon Hoard has NO wings (2026-12-04, user photos of the reference's dragon gacha: "wings do not drop in this gacha"):
+  its grand prize is a Legendary PET, Hoardflame Dragon (`d54`, new `familiarGroups` row 'Legendary', never summoned;
+  art `familiar-54` + `pet-anim-familiar-54`, image model), `Rites.grandOf` / `grandOwned`; no ultra wings there
+  (`oddsBy.ember`, `oddsOf`), a Dragon Pearl band (.4%). Altar bubbles: Dragon Pearl | pet ("Pull ×1,800 gets it!") | aura.
+  A repeat pet = 50 of its shards. Every Dragon Hoard pull +`scalesPerPull` 10 Dragon Scales (`S.rites.sc`, kept);
+  Accumulative Rewards `extras.dragon` (tickets back at 120 ... 1,800, a pearl at 300). Two more tabs while it runs:
+  Dragon Scale Exchange (`scaleShop`, limits per rite in optional `ev.sx`, `riteScaleShop`) and Dragon Resonance
+  (`riteResonance`: light `resNeed` 7 Dragon Pearls = bag item `dragonPearl` on the stone dragon, `resLight`, choose a
+  blessing `resTargets` (`resPick`, `S.rites.dt`), `resonate`; lit pearls `S.rites.dl` kept). Owners of the old Dragon Hoard
+  wings `fashion-wing-29` keep them and their tiers (`legacyWings`). Art `scripts/build-dragon-art.py` -> `forge-dragonPearl`,
+  `rite-dragon-scale`, `rite-dragon-resonance` (sockets `RES_SOCKETS`; chat preview: asset store). The other three rites keep wings.
 - Light look (2026-12-02, CSS "Star Rites, light look"): hall painting, prize bubbles and painted pull buttons kept; the tier
   rows, Luck row, lower area and bottom nav are ivory / lilac; every page and pop-up (Collection, Rewards, Rotation, Record,
   tier pick, `riteInfo`, the Congratulations result) is a light card. The Secret Shop was already light.

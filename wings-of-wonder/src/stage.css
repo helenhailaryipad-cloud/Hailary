@@ -16256,3 +16256,68 @@ html body[data-screen=rites] #stage #modal.den-pop .rt-steps li span small.rt-ow
 #modal .ri-body .ri-rule{color:#7a4a12!important;font-size:13px}
 #modal .ri-body h4 small{float:right;color:#2f8a3a;font-size:12px}
 #modal .rt-coll .rt-pick button.locked{opacity:.75}
+/* Dragon Hoard (2026-12-04, user photos of the reference's dragon gacha): the grand prize is a pet, no wings; light
+   Dragon Scale Exchange and Dragon Resonance pages; nothing pulses. */
+.ra-orb.grandpet>span{background:radial-gradient(circle at 50% 42%,#fff6e8dd,#ffb34766 46%,#ff7a2a22 66%,#0000 72%)!important;box-shadow:0 0 0 2.5px #ffd27a,0 0 28px #ffb347cc,inset 0 0 30px #fff0d0!important}
+.ra-orb.grandpet>span img{width:104%!important;height:104%!important}
+.ra-orb em{margin-top:2px;padding:1px 7px;border-radius:99px;background:#fff3d8;color:#9a4a0a;font:900 min(2.4cqw,10px)/1.3 Arial,sans-serif;font-style:normal;box-shadow:inset 0 0 0 1px #e8b860}
+.ra-orb.pearl>span .gpt-icon,.ra-orb.pearl>span img{width:74%!important;height:74%!important}
+.rt-scico{width:1.35em;height:1.35em;object-fit:contain;vertical-align:-.3em}
+.rt-chip .rt-scico{width:22px;height:22px}
+.ra-nav .rt-scico,.ra-nav .gpt-icon{width:min(7cqw,30px)!important;height:min(7cqw,30px)!important}
+.ra-scales{margin:6px 0 0;text-align:center;font:800 min(3.2cqw,14px)/1.3 Arial,sans-serif;color:#8a4a0a}.ra-scales small{color:#8a7a62;font-weight:600}
+.rt-card .rt-petart,.rt-pick .rt-petart{object-fit:contain}
+.dx-banner{height:min(34cqw,22cqh)!important;background-position:center 30%!important}
+.dx-banner h1{top:38%!important;max-width:70%!important;font-size:min(8.4cqw,5.4cqh)!important}
+.dx-sub{position:absolute;left:5cqw;bottom:6%;margin:0;padding:3px 10px;border-radius:99px;background:#fffaf0e8;color:#6a3a0a;font:800 min(2.9cqw,12.5px)/1.3 Arial,sans-serif;box-shadow:inset 0 0 0 1px #e8c98a}
+.dx-grid{display:grid!important;grid-template-columns:repeat(3,1fr);align-content:start;gap:8px!important}
+html body #stage #main .ra-room button.dx-card{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 4px 0;border-radius:14px;background:#fffdf8;box-shadow:inset 0 0 0 1.5px #ecd3a0,0 3px 10px #8a6a4a26;color:#4a3a2a;overflow:hidden}
+html body #stage #main .ra-room button.dx-card.pet{background:linear-gradient(#fff6e4,#fffdf8);box-shadow:inset 0 0 0 2px #f0b850,0 3px 12px #d08a2a40}
+.dx-name{font:800 min(3cqw,13px)/1.15 Arial,sans-serif;text-align:center;min-height:2.3em;display:flex;align-items:center}
+.dx-ico{position:relative;display:grid;place-items:center;width:min(19cqw,82px);aspect-ratio:1;border-radius:12px;background:radial-gradient(circle at 50% 35%,#fffaf0,#f6deb0);box-shadow:inset 0 0 0 2px #ecc890}
+.dx-card.pet .dx-ico{background:radial-gradient(circle at 50% 40%,#fff8ec,#ffd9a0)}
+.dx-ico img,.dx-ico .gpt-icon{width:84%!important;height:84%!important;object-fit:contain;margin:0!important}
+.dx-ico i{position:absolute;right:4px;bottom:2px;font:900 min(3cqw,12px)/1 Arial,sans-serif;font-style:normal;color:#fff;text-shadow:0 0 3px #4a2a3a,0 1px 2px #4a2a3a}
+.dx-card small{font:700 min(2.5cqw,11px)/1.2 Arial,sans-serif;color:#7a6a52;text-align:center}
+.dx-price{align-self:stretch;display:flex;align-items:center;justify-content:center;gap:4px;margin-top:2px;padding:5px 0;background:linear-gradient(#ffe6a8,#f0b850);color:#5a2a06;font:900 min(3.3cqw,14px)/1 Arial,sans-serif}
+.dx-price.low{background:linear-gradient(#f4ece0,#e6d8c4);color:#9a6a5a}
+.dx-card.out{opacity:.55}
+html body[data-screen=rites] #stage #main .ra-room.dr-room{background:var(--drbg) center top/cover no-repeat,#e8e0f6}
+.dr-title{margin:2px 0 0;text-align:center;font:900 min(8cqw,5cqh)/1 Georgia,serif;font-style:italic;background:linear-gradient(#fffbe8,#ffe0a0 50%,#ff9a5a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #6a3a8a) drop-shadow(0 0 8px #fff)}
+.dr-stage{position:relative;flex:1;min-height:0;container-type:size}
+.dr-sock{position:absolute;width:12.7cqw;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;display:grid;place-items:center}
+.dr-sock.lit{background:radial-gradient(circle,#fff6d0cc,#ffb34766 55%,#0000 72%);box-shadow:0 0 18px #ffc86aaa}
+.dr-sock .gpt-icon,.dr-sock img{width:96%!important;height:96%!important;margin:0!important;object-fit:contain}
+.dr-panel{position:absolute;left:4cqw;right:4cqw;bottom:2cqh;display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:16px;background:#fffaf2ee;box-shadow:inset 0 0 0 1.5px #e8c98a,0 4px 16px #6a4a8a33;color:#4a3a2a}
+.dr-count{margin:0;text-align:center;font:700 min(3.3cqw,14px)/1.3 Arial,sans-serif}.dr-count .gpt-icon{width:20px!important;height:20px!important;margin:0!important;vertical-align:-5px}
+.dr-row{display:flex;align-items:center;gap:10px}.dr-row small{display:block;font:700 min(2.7cqw,11.5px)/1.2 Arial,sans-serif;color:#8a6a8a}.dr-row b{font:800 min(3.4cqw,15px)/1.25 Arial,sans-serif}
+html body #stage #main .ra-room button.dr-target{flex:none;display:grid;place-items:center;width:min(16cqw,68px);aspect-ratio:1;border-radius:12px;background:linear-gradient(#f8d0e8,#d880b8);box-shadow:inset 0 0 0 2px #fff,0 2px 8px #a04a8a44;color:#fff;font:900 30px/1 Arial,sans-serif;padding:0}
+html body #stage #main .ra-room button.dr-target.set{background:radial-gradient(circle at 50% 40%,#fffaf0,#f6deb0)}
+.dr-target img,.dr-target .gpt-icon,.dr-target .rt-ico{width:84%!important;height:84%!important;object-fit:contain;margin:0!important}
+.dr-btns{display:flex;justify-content:center;gap:10px}
+.dr-panel .rt-small{margin:0;text-align:center}
+.city-gacha.cg-pet img{object-fit:contain}
+.ra-nav .bag-ico{width:min(7cqw,30px)!important;height:min(7cqw,30px)!important;margin:0!important;object-fit:contain}
+.ra-orb.pearl .bag-ico{width:70%!important;height:70%!important;object-fit:contain}
+.dr-sock .bag-ico{width:96%!important;height:96%!important;object-fit:contain}
+.dr-count .bag-ico,.rt-steps .bag-ico,.rt-paid .bag-ico,.ra-scales .rt-scico{width:22px!important;height:22px!important;object-fit:contain;vertical-align:-6px;margin:0 2px!important}
+.dx-ico .bag-ico{width:84%!important;height:84%!important;object-fit:contain}
+.den-item-head .rt-scico,.dx-price .rt-scico{width:20px!important;height:20px!important}
+.den-item-head .rt-petart{width:min(22cqw,96px)!important;height:auto!important}
+.rt-pick .bag-ico,.rt-pick .rt-petart{width:70%!important;height:auto!important;aspect-ratio:1;object-fit:contain}
+html body #stage #main .ra-room button.dx-card{height:auto!important;min-height:0!important}
+html body #stage #main .ra-room .dx-card .dx-name{color:#5a3a1a!important;text-shadow:none!important}
+html body #stage #main .ra-room .dx-card small{color:#7a6a52!important;text-shadow:none!important}
+html body #stage #main .ra-room .dr-panel,html body #stage #main .ra-room .dr-panel b{color:#4a3a2a!important;text-shadow:none!important}
+html body #stage #main .ra-room .dr-panel small,html body #stage #main .ra-room .dr-panel .rt-small{color:#8a6a8a!important;text-shadow:none!important}
+.ra-scales small{font-size:.85em!important}
+html body #stage #main .ra-room .ra-nav>button:not(.ra-back) span{font-size:min(2.5cqw,11px);line-height:1.05}
+/* Dragon Resonance: the statue picture is shown down to 58% of its height in a box of that aspect, the sockets are placed in it */
+html body[data-screen=rites] #stage #main .ra-room.dr-room{background:linear-gradient(#cdb8ee,#e9ddf7 45%,#f6efe4)}
+.dr-stage{display:flex;align-items:flex-start;justify-content:center}
+.dr-pic{position:relative;width:min(100cqw,100cqh*1.149);aspect-ratio:1024/891;background:var(--drbg) center top/100% auto no-repeat;border-radius:0 0 18px 18px;container-type:inline-size}
+.dr-pic .dr-sock{width:12.7cqw}
+.dr-panel{position:static!important;flex:none;margin:6px 3cqw 6px}
+html body #stage #main .ra-room .dr-panel p{color:#4a3a2a!important;text-shadow:none!important}
+.dr-count{display:block!important}
+.dr-count .bag-ico{display:inline-block!important}

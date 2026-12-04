@@ -51,5 +51,24 @@ assert.ok(R.valid(u.rites));assert.ok(!R.valid({...u.rites,v:-1}));// Win feed: 
 {const now=R.anchor+5*day,f1=R.feed({},now,20),f2=R.feed({},now,20);assert.equal(JSON.stringify(f1),JSON.stringify(f2));assert.equal(f1.length,20);assert.ok(f1.every(w=>w.ai&&w.t<=now&&R.feedNames.includes(w.name)));
 for(let i=1;i<f1.length;i++)assert.ok(f1[i-1].t>=f1[i].t);
 const me=R.feed({name:'Reina',rites:{log:[{t:now-1,kind:'wings',id:'fashion-wing-28'},{t:now-2,kind:'item',id:'exp1'}]}},now,40);assert.ok(me.some(w=>w.me&&w.kind==='wings'&&R.feedPrize(w)==='Moonwell Seraph Wings'));assert.ok(!me.some(w=>w.me&&w.kind==='item'));
-const c={};for(let n=0;n<5760;n++){const w=R.feedAt(Math.floor(now/R.feedSlot)-n);if(w)c[w.kind]=(c[w.kind]||0)+1}assert.ok(c.orb>c.aura&&c.aura>c.wings&&c.wings>(c.ultra||0));}
+const c={};for(let n=0;n<5760;n++){const w=R.feedAt(Math.floor(now/R.feedSlot)-n);if(w)c[w.kind]=(c[w.kind]||0)+1}const big=(c.wings||0)+(c.pet||0);assert.ok(c.orb>c.aura&&c.aura>big&&big>(c.ultra||0));}
 console.log('PASS Rites vouchers');
+// Dragon Hoard (user photos of the reference's dragon gacha: no wings there): grand prize = the Hoardflame Dragon pet at pull
+// 1,800, no ultra wings, Dragon Pearls drop, 10 Dragon Scales a pull, Accumulative Rewards, Scale Exchange, Resonance.
+{const T1=R.anchor+R.eventDays*day+1000,d={scales:0,owned:['d0']};R.state(d,T1);assert.equal(R.rite(d.rites.ev.period).id,'ember');d.rites.t.ember=1e8;
+ const kinds=new Set();let pearls=0;for(let i=0;i<180;i++)for(const r of R.pull(d,10,rng,T1).results){kinds.add(r.kind);if(r.id==='dragonPearl')pearls++}
+ assert.ok(!kinds.has('wings')&&!kinds.has('ultra'),'no wings in Dragon Hoard');assert.ok(d.owned.includes('d54')&&d.rites.ev.grand,'pet at 1800');assert.ok(pearls>0);
+ assert.equal(d.rites.sc,1800*R.scalesPerPull);assert.equal(d.rites.ev.got.length,8);assert.equal(d.bag.dragonPearl,pearls+1);
+ const t0=d.rites.t.ember;R.state(d,T1);assert.ok(t0>0);
+ // Exchange: limits per rite; the pet again = 50 shards
+ const sc=d.rites.sc;assert.ok(R.scaleBuy(d,1,T1));assert.ok(R.scaleBuy(d,1,T1));assert.equal(R.scaleBuy(d,1,T1),null);assert.equal(d.rites.sc,sc-4000);
+ d.rites.sc+=30000;const pr=R.scaleBuy(d,0,T1);assert.equal(pr.kind,'pet');assert.equal(pr.shards,50);assert.equal(d.petShards.d54,50);
+ // Resonance: seven lit pearls + a chosen blessing
+ d.bag.dragonPearl=9;assert.equal(R.resonate(d,rng,T1),null);assert.equal(R.resLight(d),1);assert.equal(R.resLight(d,true),6);assert.equal(d.rites.dl,7);assert.equal(d.bag.dragonPearl,2);
+ assert.equal(R.resonate(d,rng,T1),null);assert.ok(R.resPick(d,3));const rz=R.resonate(d,rng,T1);assert.equal(rz.id,'chest3');assert.equal(d.rites.dl,0);
+ assert.ok(R.valid(d.rites));assert.ok(!R.valid({...d.rites,dl:8}));assert.ok(!R.valid({...d.rites,ev:{...d.rites.ev,sx:{1:3}}}));
+ // Exchange only while Dragon Hoard runs; the other rites keep their wings
+ const o={scales:0};R.state(o,T0);o.rites.sc=1e5;assert.equal(R.scaleBuy(o,1,T0),null);assert.equal(R.grandOf(R.list[0]).kind,'wings');
+ // legacy Dragonfire Crest owners keep its stats and tiers
+ const l={reinaFashion:{wingSkins:['fashion-wing-29']},rites:{t:{},auras:{},aura:'',orbs:{},dust:0,ev:null,wc:{'fashion-wing-29':2}}};assert.ok(R.valid(l.rites));assert.equal(R.bonus(l).attack,R.wingStats.attack*3);}
+console.log('PASS Rites Dragon Hoard');
