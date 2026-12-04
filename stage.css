@@ -16246,3 +16246,13 @@ html body[data-screen=rites] #stage #modal.den-pop .rt-steps li span small{displ
 html body[data-screen=rites] #stage #modal.den-pop .rt-steps li span small.rt-own{color:#2f7a4a}
 /* Star Rites: a repeat wing card says what the repeat gave */
 #modal .rt-card small.rt-dup{display:block;margin-top:2px;font-size:10px;line-height:1.25;color:#2f7a4a;font-weight:700}
+/* Star Rites prize card: stars and "next star" like a Morphing card */
+#modal .ri-stars{display:flex;gap:3px;justify-content:center;margin:0 0 6px}
+#modal .ri-stars i{font-style:normal;font-size:20px;line-height:1;color:#d6cbb4;text-shadow:0 1px 0 #fff}
+#modal .ri-stars i.on{color:#f5b21e;text-shadow:0 0 6px #ffd76a,0 1px 0 #8a5a0a}
+#modal .ri-body .ri-st{display:grid;grid-template-columns:1fr auto 70px;gap:8px;align-items:center;margin:1px 0;padding:2px 6px;border-radius:6px;background:#f6eedd}
+#modal .ri-body .ri-st b{font-weight:800;color:#3a3020}#modal .ri-body .ri-st span{color:#5a4a30}
+#modal .ri-body .ri-st em.ri-up{color:#2f8a3a;font-weight:900;text-align:right}
+#modal .ri-body .ri-rule{color:#7a4a12!important;font-size:13px}
+#modal .ri-body h4 small{float:right;color:#2f8a3a;font-size:12px}
+#modal .rt-coll .rt-pick button.locked{opacity:.75}
