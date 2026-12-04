@@ -1517,7 +1517,7 @@ function companionIcon(key,id){
  if(key==='footprint')return artPath('comp-step-'+id);
  return artPath('comp-icon-'+key+'-'+id);
 }
-function companionChoices(key){return key==='mount'?mounts.map(m=>({id:m.id,name:m.name,cost:m.cost})):WonderGear.companionSkins[key]||[];}
+function companionChoices(key){return key==='mount'?mounts.map(m=>({id:m.id,name:m.name,cost:m.cost,rite:m.rite})):WonderGear.companionSkins[key]||[];}
 function companionOwns(key,id){return key==='mount'?ownsMount(id):WonderGear.ownsCompanionSkin(S,key,id);}
 function companionWorn(key){return key==='mount'?(currentMount()?.id||''):(()=>{const v=WonderGear.companionState(S,key);return v.equipped?WonderGear.companionSkin(S,key).id:''})();}
 function companionPicked(key){
@@ -1538,9 +1538,11 @@ function companionAction(action,arg){
  }else if(action==='use'){
   const pick=companionPicked(key);
   if(key==='mount'){
+   if(riteMountNote(mounts.find(m=>m.id===pick.id)))return;
    if(!ownsMount(pick.id)){if(S.gold<pick.cost){toast('Not enough gold');return}S.gold-=pick.cost;S.mountsOwned=[...new Set([...(S.mountsOwned||[]),pick.id])];}
    S.mountPick=pick.id;S.mountId=pick.id;delete S.ridingSilverTabby;
-  }else if(!r.useCompanionSkin(S,key,pick.id)){toast('Not enough gold');return}
+  }else if(pick.rite&&!companionOwns(key,pick.id)){toast(pick.rite+' exclusive · win it in Star Rites');return}
+  else if(!r.useCompanionSkin(S,key,pick.id)){toast('Not enough gold');return}
  }else if(action==='remove'){
   if(key==='mount'){S.mountId='';delete S.ridingSilverTabby}
   else (S.companions??={})[key]={...v,equipped:false};
@@ -1574,13 +1576,13 @@ function cityCompanion(){
  const statRows=Object.entries(t.growth).map(([k,n])=>'<div><b>'+labels[k]+'</b><span>'+fmtCompanion(n*points)+'</span><em>↑ '+fmtCompanion(n*(tier?5:1))+'</em></div>').join('');
  const nav=Object.entries(r.companionTypes).map(([k,x])=>'<button aria-pressed="'+(k===key)+'" onclick="companionTab(\''+k+'\')"><img src="'+companionIcon(k,k==='mount'?chosenMount().id:r.companionSkin(S,k).id)+'" alt=""><span>'+x.name+'</span></button>').join('');
  const upgrade='<small>'+(tier?'Tier '+v.tier+' · needs Lv. '+v.tier*5:'Lv. '+v.level+' / 100')+'</small><progress value="'+(tier?Math.min(v.level,v.tier*5):v.level)+'" max="'+(tier?v.tier*5:100)+'"></progress><button class="spirit-gold" onclick="companionAction(\''+(tier?'tier':'upgrade')+'\')" '+(balance<price||matHave<matNeed||(tier?v.tier>=10||v.level<v.tier*5:v.level>=100)?'disabled':'')+'>'+(tier?'Tier up':'Upgrade')+'</button><small>'+fmt(price)+(tier?' shards':' gold')+(matNeed?' + <span class="comp-mat'+(matHave<matNeed?' low':'')+'">'+bagIcon(matId)+matHave+'/'+matNeed+'</span>':'')+(matHave<matNeed?' <a class="comp-matgo" onclick="playSection=0;matPick=\''+(key==='footprint'?'footprint':key)+'\';go(\'cityGameplay\')">Get more</a>':'')+'</small>';
- const use='<strong>'+esc(pick.name)+'</strong><small>'+(owned?(inUse?'In use':'Owned'):fmt(pick.cost)+' gold')+'</small>'+(inUse?'<button onclick="companionAction(\'remove\')">'+(key==='mount'?'Dismount':'Take off')+'</button>':'<button class="spirit-gold" onclick="companionAction(\'use\')" '+(!owned&&S.gold<pick.cost?'disabled':'')+'>'+(owned?(key==='mount'?'Ride':'Use'):'Buy &amp; '+(key==='mount'?'ride':'use'))+'</button>');
+ const use='<strong>'+esc(pick.name)+'</strong><small>'+(owned?(inUse?'In use':'Owned'):pick.rite?pick.rite+' exclusive':fmt(pick.cost)+' gold')+'</small>'+(inUse?'<button onclick="companionAction(\'remove\')">'+(key==='mount'?'Dismount':'Take off')+'</button>':(!owned&&pick.rite?'<button class="spirit-gold" onclick="go(\'rites\')">Star Rites</button>':'<button class="spirit-gold" onclick="companionAction(\'use\')" '+(!owned&&S.gold<pick.cost?'disabled':'')+'>'+(owned?(key==='mount'?'Ride':'Use'):'Buy &amp; '+(key==='mount'?'ride':'use'))+'</button>'));
  const look=registeredLook(),weapon=S.atelier?.weapon||((S.reinaFashion?.equipped&4)?12:13);
  const preview=key==='mount'?'<img class="comp-figure" src="'+mountedLookPath(pick.id)+'" alt="Reina riding '+esc(pick.name)+'">'
   :key==='elf'?'<img class="comp-figure comp-float" src="'+companionIcon(key,pick.id)+'" alt="'+esc(pick.name)+'">'
   :key==='footprint'?'<img class="comp-figure" src="'+registeredLookPath(look.dress,look.hair,weapon,'','')+'" alt="Reina">'+stepTrack(pick.id,'room-steps')
   :'<img class="comp-figure" src="'+registeredLookPath(look.dress,look.hair,weapon,'',wardrobeExtrasTag({[key]:pick.id}))+'" alt="Reina with '+esc(pick.name)+'">';
- const cards=list.map(x=>'<button class="comp-card" aria-pressed="'+(x.id===pick.id)+'" onclick="pickCompanion(\''+x.id+'\')"><img src="'+companionIcon(key,x.id)+'" alt="" loading="lazy"><span>'+esc(x.name)+'</span>'+(worn===x.id?'<em>In use</em>':companionOwns(key,x.id)?'':'<em class="price">'+fmt(x.cost)+'</em>')+'</button>').join('');
+ const cards=list.map(x=>'<button class="comp-card" aria-pressed="'+(x.id===pick.id)+'" onclick="pickCompanion(\''+x.id+'\')"><img src="'+companionIcon(key,x.id)+'" alt="" loading="lazy"><span>'+esc(x.name)+'</span>'+(worn===x.id?'<em>In use</em>':companionOwns(key,x.id)?'':'<em class="price">'+(x.rite?'Star Rites':fmt(x.cost))+'</em>')+'</button>').join('');
  const previous=document.querySelector?.('.comp-cards'),scroll=previous?.dataset?.key===key?previous.scrollLeft:0;
  $('#main').innerHTML='<section class="comp-room"><div class="comp-top"><strong>'+t.name+' · Lv.'+v.level+'</strong>'+[['gold',S.gold],['wishes',S.tickets],['crystals',S.scales]].map(([i,n])=>'<span>'+uiIcon(i)+fmt(n)+'</span>').join('')+'</div>'
   +'<div class="comp-stage"><h2>'+esc(pick.name)+'</h2>'+preview+'</div>'

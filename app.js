@@ -162,9 +162,13 @@ function renderHeroReadout(st){const fr=S.supreme?.frame&&(WonderGear.supremeByI
 // `base` is the mount under the bald rider (scripts/build-mounted.py); the Silver Tabby is free.
 const mounts = [
   {id:'silver-tabby', name:'Silver Tabby', rarity:'Common', icon:'mount-icon-silver-tabby', rider:'reina-silver-tabby', base:'fit-control-mount-base', cost:0},
+  // Dragon Hoard mounts (Star Rites hoardSkins): never sold for gold, owned when the rite adds them to S.mountsOwned.
+  ...[['hoard-wyrm','Goldhoard Wyrm','UR'],['ember-salamander','Cinder Salamander','SSR']].map(([id,name,rarity])=>({id,name,rarity,icon:'mount-icon-'+id,base:'fit-control-ride-'+id,cost:Infinity,rite:'Dragon Hoard'})),
   ...[["moon-unicorn", "Moonlight Unicorn"], ["emerald-stag", "Emerald Stag"], ["ember-fox", "Ember Fox"], ["azure-drake", "Azure Drake"], ["golden-gryphon", "Golden Gryphon"], ["frost-wolf", "Frost Wolf"], ["rose-pegasus", "Rose Pegasus"], ["star-kirin", "Starlight Kirin"], ["amethyst-panther", "Amethyst Panther"], ["sunfire-lion", "Sunfire Lion"], ["cloud-ram", "Cloud Ram"], ["tide-turtle", "Tide Turtle"], ["thunder-tiger", "Thunder Tiger"], ["snow-owl", "Snowfeather Owl"], ["rainbow-phoenix", "Rainbow Phoenix"], ["midnight-steed", "Midnight Steed"], ["honey-bear", "Honey Bear"], ["lotus-koi", "Lotus Koi"], ["moon-rabbit", "Moon Rabbit"], ["bamboo-panda", "Bamboo Panda"]].map(([id,name])=>({id,name,rarity:'Rare',icon:'mount-icon-'+id,base:'fit-control-ride-'+id,cost:1500}))
 ];
 function ownsMount(id){return id==='silver-tabby'||Boolean(S.mountsOwned?.includes(id));}
+// A Star Rites mount she does not own yet: say where it comes from instead of a price (true = handled).
+function riteMountNote(m){if(!m?.rite||ownsMount(m.id))return false;toast(m.rite+' exclusive · win it in Star Rites');return true;}
 function currentMount(){
   reconcileLeaflightMount();
   const id = S.mountId === undefined && S.ridingSilverTabby ? 'silver-tabby' : S.mountId;
@@ -250,7 +254,7 @@ function fashionCardMeta(click){
   if((m=click.match(/previewRegisteredHair\((\d+)\)/))){const n=+m[1];return {r:n>=12?'ssr':'sr',own:n<=1||styleOwned(styleSets.Hair,n),worn:registeredLook().hair===n}}
   if((m=click.match(/previewRegisteredEquipment\('Weapons',(-?\d+)\)/))){const n=+m[1],th=WonderGear.themeOfBow(n);return {r:th?th.rar:n>=14?'ssr':'sr',own:styleOwned(styleSets.Weapons,n),worn:wornStyle(styleSets.Weapons)===n}}
   if((m=click.match(/previewRegisteredEquipment\('Wings','([^']*)'\)/))){const id=m[1],n=+(id.match(/(\d+)$/)||[0,0])[1];return {r:!id?'sr':/^fashion-wing-/.test(id)?(n>=21?'ur':n>=11?'ssr':'sr'):'sr',own:!premiumLocked(id)&&wingSkinPrice(id)===0,worn:(S.reinaFashion?.wingSkin||'')===id}}
-  if((m=click.match(/mountPreview='([^']+)'/))){const id=m[1];return {r:id==='silver-tabby'?'sr':'ssr',own:ownsMount(id),worn:(currentMount()?.id||'')===id}}
+  if((m=click.match(/mountPreview='([^']+)'/))){const id=m[1];const mr=mounts.find(x=>x.id===id)?.rarity;return {r:id==='silver-tabby'?'sr':mr==='UR'?'ur':'ssr',own:ownsMount(id),worn:(currentMount()?.id||'')===id}}
   return {r:'sr',own:true,worn:false};
 }
 // Garment cards in the Fashion room: Reina in the dress, head to thighs, from one atlas (scripts/build-fashion-cards.py,
@@ -339,7 +343,7 @@ function apparelRecords(){
  const here=document.querySelector('#modal [data-ap-here]'),list=document.querySelector('#modal .ap-list');if(here&&list)list.scrollTop=Math.max(0,here.offsetTop-list.offsetTop-8);
 }
 function apparelActivate(n){if(!Apparel.activate(S,n))return toast('Not enough fashion stars');save();render();apparelRecords();toast('Apparel Record T'+n+' activated')}
-function fashionShowcase({portrait,alt,title,bonus,owned,price,equipped,action,cards,extra='',stage='',panel='',alt2=''}){
+function fashionShowcase({portrait,alt,title,bonus,owned,price,equipped,action,cards,extra='',stage='',panel='',alt2='',excl=''}){
   const category=fashionCategory;
   const tabs=['Dresses','Hair','Weapons','Wings','Mounts'].map(tab=>`<button aria-pressed="${tab===category}" onclick="changeFashionTab('${tab}')">${tab}</button>`).join('');
   const current=stats();
@@ -364,19 +368,19 @@ function fashionShowcase({portrait,alt,title,bonus,owned,price,equipped,action,c
      const lab=k=>k==='penetration'?'ARP':g.percentKeys.has(k)?'Fashion '+(g.labels[k]||k).replace(' Bonus',''):(g.labels[k]||k),val=(k,x)=>g.percentKeys.has(k)?x+'%':fmt(x);
      apRows=Object.keys(now).map(k=>`<div><span>${lab(k)} <b>${val(k,now[k])}</b></span>${ai.own&&!max?`<em class="up">▲ ${val(k,Math.round((next[k]-now[k])*100)/100)}</em>`:''}</div>`).join('');
      if(ai.own){apNote=' · T'+tier;apBtn=max?`<button class="fx-btn alt ap-up" disabled>${denPlain}Max tier T${tier}</button>`:`<button class="fx-btn alt ap-up" ${Apparel.why(S,ak)?'disabled':''} onclick="apparelUp('${ak}')">${denPlain}Tier-up · ${fmt(Apparel.cost(ai,tier))} gold</button>`}}
-    const btn=equipped?'Equipped':owned?'Equip':PREMIUM_LOOKS.has(String(action.match(/'([^']+)'/)?.[1]||''))?'Exclusive':'Buy';
+    const btn=equipped?'Equipped':owned?'Equip':excl?'Exclusive':PREMIUM_LOOKS.has(String(action.match(/'([^']+)'/)?.[1]||''))?'Exclusive':'Buy';
     return `<section class="fashion-showcase fx-room" data-category="${category}">
     <div class="fx-top"><button data-back aria-label="Back" onclick="go('home')">‹</button><strong>Fashion</strong><span class="fx-wallet">${uiIcon('gold')}<b>${fmt(S.gold)}</b></span><span class="fx-wallet">${uiIcon('crystals')}<b>${fmt(S.scales||0)}</b></span></div>
     <div class="fx-stage">${stage||`<div class="fashion-stage"><div class="fashion-model"><img src="${portrait}" alt="${alt}"></div>${themeChips(pickTheme)}</div>`}<span class="fx-cp">⚔ ${fmt(current.power)}</span>
       <button class="fx-round l" onclick="apparelRecords()">${denPlain}<i>📜</i><small>Apparel Records</small>${Apparel.due(S)?'<i class="ap-dot"></i>':''}</button><button class="fx-round r" onclick="go('eliteSale')">${denPlain}<i>✧</i><small>Elite Sale</small></button></div>
-    <div class="fx-panel">${panel||`<div class="fx-stats${ai?' ap-stats':''}">${ai?apRows:statRows}</div><div class="fx-pick"><span class="fx-ptile r-${meta}">${artHtml||(art?`<img src="${art}" alt="">`:'')}</span><b>${title}</b><small>${bonus?bonus+' · ':''}${owned?'Owned'+apNote:fmt(price)+' gold'}</small><button class="fx-btn" ${equipped||(!owned&&S.gold<price)?'disabled':''} onclick="${action}">${denPlain}${btn}</button>${alt2}${apBtn}</div>`}</div>
+    <div class="fx-panel">${panel||`<div class="fx-stats${ai?' ap-stats':''}">${ai?apRows:statRows}</div><div class="fx-pick"><span class="fx-ptile r-${meta}">${artHtml||(art?`<img src="${art}" alt="">`:'')}</span><b>${title}</b><small>${bonus?bonus+' · ':''}${owned?'Owned'+apNote:excl||fmt(price)+' gold'}</small><button class="fx-btn" ${equipped||(!owned&&!excl&&S.gold<price)?'disabled':''} onclick="${action}">${denPlain}${btn}</button>${alt2}${apBtn}</div>`}</div>
     <div class="fx-tabs" role="group" aria-label="Fashion categories">${FX_TABS.map(([id,label,ic])=>`<button aria-pressed="${id===category}" onclick="changeFashionTab('${id}')">${denPlain}${ic?`<img src="${artPath(ic)}" alt="">`:`<i class="fx-tabico">${id==='Avatar'?'◯':'💬'}</i>`}<span>${label}</span></button>`).join('')}</div>
     <div class="fashion-cards fx-grid">${cards}</div>${extra}
     <div class="fx-nav"><button aria-current="page">${denPlain}<b>👗</b><span>Fashion</span></button><button onclick="go('citySupreme')">${denPlain}<b>👑</b><span>Supreme Set</span></button><button class="fx-relics" onclick="relicsOpen('fashion')">${denPlain}<b>🔮</b><span>Relics</span>${typeof Relics!=='undefined'&&Relics.due(S)?'<i class="fx-dot"></i>':''}</button><button onclick="go('eliteSale')">${denPlain}<b>💎</b><span>Elite Sale</span></button></div></section>`;
   }
   return `<section class="fashion-showcase" data-category="${category}">
     ${stage||`<div class="fashion-stage"><div class="fashion-model"><img src="${portrait}" alt="${alt}"></div><span class="fashion-power">${uiIcon('power')} ${fmt(current.power)}</span></div>`}
-    <div class="fashion-detail"><div class="fashion-values">${rows}</div><div class="fashion-selection"><h2>${title}</h2><small>${bonus?bonus+' · ':''}${owned?'Owned':fmt(price)+' gold'}</small><button class="primary" ${equipped||(!owned&&S.gold<price)?'disabled':''} onclick="${action}">${equipped?'Equipped':owned?'Equip':'Buy &amp; equip'}</button></div></div>
+    <div class="fashion-detail"><div class="fashion-values">${rows}</div><div class="fashion-selection"><h2>${title}</h2><small>${bonus?bonus+' · ':''}${owned?'Owned':excl||fmt(price)+' gold'}</small><button class="primary" ${equipped||(!owned&&!excl&&S.gold<price)?'disabled':''} onclick="${action}">${equipped?'Equipped':owned?'Equip':'Buy &amp; equip'}</button></div></div>
     ${screen==='fashion'?'<button class="leaflight-set" onclick="wearLeaflightSet()">Wear Leaflight set</button><button class="leaflight-set supreme-link" onclick="go(\'citySupreme\')">Supreme Set</button>':''}<div class="fashion-picker">${screen==='fashion'?`<div class="fashion-tabs" role="group" aria-label="Fashion categories">${tabs}</div>`:''}<div class="fashion-cards">${cards}</div></div>${extra}</section>`;
 }
 function fittingRoom(){return registeredFashionRoom();}
@@ -451,11 +455,12 @@ function mountFittingRoom(){
   const cards=mounts.map(m=>fashionCard(m.name,artPath(m.icon),m.id===selected.id,`mountPreview='${m.id}';reinaAtelier()`)).join('');
   const portrait=mountedLookPath(selected.id);
   const stage=`<div class="fashion-stage mount-gallery"><h2>${selected.name}</h2><div class="fashion-model"><img src="${portrait}" alt="Reina riding ${selected.name}"></div></div>`;
-  return fashionShowcase({portrait,alt:'Reina',title:selected.name,bonus:'',owned,price:selected.cost,equipped:riding,action:'rideFashionMount()',stage,cards});
+  return fashionShowcase({portrait,alt:'Reina',title:selected.name,bonus:'',owned,price:selected.cost,equipped:riding,action:'rideFashionMount()',stage,cards,excl:selected.rite?selected.rite+' exclusive':''});
 }
 function rideFashionMount(){
   if(screen!=='fashion'||fashionCategory!=='Mounts')return;
   const mount=mounts.find(m=>m.id===mountPreview);if(!mount)return;
+  if(riteMountNote(mount))return;
   if(!ownsMount(mount.id)){if(S.gold<mount.cost){toast('Not enough gold');return}S.gold-=mount.cost;S.mountsOwned=[...new Set([...(S.mountsOwned||[]),mount.id])];}
   S.mountPick=mount.id;S.mountId=mount.id;delete S.ridingSilverTabby;
   save();reinaAtelier();toast('Riding '+mount.name);
