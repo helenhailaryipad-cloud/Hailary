@@ -78,6 +78,16 @@ const Rites = {
     return { prisms: p.prisms, tickets: p.tickets, pet: p.pet, rite, grace };
   },
   dust: { ultra: 1000, wings: 300, aura: 100, orb: 20, pull: 40, orbBuy: 300 },
+  // A repeat of wings she owns (user: "wings dropped 2-3 times and that gives almost nothing") raises THAT wing in Wing
+  // Ascension at once: +lv levels (free) and Starlight Quills for its stars; levels past the cap become Wing Plumes.
+  dup: { wings: { lv: 10, quill: 10 }, ultra: { lv: 15, quill: 22 }, plumePerLv: 6 },
+  dupWing(s, r, d) {
+    const W = globalThis.WingUp, max = W ? W.maxLv : 50; s.wingup ??= { lv: {}, st: {} }; s.wingup.lv ??= {}; s.wingup.st ??= {};
+    const cur = s.wingup.lv[r.id] || 0, up = Math.min(d.lv, max - cur), plume = (d.lv - up) * this.dup.plumePerLv;
+    if (up > 0) s.wingup.lv[r.id] = cur + up;
+    s.bag ??= {}; s.bag.wingQuill = (s.bag.wingQuill || 0) + d.quill; if (plume) s.bag.wingPlume = (s.bag.wingPlume || 0) + plume;
+    r.dup = { lv: up, to: cur + up, quill: d.quill, plume };
+  },
   welcome: 1000,
   // Altar tiers (user photos of the reference's gacha: three reward rows, each pays "a selection reward" every N pulls of
   // the event; every item has its own limit per event, shown as left / limit). Items: [kind, id, n, limit].
@@ -144,10 +154,10 @@ const Rites = {
   give(s, v, r) {
     if (r.kind === 'ultra') {
       s.reinaFashion ??= { owned: 0, equipped: 0 }; const own = s.reinaFashion.wingSkins || [];
-      if (own.includes(r.id)) { v.dust += this.dust.ultra; r.dust = this.dust.ultra; } else s.reinaFashion.wingSkins = [...own, r.id];
+      if (own.includes(r.id)) { v.dust += this.dust.ultra; r.dust = this.dust.ultra; this.dupWing(s, r, this.dup.ultra); } else s.reinaFashion.wingSkins = [...own, r.id];
     } else if (r.kind === 'wings') {
       s.reinaFashion ??= { owned: 0, equipped: 0 }; const own = s.reinaFashion.wingSkins || [];
-      if (own.includes(r.id)) { v.dust += this.dust.wings; r.dust = this.dust.wings; }
+      if (own.includes(r.id)) { v.dust += this.dust.wings; r.dust = this.dust.wings; this.dupWing(s, r, this.dup.wings); }
       else s.reinaFashion.wingSkins = [...own, r.id];
     } else if (r.kind === 'aura') {
       const c = v.auras[r.id] || 0; if (c >= this.auraTiers) { v.dust += this.dust.aura; r.dust = this.dust.aura; } else v.auras[r.id] = c + 1;
@@ -443,7 +453,7 @@ function riteExchange(n, count) { $('#modal').close(); if (!Rites.exchange(S, n)
 function riteCard(r, i) {
   const art = r.kind === 'wings' ? `<img src="${artPath(Rites.list.find(x => x.wings === r.id).wings)}" alt="">` : r.kind === 'aura' ? `<img src="${artPath('comp-rites-aura-' + r.id)}" alt="">` : r.kind === 'orb' ? riteOrbIcon(r.id) : (typeof bagIcon === 'function' ? bagIcon(r.id) : '');
   const name = r.kind === 'item' ? (WonderGear.bagItems.find(b => b.id === r.id)?.name || r.id) : r.kind === 'wings' ? r.name + ' Wings' : r.name;
-  return `<div class="rt-card r-${r.rarity}" style="--d:${.12 + i * .11}s"><span class="rt-cart">${art}</span><b>${name}</b><small>${RITE_RAR[r.rarity]}${r.dust ? ' · +' + r.dust + ' dust' : ''}</small></div>`;
+  return `<div class="rt-card r-${r.rarity}" style="--d:${.12 + i * .11}s"><span class="rt-cart">${art}</span><b>${name}</b><small>${RITE_RAR[r.rarity]}${r.dust ? ' · +' + r.dust + ' dust' : ''}</small>${r.dup ? `<small class="rt-dup">Repeat: ${r.dup.lv ? 'wing Lv.' + r.dup.to + ' (+' + r.dup.lv + ')' : 'max level'} · +${r.dup.quill} Quills${r.dup.plume ? ' · +' + r.dup.plume + ' Plumes' : ''}</small>` : ''}</div>`;
 }
 function riteShow(res) {
   if (typeof bagArtVars === 'function') bagArtVars();
@@ -488,7 +498,7 @@ function riteMore() {
    <div class="rt-packs">${Rites.packs.map((p, i) => `<button ${v.ev.packs.includes(i) ? 'disabled' : ''} onclick="riteBuyPack(${i})">${denPlain}${riteTicket(rite)}<b>${fmt(Rites.packTickets)}</b><small>${v.ev.packs.includes(i) ? 'Bought' : uiIcon('crystals') + p}</small>${p < Rites.packTickets ? `<em>-${Math.round((1 - p / Rites.packTickets) * 100)}%</em>` : ''}</button>`).join('')}</div>
    <div class="rt-vbar">${riteVoucherIcon()}<span><b>${fmt(Rites.vouchers(S))} Starlit Vouchers</b><small>Universal: swap 1:1 for ${rite.ticket}s</small></span><button ${Rites.vouchers(S) ? '' : 'disabled'} onclick="riteRedeem()">${denPlain}Swap all</button></div>
    <div class="rt-row"><button onclick="riteExchangeOnly(${Rites.cost})">${denPlain}${uiIcon('crystals')}${Rites.cost} → ${riteTicket(rite)}${Rites.cost}</button><button onclick="riteExchangeOnly(${Rites.cost * 10})">${denPlain}${uiIcon('crystals')}${Rites.cost * 10} → ${riteTicket(rite)}${Rites.cost * 10}</button></div>
-   <h3>Dust Shop · ${riteIcon(15)} ${fmt(v.dust)} stardust</h3><p class="rt-small">Repeats turn into stardust: wings ${Rites.dust.wings}, a full aura ${Rites.dust.aura}, an orb ${Rites.dust.orb}.</p>
+   <h3>Dust Shop · ${riteIcon(15)} ${fmt(v.dust)} stardust</h3><p class="rt-small">Repeats turn into stardust: wings ${Rites.dust.wings} (and +${Rites.dup.wings.lv} levels and ${Rites.dup.wings.quill} Starlight Quills for that wing), a full aura ${Rites.dust.aura}, an orb ${Rites.dust.orb}.</p>
    <div class="rt-row"><button ${v.dust < Rites.dust.pull ? 'disabled' : ''} onclick="riteDust('pull')">${denPlain}${riteIcon(15)}${Rites.dust.pull} → ${riteTicket(rite)}${Rites.cost}</button><button ${v.dust < Rites.dust.orbBuy ? 'disabled' : ''} onclick="riteDustOrb()">${denPlain}${riteIcon(15)}${Rites.dust.orbBuy} → an orb you choose</button></div></div>`);
 }
 function riteVoucherIcon(cls = '') { return `<img class="rt-vico ${cls}" src="${artPath('comp-rites-voucher')}" alt="Starlit Voucher">`; }
@@ -529,7 +539,7 @@ function riteRules() {
    <li>Luck rises with every pull: a full luck bar turns the next small prize into a Wish Orb.</li>
    <li>The rite's exclusive wings are certain only at pull ${fmt(Rites.grandAt)} of the rite; its aura and the ultra prize are never guaranteed.</li>
    <li>Pull goals on the Wishwell give tickets of the next rite (15, 30, 60, 135 and 240 pulls). Only Dragon Hoard returns some of its own tickets; Starfall Vault lets you choose a prize at 360, 720 and 800 pulls; Celestial Bloom pays prisms on its Petal Path.</li>
-   <li>Auras and orbs give stats for good. Repeats become stardust for the Dust Shop.</li>
+   <li>Auras and orbs give stats for good. Repeats become stardust for the Dust Shop; repeat wings also raise that wing: +${Rites.dup.wings.lv} Ascension levels and ${Rites.dup.wings.quill} Starlight Quills (golden wings +${Rites.dup.ultra.lv} and ${Rites.dup.ultra.quill}).</li>
    <li>Tickets come from the free pull, rewards, the Rite Shop (prisms) and the welcome gift.</li></ol></div>`);
 }
 

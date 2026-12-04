@@ -853,6 +853,10 @@ that said "GodGacha" (a reference name) is now "Star Rites".
   Rose Shard Bundle, Sealed Rune Casket (red Titan stones only here), Seeker's Compass; Dragon Hoard = Relic Chest, Ascension
   Shard, Evolution Ore; Starfall Vault = Rose Shard Bundle, Starlight Quill, Divine Spark; Celestial Bloom = Spirit Ember,
   Mythic Plume, Pet Treat. Shown in Rates ("This rite adds") and Rotation (green "Rare:" line). Values in `Rites.values`.
+- Repeat wings (2026-12-04, user: "wings dropped 2-3 times for both heroes, that gives almost nothing"): besides the
+  stardust, a repeat of owned rite wings raises THAT wing in Wing Ascension (`Rites.dup`, `dupWing`): +10 levels free and
+  10 Starlight Quills (golden ultra wings +15 and 22); levels past Lv. 50 become 6 Wing Plumes each; the card says
+  "Repeat: wing Lv.N (+10) · +10 Quills".
 - Light look (2026-12-02, CSS "Star Rites, light look"): hall painting, prize bubbles and painted pull buttons kept; the tier
   rows, Luck row, lower area and bottom nav are ivory / lilac; every page and pop-up (Collection, Rewards, Rotation, Record,
   tier pick, `riteInfo`, the Congratulations result) is a light card. The Secret Shop was already light.
