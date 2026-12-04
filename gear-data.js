@@ -181,7 +181,9 @@ const familiarGroups=[
  ['Rare','#7cbfee',3,135,'Coaljaw|Frostglass|Thorncoil|Stormimp|Lavacrest|Runewing|Copperjaw|Moonshade|Venomfrill|Comettail'],
  ['Epic','#bd9be5',5,195,'Crescentwing|Quartz Hydra|Riftclaw|Bloomwing|Tideglass|Cinder Crown|Hourglass Wisp|Lanternjaw|Glyphwing|Mirrorwyrm'],
  ['Super Rare','#f3bf70',8,285,'Eclipse Halo|Nebula Leviathan|Pearl Seraph|Inferno Mask|Emerald Void|Amethyst Hydra|Mooncoil|Obsidian Flare|Aurora Ribbon|Starborn'],
- ['Fairies','#c5aced',3,145,'Bluebell|Firefly Pixie|Dreamveil|Bubblewing|Leafmask|Wishstar|Frost Sylph|Lunamoth|Rosewing|Prism Fae']
+ ['Fairies','#c5aced',3,145,'Bluebell|Firefly Pixie|Dreamveil|Bubblewing|Leafmask|Wishstar|Frost Sylph|Lunamoth|Rosewing|Prism Fae'],
+ // Legendary: only from Star Rites (Dragon Hoard's grand prize, user photos of the reference's dragon gacha), never summoned
+ ['Legendary','#ffb347',10,380,'Hoardflame Dragon']
 ];
 const familiars=familiarGroups.flatMap(([family,color,start,base,names],group)=>names.split('|').map((name,i)=>{
  const index=4+group*10+i,id='d'+index;
@@ -665,6 +667,7 @@ const bagItems=[
  {id:'wingPlume',name:'Wing Plume',kind:'Wing Material',rarity:'p',mat:true,art:true,wing:true,text:'Raises a pair of owned wings one level in Wing Ascension (Fashion, Wings, Ascend). Skyplume Spire (Gameplay, Material) gives them.'},
  {id:'wingQuill',name:'Starlight Quill',kind:'Wing Material',rarity:'r',mat:true,art:true,wing:true,text:'Lights a star of a pair of owned wings in Wing Ascension (at Lv. 10, 20, 30, 40 and 50). A rarer find in Skyplume Spire.'},
  // Relics (2026-12-02, src/relics.js): dust unlocks and stars relics; a Relic Chest holds dust and sometimes a relic copy.
+ {id:'dragonPearl',name:'Dragon Pearl',kind:'Dragon Pearl',rarity:'r',mat:true,art:true,rite:true,text:'Light seven Dragon Pearls on the stone dragon (Star Rites, Dragon Hoard, Resonance) and choose the blessing you want. Dragon Hoard pulls sometimes drop one; 300 pulls of the rite give one; the Dragon Scale Exchange sells two a rite. Kept after the rite.'},
  {id:'relicDust',name:'Relic Dust',kind:'Relic Material',rarity:'o',mat:true,art:true,relic:true,text:'Unlocks a relic and lights its stars in the Relics room (Fashion, Relics). Every dungeon guardian brings 2; Shadow Hunt caches, the Honor Shop and the Contest Shop have more.'},
  {id:'relicChest',name:'Relic Chest',kind:'Chest',rarity:'r',art:true,relic:true,text:'Holds 15 Relic Dust and a 20% chance at a copy of a random relic: a new relic is unlocked, an owned one lights a star.',give:{item:{relicDust:15},relic:true}},
  // Ancient Titans (2026-12-02, src/titans.js): a key for the Tomb Chamber, a casket with one rune stone, the summon-slot card.
