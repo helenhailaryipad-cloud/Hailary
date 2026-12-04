@@ -409,15 +409,20 @@ function showRites() {
 // Prize card (user photos: tap a prize on the altar for a big picture, its CP and Activation Stats).
 const RITE_STAT = { attack: 'ATK', health: 'HP', penetration: 'ARP', defense: 'DEF', attackPercent: 'ATK%', healthPercent: 'HP Bonus', defensePercent: 'DEF Bonus' };
 function riteCP(st) { return Math.round((st.attack || 0) * 5 + (st.defense || 0) * 4 + (st.health || 0) / 3 + (st.penetration || 0) * 3 + ((st.attackPercent || 0) + (st.healthPercent || 0) + (st.defensePercent || 0)) * 400); }
-function riteInfo(kind) {
-  const rite = Rites.rite(Rites.period()), own = S.reinaFashion?.wingSkins || [];
-  const it = kind === 'ultra' ? { art: `<img src="${artPath(Rites.ultra.id)}" alt="">`, name: Rites.ultra.name, type: 'Wings Skin · Ultra', stats: Rites.ultra.stats, note: `Every pull of every rite has a ${Rites.pct(Rites.odds.ultra)} chance. No pity, never sold. Every repeat is a tier (up to T${Rites.ultraTiers}) that adds these stats again.`, owned: own.includes(Rites.ultra.id) }
-    : kind === 'wings' ? { art: riteWingArt(rite, ''), name: rite.wingName + ' Wings', type: 'Wings Skin · Legendary', stats: Rites.wingStats, note: `Exclusive to ${rite.name}. ${Rites.pct(Rites.odds.wings)} a pull, certain only at pull ${fmt(Rites.grandAt)} of this rite. Every repeat is a tier (up to T${Rites.wingTiers}) that adds these stats again.`, owned: own.includes(rite.wings) }
-    : { art: riteAuraArt(rite.id, ''), name: Rites.auras[rite.id], type: 'Aura · Mythic', stats: Rites.auraStats, note: `${Rites.pct(Rites.odds.aura)} a pull. Every copy is a tier (up to T${Rites.auraTiers}) that adds these stats again.`, owned: Rites.auraTier(S, rite.id) > 0 };
-  const st = it.stats ? Object.entries(it.stats).map(([k, n]) => `<p class="${/Percent/.test(k) ? 'pct' : ''}">${/Percent/.test(k) ? '★ ' : ''}${RITE_STAT[k] || k} +${/Percent/.test(k) ? n.toFixed(2) + '%' : fmt(n)}</p>`).join('') : '<p>Look only: shown on Reina in every scene.</p>';
-  popup(`<div class="ri-card k-${kind}"><div class="ri-stage"><i class="ri-rays"></i>${it.art}${it.stats ? `<b class="ri-cp">⚔ ${fmt(riteCP(it.stats))}</b>` : ''}</div>
-   <div class="ri-head"><span class="ri-ico">${it.art}</span><div><b>${it.name}</b><small>Type: <em>${it.type}</em></small></div></div>
-   <div class="ri-body"><p>${it.note}</p>${it.stats ? `<p>Activated CP: <em>+${fmt(riteCP(it.stats))}</em></p>` : ''}<h4>◆ Activation Stats</h4>${st}${it.owned ? '<p class="ri-own">✓ Owned</p>' : ''}</div></div>`);
+function riteInfo(kind, rid) {
+  const rite = rid ? Rites.list.find(r => r.id === rid) || Rites.rite(Rites.period()) : Rites.rite(Rites.period()), own = S.reinaFashion?.wingSkins || [];
+  const it = kind === 'ultra' ? { art: `<img src="${artPath(Rites.ultra.id)}" alt="">`, name: Rites.ultra.name, type: 'Wings Skin · Ultra', stats: Rites.ultra.stats, note: `Every pull of every rite has a ${Rites.pct(Rites.odds.ultra)} chance. No pity, never sold.`, tier: Rites.wingTier(S, Rites.ultra.id), max: Rites.ultraTiers }
+    : kind === 'wings' ? { art: riteWingArt(rite, ''), name: rite.wingName + ' Wings', type: 'Wings Skin · Legendary', stats: Rites.wingStats, note: `Exclusive to ${rite.name}. ${Rites.pct(Rites.odds.wings)} a pull, certain only at pull ${fmt(Rites.grandAt)} of this rite.`, tier: Rites.wingTier(S, rite.wings), max: Rites.wingTiers }
+    : { art: riteAuraArt(rite.id, ''), name: Rites.auras[rite.id], type: 'Aura · Mythic', stats: Rites.auraStats, note: `${Rites.pct(Rites.odds.aura)} a pull.`, tier: Rites.auraTier(S, rite.id), max: Rites.auraTiers };
+  // Stars like the reference's Morphing card, but one copy = one star and each star adds the FULL stats again
+  // (the reference: two copies for +20%; user: "a repeat gives almost nothing").
+  const t = it.tier, now = Math.max(1, t), up = t && t < it.max, v = (k, n) => /Percent/.test(k) ? (+n.toFixed(2)) + '%' : fmt(n);
+  const st = Object.entries(it.stats).map(([k, n]) => `<p class="ri-st"><span>${/Percent/.test(k) ? '★ ' : ''}${RITE_STAT[k] || k}</span><b>${v(k, n * now)}</b>${up ? `<em class="ri-up">▲ ${v(k, n)}</em>` : ''}</p>`).join('');
+  const stars = `<div class="ri-stars">${Array.from({ length: it.max }, (_, i) => `<i class="${i < t ? 'on' : ''}">★</i>`).join('')}</div>`;
+  popup(`<div class="ri-card k-${kind}"><div class="ri-stage"><i class="ri-rays"></i>${it.art}<b class="ri-cp">⚔ ${fmt(riteCP(it.stats) * now)}</b></div>
+   <div class="ri-head"><span class="ri-ico">${it.art}</span><div><b>${t ? t + '-star ' : ''}${it.name}</b><small>Type: <em>${it.type}</em></small></div></div>
+   <div class="ri-body">${stars}<p>${it.note}</p><p class="ri-rule">Every repeat is one more star (up to ${it.max}) that adds the full stats again: <em>+${fmt(riteCP(it.stats))} CP</em> each.</p>
+   <h4>◆ ${t ? 'Stats now' : 'Activation Stats'}${up ? ' <small>▲ next star</small>' : ''}</h4>${st}${t ? `<p class="ri-own">✓ Owned · ${t}/${it.max} stars${t >= it.max ? ' · repeats now give stardust' : ''}</p>` : ''}</div></div>`);
 }
 function riteAuto(on) { const v = Rites.state(S); v.auto = !!on; save(); toast(on ? 'Missing tickets will be bought with prisms' : 'Auto-purchase off'); }
 function riteTier(tid) {
@@ -467,7 +472,7 @@ function riteExchange(n, count) { $('#modal').close(); if (!Rites.exchange(S, n)
 function riteCard(r, i) {
   const art = r.kind === 'wings' ? `<img src="${artPath(Rites.list.find(x => x.wings === r.id).wings)}" alt="">` : r.kind === 'aura' ? `<img src="${artPath('comp-rites-aura-' + r.id)}" alt="">` : r.kind === 'orb' ? riteOrbIcon(r.id) : (typeof bagIcon === 'function' ? bagIcon(r.id) : '');
   const name = r.kind === 'item' ? (WonderGear.bagItems.find(b => b.id === r.id)?.name || r.id) : r.kind === 'wings' ? r.name + ' Wings' : r.name;
-  return `<div class="rt-card r-${r.rarity}" style="--d:${.12 + i * .11}s"><span class="rt-cart">${art}</span><b>${name}</b><small>${RITE_RAR[r.rarity]}${r.tier > 1 ? ' · T' + r.tier : ''}${r.dust ? ' · +' + r.dust + ' dust' : ''}</small>${r.dup ? `<small class="rt-dup">Repeat: ${r.dup.lv ? 'wing Lv.' + r.dup.to + ' (+' + r.dup.lv + ')' : 'max level'} · +${r.dup.quill} Quills${r.dup.plume ? ' · +' + r.dup.plume + ' Plumes' : ''}</small>` : ''}</div>`;
+  return `<div class="rt-card r-${r.rarity}" style="--d:${.12 + i * .11}s"><span class="rt-cart">${art}</span><b>${name}</b><small>${RITE_RAR[r.rarity]}${r.tier > 1 ? ' · ' + r.tier + '★' : ''}${r.dust ? ' · +' + r.dust + ' dust' : ''}</small>${r.dup ? `<small class="rt-dup">Repeat: ${r.dup.lv ? 'wing Lv.' + r.dup.to + ' (+' + r.dup.lv + ')' : 'max level'} · +${r.dup.quill} Quills${r.dup.plume ? ' · +' + r.dup.plume + ' Plumes' : ''}</small>` : ''}</div>`;
 }
 function riteShow(res) {
   if (typeof bagArtVars === 'function') bagArtVars();
@@ -533,12 +538,12 @@ function riteDustBuyOrb(id) { const r = Rites.dustBuy(S, 'orb', id); if (!r) ret
 // Keeps the room behind a pop-up current without closing the pop-up.
 function showRitesKeep() { const top = document.querySelector('.rt-wallet'); if (top) top.innerHTML = riteWallet(); }
 function riteCollection() {
-  const v = Rites.state(S), n = Rites.orbCount(S), b = Rites.bonus(S), stat = o => Object.entries(o).map(([k, x]) => `${{ attack: 'ATK', health: 'HP', attackPercent: 'ATK %', healthPercent: 'HP %', damageBonus: 'DMG %' }[k] || k} +${fmt(x)}`).join(' · ');
+  const v = Rites.state(S), n = Rites.orbCount(S), b = Rites.bonus(S), stat = o => Object.entries(o).map(([k, x]) => `${{ attack: 'ATK', health: 'HP', penetration: 'ARP', defense: 'DEF', attackPercent: 'ATK %', healthPercent: 'HP %', defensePercent: 'DEF %', damageBonus: 'DMG %' }[k] || k} +${fmt(x)}`).join(' · ');
   popup(`<div class="rt-pop rt-coll"><h2>Star Rites Collection</h2>
    <h3>Auras <small>(wear one; every aura you own gives stats)</small></h3><div class="rt-pick">${Rites.list.map(r => { const t = Rites.auraTier(S, r.id); return `<button class="${v.aura === r.id ? 'on' : ''} ${t ? '' : 'locked'}" onclick="riteWear('${r.id}')">${denPlain}${riteAuraArt(r.id, '')}<small>${Rites.auras[r.id]}<br>${t ? 'T' + t + (v.aura === r.id ? ' · worn' : ' · tap to wear') : 'From ' + r.name}</small></button>`; }).join('')}</div>
-   <h3>Wish Orbs ${n} / ${Rites.orbs.length}</h3><div class="rt-pick orbs">${Rites.orbs.map(([id, name]) => `<span class="${v.orbs[id] ? '' : 'locked'}">${riteOrbIcon(id)}<small>${name}${v.orbs[id] ? ' · T' + Rites.orbTier(S, id) : ''}</small></span>`).join('')}</div>
+   <h3>Wish Orbs ${n} / ${Rites.orbs.length}</h3><div class="rt-pick orbs">${Rites.orbs.map(([id, name]) => `<span class="${v.orbs[id] ? '' : 'locked'}">${riteOrbIcon(id)}<small>${name}${v.orbs[id] ? ' · ' + Rites.orbTier(S, id) + '★' : ''}</small></span>`).join('')}</div>
    <p class="rt-small">Orb set: ${Rites.orbSets.map(([k, o]) => `<b class="${n >= k ? 'on' : ''}">${k}: ${stat(o)}</b>`).join(' · ')}</p>
-   <h3>Exclusive wings</h3><div class="rt-pick">${Rites.list.map(r => { const has = (S.reinaFashion?.wingSkins || []).includes(r.wings); return `<span class="${has ? '' : 'locked'}">${riteWingArt(r, '')}<small>${r.wingName}${has ? ' · T' + Rites.wingTier(S, r.wings) + ' ✓' : ''}</small></span>`; }).join('')}</div>
+   <h3>Exclusive wings</h3><div class="rt-pick">${Rites.list.map(r => { const has = (S.reinaFashion?.wingSkins || []).includes(r.wings); return `<button class="${has ? '' : 'locked'}" onclick="riteInfo('wings','${r.id}')">${denPlain}${riteWingArt(r, '')}<small>${r.wingName}${has ? ' · ' + Rites.wingTier(S, r.wings) + '★' : ''}</small></button>`; }).join('')}</div>
    <p class="rt-total">Total from Star Rites: ${stat(b) || 'nothing yet'}</p></div>`);
 }
 function riteWear(id) { const v = S.rites; if (!v.auras[id]) return toast('Win this aura in ' + Rites.list.find(r => r.id === id).name); Rites.wear(S, v.aura === id ? '' : id); save(); riteCollection(); }

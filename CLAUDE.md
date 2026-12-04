@@ -862,7 +862,9 @@ that said "GodGacha" (a reference name) is now "Star Rites".
   `wingStats`, they gave nothing before Wing Ascension) up to `wingTiers` 10, golden wings `ultraTiers` 5, auras T5
   (step 1, was .5), orbs `orbTiers` 5 (copies were already counted in `S.rites.orbs`, so old repeats count at once).
   Wing copies in optional `S.rites.wc {wingId: n}` (validated); `wingTier`, `orbTier`, `wingCopy`. Stardust only past the
-  top tier. Cards show "T2", Collection shows each orb / wing tier, the wings card shows its Activation Stats.
+  top tier. Tiers are shown as stars ("2★"). The prize card (`riteInfo(kind, riteId)`, also from each wing in the Collection)
+  reads like the reference's Morphing card (user photos 2026-12-04 of "2-star Blazing Feathers": activation +97 M CP, a
+  star needs 2 copies and adds only +20%): "N-star <name>", a star row, CP now, stats now with "▲ next star".
 - Light look (2026-12-02, CSS "Star Rites, light look"): hall painting, prize bubbles and painted pull buttons kept; the tier
   rows, Luck row, lower area and bottom nav are ivory / lilac; every page and pop-up (Collection, Rewards, Rotation, Record,
   tier pick, `riteInfo`, the Congratulations result) is a light card. The Secret Shop was already light.
