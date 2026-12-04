@@ -16340,3 +16340,6 @@ html body #stage #main .ra-room .dr-panel p{color:#4a3a2a!important;text-shadow:
 #modal .hs-card em{font-style:normal;font-weight:800;font-size:.74em;color:#2f7a2a}
 #modal .hs-stars{display:flex;gap:1px;font-size:.78em;color:#d9c7a6}
 #modal .hs-stars i{font-style:normal}#modal .hs-stars i.on{color:#ffb21e;text-shadow:0 0 3px #ff9d00}
+/* Wishwell goal rows: progress bar with a Go button to the altar (user photo of the reference's Adventure Goals). */
+html body #stage #main .ww-room .ww-row .ww-gocol{margin-left:auto;display:flex;flex-direction:column;align-items:center;gap:5px}
+html body #stage #main .ww-room .ww-row .ww-gocol .ww-bar{width:min(22cqw,104px)}
