@@ -2595,7 +2595,8 @@ the reference's "OldGods". Own names, art and wording; placeholders throughout.
   quality below of ANY kind (`synth(q).core`; "Select stone" pop-up `tiCorePick` / `tiCore`, else the lowest level,
   `synthCore`) + 2 Red stones of any kind on every Moonlit and Sunlit step (`synthRed`; 1-Sun Add and the 2-Sun page confirm it) + 50 Rose Shards; the result's kind is chosen apart,
   so every kind shows the same number: the filler stones (e.g. Red T1) in the bag (user: "11 is how many Red I have"); the fillers
-  are taken automatically, any kind: Synthesize fills empty places itself (Add only shows them). Perfect Stat from Moonlit I on reads the reference's steps (`pfSteps`: all-ATK / HP
+  are taken automatically, any kind: Synthesize fills empty places itself (Add only shows them). An empty filler "+" opens Select stone
+  (`tiFillPick`, 2026-12-04 photo: the reference lists the Red stones there); the core is required (user: "2 Red and one previous"). Perfect Stat from Moonlit I on reads the reference's steps (`pfSteps`: all-ATK / HP
   .83 ... 1.15, all-ARP / DEF 1.66 ... 2.3, second line .94 ... 1.30, third .47 ... .65; all six seen except 2-Sun / 3-Sun
   all-ARP). Forms stay 4-5 cells at Moonlit (the reference's two visible rows hide a third).
 - Rose Shards only from the gacha (2026-12-03, user photo of the reference's Sourcestone, Acquisition: Events; "only in the
