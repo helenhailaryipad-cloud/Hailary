@@ -99,8 +99,8 @@ def rider_mask():
     """The rider herself: the pixels that stay the same in (almost) every mount painting."""
     if 'rider' not in _cache:
         paints = mount_paintings()
-        same = sum((diff(P, B) < 26).astype(np.int32) for P in paints.values())
-        rider = (same >= len(paints)-2) & (B[..., 3] > 128)
+        same = sum((diff(paints[k], B) < 26).astype(np.int32) for k in MASK_FROM)
+        rider = (same >= len(MASK_FROM)-2) & (B[..., 3] > 128)
         _cache['rider'] = keep_big(dilate(erode(rider, 2), 2), 3000)
     return _cache['rider']
 def neutral(a, spread=30):
@@ -119,7 +119,9 @@ def off_the_cat(m, P):
     return fill_holes(out, 5000)
 
 # ---------- extra mounts: the same rider and saddle on a different creature ----------
-MOUNTS = ["moon-unicorn", "emerald-stag", "ember-fox", "azure-drake", "golden-gryphon", "frost-wolf", "rose-pegasus", "star-kirin", "amethyst-panther", "sunfire-lion", "cloud-ram", "tide-turtle", "thunder-tiger", "snow-owl", "rainbow-phoenix", "midnight-steed", "honey-bear", "lotus-koi", "moon-rabbit", "bamboo-panda"]
+MOUNTS = ["moon-unicorn", "emerald-stag", "ember-fox", "azure-drake", "golden-gryphon", "frost-wolf", "rose-pegasus", "star-kirin", "amethyst-panther", "sunfire-lion", "cloud-ram", "tide-turtle", "thunder-tiger", "snow-owl", "rainbow-phoenix", "midnight-steed", "honey-bear", "lotus-koi", "moon-rabbit", "bamboo-panda", "hoard-wyrm", "ember-salamander"]
+MASK_FROM = MOUNTS[:20]   # the rider mask comes from the first twenty paintings (Star Rites mounts added later)
+ONLY_RIDE = [a for a in sys.argv[1:] if a in MOUNTS]   # `mounts hoard-wyrm ...`: write only these
 def build_mounts():
     """Each source is the base with only the cat replaced. The rider and saddle are whatever stays the
     same in (almost) every painting; those pixels are copied from the base, so every dress and hair
@@ -127,6 +129,7 @@ def build_mounts():
     paints = mount_paintings(); rider = rider_mask()
     soft = np.array(Image.fromarray((erode(rider, 1)*255).astype(np.uint8)).filter(__import__('PIL.ImageFilter', fromlist=['x']).GaussianBlur(1.2))).astype(np.float32)/255
     for k, P in paints.items():
+        if ONLY_RIDE and k not in ONLY_RIDE: continue
         out = P.copy(); a = soft[..., None]
         out[..., :3] = B[..., :3]*a + P[..., :3]*(1-a); out[..., 3] = np.maximum(P[..., 3], B[..., 3]*soft)
         out[..., 3] = np.where(out[..., 3] < 24, 0, out[..., 3])
@@ -139,6 +142,7 @@ def build_mounts():
 if __name__ == '__main__':
     only = set(sys.argv[1:]); want = lambda n: not only or str(n) in only
     base = save('fit-control-mount-base', B, 62)
+    if 'mounts' in only and ONLY_RIDE: build_mounts(); sys.exit()
     if want('mounts') or not only:
         rider = build_mounts(); Image.fromarray((rider*255).astype(np.uint8)).save('/tmp/mounted-rider-mask.png')
     if only == {'mounts'}: sys.exit()

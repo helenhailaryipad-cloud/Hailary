@@ -83,5 +83,7 @@ at = atlas([r for r in riders if not r[0].startswith('sup')], PREFIX + '-riders'
 at.update(atlas([r for r in riders if r[0].startswith('sup')], PREFIX + '-riders', 100, False))
 write_at(PREFIX, at)
 if not HERO:
-    mounts = sorted((f.stem[11:], f) for f in CACHE.glob('male-mount-*.png'))
+    # Star Rites mounts (Dragon Hoard) go last so the places of the older mounts stay the same.
+    LAST = ['hoard-wyrm', 'ember-salamander']
+    mounts = sorted(((f.stem[11:], f) for f in CACHE.glob('male-mount-*.png')), key=lambda m: (m[0] in LAST, LAST.index(m[0]) if m[0] in LAST else 0, m[0]))
     write_at('mounts', atlas(mounts, 'male-mounts'))

@@ -241,8 +241,8 @@ function saberFashion() {
   if (saberTab === 'mounts') {
     const m = mounts.find(x => x.id === saberMountPick) || chosenMount(), owned = ownsMount(m.id), riding = currentMount()?.id === m.id;
     fig = `<img class="sw-fig sw-ride" src="${saberRidePath(m.id)}" alt="">`;
-    const act = riding ? `<button class="sw-btn" onclick="saberRide('')">${denPlain}Dismount</button>` : owned ? `<button class="sw-btn" onclick="saberRide('${m.id}')">${denPlain}Ride</button>` : `<button class="sw-btn" onclick="saberRide('${m.id}')">${denPlain}${uiIcon('gold')} ${fmt(m.cost)} · Buy</button>`;
-    info = `<b>${esc(m.name)}</b><small>Mount · cosmetic</small>${act}`;
+    const act = riding ? `<button class="sw-btn" onclick="saberRide('')">${denPlain}Dismount</button>` : owned ? `<button class="sw-btn" onclick="saberRide('${m.id}')">${denPlain}Ride</button>` : m.rite ? `<button class="sw-btn" onclick="go('rites')">${denPlain}✦ ${m.rite} · Star Rites</button>` : `<button class="sw-btn" onclick="saberRide('${m.id}')">${denPlain}${uiIcon('gold')} ${fmt(m.cost)} · Buy</button>`;
+    info = `<b>${esc(m.name)}</b><small>${m.rite ? m.rarity + ' mount · ' + m.rite + ' exclusive' : 'Mount · cosmetic'}</small>${act}`;
     cards = mounts.map(x => `<button class="sw-card mount ${x.id === m.id ? 'on' : ''}" onclick="saberMountPick='${x.id}';saberFashion()">${denPlain}<span class="sw-face"><img src="${artPath(x.icon)}" alt=""></span><b>${esc(x.name)}</b>${ownsMount(x.id) ? (currentMount()?.id === x.id ? '<i class="sw-tick">✓</i>' : '') : '<i class="sw-lock">🔒</i>'}</button>`).join('');
   } else {
     const pick = heroLooks().find(l => l.id === saberPick) || cur, owned = saberOwns(pick.id), worn = pick.id === cur.id;
@@ -260,6 +260,7 @@ function saberFashion() {
 function saberRide(id) {
   if (!id) { S.mountId = ''; delete S.ridingSilverTabby; save(); saberFashion(); return; }
   const m = mounts.find(x => x.id === id); if (!m) return;
+  if (riteMountNote(m)) return;
   if (!ownsMount(id)) { if ((S.gold || 0) < m.cost) return toast('Not enough gold'); S.gold -= m.cost; S.mountsOwned = [...new Set([...(S.mountsOwned || []), id])]; }
   S.mountPick = id; S.mountId = id; delete S.ridingSilverTabby; save(); saberFashion(); toast('Riding ' + m.name);
 }
@@ -316,7 +317,7 @@ RIDE_AT.pal = {"azure": [0, 0], "celestial": [0, 1], "crimson": [0, 2], "dawn": 
 RIDE_AT.summ = {"bloom": [0, 0], "dragon": [0, 1], "grove": [0, 2], "koi": [0, 3], "owl": [0, 4], "phoenix": [0, 5], "star": [0, 6], "wolf": [0, 7], "supember": [100, 0], "supfrost": [100, 1], "supicequeen": [100, 2], "supjade": [100, 3], "suplove": [100, 4], "supmermaid": [100, 5], "supstar": [100, 6]};
 RIDE_AT.rogue = {"crimson": [0, 0], "frost": [0, 1], "lunar": [0, 2], "phantom": [0, 3], "sand": [0, 4], "shade": [0, 5], "storm": [0, 6], "viper": [0, 7], "supember": [100, 0], "supfrost": [100, 1], "supicequeen": [100, 2], "supjade": [100, 3], "suplove": [100, 4], "supmermaid": [100, 5], "supstar": [100, 6]};
 RIDE_AT.mage = {"bloom": [0, 0], "cosmos": [0, 1], "ember": [0, 2], "frost": [0, 3], "storm": [0, 4], "sun": [0, 5], "tide": [0, 6], "twilight": [0, 7], "supember": [100, 0], "supfrost": [100, 1], "supicequeen": [100, 2], "supjade": [100, 3], "suplove": [100, 4], "supmermaid": [100, 5], "supstar": [100, 6]};
-RIDE_AT.mounts = {"amethyst-panther": [0, 0], "azure-drake": [0, 1], "bamboo-panda": [0, 2], "cloud-ram": [0, 3], "ember-fox": [0, 4], "emerald-stag": [0, 5], "frost-wolf": [0, 6], "golden-gryphon": [0, 7], "honey-bear": [1, 0], "lotus-koi": [1, 1], "midnight-steed": [1, 2], "moon-rabbit": [1, 3], "moon-unicorn": [1, 4], "rainbow-phoenix": [1, 5], "rose-pegasus": [1, 6], "silver-tabby": [1, 7], "snow-owl": [2, 0], "star-kirin": [2, 1], "sunfire-lion": [2, 2], "thunder-tiger": [2, 3], "tide-turtle": [2, 4]};
+RIDE_AT.mounts = {"amethyst-panther": [0, 0], "azure-drake": [0, 1], "bamboo-panda": [0, 2], "cloud-ram": [0, 3], "ember-fox": [0, 4], "emerald-stag": [0, 5], "frost-wolf": [0, 6], "golden-gryphon": [0, 7], "honey-bear": [1, 0], "lotus-koi": [1, 1], "midnight-steed": [1, 2], "moon-rabbit": [1, 3], "moon-unicorn": [1, 4], "rainbow-phoenix": [1, 5], "rose-pegasus": [1, 6], "silver-tabby": [1, 7], "snow-owl": [2, 0], "star-kirin": [2, 1], "sunfire-lion": [2, 2], "thunder-tiger": [2, 3], "tide-turtle": [2, 4], "hoard-wyrm": [2, 5], "ember-salamander": [2, 6]};
 RIDE_AT.male = {"amethyst": [0, 0], "autumn": [0, 1], "dragon": [0, 2], "dune": [0, 3], "ember": [0, 4], "frost": [0, 5], "jade": [0, 6], "knight": [0, 7], "petal": [1, 0], "ranger": [1, 1], "raven": [1, 2], "star": [1, 3], "storm": [1, 4], "sun": [1, 5], "thorn": [1, 6], "tide": [1, 7], "supember": [100, 0], "supfrost": [100, 1], "supicequeen": [100, 2], "supjade": [100, 3], "suplove": [100, 4], "supmermaid": [100, 5], "supstar": [100, 6]};
 const HERO_ART = {
   paladin: { art: 'pal', looks: PALADIN_LOOKS, fight: () => PALADIN_FIGHT, fightAt: () => typeof PALADIN_FIGHT_AT !== 'undefined' ? PALADIN_FIGHT_AT : {}, wind: SABER_WIND, strike: SABER_SLASH, bolt: 'hammer' },

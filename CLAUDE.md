@@ -878,6 +878,15 @@ that said "GodGacha" (a reference name) is now "Star Rites".
   blessing `resTargets` (`resPick`, `S.rites.dt`), `resonate`; lit pearls `S.rites.dl` kept). Owners of the old Dragon Hoard
   wings `fashion-wing-29` keep them and their tiers (`legacyWings`). Art `scripts/build-dragon-art.py` -> `forge-dragonPearl`,
   `rite-dragon-scale`, `rite-dragon-resonance` (sockets `RES_SOCKETS`; chat preview: asset store). The other three rites keep wings.
+- Hoard Skins (2026-12-04, user photos of the reference's dragon gacha prizes, UR elf skins and mount skins: "all prizes are
+  so-so"): Dragon Hoard alone rolls band `skin` (.8%, `oddsBy.ember.skin`, other rites 0) = one of `Rites.hoardSkins` by
+  weight: elves Emberwhelp Sprite, Goldhoard Pixie, Jadepearl Sprite, Starwhelp Dreamer (UR, `comp-elf-hoard<key>`), mounts
+  Goldhoard Wyrm (UR) and Cinder Salamander (SSR) (`fit-control-ride-<id>`, `mount-icon-<id>`, painted-hero empty mounts at the
+  end of `male-mounts-2`). First copy puts `elf:<id>` in `S.companionSkins` / the id in `S.mountsOwned`; every copy is a tier
+  up to `skinTiers` 5 adding `skinStats` again (`bonus`), past it stardust (`skinDust`); copies in optional `S.rites.sk`.
+  Never sold for gold (`cost: Infinity`, `rite`; `riteMountNote`, companion room "Star Rites"). Altar: right bubble "Hoard
+  Skins" (`riteSkins` pop-up, `riteInfo('skin', id)`). Art (image model) `art-source/rites/hoard/`, `mounted/ride-*`,
+  `icons/mount-*`, `male/ride/empty-*`; `scripts/build-hoard-art.py`, `build-mounted.py mounts <ids>`, `build-male-ride.py <ids>`.
 - Light look (2026-12-02, CSS "Star Rites, light look"): hall painting, prize bubbles and painted pull buttons kept; the tier
   rows, Luck row, lower area and bottom nav are ivory / lilac; every page and pop-up (Collection, Rewards, Rotation, Record,
   tier pick, `riteInfo`, the Congratulations result) is a light card. The Secret Shop was already light.

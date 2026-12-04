@@ -72,3 +72,17 @@ console.log('PASS Rites vouchers');
  // legacy Dragonfire Crest owners keep its stats and tiers
  const l={reinaFashion:{wingSkins:['fashion-wing-29']},rites:{t:{},auras:{},aura:'',orbs:{},dust:0,ev:null,wc:{'fashion-wing-29':2}}};assert.ok(R.valid(l.rites));assert.equal(R.bonus(l).attack,R.wingStats.attack*3);}
 console.log('PASS Rites Dragon Hoard');
+// Dragon Hoard skins: only that rite rolls them; first copy unlocks the elf / mount, copies are tiers, then stardust.
+{const T1=R.anchor+R.eventDays*day+3600e3;assert.equal(R.rite(R.period(T1)).id,'ember');
+ assert.equal(R.oddsOf(R.list[0]).skin,0);assert.ok(R.oddsOf(R.list[1]).skin>0);
+ const o={scales:0};R.state(o,T1);o.rites.t.ember=1e6;let got=0,sd=3;const rr=()=>(sd=(sd*1664525+1013904223)%4294967296)/4294967296;
+ for(let i=0;i<600;i++){const r=R.pull(o,10,rr,T1);got+=r.results.filter(x=>x.kind==='skin').length;}
+ assert.ok(got>=20&&got<=80,'skins in 6000 pulls: '+got);assert.ok(R.valid(o.rites));
+ const m={scales:0};R.state(m,T1);const v=m.rites,e=R.skinPrize(R.skinOf('hoardjade')),w=R.skinPrize(R.skinOf('hoard-wyrm'));
+ assert.ok(R.give(m,v,{...e}).isNew);assert.ok(m.companionSkins.includes('elf:hoardjade'));R.give(m,v,{...w});assert.ok(m.mountsOwned.includes('hoard-wyrm'));
+ for(let i=0;i<4;i++)R.give(m,v,{...e});assert.equal(R.skinTier(m,'hoardjade'),5);const d=v.dust;assert.equal(R.give(m,v,{...e}).dust,R.skinDust.ur);assert.equal(v.dust,d+R.skinDust.ur);
+ assert.equal(R.bonus(m).attack,R.skinStats['elf-ur'].attack*5+R.skinStats['mount-ur'].attack);assert.ok(R.valid(v));
+ assert.equal(R.valid({...v,sk:{nope:1}}),false);assert.equal(R.valid({...v,sk:{hoardjade:6}}),false);
+ // other rites never give skins
+ const q={scales:0};R.state(q,T0);q.rites.t.moon=1e6;for(let i=0;i<300;i++)assert.ok(!R.pull(q,10,rr,T0).results.some(x=>x.kind==='skin'));}
+console.log('PASS Rites Hoard Skins');
