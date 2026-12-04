@@ -93,7 +93,10 @@ const Rites = {
   // Ticket packs for prisms, once each per event, each step dearer (user photos of the reference's Secret Shop: 500
   // tickets for 50, 100 ... 450 crystals), all cheaper than the 1:1 exchange; and the Dust Shop. Tickets are NEVER sold
   // for real money directly (user): when payments come, money buys prism packs with tickets only as a bonus.
-  packs: [50, 100, 150, 200, 250, 300, 350, 400, 450, 500], packTickets: 500,
+  // After the nine dearer-each-time packs (50 ... 450), 500 tickets always cost packMore 500 prisms, no limit (user photos
+  // 2026-12-04: "the more pulls the dearer; after 450 prisms it is always 500"). Index packs.length = that open row;
+  // saves from before kept index 9 (the old once-only 500 pack): still valid (packsOld). Bought open rows: optional ev.more.
+  packs: [50, 100, 150, 200, 250, 300, 350, 400, 450], packMore: 500, packsOld: 10, packTickets: 500,
   // Secret Shop prism packs (user: "you can also buy prisms for euros, with tickets and a few shards of some pet that
   // changes"): money buys PRISMS; tickets of the running rite and copies of the rite's featured pet come as a bonus.
   // Once per rite each. Real payment is not connected (cashBuy refuses), the rows only show the offer.
@@ -329,9 +332,9 @@ const Rites = {
     if (!r) return null; v.ev.picks++; return this.give(s, v, r);
   },
   buyPack(s, i, now = Date.now()) {
-    const v = this.state(s, now), price = this.packs[i], rite = this.rite(v.ev.period);
-    if (price === undefined || v.ev.packs.includes(i) || (s.scales || 0) < price) return null;
-    s.scales -= price; v.ev.packs.push(i); v.t[rite.id] = (v.t[rite.id] || 0) + this.packTickets; return { tickets: this.packTickets, rite };
+    const v = this.state(s, now), more = i === this.packs.length, price = more ? this.packMore : this.packs[i], rite = this.rite(v.ev.period);
+    if (price === undefined || (!more && v.ev.packs.includes(i)) || (s.scales || 0) < price) return null;
+    s.scales -= price; if (more) v.ev.more = (v.ev.more || 0) + 1; else v.ev.packs.push(i); v.t[rite.id] = (v.t[rite.id] || 0) + this.packTickets; return { tickets: this.packTickets, rite };
   },
   // 1 prism = 1 ticket of the running rite.
   exchange(s, n, now = Date.now()) {
@@ -413,7 +416,7 @@ const Rites = {
     if (v.prev !== undefined && !(obj(v.prev) && Number.isSafeInteger(v.prev.period) && int(v.prev.pulls))) return false;
     const e = v.ev; if (e === null || e === undefined) return true;
     return obj(e) && Number.isSafeInteger(e.period) && int(e.pulls) && int(e.luck) && e.luck < this.luckMax && Array.isArray(e.got) && e.got.every(int)
-      && int(e.picks) && typeof e.grand === 'boolean' && Array.isArray(e.packs) && e.packs.every(i => Number.isInteger(i) && i >= 0 && i < this.packs.length) && (e.sx === undefined || obj(e.sx) && Object.entries(e.sx).every(([k, n]) => this.scaleShop[k] && Number.isInteger(n) && n >= 1 && n <= this.scaleShop[k].limit)) && (e.cash === undefined || Array.isArray(e.cash) && e.cash.every(i => Number.isInteger(i) && i >= 0 && i < this.cashPacks.length)) && typeof e.free === 'string';
+      && int(e.picks) && typeof e.grand === 'boolean' && Array.isArray(e.packs) && e.packs.every(i => Number.isInteger(i) && i >= 0 && i < this.packsOld) && (e.more === undefined || int(e.more)) && (e.sx === undefined || obj(e.sx) && Object.entries(e.sx).every(([k, n]) => this.scaleShop[k] && Number.isInteger(n) && n >= 1 && n <= this.scaleShop[k].limit)) && (e.cash === undefined || Array.isArray(e.cash) && e.cash.every(i => Number.isInteger(i) && i >= 0 && i < this.cashPacks.length)) && typeof e.free === 'string';
   }
 };
 
@@ -456,7 +459,8 @@ function riteNav(here, picks) {
     <button class="${here === 'altar' ? 'on' : ''}" onclick="riteGo('altar')">${denPlain}${riteTicket(rite)}<span>Altar</span></button>${rite.extra === 'dragon' ? `<button class="${here === 'exchange' ? 'on' : ''}" onclick="riteGo('exchange')">${denPlain}${riteScaleIcon()}<span>Exchange</span></button><button class="${here === 'resonance' ? 'on' : ''}" onclick="riteGo('resonance')">${denPlain}${bagIcon('dragonPearl')}<span>Resonance</span>${Rites.pearls(S) && (S.rites?.dl || 0) < Rites.resNeed || (S.rites?.dl || 0) >= Rites.resNeed ? '<em></em>' : ''}</button>` : ''}<button class="${here === 'shop' ? 'on' : ''}" onclick="riteGo('shop')">${denPlain}${uiIcon('crystals')}<span>Secret Shop</span></button><button onclick="riteCollection()">${denPlain}${riteIcon(4)}<span>Collection</span></button><button onclick="riteSteps()">${denPlain}${riteIcon(14)}<span>Rewards</span>${picks > 0 ? '<em></em>' : ''}</button><button onclick="riteSchedule()">${denPlain}${uiIcon('calendar')}<span>Rotation</span></button></div>`;
 }
 // Secret Shop (user photos): prism packs for money with rite tickets and featured-pet copies as a bonus, then the
-// ten 500-ticket packs for 50 ... 500 prisms (once each per rite, "Sold out" stamps), then exchange and stardust.
+// nine 500-ticket packs for 50 ... 450 prisms (once each per rite, "Sold out" stamps), then 500 tickets for 500 prisms
+// without limit, then the prism packs for money, then exchange and stardust.
 function riteSecret() {
   if (typeof bagArtVars === 'function') bagArtVars();
   const v = Rites.state(S), rite = Rites.rite(v.ev.period), pet = WonderGear.familiarById?.[Rites.featuredPet(v.ev.period)] || WonderGear.familiars.find(f => f.id === Rites.featuredPet(v.ev.period));
@@ -465,12 +469,14 @@ function riteSecret() {
     <div class="ss-buy">${done ? '<i class="ss-sold">Sold out</i>' : `<button class="ss-price" onclick="riteCash(${i})">${denPlain}€${p.eur.toFixed(2)}</button>`}<small>Limit ${done ? 1 : 0}/1</small></div></div>`; }).join('');
   const tick = Rites.packs.map((p, i) => { const done = v.ev.packs.includes(i); return `<div class="ss-row ${done ? 'out' : ''}"><div class="ss-tiles"><span class="ss-tile tk">${riteTicket(rite)}<b>${fmt(Rites.packTickets)}</b></span><span class="ss-note">${Rites.packTickets / Rites.cost} pulls of ${rite.name}${p < Rites.packTickets ? ` · <em>-${Math.round((1 - p / Rites.packTickets) * 100)}%</em>` : ''}</span></div>
     <div class="ss-buy">${done ? '<i class="ss-sold">Sold out</i>' : `<button class="ss-price pr" onclick="riteBuyPack(${i})">${denPlain}${`<img class="ss-prism" src="${artPath('ui-prism')}" alt="prisms">`}${p}</button>`}<small>Limit ${done ? 1 : 0}/1</small></div></div>`; }).join('');
+  const moreRow = `<div class="ss-row ss-open"><div class="ss-tiles"><span class="ss-tile tk">${riteTicket(rite)}<b>${fmt(Rites.packTickets)}</b></span><span class="ss-note">${Rites.packTickets / Rites.cost} pulls of ${rite.name} · after the packs above</span></div>
+    <div class="ss-buy"><button class="ss-price pr" onclick="riteBuyPack(${Rites.packs.length})">${denPlain}<img class="ss-prism" src="${artPath('ui-prism')}" alt="prisms">${Rites.packMore}</button><small>No limit${v.ev.more ? ' · bought ' + v.ev.more : ''}</small></div></div>`;
   $('#main').innerHTML = `<section class="ra-room ss-room rt-${rite.id}" style="--ssbg:url('${artPath('comp-secret-shop')}')">
    <div class="ss-banner"><span class="ra-time">⏱ <b>${riteClock(Rites.ends(v.ev.period) - Date.now())}</b></span><div class="rt-wallet">${riteWallet()}</div><h1>Secret Shop</h1></div>
    <div class="ss-list">
     ${WonderAdventure.dealOn() ? (() => { const d = WonderAdventure.ENERGY_DEAL, done = S.adventure?.energyDeal === WonderProgress.day(); return `<p class="ss-head">Today's Deal <small>· shows up on some days only</small></p><div class="ss-row ss-deal ${done ? 'out' : ''}"><div class="ss-tiles"><span class="ss-tile en">${uiIcon('exp')}<b>${d.n}</b></span><span class="ss-note">Boss energy · <s>${d.was}</s> <b class="ss-off">−90%</b></span></div><div class="ss-buy">${done ? '<i class="ss-sold">Sold out</i>' : `<button class="ss-price pr" onclick="energyDeal()">${denPlain}${`<img class="ss-prism" src="${artPath('ui-prism')}" alt="prisms">`}${d.price}</button>`}<small>Limit ${done ? 1 : 0}/1</small></div></div>`; })() : ''}
+    <p class="ss-head">Ticket Packs <small>· ${Rites.packTickets} ${rite.ticket}s each; every pack dearer, then always ${Rites.packMore}</small></p>${tick}${moreRow}
     <p class="ss-head">Prism Packs <small>· bonus ${rite.ticket}s and ${esc(pet.name)} copies (featured pet of this rite)</small></p>${cash}
-    <p class="ss-head">Ticket Packs <small>· ${Rites.packTickets} ${rite.ticket}s each, once per rite</small></p>${tick}
     <button class="ss-more" onclick="riteMore()">${denPlain}Exchange, vouchers and stardust ›</button>
    </div>${riteNav('shop', Rites.picksOpen(S))}</section>`;
   riteStop(); ritesTimer = setInterval(riteTick, 1000);
@@ -628,7 +634,7 @@ function riteShop() { if ($('#modal')?.open) $('#modal').close(); riteView = 'sh
 function riteMore() {
   const v = Rites.state(S), rite = Rites.rite(v.ev.period);
   popup(`<div class="rt-pop"><h2>Rite Shop</h2><p>Packs refresh with every rite. ${riteTicket(rite)} ${rite.ticket}: <b>${fmt(Rites.tickets(S, rite.id))}</b> · ${uiIcon('crystals')} <b>${fmt(S.scales || 0)}</b></p>
-   <div class="rt-packs">${Rites.packs.map((p, i) => `<button ${v.ev.packs.includes(i) ? 'disabled' : ''} onclick="riteBuyPack(${i})">${denPlain}${riteTicket(rite)}<b>${fmt(Rites.packTickets)}</b><small>${v.ev.packs.includes(i) ? 'Bought' : uiIcon('crystals') + p}</small>${p < Rites.packTickets ? `<em>-${Math.round((1 - p / Rites.packTickets) * 100)}%</em>` : ''}</button>`).join('')}</div>
+   <div class="rt-packs">${Rites.packs.map((p, i) => `<button ${v.ev.packs.includes(i) ? 'disabled' : ''} onclick="riteBuyPack(${i})">${denPlain}${riteTicket(rite)}<b>${fmt(Rites.packTickets)}</b><small>${v.ev.packs.includes(i) ? 'Bought' : uiIcon('crystals') + p}</small>${p < Rites.packTickets ? `<em>-${Math.round((1 - p / Rites.packTickets) * 100)}%</em>` : ''}</button>`).join('')}<button onclick="riteBuyPack(${Rites.packs.length})">${denPlain}${riteTicket(rite)}<b>${fmt(Rites.packTickets)}</b><small>${uiIcon('crystals') + Rites.packMore} · no limit</small></button></div>
    <div class="rt-vbar">${riteVoucherIcon()}<span><b>${fmt(Rites.vouchers(S))} Starlit Vouchers</b><small>Universal: swap 1:1 for ${rite.ticket}s</small></span><button ${Rites.vouchers(S) ? '' : 'disabled'} onclick="riteRedeem()">${denPlain}Swap all</button></div>
    <div class="rt-row"><button onclick="riteExchangeOnly(${Rites.cost})">${denPlain}${uiIcon('crystals')}${Rites.cost} → ${riteTicket(rite)}${Rites.cost}</button><button onclick="riteExchangeOnly(${Rites.cost * 10})">${denPlain}${uiIcon('crystals')}${Rites.cost * 10} → ${riteTicket(rite)}${Rites.cost * 10}</button></div>
    <h3>Dust Shop · ${riteIcon(15)} ${fmt(v.dust)} stardust</h3><p class="rt-small">Every repeat is a tier that adds the full stats again (wings up to T${Rites.wingTiers}, golden wings T${Rites.ultraTiers}, auras T${Rites.auraTiers}, orbs T${Rites.orbTiers}); repeat wings also give +${Rites.dup.wings.lv} Ascension levels and ${Rites.dup.wings.quill} Starlight Quills. Past the top tier a repeat turns into stardust: wings ${Rites.dust.wings}, an aura ${Rites.dust.aura}, an orb ${Rites.dust.orb}.</p>

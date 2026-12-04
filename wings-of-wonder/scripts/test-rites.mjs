@@ -86,3 +86,8 @@ console.log('PASS Rites Dragon Hoard');
  // other rites never give skins
  const q={scales:0};R.state(q,T0);q.rites.t.moon=1e6;for(let i=0;i<300;i++)assert.ok(!R.pull(q,10,rr,T0).results.some(x=>x.kind==='skin'));}
 console.log('PASS Rites Hoard Skins');
+// Ticket packs: nine dearer-each-time packs once each, then 500 tickets for packMore prisms without limit; old index 9 still valid.
+{const p={scales:1e5};R.state(p,T0);assert.equal(R.packs.length,9);const n=R.packs.length;const t0=R.tickets(p,'moon');
+ for(let k=0;k<3;k++)assert.ok(R.buyPack(p,n,T0));assert.equal(p.rites.ev.more,3);assert.equal(R.tickets(p,'moon'),t0+3*R.packTickets);assert.equal(p.scales,1e5-3*R.packMore);
+ assert.equal(R.buyPack(p,n+1,T0),null);assert.ok(R.valid(p.rites));p.rites.ev.packs.push(9);assert.ok(R.valid(p.rites));p.rites.ev.packs.push(10);assert.equal(R.valid(p.rites),false);}
+console.log('PASS Rites ticket packs');
