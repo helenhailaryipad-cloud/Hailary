@@ -415,10 +415,8 @@ transferGear(11,false);
 S.xp=99*150;if (!WonderGear.perform(S,11,'equip').ok) throw Error('Withdrawn item must be usable');
 transferGear(11,true);
 if (S.equipment.items.find(i=>i.uid===11).stored) throw Error('Equipped item deposit');
-for(const section of Object.keys(sectionPages)){
- screen=section; nav();
- if(!sectionPages[section].every(([,label])=>document.querySelector('#nav').innerHTML.includes('>'+label+'</button>')))throw Error('Missing section page in '+section);
-}
+// the v301 bottom bar and section tabs are gone (user 2026-12-04): nav() leaves #nav empty outside Fashion
+for(const section of Object.keys(sectionPages)){ screen=section; nav(); if(document.querySelector('#nav').innerHTML)throw Error('Old bottom bar still drawn in '+section); }
 `,context);
 console.log('PASS: main sections with detail pages, warehouse persistence and equipped item protection.');
 

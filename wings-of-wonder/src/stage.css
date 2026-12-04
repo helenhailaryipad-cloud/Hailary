@@ -16343,3 +16343,7 @@ html body #stage #main .ra-room .dr-panel p{color:#4a3a2a!important;text-shadow:
 /* Wishwell goal rows: progress bar with a Go button to the altar (user photo of the reference's Adventure Goals). */
 html body #stage #main .ww-room .ww-row .ww-gocol{margin-left:auto;display:flex;flex-direction:column;align-items:center;gap:5px}
 html body #stage #main .ww-room .ww-row .ww-gocol .ww-bar{width:min(22cqw,104px)}
+
+/* v301 bottom bar removed (user 2026-12-04): an empty #nav takes no room */
+#stage>#nav:empty{display:none!important}
+html body:not([data-playing]) #stage:has(>#nav:empty){--menu-nav:8px!important}

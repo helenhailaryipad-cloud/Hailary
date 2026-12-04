@@ -2131,6 +2131,12 @@ column on purpose. A new screen must not add its own width cap.
 - Elite Sale and Supreme Set buttons are the painted plates (`ui-btn-gold` for the price and the current tab,
   `ui-btn-violet` for the other tabs). Sheets: `fw-sheet-590-*.png`, `fw-sheet-1024-*.png` (session scratch).
 
+## Old bottom bar removed (2026-12-04)
+User circled the v301 bar (Hero / Gear / Dungeons / Mini Games / Wonders / Cards / More + section tabs Menu / Rankings /
+Quests / Journal) on the Quest Journal: "probably unnecessary". `nav()` leaves `#nav` empty (`NAV_OFF`; Fashion keeps its
+own tabs); `#nav:empty` is hidden and `--menu-nav` drops to 8 px so the old pages run to the bottom. The Menu pill and each
+room's Back lead on. The reference game's four gachas (from her ChatGPT chat): `docs/reference-gachas.md`.
+
 ## Layout fixes (2026-12-02)
 App header wallet: four light pills in one row (the v301 grid had three columns, so pearls wrapped and the chips were cut
 off at the top). Forge slot rail names on one line (the "+0" fell out of the card). Wishes Trade / Choose reward buttons at

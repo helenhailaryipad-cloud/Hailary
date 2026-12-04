@@ -96,11 +96,15 @@ collection:[['collection','Pets'],['wings','Wings'],['wish','Wishes']],
 cards:[['cards','Fish Journal']],
 more:[['more','Menu'],['rankings','Rankings'],['quests','Quests'],['settings','Journal']]
 };
+const NAV_OFF=true;
 function nav(){
 if(screen==='fashion'){
  $('#nav').innerHTML=['Dresses','Hair','Weapons','Wings','Mounts'].map(name=>`<button aria-pressed="${fashionCategory===name}" onclick="changeFashionTab('${name}')">${name}</button>`).join('');
  return;
 }
+// The v301 bottom bar (Hero / Gear / Dungeons / Mini Games / Wonders / Cards / More) and its section tabs are gone
+// (user 2026-12-04, circled them: "probably unnecessary"): the home dock and each room's Back / Menu lead everywhere.
+if(NAV_OFF){$('#nav').innerHTML='';return}
 const selected=screen==='collection'&&filter==='wings'?'wings':screen;
 const active=Object.keys(sectionPages).find(section=>sectionPages[section].some(([id])=>id===selected))||'dungeons';
 const tabs=sectionPages[active].map(([id,label])=>`<button aria-current="${selected===id?'page':'false'}" onclick="chooseSectionPage('${id}')">${label}</button>`).join('');
