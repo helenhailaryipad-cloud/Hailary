@@ -164,8 +164,14 @@ dialog{background:linear-gradient(#fffdf6,#f6ecd6)!important;border:2px solid #e
 dialog h2{color:#7a4a12!important;text-shadow:none!important}dialog p{color:#3a3020!important;text-shadow:none!important}
 dialog::backdrop{background:#0a2a4a40!important}
 #caughtArt:not([hidden]){background:radial-gradient(circle,#ffffff,#dff0f8)!important}
-</style><main><header><div><button type="button" id="exitFishing">‹ Mini Games</button><h1>Moonwater Fishing</h1><span id="best"></span><span id="dailyCasts" style="display:block"></span></div><button id="basket">Fish basket</button></header><details id="cup"><summary id="cupTitle"></summary><ol id="ranks"></ol><p id="cupPrize">First prize · Moonwater Pearl</p></details><div class="lagoon" id="lagoon">
- <div class="lake" id="lake"><i class="glint"></i><i class="glint g2"></i></div><div class="water"></div><div id="folkRow"></div><img class="reina-angler" id="reinaAngler" alt="Reina fishing" draggable="false"><svg class="line" id="lineSvg" aria-hidden="true"><path id="linePath" fill="none" stroke="#fff4cd" stroke-width="1.6"/></svg>
+#lakeTime{display:inline-block;margin-top:4px;padding:2px 10px;border-radius:999px;background:#e9f9ec;border:1.5px solid #6dbb7e;color:#1f5a2c!important;font:600 13px system-ui,sans-serif;text-shadow:none!important}
+body[data-lake=shut] #lakeTime{background:#fff6e6;border-color:#e2bf6e;color:#7a4a0a!important}
+.lake-closed{display:none}
+body[data-lake=shut] .lake-closed{display:block;position:absolute;z-index:6;left:50%;top:42%;transform:translate(-50%,-50%);width:min(86%,420px);padding:14px 18px;border-radius:16px;background:#fffdf6f2;border:2px solid #e2bf6e;box-shadow:0 6px 22px #0a2a4a40;color:#3a3020;text-align:center;font:15px/1.4 Georgia,serif}
+.lake-closed h2{margin:0 0 6px;font-size:20px;color:#5a2a06}.lake-closed p{margin:4px 0}.lake-closed .lc-next{font-size:16px;color:#7a4a0a}
+body[data-lake=shut] #cast{filter:grayscale(.85) brightness(1.05);opacity:.6}
+</style><main><header><div><button type="button" id="exitFishing">‹ Mini Games</button><h1>Moonwater Fishing</h1><span id="best"></span><span id="dailyCasts" style="display:block"></span><span id="lakeTime"></span></div><button id="basket">Fish basket</button></header><details id="cup"><summary id="cupTitle"></summary><ol id="ranks"></ol><p id="cupPrize">First prize · Moonwater Pearl</p></details><div class="lagoon" id="lagoon">
+ <div class="lake-closed" id="lakeClosed"></div><div class="lake" id="lake"><i class="glint"></i><i class="glint g2"></i></div><div class="water"></div><div id="folkRow"></div><img class="reina-angler" id="reinaAngler" alt="Reina fishing" draggable="false"><svg class="line" id="lineSvg" aria-hidden="true"><path id="linePath" fill="none" stroke="#fff4cd" stroke-width="1.6"/></svg>
  <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M3 100 Q18 31 34 10" fill="none" stroke="#d9b36c" stroke-width="3" vector-effect="non-scaling-stroke"/><path d="M34 10 Q43 39 57 51" fill="none" stroke="#fff4cd" stroke-width="1.3" vector-effect="non-scaling-stroke"/></svg>
  <div class="float" id="float" role="progressbar" aria-label="Catch progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
   <span class="float-ripple" aria-hidden="true"></span>
@@ -234,6 +240,21 @@ const album=parent.WonderFishAlbum || {
  },
  open(id){location.href='fish-journal.html?fish='+encodeURIComponent(id)}
 };
+// Fishing windows (parent fishWindow / fishTimes in app.js): twice a UTC day for an hour.
+const FISH_FALLBACK=[[12,13],[22,23]];
+function fishTimesNow(){try{if(parent!==window&&typeof parent.fishTimes==='function')return parent.fishTimes()}catch{}return FISH_FALLBACK}
+function fishWin(now=Date.now()){try{if(parent!==window&&typeof parent.fishWindow==='function')return parent.fishWindow(now)}catch{}
+ const d=new Date(now),day=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()),h=3600e3;for(const [a,b] of FISH_FALLBACK){const s=day+a*h,e=day+b*h;if(now>=s&&now<e)return {open:true,starts:s,ends:e}}
+ return {open:false,next:Math.min(...[0,1].flatMap(k=>FISH_FALLBACK.map(([a])=>day+k*864e5+a*h)).filter(t=>t>now))}}
+function winClock(ms){const t=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return (h?h+'h ':'')+String(m).padStart(h?2:1,'0')+'m'+(h?'':' '+String(s).padStart(2,'0')+'s')}
+function hhmm(h){return new Date(Date.UTC(2026,0,1,h)).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}
+function lakeWindow(){
+ const w=fishWin(),box=el('lakeClosed');document.body.dataset.lake=w.open?'open':'shut';
+ const list=fishTimesNow().map(([a,b])=>`<b>${hhmm(a)}–${hhmm(b)}</b>`).join(' and ');
+ el('lakeTime').innerHTML=w.open?'Lake open · closes in '+winClock(w.ends-Date.now()):'Lake closed · opens in '+winClock(w.next-Date.now());
+ if(box)box.innerHTML=w.open?'':`<h2>The lake is resting</h2><p>Fishing is open twice a day for an hour: ${list} (your time). The evening hour is Moonlit Fishing: rarer fish bite.</p><p class="lc-next">Next opening in <b>${winClock(w.next-Date.now())}</b></p>`;
+ return w;
+}
 const lisbonClock=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Lisbon',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
 const anglers=['Nyra','Kael','Pip','Vesper'];
 const secondsPerDay=86400;
@@ -243,6 +264,10 @@ function eventTime(date=new Date()){
  return {day:t.year+'-'+t.month+'-'+t.day,elapsed};
 }
 let cachedDay='',schedule=[],playerScore=0;
+// a schedule unit 0..1800 lands in one of the fishing windows (first half -> first window ...), in Lisbon seconds
+function cupAt(u){const T=fishTimesNow(),k=Math.min(T.length-1,Math.floor(u/1800*T.length)),f=(u/1800*T.length)%1,now=new Date();
+ const off=((eventTime(now).elapsed-(now.getUTCHours()*3600+now.getUTCMinutes()*60+now.getUTCSeconds()))%secondsPerDay+secondsPerDay)%secondsPerDay;
+ return (T[k][0]*3600+off+f*(T[k][1]-T[k][0])*3600)%secondsPerDay}
 function loadCup(day){
  cachedDay=day;playerScore=0;schedule=[];
  try{playerScore=Number(localStorage.getItem('moonwater-cup-'+day))||0}catch{}
@@ -252,7 +277,7 @@ function loadCup(day){
   const catches=[];
   for(let at=15+random()*40;at<1800;at+=45+random()*95){
    const {name:species,min:lo,max:hi}=fish[Math.floor(random()**1.7*fish.length)];
-   catches.push({at:at*secondsPerDay/1800,kg:+(lo+random()*(hi-lo)).toFixed(2),species});
+   catches.push({at:cupAt(at),kg:+(lo+random()*(hi-lo)).toFixed(2),species});
   }
   schedule.push({name,catches});
  }
@@ -351,8 +376,9 @@ function refreshQuota(){
  try{left=Math.max(0,dailyLimit-usedCasts(eventTime().day));el('dailyCasts').textContent='Casts left today: '+left+' / '+dailyLimit}
  catch{el('dailyCasts').textContent='Daily counter unavailable'}
  const worms=typeof tackle==='function'?tackle().worms:0;
- el('cast').disabled=phase!=='idle'||(left===0&&!worms);
- if(phase==='idle'){el('status').textContent=left?'Cast your line to start fishing.':worms?'Free casts used · each cast now takes a worm ('+worms+' left).':'Casts reset at midnight in Lisbon. Buy worms to keep fishing.';if(typeof renderTackle==='function'&&el('tackle').dataset.k!==JSON.stringify([tackle(),host?.S?.gold]))  {el('tackle').dataset.k=JSON.stringify([tackle(),host?.S?.gold]);renderTackle()}}
+ const lw=lakeWindow();
+ el('cast').disabled=phase!=='idle'||!lw.open||(left===0&&!worms);
+ if(phase==='idle'){el('status').textContent=!lw.open?'The lake is closed now · it opens in '+winClock(lw.next-Date.now())+'.':left?'Cast your line to start fishing.':worms?'Free casts used · each cast now takes a worm ('+worms+' left).':'Casts reset at midnight in Lisbon. Buy worms to keep fishing.';if(typeof renderTackle==='function'&&el('tackle').dataset.k!==JSON.stringify([tackle(),host?.S?.gold]))  {el('tackle').dataset.k=JSON.stringify([tackle(),host?.S?.gold]);renderTackle()}}
 }
 const greenArcWidth=0.20;
 let castFed=false,phase='idle',pos=.5,target=.5,progress=0,time=0,last=0,seed=0;
@@ -469,7 +495,7 @@ function castFlight(){
   const sp=document.createElement('span');sp.className='splash';lakeFloat.appendChild(sp);setTimeout(()=>sp.remove(),750)}})(t0);
 }
 function startCast(){
- if(phase!=='idle')return;
+ if(phase!=='idle'||!fishWin().open){refreshQuota();return}
  const t=eventTime();
  try{
   const used=usedCasts(t.day);
