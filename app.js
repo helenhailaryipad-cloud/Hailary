@@ -162,8 +162,9 @@ function renderHeroReadout(st){const fr=S.supreme?.frame&&(WonderGear.supremeByI
 // `base` is the mount under the bald rider (scripts/build-mounted.py); the Silver Tabby is free.
 const mounts = [
   {id:'silver-tabby', name:'Silver Tabby', rarity:'Common', icon:'mount-icon-silver-tabby', rider:'reina-silver-tabby', base:'fit-control-mount-base', cost:0},
-  // Dragon Hoard mounts (Star Rites hoardSkins): never sold for gold, owned when the rite adds them to S.mountsOwned.
-  ...[['hoard-wyrm','Goldhoard Wyrm','UR'],['ember-salamander','Cinder Salamander','SSR']].map(([id,name,rarity])=>({id,name,rarity,icon:'mount-icon-'+id,base:'fit-control-ride-'+id,cost:Infinity,rite:'Dragon Hoard'})),
+  // Star Rites mounts (src/rites.js skinsBy, each rite its own): never sold for gold, owned when the rite adds them to S.mountsOwned.
+  ...[['hoard-wyrm','Goldhoard Wyrm','UR','Dragon Hoard'],['ember-salamander','Cinder Salamander','SSR','Dragon Hoard'],['moon-swan','Moonwell Swan','UR','Moonwell Rite'],['crescent-lynx','Crescent Lynx','SSR','Moonwell Rite'],
+    ['star-whale','Starfall Skywhale','UR','Starfall Vault'],['meteor-hound','Meteor Hound','SSR','Starfall Vault'],['petal-qilin','Petal Qilin','UR','Celestial Bloom'],['bloom-capy','Blossom Capybara','SSR','Celestial Bloom']].map(([id,name,rarity,rite])=>({id,name,rarity,icon:'mount-icon-'+id,base:'fit-control-ride-'+id,cost:Infinity,rite})),
   ...[["moon-unicorn", "Moonlight Unicorn"], ["emerald-stag", "Emerald Stag"], ["ember-fox", "Ember Fox"], ["azure-drake", "Azure Drake"], ["golden-gryphon", "Golden Gryphon"], ["frost-wolf", "Frost Wolf"], ["rose-pegasus", "Rose Pegasus"], ["star-kirin", "Starlight Kirin"], ["amethyst-panther", "Amethyst Panther"], ["sunfire-lion", "Sunfire Lion"], ["cloud-ram", "Cloud Ram"], ["tide-turtle", "Tide Turtle"], ["thunder-tiger", "Thunder Tiger"], ["snow-owl", "Snowfeather Owl"], ["rainbow-phoenix", "Rainbow Phoenix"], ["midnight-steed", "Midnight Steed"], ["honey-bear", "Honey Bear"], ["lotus-koi", "Lotus Koi"], ["moon-rabbit", "Moon Rabbit"], ["bamboo-panda", "Bamboo Panda"]].map(([id,name])=>({id,name,rarity:'Rare',icon:'mount-icon-'+id,base:'fit-control-ride-'+id,cost:1500}))
 ];
 function ownsMount(id){return id==='silver-tabby'||Boolean(S.mountsOwned?.includes(id));}
