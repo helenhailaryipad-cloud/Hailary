@@ -173,6 +173,19 @@ const mounts = [
 ];
 function ownsMount(id){return id==='silver-tabby'||Boolean(S.mountsOwned?.includes(id));}
 // A Star Rites mount she does not own yet: say where it comes from instead of a price (true = handled).
+// Fishing opens twice a UTC day for an hour (user 2026-12-04: "fishing 1 or 2 times a day, by time, not always"); the
+// evening window is Moonlit Fishing (MustDo.timed 'moon', rarer fish). [from, to] hours UTC, placeholders.
+const FISH_TIMES=[[12,13],[22,23]];
+function fishTimes(){return FISH_TIMES}
+function fishWindow(now=Date.now()){
+ const d=new Date(now),day=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()),h=3600e3;
+ for(const [a,b] of FISH_TIMES){const s=day+a*h,e=day+b*h;if(now>=s&&now<e)return {open:true,starts:s,ends:e}}
+ const next=Math.min(...[0,1].flatMap(k=>FISH_TIMES.map(([a])=>day+k*864e5+a*h)).filter(t=>t>now));return {open:false,next};
+}
+setInterval(()=>{const b=document.querySelector('.city-extra :is(.fish-open,.fish-shut)');if(b)b.outerHTML=fishBadge()},30000);
+function fishClock(ms){const m=Math.max(0,Math.ceil(ms/6e4));return m>=60?Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m':m+'m'}
+function fishLocalHour(h){const t=new Date(Date.UTC(2026,0,1,h));return t.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}
+function fishBadge(){const w=fishWindow();return w.open?`<em class="fish-open">Open · ${fishClock(w.ends-Date.now())}</em>`:`<em class="fish-shut">in ${fishClock(w.next-Date.now())}</em>`}
 function riteMountNote(m){if(!m?.rite||ownsMount(m.id))return false;toast(m.rite+' exclusive · win it in Star Rites');return true;}
 function currentMount(){
   reconcileLeaflightMount();
@@ -1431,7 +1444,7 @@ function home(){
  <button class="city-fold" aria-label="${cityExpanded?'Hide events':'Show events'}" aria-expanded="${cityExpanded}" aria-controls="city-promotions" onclick="foldCityMenu(this)"><span class="city-fold-disc" aria-hidden="true"></span></button>
  <div id="city-promotions" class="city-promos">${cityGroups[1].map(item=>cityIcon(item,'left-')).join('')}</div></div>
  ${homeGacha()}
- <button class="city-reinforce" onclick="go('forge')"><span>Reinforce<small>Gear upgrades</small></span><img src="${artPath('hud-reinforce')}"></button><div class="city-extra"><button class="city-icon" onclick="go('fishing')" aria-label="Fishing"><span class="city-glyph"><img class="city-fish" src="assets/generated/fishing-crowned-goldfish.webp" alt=""></span><span class="city-caption">Fishing</span></button>${[['isle-skyship','Isle Expedition','isleArena'],['cloud-war-citadel','Cloud War','cloudWar']].map(item=>cityIcon(item)).join('')}</div>
+ <button class="city-reinforce" onclick="go('forge')"><span>Reinforce<small>Gear upgrades</small></span><img src="${artPath('hud-reinforce')}"></button><div class="city-extra"><button class="city-icon" onclick="go('fishing')" aria-label="Fishing"><span class="city-glyph"><img class="city-fish" src="assets/generated/fishing-crowned-goldfish.webp" alt=""></span><span class="city-caption">Fishing</span>${fishBadge()}</button>${[['isle-skyship','Isle Expedition','isleArena'],['cloud-war-citadel','Cloud War','cloudWar']].map(item=>cityIcon(item)).join('')}</div>
  ${mount&&!(typeof heroSaber==='function'&&heroSaber())?`<div class="city-wings riding">${artImage(fashionWing().id,'Reina’s wings')}</div>`:''}${typeof titleHome==='function'&&S.titles?.worn?titleHome():`<div class="city-aura"><img src="${artPath('hud-aura')}" alt="Overlord’s Aura"></div>`}${cityCompanionEffects(['footprint'])}${pets.map(pet=>{const evo=typeof PetEvo!=='undefined'?PetEvo.stage(S,pet.id):0;return `<div class="city-pet city-pet-${pet.slot}${evo?' pe-lit pe-l'+evo:''}"${evo?` style="--pe:${PetEvo.stages[evo].col}"`:''} title="${esc(pet.name)}">${evo?petEvoAura(pet.id,'pe-home'):''}${typeof petAnimSvg==='function'&&PET_ANIM_IDS.has(petArtId(pet.id))?petAnimSvg(pet.id,pet.slot*1.9):`<img src="${pet.portrait||artPath(pet.id)}" alt="${esc(pet.name)}" draggable="false">`}</div>`}).join('')}<div class="city-hero${mount?' riding':''}">${S.rites?.aura&&!mount?`<img class="rite-aura" src="${artPath('comp-rites-aura-'+S.rites.aura)}" alt="${Rites.auras[S.rites.aura]}">`:''}<b>${esc(S.name)}</b>${mount?`<img src="${reinaLookPath(true)}" alt="Reina">`:(heroLive=>heroLive?heroLiveHtml(heroLive):(heroPaintedLive()||`<img class="winged-portrait" src="${reinaWorldLookPath()}" alt="Reina">`))(heroLiveLayers())}</div>${cityCompanionEffects(['elf'])}
  <div class="city-jobs">${[['Daily','mustdo'],['Gameplay','cityGameplay'],['Bounty','cityTrail'],['Hunting','cityHunting']].map(([name,id])=>`<button onclick="${id==='mustdo'?"mustTab='daily';":''}go('${id}')"><img src="${artPath('wing-menu-'+name.toLowerCase())}" alt="">${name}${id==='mustdo'&&typeof MustDo!=='undefined'&&MustDo.due(S,level())?'<em class="job-dot"></em>':''}</button>`).join('')}</div>
  <div class="city-tools">${[['broadcast','Elf Broadcast']].map(item=>cityIcon(item)).join('')}</div>

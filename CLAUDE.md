@@ -672,6 +672,13 @@ moment, the user asked for it back), the lift of the arrows applies only while r
 wait), the catch % chip fades in, and Fishing is no longer in the Mini
 Games hub or the games sub-tabs (its own home icon stays). While reeling the arrows are lifted beside the dial's horns (`placeArrows`: a transform only, footer unchanged).
 
+Fishing at set hours (2026-12-04, user: "fishing 1 or 2 times a day, by time, not always"): open twice a UTC day for an
+hour, `FISH_TIMES` [[12,13],[22,23]] in app.js (`fishWindow`, `fishTimes`; the evening hour = Moonlit Fishing, rarer fish).
+fishing.html reads them from the parent (fallback copy): outside a window a light "The lake is resting" card with both
+hours in local time and a countdown, Cast disabled (greyed), tackle shop still open; a pill under the title says open /
+closed and the time. AI Daily Cup catches fall inside the windows (`cupAt`). Home Fishing icon badge "Open · 40m" /
+"in 6h 50m" (`fishBadge`, refreshed every 30 s). The 10 free casts a day are unchanged. Placeholders.
+
 Fish Journal light (2026-12-02): the tabs, page buttons and Back to cards inside `fish-journal.html` (its own styles; stage.css
 does not reach the iframe) are light gold, the book frame gold, the card picture's backdrop pale sky.
 
