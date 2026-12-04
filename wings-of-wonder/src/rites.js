@@ -24,7 +24,16 @@ const Rites = {
   // The ultra prize of every rite (user: "golden wings on the main screen, something that will hardly ever drop but
   // everyone wants"): 0.005% a pull, no pity, never sold, never in a selection. Strong lasting stats once owned.
   ultra: { id: 'fashion-wing-32', name: 'Aurelian Sunwings', stats: { attack: 2400, health: 24000, penetration: 1200, defense: 1200, defensePercent: 10, attackPercent: 5 } },
-  rare: ['chest2', 'gembox', 'petegg', 'sealbag', 'wish', 'rosePouch'],   // Rose Shard Bundle: the only source of Rose Shards (Titans synthesis)
+  rare: ['chest2', 'gembox', 'petegg', 'sealbag', 'wish'],   // shared core of the Rare tier
+  // Every rite adds its own rare prizes (user: "every gacha is different"). Rose Shard Bundle is the only source of Rose
+  // Shards (Titans synthesis): Moonwell and Starfall; red rune stones (Sealed Rune Casket) only in Moonwell.
+  rareBy: {
+    moon: ['rosePouch', 'titanSeal', 'titanKey'],          // Titan runes
+    ember: ['relicChest', 'ascendShard', 'evoOre'],         // a dragon's hoard: relics and forge ore
+    star: ['rosePouch', 'wingQuill', 'divineSpark'],       // starlight: quills and divine sparks
+    bloom: ['spiritEmber', 'mythPlume', 'petTreat']        // pets: evolution and treats
+  },
+  rareOf(rite) { return [...this.rare, ...(this.rareBy[rite.id] || [])]; },
   common: ['exp1', 'gold1', 'shardbag', 'stonebag', 'chest1'],
   luckMax: 15, auraTiers: 5,
   // The rite's wings are certain only at pull 1,800 of the event (user: "wings are 'guaranteed' at 1,800 pulls"); the
@@ -78,7 +87,7 @@ const Rites = {
     { id: 'ord', name: 'Ordinary', every: 60, items: [['item', 'exp1', 5, 12], ['item', 'gold1', 5, 12], ['item', 'shardbag', 2, 10], ['item', 'stonebag', 3, 10], ['item', 'chest1', 2, 10], ['item', 'stam', 3, 8]] }
   ],
   // Prism value of each prize, shown on the result card and as "This pull's value".
-  values: { ultra: 20000, wings: 3000, aura: 1200, orb: 300, chest3: 400, gembox: 240, petegg: 300, chest2: 160, sealbag: 120, wish: 60, rosePouch: 150, essence: 90, exp1: 20, gold1: 30, shardbag: 60, stonebag: 40, chest1: 50, stam: 30, exp2: 120, gold2: 200, gearbox: 150 },
+  values: { ultra: 20000, wings: 3000, aura: 1200, orb: 300, chest3: 400, gembox: 240, petegg: 300, chest2: 160, sealbag: 120, wish: 60, rosePouch: 150, titanSeal: 260, titanKey: 120, relicChest: 220, ascendShard: 180, evoOre: 100, wingQuill: 200, divineSpark: 260, spiritEmber: 140, mythPlume: 320, petTreat: 60, essence: 90, exp1: 20, gold1: 30, shardbag: 60, stonebag: 40, chest1: 50, stam: 30, exp2: 120, gold2: 200, gearbox: 150 },
   value(r) { return (this.values[r.kind === 'item' ? r.id : r.kind] || 20) * (r.n || 1); },
   logMax: 50,
   // Win feed (user: "a feed of other people's wins is very important"): a deterministic stream of AI adventurers'
@@ -129,7 +138,7 @@ const Rites = {
     if (tier === 'wings') { ev.grand = true; return { kind: 'wings', id: rite.wings, name: rite.wingName, rarity: 'legend' }; }
     if (tier === 'aura') return { kind: 'aura', id: rite.id, name: this.auras[rite.id], rarity: 'mythic' };
     if (tier === 'orb') { const o = this.orbs[Math.floor(rng() * this.orbs.length)]; return { kind: 'orb', id: o[0], name: o[1], rarity: 'epic' }; }
-    const pool = this[tier]; return { kind: 'item', id: pool[Math.floor(rng() * pool.length)], n: 1, rarity: tier };
+    const pool = tier === 'rare' ? this.rareOf(rite) : this[tier]; return { kind: 'item', id: pool[Math.floor(rng() * pool.length)], n: 1, rarity: tier };
   },
   // Gives one prize to the save. Returns what was added (duplicates become stardust).
   give(s, v, r) {
@@ -447,6 +456,7 @@ function riteShow(res) {
    <div class="ra-value"><small>This pull's value</small><b>${uiIcon('crystals')}${fmt(value)}</b></div>
    <div class="rt-row ra-rbtn"><button class="ra-confirm" onclick="$('#modal').close()">${denPlain}Confirm</button>${res.pick ? '' : `<button class="ra-again" onclick="$('#modal').close();ritePull(${n})">${denPlain}<span>Try Again</span><small>${riteTicket(rite)}${Rites.cost * n} or ${uiIcon('crystals')}${Rites.cost * n}</small></button>`}</div></div>`);
 }
+function riteItemName(id) { return WonderGear.bagItems.find(b => b.id === id)?.name || id; }
 function riteRates() {
   const o = Rites.odds, common = 1 - o.ultra - o.wings - o.aura - o.orb - o.rare, pct = x => Rites.pct(x), rite = Rites.rite(Rites.period());
   popup(`<div class="rt-pop"><h2>Rates · ${rite.name}</h2><table class="rt-rates">
@@ -454,7 +464,7 @@ function riteRates() {
    <tr class="r-legend"><td>Legendary</td><td>${rite.wingName} Wings</td><td>${pct(o.wings)}</td></tr>
    <tr class="r-mythic"><td>Mythic</td><td>${Rites.auras[rite.id]} (aura)</td><td>${pct(o.aura)}</td></tr>
    <tr class="r-epic"><td>Epic</td><td>One of ten Wish Orbs</td><td>${pct(o.orb)}</td></tr>
-   <tr class="r-rare"><td>Rare</td><td>${Rites.rare.map(id => WonderGear.bagItems.find(b => b.id === id)?.name).join(', ')}</td><td>${pct(o.rare)}</td></tr>
+   <tr class="r-rare"><td>Rare</td><td>${Rites.rare.map(riteItemName).join(', ')}<br><b>This rite adds:</b> ${(Rites.rareBy[rite.id] || []).map(riteItemName).join(', ')}</td><td>${pct(o.rare)}</td></tr>
    <tr class="r-common"><td>Common</td><td>${Rites.common.map(id => WonderGear.bagItems.find(b => b.id === id)?.name).join(', ')}</td><td>${pct(common)}</td></tr></table>
    <p>Luck: a full luck bar turns the next small prize into a Wish Orb. The rite's wings are certain only at pull ${fmt(Rites.grandAt)} of the rite; the aura and the ultra prize are never guaranteed. One pull or ten, the odds are the same.</p></div>`);
 }
@@ -511,7 +521,7 @@ function riteWear(id) { const v = S.rites; if (!v.auras[id]) return toast('Win t
 function riteSchedule() {
   const p = Rites.period();
   popup(`<div class="rt-pop"><h2>Rite rotation</h2><p>Each rite runs ${Rites.eventDays} days; the four take turns. Tickets never expire, so save them for the rite you love.</p>
-   <ol class="rt-steps">${[0, 1, 2, 3].map(k => { const r = Rites.rite(p + k); return `<li class="${k ? '' : 'due'}">${riteTicket(r)}<span><b>${r.name}</b> · ${r.wingName} Wings · ${Rites.auras[r.id]}<br><small>${k ? 'Starts in ' + riteClock(Rites.ends(p + k - 1) - Date.now()) : 'Now · ends in ' + riteClock(Rites.ends(p) - Date.now())} · ${fmt(Rites.tickets(S, r.id))} ${r.ticket}s</small></span></li>`; }).join('')}</ol></div>`);
+   <ol class="rt-steps">${[0, 1, 2, 3].map(k => { const r = Rites.rite(p + k); return `<li class="${k ? '' : 'due'}">${riteTicket(r)}<span><b>${r.name}</b> · ${r.wingName} Wings · ${Rites.auras[r.id]}<br><small class="rt-own">Rare: ${(Rites.rareBy[r.id] || []).map(riteItemName).join(', ')}</small><br><small>${k ? 'Starts in ' + riteClock(Rites.ends(p + k - 1) - Date.now()) : 'Now · ends in ' + riteClock(Rites.ends(p) - Date.now())} · ${fmt(Rites.tickets(S, r.id))} ${r.ticket}s</small></span></li>`; }).join('')}</ol></div>`);
 }
 function riteRules() {
   popup(`<div class="rt-pop"><h2>Star Rites</h2><ol class="rt-rules"><li>Four rites take turns, ${Rites.eventDays} days each. Each has its own ticket; tickets never expire.</li>

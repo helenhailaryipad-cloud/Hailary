@@ -848,6 +848,11 @@ that said "GodGacha" (a reference name) is now "Star Rites".
   `scripts/build-rites-art.py` (wings, auras, hall backgrounds `comp-rites-bg-<id>`, icon atlas `comp-rites-icons`:
   tickets, orbs, luck chest, stardust). Hosted bundle 33.03 MB (about 0.5 MB spare). All numbers are placeholders.
 
+- Each rite its own rare prizes (2026-12-04, user: "every gacha is different"): the Rare tier = shared core `Rites.rare`
+  (Moon Chest, Jewel Box, Pet Egg, Seal Satchel, Wish Ticket) + `Rites.rareBy[rite]` (`rareOf(rite)` in `roll`): Moonwell =
+  Rose Shard Bundle, Sealed Rune Casket (red Titan stones only here), Seeker's Compass; Dragon Hoard = Relic Chest, Ascension
+  Shard, Evolution Ore; Starfall Vault = Rose Shard Bundle, Starlight Quill, Divine Spark; Celestial Bloom = Spirit Ember,
+  Mythic Plume, Pet Treat. Shown in Rates ("This rite adds") and Rotation (green "Rare:" line). Values in `Rites.values`.
 - Light look (2026-12-02, CSS "Star Rites, light look"): hall painting, prize bubbles and painted pull buttons kept; the tier
   rows, Luck row, lower area and bottom nav are ivory / lilac; every page and pop-up (Collection, Rewards, Rotation, Record,
   tier pick, `riteInfo`, the Congratulations result) is a light card. The Secret Shop was already light.
@@ -2601,7 +2606,7 @@ the reference's "OldGods". Own names, art and wording; placeholders throughout.
   all-ARP). Forms stay 4-5 cells at Moonlit (the reference's two visible rows hide a third).
 - Rose Shards only from the gacha (2026-12-03, user photo of the reference's Sourcestone, Acquisition: Events; "only in the
   gacha"): bag item `rosePouch` Rose Shard Bundle (Chest, `give.rose` 20 -> `S.titans.rs`, gain kind 'rose', icon
-  `forge-rosePouch` = cell 2 of titan-items) is a Star Rites rare prize (`Rites.rare`). The Dust Shop ware `shard` is `off`
+  `forge-rosePouch` = cell 2 of titan-items) is a Star Rites rare prize in Moonwell and Starfall (`Rites.rareBy`). The Dust Shop ware `shard` is `off`
   (id kept for saves), the Forgotten Realm pays none.
 - Not built: Sunlit II / III titans' own art (they exist as qualities), the reference's
   "Divine Realm" event shop.

@@ -53,7 +53,11 @@ vm.runInContext(fs.readFileSync('src/treasure.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/mustdo.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/topup.js','utf8'),context);
 vm.runInContext(`{const s=defaults(),r=WonderGear;const v=Titans.data(s),rs=v.rs;r.bagAdd(s,'rosePouch',2);const out=r.useBagItem(s,'rosePouch',2);if(!out.ok||Titans.data(s).rs!==rs+40||!out.gains.some(g=>g.kind==='rose'&&g.n===40))throw Error('Rose Shard Bundle');
- if(!Rites.rare.includes('rosePouch')||Titans.shopBuy&&Titans.shopBuy(s,'shard')||Titans.realmLoot.fallen.rs||Titans.realmLoot.wraith.rs)throw Error('Rose Shards only from Star Rites');console.log('PASS Rose Shards only from Star Rites')}`,context);
+ if(!Rites.rareOf(Rites.list[0]).includes('rosePouch')||Titans.shopBuy&&Titans.shopBuy(s,'shard')||Titans.realmLoot.fallen.rs||Titans.realmLoot.wraith.rs)throw Error('Rose Shards only from Star Rites');console.log('PASS Rose Shards only from Star Rites')}`,context);
+vm.runInContext(`{const ids=Rites.list.map(r=>Rites.rareOf(r).join());if(new Set(ids).size!==4)throw Error('rare pools differ');for(const r of Rites.list)for(const id of Rites.rareOf(r)){if(!WonderGear.bagItemById[id])throw Error('rare item '+id);if(!Rites.values[id])throw Error('rare value '+id)}
+ const red=Rites.list.filter(r=>Rites.rareOf(r).includes('titanSeal')).map(r=>r.id);if(red.join()!=='moon')throw Error('red stones only in Moonwell');
+ const s=defaults(),seen=new Set();let x=7;const rng=()=>(x=(x*16807)%2147483647)/2147483647;Rites.state(s);for(let k=0;k<3000;k++){const r=Rites.roll(s.rites,Rites.list[1],rng);if(r.kind==='item'&&r.rarity==='rare')seen.add(r.id)}
+ if(seen.has('titanSeal')||seen.has('rosePouch')||!seen.has('relicChest'))throw Error('Dragon Hoard pool '+[...seen]);console.log('PASS every rite has its own rare prizes')}`,context);
 vm.runInContext(`{const A=Apparel,s=defaults();S=s;const own=A.items(s);if(!own.some(x=>x.key==='d:grove')||A.items(s).some(x=>x.key==='d:phoenix'))throw Error('Apparel catalog');
  const st0=A.stars(s).total,h0=stats().health;s.gold=10000;const u=A.up(s,'d:grove');if(!u||u.tier!==2||u.cost!==1200||s.gold!==8800||A.tier(s,'d:grove')!==2||A.stars(s).total!==st0+1)throw Error('Apparel tier-up');
  if(stats().health!==h0+200)throw Error('Apparel tier adds half the T1 stats');if(A.up(s,'d:phoenix')||A.activate(s,2)||!A.activate(s,1)||A.rec(s)!==1||stats().attack<=0)throw Error('Apparel records in order');
