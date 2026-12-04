@@ -33,7 +33,7 @@ packed = {k: {} for k in PACKS}
 # Supreme looks of the painted classes (look / face / fight and rider atlases from number 100) go there. chat-assets.json
 # (next to chat-published.json) maps each path to the sha256 and /_blob/ url of its upload; anything new or changed is
 # listed in assets-todo.json for upload (Artifact publish with asset: true), then recorded there and the build re-run.
-STORE = re.compile(r'^assets/generated/(?:(?:male|mage|rogue|summ|pal)-(?:(?:look|face)-sup[a-z]+|(?:fights|riders)-1\d\d)|brawl-[a-z]+|hunt-[a-z]+|gquest-[a-z]+|gwar-[a-z]+|mustdo-bag-\d|relic-[a-z0-9]+|store-[a-z]+|treasure-[a-z]+|titan-[a-z0-9-]+|grace-[a-z]+|garden-[a-z0-9-]+|challenge-[a-z0-9-]+|forge-titan[A-Za-z]+|forge-dragon[A-Za-z]+|rite-dragon-[a-z]+)\.webp$')
+STORE = re.compile(r'^assets/generated/(?:(?:male|mage|rogue|summ|pal)-(?:(?:look|face)-sup[a-z]+|(?:fights|riders)-1\d\d)|brawl-[a-z]+|hunt-[a-z]+|gquest-[a-z]+|gwar-[a-z]+|mustdo-bag-\d|relic-[a-z0-9]+|store-[a-z]+|treasure-[a-z]+|titan-[a-z0-9-]+|grace-[a-z]+|garden-[a-z0-9-]+|challenge-[a-z0-9-]+|forge-titan[A-Za-z]+|forge-dragon[A-Za-z]+|rite-dragon-[a-z]+|fit-control-ride-(?:hoard-wyrm|ember-salamander))\.webp$')
 ASSETS = out.parent / "chat-assets.json"
 stored = json.loads(ASSETS.read_text()) if ASSETS.exists() else {}
 store_map, store_todo = {}, []
