@@ -145,7 +145,9 @@ const Rites = {
   freeReady(s, now = Date.now()) { return this.state(s, now).ev.free !== this.day(now); },
 
   // One prize. Luck is checked after chance.
-  roll(v, rite, rng) {
+  // s (the save) turns on "new first": while a rite's wings / an aura / an orb she lacks exists, that comes instead of a
+  // repeat (user: "instead of new wings worth ~97 M they give an upgrade of the old ones").
+  roll(v, rite, rng, s) {
     // No pity for the big prizes: full luck only turns a small prize into a Wish Orb.
     const ev = v.ev, forceLuck = ev.luck + 1 >= this.luckMax, forceGrand = !ev.grand && ev.pulls + 1 >= this.grandAt;
     let tier;
@@ -157,10 +159,17 @@ const Rites = {
     }
     ev.pulls++; ev.luck = tier === 'rare' || tier === 'common' ? ev.luck + 1 : 0;
     if (tier === 'ultra') return { kind: 'ultra', id: this.ultra.id, name: this.ultra.name, rarity: 'ultra' };
-    if (tier === 'wings') { ev.grand = true; return { kind: 'wings', id: rite.wings, name: rite.wingName, rarity: 'legend' }; }
-    if (tier === 'aura') return { kind: 'aura', id: rite.id, name: this.auras[rite.id], rarity: 'mythic' };
-    if (tier === 'orb') { const o = this.orbs[Math.floor(rng() * this.orbs.length)]; return { kind: 'orb', id: o[0], name: o[1], rarity: 'epic' }; }
+    if (tier === 'wings') { ev.grand = true; const w = this.newFirst(rite, r => !(s?.reinaFashion?.wingSkins || []).includes(r.wings), s); return { kind: 'wings', id: w.wings, name: w.wingName, rarity: 'legend', ...(w !== rite ? { fresh: w.name } : {}) }; }
+    if (tier === 'aura') { const a = this.newFirst(rite, r => !(v.auras[r.id] > 0), s); return { kind: 'aura', id: a.id, name: this.auras[a.id], rarity: 'mythic', ...(a !== rite ? { fresh: a.name } : {}) }; }
+    if (tier === 'orb') { const miss = s ? this.orbs.filter(o => !v.orbs[o[0]]) : [], pool = miss.length ? miss : this.orbs, o = pool[Math.floor(rng() * pool.length)]; return { kind: 'orb', id: o[0], name: o[1], rarity: 'epic' }; }
     const pool = tier === 'rare' ? this.rareOf(rite) : this[tier]; return { kind: 'item', id: pool[Math.floor(rng() * pool.length)], n: 1, rarity: tier };
+  },
+  // The rite's own prize if she lacks it, else the next rite (in rotation order) whose prize she lacks, else the rite's own.
+  newFirst(rite, lacks, s) {
+    if (!s || lacks(rite)) return rite;
+    const i = this.list.indexOf(rite);
+    for (let k = 1; k < this.list.length; k++) { const r = this.list[(i + k) % this.list.length]; if (lacks(r)) return r; }
+    return rite;
   },
   // Gives one prize to the save. Returns what was added (duplicates become stardust).
   give(s, v, r) {
@@ -206,7 +215,7 @@ const Rites = {
       if (this.tickets(s, rite.id) < need) return { ok: false, err: 'tickets', need };
       v.t[rite.id] -= need;
     }
-    const results = []; for (let i = 0; i < count; i++) results.push(this.give(s, v, this.roll(v, rite, rng)));
+    const results = []; for (let i = 0; i < count; i++) results.push(this.give(s, v, this.roll(v, rite, rng, s)));
     const paid = this.settle(s, v, rite, rng);
     this.record(v, results, now);
     return { ok: true, results, paid, rite, value: results.reduce((a, r) => a + this.value(r), 0) };
@@ -472,7 +481,7 @@ function riteExchange(n, count) { $('#modal').close(); if (!Rites.exchange(S, n)
 function riteCard(r, i) {
   const art = r.kind === 'wings' ? `<img src="${artPath(Rites.list.find(x => x.wings === r.id).wings)}" alt="">` : r.kind === 'aura' ? `<img src="${artPath('comp-rites-aura-' + r.id)}" alt="">` : r.kind === 'orb' ? riteOrbIcon(r.id) : (typeof bagIcon === 'function' ? bagIcon(r.id) : '');
   const name = r.kind === 'item' ? (WonderGear.bagItems.find(b => b.id === r.id)?.name || r.id) : r.kind === 'wings' ? r.name + ' Wings' : r.name;
-  return `<div class="rt-card r-${r.rarity}" style="--d:${.12 + i * .11}s"><span class="rt-cart">${art}</span><b>${name}</b><small>${RITE_RAR[r.rarity]}${r.tier > 1 ? ' · ' + r.tier + '★' : ''}${r.dust ? ' · +' + r.dust + ' dust' : ''}</small>${r.dup ? `<small class="rt-dup">Repeat: ${r.dup.lv ? 'wing Lv.' + r.dup.to + ' (+' + r.dup.lv + ')' : 'max level'} · +${r.dup.quill} Quills${r.dup.plume ? ' · +' + r.dup.plume + ' Plumes' : ''}</small>` : ''}</div>`;
+  return `<div class="rt-card r-${r.rarity}" style="--d:${.12 + i * .11}s"><span class="rt-cart">${art}</span><b>${name}</b><small>${RITE_RAR[r.rarity]}${r.tier > 1 ? ' · ' + r.tier + '★' : r.tier === 1 ? ' · <b class="rt-new">New!</b>' : ''}${r.dust ? ' · +' + r.dust + ' dust' : ''}</small>${r.dup ? `<small class="rt-dup">Repeat: ${r.dup.lv ? 'wing Lv.' + r.dup.to + ' (+' + r.dup.lv + ')' : 'max level'} · +${r.dup.quill} Quills${r.dup.plume ? ' · +' + r.dup.plume + ' Plumes' : ''}</small>` : ''}</div>`;
 }
 function riteShow(res) {
   if (typeof bagArtVars === 'function') bagArtVars();
@@ -495,7 +504,7 @@ function riteRates() {
    <tr class="r-epic"><td>Epic</td><td>One of ten Wish Orbs</td><td>${pct(o.orb)}</td></tr>
    <tr class="r-rare"><td>Rare</td><td>${Rites.rare.map(riteItemName).join(', ')}<br><b>This rite adds:</b> ${(Rites.rareBy[rite.id] || []).map(riteItemName).join(', ')}</td><td>${pct(o.rare)}</td></tr>
    <tr class="r-common"><td>Common</td><td>${Rites.common.map(id => WonderGear.bagItems.find(b => b.id === id)?.name).join(', ')}</td><td>${pct(common)}</td></tr></table>
-   <p>Luck: a full luck bar turns the next small prize into a Wish Orb. The rite's wings are certain only at pull ${fmt(Rites.grandAt)} of the rite; the aura and the ultra prize are never guaranteed. One pull or ten, the odds are the same.</p></div>`);
+   <p><b>New first:</b> when wings, an aura or a Wish Orb drops, you get one you do not own yet (other rites' wings and auras too) before any repeat.</p><p>Luck: a full luck bar turns the next small prize into a Wish Orb. The rite's wings are certain only at pull ${fmt(Rites.grandAt)} of the rite; the aura and the ultra prize are never guaranteed. One pull or ten, the odds are the same.</p></div>`);
 }
 function riteSteps() {
   const v = Rites.state(S), rite = Rites.rite(v.ev.period);
@@ -555,6 +564,7 @@ function riteSchedule() {
 function riteRules() {
   popup(`<div class="rt-pop"><h2>Star Rites</h2><ol class="rt-rules"><li>Four rites take turns, ${Rites.eventDays} days each. Each has its own ticket; tickets never expire.</li>
    <li>A pull costs ${Rites.cost} tickets. Ten pulls cost ${Rites.cost * 10}; the odds are the same. One free pull a day.</li>
+   <li>New first: when wings, an aura or an orb drops, it is one you do not own yet, even another rite's, before any repeat.</li>
    <li>Luck rises with every pull: a full luck bar turns the next small prize into a Wish Orb.</li>
    <li>The rite's exclusive wings are certain only at pull ${fmt(Rites.grandAt)} of the rite; its aura and the ultra prize are never guaranteed.</li>
    <li>Pull goals on the Wishwell give tickets of the next rite (15, 30, 60, 135 and 240 pulls). Only Dragon Hoard returns some of its own tickets; Starfall Vault lets you choose a prize at 360, 720 and 800 pulls; Celestial Bloom pays prisms on its Petal Path.</li>

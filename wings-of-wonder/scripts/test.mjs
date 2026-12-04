@@ -67,6 +67,12 @@ vm.runInContext(`{const s=defaults(),v=Rites.state(s),P=()=>WonderGear.stats(s).
  const w1=g(W),w2=g(W),o1=g(O),o2=g(O),a1=g(A),a2=g(A);if(!(w1>0&&w2>=w1&&o2>=o1*.9&&o1>0&&a2>=a1*.9))throw Error('repeats worth as much '+[w1,w2,o1,o2,a1,a2]);
  for(let k=0;k<12;k++)W();if(Rites.wingTier(s,id)!==Rites.wingTiers||!v.dust||!Rites.valid(v))throw Error('wing tier cap');for(let k=0;k<6;k++)O();if(Rites.orbTier(s,'tide')!==Rites.orbTiers)throw Error('orb cap');
  if(Rites.valid({...v,wc:{x:1}})||Rites.valid({...v,wc:{[id]:Rites.wingTiers}}))throw Error('wc validation');console.log('PASS repeats add full stats (tiers)')}`,context);
+vm.runInContext(`{const s=defaults(),v=Rites.state(s),rite=Rites.list[0];s.reinaFashion={owned:0,equipped:0,wingSkins:[rite.wings]};v.ev.luck=0;
+ const one=()=>.00001;const r=Rites.roll(v,rite,()=>.0002,s);if(r.kind!=='wings'||r.id!==Rites.list[1].wings||!r.fresh)throw Error('new wings first '+JSON.stringify(r));
+ s.reinaFashion.wingSkins=Rites.list.map(x=>x.wings);const r2=Rites.roll(v,rite,()=>.0002,s);if(r2.id!==rite.wings)throw Error('all owned: own wings');
+ v.auras={moon:1};const a=Rites.roll(v,rite,()=>.002,s);if(a.kind!=='aura'||a.id!=='ember')throw Error('new aura first '+JSON.stringify(a));
+ v.orbs={};for(const [id] of Rites.orbs.slice(0,9))v.orbs[id]=1;const o=Rites.roll(v,rite,(()=>{let c=0;return()=>c++?.5:.02})(),s);if(o.kind!=='orb'||o.id!==Rites.orbs[9][0])throw Error('new orb first '+JSON.stringify(o));
+ console.log('PASS new first: unowned wings, auras, orbs before repeats')}`,context);
 vm.runInContext(`{const A=Apparel,s=defaults();S=s;const own=A.items(s);if(!own.some(x=>x.key==='d:grove')||A.items(s).some(x=>x.key==='d:phoenix'))throw Error('Apparel catalog');
  const st0=A.stars(s).total,h0=stats().health;s.gold=10000;const u=A.up(s,'d:grove');if(!u||u.tier!==2||u.cost!==1200||s.gold!==8800||A.tier(s,'d:grove')!==2||A.stars(s).total!==st0+1)throw Error('Apparel tier-up');
  if(stats().health!==h0+200)throw Error('Apparel tier adds half the T1 stats');if(A.up(s,'d:phoenix')||A.activate(s,2)||!A.activate(s,1)||A.rec(s)!==1||stats().attack<=0)throw Error('Apparel records in order');

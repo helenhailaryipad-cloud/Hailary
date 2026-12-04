@@ -865,6 +865,10 @@ that said "GodGacha" (a reference name) is now "Star Rites".
   top tier. Tiers are shown as stars ("2★"). The prize card (`riteInfo(kind, riteId)`, also from each wing in the Collection)
   reads like the reference's Morphing card (user photos 2026-12-04 of "2-star Blazing Feathers": activation +97 M CP, a
   star needs 2 copies and adds only +20%): "N-star <name>", a star row, CP now, stats now with "▲ next star".
+- New first (2026-12-04, user: "in the reference, instead of new wings worth ~97 M you get an upgrade of the old ones"):
+  `Rites.roll(v, rite, rng, s)` with the save gives an item she LACKS before any repeat: the wings tier gives the rite's
+  wings, or if owned the next rite's (rotation order) she lacks (`newFirst`, `r.fresh`); auras the same; orbs draw from
+  the missing ones. Repeats only once all four wings / auras / ten orbs are owned. Cards say "New!" for a first copy.
 - Light look (2026-12-02, CSS "Star Rites, light look"): hall painting, prize bubbles and painted pull buttons kept; the tier
   rows, Luck row, lower area and bottom nav are ivory / lilac; every page and pop-up (Collection, Rewards, Rotation, Record,
   tier pick, `riteInfo`, the Congratulations result) is a light card. The Secret Shop was already light.
