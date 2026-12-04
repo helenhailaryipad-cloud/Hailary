@@ -968,7 +968,7 @@ function tiSynth() {
   const places = Array.from({ length: TI_SYN_STONES }, (_, k) => {
     if (k >= sp.n) return lockPl;
     const id = tiIn[k], p = id && Titans.piece(S, id);
-    return p ? `<button class="ti-pl full" style="--qc:${Titans.quals[p.q].col}" onclick="tiIn.splice(${k},1);showTitans()">${denPlain}${tiIco(p.k, p.q)}</button>` : `<button class="ti-pl" onclick="tiAdd()">${denPlain}+</button>`;
+    return p ? `<button class="ti-pl full" style="--qc:${Titans.quals[p.q].col}" onclick="tiIn.splice(${k},1);showTitans()">${denPlain}${tiIco(p.k, p.q)}</button>` : `<button class="ti-pl" title="Select stone" onclick="tiFillPick()">${denPlain}+</button>`;
   }).join('');
   const kinds = Titans.kinds.map((K, k) => `<button class="ti-kd${k === tiSk ? ' on' : ''}" style="--qc:${Titans.quals[tiSq].col}" title="${kindN(k)} ${Titans.quals[sp.from].name} T${tiSt} stones in the bag" onclick="tiSk=${k};showTitans();tiSynCard(${k})">${denPlain}${tiIco(k, tiSq)}<small>${K.name}</small><b class="${crafts ? 'ok' : ''}">${kindN(k)}</b></button>`).join('');
   $('#main').innerHTML = `<section class="ti-room syn">${tiTop('Synthesize')}
@@ -996,6 +996,12 @@ let tiCore = 0;
 function tiCorePick() {
   const sp = Titans.synth(tiSq), c = Titans.synthCores(S, tiSq, tiSt), on = Titans.synthCore(S, tiSq, tiSt, tiCore);
   tiPop(`<h4>Select stone <small>${Titans.quals[sp.core].name} T${tiSt}, any kind</small></h4>${c.length ? `<div class="ti-corelist">${c.map(p => `<button class="${on && on.i === p.i ? 'on' : ''}" style="--qc:${Titans.quals[p.q].col}" onclick="tiCore=${p.i};$('#modal').close();showTitans()">${denPlain}${tiIco(p.k, p.q)}<span><b>${esc(Titans.name(p))}</b><small>T${p.t} · Lv.${p.l}${on && on.i === p.i ? ' · chosen' : ''}</small></span></button>`).join('')}</div>` : `<p class="ti-l off">No free ${Titans.quals[sp.core].name} T${tiSt} stone yet: synthesize one first.</p>`}`);
+}
+// Select stone for an empty filler place (reference photo: the lower "+" lists the Red stones in the bag); Add / Synthesize
+// still fill the places automatically (lowest level first)
+function tiFillPick() {
+  const sp = Titans.synth(tiSq), c = Titans.synthInputs(S, tiSq, tiSt).filter(p => !tiIn.includes(p.i));
+  tiPop(`<h4>Select stone <small>${Titans.quals[sp.from].name} T${tiSt}, any kind</small></h4>${c.length ? `<div class="ti-corelist">${c.map(p => `<button style="--qc:${Titans.quals[p.q].col}" onclick="tiIn.length<${sp.n}&&tiIn.push(${p.i});$('#modal').close();showTitans()">${denPlain}${tiIco(p.k, p.q)}<span><b>${esc(Titans.name(p))}</b><small>T${p.t} · Lv.${p.l}</small></span></button>`).join('')}</div>` : `<p class="ti-l off">No free ${Titans.quals[sp.from].name} T${tiSt} stone in the bag.</p>`}`);
 }
 function tiAdd(all) { const sp = Titans.synth(tiSq), cand = Titans.synthInputs(S, tiSq, tiSt).filter(p => !tiIn.includes(p.i)); if (!cand.length) { toast('No free ' + Titans.quals[sp.from].name + ' T' + tiSt + ' stones'); return; } for (const p of cand) { if (tiIn.length >= sp.n) break; tiIn.push(p.i); if (!all) break; } showTitans(); }
 function tiSyn() {
