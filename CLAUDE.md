@@ -882,10 +882,6 @@ that said "GodGacha" (a reference name) is now "Star Rites".
   `Rites.packs` = nine 500-ticket packs for 50 ... 450 prisms (once each per rite), then an open row 500 tickets for `packMore`
   500 prisms without limit (`buyPack(s, packs.length)`, count in optional `ev.more`); ticket packs are listed before the prism
   packs. Old saves with the former once-only 500 pack (index 9) stay valid (`packsOld`).
-- Ticket packs (2026-12-04, user photos of the reference's Secret Shop: "the more pulls the dearer; after 450 always 500"):
-  `Rites.packs` = nine 500-ticket packs for 50 ... 450 prisms (once each per rite), then an open row 500 tickets for `packMore`
-  500 prisms without limit (`buyPack(s, packs.length)`, count in optional `ev.more`); ticket packs are listed before the prism
-  packs. Old saves with the former once-only 500 pack (index 9) stay valid (`packsOld`).
 - Hoard Skins (2026-12-04, user photos of the reference's dragon gacha prizes, UR elf skins and mount skins: "all prizes are
   so-so"): Dragon Hoard alone rolls band `skin` (.8%, `oddsBy.ember.skin`, other rites 0) = one of `Rites.hoardSkins` by
   weight: elves Emberwhelp Sprite, Goldhoard Pixie, Jadepearl Sprite, Starwhelp Dreamer (UR, `comp-elf-hoard<key>`), mounts
