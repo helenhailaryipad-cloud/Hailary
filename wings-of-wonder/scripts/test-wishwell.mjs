@@ -34,5 +34,5 @@ s2.rites.t[rt.id] = 0; s2.scales = 600; s2.rites.auto = true; const pr = R.pull(
 t(R.valid(s2.rites), 'rites still valid');
 const s3 = { scales: 0, owned: [] }, T3 = R.anchor + 864e5; R.state(s3, T3); const pid = R.featuredPet(R.period(T3));
 const g3 = R.cashGrant(s3, 1, T3); t(g3 && s3.scales === 300 && s3.owned.includes(pid) && s3.petSpares[pid] === 3 && R.cashGrant(s3, 1, T3) === null, 'prism pack: prisms, tickets, pet copies, once per rite');
-t(R.packs.length === 10 && R.packs[9] === 500 && R.valid(s3.rites), 'ten ticket packs 50..500');
+t(R.packs.length === 9 && R.packs[8] === 450 && R.packMore === 500 && R.valid(s3.rites), 'nine ticket packs 50..450, then 500 without limit');
 console.log('Wishwell:', ok, 'checks passed');
