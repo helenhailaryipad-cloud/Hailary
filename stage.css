@@ -16802,3 +16802,6 @@ html body #modal .rf-pop .rf-facs button::before,html body #modal .rf-pop .rf-fa
 @media (prefers-reduced-motion:reduce){#resultCard .md-obtain{display:none}}
 html body #stage #main .mu-ready b{color:#2f8a3a}html body #stage #main .mu-ready small{font:800 min(2.6cqw,1.7cqh,12px)/1.1 Arial,sans-serif!important;color:#7a5ad0!important}
 #resultCard .md-obtain{top:30%}#resultCard .md-obtain span{animation-duration:2s}
+/* Riding wings from her back (2026-12-05, user: "the wings flew off a little", their root sat at her head): fashion wings
+   lower and a little left, onto the rider's shoulder blades; the square starter wings w0-w3 (root low in the picture) stay. */
+.city-hud .city-wings.riding:not(.starter){left:13.2%;top:30%}
