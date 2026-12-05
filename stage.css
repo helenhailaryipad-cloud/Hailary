@@ -16709,3 +16709,4 @@ html body #stage #main .ra-room .ra-orb small{margin-top:8px;padding:2px 12px;ba
  box-shadow:0 0 0 1.5px #e8b84a,0 3px 6px rgba(40,10,40,.35);font-size:min(3.2cqw,14px)!important}
 html body #stage #main .ra-room .ra-orb.ultra small{background:linear-gradient(90deg,#8a4a06,#e8a81a,#8a4a06)!important;color:#fffbe0!important}
 html body #stage #main .ra-room .ra-head{z-index:3}html body #stage #main .ra-room .ra-head h1{position:relative;z-index:3}
+html body #stage #main .ra-room .ra-orb small,html body #stage #main .ra-room .ra-orb em{position:relative;z-index:2}
