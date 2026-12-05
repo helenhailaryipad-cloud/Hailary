@@ -898,11 +898,15 @@ that said "GodGacha" (a reference name) is now "Star Rites".
   `scripts/build-rites-art.py` (wings, auras, hall backgrounds `comp-rites-bg-<id>`, icon atlas `comp-rites-icons`:
   tickets, orbs, luck chest, stardust). Hosted bundle 33.03 MB (about 0.5 MB spare). All numbers are placeholders.
 
-- Each rite its own rare prizes (2026-12-04, user: "every gacha is different"): the Rare tier = shared core `Rites.rare`
-  (Moon Chest, Jewel Box, Pet Egg, Seal Satchel, Wish Ticket) + `Rites.rareBy[rite]` (`rareOf(rite)` in `roll`): Moonwell =
-  Rose Shard Bundle, Sealed Rune Casket (red Titan stones only here), Seeker's Compass; Dragon Hoard = Relic Chest, Ascension
-  Shard, Evolution Ore; Starfall Vault = Rose Shard Bundle, Starlight Quill, Divine Spark; Celestial Bloom = Spirit Ember,
-  Mythic Plume, Pet Treat. Shown in Rates ("This rite adds") and Rotation (green "Rare:" line). Values in `Rites.values`.
+- Each rite its own focus (2026-12-05, user: "one gacha for upgrades, another for stones; do not give much, you really buy it
+  all like in a shop"): `Rites.focus` names it; the Rare tier (15%, was 25%; Dragon Hoard too) = shared `Rites.rare` (Moon
+  Chest, Wish Ticket) + `Rites.rareBy[rite]` (`rareOf`), the Common tier = `Rites.common` + `commonBy[rite]` (`commonOf`):
+  Moonwell = Gear upgrades (Ascension Shard, Evolution Ore, Enchant Scroll, Divine Spark, Awakening Crystal; common Aurora
+  stone); Dragon Hoard = Pets (Pet Treat, Rebirth Stone, Spirit Ember, Mythic Plume, Pet Egg; common Badge Ore); Starfall
+  Vault = Stones (Rose Shard Bundle, Sealed Rune Casket = red Titan stones only here, Star / Moon set stones, Jewel Box; common
+  Seeker's Compass); Celestial Bloom = Companions & wings (mount / elf / cloak materials, Wing Plume, Starlight Quill, Relic
+  Chest; common Relic Dust, footprint material). Shown in Rates and Rotation. Values in `Rites.values`. A rite costs about
+  4,000+ prisms to reach 240 pulls (nine ticket packs + the 500-prism repeats) on top of ~5,500 free tickets.
 - Repeat wings (2026-12-04, user: "wings dropped 2-3 times for both heroes, that gives almost nothing"): besides the
   stardust, a repeat of owned rite wings raises THAT wing in Wing Ascension (`Rites.dup`, `dupWing`): +10 levels free and
   10 Starlight Quills (golden ultra wings +15 and 22); levels past Lv. 50 become 6 Wing Plumes each; the card says
@@ -956,8 +960,7 @@ that said "GodGacha" (a reference name) is now "Star Rites".
   prisms at 1 / 20 / 35 / 50 pulls and Jackpot Levels 2-7 at 10 / 26 / 70 / 136 / 241 / 409 pulls (tickets back at Lv. 2, 3, 5,
   prisms at 4, 50 free pulls at Lv. 6 and 7 banked in optional `ev.fp`, used before tickets in `pull`); every level above 1
   multiplies all bands but rare by 1 + `jackStep` .06 (`jackLevel`). Altar row `riteJackRow` (CSS "Celestial Bloom Jackpot
-  Level row"). Prize types per rite (reference: MagicRite wings / skins, DracGacha orbs / pets / mounts, Priceless auras /
-  cloaks, GodGacha footprints / back pieces) are NOT aligned yet.
+  Level row"). Prize types per rite: see "Each rite its own focus".
 - Light look (2026-12-02, CSS "Star Rites, light look"): hall painting, prize bubbles and painted pull buttons kept; the tier
   rows, Luck row, lower area and bottom nav are ivory / lilac; every page and pop-up (Collection, Rewards, Rotation, Record,
   tier pick, `riteInfo`, the Congratulations result) is a light card. The Secret Shop was already light.
@@ -2717,7 +2720,7 @@ the reference's "OldGods". Own names, art and wording; placeholders throughout.
   all-ARP). Forms stay 4-5 cells at Moonlit (the reference's two visible rows hide a third).
 - Rose Shards only from the gacha (2026-12-03, user photo of the reference's Sourcestone, Acquisition: Events; "only in the
   gacha"): bag item `rosePouch` Rose Shard Bundle (Chest, `give.rose` 20 -> `S.titans.rs`, gain kind 'rose', icon
-  `forge-rosePouch` = cell 2 of titan-items) is a Star Rites rare prize in Moonwell and Starfall (`Rites.rareBy`). The Dust Shop ware `shard` is `off`
+  `forge-rosePouch` = cell 2 of titan-items) is a Star Rites rare prize of Starfall Vault only (`Rites.rareBy`). The Dust Shop ware `shard` is `off`
   (id kept for saves), the Forgotten Realm pays none.
 - Not built: Sunlit II / III titans' own art (they exist as qualities), the reference's
   "Divine Realm" event shop.

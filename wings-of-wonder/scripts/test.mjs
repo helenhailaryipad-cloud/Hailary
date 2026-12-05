@@ -55,11 +55,11 @@ vm.runInContext(fs.readFileSync('src/treasure.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/mustdo.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/topup.js','utf8'),context);
 vm.runInContext(`{const s=defaults(),r=WonderGear;const v=Titans.data(s),rs=v.rs;r.bagAdd(s,'rosePouch',2);const out=r.useBagItem(s,'rosePouch',2);if(!out.ok||Titans.data(s).rs!==rs+40||!out.gains.some(g=>g.kind==='rose'&&g.n===40))throw Error('Rose Shard Bundle');
- if(!Rites.rareOf(Rites.list[0]).includes('rosePouch')||Titans.shopBuy&&Titans.shopBuy(s,'shard')||Titans.realmLoot.fallen.rs||Titans.realmLoot.wraith.rs)throw Error('Rose Shards only from Star Rites');console.log('PASS Rose Shards only from Star Rites')}`,context);
+ if(!Rites.rareOf(Rites.list[2]).includes('rosePouch')||Rites.rareOf(Rites.list[0]).includes('rosePouch')||Titans.shopBuy&&Titans.shopBuy(s,'shard')||Titans.realmLoot.fallen.rs||Titans.realmLoot.wraith.rs)throw Error('Rose Shards only from Star Rites');console.log('PASS Rose Shards only from Star Rites')}`,context);
 vm.runInContext(`{const ids=Rites.list.map(r=>Rites.rareOf(r).join());if(new Set(ids).size!==4)throw Error('rare pools differ');for(const r of Rites.list)for(const id of Rites.rareOf(r)){if(!WonderGear.bagItemById[id])throw Error('rare item '+id);if(!Rites.values[id])throw Error('rare value '+id)}
- const red=Rites.list.filter(r=>Rites.rareOf(r).includes('titanSeal')).map(r=>r.id);if(red.join()!=='moon')throw Error('red stones only in Moonwell');
+ const red=Rites.list.filter(r=>Rites.rareOf(r).includes('titanSeal')).map(r=>r.id);if(red.join()!=='star')throw Error('red stones only in Starfall Vault');
  const s=defaults(),seen=new Set();let x=7;const rng=()=>(x=(x*16807)%2147483647)/2147483647;Rites.state(s);for(let k=0;k<3000;k++){const r=Rites.roll(s.rites,Rites.list[1],rng);if(r.kind==='item'&&r.rarity==='rare')seen.add(r.id)}
- if(seen.has('titanSeal')||seen.has('rosePouch')||!seen.has('relicChest'))throw Error('Dragon Hoard pool '+[...seen]);console.log('PASS every rite has its own rare prizes')}`,context);
+ if(seen.has('titanSeal')||seen.has('rosePouch')||!seen.has('rebirthStone')||seen.has('ascendShard'))throw Error('Dragon Hoard pool '+[...seen]);console.log('PASS every rite has its own rare prizes')}`,context);
 vm.runInContext(`{const s=defaults(),v=Rites.state(s),id=Rites.list[0].wings;s.reinaFashion={owned:0,equipped:0,wingSkins:[id]};
  const r=Rites.give(s,v,{kind:'wings',id,name:'x',rarity:'legend'});if(r.tier!==2||Rites.wingTier(s,id)!==2||WingUp.level(s,id)!==10||(s.bag.wingQuill||0)<10)throw Error('repeat wings raise the wing');
  s.wingup.lv[id]=48;const r2=Rites.give(s,v,{kind:'wings',id,name:'x',rarity:'legend'});if(WingUp.level(s,id)!==50||r2.dup.plume!==48)throw Error('repeat past cap');

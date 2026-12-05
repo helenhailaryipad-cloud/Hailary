@@ -47,7 +47,7 @@ for(const x of [g,st,b,p,a])assert.ok(R.valid(x.rites),'valid');
 assert.ok(!R.valid({...a.rites,aura:'star'}));assert.ok(!R.valid({...a.rites,t:{nope:5}}));assert.ok(!R.valid({...a.rites,auras:{ember:9}}));assert.ok(!R.valid({...a.rites,ev:{...a.rites.ev,luck:15}}));
 // Rough rates over many pulls match the table.
 const m={scales:0};R.state(m,T0);m.rites.t.moon=1e8;const cnt={};for(let i=0;i<4000;i++)for(const r of R.pull(m,10,rng,T0).results)cnt[r.rarity]=(cnt[r.rarity]||0)+1;
-assert.ok(cnt.rare/40000>.22&&cnt.rare/40000<.28,'rare rate '+cnt.rare/40000);
+assert.ok(cnt.rare/40000>.12&&cnt.rare/40000<.18,'rare rate '+cnt.rare/40000);
 console.log('PASS Rites: win feed, rotation, welcome tickets, costs and the free pull, luck within 15, wings only at pull 1800, no auto next-rite tickets, Moonwell returns, Starfall choices, Bloom Jackpot Levels, new rite keeps tickets, shop and dust, auras and orb sets, validation, rates',JSON.stringify(cnt));
 // Starlit Vouchers: universal, swapped 1:1 into the running rite.
 const u={};R.state(u,T0);assert.equal(R.addVouchers(u,75,T0),75);assert.equal(R.redeem(u,100,T0),null);const rr=R.redeem(u,75,T0);assert.equal(rr.n,75);assert.equal(R.tickets(u,'moon'),R.welcome+75);assert.equal(R.vouchers(u),0);
