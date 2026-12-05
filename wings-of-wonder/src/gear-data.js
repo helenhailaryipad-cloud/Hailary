@@ -679,6 +679,8 @@ const bagItems=[
  {id:'titanSeal',name:'Sealed Rune Casket',kind:'Chest',rarity:'o',art:true,titan:'shrine',text:'Holds one rune stone for the Ancient Titans: Purple 60%, Orange 35%, Red 5%.',give:{titan:true}},
  {id:'rosePouch',name:'Rose Shard Bundle',kind:'Chest',rarity:'p',art:true,titan:'shrine',text:'20 Rose Shards for the Ancient Titans: Moonlit and Sunlit runes are synthesized with them. Only from Star Rites pulls.',give:{rose:20}},
  {id:'titanCard',name:'Titan Summon Card',kind:'Titan Material',rarity:'r',mat:true,art:true,titan:'slot',text:'Unlocks Ancient Titans summon slots: slot 2 takes 3 (hero Lv. 60), slot 3 takes 6 (Lv. 150). Drops in the Forgotten Realm.'},
+ // Ally Help (2026-12-05, src/allyhelp.js): the token of the Helper's Exchange, sent with the thank-you notes of helped allies.
+ {id:'helpBadge',name:'Help Badge',kind:'Token',rarity:'o',mat:true,art:true,help:true,text:'A token earned by helping others clear their dungeons; spend it in the Helper\'s Exchange. Every ally you help sends you Help Badges with a thank-you note.'},
 ];
 const bagItemById=Object.fromEntries(bagItems.map(i=>[i.id,i]));
 const bagOf=s=>s.bag||{...bagStarter},vaultOf=s=>s.vault||{};

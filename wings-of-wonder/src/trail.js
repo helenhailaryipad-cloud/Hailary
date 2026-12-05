@@ -26,11 +26,13 @@ const Trail = {
     ['goldspend', 'Spend gold', 'fashion'],
     ['prisms', 'Spend prisms', 'rites'],
     ['guildwar', 'Attack in Guild War', 'cityGuild'],
-    ['cloudhunt', 'Hunt sky beasts in Cloud War', 'cloudWar']
+    ['cloudhunt', 'Hunt sky beasts in Cloud War', 'cloudWar'],
+    ['allyhelp', 'Help allies clear dungeons', 'allyHelp'],
+    ['gather', 'Stay 5 minutes at the Guild Gathering', 'gathering']
   ],
   goals: {
-    s: { dungeon: 2, wheel: 1, expdun: 1, arcade: 1, fish: 3, carnage: 300, guildsign: 1, guildhit: 1, flower: 3, chat: 1, contest: 1, siege: 1, summon: 5, pull: 10, goldspend: 5000 },
-    g: { dungeon: 3, wheel: 3, expdun: 2, fish: 6, carnage: 800, guildhit: 2, flower: 5, contest: 2, summon: 20, pull: 30, goldspend: 20000, prisms: 300, guildwar: 1, cloudhunt: 2 },
+    s: { dungeon: 2, wheel: 1, expdun: 1, arcade: 1, fish: 3, carnage: 300, guildsign: 1, guildhit: 1, flower: 3, chat: 1, contest: 1, siege: 1, summon: 5, pull: 10, goldspend: 5000, allyhelp: 1 },
+    g: { dungeon: 3, wheel: 3, expdun: 2, fish: 6, carnage: 800, guildhit: 2, flower: 5, contest: 2, summon: 20, pull: 30, goldspend: 20000, prisms: 300, guildwar: 1, cloudhunt: 2, allyhelp: 2, gather: 1 },
     d: { dungeon: 5, wheel: 5, fish: 10, carnage: 1200, guildhit: 3, flower: 10, contest: 4, summon: 40, pull: 60, goldspend: 50000, prisms: 1280, guildwar: 2, cloudhunt: 4 }
   },
   // Reward of one task in each tab. rite = tickets of the running Star Rite.

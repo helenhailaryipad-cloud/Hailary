@@ -2733,3 +2733,43 @@ titans.js), screen `grace`. Placeholders throughout.
 - Art (image model): `art-source/grace/{bg,emblems,sigils,seal}.webp` -> `grace-bg` 1024 x 1536 q93, atlases `grace-emblems`
   (4 x 2 of 320), `grace-sigils` (4 x 2 of 256, order of `Grace.list`), `grace-seal` 384 by `scripts/build-grace-art.py`;
   chat preview: `grace-*` in `STORE`. Tests: `node scripts/test-grace.mjs` + a test.mjs PASS.
+
+## Guild Gathering (2026-12-05, built by a helper agent)
+User: "an event like a pool or a ball: the guild comes and just sits there, EXP is credited, by time". `src/gathering.js`
+(rules `Gathering`, UI below `GATHERING_UI`, prefix `gg` / `.gg-*`: `ga` belongs to the Guild Auction), screen `gathering`,
+CSS "Guild Gathering" at the end of `stage.css`. Placeholders throughout.
+- Starlight Ball / Moonpool Springs take turns by UTC day (`venues`, same rules), open `window` 20:00-20:30 UTC; closed = a light
+  card with both times in local time and a countdown; no guild = "Join a guild first".
+- While the screen is open in the window: every `tick` 10 s `xpPerTick(lv)` (1 + lv/100) hero EXP x (1 + `perMate` 2% per guildmate
+  present), paid through `gain()`; `sit` never adds more seconds than the window has run (a long absence pays nothing extra), day cap
+  = the window. The UI adds only seconds it watched (1 s interval, at most 3 s a step, skips a hidden page, stops off the screen).
+  When the window closes on the screen: `resultShow` "See you tomorrow!".
+- AI guildmates (guild members, labelled AI) arrive / leave at moments seeded by guild + member + day (`mates`, `skipOdds` 20% miss the
+  day), stand on the floor (dance sway) or sit in the water (`.gg-water` band); one arena-fig figure per member of each sex
+  (`ggFig`). Chat strip: a seeded line every 35 s from someone present (`chat`, no repeats) + her cheers and greetings.
+- Toast / Splash once every `cheerEvery` 60 s = `cheerTicks` 3 ticks of EXP + emote. `attendSecs` 300 s = `trailTick('gather')` once.
+- Ways in: Guild Info banner `gatherBanner()` (with the Ally Help button, `.gi-extra`), home Guild "!" (`cityDue('clan')` also when
+  `Gathering.due`), Must-Do Time Limited window `gather` (kind `xp` x1.1: `gain()` adds `MustDo.timedMul('xp')`), Wayfarer Gold
+  task `gather` 1. Optional save `S.gather {day, secs, xp, cheers, last}` (`Gathering.valid`).
+- Art (image model): `art-source/gathering/{ball,pool}.webp` -> `gather-ball`, `gather-pool` 1024 x 1536 q93 (+ AVIF) by
+  `scripts/build-gathering-art.py`; chat preview: `STORE`.
+
+## Ally Help (2026-12-05, built by a helper agent)
+User: "points for helping others clear dungeons", then reference photos (team of three, 3-star Victory with "Obtain ..." and Items
+Obtained, thank-you notes with 2 badges, a badge shop restocking daily). `src/allyhelp.js` (rules `AllyHelp`, UI below
+`ALLYHELP_UI`, `.ah-*`, CSS "Ally Help"), screen `allyHelp`. Placeholders throughout.
+- Help Board: `requests` 8 a UTC day from AI friends / guildmates (guildmates first), each vs a guardian of a tier she has unlocked
+  (`pool`, at most `lvAbove` 12 levels over hers; seeded by day, kept in `req`). Help = short auto fight (team: her, the ally, a
+  second AI; `fightMs` 8-12 s, Skip), no energy, no normal loot; win chance from her level vs Recommended (`chance`).
+- First `dailyPaid` 5 helps a UTC day pay, later = practice. Win: `share(tier)` gold + Dew of Wisdom at once, intimacy `heartsWin`
+  30, a Thank-you Note from the ally (Social -> Notes, `mailGift`) carrying `noteBadges` 2 Help Badges (bag item `helpBadge`, icon
+  `forge-helpBadge`; its card says where to spend them). Loss: `consolation(tier)` gold + `lossBadges` 1 badge, intimacy 10.
+  Result = `resultShow` Victory / Defeat (3 stars, "Obtain ..." lines, Items Obtained, "Auto exit in 8 s", Read the note).
+- Helper's Exchange (tab of the room; General Store All Shops card `helper`, now twelve cards): restocks daily 00:00 UTC (`shop`,
+  [ware, item, n, badges, limit a day]): featured pet shard (`featPet`) 5 / 10, six companion materials + Wing Plume 2 / 6 each,
+  Seeker's Compass 30 / 1, Oak Chest 4 / 2. Banner `help-shop` (original otter quartermaster).
+- Ways in: dungeon lobby left column "Ally Help", Guild Info button, Must-Do row "Help allies" (3 = 15 activity), Wayfarer task
+  `allyhelp` (Silver 1, Gold 2), the badge's bag card (Exchange). Red dots `AllyHelp.due` / `shopDue`.
+- Optional save `S.allyhelp {day, req[[folk, dungeon]], done[], total, wins, shop{day, b{ware:n}}}` (`AllyHelp.valid`).
+- Art (image model): `art-source/allyhelp/{point,shop}.webp` -> `forge-helpBadge` 384 q95, `help-shop` 1536 x 1024 q93 by
+  `build-gathering-art.py`; chat preview: `STORE`. Tests: two PASS blocks in `scripts/test.mjs`.
