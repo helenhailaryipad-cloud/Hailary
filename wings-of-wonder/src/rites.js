@@ -4,18 +4,19 @@
 // NEVER guaranteed - user: "450 pulls in the reference gave one aura and small things"), the rite's AURA (a ring of light at her feet, real stats, copies raise its
 // tier), one of ten WISH ORBS (a collection with set bonuses at 4 / 7 / 10), then bag items. Luck: within 15 pulls an
 // orb is certain (never wings or an aura); it resets when one drops. Tickets of the NEXT rite for pulls here are the
-// Wishwell goals (src/wishwell.js); only Dragon Hoard returns some of its own tickets (Moonwell has no return, user), Starfall Vault lets her pick a prize at 360 / 720
-// / 800 instead, Celestial Bloom pays prisms on its Petal Path. Duplicates turn into stardust for the Dust Shop.
+// Wishwell goals (src/wishwell.js). Own rewards as in the reference (her ChatGPT chat, docs/reference-gachas.md): Moonwell and
+// Dragon Hoard return their own tickets, Starfall Vault has no returns but lets her pick a prize at 360 / 720 / 800, Celestial
+// Bloom climbs Jackpot Levels (tickets back, then 50 free pulls twice; better odds each level) plus small prism steps. Duplicates turn into stardust for the Dust Shop.
 // Every number here is a placeholder. Rules are pure (node scripts/test-rites.mjs); the UI is below RITES_UI.
 const Rites = {
   anchor: Date.UTC(2026, 10, 23), eventDays: 3.5, cost: 50,
   list: [
-    { id: 'moon', name: 'Moonwell Rite', ticket: 'Moon Sigil', wings: 'fashion-wing-28', wingName: 'Moonwell Seraph', icon: 0, extra: '', hue: '#b9a6ff' },
+    { id: 'moon', name: 'Moonwell Rite', ticket: 'Moon Sigil', wings: 'fashion-wing-28', wingName: 'Moonwell Seraph', icon: 0, extra: 'returns', hue: '#b9a6ff' },
     // Dragon Hoard has NO wings (user photos of the reference's dragon gacha: "wings do not drop in this gacha"): its grand
     // prize is a Legendary pet, the left prize a Dragon Pearl, and every pull pays Dragon Scales (Exchange, Resonance below).
     { id: 'ember', name: 'Dragon Hoard', ticket: 'Ember Scale', pet: 'd54', petName: 'Hoardflame Dragon', icon: 1, extra: 'dragon', hue: '#ff8a4a' },
     { id: 'star', name: 'Starfall Vault', ticket: 'Star Key', wings: 'fashion-wing-30', wingName: 'Starfall Comet', icon: 2, extra: 'choice', hue: '#5fd6c0' },
-    { id: 'bloom', name: 'Celestial Bloom', ticket: 'Bloom Charm', wings: 'fashion-wing-31', wingName: 'Celestial Bloom', icon: 3, extra: 'petals', hue: '#ff8ac8' }
+    { id: 'bloom', name: 'Celestial Bloom', ticket: 'Bloom Charm', wings: 'fashion-wing-31', wingName: 'Celestial Bloom', icon: 3, extra: 'jackpot', hue: '#ff8ac8' }
   ],
   // Wings that used to be a rite prize (Dragonfire Crest, Dragon Hoard before 2026-12-04): owners keep them and their tiers.
   legacyWings: { 'fashion-wing-29': 'Dragonfire Crest' },
@@ -106,6 +107,8 @@ const Rites = {
   // The rite's wings are certain only at pull 1,800 of the event (user: "wings are 'guaranteed' at 1,800 pulls"); the
   // aura and the ultra prize are never guaranteed.
   grandAt: 1800,
+  // Celestial Bloom: every Jackpot Level above 1 raises the odds of orbs, skins, auras and wings by jackStep (placeholder).
+  jackStep: .06,
   // Milestones of one event, by pulls made in it: cur = tickets of this rite back, prisms, pick = choose a prize. Only
   // some rites have them (Rites.list[].extra). Tickets of the NEXT rite for pulls here are the Wishwell's Goals
   // (src/wishwell.js, like the reference's Adventure Goals), claimed there by hand, not paid here.
@@ -114,7 +117,12 @@ const Rites = {
     // Dragon Hoard's Accumulative Rewards (user photos): its own tickets back, a Dragon Pearl at 300.
     dragon: [{ at: 120, cur: 750 }, { at: 250, cur: 1750 }, { at: 300, pearl: 1 }, { at: 400, cur: 2500 }, { at: 600, cur: 3000 }, { at: 950, cur: 4000 }, { at: 1350, cur: 4000 }, { at: 1800, cur: 4000 }],
     choice: [{ at: 360, pick: 1 }, { at: 720, pick: 1 }, { at: 800, pick: 1 }],
-    petals: [{ at: 50, prisms: 100 }, { at: 100, prisms: 200 }, { at: 200, prisms: 400 }]
+    // Moonwell's own returns (the reference's MagicRite: 80 / 160 / 250 / 385 / ~585 pulls).
+    returns: [{ at: 80, cur: 800 }, { at: 160, cur: 1600 }, { at: 250, cur: 2400 }, { at: 385, cur: 3200 }, { at: 585, cur: 4000 }],
+    // Celestial Bloom (the reference's GodGacha): Total Draw prisms at 1 / 20 / 35 / 50 pulls and Jackpot Levels 2-7 (jl): own
+    // tickets back, 50 free pulls at Lv. 6 and Lv. 7 (fp, banked in ev.fp, used before tickets).
+    jackpot: [{ at: 1, prisms: 20 }, { at: 10, cur: 500, jl: 2 }, { at: 20, prisms: 30 }, { at: 26, cur: 500, jl: 3 }, { at: 35, prisms: 50 }, { at: 50, prisms: 100 },
+      { at: 70, prisms: 150, jl: 4 }, { at: 136, cur: 1000, jl: 5 }, { at: 241, fp: 50, jl: 6 }, { at: 409, fp: 50, jl: 7 }]
   },
   // Ticket packs for prisms, once each per event, each step dearer (user photos of the reference's Secret Shop: 500
   // tickets for 50, 100 ... 450 crystals), all cheaper than the 1:1 exchange; and the Dust Shop. Tickets are NEVER sold
@@ -200,6 +208,7 @@ const Rites = {
   ends(period) { return this.anchor + (period + 1) * this.eventDays * 864e5; },
   day(now = Date.now()) { return new Date(now).toISOString().slice(0, 10); },
   orbName(id) { return (this.orbs.find(o => o[0] === id) || [, id])[1]; },
+  jackLevel(v, rite) { return rite.extra === 'jackpot' ? 1 + this.milestones(rite).filter(m => m.jl && v.ev.got.includes(m.at)).length : 1; },
   milestones(rite) { return [...this.steps, ...(this.extras[rite.extra] || [])].sort((a, b) => a.at - b.at); },
 
   // The save part, with the event clock applied: a new event starts a fresh counter (tickets stay).
@@ -222,7 +231,7 @@ const Rites = {
     let tier;
     if (forceGrand) tier = 'wings';
     else {
-      const r = rng(), o = this.oddsOf(rite);
+      const r = rng(), jb = 1 + (this.jackLevel(v, rite) - 1) * this.jackStep, o0 = this.oddsOf(rite), o = jb > 1 ? Object.fromEntries(Object.entries(o0).map(([k, x]) => [k, k === 'rare' ? x : x * jb])) : o0;
       let a = 0; tier = 'common';
       for (const k of ['ultra', 'wings', 'pearl', 'skin', 'aura', 'orb', 'rare']) { a += o[k] || 0; if (r < a) { tier = k; break; } }
       if (forceLuck && (tier === 'rare' || tier === 'common')) tier = 'orb';
@@ -280,6 +289,8 @@ const Rites = {
       if (m.prisms) { s.scales = (s.scales || 0) + m.prisms; row.prisms = m.prisms; }
       if (m.pearl) { s.bag ??= {}; s.bag.dragonPearl = (s.bag.dragonPearl || 0) + m.pearl; row.pearl = m.pearl; }
       if (m.orb) { const missing = this.orbs.filter(o => !v.orbs[o[0]]), o = (missing.length ? missing : this.orbs)[Math.floor(rng() * (missing.length || this.orbs.length))]; row.orb = this.give(s, v, { kind: 'orb', id: o[0], name: o[1], rarity: 'epic' }); }
+      if (m.fp) { v.ev.fp = (v.ev.fp || 0) + m.fp; row.fp = m.fp; }
+      if (m.jl) row.jl = m.jl;
       if (m.pick) row.pick = 1;
       paid.push(row);
     }
@@ -290,6 +301,7 @@ const Rites = {
   pull(s, count, rng = Math.random, now = Date.now(), free = false) {
     const v = this.state(s, now), rite = this.rite(v.ev.period);
     if (free) { if (count !== 1 || v.ev.free === this.day(now)) return { ok: false, err: 'free' }; v.ev.free = this.day(now); }
+    else if ((v.ev.fp || 0) >= count) v.ev.fp -= count;
     else {
       const need = this.cost * count, short = need - this.tickets(s, rite.id);
       // Auto-purchase: the missing tickets are bought 1:1 with prisms when she turned it on.
@@ -442,7 +454,7 @@ const Rites = {
     if (v.prev !== undefined && !(obj(v.prev) && Number.isSafeInteger(v.prev.period) && int(v.prev.pulls))) return false;
     const e = v.ev; if (e === null || e === undefined) return true;
     return obj(e) && Number.isSafeInteger(e.period) && int(e.pulls) && int(e.luck) && e.luck < this.luckMax && Array.isArray(e.got) && e.got.every(int)
-      && int(e.picks) && typeof e.grand === 'boolean' && Array.isArray(e.packs) && e.packs.every(i => Number.isInteger(i) && i >= 0 && i < this.packsOld) && (e.more === undefined || int(e.more)) && (e.sx === undefined || obj(e.sx) && Object.entries(e.sx).every(([k, n]) => this.scaleShop[k] && Number.isInteger(n) && n >= 1 && n <= this.scaleShop[k].limit)) && (e.cash === undefined || Array.isArray(e.cash) && e.cash.every(i => Number.isInteger(i) && i >= 0 && i < this.cashPacks.length)) && typeof e.free === 'string';
+      && int(e.picks) && typeof e.grand === 'boolean' && Array.isArray(e.packs) && e.packs.every(i => Number.isInteger(i) && i >= 0 && i < this.packsOld) && (e.more === undefined || int(e.more)) && (e.sx === undefined || obj(e.sx) && Object.entries(e.sx).every(([k, n]) => this.scaleShop[k] && Number.isInteger(n) && n >= 1 && n <= this.scaleShop[k].limit)) && (e.cash === undefined || Array.isArray(e.cash) && e.cash.every(i => Number.isInteger(i) && i >= 0 && i < this.cashPacks.length)) && typeof e.free === 'string' && (e.fp === undefined || int(e.fp));
   }
 };
 
@@ -517,7 +529,7 @@ function showRites() {
   if (riteView === 'shop') return riteSecret();
   if (riteView === 'exchange' || riteView === 'resonance') { if (Rites.rite(Rites.period()).extra === 'dragon') return riteView === 'exchange' ? riteScaleShop() : riteResonance(); riteView = 'altar'; }
   if (typeof bagArtVars === 'function') bagArtVars();
-  const v = Rites.state(S), rite = Rites.rite(v.ev.period), ev = v.ev, free = Rites.freeReady(S), picks = Rites.picksOpen(S);
+  const v = Rites.state(S), rite = Rites.rite(v.ev.period), ev = v.ev, free = Rites.freeReady(S), picks = Rites.picksOpen(S), fp = ev.fp || 0;
   const owned = Rites.grandOwned(S, rite), odds = Rites.oddsOf(rite);
   const tierRow = t => {
     const open = Rites.tierOpen(S, t.id), more = t.every - ev.pulls % t.every, pct = (ev.pulls % t.every) / t.every * 100;
@@ -532,11 +544,11 @@ function showRites() {
    <div class="ra-head"><h1><small>STAR RITES</small>${rite.name}</h1><button class="ra-rec" onclick="riteRecord()">${denPlain}${uiIcon('book')}<span>Record</span></button></div>
    <div class="ra-show">${rite.pet ? prize(bagIcon('dragonPearl'), 'Dragon Pearl', 'side l pearl', 'pearl') + prize(riteGrandArt(rite, ''), rite.petName, 'mid grandpet', 'pet') : prize(riteWingArt(rite, ''), rite.wingName, 'side l', 'wings') + prize(`<img src="${artPath(Rites.ultra.id)}" alt="">`, Rites.ultra.name, 'mid ultra', 'ultra')}${prize(riteSkinArt(Rites.skinsOf(rite)[rite.extra === 'dragon' ? 1 : 0].id, ''), Rites.skinsName[rite.id], 'side r skins', 'skins')}</div>
    <p class="ra-prog">${v.ev.grand ? 'Grand prize won · ' + Rites.pct(odds.wings) + ' a pull' : `${rite.pet ? 'Pull ×' + fmt(Rites.grandAt) + ' gets it! ' : ''}Grand prize progress: <b>${Rites.grandProgress(S).toFixed(2)}%</b> <small>(${fmt(v.ev.pulls)}/${fmt(Rites.grandAt)})</small>${owned && !rite.pet ? ' · owned' : ''}`}</p>
-   <div class="ra-tiers">${Rites.tiers.map(tierRow).join('')}</div>
+   ${rite.extra === 'jackpot' ? riteJackRow(v, rite) : ''}<div class="ra-tiers">${Rites.tiers.map(tierRow).join('')}</div>
    <div class="ra-luck"><span>${bagIcon('chest3')}</span><b>Luck</b><i><s style="width:${ev.luck / Rites.luckMax * 100}%"></s><em>${ev.luck}/${Rites.luckMax}</em></i>${picks > 0 ? `<button class="ra-pick" onclick="ritePick()">${denPlain}✨ ${picks}</button>` : ''}</div>
    <div class="ra-btns">
-    <div><small>${free ? 'Free today' : riteTicket(rite) + Rites.cost + ' or ' + uiIcon('crystals') + Rites.cost}</small><button class="ra-pull one" onclick="ritePull(1${free ? ',true' : ''})">${denPlain}${free ? 'Free Pull' : 'Pull ×1'}</button></div>
-    <div><small>${riteTicket(rite)}${Rites.cost * 10} or ${uiIcon('crystals')}${Rites.cost * 10}</small><button class="ra-pull ten" onclick="ritePull(10)">${denPlain}Pull ×10</button></div>
+    <div><small>${free ? 'Free today' : fp ? '🎁 free pull · ' + fp + ' left' : riteTicket(rite) + Rites.cost + ' or ' + uiIcon('crystals') + Rites.cost}</small><button class="ra-pull one" onclick="ritePull(1${free ? ',true' : ''})">${denPlain}${free || fp ? 'Free Pull' : 'Pull ×1'}</button></div>
+    <div><small>${fp >= 10 ? '🎁 10 free pulls · ' + fp + ' left' : riteTicket(rite) + (Rites.cost * 10) + ' or ' + uiIcon('crystals') + (Rites.cost * 10)}</small><button class="ra-pull ten" onclick="ritePull(10)">${denPlain}Pull ×10</button></div>
    </div>
    <label class="ra-auto"><input type="checkbox" ${v.auto ? 'checked' : ''} onchange="riteAuto(this.checked)"><span>Use prisms when tickets run short</span></label>
    ${riteNav('altar', picks)}
@@ -595,8 +607,15 @@ function riteStepText(m, rite) {
   if (m.orb) bits.push(riteIcon(4) + 'new orb');
   if (m.prisms) bits.push(uiIcon('crystals') + fmt(m.prisms));
   if (m.pearl) bits.push(bagIcon('dragonPearl') + 'Dragon Pearl ×' + m.pearl);
+  if (m.fp) bits.push('🎁 ' + m.fp + ' free pulls');
+  if (m.jl) bits.push('<em class="rt-jl">Jackpot Lv. ' + m.jl + '</em>');
   if (m.pick) bits.push('✨ prize of your choice');
   return bits.join(' ');
+}
+// Celestial Bloom's Jackpot Level row on the altar: level, odds bonus, pulls to the next level and its reward.
+function riteJackRow(v, rite) {
+  const lv = Rites.jackLevel(v, rite), next = Rites.milestones(rite).find(m => m.jl && !v.ev.got.includes(m.at));
+  return `<div class="ra-jack" onclick="riteSteps()"><b>Jackpot Lv. ${lv}</b><span>${lv > 1 ? 'Odds +' + Math.round((lv - 1) * Rites.jackStep * 100) + '%' : 'Odds rise each level'}</span>${next ? `<small>Lv. ${next.jl} in <em>${next.at - v.ev.pulls}</em> pulls: ${riteStepText({ ...next, jl: 0 }, rite)}</small>` : '<small>Top level reached</small>'}</div>`;
 }
 function ritePull(count, free = false) {
   if (ritesBusy) return;
@@ -621,7 +640,7 @@ function riteShow(res) {
   if (typeof bagArtVars === 'function') bagArtVars();
   const big = res.results.find(r => r.rarity === 'legend') || res.results.find(r => r.rarity === 'mythic');
   const value = res.value ?? res.results.reduce((a, r) => a + Rites.value(r), 0), n = res.results.length, rite = res.rite, perfect = big || res.results.some(r => r.rarity === 'epic');
-  const paid = res.paid.length ? `<div class="rt-paid"><small>Rewards reached</small>${res.paid.map(p => `<span>${p.at} pulls: ${[p.next ? riteTicket(Rites.list.find(x => x.id === p.nextId)) + fmt(p.next) : '', p.cur ? riteTicket(rite) + fmt(p.cur) : '', p.prisms ? uiIcon('crystals') + fmt(p.prisms) : '', p.pearl ? bagIcon('dragonPearl') + 'Dragon Pearl' : '', p.orb ? riteOrbIcon(p.orb.id) + p.orb.name : '', p.pick ? '✨ choose a prize' : ''].filter(Boolean).join(' ')}</span>`).join('')}</div>` : '';
+  const paid = res.paid.length ? `<div class="rt-paid"><small>Rewards reached</small>${res.paid.map(p => `<span>${p.at} pulls: ${[p.next ? riteTicket(Rites.list.find(x => x.id === p.nextId)) + fmt(p.next) : '', p.cur ? riteTicket(rite) + fmt(p.cur) : '', p.prisms ? uiIcon('crystals') + fmt(p.prisms) : '', p.pearl ? bagIcon('dragonPearl') + 'Dragon Pearl' : '', p.orb ? riteOrbIcon(p.orb.id) + p.orb.name : '', p.fp ? '🎁 ' + p.fp + ' free pulls' : '', p.jl ? 'Jackpot Lv. ' + p.jl + '!' : '', p.pick ? '✨ choose a prize' : ''].filter(Boolean).join(' ')}</span>`).join('')}</div>` : '';
   popup(`<div class="rt-result ra-res ${big ? 'big r-' + big.rarity : ''}"><div class="ra-rhead"><i></i><h2>Congratulations</h2></div>${big ? `<div class="rt-burst"><i></i><b>${big.rarity === 'legend' ? 'GRAND PRIZE!' : big.kind === 'skin' ? (big.sk === 'elf' ? 'UR ELF!' : 'UR MOUNT!') : 'MYTHIC AURA!'}</b></div>` : ''}
    <p class="ra-kicker">${res.pick ? 'Selection reward' : perfect ? 'Splendid pull' : rite.name}</p>
    <div class="rt-cards n${n}">${res.results.map((r, i) => riteCard(r, i).replace('</small></div>', `</small><em class="ra-val">${uiIcon('crystals')}${fmt(Rites.value(r))}</em></div>`)).join('')}</div>${paid}
@@ -704,7 +723,7 @@ function riteRules() {
    <li>Luck rises with every pull: a full luck bar turns the next small prize into a Wish Orb.</li>
    <li>Each rite has its own grand prize, certain only at pull ${fmt(Rites.grandAt)} of the rite: exclusive wings, or in Dragon Hoard the Legendary pet Hoardflame Dragon (no wings drop there). Auras and the ultra prize are never guaranteed.</li>
    <li>Dragon Hoard: every pull gives ${Rites.scalesPerPull} Dragon Scales for the Dragon Scale Exchange; Dragon Pearls drop now and then; light ${Rites.resNeed} of them on the stone dragon (Resonance) and choose the blessing you want. Scales, pearls and lit pearls are kept after the rite.</li>
-   <li>Pull goals on the Wishwell give tickets of the next rite (15, 30, 60, 135 and 240 pulls). Only Dragon Hoard returns some of its own tickets (Accumulative Rewards, up to pull 1,800); Starfall Vault lets you choose a prize at 360, 720 and 800 pulls; Celestial Bloom pays prisms on its Petal Path.</li>
+   <li>Pull goals on the Wishwell give tickets of the next rite (15, 30, 60, 135 and 240 pulls). Moonwell Rite returns its own tickets at 80, 160, 250, 385 and 585 pulls; Dragon Hoard at 120, 250 and on to 1,800 (Accumulative Rewards). Starfall Vault returns nothing but lets you choose a prize at 360, 720 and 800 pulls. Celestial Bloom climbs Jackpot Levels: tickets back at Lv. 2, 3 and 5, 50 free pulls at Lv. 6 and Lv. 7, and every level raises the odds of its prizes by ${Math.round(Rites.jackStep * 100)}%.</li>
    <li>Wings, auras and orbs give stats for good. Every repeat is a tier that adds the full stats again (like a Supreme Set piece); repeat wings also give +${Rites.dup.wings.lv} Ascension levels and ${Rites.dup.wings.quill} Starlight Quills. Past the top tier a repeat becomes stardust for the Dust Shop.</li>
    <li>Tickets come from the free pull, rewards, the Rite Shop (prisms) and the welcome gift.</li></ol></div>`);
 }

@@ -949,6 +949,15 @@ that said "GodGacha" (a reference name) is now "Star Rites".
   Never sold for gold (`cost: Infinity`, `rite`; `riteMountNote`, companion room "Star Rites"). Altar: right bubble "Hoard
   Skins" (`riteSkins` pop-up, `riteInfo('skin', id)`). Art (image model) `art-source/rites/hoard/`, `mounted/ride-*`,
   `icons/mount-*`, `male/ride/empty-*`; `scripts/build-hoard-art.py`, `build-mounted.py mounts <ids>`, `build-male-ride.py <ids>`.
+- Own rewards per rite as in the reference (2026-12-05, user: "all is in the ChatGPT chat: some return, some not";
+  `docs/reference-gachas.md`): Moonwell `extra: 'returns'` = its own tickets back at 80 / 160 / 250 / 385 / 585 pulls
+  (800 ... 4,000; the earlier "no return in Moonwell" is withdrawn); Dragon Hoard keeps its returns + Dragon Pearl at 300;
+  Starfall Vault no returns (choices 360 / 720 / 800); Celestial Bloom `extra: 'jackpot'` (was the Petal Path): Total Draw
+  prisms at 1 / 20 / 35 / 50 pulls and Jackpot Levels 2-7 at 10 / 26 / 70 / 136 / 241 / 409 pulls (tickets back at Lv. 2, 3, 5,
+  prisms at 4, 50 free pulls at Lv. 6 and 7 banked in optional `ev.fp`, used before tickets in `pull`); every level above 1
+  multiplies all bands but rare by 1 + `jackStep` .06 (`jackLevel`). Altar row `riteJackRow` (CSS "Celestial Bloom Jackpot
+  Level row"). Prize types per rite (reference: MagicRite wings / skins, DracGacha orbs / pets / mounts, Priceless auras /
+  cloaks, GodGacha footprints / back pieces) are NOT aligned yet.
 - Light look (2026-12-02, CSS "Star Rites, light look"): hall painting, prize bubbles and painted pull buttons kept; the tier
   rows, Luck row, lower area and bottom nav are ivory / lilac; every page and pop-up (Collection, Rewards, Rotation, Record,
   tier pick, `riteInfo`, the Congratulations result) is a light card. The Secret Shop was already light.

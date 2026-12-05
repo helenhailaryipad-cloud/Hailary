@@ -2020,8 +2020,8 @@ vm.runInContext(`
 {S=defaults();S.scales=3000;go('rites');let h=$('#main').innerHTML;if(!h.includes('STAR RITES')||!h.includes('Pull ×10')||!S.rites||!valid(S))throw Error('Star Rites room');
  const r=Rites.rite(Rites.period());ritePull(10);if(S.rites.ev.pulls!==10||!$('#modalBody').innerHTML.includes('rt-card'))throw Error('Ten pulls and the result window');
  S.rites.t[r.id]=0;ritePull(1,true);if(S.rites.ev.pulls!==11)throw Error('Free pull');ritePull(1);if(!$('#modalBody').innerHTML.includes('Not enough'))throw Error('Short of tickets offers an exchange');
- riteExchange(50,1);if(S.rites.ev.pulls!==12||S.scales!==2950)throw Error('Exchange and pull');
- riteRates();riteSteps();riteShop();riteBuyPack(0);if(S.scales!==2950-Rites.packs[0])throw Error('Ticket pack');riteCollection();riteSchedule();riteRules();
+ {const sc=S.scales;riteExchange(50,1);if(S.rites.ev.pulls!==12||S.scales!==sc-50)throw Error('Exchange and pull');}
+ riteRates();riteSteps();riteShop();{const sc=S.scales;riteBuyPack(0);if(S.scales!==sc-Rites.packs[0])throw Error('Ticket pack');}riteCollection();riteSchedule();riteRules();
  Rites.give(S,S.rites,{kind:'aura',id:'moon',name:'',rarity:'mythic'});riteWear('moon');if(S.rites.aura!=='moon'&&S.rites.aura!=='')throw Error('Wear aura');S.rites.aura='moon';
  const atk=stats().attack;if(!(Rites.bonus(S).attackPercent>=3))throw Error('Aura stats');go('home');if(!$('#main').innerHTML.includes('comp-rites-aura-moon'))throw Error('Worn aura on the home screen');
  if(!$('#main').innerHTML.includes('Star Rites'))throw Error('Home promo');
