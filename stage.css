@@ -16687,3 +16687,25 @@ html body #stage .city-hud button.city-garden .city-dish em{font:900 min(2.4cqw,
 html body #stage #main .ra-room .ra-head h1{background:none;-webkit-background-clip:border-box;background-clip:border-box;filter:none;color:#ffe08a;-webkit-text-fill-color:#ffe08a;
  text-shadow:0 0 1px #3a1240,1.5px 1.5px 0 #3a1240,-1.5px 1.5px 0 #3a1240,1.5px -1.5px 0 #3a1240,-1.5px -1.5px 0 #3a1240,0 3px 0 #3a1240,0 4px 8px rgba(40,10,40,.55)}
 html body #stage #main .ra-room .ra-head h1 small{color:#fff;-webkit-text-fill-color:#fff;text-shadow:0 0 1px #3a1240,1px 1px 0 #3a1240,-1px 1px 0 #3a1240,1px -1px 0 #3a1240,-1px -1px 0 #3a1240}
+
+/* Star Rites prize bubbles, showcase look (2026-12-05, user circled the three bubbles: "make them expressive so you WANT
+   them, not just background"). Each prize sits in a jewel-toned disc with a lit core, a white + gold double rim, a static
+   ray burst and a coloured glow behind it; the art is bigger and outlined in white. Nothing new moves. */
+html body #stage #main .ra-room .ra-orb{--od:#5a1a6e;--om:#c45aa8;--og:#ff8ad0}
+html body #stage #main .ra-room .ra-orb.ultra{--od:#1c1450;--om:#4a36a0;--og:#ffd04a}
+html body #stage #main .ra-room .ra-orb.skins{--od:#0c4a5c;--om:#2f9fb0;--og:#7affe0}
+html body #stage #main .ra-room .ra-orb.grandpet{--od:#4a1406;--om:#c0481a;--og:#ffb347}
+html body #stage #main .ra-room .ra-orb.pearl{--od:#0e2e62;--om:#3a74c8;--og:#9ad0ff}
+html body #stage #main .ra-room .ra-orb>span{position:relative;isolation:isolate;
+ background:radial-gradient(circle at 50% 44%,#fff 0,#ffffffd0 14%,color-mix(in srgb,var(--om) 70%,#fff) 34%,var(--om) 56%,var(--od) 82%)!important;
+ box-shadow:0 0 0 3px #fff,0 0 0 6px #e8b84a,0 0 0 7px #8a5a10,0 8px 18px rgba(30,10,40,.45),0 0 38px 8px var(--og)!important}
+html body #stage #main .ra-room .ra-orb>span::before{content:"";position:absolute;inset:-34%;z-index:-1;border-radius:50%;pointer-events:none;
+ background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--og) 75%,#fff) 0 7deg,#0000 7deg 22deg);
+ -webkit-mask:radial-gradient(circle,#000 34%,#0008 52%,#0000 70%);mask:radial-gradient(circle,#000 34%,#0008 52%,#0000 70%);opacity:.85}
+html body #stage #main .ra-room .ra-orb>span::after{content:"✦";position:absolute;right:4%;top:6%;z-index:2;color:#fff;font:900 min(5cqw,22px)/1 Arial,sans-serif;text-shadow:0 0 6px var(--og),0 0 12px #fff;pointer-events:none}
+html body #stage #main .ra-room .ra-orb>span>*{position:relative;z-index:1;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff) drop-shadow(0 3px 5px rgba(20,0,30,.5))!important}
+html body #stage #main .ra-room .ra-orb:not(.ultra):not(.pearl)>span img{width:100%!important;height:100%!important}
+html body #stage #main .ra-room .ra-orb small{margin-top:8px;padding:2px 12px;background:linear-gradient(#fff,#fff3d6)!important;color:#5a1a4a!important;
+ box-shadow:0 0 0 1.5px #e8b84a,0 3px 6px rgba(40,10,40,.35);font-size:min(3.2cqw,14px)!important}
+html body #stage #main .ra-room .ra-orb.ultra small{background:linear-gradient(90deg,#8a4a06,#e8a81a,#8a4a06)!important;color:#fffbe0!important}
+html body #stage #main .ra-room .ra-head{z-index:3}html body #stage #main .ra-room .ra-head h1{position:relative;z-index:3}
