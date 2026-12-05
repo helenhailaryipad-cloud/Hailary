@@ -24,7 +24,8 @@ const MustDo = {
     ['summon', 'Pet Summon', 'Pet', 1, 10, 'comp-summon-glade', "go('citySummon')"],
     ['guildsign', 'Guild sign-in', 'Guild', 1, 10, 'comp-guild-hall', "go('cityGuild')"],
     ['guildwar', 'Guild War', 'Guild', 3, 20, 'gwar-keep', "guildPage='War';go('cityGuild')"],
-    ['flower', 'Send flowers', 'Friends', 3, 10, 'comp-social-banner', "go('citySocial')"]
+    ['flower', 'Send flowers', 'Friends', 3, 10, 'comp-social-banner', "go('citySocial')"],
+    ['allyhelp', 'Help allies', 'Friends', 3, 15, 'help-shop', "allyHelpOpen('board','mustdo')"]
   ],
   matTimes: 2, matAct: 10,                     // each material dungeon: 2 runs = 10 activity
   track: [[60, { gold: 3000, items: { exp1: 3 } }], [120, { prisms: 20, items: { chest1: 2 } }], [180, { items: { stonebag: 2, chest2: 1 } }],
@@ -96,7 +97,7 @@ const MustDo = {
     challenge: { gold: 1500, items: { exp1: 6 } }, carnage: { items: { chest1: 3, chest2: 1 } },
     wheel: { gold: 700, items: { wish: 2 } }, arcade: { gold: 800, items: { gold1: 2 } },
     contest: { gold: 1000, items: { gearbox: 1 } }, siege: { gold: 600, items: { sealbag: 1 } },
-    pull: { items: { wish: 1 } }, summon: { items: { wish: 1 } }, guildsign: { gold: 500 }, guildwar: { gold: 900, items: { chest1: 2 } }, cloudhunt: { items: { chest1: 2 } }, tomb: { gold: 600, items: { titanKey: 1 } }, flower: { gold: 300 }
+    pull: { items: { wish: 1 } }, summon: { items: { wish: 1 } }, guildsign: { gold: 500 }, guildwar: { gold: 900, items: { chest1: 2 } }, cloudhunt: { items: { chest1: 2 } }, tomb: { gold: 600, items: { titanKey: 1 } }, flower: { gold: 300 }, allyhelp: { gold: 600, items: { helpBadge: 4 } }
   },
   give(id) {
     if (id.startsWith('md-')) {
@@ -212,6 +213,8 @@ const MustDo = {
     { id: 'beast', name: 'Guild Beast Rally', from: 12, to: 14, kind: 'guildhit', mul: 2, keys: ['guildhit'], bonus: 'Guild Beast hits count double toward the guild boss', art: 'guardian-t21', go: "guildGo('Beast')" },
     { id: 'harvest', name: 'Twilight Harvest', from: 18, to: 19, kind: 'harvest', mul: 1.25, keys: ['harvest'], bonus: 'Sky Garden harvests +25%', art: 'garden-sunpetal', go: "go('garden')" },
     { id: 'duel', name: 'Sky Duel Hour', from: 19, to: 20, kind: 'honor', mul: 1.5, keys: ['arena'], bonus: 'Sky Arena wins +50% Honor', art: 'arena-bg', go: "go('cityGameplay');playSection=3;cityGameplay()" },
+    // Guild Gathering (gathering.js) half hour: sitting there 5 minutes joins; all hero EXP +10% in gain() meanwhile
+    { id: 'gather', name: 'Guild Gathering', from: globalThis.Gathering?.window?.[0] ?? 20, to: globalThis.Gathering?.window?.[1] ?? 20.5, kind: 'xp', mul: 1.1, keys: ['gather'], bonus: 'Sit with your guild at the Ball or the Springs for EXP · all hero EXP +10%', art: 'gather-ball', go: "go('gathering')" },
     { id: 'golden', name: 'Golden Hour', from: 20, to: 21, kind: 'gold', mul: 1.5, keys: ['dungeon', 'realm'], bonus: 'Guardian Hunt and Resource Realm gold ×1.5', art: 'realm-gold', go: "go('dungeons')" },
     { id: 'surge', name: 'Cloud Surge', from: 21, to: 22, kind: 'tokens', mul: 1.5, keys: ['carnage'], bonus: 'Cloud War defenders give +50% Cloud Tokens', art: 'cloud-war-citadel', go: "go('cloudWar')" },
     // fishing: species are drawn with random() ** (1.7 / mul), so 1.36 turns the usual 1.7 into 1.25 (rarer fish)

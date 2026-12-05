@@ -40,6 +40,8 @@ vm.runInContext(fs.readFileSync('src/guildquests.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/guildwar.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/guildauction.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/guildvault.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/gathering.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/allyhelp.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/tierup.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/cloudhunt.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/petevo.js','utf8'),context);
@@ -844,7 +846,8 @@ vm.runInContext(`{
  if(!cityGroups[0].some(x=>x[0]==='shop'&&x[2]==='shop'))throw Error('Home Shop icon opens the store');
  S=defaults();go('shop');let h=$('#main').innerHTML;if(screen!=='shop'||!h.includes('gs-room')||!h.includes('data-back')||!h.includes('store-banner')||!h.includes('storeGift()'))throw Error('Store room');
  storeWare('g0');if(!$('#modalBody').innerHTML.includes('den-item'))throw Error('Item card');$('#modal').close();
- storeGo('shops');h=$('#main').innerHTML;const ids=storeShops().map(x=>x.id);if(ids.length!==11||ids.some(id=>!h.includes("storeOpen('"+id+"')")))throw Error('Eleven shop cards');
+ storeGo('shops');h=$('#main').innerHTML;const ids=storeShops().map(x=>x.id);if(ids.length!==12||ids.some(id=>!h.includes("storeOpen('"+id+"')")))throw Error('Twelve shop cards');
+ storeOpen('helper');if(screen!=='allyHelp'||allyTab!=='shop'||!$('#main').innerHTML.includes('ah-grid'))throw Error('Helper Exchange opens');allyBack();if(screen!=='shop')throw Error('Helper Exchange returns to the Store');
  storeOpen('contest');if(screen!=='cityContest'||contestPage!=='Shop'||storeRet!=='cityContest')throw Error('Contest Shop opens and remembers the Store');
  storeOpen('trail');if(screen!=='cityTrail'||trailPage!=='shop')throw Error('Wayfarer Shop opens');go('home');if(storeRet)throw Error('Leaving another way forgets the Store');
  storeOpen('honor');if(screen!=='cityGameplay'||ladderPage!=='shop')throw Error('Honor Shop opens');
@@ -858,7 +861,7 @@ vm.runInContext(`{
  storeOpen('dust');if(screen!=='rites'||!$('#modalBody').innerHTML.includes('Dust Shop'))throw Error('Dust Shop');$('#modal').close();go('home');
  trailPage='quests';contestPage='War';ladderPage='arena';patronPage='vip';riteView='altar';summonPage='Basic';topupTab='prisms';storeTab='market';
 }`,context);
-console.log('PASS: General Store: daily seeded Market (6 gold + 2 prism wares, -50% deal, limits), free gift once a day with the home mark, doubling refresh, save validation, eleven shop cards that open the real shops.');
+console.log('PASS: General Store: daily seeded Market (6 gold + 2 prism wares, -50% deal, limits), free gift once a day with the home mark, doubling refresh, save validation, twelve shop cards that open the real shops.');
 vm.runInContext(`{
  const T=Treasure,now=Date.now();S=defaults();
  if(!valid(S)||!cityDue('treasure'))throw Error('A fresh save is valid and the free dice light the home icon');
@@ -1085,6 +1088,89 @@ vm.runInContext(`{
  if(!valid(S))throw Error('Save valid after the warehouse room');guildPage='Info';gvTab='store';
 }`,context);
 console.log('PASS: Guild Warehouse: donate spare gear for contribution, worn refused, withdraw 3 a day, seeded AI deposits, leaving keeps nothing, validation.');
+vm.runInContext(`{
+ const G=Gathering,r=WonderGear,d0=Date.UTC(2026,11,5),open=d0+20*36e5,t=open+10*6e4,day=864e5;S=defaults();
+ if(G.live(open-1)||!G.live(open)||!G.live(t)||G.live(d0+20.5*36e5)||G.length()!==1800)throw Error('Window 20:00-20:30 UTC');
+ if(G.next(d0+21*36e5).start!==open+day||G.next(t).start!==open||G.next(d0+9*36e5).start!==open)throw Error('Next opening');
+ if(G.venue(d0).id===G.venue(d0+day).id||G.venue(d0).id!==G.venue(d0+2*day).id)throw Error('Venues take turns by day');
+ if(G.sit(S,60,t,10,0).xp||G.due(S,t)||G.mates(S,t).length||G.cheer(S,t,10,0))throw Error('Guild members only');
+ r.guildJoin(S,r.guildList[0].id);
+ if(!G.due(S,t)||G.due(S,d0+12*36e5))throw Error('Due only while live');
+ const m=G.mates(S,t),m2=G.mates(JSON.parse(JSON.stringify(S)),t);
+ if(!m.length||JSON.stringify(m)!==JSON.stringify(m2)||!m.every(x=>S.guild.members.includes(x.id)&&x.at>=open&&x.out<=open+18e5&&x.out>x.at))throw Error('Guildmates seeded inside the window');
+ if(G.present(S,d0+12*36e5).length||G.chat(S,d0+12*36e5).length)throw Error('Nobody outside the window');
+ if(G.sit(S,60,open-1e3,10,0).secs||G.sit(S,60,d0+21*36e5,10,0).secs||S.gather?.secs)throw Error('Nothing ticks outside the window');
+ // at 20:10 at most 601 s have run: a long absence never pays more than the window had
+ const a=G.sit(S,5000,t,100,3);if(a.secs!==601||S.gather.secs!==601||a.ticks!==60||a.xp!==Math.round(60*G.rate(100,3))||S.gather.xp!==a.xp)throw Error('Sit caps at the time the window has run '+JSON.stringify(a));
+ if(G.sit(S,10,t,100,3).secs)throw Error('Never more than has run');
+ if(G.rate(100,0)!==G.xpPerTick(100)||!(G.rate(100,5)>G.rate(100,0)))throw Error('Guildmates raise the rate');
+ delete S.gather;let x=G.sit(S,295,t,1,0);if(x.attended)throw Error('Not yet attended');x=G.sit(S,10,t,1,0);if(!x.attended||G.due(S,t))throw Error('Five minutes attended');if(G.sit(S,10,t,1,0).attended)throw Error('Attended once');
+ G.sit(S,1e6,open+18e5-1,1,0);if(S.gather.secs!==G.length())throw Error('Day cap = the window');
+ const c=G.cheer(S,t,10,2);if(!c||c.xp!==Math.round(G.cheerTicks*G.rate(10,2))||G.cheer(S,t+3e4,10,2)||!G.cheer(S,t+6e4,10,2)||S.gather.cheers!==2)throw Error('Cheer once a minute');
+ if(!G.valid(S.gather)||!valid(JSON.parse(JSON.stringify(S))))throw Error('Gathering save valid');
+ for(const b of ['x',[],{...S.gather,secs:1801},{...S.gather,day:'x'},{...S.gather,xp:-1},{...S.gather,cheers:1.5},{...S.gather,last:'1'}])if(G.valid(b)||valid({...JSON.parse(JSON.stringify(S)),gather:b}))throw Error('Bad gathering save refused '+JSON.stringify(b));
+ G.state(S,t+day);if(S.gather.secs||S.gather.xp||S.gather.cheers)throw Error('New day starts at 0');
+ const w=MustDo.timed.find(w=>w.id==='gather');if(!w||w.from!==20||w.to!==20.5||!(w.mul>1)||!w.keys.includes('gather'))throw Error('Must-Do Time Limited window');
+ if(!Trail.kinds.some(k=>k[0]==='gather')||!Trail.kinds.some(k=>k[0]==='allyhelp'))throw Error('Wayfarer kinds');
+ // the room
+ const RN=Date.now;try{
+  Date.now=()=>t;S=defaults();go('gathering');let h=$('#main').innerHTML;if(screen!=='gathering'||!h.includes('Join a guild first')||!h.includes('data-back'))throw Error('No guild card');
+  r.guildJoin(S,r.guildList[0].id);go('gathering');h=$('#main').innerHTML;if(!h.includes('gg-room')||!h.includes('gg-stage')||!h.includes('gg-fig me')||!h.includes('ggCheer()')||!h.includes('data-back'))throw Error('Live room');
+  const xp=S.xp;ggCheer();if(S.gather.cheers!==1||!(S.xp>xp))throw Error('Cheer from the room');ggRules();if(!$('#modalBody').innerHTML.includes('Guild Gathering'))throw Error('Rules');$('#modal').close();
+  Date.now=()=>d0+12*36e5;showGathering();h=$('#main').innerHTML;if(!h.includes('The guild gathers soon')||!h.includes('ggWait'))throw Error('Closed card');
+  Date.now=()=>t;guildPage='Info';go('cityGuild');h=$('#main').innerHTML;if(!h.includes('gg-banner')||!h.includes('ah-gbtn'))throw Error('Guild Info banner and Ally Help button');
+  if(!cityDue('clan'))throw Error('Home Guild dot while due');
+ }finally{Date.now=RN;ggStop();go('home')}
+}`,context);
+console.log('PASS: Guild Gathering: 20:00-20:30 UTC window, venues by day, seeded guildmates, EXP capped to the time run, cheer once a minute, attendance once, validation, room, banner.');
+vm.runInContext(`{
+ const A=AllyHelp,r=WonderGear,t=Date.UTC(2026,11,5,9),day=864e5;S=defaults();
+ const v=A.state(S,t,30,3);if(v.req.length!==A.requests||!v.req.every(([f,d])=>r.socialById[f]&&DUNGEONS.some(x=>x.id===d&&x.tier<=3)))throw Error('Board of the day');
+ const T=defaults();A.state(T,t,30,3);if(JSON.stringify(T.allyhelp.req)!==JSON.stringify(v.req))throw Error('Board seeded by day');
+ const Gs=defaults();r.guildJoin(Gs,r.guildList[0].id);A.state(Gs,t,30,3);if(!Gs.guild.members.includes(Gs.allyhelp.req[0][0]))throw Error('Guildmates ask first');
+ S.gold=0;const w=A.help(S,0,t,()=>0,30,3);
+ if(!w||!w.win||!w.paid||w.badges!==A.noteBadges||w.gold!==A.share(w.ally.d.tier).gold||S.gold!==w.gold||r.bagCount(S,'exp1')<1)throw Error('A won help pays the share');
+ const note=S.social.mail.find(m=>m.title==='Thank-you Note'&&m.items.helpBadge===A.noteBadges&&m.from===w.ally.name);if(!note||!note.text.includes(w.ally.d.name))throw Error('Thank-you Note with badges');
+ const b0=A.badges(S);r.mailClaim(S,[note.id]);if(A.badges(S)!==b0+A.noteBadges)throw Error('The note carries the badges');
+ if(!(S.social.hearts[w.ally.id]>=A.heartsWin))throw Error('Intimacy');
+ if(A.help(S,0,t,()=>0,30,3))throw Error('Each request once');
+ const g1=S.gold,b1=A.badges(S),l=A.help(S,1,t,()=>.999,30,3);if(!l||l.win||!l.paid||S.gold!==g1+A.consolation(l.ally.d.tier).gold||A.badges(S)!==b1+A.lossBadges)throw Error('A lost help pays a consolation');
+ for(let k=2;k<A.dailyPaid;k++)if(!A.help(S,k,t,()=>0,30,3).paid)throw Error('Paid helps');
+ if(A.paidLeft(S,t)!==0||A.due(S,t))throw Error('Daily paid cap');
+ const g2=S.gold,mails=S.social.mail.length,p=A.help(S,A.dailyPaid,t,()=>0,30,3);if(!p||p.paid||S.gold!==g2||S.social.mail.length!==mails)throw Error('Later helps are practice');
+ A.state(S,t+day,30,3);if(S.allyhelp.done.length||A.paidLeft(S,t+day)!==A.dailyPaid||!A.due(S,t+day))throw Error('New board at 00:00 UTC');
+ // Helper's Exchange: daily limits, badge prices
+ r.bagAdd(S,'helpBadge',200);const ws=A.wares(S,t);if(ws.length!==10||ws.some(x=>x.left!==x.limit))throw Error('Wares');
+ const mat=ws.find(x=>x.id==='matMount'),n0=r.bagCount(S,'matMount'),bb=A.badges(S);
+ for(let i=0;i<mat.limit;i++)if(!A.buy(S,'matMount',t).ok)throw Error('Buy material');
+ if(A.buy(S,'matMount',t).ok||!/Sold out/.test(A.why(S,'matMount',t))||r.bagCount(S,'matMount')!==n0+mat.limit||A.badges(S)!==bb-mat.limit*mat.price)throw Error('Material limit 6 a day');
+ if(!A.buy(S,'titanKey',t).ok||A.buy(S,'titanKey',t).ok)throw Error('Compass 1 a day');
+ const pet=A.featured(t),s0=r.petShards(S,pet);if(!pet||!A.buy(S,'pet',t).ok||r.petShards(S,pet)!==s0+1)throw Error('Featured pet shards');
+ if(A.wares(S,t+day).find(x=>x.id==='matMount').left!==mat.limit||!A.buy(S,'matMount',t+day).ok)throw Error('Restocks at 00:00 UTC');
+ r.bagTake(S,'helpBadge',A.badges(S)-1);if(!/Not enough/.test(A.why(S,'chest1',t+day))||A.buy(S,'chest1',t+day).ok||A.shopDue(S,t+day))throw Error('Badges needed');
+ if(!A.valid(S.allyhelp)||!valid(JSON.parse(JSON.stringify(S))))throw Error('Ally Help save valid');
+ const g=JSON.parse(JSON.stringify(S.allyhelp));
+ for(const b of ['x',{...g,day:'x'},{...g,done:[1,1]},{...g,done:[A.requests]},{...g,req:Array(A.requests+1).fill(['nyra','x'])},{...g,total:-1},{...g,shop:{day:g.shop.day,b:{nope:1}}},{...g,shop:{day:g.shop.day,b:{matMount:99}}}])
+  if(A.valid(b)||valid({...JSON.parse(JSON.stringify(S)),allyhelp:b}))throw Error('Bad Ally Help save refused '+JSON.stringify(b).slice(0,80));
+ const D=defaults();delete D.allyhelp;if(!valid(D)||!A.valid(undefined))throw Error('Old save without Ally Help');
+ if(!MustDo.rows.some(x=>x[0]==='allyhelp'))throw Error('Must-Do row');
+ // the room
+ const RS=resultShow;let shown=null;resultShow=o=>{shown=o};try{
+  S=defaults();go('home');allyHelpOpen('board');let h=$('#main').innerHTML;if(screen!=='allyHelp'||!h.includes('ah-room')||!h.includes('data-back')||!h.includes('allyHelpGo(0)')||!h.includes("Helper's Exchange"))throw Error('Help Board');
+  allyHelpGo(0);h=$('#main').innerHTML;if(!h.includes('ah-fight')||!h.includes('ah-mem m2')||!h.includes('Team'))throw Error('Fight of three');
+  allySkip();if(!shown||!/Victory|Defeat/.test(shown.title)||!shown.body.includes('Auto exit in'))throw Error('Result window');
+  if(shown.win&&(shown.stars!==3||!shown.body.includes('Obtain')||!shown.body.includes('Items Obtained')))throw Error('Victory lists Obtain and Items Obtained');
+  if(!$('#main').innerHTML.includes('Helped'))throw Error('Helped stamp');
+  allyTab='shop';showAllyHelp();h=$('#main').innerHTML;if(!h.includes('ah-grid')||!h.includes('Limited: 6/6')||!h.includes('help-shop'))throw Error('Exchange page');
+  allyWare('matMount');if(!$('#modalBody').innerHTML.includes('Exchange'))throw Error('Ware card');$('#modal').close();
+  allyBadgeCard();if(!$('#modalBody').innerHTML.includes("Helper's Exchange"))throw Error('Badge card');$('#modal').close();allyRules();$('#modal').close();
+  allyBack();if(screen!=='home')throw Error('Back home');
+  go('dungeons');if(!$('#main').innerHTML.includes("allyHelpOpen('board','dungeons')"))throw Error('Dungeon lobby entry');
+  r.bagAdd(S,'helpBadge',1);bagOpen('i:helpBadge');if(!$('#modalBody').innerHTML.includes('allyHelpOpen'))throw Error('Bag card opens the Exchange');$('#modal').close();
+  if(!valid(S))throw Error('Save valid after the room');
+ }finally{resultShow=RS;allyTab='board';go('home')}
+}`,context);
+console.log("PASS: Ally Help: daily board (guildmates first), won help pays the share and a Thank-you Note with 2 Help Badges, loss consolation, 5 paid a day, Helper's Exchange daily limits, validation, rooms and entries.");
 vm.runInContext(`{
  const P=PetEvo,r=WonderGear,id='d4';S=defaults();if(!S.owned.includes(id))S.owned.push(id);
  if(P.stage(S,id)!==0||P.evolve(S,id)||!P.why(S,id))throw Error('Evolution needs requirements');

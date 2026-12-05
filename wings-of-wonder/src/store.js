@@ -132,6 +132,8 @@ function storeShops() {
       dot: () => Patron.shop.some(w => Patron.level(S) >= w.need && Patron.shopLeft(S, w) > 0 && prisms() >= w.price), open: () => { patronPage = 'shop'; go('patron'); }, screen: 'patron' },
     { id: 'secret', name: 'Secret Shop', where: 'Star Rites', cur: 'Prisms', ico: () => uiIcon('crystals'), bal: prisms,
       dot: () => { const v = Rites.state(S); return Rites.packs.some((p, i) => !v.ev.packs.includes(i) && prisms() >= p); }, open: () => riteShop(), screen: 'rites' },
+    { id: 'helper', name: "Helper's Exchange", where: 'Ally Help', cur: 'Help Badges', ico: () => allyBadgeIcon(), bal: () => AllyHelp.badges(S),
+      dot: () => AllyHelp.shopDue(S), open: () => allyHelpOpen('shop', 'shop'), screen: 'allyHelp' },
     { id: 'bazaar', name: 'Prism Bazaar', where: 'Top-up', cur: 'Moon Pearls', ico: () => typeof pearlIcon === 'function' ? pearlIcon() : uiIcon('crystals'), bal: () => S.pearls || 0,
       dot: () => !!Topup.festDue?.(S), open: () => { topupTab = 'prisms'; go('topup'); }, screen: 'topup' }
   ];
