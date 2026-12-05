@@ -16672,3 +16672,12 @@ html body #stage .city-hud button.city-garden .city-dish em{font:900 min(2.4cqw,
 #stage .gg-fig::before{z-index:calc(var(--z,20) - 1)}
 #stage .gg-fig .gg-tag{z-index:60}
 #stage .gg-fig.me{z-index:auto}
+
+/* Celestial Bloom Jackpot Level row on the Star Rites altar (light, still) */
+#stage .ra-room .ra-jack{flex:none;display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;margin:0 3%;padding:4px 12px;border-radius:999px;background:linear-gradient(#fffaf2f0,#ffe8f4f0);box-shadow:0 0 0 1.5px #f2b6d6,0 2px 6px #6a2a5a22;cursor:pointer;font:700 min(2.6cqw,1.8cqh)/1.2 Arial,sans-serif;color:#5a2a4a}
+#stage .ra-room .ra-jack b{font:900 min(3cqw,2.1cqh)/1 Georgia,serif;color:#b0306e}
+#stage .ra-room .ra-jack span{color:#2a7a4a}
+#stage .ra-room .ra-jack small{margin-left:auto;font-size:.92em;color:#6a4a5a;display:flex;align-items:center;gap:3px}
+#stage .ra-room .ra-jack small em{font-style:normal;color:#b0306e;font-weight:900}
+#stage .ra-room .ra-jack small img{height:1.3em;width:auto}
+#stage .rt-jl{font-style:normal;font-weight:900;color:#b0306e}
