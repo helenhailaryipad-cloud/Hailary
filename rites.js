@@ -333,7 +333,7 @@ const Rites = {
   },
   feedPrize(w) {
     return w.kind === 'ultra' ? this.ultra.name : w.kind === 'pet' ? ((this.list.find(r => r.pet === w.id) || {}).petName || 'Legendary pet') : w.kind === 'wings' ? (this.wingNameOf(w.id) || 'Rite') + ' Wings'
-      : w.kind === 'skin' ? (this.skinOf(w.id) || {}).name || 'Rite skin' : w.kind === 'aura' ? this.auras[w.id] : this.orbName(w.id);
+      : w.kind === 'skin' ? (this.skinOf(w.id) || {}).name || 'Rite skin' : w.kind === 'aura' ? this.auras[w.id] : w.kind === 'item' ? null : this.orbName(w.id);
   },
   // Newest first: AI wins up to `now` plus her own aura / wings / ultra / orb prizes from the log.
   feed(s, now = Date.now(), count = this.feedKeep) {
@@ -342,6 +342,31 @@ const Rites = {
     for (const e of (s?.rites?.log || [])) if (['ultra', 'wings', 'pet', 'skin', 'aura', 'orb'].includes(e.kind) && e.t <= now) {
       const rite = e.kind === 'aura' ? e.id : this.rite(this.period(e.t)).id; out.push({ t: e.t, name: s.name || 'Reina', me: true, kind: e.kind, id: e.id, rite });
     }
+    return out.sort((a, b) => b.t - a.t).slice(0, count);
+  },
+  // Faction Record (user photo of the reference's History: "who won what in the faction; each faction has its own
+  // results"): per Cloud War faction f a deterministic stream of AI members' prizes in the RUNNING rite only, small
+  // prizes included ("Ancient Spirit Stone ×10"), one slot every factionSlot ms; members come from the faction's own
+  // servers (S-(f*10+1) ... S-(f*10+10)). Her own prizes of this rite join faction `mine`. Placeholders.
+  factionSlot: 20000, factionKeep: 40,
+  factionOdds: { any: .85, grand: .006, aura: .02, skin: .03, orb: .1, rare: .32 },
+  factionAt(f, n, rite, start) {
+    const r = k => this.feedRand(n * 4 + f, k + 11), o = this.factionOdds;
+    if (r(0) >= o.any) return null;
+    const t = n * this.factionSlot + Math.floor(r(1) * this.factionSlot); if (t < start) return null;
+    const q = r(2), base = { t, name: this.feedNames[Math.floor(r(4) * this.feedNames.length)], server: f * 10 + 1 + Math.floor(r(5) * 10), ai: true, rite: rite.id, n: 1 };
+    let c = o.grand;
+    if (q < c) return rite.pet ? { ...base, kind: 'pet', id: rite.pet } : { ...base, kind: 'wings', id: rite.wings };
+    if (q < (c += o.aura)) return { ...base, kind: 'aura', id: rite.id };
+    if (q < (c += o.skin) && this.skinsOf(rite).length) return { ...base, kind: 'skin', id: this.skinPick(() => r(8), rite).id };
+    if (q < (c += o.orb)) return { ...base, kind: 'orb', id: this.orbs[Math.floor(r(3) * this.orbs.length)][0] };
+    const rare = q < c + o.rare, pool = rare ? this.rareOf(rite) : this.commonOf(rite);
+    return { ...base, kind: 'item', id: pool[Math.floor(r(3) * pool.length)], n: rare ? 1 + Math.floor(r(6) * 2) : [1, 2, 5, 10][Math.floor(r(6) * 4)], rarity: rare ? 'rare' : 'common' };
+  },
+  factionFeed(s, f, mine = 0, now = Date.now(), count = this.factionKeep) {
+    const p = this.period(now), rite = this.rite(p), start = this.ends(p - 1), out = [];
+    for (let n = Math.floor(now / this.factionSlot), seen = 0; out.length < count && seen < count * 3 && n * this.factionSlot + this.factionSlot > start; n--, seen++) { const w = this.factionAt(f, n, rite, start); if (w && w.t <= now) out.push(w); }
+    if (f === mine) for (const e of (s?.rites?.log || [])) if (e.t >= start && e.t <= now && e.kind !== 'dust') out.push({ t: e.t, name: s.name || 'Reina', me: true, kind: e.kind, id: e.id, n: e.n || 1, rite: rite.id });
     return out.sort((a, b) => b.t - a.t).slice(0, count);
   },
   record(v, results, now = Date.now()) { v.log = [...results.map(r => ({ t: now, kind: r.kind, id: r.id, n: r.n || 1, rarity: r.rarity })), ...(v.log || [])].slice(0, this.logMax); },
@@ -596,15 +621,22 @@ function riteTier(tid) {
 }
 function riteTake(tid, i) { const r = Rites.tierTake(S, tid, i); if (!r) return toast('Not available'); save(); $('#modal').close(); showRites(); riteShow({ results: [r], paid: [], rite: Rites.rite(Rites.period()), value: Rites.value(r), pick: true }); }
 // Record (user photo of the reference's "Lottery record": Server Record / Personal Record tabs, inside the gacha only).
-let riteRecTab = 'server';
-function riteRecord(tab = riteRecTab) {
-  riteRecTab = tab;
+let riteRecTab = 'faction', riteRecFac = null;
+function riteRecord(tab = riteRecTab, fac) {
+  riteRecTab = tab; if (fac != null) riteRecFac = fac;
   const v = Rites.state(S), log = v.log || [];
   const name = r => r.kind === 'item' ? (WonderGear.bagItemById[r.id]?.name || r.id) + (r.n > 1 ? ' ×' + r.n : '') : r.kind === 'wings' ? Rites.wingNameOf(r.id) + ' Wings' : r.kind === 'pet' ? (WonderGear.familiars.find(f => f.id === r.id)?.name || r.id) : r.kind === 'aura' ? Rites.auras[r.id] : r.kind === 'skin' ? (Rites.skinOf(r.id) || {}).name : r.kind === 'ultra' ? Rites.ultra.name : Rites.orbName(r.id);
-  const body = tab === 'server'
+  const facs = typeof cloudFactions !== 'undefined' ? cloudFactions : [['Galewing', '', '', '#67dfd9'], ['Embercrest', '', '', '#ffa2a6'], ['Moonveil', '', '', '#dab6ff'], ['Thornhart', '', '', '#a5edb0']];
+  const mine = typeof cloudMine !== 'undefined' ? cloudMine : 0, f = riteRecFac == null ? mine : riteRecFac, rite = Rites.rite(Rites.period());
+  const prize = w => w.kind === 'item' ? riteItemName(w.id) : Rites.feedPrize(w);
+  const body = tab === 'faction'
+    ? `<div class="rf-facs">${facs.map((x, i) => `<button class="${i === f ? 'on' : ''}" style="--fc:${x[3]}" onclick="riteRecord('faction',${i})">${denPlain}${x[0]}${i === mine ? '<small>Yours</small>' : ''}</button>`).join('')}</div>
+      <ol class="rf-list rf-hist">${Rites.factionFeed(S, f, mine).map(w => `<li class="k-${w.kind} ${w.me ? 'me' : ''}"><span class="rf-art">${w.kind === 'item' ? bagIcon(w.id) : riteFeedArt(w)}</span><span class="rf-txt"><span class="rf-who">${riteFeedWho(w)}</span> obtained <em>${prize(w)}${w.n > 1 ? ' ×' + w.n : ''}</em> in <u>${rite.name}</u><small class="rf-meta">${riteFeedAgo(w.t)}</small></span></li>`).join('') || '<li>No prizes yet in this rite.</li>'}</ol>
+      <p><small>${esc(facs[f][0])} members' prizes in ${rite.name}; every faction has its own record. Every other adventurer is an AI.</small></p>`
+    : tab === 'server'
     ? `<ol class="rf-list">${Rites.feed(S, Date.now(), Rites.feedKeep).map(w => `<li class="k-${w.kind} ${w.me ? 'me' : ''}"><span class="rf-art">${riteFeedArt(w)}</span><span class="rf-txt"><span class="rf-who">Congratulations to ${riteFeedWho(w)}</span><em>${Rites.feedPrize(w)}</em><small class="rf-meta">${riteFeedAgo(w.t)}</small></span></li>`).join('')}</ol><p><small>Every other adventurer here is an AI.</small></p>`
     : log.length ? `<div class="ra-log">${log.map(r => `<p class="r-${r.rarity}"><span>${new Date(r.t).toISOString().slice(5, 16).replace('T', ' ')}</span><b>${name(r)}</b><em>${RITE_RAR[r.rarity] || ''}</em></p>`).join('')}</div><p><small>The last ${Rites.logMax} prizes.</small></p>` : '<p>No pulls yet.</p>';
-  popup(`<div class="rt-pop rf-pop"><h2>Record</h2>${body}<div class="rf-tabs"><button class="${tab === 'server' ? 'on' : ''}" onclick="riteRecord('server')">${denPlain}Server Record</button><button class="${tab === 'me' ? 'on' : ''}" onclick="riteRecord('me')">${denPlain}Personal Record</button></div></div>`);
+  popup(`<div class="rt-pop rf-pop"><h2>Record</h2>${body}<div class="rf-tabs"><button class="${tab === 'faction' ? 'on' : ''}" onclick="riteRecord('faction')">${denPlain}Faction Record</button><button class="${tab === 'server' ? 'on' : ''}" onclick="riteRecord('server')">${denPlain}Server Record</button><button class="${tab === 'me' ? 'on' : ''}" onclick="riteRecord('me')">${denPlain}Personal Record</button></div></div>`);
 }
 function riteFeedPop() { riteRecord('server'); }
 function riteStepText(m, rite) {
