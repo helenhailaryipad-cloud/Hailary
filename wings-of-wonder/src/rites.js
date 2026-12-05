@@ -570,7 +570,7 @@ function showRites() {
   // Rarity badge and CP right on the bubble (user photos of the reference altar: bright cards, stats shown at once).
   const orbRar = { wings: 'UR', aura: 'MR', skins: 'UR', pet: 'UR', pearl: 'SR' }, sk0 = Rites.skinsOf(rite)[rite.extra === 'dragon' ? 1 : 0];
   const orbCp = { wings: riteCP(Rites.wingStats), aura: riteCP(Rites.auraStats), skins: riteCP(Rites.skinStatsOf(sk0)) };
-  const prize = (art, label, cls, kind) => `<button class="ra-orb ${cls}" onclick="riteInfo('${kind}')">${denPlain}<span>${art}<i class="ra-rar r-${orbRar[kind].toLowerCase()}">${orbRar[kind]}</i>${orbCp[kind] ? `<b class="ra-cp">⚔ ${fmt(orbCp[kind])}</b>` : ''}</span><small>${label}</small><em>${kind === 'wings' ? 'WINGS · GRAND PRIZE' : kind === 'pet' ? 'LEGENDARY PET' : kind === 'skins' ? Rites.skinsOf(rite).length + ' ELF & MOUNT SKINS' : kind === 'aura' ? 'AURA' : 'RESONANCE PEARL'}</em></button>`;
+  const prize = (art, label, cls, kind) => `<button class="ra-orb ${cls}" onclick="riteInfo('${kind}')">${denPlain}<span>${art}<i class="ra-rar r-${orbRar[kind].toLowerCase()}">${orbRar[kind]}</i>${orbCp[kind] ? `<b class="ra-cp">⚔ ${fmt(orbCp[kind])}</b>` : ''}</span><small>${label}</small><em>${kind === 'wings' ? 'WINGS · GRAND PRIZE' : kind === 'pet' ? 'LEGENDARY PET' : kind === 'skins' ? riteSkinCount(rite) : kind === 'aura' ? 'AURA' : 'RESONANCE PEARL'}</em></button>`;
   $('#main').innerHTML = `<section class="ra-room rt-${rite.id}" style="--rtbg:url('${artPath('comp-rites-bg-' + rite.id)}');--rthue:${rite.hue}">
    <div class="ra-top"><button class="ra-help" onclick="riteRates()" aria-label="Rates and rules">${denPlain}<span>?</span></button><span class="ra-time">⏱ <b class="rt-time-b">${riteClock(Rites.ends(ev.period) - Date.now())}</b></span>${riteFeedStrip('altar')}<div class="rt-wallet">${riteWallet()}</div></div>
    <div class="ra-head"><h1><small>STAR RITES</small>${rite.name}</h1><button class="ra-rec" onclick="riteRecord()">${denPlain}${uiIcon('book')}<span>Record</span></button></div>
@@ -585,6 +585,11 @@ function showRites() {
    ${riteNav('altar', picks)}
   </section>`;
   riteStop(); ritesTimer = setInterval(riteTick, 1000);
+}
+// Skins tag on the altar (user: "how is this 5 elves?"): elves and mounts counted apart.
+function riteSkinCount(rite) {
+  const k = Rites.skinsOf(rite), e = k.filter(x => x.kind === 'elf').length, m = k.length - e;
+  return [e ? e + (e === 1 ? ' ELF' : ' ELVES') : '', m ? m + (m === 1 ? ' MOUNT' : ' MOUNTS') : ''].filter(Boolean).join(' · ');
 }
 // Prize card (user photos: tap a prize on the altar for a big picture, its CP and Activation Stats).
 const RITE_STAT = { attack: 'ATK', health: 'HP', penetration: 'ARP', defense: 'DEF', attackPercent: 'ATK%', healthPercent: 'HP Bonus', defensePercent: 'DEF Bonus' };
