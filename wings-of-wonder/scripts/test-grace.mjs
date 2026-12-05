@@ -41,6 +41,6 @@ p = {}; t(eq(count(G.thank(p, 104.99, seq([.2]))), { outer: 4, core: 1 }) && p.g
 t(eq(G.thank({}, 0), {}) && /3 random Grace Sigils \+ a 25% chance/.test(G.promise(20.99)) && /1 Radiance Sigil/.test(G.promise(60)), 'free nothing; promise words');
 p = { grace: { it: { a: 2 } } }; G.thank(p, 1, seq([0])); t(p.grace.it.a === 3, 'sigils stack');
 // validation
-t(G.valid({}) && G.valid({ lv: { a: 20, g: 10 }, it: { b: 3 } }), 'valid saves');
+t(G.valid({}) && G.valid({ lv: { a: 20, b: 19, c: 19, d: 19, e: 19, f: 19, g: 10 }, it: { b: 3 } }) && !G.valid({ lv: { a: 20, g: 10 } }), 'valid saves');
 t(!G.valid(null) && !G.valid([]) && !G.valid({ lv: { a: 21 } }) && !G.valid({ lv: { g: 11 } }) && !G.valid({ lv: { x: 1 } }) && !G.valid({ it: { a: -1 } }) && !G.valid({ it: { a: 1.5 } }) && !G.valid({ lv: [] }), 'invalid saves');
 console.log('Starlight Grace: ' + ok + ' checks PASS');
