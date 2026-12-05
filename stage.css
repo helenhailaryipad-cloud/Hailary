@@ -16710,3 +16710,12 @@ html body #stage #main .ra-room .ra-orb small{margin-top:8px;padding:2px 12px;ba
 html body #stage #main .ra-room .ra-orb.ultra small{background:linear-gradient(90deg,#8a4a06,#e8a81a,#8a4a06)!important;color:#fffbe0!important}
 html body #stage #main .ra-room .ra-head{z-index:3}html body #stage #main .ra-room .ra-head h1{position:relative;z-index:3}
 html body #stage #main .ra-room .ra-orb small,html body #stage #main .ra-room .ra-orb em{position:relative;z-index:2}
+/* One wings prize on the altar (2026-12-05, user crossed out both wings: "unclear what it is; do not show two kinds of wings"):
+   aura | the rite's own wings (grand prize) | skins, each with a type tag under its name. */
+html body #stage #main .ra-room .ra-orb.grand{--od:#1c1450;--om:#4a36a0;--og:#ffd04a}
+html body #stage #main .ra-room .ra-orb.aura>span img{width:92%!important;height:92%!important}
+html body #stage #main .ra-room .ra-orb em{background:linear-gradient(90deg,#7a3ab0,#b05ad0)!important;color:#fff!important;letter-spacing:.06em}
+html body #stage #main .ra-room .ra-orb.grand em{background:linear-gradient(90deg,#8a4a06,#e8a81a,#8a4a06)!important;color:#fffbe0!important}
+html body #stage #main .ra-room .ra-orb.skins em{background:linear-gradient(90deg,#0f8a9a,#3ac0c0)!important}
+html body #stage #main .ra-room .ra-orb.grand small{background:linear-gradient(#fff,#fff3d6)!important;color:#5a1a4a!important}
+html body #stage #main .ra-room .ra-orb.mid small{max-width:46cqw!important}html body #stage #main .ra-room .ra-show{padding-bottom:6px}
