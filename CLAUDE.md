@@ -961,6 +961,9 @@ that said "GodGacha" (a reference name) is now "Star Rites".
   prisms at 4, 50 free pulls at Lv. 6 and 7 banked in optional `ev.fp`, used before tickets in `pull`); every level above 1
   multiplies all bands but rare by 1 + `jackStep` .06 (`jackLevel`). Altar row `riteJackRow` (CSS "Celestial Bloom Jackpot
   Level row"). Prize types per rite: see "Each rite its own focus".
+- No discouraging numbers on the altar (2026-12-05, user crossed out "ULTRA · 0.005%" and "Grand prize progress 0.06%": "that
+  scares players off"): the progress line `.ra-prog` is gone from the altar and the ultra tag / home card say just "ULTRA PRIZE";
+  odds stay in Rates, the 1,800 row in Rewards (`grandProgress` kept, unused on the altar).
 - Prize bubbles, showcase look (2026-12-05, user: "make them expressive so you want them"): jewel disc per prize (`--od/--om/--og`),
   white + gold double rim, static ray burst, coloured glow, art outlined in white, ivory name plates (CSS "Star Rites prize bubbles").
 - Title readable (2026-12-05, user: "hard to see"): solid gold with a dark plum outline, no gradient clip / filter (CSS
