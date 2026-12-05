@@ -276,7 +276,7 @@ function allyFinish() {
   if (o.badges && !o.note) tiles.push(bagGain({ kind: 'item', id: 'helpBadge', n: o.badges }));
   const body = !o.paid ? `<p class="ah-wr">Practice help: today's ${AllyHelp.dailyPaid} rewarded helps are used. ${esc(r.name)} thanks you all the same!</p>`
     : `<div class="ah-obtain">${lines.map(l => `<p>${l}</p>`).join('')}</div><h4 class="ah-wh">Items Obtained</h4><div class="bag-gains">${tiles.join('')}</div>
-      ${o.note ? `<p class="ah-wr">${esc(r.name)} <small>AI</small> will send a Thank-you Note with ${allyBadgeIcon('sm')} ${o.badges} Help Badges (Social → Notes).</p>` : ''}
+      ${o.note ? `<p class="ah-wr">${esc(r.name)} <small>AI</small> sent you a Thank-you Note with ${allyBadgeIcon('sm')} ${o.badges} Help Badges (Social → Notes).</p>` : ''}
       <p class="ah-wr small">Intimacy with ${esc(r.name)} +${o.hearts}. Rewards are already in your Bag.</p>`;
   resultShow({ win: o.win, title: o.win ? 'Victory!' : 'Defeat', kicker: 'T' + r.d.tier + ' ' + esc(r.d.boss) + ' · helping ' + esc(r.name), stars: o.win ? 3 : 0,
     body: body + `<p class="ah-auto">Auto exit in <b id="ahAuto">8</b> s</p>`,
