@@ -529,6 +529,41 @@ Claim menu). Optional save field `S.garden {open, plots[6]{seed,at,set,w}, exp, 
 - Art (image model): `art-source/garden/` -> `garden-*` by `scripts/build-garden-art.py` (bg 1024 x 1536 q92, the rest
   384-512 px q95). Chat preview packs `garden-*` into pack-minis. Tests in `scripts/test.mjs`.
 
+## Sky Garden, second pass (2026-12-05, built by a helper agent)
+User described the garden of a game she liked: buildings open with levels and their recipes rise (wheat, bread, a bun,
+then a cake), everything sells, a dog or a cat lives in the garden, a Cooking skill and dishes that give ATK or are sold.
+Built on `src/garden.js` (no restart); tabs Garden / Farm / Workshop / Orders / Cooking / Pets. Placeholders throughout.
+- Crops: Sugar Beet (Garden Lv. 3), Berry Bush (4), Apple Tree (6), Pumpkin (8); `give.crop` goes into the barn store
+  (`Garden.give`), harvest x Twilight Harvest x the pup's perk. Every seed now carries `lv` (`seedLevel` kept).
+- Recipe ladder: every recipe has `lv` (Garden level, `recipeWhy`); new recipes are APPENDED so saved job indices stay;
+  the Workshop shows them sorted by level, locked ones greyed with "Garden Lv. N" (`gdShopCard`). Mill flour 1, cornmeal 3,
+  sugar 3, malt 6; Bakery bread 2, bun 3, carrot cake 4, berry tart 6, cream puffs 8; Dairy butter 3, cheese 4, cream 5,
+  berry yogurt 7, ice cream 9; Weaver yarn 4, scarf 5, mittens 6, patchwork blanket 8; Kitchen potato pie 5, berry jam 5,
+  truffle soup 6, apple jam 7, pumpkin soup 8. All goods have `sell`; `Garden.known` (Order Board) only asks for open
+  recipes and never for dishes. `goods[id].art` = picture id when it is not `garden-<id>`.
+- Cooking: shop `cook` (Cookhouse, Garden Lv. 2, 1,500 gold) in `shopsList` with `cook: true`; ten dishes with `clv`
+  (Cooking level), `cexp`, `buff {k, fx, h, text}`: Veggie Omelette ATK +5%, Hearty Stew HP +6%, Cheesy Toast DEF +6%,
+  Berry Pancakes Crit +3%, Golden Corn Chowder gold +15%, Scholar's Porridge EXP +10%, Pumpkin Roast DMG taken -3%, Apple
+  Crumble Crit DMG +15%, Truffle Risotto DMG +4%, Starlight Feast ATK / HP / DEF +4% (3 h); 2 h each otherwise. Collecting
+  a dish adds Cooking EXP (`cookLevel`, `cookNeed` 30 x lv, `cookMax` 15); each level past 1 = `cookPerLv` ATK +6, HP +50.
+  `eat(s,id,now)` sets `buffs[k] = now + h` (one per kind, eating again refreshes). `Garden.bonus(s,now)` (lasting +
+  active buffs) is added in `stats()` (gear-data.js); `goldMul` multiplies positive gold in `gain()` (app.js); the EXP buff
+  is `expBonus`, which `gain()` already reads. Cooking tab: level card, Cookhouse card, Pantry (Eat / Sell); the barn
+  pop-up has Eat on dishes; active buffs show as chips under the tabs on every garden page (`gdBuffStrip`).
+- Garden pets (`petsList`, `adopt`, `setOut`, `perk(s,key)`): Biscuit the Garden Pup (Lv. 2, 3,000 gold, harvests +15%),
+  Marmalade the Barn Cat (Lv. 2, 3,000, workshop / Cookhouse jobs 15% faster, `jobMs`), Clover the Meadow Bunny (Lv. 3,
+  5,000, watering cuts 40%), Puddle the Duckling (Lv. 3, 40 prisms, +2 waterings, `waterMax`), Bramble the Hedgehog (Lv. 4,
+  8,000, farm goods 10% sooner, `farmMs`), Ember the Fox Cub (Lv. 5, 60 prisms, orders +10% gold). Up to `outMax` 3 are out;
+  only pets out give their perk. They stand on the garden picture (`GD_PET_SPOTS`, a container query moves the middle
+  one on tall screens) and on the farm map with a gentle sway (`gd-petidle`, pictures, not button faces); a tap opens
+  `gardenPetCard` (perk, Pet button with a heart, Send out / Let rest). `resultShow` "Dish cooked!" / "Pet adopted!".
+- Optional save fields in `S.garden`: `cook {exp}`, `buffs {kind: until}`, `pets []`, `out []` (subset of pets, <= 3),
+  validated in `Garden.valid`; old saves load unchanged (`state()` adds the empty fields).
+- Art (image model, style reference = existing garden icons): `art-source/garden/{beet,berry,apple,pumpkin}` (plants),
+  `i-<crop>`, 13 products, `cookhouse`, `d-<dish>` x10, `pet-<id>` x6 -> `garden-*` by `scripts/build-garden-art.py [names]`
+  (icons 384 px, Cookhouse and pets 512, WebP q95). Chat preview: `garden-*` are in `STORE`. Tests: four PASS blocks in
+  `scripts/test.mjs`. CSS block "Sky Garden, second pass" at the end of `stage.css`. Not built: a home-screen buff chip.
+
 ## Resource Realms (2026-11-27)
 User: "in that game there are very many different dungeons that each give something", then twelve photos of the
 reference's boss halls (World Boss, Personal Boss, Eternal Abyss, Starfall Maze, Archaic Wonder, Genesis Ruins, the
