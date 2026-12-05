@@ -402,6 +402,13 @@ Painted heroes alive (2026-12-01): every class but the archer has one picture; `
 `.hero-live.painted` (same breathe / sway as Reina) over a halo `.hl-phalo` in the look's colour (`saberLook().col`) with
 `bowSparks` around the figure; the Fashion figure `.sw-fig` breathes too (not riding).
 
+## Home pets glow by rarity (2026-12-05)
+User: "they should glow so you want to have them". Every pet beside the hero carries `pr-<c|r|e|s|l>` (`HOME_PET_RAR`) and
+`homePetGlow()` (app.js): a pulsing halo, a ring on the ground, rising star sparkles (`HOME_PET_SPARKS` 2 ... 8) and a rim on
+the figure in the rarity colour (Common silver, Rare blue, Epic violet, Super Rare gold, Legendary orange with a hue drift);
+Super Rare / Legendary also get a soft light pillar. Evolved pets keep their stage aura (the rarity halo hides there).
+CSS "Home pets glow by rarity" at the end of `stage.css`; off under prefers-reduced-motion.
+
 ## Home tools Auto battle and Mount (2026-11-28)
 User circled the small grey round tools at the bottom right (crossed out Realm, wrote "auto" and "mount"). `.city-skills`
 in `home()` is now Auto battle | Pet, Mount | Companion, Travel | Wardrobe: Realm and Combat are gone. Auto battle
