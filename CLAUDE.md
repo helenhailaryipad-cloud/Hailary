@@ -961,6 +961,9 @@ that said "GodGacha" (a reference name) is now "Star Rites".
   prisms at 4, 50 free pulls at Lv. 6 and 7 banked in optional `ev.fp`, used before tickets in `pull`); every level above 1
   multiplies all bands but rare by 1 + `jackStep` .06 (`jackLevel`). Altar row `riteJackRow` (CSS "Celestial Bloom Jackpot
   Level row"). Prize types per rite: see "Each rite its own focus".
+- One wings prize on the altar (2026-12-05, user crossed out both wings: "unclear what it is, not two kinds of wings"): bubbles are
+  aura (left, tag AURA) | the rite's own wings (centre `.mid.grand`, "<name> Wings", tag WINGS · GRAND PRIZE) | skins (tag "N ELF &
+  MOUNT SKINS"); the golden ultra wings left the altar (still on the home card, in Rates, Collection). Dragon Hoard unchanged.
 - No discouraging numbers on the altar (2026-12-05, user crossed out "ULTRA · 0.005%" and "Grand prize progress 0.06%": "that
   scares players off"): the progress line `.ra-prog` is gone from the altar and the ultra tag / home card say just "ULTRA PRIZE";
   odds stay in Rates, the 1,800 row in Rewards (`grandProgress` kept, unused on the altar).
