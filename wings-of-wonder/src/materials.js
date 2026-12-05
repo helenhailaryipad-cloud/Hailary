@@ -52,6 +52,8 @@ const MatDun = {
     g.bagAdd(s, d.mat, l.mat * mul); g.bagAdd(s, 'exp1', l.exp1 * mul); s.gold = (s.gold || 0) + l.gold * mul;
     const out = { mat: d.mat, n: l.mat * mul, gold: l.gold * mul, exp1: l.exp1 * mul, mul };
     if (d.extra) { let n = 0; for (let k = 0; k < mul; k++) if (this.rng() < d.extra[1][diff]) n++; if (n) { g.bagAdd(s, d.extra[0], n); out.extra = { id: d.extra[0], n }; } }
+    // Companion dungeons also pay charms, Tierstones and one companion gear piece a run (compup.js).
+    if (typeof CompUp !== 'undefined' && CompUp.keys.includes(d.comp)) { const c = CompUp.dungeonPay(s, d.comp, diff, mul, this.rng); out.more = c.items; out.gear = c.gear; }
     return out;
   },
   // Dungeon Raid: a fight while the difficulty is below 3 stars (power decides the stars; 0 stars = lost, the attempt
@@ -127,7 +129,9 @@ function matDunRoom(tabs) {
   const l = MatDun.lootOf(d.id, matDiff), three = MatDun.stars(S, d.id, matDiff) >= 3, left = MatDun.left(S, d.id), open = MatDun.unlocked(d.id, matDiff, lv);
   const tile = (icon, n, name) => `<span class="md-loot" title="${esc(name)}">${icon}<b>${fmt(n)}</b></span>`;
   const loot = tile(bagIcon(d.mat), l.mat, WonderGear.bagItemById[d.mat].name) + tile(uiIcon('gold'), l.gold, 'Gold') + tile(bagIcon('exp1'), l.exp1, 'Dew of Wisdom')
-    + (d.extra ? `<span class="md-loot" title="${esc(WonderGear.bagItemById[d.extra[0]].name)}: ${Math.round(d.extra[1][matDiff] * 100)}% a run">${bagIcon(d.extra[0])}<b>${Math.round(d.extra[1][matDiff] * 100)}%</b></span>` : '');
+    + (d.extra ? `<span class="md-loot" title="${esc(WonderGear.bagItemById[d.extra[0]].name)}: ${Math.round(d.extra[1][matDiff] * 100)}% a run">${bagIcon(d.extra[0])}<b>${Math.round(d.extra[1][matDiff] * 100)}%</b></span>` : '')
+    + (typeof CompUp !== 'undefined' && CompUp.keys.includes(d.comp) ? tile(bagIcon('charmDust'), CompUp.dungeon.charms[matDiff], 'Stardust Charm') + tile(bagIcon('charmMist'), CompUp.dungeon.charms[matDiff], 'Mistveil Charm')
+      + `<span class="md-loot" title="Spirit Tierstone: ${Math.round(CompUp.dungeon.stone[matDiff] * 100)}% a run">${bagIcon('compStone')}<b>${Math.round(CompUp.dungeon.stone[matDiff] * 100)}%</b></span>` + `<span class="md-loot" title="One companion gear piece a run">${cuGearArt(d.comp, 0)}<b>×1</b></span>` : '');
   const strip = MatDun.list.map(x => `<button class="${x.id === d.id ? 'on' : ''}" onclick="matPick='${x.id}';matDiff=0;cityGameplay()">${denPlain}${x.short || x.name.replace(' Dungeon', '')}${MatDun.left(S, x.id) > 0 && x.open[0] <= lv ? '<em></em>' : ''}</button>`).join('') + `<button onclick="matPick='realms';cityGameplay()">${denPlain}Realms</button>`;
   return `<div class="md-room">
     <div class="md-banner"><img src="${matArt(d)}" alt=""><h2>${d.name}</h2><p>Plenty of ${d.what} upgrade materials!</p></div>
@@ -142,7 +146,7 @@ function matDunRoom(tabs) {
 function matShow(title, res, d) {
   const g = WonderGear, item = g.bagItemById[res.mat];
   resultShow({ win: true, title, kicker: d.name + ' · ' + MatDun.diffs[matDiff], stars: res.stars,
-    body: `<div class="bag-gains">${bagGain({ kind: 'item', id: res.mat, n: res.n })}${bagGain({ kind: 'gold', n: res.gold })}${bagGain({ kind: 'item', id: 'exp1', n: res.exp1 })}${res.extra ? bagGain({ kind: 'item', id: res.extra.id, n: res.extra.n }) : ''}</div>${res.mul > 1 ? `<p>${res.mul}× sweep</p>` : ''}<p>${esc(item.name)} upgrades your ${d.what} in ${d.btn ? 'the ' + d.btn[0] + ' room' : d.comp === 'wings' ? 'Wing Ascension (Fashion, Wings)' : 'the Companion room'}.</p>`,
+    body: `<div class="bag-gains">${bagGain({ kind: 'item', id: res.mat, n: res.n })}${bagGain({ kind: 'gold', n: res.gold })}${bagGain({ kind: 'item', id: 'exp1', n: res.exp1 })}${res.extra ? bagGain({ kind: 'item', id: res.extra.id, n: res.extra.n }) : ''}${Object.entries(res.more || {}).map(([id, n]) => bagGain({ kind: 'item', id, n })).join('')}${typeof cuTile === 'function' ? (res.gear || []).map(p => cuTile(p)).join('') : ''}</div>${res.mul > 1 ? `<p>${res.mul}× sweep</p>` : ''}<p>${esc(item.name)} upgrades your ${d.what} in ${d.btn ? 'the ' + d.btn[0] + ' room' : d.comp === 'wings' ? 'Wing Ascension (Fashion, Wings)' : 'the Companion room'}.</p>`,
     buttons: [d.btn ? [d.btn[0], 'violet', 'resultClose();' + d.btn[1]] : d.comp === 'wings' ? ['Ascend', 'violet', 'resultClose();wingUpOpen()'] : ['Companion', 'violet', `resultClose();companionKey='${d.comp}';go('cityCompanion')`], ['OK', 'gold', 'resultClose();cityGameplay()']] });
 }
 function matRaid() {
@@ -165,13 +169,13 @@ function matAuto() { mustTab = 'sweep'; go('mustdo'); }
 // "Raid Completed" (user photos of the reference's Auto Sweep result): three stars, every item in one strip, the Dew of
 // Wisdom total, what the raid cost, Confirm; "Obtain ..." lines rise over the window first.
 function matSweepShow(all, cost = {}) {
-  const sum = {}; let gold = 0, exp1 = 0;
-  for (const r of all) { sum[r.mat] = (sum[r.mat] || 0) + r.n; gold += r.gold; exp1 += r.exp1; if (r.extra) sum[r.extra.id] = (sum[r.extra.id] || 0) + r.extra.n; }
+  const sum = {}, gear = []; let gold = 0, exp1 = 0;
+  for (const r of all) { sum[r.mat] = (sum[r.mat] || 0) + r.n; gold += r.gold; exp1 += r.exp1; if (r.extra) sum[r.extra.id] = (sum[r.extra.id] || 0) + r.extra.n; for (const [id, n] of Object.entries(r.more || {})) sum[id] = (sum[id] || 0) + n; gear.push(...(r.gear || [])); }
   const pe = typeof pearlIcon === 'function' ? pearlIcon() : '';
   const costs = [cost.prisms ? uiIcon('crystals') + fmt(cost.prisms) : '', cost.pearls ? pe + fmt(cost.pearls) : ''].filter(Boolean).join(' ') || 'Free';
   const lines = Object.entries(sum).slice(0, 6).map(([id, n], i) => `<span style="--d:${(i * .18).toFixed(2)}s">Obtain ${bagIcon(id)}<b>${esc(WonderGear.bagItemById[id]?.name || id)} ×${fmt(n)}</b></span>`).join('');
   resultShow({ win: true, title: 'Raid Completed', kicker: all.length + ' sweep' + (all.length === 1 ? '' : 's'), stars: 3,
-    body: `<div class="md-obtain">${lines}</div><p class="md-got">Items Obtained</p><div class="bag-gains md-strip-gains">${Object.entries(sum).map(([id, n]) => bagGain({ kind: 'item', id, n })).join('')}${bagGain({ kind: 'gold', n: gold })}</div>
+    body: `<div class="md-obtain">${lines}</div><p class="md-got">Items Obtained</p><div class="bag-gains md-strip-gains">${Object.entries(sum).map(([id, n]) => bagGain({ kind: 'item', id, n })).join('')}${bagGain({ kind: 'gold', n: gold })}${typeof cuTile === 'function' ? gear.map(p => cuTile(p)).join('') : ''}</div>
       <p class="md-exp">${bagIcon('exp1')} Dew of Wisdom gained: <b>${fmt(exp1)}</b></p><p class="md-cost">Raid cost: <b>${costs}</b></p>`,
     buttons: [['Confirm', 'gold', '']] });
 }

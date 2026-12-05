@@ -151,8 +151,10 @@ function companionState(save,key){
 function validCompanions(data){
  if(data===undefined)return true;
  return data!==null&&typeof data==='object'&&!Array.isArray(data)&&Object.entries(data).every(([key,v])=>
-  Object.hasOwn(companionTypes,key)&&v&&Number.isInteger(v.level)&&v.level>=1&&v.level<=100&&Number.isInteger(v.tier)&&v.tier>=1&&v.tier<=10&&Number.isInteger(v.form)&&v.form>=0&&v.form<=2&&typeof v.hidden==='boolean'&&typeof v.equipped==='boolean'&&(v.skin===undefined||!!companionSkins[key]?.some(skin=>skin.id===v.skin)));
+  Object.hasOwn(companionTypes,key)&&v&&Number.isInteger(v.level)&&v.level>=1&&v.level<=COMP_LV_MAX&&Number.isInteger(v.tier)&&v.tier>=1&&v.tier<=COMP_TIER_MAX&&Number.isInteger(v.form)&&v.form>=0&&v.form<=2&&typeof v.hidden==='boolean'&&typeof v.equipped==='boolean'&&(v.skin===undefined||!!companionSkins[key]?.some(skin=>skin.id===v.skin)));
 }
+// Level / tier caps (raised for compup.js, 2026-12-05: was 100 / 10).
+const COMP_LV_MAX=300,COMP_TIER_MAX=15;
 function companionPoints(v){return v.level-1+(v.tier-1)*5}
 // Companion upgrades also take the slot's own material from the Material Dungeons (Gameplay -> Material, materials.js).
 const companionMat={mount:'matMount',elf:'matElf',cloak:'matCloak',back:'matBack',footprint:'matFootprint',tail:'matTail'};
@@ -482,6 +484,7 @@ function stats(save){const b=bonuses(save);
  if(typeof WingUp!=='undefined')for(const [key,n] of Object.entries(WingUp.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof Apparel!=='undefined')for(const [key,n] of Object.entries(Apparel.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof Relics!=='undefined')for(const [key,n] of Object.entries(Relics.bonus(save)))b[key]=(b[key]||0)+n;
+ if(typeof CompUp!=='undefined')for(const [key,n] of Object.entries(CompUp.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof Titans!=='undefined')for(const [key,n] of Object.entries(Titans.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof Grace!=='undefined')for(const [key,n] of Object.entries(Grace.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof Garden!=='undefined'&&Garden.bonus)for(const [key,n] of Object.entries(Garden.bonus(save)))b[key]=(b[key]||0)+n;
@@ -662,12 +665,18 @@ const bagItems=[
  {id:'spiritEmber',name:'Spirit Ember',kind:'Pet Material',rarity:'o',mat:true,art:true,pet:true,text:'Evolves a pet in the Pets room (Gallery, Evolve): every stage takes embers. Every dungeon guardian brings one; the Talent Shop sells a few a week.'},
  {id:'mythPlume',name:'Mythic Plume',kind:'Pet Material',rarity:'r',mat:true,art:true,pet:true,text:'A rare plume for the higher evolution stages of a pet (Starlit and Mythic). Dungeon guardians drop it now and then.'},
  {id:'divineSpark',name:'Divine Spark',kind:'Deify Material',rarity:'r',mat:true,art:true,text:'Deifies an evolved and awakened equipment slot one stage in the Forge (Deify): a lasting ATK or HP bonus.'},
- {id:'matMount',name:'Steed Charm',kind:'Companion Material',rarity:'p',mat:true,art:true,comp:'mount',text:'Upgrades and tiers up your Mount in the Companion room. Material Dungeons (Gameplay) give it.'},
- {id:'matElf',name:'Fairy Dew',kind:'Companion Material',rarity:'p',mat:true,art:true,comp:'elf',text:'Upgrades and tiers up your Elf in the Companion room. Material Dungeons (Gameplay) give it.'},
- {id:'matCloak',name:'Moonsilk Spool',kind:'Companion Material',rarity:'p',mat:true,art:true,comp:'cloak',text:'Upgrades and tiers up your Cloak in the Companion room. Material Dungeons (Gameplay) give it.'},
- {id:'matBack',name:'Wayfarer Buckle',kind:'Companion Material',rarity:'p',mat:true,art:true,comp:'back',text:'Upgrades and tiers up your Back Accessory in the Companion room. Material Dungeons (Gameplay) give it.'},
- {id:'matFootprint',name:'Starstep Pebble',kind:'Companion Material',rarity:'p',mat:true,art:true,comp:'footprint',text:'Upgrades and tiers up your Footprint in the Companion room. Material Dungeons (Gameplay) give it.'},
- {id:'matTail',name:'Plume Tuft',kind:'Companion Material',rarity:'p',mat:true,art:true,comp:'tail',text:'Upgrades and tiers up your Tail in the Companion room. Material Dungeons (Gameplay) give it.'},
+ {id:'matMount',name:'Steed Charm',kind:'Companion Material',rarity:'p',mat:true,art:true,comp:'mount',text:'Levels up your Mount in the Companion room (Upgrade): each one adds 10 Blessing Points. Material Dungeons (Gameplay) give it.'},
+ {id:'matElf',name:'Fairy Dew',kind:'Companion Material',rarity:'p',mat:true,art:true,comp:'elf',text:'Levels up your Elf in the Companion room (Upgrade): each one adds 10 Blessing Points. Material Dungeons (Gameplay) give it.'},
+ {id:'matCloak',name:'Moonsilk Spool',kind:'Companion Material',rarity:'p',mat:true,art:true,comp:'cloak',text:'Levels up your Cloak in the Companion room (Upgrade): each one adds 10 Blessing Points. Material Dungeons (Gameplay) give it.'},
+ {id:'matBack',name:'Wayfarer Buckle',kind:'Companion Material',rarity:'p',mat:true,art:true,comp:'back',text:'Levels up your Back Accessory in the Companion room (Upgrade): each one adds 10 Blessing Points. Material Dungeons (Gameplay) give it.'},
+ {id:'matFootprint',name:'Starstep Pebble',kind:'Companion Material',rarity:'p',mat:true,art:true,comp:'footprint',text:'Levels up your Footprint in the Companion room (Upgrade): each one adds 10 Blessing Points. Material Dungeons (Gameplay) give it.'},
+ {id:'matTail',name:'Plume Tuft',kind:'Companion Material',rarity:'p',mat:true,art:true,comp:'tail',text:'Levels up your Tail in the Companion room (Upgrade): each one adds 10 Blessing Points. Material Dungeons (Gameplay) give it.'},
+ // Companion growth (src/compup.js): Tier-up stones, three charms with usage limits, Spirit Dust for companion gear.
+ {id:'compStone',name:'Spirit Tierstone',kind:'Companion Tier-up',rarity:'o',mat:true,art:true,comp:'elf',text:'Adds 20 tier points to a companion in the Companion room (Tier-up). Material Dungeons of the companions drop them.'},
+ {id:'charmDust',name:'Stardust Charm',kind:'Companion Charm',rarity:'p',mat:true,art:true,comp:'elf',text:'Used on a companion (Companion room, Upgrade): ATK +5 for good. Up to 2 a companion level. Material Dungeons of the companions give them.'},
+ {id:'charmMist',name:'Mistveil Charm',kind:'Companion Charm',rarity:'p',mat:true,art:true,comp:'elf',text:'Used on a companion (Companion room, Upgrade): HP +50 for good. Up to 2 a companion level. Material Dungeons of the companions give them.'},
+ {id:'charmSun',name:'Sunblessed Charm',kind:'Companion Charm',rarity:'r',mat:true,art:true,comp:'elf',text:'Used on a companion (Companion room, Upgrade): ATK +20, HP +200 and +1% of that companion\'s stats for good. Up to 2 a companion tier. A rare find in the companions\' Material Dungeons.'},
+ {id:'compDust',name:'Spirit Dust',kind:'Companion Gear Material',rarity:'p',mat:true,art:true,comp:'elf',text:'Enhances companion gear (Companion room, Equip). Smelting spare companion gear gives it.'},
  {id:'wingPlume',name:'Wing Plume',kind:'Wing Material',rarity:'p',mat:true,art:true,wing:true,text:'Raises a pair of owned wings one level in Wing Ascension (Fashion, Wings, Ascend). Skyplume Spire (Gameplay, Material) gives them.'},
  {id:'wingQuill',name:'Starlight Quill',kind:'Wing Material',rarity:'r',mat:true,art:true,wing:true,text:'Lights a star of a pair of owned wings in Wing Ascension (at Lv. 10, 20, 30, 40 and 50). A rarer find in Skyplume Spire.'},
  // Relics (2026-12-02, src/relics.js): dust unlocks and stars relics; a Relic Chest holds dust and sometimes a relic copy.

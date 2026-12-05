@@ -1278,6 +1278,29 @@ preview, a scrollable strip of appearance cards, stats with Looks / Upgrade / Ti
 - Light look (2026-12-02, CSS "Companion room, light look"): sky-to-ivory room, gold title ribbon, white cards (gold when
   chosen), ivory stats card, gold action button, light mode pills and bottom bar; painted art unchanged.
 
+## Companion growth (2026-12-05)
+User photos of the reference's Elf room (Upgrade with essence bar and three symbols with usage limits, Tier-up, Morphing
+SR / SSR / UR with stars, Equip with six pieces). `src/compup.js` (rules `CompUp`, UI below `COMPUP_UI`, CSS "Companion
+growth"); `cityCompanion()` (gear-ui.js) has modes Upgrade / Tier-up / Morphing / Equip for all six slots (Looks is now inside
+Morphing). Level / tier stay in `S.companions[key]`, caps raised to `COMP_LV_MAX` 300 / `COMP_TIER_MAX` 15. Placeholders.
+- Upgrade: the slot essence (matElf ...) = 10 Blessing Points, a level needs `need(lv)` = 10 x (1 + lv/10); below Lv. 10 gold
+  (100 x level) when no essence. Charms (bag items, `charms`): Stardust ATK +5 / Mistveil HP +50 (limit 2 a level), Sunblessed
+  ATK +20, HP +200, slot stats +1% (limit 2 a tier); light item card `cuCharmCard` (Use 1 / 10 / all).
+- Tier-up: Spirit Tierstone (`compStone`) = 20 points, tier t needs 40t and Lv. 20t; each tier +2% slot stats.
+- Slot stats %: tier + Sunblessed + Morphing, multiplies the slot's growth and charm stats (`CompUp.slot`).
+- Morphing: gold / free looks are SR (< 1,000 gold) or SSR (mounts); stars 1-10, Ascend = gold (price x 2 x star); each star
+  ATK / HP / DEF and slot % again. Star Rites looks (UR) show their Rites tiers. Rarity tabs, star counts on the cards.
+- Equip: six pieces a slot (`CompUp.pieces`, atlas `compup-gear` 6 x 6 by `scripts/build-compup-art.py`), Purple / Orange /
+  Red, tier = her gear tier, enhance with Spirit Dust (`compDust`, bag item) up to 20 / 40 / 80, Red = Perfect Stat and the
+  Starlight Set (2 / 4 / 6 Red: slot gear +8 / 16 / 30%). Smelt (spares no better than the worn piece), Fast Equip,
+  Synthesize (3 -> next quality). Item card `cuPiece`. Gear bag 120 (full = smelted).
+- Sources: companion Material Dungeons pay both charms 1-4 each, a Tierstone 30-80%, a Sunblessed Charm 3-12% and one gear
+  piece a run (`CompUp.dungeonPay` from `MatDun.pay`; shown in the hall and the result); General Store sells some.
+- Bonus through `CompUp.bonus` in `stats()` (everything but the plain growth, which `bonuses()` already gives). Optional save
+  `S.compup {x, tp, ch, st, eq, bag, uid}` (`CompUp.valid`). Icons (image model) `forge-compStone/charmDust/charmMist/charmSun/
+  compDust`; chat preview: `compup-*`, `forge-comp*`, `forge-charm*` in `STORE`. Not built: the reference's elf skills, Advance /
+  Sublime, Gear Assist, extra gear slots, Transform by tier.
+
 ## Pets tab (2026-11-19)
 Home -> Pet (`cityPet()` in `gear-ui.js`, screen id `cityPet`) was rebuilt after four reference photos (root
 `.spirit-room.den`, classes `den-*` in `stage.css`). It always showed flat vector animals (`dragonSVG`) for d0-d3 although

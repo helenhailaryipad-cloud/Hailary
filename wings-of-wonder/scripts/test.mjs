@@ -34,6 +34,7 @@ vm.runInContext(fs.readFileSync('src/app.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/garden.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/realms.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/materials.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/compup.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/ladder.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/brawl.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/guildquests.js','utf8'),context);
@@ -2129,3 +2130,26 @@ console.log('PASS: Gear Tier-up keeps the piece, gates by level, takes its cost 
  assert.ok(w.includes('Welcome to Sky Garden')&&w.includes('Morning Parcel'),'welcome after an event letter: '+w);
 }
 console.log('PASS: QA sweep: a stored save loads (no TDZ in valid), courier mail arrives after a System note.');
+{ // Companion growth (compup.js): essence levels, charms with limits, tierstones, morph stars, gear, dungeon drops, saves.
+ const r=vm.runInContext(`(()=>{const G=WonderGear,C=CompUp,s=G.fresh?{version:1}:{};const out={};
+  const save={...JSON.parse(JSON.stringify(S)),gold:1e6,bag:{},companions:{elf:{level:1,tier:1,form:0,hidden:false,equipped:true}},compup:undefined,mountsOwned:[]};
+  out.gold=C.upgrade(save,'elf',3);out.lvGold=save.companions.elf.level;
+  save.companions.elf.level=10;G.bagAdd(save,'matElf',5);out.ess=C.upgrade(save,'elf');out.lv=save.companions.elf.level;out.x=save.compup.x.elf;out.essLeft=G.bagCount(save,'matElf');
+  G.bagAdd(save,'charmDust',100);out.charm=C.useCharm(save,'elf',0,100);out.lim=C.limit(save,'elf',0);
+  out.tierWhy=C.tierWhy(save,'elf');save.companions.elf.level=20;G.bagAdd(save,'compStone',5);out.t1=C.tierUp(save,'elf');out.tier=save.companions.elf.tier;
+  const before=G.stats(save).attack;
+  const sk=G.companionSkins.elf.find(x=>!x.rite&&x.cost>0);save.companionSkins=['elf:'+sk.id];out.asc=C.ascend(save,'elf',sk,true);out.star=C.stars(save,'elf',sk.id);
+  let k=0;const rng=()=>[.99,.0,.5,.2][k++%4];for(let i=0;i<3;i++)C.dropGear(save,'elf',0,()=>.1);out.bag=save.compup.bag.length;
+  const g=C.synthGroups(save);out.syn=g.length?C.synth(save,g[0].id).q:-1;out.fast=C.fastEquip(save,'elf');
+  out.after=G.stats(save).attack;out.valid=C.valid(save.compup)&&valid(save);
+  const pay=C.dungeonPay(save,'mount',3,2,()=>0);out.pay=pay.items;out.gearN=pay.gear.length;
+  out.bad=C.valid({bag:[{u:1,k:'elf',i:9,t:1,q:0,e:0}]});
+  return out})()`,context);
+ assert.equal(r.gold,3,'gold levels below 10');assert.equal(r.lvGold,4);
+ assert.equal(r.ess,1,'essence level');assert.equal(r.lv,11);assert.equal(r.essLeft,3,'20 points = 2 essences');
+ assert.equal(r.charm,22,'charm limit 2 a level');assert.equal(r.lim,22);
+ assert.match(r.tierWhy,/Lv\. 20/);assert.equal(r.t1,1);assert.equal(r.tier,2);
+ assert.ok(r.asc&&r.star===2,'ascend');assert.equal(r.bag,3);assert.equal(r.syn,1,'three Purple make an Orange');assert.ok(r.fast>=1);
+ assert.ok(r.after>0&&r.valid,'stats and save valid');assert.equal(r.pay.compStone,2);assert.equal(r.pay.charmDust,8);assert.equal(r.gearN,2);assert.equal(r.bad,false);
+}
+console.log('PASS: Companion growth: levels, charms, tierstones, morph stars, gear, dungeon drops.');

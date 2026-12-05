@@ -16805,3 +16805,95 @@ html body #stage #main .mu-ready b{color:#2f8a3a}html body #stage #main .mu-read
 /* Riding wings from her back (2026-12-05, user: "the wings flew off a little", their root sat at her head): fashion wings
    lower and a little left, onto the rider's shoulder blades; the square starter wings w0-w3 (root low in the picture) stay. */
 .city-hud .city-wings.riding:not(.starter){left:13.2%;top:30%}
+/* Companion growth (2026-12-05, compup.js; user photos of the reference's Elf room): modes Upgrade / Tier-up / Morphing /
+   Equip; charm row, essence bar, rarity tabs with stars, six gear pieces around the companion, a light gear bag. */
+html body[data-screen=cityCompanion] #stage #main .cu-room{grid-template-rows:auto minmax(0,1fr) auto auto auto auto}
+html body[data-screen=cityCompanion] #stage #main .cu-room[data-mode=Tier-up]{grid-template-rows:auto minmax(0,1fr) auto auto auto}
+html body[data-screen=cityCompanion] #stage #main .cu-room[data-mode=Morphing]{grid-template-rows:auto minmax(0,1fr) auto auto auto auto auto}
+html body[data-screen=cityCompanion] #stage #main .cu-room[data-mode=Equip]{grid-template-rows:auto auto minmax(0,1fr) auto auto}
+.cu-room .comp-stage{position:relative}
+.cu-room .cu-cp{position:absolute;top:2.4em;left:50%;transform:translateX(-50%);z-index:2;padding:.05em .9em;border-radius:2em;background:linear-gradient(90deg,#fff0,#fffbeecc 20%,#fffbeecc 80%,#fff0);color:#c0561a;font:800 clamp(.95rem,3.6cqw,1.3rem)/1.3 Georgia,serif;text-shadow:0 1px 0 #fff;white-space:nowrap}
+.cu-room .comp-figure{max-height:calc(100% - 1.2em)}
+.cu-dot{position:absolute;top:.15em;right:.2em;width:.6em;height:.6em;border-radius:50%;background:#ff4a3a;border:1.5px solid #fff;box-shadow:0 0 3px #c0302a}
+#main .cu-room .comp-modes button,#main .cu-room .comp-nav button{position:relative}
+/* charms */
+.cu-charms{display:flex;align-items:center;gap:.45rem;padding:.3rem .6rem;margin:0 .5rem;background:#ffffffb0;border:1px solid #e2c47a88;border-radius:14px}
+.cu-charms>small{font-weight:800;color:#6b3f0c;font-family:Georgia,serif;font-size:clamp(.75rem,2.6cqw,.95rem)}
+.cu-charms .cu-hint{flex:1;font-size:clamp(.6rem,2.1cqw,.78rem);color:#6a5a40;line-height:1.15}
+#main .cu-room .cu-charm{position:relative;flex:0 0 auto;width:clamp(3.4rem,13cqw,4.6rem);min-height:0;padding:.15rem;display:grid;justify-items:center;gap:0;border:1px solid #d9b45a;border-radius:12px;background:linear-gradient(#fff,#fbf1d8);color:#3a3020;box-shadow:0 1px 3px #8a5a1222}
+#main .cu-room .cu-charm .bag-ico{width:clamp(2.2rem,9cqw,3.1rem);height:clamp(2.2rem,9cqw,3.1rem)}
+#main .cu-room .cu-charm b{font-size:clamp(.58rem,2cqw,.75rem);color:#5a4a30}
+/* bar + action */
+.cu-bar{position:relative;width:92%;height:1.05em;border-radius:1em;background:#efe6d0;border:1px solid #d8c08a;overflow:hidden}
+.cu-bar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(#ffe08a,#e9a83a)}
+.cu-bar span{position:relative;display:block;text-align:center;font-size:.72em;font-weight:800;color:#4a3a20;line-height:1.45}
+.cu-act{display:flex;align-items:center;gap:.5rem}
+#main .cu-room .cu-ess{position:relative;min-width:0;min-height:0;padding:.1rem;width:clamp(3rem,11cqw,3.9rem);display:grid;justify-items:center;border:1px solid #b99be8;border-radius:10px;background:linear-gradient(#fff,#f1e9ff)}
+#main .cu-room .cu-ess .bag-ico{width:clamp(2.1rem,8cqw,2.8rem);height:clamp(2.1rem,8cqw,2.8rem)}
+#main .cu-room .cu-ess b{font-size:clamp(.6rem,2cqw,.75rem);color:#4a3a60}
+.cu-btns{display:grid;gap:.25rem}
+#main .cu-room .comp-action .cu-btns button{min-width:min(7rem,24cqw);min-height:2.1rem}
+#main .cu-room .comp-action .cu-btns button:not(.spirit-gold){min-height:1.6rem;font-size:.85rem;background:linear-gradient(#fff,#f3ead4);border:1px solid #d6b56a;color:#6b3f0c;border-radius:1em}
+.cu-room .cu-why{font-size:clamp(.62rem,2.2cqw,.8rem)!important;max-width:100%}
+.cu-red{color:#c0442a!important;font-weight:800}
+.cu-g2{color:#2e8a3a;font-weight:800}
+.cu-off{color:#8a8070}
+/* morphing */
+.cu-rars{display:flex;gap:.3rem;padding:.25rem .6rem 0}
+#main .cu-room .cu-rars button{flex:0 0 auto;min-width:4.2rem;min-height:1.8rem;padding:.1rem .8rem;border-radius:10px 10px 0 0;border:1px solid #bcd8f2;border-bottom:0;background:#e6f0fb;color:#4a6a92;font-weight:800}
+#main .cu-room .cu-rars button[aria-pressed=true]{background:linear-gradient(#fffdf4,#fbefd2);border-color:#f0b830;color:#8a5a12}
+#main .cu-room .comp-card .cu-rb{position:absolute;top:2px;right:3px;padding:0 .3em;border-radius:4px;font:900 italic .62rem/1.3 Georgia,serif;color:#fff;background:#8a5ad8}
+#main .cu-room .comp-card.r-ssr .cu-rb{background:#e98a1c}#main .cu-room .comp-card.r-ur .cu-rb{background:#d8302e}
+#main .cu-room .comp-card em.st{color:#c88a10}
+.cu-stars{display:flex;gap:1px;font-size:clamp(.7rem,2.6cqw,.95rem);color:#d8cfbd}.cu-stars i{font-style:normal}.cu-stars i.on{color:#f3b51c;text-shadow:0 0 3px #ffd76a}
+/* equip */
+.cu-eq{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.3rem;padding:.2rem .6rem;min-height:0;height:min(44cqh,26rem)}
+.cu-col{display:grid;gap:.35rem}
+#main .cu-room .cu-slot{min-width:0;min-height:0;padding:0;display:grid;justify-items:center;gap:.05rem;border:0;background:none;color:#5a4a30;font-size:clamp(.55rem,2cqw,.72rem);font-weight:800}
+.cu-tile{position:relative;display:block;width:clamp(3.4rem,13cqw,4.8rem);aspect-ratio:1;border-radius:10px;border:2px solid var(--qc,#b9a);background:linear-gradient(#fff,color-mix(in srgb,var(--qc,#ccc) 28%,#fff));box-shadow:0 1px 4px #3a5a8a22}
+.cu-tile.empty{border:2px dashed #b9cde6;background:#ffffff8c}.cu-tile.empty .cu-g{opacity:.25;filter:grayscale(1)}
+.cu-tile.empty>b{position:absolute;right:.25em;bottom:.05em;color:#7a9ac0;font-size:1.1em}
+.cu-g{position:absolute;inset:6%;background:var(--cg) no-repeat;background-size:600% 600%}
+.cu-tile>b{position:absolute;top:1px;right:3px;font-size:.62rem;font-weight:900;color:#fff;text-shadow:0 0 2px #000,0 0 2px #000}
+.cu-tile>em{position:absolute;right:3px;bottom:1px;font-style:normal;font-size:.66rem;font-weight:900;color:#2e8a3a;text-shadow:0 0 2px #fff,0 0 2px #fff}
+.cu-tile .cu-up{position:absolute;left:3px;bottom:1px;font-style:normal;font-size:.7rem;color:#2ea83a;text-shadow:0 0 2px #fff}
+.cu-mid{min-width:0;height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;background:radial-gradient(closest-side at 50% 50%,#fff,#ffffff80 50%,transparent)}
+.cu-mid .comp-figure{max-height:100%;max-width:100%}
+.cu-set{margin:0;font-size:clamp(.65rem,2.3cqw,.85rem);font-weight:800;color:#8a5a12}
+.cu-bag{min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto auto;margin:.2rem .5rem;padding:.4rem;background:linear-gradient(#fffdf6,#fbf0d6);border:1px solid #ead7a6;border-radius:14px}
+.cu-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:.3rem;overflow-y:auto;align-content:start}
+#main .cu-room .cu-cell{min-width:0;min-height:0;padding:0;border:0;background:none;display:grid;justify-items:center}
+.cu-grid .cu-tile{width:100%;max-width:4.6rem}
+.cu-cell.nil{aspect-ratio:1;width:100%;max-width:4.6rem;justify-self:center;border-radius:10px;background:#ffffff8c;border:1px solid #e8dcc0}
+.cu-tools{display:flex;align-items:center;gap:.4rem;padding-top:.35rem}
+#main .cu-room .cu-tools button{flex:1;min-width:0;min-height:2.1rem;font-size:clamp(.72rem,2.6cqw,.95rem)}
+.cu-tools span{display:flex;align-items:center;gap:.15rem;font-weight:800;color:#3a3020}.cu-tools .bag-ico{width:1.8em;height:1.8em}
+.cu-note{color:#6a5a40;font-size:clamp(.58rem,2cqw,.75rem);padding-top:.2rem}
+/* pop-ups */
+#modal.cu-pop .cu-card h4{margin:.5em 0 .2em;color:#8a5a12}#modal.cu-pop .cu-card p{margin:.15em 0}
+#modal.cu-pop .cu-gear .den-item-head{background:linear-gradient(90deg,color-mix(in srgb,var(--qc) 30%,#fff),#fff)}
+#modal.cu-pop .cu-pf{color:#8a4ad8;font-weight:800}
+#modal.cu-pop .cu-foot{margin-top:.5em!important;padding:.3em .6em;border-radius:8px;background:#eef4fb;color:#4a5a72;display:flex;justify-content:space-between}
+#modal.cu-pop .den-item-buy{display:flex;flex-wrap:wrap;gap:.35rem}
+#modal.cu-pop .cu-smelt h2{margin:.1em 0 .4em;color:#6b3f0c;font-family:Georgia,serif}
+#modal.cu-pop .cu-qs{display:flex;gap:.3rem}#modal.cu-pop .cu-qs button[aria-pressed=true]{background:#fbefd2;border-color:#f0b830}
+#modal.cu-pop .cu-smelt .cu-grid{grid-template-columns:repeat(5,1fr);max-height:40vh;margin:.4em 0}
+#modal.cu-pop .cu-syn{display:flex;align-items:center;gap:.4rem;margin:.3em 0}#modal.cu-pop .cu-syn .cu-tile{width:3.4rem}
+.cu-room .comp-float{height:88%}
+.cu-eq{height:min(38cqh,24rem)}
+#main .cu-room .cu-slot small{color:#5a4a30;text-shadow:0 1px 0 #fff;-webkit-text-stroke:0;font-family:inherit}
+#modal.cu-pop .den-item-head{color:#3a3020}#modal.cu-pop .den-item-head strong{color:#5a2a0a}#modal.cu-pop .den-item-head small{color:#5a4a30;display:block}
+#modal.cu-pop .den-item-head .cu-tile{flex:0 0 auto;width:4.2rem}
+#modal.cu-pop .den-item-buy button{flex:1 1 auto;min-width:0;width:auto;height:auto;min-height:2.2rem;padding:.2rem .6rem;display:inline-flex;align-items:center;justify-content:center;gap:.2rem;font-size:.9rem}
+#modal.cu-pop .den-item-buy .bag-ico,#modal.cu-pop .cu-smelt p .bag-ico{width:1.4em!important;height:1.4em!important;flex:0 0 auto}
+#modal.cu-pop .den-item-buy button:not(.spirit-gold){background:linear-gradient(#fff,#f3ead4);border:1px solid #d6b56a;color:#6b3f0c;border-radius:1em}
+html body[data-screen=cityCompanion] #stage #main .cu-room .comp-stage{grid-template-rows:auto auto minmax(0,1fr)}
+.cu-room .cu-cp{position:static;transform:none;margin:-.1em 0 .1em}
+.cu-room .comp-float{height:100%}
+.cu-eq{height:auto}
+.cu-mid .comp-figure{max-height:min(30dvh,22rem)}
+#main .cu-room .cu-slot .cu-tile{width:clamp(2.8rem,min(13cqw,9dvh),4.8rem)}
+#main .cu-room .cu-slot small{font-size:clamp(.55rem,min(2cqw,1.6dvh),.72rem)}
+#main .cu-room .cu-tools span b{color:#3a3020;text-shadow:none}
+#modal.cu-pop .cu-foot b{color:#3a4a62}
+.md-loot .cu-g{position:relative;display:block;inset:auto;width:2.4em;height:2.4em}
