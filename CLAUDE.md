@@ -2781,7 +2781,7 @@ CSS "Guild Gathering" at the end of `stage.css`. Placeholders throughout.
   = the window. The UI adds only seconds it watched (1 s interval, at most 3 s a step, skips a hidden page, stops off the screen).
   When the window closes on the screen: `resultShow` "See you tomorrow!".
 - AI guildmates (guild members, labelled AI) arrive / leave at moments seeded by guild + member + day (`mates`, `skipOdds` 20% miss the
-  day), stand on the floor (dance sway) or sit in the water (`.gg-water` band); one arena-fig figure per member of each sex
+  day), stand on the floor (dance sway) or sit in the water (`.gg-water` band; name tags above every figure: `.gg-fig` has no stacking layer, depth = `--z` on `.gg-body`); one arena-fig figure per member of each sex
   (`ggFig`). Chat strip: a seeded line every 35 s from someone present (`chat`, no repeats) + her cheers and greetings.
 - Toast / Splash once every `cheerEvery` 60 s = `cheerTicks` 3 ticks of EXP + emote. `attendSecs` 300 s = `trailTick('gather')` once.
 - Ways in: Guild Info banner `gatherBanner()` (with the Ally Help button, `.gi-extra`), home Guild "!" (`cityDue('clan')` also when
