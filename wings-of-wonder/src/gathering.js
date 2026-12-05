@@ -130,7 +130,7 @@ function gatherOpen() { go('gathering'); }
 function ggHeroPic() { try { return reinaWorldLookPath(); } catch { return artPath('title-archer'); } }
 function ggFigure(id, k, ven, hero) {
   const at = hero ? GG_HERO : GG_SPOTS[k % GG_SPOTS.length], src = hero ? ggHeroPic() : artPath(ggFig(id));
-  return `<div class="gg-fig ${hero ? 'me' : ''} gg-${ven.pose}" data-ga="${id}" style="left:${at[0]}%;bottom:${at[1]}%;--d:${(Gathering.hash(id) % 9) / 3}s;z-index:${hero ? 30 : 20 - Math.round(at[1] / 3)}">
+  return `<div class="gg-fig ${hero ? 'me' : ''} gg-${ven.pose}" data-ga="${id}" style="left:${at[0]}%;bottom:${at[1]}%;--d:${(Gathering.hash(id) % 9) / 3}s;--z:${hero ? 30 : 20 - Math.round(at[1] / 3)}">
     <div class="gg-body"><img src="${src}" alt="" draggable="false"></div>${ven.pose === 'bathe' ? '<i class="gg-water"></i>' : ''}<b class="gg-tag">${ggName(id)}</b></div>`;
 }
 function ggRules() {

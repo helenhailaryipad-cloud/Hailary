@@ -16656,3 +16656,19 @@ body[data-screen=allyHelp] #stage>#main{inset:0!important;width:100%;height:100%
 #stage .gd-store>*{flex:none}
 /* the middle pet of the beds view stands between the two rows of beds; tall rooms (iPad portrait) have the gap higher */
 @container (max-aspect-ratio:4/5){#stage #main .gd-petlayer.beds button.gd-walker:nth-child(3){bottom:35.5%!important;width:11cqw}}
+
+/* Home dish buffs: active garden dishes beside the Garden icon (still, no animation) */
+html body #stage .city-hud button.city-garden .city-dish{position:absolute;left:100%;top:50%;transform:translateY(-50%);display:flex;gap:2px;padding:2px 5px 2px 3px;border-radius:999px;background:linear-gradient(#fffdf4,#f6ecd2);box-shadow:0 0 0 1.5px #d8b25a,0 2px 5px #0003;white-space:nowrap;pointer-events:auto}
+html body #stage .city-hud button.city-garden .city-dish>span{display:flex;align-items:center;gap:1px}
+html body #stage .city-hud button.city-garden .city-dish img{position:static!important;height:min(4.2cqw,26px)!important;width:auto!important;max-width:none!important;filter:none!important}
+html body #stage .city-hud button.city-garden .city-dish b{font:900 min(2.5cqw,14px)/1 Arial,sans-serif;color:#4a3410;text-shadow:none}
+html body #stage .city-hud button.city-garden .city-dish em{font:900 min(2.4cqw,13px)/1 Arial,sans-serif;color:#8a6a20;font-style:normal;align-self:center}
+
+/* Guild Gathering: name tags always above every figure (the figure no longer makes its own stacking layer) */
+#stage .gg-fig{transform:none;margin-left:calc(min(24cqw,17cqh) / -2)}
+#stage .gg-fig.me{margin-left:calc(min(40cqw,29cqh) / -2)}
+#stage .gg-fig .gg-body{z-index:var(--z,20)}
+#stage .gg-fig .gg-water{z-index:calc(var(--z,20) + 1)}
+#stage .gg-fig::before{z-index:calc(var(--z,20) - 1)}
+#stage .gg-fig .gg-tag{z-index:60}
+#stage .gg-fig.me{z-index:auto}

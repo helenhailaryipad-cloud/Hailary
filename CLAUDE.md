@@ -562,7 +562,8 @@ Built on `src/garden.js` (no restart); tabs Garden / Farm / Workshop / Orders / 
 - Art (image model, style reference = existing garden icons): `art-source/garden/{beet,berry,apple,pumpkin}` (plants),
   `i-<crop>`, 13 products, `cookhouse`, `d-<dish>` x10, `pet-<id>` x6 -> `garden-*` by `scripts/build-garden-art.py [names]`
   (icons 384 px, Cookhouse and pets 512, WebP q95). Chat preview: `garden-*` are in `STORE`. Tests: four PASS blocks in
-  `scripts/test.mjs`. CSS block "Sky Garden, second pass" at the end of `stage.css`. Not built: a home-screen buff chip.
+  `scripts/test.mjs`. CSS block "Sky Garden, second pass" at the end of `stage.css`. Home: active dish buffs show as an
+  ivory chip beside the Garden icon (`homeDishBuffs()`, dish icon + time left, up to 3, +n); a tap opens the Cooking tab.
 
 ## Resource Realms (2026-11-27)
 User: "in that game there are very many different dungeons that each give something", then twelve photos of the
