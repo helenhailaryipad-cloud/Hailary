@@ -16357,3 +16357,33 @@ html body:not([data-playing]) #stage:has(>#nav:empty){--menu-nav:8px!important}
    off the mount's legs. */
 .city-hud:has(.city-hero.riding) .city-pet-0{left:21%;bottom:23%;z-index:3}
 .city-hud:has(.city-hero.riding) .city-pet-2{left:59%;bottom:21%;z-index:3}
+/* Home pets glow by rarity (2026-12-05, user: "they should glow so you want to have them"): `homePetGlow` in app.js.
+   Soft halo behind, a light ring on the ground, sparkles rising, a rim on the figure; Common faint silver, Rare blue,
+   Epic violet, Super Rare gold, Legendary gold with a slow colour drift. Pets are not buttons. Evolved pets keep their aura. */
+.city-hud .city-pet{--pg:#bcd6ff;--pga:.55}
+.city-hud .city-pet.pr-r{--pg:#3aa4ff;--pga:.8}
+.city-hud .city-pet.pr-e{--pg:#a45cff;--pga:.88}
+.city-hud .city-pet.pr-s{--pg:#ffb300;--pga:.95}
+.city-hud .city-pet.pr-l{--pg:#ff7a1a;--pga:1}
+.city-hud .city-pet>.hp-glow{position:absolute;z-index:0;left:50%;bottom:-10%;width:118%;aspect-ratio:1;transform:translateX(-50%);pointer-events:none}
+.city-hud .city-pet>.hp-glow>b{position:absolute;inset:6% 6% 10%;border-radius:50%;background:radial-gradient(closest-side at 50% 58%,color-mix(in srgb,var(--pg) 70%,#fff) 0,color-mix(in srgb,var(--pg) 75%,transparent) 38%,color-mix(in srgb,var(--pg) 30%,transparent) 66%,transparent 100%);opacity:var(--pga);animation:hp-pulse 3.4s ease-in-out infinite}
+.city-hud .city-pet>.hp-glow>u{position:absolute;left:12%;right:12%;bottom:8%;height:15%;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--pg) 60%,#fff) 0,color-mix(in srgb,var(--pg) 50%,transparent) 55%,transparent 100%);box-shadow:0 0 0 1px color-mix(in srgb,var(--pg) 55%,transparent) inset;opacity:calc(var(--pga) + .1)}
+.city-hud .city-pet>.hp-glow>i{position:absolute;bottom:18%;width:8%;aspect-ratio:1;background:radial-gradient(circle,#fff 0,#fff 22%,var(--pg) 45%,transparent 72%);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);opacity:0;animation:hp-rise 3s ease-out infinite}
+.city-hud .city-pet>.hp-glow>i:nth-of-type(1){left:22%;animation-delay:0s}
+.city-hud .city-pet>.hp-glow>i:nth-of-type(2){left:70%;animation-delay:-1.1s;width:4.5%}
+.city-hud .city-pet>.hp-glow>i:nth-of-type(3){left:46%;animation-delay:-2.2s}
+.city-hud .city-pet>.hp-glow>i:nth-of-type(4){left:32%;animation-delay:-.6s;width:4%}
+.city-hud .city-pet>.hp-glow>i:nth-of-type(5){left:60%;animation-delay:-1.7s;width:6.5%}
+.city-hud .city-pet>.hp-glow>i:nth-of-type(6){left:14%;animation-delay:-2.6s;width:4.5%}
+.city-hud .city-pet>.hp-glow>i:nth-of-type(7){left:80%;animation-delay:-.3s;width:5%}
+.city-hud .city-pet>.hp-glow>i:nth-of-type(8){left:52%;animation-delay:-1.4s;width:7%}
+.city-hud .city-pet.pr-l>.hp-glow>b,.city-hud .city-pet.pr-l>.hp-glow>i{animation-name:hp-pulse,hp-hue;animation-duration:3.4s,7s;animation-timing-function:ease-in-out,linear;animation-iteration-count:infinite}
+.city-hud .city-pet.pr-l>.hp-glow>i{animation-name:hp-rise,hp-hue;animation-duration:3s,7s;animation-timing-function:ease-out,linear}
+.city-hud .city-pet:not(.pe-lit)>svg.pet-anim,.city-hud .city-pet:not(.pe-lit)>img{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 6px var(--pg)) drop-shadow(0 0 12px var(--pg))}
+.city-hud .city-pet.pr-c:not(.pe-lit)>svg.pet-anim,.city-hud .city-pet.pr-c:not(.pe-lit)>img{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px var(--pg))}
+.city-hud .city-pet.pe-lit>.hp-glow>b{display:none}
+.city-hud .city-pet:is(.pr-s,.pr-l)>.hp-glow::before{content:"";position:absolute;left:30%;right:30%;bottom:14%;height:95%;border-radius:50% 50% 40% 40%;background:linear-gradient(0deg,color-mix(in srgb,var(--pg) 55%,transparent),transparent);opacity:.55;filter:blur(2px)}
+@keyframes hp-pulse{0%,100%{opacity:calc(var(--pga) * .75)}50%{opacity:var(--pga)}}
+@keyframes hp-rise{0%{opacity:0;transform:translateY(0) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translateY(-330%) scale(1)}}
+@keyframes hp-hue{to{filter:hue-rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.city-hud .city-pet>.hp-glow>*{animation:none!important}.city-hud .city-pet>.hp-glow>i{opacity:.7}}
