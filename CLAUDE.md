@@ -969,6 +969,11 @@ that said "GodGacha" (a reference name) is now "Star Rites".
   odds stay in Rates, the 1,800 row in Rewards (`grandProgress` kept, unused on the altar).
 - Prize bubbles, showcase look (2026-12-05, user: "make them expressive so you want them"): jewel disc per prize (`--od/--om/--og`),
   white + gold double rim, static ray burst, coloured glow, art outlined in white, ivory name plates (CSS "Star Rites prize bubbles").
+- Faction Record (2026-12-05, user photo of the reference's History: "who won what in the faction; each faction has its own
+  results"): the Record pop-up has Faction Record (default) / Server Record / Personal Record. Faction Record = chips for the
+  four Cloud War factions (hers marked Yours, `cloudMine`), lines "<Name S-n AI> obtained <prize> ×n in <rite>" of the RUNNING
+  rite only, small prizes included: `Rites.factionFeed(s, f, mine, now)` / `factionAt` (seeded per faction and
+  `factionSlot` 20 s, `factionOdds`, members from servers f*10+1 ... f*10+10); her own log of this rite joins her faction.
 - Rarity and stats at once (2026-12-05, user photos of the reference altar: "bright enough, and the stats show right away"):
   every altar bubble carries a rarity badge (`.ra-rar`: wings / skins UR, aura MR) and its CP chip (`.ra-cp`); the prize card
   (`riteInfo`) has the badge on the art, an "Activated CP" bar and the Activation Stats in green in two columns first, the notes

@@ -96,3 +96,9 @@ console.log('PASS Rites Hoard Skins');
  for(let k=0;k<3;k++)assert.ok(R.buyPack(p,n,T0));assert.equal(p.rites.ev.more,3);assert.equal(R.tickets(p,'moon'),t0+3*R.packTickets);assert.equal(p.scales,1e5-3*R.packMore);
  assert.equal(R.buyPack(p,n+1,T0),null);assert.ok(R.valid(p.rites));p.rites.ev.packs.push(9);assert.ok(R.valid(p.rites));p.rites.ev.packs.push(10);assert.equal(R.valid(p.rites),false);}
 console.log('PASS Rites ticket packs');
+// Faction Record: deterministic per faction, only the running rite, members from the faction's servers, her prizes in her faction.
+{const now=T0+3*864e5,p={name:'Reina'};R.state(p,now);const a=R.factionFeed(p,1,0,now),b=R.factionFeed(p,1,0,now),c=R.factionFeed(p,2,0,now);
+ assert.ok(a.length>10);assert.deepEqual(a,b);assert.notDeepEqual(a.map(w=>w.t+w.name),c.map(w=>w.t+w.name));
+ const start=R.ends(R.period(now)-1);assert.ok(a.every(w=>w.t>=start&&w.t<=now&&w.server>=11&&w.server<=20&&w.rite===R.rite(R.period(now)).id));
+ p.rites.log=[{t:now-1000,kind:'item',id:'chest2',n:2,rarity:'rare'}];assert.ok(R.factionFeed(p,0,0,now).some(w=>w.me&&w.n===2));assert.ok(!R.factionFeed(p,1,0,now).some(w=>w.me));}
+console.log('PASS Rites faction record');
