@@ -16681,3 +16681,9 @@ html body #stage .city-hud button.city-garden .city-dish em{font:900 min(2.4cqw,
 #stage .ra-room .ra-jack small em{font-style:normal;color:#b0306e;font-weight:900}
 #stage .ra-room .ra-jack small img{height:1.3em;width:auto}
 #stage .rt-jl{font-style:normal;font-weight:900;color:#b0306e}
+
+/* Star Rites title, readable (2026-12-05, user: "the name is hard to see" on the blossom hall): solid gold with a dark
+   outline, no gradient clip or drop-shadow filter (iPad Safari washes them out on light art). */
+html body #stage #main .ra-room .ra-head h1{background:none;-webkit-background-clip:border-box;background-clip:border-box;filter:none;color:#ffe08a;-webkit-text-fill-color:#ffe08a;
+ text-shadow:0 0 1px #3a1240,1.5px 1.5px 0 #3a1240,-1.5px 1.5px 0 #3a1240,1.5px -1.5px 0 #3a1240,-1.5px -1.5px 0 #3a1240,0 3px 0 #3a1240,0 4px 8px rgba(40,10,40,.55)}
+html body #stage #main .ra-room .ra-head h1 small{color:#fff;-webkit-text-fill-color:#fff;text-shadow:0 0 1px #3a1240,1px 1px 0 #3a1240,-1px 1px 0 #3a1240,1px -1px 0 #3a1240,-1px -1px 0 #3a1240}

@@ -961,6 +961,8 @@ that said "GodGacha" (a reference name) is now "Star Rites".
   prisms at 4, 50 free pulls at Lv. 6 and 7 banked in optional `ev.fp`, used before tickets in `pull`); every level above 1
   multiplies all bands but rare by 1 + `jackStep` .06 (`jackLevel`). Altar row `riteJackRow` (CSS "Celestial Bloom Jackpot
   Level row"). Prize types per rite: see "Each rite its own focus".
+- Title readable (2026-12-05, user: "hard to see"): solid gold with a dark plum outline, no gradient clip / filter (CSS
+  "Star Rites title, readable").
 - Light look (2026-12-02, CSS "Star Rites, light look"): hall painting, prize bubbles and painted pull buttons kept; the tier
   rows, Luck row, lower area and bottom nav are ivory / lilac; every page and pop-up (Collection, Rewards, Rotation, Record,
   tier pick, `riteInfo`, the Congratulations result) is a light card. The Secret Shop was already light.
