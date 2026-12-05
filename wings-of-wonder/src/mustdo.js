@@ -102,7 +102,7 @@ const MustDo = {
   give(id) {
     if (id.startsWith('md-')) {
       const d = typeof MatDun !== 'undefined' && MatDun.get(id.slice(3)); if (!d) return {};
-      const l = MatDun.loot(0); return { gold: l.gold * this.matTimes, items: { [d.mat]: l.mat * this.matTimes, exp1: l.exp1 * this.matTimes } };
+      const l = MatDun.lootOf(d.id, 0); return { gold: l.gold * this.matTimes, items: { [d.mat]: l.mat * this.matTimes, exp1: l.exp1 * this.matTimes } };
     }
     return this.gives[id] || {};
   },
@@ -313,11 +313,11 @@ function mustChestPop(k) { const t = MustDo.track[k]; popup(`<div class="md-pop"
 function mustSweep(back, wallet) {
   const lv = level(), o = MatDun.state(S).opt || {}, plan = MatDun.plan(S, lv, Date.now(), { buy: !!o.buy, double: !!o.dbl });
   const rows = MatDun.list.map(d => {
-    const best = MatDun.best(S, d.id, lv), left = MatDun.left(S, d.id), v = MatDun.state(S), p = plan.rows.find(r => r.id === d.id), l = MatDun.loot(Math.max(0, best));
+    const best = MatDun.best(S, d.id, lv), left = MatDun.left(S, d.id), v = MatDun.state(S), p = plan.rows.find(r => r.id === d.id), l = MatDun.lootOf(d.id, Math.max(0, best));
     const locked = lv < d.open[0];
-    return `<div class="mu-sw ${p ? 'ok' : ''}"><div class="mu-swh"><b>${esc(d.name)}${best >= 0 ? ' (' + MatDun.diffs[best] + ')' : ''}</b><span class="mu-swa">Challenge Attempts: <i class="${left > 0 ? '' : 'no'}">${Math.max(0, left)}/${MatDun.free + (v.bought[d.id] || 0)}</i>${locked ? '' : `<button onclick="matBuyPop('${d.id}')">${denPlain}+</button>`}</span></div>
+    return `<div class="mu-sw ${p ? 'ok' : ''}"><div class="mu-swh"><b>${esc(d.name)}${best >= 0 ? ' (' + MatDun.diffs[best] + ')' : ''}</b><span class="mu-swa">Challenge Attempts: <i class="${left > 0 ? '' : 'no'}">${Math.max(0, left)}/${MatDun.free}</i>${locked ? '' : `<button onclick="matBuyPop('${d.id}')">${denPlain}+</button>`}</span></div>
       <div class="mu-swb"><span class="mu-drops">${[[bagIcon(d.mat), l.mat], [uiIcon('gold'), l.gold], [bagIcon('exp1'), l.exp1]].map(([i, n]) => `<span>${i}<b>${fmt(n)}</b></span>`).join('')}</span>
-      ${p ? `<span class="mu-ready">Ready<b>×${p.runs}</b>${p.doubles ? `<small>${p.doubles} double</small>` : ''}</span>` : `<span class="mu-not">${locked ? 'Unlocks at Lv. ' + d.open[0] : best < 0 ? 'Sweep not available' : 'No attempts left'}</span>`}</div></div>`;
+      ${p ? `<span class="mu-ready">Ready<b>×${p.runs}</b>${p.doubles ? `<small>${p.doubles} × Double Raid</small>` : ''}</span>` : `<span class="mu-not">${locked ? 'Unlocks at Lv. ' + d.open[0] : best < 0 ? 'Sweep not available' : 'No attempts left'}</span>`}</div></div>`;
   }).join('');
   const box = (k, label, on) => `<button class="mu-check ${on ? 'on' : ''}" onclick="mustOpt('${k}')">${denPlain}<i>${on ? '✓' : ''}</i>${label}</button>`;
   return `<div class="mu-banner sw"><img src="${artPath('mustdo-banner')}" alt="">${back}<div class="mu-wallet">${wallet}</div><h2>Sweep</h2><p>Every material dungeon at its best 3-star difficulty</p></div>
@@ -329,9 +329,10 @@ function mustSweep(back, wallet) {
 }
 function mustOpt(k) { const v = MatDun.state(S); v.opt = { ...(v.opt || {}), [k]: !(v.opt || {})[k] }; save(); showMustDo(); }
 function mustSweepGo() {
-  const o = MatDun.state(S).opt || {}, all = MatDun.autoSweep(S, level(), Date.now(), { buy: !!o.buy, double: !!o.dbl });
+  const o = MatDun.state(S).opt || {}, opt = { buy: !!o.buy, double: !!o.dbl }, cost = MatDun.plan(S, level(), Date.now(), opt), all = MatDun.autoSweep(S, level(), Date.now(), opt);
+  if (!all.length) return toast('Nothing to sweep: clear a difficulty with 3 stars first');
   for (let k = 0; k < all.length; k++) if (typeof trailTick === 'function') trailTick('matdun');
-  save(); showMustDo(); matSweepShow(all);
+  save(); showMustDo(); matSweepShow(all, cost);
 }
 
 // Missed Rewards page (tab "Missed"): one card per activity left undone on the last MustDo.keepDays days.

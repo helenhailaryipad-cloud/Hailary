@@ -2299,6 +2299,14 @@ matFootprint matTail`, art `forge-<id>` from `art-source/forge/`, `build-forge-a
 - Companion upgrades (`improveCompanion`) now also take the slot's material: `companionMatCost` = none below companion
   Lv. 10, then floor(level / 10) per level, tier-up 10 x tier. The Companion room shows have/need and "Get more".
 
+Ten dungeons and "Raid Completed" (2026-12-05, user photos of the reference's Auto Sweep: ten dungeons, attempts "4/2" after
+buying, Raid Completed with three stars, Items Obtained strip, EXP gained, Raid Cost, Confirm): three more dungeons for systems
+that lacked one: Beastfang Den (Pet Treats + Spirit Ember chance, Lv. 55 ...), Relic Vault (Relic Dust + Relic Chest chance,
+Lv. 60 ...), Soulforge Hall (Evolution Ore + Enchant Scroll chance, Lv. 65 ...); `mats` per difficulty (`MatDun.lootOf`), `art`
+banner, `btn` result link. Attempts read left / free ("3/2" after a purchase). `matSweepShow(all, cost)`: "Raid Completed",
+3 stars, rising "Obtain ..." lines, items in one scrolling strip, Dew of Wisdom gained, raid cost, Confirm. Not built: Super
+Dungeon / Super Chance tickets (bought with real money in the reference).
+
 ## Sky Arena (2026-11-28)
 User: "Gameplay is where upgrade materials are given; the arena is here too", then five photos of the reference's Arena.
 Gameplay -> Arena (`playSection===3`) is `ladderRoom()` (`src/ladder.js`: rules `Ladder`, UI below `LADDER_UI`; CSS
