@@ -14,7 +14,12 @@ const MatDun = {
     { id: 'footprint', comp: 'footprint', mat: 'matFootprint', name: 'Starstep Dungeon', what: 'Footprint', open: [40, 60, 90, 120] },
     { id: 'tail', comp: 'tail', mat: 'matTail', name: 'Plume Dungeon', what: 'Tail', open: [45, 70, 100, 130] },
     // Wing Ascension (wingup.js): plumes for levels, a chance of Starlight Quills per run (x the sweep multiplier)
-    { id: 'wing', comp: 'wings', mat: 'wingPlume', name: 'Skyplume Spire', short: 'Skyplume', what: 'Wings', open: [50, 75, 105, 140], extra: ['wingQuill', [.2, .3, .45, .6]] }
+    { id: 'wing', comp: 'wings', mat: 'wingPlume', name: 'Skyplume Spire', short: 'Skyplume', what: 'Wings', open: [50, 75, 105, 140], extra: ['wingQuill', [.2, .3, .45, .6]] },
+    // Three more (2026-12-05, user photos of the reference's Auto Sweep list of ten dungeons): one per system of ours that
+    // still lacked a dungeon. `mats` overrides the material count per difficulty, `art` the banner, `btn` the result link.
+    { id: 'beast', mat: 'petTreat', name: 'Beastfang Den', short: 'Beastfang', what: 'Pet', open: [55, 80, 110, 145], mats: [8, 12, 18, 26], extra: ['spiritEmber', [.2, .3, .45, .6]], art: 'd1', btn: ['Pets', "petOpen('Formation')"] },
+    { id: 'relic', mat: 'relicDust', name: 'Relic Vault', short: 'Relic Vault', what: 'Relic', open: [60, 85, 115, 150], mats: [3, 5, 8, 12], extra: ['relicChest', [.05, .08, .12, .18]], art: 'relic-embercrown', btn: ['Relics', "relicsOpen('cityGameplay')"] },
+    { id: 'soul', mat: 'evoOre', name: 'Soulforge Hall', short: 'Soulforge', what: 'Gear Evolution', open: [65, 90, 120, 155], mats: [2, 3, 5, 8], extra: ['enchantScroll', [.2, .3, .45, .6]], art: 'gear-bow-t6', btn: ['Forge', "forgeGo('Awaken','Gear Evolution')"] }
   ],
   diffs: ['Hard', 'Elite', 'Nightmare', 'Hell'],
   free: 2, buyMax: 3, buyBase: 1, buyPrice: 30, // attempts a UTC day; extra attempts a day: 1 + SVIP perk `matBuy` (max 3); prisms each
@@ -26,6 +31,7 @@ const MatDun = {
   need(id, diff) { const i = this.list.findIndex(d => d.id === id); return Math.round(2000 * (1 + .15 * i) * [1, 1.8, 3, 5][diff]); },
   loot(diff) { return { mat: [6, 10, 16, 24][diff], gold: [2000, 4000, 7000, 11000][diff], exp1: diff + 1 }; },
   get(id) { return this.list.find(d => d.id === id); },
+  lootOf(id, diff) { const d = this.get(id), l = this.loot(diff); return d && d.mats ? { ...l, mat: d.mats[diff] } : l; },
   day(now = Date.now()) { return new Date(now).toISOString().slice(0, 10); },
   state(s, now = Date.now()) {
     const v = s.matdun && typeof s.matdun === 'object' ? s.matdun : {};
@@ -42,7 +48,7 @@ const MatDun = {
     s.scales -= this.buyPrice; v.bought[id] = (v.bought[id] || 0) + 1; return true;
   },
   pay(s, id, diff, mul) {
-    const d = this.get(id), l = this.loot(diff), g = WonderGear;
+    const d = this.get(id), l = { ...this.loot(diff), ...(d.mats ? { mat: d.mats[diff] } : {}) }, g = WonderGear;
     g.bagAdd(s, d.mat, l.mat * mul); g.bagAdd(s, 'exp1', l.exp1 * mul); s.gold = (s.gold || 0) + l.gold * mul;
     const out = { mat: d.mat, n: l.mat * mul, gold: l.gold * mul, exp1: l.exp1 * mul, mul };
     if (d.extra) { let n = 0; for (let k = 0; k < mul; k++) if (this.rng() < d.extra[1][diff]) n++; if (n) { g.bagAdd(s, d.extra[0], n); out.extra = { id: d.extra[0], n }; } }
@@ -102,6 +108,7 @@ if (typeof globalThis !== 'undefined') globalThis.MatDun = MatDun;
 let matPick = 'mount', matDiff = 0;
 const MD_COLORS = ['#4a8cf0', '#a35ee8', '#f0b52a', '#f06a3a'];
 function matArt(d) {
+  if (d.art) return artPath(d.art);
   if (d.comp === 'wings') { const w = S.reinaFashion?.wingSkin; return artPath(typeof WingUp !== 'undefined' && WingUp.num(w) ? w : 'fashion-wing-11'); }
   if (typeof companionIcon !== 'function') return '';
   const id = d.comp === 'mount' ? (typeof chosenMount === 'function' ? chosenMount().id : 'silver-tabby') : WonderGear.companionSkin(S, d.comp).id;
@@ -117,7 +124,7 @@ function matDunRoom(tabs) {
       <span class="md-disc">${bagIcon(d.mat)}</span><span class="md-txt"><small>${d.name} (${name})</small><b>${open ? 'Power ' + fmt(MatDun.need(d.id, i)) : 'Unlocks at Lv. ' + d.open[i]}</b></span>
       <span class="md-stars">${[0, 1, 2].map(k => `<i class="${k < st ? 'on' : ''}">★</i>`).join('')}</span></button>`;
   }).join('');
-  const l = MatDun.loot(matDiff), three = MatDun.stars(S, d.id, matDiff) >= 3, left = MatDun.left(S, d.id), open = MatDun.unlocked(d.id, matDiff, lv);
+  const l = MatDun.lootOf(d.id, matDiff), three = MatDun.stars(S, d.id, matDiff) >= 3, left = MatDun.left(S, d.id), open = MatDun.unlocked(d.id, matDiff, lv);
   const tile = (icon, n, name) => `<span class="md-loot" title="${esc(name)}">${icon}<b>${fmt(n)}</b></span>`;
   const loot = tile(bagIcon(d.mat), l.mat, WonderGear.bagItemById[d.mat].name) + tile(uiIcon('gold'), l.gold, 'Gold') + tile(bagIcon('exp1'), l.exp1, 'Dew of Wisdom')
     + (d.extra ? `<span class="md-loot" title="${esc(WonderGear.bagItemById[d.extra[0]].name)}: ${Math.round(d.extra[1][matDiff] * 100)}% a run">${bagIcon(d.extra[0])}<b>${Math.round(d.extra[1][matDiff] * 100)}%</b></span>` : '');
@@ -129,14 +136,14 @@ function matDunRoom(tabs) {
     <div class="md-act"><button class="md-auto" onclick="matAuto()">${denPlain}<i>⟳</i><small>Auto Sweep</small></button>
       <div class="md-go"><button class="md-raid" ${open ? '' : 'disabled'} onclick="matRaid()">${denPlain}${three ? '<em>2×</em>' : ''}Dungeon Raid</button><small>${left > 0 ? 'Free' : 'No attempts'}</small></div>
       <div class="md-go"><button class="md-raid dbl" ${three && open ? '' : 'disabled'} onclick="matDouble()">${denPlain}<em>3×</em>Double Sweep</button><small>${typeof pearlIcon === 'function' ? pearlIcon() : ''}${fmt(MatDun.doublePrice)}</small></div>
-      <div class="md-att"><small>Attempts</small><b class="${left > 0 ? '' : 'no'}">${Math.max(0, left)}/${MatDun.free + (v.bought[d.id] || 0)}</b><button onclick="matBuyPop()">${denPlain}+</button><small>Extra ${v.bought[d.id] || 0}/${MatDun.maxBuy(S)}</small></div></div>
+      <div class="md-att"><small>Attempts</small><b class="${left > 0 ? '' : 'no'}">${Math.max(0, left)}/${MatDun.free}</b><button onclick="matBuyPop()">${denPlain}+</button><small>Extra ${v.bought[d.id] || 0}/${MatDun.maxBuy(S)}</small></div></div>
     <div class="md-strip">${strip}</div>${tabs}</div>`;
 }
 function matShow(title, res, d) {
   const g = WonderGear, item = g.bagItemById[res.mat];
   resultShow({ win: true, title, kicker: d.name + ' · ' + MatDun.diffs[matDiff], stars: res.stars,
-    body: `<div class="bag-gains">${bagGain({ kind: 'item', id: res.mat, n: res.n })}${bagGain({ kind: 'gold', n: res.gold })}${bagGain({ kind: 'item', id: 'exp1', n: res.exp1 })}${res.extra ? bagGain({ kind: 'item', id: res.extra.id, n: res.extra.n }) : ''}</div>${res.mul > 1 ? `<p>${res.mul}× sweep</p>` : ''}<p>${esc(item.name)} upgrades your ${d.what} in ${d.comp === 'wings' ? 'Wing Ascension (Fashion, Wings)' : 'the Companion room'}.</p>`,
-    buttons: [d.comp === 'wings' ? ['Ascend', 'violet', 'resultClose();wingUpOpen()'] : ['Companion', 'violet', `resultClose();companionKey='${d.comp}';go('cityCompanion')`], ['OK', 'gold', 'resultClose();cityGameplay()']] });
+    body: `<div class="bag-gains">${bagGain({ kind: 'item', id: res.mat, n: res.n })}${bagGain({ kind: 'gold', n: res.gold })}${bagGain({ kind: 'item', id: 'exp1', n: res.exp1 })}${res.extra ? bagGain({ kind: 'item', id: res.extra.id, n: res.extra.n }) : ''}</div>${res.mul > 1 ? `<p>${res.mul}× sweep</p>` : ''}<p>${esc(item.name)} upgrades your ${d.what} in ${d.btn ? 'the ' + d.btn[0] + ' room' : d.comp === 'wings' ? 'Wing Ascension (Fashion, Wings)' : 'the Companion room'}.</p>`,
+    buttons: [d.btn ? [d.btn[0], 'violet', 'resultClose();' + d.btn[1]] : d.comp === 'wings' ? ['Ascend', 'violet', 'resultClose();wingUpOpen()'] : ['Companion', 'violet', `resultClose();companionKey='${d.comp}';go('cityCompanion')`], ['OK', 'gold', 'resultClose();cityGameplay()']] });
 }
 function matRaid() {
   const d = MatDun.get(matPick); if (!d) return;
@@ -155,13 +162,18 @@ function matDouble() {
 }
 // Auto Sweep lives in Daily -> Auto Sweep (user photo); the Material room's button opens it.
 function matAuto() { mustTab = 'sweep'; go('mustdo'); }
-function matSweepShow(all) {
-  if (!all.length) return toast('Clear a difficulty with 3 stars first: Auto Sweep then uses all attempts left');
+// "Raid Completed" (user photos of the reference's Auto Sweep result): three stars, every item in one strip, the Dew of
+// Wisdom total, what the raid cost, Confirm; "Obtain ..." lines rise over the window first.
+function matSweepShow(all, cost = {}) {
   const sum = {}; let gold = 0, exp1 = 0;
   for (const r of all) { sum[r.mat] = (sum[r.mat] || 0) + r.n; gold += r.gold; exp1 += r.exp1; if (r.extra) sum[r.extra.id] = (sum[r.extra.id] || 0) + r.extra.n; }
-  resultShow({ win: true, title: 'Auto Sweep', kicker: all.length + ' sweeps', stars: null,
-    body: `<div class="bag-gains">${Object.entries(sum).map(([id, n]) => bagGain({ kind: 'item', id, n })).join('')}${bagGain({ kind: 'gold', n: gold })}${bagGain({ kind: 'item', id: 'exp1', n: exp1 })}</div>`,
-    buttons: [['OK', 'gold', 'resultClose()']] });
+  const pe = typeof pearlIcon === 'function' ? pearlIcon() : '';
+  const costs = [cost.prisms ? uiIcon('crystals') + fmt(cost.prisms) : '', cost.pearls ? pe + fmt(cost.pearls) : ''].filter(Boolean).join(' ') || 'Free';
+  const lines = Object.entries(sum).slice(0, 6).map(([id, n], i) => `<span style="--d:${(i * .18).toFixed(2)}s">Obtain ${bagIcon(id)}<b>${esc(WonderGear.bagItemById[id]?.name || id)} ×${fmt(n)}</b></span>`).join('');
+  resultShow({ win: true, title: 'Raid Completed', kicker: all.length + ' sweep' + (all.length === 1 ? '' : 's'), stars: 3,
+    body: `<div class="md-obtain">${lines}</div><p class="md-got">Items Obtained</p><div class="bag-gains md-strip-gains">${Object.entries(sum).map(([id, n]) => bagGain({ kind: 'item', id, n })).join('')}${bagGain({ kind: 'gold', n: gold })}</div>
+      <p class="md-exp">${bagIcon('exp1')} Dew of Wisdom gained: <b>${fmt(exp1)}</b></p><p class="md-cost">Raid cost: <b>${costs}</b></p>`,
+    buttons: [['Confirm', 'gold', '']] });
 }
 // Number of purchases (user photo): stepper, what her SVIP level allows today, and the next SVIP level that allows more.
 let matBuyN = 1, matBuyId = '';
