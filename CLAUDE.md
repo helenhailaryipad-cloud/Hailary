@@ -450,7 +450,8 @@ returns there). Rules in `WonderAdventure` (`adventure-data.js`):
   (Skip = no spin animation); `wheelBonus` from one earlier build still validates.
 - Room: title, wheel (`wheel-emerald` frame masked round, "Claimed" ribbons, tap a field = item card `bossField`),
   Attempts, gold Spin with a red dot, Skip, "Spin Chances" rows, rules `bossWheelRules`. Prism icon `ui-prism`
-  (image model, `art-source/ui/prism.webp`, `scripts/build-prism-icon.py`). Hosted bundle 33,503,190 bytes.
+  (image model, `art-source/ui/prism.webp`, `scripts/build-prism-icon.py`). Rebuilt 2026-12-06 (user circled the cut top in the Secret Shop): 384 px
+  square, the glow fades out inside the square, nothing cut. Hosted bundle 33,503,190 bytes.
 
 ## Boss energy (2026-11-26)
 User: "300 energy free a day for 15 bosses; to open the whole roulette you must kill 30, so you buy 300 more; sometimes the
