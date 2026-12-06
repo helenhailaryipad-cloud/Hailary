@@ -85,9 +85,9 @@ console.log('PASS Rites Dragon Hoard');
  assert.ok(got>=20&&got<=80,'skins in 6000 pulls: '+got);assert.ok(R.valid(o.rites));
  const m={scales:0};R.state(m,T1);const v=m.rites,e=R.skinPrize(R.skinOf('hoardjade')),w=R.skinPrize(R.skinOf('hoard-wyrm'));
  assert.ok(R.give(m,v,{...e}).isNew);assert.ok(m.companionSkins.includes('elf:hoardjade'));R.give(m,v,{...w});assert.ok(m.mountsOwned.includes('hoard-wyrm'));
- for(let i=0;i<4;i++)R.give(m,v,{...e});assert.equal(R.skinTier(m,'hoardjade'),5);const d=v.dust;assert.equal(R.give(m,v,{...e}).dust,R.skinDust.ur);assert.equal(v.dust,d+R.skinDust.ur);
- assert.equal(R.bonus(m).attack,R.skinStats['elf-ur'].attack*5+R.skinStats['mount-ur'].attack);assert.ok(R.valid(v));
- assert.equal(R.valid({...v,sk:{nope:1}}),false);assert.equal(R.valid({...v,sk:{hoardjade:6}}),false);
+ for(let i=0;i<R.skinTiers-1;i++)R.give(m,v,{...e});assert.equal(R.skinTier(m,'hoardjade'),R.skinTiers);const d=v.dust;assert.equal(R.give(m,v,{...e}).dust,R.skinDust.ur);assert.equal(v.dust,d+R.skinDust.ur);
+ assert.equal(R.bonus(m).attack,R.skinStats['elf-ur'].attack*R.skinTiers+R.skinStats['mount-ur'].attack);assert.ok(R.valid(v));
+ assert.equal(R.valid({...v,sk:{nope:1}}),false);assert.equal(R.valid({...v,sk:{hoardjade:R.skinTiers+1}}),false);
  // Moonwell gives only Moonwell skins
  const q={scales:0};R.state(q,T0);q.rites.t.moon=1e6;const mine=new Set(R.skinsBy.moon.map(k=>k.id));let mg=0;for(let i=0;i<600;i++)for(const x of R.pull(q,10,rr,T0).results)if(x.kind==='skin'){mg++;assert.ok(mine.has(x.id),x.id);}
  assert.ok(mg>=15,'moon skins '+mg);const sw=R.skinPrize(R.skinOf('moon-swan'));R.give(q,q.rites,{...sw});assert.ok(q.mountsOwned.includes('moon-swan'));assert.ok(R.valid(q.rites));}

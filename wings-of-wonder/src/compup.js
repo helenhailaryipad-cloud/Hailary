@@ -39,7 +39,10 @@ const CompUp = {
   formAt(key, tier) { const f = this.formsOf(key); let i = 0; f.forEach((x, k) => { if (x[0] <= tier) i = k; }); return i; },
   formOwned(s, id) { const f = this.forms.mount.find(x => x[1] === id); return !!f && this.comp(s, 'mount').tier >= f[0]; },
   // Morphing: every owned appearance gives stats; stars 1-10 (1 = owned), each star the same again.
-  rars: { SR: { atk: 15, hp: 150, def: 8, pct: 1 }, SSR: { atk: 30, hp: 300, def: 15, pct: 2 } },
+  // Morphing per star (user photos of the reference's Morphing tabs SSR / UR / MR / SP: SSR ATK +1,200, HP +12K, ARP / DEF +600,
+  // Mount Stats +5% a star; UR 24x the flat stats + ATK% / HP% 3; SP 80x + 7.5%). Ours at 1/40 of the reference; UR = Star Rites
+  // skins (Rites.skinStats, same scale). Placeholders.
+  rars: { SR: { atk: 12, hp: 120, pen: 6, def: 6, pct: 3 }, SSR: { atk: 30, hp: 300, pen: 15, def: 15, pct: 5 } },
   starMax: 10,
   rarOf(skin) { return skin.rite ? null : skin.cost >= 1000 ? 'SSR' : 'SR'; },   // Star Rites skins count through Rites
   ascendGold(skin, star) { return Math.max(500, skin.cost || 0) * 2 * star; },
@@ -133,7 +136,7 @@ const CompUp = {
     return list.filter(x => !x.rite && this.rarOf(x));
   },
   stars(s, key, id) { return 1 + (s.compup?.st?.[key + ':' + id] || 0); },
-  morphStats(rar, stars) { const r = this.rars[rar]; return stars ? { attack: r.atk * stars, health: r.hp * stars, defense: r.def * stars, pct: r.pct * stars } : {}; },
+  morphStats(rar, stars) { const r = this.rars[rar]; return stars ? { attack: r.atk * stars, health: r.hp * stars, penetration: r.pen * stars, defense: r.def * stars, pct: r.pct * stars } : {}; },
   ascend(s, key, skin, owns) {
     if (!owns || skin.rite) return false;
     const st = this.stars(s, key, skin.id), gold = this.ascendGold(skin, st);
@@ -308,7 +311,7 @@ const CompUp = {
     pct += this.morphPct(s, key); if (this.privOn(s)) pct += this.privPct;
     const own = { ...o }, mult = pct / 100;
     for (const k of Object.keys(o)) o[k] = +(o[k] * (1 + mult)).toFixed(1);
-    for (const x of this.ownedSkins(s, key)) { const m = this.morphStats(this.rarOf(x), this.stars(s, key, x.id)); add('attack', m.attack); add('health', m.health); add('defense', m.defense); }
+    for (const x of this.ownedSkins(s, key)) { const m = this.morphStats(this.rarOf(x), this.stars(s, key, x.id)); add('attack', m.attack); add('health', m.health); add('penetration', m.penetration); add('defense', m.defense); }
     const gp = 1 + this.setPct(s, key) / 100;
     for (const p of s.compup?.eq?.[key] || []) {
       if (!p) continue;
@@ -424,12 +427,13 @@ function cuMorphBody(key, pick) {
   let stats = '', action = '';
   if (rite) {
     const sk = Rites.skinOf?.(pick.id), t = sk ? Rites.skinTier(S, pick.id) : 0, st = sk ? Rites.skinStatsOf(sk) : {};
-    stats = Object.entries(st).map(([k, n]) => `<div><b>${CU_LABEL[k] || k}</b><span>${cuNum(n * Math.max(1, t))}</span><em>${t < Rites.skinTiers ? '↑ ' + cuNum(n) : ''}</em></div>`).join('');
+    const pv = (k, n) => /Percent/.test(k) ? +n.toFixed(2) + '%' : cuNum(n);
+    stats = Object.entries(st).map(([k, n]) => `<div><b>${(CU_LABEL[k] || k).replace(/ %$/, '')}</b><span>${pv(k, n * Math.max(1, t))}</span><em>${t < Rites.skinTiers ? '↑ ' + pv(k, n) : ''}</em></div>`).join('');
     action = `<span class="cu-stars">${Array.from({ length: Rites.skinTiers }, (_, i) => `<i class="${i < t ? 'on' : ''}">★</i>`).join('')}</span><small>${rar} · ${esc(pick.rite)} exclusive</small>${owns ? companionUseButton(key, pick) : ''}<small>Stars come from more copies in Star Rites</small>${owns ? '' : `<button class="spirit-gold" onclick="go('rites')">Star Rites</button>`}`;
   } else {
     const s0 = owns ? CompUp.stars(S, key, pick.id) : 0, now = CompUp.morphStats(rar, s0), nx = CompUp.morphStats(rar, Math.min(CompUp.starMax, s0 + 1));
     const label = WonderGear.companionTypes[key].name + ' Stats';
-    stats = cuRows({ attack: now.attack || 0, health: now.health || 0, defense: now.defense || 0 }, s0 < CompUp.starMax ? { attack: nx.attack, health: nx.health, defense: nx.defense } : null) + `<div><b>${label}</b><span>${now.pct || 0}%</span><em>${s0 < CompUp.starMax ? '↑ ' + CompUp.rars[rar].pct + '%' : ''}</em></div>`;
+    stats = cuRows({ attack: now.attack || 0, health: now.health || 0, penetration: now.penetration || 0, defense: now.defense || 0 }, s0 < CompUp.starMax ? { attack: nx.attack, health: nx.health, penetration: nx.penetration, defense: nx.defense } : null) + `<div><b>${label}</b><span>${now.pct || 0}%</span><em>${s0 < CompUp.starMax ? '↑ ' + CompUp.rars[rar].pct + '%' : ''}</em></div>`;
     const gold = CompUp.ascendGold(pick, s0);
     action = `<span class="cu-stars">${Array.from({ length: CompUp.starMax }, (_, i) => `<i class="${i < s0 ? 'on' : ''}">★</i>`).join('')}</span>${companionUseButton(key, pick)}`
       + (owns ? `<button class="spirit-gold" onclick="cuAscend()" ${s0 >= CompUp.starMax || S.gold < gold ? 'disabled' : ''}>Ascend</button><small>${s0 >= CompUp.starMax ? 'All stars lit' : fmt(gold) + ' gold · one more copy'}</small>` : '');

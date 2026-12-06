@@ -72,10 +72,12 @@ const Rites = {
   skinsOf(rite) { return this.skinsBy[rite?.id] || []; },
   skinRite(id) { return this.list.find(r => this.skinsOf(r).some(k => k.id === id)); },
   skinStats: {
-    'elf-ur': { attack: 450, health: 4500, penetration: 225, defense: 225, attackPercent: 1.5, healthPercent: 1.5 },
-    'mount-ur': { attack: 150, health: 1500, penetration: 75, defense: 75, defensePercent: 2 },
-    'mount-ssr': { attack: 40, health: 400, penetration: 20, defense: 20, defensePercent: 1 } },
-  skinTiers: 5, skinDust: { ur: 600, ssr: 250 },
+    // UR = 24x a gold SSR look a star + ATK% / HP% 3 (user photos of the reference's Morphing UR tab: ATK +28.8K, HP +288K,
+    // ARP / DEF +14.4K, ATK% / HP% +3% a star, 10 stars); ours at 1/40 like CompUp.rars. Rite SSR mounts a step above gold SSR.
+    'elf-ur': { attack: 720, health: 7200, penetration: 360, defense: 360, attackPercent: 3, healthPercent: 3 },
+    'mount-ur': { attack: 720, health: 7200, penetration: 360, defense: 360, attackPercent: 3, healthPercent: 3 },
+    'mount-ssr': { attack: 60, health: 600, penetration: 30, defense: 30, defensePercent: 1.5 } },
+  skinTiers: 10, skinDust: { ur: 600, ssr: 250 },
   skinOf(id) { return this.allSkins.find(k => k.id === id); },
   skinStatsOf(k) { return this.skinStats[k.kind + '-' + k.rar]; },
   skinTier(s, id) { return Math.min(this.skinTiers, s.rites?.sk?.[id] || 0); },

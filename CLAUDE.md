@@ -1355,6 +1355,11 @@ Morphing). Level / tier stay in `S.companions[key]`, caps raised to `COMP_LV_MAX
   owns that mount for free (`formOwned` read by `ownsMount`). Tier-up page: the stage shows the form (title "T5 Emerald Stag",
   ‹ › `cuFormGo`, locked forms dimmed "opens at T6"), Preview (`cuFormPreview`: light pop-up, big picture, Stat Bonus, form strip
   with T chips) and Transform (`cuTransform` = ride it, `S.mountPick`). CSS "Mount tier forms". Placeholders.
+- Morphing stats like the reference (2026-12-06, user: "the main thing is the stats", 7 photos of the Morphing tabs SSR / UR / MR /
+  SP): per star, at 1/40 of the reference: gold SSR looks ATK +30, HP +300, ARP +15, DEF +15, slot Stats +5% (`CompUp.rars`, ARP
+  added to `morphStats` / `slot`; SR half); Star Rites UR skins 24x that + ATK% / HP% +3 a star (`Rites.skinStats` elf-ur / mount-ur
+  720 / 7,200 / 360 / 360 / 3 / 3, rite mount-ssr 60 / 600 / 30 / 30 / DEF% 1.5) and 10 stars (`Rites.skinTiers` 10, was 5).
+  The reference's MR (one luxury throne) and SP (two divine beasts) tabs are NOT built (they would need new mounts with riding art).
 - Bonus through `CompUp.bonus` in `stats()` (everything but the plain growth, which `bonuses()` already gives). Optional save
   `S.compup {x, tp, ch, st, eq, bag, uid}` (`CompUp.valid`). Icons (image model) `forge-compStone/charmDust/charmMist/charmSun/
   compDust`; chat preview: `compup-*`, `forge-comp*`, `forge-charm*` in `STORE`. Not built: the reference's elf skills, Advance /
