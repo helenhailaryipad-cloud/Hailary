@@ -8,7 +8,7 @@
 // - Morphing: relic looks SSR (Duskwing Key, Verdant Psalm: dungeon drops, Soulforge Hall and guardians), UR (Moonlit Scepter,
 //   Phoenix Lantern: Star Rites Moonwell / Starfall) and MR (Celestial Orrery: Starfall Vault only). The first copy activates
 //   one (its full stats), every further star adds 20% of them (reference: Pandora's Key HP 24,000 at 1 star, +4,800 a star; MR
-//   `stepBy`). Second look (user 2026-12-06, UR / MR photos, "these are in the gacha"): 3 UR, 6 MR, Star Rites band `relic`.
+//   `stepBy`). Second look (user 2026-12-06, UR / MR photos, "these are in the gacha"): 3 UR, 7 MR rising with their number (XII Gloomreaper Scythe), Star Rites band `relic`.
 //   Dawnwing Arrow is the free basic look. Transform = the relic shown.
 // Optional save `S.sforge {lv, pts, f{soulId: used}, ms{lookId: stars}, look}` (`SoulRoom.valid`). UI below SOULFORGE_UI.
 // All numbers are placeholders.
@@ -36,15 +36,18 @@ const SoulRoom = {
     { id: 'scepter', name: 'Moonlit Scepter', item: 'sfScepter', rar: 'UR', stats: { health: 1100, penetration: 18, defense: 18, attackPercent: 2.3 } },
     { id: 'lantern', name: 'Phoenix Lantern', item: 'sfLantern', rar: 'UR', stats: { health: 1400, penetration: 22, defense: 22, attackPercent: 2.7 } },
     { id: 'twinblade', name: 'Dragonfang Twinblade', item: 'sfTwinblade', rar: 'UR', stats: { health: 1200, penetration: 20, defense: 20, attackPercent: 2.5 } },
+    // MR rise with their number like the reference (VI Demonic Ritual HP 96,000 ... IX Holy Vessel 144,000 + ATK% 6.67 + DMG 6 ...
+    // XI Overall Balance 192,000 + DMG 10 + Element DEF 16.25 ... XII Styx Scythe 216,000 + DMG 10 + ARP Bonus 17.33 + Element ATK 30).
     { id: 'runewheel', name: 'Starlit Rune Wheel', item: 'sfRunewheel', rar: 'MR', stats: { health: 2400, penetration: 40, defense: 40, damageBonus: 2.25 } },
-    { id: 'harp', name: 'Mistveil Harp', item: 'sfHarp', rar: 'MR', stats: { health: 2200, penetration: 36, defense: 36, damageBonus: 2.1 } },
-    { id: 'talon', name: 'Magma Talon', item: 'sfTalon', rar: 'MR', stats: { health: 2400, penetration: 42, defense: 42, damageBonus: 2.2 } },
-    { id: 'helm', name: 'Valkyrie Helm', item: 'sfHelm', rar: 'MR', stats: { health: 2300, penetration: 38, defense: 38, damageBonus: 2.2 } },
-    { id: 'scales', name: 'Celestial Scales', item: 'sfScales', rar: 'MR', stats: { health: 2500, penetration: 42, defense: 42, damageBonus: 2.3 } },
-    { id: 'orrery', name: 'Celestial Orrery', item: 'sfOrrery', rar: 'MR', stats: { health: 2600, penetration: 44, defense: 44, damageBonus: 2.4 } }],
+    { id: 'harp', name: 'Mistveil Harp', item: 'sfHarp', rar: 'MR', stats: { health: 3000, penetration: 50, defense: 50, damageBonus: 2.25, healthPercent: 1.5 } },
+    { id: 'talon', name: 'Magma Talon', item: 'sfTalon', rar: 'MR', stats: { health: 3300, penetration: 55, defense: 55, damageBonus: 2.1, attackPercent: 2 } },
+    { id: 'helm', name: 'Valkyrie Helm', item: 'sfHelm', rar: 'MR', stats: { health: 3600, penetration: 60, defense: 60, attackPercent: 2.22, damageBonus: 2 } },
+    { id: 'orrery', name: 'Celestial Orrery', item: 'sfOrrery', rar: 'MR', stats: { health: 4200, penetration: 70, defense: 70, damageBonus: 3, attackPercent: 2.5 } },
+    { id: 'scales', name: 'Celestial Scales', item: 'sfScales', rar: 'MR', stats: { health: 4800, penetration: 80, defense: 80, damageBonus: 3.33, elementalDefensePercent: 5.42 } },
+    { id: 'scythe', name: 'Gloomreaper Scythe', item: 'sfScythe', rar: 'MR', stats: { health: 5400, penetration: 90, defense: 90, damageBonus: 3.33, penetrationPercent: 5.78, elementalAttackPercent: 10 } }],
   starMax: 10, starStep: .2,
   // MR stars like the reference's Demonic Ritual: HP +20%, ARP / DEF +27.5%, DMG Bonus +13.3% of the activation a star
-  stepBy: { MR: { health: .2, penetration: .275, defense: .275, damageBonus: .1333 } },
+  stepBy: { MR: { health: .2, penetration: .275, defense: .275, damageBonus: .1333, attackPercent: .1333, healthPercent: .1333, penetrationPercent: .1333, elementalAttackPercent: .1333, elementalDefensePercent: .1333 } },
   step(id, k) { return this.stepBy[this.getLook(id).rar]?.[k] ?? this.starStep; },
   ascNeed: { SSR: [1, 1, 2, 2, 3, 4, 6, 8, 10, 10], UR: [1, 1, 1, 2, 2, 2, 3, 3, 4, 4], MR: [1, 1, 1, 2, 2, 2, 3, 3, 4, 4] },
   from: { SSR: 'dungeon guardians and Soulforge Hall (Gameplay, Material)', UR: 'Star Rites: Moonwell Rite and Starfall Vault', MR: 'Star Rites (each rite has its own MR relics)' },
