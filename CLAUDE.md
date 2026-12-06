@@ -965,6 +965,12 @@ that said "GodGacha" (a reference name) is now "Star Rites".
   belly), gold lines join lit pearls (`.dr-lines` svg), the stone turns gold around each (`.dr-gold`, mix-blend color), the next
   socket has a gold ring and a red "!" with a pearl in the bag and lights on a tap; the Resonance Target tile sits on the platform
   (`RES_PLATE`); panel below = Resonance Rewards (the chosen blessing), pearls lit, one gold button (Light / Dragon Resonance).
+- Dragon Hoard prize table (2026-12-06, user: "those photos were examples of everything that drops, good and bad; do all"):
+  band `treasure` 1.2% (`oddsBy.ember`, `treasureBy.ember`): Hoard Coffer (Chest, a 3-Star Red piece, `give.rank` 4), Sun Set
+  Stone, Shade Soul / Violet Sparrow Feather (bag items `give.hoard`: used = `Rites.hoardUse`, lasting ATK +120 Acc +0.6% /
+  HP +1,200 Dodge +0.4% each, up to `hoardMax` 20, optional `S.rites.hs {soul, feather}`, in `Rites.bonus`; gain kind 'hoard').
+  Rare pool adds Armourer's Crate, Jewel Box and pet shards (kind 'shards': `shardsN` 2 of an Epic / Super Rare familiar, picked
+  with the same random number, `shardPets`). Icons `forge-hoardCoffer/shadeSoul/sparrowFeather` (image model, build-forge-art.py).
 - Own rewards per rite as in the reference (2026-12-05, user: "all is in the ChatGPT chat: some return, some not";
   `docs/reference-gachas.md`): Moonwell `extra: 'returns'` = its own tickets back at 80 / 160 / 250 / 385 / 585 pulls
   (800 ... 4,000; the earlier "no return in Moonwell" is withdrawn); Dragon Hoard keeps its returns + Dragon Pearl at 300;

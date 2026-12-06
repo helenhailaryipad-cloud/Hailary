@@ -289,6 +289,7 @@ function bagGain(g){
  if(g.kind==='seals')return cell(denIcon('misc',0,4,1),g.n,'Talent seals',bagHue('p'));
  if(g.kind==='stamina')return cell(bagIcon('stam'),g.n,'Boss energy');
  if(g.kind==='material'){const m=r.materialDefs.find(m=>m.id===g.id);return cell(equipmentIcon(m.icon),g.n,m.name,m.color)}
+ if(g.kind==='hoard'){const it=g.id==='soul'?'shadeSoul':'sparrowFeather',st=Rites.hoardStats[g.id];return cell(bagIcon(it),0,Object.entries(st).map(([k,x])=>(r.labels[k]||k)+' +'+(r.percentKeys.has(k)?x+'%':bagNum(x))).join(' · '),bagHue('r'))}
  if(g.kind==='item'){const i=r.bagItemById[g.id];return cell(bagIcon(g.id),g.n,i.name,bagHue(i.rarity))}
  if(g.kind==='gear'){const t=r.catalog[g.template];return cell(gearArt(t),0,'T'+t.tier+' '+t.name,t.color)}
  if(g.kind==='titan'){const Q=Titans.quals[g.q];return cell('<i class="ti-ico bag-ico" style="background-image:url(\''+artPath('titan-pieces')+'\');background-position:'+(g.k/7*100)+'% '+(g.q/11*100)+'%"></i>',g.sm||0,g.sm?'Smelted → Rune Essence':Q.name+' '+Titans.kinds[g.k].name+' Rune',bagHue(g.q>=4?'r':g.q>=3?'o':g.q>=2?'p':'b'))}

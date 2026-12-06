@@ -677,6 +677,9 @@ const bagItems=[
  {id:'charmMist',name:'Mistveil Charm',kind:'Companion Charm',rarity:'p',mat:true,art:true,comp:'elf',text:'Used on a companion (Companion room, Upgrade): HP +50 for good. Up to 2 a companion level. Material Dungeons of the companions give them.'},
  {id:'charmSun',name:'Sunblessed Charm',kind:'Companion Charm',rarity:'r',mat:true,art:true,comp:'elf',text:'Used on a companion (Companion room, Upgrade): ATK +20, HP +200 and +1% of that companion\'s stats for good. Up to 2 a companion tier. A rare find in the companions\' Material Dungeons.'},
  {id:'compGearStone',name:'Gear Ascension Gem',kind:'Companion Gear Tier-up',rarity:'r',mat:true,art:true,comp:'elf',text:'Advances Red companion gear one tier (Companion room, Equip, Advance): a piece going to tier N takes N gems. Smelting Red companion gear gives 2 gems and every gem it took; the companions\' Material Dungeons drop a few.'},
+ {id:'hoardCoffer',name:'Hoard Coffer',kind:'Chest',rarity:'r',art:true,text:'A Dragon Hoard treasure: one 3-Star Red piece of equipment of the tier Reina can wear.',give:{gear:0,rank:4}},
+ {id:'shadeSoul',name:'Shade Soul',kind:'Hoard Treasure',rarity:'r',art:true,text:'A Dragon Hoard treasure. Use it: ATK +120 and Accuracy +0.6% for good (up to 20 souls).',give:{hoard:'soul'}},
+ {id:'sparrowFeather',name:'Violet Sparrow Feather',kind:'Hoard Treasure',rarity:'r',art:true,text:'A Dragon Hoard treasure. Use it: HP +1,200 and Dodge +0.4% for good (up to 20 feathers).',give:{hoard:'feather'}},
  {id:'compFire',name:'Spirit Firestone',kind:'Companion Gear Refinement',rarity:'r',mat:true,art:true,comp:'elf',text:'Sublimes Red companion gear (Companion room, Equip, Sublime): level N takes N firestones and adds 10% to the piece and two lasting percent stats. A rare find in the harder companion dungeons; smelting a sublimed piece gives them back.'},
  {id:'compDust',name:'Spirit Dust',kind:'Companion Gear Material',rarity:'p',mat:true,art:true,comp:'elf',text:'Enhances companion gear (Companion room, Equip). Smelting spare companion gear gives it.'},
  {id:'wingPlume',name:'Wing Plume',kind:'Wing Material',rarity:'p',mat:true,art:true,wing:true,text:'Raises a pair of owned wings one level in Wing Ascension (Fashion, Wings, Ascend). Skyplume Spire (Gameplay, Material) gives them.'},
@@ -739,12 +742,13 @@ function useBagItem(s,id,count=1,rng=Math.random){
   for(const [other,n] of Object.entries(g.item||{})){bagAdd(s,other,n);note('i:'+other,n)}
   if(g.relic&&typeof Relics!=='undefined'){const c=Relics.chestRoll(s,rng);if(c)gains.push({kind:'relic',...c})}
   if(g.rose&&typeof Titans!=='undefined'){Titans.data(s).rs+=g.rose;note('rose',g.rose)}
+  if(g.hoard&&typeof Rites!=='undefined'){if(!Rites.hoardUse(s,g.hoard))break;note('hoard:'+g.hoard,1)}
   if(g.titan&&typeof Titans!=='undefined'){const p=Titans.sealRoll(s,rng);if(p)gains.push({kind:'titan',k:p.k,q:p.q,t:p.t,sm:p.sm||0})}
   if(item.pick){const other=item.pick[Math.min(item.pick.length-1,Math.floor(rng()*item.pick.length))];bagAdd(s,other,1);note('i:'+other,1)}
  }
- if(!used)return {ok:false,error:item.give?.stamina?'Stamina is already full.':'Nothing to use.'};
+ if(!used)return {ok:false,error:item.give?.stamina?'Stamina is already full.':item.give?.hoard?'Already at the top: '+(typeof Rites!=='undefined'?Rites.hoardMax:20)+' used.':'Nothing to use.'};
  const bag=bagOf(s);if(bag[id]>used)bag[id]-=used;else delete bag[id];s.bag=bag;
- for(const [key,n] of Object.entries(sum))gains.unshift(key.startsWith('m:')?{kind:'material',id:key.slice(2),n}:key.startsWith('i:')?{kind:'item',id:key.slice(2),n}:{kind:key,n});
+ for(const [key,n] of Object.entries(sum))gains.unshift(key.startsWith('hoard:')?{kind:'hoard',id:key.slice(6),n}:key.startsWith('m:')?{kind:'material',id:key.slice(2),n}:key.startsWith('i:')?{kind:'item',id:key.slice(2),n}:{kind:key,n});
  return {ok:true,used,gains};
 }
 // ---- Devour: spare equipment feeds the Glimmer Maw; its level strengthens Reina ----------------------------------

@@ -26,7 +26,13 @@ const Rites = {
   // Chance of each tier for one pull; the rest is a common item.
   odds: { ultra: .00005, wings: .0005, skin: .006, aura: .003, orb: .05, rare: .15 },
   // Dragon Hoard (extra 'dragon'): no ultra wings; a Dragon Pearl band instead (user photos of the reference's dragon gacha).
-  oddsBy: { ember: { ultra: 0, wings: .0005, pearl: .004, skin: .008, aura: .003, orb: .05, rare: .15 } },
+  oddsBy: { ember: { ultra: 0, wings: .0005, pearl: .004, skin: .008, aura: .003, orb: .05, treasure: .012, rare: .15 } },
+  // Dragon Hoard treasures (user photos of every kind of prize in the reference's dragon gacha, good and bad): a 3-Star Red
+  // coffer, a set stone, a soul and a feather with lasting stats. Rare pool also gives pet shards (2 of an Epic / Super Rare pet).
+  treasureBy: { ember: ['hoardCoffer', 'setSun', 'shadeSoul', 'sparrowFeather'] },
+  hoardMax: 20, hoardStats: { soul: { attack: 120, accuracy: .6 }, feather: { health: 1200, dodge: .4 } }, shardsN: 2,
+  hoardUse(s, key) { const v = this.state(s); if (!this.hoardStats[key]) return false; v.hs ??= {}; if ((v.hs[key] || 0) >= this.hoardMax) return false; v.hs[key] = (v.hs[key] || 0) + 1; return true; },
+  shardPets() { return (globalThis.WonderGear?.familiars || []).filter(f => f.family === 'Epic' || f.family === 'Super Rare'); },
   oddsOf(rite) { return this.oddsBy[rite.id] || { ...this.odds, pearl: 0 }; },
   // Dragon Hoard skins (user photos of the reference's dragon gacha: UR elf skins and mount skins with activation stats;
   // "all prizes are so-so"): four elf companions and two mounts only this rite gives (band `skin`, picked by weight `w`).
@@ -99,7 +105,7 @@ const Rites = {
   focus: { moon: 'Gear upgrades', ember: 'Pets & companion gear', star: 'Stones', bloom: 'Companions & wings' },
   rareBy: {
     moon: ['ascendShard', 'evoOre', 'enchantScroll', 'divineSpark', 'awakenCore'],   // gear: tier-up, evolution, enchant, deify, awaken
-    ember: ['petTreat', 'rebirthStone', 'spiritEmber', 'mythPlume', 'petegg', 'compGearStone', 'compFire'], // pets + companion gear (user photos of the reference's dragon gacha: Elf Gear Tier-up Stone ×10)
+    ember: ['petTreat', 'rebirthStone', 'spiritEmber', 'mythPlume', 'petegg', 'compGearStone', 'compFire', 'gearbox', 'gembox'], // pets + companion gear (user photos of the reference's dragon gacha: Elf Gear Tier-up Stone ×10)
     star: ['rosePouch', 'titanSeal', 'setStar', 'setMoon', 'gembox'],               // stones: rune stones, set stones, gems
     bloom: ['matMount', 'matElf', 'matCloak', 'wingPlume', 'wingQuill', 'relicChest'] // companions, wings, relics
   },
@@ -187,7 +193,7 @@ const Rites = {
     { id: 'ord', name: 'Ordinary', every: 60, items: [['item', 'exp1', 5, 12], ['item', 'gold1', 5, 12], ['item', 'shardbag', 2, 10], ['item', 'stonebag', 3, 10], ['item', 'chest1', 2, 10], ['item', 'stam', 3, 8]] }
   ],
   // Prism value of each prize, shown on the result card and as "This pull's value".
-  values: { ultra: 20000, wings: 3000, pet: 3000, dragonPearl: 400, relicDust: 20, aura: 1200, orb: 300, chest3: 400, gembox: 240, petegg: 300, chest2: 160, sealbag: 120, wish: 60, rosePouch: 150, titanSeal: 260, titanKey: 120, relicChest: 220, ascendShard: 180, evoOre: 100, wingQuill: 200, divineSpark: 260, spiritEmber: 140, mythPlume: 320, petTreat: 60, essence: 90, awakenCore: 120, enchantScroll: 120, rebirthStone: 260, setAurora: 60, setStar: 300, setMoon: 600, badgeOre: 50, compGearStone: 100, compFire: 300, matMount: 80, matElf: 80, matCloak: 80, matFootprint: 60, wingPlume: 90, exp1: 20, gold1: 30, shardbag: 60, stonebag: 40, chest1: 50, stam: 30, exp2: 120, gold2: 200, gearbox: 150 },
+  values: { ultra: 20000, wings: 3000, pet: 3000, dragonPearl: 400, relicDust: 20, aura: 1200, orb: 300, chest3: 400, gembox: 240, petegg: 300, chest2: 160, sealbag: 120, wish: 60, rosePouch: 150, titanSeal: 260, titanKey: 120, relicChest: 220, ascendShard: 180, evoOre: 100, wingQuill: 200, divineSpark: 260, spiritEmber: 140, mythPlume: 320, petTreat: 60, essence: 90, awakenCore: 120, enchantScroll: 120, rebirthStone: 260, setAurora: 60, setStar: 300, setMoon: 600, badgeOre: 50, compGearStone: 100, compFire: 300, hoardCoffer: 2000, setSun: 1500, shadeSoul: 600, sparrowFeather: 600, shards: 180, matMount: 80, matElf: 80, matCloak: 80, matFootprint: 60, wingPlume: 90, exp1: 20, gold1: 30, shardbag: 60, stonebag: 40, chest1: 50, stam: 30, exp2: 120, gold2: 200, gearbox: 150 },
   value(r) { return r.kind === 'skin' ? (r.rar === 'ur' ? 2500 : 900) : (this.values[r.kind === 'item' ? r.id : r.kind] || 20) * (r.n || 1); },
   logMax: 50,
   // Win feed (user: "a feed of other people's wins is very important"): a deterministic stream of AI adventurers'
@@ -239,7 +245,7 @@ const Rites = {
     else {
       const r = rng(), jb = 1 + (this.jackLevel(v, rite) - 1) * this.jackStep, o0 = this.oddsOf(rite), o = jb > 1 ? Object.fromEntries(Object.entries(o0).map(([k, x]) => [k, k === 'rare' ? x : x * jb])) : o0;
       let a = 0; tier = 'common';
-      for (const k of ['ultra', 'wings', 'pearl', 'skin', 'aura', 'orb', 'rare']) { a += o[k] || 0; if (r < a) { tier = k; break; } }
+      for (const k of ['ultra', 'wings', 'pearl', 'skin', 'aura', 'orb', 'treasure', 'rare']) { a += o[k] || 0; if (r < a) { tier = k; break; } }
       if (forceLuck && (tier === 'rare' || tier === 'common')) tier = 'orb';
     }
     ev.pulls++; ev.luck = tier === 'rare' || tier === 'common' ? ev.luck + 1 : 0;
@@ -249,7 +255,11 @@ const Rites = {
     if (tier === 'skin') return this.skinPrize(this.skinPick(rng, rite));
     if (tier === 'aura') return { kind: 'aura', id: rite.id, name: this.auras[rite.id], rarity: 'mythic' };
     if (tier === 'orb') { const o = this.orbs[Math.floor(rng() * this.orbs.length)]; return { kind: 'orb', id: o[0], name: o[1], rarity: 'epic' }; }
-    const pool = tier === 'rare' ? this.rareOf(rite) : this.commonOf(rite); const id = pool[Math.floor(rng() * pool.length)]; return { kind: 'item', id, n: this.rareN[id] || 1, rarity: tier };
+    if (tier === 'treasure') { const t = this.treasureBy[rite.id] || ['chest3']; return { kind: 'item', id: t[Math.floor(rng() * t.length)], n: 1, rarity: 'epic' }; }
+    // Dragon Hoard's rare tier: one more slot = pet shards; the same random number picks the pet (no extra draw).
+    const pool = tier === 'rare' ? this.rareOf(rite) : this.commonOf(rite), pets = tier === 'rare' && this.treasureBy[rite.id] ? this.shardPets() : [], x = rng() * (pool.length + (pets.length ? 1 : 0)), i = Math.floor(x);
+    if (i >= pool.length) { const p = pets[Math.min(pets.length - 1, Math.floor((x - i) * pets.length))]; return { kind: 'shards', id: p.id, name: p.name + ' Shards', n: this.shardsN, rarity: 'rare' }; }
+    const id = pool[i]; return { kind: 'item', id, n: this.rareN[id] || 1, rarity: tier };
   },
   // Gives one prize to the save. Returns what was added (duplicates become stardust).
   give(s, v, r) {
@@ -282,6 +292,7 @@ const Rites = {
     } else if (r.kind === 'orb') {
       const c = v.orbs[r.id] || 0; if (c >= this.orbTiers) { v.dust += this.dust.orb; r.dust = this.dust.orb; } else r.tier = c + 1; v.orbs[r.id] = c + 1;
     } else if (r.kind === 'item') { s.bag ??= {}; s.bag[r.id] = (s.bag[r.id] || 0) + r.n; }
+    else if (r.kind === 'shards') { const isNew = globalThis.WonderGear?.addPetShards ? WonderGear.addPetShards(s, r.id, r.n) : ((s.petShards ??= {})[r.id] = (s.petShards[r.id] || 0) + r.n, false); if (isNew) r.isNew = true; }
     return r;
   },
   // Pays every milestone the counter has passed. Returns the list of paid rows.
@@ -477,6 +488,7 @@ const Rites = {
     for (const [k, b] of this.orbSets) if (n >= k) add(b);
     { const t = this.wingTier(s, this.ultra.id); if (t) add(this.ultra.stats, t); }
     for (const k of this.allSkins) { const t = this.skinTier(s, k.id); if (t) add(this.skinStatsOf(k), t); }
+    for (const [k, n] of Object.entries(v.hs || {})) if (this.hoardStats[k]) add(this.hoardStats[k], n);
     return out;
   },
   valid(v) {
@@ -489,6 +501,7 @@ const Rites = {
     if (v.wc !== undefined && !(obj(v.wc) && Object.entries(v.wc).every(([k, n]) => (this.list.some(r => r.wings === k) || Object.hasOwn(this.legacyWings, k) || k === this.ultra.id) && Number.isInteger(n) && n >= 1 && n < (k === this.ultra.id ? this.ultraTiers : this.wingTiers)))) return false;
     if (v.aura && !v.auras[v.aura]) return false;
     if (!(v.sc === undefined || int(v.sc)) || !(v.dl === undefined || Number.isInteger(v.dl) && v.dl >= 0 && v.dl <= this.resNeed) || !(v.dt === undefined || Number.isInteger(v.dt) && v.dt >= 0 && v.dt < this.resTargets.length)) return false;
+    if (v.hs !== undefined && !(obj(v.hs) && Object.entries(v.hs).every(([k, n]) => !!this.hoardStats[k] && Number.isInteger(n) && n >= 0 && n <= this.hoardMax))) return false;
     if (v.sk !== undefined && !(obj(v.sk) && Object.entries(v.sk).every(([k, n]) => !!this.skinOf(k) && Number.isInteger(n) && n >= 1 && n <= this.skinTiers))) return false;
     if (!(v.auto === undefined || typeof v.auto === 'boolean') || !(v.log === undefined || Array.isArray(v.log) && v.log.length <= this.logMax)) return false;
     if (v.prev !== undefined && !(obj(v.prev) && Number.isSafeInteger(v.prev.period) && int(v.prev.pulls))) return false;
@@ -641,7 +654,7 @@ let riteRecTab = 'faction', riteRecFac = null;
 function riteRecord(tab = riteRecTab, fac) {
   riteRecTab = tab; if (fac != null) riteRecFac = fac;
   const v = Rites.state(S), log = v.log || [];
-  const name = r => r.kind === 'item' ? (WonderGear.bagItemById[r.id]?.name || r.id) + (r.n > 1 ? ' ×' + r.n : '') : r.kind === 'wings' ? Rites.wingNameOf(r.id) + ' Wings' : r.kind === 'pet' ? (WonderGear.familiars.find(f => f.id === r.id)?.name || r.id) : r.kind === 'aura' ? Rites.auras[r.id] : r.kind === 'skin' ? (Rites.skinOf(r.id) || {}).name : r.kind === 'ultra' ? Rites.ultra.name : Rites.orbName(r.id);
+  const name = r => r.kind === 'shards' ? (WonderGear.familiars.find(f => f.id === r.id)?.name || r.id) + ' Shards ×' + r.n : r.kind === 'item' ? (WonderGear.bagItemById[r.id]?.name || r.id) + (r.n > 1 ? ' ×' + r.n : '') : r.kind === 'wings' ? Rites.wingNameOf(r.id) + ' Wings' : r.kind === 'pet' ? (WonderGear.familiars.find(f => f.id === r.id)?.name || r.id) : r.kind === 'aura' ? Rites.auras[r.id] : r.kind === 'skin' ? (Rites.skinOf(r.id) || {}).name : r.kind === 'ultra' ? Rites.ultra.name : Rites.orbName(r.id);
   const facs = typeof cloudFactions !== 'undefined' ? cloudFactions : [['Galewing', '', '', '#67dfd9'], ['Embercrest', '', '', '#ffa2a6'], ['Moonveil', '', '', '#dab6ff'], ['Thornhart', '', '', '#a5edb0']];
   const mine = typeof cloudMine !== 'undefined' ? cloudMine : 0, f = riteRecFac == null ? mine : riteRecFac, rite = Rites.rite(Rites.period());
   const prize = w => w.kind === 'item' ? riteItemName(w.id) : Rites.feedPrize(w);
@@ -699,8 +712,8 @@ function ritePull(count, free = false) {
 function riteExchange(n, count) { $('#modal').close(); if (!Rites.exchange(S, n)) return toast('Not enough prisms'); ritePull(count); }
 // Result window: cards turn up one by one; legendary and mythic ones get a burst.
 function riteCard(r, i) {
-  const art = r.kind === 'wings' ? `<img src="${artPath(r.id)}" alt="">` : r.kind === 'pet' ? `<img class="rt-petart" src="${ritePetSrc(r.id)}" alt="">` : r.kind === 'aura' ? `<img src="${artPath('comp-rites-aura-' + r.id)}" alt="">` : r.kind === 'skin' ? riteSkinArt(r.id, '') : r.kind === 'orb' ? riteOrbIcon(r.id) : (typeof bagIcon === 'function' ? bagIcon(r.id) : '');
-  const name = (r.kind === 'item' ? (WonderGear.bagItems.find(b => b.id === r.id)?.name || r.id) : r.kind === 'wings' ? r.name + ' Wings' : r.name) + (r.kind === 'item' && r.n > 1 ? ' ×' + r.n : '');
+  const art = r.kind === 'wings' ? `<img src="${artPath(r.id)}" alt="">` : r.kind === 'pet' || r.kind === 'shards' ? `<img class="rt-petart" src="${ritePetSrc(r.id)}" alt="">` : r.kind === 'aura' ? `<img src="${artPath('comp-rites-aura-' + r.id)}" alt="">` : r.kind === 'skin' ? riteSkinArt(r.id, '') : r.kind === 'orb' ? riteOrbIcon(r.id) : (typeof bagIcon === 'function' ? bagIcon(r.id) : '');
+  const name = (r.kind === 'item' ? (WonderGear.bagItems.find(b => b.id === r.id)?.name || r.id) : r.kind === 'wings' ? r.name + ' Wings' : r.name) + ((r.kind === 'item' || r.kind === 'shards') && r.n > 1 ? ' ×' + r.n : '');
   return `<div class="rt-card r-${r.rarity}" style="--d:${.12 + i * .11}s"><span class="rt-cart">${art}</span><b>${name}</b><small>${RITE_RAR[r.rarity]}${r.tier > 1 ? ' · ' + r.tier + '★' : ''}${r.dust ? ' · +' + r.dust + ' dust' : ''}${r.kind === 'pet' ? (r.isNew ? ' · New pet!' : ' · +' + r.shards + ' shards') : ''}${r.kind === 'skin' ? (r.isNew ? ' · New ' + (r.sk === 'elf' ? 'elf' : 'mount') + '!' : '') : ''}</small>${r.dup ? `<small class="rt-dup">Repeat: ${r.dup.lv ? 'wing Lv.' + r.dup.to + ' (+' + r.dup.lv + ')' : 'max level'} · +${r.dup.quill} Quills${r.dup.plume ? ' · +' + r.dup.plume + ' Plumes' : ''}</small>` : ''}</div>`;
 }
 function riteShow(res) {
@@ -722,10 +735,10 @@ function riteShow(res) {
 }
 // A small x1 pull closes on its own (user photos: "Auto closes in 8s"); a tap anywhere on the window keeps it open.
 const RITE_AUTO_CLOSE = 8; let riteCloseTimer = 0;
-function riteGood(r) { return r.kind !== 'item' || r.rarity === 'rare' && Rites.value(r) >= 300; }
+function riteGood(r) { return r.kind !== 'item' && r.kind !== 'shards' || r.rarity === 'epic' || Rites.value(r) >= 300; }
 function riteItemName(id) { return WonderGear.bagItems.find(b => b.id === id)?.name || id; }
 function riteRates() {
-  const rite = Rites.rite(Rites.period()), o = Rites.oddsOf(rite), common = 1 - o.ultra - o.wings - (o.pearl || 0) - (o.skin || 0) - o.aura - o.orb - o.rare, pct = x => Rites.pct(x);
+  const rite = Rites.rite(Rites.period()), o = Rites.oddsOf(rite), common = 1 - o.ultra - o.wings - (o.pearl || 0) - (o.skin || 0) - o.aura - o.orb - (o.treasure || 0) - o.rare, pct = x => Rites.pct(x);
   popup(`<div class="rt-pop"><h2>Rates · ${rite.name}</h2><table class="rt-rates">
    ${o.ultra ? `<tr class="r-legend"><td>Ultra</td><td>${Rites.ultra.name}</td><td>${pct(o.ultra)}</td></tr>` : ''}
    <tr class="r-legend"><td>Legendary</td><td>${riteGrandName(rite)}</td><td>${pct(o.wings)}</td></tr>
@@ -733,7 +746,8 @@ function riteRates() {
    ${o.skin ? `<tr class="r-mythic"><td>UR / SSR</td><td>${Rites.skinsName[rite.id]}: ${Rites.skinsOf(rite).map(k => k.name + ' ' + pct(riteSkinOdds(k))).join(', ')}</td><td>${pct(o.skin)}</td></tr>` : ''}
    <tr class="r-mythic"><td>Mythic</td><td>${Rites.auras[rite.id]} (aura)</td><td>${pct(o.aura)}</td></tr>
    <tr class="r-epic"><td>Epic</td><td>One of ten Wish Orbs</td><td>${pct(o.orb)}</td></tr>
-   <tr class="r-rare"><td>Rare</td><td>${Rites.rare.map(riteItemName).join(', ')}<br><b>${Rites.focus[rite.id]}:</b> ${(Rites.rareBy[rite.id] || []).map(riteItemName).join(', ')}</td><td>${pct(o.rare)}</td></tr>
+   ${o.treasure ? `<tr class="r-epic"><td>Treasure</td><td>${(Rites.treasureBy[rite.id] || []).map(riteItemName).join(', ')}</td><td>${pct(o.treasure)}</td></tr>` : ''}
+   <tr class="r-rare"><td>Rare</td><td>${Rites.rare.map(riteItemName).join(', ')}<br><b>${Rites.focus[rite.id]}:</b> ${(Rites.rareBy[rite.id] || []).map(id => riteItemName(id) + (Rites.rareN[id] > 1 ? ' ×' + Rites.rareN[id] : '')).join(', ')}${Rites.treasureBy[rite.id] ? ', shards of an Epic or Super Rare pet ×' + Rites.shardsN : ''}</td><td>${pct(o.rare)}</td></tr>
    <tr class="r-common"><td>Common</td><td>${Rites.commonOf(rite).map(riteItemName).join(', ')}</td><td>${pct(common)}</td></tr></table>
    <p>Luck: a full luck bar turns the next small prize into a Wish Orb. ${riteGrandName(rite)} ${rite.pet ? 'is' : 'are'} certain only at pull ${fmt(Rites.grandAt)} of the rite; the aura${o.ultra ? ' and the ultra prize are' : ' is'} never guaranteed. One pull or ten, the odds are the same.${rite.pet ? ` No wings drop in ${rite.name}; every pull also gives ${Rites.scalesPerPull} Dragon Scales.` : ''}</p></div>`);
 }

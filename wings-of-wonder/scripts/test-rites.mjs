@@ -103,3 +103,12 @@ console.log('PASS Rites ticket packs');
  const start=R.ends(R.period(now)-1);assert.ok(a.every(w=>w.t>=start&&w.t<=now&&w.server>=11&&w.server<=20&&w.rite===R.rite(R.period(now)).id));
  p.rites.log=[{t:now-1000,kind:'item',id:'chest2',n:2,rarity:'rare'}];assert.ok(R.factionFeed(p,0,0,now).some(w=>w.me&&w.n===2));assert.ok(!R.factionFeed(p,1,0,now).some(w=>w.me));}
 console.log('PASS Rites faction record');
+// Dragon Hoard's wide prize table (user photos, 2026-12-06): treasures (3-Star Red coffer, Sun stone, soul, feather), pet shards,
+// gear crates and gem boxes; souls / feathers add lasting stats once used, up to hoardMax.
+{const T1=R.anchor+R.eventDays*day+1000,d={scales:0,owned:['d0']};R.state(d,T1);d.rites.t.ember=1e8;const seen=new Set();
+ for(let i=0;i<300;i++)for(const r of R.pull(d,10,rng,T1).results)seen.add(r.kind==='item'?r.id:r.kind);
+ for(const k of ['hoardCoffer','shadeSoul','sparrowFeather','setSun','gearbox','gembox','compGearStone',...(R.shardPets().length?['shards']:[])])assert.ok(seen.has(k),'drops '+k);
+ if(R.shardPets().length)assert.ok(Object.keys(d.petShards||{}).length>0);
+ const v=d.rites;v.hs={};for(let i=0;i<R.hoardMax;i++)assert.ok(R.hoardUse(d,'soul',T1));assert.equal(R.hoardUse(d,'soul',T1),false);
+ assert.equal(R.bonus(d).attack>=120*R.hoardMax,true);assert.ok(R.valid(v));v.hs.soul=99;assert.ok(!R.valid(v));}
+console.log('PASS Rites Dragon Hoard prize table');
