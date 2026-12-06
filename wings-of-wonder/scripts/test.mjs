@@ -2205,7 +2205,7 @@ vm.runInContext(`{const s=defaults();s.bag={...s.bag,matBack:1,backEssFine:1};
  if(CompUp.backSkillCost('sunforged',6)!==4||CompUp.backSkillCost('sunforged',10)!==6||WonderGear.bagCount(s,'backTome')!==2)throw Error('tome cost');
  {const b=CompUp.backStats(s);if(!(b.health>st.health)||b.damageBonus!==.5)throw Error('skill levels count')}
  if(!Rites.rareBy.bloom.includes('backTomePlus')||!Rites.commonBy.bloom.includes('backTome'))throw Error('tomes from the gacha');
- if(!Patron.shop.some(x=>x.item==='backRose'||(x.give&&x.give.backRose)))throw Error('SVIP shop sells Rosethorn');
+ if(Patron.shop.some(x=>/cloakDream|backSunwatch|backRose/.test(x.item))||Patron.packs.some(p=>p.items.backRose||p.items.cloakDream)||!Rites.treasureBy.bloom.includes('backRose')||!Patron.valid({...(s.patron||{xp:0,vip:[],packs:[]}),shop:{week:1,b:{ps9:1}}}))throw Error('MR looks only from the gacha');
  if(!valid(s))throw Error('save invalid with back tiers')}`,context);console.log('PASS Back Accessory tiers');
 vm.runInContext(`{const s=defaults(),v=CompUp.state(s),w=CompUp.worn(s,'mount');w[1]={u:++v.uid,k:'mount',i:1,t:5,q:2,e:60};const n={u:++v.uid,k:'mount',i:1,t:6,q:2,e:3};v.bag.push(n);
  if(!CompUp.equip(s,n.u)||w[1].e!==60||v.bag.find(p=>p.i===1).e!==3)throw Error('enhance level stays with the slot')}`,context);console.log('PASS Companion gear enhance moves with the slot');

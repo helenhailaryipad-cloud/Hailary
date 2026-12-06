@@ -31,9 +31,9 @@ const Patron = {
     { was: 1280, price: 168, items: { setStar: 3, awakenCore: 12, gearbox: 1 } },
     { was: 2160, price: 268, items: { setStar: 5, awakenCore: 16, gearbox: 2 } },
     { was: 3280, price: 388, items: { setMoon: 2, awakenCore: 20, chest3: 3 } },
-    { was: 4880, price: 528, items: { setMoon: 3, setStar: 5, gearbox: 3, cloakDream: 1 } },
-    { was: 6480, price: 688, items: { setMoon: 4, setSun: 1, awakenCore: 30, backSunwatch: 1 } },
-    { was: 8888, price: 888, items: { setSun: 2, setMoon: 5, gearbox: 4, backRose: 1 } },
+    { was: 4880, price: 528, items: { setMoon: 3, setStar: 5, gearbox: 3, compGearStone: 20 } },
+    { was: 6480, price: 688, items: { setMoon: 4, setSun: 1, awakenCore: 30, compFire: 6 } },
+    { was: 8888, price: 888, items: { setSun: 2, setMoon: 5, gearbox: 4, backTomePlus: 1 } },
     { was: 12888, price: 1288, items: { setSun: 3, awakenCore: 50, chest3: 6 } },
     { was: 18888, price: 1888, items: { setSun: 5, awakenCore: 80, gearbox: 8 } }],
   daily(lv) { return { pearls: 500 * lv, items: { awakenCore: lv, ...(lv >= 4 ? { setAurora: 2 } : {}), ...(lv >= 8 ? { setStar: 1 } : {}) } }; },
@@ -45,10 +45,7 @@ const Patron = {
     { id: 'ps5', need: 5, item: 'setStar', n: 2, price: 150, limit: 3 },
     { id: 'ps6', need: 7, item: 'setMoon', n: 1, price: 220, limit: 2 },
     { id: 'ps7', need: 9, item: 'setSun', n: 1, price: 380, limit: 1 },
-    { id: 'ps8', need: 1, item: 'stam', n: 3, price: 30, limit: 7 },
-    { id: 'ps9', need: 6, item: 'cloakDream', n: 1, price: 1288, limit: 1 },
-    { id: 'ps10', need: 7, item: 'backSunwatch', n: 1, price: 1288, limit: 1 },
-    { id: 'ps11', need: 8, item: 'backRose', n: 1, price: 1288, limit: 1 }],
+    { id: 'ps8', need: 1, item: 'stam', n: 3, price: 30, limit: 7 }],
   vipSteps: [3, 9, 18, 30, 45, 63, 84, 108, 126, 144],
   vipTitles: ['Wandering Spark', 'Meadow Scout', 'Grove Guardian', 'Cloud Rambler', 'Moonlit Ranger', 'Starbound Seeker', 'Skyward Herald', 'Dawn Warden', 'Crown of Breezes', 'Lord of Wonders'],
   vipStats(lv) { return lv ? { defense: 8 * lv, attackPercent: Math.round(lv * .2 * 100) / 100 } : {}; },
@@ -87,7 +84,7 @@ const Patron = {
     const lv = a => Array.isArray(a) && a.length <= 10 && a.every(n => Number.isInteger(n) && n >= 1 && n <= 10);
     return p === undefined || !!p && Number.isSafeInteger(p.xp) && p.xp >= 0 && p.xp <= 1e7 && lv(p.vip || []) && lv(p.packs || [])
       && (p.day === undefined || Number.isSafeInteger(p.day)) && (p.hide === undefined || typeof p.hide === 'boolean')
-      && (p.shop === undefined || !!p.shop && Number.isSafeInteger(p.shop.week) && !!p.shop.b && Object.entries(p.shop.b).every(([k, n]) => Patron.shop.some(w => w.id === k) && Number.isInteger(n) && n >= 0 && n <= 99));
+      && (p.shop === undefined || !!p.shop && Number.isSafeInteger(p.shop.week) && !!p.shop.b && Object.entries(p.shop.b).every(([k, n]) => (Patron.shop.some(w => w.id === k) || ['ps9', 'ps10', 'ps11'].includes(k)) && Number.isInteger(n) && n >= 0 && n <= 99));
   }
 };
 globalThis.Patron = Patron;

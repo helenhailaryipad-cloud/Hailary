@@ -14,6 +14,14 @@ to stay invisible. Do not add looping shimmer, pulsing scale or bobbing to butto
 The gold button plate `ui-btn-gold` is lighter and more yellow since 2026-11-27 (user: "I don't like this colour anywhere"):
 `build-ui-icons.py` shifts its orange tones (purple gems untouched).
 
+## Gacha-only beauty rule (user, 2026-12-06)
+"The most beautiful attributes must be obtainable ONLY from the gacha." The showpiece looks (MR / UR companion looks, the
+grandest wings, auras, skins) are Star Rites prizes only: never sold for gold, prisms, SVIP or other shops. Gold / shop looks
+stay the plainer, plentiful line. Applied: the MR Dreamweave Veil cloak and the MR Sunwatch Halo / Rosethorn Reliquary back
+looks left the SVIP packs (6 / 7 / 8 now give Gear Ascension Gems / Spirit Firestones / a Grand Pack Skill Tome) and the SVIP
+Shop (ps9-11 removed, old save keys still validate); they are the Celestial Bloom treasure band (`Rites.oddsBy.bloom.treasure`
+.3%, `treasureBy.bloom`; pet shards stay Dragon Hoard only). Supreme Sets (Elite Sale) are not changed yet.
+
 ## Visual style rule (user, 2026-11-25)
 "Try not to put everything into black frames": no dark boxes, dark bars or dark framed panels around content by
 default. Prefer light, airy surfaces (sky-blue / ivory cards, soft gradients), content floating on the art, icons
