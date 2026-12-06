@@ -1360,6 +1360,12 @@ Morphing). Level / tier stay in `S.companions[key]`, caps raised to `COMP_LV_MAX
   added to `morphStats` / `slot`; SR half); Star Rites UR skins 24x that + ATK% / HP% +3 a star (`Rites.skinStats` elf-ur / mount-ur
   720 / 7,200 / 360 / 360 / 3 / 3, rite mount-ssr 60 / 600 / 30 / 30 / DEF% 1.5) and 10 stars (`Rites.skinTiers` 10, was 5).
   The reference's MR (one luxury throne) and SP (two divine beasts) tabs are NOT built (they would need new mounts with riding art).
+- Companion gear stats like the reference (2026-12-06, 8 photos of the Mount Equip item cards, T23 Red +77): per tier x quality,
+  offense ATK 10 + ELEM. ATK 40, defense HP 100 + ELEM. DEF 40 (was Accuracy / Dodge; reference ATK 24,000 / ELEM 96,000 at 1/40);
+  enhance only +0.1% a level (`enhStep` .001; reference +77 = +4%); two Perfect lines n = .08 + .12 x tier and 2n (offense ATK% +
+  DEF Bonus, defense HP Bonus + ARP Bonus; T23 2.84 / 5.68 as in the photos); Starlight Set `setTiers` [2] ELEM. ATK 46, DEF Bonus
+  1.8%, gear +17%; [4] ELEM. DEF 68, HP Bonus 1.35%, gear +25.5% (`setGive` added in `slot`, shown "(n/4)"); mount pieces renamed
+  Rein / Stirrup. The reference's two extra "+" slots and Companion Gear Assist are not built.
 - Bonus through `CompUp.bonus` in `stats()` (everything but the plain growth, which `bonuses()` already gives). Optional save
   `S.compup {x, tp, ch, st, eq, bag, uid}` (`CompUp.valid`). Icons (image model) `forge-compStone/charmDust/charmMist/charmSun/
   compDust`; chat preview: `compup-*`, `forge-comp*`, `forge-charm*` in `STORE`. Not built: the reference's elf skills, Advance /
