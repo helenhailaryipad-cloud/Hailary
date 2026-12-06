@@ -28,3 +28,28 @@ print('compup-gear', atlas.size)
 for n in ('priv', 'packs'):
     Image.open(SRC / f'{n}.webp').convert('RGB').resize((1536, 1024), Image.LANCZOS).save(OUT / f'compup-{n}.webp', quality=93, method=6)
     print('compup-' + n)
+# Companion skill icons (image model): art-source/compup/skills-<slot>.webp = five round badges in a row on transparency
+# -> atlas compup-skills 5 x 6 cells of 256 px (row = slot in KEYS, column = skill in CompUp.skills[slot]).
+import numpy as np
+sk = Image.new('RGBA', (5 * C, 6 * C))
+for r, k in enumerate(KEYS):
+    im = Image.open(SRC / f'skills-{k}.webp').convert('RGBA'); a = np.array(im.getchannel('A')) > 235
+    cols = a.any(0); runs = []; x = 0
+    while x < len(cols):
+        if cols[x]:
+            s0 = x
+            while x < len(cols) and cols[x]: x += 1
+            runs.append((s0, x))
+        x += 1
+    runs = sorted(sorted(runs, key=lambda r: r[0] - r[1])[:5])
+    assert len(runs) == 5, (k, runs)
+    for i, (x0, x1) in enumerate(runs):
+        rows = a[:, x0:x1].any(1).nonzero()[0]; cell = im.crop((x0, rows[0], x1, rows[-1] + 1))
+        from PIL import ImageDraw   # round badge: drop the glow around it
+        m = Image.new('L', (cell.width * 4, cell.height * 4)); ImageDraw.Draw(m).ellipse((0, 0, m.width - 1, m.height - 1), fill=255)
+        cell.putalpha(Image.fromarray(np.minimum(np.array(cell.getchannel('A')), np.array(m.resize(cell.size, Image.LANCZOS)))))
+        side = int(max(cell.size) * 1.04)
+        sq = Image.new('RGBA', (side, side)); sq.alpha_composite(cell, ((side - cell.width) // 2, (side - cell.height) // 2))
+        sk.alpha_composite(sq.resize((C, C), Image.LANCZOS), (i * C, r * C))
+sk.save(OUT / 'compup-skills.webp', quality=95, method=6)
+print('compup-skills', sk.size)

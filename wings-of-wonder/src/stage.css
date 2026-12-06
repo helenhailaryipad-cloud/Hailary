@@ -16994,3 +16994,25 @@ html body[data-screen=cityCompanion] #stage #main .cu-room .comp-stage{grid-temp
 #modal.cu-opop .cu-otabs button{color:#4a6a92}
 #modal.cu-pop .cu-smelt>p{font-size:.82rem;line-height:1.35;margin:.3em 0}
 @media (max-height:760px){#modal.cu-opop .cu-oban{aspect-ratio:3/1}}
+/* Companion skills, Hide, Privilege Bonus (2026-12-06) */
+.cu-charms.cu-skillrow{justify-content:space-between;gap:.3rem;padding:.3rem .4rem}
+.cu-skillrow .cu-sks,.cu-skillrow .cu-chs{display:flex;gap:clamp(.15rem,1cqw,.35rem);align-items:center}
+.cu-skillrow .cu-chs{padding-left:clamp(.2rem,1.4cqw,.5rem);border-left:1px solid #e2c47a}
+#main .cu-room .cu-skill{position:relative;flex:0 0 auto;min-width:0;min-height:0;padding:0;display:grid;justify-items:center;gap:0;border:0;background:none;color:#5a4a30}
+.cu-sk{display:block;width:clamp(2.3rem,9.4cqw,3.5rem);aspect-ratio:1;border-radius:50%;background:var(--sk) 0 0/500% 600% no-repeat;box-shadow:0 1px 4px #3a5a8a33}
+#main .cu-room .cu-skill b{margin-top:-.45em;padding:0 .35em;border-radius:1em;background:#fffdf4;border:1px solid #d9b45a;font-size:clamp(.5rem,1.8cqw,.68rem);line-height:1.3;color:#5a4a30}
+#main .cu-room .cu-skill.off .cu-sk{filter:grayscale(1) brightness(1.15);opacity:.75}
+#main .cu-room .cu-skill.off b{color:#9a8a6a}
+#main .cu-room .cu-skillrow .cu-charm{width:clamp(2.8rem,11cqw,4.2rem)}#main .cu-room .cu-skillrow .cu-charm .bag-ico{width:clamp(1.9rem,8cqw,2.8rem);height:clamp(1.9rem,8cqw,2.8rem)}
+#modal.cu-pop .cu-skcard .cu-sk{width:3.4rem}
+.cu-room .cu-hide{position:absolute;left:.6rem;top:.4rem;z-index:3;display:flex;align-items:center;gap:.25rem;padding:.1rem .5rem;border-radius:1em;background:#fffdf4e6;border:1px solid #e2c47a;color:#6b3f0c;font-weight:800;font-size:clamp(.65rem,2.3cqw,.85rem)}
+.cu-room .cu-hide input{width:1em;height:1em;accent-color:#d9a43a}
+#main .cu-room .cu-privbon{position:absolute;right:.4rem;bottom:.3rem;z-index:3;min-width:0;min-height:0;display:flex;align-items:center;gap:.3rem;padding:.15rem .2rem .15rem .8rem;border:1px solid #f0b24a;border-radius:2em 1em 1em 2em;background:linear-gradient(90deg,#fff3d6,#ffd88a);color:#8a3a10;box-shadow:0 2px 6px #c0561a33}
+#main .cu-room .cu-privbon span{display:grid;justify-items:center;font-size:clamp(.58rem,2cqw,.75rem);font-weight:800;line-height:1.1}
+#main .cu-room .cu-privbon span b{font-size:clamp(.8rem,2.8cqw,1rem);color:#d2541c}
+#main .cu-room .cu-privbon i{display:grid;place-items:center;width:clamp(2rem,7cqw,2.6rem);aspect-ratio:1;border-radius:50%;background:radial-gradient(#ffe9a8,#f2b33a);border:1px solid #fff;font-style:normal;font-size:clamp(.5rem,1.7cqw,.66rem);font-weight:900;line-height:1;color:#7a3a10;text-align:center}
+#main .cu-room .cu-privbon.on{background:linear-gradient(90deg,#f1fbe8,#c9ecae);border-color:#7cc456;color:#2e6a1a}#main .cu-room .cu-privbon.on span b{color:#2e8a3a}#main .cu-room .cu-privbon.on i{background:radial-gradient(#e6f8d6,#8fd06a);color:#1e5a10;font-size:1rem}
+html body[data-screen=cityCompanion] #stage #main .cu-room .comp-stage .cu-privbon{position:absolute!important;right:.4rem;bottom:.3rem;left:auto;top:auto;width:auto;margin:0}
+html body[data-screen=cityCompanion] #stage #main .cu-room .comp-stage .cu-hide{position:absolute!important;left:.6rem;top:.4rem;width:auto;height:auto;min-height:0;margin:0;box-shadow:none}
+html body[data-screen=cityCompanion] #stage #main .cu-room .comp-stage .cu-hide{display:flex!important;width:auto!important;height:auto!important;min-width:0!important;padding:.1rem .5rem!important;border-radius:1em!important}
+html body[data-screen=cityCompanion] #stage #main .cu-room .comp-stage .cu-hide input{width:1em!important;height:1em!important;min-height:0!important;margin:0!important;padding:0!important}

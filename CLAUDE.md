@@ -1311,6 +1311,12 @@ Morphing). Level / tier stay in `S.companions[key]`, caps raised to `COMP_LV_MAX
   88 / 188 prisms (Red pieces of the open companion at her tier, `buyPack`), Gem packs for EUR 3.19 / 6.59 (`packGrant`);
   optional `S.compup.sp`. Real-money payment NOT connected (toast; `?debug=1` grants + `cuPaid` for fest / SVIP / Grace).
   Dismantle (`cuDisPop`): Red bag pieces, everything spent comes back (same return as smelt).
+- Upgrade page (2026-12-06, user photo of the reference's Upgrade page): five skills per companion (`CompUp.skills[key]`,
+  atlas `compup-skills` 5 x 6 by `build-compup-art.py`) open at companion Lv. 5 / 20 / 60 / 120 / 200 (`skillAt`) and rise one
+  level every `skillStep` 20 levels up to 10 (`skillLv`, `skillFx`: percent stats, dodge, accuracy; added to the slot, counted
+  for every companion like its growth); row left of the charms, card `cuSkillCard`. Hide checkbox (not mount, `cuHide` ->
+  `companions[key].hidden`: looks only). "Privilege Bonus 7%" ribbon (`cuPrivRibbon`): the Companion Privilege adds `privPct`
+  7% to every companion's slot % ; Go Now opens the offer. Percent stats show as "x%" (`cuRows`).
 - Bonus through `CompUp.bonus` in `stats()` (everything but the plain growth, which `bonuses()` already gives). Optional save
   `S.compup {x, tp, ch, st, eq, bag, uid}` (`CompUp.valid`). Icons (image model) `forge-compStone/charmDust/charmMist/charmSun/
   compDust`; chat preview: `compup-*`, `forge-comp*`, `forge-charm*` in `STORE`. Not built: the reference's elf skills, Advance /
