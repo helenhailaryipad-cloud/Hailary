@@ -102,6 +102,28 @@ const MatDun = {
     }
     return out;
   },
+  // Everything a run of this difficulty can pay, for the Auto Sweep rows: [item, count | 0, chance | 0] (no randomness).
+  drops(id, diff) {
+    const d = this.get(id), l = this.lootOf(id, diff), out = [[d.mat, l.mat, 0]], CU = typeof CompUp !== 'undefined' ? CompUp : null;
+    const table = t => { for (const [k, x] of Object.entries(t || {})) out.push(Array.isArray(x[0]) ? [k, 0, x[0][diff]] : [k, x[diff], 0]); };
+    if (CU && CU.keys.includes(d.comp)) {
+      const c = CU, cs = c.charmsOf(d.comp), u = c.dungeon;
+      out.push([cs[0].id, u.charms[diff], 0], [cs[1].id, u.charms[diff], 0], [cs[2].id, 0, u.sun[diff]], ['compStone', 0, u.stone[diff]], ['compGearStone', 0, u.gem[diff]]);
+      if (u.fire[diff]) out.push(['compFire', 0, u.fire[diff]]);
+      if (d.comp === 'back') out.push(['backEssFine', diff + 1, 0]);
+    }
+    if (id === 'wing') table(typeof WingRoom !== 'undefined' && WingRoom.spire); else if (d.extra) out.push([d.extra[0], 0, d.extra[1][diff]]);
+    if (id === 'soul') table(typeof SoulRoom !== 'undefined' && SoulRoom.hall); if (id === 'holy') table(typeof HolyRoom !== 'undefined' && HolyRoom.hall); if (id === 'aegis') table(typeof AegisRoom !== 'undefined' && AegisRoom.hall);
+    out.push(['exp1', l.exp1, 0]);
+    const seen = new Set(); return out.filter(r => r[0] && WonderGear.bagItemById[r[0]] && !seen.has(r[0]) && seen.add(r[0]));
+  },
+  // Super Dungeon Ticket (bag item superTicket): one free sweep of every dungeon at its best 3-star difficulty; attempts stay.
+  superMul: 2,
+  superPlan(s, lv) { return this.list.map(d => ({ id: d.id, diff: this.best(s, d.id, lv) })).filter(r => r.diff >= 0); },
+  superUse(s, lv) {
+    const rows = this.superPlan(s, lv); if (!rows.length || !WonderGear.bagTake(s, 'superTicket', 1)) return [];
+    return rows.map(r => ({ id: r.id, win: true, sweep: true, stars: 3, ...this.pay(s, r.id, r.diff, this.superMul) }));
+  },
   due(s, lv, now) { return this.list.some(d => this.left(s, d.id, now) > 0 && d.open[0] <= lv); },
   valid(v) {
     if (v === undefined) return true;
