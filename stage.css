@@ -17293,3 +17293,7 @@ html body #modal.cu-bspop button.cu-bsgo::before,html body #modal.cu-bspop butto
 html body #modal.cu-bspop button.cu-bsgo:disabled{background:linear-gradient(#f4efe4,#e2d8c4);border-color:#cfc2a6;color:#9a8c70;box-shadow:none}
 html body #modal.cu-bspop button.cu-bstome{min-width:0;min-height:0}
 html body #modal.cu-bspop .cu-bstome>:not(b){width:100%;height:100%;object-fit:contain;display:block}
+/* Elite Sale price card (2026-12-06: packs are real-money top-ups, eliteAsk) */
+#modal .tp-pop.el-ask p{margin:0;font:600 14px/1.4 Arial,sans-serif;color:#5a4a3a;text-shadow:none;-webkit-text-stroke:0}
+#modal .tp-pop.el-ask p.tp-small{font-size:12.5px;color:#7a6a5a}
+#modal .tp-pop.el-ask .bag-gains{justify-content:center}
