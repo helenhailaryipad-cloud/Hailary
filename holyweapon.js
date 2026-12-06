@@ -30,12 +30,14 @@ const HolyRoom = {
     // reference SSR Exorcism ATK / ARP 800, Crit 2,400, DMG 3.38%; Miracle 600 / 600 / 1,800 / 2.63%; UR Lava Crystal 800 / 800 / 800 / 2%
     { id: 'verdant', name: 'Verdant Absolution', item: 'hwVerdant', rar: 'SSR', stats: { attack: 20, penetration: 20, crit: .6, damageBonus: 1.13 } },
     { id: 'lily', name: 'Frostlily Grace', item: 'hwLily', rar: 'SSR', stats: { attack: 15, penetration: 15, crit: .45, damageBonus: .88 } },
-    { id: 'magma', name: 'Magmaspire Bow', item: 'hwMagma', rar: 'UR', stats: { attack: 30, penetration: 30, crit: .3, damageBonus: .9 } },
-    { id: 'void', name: 'Voidchain Bow', item: 'hwVoid', rar: 'UR', stats: { attack: 32, penetration: 32, crit: .32, damageBonus: .95 } },
-    { id: 'cinder', name: 'Cinderbark Bow', item: 'hwCinder', rar: 'UR', stats: { attack: 35, penetration: 35, crit: .35, damageBonus: 1 } }],
+    // UR in the reference's lines (Lava Crystal 800 / 800 / 800 / DMG 2%; Eternal 1,000 / 1,000 / 3,000 / ATK% 10; Destruction
+    // 400 / 400 / 1,200 / ATK% 4): flat / 40, Crit rating 2,400 = .6%, percent / 3
+    { id: 'magma', name: 'Magmaspire Bow', item: 'hwMagma', rar: 'UR', stats: { attack: 20, penetration: 20, crit: .2, damageBonus: .67 } },
+    { id: 'void', name: 'Voidchain Bow', item: 'hwVoid', rar: 'UR', stats: { attack: 25, penetration: 25, crit: .75, attackPercent: 3.33 } },
+    { id: 'cinder', name: 'Cinderbark Bow', item: 'hwCinder', rar: 'UR', stats: { attack: 10, penetration: 10, crit: .3, attackPercent: 1.33 } }],
   starMax: 10, starStep: 1,
   // every star the flat stats once more; percent lines +20% (SSR) / +15% (UR) of the first star, like the reference
-  stepBy: { SSR: { damageBonus: .2 }, UR: { damageBonus: .15 } },
+  stepBy: { SSR: { damageBonus: .2, attackPercent: .2 }, UR: { damageBonus: .15, attackPercent: .15 } },
   step(id, k) { return this.stepBy[this.getLook(id).rar]?.[k] ?? this.starStep; },
   ascNeed: { SSR: [1, 1, 2, 2, 3, 4, 6, 8, 10, 10], UR: [1, 2, 2, 2, 3, 3, 4, 4, 5, 5] },
   from: { SSR: 'dungeon guardians and Hallowed Grove (Gameplay, Material)', UR: 'Star Rites (Moonwell, Starfall Vault, Dragon Hoard)' },
