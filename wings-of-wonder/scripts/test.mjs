@@ -2144,6 +2144,12 @@ console.log('PASS: QA sweep: a stored save loads (no TDZ in valid), courier mail
   out.after=G.stats(save).attack;out.valid=C.valid(save.compup)&&valid(save);
   const pay=C.dungeonPay(save,'mount',3,2,()=>0);out.pay=pay.items;out.gearN=pay.gear.length;
   out.bad=C.valid({bag:[{u:1,k:'elf',i:9,t:1,q:0,e:0}]});
+  save.xp=0;let x=0;while(WonderProgress.level(x)<120)x=x*2+1000;save.xp=x;delete save.bag.compGearStone;delete save.bag.compFire;const red=C.make(save,'elf',1,2,0);C.state(save).bag.push(red);
+  out.advNo=C.advanceWhy(save,red.u);G.bagAdd(save,'compGearStone',2);out.adv=C.advance(save,red.u);out.advT=red.t;out.advA=red.a;out.gems=G.bagCount(save,'compGearStone');
+  const pur=C.make(save,'elf',1,0,1);C.state(save).bag.push(pur);out.purWhy=C.advanceWhy(save,pur.u);
+  G.bagAdd(save,'compFire',3);out.sub1=C.sublime(save,red.u);out.sub2=C.sublime(save,red.u);out.subS=red.s;out.fire=G.bagCount(save,'compFire');
+  out.subSt=C.subStats(red).attackPercent;out.subValid=C.valid(save.compup);
+  const sm=C.smelt(save,[red.u]);out.smGems=sm.gems;out.smFire=sm.fire;
   return out})()`,context);
  assert.equal(r.gold,3,'gold levels below 10');assert.equal(r.lvGold,4);
  assert.equal(r.ess,1,'essence level');assert.equal(r.lv,11);assert.equal(r.essLeft,3,'20 points = 2 essences');
@@ -2151,5 +2157,8 @@ console.log('PASS: QA sweep: a stored save loads (no TDZ in valid), courier mail
  assert.match(r.tierWhy,/Lv\. 20/);assert.equal(r.t1,1);assert.equal(r.tier,2);
  assert.ok(r.asc&&r.star===2,'ascend');assert.equal(r.bag,3);assert.equal(r.syn,1,'three Purple make an Orange');assert.ok(r.fast>=1);
  assert.ok(r.after>0&&r.valid,'stats and save valid');assert.equal(r.pay.compStone,2);assert.equal(r.pay.charmDust,8);assert.equal(r.gearN,2);assert.equal(r.bad,false);
+ assert.match(r.advNo,/Gems/);assert.equal(r.adv,true);assert.equal(r.advT,2);assert.equal(r.advA,2);assert.equal(r.gems,0,'T1 to T2 takes 2 gems');
+ assert.match(r.purWhy,/Only Red/);assert.ok(r.sub1&&r.sub2);assert.equal(r.subS,2);assert.equal(r.fire,0,'sublime 1 + 2 firestones');
+ assert.equal(r.subSt,.8,'sublime 2 = ATK % +0.8');assert.equal(r.subValid,true);assert.equal(r.smGems,4,'smelt returns 2 + gems spent');assert.equal(r.smFire,3,'smelt returns firestones');
 }
-console.log('PASS: Companion growth: levels, charms, tierstones, morph stars, gear, dungeon drops.');
+console.log('PASS: Companion growth: levels, charms, tierstones, morph stars, gear, advance, sublime, dungeon drops.');

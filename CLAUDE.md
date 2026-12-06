@@ -1296,6 +1296,13 @@ Morphing). Level / tier stay in `S.companions[key]`, caps raised to `COMP_LV_MAX
   Synthesize (3 -> next quality). Item card `cuPiece`. Gear bag 120 (full = smelted).
 - Sources: companion Material Dungeons pay both charms 1-4 each, a Tierstone 30-80%, a Sunblessed Charm 3-12% and one gear
   piece a run (`CompUp.dungeonPay` from `MatDun.pay`; shown in the hall and the result); General Store sells some.
+- Gear window (2026-12-06, user photos of the reference's "Elf Gear"): Advance / Sublime / Enhance buttons under the Equip
+  figure open `cuGearPop(tab,u)` (light popup `#modal.cu-gpop`: the six worn pieces in a ring around the chosen one, tabs at
+  the bottom, red dots `cuOpDue`). Advance (Red only, up to her gear tier `unlockedTier`): T -> T+1 for T+1 Gear Ascension Gems
+  (`compGearStone`), enhancement / sublime kept, gems spent stored in `p.a`. Sublime (Red only, 0-5, `subMax`): s+1 Spirit
+  Firestones (`compFire`), each +10% piece stats and ARP % 1.2 / ATK % .4 (offense) or DEF % 1.2 / HP % .4 (`subOff`/`subDef`).
+  Enhance = Spirit Dust, Auto. Smelt returns gems (2 + spent) and firestones. Gems / firestones from the companion dungeons
+  (`dungeonPay` gem / fire odds). Piece fields `a`, `s` optional (validated).
 - Bonus through `CompUp.bonus` in `stats()` (everything but the plain growth, which `bonuses()` already gives). Optional save
   `S.compup {x, tp, ch, st, eq, bag, uid}` (`CompUp.valid`). Icons (image model) `forge-compStone/charmDust/charmMist/charmSun/
   compDust`; chat preview: `compup-*`, `forge-comp*`, `forge-charm*` in `STORE`. Not built: the reference's elf skills, Advance /

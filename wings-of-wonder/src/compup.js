@@ -36,12 +36,17 @@ const CompUp = {
   offense: [true, false, true, true, false, true],
   quals: [{ name: 'Purple', col: '#a45cf0', mul: 1, cap: 20, smelt: 4 }, { name: 'Orange', col: '#f08a1c', mul: 1.6, cap: 40, smelt: 10 }, { name: 'Red', col: '#e0393a', mul: 2.4, cap: 80, smelt: 25 }],
   enhStep: .05,                                // +5% of the base stats per enhance level
+  // Advance (user photos of the reference's Elf Gear window): a Red piece goes up one tier for Gear Ascension Gems
+  // (new tier = gems), up to her gear tier; smelting a Red piece gives 2 gems + every gem it took. Sublime: Spirit
+  // Firestones (level + 1), 5 levels, each +10% of the piece's stats and two percent stats; smelting gives them back.
+  subMax: 5, subPct: .1, subOff: { penetrationPercent: 1.2, attackPercent: .4 }, subDef: { defensePercent: 1.2, healthPercent: .4 },
+  gearStoneBack: 2,
   enhCost(e) { return 2 + 2 * Math.floor(e / 5); },  // Spirit Dust per level
   sets: [[2, 8], [4, 16], [6, 30]],            // Red pieces worn on the slot -> slot gear +%
   setName: 'Starlight Set',
   bagMax: 120,
   dropOdds: [[.7, .27, .03], [.55, .37, .08], [.42, .43, .15], [.3, .45, .25]],   // by difficulty: Purple / Orange / Red
-  dungeon: { charms: [1, 2, 3, 4], stone: [.3, .45, .6, .8], sun: [.03, .05, .08, .12] },
+  dungeon: { charms: [1, 2, 3, 4], stone: [.3, .45, .6, .8], sun: [.03, .05, .08, .12], gem: [.05, .1, .15, .25], fire: [0, .02, .05, .1] },
   rng: Math.random,
 
   state(s) {
@@ -126,12 +131,29 @@ const CompUp = {
   morphPct(s, key) { return this.ownedSkins(s, key).reduce((a, x) => a + (this.morphStats(this.rarOf(x), this.stars(s, key, x.id)).pct || 0), 0); },
   // ---- Equip
   pieceStats(p) {
-    const q = this.quals[p.q], m = q.mul * p.t * (1 + this.enhStep * p.e), o = { };
+    const q = this.quals[p.q], m = q.mul * p.t * (1 + this.enhStep * p.e) * (1 + this.subPct * (p.s || 0)), o = { };
     if (this.offense[p.i]) { o.attack = Math.round(10 * m); o.accuracy = +(0.5 * m).toFixed(1); }
     else { o.health = Math.round(100 * m); o.dodge = +(0.3 * m).toFixed(1); }
     return o;
   },
-  pieceBase(p) { return this.pieceStats({ ...p, e: 0 }); },
+  pieceBase(p) { return this.pieceStats({ ...p, e: 0, s: 0 }); },
+  subStats(p, lv = p.s || 0) { if (!lv) return {}; const o = {}; for (const [k, n] of Object.entries(this.offense[p.i] ? this.subOff : this.subDef)) o[k] = +(n * lv).toFixed(2); return o; },
+  advanceWhy(s, u) {
+    const f = this.find(s, u); if (!f) return 'Gone'; const p = f.p;
+    if (p.q < 2) return 'Only Red gear can advance';
+    if (p.t >= Math.max(1, WonderGear.unlockedTier(s))) return 'Already at your gear tier (T' + p.t + ')';
+    if (WonderGear.bagCount(s, 'compGearStone') < p.t + 1) return 'Not enough Gear Ascension Gems';
+    return '';
+  },
+  advance(s, u) { if (this.advanceWhy(s, u)) return false; const p = this.find(s, u).p, n = p.t + 1; WonderGear.bagTake(s, 'compGearStone', n); p.a = (p.a || 0) + n; p.t++; return true; },
+  sublimeWhy(s, u) {
+    const f = this.find(s, u); if (!f) return 'Gone'; const p = f.p;
+    if (p.q < 2) return 'Only Red gear can be sublimed';
+    if ((p.s || 0) >= this.subMax) return 'Sublimed to the top';
+    if (WonderGear.bagCount(s, 'compFire') < (p.s || 0) + 1) return 'Not enough Spirit Firestones';
+    return '';
+  },
+  sublime(s, u) { if (this.sublimeWhy(s, u)) return false; const p = this.find(s, u).p; WonderGear.bagTake(s, 'compFire', (p.s || 0) + 1); p.s = (p.s || 0) + 1; return true; },
   perfect(p) { if (p.q < 2) return null; const n = +(0.5 + 0.05 * p.t).toFixed(2); return this.offense[p.i] ? { attackPercent: n } : { healthPercent: n }; },
   score(p) { return p.t * this.quals[p.q].mul * (1 + this.enhStep * p.e) * 100 + p.q; },
   power(p) { const st = this.pieceStats(p); return Math.round((st.attack || 0) * 5 + (st.health || 0) / 3 + (st.accuracy || 0) * 12 + (st.dodge || 0) * 18 + (p.q === 2 ? 400 * p.t : 0)); },
@@ -171,8 +193,9 @@ const CompUp = {
   smeltValue(p) { let d = this.quals[p.q].smelt + p.t; for (let e = 0; e < p.e; e++) d += this.enhCost(e); return d; },
   smelt(s, us) {
     const v = this.state(s), set = new Set(us); let d = 0, n = 0;
-    v.bag = v.bag.filter(p => { if (!set.has(p.u)) return true; d += this.smeltValue(p); n++; return false; });
-    WonderGear.bagAdd(s, 'compDust', d); return { n, dust: d };
+    let gems = 0, fire = 0;
+    v.bag = v.bag.filter(p => { if (!set.has(p.u)) return true; d += this.smeltValue(p); n++; if (p.q === 2) gems += this.gearStoneBack + (p.a || 0); fire += (p.s || 0) * ((p.s || 0) + 1) / 2; return false; });
+    WonderGear.bagAdd(s, 'compDust', d); WonderGear.bagAdd(s, 'compGearStone', gems); WonderGear.bagAdd(s, 'compFire', fire); return { n, dust: d, gems, fire };
   },
   // Spare pieces worse than what is worn in their place (Smelt picks them first).
   spares(s, key) { const w = this.worn(s, key); return this.state(s).bag.filter(p => p.k === key && p.q < 2 && w[p.i] && this.score(p) <= this.score(w[p.i])); },
@@ -196,8 +219,8 @@ const CompUp = {
   dungeonPay(s, key, diff, mul, rng = this.rng) {
     const items = {}, add = (id, n) => { if (n) { WonderGear.bagAdd(s, id, n); items[id] = (items[id] || 0) + n; } };
     add('charmDust', this.dungeon.charms[diff] * mul); add('charmMist', this.dungeon.charms[diff] * mul);
-    let st = 0, sun = 0; for (let k = 0; k < mul; k++) { if (rng() < this.dungeon.stone[diff]) st++; if (rng() < this.dungeon.sun[diff]) sun++; }
-    add('compStone', st); add('charmSun', sun);
+    let st = 0, sun = 0, gem = 0, fire = 0; for (let k = 0; k < mul; k++) { if (rng() < this.dungeon.stone[diff]) st++; if (rng() < this.dungeon.sun[diff]) sun++; if (rng() < this.dungeon.gem[diff]) gem++; if (rng() < this.dungeon.fire[diff]) fire++; }
+    add('compStone', st); add('charmSun', sun); add('compGearStone', gem); add('compFire', fire);
     const gear = []; for (let k = 0; k < mul; k++) gear.push(this.dropGear(s, key, diff, rng));
     return { items, gear };
   },
@@ -217,6 +240,7 @@ const CompUp = {
       if (!p) continue;
       for (const [k, n] of Object.entries(this.pieceStats(p))) add(k, +(n * gp).toFixed(1));
       for (const [k, n] of Object.entries(this.perfect(p) || {})) add(k, n);
+      for (const [k, n] of Object.entries(this.subStats(p))) add(k, n);
     }
     return { stats: o, pct, own };
   },
@@ -237,7 +261,7 @@ const CompUp = {
     if (v === undefined) return true;
     const obj = x => x && typeof x === 'object' && !Array.isArray(x), int = (n, a, b) => Number.isInteger(n) && n >= a && n <= b;
     const keyed = (o, f) => obj(o) && Object.entries(o).every(([k, n]) => this.keys.includes(k) && f(n));
-    const piece = p => obj(p) && int(p.u, 1, 1e9) && this.keys.includes(p.k) && int(p.i, 0, 5) && int(p.t, 1, 99) && int(p.q, 0, 2) && int(p.e, 0, this.quals[p.q].cap);
+    const piece = p => obj(p) && int(p.u, 1, 1e9) && this.keys.includes(p.k) && int(p.i, 0, 5) && int(p.t, 1, 99) && int(p.q, 0, 2) && int(p.e, 0, this.quals[p.q].cap) && int(p.a ?? 0, 0, 1e6) && int(p.s ?? 0, 0, this.subMax);
     return obj(v) && keyed(v.x ?? {}, n => int(n, 0, 1e6)) && keyed(v.tp ?? {}, n => int(n, 0, 1e6))
       && keyed(v.ch ?? {}, a => Array.isArray(a) && a.length === 3 && a.every(n => int(n, 0, 1e6)))
       && obj(v.st ?? {}) && Object.entries(v.st ?? {}).every(([k, n]) => this.keys.includes(k.split(':')[0]) && int(n, 1, this.starMax - 1))
@@ -249,7 +273,7 @@ const CompUp = {
 if (typeof module !== 'undefined') module.exports = CompUp;
 
 // COMPUP_UI ------------------------------------------------------------------------------------------------------------
-const CU_LABEL = { attack: 'ATK', health: 'HP', defense: 'DEF', penetration: 'ARP', elementalAttack: 'ELEM. ATK', elementalDefense: 'ELEM. DEF', accuracy: 'Accuracy', dodge: 'Dodge', attackPercent: 'ATK %', healthPercent: 'HP Bonus %' };
+const CU_LABEL = { attack: 'ATK', health: 'HP', defense: 'DEF', penetration: 'ARP', elementalAttack: 'ELEM. ATK', elementalDefense: 'ELEM. DEF', accuracy: 'Accuracy', dodge: 'Dodge', attackPercent: 'ATK %', healthPercent: 'HP Bonus %', defensePercent: 'DEF Bonus %', penetrationPercent: 'ARP Bonus %' };
 let cuRar = 'SR', cuSel = 0;
 function cuGearArt(key, i) { const r = CompUp.keys.indexOf(key); return `<i class="cu-g" style="--cg:url('${artPath('compup-gear')}');background-position:${i * 20}% ${r * 20}%"></i>`; }
 function cuTile(p, extra = '') { return `<span class="cu-tile q${p.q}" style="--qc:${CompUp.quals[p.q].col}">${cuGearArt(p.k, p.i)}<b>T${p.t}</b>${p.e ? `<em>+${p.e}</em>` : ''}${extra}</span>`; }
@@ -327,7 +351,7 @@ function cuEquipView(key) {
   const set = CompUp.setCount(S, key), sp = CompUp.setPct(S, key);
   const cells = bag.map(p => { const better = !w[p.i] || CompUp.score(p) > CompUp.score(w[p.i]); return `<button class="cu-cell" onclick="cuPiece(${p.u})">${denPlain}${cuTile(p, better ? '<i class="cu-up">▲</i>' : '')}</button>`; }).join('');
   const empty = Math.max(0, 18 - bag.length);
-  return `<div class="cu-eq"><div class="cu-col">${[0, 1, 2].map(slot).join('')}</div><div class="cu-mid">${companionStage(key, companionPicked(key))}<p class="cu-set">${CompUp.setName} ${set}/6${sp ? ' · gear +' + sp + '%' : ''}</p></div><div class="cu-col">${[3, 4, 5].map(slot).join('')}</div></div>
+  return `<div class="cu-eq"><div class="cu-col">${[0, 1, 2].map(slot).join('')}</div><div class="cu-mid">${companionStage(key, companionPicked(key))}<p class="cu-set">${CompUp.setName} ${set}/6${sp ? ' · gear +' + sp + '%' : ''}</p><div class="cu-ops">${['Advance', 'Sublime', 'Enhance'].map(t => `<button onclick="cuGearPop('${t}')">${denPlain}${bagIcon(t === 'Advance' ? 'compGearStone' : t === 'Sublime' ? 'compFire' : 'compDust')}<span>${t}</span>${cuOpDue(key, t) ? '<i class="cu-dot"></i>' : ''}</button>`).join('')}</div></div><div class="cu-col">${[3, 4, 5].map(slot).join('')}</div></div>
     <div class="cu-bag"><div class="cu-grid">${cells}${'<span class="cu-cell nil"></span>'.repeat(empty)}</div>
     <div class="cu-tools"><button class="spirit-gold" onclick="cuSmeltPop()">Smelt</button><button class="spirit-gold" onclick="cuFast()">Fast Equip</button><button class="spirit-gold" onclick="cuSynthPop()">Synthesize</button><span>${bagIcon('compDust')}<b>${fmt(WonderGear.bagCount(S, 'compDust'))}</b></span></div>
     <small class="cu-note">Orange and Red gear comes from the ${esc(WonderGear.companionTypes[key].name)}'s Material Dungeon; three of a quality make one of the next.</small></div>`;
@@ -340,10 +364,11 @@ function cuPiece(u) {
   const sets = CompUp.sets.map(([n, pc]) => `<p class="${CompUp.setCount(S, key) >= n ? 'cu-g2' : 'cu-off'}">[${n} Pieces] ${esc(WonderGear.companionTypes[key].name)} Gear +${pc}%</p>`).join('');
   popup(`<div class="den-item cu-card cu-gear"><div class="den-item-head" style="--qc:${q.col}">${cuTile(p)}<div><strong>T${p.t} · ${esc(CompUp.pieces[key][p.i])}${p.e ? ' +' + p.e : ''}</strong><small>Gear Power ${fmt(CompUp.power(p))} · ${q.name} · Enhance ${p.e}/${q.cap}</small></div></div>
     <h4>Base Stats</h4>${lines}${pf ? `<h4>Perfect Stat</h4>${Object.entries(pf).map(([k, n]) => `<p class="cu-pf">★ ${CU_LABEL[k]} +${n}%</p>`).join('')}` : ''}
+    ${p.s ? `<h4>Spirit Accumulation Stat · Sublime ${p.s}/${CompUp.subMax}</h4>${Object.entries(CompUp.subStats(p)).map(([k, n]) => `<p class="cu-g2">${CU_LABEL[k] || k} +${n}%</p>`).join('')}<p class="cu-g2">This piece +${Math.round(CompUp.subPct * p.s * 100)}%</p>` : ''}
     ${p.q === 2 ? `<h4>Red · ${CompUp.setName} (${CompUp.setCount(S, key)}/6)</h4>${sets}` : ''}
     <p class="cu-foot">${esc(WonderGear.companionTypes[key].name)} <b>${p.t} Tier ${esc(CompUp.pieces[key][p.i])}</b></p>
     <div class="den-item-buy">${f.worn ? `<button onclick="cuUnequip('${key}',${p.i})">${denPlain}Unequip</button>` : `<button class="spirit-gold" onclick="cuEquip(${u})">${denPlain}${w ? 'Replace' : 'Equip'}</button>`}
-    <button class="spirit-gold" onclick="cuEnh(${u},1)" ${ewhy ? 'disabled' : ''}>${denPlain}Enhance · ${bagIcon('compDust')}${CompUp.enhCost(p.e)}</button><button onclick="cuEnh(${u},10)" ${ewhy ? 'disabled' : ''}>${denPlain}×10</button>${f.worn ? '' : `<button onclick="cuSmeltOne(${u})">${denPlain}Smelt +${CompUp.smeltValue(p)}</button>`}</div>${ewhy && ewhy !== 'Max enhance' ? `<p class="cu-red">${ewhy}</p>` : ''}</div>`);
+    <button class="spirit-gold" onclick="cuEnh(${u},1)" ${ewhy ? 'disabled' : ''}>${denPlain}Enhance · ${bagIcon('compDust')}${CompUp.enhCost(p.e)}</button><button onclick="cuEnh(${u},10)" ${ewhy ? 'disabled' : ''}>${denPlain}×10</button>${p.q === 2 ? `<button onclick="cuGearPop('Advance',${u})">${denPlain}Advance</button><button onclick="cuGearPop('Sublime',${u})">${denPlain}Sublime</button>` : ''}${f.worn ? '' : `<button onclick="cuSmeltOne(${u})">${denPlain}Smelt +${CompUp.smeltValue(p)}</button>`}</div>${ewhy && ewhy !== 'Max enhance' ? `<p class="cu-red">${ewhy}</p>` : ''}</div>`);
   document.querySelector('#modal')?.classList.add('bw-pop', 'cu-pop');
 }
 function cuEquip(u) { if (CompUp.equip(S, u)) save(); document.querySelector('#modal')?.close?.(); cityCompanion(); }
@@ -372,3 +397,42 @@ function cuSynthPop() {
   document.querySelector('#modal')?.classList.add('bw-pop', 'cu-pop');
 }
 function cuSynth(id) { const p = CompUp.synth(S, id); if (!p) return; save(); cityCompanion(); resultShow({ win: true, title: 'Synthesized!', kicker: CompUp.quals[p.q].name + ' gear', stars: p.q + 1, body: `<div class="bag-gains">${cuTile(p)}</div><p>T${p.t} ${esc(CompUp.pieces[p.k][p.i])}</p>`, buttons: [['Confirm', 'gold', '']] }); }
+
+// ---- Gear window (user photos of the reference's "Elf Gear": Advance / Sublime / Enhance around the worn pieces)
+let cuGearTab = 'Advance', cuGearU = 0;
+function cuOpDue(key, t) { return CompUp.worn(S, key).some(p => p && !(t === 'Advance' ? CompUp.advanceWhy(S, p.u) : t === 'Sublime' ? CompUp.sublimeWhy(S, p.u) : CompUp.enhanceWhy(S, p.u))); }
+function cuGearPop(tab = cuGearTab, u) {
+  const key = companionKey, w = CompUp.worn(S, key), names = CompUp.pieces[key], kname = WonderGear.companionTypes[key].name;
+  cuGearTab = tab; if (u !== undefined) cuGearU = u;
+  if (!CompUp.find(S, cuGearU) || CompUp.find(S, cuGearU).p.k !== key) cuGearU = (w.find(p => p && (tab === 'Enhance' || p.q === 2)) || w.find(Boolean) || {}).u || 0;
+  const f = CompUp.find(S, cuGearU), p = f && f.p;
+  const ring = i => { const x = w[i]; return `<button class="cu-rslot r${i}${x && x.u === cuGearU ? ' on' : ''}" onclick="${x ? `cuGearPop('${tab}',${x.u})` : `toast('No ${esc(names[i])} worn')`}">${denPlain}${x ? cuTile(x) : `<span class="cu-tile empty">${cuGearArt(key, i)}</span>`}</button>`; };
+  let body = '';
+  if (!p) body = `<p class="cu-off cu-center">Wear ${esc(kname)} gear first (Equip, Fast Equip).</p>`;
+  else if (tab === 'Advance') {
+    const why = CompUp.advanceWhy(S, p.u), nx = { ...p, t: p.t + 1 }, now = CompUp.pieceStats(p), nxt = CompUp.pieceStats(nx), pf = CompUp.perfect(p) || {}, pf2 = CompUp.perfect(nx) || {};
+    body = `<div class="cu-band">T${p.t} <b>➜</b> T${p.t + 1}</div><div class="cu-two">${cuRows({ ...now, ...pf }, { ...nxt, ...pf2 })}</div>
+      <div class="cu-cost">${cuCostTile('compGearStone', p.t + 1)}</div><p class="cu-why2 ${why ? 'cu-red' : ''}">${why || 'Advance keeps enhancement and sublime'}</p>
+      <div class="cu-gbtns"><button class="spirit-gold" onclick="cuAdvance()" ${why ? 'disabled' : ''}>${denPlain}Tier Up</button></div>`;
+  } else if (tab === 'Sublime') {
+    const why = CompUp.sublimeWhy(S, p.u), lv = p.s || 0, now = CompUp.subStats(p, lv), nx = lv < CompUp.subMax ? CompUp.subStats(p, lv + 1) : null;
+    const rows = Object.keys(CompUp.offense[p.i] ? CompUp.subOff : CompUp.subDef).map(k => `<div><b>${CU_LABEL[k]}</b><span>${now[k] || 0}%</span><em>${nx ? '↑ ' + +((nx[k] - (now[k] || 0)).toFixed(2)) + '%' : ''}</em></div>`).join('')
+      + `<div><b>This piece</b><span>${Math.round(CompUp.subPct * lv * 100)}%</span><em>${nx ? '↑ ' + Math.round(CompUp.subPct * 100) + '%' : ''}</em></div>`;
+    body = `<div class="cu-band">Sublime <b>${lv}</b> / ${CompUp.subMax}</div><div class="cu-two">${rows}</div>
+      <div class="cu-cost">${lv < CompUp.subMax ? cuCostTile('compFire', lv + 1) : ''}</div><p class="cu-why2 ${why ? 'cu-red' : ''}">${why || 'Spirit Firestones come back when the piece is smelted'}</p>
+      <div class="cu-gbtns"><button class="spirit-gold" onclick="cuSublime()" ${why ? 'disabled' : ''}>${denPlain}Spiritualize</button></div>`;
+  } else {
+    const why = CompUp.enhanceWhy(S, p.u), now = CompUp.pieceStats(p), nx = p.e < CompUp.quals[p.q].cap ? CompUp.pieceStats({ ...p, e: p.e + 1 }) : null;
+    body = `<div class="cu-band">T${p.t} · ${esc(names[p.i])} <b>Lv.${p.e}</b> / ${CompUp.quals[p.q].cap}</div><h4 class="cu-h">Gear Stats</h4><div class="cu-two">${cuRows(now, nx)}</div>
+      <div class="cu-cost">${nx ? cuCostTile('compDust', CompUp.enhCost(p.e)) : ''}</div><p class="cu-why2 ${why && why !== 'Max enhance' ? 'cu-red' : ''}">${why || 'Smelt spare gear for Spirit Dust'}</p>
+      <div class="cu-gbtns"><button onclick="document.querySelector('#modal')?.close?.();cuSmeltPop()">${denPlain}Smelt</button><button class="spirit-gold" onclick="cuGearEnh(1)" ${why ? 'disabled' : ''}>${denPlain}Enhance</button><button onclick="cuGearEnh(1e6)" ${why ? 'disabled' : ''}>${denPlain}Auto</button></div>`;
+  }
+  popup(`<div class="cu-gw"><h2>${esc(kname)} Gear</h2><div class="cu-ring">${[0, 1, 2, 3, 4, 5].map(ring).join('')}<span class="cu-core">${p ? cuTile(p) : ''}</span></div>${body}
+    <button class="cu-q" onclick="toast('${tab === 'Advance' ? 'Red gear advances one tier for Gear Ascension Gems, up to your gear tier. Smelting gives every gem back.' : tab === 'Sublime' ? 'Red gear: each Sublime level adds 10% to the piece and two percent stats. Up to 5.' : 'Enhance with Spirit Dust; Auto spends all you need. Smelt spare gear for dust.'}')">${denPlain}?</button>
+    <div class="cu-gtabs">${['Advance', 'Sublime', 'Enhance'].map(t => `<button aria-pressed="${t === tab}" onclick="cuGearPop('${t}')">${denPlain}${t}${cuOpDue(key, t) ? '<i class="cu-dot"></i>' : ''}</button>`).join('')}</div></div>`);
+  document.querySelector('#modal')?.classList.add('bw-pop', 'cu-pop', 'cu-gpop');
+}
+function cuCostTile(id, need) { const have = WonderGear.bagCount(S, id); return `<button class="cu-ctile" onclick="bagOpen('i:${id}')">${denPlain}${bagIcon(id)}<b class="${have < need ? 'low' : ''}">${fmt(have)}/${fmt(need)}</b></button>`; }
+function cuAdvance() { if (CompUp.advance(S, cuGearU)) { save(); toast('Tier up · T' + CompUp.find(S, cuGearU).p.t); cityCompanion(); } cuGearPop('Advance'); }
+function cuSublime() { if (CompUp.sublime(S, cuGearU)) { save(); toast('Sublime ' + CompUp.find(S, cuGearU).p.s); cityCompanion(); } cuGearPop('Sublime'); }
+function cuGearEnh(n) { const k = CompUp.enhance(S, cuGearU, n); if (k) { save(); toast('+' + k + ' · Lv.' + CompUp.find(S, cuGearU).p.e); cityCompanion(); } cuGearPop('Enhance'); }
