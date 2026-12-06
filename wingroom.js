@@ -139,12 +139,14 @@ function wgName(id) { return (WingRoom.getMorph(id)?.name || (typeof fashionWing
 function showWingRoom() {
   const lv = WingRoom.level(S), v = WingRoom.data(S), all = wgCP(WingRoom.bonus(S));
   if (wingTab === 'morph' && !WingRoom.getMorph(wingSel) && wingRar === 'UR') wingSel = WingRoom.morph.find(m => WingRoom.stars(S, m.id))?.id || WingRoom.morph[0].id;
+  if (wingTab === 'morph' && wingRar === 'MR' && !wgMR(wingSel)) { const l = wgMRList(); wingSel = (l.find(x => x.tier) || l[0] || {}).id || ''; }
+  const mr = wingTab === 'morph' && wingRar === 'MR' ? wgMR(wingSel) : null;
   const top = `<div class="wg-top"><button class="wg-back" data-back onclick="wingBack()" aria-label="Back">‹</button><b class="wg-ribbon">Wings</b><span class="wg-wal">${uiIcon('gold')}${fmt(S.gold || 0)}</span><span class="wg-wal">${uiIcon('crystals')}${fmt(S.scales || 0)}</span></div>`;
   const shown = wingTab === 'morph' && wingSel ? wingSel : wgWorn(), m = WingRoom.getMorph(shown), st = m ? WingRoom.stars(S, m.id) : 0;
-  const title = wingTab === 'morph' && m ? `${st ? st + '-star ' : ''}${m.name} Wings` : `Lv.${lv} ${wgName(shown)}`;
-  const starRow = wingTab === 'morph' && m ? `<div class="wg-stars">${Array.from({ length: WingRoom.starMax }, (_, i) => `<i class="${i < st ? 'on' : ''}">★</i>`).join('')}</div>` : '';
+  const title = mr ? `${mr.tier ? mr.tier + '-star ' : ''}${mr.title}` : wingTab === 'morph' && m ? `${st ? st + '-star ' : ''}${m.name} Wings` : `Lv.${lv} ${wgName(shown)}`;
+  const starRow = mr ? `<div class="wg-stars">${Array.from({ length: mr.max }, (_, i) => `<i class="${i < mr.tier ? 'on' : ''}">★</i>`).join('')}</div>` : wingTab === 'morph' && m ? `<div class="wg-stars">${Array.from({ length: WingRoom.starMax }, (_, i) => `<i class="${i < st ? 'on' : ''}">★</i>`).join('')}</div>` : '';
   const worn = S.reinaFashion?.wingSkin === shown, owns = (S.reinaFashion?.wingSkins || []).includes(shown);
-  const stage = `<div class="wg-stage"><h2>${title}</h2>${starRow}<b class="wg-cp">⚔ ${fmt(wingTab === 'morph' && m ? wgCP(WingRoom.morphStats(m.id, Math.max(1, st))) : all)}</b><img class="wg-art" src="${artPath(shown)}" alt="">
+  const stage = `<div class="wg-stage"><h2>${title}</h2>${starRow}<b class="wg-cp">⚔ ${fmt(mr ? wgCP(wgMul(mr.stats, Math.max(1, mr.tier))) : wingTab === 'morph' && m ? wgCP(WingRoom.morphStats(m.id, Math.max(1, st))) : all)}</b><img class="wg-art" src="${artPath(shown)}" alt="">
     <div class="wg-side">${owns ? `<button class="wg-tf ${worn ? 'on' : ''}" onclick="wingWear('${shown}')">${denPlain}<span>${worn ? 'Worn' : 'Transform'}</span></button>` : ''}<button class="wg-priv ${WingRoom.privOn(S) ? 'on' : ''}" onclick="${WingRoom.privOn(S) ? '' : "typeof cuOffers==='function'&&cuOffers('priv')"}">${denPlain}<small>Privilege Bonus</small><b>${WingRoom.privPct}%</b><em>${WingRoom.privOn(S) ? 'Active' : 'Go Now'}</em></button></div></div>`;
   const body = wingTab === 'morph' ? wgMorphPanel() : wgUpPanel(lv, v);
   $('#main').innerHTML = `<section class="wg-room">${top}${stage}${body}
@@ -162,11 +164,32 @@ function wgUpPanel(lv, v) {
      <div class="wg-up"><button class="wg-ess" onclick="bagOpen('i:${WingRoom.ess}')">${denPlain}${bagIcon(WingRoom.ess)}<b>${fmt(ess)}</b></button><button class="wg-gold" ${why ? 'disabled' : ''} onclick="wingUpgrade()">${denPlain}Upgrade</button></div>
      ${why ? `<p class="wg-why">${why}</p>` : `<p class="wg-why ok">Each Wing Plume: +${WingRoom.essPts} Blessing Points</p>`}</div></div></div>`;
 }
+// MR = the Star Rites wings (rite grand wings, Moonwell's set, old Dragon Hoard wings, golden ultra): stars = copies won.
+function wgMRList() {
+  if (typeof Rites === 'undefined') return [];
+  const out = [...Rites.list.filter(r => r.wings).map(r => wgMR(r.wings)), ...Rites.wingSet().map(w => wgMR(w.id)), ...Object.keys(Rites.legacyWings).filter(id => Rites.wingTier(S, id)).map(wgMR), wgMR(Rites.ultra.id)];
+  return out.filter(Boolean);
+}
+function wgMR(id) {
+  if (typeof Rites === 'undefined' || !id) return null;
+  if (id === Rites.ultra.id) return { id, name: Rites.ultra.name, title: Rites.ultra.name, rar: 'SP', stats: Rites.ultra.stats, max: Rites.ultraTiers, tier: Rites.wingTier(S, id), from: 'any Star Rite' };
+  if (!Rites.riteWingIds().includes(id)) return null;
+  const r = Rites.wingRite(id);
+  return { id, name: Rites.wingNameOf(id), title: Rites.wingNameOf(id) + ' Wings', rar: 'MR', stats: Rites.wingStatsOf(id), max: Rites.wingTiers, tier: Rites.wingTier(S, id), from: r ? r.name : 'Star Rites' };
+}
+function wgMul(o, n) { const x = {}; for (const k in o) x[k] = o[k] * n; return x; }
 function wgMorphPanel() {
   const tabs = `<div class="wg-rar">${['UR', 'MR'].map(r => `<button class="${wingRar === r ? 'on' : ''}" onclick="wingRar='${r}';wingSel='';showWingRoom()">${denPlain}${r}</button>`).join('')}</div>`;
   if (wingRar === 'MR') {
-    const rw = typeof Rites !== 'undefined' ? [...Rites.list.filter(r => r.wings).map(r => [r.wings, r.wingName, r.name]), [Rites.ultra.id, Rites.ultra.name, 'any Star Rite']] : [];
-    return `<div class="wg-panel">${tabs}<div class="wg-cards">${rw.map(([id, nm, from]) => { const t = Rites.wingTier(S, id); return `<button class="wg-card r-mr ${t ? '' : 'locked'}" onclick="${t ? `wingWear('${id}')` : `toast('Star Rites only · win it in ${from}')`}">${denPlain}<i class="wg-rr">MR</i><img src="${artPath(id)}" alt=""><b>${nm}</b><small>${t ? t + '★' + (S.reinaFashion?.wingSkin === id ? ' · worn' : '') : from}</small></button>`; }).join('')}</div><p class="wg-why ok">The grand wings of Star Rites: their stars rise with every copy won in the rite.</p></div>`;
+    const list = wgMRList(); if (!list.length) return `<div class="wg-panel">${tabs}</div>`;
+    const w = wgMR(wingSel) || list[0], t = w.tier, up = t && t < w.max, now = wgMul(w.stats, Math.max(1, t));
+    const cards = list.map(x => `<button class="wg-card r-mr ${x.id === w.id ? 'sel' : ''} ${x.tier ? '' : 'locked'}" onclick="wingSel='${x.id}';showWingRoom()">${denPlain}<i class="wg-rr">${x.rar}</i>${S.reinaFashion?.wingSkin === x.id ? '<i class="wg-used">used</i>' : ''}<img src="${artPath(x.id)}" alt=""><b>${x.name}</b><small>${x.tier ? x.tier + '★' : 'Star Rites'}</small></button>`).join('');
+    const rows = Object.keys(w.stats).map(k => `<li><span>${WG_STAT[k] || k}</span><b>${t ? wgVal(k, now[k]) : '+' + wgVal(k, now[k])}</b>${up ? `<em>▲ ${wgVal(k, w.stats[k])}</em>` : ''}</li>`).join('');
+    return `<div class="wg-panel">${tabs}<div class="wg-cards">${cards}</div>
+     <div class="wg-row2"><ul class="wg-stats">${rows}</ul>
+      <div class="wg-lv"><p><b>${t ? t + ' / ' + w.max + ' ★' : 'Not activated'}</b></p>
+       <div class="wg-up"><button class="wg-gold" onclick="go('rites')">${denPlain}Star Rites</button></div>
+       <p class="wg-why ok">${t ? (up ? 'Every copy won in ' + w.from + ' adds the full stats again' : 'Highest star') : 'Win it in ' + w.from + ': the first copy activates it for good'}</p></div></div></div>`;
   }
   const m = WingRoom.getMorph(wingSel), st = WingRoom.stars(S, m.id), have = WingRoom.have(S, m.item), need = st < WingRoom.starMax ? WingRoom.ascNeed[st] : 0;
   const now = WingRoom.morphStats(m.id, Math.max(1, st)), up = st && st < WingRoom.starMax;
