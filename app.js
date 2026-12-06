@@ -171,7 +171,7 @@ const mounts = [
     ['star-whale','Starfall Skywhale','UR','Starfall Vault'],['meteor-hound','Meteor Hound','SSR','Starfall Vault'],['petal-qilin','Petal Qilin','UR','Celestial Bloom'],['bloom-capy','Blossom Capybara','SSR','Celestial Bloom']].map(([id,name,rarity,rite])=>({id,name,rarity,icon:'mount-icon-'+id,base:'fit-control-ride-'+id,cost:Infinity,rite})),
   ...[["moon-unicorn", "Moonlight Unicorn"], ["emerald-stag", "Emerald Stag"], ["ember-fox", "Ember Fox"], ["azure-drake", "Azure Drake"], ["golden-gryphon", "Golden Gryphon"], ["frost-wolf", "Frost Wolf"], ["rose-pegasus", "Rose Pegasus"], ["star-kirin", "Starlight Kirin"], ["amethyst-panther", "Amethyst Panther"], ["sunfire-lion", "Sunfire Lion"], ["cloud-ram", "Cloud Ram"], ["tide-turtle", "Tide Turtle"], ["thunder-tiger", "Thunder Tiger"], ["snow-owl", "Snowfeather Owl"], ["rainbow-phoenix", "Rainbow Phoenix"], ["midnight-steed", "Midnight Steed"], ["honey-bear", "Honey Bear"], ["lotus-koi", "Lotus Koi"], ["moon-rabbit", "Moon Rabbit"], ["bamboo-panda", "Bamboo Panda"]].map(([id,name])=>({id,name,rarity:'Rare',icon:'mount-icon-'+id,base:'fit-control-ride-'+id,cost:1500}))
 ];
-function ownsMount(id){return id==='silver-tabby'||Boolean(S.mountsOwned?.includes(id));}
+function ownsMount(id){return id==='silver-tabby'||Boolean(S.mountsOwned?.includes(id))||(typeof CompUp!=='undefined'&&CompUp.formOwned(S,id));}
 // A Star Rites mount she does not own yet: say where it comes from instead of a price (true = handled).
 // Fishing opens twice a UTC day for an hour (user 2026-12-04: "fishing 1 or 2 times a day, by time, not always"); the
 // evening window is Moonlit Fishing (MustDo.timed 'moon', rarer fish). [from, to] hours UTC, placeholders.

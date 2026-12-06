@@ -1576,7 +1576,7 @@ function cityCompanion(){
  if(companionMode==='Looks')companionMode='Morphing';
  const list=companionChoices(key),pick0=companionPicked(key);
  const nav=Object.entries(r.companionTypes).map(([k,x])=>'<button aria-pressed="'+(k===key)+'" onclick="companionTab(\''+k+'\',companionMode)"><img src="'+companionIcon(k,k==='mount'?chosenMount().id:r.companionSkin(S,k).id)+'" alt=""><span>'+x.name+'</span>'+(CompUp.due(S,k)?'<i class="cu-dot"></i>':'')+'</button>').join('');
- const modes='<div class="comp-modes">'+companionModes(key).map(m=>'<button aria-pressed="'+(m===companionMode)+'" onclick="companionTab(\''+key+'\',\''+m+'\')">'+m+(m==='Upgrade'&&CompUp.due(S,key)&&(!CompUp.upgradeWhy(S,key)||CompUp.charms.some((_,i)=>!CompUp.charmWhy(S,key,i)))||m==='Tier-up'&&!CompUp.tierWhy(S,key)?'<i class="cu-dot"></i>':'')+'</button>').join('')+'</div>';
+ const modes='<div class="comp-modes">'+companionModes(key).map(m=>'<button aria-pressed="'+(m===companionMode)+'" onclick="companionTab(\''+key+'\',\''+m+'\')">'+m+(m==='Upgrade'&&CompUp.due(S,key)&&(!CompUp.upgradeWhy(S,key)||CompUp.charmsOf(key).some((_,i)=>!CompUp.charmWhy(S,key,i)))||m==='Tier-up'&&!CompUp.tierWhy(S,key)?'<i class="cu-dot"></i>':'')+'</button>').join('')+'</div>';
  const top='<div class="comp-top"><strong>'+t.name+'</strong>'+[['gold',S.gold],['wishes',S.tickets],['crystals',S.scales]].map(([i,n])=>'<span>'+uiIcon(i)+fmt(n)+'</span>').join('')+'</div>';
  const foot=modes+'<div class="comp-nav"><button class="comp-back" data-back aria-label="Back to city" onclick="go(\'home\')">‹</button>'+nav+'</div>';
  const previous=document.querySelector?.('.comp-cards'),scroll=previous?.dataset?.key===key?previous.scrollLeft:0;
@@ -1596,9 +1596,10 @@ function cityCompanion(){
   const m=cuMorphBody(key,pick);body={stats:m.stats,action:m.action};
  }else body=companionMode==='Tier-up'?cuTierBody(key):cuUpgradeBody(key);
  if(companionMode!=='Morphing')strip=body.strip||'';
- const title=companionMode==='Upgrade'?'Lv.'+v.level+' '+esc(pick.name):companionMode==='Tier-up'?'T'+v.tier+' '+esc(pick.name):esc(pick.name);
+ const fm=key==='mount'&&companionMode==='Tier-up'?cuFormView(v.tier):null;
+ const title=fm?fm.title:companionMode==='Upgrade'?'Lv.'+v.level+' '+esc(pick.name):companionMode==='Tier-up'?'T'+v.tier+' '+esc(pick.name):esc(pick.name);
  const cp=Object.entries(CompUp.slot(S,key).stats).reduce((a,[k,n])=>a+n*({attack:5,health:1/3,defense:4,penetration:3,elementalAttack:3,elementalDefense:3,accuracy:12,dodge:18}[k]||0),0);
- const preview=key==='mount'?'<img class="comp-figure" src="'+mountedLookPath(pick.id)+'" alt="Reina riding '+esc(pick.name)+'">'
+ const preview=fm?fm.stage:key==='mount'?'<img class="comp-figure" src="'+mountedLookPath(pick.id)+'" alt="Reina riding '+esc(pick.name)+'">'
   :key==='elf'?'<img class="comp-figure comp-float" src="'+companionIcon(key,pick.id)+'" alt="'+esc(pick.name)+'">'
   :key==='footprint'?'<img class="comp-figure" src="'+registeredLookPath(look.dress,look.hair,weapon,'','')+'" alt="Reina">'+stepTrack(pick.id,'room-steps')
   :'<img class="comp-figure" src="'+registeredLookPath(look.dress,look.hair,weapon,'',wardrobeExtrasTag({[key]:pick.id}))+'" alt="Reina with '+esc(pick.name)+'">';
