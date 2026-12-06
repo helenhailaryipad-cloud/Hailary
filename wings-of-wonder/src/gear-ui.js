@@ -2487,6 +2487,24 @@ function supremeCp(setId,piece){
  const sv=S.supreme||{own:{},sale:{period:0,bought:{}}};
  return Math.max(0,Math.round(r.stats({...S,supreme:{...sv,own:with_}}).power-r.stats({...S,supreme:{...sv,own:without}}).power));
 }
+// Top-up showpieces (user 2026-12-06: "some sets must really attract the buyer to make a top-up"):
+// supremeSetCp = power gained if she owned the whole set (every piece at least once), supWornSet = the set she wears in full
+// (all six pieces owned and its gown / painted look on), which lights its aura and title on the home screen.
+function supremeSetCp(setId){
+ const r=WonderGear,own={...(S.supreme?.own||{})},full={...own};for(const p of r.supremePieceIds){const k=setId+':'+p;full[k]=Math.max(1,full[k]||0)}
+ const sv=S.supreme||{own:{},sale:{period:0,bought:{}}};
+ return Math.max(0,Math.round(r.stats({...S,supreme:{...sv,own:full}}).power-r.stats({...S,supreme:{...sv,own}}).power));
+}
+function supWornSet(){try{const r=WonderGear,h=supPainted();
+ return r.supremeSets.find(set=>r.supremeCount(S,set.id)===r.supremePieceIds.length&&(h?S.hero?.look==='sup'+set.id:registeredLook().dress===set.dress))||null}catch{return null}}
+function homeSupAura(){const set=supWornSet();if(!set||currentMount())return '';
+ return `<i class="city-supaura" style="--sh:${set.hue};--sh2:${set.hue2}" aria-hidden="true"><i></i>${Array.from({length:10},(_,i)=>`<u style="--i:${i}"></u>`).join('')}</i>`}
+function homeSupTitle(){const set=supWornSet();return set?`<button class="city-suptitle" style="--sh:${set.hue};--sh2:${set.hue2}" onclick="supremePick='${set.id}';go('citySupreme')" aria-label="Supreme Set title: ${esc(set.title)}">${denPlain}<span>✦ ${esc(set.title)} ✦</span></button>`:''}
+// Home showcase of the set on sale (replaces the old Fashion Sale promo icon): the set's figure with wings, its name, the power
+// the full set would add, the price and the time left. Opens the Elite Sale.
+function homeElite(){try{const r=WonderGear,R=r.supremeRules,sale=r.supremeSale(),set=sale.set,ms=sale.end-Date.now(),d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5);
+ const n=r.supremeCount(S,set.id),cp=supremeSetCp(set.id);
+ return `<button class="city-elite" style="--sh:${set.hue};--sh2:${set.hue2}" onclick="eliteTab=0;go('eliteSale')" aria-label="Fashion Elite Sale: ${esc(supSetName(set))}">${denPlain}<i class="ce-glow"></i><img class="ce-fig" src="${supLookPath(set,set.bow,set.wings,'')}" alt=""><span class="ce-text"><small>ELITE SALE</small><b>${esc(supSetName(set))}</b>${cp?`<em class="ce-cp">⚔ +${fmt(cp)}</em>`:`<em class="ce-cp done">Full set ✓</em>`}<i class="ce-price">€${R.eur.toFixed(2)} <s>€${R.oldEur.toFixed(2)}</s></i><i class="ce-time">${n}/${r.supremePieceIds.length} · ${d?d+'d ':''}${h}h left</i></span></button>`}catch{return ''}}
 function supremeStatLines(stats){return Object.entries(stats).map(([k,n])=>'<li>'+(WonderGear.percentKeys.has(k)?'★ Fashion '+(WonderGear.labels[k]||k).replace(' Bonus','')+' +'+n+'%':(WonderGear.labels[k]||k)+' +'+fmt(n))+'</li>').join('')}
 let supremeSel=null;
 function supTap(setId,piece){if(screen==='citySupreme'){supremeSel=supremeSel===piece?null:piece;supremePick=setId;citySupreme()}else supremeInfo(setId,piece)}
@@ -2536,6 +2554,7 @@ function eliteStore(){
   <div class="el-top">${sumChip(uiIcon('gold'),S.gold,'Gold')}${sumChip(uiIcon('crystals'),S.scales||0,'Prisms')}</div>
   <h1 class="el-title">Fashion Elite Sale</h1><p class="el-time">${supSetName(set)} · Remaining Time for Direct Purchase: <b>${d}d ${String(h).padStart(2,'0')}h ${String(m).padStart(2,'0')}m</b></p>
   <div class="el-cols n${packs.length}">${packs.map(card).join('')}</div>
+  ${(()=>{const n=r.supremeCount(S,set.id),cp=supremeSetCp(set.id),pw=stats().power;return `<button class="el-full" onclick="supremePick='${set.id}';go('citySupreme')" style="--sh:${set.hue}">${denPlain}<span class="el-fn">Full set ${n}/${r.supremePieceIds.length}</span><span class="el-fpow">⚔ ${fmt(pw)}${cp?` <i>→</i> <b>${fmt(pw+cp)}</b>`:' ✓'}</span><span class="el-fgift">Wear all six: <b>${esc(set.title)}</b> title and the ${esc(supSetName(set))} aura</span></button>`})()}
   <div class="satchel-nav well-nav el-nav"><button data-back aria-label="Back to city" onclick="go('home')">‹</button>${['Outfit Pack','Weapon Pack','Chat Bubble Pack'].map((t,i)=>`<button ${i===eliteTab?'aria-current="page"':''} onclick="eliteTab=${i};eliteStore()">${denPlain}${t}</button>`).join('')}<button onclick="supremePick='${set.id}';go('citySupreme')">${denPlain}Supreme Set</button></div></section>`;
 }
 function supremeWearSet(setId){

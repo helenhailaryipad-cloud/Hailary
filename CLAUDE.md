@@ -29,6 +29,12 @@ the gacha and just top up; the set is the incentive; 680 prisms can be bought th
 not every day"): an Elite Sale pack is a REAL-MONEY top-up, EUR 10.99 (struck 31.99) = the UR piece + 680 prisms
 (`supremeRules.eur/oldEur/prisms`; `supremeBuy` is the grant, no prism price any more). Price buttons open `eliteAsk` (info
 card; payment NOT connected); `?debug=1` "Test purchase" = `elitePay` (counts for Top-up Fest, SVIP, Grace via `cuPaid`).
+Showpiece pull (2026-12-06, steps 1-3 of 4): home card `homeElite()` (`.city-elite`, top centre: the running set's figure with
+wings, "+CP" or "Full set ✓", €10.99 struck €31.99, n/6 and time left; opens Elite Sale; the old "Fashion Sale" promo icon is
+gone). Wearing a full 6/6 set (`supWornSet`): a halo / ground ring / rising sparks behind her (`homeSupAura`) and a static rim of
+the set colour on the figure (`--sh` on `.city-hero`), and the set's title ribbon (`homeSupTitle`) in the Overlord's Aura slot
+(a worn Title wins). Elite Sale band `.el-full`: "Full set n/6 · power -> power + `supremeSetCp(set)`" and what the full set
+brings; opens Supreme Set. Step 4 (new, prettier sets with animated wings) is next.
 
 ## Visual style rule (user, 2026-11-25)
 "Try not to put everything into black frames": no dark boxes, dark bars or dark framed panels around content by
