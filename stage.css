@@ -17221,3 +17221,8 @@ html body[data-screen=cityCompanion] #stage #main .cu-room .comp-stage img.cu-fe
 #modal.cu-opop .cu-otitlerow>span>div b{font-weight:600;color:#6b5a3e}
 #modal.cu-opop .cu-otitlerow>span>div span{color:#1f7a3a;font-weight:800}
 #modal.cu-opop .cu-otitlerow>span>div em{display:none}
+
+/* MR cloak item row (2026-12-06): the copy item beside its count, small */
+html body #stage .cu-mritem{display:inline-flex;align-items:center;gap:6px;margin:2px 0}
+html body #stage .cu-mritem img,html body #stage .cu-mritem i{width:40px!important;height:40px!important;flex:0 0 40px}
+html body #stage .cu-mritem b{font-size:14px;color:#5a3d12}
