@@ -28,16 +28,20 @@ const Rites = {
   // Dragon Hoard (extra 'dragon'): no ultra wings; a Dragon Pearl band instead (user photos of the reference's dragon gacha).
   // Moonwell Rite is the WINGS rite (user 2026-12-06, photo of the reference's MagicRite with a row of MR / UR wings: "in magic
   // rite players win the wings mostly"): band `wingset` 1.5% = one of its four MR wings (wingsBy.moon), skins halved.
-  oddsBy: { moon: { ultra: .00005, wings: .0005, wingset: .015, pearl: 0, skin: .003, aura: .003, orb: .05, treasure: .003, rare: .15 },
-    // Starfall Vault: the Soulforge relics UR / MR (user 2026-12-06, Soulforge Morphing photos), MR Celestial Orrery only here.
-    star: { ultra: .00005, wings: .0005, pearl: 0, skin: .006, aura: .003, orb: .05, treasure: .004, rare: .15 },
-    ember: { ultra: 0, wings: .0005, pearl: .004, skin: .008, aura: .003, orb: .05, treasure: .012, rare: .15 },
+  oddsBy: { moon: { ultra: .00005, wings: .0005, wingset: .015, pearl: 0, skin: .003, aura: .003, orb: .05, relic: .004, rare: .15 },
+    // Soulforge relics (user 2026-12-06, Soulforge Morphing photos: "these are in the gacha"): band `relic` = one of `relicBy`.
+    star: { ultra: .00005, wings: .0005, pearl: 0, skin: .006, aura: .003, orb: .05, relic: .005, rare: .15 },
+    ember: { ultra: 0, wings: .0005, pearl: .004, skin: .008, aura: .003, orb: .05, treasure: .012, relic: .001, rare: .15 },
     // Celestial Bloom: the MR companion looks (Dreamweave Veil cloak, Sunwatch Halo and Rosethorn Reliquary back items) drop only
     // here (user 2026-12-06: "the most beautiful attributes can ONLY be obtained from the gacha").
-    bloom: { ultra: .00005, wings: .0005, pearl: 0, skin: .006, aura: .003, orb: .05, treasure: .003, rare: .15 } },
+    bloom: { ultra: .00005, wings: .0005, pearl: 0, skin: .006, aura: .003, orb: .05, treasure: .003, relic: .001, rare: .15 } },
   // Dragon Hoard treasures (user photos of every kind of prize in the reference's dragon gacha, good and bad): a 3-Star Red
   // coffer, a set stone, a soul and a feather with lasting stats. Rare pool also gives pet shards (2 of an Epic / Super Rare pet).
-  treasureBy: { moon: ['sfScepter', 'sfLantern'], star: ['sfScepter', 'sfLantern', 'sfScepter', 'sfLantern', 'sfOrrery'], ember: ['hoardCoffer', 'setSun', 'shadeSoul', 'sparrowFeather'], bloom: ['cloakDream', 'backSunwatch', 'backRose'] },
+  // Soulforge relic copies per rite [item, weight]: UR (Moonlit Scepter, Phoenix Lantern, Dragonfang Twinblade) in Moonwell and
+  // Starfall, MR one or more per rite (Starfall: Orrery, Rune Wheel, Scales; Moonwell: Valkyrie Helm; Hoard: Magma Talon; Bloom: Harp).
+  relicBy: { moon: [['sfScepter', 3], ['sfLantern', 3], ['sfTwinblade', 3], ['sfHelm', 1]], star: [['sfScepter', 3], ['sfLantern', 3], ['sfTwinblade', 3], ['sfOrrery', 1], ['sfRunewheel', 1], ['sfScales', 1]], ember: [['sfTalon', 1]], bloom: [['sfHarp', 1]] },
+  relicPick(rite, x) { const l = this.relicBy[rite.id] || [], t = l.reduce((a, [, w]) => a + w, 0); let a = 0; for (const [id, w] of l) { a += w / t; if (x < a) return id; } return l.at(-1)?.[0]; },
+  treasureBy: { ember: ['hoardCoffer', 'setSun', 'shadeSoul', 'sparrowFeather'], bloom: ['cloakDream', 'backSunwatch', 'backRose'] },
   hoardMax: 20, hoardStats: { soul: { attack: 120, accuracy: .6 }, feather: { health: 1200, dodge: .4 } }, shardsN: 2,
   hoardUse(s, key) { const v = this.state(s); if (!this.hoardStats[key]) return false; v.hs ??= {}; if ((v.hs[key] || 0) >= this.hoardMax) return false; v.hs[key] = (v.hs[key] || 0) + 1; return true; },
   shardPets() { return (globalThis.WonderGear?.familiars || []).filter(f => f.family === 'Epic' || f.family === 'Super Rare'); },
@@ -243,7 +247,7 @@ const Rites = {
     { id: 'ord', name: 'Ordinary', every: 60, items: [['item', 'exp1', 5, 12], ['item', 'gold1', 5, 12], ['item', 'shardbag', 2, 10], ['item', 'stonebag', 3, 10], ['item', 'chest1', 2, 10], ['item', 'stam', 3, 8]] }
   ],
   // Prism value of each prize, shown on the result card and as "This pull's value".
-  values: { sfScepter: 2000, sfLantern: 2000, sfOrrery: 4000, cloakDream: 2500, backSunwatch: 2500, backRose: 2500, backTome: 90, backTomePlus: 400, ultra: 20000, wings: 3000, pet: 3000, dragonPearl: 400, relicDust: 20, aura: 1200, orb: 300, chest3: 400, gembox: 240, petegg: 300, chest2: 160, sealbag: 120, wish: 60, rosePouch: 150, titanSeal: 260, titanKey: 120, relicChest: 220, ascendShard: 180, evoOre: 100, wingQuill: 200, divineSpark: 260, spiritEmber: 140, mythPlume: 320, petTreat: 60, essence: 90, awakenCore: 120, enchantScroll: 120, rebirthStone: 260, setAurora: 60, setStar: 300, setMoon: 600, badgeOre: 50, compGearStone: 100, compFire: 300, hoardCoffer: 2000, setSun: 1500, shadeSoul: 600, sparrowFeather: 600, shards: 180, matMount: 80, matElf: 80, matCloak: 80, matFootprint: 60, wingPlume: 90, exp1: 20, gold1: 30, shardbag: 60, stonebag: 40, chest1: 50, stam: 30, exp2: 120, gold2: 200, gearbox: 150 },
+  values: { sfScepter: 2000, sfLantern: 2000, sfTwinblade: 2000, sfOrrery: 4000, sfRunewheel: 4000, sfHarp: 4000, sfTalon: 4000, sfHelm: 4000, sfScales: 4000, cloakDream: 2500, backSunwatch: 2500, backRose: 2500, backTome: 90, backTomePlus: 400, ultra: 20000, wings: 3000, pet: 3000, dragonPearl: 400, relicDust: 20, aura: 1200, orb: 300, chest3: 400, gembox: 240, petegg: 300, chest2: 160, sealbag: 120, wish: 60, rosePouch: 150, titanSeal: 260, titanKey: 120, relicChest: 220, ascendShard: 180, evoOre: 100, wingQuill: 200, divineSpark: 260, spiritEmber: 140, mythPlume: 320, petTreat: 60, essence: 90, awakenCore: 120, enchantScroll: 120, rebirthStone: 260, setAurora: 60, setStar: 300, setMoon: 600, badgeOre: 50, compGearStone: 100, compFire: 300, hoardCoffer: 2000, setSun: 1500, shadeSoul: 600, sparrowFeather: 600, shards: 180, matMount: 80, matElf: 80, matCloak: 80, matFootprint: 60, wingPlume: 90, exp1: 20, gold1: 30, shardbag: 60, stonebag: 40, chest1: 50, stam: 30, exp2: 120, gold2: 200, gearbox: 150 },
   value(r) { return r.kind === 'wings' && this.wingSet().some(w => w.id === r.id) ? 1800 : r.kind === 'skin' ? (r.rar === 'mr' ? 3000 : r.rar === 'ur' ? 2500 : 900) : (this.values[r.kind === 'item' ? r.id : r.kind] || 20) * (r.n || 1); },
   logMax: 50,
   // Win feed (user: "a feed of other people's wins is very important"): a deterministic stream of AI adventurers'
@@ -295,7 +299,7 @@ const Rites = {
     else {
       const r = rng(), jb = 1 + (this.jackLevel(v, rite) - 1) * this.jackStep, o0 = this.oddsOf(rite), o = jb > 1 ? Object.fromEntries(Object.entries(o0).map(([k, x]) => [k, k === 'rare' ? x : x * jb])) : o0;
       let a = 0; tier = 'common';
-      for (const k of ['ultra', 'wings', 'wingset', 'pearl', 'skin', 'aura', 'orb', 'treasure', 'rare']) { a += o[k] || 0; if (r < a) { tier = k; break; } }
+      for (const k of ['ultra', 'wings', 'wingset', 'pearl', 'skin', 'aura', 'orb', 'relic', 'treasure', 'rare']) { a += o[k] || 0; if (r < a) { tier = k; break; } }
       if (forceLuck && (tier === 'rare' || tier === 'common')) tier = 'orb';
     }
     ev.pulls++; ev.luck = tier === 'rare' || tier === 'common' ? ev.luck + 1 : 0;
@@ -306,6 +310,7 @@ const Rites = {
     if (tier === 'skin') return this.skinPrize(this.skinPick(rng, rite));
     if (tier === 'aura') return { kind: 'aura', id: rite.id, name: this.auras[rite.id], rarity: 'mythic' };
     if (tier === 'orb') { const o = this.orbs[Math.floor(rng() * this.orbs.length)]; return { kind: 'orb', id: o[0], name: o[1], rarity: 'epic' }; }
+    if (tier === 'relic') return { kind: 'item', id: this.relicPick(rite, rng()), n: 1, rarity: 'epic' };
     if (tier === 'treasure') { const t = this.treasureBy[rite.id] || ['chest3']; return { kind: 'item', id: t[Math.floor(rng() * t.length)], n: 1, rarity: 'epic' }; }
     // Dragon Hoard's rare tier: one more slot = pet shards; the same random number picks the pet (no extra draw).
     const pool = tier === 'rare' ? this.rareOf(rite) : this.commonOf(rite), pets = tier === 'rare' && rite.id === 'ember' ? this.shardPets() : [], x = rng() * (pool.length + (pets.length ? 1 : 0)), i = Math.floor(x);
@@ -801,7 +806,7 @@ const RITE_AUTO_CLOSE = 8; let riteCloseTimer = 0;
 function riteGood(r) { return r.kind !== 'item' && r.kind !== 'shards' || r.rarity === 'epic' || Rites.value(r) >= 300; }
 function riteItemName(id) { return WonderGear.bagItems.find(b => b.id === id)?.name || id; }
 function riteRates() {
-  const rite = Rites.rite(Rites.period()), o = Rites.oddsOf(rite), common = 1 - o.ultra - o.wings - (o.wingset || 0) - (o.pearl || 0) - (o.skin || 0) - o.aura - o.orb - (o.treasure || 0) - o.rare, pct = x => Rites.pct(x);
+  const rite = Rites.rite(Rites.period()), o = Rites.oddsOf(rite), common = 1 - o.ultra - o.wings - (o.wingset || 0) - (o.pearl || 0) - (o.skin || 0) - o.aura - o.orb - (o.relic || 0) - (o.treasure || 0) - o.rare, pct = x => Rites.pct(x);
   popup(`<div class="rt-pop"><h2>Rates · ${rite.name}</h2><table class="rt-rates">
    ${o.ultra ? `<tr class="r-legend"><td>Ultra</td><td>${Rites.ultra.name}</td><td>${pct(o.ultra)}</td></tr>` : ''}
    <tr class="r-legend"><td>Legendary</td><td>${riteGrandName(rite)}</td><td>${pct(o.wings)}</td></tr>
@@ -810,6 +815,7 @@ function riteRates() {
    ${o.skin ? `<tr class="r-mythic"><td>UR / SSR</td><td>${Rites.skinsName[rite.id]}: ${Rites.skinsOf(rite).map(k => k.name + ' ' + pct(riteSkinOdds(k))).join(', ')}</td><td>${pct(o.skin)}</td></tr>` : ''}
    <tr class="r-mythic"><td>Mythic</td><td>${Rites.auras[rite.id]} (aura)</td><td>${pct(o.aura)}</td></tr>
    <tr class="r-epic"><td>Epic</td><td>One of ten Wish Orbs</td><td>${pct(o.orb)}</td></tr>
+   ${o.relic ? `<tr class="r-mythic"><td>Soulforge</td><td>${(Rites.relicBy[rite.id] || []).map(([id, w]) => riteItemName(id) + ' ' + pct(o.relic * w / Rites.relicBy[rite.id].reduce((a, [, x]) => a + x, 0))).join(', ')}</td><td>${pct(o.relic)}</td></tr>` : ''}
    ${o.treasure ? `<tr class="r-epic"><td>Treasure</td><td>${[...new Set(Rites.treasureBy[rite.id] || [])].map(riteItemName).join(', ')}</td><td>${pct(o.treasure)}</td></tr>` : ''}
    <tr class="r-rare"><td>Rare</td><td>${Rites.rare.map(riteItemName).join(', ')}<br><b>${Rites.focus[rite.id]}:</b> ${(Rites.rareBy[rite.id] || []).map(id => riteItemName(id) + (Rites.rareN[id] > 1 ? ' ×' + Rites.rareN[id] : '')).join(', ')}${Rites.treasureBy[rite.id] ? ', shards of an Epic or Super Rare pet ×' + Rites.shardsN : ''}</td><td>${pct(o.rare)}</td></tr>
    <tr class="r-common"><td>Common</td><td>${Rites.commonOf(rite).map(riteItemName).join(', ')}</td><td>${pct(common)}</td></tr></table>
