@@ -17163,3 +17163,6 @@ html body[data-screen=cityCompanion] #stage #main .cu-room .comp-stage .cu-mart.
 #modal.cu-fmodal .cu-fstrip button.r-r{box-shadow:0 0 0 2px #e05050!important;background:linear-gradient(#fff0f0,#ffd2d2)!important}
 #modal.cu-fmodal .cu-fstrip button.on{outline:3px solid #ffcc3a;outline-offset:1px}
 #modal.cu-fmodal button.cu-fbtn.big:disabled span{color:#8a7a64!important}
+#modal.cu-pop .cu-setrow{display:grid;grid-template-columns:5.6em 1fr;gap:.4rem;margin:.15rem 0;font-size:.85rem}
+#modal.cu-pop .cu-setrow b{font-weight:800}
+#modal.cu-pop .cu-setrow b{color:inherit!important;text-shadow:none!important}#modal.cu-pop .cu-setrow.cu-off,#modal.cu-pop .cu-setrow.cu-off b{color:#8a7a64!important}#modal.cu-pop .cu-setrow.cu-g2 b{color:#2a8a3a!important}
