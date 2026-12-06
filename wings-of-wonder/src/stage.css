@@ -17069,3 +17069,13 @@ html body #stage #main .ra-room .dr-pic button.dr-target b{font:900 9cqw/1 Arial
 #modal .ra-accl li>b small.ok{color:#2a9a4a!important}
 #modal .ra-accl button.ra-accb.off{opacity:1!important;filter:none!important;background:linear-gradient(#f4f4f8,#d8d8e2)!important;color:#7a7a8a!important;box-shadow:0 2px 0 #a8a8b8,0 0 0 1px #b8b8c8!important;cursor:default}
 #modal .ra-accl li i.ra-acck{padding:5px 10px;border-radius:6px;background:linear-gradient(#5ccf7a,#2e9a4e);color:#fff!important;transform:rotate(-4deg);font-size:12px}
+
+/* Home pets glow, softer (2026-12-06, user: "the blue glow is very strange"): no coloured cut-out around the figure (only a
+   thin white rim and a faint tint), a soft round halo well behind the pet, a thin light ring on the ground instead of a
+   filled disc. Rarity still shows in the halo, the ring and the sparkles. */
+.city-hud .city-pet{--pga:.32}
+.city-hud .city-pet.pr-r{--pga:.38}.city-hud .city-pet.pr-e{--pga:.42}.city-hud .city-pet.pr-s{--pga:.48}.city-hud .city-pet.pr-l{--pga:.52}
+.city-hud .city-pet:not(.pe-lit)>svg.pet-anim,.city-hud .city-pet:not(.pe-lit)>img,
+.city-hud .city-pet.pr-c:not(.pe-lit)>svg.pet-anim,.city-hud .city-pet.pr-c:not(.pe-lit)>img{filter:drop-shadow(0 0 1.2px #ffffffcc) drop-shadow(0 0 5px color-mix(in srgb,var(--pg) 35%,transparent))}
+.city-hud .city-pet>.hp-glow>b{inset:0 0 4%;background:radial-gradient(closest-side at 50% 55%,color-mix(in srgb,var(--pg) 45%,#fff) 0,color-mix(in srgb,var(--pg) 30%,transparent) 45%,transparent 100%)}
+.city-hud .city-pet>.hp-glow>u{background:radial-gradient(closest-side,transparent 58%,color-mix(in srgb,var(--pg) 40%,#fff8) 78%,transparent 100%);box-shadow:none;opacity:.7}

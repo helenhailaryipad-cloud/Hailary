@@ -408,6 +408,8 @@ User: "they should glow so you want to have them". Every pet beside the hero car
 the figure in the rarity colour (Common silver, Rare blue, Epic violet, Super Rare gold, Legendary orange with a hue drift);
 Super Rare / Legendary also get a soft light pillar. Evolved pets keep their stage aura (the rarity halo hides there).
 CSS "Home pets glow by rarity" at the end of `stage.css`; off under prefers-reduced-motion.
+Softer (2026-12-06, user: "the blue glow is very strange"): no coloured cut-out around the figure (thin white rim + faint
+tint), a soft halo behind, a thin light ring on the ground instead of a filled disc (CSS "Home pets glow, softer").
 
 ## Home tools Auto battle and Mount (2026-11-28)
 User circled the small grey round tools at the bottom right (crossed out Realm, wrote "auto" and "mount"). `.city-skills`
