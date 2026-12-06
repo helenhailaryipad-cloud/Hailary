@@ -25,7 +25,7 @@ def save(name, im, q=95, aq=60):
 
 import sys
 ONLY = [int(x) for x in sys.argv[2:]] if sys.argv[1:2] == ['wings'] else None
-for n in (ONLY or range(28, 37)):   # exclusive wings (32 = Aurelian Sunwings, the ultra prize): keep a WebP source like the others, then the same size as wing 11-27
+for n in (ONLY or range(28, 39)):   # exclusive wings (32 = Aurelian Sunwings, the ultra prize): keep a WebP source like the others, then the same size as wing 11-27
     src = SRC/'wings'/f'wing-{n}.webp'
     if not src.exists(): Image.open(SRC/'wings'/f'wing-{n}.png').save(src, quality=95, method=6)
     w = trim(Image.open(src)); W = min(1440, w.width); w = w.resize((W, round(w.height*W/w.width)), Image.Resampling.LANCZOS)

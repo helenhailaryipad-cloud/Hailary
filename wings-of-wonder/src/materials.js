@@ -54,6 +54,7 @@ const MatDun = {
     if (d.extra) { let n = 0; for (let k = 0; k < mul; k++) if (this.rng() < d.extra[1][diff]) n++; if (n) { g.bagAdd(s, d.extra[0], n); out.extra = { id: d.extra[0], n }; } }
     // Companion dungeons also pay charms, Tierstones and one companion gear piece a run (compup.js).
     if (typeof CompUp !== 'undefined' && CompUp.keys.includes(d.comp)) { const c = CompUp.dungeonPay(s, d.comp, diff, mul, this.rng); out.more = c.items; out.gear = c.gear; }
+    if (d.id === 'wing' && typeof WingRoom !== 'undefined') out.more = { ...(out.more || {}), ...WingRoom.dungeonPay(s, diff, mul, this.rng) };
     return out;
   },
   // Dungeon Raid: a fight while the difficulty is below 3 stars (power decides the stars; 0 stars = lost, the attempt

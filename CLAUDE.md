@@ -2773,6 +2773,26 @@ Owned fashion wings (`fashion-wing-N` in `S.reinaFashion.wingSkins` / `wingSkin`
   a Starlight Quill chance per run x multiplier (`extra` [item, odds per difficulty] 20 / 30 / 45 / 60%, `MatDun.rng`); Must-Do
   card and Auto Sweep row come from the list. `build-forge-art.py [ids]` rebuilds only the given icons. Placeholders.
 
+## Wings room (2026-12-06)
+User photos of the reference's Wings page (Upgrade: one wings level with Wings Essence, three feathers with usage limits,
+five skills, Privilege Bonus 7%; Morphing UR / MR with Ascend by copies) and: "these wings are given in dungeons". Own names,
+art and numbers (~1/40 like the companions). `src/wingroom.js` (rules `WingRoom`, UI below `WINGROOM_UI`, CSS "Wings room"
+`.wg-*`), screen `wingRoom`; opened from the home Power Up row "Wings" (red dot `WingRoom.due`), the Skin room's Wings page,
+Fashion -> Wings ("Wings room" button beside Ascend) and the item cards (`wroom` flag). Wing Ascension (wingup.js) stays.
+- Upgrade: ONE level 0-1000 for all wings; Wing Plume = the essence (+10 Blessing Points, `need(lv)` 40 + 2 lv); a level adds
+  HP 75, DEF 2, Dodge / Crit RES .01%. Feathers (bag items, lasting, limit by level): Skyhawk HP +60 (4 a level), Lilac Finch
+  Dodge +.03% (4 a level), Sunphoenix HP +120 Dodge +.06% Wings Stats +.2% (1 a level). Skills Gale Ward / Featherblade /
+  Phoenix Rise / Sky Guardian / Astral Vortex open at Lv. 10 / 50 / 150 / 300 / 600, +1 level every 50 (max 10). The
+  Companion Privilege adds 7% Wings Stats.
+- Morphing UR = dungeon wings Duskmoth (`fashion-wing-37`) and Polar Plume (`fashion-wing-38`) (image model, wing-28 as layout
+  reference); copies `wsDuskmoth` / `wsPolar` drop from guardians (`bossRare` 1.2% / .6%) and Skyplume Spire
+  (`WingRoom.spire` via `MatDun.pay`, which also pays the feathers); the first copy activates (wings join Fashion), Ascend =
+  `ascNeed` 1,1,2,2,3,4,6,8,12,18 copies a star, each star ATK / ARP / DEF / HP Bonus again. Transform = wear. MR tab = the
+  Star Rites wings (look only). Fashion labels them "Dungeons only".
+- Optional save `S.wingroom {lv, pts, f{feather: used}, ms{wingId: stars}}` (`WingRoom.valid(v,s)`).
+- Art: `art-source/wingroom/{feathers,skills}.webp`, `art-source/wings/wing-37|38.webp` -> `forge-feather*`, `forge-ws*`,
+  `wingroom-skills` (5 x 1 of 256), `fashion-wing-37|38` by `scripts/build-wingroom-art.py`; chat preview: asset store.
+
 ## Cloud Hunt (2026-12-01, built by a helper agent)
 Cloud War four-faction map: roaming sky beasts. `src/cloudhunt.js` (rules `CloudHunt`, UI below `CLOUDHUNT_UI`, CSS "Cloud
 Hunt" at the end of `stage.css`, prefix `.ch2-`; in the chat build's bundle-events.js).

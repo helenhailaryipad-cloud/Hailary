@@ -47,6 +47,7 @@ vm.runInContext(fs.readFileSync('src/tierup.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/cloudhunt.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/petevo.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/wingup.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/wingroom.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/relics.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/titans.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/grace.js','utf8'),context);
@@ -762,6 +763,30 @@ vm.runInContext(`{
  wingUpPop('fashion-wing-3');if(!$('#modalBody').innerHTML.includes('Wing Ascension'))throw Error('Wing Ascension pop-up');$('#modal').close();
 }`,context);
 console.log('PASS: Wing Ascension levels and stars owned wings, all of them add stats, and Skyplume Spire pays its plumes.');
+vm.runInContext(`{
+ const W=WingRoom,M=MatDun,g=WonderGear,t=Date.UTC(2026,11,6,12);S=defaults();
+ if(Object.keys(W.bonus(S)).length||W.level(S)!==0||!valid(S))throw Error('Fresh save: no Wings room data, valid');
+ if(W.upgrade(S)||!W.upgradeWhy(S))throw Error('No plumes, no upgrade');
+ const h0=stats().health;g.bagAdd(S,'wingPlume',10);const n=W.upgrade(S);
+ if(n!==4||W.level(S)!==1||S.wingroom.pts!==0||g.bagCount(S,'wingPlume')!==6)throw Error('Upgrade spends plumes to the next level: '+n+' '+W.level(S)+' '+S.wingroom.pts);
+ if(stats().health<=h0)throw Error('Wings level adds HP through stats()');
+ g.bagAdd(S,'featherHawk',10);if(W.useFeather(S,'featherHawk',10)!==4||W.featherWhy(S,'featherHawk')!=='Limit reached: raise the wings level for more.')throw Error('Feather limit 4 a level');
+ g.bagAdd(S,'wingPlume',5000);for(let i=0;i<60;i++)W.upgrade(S);if(W.level(S)<50||!W.skillStats(W.level(S)).attackPercent)throw Error('Skills open with the level');
+ g.bagAdd(S,'featherSun',3);W.useFeather(S,'featherSun',3);if(Math.abs(W.pct(S)-.6)>1e-9)throw Error('Sunphoenix adds Wings Stats %');
+ if(W.ascend(S,'fashion-wing-37'))throw Error('No copy, no activation');
+ g.bagAdd(S,'wsDuskmoth',2);if(!W.ascend(S,'fashion-wing-37')||!S.reinaFashion.wingSkins.includes('fashion-wing-37')||W.stars(S,'fashion-wing-37')!==1)throw Error('First copy activates the wings');
+ if(!W.ascend(S,'fashion-wing-37')||W.stars(S,'fashion-wing-37')!==2||W.ascend(S,'fashion-wing-37'))throw Error('Ascend spends copies (1, then 2)');
+ if(W.bonus(S).attack!==600)throw Error('Morph stars add their stats');
+ if(!valid(JSON.parse(JSON.stringify(S))))throw Error('Wings room save valid');
+ for(const bad of [{lv:2000,pts:0,f:{},ms:{}},{lv:1,pts:999,f:{},ms:{}},{lv:1,pts:0,f:{featherHawk:99},ms:{}},{lv:1,pts:0,f:{},ms:{'fashion-wing-38':1}},{lv:1,pts:0,f:{nope:1},ms:{}},[]])if(W.valid(bad,S))throw Error('Bad Wings room data refused: '+JSON.stringify(bad));
+ S.xp=WonderProgress.xpPerLevel*60;M.rng=()=>0;const r=M.raid(S,'wing',0,1e9,60,t);M.rng=Math.random;
+ if(!r||!r.more||!r.more.featherHawk||!r.more.wsDuskmoth||!r.more.featherSun)throw Error('Skyplume Spire pays feathers and dungeon wing copies');
+ if(!WonderGear.bossRare.some(x=>x.id==='wsDuskmoth')||!WonderGear.bossRare.some(x=>x.id==='wsPolar'))throw Error('Guardians drop dungeon wings');
+ if(!homePowers().some(([n])=>n==='Wings'))throw Error('Power Up row Wings');
+ wingRoomOpen('up','home');if(!$('#main').innerHTML.includes('wg-room'))throw Error('Wings room opens');wingTab='morph';showWingRoom();if(!$('#main').innerHTML.includes('Duskmoth'))throw Error('Morphing lists the dungeon wings');
+ wingFeather('featherHawk');$('#modal').close();wingSkill(0);$('#modal').close();wingRar='MR';showWingRoom();wingRar='UR';wingTab='up';
+}`,context);
+console.log('PASS: Wings room: one wings level for plumes, feathers with limits, skills, dungeon wings activated and ascended by copies.');
 vm.runInContext(`{
  const R=Relics,g=WonderGear;S=defaults();
  if(R.list.length!==12||new Set(R.list.map(r=>r.id)).size!==12||!['sr','ssr','ur'].every(k=>R.list.some(r=>r.rar===k))||R.list.some(r=>Object.keys(r.stats).length!==2))throw Error('Twelve relics, three rarities, two stats each');

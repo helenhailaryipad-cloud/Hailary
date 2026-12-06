@@ -17426,3 +17426,85 @@ html body #modal.cu-bspop .cu-bstome>:not(b){width:100%;height:100%;object-fit:c
 html body[data-screen=cityCompanion] #stage #main .cu-room .comp-stage .cu-stepfig{position:relative;display:inline-block;min-height:0;height:100%;justify-self:center}
 html body[data-screen=cityCompanion] #stage #main .cu-room .comp-stage .cu-stepfig>.comp-figure{height:100%;width:auto;max-width:none;max-height:none;display:block}
 html body[data-screen=cityCompanion] #stage #main .cu-room .comp-stage .cu-stepfig>.room-steps{left:9.5%;bottom:3%;width:57%;aspect-ratio:2/1.4;z-index:0}
+/* ---------- Wings room (2026-12-06, src/wingroom.js): Upgrade (level, feathers, skills) and Morphing (dungeon wings), light ---------- */
+body[data-screen=wingRoom] #stage{width:min(100%,86dvh)!important;max-width:none!important}
+body[data-screen=wingRoom] #stage>:is(header,nav,footer),body[data-screen=wingRoom] .return-to-menu{display:none!important}
+body[data-screen=wingRoom] #stage>#main{inset:0!important;width:100%;height:100%;padding:0!important;display:block;overflow:hidden}
+.wg-room{height:100%;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 30%,#ffffffd8,transparent 55%),radial-gradient(circle at 20% 18%,#fff 0 1px,transparent 2px) 0 0/9cqw 9cqw,linear-gradient(#cfe4fb,#e6f1fd 38%,#f8f6ee 72%,#fbefd6);color:#2a3a5a;container-type:size;font-family:Arial,sans-serif;text-align:left}
+#stage #main .wg-room button::before,#stage #main .wg-room button::after{content:none;display:none}
+#stage #main .wg-room button{text-shadow:none!important;-webkit-text-stroke:0!important;position:relative;font-family:Arial,sans-serif}
+.wg-room button>svg.den-x{display:none}
+.wg-top{flex:none;display:flex;align-items:center;gap:min(2cqw,1.4cqh);padding:min(2cqw,1.4cqh) min(2.6cqw,1.8cqh) 0}
+.wg-ribbon{padding:.35em 1.4em .35em .9em;font:800 min(4.4cqw,3cqh)/1.1 Georgia,serif;color:#fff;background:linear-gradient(90deg,#4f8fd8,#7bb6f0 80%,transparent);clip-path:polygon(0 0,100% 0,92% 100%,0 100%);margin-right:auto}
+.wg-wal{display:flex;align-items:center;gap:.3em;padding:.25em .7em .25em .35em;border-radius:99px;background:#fffdf6;border:1px solid #e3cf9a;font:800 min(3cqw,2cqh) Arial;color:#5a4320}
+.wg-wal .ui-icon,.wg-wal img{width:1.4em;height:1.4em}
+.wg-stage{flex:1 1 auto;min-height:0;position:relative;display:flex;flex-direction:column;align-items:center;padding-top:min(1cqw,.6cqh)}
+.wg-stage h2{margin:0;font:800 min(4.6cqw,3.1cqh) Georgia,serif;color:#24406e;text-shadow:0 1px 0 #fff}
+.wg-stars{display:flex;gap:.1em;font-size:min(4cqw,2.6cqh);color:#cfd6e2}.wg-stars i{font-style:normal}.wg-stars .on{color:#f3b21d;text-shadow:0 0 6px #ffd76a}
+.wg-cp{margin-top:.2em;padding:.15em 1.2em;border-radius:99px;background:linear-gradient(90deg,transparent,#fff6dc 20%,#fff6dc 80%,transparent);font:800 min(4.6cqw,3cqh) Arial;color:#c0661a}
+.wg-art{flex:1 1 auto;min-height:0;width:92%;object-fit:contain;filter:drop-shadow(0 0 10px #ffffffa0) drop-shadow(0 6px 14px #4a6aa040)}
+.wg-side{position:absolute;right:min(2.4cqw,1.6cqh);bottom:min(1.4cqw,1cqh);display:flex;flex-direction:column;align-items:flex-end;gap:min(1.4cqw,1cqh)}
+#stage #main .wg-tf{width:min(15cqw,10cqh);height:min(15cqw,10cqh);border-radius:50%;border:2px solid #e8c770;background:radial-gradient(circle at 50% 35%,#fff,#f1e3ff);font:800 min(2.6cqw,1.8cqh) Arial;color:#5b3c8f;padding:0}
+#stage #main .wg-tf.on{border-color:#7cc28a;color:#2f7a3d;background:radial-gradient(circle at 50% 35%,#fff,#e2f6e4)}
+#stage #main .wg-priv{display:grid;grid-template-columns:auto auto;align-items:center;column-gap:.6em;padding:.35em .5em .35em 1em;border-radius:99px 99px 99px 99px;border:1px solid #f0b46a;background:linear-gradient(90deg,#ffe1c0,#fff4e4);color:#a3501a;font:700 min(2.6cqw,1.8cqh) Arial}
+.wg-priv small{grid-column:1;font-size:1em}.wg-priv b{grid-column:1;font-size:1.35em;text-align:center}.wg-priv em{grid-column:2;grid-row:1/3;font-style:normal;width:3.4em;height:3.4em;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 40% 30%,#fff3b0,#f2c440);color:#7a4a10;font-size:.85em;text-align:center;line-height:1.05}
+.wg-priv.on em{background:radial-gradient(circle at 40% 30%,#e8ffe8,#8fd49a);color:#245a2c}
+.wg-panel{flex:none;margin:0 min(2.6cqw,1.8cqh);padding:min(1.6cqw,1.1cqh);border-radius:16px;background:#fffdf7e8;border:1px solid #e6d6a8;box-shadow:0 4px 14px #5a6a9a22;display:flex;flex-direction:column;gap:min(1.4cqw,1cqh)}
+.wg-row1{display:flex;justify-content:space-between;align-items:center;gap:min(2cqw,1.4cqh);padding-bottom:min(1.2cqw,.8cqh);border-bottom:1px solid #eadfc2}
+.wg-skills,.wg-feathers{display:flex;gap:min(1.2cqw,.8cqh)}
+#stage #main .wg-skb{width:min(9.6cqw,6.4cqh);height:min(9.6cqw,6.4cqh);padding:0;border:0;background:none;border-radius:50%}
+.wg-sk{display:block;width:100%;height:100%;border-radius:50%;background-size:500% 100%;box-shadow:0 0 0 2px #fff,0 2px 6px #3a4a7a40}
+.wg-skb.off .wg-sk{filter:grayscale(.85) brightness(1.1);opacity:.7}
+.wg-skb small{position:absolute;left:50%;bottom:-.3em;transform:translateX(-50%);padding:0 .4em;border-radius:99px;background:#fffdf6;border:1px solid #e3cf9a;font:800 min(2.2cqw,1.5cqh) Arial;color:#6a4a1a;white-space:nowrap}
+#stage #main .wg-fe{width:min(11cqw,7.4cqh);height:min(11cqw,7.4cqh);padding:0;border-radius:10px;border:2px solid #e4b77a;background:linear-gradient(#fff7ea,#ffe6c8)}
+.wg-fe .bag-ico{width:100%;height:100%}
+.wg-fe small{position:absolute;left:0;right:0;bottom:1px;text-align:center;font:800 min(2.2cqw,1.5cqh) Arial;color:#fff;text-shadow:0 0 3px #6a3a10,0 0 2px #6a3a10}
+.wg-row2{display:grid;grid-template-columns:1.1fr 1fr;gap:min(2cqw,1.4cqh)}
+.wg-stats{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.2em}
+.wg-stats li{display:grid;grid-template-columns:1fr auto auto;gap:.6em;align-items:center;padding:.25em .6em;border-radius:8px;background:#f3f7ff;font:700 min(3cqw,2cqh) Arial}
+.wg-stats li:nth-child(even){background:#fbf7ec}.wg-stats b{color:#24406e}.wg-stats em{font-style:normal;color:#2f9a46;font-weight:800;min-width:3.6em;text-align:right}
+.wg-stats .wg-pc b{color:#c0661a}
+.wg-lv p{margin:0;display:flex;justify-content:space-between;font:800 min(3cqw,2cqh) Arial;color:#24406e}
+.wg-bar{display:block;height:min(2cqw,1.3cqh);margin:.35em 0;border-radius:99px;background:#e7eaf2;overflow:hidden;box-shadow:inset 0 1px 2px #0002}
+.wg-bar s{display:block;height:100%;background:linear-gradient(90deg,#7fd36a,#b9ef7a)}
+.wg-up{display:flex;align-items:center;justify-content:space-between;gap:min(2cqw,1.4cqh);margin-top:min(1cqw,.6cqh)}
+#stage #main .wg-ess{width:min(11cqw,7.4cqh);height:min(11cqw,7.4cqh);padding:0;border-radius:10px;border:2px solid #b49ae8;background:linear-gradient(#fbf7ff,#ece2ff)}
+.wg-ess .bag-ico{width:100%;height:100%}
+.wg-ess b{position:absolute;right:2px;bottom:0;font:800 min(2.4cqw,1.6cqh) Arial;color:#fff;text-shadow:0 0 3px #3a2a6a,0 0 2px #3a2a6a}.wg-ess b.low{color:#ffb3b3}
+#stage #main .wg-gold{flex:1;padding:.55em 1em;border-radius:99px;border:1px solid #d9a63a;background:linear-gradient(#fff1b8,#f6cf5c);color:#6a3e08;font:800 min(3.6cqw,2.4cqh) Arial;box-shadow:inset 0 1px 0 #fff8,0 2px 5px #9a6a1a30}
+#stage #main .wg-gold:disabled{filter:grayscale(.7);opacity:.6}
+.wg-why{margin:.3em 0 0;font:700 min(2.5cqw,1.7cqh) Arial;color:#c0392b}.wg-why.ok{color:#5a6a8a}
+.wg-dot{position:absolute;top:2px;right:2px;width:.7em;height:.7em;border-radius:50%;background:#ff3b3b;box-shadow:0 0 0 2px #fff;font-size:min(2.4cqw,1.6cqh)}
+.wg-tabs{flex:none;display:flex;gap:min(1.4cqw,1cqh);padding:min(1.4cqw,1cqh) min(2.6cqw,1.8cqh) min(2cqw,1.4cqh)}
+#stage #main .wg-tabs button{flex:1;padding:.5em;border-radius:12px;border:1px solid #c8d8ee;background:#eef4fc;color:#4a6a9a;font:800 min(3.6cqw,2.4cqh) Arial}
+#stage #main .wg-tabs button.on{background:linear-gradient(#fff6d8,#f8dc8a);border-color:#d9a63a;color:#6a3e08}
+.wg-rar{display:flex;gap:min(1cqw,.7cqh)}
+#stage #main .wg-rar button{padding:.3em 1.6em;border-radius:10px 10px 0 0;border:1px solid #c8d8ee;border-bottom:0;background:#eef4fc;color:#4a6a9a;font:800 min(3.2cqw,2.1cqh) Arial}
+#stage #main .wg-rar button.on{background:#fff;color:#c0392b}
+.wg-cards{display:flex;gap:min(1.4cqw,1cqh);overflow-x:auto;padding-bottom:2px}
+#stage #main .wg-card{flex:none;width:min(20cqw,13cqh);padding:min(1cqw,.7cqh) .2em .2em;border-radius:12px;border:2px solid #f2b0b8;background:linear-gradient(#fff,#ffe9ec);display:flex;flex-direction:column;align-items:center;gap:.1em}
+#stage #main .wg-card.r-mr{border-color:#f0c060;background:linear-gradient(#fff,#fff1d6)}
+#stage #main .wg-card.sel{border-color:#e0445a;box-shadow:0 0 0 2px #ffd0d6}
+.wg-card img{width:100%;height:min(9cqw,6cqh);object-fit:contain}
+.wg-card b{font:800 min(2.6cqw,1.7cqh) Arial;color:#3a2a4a;text-align:center}.wg-card small{font:700 min(2.3cqw,1.5cqh) Arial;color:#8a6a4a}
+.wg-card.locked img{opacity:.75}
+.wg-rr{position:absolute;top:2px;right:3px;padding:0 .35em;border-radius:5px;background:linear-gradient(#ff6a7a,#d6304a);color:#fff;font:800 min(2.1cqw,1.4cqh) Arial;font-style:normal}
+.r-mr .wg-rr{background:linear-gradient(#ffcf5a,#e8982a)}
+.wg-used{position:absolute;top:2px;left:3px;padding:0 .35em;border-radius:5px;background:#7cc28a;color:#fff;font:800 min(2.1cqw,1.4cqh) Arial;font-style:normal}
+.wg-card .wg-dot{top:auto;bottom:4px}
+.wg-pop{display:flex;flex-direction:column;gap:.6em;text-align:left;color:#2a3a5a}
+.wg-ph{display:flex;align-items:center;gap:.8em;padding:.6em;border-radius:12px;background:linear-gradient(90deg,#ffe6c8,#fff6e8)}
+.wg-ph.r-r{background:linear-gradient(90deg,#ffd0d6,#fff0f2)}.wg-ph.r-o{background:linear-gradient(90deg,#ffe0b8,#fff4e0)}
+.wg-ph .bag-ico,.wg-ph .wg-sk{width:64px;height:64px;flex:none}.wg-ph b{display:block;font-size:1.15em}.wg-ph small{color:#7a5a3a}
+.wg-pop p{margin:0}.wg-small{font-size:.9em;color:#6a7a9a}
+.wg-pb{display:flex;gap:.5em}.wg-pb .wg-gold{flex:1}
+.wg-res img{width:min(70%,320px);display:block;margin:0 auto}.wg-res p{text-align:center;font-weight:800;color:#6a3e08}
+#stage #main .wg-lv p,#stage #main .wg-lv p b,#stage #main .wg-lv p span{color:#24406e}
+#stage #main .wg-priv small,#stage #main .wg-priv b{color:#a3501a}
+#stage #main .wg-stats span{color:#4a5a7a}
+#modal .wg-pop,#modal .wg-pop p,#modal .wg-pop small,#modal .wg-pop .wg-ph b{color:#2a3a5a;text-shadow:none;font-family:Arial,sans-serif}
+#modal .wg-pop p b{color:#2f7a3d}#modal .wg-pop .wg-small{color:#6a7a9a}#modal .wg-pop .wg-why{color:#c0392b}
+#modal .wg-pop .wg-ph b{font-size:1.15em;font-weight:800}
+#modal .wg-pop button.wg-gold{flex:1;padding:.5em .8em;border-radius:99px;border:1px solid #d9a63a;background:linear-gradient(#fff1b8,#f6cf5c);color:#6a3e08;font:800 1em Arial;text-shadow:none;box-shadow:inset 0 1px 0 #fff8}
+#modal .wg-pop button.wg-gold::before,#modal .wg-pop button.wg-gold::after{content:none;display:none}
+#modal .wg-pop button.wg-gold:disabled{filter:grayscale(.7);opacity:.6}
