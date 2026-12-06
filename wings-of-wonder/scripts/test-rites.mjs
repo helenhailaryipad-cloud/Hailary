@@ -119,7 +119,7 @@ console.log('PASS Rites Dragon Hoard prize table');
  assert.ok(n>=100&&n<=220,'moon wing set in 10000 pulls: '+n);assert.ok(n>sk,'wings more than skins '+n+'/'+sk);
  for(const id of ids)assert.ok(q.reinaFashion.wingSkins.includes(id));assert.ok(R.valid(q.rites));
  assert.ok(Object.keys(q.rites.wc||{}).some(k=>ids.has(k)));assert.equal(R.valid({...q.rites,wc:{'fashion-wing-33':R.wingTiers}}),false);
- const z={};R.state(z,T0);R.give(z,z.rites,{kind:'wings',id:'fashion-wing-34',name:'x',rarity:'mythic'});assert.equal(R.bonus(z).attack,R.wingSetStats.attack);
+ const z={};R.state(z,T0);R.give(z,z.rites,{kind:'wings',id:'fashion-wing-34',name:'x',rarity:'mythic'});assert.equal(R.bonus(z).attack,R.wingStatsOf('fashion-wing-34').attack);
  assert.equal(R.wingNameOf('fashion-wing-35'),'Lunar Lace');assert.equal(R.wingRite('fashion-wing-36').id,'moon');
  const T2=R.anchor+2*R.eventDays*day+1000,o={scales:0};R.state(o,T2);o.rites.t.star=1e8;for(let i=0;i<500;i++)for(const x of R.pull(o,10,rng,T2).results)assert.ok(!(x.kind==='wings'&&ids.has(x.id)));}
 console.log('PASS Rites Moonwell wings');

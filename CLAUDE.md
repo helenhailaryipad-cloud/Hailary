@@ -2790,6 +2790,11 @@ Fashion -> Wings ("Wings room" button beside Ascend) and the item cards (`wroom`
   `ascNeed` 1,1,2,2,3,4,6,8,12,18 copies a star, each star ATK / ARP / DEF / HP Bonus again. Transform = wear. MR tab = the
   Star Rites wings (look only). Fashion labels them "Dungeons only".
 - Optional save `S.wingroom {lv, pts, f{feather: used}, ms{wingId: stars}}` (`WingRoom.valid(v,s)`).
+- MR tab = the Star Rites wings (2026-12-06, user photos of the reference's Morphing MR: "and these are in the gacha"):
+  every rite grand wing, Moonwell's four set wings (now MR, each its own line like the reference's Time Traveler: ATK / ARP /
+  DEF / HP Bonus / Crit RES, `Rites.wingsBy.moon[].stats`, `wingStatsOf`), owned old Dragon Hoard wings and the golden ultra
+  (SP); `wgMRList` / `wgMR`: "N-star <name>", stars of `Rites.wingTiers` / `ultraTiers`, stats now ▲ next copy, Star Rites
+  button, Transform when owned. Stars come only from copies won in the rite.
 - Art: `art-source/wingroom/{feathers,skills}.webp`, `art-source/wings/wing-37|38.webp` -> `forge-feather*`, `forge-ws*`,
   `wingroom-skills` (5 x 1 of 256), `fashion-wing-37|38` by `scripts/build-wingroom-art.py`; chat preview: asset store.
 
