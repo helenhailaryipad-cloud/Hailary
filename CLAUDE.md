@@ -1390,7 +1390,14 @@ Morphing). Level / tier stay in `S.companions[key]`, caps raised to `COMP_LV_MAX
   tier) (bag items `capeRime/capeTide/capeSeer`, icons `forge-<id>`, Cloak Material Dungeon pays them); growth per point ATK 3, HP
   120, ELEM. ATK / DEF 3 (reference 119 / 4,752 / 124 / 124 a level); Morphing `rarsBy.cloak` (`rarsOf`, `morphStats(rar,stars,key)`)
   SR ATK 18, HP 183, ELEM. ATK / DEF 9, +5% a star (Pink Phantom kind), SSR ATK 62, HP 250, ELEM. ATK 25, ELEM. DEF 12, +10%
-  (Cyberwatch kind); six grand cloaks are SSR for 1,800 gold (`companionSkinSSR`). Not built: UR / MR cloaks (no cloak gacha art).
+  (Cyberwatch kind); six grand cloaks are SSR for 1,800 gold (`companionSkinSSR`).
+  UR / MR cloaks (3 more photos, "Coronation Ceremony" UR ATK +4,800 HP +48K ELEM +2,400 +10% a star; MR "Dreams Come True"
+  ATK +3,600 HP +36K ELEM +1,800 +15%, a Cloak Skin item): one UR cloak per rite in `Rites.skinsBy` (kind 'cloak', w 1: Moonhalo
+  Vestment, Starfall Regalia, Bloomcrown Mantle, Hoardflame Mantle; `skinStats['cloak-ur']` 120 / 1,200 / 60 / 60, `skinPct` 10%
+  a tier via `CompUp.ritePct`; a win puts "cloak:<id>" in `S.companionSkins`). MR Dreamweave Veil (`mr: true`, `rarsBy.cloak.MR`
+  90 / 900 / 45 / 45 / 15%): bag item `cloakDream` activates then stars it (`CompUp.useSkinItem`, `cuSkinItem`); SVIP 6 pack +1,
+  SVIP Shop `ps9` 1,288 prisms (1 a week, SVIP 6). Art: paintings `companions/cloak-<id>.webp` + `icons/cloak-<id>.webp` (image
+  model) -> `comp-cloak-<id>`, `comp-icon-cloak-<id>` (`behind_layer` for just those ids); `forge-cloakDream`. Morphing tabs SR / SSR / UR / MR.
 - Bonus through `CompUp.bonus` in `stats()` (everything but the plain growth, which `bonuses()` already gives). Optional save
   `S.compup {x, tp, ch, st, eq, bag, uid}` (`CompUp.valid`). Icons (image model) `forge-compStone/charmDust/charmMist/charmSun/
   compDust`; chat preview: `compup-*`, `forge-comp*`, `forge-charm*` in `STORE`. Not built: the reference's elf skills, Advance /

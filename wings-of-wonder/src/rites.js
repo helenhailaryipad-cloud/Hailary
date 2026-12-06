@@ -47,25 +47,29 @@ const Rites = {
       { id: 'hoardjade', kind: 'elf', name: 'Jadepearl Sprite', rar: 'ur', w: 1 },
       { id: 'hoardastral', kind: 'elf', name: 'Starwhelp Dreamer', rar: 'ur', w: 1 },
       { id: 'hoard-wyrm', kind: 'mount', name: 'Goldhoard Wyrm', rar: 'ur', w: 2 },
-      { id: 'ember-salamander', kind: 'mount', name: 'Cinder Salamander', rar: 'ssr', w: 4 }],
+      { id: 'ember-salamander', kind: 'mount', name: 'Cinder Salamander', rar: 'ssr', w: 4 },
+      { id: 'hoardflame', kind: 'cloak', name: 'Hoardflame Mantle', rar: 'ur', w: 1 }],
     moon: [
       { id: 'lunamoth', kind: 'elf', name: 'Lunamoth Sprite', rar: 'ur', w: 1 },
       { id: 'moonbun', kind: 'elf', name: 'Moonbun Dreamer', rar: 'ur', w: 1 },
       { id: 'moonwisp', kind: 'elf', name: 'Moonwell Wisp', rar: 'ur', w: 1 },
       { id: 'moon-swan', kind: 'mount', name: 'Moonwell Swan', rar: 'ur', w: 2 },
-      { id: 'crescent-lynx', kind: 'mount', name: 'Crescent Lynx', rar: 'ssr', w: 4 }],
+      { id: 'crescent-lynx', kind: 'mount', name: 'Crescent Lynx', rar: 'ssr', w: 4 },
+      { id: 'moonhalo', kind: 'cloak', name: 'Moonhalo Vestment', rar: 'ur', w: 1 }],
     star: [
       { id: 'starcomet', kind: 'elf', name: 'Cometail Sprite', rar: 'ur', w: 1 },
       { id: 'starkey', kind: 'elf', name: 'Vaultkey Scholar', rar: 'ur', w: 1 },
       { id: 'starnova', kind: 'elf', name: 'Nova Pixie', rar: 'ur', w: 1 },
       { id: 'star-whale', kind: 'mount', name: 'Starfall Skywhale', rar: 'ur', w: 2 },
-      { id: 'meteor-hound', kind: 'mount', name: 'Meteor Hound', rar: 'ssr', w: 4 }],
+      { id: 'meteor-hound', kind: 'mount', name: 'Meteor Hound', rar: 'ssr', w: 4 },
+      { id: 'starregalia', kind: 'cloak', name: 'Starfall Regalia', rar: 'ur', w: 1 }],
     bloom: [
       { id: 'bloomsakura', kind: 'elf', name: 'Sakura Sprite', rar: 'ur', w: 1 },
       { id: 'bloomlotus', kind: 'elf', name: 'Lotus Dreamer', rar: 'ur', w: 1 },
       { id: 'bloomhoney', kind: 'elf', name: 'Honeybloom Pixie', rar: 'ur', w: 1 },
       { id: 'petal-qilin', kind: 'mount', name: 'Petal Qilin', rar: 'ur', w: 2 },
-      { id: 'bloom-capy', kind: 'mount', name: 'Blossom Capybara', rar: 'ssr', w: 4 }] },
+      { id: 'bloom-capy', kind: 'mount', name: 'Blossom Capybara', rar: 'ssr', w: 4 },
+      { id: 'bloomcrown', kind: 'cloak', name: 'Bloomcrown Mantle', rar: 'ur', w: 1 }] },
   skinsName: { ember: 'Hoard Skins', moon: 'Moonwell Skins', star: 'Starfall Skins', bloom: 'Bloom Skins' },
   get hoardSkins() { return this.skinsBy.ember; },
   get allSkins() { return Object.values(this.skinsBy).flat(); },
@@ -76,7 +80,11 @@ const Rites = {
     // ARP / DEF +14.4K, ATK% / HP% +3% a star, 10 stars); ours at 1/40 like CompUp.rars. Rite SSR mounts a step above gold SSR.
     'elf-ur': { attack: 720, health: 7200, penetration: 360, defense: 360, attackPercent: 3, healthPercent: 3 },
     'mount-ur': { attack: 720, health: 7200, penetration: 360, defense: 360, attackPercent: 3, healthPercent: 3 },
-    'mount-ssr': { attack: 60, health: 600, penetration: 30, defense: 30, defensePercent: 1.5 } },
+    'mount-ssr': { attack: 60, health: 600, penetration: 30, defense: 30, defensePercent: 1.5 },
+    // UR cloaks (user photos of the reference's Cloak Morphing UR "Coronation Ceremony": ATK +4,800, HP +48K, ELEM. ATK / DEF
+    // +2,400, Cloak Stats +10% a star); the % is added by CompUp.slot (skinPct).
+    'cloak-ur': { attack: 120, health: 1200, elementalAttack: 60, elementalDefense: 60 } },
+  skinPct: { 'cloak-ur': 10 },
   skinTiers: 10, skinDust: { ur: 600, ssr: 250 },
   skinOf(id) { return this.allSkins.find(k => k.id === id); },
   skinStatsOf(k) { return this.skinStats[k.kind + '-' + k.rar]; },
@@ -284,7 +292,7 @@ const Rites = {
         v.sk = { ...(v.sk || {}), [r.id]: c + 1 }; r.tier = c + 1;
         if (!c) {
           r.isNew = true;
-          if (k.kind === 'elf') { const e = 'elf:' + k.id; if (!(s.companionSkins || []).includes(e)) s.companionSkins = [...(s.companionSkins || []), e]; }
+          if (k.kind === 'elf' || k.kind === 'cloak') { const e = k.kind + ':' + k.id; if (!(s.companionSkins || []).includes(e)) s.companionSkins = [...(s.companionSkins || []), e]; }
           else if (!(s.mountsOwned || []).includes(k.id)) s.mountsOwned = [...(s.mountsOwned || []), k.id];
         }
       }
@@ -625,7 +633,7 @@ function riteInfo(kind, rid) {
   const sk = kind === 'skin' && Rites.skinOf(rid);
   const rite = rid ? Rites.list.find(r => r.id === rid) || Rites.rite(Rites.period()) : Rites.rite(Rites.period()), own = S.reinaFashion?.wingSkins || [];
   const it = kind === 'ultra' ? { art: `<img src="${artPath(Rites.ultra.id)}" alt="">`, name: Rites.ultra.name, type: 'Wings Skin · Ultra', rar: 'SP', stats: Rites.ultra.stats, note: 'Can come from a pull of any rite. Never sold.', tier: Rites.wingTier(S, Rites.ultra.id), max: Rites.ultraTiers }
-    : sk ? { art: riteSkinArt(sk.id, ''), name: sk.name, type: (sk.kind === 'elf' ? 'Elf Skin' : 'Mount Skin') + ' · ' + sk.rar.toUpperCase(), rar: sk.rar.toUpperCase(), stats: Rites.skinStatsOf(sk), note: `Exclusive to ${(Rites.skinRite(sk.id) || {}).name}. ${sk.kind === 'elf' ? 'Wear it in the Companion room (Elf).' : 'Ride it from Fashion → Mounts or the Companion room.'} Its stats count even when not worn.`, tier: Rites.skinTier(S, sk.id), max: Rites.skinTiers }
+    : sk ? { art: riteSkinArt(sk.id, ''), name: sk.name, type: (sk.kind === 'elf' ? 'Elf Skin' : sk.kind === 'cloak' ? 'Cloak Skin' : 'Mount Skin') + ' · ' + sk.rar.toUpperCase(), rar: sk.rar.toUpperCase(), stats: Rites.skinStatsOf(sk), note: `Exclusive to ${(Rites.skinRite(sk.id) || {}).name}. ${sk.kind === 'elf' ? 'Wear it in the Companion room (Elf).' : 'Ride it from Fashion → Mounts or the Companion room.'} Its stats count even when not worn.`, tier: Rites.skinTier(S, sk.id), max: Rites.skinTiers }
     : kind === 'pet' || kind === 'pearl' ? null
     : kind === 'wings' ? { art: riteWingArt(rite, ''), name: rite.wingName + ' Wings', type: 'Wings Skin · Legendary', rar: 'UR', stats: Rites.wingStats, note: `Exclusive to ${rite.name}: the grand prize of this rite, yours for sure by pull ${fmt(Rites.grandAt)}.`, tier: Rites.wingTier(S, rite.wings), max: Rites.wingTiers }
     : { art: riteAuraArt(rite.id, ''), name: Rites.auras[rite.id], type: 'Aura · Mythic', rar: 'MR', stats: Rites.auraStats, note: `Exclusive to ${rite.name}. The worn aura glows under your feet; every owned aura gives its stats.`, tier: Rites.auraTier(S, rite.id), max: Rites.auraTiers };
@@ -946,7 +954,7 @@ function riteResonate() {
 }
 
 // Rite skins (user photos of the reference's dragon gacha: UR elf skins and mount skins with Activation Stats); every rite has its own.
-function riteSkinArt(id, cls) { const k = Rites.skinOf(id); return k ? `<img class="${cls}" src="${artPath((k.kind === 'elf' ? 'comp-elf-' : 'mount-icon-') + id)}" alt="">` : ''; }
+function riteSkinArt(id, cls) { const k = Rites.skinOf(id); return k ? `<img class="${cls}" src="${artPath((k.kind === 'elf' ? 'comp-elf-' : k.kind === 'cloak' ? 'comp-icon-cloak-' : 'mount-icon-') + id)}" alt="">` : ''; }
 function riteSkinOdds(k) { const rite = Rites.skinRite(k.id), all = Rites.skinsOf(rite), sum = all.reduce((a, x) => a + x.w, 0); return (Rites.oddsOf(rite).skin || 0) * k.w / sum; }
 function riteSkins() {
   const rite = Rites.rite(Rites.period()), aura = Rites.auraTier(S, rite.id);

@@ -606,7 +606,7 @@ for(const m of vm.runInContext('mounts.slice(1).map(m=>m.id)',context))for(const
 vm.runInContext(`{
  S=defaults();S.gold=2000;const G=WonderGear,count=Object.fromEntries(Object.entries(G.companionSkins).map(([k,l])=>[k,l.length]));
 if(count.elf!==34||G.useCompanionSkin(S,'elf','hoardgold')||S.gold!==2000)throw Error('Star Rites elf sold');
- if(count.elf!==34||count.cloak!==20||count.back!==10||count.footprint!==10||count.tail!==10)throw Error('Companion catalog');
+ if(count.elf!==34||count.cloak!==25||count.back!==10||count.footprint!==10||count.tail!==10)throw Error('Companion catalog');
  if(wardrobeExtrasTag()!=='')throw Error('Fresh save wears an accessory');
  if(!G.useCompanionSkin(S,'cloak','moonveil')||S.gold!==2000)throw Error('First appearance is free');
  if(!G.useCompanionSkin(S,'cloak','royal')||S.gold!==1400||!G.useCompanionSkin(S,'cloak','royal')||S.gold!==1400)throw Error('Appearance bought once');
@@ -2184,5 +2184,13 @@ vm.runInContext(`{const s=defaults();s.companions={...(s.companions||{}),cloak:{
  if(CompUp.rarOf(WonderGear.companionSkins.cloak.find(x=>x.id==='phoenix'))!=='SSR')throw Error('phoenix cape is SSR');
  const p=CompUp.dungeonPay(s,'cloak',0,1,()=>.99);if(!p.items.capeRime||p.items.charmDust)throw Error('cloak dungeon pays mantlets');
  if(!valid(s))throw Error('save invalid with cloak feeds')}`,context);console.log('PASS Cloak feeds and morphing');
+vm.runInContext(`{const s=defaults();s.bag={...s.bag,cloakDream:2};const mr=WonderGear.companionSkins.cloak.find(x=>x.id==='dreamweave');
+ if(CompUp.rarOf(mr)!=='MR'||WonderGear.useCompanionSkin(s,'cloak','dreamweave'))throw Error('MR cloak is not sold for gold');
+ const p0=CompUp.slot(s,'cloak').pct;if(!CompUp.useSkinItem(s,'cloak',mr)||!CompUp.useSkinItem(s,'cloak',mr)||CompUp.useSkinItem(s,'cloak',mr))throw Error('MR item activates then stars, needs an item');
+ if(CompUp.stars(s,'cloak','dreamweave')!==2||CompUp.slot(s,'cloak').pct-p0!==30)throw Error('MR 2 stars = +30%');
+ const v=Rites.state?Rites.state(s,Date.now()):null;const k=Rites.skinOf('moonhalo');if(!k||k.kind!=='cloak'||!Rites.skinsBy.moon.includes(k))throw Error('moon rite cloak');
+ s.rites={...(s.rites||{}),sk:{moonhalo:3}};s.companionSkins=[...(s.companionSkins||[]),'cloak:moonhalo'];
+ if(CompUp.ritePct(s,'cloak')!==30||!WonderGear.ownsCompanionSkin(s,'cloak','moonhalo'))throw Error('UR cloak tiers give Cloak Stats');
+ if(!valid(s))throw Error('save invalid with UR / MR cloaks')}`,context);console.log('PASS UR and MR cloaks');
 vm.runInContext(`{const s=defaults(),v=CompUp.state(s),w=CompUp.worn(s,'mount');w[1]={u:++v.uid,k:'mount',i:1,t:5,q:2,e:60};const n={u:++v.uid,k:'mount',i:1,t:6,q:2,e:3};v.bag.push(n);
  if(!CompUp.equip(s,n.u)||w[1].e!==60||v.bag.find(p=>p.i===1).e!==3)throw Error('enhance level stays with the slot')}`,context);console.log('PASS Companion gear enhance moves with the slot');

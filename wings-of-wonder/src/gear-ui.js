@@ -1586,12 +1586,12 @@ function cityCompanion(){
  const look=registeredLook(),weapon=S.atelier?.weapon||((S.reinaFashion?.equipped&4)?12:13);
  let pick=pick0,strip='',body;
  if(companionMode==='Morphing'){
-  const rars=['SR','SSR','UR'].filter(x=>list.some(y=>cuRarOf(key,y)===x));
+  const rars=['SR','SSR','UR','MR'].filter(x=>list.some(y=>cuRarOf(key,y)===x));
   if(!rars.includes(cuRar))cuRar=cuRarOf(key,pick)||rars[0];
   if(cuRarOf(key,pick)!==cuRar)pick=list.find(y=>cuRarOf(key,y)===cuRar)||pick;
   const worn=companionWorn(key);
   const cards=list.filter(x=>cuRarOf(key,x)===cuRar).map(x=>{const own=companionOwns(key,x.id),st=x.rite?(Rites.skinOf?.(x.id)?Rites.skinTier(S,x.id):0):own?CompUp.stars(S,key,x.id):0;
-   return '<button class="comp-card r-'+cuRar.toLowerCase()+'" aria-pressed="'+(x.id===pick.id)+'" onclick="pickCompanion(\''+x.id+'\')"><i class="cu-rb">'+cuRar+'</i><img src="'+companionIcon(key,x.id)+'" alt="" loading="lazy"><span>'+esc(x.name)+'</span>'+(worn===x.id?'<em>In use</em>':own?'<em class="st">'+st+'★</em>':'<em class="price">'+(x.rite?'Star Rites':fmt(x.cost))+'</em>')+'</button>'}).join('');
+   return '<button class="comp-card r-'+cuRar.toLowerCase()+'" aria-pressed="'+(x.id===pick.id)+'" onclick="pickCompanion(\''+x.id+'\')"><i class="cu-rb">'+cuRar+'</i><img src="'+companionIcon(key,x.id)+'" alt="" loading="lazy"><span>'+esc(x.name)+'</span>'+(worn===x.id?'<em>In use</em>':own?'<em class="st">'+st+'★</em>':'<em class="price">'+(x.rite?'Star Rites':x.mr?'MR item':fmt(x.cost))+'</em>')+'</button>'}).join('');
   strip='<div class="cu-rars">'+rars.map(x=>'<button aria-pressed="'+(x===cuRar)+'" onclick="cuRar=\''+x+'\';companionPick[companionKey]=null;cityCompanion()">'+x+'</button>').join('')+'</div><div class="comp-cards" data-key="'+key+'">'+cards+'</div>';
   const m=cuMorphBody(key,pick);body={stats:m.stats,action:m.action};
  }else body=companionMode==='Tier-up'?cuTierBody(key):cuUpgradeBody(key);

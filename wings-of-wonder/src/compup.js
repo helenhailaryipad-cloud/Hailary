@@ -59,10 +59,12 @@ const CompUp = {
   // Cloak morphing (user photos of the reference's Cloak Morphing: SSR Pink Phantom ATK +731, HP +7,310, ELEM. ATK / DEF +366,
   // Cloak Stats +5% a star; SSR Cyberwatch ATK +2,500, HP +10K, ELEM. ATK +1,000, ELEM. DEF +500, +10% a star): elemental
   // stats instead of ARP / DEF, ours at 1/40 (gold SR = the Pink Phantom kind, gold SSR = the Cyberwatch kind).
-  rarsBy: { cloak: { SR: { atk: 18, hp: 183, ea: 9, ed: 9, pct: 5 }, SSR: { atk: 62, hp: 250, ea: 25, ed: 12, pct: 10 } } },
+  // MR (user photo of the reference's MR cloak "Dreams Come True": ATK +3,600, HP +36K, ELEM. ATK / DEF +1,800, Cloak Stats
+  // +15% a star): a copy item instead of gold (useSkinItem).
+  rarsBy: { cloak: { SR: { atk: 18, hp: 183, ea: 9, ed: 9, pct: 5 }, SSR: { atk: 62, hp: 250, ea: 25, ed: 12, pct: 10 }, MR: { atk: 90, hp: 900, ea: 45, ed: 45, pct: 15 } } },
   rarsOf(key) { return this.rarsBy[key] || this.rars; },
   starMax: 10,
-  rarOf(skin) { return skin.rite ? null : skin.cost >= 1000 ? 'SSR' : 'SR'; },   // Star Rites skins count through Rites
+  rarOf(skin) { return skin.mr ? 'MR' : skin.rite ? null : skin.cost >= 1000 ? 'SSR' : 'SR'; },   // Star Rites skins count through Rites
   ascendGold(skin, star) { return Math.max(500, skin.cost || 0) * 2 * star; },
   // Equip: six pieces a slot; quality Purple / Orange / Red; drops in the slot's Material Dungeon.
   pieces: {
@@ -165,8 +167,20 @@ const CompUp = {
     if (r.ea) o.elementalAttack = r.ea * stars; if (r.ed) o.elementalDefense = r.ed * stars;
     o.pct = r.pct * stars; return o;
   },
+  // MR looks: the first copy item activates the look ("key:id" in s.companionSkins), every further one lights a star.
+  useSkinItem(s, key, skin) {
+    if (!skin?.mr || !WonderGear.bagCount(s, skin.item)) return false;
+    const tag = key + ':' + skin.id;
+    if (!(s.companionSkins || []).includes(tag)) { WonderGear.bagTake(s, skin.item, 1); s.companionSkins = [...(s.companionSkins || []), tag]; return true; }
+    const st = this.stars(s, key, skin.id); if (st >= this.starMax) return false;
+    WonderGear.bagTake(s, skin.item, 1); this.state(s).st[key + ':' + skin.id] = st; return true;
+  },
+  ritePct(s, key) {   // Cloak Stats % of the Star Rites looks of this slot
+    if (typeof Rites === 'undefined' || !Rites.skinPct) return 0;
+    return Rites.allSkins.filter(k => k.kind === key).reduce((a, k) => a + (Rites.skinPct[k.kind + '-' + k.rar] || 0) * Rites.skinTier(s, k.id), 0);
+  },
   ascend(s, key, skin, owns) {
-    if (!owns || skin.rite) return false;
+    if (!owns || skin.rite || skin.mr) return false;
     const st = this.stars(s, key, skin.id), gold = this.ascendGold(skin, st);
     if (st >= this.starMax || (s.gold || 0) < gold) return false;
     s.gold -= gold; const v = this.state(s); v.st[key + ':' + skin.id] = st; return true;
@@ -355,7 +369,7 @@ const CompUp = {
     for (const [k, n] of Object.entries(this.tierGive)) add(k, n * (c.tier - 1));
     let pct = this.tierPct * (c.tier - 1);
     this.charmsOf(key).forEach((ch, i) => { const u = this.used(s, key, i); for (const [k, n] of Object.entries(ch.give)) add(k, n * u); pct += (ch.pct || 0) * u; });
-    pct += this.morphPct(s, key); if (this.privOn(s)) pct += this.privPct;
+    pct += this.morphPct(s, key) + this.ritePct(s, key); if (this.privOn(s)) pct += this.privPct;
     const own = { ...o }, mult = pct / 100;
     for (const k of Object.keys(o)) o[k] = +(o[k] * (1 + mult)).toFixed(1);
     for (const x of this.ownedSkins(s, key)) { const m = this.morphStats(this.rarOf(x), this.stars(s, key, x.id), key); for (const [k, n] of Object.entries(m)) if (k !== 'pct') add(k, n); }
@@ -484,6 +498,8 @@ function cuMorphBody(key, pick) {
     const sk = Rites.skinOf?.(pick.id), t = sk ? Rites.skinTier(S, pick.id) : 0, st = sk ? Rites.skinStatsOf(sk) : {};
     const pv = (k, n) => /Percent/.test(k) ? +n.toFixed(2) + '%' : cuNum(n);
     stats = Object.entries(st).map(([k, n]) => `<div><b>${(CU_LABEL[k] || k).replace(/ %$/, '')}</b><span>${pv(k, n * Math.max(1, t))}</span><em>${t < Rites.skinTiers ? '↑ ' + pv(k, n) : ''}</em></div>`).join('');
+    const rp = sk && Rites.skinPct?.[sk.kind + '-' + sk.rar];
+    if (rp) stats += `<div><b>${WonderGear.companionTypes[key].name} Stats</b><span>${rp * t}%</span><em>${t < Rites.skinTiers ? '↑ ' + rp + '%' : ''}</em></div>`;
     action = `<span class="cu-stars">${Array.from({ length: Rites.skinTiers }, (_, i) => `<i class="${i < t ? 'on' : ''}">★</i>`).join('')}</span><small>${rar} · ${esc(pick.rite)} exclusive</small>${owns ? companionUseButton(key, pick) : ''}<small>Stars come from more copies in Star Rites</small>${owns ? '' : `<button class="spirit-gold" onclick="go('rites')">Star Rites</button>`}`;
   } else {
     const s0 = owns ? CompUp.stars(S, key, pick.id) : 0, now = CompUp.morphStats(rar, s0, key), nx = CompUp.morphStats(rar, Math.min(CompUp.starMax, s0 + 1), key);
@@ -491,6 +507,11 @@ function cuMorphBody(key, pick) {
     const ks = Object.keys(CompUp.morphStats(rar, 1, key)).filter(k => k !== 'pct'), pick0 = o => Object.fromEntries(ks.map(k => [k, o[k] || 0]));
     stats = cuRows(pick0(now), s0 < CompUp.starMax ? pick0(nx) : null) + `<div><b>${label}</b><span>${now.pct || 0}%</span><em>${s0 < CompUp.starMax ? '↑ ' + CompUp.rarsOf(key)[rar].pct + '%' : ''}</em></div>`;
     const gold = CompUp.ascendGold(pick, s0);
+    if (pick.mr) {
+      const have = WonderGear.bagCount(S, pick.item), why = s0 >= CompUp.starMax ? 'All stars lit' : !have ? 'Need a ' + esc(pick.name) + ' item' : '';
+      action = `<span class="cu-stars">${Array.from({ length: CompUp.starMax }, (_, i) => `<i class="${i < s0 ? 'on' : ''}">★</i>`).join('')}</span>${owns ? companionUseButton(key, pick) : ''}<span class="cu-mritem">${bagIcon(pick.item)}<b>${have}/1</b></span><button class="spirit-gold" onclick="cuSkinItem()" ${why ? 'disabled' : ''}>${owns ? 'Ascend' : 'Activate'}</button><small>${why || 'Uses one ' + esc(pick.name)} · SVIP 6 Benefits, SVIP Shop</small>`;
+      return { stats, action, rar };
+    }
     action = `<span class="cu-stars">${Array.from({ length: CompUp.starMax }, (_, i) => `<i class="${i < s0 ? 'on' : ''}">★</i>`).join('')}</span>${companionUseButton(key, pick)}`
       + (owns ? `<button class="spirit-gold" onclick="cuAscend()" ${s0 >= CompUp.starMax || S.gold < gold ? 'disabled' : ''}>Ascend</button><small>${s0 >= CompUp.starMax ? 'All stars lit' : fmt(gold) + ' gold · one more copy'}</small>` : '');
   }
@@ -506,6 +527,7 @@ function companionUseButton(key, pick) {
 function cuRarOf(key, x) { return x.rite ? (Rites.skinOf?.(x.id)?.rar || 'ur').toUpperCase() : CompUp.rarOf(x); }
 function cuUpgrade(n) { if (CompUp.upgrade(S, companionKey, n)) { save(); toast('Lv. ' + CompUp.comp(S, companionKey).level); } cityCompanion(); }
 function cuTier() { const up = CompUp.tierUp(S, companionKey); save(); if (up) resultShow({ win: true, title: 'Tier Up!', kicker: WonderGear.companionTypes[companionKey].name, stars: 3, body: `<p>T${CompUp.comp(S, companionKey).tier} · ${WonderGear.companionTypes[companionKey].name} Stats +${CompUp.tierPct}%</p>`, buttons: [['Confirm', 'gold', '']] }); else toast('Tierstones added'); cityCompanion(); }
+function cuSkinItem() { const pick = companionPicked(companionKey); if (CompUp.useSkinItem(S, companionKey, pick)) { save(); resultShow({ title: CompUp.stars(S, companionKey, pick.id) > 1 ? 'Star Lit!' : 'Activated!', kicker: 'MR ' + WonderGear.companionTypes[companionKey].name, body: `<p>${esc(pick.name)} · ${CompUp.stars(S, companionKey, pick.id)}★</p>`, buttons: [['Confirm', 'gold', '']], win: true }); } cityCompanion(); }
 function cuAscend() { const pick = companionPicked(companionKey); if (CompUp.ascend(S, companionKey, pick, companionOwns(companionKey, pick.id))) { save(); toast(pick.name + ' ' + CompUp.stars(S, companionKey, pick.id) + '★'); } cityCompanion(); }
 function cuCharmCard(key, i) {
   const ch = CompUp.charmsOf(key)[i], why = CompUp.charmWhy(S, key, i), it = WonderGear.bagItemById[ch.id];
