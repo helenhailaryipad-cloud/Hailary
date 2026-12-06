@@ -999,6 +999,9 @@ that said "GodGacha" (a reference name) is now "Star Rites".
   (`riteInfo`) has the badge on the art, an "Activated CP" bar and the Activation Stats in green in two columns first, the notes
   after; no odds on the card or the skins list (odds only in Rates). Short altar (room < 760 px tall): each tier is one row
   (name | prizes | chest with the pulls left `.ra-left`) so the bubbles are bigger (CSS "Short altar").
+- Calm buttons (2026-12-06, user screenshot of the Secret Shop prices: "I don't like this font, the colour is very bright"): no
+  painted shiny plates in Star Rites: prices, Pull ×1 / ×10, Pull again and Confirm are soft light-gold / lilac pills with Arial
+  800 and brown / plum text (CSS "Star Rites buttons, calm look"); Exchange prices calmer; icons in "Rewards reached" small.
 - Title readable (2026-12-05, user: "hard to see"): solid gold with a dark plum outline, no gradient clip / filter (CSS
   "Star Rites title, readable").
 - Light look (2026-12-02, CSS "Star Rites, light look"): hall painting, prize bubbles and painted pull buttons kept; the tier
