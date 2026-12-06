@@ -17152,3 +17152,14 @@ html body[data-screen=cityCompanion] #stage #main .cu-room[data-mode="Tier-up"] 
 #modal.cu-fmodal .cu-fstrip img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
 #modal.cu-fmodal .cu-fstrip i{position:absolute;top:.2rem;left:.2rem;padding:0 .3rem;border-radius:6px;background:#6a4512;color:#fff;font:800 .62rem/1.4 Arial,sans-serif;font-style:normal}
 #modal.cu-fmodal .cu-fstrip span{font:700 .62rem/1.15 Arial,sans-serif;margin-top:.15rem}
+/* Creature alone (empty-saddle atlas) on the Tier-up stage and in Mount Preview; strip frames by tier band. */
+.cu-mart{display:block;background-repeat:no-repeat;background-size:400% 200%}
+html body[data-screen=cityCompanion] #stage #main .cu-room .comp-stage .cu-mart.cu-fbig{width:min(92%,62cqh*1.094);aspect-ratio:1024/936;justify-self:center;align-self:center;filter:drop-shadow(0 8px 10px #3a4a6a33)}
+#modal.cu-fmodal .cu-fstage .cu-mart{position:absolute;inset:4px;background-size:400% 200%}
+#modal.cu-fmodal .cu-fstage .cu-mart{width:auto;height:auto}
+#modal.cu-fmodal .cu-fstage .cu-mart{aspect-ratio:auto}
+#modal.cu-fmodal .cu-fstrip button.r-e{box-shadow:0 0 0 2px #a46ae8!important;background:linear-gradient(#f6efff,#e6d6fb)!important}
+#modal.cu-fmodal .cu-fstrip button.r-o{box-shadow:0 0 0 2px #f0a040!important;background:linear-gradient(#fff6e8,#ffe2b8)!important}
+#modal.cu-fmodal .cu-fstrip button.r-r{box-shadow:0 0 0 2px #e05050!important;background:linear-gradient(#fff0f0,#ffd2d2)!important}
+#modal.cu-fmodal .cu-fstrip button.on{outline:3px solid #ffcc3a;outline-offset:1px}
+#modal.cu-fmodal button.cu-fbtn.big:disabled span{color:#8a7a64!important}
