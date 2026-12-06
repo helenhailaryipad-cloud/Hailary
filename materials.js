@@ -20,7 +20,8 @@ const MatDun = {
     { id: 'beast', mat: 'petTreat', name: 'Beastfang Den', short: 'Beastfang', what: 'Pet', open: [55, 80, 110, 145], mats: [8, 12, 18, 26], extra: ['spiritEmber', [.2, .3, .45, .6]], art: 'd1', btn: ['Pets', "petOpen('Formation')"] },
     { id: 'relic', mat: 'relicDust', name: 'Relic Vault', short: 'Relic Vault', what: 'Relic', open: [60, 85, 115, 150], mats: [3, 5, 8, 12], extra: ['relicChest', [.05, .08, .12, .18]], art: 'relic-embercrown', btn: ['Relics', "relicsOpen('cityGameplay')"] },
     { id: 'soul', mat: 'sfEssence', name: 'Soulforge Hall', short: 'Soulforge', what: 'Soulforge', open: [65, 90, 120, 155], mats: [2, 3, 5, 8], extra: ['enchantScroll', [.2, .3, .45, .6]], art: 'soulforge-dawn', btn: ['Soulforge', "soulRoomOpen('up','cityGameplay')"] },
-    { id: 'holy', mat: 'hwEssence', name: 'Hallowed Grove', short: 'Hallowed', what: 'Hallowed Bow', open: [70, 95, 125, 160], mats: [2, 3, 5, 8], extra: ['hwSeraph', [.2, .3, .45, .6]], art: 'holyweapon-verdant', btn: ['Hallowed Bow', "holyRoomOpen('up','cityGameplay')"] }
+    { id: 'holy', mat: 'hwEssence', name: 'Hallowed Grove', short: 'Hallowed', what: 'Hallowed Bow', open: [70, 95, 125, 160], mats: [2, 3, 5, 8], extra: ['hwSeraph', [.2, .3, .45, .6]], art: 'holyweapon-verdant', btn: ['Hallowed Bow', "holyRoomOpen('up','cityGameplay')"] },
+    { id: 'aegis', mat: 'agEssence', name: 'Aegis Bastion', short: 'Aegis', what: 'Aegis', open: [75, 100, 130, 165], mats: [2, 3, 5, 8], extra: ['agDual', [.2, .3, .45, .6]], art: 'aegis-oak', btn: ['Aegis', "aegisRoomOpen('up','cityGameplay')"] }
   ],
   diffs: ['Hard', 'Elite', 'Nightmare', 'Hell'],
   free: 2, buyMax: 3, buyBase: 1, buyPrice: 30, // attempts a UTC day; extra attempts a day: 1 + SVIP perk `matBuy` (max 3); prisms each
@@ -55,6 +56,7 @@ const MatDun = {
     if (d.extra) { let n = 0; for (let k = 0; k < mul; k++) if (this.rng() < d.extra[1][diff]) n++; if (n) { g.bagAdd(s, d.extra[0], n); out.extra = { id: d.extra[0], n }; } }
     // Companion dungeons also pay charms, Tierstones and one companion gear piece a run (compup.js).
     if (typeof CompUp !== 'undefined' && CompUp.keys.includes(d.comp)) { const c = CompUp.dungeonPay(s, d.comp, diff, mul, this.rng); out.more = c.items; out.gear = c.gear; }
+    if (d.id === 'aegis' && typeof AegisRoom !== 'undefined') out.more = { ...(out.more || {}), ...AegisRoom.dungeonPay(s, diff, mul, this.rng) };
     if (d.id === 'holy' && typeof HolyRoom !== 'undefined') out.more = { ...(out.more || {}), ...HolyRoom.dungeonPay(s, diff, mul, this.rng) };
     if (d.id === 'soul' && typeof SoulRoom !== 'undefined') out.more = { ...(out.more || {}), ...SoulRoom.dungeonPay(s, diff, mul, this.rng) };
     if (d.id === 'wing' && typeof WingRoom !== 'undefined') out.more = { ...(out.more || {}), ...WingRoom.dungeonPay(s, diff, mul, this.rng) };
