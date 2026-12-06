@@ -1344,6 +1344,15 @@ Morphing). Level / tier stay in `S.companions[key]`, caps raised to `COMP_LV_MAX
   for every companion like its growth); row left of the charms, card `cuSkillCard`. Hide checkbox (not mount, `cuHide` ->
   `companions[key].hidden`: looks only). "Privilege Bonus 7%" ribbon (`cuPrivRibbon`): the Companion Privilege adds `privPct`
   7% to every companion's slot % ; Go Now opens the offer. Percent stats show as "x%" (`cuRows`).
+- Mount page (2026-12-06, 14 user photos of the reference's Mount Upgrade / Tier-up / Mount Preview): the Mount has its own
+  three feeds instead of the charms (`CompUp.charmsBy.mount`, `charmsOf(key)`; same slots in `ch[key]`): Windbell Fruit HP +60,
+  Duskglow Fruit DEF +3 (2 a level), Drakeblood Fruit HP +240 DEF +12 Mount Stats +1% (2 a tier); bag items `fruitWind/fruitDusk/
+  fruitDrake` (icons `forge-<id>`, image model); the Mount Material Dungeon pays them (`dungeonPay` uses `charmsOf`). Tier forms
+  (`CompUp.forms.mount`: T1 Silver Tabby, T2 Frost Wolf, T3 Honey Bear, T4 Bamboo Panda, T5 Emerald Stag, T6 Sunfire Lion, T7
+  Thunder Tiger, T8 Azure Drake, T9 Golden Gryphon, T10 Starlight Kirin, T12 Midnight Steed, T15 Rainbow Phoenix): a tier reached
+  owns that mount for free (`formOwned` read by `ownsMount`). Tier-up page: the stage shows the form (title "T5 Emerald Stag",
+  ‹ › `cuFormGo`, locked forms dimmed "opens at T6"), Preview (`cuFormPreview`: light pop-up, big picture, Stat Bonus, form strip
+  with T chips) and Transform (`cuTransform` = ride it, `S.mountPick`). CSS "Mount tier forms". Placeholders.
 - Bonus through `CompUp.bonus` in `stats()` (everything but the plain growth, which `bonuses()` already gives). Optional save
   `S.compup {x, tp, ch, st, eq, bag, uid}` (`CompUp.valid`). Icons (image model) `forge-compStone/charmDust/charmMist/charmSun/
   compDust`; chat preview: `compup-*`, `forge-comp*`, `forge-charm*` in `STORE`. Not built: the reference's elf skills, Advance /

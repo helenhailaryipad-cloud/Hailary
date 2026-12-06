@@ -2162,7 +2162,7 @@ console.log('PASS: QA sweep: a stored save loads (no TDZ in valid), courier mail
  assert.equal(r.charm,22,'charm limit 2 a level');assert.equal(r.lim,22);
  assert.match(r.tierWhy,/Lv\. 20/);assert.equal(r.t1,1);assert.equal(r.tier,2);
  assert.ok(r.asc&&r.star===2,'ascend');assert.equal(r.bag,3);assert.equal(r.syn,1,'three Purple make an Orange');assert.ok(r.fast>=1);
- assert.ok(r.after>0&&r.valid,'stats and save valid');assert.equal(r.pay.compStone,2);assert.equal(r.pay.charmDust,8);assert.equal(r.gearN,2);assert.equal(r.bad,false);
+ assert.ok(r.after>0&&r.valid,'stats and save valid');assert.equal(r.pay.compStone,2);assert.equal(r.pay.fruitWind,8);assert.equal(r.gearN,2);assert.equal(r.bad,false);
  assert.match(r.advNo,/Gems/);assert.equal(r.adv,true);assert.equal(r.advT,2);assert.equal(r.advA,2);assert.equal(r.gems,0,'T1 to T2 takes 2 gems');
  assert.match(r.purWhy,/Only Red/);assert.ok(r.sub1&&r.sub2);assert.equal(r.subS,2);assert.equal(r.fire,0,'sublime 1 + 2 firestones');
  assert.equal(r.subSt,.8,'sublime 2 = ATK % +0.8');assert.equal(r.subValid,true);assert.equal(r.smGems,4,'smelt returns 2 + gems spent');assert.equal(r.smFire,3,'smelt returns firestones');
@@ -2170,3 +2170,9 @@ console.log('PASS: QA sweep: a stored save loads (no TDZ in valid), courier mail
  assert.equal(r.purple,1,'privilege: Orange or better');assert.equal(r.pk,'2');assert.match(r.pk2,/Sold out/);assert.match(r.pkEur,/not connected/);assert.equal(r.sc,12);assert.ok(r.offValid);assert.equal(r.sk,'1,0,1,10,40,0','skill levels');assert.ok(r.skAtk,'skills add ATK %');
 }
 console.log('PASS: Companion growth: levels, charms, tierstones, morph stars, gear, advance, sublime, offers, skills, dungeon drops.');
+vm.runInContext(`{const s=defaults();s.companions={...(s.companions||{}),mount:{...WonderGear.companionState(s,'mount'),level:50,tier:5}};s.bag={...s.bag,fruitWind:5,fruitDrake:2};
+ if(CompUp.charmsOf('mount')[0].id!=='fruitWind'||CompUp.charmsOf('elf')[0].id!=='charmDust')throw Error('mount fruits');
+ const h0=CompUp.slot(s,'mount').stats.health||0;if(CompUp.useCharm(s,'mount',0,5)!==5||(CompUp.slot(s,'mount').stats.health||0)<=h0)throw Error('fruit HP');
+ if(!CompUp.formOwned(s,'emerald-stag')||CompUp.formOwned(s,'sunfire-lion')||CompUp.formAt('mount',5)!==4)throw Error('tier forms');
+ const p=CompUp.dungeonPay(s,'mount',0,1,()=>.99);if(!p.items.fruitWind||p.items.charmDust)throw Error('mount dungeon pays fruits');
+ if(!valid(s))throw Error('save invalid with mount fruits')}`,context);console.log('PASS Mount fruits and tier forms');

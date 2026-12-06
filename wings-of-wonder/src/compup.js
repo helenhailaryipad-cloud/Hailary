@@ -19,6 +19,22 @@ const CompUp = {
     { id: 'charmMist', name: 'Mistveil Charm', give: { health: 50 }, limit: (lv, t) => 2 * lv, why: 'level' },
     { id: 'charmSun', name: 'Sunblessed Charm', give: { attack: 20, health: 200 }, pct: 1, limit: (lv, t) => 2 * t, why: 'tier' }
   ],
+  // A companion with its own three feeds (user photos of the reference's Mount page: three fruits with "In use n/limit").
+  // Same three slots as the charms (counts stay in ch[key][i]); the Mount dungeon pays these instead of charms.
+  charmsBy: {
+    mount: [
+      { id: 'fruitWind', name: 'Windbell Fruit', give: { health: 60 }, limit: (lv, t) => 2 * lv, why: 'level' },
+      { id: 'fruitDusk', name: 'Duskglow Fruit', give: { defense: 3 }, limit: (lv, t) => 2 * lv, why: 'level' },
+      { id: 'fruitDrake', name: 'Drakeblood Fruit', give: { health: 240, defense: 12 }, pct: 1, limit: (lv, t) => 2 * t, why: 'tier' }
+    ]
+  },
+  charmsOf(key) { return this.charmsBy[key] || this.charms; },
+  // Tier forms (user photos of the reference's Mount Tier-up: every tier has its own creature, Preview + Transform): a tier
+  // reached unlocks that mount for good (ownsMount in app.js reads formOwned). [tier, mount id] in order.
+  forms: { mount: [[1, 'silver-tabby'], [2, 'frost-wolf'], [3, 'honey-bear'], [4, 'bamboo-panda'], [5, 'emerald-stag'], [6, 'sunfire-lion'], [7, 'thunder-tiger'], [8, 'azure-drake'], [9, 'golden-gryphon'], [10, 'star-kirin'], [12, 'midnight-steed'], [15, 'rainbow-phoenix']] },
+  formsOf(key) { return this.forms[key] || []; },
+  formAt(key, tier) { const f = this.formsOf(key); let i = 0; f.forEach((x, k) => { if (x[0] <= tier) i = k; }); return i; },
+  formOwned(s, id) { const f = this.forms.mount.find(x => x[1] === id); return !!f && this.comp(s, 'mount').tier >= f[0]; },
   // Morphing: every owned appearance gives stats; stars 1-10 (1 = owned), each star the same again.
   rars: { SR: { atk: 15, hp: 150, def: 8, pct: 1 }, SSR: { atk: 30, hp: 300, def: 15, pct: 2 } },
   starMax: 10,
@@ -96,18 +112,18 @@ const CompUp = {
     v.tp[key] = 0; c.tier++; this.put(s, key, c); return 1;
   },
   // ---- Charms
-  charm(id) { return this.charms.find(c => c.id === id); },
+  charm(id) { return [...this.charms, ...Object.values(this.charmsBy).flat()].find(c => c.id === id); },
   used(s, key, i) { return s.compup?.ch?.[key]?.[i] || 0; },
-  limit(s, key, i) { const c = this.comp(s, key); return this.charms[i].limit(c.level, c.tier); },
+  limit(s, key, i) { const c = this.comp(s, key); return this.charmsOf(key)[i].limit(c.level, c.tier); },
   charmWhy(s, key, i) {
-    if (this.used(s, key, i) >= this.limit(s, key, i)) return 'Limit reached: raise the ' + this.charms[i].why;
-    if (!WonderGear.bagCount(s, this.charms[i].id)) return 'No ' + this.charms[i].name;
+    if (this.used(s, key, i) >= this.limit(s, key, i)) return 'Limit reached: raise the ' + this.charmsOf(key)[i].why;
+    if (!WonderGear.bagCount(s, this.charmsOf(key)[i].id)) return 'No ' + this.charmsOf(key)[i].name;
     return '';
   },
   useCharm(s, key, i, n = 1) {
     if (this.charmWhy(s, key, i)) return 0;
-    const v = this.state(s), k = Math.min(n, WonderGear.bagCount(s, this.charms[i].id), this.limit(s, key, i) - this.used(s, key, i));
-    WonderGear.bagTake(s, this.charms[i].id, k); (v.ch[key] ??= [0, 0, 0])[i] += k; return k;
+    const v = this.state(s), k = Math.min(n, WonderGear.bagCount(s, this.charmsOf(key)[i].id), this.limit(s, key, i) - this.used(s, key, i));
+    WonderGear.bagTake(s, this.charmsOf(key)[i].id, k); (v.ch[key] ??= [0, 0, 0])[i] += k; return k;
   },
   // ---- Morphing (appearances bought with gold or free; Star Rites ones are counted in Rites.bonus)
   skins(s, key, list) {   // list: [{id, cost, rite}] (the UI passes companionChoices(key); bonus() builds its own)
@@ -219,9 +235,9 @@ const CompUp = {
   // Material Dungeon of a companion slot: charms, a Tierstone chance, a Sunblessed Charm chance and one gear piece a run.
   dungeonPay(s, key, diff, mul, rng = this.rng) {
     const items = {}, add = (id, n) => { if (n) { WonderGear.bagAdd(s, id, n); items[id] = (items[id] || 0) + n; } };
-    add('charmDust', this.dungeon.charms[diff] * mul); add('charmMist', this.dungeon.charms[diff] * mul);
+    const cs = this.charmsOf(key); add(cs[0].id, this.dungeon.charms[diff] * mul); add(cs[1].id, this.dungeon.charms[diff] * mul);
     let st = 0, sun = 0, gem = 0, fire = 0; for (let k = 0; k < mul; k++) { if (rng() < this.dungeon.stone[diff]) st++; if (rng() < this.dungeon.sun[diff]) sun++; if (rng() < this.dungeon.gem[diff]) gem++; if (rng() < this.dungeon.fire[diff]) fire++; }
-    add('compStone', st); add('charmSun', sun); add('compGearStone', gem); add('compFire', fire);
+    add('compStone', st); add(cs[2].id, sun); add('compGearStone', gem); add('compFire', fire);
     const gear = []; for (let k = 0; k < mul; k++) gear.push(this.dropGear(s, key, diff, rng));
     return { items, gear };
   },
@@ -285,7 +301,7 @@ const CompUp = {
     const add = (k, n) => { if (n) o[k] = (o[k] || 0) + n; };
     for (const [k, n] of Object.entries(t.growth)) add(k, n * pts);
     let pct = this.tierPct * (c.tier - 1);
-    this.charms.forEach((ch, i) => { const u = this.used(s, key, i); for (const [k, n] of Object.entries(ch.give)) add(k, n * u); pct += (ch.pct || 0) * u; });
+    this.charmsOf(key).forEach((ch, i) => { const u = this.used(s, key, i); for (const [k, n] of Object.entries(ch.give)) add(k, n * u); pct += (ch.pct || 0) * u; });
     pct += this.morphPct(s, key); if (this.privOn(s)) pct += this.privPct;
     const own = { ...o }, mult = pct / 100;
     for (const k of Object.keys(o)) o[k] = +(o[k] * (1 + mult)).toFixed(1);
@@ -311,7 +327,7 @@ const CompUp = {
   },
   due(s, key) {
     const keys = key ? [key] : this.keys;
-    return keys.some(k => !this.upgradeWhy(s, k) && WonderGear.bagCount(s, WonderGear.companionMat[k]) > 0 || !this.tierWhy(s, k) || this.charms.some((_, i) => !this.charmWhy(s, k, i)));
+    return keys.some(k => !this.upgradeWhy(s, k) && WonderGear.bagCount(s, WonderGear.companionMat[k]) > 0 || !this.tierWhy(s, k) || this.charmsOf(k).some((_, i) => !this.charmWhy(s, k, i)));
   },
   valid(v) {
     if (v === undefined) return true;
@@ -342,12 +358,41 @@ function cuRows(now, next) {
   return keys.map(k => { const d = next ? +((next[k] || 0) - (now[k] || 0)).toFixed(pc(k) ? 2 : 1) : 0; return `<div><b>${(CU_LABEL[k] || k).replace(/ %$/, '')}</b><span>${v(k, now[k] || 0)}</span><em>${d > 0 ? '↑ ' + v(k, d) : ''}</em></div>`; }).join('');
 }
 // Stats of the slot now and after one more level / tier (for the ↑ column).
+// Mount tier forms on the Tier-up page (user photos): browse with ‹ ›, Preview lists every form, Transform rides one reached.
+let cuForm = null;
+function cuFormView(tier) {
+  const f = CompUp.formsOf('mount'); if (cuForm == null || cuForm >= f.length) cuForm = CompUp.formAt('mount', tier);
+  const [t, id] = f[cuForm], m = mounts.find(x => x.id === id) || mounts[0], open = tier >= t, rid = chosenMount().id === id;
+  return { title: `T${t} ${esc(m.name)}${open ? '' : ' <small class="cu-flock">🔒 opens at T' + t + '</small>'}`,
+    stage: `<img class="comp-figure${open ? '' : ' cu-fdim'}" src="${mountedLookPath(id)}" alt="${esc(m.name)}">`
+      + (cuForm > 0 ? `<button class="cu-farrow l" onclick="cuFormGo(-1)" aria-label="Previous form">${denPlain}‹</button>` : '')
+      + (cuForm < f.length - 1 ? `<button class="cu-farrow r" onclick="cuFormGo(1)" aria-label="Next form">${denPlain}›</button>` : '')
+      + `<button class="cu-fbtn prev" onclick="cuFormPreview()">${denPlain}🔍<span>Preview</span></button>`
+      + `<button class="cu-fbtn tf ${rid ? 'on' : ''}" ${open && !rid ? `onclick="cuTransform('${id}')"` : 'disabled'}>${denPlain}✦<span>${rid ? 'Riding' : open ? 'Transform' : 'T' + t}</span></button>` };
+}
+function cuFormGo(d) { cuForm = Math.max(0, Math.min(CompUp.formsOf('mount').length - 1, (cuForm ?? 0) + d)); cityCompanion(); }
+function cuTransform(id) {
+  if (!ownsMount(id)) return toast('Reach its tier first');
+  S.mountPick = id; save(); toast((mounts.find(x => x.id === id) || {}).name + ' · now your mount');
+  if (document.querySelector('#modal')?.open) cuFormPreview(); cityCompanion();
+}
+function cuFormPreview(i = cuForm ?? 0) {
+  cuForm = i; const f = CompUp.formsOf('mount'), tier = CompUp.comp(S, 'mount').tier, [t, id] = f[i], m = mounts.find(x => x.id === id) || mounts[0], open = tier >= t, rid = chosenMount().id === id;
+  const st = CompUp.slot(S, 'mount');
+  popup(`<div class="cu-fpop"><h3>Mount Preview</h3><p class="cu-ftitle">T${t} ${esc(m.name)}</p>
+   <div class="cu-fstage"><img class="${open ? '' : 'cu-fdim'}" src="${mountedLookPath(id)}" alt="${esc(m.name)}">${open ? '' : `<span class="cu-flock">🔒 Reach T${t} to unlock</span>`}</div>
+   <div class="cu-fstat"><b>Stat Bonus</b>${cuRows(Object.fromEntries(['attack', 'health', 'penetration', 'defense'].map(k => [k, st.stats[k] || 0])))}<div><b>Mount Stats</b><span>${cuNum(st.pct)}%</span></div></div>
+   <button class="cu-fbtn tf big ${rid ? 'on' : ''}" ${open && !rid ? `onclick="cuTransform('${id}')"` : 'disabled'}>${denPlain}✦<span>${rid ? 'Riding' : open ? 'Transform' : 'Opens at T' + t}</span></button>
+   <div class="cu-fstrip">${f.map(([ft, fid], k) => { const mm = mounts.find(x => x.id === fid) || mounts[0]; return `<button class="${k === i ? 'on' : ''} ${tier >= ft ? '' : 'lock'}" onclick="cuFormPreview(${k})">${denPlain}<img src="${artPath(mm.icon)}" alt=""><i>T${ft}</i><span>${esc(mm.name)}</span></button>`; }).join('')}</div></div>`);
+  document.querySelector('#modal')?.classList.add('bw-pop', 'cu-pop', 'cu-fmodal');
+  setTimeout(() => { const r = document.querySelector('.cu-fstrip'), b = r?.querySelector('.on'); if (r && b) r.scrollLeft = b.offsetLeft - r.clientWidth / 2 + b.offsetWidth / 2; }, 30);
+}
 function cuPreview(key, f) { const t = JSON.parse(JSON.stringify(S)); f(t); return CompUp.slot(t, key); }
 function cuUpgradeBody(key) {
   const c = CompUp.comp(S, key), v = CompUp.state(S), mat = WonderGear.companionMat[key], have = WonderGear.bagCount(S, mat), need = CompUp.need(c.level), x = v.x[key] || 0;
   const now = CompUp.slot(S, key), nx = c.level < CompUp.lvMax ? cuPreview(key, t => { t.companions = { ...(t.companions || {}), [key]: { ...CompUp.comp(t, key), level: c.level + 1 } }; }) : null;
   const why = CompUp.upgradeWhy(S, key), gold = !have && c.level < CompUp.goldUnder;
-  const charms = CompUp.charms.map((ch, i) => `<button class="cu-charm" onclick="cuCharmCard('${key}',${i})">${denPlain}${bagIcon(ch.id)}<b>${fmt(CompUp.used(S, key, i))}/${fmt(CompUp.limit(S, key, i))}</b>${!CompUp.charmWhy(S, key, i) ? '<i class="cu-dot"></i>' : ''}</button>`).join('');
+  const charms = CompUp.charmsOf(key).map((ch, i) => `<button class="cu-charm" onclick="cuCharmCard('${key}',${i})">${denPlain}${bagIcon(ch.id)}<b>${fmt(CompUp.used(S, key, i))}/${fmt(CompUp.limit(S, key, i))}</b>${!CompUp.charmWhy(S, key, i) ? '<i class="cu-dot"></i>' : ''}</button>`).join('');
   const skills = CompUp.skills[key].map((sk, i) => { const n = CompUp.skillLv(c.level, i); return `<button class="cu-skill${n ? '' : ' off'}" onclick="cuSkillCard('${key}',${i})" aria-label="${esc(sk[0])}">${denPlain}${cuSkillArt(key, i)}${n ? `<b>Lv.${n}</b>` : `<b>Lv.${CompUp.skillAt[i]}</b>`}</button>`; }).join('');
   return { strip: `<div class="cu-charms cu-skillrow"><div class="cu-sks">${skills}</div><div class="cu-chs">${charms}</div></div>`,
     stats: cuRows(now.stats, nx && nx.stats) + `<div><b>${WonderGear.companionTypes[key].name} Stats</b><span>${cuNum(now.pct)}%</span><em></em></div>`,
@@ -395,14 +440,14 @@ function cuUpgrade(n) { if (CompUp.upgrade(S, companionKey, n)) { save(); toast(
 function cuTier() { const up = CompUp.tierUp(S, companionKey); save(); if (up) resultShow({ win: true, title: 'Tier Up!', kicker: WonderGear.companionTypes[companionKey].name, stars: 3, body: `<p>T${CompUp.comp(S, companionKey).tier} · ${WonderGear.companionTypes[companionKey].name} Stats +${CompUp.tierPct}%</p>`, buttons: [['Confirm', 'gold', '']] }); else toast('Tierstones added'); cityCompanion(); }
 function cuAscend() { const pick = companionPicked(companionKey); if (CompUp.ascend(S, companionKey, pick, companionOwns(companionKey, pick.id))) { save(); toast(pick.name + ' ' + CompUp.stars(S, companionKey, pick.id) + '★'); } cityCompanion(); }
 function cuCharmCard(key, i) {
-  const ch = CompUp.charms[i], why = CompUp.charmWhy(S, key, i), it = WonderGear.bagItemById[ch.id];
+  const ch = CompUp.charmsOf(key)[i], why = CompUp.charmWhy(S, key, i), it = WonderGear.bagItemById[ch.id];
   const eff = Object.entries(ch.give).map(([k, n]) => (CU_LABEL[k] || k) + ' +' + n).join(', ') + (ch.pct ? ', ' + WonderGear.companionTypes[key].name + ' Stats +' + ch.pct + '%' : '');
   popup(`<div class="den-item cu-card"><div class="den-item-head">${bagIcon(ch.id)}<div><strong>${esc(ch.name)}</strong><small>In use ${fmt(CompUp.used(S, key, i))}/${fmt(CompUp.limit(S, key, i))} · you have ${fmt(WonderGear.bagCount(S, ch.id))}</small></div></div>
-    <h4>Item Description</h4><p>Each charm used on your ${esc(WonderGear.companionTypes[key].name)} gives <b class="cu-g2">${eff}</b> for good.</p><p>The limit grows with the ${ch.why} (${ch.why === 'level' ? '2 a level' : '2 a tier'}).${it ? ' ' + esc(it.text.split('.').slice(-2).join('.')) : ''}</p>
+    <h4>Item Description</h4><p>Each ${key === 'mount' ? 'fruit fed to' : 'charm used on'} your ${esc(WonderGear.companionTypes[key].name)} gives <b class="cu-g2">${eff}</b> for good.</p><p>The limit grows with the ${ch.why} (${ch.why === 'level' ? '2 a level' : '2 a tier'}).${it ? ' ' + esc(it.text.split('.').slice(-2).join('.')) : ''}</p>
     ${why ? `<p class="cu-red">${why}</p>` : ''}<div class="den-item-buy"><button class="spirit-gold" onclick="cuCharmUse('${key}',${i},1)" ${why ? 'disabled' : ''}>${denPlain}Use 1</button><button class="spirit-gold" onclick="cuCharmUse('${key}',${i},10)" ${why ? 'disabled' : ''}>${denPlain}Use 10</button><button class="spirit-gold" onclick="cuCharmUse('${key}',${i},1e6)" ${why ? 'disabled' : ''}>${denPlain}Use all</button></div></div>`);
   document.querySelector('#modal')?.classList.add('bw-pop', 'cu-pop');
 }
-function cuCharmUse(key, i, n) { const k = CompUp.useCharm(S, key, i, n); if (k) { save(); toast(CompUp.charms[i].name + ' ×' + k); } cityCompanion(); cuCharmCard(key, i); }
+function cuCharmUse(key, i, n) { const k = CompUp.useCharm(S, key, i, n); if (k) { save(); toast(CompUp.charmsOf(key)[i].name + ' ×' + k); } cityCompanion(); cuCharmCard(key, i); }
 
 // ---- Equip page (replaces the stage, cards and panel of the room)
 function cuEquipView(key) {

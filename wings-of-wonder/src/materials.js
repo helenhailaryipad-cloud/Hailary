@@ -130,7 +130,7 @@ function matDunRoom(tabs) {
   const tile = (icon, n, name) => `<span class="md-loot" title="${esc(name)}">${icon}<b>${fmt(n)}</b></span>`;
   const loot = tile(bagIcon(d.mat), l.mat, WonderGear.bagItemById[d.mat].name) + tile(uiIcon('gold'), l.gold, 'Gold') + tile(bagIcon('exp1'), l.exp1, 'Dew of Wisdom')
     + (d.extra ? `<span class="md-loot" title="${esc(WonderGear.bagItemById[d.extra[0]].name)}: ${Math.round(d.extra[1][matDiff] * 100)}% a run">${bagIcon(d.extra[0])}<b>${Math.round(d.extra[1][matDiff] * 100)}%</b></span>` : '')
-    + (typeof CompUp !== 'undefined' && CompUp.keys.includes(d.comp) ? tile(bagIcon('charmDust'), CompUp.dungeon.charms[matDiff], 'Stardust Charm') + tile(bagIcon('charmMist'), CompUp.dungeon.charms[matDiff], 'Mistveil Charm')
+    + (typeof CompUp !== 'undefined' && CompUp.keys.includes(d.comp) ? CompUp.charmsOf(d.comp).slice(0, 2).map(c => tile(bagIcon(c.id), CompUp.dungeon.charms[matDiff], c.name)).join('')
       + `<span class="md-loot" title="Spirit Tierstone: ${Math.round(CompUp.dungeon.stone[matDiff] * 100)}% a run">${bagIcon('compStone')}<b>${Math.round(CompUp.dungeon.stone[matDiff] * 100)}%</b></span>` + `<span class="md-loot" title="One companion gear piece a run">${cuGearArt(d.comp, 0)}<b>×1</b></span>` : '');
   const strip = MatDun.list.map(x => `<button class="${x.id === d.id ? 'on' : ''}" onclick="matPick='${x.id}';matDiff=0;cityGameplay()">${denPlain}${x.short || x.name.replace(' Dungeon', '')}${MatDun.left(S, x.id) > 0 && x.open[0] <= lv ? '<em></em>' : ''}</button>`).join('') + `<button onclick="matPick='realms';cityGameplay()">${denPlain}Realms</button>`;
   return `<div class="md-room">
