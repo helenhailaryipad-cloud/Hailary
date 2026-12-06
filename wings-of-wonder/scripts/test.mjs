@@ -606,7 +606,7 @@ for(const m of vm.runInContext('mounts.slice(1).map(m=>m.id)',context))for(const
 vm.runInContext(`{
  S=defaults();S.gold=2000;const G=WonderGear,count=Object.fromEntries(Object.entries(G.companionSkins).map(([k,l])=>[k,l.length]));
 if(count.elf!==34||G.useCompanionSkin(S,'elf','hoardgold')||S.gold!==2000)throw Error('Star Rites elf sold');
- if(count.elf!==34||count.cloak!==25||count.back!==10||count.footprint!==10||count.tail!==10)throw Error('Companion catalog');
+ if(count.elf!==34||count.cloak!==25||count.back!==12||count.footprint!==10||count.tail!==10)throw Error('Companion catalog');
  if(wardrobeExtrasTag()!=='')throw Error('Fresh save wears an accessory');
  if(!G.useCompanionSkin(S,'cloak','moonveil')||S.gold!==2000)throw Error('First appearance is free');
  if(!G.useCompanionSkin(S,'cloak','royal')||S.gold!==1400||!G.useCompanionSkin(S,'cloak','royal')||S.gold!==1400)throw Error('Appearance bought once');
@@ -2192,5 +2192,16 @@ vm.runInContext(`{const s=defaults();s.bag={...s.bag,cloakDream:2};const mr=Wond
  s.rites={...(s.rites||{}),sk:{moonhalo:3}};s.companionSkins=[...(s.companionSkins||[]),'cloak:moonhalo'];
  if(CompUp.ritePct(s,'cloak')!==30||!WonderGear.ownsCompanionSkin(s,'cloak','moonhalo'))throw Error('UR cloak tiers give Cloak Stats');
  if(!valid(s))throw Error('save invalid with UR / MR cloaks')}`,context);console.log('PASS UR and MR cloaks');
+vm.runInContext(`{const s=defaults();s.bag={...s.bag,matBack:1,backEssFine:1};
+ const sk=WonderGear.companionSkins.back.find(x=>x.id==='satchel')||WonderGear.companionSkins.back[0];if(!WonderGear.ownsCompanionSkin(s,'back',sk.id))throw Error('free back look owned');
+ const r=CompUp.rarOf(sk),need=CompUp.backNeed(r,0);if(CompUp.backUp(s,sk)!==1||WonderGear.bagCount(s,'backEssFine')!==1)throw Error('back tier-up spends Basic first');
+ if(CompUp.backTier(s,sk.id)!==1||CompUp.backPts(s,sk.id)!==20-need)throw Error('overflow points stay on the bar');
+ CompUp.backUp(s,sk);while(CompUp.backUp(s,sk));if(CompUp.backWhy(s,sk)!=='No Back Accessory essence')throw Error('needs essence');
+ const st=CompUp.backStats(s);if(!(st.attack>0)||!(st.health>0))throw Error('back tier and skill stats');
+ const mr=WonderGear.companionSkins.back.find(x=>x.id==='sunwatch');if(CompUp.rarOf(mr)!=='MR'||WonderGear.useCompanionSkin(s,'back','sunwatch'))throw Error('MR back not for gold');
+ s.bag.backSunwatch=1;if(!CompUp.useSkinItem(s,'back',mr)||!WonderGear.ownsCompanionSkin(s,'back','sunwatch'))throw Error('MR back item activates');
+ {const b=CompUp.backStats(s);if(!((b.attack||0)+(b.health||0)+(b.penetration||0)>(st.attack||0)+(st.health||0)+(st.penetration||0)))throw Error('MR back skill counts')}
+ if(!Patron.shop.some(x=>x.item==='backRose'||(x.give&&x.give.backRose)))throw Error('SVIP shop sells Rosethorn');
+ if(!valid(s))throw Error('save invalid with back tiers')}`,context);console.log('PASS Back Accessory tiers');
 vm.runInContext(`{const s=defaults(),v=CompUp.state(s),w=CompUp.worn(s,'mount');w[1]={u:++v.uid,k:'mount',i:1,t:5,q:2,e:60};const n={u:++v.uid,k:'mount',i:1,t:6,q:2,e:3};v.bag.push(n);
  if(!CompUp.equip(s,n.u)||w[1].e!==60||v.bag.find(p=>p.i===1).e!==3)throw Error('enhance level stays with the slot')}`,context);console.log('PASS Companion gear enhance moves with the slot');

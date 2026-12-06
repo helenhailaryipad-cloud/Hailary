@@ -1398,6 +1398,16 @@ Morphing). Level / tier stay in `S.companions[key]`, caps raised to `COMP_LV_MAX
   90 / 900 / 45 / 45 / 15%): bag item `cloakDream` activates then stars it (`CompUp.useSkinItem`, `cuSkinItem`); SVIP 6 pack +1,
   SVIP Shop `ps9` 1,288 prisms (1 a week, SVIP 6). Art: paintings `companions/cloak-<id>.webp` + `icons/cloak-<id>.webp` (image
   model) -> `comp-cloak-<id>`, `comp-icon-cloak-<id>` (`behind_layer` for just those ids); `forge-cloakDream`. Morphing tabs SR / SSR / UR / MR.
+- Back Accessory page (2026-12-06, 8 user photos of the reference's Back Accessory: own tier per look, Basic / Fine / Advanced
+  essences, Exquisite / Ancestral tabs, MR Pharaoh's Afterglow, a Special Skill per look): modes Tier-up / Morphing / Equip
+  (`companionModes`). Every owned back look has its OWN tier T0-200 (`CompUp.back`, `backUp`: essences `matBack` 20 /
+  `backEssFine` 100 / `backEssAdv` 300 points, Basic spent first, overflow stays on the bar; need {SR 9, SSR 15, MR 38} x (t+1);
+  per tier `per` SR ATK .28 HP 5.5 ARP / DEF .1 ... MR 2.9 / 58 / 1.2) and a Special Skill (`back.skills` x `skillMul` SR 1 /
+  SSR 2 / MR 6, level = the look's stars; pop-up `cuBackSkills`, button "Special Skill" on the stage); all owned looks count
+  (`backStats` in `slot`). Morphing `rarsBy.back` SR ATK 8 HP 150 ARP / DEF 3, SSR 20 / 400 / 8, MR 212 / 4,250 / 88 a star (no %).
+  Tabs `cuBackGroup` Exquisite (SR / SSR) / Ancestral (MR) (`cuBackStrip`). Four SSR looks for 1,800 gold (`companionSkinSSR.back`).
+  MR Sunwatch Halo (`backSunwatch`, SVIP 7 pack + SVIP Shop ps10) and Rosethorn Reliquary (`backRose`, SVIP 8 + ps11), copy items
+  through `useSkinItem`. Dungeon pays Fine essence + an Advanced chance. Optional `S.compup.bt {id:tier}`, `bp {id:points}`.
 - Bonus through `CompUp.bonus` in `stats()` (everything but the plain growth, which `bonuses()` already gives). Optional save
   `S.compup {x, tp, ch, st, eq, bag, uid}` (`CompUp.valid`). Icons (image model) `forge-compStone/charmDust/charmMist/charmSun/
   compDust`; chat preview: `compup-*`, `forge-comp*`, `forge-charm*` in `STORE`. Not built: the reference's elf skills, Advance /
