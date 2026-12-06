@@ -2176,5 +2176,13 @@ vm.runInContext(`{const s=defaults();s.companions={...(s.companions||{}),mount:{
  if(!CompUp.formOwned(s,'frost-wolf')||CompUp.formOwned(s,'emerald-stag')||CompUp.formAt('mount',5)!==4)throw Error('tier forms');
  const p=CompUp.dungeonPay(s,'mount',0,1,()=>.99);if(!p.items.fruitWind||p.items.charmDust)throw Error('mount dungeon pays fruits');
  if(!valid(s))throw Error('save invalid with mount fruits')}`,context);console.log('PASS Mount fruits and tier forms');
+vm.runInContext(`{const s=defaults();s.companions={...(s.companions||{}),cloak:{...WonderGear.companionState(s,'cloak'),level:30,tier:3}};s.bag={...s.bag,capeRime:4,capeSeer:1};
+ if(CompUp.charmsOf('cloak')[2].id!=='capeSeer')throw Error('cloak feeds');
+ const before=CompUp.slot(s,'cloak');CompUp.useCharm(s,'cloak',0,4);CompUp.useCharm(s,'cloak',2,1);const after=CompUp.slot(s,'cloak');
+ if(!(after.stats.elementalAttack>before.stats.elementalAttack)||after.pct-before.pct!==2)throw Error('cloak feeds give elem atk and +2%');
+ const sr=CompUp.morphStats('SR',1,'cloak'),ssr=CompUp.morphStats('SSR',2,'cloak');if(sr.elementalAttack!==9||ssr.attack!==124||ssr.pct!==20||sr.penetration)throw Error('cloak morph stats');
+ if(CompUp.rarOf(WonderGear.companionSkins.cloak.find(x=>x.id==='phoenix'))!=='SSR')throw Error('phoenix cape is SSR');
+ const p=CompUp.dungeonPay(s,'cloak',0,1,()=>.99);if(!p.items.capeRime||p.items.charmDust)throw Error('cloak dungeon pays mantlets');
+ if(!valid(s))throw Error('save invalid with cloak feeds')}`,context);console.log('PASS Cloak feeds and morphing');
 vm.runInContext(`{const s=defaults(),v=CompUp.state(s),w=CompUp.worn(s,'mount');w[1]={u:++v.uid,k:'mount',i:1,t:5,q:2,e:60};const n={u:++v.uid,k:'mount',i:1,t:6,q:2,e:3};v.bag.push(n);
  if(!CompUp.equip(s,n.u)||w[1].e!==60||v.bag.find(p=>p.i===1).e!==3)throw Error('enhance level stays with the slot')}`,context);console.log('PASS Companion gear enhance moves with the slot');

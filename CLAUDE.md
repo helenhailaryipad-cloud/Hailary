@@ -1385,6 +1385,12 @@ Morphing). Level / tier stay in `S.companions[key]`, caps raised to `COMP_LV_MAX
   the SLOT: `CompUp.equip` gives the new piece the worn piece's level and the old piece the new one's (no loss, no copy; clamped to
   the quality cap); the "?" texts state the reference's rules; Sublime's row reads "<Companion> Gear +n%". Not built: a different
   Sublime item per slot, Bash Rate, the extra Phantom Sourcestone from T30.
+- Cloak page (2026-12-06, 8 user photos of the reference's Cloak Upgrade / Morphing): own three feeds `charmsBy.cloak` = Rimefrost
+  Mantlet ELEM. ATK +3, Tidewhisper Mantlet ELEM. DEF +3 (2 a level), Seer's Mantlet ELEM. ATK / DEF +6 + Cloak Stats +2% (2 a
+  tier) (bag items `capeRime/capeTide/capeSeer`, icons `forge-<id>`, Cloak Material Dungeon pays them); growth per point ATK 3, HP
+  120, ELEM. ATK / DEF 3 (reference 119 / 4,752 / 124 / 124 a level); Morphing `rarsBy.cloak` (`rarsOf`, `morphStats(rar,stars,key)`)
+  SR ATK 18, HP 183, ELEM. ATK / DEF 9, +5% a star (Pink Phantom kind), SSR ATK 62, HP 250, ELEM. ATK 25, ELEM. DEF 12, +10%
+  (Cyberwatch kind); six grand cloaks are SSR for 1,800 gold (`companionSkinSSR`). Not built: UR / MR cloaks (no cloak gacha art).
 - Bonus through `CompUp.bonus` in `stats()` (everything but the plain growth, which `bonuses()` already gives). Optional save
   `S.compup {x, tp, ch, st, eq, bag, uid}` (`CompUp.valid`). Icons (image model) `forge-compStone/charmDust/charmMist/charmSun/
   compDust`; chat preview: `compup-*`, `forge-comp*`, `forge-charm*` in `STORE`. Not built: the reference's elf skills, Advance /
