@@ -2564,6 +2564,12 @@ and the Material dungeons' "Number of purchases" window. Home Daily now opens sc
   Upgrade SVIP / Buy Now. Extra attempts a day = 1 + SVIP perk `matBuy` (SVIP 5-9 +1, SVIP 10 +2; `MatDun.maxBuy`).
 - Not built from the photos: the Super Dungeon / Super Chance tickets (Retrieve = Missed, Weekly Lucky Bags and Time
   Limited are built, below).
+- Auto Sweep, second look (2026-12-06, two more photos: "here too, every day"): each row shows EVERY drop of its best 3-star
+  difficulty (`MatDun.drops(id, diff)`: essence, the slot's feeds / emblems / elixirs, Tierstone / gem / firestone chances, SSR
+  copies, Dew; chances as "%", tap = item card, strip scrolls). Today's Ranking Rush dungeon is first with a "Rush today" tag.
+  Super Dungeon Ticket (bag item `superTicket`, image model `forge-superTicket`): banner count + Use = one free ×`superMul` 2
+  sweep of every dungeon at its best 3-star difficulty, attempts stay (`MatDun.superPlan`, `superUse`); one a day from the
+  300 Activeness chest (the reference sells them). Super Chance tickets not built.
 - Banner `art-source/mustdo/banner.webp` (image model, Reina from `leaflight/master.png`) -> `mustdo-banner` by
   `scripts/build-mustdo-art.py`; chat preview packs `mustdo-*` into pack-realms.
 
