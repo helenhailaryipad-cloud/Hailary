@@ -17531,3 +17531,32 @@ body[data-screen=holyRoom] #stage{width:min(100%,86dvh)!important;max-width:none
 body[data-screen=holyRoom] #stage>:is(header,nav,footer),body[data-screen=holyRoom] .return-to-menu{display:none!important}
 body[data-screen=holyRoom] #stage>#main{inset:0!important;width:100%;height:100%;padding:0!important;display:block;overflow:hidden}
 .wg-rooms:has(>button:nth-child(3)) button{font-size:.92em}
+
+/* Aegis room (2026-12-06, src/aegis.js): Shield HP bar, Ranking Rush badge, Skill button, four-way room switch */
+body[data-screen=aegisRoom] #stage{width:min(100%,86dvh)!important;max-width:none!important}
+body[data-screen=aegisRoom] #stage>:is(header,nav,footer),body[data-screen=aegisRoom] .return-to-menu{display:none!important}
+body[data-screen=aegisRoom] #stage>#main{inset:0!important;width:100%;height:100%;padding:0!important;display:block;overflow:hidden}
+.wg-rooms:has(>button:nth-child(4)) button{font-size:.82em;padding-inline:.2em}
+#main .ag-room .ag-rush{position:absolute!important;top:min(13cqw,9cqh);left:min(2.4cqw,1.6cqh);right:auto;font-size:min(2.6cqw,1.9cqh);z-index:3;width:min(26cqw,19cqh);padding:.5em .4em .6em;border:2px solid #e9b949;border-radius:10px 10px 40% 40%/10px 10px 22% 22%;background:linear-gradient(#fff6dc,#ffe0d6);box-shadow:0 2px 8px rgba(120,60,20,.2);display:flex;flex-direction:column;align-items:center;gap:.15em;color:#7a2d1d;text-align:center;line-height:1.15}
+#main .ag-room .ag-rush *{color:inherit!important;text-shadow:none!important}
+#main .ag-room .ag-rush small{font:800 .68em Arial,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#b06a1a}
+#main .ag-room .ag-rush b{font:800 .82em Arial,sans-serif}
+#main .ag-room .ag-rush em{font:700 .7em Arial,sans-serif;font-style:normal;color:#a3402b}
+#main .ag-room .ag-skill{width:min(13cqw,9cqh);aspect-ratio:1;border-radius:50%;border:2px solid #e9b949;background:#fff8e6;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(60,80,120,.2)}
+#main .ag-room .ag-skill .wg-sk{width:62%;height:62%}
+#main .ag-room .ag-skill span{font:800 .7em Arial,sans-serif;color:#5b3a10!important;text-shadow:none!important}
+.ag-room .ag-bar{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:.3em}
+.ag-room .ag-bar .wg-bar{position:relative;height:1.3em}
+.ag-room .ag-bar .wg-bar s{background:linear-gradient(90deg,#69c2ff,#9be8ff)}
+.ag-room .ag-bar .wg-bar b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 .78em Arial,sans-serif;color:#123a5e}
+.ag-room .ag-bar p{margin:0;font:700 .74em/1.25 Arial,sans-serif;color:#3a5470}
+.ag-sklist{display:flex;flex-direction:column;gap:.4em;margin-top:.5em}
+#modal .ag-sklist .ag-skrow{display:flex;align-items:center;gap:.6em;padding:.35em .5em;border:1px solid #e8d7a8;border-radius:10px;background:#fffaf0;text-align:left;color:#3b2a12}
+#modal .ag-sklist .ag-skrow.off{opacity:.6}
+#modal .ag-sklist .ag-skrow .wg-sk{width:42px;height:42px;flex:none}
+#modal .ag-sklist .ag-skrow span{display:flex;flex-direction:column}
+#modal .ag-sklist .ag-skrow small{color:#7a6440}
+.ag-rlist{list-style:none;margin:.5em 0;padding:0;max-height:40vh;overflow:auto}
+.ag-rlist li{display:grid;grid-template-columns:2em 1fr auto;gap:.4em;padding:.25em .4em;border-bottom:1px solid #efe5cc;color:#3b2a12}
+.ag-rlist li.me{background:#fff0c4;font-weight:800}
+.ag-rlist li small{font-size:.75em;color:#8a7a5a}

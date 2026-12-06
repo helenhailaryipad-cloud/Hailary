@@ -2850,6 +2850,27 @@ way back between the three rooms). Own names, art and numbers; the reference's C
 - Art (image model): `art-source/holyweapon/` -> `holyweapon-<id>`, `holyweapon-skills`, `forge-hw*` by
   `scripts/build-holyweapon-art.py`; chat preview: `STORE`. Not built: the reference's Pet Aura / Radiance tabs, Hide.
 
+## Aegis room (2026-12-06)
+User photos of the reference's Shield page (no text: "T91 1-star Antique Shield", Shield HP bar, Yang / Taiji / Yin Holy Elixirs
+with limits 1,600, a step ATK 107 / HP 4,350 / ARP 97 / DEF 97 / Shield HP 350, Shield Essence +10, progress 700/920, Skill button,
+"Ranking Rush" badge). `src/aegis.js` (rules `AegisRoom`, UI below `AEGIS_UI`, built from the Hallowed Bow room, prefix `ag`), screen
+`aegisRoom`; Power Up row "Aegis", bag cards (`aroom`), the Skin room's Shield page (Go = Aegis room), room switch (`sfSwitch` now
+Wings | Soulforge | Hallowed Bow | Aegis). Shield HP is the real dungeon barrier. Own names, art and numbers (flat ~1/40).
+- Upgrade: steps 0-1000, ten steps a tier ("T13 4-star"), Aegis Essence +10 points, `need(lv)` 101 + 9 x tier (T91: 920 as in the
+  photo); a step ATK 2.7, HP 110, ARP 2.4, DEF 2.4, Shield HP 9. Elixirs (18 x tier each): Sunward Shield HP +50, Moonward DEF +1.2,
+  Twilight both + Shield HP Bonus .1% (`shieldPct`, only on the room's Shield HP). Five skills (Skill button, `agSkills`) at T2 / T6 /
+  T16 / T30 / T51. Companion Privilege +7%. Shield HP bar = her total `stats().shieldHealth`.
+- Ranking Rush: Aegis Essence used in the UTC week (Monday) vs 20 seeded AI keepers (`rushField`, they grow through the week); badge
+  "Current Ranking N · No.N-1: use X more", card `agRush` (list, rewards); `roll` mails the place once when the week turns
+  ("Aegis Warden", No.1 / 2-3 / 4-10 / 11-21: Twilight Elixirs + essence), run by `aegisRushState()` on entering the room.
+- Morphing (no reference photos yet, placeholder looks): SSR Glacier Ward, Rosethorn Bulwark (guardians, Aegis Bastion), UR Sunlion
+  Aegis (Starfall Vault), Abyssal Carapace (Celestial Bloom) in the Star Rites `relic` band; flat stats again each star, DMG Reduction
+  +20% / +15%. Hornwood Aegis = free basic look.
+- Twelfth Material Dungeon Aegis Bastion (`aegis`, Lv. 75 / 100 / 130 / 165): essence + Sunward / Moonward + Twilight chance + SSR copies.
+- Optional save `S.aegis {lv, pts, f{}, ms{}, look, rk{w,n}, rw}` (`AegisRoom.valid`).
+- Art (image model): `art-source/aegis/` -> `aegis-<id>`, `aegis-skills`, `forge-ag*` by `scripts/build-aegis-art.py`; chat preview:
+  `STORE`. Not built: the reference's "Ranking Prompt Only" tick, timed Shield HP restoration.
+
 ## Cloud Hunt (2026-12-01, built by a helper agent)
 Cloud War four-faction map: roaming sky beasts. `src/cloudhunt.js` (rules `CloudHunt`, UI below `CLOUDHUNT_UI`, CSS "Cloud
 Hunt" at the end of `stage.css`, prefix `.ch2-`; in the chat build's bundle-events.js).

@@ -50,6 +50,7 @@ vm.runInContext(fs.readFileSync('src/wingup.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/wingroom.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/soulforge.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/holyweapon.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/aegis.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/relics.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/titans.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/grace.js','utf8'),context);
@@ -840,6 +841,28 @@ vm.runInContext(`{
  hwSoul('hwSilver');$('#modal').close();hwSkill(3);$('#modal').close();hwTab='up';hwRar='SSR';
 }`,context);
 console.log('PASS: Hallowed Bow room: one level for essence, emblems with limits, skills, bows activated (flat stats again each star), Grove and Star Rites sources.');
+vm.runInContext(`{
+ const F=AegisRoom,M=MatDun,g=WonderGear,t=Date.UTC(2026,11,6,12);S=defaults();
+ if(Object.keys(F.bonus(S)).length||F.level(S)!==0||F.look(S)!=='oak'||!valid(S))throw Error('Fresh save: no Aegis data, basic look, valid');
+ if(F.need(900)!==920||F.tier(905)!==91||F.star(905)!==5)throw Error('Tiers and stars like the reference (T91: 920)');
+ const h0=stats().shieldHealth||0;g.bagAdd(S,'agEssence',11);if(F.upgrade(S)!==11||F.level(S)!==1)throw Error('Essence to the next step');
+ if((stats().shieldHealth||0)<=h0)throw Error('Aegis adds Shield HP through stats()');
+ if(F.rushOf(S)!==11)throw Error('Essence counts for the Ranking Rush');
+ g.bagAdd(S,'agDual',40);if(F.useSoul(S,'agDual',40)!==18||F.shieldPct(S)!==1.8)throw Error('Elixir limit 18 a tier, Shield HP Bonus');
+ g.bagAdd(S,'agGlacier',3);if(!F.ascend(S,'glacier')||!F.ascend(S,'glacier')||F.lookStats('glacier',2).health!==1200)throw Error('Shield stars: flat stats again');
+ if(!valid(JSON.parse(JSON.stringify(S))))throw Error('Aegis save valid');
+ for(const bad of [{lv:1,pts:0,f:{},ms:{},rk:{w:-1,n:1}},{lv:1,pts:0,f:{agSun:99},ms:{}},{lv:1,pts:0,f:{},ms:{},look:'abyss'}])if(F.valid(bad))throw Error('bad Aegis save accepted '+JSON.stringify(bad));
+ const r=F.rushRank(S,t);if(!(r.rank>=1&&r.rank<=21)||!r.field.length)throw Error('Ranking Rush rank');
+ const w=F.week(t);S.aegis.rk={w,n:5000};const mail0=(S.social&&S.social.mail||[]).length;const due=F.roll(S,t+F.weekMs);
+ if(!due||due.rank!==1||F.roll(S,t+F.weekMs))throw Error('Week turns: place paid once');
+ S.xp=WonderProgress.xpPerLevel*80;M.rng=()=>0;const rr=M.raid(S,'aegis',0,1e9,80,t);M.rng=Math.random;
+ if(!rr||rr.mat!=='agEssence'||!rr.more||!rr.more.agSun||!rr.more.agGlacier)throw Error('Aegis Bastion pays essence, elixirs, SSR copies '+JSON.stringify(rr));
+ for(const m of F.looks)if(!g.bagItemById[m.item]||(m.rar==='UR'&&!Object.values(Rites.relicBy).some(l=>l.some(([id])=>id===m.item))))throw Error('shield copy / UR in Star Rites '+m.item);
+ if(!homePowers().some(([n])=>n==='Aegis'))throw Error('Power Up row Aegis');
+ aegisRoomOpen('up','home');if(!$('#main').innerHTML.includes('ag-room')||!$('#main').innerHTML.includes('Ranking Rush'))throw Error('Aegis room opens');
+ agSkills();$('#modal').close();agRush();$('#modal').close();agTab='morph';agRar='UR';agSel='';showAegisRoom();if(!$('#main').innerHTML.includes('Sunlion'))throw Error('UR tab');agTab='up';agRar='SSR';
+}`,context);
+console.log('PASS: Aegis room: tiers and stars, Shield HP, elixirs with limits, skills, Ranking Rush paid once a week, shields by copies, Bastion and Star Rites.');
 vm.runInContext(`{
  const R=Relics,g=WonderGear;S=defaults();
  if(R.list.length!==12||new Set(R.list.map(r=>r.id)).size!==12||!['sr','ssr','ur'].every(k=>R.list.some(r=>r.rar===k))||R.list.some(r=>Object.keys(r.stats).length!==2))throw Error('Twelve relics, three rarities, two stats each');
