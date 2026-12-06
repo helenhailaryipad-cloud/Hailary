@@ -1378,6 +1378,10 @@ Morphing). Level / tier stay in `S.companions[key]`, caps raised to `COMP_LV_MAX
   `cuFormGo(key,d)`, `cuFormPreview(key,i)`, `cuTransform(key,id)`: an elf form reached is added to `S.companionSkins` and worn;
   `cuForm` is per key). Every tier above T1 also gives flat `CompUp.tierGive` ATK 7 / HP 140 / ARP 3 / DEF 3 (reference 70 / 1,400
   / 30 / 30), before the slot %; the Preview shows the next tier's gain.
+- Gear window rules (2026-12-06, 9 photos of the reference's Mount Gear Advance / Sublime / Enhance): the enhance level belongs to
+  the SLOT: `CompUp.equip` gives the new piece the worn piece's level and the old piece the new one's (no loss, no copy; clamped to
+  the quality cap); the "?" texts state the reference's rules; Sublime's row reads "<Companion> Gear +n%". Not built: a different
+  Sublime item per slot, Bash Rate, the extra Phantom Sourcestone from T30.
 - Bonus through `CompUp.bonus` in `stats()` (everything but the plain growth, which `bonuses()` already gives). Optional save
   `S.compup {x, tp, ch, st, eq, bag, uid}` (`CompUp.valid`). Icons (image model) `forge-compStone/charmDust/charmMist/charmSun/
   compDust`; chat preview: `compup-*`, `forge-comp*`, `forge-charm*` in `STORE`. Not built: the reference's elf skills, Advance /

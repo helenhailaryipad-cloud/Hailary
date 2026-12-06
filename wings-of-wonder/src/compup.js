@@ -212,6 +212,9 @@ const CompUp = {
   equip(s, u) {
     const v = this.state(s), k = v.bag.findIndex(p => p.u === u); if (k < 0) return false;
     const p = v.bag[k], w = this.worn(s, p.k), old = w[p.i];
+    // The enhance level belongs to the slot (user photos of the reference's Mount Gear Enhance: "when changing gear, the enhance
+    // level transfers without any loss"): the new piece takes the worn one's level, the old one leaves with the new one's.
+    if (old && old.e > p.e) { const a = old.e, b = p.e; p.e = Math.min(a, this.quals[p.q].cap); old.e = Math.min(this.quals[old.q].cap, b + (a - p.e)); }
     v.bag.splice(k, 1); w[p.i] = p; if (old) v.bag.push(old); return true;
   },
   unequip(s, key, i) {
@@ -602,7 +605,7 @@ function cuGearPop(tab = cuGearTab, u) {
   } else if (tab === 'Sublime') {
     const why = CompUp.sublimeWhy(S, p.u), lv = p.s || 0, now = CompUp.subStats(p, lv), nx = lv < CompUp.subMax ? CompUp.subStats(p, lv + 1) : null;
     const rows = Object.keys(CompUp.offense[p.i] ? CompUp.subOff : CompUp.subDef).map(k => `<div><b>${CU_LABEL[k]}</b><span>${now[k] || 0}%</span><em>${nx ? '↑ ' + +((nx[k] - (now[k] || 0)).toFixed(2)) + '%' : ''}</em></div>`).join('')
-      + `<div><b>This piece</b><span>${Math.round(CompUp.subPct * lv * 100)}%</span><em>${nx ? '↑ ' + Math.round(CompUp.subPct * 100) + '%' : ''}</em></div>`;
+      + `<div><b>${esc(kname)} Gear</b><span>${Math.round(CompUp.subPct * lv * 100)}%</span><em>${nx ? '↑ ' + Math.round(CompUp.subPct * 100) + '%' : ''}</em></div>`;
     body = `<div class="cu-band">Sublime <b>${lv}</b> / ${CompUp.subMax}</div><div class="cu-two">${rows}</div>
       <div class="cu-cost">${lv < CompUp.subMax ? cuCostTile('compFire', lv + 1) : ''}</div><p class="cu-why2 ${why ? 'cu-red' : ''}">${why || 'Spirit Firestones come back when the piece is smelted'}</p>
       <div class="cu-gbtns"><button class="spirit-gold" onclick="cuSublime()" ${why ? 'disabled' : ''}>${denPlain}Spiritualize</button></div>`;
@@ -613,7 +616,7 @@ function cuGearPop(tab = cuGearTab, u) {
       <div class="cu-gbtns"><button onclick="document.querySelector('#modal')?.close?.();cuSmeltPop()">${denPlain}Smelt</button><button class="spirit-gold" onclick="cuGearEnh(1)" ${why ? 'disabled' : ''}>${denPlain}Enhance</button><button onclick="cuGearEnh(1e6)" ${why ? 'disabled' : ''}>${denPlain}Auto</button></div>`;
   }
   popup(`<div class="cu-gw"><h2>${esc(kname)} Gear</h2><div class="cu-ring">${[0, 1, 2, 3, 4, 5].map(ring).join('')}<span class="cu-core">${p ? cuTile(p) : ''}</span></div>${body}
-    <button class="cu-q" onclick="toast('${tab === 'Advance' ? 'Red gear advances one tier for Gear Ascension Gems, up to your gear tier. Smelting gives every gem back.' : tab === 'Sublime' ? 'Red gear: each Sublime level adds 10% to the piece and two percent stats. Up to 5.' : 'Enhance with Spirit Dust; Auto spends all you need. Smelt spare gear for dust.'}')">${denPlain}?</button>
+    <button class="cu-q" onclick="toast('${tab === 'Advance' ? '1. Red gear tiers up with Gear Ascension Gems (the new tier in gems), up to your gear tier. 2. Smelting or dismantling a tiered piece gives every gem back.' : tab === 'Sublime' ? '1. Spirit Firestones raise the premium stats of Red gear. 2. The more Sublime levels, the greater the bonus (+10% gear and two percent stats a level, up to 5).' : '1. Enhancing uses Spirit Dust, success 100%. 2. When you change gear, the enhance level moves to the new piece without loss. Smelt spare gear for dust.'}')">${denPlain}?</button>
     <div class="cu-gtabs">${['Advance', 'Sublime', 'Enhance'].map(t => `<button aria-pressed="${t === tab}" onclick="cuGearPop('${t}')">${denPlain}${t}${cuOpDue(key, t) ? '<i class="cu-dot"></i>' : ''}</button>`).join('')}<button class="cu-offer-btn" onclick="cuOffers()">${denPlain}<i class="cu-offer-ico" style="--cp:url('${artPath('compup-priv')}')"></i><span>Offers</span>${CompUp.offersDue(S) ? '<i class="cu-dot"></i>' : ''}</button></div></div>`);
   document.querySelector('#modal')?.classList.add('bw-pop', 'cu-pop', 'cu-gpop');
 }

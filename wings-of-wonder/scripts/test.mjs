@@ -2176,3 +2176,5 @@ vm.runInContext(`{const s=defaults();s.companions={...(s.companions||{}),mount:{
  if(!CompUp.formOwned(s,'frost-wolf')||CompUp.formOwned(s,'emerald-stag')||CompUp.formAt('mount',5)!==4)throw Error('tier forms');
  const p=CompUp.dungeonPay(s,'mount',0,1,()=>.99);if(!p.items.fruitWind||p.items.charmDust)throw Error('mount dungeon pays fruits');
  if(!valid(s))throw Error('save invalid with mount fruits')}`,context);console.log('PASS Mount fruits and tier forms');
+vm.runInContext(`{const s=defaults(),v=CompUp.state(s),w=CompUp.worn(s,'mount');w[1]={u:++v.uid,k:'mount',i:1,t:5,q:2,e:60};const n={u:++v.uid,k:'mount',i:1,t:6,q:2,e:3};v.bag.push(n);
+ if(!CompUp.equip(s,n.u)||w[1].e!==60||v.bag.find(p=>p.i===1).e!==3)throw Error('enhance level stays with the slot')}`,context);console.log('PASS Companion gear enhance moves with the slot');
