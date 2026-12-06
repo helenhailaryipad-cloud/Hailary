@@ -2150,6 +2150,10 @@ console.log('PASS: QA sweep: a stored save loads (no TDZ in valid), courier mail
   G.bagAdd(save,'compFire',3);out.sub1=C.sublime(save,red.u);out.sub2=C.sublime(save,red.u);out.subS=red.s;out.fire=G.bagCount(save,'compFire');
   out.subSt=C.subStats(red).attackPercent;out.subValid=C.valid(save.compup);
   const sm=C.smelt(save,[red.u]);out.smGems=sm.gems;out.smFire=sm.fire;
+  const T0=Date.UTC(2026,11,6,10);out.pv0=C.privWhy(save,T0);out.pg=C.privGrant(save,T0);out.pg2=C.privGrant(save,T0);
+  out.pc1=!!C.privClaim(save,T0);out.pc2=C.privWhy(save,T0);out.pc3=!!C.privClaim(save,T0+864e5);out.pc8=C.privWhy(save,T0+7*864e5);
+  out.purple=C.dropGear(save,'elf',0,()=>0).q;save.scales=100;out.pk=C.buyPack(save,'red1','elf').gear.map(g=>g.q).join();out.pk2=C.packWhy(save,'red1');out.pkEur=C.packWhy(save,'gem1');out.sc=save.scales;
+  out.offValid=C.valid(save.compup)&&!C.valid({...save.compup,sp:{nope:1}})&&!C.valid({...save.compup,pc:[1,1]});
   return out})()`,context);
  assert.equal(r.gold,3,'gold levels below 10');assert.equal(r.lvGold,4);
  assert.equal(r.ess,1,'essence level');assert.equal(r.lv,11);assert.equal(r.essLeft,3,'20 points = 2 essences');
@@ -2160,5 +2164,7 @@ console.log('PASS: QA sweep: a stored save loads (no TDZ in valid), courier mail
  assert.match(r.advNo,/Gems/);assert.equal(r.adv,true);assert.equal(r.advT,2);assert.equal(r.advA,2);assert.equal(r.gems,0,'T1 to T2 takes 2 gems');
  assert.match(r.purWhy,/Only Red/);assert.ok(r.sub1&&r.sub2);assert.equal(r.subS,2);assert.equal(r.fire,0,'sublime 1 + 2 firestones');
  assert.equal(r.subSt,.8,'sublime 2 = ATK % +0.8');assert.equal(r.subValid,true);assert.equal(r.smGems,4,'smelt returns 2 + gems spent');assert.equal(r.smFire,3,'smelt returns firestones');
+ assert.match(r.pv0,/not active/);assert.ok(r.pg&&!r.pg2);assert.ok(r.pc1&&r.pc3);assert.match(r.pc2,/Claimed/);assert.match(r.pc8,/over/);
+ assert.equal(r.purple,1,'privilege: Orange or better');assert.equal(r.pk,'2');assert.match(r.pk2,/Sold out/);assert.match(r.pkEur,/not connected/);assert.equal(r.sc,12);assert.ok(r.offValid);
 }
-console.log('PASS: Companion growth: levels, charms, tierstones, morph stars, gear, advance, sublime, dungeon drops.');
+console.log('PASS: Companion growth: levels, charms, tierstones, morph stars, gear, advance, sublime, offers, dungeon drops.');

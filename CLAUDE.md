@@ -1303,6 +1303,14 @@ Morphing). Level / tier stay in `S.companions[key]`, caps raised to `COMP_LV_MAX
   Firestones (`compFire`), each +10% piece stats and ARP % 1.2 / ATK % .4 (offense) or DEF % 1.2 / HP % .4 (`subOff`/`subDef`).
   Enhance = Spirit Dust, Auto. Smelt returns gems (2 + spent) and firestones. Gems / firestones from the companion dungeons
   (`dungeonPay` gem / fire odds). Piece fields `a`, `s` optional (validated).
+- Offers and Dismantle (2026-12-06, user photos of the reference's Companion Privileges / Spinel Pack): "Offers" disc in the Equip
+  ops row opens `cuOffers(tab)` (light `#modal.cu-opop`, tabs Companion Privilege / Gear Packs, banners `compup-priv`,
+  `compup-packs` by `build-compup-art.py`). Privilege (`CompUp.priv`, EUR 3.19, permanent): companion Material Dungeon gear
+  is Orange or better (`dropGear`), and a daily claim for 7 days in a row from the purchase day (`privGrant`, `privClaim`,
+  `privWhy`; optional `S.compup.pv` day, `pc[]`). Gear Packs (`CompUp.packs`, lifetime 1 each, -50%): Red gear packs for
+  88 / 188 prisms (Red pieces of the open companion at her tier, `buyPack`), Gem packs for EUR 3.19 / 6.59 (`packGrant`);
+  optional `S.compup.sp`. Real-money payment NOT connected (toast; `?debug=1` grants + `cuPaid` for fest / SVIP / Grace).
+  Dismantle (`cuDisPop`): Red bag pieces, everything spent comes back (same return as smelt).
 - Bonus through `CompUp.bonus` in `stats()` (everything but the plain growth, which `bonuses()` already gives). Optional save
   `S.compup {x, tp, ch, st, eq, bag, uid}` (`CompUp.valid`). Icons (image model) `forge-compStone/charmDust/charmMist/charmSun/
   compDust`; chat preview: `compup-*`, `forge-comp*`, `forge-charm*` in `STORE`. Not built: the reference's elf skills, Advance /

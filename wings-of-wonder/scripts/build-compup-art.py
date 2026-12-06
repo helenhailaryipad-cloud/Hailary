@@ -24,3 +24,7 @@ for y in range(atlas.height):
         if px[x, y][3] == 0: px[x, y] = (0, 0, 0, 0)
 atlas.save(OUT / 'compup-gear.webp', quality=95, method=6)
 print('compup-gear', atlas.size)
+# Offer banners (image model): Companion Privilege, Companion Gear Packs -> compup-priv / compup-packs 1536 x 1024 q93.
+for n in ('priv', 'packs'):
+    Image.open(SRC / f'{n}.webp').convert('RGB').resize((1536, 1024), Image.LANCZOS).save(OUT / f'compup-{n}.webp', quality=93, method=6)
+    print('compup-' + n)
