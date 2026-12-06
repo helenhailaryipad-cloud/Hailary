@@ -53,3 +53,9 @@ for r, k in enumerate(KEYS):
         sk.alpha_composite(sq.resize((C, C), Image.LANCZOS), (i * C, r * C))
 sk.save(OUT / 'compup-skills.webp', quality=95, method=6)
 print('compup-skills', sk.size)
+# Back Accessory look skills (image model): art-source/compup/bskills.webp = nine round badges of 512 px in a row
+# (Flourishing Vitality, Tough Body, Keen Strap, Lucky Charm, Tempering, Iron Wall, Metal Breaker, Everlasting Life,
+# Unstoppable Slash = CompUp.back.skillArt) -> compup-bskills 9 x 1 cells of 256 px, q95.
+bs = Image.open(SRC / 'bskills.webp').convert('RGBA')
+bs.resize((9 * C, C), Image.LANCZOS).save(OUT / 'compup-bskills.webp', quality=95, method=6)
+print('compup-bskills')

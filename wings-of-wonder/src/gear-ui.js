@@ -1607,7 +1607,7 @@ function cityCompanion(){
   :key==='footprint'?'<img class="comp-figure" src="'+registeredLookPath(look.dress,look.hair,weapon,'','')+'" alt="Reina">'+stepTrack(pick.id,'room-steps')
   :'<img class="comp-figure" src="'+registeredLookPath(look.dress,look.hair,weapon,'',wardrobeExtrasTag({[key]:pick.id}))+'" alt="Reina with '+esc(pick.name)+'">';
  $('#main').innerHTML='<section class="comp-room cu-room'+(key==='back'?' cu-back':'')+'" data-mode="'+companionMode+'">'+top
-  +'<div class="comp-stage"><h2>'+title+'</h2><b class="cu-cp">⚔ '+fmt(Math.round(cp))+'</b>'+(key!=='mount'?'<label class="cu-hide"><input type="checkbox" '+(v.hidden?'checked':'')+' onchange="cuHide(\''+key+'\',this.checked)"> Hide</label>':'')+preview+(companionMode==='Upgrade'?cuPrivRibbon():'')+(key==='back'?'<button class="cu-spsk" onclick="cuBackSkills()">'+denPlain+'<i>✦</i><span>Special Skill</span></button>':'')+'</div>'
+  +'<div class="comp-stage"><h2>'+title+'</h2><b class="cu-cp">⚔ '+fmt(Math.round(cp))+'</b>'+(key!=='mount'?'<label class="cu-hide"><input type="checkbox" '+(v.hidden?'checked':'')+' onchange="cuHide(\''+key+'\',this.checked)"> Hide</label>':'')+preview+(companionMode==='Upgrade'?cuPrivRibbon():'')+(key==='back'?'<button class="cu-spsk" onclick="cuBackSkills()">'+denPlain+'<i>✦</i><span>Special Skill</span>'+(CompUp.backSkillDue(S)?'<em class="cu-dot"></em>':'')+'</button>':'')+'</div>'
   +strip
   +'<div class="comp-panel"><div class="comp-stats">'+body.stats+'</div><div class="comp-action">'+body.action+'</div></div>'
   +foot+'</section>';

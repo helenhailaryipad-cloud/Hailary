@@ -1403,11 +1403,21 @@ Morphing). Level / tier stay in `S.companions[key]`, caps raised to `COMP_LV_MAX
   (`companionModes`). Every owned back look has its OWN tier T0-200 (`CompUp.back`, `backUp`: essences `matBack` 20 /
   `backEssFine` 100 / `backEssAdv` 300 points, Basic spent first, overflow stays on the bar; need {SR 9, SSR 15, MR 38} x (t+1);
   per tier `per` SR ATK .28 HP 5.5 ARP / DEF .1 ... MR 2.9 / 58 / 1.2) and a Special Skill (`back.skills` x `skillMul` SR 1 /
-  SSR 2 / MR 6, level = the look's stars; pop-up `cuBackSkills`, button "Special Skill" on the stage); all owned looks count
-  (`backStats` in `slot`). Morphing `rarsBy.back` SR ATK 8 HP 150 ARP / DEF 3, SSR 20 / 400 / 8, MR 212 / 4,250 / 88 a star (no %).
+  SSR 2 / MR 6; replaced, see Special Skills below); all owned looks count (`backStats` in `slot`). Morphing `rarsBy.back` SR ATK 8 HP 150 ARP / DEF 3, SSR 20 / 400 / 8, MR 212 / 4,250 / 88 a star (no %).
   Tabs `cuBackGroup` Exquisite (SR / SSR) / Ancestral (MR) (`cuBackStrip`). Four SSR looks for 1,800 gold (`companionSkinSSR.back`).
   MR Sunwatch Halo (`backSunwatch`, SVIP 7 pack + SVIP Shop ps10) and Rosethorn Reliquary (`backRose`, SVIP 8 + ps11), copy items
   through `useSkinItem`. Dungeon pays Fine essence + an Advanced chance. Optional `S.compup.bt {id:tier}`, `bp {id:points}`.
+- Back Accessory Special Skills (2026-12-06, 10 user photos of the reference's Special Skill window; "red and orange skill books
+  drop in the gacha, Events = gacha"): SR / SSR looks have two skills, MR three (`CompUp.backSkills`): main skill
+  (`back.sk` verdant / stone / keen / lucky in turn, MR sunforged; flat stats x `skillMul` SR 1 / SSR 1.5, Lv. 0-20, cost
+  `backSkillCost` 1 + floor(lv/2) Pack Skill Tomes = 4 / 5 / 6 at Lv. 6 / 8 / 10 as in the photos) and bonus skills (Rampart Ward
+  DEF Bonus +1%, Plate Breaker ARP Bonus +1%, Phoenix Pulse HP Bonus +.5%, MR Blazing Edge DMG Bonus +.5% a level, Lv. 0-10,
+  1 + floor(lv/3) Grand Pack Skill Tomes). Levels in optional `S.compup.bk {lookId:[lv,lv,lv]}` (validated), only owned looks
+  can raise. Window `cuBackSkills(id,i)` (`.cu-bspop`): every look with its skill discs (atlas `compup-bskills` 9 x 1 from
+  `art-source/compup/bskills.webp`, build-compup-art.py), owned first by tier, chosen skill below (now -> next, tome tile =
+  `cuBsTome` card with "Star Rites", Upgrade `cuBsUp`); red dot `backSkillDue` on the stage button. Tomes `backTome` /
+  `backTomePlus` (icons `forge-<id>`, image model) only from Star Rites Celestial Bloom (`Rites.commonBy.bloom` orange,
+  `rareBy.bloom` both). Fixed: bag rarity codes of the new back / cloak items were 'e' / 'l' (only b p o r exist).
 - Bonus through `CompUp.bonus` in `stats()` (everything but the plain growth, which `bonuses()` already gives). Optional save
   `S.compup {x, tp, ch, st, eq, bag, uid}` (`CompUp.valid`). Icons (image model) `forge-compStone/charmDust/charmMist/charmSun/
   compDust`; chat preview: `compup-*`, `forge-comp*`, `forge-charm*` in `STORE`. Not built: the reference's elf skills, Advance /

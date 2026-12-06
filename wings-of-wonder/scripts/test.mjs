@@ -2200,7 +2200,11 @@ vm.runInContext(`{const s=defaults();s.bag={...s.bag,matBack:1,backEssFine:1};
  const st=CompUp.backStats(s);if(!(st.attack>0)||!(st.health>0))throw Error('back tier and skill stats');
  const mr=WonderGear.companionSkins.back.find(x=>x.id==='sunwatch');if(CompUp.rarOf(mr)!=='MR'||WonderGear.useCompanionSkin(s,'back','sunwatch'))throw Error('MR back not for gold');
  s.bag.backSunwatch=1;if(!CompUp.useSkinItem(s,'back',mr)||!WonderGear.ownsCompanionSkin(s,'back','sunwatch'))throw Error('MR back item activates');
- {const b=CompUp.backStats(s);if(!((b.attack||0)+(b.health||0)+(b.penetration||0)>(st.attack||0)+(st.health||0)+(st.penetration||0)))throw Error('MR back skill counts')}
+ if(CompUp.backSkills(mr).length!==3||CompUp.backSkills(sk).length!==2)throw Error('MR has three skills, SR two');
+ s.bag.backTome=3;s.bag.backTomePlus=1;if(!CompUp.backSkillUp(s,mr,0)||!CompUp.backSkillUp(s,mr,2)||CompUp.backSkillUp(s,mr,1))throw Error('skill tomes');
+ if(CompUp.backSkillCost('sunforged',6)!==4||CompUp.backSkillCost('sunforged',10)!==6||WonderGear.bagCount(s,'backTome')!==2)throw Error('tome cost');
+ {const b=CompUp.backStats(s);if(!(b.health>st.health)||b.damageBonus!==.5)throw Error('skill levels count')}
+ if(!Rites.rareBy.bloom.includes('backTomePlus')||!Rites.commonBy.bloom.includes('backTome'))throw Error('tomes from the gacha');
  if(!Patron.shop.some(x=>x.item==='backRose'||(x.give&&x.give.backRose)))throw Error('SVIP shop sells Rosethorn');
  if(!valid(s))throw Error('save invalid with back tiers')}`,context);console.log('PASS Back Accessory tiers');
 vm.runInContext(`{const s=defaults(),v=CompUp.state(s),w=CompUp.worn(s,'mount');w[1]={u:++v.uid,k:'mount',i:1,t:5,q:2,e:60};const n={u:++v.uid,k:'mount',i:1,t:6,q:2,e:3};v.bag.push(n);

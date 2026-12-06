@@ -117,9 +117,9 @@ const Rites = {
     moon: ['ascendShard', 'evoOre', 'enchantScroll', 'divineSpark', 'awakenCore'],   // gear: tier-up, evolution, enchant, deify, awaken
     ember: ['petTreat', 'rebirthStone', 'spiritEmber', 'mythPlume', 'petegg', 'compGearStone', 'compFire', 'gearbox', 'gembox'], // pets + companion gear (user photos of the reference's dragon gacha: Elf Gear Tier-up Stone ×10)
     star: ['rosePouch', 'titanSeal', 'setStar', 'setMoon', 'gembox'],               // stones: rune stones, set stones, gems
-    bloom: ['matMount', 'matElf', 'matCloak', 'wingPlume', 'wingQuill', 'relicChest'] // companions, wings, relics
+    bloom: ['matMount', 'matElf', 'matCloak', 'wingPlume', 'wingQuill', 'relicChest', 'backTome', 'backTomePlus'] // companions, wings, relics, Back Accessory skill tomes
   },
-  commonBy: { moon: ['setAurora'], ember: ['badgeOre'], star: ['titanKey'], bloom: ['relicDust', 'matFootprint'] },
+  commonBy: { moon: ['setAurora'], ember: ['badgeOre'], star: ['titanKey'], bloom: ['relicDust', 'matFootprint', 'backTome'] },
   // Items that drop as a stack (count per prize).
   rareN: { compGearStone: 10, compFire: 2 },
   rareOf(rite) { return [...this.rare, ...(this.rareBy[rite.id] || [])]; },
@@ -203,7 +203,7 @@ const Rites = {
     { id: 'ord', name: 'Ordinary', every: 60, items: [['item', 'exp1', 5, 12], ['item', 'gold1', 5, 12], ['item', 'shardbag', 2, 10], ['item', 'stonebag', 3, 10], ['item', 'chest1', 2, 10], ['item', 'stam', 3, 8]] }
   ],
   // Prism value of each prize, shown on the result card and as "This pull's value".
-  values: { ultra: 20000, wings: 3000, pet: 3000, dragonPearl: 400, relicDust: 20, aura: 1200, orb: 300, chest3: 400, gembox: 240, petegg: 300, chest2: 160, sealbag: 120, wish: 60, rosePouch: 150, titanSeal: 260, titanKey: 120, relicChest: 220, ascendShard: 180, evoOre: 100, wingQuill: 200, divineSpark: 260, spiritEmber: 140, mythPlume: 320, petTreat: 60, essence: 90, awakenCore: 120, enchantScroll: 120, rebirthStone: 260, setAurora: 60, setStar: 300, setMoon: 600, badgeOre: 50, compGearStone: 100, compFire: 300, hoardCoffer: 2000, setSun: 1500, shadeSoul: 600, sparrowFeather: 600, shards: 180, matMount: 80, matElf: 80, matCloak: 80, matFootprint: 60, wingPlume: 90, exp1: 20, gold1: 30, shardbag: 60, stonebag: 40, chest1: 50, stam: 30, exp2: 120, gold2: 200, gearbox: 150 },
+  values: { backTome: 90, backTomePlus: 400, ultra: 20000, wings: 3000, pet: 3000, dragonPearl: 400, relicDust: 20, aura: 1200, orb: 300, chest3: 400, gembox: 240, petegg: 300, chest2: 160, sealbag: 120, wish: 60, rosePouch: 150, titanSeal: 260, titanKey: 120, relicChest: 220, ascendShard: 180, evoOre: 100, wingQuill: 200, divineSpark: 260, spiritEmber: 140, mythPlume: 320, petTreat: 60, essence: 90, awakenCore: 120, enchantScroll: 120, rebirthStone: 260, setAurora: 60, setStar: 300, setMoon: 600, badgeOre: 50, compGearStone: 100, compFire: 300, hoardCoffer: 2000, setSun: 1500, shadeSoul: 600, sparrowFeather: 600, shards: 180, matMount: 80, matElf: 80, matCloak: 80, matFootprint: 60, wingPlume: 90, exp1: 20, gold1: 30, shardbag: 60, stonebag: 40, chest1: 50, stam: 30, exp2: 120, gold2: 200, gearbox: 150 },
   value(r) { return r.kind === 'skin' ? (r.rar === 'ur' ? 2500 : 900) : (this.values[r.kind === 'item' ? r.id : r.kind] || 20) * (r.n || 1); },
   logMax: 50,
   // Win feed (user: "a feed of other people's wins is very important"): a deterministic stream of AI adventurers'

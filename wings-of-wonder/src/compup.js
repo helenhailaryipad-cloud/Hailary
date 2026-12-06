@@ -73,16 +73,52 @@ const CompUp = {
     ess: [['matBack', 20], ['backEssFine', 100], ['backEssAdv', 300]],
     max: 200, need: { SR: 9, SSR: 15, MR: 38 },
     per: { SR: { attack: .28, health: 5.5, penetration: .1, defense: .1 }, SSR: { attack: .7, health: 14, penetration: .25, defense: .25 }, MR: { attack: 2.9, health: 58, penetration: 1.2, defense: 1.2 } },
-    skills: [['Flourishing Vitality', { health: 168, defense: 3.6 }], ['Tough Body', { health: 120, defense: 6 }], ['Keen Strap', { attack: 9, penetration: 3 }], ['Lucky Charm', { accuracy: .5, dodge: .5 }]],
-    skillMul: { SR: 1, SSR: 2, MR: 6 },
+    // Special Skills (user photos of the reference's Special Skill window: SR / SSR looks have two skills, MR looks three; the
+    // first raised with the orange Skill Tome (cost 4 / 5 / 6 at Lv. 6 / 8 / 10), the bonus skills with the red Premium
+    // tome (1 at Lv. 0); both come from the gacha). Own names; flat stats at 1/40 of the reference, percents as there.
+    sk: {
+      verdant: { name: 'Verdant Vigor', art: 0, tome: 'backTome', max: 20, fx: { health: 420, defense: 9 } },
+      stone: { name: 'Stoneheart', art: 1, tome: 'backTome', max: 20, fx: { health: 300, defense: 14 } },
+      keen: { name: 'Keen Strap', art: 2, tome: 'backTome', max: 20, fx: { attack: 18, penetration: 8 } },
+      lucky: { name: 'Lucky Charm', art: 3, tome: 'backTome', max: 20, fx: { attack: 12, accuracy: .4, dodge: .3 } },
+      sunforged: { name: 'Sunforged Body', art: 4, tome: 'backTome', max: 20, fx: { health: 690, defense: 17, dodge: .2 } },
+      rampart: { name: 'Rampart Ward', art: 5, tome: 'backTomePlus', max: 10, fx: { defensePercent: 1 } },
+      plate: { name: 'Plate Breaker', art: 6, tome: 'backTomePlus', max: 10, fx: { penetrationPercent: 1 } },
+      phoenix: { name: 'Phoenix Pulse', art: 7, tome: 'backTomePlus', max: 10, fx: { healthPercent: .5 } },
+      blaze: { name: 'Blazing Edge', art: 8, tome: 'backTomePlus', max: 10, fx: { damageBonus: .5 } }
+    },
+    mains: ['verdant', 'stone', 'keen', 'lucky'], extras: ['rampart', 'plate', 'phoenix'],
+    skillMul: { SR: 1, SSR: 1.5, MR: 1 },
     groups: [['Exquisite', ['SR', 'SSR']], ['Ancestral', ['MR']]]
   },
   backTier(s, id) { return s.compup?.bt?.[id] || 0; },
   backPts(s, id) { return s.compup?.bp?.[id] || 0; },
   backNeed(rar, t) { return this.back.need[rar] * (t + 1); },
   backEssPts(s) { return this.back.ess.reduce((a, [id, v]) => a + WonderGear.bagCount(s, id) * v, 0); },
-  backSkill(skin) { const i = Math.max(0, (WonderGear.companionSkins.back || []).findIndex(x => x.id === skin.id)); return this.back.skills[i % this.back.skills.length]; },
-  backSkillFx(skin, lv) { const [, fx] = this.backSkill(skin), m = this.back.skillMul[this.rarOf(skin)] || 1, o = {}; for (const [k, n] of Object.entries(fx)) o[k] = +(n * m * lv).toFixed(2); return lv ? o : {}; },
+  backSkills(skin) {   // skill keys of a look: SR / SSR [main, bonus], MR [Sunforged Body, Phoenix Pulse, Blazing Edge]
+    if (this.rarOf(skin) === 'MR') return ['sunforged', 'phoenix', 'blaze'];
+    const i = Math.max(0, (WonderGear.companionSkins.back || []).findIndex(x => x.id === skin.id)), B = this.back;
+    return [B.mains[i % B.mains.length], B.extras[i % B.extras.length]];
+  },
+  backSkillLv(s, id, i) { return s.compup?.bk?.[id]?.[i] || 0; },
+  backSkillFx(skin, key, lv) { const k = this.back.sk[key], m = k.tome === 'backTome' ? (this.back.skillMul[this.rarOf(skin)] || 1) : 1, o = {}; if (!lv) return o; for (const [n, v] of Object.entries(k.fx)) o[n] = +(v * m * lv).toFixed(2); return o; },
+  backSkillCost(key, lv) { return this.back.sk[key].tome === 'backTome' ? 1 + Math.floor(lv / 2) : 1 + Math.floor(lv / 3); },
+  backSkillWhy(s, skin, i) {
+    const key = this.backSkills(skin)[i], k = this.back.sk[key], lv = this.backSkillLv(s, skin.id, i);
+    if (!key) return 'No such skill';
+    if (!WonderGear.ownsCompanionSkin(s, 'back', skin.id)) return 'Activate this look first';
+    if (lv >= k.max) return 'Highest level reached';
+    const need = this.backSkillCost(key, lv), have = WonderGear.bagCount(s, k.tome);
+    if (have < need) return 'Need ' + need + ' ' + WonderGear.bagItems.find(x => x.id === k.tome).name + (need > 1 ? 's' : '') + ' (have ' + have + ')';
+    return '';
+  },
+  backSkillUp(s, skin, i) {
+    if (this.backSkillWhy(s, skin, i)) return false;
+    const key = this.backSkills(skin)[i], lv = this.backSkillLv(s, skin.id, i), v = this.state(s);
+    WonderGear.bagTake(s, this.back.sk[key].tome, this.backSkillCost(key, lv));
+    v.bk ??= {}; const row = v.bk[skin.id] ||= []; while (row.length <= i) row.push(0); row[i] = lv + 1;
+    return true;
+  },
   backTierStats(skin, t) { const p = this.back.per[this.rarOf(skin)] || {}, o = {}; for (const [k, n] of Object.entries(p)) o[k] = +(n * t).toFixed(2); return t ? o : {}; },
   backWhy(s, skin) {
     if (!WonderGear.ownsCompanionSkin(s, 'back', skin.id)) return 'Activate this look first';
@@ -103,10 +139,11 @@ const CompUp = {
   },
   backStats(s) {   // tiers and Special Skills of every owned back look (added like morphing, after the slot %)
     const o = {}, add = x => { for (const [k, n] of Object.entries(x)) o[k] = +((o[k] || 0) + n).toFixed(2); };
-    for (const x of this.ownedSkins(s, 'back')) { add(this.backTierStats(x, this.backTier(s, x.id))); add(this.backSkillFx(x, this.stars(s, 'back', x.id))); }
+    for (const x of this.ownedSkins(s, 'back')) { add(this.backTierStats(x, this.backTier(s, x.id))); this.backSkills(x).forEach((key, i) => add(this.backSkillFx(x, key, this.backSkillLv(s, x.id, i)))); }
     return o;
   },
   backDue(s) { return this.backEssPts(s) > 0 && this.ownedSkins(s, 'back').some(x => this.backTier(s, x.id) < this.back.max); },
+  backSkillDue(s) { return this.ownedSkins(s, 'back').some(x => this.backSkills(x).some((k, i) => !this.backSkillWhy(s, x, i))); },
   starMax: 10,
   rarOf(skin) { return skin.mr ? 'MR' : skin.rite ? null : skin.cost >= 1000 ? 'SSR' : 'SR'; },   // Star Rites skins count through Rites
   ascendGold(skin, star) { return Math.max(500, skin.cost || 0) * 2 * star; },
@@ -141,7 +178,7 @@ const CompUp = {
 
   state(s) {
     const v = s.compup && typeof s.compup === 'object' ? s.compup : {};
-    v.x ??= {}; v.tp ??= {}; v.ch ??= {}; v.bt ??= {}; v.bp ??= {}; v.st ??= {}; v.eq ??= {}; v.bag ??= []; v.uid ??= 0;
+    v.x ??= {}; v.tp ??= {}; v.ch ??= {}; v.bt ??= {}; v.bp ??= {}; v.bk ??= {}; v.st ??= {}; v.eq ??= {}; v.bag ??= []; v.uid ??= 0;
     s.compup = v; return v;
   },
   comp(s, key) { return WonderGear.companionState(s, key); },
@@ -456,13 +493,13 @@ const CompUp = {
       && int(v.uid ?? 0, 0, 1e9) && (v.pv === undefined || int(v.pv, 0, 1e6))
       && (v.pc === undefined || Array.isArray(v.pc) && v.pc.length <= this.priv.days && new Set(v.pc).size === v.pc.length && v.pc.every(n => int(n, 0, this.priv.days - 1)))
       && (v.sp === undefined || obj(v.sp) && Object.entries(v.sp).every(([k, n]) => this.pack(k) && int(n, 0, 1)))
-      && obj(v.bt ?? {}) && Object.values(v.bt ?? {}).every(n => int(n, 0, this.back.max)) && obj(v.bp ?? {}) && Object.values(v.bp ?? {}).every(n => int(n, 0, 1e6));
+      && obj(v.bt ?? {}) && Object.values(v.bt ?? {}).every(n => int(n, 0, this.back.max)) && obj(v.bp ?? {}) && Object.values(v.bp ?? {}).every(n => int(n, 0, 1e6)) && obj(v.bk ?? {}) && Object.values(v.bk ?? {}).every(r => Array.isArray(r) && r.length <= 3 && r.every(n => int(n, 0, 20)));
   }
 };
 if (typeof module !== 'undefined') module.exports = CompUp;
 
 // COMPUP_UI ------------------------------------------------------------------------------------------------------------
-const CU_LABEL = { attack: 'ATK', health: 'HP', defense: 'DEF', penetration: 'ARP', elementalAttack: 'ELEM. ATK', elementalDefense: 'ELEM. DEF', accuracy: 'Accuracy', dodge: 'Dodge', attackPercent: 'ATK Bonus %', healthPercent: 'HP Bonus %', defensePercent: 'DEF Bonus %', penetrationPercent: 'ARP Bonus %' };
+const CU_LABEL = { attack: 'ATK', health: 'HP', defense: 'DEF', penetration: 'ARP', elementalAttack: 'ELEM. ATK', elementalDefense: 'ELEM. DEF', accuracy: 'Accuracy', dodge: 'Dodge', attackPercent: 'ATK Bonus %', healthPercent: 'HP Bonus %', defensePercent: 'DEF Bonus %', penetrationPercent: 'ARP Bonus %', damageBonus: 'DMG Bonus %' };
 let cuRar = 'SR', cuSel = 0;
 function cuGearArt(key, i) { const r = CompUp.keys.indexOf(key); return `<i class="cu-g" style="--cg:url('${artPath('compup-gear')}');background-position:${i * 20}% ${r * 20}%"></i>`; }
 function cuTile(p, extra = '') { return `<span class="cu-tile q${p.q}" style="--qc:${CompUp.quals[p.q].col}">${cuGearArt(p.k, p.i)}<b>T${p.t}</b>${p.e ? `<em>+${p.e}</em>` : ''}${extra}</span>`; }
@@ -554,12 +591,44 @@ function cuBackTierBody(pick) {
       <small class="cu-why">${own ? why || C.back.ess.map(([id, v]) => '+' + v).join(' / ') + ' points' : 'Activate it in Morphing'}${!C.backEssPts(S) && own ? ` · <a class="comp-matgo" onclick="playSection=0;matPick='back';go('cityGameplay')">Get more</a>` : ''}</small>` };
 }
 function cuBackUp() { const pick = companionPicked('back'); const up = CompUp.backUp(S, pick); save(); if (up) toast('T' + CompUp.backTier(S, pick.id) + ' ' + pick.name); cityCompanion(); }
-function cuBackSkills() {
-  const C = CompUp, rows = (WonderGear.companionSkins.back || []).filter(x => !x.rite).map(x => {
-    const own = companionOwns('back', x.id), lv = own ? C.stars(S, 'back', x.id) : 0, [name] = C.backSkill(x), fx = C.backSkillFx(x, Math.max(1, lv));
-    return `<div class="cu-bsk${own ? '' : ' off'}"><img src="${companionIcon('back', x.id)}" alt=""><span><b>${esc(x.name)} · ${C.rarOf(x)}</b><i>${esc(name)} ${own ? 'Lv.' + lv : '(not active)'}</i><small>${Object.entries(fx).map(([k, n]) => (CU_LABEL[k] || k) + ' +' + cuNum(n)).join(' · ')}${own && lv < C.starMax ? ' · rises with every star' : ''}</small></span></div>`;
+let cuBs = null;   // chosen look and skill in the Special Skill window: {id, i}
+function cuBsArt(key) { return `<i class="cu-bsart" style="--bs:url('${artPath('compup-bskills')}');background-position:${CompUp.back.sk[key].art * 12.5}% 0"></i>`; }
+function cuBsFx(fx) { return Object.entries(fx).map(([k, n]) => [CU_LABEL[k] || k, n, /Percent|damageBonus|accuracy|dodge/.test(k)]); }
+function cuBackSkills(id, i) {
+  const C = CompUp, all = (WonderGear.companionSkins.back || []).filter(x => !x.rite);
+  if (id) cuBs = { id, i: i || 0 };
+  const own = x => companionOwns('back', x.id);
+  const list = [...all].sort((a, b) => (own(b) - own(a)) || (own(a) ? C.backTier(S, b.id) - C.backTier(S, a.id) : 0));
+  if (!cuBs || !all.some(x => x.id === cuBs.id)) { const w = companionWorn('back'); cuBs = { id: (list.find(x => x.id === w && own(x)) || list[0]).id, i: 0 }; }
+  const rows = list.map(x => {
+    const o = own(x), sel = x.id === cuBs.id;
+    const discs = C.backSkills(x).map((key, i) => { const lv = C.backSkillLv(S, x.id, i); return `<button class="cu-bsd${o ? '' : ' off'}${sel && i === cuBs.i ? ' sel' : ''}" onclick="cuBackSkills('${x.id}',${i})" aria-label="${esc(C.back.sk[key].name)}">${denPlain}${cuBsArt(key)}<b>Lv.${lv}</b>${o && !C.backSkillWhy(S, x, i) ? '<i class="cu-dot"></i>' : ''}</button>`; }).join('');
+    return `<div class="cu-bsrow${sel ? ' sel' : ''}${o ? '' : ' off'}"><img class="r-${C.rarOf(x).toLowerCase()}" src="${companionIcon('back', x.id)}" alt=""><span><b>${esc(x.name)}</b><i>${o ? 'T' + C.backTier(S, x.id) : 'Not activated'}</i></span><div class="cu-bsds">${discs}</div></div>`;
   }).join('');
-  popup(`<div class="cu-bskills"><h2>Special Skills</h2><p class="cu-bskhint">Every Back Accessory look has its own Special Skill; its level is the look's stars, and all active skills count.</p>${rows}</div>`);
+  const skin = all.find(x => x.id === cuBs.id), keys = C.backSkills(skin), key = keys[cuBs.i] || keys[0], k = C.back.sk[key];
+  const lv = C.backSkillLv(S, skin.id, cuBs.i), now = C.backSkillFx(skin, key, lv), nx = lv < k.max ? C.backSkillFx(skin, key, lv + 1) : null;
+  const fmtv = (n, pct) => n ? '+' + (pct ? cuNum(n) + '%' : fmt(Math.round(n * 10) / 10)) : (pct ? '+0%' : '+0');
+  const stats = cuBsFx(nx || now).map(([lab, n, pct], j) => { const key2 = Object.keys(nx || now)[j]; return `<div><b>${esc(lab.replace(/ %$/, ''))}</b><span>${fmtv(now[key2] || 0, pct)}</span>${nx ? `<em>→ ${fmtv(n, pct)}</em>` : '<em>Max</em>'}</div>`; }).join('');
+  const why = C.backSkillWhy(S, skin, cuBs.i), need = lv < k.max ? C.backSkillCost(key, lv) : 0, have = WonderGear.bagCount(S, k.tome);
+  popup(`<div class="cu-bskills"><h2>Special Skill</h2><div class="cu-bslist">${rows}</div>
+    <div class="cu-bsdet"><h3>${esc(k.name)} <small>Lv.${lv}/${k.max}</small></h3><p class="cu-bskhint">${esc(skin.name)} · ${k.tome === 'backTome' ? 'main skill' : 'bonus skill'}</p><div class="cu-bsstats">${stats}</div>
+    <div class="cu-bsact"><button class="cu-bstome${k.tome === 'backTomePlus' ? ' plus' : ''}" onclick="cuBsTome('${k.tome}')">${denPlain}${bagIcon(k.tome)}<b class="${have >= need ? '' : 'low'}">${fmt(have)}/${need || '—'}</b></button><button class="cu-bsgo" onclick="cuBsUp()" ${why ? 'disabled' : ''}>${denPlain}Upgrade</button></div>
+    <small class="cu-why">${why ? esc(why) : 'Uses ' + need + ' ' + esc(WonderGear.bagItemById[k.tome].name) + (need > 1 ? 's' : '')}</small></div></div>`);
+  document.querySelector('#modal')?.classList.add('bw-pop', 'cu-pop', 'cu-bspop');
+  document.querySelector('.cu-bsrow.sel')?.scrollIntoView?.({ block: 'nearest' });
+}
+function cuBsUp() {
+  const skin = (WonderGear.companionSkins.back || []).find(x => x.id === cuBs?.id);
+  if (!skin || !CompUp.backSkillUp(S, skin, cuBs.i)) return;
+  save(); toast(CompUp.back.sk[CompUp.backSkills(skin)[cuBs.i]].name + ' Lv.' + CompUp.backSkillLv(S, skin.id, cuBs.i));
+  if (screen === 'cityCompanion') cityCompanion();
+  cuBackSkills();
+}
+// Tome card with where it comes from (reference: Acquisition · Events = the gacha).
+function cuBsTome(id) {
+  const it = WonderGear.bagItemById[id];
+  bagCard(bagIcon(id), bagHue(it.rarity), it.name, it.kind, WonderGear.bagCount(S, id), esc(it.text),
+    `<button class="spirit-gold" onclick="$('#modal').close();go('rites')">${denPlain}Star Rites</button><button onclick="cuBackSkills()">${denPlain}Back</button>`);
   document.querySelector('#modal')?.classList.add('bw-pop', 'cu-pop');
 }
 function cuTierBody(key) {
