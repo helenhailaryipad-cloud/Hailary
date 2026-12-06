@@ -16944,3 +16944,53 @@ html body[data-screen=cityCompanion] #stage #main .cu-room .comp-stage{grid-temp
 #modal.cu-gpop .cu-rslot::before,#modal.cu-gpop .cu-rslot::after{display:none!important}
 #modal.cu-gpop .cu-ring{width:min(100%,21rem,40dvh)}
 #modal.cu-gpop .cu-two>div{grid-template-columns:1.7fr .8fr 1fr}
+/* Companion offers: Privilege, Gear Packs, Dismantle (2026-12-06) */
+#main .cu-room .cu-ops .cu-offer-btn .cu-offer-ico{display:block;width:clamp(2rem,7.5cqw,2.6rem);height:clamp(2rem,7.5cqw,2.6rem);border-radius:50%;border:1px solid #d9b45a;background:var(--cp) 22% 72%/300% auto no-repeat}
+#modal.cu-opop{width:min(94vw,30rem)}
+#modal.cu-opop .cu-offers{display:grid;gap:.45rem;color:#4a3a20}
+#modal.cu-opop .cu-oban{position:relative;aspect-ratio:3/1.35;border-radius:14px;background:center 70%/cover;display:grid;align-content:start;justify-items:center;padding:.4rem}
+#modal.cu-opop .cu-oban.packs{background-position:center 40%}
+#modal.cu-opop .cu-oban h2{margin:0;font-family:Georgia,serif;font-size:1.35rem;color:#fff3c4;text-shadow:0 0 3px #7a2a10,0 2px 0 #7a2a10,0 0 10px #c0442a}
+#modal.cu-opop .cu-operm{margin-top:.2rem;padding:.05rem .6rem;border-radius:1em;background:#fffdf4e6;color:#8a5a12;font-weight:800;font-size:.72rem}
+#modal.cu-opop .cu-operk{display:grid;grid-template-columns:auto 1fr;gap:.5rem;align-items:center;padding:.3rem .55rem;border-radius:10px;background:linear-gradient(#fffdf6,#fbf1d8);border:1px solid #e2c47a;font-size:.82rem;text-align:left}
+#modal.cu-opop .cu-operk>b{color:#8a5a12;white-space:nowrap}#modal.cu-opop .cu-operk .q1{color:#d2741c}
+#modal.cu-opop .cu-odays{display:grid;grid-template-columns:repeat(7,1fr);gap:.25rem}
+#modal.cu-opop .cu-oday{position:relative;display:grid;gap:.1rem;justify-items:center;padding:.2rem .1rem;border-radius:9px;background:#fff;border:1px solid #e2d4b0;font-size:.62rem}
+#modal.cu-opop .cu-oday small{color:#8a7a5a;font-weight:800}#modal.cu-opop .cu-oday>div{display:grid;gap:.1rem}
+#modal.cu-opop .cu-oday.now{border-color:#e8a92a;box-shadow:0 0 0 2px #ffd76a}#modal.cu-opop .cu-oday.got{opacity:.6}
+#modal.cu-opop .cu-oday em{position:absolute;right:.1rem;top:.05rem;font-style:normal;color:#2e8a3a;font-weight:900}
+#modal.cu-opop .cu-otile{position:relative;display:inline-grid;justify-items:center;width:2.4rem;border-radius:8px;background:linear-gradient(#fff,#fbf1d8);border:1px solid #d9b45a}
+#modal.cu-opop .cu-oday .cu-otile{width:100%}
+#modal.cu-opop .cu-otile .bag-ico{width:1.9rem!important;height:1.9rem!important}#modal.cu-opop .cu-otile b{font-size:.66rem;color:#3a3020;line-height:1.1}
+#modal.cu-opop .cu-obuy{display:flex;justify-content:center}#modal.cu-opop .cu-obuy button{min-width:9rem;min-height:2.4rem}
+#modal.cu-opop .cu-oown{margin:0;text-align:center;color:#2e8a3a;font-weight:800}
+#modal.cu-opop .cu-osmall{margin:0;font-size:.7rem;color:#7a6a50;text-align:center}
+#modal.cu-opop .cu-opacks{display:grid;gap:.4rem}
+#modal.cu-opop .cu-opack{border-radius:12px;background:#fffdf6;border:1px solid #e2c47a;overflow:visible}
+#modal.cu-opop .cu-opack.sold{opacity:.65}
+#modal.cu-opop .cu-ohead{position:relative;display:flex;align-items:center;padding:.25rem .6rem;border-radius:12px 12px 0 0;background:linear-gradient(90deg,#f3d9a2,#fbeacb);color:#6b3f0c;font-weight:800;font-size:.85rem}
+#modal.cu-opop .cu-ohead i{position:absolute;right:-.3rem;top:-.35rem;font-style:normal;font-size:.7rem;font-weight:900;color:#fff;background:#e0462a;padding:.2rem .35rem;border-radius:50%;box-shadow:0 0 0 2px #ffd76a}
+#modal.cu-opop .cu-obody{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.35rem .6rem}
+#modal.cu-opop .cu-otiles{display:flex;gap:.3rem}#modal.cu-opop .cu-otiles .cu-tile{width:3rem}
+#modal.cu-opop .cu-oprice{display:grid;justify-items:center;gap:.05rem}
+#modal.cu-opop .cu-oprice s{font-size:.7rem;color:#9a8a6a}#modal.cu-opop .cu-oprice small{font-size:.65rem;color:#7a6a50}
+#modal.cu-opop .cu-oprice button{min-width:5.5rem;min-height:2.1rem;padding:.1rem .7rem;display:inline-flex;align-items:center;gap:.25rem;justify-content:center}
+#modal.cu-opop .cu-pz{width:1.1rem;height:1.1rem}
+#modal.cu-opop .cu-opack .cu-osmall{text-align:left;padding:0 .6rem .3rem}#modal.cu-opop .cu-opack .cu-red{margin:0;padding:0 .6rem .3rem;font-size:.72rem;color:#c0442a}
+#modal.cu-opop .cu-otabs{position:sticky;bottom:-1px;display:flex;gap:.3rem;background:#fffdf6;padding-top:.2rem}
+#modal.cu-opop .cu-otabs button{position:relative;flex:1;min-width:0;min-height:2.3rem;border-radius:10px;border:1px solid #d6b56a;background:#e6f0fb;color:#4a6a92;font-weight:800;font-size:.8rem}
+#modal.cu-opop .cu-otabs button[aria-pressed=true]{background:linear-gradient(#ffe7a3,#f6c95a);color:#6b3f0c}
+#modal.cu-pop .cu-cell.off .cu-tile{opacity:.45}#modal.cu-pop .cu-tick{position:absolute;left:.1rem;bottom:.05rem;font-style:normal;color:#2e8a3a;font-weight:900;text-shadow:0 0 2px #fff}
+#modal.cu-pop .cu-dret{display:flex;justify-content:center;gap:.4rem}#modal.cu-pop .cu-dret .cu-otile{position:relative;display:inline-grid;justify-items:center;width:2.6rem;border-radius:8px;background:linear-gradient(#fff,#fbf1d8);border:1px solid #d9b45a}#modal.cu-pop .cu-dret .bag-ico{width:2rem!important;height:2rem!important}
+.wr-card .bag-gains .cu-otile{display:inline-grid;justify-items:center;width:3.2rem;border-radius:10px;background:linear-gradient(#fff,#fbf1d8);border:1px solid #d9b45a}.wr-card .bag-gains .cu-otile .bag-ico{width:2.6rem!important;height:2.6rem!important}.wr-card .bag-gains .cu-otile b{color:#2e7a32}
+#modal.cu-opop,#modal.cu-opop p,#modal.cu-opop span,#modal.cu-pop .cu-smelt p{color:#4a3a20}
+#modal.cu-opop .cu-otitle{margin:0;text-align:center;font-family:Georgia,serif;font-size:1.25rem;color:#8a4a10!important;display:flex;justify-content:center;align-items:center;gap:.4rem}
+#modal.cu-opop .cu-otitle .cu-operm{margin:0;border:1px solid #e2c47a;color:#8a5a12}
+#modal.cu-opop .cu-oban{aspect-ratio:3/1.25;background-position:center 30%}
+#modal.cu-opop .cu-operk span{color:#4a3a20!important}#modal.cu-opop .cu-operk .q1{color:#d2741c!important}
+#modal.cu-opop .cu-oday small{font-size:.6rem!important;line-height:1.1;white-space:nowrap}
+#modal.cu-opop .cu-oday .cu-otile .bag-ico{width:1.45rem!important;height:1.45rem!important}#modal.cu-opop .cu-oday .cu-otile b{font-size:.6rem}
+#modal.cu-opop .cu-ohead span{color:#6b3f0c!important}#modal.cu-opop .cu-ohead i{color:#fff}
+#modal.cu-opop .cu-otabs button{color:#4a6a92}
+#modal.cu-pop .cu-smelt>p{font-size:.82rem;line-height:1.35;margin:.3em 0}
+@media (max-height:760px){#modal.cu-opop .cu-oban{aspect-ratio:3/1}}

@@ -170,6 +170,7 @@ const CompUp = {
   dropGear(s, key, diff, rng = this.rng) {
     const odds = this.dropOdds[diff] || this.dropOdds[0], r = rng(); let q = 0, acc = 0;
     for (let k = 0; k < 3; k++) { acc += odds[k]; if (r < acc) { q = k; break; } q = k; }
+    if (this.privOn(s)) q = Math.max(q, 1);   // Companion Privilege: Orange or better guaranteed
     const t = Math.max(1, WonderGear.unlockedTier(s)), p = this.make(s, key, t, q, Math.floor(rng() * 6) % 6);
     this.addPiece(s, p); return p;
   },
@@ -224,6 +225,45 @@ const CompUp = {
     const gear = []; for (let k = 0; k < mul; k++) gear.push(this.dropGear(s, key, diff, rng));
     return { items, gear };
   },
+  // ---- Offers (reference: Companion Privileges / Spinel Pack). Real-money payment is NOT connected; privGrant / packGrant
+  // are called by a future payment (and ?debug=1). Prism packs work now.
+  priv: { eur: 3.19, days: 7, daily: [{ compGearStone: 3, compDust: 20 }, { compFire: 1, compDust: 20 }, { charmSun: 1, compStone: 2 }, { compGearStone: 5 }, { compFire: 1, compStone: 3 }, { charmSun: 2, compDust: 40 }, { compGearStone: 8, compFire: 2 }] },
+  packs: [
+    { id: 'red1', name: 'Red Companion Gear Pack', prisms: 88, was: 176, red: 1 },
+    { id: 'gem1', name: 'Gear Ascension Gem Pack', eur: 3.19, was: 6.39, give: { compGearStone: 30, compFire: 3 } },
+    { id: 'red2', name: 'Red Companion Gear Pack II', prisms: 188, was: 376, red: 2 },
+    { id: 'gem2', name: 'Gear Ascension Gem Pack II', eur: 6.59, was: 13.19, give: { compGearStone: 70, compFire: 6 } }
+  ],
+  day(now) { return Math.floor(now / 864e5); },
+  privOn(s) { return Number.isInteger(s?.compup?.pv); },
+  privGrant(s, now = Date.now()) { if (this.privOn(s)) return false; const v = this.state(s); v.pv = this.day(now); v.pc = []; return true; },
+  privDay(s, now = Date.now()) { if (!this.privOn(s)) return -1; const i = this.day(now) - s.compup.pv; return i >= 0 && i < this.priv.days ? i : -1; },
+  privWhy(s, now = Date.now()) {
+    if (!this.privOn(s)) return 'Privilege not active'; const i = this.privDay(s, now);
+    if (i < 0) return 'All ' + this.priv.days + ' days are over'; if ((s.compup.pc || []).includes(i)) return 'Claimed today'; return '';
+  },
+  privClaim(s, now = Date.now()) {
+    if (this.privWhy(s, now)) return null; const v = this.state(s), i = this.privDay(s, now), g = this.priv.daily[i];
+    for (const [id, n] of Object.entries(g)) WonderGear.bagAdd(s, id, n); (v.pc ||= []).push(i); return g;
+  },
+  pack(id) { return this.packs.find(p => p.id === id); },
+  packLeft(s, id) { return 1 - ((s.compup?.sp || {})[id] || 0); },
+  packWhy(s, id) { const p = this.pack(id); if (!p) return 'Gone'; if (this.packLeft(s, id) <= 0) return 'Sold out'; if (p.eur) return 'Real-money payment is not connected'; if ((s.scales || 0) < p.prisms) return 'Not enough prisms'; return ''; },
+  // A prism pack: Red pieces of this companion at her gear tier, in random places.
+  buyPack(s, id, key, rng = this.rng) {
+    if (this.packWhy(s, id)) return null; const p = this.pack(id); s.scales -= p.prisms; return this.packGive(s, p, key, rng);
+  },
+  packGrant(s, id, key = 'elf', rng = this.rng) { const p = this.pack(id); if (!p || this.packLeft(s, id) <= 0) return null; return this.packGive(s, p, key, rng); },
+  packGive(s, p, key, rng) {
+    const v = this.state(s); (v.sp ||= {})[p.id] = 1; const out = { items: {}, gear: [] };
+    for (const [id, n] of Object.entries(p.give || {})) { WonderGear.bagAdd(s, id, n); out.items[id] = n; }
+    const t = Math.max(1, WonderGear.unlockedTier(s));
+    for (let k = 0; k < (p.red || 0); k++) { const g = this.make(s, key, t, 2, Math.floor(rng() * 6) % 6); this.addPiece(s, g); out.gear.push(g); }
+    return out;
+  },
+  offersDue(s, now = Date.now()) { return !this.privWhy(s, now); },
+  // Dismantle: Red pieces in the bag; everything spent comes back (gems, firestones, enhancement dust) plus the base value.
+  dismantleList(s, key) { return this.state(s).bag.filter(p => p.k === key && p.q === 2); },
   // ---- Stats
   slot(s, key) {   // this slot's own stats: level / tier growth + charms, times its slot %; plus gear and morphing
     const t = WonderGear.companionTypes[key], c = this.comp(s, key), pts = WonderGear.companionPoints(c), o = {};
@@ -267,7 +307,9 @@ const CompUp = {
       && obj(v.st ?? {}) && Object.entries(v.st ?? {}).every(([k, n]) => this.keys.includes(k.split(':')[0]) && int(n, 1, this.starMax - 1))
       && keyed(v.eq ?? {}, a => Array.isArray(a) && a.length === 6 && a.every((p, i) => p === null || piece(p) && p.i === i))
       && Array.isArray(v.bag ?? []) && (v.bag ?? []).length <= this.bagMax && (v.bag ?? []).every(piece)
-      && int(v.uid ?? 0, 0, 1e9);
+      && int(v.uid ?? 0, 0, 1e9) && (v.pv === undefined || int(v.pv, 0, 1e6))
+      && (v.pc === undefined || Array.isArray(v.pc) && v.pc.length <= this.priv.days && new Set(v.pc).size === v.pc.length && v.pc.every(n => int(n, 0, this.priv.days - 1)))
+      && (v.sp === undefined || obj(v.sp) && Object.entries(v.sp).every(([k, n]) => this.pack(k) && int(n, 0, 1)));
   }
 };
 if (typeof module !== 'undefined') module.exports = CompUp;
@@ -351,9 +393,9 @@ function cuEquipView(key) {
   const set = CompUp.setCount(S, key), sp = CompUp.setPct(S, key);
   const cells = bag.map(p => { const better = !w[p.i] || CompUp.score(p) > CompUp.score(w[p.i]); return `<button class="cu-cell" onclick="cuPiece(${p.u})">${denPlain}${cuTile(p, better ? '<i class="cu-up">▲</i>' : '')}</button>`; }).join('');
   const empty = Math.max(0, 18 - bag.length);
-  return `<div class="cu-eq"><div class="cu-col">${[0, 1, 2].map(slot).join('')}</div><div class="cu-mid">${companionStage(key, companionPicked(key))}<p class="cu-set">${CompUp.setName} ${set}/6${sp ? ' · gear +' + sp + '%' : ''}</p><div class="cu-ops">${['Advance', 'Sublime', 'Enhance'].map(t => `<button onclick="cuGearPop('${t}')">${denPlain}${bagIcon(t === 'Advance' ? 'compGearStone' : t === 'Sublime' ? 'compFire' : 'compDust')}<span>${t}</span>${cuOpDue(key, t) ? '<i class="cu-dot"></i>' : ''}</button>`).join('')}</div></div><div class="cu-col">${[3, 4, 5].map(slot).join('')}</div></div>
+  return `<div class="cu-eq"><div class="cu-col">${[0, 1, 2].map(slot).join('')}</div><div class="cu-mid">${companionStage(key, companionPicked(key))}<p class="cu-set">${CompUp.setName} ${set}/6${sp ? ' · gear +' + sp + '%' : ''}</p><div class="cu-ops">${['Advance', 'Sublime', 'Enhance'].map(t => `<button onclick="cuGearPop('${t}')">${denPlain}${bagIcon(t === 'Advance' ? 'compGearStone' : t === 'Sublime' ? 'compFire' : 'compDust')}<span>${t}</span>${cuOpDue(key, t) ? '<i class="cu-dot"></i>' : ''}</button>`).join('')}<button class="cu-offer-btn" onclick="cuOffers()">${denPlain}<i class="cu-offer-ico" style="--cp:url('${artPath('compup-priv')}')"></i><span>Offers</span>${CompUp.offersDue(S) ? '<i class="cu-dot"></i>' : ''}</button></div></div><div class="cu-col">${[3, 4, 5].map(slot).join('')}</div></div>
     <div class="cu-bag"><div class="cu-grid">${cells}${'<span class="cu-cell nil"></span>'.repeat(empty)}</div>
-    <div class="cu-tools"><button class="spirit-gold" onclick="cuSmeltPop()">Smelt</button><button class="spirit-gold" onclick="cuFast()">Fast Equip</button><button class="spirit-gold" onclick="cuSynthPop()">Synthesize</button><span>${bagIcon('compDust')}<b>${fmt(WonderGear.bagCount(S, 'compDust'))}</b></span></div>
+    <div class="cu-tools"><button class="spirit-gold" onclick="cuSmeltPop()">Smelt</button><button class="spirit-gold" onclick="cuFast()">Fast Equip</button><button class="spirit-gold" onclick="cuDisPop()">Dismantle</button><button class="spirit-gold" onclick="cuSynthPop()">Synthesize</button><span>${bagIcon('compDust')}<b>${fmt(WonderGear.bagCount(S, 'compDust'))}</b></span></div>
     <small class="cu-note">Orange and Red gear comes from the ${esc(WonderGear.companionTypes[key].name)}'s Material Dungeon; three of a quality make one of the next.</small></div>`;
 }
 function companionStage(key, pick) { return `<img class="comp-figure${key === 'elf' ? ' comp-float' : ''}" src="${key === 'mount' ? mountedLookPath(pick.id) : companionIcon(key, pick.id)}" alt="">`; }
@@ -429,10 +471,73 @@ function cuGearPop(tab = cuGearTab, u) {
   }
   popup(`<div class="cu-gw"><h2>${esc(kname)} Gear</h2><div class="cu-ring">${[0, 1, 2, 3, 4, 5].map(ring).join('')}<span class="cu-core">${p ? cuTile(p) : ''}</span></div>${body}
     <button class="cu-q" onclick="toast('${tab === 'Advance' ? 'Red gear advances one tier for Gear Ascension Gems, up to your gear tier. Smelting gives every gem back.' : tab === 'Sublime' ? 'Red gear: each Sublime level adds 10% to the piece and two percent stats. Up to 5.' : 'Enhance with Spirit Dust; Auto spends all you need. Smelt spare gear for dust.'}')">${denPlain}?</button>
-    <div class="cu-gtabs">${['Advance', 'Sublime', 'Enhance'].map(t => `<button aria-pressed="${t === tab}" onclick="cuGearPop('${t}')">${denPlain}${t}${cuOpDue(key, t) ? '<i class="cu-dot"></i>' : ''}</button>`).join('')}</div></div>`);
+    <div class="cu-gtabs">${['Advance', 'Sublime', 'Enhance'].map(t => `<button aria-pressed="${t === tab}" onclick="cuGearPop('${t}')">${denPlain}${t}${cuOpDue(key, t) ? '<i class="cu-dot"></i>' : ''}</button>`).join('')}<button class="cu-offer-btn" onclick="cuOffers()">${denPlain}<i class="cu-offer-ico" style="--cp:url('${artPath('compup-priv')}')"></i><span>Offers</span>${CompUp.offersDue(S) ? '<i class="cu-dot"></i>' : ''}</button></div></div>`);
   document.querySelector('#modal')?.classList.add('bw-pop', 'cu-pop', 'cu-gpop');
 }
 function cuCostTile(id, need) { const have = WonderGear.bagCount(S, id); return `<button class="cu-ctile" onclick="bagOpen('i:${id}')">${denPlain}${bagIcon(id)}<b class="${have < need ? 'low' : ''}">${fmt(have)}/${fmt(need)}</b></button>`; }
 function cuAdvance() { if (CompUp.advance(S, cuGearU)) { save(); toast('Tier up · T' + CompUp.find(S, cuGearU).p.t); cityCompanion(); } cuGearPop('Advance'); }
 function cuSublime() { if (CompUp.sublime(S, cuGearU)) { save(); toast('Sublime ' + CompUp.find(S, cuGearU).p.s); cityCompanion(); } cuGearPop('Sublime'); }
 function cuGearEnh(n) { const k = CompUp.enhance(S, cuGearU, n); if (k) { save(); toast('+' + k + ' · Lv.' + CompUp.find(S, cuGearU).p.e); cityCompanion(); } cuGearPop('Enhance'); }
+
+// ---- Offers: Companion Privilege (7 daily claims + Orange gear guaranteed) and Companion Gear Packs (lifetime 1 each)
+let cuOfferTab = 'priv', cuDisOff = new Set();
+const cuEur = n => '€' + n.toFixed(2);
+const cuDebug = () => typeof location !== 'undefined' && new URLSearchParams(location.search).get('debug') === '1';
+function cuGive(o) { return Object.entries(o).map(([id, n]) => `<span class="cu-otile">${bagIcon(id)}<b>${fmt(n)}</b></span>`).join(''); }
+function cuOffers(tab = cuOfferTab) {
+  cuOfferTab = tab; const C = CompUp, now = Date.now(), key = companionKey || 'elf';
+  let body;
+  if (tab === 'priv') {
+    const on = C.privOn(S), d = C.privDay(S, now), why = C.privWhy(S, now), pc = S.compup?.pc || [];
+    const days = C.priv.daily.map((g, i) => `<div class="cu-oday${i === d ? ' now' : ''}${pc.includes(i) ? ' got' : ''}"><small>Day ${i + 1}</small><div>${cuGive(g)}</div>${pc.includes(i) ? '<em>✓</em>' : ''}</div>`).join('');
+    body = `<h2 class="cu-otitle">Companion Privilege <span class="cu-operm">Permanent</span></h2><div class="cu-oban" style="background-image:url('${artPath('compup-priv')}')"></div>
+      <div class="cu-operk"><b>Privilege 1</b><span>Companion Material Dungeons always drop <b class="q1">Orange</b> or better companion gear</span></div>
+      <div class="cu-operk"><b>Privilege 2</b><span>Daily claim for ${C.priv.days} days in a row from the day of purchase (a missed day is gone)</span></div>
+      <div class="cu-odays">${days}</div>
+      ${on ? `<p class="cu-oown">Activated${d < 0 ? ' · all daily claims are over' : ''}</p><div class="cu-obuy"><button class="spirit-gold" onclick="cuPrivClaim()" ${why ? 'disabled' : ''}>${denPlain}${why || 'Claim today'}</button></div>`
+        : `<div class="cu-obuy"><button class="spirit-gold" onclick="cuPrivPay()">${denPlain}${cuEur(C.priv.eur)}</button></div><p class="cu-osmall">Real-money payments are not connected in this prototype yet, so nothing is charged and nothing is given.</p>`}`;
+  } else {
+    const rows = C.packs.map(p => {
+      const left = C.packLeft(S, p.id), why = C.packWhy(S, p.id), tiles = p.red ? Array.from({ length: p.red }, (_, k) => cuTile({ k: key, i: (k * 3) % 6, t: Math.max(1, WonderGear.unlockedTier(S)), q: 2, e: 0 })).join('') : cuGive(p.give);
+      const price = p.eur ? cuEur(p.eur) : `<img class="cu-pz" src="${artPath('ui-prism')}" alt="">${fmt(p.prisms)}`, was = p.eur ? cuEur(p.was) : fmt(p.was);
+      return `<div class="cu-opack${left <= 0 ? ' sold' : ''}"><div class="cu-ohead"><span>${esc(p.name)}</span><i>-50%</i></div>
+        <div class="cu-obody"><div class="cu-otiles">${tiles}</div><div class="cu-oprice"><s>${was}</s><button class="spirit-gold" onclick="cuPackBuy('${p.id}')" ${left <= 0 ? 'disabled' : ''}>${denPlain}${left <= 0 ? 'Sold out' : price}</button><small>Lifetime limit: ${1 - left}/1</small></div></div>
+        ${p.red ? `<p class="cu-osmall">${p.red} Red ${esc(WonderGear.companionTypes[key].name)} gear piece${p.red > 1 ? 's' : ''} at your gear tier (T${Math.max(1, WonderGear.unlockedTier(S))})</p>` : ''}${!left || !why || p.eur ? '' : `<p class="cu-red">${why}</p>`}</div>`;
+    }).join('');
+    body = `<h2 class="cu-otitle">Companion Gear Packs</h2><div class="cu-oban packs" style="background-image:url('${artPath('compup-packs')}')"></div><div class="cu-opacks">${rows}</div>`;
+  }
+  popup(`<div class="cu-offers">${body}<div class="cu-otabs"><button aria-pressed="${tab === 'priv'}" onclick="cuOffers('priv')">${denPlain}Companion Privilege${C.offersDue(S) ? '<i class="cu-dot"></i>' : ''}</button><button aria-pressed="${tab === 'packs'}" onclick="cuOffers('packs')">${denPlain}Gear Packs</button></div></div>`);
+  document.querySelector('#modal')?.classList.add('bw-pop', 'cu-opop');
+}
+function cuPaid(eur) { const n = Date.now(); globalThis.Topup?.festRecord?.(S, eur, n, 0); globalThis.Patron?.addEur?.(S, eur); globalThis.Grace?.thank?.(S, eur); }
+function cuPrivPay() {
+  if (!cuDebug()) { toast('Payment is not connected yet'); return; }
+  if (CompUp.privGrant(S)) { cuPaid(CompUp.priv.eur); save(); toast('Companion Privilege activated'); cityCompanion(); } cuOffers('priv');
+}
+function cuPrivClaim() {
+  const g = CompUp.privClaim(S); if (!g) return; document.querySelector('#modal')?.close?.(); save(); cityCompanion();
+  resultShow({ win: true, title: 'Daily claim', kicker: 'Companion Privilege · Day ' + ((S.compup.pc || []).slice(-1)[0] + 1), body: `<div class="bag-gains">${cuGive(g)}</div>`, buttons: [['Confirm', 'gold', '']] });
+}
+function cuPackBuy(id) {
+  const p = CompUp.pack(id), key = companionKey || 'elf'; let r;
+  if (p.eur) { if (!cuDebug()) { toast('Payment is not connected yet'); return; } r = CompUp.packGrant(S, id, key); if (r) cuPaid(p.eur); }
+  else { const why = CompUp.packWhy(S, id); if (why) { toast(why); return; } r = CompUp.buyPack(S, id, key); }
+  if (!r) return; save(); document.querySelector('#modal')?.close?.(); cityCompanion();
+  resultShow({ win: true, title: 'Pack opened!', kicker: p.name, body: `<div class="bag-gains">${r.gear.map(g => cuTile(g)).join('')}${cuGive(r.items)}</div>`, buttons: [['Confirm', 'gold', '']] });
+}
+// Dismantle: Red spare pieces; every material spent on them comes back
+function cuDisPop() {
+  const key = companionKey, list = CompUp.dismantleList(S, key), pick = list.filter(p => !cuDisOff.has(p.u));
+  let dust = 0, gems = 0, fire = 0; for (const p of pick) { dust += CompUp.smeltValue(p); gems += CompUp.gearStoneBack + (p.a || 0); fire += (p.s || 0) * ((p.s || 0) + 1) / 2; }
+  popup(`<div class="cu-smelt"><h2>Dismantle</h2><p>Red pieces in the bag. Everything spent on them comes back: Gear Ascension Gems, Spirit Firestones and the Spirit Dust of their enhancement. Tap a piece to keep it.</p>
+    <div class="cu-grid">${list.map(p => `<button class="cu-cell${cuDisOff.has(p.u) ? ' off' : ''}" onclick="cuDisToggle(${p.u})">${denPlain}${cuTile(p, cuDisOff.has(p.u) ? '' : '<i class="cu-tick">✓</i>')}</button>`).join('') || '<small>No Red pieces in the bag</small>'}</div>
+    <div class="cu-dret">${cuGive(Object.fromEntries([['compDust', dust], ['compGearStone', gems], ['compFire', fire]].filter(x => x[1])))}</div>
+    <div class="den-item-buy"><button class="spirit-gold" onclick="cuDisGo()" ${pick.length ? '' : 'disabled'}>${denPlain}Dismantle ${pick.length || ''}</button></div></div>`);
+  document.querySelector('#modal')?.classList.add('bw-pop', 'cu-pop');
+}
+function cuDisToggle(u) { cuDisOff.has(u) ? cuDisOff.delete(u) : cuDisOff.add(u); cuDisPop(); }
+function cuDisGo() {
+  const pick = CompUp.dismantleList(S, companionKey).filter(p => !cuDisOff.has(p.u)); if (!pick.length) return;
+  const r = CompUp.smelt(S, pick.map(p => p.u)); save(); cuDisOff.clear(); document.querySelector('#modal')?.close?.(); cityCompanion();
+  resultShow({ win: true, title: 'Dismantled', kicker: r.n + ' Red piece' + (r.n > 1 ? 's' : ''), body: `<div class="bag-gains">${cuGive(Object.fromEntries([['compDust', r.dust], ['compGearStone', r.gems], ['compFire', r.fire]].filter(x => x[1])))}</div>`, buttons: [['Confirm', 'gold', '']] });
+}
