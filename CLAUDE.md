@@ -1348,8 +1348,10 @@ Morphing). Level / tier stay in `S.companions[key]`, caps raised to `COMP_LV_MAX
   three feeds instead of the charms (`CompUp.charmsBy.mount`, `charmsOf(key)`; same slots in `ch[key]`): Windbell Fruit HP +60,
   Duskglow Fruit DEF +3 (2 a level), Drakeblood Fruit HP +240 DEF +12 Mount Stats +1% (2 a tier); bag items `fruitWind/fruitDusk/
   fruitDrake` (icons `forge-<id>`, image model); the Mount Material Dungeon pays them (`dungeonPay` uses `charmsOf`). Tier forms
-  (`CompUp.forms.mount`: T1 Silver Tabby, T2 Frost Wolf, T3 Honey Bear, T4 Bamboo Panda, T5 Emerald Stag, T6 Sunfire Lion, T7
-  Thunder Tiger, T8 Azure Drake, T9 Golden Gryphon, T10 Starlight Kirin, T12 Midnight Steed, T15 Rainbow Phoenix): a tier reached
+  (`CompUp.forms.mount`, one form EVERY tier since three more photos: T1 Silver Tabby, Moon Rabbit, Honey Bear, Bamboo Panda,
+  Frost Wolf, Emerald Stag, Cloud Ram, Amethyst Panther, Sunfire Lion, Thunder Tiger, Azure Drake, Golden Gryphon, Starlight Kirin,
+  Midnight Steed, T15 Rainbow Phoenix; strip frames purple T1-5 / orange T6-10 / red T11-15 `formRar`; the Tier-up stage and the
+  Preview show the creature alone from the empty-saddle atlas `male-mounts-N` via `cuMountArt`): a tier reached
   owns that mount for free (`formOwned` read by `ownsMount`). Tier-up page: the stage shows the form (title "T5 Emerald Stag",
   ‹ › `cuFormGo`, locked forms dimmed "opens at T6"), Preview (`cuFormPreview`: light pop-up, big picture, Stat Bonus, form strip
   with T chips) and Transform (`cuTransform` = ride it, `S.mountPick`). CSS "Mount tier forms". Placeholders.

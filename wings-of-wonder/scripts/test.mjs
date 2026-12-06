@@ -2173,6 +2173,6 @@ console.log('PASS: Companion growth: levels, charms, tierstones, morph stars, ge
 vm.runInContext(`{const s=defaults();s.companions={...(s.companions||{}),mount:{...WonderGear.companionState(s,'mount'),level:50,tier:5}};s.bag={...s.bag,fruitWind:5,fruitDrake:2};
  if(CompUp.charmsOf('mount')[0].id!=='fruitWind'||CompUp.charmsOf('elf')[0].id!=='charmDust')throw Error('mount fruits');
  const h0=CompUp.slot(s,'mount').stats.health||0;if(CompUp.useCharm(s,'mount',0,5)!==5||(CompUp.slot(s,'mount').stats.health||0)<=h0)throw Error('fruit HP');
- if(!CompUp.formOwned(s,'emerald-stag')||CompUp.formOwned(s,'sunfire-lion')||CompUp.formAt('mount',5)!==4)throw Error('tier forms');
+ if(!CompUp.formOwned(s,'frost-wolf')||CompUp.formOwned(s,'emerald-stag')||CompUp.formAt('mount',5)!==4)throw Error('tier forms');
  const p=CompUp.dungeonPay(s,'mount',0,1,()=>.99);if(!p.items.fruitWind||p.items.charmDust)throw Error('mount dungeon pays fruits');
  if(!valid(s))throw Error('save invalid with mount fruits')}`,context);console.log('PASS Mount fruits and tier forms');
