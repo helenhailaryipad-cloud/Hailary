@@ -21,11 +21,15 @@ SRC = ROOT/'scripts/art-source/rites/hoard'; OUT = ROOT/'src/assets/generated'; 
 def save(name, im):
     im.save(OUT/(name+'.webp'), quality=95, method=6); im.save(HOST/(name+'.avif'), quality=55, speed=4); print(name, im.size)
 
+import sys
+ONLY = set(sys.argv[1:])   # optional ids (e.g. hoarddrake): rebuild only those elves, skip the rest
 for p in sorted(SRC.glob('elf-*.webp')):
+    if ONLY and 'hoard' + p.stem[4:] not in ONLY: continue
     a = comp.arr(Image.open(p)); a[..., 3] = np.where(a[..., 3] < 24, 0, a[..., 3])
     keep = comp.keep_big(a[..., 3] > 0, 60); a[..., 3] = np.where(comp.dilate(keep, 3), a[..., 3], 0)
     cut = comp.img(comp.fit.clean_rgb(a)); cut = cut.crop(cut.getbbox())
     save('comp-elf-hoard' + p.stem[4:], cut)          # full size (image rule: never shrink)
+if ONLY: raise SystemExit
 for p in sorted((ROOT/'scripts/art-source/rites/skins').glob('elf-*.webp')):
     a = comp.arr(Image.open(p)); a[..., 3] = np.where(a[..., 3] < 24, 0, a[..., 3])
     keep = comp.keep_big(a[..., 3] > 0, 60); a[..., 3] = np.where(comp.dilate(keep, 3), a[..., 3], 0)

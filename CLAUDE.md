@@ -996,6 +996,13 @@ that said "GodGacha" (a reference name) is now "Star Rites".
   Never sold for gold (`cost: Infinity`, `rite`; `riteMountNote`, companion room "Star Rites"). Altar: right bubble "Hoard
   Skins" (`riteSkins` pop-up, `riteInfo('skin', id)`). Art (image model) `art-source/rites/hoard/`, `mounted/ride-*`,
   `icons/mount-*`, `male/ride/empty-*`; `scripts/build-hoard-art.py`, `build-mounted.py mounts <ids>`, `build-male-ride.py <ids>`.
+- Dragon Hoard grand prize is an ELF (2026-12-06, user photo of the reference's DracGacha: "DracGacha is for elf as a main
+  prize"): MR elf Goldcrest Drakelet (`rite.elf` 'hoarddrake', `Rites.grandSkins`, not in the skin band; `skinStats['elf-mr']`
+  = 1.5x a UR elf a star, `skinDust.mr`), certain at pull 1,800 (`grandOf` / `grandOwned` = "elf:hoarddrake" in
+  `S.companionSkins`), the centre altar bubble ("ELF · GRAND PRIZE", `riteInfo('grand')`), feeds, Collection, and a new Dragon
+  Resonance blessing (`resTargets` kind 'grand', appended). The Hoardflame Dragon pet stays in the game: Dragon Scale Exchange
+  and its Resonance blessing (`dragonPet`, `ritePetArt`); owners keep it. Art `art-source/rites/hoard/elf-drake.webp` ->
+  `comp-elf-hoarddrake` (`build-hoard-art.py hoarddrake`). Notes below about the pet as grand prize are outdated.
 - Dragon Hoard closer to the reference's dragon gacha (2026-12-06, 16 user photos): its Accumulative Rewards are claimed BY HAND
   (rite flag `claim`; `settle` skips them, `Rites.claimable`, `claimStep(s, at|null)`): altar row "Accumulative Rewards n/next"
   (`riteAccRow`, red dot), pop-up `riteAcc` (Claim / Claimed rows, Claim all; `riteSteps` opens it for this rite), `riteClaim` ->

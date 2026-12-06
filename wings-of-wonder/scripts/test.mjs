@@ -605,8 +605,8 @@ vm.runInContext(`{
 for(const m of vm.runInContext('mounts.slice(1).map(m=>m.id)',context))for(const f of ['fit-control-ride-','mount-icon-'])assert(fs.existsSync('src/assets/generated/'+f+m+'.webp'),'Missing mount art '+f+m);
 vm.runInContext(`{
  S=defaults();S.gold=2000;const G=WonderGear,count=Object.fromEntries(Object.entries(G.companionSkins).map(([k,l])=>[k,l.length]));
-if(count.elf!==34||G.useCompanionSkin(S,'elf','hoardgold')||S.gold!==2000)throw Error('Star Rites elf sold');
- if(count.elf!==34||count.cloak!==25||count.back!==12||count.footprint!==17||count.tail!==10)throw Error('Companion catalog');
+if(count.elf!==35||G.useCompanionSkin(S,'elf','hoardgold')||S.gold!==2000)throw Error('Star Rites elf sold');
+ if(count.elf!==35||count.cloak!==25||count.back!==12||count.footprint!==17||count.tail!==10)throw Error('Companion catalog');
  if(wardrobeExtrasTag()!=='')throw Error('Fresh save wears an accessory');
  if(!G.useCompanionSkin(S,'cloak','moonveil')||S.gold!==2000)throw Error('First appearance is free');
  if(!G.useCompanionSkin(S,'cloak','royal')||S.gold!==1400||!G.useCompanionSkin(S,'cloak','royal')||S.gold!==1400)throw Error('Appearance bought once');

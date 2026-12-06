@@ -55,19 +55,19 @@ assert.ok(R.valid(u.rites));assert.ok(!R.valid({...u.rites,v:-1}));// Win feed: 
 {const now=R.anchor+5*day,f1=R.feed({},now,20),f2=R.feed({},now,20);assert.equal(JSON.stringify(f1),JSON.stringify(f2));assert.equal(f1.length,20);assert.ok(f1.every(w=>w.ai&&w.t<=now&&R.feedNames.includes(w.name)));
 for(let i=1;i<f1.length;i++)assert.ok(f1[i-1].t>=f1[i].t);
 const me=R.feed({name:'Reina',rites:{log:[{t:now-1,kind:'wings',id:'fashion-wing-28'},{t:now-2,kind:'item',id:'exp1'}]}},now,40);assert.ok(me.some(w=>w.me&&w.kind==='wings'&&R.feedPrize(w)==='Moonwell Seraph Wings'));assert.ok(!me.some(w=>w.me&&w.kind==='item'));
-const c={};for(let n=0;n<5760;n++){const w=R.feedAt(Math.floor(now/R.feedSlot)-n);if(w)c[w.kind]=(c[w.kind]||0)+1}const big=(c.wings||0)+(c.pet||0);assert.ok(c.orb>c.aura&&c.aura>big&&big>(c.ultra||0));}
+const c={};for(let n=0;n<5760;n++){const w=R.feedAt(Math.floor(now/R.feedSlot)-n);if(w){const k=w.kind==='skin'&&R.skinOf(w.id)?.grand?'grand':w.kind;c[k]=(c[k]||0)+1}}const big=(c.wings||0)+(c.pet||0)+(c.grand||0);assert.ok(c.orb>c.aura&&c.aura>big&&big>(c.ultra||0));}
 console.log('PASS Rites vouchers');
-// Dragon Hoard (user photos of the reference's dragon gacha: no wings there): grand prize = the Hoardflame Dragon pet at pull
+// Dragon Hoard (user photos of the reference's dragon gacha: no wings there): grand prize = the MR elf Goldcrest Drakelet at pull
 // 1,800, no ultra wings, Dragon Pearls drop, 10 Dragon Scales a pull, Accumulative Rewards, Scale Exchange, Resonance.
 {const T1=R.anchor+R.eventDays*day+1000,d={scales:0,owned:['d0']};R.state(d,T1);assert.equal(R.rite(d.rites.ev.period).id,'ember');d.rites.t.ember=1e8;
  const kinds=new Set();let pearls=0;for(let i=0;i<180;i++)for(const r of R.pull(d,10,rng,T1).results){kinds.add(r.kind);if(r.id==='dragonPearl')pearls++}
- assert.ok(!kinds.has('wings')&&!kinds.has('ultra'),'no wings in Dragon Hoard');assert.ok(d.owned.includes('d54')&&d.rites.ev.grand,'pet at 1800');assert.ok(pearls>0);
+ assert.ok(!kinds.has('wings')&&!kinds.has('ultra'),'no wings in Dragon Hoard');assert.ok((d.companionSkins||[]).includes('elf:hoarddrake')&&R.skinTier(d,'hoarddrake')>=1&&d.rites.ev.grand,'grand elf at 1800');assert.ok(!d.owned.includes('d54'),'pet is not the grand prize');assert.equal(R.grandOf(R.rite(d.rites.ev.period)).rar,'mr');assert.ok(pearls>0);
  assert.equal(d.rites.sc,1800*R.scalesPerPull);assert.equal(d.rites.ev.got.length,0);assert.equal(R.claimable(d).length,8);assert.equal(d.bag.dragonPearl,pearls);
  const tb=d.rites.t.ember;assert.equal(R.claimStep(d,120,rng,T1).length,1);assert.equal(d.rites.t.ember,tb+750);assert.equal(R.claimStep(d,120,rng,T1).length,0);assert.equal(R.claimStep(d,null,rng,T1).length,7);assert.equal(d.rites.ev.got.length,8);assert.equal(d.bag.dragonPearl,pearls+1);assert.equal(R.claimable(d).length,0);
  const t0=d.rites.t.ember;R.state(d,T1);assert.ok(t0>0);
  // Exchange: limits per rite; the pet again = 50 shards
  const sc=d.rites.sc;assert.ok(R.scaleBuy(d,1,T1));assert.ok(R.scaleBuy(d,1,T1));assert.equal(R.scaleBuy(d,1,T1),null);assert.equal(d.rites.sc,sc-4000);
- d.rites.sc+=30000;const pr=R.scaleBuy(d,0,T1);assert.equal(pr.kind,'pet');assert.equal(pr.shards,50);assert.equal(d.petShards.d54,50);
+ d.rites.sc+=30000;const pr=R.scaleBuy(d,0,T1);assert.equal(pr.kind,'pet');assert.ok(d.owned.includes('d54')&&pr.isNew,'exchange gives the Hoardflame Dragon pet');
  // Resonance: seven lit pearls + a chosen blessing
  d.bag.dragonPearl=9;assert.equal(R.resonate(d,rng,T1),null);assert.equal(R.resLight(d),1);assert.equal(R.resLight(d,true),6);assert.equal(d.rites.dl,7);assert.equal(d.bag.dragonPearl,2);
  assert.equal(R.resonate(d,rng,T1),null);assert.ok(R.resPick(d,3));const rz=R.resonate(d,rng,T1);assert.equal(rz.id,'chest3');assert.equal(d.rites.dl,0);
