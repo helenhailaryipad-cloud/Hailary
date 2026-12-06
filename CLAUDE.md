@@ -679,6 +679,10 @@ below `TOPUP_UI`), screen `topup`, opened by the home "Top-up" promo icon.
   (`festChances(kind)`: every step with progress, Top up / Paw earned), gold Draw. Lucky Kitten now pays one paw per STEP of a single
   top-up (`kittenSteps` 1.09 ... 345.99, best single top-up in optional `S.fest.ks` cents; was: every top-up >= 10.99). Roulette rows
   carry prism piles, Skip (localStorage `wow-fest-skip`) skips the spin; Lucky Star has Server-wide News / My News tabs (`festNews(tab)`).
+- Lucky Roulette odds by tier (2026-12-06, user: "the best is EUR 10.99 for 680 prisms, it gives double; all the others less"):
+  `wheelTiers[].best` (EUR 10.99) uses `wheelOddsBest` (1.8 / 1.9 / 2 / 2.1 = 10 / 15 / 70 / 5 %), every other tier `wheelOdds`
+  (1.1 / 1.3 / 1.5 / 1.7 = 20 / 60 / 14 / 6 %); bonus rounded up; EUR 1.09 tier 1 spin. Gold "Up to 2.1x · best rebate!" tag,
+  rules pop-up `festWheelRules`, AI Lucky Star lines follow the same odds.
 - Weekly Packs tab is a staircase (user: "лесенкой"): all five packs side by side, bottoms on one line, each a step
   taller (`.tp-wk1..5` min-height in cqh) with a growing prism pile (`topup-pile-2..6`); price buttons are light gold
   pills, not the painted plate (user: "rusty").
