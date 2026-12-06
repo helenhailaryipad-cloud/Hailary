@@ -62,7 +62,8 @@ console.log('PASS Rites vouchers');
 {const T1=R.anchor+R.eventDays*day+1000,d={scales:0,owned:['d0']};R.state(d,T1);assert.equal(R.rite(d.rites.ev.period).id,'ember');d.rites.t.ember=1e8;
  const kinds=new Set();let pearls=0;for(let i=0;i<180;i++)for(const r of R.pull(d,10,rng,T1).results){kinds.add(r.kind);if(r.id==='dragonPearl')pearls++}
  assert.ok(!kinds.has('wings')&&!kinds.has('ultra'),'no wings in Dragon Hoard');assert.ok(d.owned.includes('d54')&&d.rites.ev.grand,'pet at 1800');assert.ok(pearls>0);
- assert.equal(d.rites.sc,1800*R.scalesPerPull);assert.equal(d.rites.ev.got.length,8);assert.equal(d.bag.dragonPearl,pearls+1);
+ assert.equal(d.rites.sc,1800*R.scalesPerPull);assert.equal(d.rites.ev.got.length,0);assert.equal(R.claimable(d).length,8);assert.equal(d.bag.dragonPearl,pearls);
+ const tb=d.rites.t.ember;assert.equal(R.claimStep(d,120,rng,T1).length,1);assert.equal(d.rites.t.ember,tb+750);assert.equal(R.claimStep(d,120,rng,T1).length,0);assert.equal(R.claimStep(d,null,rng,T1).length,7);assert.equal(d.rites.ev.got.length,8);assert.equal(d.bag.dragonPearl,pearls+1);assert.equal(R.claimable(d).length,0);
  const t0=d.rites.t.ember;R.state(d,T1);assert.ok(t0>0);
  // Exchange: limits per rite; the pet again = 50 shards
  const sc=d.rites.sc;assert.ok(R.scaleBuy(d,1,T1));assert.ok(R.scaleBuy(d,1,T1));assert.equal(R.scaleBuy(d,1,T1),null);assert.equal(d.rites.sc,sc-4000);

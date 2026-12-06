@@ -953,6 +953,12 @@ that said "GodGacha" (a reference name) is now "Star Rites".
   Never sold for gold (`cost: Infinity`, `rite`; `riteMountNote`, companion room "Star Rites"). Altar: right bubble "Hoard
   Skins" (`riteSkins` pop-up, `riteInfo('skin', id)`). Art (image model) `art-source/rites/hoard/`, `mounted/ride-*`,
   `icons/mount-*`, `male/ride/empty-*`; `scripts/build-hoard-art.py`, `build-mounted.py mounts <ids>`, `build-male-ride.py <ids>`.
+- Dragon Hoard closer to the reference's dragon gacha (2026-12-06, 16 user photos): its Accumulative Rewards are claimed BY HAND
+  (rite flag `claim`; `settle` skips them, `Rites.claimable`, `claimStep(s, at|null)`): altar row "Accumulative Rewards n/next"
+  (`riteAccRow`, red dot), pop-up `riteAcc` (Claim / Claimed rows, Claim all; `riteSteps` opens it for this rite), `riteClaim` ->
+  `resultShow`; unclaimed rows are lost when the rite ends. Rare pool also has companion gear stones (`rareN`: Gear Ascension Gem
+  ×10, Spirit Firestone ×2; focus "Pets & companion gear"). Result window: "Perfect reward" (gold glow on good cards, `riteGood`)
+  or "All rewards", Pull ×n instead of Try Again, a small x1 pull closes itself after `RITE_AUTO_CLOSE` 8 s (a tap keeps it).
 - Own rewards per rite as in the reference (2026-12-05, user: "all is in the ChatGPT chat: some return, some not";
   `docs/reference-gachas.md`): Moonwell `extra: 'returns'` = its own tickets back at 80 / 160 / 250 / 385 / 585 pulls
   (800 ... 4,000; the earlier "no return in Moonwell" is withdrawn); Dragon Hoard keeps its returns + Dragon Pearl at 300;

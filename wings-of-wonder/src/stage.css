@@ -17016,3 +17016,28 @@ html body[data-screen=cityCompanion] #stage #main .cu-room .comp-stage .cu-privb
 html body[data-screen=cityCompanion] #stage #main .cu-room .comp-stage .cu-hide{position:absolute!important;left:.6rem;top:.4rem;width:auto;height:auto;min-height:0;margin:0;box-shadow:none}
 html body[data-screen=cityCompanion] #stage #main .cu-room .comp-stage .cu-hide{display:flex!important;width:auto!important;height:auto!important;min-width:0!important;padding:.1rem .5rem!important;border-radius:1em!important}
 html body[data-screen=cityCompanion] #stage #main .cu-room .comp-stage .cu-hide input{width:1em!important;height:1em!important;min-height:0!important;margin:0!important;padding:0!important}
+
+/* Dragon Hoard, Accumulative Rewards and result window (2026-12-06, user photos of the reference's dragon gacha) */
+#stage .ra-room .ra-acc{background:linear-gradient(#fffaf2f0,#ffeedcf0);box-shadow:0 0 0 1.5px #f0b27a,0 2px 6px #6a3a1a22;color:#5a3418}
+#stage .ra-room .ra-acc b{color:#c0501e}
+#stage .ra-room .ra-acc span{color:#5a3418;font-weight:900}
+#stage .ra-room .ra-acc .ra-accgo{color:#c0301e;font-weight:900;position:relative;padding-right:12px}
+#stage .ra-room .ra-acc .ra-accgo i{position:absolute;right:0;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#e8322a;box-shadow:0 0 0 1.5px #fff}
+#modal .ra-accpop{color:#3a2a1a}
+#modal .ra-accpop p{color:#5a4a3a}
+#modal .ra-accl li{display:grid;grid-template-columns:4.2em 1fr auto;align-items:center;gap:8px;background:#fffaf0;border-radius:10px;box-shadow:0 0 0 1px #ecd6b0;padding:6px 8px;margin:5px 0;color:#3a2a1a}
+#modal .ra-accl li>b{font:900 15px/1 Georgia,serif;color:#b0501e;text-align:center}
+#modal .ra-accl li>b small{display:block;font:600 9px/1.2 Arial,sans-serif;color:#8a6a4a}
+#modal .ra-accl li.due{background:#fff2d8;box-shadow:0 0 0 1.5px #f0b040}
+#modal .ra-accl li.done{opacity:.8}
+#modal .ra-accl li i{font-style:normal;font-weight:700;color:#7a6a5a;font-size:12px}
+#modal .ra-accl li i.ra-acck{color:#2a8a4a}
+#modal .ra-accl button.ra-accb{min-width:0!important;min-height:0!important;padding:6px 14px!important;border-radius:999px!important;border:0!important;background:linear-gradient(#ffe38a,#f0b02a)!important;color:#5a3000!important;font:900 13px/1 Arial,sans-serif!important;box-shadow:0 2px 0 #b07a10,0 0 0 1px #c08a20!important;position:relative}
+#modal .ra-accl button.ra-accb::before{display:none!important}
+#modal .ra-accl li span>img,#modal .ra-accl li span>.bag-ico{display:inline-block!important;vertical-align:middle;height:1.6em!important;width:auto!important;position:static!important}
+#modal .ra-accl button.ra-accb .ra-accd{position:absolute!important;display:block!important;right:-3px;top:-3px;width:9px;height:9px;border-radius:50%;background:#e8322a;box-shadow:0 0 0 1.5px #fff}
+html body[data-screen=rites] #stage #modal.den-pop .ra-res .ra-kicker.perf{display:inline-block;padding:3px 16px;border-radius:999px;background:linear-gradient(90deg,#fff4d000,#ffe7a0,#fff4d000);color:#b8600a;text-shadow:0 0 10px #ffd86a,0 0 2px #fff}
+html body[data-screen=rites] #stage #modal.den-pop .ra-res .rt-card.perf{border-color:#f0b830;box-shadow:0 0 0 1.5px #ffcf4a,0 0 16px #ffc83acc}
+html body[data-screen=rites] #stage #modal.den-pop .ra-res{text-align:center}
+#modal .ra-res .ra-auto-close{margin:6px 0 0;text-align:center;font:600 12px/1.2 Arial,sans-serif;color:#7a6a5a}
+#modal .ra-res .ra-auto-close b{color:#b0501e}
