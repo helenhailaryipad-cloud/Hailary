@@ -2268,12 +2268,12 @@ function cloudBattleView(){
   if(!riding&&path)path.remove();
   if(!riding){
    if(!c.done&&t>=nextShot){shots.push({at:t,big:false});actor.heroShotAt=t;nextShot=t+.65}
-   for(const p of pets){p.kick=Math.max(0,p.kick-dt*3);if(!c.done&&t>=p.next){bolts.push({at:t,from:p.i});p.kick=1;p.next=t+2.4}}
+   for(const p of pets){p.kick=Math.max(0,p.kick-dt*2);if(!c.done&&t>=p.next){bolts.push({at:t,from:p.i});p.kick=1;p.next=t+2.4}}
    if(!c.done&&t>=nextOrb){orb=t;nextOrb=t+3.2}
   }
   // Figures stand out from the painted hall (user: "Reina and the boss blend into the background"): a white rim and richer colour.
   if(!riding){ctx.save();ctx.shadowColor='#ffffffe6';ctx.shadowBlur=9;ctx.filter='saturate(1.18) contrast(1.06)';drawReina(ctx,actor,140,368,155,220);ctx.restore()}const bowAt=reinaBowPoint(140,368,155,220);
-  if(!riding)pets.forEach(p=>{const x=[70,205,110][p.i],y=[392,396,330][p.i],hop=Math.sin(t*3+p.i)*3+p.kick*6;ctx.save();ctx.globalAlpha=riding?.35:1;if(typeof drawPetEvoGlow==='function')drawPetEvoGlow(ctx,p.id,x,y,72,t+p.i*.9);drawPetAnim(ctx,p.id,x,y-hop,72,72,t+p.i*.37,p.kick>.4);ctx.restore()});
+  if(!riding)pets.forEach(p=>{const x=[70,205,110][p.i],y=[392,396,330][p.i],hop=Math.sin(t*3+p.i)*3+petKickShape(1-p.kick).lunge*6;ctx.save();ctx.globalAlpha=riding?.35:1;if(typeof drawPetEvoGlow==='function')drawPetEvoGlow(ctx,p.id,x,y,72,t+p.i*.9);drawPetAnim(ctx,p.id,x,y-hop,72,72,t+p.i*.37,petKickShape(1-p.kick).atk);ctx.restore()});
   if(!c.done||wall-c.doneAt<600){ctx.save();ctx.filter='saturate(1.2) contrast(1.08)';if(role==='Boss'){ctx.shadowColor='#ffd361';ctx.shadowBlur=14}else{ctx.shadowColor='#ffffffe6';ctx.shadowBlur=10}if(t-hurt<.12)ctx.filter='brightness(1.8)';ctx.globalAlpha=foeA;drawCloudFoe(ctx,art,486,369,200,245,t,nextOrb,orb,hurt);ctx.restore()}
   for(let i=shots.length-1;i>=0;i--){const k=(t-shots[i].at)/.3;if(k>=1){const n=dmg(shots[i].big);nums.push({at:t,n,big:shots[i].big,x:470+Math.random()*40,y:200});addImpact(g,480,232,shots[i].big?'#ffe27a':'#fff0c0');hurt=t;shots.splice(i,1)}else{const ax=bowAt[0]+(470-bowAt[0])*k,ay=bowAt[1]+(236-bowAt[1])*k,col=registeredShootBitmap()?.color||'#ffe27a',len=Math.min(ax-bowAt[0],shots[i].big?150:95);
    // a glowing trail behind each arrow, in the bow's colour (the Celestial Arrow's is longer and wider)

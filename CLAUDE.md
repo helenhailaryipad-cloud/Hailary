@@ -1394,6 +1394,11 @@ of d0-d3 say what the paintings show (Grove Dragonling, Ember Drake, Moon Dragon
   through the cells with SMIL, an attack pose every ~6 s, the three out of step). Chat preview: `party-*`, `cloud-sky-*`
   and the small Cloud War place icons went into `pack-small` to make room for the 54 sheets under 511 files (the map
   draws them through `artPath` now).
+- Smooth pets (2026-12-06, user: "the pets jerk somehow, make the animation smoother"): the two idle cells are different
+  poses, so swapping them every 0.65 s read as a twitch. Now idle = cell 0 breathing from the feet (`PET_BREATH_S` 2.6 s, scale
+  y +2.2% / x -0.8%, eased), the attack cell FADES in and out over it: canvas `drawPetAnim(...,atk 0..1)` with `petKickShape(f)`
+  (fade in .18, hold, fade out .32; smooth lunge sin), strikes last `PET_KICK` .5 s (crawl) / .5 s (Cloud War); home
+  `petAnimSvg` = animateTransform breathing + an opacity-faded attack layer every `PET_HOME_CYCLE` 8.4 s (spline-eased SMIL).
 - Pet Gear and Pet Talent (user sent 15 reference photos, no text; original names, icons and numbers, similar
   mechanics). Formation sub-tabs are now Pet Feeding / Pet Gear / Pet Talent (`petModes`; Star-up stays in Gallery,
   the badge forge in the Badge tab). Both systems belong to the Primary Pet SLOT (0-2), stay when the pet is replaced,

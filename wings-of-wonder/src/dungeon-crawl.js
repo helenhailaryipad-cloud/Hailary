@@ -9,22 +9,36 @@ const PET_SPOTS=[[-66,12],[-120,-24],[-140,40]],PET_HIT=.35,PET_PACE=2.4;
 function petArtId(id){return Number(id.slice(1))>3?'familiar-'+id.slice(1):id}
 // Pet animation (user: "animate the three pets beside her"): sheets `pet-anim-<art>` from scripts/build-pet-anim.py hold
 // three cells (painting, breath, attack); the pet's picture square sits at PET_ANIM_PAD..+PET_ANIM_SQ of a cell, so a
-// frame lines up with the plain picture. Idle = breath every half PET_ANIM_IDLE, attack frame while it strikes.
+// frame lines up with the plain picture. Idle and strike: see drawPetAnim.
 // Units: the cell is drawn as 640 units whatever its pixel size (the sheets are built at 1280 px since 2026-12-01).
 const PET_ANIM_CELL=640,PET_ANIM_SQ=492,PET_ANIM_PAD=74,PET_ANIM_IDLE=1.3;
 const PET_ANIM_IDS=new Set(['d0','d1','d2','d3',...Array.from({length:51},(_,i)=>'familiar-'+(i+4))]);
-function drawPetAnim(c,id,x,floor,w,h,t,attacking){
+// Smooth since 2026-12-06 (user: "the pets jerk somehow, make the animation smoother"): the two idle cells are different
+// poses, so swapping them read as a twitch. Idle = the painting (cell 0) breathing softly from the feet (PET_BREATH_*);
+// the attack cell fades in and out over it (`atk` 0..1, see petKickShape) instead of popping.
+const PET_BREATH_S=2.6,PET_BREATH_Y=.022,PET_BREATH_X=.008,PET_KICK=.5;
+// Envelope of one pet strike from f = 0 (fired) to 1 (done): attack pose fades in fast, holds, fades out; lunge out and back.
+function petKickShape(f){f=Math.max(0,Math.min(1,f));const e=x=>x*x*(3-2*x);return {atk:f<=0||f>=1?0:e(Math.min(1,f/.18,(1-f)/.32)),lunge:Math.sin(Math.PI*f)}}
+function drawPetAnim(c,id,x,floor,w,h,t,atk){
  const art=petArtId(id),im=typeof artBitmap==='function'?artBitmap('pet-anim-'+art):null;
  if(!im?.complete||!im.naturalWidth)return drawArtSprite(c,art,x,floor,w,h);
- const size=Math.min(w,h),k=size/PET_ANIM_SQ,cell=im.naturalHeight,frame=attacking?2:Math.floor(t/(PET_ANIM_IDLE/2))%2;
- c.drawImage(im,frame*cell,0,cell,cell,x-size/2-PET_ANIM_PAD*k,floor-size-PET_ANIM_PAD*k,PET_ANIM_CELL*k,PET_ANIM_CELL*k);return true;
+ const a=atk===true?1:Math.max(0,Math.min(1,+atk||0)),still=typeof motionAllowed==='function'&&!motionAllowed();
+ const b=still?0:Math.sin(t/PET_BREATH_S*Math.PI*2)*(1-a),sy=1+PET_BREATH_Y*b,sx=1-PET_BREATH_X*b;
+ const size=Math.min(w,h),k=size/PET_ANIM_SQ,cell=im.naturalHeight,S=PET_ANIM_CELL*k,dx=-size/2-PET_ANIM_PAD*k,dy=-size-PET_ANIM_PAD*k;
+ c.save();c.translate(x,floor);c.scale(sx,sy);const base=c.globalAlpha;
+ if(a<1){c.globalAlpha=base*(1-a*a);c.drawImage(im,0,0,cell,cell,dx,dy,S,S)}
+ if(a>0){c.globalAlpha=base*Math.min(1,a*1.4);c.drawImage(im,2*cell,0,cell,cell,dx,dy,S,S)}
+ c.restore();return true;
 }
-// The same on the home screen, without a canvas: an SVG whose picture steps through the cells (SMIL, discrete), with
-// an attack pose now and then; `delay` keeps the three pets out of step.
+// The same on the home screen, without a canvas: an SVG with the painting breathing from the feet (animateTransform,
+// spline-eased) and the attack cell fading over it now and then; `delay` keeps the three pets out of step.
+const PET_HOME_CYCLE=8.4;
 function petAnimSvg(id,delay=0){
- const art=petArtId(id),C=PET_ANIM_CELL,steps=[0,1,0,1,0,1,0,1,2],len=[.65,.65,.65,.65,.65,.65,.65,.65,.7],total=len.reduce((a,b)=>a+b,0);
- let acc=0;const times=steps.map((_,i)=>{const v=acc/total;acc+=len[i];return v.toFixed(4)});
- return `<svg class="pet-anim" viewBox="${PET_ANIM_PAD} ${PET_ANIM_PAD} ${PET_ANIM_SQ} ${PET_ANIM_SQ}" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><clipPath id="petAnimCell"><rect width="${C}" height="${C}"/></clipPath><g clip-path="url(#petAnimCell)"><image href="${artPath('pet-anim-'+art)}" width="${C*3}" height="${C}"><animate attributeName="x" dur="${total}s" begin="-${delay}s" repeatCount="indefinite" calcMode="discrete" keyTimes="${times.join(';')}" values="${steps.map(f=>-f*C).join(';')}"/></image></g></svg>`;
+ const art=petArtId(id),C=PET_ANIM_CELL,src=artPath('pet-anim-'+art),fx=C/2,fy=PET_ANIM_PAD+PET_ANIM_SQ,ease='.45 0 .55 1';
+ const img=(f,extra='')=>`<image href="${src}" x="${-f*C}" y="0" width="${C*3}" height="${C}"${extra}/>`;
+ const atk=`<animate attributeName="opacity" dur="${PET_HOME_CYCLE}s" begin="-${delay}s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.78;.81;.9;.94;1" values="0;0;1;1;0;0" keySplines="${Array(5).fill(ease).join(';')}"/>`;
+ const breathe=`<animateTransform attributeName="transform" type="scale" dur="${PET_BREATH_S}s" begin="-${(delay*.7).toFixed(2)}s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" values="1 1;${1-PET_BREATH_X} ${1+PET_BREATH_Y};1 1" keySplines="${ease};${ease}"/>`;
+ return `<svg class="pet-anim" viewBox="${PET_ANIM_PAD} ${PET_ANIM_PAD} ${PET_ANIM_SQ} ${PET_ANIM_SQ}" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><clipPath id="petAnimCell"><rect width="${C}" height="${C}"/></clipPath><g transform="translate(${fx} ${fy})"><g>${breathe}<g transform="translate(${-fx} ${-fy})" clip-path="url(#petAnimCell)">${img(0)}<g opacity="0">${atk}${img(2)}</g></g></g></g></svg>`;
 }
 function crawlPets(g){
  const a=g.crawl;if(a.pets)return a.pets;
@@ -63,7 +77,7 @@ function petCounter(g){
   const have=WonderGear.talentIds(S,p.slot);
   if(have.includes('aftershock'))p.charged=true;
   if(!have.includes('riposte')||g.clock-(p.riposteAt??-99)<WonderGear.riposteEvery)continue;
-  p.riposteAt=g.clock;p.kick=.28;
+  p.riposteAt=g.clock;p.kick=PET_KICK;
   a.petShots.push({x:p.x+16,y:p.y-34,tx:a.enemy.x,ty:a.enemy.y-(g.enemy.boss?110:70),life:.3,max:.3,color:'#7fffd0'});
   g.particles.push({text:'RIPOSTE',x:p.x-20,y:p.y-70,color:'#7fffd0',life:.9});
   battleDamage(WonderGear.petBolt(S,p.slot,p.id,{riposte:true,enemyRatio:g.enemy.hp/g.enemy.maxhp,boss:!!g.enemy.boss,count:0}));
@@ -80,7 +94,7 @@ function petSupport(g,dt){
  const pets=crawlPets(g);
  if(pets.length&&!a.petsHailed){a.petsHailed=true;battleLog(pets.map(p=>item(p.id).name).join(', ')+(pets.length>1?' fight':' fights')+' beside REINA.');}
  for(const p of pets){
-  p.cd-=dt;if(p.cd>0)continue;p.cd=WonderGear.petBoltPace(S,p.slot);p.kick=.28;p.count++;
+  p.cd-=dt;if(p.cd>0)continue;p.cd=WonderGear.petBoltPace(S,p.slot);p.kick=PET_KICK;p.count++;
   a.petShots.push({x:p.x+16,y:p.y-34,tx:a.enemy.x,ty:a.enemy.y-(g.enemy.boss?110:70),life:.36,max:.36,color:item(p.id).color,sz:typeof PetEvo!=='undefined'?PetEvo.size(S,p.id):1});
   const ctx={first:!p.fired,enemyRatio:g.enemy.hp/g.enemy.maxhp,boss:!!g.enemy.boss,count:p.count,charged:!!p.charged};
   battleDamage(WonderGear.petBolt(S,p.slot,p.id,ctx));p.fired=true;p.charged=false;
@@ -108,10 +122,10 @@ function drawPetEvoGlow(c,id,x,floor,size,t){
  c.restore();
 }
 function drawCrawlPet(c,g,p){
- const still=!motionAllowed(),hop=still?0:p.moving?Math.abs(Math.sin(g.clock*9+p.i*1.7))*7:Math.sin(g.clock*2.6+p.i*2)*2+2,lunge=still?0:p.kick*46;
+ const still=!motionAllowed(),ks=petKickShape(1-p.kick/PET_KICK),hop=still?0:p.moving?Math.abs(Math.sin(g.clock*9+p.i*1.7))*7:Math.sin(g.clock*2.6+p.i*2)*2+2,lunge=still?0:ks.lunge*14;
  c.save();c.fillStyle='rgba(20,28,40,.34)';c.beginPath();c.ellipse(p.x,p.y+6,28-hop*.6,7,0,0,Math.PI*2);c.fill();
  drawPetEvoGlow(c,p.id,p.x,p.y+7,76,(g.clock||0)+p.i*.9);
- drawPetAnim(c,p.id,p.x+lunge,p.y+7-hop,76,76,(g.clock||0)+p.i*.37,p.kick>.3);c.restore();
+ drawPetAnim(c,p.id,p.x+lunge,p.y+7-hop,76,76,(g.clock||0)+p.i*.37,ks.atk);c.restore();
 }
 function setupCrawl(g){g.crawl={hero:{x:118,y:330,tx:285,ty:310},enemy:{x:520,y:300},engaged:false,exitReady:false,shots:[],danger:null,roomTime:0};}
 function crawlRoom(g){const a=g.crawl;a.hero={x:118,y:330,tx:285,ty:310};a.enemy={x:520,y:g.stage===2?BOSS_LANE.top:300};a.engaged=false;a.engagedAt=null;a.exitReady=false;a.shots=[];a.danger=null;a.roomTime=0;g.transition=0;if(a.pets){for(const p of a.pets){p.x=a.hero.x+PET_SPOTS[p.i][0];p.y=a.hero.y+PET_SPOTS[p.i][1];p.cd=1.2+p.i*.8;p.kick=0;p.fired=false}a.petShots=[]}}
