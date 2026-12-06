@@ -17226,3 +17226,26 @@ html body[data-screen=cityCompanion] #stage #main .cu-room .comp-stage img.cu-fe
 html body #stage .cu-mritem{display:inline-flex;align-items:center;gap:6px;margin:2px 0}
 html body #stage .cu-mritem img,html body #stage .cu-mritem i{width:40px!important;height:40px!important;flex:0 0 40px}
 html body #stage .cu-mritem b{font-size:14px;color:#5a3d12}
+
+/* Back Accessory tiers and Special Skills (2026-12-06, user photos of the reference's Back Accessory page) */
+html body #stage .cu-room .cu-spsk{position:absolute;right:3%;top:16%;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;box-shadow:none;padding:0;min-height:0;width:auto;color:#6b4a14;font:800 12px/1.1 Arial,sans-serif;z-index:3}
+html body #stage .cu-room .cu-spsk::before{display:none}
+html body #stage .cu-room .cu-spsk i{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fffbe8,#f2d58a 70%,#d9ae4b);border:2px solid #fff;box-shadow:0 2px 8px #b8892e55;font-style:normal;font-size:22px;color:#8a5a10}
+html body #stage .cu-room .cu-spsk span{text-shadow:0 0 4px #fff,0 0 2px #fff}
+html body #stage .cu-bess{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+html body #stage .cu-bess .cu-ess{width:52px;min-width:0}
+#modal.cu-pop .cu-bskills h2{margin:0 0 4px;color:#6b4a14;text-align:center}
+#modal.cu-pop .cu-bsk{display:flex;gap:10px;align-items:center;padding:6px 8px;margin:5px 0;border-radius:12px;background:linear-gradient(180deg,#fffaf0,#fbefd2);border:1px solid #e6cf97}
+#modal.cu-pop .cu-bsk.off{opacity:.72}
+#modal.cu-pop .cu-bsk img{width:52px;height:52px;object-fit:contain;flex:0 0 52px}
+#modal.cu-pop .cu-bsk span{display:flex;flex-direction:column;gap:1px;color:#4a3418;font-size:12px}
+#modal.cu-pop .cu-bsk span b{font-size:13px;color:#5a3d12}
+#modal.cu-pop .cu-bsk span i{font-style:normal;color:#1f7a3a;font-weight:700}
+#modal.cu-pop .cu-bsk span small{color:#6b5a3e}
+
+/* Back Accessory: group tabs take a row like the rarity tabs */
+html body[data-screen=cityCompanion] #stage #main .cu-room.cu-back[data-mode=Tier-up]{grid-template-rows:auto minmax(0,1fr) auto auto auto auto auto}
+#modal.cu-pop .cu-bskills .cu-bskhint{margin:0 0 6px;font:600 .78rem/1.35 Arial,sans-serif;color:#7a6a50;text-align:center}
+html body[data-screen=cityCompanion] #stage #main .cu-room.cu-back .comp-card img{height:clamp(2.6rem,10cqw,4.4rem)}
+html body[data-screen=cityCompanion] #stage #main .cu-room.cu-back .cu-rars{padding-top:.1rem}
+@media (max-height:760px){html body[data-screen=cityCompanion] #stage #main .cu-room.cu-back .comp-card img{height:2.6rem}html body[data-screen=cityCompanion] #stage #main .cu-room.cu-back .comp-card{grid-template-rows:auto 2.2em 1.1em}}

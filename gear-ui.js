@@ -1503,7 +1503,7 @@ function cityPet(){
 
 let companionKey='elf',companionMode='Upgrade',companionPick={};
 const companionForms=['Classic','Moonlight','Sunfire'];
-function companionModes(key){return ['Upgrade','Tier-up','Morphing','Equip']}
+function companionModes(key){return key==='back'?['Tier-up','Morphing','Equip']:['Upgrade','Tier-up','Morphing','Equip']}
 function companionTab(key,mode){
  if(!WonderGear.companionTypes[key])return;
  companionKey=key;
@@ -1576,7 +1576,7 @@ function cityCompanion(){
  if(companionMode==='Looks')companionMode='Morphing';
  const list=companionChoices(key),pick0=companionPicked(key);
  const nav=Object.entries(r.companionTypes).map(([k,x])=>'<button aria-pressed="'+(k===key)+'" onclick="companionTab(\''+k+'\',companionMode)"><img src="'+companionIcon(k,k==='mount'?chosenMount().id:r.companionSkin(S,k).id)+'" alt=""><span>'+x.name+'</span>'+(CompUp.due(S,k)?'<i class="cu-dot"></i>':'')+'</button>').join('');
- const modes='<div class="comp-modes">'+companionModes(key).map(m=>'<button aria-pressed="'+(m===companionMode)+'" onclick="companionTab(\''+key+'\',\''+m+'\')">'+m+(m==='Upgrade'&&CompUp.due(S,key)&&(!CompUp.upgradeWhy(S,key)||CompUp.charmsOf(key).some((_,i)=>!CompUp.charmWhy(S,key,i)))||m==='Tier-up'&&!CompUp.tierWhy(S,key)?'<i class="cu-dot"></i>':'')+'</button>').join('')+'</div>';
+ const modes='<div class="comp-modes">'+companionModes(key).map(m=>'<button aria-pressed="'+(m===companionMode)+'" onclick="companionTab(\''+key+'\',\''+m+'\')">'+m+(m==='Upgrade'&&CompUp.due(S,key)&&(!CompUp.upgradeWhy(S,key)||CompUp.charmsOf(key).some((_,i)=>!CompUp.charmWhy(S,key,i)))||m==='Tier-up'&&(key==='back'?CompUp.backDue(S):!CompUp.tierWhy(S,key))?'<i class="cu-dot"></i>':'')+'</button>').join('')+'</div>';
  const top='<div class="comp-top"><strong>'+t.name+'</strong>'+[['gold',S.gold],['wishes',S.tickets],['crystals',S.scales]].map(([i,n])=>'<span>'+uiIcon(i)+fmt(n)+'</span>').join('')+'</div>';
  const foot=modes+'<div class="comp-nav"><button class="comp-back" data-back aria-label="Back to city" onclick="go(\'home\')">‹</button>'+nav+'</div>';
  const previous=document.querySelector?.('.comp-cards'),scroll=previous?.dataset?.key===key?previous.scrollLeft:0;
@@ -1585,26 +1585,29 @@ function cityCompanion(){
  }
  const look=registeredLook(),weapon=S.atelier?.weapon||((S.reinaFashion?.equipped&4)?12:13);
  let pick=pick0,strip='',body;
- if(companionMode==='Morphing'){
+ if(key==='back'&&companionMode!=='Equip'){
+  const b=cuBackStrip(list,pick);pick=b.pick;strip=b.strip;
+  body=companionMode==='Tier-up'?cuBackTierBody(pick):cuMorphBody(key,pick);
+ }else if(companionMode==='Morphing'){
   const rars=['SR','SSR','UR','MR'].filter(x=>list.some(y=>cuRarOf(key,y)===x));
   if(!rars.includes(cuRar))cuRar=cuRarOf(key,pick)||rars[0];
-  if(cuRarOf(key,pick)!==cuRar)pick=list.find(y=>cuRarOf(key,y)===cuRar)||pick;
+  if(cuRarOf(key,pick)!==cuRar){pick=list.find(y=>cuRarOf(key,y)===cuRar)||pick;companionPick[key]=pick.id;}
   const worn=companionWorn(key);
   const cards=list.filter(x=>cuRarOf(key,x)===cuRar).map(x=>{const own=companionOwns(key,x.id),st=x.rite?(Rites.skinOf?.(x.id)?Rites.skinTier(S,x.id):0):own?CompUp.stars(S,key,x.id):0;
    return '<button class="comp-card r-'+cuRar.toLowerCase()+'" aria-pressed="'+(x.id===pick.id)+'" onclick="pickCompanion(\''+x.id+'\')"><i class="cu-rb">'+cuRar+'</i><img src="'+companionIcon(key,x.id)+'" alt="" loading="lazy"><span>'+esc(x.name)+'</span>'+(worn===x.id?'<em>In use</em>':own?'<em class="st">'+st+'★</em>':'<em class="price">'+(x.rite?'Star Rites':x.mr?'MR item':fmt(x.cost))+'</em>')+'</button>'}).join('');
   strip='<div class="cu-rars">'+rars.map(x=>'<button aria-pressed="'+(x===cuRar)+'" onclick="cuRar=\''+x+'\';companionPick[companionKey]=null;cityCompanion()">'+x+'</button>').join('')+'</div><div class="comp-cards" data-key="'+key+'">'+cards+'</div>';
   const m=cuMorphBody(key,pick);body={stats:m.stats,action:m.action};
  }else body=companionMode==='Tier-up'?cuTierBody(key):cuUpgradeBody(key);
- if(companionMode!=='Morphing')strip=body.strip||'';
+ if(companionMode!=='Morphing'&&key!=='back')strip=body.strip||'';
  const fm=CompUp.formsOf(key).length&&companionMode==='Tier-up'?cuFormView(key,v.tier):null;
- const title=fm?fm.title:companionMode==='Upgrade'?'Lv.'+v.level+' '+esc(pick.name):companionMode==='Tier-up'?'T'+v.tier+' '+esc(pick.name):esc(pick.name);
+ const title=fm?fm.title:key==='back'?'T'+CompUp.backTier(S,pick.id)+' '+esc(pick.name):companionMode==='Upgrade'?'Lv.'+v.level+' '+esc(pick.name):companionMode==='Tier-up'?'T'+v.tier+' '+esc(pick.name):esc(pick.name);
  const cp=Object.entries(CompUp.slot(S,key).stats).reduce((a,[k,n])=>a+n*({attack:5,health:1/3,defense:4,penetration:3,elementalAttack:3,elementalDefense:3,accuracy:12,dodge:18}[k]||0),0);
  const preview=fm?fm.stage:key==='mount'?'<img class="comp-figure" src="'+mountedLookPath(pick.id)+'" alt="Reina riding '+esc(pick.name)+'">'
   :key==='elf'?'<img class="comp-figure comp-float" src="'+companionIcon(key,pick.id)+'" alt="'+esc(pick.name)+'">'
   :key==='footprint'?'<img class="comp-figure" src="'+registeredLookPath(look.dress,look.hair,weapon,'','')+'" alt="Reina">'+stepTrack(pick.id,'room-steps')
   :'<img class="comp-figure" src="'+registeredLookPath(look.dress,look.hair,weapon,'',wardrobeExtrasTag({[key]:pick.id}))+'" alt="Reina with '+esc(pick.name)+'">';
- $('#main').innerHTML='<section class="comp-room cu-room" data-mode="'+companionMode+'">'+top
-  +'<div class="comp-stage"><h2>'+title+'</h2><b class="cu-cp">⚔ '+fmt(Math.round(cp))+'</b>'+(key!=='mount'?'<label class="cu-hide"><input type="checkbox" '+(v.hidden?'checked':'')+' onchange="cuHide(\''+key+'\',this.checked)"> Hide</label>':'')+preview+(companionMode==='Upgrade'?cuPrivRibbon():'')+'</div>'
+ $('#main').innerHTML='<section class="comp-room cu-room'+(key==='back'?' cu-back':'')+'" data-mode="'+companionMode+'">'+top
+  +'<div class="comp-stage"><h2>'+title+'</h2><b class="cu-cp">⚔ '+fmt(Math.round(cp))+'</b>'+(key!=='mount'?'<label class="cu-hide"><input type="checkbox" '+(v.hidden?'checked':'')+' onchange="cuHide(\''+key+'\',this.checked)"> Hide</label>':'')+preview+(companionMode==='Upgrade'?cuPrivRibbon():'')+(key==='back'?'<button class="cu-spsk" onclick="cuBackSkills()">'+denPlain+'<i>✦</i><span>Special Skill</span></button>':'')+'</div>'
   +strip
   +'<div class="comp-panel"><div class="comp-stats">'+body.stats+'</div><div class="comp-action">'+body.action+'</div></div>'
   +foot+'</section>';

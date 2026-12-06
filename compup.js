@@ -61,8 +61,52 @@ const CompUp = {
   // stats instead of ARP / DEF, ours at 1/40 (gold SR = the Pink Phantom kind, gold SSR = the Cyberwatch kind).
   // MR (user photo of the reference's MR cloak "Dreams Come True": ATK +3,600, HP +36K, ELEM. ATK / DEF +1,800, Cloak Stats
   // +15% a star): a copy item instead of gold (useSkinItem).
-  rarsBy: { cloak: { SR: { atk: 18, hp: 183, ea: 9, ed: 9, pct: 5 }, SSR: { atk: 62, hp: 250, ea: 25, ed: 12, pct: 10 }, MR: { atk: 90, hp: 900, ea: 45, ed: 45, pct: 15 } } },
+  rarsBy: { back: { SR: { atk: 8, hp: 150, pen: 3, def: 3, pct: 0 }, SSR: { atk: 20, hp: 400, pen: 8, def: 8, pct: 0 }, MR: { atk: 212, hp: 4250, pen: 88, def: 88, pct: 0 } },
+    cloak: { SR: { atk: 18, hp: 183, ea: 9, ed: 9, pct: 5 }, SSR: { atk: 62, hp: 250, ea: 25, ed: 12, pct: 10 }, MR: { atk: 90, hp: 900, ea: 45, ed: 45, pct: 15 } } },
   rarsOf(key) { return this.rarsBy[key] || this.rars; },
+  // ---- Back Accessory (user photos of the reference's Back Accessory page: every look has its OWN tier, T147 Dino Backpack,
+  // raised with three essences Basic / Fine / Advanced = 200 / 1,000 / 3,000 Blessing Points; a tier adds ATK +11, HP +219,
+  // ARP / DEF +4 on an SR look, ATK +117, HP +2,336, ARP / DEF +48 on an MR one; activation SR ATK +300, HP +6,000, ARP / DEF
+  // +120 a star, MR ATK +8,500, HP +170K, ARP / DEF +3,500; each look a Special Skill, Lv.1 Flourishing Vitality HP +6,720,
+  // DEF +144; tabs Exquisite (SR / SSR) and Ancestral (MR)). Ours: stats at 1/40, essence points at 1/10. Placeholders.
+  back: {
+    ess: [['matBack', 20], ['backEssFine', 100], ['backEssAdv', 300]],
+    max: 200, need: { SR: 9, SSR: 15, MR: 38 },
+    per: { SR: { attack: .28, health: 5.5, penetration: .1, defense: .1 }, SSR: { attack: .7, health: 14, penetration: .25, defense: .25 }, MR: { attack: 2.9, health: 58, penetration: 1.2, defense: 1.2 } },
+    skills: [['Flourishing Vitality', { health: 168, defense: 3.6 }], ['Tough Body', { health: 120, defense: 6 }], ['Keen Strap', { attack: 9, penetration: 3 }], ['Lucky Charm', { accuracy: .5, dodge: .5 }]],
+    skillMul: { SR: 1, SSR: 2, MR: 6 },
+    groups: [['Exquisite', ['SR', 'SSR']], ['Ancestral', ['MR']]]
+  },
+  backTier(s, id) { return s.compup?.bt?.[id] || 0; },
+  backPts(s, id) { return s.compup?.bp?.[id] || 0; },
+  backNeed(rar, t) { return this.back.need[rar] * (t + 1); },
+  backEssPts(s) { return this.back.ess.reduce((a, [id, v]) => a + WonderGear.bagCount(s, id) * v, 0); },
+  backSkill(skin) { const i = Math.max(0, (WonderGear.companionSkins.back || []).findIndex(x => x.id === skin.id)); return this.back.skills[i % this.back.skills.length]; },
+  backSkillFx(skin, lv) { const [, fx] = this.backSkill(skin), m = this.back.skillMul[this.rarOf(skin)] || 1, o = {}; for (const [k, n] of Object.entries(fx)) o[k] = +(n * m * lv).toFixed(2); return lv ? o : {}; },
+  backTierStats(skin, t) { const p = this.back.per[this.rarOf(skin)] || {}, o = {}; for (const [k, n] of Object.entries(p)) o[k] = +(n * t).toFixed(2); return t ? o : {}; },
+  backWhy(s, skin) {
+    if (!WonderGear.ownsCompanionSkin(s, 'back', skin.id)) return 'Activate this look first';
+    if (this.backTier(s, skin.id) >= this.back.max) return 'Highest tier reached';
+    if (!this.backEssPts(s) && this.backPts(s, skin.id) < this.backNeed(this.rarOf(skin), this.backTier(s, skin.id))) return 'No Back Accessory essence';
+    return '';
+  },
+  // Spends essences (Basic first) toward the next tier of one look; points past the tier stay on the bar.
+  backUp(s, skin) {
+    if (this.backWhy(s, skin)) return 0;
+    const v = this.state(s), rar = this.rarOf(skin), t = this.backTier(s, skin.id), need = this.backNeed(rar, t);
+    let pts = this.backPts(s, skin.id);
+    for (const [id, val] of this.back.ess) while (pts < need && WonderGear.bagCount(s, id)) { WonderGear.bagTake(s, id, 1); pts += val; }
+    v.bt ??= {}; v.bp ??= {};
+    if (pts >= need) { v.bt[skin.id] = t + 1; pts -= need; }
+    if (pts) v.bp[skin.id] = pts; else delete v.bp[skin.id];
+    return (v.bt[skin.id] || 0) > t ? 1 : 0;
+  },
+  backStats(s) {   // tiers and Special Skills of every owned back look (added like morphing, after the slot %)
+    const o = {}, add = x => { for (const [k, n] of Object.entries(x)) o[k] = +((o[k] || 0) + n).toFixed(2); };
+    for (const x of this.ownedSkins(s, 'back')) { add(this.backTierStats(x, this.backTier(s, x.id))); add(this.backSkillFx(x, this.stars(s, 'back', x.id))); }
+    return o;
+  },
+  backDue(s) { return this.backEssPts(s) > 0 && this.ownedSkins(s, 'back').some(x => this.backTier(s, x.id) < this.back.max); },
   starMax: 10,
   rarOf(skin) { return skin.mr ? 'MR' : skin.rite ? null : skin.cost >= 1000 ? 'SSR' : 'SR'; },   // Star Rites skins count through Rites
   ascendGold(skin, star) { return Math.max(500, skin.cost || 0) * 2 * star; },
@@ -97,7 +141,7 @@ const CompUp = {
 
   state(s) {
     const v = s.compup && typeof s.compup === 'object' ? s.compup : {};
-    v.x ??= {}; v.tp ??= {}; v.ch ??= {}; v.st ??= {}; v.eq ??= {}; v.bag ??= []; v.uid ??= 0;
+    v.x ??= {}; v.tp ??= {}; v.ch ??= {}; v.bt ??= {}; v.bp ??= {}; v.st ??= {}; v.eq ??= {}; v.bag ??= []; v.uid ??= 0;
     s.compup = v; return v;
   },
   comp(s, key) { return WonderGear.companionState(s, key); },
@@ -165,7 +209,7 @@ const CompUp = {
     const o = { attack: r.atk * stars, health: r.hp * stars };
     if (r.pen) o.penetration = r.pen * stars; if (r.def) o.defense = r.def * stars;
     if (r.ea) o.elementalAttack = r.ea * stars; if (r.ed) o.elementalDefense = r.ed * stars;
-    o.pct = r.pct * stars; return o;
+    if (r.pct) o.pct = r.pct * stars; return o;
   },
   // MR looks: the first copy item activates the look ("key:id" in s.companionSkins), every further one lights a star.
   useSkinItem(s, key, skin) {
@@ -304,6 +348,7 @@ const CompUp = {
     const cs = this.charmsOf(key); add(cs[0].id, this.dungeon.charms[diff] * mul); add(cs[1].id, this.dungeon.charms[diff] * mul);
     let st = 0, sun = 0, gem = 0, fire = 0; for (let k = 0; k < mul; k++) { if (rng() < this.dungeon.stone[diff]) st++; if (rng() < this.dungeon.sun[diff]) sun++; if (rng() < this.dungeon.gem[diff]) gem++; if (rng() < this.dungeon.fire[diff]) fire++; }
     add('compStone', st); add(cs[2].id, sun); add('compGearStone', gem); add('compFire', fire);
+    if (key === 'back') { add('backEssFine', (diff + 1) * mul); add('backEssAdv', sun); }
     const gear = []; for (let k = 0; k < mul; k++) gear.push(this.dropGear(s, key, diff, rng));
     return { items, gear };
   },
@@ -381,6 +426,7 @@ const CompUp = {
       for (const [k, n] of Object.entries(this.subStats(p))) add(k, n);
     }
     for (const [k, n] of Object.entries(this.setGive(s, key))) add(k, n);
+    if (key === 'back') for (const [k, n] of Object.entries(this.backStats(s))) add(k, n);
     for (let i = 0; i < 5; i++) for (const [k, n] of Object.entries(this.skillFx(key, i, this.skillLv(c.level, i)))) add(k, n);
     return { stats: o, pct, own };
   },
@@ -409,7 +455,8 @@ const CompUp = {
       && Array.isArray(v.bag ?? []) && (v.bag ?? []).length <= this.bagMax && (v.bag ?? []).every(piece)
       && int(v.uid ?? 0, 0, 1e9) && (v.pv === undefined || int(v.pv, 0, 1e6))
       && (v.pc === undefined || Array.isArray(v.pc) && v.pc.length <= this.priv.days && new Set(v.pc).size === v.pc.length && v.pc.every(n => int(n, 0, this.priv.days - 1)))
-      && (v.sp === undefined || obj(v.sp) && Object.entries(v.sp).every(([k, n]) => this.pack(k) && int(n, 0, 1)));
+      && (v.sp === undefined || obj(v.sp) && Object.entries(v.sp).every(([k, n]) => this.pack(k) && int(n, 0, 1)))
+      && obj(v.bt ?? {}) && Object.values(v.bt ?? {}).every(n => int(n, 0, this.back.max)) && obj(v.bp ?? {}) && Object.values(v.bp ?? {}).every(n => int(n, 0, 1e6));
   }
 };
 if (typeof module !== 'undefined') module.exports = CompUp;
@@ -481,6 +528,40 @@ function cuUpgradeBody(key) {
       <span class="cu-btns"><button class="spirit-gold" onclick="cuUpgrade(1)" ${why ? 'disabled' : ''}>Upgrade</button><button onclick="cuUpgrade(10)" ${why ? 'disabled' : ''}>×10</button></span></div>
       <small class="cu-why">${why || (gold ? fmt(100 * c.level) + ' gold (no essence)' : 'Each ' + esc(WonderGear.bagItemById[mat].name) + ' +' + CompUp.essPts + ' points')}${!have && c.level >= CompUp.goldUnder ? ` · <a class="comp-matgo" onclick="playSection=0;matPick='${key}';go('cityGameplay')">Get more</a>` : ''}</small>` };
 }
+// Back Accessory: the look's own tier (three essences) and its Special Skill.
+let cuBackGroup = 'Exquisite';
+function cuBackStrip(list, pick) {
+  const G = CompUp.back.groups, grp = x => (G.find(g => g[1].includes(CompUp.rarOf(x))) || G[0])[0];
+  const tabs = G.filter(g => list.some(x => g[1].includes(CompUp.rarOf(x)))).map(g => g[0]);
+  if (!tabs.includes(cuBackGroup)) cuBackGroup = grp(pick);
+  if (grp(pick) !== cuBackGroup) { pick = list.find(x => grp(x) === cuBackGroup) || pick; companionPick.back = pick.id; }
+  const worn = companionWorn('back');
+  const cards = list.filter(x => grp(x) === cuBackGroup).map(x => {
+    const own = companionOwns('back', x.id), rar = CompUp.rarOf(x), t = CompUp.backTier(S, x.id);
+    const can = own && companionMode === 'Tier-up' && !CompUp.backWhy(S, x);
+    return `<button class="comp-card r-${rar.toLowerCase()}" aria-pressed="${x.id === pick.id}" onclick="pickCompanion('${x.id}')"><i class="cu-rb">${rar}</i><img src="${companionIcon('back', x.id)}" alt="" loading="lazy"><span>${esc(x.name)}</span>${worn === x.id ? '<em>In use</em>' : own ? `<em class="st">T${t} · ${CompUp.stars(S, 'back', x.id)}★</em>` : `<em class="price">${x.mr ? 'MR item' : fmt(x.cost)}</em>`}${can ? '<i class="cu-dot"></i>' : ''}</button>`;
+  }).join('');
+  return { pick, strip: `<div class="cu-rars cu-bgroups">${tabs.map(g => `<button aria-pressed="${g === cuBackGroup}" onclick="cuBackGroup='${g}';companionPick.back=null;cityCompanion()">${g}</button>`).join('')}</div><div class="comp-cards" data-key="back">${cards}</div>` };
+}
+function cuBackTierBody(pick) {
+  const C = CompUp, own = companionOwns('back', pick.id), rar = C.rarOf(pick), t = C.backTier(S, pick.id), pts = C.backPts(S, pick.id), need = C.backNeed(rar, t);
+  const now = C.backTierStats(pick, t), nx = t < C.back.max ? C.backTierStats(pick, t + 1) : null, why = C.backWhy(S, pick);
+  const ess = C.back.ess.map(([id, val]) => `<button class="cu-ess" onclick="bagOpen('i:${id}')" title="+${val} points">${denPlain}${bagIcon(id)}<b>${fmt(WonderGear.bagCount(S, id))}</b></button>`).join('');
+  const keys = Object.keys(C.back.per[rar] || C.back.per.SR);
+  return { stats: cuRows(Object.fromEntries(keys.map(k => [k, now[k] || 0])), nx && Object.fromEntries(keys.map(k => [k, nx[k] || 0]))),
+    action: `<small>T${t} / T${C.back.max} · ${rar}</small><div class="cu-bar"><i style="width:${Math.min(100, pts / need * 100)}%"></i><span>${fmt(pts)}/${fmt(need)}</span></div>
+      <div class="cu-act cu-bess">${ess}</div><span class="cu-btns"><button class="spirit-gold" onclick="cuBackUp()" ${why ? 'disabled' : ''}>Tier up</button></span>
+      <small class="cu-why">${own ? why || C.back.ess.map(([id, v]) => '+' + v).join(' / ') + ' points' : 'Activate it in Morphing'}${!C.backEssPts(S) && own ? ` · <a class="comp-matgo" onclick="playSection=0;matPick='back';go('cityGameplay')">Get more</a>` : ''}</small>` };
+}
+function cuBackUp() { const pick = companionPicked('back'); const up = CompUp.backUp(S, pick); save(); if (up) toast('T' + CompUp.backTier(S, pick.id) + ' ' + pick.name); cityCompanion(); }
+function cuBackSkills() {
+  const C = CompUp, rows = (WonderGear.companionSkins.back || []).filter(x => !x.rite).map(x => {
+    const own = companionOwns('back', x.id), lv = own ? C.stars(S, 'back', x.id) : 0, [name] = C.backSkill(x), fx = C.backSkillFx(x, Math.max(1, lv));
+    return `<div class="cu-bsk${own ? '' : ' off'}"><img src="${companionIcon('back', x.id)}" alt=""><span><b>${esc(x.name)} · ${C.rarOf(x)}</b><i>${esc(name)} ${own ? 'Lv.' + lv : '(not active)'}</i><small>${Object.entries(fx).map(([k, n]) => (CU_LABEL[k] || k) + ' +' + cuNum(n)).join(' · ')}${own && lv < C.starMax ? ' · rises with every star' : ''}</small></span></div>`;
+  }).join('');
+  popup(`<div class="cu-bskills"><h2>Special Skills</h2><p class="cu-bskhint">Every Back Accessory look has its own Special Skill; its level is the look's stars, and all active skills count.</p>${rows}</div>`);
+  document.querySelector('#modal')?.classList.add('bw-pop', 'cu-pop');
+}
 function cuTierBody(key) {
   const c = CompUp.comp(S, key), v = CompUp.state(S), have = WonderGear.bagCount(S, 'compStone'), need = CompUp.tierNeed(c.tier), x = v.tp[key] || 0;
   const now = CompUp.slot(S, key), nx = c.tier < CompUp.tierMax ? cuPreview(key, t => { t.companions = { ...(t.companions || {}), [key]: { ...CompUp.comp(t, key), tier: c.tier + 1 } }; }) : null;
@@ -505,11 +586,11 @@ function cuMorphBody(key, pick) {
     const s0 = owns ? CompUp.stars(S, key, pick.id) : 0, now = CompUp.morphStats(rar, s0, key), nx = CompUp.morphStats(rar, Math.min(CompUp.starMax, s0 + 1), key);
     const label = WonderGear.companionTypes[key].name + ' Stats';
     const ks = Object.keys(CompUp.morphStats(rar, 1, key)).filter(k => k !== 'pct'), pick0 = o => Object.fromEntries(ks.map(k => [k, o[k] || 0]));
-    stats = cuRows(pick0(now), s0 < CompUp.starMax ? pick0(nx) : null) + `<div><b>${label}</b><span>${now.pct || 0}%</span><em>${s0 < CompUp.starMax ? '↑ ' + CompUp.rarsOf(key)[rar].pct + '%' : ''}</em></div>`;
+    stats = cuRows(pick0(now), s0 < CompUp.starMax ? pick0(nx) : null) + (CompUp.rarsOf(key)[rar].pct ? `<div><b>${label}</b><span>${now.pct || 0}%</span><em>${s0 < CompUp.starMax ? '↑ ' + CompUp.rarsOf(key)[rar].pct + '%' : ''}</em></div>` : '');
     const gold = CompUp.ascendGold(pick, s0);
     if (pick.mr) {
       const have = WonderGear.bagCount(S, pick.item), why = s0 >= CompUp.starMax ? 'All stars lit' : !have ? 'Need a ' + esc(pick.name) + ' item' : '';
-      action = `<span class="cu-stars">${Array.from({ length: CompUp.starMax }, (_, i) => `<i class="${i < s0 ? 'on' : ''}">★</i>`).join('')}</span>${owns ? companionUseButton(key, pick) : ''}<span class="cu-mritem">${bagIcon(pick.item)}<b>${have}/1</b></span><button class="spirit-gold" onclick="cuSkinItem()" ${why ? 'disabled' : ''}>${owns ? 'Ascend' : 'Activate'}</button><small>${why || 'Uses one ' + esc(pick.name)} · SVIP 6 Benefits, SVIP Shop</small>`;
+      action = `<span class="cu-stars">${Array.from({ length: CompUp.starMax }, (_, i) => `<i class="${i < s0 ? 'on' : ''}">★</i>`).join('')}</span>${owns ? companionUseButton(key, pick) : ''}<span class="cu-mritem">${bagIcon(pick.item)}<b>${have}/1</b></span><button class="spirit-gold" onclick="cuSkinItem()" ${why ? 'disabled' : ''}>${owns ? 'Ascend' : 'Activate'}</button><small>${why || 'Uses one ' + esc(pick.name)} · SVIP ${({ cloakDream: 6, backSunwatch: 7, backRose: 8 })[pick.item] || 6} Benefits, SVIP Shop</small>`;
       return { stats, action, rar };
     }
     action = `<span class="cu-stars">${Array.from({ length: CompUp.starMax }, (_, i) => `<i class="${i < s0 ? 'on' : ''}">★</i>`).join('')}</span>${companionUseButton(key, pick)}`
