@@ -777,7 +777,7 @@ const bagItems=[
 const bagItemById=Object.fromEntries(bagItems.map(i=>[i.id,i]));
 const bagOf=s=>s.bag||{...bagStarter},vaultOf=s=>s.vault||{};
 function bagCount(s,id){const n=bagOf(s)[id];return Number.isInteger(n)&&n>0?n:0}
-function bagTake(s,id,n){if(!(n>0))return true;const bag=bagOf(s);if((bag[id]||0)<n)return false;bag[id]-=n;if(!bag[id])delete bag[id];s.bag=bag;return true}
+function bagTake(s,id,n){if(!(n>0))return true;const bag=bagOf(s);if((bag[id]||0)<n)return false;bag[id]-=n;if(!bag[id])delete bag[id];s.bag=bag;if(typeof RankRush!=='undefined')try{RankRush.spend(s,id,n)}catch{}return true}
 function bagAdd(s,id,n=1){if(!Object.hasOwn(bagItemById,id)||!(n>0))return 0;const bag=bagOf(s);bag[id]=Math.min(bagStackMax,(bag[id]||0)+Math.round(n));s.bag=bag;return bag[id]}
 function bagStacks(s){const bag=bagOf(s);return bagItems.filter(i=>bag[i.id]>0).map(i=>({id:i.id,n:bag[i.id],item:i}))}
 // Places taken in the bag: every stack and every piece of equipment that is not in the warehouse.
