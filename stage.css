@@ -17211,3 +17211,13 @@ html body[data-screen=cityCompanion] #stage #main .cu-room .comp-stage img.cu-fe
 #modal.cu-fmodal .cu-fstage img.cu-felf{position:absolute;inset:8px;width:calc(100% - 16px)!important;height:calc(100% - 16px)!important;object-fit:contain}
 #modal.cu-fmodal .cu-fstrip .cu-fuse{position:absolute;top:.2rem;right:.2rem;padding:0 .25rem;border-radius:5px;background:#4caf50;color:#fff;font:800 .55rem/1.4 Arial,sans-serif}
 #modal.cu-fmodal .cu-fstage{height:min(24vh,210px)!important}
+
+/* Companion Privilege title (2026-12-06): Privilege 3 row in the offer, the painted wordmark + its stats */
+#modal.cu-opop .cu-otitlerow{display:flex;align-items:center;gap:10px;margin:6px 0;padding:6px 8px;border-radius:12px;background:linear-gradient(180deg,#fff8e4,#fdf0cc);border:1px solid #e3c47a;cursor:pointer}
+#modal.cu-opop .cu-otitlerow .tt-mark{flex:0 0 42%;aspect-ratio:5/3;width:auto;height:auto}
+#modal.cu-opop .cu-otitlerow>span{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:1px 8px;font-size:12px;color:#4a3418}
+#modal.cu-opop .cu-otitlerow>span>b{grid-column:1/-1;color:#7a4b12;font-size:12.5px}
+#modal.cu-opop .cu-otitlerow>span>div{display:flex;justify-content:space-between;gap:4px}
+#modal.cu-opop .cu-otitlerow>span>div b{font-weight:600;color:#6b5a3e}
+#modal.cu-opop .cu-otitlerow>span>div span{color:#1f7a3a;font-weight:800}
+#modal.cu-opop .cu-otitlerow>span>div em{display:none}

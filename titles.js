@@ -31,10 +31,11 @@ const Titles = {
     { id: 'cloud', cat: 'event', name: 'Storm Conqueror', look: 'frost', motif: '⚡', how: 'Earn 1,200 Carnage Points in one Cloud War day', stats: { attack: 200, health: 4000, penetration: 80 }, check: s => (s.cloud?.carnage || 0) >= 1200 },
     { id: 'bond', cat: 'romance', name: 'Blossom Bond', look: 'rose', motif: '🌸', how: 'Bond with a partner in Blossom Vow', stats: { attack: 299, defense: 120, health: 5200, penetration: 120 }, check: s => !!s.vow?.partner },
     { id: 'eternal', cat: 'romance', name: 'Eternal Vow', look: 'rose', motif: '💍', how: 'Raise the Love Lock to level 5', stats: { attack: 450, defense: 160, health: 8000, penetration: 160 }, check: s => typeof Vow !== 'undefined' && Number.isInteger(s.vow?.lock) && Vow.lockLevel(s.vow.lock).lv >= 5 },
-    { id: 'dragonheart', cat: 'event', name: 'Dragonheart', look: 'flame', motif: '🐉', how: 'Defeat 300 dungeon guardians', stats: { attack: 400, health: 8000, defense: 150 }, check: s => (s.dungeonWins || 0) >= 300 }
+    { id: 'dragonheart', cat: 'event', name: 'Dragonheart', look: 'flame', motif: '🐉', how: 'Defeat 300 dungeon guardians', stats: { attack: 400, health: 8000, defense: 150 }, check: s => (s.dungeonWins || 0) >= 300 },
+    { id: 'wildcrown', cat: 'event', name: 'Wildcrown Sovereign', look: 'gold', motif: '🦁', how: 'Activate the Companion Privilege', stats: { attack: 400, defense: 200, health: 8000, penetration: 200 }, check: s => typeof CompUp !== 'undefined' && CompUp.privOn(s) },
   ],
   // Painted emblems (atlas title-marks, 4 columns, one cell per title in this order).
-  markOrder: ['meadow', 'lagoon', 'arcade', 'siege', 'duel', 'sweetheart', 'bond', 'eternal', 'slayer', 'dragonheart', 'harvester', 'virtuoso', 'burrow', 'orbs', 'halo', 'sunwing', 'angler', 'winged', 'beast', 'faithful', 'patron', 'cloud'],
+  markOrder: ['meadow', 'lagoon', 'arcade', 'siege', 'duel', 'sweetheart', 'bond', 'eternal', 'slayer', 'dragonheart', 'harvester', 'virtuoso', 'burrow', 'orbs', 'halo', 'sunwing', 'angler', 'winged', 'beast', 'faithful', 'patron', 'cloud', 'wildcrown'],
   markRows: 6,
   byId(id) { return this.list.find(t => t.id === id); },
   state(s) { return s.titles || (s.titles = { got: {}, on: [], worn: '' }); },
@@ -104,7 +105,7 @@ function showTitles() {
       <div class="tt-anec"><h3>📜 Title Anecdote</h3><p>${esc(pick.how)}</p></div>${action}</div>`;
   }
   $('#main').innerHTML = `<section class="tt-room">
-   <div class="tt-head"><button class="tt-back" data-back onclick="go('${titleFrom === 'character' ? 'character' : 'home'}')" aria-label="Back">‹</button><h1>Title</h1><span class="tt-count">${v.on.length}/${Titles.list.length} activated</span></div>
+   <div class="tt-head"><button class="tt-back" data-back onclick="go('${titleFrom || 'home'}')" aria-label="Back">‹</button><h1>Title</h1><span class="tt-count">${v.on.length}/${Titles.list.length} activated</span></div>
    <div class="tt-body"><div class="tt-side">${side}</div>${main}</div></section>`;
 }
 function titleActivate(id) { if (!Titles.activate(S, id)) return; save(); toast(Titles.byId(id).name + ' activated'); showTitles(); }
