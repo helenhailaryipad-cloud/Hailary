@@ -673,6 +673,12 @@ below `TOPUP_UI`), screen `topup`, opened by the home "Top-up" promo icon.
   Kitten (single top-up >= EUR 10.99 gives a paw, 3,888 pool, 9 draws), Lucky Roulette (a single top-up of a tier gives a
   spin, `wheelSpin`: tier prisms x 1.1-2.1, odds `wheelOdds`; Lucky Star news = AI lines + her spins). Extra optional
   fields in `S.fest` (`festFill`, validated). Rebate prisms are a bonus on real-money prism packs (allowed by the rule). A Patron (VIP) level system was offered, not built.
+- Lottery cats, second look (2026-12-06, user photos of the reference's Top-up Meow / Fortune Cat / Lucky Roulette / Lucky Star):
+  painted original cats (image model: lilac prism cat for Top-up Meow, ginger kitten for Lucky Kitten; `art-source/topup/cat-*.webp`
+  -> `topup-cat-meow/kitten` 1024 by `build-topup-art.py`) with a speech bubble, the pool counter, "N draws left" + Obtain Chances
+  (`festChances(kind)`: every step with progress, Top up / Paw earned), gold Draw. Lucky Kitten now pays one paw per STEP of a single
+  top-up (`kittenSteps` 1.09 ... 345.99, best single top-up in optional `S.fest.ks` cents; was: every top-up >= 10.99). Roulette rows
+  carry prism piles, Skip (localStorage `wow-fest-skip`) skips the spin; Lucky Star has Server-wide News / My News tabs (`festNews(tab)`).
 - Weekly Packs tab is a staircase (user: "лесенкой"): all five packs side by side, bottoms on one line, each a step
   taller (`.tp-wk1..5` min-height in cqh) with a growing prism pile (`topup-pile-2..6`); price buttons are light gold
   pills, not the painted plate (user: "rusty").
