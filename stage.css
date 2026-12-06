@@ -16897,3 +16897,50 @@ html body[data-screen=cityCompanion] #stage #main .cu-room .comp-stage{grid-temp
 #main .cu-room .cu-tools span b{color:#3a3020;text-shadow:none}
 #modal.cu-pop .cu-foot b{color:#3a4a62}
 .md-loot .cu-g{position:relative;display:block;inset:auto;width:2.4em;height:2.4em}
+/* Companion gear window: Advance / Sublime / Enhance (2026-12-05) */
+.cu-ops{display:flex;gap:.6rem;justify-content:center;margin-top:.1rem}
+#main .cu-room .cu-ops button{position:relative;min-width:0;min-height:0;padding:0;display:grid;justify-items:center;border:0;background:none;color:#6b3f0c;font-weight:800;font-size:clamp(.6rem,2.1cqw,.78rem)}
+#main .cu-room .cu-ops .bag-ico{width:clamp(2rem,7.5cqw,2.6rem);height:clamp(2rem,7.5cqw,2.6rem);padding:.15rem;border-radius:50%;background:radial-gradient(#fff,#f3e8ff);border:1px solid #d9b45a}
+#modal.cu-gpop .cu-gw{position:relative;text-align:center}
+#modal.cu-gpop .cu-gw h2{margin:0 0 .3em;color:#6b3f0c;font-family:Georgia,serif}
+#modal.cu-gpop .cu-ring{position:relative;width:min(100%,19rem);aspect-ratio:1/.82;margin:0 auto;background:radial-gradient(circle at 50% 50%,#fff 0,#e3f1ff 38%,#cfe4fb 52%,transparent 70%)}
+#modal.cu-gpop .cu-rslot{position:absolute;min-width:0;min-height:0;padding:0;border:0;background:none;transform:translate(-50%,-50%)}
+#modal.cu-gpop .cu-rslot .cu-tile{width:3.4rem}
+#modal.cu-gpop .cu-rslot.on .cu-tile{box-shadow:0 0 0 3px #ffd76a,0 0 10px #f0b830}
+#modal.cu-gpop .cu-rslot.r0{left:36%;top:11%}#modal.cu-gpop .cu-rslot.r3{left:64%;top:11%}
+#modal.cu-gpop .cu-rslot.r1{left:14%;top:44%}#modal.cu-gpop .cu-rslot.r4{left:86%;top:44%}
+#modal.cu-gpop .cu-rslot.r2{left:36%;top:84%}#modal.cu-gpop .cu-rslot.r5{left:64%;top:84%}
+#modal.cu-gpop .cu-core{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%)}#modal.cu-gpop .cu-core .cu-tile{width:5rem;box-shadow:0 0 14px #8fc8ff}
+#modal.cu-gpop .cu-band{margin:.4em auto .2em;width:max-content;max-width:100%;padding:.15em 1.4em;border-radius:2em;background:linear-gradient(90deg,#fff0,#e3eefb 18%,#e3eefb 82%,#fff0);color:#3a4a62;font-weight:800;font-size:1.05rem}
+#modal.cu-gpop .cu-band b{color:#2e8a3a}
+#modal.cu-gpop .cu-h{margin:.2em 0;color:#8a5a12}
+#modal.cu-gpop .cu-two{display:grid;grid-template-columns:1fr 1fr;gap:.1rem .8rem;text-align:left;font-size:.85rem}
+#modal.cu-gpop .cu-two>div{display:grid;grid-template-columns:1.4fr 1fr 1fr;color:#5a4a30}#modal.cu-gpop .cu-two b{color:#7a6a50}#modal.cu-gpop .cu-two span{font-weight:800;color:#3a3020}#modal.cu-gpop .cu-two em{font-style:normal;font-weight:800;color:#2e8a3a}
+#modal.cu-gpop .cu-cost{display:flex;justify-content:center;margin-top:.4em;min-height:1rem}
+#modal.cu-gpop .cu-ctile{min-width:0;min-height:0;padding:.15rem;width:3.6rem;display:grid;justify-items:center;border:1px solid #d9b45a;border-radius:10px;background:linear-gradient(#fff,#fbf1d8)}
+#modal.cu-gpop .cu-ctile .bag-ico{width:2.6rem!important;height:2.6rem!important}#modal.cu-gpop .cu-ctile b{font-size:.72rem;color:#3a3020}#modal.cu-gpop .cu-ctile b.low{color:#c0442a}
+#modal.cu-gpop .cu-why2{margin:.2em 0;font-size:.78rem;color:#6a5a40}
+#modal.cu-gpop .cu-gbtns{display:flex;justify-content:center;gap:.4rem}
+#modal.cu-gpop .cu-gbtns button{min-width:6rem;min-height:2.3rem;padding:.2rem .8rem}
+#modal.cu-gpop .cu-gbtns button:not(.spirit-gold){background:linear-gradient(#fff,#f3ead4);border:1px solid #d6b56a;color:#6b3f0c;border-radius:1em}
+#modal.cu-gpop .cu-q{position:absolute;left:0;top:0;width:2rem;height:2rem;min-width:0;min-height:0;padding:0;border-radius:50%;background:#fff;border:1px solid #d6b56a;color:#8a5a12;font-weight:900}
+#modal.cu-gpop .cu-gtabs{display:flex;margin-top:.6em;border-top:1px solid #e2c47a88}
+#modal.cu-gpop .cu-gtabs button{position:relative;flex:1;min-width:0;min-height:2.2rem;border:0;border-radius:0 0 10px 10px;background:#e6f0fb;color:#4a6a92;font-weight:800}
+#modal.cu-gpop .cu-gtabs button[aria-pressed=true]{background:linear-gradient(#fbefd2,#fffdf4);color:#8a5a12}
+#modal.cu-gpop .cu-center{margin:1em 0}
+#modal.cu-gpop .cu-rslot{position:absolute!important}
+#modal.cu-gpop .cu-ring{width:min(100%,19rem,40dvh);aspect-ratio:1/.78}
+#modal.cu-gpop .cu-rslot .cu-tile{width:min(3.4rem,8dvh)}#modal.cu-gpop .cu-core .cu-tile{width:min(5rem,11.5dvh)}
+#modal.cu-gpop .cu-rslot{background:none!important;box-shadow:none!important;border:0!important}
+#modal.cu-gpop .cu-q{position:absolute!important;left:.2rem;top:.2rem}
+#modal.cu-gpop .cu-ring{width:min(100%,21rem,44dvh);aspect-ratio:1/.7}
+#modal.cu-gpop .cu-rslot.r0{left:29%;top:14%}#modal.cu-gpop .cu-rslot.r3{left:71%;top:14%}
+#modal.cu-gpop .cu-rslot.r1{left:9%;top:48%}#modal.cu-gpop .cu-rslot.r4{left:91%;top:48%}
+#modal.cu-gpop .cu-rslot.r2{left:29%;top:84%}#modal.cu-gpop .cu-rslot.r5{left:71%;top:84%}
+#modal.cu-gpop .cu-core{top:48%}
+#modal.cu-gpop .cu-ctile{width:3rem}#modal.cu-gpop .cu-ctile .bag-ico{width:2.1rem!important;height:2.1rem!important}
+#modal.cu-gpop .cu-gtabs{position:sticky;bottom:-1px;z-index:2;background:#fffdf6}
+#modal.cu-gpop .cu-rslot{padding:0!important;width:auto!important;min-width:0!important;min-height:0!important}
+#modal.cu-gpop .cu-rslot::before,#modal.cu-gpop .cu-rslot::after{display:none!important}
+#modal.cu-gpop .cu-ring{width:min(100%,21rem,40dvh)}
+#modal.cu-gpop .cu-two>div{grid-template-columns:1.7fr .8fr 1fr}
