@@ -2868,6 +2868,17 @@ Wings | Soulforge | Hallowed Bow | Aegis). Shield HP is the real dungeon barrier
   +20% / +15%. Hornwood Aegis = free basic look.
 - Twelfth Material Dungeon Aegis Bastion (`aegis`, Lv. 75 / 100 / 130 / 165): essence + Sunward / Moonward + Twilight chance + SSR copies.
 - Optional save `S.aegis {lv, pts, f{}, ms{}, look, rk{w,n}, rw}` (`AegisRoom.valid`).
+- Second look (2026-12-06, 11 user photos of the reference's Shield Morphing and Shield Skills; "I don't know where shields drop,
+  but they take part in the daily rush"): Morphing tabs SSR / UR / MR; every star adds ALL stats once more (10-star Lionheart =
+  10 x), up to 20 stars (11-20 drawn as moons ☾). Stats per look (reference / 40): ATK, HP, ARP, DEF, Shield HP + HP Conversion
+  `shieldConv` (that % of her HP joins Shield HP) + Shield HP Bonus `shieldHealthPercent` (multiplies all Shield HP), both in
+  `stats()` (gear-data.js). UR Sunlion (Lionheart kind) / Abyssal Carapace (Ghost) / Wildhorn Totem (Tribe, new); MR Arcforged
+  Bastion (Blackwall), Seraphwing Aegis, Dragonflame Rampart (new, Star Rites only: Starfall / Moonwell / Dragon Hoard). Ranking
+  Rush is DAILY (`rd {d,n}`, `rdp`; old `rk` / `rw` still validate): No.1 also gets one copy of the day's UR shield (`rushUR` in
+  turn). Skill button = Shield Skills pop-up (`agSkills`): 12 skills Basic 2 / Intermediate 3 / Advanced 5 / Supreme 2, Lv. 0-10,
+  1 + floor(lv/3) Barrier Tomes of the rank (`agTome1..4`; Starfall Vault / Celestial Bloom, Rush gives Basic), optional
+  `S.aegis.bk`. Art (image model) `art-source/aegis/{wildhorn,arcforge,seraph,dragon,bskills1,bskills2,tomes}.webp` -> `aegis-*`,
+  `aegis-bskills` (12 x 1 of 256), `forge-ag*`. The five tier skills keep their row in Upgrade.
 - Art (image model): `art-source/aegis/` -> `aegis-<id>`, `aegis-skills`, `forge-ag*` by `scripts/build-aegis-art.py`; chat preview:
   `STORE`. Not built: the reference's "Ranking Prompt Only" tick, timed Shield HP restoration.
 

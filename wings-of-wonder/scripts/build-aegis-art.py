@@ -15,7 +15,7 @@ SRC, OUT, FORGE = ROOT/'scripts/art-source/aegis', ROOT/'src/assets/generated', 
 src = (ROOT/'scripts/build-wingroom-art.py').read_text().split('for name, im in zip')[0]   # reuse columns() only
 ns = {'__file__': str(ROOT/'scripts/build-wingroom-art.py')}; exec(src, ns); columns = ns['columns']
 def trim(im): return im.crop(im.getchannel('A').point(lambda v: 255 if v > 16 else 0).getbbox())
-ITEM = {'glacier': 'agGlacier', 'rose': 'agRose', 'sunlion': 'agSunlion', 'abyss': 'agAbyss'}
+ITEM = {'glacier': 'agGlacier', 'rose': 'agRose', 'sunlion': 'agSunlion', 'abyss': 'agAbyss', 'wildhorn': 'agWildhorn', 'arcforge': 'agArcforge', 'seraph': 'agSeraph', 'dragon': 'agDragon'}
 for k in ['oak', *ITEM]:
     im = trim(Image.open(SRC/f'{k}.webp').convert('RGBA'))
     im.save(OUT/f'aegis-{k}.webp', quality=95, method=6); print('aegis-' + k, im.size)
@@ -41,4 +41,15 @@ for i, c in enumerate(columns(Image.open(SRC/'skills.webp').convert('RGBA'), 5))
     f = (T - 8) / max(c.size); c = c.resize((round(c.width*f), round(c.height*f)), Image.LANCZOS)
     atlas.alpha_composite(c, (i*T + (T - c.width)//2, (T - c.height)//2))
 atlas.save(OUT/'aegis-skills.webp', quality=95, method=6); print('aegis-skills', atlas.size)
-subprocess.run([sys.executable, str(ROOT/'scripts/build-forge-art.py'), 'agEssence', 'agSun', 'agDual', 'agMoon', *ITEM.values()], check=True)
+# Shield Skills (2026-12-06, 12 book skills): bskills1/2.webp are 3 x 2 grids of round discs -> aegis-bskills (12 x 1 of 256 px)
+bs = Image.new('RGBA', (T*12, T))
+for j, nm in enumerate(['bskills1', 'bskills2']):
+    sh = Image.open(SRC/f'{nm}.webp').convert('RGBA'); cw, ch = sh.width // 3, sh.height // 2
+    for r in range(2):
+        for c3 in range(3):
+            c = trim(sh.crop((c3*cw, r*ch, (c3+1)*cw, (r+1)*ch))); f = (T - 8) / max(c.size); c = c.resize((round(c.width*f), round(c.height*f)), Image.LANCZOS)
+            i = j*6 + r*3 + c3; bs.alpha_composite(c, (i*T + (T - c.width)//2, (T - c.height)//2))
+bs.save(OUT/'aegis-bskills.webp', quality=95, method=6); print('aegis-bskills', bs.size)
+for name, im in zip(['agTome1', 'agTome2', 'agTome3', 'agTome4'], columns(Image.open(SRC/'tomes.webp').convert('RGBA'), 4)):
+    im.save(FORGE/f'{name}.webp', quality=95); print(name, im.size)
+subprocess.run([sys.executable, str(ROOT/'scripts/build-forge-art.py'), 'agEssence', 'agSun', 'agDual', 'agMoon', 'agTome1', 'agTome2', 'agTome3', 'agTome4', *ITEM.values()], check=True)
