@@ -225,6 +225,21 @@ const CompUp = {
     const gear = []; for (let k = 0; k < mul; k++) gear.push(this.dropGear(s, key, diff, rng));
     return { items, gear };
   },
+  // ---- Skills: five per companion, opened by its level; a skill's level rises every skillStep levels after it opens.
+  // Stats only (added to the slot, not multiplied by the slot %). Icons: atlas compup-skills (row = slot, column = skill).
+  skillAt: [5, 20, 60, 120, 200], skillStep: 20, skillMax: 10,
+  skills: {
+    elf: [['Fairy Spark', { attackPercent: .2 }], ['Dewdrop Ward', { healthPercent: .2 }], ['Moonlit Veil', { dodge: 3 }], ['Starlit Focus', { accuracy: 3 }], ['Fairy Ring', { attackPercent: .3, healthPercent: .3 }]],
+    mount: [['Swift Gallop', { dodge: 3 }], ['Thunder Hooves', { penetrationPercent: .3 }], ['Iron Saddle', { healthPercent: .2 }], ['Wind Rider', { defensePercent: .3 }], ['Golden Charge', { attackPercent: .3, penetrationPercent: .2 }]],
+    cloak: [['Shadow Fold', { dodge: 3 }], ['Woven Ward', { defensePercent: .3 }], ['Velvet Guard', { healthPercent: .2 }], ['Twilight Hem', { penetrationPercent: .3 }], ['Royal Drape', { attackPercent: .3, defensePercent: .2 }]],
+    back: [['Pack Charm', { healthPercent: .2 }], ['Bramble Strap', { defensePercent: .3 }], ['Lucky Buckle', { accuracy: 3 }], ["Hunter's Quiver", { attackPercent: .2 }], ['Spirit Satchel', { penetrationPercent: .3, healthPercent: .2 }]],
+    footprint: [['Light Step', { dodge: 3 }], ['Star Trail', { attackPercent: .2 }], ['Echo Step', { accuracy: 3 }], ['Bloom Path', { healthPercent: .2 }], ['Comet Dash', { attackPercent: .3, penetrationPercent: .2 }]],
+    tail: [['Swish', { dodge: 3 }], ['Ember Tip', { attackPercent: .2 }], ['Fluff Guard', { healthPercent: .2 }], ['Tail Whip', { penetrationPercent: .3 }], ['Crown Tail', { attackPercent: .3, defensePercent: .2 }]]
+  },
+  skillLv(lv, i) { return lv < this.skillAt[i] ? 0 : Math.min(this.skillMax, 1 + Math.floor((lv - this.skillAt[i]) / this.skillStep)); },
+  skillFx(key, i, n) { const o = {}; if (n) for (const [k, v] of Object.entries(this.skills[key][i][1])) o[k] = +(v * n).toFixed(2); return o; },
+  skillNext(lv, i) { const n = this.skillLv(lv, i); return n >= this.skillMax ? 0 : n ? this.skillAt[i] + n * this.skillStep : this.skillAt[i]; },
+  privPct: 7,   // Companion Privilege: +7% to every companion's stats (Privilege Bonus on the Upgrade page)
   // ---- Offers (reference: Companion Privileges / Spinel Pack). Real-money payment is NOT connected; privGrant / packGrant
   // are called by a future payment (and ?debug=1). Prism packs work now.
   priv: { eur: 3.19, days: 7, daily: [{ compGearStone: 3, compDust: 20 }, { compFire: 1, compDust: 20 }, { charmSun: 1, compStone: 2 }, { compGearStone: 5 }, { compFire: 1, compStone: 3 }, { charmSun: 2, compDust: 40 }, { compGearStone: 8, compFire: 2 }] },
@@ -271,7 +286,7 @@ const CompUp = {
     for (const [k, n] of Object.entries(t.growth)) add(k, n * pts);
     let pct = this.tierPct * (c.tier - 1);
     this.charms.forEach((ch, i) => { const u = this.used(s, key, i); for (const [k, n] of Object.entries(ch.give)) add(k, n * u); pct += (ch.pct || 0) * u; });
-    pct += this.morphPct(s, key);
+    pct += this.morphPct(s, key); if (this.privOn(s)) pct += this.privPct;
     const own = { ...o }, mult = pct / 100;
     for (const k of Object.keys(o)) o[k] = +(o[k] * (1 + mult)).toFixed(1);
     for (const x of this.ownedSkins(s, key)) { const m = this.morphStats(this.rarOf(x), this.stars(s, key, x.id)); add('attack', m.attack); add('health', m.health); add('defense', m.defense); }
@@ -282,6 +297,7 @@ const CompUp = {
       for (const [k, n] of Object.entries(this.perfect(p) || {})) add(k, n);
       for (const [k, n] of Object.entries(this.subStats(p))) add(k, n);
     }
+    for (let i = 0; i < 5; i++) for (const [k, n] of Object.entries(this.skillFx(key, i, this.skillLv(c.level, i)))) add(k, n);
     return { stats: o, pct, own };
   },
   // Part of the slot's stats that bonuses() (gear-data.js) does not already give: everything but the plain growth.
@@ -315,14 +331,15 @@ const CompUp = {
 if (typeof module !== 'undefined') module.exports = CompUp;
 
 // COMPUP_UI ------------------------------------------------------------------------------------------------------------
-const CU_LABEL = { attack: 'ATK', health: 'HP', defense: 'DEF', penetration: 'ARP', elementalAttack: 'ELEM. ATK', elementalDefense: 'ELEM. DEF', accuracy: 'Accuracy', dodge: 'Dodge', attackPercent: 'ATK %', healthPercent: 'HP Bonus %', defensePercent: 'DEF Bonus %', penetrationPercent: 'ARP Bonus %' };
+const CU_LABEL = { attack: 'ATK', health: 'HP', defense: 'DEF', penetration: 'ARP', elementalAttack: 'ELEM. ATK', elementalDefense: 'ELEM. DEF', accuracy: 'Accuracy', dodge: 'Dodge', attackPercent: 'ATK Bonus %', healthPercent: 'HP Bonus %', defensePercent: 'DEF Bonus %', penetrationPercent: 'ARP Bonus %' };
 let cuRar = 'SR', cuSel = 0;
 function cuGearArt(key, i) { const r = CompUp.keys.indexOf(key); return `<i class="cu-g" style="--cg:url('${artPath('compup-gear')}');background-position:${i * 20}% ${r * 20}%"></i>`; }
 function cuTile(p, extra = '') { return `<span class="cu-tile q${p.q}" style="--qc:${CompUp.quals[p.q].col}">${cuGearArt(p.k, p.i)}<b>T${p.t}</b>${p.e ? `<em>+${p.e}</em>` : ''}${extra}</span>`; }
 function cuNum(n) { return typeof fmtCompanion === 'function' ? fmtCompanion(n) : String(n); }
 function cuRows(now, next) {
   const keys = [...new Set([...Object.keys(now), ...Object.keys(next || {})])];
-  return keys.map(k => { const d = next ? +((next[k] || 0) - (now[k] || 0)).toFixed(1) : 0; return `<div><b>${CU_LABEL[k] || k}</b><span>${cuNum(now[k] || 0)}</span><em>${d > 0 ? '↑ ' + cuNum(d) : ''}</em></div>`; }).join('');
+  const pc = k => /Percent/.test(k), v = (k, n) => pc(k) ? +n.toFixed(2) + '%' : cuNum(n >= 100 ? Math.round(n) : n);
+  return keys.map(k => { const d = next ? +((next[k] || 0) - (now[k] || 0)).toFixed(pc(k) ? 2 : 1) : 0; return `<div><b>${(CU_LABEL[k] || k).replace(/ %$/, '')}</b><span>${v(k, now[k] || 0)}</span><em>${d > 0 ? '↑ ' + v(k, d) : ''}</em></div>`; }).join('');
 }
 // Stats of the slot now and after one more level / tier (for the ↑ column).
 function cuPreview(key, f) { const t = JSON.parse(JSON.stringify(S)); f(t); return CompUp.slot(t, key); }
@@ -331,7 +348,8 @@ function cuUpgradeBody(key) {
   const now = CompUp.slot(S, key), nx = c.level < CompUp.lvMax ? cuPreview(key, t => { t.companions = { ...(t.companions || {}), [key]: { ...CompUp.comp(t, key), level: c.level + 1 } }; }) : null;
   const why = CompUp.upgradeWhy(S, key), gold = !have && c.level < CompUp.goldUnder;
   const charms = CompUp.charms.map((ch, i) => `<button class="cu-charm" onclick="cuCharmCard('${key}',${i})">${denPlain}${bagIcon(ch.id)}<b>${fmt(CompUp.used(S, key, i))}/${fmt(CompUp.limit(S, key, i))}</b>${!CompUp.charmWhy(S, key, i) ? '<i class="cu-dot"></i>' : ''}</button>`).join('');
-  return { strip: `<div class="cu-charms"><small>Charms</small>${charms}<span class="cu-hint">Tap a charm: lasting stats, up to a limit that grows with the ${'level'}${''}</span></div>`,
+  const skills = CompUp.skills[key].map((sk, i) => { const n = CompUp.skillLv(c.level, i); return `<button class="cu-skill${n ? '' : ' off'}" onclick="cuSkillCard('${key}',${i})" aria-label="${esc(sk[0])}">${denPlain}${cuSkillArt(key, i)}${n ? `<b>Lv.${n}</b>` : `<b>Lv.${CompUp.skillAt[i]}</b>`}</button>`; }).join('');
+  return { strip: `<div class="cu-charms cu-skillrow"><div class="cu-sks">${skills}</div><div class="cu-chs">${charms}</div></div>`,
     stats: cuRows(now.stats, nx && nx.stats) + `<div><b>${WonderGear.companionTypes[key].name} Stats</b><span>${cuNum(now.pct)}%</span><em></em></div>`,
     action: `<small>Lv. ${c.level} / ${CompUp.lvMax}</small><div class="cu-bar"><i style="width:${Math.min(100, x / need * 100)}%"></i><span>${x}/${need}</span></div>
       <div class="cu-act"><button class="cu-ess" onclick="bagOpen('i:${mat}')">${denPlain}${bagIcon(mat)}<b>${fmt(have)}</b></button>
@@ -540,4 +558,21 @@ function cuDisGo() {
   const pick = CompUp.dismantleList(S, companionKey).filter(p => !cuDisOff.has(p.u)); if (!pick.length) return;
   const r = CompUp.smelt(S, pick.map(p => p.u)); save(); cuDisOff.clear(); document.querySelector('#modal')?.close?.(); cityCompanion();
   resultShow({ win: true, title: 'Dismantled', kicker: r.n + ' Red piece' + (r.n > 1 ? 's' : ''), body: `<div class="bag-gains">${cuGive(Object.fromEntries([['compDust', r.dust], ['compGearStone', r.gems], ['compFire', r.fire]].filter(x => x[1])))}</div>`, buttons: [['Confirm', 'gold', '']] });
+}
+
+// ---- Skills (Upgrade page)
+function cuSkillArt(key, i) { return `<i class="cu-sk" style="--sk:url('${artPath('compup-skills')}');background-position:${i * 25}% ${CompUp.keys.indexOf(key) * 20}%"></i>`; }
+function cuFx(o) { return Object.entries(o).map(([k, n]) => `${(CU_LABEL[k] || k).replace(/ %$/, '')} +${n}${/Percent/.test(k) ? '%' : ''}`).join(', ') || '—'; }
+function cuSkillCard(key, i) {
+  const C = CompUp, lv = C.comp(S, key).level, n = C.skillLv(lv, i), sk = C.skills[key][i], nx = C.skillNext(lv, i), name = WonderGear.companionTypes[key].name;
+  popup(`<div class="den-item cu-card cu-skcard"><div class="den-item-head">${cuSkillArt(key, i)}<div><strong>${esc(sk[0])}</strong><small>${name} skill ${i + 1} · ${n ? 'Lv. ' + n + ' / ' + C.skillMax : 'Opens at ' + name + ' Lv. ' + C.skillAt[i]}</small></div></div>
+    <h4>Current</h4><p>${n ? `<b class="cu-g2">${cuFx(C.skillFx(key, i, n))}</b>` : 'Not open yet'}</p>
+    ${n < C.skillMax ? `<h4>${n ? 'Next level' : 'Level 1'}</h4><p><b class="cu-g2">${cuFx(C.skillFx(key, i, n + 1))}</b> at ${name} Lv. ${nx} (you are Lv. ${lv})</p>` : '<p class="cu-g2">Max level</p>'}
+    <p class="cu-off">Skills open with the ${name}'s level and grow by themselves every ${C.skillStep} levels. Their stats count for good, even when the ${name} is hidden.</p></div>`);
+  document.querySelector('#modal')?.classList.add('bw-pop', 'cu-pop');
+}
+function cuHide(key, on) { const c = CompUp.comp(S, key); CompUp.put(S, key, { ...c, hidden: !!on }); save(); toast(on ? 'Hidden on Reina · stats still count' : 'Shown again'); cityCompanion(); }
+function cuPrivRibbon() {
+  const on = CompUp.privOn(S);
+  return `<button class="cu-privbon${on ? ' on' : ''}" onclick="cuOffers('priv')">${denPlain}<span>Privilege Bonus<b>${CompUp.privPct}%</b></span><i>${on ? '✓' : 'Go<br>Now'}</i></button>`;
 }
