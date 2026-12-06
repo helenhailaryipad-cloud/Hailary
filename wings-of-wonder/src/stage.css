@@ -17105,3 +17105,11 @@ html body #stage #main .ra-room button.ss-price:disabled{background:linear-gradi
  text-shadow:none!important;font-family:Arial,sans-serif!important;font-weight:800!important;filter:none!important}
 #stage #modal.den-pop .ra-rbtn button.ra-confirm::before{display:none!important}
 html body #stage #modal.den-pop .rt-result .rt-paid :is(.gpt-icon,.bag-ico,img){width:22px!important;height:22px!important;margin:0 2px!important;vertical-align:-5px;object-fit:contain}
+/* In between (2026-12-06, user: "something between these two"): richer gold than the calm pills, a soft top highlight and a
+   thin darker gold rim, but no painted plate or glare; lilac buttons a step deeper. */
+html body #stage #main .ra-room button.ss-price,html body #stage #main .ra-room button.ra-pull:not(.one),
+#stage #modal.den-pop .ra-rbtn button.ra-again{background:linear-gradient(180deg,#fff6d6 0%,#ffe08a 38%,#f6c247 70%,#eaaa2c 100%)!important;
+ border:1.5px solid #c98d1e!important;box-shadow:0 2px 0 #b07614,inset 0 1px 0 #fffbe8,inset 0 -2px 4px #d8901c55!important;color:#5a3204!important}
+html body #stage #main .ra-room button.ra-pull.one,#stage #modal.den-pop .ra-rbtn button.ra-confirm{background:linear-gradient(180deg,#f6efff 0%,#ddc8fb 40%,#c3a3f2 75%,#b08ce8 100%)!important;
+ border:1.5px solid #9a74d6!important;box-shadow:0 2px 0 #8462c2,inset 0 1px 0 #fbf8ff,inset 0 -2px 4px #8a62d055!important;color:#3f1f6e!important}
+html body #stage #main .ra-room button:is(.ss-price,.ra-pull),#stage #modal.den-pop .ra-rbtn button:is(.ra-again,.ra-confirm){text-shadow:0 1px 0 #ffffff80!important}

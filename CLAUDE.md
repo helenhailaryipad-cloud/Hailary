@@ -1002,6 +1002,7 @@ that said "GodGacha" (a reference name) is now "Star Rites".
 - Calm buttons (2026-12-06, user screenshot of the Secret Shop prices: "I don't like this font, the colour is very bright"): no
   painted shiny plates in Star Rites: prices, Pull ×1 / ×10, Pull again and Confirm are soft light-gold / lilac pills with Arial
   800 and brown / plum text (CSS "Star Rites buttons, calm look"); Exchange prices calmer; icons in "Rewards reached" small.
+  Then (user: "something in between"): richer gold / deeper lilac gradients with a soft top highlight and a thin rim (block "In between").
 - Title readable (2026-12-05, user: "hard to see"): solid gold with a dark plum outline, no gradient clip / filter (CSS
   "Star Rites title, readable").
 - Light look (2026-12-02, CSS "Star Rites, light look"): hall painting, prize bubbles and painted pull buttons kept; the tier
