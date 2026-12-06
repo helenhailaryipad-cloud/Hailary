@@ -145,11 +145,14 @@ if (typeof module !== 'undefined') module.exports = SoulRoom;
 // Roman numeral, stats now ▲ next star, copies have/need, Activate / Ascend). A Wings | Soulforge switch joins the two rooms.
 let sfTab = 'up', sfRar = 'SSR', sfSel = '', sfFrom = 'home';
 const SF_ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
-function soulRoomOpen(tab, from) { if (tab) sfTab = tab; const here = typeof screen !== 'undefined' ? screen : ''; if (here !== 'soulRoom' && here !== 'wingRoom') sfFrom = from || here || 'home'; else if (here === 'wingRoom') sfFrom = wingFrom; go('soulRoom'); }
+function soulRoomOpen(tab, from) { if (tab) sfTab = tab; const here = typeof screen !== 'undefined' ? screen : ''; if (here !== 'soulRoom') sfFrom = (typeof roomFromOf === 'function' && roomFromOf(here)) || from || here || 'home'; go('soulRoom'); }
 function soulBack() { go(['fashion', 'citySkin', 'cityBag', 'cityGameplay'].includes(sfFrom) ? sfFrom : 'home'); }
 function sfArt(id) { return artPath('soulforge-' + id); }
 function sfSkillIcon(i) { return `<i class="wg-sk" style="background-image:url('${artPath('soulforge-skills')}');background-position:${i / 4 * 100}% 0"></i>`; }
-function sfSwitch(here) { return `<div class="wg-rooms"><button class="${here === 'wings' ? 'on' : ''}" onclick="${here === 'wings' ? '' : "wingRoomOpen('up','" + sfFrom + "')"}">${denPlain}Wings${typeof WingRoom !== 'undefined' && WingRoom.due(S) ? '<i class="wg-dot"></i>' : ''}</button><button class="${here === 'soul' ? 'on' : ''}" onclick="${here === 'soul' ? '' : "soulRoomOpen('up')"}">${denPlain}Soulforge${SoulRoom.due(S) ? '<i class="wg-dot"></i>' : ''}</button></div>`; }
+function sfSwitch(here) {   // Wings | Soulforge | Hallowed Bow
+  const b = (k, label, open, due) => `<button class="${here === k ? 'on' : ''}" onclick="${here === k ? '' : open}">${denPlain}${label}${due ? '<i class="wg-dot"></i>' : ''}</button>`;
+  return `<div class="wg-rooms">${b('wings', 'Wings', "wingRoomOpen('up')", typeof WingRoom !== 'undefined' && WingRoom.due(S))}${b('soul', 'Soulforge', "soulRoomOpen('up')", SoulRoom.due(S))}${typeof HolyRoom !== 'undefined' ? b('holy', 'Hallowed Bow', "holyRoomOpen('up')", HolyRoom.due(S)) : ''}</div>`;
+}
 function showSoulRoom() {
   const lv = SoulRoom.level(S), v = SoulRoom.data(S), all = wgCP(SoulRoom.bonus(S));
   if (sfTab === 'morph' && !SoulRoom.looks.some(m => m.id === sfSel && m.rar === sfRar)) { const l = SoulRoom.looks.filter(m => m.rar === sfRar); sfSel = (l.find(m => SoulRoom.stars(S, m.id)) || l[0]).id; }

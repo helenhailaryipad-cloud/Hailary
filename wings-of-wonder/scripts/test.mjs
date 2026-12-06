@@ -49,6 +49,7 @@ vm.runInContext(fs.readFileSync('src/petevo.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/wingup.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/wingroom.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/soulforge.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/holyweapon.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/relics.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/titans.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/grace.js','utf8'),context);
@@ -817,6 +818,28 @@ vm.runInContext(`{
  sfSoul('soulKnight');$('#modal').close();sfSkill(1);$('#modal').close();sfTab='up';sfRar='SSR';
 }`,context);
 console.log('PASS: Soulforge room: one level for essence, souls with limits, skills, relic looks activated (+20% a star), Hall and Star Rites sources.');
+vm.runInContext(`{
+ const F=HolyRoom,M=MatDun,g=WonderGear,t=Date.UTC(2026,11,6,12);S=defaults();
+ if(Object.keys(F.bonus(S)).length||F.level(S)!==0||F.look(S)!=='grove'||!valid(S))throw Error('Fresh save: no Hallowed Bow data, basic look, valid');
+ const a0=stats().attack;g.bagAdd(S,'hwEssence',10);if(F.upgrade(S)!==4||F.level(S)!==1)throw Error('Essence to the next level');
+ if(stats().attack<=a0)throw Error('Hallowed Bow level adds ATK through stats()');
+ g.bagAdd(S,'hwSilver',10);if(F.useSoul(S,'hwSilver',10)!==2)throw Error('Emblem limit 2 a level');
+ g.bagAdd(S,'hwSeraph',5);if(F.useSoul(S,'hwSeraph',5)!==1||F.pct(S)!==.2)throw Error('Seraph Emblem limit = level, +0.2% stats');
+ g.bagAdd(S,'hwVerdant',3);if(!F.ascend(S,'verdant')||F.look(S)!=='verdant'||F.bonus(S).attack<20)throw Error('First copy activates the bow');
+ if(!F.ascend(S,'verdant')||F.lookStats('verdant',2).attack!==40||Math.abs(F.lookStats('verdant',2).damageBonus-1.36)>.01)throw Error('A star: flat stats again, DMG Bonus +20%');
+ if(F.lookStats('magma',2).attack!==60||Math.abs(F.lookStats('magma',2).damageBonus-1.035)>.01||F.need2('magma',1)!==2)throw Error('UR stars +15% DMG, second star 2 copies');
+ if(!valid(JSON.parse(JSON.stringify(S))))throw Error('Hallowed Bow save valid');
+ for(const bad of [{lv:2000,pts:0,f:{},ms:{}},{lv:1,pts:0,f:{hwSilver:9},ms:{}},{lv:1,pts:0,f:{},ms:{nope:1}},{lv:1,pts:0,f:{},ms:{},look:'magma'}])if(F.valid(bad))throw Error('bad Hallowed Bow save accepted '+JSON.stringify(bad));
+ S.xp=WonderProgress.xpPerLevel*75;M.rng=()=>0;const r=M.raid(S,'holy',0,1e9,75,t);M.rng=Math.random;
+ if(!r||r.mat!=='hwEssence'||!r.more||!r.more.hwSilver||!r.more.hwVerdant)throw Error('Hallowed Grove pays essence, emblems and SSR copies '+JSON.stringify(r));
+ if(!g.bossRare.some(x=>x.id==='hwVerdant'))throw Error('Guardians drop SSR bows');
+ for(const m of F.looks)if(!g.bagItemById[m.item]||(m.rar==='UR'&&!Object.values(Rites.relicBy).some(l=>l.some(([id])=>id===m.item))))throw Error('bow copy item / UR in Star Rites '+m.item);
+ if(!homePowers().some(([n])=>n==='Hallowed Bow'))throw Error('Power Up row Hallowed Bow');
+ holyRoomOpen('up','home');if(!$('#main').innerHTML.includes('hw-room')||!$('#main').innerHTML.includes('Hallowed Bow'))throw Error('Hallowed Bow room opens');
+ hwTab='morph';for(const r of ['SSR','UR']){hwRar=r;hwSel='';showHolyRoom();}if(!$('#main').innerHTML.includes('Cinderbark'))throw Error('UR tab');
+ hwSoul('hwSilver');$('#modal').close();hwSkill(3);$('#modal').close();hwTab='up';hwRar='SSR';
+}`,context);
+console.log('PASS: Hallowed Bow room: one level for essence, emblems with limits, skills, bows activated (flat stats again each star), Grove and Star Rites sources.');
 vm.runInContext(`{
  const R=Relics,g=WonderGear;S=defaults();
  if(R.list.length!==12||new Set(R.list.map(r=>r.id)).size!==12||!['sr','ssr','ur'].every(k=>R.list.some(r=>r.rar===k))||R.list.some(r=>Object.keys(r.stats).length!==2))throw Error('Twelve relics, three rarities, two stats each');

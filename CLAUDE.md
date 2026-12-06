@@ -2830,6 +2830,25 @@ the bottom of both rooms (`sfSwitch`). Own names, art and numbers. Placeholders.
   q95), `soulforge-skills` (5 x 1 of 256; the discs nearly touch, `discs()` cuts circles), `forge-sf*` / `forge-soul*` by
   `scripts/build-soulforge-art.py`; chat preview: `STORE`.
 
+## Hallowed Bow room (2026-12-06)
+User photos of the reference's Holy Weapon page (no text; Lv.197 bow, Holy Weapon Essence, Mithril / Holy Spirit / Phantom Crystal
+Emblems, five skills, Morphing SSR Exorcism / Miracle, UR Lava Crystal). `src/holyweapon.js` (rules `HolyRoom`, UI below
+`HOLYWEAPON_UI`, generated from the Soulforge room: same `.wg-*` / `.sf-*` look, prefix `hw`), screen `holyRoom`; Power Up row
+"Hallowed Bow", bag cards (`hroom`), the room switch (`sfSwitch` is now Wings | Soulforge | Hallowed Bow; `roomFromOf` hands the
+way back between the three rooms). Own names, art and numbers; the reference's Crit / RSL ratings are our Crit Rate / Crit RES %.
+- Upgrade: one level 0-1000, Hallowed Essence (`hwEssence`) +10 points, `need(lv)` 40 + 2 lv; a level ATK 3, ARP 1, Accuracy / Crit
+  Rate .01%. Emblems Silverleaf (Crit +.02%, 2 a level), Seraph (Crit / Crit RES +.04%, Hallowed Stats +.2%, 1 a level), Moonveil
+  (Crit RES +.02%, 2 a level). Skills Hunter's Volley / Thornbind / Moonfrost Arrow / Seraph's Rain / Judgement Star at Lv. 10 / 50 /
+  150 / 290 / 500. Companion Privilege +7%.
+- Morphing (reference rule): every star adds the flat stats once more (`starStep` 1), DMG Bonus +20% (SSR) / +15% (UR) of the first
+  star (`stepBy`); UR second star needs 2 copies. SSR Verdant Absolution, Frostlily Grace (guardians 1.2% / .6%, Hallowed Grove);
+  UR Magmaspire (Moonwell), Voidchain (Starfall Vault), Cinderbark (Dragon Hoard) in the Star Rites `relic` band (Rates row
+  "Soulforge & Bows"). Grovewarden Bow = free basic look.
+- Eleventh Material Dungeon Hallowed Grove (`holy`, Lv. 70 / 95 / 125 / 160): essence + emblems + Seraph chance + SSR copies.
+- Optional save `S.holyw {lv, pts, f{}, ms{}, look}` (`HolyRoom.valid`). New stat label `crit` in the room (`WG_STAT`, `wgPct`).
+- Art (image model): `art-source/holyweapon/` -> `holyweapon-<id>`, `holyweapon-skills`, `forge-hw*` by
+  `scripts/build-holyweapon-art.py`; chat preview: `STORE`. Not built: the reference's Pet Aura / Radiance tabs, Hide.
+
 ## Cloud Hunt (2026-12-01, built by a helper agent)
 Cloud War four-faction map: roaming sky beasts. `src/cloudhunt.js` (rules `CloudHunt`, UI below `CLOUDHUNT_UI`, CSS "Cloud
 Hunt" at the end of `stage.css`, prefix `.ch2-`; in the chat build's bundle-events.js).

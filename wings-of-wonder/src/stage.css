@@ -17525,3 +17525,9 @@ body[data-screen=wingRoom] #stage>#main{inset:0!important;width:100%;height:100%
 body[data-screen=soulRoom] #stage{width:min(100%,86dvh)!important;max-width:none!important}
 body[data-screen=soulRoom] #stage>:is(header,nav,footer),body[data-screen=soulRoom] .return-to-menu{display:none!important}
 body[data-screen=soulRoom] #stage>#main{inset:0!important;width:100%;height:100%;padding:0!important;display:block;overflow:hidden}
+
+/* Hallowed Bow room (2026-12-06, src/holyweapon.js): the Soulforge room's look; three-way Wings | Soulforge | Hallowed Bow switch */
+body[data-screen=holyRoom] #stage{width:min(100%,86dvh)!important;max-width:none!important}
+body[data-screen=holyRoom] #stage>:is(header,nav,footer),body[data-screen=holyRoom] .return-to-menu{display:none!important}
+body[data-screen=holyRoom] #stage>#main{inset:0!important;width:100%;height:100%;padding:0!important;display:block;overflow:hidden}
+.wg-rooms:has(>button:nth-child(3)) button{font-size:.92em}
