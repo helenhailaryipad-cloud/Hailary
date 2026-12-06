@@ -17041,3 +17041,31 @@ html body[data-screen=rites] #stage #modal.den-pop .ra-res .rt-card.perf{border-
 html body[data-screen=rites] #stage #modal.den-pop .ra-res{text-align:center}
 #modal .ra-res .ra-auto-close{margin:6px 0 0;text-align:center;font:600 12px/1.2 Arial,sans-serif;color:#7a6a5a}
 #modal .ra-res .ra-auto-close b{color:#b0501e}
+
+/* Dragon Resonance, second look (2026-12-06, user photos): the whole statue picture with its platform, pearls lit one after
+   another along a path, gold lines between them, the stone turning gold around each, the target tile on the platform. */
+.dr-pic{width:min(100cqw,100cqh*.6667)!important;aspect-ratio:1024/1536!important;background:var(--drbg) center top/100% 100% no-repeat!important;border-radius:16px!important;isolation:isolate;overflow:hidden}
+.dr-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.dr-lines line{stroke:#ffd76a;stroke-width:.9;stroke-linecap:round;filter:drop-shadow(0 0 1.2px #fff6c0)}
+.dr-gold{position:absolute;width:34cqw;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#e6b040 0,#e6b040cc 32%,#e6b04000 68%);mix-blend-mode:color;pointer-events:none;z-index:0}
+.dr-pic .dr-sock{z-index:2}
+html body #stage #main .ra-room .dr-pic button.dr-sock{position:absolute!important;padding:0!important;border:0!important;min-width:0!important;min-height:0!important;background:radial-gradient(circle,#fff6d055,#0000 70%)!important;box-shadow:0 0 0 2.5px #ffd24a,0 0 12px #ffc84a!important;cursor:pointer;display:grid;place-items:center}
+html body #stage #main .ra-room .dr-pic button.dr-sock::before,html body #stage #main .ra-room .dr-pic button.dr-sock::after{display:none!important}
+.dr-pic .dr-dot{position:absolute;right:2%;top:-2%;width:30%;aspect-ratio:1;border-radius:50%;background:#e8322a;color:#fff;font:900 min(3cqw,13px)/1 Arial,sans-serif;display:grid;place-items:center;box-shadow:0 0 0 1.5px #fff}
+.dr-tlabel{position:absolute;transform:translate(-50%,-50%);z-index:2;padding:3px 12px;border-radius:999px;background:#fffaf0ee;box-shadow:0 0 0 1.5px #e8c070;color:#6a3a1a;font:800 min(3.4cqw,14px)/1.2 Arial,sans-serif;white-space:nowrap;pointer-events:none}
+html body #stage #main .ra-room .dr-pic button.dr-target{position:absolute!important;transform:translate(-50%,-50%);z-index:2;width:16cqw!important;padding:0!important;border:0!important;min-height:0!important}
+html body #stage #main .ra-room .dr-pic button.dr-target b{font:900 9cqw/1 Arial,sans-serif;color:#fff}
+.dr-panel{gap:4px!important;padding:8px 12px!important}
+.dr-head{margin:0;text-align:center;font:800 min(3.2cqw,14px)/1.2 Georgia,serif;color:#8a4a1a!important}
+.dr-rew{display:flex;align-items:center;justify-content:center;gap:10px;min-height:0}
+.dr-rtile{flex:none;width:min(11cqw,52px);aspect-ratio:1;border-radius:10px;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#fffaf0,#f6deb0);box-shadow:inset 0 0 0 1.5px #e8b860}
+.dr-rtile.empty{background:#f4ecfa;box-shadow:inset 0 0 0 1.5px #d4c0e8;color:#9a7ab8;font:900 20px/1 Arial,sans-serif}
+.dr-rtile img,.dr-rtile .bag-ico,.dr-rtile .gpt-icon,.dr-rtile .rt-ico{width:84%!important;height:84%!important;object-fit:contain;margin:0!important}
+.dr-rew b{font:800 min(3.2cqw,14px)/1.25 Arial,sans-serif!important}.dr-rew b em{font-style:normal;color:#c0501e}
+/* Accumulative Rewards rows like the photo: "Accumulated n/goal" (green reached, red not), grey Claim until reached */
+#modal .ra-accl li>b{font:800 12px/1.1 Georgia,serif;color:#b0501e;background:#fbe9b8;border-radius:8px;padding:6px 2px}
+#modal .ra-accl li{grid-template-columns:6.2em 1fr auto}
+#modal .ra-accl li>b small{font:800 12px/1.3 Arial,sans-serif!important;color:#d0302a!important;margin-top:3px}
+#modal .ra-accl li>b small.ok{color:#2a9a4a!important}
+#modal .ra-accl button.ra-accb.off{opacity:1!important;filter:none!important;background:linear-gradient(#f4f4f8,#d8d8e2)!important;color:#7a7a8a!important;box-shadow:0 2px 0 #a8a8b8,0 0 0 1px #b8b8c8!important;cursor:default}
+#modal .ra-accl li i.ra-acck{padding:5px 10px;border-radius:6px;background:linear-gradient(#5ccf7a,#2e9a4e);color:#fff!important;transform:rotate(-4deg);font-size:12px}

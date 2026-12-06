@@ -959,6 +959,12 @@ that said "GodGacha" (a reference name) is now "Star Rites".
   `resultShow`; unclaimed rows are lost when the rite ends. Rare pool also has companion gear stones (`rareN`: Gear Ascension Gem
   ×10, Spirit Firestone ×2; focus "Pets & companion gear"). Result window: "Perfect reward" (gold glow on good cards, `riteGood`)
   or "All rewards", Pull ×n instead of Try Again, a small x1 pull closes itself after `RITE_AUTO_CLOSE` 8 s (a tap keeps it).
+- Accumulative Rewards rows and Dragon Resonance, second look (2026-12-06, 3 more photos): rows read "Accumulated n/goal" (green
+  reached, red not), grey Claim until reached, green Claimed stamp. Resonance shows the WHOLE statue picture (1024 x 1536, painted
+  platform at the bottom): pearls light one by one along `RES_PATH` (left wing top, left wing low, chest, head, right wing top / low,
+  belly), gold lines join lit pearls (`.dr-lines` svg), the stone turns gold around each (`.dr-gold`, mix-blend color), the next
+  socket has a gold ring and a red "!" with a pearl in the bag and lights on a tap; the Resonance Target tile sits on the platform
+  (`RES_PLATE`); panel below = Resonance Rewards (the chosen blessing), pearls lit, one gold button (Light / Dragon Resonance).
 - Own rewards per rite as in the reference (2026-12-05, user: "all is in the ChatGPT chat: some return, some not";
   `docs/reference-gachas.md`): Moonwell `extra: 'returns'` = its own tickets back at 80 / 160 / 250 / 385 / 585 pulls
   (800 ... 4,000; the earlier "no return in Moonwell" is withdrawn); Dragon Hoard keeps its returns + Dragon Pearl at 300;

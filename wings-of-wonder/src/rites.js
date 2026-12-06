@@ -748,9 +748,9 @@ function riteSteps() {
 function riteAcc() {
   const v = Rites.state(S), rite = Rites.rite(v.ev.period), due = Rites.claimable(S);
   const row = m => { const got = v.ev.got.includes(m.at), ok = v.ev.pulls >= m.at;
-    return `<li class="${got ? 'done' : ok ? 'due' : ''}"><b>${fmt(m.at)}<small>pulls</small></b><span>${riteStepText(m, rite)}</span>${got ? '<i class="ra-acck">Claimed</i>' : ok ? `<button class="ra-accb" onclick="riteClaim(${m.at})">${denPlain}Claim<b class="ra-accd"></b></button>` : `<i>${fmt(Math.min(v.ev.pulls, m.at))}/${fmt(m.at)}</i>`}</li>`; };
+    return `<li class="${got ? 'done' : ok ? 'due' : ''}"><b>Accumulated<small class="${ok ? 'ok' : ''}">${fmt(v.ev.pulls)}/${fmt(m.at)}</small></b><span>${riteStepText(m, rite)}</span>${got ? '<i class="ra-acck">Claimed</i>' : ok ? `<button class="ra-accb" onclick="riteClaim(${m.at})">${denPlain}Claim<b class="ra-accd"></b></button>` : `<button class="ra-accb off" disabled>${denPlain}Claim</button>`}</li>`; };
   popup(`<div class="rt-pop ra-accpop"><h2>Accumulative Rewards</h2><p>Pulls in ${rite.name} so far: <b>${fmt(v.ev.pulls)}</b>. Claim each reward when you reach it, before the rite ends.</p>
-   <ol class="rt-steps ra-accl">${Rites.milestones(rite).map(row).join('')}<li class="${v.ev.grand ? 'done' : ''}"><b>${fmt(Rites.grandAt)}<small>pulls</small></b><span>${riteGrandName(rite)}, certain (if it did not drop earlier)</span><i>${v.ev.grand ? '✓' : fmt(Math.min(v.ev.pulls, Rites.grandAt)) + '/' + fmt(Rites.grandAt)}</i></li></ol>
+   <ol class="rt-steps ra-accl">${Rites.milestones(rite).map(row).join('')}<li class="${v.ev.grand ? 'done' : ''}"><b>Accumulated<small class="${v.ev.pulls >= Rites.grandAt ? 'ok' : ''}">${fmt(v.ev.pulls)}/${fmt(Rites.grandAt)}</small></b><span>${riteGrandName(rite)}, certain (if it did not drop earlier)</span><i class="${v.ev.grand ? 'ra-acck' : ''}">${v.ev.grand ? 'Owned' : 'Auto'}</i></li></ol>
    ${due.length > 1 ? `<button class="primary" onclick="riteClaim()">${denPlain}Claim all (${due.length})</button>` : ''}<button onclick="go('wishwell')">${denPlain}Wishwell goals</button></div>`);
 }
 function ritePick() {
@@ -851,6 +851,9 @@ function riteFeedAgo(t) { const m = Math.max(0, Math.floor((Date.now() - t) / 60
 // the Resonance page shows the top RES_SHOW share of the statue picture (sockets end at 48%)
 const RES_SHOW = 58;
 const RES_SOCKETS = [[51.8, 7.8], [15.6, 24.5], [85, 24.5], [50, 31], [16.6, 37.4], [83.6, 37.4], [50, 47.9]];
+// Lighting order like a constellation (user photos: pearls go in one after another, joined by gold lines): left wing top,
+// left wing low, chest, head, right wing top, right wing low, belly. RES_PLATE = the painted platform (target tile).
+const RES_PATH = [1, 4, 3, 0, 2, 5, 6], RES_PLATE = [50, 86.5];
 function riteResonanceGo() { if (Rites.rite(Rites.period()).extra !== 'dragon') { toast('Dragon Resonance opens while Dragon Hoard runs (Rotation)'); return; } riteView = 'resonance'; if (screen !== 'rites') go('rites'); else showRites(); }
 function riteInfoDragon(kind) {
   const rite = Rites.list.find(r => r.extra === 'dragon'), o = Rites.oddsOf(rite);
@@ -894,14 +897,23 @@ function riteResTarget(i) {
 function riteResonance() {
   if (typeof bagArtVars === 'function') bagArtVars();
   const v = Rites.state(S), rite = Rites.rite(v.ev.period), lit = v.dl || 0, have = Rites.pearls(S), tg = v.dt !== undefined ? riteResTarget(v.dt) : null, ready = lit >= Rites.resNeed;
+  // Full statue picture (1024 x 1536): sockets in picture %, gold lines between lit sockets in path order, the stone
+  // turns gold around each lit pearl, the next socket has a gold ring (+ red dot with a pearl in the bag) and lights on a tap.
+  const pt = k => RES_SOCKETS[k], line = [];
+  for (let i = 1; i < Math.min(lit, RES_PATH.length); i++) { const a = pt(RES_PATH[i - 1]), b = pt(RES_PATH[i]); line.push(`<line x1="${a[0]}" y1="${a[1] * 1.5}" x2="${b[0]}" y2="${b[1] * 1.5}"/>`); }
+  const socks = RES_PATH.map((k, i) => { const [x, y] = pt(k), on = i < lit, next = i === lit && !ready;
+    return `${on ? `<i class="dr-gold" style="left:${x}%;top:${y}%"></i>` : ''}<${next ? `button class="dr-sock next" onclick="riteResLight(false)" aria-label="Light a pearl here"` : `i class="dr-sock ${on ? 'lit' : ''}"`} style="left:${x}%;top:${y}%">${on ? bagIcon('dragonPearl') : ''}${next && have ? '<b class="dr-dot">!</b>' : ''}</${next ? 'button' : 'i'}>`; }).join('');
   $('#main').innerHTML = `<section class="ra-room dr-room rt-${rite.id}" style="--drbg:url('${artPath('rite-dragon-resonance')}')">
    <div class="ra-top"><button class="ra-help" onclick="riteResHelp()" aria-label="Rules">${denPlain}<span>?</span></button><span class="ra-time">⏱ <b>${riteClock(Rites.ends(v.ev.period) - Date.now())}</b></span><div class="rt-wallet">${riteWallet()}</div></div>
    <h1 class="dr-title">Dragon Resonance</h1>
-   <div class="dr-stage"><div class="dr-pic">${RES_SOCKETS.map(([x, y], k) => `<i class="dr-sock ${k < lit ? 'lit' : ''}" style="left:${x}%;top:${(y / RES_SHOW * 100).toFixed(2)}%">${k < lit ? bagIcon('dragonPearl') : ''}</i>`).join('')}</div></div>
-    <div class="dr-panel"><p class="dr-count"><b>${lit}/${Rites.resNeed}</b> pearls lit · ${bagIcon('dragonPearl')} <b>${fmt(have)}</b> in the bag</p>
-     <div class="dr-row"><button class="dr-target ${tg ? 'set' : ''}" onclick="riteResPickPop()">${denPlain}${tg ? tg.art : '<b>+</b>'}</button><div><small>Resonance Target</small><b>${tg ? esc(tg.name) : 'Choose the blessing you want'}</b></div></div>
-     <div class="dr-btns">${ready ? `<button class="ra-pull ten" ${tg ? '' : 'disabled'} onclick="riteResonate()">${denPlain}Dragon Resonance</button>` : `<button class="ra-pull one" ${have ? '' : 'disabled'} onclick="riteResLight(false)">${denPlain}Light a pearl</button><button class="ra-pull ten" ${have ? '' : 'disabled'} onclick="riteResLight(true)">${denPlain}Light all</button>`}</div>
-     ${!have && !ready ? `<p class="rt-small">Dragon Pearls: ${Rites.pct(Rites.oddsOf(rite).pearl)} a pull, one at 300 pulls, two in the Exchange.</p>` : ''}</div>
+   <div class="dr-stage"><div class="dr-pic"><svg class="dr-lines" viewBox="0 0 100 150" preserveAspectRatio="none">${line.join('')}</svg>${socks}
+     <span class="dr-tlabel" style="left:${RES_PLATE[0]}%;top:${RES_PLATE[1] - 9}%">Resonance Target</span>
+     <button class="dr-target ${tg ? 'set' : ''}" style="left:${RES_PLATE[0]}%;top:${RES_PLATE[1]}%" onclick="riteResPickPop()" aria-label="Resonance Target">${denPlain}${tg ? tg.art : '<b>+</b>'}</button></div></div>
+   <div class="dr-panel"><p class="dr-head">Resonance Rewards</p>
+    <div class="dr-rew">${tg ? `<span class="dr-rtile">${tg.art}</span><b>${esc(tg.name)}</b>` : `<span class="dr-rtile empty">?</span><b>Tap <em>+</em> on the platform to choose a blessing</b>`}</div>
+    <p class="dr-count"><b>${lit}/${Rites.resNeed}</b> pearls lit · ${bagIcon('dragonPearl')} <b>${fmt(have)}</b> in the bag</p>
+    <div class="dr-btns">${ready ? `<button class="ra-pull ten" ${tg ? '' : 'disabled'} onclick="riteResonate()">${denPlain}Dragon Resonance</button>` : `<button class="ra-pull ten" ${have ? '' : 'disabled'} onclick="riteResLight(true)">${denPlain}${have > 1 && Rites.resNeed - lit > 1 ? 'Light all' : 'Light a pearl'}</button>`}</div>
+    ${!have && !ready ? `<p class="rt-small">Dragon Pearls: ${Rites.pct(Rites.oddsOf(rite).pearl)} a pull, one at 300 pulls (Accumulative Rewards), two in the Exchange.</p>` : ''}</div>
    ${riteNav('resonance', Rites.picksOpen(S))}</section>`;
   riteStop(); ritesTimer = setInterval(riteTick, 1000);
 }
@@ -911,7 +923,7 @@ function riteResPickPop() {
   popup(`<div class="rt-pop"><h2>Resonance Target</h2><p>Choose the blessing the stone dragon grants.</p><div class="rt-pick">${Rites.resTargets.map((t, i) => { const r = riteResTarget(i); return `<button class="${v.dt === i ? 'on' : ''}" onclick="riteResPick(${i})">${denPlain}${r.art}<small>${esc(r.name)}</small></button>`; }).join('')}</div></div>`);
 }
 function riteResPick(i) { Rites.resPick(S, i); save(); $('#modal').close(); riteResonance(); }
-function riteResLight(all) { const n = Rites.resLight(S, all); if (!n) return toast('No Dragon Pearls'); save(); riteResonance(); toast(n + ' pearl' + (n > 1 ? 's' : '') + ' lit'); }
+function riteResLight(all) { const n = Rites.resLight(S, all); if (!n) return toast('No Dragon Pearls: they drop in Dragon Hoard'); save(); riteResonance(); toast(n + ' pearl' + (n > 1 ? 's' : '') + ' lit'); }
 function riteResonate() {
   const r = Rites.resonate(S); if (!r) return toast(S.rites?.dt === undefined ? 'Choose a target first' : 'Not available (that aura is at its top tier)');
   save(); riteResonance(); riteShow({ results: [r], paid: [], rite: Rites.rite(Rites.period()), pick: true });
