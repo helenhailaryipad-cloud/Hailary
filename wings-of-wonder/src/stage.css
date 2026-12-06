@@ -17508,3 +17508,20 @@ body[data-screen=wingRoom] #stage>#main{inset:0!important;width:100%;height:100%
 #modal .wg-pop button.wg-gold{flex:1;padding:.5em .8em;border-radius:99px;border:1px solid #d9a63a;background:linear-gradient(#fff1b8,#f6cf5c);color:#6a3e08;font:800 1em Arial;text-shadow:none;box-shadow:inset 0 1px 0 #fff8}
 #modal .wg-pop button.wg-gold::before,#modal .wg-pop button.wg-gold::after{content:none;display:none}
 #modal .wg-pop button.wg-gold:disabled{filter:grayscale(.7);opacity:.6}
+/* Soulforge room (2026-12-06, src/soulforge.js): the Wings room's look, relic cards by rarity, Roman numerals, Wings | Soulforge */
+.sf-art{width:70%;filter:drop-shadow(0 0 14px #ffffffc0) drop-shadow(0 8px 16px #4a6aa048);animation:sf-float 4.8s ease-in-out infinite}
+@keyframes sf-float{0%,100%{translate:0 0}50%{translate:0 -1.6%}}
+@media (prefers-reduced-motion:reduce){.sf-art{animation:none}}
+#stage #main .wg-card.r-ssr{border-color:#f2b060;background:linear-gradient(#fff,#ffeedd)}
+.r-ssr .wg-rr{background:linear-gradient(#ffa65a,#e0702a)}
+.r-ur .wg-rr{background:linear-gradient(#ff6a7a,#d6304a)}
+#stage #main .wg-card.r-ur{border-color:#f2b0b8;background:linear-gradient(#fff,#ffe9ec)}
+#stage #main .wg-card.sel{border-color:#e0445a;box-shadow:0 0 0 2px #ffd0d6}
+.sf-rn{position:absolute;top:2px;left:3px;padding:0 .3em;border-radius:4px;background:#2f5fb0;color:#fff;font:800 min(2.1cqw,1.4cqh) Georgia,serif;font-style:normal}
+.wg-rooms{flex:none;display:flex;gap:min(1.4cqw,1cqh);padding:0 min(2.6cqw,1.8cqh) min(2.4cqw,1.6cqh)}
+#stage #main .wg-rooms button{position:relative;flex:1;padding:.35em;border-radius:999px;border:1px solid #d8c8a0;background:#fffaf0;color:#7a5a2a;font:800 min(3cqw,2cqh) Arial}
+#stage #main .wg-rooms button.on{background:linear-gradient(#e8f2ff,#cfe2fb);border-color:#8fb0de;color:#2a4a7a}
+.wg-rooms .wg-dot{top:2px;right:8%}
+body[data-screen=soulRoom] #stage{width:min(100%,86dvh)!important;max-width:none!important}
+body[data-screen=soulRoom] #stage>:is(header,nav,footer),body[data-screen=soulRoom] .return-to-menu{display:none!important}
+body[data-screen=soulRoom] #stage>#main{inset:0!important;width:100%;height:100%;padding:0!important;display:block;overflow:hidden}

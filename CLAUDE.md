@@ -2798,6 +2798,27 @@ Fashion -> Wings ("Wings room" button beside Ascend) and the item cards (`wroom`
 - Art: `art-source/wingroom/{feathers,skills}.webp`, `art-source/wings/wing-37|38.webp` -> `forge-feather*`, `forge-ws*`,
   `wingroom-skills` (5 x 1 of 256), `fashion-wing-37|38` by `scripts/build-wingroom-art.py`; chat preview: asset store.
 
+## Soulforge room (2026-12-06)
+User photos of the reference's Soulforge page (a floating relic: Upgrade with Soulforge Essence, three Lost Souls, five skills;
+Morphing SSR / UR / MR, "10-star Pandora's Key" HP 24,000 at 1 star +4,800 a star): "exactly like the wings". `src/soulforge.js`
+(rules `SoulRoom`, UI below `SOULFORGE_UI`, reuses the Wings room look `.wg-*` + CSS "Soulforge room"), screen `soulRoom`; opened
+from the home Power Up row "Soulforge", the Skin room's Soulforge page, bag item cards (`sroom`) and a Wings | Soulforge switch at
+the bottom of both rooms (`sfSwitch`). Own names, art and numbers. Placeholders.
+- Upgrade: one level 0-1000, Soulforge Essence (`sfEssence`) +10 points, `need(lv)` 40 + 2 lv; a level ATK 3, ARP 1.5, Accuracy /
+  Dodge .01%. Souls: Valiant Knight (ATK +3, 4 a level), Shade Stalker (Accuracy +.03%, 4 a level), Sacred Blade (ATK +6, Acc +.06%,
+  Soulforge Stats +.2%, 1 a level). Skills Piercing Soul / Shadow Edge / Frostshot / Soul Vortex / Inferno Brand at Lv. 10 / 50 /
+  150 / 300 / 600 (+1 every 50). Companion Privilege +7%.
+- Morphing (reference rule): the first copy gives the full stats, every further star +20% of them (`starStep`); `ascNeed` SSR 1,1,2,2,
+  3,4,6,8,10,10, UR / MR 1,1,1,2,2,2,3,3,4,4. Dawnwing Arrow = free basic look; SSR Duskwing Key, Verdant Psalm (copies `sfKey`,
+  `sfTome`: guardians 1.2% / .6%, Soulforge Hall); UR Moonlit Scepter, Phoenix Lantern (`sfScepter`, `sfLantern`: Star Rites
+  treasure band, Moonwell .3% and Starfall .4%); MR Celestial Orrery (`sfOrrery`, Starfall Vault only, 1/5 of its treasure band).
+  Transform = the relic shown (`S.sforge.look`); it is shown only in the room so far.
+- Soulforge Hall (Material dungeon `soul`) now pays Soulforge Essence (was Evolution Ore) + souls + SSR copies (`dungeonPay`).
+- Optional save `S.sforge {lv, pts, f{}, ms{}, look}` (`SoulRoom.valid`).
+- Art (image model): `art-source/soulforge/{dawn,key,tome,scepter,lantern,orrery,items,skills}.webp` -> `soulforge-<id>` (full size,
+  q95), `soulforge-skills` (5 x 1 of 256; the discs nearly touch, `discs()` cuts circles), `forge-sf*` / `forge-soul*` by
+  `scripts/build-soulforge-art.py`; chat preview: `STORE`.
+
 ## Cloud Hunt (2026-12-01, built by a helper agent)
 Cloud War four-faction map: roaming sky beasts. `src/cloudhunt.js` (rules `CloudHunt`, UI below `CLOUDHUNT_UI`, CSS "Cloud
 Hunt" at the end of `stage.css`, prefix `.ch2-`; in the chat build's bundle-events.js).

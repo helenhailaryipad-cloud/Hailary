@@ -11,7 +11,7 @@ s.rites.t.moon=40;assert.equal(R.pull(s,1,rng,T0).err,'tickets');
 assert.equal(R.pull(s,1,rng,T0,true).ok,true);assert.equal(R.pull(s,1,rng,T0,true).err,'free');assert.equal(R.pull(s,1,rng,T0+day,true).ok,true);
 // Luck: never more than 14 pulls in a row without an orb or better.
 s={scales:0};R.state(s,T0);s.rites.t.moon=1e6;let run=0,worst=0;
-for(let i=0;i<600;i++){const r=R.pull(s,1,rng,T0).results[0];run=['orb','skin','aura','wings','ultra'].includes(r.kind)?0:run+1;worst=Math.max(worst,run)}
+for(let i=0;i<600;i++){const r=R.pull(s,1,rng,T0).results[0];run=['orb','skin','aura','wings','ultra'].includes(r.kind)||r.rarity==='epic'?0:run+1;worst=Math.max(worst,run)}
 assert.ok(worst<R.luckMax,'luck guarantee, longest dry run '+worst);
 // Wings only at pull 1,800 (user): 1,799 unlucky pulls give no wings and no aura, pull 1,800 gives the wings.
 const g={scales:0};R.state(g,T0);g.rites.t.moon=1e8;const never=()=>.999;const kinds=new Set();for(let i=0;i<R.grandAt-1;i++)for(const r of R.pull(g,1,never,T0).results)kinds.add(r.kind);

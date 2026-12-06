@@ -129,10 +129,10 @@ if (typeof module !== 'undefined') module.exports = WingRoom;
 let wingTab = 'up', wingRar = 'UR', wingSel = '', wingFrom = 'home';
 function wingRoomOpen(tab, from) { if (tab) wingTab = tab; const here = typeof screen !== 'undefined' ? screen : ''; if (here !== 'wingRoom') wingFrom = from || here || 'home'; go('wingRoom'); }
 function wingBack() { go(['fashion', 'citySkin', 'cityBag', 'cityGameplay'].includes(wingFrom) ? wingFrom : 'home'); }
-const WG_STAT = { health: 'HP', defense: 'DEF', dodge: 'Dodge', critResistance: 'Crit RES', attack: 'ATK', penetration: 'ARP', healthPercent: 'HP Bonus', attackPercent: 'ATK Bonus', defensePercent: 'DEF Bonus', damageReduction: 'DMG Reduction' };
-const wgPct = k => /Percent|dodge|critResistance|damageReduction/.test(k);
+const WG_STAT = { health: 'HP', defense: 'DEF', dodge: 'Dodge', critResistance: 'Crit RES', attack: 'ATK', penetration: 'ARP', healthPercent: 'HP Bonus', attackPercent: 'ATK Bonus', defensePercent: 'DEF Bonus', damageReduction: 'DMG Reduction', accuracy: 'Accuracy', penetrationPercent: 'ARP Bonus', critDamage: 'Crit DMG', damageBonus: 'DMG Bonus' };
+const wgPct = k => /Percent|dodge|critResistance|damageReduction|accuracy|critDamage|damageBonus/.test(k);
 const wgVal = (k, n) => wgPct(k) ? (+n.toFixed(2)) + '%' : fmt(Math.round(n));
-function wgCP(o) { return Math.round((o.attack || 0) * 5 + (o.defense || 0) * 4 + (o.health || 0) / 3 + (o.penetration || 0) * 3 + ((o.attackPercent || 0) + (o.healthPercent || 0) + (o.defensePercent || 0) + (o.damageReduction || 0)) * 400 + ((o.dodge || 0) + (o.critResistance || 0)) * 300); }
+function wgCP(o) { return Math.round((o.attack || 0) * 5 + (o.defense || 0) * 4 + (o.health || 0) / 3 + (o.penetration || 0) * 3 + ((o.attackPercent || 0) + (o.healthPercent || 0) + (o.defensePercent || 0) + (o.damageReduction || 0)) * 400 + ((o.dodge || 0) + (o.critResistance || 0) + (o.accuracy || 0)) * 300 + ((o.damageBonus || 0) + (o.penetrationPercent || 0)) * 400 + (o.critDamage || 0) * 100); }
 function wgSkillIcon(i) { return `<i class="wg-sk" style="background-image:url('${artPath('wingroom-skills')}');background-position:${i / 4 * 100}% 0"></i>`; }
 function wgWorn() { const w = S.reinaFashion?.wingSkin; return w && /^fashion-wing-/.test(w) ? w : (WingRoom.morph.find(m => WingRoom.stars(S, m.id))?.id || WingRoom.morph[1].id); }
 function wgName(id) { return (WingRoom.getMorph(id)?.name || (typeof fashionWings !== 'undefined' && fashionWings.find(w => w.id === id)?.name) || 'Wings').replace(/ Wings$/, '') + ' Wings'; }
@@ -150,7 +150,7 @@ function showWingRoom() {
     <div class="wg-side">${owns ? `<button class="wg-tf ${worn ? 'on' : ''}" onclick="wingWear('${shown}')">${denPlain}<span>${worn ? 'Worn' : 'Transform'}</span></button>` : ''}<button class="wg-priv ${WingRoom.privOn(S) ? 'on' : ''}" onclick="${WingRoom.privOn(S) ? '' : "typeof cuOffers==='function'&&cuOffers('priv')"}">${denPlain}<small>Privilege Bonus</small><b>${WingRoom.privPct}%</b><em>${WingRoom.privOn(S) ? 'Active' : 'Go Now'}</em></button></div></div>`;
   const body = wingTab === 'morph' ? wgMorphPanel() : wgUpPanel(lv, v);
   $('#main').innerHTML = `<section class="wg-room">${top}${stage}${body}
-   <div class="wg-tabs"><button class="${wingTab === 'up' ? 'on' : ''}" onclick="wingTab='up';showWingRoom()">${denPlain}Upgrade${WingRoom.level(S) < WingRoom.maxLv && WingRoom.have(S, WingRoom.ess) || WingRoom.feathers.some(f => !WingRoom.featherWhy(S, f.id)) ? '<i class="wg-dot"></i>' : ''}</button><button class="${wingTab === 'morph' ? 'on' : ''}" onclick="wingTab='morph';showWingRoom()">${denPlain}Morphing${WingRoom.morph.some(x => !WingRoom.ascWhy(S, x.id)) ? '<i class="wg-dot"></i>' : ''}</button></div></section>`;
+   <div class="wg-tabs"><button class="${wingTab === 'up' ? 'on' : ''}" onclick="wingTab='up';showWingRoom()">${denPlain}Upgrade${WingRoom.level(S) < WingRoom.maxLv && WingRoom.have(S, WingRoom.ess) || WingRoom.feathers.some(f => !WingRoom.featherWhy(S, f.id)) ? '<i class="wg-dot"></i>' : ''}</button><button class="${wingTab === 'morph' ? 'on' : ''}" onclick="wingTab='morph';showWingRoom()">${denPlain}Morphing${WingRoom.morph.some(x => !WingRoom.ascWhy(S, x.id)) ? '<i class="wg-dot"></i>' : ''}</button></div>${typeof sfSwitch === 'function' ? sfSwitch('wings') : ''}</section>`;
 }
 function wgUpPanel(lv, v) {
   const now = WingRoom.growth(S, lv), next = lv < WingRoom.maxLv ? WingRoom.growth(S, lv + 1) : null, need = WingRoom.need(lv), pts = v.pts || 0;
