@@ -17420,3 +17420,9 @@ html body #modal.cu-bspop .cu-bstome>:not(b){width:100%;height:100%;object-fit:c
 #stage .tp-dbl s{color:#a08a6a;font-weight:700}
 #stage .tp-dbl b{color:#d0301e;font-size:1.25em}
 #stage .tp-dbl img{width:16px;height:16px}
+
+/* Footprint stage (2026-12-06): the track hangs on the figure's own box, so it stays at her feet at any stage height
+   (on 590 x 690 it sat on the title). Positions measured on the iPad layout. */
+html body[data-screen=cityCompanion] #stage #main .cu-room .comp-stage .cu-stepfig{position:relative;display:inline-block;min-height:0;height:100%;justify-self:center}
+html body[data-screen=cityCompanion] #stage #main .cu-room .comp-stage .cu-stepfig>.comp-figure{height:100%;width:auto;max-width:none;max-height:none;display:block}
+html body[data-screen=cityCompanion] #stage #main .cu-room .comp-stage .cu-stepfig>.room-steps{left:9.5%;bottom:3%;width:57%;aspect-ratio:2/1.4;z-index:0}

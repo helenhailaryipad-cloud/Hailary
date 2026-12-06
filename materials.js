@@ -147,7 +147,7 @@ function matShow(title, res, d) {
   const g = WonderGear, item = g.bagItemById[res.mat];
   resultShow({ win: true, title, kicker: d.name + ' · ' + MatDun.diffs[matDiff], stars: res.stars,
     body: `<div class="bag-gains">${bagGain({ kind: 'item', id: res.mat, n: res.n })}${bagGain({ kind: 'gold', n: res.gold })}${bagGain({ kind: 'item', id: 'exp1', n: res.exp1 })}${res.extra ? bagGain({ kind: 'item', id: res.extra.id, n: res.extra.n }) : ''}${Object.entries(res.more || {}).map(([id, n]) => bagGain({ kind: 'item', id, n })).join('')}${typeof cuTile === 'function' ? (res.gear || []).map(p => cuTile(p)).join('') : ''}</div>${res.mul > 1 ? `<p>${res.mul}× sweep</p>` : ''}<p>${esc(item.name)} upgrades your ${d.what} in ${d.btn ? 'the ' + d.btn[0] + ' room' : d.comp === 'wings' ? 'Wing Ascension (Fashion, Wings)' : 'the Companion room'}.</p>`,
-    buttons: [d.btn ? [d.btn[0], 'violet', 'resultClose();' + d.btn[1]] : d.comp === 'wings' ? ['Ascend', 'violet', 'resultClose();wingUpOpen()'] : ['Companion', 'violet', `resultClose();companionKey='${d.comp}';go('cityCompanion')`], ['OK', 'gold', 'resultClose();cityGameplay()']] });
+    buttons: [d.btn ? [d.btn[0], 'violet', 'resultClose();' + d.btn[1]] : d.comp === 'wings' ? ['Ascend', 'violet', 'resultClose();wingUpOpen()'] : ['Companion', 'violet', `resultClose();companionKeyNext='${d.comp}';go('cityCompanion')`], ['OK', 'gold', 'resultClose();cityGameplay()']] });
 }
 function matRaid() {
   const d = MatDun.get(matPick); if (!d) return;
