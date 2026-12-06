@@ -159,7 +159,7 @@ const CompUp = {
   pieceStats(p) {
     const q = this.quals[p.q], m = q.mul * p.t * (1 + this.enhStep * p.e) * (1 + this.subPct * (p.s || 0)), o = { };
     if (this.offense[p.i]) { o.attack = Math.round(10 * m); o.elementalAttack = Math.round(40 * m); }
-    else { o.health = Math.round(100 * m); o.elementalDefense = Math.round(40 * m); }
+    else { o.health = Math.round(200 * m); o.elementalDefense = Math.round(40 * m); }   // reference Orange T1: HP 20,000 vs ATK 1,000
     return o;
   },
   pieceBase(p) { return this.pieceStats({ ...p, e: 0, s: 0 }); },
@@ -181,7 +181,8 @@ const CompUp = {
   },
   sublime(s, u) { if (this.sublimeWhy(s, u)) return false; const p = this.find(s, u).p; WonderGear.bagTake(s, 'compFire', (p.s || 0) + 1); p.s = (p.s || 0) + 1; return true; },
   // Two Perfect lines (reference T23: ATK% +2.84 and DEF Bonus +5.68, or HP Bonus +2.84 and ARP Bonus +5.68; T22 2.72 / 5.44).
-  perfect(p) { if (p.q < 2) return null; const n = +(0.08 + 0.12 * p.t).toFixed(2), n2 = +(2 * n).toFixed(2); return this.offense[p.i] ? { attackPercent: n, defensePercent: n2 } : { healthPercent: n, penetrationPercent: n2 }; },
+  // Orange has the second line only (reference Orange T1: DEF Bonus +0.40% or ARP Bonus +0.40%).
+  perfect(p) { if (p.q < 1) return null; const n = +(0.08 + 0.12 * p.t).toFixed(2), n2 = +(2 * n).toFixed(2); if (p.q === 1) return this.offense[p.i] ? { defensePercent: n2 } : { penetrationPercent: n2 }; return this.offense[p.i] ? { attackPercent: n, defensePercent: n2 } : { healthPercent: n, penetrationPercent: n2 }; },
   score(p) { return p.t * this.quals[p.q].mul * (1 + this.enhStep * p.e) * 100 + p.q; },
   power(p) { const st = this.pieceStats(p); return Math.round((st.attack || 0) * 5 + (st.health || 0) / 3 + ((st.elementalAttack || 0) + (st.elementalDefense || 0)) * 3 + (p.q === 2 ? 400 * p.t : 0)); },
   worn(s, key) { return this.state(s).eq[key] ||= [null, null, null, null, null, null]; },
@@ -243,6 +244,18 @@ const CompUp = {
     const use = l.slice(0, 3), gone = new Set(use.map(p => p.u)); v.bag = v.bag.filter(p => !gone.has(p.u));
     WonderGear.bagAdd(s, 'compDust', use.reduce((a, p) => a + this.smeltValue(p) - this.quals[p.q].smelt - p.t, 0));   // enhancement comes back as dust
     const out = this.make(s, k, +t, +q + 1, use[0].i); v.bag.push(out); return out;
+  },
+  // Crafting like the reference's Synthesize window: three spare pieces of one companion, tier and quality, ANY slots, make one
+  // piece of the next quality in the slot she chooses. Places 6 (3 needed, the rest locked, as in the photos).
+  synthNeed: 3, synthPlaces: 6,
+  synthInputs(s, k, t, q) { const w = this.worn(s, k); return this.state(s).bag.filter(p => p.k === k && p.t === t && p.q === q && q < 2).sort((a, b) => (w[a.i] && this.score(a) <= this.score(w[a.i]) ? 0 : 1) - (w[b.i] && this.score(b) <= this.score(w[b.i]) ? 0 : 1) || a.e - b.e); },
+  synthOptions(s) { const g = {}; for (const p of this.state(s).bag) if (p.q < 2) { const id = p.k + '|' + p.t + '|' + p.q; (g[id] ??= { k: p.k, t: p.t, q: p.q, n: 0 }).n++; } return Object.values(g).sort((a, b) => this.keys.indexOf(a.k) - this.keys.indexOf(b.k) || b.q - a.q || b.t - a.t); },
+  synthMake(s, k, t, q, slot, uids) {
+    const v = this.state(s), ids = [...new Set(uids)], use = v.bag.filter(p => ids.includes(p.u) && p.k === k && p.t === t && p.q === q && q < 2);
+    if (use.length !== this.synthNeed || ids.length !== this.synthNeed || !(slot >= 0 && slot < 6)) return null;
+    const gone = new Set(use.map(p => p.u)); v.bag = v.bag.filter(p => !gone.has(p.u));
+    WonderGear.bagAdd(s, 'compDust', use.reduce((a, p) => a + this.smeltValue(p) - this.quals[p.q].smelt - p.t, 0));
+    const out = this.make(s, k, t, q + 1, slot); v.bag.push(out); return out;
   },
   // Material Dungeon of a companion slot: charms, a Tierstone chance, a Sunblessed Charm chance and one gear piece a run.
   dungeonPay(s, key, diff, mul, rng = this.rng) {
@@ -514,13 +527,47 @@ function cuSmeltGo(q) {
   const key = companionKey, pick = CompUp.state(S).bag.filter(p => { const w = CompUp.worn(S, key)[p.i]; return p.k === key && p.q <= q && w && CompUp.score(p) <= CompUp.score(w); });
   const r = CompUp.smelt(S, pick.map(p => p.u)); save(); toast(r.n + ' smelted · Spirit Dust +' + r.dust); document.querySelector('#modal')?.close?.(); cityCompanion();
 }
-function cuSynthPop() {
-  const gs = CompUp.synthGroups(S).filter(g => g.k === companionKey);
-  popup(`<div class="cu-smelt"><h2>Synthesize</h2><p>Three spare pieces of one tier and quality make one piece of the next quality (Purple → Orange → Red). Enhancement comes back as Spirit Dust.</p>
-    ${gs.map(g => `<div class="cu-syn">${cuTile({ k: g.k, i: 0, t: g.t, q: g.q, e: 0 })}<span>×${g.n}</span><b>→</b>${cuTile({ k: g.k, i: 0, t: g.t, q: g.q + 1, e: 0 })}<button class="spirit-gold" onclick="cuSynth('${g.id}')">${denPlain}Synthesize</button></div>`).join('') || '<p class="cu-off">No three spare pieces of one tier and quality yet.</p>'}</div>`);
-  document.querySelector('#modal')?.classList.add('bw-pop', 'cu-pop');
+// Synthesize window (user photos of the reference's Synthesize: companion list with "Red T1" entries on the left, the result in a rune
+// circle, "At least 3 pieces", six places (three open), Add / Synthesize, the six slots below with how many pieces can go in).
+let cuSy = null;
+function cuSynthPop(k = companionKey) {
+  const opts = CompUp.synthOptions(S);
+  if (!cuSy || !opts.some(o => o.k === cuSy.k && o.t === cuSy.t && o.q === cuSy.q)) { const o = opts.find(o => o.k === k && o.n >= 3) || opts.find(o => o.k === k) || opts[0]; cuSy = o ? { k: o.k, t: o.t, q: o.q, slot: 0, picks: [], open: o.k } : { k, t: 1, q: 1, slot: 0, picks: [], open: k }; }
+  const sy = cuSy, ins = CompUp.synthInputs(S, sy.k, sy.t, sy.q), Q = CompUp.quals, need = CompUp.synthNeed;
+  sy.picks = sy.picks.filter(u => ins.some(p => p.u === u));
+  const list = CompUp.keys.map(key => { const os = opts.filter(o => o.k === key), on = sy.open === key;
+    return `<button class="cu-sy-k ${on ? 'on' : ''}" onclick="cuSy.open=cuSy.open==='${key}'?'':'${key}';cuSynthPop()">${denPlain}${esc(WonderGear.companionTypes[key].name)} Gear<i>${on ? '▴' : '▾'}</i>${os.some(o => o.n >= need) ? '<em class="cu-dot"></em>' : ''}</button>`
+      + (on ? (os.map(o => `<button class="cu-sy-o ${o.k === sy.k && o.t === sy.t && o.q === sy.q ? 'on' : ''}" style="--qc:${Q[o.q + 1].col}" onclick="cuSy={k:'${o.k}',t:${o.t},q:${o.q},slot:cuSy.slot,picks:[],open:'${o.k}'};cuSynthPop()">${denPlain}${Q[o.q + 1].name} T${o.t}${o.n >= need ? '<em class="cu-dot"></em>' : ''}</button>`).join('') || '<small class="cu-sy-none">No spare pieces</small>') : ''); }).join('');
+  const out = { k: sy.k, i: sy.slot, t: sy.t, q: sy.q + 1, e: 0 }, base = CompUp.pieceBase(out), pf = CompUp.perfect(out) || {};
+  const picked = sy.picks.map(u => ins.find(p => p.u === u)).filter(Boolean);
+  const place = j => j < picked.length ? `<button class="cu-sy-p" onclick="cuSy.picks.splice(${j},1);cuSynthPop()" aria-label="Remove">${denPlain}${cuTile(picked[j])}</button>` : j < need ? `<button class="cu-sy-p add" onclick="cuSyAdd()" aria-label="Add a piece">${denPlain}<b>+</b></button>` : '<span class="cu-sy-p lock">🔒</span>';
+  const slots = CompUp.pieces[sy.k].map((nm, i) => { const n = ins.filter(p => p.i === i).length;
+    return `<button class="cu-sy-s ${i === sy.slot ? 'on' : ''}" onclick="cuSy.slot=${i};cuSynthPop()">${denPlain}${cuTile({ k: sy.k, i, t: sy.t, q: sy.q + 1, e: 0 })}<b class="${n ? '' : 'zero'}">${n}</b><small>${esc(nm)}</small></button>`; }).join('');
+  const ok = picked.length >= need;
+  popup(`<div class="cu-sy"><h2>Synthesize</h2><p class="cu-sy-hint">Choose the piece to craft</p>
+   <div class="cu-sy-wrap"><div class="cu-sy-list">${list}</div>
+    <div class="cu-sy-main"><div class="cu-sy-ring">${cuTile(out)}</div>
+     <p class="cu-sy-name">${Q[out.q].name} T${out.t} ${esc(CompUp.pieces[sy.k][sy.slot])}</p>
+     <p class="cu-sy-stat">${Object.entries(base).map(([k, n]) => `${CU_LABEL[k]} +${cuNum(n)}`).join(' · ')}${Object.keys(pf).length ? '<br>★ ' + Object.entries(pf).map(([k, n]) => `${CU_LABEL[k].replace(/ %$/, '')} +${n}%`).join(' · ') : ''}</p>
+     <p class="cu-sy-need ${ok ? 'ok' : ''}">${ok ? '100% success' : 'At least ' + need + ' pieces'}</p>
+     <div class="cu-sy-places">${Array.from({ length: CompUp.synthPlaces }, (_, j) => place(j)).join('')}</div>
+     <p class="cu-sy-from">Any ${esc(WonderGear.companionTypes[sy.k].name)} gear: ${Q[sy.q].name} T${sy.t} · you have ${ins.length}</p>
+     <div class="cu-sy-btns"><button class="cu-sy-add" onclick="cuSyAdd(true)">${denPlain}Add</button><button class="cu-sy-go" ${ok ? '' : 'disabled'} onclick="cuSyGo()">${denPlain}Synthesize</button></div></div></div>
+   <div class="cu-sy-slots">${slots}</div></div>`);
+  document.querySelector('#modal')?.classList.add('bw-pop', 'cu-pop', 'cu-sypop');
 }
-function cuSynth(id) { const p = CompUp.synth(S, id); if (!p) return; save(); cityCompanion(); resultShow({ win: true, title: 'Synthesized!', kicker: CompUp.quals[p.q].name + ' gear', stars: p.q + 1, body: `<div class="bag-gains">${cuTile(p)}</div><p>T${p.t} ${esc(CompUp.pieces[p.k][p.i])}</p>`, buttons: [['Confirm', 'gold', '']] }); }
+function cuSyAdd(all) {
+  const sy = cuSy, ins = CompUp.synthInputs(S, sy.k, sy.t, sy.q).filter(p => !sy.picks.includes(p.u));
+  if (!ins.length) return toast('No more ' + CompUp.quals[sy.q].name + ' T' + sy.t + ' pieces');
+  for (const p of ins) { if (sy.picks.length >= CompUp.synthNeed) break; sy.picks.push(p.u); if (!all) break; }
+  cuSynthPop();
+}
+function cuSyGo() {
+  const sy = cuSy, p = CompUp.synthMake(S, sy.k, sy.t, sy.q, sy.slot, sy.picks); if (!p) return toast('Add ' + CompUp.synthNeed + ' pieces');
+  sy.picks = []; save(); document.querySelector('#modal')?.close?.(); cityCompanion();
+  resultShow({ win: true, title: 'Synthesized!', kicker: CompUp.quals[p.q].name + ' gear', stars: p.q + 1, body: `<div class="bag-gains">${cuTile(p)}</div><p>T${p.t} ${esc(CompUp.pieces[p.k][p.i])}</p>`, buttons: [['Confirm', 'gold', ''], ['Again', 'violet', 'cuSynthPop()']] });
+}
+function cuSynth(id) { const p = CompUp.synth(S, id); if (!p) return; save(); cityCompanion(); }
 
 // ---- Gear window (user photos of the reference's "Elf Gear": Advance / Sublime / Enhance around the worn pieces)
 let cuGearTab = 'Advance', cuGearU = 0;

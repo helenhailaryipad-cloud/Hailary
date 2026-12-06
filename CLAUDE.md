@@ -1366,6 +1366,12 @@ Morphing). Level / tier stay in `S.companions[key]`, caps raised to `COMP_LV_MAX
   DEF Bonus, defense HP Bonus + ARP Bonus; T23 2.84 / 5.68 as in the photos); Starlight Set `setTiers` [2] ELEM. ATK 46, DEF Bonus
   1.8%, gear +17%; [4] ELEM. DEF 68, HP Bonus 1.35%, gear +25.5% (`setGive` added in `slot`, shown "(n/4)"); mount pieces renamed
   Rein / Stirrup. The reference's two extra "+" slots and Companion Gear Assist are not built.
+- Synthesize window (2026-12-06, 3 photos of the reference's companion gear Synthesize): `cuSynthPop(k)` light pop-up `.cu-sypop`:
+  companion list left ("Mount Gear" opens "Red T1 / Orange T1" entries with red dots), result tile in a ring with its base stats and
+  Perfect, "At least 3 pieces" / "100% success", six places (3 open, 3 locked), Add (fills 3), Synthesize, the six slots below with
+  how many input pieces each has; tap a slot = the piece to craft. Rule `CompUp.synthMake(s,k,t,q,slot,uids)`: three pieces of one
+  companion, tier and quality, ANY slots -> one of the next quality in the chosen slot (`synthInputs`, `synthOptions`; old `synth`
+  kept). Defense pieces HP 200 per tier x quality (reference Orange T1 HP 20,000 vs ATK 1,000); Orange has one Perfect line (2n).
 - Bonus through `CompUp.bonus` in `stats()` (everything but the plain growth, which `bonuses()` already gives). Optional save
   `S.compup {x, tp, ch, st, eq, bag, uid}` (`CompUp.valid`). Icons (image model) `forge-compStone/charmDust/charmMist/charmSun/
   compDust`; chat preview: `compup-*`, `forge-comp*`, `forge-charm*` in `STORE`. Not built: the reference's elf skills, Advance /
