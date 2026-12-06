@@ -17206,3 +17206,8 @@ html body[data-screen=cityCompanion] #stage #main .cu-room .comp-stage .cu-mart.
 #modal.cu-sypop .cu-sy-s>b{font:900 .8rem/1 Arial,sans-serif;color:#d0302a;margin-top:.1rem}
 #modal.cu-sypop .cu-sy-s>b.zero{color:#a89a88}
 #modal.cu-sypop .cu-sy-s small{font:700 .58rem/1.1 Arial,sans-serif;color:#6a5a4a}
+/* Elf forms on the Tier-up stage and in Elf Preview */
+html body[data-screen=cityCompanion] #stage #main .cu-room .comp-stage img.cu-felf.cu-fbig{width:min(70%,48cqh);height:auto;aspect-ratio:1;object-fit:contain;justify-self:center;align-self:center;filter:drop-shadow(0 8px 10px #3a4a6a33)}
+#modal.cu-fmodal .cu-fstage img.cu-felf{position:absolute;inset:8px;width:calc(100% - 16px)!important;height:calc(100% - 16px)!important;object-fit:contain}
+#modal.cu-fmodal .cu-fstrip .cu-fuse{position:absolute;top:.2rem;right:.2rem;padding:0 .25rem;border-radius:5px;background:#4caf50;color:#fff;font:800 .55rem/1.4 Arial,sans-serif}
+#modal.cu-fmodal .cu-fstage{height:min(24vh,210px)!important}

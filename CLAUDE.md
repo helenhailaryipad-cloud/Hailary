@@ -1372,6 +1372,12 @@ Morphing). Level / tier stay in `S.companions[key]`, caps raised to `COMP_LV_MAX
   how many input pieces each has; tap a slot = the piece to craft. Rule `CompUp.synthMake(s,k,t,q,slot,uids)`: three pieces of one
   companion, tier and quality, ANY slots -> one of the next quality in the chosen slot (`synthInputs`, `synthOptions`; old `synth`
   kept). Defense pieces HP 200 per tier x quality (reference Orange T1 HP 20,000 vs ATK 1,000); Orange has one Perfect line (2n).
+- Elf tier forms (2026-12-06, 9 photos of the reference's Elf Tier-up / Elf Preview, T1 Meose ... T8 Black Flame Demon): the tier
+  forms work for the Elf too (`CompUp.forms.elf`: 15 gold elves dreamveil, bluebell, firefly, leafling, acorn, bubble, mushroom,
+  candy, snowdrop, sunny, moonmoth, spark, crystal, starwisp, prism); UI generalised (`cuFormView(key,tier)`, `cuFormInfo`,
+  `cuFormGo(key,d)`, `cuFormPreview(key,i)`, `cuTransform(key,id)`: an elf form reached is added to `S.companionSkins` and worn;
+  `cuForm` is per key). Every tier above T1 also gives flat `CompUp.tierGive` ATK 7 / HP 140 / ARP 3 / DEF 3 (reference 70 / 1,400
+  / 30 / 30), before the slot %; the Preview shows the next tier's gain.
 - Bonus through `CompUp.bonus` in `stats()` (everything but the plain growth, which `bonuses()` already gives). Optional save
   `S.compup {x, tp, ch, st, eq, bag, uid}` (`CompUp.valid`). Icons (image model) `forge-compStone/charmDust/charmMist/charmSun/
   compDust`; chat preview: `compup-*`, `forge-comp*`, `forge-charm*` in `STORE`. Not built: the reference's elf skills, Advance /
