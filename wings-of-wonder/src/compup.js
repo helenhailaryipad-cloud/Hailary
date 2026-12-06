@@ -639,6 +639,7 @@ function cuOffers(tab = cuOfferTab) {
     body = `<h2 class="cu-otitle">Companion Privilege <span class="cu-operm">Permanent</span></h2><div class="cu-oban" style="background-image:url('${artPath('compup-priv')}')"></div>
       <div class="cu-operk"><b>Privilege 1</b><span>Companion Material Dungeons always drop <b class="q1">Orange</b> or better companion gear</span></div>
       <div class="cu-operk"><b>Privilege 2</b><span>Daily claim for ${C.priv.days} days in a row from the day of purchase (a missed day is gone)</span></div>
+      <div class="cu-otitlerow" onclick="document.querySelector('#modal').close();openTitles('cityCompanion')">${titlePlate(Titles.byId('wildcrown'), 'cu-omark')}<span><b>Privilege 3 · Title Wildcrown Sovereign</b>${cuRows(Titles.byId('wildcrown').stats)}</span></div>
       <div class="cu-odays">${days}</div>
       ${on ? `<p class="cu-oown">Activated${d < 0 ? ' · all daily claims are over' : ''}</p><div class="cu-obuy"><button class="spirit-gold" onclick="cuPrivClaim()" ${why ? 'disabled' : ''}>${denPlain}${why || 'Claim today'}</button></div>`
         : `<div class="cu-obuy"><button class="spirit-gold" onclick="cuPrivPay()">${denPlain}${cuEur(C.priv.eur)}</button></div><p class="cu-osmall">Real-money payments are not connected in this prototype yet, so nothing is charged and nothing is given.</p>`}`;
@@ -658,7 +659,7 @@ function cuOffers(tab = cuOfferTab) {
 function cuPaid(eur) { const n = Date.now(); globalThis.Topup?.festRecord?.(S, eur, n, 0); globalThis.Patron?.addEur?.(S, eur); globalThis.Grace?.thank?.(S, eur); }
 function cuPrivPay() {
   if (!cuDebug()) { toast('Payment is not connected yet'); return; }
-  if (CompUp.privGrant(S)) { cuPaid(CompUp.priv.eur); save(); toast('Companion Privilege activated'); cityCompanion(); } cuOffers('priv');
+  if (CompUp.privGrant(S)) { cuPaid(CompUp.priv.eur); if (typeof titleGrant === 'function') titleGrant('wildcrown'); save(); toast('Companion Privilege activated'); cityCompanion(); } cuOffers('priv');
 }
 function cuPrivClaim() {
   const g = CompUp.privClaim(S); if (!g) return; document.querySelector('#modal')?.close?.(); save(); cityCompanion();

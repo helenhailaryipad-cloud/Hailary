@@ -1337,6 +1337,9 @@ Morphing). Level / tier stay in `S.companions[key]`, caps raised to `COMP_LV_MAX
   `privWhy`; optional `S.compup.pv` day, `pc[]`). Gear Packs (`CompUp.packs`, lifetime 1 each, -50%): Red gear packs for
   88 / 188 prisms (Red pieces of the open companion at her tier, `buyPack`), Gem packs for EUR 3.19 / 6.59 (`packGrant`);
   optional `S.compup.sp`. Real-money payment NOT connected (toast; `?debug=1` grants + `cuPaid` for fest / SVIP / Grace).
+  Privilege 3 (2026-12-06, user photo of the reference's privilege title): title `wildcrown` Wildcrown Sovereign (Event, ATK +400,
+  DEF +200, HP +8,000, ARP +200; `check` = `CompUp.privOn`, granted at once by `cuPrivPay`), painted mark `mark-wildcrown.webp`
+  (atlas cell 23); the offer shows it (`.cu-otitlerow`, tap opens Titles, Back returns to `titleFrom`).
   Dismantle (`cuDisPop`): Red bag pieces, everything spent comes back (same return as smelt).
 - Upgrade page (2026-12-06, user photo of the reference's Upgrade page): five skills per companion (`CompUp.skills[key]`,
   atlas `compup-skills` 5 x 6 by `build-compup-art.py`) open at companion Lv. 5 / 20 / 60 / 120 / 200 (`skillAt`) and rise one
