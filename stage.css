@@ -17340,3 +17340,4 @@ html body #modal.cu-bspop .cu-bstome>:not(b){width:100%;height:100%;object-fit:c
 #stage .tp-wskip input{width:18px;height:18px;margin:0;accent-color:#e0a020}
 #stage .tp-wtools{display:flex;align-items:center;gap:14px}
 #stage #modal .tp-ntabs button{text-shadow:none;-webkit-text-stroke:0}
+#stage .tp-wbest{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:linear-gradient(#ffe27a,#ffbf3a);color:#7a3a06;font:900 11px Arial,sans-serif;font-style:normal;vertical-align:1px}

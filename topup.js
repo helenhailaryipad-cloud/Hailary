@@ -150,8 +150,11 @@ Object.assign(Topup, {
   meowPool: 9683, kittenPool: 3888, kittenEur: 1.09, kittenMax: 9,
   // Lucky Kitten (user photos 2026-12-06 of the reference's Fortune Cat): each step = a SINGLE top-up of at least that much, once
   kittenSteps: [1.09, 5.49, 10.99, 20.99, 31.99, 54.99, 104.99, 209.99, 345.99],
-  wheel: [1.1, 1.3, 1.5, 1.7, 1.8, 1.9, 2, 2.1], wheelOdds: [30, 25, 16, 11, 7, 5, 4, 2],
-  wheelTiers: [{ eur: 1.09, n: 3 }, { eur: 5.49, n: 3 }, { eur: 10.99, n: 3 }, { eur: 20.99, n: 3 }, { eur: 31.99, n: 1 }, { eur: 54.99, n: 1 }, { eur: 104.99, n: 1 }],
+  // Lucky Roulette (user 2026-12-06: "the best is EUR 10.99 for 680 prisms, it gives double; all the others less"): the odds
+  // depend on the tier. The `best` tier lands 1.8-2.1x (mostly 2x), every other tier 1.1-1.7x (mostly 1.3x). Rebate rounds up.
+  wheel: [1.1, 1.3, 1.5, 1.7, 1.8, 1.9, 2, 2.1], wheelOdds: [20, 60, 14, 6, 0, 0, 0, 0], wheelOddsBest: [0, 0, 0, 0, 10, 15, 70, 5],
+  wheelTiers: [{ eur: 1.09, n: 1 }, { eur: 5.49, n: 3 }, { eur: 10.99, n: 3, best: true }, { eur: 20.99, n: 3 }, { eur: 31.99, n: 1 }, { eur: 54.99, n: 1 }, { eur: 104.99, n: 1 }],
+  wheelOddsOf(t) { return Topup.wheelTiers[t]?.best ? Topup.wheelOddsBest : Topup.wheelOdds; },
   festDay(now = Date.now()) { return Math.floor((now - Topup.festAnchor) / 864e5) - Topup.festPeriod(now) * Topup.festDays; },
   festFill(f) {
     f.dm ??= {}; f.a ??= false; f.mg1 ??= false; f.fg ??= []; f.wg ??= [[], []]; f.we ??= [false, false];
@@ -190,8 +193,8 @@ Object.assign(Topup, {
   },
   wheelSpin(s, t, rng = Math.random, now) {
     const f = Topup.festFill(Topup.festState(s, now)), tier = Topup.wheelTiers[t]; if (!tier || (f.ru[t] || 0) >= (f.rc[t] || 0)) return null;
-    let roll = rng() * Topup.wheelOdds.reduce((a, b) => a + b, 0), i = 0; while (roll >= Topup.wheelOdds[i]) { roll -= Topup.wheelOdds[i]; i++; }
-    const pack = Topup.prismPacks.find(p => p.eur === tier.eur), base = pack ? pack.prisms : Math.round(tier.eur * 60), got = Math.round(base * Topup.wheel[i]);
+    const odds = Topup.wheelOddsOf(t); let roll = rng() * odds.reduce((a, b) => a + b, 0), i = 0; while (roll >= odds[i] && i < odds.length - 1) { roll -= odds[i]; i++; }
+    const pack = Topup.prismPacks.find(p => p.eur === tier.eur), base = pack ? pack.prisms : Math.round(tier.eur * 60), got = Math.ceil(base * Topup.wheel[i] - 1e-9);
     f.ru[t] = (f.ru[t] || 0) + 1; s.scales = (s.scales || 0) + got; f.rl.unshift([base, Topup.wheel[i], got]); f.rl.length = Math.min(f.rl.length, 10);
     return { index: i, mult: Topup.wheel[i], base, got };
   }
@@ -303,8 +306,8 @@ function festMore(f) {
      <p class="tp-catrule">A paw draws a random share of the prism pool; the last of ${max} draws takes all that is left.</p></div>`; }
   if (festTab === 'wheel') { const spins = T.wheelTiers.map((t, i) => [t, i, (f.rc[i] || 0) - (f.ru[i] || 0), t.n - (f.rc[i] || 0)]);
     return `<div class="tp-wheelbox"><div class="tp-wheel" id="tpWheel">${T.wheel.map((m, i) => `<i style="--a:${i * 45 + 22.5}deg">${m}</i>`).join('')}<span class="tp-whub">${prismIcon()}</span></div><span class="tp-wptr">▼</span>
-      <div class="tp-wtools"><button class="tp-fclaim" onclick="festNews()">${denPlain}★ Lucky Star</button><label class="tp-wskip"><input type="checkbox" ${festSkip() ? 'checked' : ''} onchange="festSkipSet(this.checked)"> Skip</label></div><p class="tp-catrule">The more you top up, the more the rebate: a single top-up of a tier gives a spin; the spin pays that tier's prisms × the multiplier.</p></div>
-      ${spins.map(([t, i, ready, left]) => `<div class="tp-frow"><div class="tp-fbody"><img class="tp-wpic" src="${artPath('topup-pile-' + Math.min(7, i + 1))}" alt=""><div class="tp-wtier"><b>Top-up ${euro(t.eur)} tier</b><small>${left} rebate chances left${ready > 0 ? ` · ${ready} ready` : ''}</small></div><div class="tp-fact">${ready > 0 ? `<button class="tp-fclaim on" onclick="festSpin(${i})">${denPlain}Spin</button>` : `<button class="tp-fclaim" onclick="topupTab='prisms';showTopup()">${denPlain}Top up</button>`}</div></div></div>`).join('')}`; }
+      <div class="tp-wtools"><button class="tp-fclaim" onclick="festNews()">${denPlain}★ Lucky Star</button><button class="tp-fclaim" onclick="festWheelRules()">${denPlain}?</button><label class="tp-wskip"><input type="checkbox" ${festSkip() ? 'checked' : ''} onchange="festSkipSet(this.checked)"> Skip</label></div><p class="tp-catrule">The more you top up, the more the rebate: a single top-up of a tier gives a spin; the spin pays that tier's prisms × the multiplier.</p></div>
+      ${spins.map(([t, i, ready, left]) => `<div class="tp-frow"><div class="tp-fbody"><img class="tp-wpic" src="${artPath('topup-pile-' + Math.min(7, i + 1))}" alt=""><div class="tp-wtier"><b>Top-up ${euro(t.eur)} tier${t.best ? ' <i class="tp-wbest">Up to 2.1× · best rebate!</i>' : ''}</b><small>${left} rebate chances left${ready > 0 ? ` · ${ready} ready` : ''}</small></div><div class="tp-fact">${ready > 0 ? `<button class="tp-fclaim on" onclick="festSpin(${i})">${denPlain}Spin</button>` : `<button class="tp-fclaim" onclick="topupTab='prisms';showTopup()">${denPlain}Top up</button>`}</div></div></div>`).join('')}`; }
   return '';
 }
 function festGo(fn) { if (fn()) { save(); toast('Top-up Fest reward claimed.'); } showTopup(); }
@@ -313,6 +316,9 @@ function festSpin(t) {
   const r = Topup.wheelSpin(S, t); if (!r) return; save();
   const w = festSkip() ? null : document.getElementById('tpWheel'); if (w) { w.style.transition = 'transform 2.4s cubic-bezier(.15,.8,.2,1)'; w.style.transform = `rotate(${1440 - (r.index * 45 + 22.5)}deg)`; }
   setTimeout(() => { showTopup(); resultShow({ title: 'Lucky Roulette', kicker: r.mult + '× rebate', win: true, body: `<div class="bag-gains">${tpTiles({ prisms: r.got })}</div><p class="wr-note">Top-up of ${fmt(r.base)} prisms × ${r.mult} = ${fmt(r.got)} prisms.</p>`, buttons: [['Confirm', 'gold', '']] }); }, w ? 2600 : 50);
+}
+function festWheelRules() {
+  popup(`<div class="tp-news"><h2>Lucky Roulette</h2><div class="tp-nlist"><p>1. A single top-up of a listed tier gives one spin of that tier (as many times as the tier allows). The spin returns that top-up's prisms × the multiplier as a bonus.</p><p>2. The ${euro(Topup.wheelTiers.find(t => t.best).eur)} tier is the luckiest: it lands 1.8× to 2.1×, mostly 2×. The other tiers land 1.1× to 1.7×, mostly 1.3×.</p><p>3. The bonus is rounded up to a whole prism. Spins left unused when the festival ends are lost.</p></div></div>`); $('#modal').classList.add('bw-pop');
 }
 function festSkip() { try { return localStorage.getItem('wow-fest-skip') === '1'; } catch { return false; } }
 function festSkipSet(on) { try { localStorage.setItem('wow-fest-skip', on ? '1' : '0'); } catch { } }
@@ -328,7 +334,7 @@ function festNews(tab = festNewsTab) {
   festNewsTab = tab;
   const f = Topup.festFill(Topup.festState(S)), names = ['Mawi', 'Orrin', 'Sela', 'Brisk', 'Lumi', 'Tavi', 'Corin', 'Fen', 'Juno', 'Wren'], base = [60, 300, 680, 1280, 1980], seed = Topup.festPeriod() * 97 + Math.floor(Date.now() / 36e5);
   const line = (who, ai, b, m, g) => `<p><b>${who}</b>${ai ? ' <i>AI</i>' : ''}: a ${fmt(b)}-prism top-up spun a lucky <em>${m}×</em> and came back as <b>${fmt(g)}</b> prisms!</p>`;
-  const ai = Array.from({ length: 10 }, (_, i) => { const k = (seed * 31 + i * 17) % 997, b = base[k % 5], m = Topup.wheel[(k * 7) % 8]; return line(names[k % names.length], true, b, m, Math.round(b * m)); }).join('');
+  const ai = Array.from({ length: 10 }, (_, i) => { const k = (seed * 31 + i * 17) % 997, b = base[k % 5], t = Topup.wheelTiers.findIndex(x => (Topup.prismPacks.find(p => p.eur === x.eur) || {}).prisms === b), odds = Topup.wheelOddsOf(t); let r = (k * 7919 % 100) / 100 * odds.reduce((a, c) => a + c, 0), j = 0; while (r >= odds[j] && j < 7) { r -= odds[j]; j++; } const m = Topup.wheel[j]; return line(names[k % names.length], true, b, m, Math.ceil(b * m - 1e-9)); }).join('');
   const mine = f.rl.map(([b, m, g]) => line(esc(S.name || 'Reina'), false, b, m, g)).join('') || '<p class="tp-nonews">No spins yet. A single top-up of a tier gives a spin.</p>';
   popup(`<div class="tp-news"><h2>Lucky Star</h2><div class="tp-nlist">${tab === 'server' ? ai : mine}</div><div class="tp-ntabs"><button class="${tab === 'server' ? 'on' : ''}" onclick="festNews('server')">${denPlain}Server-wide News</button><button class="${tab === 'mine' ? 'on' : ''}" onclick="festNews('mine')">${denPlain}My News</button></div></div>`); $('#modal').classList.add('bw-pop');
 }
