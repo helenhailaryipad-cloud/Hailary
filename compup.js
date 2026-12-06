@@ -659,7 +659,7 @@ function cuMorphBody(key, pick) {
     const gold = CompUp.ascendGold(pick, s0);
     if (pick.mr) {
       const have = WonderGear.bagCount(S, pick.item), why = s0 >= CompUp.starMax ? 'All stars lit' : !have ? 'Need a ' + esc(pick.name) + ' item' : '';
-      action = `<span class="cu-stars">${Array.from({ length: CompUp.starMax }, (_, i) => `<i class="${i < s0 ? 'on' : ''}">★</i>`).join('')}</span>${owns ? companionUseButton(key, pick) : ''}<span class="cu-mritem">${bagIcon(pick.item)}<b>${have}/1</b></span><button class="spirit-gold" onclick="cuSkinItem()" ${why ? 'disabled' : ''}>${owns ? 'Ascend' : 'Activate'}</button><small>${why || 'Uses one ' + esc(pick.name)} · SVIP ${({ cloakDream: 6, backSunwatch: 7, backRose: 8 })[pick.item] || 6} Benefits, SVIP Shop</small>`;
+      action = `<span class="cu-stars">${Array.from({ length: CompUp.starMax }, (_, i) => `<i class="${i < s0 ? 'on' : ''}">★</i>`).join('')}</span>${owns ? companionUseButton(key, pick) : ''}<span class="cu-mritem">${bagIcon(pick.item)}<b>${have}/1</b></span><button class="spirit-gold" onclick="cuSkinItem()" ${why ? 'disabled' : ''}>${owns ? 'Ascend' : 'Activate'}</button><small>${why || 'Uses one ' + esc(pick.name)} · only from Star Rites (Celestial Bloom)</small>`;
       return { stats, action, rar };
     }
     action = `<span class="cu-stars">${Array.from({ length: CompUp.starMax }, (_, i) => `<i class="${i < s0 ? 'on' : ''}">★</i>`).join('')}</span>${companionUseButton(key, pick)}`
