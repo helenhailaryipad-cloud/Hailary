@@ -17,7 +17,8 @@
 //   Arcforged Bastion, Seraphwing Aegis, Dragonflame Rampart (Star Rites only). Hornwood Aegis is free.
 // - Shield Skills (Skill button, photos of the reference's Shield Skills): twelve skills in four ranks (Basic 2, Intermediate 3,
 //   Advanced 5, Supreme 2), Lv. 0-10, each level 1 + floor(lv / 3) Barrier Tomes of its rank (`agTome1..4`; Star Rites, Rush).
-// - Ranking Rush is DAILY (user: "they take part in the daily rush"): Aegis Essence used in the UTC day vs 20 AI keepers.
+// - Ranking Rush: now the weekly-calendar event of rankrush.js (Shield is its Sunday theme); the badge reads it. The room's own
+//   daily rush of v449 (`rd`) only settles what it already counted (`roll`).
 // Optional save `S.aegis {lv, pts, f{elixir: used}, ms{look: stars}, look, bk{skill: lv}, rd{d, n}, rdp}` (`AegisRoom.valid`;
 // `rk` / `rw` from the weekly first build still validate and are ignored). UI below AEGIS_UI.
 // All numbers are placeholders.
@@ -120,7 +121,7 @@ const AegisRoom = {
     if (this.upgradeWhy(s)) return 0;
     const v = this.state(s), lv0 = v.lv; let spent = 0;
     while (v.lv === lv0 && v.lv < this.maxLv && this.have(s, this.ess) > 0) {
-      this.take(s, this.ess, 1); spent++; v.pts += this.essPts; this.rushAdd(s, 1);
+      this.take(s, this.ess, 1); spent++; v.pts += this.essPts;   // the Ranking Rush counts it through bagTake (rankrush.js)
       while (v.lv < this.maxLv && v.pts >= this.need(v.lv)) { v.pts -= this.need(v.lv); v.lv++; }
     }
     if (v.lv >= this.maxLv) v.pts = 0;
@@ -293,8 +294,9 @@ function agSkills(id) {
 function agBsUp(id) { if (!AegisRoom.bsUp(S, id)) return toast(AegisRoom.bsWhy(S, id)); save(); agSkills(id); showAegisRoom(); toast(AegisRoom.bskill(id).name + ' Lv.' + AegisRoom.bsLv(S, id)); }
 // Ranking Rush badge and card
 function agRushBadge() {
-  const r = AegisRoom.rushRank(S);
-  return `<button class="ag-rush" onclick="agRush()">${denPlain}<small>Ranking Rush</small><b>${r.n ? 'Current Ranking: ' + r.rank : 'Not ranked yet'}</b><em>${r.rank > 1 ? 'No.' + (r.rank - 1) + ': use ' + fmt(r.more) + ' more Aegis Essence' : r.n ? 'You lead today!' : 'Use Aegis Essence to join'}</em></button>`;
+  if (typeof RankRush === 'undefined') return '';
+  const th = RankRush.theme(), r = RankRush.rank(S), mine = th.id === 'shield', ahead = r.rank > 1 ? r.field[r.rank - 2] : null;
+  return `<button class="ag-rush" onclick="rankRushOpen('rank','aegisRoom')">${denPlain}<small>Ranking Rush</small><b>${mine ? (r.n ? 'Current Ranking: ' + r.rank : 'Not ranked yet') : 'Today: ' + th.name}</b><em>${mine ? (ahead ? 'No.' + (r.rank - 1) + ': use ' + fmt(ahead.n - r.n + 1) + ' more Aegis Essence' : r.n ? 'You lead today!' : 'Use Aegis Essence to join') : 'Shield Ranking: ' + ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][RankRush.themes.findIndex(x => x.id === 'shield')]}</em></button>`;
 }
 function agRush() {
   const r = AegisRoom.rushRank(S), me = { name: S.name || 'You', n: r.n, me: true };

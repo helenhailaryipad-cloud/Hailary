@@ -137,7 +137,7 @@ const Trail = {
   }
 };
 // The one hook the rest of the game calls: trailTick('dungeon') etc. Safe before a save exists.
-function trailTick(key, n = 1) { try { if (typeof S !== 'undefined' && S) { Trail.tick(S, key, n); if (typeof MustDo !== 'undefined') MustDo.tick(S, key, n); if (typeof GuildQuests !== 'undefined') GuildQuests.tick(S, key, n); } } catch { } }
+function trailTick(key, n = 1) { try { if (typeof S !== 'undefined' && S) { Trail.tick(S, key, n); if (typeof MustDo !== 'undefined') MustDo.tick(S, key, n); if (typeof GuildQuests !== 'undefined') GuildQuests.tick(S, key, n); if (typeof RankRush !== 'undefined') RankRush.tick(S, key, n); } } catch { } }
 // Gold and prisms spent anywhere count for the "Spend" goals: save() calls this, which compares with the last balance.
 let trailPurse = null;
 function trailSpend() {

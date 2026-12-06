@@ -53,3 +53,5 @@ bs.save(OUT/'aegis-bskills.webp', quality=95, method=6); print('aegis-bskills', 
 for name, im in zip(['agTome1', 'agTome2', 'agTome3', 'agTome4'], columns(Image.open(SRC/'tomes.webp').convert('RGBA'), 4)):
     im.save(FORGE/f'{name}.webp', quality=95); print(name, im.size)
 subprocess.run([sys.executable, str(ROOT/'scripts/build-forge-art.py'), 'agEssence', 'agSun', 'agDual', 'agMoon', 'agTome1', 'agTome2', 'agTome3', 'agTome4', *ITEM.values()], check=True)
+# Ranking Rush event background (rankrush.js): arena painting 1024 x 1536
+Image.open(SRC/'rush-bg.webp').convert('RGB').save(OUT/'rush-bg.webp', quality=93, method=6); print('rush-bg')

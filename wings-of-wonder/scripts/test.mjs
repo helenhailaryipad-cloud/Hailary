@@ -51,6 +51,7 @@ vm.runInContext(fs.readFileSync('src/wingroom.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/soulforge.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/holyweapon.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/aegis.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/rankrush.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/relics.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/titans.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/grace.js','utf8'),context);
@@ -847,7 +848,7 @@ vm.runInContext(`{
  if(F.need(900)!==920||F.tier(905)!==91||F.star(905)!==5)throw Error('Tiers and stars like the reference (T91: 920)');
  const h0=stats().shieldHealth||0;g.bagAdd(S,'agEssence',11);if(F.upgrade(S)!==11||F.level(S)!==1)throw Error('Essence to the next step');
  if((stats().shieldHealth||0)<=h0)throw Error('Aegis adds Shield HP through stats()');
- if(F.rushOf(S)!==11)throw Error('Essence counts for the Ranking Rush');
+ {const RR=RankRush,tt=Date.UTC(2026,11,6,12);if(RR.theme(tt).id!=='shield')throw Error('Sunday = Shield Ranking');}
  g.bagAdd(S,'agDual',40);if(F.useSoul(S,'agDual',40)!==18||F.shieldPct(S)!==1.8)throw Error('Elixir limit 18 a tier, Shield HP Bonus');
  g.bagAdd(S,'agGlacier',3);if(!F.ascend(S,'glacier')||!F.ascend(S,'glacier')||F.lookStats('glacier',2).health!==600)throw Error('Shield stars: all stats again');
  {const h1=stats();S.aegis.ms.sunlion=10;const h2=stats();if(F.lookStats('sunlion',10).attack!==600||F.lookStats('sunlion',10).shieldConv!==6)throw Error('10-star Lionheart = 10 x');if(!(h2.shieldHealth>h1.shieldHealth+5000*(1)))throw Error('HP Conversion and Shield HP Bonus raise Shield HP');delete S.aegis.ms.sunlion;}
@@ -867,6 +868,25 @@ vm.runInContext(`{
  agSkills();if(!$('#modalBody').innerHTML.includes('Supreme Skills'))throw Error('Shield Skills popup');$('#modal').close();agRush();$('#modal').close();agTab='morph';agRar='UR';agSel='';showAegisRoom();if(!$('#main').innerHTML.includes('Sunlion'))throw Error('UR tab');agRar='MR';agSel='';showAegisRoom();if(!$('#main').innerHTML.includes('Dragonflame'))throw Error('MR tab');agTab='up';agRar='SSR';
 }`,context);
 console.log('PASS: Aegis room: tiers and stars, Shield HP, elixirs with limits, skills, daily Ranking Rush paid once, 20-star shields with HP Conversion, Shield Skills by tomes, Bastion and Star Rites.');
+vm.runInContext(`{
+ const R=RankRush,g=WonderGear,mon=Date.UTC(2026,11,7,9),sun=Date.UTC(2026,11,6,9);S=defaults();
+ if(R.theme(mon).id!=='cloak'||R.theme(sun).id!=='shield'||new Set(R.themes.map(t=>t.id)).size!==7)throw Error('seven themes, one a weekday');
+ for(const th of R.themes){for(const [id] of [th.top,th.second,...th.mats])if(!g.bagItemById[id])throw Error('rush prize item '+id);if(th.item&&!g.bagItemById[th.item])throw Error('rush item '+th.item);}
+ const now=Date.now(),th=R.theme(now);if(th.item){g.bagAdd(S,th.item,50);g.bagTake(S,th.item,40);if(R.used(S,now)!==40)throw Error('material used anywhere counts');}else{trailTick('summon',40);if(R.used(S,now)!==40)throw Error('summons count');}
+ if(!valid(JSON.parse(JSON.stringify(S))))throw Error('rush save valid');
+ S.rrush={d:R.day(sun),n:400,tk:{},got:[],pk:{}};const before=(S.social&&S.social.mail||[]).length;R.state(S,mon);
+ if(!S.rrush.last||S.rrush.last.rank!==1||S.rrush.last.b!==0||S.rrush.d!==R.day(mon))throw Error('day turns: bracket settled '+JSON.stringify(S.rrush.last));
+ if(R.bracket(R.theme(sun),1,170)!==1||R.bracket(R.theme(sun),2,90)!==3||R.bracket(R.theme(sun),5,10)!==-1)throw Error('bracket needs place and minimum');
+ if(!R.reward(R.theme(sun),0).agSunlion||!R.reward(R.theme(sun),3).agAbyss)throw Error('UR shield in every bracket');
+ S.rrush.tk.dungeon=3;if(!R.taskReady(S,2,mon)||!R.claim(S,2,mon)||R.claim(S,2,mon))throw Error('task claimed once');
+ S.pearls=10000;const k=R.theme(mon).item;const c0=g.bagCount(S,k);if(!R.buy(S,4,mon)||g.bagCount(S,k)!==c0+10||S.pearls!==10000-R.packPrice(R.theme(mon),4))throw Error('Diamond Pack for pearls');
+ for(let i=0;i<9;i++)R.buy(S,4,mon);if(R.packLeft(S,4,mon)!==0)throw Error('pack limit');
+ for(const bad of [{d:1,n:-1,tk:{},got:[],pk:{}},{d:1,n:1,tk:{nope:1},got:[],pk:{}},{d:1,n:1,tk:{},got:[99],pk:{}}])if(R.valid(bad))throw Error('bad rush save '+JSON.stringify(bad));
+ S.rrush=undefined;rankRushOpen('rank','home');if(!$('#main').innerHTML.includes('rr-room'))throw Error('rush room');rrRanking();$('#modal').close();rrCalendar();$('#modal').close();rrStrategy();$('#modal').close();
+ rrTab='pack';showRankRush();rrTab='task';showRankRush();rrTab='rank';clearInterval(rrTimer);
+ if(!rankRushHome().includes('No.1'))throw Error('home card');
+}`,context);
+console.log('PASS: Ranking Rush: a theme a weekday, material used anywhere counts, brackets need place and minimum, settled once, tasks, Diamond Pack with SVIP limits.');
 vm.runInContext(`{
  const R=Relics,g=WonderGear;S=defaults();
  if(R.list.length!==12||new Set(R.list.map(r=>r.id)).size!==12||!['sr','ssr','ur'].every(k=>R.list.some(r=>r.rar===k))||R.list.some(r=>Object.keys(r.stats).length!==2))throw Error('Twelve relics, three rarities, two stats each');

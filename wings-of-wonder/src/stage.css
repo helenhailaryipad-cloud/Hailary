@@ -17594,3 +17594,109 @@ body[data-screen=aegisRoom] #stage>#main{inset:0!important;width:100%;height:100
 /* Aegis Shield Skills: the list scrolls, the chosen skill and Upgrade always show; short screens: Skill beside the Rush badge */
 #modal .ag-bspop .ag-bslist{flex:none;max-height:min(40dvh,440px)}
 @media (max-height:760px){#main .ag-room .ag-skill{left:calc(min(26cqw,19cqh) + min(3.4cqw,2.4cqh));bottom:auto;top:min(13cqw,9cqh);width:min(10cqw,8cqh)}}
+/* Ranking Rush (2026-12-06, src/rankrush.js): light room on the arena painting, tabs at the bottom, home card top right */
+body[data-screen=rankRush] #stage{width:min(100%,86dvh)!important;max-width:none!important}
+body[data-screen=rankRush] #stage>:is(header,nav,footer),body[data-screen=rankRush] .return-to-menu{display:none!important}
+body[data-screen=rankRush] #stage>#main{inset:0!important;width:100%;height:100%;padding:0!important;display:block;overflow:hidden}
+.rr-room{position:relative;height:100%;display:flex;flex-direction:column;background:var(--rr-bg) center top/cover,#cfe6ff;container-type:size;font-family:Arial,sans-serif;color:#3b2a12}
+.rr-room::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(255,255,255,0) 30%,rgba(255,250,238,.55) 62%,rgba(255,248,232,.9));pointer-events:none}
+.rr-room>*{position:relative}
+.rr-top{display:flex;justify-content:space-between;align-items:center;padding:min(2cqw,1.4cqh) min(3cqw,2cqh) 0}
+#main .rr-room .rr-back{width:min(11cqw,7.5cqh);height:min(11cqw,7.5cqh)}
+.rr-wal{display:flex;align-items:center;gap:.3em;padding:.25em .8em .25em .3em;border-radius:99px;background:rgba(255,255,255,.85);border:1px solid #e3cf9c;font:800 min(3.2cqw,2.2cqh) Arial;color:#4a3410}
+.rr-wal img{width:1.6em;height:1.6em}
+.rr-page{flex:1;min-height:0;overflow:auto;padding:0 min(3cqw,2cqh) .6em;display:flex;flex-direction:column;gap:min(1.4cqw,1cqh)}
+.rr-title{margin:0;text-align:center;font:900 min(7cqw,4.6cqh)/1.05 Georgia,serif;color:#ffd45a;-webkit-text-stroke:0;text-shadow:0 2px 0 #9a4a10,0 0 3px #7a3108,0 0 10px rgba(255,200,90,.6)}
+.rr-sub{margin:0;text-align:center;font:700 min(2.8cqw,1.9cqh)/1.3 Arial;color:#4a3410;background:rgba(255,250,235,.85);border-radius:99px;padding:.3em .8em}
+.rr-clock{margin:0 auto;padding:.2em 1em;border-radius:99px;background:rgba(255,255,255,.88);border:1px solid #e3cf9c;font:800 min(3cqw,2cqh) Arial;color:#4a3410}
+.rr-clock b{color:#1f9a4a}
+.rr-stage{position:relative;height:min(42cqw,27cqh);display:flex;justify-content:center;flex:none}
+.rr-hero{height:100%;max-width:70%;object-fit:contain;filter:drop-shadow(0 8px 14px rgba(60,40,10,.35))}
+.rr-side{position:absolute;right:0;top:0;display:flex;flex-direction:column;gap:.4em}
+#main .rr-room .rr-side button{display:flex;flex-direction:column;align-items:center;width:min(17cqw,11cqh);padding:.25em .2em;border-radius:12px;border:1px solid #e3cf9c;background:rgba(255,252,240,.92);font:800 min(2.4cqw,1.6cqh)/1.1 Arial;color:#4a3410!important;text-shadow:none!important}
+.rr-side i{font-style:normal;font-size:1.6em}
+.rr-row{display:flex;flex-wrap:wrap;justify-content:center;gap:.35em}
+#main .rr-room .rr-it,#modal .rr-it,.wr-card .rr-it{position:relative;width:min(12cqw,8cqh,64px);height:min(12cqw,8cqh,64px);padding:0;border-radius:10px;border:2px solid #e3c071;background:linear-gradient(#fffaf0,#f6e8c8);flex:none}
+#modal .rr-it,.wr-card .rr-it{width:52px;height:52px}
+.rr-it .bag-ico{width:100%;height:100%}
+.rr-it b{position:absolute;right:3px;bottom:1px;font:800 .8em Arial;color:#fff;text-shadow:0 0 3px #3a2a10,0 0 2px #3a2a10}
+.rr-first{text-align:center;padding:.5em;border-radius:14px;background:linear-gradient(#fff3d6,#ffe1b8);border:2px solid #f0b54a;box-shadow:0 3px 10px rgba(150,80,20,.18)}
+.rr-first p{margin:.35em 0 .1em;font:800 min(2.9cqw,1.9cqh) Arial;color:#a1361e}
+.rr-first>b{font:800 min(3.2cqw,2.1cqh) Arial;color:#5a2a10}
+.rr-first small,.rr-pod small,.rr-rlist small{font:700 .7em Arial;color:#8a7a5a}
+.rr-tier{padding:.4em .5em .5em;border-radius:12px;background:#fffaf0;border:1px solid #e8d7a8}
+.rr-tier p{margin:0 0 .35em;padding:.2em .6em;border-radius:8px;font:800 min(2.7cqw,1.8cqh) Arial;color:#fff;background:linear-gradient(90deg,#a36ae0,#c99cf0)}
+.rr-tier.t2 p{background:linear-gradient(90deg,#6a7ee0,#9cb0f0)}.rr-tier.t3 p{background:linear-gradient(90deg,#b08a4a,#d8bb86)}
+.rr-tier .rr-row{justify-content:flex-start}
+.rr-mine{display:flex;align-items:center;justify-content:space-between;gap:.5em;flex-wrap:wrap;padding:.45em .7em;border-radius:12px;background:rgba(255,255,255,.92);border:1px solid #e3cf9c;font:700 min(2.8cqw,1.9cqh) Arial}
+.rr-mine b{color:#1f7a3a}
+#main .rr-room .rr-gold,#modal .rr-gold{padding:.45em 1.1em;border-radius:99px;border:1px solid #d6a63a;background:linear-gradient(#ffe68a,#f3c14a);font:800 min(3cqw,2cqh) Arial;color:#5a3a08!important;text-shadow:none!important;box-shadow:inset 0 1px 0 #fff6c8,0 2px 6px rgba(150,100,20,.25);align-self:center}
+.rr-nav{display:grid;grid-template-columns:repeat(3,1fr);gap:.4em;padding:.5em min(3cqw,2cqh) max(.6em,env(safe-area-inset-bottom));background:linear-gradient(rgba(255,248,230,.6),#fff4dc)}
+#main .rr-room .rr-nav button{position:relative;padding:.6em .3em;border-radius:12px;border:1px solid #e3cf9c;background:#fffaf0;font:800 min(3cqw,2cqh) Arial;color:#6a5530!important;text-shadow:none!important}
+#main .rr-room .rr-nav button.on{background:linear-gradient(#ffe68a,#f3c14a);color:#5a3a08!important}
+.rr-nav .wg-dot,.rr-side .wg-dot{position:absolute;top:3px;right:3px}
+.rr-list{display:flex;flex-direction:column;gap:.45em}
+.rr-pack,.rr-task{display:flex;align-items:center;gap:.6em;padding:.45em .6em;border-radius:12px;background:rgba(255,252,242,.95);border:1px solid #e8d7a8}
+.rr-task{flex-wrap:wrap}
+.rr-task p{flex:1 1 100%;margin:0;padding:.2em .6em;border-radius:8px;background:linear-gradient(90deg,#a36ae0,#c99cf0);font:800 min(2.7cqw,1.8cqh) Arial;color:#fff}
+.rr-task p b{color:#ffe6a0}.rr-task p b.ok{color:#b8ffbf}
+.rr-task .rr-it{margin-right:auto}
+.rr-off{width:3.4em;text-align:center;font:900 min(3.4cqw,2.3cqh) Arial;color:#c2402a}
+.rr-pack>div{flex:1;display:flex;flex-direction:column;font:800 min(2.9cqw,1.9cqh) Arial;color:#8a4a1a}
+.rr-pack small{font:700 .85em Arial;color:#6a5530}
+#main .rr-room .rr-buy{display:flex;align-items:center;gap:.25em;padding:.4em .8em;border-radius:99px;border:1px solid #d6a63a;background:linear-gradient(#ffe68a,#f3c14a);font:800 min(2.8cqw,1.9cqh) Arial;color:#5a3a08!important;text-shadow:none!important}
+#main .rr-room .rr-buy img{width:1.3em;height:1.3em}
+#main .rr-room .rr-buy.blue{background:linear-gradient(#cfeaff,#94ccf5);border-color:#6fa9d8;color:#174a74!important}
+#main .rr-room .rr-buy.go{background:linear-gradient(#bff2b9,#7fd77a);border-color:#4aa84a;color:#1d4d1a!important}
+#main .rr-room .rr-buy:disabled{filter:grayscale(.7);opacity:.6}
+.rr-sold{padding:.3em .8em;border-radius:8px;background:#5fbf62;color:#fff;font:800 min(2.7cqw,1.8cqh) Arial;transform:rotate(-6deg)}
+#modal.rr-mpop .rr-pop h3{margin:0 0 .5em;text-align:center;font:800 1.15em Arial;color:#fff;padding:.4em;border-radius:12px;background:linear-gradient(#8fc4ff,#5f9ee8)}
+.rr-pods{display:grid;grid-template-columns:1fr 1.1fr 1fr;gap:.4em;align-items:end;margin-bottom:.5em}
+.rr-pod{display:flex;flex-direction:column;align-items:center;padding:.4em .2em;border-radius:10px 10px 40% 40%/10px 10px 14% 14%;color:#fff;text-align:center}
+.rr-pod.p1{background:linear-gradient(#f6cd56,#e2a52c);padding-bottom:.9em}.rr-pod.p2{background:linear-gradient(#7d8ee8,#5866c8)}.rr-pod.p3{background:linear-gradient(#d68266,#b3584a)}
+.rr-pod img{width:3.6em;height:3.6em;border-radius:50%;object-fit:cover;object-position:top;background:#fff8e6;border:2px solid #fff}
+.rr-pod i{font:900 1.1em Arial;font-style:normal;margin-top:-.4em;background:#fff;color:#a36a10;border-radius:50%;width:1.5em;height:1.5em;display:grid;place-items:center}
+.rr-pod b{font:800 .85em Arial;color:#fff}.rr-pod span{font:700 .78em Arial;color:#fff8e0}.rr-pod small{color:#fff3d0!important}
+.rr-rlist{list-style:none;margin:0;padding:0;max-height:32vh;overflow:auto}
+.rr-rlist li{display:grid;grid-template-columns:2em 2.4em 1fr auto;align-items:center;gap:.4em;padding:.3em .4em;margin-bottom:.25em;border-radius:10px;background:#fffaf0;border:1px solid #efe1bc;color:#3b2a12}
+.rr-rlist li i{font:900 1em Arial;font-style:normal;color:#a36a10;text-align:center}
+.rr-rlist li img{width:2.2em;height:2.2em;border-radius:50%;object-fit:cover;object-position:top;background:#fff8e6}
+.rr-rlist li b{font:700 .8em Arial;color:#6a5530;background:#f3ead2;border-radius:99px;padding:.15em .6em}
+.rr-rlist li.me{background:#fff0c4;border-color:#f0c35a}
+.rr-myrank{text-align:center;margin:.5em 0 .3em;font:800 .85em Arial;color:#8a7a5a}
+.rr-rules{margin:0;padding-left:1.2em;color:#3b2a12;line-height:1.45}
+.rr-cals{display:flex;flex-direction:column;gap:.4em;max-height:60vh;overflow:auto}
+.rr-cal{display:grid;grid-template-columns:6.5em 1fr;align-items:center;gap:.4em;padding:.35em;border-radius:12px;background:#fffaf0;border:1px solid #e8d7a8}
+.rr-cal.now{background:#fff0c4;border-color:#f0c35a}
+.rr-cal p{margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;align-self:stretch;border-radius:8px;background:#d9ecff;color:#3a5470;text-align:center;font:800 .8em/1.2 Arial}
+.rr-cal p small{font:700 .9em Arial;color:#4a6a90}
+.rr-cal .rr-row{justify-content:flex-start}
+.rr-res{padding:.4em}
+/* home card */
+#stage .city-rush{position:absolute;right:1.5%;top:13.5%;z-index:4;width:15%;display:flex;flex-direction:column;align-items:center;padding:.35em .2em .3em;border-radius:12px;border:1px solid rgba(240,200,110,.9);background:linear-gradient(rgba(255,252,240,.9),rgba(255,236,206,.9));box-shadow:0 3px 10px rgba(60,40,10,.2);font-family:Arial,sans-serif}
+#stage .city-rush img{width:62%;aspect-ratio:1;object-fit:contain}
+#stage .city-rush b{font:800 clamp(9px,1.6vw,14px) Arial;color:#b2351e;white-space:nowrap}
+#stage .city-rush span{font:700 clamp(9px,1.5vw,13px) Arial;color:#4a3410;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#stage .city-rush i{font:800 clamp(9px,1.5vw,13px) Arial;font-style:normal;color:#1f9a4a}
+#stage .city-rush .city-notice{position:absolute;top:-4px;right:-4px}
+/* Ranking Rush fixes: icons fill their tile, dark readable text everywhere, smaller home card */
+#main .rr-room .rr-it,#modal .rr-it,.wr-card .rr-it{display:block!important;overflow:hidden}
+#main .rr-room .rr-it>svg,#modal .rr-it>svg,.wr-card .rr-it>svg{display:none!important}
+#main .rr-room .rr-it .bag-ico,#modal .rr-it .bag-ico,.wr-card .rr-it .bag-ico{position:absolute!important;left:6%;top:6%;width:88%!important;height:88%!important;margin:0!important}
+#main .rr-room .rr-it b,#modal .rr-it b{z-index:1;color:#fff!important}
+#main .rr-room .rr-pack>div b{color:#8a4a1a!important;text-shadow:none!important}
+#main .rr-room .rr-pack>div small{color:#6a5530!important}
+#main .rr-room .rr-sub b{color:#1f7a3a!important}
+#modal .rr-rlist li span{color:#3b2a12!important;text-shadow:none!important;font:700 .9em Arial}
+#modal .rr-rlist li b{color:#6a5530!important;text-shadow:none!important}
+#modal .rr-cal p,#modal .rr-cal p b{color:#2f4a6a!important;text-shadow:none!important}
+#modal .rr-pod b,#modal .rr-pod span{color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.35)!important}
+#modal .rr-rules,#modal .rr-rules li,#modal .rr-rules b{color:#3b2a12!important;text-shadow:none!important}
+#modal .rr-myrank{color:#8a7a5a!important}
+#stage .city-rush{top:9.7%;right:1.6%;width:15.5%;padding:.25em .15em}
+#stage .city-rush img{width:auto;height:clamp(30px,5.2vw,56px);aspect-ratio:auto}
+/* Ranking Rush home card in the Hall of Wonders spot (light, beats the HUD button rules) */
+html body[data-screen=home] #stage #main .city-hud .city-rush{background:linear-gradient(#fffdf4,#ffeccb)!important;border:1.5px solid #e2bf6e!important;box-shadow:0 2px 8px #2a4a7a33!important;opacity:1!important;filter:none!important}
+html body[data-screen=home] #stage #main .city-hud .city-rush b{color:#b2351e!important;text-shadow:none!important}
+html body[data-screen=home] #stage #main .city-hud .city-rush span{color:#4a3410!important;text-shadow:none!important}
+html body[data-screen=home] #stage #main .city-hud .city-rush i{color:#1f8a44!important;text-shadow:none!important;background:none!important}

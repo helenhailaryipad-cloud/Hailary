@@ -2882,6 +2882,24 @@ Wings | Soulforge | Hallowed Bow | Aegis). Shield HP is the real dungeon barrier
 - Art (image model): `art-source/aegis/` -> `aegis-<id>`, `aegis-skills`, `forge-ag*` by `scripts/build-aegis-art.py`; chat preview:
   `STORE`. Not built: the reference's "Ranking Prompt Only" tick, timed Shield HP restoration.
 
+## Ranking Rush (2026-12-06)
+User photos of the reference's daily upgrade rush ("a 7-day calendar; every day players compete in an upgrade; materials are
+given and sold here"). `src/rankrush.js` (rules `RankRush`, UI below `RANKRUSH_UI`, CSS "Ranking Rush" `.rr-*`), screen
+`rankRush`. Own names and wording; placeholders.
+- One theme per UTC weekday from Monday `anchor` 2026-11-30 (`themes`): Cloak, Soulforge, Wings, Summon, Hallowed Bow, Mount,
+  Shield (Sunday). The day's material spent counts (`bagTake` -> `RankRush.spend`; Summon counts summons via `trailTick`);
+  the Aegis room's own rush now reads this (`agRushBadge`, Aegis Essence on Shield day).
+- 20 seeded AI (`aiTotal`, `field`, grow through the day). Brackets `tiers` No.1 / 2-3 / 4-10 / 11-20, each needs a minimum
+  used (`min`); the first bracket whose place AND minimum she meets pays (`bracket`, `reward`: the theme's showpiece
+  (UR shield etc.) + materials), mailed from "Rush Herald" when the day turns (`settle`, `last`).
+- Pages: Ranking (stage, View Ranking podium + list, Ranking Strategy, Weekly Calendar of 7 days from today), Diamond Pack
+  (5 packs of the day's material at -60 ... -90% for Moon Pearls, limit 2 + SVIP/2 each a day, `packMax`), Activeness (daily
+  tasks paying the day's material, `tasks`; the top-up task reads Top-up Fest cents, payment not connected).
+- Home: the card takes the Hall of Wonders spot top right (`rankRushHome()`: theme art, "<Theme> No.1", leader, countdown;
+  Rankings stay in the drawer / More); left promo "Rush Rank". Optional save `S.rrush {d, n, tk, got, pk, last, paid}`
+  (`RankRush.valid`). Art `rush-bg` (image model) via `build-aegis-art.py`; chat preview: STORE. Not built: Spinel Pack
+  (real money), the reference's Radiance / Aura days (replaced by our rooms).
+
 ## Cloud Hunt (2026-12-01, built by a helper agent)
 Cloud War four-faction map: roaming sky beasts. `src/cloudhunt.js` (rules `CloudHunt`, UI below `CLOUDHUNT_UI`, CSS "Cloud
 Hunt" at the end of `stage.css`, prefix `.ch2-`; in the chat build's bundle-events.js).
