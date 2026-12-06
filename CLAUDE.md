@@ -1003,6 +1003,14 @@ that said "GodGacha" (a reference name) is now "Star Rites".
   Resonance blessing (`resTargets` kind 'grand', appended). The Hoardflame Dragon pet stays in the game: Dragon Scale Exchange
   and its Resonance blessing (`dragonPet`, `ritePetArt`); owners keep it. Art `art-source/rites/hoard/elf-drake.webp` ->
   `comp-elf-hoarddrake` (`build-hoard-art.py hoarddrake`). Notes below about the pet as grand prize are outdated.
+- Moonwell Rite = the WINGS rite (2026-12-06, user photo of the reference's MagicRite: a row of MR / UR wings, "in magic rite players
+  win the wings mostly"): four UR wings of its own `Rites.wingsBy.moon` = `fashion-wing-33..36` Crimson Masquerade, Nightbloom
+  Nocturne, Lunar Lace, Starveil Illusion (image model, wing-28 as layout reference, `art-source/wings/wing-33..36.webp`,
+  `build-rites-art.py wings 33 34 35 36`), band `oddsBy.moon.wingset` 1.5% (skins .3%), `wingSetStats` (60% of the grand wings),
+  stars / repeats like every rite wing (`riteWingIds`, `wingStatsOf`, `wingRite`; `S.rites.wc` validates them). Focus "Wings & gear
+  upgrades" (Wing Plume, Starlight Quill added to `rareBy.moon`). Altar left bubble "Moonwell Wings · 4 UR WINGS" -> `riteWingSet()`
+  (the four, the grand Seraph, the aura); card `riteInfo('wing', id)`; Rates row, Collection row "Rite wings", result "UR WINGS!",
+  AI feeds mostly show its wings. In `PREMIUM_LOOKS` / `RITE_WINGS` (Fashion "Star Rites only"); chat preview: asset store.
 - Dragon Hoard closer to the reference's dragon gacha (2026-12-06, 16 user photos): its Accumulative Rewards are claimed BY HAND
   (rite flag `claim`; `settle` skips them, `Rites.claimable`, `claimStep(s, at|null)`): altar row "Accumulative Rewards n/next"
   (`riteAccRow`, red dot), pop-up `riteAcc` (Claim / Claimed rows, Claim all; `riteSteps` opens it for this rite), `riteClaim` ->

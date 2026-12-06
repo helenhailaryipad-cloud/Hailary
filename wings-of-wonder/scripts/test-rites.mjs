@@ -112,3 +112,14 @@ console.log('PASS Rites faction record');
  const v=d.rites;v.hs={};for(let i=0;i<R.hoardMax;i++)assert.ok(R.hoardUse(d,'soul',T1));assert.equal(R.hoardUse(d,'soul',T1),false);
  assert.equal(R.bonus(d).attack>=120*R.hoardMax,true);assert.ok(R.valid(v));v.hs.soul=99;assert.ok(!R.valid(v));}
 console.log('PASS Rites Dragon Hoard prize table');
+// Moonwell = the wings rite (user 2026-12-06: "in magic rite players win the wings mostly"): four UR wings of its own drop in band
+// wingset; each copy is a star; stats count, saves validate; other rites never give them.
+{const q={scales:0};R.state(q,T0);q.rites.t.moon=1e8;const ids=new Set(R.wingsBy.moon.map(w=>w.id));let n=0,sk=0;
+ for(let i=0;i<1000;i++)for(const x of R.pull(q,10,rng,T0).results){if(x.kind==='wings'&&ids.has(x.id))n++;if(x.kind==='skin')sk++;}
+ assert.ok(n>=100&&n<=220,'moon wing set in 10000 pulls: '+n);assert.ok(n>sk,'wings more than skins '+n+'/'+sk);
+ for(const id of ids)assert.ok(q.reinaFashion.wingSkins.includes(id));assert.ok(R.valid(q.rites));
+ assert.ok(Object.keys(q.rites.wc||{}).some(k=>ids.has(k)));assert.equal(R.valid({...q.rites,wc:{'fashion-wing-33':R.wingTiers}}),false);
+ const z={};R.state(z,T0);R.give(z,z.rites,{kind:'wings',id:'fashion-wing-34',name:'x',rarity:'mythic'});assert.equal(R.bonus(z).attack,R.wingSetStats.attack);
+ assert.equal(R.wingNameOf('fashion-wing-35'),'Lunar Lace');assert.equal(R.wingRite('fashion-wing-36').id,'moon');
+ const T2=R.anchor+2*R.eventDays*day+1000,o={scales:0};R.state(o,T2);o.rites.t.star=1e8;for(let i=0;i<500;i++)for(const x of R.pull(o,10,rng,T2).results)assert.ok(!(x.kind==='wings'&&ids.has(x.id)));}
+console.log('PASS Rites Moonwell wings');

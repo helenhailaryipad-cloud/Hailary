@@ -5,6 +5,7 @@ backgrounds (comp-rites-bg-<id>) and the 4 x 4 icon atlas comp-rites-icons (tick
 stardust). Writes WebP into src/assets/generated and AVIF copies into scripts/hosting-art.
 
     python3 scripts/build-rites-art.py
+    python3 scripts/build-rites-art.py wings 33 34   # only those wings (33-36 = Moonwell's UR wing set)
 """
 from pathlib import Path
 import importlib.util
@@ -22,12 +23,15 @@ def save(name, im, q=95, aq=60):
     im.save(OUT/(name+'.webp'), quality=q, method=6); im.save(HOST/(name+'.avif'), quality=aq, speed=4)
     print(name, im.size, (OUT/(name+'.webp')).stat().st_size, (HOST/(name+'.avif')).stat().st_size)
 
-for n in range(28, 33):   # exclusive wings (32 = Aurelian Sunwings, the ultra prize): keep a WebP source like the others, then the same size as wing 11-27
+import sys
+ONLY = [int(x) for x in sys.argv[2:]] if sys.argv[1:2] == ['wings'] else None
+for n in (ONLY or range(28, 37)):   # exclusive wings (32 = Aurelian Sunwings, the ultra prize): keep a WebP source like the others, then the same size as wing 11-27
     src = SRC/'wings'/f'wing-{n}.webp'
     if not src.exists(): Image.open(SRC/'wings'/f'wing-{n}.png').save(src, quality=95, method=6)
     w = trim(Image.open(src)); W = min(1440, w.width); w = w.resize((W, round(w.height*W/w.width)), Image.Resampling.LANCZOS)
     w.save(OUT/f'fashion-wing-{n}.webp', quality=92, method=6); w.save(HOST/f'fashion-wing-{n}.avif', quality=40, speed=4)
     print(f'fashion-wing-{n}', w.size)
+if ONLY: sys.exit()
 for k in ('moon', 'ember', 'star', 'bloom'):
     a = trim(Image.open(SRC/'rites'/f'aura-{k}.png'), 10); a = a.resize((1024, round(a.height*1024/a.width)), Image.Resampling.LANCZOS) if a.width > 1024 else a
     save(f'comp-rites-aura-{k}', a)
