@@ -1940,9 +1940,9 @@ console.log('PASS: Third talent shelf: thirteen talents, stun, poison, crit, due
 
 vm.runInContext(`
 {const r=WonderGear,R=r.supremeRules,T=R.saleStart+864e5,sale=r.supremeSale(T),set=sale.set;
- S=defaults();const atk0=stats().attack;if(r.supremeBuy(S,'outfit',T))throw Error('No prisms, no purchase');
- S.scales=10000;const g0=S.gold,got=r.supremeBuy(S,'outfit',T);
- if(!got||!got.first||S.scales!==10000-R.price||S.gold!==g0+R.gold||!S.costumes.owned.includes(set.dress)||stats().attack<=atk0||!valid(S))throw Error('Buy outfit: activated, in the wardrobe, stats');
+ S=defaults();const atk0=stats().attack;if(r.supremeBuy(S,'nothing',T))throw Error('Unknown piece');
+ S.scales=10000;const got=r.supremeBuy(S,'outfit',T);
+ if(!got||!got.first||S.scales!==10000+R.prisms||got.prisms!==680||R.eur!==10.99||!S.costumes.owned.includes(set.dress)||stats().attack<=atk0||!valid(S))throw Error('Buy outfit: activated, in the wardrobe, stats');
  r.supremeBuy(S,'outfit',T);r.supremeBuy(S,'outfit',T);if(!r.supremeBuy(S,'outfit',T)||r.supremeStars(S,set.id)!==3)throw Error('No purchase limit, spare copies are stars');
  for(const p of ['hair','weapon','wings','bubble','frame'])r.supremeBuy(S,p,T);
  if(r.supremeCount(S,set.id)!==6||!S.reinaFashion.wingSkins.includes(set.wings)||!S.atelier.owned.includes('hair'+set.hair)||!S.atelier.owned.includes('weapon'+set.bow)||S.supreme.bubble!==set.id||S.supreme.frame!==set.id)throw Error('Full set, extras worn');

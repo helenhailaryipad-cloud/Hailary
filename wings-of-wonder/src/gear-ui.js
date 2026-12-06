@@ -2499,13 +2499,26 @@ function supremeInfo(setId,piece){
  <div class="sup-info-body"><p>${own?'Activated · '+own+(own>1?' copies':' copy'):'Use to activate Fashion Materials'} <b>${supSetName(set)} (${p.name})</b><br>Activated CP: <i>+${fmt(supremeCp(setId,piece))}</i></p>
  <h3>◆ Activation Stats</h3><ul>${supremeStatLines(r.supremePieceStats(setId,piece,stars))}</ul>
  <h3>◆ ${supSetName(set)} (${r.supremeCount(S,setId)}/${r.supremePieceIds.length})</h3><p class="sup-setline"><span>[${r.supremePieceIds.length} Pieces]</span> ${supremeSetBonusText()}</p>
- <p class="sup-where">${onSale?'On sale now in the Fashion Elite Sale · buy as many as you like (spare copies add stars).':'Comes back in a later Fashion Elite Sale.'}</p></div></div>`);
+ <p class="sup-where">${onSale?'On sale now in the Fashion Elite Sale: a real-money pack (€10.99 = this piece + 680 prisms), as many as you like (spare copies add tiers).':'Comes back in a later Fashion Elite Sale.'}</p></div></div>`);
 }
-function eliteBuy(piece){
- const r=WonderGear,got=r.supremeBuy(S,piece);
- if(!got){toast((S.scales||0)<r.supremeRules.price?'Not enough prisms.':'Sold out for this sale.');return}
- save();eliteStore();bagArtVars();
- popup(`<h2>You received</h2><div class="bag-gains"><span class="bag-gain" style="--rarity:${got.set.hue}">${supPieceArt(got.set,piece)}<b>×1</b><small>${supSetName(got.set)} (${r.supremePieces.find(x=>x.id===piece).name})</small></span><span class="bag-gain" style="--rarity:#ffcf5a">${uiIcon('gold')}<b>+${got.gold}</b><small>Gold</small></span></div><p>${got.first?'Activated! The piece now strengthens Reina'+(piece==='outfit'||piece==='hair'||piece==='weapon'?' and is in your wardrobe.':'.'):'A spare copy: the set gains a star.'}</p>`);$('#modal').classList.add('bw-pop','bag-recv');
+// Elite Sale packs are real-money top-ups (EUR 10.99 = the piece + 680 prisms). Payment is NOT connected: the price opens
+// an info card; with ?debug=1 a test button pays the pack (elitePay) and counts it like any top-up (fest, SVIP, Grace).
+const eliteEuro=n=>'€'+n.toFixed(2);
+function eliteAsk(piece){
+ const r=WonderGear,R=r.supremeRules,set=r.supremeSale().set,p=r.supremePieces.find(x=>x.id===piece);if(!p)return;
+ const dbg=new URLSearchParams(location.search).get('debug')==='1';
+ popup(`<div class="tp-pop el-ask"><h2>${p.pack} · ${supSetName(set)}</h2><div class="bag-gains"><span class="bag-gain" style="--rarity:${set.hue}">${supPieceArt(set,piece)}<b>×1</b><small>${p.name} (UR)</small></span><span class="bag-gain" style="--rarity:#c9a2ff">${uiIcon('crystals')}<b>+${R.prisms}</b><small>Prisms</small></span></div>
+  <p>The same ${R.prisms} prisms as a plain ${eliteEuro(R.eur)} top-up, with an exclusive Supreme Set piece as the bonus. Every further copy raises that piece one tier. Only during this set's Elite Sale.</p>
+  ${typeof Grace!=='undefined'?`<p class="tp-grace-line"><img src="${artPath('grace-seal')}" alt="">Thank-you gift: ${esc(Grace.promise(R.eur))} for Starlight Grace</p>`:''}
+  <p class="tp-small">Price ${eliteEuro(R.eur)} (was ${eliteEuro(R.oldEur)}). Counts for the Top-up Fest and SVIP. Real-money payments are not connected in this prototype yet, so nothing is charged and nothing is given.</p>
+  ${dbg?`<button class="tp-buy" onclick="elitePay('${piece}')">${denPlain}Test purchase</button>`:''}</div>`);
+ $('#modal').classList.add('bw-pop');
+}
+function elitePay(piece){
+ const r=WonderGear,R=r.supremeRules,got=r.supremeBuy(S,piece);if(!got)return;
+ if(typeof cuPaid==='function')cuPaid(R.eur);
+ save();if(typeof wallet==='function')wallet();if(screen==='eliteSale')eliteStore();else if(screen==='citySupreme')citySupreme();else render();bagArtVars();
+ popup(`<h2>You received</h2><div class="bag-gains"><span class="bag-gain" style="--rarity:${got.set.hue}">${supPieceArt(got.set,piece)}<b>×1</b><small>${supSetName(got.set)} (${r.supremePieces.find(x=>x.id===piece).name})</small></span><span class="bag-gain" style="--rarity:#c9a2ff">${uiIcon('crystals')}<b>+${got.prisms}</b><small>Prisms</small></span></div><p>${got.first?'Activated! The piece now strengthens you'+(piece==='outfit'||piece==='hair'||piece==='weapon'?' and is in your wardrobe.':'.'):'A spare copy: the piece goes up a tier.'}</p>`);$('#modal').classList.add('bw-pop','bag-recv');
 }
 function eliteStore(){
  const r=WonderGear,R=r.supremeRules,sale=r.supremeSale(),set=sale.set,v=r.supremeState(S);
@@ -2517,8 +2530,8 @@ function eliteStore(){
   :piece==='bubble'||piece==='frame'?`<div class="el-deco">${supPieceArt(set,piece,true)}</div>`:`<img class="el-fig" src="${supLookPath(set,piece==='outfit'?set.bow:0,piece==='outfit'?set.wings:'','')}" alt="${supSetName(set)}">`;
  const card=p=>{const out=false;
   return `<div class="el-col">${figure(p.id)}<div class="el-tag"><b>UR</b><span>Exclusive<br>${supSetName(set)}</span></div><div class="el-cp">⚔ ${fmt(supremeCp(set.id,p.id))}</div>
-  <div class="el-card"><h3>${p.pack}</h3><div class="el-items">${supTile(set,p.id,'<em>1</em>')}<span class="sup-tile gold">${denPlain}${uiIcon('gold')}<em>${R.gold}</em></span></div>
-  <p class="el-old">Original price: <s>${fmt(R.oldPrice)} prisms</s> <i class="el-off">-67%</i></p><button class="den-gold el-buy" ${out?'disabled':''} onclick="eliteBuy('${p.id}')">${denPlain}${out?'Sold out':uiIcon('crystals')+' '+R.price}</button></div></div>`};
+  <div class="el-card"><h3>${p.pack}</h3><div class="el-items">${supTile(set,p.id,'<em>1</em>')}<span class="sup-tile gold">${denPlain}${uiIcon('crystals')}<em>${R.prisms}</em></span></div>
+  <p class="el-old">Original price: <s>${eliteEuro(R.oldEur)}</s> <i class="el-off">-66%</i></p><button class="den-gold el-buy" ${out?'disabled':''} onclick="eliteAsk('${p.id}')">${denPlain}${out?'Sold out':eliteEuro(R.eur)}</button></div></div>`};
  $('#main').innerHTML=`<section class="elite-sale el-t${eliteTab}">
   <div class="el-top">${sumChip(uiIcon('gold'),S.gold,'Gold')}${sumChip(uiIcon('crystals'),S.scales||0,'Prisms')}</div>
   <h1 class="el-title">Fashion Elite Sale</h1><p class="el-time">${supSetName(set)} · Remaining Time for Direct Purchase: <b>${d}d ${String(h).padStart(2,'0')}h ${String(m).padStart(2,'0')}m</b></p>
@@ -2555,8 +2568,7 @@ function supremePiecePanel(set,p,st){
 // Activate / Star-up = buy one more copy of this piece in the Elite Sale (only the set on sale can be bought).
 function supremeGet(setId,piece){
  const r=WonderGear;if(r.supremeSale().set.id!==setId){toast(supSet(setId).name+' comes back in a later Fashion Elite Sale.');return}
- const got=r.supremeBuy(S,piece);if(!got){toast('Not enough prisms.');return}
- save();if(screen==='citySupreme')citySupreme();else if(typeof reinaAtelier==='function')reinaAtelier();toast(got.first?'Activated!':'Tier-up! T'+r.supremePieceStars(S,setId,piece));
+ eliteAsk(piece);
 }
 function citySupreme(){
  const keepSets=document.querySelector('.sup-sets')?.scrollLeft;

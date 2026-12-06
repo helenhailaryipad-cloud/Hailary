@@ -22,6 +22,12 @@ looks left the SVIP packs (6 / 7 / 8 now give Gear Ascension Gems / Spirit Fires
 Shop (ps9-11 removed, old save keys still validate); they are the Celestial Bloom treasure band (`Rites.oddsBy.bloom.treasure`
 .3%, `treasureBy.bloom`; pet shards stay Dragon Hoard only). Supreme Sets (Elite Sale) are not changed yet.
 
+Supreme Sets stay SOLD (user 2026-12-06, photos of the reference's Elite Sale / Top-up / Daily Pack: "some players never play
+the gacha and just top up; the set is the incentive; 680 prisms can be bought three ways, the Elite Sale is the best bonus and
+not every day"): an Elite Sale pack is a REAL-MONEY top-up, EUR 10.99 (struck 31.99) = the UR piece + 680 prisms
+(`supremeRules.eur/oldEur/prisms`; `supremeBuy` is the grant, no prism price any more). Price buttons open `eliteAsk` (info
+card; payment NOT connected); `?debug=1` "Test purchase" = `elitePay` (counts for Top-up Fest, SVIP, Grace via `cuPaid`).
+
 ## Visual style rule (user, 2026-11-25)
 "Try not to put everything into black frames": no dark boxes, dark bars or dark framed panels around content by
 default. Prefer light, airy surfaces (sky-blue / ivory cards, soft gradients), content floating on the art, icons

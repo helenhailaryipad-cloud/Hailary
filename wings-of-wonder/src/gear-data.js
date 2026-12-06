@@ -1551,7 +1551,7 @@ const supremeSets=[
 const supremeStats={outfit:{attack:150,health:6000,defense:150,healthPercent:3},hair:{attack:300,defense:150,penetration:150,defensePercent:3},
  weapon:{attack:300,health:3000,penetration:150,attackPercent:3},wings:{attack:200,health:4000,defense:100,damageBonus:3},
  bubble:{attack:300,defense:150,penetration:150,critResistance:3},frame:{attack:300,defense:150,penetration:150,crit:2}};
-const supremeRules={setBonus:{attack:200,attackPercent:8,healthPercent:8},starStep:1,pieceStars:5,maxStars:10,price:300,oldPrice:900,gold:680,saleStart:Date.UTC(2026,10,14),saleDays:4};
+const supremeRules={setBonus:{attack:200,attackPercent:8,healthPercent:8},starStep:1,pieceStars:5,maxStars:10,eur:10.99,oldEur:31.99,prisms:680,saleStart:Date.UTC(2026,10,14),saleDays:4};
 const supremeById=Object.fromEntries(supremeSets.map(x=>[x.id,x])),supremePieceIds=supremePieces.map(p=>p.id);
 // Avatar frames of their own (user photos of the reference's Avatar tab: many themed frames, each with stats and
 // tiers). Kept in S.supreme.frames {id: copies}; the worn frame (S.supreme.frame) is a set id or one of these. Owning a
@@ -1619,18 +1619,21 @@ function supremeBonus(s){
  for(const kind of ['frame','bubble'])for(const f of decoKinds[kind].list)if(decoCopies(s,kind,f.id))add(decoStats(kind,f.id,decoTier(s,kind,f.id)));
  return out;
 }
-// Buying a pack: one copy of the piece and some gold. The first copy also unlocks the wardrobe item.
+// A pack is a REAL-MONEY top-up (user 2026-12-06, photos of the reference's Elite Sale: EUR 10.99 = the UR piece + 680
+// prisms, the same prisms the plain top-up gives for that price, so the piece is the bonus for players who top up
+// without playing the gacha). Called only once a payment succeeded (payment is NOT connected). One copy of the piece
+// + `prisms`; the first copy also unlocks the wardrobe item.
 function supremeBuy(s,piece,now=Date.now()){
  const v=supremeState(s,now),sale=supremeSale(now),p=supremePieces.find(x=>x.id===piece),r=supremeRules;
- if(!p||(s.scales||0)<r.price)return null;
- s.scales-=r.price;s.gold=(s.gold||0)+r.gold;v.sale.bought[piece]=(v.sale.bought[piece]||0)+1;
+ if(!p)return null;
+ s.scales=(s.scales||0)+r.prisms;v.sale.bought[piece]=(v.sale.bought[piece]||0)+1;
  const key=sale.set.id+':'+piece,first=!v.own[key];v.own[key]=(v.own[key]||0)+1;supremePack(s,v);
  if(first){const set=sale.set;
   if(piece==='outfit'){s.costumes??={};s.costumes.owned??=[];if(!s.costumes.owned.includes(set.dress))s.costumes.owned.push(set.dress)}
   if(piece==='wings'){s.reinaFashion??={owned:0,equipped:0};s.reinaFashion.wingSkins=[...new Set([...(s.reinaFashion.wingSkins||[]),set.wings])]}
   if(piece==='hair'||piece==='weapon'){s.atelier??={owned:[]};s.atelier.owned??=[];const id=piece+(piece==='hair'?set.hair:set.bow);if(!s.atelier.owned.includes(id))s.atelier.owned.push(id)}
   if(piece==='bubble'&&!v.bubble||piece==='frame'&&!v.frame){v[piece]=set.id;supremePack(s,v)}}
- return {set:sale.set,piece,first,copies:v.own[key],gold:r.gold};
+ return {set:sale.set,piece,first,copies:v.own[key],prisms:r.prisms};
 }
 function supremeWear(s,kind,setId){if(!['bubble','frame'].includes(kind))return false;const v=supremeState(s);if(setId&&!(decoById(kind)[setId]?decoCopies(s,kind,setId):supremeCopies(s,setId,kind)))return false;v[kind]=setId||'';supremePack(s,v);return true}
 function validSupreme(v){
