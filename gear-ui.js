@@ -1596,7 +1596,7 @@ function cityCompanion(){
   const m=cuMorphBody(key,pick);body={stats:m.stats,action:m.action};
  }else body=companionMode==='Tier-up'?cuTierBody(key):cuUpgradeBody(key);
  if(companionMode!=='Morphing')strip=body.strip||'';
- const fm=key==='mount'&&companionMode==='Tier-up'?cuFormView(v.tier):null;
+ const fm=CompUp.formsOf(key).length&&companionMode==='Tier-up'?cuFormView(key,v.tier):null;
  const title=fm?fm.title:companionMode==='Upgrade'?'Lv.'+v.level+' '+esc(pick.name):companionMode==='Tier-up'?'T'+v.tier+' '+esc(pick.name):esc(pick.name);
  const cp=Object.entries(CompUp.slot(S,key).stats).reduce((a,[k,n])=>a+n*({attack:5,health:1/3,defense:4,penetration:3,elementalAttack:3,elementalDefense:3,accuracy:12,dodge:18}[k]||0),0);
  const preview=fm?fm.stage:key==='mount'?'<img class="comp-figure" src="'+mountedLookPath(pick.id)+'" alt="Reina riding '+esc(pick.name)+'">'

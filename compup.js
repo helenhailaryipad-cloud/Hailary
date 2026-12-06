@@ -33,11 +33,17 @@ const CompUp = {
   // reached unlocks that mount for good (ownsMount in app.js reads formOwned). [tier, mount id] in order.
   // One form every tier (user: three more preview photos, T6 / T7 / T8, each tier its own creature); frames by band like the
   // reference's strip: T1-5 purple, T6-10 orange, T11-15 red (formRar).
-  forms: { mount: ['silver-tabby', 'moon-rabbit', 'honey-bear', 'bamboo-panda', 'frost-wolf', 'emerald-stag', 'cloud-ram', 'amethyst-panther', 'sunfire-lion', 'thunder-tiger', 'azure-drake', 'golden-gryphon', 'star-kirin', 'midnight-steed', 'rainbow-phoenix'].map((id, i) => [i + 1, id]) },
+  forms: {
+    // Elf forms (user photos of the reference's Elf Preview, T1 Meose ... T8 Black Flame Demon): gold elves from cute to grand.
+    elf: ['dreamveil', 'bluebell', 'firefly', 'leafling', 'acorn', 'bubble', 'mushroom', 'candy', 'snowdrop', 'sunny', 'moonmoth', 'spark', 'crystal', 'starwisp', 'prism'].map((id, i) => [i + 1, id]),
+    mount: ['silver-tabby', 'moon-rabbit', 'honey-bear', 'bamboo-panda', 'frost-wolf', 'emerald-stag', 'cloud-ram', 'amethyst-panther', 'sunfire-lion', 'thunder-tiger', 'azure-drake', 'golden-gryphon', 'star-kirin', 'midnight-steed', 'rainbow-phoenix'].map((id, i) => [i + 1, id]) },
   formRar(t) { return t <= 5 ? 'e' : t <= 10 ? 'o' : 'r'; },
   formsOf(key) { return this.forms[key] || []; },
   formAt(key, tier) { const f = this.formsOf(key); let i = 0; f.forEach((x, k) => { if (x[0] <= tier) i = k; }); return i; },
-  formOwned(s, id) { const f = this.forms.mount.find(x => x[1] === id); return !!f && this.comp(s, 'mount').tier >= f[0]; },
+  formOwned(s, id, key = 'mount') { const f = this.formsOf(key).find(x => x[1] === id); return !!f && this.comp(s, key).tier >= f[0]; },
+  // Flat stats every tier above T1 (user photos of the reference's Elf Tier-up: ATK +70, HP +1,400, ARP +30, DEF +30 a tier);
+  // added before the slot % like the growth. Placeholders.
+  tierGive: { attack: 7, health: 140, penetration: 3, defense: 3 },
   // Morphing: every owned appearance gives stats; stars 1-10 (1 = owned), each star the same again.
   // Morphing per star (user photos of the reference's Morphing tabs SSR / UR / MR / SP: SSR ATK +1,200, HP +12K, ARP / DEF +600,
   // Mount Stats +5% a star; UR 24x the flat stats + ATK% / HP% 3; SP 80x + 7.5%). Ours at 1/40 of the reference; UR = Star Rites
@@ -325,6 +331,7 @@ const CompUp = {
     const t = WonderGear.companionTypes[key], c = this.comp(s, key), pts = WonderGear.companionPoints(c), o = {};
     const add = (k, n) => { if (n) o[k] = (o[k] || 0) + n; };
     for (const [k, n] of Object.entries(t.growth)) add(k, n * pts);
+    for (const [k, n] of Object.entries(this.tierGive)) add(k, n * (c.tier - 1));
     let pct = this.tierPct * (c.tier - 1);
     this.charmsOf(key).forEach((ch, i) => { const u = this.used(s, key, i); for (const [k, n] of Object.entries(ch.give)) add(k, n * u); pct += (ch.pct || 0) * u; });
     pct += this.morphPct(s, key); if (this.privOn(s)) pct += this.privPct;
@@ -385,36 +392,43 @@ function cuRows(now, next) {
 }
 // Stats of the slot now and after one more level / tier (for the ↑ column).
 // Mount tier forms on the Tier-up page (user photos): browse with ‹ ›, Preview lists every form, Transform rides one reached.
-let cuForm = null;
+let cuForm = {};
 function cuMountArt(id, cls = '') {
   const at = typeof RIDE_AT !== 'undefined' && RIDE_AT.mounts?.[id];
   if (!at) return `<img class="${cls}" src="${mountedLookPath(id)}" alt="">`;
   return `<span class="cu-mart ${cls}" style="background-image:url('${artPath('male-mounts-' + at[0])}');background-position:${(at[1] % 4) * 100 / 3}% ${Math.floor(at[1] / 4) * 100}%" role="img" aria-label="${esc((mounts.find(x => x.id === id) || {}).name || id)}"></span>`;
 }
-function cuFormView(tier) {
-  const f = CompUp.formsOf('mount'); if (cuForm == null || cuForm >= f.length) cuForm = CompUp.formAt('mount', tier);
-  const [t, id] = f[cuForm], m = mounts.find(x => x.id === id) || mounts[0], open = tier >= t, rid = chosenMount().id === id;
-  return { title: `T${t} ${esc(m.name)}${open ? '' : ' <small class="cu-flock">🔒 opens at T' + t + '</small>'}`,
-    stage: cuMountArt(id, 'comp-figure cu-fbig' + (open ? '' : ' cu-fdim'))
-      + (cuForm > 0 ? `<button class="cu-farrow l" onclick="cuFormGo(-1)" aria-label="Previous form">${denPlain}‹</button>` : '')
-      + (cuForm < f.length - 1 ? `<button class="cu-farrow r" onclick="cuFormGo(1)" aria-label="Next form">${denPlain}›</button>` : '')
-      + `<button class="cu-fbtn prev" onclick="cuFormPreview()">${denPlain}🔍<span>Preview</span></button>`
-      + `<button class="cu-fbtn tf ${rid ? 'on' : ''}" ${open && !rid ? `onclick="cuTransform('${id}')"` : 'disabled'}>${denPlain}✦<span>${rid ? 'Riding' : open ? 'Transform' : 'T' + t}</span></button>` };
+// One form per tier (Mount, Elf): name, picture, whether it is in use, and Transform.
+function cuFormInfo(key, id, cls = '') {
+  if (key === 'mount') { const m = mounts.find(x => x.id === id) || mounts[0]; return { name: m.name, art: cuMountArt(id, cls), icon: artPath(m.icon), used: chosenMount().id === id, usedTxt: 'Riding' }; }
+  const sk = WonderGear.companionSkins[key].find(x => x.id === id) || {}; return { name: sk.name || id, art: `<img class="${cls} cu-felf" src="${companionIcon(key, id)}" alt="">`, icon: companionIcon(key, id), used: companionWorn(key) === id, usedTxt: 'Transformed' };
 }
-function cuFormGo(d) { cuForm = Math.max(0, Math.min(CompUp.formsOf('mount').length - 1, (cuForm ?? 0) + d)); cityCompanion(); }
-function cuTransform(id) {
-  if (!ownsMount(id)) return toast('Reach its tier first');
-  S.mountPick = id; save(); toast((mounts.find(x => x.id === id) || {}).name + ' · now your mount');
-  if (document.querySelector('#modal')?.open) cuFormPreview(); cityCompanion();
+function cuFormView(key, tier) {
+  const f = CompUp.formsOf(key); if (cuForm[key] == null || cuForm[key] >= f.length) cuForm[key] = CompUp.formAt(key, tier);
+  const i = cuForm[key], [t, id] = f[i], open = tier >= t, fi = cuFormInfo(key, id, 'comp-figure cu-fbig' + (open ? '' : ' cu-fdim'));
+  return { title: `T${t} ${esc(fi.name)}${open ? '' : ' <small class="cu-flock">🔒 opens at T' + t + '</small>'}`,
+    stage: fi.art
+      + (i > 0 ? `<button class="cu-farrow l" onclick="cuFormGo('${key}',-1)" aria-label="Previous form">${denPlain}‹</button>` : '')
+      + (i < f.length - 1 ? `<button class="cu-farrow r" onclick="cuFormGo('${key}',1)" aria-label="Next form">${denPlain}›</button>` : '')
+      + `<button class="cu-fbtn prev" onclick="cuFormPreview('${key}')">${denPlain}🔍<span>Preview</span></button>`
+      + `<button class="cu-fbtn tf ${fi.used ? 'on' : ''}" ${open && !fi.used ? `onclick="cuTransform('${key}','${id}')"` : 'disabled'}>${denPlain}✦<span>${fi.used ? fi.usedTxt : open ? 'Transform' : 'T' + t}</span></button>` };
 }
-function cuFormPreview(i = cuForm ?? 0) {
-  cuForm = i; const f = CompUp.formsOf('mount'), tier = CompUp.comp(S, 'mount').tier, [t, id] = f[i], m = mounts.find(x => x.id === id) || mounts[0], open = tier >= t, rid = chosenMount().id === id;
-  const st = CompUp.slot(S, 'mount');
-  popup(`<div class="cu-fpop"><h3>Mount Preview</h3><p class="cu-ftitle">T${t} ${esc(m.name)}</p>
-   <div class="cu-fstage">${cuMountArt(id, open ? '' : 'cu-fdim')}${open ? '' : `<span class="cu-flock">🔒 Reach T${t} to unlock</span>`}</div>
-   <div class="cu-fstat"><b>Stat Bonus</b>${cuRows(Object.fromEntries(['attack', 'health', 'penetration', 'defense'].map(k => [k, st.stats[k] || 0])))}<div><b>Mount Stats</b><span>${cuNum(st.pct)}%</span></div></div>
-   <button class="cu-fbtn tf big ${rid ? 'on' : ''}" ${open && !rid ? `onclick="cuTransform('${id}')"` : 'disabled'}>${denPlain}✦<span>${rid ? 'Riding' : open ? 'Transform' : 'Opens at T' + t}</span></button>
-   <div class="cu-fstrip">${f.map(([ft, fid], k) => { const mm = mounts.find(x => x.id === fid) || mounts[0]; return `<button class="r-${CompUp.formRar(ft)} ${k === i ? 'on' : ''} ${tier >= ft ? '' : 'lock'}" onclick="cuFormPreview(${k})">${denPlain}<img src="${artPath(mm.icon)}" alt=""><i>T${ft}</i><span>${esc(mm.name)}</span></button>`; }).join('')}</div></div>`);
+function cuFormGo(key, d) { cuForm[key] = Math.max(0, Math.min(CompUp.formsOf(key).length - 1, (cuForm[key] ?? 0) + d)); cityCompanion(); }
+function cuTransform(key, id) {
+  if (!CompUp.formOwned(S, id, key) && !(key === 'mount' ? ownsMount(id) : WonderGear.ownsCompanionSkin(S, key, id))) return toast('Reach its tier first');
+  if (key === 'mount') S.mountPick = id;
+  else { if (!WonderGear.ownsCompanionSkin(S, key, id)) S.companionSkins = [...new Set([...(S.companionSkins || []), key + ':' + id])]; WonderGear.useCompanionSkin(S, key, id); }
+  save(); toast(cuFormInfo(key, id).name + ' · ' + (key === 'mount' ? 'now your mount' : 'transformed'));
+  if (document.querySelector('#modal')?.open) cuFormPreview(key); cityCompanion();
+}
+function cuFormPreview(key = 'mount', i = cuForm[key] ?? 0) {
+  cuForm[key] = i; const f = CompUp.formsOf(key), tier = CompUp.comp(S, key).tier, [t, id] = f[i], open = tier >= t, fi = cuFormInfo(key, id, open ? '' : 'cu-fdim'), kn = WonderGear.companionTypes[key].name;
+  const st = CompUp.slot(S, key), nx = tier < CompUp.tierMax ? CompUp.tierGive : null;
+  popup(`<div class="cu-fpop"><h3>${esc(kn)} Preview</h3><p class="cu-ftitle">T${t} ${esc(fi.name)}</p>
+   <div class="cu-fstage">${fi.art}${open ? '' : `<span class="cu-flock">🔒 Reach T${t} to unlock</span>`}</div>
+   <div class="cu-fstat"><b>Stat Bonus</b>${cuRows(Object.fromEntries(['attack', 'health', 'penetration', 'defense'].map(k => [k, st.stats[k] || 0])), nx && Object.fromEntries(['attack', 'health', 'penetration', 'defense'].map(k => [k, (st.stats[k] || 0) + nx[k]])))}<div><b>${esc(kn)} Stats</b><span>${cuNum(st.pct)}%</span><em>${nx ? '↑ ' + CompUp.tierPct + '%' : ''}</em></div></div>
+   <button class="cu-fbtn tf big ${fi.used ? 'on' : ''}" ${open && !fi.used ? `onclick="cuTransform('${key}','${id}')"` : 'disabled'}>${denPlain}✦<span>${fi.used ? fi.usedTxt : open ? 'Transform' : 'Opens at T' + t}</span></button>
+   <div class="cu-fstrip">${f.map(([ft, fid], k) => { const x = cuFormInfo(key, fid); return `<button class="r-${CompUp.formRar(ft)} ${k === i ? 'on' : ''} ${tier >= ft ? '' : 'lock'}" onclick="cuFormPreview('${key}',${k})">${denPlain}<img src="${x.icon}" alt="">${x.used ? '<b class="cu-fuse">In use</b>' : ''}<i>T${ft}</i><span>${esc(x.name)}</span></button>`; }).join('')}</div></div>`);
   document.querySelector('#modal')?.classList.add('bw-pop', 'cu-pop', 'cu-fmodal');
   setTimeout(() => { const r = document.querySelector('.cu-fstrip'), b = r?.querySelector('.on'); if (r && b) r.scrollLeft = b.offsetLeft - r.clientWidth / 2 + b.offsetWidth / 2; }, 30);
 }
