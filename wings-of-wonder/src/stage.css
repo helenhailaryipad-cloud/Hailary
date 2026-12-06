@@ -17079,3 +17079,8 @@ html body #stage #main .ra-room .dr-pic button.dr-target b{font:900 9cqw/1 Arial
 .city-hud .city-pet.pr-c:not(.pe-lit)>svg.pet-anim,.city-hud .city-pet.pr-c:not(.pe-lit)>img{filter:drop-shadow(0 0 1.2px #ffffffcc) drop-shadow(0 0 5px color-mix(in srgb,var(--pg) 35%,transparent))}
 .city-hud .city-pet>.hp-glow>b{inset:0 0 4%;background:radial-gradient(closest-side at 50% 55%,color-mix(in srgb,var(--pg) 45%,#fff) 0,color-mix(in srgb,var(--pg) 30%,transparent) 45%,transparent 100%)}
 .city-hud .city-pet>.hp-glow>u{background:radial-gradient(closest-side,transparent 58%,color-mix(in srgb,var(--pg) 40%,#fff8) 78%,transparent 100%);box-shadow:none;opacity:.7}
+
+/* Fairy small (2026-12-06, user screenshot: "the fairy must be small and not on the horse's face"): about half the size, by
+   her shoulder; while riding it floats beside her head on the left (the mount's head is on the right). */
+.city-hud .fx-elf{width:8%;height:7.5%;left:35%;top:34%}
+.city-hud:has(.city-hero.riding) .fx-elf{left:33.5%;top:32.5%}
