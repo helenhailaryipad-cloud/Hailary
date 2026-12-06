@@ -696,6 +696,9 @@ below `TOPUP_UI`), screen `topup`, opened by the home "Top-up" promo icon.
   `wheelTiers[].best` (EUR 10.99) uses `wheelOddsBest` (1.8 / 1.9 / 2 / 2.1 = 10 / 15 / 70 / 5 %), every other tier `wheelOdds`
   (1.1 / 1.3 / 1.5 / 1.7 = 20 / 60 / 14 / 6 %); bonus rounded up; EUR 1.09 tier 1 spin. Gold "Up to 2.1x · best rebate!" tag,
   rules pop-up `festWheelRules`, AI Lucky Star lines follow the same odds.
+- Weekly packs stay weekly (user 2026-12-06: "the only thing that matters there is that EUR 1 and 5 give double prisms"):
+  w1 / w2 `prisms` 60 / 300 with `double` = 120 / 600 (they were 120 / 600 doubled again = 240 / 1,200 by mistake); the card
+  shows a "Prisms ×2!" tag and "60 -> 120" (`.tp-dbl`).
 - Weekly Packs tab is a staircase (user: "лесенкой"): all five packs side by side, bottoms on one line, each a step
   taller (`.tp-wk1..5` min-height in cqh) with a growing prism pile (`topup-pile-2..6`); price buttons are light gold
   pills, not the painted plate (user: "rusty").
