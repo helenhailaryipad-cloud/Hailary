@@ -827,7 +827,7 @@ vm.runInContext(`{
  g.bagAdd(S,'hwSeraph',5);if(F.useSoul(S,'hwSeraph',5)!==1||F.pct(S)!==.2)throw Error('Seraph Emblem limit = level, +0.2% stats');
  g.bagAdd(S,'hwVerdant',3);if(!F.ascend(S,'verdant')||F.look(S)!=='verdant'||F.bonus(S).attack<20)throw Error('First copy activates the bow');
  if(!F.ascend(S,'verdant')||F.lookStats('verdant',2).attack!==40||Math.abs(F.lookStats('verdant',2).damageBonus-1.36)>.01)throw Error('A star: flat stats again, DMG Bonus +20%');
- if(F.lookStats('magma',2).attack!==60||Math.abs(F.lookStats('magma',2).damageBonus-1.035)>.01||F.need2('magma',1)!==2)throw Error('UR stars +15% DMG, second star 2 copies');
+ if(F.lookStats('magma',2).attack!==40||Math.abs(F.lookStats('magma',2).damageBonus-.77)>.01||F.lookStats('void',1).attackPercent!==3.33||F.need2('magma',1)!==2)throw Error('UR stars +15% DMG, second star 2 copies');
  if(!valid(JSON.parse(JSON.stringify(S))))throw Error('Hallowed Bow save valid');
  for(const bad of [{lv:2000,pts:0,f:{},ms:{}},{lv:1,pts:0,f:{hwSilver:9},ms:{}},{lv:1,pts:0,f:{},ms:{nope:1}},{lv:1,pts:0,f:{},ms:{},look:'magma'}])if(F.valid(bad))throw Error('bad Hallowed Bow save accepted '+JSON.stringify(bad));
  S.xp=WonderProgress.xpPerLevel*75;M.rng=()=>0;const r=M.raid(S,'holy',0,1e9,75,t);M.rng=Math.random;

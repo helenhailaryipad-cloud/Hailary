@@ -2842,7 +2842,8 @@ way back between the three rooms). Own names, art and numbers; the reference's C
   150 / 290 / 500. Companion Privilege +7%.
 - Morphing (reference rule): every star adds the flat stats once more (`starStep` 1), DMG Bonus +20% (SSR) / +15% (UR) of the first
   star (`stepBy`); UR second star needs 2 copies. SSR Verdant Absolution, Frostlily Grace (guardians 1.2% / .6%, Hallowed Grove);
-  UR Magmaspire (Moonwell), Voidchain (Starfall Vault), Cinderbark (Dragon Hoard) in the Star Rites `relic` band (Rates row
+  UR Magmaspire (DMG Bonus, Moonwell), Voidchain (ATK Bonus 3.33%, strongest, Starfall Vault), Cinderbark (ATK Bonus 1.33%,
+  Dragon Hoard; user photos of the reference's Eternal / Destruction, 2026-12-06) in the Star Rites `relic` band (Rates row
   "Soulforge & Bows"). Grovewarden Bow = free basic look.
 - Eleventh Material Dungeon Hallowed Grove (`holy`, Lv. 70 / 95 / 125 / 160): essence + emblems + Seraph chance + SSR copies.
 - Optional save `S.holyw {lv, pts, f{}, ms{}, look}` (`HolyRoom.valid`). New stat label `crit` in the room (`WG_STAT`, `wgPct`).
