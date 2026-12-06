@@ -470,7 +470,7 @@ function wingFittingRoom(){
     <h2>${selected.name}</h2>
     <div class="fashion-model"><img src="${portrait}" alt="Reina wearing ${selected.name}"></div>
   </div>`;
-  return fashionShowcase({portrait,alt:'Reina',title:selected.name,bonus:selected.id?'+'+WonderGear.fashionTraits.wings+' Shield HP':'',owned:price===0,price,equipped:selected.id===worn,action:'wearFashionWings()',stage,cards,alt2:screen==='fashion'&&typeof wingUpButton==='function'?wingUpButton(selected.id):'',extra:screen==='citySkin'?`<button class="shared-fashion" onclick="switchSkin(0,'Upgrade',0)">Back to Wings</button>`:'' });
+  return fashionShowcase({portrait,alt:'Reina',title:selected.name,bonus:selected.id?'+'+WonderGear.fashionTraits.wings+' Shield HP':'',owned:price===0,price,equipped:selected.id===worn,action:'wearFashionWings()',stage,cards,excl:premiumLocked(selected.id)?((WonderGear.supremeSets||[]).some(set=>set.wings===selected.id)?'Elite Sale only':'Star Rites only'):'',alt2:screen==='fashion'&&typeof wingUpButton==='function'?wingUpButton(selected.id):'',extra:screen==='citySkin'?`<button class="shared-fashion" onclick="switchSkin(0,'Upgrade',0)">Back to Wings</button>`:'' });
 }
 // Mounts tab: Reina in her current look on the chosen mount.
 let mountPreview='';
@@ -1062,7 +1062,7 @@ function heroLiveLayers(){
   const entry={};heroLiveCache.set(key,entry);ensureWardrobeCatalog();
   const hand=['wingsBack','weapon','gripFingers'],rest=WonderWardrobe.slots.filter(slot=>!hand.includes(slot));
   Promise.all([composeWardrobeCanvas(dress,hair,weapon,wings,tag,rest),wings?composeWardrobeCanvas(dress,hair,weapon,wings,tag,['wingsBack']):null,composeWardrobeCanvas(dress,hair,weapon,wings,tag,['weapon','gripFingers'])])
-   .then(([body,wing,bow])=>{entry.body=body.toDataURL('image/png');entry.wings=wing?wing.toDataURL('image/png'):'';if(wing){const wg=bowGlow(wing);entry.wingGlow=wg.glow;entry.wingColor=wg.glowColor}entry.bow=bow.toDataURL('image/png');Object.assign(entry,bowGlow(bow));entry.ready=true;
+   .then(([body,wing,bow])=>{entry.body=body.toDataURL('image/png');entry.wings=wing?wing.toDataURL('image/png'):'';if(wing){const wg=bowGlow(wing);entry.wingGlow=wg.glow;entry.wingColor=wg.glowColor;entry.wingBox=wg.bowBox;entry.wingFx=supWingFxKind(wings)}entry.bow=bow.toDataURL('image/png');Object.assign(entry,bowGlow(bow));entry.ready=true;
     const old=screen==='home'&&document.querySelector('.city-hero:not(.riding) img.winged-portrait');if(old)old.outerHTML=heroLiveHtml(entry)})
    .catch(()=>heroLiveCache.delete(key));
  }
@@ -1079,7 +1079,7 @@ function fxWingKey(src){
 }
 function fxWingApply(img){
  if(typeof document==='undefined'||!img?.isConnected||screen!=='fashion'||typeof WonderWardrobe==='undefined')return;
- const box=img.parentElement;box.querySelectorAll('.fxw-glow,.fxw-sweep').forEach(e=>e.remove());
+ const box=img.parentElement;box.querySelectorAll('.fxw-glow,.fxw-sweep,.sfx').forEach(e=>e.remove());
  if(img.closest('.fx-room')?.dataset.category==='Hair')return;
  const key=fxWingKey(img.getAttribute('src')),m=key.match(/#registered-(.+?)-(\d+)-(-?\d+)~([^!]+)(?:!(.*))?$/);if(!m)return;
  const [,dress,hair,weapon,wings,tag='']=m;
@@ -1089,13 +1089,14 @@ function fxWingApply(img){
   Promise.all([composeWardrobeCanvas(dress,+hair,+weapon,wings,tag,['wingsBack']),composeWardrobeCanvas(dress,+hair,+weapon,wings,tag,rest)]).then(([wing,body])=>{
    const vis=document.createElement('canvas');vis.width=wing.width;vis.height=wing.height;const v=vis.getContext('2d');
    v.drawImage(wing,0,0);v.globalCompositeOperation='destination-out';v.drawImage(body,0,0,wing.width,wing.height);
-   const g=bowGlow(wing);e.glow=g.glow;e.color=g.glowColor;e.mask=vis.toDataURL('image/png');e.ready=true;
+   const g=bowGlow(wing);e.glow=g.glow;e.color=g.glowColor;e.box=g.bowBox;e.fx=supWingFxKind(wings);e.mask=vis.toDataURL('image/png');e.ready=true;
    if(img.isConnected&&fxWingKey(img.getAttribute('src'))===key)fxWingApply(img);
   }).catch(()=>fxWingCache.delete(key));
  }
  if(!e.ready)return;
  box.style.setProperty('--wing-glow',e.color);
  img.insertAdjacentHTML('beforebegin',`<i class="fxw-glow" style="background-image:url(${e.glow})"></i>`);
+ if(e.fx)img.insertAdjacentHTML('afterend',supWingFx(e.fx,e.box));
  img.insertAdjacentHTML('afterend',`<i class="fxw-sweep" style="-webkit-mask-image:url(${e.mask});mask-image:url(${e.mask})"></i>`);
 }
 document.addEventListener?.('load',ev=>{const t=ev.target;if(t?.matches?.('.fx-stage .fashion-model>img'))fxWingApply(t)},true);
@@ -1140,7 +1141,18 @@ function heroPaintedLive(){
  const col=(typeof saberLook==='function'&&saberLook()?.col)||'#ffd36a';
  return `<div class="hero-live painted" style="--bow-glow:${col}"><i class="hl-phalo"></i><img class="hl-body" src="${reinaWorldLookPath()}" alt="${esc(S.name||'Hero')}" draggable="false">${bowSparks([.22,.12,.56,.66])}</div>`;
 }
-function heroLiveHtml(e){return `<div class="hero-live" style="--bow-glow:${e.glowColor||'#ffd36a'};--wing-glow:${e.wingColor||'#ffd36a'}">${e.wings?`${e.wingGlow?`<img class="hl-wglow" src="${e.wingGlow}" alt="" draggable="false">`:''}<img class="hl-wings" src="${e.wings}" alt="" draggable="false"><i class="hl-wsweep" style="-webkit-mask-image:url(${e.wings});mask-image:url(${e.wings})"></i>`:''}${e.bow?`<img class="hl-glow" src="${e.glow}" alt="" draggable="false">`:''}<img class="hl-body" src="${e.body}" alt="Reina" draggable="false">${e.bow?`<img class="hl-bow" src="${e.bow}" alt="" draggable="false"><i class="hl-sweep" style="-webkit-mask-image:url(${e.bow});mask-image:url(${e.bow})"></i>${bowSparks(e.bowBox)}`:''}</div>`}
+// Supreme Set wings carry a signature effect (2026-12-06, showpiece step 4; user: "some sets must really attract the buyer"):
+// painted particles (atlas supfx-parts, build-supfx-art.py) drift around the wings: embers rise, snow and crystals fall,
+// feathers sway down, stars twinkle, bubbles and hearts float up. Left and right of the body only, never over the face.
+const SUPFX_KINDS=['ember','snow','feather','star','bubble','crystal','heart'],SUPFX_N=18;
+function supWingFxKind(wingId){try{return (WonderGear.supremeSets||[]).find(set=>set.wings===wingId)?.fx||''}catch{return ''}}
+function supWingFx(kind,box,n=SUPFX_N){const k=SUPFX_KINDS.indexOf(kind);if(k<0)return '';
+ const [bx,by,bw,bh]=box||[.1,.15,.8,.5];let h='';
+ for(let i=0;i<n;i++){const u=(i*0.618034+.07)%1,v=(i*0.381966+.13)%1,side=i%2,fx=side?.6+u*.42:-.02+u*.42;
+  const x=(bx+bw*fx)*100,y=(by+bh*(.04+.92*v))*100,s=(.65+((i*7)%5)*.14).toFixed(2),d=+(3+(i%5)*.6).toFixed(2),t=((i*1.37)%d).toFixed(2);
+  h+=`<i style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;--s:${s};--r:${(i*47)%360}deg;animation-duration:${d}s;animation-delay:-${t}s"></i>`}
+ return `<span class="sfx sfx-${kind}" style="--sfx:url(${artPath('supfx-parts')});--k:${(k/(SUPFX_KINDS.length-1)*100).toFixed(3)}%" aria-hidden="true">${h}</span>`}
+function heroLiveHtml(e){return `<div class="hero-live" style="--bow-glow:${e.glowColor||'#ffd36a'};--wing-glow:${e.wingColor||'#ffd36a'}">${e.wings?`${e.wingGlow?`<img class="hl-wglow" src="${e.wingGlow}" alt="" draggable="false">`:''}<img class="hl-wings" src="${e.wings}" alt="" draggable="false"><i class="hl-wsweep" style="-webkit-mask-image:url(${e.wings});mask-image:url(${e.wings})"></i>`:''}${e.bow?`<img class="hl-glow" src="${e.glow}" alt="" draggable="false">`:''}<img class="hl-body" src="${e.body}" alt="Reina" draggable="false">${e.bow?`<img class="hl-bow" src="${e.bow}" alt="" draggable="false"><i class="hl-sweep" style="-webkit-mask-image:url(${e.bow});mask-image:url(${e.bow})"></i>${bowSparks(e.bowBox)}`:''}${e.wingFx?supWingFx(e.wingFx,e.wingBox):''}</div>`}
 // Sparks of the bow's colour rise from along the bow, each on its own delay (CSS `bow-spark`).
 function bowSparks(b){if(!b)return '';let h='';for(let i=0;i<BOW_SPARKS;i++){const t=(i*0.618)%1,x=(b[0]+b[2]*(.15+.7*((i*0.37)%1)))*100,y=(b[1]+b[3]*t)*100;h+=`<i class="hl-spark${i%3?'':' big'}" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;animation-delay:-${(i*0.43%2.6).toFixed(2)}s;animation-duration:${(2.2+(i%4)*.35).toFixed(2)}s"></i>`}return `<span class="hl-sparks">${h}</span>`}
 const BOW_SPARKS=9,BOW_GLOW_PAD=0,BOW_GLOW_MAX=.8;
