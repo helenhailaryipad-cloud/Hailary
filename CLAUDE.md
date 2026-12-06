@@ -34,7 +34,12 @@ wings, "+CP" or "Full set ✓", €10.99 struck €31.99, n/6 and time left; ope
 gone). Wearing a full 6/6 set (`supWornSet`): a halo / ground ring / rising sparks behind her (`homeSupAura`) and a static rim of
 the set colour on the figure (`--sh` on `.city-hero`), and the set's title ribbon (`homeSupTitle`) in the Overlord's Aura slot
 (a worn Title wins). Elite Sale band `.el-full`: "Full set n/6 · power -> power + `supremeSetCp(set)`" and what the full set
-brings; opens Supreme Set. Step 4 (new, prettier sets with animated wings) is next.
+brings; opens Supreme Set. Step 4a (same day): every Supreme Set's wings carry a signature effect (`supremeSets[].fx`:
+ember / snow / feather / star / bubble / crystal / heart; painted particles, image model, `art-source/supfx/` -> atlas
+`supfx-parts` 7 x 1 of 256 by `build-supfx-art.py`; `supWingFx(kind, box, n)` in app.js, CSS "Supreme Set wing effects"):
+18 particles left and right of the body (never over the face) on the home hero (`heroLiveHtml`, wing box from `bowGlow`),
+the Fashion stage (`fxWingApply`) and the Elite Sale Wings Pack. Fashion shows "Elite Sale only" / "Star Rites only" instead
+of a gold price on locked premium wings. Weekly packs stay weekly (user: never hit their limits). Step 4b (new sets) is next.
 
 ## Visual style rule (user, 2026-11-25)
 "Try not to put everything into black frames": no dark boxes, dark bars or dark framed panels around content by

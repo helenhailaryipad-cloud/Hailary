@@ -1538,13 +1538,13 @@ const supremePieces=[{id:'outfit',name:'Outfit',pack:'Outfit Pack',tab:0},{id:'h
 // Each set has its own exclusive gown and matching wings (painted for the sets, never sold for gold), plus a hairstyle
 // and a bow from the wardrobe. Set ids stay as first published (saves keep "ember:outfit" etc.).
 const supremeSets=[
- {id:'ember',name:'Phoenix Empress',title:'Flame Herald',dress:'phoenix',wings:'fashion-wing-21',hair:20,bow:15,hue:'#ff7a3a',hue2:'#ffd36b'},
- {id:'frost',name:'Crystal Snow Queen',title:'Snow Regent',dress:'snowqueen',wings:'fashion-wing-22',hair:17,bow:19,hue:'#7fc8ff',hue2:'#e8f6ff'},
- {id:'jade',name:'Peacock Jade',title:'Jade Sovereign',dress:'peacock',wings:'fashion-wing-23',hair:16,bow:23,hue:'#2fc0b0',hue2:'#ffd36b'},
- {id:'star',name:'Starlit Galaxy',title:'Star Seer',dress:'galaxy',wings:'fashion-wing-24',hair:18,bow:21,hue:'#8a6aff',hue2:'#c8d8ff'},
- {id:'mermaid',name:'Mermaid Princess',title:'Pearl of the Tides',dress:'mermaid',wings:'fashion-wing-25',hair:12,bow:16,hue:'#3fd0d8',hue2:'#e8d8ff'},
- {id:'icequeen',name:'Ice Queen',title:'Winter Sovereign',dress:'icequeen',wings:'fashion-wing-26',hair:14,bow:2,hue:'#3f6aff',hue2:'#dff0ff'},
- {id:'love',name:'Sweetheart',title:'Heart of Roses',dress:'sweetheart',wings:'fashion-wing-27',hair:8,bow:10,hue:'#ff5a8a',hue2:'#ffd0e0'}];
+ {id:'ember',name:'Phoenix Empress',title:'Flame Herald',dress:'phoenix',wings:'fashion-wing-21',hair:20,bow:15,hue:'#ff7a3a',hue2:'#ffd36b',fx:'ember'},
+ {id:'frost',name:'Crystal Snow Queen',title:'Snow Regent',dress:'snowqueen',wings:'fashion-wing-22',hair:17,bow:19,hue:'#7fc8ff',hue2:'#e8f6ff',fx:'snow'},
+ {id:'jade',name:'Peacock Jade',title:'Jade Sovereign',dress:'peacock',wings:'fashion-wing-23',hair:16,bow:23,hue:'#2fc0b0',hue2:'#ffd36b',fx:'feather'},
+ {id:'star',name:'Starlit Galaxy',title:'Star Seer',dress:'galaxy',wings:'fashion-wing-24',hair:18,bow:21,hue:'#8a6aff',hue2:'#c8d8ff',fx:'star'},
+ {id:'mermaid',name:'Mermaid Princess',title:'Pearl of the Tides',dress:'mermaid',wings:'fashion-wing-25',hair:12,bow:16,hue:'#3fd0d8',hue2:'#e8d8ff',fx:'bubble'},
+ {id:'icequeen',name:'Ice Queen',title:'Winter Sovereign',dress:'icequeen',wings:'fashion-wing-26',hair:14,bow:2,hue:'#3f6aff',hue2:'#dff0ff',fx:'crystal'},
+ {id:'love',name:'Sweetheart',title:'Heart of Roses',dress:'sweetheart',wings:'fashion-wing-27',hair:8,bow:10,hue:'#ff5a8a',hue2:'#ffd0e0',fx:'heart'}];
 // Paid pieces (user: "bought for real money, so the stats must be better"): strong flat stats plus a percentage that
 // keeps them useful at any level. Every extra copy of a piece is a tier for THAT piece (T1..T5): each tier adds its
 // full stats once more, as in the reference (4 copies = T3 = 4 x the stats). The set row of 10 stars shows the stars of all its pieces together. Placeholders, tuned later.

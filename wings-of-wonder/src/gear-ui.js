@@ -2543,7 +2543,7 @@ function eliteStore(){
  const left=Math.max(0,sale.end-Date.now()),d=Math.floor(left/864e5),h=Math.floor(left%864e5/36e5),m=Math.floor(left%36e5/6e4);
  const packs=r.supremePieces.filter(p=>p.tab===eliteTab);
  const figure=piece=>piece==='weapon'?`<div class="el-bow"><img src="${supWeaponPath(set)}" alt="${supSetName(set)} bow"></div>`
-  :piece==='wings'?`<div class="el-wings"><img src="${artPath(set.wings)}" alt="${supSetName(set)} wings"></div>`
+  :piece==='wings'?`<div class="el-wings"><img src="${artPath(set.wings)}" alt="${supSetName(set)} wings">${typeof supWingFx==='function'?supWingFx(set.fx,[.04,.08,.92,.84],18):''}</div>`
   :piece==='hair'?`<div class="el-head${supHeadCls()}"><img src="${supHeadPath(set)}" alt="${supSetName(set)} hairstyle"></div>`
   :piece==='bubble'||piece==='frame'?`<div class="el-deco">${supPieceArt(set,piece,true)}</div>`:`<img class="el-fig" src="${supLookPath(set,piece==='outfit'?set.bow:0,piece==='outfit'?set.wings:'','')}" alt="${supSetName(set)}">`;
  const card=p=>{const out=false;
