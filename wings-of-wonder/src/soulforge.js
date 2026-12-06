@@ -7,7 +7,8 @@
 //   Companion Privilege adds 7%.
 // - Morphing: relic looks SSR (Duskwing Key, Verdant Psalm: dungeon drops, Soulforge Hall and guardians), UR (Moonlit Scepter,
 //   Phoenix Lantern: Star Rites Moonwell / Starfall) and MR (Celestial Orrery: Starfall Vault only). The first copy activates
-//   one (its full stats), every further star adds 20% of them (reference: Pandora's Key HP 24,000 at 1 star, +4,800 a star).
+//   one (its full stats), every further star adds 20% of them (reference: Pandora's Key HP 24,000 at 1 star, +4,800 a star; MR
+//   `stepBy`). Second look (user 2026-12-06, UR / MR photos, "these are in the gacha"): 3 UR, 6 MR, Star Rites band `relic`.
 //   Dawnwing Arrow is the free basic look. Transform = the relic shown.
 // Optional save `S.sforge {lv, pts, f{soulId: used}, ms{lookId: stars}, look}` (`SoulRoom.valid`). UI below SOULFORGE_UI.
 // All numbers are placeholders.
@@ -30,12 +31,23 @@ const SoulRoom = {
   looks: [
     { id: 'key', name: 'Duskwing Key', item: 'sfKey', rar: 'SSR', stats: { health: 600, penetration: 10, defense: 10, attackPercent: 1.5 } },
     { id: 'tome', name: 'Verdant Psalm', item: 'sfTome', rar: 'SSR', stats: { health: 900, penetration: 15, defense: 15, attackPercent: 2 } },
-    { id: 'scepter', name: 'Moonlit Scepter', item: 'sfScepter', rar: 'UR', stats: { attack: 120, health: 1500, penetration: 25, defense: 25, attackPercent: 3 } },
-    { id: 'lantern', name: 'Phoenix Lantern', item: 'sfLantern', rar: 'UR', stats: { attack: 150, health: 1800, penetration: 30, defense: 30, attackPercent: 3.5 } },
-    { id: 'orrery', name: 'Celestial Orrery', item: 'sfOrrery', rar: 'MR', stats: { attack: 240, health: 3000, penetration: 50, defense: 50, attackPercent: 5, damageBonus: 2 } }],
+    // UR / MR in the reference's lines (Dragon Blade's Sword HP 48,000 ARP / DEF 800 ATK% 7.5; Demonic Ritual HP 96,000 ARP / DEF
+    // 1,600 DMG Bonus 6.75%): flat / 40, percent / 3.
+    { id: 'scepter', name: 'Moonlit Scepter', item: 'sfScepter', rar: 'UR', stats: { health: 1100, penetration: 18, defense: 18, attackPercent: 2.3 } },
+    { id: 'lantern', name: 'Phoenix Lantern', item: 'sfLantern', rar: 'UR', stats: { health: 1400, penetration: 22, defense: 22, attackPercent: 2.7 } },
+    { id: 'twinblade', name: 'Dragonfang Twinblade', item: 'sfTwinblade', rar: 'UR', stats: { health: 1200, penetration: 20, defense: 20, attackPercent: 2.5 } },
+    { id: 'runewheel', name: 'Starlit Rune Wheel', item: 'sfRunewheel', rar: 'MR', stats: { health: 2400, penetration: 40, defense: 40, damageBonus: 2.25 } },
+    { id: 'harp', name: 'Mistveil Harp', item: 'sfHarp', rar: 'MR', stats: { health: 2200, penetration: 36, defense: 36, damageBonus: 2.1 } },
+    { id: 'talon', name: 'Magma Talon', item: 'sfTalon', rar: 'MR', stats: { health: 2400, penetration: 42, defense: 42, damageBonus: 2.2 } },
+    { id: 'helm', name: 'Valkyrie Helm', item: 'sfHelm', rar: 'MR', stats: { health: 2300, penetration: 38, defense: 38, damageBonus: 2.2 } },
+    { id: 'scales', name: 'Celestial Scales', item: 'sfScales', rar: 'MR', stats: { health: 2500, penetration: 42, defense: 42, damageBonus: 2.3 } },
+    { id: 'orrery', name: 'Celestial Orrery', item: 'sfOrrery', rar: 'MR', stats: { health: 2600, penetration: 44, defense: 44, damageBonus: 2.4 } }],
   starMax: 10, starStep: .2,
+  // MR stars like the reference's Demonic Ritual: HP +20%, ARP / DEF +27.5%, DMG Bonus +13.3% of the activation a star
+  stepBy: { MR: { health: .2, penetration: .275, defense: .275, damageBonus: .1333 } },
+  step(id, k) { return this.stepBy[this.getLook(id).rar]?.[k] ?? this.starStep; },
   ascNeed: { SSR: [1, 1, 2, 2, 3, 4, 6, 8, 10, 10], UR: [1, 1, 1, 2, 2, 2, 3, 3, 4, 4], MR: [1, 1, 1, 2, 2, 2, 3, 3, 4, 4] },
-  from: { SSR: 'dungeon guardians and Soulforge Hall (Gameplay, Material)', UR: 'Star Rites: Moonwell Rite and Starfall Vault', MR: 'Star Rites: Starfall Vault only' },
+  from: { SSR: 'dungeon guardians and Soulforge Hall (Gameplay, Material)', UR: 'Star Rites: Moonwell Rite and Starfall Vault', MR: 'Star Rites (each rite has its own MR relics)' },
   // Soulforge Hall pays per run and difficulty 0-3 (`dungeonPay`)
   hall: { soulKnight: [2, 3, 4, 6], soulShade: [2, 3, 4, 6], soulHoly: [[.2, .3, .45, .6]], sfKey: [[.06, .09, .13, .18]], sfTome: [[.03, .05, .08, .12]] },
 
@@ -62,7 +74,7 @@ const SoulRoom = {
   },
   skillStats(lv) { const out = {}; for (const k of this.skills) { const n = this.skillLv(lv, k); for (const [key, x] of Object.entries(k.fx)) if (n) out[key] = Math.round(((out[key] || 0) + x * n) * 100) / 100; } return out; },
   // star 1 = the full stats, every further star +20% of them
-  lookStats(id, st) { const m = this.getLook(id), out = {}, f = st ? 1 + this.starStep * (st - 1) : 0; for (const [k, n] of Object.entries(m.stats)) out[k] = Math.round(n * f * 100) / 100; return out; },
+  lookStats(id, st) { const m = this.getLook(id), out = {}; for (const [k, n] of Object.entries(m.stats)) out[k] = st ? Math.round(n * (1 + this.step(id, k) * (st - 1)) * 100) / 100 : 0; return out; },
   bonus(s) {
     const out = {}, add = o => { for (const [k, n] of Object.entries(o)) out[k] = Math.round(((out[k] || 0) + n) * 100) / 100; };
     if (!s?.sforge) return out;
@@ -129,7 +141,7 @@ if (typeof module !== 'undefined') module.exports = SoulRoom;
 // Privilege Bonus; Upgrade (skills, souls, stats ▲, Blessing bar, essence, Upgrade); Morphing (SSR / UR / MR, cards with a
 // Roman numeral, stats now ▲ next star, copies have/need, Activate / Ascend). A Wings | Soulforge switch joins the two rooms.
 let sfTab = 'up', sfRar = 'SSR', sfSel = '', sfFrom = 'home';
-const SF_ROMAN = ['I', 'II', 'III', 'IV', 'V'];
+const SF_ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
 function soulRoomOpen(tab, from) { if (tab) sfTab = tab; const here = typeof screen !== 'undefined' ? screen : ''; if (here !== 'soulRoom' && here !== 'wingRoom') sfFrom = from || here || 'home'; else if (here === 'wingRoom') sfFrom = wingFrom; go('soulRoom'); }
 function soulBack() { go(['fashion', 'citySkin', 'cityBag', 'cityGameplay'].includes(sfFrom) ? sfFrom : 'home'); }
 function sfArt(id) { return artPath('soulforge-' + id); }
@@ -166,14 +178,14 @@ function sfMorphPanel() {
   const m = SoulRoom.getLook(sfSel), st = SoulRoom.stars(S, m.id), have = SoulRoom.have(S, m.item), need = SoulRoom.need2(m.id, st);
   const now = SoulRoom.lookStats(m.id, Math.max(1, st)), up = st && st < SoulRoom.starMax;
   const list = SoulRoom.looks.filter(x => x.rar === sfRar);
-  const cards = list.map((x, i) => { const s2 = SoulRoom.stars(S, x.id); return `<button class="wg-card sf-card r-${x.rar.toLowerCase()} ${x.id === m.id ? 'sel' : ''} ${s2 ? '' : 'locked'}" onclick="sfSel='${x.id}';showSoulRoom()">${denPlain}<i class="sf-rn">${SF_ROMAN[i]}</i><i class="wg-rr">${x.rar}</i>${SoulRoom.look(S) === x.id ? '<i class="wg-used">shown</i>' : ''}<img src="${sfArt(x.id)}" alt=""><b>${x.name}</b><small>${s2 ? s2 + '★' : x.rar === 'SSR' ? 'Dungeon drop' : 'Star Rites'}</small>${!SoulRoom.ascWhy(S, x.id) ? '<i class="wg-dot"></i>' : ''}</button>`; }).join('');
-  const rows = Object.keys(m.stats).map(k => `<li><span>${WG_STAT[k] || k}</span><b>${st ? wgVal(k, now[k]) : '+' + wgVal(k, now[k])}</b>${up ? `<em>▲ ${wgVal(k, m.stats[k] * SoulRoom.starStep)}</em>` : ''}</li>`).join('');
+  const cards = list.map(x => { const i = SoulRoom.looks.indexOf(x); const s2 = SoulRoom.stars(S, x.id); return `<button class="wg-card sf-card r-${x.rar.toLowerCase()} ${x.id === m.id ? 'sel' : ''} ${s2 ? '' : 'locked'}" onclick="sfSel='${x.id}';showSoulRoom()">${denPlain}<i class="sf-rn">${SF_ROMAN[i]}</i><i class="wg-rr">${x.rar}</i>${SoulRoom.look(S) === x.id ? '<i class="wg-used">shown</i>' : ''}<img src="${sfArt(x.id)}" alt=""><b>${x.name}</b><small>${s2 ? s2 + '★' : x.rar === 'SSR' ? 'Dungeon drop' : 'Star Rites'}</small>${!SoulRoom.ascWhy(S, x.id) ? '<i class="wg-dot"></i>' : ''}</button>`; }).join('');
+  const rows = Object.keys(m.stats).map(k => `<li><span>${WG_STAT[k] || k}</span><b>${st ? wgVal(k, now[k]) : '+' + wgVal(k, now[k])}</b>${up ? `<em>▲ ${wgVal(k, m.stats[k] * SoulRoom.step(m.id, k))}</em>` : ''}</li>`).join('');
   const why = SoulRoom.ascWhy(S, m.id);
   return `<div class="wg-panel">${tabs}<div class="wg-cards">${cards}</div>
    <div class="wg-row2"><ul class="wg-stats">${rows}</ul>
     <div class="wg-lv"><p><b>${st ? st + ' / ' + SoulRoom.starMax + ' ★' : 'Not activated'}</b></p>
      <div class="wg-up"><button class="wg-ess" onclick="bagOpen('i:${m.item}')">${denPlain}${bagIcon(m.item)}<b class="${have < need ? 'low' : ''}">${fmt(have)}/${need || '—'}</b></button><button class="wg-gold" ${why ? 'disabled' : ''} onclick="sfAscend('${m.id}')">${denPlain}${st ? 'Ascend' : 'Activate'}</button></div>
-     <p class="wg-why ${why ? '' : 'ok'}">${why || (st ? 'Next star: +' + Math.round(SoulRoom.starStep * 100) + '% of its stats' : 'Activates it for good: its full stats')}</p></div></div></div>`;
+     <p class="wg-why ${why ? '' : 'ok'}">${why || (st ? 'Each star adds more of its stats' : 'Activates it for good: its full stats')}</p></div></div></div>`;
 }
 function sfUpgrade() { const lv0 = SoulRoom.level(S), n = SoulRoom.upgrade(S); if (!n) return toast(SoulRoom.upgradeWhy(S) || 'Nothing to do'); save(); showSoulRoom(); toast(SoulRoom.level(S) > lv0 ? 'Soulforge Lv.' + SoulRoom.level(S) + '!' : '+' + n * SoulRoom.essPts + ' Blessing Points'); }
 function sfAscend(id) {

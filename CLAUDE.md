@@ -2810,9 +2810,15 @@ the bottom of both rooms (`sfSwitch`). Own names, art and numbers. Placeholders.
   150 / 300 / 600 (+1 every 50). Companion Privilege +7%.
 - Morphing (reference rule): the first copy gives the full stats, every further star +20% of them (`starStep`); `ascNeed` SSR 1,1,2,2,
   3,4,6,8,10,10, UR / MR 1,1,1,2,2,2,3,3,4,4. Dawnwing Arrow = free basic look; SSR Duskwing Key, Verdant Psalm (copies `sfKey`,
-  `sfTome`: guardians 1.2% / .6%, Soulforge Hall); UR Moonlit Scepter, Phoenix Lantern (`sfScepter`, `sfLantern`: Star Rites
-  treasure band, Moonwell .3% and Starfall .4%); MR Celestial Orrery (`sfOrrery`, Starfall Vault only, 1/5 of its treasure band).
+  `sfTome`: guardians 1.2% / .6%, Soulforge Hall); UR / MR: Star Rites only (see below).
   Transform = the relic shown (`S.sforge.look`); it is shown only in the room so far.
+- Gacha relics, second look (2026-12-06, user photos of the reference's UR Dragon Blade's Sword and MR Demonic Ritual, "these are in
+  the gacha"): 3 UR (Moonlit Scepter, Phoenix Lantern, Dragonfang Twinblade: HP / ARP / DEF / ATK Bonus, Dragon Blade = HP 1,200,
+  ARP / DEF 20, ATK 2.5%) and 6 MR (Starlit Rune Wheel, Mistveil Harp, Magma Talon, Valkyrie Helm, Celestial Scales, Celestial
+  Orrery: HP / ARP / DEF / DMG Bonus, Rune Wheel = HP 2,400, ARP / DEF 40, DMG 2.25%). MR stars as the reference: HP +20%, ARP / DEF
+  +27.5%, DMG Bonus +13.3% of the activation (`stepBy`). Roman numerals run across the tabs (SSR I-II, UR III-V, MR VI-XI). Star
+  Rites band `relic` (`relicBy` [item, weight], UR x3 weight of MR; Moonwell .4% UR + Valkyrie Helm, Starfall .5% UR + Orrery /
+  Rune Wheel / Scales, Dragon Hoard .1% Magma Talon, Celestial Bloom .1% Mistveil Harp; Rates row "Soulforge"); not in treasureBy.
 - Soulforge Hall (Material dungeon `soul`) now pays Soulforge Essence (was Evolution Ore) + souls + SSR copies (`dungeonPay`).
 - Optional save `S.sforge {lv, pts, f{}, ms{}, look}` (`SoulRoom.valid`).
 - Art (image model): `art-source/soulforge/{dawn,key,tome,scepter,lantern,orrery,items,skills}.webp` -> `soulforge-<id>` (full size,

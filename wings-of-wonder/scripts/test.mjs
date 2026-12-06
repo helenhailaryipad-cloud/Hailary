@@ -806,7 +806,10 @@ vm.runInContext(`{
  S.xp=WonderProgress.xpPerLevel*70;M.rng=()=>0;const r=M.raid(S,'soul',0,1e9,70,t);M.rng=Math.random;
  if(!r||r.mat!=='sfEssence'||!r.more||!r.more.soulKnight||!r.more.sfKey)throw Error('Soulforge Hall pays essence, souls and SSR copies '+JSON.stringify(r));
  if(!g.bossRare.some(x=>x.id==='sfKey'))throw Error('Guardians drop SSR relics');
- if(!Rites.treasureBy.star.includes('sfOrrery')||Rites.treasureBy.moon.includes('sfOrrery')||!Rites.oddsBy.star.treasure)throw Error('UR / MR relics only in Star Rites, MR only in Starfall');
+ for(const r of Rites.list)if(!Rites.oddsOf(r).relic||!Rites.relicBy[r.id].length)throw Error('every rite has Soulforge relics');
+ if(F.lookStats('runewheel',3).health!==3360||Math.abs(F.lookStats('runewheel',3).penetration-62)>.01)throw Error('MR stars like the reference');
+ for(const m of F.looks)if(!g.bagItemById[m.item])throw Error('relic copy item '+m.item);
+ if(F.looks.filter(m=>m.rar==='UR').length!==3||F.looks.filter(m=>m.rar==='MR').length!==6)throw Error('3 UR, 6 MR');
  if(!homePowers().some(([n])=>n==='Soulforge'))throw Error('Power Up row Soulforge');
  soulRoomOpen('up','home');if(!$('#main').innerHTML.includes('sf-room'))throw Error('Soulforge room opens');
  sfTab='morph';for(const r of ['SSR','UR','MR']){sfRar=r;sfSel='';showSoulRoom();}if(!$('#main').innerHTML.includes('Celestial Orrery'))throw Error('MR tab');
