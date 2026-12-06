@@ -2819,6 +2819,11 @@ the bottom of both rooms (`sfSwitch`). Own names, art and numbers. Placeholders.
   +27.5%, DMG Bonus +13.3% of the activation (`stepBy`). Roman numerals run across the tabs (SSR I-II, UR III-V, MR VI-XI). Star
   Rites band `relic` (`relicBy` [item, weight], UR x3 weight of MR; Moonwell .4% UR + Valkyrie Helm, Starfall .5% UR + Orrery /
   Rune Wheel / Scales, Dragon Hoard .1% Magma Talon, Celestial Bloom .1% Mistveil Harp; Rates row "Soulforge"); not in treasureBy.
+- MR ladder by number (2026-12-06, user photos of the reference's MR IX Holy Vessel / XI Overall Balance / XII Styx Scythe): MR
+  stats rise with their numeral (VI Rune Wheel HP 2,400 ... XII 5,400) and higher ones add lines: Harp HP Bonus, Talon / Helm /
+  Orrery ATK Bonus, Scales Element DEF Bonus, XII Gloomreaper Scythe (`sfScythe`, Moonwell Rite, value 5,000) ARP Bonus + Element
+  ATK Bonus. New stat keys `elementalAttackPercent` / `elementalDefensePercent` multiply ELEM. ATK / DEF in `stats()`. Every MR
+  line +13.3% a star (`stepBy.MR`). The reference's "R16 Activatable" rank gate is not built.
 - Soulforge Hall (Material dungeon `soul`) now pays Soulforge Essence (was Evolution Ore) + souls + SSR copies (`dungeonPay`).
 - Optional save `S.sforge {lv, pts, f{}, ms{}, look}` (`SoulRoom.valid`).
 - Art (image model): `art-source/soulforge/{dawn,key,tome,scepter,lantern,orrery,items,skills}.webp` -> `soulforge-<id>` (full size,

@@ -809,7 +809,8 @@ vm.runInContext(`{
  for(const r of Rites.list)if(!Rites.oddsOf(r).relic||!Rites.relicBy[r.id].length)throw Error('every rite has Soulforge relics');
  if(F.lookStats('runewheel',3).health!==3360||Math.abs(F.lookStats('runewheel',3).penetration-62)>.01)throw Error('MR stars like the reference');
  for(const m of F.looks)if(!g.bagItemById[m.item])throw Error('relic copy item '+m.item);
- if(F.looks.filter(m=>m.rar==='UR').length!==3||F.looks.filter(m=>m.rar==='MR').length!==6)throw Error('3 UR, 6 MR');
+ if(F.looks.filter(m=>m.rar==='UR').length!==3||F.looks.filter(m=>m.rar==='MR').length!==7)throw Error('3 UR, 7 MR');
+ {const mr=F.looks.filter(m=>m.rar==='MR');for(let i=1;i<mr.length;i++)if(mr[i].stats.health<=mr[i-1].stats.health)throw Error('MR rise with their number')}
  if(!homePowers().some(([n])=>n==='Soulforge'))throw Error('Power Up row Soulforge');
  soulRoomOpen('up','home');if(!$('#main').innerHTML.includes('sf-room'))throw Error('Soulforge room opens');
  sfTab='morph';for(const r of ['SSR','UR','MR']){sfRar=r;sfSel='';showSoulRoom();}if(!$('#main').innerHTML.includes('Celestial Orrery'))throw Error('MR tab');

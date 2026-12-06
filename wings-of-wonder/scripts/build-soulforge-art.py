@@ -15,7 +15,7 @@ SRC, OUT, FORGE = ROOT/'scripts/art-source/soulforge', ROOT/'src/assets/generate
 src = (ROOT/'scripts/build-wingroom-art.py').read_text().split('for name, im in zip')[0]   # reuse columns() only
 ns = {'__file__': str(ROOT/'scripts/build-wingroom-art.py')}; exec(src, ns); columns = ns['columns']
 def trim(im): return im.crop(im.getchannel('A').point(lambda v: 255 if v > 16 else 0).getbbox())
-ITEM = {'key': 'sfKey', 'tome': 'sfTome', 'scepter': 'sfScepter', 'lantern': 'sfLantern', 'orrery': 'sfOrrery', 'twinblade': 'sfTwinblade', 'runewheel': 'sfRunewheel', 'harp': 'sfHarp', 'talon': 'sfTalon', 'helm': 'sfHelm', 'scales': 'sfScales'}
+ITEM = {'key': 'sfKey', 'tome': 'sfTome', 'scepter': 'sfScepter', 'lantern': 'sfLantern', 'orrery': 'sfOrrery', 'twinblade': 'sfTwinblade', 'runewheel': 'sfRunewheel', 'harp': 'sfHarp', 'talon': 'sfTalon', 'helm': 'sfHelm', 'scales': 'sfScales', 'scythe': 'sfScythe'}
 for k in ['dawn', *ITEM]:
     im = trim(Image.open(SRC/f'{k}.webp').convert('RGBA'))
     im.save(OUT/f'soulforge-{k}.webp', quality=95, method=6); print('soulforge-' + k, im.size)
