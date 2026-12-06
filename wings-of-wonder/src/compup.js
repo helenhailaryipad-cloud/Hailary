@@ -33,6 +33,13 @@ const CompUp = {
       { id: 'capeRime', name: 'Rimefrost Mantlet', give: { elementalAttack: 3 }, limit: (lv, t) => 2 * lv, why: 'level' },
       { id: 'capeTide', name: 'Tidewhisper Mantlet', give: { elementalDefense: 3 }, limit: (lv, t) => 2 * lv, why: 'level' },
       { id: 'capeSeer', name: "Seer's Mantlet", give: { elementalAttack: 6, elementalDefense: 6 }, pct: 2, limit: (lv, t) => 2 * t, why: 'tier' }
+    ],
+    // Footprint (user photos of the reference's Footprint page 2026-12-06: Sea Beast Clawmark ELEM. ATK +120 and Sand Beast
+    // Clawmark ELEM. DEF +120 "In use 200/200", Holy Beast Clawmark ELEM. ATK / DEF +240 and Trail Stats +2%). Ours at 1/40.
+    footprint: [
+      { id: 'clawTide', name: 'Tidefang Clawmark', give: { elementalAttack: 3 }, limit: (lv, t) => 2 * lv, why: 'level' },
+      { id: 'clawDune', name: 'Dunefang Clawmark', give: { elementalDefense: 3 }, limit: (lv, t) => 2 * lv, why: 'level' },
+      { id: 'clawSun', name: 'Sunfang Clawmark', give: { elementalAttack: 6, elementalDefense: 6 }, pct: 2, limit: (lv, t) => 2 * t, why: 'tier' }
     ]
   },
   charmsOf(key) { return this.charmsBy[key] || this.charms; },
@@ -62,7 +69,10 @@ const CompUp = {
   // MR (user photo of the reference's MR cloak "Dreams Come True": ATK +3,600, HP +36K, ELEM. ATK / DEF +1,800, Cloak Stats
   // +15% a star): a copy item instead of gold (useSkinItem).
   rarsBy: { back: { SR: { atk: 8, hp: 150, pen: 3, def: 3, pct: 0 }, SSR: { atk: 20, hp: 400, pen: 8, def: 8, pct: 0 }, MR: { atk: 212, hp: 4250, pen: 88, def: 88, pct: 0 } },
-    cloak: { SR: { atk: 18, hp: 183, ea: 9, ed: 9, pct: 5 }, SSR: { atk: 62, hp: 250, ea: 25, ed: 12, pct: 10 }, MR: { atk: 90, hp: 900, ea: 45, ed: 45, pct: 15 } } },
+    cloak: { SR: { atk: 18, hp: 183, ea: 9, ed: 9, pct: 5 }, SSR: { atk: 62, hp: 250, ea: 25, ed: 12, pct: 10 }, MR: { atk: 90, hp: 900, ea: 45, ed: 45, pct: 15 } },
+    // Footprint morphing (user photo of the reference's SSR Frost Trace: HP +8,000, ARP +400, Accuracy / Dodge +600 a star, no
+    // ATK and no Trail Stats %). HP / ARP at 1/40; Accuracy and Dodge are percents here, so small. SR half of SSR.
+    footprint: { SR: { hp: 100, pen: 5, acc: .05, dod: .05, pct: 0 }, SSR: { hp: 200, pen: 10, acc: .1, dod: .1, pct: 0 } } },
   rarsOf(key) { return this.rarsBy[key] || this.rars; },
   // ---- Back Accessory (user photos of the reference's Back Accessory page: every look has its OWN tier, T147 Dino Backpack,
   // raised with three essences Basic / Fine / Advanced = 200 / 1,000 / 3,000 Blessing Points; a tier adds ATK +11, HP +219,
@@ -243,9 +253,10 @@ const CompUp = {
   stars(s, key, id) { return 1 + (s.compup?.st?.[key + ':' + id] || 0); },
   morphStats(rar, stars, key) {
     const r = this.rarsOf(key)[rar]; if (!stars || !r) return {};
-    const o = { attack: r.atk * stars, health: r.hp * stars };
+    const o = {}; if (r.atk) o.attack = r.atk * stars; o.health = r.hp * stars;
     if (r.pen) o.penetration = r.pen * stars; if (r.def) o.defense = r.def * stars;
     if (r.ea) o.elementalAttack = r.ea * stars; if (r.ed) o.elementalDefense = r.ed * stars;
+    if (r.acc) o.accuracy = +(r.acc * stars).toFixed(2); if (r.dod) o.dodge = +(r.dod * stars).toFixed(2);
     if (r.pct) o.pct = r.pct * stars; return o;
   },
   // MR looks: the first copy item activates the look ("key:id" in s.companionSkins), every further one lights a star.

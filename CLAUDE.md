@@ -1438,6 +1438,18 @@ Morphing). Level / tier stay in `S.companions[key]`, caps raised to `COMP_LV_MAX
   90 / 900 / 45 / 45 / 15%): bag item `cloakDream` activates then stars it (`CompUp.useSkinItem`, `cuSkinItem`); SVIP 6 pack +1,
   SVIP Shop `ps9` 1,288 prisms (1 a week, SVIP 6). Art: paintings `companions/cloak-<id>.webp` + `icons/cloak-<id>.webp` (image
   model) -> `comp-cloak-<id>`, `comp-icon-cloak-<id>` (`behind_layer` for just those ids); `forge-cloakDream`. Morphing tabs SR / SSR / UR / MR.
+- Footprint page (2026-12-06, 12 user photos of the reference's Footprint Upgrade / Morphing; "these traces usually drop in the
+  gacha Priceless Treasures"): own three feeds `charmsBy.footprint` = Tidefang Clawmark ELEM. ATK +3, Dunefang Clawmark ELEM. DEF
+  +3 (2 a level), Sunfang Clawmark ELEM. ATK / DEF +6 + Footprint Stats +2% (2 a tier) (bag items `clawTide/clawDune/clawSun`,
+  icons `forge-<id>`, the Starstep dungeon pays them). Morphing `rarsBy.footprint` (no ATK, like the reference's Frost Trace): SR
+  HP 100, ARP 5, Accuracy / Dodge .05 a star; SSR (Snowflake Steps, Spark Steps, Moon Glow for 1,800 gold) twice that;
+  `morphStats` takes `acc` / `dod`. Seven UR trails, Star Rites only (`skinsBy` kind 'footprint': Starfall Cometfall / Stormstride,
+  Moonwell Lullaby / Aurora, Bloom Verdant Whirl / Papillon, Dragon Hoard Cinderplume; `skinStats['footprint-ur']` HP 4,800, ARP
+  240, Accuracy .6, Dodge .4, ATK% / HP Bonus 3 a star): skin band AND the altar's Rare selection row (`tiers.rare` item ['foot']
+  = the rite's trail with the fewest copies, limit 2 an event). Art (image model) `art-source/steps-ur/<id>.webp` ->
+  `comp-step-<id>` (whole trail, cards) + `-mark` (lower-left mark, faded edges, home track) by `scripts/build-step-ur.py`.
+  The room's footprint stage hangs the track on the figure (`.cu-stepfig`), so it stays at her feet. Fixed: item cards'
+  "Companion" button always opened the Elf (`companionKeyNext`).
 - Back Accessory page (2026-12-06, 8 user photos of the reference's Back Accessory: own tier per look, Basic / Fine / Advanced
   essences, Exquisite / Ancestral tabs, MR Pharaoh's Afterglow, a Special Skill per look): modes Tier-up / Morphing / Equip
   (`companionModes`). Every owned back look has its OWN tier T0-200 (`CompUp.back`, `backUp`: essences `matBack` 20 /

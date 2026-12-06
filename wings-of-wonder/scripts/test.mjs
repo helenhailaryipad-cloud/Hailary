@@ -606,7 +606,7 @@ for(const m of vm.runInContext('mounts.slice(1).map(m=>m.id)',context))for(const
 vm.runInContext(`{
  S=defaults();S.gold=2000;const G=WonderGear,count=Object.fromEntries(Object.entries(G.companionSkins).map(([k,l])=>[k,l.length]));
 if(count.elf!==34||G.useCompanionSkin(S,'elf','hoardgold')||S.gold!==2000)throw Error('Star Rites elf sold');
- if(count.elf!==34||count.cloak!==25||count.back!==12||count.footprint!==10||count.tail!==10)throw Error('Companion catalog');
+ if(count.elf!==34||count.cloak!==25||count.back!==12||count.footprint!==17||count.tail!==10)throw Error('Companion catalog');
  if(wardrobeExtrasTag()!=='')throw Error('Fresh save wears an accessory');
  if(!G.useCompanionSkin(S,'cloak','moonveil')||S.gold!==2000)throw Error('First appearance is free');
  if(!G.useCompanionSkin(S,'cloak','royal')||S.gold!==1400||!G.useCompanionSkin(S,'cloak','royal')||S.gold!==1400)throw Error('Appearance bought once');
@@ -2192,6 +2192,17 @@ vm.runInContext(`{const s=defaults();s.bag={...s.bag,cloakDream:2};const mr=Wond
  s.rites={...(s.rites||{}),sk:{moonhalo:3}};s.companionSkins=[...(s.companionSkins||[]),'cloak:moonhalo'];
  if(CompUp.ritePct(s,'cloak')!==30||!WonderGear.ownsCompanionSkin(s,'cloak','moonhalo'))throw Error('UR cloak tiers give Cloak Stats');
  if(!valid(s))throw Error('save invalid with UR / MR cloaks')}`,context);console.log('PASS UR and MR cloaks');
+vm.runInContext(`{const s=defaults();s.companions={...(s.companions||{}),footprint:{...WonderGear.companionState(s,'footprint'),level:20,tier:2}};s.bag={...s.bag,clawTide:5,clawSun:5};
+ if(CompUp.charmsOf('footprint')[0].id!=='clawTide'||CompUp.useCharm(s,'footprint',2,9)!==4)throw Error('footprint tier feed: 2 a tier');
+ if(CompUp.rarOf(WonderGear.companionSkins.footprint.find(x=>x.id==='snow'))!=='SSR'||CompUp.morphStats('SSR',1,'footprint').attack)throw Error('SSR footprint, no ATK');
+ if(WonderGear.useCompanionSkin(s,'footprint','comet'))throw Error('UR footprint is not sold');
+ const k=Rites.skinOf('comet');if(!k||k.kind!=='footprint'||Rites.skinRite('comet').id!=='star')throw Error('comet in Starfall');
+ const v=Rites.state(s,Date.now());const rite=Rites.rite(v.ev.period);const fi=Rites.tiers.find(t=>t.id==='rare').items.findIndex(x=>x[0]==='foot');
+ const pr=Rites.tierPrize(s,'rare',fi,()=>0);if(Rites.skinsOf(rite).some(x=>x.kind==='footprint')&&(pr.kind!=='skin'||Rites.skinOf(pr.id).kind!=='footprint'))throw Error('Rare row gives the rite footprint');
+ v.ev.pulls=240;const r=Rites.tierTake(s,'rare',fi,()=>0);if(!r||!(s.companionSkins||[]).includes('footprint:'+r.id)||!WonderGear.ownsCompanionSkin(s,'footprint',r.id))throw Error('footprint owned after the pick');
+ if(!(Rites.bonus(s).healthPercent>=3))throw Error('UR footprint stats');
+ const p=CompUp.dungeonPay(s,'footprint',0,1,()=>.99);if(!p.items.clawTide)throw Error('footprint dungeon pays clawmarks');
+ if(!valid(s))throw Error('save invalid with footprints')}`,context);console.log('PASS Footprint feeds, morphing and UR traces');
 vm.runInContext(`{const s=defaults();s.bag={...s.bag,matBack:1,backEssFine:1};
  const sk=WonderGear.companionSkins.back.find(x=>x.id==='satchel')||WonderGear.companionSkins.back[0];if(!WonderGear.ownsCompanionSkin(s,'back',sk.id))throw Error('free back look owned');
  const r=CompUp.rarOf(sk),need=CompUp.backNeed(r,0);if(CompUp.backUp(s,sk)!==1||WonderGear.bagCount(s,'backEssFine')!==1)throw Error('back tier-up spends Basic first');
