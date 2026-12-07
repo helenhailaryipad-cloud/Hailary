@@ -5,7 +5,7 @@ const BOSS_STANDOFF = 265;
 const BOSS_LANE = {right:520, top:358, bottom:390};
 // Reina's deployed pets (the three Primary Pets) come into every hall with her. They trail behind her and, once the
 // enemy is engaged, each sends a bolt every 2.4 s for 35% of its own ATK. This is on top of the ATK they lend Reina.
-const PET_SPOTS=[[-66,12],[-120,-24],[-140,40]],PET_HIT=.35,PET_PACE=2.4;
+const PET_SPOTS=[[-74,-22],[-160,0],[-100,66]],PET_HIT=.35,PET_PACE=2.4;
 function petArtId(id){return Number(id.slice(1))>3?'familiar-'+id.slice(1):id}
 // Pet animation (user: "animate the three pets beside her"): sheets `pet-anim-<art>` from scripts/build-pet-anim.py hold
 // three cells (painting, breath, attack); the pet's picture square sits at PET_ANIM_PAD..+PET_ANIM_SQ of a cell, so a
@@ -49,13 +49,22 @@ function crawlPets(g){
  const a=g.crawl;if(a.pets)return a.pets;
  // `slot` is the pet's Primary Pet slot (its talents and gear live there); `i` is its place in the line behind Reina.
  const team=typeof WonderGear==='undefined'||typeof S==='undefined'?[]:WonderGear.petTeam(S).slice(0,3).map((id,slot)=>({id,slot})).filter(x=>x.id);
- a.pets=team.map(({id,slot},i)=>({id,slot,i,x:a.hero.x+PET_SPOTS[i][0],y:a.hero.y+PET_SPOTS[i][1],cd:1.2+i*.8,kick:0,count:0,fired:false}));a.petShots=[];
+ a.pets=team.map(({id,slot},i)=>({id,slot,i,x:petSpot(a.hero,i)[0],y:petSpot(a.hero,i)[1],cd:1.2+i*.8,kick:0,count:0,fired:false}));a.petShots=[];
  return a.pets;
+}
+// The three pets keep their spacing as a group (user: they stood in a clump and hid each other): near the floor's edges the
+// whole group slides (y) or narrows (x) instead of each pet being clamped onto the same line.
+const PET_FLOOR=[232,378],PET_LEFT=34;
+function petSpot(h,i,shift=0){
+ const ys=PET_SPOTS.map(o=>o[1]),lo=h.y+Math.min(...ys),hi=h.y+Math.max(...ys);
+ const dy=hi>PET_FLOOR[1]?PET_FLOOR[1]-hi:lo<PET_FLOOR[0]?PET_FLOOR[0]-lo:0;
+ const far=-Math.min(...PET_SPOTS.map(o=>o[0])),room=h.x+shift-PET_LEFT,sx=room<far?Math.max(.4,room/far):1;
+ return [Math.max(PET_LEFT,h.x+shift+PET_SPOTS[i][0]*sx),h.y+PET_SPOTS[i][1]+dy];
 }
 function movePets(g,dt){
  const a=g.crawl,h=a.hero,shift=g.ally?-44:0;
  for(const p of crawlPets(g)){
-  const tx=Math.max(34,h.x+PET_SPOTS[p.i][0]+shift),ty=Math.max(238,Math.min(412,h.y+PET_SPOTS[p.i][1])),k=Math.min(1,dt*(4.4-p.i*.7));
+  const [tx,ty]=petSpot(h,p.i,shift),k=Math.min(1,dt*(4.4-p.i*.7));
   p.moving=Math.hypot(tx-p.x,ty-p.y)>4;p.x+=(tx-p.x)*k;p.y+=(ty-p.y)*k;p.kick=Math.max(0,p.kick-dt);
  }
  for(const shot of a.petShots)shot.life-=dt;a.petShots=a.petShots.filter(shot=>shot.life>0);
@@ -133,7 +142,7 @@ function drawCrawlPet(c,g,p){
  drawPetAnim(c,p.id,p.x+lunge,p.y+7-hop,76,76,(g.clock||0)+p.i*.37,ks.atk);c.restore();
 }
 function setupCrawl(g){g.crawl={hero:{x:118,y:330,tx:285,ty:310},enemy:{x:520,y:300},engaged:false,exitReady:false,shots:[],danger:null,roomTime:0};}
-function crawlRoom(g){const a=g.crawl;a.hero={x:118,y:330,tx:285,ty:310};a.enemy={x:520,y:g.stage===2?BOSS_LANE.top:300};a.engaged=false;a.engagedAt=null;a.exitReady=false;a.shots=[];a.danger=null;a.roomTime=0;g.transition=0;if(a.pets){for(const p of a.pets){p.x=a.hero.x+PET_SPOTS[p.i][0];p.y=a.hero.y+PET_SPOTS[p.i][1];p.cd=1.2+p.i*.8;p.kick=0;p.fired=false}a.petShots=[]}}
+function crawlRoom(g){const a=g.crawl;a.hero={x:118,y:330,tx:285,ty:310};a.enemy={x:520,y:g.stage===2?BOSS_LANE.top:300};a.engaged=false;a.engagedAt=null;a.exitReady=false;a.shots=[];a.danger=null;a.roomTime=0;g.transition=0;if(a.pets){for(const p of a.pets){[p.x,p.y]=petSpot(a.hero,p.i);p.cd=1.2+p.i*.8;p.kick=0;p.fired=false}a.petShots=[]}}
 function moveRanger(x,y){const g=game;if(!g?.crawl||g.ended||gamePaused||!Number.isFinite(x)||!Number.isFinite(y))return;g.crawl.hero.tx=Math.max(84,Math.min(640,x));g.crawl.hero.ty=Math.max(235,Math.min(406,y));}
 function beginCrawlDodge(g){
  const {hero,enemy,danger}=g.crawl;

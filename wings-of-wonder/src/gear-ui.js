@@ -2189,6 +2189,7 @@ function cloudHall(index,current){
 // next defender, and a small pill on other screens shows the fight and brings her back to it. The canvas only draws.
 const CLOUD_FIGHT={Guard:45,Elite:60,Boss:75},CLOUD_BURST={sec:4,cd:8},CLOUD_LOOT_MS=2400;
 let cloudBattle=null,cloudBattleTimer=0,cloudViewGen=0;
+const CLOUD_PET_SPOTS=[[236,384],[54,396],[318,338]];
 function cloudFightStart(index,slot,delay=0){
  const role=cloudPortalSlots[slot][0],limit=cloudEnemyHealth[role],left=Math.max(.05,1-cloudDamage(index,slot)/limit);
  cloudBattle={index,slot,role,hp0:left,start:Date.now()+delay,dur:CLOUD_FIGHT[role]*left*1000,burstAt:0,done:false};
@@ -2275,16 +2276,19 @@ function cloudBattleView(){
    for(const p of pets){p.kick=Math.max(0,p.kick-dt*2);if(!c.done&&t>=p.next){bolts.push({at:t,from:p.i});p.kick=1;p.next=t+2.4}}
    if(!c.done&&t>=nextOrb){orb=t;nextOrb=t+3.2}
   }
+  // Pets stand clear of Reina and of each other (user: they hid one another); the one further back is drawn behind her.
+  const cloudPetDraw=p=>{const [x,y]=CLOUD_PET_SPOTS[p.i],hop=Math.sin(t*3+p.i)*3+petKickShape(1-p.kick).lunge*6;ctx.save();ctx.globalAlpha=riding?.35:1;if(typeof drawPetEvoGlow==='function')drawPetEvoGlow(ctx,p.id,x,y,72,t+p.i*.9);drawPetAnim(ctx,p.id,x,y-hop,72,72,t+p.i*.37,petKickShape(1-p.kick).atk);ctx.restore()};
+  if(!riding)pets.filter(p=>CLOUD_PET_SPOTS[p.i][1]<368).forEach(cloudPetDraw);
   // Figures stand out from the painted hall (user: "Reina and the boss blend into the background"): a white rim and richer colour.
   if(!riding){ctx.save();ctx.shadowColor='#ffffffe6';ctx.shadowBlur=9;ctx.filter='saturate(1.18) contrast(1.06)';drawReina(ctx,actor,140,368,155,220);ctx.restore()}const bowAt=reinaBowPoint(140,368,155,220);
-  if(!riding)pets.forEach(p=>{const x=[70,205,110][p.i],y=[392,396,330][p.i],hop=Math.sin(t*3+p.i)*3+petKickShape(1-p.kick).lunge*6;ctx.save();ctx.globalAlpha=riding?.35:1;if(typeof drawPetEvoGlow==='function')drawPetEvoGlow(ctx,p.id,x,y,72,t+p.i*.9);drawPetAnim(ctx,p.id,x,y-hop,72,72,t+p.i*.37,petKickShape(1-p.kick).atk);ctx.restore()});
+  if(!riding)pets.filter(p=>CLOUD_PET_SPOTS[p.i][1]>=368).forEach(cloudPetDraw);
   if(!c.done||wall-c.doneAt<600){ctx.save();ctx.filter='saturate(1.2) contrast(1.08)';if(role==='Boss'){ctx.shadowColor='#ffd361';ctx.shadowBlur=14}else{ctx.shadowColor='#ffffffe6';ctx.shadowBlur=10}if(t-hurt<.12)ctx.filter='brightness(1.8)';ctx.globalAlpha=foeA;drawCloudFoe(ctx,art,486,369,200,245,t,nextOrb,orb,hurt);ctx.restore()}
   for(let i=shots.length-1;i>=0;i--){const k=(t-shots[i].at)/.3;if(k>=1){const n=dmg(shots[i].big);nums.push({at:t,n,big:shots[i].big,x:470+Math.random()*40,y:200});addImpact(g,480,232,shots[i].big?'#ffe27a':'#fff0c0');hurt=t;shots.splice(i,1)}else{const ax=bowAt[0]+(470-bowAt[0])*k,ay=bowAt[1]+(236-bowAt[1])*k,col=registeredShootBitmap()?.color||'#ffe27a',len=Math.min(ax-bowAt[0],shots[i].big?150:95);
    // a glowing trail behind each arrow, in the bow's colour (the Celestial Arrow's is longer and wider)
    ctx.save();ctx.globalCompositeOperation='lighter';const tr=ctx.createLinearGradient(ax-len,ay,ax,ay);tr.addColorStop(0,'#0000');tr.addColorStop(1,col);ctx.strokeStyle=tr;ctx.lineCap='round';
    ctx.lineWidth=shots[i].big?10:5;ctx.globalAlpha=.55;ctx.beginPath();ctx.moveTo(ax-len,ay+(bowAt[1]-236)*len/(470-bowAt[0])*0);ctx.lineTo(ax-8,ay);ctx.stroke();ctx.lineWidth=shots[i].big?3:1.6;ctx.globalAlpha=.9;ctx.strokeStyle='#ffffffcc';ctx.beginPath();ctx.moveTo(ax-len*.6,ay);ctx.lineTo(ax-8,ay);ctx.stroke();ctx.restore();
    drawGoldenArrow(ctx,ax,ay,shots[i].big?80:54,.02)}}
-  for(let i=bolts.length-1;i>=0;i--){const k=(t-bolts[i].at)/.45,sx=[90,225,130][bolts[i].from],sy=[350,354,290][bolts[i].from];if(k>=1){nums.push({at:t,n:Math.round(dmg(false)*.35),x:460+Math.random()*50,y:250,pet:true});addImpact(g,478,250,'#9ff0ff','fire');bolts.splice(i,1)}else{const x=sx+(470-sx)*k,y=sy+(250-sy)*k-40*Math.sin(Math.PI*k);softLight(ctx,x,y,12,'150,230,255',.9)}}
+  for(let i=bolts.length-1;i>=0;i--){const k=(t-bolts[i].at)/.45,sx=CLOUD_PET_SPOTS[bolts[i].from][0]+20,sy=CLOUD_PET_SPOTS[bolts[i].from][1]-42;if(k>=1){nums.push({at:t,n:Math.round(dmg(false)*.35),x:460+Math.random()*50,y:250,pet:true});addImpact(g,478,250,'#9ff0ff','fire');bolts.splice(i,1)}else{const x=sx+(470-sx)*k,y=sy+(250-sy)*k-40*Math.sin(Math.PI*k);softLight(ctx,x,y,12,'150,230,255',.9)}}
   if(orb!==null){const k=(t-orb)/.8;if(k>=1){orb=null;nums.push({at:t,n:'−'+Math.round(dmg(false)*.2),x:120,y:170,foe:true});addImpact(g,150,240,'#d08aff')}else{const x=458-314*k,y=226+28*k-26*Math.sin(Math.PI*k);ctx.save();ctx.fillStyle='#ffdbff';ctx.shadowColor='#b65fff';ctx.shadowBlur=14;ctx.beginPath();ctx.arc(x,y,8,0,2*Math.PI);ctx.fill();ctx.restore()}}
   paintImpacts(ctx,g);
   for(let i=nums.length-1;i>=0;i--){const n=nums[i],a=(t-n.at)/.9;if(a>=1){nums.splice(i,1);continue}ctx.save();ctx.globalAlpha=1-a;ctx.font=`900 ${n.big?30:n.pet?16:20}px Georgia`;ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle=n.foe?'#5a1040':'#3a1a00';ctx.fillStyle=n.foe?'#ffb0e0':n.pet?'#bff4ff':n.big?'#ffe27a':'#fff4d0';const txt=typeof n.n==='number'?fmt(n.n):n.n;ctx.strokeText(txt,n.x,n.y-40*a);ctx.fillText(txt,n.x,n.y-40*a);ctx.restore()}

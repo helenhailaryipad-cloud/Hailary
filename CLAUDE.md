@@ -1553,6 +1553,10 @@ of d0-d3 say what the paintings show (Grove Dragonling, Ember Drake, Moon Dragon
   the idle painting, so both showed. Home SVG: idle and attack layers swap with complementary opacity in `PET_SWAP_S` .06 s
   (attack 0.80-0.92 of the 8.4 s cycle); canvas `drawPetAnim`: alphas complementary and only between a = .35 and .65,
   `petKickShape` fades .12 each way. Checked frame by frame (140 ms) on the home screen.
+- Pets apart in fights (2026-12-07, user: "everything per plan"; they stood in a clump and hid each other): crawl halls
+  `PET_SPOTS` [-74,-22] [-160,0] [-100,66], `petSpot(h,i)` keeps the spacing as a group (slides in y inside `PET_FLOOR`
+  232-378, narrows in x near the left wall `PET_LEFT`); Cloud War fight `CLOUD_PET_SPOTS` (gear-ui.js) right-front,
+  left, back (the back one drawn behind Reina), bolts start from those spots.
 - Pet Gear and Pet Talent (user sent 15 reference photos, no text; original names, icons and numbers, similar
   mechanics). Formation sub-tabs are now Pet Feeding / Pet Gear / Pet Talent (`petModes`; Star-up stays in Gallery,
   the badge forge in the Badge tab). Both systems belong to the Primary Pet SLOT (0-2), stay when the pet is replaced,
