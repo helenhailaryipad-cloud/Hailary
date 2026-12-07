@@ -17879,3 +17879,21 @@ html body #stage #main .rx-room .sd-go::before{display:none!important}
 @media (prefers-reduced-motion:reduce){html body #stage #main .rx-room .rx-ring,#stage .city-hero>img.rx-home{animation:none}}
 /* seven rooms in the switch */
 html body #stage #main .wg-rooms button{font-size:min(2.4cqw,1.7cqh)!important;padding-left:.2em!important;padding-right:.2em!important}
+/* Aegis third look (2026-12-07): stats gained float up beside the shield, power gained over the CP line; Breakthrough window */
+html body #stage #main .ag-room .wg-stage{position:relative}
+html body #stage #main .ag-room .ag-gain{position:absolute;left:4%;top:42%;z-index:4;pointer-events:none;font:800 min(3.4cqw,2.3cqh) Arial;color:#2f9a3a;text-shadow:0 0 3px #fff,0 0 6px #fff;animation:ag-gain 2.6s ease-out forwards}
+html body #stage #main .ag-room .ag-gain p{margin:0 0 .15em}
+html body #stage #main .ag-room .ag-gainp{position:absolute;left:50%;top:24%;transform:translateX(-50%);z-index:4;pointer-events:none;font:900 min(6cqw,4cqh) Arial;color:#2f9a3a;text-shadow:0 0 4px #fff,0 0 10px #fff;animation:ag-gain 2.6s ease-out forwards}
+@keyframes ag-gain{0%{opacity:0;translate:0 12px}12%{opacity:1;translate:0 0}75%{opacity:1}100%{opacity:0;translate:0 -18px}}
+@media (prefers-reduced-motion:reduce){html body #stage #main .ag-room :is(.ag-gain,.ag-gainp){animation:none;opacity:0}}
+#modal .ag-brpop .wg-stars{justify-content:center;font-size:1.5em}
+#modal .ag-brpop .ag-brt{text-align:center;font-weight:800;color:#8a5a20;margin:.4em 0 .2em}
+#modal .ag-brpop .ag-brlist{list-style:none;margin:0 0 .6em;padding:0}
+#modal .ag-brpop .ag-brlist li{display:grid;grid-template-columns:1fr auto 5.5em;gap:.6em;padding:.35em .7em;border-radius:8px;color:#3a4a6a}
+#modal .ag-brpop .ag-brlist li:nth-child(odd){background:#f3efe2}
+#modal .ag-brpop .ag-brlist em{font-style:normal;font-weight:800;color:#2f9a3a}
+html body #stage #main .ag-room .ag-gobreak{font-size:min(2.6cqw,1.8cqh)!important;line-height:1.05}
+html body #stage #main .ag-room .ag-gain p{color:#23912f!important;font:800 min(3.4cqw,2.3cqh) Arial!important;text-shadow:0 0 3px #fff,0 0 6px #fff,0 0 10px #fff}
+#modal .ag-brpop .ag-brlist li,#modal .ag-brpop .ag-brlist li span,#modal .ag-brpop .ag-brlist li b{color:#3a4a6a!important;font:700 1.05em Arial,sans-serif!important;opacity:1!important}
+#modal .ag-brpop .ag-brlist li em{color:#23912f!important;font:800 1.05em Arial,sans-serif!important;opacity:1!important}
+#modal .ag-brpop{min-width:min(78vw,360px)}
