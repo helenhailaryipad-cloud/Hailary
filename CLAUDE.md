@@ -3411,3 +3411,20 @@ row "Mind", bag item cards. Own names, art and numbers (flat ~1/40, percents as 
 - Optional save `S.mind {bag[], eq[9], en[9], tp[9], uid, day, b{}}` (`Mind.valid`). Art (image model)
   `art-source/mind/{bg,pieces,items}.webp` -> `mind-bg`, atlas `mind-pieces` 3 x 3 of 320, `forge-mind*` by
   `scripts/build-mind-art.py`; chat preview: STORE. Not built: the reference's other new-at-50-levels systems.
+
+## Rank Advance (2026-12-07)
+User photos of the reference's class advancement (R15 / R16: three phases, conditions, ten marks, Trial boss, title + outfit
+rewards, "Next turn" drop bonuses, Stats pop-up, home bar "Advance to R16"). `src/advance.js` (rules `Advance`, UI below
+`ADVANCE_UI`, CSS "Rank Advance" `.av-*`), screen `advance`; home bar `advanceHome()` (`.city-adv`, slim strip between Quest
+Board and the chat, red dot `advDue`), drawer "Advance", Power Up row "Rank Advance", the Ascent Sigil's bag card. Own names,
+art and numbers. Placeholders.
+- 20 ranks, hero level `levels` 20 ... 850 (R16), 900 (R17) ... 1300 (R20). Phase 1: four rows activated by hand once reached
+  (Level, lead Primary Pet level 5r, a guardian of tier floor(level / 50) beaten (`S.adventure.clears`), power `cpNeed`);
+  Phase 2: ten marks (`markCost`: Ascent Sigils `advSigil` + gold; Quick Activate); Phase 3: Trial (`trial`: win when power >=
+  `bossCp`, else best % kept). Rank up = rewards (`reward`: Winged Chests, sigils, Ascension Shards) + the rank title.
+- Stats (`bonus` in `stats()`): r rank units + marks (`markShare`) + the HIGHEST rank's title (4r units; lower titles do not
+  add). "Next rank" column: each rank +5% guardian drop chance of set stones / Duskmoth + Polar Plume copies / Duskwing Key +
+  Verdant Psalm (`drops`, `dropMul` in `bossLoot`). Sigils: guardians 35% (`bossRare`).
+- Optional save `S.advance {r, c, m, best}` (`Advance.valid`). Art (image model): `art-source/advance/{bg,sigil,title-r1..20}`
+  -> `advance-bg`, `advance-titles` (4 x 5 of 720 x 432 painted rank wordmarks), `forge-advSigil` by
+  `scripts/build-advance-art.py`; chat preview: STORE. Not built: the reference's outfit reward per rank.

@@ -56,7 +56,7 @@ vm.runInContext(fs.readFileSync('src/petaura.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/radiance.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/rankrush.js','utf8'),context);vm.runInContext(fs.readFileSync('src/hunthall.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/relics.js','utf8'),context);
-vm.runInContext(fs.readFileSync('src/mind.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/mind.js','utf8'),context);vm.runInContext(fs.readFileSync('src/advance.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/titans.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/grace.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/apparel.js','utf8'),context);
@@ -2495,3 +2495,13 @@ if(!Mind.valid(s.mind)||!valid(s))throw Error('save validates');const bad=JSON.p
 if(G.stats(s).attack<=a0)throw Error('attack rose');
 S=s;mindOpen('home');showMind();if(!$('#main').innerHTML.includes('mi-slot'))throw Error('room');for(const t of ['enh','tmp','adv','syn','bag']){mindTab=t;showMind()}
 mindSetsPop();if(!$('#modalBody').innerHTML.includes('Dawnmind'))throw Error('sets pop');mindGetPop();if(!$('#modalBody').innerHTML.includes('Acquisition'))throw Error('get pop');mindStatsPop();mindCard(-1,4)}`,context);console.log('PASS Mind: opens at Lv. 900, nine slots, Quick Equip, Dawnmind / Reverie sets, Synthesize 3 -> Red, slot enhance stays, Advance by mind tier, market limits');
+vm.runInContext(`{const s=defaults(),G=WonderGear,A=Advance;s.gold=1e7;s.xp=0;
+const low={lv:1,pet:1,tier:0,power:100},hi={lv:1500,pet:200,tier:40,power:1e12};
+if(A.phase(s)!==1||A.activate(s,0,low)||A.activateAll(s,hi)!==4||A.phase(s)!==2)throw Error('phase 1 rows');
+if(A.markUp(s))throw Error('mark needs sigils');s.bag={advSigil:50};if(A.quick(s)!==10||A.phase(s)!==3||A.markUp(s))throw Error('quick activate ten');
+const lose=A.trial(s,100);if(lose.win||!(lose.pct>=1)||A.rank(s)!==0)throw Error('trial lost keeps rank');
+const win=A.trial(s,1e12);if(!win.win||A.rank(s)!==1||A.phase(s)!==1||A.peek(s).m!==0||G.bagCount(s,'chest3')!==1)throw Error('rank up + rewards');
+const st=G.stats(s),b=A.bonus(s);if(!(b.attack>0)||!A.valid(s.advance)||A.valid({r:21})||A.valid({c:16}))throw Error('bonus / valid');
+if(A.dropMul(s,'wsPolar')!==1.05||A.dropMul(s,'gembox')!==1)throw Error('drop multiplier');
+if(!G.valid||!valid({...defaults(),advance:{r:2,c:3,m:4,best:9}})||valid({...defaults(),advance:{r:'x'}}))throw Error('save validation');
+S=s;showAdvance();if(!$('#main').innerHTML.includes('av-track'))throw Error('room');advStatsPop();advTitleCard(1);if(!advanceHome().includes('Advance to R2'))throw Error('home bar')}`,context);console.log('PASS Rank Advance: three phases, marks with Ascent Sigils, trial, rank title, drop bonus, home bar');
