@@ -40,7 +40,9 @@ ember / snow / feather / star / bubble / crystal / heart; painted particles, ima
 18 particles left and right of the body (never over the face) on the home hero (`heroLiveHtml`, wing box from `bowGlow`),
 the Fashion stage (`fxWingApply`) and the Elite Sale Wings Pack. Home card replaced (2026-12-07, user: "colourful like a newspaper"): Elite Sale is a plain promo icon
 `left-elite` beside Blossom Vow (painted gown + wings, `art-source/ui/left-elite.webp`, `build-hunt-art.py`; time chip
-`eliteLeftLabel()`); `homeElite()` is no longer drawn; promotions run four to a row. Fashion shows "Elite Sale only" / "Star Rites only" instead
+`eliteLeftLabel()`); `homeElite()` is no longer drawn; promotions run four to a row. One look (user: "more uniform"): Blossom Vow's home icon is
+`left-vow` (free object, no round frame; `art-source/ui/left-vow.webp`), both time chips are ivory pills over the picture's top
+like Fishing's, captions at the normal size (CSS "Promotions, one look"). Fashion shows "Elite Sale only" / "Star Rites only" instead
 of a gold price on locked premium wings. Weekly packs stay weekly (user: never hit their limits).
 Step 4b (2026-12-07, user: "everything per plan"): eighth set Celestial Dragon Empress (`supremeSets` id `skydragon`, title
 Azure Dragon Sovereign, fx `spark`): gown `dragonempress` (painted on base-v2, mounted and shooting paintings), wings
