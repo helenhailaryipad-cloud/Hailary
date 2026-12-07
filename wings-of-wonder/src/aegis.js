@@ -35,13 +35,21 @@ const AegisRoom = {
   star(lv) { return lv ? (lv - 1) % 10 + 1 : 0; },
   need(lv) { return 19 + lv; },
   needOld(lv) { return 101 + 9 * (Math.floor(lv / 10) + 1); },   // before 2026-12-07: saves may hold up to this many points
-  perLv: { attack: 2.7, health: 110, penetration: 2.45, defense: 2.45, shieldHealth: 8.75 },
+  // a level gives perLv + perLvStep x level (reference T95-T98 at 1/40: ATK 111 -> 114, HP +4 a level, Shield HP 350 flat;
+  // the sums match its totals: Lv.948 ATK 60,904, HP 2.50M, ARP 51,429, Shield HP 331,800)
+  perLv: { attack: .42, health: 18.65, penetration: .17, defense: .17, shieldHealth: 8.75 },
+  perLvStep: { attack: .0025, health: .1, penetration: .0025, defense: .0025 },
+  lvSum(k, lv) { return (this.perLv[k] || 0) * lv + (this.perLvStep[k] || 0) * lv * (lv + 1) / 2; },
+  // a Breakthrough Stone can be bought where it is needed (reference: 24 stones for 72,000 of the blue currency)
+  breakPearls: 3000,
+  buyBreak(s, n) { n = Math.floor(n); if (!(n >= 1)) return false; const c = n * this.breakPearls; if ((s.pearls || 0) < c) return false; s.pearls -= c;
+    if (globalThis.WonderGear?.bagAdd) globalThis.WonderGear.bagAdd(s, this.breakItem, n); else { s.bag = s.bag || {}; s.bag[this.breakItem] = (s.bag[this.breakItem] || 0) + n; } return true; },
   // Breakthrough every 4 tiers (40 levels), tier / 4 stones, stats per breakthrough
   breakEvery: 40, breakItem: 'agBreak', breakGive: { health: 120, defense: 1.5, elementalDefense: 1.5, shieldHealth: 140 },
   breaks(s, lv = this.level(s)) { const b = this.data(s).bt; return Math.max(Number.isInteger(b) ? b : 0, lv ? Math.floor((lv - 1) / this.breakEvery) : 0); },
   gate(s, lv = this.level(s)) { return lv > 0 && lv < this.maxLv && lv % this.breakEvery === 0 && this.breaks(s, lv) < lv / this.breakEvery; },
   breakNeed(lv) { return lv / this.breakEvery; },
-  breakWhy(s) { const lv = this.level(s); if (!this.gate(s, lv)) return 'No breakthrough needed now.'; const n = this.breakNeed(lv); if (this.have(s, this.breakItem) < n) return 'Need ' + n + ' Barrier Breakthrough Stones: Aegis Bastion and the Ranking Rush.'; return ''; },
+  breakWhy(s) { const lv = this.level(s); if (!this.gate(s, lv)) return 'No breakthrough needed now.'; const n = this.breakNeed(lv); if (this.have(s, this.breakItem) < n) return 'Need ' + n + ' Barrier Breakthrough Stones: Aegis Bastion, the Ranking Rush, or buy them for Moon Pearls.'; return ''; },
   breakthrough(s) { if (this.breakWhy(s)) return false; const lv = this.level(s), v = this.state(s); this.take(s, this.breakItem, this.breakNeed(lv)); v.bt = lv / this.breakEvery; this.settle(v); return true; },
   // spend banked points (after a breakthrough, or points an old save carried under the old cost)
   settle(v) { while (v.lv < this.maxLv && v.pts >= this.need(v.lv) && !this.gate({ aegis: v }, v.lv)) { v.pts -= this.need(v.lv); v.lv++; } if (v.lv >= this.maxLv) v.pts = 0; },
@@ -119,7 +127,7 @@ const AegisRoom = {
   shieldPct(s) { const h = this.souls.find(f => f.shieldPct); return Math.round(this.used(s, h.id) * h.shieldPct * 100) / 100; },
   growth(s, lv = this.level(s)) {
     const out = {}, add = (o, k) => { for (const [key, n] of Object.entries(o)) out[key] = (out[key] || 0) + n * k; };
-    add(this.perLv, lv); for (const f of this.souls) add(f.give, this.used(s, f.id)); add(this.breakGive, this.breaks(s, lv));
+    for (const k of Object.keys(this.perLv)) out[k] = this.lvSum(k, lv); for (const f of this.souls) add(f.give, this.used(s, f.id)); add(this.breakGive, this.breaks(s, lv));
     const m = 1 + this.pct(s) / 100; for (const k of Object.keys(out)) out[k] = Math.round(out[k] * m * (k === 'shieldHealth' ? 1 + this.shieldPct(s) / 100 : 1) * 100) / 100;
     return out;
   },
@@ -244,8 +252,10 @@ function showAegisRoom() {
   $('#main').innerHTML = `<section class="wg-room sf-room ag-room">${top}${stage}${body}
    <div class="wg-tabs"><button class="${agTab === 'up' ? 'on' : ''}" onclick="agTab='up';showAegisRoom()">${denPlain}Upgrade${AegisRoom.level(S) < AegisRoom.maxLv && AegisRoom.have(S, AegisRoom.ess) || AegisRoom.souls.some(f => !AegisRoom.soulWhy(S, f.id)) ? '<i class="wg-dot"></i>' : ''}</button><button class="${agTab === 'morph' ? 'on' : ''}" onclick="agTab='morph';showAegisRoom()">${denPlain}Morphing${AegisRoom.looks.some(x => !AegisRoom.ascWhy(S, x.id)) ? '<i class="wg-dot"></i>' : ''}</button></div>${sfSwitch('aegis')}</section>`;
 }
+// next level's stats without the breakthrough that the gate still asks for (the row shows what one level gives)
+function agNextLv(lv) { const n = AegisRoom.growth(S, lv + 1); if (AegisRoom.gate(S, lv)) { const m = 1 + AegisRoom.pct(S) / 100; for (const [k, x] of Object.entries(AegisRoom.breakGive)) if (n[k] != null) n[k] -= x * m * (k === 'shieldHealth' ? 1 + AegisRoom.shieldPct(S) / 100 : 1); } return n; }
 function agUpPanel(lv, v) {
-  const now = AegisRoom.growth(S, lv), next = lv < AegisRoom.maxLv ? AegisRoom.growth(S, lv + 1) : null, need = AegisRoom.need(lv), pts = v.pts || 0;
+  const now = AegisRoom.growth(S, lv), next = lv < AegisRoom.maxLv ? agNextLv(lv) : null, need = AegisRoom.need(lv), pts = v.pts || 0;
   const skills = AegisRoom.skills.map((k, i) => { const n = AegisRoom.skillLv(lv, k); return `<button class="wg-skb ${n ? '' : 'off'}" onclick="agSkill(${i})" aria-label="${k.name}">${denPlain}${agSkillIcon(i)}<small>Lv.${n || k.at}</small></button>`; }).join('');
   const souls = AegisRoom.souls.map(f => { const due = !AegisRoom.soulWhy(S, f.id); return `<button class="wg-fe" onclick="agSoul('${f.id}')">${denPlain}${bagIcon(f.id)}<small>Lv:${fmt(AegisRoom.used(S, f.id))}</small>${due ? '<i class="wg-dot"></i>' : ''}</button>`; }).join('');
   const rows = Object.keys(AegisRoom.perLv).map(k => `<li><span>${WG_STAT[k] || k}</span><b>${wgVal(k, now[k] || 0)}</b>${next && (next[k] || 0) > (now[k] || 0) ? `<em>▲ ${wgVal(k, (next[k] || 0) - (now[k] || 0))}</em>` : ''}</li>`).join('');
@@ -280,7 +290,7 @@ function agUpgrade() {
 function agGain(g0, p0) {
   const g1 = AegisRoom.growth(S), dp = WonderGear.stats(S).power - p0, st = $('#main .ag-room .wg-stage');
   const lines = ['shieldHealth', 'health', 'defense', 'penetration', 'elementalDefense'].filter(k => (g1[k] || 0) - (g0[k] || 0) >= .5).map(k => `<p>+${WG_STAT[k] || (k === 'elementalDefense' ? 'ELEM. DEF' : k)} ${fmt(Math.round(g1[k] - g0[k]))}</p>`).join('');
-  if (st?.insertAdjacentHTML) st.insertAdjacentHTML('beforeend', `<div class="ag-gain" aria-hidden="true">${lines}</div>${dp > 0 ? `<b class="ag-gainp" aria-hidden="true">+${fmt(dp)}</b>` : ''}`);
+  if (st?.insertAdjacentHTML) st.insertAdjacentHTML('beforeend', `<div class="ag-gain" aria-hidden="true">${lines}</div>${dp > 0 ? `<b class="ag-gainp" aria-hidden="true">+${fmt(dp)}</b><div class="ag-power" aria-hidden="true"><span>Power</span><b>${fmt(Math.round(WonderGear.stats(S).power))}</b></div>` : ''}`);
   if (!st?.insertAdjacentHTML) toast(agTS(AegisRoom.level(S)) + '! Power +' + fmt(Math.max(0, dp)));
 }
 // Breakthrough window (reference: ten gold stars, "Breakthrough Stats" now -> next, Shield Breakthrough Stone n/23)
@@ -290,9 +300,21 @@ function agBreakPop() {
   const rows = Object.entries(AegisRoom.breakGive).map(([k, x]) => `<li><span>${names[k]}</span><b>${fmt(Math.round(x * b))}</b><em>→ ${fmt(Math.round(x * (b + 1)))}</em></li>`).join('');
   popup(`<div class="wg-pop ag-brpop"><div class="ag-bshead"><b>Breakthrough</b></div><div class="wg-stars">${Array.from({ length: 10 }, () => '<i class="on">★</i>').join('')}</div>
    <p class="ag-brt">Breakthrough Stats</p><ul class="ag-brlist">${rows}</ul>
-   <div class="ag-bsup"><button class="wg-ess" onclick="bagOpen('i:${AegisRoom.breakItem}')">${denPlain}${bagIcon(AegisRoom.breakItem)}<b class="${have < n ? 'low' : ''}">${fmt(have)}/${n}</b></button><button class="wg-gold" ${why ? 'disabled' : ''} onclick="agBreak()">${denPlain}Breakthrough</button></div>${why ? `<p class="wg-why">${why}</p>` : ''}</div>`);
+   <div class="ag-bsup"><button class="wg-ess" onclick="agStoneCard(${Math.max(1, n - have)})">${denPlain}${bagIcon(AegisRoom.breakItem)}<b class="${have < n ? 'low' : ''}">${fmt(have)}/${n}</b></button><button class="wg-gold" ${why ? 'disabled' : ''} onclick="agBreak()">${denPlain}Breakthrough</button></div>${why ? `<p class="wg-why">${why}</p>` : ''}</div>`);
   $('#modal').classList.add('bw-pop');
 }
+// stone card with an amount and a Moon Pearl price; Back returns to the Breakthrough window
+let agBuyN = 1;
+function agStoneCard(n) {
+  agBuyN = Math.max(1, Math.min(999, Math.floor(n) || 1)); const it = WonderGear.bagItemById[AegisRoom.breakItem], c = agBuyN * AegisRoom.breakPearls, ok = (S.pearls || 0) >= c;
+  popup(`<div class="wg-pop ag-stone"><div class="ag-sthead">${bagIcon(AegisRoom.breakItem)}<div><b>${it ? it.name : 'Barrier Breakthrough Stone'}</b><small>Item type: Barrier breakthrough material</small><small>In the bag: ${fmt(AegisRoom.have(S, AegisRoom.breakItem))}</small></div></div>
+   <p class="ag-stdesc">Breaks the barrier that holds the Aegis every four tiers, so it can keep rising.</p>
+   <div class="ag-stamt"><span>Amount</span><button onclick="agStoneCard(agBuyN-1)">${denPlain}−</button><b>${agBuyN}</b><button onclick="agStoneCard(agBuyN+1)">${denPlain}+</button></div>
+   <p class="ag-stprice"><span>Price</span><img class="pearl-ico" src="${artPath('ui-pearl')}" alt=""><b class="${ok ? '' : 'low'}">${fmt(c)}</b><small>Moon Pearls: ${fmt(S.pearls || 0)}</small></p>
+   <div class="ag-stbtn"><button class="ag-stback" onclick="agBreakPop()">${denPlain}Back</button><button class="wg-gold" ${ok ? '' : 'disabled'} onclick="agStoneBuy()">${denPlain}Buy</button></div>${ok ? '' : '<p class="wg-why">Not enough Moon Pearls: guardians, Wayfarer tasks and prism packs bring them.</p>'}</div>`);
+  $('#modal').classList.add('bw-pop');
+}
+function agStoneBuy() { if (!AegisRoom.buyBreak(S, agBuyN)) return toast('Not enough Moon Pearls'); save(); toast('+' + agBuyN + ' Barrier Breakthrough Stone' + (agBuyN > 1 ? 's' : '')); agBreakPop(); }
 function agBreak() {
   const p0 = WonderGear.stats(S).power, g0 = AegisRoom.growth(S); if (!AegisRoom.breakthrough(S)) return toast(AegisRoom.breakWhy(S));
   save(); $('#modal').close(); showAegisRoom(); agGain(g0, p0);

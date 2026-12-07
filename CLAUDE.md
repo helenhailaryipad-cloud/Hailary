@@ -2896,6 +2896,13 @@ Wings | Soulforge | Hallowed Bow | Aegis). Shield HP is the real dungeon barrier
   breakthrough the stage floats the stats gained and "+N" power (`agGain`). Aegis Bastion essence 20 / 35 / 55 / 80 a run,
   Rush essence 600 ... 100 (mail items may now hold up to 9,999).
 
+- Fourth look (2026-12-07, 8 photos T95 8-star -> T98 1-star): a level gives `perLv` + `perLvStep` x level (`lvSum`; ATK .42 +
+  .0025 L, HP 18.65 + .1 L, ARP / DEF .17 + .0025 L, Shield HP 8.75 flat = reference / 40; the sums hit its Lv.948 totals ATK
+  60,904, HP 2.50M, ARP 51,429, Shield HP 331,800). The "▲" row at the gate leaves the breakthrough out (`agNextLv`). After a
+  level a "POWER <total>" banner shows under the "+N" (`.ag-power`). The stone tile in the Breakthrough window opens a card with
+  an amount stepper (shortage first) and a Moon Pearl price `breakPearls` 3,000 each (reference 24 = 72,000 blue), `buyBreak`,
+  `agStoneCard`, Back returns to the window.
+
 ## Spirit Dragon room (2026-12-07)
 User sent 15 photos of the reference's Spectral Dragon page: "the last dragon can be obtained in the gacha". `src/dragon.js`
 (rules `DragonRoom`, UI below `DRAGON_UI`, built from the Hallowed Bow room, prefix `sd`, CSS "Spirit Dragon room" `.sd-*`; `.dr-`

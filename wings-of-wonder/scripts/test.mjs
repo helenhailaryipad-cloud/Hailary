@@ -957,6 +957,8 @@ vm.runInContext(`{
   if(F.upgrade(S)<1||F.level(S)!==921)throw Error('Upgrade goes on after the breakthrough');agUpgrade();
   S.aegis={lv:950,pts:0,f:{},ms:{}};if(F.gate(S)||F.breaks(S)!==23)throw Error('Old saves past gates count them');
   if(!F.valid({lv:5,pts:100,f:{},ms:{}}))throw Error('old save points under the old cost stay valid');S.aegis={lv:5,pts:100,f:{},ms:{}};F.state(S);if(F.level(S)<6)throw Error('Old points are spent');
+  {const r=k=>Math.round(F.lvSum(k,948)*40);if(Math.abs(r('attack')-60904)>200||Math.abs(r('health')-2502814)>8000||Math.abs(r('penetration')-51429)>200||r('shieldHealth')!==331800)throw Error('Aegis level sums follow the reference '+[r('attack'),r('health'),r('penetration'),r('shieldHealth')]);
+   const st0=F.have(S,'agBreak');S.pearls=10000;if(!F.buyBreak(S,3)||S.pearls!==1000||F.have(S,'agBreak')!==st0+3||F.buyBreak(S,1))throw Error('Breakthrough stones for Moon Pearls');agStoneCard(2);if(!$('#modalBody').innerHTML.includes('Moon Pearls'))throw Error('stone card');$('#modal').close();}
   S.aegis=JSON.parse(keep);if(!g.bagItemById.agBreak||!F.hall.agBreak)throw Error('Breakthrough stones exist and drop');}
  agSkills();if(!$('#modalBody').innerHTML.includes('Supreme Skills'))throw Error('Shield Skills popup');$('#modal').close();agRush();$('#modal').close();agTab='morph';agRar='UR';agSel='';showAegisRoom();if(!$('#main').innerHTML.includes('Sunlion'))throw Error('UR tab');agRar='MR';agSel='';showAegisRoom();if(!$('#main').innerHTML.includes('Dragonflame'))throw Error('MR tab');agTab='up';agRar='SSR';
 }`,context);
