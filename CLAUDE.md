@@ -3470,9 +3470,19 @@ Lv. 900. Placeholders. Dungeons, shops, events and everything else stay open.
   Material Dungeons open with them (`MatDun.list` open = [L, L+50, L+100, L+150]); Titan summon slots 2 / 3 at Lv. 300 / 500.
 
 ## Level curve (2026-12-07)
-`progression-data.js`: level L -> L+1 costs `need(L)` = 60 + 5L + 0.002L² XP (Lv.1 65, Lv.100 580, Lv.400 2,380, Lv.900 6,180);
-totals Lv.100 ~32k, Lv.400 ~470k, Lv.900 ~2.6M, Lv.1500 ~8M (`xpCap`), about 2 days / 1 month / 5 months / 1.5 years at an
-estimated ~15k XP a day (XP rewards themselves unchanged). API: `level(xp)`, `xpAt(L)`, `need(L)`, `into(xp)` {cur, need} for XP
-bars (`xpPerLevel` 150 is only the old constant). Old saves (flat 150 a level) keep their level and progress inside it:
-`WonderProgress.migrate(s)` in `normalizeAdventure` (every load path), marker `S.xpc = 2` (optional, validated; new saves have
-it). Tests set levels with `WonderProgress.xpAt(L)`, never `N*150`. Placeholders.
+`progression-data.js`: level L -> L+1 costs `need(L)` = 40 + 1.681 L + 0.006926 L² XP (curve 3; user: "at first there was a level push
+to about 300, even a competition who gets there first"): totals Lv.100 ~14.6k, Lv.300 ~149k, Lv.900 ~2.4M, Lv.1500 ~9.7M, about 1 day /
+10 days / 5 months / 1.8 years at ~15k XP a day (XP rewards unchanged). API: `level(xp)`, `xpAt(L)`, `need(L)`, `into(xp)` {cur, need}.
+Older saves keep their level and progress inside it: `WonderProgress.migrate(s)` in `normalizeAdventure`, from the flat 150 a level (no
+`xpc`) or the first curve (`xpc` 2, 60 + 5L + 0.002L²); marker `S.xpc = 3` (optional, validated). Tests set levels with
+`WonderProgress.xpAt(L)`. Placeholders.
+
+## Skyward Sprint: race to Lv. 300 (2026-12-07)
+`src/levelrace.js` (rules `LevelRace`, UI below `LEVELRACE_UI`, CSS "Skyward Sprint" `.lr-*`), screen `levelRace`, home promo "Sky Sprint"
+(`left-race`, in `cityGroups[0]`, drawn only while the race runs or a reward waits; "!" = `LevelRace.due`). A save first seen below
+Lv. 300 races `days` 14 UTC days from that day (new heroes in a free slot do); a save already at 300 never races (`done`). Milestones
+Lv. 30 / 60 / 100 / 150 / 200 / 250 / 300 (`miles`) claimed by hand. 40 simulated racers (`field`, labelled AI, seeded by the start day,
+fast at first like the curve); ranking: finishers at 300 by time, then level, then when it was reached (`better`, `board`). When it ends
+`ranks` pay once: prisms at once, items by mail ("Race Marshal", `levelRaceState`). Optional save `S.lrace {start, top, at, fin, got[],
+paid, done, due?}` (`LevelRace.valid`). Art (image model) `art-source/race/{bg,left-race}.webp` -> `race-bg`, `left-race` by
+`scripts/build-race-art.py`; chat preview: `race-bg` in STORE. Placeholders.
