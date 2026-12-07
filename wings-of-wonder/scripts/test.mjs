@@ -2377,7 +2377,7 @@ console.log('PASS: QA sweep: a stored save loads (no TDZ in valid), courier mail
   const T0=Date.UTC(2026,11,6,10);out.pv0=C.privWhy(save,T0);out.pg=C.privGrant(save,T0);out.pg2=C.privGrant(save,T0);
   out.pc1=!!C.privClaim(save,T0);out.pc2=C.privWhy(save,T0);out.pc3=!!C.privClaim(save,T0+864e5);out.pc8=C.privWhy(save,T0+7*864e5);
   out.purple=C.dropGear(save,'elf',0,()=>0).q;save.scales=100;out.pk=C.buyPack(save,'red1','elf').gear.map(g=>g.q).join();out.pk2=C.packWhy(save,'red1');out.pkEur=C.packWhy(save,'gem1');out.sc=save.scales;
-  out.sk=[C.skillLv(5,0),C.skillLv(19,1),C.skillLv(20,1),C.skillLv(300,0),C.skillNext(25,1),C.skillLv(4,0)].join();out.skAtk=C.slot(save,'elf').stats.attackPercent>0;
+  out.sk=[C.skillLv(5,0,'mount'),C.skillLv(19,1,'mount'),C.skillLv(20,1,'mount'),C.skillLv(300,0,'mount'),C.skillNext(25,1,'mount'),C.skillLv(4,0,'mount')].join();out.skElf=[1,20,21,40,41,60,61,90,91,300].map(l=>[0,1,2,3,4].map(i=>C.skillLv(l,i,'elf')).join('')).join('|');out.skAtk=C.slot(save,'elf').stats.attack>0;out.sparkAtk=C.sparkAtk(save)>0;out.skNext=[C.skillNext(1,2,'elf'),C.skillNext(300,2,'elf')].join();
   out.offValid=C.valid(save.compup)&&!C.valid({...save.compup,sp:{nope:1}})&&!C.valid({...save.compup,pc:[1,1]});
   return out})()`,context);
  assert.equal(r.gold,3,'gold levels below 10');assert.equal(r.lvGold,4);
@@ -2390,7 +2390,7 @@ console.log('PASS: QA sweep: a stored save loads (no TDZ in valid), courier mail
  assert.match(r.purWhy,/Only Red/);assert.ok(r.sub1&&r.sub2);assert.equal(r.subS,2);assert.equal(r.fire,0,'sublime 1 + 2 firestones');
  assert.equal(r.subSt,.8,'sublime 2 = ATK % +0.8');assert.equal(r.subValid,true);assert.equal(r.smGems,4,'smelt returns 2 + gems spent');assert.equal(r.smFire,3,'smelt returns firestones');
  assert.match(r.pv0,/not active/);assert.ok(r.pg&&!r.pg2);assert.ok(r.pc1&&r.pc3);assert.match(r.pc2,/Claimed/);assert.match(r.pc8,/over/);
- assert.equal(r.purple,1,'privilege: Orange or better');assert.equal(r.pk,'2');assert.match(r.pk2,/Sold out/);assert.match(r.pkEur,/not connected/);assert.equal(r.sc,12);assert.ok(r.offValid);assert.equal(r.sk,'1,0,1,10,40,0','skill levels');assert.ok(r.skAtk,'skills add ATK %');
+ assert.equal(r.purple,1,'privilege: Orange or better');assert.equal(r.pk,'2');assert.match(r.pk2,/Sold out/);assert.match(r.pkEur,/not connected/);assert.equal(r.sc,12);assert.ok(r.offValid);assert.equal(r.sk,'1,0,1,10,40,0','skill levels');assert.ok(r.skAtk,'elf skills add flat ATK');assert.equal(r.skElf,'10000|10000|11000|11000|11100|11100|11110|11110|11111|11111','elf skills switch on at 1/21/41/61/91');assert.ok(r.sparkAtk,'Sparkstrike has ATK');assert.equal(r.skNext,'41,0','fixed skill next');
 }
 console.log('PASS: Companion growth: levels, charms, tierstones, morph stars, gear, advance, sublime, offers, skills, dungeon drops.');
 vm.runInContext(`{const s=defaults();s.companions={...(s.companions||{}),mount:{...WonderGear.companionState(s,'mount'),level:50,tier:5}};s.bag={...s.bag,fruitWind:5,fruitDrake:2};

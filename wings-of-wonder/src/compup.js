@@ -404,16 +404,25 @@ const CompUp = {
   // Stats only (added to the slot, not multiplied by the slot %). Icons: atlas compup-skills (row = slot, column = skill).
   skillAt: [5, 20, 60, 120, 200], skillStep: 20, skillMax: 10,
   skills: {
-    elf: [['Fairy Spark', { attackPercent: .2 }], ['Dewdrop Ward', { healthPercent: .2 }], ['Moonlit Veil', { dodge: 3 }], ['Starlit Focus', { accuracy: 3 }], ['Fairy Ring', { attackPercent: .3, healthPercent: .3 }]],
+    // Elf: one active strike open at once, then four passives that simply switch on (no levels), like the reference's elf page.
+    elf: [['Sparkstrike', {}], ['Lifebloom Blessing', { health: 125 }], ['Comet Might', { attack: 8 }], ['Stormspirit', { attackPercent: 10 }], ['Emberbody', { healthPercent: 10 }]],
     mount: [['Swift Gallop', { dodge: 3 }], ['Thunder Hooves', { penetrationPercent: .3 }], ['Iron Saddle', { healthPercent: .2 }], ['Wind Rider', { defensePercent: .3 }], ['Golden Charge', { attackPercent: .3, penetrationPercent: .2 }]],
     cloak: [['Shadow Fold', { dodge: 3 }], ['Woven Ward', { defensePercent: .3 }], ['Velvet Guard', { healthPercent: .2 }], ['Twilight Hem', { penetrationPercent: .3 }], ['Royal Drape', { attackPercent: .3, defensePercent: .2 }]],
     back: [['Pack Charm', { healthPercent: .2 }], ['Bramble Strap', { defensePercent: .3 }], ['Lucky Buckle', { accuracy: 3 }], ["Hunter's Quiver", { attackPercent: .2 }], ['Spirit Satchel', { penetrationPercent: .3, healthPercent: .2 }]],
     footprint: [['Light Step', { dodge: 3 }], ['Star Trail', { attackPercent: .2 }], ['Echo Step', { accuracy: 3 }], ['Bloom Path', { healthPercent: .2 }], ['Comet Dash', { attackPercent: .3, penetrationPercent: .2 }]],
     tail: [['Swish', { dodge: 3 }], ['Ember Tip', { attackPercent: .2 }], ['Fluff Guard', { healthPercent: .2 }], ['Tail Whip', { penetrationPercent: .3 }], ['Crown Tail', { attackPercent: .3, defensePercent: .2 }]]
   },
-  skillLv(lv, i) { return lv < this.skillAt[i] ? 0 : Math.min(this.skillMax, 1 + Math.floor((lv - this.skillAt[i]) / this.skillStep)); },
+  // Fixed skills (the Elf's): opened once by the companion level, never levelled. skillAtBy / skillText per slot.
+  skillAtBy: { elf: [1, 21, 41, 61, 91] },
+  skillText: { elf: ['Active: every second the Elf hits one enemy for 100% of its own ATK.', 'Passive: flat HP.', 'Passive: flat ATK.', 'Passive: base ATK % (multiplies the hero\'s ATK).', 'Passive: base HP % (multiplies the hero\'s HP).'] },
+  sparkPace: 1, sparkShare: 1,   // Sparkstrike: seconds between strikes, share of the Elf's ATK
+  sparkAtk(s) { return this.slot(s, 'elf').stats.attack || 0; },
+  fixed(key) { return !!this.skillAtBy[key]; },
+  skillAtOf(key, i) { return (this.skillAtBy[key] || this.skillAt)[i]; },
+  skillMaxOf(key) { return this.fixed(key) ? 1 : this.skillMax; },
+  skillLv(lv, i, key) { if (key && this.fixed(key)) return lv >= this.skillAtBy[key][i] ? 1 : 0; return lv < this.skillAt[i] ? 0 : Math.min(this.skillMax, 1 + Math.floor((lv - this.skillAt[i]) / this.skillStep)); },
   skillFx(key, i, n) { const o = {}; if (n) for (const [k, v] of Object.entries(this.skills[key][i][1])) o[k] = +(v * n).toFixed(2); return o; },
-  skillNext(lv, i) { const n = this.skillLv(lv, i); return n >= this.skillMax ? 0 : n ? this.skillAt[i] + n * this.skillStep : this.skillAt[i]; },
+  skillNext(lv, i, key) { const n = this.skillLv(lv, i, key); return n >= this.skillMaxOf(key) ? 0 : n ? this.skillAt[i] + n * this.skillStep : this.skillAtOf(key, i); },
   privPct: 7,   // Companion Privilege: +7% to every companion's stats (Privilege Bonus on the Upgrade page)
   // ---- Offers (reference: Companion Privileges / Spinel Pack). Real-money payment is NOT connected; privGrant / packGrant
   // are called by a future payment (and ?debug=1). Prism packs work now.
@@ -475,7 +484,7 @@ const CompUp = {
     }
     for (const [k, n] of Object.entries(this.setGive(s, key))) add(k, n);
     if (key === 'back') for (const [k, n] of Object.entries(this.backStats(s))) add(k, n);
-    for (let i = 0; i < 5; i++) for (const [k, n] of Object.entries(this.skillFx(key, i, this.skillLv(c.level, i)))) add(k, n);
+    for (let i = 0; i < 5; i++) for (const [k, n] of Object.entries(this.skillFx(key, i, this.skillLv(c.level, i, key)))) add(k, n);
     return { stats: o, pct, own };
   },
   // Part of the slot's stats that bonuses() (gear-data.js) does not already give: everything but the plain growth.
@@ -568,7 +577,7 @@ function cuUpgradeBody(key) {
   const now = CompUp.slot(S, key), nx = c.level < CompUp.lvMax ? cuPreview(key, t => { t.companions = { ...(t.companions || {}), [key]: { ...CompUp.comp(t, key), level: c.level + 1 } }; }) : null;
   const why = CompUp.upgradeWhy(S, key), gold = !have && c.level < CompUp.goldUnder;
   const charms = CompUp.charmsOf(key).map((ch, i) => `<button class="cu-charm" onclick="cuCharmCard('${key}',${i})">${denPlain}${bagIcon(ch.id)}<b>${fmt(CompUp.used(S, key, i))}/${fmt(CompUp.limit(S, key, i))}</b>${!CompUp.charmWhy(S, key, i) ? '<i class="cu-dot"></i>' : ''}</button>`).join('');
-  const skills = CompUp.skills[key].map((sk, i) => { const n = CompUp.skillLv(c.level, i); return `<button class="cu-skill${n ? '' : ' off'}" onclick="cuSkillCard('${key}',${i})" aria-label="${esc(sk[0])}">${denPlain}${cuSkillArt(key, i)}${n ? `<b>Lv.${n}</b>` : `<b>Lv.${CompUp.skillAt[i]}</b>`}</button>`; }).join('');
+  const skills = CompUp.skills[key].map((sk, i) => { const n = CompUp.skillLv(c.level, i, key); return `<button class="cu-skill${n ? '' : ' off'}" onclick="cuSkillCard('${key}',${i})" aria-label="${esc(sk[0])}">${denPlain}${cuSkillArt(key, i)}${CompUp.fixed(key) ? (n ? '' : `<b>Lv.${CompUp.skillAtOf(key, i)}</b>`) : n ? `<b>Lv.${n}</b>` : `<b>Lv.${CompUp.skillAt[i]}</b>`}</button>`; }).join('');
   return { strip: `<div class="cu-charms cu-skillrow"><div class="cu-sks">${skills}</div><div class="cu-chs">${charms}</div></div>`,
     stats: cuRows(now.stats, nx && nx.stats) + `<div><b>${WonderGear.companionTypes[key].name} Stats</b><span>${cuNum(now.pct)}%</span><em></em></div>`,
     action: `<small>Lv. ${c.level} / ${CompUp.lvMax}</small><div class="cu-bar"><i style="width:${Math.min(100, x / need * 100)}%"></i><span>${x}/${need}</span></div>
@@ -895,7 +904,17 @@ function cuDisGo() {
 function cuSkillArt(key, i) { return `<i class="cu-sk" style="--sk:url('${artPath('compup-skills')}');background-position:${i * 25}% ${CompUp.keys.indexOf(key) * 20}%"></i>`; }
 function cuFx(o) { return Object.entries(o).map(([k, n]) => `${(CU_LABEL[k] || k).replace(/ %$/, '')} +${n}${/Percent/.test(k) ? '%' : ''}`).join(', ') || '—'; }
 function cuSkillCard(key, i) {
-  const C = CompUp, lv = C.comp(S, key).level, n = C.skillLv(lv, i), sk = C.skills[key][i], nx = C.skillNext(lv, i), name = WonderGear.companionTypes[key].name;
+  const C = CompUp, lv = C.comp(S, key).level, n = C.skillLv(lv, i, key), sk = C.skills[key][i], nx = C.skillNext(lv, i, key), name = WonderGear.companionTypes[key].name;
+  if (C.fixed(key)) {
+    const at = C.skillAtOf(key, i), act = i === 0 && key === 'elf';
+    popup(`<div class="den-item cu-card cu-skcard"><div class="den-item-head">${cuSkillArt(key, i)}<div><strong>${esc(sk[0])}</strong><small>${act ? 'Active' : 'Passive'} · ${n ? 'Open' : 'Opens at ' + name + ' Lv. ' + at}</small></div></div>
+    <h4>Skill</h4><p>${esc(C.skillText[key][i])}</p>
+    ${act ? '' : `<h4>Effect</h4><p>${n ? `<b class="cu-g2">${cuFx(C.skillFx(key, i, 1))}</b>` : `<b class="cu-g2">${cuFx(C.skillFx(key, i, 1))}</b> at ${name} Lv. ${at} (you are Lv. ${lv})`}</p>`}
+    <h4>Activation</h4><p>${act ? 'Activate the ' + name + ' to receive.' : 'Reach ' + name + ' Lv. ' + at + '.'}</p>
+    <p class="cu-off">Its stats count for good, even when the ${name} is hidden.</p></div>`);
+    document.querySelector('#modal')?.classList.add('bw-pop', 'cu-pop');
+    return;
+  }
   popup(`<div class="den-item cu-card cu-skcard"><div class="den-item-head">${cuSkillArt(key, i)}<div><strong>${esc(sk[0])}</strong><small>${name} skill ${i + 1} · ${n ? 'Lv. ' + n + ' / ' + C.skillMax : 'Opens at ' + name + ' Lv. ' + C.skillAt[i]}</small></div></div>
     <h4>Current</h4><p>${n ? `<b class="cu-g2">${cuFx(C.skillFx(key, i, n))}</b>` : 'Not open yet'}</p>
     ${n < C.skillMax ? `<h4>${n ? 'Next level' : 'Level 1'}</h4><p><b class="cu-g2">${cuFx(C.skillFx(key, i, n + 1))}</b> at ${name} Lv. ${nx} (you are Lv. ${lv})</p>` : '<p class="cu-g2">Max level</p>'}

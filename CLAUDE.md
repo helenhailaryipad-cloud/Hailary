@@ -1449,6 +1449,12 @@ Morphing). Level / tier stay in `S.companions[key]`, caps raised to `COMP_LV_MAX
   DEF +200, HP +8,000, ARP +200; `check` = `CompUp.privOn`, granted at once by `cuPrivPay`), painted mark `mark-wildcrown.webp`
   (atlas cell 23); the offer shows it (`.cu-otitlerow`, tap opens Titles, Back returns to `titleFrom`).
   Dismantle (`cuDisPop`): Red bag pieces, everything spent comes back (same return as smelt).
+- Elf skills like the reference (2026-12-07, 5 user photos of the Elf Upgrade page and the Bash tooltip): the Elf's five skills do not level
+  (`CompUp.skillAtBy.elf` [1, 21, 41, 61, 91], `fixed(key)`, `skillLv(lv, i, key)` = 0 / 1, text in `skillText`): Sparkstrike (ACTIVE, open at
+  once: every `sparkPace` 1 s the Elf hits one enemy for `sparkShare` 100% of its own ATK, `sparkAtk`; fired in `petSupport`, dungeon-crawl.js,
+  as a cyan bolt), Lifebloom Blessing HP +125, Comet Might ATK +8, Stormspirit ATK Bonus +10%, Emberbody HP Bonus +10% (flat = reference / 40).
+  Mount / Cloak / Back / Footprint / Tail keep the old levelling skills. Icons: elf row cells 2-4 of `compup-skills` come from
+  `art-source/compup/skills-elf-new.png` (image model, cut as circles in `build-compup-art.py`). Cloud War fights do not fire it yet.
 - Upgrade page (2026-12-06, user photo of the reference's Upgrade page): five skills per companion (`CompUp.skills[key]`,
   atlas `compup-skills` 5 x 6 by `build-compup-art.py`) open at companion Lv. 5 / 20 / 60 / 120 / 200 (`skillAt`) and rise one
   level every `skillStep` 20 levels up to 10 (`skillLv`, `skillFx`: percent stats, dodge, accuracy; added to the slot, counted
