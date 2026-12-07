@@ -3365,3 +3365,12 @@ Obtained, thank-you notes with 2 badges, a badge shop restocking daily). `src/al
 - Optional save `S.allyhelp {day, req[[folk, dungeon]], done[], total, wins, shop{day, b{ware:n}}}` (`AllyHelp.valid`).
 - Art (image model): `art-source/allyhelp/{point,shop}.webp` -> `forge-helpBadge` 384 q95, `help-shop` 1536 x 1024 q93 by
   `build-gathering-art.py`; chat preview: `STORE`. Tests: two PASS blocks in `scripts/test.mjs`.
+
+## Bag gear bonuses (2026-12-07)
+User photos of the reference's Bag buttons Gem / Star / Enhance and their windows (Total Gem Bonus, Gear Star Bonus,
+Enhancement Bonus). The Bag's three buttons (`cityBag`) now open `gearBonusPop(kind)` (gear-ui.js, light `#modal.bw-pop.gb-pop`,
+CSS "Bag gear bonuses"): ten rows over the SUM of the worn pieces (gems 0-3 a piece = 30, quality stars 0-5 = 50, enhance 0-20 =
+200; `gearBonusKinds` step 3 / 5 / 20), reached rows green, the active row framed, the next one "N more", Improve = the old
+piece picker (`cityBagPick`). The highest row reached gives its stats (`gearBonusRowStats` = `per` x row: Gem ATK 25 HP 500 ARP /
+DEF 10, Star ATK 40 HP 800 ELEM ATK / DEF 15, Enhance ATK 30 HP 600 ARP / DEF 12), added in `stats()` via `gearBonus(save)`.
+Each button shows its "Lv. n" chip. No save fields. Placeholders.

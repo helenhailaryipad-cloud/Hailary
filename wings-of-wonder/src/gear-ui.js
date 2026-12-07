@@ -328,11 +328,22 @@ function cityBag(){
  const things=bagThings(cityBagFilter,'bag',true,cityBagOrder),petTab=cityBagFilter==='Pet';
  $('#main').innerHTML=`<section class="satchel"><div class="satchel-top"><strong>Bag</strong>${satchelWallet()}</div><h1>Lv. ${level()} &nbsp;${esc(S.name)}</h1>
  <div class="satchel-stage"><div class="satchel-rail">${rails(0)}</div><div class="satchel-model"><div class="satchel-wings">${artImage(S.wings,'')}</div><img src="${reinaLookPath(false)}" alt="Reina"></div><div class="satchel-rail">${rails(5)}</div></div>
- <div class="satchel-actions${typeof Grace!=='undefined'?' gr6':''}"><button aria-label="Equipped wings" onclick="chooseSectionPage('wings')">${artImage(S.wings,'')}</button>${typeof Grace!=='undefined'?graceTile():''}${[['gem','Gem'],['star','Star'],['equipment','Enhance']].map(([i,n])=>`<button onclick="cityBagPick('${n}')">${uiIcon(i)}${n}</button>`).join('')}<button aria-label="Equipped pet" onclick="selectedPetId=S.dragon;chooseSectionPage('collection')">${dragonSVG(pet)}</button></div>
+ <div class="satchel-actions${typeof Grace!=='undefined'?' gr6':''}"><button aria-label="Equipped wings" onclick="chooseSectionPage('wings')">${artImage(S.wings,'')}</button>${typeof Grace!=='undefined'?graceTile():''}${[['gem','Gem','gem'],['star','Star','star'],['equipment','Enhance','enhance']].map(([i,n,k])=>`<button class="gb-btn" onclick="gearBonusPop('${k}')">${uiIcon(i)}${n}<em>Lv. ${eqRules().gearBonusRow(S,k)}</em></button>`).join('')}<button aria-label="Equipped pet" onclick="selectedPetId=S.dragon;chooseSectionPage('collection')">${dragonSVG(pet)}</button></div>
  <div class="satchel-tabs">${bagTabs.map(t=>`<button aria-pressed="${t===cityBagFilter}" onclick="cityBagFilter='${t}';cityBag()">${denPlain}${t}</button>`).join('')}</div>
  <div class="satchel-scroll"><div class="satchel-grid">${bagPad(things.map(t=>t.gear?equipmentCell(t.gear):bagTile(t,"bagOpen('"+t.key+"')")))}</div></div>
  <div class="satchel-foot"><span>Capacity: ${petTab?things.length+'/'+bagPetCapacity:r.bagUsed(S)+'/'+r.bagCapacity}</span><button onclick="cityBagPick('Convert')">Convert</button><button onclick="go('cityDevour')">Devour</button><button onclick="bagSortOpen()">Sort</button></div>
  ${satchelNav('Bag')}</section>`;
+}
+// ---- Bag gear bonuses: Gem / Star / Enhance windows (summed over the WORN pieces; rules gearBonus* in gear-data.js) -----
+function gearBonusPop(kind){
+ const r=WonderGear,k=r.gearBonusKinds[kind],have=r.gearBonusTotals(S)[kind],at=r.gearBonusRow(S,kind),max=k.step*k.rows;
+ const line=o=>Object.entries(o).map(([key,n])=>`<span>${r.labels[key]||key} <b>+${n.toLocaleString('en')}</b></span>`).join('');
+ const rows=Array.from({length:k.rows},(_,i)=>{const n=i+1,need=n*k.step,cls=n<=at?(n===at?'gb-now':'gb-done'):(n===at+1?'gb-next':'');
+  return `<div class="gb-row ${cls}"><div class="gb-need"><b>Lv. ${n}</b><small>Total ${need}</small></div><div class="gb-stats">${line(r.gearBonusRowStats(kind,n))}</div><i>${n<=at?'✓':n===at+1?(need-have)+' more':''}</i></div>`}).join('');
+ const mode=kind==='gem'?'Gem':kind==='star'?'Star':'Enhance';
+ popup(`<h2>${k.name}</h2><p class="gb-cur">Worn gear: <b>${have}/${max}</b> ${k.unit} · ${at?'Lv. '+at+' active':'no bonus yet'}</p><p class="gb-hint">The highest level reached gives its stats.</p><div class="gb-list">${rows}</div><div class="den-actions"><button class="den-gold" onclick="cityBagPick('${mode}')">${denPlain}Improve</button></div>`);
+ $('#modal').classList.add('bw-pop','gb-pop');
+ setTimeout(()=>{const l=$('#modal .gb-list'),e=$('#modal .gb-next')||$('#modal .gb-now');if(l&&e)l.scrollTop=e.offsetTop-l.clientHeight/2+e.offsetHeight/2},30);
 }
 // ---- Warehouse: the first tap chooses a thing, the second tap on it moves it ---------------------------------------
 function vaultTap(side,key){

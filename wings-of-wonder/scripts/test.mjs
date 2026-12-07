@@ -2457,3 +2457,7 @@ vm.runInContext(`{const s=defaults();s.xp=5e6;s.scales=1000;const th=RankRush.th
  v.marks=100;if(!HuntHall.buy(s,0)||WonderGear.bagCount(s,'huntKey')!==1||v.marks!==70)throw Error('mark shop');
  if(!valid(s))throw Error('save invalid');if(HuntHall.valid({luck:{gear:999}}))throw Error('bad luck valid');
  huntHallOpen('gear','home');if(!$('#main').innerHTML.includes('hh-room'))throw Error('hall opens');huntShop();if(!$('#modalBody').innerHTML.includes('Hunt Mark Shop'))throw Error('shop pop')}`,context);console.log('PASS Hunt Hall: Gear / Supreme Hunt with keys or prisms, Luck grants the grand piece, rush key packs 25/15/10/5');
+vm.runInContext(`{const s=defaults(),G=WonderGear,eq=G.state(s);s.equipment=eq;const worn=Object.values(eq.equipped).map(u=>eq.items.find(e=>e.uid===u));for(const e of worn){e.enhance=0;e.gems=0}
+if(G.gearBonusRow(s,'enhance')!==0)throw Error('no enhance row');const a0=G.stats(s).attack;for(const e of worn.slice(0,2))e.enhance=20;
+if(G.gearBonusTotals(s).enhance!==40||G.gearBonusRow(s,'enhance')!==2)throw Error('enhance row 2');if(G.stats(s).attack-a0<60)throw Error('bonus in stats');
+worn[0].gems=3;if(G.gearBonusRow(s,'gem')!==1)throw Error('gem row');gearBonusPop('enhance');if(!$('#modalBody').innerHTML.includes('Enhancement Bonus')||!$('#modalBody').innerHTML.includes('gb-row'))throw Error('pop')}`,context);console.log('PASS Bag gear bonuses: Gem / Star / Enhance rows over the worn pieces, highest row in stats');
