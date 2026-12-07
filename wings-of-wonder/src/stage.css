@@ -17987,3 +17987,7 @@ html body #stage #main .city-hud .city-gacha{top:55.5%;width:16.5%}
 html body #stage #main .city-hud .city-left-events button.city-fold{margin-top:1.4cqh}
 /* the Star Rites card flows right under the icons (expanded or folded), never over them or Garden */
 html body #stage #main .city-hud .city-left-events>.city-gacha{position:relative;left:auto;top:auto;grid-row:4;grid-column:1;justify-self:start;width:52%;margin:.6cqh 0 0 2%;pointer-events:auto}
+/* Riding wings on her back again (2026-12-07, user: "the wings fell down"): the fashion wings sat left of and below her
+   shoulder blades on every mount; the box is moved right and up so the root meets her back. */
+.city-hud .city-wings.riding:not(.starter){left:20.7%;top:26.5%}
+.city-hud .city-wings.riding:not(.starter){transform-origin:41.5% 135.5%}
