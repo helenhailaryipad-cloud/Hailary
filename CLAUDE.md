@@ -459,6 +459,12 @@ User: "put all the icons on the left, don't stick them onto the character". `.ci
 Sale / Wishwell), the Star Rites card (`homeGacha()`) is rendered INSIDE that block as its 4th grid row, so it always sits right
 under the icons (folded or not) and above Garden. The hero / mount starts near 30%, nothing overlaps it.
 
+## Home right column, Reinforce gone (2026-12-07)
+User: "remove Reinforce and raise the icons higher in a column". The Reinforce card (Forge gear upgrades; still in the Power
+Up menu, the Forge dock button) is gone from `home()`; Fishing, Isle Expedition, Cloud War (`.city-extra`) stand in ONE column
+at the right under the Ranking Rush card (top 20.2%, rows 5.9cqh), above Daily. The half-hidden v301 "Quest" label on
+`.city-jobs::before` is off. Star Rites altar: the hall painting is softened in `.ra-room::before` (blur 2.5px, saturate .6).
+
 ## Home pets glow by rarity (2026-12-05)
 User: "they should glow so you want to have them". Every pet beside the hero carries `pr-<c|r|e|s|l>` (`HOME_PET_RAR`) and
 `homePetGlow()` (app.js): a pulsing halo, a ring on the ground, rising star sparkles (`HOME_PET_SPARKS` 2 ... 8) and a rim on
