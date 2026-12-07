@@ -1454,12 +1454,12 @@ Morphing). Level / tier stay in `S.companions[key]`, caps raised to `COMP_LV_MAX
   once: every `sparkPace` 1 s the Elf hits one enemy for `sparkShare` 100% of its own ATK, `sparkAtk`; fired in `petSupport`, dungeon-crawl.js,
   as a cyan bolt), Lifebloom Blessing HP +125, Comet Might ATK +8, Stormspirit ATK Bonus +10%, Emberbody HP Bonus +10% (flat = reference / 40).
   Mount / Cloak / Back / Footprint / Tail keep the old levelling skills. Icons: elf row cells 2-4 of `compup-skills` come from
-  `art-source/compup/skills-elf-new.png` (image model, cut as circles in `build-compup-art.py`). Cloud War fights do not fire it yet.
+  `art-source/compup/skills-elf-new.png` (image model, cut as circles in `build-compup-art.py`). The Cloud War fight draws its bolts (see Cloud War fight).
 - Mount skills like the reference (2026-12-07, 5 user photos): fixed passives at Mount Lv. 1 / 21 / 41 / 61 / 91 (`skillAtBy.mount`): Hearthmane (every
   `mountEvery` 10 s in a crawl fight the hero heals `mountHealShare` 5% of max HP), Verdant Stride (every 10 s + Mount level x `mountRegenPerLv` 2 HP;
   both in one tick, `CompUp.mountHeal`, run by `petSupport`), Starwatch (HP Bonus +4%), Beastblood Aegis (DMG Reduction +4%, `CU_LABEL`), Valiant
   Thorns (under `thornsBelow` 20% HP a blow returns `thornsShare` 25% to the enemy, in `enemyStrike`, world.js). Icons: mount row of
-  `compup-skills` from `art-source/compup/skills-mount-new.png` (build-compup-art.py). Cloud War fights do not run the heals yet. Cloak and Footprint too (same day, 16 photos): fixed
+  `compup-skills` from `art-source/compup/skills-mount-new.png` (build-compup-art.py). The Cloud War fight draws the heals (see Cloud War fight). Cloak and Footprint too (same day, 16 photos): fixed
   passives. Cloak at Lv. 50 / 91 / 191 / 291 / 391: Tidewoven Might ATK +12, Cloudsong Veil HP +1,250, Mistveil Ward ELEM. DEF Bonus +1.5%, Starwhirl
   ELEM. ATK Bonus +2.5% (`elementalDefensePercent` / `elementalAttackPercent`), Riptide Cloak (a blow has `tideChance` 10% to be cut by `tideCut`
   50% for 3 s, cooldown 60 s, in `enemyStrike`). Footprint at Lv. 1 / 91 / 191 / 291 / 391: Ember Pawprint ELEM. ATK +5, Warding Pawprint ELEM. DEF +5,
@@ -2300,6 +2300,11 @@ territory windows with ten defenders and the fight; defenders never came back an
   animated (54 of them).
   Ground shadows fade with their figure (`cloudArenaFloor(ctx,heroA,foeA)`: no shadow under a defeated boss), and while she
   rides to the next defender the standing Reina, her pets and her shadow are hidden (user: "why two Reinas").
+- Companion skills in the Cloud War fight (2026-12-07): the fight is a TIMED SHOW (result = clock, her power does not change it, Reina's HP
+  line is cosmetic), so the companion skills are DRAWN, not scored (`cmp` / `cx` in `cloudBattleView`): Elf Sparkstrike cyan bolt + number
+  every `sparkPace` s, Mount heal "+N" every `mountEvery` s, Cloak Riptide ("RIPTIDE", the next orbs show half), Footprint Fury Trail
+  ("FURY", arrows show x1.5), Tail Whip (the defender's next orb is `whipStun` s late). Chances are lowered for the show (x.4 / x.5).
+  Thorns need a real HP loss and are not shown. Making power matter in Cloud War would be a balance job of its own.
 - No Auto next (2026-11-28, user: "no auto hop from boss to boss, I choose myself"): `cloudAutoNext` is false and its toggle
   is gone; after a win (loot shown) the fight returns to the city window, where she picks the next defender.
 - Not done: Cloud Hunt, buying extra Carnage, Bizarre Lands, other players' damage shares on the boss bar.
