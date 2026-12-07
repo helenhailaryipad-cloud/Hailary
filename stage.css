@@ -17389,10 +17389,10 @@ html body #modal.cu-bspop .cu-bstome>:not(b){width:100%;height:100%;object-fit:c
 #stage .city-hud .city-elite .ce-text{gap:1px;top:4%;bottom:4%}
 #stage .city-hud .city-elite small,#stage .city-hud .city-elite .ce-time{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* Supreme Set wing effects (2026-12-06, showpiece step 4): painted particles around the set's wings (`supWingFx`, atlas
-   supfx-parts 7 x 1). Each kind has its own motion; positions / sizes / timings come inline from the markup. */
+   supfx-parts 8 x 1). Each kind has its own motion; positions / sizes / timings come inline from the markup. */
 .sfx{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:visible}
 .sfx>i{position:absolute;width:calc(5.2% * var(--s,1));aspect-ratio:1;margin:calc(-2.6% * var(--s,1)) 0 0 calc(-2.6% * var(--s,1));
- background:var(--sfx) var(--k) 0/700% 100% no-repeat;opacity:0;will-change:translate,opacity;animation:sfx-rise 4s linear infinite}
+ background:var(--sfx) var(--k) 0/800% 100% no-repeat;opacity:0;will-change:translate,opacity;animation:sfx-rise 4s linear infinite}
 .el-wings{position:relative}
 .el-wings .sfx>i{width:calc(7.5% * var(--s,1));margin:calc(-3.75% * var(--s,1)) 0 0 calc(-3.75% * var(--s,1))}
 .sfx-ember>i{animation-name:sfx-ember;animation-timing-function:ease-out}
@@ -17402,6 +17402,7 @@ html body #modal.cu-bspop .cu-bstome>:not(b){width:100%;height:100%;object-fit:c
 .sfx-bubble>i{animation-name:sfx-bubble;animation-timing-function:ease-in-out}
 .sfx-crystal>i{animation-name:sfx-crystal}
 .sfx-heart>i{animation-name:sfx-heart;animation-timing-function:ease-in-out}
+.sfx-spark>i{animation-name:sfx-spark;animation-timing-function:ease-out}
 @keyframes sfx-ember{0%{opacity:0;translate:0 0;scale:.7}15%{opacity:1}55%{translate:-25% -260%;scale:.85}100%{opacity:0;translate:30% -540%;scale:.35}}
 @keyframes sfx-snow{0%{opacity:0;translate:0 -160%;rotate:var(--r)}15%{opacity:.95}50%{translate:45% 120%}100%{opacity:0;translate:-20% 420%;rotate:calc(var(--r) + 200deg)}}
 @keyframes sfx-feather{0%{opacity:0;translate:0 -120%;rotate:var(--r)}15%{opacity:1}30%{translate:55% 0;rotate:calc(var(--r) + 25deg)}55%{translate:-40% 130%;rotate:calc(var(--r) - 20deg)}80%{translate:45% 260%;rotate:calc(var(--r) + 20deg)}100%{opacity:0;translate:0 360%;rotate:var(--r)}}
@@ -17409,6 +17410,7 @@ html body #modal.cu-bspop .cu-bstome>:not(b){width:100%;height:100%;object-fit:c
 @keyframes sfx-bubble{0%{opacity:0;translate:0 60%;scale:.45}15%{opacity:.95}35%{translate:30% -70%;scale:.8}65%{translate:-25% -230%;scale:.95}100%{opacity:0;translate:15% -420%;scale:1.05}}
 @keyframes sfx-crystal{0%{opacity:0;translate:0 -150%;rotate:var(--r)}15%{opacity:1}50%{translate:-30% 110%}100%{opacity:0;translate:25% 380%;rotate:calc(var(--r) + 160deg)}}
 @keyframes sfx-heart{0%{opacity:0;translate:0 80%;scale:.5}15%{opacity:1}40%{translate:35% -90%;scale:1}70%{translate:-30% -240%;scale:.95}100%{opacity:0;translate:0 -400%;scale:.7}}
+@keyframes sfx-spark{0%{opacity:0;translate:0 40%;scale:.4;rotate:0deg}12%{opacity:1;scale:1}35%{translate:28% -110%;scale:.85;rotate:25deg}60%{opacity:1;translate:-22% -250%;scale:1;rotate:-15deg}100%{opacity:0;translate:12% -440%;scale:.3;rotate:20deg}}
 @media (prefers-reduced-motion:reduce){.sfx{display:none}}
 /* bigger particles (first pass read as specks) */
 .sfx>i{width:calc(8.5% * var(--s,1));margin:calc(-4.25% * var(--s,1)) 0 0 calc(-4.25% * var(--s,1))}
@@ -17925,3 +17927,7 @@ html body #stage #main .ag-room .ag-power{top:27%}
 #stage #modal .ag-bsup .wg-ess{width:68px;height:68px;flex:none;position:relative;padding:0}
 #stage #modal .ag-bsup .wg-ess :is(.bag-ico,.den-ico,img){width:56px!important;height:56px!important}
 #stage #modal .ag-bsup .wg-ess b{position:absolute;right:3px;bottom:2px;font:800 12px Arial}
+/* Supreme Set room, long stat list (2026-12-07): a fully owned set lists 13 stats; the list scrolls inside its card instead
+   of spilling up under the figure at 590 x 690. */
+html body[data-screen=citySupreme] #stage #main .sup-stats:not(.piece){min-height:0;max-height:23cqh;overflow:hidden}
+html body[data-screen=citySupreme] #stage #main .sup-stats>.sup-rows{min-height:0;max-height:100%;overflow-y:auto;align-content:start;align-self:stretch;scrollbar-width:thin;overscroll-behavior:contain}
