@@ -3464,3 +3464,15 @@ Lv. 900. Placeholders. Dungeons, shops, events and everything else stay open.
   (each entry's `key`: s.garden, s.guild, s.compup, s.realms, s.titans, s.wingroom, ...) goes into `old` and stays open; reached
   ones are marked seen. Screens create some keys just by being visited, so the snapshot must come first. Optional save
   `S.unl {old[], seen[]}` (`Unlocks.valid`). Tests set `window.WOW_NO_GATE` (the Level road block turns it off).
+- One system every 100 levels (same day, user agreed; "first levels fast, then slower, that is progression"): early ones stay
+  dense (Fishing 8 ... Relics 45), then Wings room 100, Ancient Titans 200, Pet Aura 300, Star Talents R6 (400), Soulforge 500,
+  Radiance 600, Hallowed Bow 700, Aegis 800, Mind R16 (900), Spirit Dragon 1000; 1100-1500 are free for new systems. Their
+  Material Dungeons open with them (`MatDun.list` open = [L, L+50, L+100, L+150]); Titan summon slots 2 / 3 at Lv. 300 / 500.
+
+## Level curve (2026-12-07)
+`progression-data.js`: level L -> L+1 costs `need(L)` = 60 + 5L + 0.002L² XP (Lv.1 65, Lv.100 580, Lv.400 2,380, Lv.900 6,180);
+totals Lv.100 ~32k, Lv.400 ~470k, Lv.900 ~2.6M, Lv.1500 ~8M (`xpCap`), about 2 days / 1 month / 5 months / 1.5 years at an
+estimated ~15k XP a day (XP rewards themselves unchanged). API: `level(xp)`, `xpAt(L)`, `need(L)`, `into(xp)` {cur, need} for XP
+bars (`xpPerLevel` 150 is only the old constant). Old saves (flat 150 a level) keep their level and progress inside it:
+`WonderProgress.migrate(s)` in `normalizeAdventure` (every load path), marker `S.xpc = 2` (optional, validated; new saves have
+it). Tests set levels with `WonderProgress.xpAt(L)`, never `N*150`. Placeholders.

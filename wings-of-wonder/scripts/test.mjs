@@ -271,11 +271,11 @@ openScreen('merge');game.balls=[{x:350,y:470,r:17,k:0,vx:0,vy:0,age:3},{x:370,y:
 
 vm.runInContext(`
 S=defaults();const playerBefore=JSON.stringify(S);for(const bot of ADVENTURERS){const snap=botSnapshot(bot);if(!Number.isFinite(snap.power)||snap.level<1)throw Error('Bot stats');botResult(bot,snap.seed)}if(JSON.stringify(S)!==playerBefore)throw Error('Bots changed player progression');
-stopGame();S.xp=44*WonderProgress.xpPerLevel;
+stopGame();S.xp=WonderProgress.xpAt(45);
 const frostGate=DUNGEONS.find(d=>d.id==='frost');
 if(!bossEntryButton(frostGate).includes('disabled'))throw Error('Missing boss lock');
 launchBattle('dungeon','frost');if(game?.running)throw Error('Locked boss entered');
-S.xp=49*WonderProgress.xpPerLevel;launchBattle('dungeon','frost');
+S.xp=WonderProgress.xpAt(50);launchBattle('dungeon','frost');
 if(game?.source!=='frost'||bossEntryButton(frostGate).includes('disabled'))throw Error('Boss failed to unlock');
 stopGame();S.xp=1500;launchBattle('dungeon','mistwood');gamePaused=true;const cd=game.burstCD;battleSkill('burst');if(game.burstCD!==cd)throw Error('Paused skill executed');gamePaused=false;
 const dungeonRun=game;for(let i=0;i<12000&&!dungeonRun.ended;i++){if(game.crawl?.exitReady)walkDungeon();battleSkill('burst');if(!game)break;if(game.hp<game.maxhp*.72)battleSkill('heal');if(game.telegraph>0&&game.telegraph<.65)battleSkill('dodge');updateBattle(1/60)}if(!dungeonRun.ended||!dungeonRun.won||!dungeonRun.victoryAt||!dungeonRun.prize||dungeonRun.cleared!==3||S.dungeonWins!==1)throw Error('Dungeon cannot be cleared (victory shown in the hall, prize kept)');const dg=S.gold;endBattle(true);if(S.gold!==dg)throw Error('Dungeon duplicated reward');
@@ -286,7 +286,7 @@ const oldSave=defaults();delete oldSave.dungeonWins;delete oldSave.sparWins;if(!
 
 vm.runInContext(`
 S=defaults();S.upgrades.bow=7;S.upgrades.ring=3;const r=globalThis.WonderGear,legacyStats=r.stats(S),eq=r.fresh(S);if(eq.items.find(i=>i.uid===eq.equipped.bow).enhance!==7||eq.items.find(i=>i.uid===eq.equipped.spiritluck).enhance!==3)throw Error('Legacy enhancements lost');S.equipment=eq;if(JSON.stringify(r.stats(S))!==JSON.stringify(legacyStats))throw Error('Migration doubled stats');if(!valid(S))throw Error('Gear save invalid');
-S.xp=99*150;const uid=eq.equipped.bow,spare=eq.items.find(i=>i.template==='bow-t3');r.perform(S,spare.uid,'equip');if(eq.equipped.bow!==spare.uid)throw Error('Equip did not replace slot');
+S.xp=WonderProgress.xpAt(100);const uid=eq.equipped.bow,spare=eq.items.find(i=>i.template==='bow-t3');r.perform(S,spare.uid,'equip');if(eq.equipped.bow!==spare.uid)throw Error('Equip did not replace slot');
 r.perform(S,uid,'equip');const oldGold=S.gold,stones=eq.materials.stone;const p=r.cost(eq.items.find(i=>i.uid===uid),'enhance');if(!r.perform(S,uid,'enhance').ok||S.gold!==oldGold-p.gold||eq.materials.stone!==stones-p.stone)throw Error('Enhancement cost');if(eq.items.find(i=>i.uid===spare.uid).enhance!==0)throw Error('Independent enhancement');
 S.gold=100000;eq.materials={stone:1000,shard:1000,gem:1000,essence:1000,synthesis:1000};r.perform(S,uid,'star');r.perform(S,uid,'gem');const upgraded=eq.items.find(i=>i.uid===uid),stamp=[upgraded.enhance,upgraded.stars,upgraded.gems].join();if(r.perform(S,uid,'craft').ok||[upgraded.enhance,upgraded.stars,upgraded.gems].join()!==stamp||eq.equipped.bow!==uid)throw Error('Old craft next tier must refuse (Tier-up replaces it)');
 S.gold=0;const poor=JSON.stringify(S);if(r.perform(S,uid,'enhance').ok||JSON.stringify(S)!==poor)throw Error('Unaffordable action mutated save');S.gold=100000;if(r.salvage(S,uid).ok)throw Error('Equipped salvage allowed');if(!r.salvage(S,spare.uid).ok||eq.items.some(i=>i.uid===spare.uid))throw Error('Spare salvage failed');
@@ -304,7 +304,7 @@ const beforeWheel=S.gold;const prize=A.spin(S,()=>.8);if(prize.gold!==700||S.gol
 {const T=JSON.parse(JSON.stringify(S));T.adventure.pending=40;T.adventure.wheelOpen=[];const p0=T.scales||0,seen=new Set();for(let i=0;i<12;i++){const r=A.spin(T,Math.random);if(!r||seen.has(r.index))throw Error('Wheel repeated a field');seen.add(r.index)}if(T.scales!==p0+264||A.spin(T)!==null||T.adventure.pending!==28||!A.valid(T.adventure))throw Error('Full wheel = three 88-prism fields');if(A.valid({...T.adventure,wheelOpen:[1,1]})||A.valid({...T.adventure,wheelGot:[99]}))throw Error('Bad wheel board accepted');T.adventure.wheelDay='2000-01-01';A.wheelToday(T);if(T.adventure.wheelOpen.length||T.adventure.wheelGot.length)throw Error('Wheel daily reset')}
 A.spin(S,()=>.99);const once=JSON.stringify(S);if(A.spin(S)!==null||JSON.stringify(S)!==once)throw Error('Wheel double award');
 S.dungeonWins=6;if(A.contract(S)!==900||A.contract(S)!==900||A.contract(S)!==0)throw Error('Repeat contract overpaid');
-stopGame();S=defaults();S.xp=99*WonderProgress.xpPerLevel;launchBattle('dungeon','honey');game.stage=2;battleEnemy();game.crawl.hero.x=330;const shieldHP=game.enemy.hp;battleSkill('burst');const shieldHit=shieldHP-game.enemy.hp;game.burstCD=0;game.enemy.hp=game.enemy.maxhp;game.dungeon={...game.dungeon,mechanic:null};const unshieldHP=game.enemy.hp;battleSkill('burst');if(shieldHit>=unshieldHP-game.enemy.hp||shieldHit<1)throw Error('Shield must soften burst damage');
+stopGame();S=defaults();S.xp=WonderProgress.xpAt(100);launchBattle('dungeon','honey');game.stage=2;battleEnemy();game.crawl.hero.x=330;const shieldHP=game.enemy.hp;battleSkill('burst');const shieldHit=shieldHP-game.enemy.hp;game.burstCD=0;game.enemy.hp=game.enemy.maxhp;game.dungeon={...game.dungeon,mechanic:null};const unshieldHP=game.enemy.hp;battleSkill('burst');if(shieldHit>=unshieldHP-game.enemy.hp||shieldHit<1)throw Error('Shield must soften burst damage');
 for(const d of DUNGEONS){if(!d.boss||d.enemy.length!==3)throw Error('Incomplete dungeon');}if(DUNGEONS.length!==5*WonderGear.maxTier||new Set(DUNGEONS.map(d=>d.id)).size!==DUNGEONS.length)throw Error('Unique bosses missing');
 stopGame();S=defaults();launchBattle('dungeon','mistwood');game.stage=2;game.cleared=2;battleEnemy();game.enemy.hp=1;battleDamage(99999);const settled=JSON.stringify(S);endBattle(true);if(WonderAdventure.bossKills(S)!==1||S.adventure.clears.mistwood!==1||JSON.stringify(S)!==settled)throw Error('Boss reward duplicated');
 stopGame();S=defaults();launchBattle('dungeon','mistwood');game.cleared=1;endBattle(false);if(WonderAdventure.bossKills(S))throw Error('Loss counted a boss');
@@ -320,10 +320,10 @@ const beforePhysicalDodge=game.hp;game.crawl.danger={x:100,y:300,r:74};game.craw
 stopGame();
 `,context);
 vm.runInContext(`
-for(const id of DUNGEONS.map(d=>d.id)){const sample=defaults(),r=globalThis.WonderGear,eq=r.state(sample);sample.equipment=eq;const before=JSON.parse(JSON.stringify(eq)),t=r.bossLootTables[id],reward=r.bossLoot(sample,id,()=>.99);if(!reward.entry||eq.items.length!==before.items.length+r.bossDropCount||reward.entries.some(e=>r.gearRank(e)!==r.bossDropRank(.99,r.bossDropsOf(id))||e.stars!==2)||reward.entries.some(e=>r.catalog[e.template].tier!==r.bossGearTier(sample)||e.enhance!==0))throw Error('Boss item quality');if(reward.entries.some(e=>!t.slots.includes(r.catalog[e.template].slot))||JSON.stringify(eq.equipped)!==JSON.stringify(before.equipped))throw Error('Boss pool or automatic replacement');for(const m of r.materialDefs)if(eq.materials[m.id]!==before.materials[m.id]+(t[m.id]||0))throw Error('Boss materials doubled');if(!valid(sample))throw Error('Boss gear not saveable');for(const [lvl,tier] of [[44,1],[45,2],[49,2],[50,3],[95,3],[100,4],[1500,31]]){const hero=defaults();hero.xp=(lvl-1)*WonderProgress.xpPerLevel;const prize=r.bossLoot(hero,id,()=>.7);if(r.catalog[prize.entry.template].tier!==tier)throw Error('Boss reward level band '+id+' at '+lvl);}}
-{const hero=defaults(),r=WonderGear;hero.xp=1499*WonderProgress.xpPerLevel;const rolls=[.95,1/30,0];const reward=r.bossLoot(hero,'mistwood',()=>rolls.shift());if(r.catalog[reward.entry.template].tier!==3)throw Error('T3 must remain available at level cap');
+for(const id of DUNGEONS.map(d=>d.id)){const sample=defaults(),r=globalThis.WonderGear,eq=r.state(sample);sample.equipment=eq;const before=JSON.parse(JSON.stringify(eq)),t=r.bossLootTables[id],reward=r.bossLoot(sample,id,()=>.99);if(!reward.entry||eq.items.length!==before.items.length+r.bossDropCount||reward.entries.some(e=>r.gearRank(e)!==r.bossDropRank(.99,r.bossDropsOf(id))||e.stars!==2)||reward.entries.some(e=>r.catalog[e.template].tier!==r.bossGearTier(sample)||e.enhance!==0))throw Error('Boss item quality');if(reward.entries.some(e=>!t.slots.includes(r.catalog[e.template].slot))||JSON.stringify(eq.equipped)!==JSON.stringify(before.equipped))throw Error('Boss pool or automatic replacement');for(const m of r.materialDefs)if(eq.materials[m.id]!==before.materials[m.id]+(t[m.id]||0))throw Error('Boss materials doubled');if(!valid(sample))throw Error('Boss gear not saveable');for(const [lvl,tier] of [[44,1],[45,2],[49,2],[50,3],[95,3],[100,4],[1500,31]]){const hero=defaults();hero.xp=WonderProgress.xpAt(lvl);const prize=r.bossLoot(hero,id,()=>.7);if(r.catalog[prize.entry.template].tier!==tier)throw Error('Boss reward level band '+id+' at '+lvl);}}
+{const hero=defaults(),r=WonderGear;hero.xp=WonderProgress.xpAt(1500);const rolls=[.95,1/30,0];const reward=r.bossLoot(hero,'mistwood',()=>rolls.shift());if(r.catalog[reward.entry.template].tier!==3)throw Error('T3 must remain available at level cap');
  // Quality ladder: five Orange pieces of one tier and family make a 2-Star Red of the chosen slot.
- hero.xp=49*WonderProgress.xpPerLevel;r.state(hero).materials.stone=99999;const orange=Array.from({length:3},(_,i)=>r.addDrop(hero,2,['boots','armor','bracers'][i],2));orange[1].enhance=6;orange[2].gems=2;
+ hero.xp=WonderProgress.xpAt(50);r.state(hero).materials.stone=99999;const orange=Array.from({length:3},(_,i)=>r.addDrop(hero,2,['boots','armor','bracers'][i],2));orange[1].enhance=6;orange[2].gems=2;
  const ids=orange.map(e=>e.uid),ring=r.addDrop(hero,2,'spiritluck',2).uid,purple=r.addDrop(hero,2,'bow',1).uid,low=r.addDrop(hero,1,'bow',2).uid,before=JSON.stringify(hero);
  for(const bad of [[...ids.slice(1),ring],[...ids.slice(1),purple],[...ids.slice(1),low],[...ids.slice(1),ids[1]],[...ids,ids[0]],[],[hero.equipment.equipped.bow]])if(r.craftGear(hero,'bow',2,3,bad).ok||JSON.stringify(hero)!==before)throw Error('Invalid craft spent pieces '+bad);
  if(r.craftGear(hero,'bow',2,2,ids).ok||r.craftGear(hero,'nope',2,3,ids).ok||r.craftChance(3,5)!==1||r.craftChance(3,2)!==0||r.craftChance(3,3)!==1||r.craftChance(3,3,13)!==.6||r.craftChance(3,4,8)!==1||r.craftChance(3,3,4)!==1||r.craftChance(3,3,5)!==.75||r.craftRecipe(3,20).need!==5||r.craftRecipe(3,21).need!==6||r.craftChance(3,2,13)!==0||r.craftRecipe(3,13).places!==6||r.craftChance(4,2)!==0||r.craftChance(4,3)!==1||r.perform(hero,ids[0],'star').ok)throw Error('Recipe rules');
@@ -363,7 +363,7 @@ stopGame();S=defaults();launchBattle('dungeon','mistwood');game.stage=2;game.cle
 `,context);
 vm.runInContext(`
 {
-const P=WonderProgress,edge={...defaults(),xp:P.xpCap-10};if(P.level(edge.xp)!==1499||P.award(edge,450,50)!==10||P.level(edge.xp)!==1500||P.award(edge,999)!==0)throw Error('Level cap or actualXP');if(P.level(1500)!==11||P.level(1e12)!==1500)throw Error('Legacy level preservation or capped stats');
+const P=WonderProgress,edge={...defaults(),xp:P.xpCap-10};if(P.level(edge.xp)!==1499||P.award(edge,450,50)!==10||P.level(edge.xp)!==1500||P.award(edge,999)!==0)throw Error('Level cap or actualXP');if(P.level(P.migrate({xp:1500+75}).xp)!==11||P.into(P.migrate({xp:1500+75}).xp).cur!==Math.floor(P.need(11)/2)||P.migrate({xp:1}).xpc!==2||P.level(1e12)!==1500)throw Error('Legacy level preservation or capped stats');
 for(const bad of [null,{day:'2026-11-12',used:3,completed:0},{day:'2026-02-30',used:1,completed:0},{day:'2026-11-12',used:1,completed:-1}])if(P.validDaily(bad))throw Error('Malformed EXP daily save');if(!P.validDaily(undefined))throw Error('Old EXP save rejected');
 const dailySave=defaults(),today=Date.UTC(2026,10,12,23,59),tomorrow=Date.UTC(2026,10,13);if(!P.consume(dailySave,today)||!P.consume(dailySave,today)||P.consume(dailySave,today))throw Error('Daily entry limit');dailySave.expDungeon.completed=7;if(!P.consume(dailySave,tomorrow)||dailySave.expDungeon.used!==1||dailySave.expDungeon.completed!==7)throw Error('UTC rollover');if(!valid(JSON.parse(JSON.stringify(dailySave))))throw Error('Daily save reload');
 for(const members of [[],['nyra'],['nyra','pip']]){stopGame();S=defaults();expParty=[...members];const expectedXP=expAwardPreview(members.length),beforeGear=JSON.stringify(S.equipment);startExpDungeon();const entered=JSON.stringify(S.expDungeon);startExpDungeon();if(JSON.stringify(S.expDungeon)!==entered||game.expRun.party.length!==members.length)throw Error('Double entry or group snapshot');expParty=[];for(let i=0;i<15000&&!game.ended;i++){if(game.crawl.exitReady)walkDungeon();battleSkill('burst');if(game.hp<game.maxhp*.72)battleSkill('heal');if(game.telegraph>0&&game.telegraph<.7)battleSkill('dodge');updateBattle(1/60);}if(!game.won||S.xp!==expectedXP||S.expDungeon.completed!==1||S.expDungeon.used!==1||S.dungeonWins!==0||S.adventure?.pending||JSON.stringify(S.equipment)!==beforeGear)throw Error('EXP clear rewards or wrong mode');const after=JSON.stringify(S);endBattle(true);if(JSON.stringify(S)!==after)throw Error('EXP duplicate payout');if(!valid(S))throw Error('EXP save rejected');}
@@ -475,7 +475,7 @@ S=JSON.parse(JSON.stringify(S));
 if (!WonderGear.valid(S.equipment)||!S.equipment.items.find(i=>i.uid===11).stored) throw Error('Warehouse reload');
 if (WonderGear.perform(S,11,'equip').ok||WonderGear.salvage(S,11).ok) throw Error('Stored item protection');
 transferGear(11,false);
-S.xp=99*150;if (!WonderGear.perform(S,11,'equip').ok) throw Error('Withdrawn item must be usable');
+S.xp=WonderProgress.xpAt(100);if (!WonderGear.perform(S,11,'equip').ok) throw Error('Withdrawn item must be usable');
 transferGear(11,true);
 if (S.equipment.items.find(i=>i.uid===11).stored) throw Error('Equipped item deposit');
 // the v301 bottom bar and section tabs are gone (user 2026-12-04): nav() leaves #nav empty outside Fashion
@@ -658,8 +658,8 @@ console.log('PASS: atomic wings/weapons previews, stale requests ignored, techni
 vm.runInContext(`{
  const r=WonderGear;S=defaults();
  if(r.assistSlots(S)!==12||r.petTeam(S).length!==15)throw Error('A new hero has one page of twelve assist slots');
- S.xp=49*WonderProgress.xpPerLevel;if(r.assistSlots(S)!==24)throw Error('Level 50 opens the second assist page');
- S.xp=299*WonderProgress.xpPerLevel;if(r.assistSlots(S)!==48||r.petTeam(S).length!==51)throw Error('Level 300 opens all four assist pages');
+ S.xp=WonderProgress.xpAt(50);if(r.assistSlots(S)!==24)throw Error('Level 50 opens the second assist page');
+ S.xp=WonderProgress.xpAt(300);if(r.assistSlots(S)!==48||r.petTeam(S).length!==51)throw Error('Level 300 opens all four assist pages');
  S=defaults();const commons=r.familiars.filter(p=>p.rarity==='Common').map(p=>p.id),rares=r.familiars.filter(p=>p.rarity==='Rare').map(p=>p.id);
  if(r.synthesizePet(S,'Rare',Array(6).fill(commons[0])))throw Error('Synthesis needs spare copies');
  r.addPetSpare(S,commons[0],4);r.addPetSpare(S,commons[1],2);r.addPetSpare(S,'d0');
@@ -762,10 +762,10 @@ vm.runInContext(`{
  for(const bad of [{lv:{'fashion-wing-3':51}},{st:{'fashion-wing-3':6}},{lv:{'fashion-wing-9':3}},{lv:{'fashion-wing-25':2},st:{'fashion-wing-25':1}},{lv:[]},'x'])if(W.valid(bad,S))throw Error('Bad Wing Ascension data refused: '+JSON.stringify(bad));
  const T=JSON.parse(JSON.stringify(S));T.wingup.lv['fashion-wing-25']=60;if(valid(T))throw Error('valid() checks wingup');
  const d=M.get('wing');if(!d||d.mat!=='wingPlume'||!M.list.includes(d))throw Error('Skyplume Spire is a material dungeon');
- S.xp=WonderProgress.xpPerLevel*60;M.rng=()=>0;const r=M.raid(S,'wing',0,1e9,60,t);M.rng=Math.random;
+ S.xp=WonderProgress.xpAt(111);M.rng=()=>0;const r=M.raid(S,'wing',0,1e9,110,t);M.rng=Math.random;
  if(!r||!r.win||r.mat!=='wingPlume'||!r.extra||r.extra.id!=='wingQuill')throw Error('Skyplume Spire pays plumes and quills');
  if(M.raid(S,'wing',1,1e9,60,t))throw Error('Elite opens at Lv. 75');
- if(!MustDo.list(S,60).some(x=>x.id==='md-wing'&&!x.lock))throw Error('Must-Do card for Skyplume Spire');
+ if(!MustDo.list(S,110).some(x=>x.id==='md-wing'&&!x.lock))throw Error('Must-Do card for Skyplume Spire');
  if(!W.due(S)||!homePowers().some(([n,,dot])=>n==='Wing Ascension'&&dot))throw Error('Power Up row with a dot');
  go('fashion');changeFashionTab('Wings');wingPreview='fashion-wing-3';reinaAtelier();if(!$('#main').innerHTML.includes('wu-asc'))throw Error('Fashion Wings panel has Ascend');
  wingUpPop('fashion-wing-3');if(!$('#modalBody').innerHTML.includes('Wing Ascension'))throw Error('Wing Ascension pop-up');$('#modal').close();
@@ -787,7 +787,7 @@ vm.runInContext(`{
  if(W.bonus(S).attack!==600)throw Error('Morph stars add their stats');
  if(!valid(JSON.parse(JSON.stringify(S))))throw Error('Wings room save valid');
  for(const bad of [{lv:2000,pts:0,f:{},ms:{}},{lv:1,pts:999,f:{},ms:{}},{lv:1,pts:0,f:{featherHawk:99},ms:{}},{lv:1,pts:0,f:{},ms:{'fashion-wing-38':1}},{lv:1,pts:0,f:{nope:1},ms:{}},[]])if(W.valid(bad,S))throw Error('Bad Wings room data refused: '+JSON.stringify(bad));
- S.xp=WonderProgress.xpPerLevel*60;M.rng=()=>0;const r=M.raid(S,'wing',0,1e9,60,t);M.rng=Math.random;
+ S.xp=WonderProgress.xpAt(111);M.rng=()=>0;const r=M.raid(S,'wing',0,1e9,110,t);M.rng=Math.random;
  if(!r||!r.more||!r.more.featherHawk||!r.more.wsDuskmoth||!r.more.featherSun)throw Error('Skyplume Spire pays feathers and dungeon wing copies');
  if(!WonderGear.bossRare.some(x=>x.id==='wsDuskmoth')||!WonderGear.bossRare.some(x=>x.id==='wsPolar'))throw Error('Guardians drop dungeon wings');
  if(!homePowers().some(([n])=>n==='Wings'))throw Error('Power Up row Wings');
@@ -810,7 +810,7 @@ vm.runInContext(`{
  if(F.wear(S,'orrery')||!F.wear(S,'dawn')||F.look(S)!=='dawn')throw Error('Transform only to activated looks');
  if(!valid(JSON.parse(JSON.stringify(S))))throw Error('Soulforge save valid');
  for(const bad of [{lv:2000,pts:0,f:{},ms:{}},{lv:1,pts:999,f:{},ms:{}},{lv:1,pts:0,f:{soulKnight:99},ms:{}},{lv:1,pts:0,f:{},ms:{nope:1}},{lv:1,pts:0,f:{},ms:{},look:'orrery'},[]])if(F.valid(bad))throw Error('bad Soulforge save accepted '+JSON.stringify(bad));
- S.xp=WonderProgress.xpPerLevel*70;M.rng=()=>0;const r=M.raid(S,'soul',0,1e9,70,t);M.rng=Math.random;
+ S.xp=WonderProgress.xpAt(511);M.rng=()=>0;const r=M.raid(S,'soul',0,1e9,510,t);M.rng=Math.random;
  if(!r||r.mat!=='sfEssence'||!r.more||!r.more.soulKnight||!r.more.sfKey)throw Error('Soulforge Hall pays essence, souls and SSR copies '+JSON.stringify(r));
  if(!g.bossRare.some(x=>x.id==='sfKey'))throw Error('Guardians drop SSR relics');
  for(const r of Rites.list)if(!Rites.oddsOf(r).relic||!Rites.relicBy[r.id].length)throw Error('every rite has Soulforge relics');
@@ -836,7 +836,7 @@ vm.runInContext(`{
  if(F.lookStats('magma',2).attack!==40||Math.abs(F.lookStats('magma',2).damageBonus-.77)>.01||F.lookStats('void',1).attackPercent!==3.33||F.need2('magma',1)!==2)throw Error('UR stars +15% DMG, second star 2 copies');
  if(!valid(JSON.parse(JSON.stringify(S))))throw Error('Hallowed Bow save valid');
  for(const bad of [{lv:2000,pts:0,f:{},ms:{}},{lv:1,pts:0,f:{hwSilver:9},ms:{}},{lv:1,pts:0,f:{},ms:{nope:1}},{lv:1,pts:0,f:{},ms:{},look:'magma'}])if(F.valid(bad))throw Error('bad Hallowed Bow save accepted '+JSON.stringify(bad));
- S.xp=WonderProgress.xpPerLevel*75;M.rng=()=>0;const r=M.raid(S,'holy',0,1e9,75,t);M.rng=Math.random;
+ S.xp=WonderProgress.xpAt(711);M.rng=()=>0;const r=M.raid(S,'holy',0,1e9,710,t);M.rng=Math.random;
  if(!r||r.mat!=='hwEssence'||!r.more||!r.more.hwSilver||!r.more.hwVerdant)throw Error('Hallowed Grove pays essence, emblems and SSR copies '+JSON.stringify(r));
  if(!g.bossRare.some(x=>x.id==='hwVerdant'))throw Error('Guardians drop SSR bows');
  for(const m of F.looks)if(!g.bagItemById[m.item]||(m.rar!=='SSR'&&!Object.values(Rites.relicBy).some(l=>l.some(([id])=>id===m.item))))throw Error('bow copy item / UR in Star Rites '+m.item);
@@ -861,7 +861,7 @@ vm.runInContext(`{
  g.bagAdd(S,'sdJade',1);if(!F.ascend(S,'jade')||F.bonus(S).attack<2400||Math.abs(F.lookStats('jade',2).attackPercent-8.63)>.01)throw Error('SP Jadecrown: huge stats, ATK% +15% a star');
  if(!valid(JSON.parse(JSON.stringify(S))))throw Error('Spirit Dragon save valid');
  for(const bad of [{lv:2000,pts:0,f:{},ms:{}},{lv:1,pts:0,f:{sdVirid:99},ms:{}},{lv:1,pts:0,f:{sdLotus:1},ms:{}},{lv:1,pts:0,f:{},ms:{nope:1}},{lv:1,pts:0,f:{},ms:{},look:'night'}])if(F.valid(bad))throw Error('bad Spirit Dragon save accepted '+JSON.stringify(bad));
- S.xp=WonderProgress.xpPerLevel*85;M.rng=()=>0;const r=M.raid(S,'dragon',0,1e9,85,t);M.rng=Math.random;
+ S.xp=WonderProgress.xpAt(1011);M.rng=()=>0;const r=M.raid(S,'dragon',0,1e9,1010,t);M.rng=Math.random;
  if(!r||r.mat!=='sdStone'||!r.more||!r.more.sdVirid||!r.more.sdAmethyst)throw Error("Dragon's Lair pays stones, crystals and UR copies "+JSON.stringify(r));
  if(!g.bossRare.some(x=>x.id==='sdDawn'))throw Error('Guardians drop UR dragons');
  const j=Rites.scaleShop.find(w=>w.id==='sdJade');if(!j||j.price!==30000||j.limit!==1)throw Error('Jadecrown in the Dragon Scale Exchange, 30,000, one a rite');
@@ -891,7 +891,7 @@ vm.runInContext(`{
  for(const bad of [{lv:2000,pts:0,f:{},ms:{}},{lv:1,pts:0,f:{paHoly:5},ms:{}},{lv:1,pts:0,f:{},ms:{nope:1}},{lv:1,pts:0,f:{},ms:{},look:'chrono'},{lv:1,pts:0,f:{},ms:{},hide:1}])if(F.valid(bad))throw Error('bad Pet Aura save accepted '+JSON.stringify(bad));
  if(!petAuraHome().includes('petaura-starglint'))throw Error('Shown aura under the home pets');
  S.paura.hide=true;if(petAuraHome()!==''||!valid(S))throw Error('Hide');S.paura.hide=false;
- S.xp=WonderProgress.xpPerLevel*60;M.rng=()=>0;const r=M.raid(S,'aura',0,1e9,60,t);M.rng=Math.random;
+ S.xp=WonderProgress.xpAt(311);M.rng=()=>0;const r=M.raid(S,'aura',0,1e9,310,t);M.rng=Math.random;
  if(!r||r.mat!=='paEssence'||!r.more||!r.more.paOcean||!r.more.paStarglint)throw Error('Aura Sanctum pays essence, spirits and SSR copies '+JSON.stringify(r));
  for(const m of F.looks)if(!g.bagItemById[m.item]||(m.rar==='UR'&&!Object.values(Rites.relicBy).some(l=>l.some(([id])=>id===m.item))))throw Error('aura copy item / UR in Star Rites '+m.item);
  if(!homePowers().some(([n])=>n==='Pet Aura'))throw Error('Power Up row Pet Aura');
@@ -917,7 +917,7 @@ vm.runInContext(`{
  if(!radianceHome().includes('radiance-azure'))throw Error('Shown radiance under the hero');
  home();if(!$('#main').innerHTML.includes('rx-home'))throw Error('Home hero stands on her radiance');
  S.radiance.hide=true;if(radianceHome()!==''||!valid(S))throw Error('Hide');S.radiance.hide=false;
- S.xp=WonderProgress.xpPerLevel*65;M.rng=()=>0;const r=M.raid(S,'rad',0,1e9,65,t);M.rng=Math.random;
+ S.xp=WonderProgress.xpAt(611);M.rng=()=>0;const r=M.raid(S,'rad',0,1e9,610,t);M.rng=Math.random;
  if(!r||r.mat!=='rxEssence'||!r.more||!r.more.rxFallen||!r.more.rxLotus)throw Error('Radiant Spire pays essence, inscriptions and SSR copies '+JSON.stringify(r));
  for(const m of F.looks)if(!g.bagItemById[m.item]||(m.rar!=='SSR'&&!Object.values(Rites.relicBy).some(l=>l.some(([id])=>id===m.item))))throw Error('radiance copy item / UR-MR in Star Rites '+m.item);
  if(!homePowers().some(([n])=>n==='Radiance'))throw Error('Power Up row Radiance');
@@ -945,7 +945,7 @@ vm.runInContext(`{
  const d=F.day(t);S.aegis.rd={d,n:5000};const due=F.roll(S,t+F.dayMs);
  if(!due||due.rank!==1||!due.items[F.rushShield(d)]||F.roll(S,t+F.dayMs))throw Error('Day turns: place paid once, No.1 gets the UR shield of the day');
  S.aegis.rk={w:1,n:9};if(!valid(JSON.parse(JSON.stringify(S))))throw Error('old weekly rush fields still valid');
- S.xp=WonderProgress.xpPerLevel*80;M.rng=()=>0;const rr=M.raid(S,'aegis',0,1e9,80,t);M.rng=Math.random;
+ S.xp=WonderProgress.xpAt(811);M.rng=()=>0;const rr=M.raid(S,'aegis',0,1e9,810,t);M.rng=Math.random;
  if(!rr||rr.mat!=='agEssence'||!rr.more||!rr.more.agSun||!rr.more.agGlacier)throw Error('Aegis Bastion pays essence, elixirs, SSR copies '+JSON.stringify(rr));
  for(const m of F.looks)if(!g.bagItemById[m.item]||(m.rar!=='SSR'&&!Object.values(Rites.relicBy).some(l=>l.some(([id])=>id===m.item))))throw Error('shield copy / UR in Star Rites '+m.item);
  if(!homePowers().some(([n])=>n==='Aegis'))throw Error('Power Up row Aegis');
@@ -1038,8 +1038,8 @@ vm.runInContext(`{
  if(T.restoreWhy(S,'tortoise')||T.restore(S,'tortoise')<1||JSON.stringify(v.g.tortoise)!==lay)throw Error('Restore puts the summon layout back');
  if(T.restoreWhy(S,'eagle')!=='Restore works for summoned titans only.')throw Error('Restore only for summoned');
  // summon slots: level + Titan Summon Cards
- if(T.slots(S)!==1||T.unlockWhy(S,10).indexOf('hero Lv. 60')<0||T.unlockWhy(S,60)!=='Needs 3 Titan Summon Cards.')throw Error('Slot 2 needs Lv. 60 and cards');
- g.bagAdd(S,'titanCard',3);if(!T.unlock(S,60)||T.slots(S)!==2||g.bagCount(S,'titanCard')!==0)throw Error('Unlock slot 2 with 3 cards');
+ if(T.slots(S)!==1||T.unlockWhy(S,10).indexOf('hero Lv. 300')<0||T.unlockWhy(S,300)!=='Needs 3 Titan Summon Cards.')throw Error('Slot 2 needs Lv. 300 and cards');
+ g.bagAdd(S,'titanCard',3);if(!T.unlock(S,300)||T.slots(S)!==2||g.bagCount(S,'titanCard')!==0)throw Error('Unlock slot 2 with 3 cards');
  const n=T.clear(S,'tortoise');if(!n||T.isOn(S,'tortoise')||T.placed(S,'tortoise').length)throw Error('Quick Unequip cancels and takes off');
  // enhance with Rune Essence, cap per tier, tier-up keeps the level
  const s0=v.p[0];v.ch=1e6;const up=T.enhance(S,s0.i,'next');if(up!==1||s0.l!==2||v.ch!==1e6-T.needExp(1))throw Error('Enhance = one level');
@@ -1527,7 +1527,7 @@ vm.runInContext(`{
  if(!Q.valid(T.gquest)||!valid(JSON.parse(JSON.stringify(T)))||Q.valid({day:'2026-12-01',got:['nope']})||Q.valid({day:'2026-12-01',box:[7]}))throw Error('Guild Quests save');
 }`,context);
 vm.runInContext(`{
- const M=MustDo,t0=Date.UTC(2026,10,30,12),t1=t0+864e5,lv=30;S=defaults();S.xp=WonderProgress.xpPerLevel*29;
+ const M=MustDo,t0=Date.UTC(2026,10,30,12),t1=t0+864e5,lv=30;S=defaults();S.xp=WonderProgress.xpAt(30);
  if(M.week(t0)!=='2026-11-30'||M.week(t1)!=='2026-11-30'||M.week(t0-864e5)!=='2026-11-23')throw Error('Week starts Monday UTC');
  M.state(S,t0);M.tick(S,'arena',5,t0);M.tick(S,'dungeon',5,t0);S.matdun={day:M.day(t0),used:{mount:1},bought:{}};
  M.state(S,t1);const e=S.mustdo.miss;if(e.length!==1||e[0].d!=='2026-11-30'||e[0].m.arena||e[0].m.dungeon!==10||e[0].m.exp!==2||e[0].m['md-mount']!==1||e[0].m['md-elf']!==2||e[0].m['md-back'])throw Error('Missed rows recorded at the day change: '+JSON.stringify(e));
@@ -2478,7 +2478,7 @@ vm.runInContext(`{const s=defaults(),G=WonderGear;s.gold=1e7;s.pearls=10000;s.xp
 if(Mind.open(s)||Object.keys(Mind.bonus(s)).length)throw Error('closed below Lv. 900');s.bag={mindChest:2};
 if(!G.useBagItem(s,'mindChest',1,()=>.5).ok||Mind.data(s).bag.length!==1)throw Error('reliquary gives a piece even before');
 if(Mind.equip(s,Mind.data(s).bag[0].u))throw Error('equip refused before Lv. 900');
-s.xp=899*150;if(Mind.open(s))throw Error('needs Rank Advance R16');s.advance={r:16};if(!Mind.open(s)||Mind.heroTier(s)!==1)throw Error('open at 900, T1');s.xp=999*150;if(Mind.heroTier(s)!==3)throw Error('T3 at Lv. 1000');s.xp=899*150;
+s.xp=WonderProgress.xpAt(900);if(Mind.open(s))throw Error('needs Rank Advance R16');s.advance={r:16};if(!Mind.open(s)||Mind.heroTier(s)!==1)throw Error('open at 900, T1');s.xp=WonderProgress.xpAt(1000);if(Mind.heroTier(s)!==3)throw Error('T3 at Lv. 1000');s.xp=WonderProgress.xpAt(900);
 const a0=G.stats(s).attack;const p=Mind.data(s).bag[0];if(!Mind.equip(s,p.u)||Mind.worn(s,p.s)!==p)throw Error('equip');
 if(!Object.keys(Mind.bonus(s)).length)throw Error('stats count');
 for(let k=0;k<9;k++)if(k!==p.s)Mind.data(s).bag.push(Mind.make(s,k,0,1));if(Mind.quick(s)!==8)throw Error('quick equip 8');
@@ -2488,7 +2488,7 @@ const r=Mind.synth(s,1,1,4,us);if(!r||r.q!==1||r.s!==4||Mind.data(s).bag.length!
 if(Mind.spares(s).length)throw Error('red not a spare');Mind.equip(s,r.u);if(Mind.spares(s).length!==1)throw Error('old orange spare');
 const sm=Mind.smelt(s,Mind.spares(s).map(x=>x.u));if(sm.essence!==10||G.bagCount(s,'mindEssence')!==10)throw Error('smelt');
 if(Mind.enhance(s,4,99)<1||Mind.enh(s,4)<1)throw Error('enhance');const e4=Mind.enh(s,4);Mind.data(s).bag.push(Mind.make(s,4,2,1));Mind.equip(s,Mind.data(s).bag.at(-1).u);if(Mind.enh(s,4)!==e4)throw Error('enhance stays in slot');
-if(Mind.advance(s,4))throw Error('advance capped by tier');s.xp=949*150;G.bagAdd(s,'mindPrism',5);if(!Mind.advance(s,4)||Mind.worn(s,4).t!==2)throw Error('advance');
+if(Mind.advance(s,4))throw Error('advance capped by tier');s.xp=WonderProgress.xpAt(950);G.bagAdd(s,'mindPrism',5);if(!Mind.advance(s,4)||Mind.worn(s,4).t!==2)throw Error('advance');
 G.bagAdd(s,'mindFlame',1);if(!Mind.temperUp(s,4)||Mind.temper(s,4)!==1)throw Error('temper');
 if(!Mind.buy(s,'c',Date.UTC(2026,11,7))||!Mind.buy(s,'c',Date.UTC(2026,11,7))||Mind.buy(s,'c',Date.UTC(2026,11,7)))throw Error('market limit');
 if(!Mind.valid(s.mind)||!valid(s))throw Error('save validates');const bad=JSON.parse(JSON.stringify(s.mind));bad.eq[0]={u:99,s:3,q:0,t:1};if(Mind.valid(bad))throw Error('wrong slot rejected');
@@ -2502,14 +2502,14 @@ if(A.markUp(s))throw Error('mark needs sigils');s.bag={advSigil:50};if(A.quick(s
 const lose=A.trial(s,100);if(lose.win||!(lose.pct>=1)||A.rank(s)!==0)throw Error('trial lost keeps rank');
 const win=A.trial(s,1e12);if(!win.win||A.rank(s)!==1||A.phase(s)!==1||A.peek(s).m!==0||G.bagCount(s,'chest3')!==1||!s.costumes.owned.includes('thmeadow')||s.costumes.equipped.reina!=='thmeadow')throw Error('rank up + rewards + gown');
 const st=G.stats(s),b=A.bonus(s);if(!(b.attack>0)||!A.valid(s.advance)||A.valid({r:29})||A.valid({c:16}))throw Error('bonus / valid');
-{const t={xp:500*150,heroTalents:{}};if(Talents.earned(t)!==0)throw Error('talents need R6');t.advance={r:6};if(!(Talents.earned(t)>90))throw Error('talents at R6');t.advance={r:0};t.heroTalents={x:1};if(!(Talents.earned(t)>90))throw Error('talents kept')}if(A.petCap(s)!==2||G.petCapOf(s,'d0')!==22||A.skillMul(s)!==1.05||A.levels[0]!==150||A.levels[15]!==900||A.bossCount(16)!==170)throw Error('pet cap / skill / levels');if(A.dropMul(s,'wsPolar')!==1.05||A.dropMul(s,'gembox')!==1)throw Error('drop multiplier');
+{const t={xp:WonderProgress.xpAt(501),heroTalents:{}};if(Talents.earned(t)!==0)throw Error('talents need R6');t.advance={r:6};if(!(Talents.earned(t)>90))throw Error('talents at R6');t.advance={r:0};t.heroTalents={x:1};if(!(Talents.earned(t)>90))throw Error('talents kept')}if(A.petCap(s)!==2||G.petCapOf(s,'d0')!==22||A.skillMul(s)!==1.05||A.levels[0]!==150||A.levels[15]!==900||A.bossCount(16)!==170)throw Error('pet cap / skill / levels');if(A.dropMul(s,'wsPolar')!==1.05||A.dropMul(s,'gembox')!==1)throw Error('drop multiplier');
 if(!G.valid||!valid({...defaults(),advance:{r:2,c:3,m:4,best:9}})||valid({...defaults(),advance:{r:'x'}}))throw Error('save validation');
 S=s;showAdvance();if(!$('#main').innerHTML.includes('av-track'))throw Error('room');advStatsPop();advTitleCard(1);if(!advanceHome().includes('R2 · Phase 1/3'))throw Error('home bar')}`,context);console.log('PASS Rank Advance: three phases, marks with Ascent Sigils, trial, rank title, drop bonus, home bar');
 vm.runInContext(`{window.WOW_NO_GATE=false;const U=Unlocks,f={...defaults(),xp:0};delete f.unl;if(!U.why(f,'garden').includes('Lv. 10')||U.why(f,'home')||U.why(f,'dungeons'))throw Error('fresh save gated');
 U.st(f);if(f.unl.old.length||f.unl.seen.length)throw Error('fresh grandfathers nothing');
 const o={...defaults(),xp:0,garden:{},relics:{own:{}}};delete o.unl;U.st(o);if(U.why(o,'garden')||U.why(o,'relics')||!U.why(o,'titans'))throw Error('used systems stay open');
-f.xp=12*150;if(U.why(f,'garden')||U.why(f,'cityGuild')!==''||!U.why(f,'cityCompanion'))throw Error('opens by level');const nw=U.fresh(f).map(u=>u.id).join();if(nw!=='fishing,garden,guild')throw Error('fresh list '+nw);
-f.xp=500*150;if(!U.why(f,'citySkill').includes('R6 (Lv. 400)'))throw Error('rank gate');f.advance={r:6};if(U.why(f,'citySkill'))throw Error('R6 opens talents');
+f.xp=WonderProgress.xpAt(13);if(U.why(f,'garden')||U.why(f,'cityGuild')!==''||!U.why(f,'cityCompanion'))throw Error('opens by level');const nw=U.fresh(f).map(u=>u.id).join();if(nw!=='fishing,garden,guild')throw Error('fresh list '+nw);
+f.xp=WonderProgress.xpAt(501);if(!U.why(f,'citySkill').includes('R6 (Lv. 400)'))throw Error('rank gate');f.advance={r:6};if(U.why(f,'citySkill'))throw Error('R6 opens talents');
 if(!U.valid(f.unl)||U.valid({old:['nope'],seen:[]})||!valid({...defaults(),unl:{old:[],seen:['garden']}})||valid({...defaults(),unl:{old:1}}))throw Error('unl validation');
 S=f;f.xp=0;go('garden');if(!$('#modalBody').innerHTML.includes('Opens at Lv. 10'))throw Error('lock card');unlockRoad();if(!$('#modalBody').innerHTML.includes('Level road'))throw Error('road');
-f.xp=12*150;screen='home';$('#modal').close();unlockNews();if(!$('#modalBody').innerHTML.includes('New system!')||!f.unl.seen.includes('fishing'))throw Error('news');window.WOW_NO_GATE=true}`,context);console.log('PASS Level road: systems open by level / rank, lock card, road, New system!, used systems stay open');
+f.xp=WonderProgress.xpAt(13);screen='home';$('#modal').close();unlockNews();if(!$('#modalBody').innerHTML.includes('New system!')||!f.unl.seen.includes('fishing'))throw Error('news');window.WOW_NO_GATE=true}`,context);console.log('PASS Level road: systems open by level / rank, lock card, road, New system!, used systems stay open');
