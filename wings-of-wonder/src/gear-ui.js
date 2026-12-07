@@ -1575,7 +1575,7 @@ function cityCompanion(){
  const r=WonderGear,key=companionKey,t=r.companionTypes[key],v=r.companionState(S,key);
  if(companionMode==='Looks')companionMode='Morphing';
  const list=companionChoices(key),pick0=companionPicked(key);
- const nav=Object.entries(r.companionTypes).map(([k,x])=>'<button aria-pressed="'+(k===key)+'" onclick="companionTab(\''+k+'\',companionMode)"><img src="'+companionIcon(k,k==='mount'?chosenMount().id:r.companionSkin(S,k).id)+'" alt=""><span>'+x.name+'</span>'+(CompUp.due(S,k)?'<i class="cu-dot"></i>':'')+'</button>').join('');
+ const nav=Object.entries(r.companionTypes).map(([k,x])=>'<button aria-pressed="'+(k===key)+'" onclick="companionTab(\''+k+'\',companionMode)"><img src="'+companionIcon(k,k==='mount'?chosenMount().id:r.companionSkin(S,k).id)+'" alt=""><span>'+x.name+'</span>'+(CompUp.due(S,k)?'<i class="cu-dot"></i>':'')+((k==='cloak'||k==='mount')&&typeof rrTabTag==='function'?rrTabTag(k):'')+'</button>').join('');
  const modes='<div class="comp-modes">'+companionModes(key).map(m=>'<button aria-pressed="'+(m===companionMode)+'" onclick="companionTab(\''+key+'\',\''+m+'\')">'+m+(m==='Upgrade'&&CompUp.due(S,key)&&(!CompUp.upgradeWhy(S,key)||CompUp.charmsOf(key).some((_,i)=>!CompUp.charmWhy(S,key,i)))||m==='Tier-up'&&(key==='back'?CompUp.backDue(S):!CompUp.tierWhy(S,key))?'<i class="cu-dot"></i>':'')+'</button>').join('')+'</div>';
  const top='<div class="comp-top"><strong>'+t.name+'</strong>'+[['gold',S.gold],['wishes',S.tickets],['crystals',S.scales]].map(([i,n])=>'<span>'+uiIcon(i)+fmt(n)+'</span>').join('')+'</div>';
  const foot=modes+'<div class="comp-nav"><button class="comp-back" data-back aria-label="Back to city" onclick="go(\'home\')">‹</button>'+nav+'</div>';
@@ -1607,7 +1607,7 @@ function cityCompanion(){
   :key==='footprint'?'<span class="cu-stepfig"><img class="comp-figure" src="'+registeredLookPath(look.dress,look.hair,weapon,'','')+'" alt="Reina">'+stepTrack(pick.id,'room-steps')+'</span>'
   :'<img class="comp-figure" src="'+registeredLookPath(look.dress,look.hair,weapon,'',wardrobeExtrasTag({[key]:pick.id}))+'" alt="Reina with '+esc(pick.name)+'">';
  $('#main').innerHTML='<section class="comp-room cu-room'+(key==='back'?' cu-back':'')+'" data-mode="'+companionMode+'">'+top
-  +'<div class="comp-stage"><h2>'+title+'</h2><b class="cu-cp">⚔ '+fmt(Math.round(cp))+'</b>'+(key!=='mount'?'<label class="cu-hide"><input type="checkbox" '+(v.hidden?'checked':'')+' onchange="cuHide(\''+key+'\',this.checked)"> Hide</label>':'')+preview+(companionMode==='Upgrade'?cuPrivRibbon():'')+(key==='back'?'<button class="cu-spsk" onclick="cuBackSkills()">'+denPlain+'<i>✦</i><span>Special Skill</span>'+(CompUp.backSkillDue(S)?'<em class="cu-dot"></em>':'')+'</button>':'')+'</div>'
+  +'<div class="comp-stage">'+((key==='cloak'||key==='mount')&&typeof rrHint==='function'?rrHint(key,'cityCompanion'):'')+'<h2>'+title+'</h2><b class="cu-cp">⚔ '+fmt(Math.round(cp))+'</b>'+(key!=='mount'?'<label class="cu-hide"><input type="checkbox" '+(v.hidden?'checked':'')+' onchange="cuHide(\''+key+'\',this.checked)"> Hide</label>':'')+preview+(companionMode==='Upgrade'?cuPrivRibbon():'')+(key==='back'?'<button class="cu-spsk" onclick="cuBackSkills()">'+denPlain+'<i>✦</i><span>Special Skill</span>'+(CompUp.backSkillDue(S)?'<em class="cu-dot"></em>':'')+'</button>':'')+'</div>'
   +strip
   +'<div class="comp-panel"><div class="comp-stats">'+body.stats+'</div><div class="comp-action">'+body.action+'</div></div>'
   +foot+'</section>';

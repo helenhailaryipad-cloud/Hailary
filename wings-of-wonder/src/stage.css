@@ -17801,3 +17801,17 @@ html body #stage #main .hh-stage .hh-orb,html body #stage #main .hh-stage .hh-gr
 #main .hh-grand{top:0}
 .hh-note b{color:#2a4a7a!important}
 @container (max-height:820px){#main .hh-orb.hh-o0,#main .hh-orb.hh-o1{top:40%}#main .hh-orb.hh-o2,#main .hh-orb.hh-o3{top:66%}#main .hh-grand{top:0}}
+/* Ranking Rush hint in the room of the day (top right, like the reference) and a ribbon on that room's tab */
+html body #stage #main .rr-hint{position:absolute!important;top:min(1.5cqw,1cqh);right:min(2.4cqw,1.6cqh);left:auto;z-index:4;display:flex;flex-direction:column;align-items:center;gap:1px;width:min(27cqw,19cqh);min-height:0;margin:0;padding:.45em .35em .9em;font-size:min(2.7cqw,1.9cqh);border:2px solid #e9b949!important;border-radius:10px 10px 40% 40%/10px 10px 24% 24%;background:linear-gradient(#fff6dc,#ffd9c4)!important;box-shadow:0 3px 8px #6a2a1a33!important;color:#7a2a18!important;text-align:center}
+#main .rr-hint::before{display:none}#main .rr-hint svg{display:none}
+#main .rr-hint small{font:800 .8em/1.2 Arial;color:#3a7a2a!important}
+#main .rr-hint b{font:900 1em/1.15 Arial;color:#7a2a18!important}
+#main .rr-hint em{font:700 .82em/1.2 Arial;font-style:normal;color:#5a2a18!important}
+#main .rr-hint em u{text-decoration:none;color:#d9462a;font-weight:900}#main .rr-hint em i{font-style:normal;color:#8a3ac8;font-weight:800}
+#main .rr-hint.off{padding:.35em .35em .6em;opacity:.92}#main .rr-hint.off small{color:#b06a1a!important;text-transform:uppercase;letter-spacing:.04em;font-size:.68em}#main .rr-hint.off b{font-size:.78em}
+.comp-stage,.wg-stage{position:relative}
+#main .wg-rooms button{position:relative}
+.rr-tabtag{position:absolute;top:-9px;left:50%;transform:translateX(-50%) rotate(-3deg);padding:0 6px;border-radius:6px;background:linear-gradient(#ff8a5a,#d9462a);color:#fff;font:800 9px/1.5 Arial;font-style:normal;white-space:nowrap;pointer-events:none}
+html body #stage #main .wg-stage .rr-hint{top:min(14cqw,9.5cqh)}
+@media (max-height:820px){.wg-stage:has(.rr-hint) .wg-side{flex-direction:row;align-items:flex-end}}
+#main .comp-nav button{position:relative}

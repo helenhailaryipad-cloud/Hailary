@@ -150,7 +150,7 @@ function soulBack() { go(['fashion', 'citySkin', 'cityBag', 'cityGameplay'].incl
 function sfArt(id) { return artPath('soulforge-' + id); }
 function sfSkillIcon(i) { return `<i class="wg-sk" style="background-image:url('${artPath('soulforge-skills')}');background-position:${i / 4 * 100}% 0"></i>`; }
 function sfSwitch(here) {   // Wings | Soulforge | Hallowed Bow
-  const b = (k, label, open, due) => `<button class="${here === k ? 'on' : ''}" onclick="${here === k ? '' : open}">${denPlain}${label}${due ? '<i class="wg-dot"></i>' : ''}</button>`;
+  const tag = { wings: 'wings', soul: 'soul', holy: 'bow', aegis: 'shield' }, b = (k, label, open, due) => `<button class="${here === k ? 'on' : ''}" onclick="${here === k ? '' : open}">${denPlain}${label}${due ? '<i class="wg-dot"></i>' : ''}${typeof rrTabTag === 'function' ? rrTabTag(tag[k]) : ''}</button>`;
   return `<div class="wg-rooms">${b('wings', 'Wings', "wingRoomOpen('up')", typeof WingRoom !== 'undefined' && WingRoom.due(S))}${b('soul', 'Soulforge', "soulRoomOpen('up')", SoulRoom.due(S))}${typeof HolyRoom !== 'undefined' ? b('holy', 'Hallowed Bow', "holyRoomOpen('up')", HolyRoom.due(S)) : ''}${typeof AegisRoom !== 'undefined' ? b('aegis', 'Aegis', "aegisRoomOpen('up')", AegisRoom.due(S)) : ''}</div>`;
 }
 function showSoulRoom() {
@@ -161,7 +161,7 @@ function showSoulRoom() {
   const title = m ? `${st ? st + '-star ' : ''}${m.name}` : `Lv.${lv} ${SoulRoom.lookName(shown)}`;
   const starRow = m ? `<div class="wg-stars">${Array.from({ length: SoulRoom.starMax }, (_, i) => `<i class="${i < st ? 'on' : ''}">★</i>`).join('')}</div>` : '';
   const worn = SoulRoom.look(S) === shown, owns = shown === SoulRoom.basic.id || SoulRoom.stars(S, shown);
-  const stage = `<div class="wg-stage sf-stage"><h2>${title}</h2>${starRow}<b class="wg-cp">⚔ ${fmt(m ? wgCP(SoulRoom.lookStats(m.id, Math.max(1, st))) : all)}</b><img class="wg-art sf-art" src="${sfArt(shown)}" alt="">
+  const stage = `<div class="wg-stage sf-stage"><h2>${title}</h2>${starRow}<b class="wg-cp">⚔ ${fmt(m ? wgCP(SoulRoom.lookStats(m.id, Math.max(1, st))) : all)}</b><img class="wg-art sf-art" src="${sfArt(shown)}" alt="">${typeof rrHint === 'function' ? rrHint('soul', 'soulRoom') : ''}
     <div class="wg-side">${owns ? `<button class="wg-tf ${worn ? 'on' : ''}" onclick="sfWear('${shown}')">${denPlain}<span>${worn ? 'Shown' : 'Transform'}</span></button>` : ''}<button class="wg-priv ${SoulRoom.privOn(S) ? 'on' : ''}" onclick="${SoulRoom.privOn(S) ? '' : "typeof cuOffers==='function'&&cuOffers('priv')"}">${denPlain}<small>Privilege Bonus</small><b>${SoulRoom.privPct}%</b><em>${SoulRoom.privOn(S) ? 'Active' : 'Go Now'}</em></button></div></div>`;
   const body = sfTab === 'morph' ? sfMorphPanel() : sfUpPanel(lv, v);
   $('#main').innerHTML = `<section class="wg-room sf-room">${top}${stage}${body}

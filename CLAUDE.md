@@ -2905,6 +2905,10 @@ given and sold here"). `src/rankrush.js` (rules `RankRush`, UI below `RANKRUSH_U
   Rankings stay in the drawer / More); left promo "Rush Rank". Optional save `S.rrush {d, n, tk, got, pk, last, paid}`
   (`RankRush.valid`). Art `rush-bg` (image model) via `build-aegis-art.py`; chat preview: STORE. Not built: Spinel Pack
   (real money), the reference's Radiance / Aura days (replaced by our rooms).
+- Room hint (2026-12-06, photo of the reference's Shield room: "the hint is here at the top"): `rrHint(themeId, from)`
+  (rankrush.js) at the TOP RIGHT of the room whose material counts (Aegis, Wings, Soulforge, Hallowed Bow stages, Companion
+  Cloak / Mount): "Current Ranking: N · No.N-1 · Use X more <material>"; other days a small "<Theme>: <day>" note. A "Ranking
+  Rush" ribbon sits on that room's tab (`rrTabTag`: room switch, companion slot nav). The old `agRushBadge` is gone.
 
 ## Hunt Hall: Gear Hunt and Supreme Hunt (2026-12-06)
 User photos of the reference's Ranking Rush key packs (Treasure Hunt Key Selectable Pack, "the number of key chests differs for
