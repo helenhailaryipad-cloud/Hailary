@@ -3486,3 +3486,18 @@ fast at first like the curve); ranking: finishers at 300 by time, then level, th
 `ranks` pay once: prisms at once, items by mail ("Race Marshal", `levelRaceState`). Optional save `S.lrace {start, top, at, fin, got[],
 paid, done, due?}` (`LevelRace.valid`). Art (image model) `art-source/race/{bg,left-race}.webp` -> `race-bg`, `left-race` by
 `scripts/build-race-art.py`; chat preview: `race-bg` in STORE. Placeholders.
+
+## Gear halls (2026-12-07)
+User photos of the reference's six boss halls (World Boss = class gear, Personal Boss = high drop rate, Eternal Abyss = necklace &
+amulet, Starfall Maze = set stones, Archaic Wonder = ritual gear, Genesis Ruins = diviniform) and: "then one gear dungeon, then another
+and another, now six". Guardian Hunt is the first; five more are Resource Realms entries with `gear: true` (`realms.js`), shown first in
+the boss-hall strip (`rlStrip`: Guardian Hunt, the halls by level, the resource realms, Forgotten Realm; a hall not reached yet is a muted
+card "🔒Lv.N"). Solo Sanctum Lv. 50 (personal: one boss a run, no respawn timers, its whole reward every run, better quality odds),
+Moonless Deep Lv. 100 (Necklaces / Amulets), Starwoven Labyrinth Lv. 200 (set stones of the tier: Aurora < T8, Star < T13, Moon < T17,
+Sun), Runebound Vault Lv. 300 (Sealed Rune Caskets), Dawnmind Ruins Lv. 900 (Mind Reliquaries); `Realms.hallOpen`, `halls()`. Their
+floors are gear tiers T1-T31 (`gearTiers`): a tier opens at its level (no floor order), four bosses at Lv. tier start + 0 / 10 / 25 / 35
+(`gearLv`, `ready`: level decides, not power), names with the hall's `prefix`; first defeat x2 (`beat` per tier kept); gear pieces of
+the tier through `WonderGear.addDrop` (`gearRoll`: hall `slots`, `ranks` odds; reward key `gear` = pieces). Entries a day `free` 5 / 3 /
+5 / 5 / 6. Level road / "New system!" entries `hall-*` (`act` opens the hall). Home "Hunting" now opens Guardian Hunt (the v301
+`cityHunting` mock-up is unused). Art (image model) `art-source/realms/{solo,deep,maze,rune,dawn}.webp` -> `realm-<id>` by
+`build-realm-art.py`; chat preview: STORE. Placeholders.
