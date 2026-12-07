@@ -107,6 +107,12 @@ function petSupport(g,dt){
  if(a.exitReady||!a.engaged||g.enemy.hp<=0||g.transition>0){g.poison=null;return false}
  if(g.poison){if(g.clock>=g.poison.until)g.poison=null;else{g.poison.acc+=dt;if(g.poison.acc>=1){g.poison.acc-=1;
   g.particles.push({text:'POISON',x:a.enemy.x+30,y:a.enemy.y-120,color:'#b98cff',life:.8});battleDamage(Math.max(1,Math.round(g.enemy.maxhp*WonderGear.talentNums.poisonShare)));if(g.ended||a.exitReady||g.transition>0)return true}}}
+ // Elf skill Sparkstrike (active): a bolt every second for 100% of the Elf's ATK (CompUp.sparkPace / sparkShare).
+ if(typeof CompUp!=='undefined'&&typeof S!=='undefined'&&CompUp.skillLv(CompUp.comp(S,'elf').level,0,'elf')){
+  a.elfCd=(a.elfCd??CompUp.sparkPace)-dt;
+  if(a.elfCd<=0){a.elfCd=CompUp.sparkPace;if(g.elfAtk==null)g.elfAtk=CompUp.sparkAtk(S);
+   if(a.petShots)a.petShots.push({x:a.hero.x+26,y:a.hero.y-96,tx:a.enemy.x,ty:a.enemy.y-(g.enemy.boss?110:70),life:.3,max:.3,color:'#9be8ff',sz:.8});
+   battleDamage(Math.max(1,Math.round(g.elfAtk*CompUp.sparkShare)));if(g.ended||a.exitReady||g.transition>0)return true}}
  const pets=crawlPets(g);
  if(pets.length&&!a.petsHailed){a.petsHailed=true;battleLog(pets.map(p=>item(p.id).name).join(', ')+(pets.length>1?' fight':' fights')+' beside REINA.');}
  for(const p of pets){
