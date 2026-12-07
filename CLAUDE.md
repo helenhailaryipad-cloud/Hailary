@@ -2908,6 +2908,26 @@ Wings | Soulforge | Hallowed Bow | Aegis | Dragon). Own names, art and numbers. 
 - Art (image model): `art-source/dragon/` -> `sdragon-<id>`, `sdragon-skills`, `forge-sd*` by `scripts/build-sdragon-art.py`
   (`build-dragon-art.py` is the Dragon Hoard pearl / scale art); chat preview: `STORE`.
 
+## Pet Aura room (2026-12-07)
+User sent 12 photos of the reference's Pet Aura page (no text). `src/petaura.js` (rules `AuraRoom`, UI below `PETAURA_UI`, made from
+the Spirit Dragon room, prefix `pa`, CSS "Pet Aura room" `.pa-*`), screen `auraRoom`; Power Up row "Pet Aura", bag cards (`aura`),
+room switch (Wings | Soulforge | Hallowed Bow | Aegis | Pet Aura | Dragon). Own names, art and numbers (flat ~1/40). Placeholders.
+- Upgrade: one level 0-1000, Aura Essence +10 points, `need(lv)` 19 + lv (1,004 at Lv.985 like the photo); a level ATK 6, HP 60,
+  Accuracy / Crit Rate .01%. Ring Spirits: Ocean ARP +3 / Meteor DEF +3 (10 a level, max 9,999), Holy ARP / DEF +6 + Aura Bonus +2%
+  (1 per ten levels, max 2,499). Aura Bonus % (Holy + SSR stars + Privilege 7) multiplies level and spirit stats. Five fiery skills
+  at Lv. 10 / 50 / 150 / 300 / 500.
+- Morphing: every star adds the whole activation again (photo: 6-star = 6 x). SSR Starglint / Rosebloom Ring (ATK 30, HP 300, ELEM
+  ATK / DEF 15, Aura Bonus +5% a star; 3-star needs 2, 6-star 4): Aura Sanctum + guardians .6%. Six UR sigils (Chronoweave = the
+  photo's Future Overview: ATK 480, HP 4,800, ELEM 240, ATK% / HP Bonus +3% a star; others swap one percent line), 2 copies from
+  the first star: Star Rites `relic` band in every rite (band odds raised a little). Dewglow Circle is the free basic aura.
+- The shown aura lies under each of the three home pets (`petAuraHome()` in `home()`, slow 60 s turn), only once the room was
+  opened; Hide (`S.paura.hide`) removes it. The stage shows the lead pet standing in the circle.
+- 14th Material Dungeon Aura Sanctum (`aura`, Lv. 58 / 82 / 112 / 148): essence + Ocean / Meteor + Holy chance + SSR copies.
+- Optional save `S.paura {lv, pts, f{}, ms{}, look, hide}` (`AuraRoom.valid`). Not built: "Ranking Prompt Only", the "Basic
+  attributes grant 4000 Power" line of the Holy spirit.
+- Art (image model): `art-source/petaura/` -> `petaura-<id>`, `petaura-skills`, `forge-pa*` by `scripts/build-petaura-art.py`;
+  chat preview: `STORE`.
+
 ## Ranking Rush (2026-12-06)
 User photos of the reference's daily upgrade rush ("a 7-day calendar; every day players compete in an upgrade; materials are
 given and sold here"). `src/rankrush.js` (rules `RankRush`, UI below `RANKRUSH_UI`, CSS "Ranking Rush" `.rr-*`), screen
