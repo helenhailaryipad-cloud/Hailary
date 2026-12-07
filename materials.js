@@ -14,17 +14,17 @@ const MatDun = {
     { id: 'footprint', comp: 'footprint', mat: 'matFootprint', name: 'Starstep Dungeon', what: 'Footprint', open: [40, 60, 90, 120] },
     { id: 'tail', comp: 'tail', mat: 'matTail', name: 'Plume Dungeon', what: 'Tail', open: [45, 70, 100, 130] },
     // Wing Ascension (wingup.js): plumes for levels, a chance of Starlight Quills per run (x the sweep multiplier)
-    { id: 'wing', comp: 'wings', mat: 'wingPlume', name: 'Skyplume Spire', short: 'Skyplume', what: 'Wings', open: [50, 75, 105, 140], extra: ['wingQuill', [.2, .3, .45, .6]] },
+    { id: 'wing', comp: 'wings', mat: 'wingPlume', name: 'Skyplume Spire', short: 'Skyplume', what: 'Wings', open: [100, 150, 200, 250], extra: ['wingQuill', [.2, .3, .45, .6]] },
     // Three more (2026-12-05, user photos of the reference's Auto Sweep list of ten dungeons): one per system of ours that
     // still lacked a dungeon. `mats` overrides the material count per difficulty, `art` the banner, `btn` the result link.
     { id: 'beast', mat: 'petTreat', name: 'Beastfang Den', short: 'Beastfang', what: 'Pet', open: [55, 80, 110, 145], mats: [8, 12, 18, 26], extra: ['spiritEmber', [.2, .3, .45, .6]], art: 'd1', btn: ['Pets', "petOpen('Formation')"] },
     { id: 'relic', mat: 'relicDust', name: 'Relic Vault', short: 'Relic Vault', what: 'Relic', open: [60, 85, 115, 150], mats: [3, 5, 8, 12], extra: ['relicChest', [.05, .08, .12, .18]], art: 'relic-embercrown', btn: ['Relics', "relicsOpen('cityGameplay')"] },
-    { id: 'soul', mat: 'sfEssence', name: 'Soulforge Hall', short: 'Soulforge', what: 'Soulforge', open: [65, 90, 120, 155], mats: [2, 3, 5, 8], extra: ['enchantScroll', [.2, .3, .45, .6]], art: 'soulforge-dawn', btn: ['Soulforge', "soulRoomOpen('up','cityGameplay')"] },
-    { id: 'holy', mat: 'hwEssence', name: 'Hallowed Grove', short: 'Hallowed', what: 'Hallowed Bow', open: [70, 95, 125, 160], mats: [2, 3, 5, 8], extra: ['hwSeraph', [.2, .3, .45, .6]], art: 'holyweapon-verdant', btn: ['Hallowed Bow', "holyRoomOpen('up','cityGameplay')"] },
-    { id: 'aegis', mat: 'agEssence', name: 'Aegis Bastion', short: 'Aegis', what: 'Aegis', open: [75, 100, 130, 165], mats: [20, 35, 55, 80], extra: ['agDual', [.2, .3, .45, .6]], art: 'aegis-oak', btn: ['Aegis', "aegisRoomOpen('up','cityGameplay')"] },
-    { id: 'dragon', mat: 'sdStone', name: 'Dragon\'s Lair', short: 'Dragon', what: 'Spirit Dragon', open: [80, 105, 135, 170], mats: [1, 2, 3, 4], extra: ['sdLotus', [.1, .15, .22, .3]], art: 'sdragon-mist', btn: ['Spirit Dragon', "dragonRoomOpen('up','cityGameplay')"] },
-    { id: 'aura', mat: 'paEssence', name: 'Aura Sanctum', short: 'Aura', what: 'Pet Aura', open: [58, 82, 112, 148], mats: [3, 5, 8, 12], extra: ['paHoly', [.1, .15, .22, .3]], art: 'petaura-sunflare', btn: ['Pet Aura', "auraRoomOpen('up','cityGameplay')"] },
-    { id: 'rad', mat: 'rxEssence', name: 'Radiant Spire', short: 'Radiant', what: 'Radiance', open: [62, 88, 118, 152], mats: [3, 5, 8, 12], extra: ['rxHoly', [.1, .15, .22, .3]], art: 'radiance-aurora', btn: ['Radiance', "radRoomOpen('up','cityGameplay')"] }
+    { id: 'soul', mat: 'sfEssence', name: 'Soulforge Hall', short: 'Soulforge', what: 'Soulforge', open: [500, 550, 600, 650], mats: [2, 3, 5, 8], extra: ['enchantScroll', [.2, .3, .45, .6]], art: 'soulforge-dawn', btn: ['Soulforge', "soulRoomOpen('up','cityGameplay')"] },
+    { id: 'holy', mat: 'hwEssence', name: 'Hallowed Grove', short: 'Hallowed', what: 'Hallowed Bow', open: [700, 750, 800, 850], mats: [2, 3, 5, 8], extra: ['hwSeraph', [.2, .3, .45, .6]], art: 'holyweapon-verdant', btn: ['Hallowed Bow', "holyRoomOpen('up','cityGameplay')"] },
+    { id: 'aegis', mat: 'agEssence', name: 'Aegis Bastion', short: 'Aegis', what: 'Aegis', open: [800, 850, 900, 950], mats: [20, 35, 55, 80], extra: ['agDual', [.2, .3, .45, .6]], art: 'aegis-oak', btn: ['Aegis', "aegisRoomOpen('up','cityGameplay')"] },
+    { id: 'dragon', mat: 'sdStone', name: 'Dragon\'s Lair', short: 'Dragon', what: 'Spirit Dragon', open: [1000, 1050, 1100, 1150], mats: [1, 2, 3, 4], extra: ['sdLotus', [.1, .15, .22, .3]], art: 'sdragon-mist', btn: ['Spirit Dragon', "dragonRoomOpen('up','cityGameplay')"] },
+    { id: 'aura', mat: 'paEssence', name: 'Aura Sanctum', short: 'Aura', what: 'Pet Aura', open: [300, 350, 400, 450], mats: [3, 5, 8, 12], extra: ['paHoly', [.1, .15, .22, .3]], art: 'petaura-sunflare', btn: ['Pet Aura', "auraRoomOpen('up','cityGameplay')"] },
+    { id: 'rad', mat: 'rxEssence', name: 'Radiant Spire', short: 'Radiant', what: 'Radiance', open: [600, 650, 700, 750], mats: [3, 5, 8, 12], extra: ['rxHoly', [.1, .15, .22, .3]], art: 'radiance-aurora', btn: ['Radiance', "radRoomOpen('up','cityGameplay')"] }
   ],
   diffs: ['Hard', 'Elite', 'Nightmare', 'Hell'],
   free: 2, buyMax: 3, buyBase: 1, buyPrice: 30, // attempts a UTC day; extra attempts a day: 1 + SVIP perk `matBuy` (max 3); prisms each

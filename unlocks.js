@@ -15,14 +15,14 @@ const Unlocks = {
     { id: 'cloud', name: 'Cloud War', lv: 35, screens: ['cloudWar'], key: s => !!(s.cloud || s.cloudWarHits), text: 'Four factions fight for the sky islands every hour.' },
     { id: 'rankRush', name: 'Ranking Rush', lv: 40, screens: ['rankRush'], key: s => !!s.rrush, text: 'A daily upgrade race: a new theme every day of the week.' },
     { id: 'relics', name: 'Relics', lv: 45, screens: ['relics'], key: s => !!s.relics, text: 'Twelve magic artefacts with lasting stats.' },
-    { id: 'titans', name: 'Ancient Titans', lv: 50, screens: ['titans'], key: s => !!s.titans, text: 'Rune stones on stone tablets awaken titans who fight beside you.' },
-    { id: 'wings', name: 'Wings room', lv: 50, screens: ['wingRoom'], key: s => !!s.wingroom, text: 'One wings level for all wings, feathers, skills and morphing.' },
-    { id: 'aura', name: 'Pet Aura', lv: 58, screens: ['auraRoom'], key: s => !!s.paura, text: 'A glowing circle under your pets with its own stats.' },
-    { id: 'rad', name: 'Radiance', lv: 62, screens: ['radRoom'], key: s => !!s.radiance, text: 'A radiance under your feet: levels, inscriptions and looks.' },
-    { id: 'soul', name: 'Soulforge', lv: 65, screens: ['soulRoom'], key: s => !!s.sforge, text: 'A floating relic: Soulforge levels, lost souls and morphing.' },
-    { id: 'holy', name: 'Hallowed Bow', lv: 70, screens: ['holyRoom'], key: s => !!s.holyw, text: 'The holy weapon: levels, emblems and morphing.' },
-    { id: 'aegis', name: 'Aegis', lv: 75, screens: ['aegisRoom'], key: s => !!s.aegis, text: 'The shield: Shield HP in every fight, skills and a daily rush.' },
-    { id: 'dragon', name: 'Spirit Dragon', lv: 80, screens: ['dragonRoom'], key: s => !!s.sdragon, text: 'A spirit dragon at your side: tiers, crystals and morphing.' },
+    { id: 'titans', name: 'Ancient Titans', lv: 200, screens: ['titans'], key: s => !!s.titans, text: 'Rune stones on stone tablets awaken titans who fight beside you.' },
+    { id: 'wings', name: 'Wings room', lv: 100, screens: ['wingRoom'], key: s => !!s.wingroom, text: 'One wings level for all wings, feathers, skills and morphing.' },
+    { id: 'aura', name: 'Pet Aura', lv: 300, screens: ['auraRoom'], key: s => !!s.paura, text: 'A glowing circle under your pets with its own stats.' },
+    { id: 'rad', name: 'Radiance', lv: 600, screens: ['radRoom'], key: s => !!s.radiance, text: 'A radiance under your feet: levels, inscriptions and looks.' },
+    { id: 'soul', name: 'Soulforge', lv: 500, screens: ['soulRoom'], key: s => !!s.sforge, text: 'A floating relic: Soulforge levels, lost souls and morphing.' },
+    { id: 'holy', name: 'Hallowed Bow', lv: 700, screens: ['holyRoom'], key: s => !!s.holyw, text: 'The holy weapon: levels, emblems and morphing.' },
+    { id: 'aegis', name: 'Aegis', lv: 800, screens: ['aegisRoom'], key: s => !!s.aegis, text: 'The shield: Shield HP in every fight, skills and a daily rush.' },
+    { id: 'dragon', name: 'Spirit Dragon', lv: 1000, screens: ['dragonRoom'], key: s => !!s.sdragon, text: 'A spirit dragon at your side: tiers, crystals and morphing.' },
     { id: 'talents', name: 'Star Talents', rank: 6, screens: ['citySkill'], key: s => Object.values(s.heroTalents || {}).some(v => v > 0), text: 'Four constellations of talents: a point for every level from Lv. 400.' },
     { id: 'mind', name: 'Mind', rank: 16, lv: 900, screens: ['mind'], key: s => !!(s.mind && (s.mind.eq || []).some(Boolean)), text: 'Nine mind pieces on the goddess, sets and tempering.' }
   ],
@@ -93,6 +93,7 @@ function unlockRoad() {
   }).join('');
   popup(`<div class="ul-pop ul-road"><h3>Level road</h3><p class="ul-text">New systems open as you grow. You are Lv. ${lv}${Unlocks.rank(S) ? ' · R' + Unlocks.rank(S) : ''}.</p><ul>${rows}</ul></div>`);
   $('#modal').classList.add('bw-pop', 'ul-mpop');
+  setTimeout(() => { const l = document.querySelector('.ul-road ul'), r = l && l.querySelector('li:not(.ok)'); if (l && r) l.scrollTop = r.offsetTop - l.offsetTop - 40; }, 30);
 }
 // home: announce one newly opened system at a time
 function unlockNews() {
