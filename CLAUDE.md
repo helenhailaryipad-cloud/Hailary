@@ -1549,6 +1549,10 @@ of d0-d3 say what the paintings show (Grove Dragonling, Ember Drake, Moon Dragon
   y +2.2% / x -0.8%, eased), the attack cell FADES in and out over it: canvas `drawPetAnim(...,atk 0..1)` with `petKickShape(f)`
   (fade in .18, hold, fade out .32; smooth lunge sin), strikes last `PET_KICK` .5 s (crawl) / .5 s (Cloud War); home
   `petAnimSvg` = animateTransform breathing + an opacity-faded attack layer every `PET_HOME_CYCLE` 8.4 s (spline-eased SMIL).
+- One pose at a time (2026-12-07, user circled the pets: two figures at once during an attack): the attack cell faded in OVER
+  the idle painting, so both showed. Home SVG: idle and attack layers swap with complementary opacity in `PET_SWAP_S` .06 s
+  (attack 0.80-0.92 of the 8.4 s cycle); canvas `drawPetAnim`: alphas complementary and only between a = .35 and .65,
+  `petKickShape` fades .12 each way. Checked frame by frame (140 ms) on the home screen.
 - Pet Gear and Pet Talent (user sent 15 reference photos, no text; original names, icons and numbers, similar
   mechanics). Formation sub-tabs are now Pet Feeding / Pet Gear / Pet Talent (`petModes`; Star-up stays in Gallery,
   the badge forge in the Badge tab). Both systems belong to the Primary Pet SLOT (0-2), stay when the pet is replaced,
