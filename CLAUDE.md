@@ -2928,6 +2928,27 @@ room switch (Wings | Soulforge | Hallowed Bow | Aegis | Pet Aura | Dragon). Own 
 - Art (image model): `art-source/petaura/` -> `petaura-<id>`, `petaura-skills`, `forge-pa*` by `scripts/build-petaura-art.py`;
   chat preview: `STORE`.
 
+## Radiance room (2026-12-07)
+User sent 9 photos of the reference's Radiance page (no text). `src/radiance.js` (rules `RadRoom`, UI below `RADIANCE_UI`, made from
+the Pet Aura room, prefix `rx`, CSS "Radiance room" `.rx-*`), screen `radRoom`; Power Up row "Radiance", bag cards (`rad`), the Skin
+room's Radiance page (Go = the room), room switch (Wings | Soulforge | Hallowed Bow | Aegis | Pet Aura | Radiance | Dragon). Own names,
+art and numbers (flat ~1/40). Placeholders.
+- Upgrade: one level 0-1000, Luminous Essence +10 points, `need(lv)` 19 + lv (1,088 at Lv.1069 like the photo); a level HP 140, DEF 3,
+  Dodge / Crit RES .01% (reference RSL = Crit RES). Inscriptions: Fallen Star HP +60 / Waken Star DEF +3 (10 a level, max 9,999), Holy
+  Star HP +120 DEF +6 + Radiance Bonus +2% (1 per ten levels, max 2,499). Radiance Bonus % (Holy + SSR stars + Privilege 7) multiplies
+  level and inscription stats. Five skills at Lv. 10 / 50 / 150 / 300 / 500.
+- Morphing: every star adds the whole activation again, EVERY star needs 1 copy (photo: 6-star Azure Radiance 0/1, Radiance Bonus 30%).
+  SSR Lotus Heart / Azure Whirl (ATK 30, HP 300, ARP / DEF 15, Radiance Bonus +5% a star): Radiant Spire + guardians .6%. UR Aurora
+  Crown / Sunforge Star / Moonveil Rune and MR Seraph Halo / Eclipse Corona (no photos yet, placeholders): Star Rites `relic` band only.
+  Dawnhalo = the free basic radiance.
+- The shown radiance lies under the hero's feet on the home screen (`radianceHome()` in `home()`, not while riding, static), only once
+  the room was opened; Hide (`S.radiance.hide`) removes it. The room's stage shows the hero standing on the disc.
+- 15th Material Dungeon Radiant Spire (`rad`, Lv. 62 / 88 / 118 / 152): essence + Fallen / Waken + Holy chance + SSR copies.
+- Optional save `S.radiance {lv, pts, f{}, ms{}, look, hide}` (`RadRoom.valid`). Not built: "Ranking Prompt Only", the Holy
+  inscription's "Basic attributes grant 4000 Power".
+- Art (image model): `art-source/radiance/` -> `radiance-<id>`, `radiance-skills`, `forge-rx*` by `scripts/build-radiance-art.py`;
+  chat preview: `STORE`.
+
 ## Ranking Rush (2026-12-06)
 User photos of the reference's daily upgrade rush ("a 7-day calendar; every day players compete in an upgrade; materials are
 given and sold here"). `src/rankrush.js` (rules `RankRush`, UI below `RANKRUSH_UI`, CSS "Ranking Rush" `.rr-*`), screen
