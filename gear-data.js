@@ -212,7 +212,7 @@ function petLevel(s,id){return s.petLevels?.[id]??petStarts[id]}
 // with Badge Ore. Optional save `S.petRebirth {id:n}` (validated). All numbers are placeholders.
 const petRebirthMax=5,petRebirthStep=20,petRebirthAtk=.1;
 function petRebirth(s,id){const n=s.petRebirth?.[id];return Number.isInteger(n)&&n>0&&n<=petRebirthMax?n:0}
-function petCapOf(s,id){return petCap+petRebirthStep*petRebirth(s,id)}
+function petCapOf(s,id){return petCap+petRebirthStep*petRebirth(s,id)+(globalThis.Advance?globalThis.Advance.petCap(s):0)}
 function petFeedCost(s,id){const lv=petLevel(s,id);return {gold:lv*100,treats:Math.ceil(lv/4)}}
 function petRebirthCost(s,id){const r=petRebirth(s,id);return {stones:2*(r+1),gold:5000*(r+1)}}
 function rebirthPet(s,id){
