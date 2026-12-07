@@ -162,6 +162,17 @@ function rrCalendar() {
   rrPop(`<h3>Event Weekly Calendar</h3><div class="rr-cals">${rows}</div>`);
 }
 // home card: "<Theme> No.1 <name>" with the countdown
+// In-room hint (user 2026-12-06, photo of the reference's Shield room: "the hint is here at the top"): top right of the
+// room whose material counts today: "Current Ranking: N" and how much more to pass the one above; other days a small note.
+const RR_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+function rrHint(id, from) {
+  if (typeof RankRush === 'undefined' || !S) return ''; const th = RankRush.theme(), mine = th.id === id, i = RankRush.themes.findIndex(x => x.id === id);
+  if (i < 0) return '';
+  if (!mine) return `<button class="rr-hint off" onclick="rankRushOpen('rank','${from}')">${denPlain}<small>Ranking Rush</small><b>${esc(RankRush.themes[i].name)}: ${RR_DAYS[i]}</b></button>`;
+  const r = RankRush.rank(S), ahead = r.rank > 1 ? r.field[r.rank - 2] : null, unit = RankRush.unitOf(th);
+  return `<button class="rr-hint" onclick="rankRushOpen('rank','${from}')">${denPlain}<small>Current Ranking: ${r.n ? r.rank : '—'}</small>${ahead ? `<b>No.${r.rank - 1}</b><em>Use <u>${fmt(ahead.n - r.n + 1)}</u> more <i>${esc(unit)}</i></em>` : r.n ? '<b>No.1</b><em>You lead today!</em>' : `<b>Join today</b><em>Use <i>${esc(unit)}</i></em>`}</button>`;
+}
+function rrTabTag(id) { return typeof RankRush !== 'undefined' && RankRush.theme().id === id ? '<i class="rr-tabtag">Ranking Rush</i>' : ''; }
 function rankRushHome() {
   if (typeof RankRush === 'undefined' || !S) return ''; const th = RankRush.theme(), r = RankRush.rank(S), lead = r.rank === 1 && r.n ? S.name || 'You' : r.field[0].name;
   return `<button class="city-rush" onclick="rankRushOpen('rank','home')" aria-label="Ranking Rush"><img src="${artPath(th.art)}" alt=""><b>${th.name.replace(' Ranking', '')} No.1</b><span>${lead}</span><i data-rr-home>${rrClock(RankRush.ends() - Date.now())}</i>${RankRush.due(S) ? '<em class="city-notice">!</em>' : ''}</button>`;

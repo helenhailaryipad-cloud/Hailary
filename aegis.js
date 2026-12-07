@@ -220,7 +220,7 @@ function showAegisRoom() {
   const title = m ? `${st ? st + '-star ' : ''}${m.name}` : `${agTS(lv)} ${AegisRoom.lookName(shown)}`;
   const lit = m ? st : AegisRoom.star(lv), moon = lit > 10, starRow = `<div class="wg-stars ${moon ? 'ag-moons' : ''}">${Array.from({ length: 10 }, (_, i) => `<i class="${i < (moon ? lit - 10 : lit) ? 'on' : ''}">${moon ? '☾' : '★'}</i>`).join('')}</div>`;
   const worn = AegisRoom.look(S) === shown, owns = shown === AegisRoom.basic.id || AegisRoom.stars(S, shown);
-  const stage = `<div class="wg-stage sf-stage"><h2>${title}</h2>${starRow}<b class="wg-cp">⚔ ${fmt(m ? wgCP(AegisRoom.lookStats(m.id, Math.max(1, st))) : all)}</b><img class="wg-art sf-art" src="${agArt(shown)}" alt="">${agRushBadge()}
+  const stage = `<div class="wg-stage sf-stage"><h2>${title}</h2>${starRow}<b class="wg-cp">⚔ ${fmt(m ? wgCP(AegisRoom.lookStats(m.id, Math.max(1, st))) : all)}</b><img class="wg-art sf-art" src="${agArt(shown)}" alt="">${rrHint('shield','aegisRoom')}
     <button class="ag-skill" onclick="agSkills()">${denPlain}${agBsIcon(0)}<span>Skill</span>${AegisRoom.bskills.some(k => !AegisRoom.bsWhy(S, k.id)) ? '<i class="wg-dot"></i>' : ''}</button><div class="wg-side">${owns ? `<button class="wg-tf ${worn ? 'on' : ''}" onclick="agWear('${shown}')">${denPlain}<span>${worn ? 'Shown' : 'Transform'}</span></button>` : ''}<button class="wg-priv ${AegisRoom.privOn(S) ? 'on' : ''}" onclick="${AegisRoom.privOn(S) ? '' : "typeof cuOffers==='function'&&cuOffers('priv')"}">${denPlain}<small>Privilege Bonus</small><b>${AegisRoom.privPct}%</b><em>${AegisRoom.privOn(S) ? 'Active' : 'Go Now'}</em></button></div></div>`;
   const body = agTab === 'morph' ? agMorphPanel() : agUpPanel(lv, v);
   $('#main').innerHTML = `<section class="wg-room sf-room ag-room">${top}${stage}${body}
@@ -293,11 +293,6 @@ function agSkills(id) {
 }
 function agBsUp(id) { if (!AegisRoom.bsUp(S, id)) return toast(AegisRoom.bsWhy(S, id)); save(); agSkills(id); showAegisRoom(); toast(AegisRoom.bskill(id).name + ' Lv.' + AegisRoom.bsLv(S, id)); }
 // Ranking Rush badge and card
-function agRushBadge() {
-  if (typeof RankRush === 'undefined') return '';
-  const th = RankRush.theme(), r = RankRush.rank(S), mine = th.id === 'shield', ahead = r.rank > 1 ? r.field[r.rank - 2] : null;
-  return `<button class="ag-rush" onclick="rankRushOpen('rank','aegisRoom')">${denPlain}<small>Ranking Rush</small><b>${mine ? (r.n ? 'Current Ranking: ' + r.rank : 'Not ranked yet') : 'Today: ' + th.name}</b><em>${mine ? (ahead ? 'No.' + (r.rank - 1) + ': use ' + fmt(ahead.n - r.n + 1) + ' more Aegis Essence' : r.n ? 'You lead today!' : 'Use Aegis Essence to join') : 'Shield Ranking: ' + ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][RankRush.themes.findIndex(x => x.id === 'shield')]}</em></button>`;
-}
 function agRush() {
   const r = AegisRoom.rushRank(S), me = { name: S.name || 'You', n: r.n, me: true };
   const list = [...r.field.map(x => ({ ...x }))]; list.splice(r.rank - 1, 0, me);
