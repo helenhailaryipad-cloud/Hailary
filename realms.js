@@ -37,6 +37,21 @@ const Realms = {
       reward: f => ({ gold: 400 + 100 * f, items: { titanSeal: 1 } }) },
     { id: 'dawn', name: 'Dawnmind Ruins', gives: 'Mind gear', gear: true, lv: 900, free: 6, prefix: 'Dawnborn', each: true,
       reward: f => ({ gold: 500 + 120 * f, items: { mindChest: 1 } }) },
+    // second wave (2026-12-07, seven more photos of the reference's halls: pet gear, totem gear, dragon soul gear, element
+    // gear, the three-times-a-week Lost Realm = our Forgotten Realm, avatar gear, parasite material): each pays the
+    // materials of one of OUR systems.
+    { id: 'pet', name: 'Spirit Pet Haven', gives: 'Pet gear', gear: true, lv: 150, free: 5, prefix: 'Haven', each: true,
+      reward: f => ({ gold: 400 + 100 * f, shard: 2 + Math.floor(f / 4), items: { petTreat: 2 + Math.floor(f / 5), badgeOre: 1 } }) },
+    { id: 'totem', name: 'Wildtotem Ruins', gives: 'Companion gear', gear: true, lv: 250, free: 5, prefix: 'Totem', each: true,
+      reward: f => ({ gold: 400 + 100 * f, items: { compDust: 2 + Math.floor(f / 4), compGearStone: 1 } }) },
+    { id: 'element', name: 'Elemental Shoals', gives: 'Element sigils', gear: true, lv: 400, free: 5, prefix: 'Tidal', each: true,
+      reward: f => { const g = Math.min(8, 1 + Math.floor(f / 5)); return { gold: 400 + 100 * f, items: { ['gemW' + g]: 1, ['gemG' + g]: 1 } }; } },
+    { id: 'mirage', name: 'Mirage Gallery', gives: 'Relic dust', gear: true, lv: 500, free: 5, prefix: 'Mirage', each: true,
+      reward: f => ({ gold: 400 + 100 * f, items: { relicDust: 3 + Math.floor(f / 4) } }) },
+    { id: 'isle', name: 'Wildheart Isle', gives: 'Evolution material', gear: true, lv: 600, free: 4, prefix: 'Wild', each: true,
+      reward: f => ({ gold: 400 + 100 * f, items: { spiritEmber: 1 + Math.floor(f / 10), petTreat: 2 } }) },
+    { id: 'wyrm', name: 'Wyrmsoul Ruins', gives: 'Dragon soul gear', gear: true, lv: 1000, free: 5, prefix: 'Wyrmsoul', each: true,
+      reward: f => ({ gold: 500 + 120 * f, items: { sdStone: 1 + Math.floor(f / 8), sdVirid: 1, sdOcean: 1 } }) },
   ],
   // the boss pictures the game already has; realms draw their floor bosses from them in turn
   pool: [['mistwood', 'Thornwing Guardian'], ['guardian-t7', 'Jade Antlerwolf'], ['moonfall', 'The Hollow Moon'], ['guardian-t8', 'Sapphire Bastion'],
@@ -200,11 +215,14 @@ function rlPick(id) {
   const order = Realms.order(S, id, realmFloor, -1); realmBoss = order.length ? order[0] : 0;
 }
 function rlStrip(on) {
+  // the Forgotten Realm (Ancient Titans, three evenings a week) stands among the halls at the Titans' level
+  const frLv = typeof Unlocks !== 'undefined' ? (Unlocks.get?.('titans')?.lv || 200) : 200, frOpen = typeof Unlocks === 'undefined' || !Unlocks.why?.(S, 'titans');
+  const fr = typeof Titans === 'undefined' ? '' : `<button class="rl-sc ${frOpen ? '' : 'lock'}" style="--art:url('${artPath('titan-boss-f1')}')" onclick="${frOpen ? `titanOpen('realm','${on === 'guardian' ? 'dungeons' : 'realms'}')` : `toast('Forgotten Realm opens at Lv. ${frLv}')`}">${denPlain}<i class="rl-red">Titan Runes</i><b>Forgotten Realm</b>${frOpen ? (Titans.realmLeft(S) > 0 ? `<em>${Titans.realmLeft(S)}</em>` : '') : `<em class="lk">🔒Lv.${frLv}</em>`}</button>`;
   const halls = Realms.halls().map(r => { const o = Realms.hallOpen(S, r.id), l = o ? Realms.left(S, r.id) : 0;
-    return `<button class="rl-sc ${r.id === on ? 'on' : ''} ${o ? '' : 'lock'}" style="--art:url('${rlArt(r.id)}')" onclick="${o ? `rlPick('${r.id}');${on === 'guardian' ? "realmFrom='dungeons';go('realms')" : `showRealm('${r.id}')`}` : `toast('${r.name} opens at Lv. ${r.lv}')`}">${denPlain}<i class="rl-red">${r.gives}</i><b>${r.name}</b>${o ? (l > 0 ? `<em>${l}</em>` : '') : `<em class="lk">🔒Lv.${r.lv}</em>`}</button>`; }).join('');
+    return `<button class="rl-sc ${r.id === on ? 'on' : ''} ${o ? '' : 'lock'}" style="--art:url('${rlArt(r.id)}')" onclick="${o ? `rlPick('${r.id}');${on === 'guardian' ? "realmFrom='dungeons';go('realms')" : `showRealm('${r.id}')`}` : `toast('${r.name} opens at Lv. ${r.lv}')`}">${denPlain}<i class="rl-red">${r.gives}</i><b>${r.name}</b>${o ? (l > 0 ? `<em>${l}</em>` : '') : `<em class="lk">🔒Lv.${r.lv}</em>`}</button>` + (r.lv <= frLv && !(Realms.halls().find(h => h.lv > r.lv)?.lv <= frLv) ? fr : ''); }).join('');
   return `<button class="rl-sc gh ${on === 'guardian' ? 'on' : ''}" style="--art:url('${artPath('emberpeak')}')" onclick="go('dungeons')">${denPlain}<i class="rl-red">Equipment</i><b>Guardian Hunt</b></button>` + halls + Realms.list.filter(r => !r.gear).map(r => { const l = Realms.left(S, r.id);
     return `<button class="rl-sc ${r.id === on ? 'on' : ''}" style="--art:url('${rlArt(r.id)}')" onclick="rlPick('${r.id}');${on === 'guardian' ? "realmFrom='dungeons';go('realms')" : `showRealm('${r.id}')`}">${denPlain}<i class="rl-red">${r.gives}</i><b>${r.name}</b>${l > 0 ? `<em>${l}</em>` : ''}</button>`; }).join('')
-    + (typeof Titans === 'undefined' ? '' : `<button class="rl-sc" style="--art:url('${artPath('titan-boss-f1')}')" onclick="titanOpen('realm','${on === 'guardian' ? 'dungeons' : 'realms'}')">${denPlain}<i class="rl-red">Titan Runes</i><b>Forgotten Realm</b>${Titans.realmLeft(S) > 0 ? `<em>${Titans.realmLeft(S)}</em>` : ''}</button>`);
+;
 }
 function showRealms() { if (!realmPick || !Realms.get(realmPick) || !Realms.hallOpen(S, realmPick)) rlPick('gold'); showRealm(realmPick); }
 const rlF = (id, f) => Realms.get(id)?.gear ? 'T' + f : f + 'F';
