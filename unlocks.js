@@ -1,0 +1,122 @@
+'use strict';
+// Level road (2026-12-07, plan step 2): systems open one after another by hero level and rank (Rank Advance), so a new
+// player is not met by every room at once. A locked screen shows a light card "Opens at Lv. N"; home / menu buttons that lead
+// there carry a padlock chip; when something opens, home shows "New system!" once. What a save already used stays open
+// (snapshot `old` taken the first time a save is read, before any screen can create the keys). Numbers are placeholders.
+const Unlocks = {
+  list: [
+    { id: 'fishing', name: 'Fishing', lv: 8, screens: ['fishing'], key: s => !!s.fishTackle, text: 'Twice a day the lake opens: catch fish for the Daily Cup.' },
+    { id: 'garden', name: 'Sky Garden', lv: 10, screens: ['garden'], key: s => !!s.garden, text: 'Grow crops, keep animals, cook dishes that raise your stats.' },
+    { id: 'guild', name: 'Guild', lv: 12, screens: ['cityGuild', 'guildQuests', 'gathering'], key: s => !!s.guild, text: 'Join a guild: Academy stats, Guild Beast, quests, war and the evening Gathering.' },
+    { id: 'companion', name: 'Companions', lv: 15, screens: ['cityCompanion'], key: s => !!s.compup, text: 'Elf, Mount, Cloak, Back, Footprint and Tail: levels, tiers, looks and gear.' },
+    { id: 'contest', name: 'Sky Contest', lv: 25, screens: ['cityContest'], key: s => !!(s.contest || s.duel || s.brawl || s.hunt), text: 'Totem War, Star Duel, Storm Brawl and Shadow Hunt: medals for the Contest Shop.' },
+    { id: 'realms', name: 'Resource Realms', lv: 30, screens: ['realms'], key: s => !!s.realms, text: 'Eight boss realms, each paying one resource.' },
+    { id: 'huntHall', name: 'Gear Hunt', lv: 30, screens: ['huntHall'], key: s => !!s.hunt2, text: 'Treasure and Supreme Keys draw rare equipment.' },
+    { id: 'cloud', name: 'Cloud War', lv: 35, screens: ['cloudWar'], key: s => !!(s.cloud || s.cloudWarHits), text: 'Four factions fight for the sky islands every hour.' },
+    { id: 'rankRush', name: 'Ranking Rush', lv: 40, screens: ['rankRush'], key: s => !!s.rrush, text: 'A daily upgrade race: a new theme every day of the week.' },
+    { id: 'relics', name: 'Relics', lv: 45, screens: ['relics'], key: s => !!s.relics, text: 'Twelve magic artefacts with lasting stats.' },
+    { id: 'titans', name: 'Ancient Titans', lv: 50, screens: ['titans'], key: s => !!s.titans, text: 'Rune stones on stone tablets awaken titans who fight beside you.' },
+    { id: 'wings', name: 'Wings room', lv: 50, screens: ['wingRoom'], key: s => !!s.wingroom, text: 'One wings level for all wings, feathers, skills and morphing.' },
+    { id: 'aura', name: 'Pet Aura', lv: 58, screens: ['auraRoom'], key: s => !!s.paura, text: 'A glowing circle under your pets with its own stats.' },
+    { id: 'rad', name: 'Radiance', lv: 62, screens: ['radRoom'], key: s => !!s.radiance, text: 'A radiance under your feet: levels, inscriptions and looks.' },
+    { id: 'soul', name: 'Soulforge', lv: 65, screens: ['soulRoom'], key: s => !!s.sforge, text: 'A floating relic: Soulforge levels, lost souls and morphing.' },
+    { id: 'holy', name: 'Hallowed Bow', lv: 70, screens: ['holyRoom'], key: s => !!s.holyw, text: 'The holy weapon: levels, emblems and morphing.' },
+    { id: 'aegis', name: 'Aegis', lv: 75, screens: ['aegisRoom'], key: s => !!s.aegis, text: 'The shield: Shield HP in every fight, skills and a daily rush.' },
+    { id: 'dragon', name: 'Spirit Dragon', lv: 80, screens: ['dragonRoom'], key: s => !!s.sdragon, text: 'A spirit dragon at your side: tiers, crystals and morphing.' },
+    { id: 'talents', name: 'Star Talents', rank: 6, screens: ['citySkill'], key: s => Object.values(s.heroTalents || {}).some(v => v > 0), text: 'Four constellations of talents: a point for every level from Lv. 400.' },
+    { id: 'mind', name: 'Mind', rank: 16, lv: 900, screens: ['mind'], key: s => !!(s.mind && (s.mind.eq || []).some(Boolean)), text: 'Nine mind pieces on the goddess, sets and tempering.' }
+  ],
+  rankLv(r) { return typeof Advance !== 'undefined' ? Advance.levels[r - 1] || 0 : 0; },
+  lv(s) { return typeof WonderProgress !== 'undefined' ? WonderProgress.level(s.xp || 0) : 1; },
+  rank(s) { return typeof Advance !== 'undefined' ? Advance.rank(s) : 0; },
+  get(id) { return this.list.find(u => u.id === id); },
+  byScreen(screen) { return this.list.find(u => u.screens.includes(screen)); },
+  // the save's road record; the first read grandfathers what the save already used
+  st(s) {
+    if (!s.unl || typeof s.unl !== 'object') {
+      const old = this.list.filter(u => { try { return u.key(s); } catch { return false; } }).map(u => u.id);
+      s.unl = { old, seen: [] };
+      s.unl.seen = this.list.filter(u => this.reached(s, u) || old.includes(u.id)).map(u => u.id);
+    }
+    return s.unl;
+  },
+  reached(s, u) { return this.lv(s) >= (u.lv || 0) && this.rank(s) >= (u.rank || 0); },
+  open(s, id) {
+    const u = typeof id === 'string' ? this.get(id) : id; if (!u) return true;
+    if (typeof window !== 'undefined' && window.WOW_NO_GATE) return true;
+    return this.reached(s, u) || this.st(s).old.includes(u.id);
+  },
+  // "Opens at Lv. 30" / "Opens at R6 (Lv. 400)" / '' when open
+  need(u) {
+    if (u.rank) return 'R' + u.rank + ' (Lv. ' + Math.max(u.lv || 0, this.rankLv(u.rank)) + ')';
+    return 'Lv. ' + u.lv;
+  },
+  why(s, screen) { const u = this.byScreen(screen); return u && !this.open(s, u) ? 'Opens at ' + this.need(u) : ''; },
+  chip(u) { return u.rank ? 'R' + u.rank : 'Lv.' + u.lv; },
+  // systems open now but not announced yet (marks nothing)
+  fresh(s) { const st = this.st(s); return this.list.filter(u => this.open(s, u) && !st.seen.includes(u.id)); },
+  see(s, id) { const st = this.st(s); if (!st.seen.includes(id)) st.seen.push(id); },
+  // the whole road, sorted by the level each step needs
+  road() { return this.list.map(u => ({ u, at: u.rank ? Math.max(u.lv || 0, this.rankLv(u.rank)) : u.lv })).sort((a, b) => a.at - b.at); },
+  // unlocks that come with a rank (for the Advance room's "Next rank" column)
+  ofRank(r) { return this.list.filter(u => u.rank === r); },
+  valid(v) {
+    if (v === undefined) return true;
+    if (!v || typeof v !== 'object' || Array.isArray(v)) return false;
+    const ids = new Set(this.list.map(u => u.id));
+    for (const k of ['old', 'seen']) { const a = v[k]; if (!Array.isArray(a) || a.length > 64 || a.some(x => typeof x !== 'string' || !ids.has(x))) return false; }
+    return Object.keys(v).every(k => k === 'old' || k === 'seen');
+  }
+};
+if (typeof window !== 'undefined') window.Unlocks = Unlocks;
+
+// UNLOCKS_UI
+function unlockArt(u) {
+  const a = { fishing: 'assets/generated/fishing-crowned-goldfish.webp', garden: 'garden-icon', guild: 'hud-clan', companion: 'hud-companion', contest: 'comp-war-key', realms: 'realm-hub', huntHall: 'left-hunt', cloud: 'cloud-war-citadel', rankRush: 'rush-bg', relics: 'relic-sunscale', titans: 'titan-mossback', wings: 'fashion-wing-37', aura: 'petaura-starglint', rad: 'radiance-aurora', soul: 'soulforge-dawn', holy: 'holyweapon-grovewarden', aegis: 'aegis-hornwood', dragon: 'sdragon-amethyst', talents: 'talent-sky-off', mind: 'mind-bg' }[u.id];
+  if (!a) return '';
+  try { return a.includes('/') ? a : artPath(a); } catch { return ''; }
+}
+function unlockCard(screenId) {
+  const u = Unlocks.byScreen(screenId); if (!u) return;
+  const lv = Unlocks.lv(S), r = Unlocks.rank(S), art = unlockArt(u);
+  const now = u.rank ? `You are R${r} · Lv. ${lv}` : `You are Lv. ${lv}`;
+  popup(`<div class="ul-pop"><div class="ul-lockart">${art ? `<img src="${art}" alt="" onerror="this.remove()">` : ''}<i class="ul-pad" aria-hidden="true">🔒</i></div>
+    <h3>${esc(u.name)}</h3><p class="ul-need">Opens at ${Unlocks.need(u)}</p><p class="ul-text">${esc(u.text)}</p><p class="ul-now">${now}${u.rank ? ' · Rank up in Advance' : ''}</p>
+    <div class="ul-acts">${u.rank ? `<button class="ul-btn gold" onclick="$('#modal').close();advanceOpen('home')">${denPlain}Advance</button>` : ''}<button class="ul-btn" onclick="unlockRoad()">${denPlain}Level road</button></div></div>`);
+  $('#modal').classList.add('bw-pop', 'ul-mpop');
+}
+function unlockRoad() {
+  const lv = Unlocks.lv(S);
+  const rows = Unlocks.road().map(({ u, at }) => {
+    const ok = Unlocks.open(S, u);
+    return `<li class="${ok ? 'ok' : ''}${!ok && lv < at && !Unlocks.road().some(x => x.at < at && x.at > lv && !Unlocks.open(S, x.u)) ? ' next' : ''}"><b>${u.rank ? 'R' + u.rank : 'Lv. ' + u.lv}</b><span>${esc(u.name)}</span><em>${ok ? '✓ Open' : u.rank ? 'Lv. ' + at + ' + rank' : (at - lv) + ' levels'}</em></li>`;
+  }).join('');
+  popup(`<div class="ul-pop ul-road"><h3>Level road</h3><p class="ul-text">New systems open as you grow. You are Lv. ${lv}${Unlocks.rank(S) ? ' · R' + Unlocks.rank(S) : ''}.</p><ul>${rows}</ul></div>`);
+  $('#modal').classList.add('bw-pop', 'ul-mpop');
+}
+// home: announce one newly opened system at a time
+function unlockNews() {
+  if (typeof Unlocks === 'undefined' || screen !== 'home') return;
+  const f = Unlocks.fresh(S); if (!f.length) return;
+  if (document.querySelector('#modal')?.open) return;
+  const u = f[0]; Unlocks.see(S, u.id); save();
+  const go1 = u.screens[0], art = unlockArt(u);
+  popup(`<div class="ul-pop ul-new"><p class="ul-kick">New system!</p><div class="ul-lockart open">${art ? `<img src="${art}" alt="" onerror="this.remove()">` : ''}</div>
+    <h3>${esc(u.name)}</h3><p class="ul-text">${esc(u.text)}</p>
+    <div class="ul-acts"><button class="ul-btn gold" onclick="$('#modal').close();go('${go1}')">${denPlain}Open</button><button class="ul-btn" onclick="$('#modal').close();setTimeout(unlockNews,250)">${denPlain}Later</button></div></div>`);
+  $('#modal').classList.add('bw-pop', 'ul-mpop');
+}
+// padlock chips on every button whose action leads to a locked screen
+const UNLOCK_CALLS = { rankRush: ['rankRushOpen'], huntHall: ['huntHallOpen'], guild: ['gatherOpen', 'guildGo'], relics: ['relicsOpen'], titans: ['titansOpenTomb'], wings: ['wingRoomOpen'], aura: ['auraRoomOpen'], rad: ['radRoomOpen'], soul: ['soulRoomOpen'], holy: ['holyRoomOpen'], aegis: ['aegisRoomOpen'], dragon: ['dragonRoomOpen'], mind: ['mindOpen'] };
+function unlockChips() {
+  if (typeof Unlocks === 'undefined' || typeof document.querySelectorAll !== 'function') return;
+  const locked = Unlocks.list.filter(u => !Unlocks.open(S, u)); if (!locked.length) return;
+  for (const b of document.querySelectorAll('#main [onclick], #modal [onclick]')) {
+    const on = (b.getAttribute('onclick') || '') + (b.dataset && b.dataset.go ? " go('" + b.dataset.go + "')" : ''); if (b.classList.contains('ul-btn')) continue;
+    const u = locked.find(x => x.screens.some(sc => on.includes(`'${sc}'`) && /go\(|cityAction\(|openScreen\(/.test(on)) || (UNLOCK_CALLS[x.id] || []).some(f => on.includes(f + '(')));
+    if (!u || b.querySelector(':scope>.ul-chip')) continue;
+    b.classList.add('ul-locked');
+    b.querySelectorAll(':scope>.city-notice,:scope>i:not(.ul-chip),:scope .city-glyph>.city-notice').forEach(x => x.remove());
+    b.insertAdjacentHTML('beforeend', `<i class="ul-chip" aria-hidden="true">🔒${Unlocks.chip(u)}</i>`);
+  }
+}

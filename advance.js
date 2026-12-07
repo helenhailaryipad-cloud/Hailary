@@ -316,7 +316,7 @@ function showAdvance() {
       <div class="av-col"><small>Next rank:</small>${col}</div>${tip}
       <div class="av-hero"><img src="${top ? reinaWorldLookPath() : advPreview(nx)}" alt=""></div>
       ${ph < 3 && !top ? rw : ''}
-      <button class="av-statsbtn" onclick="advStatsPop()">${denPlain}<i>✦</i><span>Stats</span></button>
+      <button class="av-statsbtn" onclick="advStatsPop()">${denPlain}<i>✦</i><span>Stats</span></button>${typeof unlockRoad==='function'?`<button class="av-statsbtn av-roadbtn" onclick="unlockRoad()">${denPlain}<i>⛰</i><span>Road</span></button>`:''}
       <div class="av-track" style="--p:${top ? 100 : (ph - 1) * 50}%"><b class="av-rank">R${shown}</b>${node(1, 'Phase 1')}${node(2, 'Phase 2')}${node(3, 'Phase 3')}</div>
     </div>
     ${card}
