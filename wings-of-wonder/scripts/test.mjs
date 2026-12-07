@@ -2106,7 +2106,7 @@ vm.runInContext(`
  guildGo('Beast');guildStrike();if(r.guildState(S).hits!==1||!$('#main').innerHTML.includes('Divine Beast Drop'))throw Error('Challenge from the beast page');
  guildGo('Academy');guildPick='health';S.guild.contrib=1000;guildLearnNow();if(r.guildState(S).academy.health!==1)throw Error('Academy upgrade');
  guildGo('Info','Envelope');guildEnvOpen(r.guildEnvelopes(S)[0].id);if(!r.guildEnvelopes(S)[0].claimed)throw Error('Open envelope');
- if(!cityGroups.flat().some(x=>x[1]==='Guild'&&x[2]==='cityGuild'))throw Error('Home Guild icon');
+ if(!cityDrawerItems.some(x=>x[1]==='Guild'&&x[2]==='cityGuild'))throw Error('Home Guild icon');
  WonderGear.guildLeave(S);cityGuild();if(!$('#main').innerHTML.includes('Join a Guild'))throw Error('Leave');
 }
 `,context);
