@@ -2906,6 +2906,22 @@ given and sold here"). `src/rankrush.js` (rules `RankRush`, UI below `RANKRUSH_U
   (`RankRush.valid`). Art `rush-bg` (image model) via `build-aegis-art.py`; chat preview: STORE. Not built: Spinel Pack
   (real money), the reference's Radiance / Aura days (replaced by our rooms).
 
+## Hunt Hall: Gear Hunt and Supreme Hunt (2026-12-06)
+User photos of the reference's Ranking Rush key packs (Treasure Hunt Key Selectable Pack, "the number of key chests differs for
+first and later places") and its Gear Hunt / Supreme Treasure Hunt. `src/hunthall.js` (rules `HuntHall`, UI below
+`HUNTHALL_UI`, CSS "Hunt Hall" `.hh-*`), screen `huntHall`, home promo "Gear Hunt" (`left-hunt`, red "!" = keys or packs).
+- Ranking Rush pays `keyPacks` 25 / 15 / 10 / 5 Hunt Key Selectable Packs by bracket (`RankRush.reward`). Bag item `keyPack`
+  (flag `keypick`; `pick` is the chests' surprise field): the card has "Treasure Keys ×n" / "Supreme Keys ×n" (`openPack`).
+- Two pools (`pools`): Gear Hunt (Treasure Key `huntKey`): grand 4-Star Dark Gold weapon .4%, orbs = 3-Star Red rings /
+  necklace / amulet 6%; Supreme Hunt (Supreme Key `supremeKey`): grand 5-Star Pink weapon .3%, orbs = 4-Star Dark Gold helm /
+  armour / bracers / boots 5%; the rest gear materials (`common`). Equipment of her open tier via `addDrop`. Draw ×1 / ×10 /
+  ×50 = 1 / 10 / 45 keys or 20 / 200 / 900 prisms (keys first). +10 Luck a draw; past `luckMax` 360 the draw is the grand
+  piece and Luck resets. Every draw +1 Hunt Mark: shop with weekly limits (keys, shards, scrolls, sparks, Winged Chest).
+  History (equipment only), Rules, Skip. Bottom tabs Rune Hunt (Titans tomb), Cloud Hunt (Cloud War), Gear, Supreme.
+- Optional save `S.hunt2 {luck, n, marks, log[], shop{week,b}, skip}` (`HuntHall.valid`; `S.hunt` is Shadow Hunt).
+- Art (image model): `art-source/hunt/{bg,left-hunt}.webp` -> `hunt-bg` (STORE), `left-hunt` by `build-hunt-art.py`; keys and
+  pack `forge-huntKey/supremeKey/keyPack` (build-forge-art.py). Not built: the Treasure Hunt Privilege (real money).
+
 ## Cloud Hunt (2026-12-01, built by a helper agent)
 Cloud War four-faction map: roaming sky beasts. `src/cloudhunt.js` (rules `CloudHunt`, UI below `CLOUDHUNT_UI`, CSS "Cloud
 Hunt" at the end of `stage.css`, prefix `.ch2-`; in the chat build's bundle-events.js).
