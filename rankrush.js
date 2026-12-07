@@ -30,6 +30,7 @@ const RankRush = {
     ['wheel', 1, 'Spin the Boss Roulette', 'bossWheel'], ['cloudhunt', 1, 'Hunt a sky beast in Cloud War', 'cloudWar'], ['topup', 319, 'Top up EUR 3.19 today', 'topup']],
   topupMul: 4,   // the top-up task pays this many tasks' worth
   packs: [60, 70, 80, 85, 90], packN: 10,
+  keyPacks: [25, 15, 10, 5],   // Hunt Key Selectable Packs by bracket (user: "the number of key chests differs for first and later places")
   day(now = Date.now()) { return Math.max(0, Math.floor((now - this.anchor) / this.dayMs)); },
   theme(now = Date.now()) { return this.themes[this.day(now) % 7]; },
   themeOf(d) { return this.themes[d % 7]; },
@@ -62,7 +63,7 @@ const RankRush = {
     return { rank: above + 1, n, field: f };
   },
   bracket(th, rank, n) { for (let i = 0; i < this.tiers.length; i++) if (rank <= this.tiers[i][0] && n >= this.min(th, i)) return i; return -1; },
-  reward(th, i) { if (i < 0) return null; const it = {}, add = (id, n) => { if (n > 0) it[id] = (it[id] || 0) + n; }; add(...(i === 0 ? th.top : th.second)); for (const [id, ns] of th.mats) add(id, ns[i]); return it; },
+  reward(th, i) { if (i < 0) return null; const it = {}, add = (id, n) => { if (n > 0) it[id] = (it[id] || 0) + n; }; add(...(i === 0 ? th.top : th.second)); for (const [id, ns] of th.mats) add(id, ns[i]); add('keyPack', this.keyPacks[i]); return it; },
   settle(s, v) {
     if (!v || !v.n || v.paid) return null;
     const th = this.themeOf(v.d), rank = this.names.map((_, i) => this.aiTotal(v.d, i)).filter(x => x > v.n).length + 1, b = this.bracket(th, rank, v.n), items = this.reward(th, b);
