@@ -3466,7 +3466,7 @@ Lv. 900. Placeholders. Dungeons, shops, events and everything else stay open.
   `S.unl {old[], seen[]}` (`Unlocks.valid`). Tests set `window.WOW_NO_GATE` (the Level road block turns it off).
 - One system every 100 levels (same day, user agreed; "first levels fast, then slower, that is progression"): early ones stay
   dense (Fishing 8 ... Relics 45), then Wings room 100, Ancient Titans 200, Pet Aura 300, Star Talents R6 (400), Soulforge 500,
-  Radiance 600, Hallowed Bow 700, Aegis 800, Mind R16 (900), Spirit Dragon 1000; 1100-1500 are free for new systems. Their
+  Radiance 600, Hallowed Bow 700, Aegis 800, Mind R16 (900), Spirit Dragon 1000, then the Ascent rooms 1100-1500 (see Ascent rooms). Their
   Material Dungeons open with them (`MatDun.list` open = [L, L+50, L+100, L+150]); Titan summon slots 2 / 3 at Lv. 300 / 500.
 
 ## Level curve (2026-12-07)
@@ -3484,6 +3484,23 @@ only: the save keeps curve-3 units (`S.xp`, pace unchanged). `progression-data.j
 `fmtBig` (K / M / B / T / Q / Qi / Sx), `bar(xp)` {cur, need, pct, text}. `xpFmt(n)` (app.js) at her current level is used by the
 Character bar, the home plate, every XP reward tile (bag gains, result windows, dungeons, EXP dungeon, Challenge, Garden,
 Gathering, Crownfall, Jungle Trek) and the Journal.
+
+## Ascent rooms (2026-12-07)
+User: "let's invent our own, you know the principle, they are all about the same" (systems for Lv. 1100-1500). `src/ascent.js`
+(`AscentBase` prototype + `ASCENT` table, UI below `ASCENT_UI`, reuses the Soulforge room look `.wg-* .sf-*` + `as-room`): five rooms
+built like Radiance, one per 100 levels on the Level road: Starcrown 1100 (`S.scrown`, ATK / Crit / Accuracy, Crownspire Vault),
+Primal Heart 1200 (`S.pheart`, ELEM ATK / DEF / HP, Primal Rift), Spirit Lantern 1300 (`S.slantern`, HP / DEF / Dodge / Crit RES,
+Lanternlight Marsh), Astral Grimoire 1400 (`S.grimoire`, ATK / ARP / Crit DMG, Astral Library), Zodiac Wheel 1500 (`S.zodiac`, all
+four, Starwheel Observatory). Screens `<key>Room`, openers `<key>RoomOpen(tab, from)`; switch between the five at the bottom.
+- One level 0-1000 (essence `<p>Essence` +10 points, `need` 19 + lv), three feeds (plain 10 a level up to 9,999, rare 1 per ten
+  levels, +2% room bonus each), five skills at Lv. 10 / 50 / 150 / 300 / 500 (+1 every 50). Morphing: basic look free, SSR x2
+  (room dungeon + guardians), UR x2 and MR x1 in the Star Rites `relic` band (`ASCENT.rites`); every star = the activation again,
+  1 copy a star, 20 stars (11-20 moons). SSR / UR +5 / +10% room bonus a star, MR ATK / HP Bonus +4.5%.
+- Bag items are injected by ascent.js (prefixes cr / ph / ln / gm / zd), Material Dungeons `asc-<key>` (open at the room's level),
+  `ASCENT.bonus` in `stats()`, `ASCENT.valid` in `valid()`, Power Up rows, bag cards (`i.asc`). Optional saves
+  `{lv, pts, f{}, ms{}, look}`.
+- Art (image model): `art-source/ascent/<room>-<look|items|skills>.webp` -> `ascent-<room>-<look>`, `ascent-<room>-skills`, `forge-*`
+  by `scripts/build-ascent-art.py`; chat preview: STORE. Placeholders.
 
 ## Skyward Sprint: race to Lv. 300 (2026-12-07)
 `src/levelrace.js` (rules `LevelRace`, UI below `LEVELRACE_UI`, CSS "Skyward Sprint" `.lr-*`), screen `levelRace`, home promo "Sky Sprint"

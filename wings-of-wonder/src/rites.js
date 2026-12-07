@@ -819,7 +819,7 @@ function riteRates() {
    ${o.skin ? `<tr class="r-mythic"><td>UR / SSR</td><td>${Rites.skinsName[rite.id]}: ${Rites.skinsOf(rite).map(k => k.name + ' ' + pct(riteSkinOdds(k))).join(', ')}</td><td>${pct(o.skin)}</td></tr>` : ''}
    <tr class="r-mythic"><td>Mythic</td><td>${Rites.auras[rite.id]} (aura)</td><td>${pct(o.aura)}</td></tr>
    <tr class="r-epic"><td>Epic</td><td>One of ten Wish Orbs</td><td>${pct(o.orb)}</td></tr>
-   ${o.relic ? `<tr class="r-mythic"><td>Soulforge, Bows, Shields, Dragons, Auras, Radiance</td><td>${(Rites.relicBy[rite.id] || []).map(([id, w]) => riteItemName(id) + ' ' + pct(o.relic * w / Rites.relicBy[rite.id].reduce((a, [, x]) => a + x, 0))).join(', ')}</td><td>${pct(o.relic)}</td></tr>` : ''}
+   ${o.relic ? `<tr class="r-mythic"><td>Soulforge, Bows, Shields, Dragons, Auras, Radiance, Crowns, Hearts, Lanterns, Grimoires, Zodiac</td><td>${(Rites.relicBy[rite.id] || []).map(([id, w]) => riteItemName(id) + ' ' + pct(o.relic * w / Rites.relicBy[rite.id].reduce((a, [, x]) => a + x, 0))).join(', ')}</td><td>${pct(o.relic)}</td></tr>` : ''}
    ${o.treasure ? `<tr class="r-epic"><td>Treasure</td><td>${[...new Set(Rites.treasureBy[rite.id] || [])].map(riteItemName).join(', ')}</td><td>${pct(o.treasure)}</td></tr>` : ''}
    <tr class="r-rare"><td>Rare</td><td>${Rites.rare.map(riteItemName).join(', ')}<br><b>${Rites.focus[rite.id]}:</b> ${(Rites.rareBy[rite.id] || []).map(id => riteItemName(id) + (Rites.rareN[id] > 1 ? ' ×' + Rites.rareN[id] : '')).join(', ')}${Rites.treasureBy[rite.id] ? ', shards of an Epic or Super Rare pet ×' + Rites.shardsN : ''}</td><td>${pct(o.rare)}</td></tr>
    <tr class="r-common"><td>Common</td><td>${Rites.commonOf(rite).map(riteItemName).join(', ')}</td><td>${pct(common)}</td></tr></table>

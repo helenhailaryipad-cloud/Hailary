@@ -54,6 +54,7 @@ vm.runInContext(fs.readFileSync('src/aegis.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/dragon.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/petaura.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/radiance.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/ascent.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/rankrush.js','utf8'),context);vm.runInContext(fs.readFileSync('src/hunthall.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/relics.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/mind.js','utf8'),context);vm.runInContext(fs.readFileSync('src/advance.js','utf8'),context);vm.runInContext(fs.readFileSync('src/unlocks.js','utf8'),context);
@@ -2537,3 +2538,27 @@ S=g;rlPick('deep');screen='realms';showRealm('deep');const h=$('#main').innerHTM
 vm.runInContext(`{const P=WonderProgress;if(P.fmtBig(P.bigNeed(902))!=='354.9Q'||P.fmtBig(P.bigNeed(883))!=='242.6Q'||P.fmtBig(P.bigNeed(1))!=='1.07K')throw Error('shown scale');
 for(let L=2;L<1500;L++)if(!(P.bigNeed(L)>P.bigNeed(L-1)))throw Error('rises every level');const b=P.bar(P.xpAt(902)+Math.floor(P.need(902)/2));if(!(b.text.startsWith('177.')&&b.text.endsWith(' / 354.9Q'))||Math.round(b.pct)!==50)throw Error('bar '+b.text);
 const g=defaults();g.xp=P.xpAt(902);S=g;if(xpFmt(P.need(902))!=='354.9Q')throw Error('xpFmt')}`,context);console.log('PASS Shown EXP: steep reference-like scale (Lv. 883 242.6Q, Lv. 902 354.9Q), rises every level, bar and rewards in K / M / B / T / Q');
+vm.runInContext(`{const A=ASCENT,M=MatDun,g=WonderGear,t=Date.UTC(2026,11,7,12);S=defaults();window.WOW_NO_GATE=true;
+if(A.order.length!==5||A.all().map(c=>c.lv).join()!=='1100,1200,1300,1400,1500')throw Error('five rooms every 100 levels');
+if(Object.keys(A.bonus(S)).length||!valid(S))throw Error('fresh save: no Ascent bonus, valid');
+for(const c of A.all()){
+ if(c.level(S)!==0||c.look(S)!==c.basic.id)throw Error('fresh '+c.id);
+ g.bagAdd(S,c.ess,2);if(c.upgrade(S)!==2||c.level(S)!==1)throw Error('essence levels '+c.id);
+ const rare=c.feeds.find(f=>f.pct),plain=c.feeds.find(f=>!f.pct);g.bagAdd(S,rare.id,5);g.bagAdd(S,plain.id,30);
+ if(c.useFeed(S,rare.id,5)!==1||c.useFeed(S,plain.id,30)!==10||c.pct(S)!==2)throw Error('feed limits and bonus % '+c.id);
+ const ssr=c.looks.find(m=>m.rar==='SSR'),mr=c.looks.find(m=>m.rar==='MR');g.bagAdd(S,ssr.item,3);
+ if(!c.ascend(S,ssr.id)||c.look(S)!==ssr.id||c.pct(S)!==7)throw Error('SSR activates, +5% '+c.id);c.ascend(S,ssr.id);
+ if(c.stars(S,ssr.id)!==2||c.lookStats(ssr.id,2).attack!==60)throw Error('star = stats again '+c.id);
+ if(c.lookStats(mr.id,1).attackPercent!==4.5||c.need2(mr.id,19)!==1||c.need2(mr.id,20)!==0)throw Error('MR stats, 20 stars '+c.id);
+ if(!Object.keys(c.bonus(S)).length||!valid(JSON.parse(JSON.stringify(S))))throw Error('bonus / valid '+c.id);
+ for(const bad of [{lv:2000,pts:0,f:{},ms:{}},{lv:1,pts:0,f:{[rare.id]:5},ms:{}},{lv:1,pts:0,f:{},ms:{nope:1}},{lv:1,pts:0,f:{},ms:{},look:mr.id}])if(c.valid(bad))throw Error('bad save accepted '+c.id+' '+JSON.stringify(bad));
+ for(const m of c.looks)if(!g.bagItemById[m.item]||(m.rar!=='SSR'&&!Object.values(Rites.relicBy).some(l=>l.some(([id])=>id===m.item))))throw Error('copy item / Star Rites '+m.item);
+ S.xp=WonderProgress.xpAt(c.lv+10);M.rng=()=>0;const r=M.raid(S,c.dunId,0,1e9,c.lv+10,t);M.rng=Math.random;
+ if(!r||r.mat!==c.ess||!r.more||!r.more[plain.id]||!r.more[ssr.item])throw Error('dungeon pays '+c.id+' '+JSON.stringify(r));
+ if(!Unlocks.list.some(u=>u.id===c.id&&u.lv===c.lv&&u.screens.includes(c.screen)))throw Error('level road '+c.id);
+ if(!homePowers().some(([n])=>n===c.name))throw Error('Power Up row '+c.id);
+ ascOpen(c.id,'up','home');if(!$('#main').innerHTML.includes('as-room'))throw Error('room opens '+c.id);
+ ascTab='morph';ascRar='MR';showAscent(c.id);if(!$('#main').innerHTML.includes(mr.name))throw Error('MR tab '+c.id);ascTab='up';ascRar='SSR';
+}
+const before=stats().attack;S.scrown.lv=500;S.scrown.pts=0;if(!(stats().attack>before))throw Error('stats() adds the Ascent rooms');
+}`,context);console.log('PASS Ascent rooms: Starcrown 1100, Primal Heart 1200, Spirit Lantern 1300, Astral Grimoire 1400, Zodiac Wheel 1500 (levels, feeds, SSR / UR / MR looks, dungeons, Star Rites)');
