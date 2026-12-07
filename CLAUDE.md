@@ -397,7 +397,7 @@ tools above the Quest Board and the Elf Broadcast icon had a "!" painted into th
 No duplicates (2026-12-07, user circled Guild in both the drawer and the promotions): Master of Gear (= Reinforce), Rush Rank
 (= the Ranking Rush card) and DailyGift (= Quest Board) left the promotions, Couple (= Blossom Vow) the drawer. Then (user): Guild
 lives in the drawer (first item, with its "!" from `cityDue('clan')`), Fashion (`left-fashion`) took its promo place and left the
-drawer; the collapsed promo row shows Top-up and Fashion. Never give one screen two home entries.
+drawer; the collapsed promo row shows Top-up and Fashion. Fashion stands under Pet Siege, Wishwell beside Elite Sale (user, 2026-12-07). Never give one screen two home entries.
 Promotions block (user circled it: "too messy"): `cityGroups[1]` keeps only events with a working screen - Pet Siege,
 Blossom Vow, DailyGift, Guild, Fashion Sale, Wishwell, Star Rites. ValuePass, GoldPass, SuperPack, DreamPass, FestEvent,
 SpendRank, Chain Buy (nothing behind them) and Rush Rank (repeated the Rank button) are gone; add an icon back only
