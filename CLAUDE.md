@@ -2050,6 +2050,11 @@ system (`grow` in `skinPages`: Fashion Wings / Bow, Forge Awaken / Set, Pets, Pe
 preview (wings too), Appearance opens the real Fashion room on Wings / Bow (`fashionOpen(cat)`: `go('fashion')` resets the
 tab to Garment, which also broke the Power Up "Upgrade Frame / Bubble" rows; they use it now).
 
+Premium / Wardrobe (2026-12-07, user: "where did the paid clothes go? keep the paid clothes in Fashion, the rest in an inner
+tab"): the Fashion room opens on "✦ Premium" (`fxPaid` true): every tab lists only UR / MR cards (Elite Sale gowns, Star Rites
+and dungeon wings, Supreme frames / bubbles, the Supreme bow, UR mounts; Hair says where premium hairstyles come from). The
+pill "Wardrobe" in the top bar (`fxMode(false)`) shows everything else as before. CSS "Fashion: Premium ... switch".
+
 ## Apparel tiers and Apparel Records (2026-12-03)
 User photos of the reference's Fashion page (item stats with ▲ next tier, Tier-up) and its Apparel Records (rows T1-T51
 "Total stars of fashion reached", Activate). `src/apparel.js` (rules `Apparel`; catalog from app.js `apparelCatalog(s)`:
