@@ -3390,3 +3390,24 @@ for Moon Pearls (daily 10 / 5), Lv.4 for 368 prisms (weekly 10, SVIP 4). Optiona
 Box picks a Lv.1, guardians drop Lv.1 (`bossRare` R / S 8%, sigils 4%). Bag Gem bonus counts socket levels (step 20, 12 rows);
 its Improve and the gem item cards open the Gem page (`gemsOpen`). Art (image model) `art-source/gems/sheet.webp` ->
 `gem-<K><a|b>` (a = rough Lv.1-3, b = cut Lv.4+) by `scripts/build-gem-art.py`. Placeholders.
+
+## Mind (2026-12-07)
+User photos of the reference's Mind (opens after hero Lv. 900; "every 50 levels they add a new characteristic"). `src/mind.js`
+(rules `Mind`, UI below `MIND_UI`, CSS "Mind" `.mi-*`), screen `mind`; home drawer "Mind" (the old Diviniform stub), Power Up
+row "Mind", bag item cards. Own names, art and numbers (flat ~1/40, percents as in the reference cards). Placeholders.
+- Opens at hero Lv. `openLv` 900 (before that the room is a preview, actions disabled, `bonus` empty); mind tier = T1 at
+  Lv. 900 +1 every `tierStep` 50 levels (T13 at 1500, `heroTier`). Nine slots on the goddess (`MIND_SPOTS` on the painted
+  halos of `mind-bg`): Omen Eye, Seer's Orb, Lotus of Thought, Dream Quill, Moon Mirror, Fate Glass (Dawnmind set, 2/4/6:
+  ARP Bonus .41 / ATK Bonus .24 / ARP Bonus .57) and Starsight Orb, Memory Key, Thread of Fate (Reverie set, 2/3: HP Bonus .3
+  / DMG Bonus .4); every quality's set counts pieces of that quality or finer and they add up (x quality mul).
+- Pieces {s, q, t}: qualities Orange 2★ / 2-Star Red / 3-Star Red / 4-Star Pink (mul 1 / 1.6 / 2.4 / 3.6, enhance cap 40-100);
+  base ATK 54 + Accuracy .8%, HP 1,080 + Dodge .8%, ARP 54 + Acc, DEF 54 + Dodge by slot kind (+25% a tier); Perfect Stat
+  ATK Bonus .18 + ARP Bonus .36 or HP Bonus .18 + DEF Bonus .36 (+10% a tier). Enhance (Mind Essence, +2% base a level) and
+  Tempering (Soulfire Stones, 0-10, +5% base and perfect) belong to the SLOT. Advance = worn piece T+1 up to the mind tier
+  (Mind Prisms + gold). Synthesize 3 bag pieces of one quality and tier (any slots) -> 1 of the next quality in the chosen
+  slot, 100%. Quick Equip, Smelt (pieces no better than the worn one -> essence), bag 60 (full = smelted).
+- Sources: Mind Reliquary (`mindChest`, one Orange piece of her mind tier, 12% a 2-Star Red): guardians 2% (`bossRare`) and the
+  room's Moon Pearl market (Acquisition: reliquary 3,000 x2, essence 50 for 600 x5, Soulfire 900 x3, Prism 1,200 x2 a UTC day).
+- Optional save `S.mind {bag[], eq[9], en[9], tp[9], uid, day, b{}}` (`Mind.valid`). Art (image model)
+  `art-source/mind/{bg,pieces,items}.webp` -> `mind-bg`, atlas `mind-pieces` 3 x 3 of 320, `forge-mind*` by
+  `scripts/build-mind-art.py`; chat preview: STORE. Not built: the reference's other new-at-50-levels systems.
