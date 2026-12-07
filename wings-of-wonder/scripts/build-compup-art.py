@@ -61,6 +61,14 @@ for i, cx in enumerate((270, 768, 1266)):
     cell = _e.crop((cx - R, cy - R, cx + R, cy + R)); m = Image.new('L', (cell.width * 4, cell.height * 4)); ImageDraw.Draw(m).ellipse((0, 0, m.width - 1, m.height - 1), fill=255)
     cell.putalpha(m.resize(cell.size, Image.LANCZOS))
     box = ((2 + i) * C, 0, (3 + i) * C, C); sk.paste(Image.new('RGBA', (C, C)), box[:2]); sk.alpha_composite(cell.resize((C, C), Image.LANCZOS), box[:2])
+# Mount skills (Hearthmane, Verdant Stride, Starwatch, Beastblood Aegis, Valiant Thorns; image model,
+# art-source/compup/skills-mount-new.png = five round badges on black, centres measured): cut as circles over the mount row (row 1).
+_m = Image.open(SRC / 'skills-mount-new.png').convert('RGBA'); _w = _m.width
+for i, cx in enumerate((161, 464, 766, 1068, 1372)):
+    cx = cx * _w // 1536; cy = 490 * _w // 1536; R = 148 * _w // 1536
+    cell = _m.crop((cx - R, cy - R, cx + R, cy + R)); m = Image.new('L', (cell.width * 4, cell.height * 4)); ImageDraw.Draw(m).ellipse((0, 0, m.width - 1, m.height - 1), fill=255)
+    cell.putalpha(m.resize(cell.size, Image.LANCZOS))
+    sk.paste(Image.new('RGBA', (C, C)), (i * C, C)); sk.alpha_composite(cell.resize((C, C), Image.LANCZOS), (i * C, C))
 sk.save(OUT / 'compup-skills.webp', quality=95, method=6)
 print('compup-skills', sk.size)
 # Back Accessory look skills (image model): art-source/compup/bskills.webp = nine round badges of 512 px in a row

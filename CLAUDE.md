@@ -1455,6 +1455,12 @@ Morphing). Level / tier stay in `S.companions[key]`, caps raised to `COMP_LV_MAX
   as a cyan bolt), Lifebloom Blessing HP +125, Comet Might ATK +8, Stormspirit ATK Bonus +10%, Emberbody HP Bonus +10% (flat = reference / 40).
   Mount / Cloak / Back / Footprint / Tail keep the old levelling skills. Icons: elf row cells 2-4 of `compup-skills` come from
   `art-source/compup/skills-elf-new.png` (image model, cut as circles in `build-compup-art.py`). Cloud War fights do not fire it yet.
+- Mount skills like the reference (2026-12-07, 5 user photos): fixed passives at Mount Lv. 1 / 21 / 41 / 61 / 91 (`skillAtBy.mount`): Hearthmane (every
+  `mountEvery` 10 s in a crawl fight the hero heals `mountHealShare` 5% of max HP), Verdant Stride (every 10 s + Mount level x `mountRegenPerLv` 2 HP;
+  both in one tick, `CompUp.mountHeal`, run by `petSupport`), Starwatch (HP Bonus +4%), Beastblood Aegis (DMG Reduction +4%, `CU_LABEL`), Valiant
+  Thorns (under `thornsBelow` 20% HP a blow returns `thornsShare` 25% to the enemy, in `enemyStrike`, world.js). Icons: mount row of
+  `compup-skills` from `art-source/compup/skills-mount-new.png` (build-compup-art.py). Cloud War fights do not run the heals yet. Cloak / Back /
+  Footprint / Tail keep the old levelling skills until their photos arrive.
 - Upgrade page (2026-12-06, user photo of the reference's Upgrade page): five skills per companion (`CompUp.skills[key]`,
   atlas `compup-skills` 5 x 6 by `build-compup-art.py`) open at companion Lv. 5 / 20 / 60 / 120 / 200 (`skillAt`) and rise one
   level every `skillStep` 20 levels up to 10 (`skillLv`, `skillFx`: percent stats, dodge, accuracy; added to the slot, counted
@@ -1546,7 +1552,7 @@ Morphing). Level / tier stay in `S.companions[key]`, caps raised to `COMP_LV_MAX
   `rareBy.bloom` both). Fixed: bag rarity codes of the new back / cloak items were 'e' / 'l' (only b p o r exist).
 - Bonus through `CompUp.bonus` in `stats()` (everything but the plain growth, which `bonuses()` already gives). Optional save
   `S.compup {x, tp, ch, st, eq, bag, uid}` (`CompUp.valid`). Icons (image model) `forge-compStone/charmDust/charmMist/charmSun/
-  compDust`; chat preview: `compup-*`, `forge-comp*`, `forge-charm*` in `STORE`. Not built: the reference's elf skills, Advance /
+  compDust`; chat preview: `compup-*`, `forge-comp*`, `forge-charm*` in `STORE`. Not built: Advance /
   Sublime, Gear Assist, extra gear slots, Transform by tier.
 
 ## Pets tab (2026-11-19)

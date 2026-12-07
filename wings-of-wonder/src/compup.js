@@ -406,16 +406,22 @@ const CompUp = {
   skills: {
     // Elf: one active strike open at once, then four passives that simply switch on (no levels), like the reference's elf page.
     elf: [['Sparkstrike', {}], ['Lifebloom Blessing', { health: 125 }], ['Comet Might', { attack: 8 }], ['Stormspirit', { attackPercent: 10 }], ['Emberbody', { healthPercent: 10 }]],
-    mount: [['Swift Gallop', { dodge: 3 }], ['Thunder Hooves', { penetrationPercent: .3 }], ['Iron Saddle', { healthPercent: .2 }], ['Wind Rider', { defensePercent: .3 }], ['Golden Charge', { attackPercent: .3, penetrationPercent: .2 }]],
+    // Mount: two healing passives, two stat passives and a last stand, all switched on by the Mount's level (no levelling).
+    mount: [['Hearthmane', {}], ['Verdant Stride', {}], ['Starwatch', { healthPercent: 4 }], ['Beastblood Aegis', { damageReduction: 4 }], ['Valiant Thorns', {}]],
     cloak: [['Shadow Fold', { dodge: 3 }], ['Woven Ward', { defensePercent: .3 }], ['Velvet Guard', { healthPercent: .2 }], ['Twilight Hem', { penetrationPercent: .3 }], ['Royal Drape', { attackPercent: .3, defensePercent: .2 }]],
     back: [['Pack Charm', { healthPercent: .2 }], ['Bramble Strap', { defensePercent: .3 }], ['Lucky Buckle', { accuracy: 3 }], ["Hunter's Quiver", { attackPercent: .2 }], ['Spirit Satchel', { penetrationPercent: .3, healthPercent: .2 }]],
     footprint: [['Light Step', { dodge: 3 }], ['Star Trail', { attackPercent: .2 }], ['Echo Step', { accuracy: 3 }], ['Bloom Path', { healthPercent: .2 }], ['Comet Dash', { attackPercent: .3, penetrationPercent: .2 }]],
     tail: [['Swish', { dodge: 3 }], ['Ember Tip', { attackPercent: .2 }], ['Fluff Guard', { healthPercent: .2 }], ['Tail Whip', { penetrationPercent: .3 }], ['Crown Tail', { attackPercent: .3, defensePercent: .2 }]]
   },
   // Fixed skills (the Elf's): opened once by the companion level, never levelled. skillAtBy / skillText per slot.
-  skillAtBy: { elf: [1, 21, 41, 61, 91] },
-  skillText: { elf: ['Active: every second the Elf hits one enemy for 100% of its own ATK.', 'Passive: flat HP.', 'Passive: flat ATK.', 'Passive: base ATK % (multiplies the hero\'s ATK).', 'Passive: base HP % (multiplies the hero\'s HP).'] },
+  skillAtBy: { elf: [1, 21, 41, 61, 91], mount: [1, 21, 41, 61, 91] },
+  skillText: { mount: ['Passive: every 10 s in a fight the hero recovers 5% of her max HP.', 'Passive: every 10 s in a fight the hero recovers HP equal to the Mount\'s level x 2.', 'Passive: base HP % (multiplies the hero\'s HP).', 'Passive: the hero takes 4% less damage.', 'Passive: while her HP is under 20%, a quarter of the damage she takes strikes the enemy back.'],
+    elf: ['Active: every second the Elf hits one enemy for 100% of its own ATK.', 'Passive: flat HP.', 'Passive: flat ATK.', 'Passive: base ATK % (multiplies the hero\'s ATK).', 'Passive: base HP % (multiplies the hero\'s HP).'] },
   sparkPace: 1, sparkShare: 1,   // Sparkstrike: seconds between strikes, share of the Elf's ATK
+  mountEvery: 10, mountHealShare: .05, mountRegenPerLv: 2,   // Mount heals: seconds between ticks, share of max HP, HP per Mount level
+  thornsBelow: .2, thornsShare: .25,                          // Valiant Thorns: HP share under which blows are returned, share returned
+  mountOn(s, i) { return !!this.skillLv(this.comp(s, 'mount').level, i, 'mount'); },
+  mountHeal(s, maxhp) { return Math.round((this.mountOn(s, 0) ? maxhp * this.mountHealShare : 0) + (this.mountOn(s, 1) ? this.comp(s, 'mount').level * this.mountRegenPerLv : 0)); },
   sparkAtk(s) { return this.slot(s, 'elf').stats.attack || 0; },
   fixed(key) { return !!this.skillAtBy[key]; },
   skillAtOf(key, i) { return (this.skillAtBy[key] || this.skillAt)[i]; },
@@ -519,7 +525,7 @@ const CompUp = {
 if (typeof module !== 'undefined') module.exports = CompUp;
 
 // COMPUP_UI ------------------------------------------------------------------------------------------------------------
-const CU_LABEL = { attack: 'ATK', health: 'HP', defense: 'DEF', penetration: 'ARP', elementalAttack: 'ELEM. ATK', elementalDefense: 'ELEM. DEF', accuracy: 'Accuracy', dodge: 'Dodge', attackPercent: 'ATK Bonus %', healthPercent: 'HP Bonus %', defensePercent: 'DEF Bonus %', penetrationPercent: 'ARP Bonus %', damageBonus: 'DMG Bonus %' };
+const CU_LABEL = { attack: 'ATK', health: 'HP', defense: 'DEF', penetration: 'ARP', elementalAttack: 'ELEM. ATK', elementalDefense: 'ELEM. DEF', accuracy: 'Accuracy', dodge: 'Dodge', attackPercent: 'ATK Bonus %', damageReduction: 'DMG Reduction %', healthPercent: 'HP Bonus %', defensePercent: 'DEF Bonus %', penetrationPercent: 'ARP Bonus %', damageBonus: 'DMG Bonus %' };
 let cuRar = 'SR', cuSel = 0;
 function cuGearArt(key, i) { const r = CompUp.keys.indexOf(key); return `<i class="cu-g" style="--cg:url('${artPath('compup-gear')}');background-position:${i * 20}% ${r * 20}%"></i>`; }
 function cuTile(p, extra = '') { return `<span class="cu-tile q${p.q}" style="--qc:${CompUp.quals[p.q].col}">${cuGearArt(p.k, p.i)}<b>T${p.t}</b>${p.e ? `<em>+${p.e}</em>` : ''}${extra}</span>`; }
@@ -902,14 +908,14 @@ function cuDisGo() {
 
 // ---- Skills (Upgrade page)
 function cuSkillArt(key, i) { return `<i class="cu-sk" style="--sk:url('${artPath('compup-skills')}');background-position:${i * 25}% ${CompUp.keys.indexOf(key) * 20}%"></i>`; }
-function cuFx(o) { return Object.entries(o).map(([k, n]) => `${(CU_LABEL[k] || k).replace(/ %$/, '')} +${n}${/Percent/.test(k) ? '%' : ''}`).join(', ') || '—'; }
+function cuFx(o) { return Object.entries(o).map(([k, n]) => `${(CU_LABEL[k] || k).replace(/ %$/, '')} +${n}${/Percent|damageReduction/.test(k) ? '%' : ''}`).join(', ') || '—'; }
 function cuSkillCard(key, i) {
   const C = CompUp, lv = C.comp(S, key).level, n = C.skillLv(lv, i, key), sk = C.skills[key][i], nx = C.skillNext(lv, i, key), name = WonderGear.companionTypes[key].name;
   if (C.fixed(key)) {
-    const at = C.skillAtOf(key, i), act = i === 0 && key === 'elf';
+    const at = C.skillAtOf(key, i), act = i === 0 && key === 'elf', fx = Object.keys(C.skillFx(key, i, 1)).length;
     popup(`<div class="den-item cu-card cu-skcard"><div class="den-item-head">${cuSkillArt(key, i)}<div><strong>${esc(sk[0])}</strong><small>${act ? 'Active' : 'Passive'} · ${n ? 'Open' : 'Opens at ' + name + ' Lv. ' + at}</small></div></div>
     <h4>Skill</h4><p>${esc(C.skillText[key][i])}</p>
-    ${act ? '' : `<h4>Effect</h4><p>${n ? `<b class="cu-g2">${cuFx(C.skillFx(key, i, 1))}</b>` : `<b class="cu-g2">${cuFx(C.skillFx(key, i, 1))}</b> at ${name} Lv. ${at} (you are Lv. ${lv})`}</p>`}
+    ${act || !fx ? '' : `<h4>Effect</h4><p>${n ? `<b class="cu-g2">${cuFx(C.skillFx(key, i, 1))}</b>` : `<b class="cu-g2">${cuFx(C.skillFx(key, i, 1))}</b> at ${name} Lv. ${at} (you are Lv. ${lv})`}</p>`}
     <h4>Activation</h4><p>${act ? 'Activate the ' + name + ' to receive.' : 'Reach ' + name + ' Lv. ' + at + '.'}</p>
     <p class="cu-off">Its stats count for good, even when the ${name} is hidden.</p></div>`);
     document.querySelector('#modal')?.classList.add('bw-pop', 'cu-pop');
