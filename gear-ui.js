@@ -2266,6 +2266,10 @@ function cloudBattleView(){
  const pets=(WonderGear.petTeam(S)||[]).slice(0,3).filter(Boolean).map((id,i)=>({id,i,next:.8+i*.7,kick:0}));
  const actor={clock:0,heroShotAt:-1,spriteIdle:true},g={hitFX:[]},shots=[],bolts=[],nums=[];
  let t=0,last=performance.now(),nextShot=.2,nextOrb=2.2,orb=null,hurt=-9,shownDone=false;
+ // Companion skills in the fight (the fight is a timed show, so these are drawn, not scored; dungeons run the real ones): Elf Sparkstrike
+ // bolts, Mount heals, Cloak Riptide (an orb is halved), Footprint Fury Trail (arrows crit), Tail Whip (the defender's next orb is late).
+ const cmp={elf:CompUp.skillLv(CompUp.comp(S,'elf').level,0,'elf')>0,heal:CompUp.mountHeal(S,Math.max(1000,(WonderGear.stats?.(S)||{}).health||1000)),tide:CompUp.procOn(S,'cloak',4),fury:CompUp.procOn(S,'footprint',2),whip:CompUp.procOn(S,'tail',3)};
+ const cx={sparkAt:CompUp.sparkPace,sparks:[],healAt:CompUp.mountEvery,tideUntil:0,tideReady:0,furyUntil:0,furyReady:0,whipReady:0};
  const back=()=>{cloudPill();cityCloudWar();const r=$('.cloud-field.map-4');if(r){r.scrollLeft=mapOffset[0];r.scrollTop=mapOffset[1]}cloudTerritory(index)};
  body.querySelector('[data-exit]').onclick=()=>{cloudViewGen++;back()};
  body.querySelector('[data-stop]').onclick=()=>{cloudViewGen++;cloudFightStop(true);back()};
@@ -2288,6 +2292,11 @@ function cloudBattleView(){
    if(!c.done&&t>=nextShot){shots.push({at:t,big:false});actor.heroShotAt=t;nextShot=t+.65}
    for(const p of pets){p.kick=Math.max(0,p.kick-dt*2);if(!c.done&&t>=p.next){bolts.push({at:t,from:p.i});p.kick=1;p.next=t+2.4}}
    if(!c.done&&t>=nextOrb){orb=t;nextOrb=t+3.2}
+   if(!c.done){
+    if(cmp.elf&&t>=cx.sparkAt){cx.sparkAt=t+CompUp.sparkPace;cx.sparks.push(t);nums.push({at:t,n:Math.round(dmg(false)*.3),x:470+Math.random()*40,y:230,spark:true})}
+    if(cmp.heal>0&&t>=cx.healAt){cx.healAt=t+CompUp.mountEvery;nums.push({at:t,n:'+'+fmt(cmp.heal),x:130,y:196,heal:true});addImpact(g,140,230,'#9fffb0')}
+    if(cmp.fury&&t>=cx.furyReady&&t>=cx.furyUntil&&Math.random()<CompUp.furyChance*.4){cx.furyUntil=t+CompUp.furySecs;cx.furyReady=t+CompUp.furyCd;nums.push({at:t,n:'FURY',x:140,y:176,word:'#ffb36b'})}
+   }
   }
   // Pets stand clear of Reina and of each other (user: they hid one another); the one further back is drawn behind her.
   const cloudPetDraw=p=>{const [x,y]=CLOUD_PET_SPOTS[p.i],hop=Math.sin(t*3+p.i)*3+petKickShape(1-p.kick).lunge*6;ctx.save();ctx.globalAlpha=riding?.35:1;if(typeof drawPetEvoGlow==='function')drawPetEvoGlow(ctx,p.id,x,y,72,t+p.i*.9);drawPetAnim(ctx,p.id,x,y-hop,72,72,t+p.i*.37,petKickShape(1-p.kick).atk);ctx.restore()};
@@ -2296,15 +2305,16 @@ function cloudBattleView(){
   if(!riding){ctx.save();ctx.shadowColor='#ffffffe6';ctx.shadowBlur=9;ctx.filter='saturate(1.18) contrast(1.06)';drawReina(ctx,actor,140,368,155,220);ctx.restore()}const bowAt=reinaBowPoint(140,368,155,220);
   if(!riding)pets.filter(p=>CLOUD_PET_SPOTS[p.i][1]>=368).forEach(cloudPetDraw);
   if(!c.done||wall-c.doneAt<600){ctx.save();ctx.filter='saturate(1.2) contrast(1.08)';if(role==='Boss'){ctx.shadowColor='#ffd361';ctx.shadowBlur=14}else{ctx.shadowColor='#ffffffe6';ctx.shadowBlur=10}if(t-hurt<.12)ctx.filter='brightness(1.8)';ctx.globalAlpha=foeA;drawCloudFoe(ctx,art,486,369,200,245,t,nextOrb,orb,hurt);ctx.restore()}
-  for(let i=shots.length-1;i>=0;i--){const k=(t-shots[i].at)/.3;if(k>=1){const n=dmg(shots[i].big);nums.push({at:t,n,big:shots[i].big,x:470+Math.random()*40,y:200});addImpact(g,480,232,shots[i].big?'#ffe27a':'#fff0c0');hurt=t;shots.splice(i,1)}else{const ax=bowAt[0]+(470-bowAt[0])*k,ay=bowAt[1]+(236-bowAt[1])*k,col=registeredShootBitmap()?.color||'#ffe27a',len=Math.min(ax-bowAt[0],shots[i].big?150:95);
+  for(let i=shots.length-1;i>=0;i--){const k=(t-shots[i].at)/.3;if(k>=1){const crit=t<cx.furyUntil&&!shots[i].big,n=Math.round(dmg(shots[i].big)*(crit?1.5:1));nums.push({at:t,n,big:shots[i].big||crit,x:470+Math.random()*40,y:200});addImpact(g,480,232,shots[i].big?'#ffe27a':'#fff0c0');hurt=t;shots.splice(i,1)}else{const ax=bowAt[0]+(470-bowAt[0])*k,ay=bowAt[1]+(236-bowAt[1])*k,col=registeredShootBitmap()?.color||'#ffe27a',len=Math.min(ax-bowAt[0],shots[i].big?150:95);
    // a glowing trail behind each arrow, in the bow's colour (the Celestial Arrow's is longer and wider)
    ctx.save();ctx.globalCompositeOperation='lighter';const tr=ctx.createLinearGradient(ax-len,ay,ax,ay);tr.addColorStop(0,'#0000');tr.addColorStop(1,col);ctx.strokeStyle=tr;ctx.lineCap='round';
    ctx.lineWidth=shots[i].big?10:5;ctx.globalAlpha=.55;ctx.beginPath();ctx.moveTo(ax-len,ay+(bowAt[1]-236)*len/(470-bowAt[0])*0);ctx.lineTo(ax-8,ay);ctx.stroke();ctx.lineWidth=shots[i].big?3:1.6;ctx.globalAlpha=.9;ctx.strokeStyle='#ffffffcc';ctx.beginPath();ctx.moveTo(ax-len*.6,ay);ctx.lineTo(ax-8,ay);ctx.stroke();ctx.restore();
    drawGoldenArrow(ctx,ax,ay,shots[i].big?80:54,.02)}}
   for(let i=bolts.length-1;i>=0;i--){const k=(t-bolts[i].at)/.45,sx=CLOUD_PET_SPOTS[bolts[i].from][0]+20,sy=CLOUD_PET_SPOTS[bolts[i].from][1]-42;if(k>=1){nums.push({at:t,n:Math.round(dmg(false)*.35),x:460+Math.random()*50,y:250,pet:true});addImpact(g,478,250,'#9ff0ff','fire');bolts.splice(i,1)}else{const x=sx+(470-sx)*k,y=sy+(250-sy)*k-40*Math.sin(Math.PI*k);softLight(ctx,x,y,12,'150,230,255',.9)}}
-  if(orb!==null){const k=(t-orb)/.8;if(k>=1){orb=null;nums.push({at:t,n:'−'+Math.round(dmg(false)*.2),x:120,y:170,foe:true});addImpact(g,150,240,'#d08aff')}else{const x=458-314*k,y=226+28*k-26*Math.sin(Math.PI*k);ctx.save();ctx.fillStyle='#ffdbff';ctx.shadowColor='#b65fff';ctx.shadowBlur=14;ctx.beginPath();ctx.arc(x,y,8,0,2*Math.PI);ctx.fill();ctx.restore()}}
+  if(orb!==null){const k=(t-orb)/.8;if(k>=1){orb=null;const tide=cmp.tide&&(t<cx.tideUntil||(t>=cx.tideReady&&Math.random()<CompUp.tideChance*.5));if(tide&&t>=cx.tideUntil){cx.tideUntil=t+CompUp.tideSecs;cx.tideReady=t+CompUp.tideCd;nums.push({at:t,n:'RIPTIDE',x:140,y:176,word:'#9fd8ff'})}nums.push({at:t,n:'−'+Math.round(dmg(false)*.2*(tide?1-CompUp.tideCut:1)),x:120,y:170,foe:true});addImpact(g,150,240,tide?'#9fd8ff':'#d08aff');if(cmp.whip&&t>=cx.whipReady&&Math.random()<CompUp.whipChance){cx.whipReady=t+CompUp.whipCd;nextOrb+=CompUp.whipStun;nums.push({at:t,n:'TAIL WHIP',x:470,y:170,word:'#ffd7a0'})}}else{const x=458-314*k,y=226+28*k-26*Math.sin(Math.PI*k);ctx.save();ctx.fillStyle='#ffdbff';ctx.shadowColor='#b65fff';ctx.shadowBlur=14;ctx.beginPath();ctx.arc(x,y,8,0,2*Math.PI);ctx.fill();ctx.restore()}}
+  for(let i=cx.sparks.length-1;i>=0;i--){const k=(t-cx.sparks[i])/.3;if(k>=1){addImpact(g,480,240,'#9be8ff');cx.sparks.splice(i,1)}else softLight(ctx,196+(470-196)*k,206+(240-206)*k,10,'155,232,255',.9)}
   paintImpacts(ctx,g);
-  for(let i=nums.length-1;i>=0;i--){const n=nums[i],a=(t-n.at)/.9;if(a>=1){nums.splice(i,1);continue}ctx.save();ctx.globalAlpha=1-a;ctx.font=`900 ${n.big?30:n.pet?16:20}px Georgia`;ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle=n.foe?'#5a1040':'#3a1a00';ctx.fillStyle=n.foe?'#ffb0e0':n.pet?'#bff4ff':n.big?'#ffe27a':'#fff4d0';const txt=typeof n.n==='number'?fmt(n.n):n.n;ctx.strokeText(txt,n.x,n.y-40*a);ctx.fillText(txt,n.x,n.y-40*a);ctx.restore()}
+  for(let i=nums.length-1;i>=0;i--){const n=nums[i],a=(t-n.at)/.9;if(a>=1){nums.splice(i,1);continue}ctx.save();ctx.globalAlpha=1-a;ctx.font=`900 ${n.word?18:n.big?30:n.pet||n.spark||n.heal?16:20}px Georgia`;ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle=n.foe?'#5a1040':'#3a1a00';ctx.fillStyle=n.word||(n.foe?'#ffb0e0':n.heal?'#b6ffbf':n.spark?'#9be8ff':n.pet?'#bff4ff':n.big?'#ffe27a':'#fff4d0');const txt=typeof n.n==='number'?fmt(n.n):n.n;ctx.strokeText(txt,n.x,n.y-40*a);ctx.fillText(txt,n.x,n.y-40*a);ctx.restore()}
   number.textContent=Math.ceil(hp*100)+'%';bar.value=Math.round(hp*1000);
   const left=Math.max(0,Math.ceil((c.start+c.dur-wall)/1000));clock.textContent=riding?'riding…':c.done?'won':Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+' left';
   status.textContent=riding?'Pathfinding to '+cloudBossName(slot):c.done?'Victory!':(S.name||'Reina')+' · '+Math.max(40,100-Math.round(cloudFightP(c,wall)*35))+'% HP · auto-fighting';
