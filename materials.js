@@ -63,6 +63,7 @@ const MatDun = {
     if (d.id === 'rad' && typeof RadRoom !== 'undefined') out.more = { ...(out.more || {}), ...RadRoom.dungeonPay(s, diff, mul, this.rng) };
     if (d.id === 'aura' && typeof AuraRoom !== 'undefined') out.more = { ...(out.more || {}), ...AuraRoom.dungeonPay(s, diff, mul, this.rng) };
     if (d.id === 'dragon' && typeof DragonRoom !== 'undefined') out.more = { ...(out.more || {}), ...DragonRoom.dungeonPay(s, diff, mul, this.rng) };
+    if (typeof ASCENT !== 'undefined' && ASCENT.byDun[d.id]) out.more = { ...(out.more || {}), ...ASCENT.byDun[d.id].dungeonPay(s, diff, mul, this.rng) };
     if (d.id === 'holy' && typeof HolyRoom !== 'undefined') out.more = { ...(out.more || {}), ...HolyRoom.dungeonPay(s, diff, mul, this.rng) };
     if (d.id === 'soul' && typeof SoulRoom !== 'undefined') out.more = { ...(out.more || {}), ...SoulRoom.dungeonPay(s, diff, mul, this.rng) };
     if (d.id === 'wing' && typeof WingRoom !== 'undefined') out.more = { ...(out.more || {}), ...WingRoom.dungeonPay(s, diff, mul, this.rng) };
@@ -119,7 +120,7 @@ const MatDun = {
       if (d.comp === 'back') out.push(['backEssFine', diff + 1, 0]);
     }
     if (id === 'wing') table(typeof WingRoom !== 'undefined' && WingRoom.spire); else if (d.extra) out.push([d.extra[0], 0, d.extra[1][diff]]);
-    if (id === 'soul') table(typeof SoulRoom !== 'undefined' && SoulRoom.hall); if (id === 'holy') table(typeof HolyRoom !== 'undefined' && HolyRoom.hall); if (id === 'aegis') table(typeof AegisRoom !== 'undefined' && AegisRoom.hall); if (id === 'dragon') table(typeof DragonRoom !== 'undefined' && DragonRoom.hall); if (id === 'aura') table(typeof AuraRoom !== 'undefined' && AuraRoom.hall); if (id === 'rad') table(typeof RadRoom !== 'undefined' && RadRoom.hall);
+    if (id === 'soul') table(typeof SoulRoom !== 'undefined' && SoulRoom.hall); if (id === 'holy') table(typeof HolyRoom !== 'undefined' && HolyRoom.hall); if (id === 'aegis') table(typeof AegisRoom !== 'undefined' && AegisRoom.hall); if (id === 'dragon') table(typeof DragonRoom !== 'undefined' && DragonRoom.hall); if (id === 'aura') table(typeof AuraRoom !== 'undefined' && AuraRoom.hall); if (id === 'rad') table(typeof RadRoom !== 'undefined' && RadRoom.hall); if (typeof ASCENT !== 'undefined' && ASCENT.byDun[id]) table(ASCENT.byDun[id].hall());
     out.push(['exp1', l.exp1, 0]);
     const seen = new Set(); return out.filter(r => r[0] && WonderGear.bagItemById[r[0]] && !seen.has(r[0]) && seen.add(r[0]));
   },
