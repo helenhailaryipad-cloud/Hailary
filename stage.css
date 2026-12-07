@@ -18037,3 +18037,24 @@ html body #stage #main .ra-room .ra-orb.grand>span>.sfx>i{width:calc(7% * var(--
 html body #stage #main .ra-room .ra-orb.grand>span>.sfx{position:absolute!important;inset:0!important;width:auto!important;height:auto!important;display:block!important}
 html body #stage #main .ra-room .ra-orb.grand>span>.sfx>i{position:absolute!important;display:block!important;height:auto!important;aspect-ratio:1}
 html body #stage #main .ra-room .ra-orb.grand>span>.sfx>i{width:calc(min(28px,6.5cqw) * var(--s,1))!important;margin:calc(min(-14px,-3.25cqw) * var(--s,1)) 0 0 calc(min(-14px,-3.25cqw) * var(--s,1))!important}
+/* Bag gear bonuses (Gem / Star / Enhance windows, gearBonusPop) */
+#modal.gb-pop h2{color:#6b4a12;text-align:center}
+#modal.gb-pop .gb-cur{text-align:center;color:#3c3424;margin:.2em 0}
+#modal.gb-pop .gb-cur b{color:#2f7d2a}
+#modal.gb-pop .gb-hint{text-align:center;color:#7a6f5c;font-size:.82em;margin:0 0 .5em}
+#modal.gb-pop .gb-list{position:relative;display:flex;flex-direction:column;gap:6px;max-height:min(46vh,430px);overflow:auto;padding:2px}
+#modal.gb-pop .gb-row{display:grid;grid-template-columns:5.4em 1fr 3.6em;align-items:center;gap:8px;padding:7px 9px;border-radius:12px;background:#fffaf0;border:1px solid #e6d6b0;color:#4a4130}
+#modal.gb-pop .gb-need b{display:block;color:#6b4a12}
+#modal.gb-pop .gb-need small{color:#8a7d64;font-size:.78em}
+#modal.gb-pop .gb-stats{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:.86em}
+#modal.gb-pop .gb-stats b{color:#9a6a10}
+#modal.gb-pop .gb-row i{font-style:normal;text-align:right;font-size:.8em;color:#9a8c70}
+#modal.gb-pop .gb-done{background:#f1fbe9;border-color:#bfe0a8}
+#modal.gb-pop .gb-done .gb-stats b,#modal.gb-pop .gb-now .gb-stats b,#modal.gb-pop .gb-row.gb-done i,#modal.gb-pop .gb-row.gb-now i{color:#2f7d2a}
+#modal.gb-pop .gb-now{background:#e6f7d9;border:2px solid #78bf52}
+#modal.gb-pop .gb-next{border:2px solid #e0b45a;background:#fff4da}
+#modal.gb-pop .gb-next i{color:#b5651d}
+#modal.gb-pop .gb-stats span{color:#5b4f3a}
+#modal.gb-pop .gb-need small{white-space:nowrap}
+#stage .satchel-actions .gb-btn{position:relative}
+#stage .satchel-actions .gb-btn em{position:absolute;top:-2px;right:6%;font-style:normal;font-size:10px;font-weight:800;color:#5a3d0c;background:#fff3cf;border:1px solid #d9b25c;border-radius:9px;padding:0 5px;line-height:15px}
