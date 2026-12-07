@@ -1100,6 +1100,11 @@ that said "GodGacha" (a reference name) is now "Star Rites".
   the disc's stacking context and painted OVER its background (washed-out discs); it is masked to a ring outside the disc now.
   Discs are deep jewel gradients again (grand indigo with a gold halo `--hg`, aura magenta, skins teal), art saturate 1.45,
   contrast 1.15, thin white edge. Still no rays. CSS "Star Rites prizes vivid".
+- Grand wings as advertising (2026-12-07, user: "the gacha wings are fiery and bright; nobody reaches them in 1,800 pulls
+  anyway, but they are the advert, and you paint the most ordinary ones"): Moonwell Seraph (28), Starfall (30) and Celestial
+  Bloom (31) wings repainted by the image model in the same layout as blazing fire-and-light feathers (violet moonfire, cyan
+  comet fire, pink phoenix-blossom fire) with sparks, jewels and chains; old paintings kept as `wing-<n>-v1.webp`, faint
+  alpha haze (< 20) cleared, built by `build-rites-art.py wings 28 30 31`. New showpiece wings must look like this, never pastel.
 - Calm buttons (2026-12-06, user screenshot of the Secret Shop prices: "I don't like this font, the colour is very bright"): no
   painted shiny plates in Star Rites: prices, Pull ×1 / ×10, Pull again and Confirm are soft light-gold / lilac pills with Arial
   800 and brown / plum text (CSS "Star Rites buttons, calm look"); Exchange prices calmer; icons in "Rewards reached" small.

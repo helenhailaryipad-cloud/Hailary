@@ -18025,3 +18025,4 @@ html body[data-screen=rites] #stage #main .ra-room:not(.ss-room)::before{content
 #stage .city-hud .city-extra .city-caption{font-size:.85em}
 #stage .city-hud .city-extra{top:20.2%!important;grid-auto-rows:5.9cqh!important}
 #stage .city-hud .city-jobs::before{content:none!important;display:none!important}
+html body #stage #main .ra-room .ra-orb.grand>span img{width:100%!important;height:100%!important}
