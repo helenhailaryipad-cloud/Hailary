@@ -201,4 +201,4 @@ function hwSkill(i) {
   $('#modal').classList.add('bw-pop');
 }
 // the three rooms hand the way back on to each other
-function roomFromOf(here) { return here === 'wingRoom' ? wingFrom : here === 'soulRoom' ? sfFrom : here === 'holyRoom' ? hwFrom : here === 'aegisRoom' && typeof agFrom !== 'undefined' ? agFrom : ''; }
+function roomFromOf(here) { return here === 'wingRoom' ? wingFrom : here === 'soulRoom' ? sfFrom : here === 'holyRoom' ? hwFrom : here === 'aegisRoom' && typeof agFrom !== 'undefined' ? agFrom : here === 'dragonRoom' && typeof sdFrom !== 'undefined' ? sdFrom : ''; }
