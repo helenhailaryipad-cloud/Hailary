@@ -16,7 +16,7 @@ const Advance = {
     'Celestial Paragon', 'Eclipse Sovereign', 'Astral Monarch', 'Eternal Seraph', 'Wonderborn Legend'],
   // one rank's worth of stats; rank r totals r units, the ten marks of rank r add `markShare` x r units, a title 4 x r units
   unit: { attack: 24, health: 480, penetration: 12, defense: 12, accuracy: .03, dodge: .03, elementalAttack: 6, elementalDefense: 6 },
-  markShare: .04, marks: 10, titleMul: 4,
+  markShare: .04, marks: 10, titleMul: 4, rowShare: .1, // a Phase 1 row of rank r adds rowShare x r units when activated
   pct: new Set(['accuracy', 'dodge']),
   sigil: 'advSigil',
   markCost(r) { return { sigil: 1 + Math.floor(r / 3), gold: 4000 * r }; }, // r = the rank being earned (1-20)
@@ -26,6 +26,9 @@ const Advance = {
   cpNeed(r) { return Math.round(2500 * Math.pow(1.42, r - 1)); },
   bossCp(r) { return Math.round(this.cpNeed(r) * 1.25); },
   bossArt(r) { return 'guardian-t' + Math.min(31, 6 + r); },
+  bossCount(r) { return 2 + r; }, // guardian wins of that tier or higher (dungeon clears)
+  // rank outfit (worn at once when earned): Reina gets a theme gown, a painted class one of its looks (`heroLooks`)
+  gowns: ['thmeadow', 'thcandy', 'thbunny', 'thteaparty', 'thlibrary', 'thsnowfall', 'thoasis', 'thtropic', 'thpapillon', 'thkitty', 'thsakura', 'thcarnival', 'thlotus', 'thmelody', 'thknight', 'thstorm', 'thgem', 'thnorthlight', 'thgothic', 'throyal'],
   // rewards for advancing to rank r (besides the title): bag items
   reward(r) { return [['chest3', 1 + Math.floor(r / 5)], [this.sigil, 3 + r], ['ascendShard', 2 + Math.floor(r / 2)]]; },
   // "Next rank" column: each rank reached adds `step` to the chance of these guardian rare drops (x (1 + step x ranks))
@@ -50,8 +53,15 @@ const Advance = {
   rankStats(r) { return this.scale(r); },
   markStats(r, n) { return this.scale(this.markShare * r * n); },
   titleStats(r) { return r > 0 ? this.scale(this.titleMul * r) : {}; },
-  // marks of ranks already completed + the current rank's marks
-  marksUnits(s) { const r = this.rank(s); let u = 0; for (let i = 1; i <= r; i++) u += this.markShare * i * this.marks; if (!this.done(s)) u += this.markShare * this.next(s) * (this.peek(s).m | 0); return u; },
+  bits(c) { let n = 0; for (let i = 0; i < 4; i++) if (c & (1 << i)) n++; return n; },
+  // Phase 1 rows and marks of ranks already completed + those of the current rank
+  marksUnits(s) {
+    const r = this.rank(s), v = this.peek(s); let u = 0;
+    for (let i = 1; i <= r; i++) u += (this.markShare * this.marks + this.rowShare * 4) * i;
+    if (!this.done(s)) u += this.next(s) * (this.markShare * (v.m | 0) + this.rowShare * this.bits(v.c | 0));
+    return u;
+  },
+  rowStats(r) { return this.scale(this.rowShare * r); },
   // what the Stats pop-up shows: ranks + marks (the title is apart)
   classStats(s) { return this.scale(this.rank(s) + this.marksUnits(s)); },
   bonus(s) {
@@ -69,7 +79,7 @@ const Advance = {
     return [
       { id: 'lv', name: 'Level', text: 'Hero reaches Lv. ' + this.levels[r - 1], have: ctx.lv, need: this.levels[r - 1], go: 'adventure' },
       { id: 'pet', name: 'Pet', text: 'Lead pet reaches Lv. ' + this.petNeed(r), have: ctx.pet, need: this.petNeed(r), go: 'pet' },
-      { id: 'boss', name: 'Boss', text: 'Defeat a T' + this.tierNeed(r) + ' guardian', have: ctx.tier, need: this.tierNeed(r), go: 'boss' },
+      { id: 'boss', name: 'Boss', text: 'Defeat T' + this.tierNeed(r) + '+ guardians', have: typeof ctx.kills === 'function' ? ctx.kills(this.tierNeed(r)) : ctx.kills || 0, need: this.bossCount(r), go: 'boss' },
       { id: 'cp', name: 'CP', text: 'Reach a power of ' + this.cpNeed(r).toLocaleString('en-US'), have: ctx.power, need: this.cpNeed(r), go: 'power' }
     ];
   },
@@ -102,11 +112,27 @@ const Advance = {
     if (power >= cp) {
       v.r = r; v.c = 0; v.m = 0; v.best = 0;
       for (const [id, n] of this.reward(r)) globalThis.WonderGear.bagAdd(s, id, n);
-      return { win: true, rank: r, pct: 100, reward: this.reward(r) };
+      return { win: true, rank: r, pct: 100, reward: this.reward(r), outfit: this.giveOutfit(s, r) };
     }
     const pct = Math.max(1, Math.min(99, Math.floor(power / cp * 100)));
     v.best = Math.max(v.best | 0, pct);
     return { win: false, rank: r, pct };
+  },
+  // Reina: the rank's gown, owned and worn; a painted class: the first look of its list it lacks, worn
+  outfitOf(s, r) {
+    const looks = globalThis.heroPainted && globalThis.heroPainted() && globalThis.heroLooks ? globalThis.heroLooks() : null;
+    if (looks) { const own = new Set(s.hero?.owned || []), pick = looks.find((x, i) => i > 0 && !own.has(x.id)); return pick ? { id: pick.id, name: pick.name, hero: true } : null; }
+    return { id: this.gowns[(r - 1) % this.gowns.length], gown: true };
+  },
+  giveOutfit(s, r) {
+    const o = this.outfitOf(s, r); if (!o) return null;
+    if (o.hero) { s.hero = s.hero || {}; s.hero.owned = [...new Set([...(s.hero.owned || []), o.id])]; s.hero.look = o.id; return o; }
+    const id = o.id;
+    s.costumes = s.costumes || { owned: [], equipped: {} }; s.costumes.owned = s.costumes.owned || []; s.costumes.equipped = s.costumes.equipped || {};
+    if (!s.costumes.owned.includes(id)) s.costumes.owned.push(id);
+    s.costumes.equipped.reina = id; s.reinaLayers = { ...(s.reinaLayers || {}), dress: id };
+    s.reinaFashion = s.reinaFashion || { owned: 0, equipped: 0 }; s.reinaFashion.equipped |= 2;
+    return { id, gown: true };
   },
   due(s, ctx) {
     try {
@@ -133,17 +159,23 @@ let advFrom = 'home', advTip = -1;
 function advanceOpen(from) { advFrom = from || 'home'; advTip = -1; go('advance'); }
 function advanceBack() { go(advFrom === 'bag' ? 'cityBag' : 'home'); }
 function advCtx() {
-  let pet = 0, tier = 0, power = 0;
+  let pet = 0, power = 0;
   try { for (const id of WonderGear.petTeam(S)) if (id) pet = Math.max(pet, WonderGear.petLevel(S, id) || 0); } catch {}
-  try { const cl = S.adventure?.clears || {}; for (const d of (typeof DUNGEONS !== 'undefined' ? DUNGEONS : [])) if (cl[d.id] && d.tier > tier) tier = d.tier; } catch {}
   try { power = WonderGear.stats(S).power || 0; } catch {}
-  return { lv: Advance.lv(S), pet, tier, power };
+  const kills = t => { let n = 0; try { const cl = S.adventure?.clears || {}; for (const d of (typeof DUNGEONS !== 'undefined' ? DUNGEONS : [])) if (d.tier >= t) n += cl[d.id] || 0; } catch {} return n; };
+  return { lv: Advance.lv(S), pet, kills, power };
 }
 function advDue() { return typeof S !== 'undefined' && Advance.due(S, advCtx()); }
 function advTitle(r, cls = '') {
   if (r < 1) return '';
   const i = r - 1;
   return `<div class="av-title ${cls}" role="img" aria-label="${esc(Advance.titles[i])}" style="--ax:${(i % 4) / 3 * 100}%;--ay:${Math.floor(i / 4) / 4 * 100}%;--marks:url('${artPath('advance-titles')}')"></div>`;
+}
+function advOutfitName(o) { return o.hero ? o.name : (typeof THEME_GOWNS !== 'undefined' && THEME_GOWNS[o.id.slice(2)]) || outfitCatalog[o.id]?.outfit || o.id; }
+function advOutfitTile(r) {
+  const o = Advance.outfitOf(S, r); if (!o) return '';
+  const pic = o.hero ? `<img src="${artPath(heroArt('face', o.id))}" alt="">` : fxDressArt(`previewRegisteredDress('${o.id}')`, artPath('fit-icon-' + o.id));
+  return `<span class="av-out" title="${esc(advOutfitName(o))}" onclick="toast('Rank outfit: ${esc(advOutfitName(o)).replace(/'/g, '')} · worn when you advance')">${pic}<em>SR</em></span>`;
 }
 function advVal(k, v) { return Advance.pct.has(k) ? (+v).toFixed(2).replace(/\.?0+$/, '') + '%' : fmt(v); }
 function advLabel(k) { return (WonderGear.labels && WonderGear.labels[k]) || k; }
@@ -169,7 +201,28 @@ function advGo(kind) {
   else if (kind === 'power') { if (typeof homeMenu === 'function') { go('home'); } else go('home'); }
   else go('dungeons');
 }
-function advActivate(i) { const ok = Advance.activate(S, i, advCtx()); if (ok) { save(); toast('Activated'); } showAdvance(); }
+function advActivate(i) {
+  const ok = Advance.activate(S, i, advCtx()); if (!ok) return;
+  save(); showAdvance(); advFloat(Advance.rowStats(Advance.next(S)));
+}
+// stat gains rising beside the hero, one line after another
+function advFloat(st) {
+  const box = $('.av-stage'); if (!box) return;
+  Object.entries(st).filter(([k, v]) => Advance.pct.has(k) ? v >= .01 : v >= 1).forEach(([k, v], n) => {
+    const el = document.createElement('b'); el.className = 'av-float'; el.style.setProperty('--d', n * .16 + 's'); el.style.top = (30 + n * 6.5) + '%';
+    el.textContent = '+ ' + advLabel(k) + ' ' + advVal(k, v); box.appendChild(el); setTimeout(() => el.remove(), 2600 + n * 160);
+  });
+}
+// "Rank Advanced": full-screen moment with the hero in the new outfit and the painted rank title; tap or 5 s to go on
+function advSplash(r, then) {
+  const el = document.createElement('div'); el.className = 'av-splash';
+  el.innerHTML = `<i class="av-sw"></i><i class="av-sw b"></i><div class="av-sbanner"><b>Rank Advanced</b></div>${advTitle(r, 'splash')}
+    <img class="av-shero" src="${reinaWorldLookPath()}" alt=""><p class="av-stap">Tap anywhere to continue (<span>5</span>)</p>`;
+  ($('#stage') || document.body).appendChild(el);
+  let n = 5, done = false; const t = setInterval(() => { n--; const sp = el.querySelector('.av-stap span'); if (sp) sp.textContent = n; if (n <= 0) end(); }, 1000);
+  function end() { if (done) return; done = true; clearInterval(t); el.classList.add('out'); setTimeout(() => { el.remove(); then && then(); }, 350); }
+  setTimeout(() => el.addEventListener('pointerdown', end), 400);
+}
 function advQuick() {
   const n = Advance.quick(S);
   if (!n) { toast(Advance.markWhy(S)); return; }
@@ -184,9 +237,11 @@ function advTrial() {
   setTimeout(() => {
     if (res.win) {
       if (typeof trailTick === 'function') trailTick('advance');
-      resultShow({ title: 'Rank Up!', kicker: 'R' + r + ' · ' + Advance.titles[r - 1], stars: 3, win: true,
-        body: `<div class="av-rtitle">${advTitle(r)}</div><div class="bag-gains">${res.reward.map(([id, n]) => `<span class="bag-gain">${bagIcon(id)}<b>×${fmt(n)}</b><small>${esc(WonderGear.bagItemById[id]?.name || id)}</small></span>`).join('')}</div>`,
-        buttons: [['Confirm', 'gold', 'showAdvance()']] });
+      showAdvance();
+      const of = res.outfit ? `<p class="av-note">New outfit: <b>${esc(advOutfitName(res.outfit))}</b> (worn)</p>` : '';
+      advSplash(r, () => resultShow({ title: 'Rank Up!', kicker: 'R' + r + ' · ' + Advance.titles[r - 1], stars: 3, win: true,
+        body: `<div class="av-rtitle">${advTitle(r)}</div>${of}<div class="bag-gains">${res.reward.map(([id, n]) => `<span class="bag-gain">${bagIcon(id)}<b>×${fmt(n)}</b><small>${esc(WonderGear.bagItemById[id]?.name || id)}</small></span>`).join('')}</div>`,
+        buttons: [['Confirm', 'gold', 'showAdvance()']] }));
     } else {
       resultShow({ title: 'Not yet', kicker: 'R' + r + ' Trial', stars: 0,
         body: `<p class="av-note">You took ${res.pct}% of the guardian's HP. It needs ${fmt(Advance.bossCp(r))} power; you have ${fmt(ctx.power)}.</p>`,
@@ -201,7 +256,7 @@ function showAdvance() {
   const col = Advance.drops.map((d, i) => `<button class="av-nx${advTip === i ? ' on' : ''}" onclick="advTip=advTip===${i}?-1:${i};showAdvance()">${denPlain}${bagIcon(d.icon)}<span>${d.name}</span></button>`).join('');
   const tip = advTip >= 0 ? (() => { const d = Advance.drops[advTip]; return `<div class="av-tip" style="--ti:${advTip}"><b>◆ ${top ? 'Your rank bonus' : 'Unlocked on advancing'}:</b><p>Guardian drop rate of <em>${d.what}</em> +${Math.round(d.step * 100)}% a rank (now +${Math.round(d.step * 100 * r)}%).</p></div>`; })() : '';
   const node = (n, label) => { const st = top || n < ph ? 'done' : n === ph ? 'on' : ''; return `<div class="av-node ${st}"><i>${st === 'done' ? '✓' : ['I', 'II', 'III'][n - 1]}</i><span>${label}</span></div>`; };
-  const rw = top ? '' : `<div class="av-rw"><button onclick="advTitleCard(${nx})">${denPlain}${advTitle(nx, 'sm')}</button>${Advance.reward(nx).slice(0, 2).map(([id, n]) => `<span onclick="bagOpen('i:${id}')">${bagIcon(id)}<b>${n}</b></span>`).join('')}</div>`;
+  const rw = top ? '' : `<div class="av-rw">${advOutfitTile(nx)}<button onclick="advTitleCard(${nx})">${denPlain}${advTitle(nx, 'sm')}</button>${Advance.reward(nx).slice(0, 1).map(([id, n]) => `<span onclick="bagOpen('i:${id}')">${bagIcon(id)}<b>${n}</b></span>`).join('')}</div>`;
   let card = '';
   if (top) card = `<div class="av-card"><h3>Top rank reached</h3><p class="av-note">Every rank, mark and the ${esc(Advance.titles[r - 1])} title are yours.</p></div>`;
   else if (ph === 1) {
