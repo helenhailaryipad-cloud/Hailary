@@ -1090,6 +1090,10 @@ that said "GodGacha" (a reference name) is now "Star Rites".
   `wingsplus` -> `riteWingSet()`, tag "GRAND PRIZE · +4 MR WINGS"). Every bubble: pale disc with one gold rim, the prize whole
   inside (84%), no ray burst / corner sparkle / white outline, and a soft halo of the prize colour behind that brightens and
   fades (`ra-halo` 3.8 s, opacity only, out of step; off under reduced motion). CSS "Star Rites prize bubbles, clean and glowing".
+- Vivid discs (2026-12-07, user: "still not it; desirable and bright, now almost see-through"): the halo `::before` sat inside
+  the disc's stacking context and painted OVER its background (washed-out discs); it is masked to a ring outside the disc now.
+  Discs are deep jewel gradients again (grand indigo with a gold halo `--hg`, aura magenta, skins teal), art saturate 1.45,
+  contrast 1.15, thin white edge. Still no rays. CSS "Star Rites prizes vivid".
 - Calm buttons (2026-12-06, user screenshot of the Secret Shop prices: "I don't like this font, the colour is very bright"): no
   painted shiny plates in Star Rites: prices, Pull ×1 / ×10, Pull again and Confirm are soft light-gold / lilac pills with Arial
   800 and brown / plum text (CSS "Star Rites buttons, calm look"); Exchange prices calmer; icons in "Rewards reached" small.
