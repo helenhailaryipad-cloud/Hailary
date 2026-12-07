@@ -909,7 +909,8 @@ vm.runInContext(`{
  g.bagAdd(S,'rxHoly',200);if(F.useSoul(S,'rxHoly',200)!==99||F.pct(S)!==198)throw Error('Holy limit lv/10, Radiance Bonus +2% each');
  S.radiance.lv=5;S.radiance.f={};g.bagAdd(S,'rxAzure',6);if(!F.ascend(S,'azure')||F.look(S)!=='azure'||F.pct(S)!==5||F.bonus(S).radPct!==undefined)throw Error('SSR radiance activates, Radiance Bonus +5%');
  for(let i=0;i<5;i++)F.ascend(S,'azure');if(F.stars(S,'azure')!==6||F.pct(S)!==30||F.lookStats('azure',6).attack!==180)throw Error('6-star Azure = 6 x, Radiance Bonus 30% (one copy a star)');
- if(F.need2('azure',6)!==1||F.need2('aurora',2)!==2)throw Error('Copies per star');
+ if(F.need2('azure',6)!==1||F.need2('aurora',2)!==1||F.need2('seraph',15)!==1||F.starMax!==20)throw Error('One copy a star, 20 stars');
+ if(F.lookStats('aurora',11).attack!==1320||F.lookStats('aurora',11).radPct!==110||F.lookStats('ember',10).health!==6000||F.lookStats('seraph',1).attackPercent!==4.5)throw Error('UR / MR stats like the photos (11-star = 11 x)');
  if(!valid(JSON.parse(JSON.stringify(S))))throw Error('Radiance save valid');
  for(const bad of [{lv:2000,pts:0,f:{},ms:{}},{lv:1,pts:0,f:{rxHoly:5},ms:{}},{lv:1,pts:0,f:{},ms:{nope:1}},{lv:1,pts:0,f:{},ms:{},look:'seraph'},{lv:1,pts:0,f:{},ms:{},hide:1}])if(F.valid(bad))throw Error('bad Radiance save accepted '+JSON.stringify(bad));
  if(!radianceHome().includes('radiance-azure'))throw Error('Shown radiance under the hero');
@@ -921,7 +922,7 @@ vm.runInContext(`{
  if(!homePowers().some(([n])=>n==='Radiance'))throw Error('Power Up row Radiance');
  radRoomOpen('up','home');if(!$('#main').innerHTML.includes('rx-room')||!$('#main').innerHTML.includes('Hide'))throw Error('Radiance room opens');
  holyRoomOpen('up');if(!$('#main').innerHTML.includes("radRoomOpen('up')"))throw Error('Room switch has Radiance');
- rxTab='morph';for(const r of ['SSR','UR','MR']){rxRar=r;rxSel='';radRoomOpen();}if(!$('#main').innerHTML.includes('Eclipse Corona'))throw Error('MR tab');
+ rxTab='morph';for(const r of ['SSR','UR','MR']){rxRar=r;rxSel='';radRoomOpen();}if(!$('#main').innerHTML.includes('Seraph Halo'))throw Error('MR tab');
  rxSoul('rxFallen');$('#modal').close();rxSkill(0);$('#modal').close();g.bagAdd(S,'rxLotus',1);bagOpen('i:rxLotus');if(!$('#modalBody').innerHTML.includes('radRoomOpen'))throw Error('Bag card opens the room');$('#modal').close();rxTab='up';rxRar='SSR';
 }`,context);
 console.log('PASS: Radiance room: one level, inscriptions with limits, Radiance Bonus %, skills, SSR (one copy a star) / UR / MR looks, the hero on her radiance at home.');

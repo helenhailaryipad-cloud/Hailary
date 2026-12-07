@@ -2938,9 +2938,11 @@ art and numbers (flat ~1/40). Placeholders.
   Star HP +120 DEF +6 + Radiance Bonus +2% (1 per ten levels, max 2,499). Radiance Bonus % (Holy + SSR stars + Privilege 7) multiplies
   level and inscription stats. Five skills at Lv. 10 / 50 / 150 / 300 / 500.
 - Morphing: every star adds the whole activation again, EVERY star needs 1 copy (photo: 6-star Azure Radiance 0/1, Radiance Bonus 30%).
-  SSR Lotus Heart / Azure Whirl (ATK 30, HP 300, ARP / DEF 15, Radiance Bonus +5% a star): Radiant Spire + guardians .6%. UR Aurora
-  Crown / Sunforge Star / Moonveil Rune and MR Seraph Halo / Eclipse Corona (no photos yet, placeholders): Star Rites `relic` band only.
-  Dawnhalo = the free basic radiance.
+  SSR Lotus Heart / Azure Whirl (ATK 30, HP 300, ARP / DEF 15, Radiance Bonus +5% a star): Radiant Spire + guardians .6%. UR / MR
+  (5 more photos: 11-star Flashing Star Brilliance with moons, Overlord's aura, MR Dragon Fate Brilliance, every star 0/1 copy): up to
+  20 stars (11-20 drawn as moons), 1 copy a star for every rarity. UR Aurora Crown / Eclipse Corona ATK 120, HP 1,200, ARP / DEF 60,
+  Sunforge Star / Moonveil Rune half that, all Radiance Bonus +10% a star; MR Seraph Halo ATK 1,200, HP 12,000, ARP / DEF 600, ATK% /
+  HP Bonus +4.5% a star (the reference's gear-set line not built). UR / MR: Star Rites `relic` band only. Dawnhalo = the free basic.
 - The shown radiance lies under the hero's feet on the home screen (`radianceHome()` in `home()`, not while riding, static), only once
   the room was opened; Hide (`S.radiance.hide`) removes it. The room's stage shows the hero standing on the disc.
 - 15th Material Dungeon Radiant Spire (`rad`, Lv. 62 / 88 / 118 / 152): essence + Fallen / Waken + Holy chance + SSR copies.
