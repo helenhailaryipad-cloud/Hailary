@@ -147,7 +147,7 @@ BUNDLES = {
   'bundle-gear.js': ['gear-data.js', 'gear-ui.js', 'adventure-data.js', 'adventure-ui.js', 'boss-art.js', 'dungeon-crawl.js',
                      'exp-dungeon.js', 'world.js', 'arena.js', 'game-polish.js', 'minigame-engine.js'],
   'bundle-events.js': ['jungle.js', 'pairs.js', 'cascade.js', 'party.js', 'burrow.js', 'talents.js', 'siege.js', 'vow.js', 'rites.js',
-                       'wishwell.js', 'checkin.js', 'titles.js', 'forge.js', 'patron.js', 'challenge.js', 'garden.js', 'realms.js',
+                       'wishwell.js', 'checkin.js', 'titles.js', 'forge.js', 'gems.js', 'patron.js', 'challenge.js', 'garden.js', 'realms.js',
                        'materials.js', 'compup.js', 'ladder.js', 'brawl.js', 'guildquests.js', 'guildwar.js', 'guildauction.js', 'guildvault.js', 'gathering.js', 'allyhelp.js', 'tierup.js', 'cloudhunt.js', 'petevo.js', 'wingup.js', 'wingroom.js', 'soulforge.js', 'holyweapon.js', 'aegis.js', 'dragon.js', 'petaura.js', 'radiance.js', 'rankrush.js', 'hunthall.js', 'relics.js', 'titans.js', 'grace.js', 'apparel.js', 'store.js', 'treasure.js', 'topup.js'],
   'bundle-app.js': ['trail.js', 'mustdo.js', 'heroes.js', 'crownfall.js', 'wardrobe-engine.js', 'app.js'],
 }

@@ -25,7 +25,7 @@ vm.runInContext(fs.readFileSync('src/vow.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/rites.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/wishwell.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/checkin.js','utf8'),context);
-vm.runInContext(fs.readFileSync('src/titles.js','utf8'),context);vm.runInContext(fs.readFileSync('src/forge.js','utf8'),context);vm.runInContext(fs.readFileSync('src/patron.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/titles.js','utf8'),context);vm.runInContext(fs.readFileSync('src/forge.js','utf8'),context);vm.runInContext(fs.readFileSync('src/gems.js','utf8'),context);vm.runInContext(fs.readFileSync('src/patron.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/challenge.js','utf8'),context);
 
 vm.runInContext(fs.readFileSync('src/trail.js','utf8'),context);
@@ -2460,4 +2460,16 @@ vm.runInContext(`{const s=defaults();s.xp=5e6;s.scales=1000;const th=RankRush.th
 vm.runInContext(`{const s=defaults(),G=WonderGear,eq=G.state(s);s.equipment=eq;const worn=Object.values(eq.equipped).map(u=>eq.items.find(e=>e.uid===u));for(const e of worn){e.enhance=0;e.gems=0}
 if(G.gearBonusRow(s,'enhance')!==0)throw Error('no enhance row');const a0=G.stats(s).attack;for(const e of worn.slice(0,2))e.enhance=20;
 if(G.gearBonusTotals(s).enhance!==40||G.gearBonusRow(s,'enhance')!==2)throw Error('enhance row 2');if(G.stats(s).attack-a0<60)throw Error('bonus in stats');
-worn[0].gems=3;if(G.gearBonusRow(s,'gem')!==1)throw Error('gem row');gearBonusPop('enhance');if(!$('#modalBody').innerHTML.includes('Enhancement Bonus')||!$('#modalBody').innerHTML.includes('gb-row'))throw Error('pop')}`,context);console.log('PASS Bag gear bonuses: Gem / Star / Enhance rows over the worn pieces, highest row in stats');
+worn[0].gems=3;if(G.gearBonusRow(s,'gem')!==0)throw Error('gem row 0');s.bag={gemR8:3,gemS1:9};const bow=eq.items.find(e=>e.uid===eq.equipped.bow);for(let i=0;i<3;i++)Gems.embed(s,bow.uid,i,'R8');if(G.gearBonusRow(s,'gem')!==1)throw Error('gem row');gearBonusPop('enhance');if(!$('#modalBody').innerHTML.includes('Enhancement Bonus')||!$('#modalBody').innerHTML.includes('gb-row'))throw Error('pop')}`,context);console.log('PASS Bag gear bonuses: Gem / Star / Enhance rows over the worn pieces, highest row in stats');
+vm.runInContext(`{const s=defaults(),G=WonderGear,eq=G.state(s);s.equipment=eq;s.gold=1e6;s.pearls=5000;s.scales=2000;s.bag={gemR1:7,gemS1:3,gemW1:1,gemG1:1,gembox:1};
+const bow=eq.items.find(e=>e.uid===eq.equipped.bow),helm=eq.items.find(e=>e.uid===eq.equipped.crown);
+if(Gems.embed(s,bow.uid,0,'S1'))throw Error('sapphire must not fit the bow');if(Gems.embed(s,bow.uid,4,'R1'))throw Error('ruby not in a sigil socket');
+const a0=G.stats(s).attack;if(!Gems.embed(s,bow.uid,0,'R1')||G.stats(s).attack-a0<29)throw Error('ruby adds ATK');if(G.bagCount(s,'gemR1')!==6)throw Error('taken from bag');
+if(!Gems.embed(s,bow.uid,4,'W1'))throw Error('sigil fits');if(Gems.synth(s,'R',1,2)!==2||G.bagCount(s,'gemR2')!==2||G.bagCount(s,'gemR1')!==0)throw Error('synth 3->1');
+if(Gems.quick(s,bow.uid)!==3||Gems.sockets(bow)[0]!=='R2')throw Error('quick embed best first');if(Gems.sockets(bow).slice(0,3).join()!=='R2,R2,R1'||G.bagCount(s,'gemR1')!==0)throw Error('old gem back to bag and reused');
+if(Gems.quick(s,helm.uid)<2)throw Error('helm takes sapphire and galeray');if(!G.valid(s.equipment))throw Error('sockets validate');
+const bad=JSON.parse(JSON.stringify(s.equipment));bad.items.find(e=>e.uid===bow.uid).sk[0]='S3';if(G.valid(bad))throw Error('wrong kind rejected');
+if(!Gems.remove(s,bow.uid,4)||G.bagCount(s,'gemW1')!==1)throw Error('remove');
+if(Gems.buyWhy(s,'wR')!=='Needs SVIP 4')throw Error('svip gate');if(!Gems.buy(s,'pR',2)||s.pearls!==3000||Gems.left(s,'pR')!==8)throw Error('pearl shop');
+if(!Gems.valid(s.gems))throw Error('gems save');const it=G.useBagItem(s,'gembox',1,()=>0);if(!it.ok)throw Error('jewel box');
+fgSlot='bow';S=s;gemsView();if(!$('#main').innerHTML.includes('gm-orbit'))throw Error('embed view');smithMode='Synthesize';gemsView();if(!$('#main').innerHTML.includes('gm-syn'))throw Error('synth view');smithMode='Gem Shop';gemsView();if(!$('#main').innerHTML.includes('gm-ware'))throw Error('shop view');gemSocketPop(0);if(!$('#modalBody').innerHTML.includes('Gem socket'))throw Error('socket pop')}`,context);console.log('PASS Gems: Ruby / Sapphire / sigils fit their sockets, synthesize 3 -> 1, Quick Embed, shop limits and SVIP gate');

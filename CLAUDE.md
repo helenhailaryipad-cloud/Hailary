@@ -3374,3 +3374,19 @@ CSS "Bag gear bonuses"): ten rows over the SUM of the worn pieces (gems 0-3 a pi
 piece picker (`cityBagPick`). The highest row reached gives its stats (`gearBonusRowStats` = `per` x row: Gem ATK 25 HP 500 ARP /
 DEF 10, Star ATK 40 HP 800 ELEM ATK / DEF 15, Enhance ATK 30 HP 600 ARP / DEF 12), added in `stats()` via `gearBonus(save)`.
 Each button shows its "Lv. n" chip. No save fields. Placeholders.
+
+## Gems and sigils (2026-12-07)
+User photos of the reference's Spinel / Diamond Shop gem cards (Lv.1 / Lv.4 Ruby ATK + ARP, Sapphire HP + DEF, two engravings
+Hit / Crit / Elem ATK and Dodge / RSL / Elem DEF; "3 of one level craft the next"). Kinds in gear-data.js `gemKinds`: Ruby
+(bow, necklace, amulet, both rings), Sapphire (helmet, necklace, armor, legguards, boots, bracers), Emberwyrm Sigil (offense
+pieces), Galeray Sigil (defense pieces, not the necklace); levels 1-8 (`gemRules`), flat stats x 1.875 a level (Lv.4 Ruby = ATK
+191 like the photo), percent stats x level (`gemStats`). Bag items `gem<R|S|W|G><lv>` (generated, `mat`, `gem`, `lv`; icon
+`gemIcon` with a Lv chip). Every piece: 4 gem sockets + 2 sigil sockets, optional `sk` [6 codes like 'R3' or ''] on the gear
+entry (validated by `gemFits`), stats in `detail()` (gem section); the legacy `gems` count stays. `src/gems.js` (rules `Gems`,
+UI below `GEMS_UI`, CSS "Gems and sigils"): the Forge Gem page (`smithPages.Gem` Embed / Synthesize / Gem Shop, `gemsView`):
+six sockets around the piece (round gems, diamond sigils, red dot = a better gem in the bag), socket pop-up (fitting gems best
+first, Remove), Quick Embed / Embed all gear; Synthesize 3 -> 1 per level for gold (`synthGold`), Synthesize all; Gem Shop: Lv.1
+for Moon Pearls (daily 10 / 5), Lv.4 for 368 prisms (weekly 10, SVIP 4). Optional `S.gems {day, d{}, week, w{}}`. Sources: Jewel
+Box picks a Lv.1, guardians drop Lv.1 (`bossRare` R / S 8%, sigils 4%). Bag Gem bonus counts socket levels (step 20, 12 rows);
+its Improve and the gem item cards open the Gem page (`gemsOpen`). Art (image model) `art-source/gems/sheet.webp` ->
+`gem-<K><a|b>` (a = rough Lv.1-3, b = cut Lv.4+) by `scripts/build-gem-art.py`. Placeholders.
