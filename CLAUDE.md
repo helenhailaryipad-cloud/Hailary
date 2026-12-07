@@ -3427,4 +3427,11 @@ art and numbers. Placeholders.
   Verdant Psalm (`drops`, `dropMul` in `bossLoot`). Sigils: guardians 35% (`bossRare`).
 - Optional save `S.advance {r, c, m, best}` (`Advance.valid`). Art (image model): `art-source/advance/{bg,sigil,title-r1..20}`
   -> `advance-bg`, `advance-titles` (4 x 5 of 720 x 432 painted rank wordmarks), `forge-advSigil` by
-  `scripts/build-advance-art.py`; chat preview: STORE. Not built: the reference's outfit reward per rank.
+  `scripts/build-advance-art.py`; chat preview: STORE.
+- Second look (same day, 5 more photos: "Class Advanced" moment, the hero then wears the SR outfit, Boss row "Defeat T18 World
+  Boss (0/170)", "+ DEF 2771" floating on Activate): a rank-up plays `advSplash` (full-screen light moment: "Rank Advanced"
+  banner, painted rank title, the hero in the new outfit, two fire sweeps, "Tap anywhere to continue (5)" auto-closes) and
+  then the result window. Rank outfit (`outfitOf`, `giveOutfit`): Reina gets a theme gown of `gowns` (owned AND worn), a
+  painted class the first of its looks it lacks (worn); shown as an SR tile in the rewards box. Boss row counts guardian wins
+  of tier >= floor(level / 50) (sum of `S.adventure.clears`, need `bossCount` 2 + r). Each activated Phase 1 row adds
+  `rowShare` .1 x r units (shown rising as "+ ATK n" lines, `advFloat`).
