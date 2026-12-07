@@ -62,7 +62,10 @@ const Talents = {
   of(save) { const v = save && save.heroTalents; return v && typeof v === 'object' ? v : {}; },
   level(save, key) { const n = this.of(save)[key]; return Number.isSafeInteger(n) && n > 0 ? n : 0; },
   heroLevel(save) { return typeof WonderProgress !== 'undefined' ? WonderProgress.level(save.xp || 0) : (save.level || 1); },
-  earned(save) { return Math.max(0, this.heroLevel(save) - this.fromLevel); },
+  // points need Rank Advance R6 (user photos: "Talents: unlock talent system" at R6, Lv. 400); saves with a talent learned keep them
+  rankNeed: 6,
+  rankOpen(save) { return !globalThis.Advance || globalThis.Advance.rank(save) >= this.rankNeed || Object.values(save?.heroTalents || {}).some(n => n > 0); },
+  earned(save) { return this.rankOpen(save) ? Math.max(0, this.heroLevel(save) - this.fromLevel) : 0; },
   spent(save, branch) { return this.list.reduce((a, t) => a + (!branch || t.branch === branch ? this.level(save, t.key) : 0), 0); },
   left(save) { return Math.max(0, this.earned(save) - this.spent(save)); },
   maxPoints(branch) { return this.list.reduce((a, t) => a + (!branch || t.branch === branch ? t.max : 0), 0); },

@@ -40,6 +40,11 @@ const Advance = {
     { id: 'soul', name: 'Soulforge', items: ['sfKey', 'sfTome'], what: 'Duskwing Key and Verdant Psalm', icon: 'sfKey', step: .05 }
   ],
   // two more "Next rank" lines (user photos at Lv. 122): pet level cap and skill damage
+  // systems a rank opens (shown as the last "Next rank" line of that rank; gates in talents.js / mind.js `rankNeed`)
+  unlocks: {
+    6: { name: 'Talents', icon: 'enchantScroll', text: 'unlock the <em>Star Talents</em> system (talent points from Lv. 400)' },
+    16: { name: 'Mind', icon: 'mindChest', text: 'unlock the <em>Mind</em> system (nine mind slots, Lv. 900)' }
+  },
   petCapStep: 2,    // +2 to every pet's level cap a rank (`petCapOf` in gear-data)
   skillStep: .05,   // +5% damage of the class burst skill a rank (Celestial Arrow / Blade ..., `battleSkill` in world.js)
   petCap(s) { return this.petCapStep * this.rank(s); },
@@ -269,8 +274,10 @@ function showAdvance() {
   if (typeof bagArtVars === 'function') bagArtVars();
   const ctx = advCtx(), r = Advance.rank(S), nx = Advance.next(S), ph = Advance.phase(S), v = Advance.peek(S), top = Advance.done(S);
   const shown = top ? r : nx;
+  const un = Advance.unlocks[shown];
   const extra = [{ name: 'Pet', icon: 'petTreat', text: `every pet's level cap <em>+${Advance.petCapStep}</em> a rank (now +${Advance.petCap(S)})` },
-    { name: 'Skill', icon: 'enchantScroll', text: `your burst skill deals <em>${Math.round(Advance.skillStep * 100)}% more damage</em> a rank (now +${Math.round((Advance.skillMul(S) - 1) * 100)}%)` }];
+    un ? { name: un.name, icon: un.icon, text: un.text }
+      : { name: 'Skill', icon: 'enchantScroll', text: `your burst skill deals <em>${Math.round(Advance.skillStep * 100)}% more damage</em> a rank (now +${Math.round((Advance.skillMul(S) - 1) * 100)}%)` }];
   const ents = [...Advance.drops.map(d => ({ name: d.name, icon: d.icon, text: `guardian drop rate of <em>${d.what}</em> +${Math.round(d.step * 100)}% a rank (now +${Math.round(d.step * 100 * r)}%)` })), ...extra];
   const col = ents.map((d, i) => `<button class="av-nx${advTip === i ? ' on' : ''}" onclick="advTip=advTip===${i}?-1:${i};showAdvance()">${denPlain}${bagIcon(d.icon)}<span>${d.name}</span></button>`).join('');
   const tip = advTip >= 0 && ents[advTip] ? `<div class="av-tip" style="--ti:${advTip}"><b>◆ ${top ? 'Your rank bonus' : 'Unlocked on advancing'}:</b><p>${ents[advTip].text[0].toUpperCase() + ents[advTip].text.slice(1)}.</p></div>` : '';
@@ -319,7 +326,12 @@ function showAdvance() {
 function advanceHome() {
   if (typeof bagArtVars === 'function') bagArtVars();
   if (typeof S === 'undefined' || Advance.done(S)) return '';
-  const nx = Advance.next(S), lv = Advance.lv(S), need = Advance.levels[nx - 1];
+  const nx = Advance.next(S), ph = Advance.phase(S), v = Advance.peek(S), ctx = advCtx();
+  let task;
+  if (ph === 1) { const rows = Advance.rows(S, ctx), i = rows.findIndex((x, k) => !((v.c | 0) & (1 << k))), x = rows[i];
+    task = x.have >= x.need ? 'Activate: ' + x.text : x.text + ' (' + fmt(Math.min(x.have, x.need)) + '/' + fmt(x.need) + ')'; }
+  else if (ph === 2) task = 'Light the marks (' + (v.m | 0) + '/' + Advance.marks + ')';
+  else task = 'Trial: R' + nx + ' Guardian';
   let face = artPath('reina-avatar'); try { face = reinaFaceUrl() || face; } catch {}
-  return `<button class="city-adv" onclick="advanceOpen('home')">${denPlain}<img src="${face}" alt=""><span><b>Advance to R${nx}</b><small>Lv. ${fmt(Math.min(lv, need))}/${fmt(need)}</small></span>${advDue() ? '<i class="av-dot"></i>' : ''}</button>`;
+  return `<button class="city-adv" onclick="advanceOpen('home')">${denPlain}<img src="${face}" alt=""><span><b>${esc(task)}</b><small>R${nx} · Phase ${ph}/3</small></span>${advDue() ? '<i class="av-dot"></i>' : ''}</button>`;
 }

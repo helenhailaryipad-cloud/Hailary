@@ -55,7 +55,10 @@ const Mind = {
   ],
   pct: new Set(['accuracy', 'dodge', 'attackPercent', 'healthPercent', 'defensePercent', 'penetrationPercent', 'damageBonus']),
   lv(s) { return globalThis.WonderProgress ? globalThis.WonderProgress.level(s.xp || 0) : 1; },
-  open(s) { return this.lv(s) >= this.openLv; },
+  // also needs Rank Advance R16 (the rank of Lv. 900); saves already wearing a piece keep it open
+  rankNeed: 16,
+  rankOpen(s) { return !globalThis.Advance || globalThis.Advance.rank(s) >= this.rankNeed || (Array.isArray(s?.mind?.eq) && s.mind.eq.some(Boolean)); },
+  open(s) { return this.lv(s) >= this.openLv && this.rankOpen(s); },
   heroTier(s) { return Math.max(1, Math.min(this.tierMax, 1 + Math.floor((this.lv(s) - this.openLv) / this.tierStep))); },
   data(s) {
     const v = s.mind && typeof s.mind === 'object' && !Array.isArray(s.mind) ? s.mind : {};
