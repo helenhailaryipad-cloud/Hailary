@@ -18469,3 +18469,8 @@ html body #stage #main .as-room .as-art{width:62%;min-height:0}
 html body #stage #main .as-room .as-zodiac .as-art,html body #stage #main .as-room .as-heart .as-art{width:52%}
 html body #stage #main .as-room .wg-card img{object-fit:contain}
 html body #stage #main .as-rooms button{font-size:min(2.4cqw,1.7cqh)}
+/* Back Accessory tier skills (2026-12-07) */
+#main .cu-room .cu-tsks{display:flex;gap:clamp(.3rem,2cqw,.7rem);justify-content:center;margin:0 0 .25rem}
+#main .cu-room .cu-tsks .cu-skill{width:auto;min-width:0;flex:0 0 auto;border-radius:50%}
+#main .cu-room .cu-tsks .cu-sk{width:clamp(1.9rem,7.4cqw,2.7rem)}
+#main .cu-room .cu-tsks .cu-skill b{position:absolute;bottom:-.15em;left:50%;translate:-50% 0;margin:0;font-size:clamp(.45rem,1.6cqw,.6rem)}

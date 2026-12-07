@@ -1464,8 +1464,12 @@ Morphing). Level / tier stay in `S.companions[key]`, caps raised to `COMP_LV_MAX
   ELEM. ATK Bonus +2.5% (`elementalDefensePercent` / `elementalAttackPercent`), Riptide Cloak (a blow has `tideChance` 10% to be cut by `tideCut`
   50% for 3 s, cooldown 60 s, in `enemyStrike`). Footprint at Lv. 1 / 91 / 191 / 291 / 391: Ember Pawprint ELEM. ATK +5, Warding Pawprint ELEM. DEF +5,
   Fury Trail (an attack has `furyChance` 10% of +10 Crit Rate for 5 s, cooldown 60 s, in `updateBattle`), then our own Trailwind Vigor HP +2% and
-  Comet Stride ATK +2% (the photos showed only three). Icons from `skills-cloak-new.png` / `skills-foot-new.png`. Back Accessory (reference: four
-  passives by look tier T20 / 30 / 40 / 50) and Tail (no photos) keep the old skills for now.
+  Comet Stride ATK +2% (the photos showed only three). Icons from `skills-cloak-new.png` / `skills-foot-new.png`. Back Accessory (2026-12-07, 12 photos): four
+  tier passives per LOOK (`CompUp.backTierSk(skin)`, `back.tierAt` [20, 30, 40, 50], looks' own tier T0-200): T20 Lifespring HP + DEF, T30 Wildblade
+  ATK + ARP (flat 175 / 4 and 9 / 4 x `tierMul` SR 1 / SSR 1.25 / MR 3.4), T40 / T50 percents by kind (SR Breaker's Edge ARP Bonus 5 /
+  Ironclad DEF Bonus 6; SSR Starforged Vigor HP Bonus 2.5 / Dawnlit Fury ATK Bonus 3; MR 5 / 6), all owned looks count (`backTierSkFx` in
+  `backStats`). A row of four discs on the Tier-up page (`cuBackTierCard`, locked = grey with "T40"), icons = atlas row 3 cells 0-3
+  (`art-source/compup/skills-back-new.png`). The Special Skills (Tomes) stay. Tail (no photos) keeps the old skills for now.
 - Upgrade page (2026-12-06, user photo of the reference's Upgrade page): five skills per companion (`CompUp.skills[key]`,
   atlas `compup-skills` 5 x 6 by `build-compup-art.py`) open at companion Lv. 5 / 20 / 60 / 120 / 200 (`skillAt`) and rise one
   level every `skillStep` 20 levels up to 10 (`skillLv`, `skillFx`: percent stats, dodge, accuracy; added to the slot, counted

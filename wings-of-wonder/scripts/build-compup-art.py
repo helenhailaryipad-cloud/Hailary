@@ -70,6 +70,13 @@ for _name, _row, _cy in (('mount', 1, 490), ('cloak', 2, 499), ('foot', 4, 495))
         cell = _m.crop((cx - R, cy - R, cx + R, cy + R)); m = Image.new('L', (cell.width * 4, cell.height * 4)); ImageDraw.Draw(m).ellipse((0, 0, m.width - 1, m.height - 1), fill=255)
         cell.putalpha(m.resize(cell.size, Image.LANCZOS))
         sk.paste(Image.new('RGBA', (C, C)), (i * C, _row * C)); sk.alpha_composite(cell.resize((C, C), Image.LANCZOS), (i * C, _row * C))
+# Back Accessory tier skills (four badges on white, row 3 cells 0-3: Lifespring, Wildblade, Starforged Vigor, Dawnlit Fury)
+_m = Image.open(SRC / 'skills-back-new.png').convert('RGBA'); _w = _m.width
+for i, cx in enumerate((204, 576, 948, 1320)):
+    cx = cx * _w // 1536; cy = 494 * _w // 1536; R = 172 * _w // 1536
+    cell = _m.crop((cx - R, cy - R, cx + R, cy + R)); m = Image.new('L', (cell.width * 4, cell.height * 4)); ImageDraw.Draw(m).ellipse((0, 0, m.width - 1, m.height - 1), fill=255)
+    cell.putalpha(m.resize(cell.size, Image.LANCZOS))
+    sk.paste(Image.new('RGBA', (C, C)), (i * C, 3 * C)); sk.alpha_composite(cell.resize((C, C), Image.LANCZOS), (i * C, 3 * C))
 sk.save(OUT / 'compup-skills.webp', quality=95, method=6)
 print('compup-skills', sk.size)
 # Back Accessory look skills (image model): art-source/compup/bskills.webp = nine round badges of 512 px in a row
