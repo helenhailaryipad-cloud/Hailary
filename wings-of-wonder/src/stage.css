@@ -17961,3 +17961,17 @@ html body #stage #main .ra-room .ra-orb>span>img,html body #stage #main .ra-room
 html body #stage #main .ra-room .ra-orb:not(.ultra):not(.pearl)>span img{width:84%!important;height:84%!important;object-fit:contain}
 html body #stage #main .ra-room .ra-orb.aura>span img{width:80%!important;height:80%!important}
 @media (prefers-reduced-motion:reduce){html body #stage #main .ra-room .ra-orb>span::before{animation:none;opacity:.7}}
+/* Calmer home background (2026-12-07, user: "change the background a little, the icons and the characters are hard to see"):
+   the garden painting is softened (a little blur, less saturation) under a pale veil, so the icons, the hero, the mount and
+   the pets stand out; the painting itself is unchanged. */
+.city-hud{background:#cfe0ea!important}
+.city-hud::before{content:"";position:absolute;inset:-8px;z-index:-1;pointer-events:none;
+ background:linear-gradient(180deg,#1b2e5a66,transparent 40%,#ffffff1f 70%,#4a305033),url('assets/sunny-garden.webp') center/cover;
+ filter:saturate(.62) brightness(1.03) contrast(.92) blur(2px)}
+/* The rider sways and bobs gently like the pets (2026-12-07, user: "the same swaying on the mount"): hero and riding wings
+   turn about the same point (the mount's feet, 50% / 65% of the room) so the wings stay on her back. */
+.city-hud .city-hero.riding{transform-origin:50% 100%;animation:ride-sway 5.4s ease-in-out infinite}
+.city-hud .city-wings.riding{transform-origin:50% 140%;animation:ride-sway 5.4s ease-in-out infinite}
+.city-hud .city-wings.riding:not(.starter){transform-origin:51.6% 123.5%}
+@keyframes ride-sway{0%,100%{transform:translateY(0) rotate(-.7deg)}50%{transform:translateY(-.45cqh) rotate(.7deg)}}
+@media (prefers-reduced-motion:reduce){.city-hud .city-hero.riding,.city-hud .city-wings.riding{animation:none}}

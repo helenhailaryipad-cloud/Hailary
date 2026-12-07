@@ -91,6 +91,9 @@ pick sensible placeholder numbers, keep them in named constants, and move on.
 - Another player after a month of play has gained only ~100 million power in total (newcomer pace, vs her ~50 million a
   day at 7 billion): growth scales with how far a player already is. It also depends on engagement: she does every
   daily activity, many players close only part of them, so the game must reward full days without punishing partial ones. Her own estimates; nothing about them is shown in game.
+- Premium prizes must be worth the money (2026-12-07, user: at ~9,400 power, paying ~30 EUR for Moonwell's grand wings of
+  12,560 CP "is no incentive, I would not do it"): when tuning, a showpiece prize must be a big jump against the power of a
+  player at that stage. All numbers to be reviewed.
 
 ## Layout
 - `wings-of-wonder/` — the game (imported from backup v301 with full Git history, commit 1468d48). Run commands from there: `npm ci`, `node scripts/test.mjs`, `node scripts/test-jungle.mjs`, `node scripts/preview.mjs --port 4173`.
@@ -397,7 +400,7 @@ tools above the Quest Board and the Elf Broadcast icon had a "!" painted into th
 No duplicates (2026-12-07, user circled Guild in both the drawer and the promotions): Master of Gear (= Reinforce), Rush Rank
 (= the Ranking Rush card) and DailyGift (= Quest Board) left the promotions, Couple (= Blossom Vow) the drawer. Then (user): Guild
 lives in the drawer (first item, with its "!" from `cityDue('clan')`), Fashion (`left-fashion`) took its promo place and left the
-drawer; the collapsed promo row shows Top-up and Fashion. Then (user, same day: "Fashion into the inner menu, keep the paid clothes up top"): Fashion is back in the drawer (second, after Guild), the promotions are Pet Siege, Blossom Vow, Elite Sale, Wishwell, and the collapsed promo row shows Top-up and Elite Sale (ivory time pill there too). The Fashion room itself is unchanged. Never give one screen two home entries.
+drawer; the collapsed promo row shows Top-up and Fashion. Then (user, same day: "Fashion into the inner menu, keep the paid clothes up top"): Fashion is back in the drawer (second, after Guild), the promotions are Pet Siege, Blossom Vow, Elite Sale, Wishwell (drawer order then Fashion first, Guild second: "Fashion is pressed often, Guild never"), and the collapsed promo row shows Top-up and Elite Sale (ivory time pill there too). The Fashion room itself is unchanged. Never give one screen two home entries.
 Promotions block (user circled it: "too messy"): `cityGroups[1]` keeps only events with a working screen - Pet Siege,
 Blossom Vow, DailyGift, Guild, Fashion Sale, Wishwell, Star Rites. ValuePass, GoldPass, SuperPack, DreamPass, FestEvent,
 SpendRank, Chain Buy (nothing behind them) and Rush Rank (repeated the Rank button) are gone; add an icon back only
@@ -444,6 +447,11 @@ Character page wings beat (`reina-wingbeat`); not in the Hair close-up.
 Painted heroes alive (2026-12-01): every class but the archer has one picture; `heroPaintedLive()` puts it in
 `.hero-live.painted` (same breathe / sway as Reina) over a halo `.hl-phalo` in the look's colour (`saberLook().col`) with
 `bowSparks` around the figure; the Fashion figure `.sw-fig` breathes too (not riding).
+
+## Home background calmer, rider sways (2026-12-07)
+User: "change the background a little, the icons and the characters are hard to see" and "the same swaying on the mount". The
+home garden painting is drawn in `.city-hud::before` softened (saturate .62, contrast .92, blur 2px) under the old gradients;
+the mounted hero and its riding wings sway / bob together (`ride-sway` 5.4 s, both turn about the mount's feet).
 
 ## Home pets glow by rarity (2026-12-05)
 User: "they should glow so you want to have them". Every pet beside the hero carries `pr-<c|r|e|s|l>` (`HOME_PET_RAR`) and
