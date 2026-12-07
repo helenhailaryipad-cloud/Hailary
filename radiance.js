@@ -8,7 +8,8 @@
 // - Upgrade: ONE level 0-1000, `need(lv)` 19 + lv (1,088 at Lv.1069 like the photo). Inscriptions Fallen Star (HP), Waken Star
 //   (DEF), Holy Star (HP + DEF + Radiance Bonus +2%). Radiance Bonus % = Holy + SSR stars + Companion Privilege: multiplies the
 //   level and inscription stats.
-// - Morphing SSR Lotus Heart / Azure Whirl (Radiant Spire, guardians); UR three, MR two (Star Rites band `relic`). Dawnhalo is
+// - Morphing SSR Lotus Heart / Azure Whirl (Radiant Spire, guardians); UR four, MR one (Star Rites band `relic`); 20 stars, 11-20
+//   drawn as moons, every star 1 copy. Dawnhalo is
 //   the free basic radiance. The shown radiance glows under the hero on the home screen; Hide turns that off.
 // Optional save `S.radiance {lv, pts, f{inscription: used}, ms{lookId: stars}, look, hide}` (`RadRoom.valid`). UI below RADIANCE_UI.
 // All numbers are placeholders.
@@ -32,16 +33,18 @@ const RadRoom = {
     // reference SSR Floral Core / Azure Radiance: ATK 1,200, HP 12,000, ARP / DEF 600, Radiance Bonus 5% a star
     { id: 'lotus', name: 'Lotus Heart', item: 'rxLotus', rar: 'SSR', stats: { attack: 30, health: 300, penetration: 15, defense: 15, radPct: 5 } },
     { id: 'azure', name: 'Azure Whirl', item: 'rxAzure', rar: 'SSR', stats: { attack: 30, health: 300, penetration: 15, defense: 15, radPct: 5 } },
-    // UR / MR: no photos yet; gacha only (Star Rites), placeholders
-    { id: 'aurora', name: 'Aurora Crown', item: 'rxAurora', rar: 'UR', stats: { attack: 480, health: 4800, penetration: 240, defense: 240, healthPercent: 3, defensePercent: 3 } },
-    { id: 'ember', name: 'Sunforge Star', item: 'rxEmber', rar: 'UR', stats: { attack: 480, health: 4800, penetration: 240, defense: 240, healthPercent: 3, defensePercent: 3 } },
-    { id: 'moonveil', name: 'Moonveil Rune', item: 'rxMoonveil', rar: 'UR', stats: { attack: 480, health: 4800, penetration: 240, defense: 240, healthPercent: 3, defensePercent: 3 } },
-    { id: 'seraph', name: 'Seraph Halo', item: 'rxSeraph', rar: 'MR', stats: { attack: 720, health: 7200, penetration: 360, defense: 360, healthPercent: 4.5, damageBonus: 1.5 } },
-    { id: 'eclipse', name: 'Eclipse Corona', item: 'rxEclipse', rar: 'MR', stats: { attack: 720, health: 7200, penetration: 360, defense: 360, healthPercent: 4.5, damageBonus: 1.5 } }],
-  starMax: 10, starStep: 1,
+    // UR (2 more photos, 2026-12-07): Flashing Star Brilliance ATK 4,800, HP 48,000, ARP / DEF 2,400; Overlord's aura half that;
+    // both Radiance Bonus +10% a star, 11-star shown with moons (20 stars), every star 1 copy. Gacha only (Star Rites).
+    { id: 'aurora', name: 'Aurora Crown', item: 'rxAurora', rar: 'UR', stats: { attack: 120, health: 1200, penetration: 60, defense: 60, radPct: 10 } },
+    { id: 'eclipse', name: 'Eclipse Corona', item: 'rxEclipse', rar: 'UR', stats: { attack: 120, health: 1200, penetration: 60, defense: 60, radPct: 10 } },
+    { id: 'ember', name: 'Sunforge Star', item: 'rxEmber', rar: 'UR', stats: { attack: 60, health: 600, penetration: 30, defense: 30, radPct: 10 } },
+    { id: 'moonveil', name: 'Moonveil Rune', item: 'rxMoonveil', rar: 'UR', stats: { attack: 60, health: 600, penetration: 30, defense: 30, radPct: 10 } },
+    // MR Dragon Fate Brilliance: ATK 48,000, HP 480,000, ARP / DEF 24,000, ATK% / HP Bonus +4.5% a star (its gear-set line not built)
+    { id: 'seraph', name: 'Seraph Halo', item: 'rxSeraph', rar: 'MR', stats: { attack: 1200, health: 12000, penetration: 600, defense: 600, attackPercent: 4.5, healthPercent: 4.5 } }],
+  starMax: 20, starStep: 1,
   stepBy: {},   // every star the whole activation again, like the photos (6-star Azure = 6 x, Radiance Bonus 30%)
   step(id, k) { return this.stepBy[this.getLook(id).rar]?.[k] ?? this.starStep; },
-  ascNeed: { SSR: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1], UR: [1, 1, 2, 2, 3, 3, 4, 4, 5, 5], MR: [1, 1, 2, 2, 3, 3, 4, 4, 5, 5] },
+  ascNeed: { SSR: Array(20).fill(1), UR: Array(20).fill(1), MR: Array(20).fill(1) },   // every star 1 copy (all photos: 0/1)
   from: { SSR: 'Radiant Spire (Gameplay, Material) and dungeon guardians', UR: 'Star Rites', MR: 'Star Rites' },
   fromOf(m) { return this.from[m.rar]; },
   // Radiant Spire pays per run and difficulty 0-3 (`dungeonPay`)
@@ -158,7 +161,7 @@ function showRadRoom() {
   const top = `<div class="wg-top"><button class="wg-back" data-back onclick="radBack()" aria-label="Back">‹</button><b class="wg-ribbon">Radiance</b><span class="wg-wal">${uiIcon('gold')}${fmt(S.gold || 0)}</span><span class="wg-wal">${uiIcon('crystals')}${fmt(S.scales || 0)}</span></div>`;
   const m = rxTab === 'morph' ? RadRoom.getLook(rxSel) : null, st = m ? RadRoom.stars(S, m.id) : 0, shown = m ? m.id : RadRoom.look(S);
   const title = m ? `${st ? st + '-star ' : ''}${m.name}` : `Lv.${lv} ${RadRoom.lookName(shown)}`;
-  const starRow = m ? `<div class="wg-stars">${Array.from({ length: 10 }, (_, i) => `<i class="${i < st ? 'on' : ''}">★</i>`).join('')}</div>` : '';
+  const moon = st > 10, starRow = m ? `<div class="wg-stars ${moon ? 'ag-moons' : ''}">${Array.from({ length: 10 }, (_, i) => `<i class="${i < (moon ? st - 10 : st) ? 'on' : ''}">${moon ? '☾' : '★'}</i>`).join('')}</div>` : '';
   const worn = RadRoom.look(S) === shown, owns = shown === RadRoom.basic.id || RadRoom.stars(S, shown);
   const stage = `<div class="wg-stage sf-stage rx-stage"><h2>${title}</h2>${starRow}<b class="wg-cp">⚔ ${fmt(m ? wgCP(RadRoom.lookStats(m.id, Math.max(1, st))) : all)}</b>
     <label class="rx-hide"><input type="checkbox" ${v.hide ? 'checked' : ''} onchange="rxHide(this.checked)"><span>Hide</span></label>

@@ -17561,8 +17561,8 @@ body[data-screen=aegisRoom] #stage>#main{inset:0!important;width:100%;height:100
 .ag-rlist li.me{background:#fff0c4;font-weight:800}
 .ag-rlist li small{font-size:.75em;color:#8a7a5a}
 /* Aegis second look (2026-12-06): moons past 10 stars, Shield Skills pop-up (four ranks, tome upgrade) */
-.ag-room .wg-stars.ag-moons i{color:#d9dfe9}
-.ag-room .wg-stars.ag-moons i.on{color:#ffd54a}
+.ag-room .wg-stars.ag-moons i,.rx-room .wg-stars.ag-moons i{color:#d9dfe9}
+.ag-room .wg-stars.ag-moons i.on,.rx-room .wg-stars.ag-moons i.on{color:#ffd54a}
 #modal .ag-bspop{display:flex;flex-direction:column;gap:.5em;max-height:72dvh}
 #modal .ag-bshead{margin:-.2em -.2em 0;padding:.45em;border-radius:12px 12px 6px 6px;background:linear-gradient(#8fc4ff,#5f9ee8);text-align:center}
 #modal .ag-bshead b{font:800 1.15em Arial,sans-serif;color:#fff;text-shadow:0 1px 2px rgba(20,50,100,.5)}
