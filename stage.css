@@ -17991,3 +17991,22 @@ html body #stage #main .city-hud .city-left-events>.city-gacha{position:relative
    shoulder blades on every mount; the box is moved right and up so the root meets her back. */
 .city-hud .city-wings.riding:not(.starter){left:20.7%;top:26.5%}
 .city-hud .city-wings.riding:not(.starter){transform-origin:41.5% 135.5%}
+/* Star Rites prizes vivid (2026-12-07, user: "the pictures must be desirable and bright; now they look almost
+   see-through"): pale art on a pale disc read as transparent. The disc is a deep jewel gradient again (light core, rich
+   rim, still no rays), and the art gets more saturation and contrast with a thin white edge and a soft shadow. */
+html body #stage #main .ra-room .ra-orb.aura{--od:#4a1260;--om:#b0389a;--og:#ff7ad8}
+html body #stage #main .ra-room .ra-orb>span{
+ background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--og) 55%,#fff) 0,color-mix(in srgb,var(--om) 85%,var(--og)) 34%,var(--om) 58%,var(--od) 100%)!important;
+ box-shadow:inset 0 0 18px color-mix(in srgb,var(--od) 70%,#000),0 0 0 3px #fff,0 0 0 5px #e8b84a,0 6px 14px rgba(40,20,60,.35)!important}
+html body #stage #main .ra-room .ra-orb>span>img,html body #stage #main .ra-room .ra-orb>span>:not(i):not(b){
+ filter:saturate(1.45) contrast(1.15) drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 4px 6px rgba(20,0,40,.55))!important}
+html body #stage #main .ra-room .ra-orb.grand{--od:#120a3a;--om:#3a2a92;--og:#a890ff;--hg:#ffd04a}
+html body #stage #main .ra-room .ra-orb.aura{--od:#3a0a40;--om:#8a1e78;--og:#ff86d6}
+html body #stage #main .ra-room .ra-orb.skins{--od:#073a48;--om:#1a8296;--og:#7affe0}
+html body #stage #main .ra-room .ra-orb>span{
+ background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--og) 45%,var(--om)) 0,var(--om) 48%,var(--od) 100%)!important}
+html body #stage #main .ra-room .ra-orb>span::before{
+ background:radial-gradient(circle,#fff 0,color-mix(in srgb,var(--hg,var(--og)) 90%,#fff) 52%,color-mix(in srgb,var(--hg,var(--og)) 55%,transparent) 62%,transparent 72%)!important}
+/* the halo is a child of the disc's stacking context, so it painted OVER the disc background (that made the discs look
+   washed out); it now shows only outside the disc (disc radius = 50 / 74 of the halo's half-width) */
+html body #stage #main .ra-room .ra-orb>span::before{-webkit-mask:radial-gradient(closest-side,transparent 66%,#000 69%)!important;mask:radial-gradient(closest-side,transparent 66%,#000 69%)!important}
