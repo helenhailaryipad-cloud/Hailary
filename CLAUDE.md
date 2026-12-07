@@ -3508,6 +3508,11 @@ four, Starwheel Observatory). Screens `<key>Room`, openers `<key>RoomOpen(tab, f
 - Art (image model): `art-source/ascent/<room>-<look|items|skills>.webp` -> `ascent-<room>-<look>`, `ascent-<room>-skills`, `forge-*`
   by `scripts/build-ascent-art.py`; chat preview: STORE. Placeholders.
 
+## Level test tool (2026-12-07)
+Journal (`settings`) has a "Set hero level" panel (`levelToolOn()`, `testSetLevel(n)` in app.js: `S.xp = WonderProgress.xpAt(n)`, 1-1500,
+quick buttons Lv. 300 / 900 / 1100 / 1500) to test the rooms behind the Level road. On with `?debug=1`, and in the chat preview (its page
+sets `window.WOW_LEVEL_TOOL`, injected by `build-chat-preview.py`; the other `?debug=1` test buttons stay off there).
+
 ## Skyward Sprint: race to Lv. 300 (2026-12-07)
 `src/levelrace.js` (rules `LevelRace`, UI below `LEVELRACE_UI`, CSS "Skyward Sprint" `.lr-*`), screen `levelRace`, home promo "Sky Sprint"
 (`left-race`, in `cityGroups[0]`, drawn only while the race runs or a reward waits; "!" = `LevelRace.due`). A save first seen below
