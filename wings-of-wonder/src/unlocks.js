@@ -21,6 +21,12 @@ const Unlocks = {
     { id: 'hall-maze', name: 'Starwoven Labyrinth', lv: 200, screens: [], act: "rlPick('maze');realmFrom='dungeons';go('realms')", key: () => false, text: 'Gear hall: set stones for the Forge.' },
     { id: 'hall-rune', name: 'Runebound Vault', lv: 300, screens: [], act: "rlPick('rune');realmFrom='dungeons';go('realms')", key: () => false, text: 'Gear hall: rune caskets for the Ancient Titans.' },
     { id: 'hall-dawn', name: 'Dawnmind Ruins', lv: 900, screens: [], act: "rlPick('dawn');realmFrom='dungeons';go('realms')", key: () => false, text: 'Gear hall: mind reliquaries.' },
+    { id: 'hall-pet', name: 'Spirit Pet Haven', lv: 150, screens: [], act: "rlPick('pet');realmFrom='dungeons';go('realms')", key: () => false, text: 'Gear hall: Pet Treats, Badge Ore and star shards for pet gear.' },
+    { id: 'hall-totem', name: 'Wildtotem Ruins', lv: 250, screens: [], act: "rlPick('totem');realmFrom='dungeons';go('realms')", key: () => false, text: 'Gear hall: Spirit Dust and Gear Ascension Gems for companion gear.' },
+    { id: 'hall-element', name: 'Elemental Shoals', lv: 400, screens: [], act: "rlPick('element');realmFrom='dungeons';go('realms')", key: () => false, text: 'Gear hall: elemental sigils for your gear sockets.' },
+    { id: 'hall-mirage', name: 'Mirage Gallery', lv: 500, screens: [], act: "rlPick('mirage');realmFrom='dungeons';go('realms')", key: () => false, text: 'Gear hall: Relic Dust for the Relics.' },
+    { id: 'hall-isle', name: 'Wildheart Isle', lv: 600, screens: [], act: "rlPick('isle');realmFrom='dungeons';go('realms')", key: () => false, text: 'Gear hall: Spirit Embers for Pet Evolution.' },
+    { id: 'hall-wyrm', name: 'Wyrmsoul Ruins', lv: 1000, screens: [], act: "rlPick('wyrm');realmFrom='dungeons';go('realms')", key: () => false, text: 'Gear hall: Dragon Ascension Stones and crystals for the Spirit Dragon.' },
     { id: 'titans', name: 'Ancient Titans', lv: 200, screens: ['titans'], key: s => !!s.titans, text: 'Rune stones on stone tablets awaken titans who fight beside you.' },
     { id: 'wings', name: 'Wings room', lv: 100, screens: ['wingRoom'], key: s => !!s.wingroom, text: 'One wings level for all wings, feathers, skills and morphing.' },
     { id: 'aura', name: 'Pet Aura', lv: 300, screens: ['auraRoom'], key: s => !!s.paura, text: 'A glowing circle under your pets with its own stats.' },
@@ -78,7 +84,7 @@ if (typeof window !== 'undefined') window.Unlocks = Unlocks;
 
 // UNLOCKS_UI
 function unlockArt(u) {
-  const a = { 'hall-solo': 'realm-solo', 'hall-deep': 'realm-deep', 'hall-maze': 'realm-maze', 'hall-rune': 'realm-rune', 'hall-dawn': 'realm-dawn', fishing: 'assets/generated/fishing-crowned-goldfish.webp', garden: 'garden-icon', guild: 'hud-clan', companion: 'hud-companion', contest: 'comp-war-key', realms: 'realm-hub', huntHall: 'left-hunt', cloud: 'cloud-war-citadel', rankRush: 'rush-bg', relics: 'relic-sunscale', titans: 'titan-mossback', wings: 'fashion-wing-37', aura: 'petaura-starglint', rad: 'radiance-aurora', soul: 'soulforge-dawn', holy: 'holyweapon-grovewarden', aegis: 'aegis-hornwood', dragon: 'sdragon-amethyst', talents: 'talent-sky-off', mind: 'mind-bg' }[u.id];
+  const a = { 'hall-pet': 'realm-pet', 'hall-totem': 'realm-totem', 'hall-element': 'realm-element', 'hall-mirage': 'realm-mirage', 'hall-isle': 'realm-isle', 'hall-wyrm': 'realm-wyrm', 'hall-solo': 'realm-solo', 'hall-deep': 'realm-deep', 'hall-maze': 'realm-maze', 'hall-rune': 'realm-rune', 'hall-dawn': 'realm-dawn', fishing: 'assets/generated/fishing-crowned-goldfish.webp', garden: 'garden-icon', guild: 'hud-clan', companion: 'hud-companion', contest: 'comp-war-key', realms: 'realm-hub', huntHall: 'left-hunt', cloud: 'cloud-war-citadel', rankRush: 'rush-bg', relics: 'relic-sunscale', titans: 'titan-mossback', wings: 'fashion-wing-37', aura: 'petaura-starglint', rad: 'radiance-aurora', soul: 'soulforge-dawn', holy: 'holyweapon-grovewarden', aegis: 'aegis-hornwood', dragon: 'sdragon-amethyst', talents: 'talent-sky-off', mind: 'mind-bg' }[u.id];
   if (!a) return '';
   try { return a.includes('/') ? a : artPath(a); } catch { return ''; }
 }

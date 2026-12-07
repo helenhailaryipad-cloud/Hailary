@@ -3498,6 +3498,11 @@ Sun), Runebound Vault Lv. 300 (Sealed Rune Caskets), Dawnmind Ruins Lv. 900 (Min
 floors are gear tiers T1-T31 (`gearTiers`): a tier opens at its level (no floor order), four bosses at Lv. tier start + 0 / 10 / 25 / 35
 (`gearLv`, `ready`: level decides, not power), names with the hall's `prefix`; first defeat x2 (`beat` per tier kept); gear pieces of
 the tier through `WonderGear.addDrop` (`gearRoll`: hall `slots`, `ranks` odds; reward key `gear` = pieces). Entries a day `free` 5 / 3 /
-5 / 5 / 6. Level road / "New system!" entries `hall-*` (`act` opens the hall). Home "Hunting" now opens Guardian Hunt (the v301
+5 / 5 / 6. Second wave (same day, seven more photos: pet gear, totem gear, dragon soul gear, element gear, avatar gear,
+parasite material and the three-times-a-week Lost Realm = our Forgotten Realm): six more halls paying OUR systems' materials (`each`
+boss): Spirit Pet Haven Lv. 150 (Pet Treats, Badge Ore, star shards), Wildtotem Ruins Lv. 250 (Spirit Dust, Gear Ascension Gems),
+Elemental Shoals Lv. 400 (Emberwyrm / Galeray sigils, level by tier), Mirage Gallery Lv. 500 (Relic Dust), Wildheart Isle Lv. 600
+(Spirit Embers), Wyrmsoul Ruins Lv. 1000 (Dragon Ascension Stones, Virid / Ocean crystals). Eleven gear halls; the Forgotten Realm card
+stands among them at the Titans' level (locked "🔒Lv.200" before). Level road / "New system!" entries `hall-*` (`act` opens the hall). Home "Hunting" now opens Guardian Hunt (the v301
 `cityHunting` mock-up is unused). Art (image model) `art-source/realms/{solo,deep,maze,rune,dawn}.webp` -> `realm-<id>` by
 `build-realm-art.py`; chat preview: STORE. Placeholders.
