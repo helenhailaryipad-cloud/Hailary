@@ -370,9 +370,6 @@ function apparelRecords(){
  const here=document.querySelector('#modal [data-ap-here]'),list=document.querySelector('#modal .ap-list');if(here&&list)list.scrollTop=Math.max(0,here.offsetTop-list.offsetTop-8);
 }
 function apparelActivate(n){if(!Apparel.activate(S,n))return toast('Not enough fashion stars');save();render();apparelRecords();toast('Apparel Record T'+n+' activated')}
-let fxPaid=true;
-const FX_PAID_NONE={Hair:'Premium hairstyles come with the Supreme Sets (Elite Sale).'};
-function fxMode(paid){fxPaid=paid;reinaAtelier()}
 function fashionShowcase({portrait,alt,title,bonus,owned,price,equipped,action,cards,extra='',stage='',panel='',alt2='',excl=''}){
   const category=fashionCategory;
   const tabs=['Dresses','Hair','Weapons','Wings','Mounts'].map(tab=>`<button aria-pressed="${tab===category}" onclick="changeFashionTab('${tab}')">${tab}</button>`).join('');
@@ -398,17 +395,14 @@ function fashionShowcase({portrait,alt,title,bonus,owned,price,equipped,action,c
      const lab=k=>k==='penetration'?'ARP':g.percentKeys.has(k)?'Fashion '+(g.labels[k]||k).replace(' Bonus',''):(g.labels[k]||k),val=(k,x)=>g.percentKeys.has(k)?x+'%':fmt(x);
      apRows=Object.keys(now).map(k=>`<div><span>${lab(k)} <b>${val(k,now[k])}</b></span>${ai.own&&!max?`<em class="up">▲ ${val(k,Math.round((next[k]-now[k])*100)/100)}</em>`:''}</div>`).join('');
      if(ai.own){apNote=' · T'+tier;apBtn=max?`<button class="fx-btn alt ap-up" disabled>${denPlain}Max tier T${tier}</button>`:`<button class="fx-btn alt ap-up" ${Apparel.why(S,ak)?'disabled':''} onclick="apparelUp('${ak}')">${denPlain}Tier-up · ${fmt(Apparel.cost(ai,tier))} gold</button>`}}
-    // Fashion opens on the paid looks (UR / MR: Elite Sale, Star Rites, dungeon exclusives); the rest is the Wardrobe tab
-    // (user 2026-12-07: "where did the paid clothes go? keep the paid clothes in Fashion, the rest in an inner tab").
-    let grid=cards;if(fxPaid){grid=cards.split(/(?=<button class="fashion-card)/).filter(p=>/^<button class="fashion-card fx-card r-(ur|mr)\b/.test(p)).join('')||`<p class="fx-empty">${FX_PAID_NONE[category]||'No premium looks here yet.'} <button onclick="fxMode(false)">${denPlain}Open Wardrobe</button></p>`}
     const btn=equipped?'Equipped':owned?'Equip':excl?'Exclusive':PREMIUM_LOOKS.has(String(action.match(/'([^']+)'/)?.[1]||''))?'Exclusive':'Buy';
     return `<section class="fashion-showcase fx-room" data-category="${category}">
-    <div class="fx-top"><button data-back aria-label="Back" onclick="go('home')">‹</button><strong>Fashion</strong><span class="fx-mode" role="group" aria-label="Fashion page"><button aria-pressed="${fxPaid}" onclick="fxMode(true)">${denPlain}✦ Premium</button><button aria-pressed="${!fxPaid}" onclick="fxMode(false)">${denPlain}Wardrobe</button></span><span class="fx-wallet">${uiIcon('gold')}<b>${fmt(S.gold)}</b></span><span class="fx-wallet">${uiIcon('crystals')}<b>${fmt(S.scales||0)}</b></span></div>
+    <div class="fx-top"><button data-back aria-label="Back" onclick="go('home')">‹</button><strong>Fashion</strong><span class="fx-wallet">${uiIcon('gold')}<b>${fmt(S.gold)}</b></span><span class="fx-wallet">${uiIcon('crystals')}<b>${fmt(S.scales||0)}</b></span></div>
     <div class="fx-stage">${stage||`<div class="fashion-stage"><div class="fashion-model"><img src="${portrait}" alt="${alt}"></div>${themeChips(pickTheme)}</div>`}<span class="fx-cp">⚔ ${fmt(current.power)}</span>
       <button class="fx-round l" onclick="apparelRecords()">${denPlain}<i>📜</i><small>Apparel Records</small>${Apparel.due(S)?'<i class="ap-dot"></i>':''}</button><button class="fx-round r" onclick="go('eliteSale')">${denPlain}<i>✧</i><small>Elite Sale</small></button></div>
     <div class="fx-panel">${panel||`<div class="fx-stats${ai?' ap-stats':''}">${ai?apRows:statRows}</div><div class="fx-pick"><span class="fx-ptile r-${meta}">${artHtml||(art?`<img src="${art}" alt="">`:'')}</span><b>${title}</b><small>${bonus?bonus+' · ':''}${owned?'Owned'+apNote:excl||fmt(price)+' gold'}</small><button class="fx-btn" ${equipped||(!owned&&!excl&&S.gold<price)?'disabled':''} onclick="${action}">${denPlain}${btn}</button>${alt2}${apBtn}</div>`}</div>
     <div class="fx-tabs" role="group" aria-label="Fashion categories">${FX_TABS.map(([id,label,ic])=>`<button aria-pressed="${id===category}" onclick="changeFashionTab('${id}')">${denPlain}${ic?`<img src="${artPath(ic)}" alt="">`:`<i class="fx-tabico">${id==='Avatar'?'◯':'💬'}</i>`}<span>${label}</span></button>`).join('')}</div>
-    <div class="fashion-cards fx-grid${fxPaid?' fx-paid':''}">${grid}</div>${extra}
+    <div class="fashion-cards fx-grid">${cards}</div>${extra}
     <div class="fx-nav"><button aria-current="page">${denPlain}<b>👗</b><span>Fashion</span></button><button onclick="go('citySupreme')">${denPlain}<b>👑</b><span>Supreme Set</span></button><button class="fx-relics" onclick="relicsOpen('fashion')">${denPlain}<b>🔮</b><span>Relics</span>${typeof Relics!=='undefined'&&Relics.due(S)?'<i class="fx-dot"></i>':''}</button><button onclick="go('eliteSale')">${denPlain}<b>💎</b><span>Elite Sale</span></button></div></section>`;
   }
   return `<section class="fashion-showcase" data-category="${category}">
@@ -1326,13 +1320,13 @@ const cityGroups=[
 // Promotions: only events with a working screen (user: "too messy"). ValuePass, GoldPass, SuperPack, DreamPass,
  // FestEvent, SpendRank and Chain Buy had nothing behind them; Rush Rank only repeated the Rank button. Bring an icon
  // back here when its screen exists.
- [['siege','Pet Siege','siege'],['vow','Blossom Vow','vow'],['elite','Elite Sale','sale'],['snow','Wishwell','wishwell'],['fashion','Fashion','fashion']],
+ [['siege','Pet Siege','siege'],['vow','Blossom Vow','vow'],['elite','Elite Sale','sale'],['snow','Wishwell','wishwell']],
  [['character','Character','character'],['bag','Bag','cityBag'],['pet','Pet','cityPet'],['companion','Companion','cityCompanion'],['skin','Skin','citySkin'],['forge','Forge','cityForge'],['more','More','more']]
 ];
 // Drawer items with no screen yet are left out (QA 2026-12-03); add them back with their screen:
 // ['upgrade','Advance'],['isle','Otherworld'],['challenge','Fane'],['skin','Diviniform'],['gems','Element'],['gacha','BonusCard']
 const cityDrawerItems=[
- ['clan','Guild','cityGuild'],['combat','Skill','citySkill'],['summon','Synthesize','cityCraft'],['rank','Rankings','rankings'],
+ ['clan','Guild','cityGuild'],['fashion','Fashion','fashion'],['combat','Skill','citySkill'],['summon','Synthesize','cityCraft'],['rank','Rankings','rankings'],
  ['pass','Gallery','petGallery'],['treasure','Titles','titles'],['reinforce','Assist','petAssist'],['siege','Titans','titans'],['heroes','Heroes','heroes']
 ];
 function toggleCityDrawer(){
@@ -1482,7 +1476,7 @@ function home(){
  const mount=currentMount(),st=stats();
  // Beside Reina stand exactly the pets placed in the three Primary Pet slots (Pet -> Formation), each in its own spot.
  const pets=WonderGear.petTeam(S).slice(0,3).map((id,slot)=>id?{...item(id),slot}:null).filter(Boolean);
- const short=[cityGroups[0][0],cityGroups[1].find(i=>i[0]==='fashion')];
+ const short=[cityGroups[0][0],cityGroups[1].find(i=>i[0]==='elite')];
  $('#main').innerHTML=`<section class="city-hud" data-expanded="${cityExpanded}"><button class="city-status pf2" onclick="go('profile')" aria-label="Profile: ${esc(S.name)}, level ${level()}, power ${fmt(st.power)}"><img class="pf2-face" src="${reinaFaceUrl()||artPath('reina-avatar')}" alt=""><img class="pf2-plate" src="${artPath('hud-profile')}" alt="">${S.supreme?.frame&&typeof frameArt==='function'?frameArt(S.supreme.frame,false,'pf-city'):''}<span class="pf2-band"><b>${esc(S.name)}</b><span><i>⚔&#xFE0E;</i>${fmt(st.power)}</span></span><i class="pf2-xp"><u style="width:${Math.min(100,(S.xp%WonderProgress.xpPerLevel)/WonderProgress.xpPerLevel*100)}%"></u></i><i class="pf2-flame"></i><i class="pf2-shine"></i><span class="pf2-lv">${level()}</span></button>
  ${typeof patronHome==='function'?patronHome():`<button class="city-rank" onclick="go('rankings')"><img src="${artPath('hud-rank')}" alt="">Rank</button>`}<div class="city-wallet"><span><img src="${artPath('hud-gems')}">${fmt(S.tickets)}</span><span><img src="${artPath('hud-prisms')}">${fmt(S.scales)}</span></div><div class="city-place">Sky Garden</div>
  ${typeof rankRushHome==='function'&&rankRushHome()||`<button class="city-event" onclick="go('rankings')"><img src="${artPath('hud-event')}" alt=""><small>Hall of Wonders</small><strong>${esc(S.name)}</strong></button>`}
