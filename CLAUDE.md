@@ -1105,6 +1105,9 @@ that said "GodGacha" (a reference name) is now "Star Rites".
   Bloom (31) wings repainted by the image model in the same layout as blazing fire-and-light feathers (violet moonfire, cyan
   comet fire, pink phoenix-blossom fire) with sparks, jewels and chains; old paintings kept as `wing-<n>-v1.webp`, faint
   alpha haze (< 20) cleared, built by `build-rites-art.py wings 28 30 31`. New showpiece wings must look like this, never pastel.
+  Animated (same day, "animate them too"): on the altar the grand wings beat slowly (`ra-flap` 2.8 s) with their particles
+  (`supWingFx` inside the grand bubble); worn on the hero they get the same particles as Supreme wings (`RITE_WING_FX`:
+  28 spark, 30 star, 31 ember, read by `supWingFxKind`).
 - Calm buttons (2026-12-06, user screenshot of the Secret Shop prices: "I don't like this font, the colour is very bright"): no
   painted shiny plates in Star Rites: prices, Pull ×1 / ×10, Pull again and Confirm are soft light-gold / lilac pills with Arial
   800 and brown / plum text (CSS "Star Rites buttons, calm look"); Exchange prices calmer; icons in "Rewards reached" small.

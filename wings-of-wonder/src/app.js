@@ -1151,7 +1151,9 @@ function heroPaintedLive(){
 // painted particles (atlas supfx-parts, build-supfx-art.py) drift around the wings: embers rise, snow and crystals fall,
 // feathers sway down, stars twinkle, bubbles and hearts float up. Left and right of the body only, never over the face.
 const SUPFX_KINDS=['ember','snow','feather','star','bubble','crystal','heart','spark'],SUPFX_N=18;
-function supWingFxKind(wingId){try{return (WonderGear.supremeSets||[]).find(set=>set.wings===wingId)?.fx||''}catch{return ''}}
+// The Star Rites grand wings carry particles too (2026-12-07, user: "animate them too").
+const RITE_WING_FX={'fashion-wing-28':'spark','fashion-wing-30':'star','fashion-wing-31':'ember'};
+function supWingFxKind(wingId){try{return (WonderGear.supremeSets||[]).find(set=>set.wings===wingId)?.fx||RITE_WING_FX[wingId]||''}catch{return RITE_WING_FX[wingId]||''}}
 function supWingFx(kind,box,n=SUPFX_N){const k=SUPFX_KINDS.indexOf(kind);if(k<0)return '';
  const [bx,by,bw,bh]=box||[.1,.15,.8,.5];let h='';
  for(let i=0;i<n;i++){const u=(i*0.618034+.07)%1,v=(i*0.381966+.13)%1,side=i%2,fx=side?.6+u*.42:-.02+u*.42;
