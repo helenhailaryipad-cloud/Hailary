@@ -2478,7 +2478,7 @@ vm.runInContext(`{const s=defaults(),G=WonderGear;s.gold=1e7;s.pearls=10000;s.xp
 if(Mind.open(s)||Object.keys(Mind.bonus(s)).length)throw Error('closed below Lv. 900');s.bag={mindChest:2};
 if(!G.useBagItem(s,'mindChest',1,()=>.5).ok||Mind.data(s).bag.length!==1)throw Error('reliquary gives a piece even before');
 if(Mind.equip(s,Mind.data(s).bag[0].u))throw Error('equip refused before Lv. 900');
-s.xp=899*150;if(!Mind.open(s)||Mind.heroTier(s)!==1)throw Error('open at 900, T1');s.xp=999*150;if(Mind.heroTier(s)!==3)throw Error('T3 at Lv. 1000');s.xp=899*150;
+s.xp=899*150;if(Mind.open(s))throw Error('needs Rank Advance R16');s.advance={r:16};if(!Mind.open(s)||Mind.heroTier(s)!==1)throw Error('open at 900, T1');s.xp=999*150;if(Mind.heroTier(s)!==3)throw Error('T3 at Lv. 1000');s.xp=899*150;
 const a0=G.stats(s).attack;const p=Mind.data(s).bag[0];if(!Mind.equip(s,p.u)||Mind.worn(s,p.s)!==p)throw Error('equip');
 if(!Object.keys(Mind.bonus(s)).length)throw Error('stats count');
 for(let k=0;k<9;k++)if(k!==p.s)Mind.data(s).bag.push(Mind.make(s,k,0,1));if(Mind.quick(s)!==8)throw Error('quick equip 8');
@@ -2502,6 +2502,6 @@ if(A.markUp(s))throw Error('mark needs sigils');s.bag={advSigil:50};if(A.quick(s
 const lose=A.trial(s,100);if(lose.win||!(lose.pct>=1)||A.rank(s)!==0)throw Error('trial lost keeps rank');
 const win=A.trial(s,1e12);if(!win.win||A.rank(s)!==1||A.phase(s)!==1||A.peek(s).m!==0||G.bagCount(s,'chest3')!==1||!s.costumes.owned.includes('thmeadow')||s.costumes.equipped.reina!=='thmeadow')throw Error('rank up + rewards + gown');
 const st=G.stats(s),b=A.bonus(s);if(!(b.attack>0)||!A.valid(s.advance)||A.valid({r:29})||A.valid({c:16}))throw Error('bonus / valid');
-if(A.petCap(s)!==2||G.petCapOf(s,'d0')!==22||A.skillMul(s)!==1.05||A.levels[0]!==150||A.levels[15]!==900||A.bossCount(16)!==170)throw Error('pet cap / skill / levels');if(A.dropMul(s,'wsPolar')!==1.05||A.dropMul(s,'gembox')!==1)throw Error('drop multiplier');
+{const t={xp:500*150,heroTalents:{}};if(Talents.earned(t)!==0)throw Error('talents need R6');t.advance={r:6};if(!(Talents.earned(t)>90))throw Error('talents at R6');t.advance={r:0};t.heroTalents={x:1};if(!(Talents.earned(t)>90))throw Error('talents kept')}if(A.petCap(s)!==2||G.petCapOf(s,'d0')!==22||A.skillMul(s)!==1.05||A.levels[0]!==150||A.levels[15]!==900||A.bossCount(16)!==170)throw Error('pet cap / skill / levels');if(A.dropMul(s,'wsPolar')!==1.05||A.dropMul(s,'gembox')!==1)throw Error('drop multiplier');
 if(!G.valid||!valid({...defaults(),advance:{r:2,c:3,m:4,best:9}})||valid({...defaults(),advance:{r:'x'}}))throw Error('save validation');
-S=s;showAdvance();if(!$('#main').innerHTML.includes('av-track'))throw Error('room');advStatsPop();advTitleCard(1);if(!advanceHome().includes('Advance to R2'))throw Error('home bar')}`,context);console.log('PASS Rank Advance: three phases, marks with Ascent Sigils, trial, rank title, drop bonus, home bar');
+S=s;showAdvance();if(!$('#main').innerHTML.includes('av-track'))throw Error('room');advStatsPop();advTitleCard(1);if(!advanceHome().includes('R2 · Phase 1/3'))throw Error('home bar')}`,context);console.log('PASS Rank Advance: three phases, marks with Ascent Sigils, trial, rank title, drop bonus, home bar');

@@ -3441,3 +3441,8 @@ art and numbers. Placeholders.
   (170 at R16); the stage shows the target rank (title, "R<n>", hero previewed in the rank outfit, `advPreview`); two more
   column lines: Pet = every pet's level cap +`petCapStep` 2 a rank (`Advance.petCap` in `petCapOf`), Skill = burst skill damage
   +`skillStep` 5% a rank (`skillMul` in `battleSkill`). Titles R21-R28 painted too (atlas 4 x 7).
+- Fourth look (same day, an account at Lv. 643 stuck at R6 = Lv. 400: the last "Next turn" line is rank-specific, R6 "unlock
+  talent system"; home bar "Repel Rat Archer (46/100) · Phase 1/3"): `Advance.unlocks` {6: Star Talents, 16: Mind} replace the
+  Skill line for that rank and are REAL gates: `Talents.rankOpen` (points only from R6) and `Mind.rankOpen` (R16 as well as
+  Lv. 900); saves that already learned a talent / wear a mind piece keep them. The home bar shows the current task (first open
+  Phase 1 row with have/need, the marks, or the Trial) and "R<n> · Phase p/3".

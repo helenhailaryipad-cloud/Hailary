@@ -18328,11 +18328,12 @@ html body #stage #main .av-room button.av-btn:disabled{filter:grayscale(.7);opac
 .av-rtitle{width:100%;flex:none}
 .av-rtitle .av-title{width:min(280px,60vw);margin:0 auto 8px;position:relative;z-index:2}
 /* home bar over the chat strip: "Advance to R<n>" */
-html body #stage #main button.city-adv{position:absolute;left:33%;right:33%;top:84.25%;height:3.1%;min-height:0;margin:0;padding:0 8px 0 2px;border-radius:99px;border:1.5px solid #e8c878;background:linear-gradient(90deg,#fffdf4f4,#fff2cff4);box-shadow:0 2px 6px #2a3a6a33;display:flex;align-items:center;justify-content:center;gap:6px;z-index:6;color:#5a3a0e}
+html body #stage #main button.city-adv{position:absolute;left:24%;right:24%;top:84.25%;height:3.1%;min-height:0;margin:0;padding:0 8px 0 2px;border-radius:99px;border:1.5px solid #e8c878;background:linear-gradient(90deg,#fffdf4f4,#fff2cff4);box-shadow:0 2px 6px #2a3a6a33;display:flex;align-items:center;justify-content:center;gap:6px;z-index:6;color:#5a3a0e}
 html body #stage #main button.city-adv::before,html body #stage #main button.city-adv::after{content:none;display:none}
 .city-adv>svg.den-x{display:none}
 .city-adv img{height:92%;aspect-ratio:1;border-radius:50%;object-fit:cover;object-position:top;background:#dfe8ff;border:1px solid #e8c878}
-.city-adv span{display:flex;align-items:baseline;gap:6px;white-space:nowrap}
+.city-adv span{display:flex;align-items:baseline;gap:6px;white-space:nowrap;min-width:0;overflow:hidden}
+.city-adv span b{overflow:hidden;text-overflow:ellipsis;min-width:0}.city-adv span small{flex:none}
 .city-adv b{font:900 clamp(10px,1.75dvh,17px)/1 Arial,sans-serif;color:#5a3a0e}.city-adv small{font:800 clamp(9px,1.5dvh,15px)/1 Arial,sans-serif;color:#2a8a4a}
 .city-adv .av-dot,.av-dot{position:absolute;right:-3px;top:-3px;width:11px;height:11px;border-radius:50%;background:#f03a3a;border:1.5px solid #fff}
 .av-rw>.av-out{border-color:#b06ae0;overflow:hidden;padding:0}
