@@ -408,20 +408,27 @@ const CompUp = {
     elf: [['Sparkstrike', {}], ['Lifebloom Blessing', { health: 125 }], ['Comet Might', { attack: 8 }], ['Stormspirit', { attackPercent: 10 }], ['Emberbody', { healthPercent: 10 }]],
     // Mount: two healing passives, two stat passives and a last stand, all switched on by the Mount's level (no levelling).
     mount: [['Hearthmane', {}], ['Verdant Stride', {}], ['Starwatch', { healthPercent: 4 }], ['Beastblood Aegis', { damageReduction: 4 }], ['Valiant Thorns', {}]],
-    cloak: [['Shadow Fold', { dodge: 3 }], ['Woven Ward', { defensePercent: .3 }], ['Velvet Guard', { healthPercent: .2 }], ['Twilight Hem', { penetrationPercent: .3 }], ['Royal Drape', { attackPercent: .3, defensePercent: .2 }]],
+    // Cloak: three stat passives, one percent passive and a proc (Riptide Cloak), opened by the Cloak's level.
+    cloak: [['Tidewoven Might', { attack: 12 }], ['Cloudsong Veil', { health: 1250 }], ['Mistveil Ward', { elementalDefensePercent: 1.5 }], ['Starwhirl', { elementalAttackPercent: 2.5 }], ['Riptide Cloak', {}]],
     back: [['Pack Charm', { healthPercent: .2 }], ['Bramble Strap', { defensePercent: .3 }], ['Lucky Buckle', { accuracy: 3 }], ["Hunter's Quiver", { attackPercent: .2 }], ['Spirit Satchel', { penetrationPercent: .3, healthPercent: .2 }]],
-    footprint: [['Light Step', { dodge: 3 }], ['Star Trail', { attackPercent: .2 }], ['Echo Step', { accuracy: 3 }], ['Bloom Path', { healthPercent: .2 }], ['Comet Dash', { attackPercent: .3, penetrationPercent: .2 }]],
+    // Footprint: flat ELEM. ATK / DEF, a crit-rate proc (Fury Trail), then two of our own stat passives.
+    footprint: [['Ember Pawprint', { elementalAttack: 5 }], ['Warding Pawprint', { elementalDefense: 5 }], ['Fury Trail', {}], ['Trailwind Vigor', { healthPercent: 2 }], ['Comet Stride', { attackPercent: 2 }]],
     tail: [['Swish', { dodge: 3 }], ['Ember Tip', { attackPercent: .2 }], ['Fluff Guard', { healthPercent: .2 }], ['Tail Whip', { penetrationPercent: .3 }], ['Crown Tail', { attackPercent: .3, defensePercent: .2 }]]
   },
   // Fixed skills (the Elf's): opened once by the companion level, never levelled. skillAtBy / skillText per slot.
-  skillAtBy: { elf: [1, 21, 41, 61, 91], mount: [1, 21, 41, 61, 91] },
-  skillText: { mount: ['Passive: every 10 s in a fight the hero recovers 5% of her max HP.', 'Passive: every 10 s in a fight the hero recovers HP equal to the Mount\'s level x 2.', 'Passive: base HP % (multiplies the hero\'s HP).', 'Passive: the hero takes 4% less damage.', 'Passive: while her HP is under 20%, a quarter of the damage she takes strikes the enemy back.'],
+  skillAtBy: { elf: [1, 21, 41, 61, 91], mount: [1, 21, 41, 61, 91], cloak: [50, 91, 191, 291, 391], footprint: [1, 91, 191, 291, 391] },
+  skillText: { cloak: ['Passive: flat ATK.', 'Passive: flat HP.', 'Passive: ELEM. DEF Bonus % (multiplies the hero\'s ELEM. DEF).', 'Passive: ELEM. ATK Bonus % (multiplies the hero\'s ELEM. ATK).', 'Passive: when a blow lands, 10% chance to take 50% less damage for 3 s (cooldown 60 s).'],
+    footprint: ['Passive: flat ELEM. ATK.', 'Passive: flat ELEM. DEF.', 'Passive: when she attacks, 10% chance of +10% Crit Rate for 5 s (cooldown 60 s).', 'Passive: base HP % (multiplies the hero\'s HP).', 'Passive: base ATK % (multiplies the hero\'s ATK).'],
+    mount: ['Passive: every 10 s in a fight the hero recovers 5% of her max HP.', 'Passive: every 10 s in a fight the hero recovers HP equal to the Mount\'s level x 2.', 'Passive: base HP % (multiplies the hero\'s HP).', 'Passive: the hero takes 4% less damage.', 'Passive: while her HP is under 20%, a quarter of the damage she takes strikes the enemy back.'],
     elf: ['Active: every second the Elf hits one enemy for 100% of its own ATK.', 'Passive: flat HP.', 'Passive: flat ATK.', 'Passive: base ATK % (multiplies the hero\'s ATK).', 'Passive: base HP % (multiplies the hero\'s HP).'] },
   sparkPace: 1, sparkShare: 1,   // Sparkstrike: seconds between strikes, share of the Elf's ATK
   mountEvery: 10, mountHealShare: .05, mountRegenPerLv: 2,   // Mount heals: seconds between ticks, share of max HP, HP per Mount level
   thornsBelow: .2, thornsShare: .25,                          // Valiant Thorns: HP share under which blows are returned, share returned
   mountOn(s, i) { return !!this.skillLv(this.comp(s, 'mount').level, i, 'mount'); },
   mountHeal(s, maxhp) { return Math.round((this.mountOn(s, 0) ? maxhp * this.mountHealShare : 0) + (this.mountOn(s, 1) ? this.comp(s, 'mount').level * this.mountRegenPerLv : 0)); },
+  tideChance: .1, tideCut: .5, tideSecs: 3, tideCd: 60,        // Riptide Cloak: chance per blow, damage cut, seconds, cooldown
+  furyChance: .1, furyCrit: 10, furySecs: 5, furyCd: 60,        // Fury Trail: chance per attack, Crit Rate added, seconds, cooldown
+  procOn(s, key, i) { return !!this.skillLv(this.comp(s, key).level, i, key); },
   sparkAtk(s) { return this.slot(s, 'elf').stats.attack || 0; },
   fixed(key) { return !!this.skillAtBy[key]; },
   skillAtOf(key, i) { return (this.skillAtBy[key] || this.skillAt)[i]; },
@@ -525,7 +532,7 @@ const CompUp = {
 if (typeof module !== 'undefined') module.exports = CompUp;
 
 // COMPUP_UI ------------------------------------------------------------------------------------------------------------
-const CU_LABEL = { attack: 'ATK', health: 'HP', defense: 'DEF', penetration: 'ARP', elementalAttack: 'ELEM. ATK', elementalDefense: 'ELEM. DEF', accuracy: 'Accuracy', dodge: 'Dodge', attackPercent: 'ATK Bonus %', damageReduction: 'DMG Reduction %', healthPercent: 'HP Bonus %', defensePercent: 'DEF Bonus %', penetrationPercent: 'ARP Bonus %', damageBonus: 'DMG Bonus %' };
+const CU_LABEL = { attack: 'ATK', health: 'HP', defense: 'DEF', penetration: 'ARP', elementalAttack: 'ELEM. ATK', elementalDefense: 'ELEM. DEF', elementalAttackPercent: 'ELEM. ATK Bonus %', elementalDefensePercent: 'ELEM. DEF Bonus %', accuracy: 'Accuracy', dodge: 'Dodge', attackPercent: 'ATK Bonus %', damageReduction: 'DMG Reduction %', healthPercent: 'HP Bonus %', defensePercent: 'DEF Bonus %', penetrationPercent: 'ARP Bonus %', damageBonus: 'DMG Bonus %' };
 let cuRar = 'SR', cuSel = 0;
 function cuGearArt(key, i) { const r = CompUp.keys.indexOf(key); return `<i class="cu-g" style="--cg:url('${artPath('compup-gear')}');background-position:${i * 20}% ${r * 20}%"></i>`; }
 function cuTile(p, extra = '') { return `<span class="cu-tile q${p.q}" style="--qc:${CompUp.quals[p.q].col}">${cuGearArt(p.k, p.i)}<b>T${p.t}</b>${p.e ? `<em>+${p.e}</em>` : ''}${extra}</span>`; }
