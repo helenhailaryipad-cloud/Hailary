@@ -2917,9 +2917,9 @@ room switch (Wings | Soulforge | Hallowed Bow | Aegis | Pet Aura | Dragon). Own 
   (1 per ten levels, max 2,499). Aura Bonus % (Holy + SSR stars + Privilege 7) multiplies level and spirit stats. Five fiery skills
   at Lv. 10 / 50 / 150 / 300 / 500.
 - Morphing: every star adds the whole activation again (photo: 6-star = 6 x). SSR Starglint / Rosebloom Ring (ATK 30, HP 300, ELEM
-  ATK / DEF 15, Aura Bonus +5% a star; 3-star needs 2, 6-star 4): Aura Sanctum + guardians .6%. Six UR sigils (Chronoweave = the
-  photo's Future Overview: ATK 480, HP 4,800, ELEM 240, ATK% / HP Bonus +3% a star; others swap one percent line), 2 copies from
-  the first star: Star Rites `relic` band in every rite (band odds raised a little). Dewglow Circle is the free basic aura.
+  ATK / DEF 15, Aura Bonus +5% a star; 3-star needs 2, 6-star 4): Aura Sanctum + guardians .6%. Six UR sigils, all alike (4 more photos:
+  Future Overview / Neon Starry Night / Ring of Sol: ATK 480, HP 4,800, ELEM 240, ATK% / HP Bonus +3% a star; activate 1 copy,
+  2nd star 1, 3rd star 2; user: "UR auras are usually in the gacha"): Star Rites `relic` band in every rite (odds raised a little). Dewglow Circle is the free basic aura.
 - The shown aura lies under each of the three home pets (`petAuraHome()` in `home()`, slow 60 s turn), only once the room was
   opened; Hide (`S.paura.hide`) removes it. The stage shows the lead pet standing in the circle.
 - 14th Material Dungeon Aura Sanctum (`aura`, Lv. 58 / 82 / 112 / 148): essence + Ocean / Meteor + Holy chance + SSR copies.

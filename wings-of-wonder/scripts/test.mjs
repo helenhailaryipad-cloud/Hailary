@@ -883,7 +883,7 @@ vm.runInContext(`{
  g.bagAdd(S,'paHoly',200);if(F.useSoul(S,'paHoly',200)!==99||F.pct(S)!==198)throw Error('Holy limit lv/10, Aura Bonus +2% each');
  S.paura.lv=5;S.paura.f={};g.bagAdd(S,'paStarglint',5);if(!F.ascend(S,'starglint')||F.look(S)!=='starglint'||F.pct(S)!==5||F.bonus(S).auraPct!==undefined)throw Error('SSR aura activates, Aura Bonus +5%');
  for(let i=0;i<3;i++)F.ascend(S,'starglint');if(F.stars(S,'starglint')!==4||F.lookStats('starglint',6).attack!==180||F.lookStats('starglint',6).auraPct!==30)throw Error('Every star the full stats again (6-star = 6 x)');
- if(F.need2('starglint',3)!==2||F.need2('starglint',6)!==4||F.need2('chrono',1)!==2)throw Error('Copies per star like the photos');
+ if(F.need2('starglint',3)!==2||F.need2('starglint',6)!==4||F.need2('chrono',0)!==1||F.need2('chrono',1)!==1||F.need2('chrono',2)!==2||F.looks.some(m=>m.rar==='UR'&&JSON.stringify(m.stats)!==JSON.stringify(F.looks[2].stats)))throw Error('Copies per star like the photos, URs alike');
  if(F.lookStats('chrono',2).attackPercent!==6)throw Error('UR ATK% +3 a star');
  if(!valid(JSON.parse(JSON.stringify(S))))throw Error('Pet Aura save valid');
  for(const bad of [{lv:2000,pts:0,f:{},ms:{}},{lv:1,pts:0,f:{paHoly:5},ms:{}},{lv:1,pts:0,f:{},ms:{nope:1}},{lv:1,pts:0,f:{},ms:{},look:'chrono'},{lv:1,pts:0,f:{},ms:{},hide:1}])if(F.valid(bad))throw Error('bad Pet Aura save accepted '+JSON.stringify(bad));
