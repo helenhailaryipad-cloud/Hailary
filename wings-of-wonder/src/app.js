@@ -1314,18 +1314,19 @@ let cityExpanded=true;
 const cityGroups=[
  [['top-up','Top-up','topup'],['shop','Shop','shop'],['benefits','Blessings','blessings'],['fest','Top-up Fest','festTop'],['treasure','Treasure Hunt','treasure'],['hunt','Gear Hunt','huntHall'],['summon','Summon','citySummon']],
  // No duplicates (user 2026-12-07): Master of Gear opened the same Forge page as Reinforce; Rush Rank the same room as the Ranking
- // Rush card top right; DailyGift the Quest Journal of the Quest Board. Guild and Couple (= Blossom Vow) left the drawer.
+ // Rush card top right; DailyGift the Quest Journal of the Quest Board. Couple (= Blossom Vow) left the drawer.
+ // User (same day): Guild lives in the drawer (with its "!"), Fashion took its promo place (and left the drawer).
  // 'Discord' promo removed (QA 2026-12-03): a brand name with no screen behind it.
 // Promotions: only events with a working screen (user: "too messy"). ValuePass, GoldPass, SuperPack, DreamPass,
  // FestEvent, SpendRank and Chain Buy had nothing behind them; Rush Rank only repeated the Rank button. Bring an icon
  // back here when its screen exists.
- [['siege','Pet Siege','siege'],['vow','Blossom Vow','vow'],['elite','Elite Sale','sale'],['clan','Guild','cityGuild'],['snow','Wishwell','wishwell']],
+ [['siege','Pet Siege','siege'],['vow','Blossom Vow','vow'],['elite','Elite Sale','sale'],['fashion','Fashion','fashion'],['snow','Wishwell','wishwell']],
  [['character','Character','character'],['bag','Bag','cityBag'],['pet','Pet','cityPet'],['companion','Companion','cityCompanion'],['skin','Skin','citySkin'],['forge','Forge','cityForge'],['more','More','more']]
 ];
 // Drawer items with no screen yet are left out (QA 2026-12-03); add them back with their screen:
 // ['upgrade','Advance'],['isle','Otherworld'],['challenge','Fane'],['skin','Diviniform'],['gems','Element'],['gacha','BonusCard']
 const cityDrawerItems=[
- ['fashion','Fashion','fashion'],['combat','Skill','citySkill'],['summon','Synthesize','cityCraft'],['rank','Rankings','rankings'],
+ ['clan','Guild','cityGuild'],['combat','Skill','citySkill'],['summon','Synthesize','cityCraft'],['rank','Rankings','rankings'],
  ['pass','Gallery','petGallery'],['treasure','Titles','titles'],['reinforce','Assist','petAssist'],['siege','Titans','titans'],['heroes','Heroes','heroes']
 ];
 function toggleCityDrawer(){
@@ -1475,7 +1476,7 @@ function home(){
  const mount=currentMount(),st=stats();
  // Beside Reina stand exactly the pets placed in the three Primary Pet slots (Pet -> Formation), each in its own spot.
  const pets=WonderGear.petTeam(S).slice(0,3).map((id,slot)=>id?{...item(id),slot}:null).filter(Boolean);
- const short=[cityGroups[0][0],cityGroups[1].find(i=>i[0]==='clan')];
+ const short=[cityGroups[0][0],cityGroups[1].find(i=>i[0]==='fashion')];
  $('#main').innerHTML=`<section class="city-hud" data-expanded="${cityExpanded}"><button class="city-status pf2" onclick="go('profile')" aria-label="Profile: ${esc(S.name)}, level ${level()}, power ${fmt(st.power)}"><img class="pf2-face" src="${reinaFaceUrl()||artPath('reina-avatar')}" alt=""><img class="pf2-plate" src="${artPath('hud-profile')}" alt="">${S.supreme?.frame&&typeof frameArt==='function'?frameArt(S.supreme.frame,false,'pf-city'):''}<span class="pf2-band"><b>${esc(S.name)}</b><span><i>⚔&#xFE0E;</i>${fmt(st.power)}</span></span><i class="pf2-xp"><u style="width:${Math.min(100,(S.xp%WonderProgress.xpPerLevel)/WonderProgress.xpPerLevel*100)}%"></u></i><i class="pf2-flame"></i><i class="pf2-shine"></i><span class="pf2-lv">${level()}</span></button>
  ${typeof patronHome==='function'?patronHome():`<button class="city-rank" onclick="go('rankings')"><img src="${artPath('hud-rank')}" alt="">Rank</button>`}<div class="city-wallet"><span><img src="${artPath('hud-gems')}">${fmt(S.tickets)}</span><span><img src="${artPath('hud-prisms')}">${fmt(S.scales)}</span></div><div class="city-place">Sky Garden</div>
  ${typeof rankRushHome==='function'&&rankRushHome()||`<button class="city-event" onclick="go('rankings')"><img src="${artPath('hud-event')}" alt=""><small>Hall of Wonders</small><strong>${esc(S.name)}</strong></button>`}
