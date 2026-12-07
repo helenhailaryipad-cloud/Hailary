@@ -31,7 +31,7 @@ const Rites = {
   oddsBy: { moon: { ultra: .00005, wings: .0005, wingset: .015, pearl: 0, skin: .003, aura: .003, orb: .05, relic: .004, rare: .15 },
     // Soulforge relics (user 2026-12-06, Soulforge Morphing photos: "these are in the gacha"): band `relic` = one of `relicBy`.
     star: { ultra: .00005, wings: .0005, pearl: 0, skin: .006, aura: .003, orb: .05, relic: .005, rare: .15 },
-    ember: { ultra: 0, wings: .0005, pearl: .004, skin: .008, aura: .003, orb: .05, treasure: .012, relic: .001, rare: .15 },
+    ember: { ultra: 0, wings: .0005, pearl: .004, skin: .008, aura: .003, orb: .05, treasure: .012, relic: .0015, rare: .15 },
     // Celestial Bloom: the MR companion looks (Dreamweave Veil cloak, Sunwatch Halo and Rosethorn Reliquary back items) drop only
     // here (user 2026-12-06: "the most beautiful attributes can ONLY be obtained from the gacha").
     bloom: { ultra: .00005, wings: .0005, pearl: 0, skin: .006, aura: .003, orb: .05, treasure: .003, relic: .001, rare: .15 } },
@@ -39,7 +39,7 @@ const Rites = {
   // coffer, a set stone, a soul and a feather with lasting stats. Rare pool also gives pet shards (2 of an Epic / Super Rare pet).
   // Soulforge relic copies per rite [item, weight]: UR (Moonlit Scepter, Phoenix Lantern, Dragonfang Twinblade) in Moonwell and
   // Starfall, MR one or more per rite (Starfall: Orrery, Rune Wheel, Scales; Moonwell: Valkyrie Helm; Hoard: Magma Talon; Bloom: Harp).
-  relicBy: { moon: [['sfScepter', 3], ['sfLantern', 3], ['sfTwinblade', 3], ['sfHelm', 1], ['sfScythe', 1], ['hwMagma', 3], ['agSeraph', 1]], star: [['sfScepter', 3], ['sfLantern', 3], ['sfTwinblade', 3], ['sfOrrery', 1], ['sfRunewheel', 1], ['sfScales', 1], ['hwVoid', 3], ['agSunlion', 3], ['agArcforge', 1], ['agTome3', 3], ['agTome4', 1]], ember: [['sfTalon', 1], ['hwCinder', 2], ['agDragon', 1]], bloom: [['sfHarp', 1], ['agAbyss', 2], ['agWildhorn', 2], ['agTome3', 2], ['agTome4', 1]] },
+  relicBy: { moon: [['sfScepter', 3], ['sfLantern', 3], ['sfTwinblade', 3], ['sfHelm', 1], ['sfScythe', 1], ['hwMagma', 3], ['agSeraph', 1]], star: [['sfScepter', 3], ['sfLantern', 3], ['sfTwinblade', 3], ['sfOrrery', 1], ['sfRunewheel', 1], ['sfScales', 1], ['hwVoid', 3], ['agSunlion', 3], ['agArcforge', 1], ['agTome3', 3], ['agTome4', 1]], ember: [['sfTalon', 1], ['hwCinder', 2], ['agDragon', 1], ['sdNight', 1]], bloom: [['sfHarp', 1], ['agAbyss', 2], ['agWildhorn', 2], ['agTome3', 2], ['agTome4', 1]] },
   relicPick(rite, x) { const l = this.relicBy[rite.id] || [], t = l.reduce((a, [, w]) => a + w, 0); let a = 0; for (const [id, w] of l) { a += w / t; if (x < a) return id; } return l.at(-1)?.[0]; },
   treasureBy: { ember: ['hoardCoffer', 'setSun', 'shadeSoul', 'sparrowFeather'], bloom: ['cloakDream', 'backSunwatch', 'backRose'] },
   hoardMax: 20, hoardStats: { soul: { attack: 120, accuracy: .6 }, feather: { health: 1200, dodge: .4 } }, shardsN: 2,
@@ -143,7 +143,9 @@ const Rites = {
   scalesPerPull: 10,
   scaleShop: [{ kind: 'pet', price: 30000, limit: 1 }, { id: 'dragonPearl', n: 1, price: 2000, limit: 2 }, { id: 'relicDust', n: 10, price: 2300, limit: 5 },
     { id: 'relicChest', n: 1, price: 1950, limit: 5 }, { id: 'ascendShard', n: 5, price: 6000, limit: 5 }, { id: 'mythPlume', n: 1, price: 15000, limit: 5 },
-    { id: 'evoOre', n: 10, price: 4000, limit: 5 }, { id: 'chest3', n: 1, price: 15000, limit: 2 }],
+    { id: 'evoOre', n: 10, price: 4000, limit: 5 }, { id: 'chest3', n: 1, price: 15000, limit: 2 },
+    // SP Jadecrown Dragon (user photo of the reference's Dragon Scale Exchange: Emerald Dragon 30,000 scales, limit 1); appended so saved indices stay
+    { id: 'sdJade', n: 1, price: 30000, limit: 1 }],
   // Dragon Resonance: light resNeed Dragon Pearls (bag item dragonPearl) on the stone dragon, choose a blessing, resonate.
   resNeed: 7,
   resTargets: [{ kind: 'pet' }, { kind: 'aura' }, { kind: 'orb' }, { id: 'chest3', n: 3 }, { id: 'mythPlume', n: 3 }, { id: 'divineSpark', n: 5 }, { kind: 'grand' }],
@@ -247,7 +249,7 @@ const Rites = {
     { id: 'ord', name: 'Ordinary', every: 60, items: [['item', 'exp1', 5, 12], ['item', 'gold1', 5, 12], ['item', 'shardbag', 2, 10], ['item', 'stonebag', 3, 10], ['item', 'chest1', 2, 10], ['item', 'stam', 3, 8]] }
   ],
   // Prism value of each prize, shown on the result card and as "This pull's value".
-  values: { sfScepter: 2000, sfLantern: 2000, sfTwinblade: 2000, sfOrrery: 4000, sfRunewheel: 4000, sfHarp: 4000, sfTalon: 4000, sfHelm: 4000, sfScales: 4000, sfScythe: 5000, hwMagma: 2000, hwVoid: 2000, hwCinder: 2000, hwVerdant: 600, hwLily: 600, agSunlion: 2000, agAbyss: 2000, agWildhorn: 2000, agArcforge: 4000, agSeraph: 4000, agDragon: 4000, agTome1: 80, agTome2: 160, agTome3: 400, agTome4: 1200, agGlacier: 600, agRose: 600, cloakDream: 2500, backSunwatch: 2500, backRose: 2500, backTome: 90, backTomePlus: 400, ultra: 20000, wings: 3000, pet: 3000, dragonPearl: 400, relicDust: 20, aura: 1200, orb: 300, chest3: 400, gembox: 240, petegg: 300, chest2: 160, sealbag: 120, wish: 60, rosePouch: 150, titanSeal: 260, titanKey: 120, relicChest: 220, ascendShard: 180, evoOre: 100, wingQuill: 200, divineSpark: 260, spiritEmber: 140, mythPlume: 320, petTreat: 60, essence: 90, awakenCore: 120, enchantScroll: 120, rebirthStone: 260, setAurora: 60, setStar: 300, setMoon: 600, badgeOre: 50, compGearStone: 100, compFire: 300, hoardCoffer: 2000, setSun: 1500, shadeSoul: 600, sparrowFeather: 600, shards: 180, matMount: 80, matElf: 80, matCloak: 80, matFootprint: 60, wingPlume: 90, exp1: 20, gold1: 30, shardbag: 60, stonebag: 40, chest1: 50, stam: 30, exp2: 120, gold2: 200, gearbox: 150 },
+  values: { sdNight: 6000, sdJade: 6000, sfScepter: 2000, sfLantern: 2000, sfTwinblade: 2000, sfOrrery: 4000, sfRunewheel: 4000, sfHarp: 4000, sfTalon: 4000, sfHelm: 4000, sfScales: 4000, sfScythe: 5000, hwMagma: 2000, hwVoid: 2000, hwCinder: 2000, hwVerdant: 600, hwLily: 600, agSunlion: 2000, agAbyss: 2000, agWildhorn: 2000, agArcforge: 4000, agSeraph: 4000, agDragon: 4000, agTome1: 80, agTome2: 160, agTome3: 400, agTome4: 1200, agGlacier: 600, agRose: 600, cloakDream: 2500, backSunwatch: 2500, backRose: 2500, backTome: 90, backTomePlus: 400, ultra: 20000, wings: 3000, pet: 3000, dragonPearl: 400, relicDust: 20, aura: 1200, orb: 300, chest3: 400, gembox: 240, petegg: 300, chest2: 160, sealbag: 120, wish: 60, rosePouch: 150, titanSeal: 260, titanKey: 120, relicChest: 220, ascendShard: 180, evoOre: 100, wingQuill: 200, divineSpark: 260, spiritEmber: 140, mythPlume: 320, petTreat: 60, essence: 90, awakenCore: 120, enchantScroll: 120, rebirthStone: 260, setAurora: 60, setStar: 300, setMoon: 600, badgeOre: 50, compGearStone: 100, compFire: 300, hoardCoffer: 2000, setSun: 1500, shadeSoul: 600, sparrowFeather: 600, shards: 180, matMount: 80, matElf: 80, matCloak: 80, matFootprint: 60, wingPlume: 90, exp1: 20, gold1: 30, shardbag: 60, stonebag: 40, chest1: 50, stam: 30, exp2: 120, gold2: 200, gearbox: 150 },
   value(r) { return r.kind === 'wings' && this.wingSet().some(w => w.id === r.id) ? 1800 : r.kind === 'skin' ? (r.rar === 'mr' ? 3000 : r.rar === 'ur' ? 2500 : 900) : (this.values[r.kind === 'item' ? r.id : r.kind] || 20) * (r.n || 1); },
   logMax: 50,
   // Win feed (user: "a feed of other people's wins is very important"): a deterministic stream of AI adventurers'
@@ -815,7 +817,7 @@ function riteRates() {
    ${o.skin ? `<tr class="r-mythic"><td>UR / SSR</td><td>${Rites.skinsName[rite.id]}: ${Rites.skinsOf(rite).map(k => k.name + ' ' + pct(riteSkinOdds(k))).join(', ')}</td><td>${pct(o.skin)}</td></tr>` : ''}
    <tr class="r-mythic"><td>Mythic</td><td>${Rites.auras[rite.id]} (aura)</td><td>${pct(o.aura)}</td></tr>
    <tr class="r-epic"><td>Epic</td><td>One of ten Wish Orbs</td><td>${pct(o.orb)}</td></tr>
-   ${o.relic ? `<tr class="r-mythic"><td>Soulforge, Bows, Shields</td><td>${(Rites.relicBy[rite.id] || []).map(([id, w]) => riteItemName(id) + ' ' + pct(o.relic * w / Rites.relicBy[rite.id].reduce((a, [, x]) => a + x, 0))).join(', ')}</td><td>${pct(o.relic)}</td></tr>` : ''}
+   ${o.relic ? `<tr class="r-mythic"><td>Soulforge, Bows, Shields, Dragons</td><td>${(Rites.relicBy[rite.id] || []).map(([id, w]) => riteItemName(id) + ' ' + pct(o.relic * w / Rites.relicBy[rite.id].reduce((a, [, x]) => a + x, 0))).join(', ')}</td><td>${pct(o.relic)}</td></tr>` : ''}
    ${o.treasure ? `<tr class="r-epic"><td>Treasure</td><td>${[...new Set(Rites.treasureBy[rite.id] || [])].map(riteItemName).join(', ')}</td><td>${pct(o.treasure)}</td></tr>` : ''}
    <tr class="r-rare"><td>Rare</td><td>${Rites.rare.map(riteItemName).join(', ')}<br><b>${Rites.focus[rite.id]}:</b> ${(Rites.rareBy[rite.id] || []).map(id => riteItemName(id) + (Rites.rareN[id] > 1 ? ' ×' + Rites.rareN[id] : '')).join(', ')}${Rites.treasureBy[rite.id] ? ', shards of an Epic or Super Rare pet ×' + Rites.shardsN : ''}</td><td>${pct(o.rare)}</td></tr>
    <tr class="r-common"><td>Common</td><td>${Rites.commonOf(rite).map(riteItemName).join(', ')}</td><td>${pct(common)}</td></tr></table>
@@ -956,10 +958,11 @@ function riteScaleShop() {
   if (typeof bagArtVars === 'function') bagArtVars();
   const v = Rites.state(S), rite = Rites.rite(v.ev.period), dragon = rite;
   const cards = Rites.scaleShop.map((w, i) => { const left = Rites.scaleLeft(S, i), pet = w.kind === 'pet', own = pet && (S.owned || []).includes(dragon.pet), no = left < 1 || (v.sc || 0) < w.price;
-    return `<button class="dx-card ${pet ? 'pet' : ''} ${left < 1 ? 'out' : ''}" ${left < 1 ? 'disabled' : ''} onclick="riteScaleAsk(${i})">${denPlain}<b class="dx-name">${pet ? esc(dragon.petName) : esc(riteItemName(w.id))}</b><span class="dx-ico">${pet ? ritePetArt(dragon, '') : bagIcon(w.id)}${w.n > 1 ? `<i>${w.n}</i>` : ''}</span><small>${pet && own ? 'Owned: gives 50 shards · ' : ''}Limited: ${left}/${w.limit}</small><span class="dx-price ${no && left ? 'low' : ''}">${riteScaleIcon()}${fmt(w.price)}</span></button>`; }).join('');
+    return `<button class="dx-card ${pet ? 'pet' : ''} ${left < 1 ? 'out' : ''}" ${left < 1 ? 'disabled' : ''} onclick="riteScaleAsk(${i})">${denPlain}<b class="dx-name">${pet ? esc(dragon.petName) : esc(riteItemName(w.id))}</b><span class="dx-ico">${pet ? ritePetArt(dragon, '') : bagIcon(w.id)}${w.n > 1 ? `<i>${w.n}</i>` : ''}</span><small>${pet && own ? 'Owned: gives 50 shards · ' : ''}Limited: ${left}/${w.limit}</small><span class="dx-price ${no && left ? 'low' : ''}">${riteScaleIcon()}${fmt(w.price)}</span></button>`; });
+  const jade = Rites.scaleShop.findIndex(w => w.id === 'sdJade'); if (jade > 0) cards.splice(1, 0, cards.splice(jade, 1)[0]);   // the SP dragon beside the pet
   $('#main').innerHTML = `<section class="ra-room ss-room dx-room rt-${rite.id}" style="--ssbg:url('${artPath('comp-rites-bg-' + rite.id)}')">
    <div class="ss-banner dx-banner"><span class="ra-time">⏱ <b>${riteClock(Rites.ends(v.ev.period) - Date.now())}</b></span><div class="rt-wallet">${riteWallet()}</div><h1>Dragon Scale Exchange</h1><p class="dx-sub">${riteScaleIcon()} ${Rites.scalesPerPull} with every pull of ${rite.name} · kept after the rite</p></div>
-   <div class="ss-list dx-grid">${cards}</div>${riteNav('exchange', Rites.picksOpen(S))}</section>`;
+   <div class="ss-list dx-grid">${cards.join('')}</div>${riteNav('exchange', Rites.picksOpen(S))}</section>`;
   riteStop(); ritesTimer = setInterval(riteTick, 1000);
 }
 function riteScaleAsk(i) {

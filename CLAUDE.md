@@ -2888,6 +2888,26 @@ Wings | Soulforge | Hallowed Bow | Aegis). Shield HP is the real dungeon barrier
 - Art (image model): `art-source/aegis/` -> `aegis-<id>`, `aegis-skills`, `forge-ag*` by `scripts/build-aegis-art.py`; chat preview:
   `STORE`. Not built: the reference's "Ranking Prompt Only" tick, timed Shield HP restoration.
 
+## Spirit Dragon room (2026-12-07)
+User sent 15 photos of the reference's Spectral Dragon page: "the last dragon can be obtained in the gacha". `src/dragon.js`
+(rules `DragonRoom`, UI below `DRAGON_UI`, built from the Hallowed Bow room, prefix `sd`, CSS "Spirit Dragon room" `.sd-*`; `.dr-`
+belongs to Dragon Resonance). Screen `dragonRoom`; Power Up row "Spirit Dragon", bag cards (`droom`), room switch (`sfSwitch` now
+Wings | Soulforge | Hallowed Bow | Aegis | Dragon). Own names, art and numbers. Placeholders.
+- Upgrade: steps 0-1000, ten steps a tier ("T3 4-star", `tier` / `star`); Dragon Ascension Stone (`sdStone`) +300 Blessing Points,
+  `need(lv)` 900 + 100 x tier; a step ATK 5, HP 100, ARP 2, DEF 2, ELEM. DEF 1. Crystals Virid (ARP +3) / Tidal (DEF +3), 20 a tier
+  each; Lotus (ARP / DEF +6, Dragon Bonus +2%), 1 per five tiers. Dragon Bonus % (`pct`) = 0.5 a tier above T1 + Lotus + 10 per UR
+  star + Companion Privilege 7; it multiplies the level and crystal stats. Skills: Dragonscale Ward (passive DMG Reduction, from T1
+  4-star) and four more at T6 / T16 / T31 / T51. Hide is not built (the dragon shows only in the room).
+- Morphing UR Amethyst Blaze (ATK / HP / ARP / DEF, Dragon Bonus +10% a star) and Dawnlight (ATK / HP / ELEM. ATK / ELEM. DEF,
+  +10%): Dragon's Lair and guardians (`bossRare` .4% each). SP Jadecrown (ATK 2,400, HP 24,000, ARP / DEF 1,200, ATK / HP Bonus
+  7.5%): Dragon Hoard's Dragon Scale Exchange, 30,000 scales, limit 1 a rite (`Rites.scaleShop`, appended; shown beside the pet).
+  SP Nightfire (ATK / HP / ELEM / DMG Bonus / ATK Bonus): Star Rites Dragon Hoard `relic` band (`relicBy.ember`, band .15%). Every
+  star adds the flat stats once more; SP percents +15% of the first star. The "Get it" link opens the exchange / the rite.
+- 13th Material Dungeon Dragon's Lair (`dragon`, Lv. 80 / 105 / 135 / 170): stones + Virid / Tidal + Lotus chance + UR copies.
+- `wgCP` counts flat ELEM. ATK / DEF (x3). Optional save `S.sdragon {lv, pts, f{}, ms{}, look}` (`DragonRoom.valid`).
+- Art (image model): `art-source/dragon/` -> `sdragon-<id>`, `sdragon-skills`, `forge-sd*` by `scripts/build-sdragon-art.py`
+  (`build-dragon-art.py` is the Dragon Hoard pearl / scale art); chat preview: `STORE`.
+
 ## Ranking Rush (2026-12-06)
 User photos of the reference's daily upgrade rush ("a 7-day calendar; every day players compete in an upgrade; materials are
 given and sold here"). `src/rankrush.js` (rules `RankRush`, UI below `RANKRUSH_UI`, CSS "Ranking Rush" `.rr-*`), screen

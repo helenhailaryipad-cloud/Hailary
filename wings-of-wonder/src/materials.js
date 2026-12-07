@@ -21,7 +21,8 @@ const MatDun = {
     { id: 'relic', mat: 'relicDust', name: 'Relic Vault', short: 'Relic Vault', what: 'Relic', open: [60, 85, 115, 150], mats: [3, 5, 8, 12], extra: ['relicChest', [.05, .08, .12, .18]], art: 'relic-embercrown', btn: ['Relics', "relicsOpen('cityGameplay')"] },
     { id: 'soul', mat: 'sfEssence', name: 'Soulforge Hall', short: 'Soulforge', what: 'Soulforge', open: [65, 90, 120, 155], mats: [2, 3, 5, 8], extra: ['enchantScroll', [.2, .3, .45, .6]], art: 'soulforge-dawn', btn: ['Soulforge', "soulRoomOpen('up','cityGameplay')"] },
     { id: 'holy', mat: 'hwEssence', name: 'Hallowed Grove', short: 'Hallowed', what: 'Hallowed Bow', open: [70, 95, 125, 160], mats: [2, 3, 5, 8], extra: ['hwSeraph', [.2, .3, .45, .6]], art: 'holyweapon-verdant', btn: ['Hallowed Bow', "holyRoomOpen('up','cityGameplay')"] },
-    { id: 'aegis', mat: 'agEssence', name: 'Aegis Bastion', short: 'Aegis', what: 'Aegis', open: [75, 100, 130, 165], mats: [2, 3, 5, 8], extra: ['agDual', [.2, .3, .45, .6]], art: 'aegis-oak', btn: ['Aegis', "aegisRoomOpen('up','cityGameplay')"] }
+    { id: 'aegis', mat: 'agEssence', name: 'Aegis Bastion', short: 'Aegis', what: 'Aegis', open: [75, 100, 130, 165], mats: [2, 3, 5, 8], extra: ['agDual', [.2, .3, .45, .6]], art: 'aegis-oak', btn: ['Aegis', "aegisRoomOpen('up','cityGameplay')"] },
+    { id: 'dragon', mat: 'sdStone', name: 'Dragon\'s Lair', short: 'Dragon', what: 'Spirit Dragon', open: [80, 105, 135, 170], mats: [1, 2, 3, 4], extra: ['sdLotus', [.1, .15, .22, .3]], art: 'sdragon-mist', btn: ['Spirit Dragon', "dragonRoomOpen('up','cityGameplay')"] }
   ],
   diffs: ['Hard', 'Elite', 'Nightmare', 'Hell'],
   free: 2, buyMax: 3, buyBase: 1, buyPrice: 30, // attempts a UTC day; extra attempts a day: 1 + SVIP perk `matBuy` (max 3); prisms each
@@ -57,6 +58,7 @@ const MatDun = {
     // Companion dungeons also pay charms, Tierstones and one companion gear piece a run (compup.js).
     if (typeof CompUp !== 'undefined' && CompUp.keys.includes(d.comp)) { const c = CompUp.dungeonPay(s, d.comp, diff, mul, this.rng); out.more = c.items; out.gear = c.gear; }
     if (d.id === 'aegis' && typeof AegisRoom !== 'undefined') out.more = { ...(out.more || {}), ...AegisRoom.dungeonPay(s, diff, mul, this.rng) };
+    if (d.id === 'dragon' && typeof DragonRoom !== 'undefined') out.more = { ...(out.more || {}), ...DragonRoom.dungeonPay(s, diff, mul, this.rng) };
     if (d.id === 'holy' && typeof HolyRoom !== 'undefined') out.more = { ...(out.more || {}), ...HolyRoom.dungeonPay(s, diff, mul, this.rng) };
     if (d.id === 'soul' && typeof SoulRoom !== 'undefined') out.more = { ...(out.more || {}), ...SoulRoom.dungeonPay(s, diff, mul, this.rng) };
     if (d.id === 'wing' && typeof WingRoom !== 'undefined') out.more = { ...(out.more || {}), ...WingRoom.dungeonPay(s, diff, mul, this.rng) };
@@ -113,7 +115,7 @@ const MatDun = {
       if (d.comp === 'back') out.push(['backEssFine', diff + 1, 0]);
     }
     if (id === 'wing') table(typeof WingRoom !== 'undefined' && WingRoom.spire); else if (d.extra) out.push([d.extra[0], 0, d.extra[1][diff]]);
-    if (id === 'soul') table(typeof SoulRoom !== 'undefined' && SoulRoom.hall); if (id === 'holy') table(typeof HolyRoom !== 'undefined' && HolyRoom.hall); if (id === 'aegis') table(typeof AegisRoom !== 'undefined' && AegisRoom.hall);
+    if (id === 'soul') table(typeof SoulRoom !== 'undefined' && SoulRoom.hall); if (id === 'holy') table(typeof HolyRoom !== 'undefined' && HolyRoom.hall); if (id === 'aegis') table(typeof AegisRoom !== 'undefined' && AegisRoom.hall); if (id === 'dragon') table(typeof DragonRoom !== 'undefined' && DragonRoom.hall);
     out.push(['exp1', l.exp1, 0]);
     const seen = new Set(); return out.filter(r => r[0] && WonderGear.bagItemById[r[0]] && !seen.has(r[0]) && seen.add(r[0]));
   },
