@@ -14,6 +14,12 @@ to stay invisible. Do not add looping shimmer, pulsing scale or bobbing to butto
 The gold button plate `ui-btn-gold` is lighter and more yellow since 2026-11-27 (user: "I don't like this colour anywhere"):
 `build-ui-icons.py` shifts its orange tones (purple gems untouched).
 
+## Calmer buttons (user, 2026-12-07)
+"Such bright buttons are everywhere in the game." The painted plates `ui-btn-gold` / `ui-btn-violet` are rebuilt with less saturation
+(`build-ui-icons.py`, saturation x.68) and a final CSS block "Calmer buttons everywhere" at the end of `stage.css` takes some saturation
+off the CSS gold / violet buttons (`.spirit-gold`, `.wr-btn`, `.trek-btn`, `.vw-*`, `.cas-play`, `.pairs-go`, dock buttons). New buttons:
+soft gold / lilac, no neon glow, no saturated orange.
+
 ## Gacha-only beauty rule (user, 2026-12-06)
 "The most beautiful attributes must be obtainable ONLY from the gacha." The showpiece looks (MR / UR companion looks, the
 grandest wings, auras, skins) are Star Rites prizes only: never sold for gold, prisms, SVIP or other shops. Gold / shop looks

@@ -39,6 +39,11 @@ for (name, top, bot, w) in (('ui-result-ribbon', 0, .36, 1024), ('ui-btn-gold', 
         hsv[..., 2] = np.where(orange, np.minimum(255, hsv[..., 2] * 1.1 + 14), hsv[..., 2])
         out = np.array(Image.fromarray(hsv.clip(0, 255).astype(np.uint8), 'HSV').convert('RGB'))
         part = Image.fromarray(np.dstack([out, a_[..., 3].astype(np.uint8)]), 'RGBA')
+    if name != 'ui-result-ribbon':  # user 2026-12-07: "such bright buttons are everywhere in the game" - calmer plates (less saturation, slightly softer)
+        a_ = np.array(part).astype(np.float32); hsv = np.array(Image.fromarray(a_[..., :3].astype(np.uint8)).convert('HSV')).astype(np.float32)
+        hsv[..., 1] *= .68; hsv[..., 2] = np.minimum(255, hsv[..., 2] * .95 + 6)
+        out = np.array(Image.fromarray(hsv.clip(0, 255).astype(np.uint8), 'HSV').convert('RGB'))
+        part = Image.fromarray(np.dstack([out, a_[..., 3].astype(np.uint8)]), 'RGBA')
     part.save(OUT/f'{name}.webp', quality=95, method=6); part.save(Path('scripts/hosting-art')/f'{name}.avif', quality=40)
     print(name, part.size, (OUT/f'{name}.webp').stat().st_size)
 b = np.array(Image.open(SRC/'result-burst.webp').convert('RGBA')); b[b[..., 3] < 16] = 0
