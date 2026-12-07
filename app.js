@@ -1320,7 +1320,7 @@ const cityGroups=[
 // Promotions: only events with a working screen (user: "too messy"). ValuePass, GoldPass, SuperPack, DreamPass,
  // FestEvent, SpendRank and Chain Buy had nothing behind them; Rush Rank only repeated the Rank button. Bring an icon
  // back here when its screen exists.
- [['siege','Pet Siege','siege'],['vow','Blossom Vow','vow'],['elite','Elite Sale','sale'],['fashion','Fashion','fashion'],['snow','Wishwell','wishwell']],
+ [['siege','Pet Siege','siege'],['vow','Blossom Vow','vow'],['elite','Elite Sale','sale'],['snow','Wishwell','wishwell'],['fashion','Fashion','fashion']],
  [['character','Character','character'],['bag','Bag','cityBag'],['pet','Pet','cityPet'],['companion','Companion','cityCompanion'],['skin','Skin','citySkin'],['forge','Forge','cityForge'],['more','More','more']]
 ];
 // Drawer items with no screen yet are left out (QA 2026-12-03); add them back with their screen:
