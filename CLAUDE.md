@@ -2887,6 +2887,14 @@ Wings | Soulforge | Hallowed Bow | Aegis). Shield HP is the real dungeon barrier
   `aegis-bskills` (12 x 1 of 256), `forge-ag*`. The five tier skills keep their row in Upgrade.
 - Art (image model): `art-source/aegis/` -> `aegis-<id>`, `aegis-skills`, `forge-ag*` by `scripts/build-aegis-art.py`; chat preview:
   `STORE`. Not built: the reference's "Ranking Prompt Only" tick, timed Shield HP restoration.
+- Third look (2026-12-07, 13 photos of upgrading T91 9-star -> T95 2-star, "see how much power one level gives and how much
+  material"): stars 1-10 inside a tier (T91 9-star = level 909), `need(lv)` = 19 + lv (928 / 939 / 960 like the photos, ~93
+  essences a level there; old saves keep points under the old cost `needOld` and spend them in `state`); a level ATK 2.7, HP 110,
+  ARP / DEF 2.45, Shield HP 8.75. Breakthrough after the 10-star of every 4th tier (`gate`, "Go to Breakthrough", window
+  `agBreakPop`): tier / 4 Barrier Breakthrough Stones (`agBreak`, T92: 23; Aegis Bastion chance, Ranking Rush), each HP 120, DEF /
+  ELEM. DEF 1.5, Shield HP 140; optional `S.aegis.bt`, old saves count gates already passed (`breaks`). After a level or a
+  breakthrough the stage floats the stats gained and "+N" power (`agGain`). Aegis Bastion essence 20 / 35 / 55 / 80 a run,
+  Rush essence 600 ... 100 (mail items may now hold up to 9,999).
 
 ## Spirit Dragon room (2026-12-07)
 User sent 15 photos of the reference's Spectral Dragon page: "the last dragon can be obtained in the gacha". `src/dragon.js`

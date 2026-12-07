@@ -929,8 +929,8 @@ console.log('PASS: Radiance room: one level, inscriptions with limits, Radiance 
 vm.runInContext(`{
  const F=AegisRoom,M=MatDun,g=WonderGear,t=Date.UTC(2026,11,6,12);S=defaults();
  if(Object.keys(F.bonus(S)).length||F.level(S)!==0||F.look(S)!=='oak'||!valid(S))throw Error('Fresh save: no Aegis data, basic look, valid');
- if(F.need(900)!==920||F.tier(905)!==91||F.star(905)!==5)throw Error('Tiers and stars like the reference (T91: 920)');
- const h0=stats().shieldHealth||0;g.bagAdd(S,'agEssence',11);if(F.upgrade(S)!==11||F.level(S)!==1)throw Error('Essence to the next step');
+ if(F.need(909)!==928||F.tier(909)!==91||F.star(909)!==9||F.tier(910)!==91||F.star(910)!==10||F.tier(911)!==92||F.star(911)!==1||F.need(920)!==939||F.need(941)!==960)throw Error('Tiers, stars 1-10 and cost like the photos (T91 9-star 928, T95 1-star 960)');
+ const h0=stats().shieldHealth||0;g.bagAdd(S,'agEssence',11);if(F.upgrade(S)!==2||F.level(S)!==1)throw Error('Essence to the next step');
  if((stats().shieldHealth||0)<=h0)throw Error('Aegis adds Shield HP through stats()');
  {const RR=RankRush,tt=Date.UTC(2026,11,6,12);if(RR.theme(tt).id!=='shield')throw Error('Sunday = Shield Ranking');}
  g.bagAdd(S,'agDual',40);if(F.useSoul(S,'agDual',40)!==18||F.shieldPct(S)!==1.8)throw Error('Elixir limit 18 a tier, Shield HP Bonus');
@@ -949,6 +949,15 @@ vm.runInContext(`{
  for(const m of F.looks)if(!g.bagItemById[m.item]||(m.rar!=='SSR'&&!Object.values(Rites.relicBy).some(l=>l.some(([id])=>id===m.item))))throw Error('shield copy / UR in Star Rites '+m.item);
  if(!homePowers().some(([n])=>n==='Aegis'))throw Error('Power Up row Aegis');
  aegisRoomOpen('up','home');if(!$('#main').innerHTML.includes('ag-room')||!$('#main').innerHTML.includes('Ranking Rush'))throw Error('Aegis room opens');
+ {const keep=JSON.stringify(S.aegis);S.aegis.lv=920;S.aegis.pts=0;S.aegis.bt=22;
+  if(!F.gate(S)||F.breakNeed(920)!==23||F.upgradeWhy(S)!=='Breakthrough needed first.')throw Error('T92 10-star: breakthrough for 23 stones');
+  g.bagAdd(S,'agEssence',200);if(F.upgrade(S))throw Error('No level past the barrier');showAegisRoom();if(!$('#main').innerHTML.includes('Go to Breakthrough'))throw Error('Go to Breakthrough button');
+  agBreakPop();if(!$('#modalBody').innerHTML.includes('Breakthrough Stats'))throw Error('Breakthrough window');$('#modal').close();
+  const hp0=F.growth(S).health;g.bagAdd(S,'agBreak',23);const p0=stats().power;if(!F.breakthrough(S)||F.breaks(S)!==23||F.gate(S)||!(F.growth(S).health>hp0)||!(stats().power>p0))throw Error('Breakthrough: stats, gate open');
+  if(F.upgrade(S)<1||F.level(S)!==921)throw Error('Upgrade goes on after the breakthrough');agUpgrade();
+  S.aegis={lv:950,pts:0,f:{},ms:{}};if(F.gate(S)||F.breaks(S)!==23)throw Error('Old saves past gates count them');
+  if(!F.valid({lv:5,pts:100,f:{},ms:{}}))throw Error('old save points under the old cost stay valid');S.aegis={lv:5,pts:100,f:{},ms:{}};F.state(S);if(F.level(S)<6)throw Error('Old points are spent');
+  S.aegis=JSON.parse(keep);if(!g.bagItemById.agBreak||!F.hall.agBreak)throw Error('Breakthrough stones exist and drop');}
  agSkills();if(!$('#modalBody').innerHTML.includes('Supreme Skills'))throw Error('Shield Skills popup');$('#modal').close();agRush();$('#modal').close();agTab='morph';agRar='UR';agSel='';showAegisRoom();if(!$('#main').innerHTML.includes('Sunlion'))throw Error('UR tab');agRar='MR';agSel='';showAegisRoom();if(!$('#main').innerHTML.includes('Dragonflame'))throw Error('MR tab');agTab='up';agRar='SSR';
 }`,context);
 console.log('PASS: Aegis room: tiers and stars, Shield HP, elixirs with limits, skills, daily Ranking Rush paid once, 20-star shields with HP Conversion, Shield Skills by tomes, Bastion and Star Rites.');
