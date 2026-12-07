@@ -3435,3 +3435,9 @@ art and numbers. Placeholders.
   painted class the first of its looks it lacks (worn); shown as an SR tile in the rewards box. Boss row counts guardian wins
   of tier >= floor(level / 50) (sum of `S.adventure.clears`, need `bossCount` 2 + r). Each activated Phase 1 row adds
   `rowShare` .1 x r units (shown rising as "+ ATK n" lines, `advFloat`).
+- Third look (same day, photos of an account at Lv. 122: R1 needs Lv. 150, "Defeat T3 World Boss 12/14", the stage shows the
+  TARGET rank's title and the hero in its reward outfit, "Next turn" also has Pet "can reach Lv. 60 via breakthrough" and Skill
+  "dealing 35% more damage"): 28 ranks, `levels` = 150 + 50 x (r - 1) (R16 900, R28 1500); `bossCount` 14 + 10.4 x (r - 1)
+  (170 at R16); the stage shows the target rank (title, "R<n>", hero previewed in the rank outfit, `advPreview`); two more
+  column lines: Pet = every pet's level cap +`petCapStep` 2 a rank (`Advance.petCap` in `petCapOf`), Skill = burst skill damage
+  +`skillStep` 5% a rank (`skillMul` in `battleSkill`). Titles R21-R28 painted too (atlas 4 x 7).

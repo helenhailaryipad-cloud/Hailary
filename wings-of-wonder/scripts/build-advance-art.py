@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Rank Advance art (image model): scripts/art-source/advance/{bg,sigil,title-r1..r20}.webp ->
-src/assets/generated/advance-bg.webp (1024 x 1536 q93), advance-titles.webp (atlas 4 x 5 of 720 x 432, rank order,
+"""Rank Advance art (image model): scripts/art-source/advance/{bg,sigil,title-r1..r28}.webp ->
+src/assets/generated/advance-bg.webp (1024 x 1536 q93), advance-titles.webp (atlas 4 x 7 of 720 x 432, rank order,
 read by advTitle in src/advance.js), forge-advSigil.webp (384 q95).
 
     python3 scripts/build-advance-art.py
@@ -19,8 +19,8 @@ def clean(im):
 s = clean(Image.open(SRC/'sigil.webp')); s.thumbnail((372, 372), Image.Resampling.LANCZOS)
 c = Image.new('RGBA', (384, 384)); c.alpha_composite(s, ((384 - s.width)//2, (384 - s.height)//2)); c.save(OUT/'forge-advSigil.webp', quality=95, method=4)
 CW, CH = 720, 432
-atlas = Image.new('RGBA', (CW*4, CH*5))
-for i in range(20):
+atlas = Image.new('RGBA', (CW*4, CH*7))
+for i in range(28):
     im = clean(Image.open(SRC/f'title-r{i + 1}.webp')); im.thumbnail((CW - 8, CH - 8), Image.Resampling.LANCZOS)
     atlas.alpha_composite(im, ((i % 4)*CW + (CW - im.width)//2, (i//4)*CH + (CH - im.height)//2))
 atlas.save(OUT/'advance-titles.webp', quality=95, method=4)

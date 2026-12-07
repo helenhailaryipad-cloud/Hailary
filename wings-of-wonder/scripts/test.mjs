@@ -2501,7 +2501,7 @@ if(A.phase(s)!==1||A.activate(s,0,low)||A.activateAll(s,hi)!==4||A.phase(s)!==2)
 if(A.markUp(s))throw Error('mark needs sigils');s.bag={advSigil:50};if(A.quick(s)!==10||A.phase(s)!==3||A.markUp(s))throw Error('quick activate ten');
 const lose=A.trial(s,100);if(lose.win||!(lose.pct>=1)||A.rank(s)!==0)throw Error('trial lost keeps rank');
 const win=A.trial(s,1e12);if(!win.win||A.rank(s)!==1||A.phase(s)!==1||A.peek(s).m!==0||G.bagCount(s,'chest3')!==1||!s.costumes.owned.includes('thmeadow')||s.costumes.equipped.reina!=='thmeadow')throw Error('rank up + rewards + gown');
-const st=G.stats(s),b=A.bonus(s);if(!(b.attack>0)||!A.valid(s.advance)||A.valid({r:21})||A.valid({c:16}))throw Error('bonus / valid');
-if(A.dropMul(s,'wsPolar')!==1.05||A.dropMul(s,'gembox')!==1)throw Error('drop multiplier');
+const st=G.stats(s),b=A.bonus(s);if(!(b.attack>0)||!A.valid(s.advance)||A.valid({r:29})||A.valid({c:16}))throw Error('bonus / valid');
+if(A.petCap(s)!==2||G.petCapOf(s,'d0')!==22||A.skillMul(s)!==1.05||A.levels[0]!==150||A.levels[15]!==900||A.bossCount(16)!==170)throw Error('pet cap / skill / levels');if(A.dropMul(s,'wsPolar')!==1.05||A.dropMul(s,'gembox')!==1)throw Error('drop multiplier');
 if(!G.valid||!valid({...defaults(),advance:{r:2,c:3,m:4,best:9}})||valid({...defaults(),advance:{r:'x'}}))throw Error('save validation');
 S=s;showAdvance();if(!$('#main').innerHTML.includes('av-track'))throw Error('room');advStatsPop();advTitleCard(1);if(!advanceHome().includes('Advance to R2'))throw Error('home bar')}`,context);console.log('PASS Rank Advance: three phases, marks with Ascent Sigils, trial, rank title, drop bonus, home bar');

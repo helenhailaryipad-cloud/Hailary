@@ -9,11 +9,13 @@
 // `S.advance {r, c, m, best}` (`Advance.valid`): r ranks completed, c = Phase 1 rows activated (bit mask), m marks
 // of the current rank, best = best % of the trial boss's HP. All numbers are placeholders.
 const Advance = {
-  max: 20,
-  levels: [20, 40, 70, 100, 140, 180, 230, 280, 340, 400, 470, 540, 620, 700, 780, 850, 900, 1000, 1150, 1300],
+  max: 28,
+  // user photos: R1 at Lv. 150 (an account at Lv. 122), R15 850, R16 900, R17 950 -> one rank every 50 levels up to 1500
+  levels: Array.from({ length: 28 }, (_, i) => 150 + 50 * i),
   titles: ['Dawn Initiate', 'Leaf Scout', 'Grove Ranger', 'Brook Seeker', 'Moss Warden', 'Ember Adept', 'Gale Rider', 'Frost Vanguard',
     'Thunder Herald', 'Moonblade', 'Sunlance', 'Starward Knight', 'Skyborne Champion', 'Wyrmcrest Hero', 'Aether Warden',
-    'Celestial Paragon', 'Eclipse Sovereign', 'Astral Monarch', 'Eternal Seraph', 'Wonderborn Legend'],
+    'Celestial Paragon', 'Eclipse Sovereign', 'Astral Monarch', 'Eternal Seraph', 'Wonderborn Legend', 'Dawnfire Exarch',
+    'Tidecaller Saint', 'Stormcrown Regent', 'Moonveil Oracle', 'Sunspire Ascendant', 'Voidwalker Lord', 'Everbloom Empyrean', 'Wonder Eternal'],
   // one rank's worth of stats; rank r totals r units, the ten marks of rank r add `markShare` x r units, a title 4 x r units
   unit: { attack: 24, health: 480, penetration: 12, defense: 12, accuracy: .03, dodge: .03, elementalAttack: 6, elementalDefense: 6 },
   markShare: .04, marks: 10, titleMul: 4, rowShare: .1, // a Phase 1 row of rank r adds rowShare x r units when activated
@@ -26,7 +28,7 @@ const Advance = {
   cpNeed(r) { return Math.round(2500 * Math.pow(1.42, r - 1)); },
   bossCp(r) { return Math.round(this.cpNeed(r) * 1.25); },
   bossArt(r) { return 'guardian-t' + Math.min(31, 6 + r); },
-  bossCount(r) { return 2 + r; }, // guardian wins of that tier or higher (dungeon clears)
+  bossCount(r) { return 14 + Math.round(10.4 * (r - 1)); }, // guardian wins of that tier or higher (reference: 14 at R1, 170 at R16)
   // rank outfit (worn at once when earned): Reina gets a theme gown, a painted class one of its looks (`heroLooks`)
   gowns: ['thmeadow', 'thcandy', 'thbunny', 'thteaparty', 'thlibrary', 'thsnowfall', 'thoasis', 'thtropic', 'thpapillon', 'thkitty', 'thsakura', 'thcarnival', 'thlotus', 'thmelody', 'thknight', 'thstorm', 'thgem', 'thnorthlight', 'thgothic', 'throyal'],
   // rewards for advancing to rank r (besides the title): bag items
@@ -37,6 +39,11 @@ const Advance = {
     { id: 'wings', name: 'Wings', items: ['wsDuskmoth', 'wsPolar'], what: 'Duskmoth and Polar Plume wings copies', icon: 'wsDuskmoth', step: .05 },
     { id: 'soul', name: 'Soulforge', items: ['sfKey', 'sfTome'], what: 'Duskwing Key and Verdant Psalm', icon: 'sfKey', step: .05 }
   ],
+  // two more "Next rank" lines (user photos at Lv. 122): pet level cap and skill damage
+  petCapStep: 2,    // +2 to every pet's level cap a rank (`petCapOf` in gear-data)
+  skillStep: .05,   // +5% damage of the class burst skill a rank (Celestial Arrow / Blade ..., `battleSkill` in world.js)
+  petCap(s) { return this.petCapStep * this.rank(s); },
+  skillMul(s) { return 1 + this.skillStep * this.rank(s); },
   lv(s) { return globalThis.WonderProgress ? globalThis.WonderProgress.level(s.xp || 0) : 1; },
   peek(s) { const v = s?.advance; return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; },
   data(s) {
@@ -169,13 +176,22 @@ function advDue() { return typeof S !== 'undefined' && Advance.due(S, advCtx());
 function advTitle(r, cls = '') {
   if (r < 1) return '';
   const i = r - 1;
-  return `<div class="av-title ${cls}" role="img" aria-label="${esc(Advance.titles[i])}" style="--ax:${(i % 4) / 3 * 100}%;--ay:${Math.floor(i / 4) / 4 * 100}%;--marks:url('${artPath('advance-titles')}')"></div>`;
+  return `<div class="av-title ${cls}" role="img" aria-label="${esc(Advance.titles[i])}" style="--ax:${(i % 4) / 3 * 100}%;--ay:${Math.floor(i / 4) / 6 * 100}%;--marks:url('${artPath('advance-titles')}')"></div>`;
 }
 function advOutfitName(o) { return o.hero ? o.name : (typeof THEME_GOWNS !== 'undefined' && THEME_GOWNS[o.id.slice(2)]) || outfitCatalog[o.id]?.outfit || o.id; }
 function advOutfitTile(r) {
   const o = Advance.outfitOf(S, r); if (!o) return '';
   const pic = o.hero ? `<img src="${artPath(heroArt('face', o.id))}" alt="">` : fxDressArt(`previewRegisteredDress('${o.id}')`, artPath('fit-icon-' + o.id));
   return `<span class="av-out" title="${esc(advOutfitName(o))}" onclick="toast('Rank outfit: ${esc(advOutfitName(o)).replace(/'/g, '')} · worn when you advance')">${pic}<em>SR</em></span>`;
+}
+// the hero as she will look in the rank's outfit (the reference shows the reward outfit on the stage)
+function advPreview(r) {
+  const o = Advance.outfitOf(S, r);
+  try {
+    if (o && o.hero) return artPath(heroArt('look', o.id));
+    if (o && o.gown) return registeredLookPath(fittedDressId(o.id), undefined, S.atelier?.weapon || ((S.reinaFashion?.equipped & 4) ? 12 : 13), fashionWing().id);
+  } catch {}
+  return reinaWorldLookPath();
 }
 function advVal(k, v) { return Advance.pct.has(k) ? (+v).toFixed(2).replace(/\.?0+$/, '') + '%' : fmt(v); }
 function advLabel(k) { return (WonderGear.labels && WonderGear.labels[k]) || k; }
@@ -253,8 +269,11 @@ function showAdvance() {
   if (typeof bagArtVars === 'function') bagArtVars();
   const ctx = advCtx(), r = Advance.rank(S), nx = Advance.next(S), ph = Advance.phase(S), v = Advance.peek(S), top = Advance.done(S);
   const shown = top ? r : nx;
-  const col = Advance.drops.map((d, i) => `<button class="av-nx${advTip === i ? ' on' : ''}" onclick="advTip=advTip===${i}?-1:${i};showAdvance()">${denPlain}${bagIcon(d.icon)}<span>${d.name}</span></button>`).join('');
-  const tip = advTip >= 0 ? (() => { const d = Advance.drops[advTip]; return `<div class="av-tip" style="--ti:${advTip}"><b>◆ ${top ? 'Your rank bonus' : 'Unlocked on advancing'}:</b><p>Guardian drop rate of <em>${d.what}</em> +${Math.round(d.step * 100)}% a rank (now +${Math.round(d.step * 100 * r)}%).</p></div>`; })() : '';
+  const extra = [{ name: 'Pet', icon: 'petTreat', text: `every pet's level cap <em>+${Advance.petCapStep}</em> a rank (now +${Advance.petCap(S)})` },
+    { name: 'Skill', icon: 'enchantScroll', text: `your burst skill deals <em>${Math.round(Advance.skillStep * 100)}% more damage</em> a rank (now +${Math.round((Advance.skillMul(S) - 1) * 100)}%)` }];
+  const ents = [...Advance.drops.map(d => ({ name: d.name, icon: d.icon, text: `guardian drop rate of <em>${d.what}</em> +${Math.round(d.step * 100)}% a rank (now +${Math.round(d.step * 100 * r)}%)` })), ...extra];
+  const col = ents.map((d, i) => `<button class="av-nx${advTip === i ? ' on' : ''}" onclick="advTip=advTip===${i}?-1:${i};showAdvance()">${denPlain}${bagIcon(d.icon)}<span>${d.name}</span></button>`).join('');
+  const tip = advTip >= 0 && ents[advTip] ? `<div class="av-tip" style="--ti:${advTip}"><b>◆ ${top ? 'Your rank bonus' : 'Unlocked on advancing'}:</b><p>${ents[advTip].text[0].toUpperCase() + ents[advTip].text.slice(1)}.</p></div>` : '';
   const node = (n, label) => { const st = top || n < ph ? 'done' : n === ph ? 'on' : ''; return `<div class="av-node ${st}"><i>${st === 'done' ? '✓' : ['I', 'II', 'III'][n - 1]}</i><span>${label}</span></div>`; };
   const rw = top ? '' : `<div class="av-rw">${advOutfitTile(nx)}<button onclick="advTitleCard(${nx})">${denPlain}${advTitle(nx, 'sm')}</button>${Advance.reward(nx).slice(0, 1).map(([id, n]) => `<span onclick="bagOpen('i:${id}')">${bagIcon(id)}<b>${n}</b></span>`).join('')}</div>`;
   let card = '';
@@ -286,12 +305,12 @@ function showAdvance() {
     <div class="av-top"><button class="av-back" data-back aria-label="Back" onclick="advanceBack()">‹</button><h2>Advance</h2>
       <span class="av-chip">${bagIcon(Advance.sigil)}<b>${fmt(Advance.have(S, Advance.sigil))}</b></span><span class="av-chip">🪙<b>${fmt(S.gold || 0)}</b></span></div>
     <div class="av-stage" style="--av-bg:url('${artPath('advance-bg')}')">
-      ${advTitle(r || 0, 'head')}${r ? '' : '<span class="av-notitle">No rank yet</span>'}
+      ${advTitle(shown, 'head')}
       <div class="av-col"><small>Next rank:</small>${col}</div>${tip}
-      <div class="av-hero"><img src="${reinaWorldLookPath()}" alt=""></div>
+      <div class="av-hero"><img src="${top ? reinaWorldLookPath() : advPreview(nx)}" alt=""></div>
       ${ph < 3 && !top ? rw : ''}
       <button class="av-statsbtn" onclick="advStatsPop()">${denPlain}<i>✦</i><span>Stats</span></button>
-      <div class="av-track" style="--p:${top ? 100 : (ph - 1) * 50}%"><b class="av-rank">${top ? 'R' + r : r ? 'R' + r + ' → R' + nx : 'Next: R1'}</b>${node(1, 'Phase 1')}${node(2, 'Phase 2')}${node(3, 'Phase 3')}</div>
+      <div class="av-track" style="--p:${top ? 100 : (ph - 1) * 50}%"><b class="av-rank">R${shown}</b>${node(1, 'Phase 1')}${node(2, 'Phase 2')}${node(3, 'Phase 3')}</div>
     </div>
     ${card}
   </section>`;
