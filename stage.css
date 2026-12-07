@@ -17897,3 +17897,31 @@ html body #stage #main .ag-room .ag-gain p{color:#23912f!important;font:800 min(
 #modal .ag-brpop .ag-brlist li,#modal .ag-brpop .ag-brlist li span,#modal .ag-brpop .ag-brlist li b{color:#3a4a6a!important;font:700 1.05em Arial,sans-serif!important;opacity:1!important}
 #modal .ag-brpop .ag-brlist li em{color:#23912f!important;font:800 1.05em Arial,sans-serif!important;opacity:1!important}
 #modal .ag-brpop{min-width:min(78vw,360px)}
+/* Aegis, fourth look (2026-12-07): total power banner after a level, stone card with amount and Moon Pearl price */
+html body #stage #main .ag-room .ag-power{position:absolute;left:50%;top:31%;transform:translateX(-50%);z-index:4;pointer-events:none;display:flex;align-items:baseline;gap:.5em;padding:.25em 1em;border-radius:999px;background:linear-gradient(90deg,#ffb34700,#ffcf6ee6 18%,#ffe7a8f2 50%,#ffcf6ee6 82%,#ffb34700);white-space:nowrap;animation:ag-gain 2.6s ease-out forwards}
+html body #stage #main .ag-room .ag-power span{font:900 italic min(3.6cqw,2.4cqh) Georgia,serif;color:#b0390f;text-transform:uppercase;letter-spacing:.04em}
+html body #stage #main .ag-room .ag-power b{font:900 min(5.4cqw,3.6cqh) Arial;color:#fff6d2;text-shadow:-1px -1px 0 #8a3a08,1px -1px 0 #8a3a08,-1px 1px 0 #8a3a08,1px 1px 0 #8a3a08,0 2px 4px #8a3a0866}
+@media (prefers-reduced-motion:reduce){html body #stage #main .ag-room .ag-power{animation:none;opacity:0}}
+#stage #modal .ag-stone{display:grid;gap:10px;color:#3a2a12;font:500 14px/1.3 Arial,sans-serif}
+#stage #modal .ag-sthead{display:flex;gap:12px;align-items:center;padding:8px;border-radius:12px;background:linear-gradient(#eef6ff,#dceaff)}
+#stage #modal .ag-sthead :is(.bag-ico,.den-ico,img){width:64px;height:64px;flex:none}
+#stage #modal .ag-sthead b{display:block;font:800 16px/1.2 Arial;color:#25446e}#stage #modal .ag-sthead small{display:block;font:500 12px/1.3 Arial;color:#557}
+#stage #modal .ag-stdesc{margin:0;color:#4a3a22}
+#stage #modal .ag-stamt{display:flex;align-items:center;gap:10px;justify-content:center}
+#stage #modal .ag-stamt span{font-weight:700;color:#6a5030}
+#stage #modal .ag-stamt b{min-width:64px;text-align:center;font:800 18px Arial;color:#2a2a2a;background:#fff;border:1.5px solid #e2c47a;border-radius:999px;padding:3px 10px}
+#stage #modal .ag-stamt button{width:34px;height:34px;border-radius:50%;border:1.5px solid #e2c47a;background:linear-gradient(#fffaf0,#ffe9bd);font:800 18px/1 Arial;color:#7a4a10;padding:0;position:static}
+#stage #modal .ag-stamt button::before{display:none}
+#stage #modal .ag-stprice{margin:0;display:flex;align-items:center;gap:6px;justify-content:center}
+#stage #modal .ag-stprice span{font-weight:700;color:#6a5030}#stage #modal .ag-stprice img{width:24px;height:24px}
+#stage #modal .ag-stprice b{font:800 18px Arial;color:#2a5aa0}#stage #modal .ag-stprice b.low{color:#c0392b}#stage #modal .ag-stprice small{color:#777;margin-left:6px}
+#stage #modal .ag-stbtn{display:flex;gap:10px;justify-content:center}
+#stage #modal .ag-stone .ag-stdesc{font:500 14px/1.35 Arial,sans-serif!important;color:#4a3a22!important}
+#stage #modal .ag-stbtn button{flex:1;max-width:160px;min-height:40px;border-radius:999px;font:800 15px Arial!important}
+#stage #modal .ag-stbtn .ag-stback{background:linear-gradient(#ffffff,#e8f0fb)!important;border:1.5px solid #b9cbe6!important;color:#25446e!important;position:static}
+#stage #modal .ag-stbtn .ag-stback::before{display:none}
+html body #stage #main .ag-room .ag-gainp{top:19%}
+html body #stage #main .ag-room .ag-power{top:27%}
+#stage #modal .ag-bsup .wg-ess{width:68px;height:68px;flex:none;position:relative;padding:0}
+#stage #modal .ag-bsup .wg-ess :is(.bag-ico,.den-ico,img){width:56px!important;height:56px!important}
+#stage #modal .ag-bsup .wg-ess b{position:absolute;right:3px;bottom:2px;font:800 12px Arial}
