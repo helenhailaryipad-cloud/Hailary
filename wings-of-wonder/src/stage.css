@@ -17940,3 +17940,6 @@ html body[data-screen=citySupreme] #stage #main .sup-stats>.sup-rows{min-height:
    over the art; their captions have the same size and spacing as every other promo caption. */
 #stage .city-hud .city-promos .city-vow .city-caption{font-size:inherit;letter-spacing:normal;white-space:normal;overflow:visible;text-overflow:clip}
 #stage .city-hud .city-promos .city-vow .city-left-time{top:-6px;bottom:auto;padding:1px 6px;border-radius:999px;background:#fffdf6;border:1.5px solid #e2bf6e;color:#7a4a0a;font:700 clamp(7px,1.25cqw,10px)/1.2 system-ui,sans-serif;font-style:normal;text-shadow:none!important;-webkit-text-stroke:0!important;z-index:3}
+/* Elite Sale in the collapsed promo row: same ivory time pill and caption as among the promotions (2026-12-07) */
+#stage .city-hud .city-compact .city-vow .city-caption{font-size:inherit;letter-spacing:normal;white-space:normal;overflow:visible;text-overflow:clip}
+#stage .city-hud .city-compact .city-vow .city-left-time{top:-6px;bottom:auto;padding:1px 6px;border-radius:999px;background:#fffdf6;border:1.5px solid #e2bf6e;color:#7a4a0a;font:700 clamp(7px,1.25cqw,10px)/1.2 system-ui,sans-serif;font-style:normal;text-shadow:none!important;-webkit-text-stroke:0!important;z-index:3}
