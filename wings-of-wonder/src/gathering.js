@@ -171,8 +171,8 @@ function showGathering() {
     ${top(esc(ven.name), `<span class="gg-pill">Ends in <b id="ggLeft">${ggClock(Gathering.span(now).end - now)}</b></span>`)}
     <div class="gg-stage" id="ggStage">${figs}<div class="gg-fx" id="ggFx"></div></div>
     <div class="gg-panel">
-      <div class="gg-stats"><span><small>EXP today</small><b id="ggXp">${fmt(v.xp)}</b></span><span><small>Stayed</small><b id="ggMin">${ggClock(v.secs * 1000)}</b><em>/ ${Gathering.length() / 60}:00</em></span>
-        <span><small>Guildmates</small><b id="ggMates">${here.length}</b><em id="ggBonus">+${Math.round(here.length * Gathering.perMate * 100)}% EXP</em></span><span><small>Every ${Gathering.tick} s</small><b id="ggRate">+${fmt(rate)}</b><em>EXP</em></span></div>
+      <div class="gg-stats"><span><small>EXP today</small><b id="ggXp">${xpFmt(v.xp)}</b></span><span><small>Stayed</small><b id="ggMin">${ggClock(v.secs * 1000)}</b><em>/ ${Gathering.length() / 60}:00</em></span>
+        <span><small>Guildmates</small><b id="ggMates">${here.length}</b><em id="ggBonus">+${Math.round(here.length * Gathering.perMate * 100)}% EXP</em></span><span><small>Every ${Gathering.tick} s</small><b id="ggRate">+${xpFmt(rate)}</b><em>EXP</em></span></div>
       <i class="gg-bar"><u id="ggBar" style="width:${(v.secs % Gathering.tick) / Gathering.tick * 100}%"></u></i>
       <div class="gg-chat" id="ggChat">${ggChatHtml(now)}</div>
       <div class="gg-act"><button class="gg-gold" id="ggCheer" onclick="ggCheer()">${denPlain}<span>${ven.emote} ${ven.cheer}</span><small id="ggCd"></small></button></div>
@@ -201,7 +201,7 @@ function ggCheer() {
   ggMine.push({ who: 'me', text: t, t: now, day: Gathering.day(now) }); ggMine = ggMine.slice(-6);
   // a guildmate answers a moment later
   if (here.length) { const m = here[S.gather.cheers % here.length]; ggMine.push({ who: m.id, text: ven.cheer === 'Toast' ? 'Cheers! 🥂' : 'Hey! 💦 Splash back!', t: now + 1, day: Gathering.day(now) }); }
-  const xpEl = document.getElementById?.('ggXp'); if (xpEl) xpEl.textContent = fmt(S.gather.xp);
+  const xpEl = document.getElementById?.('ggXp'); if (xpEl) xpEl.textContent = xpFmt(S.gather.xp);
   const chat = document.getElementById?.('ggChat'); if (chat) chat.innerHTML = ggChatHtml(now);
   ggPaintCheer(now);
 }
@@ -240,8 +240,8 @@ function ggTick() {
     if (here.length && Math.random() < .18) { const m = here[Math.floor(Math.random() * here.length)], at = GG_SPOTS[m.spot % GG_SPOTS.length]; ggFloat(Gathering.venue(now).emote, [at[0], at[1] + 40], 'emote small'); }
   }
   const v = Gathering.state(S, now), set = (id, t) => { const e = document.getElementById?.(id); if (e && e.textContent !== t) e.textContent = t; };
-  set('ggLeft', ggClock(Gathering.span(now).end - now)); set('ggXp', fmt(v.xp)); set('ggMin', ggClock(v.secs * 1000)); set('ggMates', String(here.length));
-  set('ggBonus', '+' + Math.round(here.length * Gathering.perMate * 100) + '% EXP'); set('ggRate', '+' + fmt(Gathering.rate(level(), here.length)));
+  set('ggLeft', ggClock(Gathering.span(now).end - now)); set('ggXp', xpFmt(v.xp)); set('ggMin', ggClock(v.secs * 1000)); set('ggMates', String(here.length));
+  set('ggBonus', '+' + Math.round(here.length * Gathering.perMate * 100) + '% EXP'); set('ggRate', '+' + xpFmt(Gathering.rate(level(), here.length)));
   const bar = document.getElementById?.('ggBar'); if (bar) bar.style.width = (v.secs >= Gathering.length() ? 100 : (v.secs % Gathering.tick) / Gathering.tick * 100) + '%';
   const chat = document.getElementById?.('ggChat'), html = ggChatHtml(now); if (chat && chat.innerHTML !== html) chat.innerHTML = html;
   ggPaintCheer(now);

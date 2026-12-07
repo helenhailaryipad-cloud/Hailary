@@ -3477,6 +3477,14 @@ Older saves keep their level and progress inside it: `WonderProgress.migrate(s)`
 `xpc`) or the first curve (`xpc` 2, 60 + 5L + 0.002L²); marker `S.xpc = 3` (optional, validated). Tests set levels with
 `WonderProgress.xpAt(L)`. Placeholders.
 
+## Shown EXP scale (2026-12-07)
+User photos of the reference's EXP bar (Lv. 883 = 242.7Q a level, Lv. 902 = 355.3Q): "by the bar; each level needs more". DISPLAY
+only: the save keeps curve-3 units (`S.xp`, pace unchanged). `progression-data.js`: `bigNeed(L)` = 1070 x e^(.866 (L-1)^.537)
+(Lv. 1 1.07K, 100 29.18M, 300 114.8B, 883 242.6Q, 902 354.9Q, 1000 2.39Qi), `showXp(n, L)` = n x bigNeed(L) / need(L),
+`fmtBig` (K / M / B / T / Q / Qi / Sx), `bar(xp)` {cur, need, pct, text}. `xpFmt(n)` (app.js) at her current level is used by the
+Character bar, the home plate, every XP reward tile (bag gains, result windows, dungeons, EXP dungeon, Challenge, Garden,
+Gathering, Crownfall, Jungle Trek) and the Journal.
+
 ## Skyward Sprint: race to Lv. 300 (2026-12-07)
 `src/levelrace.js` (rules `LevelRace`, UI below `LEVELRACE_UI`, CSS "Skyward Sprint" `.lr-*`), screen `levelRace`, home promo "Sky Sprint"
 (`left-race`, in `cityGroups[0]`, drawn only while the race runs or a reward waits; "!" = `LevelRace.due`). A save first seen below

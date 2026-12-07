@@ -14,6 +14,16 @@ const level=xp=>{xp=Math.max(0,xp||0);if(xp>=xpCap)return maxLevel;let lo=1,hi=m
 const into=xp=>{const L=level(xp);if(L>=maxLevel){const n=need(maxLevel-1);return {cur:n,need:n}}return {cur:Math.max(0,(xp||0)-XP_AT[L]),need:need(L)}};
 // kept for old callers: the cost of the next level at this XP
 const xpPerLevelAt=xp=>into(xp).need,xpPerLevel=oldPerLevel;
+// Shown EXP (2026-12-07, user photos of the reference's Character EXP bar: Lv. 883 "139.4Q / 242.7Q", Lv. 902 "9.36Q / 355.3Q",
+// about +2% a level there): the bar and every EXP reward are SHOWN in a much steeper scale, bigNeed(L) = 1070 e^(0.866 (L-1)^0.537)
+// (Lv.1 1,070, Lv.100 ~29M, Lv.300 ~114B, Lv.883 ~243Q, Lv.902 ~354Q, Lv.1500 ~12.5 sextillion). The save keeps its own XP units
+// (`xp`, curve 3) so the pace of levelling is unchanged: an amount n earned at level L is shown as n x bigNeed(L) / need(L).
+const bigNeed=L=>1070*Math.exp(.866*Math.pow(Math.max(0,Math.min(maxLevel,L|0)-1),.537));
+const showXp=(n,L)=>(n||0)*bigNeed(L)/need(Math.max(1,Math.min(maxLevel-1,L|0)));
+const bigUnits=[[1e21,'Sx'],[1e18,'Qi'],[1e15,'Q'],[1e12,'T'],[1e9,'B'],[1e6,'M'],[1e3,'K']];
+const fmtBig=x=>{x=Math.max(0,x||0);for(const [v,u] of bigUnits)if(x>=v){const y=x/v;return (y>=100?y.toFixed(1):y>=10?y.toFixed(2):y.toFixed(2)).replace(/\.?0+$/,'')+u}return String(Math.round(x))};
+// the bar as shown: {cur, need} in the shown scale, `text` like "9.36Q / 355.3Q"
+const bar=xp=>{const L=level(xp),p=into(xp),k=bigNeed(L)/need(Math.max(1,Math.min(maxLevel-1,L)));const cur=p.cur*k,nd=p.need*k;return {cur,need:nd,pct:p.need?p.cur/p.need*100:100,text:fmtBig(cur)+' / '+fmtBig(nd)}};
 const XP2=[0,0];for(let L=1;L<maxLevel;L++)XP2[L+1]=XP2[L]+need2(L);
 // old level and the share of it already done, from the save's own curve
 function oldPlace(x,c){if(c===2){if(x>=XP2[maxLevel])return [maxLevel,0];let lo=1,hi=maxLevel;while(lo<hi){const m=(lo+hi+1)>>1;if(XP2[m]<=x)lo=m;else hi=m-1}return [lo,(x-XP2[lo])/need2(lo)]}const L=Math.min(maxLevel,1+Math.floor(x/oldPerLevel));return [L,(x%oldPerLevel)/oldPerLevel]}
@@ -23,5 +33,5 @@ function validDaily(a){return a===undefined||!!a&&typeof a.day==='string'&&/^\d{
 function daily(s,now){const today=day(now);return s.expDungeon?.day===today?{...s.expDungeon}:{day:today,used:0,completed:s.expDungeon?.completed||0};}
 function consume(s,now){if(level(s.xp)>=maxLevel)return false;const a=daily(s,now);if(a.used>=2)return false;a.used++;s.expDungeon=a;return true;}
 function award(s,base,bonus=0){const amount=Math.max(0,Math.min(Math.max(0,xpCap-s.xp),Math.floor(base*(1+bonus/100))));s.xp+=amount;return amount;}
-return {maxLevel,xpPerLevel,xpPerLevelAt,xpCap,xpAt,need,into,level,migrate,curve,day,validDaily,daily,consume,award};
+return {bigNeed,showXp,fmtBig,bar,maxLevel,xpPerLevel,xpPerLevelAt,xpCap,xpAt,need,into,level,migrate,curve,day,validDaily,daily,consume,award};
 })();

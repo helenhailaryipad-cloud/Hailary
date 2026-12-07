@@ -676,8 +676,8 @@ function gemStats(code){const p=gemParse(code),o={};if(!p)return o;for(const [k,
 function gemFits(code,slot,n){const p=gemParse(code);return !!p&&p.g.slots.includes(slot)&&p.g.sigil===(n>=gemRules.gemSockets)}
 const gemSlotNames=g=>g.slots.map(id=>slots.find(x=>x.id===id).name).join(', ');
 const bagItems=[
- {id:'exp1',name:'Dew of Wisdom',kind:'Experience',rarity:'b',text:'A drop of morning wisdom. Gives Reina 150 XP.',give:{xp:150}},
- {id:'exp2',name:'Star of Wisdom',kind:'Experience',rarity:'p',text:'A fallen star of knowledge. Gives Reina 1,500 XP.',give:{xp:1500}},
+ {id:'exp1',name:'Dew of Wisdom',kind:'Experience',rarity:'b',text:'A drop of morning wisdom. Gives a little EXP (more at higher levels).',give:{xp:150}},
+ {id:'exp2',name:'Star of Wisdom',kind:'Experience',rarity:'p',text:'A fallen star of knowledge. Gives a lot of EXP (more at higher levels).',give:{xp:1500}},
  {id:'gold1',name:'Coin Pouch',kind:'Treasure',rarity:'b',text:'A small pouch of coins. Gives 500 gold.',give:{gold:500}},
  {id:'gold2',name:'Coin Coffer',kind:'Treasure',rarity:'o',text:'A coffer filled to the brim. Gives 5,000 gold.',give:{gold:5000}},
  {id:'chest1',name:'Oak Chest',kind:'Chest',rarity:'b',text:'Gold, enhancement crystals and one small surprise.',give:{gold:300,stone:10},pick:['exp1','gold1','stam']},
