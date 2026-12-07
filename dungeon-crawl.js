@@ -13,37 +13,39 @@ function petArtId(id){return Number(id.slice(1))>3?'familiar-'+id.slice(1):id}
 // Units: the cell is drawn as 640 units whatever its pixel size (the sheets are built at 1280 px since 2026-12-01).
 const PET_ANIM_CELL=640,PET_ANIM_SQ=492,PET_ANIM_PAD=74,PET_ANIM_IDLE=1.3;
 const PET_ANIM_IDS=new Set(['d0','d1','d2','d3',...Array.from({length:51},(_,i)=>'familiar-'+(i+4))]);
-// Smooth since 2026-12-06 (user: "the pets jerk somehow, make the animation smoother"): the two idle cells are different
-// poses, so swapping them read as a twitch. Idle = the painting (cell 0) breathing softly from the feet (PET_BREATH_*);
-// the attack cell fades in and out over it (`atk` 0..1, see petKickShape) instead of popping.
-const PET_BREATH_S=2.6,PET_BREATH_Y=.022,PET_BREATH_X=.008,PET_KICK=.5;
-// Envelope of one pet strike from f = 0 (fired) to 1 (done): attack pose fades in fast, holds, fades out; lunge out and back.
-function petKickShape(f){f=Math.max(0,Math.min(1,f));const e=x=>x*x*(3-2*x);return {atk:f<=0||f>=1?0:e(Math.min(1,f/.12,(1-f)/.12)),lunge:Math.sin(Math.PI*f)}}
+// Smooth since 2026-12-06 (user: "the pets jerk somehow, make the animation smoother"); ONE picture since 2026-12-07 (user:
+// "smooth animation, not switching the two"): the painted pose (cell 0) is never swapped for another. It breathes from the
+// feet (PET_BREATH_*), sways slowly about the feet (PET_SWAY_*), and a strike is squash, stretch and a soft light on the same
+// picture (`atk` 0..1, see petKickShape); the caller adds the lunge / hop.
+const PET_BREATH_S=2.6,PET_BREATH_Y=.022,PET_BREATH_X=.008,PET_KICK=.5,PET_SWAY_S=5.2,PET_SWAY_DEG=1.6,PET_STRIKE_X=.07,PET_STRIKE_Y=.05,PET_STRIKE_GLOW=16;
+// Envelope of one pet strike from f = 0 (fired) to 1 (done): eased in and out; lunge out and back.
+function petKickShape(f){f=Math.max(0,Math.min(1,f));const e=x=>x*x*(3-2*x);return {atk:f<=0||f>=1?0:e(Math.min(1,f/.3,(1-f)/.45)),lunge:Math.sin(Math.PI*f)}}
 function drawPetAnim(c,id,x,floor,w,h,t,atk){
  const art=petArtId(id),im=typeof artBitmap==='function'?artBitmap('pet-anim-'+art):null;
  if(!im?.complete||!im.naturalWidth)return drawArtSprite(c,art,x,floor,w,h);
  const a=atk===true?1:Math.max(0,Math.min(1,+atk||0)),still=typeof motionAllowed==='function'&&!motionAllowed();
- const b=still?0:Math.sin(t/PET_BREATH_S*Math.PI*2)*(1-a),sy=1+PET_BREATH_Y*b,sx=1-PET_BREATH_X*b;
+ const b=still?0:Math.sin(t/PET_BREATH_S*Math.PI*2)*(1-a),sy=(1+PET_BREATH_Y*b)*(1-PET_STRIKE_Y*a),sx=(1-PET_BREATH_X*b)*(1+PET_STRIKE_X*a);
+ const rot=still?0:Math.sin(t/PET_SWAY_S*Math.PI*2+.8)*PET_SWAY_DEG*Math.PI/180;
  const size=Math.min(w,h),k=size/PET_ANIM_SQ,cell=im.naturalHeight,S=PET_ANIM_CELL*k,dx=-size/2-PET_ANIM_PAD*k,dy=-size-PET_ANIM_PAD*k;
- c.save();c.translate(x,floor);c.scale(sx,sy);const base=c.globalAlpha;
- // one pose at a time: the swap is a few frames long, never the two figures together
- const q=a<.35?0:a>.65?1:(a-.35)/.3;
- if(q<1){c.globalAlpha=base*(1-q);c.drawImage(im,0,0,cell,cell,dx,dy,S,S)}
- if(q>0){c.globalAlpha=base*q;c.drawImage(im,2*cell,0,cell,cell,dx,dy,S,S)}
+ c.save();c.translate(x,floor);c.rotate(rot);c.scale(sx,sy);
+ if(a>0){c.shadowColor='rgba(255,246,200,'+(.85*a).toFixed(3)+')';c.shadowBlur=PET_STRIKE_GLOW*a}
+ c.drawImage(im,0,0,cell,cell,dx,dy,S,S);
  c.restore();return true;
 }
-// The same on the home screen, without a canvas: an SVG with the painting breathing from the feet (animateTransform,
-// spline-eased) and the attack cell fading over it now and then; `delay` keeps the three pets out of step.
-const PET_HOME_CYCLE=8.4,PET_SWAP_S=.06;
+// The same on the home screen, without a canvas: one SVG picture breathing from the feet, swaying slowly about them, and
+// now and then a little pounce (crouch, hop with a stretch, squash on landing), all spline-eased SMIL; `delay` keeps the
+// three pets out of step.
+const PET_HOME_CYCLE=8.4,PET_HOP=34;
 function petAnimSvg(id,delay=0){
  const art=petArtId(id),C=PET_ANIM_CELL,src=artPath('pet-anim-'+art),fx=C/2,fy=PET_ANIM_PAD+PET_ANIM_SQ,ease='.45 0 .55 1';
- const img=(f,extra='')=>`<image href="${src}" x="${-f*C}" y="0" width="${C*3}" height="${C}"${extra}/>`;
- // idle and attack swap in PET_SWAP_S: the two never show together (2026-12-07, user: two pets at once while it attacks)
- const sw=PET_SWAP_S/PET_HOME_CYCLE,k0=.8,k1=.92,kt=[0,k0,k0+sw,k1,k1+sw,1].map(x=>+x.toFixed(4)).join(';');
- const op=v=>`<animate attributeName="opacity" dur="${PET_HOME_CYCLE}s" begin="-${delay}s" repeatCount="indefinite" keyTimes="${kt}" values="${v}"/>`;
- const atk=op('0;0;1;1;0;0'),idle=op('1;1;0;0;1;1');
- const breathe=`<animateTransform attributeName="transform" type="scale" dur="${PET_BREATH_S}s" begin="-${(delay*.7).toFixed(2)}s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" values="1 1;${1-PET_BREATH_X} ${1+PET_BREATH_Y};1 1" keySplines="${ease};${ease}"/>`;
- return `<svg class="pet-anim" viewBox="${PET_ANIM_PAD} ${PET_ANIM_PAD} ${PET_ANIM_SQ} ${PET_ANIM_SQ}" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><clipPath id="petAnimCell"><rect width="${C}" height="${C}"/></clipPath><g transform="translate(${fx} ${fy})"><g>${breathe}<g transform="translate(${-fx} ${-fy})" clip-path="url(#petAnimCell)"><g>${idle}${img(0)}</g><g opacity="0">${atk}${img(2)}</g></g></g></g></svg>`;
+ const sm=(n,e=ease)=>Array(n).fill(e).join(';');
+ const breathe=`<animateTransform attributeName="transform" type="scale" dur="${PET_BREATH_S}s" begin="-${(delay*.7).toFixed(2)}s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" values="1 1;${1-PET_BREATH_X} ${1+PET_BREATH_Y};1 1" keySplines="${sm(2)}"/>`;
+ const sway=`<animateTransform attributeName="transform" type="rotate" dur="${PET_SWAY_S}s" begin="-${(delay*1.3).toFixed(2)}s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" values="${-PET_SWAY_DEG};${PET_SWAY_DEG};${-PET_SWAY_DEG}" keySplines="${sm(2)}"/>`;
+ // pounce: rest, crouch, take off, top, land, settle
+ const kt='0;.78;.82;.86;.9;.94;1',cyc=`dur="${PET_HOME_CYCLE}s" begin="-${delay}s" repeatCount="indefinite" calcMode="spline" keyTimes="${kt}" keySplines="${sm(6)}"`;
+ const hop=`<animateTransform attributeName="transform" type="translate" ${cyc} values="0 0;0 0;0 0;0 ${-PET_HOP};0 0;0 0;0 0"/>`;
+ const squash=`<animateTransform attributeName="transform" type="scale" ${cyc} values="1 1;1 1;1.05 .93;.96 1.07;1.05 .94;1 1;1 1"/>`;
+ return `<svg class="pet-anim" viewBox="${PET_ANIM_PAD} ${PET_ANIM_PAD} ${PET_ANIM_SQ} ${PET_ANIM_SQ}" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><clipPath id="petAnimCell"><rect width="${C}" height="${C}"/></clipPath><g transform="translate(${fx} ${fy})"><g>${hop}<g>${squash}<g>${sway}<g>${breathe}<g transform="translate(${-fx} ${-fy})" clip-path="url(#petAnimCell)"><image href="${src}" x="0" y="0" width="${C*3}" height="${C}"/></g></g></g></g></g></g></svg>`;
 }
 function crawlPets(g){
  const a=g.crawl;if(a.pets)return a.pets;
