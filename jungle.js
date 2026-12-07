@@ -237,7 +237,7 @@ function startJungle(){
   function result(){const r=g.summary,banner=$('#trekBanner');if(banner)banner.hidden=true;
     if(typeof bagArtVars==='function')bagArtVars();if(typeof petArtVars==='function')petArtVars();
     const tile=(icon,n,name,hue,i)=>`<span class="wr-prize" style="--rarity:${hue};--d:${1.4+i*.15}s">${icon}<b>${n}</b><small>${name}</small></span>`,tiles=[tile(uiIcon('gold'),'+'+fmt(r.gold),'Gold','#ffcf5a',0)];
-    if(r.wishes)tiles.push(tile(uiIcon('wishes'),'+'+fmt(r.wishes),'Wishes','#ff9ad8',tiles.length));tiles.push(tile(uiIcon('exp'),'+'+fmt(r.xp),'XP','#8fd0ff',tiles.length));
+    if(r.wishes)tiles.push(tile(uiIcon('wishes'),'+'+fmt(r.wishes),'Wishes','#ff9ad8',tiles.length));tiles.push(tile(uiIcon('exp'),'+'+xpFmt(r.xp),'XP','#8fd0ff',tiles.length));
     if(r.seals&&typeof denIcon==='function')tiles.push(tile(denIcon('misc',0,4,1),'+'+r.seals,'Seals','#9dffb0',tiles.length));
     if(g.bossDown&&!r.practice&&typeof bagIcon==='function')tiles.push(tile(bagIcon('chest2'),'×1','Moon Chest','#b8a4ff',tiles.length));
     const chests=[0,1,2,3,4].map(n=>`<img src="${artPath(n<g.loot.chests?'trek-chest-open':'trek-chest')}" class="${n<g.loot.chests?'won':'shut'}" style="--d:${.9+n*.12}s" alt="">`).join('');

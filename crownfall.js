@@ -187,7 +187,7 @@ function endVale(won){
  buttons.push(['Replay',won&&buttons.length?'violet':'gold','replayVale('+g.stage+')'],['Mini Games','violet',"openScreen('games')"]);
  resultShow({win:won,title:won?'Victory!':'Defeat',kicker:'Level '+(g.stage+1)+' · '+VALE_MAPS[g.stage].name,stars,
   body:(won?artImage('vale-crown','Victory crown','wr-crown'):'')+`<p class="wr-line">Time ${Math.floor(t/60)}:${String(t%60).padStart(2,'0')} · Buildings held ${held} / ${g.keeps.length}${won?' · ★★★ under '+VALE_STARS[0]+' s':''}</p>`+
-   (won&&!paid?PRACTICE_NOTE:won?`<div class="wr-prizes">${tile(uiIcon('gold'),'+450','Gold','#ffcf5a',0)}${tile(uiIcon('wishes'),'+85','Wishes','#ff9ad8',1)}${tile(uiIcon('exp'),'+'+xp,'XP','#8fd0ff',2)}</div>`:'<p class="wr-practice">The ruby army holds the vale. Try another route!</p>'),
+   (won&&!paid?PRACTICE_NOTE:won?`<div class="wr-prizes">${tile(uiIcon('gold'),'+450','Gold','#ffcf5a',0)}${tile(uiIcon('wishes'),'+85','Wishes','#ff9ad8',1)}${tile(uiIcon('exp'),'+'+xpFmt(xp),'XP','#8fd0ff',2)}</div>`:'<p class="wr-practice">The ruby army holds the vale. Try another route!</p>'),
   buttons});
 }
 function replayVale(stage){valeReplay=stage;$('#modal').close?.();openScreen('vale');}

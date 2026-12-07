@@ -113,7 +113,7 @@ function cityExplore() {
   $('#main').innerHTML = `<section class="ch-room">
    <div class="ch-scroll"><div class="ch-map" style="--chbg:url('${chArt('bg-' + th.id)}')">${marks}<img class="ch-hero" src="${chArt('chibi')}" alt="Reina" style="left:${hx + (hx > 50 ? -10 : 10)}%;top:${hy + 3}%"></div></div>
    <div class="ch-title"><b>Chapter ${ch}</b><small>${th.name} · ${at} / 9</small></div>
-   <div class="ch-benefit"><b>Benefit: ${ch > 1 ? (ch - 1) + '-9' : 'start'}</b><span>${uiIcon('gold')}${fmt(r.gold)}/h</span><span><i>EXP</i>${fmt(r.xp)}/h</span><small>(Rises after ${9 - at} more stage${9 - at === 1 ? '' : 's'}.)</small></div>
+   <div class="ch-benefit"><b>Benefit: ${ch > 1 ? (ch - 1) + '-9' : 'start'}</b><span>${uiIcon('gold')}${fmt(r.gold)}/h</span><span><i>EXP</i>${xpFmt(r.xp)}/h</span><small>(Rises after ${9 - at} more stage${9 - at === 1 ? '' : 's'}.)</small></div>
    <div class="ch-left">${chTool('bonus', 'bonus', 'Training Bonus', false, 'chBonus()')}<span class="ch-exp"><i>EXP</i><b>+${bonus}%</b></span></div>
    <div class="ch-tools"><button class="ch-tool ch-chest" onclick="chIdle()">${denPlain}<img src="${chArt('chest')}" alt="">${due.idle ? '<em></em>' : ''}<small data-idle>${chClock(Challenge.idle(S).ms)}</small></button>
     ${chTool('pass', 'pass', 'Clear Battle Pass', due.pass, 'chPass()')}${chTool('assign', 'assign', 'Assignment', due.task, 'chTasks()')}${chTool('obj', 'objective', 'Clearance Objective', due.obj, 'chObjectives()')}${chTool('train', 'training', 'Training', false, "go('expLobby')")}</div>
@@ -132,7 +132,7 @@ function chGains(r) {
   let h = '';
   if (r.gold) h += `<span class="bag-gain" style="--rarity:#f0b848">${uiIcon('gold')}<b>+${fmt(r.gold)}</b><small>Gold</small></span>`;
   if (r.prisms) h += `<span class="bag-gain" style="--rarity:#b06af0"><img class="bag-ico" src="${artPath('ui-prism')}" alt=""><b>+${fmt(r.prisms)}</b><small>Prisms</small></span>`;
-  if (r.xp) h += `<span class="bag-gain">${uiIcon('exp')}<b>+${fmt(r.xp)}</b><small>XP</small></span>`;
+  if (r.xp) h += `<span class="bag-gain">${uiIcon('exp')}<b>+${xpFmt(r.xp)}</b><small>XP</small></span>`;
   if (r.gem) h += `<span class="bag-gain" style="--rarity:#e05a8a">${uiIcon('gem')}<b>+${fmt(r.gem)}</b><small>Gems</small></span>`;
   if (r.essence) h += `<span class="bag-gain" style="--rarity:#8a6af0">${uiIcon('crystals')}<b>+${fmt(r.essence)}</b><small>Essence</small></span>`;
   if (r.stone) h += `<span class="bag-gain" style="--rarity:#5ac8c0">${uiIcon('crystals')}<b>+${fmt(r.stone)}</b><small>Crystals</small></span>`;
@@ -165,7 +165,7 @@ function chWin(idx) {
 }
 function chIdle() {
   const g = Challenge.idle(S), r = Challenge.rate(Challenge.benefitStage(S.exploreCleared || 0));
-  popup(`<div class="ch-pop"><h2>Idle Loot</h2><p>Gathered while you were away: <b>${chClock(g.ms)}</b> of ${Challenge.idleCapH}:00:00${g.full ? ' (full!)' : ''}. Per hour now: ${fmt(r.gold)} gold, ${fmt(r.xp)} XP, ${r.stone} crystals; Training Bonus +${Challenge.bonusPct(S.exploreCleared || 0)}% XP.</p><div class="bag-gains">${chGains(g)}</div><button class="ch-btn" ${g.ms < 60e3 ? 'disabled' : ''} onclick="chIdleTake()">${denPlain}Collect</button></div>`); $('#modal').classList.add('bw-pop');
+  popup(`<div class="ch-pop"><h2>Idle Loot</h2><p>Gathered while you were away: <b>${chClock(g.ms)}</b> of ${Challenge.idleCapH}:00:00${g.full ? ' (full!)' : ''}. Per hour now: ${fmt(r.gold)} gold, ${xpFmt(r.xp)} XP, ${r.stone} crystals; Training Bonus +${Challenge.bonusPct(S.exploreCleared || 0)}% XP.</p><div class="bag-gains">${chGains(g)}</div><button class="ch-btn" ${g.ms < 60e3 ? 'disabled' : ''} onclick="chIdleTake()">${denPlain}Collect</button></div>`); $('#modal').classList.add('bw-pop');
 }
 function chIdleTake() { const g = Challenge.claimIdle(S); if (!g) return; save(); wallet(); $('#modal').close(); cityExplore(); toast('Idle loot collected'); }
 function chBonus() {

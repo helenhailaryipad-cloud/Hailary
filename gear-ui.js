@@ -216,7 +216,7 @@ function reinaCharacter(records=false){
  <div class="reina-display"><div class="reina-plinth"></div><div class="reina-sheet-wings">${artImage(S.wings,'')}</div><img class="reina-figure" src="${reinaLookPath(false)}" alt="Reina"><div class="reina-familiar">${dragonSVG(item(S.dragon))}</div>
  <aside><button onclick="openTitles('character')">${uiIcon('laurel')}Title${typeof titleDue==='function'&&titleDue()?'<em class="reina-dot"></em>':''}</button><button onclick="go('fashion')">${uiIcon('equipment')}Fashion</button><button onclick="go('settings')">${uiIcon('settings')}Settings</button></aside></div>
  <button class="reina-power" aria-label="Combat power and all attributes" onclick="openHeroStats()">${statIcon('power')}${fmt(st.power)}</button>
- <section class="reina-values">${records?`<div class="reina-records">${history.map(([name,n])=>`<div>${name}<b>${fmt(n||0)}</b></div>`).join('')}</div>`:`<div class="reina-exp"><b>EXP</b><div role="progressbar" aria-label="Level experience" aria-valuenow="${xp}" aria-valuemax="${xpNeed}"><i style="width:${100*xp/xpNeed}%"></i><span>${cap?'MAX':fmt(xp)+' / '+fmt(xpNeed)}</span></div></div><div class="reina-grid">${attributes}</div><button class="reina-details" onclick="openHeroStats()">All attributes ›</button>`}</section>
+ <section class="reina-values">${records?`<div class="reina-records">${history.map(([name,n])=>`<div>${name}<b>${fmt(n||0)}</b></div>`).join('')}</div>`:`<div class="reina-exp"><b>EXP</b><div role="progressbar" aria-label="Level experience" aria-valuenow="${xp}" aria-valuemax="${xpNeed}"><i style="width:${100*xp/xpNeed}%"></i><span>${cap?'MAX':progress.bar(S.xp).text}</span></div></div><div class="reina-grid">${attributes}</div><button class="reina-details" onclick="openHeroStats()">All attributes ›</button>`}</section>
  <div class="reina-sheet-nav"><button data-back aria-label="Back to city" onclick="go('home')">‹</button><button aria-pressed="${!records}" onclick="reinaCharacter()">${uiIcon('hero')}Character</button><button aria-pressed="${records}" onclick="reinaCharacter(true)">${uiIcon('laurel')}Achievements</button></div></section>`;
 }
 
@@ -283,7 +283,7 @@ function bagOpen(key){
 function bagGain(g){
  const r=WonderGear,cell=(icon,n,name,hue='#58b7ff')=>'<span class="bag-gain" style="--rarity:'+hue+'">'+icon+(n?'<b>+'+bagNum(n)+'</b>':'')+'<small>'+esc(name)+'</small></span>';
  if(g.kind==='gold')return cell(uiIcon('gold'),g.n,'Gold',bagHue('o'));
- if(g.kind==='xp')return cell(uiIcon('exp'),g.n,'XP');
+ if(g.kind==='xp')return '<span class="bag-gain" style="--rarity:#58b7ff">'+uiIcon('exp')+(g.n?'<b>+'+xpFmt(g.n)+'</b>':'')+'<small>XP</small></span>';
  if(g.kind==='tickets')return cell(uiIcon('wishes'),g.n,'Wishes',bagHue('p'));
  if(g.kind==='rose')return cell('<i class="ti-ico bag-ico" style="background-image:url(\''+artPath('titan-items')+'\');background-size:300% 200%;background-position:100% 0"></i>',g.n,'Rose Shards',bagHue('p'));
  if(g.kind==='seals')return cell(denIcon('misc',0,4,1),g.n,'Talent seals',bagHue('p'));
