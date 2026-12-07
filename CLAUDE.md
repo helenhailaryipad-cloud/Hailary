@@ -394,6 +394,9 @@ Tickets or Star Orbs to use), Rewards tool (a quest / forge / bounty claim ready
 that can be enhanced with the gold and crystals she has). Icons without a working screen never show it. The two round
 tools above the Quest Board and the Elf Broadcast icon had a "!" painted into the art: repainted clean
 (`tool-rewards`, `tool-upgrade`, `hud-broadcast`, sources `art-source/ui/tool-*.webp`, `scripts/build-home-tools.py`).
+No duplicates (2026-12-07, user circled Guild in both the drawer and the promotions): Master of Gear (= Reinforce), Rush Rank
+(= the Ranking Rush card) and DailyGift (= Quest Board) left the promotions, Guild and Couple (= Blossom Vow) the drawer; the
+collapsed promo row shows Top-up and Guild. Never give one screen two home entries.
 Promotions block (user circled it: "too messy"): `cityGroups[1]` keeps only events with a working screen - Pet Siege,
 Blossom Vow, DailyGift, Guild, Fashion Sale, Wishwell, Star Rites. ValuePass, GoldPass, SuperPack, DreamPass, FestEvent,
 SpendRank, Chain Buy (nothing behind them) and Rush Rank (repeated the Rank button) are gone; add an icon back only
