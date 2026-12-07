@@ -15,6 +15,12 @@ const Unlocks = {
     { id: 'cloud', name: 'Cloud War', lv: 35, screens: ['cloudWar'], key: s => !!(s.cloud || s.cloudWarHits), text: 'Four factions fight for the sky islands every hour.' },
     { id: 'rankRush', name: 'Ranking Rush', lv: 40, screens: ['rankRush'], key: s => !!s.rrush, text: 'A daily upgrade race: a new theme every day of the week.' },
     { id: 'relics', name: 'Relics', lv: 45, screens: ['relics'], key: s => !!s.relics, text: 'Twelve magic artefacts with lasting stats.' },
+    // gear halls (realms.js `gear`, opened by Realms.hallOpen at the same levels; listed here for the road and the news)
+    { id: 'hall-solo', name: 'Solo Sanctum', lv: 50, screens: [], act: "rlPick('solo');realmFrom='dungeons';go('realms')", key: () => false, text: 'A personal gear boss: better drop odds, one fight a run.' },
+    { id: 'hall-deep', name: 'Moonless Deep', lv: 100, screens: [], act: "rlPick('deep');realmFrom='dungeons';go('realms')", key: () => false, text: 'Gear hall: Necklaces and Amulets of your tier.' },
+    { id: 'hall-maze', name: 'Starwoven Labyrinth', lv: 200, screens: [], act: "rlPick('maze');realmFrom='dungeons';go('realms')", key: () => false, text: 'Gear hall: set stones for the Forge.' },
+    { id: 'hall-rune', name: 'Runebound Vault', lv: 300, screens: [], act: "rlPick('rune');realmFrom='dungeons';go('realms')", key: () => false, text: 'Gear hall: rune caskets for the Ancient Titans.' },
+    { id: 'hall-dawn', name: 'Dawnmind Ruins', lv: 900, screens: [], act: "rlPick('dawn');realmFrom='dungeons';go('realms')", key: () => false, text: 'Gear hall: mind reliquaries.' },
     { id: 'titans', name: 'Ancient Titans', lv: 200, screens: ['titans'], key: s => !!s.titans, text: 'Rune stones on stone tablets awaken titans who fight beside you.' },
     { id: 'wings', name: 'Wings room', lv: 100, screens: ['wingRoom'], key: s => !!s.wingroom, text: 'One wings level for all wings, feathers, skills and morphing.' },
     { id: 'aura', name: 'Pet Aura', lv: 300, screens: ['auraRoom'], key: s => !!s.paura, text: 'A glowing circle under your pets with its own stats.' },
@@ -72,7 +78,7 @@ if (typeof window !== 'undefined') window.Unlocks = Unlocks;
 
 // UNLOCKS_UI
 function unlockArt(u) {
-  const a = { fishing: 'assets/generated/fishing-crowned-goldfish.webp', garden: 'garden-icon', guild: 'hud-clan', companion: 'hud-companion', contest: 'comp-war-key', realms: 'realm-hub', huntHall: 'left-hunt', cloud: 'cloud-war-citadel', rankRush: 'rush-bg', relics: 'relic-sunscale', titans: 'titan-mossback', wings: 'fashion-wing-37', aura: 'petaura-starglint', rad: 'radiance-aurora', soul: 'soulforge-dawn', holy: 'holyweapon-grovewarden', aegis: 'aegis-hornwood', dragon: 'sdragon-amethyst', talents: 'talent-sky-off', mind: 'mind-bg' }[u.id];
+  const a = { 'hall-solo': 'realm-solo', 'hall-deep': 'realm-deep', 'hall-maze': 'realm-maze', 'hall-rune': 'realm-rune', 'hall-dawn': 'realm-dawn', fishing: 'assets/generated/fishing-crowned-goldfish.webp', garden: 'garden-icon', guild: 'hud-clan', companion: 'hud-companion', contest: 'comp-war-key', realms: 'realm-hub', huntHall: 'left-hunt', cloud: 'cloud-war-citadel', rankRush: 'rush-bg', relics: 'relic-sunscale', titans: 'titan-mossback', wings: 'fashion-wing-37', aura: 'petaura-starglint', rad: 'radiance-aurora', soul: 'soulforge-dawn', holy: 'holyweapon-grovewarden', aegis: 'aegis-hornwood', dragon: 'sdragon-amethyst', talents: 'talent-sky-off', mind: 'mind-bg' }[u.id];
   if (!a) return '';
   try { return a.includes('/') ? a : artPath(a); } catch { return ''; }
 }
@@ -104,7 +110,7 @@ function unlockNews() {
   const go1 = u.screens[0], art = unlockArt(u);
   popup(`<div class="ul-pop ul-new"><p class="ul-kick">New system!</p><div class="ul-lockart open">${art ? `<img src="${art}" alt="" onerror="this.remove()">` : ''}</div>
     <h3>${esc(u.name)}</h3><p class="ul-text">${esc(u.text)}</p>
-    <div class="ul-acts"><button class="ul-btn gold" onclick="$('#modal').close();go('${go1}')">${denPlain}Open</button><button class="ul-btn" onclick="$('#modal').close();setTimeout(unlockNews,250)">${denPlain}Later</button></div></div>`);
+    <div class="ul-acts"><button class="ul-btn gold" onclick="$('#modal').close();${u.act || `go('${go1}')`}">${denPlain}Open</button><button class="ul-btn" onclick="$('#modal').close();setTimeout(unlockNews,250)">${denPlain}Later</button></div></div>`);
   $('#modal').classList.add('bw-pop', 'ul-mpop');
 }
 // padlock chips on every button whose action leads to a locked screen
