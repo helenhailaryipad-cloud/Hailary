@@ -22,7 +22,7 @@ arr, img, dilate, erode, flood, components, keep_big, fill_holes, diff, skin_lik
 SRC = ROOT/'scripts/art-source/mounted'; OUT = ROOT/'src/assets/generated'; HOST = ROOT/'scripts/hosting-art'
 TOP, BOTTOM = 44, 980
 DRESSES = ['leaflight', 'grove', 'frostlace', 'emberveil', 'dawnpetal', 'nightbloom', 'sunweave', 'tidal', 'willow', 'stardust', 'pearl', 'sapphire',
-           'aurora', 'rosethorn', 'seafoam', 'ravenwing', 'sunflower', 'frostqueen', 'autumn', 'starlit', 'coral', 'jade', 'phoenix', 'snowqueen', 'peacock', 'galaxy', 'mermaid', 'icequeen', 'sweetheart',
+           'aurora', 'rosethorn', 'seafoam', 'ravenwing', 'sunflower', 'frostqueen', 'autumn', 'starlit', 'coral', 'jade', 'phoenix', 'snowqueen', 'peacock', 'galaxy', 'mermaid', 'icequeen', 'sweetheart', 'dragonempress',
            *['throse', 'thdragonling', 'thpumpkin', 'thharvest', 'thpirate', 'thclockwork', 'thholly', 'thlantern', 'thseaside', 'thidol', 'thocean', 'thhourglass', 'tharcade', 'thinferno', 'thfairy', 'thstarmoon',
             'thsakura', 'thmeadow', 'thcandy', 'thteaparty', 'thbunny', 'thcarnival', 'thlibrary', 'thmelody', 'thsnowfall', 'thnorthlight', 'thoasis', 'thtropic', 'thpapillon', 'thkitty', 'thfoxwood', 'throyal', 'thknight', 'thowl', 'thstorm', 'thgem', 'thhoney', 'thrainbow', 'thgothic', 'thlotus']]   # fashion themes
 WIDE = set(DRESSES[12:])      # second collection: capes and trains may trail over the cat

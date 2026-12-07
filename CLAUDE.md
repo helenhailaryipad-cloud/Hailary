@@ -39,7 +39,15 @@ ember / snow / feather / star / bubble / crystal / heart; painted particles, ima
 `supfx-parts` 7 x 1 of 256 by `build-supfx-art.py`; `supWingFx(kind, box, n)` in app.js, CSS "Supreme Set wing effects"):
 18 particles left and right of the body (never over the face) on the home hero (`heroLiveHtml`, wing box from `bowGlow`),
 the Fashion stage (`fxWingApply`) and the Elite Sale Wings Pack. Fashion shows "Elite Sale only" / "Star Rites only" instead
-of a gold price on locked premium wings. Weekly packs stay weekly (user: never hit their limits). Step 4b (new sets) is next.
+of a gold price on locked premium wings. Weekly packs stay weekly (user: never hit their limits).
+Step 4b (2026-12-07, user: "everything per plan"): eighth set Celestial Dragon Empress (`supremeSets` id `skydragon`, title
+Azure Dragon Sovereign, fx `spark`): gown `dragonempress` (painted on base-v2, mounted and shooting paintings), wings
+`fashion-wing-39` (dragon membranes, `build-rites-art.py wings 39`), hair 19, and its OWN bow 64 Azure Dragon Bow
+(`art-source/bows/bow-64.webp`, `build-fashion-extras.py bows 64`; `SUPREME_BOWS` in app.js: never sold for gold, "Elite Sale
+only", UR card, not in Apparel), frame + bubble (`art-source/{frames,bubbles}/skydragon.webp`, inserted after `love` in both
+atlas IDS: 8 sets + 40 themes fill 4 x 12), spark particle (`supfx/spark.png`, atlas 8 x 1, `sfx-spark`), Fashion card / bow
+atlases, and a look for every painted class (`SUP_SETS`, `<art>/{looks,fight,ride}/supskydragon*`). Sale rotation is 8 sets now.
+Supreme Set room: a long stat list scrolls inside its card (`.sup-stats:not(.piece)` max 23cqh) instead of covering the figure.
 
 ## Visual style rule (user, 2026-11-25)
 "Try not to put everything into black frames": no dark boxes, dark bars or dark framed panels around content by

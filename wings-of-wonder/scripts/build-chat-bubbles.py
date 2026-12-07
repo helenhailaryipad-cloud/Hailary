@@ -11,7 +11,7 @@ from PIL import Image
 import numpy as np
 
 SRC = Path('scripts/art-source/bubbles'); OUT = Path('src/assets/generated'); HOST = Path('scripts/hosting-art'); W, H = 256, 160
-IDS = ['ember', 'frost', 'jade', 'star', 'mermaid', 'icequeen', 'love',
+IDS = ['ember', 'frost', 'jade', 'star', 'mermaid', 'icequeen', 'love', 'skydragon',
        'starmoon', 'inferno', 'arcade', 'fairy', 'lantern', 'seaside', 'idol', 'ocean', 'hourglass',
        'rose', 'dragonling', 'pumpkin', 'harvest', 'pirate', 'clockwork', 'holly',
        'melody', 'northlight', 'royal', 'knight', 'storm', 'gem', 'gothic', 'lotus', 'sakura', 'meadow', 'candy', 'teaparty', 'bunny',

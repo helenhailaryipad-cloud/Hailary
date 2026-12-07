@@ -200,7 +200,7 @@ vm.runInContext(`{const C=Challenge,s=defaults(),t0=Date.UTC(2026,10,27,8);s.exp
  if(!valid(JSON.parse(JSON.stringify(s))))throw Error('Save with challenge rejected');}`,context);
 vm.runInContext(`
 S=defaults();S.gold=500000;openScreen('fashion');
-if(reinaDresses.length!==67)throw Error('Clothing catalog');
+if(reinaDresses.length!==68)throw Error('Clothing catalog');
 for(const dress of reinaDresses){
   clothingPreview=dress.id;
   if(!reinaLookPath(false,2,dress.id).includes('#registered-'))throw Error('Old body renderer remains');
@@ -217,7 +217,7 @@ wearOutfit('reina','pearl',false);
 for(const category of ['Hair','Weapons']){
   changeFashionTab(category);
   const set=styleSets[category];
-  if(set.names.filter(Boolean).length!==(category==='Hair'?21:61))throw Error('Missing fashion styles');
+  if(set.names.filter(Boolean).length!==(category==='Hair'?21:62))throw Error('Missing fashion styles');
   if(category==='Weapons'){
     // 12 and 13 are the compositor's legacy and original bows, never purchasable styles.
     for(const reserved of [12,13]){stylePick=reserved;const gold=S.gold;wearStyle();if(S.gold!==gold||S.atelier?.weapon===reserved)throw Error('Reserved bow number sold');}
@@ -519,7 +519,7 @@ console.log('PASS: 100 collectable species, legacy catches, exact duplicate stat
 
 vm.runInContext(`
 S=defaults();S.gold=500000;openScreen('fashion');
-if(fittingDresses.length!==69||fittingHairs.length!==21)throw Error('Registered wardrobe incomplete');
+if(fittingDresses.length!==70||fittingHairs.length!==21)throw Error('Registered wardrobe incomplete');
 for(const {id,outfit,gold} of reinaDresses){
  changeFashionTab('Dresses');clothingPreview=id;
  if(!registeredFashionRoom().includes(outfit==='Moonlit Ballerina'?'Amethyst Lace':outfit))throw Error('Missing garment choice');
@@ -1620,7 +1620,7 @@ await vm.runInContext(`(async()=>{
  S.hero={cls:'paladin'};if(!valid(S)||!reinaWorldLookPath().includes('pal-look-dawn')||heroWord('burst')!=='Sunsmite'||heroPainted().bolt!=='hammer'||!PALADIN_FIGHT_AT.dawn||!RIDE_AT.pal.dawn||!RIDE_AT.mounts['lotus-koi'])throw Error('Paladin shows his own look');
  // Supreme Set looks of the painted classes: seven per class, each with fight frames and a rider, owned with a set piece.
  for(const [cls,art] of [['saber','male'],['caster','mage'],['assassin','rogue'],['summoner','summ'],['paladin','pal']]){
-  S.hero={cls};const L=heroLooks().filter(l=>l.sup);if(L.length!==7)throw Error('Seven Supreme looks for '+cls);
+  S.hero={cls};const L=heroLooks().filter(l=>l.sup);if(L.length!==8)throw Error('Eight Supreme looks for '+cls);
   for(const l of L)if(!heroPainted().fightAt()[l.id]||!heroPainted().fight()[l.id]||!RIDE_AT[art][l.id])throw Error('Supreme look art '+cls+' '+l.id);
   S.supreme={own:{},sale:{period:0,bought:{}}};if(saberOwns('supember'))throw Error('Supreme look locked without the set');
   S.supreme.own['ember:outfit']=1;if(!saberOwns('supember'))throw Error('Supreme look owned with the outfit piece');

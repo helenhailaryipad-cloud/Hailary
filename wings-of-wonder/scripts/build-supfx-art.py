@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Supreme Set wing effects: seven painted particles (image model, art-source/supfx/<id>.png) -> atlas supfx-parts
-(7 x 1 cells of 256 px, order SUPFX_KINDS in app.js), WebP q95. Each particle is trimmed to its glow and centred."""
+(8 x 1 cells of 256 px, order SUPFX_KINDS in app.js), WebP q95. Each particle is trimmed to its glow and centred."""
 from PIL import Image
 import os
 ROOT=os.path.dirname(os.path.abspath(__file__))
 SRC=os.path.join(ROOT,'art-source','supfx');OUT=os.path.join(ROOT,'..','src','assets','generated','supfx-parts.webp')
-IDS='ember snow feather star bubble crystal heart'.split()
+IDS='ember snow feather star bubble crystal heart spark'.split()
 C=256;sheet=Image.new('RGBA',(C*len(IDS),C),(0,0,0,0))
 for i,n in enumerate(IDS):
     im=Image.open(os.path.join(SRC,n+'.png')).convert('RGBA')

@@ -24,11 +24,20 @@ def trim(path, floor=24):
 def save(name, im, quality):
     im.save(OUT/(name+'.webp'), quality=95, method=6); im.save(HOST/(name+'.avif'), quality=quality, speed=4)
 
+import sys
+if sys.argv[1:2] == ['bows']:   # only the given bows: python3 scripts/build-fashion-extras.py bows 64
+    for n in map(int, sys.argv[2:]):
+        b = trim(SRC/'bows'/f'bow-{n}.webp'); H = min(1400, b.height); b = b.resize((round(b.width*H/b.height), H), Image.Resampling.LANCZOS)
+        save(f'weapon-style-{n}', b, 62)
+        a = np.array(b)[..., 3] > 128; band = a[int(b.height*.46):int(b.height*.54)]
+        xs = np.nonzero(band)[1]; xs = xs[xs > b.width*.3]
+        print(n, b.size, 'grip', round(float(xs.mean())/b.width, 2))
+    sys.exit()
 for n in range(11, 32):
     w = trim(SRC/'wings'/f'wing-{n}.webp'); W = min(1440, w.width); w = w.resize((W, round(w.height*W/w.width)), Image.Resampling.LANCZOS)
     save(f'fashion-wing-{n}', w, 58)
 grips = {}
-for n in range(14, 64):
+for n in range(14, 65):
     b = trim(SRC/'bows'/f'bow-{n}.webp'); H = min(1400, b.height); b = b.resize((round(b.width*H/b.height), H), Image.Resampling.LANCZOS)
     save(f'weapon-style-{n}', b, 62)
     a = np.array(b)[..., 3] > 128; band = a[int(b.height*.46):int(b.height*.54)]
