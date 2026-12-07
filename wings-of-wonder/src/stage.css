@@ -17931,3 +17931,7 @@ html body #stage #main .ag-room .ag-power{top:27%}
    of spilling up under the figure at 590 x 690. */
 html body[data-screen=citySupreme] #stage #main .sup-stats:not(.piece){min-height:0;max-height:23cqh;overflow:hidden}
 html body[data-screen=citySupreme] #stage #main .sup-stats>.sup-rows{min-height:0;max-height:100%;overflow-y:auto;align-content:start;align-self:stretch;scrollbar-width:thin;overscroll-behavior:contain}
+
+/* Elite Sale promo icon (2026-12-07, user: the big Elite Sale card was "colourful like a newspaper"): the card is gone, Elite Sale
+   is a plain promo icon with a time chip beside Blossom Vow; promotions run four to a row like the block above them. */
+#stage .city-hud .city-left-events .city-promos{width:100%;grid-template-columns:repeat(4,minmax(0,1fr))}

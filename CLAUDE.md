@@ -38,7 +38,9 @@ brings; opens Supreme Set. Step 4a (same day): every Supreme Set's wings carry a
 ember / snow / feather / star / bubble / crystal / heart; painted particles, image model, `art-source/supfx/` -> atlas
 `supfx-parts` 7 x 1 of 256 by `build-supfx-art.py`; `supWingFx(kind, box, n)` in app.js, CSS "Supreme Set wing effects"):
 18 particles left and right of the body (never over the face) on the home hero (`heroLiveHtml`, wing box from `bowGlow`),
-the Fashion stage (`fxWingApply`) and the Elite Sale Wings Pack. Fashion shows "Elite Sale only" / "Star Rites only" instead
+the Fashion stage (`fxWingApply`) and the Elite Sale Wings Pack. Home card replaced (2026-12-07, user: "colourful like a newspaper"): Elite Sale is a plain promo icon
+`left-elite` beside Blossom Vow (painted gown + wings, `art-source/ui/left-elite.webp`, `build-hunt-art.py`; time chip
+`eliteLeftLabel()`); `homeElite()` is no longer drawn; promotions run four to a row. Fashion shows "Elite Sale only" / "Star Rites only" instead
 of a gold price on locked premium wings. Weekly packs stay weekly (user: never hit their limits).
 Step 4b (2026-12-07, user: "everything per plan"): eighth set Celestial Dragon Empress (`supremeSets` id `skydragon`, title
 Azure Dragon Sovereign, fx `spark`): gown `dragonempress` (painted on base-v2, mounted and shooting paintings), wings
