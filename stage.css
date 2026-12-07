@@ -17975,3 +17975,15 @@ html body #stage #main .ra-room .ra-orb.aura>span img{width:80%!important;height
 .city-hud .city-wings.riding:not(.starter){transform-origin:51.6% 123.5%}
 @keyframes ride-sway{0%,100%{transform:translateY(0) rotate(-.7deg)}50%{transform:translateY(-.45cqh) rotate(.7deg)}}
 @media (prefers-reduced-motion:reduce){.city-hud .city-hero.riding,.city-hud .city-wings.riding{animation:none}}
+/* Left icons stay on the left (2026-12-07, user: "put all the icons on the left, don't stick them onto the character"): the
+   events and promotions are a 3-column block about a quarter of the width (the hero / mount starts near 30%), the Star Rites
+   card sits under it, above Garden. */
+html body #stage #main .city-hud .city-left-events{width:26.5%;height:auto;grid-template-rows:auto auto auto}
+html body #stage #main .city-hud .city-left-events .city-top,html body #stage #main .city-hud .city-left-events .city-promos{width:100%;grid-template-columns:repeat(3,minmax(0,1fr))}
+html body #stage #main .city-hud .city-left-events .city-top{grid-auto-rows:6.9cqh}
+html body #stage #main .city-hud .city-left-events .city-promos{grid-auto-rows:6.9cqh;margin-top:.6cqh}
+html body #stage #main .city-hud .city-left-events button.city-fold{align-self:center;margin:.2cqh 0 .2cqh 1.1cqw}
+html body #stage #main .city-hud .city-gacha{top:55.5%;width:16.5%}
+html body #stage #main .city-hud .city-left-events button.city-fold{margin-top:1.4cqh}
+/* the Star Rites card flows right under the icons (expanded or folded), never over them or Garden */
+html body #stage #main .city-hud .city-left-events>.city-gacha{position:relative;left:auto;top:auto;grid-row:4;grid-column:1;justify-self:start;width:52%;margin:.6cqh 0 0 2%;pointer-events:auto}
