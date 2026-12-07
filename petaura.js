@@ -3,7 +3,8 @@
 // Aura Essence +10 Blessing Points, Ocean / Holy / Meteor Ring Spirits ("In Use 364/9999": ARP +120; "81/2499": DEF +240,
 // ARP +240, Auras Stats +2%; "354/9999": DEF +120), five fiery skills, per level ATK / HP / Accuracy / Crit; Morphing SSR Ring of
 // Starlight / Ring of Heart (ATK 1,200, HP 12,000, ELEM. ATK / DEF 600, Aura Bonus +5% every star; 3-star needs 2, 6-star 4) and
-// six UR circles (Future Overview ATK 19,200, HP 192,000, ELEM 9,600, ATK% / HP Bonus +3% every star; 2nd star 2 copies). Built
+// six UR circles, all alike (Future Overview / Neon Starry Night / Ring of Sol: ATK 19,200, HP 192,000, ELEM 9,600, ATK% / HP
+// Bonus +3% every star; activation 1 copy, 2nd star 1, 3rd star 2), from the gacha. Built
 // like the Spirit Dragon room (dragon.js); own names, art and numbers (flat ~1/40, percents kept).
 // - Upgrade: ONE level 0-1000, `need(lv)` 19 + lv (1,004 at Lv.985 like the photo). Spirits Ocean (ARP), Meteor (DEF), Holy
 //   (ARP + DEF + Aura Bonus +2%). Aura Bonus % = Holy + SSR stars + Companion Privilege: multiplies level and spirit stats.
@@ -33,15 +34,15 @@ const AuraRoom = {
     { id: 'rosebloom', name: 'Rosebloom Ring', item: 'paRosebloom', rar: 'SSR', stats: { attack: 30, health: 300, elementalAttack: 15, elementalDefense: 15, auraPct: 5 } },
     // reference UR Future Overview: ATK 19,200, HP 192,000, ELEM 9,600, ATK% 3, HP Bonus 3 a star
     { id: 'chrono', name: 'Chronoweave Sigil', item: 'paChrono', rar: 'UR', stats: { attack: 480, health: 4800, elementalAttack: 240, elementalDefense: 240, attackPercent: 3, healthPercent: 3 } },
-    { id: 'sunflare', name: 'Sunflare Sigil', item: 'paSunflare', rar: 'UR', stats: { attack: 480, health: 4800, elementalAttack: 240, elementalDefense: 240, attackPercent: 3, damageBonus: 1.5 } },
-    { id: 'astral', name: 'Astral Bloom Sigil', item: 'paAstral', rar: 'UR', stats: { attack: 480, health: 4800, elementalAttack: 240, elementalDefense: 240, healthPercent: 3, critDamage: 6 } },
-    { id: 'tide', name: 'Tidecloud Sigil', item: 'paTide', rar: 'UR', stats: { attack: 480, health: 4800, elementalAttack: 240, elementalDefense: 240, healthPercent: 3, defensePercent: 3 } },
+    { id: 'sunflare', name: 'Sunflare Sigil', item: 'paSunflare', rar: 'UR', stats: { attack: 480, health: 4800, elementalAttack: 240, elementalDefense: 240, attackPercent: 3, healthPercent: 3 } },
+    { id: 'astral', name: 'Astral Bloom Sigil', item: 'paAstral', rar: 'UR', stats: { attack: 480, health: 4800, elementalAttack: 240, elementalDefense: 240, attackPercent: 3, healthPercent: 3 } },
+    { id: 'tide', name: 'Tidecloud Sigil', item: 'paTide', rar: 'UR', stats: { attack: 480, health: 4800, elementalAttack: 240, elementalDefense: 240, attackPercent: 3, healthPercent: 3 } },
     { id: 'phoenix', name: 'Phoenix Sigil', item: 'paPhoenix', rar: 'UR', stats: { attack: 480, health: 4800, elementalAttack: 240, elementalDefense: 240, attackPercent: 3, healthPercent: 3 } },
-    { id: 'abyss', name: 'Abyss Wyrm Sigil', item: 'paAbyss', rar: 'UR', stats: { attack: 480, health: 4800, elementalAttack: 240, elementalDefense: 240, attackPercent: 3, penetrationPercent: 3 } }],
+    { id: 'abyss', name: 'Abyss Wyrm Sigil', item: 'paAbyss', rar: 'UR', stats: { attack: 480, health: 4800, elementalAttack: 240, elementalDefense: 240, attackPercent: 3, healthPercent: 3 } }],
   starMax: 10, starStep: 1,
   stepBy: {},   // every star the whole activation again, like the photos (6-star = 6 x)
   step(id, k) { return this.stepBy[this.getLook(id).rar]?.[k] ?? this.starStep; },
-  ascNeed: { SSR: [1, 1, 1, 2, 2, 2, 4, 4, 6, 6], UR: [2, 2, 2, 3, 3, 4, 4, 5, 5, 6] },
+  ascNeed: { SSR: [1, 1, 1, 2, 2, 2, 4, 4, 6, 6], UR: [1, 1, 2, 2, 3, 3, 4, 4, 5, 5] },
   from: { SSR: 'Aura Sanctum (Gameplay, Material) and dungeon guardians', UR: 'Star Rites (every rite)' },
   fromOf(m) { return this.from[m.rar]; },
   // Aura Sanctum pays per run and difficulty 0-3 (`dungeonPay`)
@@ -163,7 +164,7 @@ function showAuraRoom() {
   const stage = `<div class="wg-stage sf-stage pa-stage"><h2>${title}</h2>${starRow}<b class="wg-cp">⚔ ${fmt(m ? wgCP(AuraRoom.lookStats(m.id, Math.max(1, st))) : all)}</b>
     <label class="pa-hide"><input type="checkbox" ${v.hide ? 'checked' : ''} onchange="paHide(this.checked)"><span>Hide</span></label>
     <div class="pa-show"><img class="pa-ring" src="${paArt(shown)}" alt=""><img class="pa-pet" src="${paPetSrc()}" alt=""></div>
-    <div class="wg-side">${owns ? `<button class="wg-tf ${worn ? 'on' : ''}" onclick="paWear('${shown}')">${denPlain}<span>${worn ? 'Shown' : 'Transform'}</span></button>` : ''}<button class="wg-priv ${AuraRoom.privOn(S) ? 'on' : ''}" onclick="${AuraRoom.privOn(S) ? '' : "typeof cuOffers==='function'&&cuOffers('priv')"}">${denPlain}<small>Privilege Bonus</small><b>${AuraRoom.privPct}%</b><em>${AuraRoom.privOn(S) ? 'Active' : 'Go Now'}</em></button></div></div>`;
+    <div class="wg-side">${owns ? `<button class="wg-tf ${worn ? 'on' : ''}" onclick="paWear('${shown}')">${denPlain}<span>${worn ? 'Used' : 'Transform'}</span></button>` : ''}<button class="wg-priv ${AuraRoom.privOn(S) ? 'on' : ''}" onclick="${AuraRoom.privOn(S) ? '' : "typeof cuOffers==='function'&&cuOffers('priv')"}">${denPlain}<small>Privilege Bonus</small><b>${AuraRoom.privPct}%</b><em>${AuraRoom.privOn(S) ? 'Active' : 'Go Now'}</em></button></div></div>`;
   const body = paTab === 'morph' ? paMorphPanel() : paUpPanel(lv, v);
   $('#main').innerHTML = `<section class="wg-room sf-room pa-room">${top}${stage}${body}
    <div class="wg-tabs"><button class="${paTab === 'up' ? 'on' : ''}" onclick="paTab='up';showAuraRoom()">${denPlain}Upgrade${AuraRoom.level(S) < AuraRoom.maxLv && AuraRoom.have(S, AuraRoom.ess) || AuraRoom.souls.some(f => !AuraRoom.soulWhy(S, f.id)) ? '<i class="wg-dot"></i>' : ''}</button><button class="${paTab === 'morph' ? 'on' : ''}" onclick="paTab='morph';showAuraRoom()">${denPlain}Morphing${AuraRoom.looks.some(x => !AuraRoom.ascWhy(S, x.id)) ? '<i class="wg-dot"></i>' : ''}</button></div>${sfSwitch('aura')}</section>`;
