@@ -1326,7 +1326,7 @@ const cityGroups=[
 // Drawer items with no screen yet are left out (QA 2026-12-03); add them back with their screen:
 // ['upgrade','Advance'],['isle','Otherworld'],['challenge','Fane'],['skin','Diviniform'],['gems','Element'],['gacha','BonusCard']
 const cityDrawerItems=[
- ['clan','Guild','cityGuild'],['fashion','Fashion','fashion'],['combat','Skill','citySkill'],['summon','Synthesize','cityCraft'],['rank','Rankings','rankings'],
+ ['fashion','Fashion','fashion'],['clan','Guild','cityGuild'],['combat','Skill','citySkill'],['summon','Synthesize','cityCraft'],['rank','Rankings','rankings'],
  ['pass','Gallery','petGallery'],['treasure','Titles','titles'],['reinforce','Assist','petAssist'],['siege','Titans','titans'],['heroes','Heroes','heroes']
 ];
 function toggleCityDrawer(){
