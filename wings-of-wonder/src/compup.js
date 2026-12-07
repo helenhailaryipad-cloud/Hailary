@@ -430,11 +430,12 @@ const CompUp = {
     back: [['Pack Charm', { healthPercent: .2 }], ['Bramble Strap', { defensePercent: .3 }], ['Lucky Buckle', { accuracy: 3 }], ["Hunter's Quiver", { attackPercent: .2 }], ['Spirit Satchel', { penetrationPercent: .3, healthPercent: .2 }]],
     // Footprint: flat ELEM. ATK / DEF, a crit-rate proc (Fury Trail), then two of our own stat passives.
     footprint: [['Ember Pawprint', { elementalAttack: 5 }], ['Warding Pawprint', { elementalDefense: 5 }], ['Fury Trail', {}], ['Trailwind Vigor', { healthPercent: 2 }], ['Comet Stride', { attackPercent: 2 }]],
-    tail: [['Swish', { dodge: 3 }], ['Ember Tip', { attackPercent: .2 }], ['Fluff Guard', { healthPercent: .2 }], ['Tail Whip', { penetrationPercent: .3 }], ['Crown Tail', { attackPercent: .3, defensePercent: .2 }]]
+    tail: [['Swish', { dodge: 30 }], ['Ember Tip', { attackPercent: 2 }], ['Fluff Guard', { healthPercent: 2 }], ['Tail Whip', {}], ['Crown Tail', { attackPercent: 2, defensePercent: 2 }]]
   },
   // Fixed skills (the Elf's): opened once by the companion level, never levelled. skillAtBy / skillText per slot.
-  skillAtBy: { elf: [1, 21, 41, 61, 91], mount: [1, 21, 41, 61, 91], cloak: [50, 91, 191, 291, 391], footprint: [1, 91, 191, 291, 391] },
+  skillAtBy: { elf: [1, 21, 41, 61, 91], mount: [1, 21, 41, 61, 91], cloak: [50, 91, 191, 291, 391], footprint: [1, 91, 191, 291, 391], tail: [1, 91, 191, 291, 391] },
   skillText: { cloak: ['Passive: flat ATK.', 'Passive: flat HP.', 'Passive: ELEM. DEF Bonus % (multiplies the hero\'s ELEM. DEF).', 'Passive: ELEM. ATK Bonus % (multiplies the hero\'s ELEM. ATK).', 'Passive: when a blow lands, 10% chance to take 50% less damage for 3 s (cooldown 60 s).'],
+    tail: ['Passive: flat Dodge.', 'Passive: base ATK % (multiplies the hero\'s ATK).', 'Passive: base HP % (multiplies the hero\'s HP).', 'Passive: when a blow lands, 12% chance to stagger the enemy for 1.5 s (cooldown 30 s).', 'Passive: base ATK % and DEF % (multiply the hero\'s ATK and DEF).'],
     footprint: ['Passive: flat ELEM. ATK.', 'Passive: flat ELEM. DEF.', 'Passive: when she attacks, 10% chance of +10% Crit Rate for 5 s (cooldown 60 s).', 'Passive: base HP % (multiplies the hero\'s HP).', 'Passive: base ATK % (multiplies the hero\'s ATK).'],
     mount: ['Passive: every 10 s in a fight the hero recovers 5% of her max HP.', 'Passive: every 10 s in a fight the hero recovers HP equal to the Mount\'s level x 2.', 'Passive: base HP % (multiplies the hero\'s HP).', 'Passive: the hero takes 4% less damage.', 'Passive: while her HP is under 20%, a quarter of the damage she takes strikes the enemy back.'],
     elf: ['Active: every second the Elf hits one enemy for 100% of its own ATK.', 'Passive: flat HP.', 'Passive: flat ATK.', 'Passive: base ATK % (multiplies the hero\'s ATK).', 'Passive: base HP % (multiplies the hero\'s HP).'] },
@@ -445,6 +446,7 @@ const CompUp = {
   mountHeal(s, maxhp) { return Math.round((this.mountOn(s, 0) ? maxhp * this.mountHealShare : 0) + (this.mountOn(s, 1) ? this.comp(s, 'mount').level * this.mountRegenPerLv : 0)); },
   tideChance: .1, tideCut: .5, tideSecs: 3, tideCd: 60,        // Riptide Cloak: chance per blow, damage cut, seconds, cooldown
   furyChance: .1, furyCrit: 10, furySecs: 5, furyCd: 60,        // Fury Trail: chance per attack, Crit Rate added, seconds, cooldown
+  whipChance: .12, whipStun: 1.5, whipCd: 30,                    // Tail Whip: chance per blow taken, seconds the enemy is staggered, cooldown
   procOn(s, key, i) { return !!this.skillLv(this.comp(s, key).level, i, key); },
   sparkAtk(s) { return this.slot(s, 'elf').stats.attack || 0; },
   fixed(key) { return !!this.skillAtBy[key]; },

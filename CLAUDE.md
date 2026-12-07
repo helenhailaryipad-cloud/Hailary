@@ -1469,7 +1469,11 @@ Morphing). Level / tier stay in `S.companions[key]`, caps raised to `COMP_LV_MAX
   ATK + ARP (flat 175 / 4 and 9 / 4 x `tierMul` SR 1 / SSR 1.25 / MR 3.4), T40 / T50 percents by kind (SR Breaker's Edge ARP Bonus 5 /
   Ironclad DEF Bonus 6; SSR Starforged Vigor HP Bonus 2.5 / Dawnlit Fury ATK Bonus 3; MR 5 / 6), all owned looks count (`backTierSkFx` in
   `backStats`). A row of four discs on the Tier-up page (`cuBackTierCard`, locked = grey with "T40"), icons = atlas row 3 cells 0-3
-  (`art-source/compup/skills-back-new.png`). The Special Skills (Tomes) stay. Tail (no photos) keeps the old skills for now.
+  (`art-source/compup/skills-back-new.png`). The Special Skills (Tomes) stay.
+  Tail (2026-12-07, user: "there is no tail in the reference, so ours, by analogy with the others"): fixed passives like Footprint, at Tail
+  Lv. 1 / 91 / 191 / 291 / 391 (`skillAtBy.tail`): Swish Dodge +30, Ember Tip ATK Bonus +2%, Fluff Guard HP Bonus +2%, Tail Whip (when a
+  blow lands: `whipChance` 12% to stagger the enemy `whipStun` 1.5 s, cooldown `whipCd` 30 s, in `enemyStrike`, world.js), Crown Tail ATK +2% /
+  DEF +2%. No slot uses the levelling skill model any more (`skillAt` stays for `back`'s unused rows).
 - Upgrade page (2026-12-06, user photo of the reference's Upgrade page): five skills per companion (`CompUp.skills[key]`,
   atlas `compup-skills` 5 x 6 by `build-compup-art.py`) open at companion Lv. 5 / 20 / 60 / 120 / 200 (`skillAt`) and rise one
   level every `skillStep` 20 levels up to 10 (`skillLv`, `skillFx`: percent stats, dodge, accuracy; added to the slot, counted
