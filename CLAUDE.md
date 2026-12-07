@@ -3446,3 +3446,21 @@ art and numbers. Placeholders.
   Skill line for that rank and are REAL gates: `Talents.rankOpen` (points only from R6) and `Mind.rankOpen` (R16 as well as
   Lv. 900); saves that already learned a talent / wear a mind piece keep them. The home bar shows the current task (first open
   Phase 1 row with have/need, the marks, or the Trial) and "R<n> · Phase p/3".
+
+## Level road (2026-12-07, plan step 2)
+User: "do it as you see fit, per the plan". Systems open one after another by hero level and rank. `src/unlocks.js` (rules
+`Unlocks`, UI below `UNLOCKS_UI`, CSS "Level road" `.ul-*`), loaded after advance.js. Table `Unlocks.list` {id, name, lv, rank?,
+screens[], key(s), text}: Fishing 8, Sky Garden 10, Guild 12 (cityGuild / guildQuests / gathering), Companions 15, Sky Contest 25,
+Resource Realms 30, Gear Hunt 30, Cloud War 35, Ranking Rush 40, Relics 45, Ancient Titans 50, Wings room 50, Pet Aura 58,
+Radiance 62, Soulforge 65, Hallowed Bow 70, Aegis 75, Spirit Dragon 80 (= their material dungeons), Star Talents R6, Mind R16 +
+Lv. 900. Placeholders. Dungeons, shops, events and everything else stay open.
+- `go(id)` on a locked screen opens the lock card `unlockCard` ("Opens at Lv. N" / "Opens at R6 (Lv. 400)", what it is, Advance /
+  Level road); `resumeScreen` never reopens a locked one. `unlockChips()` (after every render and in the Power Up / Claim
+  pop-over) puts a padlock chip "🔒Lv.N" on every button whose onclick leads there (go / cityAction / openScreen with the screen
+  id, the openers in `UNLOCK_CALLS`, drawer buttons by `data-go`) and drops their "!" / red dot.
+- Home announces one newly opened system at a time: "New system!" with Open / Later (`unlockNews`, `Unlocks.fresh`).
+- Level road pop-up `unlockRoad()` (from the lock card and the Advance room's round "Road" button over Stats).
+- Grandfathering: the first time a save is read (`Unlocks.st`, at load, start of `render()` and `home()`), what it already used
+  (each entry's `key`: s.garden, s.guild, s.compup, s.realms, s.titans, s.wingroom, ...) goes into `old` and stays open; reached
+  ones are marked seen. Screens create some keys just by being visited, so the snapshot must come first. Optional save
+  `S.unl {old[], seen[]}` (`Unlocks.valid`). Tests set `window.WOW_NO_GATE` (the Level road block turns it off).

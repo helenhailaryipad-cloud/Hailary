@@ -1,6 +1,6 @@
 import fs from 'node:fs';import vm from 'node:vm';import assert from 'node:assert/strict';import {DatabaseSync} from 'node:sqlite';
 const elements=new Map();function el(key){if(!elements.has(key))elements.set(key,{innerHTML:'',textContent:'',value:'',disabled:false,style:{setProperty(){}},setAttribute(name,value){this[name]=String(value)},classList:{add(){},remove(){},toggle(){}},close(){this.open=false},showModal(){this.open=true},addEventListener(){},getBoundingClientRect(){return {left:0,top:0,width:720,height:520}}});return elements.get(key)}
-const context={console,Math,Date,JSON,Number,String,Array,Object,Set,Blob,URL,Promise,document:{body:{dataset:{},classList:{add(){},remove(){},contains(){return false}}},querySelector:el,addEventListener(){},createElement:()=>({click(){}})},localStorage:{getItem(){return null},setItem(){}},window:{scrollTo(){}},fetch:async()=>({ok:false}),setTimeout:()=>0,clearTimeout(){},setInterval:()=>0,clearInterval(){},requestAnimationFrame:()=>1,cancelAnimationFrame(){}};vm.createContext(context);
+const context={console,Math,Date,JSON,Number,String,Array,Object,Set,Blob,URL,Promise,document:{body:{dataset:{},classList:{add(){},remove(){},contains(){return false}}},querySelector:el,addEventListener(){},createElement:()=>({click(){}})},localStorage:{getItem(){return null},setItem(){}},window:{scrollTo(){}},fetch:async()=>({ok:false}),setTimeout:()=>0,clearTimeout(){},setInterval:()=>0,clearInterval(){},requestAnimationFrame:()=>1,cancelAnimationFrame(){}};context.window.WOW_NO_GATE=true;vm.createContext(context);
 vm.runInContext(fs.readFileSync('src/art-meta.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/generated-art.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/progression-data.js','utf8'),context);
@@ -56,7 +56,7 @@ vm.runInContext(fs.readFileSync('src/petaura.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/radiance.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/rankrush.js','utf8'),context);vm.runInContext(fs.readFileSync('src/hunthall.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/relics.js','utf8'),context);
-vm.runInContext(fs.readFileSync('src/mind.js','utf8'),context);vm.runInContext(fs.readFileSync('src/advance.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/mind.js','utf8'),context);vm.runInContext(fs.readFileSync('src/advance.js','utf8'),context);vm.runInContext(fs.readFileSync('src/unlocks.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/titans.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/grace.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/apparel.js','utf8'),context);
@@ -2505,3 +2505,11 @@ const st=G.stats(s),b=A.bonus(s);if(!(b.attack>0)||!A.valid(s.advance)||A.valid(
 {const t={xp:500*150,heroTalents:{}};if(Talents.earned(t)!==0)throw Error('talents need R6');t.advance={r:6};if(!(Talents.earned(t)>90))throw Error('talents at R6');t.advance={r:0};t.heroTalents={x:1};if(!(Talents.earned(t)>90))throw Error('talents kept')}if(A.petCap(s)!==2||G.petCapOf(s,'d0')!==22||A.skillMul(s)!==1.05||A.levels[0]!==150||A.levels[15]!==900||A.bossCount(16)!==170)throw Error('pet cap / skill / levels');if(A.dropMul(s,'wsPolar')!==1.05||A.dropMul(s,'gembox')!==1)throw Error('drop multiplier');
 if(!G.valid||!valid({...defaults(),advance:{r:2,c:3,m:4,best:9}})||valid({...defaults(),advance:{r:'x'}}))throw Error('save validation');
 S=s;showAdvance();if(!$('#main').innerHTML.includes('av-track'))throw Error('room');advStatsPop();advTitleCard(1);if(!advanceHome().includes('R2 · Phase 1/3'))throw Error('home bar')}`,context);console.log('PASS Rank Advance: three phases, marks with Ascent Sigils, trial, rank title, drop bonus, home bar');
+vm.runInContext(`{window.WOW_NO_GATE=false;const U=Unlocks,f={...defaults(),xp:0};delete f.unl;if(!U.why(f,'garden').includes('Lv. 10')||U.why(f,'home')||U.why(f,'dungeons'))throw Error('fresh save gated');
+U.st(f);if(f.unl.old.length||f.unl.seen.length)throw Error('fresh grandfathers nothing');
+const o={...defaults(),xp:0,garden:{},relics:{own:{}}};delete o.unl;U.st(o);if(U.why(o,'garden')||U.why(o,'relics')||!U.why(o,'titans'))throw Error('used systems stay open');
+f.xp=12*150;if(U.why(f,'garden')||U.why(f,'cityGuild')!==''||!U.why(f,'cityCompanion'))throw Error('opens by level');const nw=U.fresh(f).map(u=>u.id).join();if(nw!=='fishing,garden,guild')throw Error('fresh list '+nw);
+f.xp=500*150;if(!U.why(f,'citySkill').includes('R6 (Lv. 400)'))throw Error('rank gate');f.advance={r:6};if(U.why(f,'citySkill'))throw Error('R6 opens talents');
+if(!U.valid(f.unl)||U.valid({old:['nope'],seen:[]})||!valid({...defaults(),unl:{old:[],seen:['garden']}})||valid({...defaults(),unl:{old:1}}))throw Error('unl validation');
+S=f;f.xp=0;go('garden');if(!$('#modalBody').innerHTML.includes('Opens at Lv. 10'))throw Error('lock card');unlockRoad();if(!$('#modalBody').innerHTML.includes('Level road'))throw Error('road');
+f.xp=12*150;screen='home';$('#modal').close();unlockNews();if(!$('#modalBody').innerHTML.includes('New system!')||!f.unl.seen.includes('fishing'))throw Error('news');window.WOW_NO_GATE=true}`,context);console.log('PASS Level road: systems open by level / rank, lock card, road, New system!, used systems stay open');
