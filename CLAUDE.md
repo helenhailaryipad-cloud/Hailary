@@ -1569,6 +1569,11 @@ of d0-d3 say what the paintings show (Grove Dragonling, Ember Drake, Moon Dragon
   the idle painting, so both showed. Home SVG: idle and attack layers swap with complementary opacity in `PET_SWAP_S` .06 s
   (attack 0.80-0.92 of the 8.4 s cycle); canvas `drawPetAnim`: alphas complementary and only between a = .35 and .65,
   `petKickShape` fades .12 each way. Checked frame by frame (140 ms) on the home screen.
+- ONE picture, no frame swaps (2026-12-07, user: "smooth animation, not switching between the two"): the attack cell is no
+  longer shown anywhere. Home `petAnimSvg`: cell 0 breathes, sways about the feet (`PET_SWAY_S` 5.2 s, `PET_SWAY_DEG` 1.6) and
+  every `PET_HOME_CYCLE` 8.4 s does a spline-eased pounce (crouch, hop `PET_HOP`, stretch, squash on landing). Fights
+  `drawPetAnim`: the same picture with sway, and a strike = squash / stretch (`PET_STRIKE_X/Y`) + a soft light rim
+  (`PET_STRIKE_GLOW`); the caller's lunge / hop is unchanged. Do not bring the two-pose swap back.
 - Pets apart in fights (2026-12-07, user: "everything per plan"; they stood in a clump and hid each other): crawl halls
   `PET_SPOTS` [-74,-22] [-160,0] [-100,66], `petSpot(h,i)` keeps the spacing as a group (slides in y inside `PET_FLOOR`
   232-378, narrows in x near the left wall `PET_LEFT`); Cloud War fight `CLOUD_PET_SPOTS` (gear-ui.js) right-front,
