@@ -453,6 +453,12 @@ User: "change the background a little, the icons and the characters are hard to 
 home garden painting is drawn in `.city-hud::before` softened (saturate .62, contrast .92, blur 2px) under the old gradients;
 the mounted hero and its riding wings sway / bob together (`ride-sway` 5.4 s, both turn about the mount's feet).
 
+## Home left icons in their own column (2026-12-07)
+User: "put all the icons on the left, don't stick them onto the character". `.city-left-events` is 26.5% wide with 3 columns
+(events: Top-up, Shop, Blessings / Summon, Gear Hunt, Top-up Fest / Treasure Hunt; promotions: Pet Siege, Blossom Vow, Elite
+Sale / Wishwell), the Star Rites card (`homeGacha()`) is rendered INSIDE that block as its 4th grid row, so it always sits right
+under the icons (folded or not) and above Garden. The hero / mount starts near 30%, nothing overlaps it.
+
 ## Home pets glow by rarity (2026-12-05)
 User: "they should glow so you want to have them". Every pet beside the hero carries `pr-<c|r|e|s|l>` (`HOME_PET_RAR`) and
 `homePetGlow()` (app.js): a pulsing halo, a ring on the ground, rising star sparkles (`HOME_PET_SPARKS` 2 ... 8) and a rim on
