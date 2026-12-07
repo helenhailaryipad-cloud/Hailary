@@ -17943,3 +17943,21 @@ html body[data-screen=citySupreme] #stage #main .sup-stats>.sup-rows{min-height:
 /* Elite Sale in the collapsed promo row: same ivory time pill and caption as among the promotions (2026-12-07) */
 #stage .city-hud .city-compact .city-vow .city-caption{font-size:inherit;letter-spacing:normal;white-space:normal;overflow:visible;text-overflow:clip}
 #stage .city-hud .city-compact .city-vow .city-left-time{top:-6px;bottom:auto;padding:1px 6px;border-radius:999px;background:#fffdf6;border:1.5px solid #e2bf6e;color:#7a4a0a;font:700 clamp(7px,1.25cqw,10px)/1.2 system-ui,sans-serif;font-style:normal;text-shadow:none!important;-webkit-text-stroke:0!important;z-index:3}
+/* Star Rites prize bubbles, clean and glowing (2026-12-07, user circled all three: "a mess; either an animated glow or
+   cleaner pictures"): no ray burst, no corner sparkle, no white cut-out outline. A calm pale disc with one gold rim, the
+   whole prize inside it with room around, and behind the disc a soft halo in the prize's colour that slowly brightens
+   and fades (opacity only: nothing moves or scales). */
+html body #stage #main .ra-room .ra-orb>span{overflow:visible!important;
+ background:radial-gradient(circle at 50% 42%,#fff 0,#fffdf8 30%,color-mix(in srgb,var(--og) 28%,#fff) 62%,color-mix(in srgb,var(--om) 55%,#fff) 100%)!important;
+ box-shadow:inset 0 -10px 22px color-mix(in srgb,var(--om) 45%,transparent),inset 0 8px 14px #fff,0 0 0 3px #fff,0 0 0 5px #e8b84a,0 6px 14px rgba(40,20,60,.28)!important}
+html body #stage #main .ra-room .ra-orb>span::before{inset:-24%!important;opacity:.55;
+ background:radial-gradient(circle,#fff 0,color-mix(in srgb,var(--og) 90%,#fff) 52%,color-mix(in srgb,var(--og) 55%,transparent) 62%,transparent 72%)!important;
+ -webkit-mask:none!important;mask:none!important;animation:ra-halo 3.8s ease-in-out infinite alternate}
+html body #stage #main .ra-room .ra-orb.side.r>span::before{animation-delay:-1.3s}
+html body #stage #main .ra-room .ra-orb.side.l>span::before{animation-delay:-2.5s}
+@keyframes ra-halo{from{opacity:.25}to{opacity:.8}}
+html body #stage #main .ra-room .ra-orb>span::after{content:none!important}
+html body #stage #main .ra-room .ra-orb>span>img,html body #stage #main .ra-room .ra-orb>span>:not(i):not(b){filter:drop-shadow(0 3px 4px rgba(40,10,50,.3))!important}
+html body #stage #main .ra-room .ra-orb:not(.ultra):not(.pearl)>span img{width:84%!important;height:84%!important;object-fit:contain}
+html body #stage #main .ra-room .ra-orb.aura>span img{width:80%!important;height:80%!important}
+@media (prefers-reduced-motion:reduce){html body #stage #main .ra-room .ra-orb>span::before{animation:none;opacity:.7}}

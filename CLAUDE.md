@@ -1071,6 +1071,11 @@ that said "GodGacha" (a reference name) is now "Star Rites".
   (`riteInfo`) has the badge on the art, an "Activated CP" bar and the Activation Stats in green in two columns first, the notes
   after; no odds on the card or the skins list (odds only in Rates). Short altar (room < 760 px tall): each tier is one row
   (name | prizes | chest with the pulls left `.ra-left`) so the bubbles are bigger (CSS "Short altar").
+- Clean bubbles, one wings bubble (2026-12-07, user circled all three: "a mess; an animated glow or cleaner pictures; not two
+  pairs of wings, put the aura"): Moonwell's left bubble is its aura again; its four MR wings open from the grand bubble (kind
+  `wingsplus` -> `riteWingSet()`, tag "GRAND PRIZE · +4 MR WINGS"). Every bubble: pale disc with one gold rim, the prize whole
+  inside (84%), no ray burst / corner sparkle / white outline, and a soft halo of the prize colour behind that brightens and
+  fades (`ra-halo` 3.8 s, opacity only, out of step; off under reduced motion). CSS "Star Rites prize bubbles, clean and glowing".
 - Calm buttons (2026-12-06, user screenshot of the Secret Shop prices: "I don't like this font, the colour is very bright"): no
   painted shiny plates in Star Rites: prices, Pull ×1 / ×10, Pull again and Confirm are soft light-gold / lilac pills with Arial
   800 and brown / plum text (CSS "Star Rites buttons, calm look"); Exchange prices calmer; icons in "Rewards reached" small.
