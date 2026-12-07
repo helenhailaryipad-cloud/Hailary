@@ -17834,7 +17834,7 @@ html body #stage #main .sd-room .sd-mp .wg-row2{grid-column:1/-1}
 
 /* Pet Aura room (2026-12-07): the lead pet stands in the aura circle (laid flat on the ground), Hide tick top left */
 html body #stage #main .pa-room .pa-show{position:relative;flex:1 1 auto;min-height:0;width:80%;display:flex;align-items:flex-end;justify-content:center;container-type:size}
-html body #stage #main .pa-room .pa-ring{position:absolute;left:50%;bottom:0;width:min(92cqw,240cqh);max-height:none;transform:translateX(-50%) scaleY(.36);transform-origin:50% 100%;filter:drop-shadow(0 0 12px #ffffffa0);animation:pa-spin 60s linear infinite}
+html body #stage #main .pa-room .pa-ring{position:absolute;left:50%;bottom:0;width:min(92cqw,240cqh);max-height:none;transform:translateX(-50%) scaleY(.36);transform-origin:50% 100%;filter:drop-shadow(0 0 12px #ffffffa0)}
 @keyframes pa-spin{from{transform:translateX(-50%) scaleY(.36) rotate(0)}to{transform:translateX(-50%) scaleY(.36) rotate(360deg)}}
 html body #stage #main .pa-room .pa-pet{position:relative;height:86%;max-width:80%;object-fit:contain;margin-bottom:6%;filter:drop-shadow(0 6px 10px #3a5a9050)}
 html body #stage #main .pa-room .pa-hide{position:absolute;left:3%;top:4%;display:flex;align-items:center;gap:.35em;font:700 min(3cqw,2cqh) Arial;color:#3a4a6a;background:#ffffffc8;border:1px solid #d8e2f2;border-radius:99px;padding:.25em .7em .25em .5em;z-index:3}
@@ -17858,3 +17858,24 @@ html body #stage #main .pa-room .sd-go::before{display:none!important}
 html body #stage #main .pa-room .pa-hide{padding:.15em .55em .15em .4em;min-height:0}
 @media (max-height:780px){html body #stage #main .pa-room .wg-stats.sd-many{display:grid;grid-template-columns:1fr 1fr;column-gap:4px}
  html body #stage #main .pa-room .wg-stats.sd-many li{font-size:min(2.6cqw,1.8cqh);gap:.3em;padding:.25em .45em}}
+/* Radiance room (2026-12-07): the hero stands on her radiance disc (laid flat on the ground), Hide tick top left; same panel as Pet Aura */
+html body #stage #main .rx-room .rx-show{position:relative;flex:1 1 auto;min-height:0;width:80%;display:flex;align-items:flex-end;justify-content:center;container-type:size}
+html body #stage #main .rx-room .rx-ring{position:absolute;left:50%;bottom:0;width:min(86cqw,150cqh);max-height:none;transform:translateX(-50%) scaleY(.36);transform-origin:50% 100%;filter:drop-shadow(0 0 12px #ffffffa0)}
+html body #stage #main .rx-room .rx-hero{position:relative;height:96%;max-width:80%;object-fit:contain;object-position:50% 100%;margin-bottom:3%;filter:drop-shadow(0 6px 10px #3a5a9050)}
+html body #stage #main .rx-room .rx-hide{position:absolute;left:3%;top:4%;display:flex;align-items:center;gap:.35em;font:700 min(3cqw,2cqh) Arial;color:#3a4a6a;background:#ffffffc8;border:1px solid #d8e2f2;border-radius:99px;padding:.15em .55em .15em .4em;z-index:3}
+html body #stage #main .rx-room .rx-hide input{width:1.1em;height:1.1em;accent-color:#d8a640;margin:0}
+html body #stage #main .rx-room .rx-card img{border-radius:50%}
+html body #stage #main .rx-room .wg-stats.rx-many li{padding-top:.18em;padding-bottom:.18em}
+html body #stage #main .rx-room .wg-panel.sd-mp{display:grid;grid-template-columns:auto 1fr;column-gap:min(1.4cqw,1cqh);align-items:start}
+html body #stage #main .rx-room .sd-mp .wg-rar{flex-direction:column;gap:4px}
+html body #stage #main .rx-room .sd-mp .wg-rar button{border-radius:10px!important;border-bottom:1px solid #c8d8ee!important;padding:.35em 1.1em;min-height:0}
+html body #stage #main .rx-room .sd-mp .wg-row2{grid-column:1/-1}
+html body #stage #main .rx-room .sd-go{position:static!important;display:block;margin:.25em auto 0;padding:.3em .8em;border-radius:99px;border:1.5px solid #d8a640!important;background:linear-gradient(180deg,#fff7df,#ffe2a6)!important;color:#6a4310!important;font:700 clamp(10px,2.3cqw,13px)/1.1 Arial,sans-serif;box-shadow:none!important}
+html body #stage #main .rx-room .sd-go::before{display:none!important}
+@media (max-height:780px){html body #stage #main .rx-room .wg-stats:is(.sd-many,.rx-many){display:grid;grid-template-columns:1fr 1fr;column-gap:4px}
+ html body #stage #main .rx-room .wg-stats:is(.sd-many,.rx-many) li{font-size:min(2.6cqw,1.8cqh);gap:.3em;padding:.25em .45em}}
+/* the shown radiance under the hero's feet on the home screen */
+#stage .city-hero>img.rx-home{position:absolute;left:50%;bottom:-4%;top:auto;width:96%;height:auto;max-height:none;transform:translateX(-50%) scaleY(.34);transform-origin:50% 100%;z-index:-1;opacity:.92;pointer-events:none}
+@media (prefers-reduced-motion:reduce){html body #stage #main .rx-room .rx-ring,#stage .city-hero>img.rx-home{animation:none}}
+/* seven rooms in the switch */
+html body #stage #main .wg-rooms button{font-size:min(2.4cqw,1.7cqh)!important;padding-left:.2em!important;padding-right:.2em!important}
