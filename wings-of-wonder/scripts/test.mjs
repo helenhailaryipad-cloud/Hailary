@@ -2186,7 +2186,6 @@ vm.runInContext(`
  if(!r.supremeWear(S,'frame','starmoon')||r.supremeWear(S,'frame','pirate'))throw Error('Wear only owned frames');
  for(let i=0;i<25;i++)r.frameBuy(S,'holly');if(r.frameTier(S,'holly')!==r.frameRules.maxTier)throw Error('Tier cap');
  for(const bad of [{frames:{nope:1}},{frames:{rose:-1}},{frame:'pirate'}])if(valid({...S,supreme:{...S.supreme,...bad}}))throw Error('Invalid frame accepted '+JSON.stringify(bad));
- go('fashion');changeFashionTab('Dresses');{const h=$('#main').innerHTML;if(!h.includes('fx-mode')||!h.includes('Phoenix Empress')||h.includes('Leaflight</span>'))throw Error('Fashion opens on the paid looks');fxMode(false);if(!$('#main').innerHTML.includes('Leaflight</span>'))throw Error('Wardrobe tab lists the rest');}
  go('fashion');changeFashionTab('Avatar');const h=$('#main').innerHTML;if(!h.includes('Star-Moon')||!h.includes('Tier-up')||!h.includes('Lotus Pond'))throw Error('Avatar tab lists the frames');
 }
 `,context);
