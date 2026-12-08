@@ -3293,7 +3293,7 @@ User (Treasure Hunt): "making every move yourself you get tired of waiting: add 
 Treasure Hunt: a Skip toggle in the bottom bar (`thSkip`, localStorage `wow-th-skip`; `thWait` returns at once, no dice spin, the token goes straight to the
 last tile; tapping it mid-walk finishes the walk). Totem War: `warSkip()` plays the fight's remaining steps at once and shows the result (button beside x2).
 Star Duel fight window: Skip (`window.duelSkipNow`). Already had Skip: Summon, Star Rites results, Boss Roulette, Lucky Roulette, Resource Realms runs, Pet Siege,
-Challenge, Storm Brawl, Shadow Hunt, Guild War, Ally Help, Cloud Hunt, Titans Tomb. Dungeons stay unskippable.
+Challenge, Storm Brawl, Shadow Hunt, Guild War, Ally Help, Cloud Hunt, Titans Tomb. Dungeons stay unskippable. Cloud War fights get NO Skip (user 2026-12-08: "I said no skip in Cloud War"; Skip only where it works like the gacha / summon results).
 
 ## Ancient Titans (2026-12-02, built by a helper agent)
 The drawer item "OldGods" (no screen before) is "Titans": screen `titans` (`src/titans.js`: rules `Titans`, UI below `TITANS_UI`,
