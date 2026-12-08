@@ -1377,6 +1377,7 @@ function petRebirthGo(){
 }
 function cityPet(){
  petArtVars();
+ const stripBefore=document.querySelector('.spirit-room.den .den-strip'),stripX=stripBefore?stripBefore.scrollLeft:0,stripPage=document.querySelector('.spirit-room.den')?.dataset?.page;
  const rules=WonderGear,team=rules.petTeam(S),pets=petOrder(ITEMS.filter(p=>p.type==='dragon'));
  if(!petFocus||petPage==='Formation'&&!team.slice(0,3).includes(petFocus))petFocus=S.dragon;
  if(petPage==='Badge'&&emblemFilter!=='All'&&item(petFocus).rarity!==emblemFilter)petFocus=pets.find(p=>p.rarity===emblemFilter)?.id||S.dragon;
@@ -1511,6 +1512,7 @@ function cityPet(){
  }
  const side=petPage==='Synthesize'||petPage==='Summon'||petPage==='Evolve',inner=petPage==='Talent'||petPage==='TalentShop';   // side rooms of the Gallery and of Formation
  $('#main').innerHTML='<section class="spirit-room den" data-page="'+petPage+'"><div class="den-top"><strong class="den-ribbon">'+(petPage==='TalentShop'?'Talent Shop':petPage)+'</strong>'+top+'</div><div class="den-body">'+body+'</div><div class="spirit-nav"><button data-back aria-label="'+(petPage==='TalentShop'?'Back to Talents':inner?'Back to Formation':side?'Back to Gallery':petBack==='wonders'?'Back to Wonders':'Back to city')+'" onclick="'+(petPage==='TalentShop'?'petTab(\'Talent\')':inner?'petTab(\'Formation\')':side?'petTab(\'Gallery\')':'petLeave()')+'">‹</button>'+petPages.map((page,i)=>'<button aria-pressed="'+(page===petPage||side&&page==='Gallery'||inner&&page==='Formation')+'" onclick="petTab(\''+page+'\')">'+artImage(['hud-pet','hud-bag','hud-companion','hud-forge'][i],'')+page+'</button>').join('')+'</div></section>';
+ {const st=document.querySelector('.spirit-room.den .den-strip');if(st&&stripX&&stripPage===petPage)st.scrollLeft=stripX}
 }
 
 let companionKey='elf',companionKeyNext='',companionMode='Upgrade',companionPick={};
