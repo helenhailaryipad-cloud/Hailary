@@ -56,6 +56,7 @@ vm.runInContext(fs.readFileSync('src/petaura.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/radiance.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/ascent.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/starform.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/lumenvine.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/starmask.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/rankrush.js','utf8'),context);vm.runInContext(fs.readFileSync('src/hunthall.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/relics.js','utf8'),context);
@@ -949,6 +950,21 @@ vm.runInContext(`{
  starPotion('frmDawn');$('#modal').close();starCrystal('frmVein');$('#modal').close();starSkill(0);$('#modal').close();g.bagAdd(S,'frmVein',1);bagOpen('i:frmVein');if(!$('#modalBody').innerHTML.includes('starRoomOpen'))throw Error('Bag card opens the room');
 }`,context);
 console.log('PASS: Starform room: one level, draughts, crystals with limits, Starform Bonus %, skills, Genesis Spire.');
+vm.runInContext(`{
+ const L=Lumenvine,g=WonderGear,M=MatDun;S=defaults();
+ if(Object.keys(L.bonus(S)).length||L.level(S)!==0||!valid(S)||S.lvine!==undefined)throw Error('Fresh save: no Lumenvine data, valid');
+ if(!M.list.some(d=>d.id==='lumenvine'&&d.mat==='vnDew'))throw Error('Blossom Grove dungeon');
+ g.bagAdd(S,'vnDew',60);const r0=L.improve(S,false);if(!r0.lv||L.level(S)<1||r0.n!==1||g.bagCount(S,'vnDew')!==60-r0.n)throw Error('Improve: smallest nectars until the level rises');
+ g.bagAdd(S,'vnSun',1);L.drink(S,'vnSun');if(L.data(S).pts<0||!valid(S))throw Error('Nectar adds Growth Points, save valid');
+ S.lvine.lv=240;if(L.skillLv(240,L.skills[1])!==1||L.skillLv(239,L.skills[1])!==0)throw Error('Fixed passives open at Lv. 120 / 240 / ...');
+ if(L.stage(0)!=='Seedling'||L.stage(250)!=='Budding Vine'||L.stage(900)!=='Everbloom')throw Error('Stage names');
+ g.bagAdd(S,'vnLight',3);L.useCrystal(S,'vnLight',3);if(L.pct(S)!==6)throw Error('Lumenvine Bonus +2% per Light Blossom');
+ const b=L.bonus(S);if(!(b.attack>0)||!(b.penetration>0)||!(b.defense>0))throw Error('Stats through bonus');
+ S.lvine.f.vnThorn=9999;if(valid(S))throw Error('Over the limit is invalid');S.lvine.f.vnThorn=1;
+ vineRoomOpen('home');if(!$('#main').innerHTML.includes('vn-room')||!$('#main').innerHTML.includes('Auto Enhance'))throw Error('Lumenvine room opens');
+ vinePotion('vnDew');$('#modal').close();vineCrystal('vnThorn');$('#modal').close();vineSkill(0);$('#modal').close();g.bagAdd(S,'vnThorn',1);bagOpen('i:vnThorn');if(!$('#modalBody').innerHTML.includes('vineRoomOpen'))throw Error('Bag card opens the room');
+}`,context);
+console.log('PASS: Lumenvine room: own system in the Parasite slot (level, nectars, blossoms, passives, Blossom Grove).');
 vm.runInContext(`{
  const K=Starmask,g=WonderGear,M=MatDun;S=defaults();
  if(Object.keys(K.bonus(S)).length||!valid(S)||S.starmask!==undefined)throw Error('Fresh save: no Starmask data, valid');
