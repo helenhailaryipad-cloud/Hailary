@@ -3544,8 +3544,8 @@ art and numbers. Placeholders.
 ## Level road (2026-12-07, plan step 2)
 User: "do it as you see fit, per the plan". Systems open one after another by hero level and rank. `src/unlocks.js` (rules
 `Unlocks`, UI below `UNLOCKS_UI`, CSS "Level road" `.ul-*`), loaded after advance.js. Table `Unlocks.list` {id, name, lv, rank?,
-screens[], key(s), text}: Fishing 8, Sky Garden 10, Guild 12 (cityGuild / guildQuests / gathering), Companions 15, Sky Contest 25,
-Resource Realms 30, Gear Hunt 30, Cloud War 35, Ranking Rush 40, Relics 45, Ancient Titans 50, Wings room 50, Pet Aura 58,
+screens[], key(s), text}: Fishing 8, Sky Garden 10, Guild 100 (user 2026-12-08; cityGuild / guildQuests / gathering), Companions 15, Sky Contest 25,
+Resource Realms 30, Gear Hunt 30, Cloud War 35, Ranking Rush 40, Relics 45, Ancient Titans 800 (user 2026-12-08; was 50 / 200), Wings room 50, Pet Aura 58,
 Radiance 62, Soulforge 65, Hallowed Bow 70, Aegis 75, Spirit Dragon 80 (= their material dungeons), Star Talents R6, Mind R16 +
 Lv. 900. Placeholders. Dungeons, shops, events and everything else stay open.
 - `go(id)` on a locked screen opens the lock card `unlockCard` ("Opens at Lv. N" / "Opens at R6 (Lv. 400)", what it is, Advance /
@@ -3559,7 +3559,7 @@ Lv. 900. Placeholders. Dungeons, shops, events and everything else stay open.
   ones are marked seen. Screens create some keys just by being visited, so the snapshot must come first. Optional save
   `S.unl {old[], seen[]}` (`Unlocks.valid`). Tests set `window.WOW_NO_GATE` (the Level road block turns it off).
 - One system every 100 levels (same day, user agreed; "first levels fast, then slower, that is progression"): early ones stay
-  dense (Fishing 8 ... Relics 45), then Wings room 100, Ancient Titans 200, Pet Aura 300, Star Talents R6 (400), Soulforge 500,
+  dense (Fishing 8 ... Relics 45), then Wings room 100, Guild 100, Pet Aura 300 (Ancient Titans moved to 800), Star Talents R6 (400), Soulforge 500,
   Radiance 600, Hallowed Bow 700, Aegis 800, Mind R16 (900), Spirit Dragon 1000, then the Ascent rooms 1100-1500 (see Ascent rooms). Their
   Material Dungeons open with them (`MatDun.list` open = [L, L+50, L+100, L+150]); Titan summon slots 2 / 3 at Lv. 300 / 500.
 

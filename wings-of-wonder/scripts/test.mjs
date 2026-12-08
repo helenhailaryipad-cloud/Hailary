@@ -2578,7 +2578,7 @@ S=s;showAdvance();if(!$('#main').innerHTML.includes('av-track'))throw Error('roo
 vm.runInContext(`{window.WOW_NO_GATE=false;const U=Unlocks,f={...defaults(),xp:0};delete f.unl;if(!U.why(f,'garden').includes('Lv. 10')||U.why(f,'home')||U.why(f,'dungeons'))throw Error('fresh save gated');
 U.st(f);if(f.unl.old.length||f.unl.seen.length)throw Error('fresh grandfathers nothing');
 const o={...defaults(),xp:0,garden:{},relics:{own:{}}};delete o.unl;U.st(o);if(U.why(o,'garden')||U.why(o,'relics')||!U.why(o,'titans'))throw Error('used systems stay open');
-f.xp=WonderProgress.xpAt(13);if(U.why(f,'garden')||U.why(f,'cityGuild')!==''||!U.why(f,'cityCompanion'))throw Error('opens by level');const nw=U.fresh(f).map(u=>u.id).join();if(nw!=='fishing,garden,guild')throw Error('fresh list '+nw);
+f.xp=WonderProgress.xpAt(13);if(U.why(f,'garden')||!U.why(f,'cityGuild')||!U.why(f,'cityCompanion'))throw Error('opens by level');const nw=U.fresh(f).map(u=>u.id).join();if(nw!=='fishing,garden')throw Error('fresh list '+nw);
 f.xp=WonderProgress.xpAt(501);if(!U.why(f,'citySkill').includes('R6 (Lv. 400)'))throw Error('rank gate');f.advance={r:6};if(U.why(f,'citySkill'))throw Error('R6 opens talents');
 if(!U.valid(f.unl)||U.valid({old:['nope'],seen:[]})||!valid({...defaults(),unl:{old:[],seen:['garden']}})||valid({...defaults(),unl:{old:1}}))throw Error('unl validation');
 S=f;f.xp=0;go('garden');if(!$('#modalBody').innerHTML.includes('Opens at Lv. 10'))throw Error('lock card');unlockRoad();if(!$('#modalBody').innerHTML.includes('Level road'))throw Error('road');
