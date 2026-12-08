@@ -44,7 +44,7 @@ const Realms = {
       reward: f => ({ gold: 400 + 100 * f, shard: 2 + Math.floor(f / 4), items: { petTreat: 2 + Math.floor(f / 5), badgeOre: 1 } }) },
     { id: 'totem', name: 'Wildtotem Ruins', gives: 'Companion gear', gear: true, lv: 250, free: 5, prefix: 'Totem', each: true,
       reward: f => ({ gold: 400 + 100 * f, items: { compDust: 2 + Math.floor(f / 4), compGearStone: 1 } }) },
-    { id: 'element', name: 'Elemental Shoals', gives: 'Element sigils', gear: true, lv: 400, free: 5, prefix: 'Tidal', each: true,
+    { id: 'element', name: 'Elemental Shoals', gives: 'Element sigils', gear: true, lv: 625, free: 5, prefix: 'Tidal', each: true,
       reward: f => { const g = Math.min(8, 1 + Math.floor(f / 5)); return { gold: 400 + 100 * f, items: { ['gemW' + g]: 1, ['gemG' + g]: 1 } }; } },
     { id: 'mirage', name: 'Mirage Gallery', gives: 'Relic dust', gear: true, lv: 500, free: 5, prefix: 'Mirage', each: true,
       reward: f => ({ gold: 400 + 100 * f, items: { relicDust: 3 + Math.floor(f / 4) } }) },

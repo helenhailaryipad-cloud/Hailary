@@ -2593,7 +2593,7 @@ const b=R.board(R.state(defaults(),t0),t0+5*864e5);if(b.length!==41||!b.some(x=>
 const g=defaults();g.xp=P.xpAt(40);S=g;screen='levelRace';showLevelRace();if(!$('#main').innerHTML.includes('Skyward Sprint')||!$('#main').innerHTML.includes('lr-claim'))throw Error('room');lrClaim(0);lrRanking();if(!$('#modalBody').innerHTML.includes('lr-rk you'))throw Error('ranking');lrRewards();lrRules();
 if(!cityIcon(['race','Sky Sprint','levelRace'],'left-').includes('Sky Sprint')||cityIcon(['race','Sky Sprint','levelRace'],'left-',old)===undefined)throw Error('promo')}`,context);console.log('PASS Skyward Sprint: race to Lv. 300, milestones once, finish first ranks No.1, rank reward once, no race past Lv. 300');
 vm.runInContext(`{const R=Realms,P=WonderProgress,t0=Date.UTC(2027,0,5,10),g=defaults();window.WOW_NO_GATE=false;g.xp=P.xpAt(120);
-if(!R.hallOpen(g,'solo')||!R.hallOpen(g,'deep')||R.hallOpen(g,'maze')||R.halls().map(r=>r.lv).join()!=='50,100,150,200,250,300,400,500,600,900,1000')throw Error('halls open by level');
+if(!R.hallOpen(g,'solo')||!R.hallOpen(g,'deep')||R.hallOpen(g,'maze')||R.halls().map(r=>r.lv).join()!=='50,100,150,200,250,300,500,600,625,900,1000')throw Error('halls open by level');
 if(!R.open(g,'deep',3)||R.open(g,'deep',4)||R.open(g,'maze',1))throw Error('tiers open by level');
 const n0=WonderGear.state(g).items.length,out=R.run(g,'deep',3,0,1,1,t0);if(!out||!out.win||out.kills.length!==2||out.strong.length!==2)throw Error('level decides the deep bosses');
 const got=WonderGear.state(g).items.slice(n0);if(got.length!==4||!got.every(x=>/^(necklace|amulet)-t3$/.test(x.template)))throw Error('necklace / amulet of the tier');

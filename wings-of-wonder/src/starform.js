@@ -113,7 +113,7 @@ const StarForm = {
 if (typeof module !== 'undefined') module.exports = StarForm;
 // bag items and the Material Dungeon (the files they live in load before this one)
 if (typeof WonderGear !== 'undefined') for (const it of Object.values(StarForm.items)) if (!WonderGear.bagItemById[it.id]) { const x = { ...it, mat: true, art: true, frm: true }; WonderGear.bagItems.push(x); WonderGear.bagItemById[it.id] = x; }
-if (typeof MatDun !== 'undefined' && !MatDun.list.some(d => d.id === 'starform')) MatDun.list.push({ id: 'starform', mat: 'frmDawn', name: 'Genesis Spire', short: 'Genesis Spire', what: 'Starform', open: [150, 200, 250, 300], mats: [4, 7, 11, 16], art: 'starform-bg', btn: ['Starform', "starRoomOpen('cityGameplay')"] });
+if (typeof MatDun !== 'undefined' && !MatDun.list.some(d => d.id === 'starform')) MatDun.list.push({ id: 'starform', mat: 'frmDawn', name: 'Genesis Spire', short: 'Genesis Spire', what: 'Starform', open: [800, 850, 900, 950], mats: [4, 7, 11, 16], art: 'starform-bg', btn: ['Starform', "starRoomOpen('cityGameplay')"] });
 
 
 // ---------------------------------------------------------------------------------------------------- STARFORM_UI

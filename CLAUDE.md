@@ -3571,6 +3571,12 @@ Lv. 900. Placeholders. Dungeons, shops, events and everything else stay open.
   Radiance 600, Hallowed Bow 700, Aegis 800, Mind R16 (900), Spirit Dragon 1000, then the Ascent rooms 1100-1500 (see Ascent rooms). Their
   Material Dungeons open with them (`MatDun.list` open = [L, L+50, L+100, L+150]); Titan summon slots 2 / 3 at Lv. 300 / 500.
 
+Reference Function Preview (2026-12-08, 8 user photos: "many systems, roughly opened at these levels"; ranks match our `levels` = 150 + 50 (r-1), R14 = Lv. 800):
+Ancient Titans = its OldGods Lv. 650 + R11 (was 800), Starform and Starmask = its Diviniform / Divine Mask Lv. 800 + R14 (were 150 / 250; their Material
+Dungeons open 800 / 850 / 900 / 950), Elemental Shoals hall Lv. 625 (its Element; was 400). Mind Lv. 900 + R16 and Star Talents Lv. 400 + R6 already matched.
+Not mapped (no counterpart or kept): Pet Gear / Pet Badge / Reinforce / Ritual / Exalt Gear, Destiny Chess, Exocore, Fane, Soulbound, Exosoul, Equipment Deify,
+Crystech, Parasite, Law, Divine Spirit, HolyPlate, Tarot Spread, Ancient Will, Hidden Weapon, Artifact Codex, Magicarpet, Magic Relic.
+
 ## Level curve (2026-12-07)
 `progression-data.js`: level L -> L+1 costs `need(L)` = 40 + 1.681 L + 0.006926 L² XP (curve 3; user: "at first there was a level push
 to about 300, even a competition who gets there first"): totals Lv.100 ~14.6k, Lv.300 ~149k, Lv.900 ~2.4M, Lv.1500 ~9.7M, about 1 day /

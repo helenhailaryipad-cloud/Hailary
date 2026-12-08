@@ -212,7 +212,7 @@ for (const g of Starmask.grades) {
 for (const g of Starmask.grades) { const id = Starmask.cultItem(g.id); Starmask.items[id] = { id, name: g.name + ' Testament', kind: 'Starmask Cultivation Material', rarity: g.rar, text: 'Used to raise the Cultivation level of the ' + g.name + ' masks (Cultivation button).' }; }
 Starmask.items.mkFlip = { id: 'mkFlip', name: 'Duality Crystal', kind: 'Starmask Reversal Material', rarity: 'r', text: 'Used to reverse the Dark and Light of the Cultivation slots (Reversion button).' };
 if (typeof WonderGear !== 'undefined') for (const it of Object.values(Starmask.items)) if (!WonderGear.bagItemById[it.id]) { const x = { ...it, mat: true, art: true, msk: true }; WonderGear.bagItems.push(x); WonderGear.bagItemById[it.id] = x; }
-if (typeof MatDun !== 'undefined' && !MatDun.list.some(d => d.id === 'starmask')) MatDun.list.push({ id: 'starmask', mat: 'mkStone1', name: 'Masquerade Hall', short: 'Masquerade Hall', what: 'Starmask', open: [250, 300, 350, 400], mats: [4, 7, 11, 16], art: 'starform-bg', btn: ['Starmask', "starmaskOpen('cityGameplay')"] });
+if (typeof MatDun !== 'undefined' && !MatDun.list.some(d => d.id === 'starmask')) MatDun.list.push({ id: 'starmask', mat: 'mkStone1', name: 'Masquerade Hall', short: 'Masquerade Hall', what: 'Starmask', open: [800, 850, 900, 950], mats: [4, 7, 11, 16], art: 'starform-bg', btn: ['Starmask', "starmaskOpen('cityGameplay')"] });
 
 
 // ---------------------------------------------------------------------------------------------------- STARMASK_UI
