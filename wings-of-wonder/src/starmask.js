@@ -10,6 +10,8 @@
 //   stand at x1 / 1.1 / 1.2 / 1.3 of its base like the photos; masks 1 and 3 give HP / DEF / ELEM. ATK / ELEM. DEF, masks 2 and 4 ATK / ARP /
 //   ELEM. ATK / ELEM. DEF. Second photo set (Immortal grade: Conquest / Royal / Thunder / Dominance): activation x1.6 of Heroic (Conquest HP +67,200),
 //   a mask not activated yet shows the Lv.0 page with the mask item 0/1 and Activate, need at Lv.0 3,211 / 3,467 / 3,722 (+8.7% a mask).
+//   Third photo set (Epoch grade: Ancient Dragon / Beast King / Saint / Demon Slayer): activation x2.56 (= 1.6 squared; Ancient Dragon HP +107,520 DEF +2,304 ELEM
+//   +3,850, Saint HP +129,024, Beast King ATK +5,913, Demon Slayer ATK +6,988), need at Lv.0 4,772 for the first mask. Supreme = 1.6 cubed (guess).
 // - A mask item activates a mask (T0); each further copy is a tier: T -> T+1 needs T + 1 copies and adds the activation stats once more (photo: T2
 //   = 3 x the activation). Level stats: act x (0.00511 L + 0.00005 L (L + 1)) (fits the photos' Lv.60 / 70 / 92 / 99 totals and gains); cap 100 + 50 T.
 // - Soul stones (one kind a grade, 50 points each) level the mask: `need(L)` = (1000 + 20 L) x grade need x mask step.
@@ -21,8 +23,8 @@ const Starmask = {
   grades: [
     { id: 1, name: 'Valiant', mul: 1, base: 1750, slope: 10.5, pts: 50, stone: 'mkStone1', rar: 'p', open: 250, copy: [.04, .05, .06, .08], names: ['Dusk Warden Mask', 'Amberwing Mask', 'Cinderfang Mask', 'Blossomclaw Mask'] },
     { id: 2, name: 'Sage', mul: 1.6, base: 2955, slope: 15, pts: 150, stone: 'mkStone2', rar: 'o', open: 300, copy: [0, .03, .04, .05], names: ['Tideglass Mask', 'Goldleaf Mask', 'Nightsea Mask', 'Jadeveil Mask'] },
-    { id: 3, name: 'Eon', mul: 2.5, base: 4600, slope: 22, pts: 450, stone: 'mkStone3', rar: 'r', open: 350, copy: [0, 0, .02, .03], names: ['Aurora Mask', 'Eclipse Mask', 'Solstice Mask', 'Zenith Mask'] },
-    { id: 4, name: 'Sovereign', mul: 4, base: 7000, slope: 33, pts: 1350, stone: 'mkStone4', rar: 'r', open: 400, copy: [0, 0, 0, .012], names: ['Celestial Mask', 'Crimson Crown Mask', 'Abyssal Crown Mask', 'Prismatic Crown Mask'] }],
+    { id: 3, name: 'Eon', mul: 2.56, base: 4772, slope: 24, pts: 450, stone: 'mkStone3', rar: 'r', open: 350, copy: [0, 0, .02, .03], names: ['Aurora Mask', 'Eclipse Mask', 'Solstice Mask', 'Zenith Mask'] },
+    { id: 4, name: 'Sovereign', mul: 4.096, base: 7700, slope: 39, pts: 1350, stone: 'mkStone4', rar: 'r', open: 400, copy: [0, 0, 0, .012], names: ['Celestial Mask', 'Crimson Crown Mask', 'Abyssal Crown Mask', 'Prismatic Crown Mask'] }],
   step: [1, 1.1, 1.2, 1.3],
   kinds: [{ health: 10500, defense: 225, elementalAttack: 375, elementalDefense: 375 }, { attack: 525, penetration: 225, elementalAttack: 375, elementalDefense: 375 }],
   grade(g) { return this.grades[g - 1]; },
