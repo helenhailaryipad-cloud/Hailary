@@ -7,7 +7,7 @@ const Unlocks = {
   list: [
     { id: 'fishing', name: 'Fishing', lv: 8, screens: ['fishing'], key: s => !!s.fishTackle, text: 'Twice a day the lake opens: catch fish for the Daily Cup.' },
     { id: 'garden', name: 'Sky Garden', lv: 10, screens: ['garden'], key: s => !!s.garden, text: 'Grow crops, keep animals, cook dishes that raise your stats.' },
-    { id: 'guild', name: 'Guild', lv: 12, screens: ['cityGuild', 'guildQuests', 'gathering'], key: s => !!s.guild, text: 'Join a guild: Academy stats, Guild Beast, quests, war and the evening Gathering.' },
+    { id: 'guild', name: 'Guild', lv: 100, screens: ['cityGuild', 'guildQuests', 'gathering'], key: s => !!s.guild, text: 'Join a guild: Academy stats, Guild Beast, quests, war and the evening Gathering.' },
     { id: 'companion', name: 'Companions', lv: 15, screens: ['cityCompanion'], key: s => !!s.compup, text: 'Elf, Mount, Cloak, Back, Footprint and Tail: levels, tiers, looks and gear.' },
     { id: 'contest', name: 'Sky Contest', lv: 25, screens: ['cityContest'], key: s => !!(s.contest || s.duel || s.brawl || s.hunt), text: 'Totem War, Star Duel, Storm Brawl and Shadow Hunt: medals for the Contest Shop.' },
     { id: 'realms', name: 'Resource Realms', lv: 30, screens: ['realms'], key: s => !!s.realms, text: 'Eight boss realms, each paying one resource.' },
@@ -27,7 +27,7 @@ const Unlocks = {
     { id: 'hall-mirage', name: 'Mirage Gallery', lv: 500, screens: [], act: "rlPick('mirage');realmFrom='dungeons';go('realms')", key: () => false, text: 'Gear hall: Relic Dust for the Relics.' },
     { id: 'hall-isle', name: 'Wildheart Isle', lv: 600, screens: [], act: "rlPick('isle');realmFrom='dungeons';go('realms')", key: () => false, text: 'Gear hall: Spirit Embers for Pet Evolution.' },
     { id: 'hall-wyrm', name: 'Wyrmsoul Ruins', lv: 1000, screens: [], act: "rlPick('wyrm');realmFrom='dungeons';go('realms')", key: () => false, text: 'Gear hall: Dragon Ascension Stones and crystals for the Spirit Dragon.' },
-    { id: 'titans', name: 'Ancient Titans', lv: 200, screens: ['titans'], key: s => !!s.titans, text: 'Rune stones on stone tablets awaken titans who fight beside you.' },
+    { id: 'titans', name: 'Ancient Titans', lv: 800, screens: ['titans'], key: s => !!s.titans, text: 'Rune stones on stone tablets awaken titans who fight beside you.' },
     { id: 'wings', name: 'Wings room', lv: 100, screens: ['wingRoom'], key: s => !!s.wingroom, text: 'One wings level for all wings, feathers, skills and morphing.' },
     { id: 'aura', name: 'Pet Aura', lv: 300, screens: ['auraRoom'], key: s => !!s.paura, text: 'A glowing circle under your pets with its own stats.' },
     { id: 'crown', name: 'Starcrown', lv: 1100, screens: ['crownRoom'], key: s => !!s.scrown, text: 'A crown floats over your hero: one level, crown gems, skills and morphing.' },
