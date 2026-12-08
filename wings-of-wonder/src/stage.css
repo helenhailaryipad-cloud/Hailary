@@ -18493,3 +18493,37 @@ html body #stage #main .fm-room .wg-up{gap:min(1.4cqw,1cqh)}
 html body #stage #main .fm-room .fm-imp{background:linear-gradient(#eaf3ff,#cfe2fb)!important;border-color:#8fb0de!important;color:#2a4a7a!important}
 html body #stage #main .fm-room .wg-fe small{white-space:nowrap}
 html body #stage #main .fm-room .wg-bar s{background:linear-gradient(90deg,#7ad87a,#4fc46a)}
+
+/* Starmask room (2026-12-08): the chosen fox-spirit mask floats over the Starform night sky; grade tabs, four mask cards, light panel */
+html body #stage #main .sm-room .sm-stage .sm-title{position:absolute;left:0;right:0;top:3.5%;z-index:3;margin:0;display:flex;flex-direction:column;align-items:center;gap:.1em;font:800 min(3.4cqw,2.3cqh) Arial;color:#ffe9b0;text-shadow:0 1px 3px #0a1c4a,0 0 8px #0a1c4a}
+html body #stage #main .sm-room .sm-stage .sm-title span{font-size:.8em;color:#bfe0ff}
+html body #stage #main .sm-room .sm-stage .sm-title b{font-size:1.25em;color:#fff2c4}
+html body #stage #main .sm-room .sm-stage .wg-cp{top:auto;bottom:2.5%}
+html body #stage #main .sm-room .sm-show{align-items:center;padding-top:9%}
+html body #stage #main .sm-room .sm-img{display:block;aspect-ratio:1;background-repeat:no-repeat;background-size:400% 100%;background-position:0 0}
+html body #stage #main .sm-room .sm-big{position:relative;width:min(74cqw,70cqh);margin-bottom:9%;filter:drop-shadow(0 0 12px #4aa8ff88);animation:sm-float 5.4s ease-in-out infinite}
+@keyframes sm-float{50%{translate:0 -2.2%}}
+html body #stage #main .sm-room .sm-big.w{scale:1.6}
+@media (prefers-reduced-motion:reduce){html body #stage #main .sm-room .sm-big{animation:none}}
+html body #stage #main .sm-room .sm-panel{gap:min(1cqw,.7cqh)}
+html body #stage #main .sm-room .sm-tabs{display:flex;gap:min(1.2cqw,.8cqh)}
+html body #stage #main .sm-room .sm-tabs button{position:relative;flex:1;min-height:0;height:min(6.2cqw,4.3cqh);padding:0 .2em;border-radius:99px;border:1px solid #d8c8a0;background:#fffaf0;color:#7a5a2a;font:800 min(3cqw,2cqh) Arial}
+html body #stage #main .sm-room .sm-tabs button.on{background:linear-gradient(#e8f2ff,#cfe2fb);border-color:#8fb0de;color:#2a4a7a}
+html body #stage #main .sm-room .sm-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:min(1.4cqw,1cqh)}
+html body #stage #main .sm-room .sm-card{position:relative;min-height:0;padding:.15em;border-radius:12px;border:2px solid #cdbfe8;background:linear-gradient(#f4efff,#e4dcfa)}
+html body #stage #main .sm-room .sm-card.on{border-color:#e6b53a;background:linear-gradient(#fff6d0,#f7e2a0)}
+html body #stage #main .sm-room .sm-card .sm-img{width:min(11cqw,7.4cqh);height:min(11cqw,7.4cqh);margin:0 auto}
+html body #stage #main .sm-room .sm-card small{position:absolute;left:4px;bottom:2px;font:800 min(2.6cqw,1.7cqh) Arial;color:#4a3a8a;text-shadow:0 0 2px #fff}
+html body #stage #main .sm-room .sm-modes{display:flex;gap:min(1.2cqw,.8cqh)}
+html body #stage #main .sm-room .sm-modes button{flex:1;min-height:0;height:min(5.8cqw,4cqh);padding:0 .2em;border-radius:99px;border:1px solid #d8c8a0;background:#fffaf0;color:#7a5a2a;font:800 min(2.9cqw,1.9cqh) Arial}
+html body #stage #main .sm-room .sm-modes button.on{background:linear-gradient(#e8f2ff,#cfe2fb);border-color:#8fb0de;color:#2a4a7a}
+html body #stage #main .sm-room .sm-modes button:disabled{opacity:.5}
+html body #stage #main .sm-room .sm-act{display:flex;gap:min(1.6cqw,1.1cqh);align-items:center}
+html body #stage #main .sm-room .sm-tile{position:relative;flex:none;min-height:0;width:min(12cqw,8cqh);height:min(12cqw,8cqh);padding:0;border-radius:10px;border:2px solid #b49ae8;background:linear-gradient(#fbf7ff,#ece2ff)}
+html body #stage #main .sm-room .sm-tile .bag-ico{width:100%;height:100%}
+html body #stage #main .sm-room .sm-tile b{position:absolute;right:3px;bottom:0;font:800 min(2.6cqw,1.7cqh) Arial;color:#fff;text-shadow:0 0 3px #3a2a6a,0 0 2px #3a2a6a}
+html body #stage #main .sm-room .sm-tile b.low{color:#ffb3b3}
+html body #stage #main .sm-room .sm-btns{flex:1;display:flex;flex-direction:column;gap:min(1cqw,.7cqh)}
+html body #stage #main .sm-room .fm-imp{background:linear-gradient(#eaf3ff,#cfe2fb)!important;border-color:#8fb0de!important;color:#2a4a7a!important}
+html body #stage #main .sm-room .sm-btns .wg-gold{min-height:0;padding:.3em 1em}
+html body #stage #main .sm-room .sm-stage{min-height:34%}

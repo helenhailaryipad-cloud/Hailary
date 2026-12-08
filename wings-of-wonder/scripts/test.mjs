@@ -56,6 +56,7 @@ vm.runInContext(fs.readFileSync('src/petaura.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/radiance.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/ascent.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/starform.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/starmask.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/rankrush.js','utf8'),context);vm.runInContext(fs.readFileSync('src/hunthall.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/relics.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/mind.js','utf8'),context);vm.runInContext(fs.readFileSync('src/advance.js','utf8'),context);vm.runInContext(fs.readFileSync('src/unlocks.js','utf8'),context);
@@ -948,6 +949,29 @@ vm.runInContext(`{
  starPotion('frmDawn');$('#modal').close();starCrystal('frmVein');$('#modal').close();starSkill(0);$('#modal').close();g.bagAdd(S,'frmVein',1);bagOpen('i:frmVein');if(!$('#modalBody').innerHTML.includes('starRoomOpen'))throw Error('Bag card opens the room');
 }`,context);
 console.log('PASS: Starform room: one level, draughts, crystals with limits, Starform Bonus %, skills, Genesis Spire.');
+vm.runInContext(`{
+ const K=Starmask,g=WonderGear,M=MatDun;S=defaults();
+ if(Object.keys(K.bonus(S)).length||!valid(S)||S.starmask!==undefined)throw Error('Fresh save: no Starmask data, valid');
+ if(K.all.length!==16||K.grades.length!==4)throw Error('16 masks, 4 grades');
+ for(const m of K.all)if(!g.bagItemById[m.id])throw Error('mask item '+m.id);
+ for(const gr of K.grades)if(!g.bagItemById[gr.stone])throw Error('stone '+gr.stone);
+ if(!M.list.some(d=>d.id==='starmask'&&d.mat==='mkStone1'))throw Error('Masquerade Hall dungeon');
+ const a=K.act(K.mask('mk11')),b=K.act(K.mask('mk12')),c=K.act(K.mask('mk14'));if(a.health!==10500||b.attack!==578||c.attack!==683||a.attack!==undefined)throw Error('Activation stats x1 / x1.1 / x1.3 of the base, HP type and ATK type');
+ g.bagAdd(S,'mk11',1);if(K.tierWhy(S,'mk11'))throw Error('One copy activates');if(!K.tierUp(S,'mk11')||K.tier(S,'mk11')!==0||g.bagCount(S,'mk11')!==0)throw Error('Activate takes the copy, T0');
+ if(K.copiesNeed(S,'mk11')!==1)throw Error('T0 -> T1 needs one copy');g.bagAdd(S,'mk11',3);if(K.tierUp(S,'mk11')!==true||K.copiesNeed(S,'mk11')!==2)throw Error('Tier-up T1');
+ K.state(S).m.mk11.t=2;if(!K.tierWhy(S,'mk11'))throw Error('T2 -> T3 needs three copies');
+ const h0=stats().health;if(!valid(S)||!(h0>0))throw Error('Save with Starmask is valid');
+ const e=K.entry(S,'mk11');e.l=70;e.p=0;const L=K.lvl(K.mask('mk11'),70),g1=K.lvl(K.mask('mk11'),71).health-L.health;if(Math.abs(L.health-25150*10500/42000*4/4)>9999||g1<100||g1>200)throw Error('Level stats and gain near the photo / 4 (HP gain '+g1+')');
+ g.bagAdd(S,'mkStone1',60);const r=K.enhance(S,'mk11',false);if(!r.lv||K.level(S,'mk11')!==71||g.bagCount(S,'mkStone1')!==60-r.n)throw Error('Enhance: stones until the level rises');
+ e.l=K.cap(e.t);e.p=0;if(!K.enhanceWhy(S,'mk11'))throw Error('Level cap blocks Enhance');e.l=K.cap(e.t)+1;if(valid(S))throw Error('Level over the cap is invalid');e.l=1;
+ if(K.hall.mk11[0].length!==4||K.hall.mkStone2[3]!==8)throw Error('hall');
+ starmaskOpen('home');if(!$('#main').innerHTML.includes('sm-room')||!$('#main').innerHTML.includes('Tier-up'))throw Error('Starmask room opens');
+ smkGradeGo(4);smkPick(2);smkModeGo('tier');smkBasic();$('#modal').close();smkItem('mkStone1');$('#modal').close();smkGradeGo(1);smkModeGo('up');
+ g.bagAdd(S,'mk13',1);bagOpen('i:mk13');if(!$('#modalBody').innerHTML.includes('starmaskOpen'))throw Error('Bag card opens the room');$('#modal').close();
+ if(!homePowers().some(([n])=>n==='Starmask'))throw Error('Power Up row Starmask');
+}`,context);
+console.log('PASS: Starmask room: 16 masks in four grades, activation by copies and tiers, level stats, soul stones, Masquerade Hall.');
+
 vm.runInContext(`{
  const F=AegisRoom,M=MatDun,g=WonderGear,t=Date.UTC(2026,11,6,12);S=defaults();
  if(Object.keys(F.bonus(S)).length||F.level(S)!==0||F.look(S)!=='oak'||!valid(S))throw Error('Fresh save: no Aegis data, basic look, valid');

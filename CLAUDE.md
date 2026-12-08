@@ -3091,6 +3091,26 @@ screen `starRoom`, Level road Lv. 150 (`Unlocks.list` id `starform`), Power Up r
   `starform-bg` (1024 x 1536 q93) by `scripts/build-starform-art.py`; chat preview: `starform-*` in `STORE`.
 - Not built: the reference's Parasite and Divine Mask tabs (no photos yet), "Basic stats provide 4000 Power".
 
+## Starmask room (2026-12-08)
+User sent 9 photos of the reference's "Divine Mask" page (no text): a floating mask on the night sky ("T0 Cultivator Mask"), power plate, Basic
+attributes / Cultivation Attributes / Cultivation round buttons, four grade tabs Heroic / Immort / Epoch / Supreme with four masks each (purple, orange,
+red, pink), Lv.70 423/2442 bar, four stats with the gain of the next level, a Soul Stone tile (82) + Enhance; the side tabs switch to Tier-up, which shows
+the ACTIVATION stats (Cultivator HP +42000 DEF +900 ELEM. ATK / DEF +1500; Wisdom ATK +2310 ARP +990 ELEM +1650; T2 = 3 x) and the mask item n/need (0/1 at
+T0, 0/3 at T2). `src/starmask.js` (rules `Starmask`, UI below `STARMASK_UI`, CSS "Starmask room" `.sm-*` on the Starform room's look), screen `starmask`,
+Level road Lv. 250 (`Unlocks.list` id `starmask`), Power Up row "Starmask", bag item cards, bottom bar Starform | Starmask | Mind. Own names, art and
+numbers (flat ~1/4: an early system). Placeholders. Cultivation Attributes and Cultivation have no photos and are NOT built.
+- 16 masks `Starmask.all` (ids `mk<grade><1-4>`): grades Valiant / Sage / Eon / Sovereign (stat x 1 / 2.2 / 4.8 / 10) of four fox-spirit masks each; the four
+  masks of a grade stand at x1 / 1.1 / 1.2 / 1.3 like the photos; masks 1 and 3 give HP / DEF / ELEM. ATK / ELEM. DEF, masks 2 and 4 ATK / ARP / ELEM. ATK / ELEM. DEF.
+- A mask item activates a mask (T0, Lv.1); each further copy is a tier (T -> T+1 needs T + 1 copies, `tierMax` 10) and adds the activation stats once more.
+  Level stats = act x (0.00511 L + 0.00005 L (L + 1)) (fits the photos' Lv.60 / 70 / 92 / 99 totals and gains), cap 100 + 50 T. Soul stones (`mkStone1..4`, one kind a
+  grade, 50 points each) fill the level bar, `need(m, L)` = (1000 + 20 L) x grade need x mask step. Enhance = stones until the level rises, Use all = everything.
+- Sources: Material Dungeon Masquerade Hall (`MatDun.list` id `starmask`, Lv. 250 / 300 / 350 / 400): Valiant stones are its `mat`, `Starmask.hall` adds the higher grades'
+  stones and mask copies per difficulty (`dungeonPay`). FIXED the same day: Genesis Spire (Starform) never paid its extra draughts / crystals because `MatDun.pay` / `drops`
+  did not call `StarForm.dungeonPay` / `hall` (now wired for both rooms; `drops` skips zero rows).
+- Optional save `S.starmask {m:{maskId:{t,l,p}}}` (`Starmask.valid`). Stats through `Starmask.bonus` in `stats()`.
+- Art (image model, transparent, 2 x 2 sheets): `art-source/starmask/{g1..g4,stones}.png` -> `starmask-g1..4` (4 x 1 cells of 768, `smkImg`), `forge-mk<g><i>` (mask item icons)
+  and `forge-mkStone1..4` by `scripts/build-starmask-art.py`; chat preview: STORE. The high grades (wings) are shown scaled 1.6x (`.sm-big.w`).
+
 ## Ranking Rush (2026-12-06)
 User photos of the reference's daily upgrade rush ("a 7-day calendar; every day players compete in an upgrade; materials are
 given and sold here"). `src/rankrush.js` (rules `RankRush`, UI below `RANKRUSH_UI`, CSS "Ranking Rush" `.rr-*`), screen

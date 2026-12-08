@@ -144,7 +144,7 @@ function showStarRoom() {
      <div class="fm-pots">${pots}</div>
      <div class="wg-up"><button class="wg-gold fm-imp" ${why ? 'disabled' : ''} onclick="starImprove(false)">${denPlain}Improve</button><button class="wg-gold" ${why ? 'disabled' : ''} onclick="starImprove(true)">${denPlain}Auto Enhance</button></div>
      ${why ? `<p class="wg-why">${why}</p>` : `<p class="wg-why ok">Draughts give ${StarForm.potions.map(p => p.pts).join(' / ')} Blessing Points</p>`}</div></div></div>`;
-  const bar = `<div class="wg-rooms fm-bar"><button class="on">${denPlain}Starform</button><button onclick="mindOpen('starRoom')">${denPlain}Mind</button></div>`;
+  const bar = `<div class="wg-rooms fm-bar"><button class="on">${denPlain}Starform</button><button onclick="starmaskOpen('starRoom')">${denPlain}Starmask</button><button onclick="mindOpen('starRoom')">${denPlain}Mind</button></div>`;
   $('#main').innerHTML = `<section class="wg-room sf-room fm-room">${top}${stage}${body}${bar}</section>`;
 }
 function starImprove(all) {
