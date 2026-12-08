@@ -18480,3 +18480,16 @@ html body #stage button.spirit-gold:not(:disabled),html body #modal button.spiri
 html body #stage button.trek-btn,html body #stage .vw-big,html body #stage .vw-go,html body #stage .vw-claim,html body #stage .vw-send-btn,
 html body #stage .cas-play,html body #stage .pairs-go,html body #stage .game-action-dock button,html body #stage .well-draw button{filter:saturate(.78) brightness(.97)}
 html body #stage button.spirit-gold:not(:disabled),html body #stage button.wr-btn,html body #stage button.trek-btn{box-shadow:0 2px 5px #6a5a3a26!important}
+
+/* Starform room (2026-12-08): the hero as a blue constellation silhouette on the night sky; panel as the Radiance room */
+html body #stage #main .fm-room .fm-stage{position:relative;background-color:#12306a;background-size:cover;background-position:50% 30%;overflow:hidden}
+html body #stage #main .fm-room .fm-stage .wg-cp{position:absolute;left:50%;top:2.5%;transform:translateX(-50%);z-index:3;color:#ffe9b0;text-shadow:0 1px 3px #0a1c4a,0 0 8px #0a1c4a}
+html body #stage #main .fm-room .fm-show{position:relative;flex:1 1 auto;min-height:0;width:80%;display:flex;align-items:flex-end;justify-content:center;container-type:size}
+html body #stage #main .fm-room .fm-halo{position:absolute;left:50%;bottom:6%;width:min(80cqw,70cqh);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,#4aa8ff55,#2a64d422 60%,transparent);pointer-events:none}
+html body #stage #main .fm-room .fm-hero{position:relative;height:90%;max-width:80%;object-fit:contain;object-position:50% 100%;margin-bottom:3%;filter:grayscale(1) contrast(1.35) brightness(.62) sepia(1) hue-rotate(182deg) saturate(9) drop-shadow(0 0 1.5px #d8f4ff) drop-shadow(0 0 10px #4aa8ff)}
+html body #stage #main .fm-room .fm-pots{display:flex;gap:min(1.2cqw,.9cqh)}
+html body #stage #main .fm-room .fm-pots .wg-ess{flex:1}
+html body #stage #main .fm-room .wg-up{gap:min(1.4cqw,1cqh)}
+html body #stage #main .fm-room .fm-imp{background:linear-gradient(#eaf3ff,#cfe2fb)!important;border-color:#8fb0de!important;color:#2a4a7a!important}
+html body #stage #main .fm-room .wg-fe small{white-space:nowrap}
+html body #stage #main .fm-room .wg-bar s{background:linear-gradient(90deg,#7ad87a,#4fc46a)}

@@ -3068,6 +3068,27 @@ art and numbers (flat ~1/40). Placeholders.
 - Art (image model): `art-source/radiance/` -> `radiance-<id>`, `radiance-skills`, `forge-rx*` by `scripts/build-radiance-art.py`;
   chat preview: `STORE`.
 
+## Starform room (2026-12-08)
+User sent 6 photos of the reference's "Diviniform" page (no text): the hero as a glowing blue constellation silhouette, power plate,
+Current Level 170 with a Blessing bar 2032/5694, ATK / ELEM. ATK / HP / ELEM. DEF with the gain of the next level, three potions
+(+100 / +600 / +3000 Blessing Points) with Improve / Auto Enhance, three crystals with a usage limit that rises with the level
+("Reach 192 increases the limit"; HP +2400; the red one HP +4800, ELEM. DEF +240, Total Stats +2%), five skills (one open at 170),
+bottom tabs Diviniform / Parasite / Divine Mask / Mind. Own name "Starform", names, art and numbers (flat ~1/4, an early system).
+`src/starform.js` (rules `StarForm`, UI below `STARFORM_UI`, CSS "Starform room" `.fm-*` on the Radiance room's `wg-* / sf-*` look),
+screen `starRoom`, Level road Lv. 150 (`Unlocks.list` id `starform`), Power Up row "Starform", bag item cards. Placeholders.
+- ONE level 0-1000, `need(lv)` 24 + 33.4 lv (5,702 at Lv.170). Draughts (`frmDawn` 100 / `frmMoon` 600 / `frmStar` 3,000 points, `drink`)
+  fill the bar; Improve = smallest draughts first until the level rises, Auto Enhance = all (`improve(s, all)`).
+- Crystals `frmVein` Greenvein Shard (HP +600), `frmEmber` Emberglow Crystal (ATK +30, ELEM. ATK +15), `frmSun` Sunheart Crystal (HP +1,200,
+  ELEM. DEF +60, Starform Bonus +2%): usage limit `cap(f, lv)` = k x (floor(lv / 24) + 1), k 25 / 25 / 12.5 (200 / 200 / 100 at Lv.170,
+  next limit at Lv.192 like the photo). Starform Bonus % (Sunheart + Companion Privilege 7) multiplies level and crystal stats.
+- Five skills at Lv. 10 / 200 / 300 / 400 / 500 (+1 every 50): Starlit Mantle, Moonstream, Comet Strike, Lotus Bloom, Crown of Dawn.
+- Material Dungeon Genesis Spire (`MatDun.list` id `starform`, Lv. 150 / 200 / 250 / 300): Dawn Draught + Moon Draught, crystals, Starfall chance.
+- The stage shows the worn look (`reinaWorldLookPath()`) as a blue hologram by a CSS filter chain on the img (`.fm-hero`) on the night sky `starform-bg`.
+- Optional save `S.starform {lv, pts, f{crystal: used}}` (`StarForm.valid`). Stats through `StarForm.bonus` in `stats()`.
+- Art (image model, transparent): `art-source/starform/{items,skills,bg}.png` -> `forge-frm*` (bag icons), `starform-skills` (5 x 1 of 256),
+  `starform-bg` (1024 x 1536 q93) by `scripts/build-starform-art.py`; chat preview: `starform-*` in `STORE`.
+- Not built: the reference's Parasite and Divine Mask tabs (no photos yet), "Basic stats provide 4000 Power".
+
 ## Ranking Rush (2026-12-06)
 User photos of the reference's daily upgrade rush ("a 7-day calendar; every day players compete in an upgrade; materials are
 given and sold here"). `src/rankrush.js` (rules `RankRush`, UI below `RANKRUSH_UI`, CSS "Ranking Rush" `.rr-*`), screen

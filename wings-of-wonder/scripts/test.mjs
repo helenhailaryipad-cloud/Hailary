@@ -55,6 +55,7 @@ vm.runInContext(fs.readFileSync('src/dragon.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/petaura.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/radiance.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/ascent.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/starform.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/rankrush.js','utf8'),context);vm.runInContext(fs.readFileSync('src/hunthall.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/relics.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/mind.js','utf8'),context);vm.runInContext(fs.readFileSync('src/advance.js','utf8'),context);vm.runInContext(fs.readFileSync('src/unlocks.js','utf8'),context);
@@ -929,6 +930,23 @@ vm.runInContext(`{
  rxSoul('rxFallen');$('#modal').close();rxSkill(0);$('#modal').close();g.bagAdd(S,'rxLotus',1);bagOpen('i:rxLotus');if(!$('#modalBody').innerHTML.includes('radRoomOpen'))throw Error('Bag card opens the room');$('#modal').close();rxTab='up';rxRar='SSR';
 }`,context);
 console.log('PASS: Radiance room: one level, inscriptions with limits, Radiance Bonus %, skills, SSR (one copy a star) / UR / MR looks, the hero on her radiance at home.');
+vm.runInContext(`{
+ const F=StarForm,g=WonderGear,M=MatDun;S=defaults();
+ if(Object.keys(F.bonus(S)).length||F.level(S)!==0||!valid(S)||S.starform!==undefined)throw Error('Fresh save: no Starform data, valid');
+ if(F.need(170)!==5702||F.cap(F.crystal('frmVein'),170)!==200||F.cap(F.crystal('frmSun'),170)!==100||F.nextCapLv(170)!==192)throw Error('Reference numbers: need 5702 at Lv.170, limits 200 / 100, next limit at Lv.192');
+ for(const id of ['frmDawn','frmMoon','frmStar','frmVein','frmEmber','frmSun'])if(!g.bagItemById[id])throw Error('Starform bag item '+id);
+ if(!M.list.some(d=>d.id==='starform'&&d.mat==='frmDawn'))throw Error('Genesis Spire dungeon');
+ g.bagAdd(S,'frmStar',1);const h0=stats().health;if(F.drink(S,'frmStar')!==3000||F.level(S)!==13||h0===undefined||stats().health<=h0)throw Error('Starfall Draught: +3000 points, levels, HP grows');
+ if(!valid(S))throw Error('Save with Starform is valid');
+ S.starform.lv=170;S.starform.pts=0;g.bagAdd(S,'frmDawn',60);const r=F.improve(S,false);if(!r.lv||F.level(S)!==171||g.bagCount(S,'frmDawn')!==60-r.n)throw Error('Improve: smallest draughts until the level rises');
+ g.bagAdd(S,'frmVein',300);if(F.useCrystal(S,'frmVein',300)!==F.cap(F.crystal('frmVein'),171)||F.crystalWhy(S,'frmVein')==='')throw Error('Crystal limit');
+ g.bagAdd(S,'frmSun',3);F.useCrystal(S,'frmSun',3);if(F.pct(S)!==6)throw Error('Starform Bonus +2% per Sunheart');
+ S.starform.lv=500;if(F.skillLv(500,F.skills[4])!==1||F.skillLv(10,F.skills[1])!==0)throw Error('Skills open at their levels');
+ S.starform.f.frmVein=9999;if(valid(S))throw Error('Over the limit is invalid');S.starform.f.frmVein=1;
+ starRoomOpen('home');if(!$('#main').innerHTML.includes('fm-room')||!$('#main').innerHTML.includes('Auto Enhance'))throw Error('Starform room opens');
+ starPotion('frmDawn');$('#modal').close();starCrystal('frmVein');$('#modal').close();starSkill(0);$('#modal').close();g.bagAdd(S,'frmVein',1);bagOpen('i:frmVein');if(!$('#modalBody').innerHTML.includes('starRoomOpen'))throw Error('Bag card opens the room');
+}`,context);
+console.log('PASS: Starform room: one level, draughts, crystals with limits, Starform Bonus %, skills, Genesis Spire.');
 vm.runInContext(`{
  const F=AegisRoom,M=MatDun,g=WonderGear,t=Date.UTC(2026,11,6,12);S=defaults();
  if(Object.keys(F.bonus(S)).length||F.level(S)!==0||F.look(S)!=='oak'||!valid(S))throw Error('Fresh save: no Aegis data, basic look, valid');

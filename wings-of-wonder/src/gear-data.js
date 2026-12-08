@@ -507,6 +507,7 @@ function stats(save){const b=bonuses(save);
  if(typeof HolyRoom!=='undefined')for(const [key,n] of Object.entries(HolyRoom.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof AuraRoom!=='undefined')for(const [key,n] of Object.entries(AuraRoom.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof RadRoom!=='undefined')for(const [key,n] of Object.entries(RadRoom.bonus(save)))b[key]=(b[key]||0)+n;
+ if(typeof StarForm!=='undefined')for(const [key,n] of Object.entries(StarForm.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof ASCENT!=='undefined')for(const [key,n] of Object.entries(ASCENT.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof DragonRoom!=='undefined')for(const [key,n] of Object.entries(DragonRoom.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof AegisRoom!=='undefined')for(const [key,n] of Object.entries(AegisRoom.bonus(save)))b[key]=(b[key]||0)+n;
