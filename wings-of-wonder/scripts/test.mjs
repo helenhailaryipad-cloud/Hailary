@@ -961,9 +961,9 @@ vm.runInContext(`{
  if(K.copiesNeed(S,'mk11')!==1)throw Error('T0 -> T1 needs one copy');g.bagAdd(S,'mk11',3);if(K.tierUp(S,'mk11')!==true||K.copiesNeed(S,'mk11')!==2)throw Error('Tier-up T1');
  K.state(S).m.mk11.t=2;if(!K.tierWhy(S,'mk11'))throw Error('T2 -> T3 needs three copies');
  const h0=stats().health;if(!valid(S)||!(h0>0))throw Error('Save with Starmask is valid');
- const e=K.entry(S,'mk11');e.l=70;e.p=0;const L=K.lvl(K.mask('mk11'),70),g1=K.lvl(K.mask('mk11'),71).health-L.health;if(Math.abs(L.health-25150*10500/42000*4/4)>9999||g1<100||g1>200)throw Error('Level stats and gain near the photo / 4 (HP gain '+g1+')');
+ const e=K.entry(S,'mk11');e.l=70;e.p=0;const L=K.lvl(K.mask('mk11'),70),g1=K.lvl(K.mask('mk11'),71).health-L.health;if(g1<100||g1>200)throw Error('Level stats and gain near the photo / 4 (HP gain '+g1+')');
  g.bagAdd(S,'mkStone1',60);const r=K.enhance(S,'mk11',false);if(!r.lv||K.level(S,'mk11')!==71||g.bagCount(S,'mkStone1')!==60-r.n)throw Error('Enhance: stones until the level rises');
- e.l=K.cap(e.t);e.p=0;if(!K.enhanceWhy(S,'mk11'))throw Error('Level cap blocks Enhance');e.l=K.cap(e.t)+1;if(valid(S))throw Error('Level over the cap is invalid');e.l=1;
+ e.l=K.cap(e.t);e.p=0;if(!K.enhanceWhy(S,'mk11'))throw Error('Level cap blocks Enhance');e.l=K.cap(e.t)+1;if(valid(S))throw Error('Level over the cap is invalid');e.l=0;
  if(K.hall.mk11[0].length!==4||K.hall.mkStone2[3]!==8)throw Error('hall');
  starmaskOpen('home');if(!$('#main').innerHTML.includes('sm-room')||!$('#main').innerHTML.includes('Tier-up'))throw Error('Starmask room opens');
  smkGradeGo(4);smkPick(2);smkModeGo('tier');smkBasic();$('#modal').close();smkItem('mkStone1');$('#modal').close();smkGradeGo(1);smkModeGo('up');

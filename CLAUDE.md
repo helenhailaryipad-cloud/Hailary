@@ -3099,11 +3099,11 @@ the ACTIVATION stats (Cultivator HP +42000 DEF +900 ELEM. ATK / DEF +1500; Wisdo
 T0, 0/3 at T2). `src/starmask.js` (rules `Starmask`, UI below `STARMASK_UI`, CSS "Starmask room" `.sm-*` on the Starform room's look), screen `starmask`,
 Level road Lv. 250 (`Unlocks.list` id `starmask`), Power Up row "Starmask", bag item cards, bottom bar Starform | Starmask | Mind. Own names, art and
 numbers (flat ~1/4: an early system). Placeholders. Cultivation Attributes and Cultivation have no photos and are NOT built.
-- 16 masks `Starmask.all` (ids `mk<grade><1-4>`): grades Valiant / Sage / Eon / Sovereign (stat x 1 / 2.2 / 4.8 / 10) of four fox-spirit masks each; the four
+- 16 masks `Starmask.all` (ids `mk<grade><1-4>`): grades Valiant / Sage / Eon / Sovereign (stat x 1 / 1.6 / 2.5 / 4: Immortal x1.6 is from the second photo set, Conquest HP +67,200 DEF +1,440 ELEM +2,400, Royal ATK +3,696 ARP +1,584, Thunder HP +80,640, Dominance ATK +4,368; Epoch / Supreme are guesses) of four fox-spirit masks each; the four
   masks of a grade stand at x1 / 1.1 / 1.2 / 1.3 like the photos; masks 1 and 3 give HP / DEF / ELEM. ATK / ELEM. DEF, masks 2 and 4 ATK / ARP / ELEM. ATK / ELEM. DEF.
 - A mask item activates a mask (T0, Lv.1); each further copy is a tier (T -> T+1 needs T + 1 copies, `tierMax` 10) and adds the activation stats once more.
-  Level stats = act x (0.00511 L + 0.00005 L (L + 1)) (fits the photos' Lv.60 / 70 / 92 / 99 totals and gains), cap 100 + 50 T. Soul stones (`mkStone1..4`, one kind a
-  grade, 50 points each) fill the level bar, `need(m, L)` = (1000 + 20 L) x grade need x mask step. Enhance = stones until the level rises, Use all = everything.
+  Level stats = act x (0.00511 L + 0.00005 L (L + 1)) (fits the photos' Lv.60 / 70 / 92 / 99 totals and gains), cap 100 + 50 T. A mask starts at Lv.0 (a mask not activated yet shows the Lv.0 page with the mask item 0/1 and Activate, as in the photos). Soul stones
+  (`mkStone1..4`, one kind a grade, 50 / 150 / 450 / 1,350 points each) fill the level bar, `need(m, L)` = (grade base + slope x L) x (1 + .0866 per mask) (Heroic 1,750 + 10.5 L, Immortal 2,955 at Lv.0 -> 3,211 / 3,467 / 3,722 like the photos). Enhance = stones until the level rises, Use all = everything.
 - Sources: Material Dungeon Masquerade Hall (`MatDun.list` id `starmask`, Lv. 250 / 300 / 350 / 400): Valiant stones are its `mat`, `Starmask.hall` adds the higher grades'
   stones and mask copies per difficulty (`dungeonPay`). FIXED the same day: Genesis Spire (Starform) never paid its extra draughts / crystals because `MatDun.pay` / `drops`
   did not call `StarForm.dungeonPay` / `hall` (now wired for both rooms; `drops` skips zero rows).

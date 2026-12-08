@@ -8,7 +8,8 @@
 // Cultivation Attributes and Cultivation have no photos and are not built. Placeholders.
 // - Four grades (`grades`: Valiant, Sage, Eon, Sovereign, stat x 1 / 2.2 / 4.8 / 10) of four fox-spirit masks (`names`); the masks of one grade
 //   stand at x1 / 1.1 / 1.2 / 1.3 of its base like the photos; masks 1 and 3 give HP / DEF / ELEM. ATK / ELEM. DEF, masks 2 and 4 ATK / ARP /
-//   ELEM. ATK / ELEM. DEF.
+//   ELEM. ATK / ELEM. DEF. Second photo set (Immortal grade: Conquest / Royal / Thunder / Dominance): activation x1.6 of Heroic (Conquest HP +67,200),
+//   a mask not activated yet shows the Lv.0 page with the mask item 0/1 and Activate, need at Lv.0 3,211 / 3,467 / 3,722 (+8.7% a mask).
 // - A mask item activates a mask (T0); each further copy is a tier: T -> T+1 needs T + 1 copies and adds the activation stats once more (photo: T2
 //   = 3 x the activation). Level stats: act x (0.00511 L + 0.00005 L (L + 1)) (fits the photos' Lv.60 / 70 / 92 / 99 totals and gains); cap 100 + 50 T.
 // - Soul stones (one kind a grade, 50 points each) level the mask: `need(L)` = (1000 + 20 L) x grade need x mask step.
@@ -16,12 +17,12 @@
 //   the harder floors) and guardians.
 // Optional save `S.starmask {m:{maskId:{t,l,p}}}` (`Starmask.valid`). UI below STARMASK_UI.
 const Starmask = {
-  tierMax: 10, stonePts: 50, capBase: 100, capStep: 50,
+  tierMax: 10, capBase: 100, capStep: 50,
   grades: [
-    { id: 1, name: 'Valiant', mul: 1, need: 1, stone: 'mkStone1', rar: 'p', open: 250, copy: [.04, .05, .06, .08], names: ['Dusk Warden Mask', 'Amberwing Mask', 'Cinderfang Mask', 'Blossomclaw Mask'] },
-    { id: 2, name: 'Sage', mul: 2.2, need: 2, stone: 'mkStone2', rar: 'o', open: 300, copy: [0, .03, .04, .05], names: ['Tideglass Mask', 'Goldleaf Mask', 'Nightsea Mask', 'Jadeveil Mask'] },
-    { id: 3, name: 'Eon', mul: 4.8, need: 4, stone: 'mkStone3', rar: 'r', open: 350, copy: [0, 0, .02, .03], names: ['Aurora Mask', 'Eclipse Mask', 'Solstice Mask', 'Zenith Mask'] },
-    { id: 4, name: 'Sovereign', mul: 10, need: 8, stone: 'mkStone4', rar: 'r', open: 400, copy: [0, 0, 0, .012], names: ['Celestial Mask', 'Crimson Crown Mask', 'Abyssal Crown Mask', 'Prismatic Crown Mask'] }],
+    { id: 1, name: 'Valiant', mul: 1, base: 1750, slope: 10.5, pts: 50, stone: 'mkStone1', rar: 'p', open: 250, copy: [.04, .05, .06, .08], names: ['Dusk Warden Mask', 'Amberwing Mask', 'Cinderfang Mask', 'Blossomclaw Mask'] },
+    { id: 2, name: 'Sage', mul: 1.6, base: 2955, slope: 15, pts: 150, stone: 'mkStone2', rar: 'o', open: 300, copy: [0, .03, .04, .05], names: ['Tideglass Mask', 'Goldleaf Mask', 'Nightsea Mask', 'Jadeveil Mask'] },
+    { id: 3, name: 'Eon', mul: 2.5, base: 4600, slope: 22, pts: 450, stone: 'mkStone3', rar: 'r', open: 350, copy: [0, 0, .02, .03], names: ['Aurora Mask', 'Eclipse Mask', 'Solstice Mask', 'Zenith Mask'] },
+    { id: 4, name: 'Sovereign', mul: 4, base: 7000, slope: 33, pts: 1350, stone: 'mkStone4', rar: 'r', open: 400, copy: [0, 0, 0, .012], names: ['Celestial Mask', 'Crimson Crown Mask', 'Abyssal Crown Mask', 'Prismatic Crown Mask'] }],
   step: [1, 1.1, 1.2, 1.3],
   kinds: [{ health: 10500, defense: 225, elementalAttack: 375, elementalDefense: 375 }, { attack: 525, penetration: 225, elementalAttack: 375, elementalDefense: 375 }],
   grade(g) { return this.grades[g - 1]; },
@@ -30,7 +31,7 @@ const Starmask = {
   all: [],
   mask(id) { return this.all.find(m => m.id === id); },
   cap(t) { return this.capBase + this.capStep * t; },
-  need(m, lv) { return Math.round((1000 + 20 * lv) * this.grade(m.g).need * (1 + m.i * .04)); },
+  need(m, lv) { const g = this.grade(m.g); return Math.round((g.base + g.slope * lv) * (1 + m.i * .0866)); },
   act(m) { const k = this.kinds[m.kind], x = this.step[m.i] * this.grade(m.g).mul, out = {}; for (const [key, n] of Object.entries(k)) out[key] = Math.round(n * x); return out; },
   lvl(m, lv) { const f = .00511 * lv + .00005 * lv * (lv + 1), out = {}; for (const [key, n] of Object.entries(this.act(m))) out[key] = Math.round(n * f * 10) / 10; return out; },
   have(s, id) { return globalThis.WonderGear?.bagCount ? globalThis.WonderGear.bagCount(s, id) : (s.bag?.[id] || 0); },
@@ -62,7 +63,7 @@ const Starmask = {
   tierUp(s, id) {
     if (this.tierWhy(s, id)) return false;
     const n = this.copiesNeed(s, id); this.take(s, id, n); const v = this.state(s);
-    if (v.m[id]) v.m[id].t++; else v.m[id] = { t: 0, l: 1, p: 0 };
+    if (v.m[id]) v.m[id].t++; else v.m[id] = { t: 0, l: 0, p: 0 };
     return true;
   },
   enhanceWhy(s, id) {
@@ -76,10 +77,10 @@ const Starmask = {
   feed(s, id) {
     const m = this.mask(id), e = this.entry(s, id); if (!m || !e || e.l >= this.cap(e.t)) return 0;
     const st = this.grade(m.g).stone; if (this.have(s, st) < 1) return 0;
-    this.take(s, st, 1); e.p += this.stonePts;
+    this.take(s, st, 1); e.p += this.grade(m.g).pts;
     while (e.l < this.cap(e.t) && e.p >= this.need(m, e.l)) { e.p -= this.need(m, e.l); e.l++; }
     if (e.l >= this.cap(e.t)) e.p = 0;
-    return this.stonePts;
+    return this.grade(m.g).pts;
   },
   // Enhance: stones until the level rises (or they run out); all = everything she has
   enhance(s, id, all) {
@@ -107,7 +108,7 @@ const Starmask = {
     if (v === undefined) return true;
     const int = n => Number.isInteger(n) && n >= 0;
     if (!v || typeof v !== 'object' || Array.isArray(v) || !v.m || typeof v.m !== 'object' || Array.isArray(v.m)) return false;
-    return Object.entries(v.m).every(([id, e]) => { const m = this.mask(id); return !!m && !!e && int(e.t) && e.t <= this.tierMax && Number.isInteger(e.l) && e.l >= 1 && e.l <= this.cap(e.t) && int(e.p) && (e.l < this.cap(e.t) ? e.p < this.need(m, e.l) : e.p === 0); });
+    return Object.entries(v.m).every(([id, e]) => { const m = this.mask(id); return !!m && !!e && int(e.t) && e.t <= this.tierMax && Number.isInteger(e.l) && e.l >= 0 && e.l <= this.cap(e.t) && int(e.p) && (e.l < this.cap(e.t) ? e.p < this.need(m, e.l) : e.p === 0); });
   }
 };
 for (const g of Starmask.grades) g.names.forEach((name, i) => Starmask.all.push({ id: Starmask.id(g.id, i), g: g.id, i, name, kind: i % 2 }));
@@ -119,7 +120,7 @@ if (typeof module !== 'undefined') module.exports = Starmask;
 // bag items and the Material Dungeon (the files they live in load before this one)
 Starmask.items = {};
 for (const g of Starmask.grades) {
-  Starmask.items[g.stone] = { id: g.stone, name: g.name + ' Soul Stone', kind: 'Starmask Material', rarity: g.rar, text: 'Used to enhance a ' + g.name + ' Starmask: +' + Starmask.stonePts + ' points of its level bar. Use it in the Starmask room.' };
+  Starmask.items[g.stone] = { id: g.stone, name: g.name + ' Soul Stone', kind: 'Starmask Material', rarity: g.rar, text: 'Used to enhance a ' + g.name + ' Starmask: +' + g.pts + ' points of its level bar. Use it in the Starmask room.' };
   g.names.forEach((name, i) => { const id = Starmask.id(g.id, i); Starmask.items[id] = { id, name, kind: 'Starmask Activation Material', rarity: g.rar, text: 'Activates the ' + name + ' (' + g.name + ') in the Starmask room; every further copy is a tier up and adds its activation stats once more.' }; });
 }
 if (typeof WonderGear !== 'undefined') for (const it of Object.values(Starmask.items)) if (!WonderGear.bagItemById[it.id]) { const x = { ...it, mat: true, art: true, msk: true }; WonderGear.bagItems.push(x); WonderGear.bagItemById[it.id] = x; }
@@ -137,7 +138,6 @@ function smkCur() { return Starmask.mask(Starmask.id(smkGrade, smkSel)); }
 function smkDue(m) { const e = Starmask.entry(S, m.id); return !Starmask.tierWhy(S, m.id) || (e && !Starmask.enhanceWhy(S, m.id)); }
 function showStarmask() {
   Starmask.state(S); const m = smkCur(), gr = Starmask.grade(smkGrade), e = Starmask.entry(S, m.id), all = typeof wgCP === 'function' ? wgCP(Starmask.bonus(S)) : 0;
-  if (!e) smkMode = 'tier';
   const t = e ? e.t : 0, lv = e ? e.l : 0, up = smkMode === 'up';
   const top = `<div class="wg-top"><button class="wg-back" data-back onclick="smkBack()" aria-label="Back">‹</button><b class="wg-ribbon">Starmask</b><span class="wg-wal">${uiIcon('gold')}${fmt(S.gold || 0)}</span><span class="wg-wal">${uiIcon('crystals')}${fmt(S.scales || 0)}</span></div>`;
   const stage = `<div class="wg-stage sf-stage fm-stage sm-stage" style="background-image:url('${artPath('starform-bg')}')"><p class="sm-title"><span>${e ? 'T' + t : 'Not activated'}</span><b>${m.name}</b></p><b class="wg-cp">⚔ ${fmt(all)}</b>
@@ -148,12 +148,18 @@ function showStarmask() {
   const kind = Object.keys(Starmask.kinds[m.kind]);
   let rows, head, tile, action, why;
   if (up) {
-    const now = Starmask.lvl(m, lv), nx = lv < Starmask.cap(t) ? Starmask.lvl(m, lv + 1) : null, need = Starmask.need(m, lv), p = e.p || 0;
+    const now = Starmask.lvl(m, lv), nx = lv < Starmask.cap(t) ? Starmask.lvl(m, lv + 1) : null, need = Starmask.need(m, lv), p = e?.p || 0;
     rows = kind.map(k => `<li><span>${starStat(k)}</span><b>${starVal(k, now[k] || 0)}</b>${nx ? `<em>▲ ${starVal(k, Math.round(((nx[k] || 0) - (now[k] || 0)) * 10) / 10)}</em>` : ''}</li>`).join('');
     head = `<p><b>Lv.${lv}</b><span>${lv >= Starmask.cap(t) ? 'MAX' : fmt(p) + '/' + fmt(need)}</span></p><i class="wg-bar"><s style="width:${lv >= Starmask.cap(t) ? 100 : p / need * 100}%"></s></i>`;
-    why = Starmask.enhanceWhy(S, m.id);
-    tile = `<button class="sm-tile" onclick="smkItem('${gr.stone}')">${denPlain}${bagIcon(gr.stone)}<b>${fmt(Starmask.have(S, gr.stone))}</b></button>`;
-    action = `<button class="wg-gold" ${why ? 'disabled' : ''} onclick="smkEnhance(false)">${denPlain}Enhance</button><button class="wg-gold fm-imp" ${why ? 'disabled' : ''} onclick="smkEnhance(true)">${denPlain}Use all</button>`;
+    if (!e) {   // the Lv.0 page of a mask not activated yet: the mask item 0/1 and Activate (photos)
+      why = Starmask.tierWhy(S, m.id);
+      tile = `<button class="sm-tile" onclick="smkItem('${m.id}')">${denPlain}${bagIcon(m.id)}<b class="${Starmask.have(S, m.id) < 1 ? 'low' : ''}">${fmt(Starmask.have(S, m.id))}/1</b></button>`;
+      action = `<button class="wg-gold" ${why ? 'disabled' : ''} onclick="smkTier()">${denPlain}Activate</button>`;
+    } else {
+      why = Starmask.enhanceWhy(S, m.id);
+      tile = `<button class="sm-tile" onclick="smkItem('${gr.stone}')">${denPlain}${bagIcon(gr.stone)}<b>${fmt(Starmask.have(S, gr.stone))}</b></button>`;
+      action = `<button class="wg-gold" ${why ? 'disabled' : ''} onclick="smkEnhance(false)">${denPlain}Enhance</button><button class="wg-gold fm-imp" ${why ? 'disabled' : ''} onclick="smkEnhance(true)">${denPlain}Use all</button>`;
+    }
   } else {
     const a = Starmask.act(m), n = e ? t + 1 : 0, nn = Math.min(Starmask.tierMax + 1, n + 1);
     rows = kind.map(k => `<li><span>${starStat(k)}</span><b>${starVal(k, (a[k] || 0) * n)}</b>${t < Starmask.tierMax ? `<em>▲ ${starVal(k, a[k] || 0)}</em>` : ''}</li>`).join('');
@@ -163,10 +169,10 @@ function showStarmask() {
     tile = `<button class="sm-tile" onclick="smkItem('${m.id}')">${denPlain}${bagIcon(m.id)}<b class="${Starmask.have(S, m.id) < need ? 'low' : ''}">${fmt(Starmask.have(S, m.id))}/${need}</b></button>`;
     action = `<button class="wg-gold" ${why ? 'disabled' : ''} onclick="smkTier()">${denPlain}${e ? 'Tier-up' : 'Activate'}</button>`;
   }
-  const modes = `<div class="sm-modes"><button class="${up ? 'on' : ''}" ${e ? '' : 'disabled'} onclick="smkModeGo('up')">${denPlain}Enhance</button><button class="${up ? '' : 'on'}" onclick="smkModeGo('tier')">${denPlain}Tier-up</button></div>`;
+  const modes = `<div class="sm-modes"><button class="${up ? 'on' : ''}" onclick="smkModeGo('up')">${denPlain}Enhance</button><button class="${up ? '' : 'on'}" onclick="smkModeGo('tier')">${denPlain}Tier-up</button></div>`;
   const body = `<div class="wg-panel sm-panel"><div class="sm-tabs">${tabs}</div><div class="sm-strip">${cards}</div>${modes}
    <div class="wg-row2"><ul class="wg-stats">${rows}</ul><div class="wg-lv">${head}<div class="sm-act">${tile}<div class="sm-btns">${action}</div></div>
-    ${why ? `<p class="wg-why">${why}</p>` : `<p class="wg-why ok">${up ? 'A stone gives ' + Starmask.stonePts + ' points' : 'Activation stats are added once more'}</p>`}</div></div></div>`;
+    ${why ? `<p class="wg-why">${why}</p>` : `<p class="wg-why ok">${up ? 'A ' + gr.name + ' Soul Stone gives ' + gr.pts + ' points' : 'Activation stats are added once more'}</p>`}</div></div></div>`;
   const bar = `<div class="wg-rooms fm-bar"><button onclick="starRoomOpen('starmask')">${denPlain}Starform</button><button class="on">${denPlain}Starmask</button><button onclick="mindOpen('starmask')">${denPlain}Mind</button></div>`;
   $('#main').innerHTML = `<section class="wg-room sf-room fm-room sm-room">${top}${stage}${body}${bar}</section>`;
 }
