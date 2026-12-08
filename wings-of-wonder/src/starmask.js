@@ -263,7 +263,7 @@ function showStarmask() {
   const body = `<div class="wg-panel sm-panel"><div class="sm-tabs">${tabs}</div><div class="sm-strip">${cards}</div>${modes}
    <div class="wg-row2"><ul class="wg-stats">${rows}</ul><div class="wg-lv">${head}<div class="sm-act">${tile}<div class="sm-btns">${action}</div></div>
     ${why ? `<p class="wg-why">${why}</p>` : `<p class="wg-why ok">${up ? 'A ' + gr.name + ' Soul Stone gives ' + gr.pts + ' points' : 'Activation stats are added once more'}</p>`}</div></div></div>`;
-  const bar = `<div class="wg-rooms fm-bar"><button onclick="starRoomOpen('starmask')">${denPlain}Starform</button><button onclick="vineRoomOpen('starmask')">${denPlain}Lumenvine</button><button class="on">${denPlain}Starmask</button><button onclick="mindOpen('starmask')">${denPlain}Mind</button></div>`;
+  const bar = `<div class="wg-rooms fm-bar"><button onclick="starRoomOpen('starmask')">${denPlain}Starform</button><button onclick="vineRoomOpen('starmask')">${denPlain}Wonder Bloom</button><button class="on">${denPlain}Starmask</button><button onclick="mindOpen('starmask')">${denPlain}Mind</button></div>`;
   $('#main').innerHTML = `<section class="wg-room sf-room fm-room sm-room">${top}${stage}${body}${bar}</section>`;
 }
 function smkGradeGo(g) { smkGrade = g; smkSel = 0; showStarmask(); }

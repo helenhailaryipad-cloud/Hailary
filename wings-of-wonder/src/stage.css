@@ -18600,9 +18600,10 @@ html body #stage .city-hud .city-id button.city-title{margin-bottom:-1.2%}
 html body #stage .city-hud .city-id .city-aura img{width:clamp(96px,21vw,150px);height:auto;display:block}
 html body #stage .city-hud .city-id .city-nm{display:block;margin-top:2px;padding:1px 14px 2px;border-radius:999px;background:#fffdf6e6;border:1.5px solid #e9c46f;color:#5a3406;font:800 clamp(11px,2.5vw,15px)/1.25 Arial,sans-serif;letter-spacing:.04em;text-shadow:none;text-transform:uppercase;white-space:nowrap;box-shadow:0 1px 3px #2a4a7a2e}
 
-/* Lumenvine room (2026-12-08): our own system in the Parasite slot; same room as Starform, but the hero stands in natural colour in a glowing grove */
-html body #stage #main .vn-room .vn-stage{background-color:#1d3a2e;background-position:50% 40%}
-html body #stage #main .vn-room .fm-halo{background:radial-gradient(closest-side,#d8ff9a66,#7ad87a22 60%,transparent)}
-html body #stage #main .vn-room .fm-hero{filter:drop-shadow(0 0 2px #fffbe0) drop-shadow(0 0 14px #9be87a99)}
+/* Wonder Bloom room (id lumenvine, 2026-12-08): our own system in the Parasite slot; same room as Starform, but the hero stands in natural colour in a bright sky meadow with a floating bloom */
+html body #stage #main .vn-room .vn-stage{background-color:#cfe3ff;background-position:50% 40%}
+html body #stage #main .vn-room .fm-halo{background:radial-gradient(closest-side,#fff2b8aa,#ffd6ec44 60%,transparent)}
+html body #stage #main .vn-room .fm-hero{filter:drop-shadow(0 0 2px #fffbe0) drop-shadow(0 0 14px #ffd9f0cc)}
+html body #stage #main .vn-room .vn-fl{position:absolute;right:14%;top:24%;width:16%;max-width:90px;z-index:2;pointer-events:none;filter:drop-shadow(0 0 8px #fff6c8)}
 html body #stage #main .vn-room .vn-st{position:absolute;left:3%;bottom:4%;z-index:3;padding:.1em .8em;border-radius:999px;background:#fffdf6e6;border:1.5px solid #e9c46f;color:#4a6a1c;font:800 clamp(10px,2.3vw,14px)/1.4 Arial;white-space:nowrap}
 html body #stage #main .vn-room .fm-imp{background:linear-gradient(#f2fadf,#d9eebb)!important;border-color:#9cbf6a!important;color:#3d5a14!important}

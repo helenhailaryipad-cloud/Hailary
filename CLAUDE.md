@@ -3098,20 +3098,21 @@ screen `starRoom`, Level road Lv. 150 (`Unlocks.list` id `starform`), Power Up r
   `starform-bg` (1024 x 1536 q93) by `scripts/build-starform-art.py`; chat preview: `starform-*` in `STORE`.
 - Not built: the reference's Parasite and Divine Mask tabs (no photos yet), "Basic stats provide 4000 Power".
 
-## Lumenvine room (2026-12-08)
-User did not want the reference's "Parasite" tab ("let us invent something similar ourselves"), so the Parasite slot (Lv. 800 + R14) is our own system:
-a living vine of light on the hero. `src/lumenvine.js` (rules `Lumenvine`, UI below `LUMENVINE_UI`, CSS "Lumenvine room" `.vn-*` on the Starform room's
-`wg-* / sf-* / fm-*` look), screen `vineRoom`, `vineRoomOpen(from)`, Power Up row "Lumenvine", bag item cards (`vin` flag), bottom bar
-Starform | Lumenvine | Starmask | Mind. Own names, art, placeholder numbers.
-- ONE level 0-1000, `need(lv)` 30 + 36 lv, stage names (`stages`: Seedling / Sprout / Budding Vine / Blooming Vine / Everbloom) in a chip on the stage. Nectars
-  `vnDew` / `vnBloom` / `vnSun` = 100 / 600 / 3,000 Growth Points; a level ATK 5, ARP 2, DEF 2, HP 120. Blossoms (usage limit rises every 24 levels):
-  Thorn Bud ARP +25, Rose Bloom DEF +25 HP +400, Light Blossom ATK +60 Accuracy +.1% Lumenvine Bonus +2% (+ Companion Privilege 7%).
-- Five FIXED passives at Lv. 120 / 240 / 360 / 480 / 600: Verdant Coil DEF, Thornbind ARP, Rosebloom Mend HP Bonus, Sunpetal Edge ATK / ARP Bonus,
-  Crown of Blossoms DMG Bonus / HP Bonus.
-- Material Dungeon Blossom Grove (`MatDun.list` id `lumenvine`, Lv. 800 / 850 / 900 / 950). Level road entry `lumenvine`.
+## Wonder Bloom room (2026-12-08; code id `lumenvine`)
+User did not want the reference's "Parasite" tab, then (user: "nothing parasite-like, it must fit the Wings of Wonder style") the first vine / thorn look was
+dropped: our system in the Lv. 800 + R14 slot is a MAGICAL FLOWER OF LIGHT beside the hero like a fairy pet. No vines, thorns or dark colours: petals, light,
+fireflies, bright sky meadow. Mechanics unchanged from the first build. `src/lumenvine.js` (rules `Lumenvine`, UI below `LUMENVINE_UI`, CSS "Lumenvine room"
+`.vn-*` on the Starform room's `wg-* / sf-* / fm-*` look; a small `forge-vnLight` bloom floats beside her, `.vn-fl`, static), screen `vineRoom`, `vineRoomOpen(from)`,
+Power Up row "Wonder Bloom", bag item cards (`vin` flag), bottom bar Starform | Wonder Bloom | Starmask | Mind. Identifiers (`Lumenvine`, `lvine`, `vn*` ids, MatDun id
+`lumenvine`) stay for save / code stability; only display names changed. Placeholders.
+- ONE level 0-1000, `need(lv)` 30 + 36 lv, stage names (`stages`: Seedling / Sprout / Budding Bloom / Full Bloom / Everbloom at 0 / 100 / 250 / 500 / 800) in a chip. Nectars
+  `vnDew` / `vnBloom` / `vnSun` = 100 / 600 / 3,000 Growth Points; a level ATK 5, ARP 2, DEF 2, HP 120. Blossoms (limit rises every 24 levels):
+  Dawn Bud ARP +25 (`vnThorn`), Rose Bloom DEF +25 HP +400, Light Blossom ATK +60 Accuracy +.1% Bloom Bonus +2% (+ Companion Privilege 7%).
+- Five FIXED passives at Lv. 120 / 240 / 360 / 480 / 600: Petal Whirl DEF, Dawn Bud ARP, Grove of Light HP Bonus, Blossom Dance ATK / ARP Bonus, Crown of Wonder DMG / HP Bonus.
+- Material Dungeon Blossom Grove (`MatDun.list` id `lumenvine`, Lv. 800 / 850 / 900 / 950). Level road entry `lumenvine` "Wonder Bloom".
 - Optional save `S.lvine {lv, pts, f{blossom: used}}` (`Lumenvine.valid`), stats through `Lumenvine.bonus` in `stats()`.
-- Art (image model): `art-source/lumenvine/{items,skills,bg}.png` -> `forge-vn*` (bag icons), `lumenvine-skills` (5 x 1 of 256), `lumenvine-bg`
-  (1024 x 1536 q93) by `scripts/build-lumenvine-art.py` (cuts the glow haze of the alpha; the three blossoms are split by fixed columns); chat preview: `lumenvine-*` in `STORE`.
+- Art (image model): `art-source/lumenvine/{items,skills,bg,bud}.png` -> `forge-vn*` (bag icons; `bud.png` = the Dawn Bud icon), `lumenvine-skills` (5 x 1 of 256),
+  `lumenvine-bg` (1024 x 1536 q93, bright sky meadow with floating islands and giant lilies) by `scripts/build-lumenvine-art.py`; chat preview: `lumenvine-*` in `STORE`.
 
 ## Starmask room (2026-12-08)
 User sent 9 photos of the reference's "Divine Mask" page (no text): a floating mask on the night sky ("T0 Cultivator Mask"), power plate, Basic

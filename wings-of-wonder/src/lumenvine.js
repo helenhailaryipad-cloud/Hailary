@@ -1,11 +1,11 @@
 'use strict';
-// Lumenvine room (2026-12-08): OUR OWN system in the slot where the reference has its "Parasite" tab (the user did not want that one:
-// "let us invent something similar ourselves"). A living vine of light grows along the hero; nectars feed it, blossoms are used up for good,
+// Wonder Bloom room, id `Lumenvine` (2026-12-08; renamed the same day: the user wants nothing parasite-like, only fairy-tale): OUR OWN system in the slot where the reference has its "Parasite" tab (the user did not want that one:
+// "let us invent something similar ourselves"). A magical flower of light floats beside the hero; nectars feed it, blossoms are used up for good,
 // five fixed passives bloom at set levels. Built like the Starform room (same look wg-* / sf-* / fm-*, prefix vn), different stats
 // (ATK / ARP / DEF / HP, Accuracy, DMG Bonus). Placeholders.
 // - ONE level 0-1000, `need(lv)` 30 + 36 lv. Nectars (bag items) give Growth Points. Stage names by level (`stages`).
-// - Blossoms: Thorn Bud (ARP), Rose Bloom (DEF + HP), Light Blossom (ATK + Accuracy + Lumenvine Bonus +2%); the usage limit of each rises every
-//   `capStep` 24 levels. Lumenvine Bonus % (Light Blossom + Companion Privilege) multiplies the level and blossom stats.
+// - Blossoms: Dawn Bud (ARP), Rose Bloom (DEF + HP), Light Blossom (ATK + Accuracy + Bloom Bonus +2%); the usage limit of each rises every
+//   `capStep` 24 levels. Bloom Bonus % (Light Blossom + Companion Privilege) multiplies the level and blossom stats.
 // - Five fixed passives (no levels) open at Lv. 120 / 240 / 360 / 480 / 600. Own Material Dungeon Blossom Grove (`MatDun.list`, id `lumenvine`).
 // Optional save `S.lvine {lv, pts, f{blossom: used}}` (`Lumenvine.valid`). UI below LUMENVINE_UI.
 const Lumenvine = {
@@ -14,23 +14,23 @@ const Lumenvine = {
   perLv: { attack: 5, penetration: 2, defense: 2, health: 120 },
   potions: [{ id: 'vnDew', name: 'Dewdrop Nectar', pts: 100 }, { id: 'vnBloom', name: 'Blossom Nectar', pts: 600 }, { id: 'vnSun', name: 'Sunpetal Nectar', pts: 3000 }],
   crystals: [
-    { id: 'vnThorn', name: 'Thorn Bud', give: { penetration: 25 }, k: 25 },
+    { id: 'vnThorn', name: 'Dawn Bud', give: { penetration: 25 }, k: 25 },
     { id: 'vnRose', name: 'Rose Bloom', give: { defense: 25, health: 400 }, k: 25 },
     { id: 'vnLight', name: 'Light Blossom', give: { attack: 60, accuracy: .1 }, pct: 2, k: 12.5 }],
-  stages: [[0, 'Seedling'], [100, 'Sprout'], [250, 'Budding Vine'], [500, 'Blooming Vine'], [800, 'Everbloom']],
+  stages: [[0, 'Seedling'], [100, 'Sprout'], [250, 'Budding Bloom'], [500, 'Full Bloom'], [800, 'Everbloom']],
   skills: [
-    { name: 'Verdant Coil', at: 120, fx: { defense: 600 }, text: 'The vine winds around her arms and hardens like bark.' },
-    { name: 'Thornbind', at: 240, fx: { penetration: 600 }, text: 'Thorns of light sprout along the vine and pierce armour.' },
-    { name: 'Rosebloom Mend', at: 360, fx: { healthPercent: 1 }, text: 'Roses open on the vine and thicken her base health.' },
-    { name: 'Sunpetal Edge', at: 480, fx: { attackPercent: .8, penetrationPercent: .4 }, text: 'Sunlit petals sharpen every strike.' },
-    { name: 'Crown of Blossoms', at: 600, fx: { damageBonus: .5, healthPercent: .5 }, text: 'A crown of blossoms lights above her and every blow lands harder.' }],
+    { name: 'Petal Whirl', at: 120, fx: { defense: 600 }, text: 'A whirl of glowing petals circles her and turns aside every blow.' },
+    { name: 'Dawn Bud', at: 240, fx: { penetration: 600 }, text: 'A bud of dawn light opens at the tip of her arrows and pierces armour.' },
+    { name: 'Grove of Light', at: 360, fx: { healthPercent: 1 }, text: 'A small grove of light grows around her and thickens her base health.' },
+    { name: 'Blossom Dance', at: 480, fx: { attackPercent: .8, penetrationPercent: .4 }, text: 'Sunlit petals sharpen every strike.' },
+    { name: 'Crown of Wonder', at: 600, fx: { damageBonus: .5, healthPercent: .5 }, text: 'A crown of blossoms lights above her and every blow lands harder.' }],
   items: {
-    vnDew: { id: 'vnDew', name: 'Dewdrop Nectar', kind: 'Lumenvine Material', rarity: 'b', text: 'Raises the Lumenvine\'s Growth Points by 100. Use it in the Lumenvine room to level it up.' },
-    vnBloom: { id: 'vnBloom', name: 'Blossom Nectar', kind: 'Lumenvine Material', rarity: 'p', text: 'Raises the Lumenvine\'s Growth Points by 600. Use it in the Lumenvine room to level it up.' },
-    vnSun: { id: 'vnSun', name: 'Sunpetal Nectar', kind: 'Lumenvine Material', rarity: 'o', text: 'Raises the Lumenvine\'s Growth Points by 3,000. Use it in the Lumenvine room to level it up.' },
-    vnThorn: { id: 'vnThorn', name: 'Thorn Bud', kind: 'Lumenvine Material', rarity: 'o', text: 'Use in the Lumenvine room for good: ARP +25. The higher the Lumenvine level, the higher the usage limit.' },
-    vnRose: { id: 'vnRose', name: 'Rose Bloom', kind: 'Lumenvine Material', rarity: 'o', text: 'Use in the Lumenvine room for good: DEF +25, HP +400. The higher the Lumenvine level, the higher the usage limit.' },
-    vnLight: { id: 'vnLight', name: 'Light Blossom', kind: 'Lumenvine Material', rarity: 'r', text: 'Use in the Lumenvine room for good: ATK +60, Accuracy +0.1%, Lumenvine Bonus +2%. The higher the Lumenvine level, the higher the usage limit.' }
+    vnDew: { id: 'vnDew', name: 'Dewdrop Nectar', kind: 'Wonder Bloom Material', rarity: 'b', text: 'Raises the Wonder Bloom\'s Growth Points by 100. Use it in the Wonder Bloom room to level it up.' },
+    vnBloom: { id: 'vnBloom', name: 'Blossom Nectar', kind: 'Wonder Bloom Material', rarity: 'p', text: 'Raises the Wonder Bloom\'s Growth Points by 600. Use it in the Wonder Bloom room to level it up.' },
+    vnSun: { id: 'vnSun', name: 'Sunpetal Nectar', kind: 'Wonder Bloom Material', rarity: 'o', text: 'Raises the Wonder Bloom\'s Growth Points by 3,000. Use it in the Wonder Bloom room to level it up.' },
+    vnThorn: { id: 'vnThorn', name: 'Dawn Bud', kind: 'Wonder Bloom Material', rarity: 'o', text: 'Use in the Wonder Bloom room for good: ARP +25. The higher the Wonder Bloom level, the higher the usage limit.' },
+    vnRose: { id: 'vnRose', name: 'Rose Bloom', kind: 'Wonder Bloom Material', rarity: 'o', text: 'Use in the Wonder Bloom room for good: DEF +25, HP +400. The higher the Wonder Bloom level, the higher the usage limit.' },
+    vnLight: { id: 'vnLight', name: 'Light Blossom', kind: 'Wonder Bloom Material', rarity: 'r', text: 'Use in the Wonder Bloom room for good: ATK +60, Accuracy +0.1%, Bloom Bonus +2%. The higher the Wonder Bloom level, the higher the usage limit.' }
   },
   stage(lv) { let n = this.stages[0][1]; for (const [at, name] of this.stages) if (lv >= at) n = name; return n; },
   have(s, id) { return globalThis.WonderGear?.bagCount ? globalThis.WonderGear.bagCount(s, id) : (s.bag?.[id] || 0); },
@@ -76,7 +76,7 @@ const Lumenvine = {
     return { n, pts, lv: this.level(s) - lv0 };
   },
   crystalLeft(s, id) { const f = this.crystal(id); return f ? Math.max(0, this.cap(f, this.level(s)) - this.used(s, id)) : 0; },
-  crystalWhy(s, id) { const f = this.crystal(id); if (!f) return 'Unknown crystal.'; if (this.have(s, id) < 1) return 'No ' + f.name + ' in the bag.'; if (this.crystalLeft(s, id) < 1) return 'Limit reached: reach Lumenvine Lv.' + this.nextCapLv(this.level(s)) + ' to raise it.'; return ''; },
+  crystalWhy(s, id) { const f = this.crystal(id); if (!f) return 'Unknown crystal.'; if (this.have(s, id) < 1) return 'No ' + f.name + ' in the bag.'; if (this.crystalLeft(s, id) < 1) return 'Limit reached: reach Wonder Bloom Lv.' + this.nextCapLv(this.level(s)) + ' to raise it.'; return ''; },
   useCrystal(s, id, n = 1) {
     if (this.crystalWhy(s, id)) return 0;
     const k = Math.min(n, this.have(s, id), this.crystalLeft(s, id)); if (k < 1) return 0;
@@ -110,7 +110,7 @@ const Lumenvine = {
 if (typeof module !== 'undefined') module.exports = Lumenvine;
 // bag items and the Material Dungeon (the files they live in load before this one)
 if (typeof WonderGear !== 'undefined') for (const it of Object.values(Lumenvine.items)) if (!WonderGear.bagItemById[it.id]) { const x = { ...it, mat: true, art: true, vin: true }; WonderGear.bagItems.push(x); WonderGear.bagItemById[it.id] = x; }
-if (typeof MatDun !== 'undefined' && !MatDun.list.some(d => d.id === 'lumenvine')) MatDun.list.push({ id: 'lumenvine', mat: 'vnDew', name: 'Blossom Grove', short: 'Blossom Grove', what: 'Lumenvine', open: [800, 850, 900, 950], mats: [4, 7, 11, 16], art: 'lumenvine-bg', btn: ['Lumenvine', "vineRoomOpen('cityGameplay')"] });
+if (typeof MatDun !== 'undefined' && !MatDun.list.some(d => d.id === 'lumenvine')) MatDun.list.push({ id: 'lumenvine', mat: 'vnDew', name: 'Blossom Grove', short: 'Blossom Grove', what: 'Wonder Bloom', open: [800, 850, 900, 950], mats: [4, 7, 11, 16], art: 'lumenvine-bg', btn: ['Wonder Bloom', "vineRoomOpen('cityGameplay')"] });
 
 
 // ---------------------------------------------------------------------------------------------------- LUMENVINE_UI
@@ -127,8 +127,8 @@ function showVineRoom() {
   Lumenvine.state(S);
   const lv = Lumenvine.level(S), v = Lumenvine.data(S), all = typeof wgCP === 'function' ? wgCP(Lumenvine.bonus(S)) : 0;
   const now = Lumenvine.growth(S, lv), next = lv < Lumenvine.maxLv ? Lumenvine.growth(S, lv + 1) : null, need = Lumenvine.need(lv), pts = v.pts || 0;
-  const top = `<div class="wg-top"><button class="wg-back" data-back onclick="vineBack()" aria-label="Back">‹</button><b class="wg-ribbon">Lumenvine</b><span class="wg-wal">${uiIcon('gold')}${fmt(S.gold || 0)}</span><span class="wg-wal">${uiIcon('crystals')}${fmt(S.scales || 0)}</span></div>`;
-  const stage = `<div class="wg-stage sf-stage fm-stage vn-stage" style="background-image:url('${artPath('lumenvine-bg')}')"><b class="wg-cp">⚔ ${fmt(all)}</b><span class="vn-st">${Lumenvine.stage(lv)}</span><div class="fm-show"><i class="fm-halo"></i><img class="fm-hero" src="${typeof reinaWorldLookPath === 'function' ? reinaWorldLookPath() : artPath('reina-avatar')}" alt=""></div>
+  const top = `<div class="wg-top"><button class="wg-back" data-back onclick="vineBack()" aria-label="Back">‹</button><b class="wg-ribbon">Wonder Bloom</b><span class="wg-wal">${uiIcon('gold')}${fmt(S.gold || 0)}</span><span class="wg-wal">${uiIcon('crystals')}${fmt(S.scales || 0)}</span></div>`;
+  const stage = `<div class="wg-stage sf-stage fm-stage vn-stage" style="background-image:url('${artPath('lumenvine-bg')}')"><b class="wg-cp">⚔ ${fmt(all)}</b><span class="vn-st">${Lumenvine.stage(lv)}</span><img class="vn-fl" src="${artPath('forge-vnLight')}" alt=""><div class="fm-show"><i class="fm-halo"></i><img class="fm-hero" src="${typeof reinaWorldLookPath === 'function' ? reinaWorldLookPath() : artPath('reina-avatar')}" alt=""></div>
     <div class="wg-side"><button class="wg-priv ${Lumenvine.privOn(S) ? 'on' : ''}" onclick="${Lumenvine.privOn(S) ? '' : "typeof cuOffers==='function'&&cuOffers('priv')"}">${denPlain}<small>Privilege</small><b>+${Lumenvine.privPct}%</b></button></div></div>`;
   const skills = Lumenvine.skills.map((k, i) => { const n = Lumenvine.skillLv(lv, k); return `<button class="wg-skb ${n ? '' : 'off'}" onclick="vineSkill(${i})" aria-label="${k.name}">${denPlain}${vineSkillIcon(i)}${n ? '' : `<small>Lv.${k.at}</small>`}</button>`; }).join('');
   const crystals = Lumenvine.crystals.map(f => `<button class="wg-fe" onclick="vineCrystal('${f.id}')">${denPlain}${bagIcon(f.id)}<small>${fmt(Lumenvine.used(S, f.id))}/${fmt(Lumenvine.cap(f, lv))}</small>${!Lumenvine.crystalWhy(S, f.id) ? '<i class="wg-dot"></i>' : ''}</button>`).join('');
@@ -136,32 +136,32 @@ function showVineRoom() {
   const p0 = Lumenvine.pct(S), why = Lumenvine.upgradeWhy(S);
   const pots = Lumenvine.potions.map(p => `<button class="wg-ess fm-pot" onclick="vinePotion('${p.id}')">${denPlain}${bagIcon(p.id)}<b>${fmt(Lumenvine.have(S, p.id))}</b></button>`).join('');
   const body = `<div class="wg-panel"><div class="wg-row1"><div class="wg-skills">${skills}</div><div class="wg-feathers">${crystals}</div></div>
-   <div class="wg-row2"><ul class="wg-stats">${rows}${p0 ? `<li class="wg-pc"><span>Lumenvine Bonus</span><b>+${+p0.toFixed(2)}%</b></li>` : ''}</ul>
+   <div class="wg-row2"><ul class="wg-stats">${rows}${p0 ? `<li class="wg-pc"><span>Bloom Bonus</span><b>+${+p0.toFixed(2)}%</b></li>` : ''}</ul>
     <div class="wg-lv"><p><b>Lv.${lv}</b><span>${lv >= Lumenvine.maxLv ? 'MAX' : fmt(pts) + '/' + fmt(need)}</span></p><i class="wg-bar"><s style="width:${lv >= Lumenvine.maxLv ? 100 : pts / need * 100}%"></s></i>
      <div class="fm-pots">${pots}</div>
      <div class="wg-up"><button class="wg-gold fm-imp" ${why ? 'disabled' : ''} onclick="vineImprove(false)">${denPlain}Improve</button><button class="wg-gold" ${why ? 'disabled' : ''} onclick="vineImprove(true)">${denPlain}Auto Enhance</button></div>
      ${why ? `<p class="wg-why">${why}</p>` : `<p class="wg-why ok">Nectars give ${Lumenvine.potions.map(p => p.pts).join(' / ')} Growth Points</p>`}</div></div></div>`;
-  const bar = `<div class="wg-rooms fm-bar"><button onclick="starRoomOpen('vineRoom')">${denPlain}Starform</button><button class="on">${denPlain}Lumenvine</button><button onclick="starmaskOpen('vineRoom')">${denPlain}Starmask</button><button onclick="mindOpen('vineRoom')">${denPlain}Mind</button></div>`;
+  const bar = `<div class="wg-rooms fm-bar"><button onclick="starRoomOpen('vineRoom')">${denPlain}Starform</button><button class="on">${denPlain}Wonder Bloom</button><button onclick="starmaskOpen('vineRoom')">${denPlain}Starmask</button><button onclick="mindOpen('vineRoom')">${denPlain}Mind</button></div>`;
   $('#main').innerHTML = `<section class="wg-room sf-room fm-room vn-room">${top}${stage}${body}${bar}</section>`;
 }
 function vineImprove(all) {
   const r = Lumenvine.improve(S, all); if (!r.n) return toast(Lumenvine.upgradeWhy(S) || 'Nothing to do');
-  save(); showVineRoom(); toast(r.lv ? 'Lumenvine Lv.' + Lumenvine.level(S) + '!' : '+' + fmt(r.pts) + ' Growth Points');
+  save(); showVineRoom(); toast(r.lv ? 'Wonder Bloom Lv.' + Lumenvine.level(S) + '!' : '+' + fmt(r.pts) + ' Growth Points');
 }
 function vinePotion(id) {
   const p = Lumenvine.potion(id), it = WonderGear.bagItemById[id], have = Lumenvine.have(S, id), why = Lumenvine.level(S) >= Lumenvine.maxLv ? 'Highest level reached.' : have < 1 ? 'No ' + p.name + ' in the bag.' : '';
   popup(`<div class="wg-pop"><div class="wg-ph r-${it.rarity}">${bagIcon(id)}<div><b>${p.name}</b><small>Usage level: unlimited</small></div></div>
-   <p>Raises the Lumenvine's Growth Points by <b>${fmt(p.pts)}</b>. Use it here to level the Lumenvine up.</p><p class="wg-small">In the bag: ${fmt(have)} · Blossom Grove (Gameplay, Material) gives them.</p>
+   <p>Raises the Wonder Bloom's Growth Points by <b>${fmt(p.pts)}</b>. Use it here to level the Wonder Bloom up.</p><p class="wg-small">In the bag: ${fmt(have)} · Blossom Grove (Gameplay, Material) gives them.</p>
    <div class="wg-pb">${[1, 10].map(n => `<button class="wg-gold" ${why ? 'disabled' : ''} onclick="vineDrink('${id}',${n})">${denPlain}Use ${n}</button>`).join('')}<button class="wg-gold" ${why ? 'disabled' : ''} onclick="vineDrink('${id}',${Math.max(1, have)})">${denPlain}Use all</button></div>${why ? `<p class="wg-why">${why}</p>` : ''}</div>`);
   $('#modal').classList.add('bw-pop');
 }
 function vineDrink(id, n) {
   let k = 0, lv0 = Lumenvine.level(S); while (k < n && Lumenvine.drink(S, id)) k++;
-  if (!k) return toast('Nothing to use'); save(); $('#modal').close(); showVineRoom(); toast(Lumenvine.level(S) > lv0 ? 'Lumenvine Lv.' + Lumenvine.level(S) + '!' : 'Used ' + k + ' × ' + Lumenvine.potion(id).name);
+  if (!k) return toast('Nothing to use'); save(); $('#modal').close(); showVineRoom(); toast(Lumenvine.level(S) > lv0 ? 'Wonder Bloom Lv.' + Lumenvine.level(S) + '!' : 'Used ' + k + ' × ' + Lumenvine.potion(id).name);
 }
 function vineCrystal(id) {
   const f = Lumenvine.crystal(id), it = WonderGear.bagItemById[id], have = Lumenvine.have(S, id), left = Lumenvine.crystalLeft(S, id), why = Lumenvine.crystalWhy(S, id), lv = Lumenvine.level(S);
-  const gv = Object.entries(f.give).map(([k, n]) => `${vineStat(k)} +${vineVal(k, n)}`).join(', ') + (f.pct ? `, Lumenvine Bonus +${f.pct}%` : '');
+  const gv = Object.entries(f.give).map(([k, n]) => `${vineStat(k)} +${vineVal(k, n)}`).join(', ') + (f.pct ? `, Bloom Bonus +${f.pct}%` : '');
   popup(`<div class="wg-pop"><div class="wg-ph r-${it.rarity}">${bagIcon(id)}<div><b>${f.name}</b><small>In use ${fmt(Lumenvine.used(S, id))}/${fmt(Lumenvine.cap(f, lv))}</small></div></div>
    <p>After use, for good: <b>${gv}</b>. Reach Lumenvine Lv.${Lumenvine.nextCapLv(lv)} to raise the limit.</p><p class="wg-small">In the bag: ${fmt(have)} · Blossom Grove (Gameplay, Material) gives them.</p>
    <div class="wg-pb">${[1, 10].map(n => `<button class="wg-gold" ${why ? 'disabled' : ''} onclick="vineFeed('${id}',${n})">${denPlain}Use ${n}</button>`).join('')}<button class="wg-gold" ${why ? 'disabled' : ''} onclick="vineFeed('${id}',${Math.max(1, Math.min(have, left))})">${denPlain}Use all</button></div>${why ? `<p class="wg-why">${why}</p>` : ''}</div>`);
@@ -171,6 +171,6 @@ function vineFeed(id, n) { const k = Lumenvine.useCrystal(S, id, n); if (!k) ret
 function vineSkill(i) {
   const k = Lumenvine.skills[i], on = Lumenvine.skillLv(Lumenvine.level(S), k), fx = Object.entries(k.fx).map(([key, x]) => `${vineStat(key)} +${vineVal(key, x)}`).join(' and ');
   popup(`<div class="wg-pop"><div class="wg-ph r-o">${vineSkillIcon(i)}<div><b>${k.name}</b><small>Passive${on ? ' · active' : ''}</small></div></div><p>${k.text}</p>
-   <p>For good: <b>${fx}</b></p><p class="wg-small">${on ? 'Active.' : 'Lumenvine Lv.' + k.at + ' to activate.'}</p></div>`);
+   <p>For good: <b>${fx}</b></p><p class="wg-small">${on ? 'Active.' : 'Wonder Bloom Lv.' + k.at + ' to activate.'}</p></div>`);
   $('#modal').classList.add('bw-pop');
 }

@@ -2,7 +2,7 @@
 """Lumenvine room art (2026-12-08, image model, sources in art-source/lumenvine/):
 - items.png (three nectars + three blossoms in a row, transparent; the glow haze is cut) -> art-source/forge/vnDew|vnBloom|vnSun|vnThorn|vnRose|vnLight.webp,
 - skills.png (five round skills) -> assets/generated/lumenvine-skills.webp (5 x 1 of 256 px),
-- bg.png (twilight grove) -> assets/generated/lumenvine-bg.webp (1024 x 1536 q93),
+- bud.png (the Dawn Bud icon), bg.png (bright sky meadow with floating islands) -> assets/generated/lumenvine-bg.webp (1024 x 1536 q93),
 then build-forge-art.py for the bag icons.
     python3 scripts/build-lumenvine-art.py
 """
@@ -24,6 +24,9 @@ CUTS = [0, 175, 395, 690, 930, 1210, 1536]   # the glows of the three blossoms t
 for name, x0, x1 in zip(IDS, CUTS, CUTS[1:]):
     c = items.crop((x0, 0, x1, items.height)); c = c.crop(c.getchannel('A').point(lambda v: 255 if v > 20 else 0).getbbox())
     c.save(FORGE/f'{name}.webp', quality=95); print(name, c.size)
+# the fourth item (a thorny vine bud) was replaced by a smooth glowing bud: no thorns, no vines in our style
+bud = clean(Image.open(SRC/'bud.png').convert('RGBA')); bud = bud.crop(bud.getchannel('A').point(lambda v: 255 if v > 20 else 0).getbbox())
+bud.save(FORGE/'vnThorn.webp', quality=95); print('vnThorn (bud)', bud.size)
 T = 256; atlas = Image.new('RGBA', (T*5, T))
 for i, c in enumerate(columns(clean(Image.open(SRC/'skills.png').convert('RGBA')), 5)):
     f = (T - 8) / max(c.size); c = c.resize((round(c.width*f), round(c.height*f)), Image.LANCZOS)

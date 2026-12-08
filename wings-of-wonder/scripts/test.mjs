@@ -957,7 +957,7 @@ vm.runInContext(`{
  g.bagAdd(S,'vnDew',60);const r0=L.improve(S,false);if(!r0.lv||L.level(S)<1||r0.n!==1||g.bagCount(S,'vnDew')!==60-r0.n)throw Error('Improve: smallest nectars until the level rises');
  g.bagAdd(S,'vnSun',1);L.drink(S,'vnSun');if(L.data(S).pts<0||!valid(S))throw Error('Nectar adds Growth Points, save valid');
  S.lvine.lv=240;if(L.skillLv(240,L.skills[1])!==1||L.skillLv(239,L.skills[1])!==0)throw Error('Fixed passives open at Lv. 120 / 240 / ...');
- if(L.stage(0)!=='Seedling'||L.stage(250)!=='Budding Vine'||L.stage(900)!=='Everbloom')throw Error('Stage names');
+ if(L.stage(0)!=='Seedling'||L.stage(250)!=='Budding Bloom'||L.stage(900)!=='Everbloom')throw Error('Stage names');
  g.bagAdd(S,'vnLight',3);L.useCrystal(S,'vnLight',3);if(L.pct(S)!==6)throw Error('Lumenvine Bonus +2% per Light Blossom');
  const b=L.bonus(S);if(!(b.attack>0)||!(b.penetration>0)||!(b.defense>0))throw Error('Stats through bonus');
  S.lvine.f.vnThorn=9999;if(valid(S))throw Error('Over the limit is invalid');S.lvine.f.vnThorn=1;

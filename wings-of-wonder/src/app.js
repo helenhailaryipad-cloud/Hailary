@@ -1430,7 +1430,7 @@ function homePowers(){
   ['Hallowed Bow',"holyRoomOpen('up','home')",()=>typeof HolyRoom!=='undefined'&&HolyRoom.due(S)],
   ['Pet Aura',"auraRoomOpen('up','home')",()=>typeof AuraRoom!=='undefined'&&AuraRoom.due(S)],
   ['Starform',"starRoomOpen('home')",()=>typeof StarForm!=='undefined'&&StarForm.due(S)],
-  ['Lumenvine',"vineRoomOpen('home')",()=>typeof Lumenvine!=='undefined'&&Lumenvine.due(S)],
+  ['Wonder Bloom',"vineRoomOpen('home')",()=>typeof Lumenvine!=='undefined'&&Lumenvine.due(S)],
   ['Starmask',"starmaskOpen('home')",()=>typeof Starmask!=='undefined'&&Starmask.due(S)],
   ['Radiance',"radRoomOpen('up','home')",()=>typeof RadRoom!=='undefined'&&RadRoom.due(S)],
   ['Spirit Dragon',"dragonRoomOpen('up','home')",()=>typeof DragonRoom!=='undefined'&&DragonRoom.due(S)],
