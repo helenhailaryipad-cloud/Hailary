@@ -1204,7 +1204,7 @@ function petOpen(page,id){petPageNext=page||'';if(id)homePetPick=id;go('cityPet'
 function petLeave(){if(petBack==='wonders'){petBack='';filter='wings';go('collection')}else go('home')}
 const petPages=['Formation','Gallery','Assist','Badge'];
 function petTab(page,id){
- petPage=page;petFocus=id||petFocus||S.dragon;if(page==='Badge'&&id)emblemFilter='All';cityPet();
+ if(page==='Badge'&&id&&petPage!=='Badge')emblemFilter='All';petPage=page;petFocus=id||petFocus||S.dragon;cityPet();
 }
 function setPetTeam(team){
  S.dragon=team[0];S.petPartners=team.slice(1,3);S.petAssist=team.slice(3);
