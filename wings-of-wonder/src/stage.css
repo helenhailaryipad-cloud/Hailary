@@ -18592,3 +18592,10 @@ html body #stage #main .sm-gpills button.on{background:linear-gradient(#e8f2ff,#
 #stage #main .th-tools .th-skip[aria-pressed=true] i::before{content:"»»"}
 #stage #main .tw-skip{margin-left:.4em}
 .duel-skip{display:block;margin:.6em auto 0;min-height:0;padding:.3em 1.4em;border-radius:99px;border:1.5px solid #eed493;background:linear-gradient(#fffdf6,#f7e7b0);color:#7a4a0e;font:800 14px Arial}
+
+/* Title and name as ONE static plate (2026-12-08, user: "title and name together, no animation") */
+html body #stage .city-hud .city-id{position:absolute;left:25%;width:50%;top:21.5%;z-index:3;display:flex;flex-direction:column;align-items:center;gap:0;pointer-events:none}
+html body #stage .city-hud .city-id button.city-title,html body #stage .city-hud .city-id button.city-suptitle,html body #stage .city-hud .city-id .city-aura{position:static;left:auto;top:auto;transform:none;width:auto;height:auto;pointer-events:auto;animation:none}
+html body #stage .city-hud .city-id button.city-title{margin-bottom:-1.2%}
+html body #stage .city-hud .city-id .city-aura img{width:clamp(96px,21vw,150px);height:auto;display:block}
+html body #stage .city-hud .city-id .city-nm{display:block;margin-top:2px;padding:1px 14px 2px;border-radius:999px;background:#fffdf6e6;border:1.5px solid #e9c46f;color:#5a3406;font:800 clamp(11px,2.5vw,15px)/1.25 Arial,sans-serif;letter-spacing:.04em;text-shadow:none;text-transform:uppercase;white-space:nowrap;box-shadow:0 1px 3px #2a4a7a2e}

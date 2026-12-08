@@ -440,6 +440,12 @@ Character and Attributes light (2026-12-02, visual rule): the Character page (`r
 gold ribbon, an ivory stat card and a light bottom bar; its All attributes pop-up (`openHeroStats`, `#modal.bw-pop.hs-pop`)
 and the v301 Attributes sheet (`characterSheet`) are ivory with gold tabs (CSS "Character / Attributes, light look").
 
+## Home title + name as one plate (2026-12-08)
+User: "title and name together, no animation". On the home screen the worn title (or the supreme-set ribbon, or the default plate) and the hero's name are ONE
+static block `.city-id` above her head (`home()`: title on top, name pill `.city-nm` right under it; the old `<b>` name inside `.city-hero` collided with the title
+and vanished behind it). No animation on either. CSS "Title and name as ONE static plate" at the end of `stage.css`.
+Pets Badge page: choosing a pet in the strip keeps the rarity filter (`petTab` reset it to All).
+
 ## Home Reina alive (2026-11-28)
 User: "animate Reina too, she stands like a statue". `heroLiveLayers()` in `app.js` composes the worn look twice at the
 same size (every slot but `wingsBack`, and `wingsBack` alone) and `home()` stacks them in `.hero-live` (falls back to the
