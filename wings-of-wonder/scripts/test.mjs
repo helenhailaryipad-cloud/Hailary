@@ -941,7 +941,8 @@ vm.runInContext(`{
  S.starform.lv=170;S.starform.pts=0;g.bagAdd(S,'frmDawn',60);const r=F.improve(S,false);if(!r.lv||F.level(S)!==171||g.bagCount(S,'frmDawn')!==60-r.n)throw Error('Improve: smallest draughts until the level rises');
  g.bagAdd(S,'frmVein',300);if(F.useCrystal(S,'frmVein',300)!==F.cap(F.crystal('frmVein'),171)||F.crystalWhy(S,'frmVein')==='')throw Error('Crystal limit');
  g.bagAdd(S,'frmSun',3);F.useCrystal(S,'frmSun',3);if(F.pct(S)!==6)throw Error('Starform Bonus +2% per Sunheart');
- S.starform.lv=500;if(F.skillLv(500,F.skills[4])!==1||F.skillLv(10,F.skills[1])!==0)throw Error('Skills open at their levels');
+ S.starform.lv=500;if(F.skillLv(500,F.skills[4])!==1||F.skillLv(198,F.skills[1])!==0||F.skillLv(199,F.skills[1])!==1)throw Error('Fixed skills open at Lv. 99 / 199 / 299 / 399 / 499');
+ if(JSON.stringify(F.skillStats(499))!==JSON.stringify({health:12500,elementalDefense:750,healthPercent:1,elementalDefensePercent:.4,attackPercent:.8,elementalAttackPercent:.3}))throw Error('Skill stats like the photos');
  S.starform.f.frmVein=9999;if(valid(S))throw Error('Over the limit is invalid');S.starform.f.frmVein=1;
  starRoomOpen('home');if(!$('#main').innerHTML.includes('fm-room')||!$('#main').innerHTML.includes('Auto Enhance'))throw Error('Starform room opens');
  starPotion('frmDawn');$('#modal').close();starCrystal('frmVein');$('#modal').close();starSkill(0);$('#modal').close();g.bagAdd(S,'frmVein',1);bagOpen('i:frmVein');if(!$('#modalBody').innerHTML.includes('starRoomOpen'))throw Error('Bag card opens the room');

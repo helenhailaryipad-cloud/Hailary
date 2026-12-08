@@ -6,32 +6,34 @@
 // a third 41/200, "Reach 192 increases the usage limit"), five skills of which one is open at Lv. 170; bottom tabs Diviniform /
 // Parasite / Divine Mask / Mind). Own names, art and numbers (flat ~1/4: it is an early system). Placeholders.
 // - ONE level 0-1000, `need(lv)` 24 + 33.4 lv (5,702 at Lv.170 like the photo). Draughts (bag items) give Blessing Points.
-// - Crystals: Greenvein Shard (HP), Emberglow Crystal (ATK + ELEM. ATK), Sunheart Crystal (HP + ELEM. DEF + Starform Bonus +2%);
+// - Crystals: Greenvein Shard (HP), Emberglow Crystal (ELEM. DEF), Sunheart Crystal (HP + ELEM. DEF + Starform Bonus +2%);
 //   the usage limit of each rises every `capStep` 24 levels ("Reach Lv. 192 raises the limit"). Starform Bonus % (Sunheart +
 //   Companion Privilege) multiplies the level and crystal stats.
-// - Five skills at Lv. 10 / 200 / 300 / 400 / 500 (+1 every 50). Its own Material Dungeon Genesis Spire (`MatDun.list`, id `starform`).
+// - Five fixed passive skills (no levels) open at Lv. 99 / 199 / 299 / 399 / 499 (user photos 2026-12-08: Path of Light HP +49,999, Sacred Realm
+//   ELEM. DEF +2,999, Dragon's Blessing base HP +1%, Demon's Insight ELEM. DEF +0.4%, Divine Physique base ATK +0.8% / ELEM. ATK +0.3%; ours: flat /4).
+//   Its own Material Dungeon Genesis Spire (`MatDun.list`, id `starform`).
 // Optional save `S.starform {lv, pts, f{crystal: used}}` (`StarForm.valid`). UI below STARFORM_UI.
 const StarForm = {
-  maxLv: 1000, capStep: 24, privPct: 7, skillStep: 50, skillMax: 10,
+  maxLv: 1000, capStep: 24, privPct: 7,
   need(lv) { return Math.round(24 + 33.4 * lv); },
   perLv: { attack: 6, elementalAttack: 3, health: 170, elementalDefense: 3 },
   potions: [{ id: 'frmDawn', name: 'Dawn Draught', pts: 100 }, { id: 'frmMoon', name: 'Moon Draught', pts: 600 }, { id: 'frmStar', name: 'Starfall Draught', pts: 3000 }],
   crystals: [
     { id: 'frmVein', name: 'Greenvein Shard', give: { health: 600 }, k: 25 },
-    { id: 'frmEmber', name: 'Emberglow Crystal', give: { attack: 30, elementalAttack: 15 }, k: 25 },
+    { id: 'frmEmber', name: 'Emberglow Crystal', give: { elementalDefense: 30 }, k: 25 },
     { id: 'frmSun', name: 'Sunheart Crystal', give: { health: 1200, elementalDefense: 60 }, pct: 2, k: 12.5 }],
   skills: [
-    { name: 'Starlit Mantle', at: 10, fx: { damageReduction: .5 }, text: 'A mantle of starlight turns part of every blow aside.' },
-    { name: 'Moonstream', at: 200, fx: { healthPercent: .5 }, text: 'A stream of moonlight flows through the silhouette and mends her.' },
-    { name: 'Comet Strike', at: 300, fx: { elementalAttackPercent: .5 }, text: 'A comet circles her and lends its fire to element strikes.' },
-    { name: 'Lotus Bloom', at: 400, fx: { defensePercent: .5 }, text: 'A lotus of light opens and hardens her armour.' },
-    { name: 'Crown of Dawn', at: 500, fx: { damageBonus: .5 }, text: 'A crown of dawn lights over the constellation and sharpens every strike.' }],
+    { name: 'Starlit Mantle', at: 99, fx: { health: 12500 }, text: 'A mantle of starlight settles on the silhouette and lasts for good.' },
+    { name: 'Moonstream', at: 199, fx: { elementalDefense: 750 }, text: 'A stream of moonlight hardens her against every element.' },
+    { name: 'Comet Veil', at: 299, fx: { healthPercent: 1 }, text: 'A veil of comet dust thickens her base health.' },
+    { name: 'Lotus Bloom', at: 399, fx: { elementalDefensePercent: .4 }, text: 'A lotus of light opens and strengthens her element guard.' },
+    { name: 'Crown of Dawn', at: 499, fx: { attackPercent: .8, elementalAttackPercent: .3 }, text: 'A crown of dawn lights over the constellation and sharpens her strikes.' }],
   items: {
     frmDawn: { id: 'frmDawn', name: 'Dawn Draught', kind: 'Starform Material', rarity: 'b', text: 'Raises the Starform\'s Blessing Points by 100. Use it in the Starform room to level it up.' },
     frmMoon: { id: 'frmMoon', name: 'Moon Draught', kind: 'Starform Material', rarity: 'p', text: 'Raises the Starform\'s Blessing Points by 600. Use it in the Starform room to level it up.' },
     frmStar: { id: 'frmStar', name: 'Starfall Draught', kind: 'Starform Material', rarity: 'o', text: 'Raises the Starform\'s Blessing Points by 3,000. Use it in the Starform room to level it up.' },
     frmVein: { id: 'frmVein', name: 'Greenvein Shard', kind: 'Starform Material', rarity: 'o', text: 'Use in the Starform room for good: HP +600. The higher the Starform level, the higher the usage limit.' },
-    frmEmber: { id: 'frmEmber', name: 'Emberglow Crystal', kind: 'Starform Material', rarity: 'o', text: 'Use in the Starform room for good: ATK +30, ELEM. ATK +15. The higher the Starform level, the higher the usage limit.' },
+    frmEmber: { id: 'frmEmber', name: 'Emberglow Crystal', kind: 'Starform Material', rarity: 'o', text: 'Use in the Starform room for good: ELEM. DEF +30. The higher the Starform level, the higher the usage limit.' },
     frmSun: { id: 'frmSun', name: 'Sunheart Crystal', kind: 'Starform Material', rarity: 'r', text: 'Use in the Starform room for good: HP +1,200, ELEM. DEF +60, Starform Bonus +2%. The higher the Starform level, the higher the usage limit.' }
   },
   have(s, id) { return globalThis.WonderGear?.bagCount ? globalThis.WonderGear.bagCount(s, id) : (s.bag?.[id] || 0); },
@@ -44,7 +46,7 @@ const StarForm = {
   potion(id) { return this.potions.find(p => p.id === id); },
   cap(f, lv) { return Math.round(f.k * (Math.floor(lv / this.capStep) + 1)); },
   nextCapLv(lv) { return (Math.floor(lv / this.capStep) + 1) * this.capStep; },
-  skillLv(lv, k) { return lv < k.at ? 0 : Math.min(this.skillMax, 1 + Math.floor((lv - k.at) / this.skillStep)); },
+  skillLv(lv, k) { return lv >= k.at ? 1 : 0; },
   privOn(s) { return typeof CompUp !== 'undefined' && CompUp.privOn(s); },
   pct(s) { const h = this.crystals.find(f => f.pct); return Math.round((this.used(s, h.id) * h.pct + (this.privOn(s) ? this.privPct : 0)) * 100) / 100; },
   growth(s, lv = this.level(s)) {
@@ -131,7 +133,7 @@ function showStarRoom() {
   const top = `<div class="wg-top"><button class="wg-back" data-back onclick="starBack()" aria-label="Back">‹</button><b class="wg-ribbon">Starform</b><span class="wg-wal">${uiIcon('gold')}${fmt(S.gold || 0)}</span><span class="wg-wal">${uiIcon('crystals')}${fmt(S.scales || 0)}</span></div>`;
   const stage = `<div class="wg-stage sf-stage fm-stage" style="background-image:url('${artPath('starform-bg')}')"><b class="wg-cp">⚔ ${fmt(all)}</b><div class="fm-show"><i class="fm-halo"></i><img class="fm-hero" src="${typeof reinaWorldLookPath === 'function' ? reinaWorldLookPath() : artPath('reina-avatar')}" alt=""></div>
     <div class="wg-side"><button class="wg-priv ${StarForm.privOn(S) ? 'on' : ''}" onclick="${StarForm.privOn(S) ? '' : "typeof cuOffers==='function'&&cuOffers('priv')"}">${denPlain}<small>Privilege</small><b>+${StarForm.privPct}%</b></button></div></div>`;
-  const skills = StarForm.skills.map((k, i) => { const n = StarForm.skillLv(lv, k); return `<button class="wg-skb ${n ? '' : 'off'}" onclick="starSkill(${i})" aria-label="${k.name}">${denPlain}${starSkillIcon(i)}<small>Lv.${n || k.at}</small></button>`; }).join('');
+  const skills = StarForm.skills.map((k, i) => { const n = StarForm.skillLv(lv, k); return `<button class="wg-skb ${n ? '' : 'off'}" onclick="starSkill(${i})" aria-label="${k.name}">${denPlain}${starSkillIcon(i)}${n ? '' : `<small>Lv.${k.at}</small>`}</button>`; }).join('');
   const crystals = StarForm.crystals.map(f => `<button class="wg-fe" onclick="starCrystal('${f.id}')">${denPlain}${bagIcon(f.id)}<small>${fmt(StarForm.used(S, f.id))}/${fmt(StarForm.cap(f, lv))}</small>${!StarForm.crystalWhy(S, f.id) ? '<i class="wg-dot"></i>' : ''}</button>`).join('');
   const rows = Object.keys(StarForm.perLv).map(k => `<li><span>${starStat(k)}</span><b>${starVal(k, now[k] || 0)}</b>${next && (next[k] || 0) > (now[k] || 0) ? `<em>▲ ${starVal(k, (next[k] || 0) - (now[k] || 0))}</em>` : ''}</li>`).join('');
   const p0 = StarForm.pct(S), why = StarForm.upgradeWhy(S);
@@ -170,9 +172,8 @@ function starCrystal(id) {
 }
 function starFeed(id, n) { const k = StarForm.useCrystal(S, id, n); if (!k) return toast(StarForm.crystalWhy(S, id)); save(); $('#modal').close(); showStarRoom(); toast('Used ' + k + ' × ' + StarForm.crystal(id).name); }
 function starSkill(i) {
-  const k = StarForm.skills[i], lv = StarForm.level(S), n = StarForm.skillLv(lv, k), fx = m => Object.entries(k.fx).map(([key, x]) => `${starStat(key)} +${starVal(key, x * m)}`).join(', ');
-  const nextAt = n ? (n < StarForm.skillMax ? k.at + n * StarForm.skillStep : 0) : k.at;
-  popup(`<div class="wg-pop"><div class="wg-ph r-o">${starSkillIcon(i)}<div><b>${k.name}</b><small>${n ? 'Lv.' + n + ' / ' + StarForm.skillMax : 'Opens at Starform Lv.' + k.at}</small></div></div><p>${k.text}</p>
-   <p>${n ? 'Now: <b>' + fx(n) + '</b>' : 'Lv.1: <b>' + fx(1) + '</b>'}</p>${nextAt ? `<p class="wg-small">Next level at Starform Lv.${nextAt}: ${fx(n + 1)}</p>` : '<p class="wg-small">Highest level.</p>'}</div>`);
+  const k = StarForm.skills[i], on = StarForm.skillLv(StarForm.level(S), k), fx = Object.entries(k.fx).map(([key, x]) => `${starStat(key)} +${starVal(key, x)}`).join(' and ');
+  popup(`<div class="wg-pop"><div class="wg-ph r-o">${starSkillIcon(i)}<div><b>${k.name}</b><small>Passive${on ? ' · active' : ''}</small></div></div><p>${k.text}</p>
+   <p>For good: <b>${fx}</b></p><p class="wg-small">${on ? 'Active.' : 'Starform Lv.' + k.at + ' to activate.'}</p></div>`);
   $('#modal').classList.add('bw-pop');
 }

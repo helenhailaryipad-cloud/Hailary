@@ -3078,10 +3078,12 @@ bottom tabs Diviniform / Parasite / Divine Mask / Mind. Own name "Starform", nam
 screen `starRoom`, Level road Lv. 150 (`Unlocks.list` id `starform`), Power Up row "Starform", bag item cards. Placeholders.
 - ONE level 0-1000, `need(lv)` 24 + 33.4 lv (5,702 at Lv.170). Draughts (`frmDawn` 100 / `frmMoon` 600 / `frmStar` 3,000 points, `drink`)
   fill the bar; Improve = smallest draughts first until the level rises, Auto Enhance = all (`improve(s, all)`).
-- Crystals `frmVein` Greenvein Shard (HP +600), `frmEmber` Emberglow Crystal (ATK +30, ELEM. ATK +15), `frmSun` Sunheart Crystal (HP +1,200,
+- Crystals `frmVein` Greenvein Shard (HP +600), `frmEmber` Emberglow Crystal (ELEM. DEF +30), `frmSun` Sunheart Crystal (HP +1,200,
   ELEM. DEF +60, Starform Bonus +2%): usage limit `cap(f, lv)` = k x (floor(lv / 24) + 1), k 25 / 25 / 12.5 (200 / 200 / 100 at Lv.170,
   next limit at Lv.192 like the photo). Starform Bonus % (Sunheart + Companion Privilege 7) multiplies level and crystal stats.
-- Five skills at Lv. 10 / 200 / 300 / 400 / 500 (+1 every 50): Starlit Mantle, Moonstream, Comet Strike, Lotus Bloom, Crown of Dawn.
+- Five FIXED passives (no levels, 2026-12-08 photos of the skill tooltips) open at Lv. 99 / 199 / 299 / 399 / 499: Starlit Mantle HP +12,500, Moonstream
+  ELEM. DEF +750, Comet Veil base HP +1%, Lotus Bloom ELEM. DEF Bonus +0.4%, Crown of Dawn ATK Bonus +0.8% and ELEM. ATK Bonus +0.3% (reference flat / 4,
+  percents kept). Tooltip: Passive, description, "Starform Lv.N to activate". The third crystal is Emberglow (ELEM. DEF +30, reference Royal Crystal +120).
 - Material Dungeon Genesis Spire (`MatDun.list` id `starform`, Lv. 150 / 200 / 250 / 300): Dawn Draught + Moon Draught, crystals, Starfall chance.
 - The stage shows the worn look (`reinaWorldLookPath()`) as a blue hologram by a CSS filter chain on the img (`.fm-hero`) on the night sky `starform-bg`.
 - Optional save `S.starform {lv, pts, f{crystal: used}}` (`StarForm.valid`). Stats through `StarForm.bonus` in `stats()`.
