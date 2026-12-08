@@ -1191,7 +1191,7 @@ function duelRoom(){
   ${nav}</section>`;
 }
 
-let petPage='Formation',petFocus=null,emblemFilter='All',petBack='',petBackNext='',petPageNext='';
+let petStripReset=false,petPage='Formation',petFocus=null,emblemFilter='All',petBack='',petBackNext='',petPageNext='';
 // Open the Pets room on a page and pet from elsewhere (bag item cards, the home Power Up menu): openScreen reads both.
 function petOpen(page,id){petPageNext=page||'';if(id)homePetPick=id;go('cityPet')}
 // Leaving the room: back to Wonders when it was opened from the Pets tab there, otherwise to the city.
@@ -1380,7 +1380,7 @@ function cityPet(){
  const stripBefore=document.querySelector('.spirit-room.den .den-strip'),stripX=stripBefore?stripBefore.scrollLeft:0,stripPage=document.querySelector('.spirit-room.den')?.dataset?.page;
  const rules=WonderGear,team=rules.petTeam(S),pets=petOrder(ITEMS.filter(p=>p.type==='dragon'));
  if(!petFocus||petPage==='Formation'&&!team.slice(0,3).includes(petFocus))petFocus=S.dragon;
- if(petPage==='Badge'&&emblemFilter!=='All'&&item(petFocus).rarity!==emblemFilter)petFocus=pets.find(p=>p.rarity===emblemFilter)?.id||S.dragon;
+ if(petPage==='Badge'&&emblemFilter!=='All'&&item(petFocus).rarity!==emblemFilter)petFocus=(pets.find(p=>p.rarity===emblemFilter&&S.owned.includes(p.id))||pets.find(p=>p.rarity===emblemFilter))?.id||S.dragon;
  const p=item(petFocus),owned=S.owned.includes(p.id),lv=rules.petLevel(S,p.id),atk=rules.petAttack(S,p.id),rank=rules.badgeRank(S,p.id),stars=petStarCount(p.id);
  const [tag,key]=petRarity[p.rarity]||[p.rarity,'r'],kind=p.title.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
  const fam=rules.familiars.some(q=>q.id===p.id),shards=rules.state(S).materials.shard,starShards=p.id==='d1'?S.emberShards||0:fam?rules.petStarFund(S,p.id):shards,teamAtk=rules.petTeamAttack(S);
@@ -1508,11 +1508,11 @@ function cityPet(){
    +'<section class="den-panel"><h3>Badge Forge</h3><p>Bonus ATK <b>+'+rank*5+'</b>'+(rank<20?' → <b>+'+(rank+1)*5+'</b>':'')+'</p><div class="den-exp"><small>RANK</small><span><i style="width:'+rank/20*100+'%"></i><b>'+rank+' / 20</b></span></div></section>'
    +'<div class="den-starup"><span class="den-orb">'+art(p,'')+'</span>'+(owned?buy(offers.Badge):'<div class="den-cost">Unlock this pet in Gallery first</div>')+'</div>'
    +strip(pets.filter(q=>emblemFilter==='All'||q.rarity===emblemFilter),'Badge')
-   +'<div class="den-filters">'+['All',...new Set(pets.map(q=>q.rarity))].map(f=>'<button aria-pressed="'+(emblemFilter===f)+'" onclick="emblemFilter=\''+f+'\';cityPet()">'+denPlain+f+'</button>').join('')+'</div>';
+   +'<div class="den-filters">'+['All',...['Common','Rare','Epic','Super Rare','Legendary'].filter(r=>pets.some(q=>q.rarity===r))].map(f=>'<button aria-pressed="'+(emblemFilter===f)+'" onclick="emblemFilter=\''+f+'\';petStripReset=true;cityPet()">'+denPlain+f+'</button>').join('')+'</div>';
  }
  const side=petPage==='Synthesize'||petPage==='Summon'||petPage==='Evolve',inner=petPage==='Talent'||petPage==='TalentShop';   // side rooms of the Gallery and of Formation
  $('#main').innerHTML='<section class="spirit-room den" data-page="'+petPage+'"><div class="den-top"><strong class="den-ribbon">'+(petPage==='TalentShop'?'Talent Shop':petPage)+'</strong>'+top+'</div><div class="den-body">'+body+'</div><div class="spirit-nav"><button data-back aria-label="'+(petPage==='TalentShop'?'Back to Talents':inner?'Back to Formation':side?'Back to Gallery':petBack==='wonders'?'Back to Wonders':'Back to city')+'" onclick="'+(petPage==='TalentShop'?'petTab(\'Talent\')':inner?'petTab(\'Formation\')':side?'petTab(\'Gallery\')':'petLeave()')+'">‹</button>'+petPages.map((page,i)=>'<button aria-pressed="'+(page===petPage||side&&page==='Gallery'||inner&&page==='Formation')+'" onclick="petTab(\''+page+'\')">'+artImage(['hud-pet','hud-bag','hud-companion','hud-forge'][i],'')+page+'</button>').join('')+'</div></section>';
- {const st=document.querySelector('.spirit-room.den .den-strip');if(st&&stripX&&stripPage===petPage)st.scrollLeft=stripX}
+ {const st=document.querySelector('.spirit-room.den .den-strip');if(st&&stripX&&stripPage===petPage&&!petStripReset)st.scrollLeft=stripX;petStripReset=false}
 }
 
 let companionKey='elf',companionKeyNext='',companionMode='Upgrade',companionPick={};
