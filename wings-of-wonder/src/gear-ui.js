@@ -2822,3 +2822,25 @@ function citySynth(){
  <p class="sy-lead">Merge spare things into finer ones. Equipment is made in <b>Gear Crafting</b> (Bag bar).</p>
  <div class="sy-grid">${rows.map(([ic,n,t,dot,go])=>`<button class="sy-card" onclick="${go}">${denPlain}${bagIcon(ic.replace(/^forge-/,''))}<b>${n}</b><span>${t}</span>${dot?'<i class="sy-dot"></i>':''}</button>`).join('')}</div></section>`;
 }
+
+/* World Map (2026-12-08, user photos of the reference's World Map: "it changes nothing, it is just where she stands: to be
+   away from other players, or if the colour of the place is too bright"). The place pill at the top right of the home screen
+   opens the map; a place needs its hero level; Confirm swaps the home background (optional save field S.place = id). */
+const PLACES=[
+ {id:'garden',name:'Sky Garden',lv:1,x:42,y:41,art:'assets/sunny-garden.webp',note:'Sunny meadows, where it all began.'},
+ {id:'grove',name:'Whisperwood Grove',lv:15,x:27,y:22,art:'place-grove',note:'A misty dusk wood of glowing seeds.'},
+ {id:'fortress',name:'Amberwatch Fortress',lv:40,x:68,y:19,art:'place-fortress',note:'Autumn ramparts in the evening light.'},
+ {id:'bay',name:'Lantern Bay',lv:125,x:78,y:50,art:'place-bay',note:'A calm moonlit cove with hanging lanterns.'},
+ {id:'spire',name:'Pharos Spire',lv:250,x:48,y:68,art:'place-spire',note:'A quiet marble terrace above the clouds.'}];
+function placeNow(){return PLACES.find(p=>p.id===S.place)||PLACES[0]}
+function placeOpen(p){return window.WOW_NO_GATE||level()>=p.lv}
+function placeBgStyle(){const p=placeNow();if(p.id==='garden')return '';return `--home-bg:url('${artPath(p.art)}')`}
+function placeTap(id){const p=PLACES.find(x=>x.id===id);if(!p)return;
+ if(!placeOpen(p)){toast(p.name+' opens at Lv. '+p.lv);return}
+ if(p.id===placeNow().id){toast('You are already in '+p.name);return}
+ popup(`<div class="pl-ask"><h3>Notice</h3><p>Go to <b>${esc(p.name)}</b>?</p><small>${p.note} It changes only the look of your home screen.</small><div class="pl-btns"><button class="pl-no" onclick="$('#modal').close()">${denPlain}Cancel</button><button class="pl-yes" onclick="placeGo('${p.id}')">${denPlain}Confirm</button></div></div>`);$('#modal').classList.add('bw-pop')}
+function placeGo(id){const p=PLACES.find(x=>x.id===id);if(!p||!placeOpen(p))return;S.place=id;save();$('#modal').close();toast('Welcome to '+p.name+'!');go('home')}
+function showWorldMap(){const cur=placeNow();
+ $('#main').innerHTML=`<section class="pl-room"><div class="pl-top"><button data-back aria-label="Back" onclick="go('home')">‹</button><h2>World Map</h2></div>
+ <div class="pl-mapbox"><div class="pl-map"><img src="${artPath('place-map')}" alt="">${PLACES.map(p=>{const open=placeOpen(p);return `<button class="pl-pin${p.id===cur.id?' here':''}${open?'':' lock'}" style="left:${p.x}%;top:${p.y}%" onclick="placeTap('${p.id}')">${denPlain}${p.id===cur.id?`<img class="pl-face" src="${reinaFaceUrl()||artPath('reina-avatar')}" alt="">`:''}<b>${p.name}</b><span>${open?'Lv. '+p.lv:'🔒 Lv. '+p.lv}</span></button>`}).join('')}</div></div>
+ <p class="pl-lead">Where you stand changes only the look of your home screen. Pick a place that is quiet, or one whose colours are easier on the eyes.</p></section>`}

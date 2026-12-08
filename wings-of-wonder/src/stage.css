@@ -17966,7 +17966,7 @@ html body #stage #main .ra-room .ra-orb.aura>span img{width:80%!important;height
    the pets stand out; the painting itself is unchanged. */
 .city-hud{background:#cfe0ea!important}
 .city-hud::before{content:"";position:absolute;inset:-8px;z-index:-1;pointer-events:none;
- background:linear-gradient(180deg,#1b2e5a66,transparent 40%,#ffffff1f 70%,#4a305033),url('assets/sunny-garden.webp') center/cover;
+ background:linear-gradient(180deg,#1b2e5a66,transparent 40%,#ffffff1f 70%,#4a305033),var(--home-bg,url('assets/sunny-garden.webp')) center/cover;
  filter:saturate(.62) brightness(1.03) contrast(.92) blur(2px)}
 /* The rider sways and bobs gently like the pets (2026-12-07, user: "the same swaying on the mount"): hero and riding wings
    turn about the same point (the mount's feet, 50% / 65% of the room) so the wings stay on her back. */
@@ -18626,3 +18626,36 @@ html body #stage #main .sy-room button.sy-craft{position:static;display:block;ma
 .sy-room button::before,.sy-room button::after{content:none!important;display:none!important}
 .sy-lead b{color:#8a5a12!important}
 .sy-room *{text-shadow:none!important;-webkit-text-stroke:0}.sy-top h2{-webkit-text-stroke:2px #4a6ab0!important;text-shadow:0 3px 0 #4a6ab0!important}
+
+/* World Map (2026-12-08): place pill on home, map room, confirm card. Light room, the island floats on it. */
+html body[data-screen=home] #stage #main .city-hud button.city-place{cursor:pointer;font:inherit;font-weight:800;pointer-events:auto;white-space:nowrap;max-width:none;width:auto;font-size:.82em;padding:.15em .7em;right:1.4%;overflow:hidden;text-overflow:ellipsis;max-width:23%}
+body[data-screen=worldMap] #stage{width:min(100%,86dvh)!important;max-width:none!important}
+body[data-screen=worldMap] #stage>:is(header,nav,footer),body[data-screen=worldMap] .return-to-menu{display:none!important}
+body[data-screen=worldMap] #stage>#main{inset:0!important;width:100%;height:100%;padding:0!important;display:block;overflow:hidden}
+.pl-room{position:relative;width:100%;height:100%;container-type:size;display:flex;flex-direction:column;align-items:center;background:linear-gradient(180deg,#cfe6f7,#f6f1e4 70%,#fbf6ea);color:#4a3a20;font:700 min(2.3cqw,1.7cqh) Arial,sans-serif;overflow:hidden}
+.pl-top{width:100%;display:flex;align-items:center;justify-content:center;position:relative;padding:2.2cqh 0 1cqh;flex:none}
+.pl-top h2{margin:0;padding:.35em 1.8em;font:800 min(4.4cqw,3cqh) Georgia,serif;color:#7a4e10;background:linear-gradient(#fff7da,#f1d98f);border:2px solid #d4a64a;border-radius:.6em;text-shadow:none}
+.pl-top button[data-back]{position:absolute;left:2.5%;top:50%;transform:translateY(-45%)}
+.pl-mapbox{flex:1 1 auto;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;container-type:size}
+.pl-map{position:relative;aspect-ratio:1014/989;width:min(96cqw,102.5cqh)}
+.pl-map>img{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 .8cqh 1.4cqh #3a4a6a55)}
+html body #stage #main .pl-map button.pl-pin{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:.1em;min-width:0;width:auto;height:auto;padding:.25em .8em .3em;border:2px solid #d4a64a;border-radius:.7em;background:linear-gradient(#fffdf2,#f4e6bd);color:#5a3a10;box-shadow:0 .3cqh .8cqh #3a2a1055;font:800 min(3.3cqw,2.3cqh) Arial,sans-serif;text-shadow:none;cursor:pointer;white-space:nowrap;min-height:0!important;line-height:1.15}
+html body #stage #main .pl-map button.pl-pin b{font:inherit;color:#5a3a10;text-shadow:none}
+html body #stage #main .pl-map button.pl-pin span{font:700 .85em Arial,sans-serif;color:#8a6a2a;text-shadow:none}
+html body #stage #main .pl-map button.pl-pin.here{border-color:#e07a3a;background:linear-gradient(#fff6e2,#ffe0a8);box-shadow:0 0 0 .3em #ffd36a88,0 .3cqh .8cqh #3a2a1055;padding-top:2.3em}
+html body #stage #main .pl-map button.pl-pin.lock{filter:grayscale(.45);opacity:.9}
+.pl-pin .pl-face{position:absolute;left:50%;top:0;transform:translate(-50%,-55%);width:2.8em;height:2.8em;border-radius:50%;border:2px solid #e0a63a;background:#fff;object-fit:cover}
+.pl-lead{flex:none;margin:0;padding:1.2cqh 8% 2.4cqh;text-align:center;font-weight:600;color:#6a5a40}
+.pl-ask,.pl-ask *{text-shadow:none!important}
+.pl-ask{text-align:center;color:#4a3a20}.pl-ask h3{margin:0 0 .6em;padding:.35em;background:linear-gradient(#8fc3ee,#5f9ee0);color:#fff;border-radius:.5em;text-shadow:none}
+.pl-ask p{font-size:1.15em;margin:.6em 0}.pl-ask small{display:block;color:#7a6a50;margin-bottom:1em}
+.pl-btns{display:flex;gap:.8em;justify-content:center}
+html body #stage .pl-btns button{min-width:7em;padding:.5em 1em;border-radius:1.2em;font:800 1em Arial,sans-serif;text-shadow:none;cursor:pointer}
+html body #stage .pl-btns .pl-no{background:linear-gradient(#e6f4ff,#bfe0f8);border:2px solid #7fb4e0;color:#2c5a86}
+html body #stage .pl-btns .pl-yes{background:linear-gradient(#fff3b8,#f0cf5a);border:2px solid #d4a64a;color:#7a4e10}
+
+#modal.bw-pop:has(.pl-ask){background:#fffaf0!important;border:2px solid #d4a64a!important}
+#modal.bw-pop:has(.pl-ask) .pl-ask small{color:#7a6a50!important}
+
+.pl-ask p,.pl-ask p b{color:#4a3a20!important}.pl-ask p b{color:#8a5a12!important}
+html body[data-screen=worldMap] #stage #main .pl-top button[data-back]{position:absolute!important;left:3%!important;top:50%!important;transform:translateY(-45%)!important}

@@ -3672,3 +3672,14 @@ User: "Synthesize and Gear Crafting are the same; keep crafting, synthesis is so
 `cityCraft` (Gear Crafting stays in the Bag bar only): it opens `citySynth` (`gear-ui.js`, light room `.sy-*`): four cards, each opening that
 system's own synthesis page: Gems (`forgeGo('Gem','Synthesize')`), Pet copies (`petOpen('Synthesize')`), Companion gear (`cuSynthPop`),
 Titan runes (`titanOpen('synth')`); red dot on pets / companions when a synthesis is possible. No save fields.
+
+## World Map (2026-12-08)
+User photos of the reference's World Map ("it changes nothing, it is just where you stand: to be away from other players, or if the colour of the
+place is too bright"). The place pill at the top right of home (`.city-place`, now a button) opens screen `worldMap` (`showWorldMap` in gear-ui.js,
+light room, painted island `place-map` with five pins; the hero's face marks the current one). `PLACES`: Sky Garden Lv. 1 (the old garden), Whisperwood
+Grove Lv. 15, Amberwatch Fortress Lv. 40, Lantern Bay Lv. 125, Pharos Spire Lv. 250 (hero level; `WOW_NO_GATE` opens all). Tap a pin -> a
+light "Notice" card "Go to <place>?" (`placeTap`, `placeGo`), Confirm saves optional `S.place` (id string, validated in `valid()`) and the home
+background becomes that painting through the CSS variable `--home-bg` on `.city-hud` (`placeBgStyle`; the soft veil from "Calmer home background"
+stays). Purely cosmetic. Art (image model, edits of `sunny-garden.webp`): `art-source/places/place-*.png` -> `place-<id>.webp` (1024 x 1536 q93) and
+`place-map.webp` (navy cut to alpha) by `scripts/build-places-art.py`; chat preview: `place-*` in `STORE`. Not done: the Elf Broadcast icon was removed
+from home the same day (user: "can be removed").
