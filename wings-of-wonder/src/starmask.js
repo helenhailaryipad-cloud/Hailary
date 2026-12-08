@@ -19,7 +19,7 @@
 //   the harder floors) and guardians.
 // Optional save `S.starmask {m:{maskId:{t,l,p}}}` (`Starmask.valid`). UI below STARMASK_UI.
 const Starmask = {
-  tierMax: 10, capBase: 100, capStep: 50,
+  tierMax: 10, capBase: 200, capStep: 50,
   grades: [
     { id: 1, name: 'Valiant', mul: 1, base: 1750, slope: 10.5, pts: 50, stone: 'mkStone1', rar: 'p', open: 250, copy: [.04, .05, .06, .08], names: ['Dusk Warden Mask', 'Amberwing Mask', 'Cinderfang Mask', 'Blossomclaw Mask'] },
     { id: 2, name: 'Sage', mul: 1.6, base: 2955, slope: 15, pts: 150, stone: 'mkStone2', rar: 'o', open: 300, copy: [0, .03, .04, .05], names: ['Tideglass Mask', 'Goldleaf Mask', 'Nightsea Mask', 'Jadeveil Mask'] },
@@ -33,9 +33,10 @@ const Starmask = {
   all: [],
   mask(id) { return this.all.find(m => m.id === id); },
   cap(t) { return this.capBase + this.capStep * t; },
-  need(m, lv) { const g = this.grade(m.g); return Math.round((g.base + g.slope * lv) * (1 + m.i * (g.istep || .0866))); },
+  // bar size: the Heroic photos give Lv.70 2,442 (mask 1), Lv.99 3,562 and Lv.103 3,803 (mask 4); other grades scale by their Lv.0 value, a step at Lv.100
+  need(m, lv) { const g = this.grade(m.g), r = g.base / 1750; return Math.round((g.base + r * (7.48 * lv + .03434 * lv * lv)) * (1 + m.i * (g.istep || .0866)) * (lv >= 100 ? 1.047 : 1)); },
   act(m) { const k = this.kinds[m.kind], x = this.step[m.i] * this.grade(m.g).mul, out = {}; const g = this.grade(m.g); for (const [key, n] of Object.entries(k)) out[key] = (g.elem && key.startsWith('elemental')) ? g.elem[m.i] : Math.round(n * x); return out; },
-  lvl(m, lv) { const f = lv > 0 ? .0048 + .00511 * lv + .00005 * lv * (lv + 1) : 0, out = {}; for (const [key, n] of Object.entries(this.act(m))) out[key] = Math.round(n * f * 10) / 10; return out; },
+  lvl(m, lv) { const f = lv > 0 ? .0049 + .00495 * lv + .0000507 * lv * lv : 0, out = {}; for (const [key, n] of Object.entries(this.act(m))) out[key] = Math.round(n * f * 10) / 10; return out; },
   have(s, id) { return globalThis.WonderGear?.bagCount ? globalThis.WonderGear.bagCount(s, id) : (s.bag?.[id] || 0); },
   take(s, id, n) { if (globalThis.WonderGear?.bagTake) return globalThis.WonderGear.bagTake(s, id, n); s.bag[id] -= n; return true; },
   data(s) { const v = s?.starmask; return v && typeof v === 'object' && !Array.isArray(v) && v.m && typeof v.m === 'object' ? v : { m: {} }; },
