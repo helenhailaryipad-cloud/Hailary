@@ -3507,10 +3507,10 @@ row "Mind", bag item cards. Own names, art and numbers (flat ~1/40, percents as 
   `scripts/build-mind-art.py`; chat preview: STORE. Not built: the reference's other new-at-50-levels systems.
 
 ## Rank Advance (2026-12-07)
+Home bar REMOVED 2026-12-08 (user circled "Hero reaches Lv. 150 ... R1 · Phase 1/3": "not needed here"): `advanceHome()` still exists but `home()` no longer draws it; the room opens from the drawer and Power Up only.
 User photos of the reference's class advancement (R15 / R16: three phases, conditions, ten marks, Trial boss, title + outfit
 rewards, "Next turn" drop bonuses, Stats pop-up, home bar "Advance to R16"). `src/advance.js` (rules `Advance`, UI below
-`ADVANCE_UI`, CSS "Rank Advance" `.av-*`), screen `advance`; home bar `advanceHome()` (`.city-adv`, slim strip between Quest
-Board and the chat, red dot `advDue`), drawer "Advance", Power Up row "Rank Advance", the Ascent Sigil's bag card. Own names,
+`ADVANCE_UI`, CSS "Rank Advance" `.av-*`), screen `advance`; drawer "Advance", Power Up row "Rank Advance", the Ascent Sigil's bag card. Own names,
 art and numbers. Placeholders.
 - 20 ranks, hero level `levels` 20 ... 850 (R16), 900 (R17) ... 1300 (R20). Phase 1: four rows activated by hand once reached
   (Level, lead Primary Pet level 5r, a guardian of tier floor(level / 50) beaten (`S.adventure.clears`), power `cpNeed`);
