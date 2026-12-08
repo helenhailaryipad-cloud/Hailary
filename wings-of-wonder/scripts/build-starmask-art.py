@@ -42,3 +42,13 @@ for i, c in enumerate([cells[2], cells[3], cells[4], cells[5]]):
     f = (T - 8) / max(c.size); c = c.resize((round(c.width*f), round(c.height*f)), Image.LANCZOS); atlas.alpha_composite(c, (i*T + (T - c.width)//2, (T - c.height)//2))
 atlas.save(OUT/'starmask-cult.webp', quality=95, method=6); print('starmask-cult', atlas.size)
 subprocess.run([sys.executable, str(ROOT/'scripts/build-forge-art.py'), 'mkTest', 'mkFlip'], check=True)
+
+# Testaments of the other grades: the Sovereign scroll with its violet / magenta glow and seal turned to the grade colour (purple, orange, red)
+import colorsys
+base = Image.open(FORGE/'mkTest.webp').convert('RGBA'); hs = np.array(base.convert('RGB').convert('HSV')).astype(float)
+h = hs[..., 0] * 360 / 255; sel = (h > 235) & (h < 345) & (hs[..., 1] > 40)
+for name, to in [('mkTest1', 268), ('mkTest2', 28), ('mkTest3', 355)]:
+    d = hs.copy(); d[..., 0] = np.where(sel, ((to + (h - 295) * .25) % 360) * 255 / 360, hs[..., 0])
+    rgb = Image.fromarray(d.astype('uint8'), 'HSV').convert('RGB'); out = rgb.convert('RGBA'); out.putalpha(base.getchannel('A'))
+    out.save(FORGE/f'{name}.webp', quality=95); print(name)
+subprocess.run([sys.executable, str(ROOT/'scripts/build-forge-art.py'), 'mkTest1', 'mkTest2', 'mkTest3'], check=True)

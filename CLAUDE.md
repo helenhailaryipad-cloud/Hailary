@@ -3111,16 +3111,19 @@ numbers (flat ~1/4: an early system). Placeholders. The Cultivation page is buil
 - Art (image model, transparent, 2 x 2 sheets): `art-source/starmask/{g1..g4,stones}.png` -> `starmask-g1..4` (4 x 1 cells of 768, `smkImg`), `forge-mk<g><i>` (mask item icons)
   and `forge-mkStone1..4` by `scripts/build-starmask-art.py`; chat preview: STORE. The high grades (wings) are shown scaled 1.6x (`.sm-big.w`).
 
-Cultivation (2026-12-08, 6 more photos, Divine Mask -> Cultivation): `smkPage==='cult'` inside the Starmask screen (`showCult`, round buttons
-"Cultivation Attributes" / "Cultivation" on the main stage; CSS "Starmask Cultivation page"). One level 0-100 on top of every mask
-(`Starmask.cult`, `cultStats` = the level stats of a virtual Sovereign ATK-type mask, as the photos' +111 / 47 / 69 / 69 equal Deity Mask's),
-cost `cultNeed` 2 + floor(Lv/20) Sovereign Testaments (`mkTest`). Three slots open at Lv. 30 / 60 / 100, each randomly Dark or Light when it
-opens (`S.starmask.c {l, s[0|1|2], pv}`): slot 1 Basic DEF +32% (Dark) / Basic ARP +32% (Light) = the masks' own DEF / ARP x1.32, slot 2
-DEF / ARP Bonus +3.5%, slot 3 Dodge +1.8% + Crit RES +1.6% / Accuracy +1.8% + Crit Rate +1.6%. With all three open the Divinity wakes by the number
-of Dark slots (3 Dark God, 2 Chaos: HP Bonus +3.5%; 1 Order, 0 Holy: ATK Bonus +3.5%; our own mapping) and every mask stat gets Divine Basic Attr
-+30.4%. Reversion (`flipRoll`): a Duality Crystal (`mkFlip`) rolls a preview for the open slots, Keep new / Keep current. Items drop in the
-Masquerade Hall hard floors (`hall.mkTest`, `hall.mkFlip`). Art (image model) `art-source/starmask/cult-{bg,items}.png` -> `starmask-cult-bg`,
-atlas `starmask-cult` (4 x 1: Divinity stone, Dark, Light, lock), `forge-mkTest`, `forge-mkFlip` by `build-starmask-art.py`; chat preview: STORE.
+Cultivation (2026-12-08, 6 + 4 more photos (Supreme, then Heroic), Divine Mask -> Cultivation): `smkPage==='cult'` inside the Starmask screen (`showCult`,
+round buttons "Cultivation Attributes" / "Cultivation" on the main stage; grade pills on the page; CSS "Starmask Cultivation page"). EACH GRADE has its own
+cultivation level 0-100 (`S.starmask.cg {1..4: {l, s[0|1|2], pv}}`; the first build's single `c` still reads as Sovereign and migrates), its stats = the level
+stats of that grade's 4th mask (`cultStats(l, g)`; photos: Heroic Lv0->1 +27 / 11 / 19 / 19, Supreme +111 / 47 / 69 / 69), cost `cultNeed` = 5 / 4 / 3 / 2 +
+floor(Lv/20) Testaments of the grade (`mkTest1..3`, `mkTest` = Sovereign; Heroic 14/5 and Supreme 2/2 in the photos). Three slots open at Lv. 30 / 60 / 100, each
+randomly Dark or Light when it opens (`cult.slotsBy`): Heroic (photos, flat /4) slot 1 Dark HP + ELEM. DEF / Light ATK + ELEM. ATK, slot 2 Basic HP / Basic ATK
++7%, slot 3 Dodge / Accuracy +3%; Supreme (photos) slot 1 Basic DEF / Basic ARP +32%, slot 2 DEF / ARP Bonus +3.5%, slot 3 Dodge +1.8% + Crit RES +1.6% / Accuracy
++1.8% + Crit Rate +1.6%; Sage and Eon are our own steps between them. Basic X % scales that stat of all masks. With all three open the Divinity wakes by the
+number of Dark slots (3 Dark God, 2 Chaos: HP Bonus; 1 Order, 0 Holy: ATK Bonus; our own mapping) and every mask stat gets Divine Basic Attr % (8 / 14 / 22 /
+30.4, Supreme from the photo). Reversion (`flipRoll`): a Duality Crystal (`mkFlip`) rolls a preview for the open slots, Keep new / Keep current. Items drop in the
+Masquerade Hall (`hall.mkTest1..3` counts, `mkTest` / `mkFlip` chances on the hard floors). Art (image model) `art-source/starmask/cult-{bg,items}.png` ->
+`starmask-cult-bg`, atlas `starmask-cult` (4 x 1: Divinity stone, Dark, Light, lock), `forge-mkTest` / `mkFlip`; `mkTest1..3` are the Sovereign scroll hue-shifted
+(`build-starmask-art.py`); chat preview: STORE.
 Supreme grade numbers from the fourth photo set: see above (Supreme ELEM. +250 a mask, need base 3,912 + 275 a mask).
 
 ## Ranking Rush (2026-12-06)

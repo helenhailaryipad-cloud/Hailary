@@ -984,7 +984,13 @@ vm.runInContext(`{
  if(K.cultWhy(S)!=='Highest cultivation level reached.')throw Error('Max level 100');
  g.bagAdd(S,'mkFlip',2);if(!K.flipRoll(S,()=>.9)||!K.cultData(S).pv||g.bagCount(S,'mkFlip')!==1)throw Error('Reversion rolls a preview, 1 crystal');if(!valid(S))throw Error('valid with preview');
  K.flipApply(S);if(K.slotSide(S,0)!==2||K.divinity(S).id!=='holy')throw Error('Apply: all Light = Holy');
- S.starmask.c.s=[1,0,0];if(valid(S))throw Error('Slot open below its level is invalid');S.starmask.c.s=[0,0,0];S.starmask.c.l=0;
+ S.starmask.cg[4].s=[0,0,0];S.starmask.cg[4].l=5;S.starmask.cg[4].s=[1,0,0];if(valid(S))throw Error('Slot open below its level is invalid');S.starmask.cg[4].s=[0,0,0];S.starmask.cg[4].l=0;
+ S=defaults();g.bagAdd(S,'mkTest1',20);if(!g.bagItemById.mkTest1||!g.bagItemById.mkTest2||!g.bagItemById.mkTest3)throw Error('Testament items per grade');
+ const h1=K.cultUp(S,()=>.1,1);if(!h1||g.bagCount(S,'mkTest1')!==15||K.cultData(S,1).l!==1||K.cultData(S,4).l!==0)throw Error('Heroic cultivation costs 5 and is its own level');
+ K.cultState(S,1).l=29;K.cultUp(S,()=>.1,1);if(K.slotSide(S,0,1)!==1||!(K.cultFx(S,1).health>0)||!valid(S))throw Error('Heroic slot 1 Dark: flat HP');
+ K.cultState(S,1).l=59;K.cultUp(S,()=>.9,1);if(!(K.cultFx(S,1).basicAttack===7))throw Error('Heroic slot 2 Light: Basic ATK +7%');
+ S.starmask.c={l:30,s:[1,0,0],pv:null};delete S.starmask.cg;if(!valid(S)||K.cultData(S,4).l!==30)throw Error('Old single cultivation reads as Sovereign');K.cultState(S,4);if(S.starmask.c||S.starmask.cg[4].l!==30)throw Error('Old data migrates');
+ smkGradeGo(1);smkPageGo('cult');if(!$('#main').innerHTML.includes('Valiant Cultivation'))throw Error('Cultivation page follows the grade');smkCultGrade(2);smkPageGo('main');smkGradeGo(4);
  starmaskOpen('home');smkPageGo('cult');if(!$('#main').innerHTML.includes('sm-croom'))throw Error('Cultivation page');smkAttrs();$('#modal').close();smkSlot(0);$('#modal').close();smkDivinity();$('#modal').close();smkRev();$('#modal').close();smkPageGo('main');
 }`,context);
 console.log('PASS: Starmask Cultivation: level, three slots Dark / Light, Divinity, Reversion.');
