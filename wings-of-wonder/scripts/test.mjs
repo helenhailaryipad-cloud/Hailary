@@ -970,6 +970,24 @@ vm.runInContext(`{
  g.bagAdd(S,'mk13',1);bagOpen('i:mk13');if(!$('#modalBody').innerHTML.includes('starmaskOpen'))throw Error('Bag card opens the room');$('#modal').close();
  if(!homePowers().some(([n])=>n==='Starmask'))throw Error('Power Up row Starmask');
 }`,context);
+vm.runInContext(`{
+ const K=Starmask,g=WonderGear;S=defaults();
+ if(K.cultData(S).l!==0||K.slotSide(S,0)!==0||K.divinity(S))throw Error('Cultivation starts closed');
+ if(!K.cultWhy(S)||!g.bagItemById.mkTest||!g.bagItemById.mkFlip||!K.flipWhy(S))throw Error('Cultivation needs Testaments, items exist');
+ g.bagAdd(S,'mkTest',400);const r1=K.cultUp(S,()=>.1);if(!r1||r1.lv!==1||g.bagCount(S,'mkTest')!==398)throw Error('Cultivation level 1 costs 2');
+ K.cultState(S).l=29;K.cultState(S).s=[0,0,0];const r30=K.cultUp(S,()=>.1);if(r30.opened!==0||K.slotSide(S,0)!==1)throw Error('Slot 1 opens at Lv.30 as Dark (rng<.5)');
+ if(!valid(S))throw Error('Save with Cultivation is valid');
+ const b0=K.bonus(S);if(!(b0.attack>0))throw Error('Cultivation level stats count');
+ K.cultState(S).l=59;K.cultUp(S,()=>.9);if(K.slotSide(S,1)!==2)throw Error('Slot 2 Light');K.cultState(S).l=99;K.cultUp(S,()=>.9);if(K.slotSide(S,2)!==2||!valid(S))throw Error('Slot 3');
+ const dv=K.divinity(S);if(!dv||dv.id!=='order')throw Error('One Dark + two Light = Order, got '+(dv&&dv.id));
+ const b1=K.bonus(S);if(!(b1.attackPercent===3.5)||!(b1.penetrationPercent===3.5)||!(b1.accuracy===1.8)||!(b1.crit===1.6))throw Error('Slot and Divinity stats: '+JSON.stringify(b1));
+ if(K.cultWhy(S)!=='Highest cultivation level reached.')throw Error('Max level 100');
+ g.bagAdd(S,'mkFlip',2);if(!K.flipRoll(S,()=>.9)||!K.cultData(S).pv||g.bagCount(S,'mkFlip')!==1)throw Error('Reversion rolls a preview, 1 crystal');if(!valid(S))throw Error('valid with preview');
+ K.flipApply(S);if(K.slotSide(S,0)!==2||K.divinity(S).id!=='holy')throw Error('Apply: all Light = Holy');
+ S.starmask.c.s=[1,0,0];if(valid(S))throw Error('Slot open below its level is invalid');S.starmask.c.s=[0,0,0];S.starmask.c.l=0;
+ starmaskOpen('home');smkPageGo('cult');if(!$('#main').innerHTML.includes('sm-croom'))throw Error('Cultivation page');smkAttrs();$('#modal').close();smkSlot(0);$('#modal').close();smkDivinity();$('#modal').close();smkRev();$('#modal').close();smkPageGo('main');
+}`,context);
+console.log('PASS: Starmask Cultivation: level, three slots Dark / Light, Divinity, Reversion.');
 console.log('PASS: Starmask room: 16 masks in four grades, activation by copies and tiers, level stats, soul stones, Masquerade Hall.');
 
 vm.runInContext(`{

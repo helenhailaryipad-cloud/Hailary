@@ -3098,7 +3098,7 @@ red, pink), Lv.70 423/2442 bar, four stats with the gain of the next level, a So
 the ACTIVATION stats (Cultivator HP +42000 DEF +900 ELEM. ATK / DEF +1500; Wisdom ATK +2310 ARP +990 ELEM +1650; T2 = 3 x) and the mask item n/need (0/1 at
 T0, 0/3 at T2). `src/starmask.js` (rules `Starmask`, UI below `STARMASK_UI`, CSS "Starmask room" `.sm-*` on the Starform room's look), screen `starmask`,
 Level road Lv. 250 (`Unlocks.list` id `starmask`), Power Up row "Starmask", bag item cards, bottom bar Starform | Starmask | Mind. Own names, art and
-numbers (flat ~1/4: an early system). Placeholders. Cultivation and the Cultivation page have no photos and are NOT built; only its reward list was photographed (Cultivation Attribute Bonus window: Lv30 / Lv60 / Lv100 Darkness-or-Light Spirituality rows: Basic DEF / ARP +32%, DEF / ARP Bonus +3.5%, Dodge / Accuracy +1.8%, RES / Crit +1.6%; Divinity Attributes: Dark God / Chaos / Order / Holy Divine Basic Attr +30.4%, HP Bonus / ATK% +3.5%).
+numbers (flat ~1/4: an early system). Placeholders. The Cultivation page is built (below); its reward list was photographed first (Cultivation Attribute Bonus window: Lv30 / Lv60 / Lv100 Darkness-or-Light Spirituality rows: Basic DEF / ARP +32%, DEF / ARP Bonus +3.5%, Dodge / Accuracy +1.8%, RES / Crit +1.6%; Divinity Attributes: Dark God / Chaos / Order / Holy Divine Basic Attr +30.4%, HP Bonus / ATK% +3.5%).
 - 16 masks `Starmask.all` (ids `mk<grade><1-4>`): grades Valiant / Sage / Eon / Sovereign (stat x 1 / 1.6 / 2.5 / 4: Immortal x1.6 is from the second photo set, Conquest HP +67,200 DEF +1,440 ELEM +2,400, Royal ATK +3,696 ARP +1,584, Thunder HP +80,640, Dominance ATK +4,368; Epoch x2.56 = 1.6 squared from the third photo set: Ancient Dragon HP +107,520 DEF +2,304 ELEM +3,850, Beast King ATK +5,913 ARP +2,534, Saint HP +129,024, Demon Slayer ATK +6,988, need at Lv.0 4,772; Supreme x4.096 = 1.6 cubed, fourth photo set: Stellaris HP +172,032 DEF +3,686 ELEM 6,150, Eternal ATK +9,461 ARP +4,054 ELEM 6,400, Genesis HP +206,438 ELEM 6,650, Deity ATK +11,182 ARP +4,791 ELEM 6,900: Supreme ELEM. rises +250 a mask, not x step, so `grades[3].elem`; need at Lv.0 Eternal 4,187 / Deity 4,737 = base 3,912 + 275 a mask, `istep` .0703) of four fox-spirit masks each; the four
   masks of a grade stand at x1 / 1.1 / 1.2 / 1.3 like the photos; masks 1 and 3 give HP / DEF / ELEM. ATK / ELEM. DEF, masks 2 and 4 ATK / ARP / ELEM. ATK / ELEM. DEF.
 - A mask item activates a mask (T0, Lv.1); each further copy is a tier (T -> T+1 needs T + 1 copies, `tierMax` 10) and adds the activation stats once more.
@@ -3110,6 +3110,18 @@ numbers (flat ~1/4: an early system). Placeholders. Cultivation and the Cultivat
 - Optional save `S.starmask {m:{maskId:{t,l,p}}}` (`Starmask.valid`). Stats through `Starmask.bonus` in `stats()`.
 - Art (image model, transparent, 2 x 2 sheets): `art-source/starmask/{g1..g4,stones}.png` -> `starmask-g1..4` (4 x 1 cells of 768, `smkImg`), `forge-mk<g><i>` (mask item icons)
   and `forge-mkStone1..4` by `scripts/build-starmask-art.py`; chat preview: STORE. The high grades (wings) are shown scaled 1.6x (`.sm-big.w`).
+
+Cultivation (2026-12-08, 6 more photos, Divine Mask -> Cultivation): `smkPage==='cult'` inside the Starmask screen (`showCult`, round buttons
+"Cultivation Attributes" / "Cultivation" on the main stage; CSS "Starmask Cultivation page"). One level 0-100 on top of every mask
+(`Starmask.cult`, `cultStats` = the level stats of a virtual Sovereign ATK-type mask, as the photos' +111 / 47 / 69 / 69 equal Deity Mask's),
+cost `cultNeed` 2 + floor(Lv/20) Sovereign Testaments (`mkTest`). Three slots open at Lv. 30 / 60 / 100, each randomly Dark or Light when it
+opens (`S.starmask.c {l, s[0|1|2], pv}`): slot 1 Basic DEF +32% (Dark) / Basic ARP +32% (Light) = the masks' own DEF / ARP x1.32, slot 2
+DEF / ARP Bonus +3.5%, slot 3 Dodge +1.8% + Crit RES +1.6% / Accuracy +1.8% + Crit Rate +1.6%. With all three open the Divinity wakes by the number
+of Dark slots (3 Dark God, 2 Chaos: HP Bonus +3.5%; 1 Order, 0 Holy: ATK Bonus +3.5%; our own mapping) and every mask stat gets Divine Basic Attr
++30.4%. Reversion (`flipRoll`): a Duality Crystal (`mkFlip`) rolls a preview for the open slots, Keep new / Keep current. Items drop in the
+Masquerade Hall hard floors (`hall.mkTest`, `hall.mkFlip`). Art (image model) `art-source/starmask/cult-{bg,items}.png` -> `starmask-cult-bg`,
+atlas `starmask-cult` (4 x 1: Divinity stone, Dark, Light, lock), `forge-mkTest`, `forge-mkFlip` by `build-starmask-art.py`; chat preview: STORE.
+Supreme grade numbers from the fourth photo set: see above (Supreme ELEM. +250 a mask, need base 3,912 + 275 a mask).
 
 ## Ranking Rush (2026-12-06)
 User photos of the reference's daily upgrade rush ("a 7-day calendar; every day players compete in an upgrade; materials are
