@@ -1123,8 +1123,8 @@ vm.runInContext(`{
  if(T.restoreWhy(S,'tortoise')||T.restore(S,'tortoise')<1||JSON.stringify(v.g.tortoise)!==lay)throw Error('Restore puts the summon layout back');
  if(T.restoreWhy(S,'eagle')!=='Restore works for summoned titans only.')throw Error('Restore only for summoned');
  // summon slots: level + Titan Summon Cards
- if(T.slots(S)!==1||T.unlockWhy(S,10).indexOf('hero Lv. 300')<0||T.unlockWhy(S,300)!=='Needs 3 Titan Summon Cards.')throw Error('Slot 2 needs Lv. 300 and cards');
- g.bagAdd(S,'titanCard',3);if(!T.unlock(S,300)||T.slots(S)!==2||g.bagCount(S,'titanCard')!==0)throw Error('Unlock slot 2 with 3 cards');
+ if(T.slots(S)!==1||T.unlockWhy(S,10).indexOf('hero Lv. 700')<0||T.unlockWhy(S,700)!=='Needs 3 Titan Summon Cards.')throw Error('Slot 2 needs Lv. 700 and cards');
+ g.bagAdd(S,'titanCard',3);if(!T.unlock(S,700)||T.slots(S)!==2||g.bagCount(S,'titanCard')!==0)throw Error('Unlock slot 2 with 3 cards');
  const n=T.clear(S,'tortoise');if(!n||T.isOn(S,'tortoise')||T.placed(S,'tortoise').length)throw Error('Quick Unequip cancels and takes off');
  // enhance with Rune Essence, cap per tier, tier-up keeps the level
  const s0=v.p[0];v.ch=1e6;const up=T.enhance(S,s0.i,'next');if(up!==1||s0.l!==2||v.ch!==1e6-T.needExp(1))throw Error('Enhance = one level');

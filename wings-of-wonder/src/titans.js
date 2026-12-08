@@ -109,7 +109,7 @@ const Titans = {
   ].map(([id, name, mask, tint, need, chorus, p1, p2], i) => ({ id, name, mask, tint, need, chorus, pas: [p1, p2], i, gold: i >= 12 })),
   // titan base stats: ATK +10% a titan, HP 30x, DEF ATK / 2, Armor Piercing ATK / 20
   baseAtk: 20, atkStep: 1.1,
-  slotLv: [1, 300, 500],                     // hero level for summon slot 1 / 2 / 3
+  slotLv: [1, 700, 800],                     // hero level for summon slot 1 / 2 / 3
   slotCards: [0, 3, 6],                     // Titan Summon Cards (bag item `titanCard`, Forgotten Realm drop) to unlock slot 2 / 3
   pasLvEvery: 100,                          // passive Lv. +1 for every 100 levels of the titan's placed stones (max 5)
   pasLvStep: .2,

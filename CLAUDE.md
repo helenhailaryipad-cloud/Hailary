@@ -3591,7 +3591,7 @@ Lv. 900. Placeholders. Dungeons, shops, events and everything else stay open.
 - One system every 100 levels (same day, user agreed; "first levels fast, then slower, that is progression"): early ones stay
   dense (Fishing 8 ... Relics 45), then Wings room 100, Guild 100, Pet Aura 300 (Ancient Titans moved to 800), Star Talents R6 (400), Soulforge 500,
   Radiance 600, Hallowed Bow 700, Aegis 800, Mind R16 (900), Spirit Dragon 1000, then the Ascent rooms 1100-1500 (see Ascent rooms). Their
-  Material Dungeons open with them (`MatDun.list` open = [L, L+50, L+100, L+150]); Titan summon slots 2 / 3 at Lv. 300 / 500.
+  Material Dungeons open with them (`MatDun.list` open = [L, L+50, L+100, L+150]); Titan summon slots 2 / 3 at Lv. 700 / 800 (user 2026-12-08: after the Titans room opens at Lv. 650 + R11).
 
 Reference Function Preview (2026-12-08, 8 user photos: "many systems, roughly opened at these levels"; ranks match our `levels` = 150 + 50 (r-1), R14 = Lv. 800):
 Ancient Titans = its OldGods Lv. 650 + R11 (was 800), Starform and Starmask = its Diviniform / Divine Mask Lv. 800 + R14 (were 150 / 250; their Material
