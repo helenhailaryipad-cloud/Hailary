@@ -677,6 +677,12 @@ function contestEnter(){
  warTimer=setInterval(warTick,warFast?250:500);
 }
 function warSpeed(){warFast=!warFast;if(warTimer){clearInterval(warTimer);warTimer=setInterval(warTick,warFast?250:500)}warPaint()}
+// Skip: play the rest of the fight at once (the same steps, no waiting), then the result
+function warSkip(){
+ const r=WonderGear,g=warGame;if(!g||g.over||screen!=='cityContest'||contestPage!=='Fight')return;
+ for(let n=0;n<20000&&!g.over;n++){const before=g.nextTally;r.warStep(g);if(g.nextTally!==before&&g.lastTally)g.note={text:'+'+g.lastTally.gain+' points',until:g.time+3};r.warQuestsDue(S,g,warPaid)}
+ warStop();warFinish();
+}
 function warSend(n){const g=warGame;if(!g||g.over)return;if(n<0)WonderGear.warHero(g).order=null;else WonderGear.warOrder(g,n);warPaint()}
 // One step of the fight, then the picture. The timer calls it; tests call it directly.
 function warTick(){
@@ -734,7 +740,7 @@ function cityContest(){
   const g=warGame;
   $('#main').innerHTML=`<section class="satchel tw tw-fight"><div class="tw-top">${r.warFactions.map((f,i)=>`<span class="tw-score ${i===g.faction?'mine':''}" style="--tone:${f.color}">${warIcon(4+i)}<b>0</b></span>`).join('')}<span class="tw-clock"><b class="tw-time"></b><small class="tw-next"></small></span></div>
   <div class="tw-field" style="background-image:url('${artPath('comp-war-field')}')">${g.totems.map((t,i)=>`<button class="tw-totem" aria-label="${r.warFactions[i].name} totem" style="left:${t.x}%;top:${t.y}%" onpointerdown="warSend(${i})">${denPlain}<b class="tw-ring"></b>${warIcon(t.owner)}<i class="tw-hp"></i></button>`).join('')}${g.fighters.map(f=>`<span class="tw-f ${f.hero?'tw-me':''}" style="left:${f.x}%;top:${f.y}%;--tone:${r.warFactions[f.faction].color}">${portrait(['reina','nyra','kael','pip','vesper','briar','orin'][f.face])}<i class="tw-hp"></i>${f.hero?'<b>Reina</b>':''}</span>`).join('')}</div>
-  <div class="tw-panel"><div class="tw-mine">${warIcon(4+g.faction)}<b>0</b><small>${warPaid?'your points':'practice'}</small><button class="tw-auto" aria-pressed="true" onpointerdown="warSend(-1)">${denPlain}Auto</button><button class="tw-fast" aria-pressed="${warFast}" onclick="warSpeed()">${denPlain}×2</button></div>
+  <div class="tw-panel"><div class="tw-mine">${warIcon(4+g.faction)}<b>0</b><small>${warPaid?'your points':'practice'}</small><button class="tw-auto" aria-pressed="true" onpointerdown="warSend(-1)">${denPlain}Auto</button><button class="tw-fast" aria-pressed="${warFast}" onclick="warSpeed()">${denPlain}×2</button><button class="tw-skip" onclick="warSkip()">${denPlain}Skip</button></div>
   <p class="tw-quest"></p><i class="tw-bar"><u></u></i><p class="tw-pending"></p><p class="tw-log"></p><small>Tap a totem to send Reina there</small></div>
   <div class="satchel-nav well-nav"><button data-back aria-label="Leave the fight" onclick="contestLeave()">‹</button></div></section>`;
   warPaint();return;
@@ -1074,12 +1080,12 @@ function duelGuessNow(k){if(WonderGear.duelGuess(S,k)){save();$('#modal').close(
 // The fight window: both fighters, HP bars and the blows one by one, then the result.
 function duelShow(f,title,after){
  const me=esc(S.name),foe=esc(f.foe.name)+' <small>AI</small>';
- popup(`<h2>${title}</h2><div class="duel-fight"><div class="duel-side me"><img src="${reinaLookPath(false)}" alt=""><b>${me}</b><i class="gld-bar"><u id="duelA" style="width:${(f.hits[0]?.mine===false?1:1)*100}%"></u></i></div><span class="duel-vs">VS</span><div class="duel-side"><div class="duel-foe">⚔</div><b>${foe}</b><small>⚔ ${gldPower(f.foe.power)}</small><i class="gld-bar boss"><u id="duelB" style="width:100%"></u></i></div><b class="duel-pop" id="duelPop"></b></div><p class="duel-out" id="duelOut">Fighting…</p>`);
+ popup(`<h2>${title}</h2><div class="duel-fight"><div class="duel-side me"><img src="${reinaLookPath(false)}" alt=""><b>${me}</b><i class="gld-bar"><u id="duelA" style="width:${(f.hits[0]?.mine===false?1:1)*100}%"></u></i></div><span class="duel-vs">VS</span><div class="duel-side"><div class="duel-foe">⚔</div><b>${foe}</b><small>⚔ ${gldPower(f.foe.power)}</small><i class="gld-bar boss"><u id="duelB" style="width:100%"></u></i></div><b class="duel-pop" id="duelPop"></b></div><p class="duel-out" id="duelOut">Fighting…</p><button class="duel-skip" id="duelSkip" onclick="window.duelSkipNow=true;this.remove()">${denPlain}Skip</button>`);
  let i=0;const step=()=>{const box=document.getElementById('duelOut');if(!box)return;const h=f.hits[i++];
   if(!h){box.innerHTML=(f.win?'<b class="win">Victory!</b>':'<b class="loss">Defeat</b>')+(after||'');return}
   const a=document.getElementById('duelA'),b=document.getElementById('duelB'),pop=document.getElementById('duelPop');if(a)a.style.width=h.a*100+'%';if(b)b.style.width=h.b*100+'%';
-  if(pop){pop.textContent='-'+fmt(h.dmg);pop.className='duel-pop '+(h.mine?'at-foe':'at-me');void pop.offsetWidth;pop.classList.add('go')}setTimeout(step,380)};
- setTimeout(step,450);
+  if(pop){pop.textContent='-'+fmt(h.dmg);pop.className='duel-pop '+(h.mine?'at-foe':'at-me');void pop.offsetWidth;pop.classList.add('go')}if(!window.duelSkipNow)setTimeout(step,380);else step()};
+ window.duelSkipNow=false;setTimeout(step,450);
 }
 function duelMatch(){
  const r=WonderGear,v=r.duelState(S);let f=null,title='',after='';

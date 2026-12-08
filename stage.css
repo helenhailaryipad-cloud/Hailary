@@ -18585,3 +18585,10 @@ html body #stage #main .sm-cpanel .wg-why.ok{color:#6a5a3a}
 html body #stage #main .sm-gpills{position:absolute;left:50%;transform:translateX(-50%);top:min(15cqw,10cqh);z-index:6;display:flex;gap:min(1.2cqw,.8cqh)}
 html body #stage #main .sm-gpills button{position:relative;min-height:0;height:min(6cqw,4cqh);padding:0 .9em;border-radius:99px;border:1px solid #d8c8a0;background:rgba(255,250,240,.92);color:#7a5a2a;font:800 min(2.8cqw,1.8cqh) Arial}
 html body #stage #main .sm-gpills button.on{background:linear-gradient(#e8f2ff,#cfe2fb);border-color:#8fb0de;color:#2a4a7a}
+/* Skip buttons (2026-12-08): Treasure Hunt, Totem War, Star Duel fight */
+#stage #main .th-tools .th-skip i{display:grid;place-items:center;width:min(8cqw,5.4cqh);height:min(8cqw,5.4cqh);font-style:normal;font:900 min(5.4cqw,3.6cqh)/1 Georgia,serif;color:#b07a1a}
+#stage #main .th-tools .th-skip i::before{content:"»"}
+#stage #main .th-tools .th-skip[aria-pressed=true]{background:linear-gradient(#fff3c4,#f7dc8a);border-color:#e2b040}
+#stage #main .th-tools .th-skip[aria-pressed=true] i::before{content:"»»"}
+#stage #main .tw-skip{margin-left:.4em}
+.duel-skip{display:block;margin:.6em auto 0;min-height:0;padding:.3em 1.4em;border-radius:99px;border:1.5px solid #eed493;background:linear-gradient(#fffdf6,#f7e7b0);color:#7a4a0e;font:800 14px Arial}

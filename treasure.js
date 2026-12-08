@@ -302,7 +302,7 @@ function showTreasure() {
     <div class="th-bar">
       <div class="th-dice"><span class="th-dchip">${thIcon('dice')}<b>${left}</b></span><small>${free} free · ${v.dice} stored</small><button class="th-plus" aria-label="Buy dice" onclick="thBuyPop()">${denPlain}+</button></div>
       ${act}
-      <div class="th-tools"><button onclick="thLapsPop()">${denPlain}${thIcon('scroll')}<span>Laps</span>${lapDot ? '<i class="th-dot"></i>' : ''}</button>
+      <div class="th-tools"><button class="th-skip" aria-pressed="${thSkip}" onclick="thSkipToggle()">${denPlain}<i></i><span>Skip</span></button><button onclick="thLapsPop()">${denPlain}${thIcon('scroll')}<span>Laps</span>${lapDot ? '<i class="th-dot"></i>' : ''}</button>
         <button onclick="thRankPop()">${denPlain}${thIcon('grand')}<span>Ranking</span></button>
         <button class="th-q" onclick="thRules()" aria-label="Rules">${denPlain}?</button></div></div>
   </section>`;
@@ -338,7 +338,10 @@ function thFloat(text, i) {
   f.classList.remove('show'); void f.offsetWidth; f.classList.add('show');
 }
 function thSay(text) { const m = document.querySelector('#thMsg'); if (m) m.textContent = text; }
-const thWait = ms => new Promise(r => setTimeout(r, ms));
+// Skip (user 2026-12-08: "waiting for every move would tire you out"): a toggle in the bar (remembered); a tap while the token walks finishes the walk
+let thSkip = false; try { thSkip = localStorage.getItem('wow-th-skip') === '1'; } catch (e) {}
+function thSkipToggle() { thSkip = !thSkip; try { localStorage.setItem('wow-th-skip', thSkip ? '1' : '0'); } catch (e) {} document.querySelector('.th-skip')?.setAttribute('aria-pressed', thSkip); }
+const thWait = ms => thSkip ? Promise.resolve() : new Promise(r => setTimeout(r, ms));
 async function thRoll() {
   if (thBusy) return;
   const v = treasureState();
@@ -349,15 +352,15 @@ async function thRoll() {
   save(); thBusy = true; thLast = null;
   document.querySelector('.th-roll')?.setAttribute('disabled', '');
   const die = document.querySelector('#thDie');
-  if (die) { die.classList.remove('spin'); void die.offsetWidth; die.classList.add('spin'); for (let k = 0; k < 7; k++) { die.innerHTML = thPips(1 + (k * 5 + res.n) % 6); await thWait(90); } die.innerHTML = thPips(res.n); }
+  if (die) { die.classList.remove('spin'); void die.offsetWidth; die.classList.add('spin'); for (let k = 0; k < 7 && !thSkip; k++) { die.innerHTML = thPips(1 + (k * 5 + res.n) % 6); await thWait(90); } die.innerHTML = thPips(res.n); }
   await thWait(260);
   if (res.lost) { thLast = { n: res.n, text: 'Rolled ' + res.n + ', but the sea is calm: no move.' }; thSay(thLast.text); thFloat('Becalmed', res.from); await thWait(900); thBusy = false; return showTreasure(); }
   let lap = S.treasure.laps - res.laps;
-  for (const p of res.path) { if (screen !== 'treasure') break; thPlace(p); if (p === 0) thFloat('Lap ' + (++lap) + '!', 0); await thWait(300); }
+  for (const p of res.path) { if (screen !== 'treasure') break; if (thSkip && p !== res.path[res.path.length - 1]) { if (p === 0) lap++; continue; } thPlace(p); if (p === 0) thFloat('Lap ' + (++lap) + '!', 0); await thWait(300); }
   const k = Treasure.kinds[res.kind], at = res.path[res.path.length - 1];
   let text = 'Rolled ' + res.n + ' · ' + k.name;
   if (res.give) { const sh = thShort(res.give); thFloat(sh, at); text += ': ' + sh; }
-  if (res.storm === 'back') { thFloat('Squall! Back ' + res.back.length, at); text += ': blown back ' + res.back.length + ' tiles'; await thWait(700); for (const p of res.back) { thPlace(p); await thWait(260); } }
+  if (res.storm === 'back') { thFloat('Squall! Back ' + res.back.length, at); text += ': blown back ' + res.back.length + ' tiles'; await thWait(700); for (const p of res.back) { if (thSkip && p !== res.back[res.back.length - 1]) continue; thPlace(p); await thWait(260); } }
   if (res.storm === 'calm') { thFloat('Becalmed', at); text += ': the next roll is lost'; }
   thLast = { n: res.n, text }; thSay(text);
   await thWait(res.give ? 700 : 450);
