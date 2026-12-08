@@ -59,6 +59,8 @@ const MatDun = {
     if (d.extra) { let n = 0; for (let k = 0; k < mul; k++) if (this.rng() < d.extra[1][diff]) n++; if (n) { g.bagAdd(s, d.extra[0], n); out.extra = { id: d.extra[0], n }; } }
     // Companion dungeons also pay charms, Tierstones and one companion gear piece a run (compup.js).
     if (typeof CompUp !== 'undefined' && CompUp.keys.includes(d.comp)) { const c = CompUp.dungeonPay(s, d.comp, diff, mul, this.rng); out.more = c.items; out.gear = c.gear; }
+    if (d.id === 'starform' && typeof StarForm !== 'undefined') out.more = { ...(out.more || {}), ...StarForm.dungeonPay(s, diff, mul, this.rng) };
+    if (d.id === 'starmask' && typeof Starmask !== 'undefined') out.more = { ...(out.more || {}), ...Starmask.dungeonPay(s, diff, mul, this.rng) };
     if (d.id === 'aegis' && typeof AegisRoom !== 'undefined') out.more = { ...(out.more || {}), ...AegisRoom.dungeonPay(s, diff, mul, this.rng) };
     if (d.id === 'rad' && typeof RadRoom !== 'undefined') out.more = { ...(out.more || {}), ...RadRoom.dungeonPay(s, diff, mul, this.rng) };
     if (d.id === 'aura' && typeof AuraRoom !== 'undefined') out.more = { ...(out.more || {}), ...AuraRoom.dungeonPay(s, diff, mul, this.rng) };
@@ -112,7 +114,7 @@ const MatDun = {
   // Everything a run of this difficulty can pay, for the Auto Sweep rows: [item, count | 0, chance | 0] (no randomness).
   drops(id, diff) {
     const d = this.get(id), l = this.lootOf(id, diff), out = [[d.mat, l.mat, 0]], CU = typeof CompUp !== 'undefined' ? CompUp : null;
-    const table = t => { for (const [k, x] of Object.entries(t || {})) out.push(Array.isArray(x[0]) ? [k, 0, x[0][diff]] : [k, x[diff], 0]); };
+    const table = t => { for (const [k, x] of Object.entries(t || {})) { const v = Array.isArray(x[0]) ? x[0][diff] : x[diff]; if (v) out.push(Array.isArray(x[0]) ? [k, 0, v] : [k, v, 0]); } };
     if (CU && CU.keys.includes(d.comp)) {
       const c = CU, cs = c.charmsOf(d.comp), u = c.dungeon;
       out.push([cs[0].id, u.charms[diff], 0], [cs[1].id, u.charms[diff], 0], [cs[2].id, 0, u.sun[diff]], ['compStone', 0, u.stone[diff]], ['compGearStone', 0, u.gem[diff]]);
@@ -120,6 +122,7 @@ const MatDun = {
       if (d.comp === 'back') out.push(['backEssFine', diff + 1, 0]);
     }
     if (id === 'wing') table(typeof WingRoom !== 'undefined' && WingRoom.spire); else if (d.extra) out.push([d.extra[0], 0, d.extra[1][diff]]);
+    if (id === 'starform') table(typeof StarForm !== 'undefined' && StarForm.hall); if (id === 'starmask') table(typeof Starmask !== 'undefined' && Starmask.hall);
     if (id === 'soul') table(typeof SoulRoom !== 'undefined' && SoulRoom.hall); if (id === 'holy') table(typeof HolyRoom !== 'undefined' && HolyRoom.hall); if (id === 'aegis') table(typeof AegisRoom !== 'undefined' && AegisRoom.hall); if (id === 'dragon') table(typeof DragonRoom !== 'undefined' && DragonRoom.hall); if (id === 'aura') table(typeof AuraRoom !== 'undefined' && AuraRoom.hall); if (id === 'rad') table(typeof RadRoom !== 'undefined' && RadRoom.hall); if (typeof ASCENT !== 'undefined' && ASCENT.byDun[id]) table(ASCENT.byDun[id].hall());
     out.push(['exp1', l.exp1, 0]);
     const seen = new Set(); return out.filter(r => r[0] && WonderGear.bagItemById[r[0]] && !seen.has(r[0]) && seen.add(r[0]));
