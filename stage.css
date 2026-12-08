@@ -18582,3 +18582,6 @@ html body #stage #main .sm-cpanel .wg-why.ok{color:#6a5a3a}
 #modal .sm-flip .sm-tile b{position:absolute;right:3px;bottom:0;font:800 11px Arial;color:#fff;text-shadow:0 0 3px #3a2a6a}
 #modal .sm-flip .sm-tile b.low{color:#ffb3b3}
 #modal .sm-btns2 .wg-gold{min-height:0;padding:.4em 1.2em}
+html body #stage #main .sm-gpills{position:absolute;left:50%;transform:translateX(-50%);top:min(15cqw,10cqh);z-index:6;display:flex;gap:min(1.2cqw,.8cqh)}
+html body #stage #main .sm-gpills button{position:relative;min-height:0;height:min(6cqw,4cqh);padding:0 .9em;border-radius:99px;border:1px solid #d8c8a0;background:rgba(255,250,240,.92);color:#7a5a2a;font:800 min(2.8cqw,1.8cqh) Arial}
+html body #stage #main .sm-gpills button.on{background:linear-gradient(#e8f2ff,#cfe2fb);border-color:#8fb0de;color:#2a4a7a}
