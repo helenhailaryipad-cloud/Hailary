@@ -13,7 +13,7 @@
 //   Third photo set (Epoch grade: Ancient Dragon / Beast King / Saint / Demon Slayer): activation x2.56 (= 1.6 squared; Ancient Dragon HP +107,520 DEF +2,304 ELEM
 //   +3,850, Saint HP +129,024, Beast King ATK +5,913, Demon Slayer ATK +6,988), need at Lv.0 4,772 for the first mask. Supreme = 1.6 cubed (guess).
 // - A mask item activates a mask (T0); each further copy is a tier: T -> T+1 needs T + 1 copies and adds the activation stats once more (photo: T2
-//   = 3 x the activation). Level stats: act x (0.00511 L + 0.00005 L (L + 1)) (fits the photos' Lv.60 / 70 / 92 / 99 totals and gains); cap 100 + 50 T.
+//   = 3 x the activation). Level stats: act x (0.0048 + 0.00511 L + 0.00005 L (L + 1)) (the first level gives about double a later one: Heroic Lv.0 +27, Lv.1 +14, Lv.2 +14) (fits the photos' Lv.60 / 70 / 92 / 99 totals and gains); cap 100 + 50 T.
 // - Soul stones (one kind a grade, 50 points each) level the mask: `need(L)` = (1000 + 20 L) x grade need x mask step.
 // - Sources: its Material Dungeon Masquerade Hall (`MatDun.list` id `starmask`: Valiant stones, the higher grades' stones and mask copies from
 //   the harder floors) and guardians.
@@ -35,7 +35,7 @@ const Starmask = {
   cap(t) { return this.capBase + this.capStep * t; },
   need(m, lv) { const g = this.grade(m.g); return Math.round((g.base + g.slope * lv) * (1 + m.i * (g.istep || .0866))); },
   act(m) { const k = this.kinds[m.kind], x = this.step[m.i] * this.grade(m.g).mul, out = {}; const g = this.grade(m.g); for (const [key, n] of Object.entries(k)) out[key] = (g.elem && key.startsWith('elemental')) ? g.elem[m.i] : Math.round(n * x); return out; },
-  lvl(m, lv) { const f = .00511 * lv + .00005 * lv * (lv + 1), out = {}; for (const [key, n] of Object.entries(this.act(m))) out[key] = Math.round(n * f * 10) / 10; return out; },
+  lvl(m, lv) { const f = lv > 0 ? .0048 + .00511 * lv + .00005 * lv * (lv + 1) : 0, out = {}; for (const [key, n] of Object.entries(this.act(m))) out[key] = Math.round(n * f * 10) / 10; return out; },
   have(s, id) { return globalThis.WonderGear?.bagCount ? globalThis.WonderGear.bagCount(s, id) : (s.bag?.[id] || 0); },
   take(s, id, n) { if (globalThis.WonderGear?.bagTake) return globalThis.WonderGear.bagTake(s, id, n); s.bag[id] -= n; return true; },
   data(s) { const v = s?.starmask; return v && typeof v === 'object' && !Array.isArray(v) && v.m && typeof v.m === 'object' ? v : { m: {} }; },
