@@ -21,10 +21,10 @@
 const Starmask = {
   tierMax: 10, capBase: 200, capStep: 50,
   grades: [
-    { id: 1, name: 'Valiant', mul: 1, base: 1750, slope: 10.5, pts: 50, stone: 'mkStone1', rar: 'p', open: 250, copy: [.04, .05, .06, .08], names: ['Dusk Warden Mask', 'Amberwing Mask', 'Cinderfang Mask', 'Blossomclaw Mask'] },
-    { id: 2, name: 'Sage', mul: 1.6, base: 2955, slope: 15, pts: 150, stone: 'mkStone2', rar: 'o', open: 300, copy: [0, .03, .04, .05], names: ['Tideglass Mask', 'Goldleaf Mask', 'Nightsea Mask', 'Jadeveil Mask'] },
-    { id: 3, name: 'Eon', mul: 2.56, base: 4772, slope: 24, pts: 450, stone: 'mkStone3', rar: 'r', open: 350, copy: [0, 0, .02, .03], names: ['Aurora Mask', 'Eclipse Mask', 'Solstice Mask', 'Zenith Mask'] },
-    { id: 4, name: 'Sovereign', mul: 4.096, base: 3912, slope: 20, istep: .0703, elem: [1538, 1600, 1663, 1725], pts: 1350, stone: 'mkStone4', rar: 'r', open: 400, copy: [0, 0, 0, .012], names: ['Celestial Mask', 'Crimson Crown Mask', 'Abyssal Crown Mask', 'Prismatic Crown Mask'] }],
+    { id: 1, name: 'Valiant', mul: 1, base: 1750, slope: 10.5, cur: [7.48, .03434], pts: 100, stone: 'mkStone1', rar: 'p', open: 250, copy: [.04, .05, .06, .08], names: ['Dusk Warden Mask', 'Amberwing Mask', 'Cinderfang Mask', 'Blossomclaw Mask'] },
+    { id: 2, name: 'Sage', mul: 1.6, base: 2955, slope: 15, cur: [11.66, .02796], pts: 400, stone: 'mkStone2', rar: 'o', open: 300, copy: [0, .03, .04, .05], names: ['Tideglass Mask', 'Goldleaf Mask', 'Nightsea Mask', 'Jadeveil Mask'] },
+    { id: 3, name: 'Eon', mul: 2.56, base: 4772, slope: 24, cur: [18, .028], pts: 1600, stone: 'mkStone3', rar: 'r', open: 350, copy: [0, 0, .02, .03], names: ['Aurora Mask', 'Eclipse Mask', 'Solstice Mask', 'Zenith Mask'] },
+    { id: 4, name: 'Sovereign', mul: 4.096, base: 3912, slope: 20, istep: .0703, elem: [1538, 1600, 1663, 1725], cur: [17, .03], pts: 6400, stone: 'mkStone4', rar: 'r', open: 400, copy: [0, 0, 0, .012], names: ['Celestial Mask', 'Crimson Crown Mask', 'Abyssal Crown Mask', 'Prismatic Crown Mask'] }],
   step: [1, 1.1, 1.2, 1.3],
   kinds: [{ health: 10500, defense: 225, elementalAttack: 375, elementalDefense: 375 }, { attack: 525, penetration: 225, elementalAttack: 375, elementalDefense: 375 }],
   grade(g) { return this.grades[g - 1]; },
@@ -33,8 +33,8 @@ const Starmask = {
   all: [],
   mask(id) { return this.all.find(m => m.id === id); },
   cap(t) { return this.capBase + this.capStep * t; },
-  // bar size: the Heroic photos give Lv.70 2,442 (mask 1), Lv.99 3,562 and Lv.103 3,803 (mask 4); other grades scale by their Lv.0 value, a step at Lv.100
-  need(m, lv) { const g = this.grade(m.g), r = g.base / 1750; return Math.round((g.base + r * (7.48 * lv + .03434 * lv * lv)) * (1 + m.i * (g.istep || .0866)) * (lv >= 100 ? 1.047 : 1)); },
+  // bar size: Heroic photos Lv.70 2,442 (mask 1), Lv.99 3,562 and Lv.103 3,803 (mask 4); Immortal Lv.95 4,315 and Lv.96 4,332 (mask 1); Eon / Sovereign curves are guesses; +4.7% from Lv.100
+  need(m, lv) { const g = this.grade(m.g); return Math.round((g.base + g.cur[0] * lv + g.cur[1] * lv * lv) * (1 + m.i * (g.istep || .0866)) * (lv >= 100 ? 1.047 : 1)); },
   act(m) { const k = this.kinds[m.kind], x = this.step[m.i] * this.grade(m.g).mul, out = {}; const g = this.grade(m.g); for (const [key, n] of Object.entries(k)) out[key] = (g.elem && key.startsWith('elemental')) ? g.elem[m.i] : Math.round(n * x); return out; },
   lvl(m, lv) { const f = lv > 0 ? .0049 + .00495 * lv + .0000507 * lv * lv : 0, out = {}; for (const [key, n] of Object.entries(this.act(m))) out[key] = Math.round(n * f * 10) / 10; return out; },
   have(s, id) { return globalThis.WonderGear?.bagCount ? globalThis.WonderGear.bagCount(s, id) : (s.bag?.[id] || 0); },
