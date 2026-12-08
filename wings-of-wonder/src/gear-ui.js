@@ -2801,3 +2801,24 @@ function updateIsleArena(){
  $('#isle-start').hidden=!done;
  if(done)$('#isle-start').textContent='Play again';
 }
+
+
+// Synthesize hub (2026-12-08, user: "Synthesize and Gear Crafting are the same; keep crafting, synthesis is something else"):
+// Gear Crafting stays the equipment ladder (Bag bar); Synthesize is the place for every "3 / 6 of one into one of the next" recipe:
+// gems, pet copies, companion gear and titan runes. Each card opens that system's own synthesis page.
+function synthHubRows(){
+ const spares=Object.values(S.petSpares||{}).reduce((a,n)=>a+(Number.isInteger(n)?n:0),0);
+ let comp=false;try{comp=typeof CompUp!=='undefined'&&CompUp.synthOptions(S).some(o=>o.n>=3)}catch{}
+ return [
+  ['forge-gemR1','Gems','Three gems of one level make one of the next level.',false,"gmKind=gmKind||'R';forgeGo('Gem','Synthesize')"],
+  ['forge-petTreat','Pet copies','Six spare copies of one rarity make a random pet of the next.',spares>=6,"petOpen('Synthesize')"],
+  ['forge-compStone','Companion gear','Three pieces of one tier and quality make one of the next quality.',comp,"companionKeyNext='mount';go('cityCompanion');setTimeout(()=>{try{cuSynthPop('mount')}catch(e){}},80)"],
+  ['forge-titanKey','Titan runes','Stones of one quality merge into a finer rune.',false,"titanOpen('synth','home')"]
+ ];
+}
+function citySynth(){
+ const rows=synthHubRows();
+ $('#main').innerHTML=`<section class="sy-room"><div class="sy-top"><button data-back aria-label="Back" onclick="go('home')">‹</button><h2>Synthesize</h2></div>
+ <p class="sy-lead">Merge spare things into finer ones. Equipment is made in <b>Gear Crafting</b> (Bag bar).</p>
+ <div class="sy-grid">${rows.map(([ic,n,t,dot,go])=>`<button class="sy-card" onclick="${go}">${denPlain}${bagIcon(ic.replace(/^forge-/,''))}<b>${n}</b><span>${t}</span>${dot?'<i class="sy-dot"></i>':''}</button>`).join('')}</div></section>`;
+}

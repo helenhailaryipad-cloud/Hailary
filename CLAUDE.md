@@ -3666,3 +3666,9 @@ Elemental Shoals Lv. 400 (Emberwyrm / Galeray sigils, level by tier), Mirage Gal
 stands among them at the Titans' level (locked "🔒Lv.200" before). Level road / "New system!" entries `hall-*` (`act` opens the hall). Home "Hunting" now opens Guardian Hunt (the v301
 `cityHunting` mock-up is unused). Art (image model) `art-source/realms/{solo,deep,maze,rune,dawn}.webp` -> `realm-<id>` by
 `build-realm-art.py`; chat preview: STORE. Placeholders.
+
+## Synthesize hub (2026-12-08)
+User: "Synthesize and Gear Crafting are the same; keep crafting, synthesis is something else." The drawer item "Synthesize" no longer opens
+`cityCraft` (Gear Crafting stays in the Bag bar only): it opens `citySynth` (`gear-ui.js`, light room `.sy-*`): four cards, each opening that
+system's own synthesis page: Gems (`forgeGo('Gem','Synthesize')`), Pet copies (`petOpen('Synthesize')`), Companion gear (`cuSynthPop`),
+Titan runes (`titanOpen('synth')`); red dot on pets / companions when a synthesis is possible. No save fields.
