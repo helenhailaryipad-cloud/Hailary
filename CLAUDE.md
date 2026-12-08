@@ -3282,6 +3282,13 @@ after relics.js). A board-game event on the painted Sunstone Isle. Placeholders 
   and atlas `treasure-icons` 4 x 3 of 256 px (`TH_ICONS` order; CSS var `--th-icons` set by `thIcon`) by
   `scripts/build-treasure-art.py`; chat preview: `treasure-*` in `STORE`. Tests: `node scripts/test-treasure.mjs` + a test.mjs PASS.
 
+## Skip for long waits (2026-12-08)
+User (Treasure Hunt): "making every move yourself you get tired of waiting: add a Skip icon, and the same wherever an action takes long, but not in dungeons".
+Treasure Hunt: a Skip toggle in the bottom bar (`thSkip`, localStorage `wow-th-skip`; `thWait` returns at once, no dice spin, the token goes straight to the
+last tile; tapping it mid-walk finishes the walk). Totem War: `warSkip()` plays the fight's remaining steps at once and shows the result (button beside x2).
+Star Duel fight window: Skip (`window.duelSkipNow`). Already had Skip: Summon, Star Rites results, Boss Roulette, Lucky Roulette, Resource Realms runs, Pet Siege,
+Challenge, Storm Brawl, Shadow Hunt, Guild War, Ally Help, Cloud Hunt, Titans Tomb. Dungeons stay unskippable.
+
 ## Ancient Titans (2026-12-02, built by a helper agent)
 The drawer item "OldGods" (no screen before) is "Titans": screen `titans` (`src/titans.js`: rules `Titans`, UI below `TITANS_UI`,
 CSS "Ancient Titans" at the end of `stage.css`, prefix `.ti-`; in the chat build's bundle after relics.js). User sent ~70 photos of
