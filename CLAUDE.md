@@ -2614,6 +2614,10 @@ Notes above about Archer / Frost Mage / Sun Knight, pets as units, three-merge a
   enclosed grey pockets), splits bits by cell, aligns loop frames, writes `td2-<sheet>.webp` and `TD2_META` (cell w/h, foot x/y,
   figure height) into minigame-engine.js; `td2Cell` draws a frame (reads the atlas proportionally). Attack frames `TD_ANIM` .11 s
   (frame 2 releases), death frames `TD_DIE` .1 s. Chat preview: `td2-*` in `STORE`. Balance bot: about 2-3 of 8 naive bots win.
+- Boomdig on a lookout tower (2026-12-09, user: "if the mole takes 3 vertical cells, make him long"): all five mole sheets repainted as a
+  mole with his mortar on top of a tall tower (Lv.1 log tower with a rope ladder, 2 iron-banded timber, 3 stone base, 4 stone watchtower with a
+  banner, 5 white marble and gold); `TD_FIT` (minigame-engine.js) lets a hero fill its box up to that height / width (mole 3.05, others 1.45),
+  `TD_MUZZLE[3]` is the mortar on top. build-defense-v2.py `POCKET` {mole: 60} also cuts the small grey gaps between ladder rungs.
 - Portrait screen like the reference video (2026-12-09, user: "I sent you a video of how the game is built"): the canvas is 600 x 900
   (`TDW` / `TDH`; `canvas.dataset.w/h` tell `gameLoop` the logical size, other games keep 720 x 520) and fills the screen above a
   fixed dock; the board `board.webp` is a PORTRAIT winter field 1024 x 1536 (portal top left, gatehouse top right, road down the left,

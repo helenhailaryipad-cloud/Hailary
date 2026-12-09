@@ -23,7 +23,10 @@ HEROES = ['dwarf', 'octopus', 'goblin', 'mole', 'hedgehog', 'pig']; FOES = ['slu
 TARGET = {'hero': 240, 'foe': 210, 'boss': 300}
 
 
-def matte(rgb):
+POCKET = {'mole': 60}  # sheets with small enclosed gaps (ladder rungs): smaller grey pockets go too
+
+
+def matte(rgb, pocket=350):
     a = rgb.astype(np.float32); h, w, _ = a.shape
     border = np.concatenate([a[:6].reshape(-1, 3), a[-6:].reshape(-1, 3), a[:, :6].reshape(-1, 3), a[:, -6:].reshape(-1, 3)])
     bg = np.median(border, 0); bl = bg.mean()
@@ -35,7 +38,7 @@ def matte(rgb):
     lab3, n3 = nd.label(d < 8)
     if n3:
         area = nd.sum(np.ones_like(d), lab3, range(1, n3 + 1))
-        big = np.where(area > 350)[0] + 1
+        big = np.where(area > pocket)[0] + 1
         bgm |= np.isin(lab3, big)
     alpha = np.ones((h, w), np.float32); alpha[bgm] = 0
     # soft edge next to the background: unmix the grey
@@ -126,7 +129,7 @@ def align(frames, loop):
 
 def build(name):
     kind = 'boss' if name.startswith('boss') else 'foe' if name.split('-')[0] in FOES else 'hero'
-    rgba = matte(np.array(Image.open(SRC / f'{name}.webp').convert('RGB')))
+    rgba = matte(np.array(Image.open(SRC / f'{name}.webp').convert('RGB')), POCKET.get(name.split('-')[0], 350))
     frames = frames_of(rgba)
     loop = not name.endswith('death')
     offs = align(frames, loop)
