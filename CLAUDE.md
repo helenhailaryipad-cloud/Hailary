@@ -2535,7 +2535,7 @@ lanes, platforms, building / upgrading towers and sun pickups in "Castle Defense
 result window, score / time ranking (`DEFENSE_TARGET`, `defenseTarget`), `runTake('defense')` and `S.defenseBest` stay.
 - Field: painted board `td-loop-bg` (image model, `art-source/defense/loop-bg.webp`, 1536 x 1024, drawn at 0,56,720,464 under the canvas top bar):
   portal top left, sand road down the left side, along the bottom, up the right side to the crystal gate top right (`TD_LOOP`, `tdPath(p)`).
-  Foes walk it (`e.p` px along the road, flip on the bottom leg, `defenseFoeHp(w)` (38+20w) x 1.08^w, `defenseFoeCount`, boss x6 hp on every 5th wave),
+  Foes walk it (`e.p` px along the road, flip on the bottom leg, `defenseFoeHp(w)` (38+20w) x 1.12^w, `defenseFoeCount`, boss x6 hp on every 5th wave),
   20 waves (`TD_WAVES`), a leak costs 1 crystal (boss 3). Reina's heroes stand on a 3 x 3 field in the middle (`TD_GRID`) and shoot the foe furthest
   along the road inside their radius (`TOWERS[].range`).
 - Hero cards: `g.picks` (2 at the start, +1 per cleared wave, +2 on boss waves, max 4) open a draft of two cards (`defenseDraft`); tap a card, Confirm
@@ -2550,6 +2550,15 @@ result window, score / time ranking (`DEFENSE_TARGET`, `defenseTarget`), `runTak
   one action row (Refresh | Confirm | Start wave). CSS "Castle Defense, loop format" at the end of `stage.css`; at 590 x 690 the canvas is 50dvh wide.
 - Balance bot in `scripts/test.mjs` (8 seeds: at least one win, none worse than wave 10, not all wins): about 40% of naive bots win. Rewards: win 1,500 gold /
   400 wishes / 160 XP, loss 45 / 12 / 6 per cleared wave. Placeholders. Not done: more hero types (only Archer, Frost Mage, Sun Knight), hero pets as units.
+- Second pass (2026-12-09, seven better photos of the reference: pets as units on a 3 x 5 field with "Lv.n" under each, skill choice as wide cards over the
+  field "Select a stat to activate (Purple > Blue > Common)" with Refresh and Confirm Selection, x2 speed button beside the level bar): eight hero types
+  `TOWERS` (Archer, Frost Mage, Sun Knight on the td-* atlases; Cinderpip d5, Frostglass d15, Stormimp d17, Quartz Hydra d25, Starborn d43 = the game's own pets
+  drawn with `drawPetAnim`, `pet` / `pic` fields; `shot` 0 arrow / 1 ice / 2 fire picks the projectile), `TD_GRID` 15 cells (`TD_UNIT_H` 66), merge 3 -> 1 of
+  any type, "Lv.n" label instead of star pips. Skills carry a rarity (`TD_PERKS[].rar` c / b / p, weights 6 / 3 / 1, listed purple first): tap a card
+  (`g.perkSel`), Refresh `defensePerkRefreshCost` 20, 40 ... energy, Confirm; the overlay `#tdOverlay` is inside `.canvas-wrap` (gameShell `arenaActions`), the
+  buttons are in the dock's action row. x2 = `g.speed` multiplies dt (ranking time is simulation time, so speed does not change results). Foe hp growth now 1.12^w
+  (more heroes). Not done from the photos: skills that belong to one pet type ("Smilodon Crit DMG +10%"), the top-left Highest / Current points plate, stars
+  top right.
 - Chat preview: `td-loop-bg` is in `STORE` (asset store).
 
 ## Full-width screens (2026-11-24)
