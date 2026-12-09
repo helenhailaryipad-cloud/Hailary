@@ -2561,6 +2561,8 @@ result window, score / time ranking (`DEFENSE_TARGET`, `defenseTarget`), `runTak
   top right.
 - Chat preview: `td-loop-bg` is in `STORE` (asset store).
 
+- Shooting look (2026-12-09, user: "the reference's shooting animation is beautiful"): `drawDefenseShots` draws a glowing trail (7 soft light dots in the shot's colour, `TD_SHOT_RGB`) with twinkling stars, crits are purple orbs (`TD_CRIT_RGB`); a launch flash at the muzzle, a glow burst + ring (crit: star) on impact (`glow` particle kind in `drawDefenseFx`); damage numbers bigger (`TD_TEXT`). Render only, no balance change.
+
 ## Full-width screens (2026-11-24)
 User: "some sections are narrow (Fashion Elite Sale), Blossom Vow opens to the full width and looks much better; make ALL
 sections open to the full width, professionally". RULE: every screen fills the window; never cap `#stage` at 55-72dvh
