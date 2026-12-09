@@ -2563,6 +2563,18 @@ result window, score / time ranking (`DEFENSE_TARGET`, `defenseTarget`), `runTak
 
 - Shooting look (2026-12-09, user: "the reference's shooting animation is beautiful"): `drawDefenseShots` draws a glowing trail (7 soft light dots in the shot's colour, `TD_SHOT_RGB`) with twinkling stars, crits are purple orbs (`TD_CRIT_RGB`); a launch flash at the muzzle, a glow burst + ring (crit: star) on impact (`glow` particle kind in `drawDefenseFx`); damage numbers bigger (`TD_TEXT`). Render only, no balance change.
 
+## Castle Defense, shaped heroes (2026-12-09, second video)
+User: "do you interpret? one defender takes 3 vertical cells, another 2 horizontal" + a sharp video (IMG_1887) of the reference. Seen there and built:
+the field starts 3 x 3 (grows to 3 x 4 after wave 5 and 3 x 5 after wave 10, `tdGrowRows`: the older photos showed 3 x 5; when it grows in the
+reference is NOT seen); every hero covers its own shape `TOWERS[].shape` [w, h] (Grumbeard 2 across, Boomdig 3 tall, Zapquill / Thumpwick 2 tall,
+Squallop / Jingle 1), shown as small yellow squares in the card's corner like the reference. Hand of `TD_HAND` 3 cards (`g.hand` [{type, level}],
+level 2 cards from wave 4) + a Save slot (`g.save`, "not kept after the defense"); tap a card, then a cell (`defensePlace`: the shape is shifted so it
+covers the tapped cell, `tdAnchor`); press and drag a hero to move it (`defenseMoveHero`, green / red preview); a card or hero dropped on an equal hero
+(kind + level) = one level higher (1-5). Refresh = new hand for `TD_REFRESH` 15 coins ("coins/15" over the blue button), start coins 15; a cleared wave
+refills the hand for free. Waves start ONLY with Activate (no auto start). Field: darker tiles `TD_TILE` 70, pitch 74, centre y 476; a soft plate in
+the hero's colour shows each shape, "Lv.n" at its bottom right. Notes above about drafts of two cards, picks, `TD_GRID` and auto waves are outdated.
+Not seen / not built: the reference's zoom of the field after Activate. Balance bot uses `defenseAutoPlace`.
+
 ## Castle Defense lobby (2026-12-09)
 User sent 13 photos of the reference's CastleDef start (Ranking Rewards, Single Match Point Rewards, "Gifts from Sky" pass with Base / Advanced EUR 1.09 / Premium EUR 5.49, Gallery of pets Lv.1-4, bottom bar Rewards / Rankings / Gift Pack / Gallery, attempts at 12:00 / 18:00). `src/defenselobby.js` (rules `DefLobby`, UI below `DEFLOBBY_UI`, CSS "Castle Defense lobby" `.dfl-*`; registered in index.html, test.mjs and the chat build's first bundle list). `go('defense')` opens screen `defenseLobby` (`go` maps it); Start = `openScreen('defense')` which still starts the run directly (tests and "Play again" use that); the result window's second button is Lobby.
 - Week = UTC Monday (`anchor` 2026-11-30). `endDefense` records the run's points (`DefLobby.record`): best single run (Single Run Rewards, six tiers 1,000 ... 40,000, claimed by hand) and TOTAL points (the pass track, six rows 3,000 ... 60,000: Base free, Advanced and Premium locked until bought). Passes are real money, payment NOT connected: the price opens an info card (`dflBuyAsk`), `?debug=1` has `dflBuy` (also `cuPaid`); a purchase returns 60 / 300 prisms at once. Materials only, no showpiece looks (gacha-only rule).

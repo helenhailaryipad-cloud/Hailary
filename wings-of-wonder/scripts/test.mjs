@@ -270,7 +270,7 @@ const ret=400+740+1240+1240+1240;if(S.tickets<initial-15000+ret)throw Error('Mil
 S.scales=3000;const before=S.scales;const candidate=ITEMS.find(i=>!S.owned.includes(i.id));if(candidate){claimReward('scales',candidate.id);if(S.scales!==before-2000||!S.owned.includes(candidate.id))throw Error('Exchange');const after=S.scales;claimReward('scales',candidate.id);if(S.scales!==after)throw Error('Duplicate exchange');}
 if(!valid(S))throw Error('Generated save invalid');
 S=defaults();openScreen('defense');game.cleared=3;const goldBefore=S.gold;endDefense(false);endDefense(false);if(S.gold!==goldBefore+135)throw Error('Defense reward duplicated');
-openScreen('defense');nextWave();for(let i=0;i<300;i++)updateDefense(1/60);if(!game.enemies.length)throw Error('Defense spawning');
+openScreen('defense');defenseAutoPlace(game);nextWave();for(let i=0;i<300;i++)updateDefense(1/60);if(!game.enemies.length&&!game.kills)throw Error('Defense spawning');
 openScreen('merge');game.score=320;const mergeBefore=S.gold;endMerge(false);endMerge(false);if(S.gold!==mergeBefore+160)throw Error('Merge reward duplicated');
 openScreen('merge');game.balls=[{x:350,y:470,r:17,k:0,vx:0,vy:0,age:3},{x:370,y:470,r:17,k:0,vx:0,vy:0,age:3}];updateMerge(1/60);if(game.score!==20||game.balls.length!==1||game.balls[0].k!==1)throw Error('Egg merge');for(let i=0;i<600;i++)updateMerge(1/60);if(!game.balls.every(b=>Number.isFinite(b.x)&&Number.isFinite(b.y)&&b.y<=488))throw Error('Physics unstable');
 `,context);
@@ -436,7 +436,19 @@ console.log('PASS: same-name players, private self marker, category isolation an
 vm.runInContext(`
 {const fake={crawl:{enemy:{x:520,y:400}},enemy:{boss:true,hp:100}};if(!hitsDungeonEnemy(fake,520,170)||hitsDungeonEnemy(fake,200,170)||hitsDungeonEnemy(fake,520,450))throw Error('Boss body hit bounds');
 const reward=mergeReward({score:4000,won:true});if(reward.gold!==1700||reward.wishes!==400||reward.xp!==120)throw Error('Merge reward preview mismatch');
-openScreen('defense');{const d=game;if(!d.draft||d.draft.cards.length!==2||d.picks!==2)throw Error('Defense starts with a hero draft');d.draft.cards=[0,1];d.draft.sel=-1;if(defenseConfirm(d))throw Error('Confirm without a chosen card');d.energy=14;if(defenseRefresh(d))throw Error('Refresh needs energy');d.energy=40;if(!defenseRefresh(d)||d.energy!==25||defenseRefreshCost(d)!==30)throw Error('Refresh price');d.draft.cards=[0,1];d.draft.sel=0;if(!defenseConfirm(d)||d.towers.length!==1||d.picks!==1||!d.draft)throw Error('Confirm places a hero and opens the next card');d.picks=4;d.draft.cards=[0,1];d.draft.sel=0;defenseConfirm(d);if(d.towers.length!==1||d.towers[0].level!==2)throw Error('Two equal heroes merge one level higher');for(let i=0;i<14;i++){d.picks=4;d.draft.cards=[0,1];d.draft.sel=0;defenseConfirm(d);}if(d.towers.length!==1||d.towers[0].level!==5)throw Error('Sixteen heroes make one level 5');d.picks=4;d.draft.cards=[0,1];d.draft.sel=0;defenseConfirm(d);if(d.towers.length!==2||Math.max(...d.towers.map(t=>t.level))!==5)throw Error('Level 5 is the top');
+openScreen('defense');{const d=game;if(d.hand.length!==3||d.save||tdRows(d)!==3||d.energy!==TD_START_COINS)throw Error('Defense starts with a hand of three on a 3 x 3 field');
+ d.hand=[{type:4,level:1},{type:3,level:1},{type:0,level:1}];d.sel=-1;if(defensePlace(d,0,0))throw Error('Place without a chosen card');
+ d.sel=1;if(defensePlace(d,1,2)!=='place'||d.towers[0].row!==0||d.towers[0].col!==2||tdHeroAt(d,2,2)!==d.towers[0]||d.hand.length!==2)throw Error('A 1 x 3 hero covers its column');
+ d.sel=0;if(defensePlace(d,2,0)!=='place'||d.towers[1].row!==1||tdHeroAt(d,2,0)!==d.towers[1])throw Error('A 1 x 2 hero fits upward');
+ d.sel=0;if(defensePlace(d,2,0))throw Error('Overlap refused');if(defensePlace(d,0,1)!=='place'||d.towers[2].col!==0||d.towers[2].row!==0)throw Error('A 2 x 1 hero shifts left to fit');
+ if(tdFits(d,0,1,1)||!tdFits(d,1,1,1))throw Error('Fits');d.hand=[{type:4,level:1}];d.sel=0;if(defensePlace(d,1,0)!=='merge'||d.towers[1].level!==2||d.hand.length)throw Error('Card on an equal hero merges');
+ d.towers.push({type:1,level:1,row:2,col:1,cd:0,face:1});tdSeat(d,d.towers[3]);d.towers.push({type:1,level:1,row:1,col:1,cd:0,face:1});tdSeat(d,d.towers[4]);
+ if(defenseMoveHero(d,d.towers[4],2,1)!=='merge'||d.towers.length!==4||d.towers[3].level!==2)throw Error('Drag onto an equal hero merges');
+ if(defenseMoveHero(d,d.towers[3],1,1)!=='move'||d.towers[3].row!==1)throw Error('Drag moves');
+ d.hand=[{type:2,level:1},{type:5,level:1}];d.sel=1;if(!defenseSelect(d,TD_HAND)||d.save?.type!==5||d.hand.length!==1)throw Error('Save keeps a card');
+ d.energy=14;if(defenseRefresh(d))throw Error('Refresh needs coins');d.energy=40;if(!defenseRefresh(d)||d.energy!==25||d.hand.length!==3||d.save?.type!==5)throw Error('Refresh deals a hand and keeps Save');
+ d.wave=4;tdRegrid(d);if(tdRows(d)!==3)throw Error('rows');d.wave=5;if(!tdRegrid(d)||tdRows(d)!==4||d.towers.some(t=>!t.box))throw Error('Field grows after wave 5');
+ d.active=false;const w=d.wave;d.towers=[];nextWave();if(d.wave!==w||d.active)throw Error('Activate needs a hero');
 d.perk=null;d.perkDue=0;d.xp=0;defenseGainXp(d,defenseXpNeed(1));if(d.lvl!==2||!d.perk||d.perk.length!==3)throw Error('Level up offers three skills');const id=d.perk[0];d.clock=5;const t0=d.clock;updateDefense(1);if(d.clock!==t0)throw Error('Time stops while choosing a skill');defensePickPerk(d,0);if(tdPerk(d,id)!==1||d.perk)throw Error('Skill chosen');}
 const currentGold=S.gold;game={kind:'battle',ended:false};const original=game;requestFinish();if(!gamePaused||game.ended)throw Error('Retreat must pause');cancelFinish();if(gamePaused||game.ended||S.gold!==currentGold)throw Error('Cancel retreat must preserve run');requestFinish();game={kind:'merge',ended:false};confirmFinish();if(game.ended)throw Error('Stale retreat ended another run');game=null;gamePaused=false;}
 `,context);
@@ -451,7 +463,7 @@ openScreen('merge');game.balls=[{x:360,y:450,r:17,k:0,vx:0,vy:0,age:3}];gamePaus
 // Exercise all twenty waves with reproducible bots: takes the card it has fewest of, the first skill offered. Beatable, not trivial.
 const randomBefore=Math.random;let wins=0,worst=99;
 for(let sd=1;sd<=8;sd++){let seed=sd*7919;Math.random=()=>((seed=(seed*1664525+1013904223)>>>0)/4294967296);S=defaults();openScreen('defense');
-const bot=()=>{while(game.draft||game.perk){if(game.perk){defensePickPerk(game,0);continue;}const c=game.draft.cards,n=i=>game.towers.filter(t=>t.type===c[i]).length;game.draft.sel=n(0)<=n(1)?0:1;if(!defenseConfirm(game))break;}};
+const bot=()=>{while(game.perk)defensePickPerk(game,0);defenseAutoPlace(game);while(game.energy>=TD_REFRESH+30&&game.towers.length<tdRows(game)*TD_COLS){defenseRefresh(game);if(!defenseAutoPlace(game))break;}};
 for(let wave=1;wave<=TD_WAVES&&!game.ended;wave++){bot();nextWave();for(let tick=0;tick<120*200&&(game.active||game.perk)&&!game.ended;tick++){if(game.perk)bot();updateDefense(1/120);}}
 if(game.energy<0)throw Error('Negative energy');if(game.won)wins++;worst=Math.min(worst,game.cleared);}
 Math.random=randomBefore;if(wins<1||worst<10||wins>7)throw Error('Twenty-wave defense balance: '+wins+' wins of 8, worst run cleared '+worst);}

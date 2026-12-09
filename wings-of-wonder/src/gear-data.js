@@ -848,8 +848,8 @@ const bagItems=[
  // Ally Help (2026-12-05, src/allyhelp.js): the token of the Helper's Exchange, sent with the thank-you notes of helped allies.
  // Castle Defense event cards (2026-12-09): the Grove Ticket adds a rewarded run; the four cards help inside a run (limits per run).
  {id:'tdTicket',name:'Grove Ticket',kind:'Event',rarity:'o',mat:true,art:true,td:true,text:'Adds one rewarded run to Castle Defense (use it in the lobby with the + beside the chances).'},
- {id:'tdRecruit',name:'Recruit Card',kind:'Event',rarity:'p',mat:true,art:true,td:true,text:'Castle Defense: gain one more hero pick during a run (up to 3 a run).'},
- {id:'tdReshuffle',name:'Reshuffle Card',kind:'Event',rarity:'p',mat:true,art:true,td:true,text:'Castle Defense: refresh the hero cards for free (up to 6 a run).'},
+ {id:'tdRecruit',name:'Recruit Card',kind:'Event',rarity:'p',mat:true,art:true,td:true,text:'Castle Defense: one more hero card in your hand (up to 3 a run).'},
+ {id:'tdReshuffle',name:'Reshuffle Card',kind:'Event',rarity:'p',mat:true,art:true,td:true,text:'Castle Defense: deal a new hand of hero cards for free (up to 6 a run).'},
  {id:'tdInsight',name:'Insight Card',kind:'Event',rarity:'p',mat:true,art:true,td:true,text:'Castle Defense: refresh the skill choice for free (up to 6 a run).'},
  {id:'tdRally',name:'Rally Card',kind:'Event',rarity:'p',mat:true,art:true,td:true,text:'Castle Defense: mend 4 crystal health (up to 2 a run).'},
  {id:'helpBadge',name:'Help Badge',kind:'Token',rarity:'o',mat:true,art:true,help:true,text:'A token earned by helping others clear their dungeons; spend it in the Helper\'s Exchange. Every ally you help sends you Help Badges with a thank-you note.'},

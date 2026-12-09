@@ -91,7 +91,7 @@ const DefLobby = {
     if (!g || g.ended) return 'Run is over';
     if ((g.cards?.[id] || 0) >= this.cards[id]) return 'Limit reached';
     if (id === 'tdRecruit') return g.perk ? 'Choose a skill first' : '';
-    if (id === 'tdReshuffle') return g.draft && !g.perk ? '' : 'No hero cards to refresh';
+    if (id === 'tdReshuffle') return g.perk ? 'Choose a skill first' : '';
     if (id === 'tdInsight') return g.perk ? '' : 'No skill choice open';
     if (id === 'tdRally') return g.hp >= g.hpMax ? 'Crystal is whole' : '';
     return '';
@@ -247,7 +247,7 @@ function defenseCards() {
 function defenseCardUse(id) {
   const g = game; if (!g || g.kind !== 'defense' || DefLobby.bagN(S, id) < 1 || DefLobby.cardWhy(g, id)) return;
   let ok = false;
-  if (id === 'tdRecruit') { g.picks++; defenseDraft(g); ok = true; }
+  if (id === 'tdRecruit') { g.hand.push(tdCardRoll(g)); ok = true; }
   else if (id === 'tdReshuffle') ok = defenseRefresh(g, true);
   else if (id === 'tdInsight') ok = defensePerkRefresh(g, true);
   else if (id === 'tdRally') { g.hp = Math.min(g.hpMax, g.hp + 4); ok = true; }
