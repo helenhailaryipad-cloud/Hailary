@@ -436,18 +436,22 @@ console.log('PASS: same-name players, private self marker, category isolation an
 vm.runInContext(`
 {const fake={crawl:{enemy:{x:520,y:400}},enemy:{boss:true,hp:100}};if(!hitsDungeonEnemy(fake,520,170)||hitsDungeonEnemy(fake,200,170)||hitsDungeonEnemy(fake,520,450))throw Error('Boss body hit bounds');
 const reward=mergeReward({score:4000,won:true});if(reward.gold!==1700||reward.wishes!==400||reward.xp!==120)throw Error('Merge reward preview mismatch');
-openScreen('defense');{const d=game;if(d.hand.length!==3||d.save||tdRows(d)!==3||d.energy!==TD_START_COINS)throw Error('Defense starts with a hand of three on a 3 x 3 field');
- d.hand=[{type:4,level:1},{type:3,level:1},{type:0,level:1}];d.sel=-1;if(defensePlace(d,0,0))throw Error('Place without a chosen card');
- d.sel=1;if(defensePlace(d,1,2)!=='place'||d.towers[0].row!==0||d.towers[0].col!==2||tdHeroAt(d,2,2)!==d.towers[0]||d.hand.length!==2)throw Error('A 1 x 3 hero covers its column');
- d.sel=0;if(defensePlace(d,2,0)!=='place'||d.towers[1].row!==1||tdHeroAt(d,2,0)!==d.towers[1])throw Error('A 1 x 2 hero fits upward');
- d.sel=0;if(defensePlace(d,2,0))throw Error('Overlap refused');if(defensePlace(d,0,1)!=='place'||d.towers[2].col!==0||d.towers[2].row!==0)throw Error('A 2 x 1 hero shifts left to fit');
- if(tdFits(d,0,1,1)||!tdFits(d,1,1,1))throw Error('Fits');d.hand=[{type:4,level:1}];d.sel=0;if(defensePlace(d,1,0)!=='merge'||d.towers[1].level!==2||d.hand.length)throw Error('Card on an equal hero merges');
- d.towers.push({type:1,level:1,row:2,col:1,cd:0,face:1});tdSeat(d,d.towers[3]);d.towers.push({type:1,level:1,row:1,col:1,cd:0,face:1});tdSeat(d,d.towers[4]);
- if(defenseMoveHero(d,d.towers[4],2,1)!=='merge'||d.towers.length!==4||d.towers[3].level!==2)throw Error('Drag onto an equal hero merges');
- if(defenseMoveHero(d,d.towers[3],1,1)!=='move'||d.towers[3].row!==1)throw Error('Drag moves');
+openScreen('defense');{const d=game,R=TD_START_R,C=TD_START_C;if(d.hand.length!==3||d.save||d.open.filter(Boolean).length!==9||!tdOpen(d,R,C)||tdOpen(d,R-1,C)||d.energy!==TD_START_COINS)throw Error('Defense starts with a hand of three on a 3 x 3 field');
+ d.hand=[{type:4,level:1},{type:3,level:1},{type:0,level:1}];d.sel=-1;if(defensePlace(d,R,C))throw Error('Place without a chosen card');
+ d.sel=1;if(defensePlace(d,R+1,C+2)!=='place'||d.towers[0].row!==R||d.towers[0].col!==C+2||tdHeroAt(d,R+2,C+2)!==d.towers[0]||d.hand.length!==2)throw Error('A 1 x 3 hero covers its column');
+ d.sel=0;if(defensePlace(d,R+2,C)!=='place'||d.towers[1].row!==R+1||tdHeroAt(d,R+2,C)!==d.towers[1])throw Error('A 1 x 2 hero fits upward');
+ d.sel=0;if(defensePlace(d,R+2,C))throw Error('Overlap refused');if(defensePlace(d,R,C+1)!=='place'||d.towers[2].col!==C||d.towers[2].row!==R)throw Error('A 2 x 1 hero shifts left to fit');
+ if(tdFits(d,0,R+1,C+1)||!tdFits(d,1,R+1,C+1))throw Error('Fits');d.hand=[{type:4,level:1}];d.sel=0;if(defensePlace(d,R+1,C)!=='merge'||d.towers[1].level!==2||d.hand.length)throw Error('Card on an equal hero merges');
+ d.towers.push({type:1,level:1,row:R+2,col:C+1,cd:0,face:1});tdSeat(d,d.towers[3]);d.towers.push({type:1,level:1,row:R+1,col:C+1,cd:0,face:1});tdSeat(d,d.towers[4]);
+ if(defenseMoveHero(d,d.towers[4],R+2,C+1)!=='merge'||d.towers.length!==4||d.towers[3].level!==2)throw Error('Drag onto an equal hero merges');
+ if(defenseMoveHero(d,d.towers[3],R+1,C+1)!=='move'||d.towers[3].row!==R+1)throw Error('Drag moves');
+ if(defenseMoveHero(d,d.towers[3],R-1,C+1))throw Error('Heroes stand only on open cells');
  d.hand=[{type:2,level:1},{type:5,level:1}];d.sel=1;if(!defenseSelect(d,TD_HAND)||d.save?.type!==5||d.hand.length!==1)throw Error('Save keeps a card');
  d.energy=14;if(defenseRefresh(d))throw Error('Refresh needs coins');d.energy=40;if(!defenseRefresh(d)||d.energy!==25||d.hand.length!==3||d.save?.type!==5)throw Error('Refresh deals a hand and keeps Save');
- d.wave=4;tdRegrid(d);if(tdRows(d)!==3)throw Error('rows');d.wave=5;if(!tdRegrid(d)||tdRows(d)!==4||d.towers.some(t=>!t.box))throw Error('Field grows after wave 5');
+ d.hand=[{plot:0},{plot:3}];d.sel=0;d.energy=5;if(defensePlace(d,R-1,C)!=='coins'||tdOpen(d,R-1,C))throw Error('Cells cost coins');d.energy=200;
+ if(defensePlace(d,0,0)||defensePlace(d,R,C))throw Error('New cells only on empty places next to the field');if(defensePlace(d,R-1,C)!=='plot'||!tdOpen(d,R-1,C)||d.energy!==200-20||d.hand.length!==1)throw Error('A cell card opens a cell');
+ d.sel=0;if(defensePlace(d,R+3,C)!=='plot'||!tdOpen(d,R+3,C)||!tdOpen(d,R+3,C+1)||!tdOpen(d,R+4,C+1)||tdOpen(d,R+4,C))throw Error('An L of three cells opens where it touches the field');
+ if(!tdFits(d,0,R+3,C))throw Error('Heroes may stand on new cells');for(let k=0;k<200;k++){const c=tdCardRoll(d);if(tdIsPlot(c)&&!tdPlotAny(d,c.plot))throw Error('Only cell cards that can still be placed');}
  d.active=false;const w=d.wave;d.towers=[];nextWave();if(d.wave!==w||d.active)throw Error('Activate needs a hero');
 d.perk=null;d.perkDue=0;d.xp=0;defenseGainXp(d,defenseXpNeed(1));if(d.lvl!==2||!d.perk||d.perk.length!==3)throw Error('Level up offers three skills');const id=d.perk[0];d.clock=5;const t0=d.clock;updateDefense(1);if(d.clock!==t0)throw Error('Time stops while choosing a skill');defensePickPerk(d,0);if(tdPerk(d,id)!==1||d.perk)throw Error('Skill chosen');}
 const currentGold=S.gold;game={kind:'battle',ended:false};const original=game;requestFinish();if(!gamePaused||game.ended)throw Error('Retreat must pause');cancelFinish();if(gamePaused||game.ended||S.gold!==currentGold)throw Error('Cancel retreat must preserve run');requestFinish();game={kind:'merge',ended:false};confirmFinish();if(game.ended)throw Error('Stale retreat ended another run');game=null;gamePaused=false;}
@@ -463,7 +467,7 @@ openScreen('merge');game.balls=[{x:360,y:450,r:17,k:0,vx:0,vy:0,age:3}];gamePaus
 // Exercise all twenty waves with reproducible bots: takes the card it has fewest of, the first skill offered. Beatable, not trivial.
 const randomBefore=Math.random;let wins=0,worst=99;
 for(let sd=1;sd<=8;sd++){let seed=sd*7919;Math.random=()=>((seed=(seed*1664525+1013904223)>>>0)/4294967296);S=defaults();openScreen('defense');
-const bot=()=>{while(game.perk)defensePickPerk(game,0);defenseAutoPlace(game);while(game.energy>=TD_REFRESH+30&&game.towers.length<tdRows(game)*TD_COLS){defenseRefresh(game);if(!defenseAutoPlace(game))break;}};
+const bot=()=>{while(game.perk)defensePickPerk(game,0);defenseAutoPlace(game,20);while(game.energy>=TD_REFRESH+30&&game.towers.length<game.open.filter(Boolean).length){defenseRefresh(game);if(!defenseAutoPlace(game,20))break;}};
 for(let wave=1;wave<=TD_WAVES&&!game.ended;wave++){bot();nextWave();for(let tick=0;tick<120*200&&(game.active||game.perk)&&!game.ended;tick++){if(game.perk)bot();updateDefense(1/120);}}
 if(game.energy<0)throw Error('Negative energy');if(game.won)wins++;worst=Math.min(worst,game.cleared);}
 Math.random=randomBefore;if(wins<1||worst<10||wins>7)throw Error('Twenty-wave defense balance: '+wins+' wins of 8, worst run cleared '+worst);}

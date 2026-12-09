@@ -18954,3 +18954,11 @@ html body[data-screen=defense] #stage #main .td-acts .td-btxt small{display:bloc
 html body[data-screen=defense] #stage #main .controls .td-acts button.td-act{display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;background-size:100% 100%!important;overflow:hidden!important}
 html body[data-screen=defense] #stage #main .controls .td-acts button.td-act::before,html body[data-screen=defense] #stage #main .controls .td-acts button.td-act::after{content:none!important;display:none!important}
 html body[data-screen=defense] #stage #main .controls .td-acts button.td-act .td-btxt{display:flex!important;flex-direction:column;align-items:center;width:auto!important;margin:0!important;position:static!important}
+/* Castle Defense: cell cards (new field cells for coins). */
+html body[data-screen=defense] #stage #main .controls button.td-hc.plot{background:linear-gradient(#6f8a54,#4b6a3a)!important;border-color:#e8d78a!important}
+html body[data-screen=defense] #stage #main .td-pshp{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);display:grid;grid-template-columns:repeat(var(--w),15px);grid-auto-rows:15px;gap:2px}
+html body[data-screen=defense] #stage #main .td-pshp s{display:block;border-radius:3px;background:linear-gradient(#5f9a4c,#356a2c);box-shadow:inset 0 0 0 1.5px #e9f6c8}
+html body[data-screen=defense] #stage #main .td-pshp s.no{background:none;box-shadow:none}
+html body[data-screen=defense] #stage #main .td-hc .td-price{position:absolute;left:0;right:0;bottom:2px;text-align:center;font:900 11px/1 WonderDisplay,Georgia,serif;color:#ffe27a;text-shadow:0 0 2px #133,0 1px 2px #133}
+html body[data-screen=defense] #stage #main .td-hc .td-price::before{content:'';display:inline-block;width:9px;height:9px;margin-right:2px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6b0,#e9b52a 60%,#a8740c);vertical-align:-1px}
+html body[data-screen=defense] #stage #main .td-hc.plot.poor .td-price{color:#ffb0a0}

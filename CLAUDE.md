@@ -2565,8 +2565,7 @@ result window, score / time ranking (`DEFENSE_TARGET`, `defenseTarget`), `runTak
 
 ## Castle Defense, shaped heroes (2026-12-09, second video)
 User: "do you interpret? one defender takes 3 vertical cells, another 2 horizontal" + a sharp video (IMG_1887) of the reference. Seen there and built:
-the field starts 3 x 3 (grows to 3 x 4 after wave 5 and 3 x 5 after wave 10, `tdGrowRows`: the older photos showed 3 x 5; when it grows in the
-reference is NOT seen); every hero covers its own shape `TOWERS[].shape` [w, h] (Grumbeard 2 across, Boomdig 3 tall, Zapquill / Thumpwick 2 tall,
+the field starts 3 x 3 (grows by cell cards, see below); every hero covers its own shape `TOWERS[].shape` [w, h] (Grumbeard 2 across, Boomdig 3 tall, Zapquill / Thumpwick 2 tall,
 Squallop / Jingle 1), shown as small yellow squares in the card's corner like the reference. Hand of `TD_HAND` 3 cards (`g.hand` [{type, level}],
 level 2 cards from wave 4) + a Save slot (`g.save`, "not kept after the defense"); tap a card, then a cell (`defensePlace`: the shape is shifted so it
 covers the tapped cell, `tdAnchor`); press and drag a hero to move it (`defenseMoveHero`, green / red preview); a card or hero dropped on an equal hero
@@ -2574,6 +2573,15 @@ covers the tapped cell, `tdAnchor`); press and drag a hero to move it (`defenseM
 refills the hand for free. Waves start ONLY with Activate (no auto start). Field: darker tiles `TD_TILE` 70, pitch 74, centre y 476; a soft plate in
 the hero's colour shows each shape, "Lv.n" at its bottom right. Notes above about drafts of two cards, picks, `TD_GRID` and auto waves are outdated.
 Not seen / not built: the reference's zoom of the field after Activate. Balance bot uses `defenseAutoPlace`.
+
+Cell cards (same day, user: "free cells also come for gold and I place them where I need"; "we can make our own rules, e.g. a
+slightly bigger field"): the field is a fixed `TD_ROWS` 8 x `TD_COLS` 5 grid (pitch 70, tile 66; the reference is 5 x 7), drawn as faint
+dashed cells; a 3 x 3 block is open at the start (`TD_START_R` 3, `TD_START_C` 1, `g.open`, `tdOpenStart`, `tdOpen`). Heroes stand only on
+open cells (`tdFits`). The hand can also deal CELL CARDS (`TD_PLOT_CHANCE` 30%, only shapes that still fit somewhere, `tdPlotAny`): `TD_PLOTS`
+1 cell, 2 in a row, 2 in a column, four L-shapes of 3; price `tdPlotPrice` = base 20 / 36 / 50 coins x `TD_PLOT_GROW` 1.2 per open cell past
+nine (coins pile up late). Tap the card (shape and price on it), the closed places it can cover light gold, tap one next to the field
+(`tdPlotFits`: inside the grid, all closed, one cell touching an open cell; `defensePlace` returns 'plot' / 'coins'). The row growth after
+waves 5 / 10 (`tdRegrid`) is gone. Foe health now x1.19 a wave (more heroes fit): the balance bot (buys cells while 20 coins stay) wins 5 of 8.
 
 ## Castle Defense lobby (2026-12-09)
 User sent 13 photos of the reference's CastleDef start (Ranking Rewards, Single Match Point Rewards, "Gifts from Sky" pass with Base / Advanced EUR 1.09 / Premium EUR 5.49, Gallery of pets Lv.1-4, bottom bar Rewards / Rankings / Gift Pack / Gallery, attempts at 12:00 / 18:00). `src/defenselobby.js` (rules `DefLobby`, UI below `DEFLOBBY_UI`, CSS "Castle Defense lobby" `.dfl-*`; registered in index.html, test.mjs and the chat build's first bundle list). `go('defense')` opens screen `defenseLobby` (`go` maps it); Start = `openScreen('defense')` which still starts the run directly (tests and "Play again" use that); the result window's second button is Lobby.

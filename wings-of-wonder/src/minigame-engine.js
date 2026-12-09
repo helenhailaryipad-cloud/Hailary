@@ -47,17 +47,30 @@ const TDW=600,TDH=900,TD_LOOP=[[63,150],[63,844],[536,844],[536,140]],TD_WAVES=2
 // [w, h]: 1 cell, 2 across, 2 or 3 tall), shown as small yellow squares on its card. A card is placed by tapping it and then
 // a cell; a hero on the field can be dragged to a free place; a card or a hero dropped on an equal hero (same kind and level)
 // makes it one level higher. Hand: TD_HAND cards + one Save slot; Refresh deals a new hand for TD_REFRESH coins; a cleared
-// wave refills the hand for free. The wave starts only with Activate.
-const TD_COLS=3,TD_PITCH=74,TD_TILE=70,TD_GRID_CY=476,TD_HAND=3,TD_REFRESH=15,TD_START_COINS=15;
-function tdRows(g){return g&&g.rows||3;}
-function tdGrowRows(w){return w>=10?5:w>=5?4:3;}
-function tdCellXY(g,r,c){return {x:300+(c-(TD_COLS-1)/2)*TD_PITCH,y:TD_GRID_CY+(r-(tdRows(g)-1)/2)*TD_PITCH};}
+// wave refills the hand for free. The wave starts only with Activate. The field grows by cell cards (TD_PLOTS) bought with coins.
+const TD_COLS=5,TD_ROWS=8,TD_PITCH=70,TD_TILE=66,TD_GRID_CY=476,TD_HAND=3,TD_REFRESH=15,TD_START_COINS=15;
+// The field: a TD_ROWS x TD_COLS grid, a 3 x 3 block open at the start (rows TD_START_R.., cols TD_START_C..); more cells come
+// as cell cards ("plots") that cost coins and are placed by hand next to the open field. Heroes stand only on open cells.
+const TD_START_R=3,TD_START_C=1,TD_PLOT_CHANCE=.3;
+const TD_PLOTS=[{cells:[[0,0]],price:20,w:3},{cells:[[0,0],[0,1]],price:36,w:2},{cells:[[0,0],[1,0]],price:36,w:2},
+ {cells:[[0,0],[0,1],[1,1]],price:50,w:1},{cells:[[0,0],[0,1],[1,0]],price:50,w:1},{cells:[[0,0],[1,0],[1,1]],price:50,w:1},{cells:[[0,1],[1,0],[1,1]],price:50,w:1}];
+// Each cell opened makes the next cards dearer (TD_PLOT_GROW per open cell past the first nine).
+const TD_PLOT_GROW=1.2;
+function tdPlotPrice(g,k){return Math.round(TD_PLOTS[k].price*Math.pow(TD_PLOT_GROW,Math.max(0,(g.open||[]).filter(Boolean).length-9)));}
+function tdOpenStart(){const o=Array(TD_ROWS*TD_COLS).fill(false);for(let r=0;r<3;r++)for(let c=0;c<3;c++)o[(TD_START_R+r)*TD_COLS+TD_START_C+c]=true;return o;}
+function tdIn(r,c){return r>=0&&c>=0&&r<TD_ROWS&&c<TD_COLS;}
+function tdOpen(g,r,c){return tdIn(r,c)&&!!g.open?.[r*TD_COLS+c];}
+function tdCellXY(g,r,c){return {x:300+(c-(TD_COLS-1)/2)*TD_PITCH,y:TD_GRID_CY+(r-(TD_ROWS-1)/2)*TD_PITCH};}
 function tdShape(type){return TOWERS[type]?.shape||[1,1];}
-function tdFits(g,type,r,c,skip){const [w,h]=tdShape(type);if(r<0||c<0||r+h>tdRows(g)||c+w>TD_COLS)return false;for(const t of g.towers){if(t===skip)continue;const [tw,th]=tdShape(t.type);if(c<t.col+tw&&t.col<c+w&&r<t.row+th&&t.row<r+h)return false;}return true;}
+function tdFits(g,type,r,c,skip){const [w,h]=tdShape(type);for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(!tdOpen(g,r+y,c+x))return false;for(const t of g.towers){if(t===skip)continue;const [tw,th]=tdShape(t.type);if(c<t.col+tw&&t.col<c+w&&r<t.row+th&&t.row<r+h)return false;}return true;}
 function tdHeroAt(g,r,c){return g.towers.find(t=>{const [w,h]=tdShape(t.type);return r>=t.row&&r<t.row+h&&c>=t.col&&c<t.col+w;})||null;}
+// A plot fits at anchor (r, c): every cell inside the grid and still closed, one of them next to an open cell.
+function tdPlotFits(g,k,r,c){const P=TD_PLOTS[k];if(!P)return false;let near=false;for(const [dr,dc] of P.cells){const y=r+dr,x=c+dc;if(!tdIn(y,x)||tdOpen(g,y,x))return false;if(tdOpen(g,y-1,x)||tdOpen(g,y+1,x)||tdOpen(g,y,x-1)||tdOpen(g,y,x+1))near=true;}return near;}
+function tdPlotAnchor(g,k,r,c){for(const [dr,dc] of TD_PLOTS[k].cells)if(tdPlotFits(g,k,r-dr,c-dc))return [r-dr,c-dc];return null;}
+function tdPlotAny(g,k){for(let r=-1;r<TD_ROWS;r++)for(let c=-1;c<TD_COLS;c++)if(tdPlotFits(g,k,r,c))return [r,c];return null;}
 // The shape's anchor (top-left cell) so that it covers the tapped cell, the tapped cell itself tried first.
 function tdAnchor(g,type,r,c,skip){const [w,h]=tdShape(type);for(let dr=0;dr<h;dr++)for(let dc=0;dc<w;dc++)if(tdFits(g,type,r-dr,c-dc,skip))return [r-dr,c-dc];return null;}
-function tdCellAt(g,x,y){const R=tdRows(g),c=Math.round((x-300)/TD_PITCH+(TD_COLS-1)/2),r=Math.round((y-TD_GRID_CY)/TD_PITCH+(R-1)/2);if(r<0||c<0||r>=R||c>=TD_COLS)return null;const q=tdCellXY(g,r,c);return Math.abs(q.x-x)<=TD_PITCH/2&&Math.abs(q.y-y)<=TD_PITCH/2?[r,c]:null;}
+function tdCellAt(g,x,y){const c=Math.round((x-300)/TD_PITCH+(TD_COLS-1)/2),r=Math.round((y-TD_GRID_CY)/TD_PITCH+(TD_ROWS-1)/2);if(!tdIn(r,c))return null;const q=tdCellXY(g,r,c);return Math.abs(q.x-x)<=TD_PITCH/2&&Math.abs(q.y-y)<=TD_PITCH/2?[r,c]:null;}
 // Footprint box and the feet / centre of a hero; the figure fits its box (a tall shape gets a taller figure).
 function tdBox(g,type,r,c){const [w,h]=tdShape(type),a=tdCellXY(g,r,c),b=tdCellXY(g,r+h-1,c+w-1),T=TD_TILE/2;return {x0:a.x-T,y0:a.y-T,x1:b.x+T,y1:b.y+T};}
 function tdSeat(g,t){const b=tdBox(g,t.type,t.row,t.col);t.box=b;t.x=(b.x0+b.x1)/2;t.y=b.y1-22-Math.max(0,(b.y1-b.y0-8-tdHeroH(t))/2);t.lane=t.row;t.cell=t.row*TD_COLS+t.col;}
@@ -88,7 +101,7 @@ const TD_PERKS=[
  {id:'ward',rar:'c',name:'Gate Ward',icon:'shield',max:3,text:'Gate +2 health now'}];
 function tdPerk(g,id){return (g&&g.perks&&g.perks[id])||0;}
 function defenseXpNeed(l){return 22+10*l;}
-function defenseFoeHp(w){return Math.round((38+w*20)*Math.pow(1.12,w));}
+function defenseFoeHp(w){return Math.round((38+w*20)*Math.pow(1.19,w));}
 function defenseFoeCount(w){return 6+Math.floor(w*1.4);}
 function defenseCrit(g){return {chance:.05+.08*tdPerk(g,'crit'),mult:1.5+.2*tdPerk(g,'critdmg')};}
 function defenseGainXp(g,n){g.xp+=n*(1+.2*tdPerk(g,'xp'));while(g.xp>=defenseXpNeed(g.lvl)){g.xp-=defenseXpNeed(g.lvl);g.lvl++;g.perkDue=(g.perkDue||0)+1;}defenseNextPerk(g);}
@@ -99,7 +112,9 @@ function defensePerkRefresh(g,free){if(!g.perk||(!free&&g.energy<defensePerkRefr
 function defensePickPerk(g,i){if(!g||!g.perk||!g.perk[i])return false;const id=g.perk[i];g.perks[id]=tdPerk(g,id)+1;if(id==='ward'){g.hpMax+=2;g.hp+=2;}g.perk=null;g.perkSel=-1;g.banner=null;defenseNextPerk(g);return true;}
 function defenseConfirmPerk(g){return !!g&&!!g.perk&&g.perkSel>=0&&defensePickPerk(g,g.perkSel);}
 // Hero cards between waves.
-function tdCardRoll(g){return {type:Math.floor(Math.random()*TOWERS.length),level:g.wave>=4&&Math.random()<.15?2:1};}
+function tdCardRoll(g){if(Math.random()<TD_PLOT_CHANCE){const open=TD_PLOTS.map((p,k)=>k).filter(k=>tdPlotAny(g,k));if(open.length){let r=Math.random()*open.reduce((t,k)=>t+TD_PLOTS[k].w,0);for(const k of open){r-=TD_PLOTS[k].w;if(r<0)return {plot:k};}return {plot:open[0]};}}
+ return {type:Math.floor(Math.random()*TOWERS.length),level:g.wave>=4&&Math.random()<.15?2:1};}
+function tdIsPlot(card){return !!card&&card.plot!=null;}
 // Fill the hand up to TD_HAND cards (the Save slot is kept).
 function defenseDeal(g){g.hand=(g.hand||[]).filter(Boolean);while(g.hand.length<TD_HAND)g.hand.push(tdCardRoll(g));g.sel=-1;}
 function defenseRefreshCost(){return TD_REFRESH;}
@@ -112,17 +127,24 @@ function defenseSelect(g,i){if(!g||g.ended)return false;if(i===TD_HAND&&g.sel>=0
  const card=i===TD_HAND?g.save:g.hand[i];if(!card)return false;g.sel=g.sel===i?-1:i;return true;}
 function defenseLevelUp(g,t){t.level++;tdSeat(g,t);defenseUpgraded(g,t);}
 // Put the chosen card on the field at cell (r, c): onto an equal hero = one level higher, else its shape covering that cell.
-function defensePlace(g,r,c){const card=tdSelCard(g);if(!card||g.ended)return false;const on=tdHeroAt(g,r,c);
+function defensePlace(g,r,c){const card=tdSelCard(g);if(!card||g.ended)return false;
+ if(tdIsPlot(card)){const at=tdPlotAnchor(g,card.plot,r,c);if(!at)return false;const P=TD_PLOTS[card.plot],cost=tdPlotPrice(g,card.plot);if(g.energy<cost)return 'coins';g.energy-=cost;
+  for(const [dr,dc] of P.cells){const y=at[0]+dr,x=at[1]+dc;g.open[y*TD_COLS+x]=true;const q=tdCellXY(g,y,x);tdFx(g,'spark',q.x,q.y,90,.5,{grow:1.3});}tdUseCard(g);g.plotAt=g.clock;return 'plot';}
+ const on=tdHeroAt(g,r,c);
  if(on&&on.type===card.type&&on.level===card.level&&on.level<TD_STAR.length){tdUseCard(g);defenseLevelUp(g,on);return 'merge';}
  const at=tdAnchor(g,card.type,r,c);if(!at)return false;const t={type:card.type,level:card.level,row:at[0],col:at[1],cd:.2,shotAt:-100,face:1};tdSeat(g,t);g.towers.push(t);tdUseCard(g);defenseBuilt(g,t);return 'place';}
 // Drag a hero: onto an equal hero = they merge, else to a place where its shape fits.
 function defenseMoveHero(g,t,r,c){if(!t||g.ended)return false;const on=tdHeroAt(g,r,c);
  if(on&&on!==t&&on.type===t.type&&on.level===t.level&&on.level<TD_STAR.length){g.towers=g.towers.filter(x=>x!==t);defenseLevelUp(g,on);return 'merge';}
  const at=tdAnchor(g,t.type,r,c,t);if(!at)return false;t.row=at[0];t.col=at[1];tdSeat(g,t);t.born=g.clock;return 'move';}
-// For tests and the balance bot: play every card (merge first, else the first place it fits).
-function defenseAutoPlace(g){let n=0;for(let guard=0;guard<20;guard++){const i=g.hand.findIndex(Boolean);if(i<0)break;g.sel=i;const card=g.hand[i],twin=g.towers.find(t=>t.type===card.type&&t.level===card.level&&t.level<TD_STAR.length);let ok=false;
- if(twin)ok=defensePlace(g,twin.row,twin.col);else for(let r=0;r<tdRows(g)&&!ok;r++)for(let c=0;c<TD_COLS&&!ok;c++)ok=tdFits(g,card.type,r,c)&&defensePlace(g,r,c);if(!ok){g.sel=-1;break;}n++;}return n;}
-function tdRegrid(g){const R=tdGrowRows(g.wave);if(R===tdRows(g))return false;g.rows=R;for(const t of g.towers)tdSeat(g,t);return true;}
+// For tests and the balance bot: play every card it can (heroes merge first, else the first place they fit; plots while coins
+// stay above `keep`).
+function defenseAutoPlace(g,keep=0){let n=0;for(let guard=0;guard<30;guard++){let ok=false;
+ for(let i=0;i<g.hand.length&&!ok;i++){const card=g.hand[i];g.sel=i;
+  if(tdIsPlot(card)){const P=TD_PLOTS[card.plot],at=g.energy-tdPlotPrice(g,card.plot)>=keep&&tdPlotAny(g,card.plot);if(at)ok=defensePlace(g,at[0]+P.cells[0][0],at[1]+P.cells[0][1])==='plot';continue;}
+  const twin=g.towers.find(t=>t.type===card.type&&t.level===card.level&&t.level<TD_STAR.length);
+  if(twin)ok=defensePlace(g,twin.row,twin.col);else for(let r=0;r<TD_ROWS&&!ok;r++)for(let c=0;c<TD_COLS&&!ok;c++)ok=tdFits(g,card.type,r,c)&&defensePlace(g,r,c);}
+ if(!ok)break;n++;}g.sel=-1;return n;}
 function defenseHit(g,shot){const target=g.enemies.find(e=>e.id===shot.target&&e.hp>0&&!e.escaped);if(!target)return;const k=shot.kind,hx=target.x,hy=tdAim(target),slowN=tdPerk(g,'slow'),splashN=tdPerk(g,'splash');
  const hurt=(e,d,kb)=>{e.hp-=d;e.hurt=.16;e.kb=kb;};hurt(target,shot.damage,k==='ball'?11:k==='shell'?8:k==='water'?4:5);
  if(k==='ball'){tdFx(g,'fire',hx,hy,90,.45,{grow:1.3});tdFx(g,'poof',hx,hy,90,.6,{grow:1.4,alpha:.5});tdBurst(g,hx,hy,8,['#5a4a40','#8a7a6a','#ffcf7a'],{speed:200,life:.5,size:4,grav:300,kind:'shard'});}
@@ -158,7 +180,7 @@ for(const t of g.towers){const cfg=TOWERS[t.type];t.cd-=dt*(t.rk||1)*rateK;if(t.
  t.cd=cfg.rate;t.shotAt=g.clock;t.targetId=target.id;t.face=target.x<t.x?-1:1;const isCrit=Math.random()<crit.chance,damage=cfg.damage*TD_STAR[t.level-1]*dmgK*(target.boss?1+.25*tdPerk(g,'boss'):1)*(isCrit?crit.mult:1)*(cfg.shot==='shell'?1+.1*tdPerk(g,'splash'):1),m=tdMuzzle(t),x1=t.x+m[0],y1=t.y+16+m[1],ty=tdAim(target),dist=Math.hypot(target.x-x1,ty-y1);
  const fly=cfg.shot==='shell'?.75:cfg.shot==='zap'?.04:.12+dist/(cfg.shot==='water'?820:620);
  g.shots.push({x1,y1,x2:target.x,y2:ty,target:target.id,damage,crit:isCrit,kind:cfg.shot,level:t.level,tower:t.type,elapsed:0,windup:TD_ANIM,duration:TD_ANIM+fly});}
-if(g.hp<=0){g.hp=0;updateDefenseHUD();endDefense(false);return;}if(g.active&&g.left===0&&g.enemies.length===0){g.active=false;g.shots=[];g.cleared=g.wave;g.energy+=55;defenseDeal(g);const grew=tdRegrid(g);g.banner={text:grew?'WAVE CLEARED · THE FIELD GROWS':'WAVE CLEARED · +55 COINS',life:2.2};tdFx(g,'spark',TDW/2,TDH/2,420,1.1,{grow:1.4});if(g.wave>=TD_WAVES){endDefense(true);return;}}updateDefenseHUD();}
+if(g.hp<=0){g.hp=0;updateDefenseHUD();endDefense(false);return;}if(g.active&&g.left===0&&g.enemies.length===0){g.active=false;g.shots=[];g.cleared=g.wave;g.energy+=55;defenseDeal(g);g.banner={text:'WAVE CLEARED · +55 COINS',life:2.2};tdFx(g,'spark',TDW/2,TDH/2,420,1.1,{grow:1.4});if(g.wave>=TD_WAVES){endDefense(true);return;}}updateDefenseHUD();}
 function tickDefenseFx(g,dt){
  for(const f of g.tfx||[]){if(f.delay>0)f.delay-=dt;else f.life-=dt;}g.tfx=(g.tfx||[]).filter(f=>f.life>0);
  for(const p of g.parts||[]){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=p.grav*dt;p.vx*=Math.exp(-1.8*dt);p.rot+=p.vr*dt;}g.parts=(g.parts||[]).filter(p=>p.life>0);
@@ -229,10 +251,12 @@ function drawDefenseBanner(c,g){const b=g.banner;if(!b||b.life<=0)return;b.max??
 function drawDefenseBoard(c){const im=tdReady('td2-board');if(im){c.drawImage(im,0,0,TDW,TDH);return;}c.fillStyle='#e8eef4';c.fillRect(0,0,TDW,TDH);c.save();c.strokeStyle='#cdbf9c';c.lineWidth=46;c.lineJoin='round';c.beginPath();TD_LOOP.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.stroke();c.restore();}
 // Field like the reference: darker green squares with thin gaps; each hero's shape gets a soft plate in its colour; the chosen
 // card lights the free cells; while a hero is dragged, its shape shows green where it fits (red where it does not).
-function drawDefenseCells(c,g){c.save();const T=TD_TILE,R=tdRows(g),card=tdSelCard(g);
- for(let r=0;r<R;r++)for(let col=0;col<TD_COLS;col++){const q=tdCellXY(g,r,col),x=q.x-T/2,y=q.y-T/2,used=!!tdHeroAt(g,r,col);
-  c.fillStyle=used?'rgba(40,90,40,.16)':card?'rgba(214,255,190,.34)':'rgba(30,80,30,.22)';tdRound(c,x,y,T,T,6);c.fill();
-  c.strokeStyle=card&&!used?'rgba(255,255,220,.75)':'rgba(255,255,255,.18)';c.lineWidth=card&&!used?1.6:1;c.stroke();}
+function drawDefenseCells(c,g){c.save();const T=TD_TILE,card=tdSelCard(g),plot=tdIsPlot(card),hero=card&&!plot;
+ for(let r=0;r<TD_ROWS;r++)for(let col=0;col<TD_COLS;col++){const q=tdCellXY(g,r,col),x=q.x-T/2,y=q.y-T/2,open=tdOpen(g,r,col);
+  if(!open){const can=plot&&tdPlotAnchor(g,card.plot,r,col);c.fillStyle=can?'rgba(255,236,150,.30)':'rgba(140,170,200,.10)';tdRound(c,x,y,T,T,6);c.fill();
+   c.setLineDash(can?[]:[4,4]);c.strokeStyle=can?'rgba(240,200,90,.95)':'rgba(100,135,170,.42)';c.lineWidth=can?1.8:1;c.stroke();c.setLineDash([]);continue;}
+  const used=!!tdHeroAt(g,r,col);c.fillStyle=used?'rgba(40,90,40,.30)':hero?'rgba(214,255,190,.40)':'rgba(30,80,30,.40)';tdRound(c,x,y,T,T,6);c.fill();
+  c.strokeStyle=hero&&!used?'rgba(255,255,220,.8)':'rgba(255,255,255,.24)';c.lineWidth=hero&&!used?1.6:1;c.stroke();}
  for(const t of g.towers){if(g.drag?.moved&&g.drag.t===t)continue;const b=t.box;if(!b)continue;c.fillStyle=TOWERS[t.type].color+'2e';tdRound(c,b.x0+2,b.y0+2,b.x1-b.x0-4,b.y1-b.y0-4,8);c.fill();c.strokeStyle=TOWERS[t.type].color+'66';c.lineWidth=1.4;c.stroke();}
  const d=g.drag;if(d?.moved&&d.cell){const on=tdHeroAt(g,d.cell[0],d.cell[1]),merge=on&&on!==d.t&&on.type===d.t.type&&on.level===d.t.level&&on.level<TD_STAR.length,at=merge?[on.row,on.col]:tdAnchor(g,d.t.type,d.cell[0],d.cell[1],d.t);
   const b=at?tdBox(g,merge?on.type:d.t.type,at[0],at[1]):tdBox(g,d.t.type,d.cell[0],d.cell[1]);c.fillStyle=at?'rgba(140,255,120,.42)':'rgba(255,90,80,.32)';tdRound(c,b.x0,b.y0,b.x1-b.x0,b.y1-b.y0,8);c.fill();c.strokeStyle=at?'#eaffd8':'#ffd0c8';c.lineWidth=2;c.stroke();}
