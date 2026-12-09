@@ -2653,3 +2653,16 @@ for(const c of A.all()){
 }
 const before=stats().attack;S.scrown.lv=500;S.scrown.pts=0;if(!(stats().attack>before))throw Error('stats() adds the Ascent rooms');
 }`,context);console.log('PASS Ascent rooms: Starcrown 1100, Primal Heart 1200, Spirit Lantern 1300, Astral Grimoire 1400, Zodiac Wheel 1500 (levels, feeds, SSR / UR / MR looks, dungeons, Star Rites)');
+// Castle Defense lobby: chances recover at 00:00 / 12:00 / 18:00, tickets, packs, cards, week points
+vm.runInContext(`{const s={bag:{tdTicket:3}};const t0=new Date(2026,11,9,11,0,0).getTime();DefLobby.state(s,t0);if(s.deflobby.c!==2)throw Error('Lobby starts with 2 chances');
+ if(!DefLobby.take(s,t0)||!DefLobby.take(s,t0)||DefLobby.take(s,t0))throw Error('Lobby chances are used up after 2');
+ DefLobby.state(s,new Date(2026,11,9,12,5,0).getTime());if(s.deflobby.c!==1)throw Error('12:00 gives one chance');
+ DefLobby.state(s,new Date(2026,11,9,18,5,0).getTime());if(s.deflobby.c!==2)throw Error('18:00 gives one chance, capped at 2');
+ DefLobby.take(s,new Date(2026,11,9,18,6,0).getTime());DefLobby.take(s,new Date(2026,11,9,18,6,0).getTime());DefLobby.state(s,new Date(2026,11,10,0,5,0).getTime());if(s.deflobby.c!==2)throw Error('00:00 refills to 2');
+ if(DefLobby.useTickets(s,2,new Date(2026,11,10,1,0,0).getTime())!==2||s.deflobby.c!==4||WonderGear.bagCount(s,'tdTicket')!==1)throw Error('Tickets add chances above the stored maximum');
+ const now=new Date(2026,11,10,1,0,0).getTime();if(!DefLobby.buyPack(s,1,now)||DefLobby.buyPack(s,1,now)||WonderGear.bagCount(s,'tdReshuffle')!==10)throw Error('Event pack once a week');
+ DefLobby.record(s,3000,now);if(!DefLobby.readyPts(s.deflobby).length)throw Error('Single run reward ready');
+ if(!DefLobby.valid(s.deflobby))throw Error('Lobby save validates');
+ const g={ended:false,draft:{},perk:null,hp:12,hpMax:12,cards:{}};if(DefLobby.cardWhy(g,'tdRally')!=='Crystal is whole'||DefLobby.cardWhy(g,'tdInsight')!=='No skill choice open'||DefLobby.cardWhy(g,'tdReshuffle')!=='')throw Error('Card reasons');
+ }`,context);
+console.log('PASS: Castle Defense lobby (chances, tickets, packs, cards, points)');

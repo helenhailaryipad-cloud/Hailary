@@ -846,6 +846,12 @@ const bagItems=[
  {id:'rosePouch',name:'Rose Shard Bundle',kind:'Chest',rarity:'p',art:true,titan:'shrine',text:'20 Rose Shards for the Ancient Titans: Moonlit and Sunlit runes are synthesized with them. Only from Star Rites pulls.',give:{rose:20}},
  {id:'titanCard',name:'Titan Summon Card',kind:'Titan Material',rarity:'r',mat:true,art:true,titan:'slot',text:'Unlocks Ancient Titans summon slots: slot 2 takes 3 (hero Lv. 60), slot 3 takes 6 (Lv. 150). Drops in the Forgotten Realm.'},
  // Ally Help (2026-12-05, src/allyhelp.js): the token of the Helper's Exchange, sent with the thank-you notes of helped allies.
+ // Castle Defense event cards (2026-12-09): the Grove Ticket adds a rewarded run; the four cards help inside a run (limits per run).
+ {id:'tdTicket',name:'Grove Ticket',kind:'Event',rarity:'o',mat:true,art:true,td:true,text:'Adds one rewarded run to Castle Defense (use it in the lobby with the + beside the chances).'},
+ {id:'tdRecruit',name:'Recruit Card',kind:'Event',rarity:'p',mat:true,art:true,td:true,text:'Castle Defense: gain one more hero pick during a run (up to 3 a run).'},
+ {id:'tdReshuffle',name:'Reshuffle Card',kind:'Event',rarity:'p',mat:true,art:true,td:true,text:'Castle Defense: refresh the hero cards for free (up to 6 a run).'},
+ {id:'tdInsight',name:'Insight Card',kind:'Event',rarity:'p',mat:true,art:true,td:true,text:'Castle Defense: refresh the skill choice for free (up to 6 a run).'},
+ {id:'tdRally',name:'Rally Card',kind:'Event',rarity:'p',mat:true,art:true,td:true,text:'Castle Defense: mend 4 crystal health (up to 2 a run).'},
  {id:'helpBadge',name:'Help Badge',kind:'Token',rarity:'o',mat:true,art:true,help:true,text:'A token earned by helping others clear their dungeons; spend it in the Helper\'s Exchange. Every ally you help sends you Help Badges with a thank-you note.'},
 ];
 for(const g of gemKinds)for(let lv=1;lv<=gemRules.maxLv;lv++)bagItems.push({id:'gem'+g.k+lv,name:'Lv.'+lv+' '+g.name,kind:g.sigil?'Sigil':'Gem',rarity:'bbppoorr'[lv-1],mat:true,gem:g.k,lv,text:'Gear gains these stats when it is embedded: '+Object.entries(gemStats(g.k+lv)).map(([k,v])=>(labels[k]||k)+' +'+v+(percentKeys.has(k)?'%':'')).join(', ')+'. Fits the '+(g.sigil?'sigil':'gem')+' sockets of: '+gemSlotNames(g)+'.'+(lv<gemRules.maxLv?' Three of them make one of the next level (Forge, Gem).':'')});

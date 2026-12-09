@@ -18839,3 +18839,42 @@ body[data-screen=defenseLobby] #stage>#main{inset:0!important;width:100%;height:
 #modal.dfl-pop .dfl-gains .bag-gain{width:72px}
 #stage #main .dfl-buys button b,#stage #main .dfl-buys button small{color:inherit!important}
 #modal.dfl-pop .dfl-list{border:0!important;outline:0!important;background:none!important;box-shadow:none!important}
+.dfl-stats{grid-template-columns:repeat(2,1fr)!important;width:min(100%,360px)!important}
+.dfl-side{position:absolute;z-index:3;left:min(2.6cqw,1.8cqh);top:min(16cqw,11cqh);display:grid;gap:min(2cqw,1.4cqh);justify-items:center}
+#stage #main .dfl-round{width:min(10cqw,6.8cqh);height:min(10cqw,6.8cqh);border-radius:50%;border:2px solid #c8952e;background:linear-gradient(#fff4cf,#f2c458);color:#6a400a;font:900 min(5cqw,3.4cqh)/1 Georgia,serif}
+#stage #main .dfl-prembadge{display:grid;justify-items:center;gap:1px;padding:5px 6px;border-radius:14px;border:2px solid #c9b8f0;background:#fffdf6;color:#5a3a8a;font:800 min(2.7cqw,1.8cqh)/1 Arial,sans-serif}
+.dfl-prembadge .gpt-icon{width:min(8cqw,5.4cqh);height:min(8cqw,5.4cqh)}
+.dfl-plate{display:flex;gap:min(6cqw,4cqh);padding:5px min(5cqw,3.4cqh);border-radius:99px;background:#fffdf6ee;border:1.5px solid #e8c878;font:800 min(3.2cqw,2.1cqh)/1.1 Arial,sans-serif;color:#6a4a10}
+.dfl-plate b{color:#3a8a3a}
+.dfl-chances{display:flex;align-items:center;gap:8px;padding:4px 6px 4px 14px;border-radius:99px;background:#fffdf6ee;border:1.5px solid #e8c878;font:700 min(3.1cqw,2.05cqh)/1 Arial,sans-serif;color:#4a5a78}
+.dfl-chances b{color:#3a8a3a}.dfl-chances b.none{color:#d0402a}
+#stage #main .dfl-chances button{width:min(7cqw,4.8cqh);height:min(7cqw,4.8cqh);border-radius:50%;border:1.5px solid #c8952e;background:linear-gradient(#ffe9a0,#f2c050);color:#6a400a;font:900 min(5cqw,3.4cqh)/1 Arial,sans-serif}
+.dfl-recover{max-width:90%;text-align:center;font:700 min(2.6cqw,1.7cqh)/1.25 Arial,sans-serif;color:#4a5a78;text-shadow:0 0 6px #fff,0 0 3px #fff}
+.dfl-start small{max-width:100%}
+#modal.dfl-pop .dfl-item{display:grid;justify-items:center;gap:2px;color:#4a3a10;font:800 15px/1.2 Arial,sans-serif}
+#modal.dfl-pop .dfl-item .bag-ico{width:60px;height:60px}
+#modal.dfl-pop .dfl-step{display:flex;justify-content:center;align-items:center;gap:8px;margin:8px 0;color:#4a3a10;font:800 14px/1 Arial,sans-serif}
+#modal.dfl-pop .dfl-step button{min-width:32px;padding:6px 8px;border-radius:8px;border:1.5px solid #c8d6ea;background:#fffdf6;color:#4a5a78;font:900 14px/1 Arial,sans-serif}
+#modal.dfl-pop .dfl-step b{min-width:34px;text-align:center;padding:5px;border-radius:8px;background:#eef2f8;color:#2a3a5a}
+#modal.dfl-pop .dfl-rules{margin:0;padding-left:20px;color:#2a3a5a;font:600 13px/1.4 Arial,sans-serif}
+#modal.dfl-pop .dfl-pack{padding:6px 8px;border-radius:10px;background:#fffdf6;color:#2a3a5a}
+#modal.dfl-pop .dfl-phd{display:flex;justify-content:space-between;gap:6px;align-items:baseline}
+#modal.dfl-pop .dfl-phd b{color:#7a4a10;font:900 14px/1.1 Arial,sans-serif}
+#modal.dfl-pop .dfl-phd small{color:#6a7a98;font:700 11px/1.1 Arial,sans-serif}
+#modal.dfl-pop .dfl-prow2{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px}
+#modal.dfl-pop .dfl-pbuy{position:relative;padding:8px 16px;border-radius:99px;border:1.5px solid #c8952e;background:linear-gradient(#ffeaa8,#f2c458);color:#6a400a;font:900 15px/1 Arial,sans-serif}
+#modal.dfl-pop .dfl-pbuy.got{opacity:.55}
+#modal.dfl-pop .dfl-pbuy i{position:absolute;top:-8px;right:-8px;padding:2px 5px;border-radius:6px;background:#e0443a;color:#fff;font:900 10px/1 Arial,sans-serif;font-style:normal}
+#modal.dfl-pop .dfl-card{display:grid;grid-template-columns:54px 1fr auto;gap:8px;align-items:center;padding:6px 8px;border-radius:10px;background:#fffdf6;color:#2a3a5a}
+#modal.dfl-pop .dfl-cico .bag-ico{width:50px;height:50px}
+#modal.dfl-pop .dfl-card b{display:block;color:#7a4a10;font:900 14px/1.1 Arial,sans-serif}
+#modal.dfl-pop .dfl-card small{display:block;color:#4a5a78;font:600 11.5px/1.25 Arial,sans-serif}
+#modal.dfl-pop .dfl-card em{display:block;margin-top:2px;color:#6a7a98;font:700 11px/1.1 Arial,sans-serif;font-style:normal}
+#modal.dfl-pop .dfl-card button{padding:8px 14px;border-radius:99px;border:1.5px solid #c8952e;background:linear-gradient(#ffe9a0,#f2c050);color:#6a400a;font:900 13px/1 Arial,sans-serif}
+#modal.dfl-pop .dfl-card button:disabled{opacity:.45}
+#modal.dfl-pop .dfl-why{margin:-2px 0 0 62px;color:#b04a2a;font:700 11px/1.1 Arial,sans-serif}
+html body[data-screen=defense] #stage #main .td-xp .td-cardbtn{flex:none;position:relative;height:36px!important;min-height:0!important;padding:0 10px!important;margin:0 4px 0 0!important;border-radius:12px!important;border:2px solid #c9b8f0!important;background:linear-gradient(#f6f0ff,#d8c8f6)!important;color:#4a2a8a!important;font:900 12px/1 var(--font-display)!important}
+html body[data-screen=defense] #stage #main .td-xp .td-cardbtn::before,html body[data-screen=defense] #stage #main .td-xp .td-cardbtn::after{display:none!important;content:none!important}
+html body[data-screen=defense] #stage #main .td-xp .td-cardbtn i{position:absolute;top:-4px;right:-4px;width:10px;height:10px;border-radius:50%;background:#ee4a3a;border:2px solid #fff}
+#stage #main .dfl-start b{color:#6a400a!important}
+html body[data-screen=defense] #stage #main .td-xp .td-cardbtn{width:auto!important;max-width:66px;min-width:0!important;grid-column:auto!important;flex:none!important}

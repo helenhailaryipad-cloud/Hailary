@@ -5,7 +5,12 @@
 // points (Single Match Point Rewards, claimed by hand), the TOTAL points of every run (the pass track). Advanced
 // (EUR 1.09) and Premium (EUR 5.49) are real-money passes: payment is NOT connected, so the price opens an info card;
 // `?debug=1` has a test purchase. Premium and Advanced hold materials only (never showpiece looks).
-// Optional save `S.deflobby {week, best, total, pts[], base[], adv[], prem[], hasAdv, hasPrem}` (`DefLobby.valid`).
+// Second photo set (same day): the lobby has "Remaining chance(s) n/2" with a + (the attempt card, here the Grove Ticket),
+// chances come back at 00:00 (full), 12:00 and 18:00 local time (+1 each, up to 2 stored; tickets may go above), "My Point /
+// My Rank", a rules window, a Premium badge (the Grove Gifts pass) and Gift Pack = six Event Packs (EUR 1.09 ... 104.99, one
+// of each a week) of three card kinds. Four cards help inside a run (Recruit: +1 hero pick, Reshuffle: free hero refresh,
+// Insight: free skill refresh, Rally: mend the crystal), each with a limit per run; unused cards stay in the bag.
+// Optional save `S.deflobby {week, best, total, pts[], base[], adv[], prem[], hasAdv, hasPrem, c, g, pk[]}` (`DefLobby.valid`).
 // All numbers are placeholders.
 'use strict';
 const DefLobby = {
@@ -14,7 +19,7 @@ const DefLobby = {
   // single run points (the run's score: 10 x wave per defeated foe, boss 200)
   ptsTiers: [
     [1000, { gold: 5000, items: { exp1: 5, stonebag: 2 } }],
-    [3000, { items: { chest1: 3, shardbag: 1 } }],
+    [3000, { items: { chest1: 3, shardbag: 1, tdTicket: 1 } }],
     [7000, { items: { petTreat: 10, essence: 3 } }],
     [14000, { items: { chest2: 2, wish: 2 } }],
     [25000, { items: { ascendShard: 3, relicDust: 10 } }],
@@ -23,11 +28,23 @@ const DefLobby = {
   // pass track: the week's total points; one base reward, one Advanced reward, two Premium rewards
   rows: [
     { at: 3000, base: { items: { exp1: 6 } }, adv: { items: { stonebag: 3 } }, prem: { items: { chest1: 3, shardbag: 1 } } },
-    { at: 8000, base: { items: { gold1: 4 } }, adv: { items: { petTreat: 10 } }, prem: { items: { essence: 4, wish: 1 } } },
+    { at: 8000, base: { items: { gold1: 4, tdTicket: 1 } }, adv: { items: { petTreat: 10 } }, prem: { items: { essence: 4, wish: 1 } } },
     { at: 15000, base: { items: { stonebag: 4 } }, adv: { items: { badgeOre: 6 } }, prem: { items: { chest2: 2, rebirthStone: 1 } } },
     { at: 25000, base: { items: { chest1: 4 } }, adv: { items: { ascendShard: 2 } }, prem: { items: { chest2: 3, relicDust: 10 } } },
     { at: 40000, base: { items: { gold2: 3 } }, adv: { items: { wingPlume: 6 } }, prem: { items: { chest3: 2, wish: 3 } } },
     { at: 60000, base: { items: { chest2: 2 } }, adv: { items: { wish: 3 } }, prem: { items: { chest3: 4, petegg: 1 } } }
+  ],
+  maxChances: 2,
+  hours: [0, 12, 18],
+  // inside a run: item id -> uses allowed per run
+  cards: { tdRecruit: 3, tdReshuffle: 6, tdInsight: 6, tdRally: 2 },
+  packs: [
+    { name: 'Event Pack I', eur: 1.09, hot: true, items: { tdTicket: 6 } },
+    { name: 'Event Pack II', eur: 5.49, hot: true, items: { tdTicket: 6, tdReshuffle: 10 } },
+    { name: 'Event Pack III', eur: 15.99, hot: true, items: { tdTicket: 6, tdReshuffle: 10, tdRecruit: 3 } },
+    { name: 'Event Pack IV', eur: 20.99, items: { tdTicket: 7, tdReshuffle: 13, tdRecruit: 3 } },
+    { name: 'Event Pack V', eur: 54.99, items: { tdTicket: 20, tdReshuffle: 33, tdRecruit: 10 } },
+    { name: 'Event Pack VI', eur: 104.99, items: { tdTicket: 39, tdReshuffle: 66, tdRecruit: 19 } }
   ],
   passes: {
     adv: { name: 'Advanced', eur: 1.09, value: 7000, back: 60 },
@@ -35,11 +52,52 @@ const DefLobby = {
   },
   week(now = Date.now()) { return Math.floor((now - this.anchor) / this.weekMs); },
   ends(now = Date.now()) { return this.anchor + (this.week(now) + 1) * this.weekMs; },
+  fresh(w, now) { return { week: w, best: 0, total: 0, pts: [], base: [], adv: [], prem: [], hasAdv: false, hasPrem: false, c: this.maxChances, g: now, pk: [] }; },
   state(s, now = Date.now()) {
     const w = this.week(now);
-    if (!s.deflobby || s.deflobby.week !== w) s.deflobby = { week: w, best: 0, total: 0, pts: [], base: [], adv: [], prem: [], hasAdv: false, hasPrem: false };
-    return s.deflobby;
+    if (!s.deflobby) s.deflobby = this.fresh(w, now);
+    else if (s.deflobby.week !== w) { const c = s.deflobby.c, g = s.deflobby.g; s.deflobby = this.fresh(w, now); if (c !== undefined) { s.deflobby.c = c; s.deflobby.g = g; } }
+    const v = s.deflobby;
+    if (v.c === undefined) { v.c = this.maxChances; v.g = now; } if (!v.pk) v.pk = [];
+    this.tick(v, now); return v;
   },
+  // chances come back at the listed local hours: 00:00 refills to the stored maximum, the others add one (never above it)
+  tick(v, now) {
+    if (!(v.g > 0) || v.g > now) { v.g = now; return; }
+    const d = new Date(v.g); d.setHours(0, 0, 0, 0);
+    for (let n = 0; d.getTime() <= now && n < 400; n++, d.setDate(d.getDate() + 1)) {
+      for (const h of this.hours) {
+        const t = new Date(d); t.setHours(h, 0, 0, 0); const ms = t.getTime();
+        if (ms > v.g && ms <= now) { if (h === 0) v.c = Math.max(v.c, this.maxChances); else if (v.c < this.maxChances) v.c++; }
+      }
+    }
+    v.g = now;
+  },
+  chances(s, now = Date.now()) { return this.state(s, now).c; },
+  take(s, now = Date.now()) { const v = this.state(s, now); if (v.c <= 0) return false; v.c--; return true; },
+  bagN(s, id) { return globalThis.WonderGear?.bagCount ? globalThis.WonderGear.bagCount(s, id) : 0; },
+  useTickets(s, n, now = Date.now()) {
+    const v = this.state(s, now), k = Math.min(Math.floor(n), this.bagN(s, 'tdTicket'));
+    if (!(k > 0)) return 0;
+    globalThis.WonderGear.bagTake(s, 'tdTicket', k); v.c = Math.min(9999, v.c + k); return k;
+  },
+  buyPack(s, k, now = Date.now()) {
+    const v = this.state(s, now), p = this.packs[k];
+    if (!p || v.pk.includes(k)) return null;
+    v.pk.push(k); for (const [id, n] of Object.entries(p.items)) globalThis.WonderGear?.bagAdd?.(s, id, n);
+    return p.items;
+  },
+  cardWhy(g, id) {
+    if (!g || g.ended) return 'Run is over';
+    if ((g.cards?.[id] || 0) >= this.cards[id]) return 'Limit reached';
+    if (id === 'tdRecruit') return g.perk ? 'Choose a skill first' : '';
+    if (id === 'tdReshuffle') return g.draft && !g.perk ? '' : 'No hero cards to refresh';
+    if (id === 'tdInsight') return g.perk ? '' : 'No skill choice open';
+    if (id === 'tdRally') return g.hp >= g.hpMax ? 'Crystal is whole' : '';
+    return '';
+  },
+  recoverText() { return 'Chances come back at 00:00 (full), 12:00 and 18:00 local time · up to ' + this.maxChances + ' stored'; },
+  practiceNote() { return '<p class="wr-practice">Practice run: no chances were left. Chances come back at 00:00, 12:00 and 18:00 (local time); a Grove Ticket adds one.</p>'; },
   record(s, score, now = Date.now()) {
     const v = this.state(s, now), n = Math.max(0, Math.floor(score || 0));
     v.total = Math.min(1e9, v.total + n); v.best = Math.min(1e9, Math.max(v.best, n));
@@ -91,6 +149,9 @@ const DefLobby = {
     if (!v || typeof v !== 'object' || Array.isArray(v) || !int(v.week, 1e5) || !int(v.best, 1e9) || !int(v.total, 1e9) || v.best > v.total
       || typeof v.hasAdv !== 'boolean' || typeof v.hasPrem !== 'boolean') return false;
     const list = (a, n) => Array.isArray(a) && a.length <= n && new Set(a).size === a.length && a.every(k => int(k, n - 1));
+    if (v.c !== undefined && !int(v.c, 9999)) return false;
+    if (v.g !== undefined && !(Number.isFinite(v.g) && v.g >= 0 && v.g <= 1e15)) return false;
+    if (v.pk !== undefined && !(Array.isArray(v.pk) && v.pk.length <= this.packs.length && new Set(v.pk).size === v.pk.length && v.pk.every(k => int(k, this.packs.length - 1)))) return false;
     return list(v.pts, this.ptsTiers.length) && list(v.base, this.rows.length) && list(v.adv, this.rows.length) && list(v.prem, this.rows.length);
   }
 };
@@ -111,26 +172,89 @@ function dflGains(g) {
 }
 function dflClock(ms) { const s = Math.max(0, Math.floor(ms / 1000)), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60); return d ? d + 'd ' + h + 'h' : h + 'h ' + String(m).padStart(2, '0') + 'm'; }
 function dflDebug() { return typeof location !== 'undefined' && new URLSearchParams(location.search).get('debug') === '1'; }
-function dflLeft() { const left = typeof runsLeft === 'function' ? runsLeft('defense') : 0; return left; }
+let dflQty = 1, dflPause = false;
+function dflRank() { return typeof arcadeMine === 'function' && ARCADE.game(ARCADE.slot()) === 'defense' ? (arcadeMine().rank || 0) : 0; }
 function showDefenseLobby() {
-  const now = Date.now(), v = DefLobby.state(S, now), due = DefLobby.due(S, now);
-  const left = dflLeft(), best = S.defenseBest ? clockText(S.defenseBest) : '—';
+  const now = Date.now(), v = DefLobby.state(S, now), due = DefLobby.due(S, now), c = v.c;
+  const best = S.defenseBest ? clockText(S.defenseBest) : '—', rank = dflRank();
   const nav = [['Rewards', 'gift', "dflRewards('pts')", DefLobby.readyPts(v).length > 0], ['Rankings', 'ranking', 'dflRankings()', false],
-    ['Gift Pack', 'chest', "dflGo('pass')", DefLobby.readyPass(v).length > 0], ['Gallery', 'star', 'dflGallery()', false]];
-  const navHtml = `<div class="dfl-nav">${nav.map(([n, ic, act, dot]) => `<button onclick="${act}" class="${dflPage === 'pass' && n === 'Gift Pack' ? 'on' : ''}">${denPlain}${dot ? '<i class="dfl-dot"></i>' : ''}${uiIcon(ic)}<span>${n}</span></button>`).join('')}</div>`;
+    ['Gift Pack', 'chest', 'dflPacks()', false], ['Gallery', 'star', 'dflGallery()', false]];
+  const navHtml = `<div class="dfl-nav">${nav.map(([n, ic, act, dot]) => `<button onclick="${act}">${denPlain}${dot ? '<i class="dfl-dot"></i>' : ''}${uiIcon(ic)}<span>${n}</span></button>`).join('')}</div>`;
   const top = `<div class="dfl-top"><button class="dfl-back" data-back aria-label="Back" onclick="${dflPage === 'pass' ? "dflGo('home')" : "go('games')"}">‹</button>
     <span class="dfl-time">⏳ <b>${dflClock(DefLobby.ends(now) - now)}</b></span><span class="dfl-chip">${dflPrism()}${fmt(S.scales || 0)}</span></div>`;
   let body;
   if (dflPage === 'pass') body = dflPassPage(v);
-  else body = `<div class="dfl-center">
+  else body = `<div class="dfl-side"><button class="dfl-round" onclick="dflRules()" aria-label="Rules">${denPlain}?</button>
+      <button class="dfl-prembadge" onclick="dflGo('pass')">${denPlain}${DefLobby.readyPass(v).length ? '<i class="dfl-dot"></i>' : ''}${uiIcon('laurel')}<span>Premium</span></button></div>
+    <div class="dfl-center">
       <h1 class="dfl-title">Guard the Grove</h1><small class="dfl-sub">Castle Defense · ${TD_WAVES} waves</small>
-      <div class="dfl-stats"><div><small>Best run</small><b>${fmt(v.best)}</b><em>points</em></div><div><small>Fastest ${fmt(DEFENSE_TARGET)}</small><b>${best}</b><em>time</em></div><div><small>This week</small><b>${fmt(v.total)}</b><em>total points</em></div></div>
-      <button class="dfl-start" onclick="dflStart()">${denPlain}<b>Start</b><small>Rewarded runs today: ${left} / ${RUN_DAILY}${left ? '' : ' · practice only'}</small></button>
+      <div class="dfl-plate"><span>My Point: <b>${fmt(v.total)}</b></span><span>My Rank: <b>${rank || '—'}</b></span></div>
+      <div class="dfl-stats"><div><small>Best run</small><b>${fmt(v.best)}</b><em>points</em></div><div><small>Fastest ${fmt(DEFENSE_TARGET)}</small><b>${best}</b><em>time</em></div></div>
+      <div class="dfl-chances">Remaining chance(s): <b class="${c ? '' : 'none'}">${c}/${DefLobby.maxChances}</b><button onclick="dflTicketPop()" aria-label="Use a Grove Ticket">${denPlain}+${DefLobby.bagN(S, 'tdTicket') ? '<i class="dfl-dot"></i>' : ''}</button></div>
+      <button class="dfl-start" onclick="dflStart()">${denPlain}<b>Start</b>${c ? '' : '<small>No chances left · practice run</small>'}</button>
+      <small class="dfl-recover">${DefLobby.recoverText()}</small>
       ${due ? '<button class="dfl-claim" onclick="dflClaimAll()">' + denPlain + 'Claim all rewards</button>' : ''}</div>`;
   $('#main').innerHTML = `<section class="dfl-room p-${dflPage}"><img class="dfl-bg" src="${artPath('cover-castle-v2')}" alt="">${top}${body}${navHtml}</section>`;
 }
 function dflGo(p) { dflPage = p; showDefenseLobby(); }
 function dflStart() { dflPage = 'home'; openScreen('defense'); }
+function dflRules() {
+  dflPop(`<h2>Guard the Grove</h2><ol class="dfl-rules"><li>Start a run, then pick hero cards between waves and place them on the field; heroes shoot what comes down the road.</li><li>Three equal heroes merge into one of the next level (up to Lv. 4; see the Gallery).</li><li>Every level of the run gives a skill: pick one of three.</li><li>${DefLobby.recoverText()}. A Grove Ticket adds a chance.</li><li>Cards (Recruit, Reshuffle, Insight, Rally) help during a run; each has a limit per run.</li><li>Rankings go by the fastest time to ${fmt(DEFENSE_TARGET)} points. Single Run Rewards and Grove Gifts count the points of your runs this week.</li><li>The week resets on Monday 00:00 UTC. Unused cards stay in your bag.</li></ol>`);
+}
+function dflTicketPop() {
+  const have = DefLobby.bagN(S, 'tdTicket'); dflQty = Math.max(1, Math.min(dflQty, have || 1));
+  dflPop(`<h2>Item Use</h2><div class="dfl-item">${bagIcon('tdTicket')}<b>Grove Ticket</b><small>You have ${have}</small></div><p class="dfl-note">Use to add chances to Castle Defense.</p>
+    ${have ? `<div class="dfl-step"><span>Amount:</span><button onclick="dflStep(-1)">${denPlain}−</button><b>${dflQty}</b><button onclick="dflStep(1)">${denPlain}+</button><button onclick="dflStep(99)">${denPlain}Max</button></div>
+    <button class="dfl-price" onclick="dflUse()">${denPlain}Use</button>` : `<button class="dfl-price" onclick="$('#modal').close();dflPacks()">${denPlain}Get tickets</button>`}`);
+}
+function dflStep(d) { const have = DefLobby.bagN(S, 'tdTicket'); dflQty = d === 99 ? have : Math.max(1, Math.min(have, dflQty + d)); dflTicketPop(); }
+function dflUse() {
+  const k = DefLobby.useTickets(S, dflQty); if (!k) return;
+  save(); $('#modal').close?.(); showDefenseLobby(); toast('+' + k + ' chance' + (k === 1 ? '' : 's'));
+}
+function dflPacks() {
+  const v = DefLobby.state(S);
+  const rows = DefLobby.packs.map((p, k) => {
+    const got = v.pk.includes(k);
+    return `<div class="dfl-pack"><div class="dfl-phd"><b>${p.name}</b><small>Event Purchase Limit: ${got ? 1 : 0}/1</small></div><div class="dfl-prow2"><div class="dfl-gains">${dflGains({ items: p.items })}</div>
+      <button class="dfl-pbuy${got ? ' got' : ''}" ${got ? 'disabled' : ''} onclick="dflPackAsk(${k})">${denPlain}${got ? 'Bought' : euro(p.eur)}${p.hot && !got ? '<i>Hot</i>' : ''}</button></div></div>`;
+  }).join('');
+  dflPop(`<h2>Gift Pack</h2><div class="dfl-list">${rows}</div><p class="dfl-note">Tickets add chances; Recruit and Reshuffle cards help during a run.</p>`);
+}
+function dflPackAsk(k) {
+  const p = DefLobby.packs[k];
+  dflPop(`<h2>${p.name}</h2><div class="dfl-gains">${dflGains({ items: p.items })}</div>
+    <button class="dfl-price" onclick="dflPackBuy(${k})">${denPlain}${euro(p.eur)}</button>
+    <p class="dfl-small">Real-money payments are not connected in this prototype yet, so nothing is charged and nothing is given.</p>`);
+}
+function dflPackBuy(k) {
+  if (!dflDebug()) { toast('Payment is not connected yet'); return; }
+  const g = DefLobby.buyPack(S, k); if (!g) return;
+  if (typeof cuPaid === 'function') cuPaid(DefLobby.packs[k].eur);
+  save(); dflPacks(); if (screen === 'defenseLobby') showDefenseLobby(); toast(DefLobby.packs[k].name + ' bought');
+}
+// ---- inside a run: the Cards window (button beside x2)
+function defenseCards() {
+  const g = game; if (!g || g.kind !== 'defense' || g.ended) return;
+  const rows = Object.keys(DefLobby.cards).map(id => {
+    const it = WonderGear.bagItemById[id], n = DefLobby.bagN(S, id), used = g.cards?.[id] || 0, max = DefLobby.cards[id], why = n ? DefLobby.cardWhy(g, id) : 'None in the bag';
+    return `<div class="dfl-card"><span class="dfl-cico">${bagIcon(id)}</span><div><b>${it.name}</b><small>${it.text.replace(/^Castle Defense: /, '').replace(/^./, c => c.toUpperCase())}</small><em>Owned ${n} · used ${used}/${max} this run</em></div>
+      <button ${why ? 'disabled' : ''} onclick="defenseCardUse('${id}')">${denPlain}Use</button></div>${why && n ? `<p class="dfl-why">${why}</p>` : ''}`;
+  }).join('');
+  if (!dflPause) { dflPause = !gamePaused; if (dflPause) { gamePaused = true; $('#modal').addEventListener('close', () => { if (dflPause) { dflPause = false; gamePaused = false; } }, { once: true }); } }
+  dflPop(`<h2>Cards</h2><div class="dfl-list">${rows}</div><p class="dfl-note">The run waits while this window is open. Get cards in the Gift Pack and Rewards.</p>`);
+}
+function defenseCardUse(id) {
+  const g = game; if (!g || g.kind !== 'defense' || DefLobby.bagN(S, id) < 1 || DefLobby.cardWhy(g, id)) return;
+  let ok = false;
+  if (id === 'tdRecruit') { g.picks++; defenseDraft(g); ok = true; }
+  else if (id === 'tdReshuffle') ok = defenseRefresh(g, true);
+  else if (id === 'tdInsight') ok = defensePerkRefresh(g, true);
+  else if (id === 'tdRally') { g.hp = Math.min(g.hpMax, g.hp + 4); ok = true; }
+  if (!ok) return;
+  WonderGear.bagTake(S, id, 1); (g.cards ??= {})[id] = (g.cards[id] || 0) + 1; save();
+  updateDefenseHUD(); defenseCards();
+}
 function dflClaimAll() {
   const g = DefLobby.claimAll(S); if (!g) return;
   save(); wallet(); showDefenseLobby();
