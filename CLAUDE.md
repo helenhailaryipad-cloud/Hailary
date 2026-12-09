@@ -2582,6 +2582,10 @@ open cells (`tdFits`). The hand can also deal CELL CARDS (`TD_PLOT_CHANCE` 30%, 
 nine (coins pile up late). Tap the card (shape and price on it), the closed places it can cover light gold, tap one next to the field
 (`tdPlotFits`: inside the grid, all closed, one cell touching an open cell; `defensePlace` returns 'plot' / 'coins'). The row growth after
 waves 5 / 10 (`tdRegrid`) is gone. Foe health now x1.19 a wave (more heroes fit): the balance bot (buys cells while 20 coins stay) wins 5 of 8.
+Drag with a finger (same day, user: "better when defenders can be dragged with a finger"): a hand card (hero or cell card) is pressed and dragged
+onto the field (`tdHandDrag` in app.js, document pointer listeners; a `.td-ghost` copy follows the finger, `g.cardDrag {i, cell}`, the field shows
+green / red where it would land, `tdDragCard`); letting go over a cell = `defensePlace`, over Save = into Save. Tap card, then tap cell still works;
+heroes on the field were already draggable.
 
 ## Castle Defense lobby (2026-12-09)
 User sent 13 photos of the reference's CastleDef start (Ranking Rewards, Single Match Point Rewards, "Gifts from Sky" pass with Base / Advanced EUR 1.09 / Premium EUR 5.49, Gallery of pets Lv.1-4, bottom bar Rewards / Rankings / Gift Pack / Gallery, attempts at 12:00 / 18:00). `src/defenselobby.js` (rules `DefLobby`, UI below `DEFLOBBY_UI`, CSS "Castle Defense lobby" `.dfl-*`; registered in index.html, test.mjs and the chat build's first bundle list). `go('defense')` opens screen `defenseLobby` (`go` maps it); Start = `openScreen('defense')` which still starts the run directly (tests and "Play again" use that); the result window's second button is Lobby.

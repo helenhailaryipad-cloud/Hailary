@@ -251,13 +251,18 @@ function drawDefenseBanner(c,g){const b=g.banner;if(!b||b.life<=0)return;b.max??
 function drawDefenseBoard(c){const im=tdReady('td2-board');if(im){c.drawImage(im,0,0,TDW,TDH);return;}c.fillStyle='#e8eef4';c.fillRect(0,0,TDW,TDH);c.save();c.strokeStyle='#cdbf9c';c.lineWidth=46;c.lineJoin='round';c.beginPath();TD_LOOP.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.stroke();c.restore();}
 // Field like the reference: darker green squares with thin gaps; each hero's shape gets a soft plate in its colour; the chosen
 // card lights the free cells; while a hero is dragged, its shape shows green where it fits (red where it does not).
-function drawDefenseCells(c,g){c.save();const T=TD_TILE,card=tdSelCard(g),plot=tdIsPlot(card),hero=card&&!plot;
+function tdDragCard(g){const d=g&&g.cardDrag;return d?(d.i===TD_HAND?g.save:g.hand[d.i])||null:null;}
+function drawDefenseCells(c,g){c.save();const T=TD_TILE,card=tdDragCard(g)||tdSelCard(g),plot=tdIsPlot(card),hero=card&&!plot;
  for(let r=0;r<TD_ROWS;r++)for(let col=0;col<TD_COLS;col++){const q=tdCellXY(g,r,col),x=q.x-T/2,y=q.y-T/2,open=tdOpen(g,r,col);
   if(!open){const can=plot&&tdPlotAnchor(g,card.plot,r,col);c.fillStyle=can?'rgba(255,236,150,.30)':'rgba(140,170,200,.10)';tdRound(c,x,y,T,T,6);c.fill();
    c.setLineDash(can?[]:[4,4]);c.strokeStyle=can?'rgba(240,200,90,.95)':'rgba(100,135,170,.42)';c.lineWidth=can?1.8:1;c.stroke();c.setLineDash([]);continue;}
   const used=!!tdHeroAt(g,r,col);c.fillStyle=used?'rgba(40,90,40,.30)':hero?'rgba(214,255,190,.40)':'rgba(30,80,30,.40)';tdRound(c,x,y,T,T,6);c.fill();
   c.strokeStyle=hero&&!used?'rgba(255,255,220,.8)':'rgba(255,255,255,.24)';c.lineWidth=hero&&!used?1.6:1;c.stroke();}
  for(const t of g.towers){if(g.drag?.moved&&g.drag.t===t)continue;const b=t.box;if(!b)continue;c.fillStyle=TOWERS[t.type].color+'2e';tdRound(c,b.x0+2,b.y0+2,b.x1-b.x0-4,b.y1-b.y0-4,8);c.fill();c.strokeStyle=TOWERS[t.type].color+'66';c.lineWidth=1.4;c.stroke();}
+ const cd=g.cardDrag,dc=tdDragCard(g);if(cd&&dc&&cd.cell){const [r0,c0]=cd.cell;let boxes=[],ok=false;
+  if(tdIsPlot(dc)){const at=tdPlotAnchor(g,dc.plot,r0,c0);ok=!!at&&g.energy>=tdPlotPrice(g,dc.plot);const a=at||[r0,c0];boxes=(at?TD_PLOTS[dc.plot].cells:[[0,0]]).map(([dr,dcc])=>{const q=tdCellXY(g,a[0]+dr,a[1]+dcc);return {x0:q.x-T/2,y0:q.y-T/2,x1:q.x+T/2,y1:q.y+T/2};});}
+  else{const on=tdHeroAt(g,r0,c0),merge=on&&on.type===dc.type&&on.level===dc.level&&on.level<TD_STAR.length,at=merge?[on.row,on.col]:tdAnchor(g,dc.type,r0,c0);ok=!!at;boxes=[at?tdBox(g,merge?on.type:dc.type,at[0],at[1]):tdBox(g,dc.type,r0,c0)];}
+  for(const b of boxes){c.fillStyle=ok?'rgba(140,255,120,.42)':'rgba(255,90,80,.32)';tdRound(c,b.x0,b.y0,b.x1-b.x0,b.y1-b.y0,8);c.fill();c.strokeStyle=ok?'#eaffd8':'#ffd0c8';c.lineWidth=2;c.stroke();}}
  const d=g.drag;if(d?.moved&&d.cell){const on=tdHeroAt(g,d.cell[0],d.cell[1]),merge=on&&on!==d.t&&on.type===d.t.type&&on.level===d.t.level&&on.level<TD_STAR.length,at=merge?[on.row,on.col]:tdAnchor(g,d.t.type,d.cell[0],d.cell[1],d.t);
   const b=at?tdBox(g,merge?on.type:d.t.type,at[0],at[1]):tdBox(g,d.t.type,d.cell[0],d.cell[1]);c.fillStyle=at?'rgba(140,255,120,.42)':'rgba(255,90,80,.32)';tdRound(c,b.x0,b.y0,b.x1-b.x0,b.y1-b.y0,8);c.fill();c.strokeStyle=at?'#eaffd8':'#ffd0c8';c.lineWidth=2;c.stroke();}
  c.restore();}
