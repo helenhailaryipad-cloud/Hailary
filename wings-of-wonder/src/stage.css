@@ -18878,3 +18878,9 @@ html body[data-screen=defense] #stage #main .td-xp .td-cardbtn::before,html body
 html body[data-screen=defense] #stage #main .td-xp .td-cardbtn i{position:absolute;top:-4px;right:-4px;width:10px;height:10px;border-radius:50%;background:#ee4a3a;border:2px solid #fff}
 #stage #main .dfl-start b{color:#6a400a!important}
 html body[data-screen=defense] #stage #main .td-xp .td-cardbtn{width:auto!important;max-width:66px;min-width:0!important;grid-column:auto!important;flex:none!important}
+/* Castle Defense, second roster (2026-12-09): hero cards show frame 1 of the hero's level-1 atlas (inline background
+   from td2CardBg), on a pale disc in the hero's colour; gallery pictures the same way. */
+html body[data-screen=defense] #stage #main .controls button.td-pick.td2 .td-fig{background-color:transparent!important;background-repeat:no-repeat!important;box-shadow:inset 0 0 0 2px #fff,0 0 0 2px var(--td-col,#e2c47a)!important;background-image:none}
+html body[data-screen=defense] #stage #main .controls button.td-pick.td2 .td-fig{background:radial-gradient(circle at 50% 60%,#fffaf0,#efe4cc 75%)}
+html body[data-screen=defense] #stage #main .controls button.td-pick.td2 .td-ptxt b{color:var(--td-col)!important}
+#modal.dfl-pop .dfl-gpic.td2{width:54px;height:54px;background-color:#f4efe2;background-repeat:no-repeat}

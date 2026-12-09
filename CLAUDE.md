@@ -2571,6 +2571,26 @@ User sent 13 photos of the reference's CastleDef start (Ranking Rewards, Single 
 
 Second photo set (2026-12-09, 8 photos: rules popup, My Point / My Rank, Premium badge, "Remaining chances 1/2 +", attempt-card Item Use, recover 12:00 / 18:00, Gift Pack = Event Packs I-VI): the lobby is reworked. Rewarded runs = chances (`S.deflobby.c`, max `maxChances` 2, +1 at 00:00 refill / 12:00 / 18:00 local via `DefLobby.tick`, `g` last tick; tickets may exceed the max); a Grove Ticket (bag `tdTicket`) adds a chance (`dflTicketPop`, `useTickets`); `DefLobby.take` replaces `runTake('defense')`. The pass "Grove Gifts" is behind the Premium badge (`dflPassPage`). Gift Pack = Event Packs I-VI (`DefLobby.packs`, real money, payment NOT connected: `dflPackAsk`; `?debug=1` `dflPackBuy`) with Grove Tickets + hero cards: Recruit Card (extra pick), Reshuffle Card (free Refresh), Insight Card (free skill refresh), Rally Card (+4 crystals) (`tdRecruit / tdReshuffle / tdInsight / tdRally`, icons `forge-td*` from `art-source/forge/`, `build-forge-art.py`). In a run the "Cards" button beside x2 (`#tdXp`, `defenseCards()`, `defenseCardUse`) uses them. Rules popup `dflRules`. Chat preview: `forge-td*` go to the asset STORE.
 
+## Castle Defense, second roster (2026-12-09)
+User: "no Reina, no mages / archers / frost, no game pets; simple heroes that differ at a glance by colour and job, levels 1-5;
+funny-grim zombies; the background calm, not bright; for adults, not toddlers". Rejected on the way: cartoon bees / frogs ("for
+2-3-year-olds"), animals in armour, the cute set ("primitive"); kept: the first detailed set (`generated-images/td-v4-levels.png`).
+Notes above about Archer / Frost Mage / Sun Knight, pets as units, three-merge and Lv.1-4 are outdated.
+- Heroes (`TOWERS` in app.js, art `TD_HEROES` order): Grumbeard red dwarf cannon (heavy single hits, `shot:'ball'`), Squallop blue
+  octopus water jet (slows, `soak`), Jingle gold goblin coin sack (no shot: coins every 4.5 s while a wave runs, `act:'coin'`),
+  Boomdig orange mole mortar (area blast, `shell`), Zapquill cyan hedgehog lightning (jumps `chain` + level - 1, `g.zaps`), Thumpwick
+  pink pig drum (no shot: the eight cells around attack faster, `act:'drum'`, `tdDrumBuff`). TWO equal heroes merge one level higher
+  (`TD_MERGE` 2), levels 1-5 (`TD_STAR` 1 / 2.3 / 5 / 11 / 24, drawn `TD_HERO_H`). Heroes turn toward their target (`t.face`).
+- Zombies (`TD_FOES`, picked by wave `tdFoeType`): Sludge Slug, Conehound (fast), Pumpkin Snail (tough), Rotwing (flies), Barrel Belly
+  (very tough); Rust Warden boss every 5th wave. "Energy" is shown as coins (vitals Gate / Coins, coin floats `drawCoin`).
+- New perks Forked Bolt, Fat Purse, Loud Drums; renamed Deep Soak, Bigger Blasts, Gate Ward. Light top bar on the canvas.
+- Art (image model, sources `scripts/art-source/defense/v2/`): per hero and level a 3 x 2 attack loop, per zombie a 3 x 2 walk loop
+  and a death sequence, the calm board `board.webp`, the cover `cover.webp` (Mini Games tile and lobby, replaces cover-castle-v2
+  with Reina). `scripts/build-defense-v2.py [names]` cuts the grey (flood fill, unmixed edge, ground shadow as see-through black,
+  enclosed grey pockets), splits bits by cell, aligns loop frames, writes `td2-<sheet>.webp` and `TD2_META` (cell w/h, foot x/y,
+  figure height) into minigame-engine.js; `td2Cell` draws a frame (reads the atlas proportionally). Attack frames `TD_ANIM` .11 s
+  (frame 2 releases), death frames `TD_DIE` .1 s. Chat preview: `td2-*` in `STORE`. Balance bot: about 2-3 of 8 naive bots win.
+
 ## Full-width screens (2026-11-24)
 User: "some sections are narrow (Fashion Elite Sale), Blossom Vow opens to the full width and looks much better; make ALL
 sections open to the full width, professionally". RULE: every screen fills the window; never cap `#stage` at 55-72dvh

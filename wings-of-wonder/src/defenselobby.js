@@ -194,12 +194,12 @@ function showDefenseLobby() {
       <button class="dfl-start" onclick="dflStart()">${denPlain}<b>Start</b>${c ? '' : '<small>No chances left · practice run</small>'}</button>
       <small class="dfl-recover">${DefLobby.recoverText()}</small>
       ${due ? '<button class="dfl-claim" onclick="dflClaimAll()">' + denPlain + 'Claim all rewards</button>' : ''}</div>`;
-  $('#main').innerHTML = `<section class="dfl-room p-${dflPage}"><img class="dfl-bg" src="${artPath('cover-castle-v2')}" alt="">${top}${body}${navHtml}</section>`;
+  $('#main').innerHTML = `<section class="dfl-room p-${dflPage}"><img class="dfl-bg" src="${artPath('td2-cover')}" alt="">${top}${body}${navHtml}</section>`;
 }
 function dflGo(p) { dflPage = p; showDefenseLobby(); }
 function dflStart() { dflPage = 'home'; openScreen('defense'); }
 function dflRules() {
-  dflPop(`<h2>Guard the Grove</h2><ol class="dfl-rules"><li>Start a run, then pick hero cards between waves and place them on the field; heroes shoot what comes down the road.</li><li>Three equal heroes merge into one of the next level (up to Lv. 4; see the Gallery).</li><li>Every level of the run gives a skill: pick one of three.</li><li>${DefLobby.recoverText()}. A Grove Ticket adds a chance.</li><li>Cards (Recruit, Reshuffle, Insight, Rally) help during a run; each has a limit per run.</li><li>Rankings go by the fastest time to ${fmt(DEFENSE_TARGET)} points. Single Run Rewards and Grove Gifts count the points of your runs this week.</li><li>The week resets on Monday 00:00 UTC. Unused cards stay in your bag.</li></ol>`);
+  dflPop(`<h2>Guard the Grove</h2><ol class="dfl-rules"><li>Zombies walk the road from the crypt to your gate. Pick hero cards between waves; each hero has one job (cannon, water that slows, coins, mortar, lightning, drum).</li><li>Two equal heroes merge into one of the next level (up to Lv. 5; see the Gallery).</li><li>Every level of the run gives a skill: pick one of three.</li><li>${DefLobby.recoverText()}. A Grove Ticket adds a chance.</li><li>Cards (Recruit, Reshuffle, Insight, Rally) help during a run; each has a limit per run.</li><li>Rankings go by the fastest time to ${fmt(DEFENSE_TARGET)} points. Single Run Rewards and Grove Gifts count the points of your runs this week.</li><li>The week resets on Monday 00:00 UTC. Unused cards stay in your bag.</li></ol>`);
 }
 function dflTicketPop() {
   const have = DefLobby.bagN(S, 'tdTicket'); dflQty = Math.max(1, Math.min(dflQty, have || 1));
@@ -325,6 +325,6 @@ function dflRankings() {
   dflPop(`<h2>Rankings</h2><p class="dfl-note">Castle Defense is not the featured game right now. Its ranking opens in ${dflClock(ARCADE.nextStart('defense') - Date.now())}. Your best time so far: <b>${S.defenseBest ? clockText(S.defenseBest) : '—'}</b>.</p><p class="dfl-note">Rankings are by the fastest time to ${fmt(DEFENSE_TARGET)} points. The other adventurers are simulated (AI).</p>`);
 }
 function dflGallery() {
-  const rows = TOWERS.map((t, i) => [1, 2, 3, 4].map(L => `<div class="dfl-gal"><span class="dfl-gname">Lv.${L} ${esc(t.name)}</span><span class="dfl-gpic${t.pet ? '' : ' sheet'}" style="--g:url('${artPath(t.pet ? t.pic : TD_ART.units[i])}')"></span><span class="dfl-gfx">${esc(TOWER_ROLES[i])} · damage ×${TD_STAR[L - 1]}</span></div>`).join('')).join('');
-  dflPop(`<h2>Gallery</h2><div class="dfl-list">${rows}</div><p class="dfl-note">Three equal heroes merge into one of the next level.</p>`);
+  const rows = TOWERS.map((t, i) => [1, 2, 3, 4, 5].map(L => `<div class="dfl-gal"><span class="dfl-gname" style="color:${t.color}">Lv.${L} ${esc(t.name)}</span><span class="dfl-gpic td2" style="${td2CardBg(TD_HEROES[i] + '-' + L + '-shoot', 54, 54)}"></span><span class="dfl-gfx">${esc(TOWER_ROLES[i])}${t.damage ? ' · power ×' + TD_STAR[L - 1] : ''}</span></div>`).join('')).join('');
+  dflPop(`<h2>Gallery</h2><div class="dfl-list">${rows}</div><p class="dfl-note">Two equal heroes merge into one of the next level, up to level 5.</p>`);
 }
