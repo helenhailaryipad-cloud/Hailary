@@ -18744,6 +18744,9 @@ html body[data-screen=defense] #stage #main .td-xp .td-x2::before,html body[data
 html body[data-screen=defense] #stage #main .td-xp .td-x2[aria-pressed=true]{background:linear-gradient(#ffe99a,#f2c14a)!important;border-color:#fff!important;box-shadow:0 0 0 2px #e9b23a!important}
 html body[data-screen=defense] #stage #main .controls button.td-pick[data-pet="1"] .td-fig{background:var(--td-art) center/contain no-repeat,radial-gradient(circle at 50% 40%,#fff3c0,#d7a548 55%,#6b4420)}
 html body[data-screen=defense] #stage #main .td-xp .td-x2{width:auto!important;max-width:54px;grid-column:auto!important}
+html body[data-screen=defense] #stage #main .td-xp .td-x2{height:36px!important;min-width:40px;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px 8px!important;border-radius:12px!important;font-size:11px!important}
+html body[data-screen=defense] #stage #main .td-xp .td-x2 svg{display:block}
+html body[data-screen=defense] #stage #main .td-xp .td-x2 span{font:900 11px/1 var(--font-display)}
 html body[data-screen=defense] #stage #main .td-overlay{align-items:flex-start;padding-top:9%}
 html body[data-screen=defense] #stage #main .td-ov-in{gap:1.4cqw}
 html body[data-screen=defense] #stage #main .td-ov-in h3{font-size:clamp(15px,4.6cqw,26px)}

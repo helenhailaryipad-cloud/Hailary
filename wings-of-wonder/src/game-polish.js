@@ -24,7 +24,7 @@ function defensePanelHtml(g){
 // Castle Defense controls (painted cards and buttons, CSS "CASTLE DEFENSE UI" and "Castle Defense, loop format" at the end of stage.css).
 function updateDefenseControls(){const g=game;if(!g||g.kind!=='defense')return;
  const need=defenseXpNeed(g.lvl),pct=Math.min(100,Math.round(g.xp/need*100));
- paintOnce('#tdXp',`<b>Lv.${g.lvl}</b><span class="td-xpbar"><i style="width:${pct}%"></i></span><em>${Math.floor(g.xp)}/${need}</em><button class="td-x2" onclick="defenseSpeed()" aria-pressed="${g.speed===2}" aria-label="Game speed">${denPlain}×${g.speed===2?2:1}</button>`);
+ paintOnce('#tdXp',`<b>Lv.${g.lvl}</b><span class="td-xpbar"><i style="width:${pct}%"></i></span><em>${Math.floor(g.xp)}/${need}</em><button class="td-x2" onclick="defenseSpeed()" aria-pressed="${g.speed===2}" aria-label="Game speed">${denPlain}<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 5l7 7-7 7zM12 5l7 7-7 7z" fill="currentColor"/></svg><span>×${g.speed===2?2:1}</span></button>`);
  paintOnce('#tdOverlay',defenseOverlayHtml(g));
  const owned=TD_PERKS.filter(v=>tdPerk(g,v.id));
  paintOnce('#tdSkills',`<small>Current skills obtained</small><div class="td-skrow">${owned.length?owned.map(v=>`<button class="td-sk" onclick="defenseSkillInfo('${v.id}')" aria-label="${v.name}">${denPlain}${uiIcon(v.icon)}<sup>${tdPerk(g,v.id)}</sup></button>`).join(''):'<span class="td-none">None yet · a new skill comes with every level</span>'}</div>`);
