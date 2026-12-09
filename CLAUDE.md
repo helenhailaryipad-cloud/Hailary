@@ -2529,6 +2529,29 @@ suns should fly out, nicer texts". Rules, scores (`defensePoints`, `DEFENSE_TARG
   "CASTLE DEFENSE UI" at the end of `stage.css`. The end window is `resultShow` (`defenseResult`, stars by
   `DEFENSE_STARS` 150 s). Hosted bundle after this: 32,554,965 bytes.
 
+## Castle Defense, loop format (2026-12-09)
+User sent a phone video (no text, 480 x 360) of the reference's "CastleDef" and said "redo ours": three-lane Plants-vs-Zombies play is GONE. Notes about
+lanes, platforms, building / upgrading towers and sun pickups in "Castle Defense restyle" are outdated; the painted foes / heroes / effects (td-*), the
+result window, score / time ranking (`DEFENSE_TARGET`, `defenseTarget`), `runTake('defense')` and `S.defenseBest` stay.
+- Field: painted board `td-loop-bg` (image model, `art-source/defense/loop-bg.webp`, 1536 x 1024, drawn at 0,56,720,464 under the canvas top bar):
+  portal top left, sand road down the left side, along the bottom, up the right side to the crystal gate top right (`TD_LOOP`, `tdPath(p)`).
+  Foes walk it (`e.p` px along the road, flip on the bottom leg, `defenseFoeHp(w)` (38+20w) x 1.08^w, `defenseFoeCount`, boss x6 hp on every 5th wave),
+  20 waves (`TD_WAVES`), a leak costs 1 crystal (boss 3). Reina's heroes stand on a 3 x 3 field in the middle (`TD_GRID`) and shoot the foe furthest
+  along the road inside their radius (`TOWERS[].range`).
+- Hero cards: `g.picks` (2 at the start, +1 per cleared wave, +2 on boss waves, max 4) open a draft of two cards (`defenseDraft`); tap a card, Confirm
+  (`defenseConfirm`, `defenseAddHero`); Refresh costs `defenseRefreshCost` energy (15, 30, 45 ...). Kills give energy (12 +20% per Treasure Hunter) and XP.
+  THREE equal heroes (type + star) merge into one star higher (`defenseMerge`, `TD_STAR` damage x1 / 3 / 9 / 27, star pips under the figure); a full grid
+  merges or refuses ("No room"). Heroes are still `g.towers` ({type, level = stars, cell, x, y}).
+- Skills: every run level (`defenseXpNeed`, `defenseGainXp`) pauses the game (time too) and offers three of `TD_PERKS` (Keen Edge, Quick Draw, Eagle Eye,
+  Deadly Strike, Far Sight, Deep Frost, Wildfire, Giant Slayer, Treasure Hunter, Quick Learner, Crystal Ward); `defensePickPerk`; stacks per skill (max).
+  The row "Current skills obtained" shows icons with counts (tap = name and effect). Crit base 5% x1.5.
+- UI under the canvas (`updateDefenseControls`, game-polish.js; `paintOnce` repaints only when its own string changed: `paintGameHTML` compared with the
+  browser-rewritten innerHTML and ate taps): vitals, level bar, skill row, panel (cards / skill choice / waiting line, min height so the field does not jump),
+  one action row (Refresh | Confirm | Start wave). CSS "Castle Defense, loop format" at the end of `stage.css`; at 590 x 690 the canvas is 50dvh wide.
+- Balance bot in `scripts/test.mjs` (8 seeds: at least one win, none worse than wave 10, not all wins): about 40% of naive bots win. Rewards: win 1,500 gold /
+  400 wishes / 160 XP, loss 45 / 12 / 6 per cleared wave. Placeholders. Not done: more hero types (only Archer, Frost Mage, Sun Knight), hero pets as units.
+- Chat preview: `td-loop-bg` is in `STORE` (asset store).
+
 ## Full-width screens (2026-11-24)
 User: "some sections are narrow (Fashion Elite Sale), Blossom Vow opens to the full width and looks much better; make ALL
 sections open to the full width, professionally". RULE: every screen fills the window; never cap `#stage` at 55-72dvh

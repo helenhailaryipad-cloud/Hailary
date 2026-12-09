@@ -18659,3 +18659,63 @@ html body #stage .pl-btns .pl-yes{background:linear-gradient(#fff3b8,#f0cf5a);bo
 
 .pl-ask p,.pl-ask p b{color:#4a3a20!important}.pl-ask p b{color:#8a5a12!important}
 html body[data-screen=worldMap] #stage #main .pl-top button[data-back]{position:absolute!important;left:3%!important;top:50%!important;transform:translateY(-45%)!important}
+
+/* ==== Castle Defense, loop format (2026-12-09, user video of the reference's CastleDef): level bar, skill row, hero
+   cards / skill choice panel under the field. Light look, no looping glow on buttons (visual rule). ==== */
+html body[data-screen=defense] #stage #main .td-xp{display:flex;align-items:center;gap:8px;padding:2px 4px}
+html body[data-screen=defense] #stage #main .td-xp b{font:900 15px/1 var(--font-display);color:#6b3f0c;min-width:44px;text-shadow:none}
+html body[data-screen=defense] #stage #main .td-xp em{font:800 12px/1 var(--font-story);font-style:normal;color:#8a6a3a;min-width:56px;text-align:right}
+html body[data-screen=defense] #stage #main .td-xpbar{flex:1;height:12px;border-radius:8px;background:#efe3c4;box-shadow:inset 0 1px 3px #8a6a1a40;overflow:hidden}
+html body[data-screen=defense] #stage #main .td-xpbar i{display:block;height:100%;border-radius:8px;background:linear-gradient(#d9ff9e,#6fd05a);transition:width .25s}
+html body[data-screen=defense] #stage #main .td-skills{display:flex;align-items:center;gap:8px;min-height:40px}
+html body[data-screen=defense] #stage #main .td-skills small{font:800 10px/1.1 var(--font-story);color:#8a6a3a;text-transform:uppercase;letter-spacing:.03em;max-width:62px}
+html body[data-screen=defense] #stage #main .td-skrow{display:flex;gap:6px;flex-wrap:wrap;flex:1;align-items:center}
+html body[data-screen=defense] #stage #main .td-none{font:600 12px/1.2 var(--font-story);color:#8a7a5a}
+html body[data-screen=defense] #stage #main .controls button.td-sk{position:relative;width:38px;height:38px;min-height:0!important;padding:0!important;margin:0!important;border-radius:50%!important;border:2px solid #e2c47a!important;background:linear-gradient(#fffdf6,#f6e6bd)!important;box-shadow:0 2px 4px #8a6a1a33!important;display:grid;place-items:center;overflow:visible}
+html body[data-screen=defense] #stage #main .controls button.td-sk::before,html body[data-screen=defense] #stage #main .controls button.td-sk::after{display:none!important;content:none!important}
+html body[data-screen=defense] #stage #main .controls button.td-sk .gpt-icon{width:26px!important;height:26px!important;margin:0!important}
+html body[data-screen=defense] #stage #main .controls button.td-sk sup{position:absolute;right:-4px;bottom:-4px;min-width:16px;padding:0 3px;border-radius:9px;background:#6b3f0c;color:#fff6dc;font:800 10px/16px var(--font-display);text-align:center}
+html body[data-screen=defense] #stage #main .td-ph{margin:0;font:900 14px/1.1 var(--font-display);color:#6b3f0c;text-shadow:none}
+html body[data-screen=defense] #stage #main .td-panel:empty{display:none}
+html body[data-screen=defense] #stage #main .td-panel{display:grid;gap:6px}
+html body[data-screen=defense] #stage #main .td-picks.td-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+html body[data-screen=defense] #stage #main .td-picks.td-three{grid-template-columns:repeat(3,minmax(0,1fr))}
+html body[data-screen=defense] #stage #main .controls button.td-card{height:84px}
+html body[data-screen=defense] #stage #main .controls button.td-pick .td-ptxt .td-tag{font-weight:800;color:#a0700a!important}
+html body[data-screen=defense] #stage #main .controls button.td-perk{position:relative;display:flex!important;flex-direction:column;align-items:center;gap:3px;min-height:0!important;height:auto!important;padding:8px 5px 7px!important;margin:0!important;text-align:center;border-radius:15px!important;border:2px solid #ead29a!important;background:linear-gradient(#ffffff,#fbf1dc)!important;box-shadow:0 2px 6px #8a6a1a2e!important;color:#4a3010!important;overflow:hidden}
+html body[data-screen=defense] #stage #main .controls button.td-perk::before,html body[data-screen=defense] #stage #main .controls button.td-perk::after{display:none!important;content:none!important}
+html body[data-screen=defense] #stage #main .controls button.td-perk>svg{display:none}
+html body[data-screen=defense] #stage #main .controls button.td-perk .td-pic .gpt-icon{width:34px!important;height:34px!important;margin:0!important}
+html body[data-screen=defense] #stage #main .controls button.td-perk b{font:800 clamp(12px,2.6vw,15px)/1.1 var(--font-display)!important;color:#5a3208!important;text-shadow:none!important}
+html body[data-screen=defense] #stage #main .controls button.td-perk small{font:600 11px/1.15 var(--font-story)!important;color:#6a5a40!important}
+html body[data-screen=defense] #stage #main .controls button.td-perk em{font:800 11px/1 var(--font-display);font-style:normal;color:#a0700a}
+html body[data-screen=defense] #stage #main .controls button.td-perk:not(:disabled):active{transform:scale(.95)}
+html body[data-screen=defense] #stage #main .controls button.td-wave:not(:disabled),html body[data-screen=defense] #stage #main .controls button.td-up.ready{animation:none!important}
+html body[data-screen=defense] #stage #main .td-acts{display:grid;grid-template-columns:1fr;gap:6px}
+html body[data-screen=defense] #stage #main .td-acts.three{grid-template-columns:1fr 1fr 1.25fr}
+html body[data-screen=defense] #stage #main .td-acts>button{grid-column:auto!important;width:auto!important}
+html body[data-screen=defense] #stage #main .controls button.td-act{min-height:0!important;height:46px;padding:4px 8px!important}
+html body[data-screen=defense] #stage #main .td-acts.three button.td-act .td-btxt small,html body[data-screen=defense] #stage #main .td-acts.three button.td-act .td-bico{display:none}
+html body[data-screen=defense] #stage #main .td-acts.three button.td-act .td-btxt b{font-size:clamp(12px,3.1vw,16px)!important}
+html body[data-screen=defense] #stage #main .td-acts button.td-refresh .td-btxt b .gpt-icon{display:none}
+html body[data-screen=defense] #stage #main .controls button.td-card{height:64px}
+html body[data-screen=defense] #stage #main .controls button.td-pick .td-fig{width:40px;height:52px;background-size:512px 299px;background-position:-32px -2px}
+html body[data-screen=defense] #stage #main .controls button.td-perk{padding:6px 4px 5px!important;gap:2px}
+html body[data-screen=defense] #stage #main .controls button.td-perk .td-pic .gpt-icon{width:28px!important;height:28px!important}
+html body[data-screen=defense] #stage #main .td-vitals .hud-metric{padding:3px 5px!important}
+html body[data-screen=defense] #stage #main .td-vitals .hud-metric>.gpt-icon{width:20px!important;height:20px!important}
+html body[data-screen=defense] #stage #main .td-skills{min-height:32px}
+html body[data-screen=defense] #stage #main .controls button.td-sk{width:30px;height:30px}
+html body[data-screen=defense] #stage #main .controls button.td-sk .gpt-icon{width:21px!important;height:21px!important}
+html body[data-screen=defense] #stage #main .game-action-dock{gap:5px!important;padding:8px!important}
+html body[data-screen=defense] #stage #main .game-action-dock .controls{gap:5px!important}
+html body[data-screen=defense] #stage #main .game-panel-actions button{min-height:0!important;height:38px;padding:2px 8px!important}
+html body[data-screen=defense] #stage #main .game-layout .canvas-wrap{margin-inline:auto!important}
+@media (max-height:760px){html body[data-screen=defense] #stage #main .game-layout .canvas-wrap{width:min(100%,max(290px,50dvh))!important}}
+html body[data-screen=defense] #stage #main .td-panel{min-height:108px;align-content:start}
+html body[data-screen=defense] #stage #main .td-skills:has(.td-none){display:none}
+html body[data-screen=defense] #stage #main .controls button.td-perk small{font-size:10.5px!important;line-height:1.1!important}
+html body[data-screen=defense] #stage #main .controls button.td-perk .td-pic .gpt-icon{width:24px!important;height:24px!important}
+html body[data-screen=defense] #stage #main .controls button.td-perk{padding:5px 4px 4px!important;gap:1px}
+html body[data-screen=defense] #stage #main .game-layout{grid-template-rows:minmax(0,1fr) auto!important}
+html body[data-screen=defense] #stage #main .game-action-dock{height:auto!important;max-height:none!important;overflow:visible!important}
