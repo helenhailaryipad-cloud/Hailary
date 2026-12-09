@@ -18884,3 +18884,33 @@ html body[data-screen=defense] #stage #main .controls button.td-pick.td2 .td-fig
 html body[data-screen=defense] #stage #main .controls button.td-pick.td2 .td-fig{background:radial-gradient(circle at 50% 60%,#fffaf0,#efe4cc 75%)}
 html body[data-screen=defense] #stage #main .controls button.td-pick.td2 .td-ptxt b{color:var(--td-col)!important}
 #modal.dfl-pop .dfl-gpic.td2{width:54px;height:54px;background-color:#f4efe2;background-repeat:no-repeat}
+
+/* ==== Castle Defense, portrait like the reference (2026-12-09, user video): the field is a tall 2:3 canvas (600 x 900)
+   that fills the screen above a fixed dock (level bar + x2 + Cards, skills, hero cards, actions, round back button). No
+   title, no vitals row, no Help / Pause / Finish: the canvas carries the points plate, the wave ribbon and the gate. */
+html body[data-screen=defense] #stage #main{display:flex!important;flex-direction:column!important;gap:6px!important;padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))!important;background:linear-gradient(#dfe9f3,#eef3f8 40%,#f6f3ea)!important}
+html body[data-screen=defense] #stage #main>.topline,html body[data-screen=defense] #stage #main #hud,html body[data-screen=defense] #stage #main #defenseVitals,html body[data-screen=defense] #stage #main .game-panel-actions,html body[data-screen=defense] #stage #main #gameHelp{display:none!important}
+html body[data-screen=defense] #stage #main .game-layout{flex:1 1 auto!important;min-height:0!important;display:flex!important;flex-direction:column!important;gap:6px!important;height:auto!important;max-height:none!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;grid-template-columns:none!important;grid-template-rows:none!important}
+html body[data-screen=defense] #stage #main .game-layout>div:first-child{flex:1 1 auto!important;min-height:0!important;display:flex!important;justify-content:center!important;align-items:stretch!important;width:100%!important;height:auto!important;margin:0!important;padding:0!important}
+html body[data-screen=defense] #stage #main .game-layout .canvas-wrap{position:relative!important;height:100%!important;max-height:100%!important;width:auto!important;max-width:100%!important;aspect-ratio:2/3!important;margin:0 auto!important;padding:0!important;border:0!important;border-radius:14px!important;overflow:hidden!important;box-shadow:0 3px 14px #4a6a8a33!important;background:#e8eef4!important}
+html body[data-screen=defense] #stage #main .game-layout .canvas-wrap canvas#game{display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important;border:0!important;border-radius:0!important;margin:0!important}
+html body[data-screen=defense] #stage #main .game-action-dock{flex:0 0 auto!important;width:min(100%,640px)!important;margin:0 auto!important;padding:6px 8px!important;gap:4px!important;border-radius:14px!important;background:rgba(255,252,242,.94)!important;border:1px solid #e6d3a6!important;box-shadow:0 2px 10px #8a6a3a22!important;height:auto!important;max-height:none!important;overflow:visible!important;position:static!important;transform:none!important}
+html body[data-screen=defense] #stage #main .game-action-dock .controls{gap:4px!important}
+/* one slot of fixed height: hero cards while a pick is open, otherwise "Current skills obtained" (like the reference) */
+html body[data-screen=defense] #stage #main .td-skills,html body[data-screen=defense] #stage #main .td-skills:has(.td-none){display:flex!important;height:var(--td-slot,92px)!important;min-height:0!important;align-items:center;padding:0 4px;border-radius:12px;background:linear-gradient(#f3f7fb,#e6eef6);box-shadow:inset 0 1px 3px #6a8aaa30}
+html body[data-screen=defense] #stage #main .td-panel{height:var(--td-slot,92px)!important;min-height:0!important;overflow:hidden!important;align-content:center!important}
+html body[data-screen=defense] #stage #main .td-panel:has(>.td-wait:only-child){display:none!important}
+html body[data-screen=defense] #stage #main .controls:has(.td-panel .td-picks) .td-skills{display:none!important}
+html body[data-screen=defense] #stage #main .td-panel .td-ph{display:none}
+html body[data-screen=defense] #stage #main .controls button.td-card{height:calc(var(--td-slot,92px) - 6px)!important}
+html body[data-screen=defense] #stage #main .td-skills small{max-width:70px}
+html body[data-screen=defense] #stage #main .td-bottom{display:flex;align-items:center;gap:8px}
+html body[data-screen=defense] #stage #main .td-bottom .td-acts{flex:1;min-width:0}
+html body[data-screen=defense] #stage #main .td-bottom button.td-back{flex:0 0 46px;width:46px!important;height:46px!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;border-radius:50%!important;background:url(assets/generated/ui-back.webp) center/contain no-repeat!important;box-shadow:none!important}
+@media (max-height:760px){html body[data-screen=defense] #stage #main .game-layout .canvas-wrap{width:auto!important}
+ html body[data-screen=defense] #stage #main .game-action-dock{--td-slot:64px;padding:4px 6px!important}
+ html body[data-screen=defense] #stage #main .td-bottom button.td-back{flex-basis:40px;width:40px!important;height:40px!important}
+ html body[data-screen=defense] #stage #main .controls button.td-act{height:40px!important}
+ html body[data-screen=defense] #stage #main .td-xp{padding:0 4px!important}}
+html body[data-screen=defense] #stage #main .td-overlay{align-items:center!important;padding-top:0!important}
+html body[data-screen=defense] #stage #main .td-ov-in{gap:3cqw!important}

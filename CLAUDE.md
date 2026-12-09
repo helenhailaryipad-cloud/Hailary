@@ -2590,6 +2590,18 @@ Notes above about Archer / Frost Mage / Sun Knight, pets as units, three-merge a
   enclosed grey pockets), splits bits by cell, aligns loop frames, writes `td2-<sheet>.webp` and `TD2_META` (cell w/h, foot x/y,
   figure height) into minigame-engine.js; `td2Cell` draws a frame (reads the atlas proportionally). Attack frames `TD_ANIM` .11 s
   (frame 2 releases), death frames `TD_DIE` .1 s. Chat preview: `td2-*` in `STORE`. Balance bot: about 2-3 of 8 naive bots win.
+- Portrait screen like the reference video (2026-12-09, user: "I sent you a video of how the game is built"): the canvas is 600 x 900
+  (`TDW` / `TDH`; `canvas.dataset.w/h` tell `gameLoop` the logical size, other games keep 720 x 520) and fills the screen above a
+  fixed dock; the board `board.webp` is a PORTRAIT winter field 1024 x 1536 (portal top left, gatehouse top right, road down the left,
+  along the bottom, up the right: `TD_LOOP` [[63,150],[63,844],[536,844],[536,140]], `TD_CRYSTAL` [536,122]); 3 x 5 rounded square
+  tiles `TD_TILE` 104 at x 300 +- 120, tile centres y 250 + 118 r (`TD_GRID` .cy; hero anchor .y 14 lower). Figures bigger
+  (`TD_HERO_H` 76-94, zombies 56-84, boss 130), foe speed 52 + 1.75 x wave, ranges 345-415. HUD drawn on the canvas
+  (`drawDefenseTop`): Highest / Current points plate left (highest = `S.deflobby.best`), "Wave n/20" ribbon + line under it, gate
+  gems (one per 2 health) + coins right. Waves start by themselves (`g.nextAt`: `TD_FIRST_WAIT` 4 s after the first hero,
+  `TD_WAVE_WAIT` 8 s after a clear; the button says "Start now · Wave n in Ns"). No title, vitals row, Help / Pause / Finish; a round
+  back button (`.td-back`, `requestFinish`) beside the actions. Dock: level bar + Cards + x2, ONE slot of fixed height that shows the
+  hero cards while a pick is open, otherwise "Current skills obtained", then Refresh / Confirm / Start. CSS "Castle Defense, portrait
+  like the reference" at the end of `stage.css`.
 
 ## Full-width screens (2026-11-24)
 User: "some sections are narrow (Fashion Elite Sale), Blossom Vow opens to the full width and looks much better; make ALL
