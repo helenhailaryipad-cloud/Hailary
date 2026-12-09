@@ -190,7 +190,7 @@ function drawDefenseBanner(c,g){const b=g.banner;if(!b||b.life<=0)return;b.max??
  const gr=c.createLinearGradient(0,-20,0,20);gr.addColorStop(0,'#fffbe2');gr.addColorStop(.55,'#ffd76a');gr.addColorStop(1,'#e88a1e');c.lineWidth=9;c.strokeStyle='#3a1d06';c.strokeText(title,0,0);c.fillStyle=gr;c.fillText(title,0,0);
  if(sub){c.font='800 19px WonderDisplay, Georgia, serif';c.lineWidth=5;c.strokeStyle='#2a1640';c.strokeText(sub,0,30);c.fillStyle='#f2e6ff';c.fillText(sub,0,30);}c.restore();}
 // The calm board (td2-board: crypt gate top left, gatehouse top right) under the top bar; a plain loop if it is missing.
-function drawDefenseBoard(c){const im=tdReady('td2-board');if(im){c.drawImage(im,0,56,720,464);return;}c.fillStyle='#8cc068';c.fillRect(0,56,720,464);c.save();c.strokeStyle='#cdbf9c';c.lineWidth=46;c.lineJoin='round';c.beginPath();TD_LOOP.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.stroke();c.restore();}
+function drawDefenseBoard(c){const im=tdReady('td2-board');if(im){c.drawImage(im,0,56,720,464);return;}c.fillStyle='#e8eef4';c.fillRect(0,56,720,464);c.save();c.strokeStyle='#cdbf9c';c.lineWidth=46;c.lineJoin='round';c.beginPath();TD_LOOP.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.stroke();c.restore();}
 function drawDefenseCells(c,g){c.save();for(const cell of TD_GRID){const used=g.towers.some(h=>h.cell===cell.row*3+cell.col),x=cell.x,y=cell.y+18,gr=c.createRadialGradient(x,y-3,4,x,y,34);gr.addColorStop(0,'rgba(232,224,202,.78)');gr.addColorStop(.75,'rgba(182,172,146,.72)');gr.addColorStop(1,'rgba(120,112,90,.55)');c.fillStyle=gr;c.beginPath();c.ellipse(x,y,34,12,0,0,Math.PI*2);c.fill();c.strokeStyle=used?'rgba(255,240,190,.75)':'rgba(90,82,62,.45)';c.lineWidth=1.5;c.stroke();}c.restore();}
 function drawDefensePortal(c,g){const spawning=g.active&&g.left>0,k=spawning?.6+.4*Math.sin(g.clock*5):.3;softLight(c,TD_LOOP[0][0],TD_LOOP[0][1]-14,62,'150,230,150',k*.55);}
 function drawDefenseCrystal(c,g){const f=g.crystalFlash>0?g.crystalFlash/.35:0;softLight(c,TD_CRYSTAL[0],TD_CRYSTAL[1],50+Math.sin(g.clock*2)*4,f>0?'255,70,60':'255,200,120',f>0?.8:.22);}
@@ -216,7 +216,7 @@ function drawDefenseTop(c,g){const top=c.createLinearGradient(0,0,0,58);top.addC
  for(let i=0;i<g.hpMax;i++){const x=620+(i%7)*12,y=14+Math.floor(i/7)*13,on=i<g.hp;c.fillStyle=on?(g.hp<=4?'#ff6a5a':'#5ec890'):'#d8ccb2';c.strokeStyle='#7a6448';c.lineWidth=1.3;c.beginPath();c.moveTo(x,y-5);c.lineTo(x+4.5,y);c.lineTo(x,y+5);c.lineTo(x-4.5,y);c.closePath();c.fill();c.stroke();}
  c.restore();}
 function drawDefense(){const c=$('#game').getContext('2d'),g=game;c.clearRect(0,0,720,520);c.save();if(g.shake>0&&motionAllowed()){const k=g.shake*14;c.translate((tdRand()-.5)*k,(tdRand()-.5)*k);}
- c.fillStyle='#8cc068';c.fillRect(-20,-20,760,560);drawDefenseBoard(c);drawDefensePortal(c,g);drawDefenseCells(c,g);
+ c.fillStyle='#e8eef4';c.fillRect(-20,-20,760,560);drawDefenseBoard(c);drawDefensePortal(c,g);drawDefenseCells(c,g);
  const sel=g.towers[g.selected];if(sel&&TOWERS[sel.type].range){const r=TOWERS[sel.type].range*(1+.08*tdPerk(g,'range'));c.save();c.strokeStyle='rgba(255,236,160,.8)';c.fillStyle='rgba(255,236,160,.1)';c.setLineDash([8,7]);c.lineWidth=2;c.beginPath();c.arc(sel.x,sel.y+10,r,0,Math.PI*2);c.fill();c.stroke();c.restore();}
  drawDefenseCrystal(c,g);
  // draw back to front: lower figures overlap upper ones

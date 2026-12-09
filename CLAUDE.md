@@ -2585,7 +2585,7 @@ Notes above about Archer / Frost Mage / Sun Knight, pets as units, three-merge a
   (very tough); Rust Warden boss every 5th wave. "Energy" is shown as coins (vitals Gate / Coins, coin floats `drawCoin`).
 - New perks Forked Bolt, Fat Purse, Loud Drums; renamed Deep Soak, Bigger Blasts, Gate Ward. Light top bar on the canvas.
 - Art (image model, sources `scripts/art-source/defense/v2/`): per hero and level a 3 x 2 attack loop, per zombie a 3 x 2 walk loop
-  and a death sequence, the calm board `board.webp`, the cover `cover.webp` (Mini Games tile and lobby, replaces cover-castle-v2
+  and a death sequence, the board `board.webp` (a soft WINTER field: the user rejected olive "swampy, boring" and spring green), the winter cover `cover.webp` (Mini Games tile and lobby, replaces cover-castle-v2
   with Reina). `scripts/build-defense-v2.py [names]` cuts the grey (flood fill, unmixed edge, ground shadow as see-through black,
   enclosed grey pockets), splits bits by cell, aligns loop frames, writes `td2-<sheet>.webp` and `TD2_META` (cell w/h, foot x/y,
   figure height) into minigame-engine.js; `td2Cell` draws a frame (reads the atlas proportionally). Attack frames `TD_ANIM` .11 s
