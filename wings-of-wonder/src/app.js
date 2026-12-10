@@ -1666,7 +1666,8 @@ function defenseRefreshPick(){const g=game;if(!g||g.kind!=='defense'||g.ended||g
 // Drag a card from the hand with a finger: a picture of the card follows it, the field shows where it would land
 // (green / red, lit cells for a cell card), letting go over the field places it, over Save puts it there.
 function tdHandDrag(){if(window._tdHandDrag)return;window._tdHandDrag=true;let d=null;
- const field=e=>{const c=$('#game');if(!c||!game)return null;const r=c.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)return null;return tdCellAt(game,(e.clientX-r.left)*TDW/r.width,(e.clientY-r.top)*TDH/r.height);};
+ // The dragged card floats above the finger; the green zone is taken under the CARD'S centre (user 2026-12-10: it showed lower than the picture).
+ const field=e=>{const c=$('#game');if(!c||!game)return null;const r=c.getBoundingClientRect(),x=e.clientX,y=e.clientY-(d?.ghost?d.ghost.offsetHeight/2+18:0);if(x<r.left||x>r.right||y<r.top||y>r.bottom)return null;const px=(x-r.left)*TDW/r.width,py=(y-r.top)*TDH/r.height,k=d&&(d.i===TD_HAND?game.save:game.hand[d.i]);return k&&!tdIsPlot(k)?tdCellFor(game,k.type,px,py):tdCellAt(game,px,py);};
  const end=()=>{if(d?.ghost)d.ghost.remove();if(game)game.cardDrag=null;d=null;};
  document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button.td-hc:not(.empty)');const g=game;if(!b||g?.kind!=='defense'||g.ended||gamePaused||g.perk)return;
   const m=/defenseCard\((\d+)\)/.exec(b.getAttribute('onclick')||'');if(!m)return;end();d={i:+m[1],sx:e.clientX,sy:e.clientY,id:e.pointerId,b,moved:false};},true);
@@ -1692,7 +1693,7 @@ function tdPointer(canvas){const pt=e=>{const r=canvas.getBoundingClientRect();r
   const out=e&&t&&!tdInside(e);if(out&&!ghost){ghost=document.createElement('div');ghost.className='td-ghost';ghost.innerHTML=defenseHandCard(game,{type:t.type,level:t.level},-1).replace(/^<button[^>]*>|<\/button>$/g,'');const s=document.querySelector('.td-hc')?.getBoundingClientRect().width||64;ghost.style.cssText=`width:${s}px;height:${s}px;--td-col:${TOWERS[t.type].color}`;document.body.appendChild(ghost);}
   if(!out&&ghost){ghost.remove();ghost=null;}if(ghost)ghost.style.transform=`translate(${e.clientX-ghost.offsetWidth/2}px,${e.clientY-ghost.offsetHeight-18}px) scale(1.15)`;};
  const tdInside=e=>{const r=canvas.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;};
- canvas.addEventListener('pointermove',e=>{const g=game,d=g?.drag;if(!d)return;const p=pt(e);d.x=p.x;d.y=p.y;d.cell=tdCellAt(g,p.x,p.y);if(Math.hypot(p.x-d.sx,p.y-d.sy)>10)d.moved=true;if(d.moved)handLit(overHand(e),e,d.t);});
+ canvas.addEventListener('pointermove',e=>{const g=game,d=g?.drag;if(!d)return;const p=pt(e);d.x=p.x;d.y=p.y;d.cell=tdCellFor(g,d.t.type,p.x,p.y+10-tdShape(d.t.type)[1]*TD_PITCH/2,d.t);if(Math.hypot(p.x-d.sx,p.y-d.sy)>10)d.moved=true;if(d.moved)handLit(overHand(e),e,d.t);});
  const up=e=>{const g=game,d=g?.drag;if(!d)return;g.drag=null;handLit(false);if(!d.moved){g.selected=g.towers.indexOf(d.t);toast(TOWERS[d.t.type].name+' · Lv.'+d.t.level+' · '+TOWER_ROLES[d.t.type]+' · drag onto your cards to take back');updateDefenseControls();return;}
   if(e.type==='pointerup'&&overHand(e)){if(!defenseTakeBack(g,d.t))toast('Hand and Save are full');updateDefenseHUD();return;}
   if(d.cell&&!defenseMoveHero(g,d.t,d.cell[0],d.cell[1]))toast('No room for this shape there');g.selected=-1;updateDefenseHUD();};

@@ -69,6 +69,8 @@ function tdPlotFits(g,k,r,c){const P=TD_PLOTS[k];if(!P)return false;let near=fal
 function tdPlotAnchor(g,k,r,c){for(const [dr,dc] of TD_PLOTS[k].cells)if(tdPlotFits(g,k,r-dr,c-dc))return [r-dr,c-dc];return null;}
 function tdPlotAny(g,k){for(let r=-1;r<TD_ROWS;r++)for(let c=-1;c<TD_COLS;c++)if(tdPlotFits(g,k,r,c))return [r,c];return null;}
 // The shape's anchor (top-left cell) so that it covers the tapped cell, the tapped cell itself tried first.
+// Dragging: the cell that puts the shape's middle under the point (x,y), so the green zone sits under the picture (user 2026-12-10).
+function tdCellFor(g,type,x,y,self){const raw=tdCellAt(g,x,y),on=raw&&tdHeroAt(g,raw[0],raw[1]);if(on&&on!==self)return raw;const [w,h]=tdShape(type),c=Math.round((x-300)/TD_PITCH+(TD_COLS-1)/2-(w-1)/2),r=Math.round((y-TD_GRID_CY)/TD_PITCH+(TD_ROWS-1)/2-(h-1)/2);return tdIn(r,c)?[r,c]:null;}
 function tdAnchor(g,type,r,c,skip){const [w,h]=tdShape(type);for(let dr=0;dr<h;dr++)for(let dc=0;dc<w;dc++)if(tdFits(g,type,r-dr,c-dc,skip))return [r-dr,c-dc];return null;}
 function tdCellAt(g,x,y){const c=Math.round((x-300)/TD_PITCH+(TD_COLS-1)/2),r=Math.round((y-TD_GRID_CY)/TD_PITCH+(TD_ROWS-1)/2);if(!tdIn(r,c))return null;const q=tdCellXY(g,r,c);return Math.abs(q.x-x)<=TD_PITCH/2&&Math.abs(q.y-y)<=TD_PITCH/2?[r,c]:null;}
 // Footprint box and the feet / centre of a hero; the figure fits its box (a tall shape gets a taller figure).
