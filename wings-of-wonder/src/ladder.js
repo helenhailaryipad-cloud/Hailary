@@ -93,9 +93,10 @@ const Ladder = {
     return out.map(i => this.ai(v.base, i));
   },
   refresh(s, now) { this.state(s, now).seed++; },
-  // The reference plays a fight only when the powers are far apart; a close match, or the same rival again the same day, goes
-  // straight to the result (user, 2026-12-10).
-  showFight(s, foe, power, now = Date.now()) {
+  // Every challenge is a battle (user, 2026-12-10: "if you challenge someone you need a battle"); Skip jumps to the result.
+  // The earlier rule (a fight only on a big power gap, none for a repeat) is kept in `showFightGap` for reference.
+  showFight() { return true; },
+  showFightGap(s, foe, power, now = Date.now()) {
     const v = this.state(s, now), today = this.day(now), k = Math.max(power, 1) / Math.max(foe.power, 1);
     if (v.log.some(e => e.foe === foe.name && this.day(e.t) === today)) return false;
     return k >= this.bigGap || k <= 1 / this.bigGap;

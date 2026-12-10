@@ -2845,8 +2845,8 @@ the three rivals never share a picture or a first name (name pools 32 each); a l
 0); extra attempts a UTC day 3, SVIP 8: 4, SVIP 10: 5 (`buyBase`, `buyMaxOf`), bought in a "Number of purchases" pop-up like the
 reference (stepper, SVIP now -> next, Upgrade SVIP / Buy Now, `ladderBuyPop`).
 Fight and result (same day, photo of the reference's result, user: "the fight plays when the players are far apart; when close or a
-repeat there is no fight"): `Ladder.showFight` = one side at least `bigGap` 1.4x stronger and not the same rival again that UTC day;
-otherwise the result opens at once. Result window: Success / Your points stay the same, a light VS card (her face, points ▲ gain; the
+repeat there is no fight"): first built as `showFightGap` (one side 1.4x stronger, no repeat), then (same day: "if you challenge
+someone you need a battle") EVERY challenge plays the battle (`showFight` true; Skip jumps to the result). Result window: Success / Your points stay the same, a light VS card (her face, points ▲ gain; the
 rival's points ▼ 1.5x the gain, shown only), EXP (`xpWin` 5% / `xpLoss` 1.5% of her level's need, paid by `gain`) and Honor tiles,
 "Auto exit in 5s" (`LADDER_EXIT`) and Exit.
 Gameplay bottom bar: each tab has its own painted icon (`gp-tab-<material|challenge|team|arena|contest>`, image model, tool-auto as
