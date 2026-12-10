@@ -440,6 +440,13 @@ Character and Attributes light (2026-12-02, visual rule): the Character page (`r
 gold ribbon, an ivory stat card and a light bottom bar; its All attributes pop-up (`openHeroStats`, `#modal.bw-pop.hs-pop`)
 and the v301 Attributes sheet (`characterSheet`) are ivory with gold tabs (CSS "Character / Attributes, light look").
 
+## Home nameplate (2026-12-10)
+User (title plate over a name pill): "I don't like it, think of something more interesting". `homeNameplate()` (app.js) draws ONE winged
+lilac-and-gold plaque `hud-nameplate` (image model, logo-v2 as style reference, `art-source/ui/nameplate.webp`, `build-nameplate.py`) with the
+title in small plum caps (worn title's name, else the supreme set title in its colour, else Overlord's Aura) over the hero's name in
+gold-white serif. Tap = Titles (or the Supreme Set). Static. Replaces the block below (the painted title marks are no longer drawn on home).
+CSS "Home nameplate" at the end of `stage.css`.
+
 ## Home title + name as one plate (2026-12-08)
 User: "title and name together, no animation". On the home screen the worn title (or the supreme-set ribbon, or the default plate) and the hero's name are ONE
 static block `.city-id` above her head (`home()`: title on top, name pill `.city-nm` right under it; the old `<b>` name inside `.city-hero` collided with the title
