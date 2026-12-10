@@ -19173,3 +19173,20 @@ html body[data-screen=character] #stage #main .reina-values.ach-on{display:flex;
 html body[data-screen=character] #stage #main .reina-sheet:has(.ach-on) header h1{display:none}
 .ach-give .bag-ico{width:72%}
 #stage #main .reina-sheet .ach-panel button{text-shadow:none!important;filter:none!important}
+
+/* Worn title on home = the same painted mark as in Titles (2026-12-10, user: "the home shows a different title than the one I chose;
+   use the beautiful one, but smaller"): the mark sits small above the nameplate, the plate then shows only the name. */
+html body #stage .city-hud .city-id .city-np.has-mark .np-t{display:none}
+html body #stage .city-hud .city-id .city-np.has-mark .np-n{top:41%}
+html body #stage .city-hud .city-id .city-np .np-mark{position:absolute;left:50%;bottom:72%;width:56%;translate:-50% 0;pointer-events:none;z-index:1}
+html body #stage .city-hud .city-id .city-np .np-mark .tt-mark{display:block;width:100%;font-size:inherit;filter:drop-shadow(0 2px 3px #0005)}
+
+/* Character | Title tabs (2026-12-10, user: "drop Achievements, put Title down there as its own tab"): opened from the Character page,
+   the Titles room carries the same bottom bar, so the two pages read as tabs. */
+html body[data-screen=titles] #stage #main .tt-room .tt-cnav{flex:0 0 8cqh;min-height:56px;background:linear-gradient(#fffdf6,#f3e6c6);border-top:1px solid #e2c47a;box-shadow:0 -2px 8px #8a5a1214}
+html body[data-screen=titles] #stage #main .tt-room .tt-cnav button{position:relative;margin:0;min-height:0;border:0;outline:0;box-shadow:none;background:transparent;padding:.25em;cursor:pointer;color:#6a5a40;text-shadow:0 1px 0 #fff;font:700 2.5cqw Arial,sans-serif}
+html body[data-screen=titles] #stage #main .tt-room .tt-cnav button::before{display:none}
+html body[data-screen=titles] #stage #main .tt-room .tt-cnav button[aria-pressed=true]{color:#a0560a!important;border-bottom:3px solid #f0b830!important}
+html body[data-screen=titles] #stage #main .tt-room .tt-cnav .gpt-icon{display:block;margin:0 auto 2px;width:1.45em;height:1.45em}
+html body[data-screen=titles] #stage #main .tt-room:has(.tt-cnav) .tt-head .tt-back{visibility:hidden}
+html body[data-screen=titles] #stage #main .tt-room .tt-body{flex:1;min-height:0}

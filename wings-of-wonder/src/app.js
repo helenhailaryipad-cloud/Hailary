@@ -1489,7 +1489,8 @@ function cityTool(icon,label,action){
 // Home nameplate (2026-12-10): one winged plaque, the worn title (or the supreme set title, or Overlord's Aura) over the name.
 function homeNameplate(){const t=S.titles?.worn&&typeof Titles!=='undefined'?Titles.byId(S.titles.worn):null,set=!t&&typeof supWornSet==='function'?supWornSet():null;
  const title=t?t.name:set?set.title:'Overlord’s Aura',act=t?"openTitles('home')":set?`supremePick='${set.id}';go('citySupreme')`:"typeof openTitles==='function'&&openTitles('home')";
- return `<button class="city-np${set?' sup':''}"${set?` style="--sh:${set.hue}"`:''} onclick="${act}" aria-label="${esc(title)}: ${esc(S.name)}">${denPlain}<img src="${artPath('hud-nameplate')}" alt=""><span class="np-t">${esc(title)}</span><b class="np-n">${esc(S.name)}</b></button>`;}
+ const mark=t&&typeof titlePlate==='function'&&Titles.markOrder?.includes(t.id);
+ return `<button class="city-np${set?' sup':''}${mark?' has-mark':''}"${set?` style="--sh:${set.hue}"`:''} onclick="${act}" aria-label="${esc(title)}: ${esc(S.name)}">${denPlain}${mark?`<span class="np-mark">${titlePlate(t)}</span>`:''}<img src="${artPath('hud-nameplate')}" alt=""><span class="np-t">${esc(title)}</span><b class="np-n">${esc(S.name)}</b></button>`;}
 function home(){
  if(typeof Unlocks!=='undefined')Unlocks.st(S);
  if(typeof titlesCheck==='function')titlesCheck();

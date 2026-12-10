@@ -3899,3 +3899,10 @@ stages), Growth / Companion / Gear read from the save (level, power, rank, title
 levels, wings, mounts, worn gear enhance / gem levels / tier, Awaken). Each stage pays 100 Moon Pearls (Growth 10-20 prisms); each claim
 = 1 point, every `phaseNeed` 20 points the Phase Goal pays 1,000 pearls + 50 prisms + a Winged Chest. Ready rows first, red dots on
 tabs and the Achievements tab. Optional save `S.ach {c, st, pts, ph, seed}` (`Achieve.valid`). Placeholders.
+Removed from the UI the same day (user: "Achievements duplicates the Character page, the rewards are insignificant, not needed; put Title
+there instead"): the Character page's bottom bar is Character | Title (the Title button left the right column); Title opens the Titles
+room, which then shows the same bottom bar (`.tt-cnav`, only when `titleFrom==='character'`). `achieve.js` still counts (harmless) but
+nothing draws `achPanel()`. Titles: no "activated / equipped" toasts.
+Home title = the painted mark (same day, user: "I chose Swift Harvester but home shows another title; use the beautiful one, smaller"): a
+worn title with a painted mark (`Titles.markOrder`) is drawn small above the nameplate (`.np-mark`, 56% of the plate width) and the plate
+shows only the name (`.city-np.has-mark`); no worn title = plate text as before. CSS "Worn title on home".
