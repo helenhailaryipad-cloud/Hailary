@@ -19285,3 +19285,8 @@ html body #stage .loom-face small.pips i,html body #modal .loom-face small.pips 
 /* Star column as SVG (2026-12-10, second look: the container-query stars still overflowed on the iPad). */
 html body #stage .loom-face small.pips,html body #modal .loom-face small.pips{container-type:normal!important;width:18%!important;height:80%!important;overflow:visible!important}
 html body #stage .loom-face small.pips svg.pips-svg,html body #modal .loom-face small.pips svg.pips-svg{display:block!important;position:static!important;width:100%!important;height:100%!important;fill:#ffd84a;stroke:#7a4a00;stroke-width:1.4;stroke-linejoin:round;paint-order:stroke;filter:none!important;opacity:1!important;visibility:visible!important}
+
+/* Mail Delete readable (2026-12-10, user: "bad font or shadows"): a plain lilac pill like Claim's size, dark plum text, no shadow. */
+html body #stage #main .soc-mailbar button.soc-del{background:linear-gradient(#f6f0ff,#e2d6f7)!important;color:#4a2a6a!important;border:2px solid #c9b6ea!important;font:800 max(15px,3cqw)/1 Arial,Helvetica,sans-serif!important;letter-spacing:.2px;text-shadow:none!important;filter:none!important;box-shadow:0 2px 6px #6a4a9a2e!important;-webkit-text-stroke:0!important}
+html body #stage #main .soc-mailbar button.soc-del::before,html body #stage #main .soc-mailbar button.soc-del::after{content:none!important}
+html body #stage #main .soc-mailbar button.den-gold{text-shadow:none!important;-webkit-text-stroke:0!important}

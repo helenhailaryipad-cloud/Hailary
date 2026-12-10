@@ -2565,6 +2565,8 @@ There are no other players: every person is an AI adventurer and is labelled "AI
   It spends the viewer's own Claude usage (consent dialog on the first call); background AI chatter and every
   failure keep the free stock lines; a refusal turns it off for the page load (`chatAiOff`). On gh-pages and in tests
   `window.claude` is absent, so nothing changes there.
+- Mail Delete readable (2026-12-10, user: "bad font or shadows"): `.soc-del` = plain lilac pill, dark plum Arial 800, no shadow
+  (CSS "Mail Delete readable" at the end of `stage.css`).
 - Not done: a real guild, voice messages, the reference's Management page, sending mail to friends.
 
 - Light look (2026-12-02, CSS "Social room, light look"): Chat page and the chat sheet over home are ivory with a pale-blue
