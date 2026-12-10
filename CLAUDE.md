@@ -1393,7 +1393,7 @@ tide-turtle, thunder-tiger, snow-owl, rainbow-phoenix, midnight-steed, honey-bea
   smaller, it must not be"): `.city-hero.riding` uses the standing hero's box (head where it is standing, feet on the same line,
   wings scaled with it); while riding the side pets step outward and in front (`:has(.city-hero.riding) .city-pet-0/1`).
   Riding wings from her back (2026-12-05, user: "the wings flew off a little"): `.city-wings.riding:not(.starter)` left 20.7%,
-  top 26.5% (2026-12-07, user: "the wings fell down"; 13.2% / 30% sat left of and below her back) puts the root on her shoulder blades; starter wings w0-w3 (`.starter`, root low in the art) stay.
+  top 26.5% (2026-12-07, user: "the wings fell down"; 13.2% / 30% sat left of and below her back) puts the root on her shoulder blades; then 24.3% (2026-12-09, user drew them higher again: the pair met at her waist; CSS "Riding wings up to her shoulder blades", sway pivot unchanged); starter wings w0-w3 (`.starter`, root low in the art) stay.
 - UI: Fashion has a fifth tab, Mounts (`mountFittingRoom`, `rideFashionMount`). Optional save fields `S.mountsOwned`
   (ids) and `S.mountPick` (last chosen); `chosenMount()` is what the Ride button mounts. Mounted keys are
   `#mounted-<dress>-<hair>~<mount>` (no suffix for the tabby). Mounts are cosmetic: no stats.
