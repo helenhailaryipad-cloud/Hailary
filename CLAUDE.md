@@ -1957,6 +1957,8 @@ War = lobby, Fight, Shop). Rules in `gear-data.js` (placeholders, `warRules`), o
 - Fixed on the way: the Gameplay banner was a `<header>` (hidden/out of flow inside `#main`), so every Gameplay page
   was squeezed into its top 18%; it is a `div` now. `scripts/build-hosting-avif.py` added AVIF copies of five big
   atlases (headroom about 0.42 MB after this pass).
+- Fight page without text lines (2026-12-10, user crossed them out): "This round: kills · assists ...", the fight log line and
+  "Tap a totem to send Reina there" are gone; points, the quest bar, Auto / ×2 / Skip stay.
 - Not done: betting, the contest privilege, timed opening hours (Star Duel, Storm Brawl, Shadow Hunt are built).
 
 ## Sky Contest: Storm Brawl and Shadow Hunt (2026-12-01)
