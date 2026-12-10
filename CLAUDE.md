@@ -456,6 +456,8 @@ soft plum shadow. CSS "Title and name, quieter" at the end of `stage.css` (`.cit
 Then (same day, user photo of the reference's name tag "[Guild][Server]Name"): the name line is a player tag in a plain sans font: `[Guild]` sky
 blue (`.np-g`, only in a guild), `[Rn]` coral (`.np-r`, Rank Advance rank > 0), the name pale green with a dark outline; an all-caps name (the
 default REINA) is shown as "Reina" there. CSS "Home name like a player tag".
+Then three quiet lines like the reference (user: "the title, below it the guild line, then the name; modest, not drawing attention"): title mark
+smaller (clamp(74px, 13cqw, 112px)), `[Guild]` on its own line, then `[Rn] Name`, both small (CSS "Title, guild line, name").
 
 ## Home nameplate (2026-12-10)
 User (title plate over a name pill): "I don't like it, think of something more interesting". `homeNameplate()` (app.js) draws ONE winged

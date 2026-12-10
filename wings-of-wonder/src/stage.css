@@ -19207,3 +19207,8 @@ html body #stage .city-hud .city-id .city-np.np2 .np-n{font:700 clamp(13px,2.5cq
 html body #stage .city-hud .city-id .city-np.np2 .np-n i{font-style:normal}
 html body #stage .city-hud .city-id .city-np.np2 .np-g{color:#9fe3ff}
 html body #stage .city-hud .city-id .city-np.np2 .np-r{color:#ff8f7a;font-size:.82em;margin:0 .15em}
+
+/* Title, guild line, name: three quiet lines like the reference (user 2026-12-10: "do not draw attention") */
+html body #stage .city-hud .city-id .city-np.np2 .np-mark{width:clamp(74px,13cqw,112px);margin-bottom:0}
+html body #stage .city-hud .city-id .city-np.np2 .np-g{display:block;font:600 clamp(10px,1.9cqw,13px)/1.2 -apple-system,'Segoe UI',Arial,sans-serif;font-style:normal;color:#a6e6ff;text-shadow:1px 0 0 #102530,-1px 0 0 #102530,0 1px 0 #102530,0 -1px 0 #102530;white-space:nowrap;max-width:44cqw;overflow:hidden;text-overflow:ellipsis}
+html body #stage .city-hud .city-id .city-np.np2 .np-n{font-size:clamp(11px,2.1cqw,15px);font-weight:600}
