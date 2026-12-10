@@ -1775,7 +1775,8 @@ function cityGameplay(){
  const name=playSections[playSection],material=playMaterials[playMaterial];
  const mount=playSection===0 && playMaterial===0;
  const title=playSection===0?'Resource Realms':name;
- const nav=(names,current,state)=>names.map((n,i)=>`<button aria-pressed="${current===i}" onclick="${state}=${i};cityGameplay()">${n}</button>`).join('');
+ const GP_TAB_ART=['material','challenge','team','arena','contest'];
+ const nav=(names,current,state)=>names.map((n,i)=>`<button aria-pressed="${current===i}" onclick="${state}=${i};cityGameplay()">${state==='playSection'?`<img class="gp-tab-ic" src="${artPath('gp-tab-'+GP_TAB_ART[i])}" alt="">`:''}${n}</button>`).join('');
  const tiers=mountTiers.map(([tier,level],i)=>`<button class="gp-tier" aria-pressed="${playTier===i}" onclick="playTier=${i};cityGameplay()">${artImage('hud-combat','')}<span><b>Mount Dungeon (${tier})</b><small>Unlocks at Lv. ${level}</small></span><i aria-label="Three star slots">☆☆☆</i></button>`).join('');
  const mountPanel=`<div class="gp-tiers">${tiers}</div><div class="gp-rewards"><b>Recommended Level: ${mountTiers[playTier][1]}</b><small>Clear with 3 stars to unlock 2× Sweep.</small><div>${dailyTokens(['hud-pet','hud-gift','hud-prisms','hud-pass'])}</div></div><div class="gp-actions"><button onclick="go('cityDaily');dailyOpen(4)">Auto Sweep</button><button disabled>Dungeon Raid<br><small>Free</small></button><button disabled>Double Sweep<br><small>500 crystals</small></button></div>`;
  const destinations=[null,['Mini Games','games'],['EXP Forest','expLobby'],null,null];

@@ -2844,6 +2844,8 @@ own looks (`Ladder.figPool()`: arena-fig 1-8 + every non-Supreme look of the fiv
 the three rivals never share a picture or a first name (name pools 32 each); a lost fight keeps her points (reference rule; `gain`
 0); extra attempts a UTC day 3, SVIP 8: 4, SVIP 10: 5 (`buyBase`, `buyMaxOf`), bought in a "Number of purchases" pop-up like the
 reference (stepper, SVIP now -> next, Upgrade SVIP / Buy Now, `ladderBuyPop`).
+Gameplay bottom bar: each tab has its own painted icon (`gp-tab-<material|challenge|team|arena|contest>`, image model, tool-auto as
+style reference, `build-gameplay-tabs.py`); they all showed the same stock scroll before.
 
 ## Daily Must-Do and Auto Sweep (2026-11-28)
 User pointed at the home "Daily" button and sent photos of the reference's Daily (Daily Must-Do list, Auto Sweep page)
