@@ -19290,3 +19290,10 @@ html body #stage .loom-face small.pips svg.pips-svg,html body #modal .loom-face 
 html body #stage #main .soc-mailbar button.soc-del{background:linear-gradient(#f6f0ff,#e2d6f7)!important;color:#4a2a6a!important;border:2px solid #c9b6ea!important;font:800 max(15px,3cqw)/1 Arial,Helvetica,sans-serif!important;letter-spacing:.2px;text-shadow:none!important;filter:none!important;box-shadow:0 2px 6px #6a4a9a2e!important;-webkit-text-stroke:0!important}
 html body #stage #main .soc-mailbar button.soc-del::before,html body #stage #main .soc-mailbar button.soc-del::after{content:none!important}
 html body #stage #main .soc-mailbar button.den-gold{text-shadow:none!important;-webkit-text-stroke:0!important}
+
+/* Star Rites bottom bar, no overlap (2026-12-10, user circled Back over Altar: Dragon Hoard has seven tabs): Back is a normal
+   item at the left and the tabs share the rest of the row. */
+html body #stage #main .ra-room .ra-nav{justify-content:flex-start;align-items:center;gap:min(.8cqw,5px)}
+html body #stage #main .ra-room .ra-nav>button.ra-back{position:static!important;transform:none!important;flex:none;align-self:center;margin-right:min(1cqw,6px)}
+html body #stage #main .ra-room .ra-nav>button:not(.ra-back){flex:1 1 0;min-width:0;width:auto!important;max-width:120px}
+html body #stage #main .ra-room .ra-nav>button:not(.ra-back) span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}

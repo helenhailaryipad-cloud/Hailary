@@ -1181,6 +1181,8 @@ that said "GodGacha" (a reference name) is now "Star Rites".
   Animated (same day, "animate them too"): on the altar the grand wings beat slowly (`ra-flap` 2.8 s) with their particles
   (`supWingFx` inside the grand bubble); worn on the hero they get the same particles as Supreme wings (`RITE_WING_FX`:
   28 spark, 30 star, 31 ember, read by `supWingFxKind`).
+- Bottom bar, no overlap (2026-12-10, user circled Back over Altar; Dragon Hoard has seven tabs): Back is a normal flex item at the
+  left, the tabs share the rest (flex 1, max 120 px). CSS "Star Rites bottom bar, no overlap".
 - Calm buttons (2026-12-06, user screenshot of the Secret Shop prices: "I don't like this font, the colour is very bright"): no
   painted shiny plates in Star Rites: prices, Pull ×1 / ×10, Pull again and Confirm are soft light-gold / lilac pills with Arial
   800 and brown / plum text (CSS "Star Rites buttons, calm look"); Exchange prices calmer; icons in "Rewards reached" small.
