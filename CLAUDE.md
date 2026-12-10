@@ -1816,6 +1816,7 @@ got contents; the bottom bar (`satchelNav(here)`) now leads to four real screens
 unchanged), Warehouse (`cityVault`), Devour (`cityDevour`). Rules in `gear-data.js`, all numbers are placeholders.
 - Smaller tiles (2026-12-10, user: "the icons are very big"): Bag, Warehouse and Devour grids are 8 a row (`BAG_COLS`, `bagPad` pads to
   it; CSS "Bag tiles smaller"), was 6.
+  Wings and pet beside Gem / Star / Enhance are full tiles like the gear rails (`.bag-slottile`, lilac / pale green; user photo of the reference Bag).
 - Items: `bagItems` (16 stackable things: two XP items, two coin items, Oak / Moon / Winged Chest, Armourer's Crate,
   Vigor Tonic, Wish Ticket, Pet Egg, Seal Satchel, four material bundles). Optional save field `S.bag {id:n}`; a save
   without it holds `bagStarter`. `useBagItem(s,id,count,rng)` returns `{ok,used,gains}`; chests have a fixed part

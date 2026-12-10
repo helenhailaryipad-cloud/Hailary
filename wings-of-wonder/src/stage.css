@@ -19229,3 +19229,7 @@ html body #stage .city-hud .city-hero.riding{top:29.4%;height:35.6%}
 
 /* Bag tiles smaller (user 2026-12-10: "the icons are very big"): 8 a row in Bag, Warehouse, Devour (BAG_COLS). */
 html body #stage .satchel .satchel-grid{grid-template-columns:repeat(8,minmax(0,1fr));gap:.8cqw}
+/* Bag wings / pet as tiles (user 2026-12-10, photo of the reference Bag: wing and pet slots are full tiles like the gear rails) */
+html body #stage #main .satchel-actions .bag-slottile{position:relative;width:min(12cqw,8cqh)!important;height:min(12cqw,8cqh)!important;aspect-ratio:1;padding:4px!important;border-radius:12px;border:2px solid #c9a6ee!important;background:linear-gradient(145deg,#f6ecff,#dcc6f7)!important;box-shadow:0 2px 6px #6a4a9a44!important;overflow:hidden}
+html body #stage #main .satchel-actions .bag-slottile.bst-p{border-color:#9fd3a8!important;background:linear-gradient(145deg,#f0fbef,#cbeccd)!important;box-shadow:0 2px 6px #3a7a4a44!important}
+html body #stage #main .satchel-actions .bag-slottile :is(img,svg,.generated-image,.pet-portrait){width:100%!important;height:100%!important;max-width:none;object-fit:contain}
