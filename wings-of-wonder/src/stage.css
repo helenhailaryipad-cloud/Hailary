@@ -19281,3 +19281,7 @@ html body[data-screen=cityCraft] #stage #main .loom .loom-worn{position:absolute
    high, the stars are sized from it (five always fit), whatever font size the older rules gave. */
 html body #stage .loom-face small.pips,html body #modal .loom-face small.pips{position:absolute!important;left:3%!important;top:3%!important;right:auto!important;bottom:auto!important;width:19%!important;height:78%!important;container-type:size;font-size:0!important;line-height:0!important;letter-spacing:0!important;padding:0!important;margin:0!important;word-break:normal!important;pointer-events:none;z-index:2}
 html body #stage .loom-face small.pips i,html body #modal .loom-face small.pips i{display:block;width:1em;margin:0 auto;font:700 min(calc(100cqh / 5 / .95),100cqw)/.95 Arial,sans-serif;font-style:normal;text-align:center;word-break:break-all;color:inherit}
+
+/* Star column as SVG (2026-12-10, second look: the container-query stars still overflowed on the iPad). */
+html body #stage .loom-face small.pips,html body #modal .loom-face small.pips{container-type:normal!important;width:18%!important;height:80%!important;overflow:visible!important}
+html body #stage .loom-face small.pips svg.pips-svg,html body #modal .loom-face small.pips svg.pips-svg{display:block!important;position:static!important;width:100%!important;height:100%!important;fill:#ffd84a;stroke:#7a4a00;stroke-width:1.4;stroke-linejoin:round;paint-order:stroke;filter:none!important;opacity:1!important;visibility:visible!important}

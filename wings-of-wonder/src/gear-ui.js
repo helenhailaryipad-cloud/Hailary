@@ -496,7 +496,9 @@ function craftDotAny(rank){const r=WonderGear,open=Math.min(r.maxTier,r.unlocked
 const craftDotI='<i class="loom-dot" aria-hidden="true">!</i>';
 let craftAsideTop=0;
 // Star column on a gear tile: always sized to fit five stars inside the tile (user 2026-12-10: "the bottom star is cut off everywhere").
-function starPips(n){return n?'<small class="pips"><i>'+'★'.repeat(n)+'</i></small>':''}
+const STAR_PATH='M12 1.5l3.1 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.3 5.6 20.9l1.5-7.1L1.7 8.9l7.2-.8z';
+// An SVG column, always five star heights tall, so it scales with the tile on every browser (iPad Safari kept the old size).
+function starPips(n){if(!n)return '';let g='';for(let i=0;i<n;i++)g+='<path transform="translate(0 '+(i*24)+')" d="'+STAR_PATH+'"/>';return '<small class="pips" aria-hidden="true"><svg class="pips-svg" viewBox="0 -1 24 122" preserveAspectRatio="xMinYMin meet">'+g+'</svg></small>'}
 function cityCraft(){
  if(typeof tierUpShown==='function'&&tierUpShown())return tierUpView();
  const r=eqRules(),eq=r.state(S);

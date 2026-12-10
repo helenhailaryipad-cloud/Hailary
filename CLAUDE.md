@@ -1896,7 +1896,8 @@ unchanged), Warehouse (`cityVault`), Devour (`cityDevour`). Rules in `gear-data.
     A route whose input quality starts later is hidden at lower tiers (`craftRoutesOf(rank, tier)`, routes keep their index `i`): Relic
     T7-T10 = Red 3-Star | Dark Gold gear | Tier-up, no Pink Gear (reference photo).
   - Star column fits the tile (same day, user: "the bottom star is cut off everywhere": five stars ran past the tile in Gear Crafting,
-    the craft card and Tier-up): `starPips(n)` (gear-ui.js) = `small.pips` box 78% of the tile high (container), stars sized from it.
+    the craft card and Tier-up): `starPips(n)` (gear-ui.js) = `small.pips` box 80% of the tile high holding an SVG of n star paths in a
+    five-star viewBox (a container-query version still overflowed on the iPad).
   - Any tier at any time (2026-12-10, user photos of the reference's list T3 ... T19 Gear: "very important to craft any T at any moment"):
     under the chosen quality the list shows EVERY tier T1 ... `maxTier` whatever her level (user: "why are they not in the list"), highest first; the column
     scrolls and keeps its place (`craftAsideTop`), the chosen tier is scrolled into view.
