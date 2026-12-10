@@ -1896,6 +1896,12 @@ unchanged), Warehouse (`cityVault`), Devour (`cityDevour`). Rules in `gear-data.
     Checked against the same photos: Dark Gold 2, 5-Star Pink 1, 5-Star Relic 3, Rainbow 1, Divine Rainbow 1 already match.
     Six places on every quality (2026-12-10, photos of the reference's T18 Dark Gold / T19 Pink): the places a recipe does not use are
     shown locked (`craftRecipe` places default 6), so Dark Gold reads 2 open + 4 locked, Pink 1 + 5.
+  - Input routes (2026-12-10, photos of the reference's T16 5-Star Relic / T18 Dark Gold / T19 Pink): tabs under the places
+    (`craftRoutes`, `craftRoutesOf`, `craftRecipe(rank,tier,route)`, UI `craftRoute`, `.loom-routes`). Dark Gold: Red 3-Star x2 | Tier-up;
+    Pink: Dark Gold x1 | Tier-up; Relic: Red 3-Star x3 | Dark Gold x1 | Pink x1 | Tier-up. Tier-up = one piece of the SAME quality and slot
+    from a lower tier (worn too, "Equipped" mark; `craftCores`, `craftCorePick`) + the route's pieces of the target tier + fewer
+    materials; the piece keeps its uid and climbs to the tier, always 100%. Rainbow / Divine Rainbow keep one route (not photographed).
+    Not built: the reference's two special materials scaled by tier, the optional top "+" in its Dark Gold route.
     The light button under a reference tier list is the NEXT quality, not the chosen one (Dark Gold stays two 3-Star Red; a change to three
     was reverted the same day, user: "no").
   - Item card of the result (user photos 2026-11-27): tapping a slot tile (or the piece in the orbit) selects it and

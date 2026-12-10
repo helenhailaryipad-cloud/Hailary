@@ -19268,3 +19268,11 @@ html body[data-screen=cityCraft] #stage #main .loom .loom-work:not(.tu-work){gap
 /* Gear Crafting: every tier listed (2026-12-10), the column scrolls instead of squeezing the buttons */
 html body[data-screen=cityCraft] #stage #main .loom .loom-body aside>*{flex-shrink:0}
 html body[data-screen=cityCraft] #stage #main .loom .loom-body aside .loom-tier{min-height:min(5.4cqw,4.2cqh);display:flex;align-items:center;justify-content:center;padding-top:0;padding-bottom:0}
+
+/* Gear Crafting input routes (2026-12-10, reference photos: tabs Red 3-Star / Dark Gold gear / Pink Gear / Tier-up under the places) */
+html body[data-screen=cityCraft] #stage #main .loom .loom-routes{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:0}
+html body[data-screen=cityCraft] #stage #main .loom .loom-routes button{min-width:0!important;min-height:24px!important;padding:3px 10px!important;text-shadow:none!important;border-radius:9px!important;border:1px solid #c9d8ea!important;background:#f4f8fd!important;color:#40597a!important;font:700 12px/1.1 system-ui,sans-serif!important;box-shadow:none!important}
+html body[data-screen=cityCraft] #stage #main .loom .loom-routes button[aria-pressed=true]{background:linear-gradient(#bfe6ff,#8fd0fb)!important;border-color:#5fb0e6!important;color:#123c63!important}
+html body[data-screen=cityCraft] #stage #main .loom .loom-routes button::before,html body[data-screen=cityCraft] #stage #main .loom .loom-routes button::after{content:none!important}
+html body[data-screen=cityCraft] #stage #main .loom .loom-core{position:relative}
+html body[data-screen=cityCraft] #stage #main .loom .loom-worn{position:absolute;left:-3px;top:6px;padding:1px 4px;border-radius:4px;background:#e0a02c;color:#fff;font:800 8px/1.2 system-ui,sans-serif;font-style:normal;transform:rotate(-30deg);pointer-events:none;z-index:2}

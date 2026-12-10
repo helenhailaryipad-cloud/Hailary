@@ -415,13 +415,20 @@ function cityDevour(){
 
 function satchelNav(here=''){return ` <div class="satchel-nav"><button data-back aria-label="Back to city" onclick="go('home')">‹</button>${[['hud-bag','Bag',"go('cityBag')"],['hud-forge','Gear Crafting',"go('cityCraft')"],['hud-shop','Warehouse',"go('cityVault')"],['comp-bag-maw','Devour',"go('cityDevour')"]].map(([icon,n,action])=>`<button ${n===here?'aria-current="page"':''} onclick="${action}">${artImage(icon,'')}${n}</button>`).join('')}</div>`;}
 // ---- Gear Crafting: pieces of one quality make one piece of the next (WonderGear.gearRanks) --------------------------
-let craftRank=3,craftTier=null,craftGroup='Equipment',craftSlot=null,craftInputs=[];
-function craftFilter(rank,tier,group){craftRank=rank;craftTier=tier;craftGroup=group;craftInputs=[];cityCraft()}
-function craftSelect(slot){craftSlot=slot;cityCraft();craftPreview(slot)}
+let craftRank=3,craftTier=null,craftGroup='Equipment',craftSlot=null,craftInputs=[],craftRoute=0,craftCore=null;
+function craftFilter(rank,tier,group){if(rank!==craftRank)craftRoute=0;craftRank=rank;craftTier=tier;craftGroup=group;craftInputs=[];craftCore=null;cityCraft()}
+function craftSelect(slot){if(slot!==craftSlot)craftCore=null;craftSlot=slot;cityCraft();craftPreview(slot)}
+// Input route tabs (Red 3-Star / Dark Gold gear / Pink Gear / Tier-up), as in the reference.
+function craftRouteGo(i){craftRoute=i;craftInputs=[];craftCore=null;cityCraft()}
+function craftCorePick(){
+ const r=WonderGear,list=r.craftCores(S,craftSlot,craftTier,craftRank).sort((a,b)=>r.catalog[b.template].tier-r.catalog[a.template].tier);
+ popup('<h2>Choose a piece to tier up</h2><p>'+r.gearRanks[craftRank].name+' · lower than T'+craftTier+'</p>'+(list.length?'<div class="loom-pick">'+list.map(e=>equipmentCell(e,{act:'craftCoreSet('+e.uid+')'})).join('')+'</div>':'<p>No '+r.gearRanks[craftRank].name+' piece of this slot at a lower tier yet.</p>'));
+}
+function craftCoreSet(uid){craftCore=craftCore===uid?null:uid;if($('#modal').open)$('#modal').close();cityCraft()}
 // Item card of the piece a recipe makes (user photos of the reference: tap a slot tile -> what you will get).
 function craftPreview(slot){
- const r=WonderGear,q=r.gearRanks[craftRank],from=r.gearRanks[craftRank-1],id=slot+'-t'+craftTier,t=r.catalog[id];if(!t)return;
- const card=rank=>r.detail({uid:0,template:id,enhance:0,gems:0,stars:r.gearRanks[rank].stars,rank}),d=card(craftRank),before=card(craftRank-1);
+ const r=WonderGear,q=r.gearRanks[craftRank],from=r.gearRanks[r.craftRecipe(craftRank,craftTier,craftRoute).from],id=slot+'-t'+craftTier,t=r.catalog[id];if(!t)return;
+ const card=rank=>r.detail({uid:0,template:id,enhance:0,gems:0,stars:r.gearRanks[rank].stars,rank}),d=card(craftRank),before=card(r.craftRecipe(craftRank,craftTier,craftRoute).from);
  const lab=k=>r.labels[k]||k,val=(k,n)=>'+'+(Number.isInteger(n)?fmt(n):n.toFixed(2))+(r.percentKeys.has(k)?'%':'');
  const base={};for(const sec of [d.base,d.star])for(const [k,n]of Object.entries(sec))base[k]=Math.round((base[k]||0)+n);
  const rows=(o,star)=>Object.entries(o).filter(([,n])=>n).map(([k,n])=>`<p>${star?'<i>★</i>':''}<span>${lab(k)}</span><b>${val(k,n)}</b></p>`).join('');
@@ -434,13 +441,14 @@ function craftPreview(slot){
  <div class="gc-foot"><span>${esc(S.name||'Reina')}</span><b>${t.tier} Tier ${pieces}</b></div></div>`);
  $('#modal')?.classList.add('gc-pop');
 }
-const craftPool=()=>WonderGear.craftInputs(S,craftGroup,craftTier,craftRank);
+const craftPool=()=>WonderGear.craftInputs(S,craftGroup,craftTier,craftRank,craftRoute);
+const craftFromName=()=>WonderGear.gearRanks[WonderGear.craftRecipe(craftRank,craftTier,craftRoute).from].name;
 const craftPlain=(a,b)=>a.enhance-b.enhance||a.gems-b.gems||a.uid-b.uid;
 const craftSource=()=>craftRank===WonderGear.gearCraftFrom?'Orange pieces drop from dungeon guardians.':'Make them one step higher in the list on the left.';
 // No uid: fill the empty places with the plainest spare pieces. A uid toggles that piece.
 function craftAdd(uid){
- const r=WonderGear,pool=craftPool(),need=r.craftRecipe(craftRank,craftTier).need;
- if(uid===undefined){craftInputs=[...craftInputs,...pool.filter(e=>!craftInputs.includes(e.uid)).sort(craftPlain).map(e=>e.uid)].slice(0,need);if(!craftInputs.length)toast('No spare '+r.gearRanks[craftRank-1].name+' pieces of T'+craftTier+'. '+craftSource())}
+ const r=WonderGear,pool=craftPool(),need=r.craftRecipe(craftRank,craftTier,craftRoute).need;
+ if(uid===undefined){craftInputs=[...craftInputs,...pool.filter(e=>!craftInputs.includes(e.uid)).sort(craftPlain).map(e=>e.uid)].slice(0,need);if(!craftInputs.length)toast('No spare '+craftFromName()+' pieces of T'+craftTier+'. '+craftSource())}
  else if(craftInputs.includes(uid))craftInputs=craftInputs.filter(x=>x!==uid);
  else if(pool.some(e=>e.uid===uid)&&craftInputs.length<need)craftInputs.push(uid);
  if($('#modal').open)$('#modal').close();
@@ -448,17 +456,17 @@ function craftAdd(uid){
 }
 function craftPick(){
  const r=WonderGear,rest=craftPool().filter(e=>!craftInputs.includes(e.uid)).sort(craftPlain);
- popup('<h2>Choose a piece</h2><p>'+r.gearRanks[craftRank-1].name+' · T'+craftTier+' · '+craftGroup+'</p>'+(rest.length?'<div class="loom-pick">'+rest.map(e=>equipmentCell(e,{act:'craftAdd('+e.uid+')'})).join('')+'</div>':'<p>No more spare pieces of this kind. '+craftSource()+'</p>'));
+ popup('<h2>Choose a piece</h2><p>'+craftFromName()+' · T'+craftTier+' · '+craftGroup+'</p>'+(rest.length?'<div class="loom-pick">'+rest.map(e=>equipmentCell(e,{act:'craftAdd('+e.uid+')'})).join('')+'</div>':'<p>No more spare pieces of this kind. '+craftSource()+'</p>'));
 }
 function craftShow(entries){
  const r=WonderGear,e=entries[0],t=r.catalog[e.template];
  popup('<h2>Crafted</h2><div class="loom-pick">'+entries.slice(0,12).map(x=>equipmentCell(x,{act:"$('#modal').close();openEquipment("+x.uid+")"})).join('')+'</div><p>'+(entries.length>1?entries.length+' × ':'')+r.gearRanks[r.gearRank(e)].name+' · '+t.name+'</p><p>Tap the piece to compare or equip it.</p>');
 }
 function craftCommit(){
- const r=WonderGear,result=r.craftGear(S,craftSlot,craftTier,craftRank,craftInputs);
+ const r=WonderGear,result=r.craftGear(S,craftSlot,craftTier,craftRank,craftInputs,Math.random,{route:craftRoute,core:craftCore});
  if(!result.ok){toast(result.error);return}
  if(result.success)r.socialNote(S,'Crafted '+r.gearRanks[craftRank].name+' '+r.catalog[result.entry.template].name+'.');
- craftInputs=[];save();cityCraft();
+ craftInputs=[];craftCore=null;save();cityCraft();
  if(result.success)craftShow([result.entry]);else toast('The synthesis failed: the pieces are lost.');
 }
 // Batch: every full recipe the spare pieces allow, for the chosen slot.
@@ -478,7 +486,7 @@ function craftBatchRun(){
  craftInputs=[];save();if($('#modal').open)$('#modal').close();cityCraft();craftShow(made);
 }
 function craftInfo(){
- const r=WonderGear,line=(q,n)=>{const c=r.craftRecipe(n);return '<p><b style="color:'+q.color+'">'+q.name+'</b> · '+(c?c.need+' × '+r.gearRanks[n-1].name+Object.entries(c.mats).map(([id,x])=>' + '+x+' '+r.materialDefs.find(m=>m.id===id).name).join(''):'dungeon guardians')+'</p>'};
+ const r=WonderGear,line=(q,n)=>{const c=r.craftRecipe(n);return '<p><b style="color:'+q.color+'">'+q.name+'</b> · '+(c?c.need+' × '+r.gearRanks[c.from].name+Object.entries(c.mats).map(([id,x])=>' + '+x+' '+r.materialDefs.find(m=>m.id===id).name).join(''):'dungeon guardians')+'</p>'};
  popup('<h2>Gear Crafting</h2><p>Dungeon guardians drop Orange, 1-Star Orange, Purple and Blue pieces. Orange (2★) is where crafting starts; Blue, Purple and 1-Star Orange feed the Glimmer Maw.</p><p>A recipe takes spare pieces of one tier and one family (any slot) and gives the piece you chose. It keeps the highest enhancement and gems of the pieces put in.</p><div class="den-tlist loom-ladder">'+r.gearRanks.map(line).join('')+'</div><p>A 2-Star Red takes three Orange pieces at T1-T4, four at T5-T12, five at T13-T20 and six from T21 and work from three pieces at a lower success rate at a lower success rate; a failed try loses the pieces.</p>');
 }
 // Red dot on a quality / tier when the spares for a 100% craft are there (user 2026-12-10, photo of the reference's Gear Crafting:
@@ -498,10 +506,12 @@ function cityCraft(){
  // Every tier T1 ... maxTier can be chosen at any time, whatever her level, highest first (user 2026-12-10).
  const top=r.maxTier,tiers=Array.from({length:top},(_,i)=>top-i);
  if(!tiers.includes(craftTier))craftTier=[...new Set(mine.filter(e=>r.gearRank(e)===craftRank-1).map(e=>r.catalog[e.template].tier))].sort((a,b)=>b-a)[0]??open;
- const recipe=r.craftRecipe(craftRank,craftTier);
+ if(craftRoute>=(r.craftRecipe(craftRank,craftTier)?.routes||1))craftRoute=0;
+ const recipe=r.craftRecipe(craftRank,craftTier,craftRoute),routes=r.craftRoutesOf(craftRank);
+ const cores=recipe.up?r.craftCores(S,craftSlot,craftTier,craftRank):[];if(craftCore!==null&&!cores.some(e=>e.uid===craftCore))craftCore=null;
  const pool=craftPool();craftInputs=craftInputs.filter(id=>pool.some(e=>e.uid===id));
- const target=r.catalog[craftSlot+'-t'+craftTier],count=craftInputs.length,chance=r.craftChance(craftRank,count,craftTier),least=recipe.min;
- const mats=Object.entries(recipe.mats),ready=chance>0&&mats.every(([id,n])=>eq.materials[id]>=n);
+ const target=r.catalog[craftSlot+'-t'+craftTier],count=craftInputs.length,chance=r.craftChance(craftRank,count,craftTier,craftRoute),least=recipe.min;
+ const mats=Object.entries(recipe.mats),ready=chance>0&&mats.every(([id,n])=>eq.materials[id]>=n)&&(!recipe.up||craftCore!==null);
  const pips=q=>q.stars?'<small>'+'★'.repeat(q.stars)+'</small>':'';
  const face=(t,q)=>`<span class="loom-face q-${q.id}" style="--rarity:${q.color}">${gearArt(t)}<b>T${t.tier}</b>${pips(q)}</span>`;
  const places=Array.from({length:recipe.need},(_,i)=>{const e=pool.find(x=>x.uid===craftInputs[i]);return e?'<span class="loom-in">'+equipmentCell(e,{act:'craftAdd('+e.uid+')',pressed:true})+'<i class="loom-minus" aria-hidden="true">−</i></span>':`<button class="loom-plus" aria-label="Add a piece" onclick="craftPick()">${denPlain}+</button>`}).join('')+Array.from({length:recipe.places-recipe.need},()=>`<span class="loom-lock" title="Opens at a higher tier">🔒</span>`).join('');
@@ -512,8 +522,9 @@ function cityCraft(){
  <button class="loom-orbit" aria-label="${rank.name} · ${esc(target.name)}" title="${rank.name} · ${esc(target.name)}" onclick="craftPreview(craftSlot)">${denPlain}${face(target,rank)}</button>
  ${(()=>{const d=r.detail({uid:0,template:craftSlot+'-t'+craftTier,enhance:0,gems:0,stars:rank.stars,rank:craftRank}),b={};for(const sec of [d.base,d.star])for(const [k,n]of Object.entries(sec||{}))b[k]=Math.round((b[k]||0)+n);const st=Object.entries(b).filter(([,n])=>n).slice(0,3).map(([k,n])=>`<span>${r.labels[k]||k} <b>+${fmt(n)}${r.percentKeys.has(k)?'%':''}</b></span>`).join('');return `<div class="loom-info" style="--q:${rank.color}"><strong>T${target.tier} ${esc(target.name)}</strong><em>${rank.name} · Power <b>${fmt(d.power)}</b></em><div>${st}</div></div>`})()}
  ${chance>0?`<b class="loom-rate">Success rate: ${Math.round(chance*100)}%</b>`:`<b class="loom-rate low">At least ${least} ${least===1?'piece':'pieces'}</b>`}
- ${stuff?`<div class="loom-row">${stuff}</div>`:''}
+ ${(()=>{const c=recipe.up?(()=>{const e=cores.find(x=>x.uid===craftCore);return e?'<span class="loom-in loom-core">'+equipmentCell(e,{act:'craftCorePick()',pressed:true})+(r.equipped(eq,e.uid)?'<i class="loom-worn">Equipped</i>':'')+'</span>':`<button class="loom-plus loom-core" aria-label="Choose a piece to tier up" onclick="craftCorePick()">${denPlain}+</button>`})():'';return c||stuff?`<div class="loom-row">${c}${stuff}</div>`:''})()}
  <div class="loom-row">${places}</div>
+ ${routes.length>1?`<div class="loom-routes">${routes.map((x,i)=>`<button aria-pressed="${i===craftRoute}" onclick="craftRouteGo(${i})">${denPlain}${x.label}</button>`).join('')}</div>`:''}
  
  <div class="loom-buttons">${craftRank===r.gearCraftFrom?`<button onclick="craftBatch()" ${pool.length>=recipe.need?'':'disabled'}>${denPlain}Batch</button>`:''}<button onclick="craftAdd()" ${pool.length&&count<recipe.need?'':'disabled'}>${denPlain}Add</button><button onclick="craftCommit()" ${ready?'':'disabled'}>${denPlain}Synthesize</button></div>
  <div class="loom-slots">${slots.map(s=>`<button class="loom-slot" aria-label="${r.catalog[s.id+'-t'+craftTier].name}" aria-pressed="${s.id===craftSlot}" onclick="craftSelect('${s.id}')">${denPlain}${face(r.catalog[s.id+'-t'+craftTier],rank)}<em class="${pool.length>=least?'':'low'}">${pool.length}</em></button>`).join('')}</div>
