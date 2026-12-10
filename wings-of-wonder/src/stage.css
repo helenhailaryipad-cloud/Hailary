@@ -19000,3 +19000,6 @@ html body[data-screen=defense] #stage #main .td-hnote:empty{display:none!importa
  html body[data-screen=defense] #stage #main .controls .td-acts button.td-act .td-btxt b{font-size:15px!important}}
 html body[data-screen=defense] #stage #main #tdXp button,html body[data-screen=defense] #stage #main #tdXp button *{text-shadow:none!important;-webkit-text-stroke:0!important;filter:none!important;
  font-family:-apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif!important;font-weight:800!important}
+/* Riding wings from HER back (2026-12-10, user: "from Reina's shoulder blades, not the horse"): the pair was centred over the
+   horse's neck (hud x 56%); her shoulder blades are at about x 46%, so the box moves left. */
+.city-hud .city-wings.riding:not(.starter){left:10.6%;transform-origin:50% 143.3%}
