@@ -22,6 +22,9 @@ soft gold / lilac, no neon glow, no saturated orange.
 
 Liked (user, 2026-12-10, photo of the result window's gold `ui-btn-gold` plate): "I like the colour of the buttons". Keep this pale
 gold plate as the reference look for main action buttons.
+Done the same day ("yes, point 2"): CSS block "One gold for main buttons" at the end of `stage.css` gives every CSS gold action button
+(den-gold, wg-gold, spirit-gold, mi-gold, the rooms' -gold classes, v301 primary) the plate's colours (pale yellow face, thin gold rim,
+dark brown text); sizes unchanged. Star Rites and the Top-up price pills keep their own calm pills (user asked for those earlier).
 
 ## Gacha-only beauty rule (user, 2026-12-06)
 "The most beautiful attributes must be obtainable ONLY from the gacha." The showpiece looks (MR / UR companion looks, the
