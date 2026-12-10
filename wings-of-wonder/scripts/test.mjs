@@ -347,10 +347,11 @@ for(const id of DUNGEONS.map(d=>d.id)){const sample=defaults(),r=globalThis.Wond
  if(!fail.ok||fail.success||fail.chance!==.6||hero.equipment.items.length!==count-3)throw Error('Failed craft');
  const lucky=[0,1,2].map(()=>r.addDrop(hero,13,'boots',2).uid),win=r.craftGear(hero,'boots',13,3,lucky,()=>.1);if(!win.success||win.entry.template!=='boots-t13')throw Error('Lucky craft');
  // Higher steps need exact counts and materials; pieces from before the ladder keep their stars and their bonus.
- const reds=Array.from({length:3},()=>{const e=r.addDrop(hero,3,'armor',2);e.rank=3;return e.uid});
- if(r.craftGear(hero,'armor',3,4,reds.slice(0,2)).ok)throw Error('3-Star Red needs three');const red3=r.craftGear(hero,'armor',3,4,reds).entry;if(red3.stars!==3||red3.rank!==4)throw Error('3-Star Red');
- const pair=[red3.uid,(()=>{const e=r.addDrop(hero,3,'crown',2);e.rank=4;e.stars=3;return e.uid})()];hero.equipment.materials.essence=19;
- if(r.craftGear(hero,'crown',3,5,pair).ok)throw Error('Dark Gold needs essence');hero.equipment.materials.essence=20;const gold4=r.craftGear(hero,'crown',3,5,pair).entry;if(gold4.stars!==4||hero.equipment.materials.essence!==0)throw Error('Dark Gold');
+ if(r.craftRecipe(5,5)||!r.craftRecipe(5,6)||r.craftRecipe(6,5)||!r.craftRecipe(4,3)||r.craftTierFrom(5)!==6||r.craftTierFrom(4)!==3)throw Error('Dark Gold starts at T6');
+ const reds=Array.from({length:4},()=>{const e=r.addDrop(hero,6,'armor',2);e.rank=3;return e.uid});
+ if(r.craftGear(hero,'armor',6,4,reds.slice(0,2)).ok)throw Error('3-Star Red needs three');const red3=r.craftGear(hero,'armor',6,4,reds).entry;if(red3.stars!==3||red3.rank!==4)throw Error('3-Star Red');
+ const pair=[red3.uid,(()=>{const e=r.addDrop(hero,6,'crown',2);e.rank=4;e.stars=3;return e.uid})()];hero.equipment.materials.essence=19;
+ if(r.craftGear(hero,'crown',6,5,pair).ok)throw Error('Dark Gold needs essence');hero.equipment.materials.essence=20;const gold4=r.craftGear(hero,'crown',6,5,pair).entry;if(gold4.stars!==4||hero.equipment.materials.essence!==0)throw Error('Dark Gold');
  const old={uid:900,template:'bow-t1',enhance:0,stars:3,gems:0};if(r.gearRank(old)!==4||r.gearRank({stars:0})!==0||r.detail(old).star.attack!==Math.round(r.detail(old).base.attack*.36*100)/100)throw Error('Old stars must read as the same quality bonus');
  for(const bad of [{rank:3,stars:3},{rank:10,stars:5},{rank:-1,stars:0},{rank:1.5,stars:1}]){const eq=JSON.parse(JSON.stringify(hero.equipment));Object.assign(eq.items[0],bad);if(r.valid(eq))throw Error('Bad rank accepted')}
  // Auto devour: the Maw eats Blue and Purple drops at once, Orange stays; Relic and finer are never food.

@@ -492,7 +492,7 @@ function craftInfo(){
 // Red dot on a quality / tier when the spares for a 100% craft are there (user 2026-12-10, photo of the reference's Gear Crafting:
 // "Red Dot: Gears*5(100%)"). Any family for the quality button, the chosen family for the tier buttons.
 function craftDot(rank,tier,group){const r=WonderGear,rc=r.craftRecipe(rank,tier);if(!rc)return false;return r.craftInputs(S,group,tier,rank).length>=rc.need}
-function craftDotAny(rank){const r=WonderGear,open=Math.min(r.maxTier,r.unlockedTier(S));for(const g of r.gearGroups)for(let t=r.craftTierMin;t<=open;t++)if(craftDot(rank,t,g))return true;return false}
+function craftDotAny(rank){const r=WonderGear,open=Math.min(r.maxTier,r.unlockedTier(S));for(const g of r.gearGroups)for(let t=r.craftTierFrom(rank);t<=open;t++)if(craftDot(rank,t,g))return true;return false}
 const craftDotI='<i class="loom-dot" aria-hidden="true">!</i>';
 let craftAsideTop=0;
 function cityCraft(){
@@ -504,8 +504,8 @@ function cityCraft(){
  if(!slots.some(s=>s.id===craftSlot))craftSlot=slots[0].id;
  const open=Math.min(r.maxTier,r.unlockedTier(S)),mine=eq.items.filter(e=>!e.stored&&!e.starter&&r.gearGroup(e.template)===craftGroup&&[craftRank-1,craftRank].includes(r.gearRank(e)));
  // Every tier T1 ... maxTier can be chosen at any time, whatever her level, highest first (user 2026-12-10).
- const top=r.maxTier,tiers=Array.from({length:top-r.craftTierMin+1},(_,i)=>top-i);
- if(!tiers.includes(craftTier))craftTier=[...new Set(mine.filter(e=>r.gearRank(e)===craftRank-1).map(e=>r.catalog[e.template].tier))].sort((a,b)=>b-a).find(t=>t>=r.craftTierMin)??Math.max(open,r.craftTierMin);
+ const top=r.maxTier,lo=r.craftTierFrom(craftRank),tiers=Array.from({length:top-lo+1},(_,i)=>top-i);
+ if(!tiers.includes(craftTier))craftTier=[...new Set(mine.filter(e=>r.gearRank(e)===craftRank-1).map(e=>r.catalog[e.template].tier))].sort((a,b)=>b-a).find(t=>t>=lo)??Math.max(open,lo);
  if(craftRoute>=(r.craftRecipe(craftRank,craftTier)?.routes||1))craftRoute=0;
  const recipe=r.craftRecipe(craftRank,craftTier,craftRoute),routes=r.craftRoutesOf(craftRank);
  const cores=recipe.up?r.craftCores(S,craftSlot,craftTier,craftRank):[];if(craftCore!==null&&!cores.some(e=>e.uid===craftCore))craftCore=null;
