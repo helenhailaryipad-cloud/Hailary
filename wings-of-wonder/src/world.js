@@ -59,8 +59,8 @@ function partyPick(){popup(`<div class="pp-pick"><h3>Party · choose an AI ally<
 function inviteBot(id){if(!ADVENTURERS.some(b=>b.id===id))return;activeAlly=id;$('#modal').close();if(screen==='world')updateRealm();if(screen==='dungeons'&&typeof dungeonLobby==='function')dungeonLobby();toast(ADVENTURERS.find(b=>b.id===id).name+' will join your next dungeon')}
 // Dungeon lobby: one guardian on stage, its rewards beside it, tier tabs and that tier's five guardians below.
 let lobbyDungeon='',lobbyTier=0;
-// Gear starts at T3, so the two beginner tiers of Guardian Hunt (Lv. 1-99) are not called T1 / T2.
-const dgTier=t=>t>=3?'T'+t:'Starter '+(t===1?'I':'II');
+// Tier label of Guardian Hunt (T1 / T2 kept, user 2026-12-10).
+const dgTier=t=>'T'+t;
 function lobbyPick(id){const d=DUNGEONS.find(d=>d.id===id);if(!d)return;lobbyDungeon=id;lobbyTier=d.tier;dungeonLobby()}
 function lobbyTierPick(tier){const list=DUNGEONS.filter(d=>d.tier===tier);if(!list.length)return;lobbyTier=tier;
  // Land on the hardest guardian of that tier Reina can already enter, or its first one.

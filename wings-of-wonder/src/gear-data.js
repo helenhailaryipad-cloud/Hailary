@@ -24,10 +24,9 @@ const tiers=[
 ];
 const levelsPerTier=50;
 const maxTier=1+Math.floor(globalThis.WonderProgress.maxLevel/levelsPerTier);
-// No T1 / T2 gear (user 2026-12-10, as in the reference): gear starts at T3 from level 1; older T1 / T2 pieces become T3 (`state`).
-const tierFirst=3;
-const requiredLevel=tier=>tier<=tierFirst?0:(tier-1)*levelsPerTier;
-const unlockedTier=save=>Math.max(tierFirst,1+Math.floor(globalThis.WonderProgress.level(save.xp||0)/levelsPerTier));
+const tierFirst=1;
+const requiredLevel=tier=>(tier-1)*levelsPerTier;
+const unlockedTier=save=>1+Math.floor(globalThis.WonderProgress.level(save.xp||0)/levelsPerTier);
 // Bosses keep the 50-level bands (user photo 2026-12-10: the reference's T3 World Boss floors are Lv. 100 / 110 / 120 / 130).
 const bossLevel=tier=>(tier-1)*levelsPerTier;
 const bossTier=save=>Math.min(maxTier,1+Math.floor(globalThis.WonderProgress.level(save.xp||0)/levelsPerTier));
@@ -79,10 +78,10 @@ const gearFood=rank=>rank<2||!!gearRanks[rank]?.food,gearOrder=rank=>gearRanks[r
 // Rare extras rolled on their own after the gear (the 2-Star Red chance is in `bossDropTable`).
 const bossRare=[{kind:'item',id:'gembox',chance:.1},{kind:'item',id:'mindChest',chance:.02},{kind:'item',id:'advSigil',chance:.35},{kind:'item',id:'gemR1',chance:.08},{kind:'item',id:'gemS1',chance:.08},{kind:'item',id:'gemW1',chance:.04},{kind:'item',id:'gemG1',chance:.04},{kind:'item',id:'titanKey',chance:.05},{kind:'item',id:'titanSeal',chance:.04},{kind:'item',id:'setStar',chance:.25},{kind:'item',id:'setMoon',chance:.06},{kind:'item',id:'setSun',chance:.02},{kind:'item',id:'enchantScroll',chance:.3},{kind:'item',id:'divineSpark',chance:.03},{kind:'item',id:'rebirthStone',chance:.06},{kind:'item',id:'ascendShard',chance:.25},{kind:'item',id:'petegg',chance:.05},{kind:'item',id:'chest3',chance:.02},{kind:'item',id:'mythPlume',chance:.04},{kind:'item',id:'relicChest',chance:.03},{kind:'item',id:'wsDuskmoth',chance:.012},{kind:'item',id:'wsPolar',chance:.006},{kind:'item',id:'sfKey',chance:.012},{kind:'item',id:'sfTome',chance:.006},{kind:'item',id:'hwVerdant',chance:.012},{kind:'item',id:'sdAmethyst',chance:.004},{kind:'item',id:'paStarglint',chance:.006},{kind:'item',id:'rxLotus',chance:.006},{kind:'item',id:'rxAzure',chance:.006},{kind:'item',id:'paRosebloom',chance:.006},{kind:'item',id:'sdDawn',chance:.004},{kind:'item',id:'hwLily',chance:.006},{kind:'item',id:'agGlacier',chance:.012},{kind:'item',id:'agRose',chance:.006}];
 function gearRank(entry){return Number.isInteger(entry.rank)?entry.rank:legacyRanks[entry.stars]??0}
-function fresh(save){const eq={version:1,nextId:15,items:[],equipped:{},materials:{stone:60,shard:12,gem:4,essence:8,synthesis:0}};for(let i=0;i<slots.length;i++){const slot=slots[i],legacy={bow:'bow',crown:'crown',armor:'armor',boots:'boots',spiritluck:'ring',amulet:'charm'}[slot.id];const entry={uid:i+1,template:slot.id+'-t'+tierFirst,enhance:legacy?(save.upgrades?.[legacy]||0):0,stars:0,gems:0};eq.items.push(entry);eq.equipped[slot.id]=entry.uid}for(const [j,id]of ['bow-t3','boots-t3','spiritguard-t3','spiritluck-t1'].entries())eq.items.push({uid:11+j,template:id,enhance:0,stars:0,gems:0});return eq}
+function fresh(save){const eq={version:1,nextId:15,items:[],equipped:{},materials:{stone:60,shard:12,gem:4,essence:8,synthesis:0}};for(let i=0;i<slots.length;i++){const slot=slots[i],legacy={bow:'bow',crown:'crown',armor:'armor',boots:'boots',spiritluck:'ring',amulet:'charm'}[slot.id];const entry={uid:i+1,template:slot.id+'-t1',enhance:legacy?(save.upgrades?.[legacy]||0):0,stars:0,gems:0};eq.items.push(entry);eq.equipped[slot.id]=entry.uid}for(const [j,id]of ['bow-t3','boots-t3','spiritguard-t3','spiritluck-t1'].entries())eq.items.push({uid:11+j,template:id,enhance:0,stars:0,gems:0});return eq}
 function valid(eq){if(eq===undefined)return true;return !!eq&&eq.version===1&&Number.isSafeInteger(eq.nextId)&&eq.nextId>0&&eq.nextId<1e9&&Array.isArray(eq.items)&&eq.items.length<=80+slots.length&&new Set(eq.items.map(i=>i?.uid)).size===eq.items.length&&eq.items.every(i=>i&&(i.stored===undefined||typeof i.stored==='boolean')&&Number.isSafeInteger(i.uid)&&i.uid>0&&i.uid<eq.nextId&&typeof i.template==='string'&&Object.hasOwn(catalog,i.template)&&Number.isInteger(i.enhance)&&i.enhance>=0&&i.enhance<=20&&Number.isInteger(i.stars)&&i.stars>=0&&i.stars<=5&&Number.isInteger(i.gems)&&i.gems>=0&&i.gems<=3&&(i.sk===undefined||Array.isArray(i.sk)&&i.sk.length===gemRules.sockets&&i.sk.every((c,n)=>c===''||gemFits(c,catalog[i.template].slot,n)))&&(i.rank===undefined||Number.isInteger(i.rank)&&i.rank>=0&&i.rank<gearRanks.length&&gearRanks[i.rank].stars===i.stars))&&!!eq.equipped&&Object.keys(eq.equipped).length===10&&slots.every(slot=>eq.equipped[slot.id]===null||eq.items.some(i=>!i.stored&&i.uid===eq.equipped[slot.id]&&catalog[i.template].slot===slot.id))&&!!eq.materials&&materialDefs.every(m=>(m.id==='synthesis'&&eq.materials.synthesis===undefined)||Number.isSafeInteger(eq.materials[m.id])&&eq.materials[m.id]>=0&&eq.materials[m.id]<=1e9)}
 function equipBasicSlot(eq,slot){
- const template=slot.id+'-t'+tierFirst;
+ const template=slot.id+'-t1';
  const current=eq.items.find(i=>i.uid===eq.equipped[slot.id]);
  if(current?.template===template)return;
  let basic=eq.items.find(i=>i.template===template&&!i.stored)||eq.items.find(i=>i.template===template);
@@ -107,7 +106,7 @@ function repairLoadout(save){
   if(!worn||catalog[worn.template].tier>limit)equipBasicSlot(eq,slot);
  }
 }
-function state(save){const eq=save.equipment||fresh(save);eq.materials.synthesis??=0;for(const i of eq.items){const m=/^(.+)-t([12])$/.exec(i.template||'');if(m&&catalog[m[1]+'-t'+tierFirst])i.template=m[1]+'-t'+tierFirst}return eq}
+function state(save){const eq=save.equipment||fresh(save);eq.materials.synthesis??=0;return eq}
 const stonePrice=1000;
 function buyStone(save){if(save.gold<stonePrice)return false;const eq=state(save);save.equipment=eq;save.gold-=stonePrice;eq.materials.synthesis++;return true}
 function attributePower(t){return (t.accuracy||0)*12+(t.dodge||0)*18+(t.critDamage||0)*8+(t.critResistance||0)*15+(t.shieldHealth||0)/3+(t.elementalAttack||0)*3+(t.elementalDefense||0)*3}
@@ -593,7 +592,7 @@ function perform(save,uid,action,donors=[]){const eq=state(save);const i=eq.item
  if(target<=maxTier&&target>unlockedTier(save))return {ok:false,error:'T'+target+' unlocks at hero level '+requiredLevel(target)+'.'};
 }if(action==='equip'){const t=catalog[i.template];if(eq.equipped[t.slot]===uid)return {ok:false,error:'Already equipped.'};save.equipment=eq;eq.equipped[t.slot]=uid;return {ok:true,entry:i}}const price=cost(i,action);if(!price)return {ok:false,error:'This upgrade is already complete.'};if((price.gold||0)>save.gold||materialDefs.some(m=>(price[m.id]||0)>eq.materials[m.id]))return {ok:false,error:'Not enough gold or materials.'};save.equipment=eq;save.gold-=price.gold||0;for(const m of materialDefs)eq.materials[m.id]-=price[m.id]||0;if(action==='enhance')i.enhance++;else if(action==='gem')i.gems++;else if(action==='craft'){const t=catalog[i.template];i.template=t.slot+'-t'+(t.tier+1)}return {ok:true,entry:i}}
 function salvage(save,uid){const eq=state(save),i=eq.items.find(e=>e.uid===uid);if(i?.starter)return {ok:false,error:'Keep your basic equipment set.'};if(i?.stored)return {ok:false,error:'Withdraw this item first.'};if(!i||equipped(eq,uid))return {ok:false,error:'Equipped items cannot be salvaged.'};const t=catalog[i.template];save.equipment=eq;eq.items=eq.items.filter(e=>e.uid!==uid);eq.materials.stone+=3+t.grade*3+i.enhance;eq.materials.shard+=i.stars;eq.materials.gem+=i.gems;save.gold+=50*(t.grade+1);return {ok:true}}
-function addDrop(save,tier=tierFirst,slotId=null,rank=0){tier=Math.max(tierFirst,tier);const eq=state(save);if(eq.items.length>=80){save.equipment=eq;eq.materials.stone+=5;return {converted:true}}const allowed=tiers.filter(t=>t.tier<=tier),t=allowed[allowed.length-1],slot=slots.find(s=>s.id===slotId)||slots[Math.floor(Math.random()*slots.length)],entry={uid:eq.nextId++,template:slot.id+'-t'+t.tier,enhance:0,stars:gearRanks[rank].stars,gems:0};if(rank)entry.rank=rank;save.equipment=eq;eq.items.push(entry);return entry}
+function addDrop(save,tier=1,slotId=null,rank=0){const eq=state(save);if(eq.items.length>=80){save.equipment=eq;eq.materials.stone+=5;return {converted:true}}const allowed=tiers.filter(t=>t.tier<=tier),t=allowed[allowed.length-1],slot=slots.find(s=>s.id===slotId)||slots[Math.floor(Math.random()*slots.length)],entry={uid:eq.nextId++,template:slot.id+'-t'+t.tier,enhance:0,stars:gearRanks[rank].stars,gems:0};if(rank)entry.rank=rank;save.equipment=eq;eq.items.push(entry);return entry}
 const bossLootTables={
 mistwood:{slots:['bow','boots','bracers'],enhance:1,stars:1,stone:12,shard:3,gem:1,essence:2},
 moonfall:{slots:['crown','necklace','spiritguard'],enhance:1,stars:1,stone:16,shard:4,gem:1,essence:3},
@@ -627,19 +626,19 @@ for(let tier=1;tier<=maxTier;tier++){
 // At level 50 and beyond, the next wearable tier joins the ongoing loot pool.
 function bossGearTier(save){
  const level=globalThis.WonderProgress.level(save.xp||0);
- return Math.max(tierFirst,level<50?1:Math.min(maxTier,unlockedTier(save)+1));
+ return level<50?(level>=45?2:1):Math.min(maxTier,unlockedTier(save)+1);
 }
 function bossGearLabel(save){
  const top=bossGearTier(save);
- return top<=tierFirst?'T'+top:'T'+tierFirst+'–T'+top;
+ return top<3?'T'+top:'T2–T'+top;
 }
 function rollBossTier(save,random){
  const top=bossGearTier(save);
- if(top<=tierFirst)return top;
+ if(top<3)return top;
  const roll=random();
  if(roll<.5)return unlockedTier(save);
  if(roll<.8)return top;
- return tierFirst+Math.min(top-tierFirst,Math.floor(random()*(top-tierFirst+1)));
+ return 2+Math.min(top-2,Math.floor(random()*(top-1)));
 }
 // A guardian drops `bossDropCount` pieces of one tier, each with a quality from `bossDropTable`, best first. With Auto
 // devour on, the food (Blue, Purple, 1-Star Orange) goes straight to the Maw. `entry` is the best piece that stayed in the bag.
