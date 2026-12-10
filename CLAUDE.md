@@ -2616,6 +2616,8 @@ Notes above about Archer / Frost Mage / Sun Knight, pets as units, three-merge a
   (frame 2 releases), death frames `TD_DIE` .1 s. Chat preview: `td2-*` in `STORE`. Balance bot: about 2-3 of 8 naive bots win.
 - Cell cards are FREE (2026-12-10, user crossed out the "20" on a cell card: "no special payment for empty cells, they are
   already bought"): the card was paid by Refresh, so placing it costs nothing (`tdPlotPrice` / `TD_PLOT_GROW` are gone, the card
+  No cell cards in the first two waves (2026-12-10, user): `tdCardRoll` deals them only once `g.wave` >= `TD_PLOT_FROM` - 1
+  (hands for wave 3 on), then at random (`TD_PLOT_CHANCE` .3).
   shows only its shape); foe health growth raised to x1.21 a wave to keep the balance bot between 1 and 7 wins of 8.
 - Take back and swap (2026-12-10, user: "defenders can be taken back and swapped for the better ones that drop"): a hero dragged
   off the field onto the hand strip goes back to the hand (or Save when the hand is full; `defenseTakeBack`); the strip lights
