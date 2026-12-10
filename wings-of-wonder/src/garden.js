@@ -15,7 +15,7 @@ const Garden = {
   // seeds: id, name, minutes, price (gold), harvest
   // feed crops (user: "carrot, potato ... wheat the simplest and fastest, for hens"): harvest goes to the barn as feed
   seeds: [
-    { id: 'wheat', name: 'Wheat', min: 1, price: 10, give: { feed: { wheat: 3 } }, gexp: 1, lv: 1, regrow: true },   // planted once, grows again by itself (user)
+    { id: 'wheat', name: 'Wheat', min: 1, price: 10, give: { feed: { wheat: 3 } }, gexp: 1, lv: 1 },   // every bed is chosen by hand again after a harvest (user 2026-12-10; regrow removed)
     { id: 'carrot', name: 'Carrot', min: 5, price: 30, give: { feed: { carrot: 3 } }, gexp: 2, lv: 1 },
     { id: 'potato', name: 'Potato', min: 15, price: 50, give: { feed: { potato: 3 } }, gexp: 3, lv: 2 },
     { id: 'corn', name: 'Corn', min: 90, price: 80, give: { feed: { corn: 3 } }, gexp: 5, lv: 3 },
@@ -197,7 +197,7 @@ const Garden = {
     // the garden pup out in the garden adds `perk('harvest')` on top
     const m = (typeof MustDo !== 'undefined' ? MustDo.timedMul('harvest', now) : 1) * (1 + Garden.perk(s, 'harvest'));
     if (m !== 1) { for (const k of ['gold', 'xp', 'stone', 'gem', 'essence']) if (out[k]) out[k] = Math.round(out[k] * m); for (const box of ['feed', 'crop']) if (out[box]) out[box] = Object.fromEntries(Object.entries(out[box]).map(([k, n]) => [k, Math.round(n * m)])); }
-    Garden.give(s, out); v.plots[bed] = sd.regrow ? { seed: sd.id, at: now + sd.min * 60e3, set: now } : null; v.harvests++; v.exp += sd.gexp; return { seed: sd, ...out };
+    Garden.give(s, out); v.plots[bed] = null; v.harvests++; v.exp += sd.gexp; return { seed: sd, ...out };
   },
   give(s, r) {
     s.gold += r.gold || 0;
@@ -327,9 +327,10 @@ function showGarden() {
     if (redo) showGarden();
   }, 1000);
 }
+const gdLast = {};   // the seed each bed grew last (this visit): "Plant again" at the top of the seed list
 function gardenSeeds(bed) {
   const L = Garden.level(S);
-  popup(`<div class="gd-pop"><h2>Choose a seed</h2><p>It grows while you are away. Harvest when it is ripe.</p><div class="gd-seeds">${Garden.seeds.map((sd, i) => { const ok = Garden.unlocked(S, i), cash = S.gold >= sd.price;
+  popup(`<div class="gd-pop"><h2>Choose a seed</h2><p>It grows while you are away. Harvest when it is ripe.</p>${(() => { const sd = gdLast[bed] && Garden.seed(gdLast[bed]), i = sd ? Garden.seeds.indexOf(sd) : -1; return sd && Garden.unlocked(S, i) && S.gold >= sd.price ? `<button class="gd-again-btn" onclick="gardenPlant(${bed},'${sd.id}')">${denPlain}<img src="${gdArt(sd.id)}" alt="">Plant ${sd.name} again · ${uiIcon('gold')}${fmt(sd.price)}</button>` : ''; })()}<div class="gd-seeds">${Garden.seeds.map((sd, i) => { const ok = Garden.unlocked(S, i), cash = S.gold >= sd.price;
     return `<button class="gd-seed ${ok ? '' : 'off'} ${sd.regrow ? 'regrow' : ''}" ${ok && cash ? `onclick="gardenPlant(${bed},'${sd.id}')"` : 'disabled'}>${denPlain}<img src="${gdArt(sd.id)}" alt=""><b>${sd.name}${sd.regrow ? ' <i class="gd-again">♻ plant once</i>' : ''}</b><small>${sd.min >= 60 ? sd.min / 60 + ' h' : sd.min + ' min'}${sd.regrow ? ', again and again' : ''} · ${gdGive(sd)}</small><em>${ok ? uiIcon('gold') + fmt(sd.price) : 'Garden Lv. ' + Garden.seedLv(i)}</em></button>`; }).join('')}</div><p class="gd-note">Garden Lv. ${L.lv}: harvests raise it and open new seeds.</p></div>`); $('#modal').classList.add('bw-pop');
 }
 function gdGive(sd) {
@@ -345,7 +346,7 @@ function gardenPlant(bed, id) { if (!Garden.plant(S, bed, id)) { toast('Not enou
 function gardenTap(bed) {
   const v = Garden.state(S), p = v.plots[bed]; if (!p) return gardenSeeds(bed);
   if (Garden.ripe(p)) {
-    const r = Garden.harvest(S, bed); if (!r) return; if (typeof trailTick === 'function') trailTick('harvest'); save(); wallet(); showGarden();
+    const r = Garden.harvest(S, bed); if (!r) return; gdLast[bed] = r.seed.id; if (typeof trailTick === 'function') trailTick('harvest'); save(); wallet(); showGarden();
     return;
   }
   const sd = Garden.seed(p.seed), canWater = !p.w && v.today.water < Garden.waterMax(S), cutPct = Math.round((Garden.waterCut + Garden.perk(S, 'water')) * 100);

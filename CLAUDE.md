@@ -619,7 +619,7 @@ Claim menu). Optional save field `S.garden {open, plots[6]{seed,at,set,w}, exp, 
   Piglets (user: "what about piglets?"): a fourth pen after the sheep, 6 piglets (16,000+ gold), eat corn (fourth
   feed crop, 90 min, Garden Lv. 3), bring a truffle basket every 8 h; the farm picture has four terraces now
   (`farm-bg`, the three-terrace one kept as `farm-bg-v1.webp`). Feed crops grow wheat 1 < carrot 5 < potato 15 < corn 90 min (user 2026-11-27); watering cuts at least 30 s.
-  Wheat is planted ONCE (user): `regrow: true`, a harvest replants it for free, so the bed yields 3 wheat every minute.
+  Wheat was planted once with `regrow` (outdated since 2026-12-10: every bed is chosen by hand after a harvest).
   Feed (user: "carrot, potato ... wheat the simplest and fastest, for hens"): feed crops at the top of the seed
   list (`Garden.feeds`; Wheat 5 min, Carrot 20 min, Potato 45 min, 3 portions each into the barn `S.garden.feed`).
   Hens eat wheat, cows carrots, sheep potatoes (`animals[].eat`). After a collect an animal is hungry (`at` 0) until
@@ -684,10 +684,10 @@ Growth stages per crop (same day, user: "a carrot is not a flower; wheat does no
 half-grown picture (`garden-sprout-<seed>`, `garden-young-<seed>`, image-model edits of the ripe plant: grass blades for wheat / corn,
 feathery tops for carrots ...), `gdStage`; the shared `sprout` / `young` pictures are no longer used.
 
-## Sky Garden, dig up wheat (2026-12-10)
-User: "beds 1 and 3 only ever plant wheat": wheat regrows after every harvest (`regrow`), so the bed could never take another seed. Tapping a
-growing regrow crop now shows "♻ grows again after every harvest" and a "Dig up · plant another seed" button (`Garden.dig`, `gardenDig`: the
-bed is emptied, no refund, the seed list opens at once). CSS "Sky Garden: dig up a regrowing crop".
+## Sky Garden, free choice after every harvest (2026-12-10)
+User: "beds 1 and 3 only ever plant wheat; it must be planted by choice". Wheat no longer regrows (`regrow` removed): every harvest empties the
+bed, a tap opens the seed list, and its top has a gold "Plant <last seed> again" button (`gdLast[bed]`, shown when that seed is open and
+affordable). The dig-up code (`Garden.dig`, `gardenDig`) stays but no seed regrows now. Notes above about wheat planted once are outdated.
 
 ## Sky Garden, bigger controls (2026-12-10)
 User: "the buttons are very small and hard to pick, and how do I feed the animals". The six garden tabs are equal cells (6 columns,

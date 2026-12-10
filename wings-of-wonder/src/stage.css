@@ -19216,3 +19216,9 @@ html body #stage .city-hud .city-id .city-np.np2 .np-n{font-size:clamp(11px,2.1c
 /* Sky Garden: dig up a regrowing crop (2026-12-10) */
 #modal .gd-pop button.gd-dig{display:block;width:100%;margin-top:8px;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid #c9b48a;background:linear-gradient(#fffaf0,#f1e6cf);color:#5a3d1c;font:700 15px/1.2 -apple-system,'Segoe UI',Arial,sans-serif;box-shadow:none;text-shadow:none}
 #modal .gd-pop button.gd-dig::before{content:none}
+
+/* Sky Garden: "Plant again" at the top of the seed list (2026-12-10) */
+#modal .gd-pop button.gd-again-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:6px 0 10px;min-height:48px;padding:6px 14px;border-radius:999px;border:1px solid #c9a24a;background:linear-gradient(#fff6d6,#f3dc9a);color:#4a3210;font:700 15px/1.2 -apple-system,'Segoe UI',Arial,sans-serif;box-shadow:none;text-shadow:none}
+#modal .gd-pop button.gd-again-btn::before{content:none}
+#modal .gd-pop button.gd-again-btn img{width:34px;height:34px;object-fit:contain}
+#modal .gd-pop button.gd-again-btn .ui-icon,#modal .gd-pop button.gd-again-btn i{width:18px;height:18px}
