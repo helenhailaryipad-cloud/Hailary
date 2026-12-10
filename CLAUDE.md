@@ -448,6 +448,12 @@ and the v301 Attributes sheet (`characterSheet`) are ivory with gold tabs (CSS "
 No duplicate on the Character page (2026-12-10, user: "two identical pieces of information"): "Sparring Point" in the stat grid repeated
 Achievements' "Sparring victories"; that cell shows Crit DMG now.
 
+## Home title and name, quieter (2026-12-10)
+User: "the name in such a plaque with wings, everyone knows it is Reina; just a pretty plain font; the title a bit smaller, it covers the hero".
+`homeNameplate()` no longer draws the winged `hud-nameplate` plaque: `.city-np.np2` is a bare column: the worn title's painted mark (`.np-mark`,
+clamp(92px, 17cqw, 150px)) or, without a mark, a small plum caps line (Overlord's Aura / the supreme title), then the name in italic Georgia ivory with a
+soft plum shadow. CSS "Title and name, quieter" at the end of `stage.css` (`.city-id` top 20.5%). The section below is outdated.
+
 ## Home nameplate (2026-12-10)
 User (title plate over a name pill): "I don't like it, think of something more interesting". `homeNameplate()` (app.js) draws ONE winged
 lilac-and-gold plaque `hud-nameplate` (image model, logo-v2 as style reference, `art-source/ui/nameplate.webp`, `build-nameplate.py`) with the
