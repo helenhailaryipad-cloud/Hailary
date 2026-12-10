@@ -207,22 +207,59 @@ function ladderGo() {
   if (typeof trailTick === 'function') trailTick('arena');
   save(); ladderBusy = true;
   const room = $('.ar2'); if (!room || !show) { ladderBusy = false; return ladderResult(res); }
-  const ov = document.createElement('div'); ov.className = 'ar-duel';
-  ov.innerHTML = `<div class="ar-side me"><img src="${reinaWorldLookPath()}" alt=""><b>${esc(S.name)}</b><i><em></em></i><small>⚔ ${fmt(power)}</small></div><div class="ar-vs">VS</div>
-    <div class="ar-side foe">${ladderFig(res.foe)}<b>${esc(res.foe.name)} <em>AI</em></b><i><em></em></i><small>⚔ ${fmt(res.foe.power)}</small></div>
-    <button class="ar-skip" onclick="ladderSkip()">${denPlain}Skip</button>`;
+  ladderBattle(room, res, power);
+}
+// The battle (2026-12-10, user: "Reina is squashed and it is somehow fast, think of something more interesting"): FIGHT! banner,
+// turns with a lunge, a glowing shot flying across, an impact burst, flinch and damage numbers; every 4th attack of a side is its
+// skill (name banner, three shots, white flash, CRIT); the loser falls (K.O.), then the result. About 10 s; Skip jumps to the result.
+const LADDER_TURN = 640, LADDER_SKILL = 1000;
+function ladderSkillName(src) { const m = { male: 'Sky Cleave', mage: 'Starfall', rogue: 'Phantom Rush', summ: 'Spirit Stampede', pal: 'Dawnbreaker' }; return m[String(src).split('-')[0]] || 'Tempest Strike'; }
+function ladderBattle(room, res, power) {
+  const mine = typeof heroPainted === 'function' && heroPainted() ? ladderSkillName(heroPainted().art) : 'Celestial Arrow', theirs = ladderSkillName(Ladder.fig(res.foe.fig).src);
+  const ov = document.createElement('div'); ov.className = 'ar-duel ar-duel2';
+  ov.innerHTML = `<div class="ar-side me"><span class="ar-plat"></span><img src="${reinaWorldLookPath()}" alt=""><div class="ar-hud"><b>${esc(S.name)}</b><i><em></em></i><small>⚔ ${fmt(power)}</small></div></div><div class="ar-vs">VS</div>
+    <div class="ar-side foe"><span class="ar-plat"></span>${ladderFig(res.foe)}<div class="ar-hud"><b>${esc(res.foe.name)} <em>AI</em></b><i><em></em></i><small>⚔ ${fmt(res.foe.power)}</small></div></div>
+    <div class="ar-banner">FIGHT!</div><button class="ar-skip" onclick="ladderSkip()">${denPlain}Skip</button>`;
   room.appendChild(ov);
-  const bars = ov.querySelectorAll('.ar-side i em'), sides = ov.querySelectorAll('.ar-side'), r = Ladder.rng(res.foe.i + res.pts);
-  let step = 0; const end = res.win ? [Math.round(15 + r() * 55), 0] : [0, Math.round(15 + r() * 55)];
-  const tick = () => {
+  const sides = [...ov.querySelectorAll('.ar-side')], bars = ov.querySelectorAll('.ar-hud i em'), r = Ladder.rng(res.foe.i * 31 + res.pts);
+  const winner = res.win ? 0 : 1, loser = 1 - winner;
+  let n = 11 + Math.floor(r() * 3); if ((n - 1) % 2 !== winner) n++;            // the last turn is the winner's
+  const turns = []; for (let t = 0; t < n; t++) turns.push(t % 2);
+  const split = (side, total) => { const idx = turns.map((a, t) => a === side ? t : -1).filter(t => t >= 0), w = idx.map((t, k) => (k % 4 === 3 ? 2.4 : .7 + r() * .6)); const sum = w.reduce((a, b) => a + b, 0); return Object.fromEntries(idx.map((t, k) => [t, w[k] / sum * total])); };
+  const dmg = { ...split(winner, 100), ...split(loser, 100 - Math.round(20 + r() * 50)) }, hp = [100, 100], pow = [power, res.foe.power];
+  const count = [0, 0], center = el => { const a = el.getBoundingClientRect(), b = ov.getBoundingClientRect(); return [a.left - b.left + a.width / 2, a.top - b.top + a.height * .42]; };
+  const fx = (cls, x, y, html = '', life = 900) => { const d = document.createElement('span'); d.className = cls; d.style.left = x + 'px'; d.style.top = y + 'px'; d.innerHTML = html; ov.appendChild(d); setTimeout(() => d.remove(), life); return d; };
+  const banner = (txt, cls = '') => { const b = ov.querySelector('.ar-banner'); b.textContent = txt; b.className = 'ar-banner ' + cls; void b.offsetWidth; b.classList.add('on'); };
+  const shot = (a, delay, big) => setTimeout(() => {
     if (!ov.isConnected) return;
-    step++; const side = step % 2, k = Math.min(1, step / 10);
-    bars[0].style.width = (100 - (100 - end[0]) * k) + '%'; bars[1].style.width = (100 - (100 - end[1]) * k) + '%';
-    const hit = sides[side ? 1 : 0]; hit.classList.remove('hit'); void hit.offsetWidth; hit.classList.add('hit');
-    const n = document.createElement('span'); n.className = 'ar-num'; n.textContent = '-' + fmt(Math.round((side ? res.foe.power : power) * (.08 + r() * .06))); hit.appendChild(n); setTimeout(() => n.remove(), 900);
-    ladderTimer = setTimeout(step < 11 ? tick : () => ladderFinish(res), step < 11 ? 280 : 650);
+    const [x0, y0] = center(sides[a].querySelector('img')), [x1, y1] = center(sides[1 - a].querySelector('img')), d = fx('ar-shot ' + (a ? 'foe' : 'me') + (big ? ' big' : ''), 0, 0, '', 600);
+    const ang = Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI;
+    d.animate([{ transform: `translate(${x0}px,${y0 - 14 + r() * 28}px) rotate(${ang}deg) scale(.5)`, opacity: .2 }, { transform: `translate(${x1}px,${y1 - 10 + r() * 20}px) rotate(${ang}deg) scale(1)`, opacity: 1 }], { duration: 300, easing: 'ease-in', fill: 'forwards' });
+  }, delay);
+  const turn = t => {
+    if (!ov.isConnected) return;
+    if (t >= n) return ladderKO();
+    const a = turns[t], b = 1 - a, k = count[a]++, skill = k % 4 === 3, img = sides[a].querySelector('img');
+    img.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${a ? -7 : 7}%) scale(1.04)` }, { transform: 'translateX(0)' }], { duration: 380, easing: 'ease-out' });
+    if (skill) { banner(a ? theirs + '!' : mine + '!', a ? 'foe' : 'me'); ov.classList.remove('flash'); void ov.offsetWidth; ov.classList.add('flash'); }
+    const shots = skill ? 3 : 1; for (let q = 0; q < shots; q++) shot(a, 120 + q * 110, skill);
+    setTimeout(() => {
+      if (!ov.isConnected) return;
+      hp[b] = Math.max(0, hp[b] - dmg[t]); bars[b].style.width = hp[b] + '%';
+      const tgt = sides[b], [x, y] = center(tgt.querySelector('img'));
+      tgt.classList.remove('hit'); void tgt.offsetWidth; tgt.classList.add('hit');
+      fx('ar-boom' + (skill ? ' big' : '') + (a ? ' foe' : ' me'), x, y, '', 700);
+      const val = Math.round(pow[a] * dmg[t] / 100 * (2.2 + r() * .4));
+      fx('ar-num2' + (skill ? ' crit' : ''), x + (r() - .5) * 60, y - 40, (skill ? '<small>CRIT</small>' : '') + '-' + fmt(val), 1100);
+    }, 120 + (shots - 1) * 110 + 300);
+    ladderTimer = setTimeout(() => turn(t + 1), skill ? LADDER_SKILL : LADDER_TURN);
   };
-  ladderPending = res; ladderTimer = setTimeout(tick, 450);
+  const ladderKO = () => {
+    if (!ov.isConnected) return;
+    sides[loser].classList.add('ko'); sides[winner].classList.add('win'); banner(res.win ? 'K.O.!' : 'Defeated', res.win ? 'me' : 'foe');
+    ladderTimer = setTimeout(() => ladderFinish(res), 1500);
+  };
+  banner('FIGHT!', 'go'); ladderPending = res; ladderTimer = setTimeout(() => turn(0), 900);
 }
 function ladderSkip() { clearTimeout(ladderTimer); if (ladderPending) ladderFinish(ladderPending); }
 function ladderFinish(res) { clearTimeout(ladderTimer); ladderPending = null; ladderBusy = false; $('.ar-duel')?.remove(); if (screen !== 'cityGameplay') return; cityGameplay(); ladderResult(res); }

@@ -19081,3 +19081,55 @@ html body #stage .gp-room .spirit-nav button:not([data-back]):has(img.gp-tab-ic)
 .wr-card img.ar-vsf.fig{object-position:50% 4%;transform:none}
 .wr-card .ar-vsx{font:900 italic 26px/1 Georgia,serif;color:#e8a020;text-shadow:0 2px 0 #fff,0 0 8px #ffcf6a}
 .wr-card .ar-exit{margin:6px 0 0;font:700 13px/1 Arial,sans-serif;color:#5a4a2a}.wr-card .ar-exit b{color:#2e9a3a}
+
+/* Sky Arena battle, second look (2026-12-10, user: "Reina is squashed, too fast, something more interesting"): figures keep their
+   proportions on glowing platforms, the arena shows through a light veil, shots fly across, bursts, skill banners, K.O. */
+.ar-duel.ar-duel2{background:linear-gradient(#eaf4ffcc,#fffaf0d9);padding:0 3% 26%;overflow:hidden}
+.ar-duel2 .ar-side{align-self:end}
+.ar-duel2 .ar-side img{height:auto;width:auto;max-width:100%;max-height:min(72cqw,50cqh);object-fit:contain;position:relative;z-index:1}
+.ar-duel2 .ar-plat{position:absolute;left:8%;right:8%;top:calc(min(72cqw,50cqh) - 7%);height:12%;border-radius:50%;background:radial-gradient(closest-side,#fff7d0,#ffd77a88 55%,transparent);z-index:0}
+.ar-duel2 .ar-side.foe .ar-plat{background:radial-gradient(closest-side,#ffe9f0,#e08ab088 55%,transparent)}
+.ar-duel2 .ar-side.hit>img{animation:ar-hit2 .32s}
+@keyframes ar-hit2{25%{transform:translateX(-7px);filter:brightness(2.2) saturate(.4)}55%{transform:translateX(6px);filter:brightness(1.4)}}
+.ar-duel2 .ar-side.ko>img{animation:ar-ko 1s ease-in forwards}
+@keyframes ar-ko{to{transform:translateY(8%) rotate(var(--ko,-12deg));filter:grayscale(1) brightness(1.1);opacity:.45}}
+.ar-duel2 .ar-side.foe.ko>img{--ko:12deg}
+.ar-duel2 .ar-side.win>img{filter:drop-shadow(0 0 6px #fff) drop-shadow(0 0 18px #ffd77a)}
+.ar-duel2.flash::after{content:'';position:absolute;inset:0;background:#fff;pointer-events:none;animation:ar-flash .45s ease-out forwards;z-index:5}
+@keyframes ar-flash{from{opacity:.85}to{opacity:0}}
+.ar-shot{position:absolute;left:0;top:0;width:44px;height:10px;margin:-5px 0 0 -22px;border-radius:99px;z-index:4;pointer-events:none;background:linear-gradient(90deg,transparent,#fff3b0 40%,#fff 80%,#ffe27a);box-shadow:0 0 10px #ffd04a,0 0 22px #ffb02a}
+.ar-shot.foe{width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:radial-gradient(circle,#fff 0 25%,#f3a6ff 45%,#a64ae0 70%,transparent 72%);box-shadow:0 0 14px #c86aff,0 0 28px #8a3ae0}
+.ar-shot.big{transform-origin:center}.ar-shot.me.big{width:64px;height:14px}.ar-shot.foe.big{width:42px;height:42px;margin:-21px 0 0 -21px}
+.ar-boom{position:absolute;width:0;height:0;z-index:4;pointer-events:none}
+.ar-boom::before,.ar-boom::after{content:'';position:absolute;left:-40px;top:-40px;width:80px;height:80px;border-radius:50%}
+.ar-boom::before{background:radial-gradient(circle,#fff 0 20%,#ffe27a 40%,#ffb02a00 70%);animation:ar-boom .45s ease-out forwards}
+.ar-boom::after{border:3px solid #ffd04a;animation:ar-ring .6s ease-out forwards}
+.ar-boom.foe::before{background:radial-gradient(circle,#fff 0 20%,#f3a6ff 40%,#a64ae000 70%)}.ar-boom.foe::after{border-color:#c86aff}
+.ar-boom.big::before,.ar-boom.big::after{left:-70px;top:-70px;width:140px;height:140px}
+@keyframes ar-boom{from{transform:scale(.3);opacity:1}to{transform:scale(1.4);opacity:0}}
+@keyframes ar-ring{from{transform:scale(.2);opacity:1}to{transform:scale(1.8);opacity:0}}
+.ar-num2{position:absolute;z-index:6;transform:translate(-50%,0);font:900 min(6.5cqw,4.2cqh)/1 Georgia,serif;color:#fff;-webkit-text-stroke:2px #c0392b;paint-order:stroke;white-space:nowrap;pointer-events:none;animation:ar-num2 1.1s ease-out forwards}
+.ar-num2.crit{font-size:min(9cqw,5.8cqh);color:#fff3a0;-webkit-text-stroke:2.5px #b8600a;text-shadow:0 0 12px #ffcf6a}
+.ar-num2 small{display:block;font-size:.45em;letter-spacing:.12em;text-align:center}
+@keyframes ar-num2{from{transform:translate(-50%,10px) scale(.5);opacity:0}18%{transform:translate(-50%,-6px) scale(1.2);opacity:1}to{transform:translate(-50%,-70px) scale(1);opacity:0}}
+.ar-banner{position:absolute;left:0;right:0;top:12%;z-index:7;text-align:center;font:900 min(10cqw,6.5cqh)/1 Georgia,serif;color:#fff;-webkit-text-stroke:3px #c0631a;paint-order:stroke;text-shadow:0 0 18px #ffd27a;opacity:0;pointer-events:none}
+.ar-banner.foe{-webkit-text-stroke-color:#8a3ae0;text-shadow:0 0 18px #e0a6ff}
+.ar-banner.on{animation:ar-banner 1.1s ease-out forwards}
+@keyframes ar-banner{from{transform:scale(1.8);opacity:0}15%{transform:scale(1);opacity:1}75%{opacity:1}to{transform:scale(.95);opacity:0}}
+.ar-duel2 .ar-banner.on:is(.me,.foe):not(.go){font-size:min(8cqw,5cqh)}
+/* Battle layout: both fighters the same height on their platforms, HUD cards (name, health, power) at the top. */
+.ar-duel.ar-duel2{display:block;padding:0}
+#stage .ar-duel2 .ar-side{position:absolute;top:0;bottom:0;width:50%;height:auto!important;max-height:none!important;min-height:0;margin:0!important;display:block;align-self:auto}
+.ar-duel2 .ar-side.me{left:0}.ar-duel2 .ar-side.foe{right:0}
+.ar-duel2 .ar-side img{position:absolute;left:50%;bottom:30%;translate:-50% 0;height:50%;width:auto;max-width:none;max-height:none}
+.ar-duel2 .ar-plat{left:12%;right:12%;top:auto;bottom:27%;height:7%}
+.ar-duel2 .ar-hud{position:absolute;top:3%;left:6%;right:6%;display:grid;justify-items:center;gap:4px;padding:8px 10px;border-radius:14px;background:#fffdf6e6;border:1.5px solid #e6cf92;box-shadow:0 2px 6px #5a4a2a22;z-index:6}
+.ar-duel2 .ar-hud b{font:900 min(3.8cqw,2.4cqh)/1.1 Arial,sans-serif;color:#2a3a5a}
+.ar-duel2 .ar-hud>i{display:block;width:100%;height:12px;border-radius:99px;background:#e3e8f0;border:2px solid #fff;box-shadow:0 1px 3px #0002;overflow:hidden}
+.ar-duel2 .ar-hud>i em{display:block;width:100%;height:100%;padding:0;border-radius:0;background:linear-gradient(#8de08a,#3aa04a);transition:width .3s}
+.ar-duel2 .ar-side.foe .ar-hud>i em{background:linear-gradient(#ff9a7a,#e0443a)}
+.ar-duel2 .ar-hud small{font:800 min(3cqw,1.9cqh)/1 Arial,sans-serif;color:#c0631a}
+.ar-duel2 .ar-vs{position:absolute;left:50%;top:44%;translate:-50% -50%;z-index:3}
+.ar-duel2 .ar-banner{top:20%}
+#stage #main .ar-duel2 .ar-skip{bottom:20%;z-index:8}
+.ar-duel.ar-duel2{background:linear-gradient(#eaf4ffb8 0%,#f6f8ffd0 45%,#fffaf0f5 66%,#fffaf0 78%)}
