@@ -486,6 +486,7 @@ function craftInfo(){
 function craftDot(rank,tier,group){const r=WonderGear,rc=r.craftRecipe(rank,tier);if(!rc)return false;return r.craftInputs(S,group,tier,rank).length>=rc.need}
 function craftDotAny(rank){const r=WonderGear,open=Math.min(r.maxTier,r.unlockedTier(S));for(const g of r.gearGroups)for(let t=1;t<=open;t++)if(craftDot(rank,t,g))return true;return false}
 const craftDotI='<i class="loom-dot" aria-hidden="true">!</i>';
+let craftAsideTop=0;
 function cityCraft(){
  if(typeof tierUpShown==='function'&&tierUpShown())return tierUpView();
  const r=eqRules(),eq=r.state(S);
@@ -494,7 +495,8 @@ function cityCraft(){
  const slots=r.slots.filter(s=>r.gearGroup(s.id+'-t1')===craftGroup);
  if(!slots.some(s=>s.id===craftSlot))craftSlot=slots[0].id;
  const open=Math.min(r.maxTier,r.unlockedTier(S)),mine=eq.items.filter(e=>!e.stored&&!e.starter&&r.gearGroup(e.template)===craftGroup&&[craftRank-1,craftRank].includes(r.gearRank(e)));
- const tiers=[...new Set([open,...mine.map(e=>r.catalog[e.template].tier)])].sort((a,b)=>b-a);
+ // Every tier up to her open one (or the highest piece she has) can be chosen at any time, highest first (user 2026-12-10).
+ const top=Math.max(open,...mine.map(e=>r.catalog[e.template].tier)),tiers=Array.from({length:top},(_,i)=>top-i);
  if(!tiers.includes(craftTier))craftTier=[...new Set(mine.filter(e=>r.gearRank(e)===craftRank-1).map(e=>r.catalog[e.template].tier))].sort((a,b)=>b-a)[0]??open;
  const recipe=r.craftRecipe(craftRank,craftTier);
  const pool=craftPool();craftInputs=craftInputs.filter(id=>pool.some(e=>e.uid===id));
@@ -516,6 +518,7 @@ function cityCraft(){
  <div class="loom-buttons">${craftRank===r.gearCraftFrom?`<button onclick="craftBatch()" ${pool.length>=recipe.need?'':'disabled'}>${denPlain}Batch</button>`:''}<button onclick="craftAdd()" ${pool.length&&count<recipe.need?'':'disabled'}>${denPlain}Add</button><button onclick="craftCommit()" ${ready?'':'disabled'}>${denPlain}Synthesize</button></div>
  <div class="loom-slots">${slots.map(s=>`<button class="loom-slot" aria-label="${r.catalog[s.id+'-t'+craftTier].name}" aria-pressed="${s.id===craftSlot}" onclick="craftSelect('${s.id}')">${denPlain}${face(r.catalog[s.id+'-t'+craftTier],rank)}<em class="${pool.length>=least?'':'low'}">${pool.length}</em></button>`).join('')}</div>
  </div></div><div class="satchel-tabs loom-kinds">${r.gearGroups.map(g=>`<button aria-pressed="${g===craftGroup}" onclick="craftFilter(craftRank,null,'${g}')">${denPlain}${g}</button>`).join('')}</div>${satchelNav('Gear Crafting')}</section>`;
+ {const as=document.querySelector?.('#main .loom-body aside');if(as){as.scrollTop=craftAsideTop;const b=as.querySelector?.('.loom-tier[aria-pressed="true"]');if(b&&as.getBoundingClientRect){const r1=as.getBoundingClientRect(),r2=b.getBoundingClientRect();if(r2.top<r1.top||r2.bottom>r1.bottom)as.scrollTop+=r2.top-r1.top-(r1.height-r2.height)/2}as.onscroll=()=>{craftAsideTop=as.scrollTop}}}
 }
 // ---- Summon room: Basic and Advanced wells, the Mark Shop and the Summon Festival (rules: WonderGear.summon*) --------
 let summonPage='Basic',summonSkip=false,markFilter='All';

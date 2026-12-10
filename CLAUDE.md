@@ -1888,6 +1888,9 @@ unchanged), Warehouse (`cityVault`), Devour (`cityDevour`). Rules in `gear-data.
     Bosses keep the 50-level bands (user photo of the reference's T3 World Boss: Try-out + 1F-4F at Lv. 100 / 110 / 120 / 130):
     `bossLevel(t)` = (t-1) x 50, `bossTier(save)` in gear-data.js; Guardian Hunt guardians of a tier stand at +0 / 0 / 10 / 20 / 30,
     gear halls' four bosses at +0 / 10 / 20 / 30 (`gearStep`).
+  - Any tier at any time (2026-12-10, user photos of the reference's list T3 ... T19 Gear: "very important to craft any T at any moment"):
+    under the chosen quality the list shows EVERY tier from her open tier (or her highest piece) down to T1, highest first; the column
+    scrolls and keeps its place (`craftAsideTop`), the chosen tier is scrolled into view.
   - Item card of the result (user photos 2026-11-27): tapping a slot tile (or the piece in the orbit) selects it and
     opens `craftPreview(slot)`, a light card (`#modal.gc-pop`, head in the quality colour): Gear Power, Gear Level,
     Base Stats (base + quality bonus), Perfect Stat, three empty gem sockets, the power of the input quality, footer

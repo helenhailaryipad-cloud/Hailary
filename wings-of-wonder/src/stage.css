@@ -19265,3 +19265,6 @@ html body[data-screen=cityCraft] #stage #main .loom-info div b{color:#2e7a2e}
 html body[data-screen=cityCraft] #stage #main .loom .loom-work:not(.tu-work) button.loom-orbit{width:min(62%,23cqh)}
 html body[data-screen=cityCraft] #stage #main .loom .loom-work:not(.tu-work){gap:min(1cqh,1.6cqw)}
 @media (min-aspect-ratio:4/5){html body[data-screen=cityCraft] #stage #main .loom .loom-work:not(.tu-work) button.loom-orbit{width:min(62%,17cqh)}}
+/* Gear Crafting: every tier listed (2026-12-10), the column scrolls instead of squeezing the buttons */
+html body[data-screen=cityCraft] #stage #main .loom .loom-body aside>*{flex-shrink:0}
+html body[data-screen=cityCraft] #stage #main .loom .loom-body aside .loom-tier{min-height:min(5.4cqw,4.2cqh);display:flex;align-items:center;justify-content:center;padding-top:0;padding-bottom:0}
