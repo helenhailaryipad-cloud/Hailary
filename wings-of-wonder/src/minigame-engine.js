@@ -54,7 +54,7 @@ const TDW=600,TDH=900,TD_LOOP=[[63,150],[63,844],[536,844],[536,140]],TD_WAVES=2
 const TD_COLS=5,TD_ROWS=8,TD_PITCH=70,TD_TILE=66,TD_GRID_CY=476,TD_HAND=3,TD_REFRESH=15,TD_START_COINS=15;
 // The field: a TD_ROWS x TD_COLS grid, a 3 x 3 block open at the start (rows TD_START_R.., cols TD_START_C..); more cells come
 // as cell cards ("plots"), free (the card was already paid by Refresh; user 2026-12-10), placed by hand next to the open field. Heroes stand only on open cells.
-const TD_START_R=3,TD_START_C=1,TD_PLOT_CHANCE=.3,TD_PLOT_FROM=3;
+const TD_START_R=3,TD_START_C=1,TD_PLOT_CHANCE=.12,TD_PLOT_FROM=3;
 const TD_PLOTS=[{cells:[[0,0]],price:20,w:3},{cells:[[0,0],[0,1]],price:36,w:2},{cells:[[0,0],[1,0]],price:36,w:2},
  {cells:[[0,0],[0,1],[1,1]],price:50,w:1},{cells:[[0,0],[0,1],[1,0]],price:50,w:1},{cells:[[0,0],[1,0],[1,1]],price:50,w:1},{cells:[[0,1],[1,0],[1,1]],price:50,w:1}];
 function tdOpenStart(){const o=Array(TD_ROWS*TD_COLS).fill(false);for(let r=0;r<3;r++)for(let c=0;c<3;c++)o[(TD_START_R+r)*TD_COLS+TD_START_C+c]=true;return o;}
@@ -114,7 +114,7 @@ function defensePerkRefresh(g,free){if(!g.perk||(!free&&g.energy<defensePerkRefr
 function defensePickPerk(g,i){if(!g||!g.perk||!g.perk[i])return false;const id=g.perk[i];g.perks[id]=tdPerk(g,id)+1;if(id==='ward'){g.hpMax+=2;g.hp+=2;}g.perk=null;g.perkSel=-1;g.banner=null;defenseNextPerk(g);return true;}
 function defenseConfirmPerk(g){return !!g&&!!g.perk&&g.perkSel>=0&&defensePickPerk(g,g.perkSel);}
 // Hero cards between waves.
-function tdCardRoll(g){if((g.wave||0)>=TD_PLOT_FROM-1&&Math.random()<TD_PLOT_CHANCE){const open=TD_PLOTS.map((p,k)=>k).filter(k=>tdPlotAny(g,k));if(open.length){let r=Math.random()*open.reduce((t,k)=>t+TD_PLOTS[k].w,0);for(const k of open){r-=TD_PLOTS[k].w;if(r<0)return {plot:k};}return {plot:open[0]};}}
+function tdCardRoll(g){if((g.wave||0)>=TD_PLOT_FROM-1&&!(g.hand||[]).some(tdIsPlot)&&!tdIsPlot(g.save)&&Math.random()<TD_PLOT_CHANCE){const open=TD_PLOTS.map((p,k)=>k).filter(k=>tdPlotAny(g,k));if(open.length){let r=Math.random()*open.reduce((t,k)=>t+TD_PLOTS[k].w,0);for(const k of open){r-=TD_PLOTS[k].w;if(r<0)return {plot:k};}return {plot:open[0]};}}
  return {type:Math.floor(Math.random()*TOWERS.length),level:g.wave>=4&&Math.random()<.15?2:1};}
 function tdIsPlot(card){return !!card&&card.plot!=null;}
 // Fill the hand up to TD_HAND cards (the Save slot is kept).
