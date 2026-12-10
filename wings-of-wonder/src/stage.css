@@ -19252,3 +19252,16 @@ html body[data-screen=cityCraft] #stage #main .loom button.loom-orbit .loom-face
 html body[data-screen=cityCraft] #stage #main .loom .loom-rate{font-size:min(4.6cqw,3.1cqh)}
 html body[data-screen=cityCraft] #stage #main .loom .loom-row>*{width:min(15.5%,11cqh)}
 html body[data-screen=cityCraft] #stage #main .loom .loom-row:has(>:nth-child(6))>*{width:min(15%,11cqh)}
+/* Gear Crafting, info on top, craft right under it (2026-12-10, user: "the lower part sits too low, too little info at the top") */
+html body[data-screen=cityCraft] #stage #main .loom .loom-work:not(.tu-work){justify-content:flex-start;gap:min(1.3cqh,2cqw)}
+html body[data-screen=cityCraft] #stage #main .loom .loom-work:not(.tu-work) .loom-slots{margin-top:auto}
+html body[data-screen=cityCraft] #stage #main .loom-info{display:flex;flex-direction:column;align-items:center;gap:.4cqh;text-align:center;font:600 min(2.6cqw,1.8cqh)/1.25 Arial,sans-serif;color:#4a4030}
+html body[data-screen=cityCraft] #stage #main .loom-info strong{font:800 min(3.6cqw,2.5cqh)/1.15 Georgia,serif;color:#7a4a10}
+html body[data-screen=cityCraft] #stage #main .loom-info em{font-style:normal;color:var(--q,#a33)}
+html body[data-screen=cityCraft] #stage #main .loom-info em b{color:#3a3020}
+html body[data-screen=cityCraft] #stage #main .loom-info div{display:flex;flex-wrap:wrap;justify-content:center;gap:.5cqh 1.4cqw}
+html body[data-screen=cityCraft] #stage #main .loom-info div span{padding:.25cqh 1.4cqw;border-radius:99px;background:#fffaf0;border:1px solid #e6cf9a}
+html body[data-screen=cityCraft] #stage #main .loom-info div b{color:#2e7a2e}
+html body[data-screen=cityCraft] #stage #main .loom .loom-work:not(.tu-work) button.loom-orbit{width:min(62%,23cqh)}
+html body[data-screen=cityCraft] #stage #main .loom .loom-work:not(.tu-work){gap:min(1cqh,1.6cqw)}
+@media (min-aspect-ratio:4/5){html body[data-screen=cityCraft] #stage #main .loom .loom-work:not(.tu-work) button.loom-orbit{width:min(62%,17cqh)}}
