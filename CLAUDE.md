@@ -1898,6 +1898,8 @@ unchanged), Warehouse (`cityVault`), Devour (`cityDevour`). Rules in `gear-data.
   - Star column fits the tile (same day, user: "the bottom star is cut off everywhere": five stars ran past the tile in Gear Crafting,
     the craft card and Tier-up): `starPips(n)` (gear-ui.js) = `small.pips` box 80% of the tile high holding an SVG of n star paths in a
     five-star viewBox (a container-query version still overflowed on the iPad).
+  - Material cards small (same day, user: "info about crystals and materials should be small pop-ups, ours fill the screen"): `materialInfo(id)`
+    opens the bag's small light card (`bagCard`) with an Acquisition row of Go buttons (`MAT_GET`), not the old full-screen modal.
   - Any tier at any time (2026-12-10, user photos of the reference's list T3 ... T19 Gear: "very important to craft any T at any moment"):
     under the chosen quality the list shows EVERY tier T1 ... `maxTier` whatever her level (user: "why are they not in the list"), highest first; the column
     scrolls and keeps its place (`craftAsideTop`), the chosen tier is scrolled into view.
