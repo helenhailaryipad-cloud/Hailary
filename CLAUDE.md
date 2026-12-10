@@ -2617,7 +2617,8 @@ Notes above about Archer / Frost Mage / Sun Knight, pets as units, three-merge a
 - Cell cards are FREE (2026-12-10, user crossed out the "20" on a cell card: "no special payment for empty cells, they are
   already bought"): the card was paid by Refresh, so placing it costs nothing (`tdPlotPrice` / `TD_PLOT_GROW` are gone, the card
   No cell cards in the first two waves (2026-12-10, user): `tdCardRoll` deals them only once `g.wave` >= `TD_PLOT_FROM` - 1
-  (hands for wave 3 on), then at random (`TD_PLOT_CHANCE` .3).
+  (hands for wave 3 on), then at random: `TD_PLOT_CHANCE` .12 and at most one cell card in the hand + Save (user, same day: "by wave 5
+  the whole field is almost open"; it was .3).
   Green zone under the picture (2026-12-10, user): while dragging, the drop cell is taken under the dragged card's / figure's centre
   (not the finger, the picture floats above it) and the shape is centred there (`tdCellFor`; a hero under the point still wins for merge / swap).
   Skill choice visible (2026-12-10, user: "the skill is not chosen"): the chosen card's gold ring was overridden, so a tap showed nothing;
