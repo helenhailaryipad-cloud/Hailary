@@ -1675,13 +1675,13 @@ function tdHandDrag(){if(window._tdHandDrag)return;window._tdHandDrag=true;let d
   e.preventDefault();d.ghost.style.transform=`translate(${e.clientX-d.ghost.offsetWidth/2}px,${e.clientY-d.ghost.offsetHeight-18}px) scale(1.15)`;g.cardDrag={i:d.i,cell:field(e)};},{passive:false});
  const up=e=>{if(!d||e.pointerId!==d.id)return;const g=game,was=d;if(!was.moved){d=null;return;}g.noTapUntil=performance.now()+400;const cell=e.type==='pointerup'?field(e):null;
   const save=e.type==='pointerup'&&document.elementFromPoint(e.clientX,e.clientY)?.closest?.('.td-hsave');end();if(!g||g.ended||g.perk)return;
-  if(cell){g.sel=was.i;const r=defensePlace(g,cell[0],cell[1]);if(r==='coins')toast('Need '+tdPlotPrice(g,tdSelCard(g).plot)+' coins for these cells');else if(!r){toast(tdIsPlot(tdSelCard(g))?'New cells go on empty places next to the field':'No room for this shape here');g.sel=-1;}}
+  if(cell){g.sel=was.i;const r=defensePlace(g,cell[0],cell[1]);if(!r){toast(tdIsPlot(tdSelCard(g))?'New cells go on empty places next to the field':'No room for this shape here');g.sel=-1;}}
   else if(save&&was.i<TD_HAND){g.sel=was.i;defenseSelect(g,TD_HAND);}
   updateDefenseHUD();};
  document.addEventListener('pointerup',up,true);document.addEventListener('pointercancel',up,true);}
 function tdPointer(canvas){const pt=e=>{const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*TDW/r.width,y:(e.clientY-r.top)*TDH/r.height};};
  canvas.addEventListener('pointerdown',e=>{const g=game;if(g?.kind!=='defense'||g.ended||gamePaused||g.perk)return;const p=pt(e),cell=tdCellAt(g,p.x,p.y);
-  if(tdSelCard(g)){if(!cell)return;const r=defensePlace(g,cell[0],cell[1]);if(r==='coins')toast('Need '+tdPlotPrice(g,tdSelCard(g).plot)+' coins for these cells');else if(!r)toast(tdIsPlot(tdSelCard(g))?'New cells go on empty places next to the field':'No room for this shape here');updateDefenseHUD();return;}
+  if(tdSelCard(g)){if(!cell)return;const r=defensePlace(g,cell[0],cell[1]);if(!r)toast(tdIsPlot(tdSelCard(g))?'New cells go on empty places next to the field':'No room for this shape here');updateDefenseHUD();return;}
   const t=cell&&tdHeroAt(g,cell[0],cell[1]);if(!t){g.selected=-1;return;}g.drag={t,x:p.x,y:p.y,sx:p.x,sy:p.y,moved:false,cell};try{canvas.setPointerCapture(e.pointerId)}catch{}});
  canvas.addEventListener('pointermove',e=>{const g=game,d=g?.drag;if(!d)return;const p=pt(e);d.x=p.x;d.y=p.y;d.cell=tdCellAt(g,p.x,p.y);if(Math.hypot(p.x-d.sx,p.y-d.sy)>10)d.moved=true;});
  const up=e=>{const g=game,d=g?.drag;if(!d)return;g.drag=null;if(!d.moved){g.selected=g.towers.indexOf(d.t);toast(TOWERS[d.t.type].name+' · Lv.'+d.t.level+' · '+TOWER_ROLES[d.t.type]);updateDefenseControls();return;}

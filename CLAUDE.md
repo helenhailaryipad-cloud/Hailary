@@ -2614,6 +2614,9 @@ Notes above about Archer / Frost Mage / Sun Knight, pets as units, three-merge a
   enclosed grey pockets), splits bits by cell, aligns loop frames, writes `td2-<sheet>.webp` and `TD2_META` (cell w/h, foot x/y,
   figure height) into minigame-engine.js; `td2Cell` draws a frame (reads the atlas proportionally). Attack frames `TD_ANIM` .11 s
   (frame 2 releases), death frames `TD_DIE` .1 s. Chat preview: `td2-*` in `STORE`. Balance bot: about 2-3 of 8 naive bots win.
+- Cell cards are FREE (2026-12-10, user crossed out the "20" on a cell card: "no special payment for empty cells, they are
+  already bought"): the card was paid by Refresh, so placing it costs nothing (`tdPlotPrice` / `TD_PLOT_GROW` are gone, the card
+  shows only its shape); foe health growth raised to x1.21 a wave to keep the balance bot between 1 and 7 wins of 8.
 - Action row, one look (2026-12-09, user circled Refresh / Activate / hint: "the buttons differ, not crisp"): two equal pills in a
   two-column grid (CSS "Castle Defense action row, one look"), system font, no text shadow / stroke; Refresh lilac with its coin price
   inside (`.td-cost`, red when short), Activate / Confirm soft gold, disabled plain grey; the "0/15" label and the idle hint line are gone;

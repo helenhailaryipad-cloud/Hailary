@@ -448,8 +448,8 @@ openScreen('defense');{const d=game,R=TD_START_R,C=TD_START_C;if(d.hand.length!=
  if(defenseMoveHero(d,d.towers[3],R-1,C+1))throw Error('Heroes stand only on open cells');
  d.hand=[{type:2,level:1},{type:5,level:1}];d.sel=1;if(!defenseSelect(d,TD_HAND)||d.save?.type!==5||d.hand.length!==1)throw Error('Save keeps a card');
  d.energy=14;if(defenseRefresh(d))throw Error('Refresh needs coins');d.energy=40;if(!defenseRefresh(d)||d.energy!==25||d.hand.length!==3||d.save?.type!==5)throw Error('Refresh deals a hand and keeps Save');
- d.hand=[{plot:0},{plot:3}];d.sel=0;d.energy=5;if(defensePlace(d,R-1,C)!=='coins'||tdOpen(d,R-1,C))throw Error('Cells cost coins');d.energy=200;
- if(defensePlace(d,0,0)||defensePlace(d,R,C))throw Error('New cells only on empty places next to the field');if(defensePlace(d,R-1,C)!=='plot'||!tdOpen(d,R-1,C)||d.energy!==200-20||d.hand.length!==1)throw Error('A cell card opens a cell');
+ d.hand=[{plot:0},{plot:3}];d.sel=0;d.energy=5;
+ if(defensePlace(d,0,0)||defensePlace(d,R,C))throw Error('New cells only on empty places next to the field');if(defensePlace(d,R-1,C)!=='plot'||!tdOpen(d,R-1,C)||d.energy!==5||d.hand.length!==1)throw Error('A cell card opens a cell for free');
  d.sel=0;if(defensePlace(d,R+3,C)!=='plot'||!tdOpen(d,R+3,C)||!tdOpen(d,R+3,C+1)||!tdOpen(d,R+4,C+1)||tdOpen(d,R+4,C))throw Error('An L of three cells opens where it touches the field');
  if(!tdFits(d,0,R+3,C))throw Error('Heroes may stand on new cells');for(let k=0;k<200;k++){const c=tdCardRoll(d);if(tdIsPlot(c)&&!tdPlotAny(d,c.plot))throw Error('Only cell cards that can still be placed');}
  d.active=false;const w=d.wave;d.towers=[];nextWave();if(d.wave!==w||d.active)throw Error('Activate needs a hero');

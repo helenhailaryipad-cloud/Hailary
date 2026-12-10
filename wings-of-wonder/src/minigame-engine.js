@@ -49,16 +49,13 @@ const TDW=600,TDH=900,TD_LOOP=[[63,150],[63,844],[536,844],[536,140]],TD_WAVES=2
 // [w, h]: 1 cell, 2 across, 2 or 3 tall), shown as small yellow squares on its card. A card is placed by tapping it and then
 // a cell; a hero on the field can be dragged to a free place; a card or a hero dropped on an equal hero (same kind and level)
 // makes it one level higher. Hand: TD_HAND cards + one Save slot; Refresh deals a new hand for TD_REFRESH coins; a cleared
-// wave refills the hand for free. The wave starts only with Activate. The field grows by cell cards (TD_PLOTS) bought with coins.
+// wave refills the hand for free. The wave starts only with Activate. The field grows by cell cards (TD_PLOTS), free to place.
 const TD_COLS=5,TD_ROWS=8,TD_PITCH=70,TD_TILE=66,TD_GRID_CY=476,TD_HAND=3,TD_REFRESH=15,TD_START_COINS=15;
 // The field: a TD_ROWS x TD_COLS grid, a 3 x 3 block open at the start (rows TD_START_R.., cols TD_START_C..); more cells come
-// as cell cards ("plots") that cost coins and are placed by hand next to the open field. Heroes stand only on open cells.
+// as cell cards ("plots"), free (the card was already paid by Refresh; user 2026-12-10), placed by hand next to the open field. Heroes stand only on open cells.
 const TD_START_R=3,TD_START_C=1,TD_PLOT_CHANCE=.3;
 const TD_PLOTS=[{cells:[[0,0]],price:20,w:3},{cells:[[0,0],[0,1]],price:36,w:2},{cells:[[0,0],[1,0]],price:36,w:2},
  {cells:[[0,0],[0,1],[1,1]],price:50,w:1},{cells:[[0,0],[0,1],[1,0]],price:50,w:1},{cells:[[0,0],[1,0],[1,1]],price:50,w:1},{cells:[[0,1],[1,0],[1,1]],price:50,w:1}];
-// Each cell opened makes the next cards dearer (TD_PLOT_GROW per open cell past the first nine).
-const TD_PLOT_GROW=1.2;
-function tdPlotPrice(g,k){return Math.round(TD_PLOTS[k].price*Math.pow(TD_PLOT_GROW,Math.max(0,(g.open||[]).filter(Boolean).length-9)));}
 function tdOpenStart(){const o=Array(TD_ROWS*TD_COLS).fill(false);for(let r=0;r<3;r++)for(let c=0;c<3;c++)o[(TD_START_R+r)*TD_COLS+TD_START_C+c]=true;return o;}
 function tdIn(r,c){return r>=0&&c>=0&&r<TD_ROWS&&c<TD_COLS;}
 function tdOpen(g,r,c){return tdIn(r,c)&&!!g.open?.[r*TD_COLS+c];}
@@ -103,7 +100,7 @@ const TD_PERKS=[
  {id:'ward',rar:'c',name:'Gate Ward',icon:'shield',max:3,text:'Gate +2 health now'}];
 function tdPerk(g,id){return (g&&g.perks&&g.perks[id])||0;}
 function defenseXpNeed(l){return 22+10*l;}
-function defenseFoeHp(w){return Math.round((38+w*20)*Math.pow(1.19,w));}
+function defenseFoeHp(w){return Math.round((38+w*20)*Math.pow(1.21,w));}
 function defenseFoeCount(w){return 6+Math.floor(w*1.4);}
 function defenseCrit(g){return {chance:.05+.08*tdPerk(g,'crit'),mult:1.5+.2*tdPerk(g,'critdmg')};}
 function defenseGainXp(g,n){g.xp+=n*(1+.2*tdPerk(g,'xp'));while(g.xp>=defenseXpNeed(g.lvl)){g.xp-=defenseXpNeed(g.lvl);g.lvl++;g.perkDue=(g.perkDue||0)+1;}defenseNextPerk(g);}
@@ -130,7 +127,7 @@ function defenseSelect(g,i){if(!g||g.ended)return false;if(i===TD_HAND&&g.sel>=0
 function defenseLevelUp(g,t){t.level++;tdSeat(g,t);defenseUpgraded(g,t);}
 // Put the chosen card on the field at cell (r, c): onto an equal hero = one level higher, else its shape covering that cell.
 function defensePlace(g,r,c){const card=tdSelCard(g);if(!card||g.ended)return false;
- if(tdIsPlot(card)){const at=tdPlotAnchor(g,card.plot,r,c);if(!at)return false;const P=TD_PLOTS[card.plot],cost=tdPlotPrice(g,card.plot);if(g.energy<cost)return 'coins';g.energy-=cost;
+ if(tdIsPlot(card)){const at=tdPlotAnchor(g,card.plot,r,c);if(!at)return false;const P=TD_PLOTS[card.plot];
   for(const [dr,dc] of P.cells){const y=at[0]+dr,x=at[1]+dc;g.open[y*TD_COLS+x]=true;const q=tdCellXY(g,y,x);tdFx(g,'spark',q.x,q.y,90,.5,{grow:1.3});}tdUseCard(g);g.plotAt=g.clock;return 'plot';}
  const on=tdHeroAt(g,r,c);
  if(on&&on.type===card.type&&on.level===card.level&&on.level<TD_STAR.length){tdUseCard(g);defenseLevelUp(g,on);return 'merge';}
@@ -143,7 +140,7 @@ function defenseMoveHero(g,t,r,c){if(!t||g.ended)return false;const on=tdHeroAt(
 // stay above `keep`).
 function defenseAutoPlace(g,keep=0){let n=0;for(let guard=0;guard<30;guard++){let ok=false;
  for(let i=0;i<g.hand.length&&!ok;i++){const card=g.hand[i];g.sel=i;
-  if(tdIsPlot(card)){const P=TD_PLOTS[card.plot],at=g.energy-tdPlotPrice(g,card.plot)>=keep&&tdPlotAny(g,card.plot);if(at)ok=defensePlace(g,at[0]+P.cells[0][0],at[1]+P.cells[0][1])==='plot';continue;}
+  if(tdIsPlot(card)){const P=TD_PLOTS[card.plot],at=tdPlotAny(g,card.plot);if(at)ok=defensePlace(g,at[0]+P.cells[0][0],at[1]+P.cells[0][1])==='plot';continue;}
   const twin=g.towers.find(t=>t.type===card.type&&t.level===card.level&&t.level<TD_STAR.length);
   if(twin)ok=defensePlace(g,twin.row,twin.col);else for(let r=0;r<TD_ROWS&&!ok;r++)for(let c=0;c<TD_COLS&&!ok;c++)ok=tdFits(g,card.type,r,c)&&defensePlace(g,r,c);}
  if(!ok)break;n++;}g.sel=-1;return n;}
@@ -263,7 +260,7 @@ function drawDefenseCells(c,g){c.save();const T=TD_TILE,card=tdDragCard(g)||tdSe
   c.strokeStyle=hero&&!used?'rgba(255,255,220,.8)':'rgba(255,255,255,.24)';c.lineWidth=hero&&!used?1.6:1;c.stroke();}
  for(const t of g.towers){if(g.drag?.moved&&g.drag.t===t)continue;const b=t.box;if(!b)continue;c.fillStyle=TOWERS[t.type].color+'2e';tdRound(c,b.x0+2,b.y0+2,b.x1-b.x0-4,b.y1-b.y0-4,8);c.fill();c.strokeStyle=TOWERS[t.type].color+'66';c.lineWidth=1.4;c.stroke();}
  const cd=g.cardDrag,dc=tdDragCard(g);if(cd&&dc&&cd.cell){const [r0,c0]=cd.cell;let boxes=[],ok=false;
-  if(tdIsPlot(dc)){const at=tdPlotAnchor(g,dc.plot,r0,c0);ok=!!at&&g.energy>=tdPlotPrice(g,dc.plot);const a=at||[r0,c0];boxes=(at?TD_PLOTS[dc.plot].cells:[[0,0]]).map(([dr,dcc])=>{const q=tdCellXY(g,a[0]+dr,a[1]+dcc);return {x0:q.x-T/2,y0:q.y-T/2,x1:q.x+T/2,y1:q.y+T/2};});}
+  if(tdIsPlot(dc)){const at=tdPlotAnchor(g,dc.plot,r0,c0);ok=!!at;const a=at||[r0,c0];boxes=(at?TD_PLOTS[dc.plot].cells:[[0,0]]).map(([dr,dcc])=>{const q=tdCellXY(g,a[0]+dr,a[1]+dcc);return {x0:q.x-T/2,y0:q.y-T/2,x1:q.x+T/2,y1:q.y+T/2};});}
   else{const on=tdHeroAt(g,r0,c0),merge=on&&on.type===dc.type&&on.level===dc.level&&on.level<TD_STAR.length,at=merge?[on.row,on.col]:tdAnchor(g,dc.type,r0,c0);ok=!!at;boxes=[at?tdBox(g,merge?on.type:dc.type,at[0],at[1]):tdBox(g,dc.type,r0,c0)];}
   for(const b of boxes){c.fillStyle=ok?'rgba(140,255,120,.42)':'rgba(255,90,80,.32)';tdRound(c,b.x0,b.y0,b.x1-b.x0,b.y1-b.y0,8);c.fill();c.strokeStyle=ok?'#eaffd8':'#ffd0c8';c.lineWidth=2;c.stroke();}}
  const d=g.drag;if(d?.moved&&d.cell){const on=tdHeroAt(g,d.cell[0],d.cell[1]),merge=on&&on!==d.t&&on.type===d.t.type&&on.level===d.t.level&&on.level<TD_STAR.length,at=merge?[on.row,on.col]:tdAnchor(g,d.t.type,d.cell[0],d.cell[1],d.t);
