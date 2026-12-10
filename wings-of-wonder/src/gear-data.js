@@ -541,7 +541,7 @@ function gearGroup(template){const slot=catalog[template]?.slot||'';return ['nec
 // 2-Star Red (from Orange) and 3-Star Red (from 2-Star Red) need more pieces on higher tiers (reference photos: T15 2-Star Red 5,
 // T18 3-Star Red "At least 5 pieces"). 2-Star Red keeps `min` 3 with a lower chance; 3-Star Red needs the full count.
 const craftWide=tier=>tier>=21?6:tier>=13?5:tier>=5?4:3;
-function craftRecipe(rank,tier=1){const r=gearRanks[rank];if(!r?.need)return null;const need=r.flex?craftWide(tier):r.need;return {need,min:r.min||need,flex:!!r.flex&&need>(r.min||need),places:Math.max(need,r.places||need),mats:r.mats||{}}}
+function craftRecipe(rank,tier=1){const r=gearRanks[rank];if(!r?.need)return null;const need=r.flex?craftWide(tier):r.need;return {need,min:r.min||need,flex:!!r.flex&&need>(r.min||need),places:Math.max(need,r.places||6),mats:r.mats||{}}}
 // Spare pieces that can go into a craft of quality `rank` at `tier` in the family `group`: any slot of that family.
 function craftInputs(save,group,tier,rank){const eq=state(save);return eq.items.filter(e=>!e.starter&&!e.stored&&!equipped(eq,e.uid)&&catalog[e.template].tier===tier&&gearGroup(e.template)===group&&gearRank(e)===rank-1)}
 // "The more gear added, the higher the success rate": a flexible recipe works with fewer pieces at a lower chance.

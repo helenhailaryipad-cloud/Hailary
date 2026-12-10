@@ -1894,6 +1894,8 @@ unchanged), Warehouse (`cityVault`), Devour (`cityDevour`). Rules in `gear-data.
   - 3-Star Red grows like 2-Star Red (user: "3 only on T1-T4"; her photos of 2026-11-21 show T18 "At least 5 pieces"): `flex`, need =
     `craftWide` (T1-T4 3, T5-T12 4, T13-T20 5, T21+ 6), but no lower minimum: all places must be filled (100%). Six places, the rest locked.
     Checked against the same photos: Dark Gold 2, 5-Star Pink 1, 5-Star Relic 3, Rainbow 1, Divine Rainbow 1 already match.
+    Six places on every quality (2026-12-10, photos of the reference's T18 Dark Gold / T19 Pink): the places a recipe does not use are
+    shown locked (`craftRecipe` places default 6), so Dark Gold reads 2 open + 4 locked, Pink 1 + 5.
     The light button under a reference tier list is the NEXT quality, not the chosen one (Dark Gold stays two 3-Star Red; a change to three
     was reverted the same day, user: "no").
   - Item card of the result (user photos 2026-11-27): tapping a slot tile (or the piece in the orbit) selects it and
