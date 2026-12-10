@@ -52,7 +52,7 @@ const gearRanks=[
  {id:'orange',name:'Orange',stars:2,color:'#ffa94a',bonus:.24},
  {id:'red2',name:'2-Star Red',stars:2,color:'#ff5d6c',bonus:.3,need:3,min:3,flex:true,places:6,mats:{stone:30}},
  {id:'red3',name:'3-Star Red',stars:3,color:'#ff5d6c',bonus:.36,need:3,mats:{stone:60}},
- {id:'gold4',name:'4-Star Dark Gold',stars:4,color:'#e0a02c',bonus:.48,need:2,mats:{essence:20,stone:100}},
+ {id:'gold4',name:'4-Star Dark Gold',stars:4,color:'#e0a02c',bonus:.48,need:3,mats:{essence:20,stone:100}},
  {id:'pink5',name:'5-Star Pink',stars:5,color:'#ff7ac8',bonus:.6,need:1,mats:{gem:10,stone:150}},
  {id:'relic5',name:'5-Star Relic',stars:5,color:'#ff4fa0',bonus:.72,need:3,mats:{gem:12,essence:20,stone:200}},
  {id:'rainbow',name:'Rainbow',stars:5,color:'#8fe8ff',bonus:.84,need:1,mats:{gem:15,synthesis:3,stone:300}},
