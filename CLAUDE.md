@@ -1888,6 +1888,9 @@ unchanged), Warehouse (`cityVault`), Devour (`cityDevour`). Rules in `gear-data.
     Bosses keep the 50-level bands (user photo of the reference's T3 World Boss: Try-out + 1F-4F at Lv. 100 / 110 / 120 / 130):
     `bossLevel(t)` = (t-1) x 50, `bossTier(save)` in gear-data.js; Guardian Hunt guardians of a tier stand at +0 / 0 / 10 / 20 / 30,
     gear halls' four bosses at +0 / 10 / 20 / 30 (`gearStep`).
+  - Crafting starts at T3 (2026-12-10, user photo of the reference's 2-Star Red list ending at T3: "2-Star Red is crafted from T3"): `craftTierMin` 3 in
+    gear-data.js, `craftRecipe` returns null below it (default tier = 3), the tier list shows T3 ... `maxTier`. T1 / T2 gear still drops; it
+    can only be devoured or tiered up. Notes below about T1 / T2 recipes are outdated.
   - Any tier at any time (2026-12-10, user photos of the reference's list T3 ... T19 Gear: "very important to craft any T at any moment"):
     under the chosen quality the list shows EVERY tier T1 ... `maxTier` whatever her level (user: "why are they not in the list"), highest first; the column
     scrolls and keeps its place (`craftAsideTop`), the chosen tier is scrolled into view.
