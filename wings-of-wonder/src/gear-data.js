@@ -543,15 +543,16 @@ function gearGroup(template){const slot=catalog[template]?.slot||'';return ['nec
 const craftWide=tier=>tier>=21?6:tier>=13?5:tier>=5?4:3;
 // Input routes (2026-12-10, reference photos of T16 5-Star Relic / T18 Dark Gold / T19 Pink): a quality can be made from more than
 // one lower quality (tabs "Red 3-Star", "Dark Gold gear", "Pink Gear") or by Tier-up = one piece of the SAME quality from a lower
-// tier (worn ones too) + the route's pieces of the target tier + fewer materials; the piece keeps its uid and climbs. Route 0 is
+// tier (worn ones too). Divine Rainbow: 5-Star Relic (dearer, skips Rainbow) | Rainbow. Rainbow keeps one route (1 Relic); + the route's pieces of the target tier + fewer materials; the piece keeps its uid and climbs. Route 0 is
 // the quality's own `need` / `mats` from the quality below. Placeholder materials.
 const craftRoutes={
  gold4:[{from:'red3'},{up:true,from:'red3',mats:{essence:8,stone:40}}],
  pink5:[{from:'gold4'},{up:true,from:'gold4',mats:{gem:4,stone:60}}],
- relic5:[{from:'red3',need:3,mats:{gem:12,essence:20,stone:200}},{from:'gold4',need:1,mats:{gem:12,stone:200}},{from:'pink5',need:1,mats:{gem:2,stone:100}},{up:true,from:'red3',need:3,mats:{gem:5,essence:8,stone:80}}]
+ relic5:[{from:'red3',need:3,mats:{gem:12,essence:20,stone:200}},{from:'gold4',need:1,mats:{gem:12,stone:200}},{from:'pink5',need:1,mats:{gem:2,stone:100}},{up:true,from:'red3',need:3,mats:{gem:5,essence:8,stone:80}}],
+ god:[{from:'relic5',need:1,mats:{gem:40,synthesis:8,stone:800}},{from:'rainbow'}]
 };
 const rankIndex=id=>gearRanks.findIndex(q=>q.id===id);
-function craftRoutesOf(rank){const r=gearRanks[rank];if(!r?.need)return [];const list=craftRoutes[r.id]||[{}];return list.map(x=>({up:!!x.up,from:x.from?rankIndex(x.from):rank-1,label:x.up?'Tier-up':({red3:'Red 3-Star',gold4:'Dark Gold gear',pink5:'Pink Gear'})[x.from]||gearRanks[x.from?rankIndex(x.from):rank-1].name}))}
+function craftRoutesOf(rank){const r=gearRanks[rank];if(!r?.need)return [];const list=craftRoutes[r.id]||[{}];return list.map(x=>({up:!!x.up,from:x.from?rankIndex(x.from):rank-1,label:x.up?'Tier-up':({red3:'Red 3-Star',gold4:'Dark Gold gear',pink5:'Pink Gear',relic5:'5-Star Relic',rainbow:'Rainbow'})[x.from]||gearRanks[x.from?rankIndex(x.from):rank-1].name}))}
 function craftRecipe(rank,tier=1,route=0){const r=gearRanks[rank];if(!r?.need)return null;const list=craftRoutes[r.id]||[{}],rt=list[route]||list[0],first=route===0||!list[route];const need=rt.need??(r.flex?craftWide(tier):r.need),min=first?(r.min||need):need;return {need,min,flex:first&&!!r.flex&&need>min,places:Math.max(need,r.places||6),mats:rt.mats||r.mats||{},from:rt.from?rankIndex(rt.from):rank-1,up:!!rt.up,route:list[route]?route:0,routes:list.length}}
 // Pieces of the same quality and slot from a lower tier that a Tier-up route can lift (worn pieces included).
 function craftCores(save,slotId,tier,rank){const eq=state(save);return eq.items.filter(e=>!e.starter&&!e.stored&&gearRank(e)===rank&&catalog[e.template]?.slot===slotId&&catalog[e.template].tier<tier)}
