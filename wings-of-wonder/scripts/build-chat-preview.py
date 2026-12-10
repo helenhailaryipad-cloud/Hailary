@@ -149,7 +149,7 @@ BUNDLES = {
   'bundle-events.js': ['jungle.js', 'pairs.js', 'cascade.js', 'party.js', 'burrow.js', 'talents.js', 'siege.js', 'vow.js', 'rites.js',
                        'wishwell.js', 'checkin.js', 'titles.js', 'forge.js', 'gems.js', 'patron.js', 'challenge.js', 'garden.js', 'realms.js',
                        'materials.js', 'compup.js', 'ladder.js', 'brawl.js', 'guildquests.js', 'guildwar.js', 'guildauction.js', 'guildvault.js', 'gathering.js', 'allyhelp.js', 'tierup.js', 'cloudhunt.js', 'petevo.js', 'wingup.js', 'wingroom.js', 'soulforge.js', 'holyweapon.js', 'aegis.js', 'dragon.js', 'petaura.js', 'radiance.js', 'ascent.js', 'starform.js', 'lumenvine.js', 'starmask.js', 'rankrush.js', 'hunthall.js', 'relics.js', 'mind.js', 'advance.js', 'unlocks.js', 'titans.js', 'grace.js', 'apparel.js', 'store.js', 'treasure.js', 'levelrace.js', 'defenselobby.js', 'topup.js'],
-  'bundle-app.js': ['trail.js', 'mustdo.js', 'heroes.js', 'crownfall.js', 'wardrobe-engine.js', 'app.js'],
+  'bundle-app.js': ['achieve.js', 'trail.js', 'mustdo.js', 'heroes.js', 'crownfall.js', 'wardrobe-engine.js', 'app.js'],
 }
 for out_name, names in BUNDLES.items():
     (files/out_name).write_text(''.join((files/n).read_text() + '\n;\n' for n in names))

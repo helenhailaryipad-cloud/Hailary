@@ -19133,3 +19133,43 @@ html body #stage .gp-room .spirit-nav button:not([data-back]):has(img.gp-tab-ic)
 .ar-duel2 .ar-banner{top:20%}
 #stage #main .ar-duel2 .ar-skip{bottom:20%;z-index:8}
 .ar-duel.ar-duel2{background:linear-gradient(#eaf4ffb8 0%,#f6f8ffd0 45%,#fffaf0f5 66%,#fffaf0 78%)}
+
+/* Achievements on the Character page (2026-12-10): phase goal on top, staged goals in a scrolling list, four tabs. */
+html body[data-screen=character] #stage #main .reina-sheet:has(.ach-on){grid-template-rows:9% minmax(0,1fr) 8%}
+html body[data-screen=character] #stage #main .reina-sheet:has(.ach-on) .reina-display,html body[data-screen=character] #stage #main .reina-sheet:has(.ach-on) .reina-power{display:none}
+html body[data-screen=character] #stage #main .reina-values.ach-on{display:flex;flex-direction:column;min-height:0;padding:10px;margin:0 2% 2%;overflow:hidden}
+.ach-panel{display:flex;flex-direction:column;min-height:0;height:100%;gap:8px}
+.ach-phase{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:linear-gradient(135deg,#efe4ff,#fff6e0);border:1px solid #d9bf7a}
+.ach-badge{width:clamp(58px,13cqw,92px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#5ccf8e var(--p),#e6dcc4 0);padding:5px;box-sizing:border-box}
+.ach-badge img{width:100%;height:100%;object-fit:contain;border-radius:50%;background:radial-gradient(#fff,#e9dcff);padding:10%;box-sizing:border-box}
+.ach-pinfo b{display:block;color:#4b2a70;font:800 clamp(14px,3cqw,19px) Arial,sans-serif;margin-bottom:6px}
+.ach-pgives{display:flex;gap:6px;flex-wrap:wrap}
+.ach-give{position:relative;display:inline-grid;place-items:center;width:clamp(44px,9.5cqw,62px);aspect-ratio:1;border-radius:10px;background:linear-gradient(#fffdf6,#f3e4bc);border:1.5px solid #d4ad5c;box-sizing:border-box}
+.ach-give img,.ach-give svg,.ach-give .gpt-icon,.ach-give i{width:72%;height:72%;object-fit:contain}
+.ach-give b{position:absolute;right:3px;bottom:1px;font:800 clamp(10px,2.2cqw,13px) Arial,sans-serif;color:#3a2a10;text-shadow:0 0 3px #fff,0 0 3px #fff}
+.ach-give.lk::after{content:'🔒';position:absolute;left:2px;bottom:0;font-size:11px;opacity:.75}
+.ach-list{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:7px;padding-right:2px}
+.ach-row{display:grid;grid-template-columns:1fr auto clamp(74px,17cqw,108px);align-items:center;gap:10px;padding:9px 11px;border-radius:12px;background:#fffdf7;border:1px solid #e8d6a6}
+.ach-row.ready{background:linear-gradient(90deg,#fff8d9,#fffdf7);border-color:#d4ad5c}
+.ach-row.done{opacity:.65}
+.ach-txt{display:flex;flex-direction:column;gap:1px;min-width:0}
+.ach-txt strong{color:#9a5b1c;font:800 clamp(13px,2.9cqw,17px) Georgia,serif}
+.ach-txt span{color:#3a3020;font:600 clamp(12px,2.6cqw,15px) Arial,sans-serif}
+.ach-txt em{font-style:normal;color:#c0392b;font:700 clamp(12px,2.6cqw,15px) Arial,sans-serif}
+.ach-row.ready .ach-txt em,.ach-row.done .ach-txt em{color:#2e8a4e}
+.ach-txt small{color:#8a7a5a;font:600 11px Arial,sans-serif}
+#stage #main .reina-sheet .ach-row button,#stage #main .reina-sheet .ach-phase button{position:relative;width:100%;min-height:40px;padding:6px 8px;border-radius:999px;font:800 clamp(13px,2.8cqw,16px) Arial,sans-serif;transform:none!important}
+#stage .ach-row button::before,#stage .ach-phase button::before{display:none}
+#stage .ach-go{background:linear-gradient(#e6f4ff,#bfe0fb)!important;border:1.5px solid #8dbbe0!important;color:#21507a!important;box-shadow:none!important}
+#stage .ach-claim{background:linear-gradient(168deg,#fbf0a8,#f7d870 48%,#faf090)!important;border:2px solid #d4ad5c!important;color:#5a2a06!important;box-shadow:inset 0 0 0 1.5px #fff7d2!important}
+#stage .ach-claim.off,#stage .ach-claim:disabled{background:#ece6da!important;border-color:#d6ccb6!important;color:#9a907e!important}
+#stage .ach-phase .ach-claim{width:auto;padding:6px 18px}
+.ach-stamp{justify-self:center;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:900;color:#fff;background:#3fae6a}
+.ach-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+#stage #main .reina-sheet .ach-tabs button{position:relative;min-height:40px;padding:4px;border-radius:10px;background:#f6efdf!important;border:1px solid #e2cf9f!important;color:#7a6440!important;font:700 clamp(11px,2.4cqw,14px) Arial,sans-serif;line-height:1.1;transform:none!important;box-shadow:none!important}
+#stage .ach-tabs button::before{display:none}
+#stage #main .reina-sheet .ach-tabs button[aria-pressed=true]{background:linear-gradient(#fbf0a8,#f7d870)!important;border-color:#d4ad5c!important;color:#5a2a06!important}
+.ach-tabs .reina-dot,.reina-sheet-nav .reina-dot{position:absolute;top:3px;right:5px;width:9px;height:9px;border-radius:50%;background:#e0412f}
+html body[data-screen=character] #stage #main .reina-sheet:has(.ach-on) header h1{display:none}
+.ach-give .bag-ico{width:72%}
+#stage #main .reina-sheet .ach-panel button{text-shadow:none!important;filter:none!important}

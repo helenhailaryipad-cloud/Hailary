@@ -3887,3 +3887,15 @@ background becomes that painting through the CSS variable `--home-bg` on `.city-
 stays). Purely cosmetic. Art (image model, edits of `sunny-garden.webp`): `art-source/places/place-*.png` -> `place-<id>.webp` (1024 x 1536 q93) and
 `place-map.webp` (navy cut to alpha) by `scripts/build-places-art.py`; chat preview: `place-*` in `STORE`. Not done: the Elf Broadcast icon was removed
 from home the same day (user: "can be removed").
+
+## Achievements (2026-12-10)
+User photos of the reference's Achievements tab (Character page: Phase Goal 12/40 with a chest of three prizes, rows "Defeat X ×N
+(have/N)" with one small reward and Go, tabs Achievement Points / Growth / Companion / Gear; "tiny rewards to collect over and over, only
+a small bonus"). `src/achieve.js` (rules `Achieve`, UI below `ACHIEVE_UI`, CSS "Achievements on the Character page" `.ach-*`), drawn in
+`reinaCharacter(true)` (the old four-line records are the fallback); the hero figure and power hide on that tab. 30 achievements in stages:
+Activity = lifetime trailTick counts (`Achieve.tick` from `trailTick`: guardians, EXP Forest, realms, material dungeons, arena, contest,
+carnage, cloud hunt, summons, pulls, roulette, fishing, harvests, mini game, ally help, guild beast; goals base x `steps` 1 ... 2000, 15
+stages), Growth / Companion / Gear read from the save (level, power, rank, titles, garden harvests, pets, deployed pet levels, companion
+levels, wings, mounts, worn gear enhance / gem levels / tier, Awaken). Each stage pays 100 Moon Pearls (Growth 10-20 prisms); each claim
+= 1 point, every `phaseNeed` 20 points the Phase Goal pays 1,000 pearls + 50 prisms + a Winged Chest. Ready rows first, red dots on
+tabs and the Achievements tab. Optional save `S.ach {c, st, pts, ph, seed}` (`Achieve.valid`). Placeholders.

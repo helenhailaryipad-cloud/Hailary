@@ -68,7 +68,7 @@ vm.runInContext(fs.readFileSync('src/store.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/treasure.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/levelrace.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/defenselobby.js','utf8'),context);
-vm.runInContext(fs.readFileSync('src/mustdo.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/mustdo.js','utf8'),context);vm.runInContext(fs.readFileSync('src/achieve.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/topup.js','utf8'),context);
 vm.runInContext(`{const s=defaults(),r=WonderGear;const v=Titans.data(s),rs=v.rs;r.bagAdd(s,'rosePouch',2);const out=r.useBagItem(s,'rosePouch',2);if(!out.ok||Titans.data(s).rs!==rs+40||!out.gains.some(g=>g.kind==='rose'&&g.n===40))throw Error('Rose Shard Bundle');
  if(!Rites.rareOf(Rites.list[2]).includes('rosePouch')||Rites.rareOf(Rites.list[0]).includes('rosePouch')||Titans.shopBuy&&Titans.shopBuy(s,'shard')||Titans.realmLoot.fallen.rs||Titans.realmLoot.wraith.rs)throw Error('Rose Shards only from Star Rites');console.log('PASS Rose Shards only from Star Rites')}`,context);
@@ -2684,3 +2684,6 @@ vm.runInContext(`{const s={bag:{tdTicket:3}};const t0=new Date(2026,11,9,11,0,0)
  const g={ended:false,draft:{},perk:null,hp:12,hpMax:12,cards:{}};if(DefLobby.cardWhy(g,'tdRally')!=='Crystal is whole'||DefLobby.cardWhy(g,'tdInsight')!=='No skill choice open'||DefLobby.cardWhy(g,'tdReshuffle')!=='')throw Error('Card reasons');
  }`,context);
 console.log('PASS: Castle Defense lobby (chances, tickets, packs, cards, points)');
+vm.runInContext(`{const s=defaults();Achieve.tick(s,'dungeon',12);const r=Achieve.row(s,Achieve.byId('dungeon'));if(!r.ready||r.goal!==10)throw Error('ach row '+JSON.stringify(r));const p0=s.pearls||0;if(!Achieve.claim(s,'dungeon')||s.pearls!==p0+100||Achieve.state(s).st.dungeon!==1)throw Error('ach claim');if(Achieve.claim(s,'dungeon'))throw Error('ach claim twice');
+ Achieve.state(s).pts=19;if(Achieve.phase(s).ready)throw Error('phase early');Achieve.state(s).pts=20;const c0=s.bag?.chest3||0;if(!Achieve.phaseClaim(s)||(s.bag.chest3||0)!==c0+1||Achieve.phase(s).have!==0)throw Error('phase claim');
+ if(!Achieve.valid(s.ach)||Achieve.valid({c:{nope:1}})||Achieve.valid({ph:2,pts:3})||!valid(s))throw Error('ach valid');for(const [t] of Achieve.tabs)if(!Achieve.rows(s,t).length)throw Error('ach tab '+t);console.log('PASS Achievements stages, phase goal and validation')}`,context);
