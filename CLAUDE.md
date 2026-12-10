@@ -643,6 +643,12 @@ Built on `src/garden.js` (no restart); tabs Garden / Farm / Workshop / Orders / 
   `scripts/test.mjs`. CSS block "Sky Garden, second pass" at the end of `stage.css`. Home: active dish buffs show as an
   ivory chip beside the Garden icon (`homeDishBuffs()`, dish icon + time left, up to 3, +n); a tap opens the Cooking tab.
 
+## Sky Garden, bigger controls (2026-12-10)
+User: "the buttons are very small and hard to pick, and how do I feed the animals". The six garden tabs are equal cells (6 columns,
+icon `.gd-te` over label `.gd-tl`, 54 px tall); friends' portraits in Friends' gardens are round 54 px (the name column's flex:1
+had stretched them), Water buttons 40 px; the Farm has a feeding hint under the barn chips (`.gd-feedhint`) and a bigger
+gold "+ price" tag to buy the next animal. CSS block "Sky Garden" at the end of `stage.css`.
+
 ## Resource Realms (2026-11-27)
 User: "in that game there are very many different dungeons that each give something", then twelve photos of the
 reference's boss halls (World Boss, Personal Boss, Eternal Abyss, Starfall Maze, Archaic Wonder, Genesis Ruins, the
