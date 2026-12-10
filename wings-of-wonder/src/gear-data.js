@@ -51,7 +51,7 @@ const gearRanks=[
  {id:'purple',name:'Purple',stars:1,color:'#b784ff',bonus:.12},
  {id:'orange',name:'Orange',stars:2,color:'#ffa94a',bonus:.24},
  {id:'red2',name:'2-Star Red',stars:2,color:'#ff5d6c',bonus:.3,need:3,min:3,flex:true,places:6,mats:{stone:30}},
- {id:'red3',name:'3-Star Red',stars:3,color:'#ff5d6c',bonus:.36,need:3,places:6,mats:{stone:60}},
+ {id:'red3',name:'3-Star Red',stars:3,color:'#ff5d6c',bonus:.36,need:3,flex:true,places:6,mats:{stone:60}},
  {id:'gold4',name:'4-Star Dark Gold',stars:4,color:'#e0a02c',bonus:.48,need:2,mats:{essence:20,stone:100}},
  {id:'pink5',name:'5-Star Pink',stars:5,color:'#ff7ac8',bonus:.6,need:1,mats:{gem:10,stone:150}},
  {id:'relic5',name:'5-Star Relic',stars:5,color:'#ff4fa0',bonus:.72,need:3,mats:{gem:12,essence:20,stone:200}},
@@ -538,6 +538,8 @@ const gearGroups=['Equipment','Necklace & Amulet','Rings'];
 function gearGroup(template){const slot=catalog[template]?.slot||'';return ['necklace','amulet'].includes(slot)?gearGroups[1]:slot.startsWith('spirit')?gearGroups[2]:gearGroups[0]}
 // 2-Star Red (user 2026-11-27): T1-4 three Orange pieces = 100%, T5-12 four, T13-20 five, T21+ six; always works from
 // three pieces, at count / places. `places` = shown places, the rest locked.
+// 2-Star Red (from Orange) and 3-Star Red (from 2-Star Red) need more pieces on higher tiers (reference photos: T15 2-Star Red 5,
+// T18 3-Star Red "At least 5 pieces"). 2-Star Red keeps `min` 3 with a lower chance; 3-Star Red needs the full count.
 const craftWide=tier=>tier>=21?6:tier>=13?5:tier>=5?4:3;
 function craftRecipe(rank,tier=1){const r=gearRanks[rank];if(!r?.need)return null;const need=r.flex?craftWide(tier):r.need;return {need,min:r.min||need,flex:!!r.flex&&need>(r.min||need),places:Math.max(need,r.places||need),mats:r.mats||{}}}
 // Spare pieces that can go into a craft of quality `rank` at `tier` in the family `group`: any slot of that family.

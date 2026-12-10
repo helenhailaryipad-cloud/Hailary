@@ -1891,9 +1891,11 @@ unchanged), Warehouse (`cityVault`), Devour (`cityDevour`). Rules in `gear-data.
   - Any tier at any time (2026-12-10, user photos of the reference's list T3 ... T19 Gear: "very important to craft any T at any moment"):
     under the chosen quality the list shows EVERY tier T1 ... `maxTier` whatever her level (user: "why are they not in the list"), highest first; the column
     scrolls and keeps its place (`craftAsideTop`), the chosen tier is scrolled into view.
-  - 3-Star Red = three 2-Star Red (user photo of the reference's T3 3-Star Red page "At least 3 pieces": 3 places open, 3 locked; `places` 6).
+  - 3-Star Red grows like 2-Star Red (user: "3 only on T1-T4"; her photos of 2026-11-21 show T18 "At least 5 pieces"): `flex`, need =
+    `craftWide` (T1-T4 3, T5-T12 4, T13-T20 5, T21+ 6), but no lower minimum: all places must be filled (100%). Six places, the rest locked.
+    Checked against the same photos: Dark Gold 2, 5-Star Pink 1, 5-Star Relic 3, Rainbow 1, Divine Rainbow 1 already match.
     The light button under a reference tier list is the NEXT quality, not the chosen one (Dark Gold stays two 3-Star Red; a change to three
-    was reverted the same day, user: "no"). Higher-tier counts for 3-Star Red not known yet.
+    was reverted the same day, user: "no").
   - Item card of the result (user photos 2026-11-27): tapping a slot tile (or the piece in the orbit) selects it and
     opens `craftPreview(slot)`, a light card (`#modal.gc-pop`, head in the quality colour): Gear Power, Gear Level,
     Base Stats (base + quality bonus), Perfect Stat, three empty gem sockets, the power of the input quality, footer
