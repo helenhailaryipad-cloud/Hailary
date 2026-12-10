@@ -554,9 +554,10 @@ const craftRoutes={
 const rankIndex=id=>gearRanks.findIndex(q=>q.id===id);
 function craftRoutesOf(rank){const r=gearRanks[rank];if(!r?.need)return [];const list=craftRoutes[r.id]||[{}];return list.map(x=>({up:!!x.up,from:x.from?rankIndex(x.from):rank-1,label:x.up?'Tier-up':({red3:'Red 3-Star',gold4:'Dark Gold gear',pink5:'Pink Gear',relic5:'5-Star Relic',rainbow:'Rainbow'})[x.from]||gearRanks[x.from?rankIndex(x.from):rank-1].name}))}
 // Crafting starts at T3 like the reference (user 2026-12-10: "2-Star Red is crafted from T3").
-// 4-Star Dark Gold and the qualities above it start at T6 (user photo 2026-12-10: the Dark Gold list ends at T6).
-const craftTierMin=3,craftTierHigh=6;
-const craftTierFrom=rank=>['gold4','pink5','relic5','rainbow','god'].includes(gearRanks[rank]?.id)?craftTierHigh:craftTierMin;
+// Lowest craftable tier per quality, from the reference's lists (user photos 2026-12-10): 2-Star / 3-Star Red T3, Dark Gold T6,
+// 5-Star Pink T11; Relic, Rainbow and Divine Rainbow follow Pink until seen.
+const craftTierMin=3,craftTierBy={gold4:6,pink5:11,relic5:11,rainbow:11,god:11};
+const craftTierFrom=rank=>craftTierBy[gearRanks[rank]?.id]||craftTierMin;
 function craftRecipe(rank,tier=craftTierFrom(rank),route=0){const r=gearRanks[rank];if(!r?.need||tier<craftTierFrom(rank))return null;const list=craftRoutes[r.id]||[{}],rt=list[route]||list[0],first=route===0||!list[route];const need=rt.need??(r.flex?craftWide(tier):r.need),min=first?(r.min||need):need;return {need,min,flex:first&&!!r.flex&&need>min,places:Math.max(need,r.places||6),mats:rt.mats||r.mats||{},from:rt.from?rankIndex(rt.from):rank-1,up:!!rt.up,route:list[route]?route:0,routes:list.length}}
 // Pieces of the same quality and slot from a lower tier that a Tier-up route can lift (worn pieces included).
 function craftCores(save,slotId,tier,rank){const eq=state(save);return eq.items.filter(e=>!e.starter&&!e.stored&&gearRank(e)===rank&&catalog[e.template]?.slot===slotId&&catalog[e.template].tier<tier)}

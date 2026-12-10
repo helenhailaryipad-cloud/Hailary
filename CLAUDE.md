@@ -1891,8 +1891,8 @@ unchanged), Warehouse (`cityVault`), Devour (`cityDevour`). Rules in `gear-data.
   - Crafting starts at T3 (2026-12-10, user photo of the reference's 2-Star Red list ending at T3: "2-Star Red is crafted from T3"): `craftTierMin` 3 in
     gear-data.js, `craftRecipe` returns null below it (default tier = 3), the tier list shows T3 ... `maxTier`. T1 / T2 gear still drops; it
     can only be devoured or tiered up. Notes below about T1 / T2 recipes are outdated.
-  - 4-Star Dark Gold and every quality above it start at T6 (same day, user photo of the reference's Dark Gold list ending at T6):
-    `craftTierFrom(rank)` = 6 for gold4 / pink5 / relic5 / rainbow / god, else 3 (`craftTierMin`); the list and `craftRecipe` follow it.
+  - Lowest tier per quality (same day, user photos of the reference's lists): Dark Gold T6, 5-Star Pink T11 (`craftTierBy`, `craftTierFrom(rank)`,
+    else `craftTierMin` 3); Relic / Rainbow / Divine Rainbow follow Pink (T11) until seen. The list and `craftRecipe` follow it.
   - Any tier at any time (2026-12-10, user photos of the reference's list T3 ... T19 Gear: "very important to craft any T at any moment"):
     under the chosen quality the list shows EVERY tier T1 ... `maxTier` whatever her level (user: "why are they not in the list"), highest first; the column
     scrolls and keeps its place (`craftAsideTop`), the chosen tier is scrolled into view.

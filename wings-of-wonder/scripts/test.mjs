@@ -347,7 +347,7 @@ for(const id of DUNGEONS.map(d=>d.id)){const sample=defaults(),r=globalThis.Wond
  if(!fail.ok||fail.success||fail.chance!==.6||hero.equipment.items.length!==count-3)throw Error('Failed craft');
  const lucky=[0,1,2].map(()=>r.addDrop(hero,13,'boots',2).uid),win=r.craftGear(hero,'boots',13,3,lucky,()=>.1);if(!win.success||win.entry.template!=='boots-t13')throw Error('Lucky craft');
  // Higher steps need exact counts and materials; pieces from before the ladder keep their stars and their bonus.
- if(r.craftRecipe(5,5)||!r.craftRecipe(5,6)||r.craftRecipe(6,5)||!r.craftRecipe(4,3)||r.craftTierFrom(5)!==6||r.craftTierFrom(4)!==3)throw Error('Dark Gold starts at T6');
+ if(r.craftRecipe(5,5)||!r.craftRecipe(5,6)||r.craftRecipe(6,5)||!r.craftRecipe(4,3)||r.craftTierFrom(5)!==6||r.craftTierFrom(4)!==3||r.craftTierFrom(6)!==11||r.craftRecipe(6,10)||!r.craftRecipe(6,11))throw Error('Dark Gold starts at T6, Pink at T11');
  const reds=Array.from({length:4},()=>{const e=r.addDrop(hero,6,'armor',2);e.rank=3;return e.uid});
  if(r.craftGear(hero,'armor',6,4,reds.slice(0,2)).ok)throw Error('3-Star Red needs three');const red3=r.craftGear(hero,'armor',6,4,reds).entry;if(red3.stars!==3||red3.rank!==4)throw Error('3-Star Red');
  const pair=[red3.uid,(()=>{const e=r.addDrop(hero,6,'crown',2);e.rank=4;e.stars=3;return e.uid})()];hero.equipment.materials.essence=19;
