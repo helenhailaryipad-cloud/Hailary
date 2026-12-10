@@ -303,7 +303,7 @@ function bagGain(g){
 // seal satchels in the bag (a chest that drops another chest opens that too), shows one window with everything merged,
 // then sorts the bag. Pet Eggs, XP items, tonics, tickets and set / awaken materials stay for her to use herself.
 const BAG_OPEN_KINDS=['Chest','Treasure','Bundle'],BAG_OPEN_IDS=['sealbag'];
-function bagSortOpen(){
+function bagSortOpen(redraw=cityBag){
  const r=WonderGear,merged=new Map(),gear=[];let opened=0;
  for(let pass=0;pass<6;pass++){
   const ids=r.bagItems.filter(i=>(BAG_OPEN_KINDS.includes(i.kind)||BAG_OPEN_IDS.includes(i.id))&&r.bagCount(S,i.id)>0).map(i=>i.id);
@@ -312,8 +312,8 @@ function bagSortOpen(){
    for(const g of res.gains){if(g.kind==='gear'||g.kind==='pet'||g.kind==='relic'||g.kind==='titan'||g.kind==='mind'){gear.push(g);continue}const k=g.kind+':'+(g.id||'');const m=merged.get(k);if(m)m.n=(m.n||0)+(g.n||0);else merged.set(k,{...g})}}
  }
  cityBagOrder='power';
- if(!opened){cityBag();toast('Sorted by rarity · no chests to open');return}
- save();refreshEquipmentSurface();cityBag();
+ if(!opened){redraw();toast('Sorted by rarity · no chests to open');return}
+ save();refreshEquipmentSurface();redraw();
  popup('<h2>Opened '+opened+' chest'+(opened>1?'s':'')+'</h2><div class="bag-gains">'+[...merged.values()].filter(g=>!(g.kind==='item'&&(BAG_OPEN_IDS.includes(g.id)||BAG_OPEN_KINDS.includes(r.bagItemById[g.id]?.kind)))).concat(gear).map(bagGain).join('')+'</div>');$('#modal').classList.add('bw-pop','bag-recv');
 }
 function bagUse(id,count){
@@ -370,7 +370,7 @@ function cityVault(){
  <div class="vault-hint">${picked?`<span><b>${esc(picked[1].name)}</b></span><button onclick="vaultShift()">${picked[0]==='v'?'Withdraw':'Deposit'}</button>`:'<span>Double tap the item to deposit or withdraw</span>'}<button onclick="vaultOrder=vaultOrder==='slot'?'power':'slot';cityVault()">Warehouse Sort</button></div>
  <div class="satchel-tabs">${vaultTabs.map(t=>`<button aria-pressed="${t===vaultTab}" onclick="vaultTab='${t}';cityVault()">${denPlain}${t}</button>`).join('')}</div>
  <div class="satchel-scroll"><div class="satchel-grid">${bagPad(mine.map(tile('b')))}</div></div>
- <div class="satchel-foot"><span>Capacity: ${r.bagUsed(S)}/${r.bagCapacity}</span><button onclick="cityBagOrder=cityBagOrder==='slot'?'power':'slot';cityVault()">Sort</button></div>
+ <div class="satchel-foot"><span>Capacity: ${r.bagUsed(S)}/${r.bagCapacity}</span><button onclick="bagSortOpen(cityVault)">Sort</button></div>
  ${satchelNav('Warehouse')}</section>`;
 }
 // ---- Devour: spare equipment feeds the Glimmer Maw ------------------------------------------------------------------

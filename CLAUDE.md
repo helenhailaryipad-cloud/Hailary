@@ -1454,6 +1454,10 @@ tide-turtle, thunder-tiger, snow-owl, rainbow-phoenix, midnight-steed, honey-bea
   wings scaled with it); while riding the side pets step outward and in front (`:has(.city-hero.riding) .city-pet-0/1`).
   Riding wings from her back (2026-12-05, user: "the wings flew off a little"): `.city-wings.riding:not(.starter)` left 20.7%,
   top 26.5% (2026-12-07, user: "the wings fell down"; 13.2% / 30% sat left of and below her back) puts the root on her shoulder blades; then 24.3% (2026-12-09, user drew them higher again); then left 10.6% (2026-12-10, user: "from Reina's shoulder blades, not the horse": the pair was centred over the horse's neck, now on her back); starter wings w0-w3 (`.starter`, root low in the art) stay.
+- Riding wings fixed to her back on every screen (2026-12-10, user: "the wings keep falling"): the % positions only matched one screen shape
+  (the rider picture is letterboxed differently per shape). `rideWingsFit()` (app.js, after `home()` renders, on image load and resize) places
+  `.city-wings.riding` from the rider picture's drawn box (`RIDE_WING_FIT` [centre x, top, height] in picture units, measured at 820 x 1180)
+  and sets the sway origin to the hero's feet point. The CSS left / top values of the riding wings are now only a first frame.
 - Riding hair not cut (2026-12-10, user: "the hair is a little cut off"): the mounted frame (rows 44..980 of the 1024 paintings)
   cut tall hair flat. Hair layers `fit-control-mounthair-<n>` are now 1024 x 980 (rows 0..980, `save(..., top=0)` in
   build-mounted.py) and `composeMountedCanvas` draws a 1024 x 980 picture (`MOUNT_TOP` 44, `MOUNT_H` 980; base / dress at y 44;
@@ -1897,6 +1901,7 @@ User (screenshot, Sort circled): "when you press Sort, every chest that can be o
 `bagSortOpen()` (gear-ui.js): it uses up every item of `BAG_OPEN_KINDS` (Chest, Treasure, Bundle) and `BAG_OPEN_IDS`
 (Seal Satchel), repeating while a chest drops another, shows ONE "Opened N chests" pop-up with the gains merged (opened
 containers left out), then sorts by rarity. Pet Eggs, XP items, tonics, tickets and set / awaken materials are kept.
+The Warehouse's Sort does the same since 2026-12-10 (`bagSortOpen(cityVault)`).
 
 ## Forge: Set and Awaken (2026-11-27)
 User photos of the reference's Forge (Set tab Aurora / Star / Moon / Sun, Awaken tab; also Gear Evolution, Enchant, Deify
