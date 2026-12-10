@@ -108,7 +108,7 @@ function showHeroes() {
 async function heroStart() {
   const r = heroRoster();
   if (heroPick !== r.active && !(await heroSwitch(heroPick))) return;
-  go('home'); if (heroPick !== null) toast('Welcome, ' + S.name + '!');
+  go('home');
 }
 // New hero: class column, the class figure, name with a dice, Create.
 function showHeroNew() {
@@ -128,7 +128,7 @@ function heroCreateGo() {
   if (!name) return toast('Give your hero a name');
   const r = heroRoster(), slot = r.slots.findIndex(x => !x); if (slot < 0) return;
   if (!heroCreate(slot, heroNewClass, name)) return;
-  heroPick = slot; go('home'); toast('Welcome, ' + S.name + '! A new adventure begins.');
+  heroPick = slot; go('home');
 }
 // Called by initDbSave once the artifact database is there: bind the active slot's document and recover the roster.
 async function heroDbInit(db, id) {

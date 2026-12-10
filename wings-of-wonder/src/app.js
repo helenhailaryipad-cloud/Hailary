@@ -1764,7 +1764,7 @@ async function resolveCloud(keepLocal){try{const r=await fetch('/api/save');if(!
 async function loadLeaderboard(){await loadRankingPlayers();if(!$('#leaderboard'))return;$('#leaderboard').innerHTML=rankingMarkup(true);}
 
 async function publishProfile(){if(!cloudReady||cloudBlocked){toast('Connect and sync your cloud save first');return}if(!await syncCloud()){toast('Save to the cloud before sharing your hero.');return}try{const r=await fetch('/api/leaderboard',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});if(!r.ok)throw Error();toast('Your hero joined the Hall of Wonders');loadLeaderboard()}catch{toast('The hall is unavailable. Please try again.')}}
-{const back=globalThis.location?.search?null:resumeScreen();if(back){screen=back;try{render();setTimeout(()=>toast('Welcome back! The page reloaded, you are where you were.'),400)}catch(e){screen='home';render()}}else{if(!globalThis.location?.search&&typeof showTitle==='function')screen='title';render()}}initDbSave();initCloud().finally(()=>{
+{const back=globalThis.location?.search?null:resumeScreen();if(back){screen=back;try{render()}catch(e){screen='home';render()}}else{if(!globalThis.location?.search&&typeof showTitle==='function')screen='title';render()}}initDbSave();initCloud().finally(()=>{
  if(S.fishCards===undefined){
   const legacy=MoonwaterFish.deviceRecords();
   if(Object.keys(legacy).length){S.fishCards=legacy;save();if(!game && screen!=='fishing')render()}
