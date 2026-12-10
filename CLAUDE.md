@@ -2614,6 +2614,10 @@ Notes above about Archer / Frost Mage / Sun Knight, pets as units, three-merge a
   enclosed grey pockets), splits bits by cell, aligns loop frames, writes `td2-<sheet>.webp` and `TD2_META` (cell w/h, foot x/y,
   figure height) into minigame-engine.js; `td2Cell` draws a frame (reads the atlas proportionally). Attack frames `TD_ANIM` .11 s
   (frame 2 releases), death frames `TD_DIE` .1 s. Chat preview: `td2-*` in `STORE`. Balance bot: about 2-3 of 8 naive bots win.
+- Action row, one look (2026-12-09, user circled Refresh / Activate / hint: "the buttons differ, not crisp"): two equal pills in a
+  two-column grid (CSS "Castle Defense action row, one look"), system font, no text shadow / stroke; Refresh lilac with its coin price
+  inside (`.td-cost`, red when short), Activate / Confirm soft gold, disabled plain grey; the "0/15" label and the idle hint line are gone;
+  Cards / x1 labels crisp too.
 - Boomdig on a lookout tower (2026-12-09, user: "if the mole takes 3 vertical cells, make him long"): all five mole sheets repainted as a
   mole with his mortar on top of a tall tower (Lv.1 log tower with a rope ladder, 2 iron-banded timber, 3 stone base, 4 stone watchtower with a
   banner, 5 white marble and gold); `TD_FIT` (minigame-engine.js) lets a hero fill its box up to that height / width (mole 3.05, others 1.45),
