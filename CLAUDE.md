@@ -254,7 +254,7 @@ global `#main button` rules set position, borders and `::before`.
   Keep playing / Leave). Pad buttons carry captions (Left, Turn, Drop, Faster, Right). Shared result window
   `resultShow({title,kicker,stars,score,body,buttons,win})` / `resultClose()` in `app.js` (`.wr-*` in `stage.css`):
   painted ribbon, rotating light burst, stars that pop in, a score that counts up, prize tiles, painted gold / violet
-  buttons, confetti on a win (art `ui-result-ribbon`, `ui-btn-gold`, `ui-btn-violet`, `ui-result-burst` from
+  buttons (they grow with their text since 2026-12-10, `width:auto`, 34 px padding: "Fight again · ⚡3" ran over the plate's ends), confetti on a win (art `ui-result-ribbon`, `ui-btn-gold`, `ui-btn-violet`, `ui-result-burst` from
   `art-source/ui/result-{sheet,burst}.webp`, `build-ui-icons.py`). Used by Crystal Cascade and Crownfall Vale.
 - Crystal Cascade fourth pass (2026-11-24, user: "the Drop caption falls off the screen; holding should keep moving;
   buttons load only when I press pause; silly little balls, I want beautiful explosions; more rows, more points"):

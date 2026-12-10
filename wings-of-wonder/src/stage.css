@@ -19016,3 +19016,6 @@ html body[data-screen=defense] #stage #main .td-ov-in button.td-opt[aria-pressed
  background:linear-gradient(90deg,var(--rc,#7cc86a) 0,var(--rc,#7cc86a) calc(var(--pad) + var(--ic) + 1.6cqw),#fff3c4 calc(var(--pad) + var(--ic) + 1.6cqw),#ffe79a)!important}
 html body[data-screen=defense] #stage #main .td-ov-in .td-opt .td-tick{font-style:normal;display:grid;place-items:center;position:absolute;right:2.4cqw;top:50%;transform:translateY(-50%);
  width:clamp(22px,6.4cqw,32px);height:clamp(22px,6.4cqw,32px);border-radius:50%;background:#3d9a3a;color:#fff;font:900 clamp(13px,3.8cqw,19px)/1 system-ui,sans-serif;box-shadow:0 0 0 2px #fff}
+/* Result window buttons grow with their text (2026-12-10, user: "Fight again · ⚡3" ran over the plate's end ornaments). */
+html body #stage .wr-end button.wr-btn,html body .wr-end button.wr-btn,html body #stage #main .cas-menu button.wr-btn{width:auto!important;min-width:150px;padding:0 34px 4px!important;white-space:nowrap}
+@media (max-width:420px){html body #stage .wr-end button.wr-btn,html body .wr-end button.wr-btn{min-width:130px;padding:0 26px 4px!important;font-size:15px}}
