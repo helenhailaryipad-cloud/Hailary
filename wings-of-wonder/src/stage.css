@@ -19039,3 +19039,9 @@ html body #stage #main .gd-barn{flex-wrap:wrap}html body #stage #main .gd-feedhi
 html body #stage #main .gd-feedhint b{color:#2e7a3a}
 html body #stage #main .gd-barn{justify-content:center}
 html body #stage #main .gd-ani.buy .gd-tag{font-size:min(3.2cqw,16px)!important;padding:5px 12px!important;border-radius:999px;background:linear-gradient(#fff6c8,#f2cf5a)!important;color:#5a3a08!important;box-shadow:0 2px 6px #8a6a1a55}
+
+/* Home pets in front of the hero (2026-12-10, user: "the character covers the pets"): standing, the two side pets step out and in front
+   of her (cloak, tail and bow no longer hide them); the front pet stays where it is. */
+html body #stage .city-hud:not(:has(.city-hero.riding)) .city-pet-0{left:15.5%;z-index:3}
+html body #stage .city-hud:not(:has(.city-hero.riding)) .city-pet-1{left:63%;z-index:3}
+html body #stage .city-hud .city-pet-2{z-index:4}

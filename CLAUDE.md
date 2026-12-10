@@ -460,6 +460,10 @@ Painted heroes alive (2026-12-01): every class but the archer has one picture; `
 `.hero-live.painted` (same breathe / sway as Reina) over a halo `.hl-phalo` in the look's colour (`saberLook().col`) with
 `bowSparks` around the figure; the Fashion figure `.sw-fig` breathes too (not riding).
 
+## Home pets in front of the hero (2026-12-10)
+User: "the character covers the pets" (cloak, tail and bow hid the side pets). Standing, the two side pets stand in front of her
+(z-index 3) and further out (left 15.5% / 63%); the front pet z-index 4. CSS "Home pets in front of the hero" at the end of `stage.css`.
+
 ## Home background calmer, rider sways (2026-12-07)
 User: "change the background a little, the icons and the characters are hard to see" and "the same swaying on the mount". The
 home garden painting is drawn in `.city-hud::before` softened (saturate .62, contrast .92, blur 2px) under the old gradients;
