@@ -433,7 +433,7 @@ function craftPreview(slot){
  const base={};for(const sec of [d.base,d.star])for(const [k,n]of Object.entries(sec))base[k]=Math.round((base[k]||0)+n);
  const rows=(o,star)=>Object.entries(o).filter(([,n])=>n).map(([k,n])=>`<p>${star?'<i>★</i>':''}<span>${lab(k)}</span><b>${val(k,n)}</b></p>`).join('');
  const gemKey=t.offense?'ATK / ARP':'HP / DEF',pieces=r.slots.find(x=>x.id===slot)?.name||slot;
- popup(`<div class="gc-card" style="--q:${q.color}"><div class="gc-head"><span class="loom-face q-${q.id}" style="--rarity:${q.color}">${gearArt(t)}<b>T${t.tier}</b>${q.stars?'<small>'+'★'.repeat(q.stars)+'</small>':''}</span><div><h2>T${t.tier} · ${t.name}</h2><p>Gear Power: <b>${fmt(d.power)}</b></p><p>Gear Level <b>${Math.max(1,r.requiredLevel(t.tier))}</b> · ${q.name}</p></div></div>
+ popup(`<div class="gc-card" style="--q:${q.color}"><div class="gc-head"><span class="loom-face q-${q.id}" style="--rarity:${q.color}">${gearArt(t)}<b>T${t.tier}</b>${starPips(q.stars)}</span><div><h2>T${t.tier} · ${t.name}</h2><p>Gear Power: <b>${fmt(d.power)}</b></p><p>Gear Level <b>${Math.max(1,r.requiredLevel(t.tier))}</b> · ${q.name}</p></div></div>
  <h3>Base Stats</h3><div class="gc-rows">${rows(base)}</div>
  ${Object.keys(d.perfect).length?`<h3>Perfect Stat</h3><div class="gc-rows gc-perf">${rows(d.perfect,true)}</div>`:''}
  <h3>Gem Stat</h3><div class="gc-rows gc-gem"><p>◇ <span>Empty socket (${gemKey})</span></p><p>◇ <span>Empty socket (${gemKey})</span></p><p>◇ <span>Empty socket (${gemKey})</span></p></div>
@@ -495,6 +495,8 @@ function craftDot(rank,tier,group){const r=WonderGear,rc=r.craftRecipe(rank,tier
 function craftDotAny(rank){const r=WonderGear,open=Math.min(r.maxTier,r.unlockedTier(S));for(const g of r.gearGroups)for(let t=r.craftTierFrom(rank);t<=open;t++)if(craftDot(rank,t,g))return true;return false}
 const craftDotI='<i class="loom-dot" aria-hidden="true">!</i>';
 let craftAsideTop=0;
+// Star column on a gear tile: always sized to fit five stars inside the tile (user 2026-12-10: "the bottom star is cut off everywhere").
+function starPips(n){return n?'<small class="pips"><i>'+'★'.repeat(n)+'</i></small>':''}
 function cityCraft(){
  if(typeof tierUpShown==='function'&&tierUpShown())return tierUpView();
  const r=eqRules(),eq=r.state(S);
@@ -512,7 +514,7 @@ function cityCraft(){
  const pool=craftPool();craftInputs=craftInputs.filter(id=>pool.some(e=>e.uid===id));
  const target=r.catalog[craftSlot+'-t'+craftTier],count=craftInputs.length,chance=r.craftChance(craftRank,count,craftTier,craftRoute),least=recipe.min;
  const mats=Object.entries(recipe.mats),ready=chance>0&&mats.every(([id,n])=>eq.materials[id]>=n)&&(!recipe.up||craftCore!==null);
- const pips=q=>q.stars?'<small>'+'★'.repeat(q.stars)+'</small>':'';
+ const pips=q=>starPips(q.stars);
  const face=(t,q)=>`<span class="loom-face q-${q.id}" style="--rarity:${q.color}">${gearArt(t)}<b>T${t.tier}</b>${pips(q)}</span>`;
  const places=Array.from({length:recipe.need},(_,i)=>{const e=pool.find(x=>x.uid===craftInputs[i]);return e?'<span class="loom-in">'+equipmentCell(e,{act:'craftAdd('+e.uid+')',pressed:true})+'<i class="loom-minus" aria-hidden="true">−</i></span>':`<button class="loom-plus" aria-label="Add a piece" onclick="craftPick()">${denPlain}+</button>`}).join('')+Array.from({length:recipe.places-recipe.need},()=>`<span class="loom-lock" title="Opens at a higher tier">🔒</span>`).join('');
  const stuff=mats.map(([id,n])=>{const m=r.materialDefs.find(m=>m.id===id),have=eq.materials[id];return `<button class="satchel-stack bag-tile" style="--rarity:${m.color}" aria-label="${m.name}, ${have} of ${n}" onclick="materialInfo('${id}')">${denPlain}${equipmentIcon(m.icon)}<b class="${have<n?'low':''}">${bagNum(have)}/${n}</b></button>`}).join('');

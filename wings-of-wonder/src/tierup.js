@@ -18,7 +18,7 @@ function tierUpPieces(group){
 }
 function tierUpFace(e,tier){
  const r=WonderGear,t=r.catalog[e.template.replace(/-t\d+$/,'-t'+tier)],q=r.gearRanks[r.gearRank(e)];
- return `<span class="loom-face tu-face q-${q.id}" style="--rarity:${q.color}">${gearArt(t)}<b>T${t.tier}</b>${q.stars?'<small>'+'★'.repeat(q.stars)+'</small>':''}${e.enhance?'<em>+'+e.enhance+'</em>':''}</span>`;
+ return `<span class="loom-face tu-face q-${q.id}" style="--rarity:${q.color}">${gearArt(t)}<b>T${t.tier}</b>${starPips(q.stars)}${e.enhance?'<em>+'+e.enhance+'</em>':''}</span>`;
 }
 // Only the stats the new tier changes (the tier factor lifts base and quality stats; enhancement, gems stay).
 // `most` caps the rows (base stats first) so the page fits 590 x 690; the rest is counted in one line.

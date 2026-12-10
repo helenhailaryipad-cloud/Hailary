@@ -19276,3 +19276,8 @@ html body[data-screen=cityCraft] #stage #main .loom .loom-routes button[aria-pre
 html body[data-screen=cityCraft] #stage #main .loom .loom-routes button::before,html body[data-screen=cityCraft] #stage #main .loom .loom-routes button::after{content:none!important}
 html body[data-screen=cityCraft] #stage #main .loom .loom-core{position:relative}
 html body[data-screen=cityCraft] #stage #main .loom .loom-worn{position:absolute;left:-3px;top:6px;padding:1px 4px;border-radius:4px;background:#e0a02c;color:#fff;font:800 8px/1.2 system-ui,sans-serif;font-style:normal;transform:rotate(-30deg);pointer-events:none;z-index:2}
+
+/* Star column fits the tile (2026-12-10, user: "the bottom star is cut off everywhere"): the column box is 78% of the tile
+   high, the stars are sized from it (five always fit), whatever font size the older rules gave. */
+html body #stage .loom-face small.pips,html body #modal .loom-face small.pips{position:absolute!important;left:3%!important;top:3%!important;right:auto!important;bottom:auto!important;width:19%!important;height:78%!important;container-type:size;font-size:0!important;line-height:0!important;letter-spacing:0!important;padding:0!important;margin:0!important;word-break:normal!important;pointer-events:none;z-index:2}
+html body #stage .loom-face small.pips i,html body #modal .loom-face small.pips i{display:block;width:1em;margin:0 auto;font:700 min(calc(100cqh / 5 / .95),100cqw)/.95 Arial,sans-serif;font-style:normal;text-align:center;word-break:break-all;color:inherit}
