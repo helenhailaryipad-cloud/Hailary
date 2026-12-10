@@ -9,7 +9,7 @@
 const GuildVault = {
   ranks: [1, 2, 3],                      // Purple, Orange (2★), 2-Star Red (places on WonderGear.gearRanks)
   give: { 1: 10, 2: 30, 3: 90 },         // contribution for a donated T1 piece, by quality
-  tierStep: .25,                         // +25% per tier above T1
+  tierStep: .25,                         // +25% per tier above T3 (no T1 / T2 gear)
   priceMul: 3,                           // withdraw price = donation reward x 3
   withdrawDaily: 3,
   capBase: 20, capStep: 4,               // capacity = 20 + 4 x guild level (max level 10 -> 60)
@@ -29,7 +29,7 @@ const GuildVault = {
   cap(lv) { return this.capBase + this.capStep * Math.max(1, Math.min(10, lv || 1)); },
   capMax() { return this.cap(10); },
   tierOf(tp) { return this.gear().catalog[tp].tier; },
-  reward(tp, r) { return Math.round(this.give[r] * (1 + this.tierStep * (this.tierOf(tp) - 1))); },
+  reward(tp, r) { return Math.round(this.give[r] * (1 + this.tierStep * Math.max(0, this.tierOf(tp) - 3))); },
   price(tp, r) { return this.reward(tp, r) * this.priceMul; },
   // A warehouse record as an equipment entry (for tiles, cards and stats).
   entry(x) { return { uid: 0, template: x.tp, enhance: x.e, stars: this.gear().gearRanks[x.r].stars, gems: x.g, rank: x.r }; },
@@ -51,7 +51,7 @@ const GuildVault = {
     const nIn = this.aiIn[0] + Math.floor(r() * (this.aiIn[1] - this.aiIn[0] + 1)), nOut = this.aiOut[0] + Math.floor(r() * (this.aiOut[1] - this.aiOut[0] + 1));
     const top = Math.max(1, Math.min(R.maxTier, R.unlockedTier(s)));
     for (let k = 0; k < nIn; k++) {
-      const t = start + Math.floor(r() * this.dayMs), who = r(), slot = R.slots[Math.floor(r() * R.slots.length)].id, tier = Math.max(1, top - Math.floor(r() * 2));
+      const t = start + Math.floor(r() * this.dayMs), who = r(), slot = R.slots[Math.floor(r() * R.slots.length)].id, tier = Math.max(3, top - Math.floor(r() * 2));
       let x = r(), rank = this.aiRanks[0][0]; for (const [q, p] of this.aiRanks) { x -= p; if (x < 0) { rank = q; break; } }
       out.push({ t, k: 'in', who, id: 'a' + this.day(start).replace(/-/g, '') + '-' + k, tp: slot + '-t' + tier, r: rank });
     }

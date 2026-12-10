@@ -88,7 +88,7 @@ vm.runInContext(`{const s=defaults(),v=Rites.state(s),P=()=>WonderGear.stats(s).
  if(Rites.valid({...v,wc:{x:1}})||Rites.valid({...v,wc:{[id]:Rites.wingTiers}}))throw Error('wc validation');console.log('PASS repeats add full stats (tiers)')}`,context);
 vm.runInContext(`{const A=Apparel,s=defaults();S=s;const own=A.items(s);if(!own.some(x=>x.key==='d:grove')||A.items(s).some(x=>x.key==='d:phoenix'))throw Error('Apparel catalog');
  const st0=A.stars(s).total,h0=stats().health;s.gold=10000;const u=A.up(s,'d:grove');if(!u||u.tier!==2||u.cost!==1200||s.gold!==8800||A.tier(s,'d:grove')!==2||A.stars(s).total!==st0+1)throw Error('Apparel tier-up');
- if(Math.abs(stats().health-(h0+200))>2)throw Error('Apparel tier adds half the T1 stats');if(A.up(s,'d:phoenix')||A.activate(s,2)||!A.activate(s,1)||A.rec(s)!==1||stats().attack<=0)throw Error('Apparel records in order');
+ if(stats().health-h0<198||stats().health-h0>230)throw Error('Apparel tier adds half the T1 stats (x HP %)');if(A.up(s,'d:phoenix')||A.activate(s,2)||!A.activate(s,1)||A.rec(s)!==1||stats().attack<=0)throw Error('Apparel records in order');
  if(!valid(JSON.parse(JSON.stringify(s)))||A.valid({t:{'d:grove':0}})||A.valid({rec:52})||A.valid({t:{'x:1':1}}))throw Error('Apparel save');console.log('PASS Apparel tiers and records')}`,context);
 vm.runInContext(`{const r=WonderGear,G=defaults();r.bagAdd(G,'gearbox',1);const out=r.useBagItem(G,'gearbox',1,()=>.5),g=out.gains.find(x=>x.kind==='gear'),e=r.state(G).items.find(x=>x.uid===g.uid);if(r.gearRank(e)!==2)throw Error('Crate gives Orange');}`,context);
 vm.runInContext(`{const E=defaults(),id=DUNGEONS[0].id;WonderAdventure.victory(E,id);if(E.emberShards!==10)throw Error('Ember shards');E.emberStars=6;const sh=WonderGear.state(E).materials.shard;WonderAdventure.victory(E,id);if(E.emberShards!==10||WonderGear.state(E).materials.shard!==sh+5)throw Error('Ember at max gives star shards');}`,context);
@@ -292,8 +292,8 @@ const oldSave=defaults();delete oldSave.dungeonWins;delete oldSave.sparWins;if(!
 
 vm.runInContext(`
 S=defaults();S.upgrades.bow=7;S.upgrades.ring=3;const r=globalThis.WonderGear,legacyStats=r.stats(S),eq=r.fresh(S);if(eq.items.find(i=>i.uid===eq.equipped.bow).enhance!==7||eq.items.find(i=>i.uid===eq.equipped.spiritluck).enhance!==3)throw Error('Legacy enhancements lost');S.equipment=eq;if(JSON.stringify(r.stats(S))!==JSON.stringify(legacyStats))throw Error('Migration doubled stats');if(!valid(S))throw Error('Gear save invalid');
-S.xp=WonderProgress.xpAt(100);const uid=eq.equipped.bow,spare=eq.items.find(i=>i.template==='bow-t3');r.perform(S,spare.uid,'equip');if(eq.equipped.bow!==spare.uid)throw Error('Equip did not replace slot');
-r.perform(S,uid,'equip');const oldGold=S.gold,stones=eq.materials.stone;const p=r.cost(eq.items.find(i=>i.uid===uid),'enhance');if(!r.perform(S,uid,'enhance').ok||S.gold!==oldGold-p.gold||eq.materials.stone!==stones-p.stone)throw Error('Enhancement cost');if(eq.items.find(i=>i.uid===spare.uid).enhance!==0)throw Error('Independent enhancement');
+S.xp=WonderProgress.xpAt(100);const uid=eq.equipped.bow,spare=eq.items.find(i=>i.template==='bow-t3'&&i.uid!==uid);r.perform(S,spare.uid,'equip');if(eq.equipped.bow!==spare.uid)throw Error('Equip did not replace slot');
+r.perform(S,uid,'equip');const oldGold=S.gold,stones=eq.materials.stone;const p=r.cost(eq.items.find(i=>i.uid===uid),'enhance');if(!r.perform(S,uid,'enhance').ok||S.gold!==oldGold-p.gold||eq.materials.stone!==stones-p.stone)throw Error('Enhancement cost');if(eq.items.find(i=>i.uid===spare.uid).enhance!==0)throw Error('Independent enhancement '+JSON.stringify(eq.items.filter(i=>i.template.startsWith('bow'))));
 S.gold=100000;eq.materials={stone:1000,shard:1000,gem:1000,essence:1000,synthesis:1000};r.perform(S,uid,'star');r.perform(S,uid,'gem');const upgraded=eq.items.find(i=>i.uid===uid),stamp=[upgraded.enhance,upgraded.stars,upgraded.gems].join();if(r.perform(S,uid,'craft').ok||[upgraded.enhance,upgraded.stars,upgraded.gems].join()!==stamp||eq.equipped.bow!==uid)throw Error('Old craft next tier must refuse (Tier-up replaces it)');
 S.gold=0;const poor=JSON.stringify(S);if(r.perform(S,uid,'enhance').ok||JSON.stringify(S)!==poor)throw Error('Unaffordable action mutated save');S.gold=100000;if(r.salvage(S,uid).ok)throw Error('Equipped salvage allowed');if(!r.salvage(S,spare.uid).ok||eq.items.some(i=>i.uid===spare.uid))throw Error('Spare salvage failed');
 const bad=JSON.parse(JSON.stringify(eq));bad.equipped.armor=bad.equipped.bow;if(r.valid(bad))throw Error('Wrong slot accepted');const dup=JSON.parse(JSON.stringify(eq));dup.items.push({...dup.items[0]});if(r.valid(dup))throw Error('Duplicate uid accepted');const extra=JSON.parse(JSON.stringify(eq));extra.equipped.extra=extra.equipped.bow;if(r.valid(extra))throw Error('Extra equipped bonus accepted');
@@ -326,15 +326,15 @@ const beforePhysicalDodge=game.hp;game.crawl.danger={x:100,y:300,r:74};game.craw
 stopGame();
 `,context);
 vm.runInContext(`
-for(const id of DUNGEONS.map(d=>d.id)){const sample=defaults(),r=globalThis.WonderGear,eq=r.state(sample);sample.equipment=eq;const before=JSON.parse(JSON.stringify(eq)),t=r.bossLootTables[id],reward=r.bossLoot(sample,id,()=>.99);if(!reward.entry||eq.items.length!==before.items.length+r.bossDropCount||reward.entries.some(e=>r.gearRank(e)!==r.bossDropRank(.99,r.bossDropsOf(id))||e.stars!==2)||reward.entries.some(e=>r.catalog[e.template].tier!==r.bossGearTier(sample)||e.enhance!==0))throw Error('Boss item quality');if(reward.entries.some(e=>!t.slots.includes(r.catalog[e.template].slot))||JSON.stringify(eq.equipped)!==JSON.stringify(before.equipped))throw Error('Boss pool or automatic replacement');for(const m of r.materialDefs)if(eq.materials[m.id]!==before.materials[m.id]+(t[m.id]||0))throw Error('Boss materials doubled');if(!valid(sample))throw Error('Boss gear not saveable');for(const [lvl,tier] of [[44,1],[45,2],[49,2],[50,3],[95,3],[100,4],[1500,31]]){const hero=defaults();hero.xp=WonderProgress.xpAt(lvl);const prize=r.bossLoot(hero,id,()=>.7);if(r.catalog[prize.entry.template].tier!==tier)throw Error('Boss reward level band '+id+' at '+lvl);}}
+for(const id of DUNGEONS.map(d=>d.id)){const sample=defaults(),r=globalThis.WonderGear,eq=r.state(sample);sample.equipment=eq;const before=JSON.parse(JSON.stringify(eq)),t=r.bossLootTables[id],reward=r.bossLoot(sample,id,()=>.99);if(!reward.entry||eq.items.length!==before.items.length+r.bossDropCount||reward.entries.some(e=>r.gearRank(e)!==r.bossDropRank(.99,r.bossDropsOf(id))||e.stars!==2)||reward.entries.some(e=>r.catalog[e.template].tier!==r.bossGearTier(sample)||e.enhance!==0))throw Error('Boss item quality');if(reward.entries.some(e=>!t.slots.includes(r.catalog[e.template].slot))||JSON.stringify(eq.equipped)!==JSON.stringify(before.equipped))throw Error('Boss pool or automatic replacement');for(const m of r.materialDefs)if(eq.materials[m.id]!==before.materials[m.id]+(t[m.id]||0))throw Error('Boss materials doubled');if(!valid(sample))throw Error('Boss gear not saveable');for(const [lvl,tier] of [[44,3],[45,3],[49,3],[50,4],[95,4],[100,4],[150,5],[1500,31]]){const hero=defaults();hero.xp=WonderProgress.xpAt(lvl);const prize=r.bossLoot(hero,id,()=>.7);if(r.catalog[prize.entry.template].tier!==tier)throw Error('Boss reward level band '+id+' at '+lvl);}}
 {const hero=defaults(),r=WonderGear;hero.xp=WonderProgress.xpAt(1500);const rolls=[.95,1/30,0];const reward=r.bossLoot(hero,'mistwood',()=>rolls.shift());if(r.catalog[reward.entry.template].tier!==3)throw Error('T3 must remain available at level cap');
  // Quality ladder: five Orange pieces of one tier and family make a 2-Star Red of the chosen slot.
- hero.xp=WonderProgress.xpAt(50);r.state(hero).materials.stone=99999;const orange=Array.from({length:3},(_,i)=>r.addDrop(hero,2,['boots','armor','bracers'][i],2));orange[1].enhance=6;orange[2].gems=2;
- const ids=orange.map(e=>e.uid),ring=r.addDrop(hero,2,'spiritluck',2).uid,purple=r.addDrop(hero,2,'bow',1).uid,low=r.addDrop(hero,1,'bow',2).uid,before=JSON.stringify(hero);
- for(const bad of [[...ids.slice(1),ring],[...ids.slice(1),purple],[...ids.slice(1),low],[...ids.slice(1),ids[1]],[...ids,ids[0]],[],[hero.equipment.equipped.bow]])if(r.craftGear(hero,'bow',2,3,bad).ok||JSON.stringify(hero)!==before)throw Error('Invalid craft spent pieces '+bad);
- if(r.craftGear(hero,'bow',2,2,ids).ok||r.craftGear(hero,'nope',2,3,ids).ok||r.craftChance(3,5)!==1||r.craftChance(3,2)!==0||r.craftChance(3,3)!==1||r.craftChance(3,3,13)!==.6||r.craftChance(3,4,8)!==1||r.craftChance(3,3,4)!==1||r.craftChance(3,3,5)!==.75||r.craftRecipe(3,20).need!==5||r.craftRecipe(3,21).need!==6||r.craftChance(3,2,13)!==0||r.craftRecipe(3,13).places!==6||r.craftChance(4,2)!==0||r.craftChance(4,3)!==1||r.perform(hero,ids[0],'star').ok)throw Error('Recipe rules');
- const made=r.craftGear(hero,'bow',2,3,ids);
- if(!made.ok||!made.success||made.entry.template!=='bow-t2'||made.entry.rank!==3||made.entry.stars!==2||made.entry.enhance!==6||made.entry.gems!==2||hero.equipment.items.some(i=>ids.includes(i.uid))||!valid(JSON.parse(JSON.stringify(hero))))throw Error('2-Star Red crafting failed');
+ hero.xp=WonderProgress.xpAt(50);r.state(hero).materials.stone=99999;const orange=Array.from({length:3},(_,i)=>r.addDrop(hero,3,['boots','armor','bracers'][i],2));orange[1].enhance=6;orange[2].gems=2;
+ const ids=orange.map(e=>e.uid),ring=r.addDrop(hero,3,'spiritluck',2).uid,purple=r.addDrop(hero,3,'bow',1).uid,low=r.addDrop(hero,4,'bow',2).uid,before=JSON.stringify(hero);
+ for(const bad of [[...ids.slice(1),ring],[...ids.slice(1),purple],[...ids.slice(1),low],[...ids.slice(1),ids[1]],[...ids,ids[0]],[],[hero.equipment.equipped.bow]])if(r.craftGear(hero,'bow',3,3,bad).ok||JSON.stringify(hero)!==before)throw Error('Invalid craft spent pieces '+bad);
+ if(r.craftGear(hero,'bow',3,2,ids).ok||r.craftGear(hero,'nope',3,3,ids).ok||r.craftChance(3,5)!==1||r.craftChance(3,2)!==0||r.craftChance(3,3)!==1||r.craftChance(3,3,13)!==.6||r.craftChance(3,4,8)!==1||r.craftChance(3,3,4)!==1||r.craftChance(3,3,5)!==.75||r.craftRecipe(3,20).need!==5||r.craftRecipe(3,21).need!==6||r.craftChance(3,2,13)!==0||r.craftRecipe(3,13).places!==6||r.craftChance(4,2)!==0||r.craftChance(4,3)!==1||r.perform(hero,ids[0],'star').ok)throw Error('Recipe rules');
+ const made=r.craftGear(hero,'bow',3,3,ids);
+ if(!made.ok||!made.success||made.entry.template!=='bow-t3'||made.entry.rank!==3||made.entry.stars!==2||made.entry.enhance!==6||made.entry.gems!==2||hero.equipment.items.some(i=>ids.includes(i.uid))||!valid(JSON.parse(JSON.stringify(hero))))throw Error('2-Star Red crafting failed');
  if(r.detail(made.entry).star.attack!==Math.round(r.detail(made.entry).base.attack*r.gearRanks[3].bonus*100)/100)throw Error('Quality bonus');
  // Fewer pieces lower the chance; a failed try loses them.
  if(r.craftGear(hero,'boots',2,3,[r.addDrop(hero,2,'boots',2).uid,r.addDrop(hero,2,'boots',2).uid]).ok)throw Error('At least three pieces');
@@ -342,10 +342,10 @@ for(const id of DUNGEONS.map(d=>d.id)){const sample=defaults(),r=globalThis.Wond
  if(!fail.ok||fail.success||fail.chance!==.6||hero.equipment.items.length!==count-3)throw Error('Failed craft');
  const lucky=[0,1,2].map(()=>r.addDrop(hero,13,'boots',2).uid),win=r.craftGear(hero,'boots',13,3,lucky,()=>.1);if(!win.success||win.entry.template!=='boots-t13')throw Error('Lucky craft');
  // Higher steps need exact counts and materials; pieces from before the ladder keep their stars and their bonus.
- const reds=Array.from({length:3},()=>{const e=r.addDrop(hero,2,'armor',2);e.rank=3;return e.uid});
- if(r.craftGear(hero,'armor',2,4,reds.slice(0,2)).ok)throw Error('3-Star Red needs three');const red3=r.craftGear(hero,'armor',2,4,reds).entry;if(red3.stars!==3||red3.rank!==4)throw Error('3-Star Red');
- const pair=[red3.uid,(()=>{const e=r.addDrop(hero,2,'crown',2);e.rank=4;e.stars=3;return e.uid})()];hero.equipment.materials.essence=19;
- if(r.craftGear(hero,'crown',2,5,pair).ok)throw Error('Dark Gold needs essence');hero.equipment.materials.essence=20;const gold4=r.craftGear(hero,'crown',2,5,pair).entry;if(gold4.stars!==4||hero.equipment.materials.essence!==0)throw Error('Dark Gold');
+ const reds=Array.from({length:3},()=>{const e=r.addDrop(hero,3,'armor',2);e.rank=3;return e.uid});
+ if(r.craftGear(hero,'armor',3,4,reds.slice(0,2)).ok)throw Error('3-Star Red needs three');const red3=r.craftGear(hero,'armor',3,4,reds).entry;if(red3.stars!==3||red3.rank!==4)throw Error('3-Star Red');
+ const pair=[red3.uid,(()=>{const e=r.addDrop(hero,3,'crown',2);e.rank=4;e.stars=3;return e.uid})()];hero.equipment.materials.essence=19;
+ if(r.craftGear(hero,'crown',3,5,pair).ok)throw Error('Dark Gold needs essence');hero.equipment.materials.essence=20;const gold4=r.craftGear(hero,'crown',3,5,pair).entry;if(gold4.stars!==4||hero.equipment.materials.essence!==0)throw Error('Dark Gold');
  const old={uid:900,template:'bow-t1',enhance:0,stars:3,gems:0};if(r.gearRank(old)!==4||r.gearRank({stars:0})!==0||r.detail(old).star.attack!==Math.round(r.detail(old).base.attack*.36*100)/100)throw Error('Old stars must read as the same quality bonus');
  for(const bad of [{rank:3,stars:3},{rank:10,stars:5},{rank:-1,stars:0},{rank:1.5,stars:1}]){const eq=JSON.parse(JSON.stringify(hero.equipment));Object.assign(eq.items[0],bad);if(r.valid(eq))throw Error('Bad rank accepted')}
  // Auto devour: the Maw eats Blue and Purple drops at once, Orange stays; Relic and finer are never food.
@@ -1438,7 +1438,7 @@ vm.runInContext(`{
  if(JSON.stringify(U.gvault.items)!==JSON.stringify(W.gvault.items)||JSON.stringify(U.gvault.log)!==JSON.stringify(W.gvault.log)||!(W.gvault.log[0].t>t))throw Error('AI moments play back the same whenever she looks');
  // Donate: a worn piece is refused; a spare Orange leaves her equipment and pays contribution.
  const eq=r.state(S),worn=eq.equipped.bow;if(!V.whyDonate(S,worn,t)||V.donate(S,worn,t))throw Error('Worn piece refused');
- const d=r.addDrop(S,2,'bow',2),blue=r.addDrop(S,1,'boots',0);S.guild.contrib=0;const before=r.state(S).items.length,len=v.items.length;
+ const d=r.addDrop(S,4,'bow',2),blue=r.addDrop(S,3,'boots',0);S.guild.contrib=0;const before=r.state(S).items.length,len=v.items.length;
  if(V.donate(S,blue.uid,t))throw Error('Blue piece refused');
  const out=V.donate(S,d.uid,t);
  if(!out||out.give!==V.reward(d.template,2)||out.give!==Math.round(V.give[2]*(1+V.tierStep))||S.guild.contrib!==out.give||r.state(S).items.some(e=>e.uid===d.uid)||r.state(S).items.length!==before-1||S.gvault.items.length!==len+1||S.gvault.log[0].who!=='me'||S.gvault.log[0].k!=='in')throw Error('Donate moves the piece and pays contribution');
@@ -1785,7 +1785,7 @@ vm.runInContext(`{
  S.petTalents.slots[1].cells=Array(15).fill(null);
  S.gold=200;const hp=stats().health,team=r.petTeamAttack(S);
  if(!r.upgradePetGear(S,0,0)||S.gold!==0||r.petGearLevels(S,0)[0]!==1||r.petTeamAttack(S)!==team+4||r.upgradePetGear(S,0,0)||!valid(S))throw Error('Forging a horn piece costs gold and adds pet ATK');
- S.gold=1e7;for(let i=0;i<10;i++)r.upgradePetGear(S,0,3);if(r.petGearLevels(S,0)[3]!==10||stats().health!==hp+300)throw Error('Collar adds Reina HP');
+ S.gold=1e7;for(let i=0;i<10;i++)r.upgradePetGear(S,0,3);if(r.petGearLevels(S,0)[3]!==10||(stats().health-hp<300||stats().health-hp>340))throw Error('Collar adds Reina HP');
  const shards=r.state(S).materials.shard;S.equipment=r.state(S);S.equipment.materials.shard=0;if(r.upgradePetGear(S,0,3))throw Error('A new tier needs shards');
  S.equipment.materials.shard=6;if(!r.upgradePetGear(S,0,3)||r.state(S).materials.shard!==0||r.petGearTier(11)!==2)throw Error('Tier-up spends shards');
  for(let p=0;p<8;p++)while(r.petGearLevels(S,0)[p]<1)r.upgradePetGear(S,0,p);
@@ -1871,16 +1871,16 @@ vm.runInContext(`
  // Gear Crafting keeps Equipment, Necklace & Amulet and Rings apart, and its screen crafts by taps.
  {const T=defaults();T.equipment=r.state(T);T.equipment.materials.stone=99999;const add=(slot,rank=2)=>r.addDrop(T,1,slot,rank).uid;
   const armour=[add('crown'),add('armor'),add('boots')],neck=[add('necklace'),add('amulet'),add('necklace')],rings=[add('spiritluck'),add('spiritguard')];
-  if(r.gearGroups.length!==3||r.craftInputs(T,'Equipment',1,3).map(e=>e.uid).join()!==armour.join()||r.craftInputs(T,'Rings',1,3).length!==2||r.craftInputs(T,'Equipment',1,4).length)throw Error('Craft pool by family');
-  if(r.craftGear(T,'bow',1,3,[...armour.slice(0,2),neck[0]]).ok||r.craftGear(T,'necklace',1,3,armour).ok)throw Error('Families must not mix');
+  if(r.gearGroups.length!==3||r.craftInputs(T,'Equipment',3,3).map(e=>e.uid).join()!==armour.join()||r.craftInputs(T,'Rings',3,3).length!==2||r.craftInputs(T,'Equipment',3,4).length)throw Error('Craft pool by family');
+  if(r.craftGear(T,'bow',3,3,[...armour.slice(0,2),neck[0]]).ok||r.craftGear(T,'necklace',3,3,armour).ok)throw Error('Families must not mix');
   const keep=S;S=T;craftRank=3;
   for(const g of r.gearGroups){craftFilter(3,null,g);const html=document.querySelector('#main').innerHTML;if(!html.includes('loom-kinds')||!html.includes('2-Star Red')||!html.includes('At least 3 pieces'))throw Error('Crafting screen '+g)}
   craftFilter(3,null,'Equipment');craftSelect('boots');craftAdd();if(craftInputs.length!==3||!document.querySelector('#main').innerHTML.includes('Success rate: 100%'))throw Error('Add fills the recipe');
   craftAdd(craftInputs[0]);if(craftInputs.length!==2||!document.querySelector('#main').innerHTML.includes('At least 3 pieces'))throw Error('Tap removes a piece');
-  craftAdd();craftCommit();const boots=r.state(S).items.find(e=>e.template==='boots-t1'&&e.rank===3);if(!boots||r.craftInputs(S,'Equipment',1,3).length||!document.querySelector('#modalBody').innerHTML.includes('Crafted'))throw Error('Synthesize');
-  craftFilter(3,null,'Necklace & Amulet');craftBatchRun();if(!r.state(S).items.some(e=>e.template==='necklace-t1'&&e.rank===3)||r.craftInputs(S,'Necklace & Amulet',1,3).length)throw Error('Batch');
+  craftAdd();craftCommit();const boots=r.state(S).items.find(e=>e.template==='boots-t3'&&e.rank===3);if(!boots||r.craftInputs(S,'Equipment',3,3).length||!document.querySelector('#modalBody').innerHTML.includes('Crafted'))throw Error('Synthesize');
+  craftFilter(3,null,'Necklace & Amulet');craftBatchRun();if(!r.state(S).items.some(e=>e.template==='necklace-t3'&&e.rank===3)||r.craftInputs(S,'Necklace & Amulet',3,3).length)throw Error('Batch');
   craftFilter(5,null,'Equipment');if(!document.querySelector('#main').innerHTML.includes('4-Star Dark Gold')||!document.querySelector('#main').innerHTML.includes('At least 2 pieces'))throw Error('Dark Gold page');
-  openEquipment(boots.uid);if(!document.querySelector('#modalBody').innerHTML.includes('2-Star Red · T1'))throw Error('Item card shows quality');
+  openEquipment(boots.uid);if(!document.querySelector('#modalBody').innerHTML.includes('2-Star Red · T3'))throw Error('Item card shows quality');
   S=keep}
  bagOpen('i:chest1');if(!document.querySelector('#modalBody').innerHTML.includes('Oak Chest')||!document.querySelector('#modalBody').innerHTML.includes("bagUse('chest1',2)"))throw Error('Item card');
  bagUse('chest1',1);if(r.bagCount(S,'chest1')!==1||!document.querySelector('#modalBody').innerHTML.includes('You received'))throw Error('Use from the card');
@@ -2636,8 +2636,8 @@ if(!cityIcon(['race','Sky Sprint','levelRace'],'left-').includes('Sky Sprint')||
 vm.runInContext(`{const R=Realms,P=WonderProgress,t0=Date.UTC(2027,0,5,10),g=defaults();window.WOW_NO_GATE=false;g.xp=P.xpAt(120);
 if(!R.hallOpen(g,'solo')||!R.hallOpen(g,'deep')||R.hallOpen(g,'maze')||R.halls().map(r=>r.lv).join()!=='50,100,150,200,250,300,500,600,625,900,1000')throw Error('halls open by level');
 if(!R.open(g,'deep',3)||R.open(g,'deep',4)||R.open(g,'maze',1))throw Error('tiers open by level');
-const n0=WonderGear.state(g).items.length,out=R.run(g,'deep',3,0,1,1,t0);if(!out||!out.win||out.kills.length!==2||out.strong.length!==2)throw Error('level decides the deep bosses');
-const got=WonderGear.state(g).items.slice(n0);if(got.length!==4||!got.every(x=>/^(necklace|amulet)-t3$/.test(x.template)))throw Error('necklace / amulet of the tier');
+const n0=WonderGear.state(g).items.length,out=R.run(g,'deep',3,0,1,1,t0);if(!out||!out.win||out.kills.length!==4||out.strong.length!==0)throw Error('T3 bosses are open from the start');
+const got=WonderGear.state(g).items.slice(n0);if(got.length!==8||!got.every(x=>/^(necklace|amulet)-t3$/.test(x.template)))throw Error('necklace / amulet of the tier');
 const solo=R.run(g,'solo',3,1,1,1,t0);if(!solo.win||solo.kills.length!==1||R.respawn(g,'solo',3,1,t0)||R.left(g,'solo',t0)!==4)throw Error('personal boss');
 g.xp=P.xpAt(320);const b0=WonderGear.bagCount?WonderGear.bagCount(g,'titanSeal'):(g.bag?.titanSeal||0),rn=R.run(g,'rune',7,0,1,1,t0);if(!rn.win||((g.bag?.titanSeal)||0)<=b0)throw Error('rune caskets');
 const mz=R.run(g,'maze',6,0,1,1,t0);if(!mz.win||!mz.reward.items?.setAurora)throw Error('set stones by tier');

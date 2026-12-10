@@ -177,7 +177,7 @@ const Realms = {
   aiLog(id, now = Date.now(), n = 8) {
     const names = ['Lumi', 'Kestrel', 'Nyra', 'Orin', 'Sable', 'Tamsin', 'Wren', 'Faye', 'Bram', 'Ivo', 'Mirel', 'Juno'];
     return Array.from({ length: n }, (_, i) => { const slot = Math.floor(now / 9e4) - i, h = (slot * 2654435761 + Realms.index(id) * 97) >>> 0;
-      return { t: slot * 9e4 + (h % 9e4), who: names[h % names.length], f: 1 + (h >>> 4) % Realms.floorsOf(id), b: (h >>> 9) % 4 }; });
+      return { t: slot * 9e4 + (h % 9e4), who: names[h % names.length], f: Realms.get(id)?.gear ? 3 + (h >>> 4) % (Realms.gearTiers - 2) : 1 + (h >>> 4) % Realms.floorsOf(id), b: (h >>> 9) % 4 }; });
   },
   due(s, now) { return Realms.list.some(r => !r.gear && Realms.left(s, r.id, now) > 0 && (Realms.state(s, now).best[r.id] || 0) > 0); },
   valid(v) {
@@ -229,12 +229,12 @@ const rlF = (id, f) => Realms.get(id)?.gear ? 'T' + f : f + 'F';
 function showRealm(id) {
   clearInterval(realmTimer); realmFightGen++; if (typeof bagArtVars === 'function') bagArtVars();
   const R = Realms.get(id), v = Realms.state(S), now = Date.now(), power = stats().power, best = v.best[id] || 0, left = Realms.left(S, id), tot = Realms.total(S, id);
-  const gear = !!R.gear, lvNow = Realms.heroLv(S); if (realmFloor > Realms.floorsOf(id)) realmFloor = 1;
+  const gear = !!R.gear, lvNow = Realms.heroLv(S); if (realmFloor > Realms.floorsOf(id)) realmFloor = 1; if (gear && realmFloor < 3) realmFloor = 3;
   const f = realmFloor, lock = !Realms.open(S, id, f), B = Realms.boss(id, f, realmBoss), ok = Realms.ready(S, id, f, realmBoss, power), mask = Realms.mask(S, id, f);
   realmMerge = Math.max(1, Math.min(realmMerge, Math.max(1, left)));
   const beat = mask & (1 << realmBoss), part = beat ? Realms.part(id, f, realmBoss) : Realms.double(Realms.part(id, f, realmBoss)), foc = Realms.focused(S, id, f, realmBoss);
   const side = (icon, label, act) => `<button class="rl-ic" onclick="${act}">${denPlain}<i>${icon}</i><span>${label}</span></button>`;
-  const floors = Array.from({ length: Realms.floorsOf(id) }, (_, i) => { const n = i + 1, o = Realms.open(S, id, n), dn = gear ? mask === 15 && n === f || Realms.mask(S, id, n) === 15 : n <= best;
+  const floors = Array.from({ length: Realms.floorsOf(id) }, (_, i) => { const n = i + 1; if (gear && n < 3) return ''; const o = Realms.open(S, id, n), dn = gear ? mask === 15 && n === f || Realms.mask(S, id, n) === 15 : n <= best;
     return `<button class="rl-ft ${n === f ? 'on' : ''} ${o ? '' : 'lock'} ${dn ? 'done' : ''}" onclick="realmFloor=${n};realmBoss=0;showRealm('${id}')">${denPlain}${rlF(id, n)}${dn ? '<i>✓</i>' : ''}</button>`; }).join('');
   const cards = [0, 1, 2, 3].map(b => { const x = Realms.boss(id, f, b), dead = Realms.respawn(S, id, f, b, now), fb = Realms.focused(S, id, f, b), got = mask & (1 << b), rd = Realms.ready(S, id, f, b, power);
     return `<button class="rl-bc ${b === realmBoss ? 'on' : ''} ${lock ? 'lock' : ''} ${dead ? 'dead' : ''}" onclick="realmBoss=${b};showRealm('${id}')">${denPlain}${lock ? '<i class="rl-tag red">Locked</i>' : fb ? '<i class="rl-tag">Focused</i>' : ''}${!got && !lock ? '<i class="rl-x2">×2</i>' : ''}
