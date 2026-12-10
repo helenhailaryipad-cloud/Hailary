@@ -1454,6 +1454,11 @@ tide-turtle, thunder-tiger, snow-owl, rainbow-phoenix, midnight-steed, honey-bea
   wings scaled with it); while riding the side pets step outward and in front (`:has(.city-hero.riding) .city-pet-0/1`).
   Riding wings from her back (2026-12-05, user: "the wings flew off a little"): `.city-wings.riding:not(.starter)` left 20.7%,
   top 26.5% (2026-12-07, user: "the wings fell down"; 13.2% / 30% sat left of and below her back) puts the root on her shoulder blades; then 24.3% (2026-12-09, user drew them higher again); then left 10.6% (2026-12-10, user: "from Reina's shoulder blades, not the horse": the pair was centred over the horse's neck, now on her back); starter wings w0-w3 (`.starter`, root low in the art) stay.
+- Riding hair not cut (2026-12-10, user: "the hair is a little cut off"): the mounted frame (rows 44..980 of the 1024 paintings)
+  cut tall hair flat. Hair layers `fit-control-mounthair-<n>` are now 1024 x 980 (rows 0..980, `save(..., top=0)` in
+  build-mounted.py) and `composeMountedCanvas` draws a 1024 x 980 picture (`MOUNT_TOP` 44, `MOUNT_H` 980; base / dress at y 44;
+  an old 936-row hair layer is drawn at y 44). Home box grows upward (CSS "Riding picture is 1024 x 980": top 29.4%, height
+  35.6%), so mount and rider keep size and feet line; other mount pictures (Fashion, Companion) are ~4% smaller in tall boxes.
 - UI: Fashion has a fifth tab, Mounts (`mountFittingRoom`, `rideFashionMount`). Optional save fields `S.mountsOwned`
   (ids) and `S.mountPick` (last chosen); `chosenMount()` is what the Ride button mounts. Mounted keys are
   `#mounted-<dress>-<hair>~<mount>` (no suffix for the tabby). Mounts are cosmetic: no stats.

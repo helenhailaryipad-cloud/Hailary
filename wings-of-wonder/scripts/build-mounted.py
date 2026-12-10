@@ -5,7 +5,8 @@ hairstyle is a painting of ONE fixed base (bald Reina in a bodysuit on the
 Silver Tabby, scripts/art-source/mounted/base.webp). A layer is the set of
 pixels that differ from that base, so base + dress layer + hair layer always
 line up. Sources are 1024 x 1024; the game frame is rows 44..980 (1024 x 936,
-the proportions of the old riding portrait).
+the proportions of the old riding portrait). Hair layers keep rows 0..980 (1024 x 980)
+so hair above the frame is not cut; composeMountedCanvas draws a 1024 x 980 picture.
 
     python3 scripts/build-mounted.py            # everything
     python3 scripts/build-mounted.py emberveil 9  # some dresses / hairs
@@ -32,8 +33,8 @@ WARM_HAIR = {1, 2, 4, 6, 13, 15, 19}      # chestnut, copper, gold: hair tones c
 
 def box(x0, y0, x1, y1):
     m = np.zeros((1024, 1024), bool); m[y0:y1, x0:x1] = True; return m
-def save(name, a, quality):
-    im = img(fit.clean_rgb(a)).crop((0, TOP, 1024, BOTTOM))
+def save(name, a, quality, top=TOP):
+    im = img(fit.clean_rgb(a)).crop((0, top, 1024, BOTTOM))
     im.save(OUT/(name+'.webp'), lossless=True); im.save(HOST/(name+'.avif'), quality=quality, speed=4); return im
 
 B = arr(Image.open(SRC/'base.webp'))
@@ -89,7 +90,7 @@ def build_hair(i):
         R, G, Bl = P[..., 0], P[..., 1], P[..., 2]
         m &= ~(HEAD & (yy > 128) & (R-G > 25) & (G >= Bl-5) & (R > 90) & (G-Bl < 70))   # jaw and neck only
     out = P.copy(); out[..., 3] = np.maximum(np.where(m, 255, 0), FACE_SOFT*255*(P[..., 3] > 100))
-    return save('fit-control-mounthair-'+str(i), out, 60)
+    return save('fit-control-mounthair-'+str(i), out, 60, 0)   # rows 0..980: tall hair is never cut (2026-12-10)
 
 _cache = {}
 def mount_paintings():
@@ -153,6 +154,6 @@ if __name__ == '__main__':
     sheet = Image.new('RGB', (1024*4, 936*((len(DRESSES)+3)//4)), '#dfe9ef')
     for k, n in enumerate(DRESSES):
         look = base.copy(); look.alpha_composite(Image.open(OUT/f'fit-control-mount-{n}.webp').convert('RGBA'))
-        look.alpha_composite(Image.open(OUT/f'fit-control-mounthair-{HAIRS[(k*5+11) % len(HAIRS)]}.webp').convert('RGBA'))
+        look.alpha_composite(Image.open(OUT/f'fit-control-mounthair-{HAIRS[(k*5+11) % len(HAIRS)]}.webp').convert('RGBA').crop((0, TOP, 1024, BOTTOM)))
         sheet.paste(look, ((k % 4)*1024, (k//4)*936), look)
     sheet.save('/tmp/mounted.png'); print('Built mounted layers; review /tmp/mounted.png')

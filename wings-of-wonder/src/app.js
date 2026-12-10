@@ -1192,16 +1192,19 @@ function mountedLookPath(mount=currentMount()?.id||'silver-tabby'){
 async function composeMountedCanvas(dress,hair,mount='silver-tabby'){
  const steed=mounts.find(m=>m.id===mount)||mounts[0];
  const [base,cloth,locks]=await Promise.all([steed.base,'fit-control-mount-'+dress,'fit-control-mounthair-'+hair].map(id=>styleImage(artPath(id))));
- const c=document.createElement('canvas');c.width=1024;c.height=936;const ctx=c.getContext('2d');
- const part=(image,y0,y1)=>{ctx.save();ctx.beginPath();ctx.rect(0,y0,1024,y1-y0);ctx.clip();ctx.drawImage(image,0,0,1024,936);ctx.restore();};
- ctx.drawImage(base,0,0,1024,936);
+ // 1024 x 980: the 936-row riding frame sits 44 rows down, so tall hair above it is not cut (2026-12-10).
+ const c=document.createElement('canvas');c.width=1024;c.height=MOUNT_H;const ctx=c.getContext('2d');
+ const tall=locks.naturalHeight*1024/locks.naturalWidth>950,hy=tall?0:MOUNT_TOP,hh=tall?MOUNT_H:936;
+ const part=(y0,y1)=>{ctx.save();ctx.beginPath();ctx.rect(0,y0,1024,y1-y0);ctx.clip();ctx.drawImage(locks,0,hy,1024,hh);ctx.restore();};
+ ctx.drawImage(base,0,MOUNT_TOP,1024,936);
  // Hair that hangs down her back: below the ear it goes behind capes and sleeves.
  const behind=hair===11||wardrobeBackHairs.has(hair);
- if(behind)part(locks,138,936);
- ctx.drawImage(cloth,0,0,1024,936);
- if(behind)part(locks,0,140);else ctx.drawImage(locks,0,0,1024,936);
+ if(behind)part(MOUNT_TOP+138,MOUNT_H);
+ ctx.drawImage(cloth,0,MOUNT_TOP,1024,936);
+ if(behind)part(0,MOUNT_TOP+140);else ctx.drawImage(locks,0,hy,1024,hh);
  return c;
 }
+const MOUNT_TOP=44,MOUNT_H=980;
 
 function registeredFashionRoom(){
   const look=registeredLook(),isHair=fashionCategory==='Hair';
