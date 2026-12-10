@@ -11,6 +11,8 @@ const Ladder = {
   max: 5, regenMs: 2 * 3600e3,                 // stored challenges, one comes back every 2 h
   buyMax: 5, buyPrice: 20, buyBase: 3,         // extra challenges a UTC day (3, SVIP 8: 4, SVIP 10: 5), prisms each
   honorWin: 60, honorLoss: 20,
+  xpWin: .05, xpLoss: .015,                    // share of the EXP her current level needs
+  bigGap: 1.4,                                 // a fight is played out only when one side is this many times stronger (and not a repeat)
   settleHour: 22,                              // ranking reward settles at 22:00 UTC
   likeMax: 10, likeGold: 100,
   men: ['Kaelen', 'Thorne', 'Orrin', 'Bram', 'Fennick', 'Rowan', 'Darian', 'Perrin', 'Tobiah', 'Aldric', 'Corwin', 'Hollis', 'Galen', 'Lorcan', 'Caspian', 'Evander', 'Ansel', 'Brennan', 'Cyrus', 'Dorian', 'Emeric', 'Faolan', 'Gideon', 'Hale', 'Ivo', 'Jasper', 'Kieran', 'Leander', 'Matthias', 'Nico', 'Oswin', 'Quillon'],
@@ -91,6 +93,13 @@ const Ladder = {
     return out.map(i => this.ai(v.base, i));
   },
   refresh(s, now) { this.state(s, now).seed++; },
+  // The reference plays a fight only when the powers are far apart; a close match, or the same rival again the same day, goes
+  // straight to the result (user, 2026-12-10).
+  showFight(s, foe, power, now = Date.now()) {
+    const v = this.state(s, now), today = this.day(now), k = Math.max(power, 1) / Math.max(foe.power, 1);
+    if (v.log.some(e => e.foe === foe.name && this.day(e.t) === today)) return false;
+    return k >= this.bigGap || k <= 1 / this.bigGap;
+  },
   chance(power, foe) { return Math.max(.05, Math.min(.97, .5 + (power / foe - 1) * 1.5)); },
   // A lost fight keeps her points (as in the reference: "when you fail, the points remain the same").
   gain(my, foe, win) { const d = foe - my; return win ? Math.max(5, Math.min(40, Math.round(20 + d / 20))) : 0; },
@@ -192,12 +201,13 @@ function ladderGo() {
   if (ladderBusy) return;
   const v = ladderState(); if (v.att < 1) return ladderBuyPop();
   const f = Ladder.rivals(S)[ladderPick]; if (!f) return;
-  const power = stats().power, res = Ladder.fight(S, f.i, power); if (!res) return;
+  const power = stats().power, show = Ladder.showFight(S, f, power), lv = WonderProgress.level(S.xp || 0), res = Ladder.fight(S, f.i, power); if (!res) return;
+  res.xp = Math.max(1, Math.round(WonderProgress.need(lv) * (res.win ? Ladder.xpWin : Ladder.xpLoss))); gain(0, 0, res.xp);
   if (typeof trailTick === 'function') trailTick('arena');
   save(); ladderBusy = true;
-  const room = $('.ar2'); if (!room) { ladderBusy = false; return ladderResult(res); }
+  const room = $('.ar2'); if (!room || !show) { ladderBusy = false; return ladderResult(res); }
   const ov = document.createElement('div'); ov.className = 'ar-duel';
-  ov.innerHTML = `<div class="ar-side me"><img src="${reinaWorldLookPath()}" alt=""><b>Reina</b><i><em></em></i><small>⚔ ${fmt(power)}</small></div><div class="ar-vs">VS</div>
+  ov.innerHTML = `<div class="ar-side me"><img src="${reinaWorldLookPath()}" alt=""><b>${esc(S.name)}</b><i><em></em></i><small>⚔ ${fmt(power)}</small></div><div class="ar-vs">VS</div>
     <div class="ar-side foe">${ladderFig(res.foe)}<b>${esc(res.foe.name)} <em>AI</em></b><i><em></em></i><small>⚔ ${fmt(res.foe.power)}</small></div>
     <button class="ar-skip" onclick="ladderSkip()">${denPlain}Skip</button>`;
   room.appendChild(ov);
@@ -215,13 +225,21 @@ function ladderGo() {
 }
 function ladderSkip() { clearTimeout(ladderTimer); if (ladderPending) ladderFinish(ladderPending); }
 function ladderFinish(res) { clearTimeout(ladderTimer); ladderPending = null; ladderBusy = false; $('.ar-duel')?.remove(); if (screen !== 'cityGameplay') return; cityGameplay(); ladderResult(res); }
+const LADDER_EXIT = 5; let ladderExitT = 0;
+// Result like the reference: VS card (her points +n, the rival's -n), EXP and Honor gained, auto exit after a few seconds.
 function ladderResult(res) {
-  const rk = n => n > Ladder.size ? '—' : fmt(n);
-  resultShow({ win: res.win, title: res.win ? 'Victory!' : 'Defeat', kicker: 'Sky Arena · ' + res.foe.name + ' (AI)', stars: null,
-    body: `<p class="ar-moved">👑 <b class="${res.gain > 0 ? 'up' : 'down'}">${res.gain > 0 ? '+' : ''}${res.gain}</b> · ${fmt(res.pts)} points<br>Ranking ${res.to !== res.from ? `No.${rk(res.from)} → <b class="${res.to < res.from ? 'up' : 'down'}">No.${rk(res.to)}</b>` : 'No.' + rk(res.to)}</p>
-      <div class="bag-gains"><span class="bag-gain" style="--rarity:#e0a030">${ladderHonor()}<b>+${res.honor}</b><small>Honor</small></span></div>`,
-    buttons: [['Arena', 'gold', 'resultClose();cityGameplay()']] });
+  if (screen === 'cityGameplay') cityGameplay();
+  const lost = res.win ? Math.max(1, Math.round(res.gain * 1.5)) : 0, face = (typeof reinaFaceUrl === 'function' && reinaFaceUrl()) || artPath('reina-avatar');
+  const side = (img, name, pts, d) => `<div class="ar-vsd">${img}<b>${esc(name)}</b><small>👑 ${fmt(pts)} <em class="${d > 0 ? 'up' : d < 0 ? 'down' : ''}">${d > 0 ? '▲ ' + d : d < 0 ? '▼ ' + -d : ''}</em></small></div>`;
+  resultShow({ win: res.win, title: res.win ? 'Victory!' : 'Defeat', kicker: res.win ? 'Success' : 'Your points stay the same', stars: null,
+    body: `<div class="ar-vsc"><h4>Duel</h4><div class="ar-vsrow">${side(`<img class="ar-vsf" src="${face}" alt="">`, S.name, res.pts, res.gain)}<i class="ar-vsx">VS</i>${side(ladderFig(res.foe, 'ar-vsf fig'), res.foe.name + ' (AI)', Math.max(0, res.foe.pts - lost), -lost)}</div></div>
+      <div class="bag-gains"><span class="bag-gain" style="--rarity:#8a6ad0">${uiIcon('exp')}<b>+${typeof xpFmt === 'function' ? xpFmt(res.xp) : fmt(res.xp)}</b><small>EXP</small></span><span class="bag-gain" style="--rarity:#e0a030">${ladderHonor()}<b>+${res.honor}</b><small>Honor</small></span></div>
+      <p class="ar-exit">Auto exit in <b id="arExitN">${LADDER_EXIT}</b>s</p>`,
+    buttons: [['Exit', 'gold', 'ladderExit()']] });
+  clearInterval(ladderExitT); let left = LADDER_EXIT;
+  ladderExitT = setInterval(() => { const n = document.getElementById('arExitN'); if (!n) return clearInterval(ladderExitT); if (--left <= 0) ladderExit(); else n.textContent = left; }, 1000);
 }
+function ladderExit() { clearInterval(ladderExitT); resultClose(); if (screen === 'cityGameplay') cityGameplay(); }
 function ladderRefresh() { Ladder.refresh(S); ladderPick = 0; save(); cityGameplay(); }
 let ladderBuyN = 1;
 function ladderBuyPop() {
