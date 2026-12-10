@@ -1887,6 +1887,10 @@ unchanged), Warehouse (`cityVault`), Devour (`cityDevour`). Rules in `gear-data.
     the starter set is T3, and `state()` turns every saved T1 / T2 piece into the T3 piece of its slot (uid, enhance, gems kept).
     Gear halls hide their T1 / T2 tabs; Guild Warehouse pays its tier step above T3. Recipe sizes stay: T3-T4 three Orange, T5-T12
     four, T13-T20 five, T21+ six (user unsure about T21+, keep it). Blue and Purple are never crafting inputs (Devour only).
+    Bosses keep the 50-level bands (user photo of the reference's T3 World Boss: Try-out + 1F-4F at Lv. 100 / 110 / 120 / 130):
+    `bossLevel(t)` = (t-1) x 50 and `bossTier(save)` (old 1 + level / 50) in gear-data.js; Guardian Hunt guardians of a tier stand at
+    +0 / 0 / 10 / 20 / 30, gear halls' four bosses at +0 / 10 / 20 / 30 (`gearStep`), `tierLv` = (f-1) x 50; Solo Sanctum opens at Lv. 100.
+    Guardian Hunt's two beginner tiers (Lv. 1-99) are named Starter I / II (`dgTier` in world.js), not T1 / T2; they drop T3 gear.
   - Item card of the result (user photos 2026-11-27): tapping a slot tile (or the piece in the orbit) selects it and
     opens `craftPreview(slot)`, a light card (`#modal.gc-pop`, head in the quality colour): Gear Power, Gear Level,
     Base Stats (base + quality bonus), Perfect Stat, three empty gem sockets, the power of the input quality, footer

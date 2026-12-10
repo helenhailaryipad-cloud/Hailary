@@ -27,7 +27,7 @@ const Realms = {
     // (`gearLv`, level decides, not power); `free` entries a day. Solo Sanctum is personal: one boss a run, no respawn
     // timers, its whole reward every run (better quality odds). Moonless Deep drops Necklaces & Amulets, Starwoven Labyrinth
     // set stones of the tier, Runebound Vault Titan rune caskets, Dawnmind Ruins mind reliquaries.
-    { id: 'solo', name: 'Solo Sanctum', gives: 'High drop rate', gear: true, lv: 50, free: 5, personal: true, prefix: 'Lone',
+    { id: 'solo', name: 'Solo Sanctum', gives: 'High drop rate', gear: true, lv: 100, free: 5, personal: true, prefix: 'Lone',
       ranks: [[1, .5], [10, .22], [2, .22], [3, .06]], reward: f => ({ gold: 600 + 150 * f, gear: 2, items: { chest1: 1 } }) },
     { id: 'deep', name: 'Moonless Deep', gives: 'Necklace & Amulet', gear: true, lv: 100, free: 3, prefix: 'Abyssal', slots: ['necklace', 'amulet'],
       ranks: [[1, .72], [10, .12], [2, .12], [3, .04]], reward: f => ({ gold: 500 + 120 * f, gear: 4 }) },
@@ -65,10 +65,10 @@ const Realms = {
     ['guardian-t30', 'Aurora Phoenix'], ['guardian-t31', 'Celestial Dragon']],
   get(id) { return Realms.list.find(r => r.id === id); },
   index(id) { return Realms.list.findIndex(r => r.id === id); },
-  gearTiers: 31, gearStep: [0, 10, 25, 35],
+  gearTiers: 31, gearStep: [0, 10, 20, 30],
   floorsOf(id) { return Realms.get(id)?.gear ? Realms.gearTiers : Realms.floors; },
   heroLv(s) { return globalThis.WonderProgress ? WonderProgress.level(s.xp || 0) : 1; },
-  tierLv(f) { return globalThis.WonderGear?.requiredLevel ? WonderGear.requiredLevel(f) : (f - 1) * 50; },
+  tierLv(f) { return (f - 1) * 50; },
   gearLv(f, b) { return Math.max(1, Realms.tierLv(f) + Realms.gearStep[b]); },
   // a gear hall is open from its level (tests switch the level road off with WOW_NO_GATE)
   hallOpen(s, id) { const R = Realms.get(id); return !!R && (!R.lv || globalThis.window?.WOW_NO_GATE === true || Realms.heroLv(s) >= R.lv); },
@@ -211,7 +211,7 @@ function rlLines(r) {
 function rlGains(r) { bagArtVars(); return rlLines(r).map(x => `<span class="bag-gain" style="--rarity:${x.hue}">${x.icon}<b>+${fmt(x.n)}</b><small>${x.name}</small></span>`).join(''); }
 function rlPick(id) {
   realmPick = id; realmMerge = 1;
-  realmFloor = Realms.get(id)?.gear ? Math.max(1, Math.min(Realms.gearTiers, WonderGear.unlockedTier ? WonderGear.unlockedTier(S) : 1)) : Math.min(Realms.floors, (Realms.state(S).best[id] || 0) + 1);
+  realmFloor = Realms.get(id)?.gear ? Math.max(1, Math.min(Realms.gearTiers, WonderGear.bossTier ? WonderGear.bossTier(S) : 1)) : Math.min(Realms.floors, (Realms.state(S).best[id] || 0) + 1);
   const order = Realms.order(S, id, realmFloor, -1); realmBoss = order.length ? order[0] : 0;
 }
 function rlStrip(on) {

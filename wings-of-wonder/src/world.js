@@ -21,7 +21,7 @@ const DUNGEONS=[
 const initialBossLevels=[1,3,5,45,50,100,150,200,250];
 DUNGEONS.forEach((d,i)=>{d.recommended=initialBossLevels[i];});
 for(const guardian of WonderGear.tierGuardians){
- const level=WonderGear.requiredLevel(guardian.tier);
+ const level=WonderGear.bossLevel(guardian.tier);
  const region=DUNGEONS[(guardian.tier-7)%9];
  DUNGEONS.push({...region,id:guardian.id,name:guardian.name+' Sanctum',boss:guardian.name,
   enemy:[...region.enemy.slice(0,2),guardian.name],recommended:level,
@@ -31,15 +31,15 @@ const originalDungeons=new Map(DUNGEONS.map(d=>[d.id,d]));
 const trialTitles=['Dawn','Verdant','Moonlit','Ember','Twilight'];
 DUNGEONS.splice(0,DUNGEONS.length,...WonderGear.encounters.map(({id,art,tier,slot})=>{
  const base=originalDungeons.get(art),original=id===art;
- const start=WonderGear.requiredLevel(tier);
- const recommended=original?base.recommended:Math.min(WonderProgress.maxLevel,start+[0,8,18,30,45][slot]);
+ const start=WonderGear.bossLevel(tier);
+ const recommended=original?base.recommended:Math.min(WonderProgress.maxLevel,start+[0,0,10,20,30][slot]);
  const boss=original?base.boss:trialTitles[slot]+' '+base.boss;
  return {...base,id,art,tier,boss,recommended,enemy:[...base.enemy.slice(0,2),boss],
   name:original?base.name:trialTitles[slot]+' '+base.name,
   difficulty:original?base.difficulty:1+recommended/30+slot*.2};
 }));
 function visibleDungeons(){
- const tier=WonderGear.unlockedTier(S);
+ const tier=WonderGear.bossTier(S);
  return [...DUNGEONS.filter(d=>d.tier===tier),...DUNGEONS.filter(d=>d.tier===tier+1).slice(0,2)];
 }
 function bossEntryButton(d,inspect=false){
@@ -59,13 +59,15 @@ function partyPick(){popup(`<div class="pp-pick"><h3>Party · choose an AI ally<
 function inviteBot(id){if(!ADVENTURERS.some(b=>b.id===id))return;activeAlly=id;$('#modal').close();if(screen==='world')updateRealm();if(screen==='dungeons'&&typeof dungeonLobby==='function')dungeonLobby();toast(ADVENTURERS.find(b=>b.id===id).name+' will join your next dungeon')}
 // Dungeon lobby: one guardian on stage, its rewards beside it, tier tabs and that tier's five guardians below.
 let lobbyDungeon='',lobbyTier=0;
+// Gear starts at T3, so the two beginner tiers of Guardian Hunt (Lv. 1-99) are not called T1 / T2.
+const dgTier=t=>t>=3?'T'+t:'Starter '+(t===1?'I':'II');
 function lobbyPick(id){const d=DUNGEONS.find(d=>d.id===id);if(!d)return;lobbyDungeon=id;lobbyTier=d.tier;dungeonLobby()}
 function lobbyTierPick(tier){const list=DUNGEONS.filter(d=>d.tier===tier);if(!list.length)return;lobbyTier=tier;
  // Land on the hardest guardian of that tier Reina can already enter, or its first one.
  lobbyDungeon=([...list].reverse().find(d=>level()>=d.recommended)||list[0]).id;dungeonLobby()}
 function dungeonRules(){modal(`<p class="eyebrow">DUNGEONS</p><h2>How it works</h2><p>Each tier has five guardians. A guardian opens when Reina reaches its level.</p><p>An entry costs energy by tier: T1-3 3, T4 6, T5 10, T6 12, T7 16, T8 18, T9 and up 20. The Try-out guardian (first of each tier) is free once a day. Boss Sweep wins at once over a guardian you have beaten: 2 a day (the first for energy only, then Moon Pearls, doubling); the Sweep Privilege gives 10 a day for energy + ${WonderAdventure.SWEEP_PRISMS} prisms each. ${WonderAdventure.staminaLimit} energy is free each day (refills at 00:00 UTC); more can be bought for prisms.</p><p>A victory always gives gold, one piece of equipment and forge materials, and counts for the Boss Roulette. The first victory over each guardian adds bonus gold.</p><p>Tap Boss info to see a guardian's mechanic and exact loot.</p>`)}
 function dungeonLobby(){clearInterval(worldTimer);
- const tiers=[...new Set(DUNGEONS.map(d=>d.tier))],open=WonderGear.unlockedTier(S);
+ const tiers=[...new Set(DUNGEONS.map(d=>d.tier))],open=WonderGear.bossTier(S);
  if(!DUNGEONS.some(d=>d.id===lobbyDungeon)){const list=DUNGEONS.filter(d=>d.tier===open);lobbyDungeon=([...list].reverse().find(d=>level()>=d.recommended)||list[0]||DUNGEONS[0]).id;lobbyTier=DUNGEONS.find(d=>d.id===lobbyDungeon).tier}
  const d=DUNGEONS.find(d=>d.id===lobbyDungeon),row=DUNGEONS.filter(x=>x.tier===lobbyTier),ally=ADVENTURERS.find(b=>b.id===activeAlly);
  const A=WonderAdventure,a=S.adventure||A.fresh(),daily=A.dailyDungeon(S),stamina=A.energyLeft(S),locked=level()<d.recommended;
@@ -82,14 +84,14 @@ function dungeonLobby(){clearInterval(worldTimer);
   <div class="rl-top"><button data-back aria-label="Back" onclick="go('home')">‹</button><div class="rl-ribbon">Guardian Hunt</div><span class="rl-chip">${uiIcon('gold')}${fmt(S.gold)}</span>${energyChip()}</div>
   <div class="rl-stage">
    <img class="rl-boss" src="${art(d)}" alt="${d.boss}" onclick="inspectBoss('${d.id}')">
-   <div class="rl-head"><h2>T${d.tier} ${d.boss}</h2><p>Recommended level: <b class="${locked?'low':'ok'}">${d.recommended}</b>${locked?` · you are Lv. ${level()}`:''}</p></div>
+   <div class="rl-head"><h2>${dgTier(d.tier)} ${d.boss}</h2><p>Recommended level: <b class="${locked?'low':'ok'}">${d.recommended}</b>${locked?` · you are Lv. ${level()}`:''}</p></div>
    <div class="rl-side">${side(uiIcon('quests'),'Boss Info',`inspectBoss('${d.id}');huntPopLight()`)}${side(uiIcon('gold'),'Boss Roulette','openBossWheel()',a.pending||'')}${side(uiIcon('check'),'Quests',"go('quests')",ready||'')}${side(ally?portrait(ally.id):uiIcon('party'),ally?ally.name.split(' ')[0]:'Party',"partyPick()")}${side(uiIcon('exp'),'EXP Trial',"go('expLobby')",level()>=1500?'':Math.max(0,2-exp.used)||'')}${typeof AllyHelp!=='undefined'?side(allyBadgeIcon(),'Ally Help',"allyHelpOpen('board','dungeons')",AllyHelp.due(S)?AllyHelp.paidLeft(S):''):''}</div>
    <aside class="rl-rew">${first?'<i class="rl-shared x2">First clear</i>':'<i class="rl-shared">Drops</i>'}<h3>Rewards</h3><div class="rl-rscroll">${tile(uiIcon('equipment'),WonderGear.bossGearLabel(S),'Gear ×'+WonderGear.bossDropCount,'#e08a40')}${tile(uiIcon('gold'),fmt(d.gold+first),'Gold')}${tile(uiIcon('enhance'),loot.stone,'Crystals','#5ac8c0')}${tile(uiIcon('star'),loot.shard,'Star shards','#6a8ef0')}${tile(uiIcon('gem'),loot.gem,'Gems','#e05a8a')}${tile(uiIcon('craft'),loot.essence,'Essence','#8a6af0')}${tile(uiIcon('exp'),xpFmt(d.xp),'XP','#5ab84a')}</div><button class="rl-rare" onclick="dungeonLoot()">${denPlain}Rare ›</button></aside>
    <p class="rl-place">${d.name} · ${mechanic}</p>
   </div>
   <div class="rl-panel">
-   <div class="rl-floors">${tiers.map(t=>`<button class="rl-ft ${t===lobbyTier?'on':''} ${t>open?'lock':''}" onclick="lobbyTierPick(${t})">${denPlain}T${t}</button>`).join('')}</div>
-   <div class="rl-cards five">${row.map(x=>`<button class="rl-bc ${x.id===d.id?'on':''} ${need(x)?'':'lock'}" onclick="lobbyPick('${x.id}')">${denPlain}${need(x)?'':'<i class="rl-tag red">Locked</i>'}${WonderGear.bossTryout(x.id)?'<i class="rl-tag try">Try-out</i>':`<i class="rl-en">⚡${cost(x)}</i>`}${tryDone(x)?'<i class="rl-def">Defeated</i>':''}<span class="rl-dia"><img src="${art(x)}" alt=""></span><i class="rl-lv">T${x.tier}</i><b>${x.boss}</b><small>Lv. ${x.recommended}</small>${tag(x)}</button>`).join('')}</div>
+   <div class="rl-floors">${tiers.map(t=>`<button class="rl-ft ${t===lobbyTier?'on':''} ${t>open?'lock':''}" onclick="lobbyTierPick(${t})">${denPlain}${dgTier(t)}</button>`).join('')}</div>
+   <div class="rl-cards five">${row.map(x=>`<button class="rl-bc ${x.id===d.id?'on':''} ${need(x)?'':'lock'}" onclick="lobbyPick('${x.id}')">${denPlain}${need(x)?'':'<i class="rl-tag red">Locked</i>'}${WonderGear.bossTryout(x.id)?'<i class="rl-tag try">Try-out</i>':`<i class="rl-en">⚡${cost(x)}</i>`}${tryDone(x)?'<i class="rl-def">Defeated</i>':''}<span class="rl-dia"><img src="${art(x)}" alt=""></span><i class="rl-lv">${dgTier(x.tier)}</i><b>${x.boss}</b><small>Lv. ${x.recommended}</small>${tag(x)}</button>`).join('')}</div>
    <div class="rl-line"><span>${uiIcon('exp')} ${WonderGear.bossTryout(d.id)?'Try-out: free, once a day':cost(d)+' energy per entry'}</span><span>Cleared today: <b>${daily.wins}</b></span><span>Free energy at 00:00 UTC</span></div>
    <div class="rl-act"><span></span>${enter}<button class="rl-sweep" onclick="sweepPop()" aria-label="Boss Sweep">${denPlain}<i>${uiIcon('attack')}</i><span>Boss Sweep</span></button><button class="rl-help" onclick="dungeonRules()" aria-label="How dungeons work">${denPlain}?</button></div>
   </div>
@@ -107,7 +109,7 @@ function sweepPop(){
  const canMore=!vip&&!left&&((A.sweepLimit(S)-A.SWEEP_BASE)<A.SWEEP_EXTRA);
  const why=tryout?'The Try-out guardian cannot be swept.':!cleared?'Defeat this guardian once to sweep it.':!left?(canMore?'Tap + for one more sweep today.':'No sweeps left today.'):(S.scales||0)<p.prisms?'Not enough prisms.':(S.pearls||0)<p.pearls?'Not enough Moon Pearls.':A.energyLeft(S)<cost?'Not enough energy.':'';
  const price=p.prisms?` + ${typeof prismIcon==='function'?prismIcon():'◆'} ${p.prisms}`:p.pearls?` + ${typeof pearlIcon==='function'?pearlIcon():'○'} ${fmt(p.pearls)}`:'';
- popup(`<div class="sw-card"><h2>Boss Sweep</h2><p class="sw-en">⚡ Current Energy: <b>${A.energyLeft(S)}</b> <button class="sw-plus" onclick="energyShop()" aria-label="Get energy">${denPlain}+</button></p><h3>Sweep Boss - <b>T${d.tier}·${d.boss}</b></h3><p>Sweep Count: <b>${left}</b>/${A.sweepLimit(S)}${canMore?` <button class="sw-plus" onclick="sweepAdd()" aria-label="One more sweep">${denPlain}+</button>`:''}</p><p>Sweep Cost: ⚡ ${cost}${price}</p>${why?`<p class="sw-why">${why}</p>`:''}<div class="sw-row"><button class="sw-go" onclick="sweepGo()" ${why?'disabled':''}>${denPlain}Sweep 1 time</button><button class="sw-vip" onclick="sweepVipPop()">${denPlain}<i>✦</i><span>Sweep Privilege${vip?' ✓':''}</span></button></div></div>`);
+ popup(`<div class="sw-card"><h2>Boss Sweep</h2><p class="sw-en">⚡ Current Energy: <b>${A.energyLeft(S)}</b> <button class="sw-plus" onclick="energyShop()" aria-label="Get energy">${denPlain}+</button></p><h3>Sweep Boss - <b>${dgTier(d.tier)}·${d.boss}</b></h3><p>Sweep Count: <b>${left}</b>/${A.sweepLimit(S)}${canMore?` <button class="sw-plus" onclick="sweepAdd()" aria-label="One more sweep">${denPlain}+</button>`:''}</p><p>Sweep Cost: ⚡ ${cost}${price}</p>${why?`<p class="sw-why">${why}</p>`:''}<div class="sw-row"><button class="sw-go" onclick="sweepGo()" ${why?'disabled':''}>${denPlain}Sweep 1 time</button><button class="sw-vip" onclick="sweepVipPop()">${denPlain}<i>✦</i><span>Sweep Privilege${vip?' ✓':''}</span></button></div></div>`);
  $('#modal')?.classList.add('sw-pop');
 }
 function sweepAdd(){if(WonderAdventure.sweepMore(S)){save();sweepPop()}}

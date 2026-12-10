@@ -16,7 +16,7 @@ const Unlocks = {
     { id: 'rankRush', name: 'Ranking Rush', lv: 40, screens: ['rankRush'], key: s => !!s.rrush, text: 'A daily upgrade race: a new theme every day of the week.' },
     { id: 'relics', name: 'Relics', lv: 45, screens: ['relics'], key: s => !!s.relics, text: 'Twelve magic artefacts with lasting stats.' },
     // gear halls (realms.js `gear`, opened by Realms.hallOpen at the same levels; listed here for the road and the news)
-    { id: 'hall-solo', name: 'Solo Sanctum', lv: 50, screens: [], act: "rlPick('solo');realmFrom='dungeons';go('realms')", key: () => false, text: 'A personal gear boss: better drop odds, one fight a run.' },
+    { id: 'hall-solo', name: 'Solo Sanctum', lv: 100, screens: [], act: "rlPick('solo');realmFrom='dungeons';go('realms')", key: () => false, text: 'A personal gear boss: better drop odds, one fight a run.' },
     { id: 'hall-deep', name: 'Moonless Deep', lv: 100, screens: [], act: "rlPick('deep');realmFrom='dungeons';go('realms')", key: () => false, text: 'Gear hall: Necklaces and Amulets of your tier.' },
     { id: 'hall-maze', name: 'Starwoven Labyrinth', lv: 200, screens: [], act: "rlPick('maze');realmFrom='dungeons';go('realms')", key: () => false, text: 'Gear hall: set stones for the Forge.' },
     { id: 'hall-rune', name: 'Runebound Vault', lv: 300, screens: [], act: "rlPick('rune');realmFrom='dungeons';go('realms')", key: () => false, text: 'Gear hall: rune caskets for the Ancient Titans.' },
