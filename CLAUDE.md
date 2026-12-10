@@ -645,7 +645,11 @@ Built on `src/garden.js` (no restart); tabs Garden / Farm / Workshop / Orders / 
 
 ## Sky Garden, no confirmation captions (2026-12-10)
 User: "Carrot planted: no such captions". Garden actions that worked show no toast (planted, watered, bed / animal / workshop bought, collected,
-fed, started, sold, eaten, pet patted / sent out); only refusals still say why (not enough gold, nothing in the barn, still working).
+fed, started, sold, eaten, pet patted / sent out), and no info captions either ("Hen: Egg basket in 59m", "Still working": the timers already
+show it, user: "no mess"); only refusals still say why (not enough gold, nothing in the barn).
+Growth stages per crop (same day, user: "a carrot is not a flower; wheat does not grow like that"): every seed has its own sprout and
+half-grown picture (`garden-sprout-<seed>`, `garden-young-<seed>`, image-model edits of the ripe plant: grass blades for wheat / corn,
+feathery tops for carrots ...), `gdStage`; the shared `sprout` / `young` pictures are no longer used.
 
 ## Sky Garden, bigger controls (2026-12-10)
 User: "the buttons are very small and hard to pick, and how do I feed the animals". The six garden tabs are equal cells (6 columns,
