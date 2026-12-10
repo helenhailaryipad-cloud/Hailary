@@ -9,14 +9,23 @@
 const Ladder = {
   size: 2000, startPts: 1000,
   max: 5, regenMs: 2 * 3600e3,                 // stored challenges, one comes back every 2 h
-  buyMax: 5, buyPrice: 20,                     // extra challenges a UTC day, prisms each
+  buyMax: 5, buyPrice: 20, buyBase: 3,         // extra challenges a UTC day (3, SVIP 8: 4, SVIP 10: 5), prisms each
   honorWin: 60, honorLoss: 20,
   settleHour: 22,                              // ranking reward settles at 22:00 UTC
   likeMax: 10, likeGold: 100,
-  men: ['Kaelen', 'Thorne', 'Orrin', 'Bram', 'Fennick', 'Rowan', 'Darian', 'Perrin', 'Tobiah', 'Aldric', 'Corwin', 'Hollis', 'Galen', 'Lorcan', 'Caspian', 'Evander'],
-  women: ['Lyra', 'Mirabel', 'Seraphine', 'Elowen', 'Isolde', 'Calla', 'Nimue', 'Sylva', 'Wren', 'Junie', 'Maelis', 'Aveline', 'Ilsa', 'Juno', 'Niamh', 'Sela'],
-  // Fighter pictures 1-8 (`arena-fig-<n>`): odd numbers are men, even numbers women.
+  men: ['Kaelen', 'Thorne', 'Orrin', 'Bram', 'Fennick', 'Rowan', 'Darian', 'Perrin', 'Tobiah', 'Aldric', 'Corwin', 'Hollis', 'Galen', 'Lorcan', 'Caspian', 'Evander', 'Ansel', 'Brennan', 'Cyrus', 'Dorian', 'Emeric', 'Faolan', 'Gideon', 'Hale', 'Ivo', 'Jasper', 'Kieran', 'Leander', 'Matthias', 'Nico', 'Oswin', 'Quillon'],
+  women: ['Lyra', 'Mirabel', 'Seraphine', 'Elowen', 'Isolde', 'Calla', 'Nimue', 'Sylva', 'Wren', 'Junie', 'Maelis', 'Aveline', 'Ilsa', 'Juno', 'Niamh', 'Sela', 'Aria', 'Briony', 'Celeste', 'Delphine', 'Esme', 'Fleur', 'Giselle', 'Hazel', 'Iris', 'Liora', 'Marisol', 'Odette', 'Posy', 'Rosalind', 'Thea', 'Vivienne'],
+  // Fighter pictures 1-8 (`arena-fig-<n>`): odd numbers are men, even numbers women. From 9 on (2026-12-10, user: "make the arena
+  // like the photos", rivals there wear the heroes' own looks): the painted classes' looks (`<art>-look-<id>`, see HERO_ART).
   figs: 8,
+  figPool() {
+    if (this._pool) return this._pool;
+    const out = []; for (let n = 1; n <= this.figs; n++) out.push({ src: 'arena-fig-' + n, male: n % 2 === 1 });
+    const H = typeof HERO_ART !== 'undefined' ? HERO_ART : null;
+    if (H) for (const [k, sex] of [['saber', 1], ['caster', 0], ['assassin', 1], ['summoner', 0], ['paladin', 1]]) for (const l of H[k]?.looks || []) if (!/^sup/.test(l.id)) out.push({ src: H[k].art + '-look-' + l.id, male: !!sex });
+    return (this._pool = out);
+  },
+  fig(n) { const p = this.figPool(); return p[(n - 1) % p.length]; },
   // Ranking Reward (photo): [last rank, honor, Moon Pearls].
   daily: [[1, 20000, 5000], [5, 16000, 4000], [10, 12000, 3000], [20, 10000, 2500], [50, 8000, 2000], [100, 6000, 1500],
     [200, 4000, 1000], [500, 3000, 800], [Infinity, 2000, 600]],
@@ -31,7 +40,7 @@ const Ladder = {
   // AI number i (1 = the strongest) of the field; its shown place also depends on where Reina stands.
   aiPts(i) { const k = (this.size - i) / (this.size - 1); return Math.round(800 + 8000 * k ** 2.2); },
   ai(base, i) {
-    const r = this.rng(i * 7919 + 17), k = (this.size - i) / (this.size - 1), fig = 1 + Math.floor(r() * this.figs), list = fig % 2 ? this.men : this.women;
+    const r = this.rng(i * 7919 + 17), k = (this.size - i) / (this.size - 1), fig = 1 + Math.floor(r() * this.figPool().length), list = this.fig(fig).male ? this.men : this.women;
     return { i, name: list[Math.floor(r() * list.length)] + (i % 3 ? '' : ' ' + 'ABCDEFGHJKLMNPRSTVW'[Math.floor(r() * 19)] + '.'),
       pts: this.aiPts(i), power: Math.round(base * (.5 + 3.5 * k ** 3) * (.97 + r() * .06)), level: Math.max(1, Math.round(10 + 140 * k ** 2 + r() * 6)),
       fig, likes: Math.round(4 + 160 * k ** 3 + r() * 12), ai: true };
@@ -74,7 +83,7 @@ const Ladder = {
     const gap = Math.max(1, Math.ceil(me * .025)), r = this.rng(v.seed * 31 + me), out = [];
     for (const k of [-2.5, -1, 1]) {
       let i = Math.min(this.size, Math.max(1, me + Math.round(gap * k * (.6 + r() * .8)) - (k > 0 ? 1 : 0)));
-      const used = () => out.includes(i) || out.some(j => this.ai(v.base, j).fig === this.ai(v.base, i).fig);
+      const used = () => out.includes(i) || out.some(j => { const a = this.ai(v.base, j), b = this.ai(v.base, i); return a.fig === b.fig || a.name.split(' ')[0] === b.name.split(' ')[0]; });
       for (let t = 0; t < 12 && used(); t++) i = Math.min(this.size, Math.max(1, i + (k > 0 ? 1 : -1)));
       while (out.includes(i)) i = i > 1 ? i - 1 : i + 1;
       out.push(i);
@@ -83,7 +92,8 @@ const Ladder = {
   },
   refresh(s, now) { this.state(s, now).seed++; },
   chance(power, foe) { return Math.max(.05, Math.min(.97, .5 + (power / foe - 1) * 1.5)); },
-  gain(my, foe, win) { const d = foe - my; return win ? Math.max(5, Math.min(40, Math.round(20 + d / 20))) : -Math.max(4, Math.min(20, Math.round(12 - d / 40))); },
+  // A lost fight keeps her points (as in the reference: "when you fail, the points remain the same").
+  gain(my, foe, win) { const d = foe - my; return win ? Math.max(5, Math.min(40, Math.round(20 + d / 20))) : 0; },
   fight(s, i, power, now = Date.now()) {
     const { v } = this.roll(s, power, now);
     if (v.att < 1 || !this.rivals(s, now).some(f => f.i === i)) return null;
@@ -96,7 +106,8 @@ const Ladder = {
     v.log.unshift({ t: now, foe: foe.name, pts: foe.pts, win, gain, from, to }); v.log.length = Math.min(v.log.length, this.logMax);
     return { win, foe, from, to, gain, pts: v.pts, honor };
   },
-  buy(s, now) { const v = this.state(s, now); if (v.bought >= this.buyMax || (s.scales || 0) < this.buyPrice) return false; s.scales -= this.buyPrice; v.bought++; v.att++; return true; },
+  buyMaxOf(s) { const lv = typeof Patron !== 'undefined' ? Patron.level(s) : 0; return Math.min(this.buyMax, this.buyBase + (lv >= 8) + (lv >= 10)); },
+  buy(s, now) { const v = this.state(s, now); if (v.bought >= this.buyMaxOf(s) || (s.scales || 0) < this.buyPrice) return false; s.scales -= this.buyPrice; v.bought++; v.att++; return true; },
   ware(id) { return this.shop.find(x => x[0] === id); },
   shopLeft(s, id, now) { const w = this.ware(id); return w ? w[2] - (this.state(s, now).shop.b[id] || 0) : 0; },
   shopBuy(s, id, now) {
@@ -141,7 +152,7 @@ function ladderState() {
   return v;
 }
 const ladderHonor = (cls = '') => `<i class="ar-coin ${cls}" aria-hidden="true">✦</i>`;
-const ladderFig = (f, cls = '') => `<img class="${cls}" src="${artPath('arena-fig-' + f.fig)}" alt="">`;
+const ladderFig = (f, cls = '') => `<img class="${cls}${f.fig > Ladder.figs ? ' cl' : ''}" src="${artPath(Ladder.fig(f.fig).src)}" alt="">`;
 function ladderClockText(ms) { const t = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(t / 3600) + ':' + String(Math.floor(t / 60) % 60).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); }
 function ladderTick() {
   const el = $('#arRestore');
@@ -212,12 +223,17 @@ function ladderResult(res) {
     buttons: [['Arena', 'gold', 'resultClose();cityGameplay()']] });
 }
 function ladderRefresh() { Ladder.refresh(S); ladderPick = 0; save(); cityGameplay(); }
+let ladderBuyN = 1;
 function ladderBuyPop() {
-  const v = Ladder.state(S);
-  popup(`<div class="ar-pop"><h2>Extra challenges</h2><p>${v.att} left. One comes back every ${Ladder.regenMs / 3600e3} hours (up to ${Ladder.max}). Buy up to ${Ladder.buyMax} more a day (${v.bought}/${Ladder.buyMax} bought).</p>
-    <div class="den-actions"><button class="den-gold" ${v.bought >= Ladder.buyMax || (S.scales || 0) < Ladder.buyPrice ? 'disabled' : ''} onclick="ladderBuy()">${denPlain}+1 · ${Ladder.buyPrice} prisms</button></div></div>`);
+  const v = Ladder.state(S), max = Ladder.buyMaxOf(S), room = Math.max(0, max - v.bought), lv = typeof Patron !== 'undefined' ? Patron.level(S) : 0;
+  ladderBuyN = Math.max(room ? 1 : 0, Math.min(ladderBuyN, room));
+  const nx = lv < 8 ? 8 : lv < 10 ? 10 : 0, crown = (n, txt, cls) => `<div class="mb-lv ${cls}"><span>👑<b>SVIP ${n}</b></span><small>${txt}</small></div>`;
+  popup(`<div class="md-pop mb-pop"><h2>Number of purchases</h2><p>Spend <b>${fmt(ladderBuyN * Ladder.buyPrice)}</b> prisms to buy <b>${ladderBuyN}</b> attempt${ladderBuyN === 1 ? '' : 's'}?</p>
+    <div class="mb-row">${crown(lv, `Can buy <b>${v.bought}/${max}</b> a day`, 'now')}${nx ? `<i>➜</i>${crown(nx, `Can buy <b>${Ladder.buyBase + (nx >= 8) + (nx >= 10)}</b> a day`, 'next')}` : ''}</div>
+    <div class="mb-step"><button onclick="ladderBuyN=Math.max(1,ladderBuyN-1);ladderBuyPop()">${denPlain}−</button><b>${ladderBuyN}</b><button onclick="ladderBuyN++;ladderBuyPop()">${denPlain}+</button></div>
+    <div class="den-actions"><button class="den-gold" onclick="$('#modal').close();go('patron')">${denPlain}Upgrade SVIP</button><button class="den-gold" ${!room || (S.scales || 0) < ladderBuyN * Ladder.buyPrice ? 'disabled' : ''} onclick="ladderBuy()">${denPlain}Buy Now</button></div></div>`);
 }
-function ladderBuy() { if (!Ladder.buy(S)) return toast('Not enough prisms or no extra challenges left today'); save(); $('#modal').close(); cityGameplay(); }
+function ladderBuy() { let n = 0; for (let k = 0; k < ladderBuyN; k++) if (Ladder.buy(S)) n++; if (!n) return; save(); $('#modal').close(); cityGameplay(); }
 function ladderMedal(rank) { return rank <= 3 ? `<span class="ar-medal m${rank}">${rank}</span>` : `<span class="ar-medal">${fmt(rank)}</span>`; }
 function ladderRow(f, v) {
   if (f.me) return `<li class="me">${ladderMedal(f.rank)}<span class="ar-av me"><img src="${reinaFaceUrl() || artPath('reina-avatar')}" alt=""><em>${level()}</em></span><span class="ar-nm"><b>Reina</b><small>👑 ${fmt(f.pts)}</small></span><span class="ar-like on">👍<small>${fmt(7 + (v.log.length || 0))}</small></span></li>`;
@@ -256,7 +272,7 @@ function ladderRecord() {
   popup(`<div class="ar-pop"><h2>Challenge Record</h2>${rows ? `<ul class="ar-log">${rows}</ul>` : '<p>No fights yet.</p>'}</div>`);
 }
 function ladderRules() {
-  popup(`<div class="ar-pop"><h2>Sky Arena</h2><ul class="ar-rules"><li>Tap one of the three rivals, then Challenge. Power decides, with a little luck.</li><li>A win adds Arena Points (more against a stronger rival), a loss takes a few. The ranking goes by points.</li>
-    <li>Up to ${Ladder.max} challenges are stored; one comes back every ${Ladder.regenMs / 3600e3} hours. Buy up to ${Ladder.buyMax} more a day for ${Ladder.buyPrice} prisms each.</li><li>Every fight pays Honor (${Ladder.honorWin} for a win, ${Ladder.honorLoss} for a loss). Spend it in the Honor Shop, restocked every day at 00:00 UTC.</li>
+  popup(`<div class="ar-pop"><h2>Sky Arena</h2><ul class="ar-rules"><li>Tap one of the three rivals, then Challenge. Power decides, with a little luck.</li><li>A win adds Arena Points (more against a stronger rival); when you lose, your points stay the same. The ranking goes by points.</li>
+    <li>Up to ${Ladder.max} challenges are stored; one comes back every ${Ladder.regenMs / 3600e3} hours. Buy up to ${Ladder.buyBase} more a day (SVIP 8: 4, SVIP 10: 5) for ${Ladder.buyPrice} prisms each.</li><li>Every fight pays Honor (${Ladder.honorWin} for a win, ${Ladder.honorLoss} for a loss). Spend it in the Honor Shop, restocked every day at 00:00 UTC.</li>
     <li>The ranking is settled every day at 22:00 UTC: Honor and Moon Pearls by your place.</li><li>Everyone else in the arena is an AI adventurer.</li></ul></div>`);
 }

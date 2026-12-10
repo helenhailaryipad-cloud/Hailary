@@ -2839,6 +2839,12 @@ Gameplay -> Arena (`playSection===3`) is `ladderRoom()` (`src/ladder.js`: rules 
   original fighters, odd = men, even = women, names match) by `scripts/build-arena-art.py`; chat preview packs `arena-*`
   into pack-realms.
 
+Second pass (2026-12-10, user sent the reference's Arena photos again: "next we make the arena"): rivals wear the painted heroes'
+own looks (`Ladder.figPool()`: arena-fig 1-8 + every non-Supreme look of the five painted classes, men's / women's names by the look),
+the three rivals never share a picture or a first name (name pools 32 each); a lost fight keeps her points (reference rule; `gain`
+0); extra attempts a UTC day 3, SVIP 8: 4, SVIP 10: 5 (`buyBase`, `buyMaxOf`), bought in a "Number of purchases" pop-up like the
+reference (stepper, SVIP now -> next, Upgrade SVIP / Buy Now, `ladderBuyPop`).
+
 ## Daily Must-Do and Auto Sweep (2026-11-28)
 User pointed at the home "Daily" button and sent photos of the reference's Daily (Daily Must-Do list, Auto Sweep page)
 and the Material dungeons' "Number of purchases" window. Home Daily now opens screen `mustdo` (`src/mustdo.js`: rules

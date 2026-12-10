@@ -1288,7 +1288,7 @@ vm.runInContext(`{
  if(L.rankOf(99999)!==1||L.rankOf(0)!==L.size+1)throw Error('Rank by points');
  const f=L.rivals(S,t);if(f.length!==3||new Set(f.map(x=>x.i)).size!==3||f.some(x=>!x.ai))throw Error('Three AI rivals');
  const w=L.fight(S,f[0].i,1e9,t);if(!w.win||w.gain<5||v.pts!==1000+w.gain||v.honor!==L.honorWin||w.to>w.from)throw Error('A win adds points and Honor');
- const lo=L.fight(S,L.rivals(S,t)[0].i,1,t);if(lo.win||lo.gain>=0)throw Error('A loss takes points');
+ const lo=L.fight(S,L.rivals(S,t)[0].i,1,t);if(lo.win||lo.gain!==0)throw Error('A loss keeps points');
  if(L.fight(S,1,1e9,t))throw Error('Only offered rivals');
  while(v.att>0)L.fight(S,L.rivals(S,t)[0].i,1e9,t);if(L.fight(S,L.rivals(S,t)[0].i,1e9,t))throw Error('Attempts run out');
  if(L.state(S,t+2*3600e3+5).att!==1)throw Error('One challenge back every 2 h');
