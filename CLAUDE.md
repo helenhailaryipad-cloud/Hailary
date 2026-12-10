@@ -852,6 +852,10 @@ closed and the time. AI Daily Cup catches fall inside the windows (`cupAt`). Hom
 Fish Journal light (2026-12-02): the tabs, page buttons and Back to cards inside `fish-journal.html` (its own styles; stage.css
 does not reach the iframe) are light gold, the book frame gold, the card picture's backdrop pale sky.
 
+Open all day for now (2026-12-10, user: "Emilio wants to play fishing, make it available, for now without the time limit"): `FISH_ALWAYS`
+= true in app.js makes `fishWindow` always open (badge "Open", lake pill "Lake open"); Fishing on the Level road is Lv. 1 (was 8).
+Set `FISH_ALWAYS` false (and lv 8) to bring the two daily hours back.
+
 ## Pet Siege event (2026-11-23)
 User sent twelve photos of the reference's pet siege (no text). Home promo "Pet Siege" opens screen `siege`
 (`src/siege.js`: rules `Siege`, pure, `node scripts/test-siege.mjs`; UI below `SIEGE_UI`; loaded by `scripts/test.mjs`).

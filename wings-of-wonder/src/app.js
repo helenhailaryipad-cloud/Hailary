@@ -178,6 +178,8 @@ function ownsMount(id){return id==='silver-tabby'||Boolean(S.mountsOwned?.includ
 // Fishing opens twice a UTC day for an hour (user 2026-12-04: "fishing 1 or 2 times a day, by time, not always"); the
 // evening window is Moonlit Fishing (MustDo.timed 'moon', rarer fish). [from, to] hours UTC, placeholders.
 const FISH_TIMES=[[12,13],[22,23]];
+// Open all day for now (2026-12-10, user: "Emilio wants to fish, make it available, no time limit for now"): set false to bring the windows back.
+const FISH_ALWAYS=true;
 // Home pets glow by rarity (2026-12-05): halo, ground ring and rising sparkles in the rarity colour, more for rarer pets
 // Active garden dish buffs as a small ivory chip beside the Garden icon (icon + time left); taps go to the garden's Cooking tab.
 function homeDishBuffs(){let b=[];try{b=Garden.activeBuffs(S)}catch{}if(!b.length)return '';return '<span class="city-dish" aria-label="Active dish buffs">'+b.slice(0,3).map(x=>{const m=Math.ceil(x.left/60000);return '<span title="'+esc(x.dish.buff.text)+'"><img src="'+gdGood(x.dish.out)+'" alt=""><b>'+(m>=60?Math.floor(m/60)+'h'+(m%60?String(m%60).padStart(2,'0'):''):m+'m')+'</b></span>'}).join('')+(b.length>3?'<em>+'+(b.length-3)+'</em>':'')+'</span>'}
@@ -187,13 +189,14 @@ function homePetGlow(rk){return '<span class="hp-glow" aria-hidden="true"><b></b
 function fishTimes(){return FISH_TIMES}
 function fishWindow(now=Date.now()){
  const d=new Date(now),day=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()),h=3600e3;
+ if(FISH_ALWAYS)return {open:true,always:true,starts:day,ends:day+864e5};
  for(const [a,b] of FISH_TIMES){const s=day+a*h,e=day+b*h;if(now>=s&&now<e)return {open:true,starts:s,ends:e}}
  const next=Math.min(...[0,1].flatMap(k=>FISH_TIMES.map(([a])=>day+k*864e5+a*h)).filter(t=>t>now));return {open:false,next};
 }
 setInterval(()=>{const b=document.querySelector('.city-extra :is(.fish-open,.fish-shut)');if(b)b.outerHTML=fishBadge()},30000);
 function fishClock(ms){const m=Math.max(0,Math.ceil(ms/6e4));return m>=60?Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m':m+'m'}
 function fishLocalHour(h){const t=new Date(Date.UTC(2026,0,1,h));return t.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}
-function fishBadge(){const w=fishWindow();return w.open?`<em class="fish-open">Open · ${fishClock(w.ends-Date.now())}</em>`:`<em class="fish-shut">in ${fishClock(w.next-Date.now())}</em>`}
+function fishBadge(){const w=fishWindow();if(w.always)return '<em class="fish-open">Open</em>';return w.open?`<em class="fish-open">Open · ${fishClock(w.ends-Date.now())}</em>`:`<em class="fish-shut">in ${fishClock(w.next-Date.now())}</em>`}
 function riteMountNote(m){if(!m?.rite||ownsMount(m.id))return false;toast(m.rite+' exclusive · win it in Star Rites');return true;}
 function currentMount(){
   reconcileLeaflightMount();
