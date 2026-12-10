@@ -3105,6 +3105,7 @@ always succeeds. Rules in gear-data.js next to `craftGear`: `tierUpCost`, `tierU
 Gear Power, changed stats, cost tiles (red when short), reason when blocked, gold Tier-up, then `resultShow` "Tier Up!". Bag
 item `ascendShard` (Ascension Shard, icon `forge-ascendShard`; its bag card opens Tier-up via `tierUpGo()`): 1 per guardian
 (`bossBag`) + 25% (`bossRare`), Contest Shop 45 medals (5 a week), Honor Shop 1,200 honor (3 a day). No new save fields.
+No Tier-up tab in Gear Crafting (2026-12-10, user crossed out the button and its empty page: "not needed at all"); Tier-up opens only from item cards (`tierUpGo`).
 The old v301 "Craft next tier" (equipment dialog) and "Raise tier" (old `forge` page) are gone (2026-12-02, user): both show a
 Tier-up card that opens `tierUpGo(uid)`; `perform(...,'craft')` refuses. `gear-data.js` defines `bagTake`
 twice (the second, returning nothing, wins). Placeholders.

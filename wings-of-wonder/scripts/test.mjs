@@ -2439,7 +2439,7 @@ vm.runInContext(`{
  if(!valid(JSON.parse(JSON.stringify(S))))throw Error('Save valid after tier-up');
  const top=mk('bow',r.maxTier,3);if(r.tierUpCost(top)!==null||!r.tierUpWhy(S,top.uid).includes('highest'))throw Error('Max tier');
  if(!r.contestShop.some(w=>w.id==='ascendShard')||!Ladder.shop.some(w=>w[0]==='ascendShard')||!r.bossBag.some(([id])=>id==='ascendShard'))throw Error('Ascension Shard sources');
- go('cityCraft');if($('#main').innerHTML.includes('tu-card')||!$('#main').innerHTML.includes('tu-tab'))throw Error('Gear Crafting opens on crafting with a Tier-up tab');
+ go('cityCraft');if($('#main').innerHTML.includes('tu-card')||$('#main').innerHTML.includes('tu-tab'))throw Error('Gear Crafting has no Tier-up tab');
  tierUpOpen();if(!$('#main').innerHTML.includes('tu-card')||!$('#main').innerHTML.includes('tu-list'))throw Error('Tier-up page renders');
  tierUpKind('Rings');if(!$('#main').innerHTML.includes('tu-empty'))throw Error('Tier-up empty family');tierUpKind('Equipment');
  tierUpLeave(3);if($('#main').innerHTML.includes('tu-card'))throw Error('Back to crafting');
