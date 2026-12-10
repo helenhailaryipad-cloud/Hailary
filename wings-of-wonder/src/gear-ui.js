@@ -495,8 +495,8 @@ function cityCraft(){
  const slots=r.slots.filter(s=>r.gearGroup(s.id+'-t1')===craftGroup);
  if(!slots.some(s=>s.id===craftSlot))craftSlot=slots[0].id;
  const open=Math.min(r.maxTier,r.unlockedTier(S)),mine=eq.items.filter(e=>!e.stored&&!e.starter&&r.gearGroup(e.template)===craftGroup&&[craftRank-1,craftRank].includes(r.gearRank(e)));
- // Every tier up to her open one (or the highest piece she has) can be chosen at any time, highest first (user 2026-12-10).
- const top=Math.max(open,...mine.map(e=>r.catalog[e.template].tier)),tiers=Array.from({length:top},(_,i)=>top-i);
+ // Every tier T1 ... maxTier can be chosen at any time, whatever her level, highest first (user 2026-12-10).
+ const top=r.maxTier,tiers=Array.from({length:top},(_,i)=>top-i);
  if(!tiers.includes(craftTier))craftTier=[...new Set(mine.filter(e=>r.gearRank(e)===craftRank-1).map(e=>r.catalog[e.template].tier))].sort((a,b)=>b-a)[0]??open;
  const recipe=r.craftRecipe(craftRank,craftTier);
  const pool=craftPool();craftInputs=craftInputs.filter(id=>pool.some(e=>e.uid===id));
