@@ -1359,6 +1359,8 @@ A tap on the floor takes control for `AUTO_HOLD` 2.5 s. In auto mode a hall last
 dungeon takes ~70 s with the walking even for a strong Reina (her own estimate: all dungeons 2-3 h a day). Manual fights are unchanged.
 Nothing extra on auto (2026-12-10, user crossed out "Dodged!" and the Arrow button): while Auto is on, `autoButton` puts `.is-auto` on
 `.crawl-actions` and the cue line and the Dodge / Arrow buttons are hidden; switching Auto off shows them again. Victory button reads "Fight again ⚡3".
+Auto heals are silent (same day, user: "she heals on auto, no need to show it"): with `g.auto` the Healing Bloom swirl, its "+N",
+the mount heal "+N" and the Last Stand text are not drawn (the health bar still rises).
 
 Victory and defeat (2026-11-28, user: "how the boss ends: it just broke off; rewards should fly out or pop up; check
 carefully"): a won dungeon no longer cuts to the lobby with a toast. `endBattle` keeps `g.prize` (gold, XP, pearls,

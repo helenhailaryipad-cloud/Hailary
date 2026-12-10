@@ -78,7 +78,7 @@ function talentGuard(g,dt){
   if(g.mendCD<=0){g.mendCD=15;if(g.hp<g.maxhp){const heal=Math.round(g.maxhp*.02*t.mend);g.hp=Math.min(g.maxhp,g.hp+heal);battleLog('Mending Breath restores '+heal+' health.')}}}
  g.standCD=Math.max(0,(g.standCD||0)-dt);
  if(t.stand&&g.hp>0&&g.hp<g.maxhp*.3&&g.standCD<=0){g.standCD=60;const heal=Math.round(g.maxhp*.15*t.stand);g.hp=Math.min(g.maxhp,g.hp+heal);
-  g.particles.push({text:'LAST STAND +'+heal,x:a.hero.x-60,y:a.hero.y-130,color:'#b6ff9e',life:1.4});battleLog('Last Stand restores '+heal+' health.')}
+  if(!g.auto)g.particles.push({text:'LAST STAND +'+heal,x:a.hero.x-60,y:a.hero.y-130,color:'#b6ff9e',life:1.4});battleLog('Last Stand restores '+heal+' health.')}
 }
 // Power strikes: Steadfast may shrug one off (once every 15 s), Bulwark lowers its damage.
 function petShrug(g){const t=g.talents??=WonderGear.guardTalents(S);if(!t.steady||g.clock-(g.steadyAt??-99)<WonderGear.talentNums.steadyEvery)return false;
@@ -107,7 +107,7 @@ function petSupport(g,dt){
  // Mount skills Hearthmane / Verdant Stride: a heal every CompUp.mountEvery seconds while the hero fights.
  if(typeof CompUp!=='undefined'&&typeof S!=='undefined'&&a.engaged&&!a.exitReady&&g.hp>0&&g.hp<g.maxhp&&(CompUp.mountOn(S,0)||CompUp.mountOn(S,1))){
   a.mountCd=(a.mountCd??CompUp.mountEvery)-dt;
-  if(a.mountCd<=0){a.mountCd=CompUp.mountEvery;const h=Math.min(g.maxhp-g.hp,CompUp.mountHeal(S,g.maxhp));if(h>0){g.hp+=h;g.particles.push({text:'+'+h,x:a.hero.x,y:a.hero.y-110,color:'#9dff8a',life:1})}}}
+  if(a.mountCd<=0){a.mountCd=CompUp.mountEvery;const h=Math.min(g.maxhp-g.hp,CompUp.mountHeal(S,g.maxhp));if(h>0){g.hp+=h;if(!g.auto)g.particles.push({text:'+'+h,x:a.hero.x,y:a.hero.y-110,color:'#9dff8a',life:1})}}}
  if(a.exitReady||!a.engaged||g.enemy.hp<=0||g.transition>0){g.poison=null;return false}
  if(g.poison){if(g.clock>=g.poison.until)g.poison=null;else{g.poison.acc+=dt;if(g.poison.acc>=1){g.poison.acc-=1;
   g.particles.push({text:'POISON',x:a.enemy.x+30,y:a.enemy.y-120,color:'#b98cff',life:.8});battleDamage(Math.max(1,Math.round(g.enemy.maxhp*WonderGear.talentNums.poisonShare)));if(g.ended||a.exitReady||g.transition>0)return true}}}
