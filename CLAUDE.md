@@ -3701,6 +3701,8 @@ CSS "Guild Gathering" at the end of `stage.css`. Placeholders throughout.
   day), stand on the floor (dance sway) or sit in the water (`.gg-water` band; name tags above every figure: `.gg-fig` has no stacking layer, depth = `--z` on `.gg-body`); one arena-fig figure per member of each sex
   (`ggFig`). Chat strip: a seeded line every 35 s from someone present (`chat`, no repeats) + her cheers and greetings.
 - Toast / Splash once every `cheerEvery` 60 s = `cheerTicks` 3 ticks of EXP + emote. `attendSecs` 300 s = `trailTick('gather')` once.
+- `xpBonusNow()` (app.js) = every EXP % in force (stats, Vow No.1, SVIP, timed windows); `gain()` and the EXP dungeon preview use it
+  (2026-12-10: the preview ignored the 20:00-20:30 UTC +10%, so test.mjs failed inside that half hour).
 - Ways in: Guild Info banner `gatherBanner()` (with the Ally Help button, `.gi-extra`), home Guild "!" (`cityDue('clan')` also when
   `Gathering.due`), Must-Do Time Limited window `gather` (kind `xp` x1.1: `gain()` adds `MustDo.timedMul('xp')`), Wayfarer Gold
   task `gather` 1. Optional save `S.gather {day, secs, xp, cheers, last}` (`Gathering.valid`).
