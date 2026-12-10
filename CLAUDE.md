@@ -20,6 +20,9 @@ The gold button plate `ui-btn-gold` is lighter and more yellow since 2026-11-27 
 off the CSS gold / violet buttons (`.spirit-gold`, `.wr-btn`, `.trek-btn`, `.vw-*`, `.cas-play`, `.pairs-go`, dock buttons). New buttons:
 soft gold / lilac, no neon glow, no saturated orange.
 
+Liked (user, 2026-12-10, photo of the result window's gold `ui-btn-gold` plate): "I like the colour of the buttons". Keep this pale
+gold plate as the reference look for main action buttons.
+
 ## Gacha-only beauty rule (user, 2026-12-06)
 "The most beautiful attributes must be obtainable ONLY from the gacha." The showpiece looks (MR / UR companion looks, the
 grandest wings, auras, skins) are Star Rites prizes only: never sold for gold, prisms, SVIP or other shops. Gold / shop looks
