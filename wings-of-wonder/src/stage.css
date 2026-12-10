@@ -8881,7 +8881,7 @@ body[data-screen=cityTrail] #stage .toast{top:7%!important;bottom:auto!important
 @keyframes wr-burstin{from{opacity:0;scale:.3}}
 .wr-ribbon{position:absolute;left:50%;top:-40px;width:min(360px,100%);aspect-ratio:560/224;transform:translateX(-50%);background:url(assets/generated/ui-result-ribbon.webp) center/contain no-repeat;display:grid;place-items:center;z-index:2;animation:wr-ribbon .6s .15s cubic-bezier(.2,1.6,.4,1) both}
 @keyframes wr-ribbon{from{transform:translateX(-50%) scale(.3);opacity:0}}
-.wr-ribbon b{margin-top:6%;font:900 clamp(22px,6.4vw,32px)/1 Georgia,serif;letter-spacing:.04em;color:#fff8e0;text-shadow:0 2px 0 #6a2aa0,0 0 12px #ffcf6a,0 4px 8px #0008;white-space:nowrap}
+.wr-ribbon b{margin-top:0;font:900 clamp(22px,6.4vw,32px)/1 Georgia,serif;letter-spacing:.04em;color:#fff8e0;text-shadow:0 2px 0 #6a2aa0,0 0 12px #ffcf6a,0 4px 8px #0008;white-space:nowrap}
 .wr-kicker{position:relative;z-index:1;margin:0;text-shadow:0 1px 3px #000;font:800 13px/1.2 Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#ffd76a}
 .wr-stars{position:relative;z-index:1;display:flex;gap:8px;align-items:flex-end}
 .wr-stars i{width:52px;height:52px;background:url(assets/generated/cascade-stats.webp) 0 0/400% 100% no-repeat;filter:grayscale(1) brightness(.4);opacity:.7}
