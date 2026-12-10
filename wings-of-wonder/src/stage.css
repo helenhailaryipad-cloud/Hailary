@@ -19019,3 +19019,7 @@ html body[data-screen=defense] #stage #main .td-ov-in .td-opt .td-tick{font-styl
 /* Result window buttons grow with their text (2026-12-10, user: "Fight again · ⚡3" ran over the plate's end ornaments). */
 html body #stage .wr-end button.wr-btn,html body .wr-end button.wr-btn,html body #stage #main .cas-menu button.wr-btn{width:auto!important;min-width:150px;padding:0 34px 4px!important;white-space:nowrap}
 @media (max-width:420px){html body #stage .wr-end button.wr-btn,html body .wr-end button.wr-btn{min-width:130px;padding:0 26px 4px!important;font-size:15px}}
+
+/* Dungeon auto battle, nothing extra (2026-12-10, user crossed out "Dodged!" and the Arrow button: "too much on auto"):
+   while Auto is on the cue line and the Dodge / Arrow buttons are hidden; only the Auto toggle stays. */
+html body #stage #main .crawl-actions.is-auto :is(#crawlCue,#crawlCombatButtons){display:none!important}

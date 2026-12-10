@@ -1357,6 +1357,8 @@ danger ring), heals below `AUTO_HEAL_AT` 45%, fires Celestial Arrow when ready, 
 A tap on the floor takes control for `AUTO_HOLD` 2.5 s. In auto mode a hall lasts at least `AUTO_HALL_MIN` 20 s (boss hall
 `AUTO_BOSS_MIN` 20 s; user: "20 seconds a fight in the dungeon"): `autoFloor` keeps the guardian's health above the share the clock allows ("Guarded"), so a whole
 dungeon takes ~70 s with the walking even for a strong Reina (her own estimate: all dungeons 2-3 h a day). Manual fights are unchanged.
+Nothing extra on auto (2026-12-10, user crossed out "Dodged!" and the Arrow button): while Auto is on, `autoButton` puts `.is-auto` on
+`.crawl-actions` and the cue line and the Dodge / Arrow buttons are hidden; switching Auto off shows them again. Victory button reads "Fight again ⚡3".
 
 Victory and defeat (2026-11-28, user: "how the boss ends: it just broke off; rewards should fly out or pop up; check
 carefully"): a won dungeon no longer cuts to the lobby with a toast. `endBattle` keeps `g.prize` (gold, XP, pearls,

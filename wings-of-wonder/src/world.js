@@ -142,7 +142,7 @@ function dungeonVictory(g){
  const rare=(loot.rare||[]).map(x=>x.kind==='gear'?WonderGear.gearRanks[x.rank].name+' piece':WonderGear.bagItemById[x.id]?.name).filter(Boolean);
  const i=DUNGEONS.indexOf(d),next=DUNGEONS.slice(i+1).find(x=>level()>=x.recommended),again=!WonderGear.bossTryout(d.id),A=WonderAdventure,cost=A.bossEnergy(d.tier);
  const buttons=[];if(next)buttons.push(['Next guardian','gold',`resultClose();lobbyDungeon='${next.id}';launchBattle('dungeon','${next.id}')`]);
- if(again)buttons.push(['Fight again · ⚡'+cost,next?'violet':'gold',`resultClose();launchBattle('dungeon','${d.id}')`]);
+ if(again)buttons.push(['Fight again ⚡'+cost,next?'violet':'gold',`resultClose();launchBattle('dungeon','${d.id}')`]);
  buttons.push(['Guardian Hunt','violet',"resultClose();openScreen('dungeons')"]);
  resultShow({win:true,title:'Victory!',kicker:'T'+d.tier+' · '+g.enemy.name+' defeated',stars:g.hp>=g.maxhp*.7?3:g.hp>=g.maxhp*.35?2:1,
   body:`<div class="wr-prizes dg-wrprizes">${tiles.join('')}</div>${gear?`<p class="wr-line">Equipment found</p><div class="dg-wrgear">${gear}</div>`:''}${rare.length?`<p class="wr-line dg-rare">Rare drop: ${rare.join(', ')}!</p>`:''}${p.firstClear?`<p class="wr-line">First clear bonus +${fmt(p.firstClear)} gold</p>`:''}${p.vow?`<p class="wr-line">Blossom Vow: ${p.vow}</p>`:''}${loot.devoured?`<p class="wr-line">Glimmer Maw +${fmt(loot.devoured)} EXP</p>`:''}<p class="wr-line"><button class="dg-wheel" onclick="resultClose();openBossWheel()">Boss Roulette ›</button></p>`,
