@@ -453,6 +453,9 @@ User: "the name in such a plaque with wings, everyone knows it is Reina; just a 
 `homeNameplate()` no longer draws the winged `hud-nameplate` plaque: `.city-np.np2` is a bare column: the worn title's painted mark (`.np-mark`,
 clamp(92px, 17cqw, 150px)) or, without a mark, a small plum caps line (Overlord's Aura / the supreme title), then the name in italic Georgia ivory with a
 soft plum shadow. CSS "Title and name, quieter" at the end of `stage.css` (`.city-id` top 20.5%). The section below is outdated.
+Then (same day, user photo of the reference's name tag "[Guild][Server]Name"): the name line is a player tag in a plain sans font: `[Guild]` sky
+blue (`.np-g`, only in a guild), `[Rn]` coral (`.np-r`, Rank Advance rank > 0), the name pale green with a dark outline; an all-caps name (the
+default REINA) is shown as "Reina" there. CSS "Home name like a player tag".
 
 ## Home nameplate (2026-12-10)
 User (title plate over a name pill): "I don't like it, think of something more interesting". `homeNameplate()` (app.js) draws ONE winged

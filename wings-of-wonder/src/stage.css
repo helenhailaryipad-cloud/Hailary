@@ -19201,3 +19201,9 @@ html body #stage .city-hud .city-id .city-np.np2 .np-t,html body #stage .city-hu
 html body #stage .city-hud .city-id .city-np.np2 .np-t{display:block;font:700 clamp(9px,1.7cqw,12px)/1.2 Georgia,serif;letter-spacing:.16em;text-transform:uppercase;color:#6b2f8a;text-shadow:0 0 3px #fff,0 0 6px #fffc}
 html body #stage .city-hud .city-id .city-np.np2.sup .np-t{color:var(--sh,#8b5a12)}
 html body #stage .city-hud .city-id .city-np.np2 .np-n{top:auto;font:italic 600 clamp(15px,3cqw,22px)/1.15 Georgia,'Times New Roman',serif;letter-spacing:.08em;color:#fff8e6;text-shadow:0 1px 2px #5a2f6acc,0 0 6px #4a2a5a99,0 0 1px #4a2a5a}
+
+/* Home name like a player tag (user 2026-12-10, reference photo): plain sans name, guild tag in sky blue, rank tag in coral */
+html body #stage .city-hud .city-id .city-np.np2 .np-n{font:700 clamp(13px,2.5cqw,18px)/1.2 -apple-system,'Segoe UI',Arial,sans-serif;font-style:normal;letter-spacing:.01em;text-transform:none;color:#c4ffb0;text-shadow:1px 0 0 #14240f,-1px 0 0 #14240f,0 1px 0 #14240f,0 -1px 0 #14240f,0 1px 3px #14240fb0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #stage .city-hud .city-id .city-np.np2 .np-n i{font-style:normal}
+html body #stage .city-hud .city-id .city-np.np2 .np-g{color:#9fe3ff}
+html body #stage .city-hud .city-id .city-np.np2 .np-r{color:#ff8f7a;font-size:.82em;margin:0 .15em}
