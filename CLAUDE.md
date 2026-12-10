@@ -445,6 +445,8 @@ plate and the Character page no longer link to it; the city skill "Companion" op
 Character and Attributes light (2026-12-02, visual rule): the Character page (`reinaCharacter`) is a sky-to-ivory room with a
 gold ribbon, an ivory stat card and a light bottom bar; its All attributes pop-up (`openHeroStats`, `#modal.bw-pop.hs-pop`)
 and the v301 Attributes sheet (`characterSheet`) are ivory with gold tabs (CSS "Character / Attributes, light look").
+No duplicate on the Character page (2026-12-10, user: "two identical pieces of information"): "Sparring Point" in the stat grid repeated
+Achievements' "Sparring victories"; that cell shows Crit DMG now.
 
 ## Home nameplate (2026-12-10)
 User (title plate over a name pill): "I don't like it, think of something more interesting". `homeNameplate()` (app.js) draws ONE winged
