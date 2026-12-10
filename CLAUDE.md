@@ -2620,6 +2620,8 @@ Notes above about Archer / Frost Mage / Sun Knight, pets as units, three-merge a
   (hands for wave 3 on), then at random (`TD_PLOT_CHANCE` .3).
   Green zone under the picture (2026-12-10, user): while dragging, the drop cell is taken under the dragged card's / figure's centre
   (not the finger, the picture floats above it) and the shape is centred there (`tdCellFor`; a hero under the point still wins for merge / swap).
+  Skill choice visible (2026-12-10, user: "the skill is not chosen"): the chosen card's gold ring was overridden, so a tap showed nothing;
+  now gold border, warm card and a green tick (`.td-tick`), the rarity stripe ends behind the icon, a second tap on the chosen card confirms.
   shows only its shape); foe health growth raised to x1.21 a wave to keep the balance bot between 1 and 7 wins of 8.
 - Take back and swap (2026-12-10, user: "defenders can be taken back and swapped for the better ones that drop"): a hero dragged
   off the field onto the hand strip goes back to the hand (or Save when the hand is full; `defenseTakeBack`); the strip lights

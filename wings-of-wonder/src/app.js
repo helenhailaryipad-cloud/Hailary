@@ -1698,7 +1698,7 @@ function tdPointer(canvas){const pt=e=>{const r=canvas.getBoundingClientRect();r
   if(e.type==='pointerup'&&overHand(e)){if(!defenseTakeBack(g,d.t))toast('Hand and Save are full');updateDefenseHUD();return;}
   if(d.cell&&!defenseMoveHero(g,d.t,d.cell[0],d.cell[1]))toast('No room for this shape there');g.selected=-1;updateDefenseHUD();};
  canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',e=>{handLit(false);if(game)game.drag=null;});}
-function defensePerk(i){const g=game;if(!g||g.kind!=='defense'||g.ended||!g.perk)return;g.perkSel=i;updateDefenseControls()}
+function defensePerk(i){const g=game;if(!g||g.kind!=='defense'||g.ended||!g.perk)return;if(g.perkSel===i){defensePerkConfirm();return;}g.perkSel=i;updateDefenseControls()}
 function defensePerkConfirm(){const g=game;if(!g||g.kind!=='defense'||g.ended||!g.perk)return;if(defenseConfirmPerk(g))updateDefenseHUD();else toast('Tap a skill first')}
 function defensePerkRefreshBtn(){const g=game;if(!g||g.kind!=='defense'||g.ended||!g.perk)return;if(!defensePerkRefresh(g))toast('Refresh needs '+defensePerkRefreshCost(g)+' coins');updateDefenseHUD()}
 function defenseSpeed(){const g=game;if(!g||g.kind!=='defense')return;g.speed=g.speed===2?1:2;updateDefenseControls()}

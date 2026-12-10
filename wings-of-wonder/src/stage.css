@@ -19005,3 +19005,14 @@ html body[data-screen=defense] #stage #main #tdXp button,html body[data-screen=d
 .city-hud .city-wings.riding:not(.starter){left:10.6%;transform-origin:50% 143.3%}
 /* Castle Defense: a hero dragged off the field over the hand strip lights it (letting go there takes the hero back). */
 html body[data-screen=defense] #stage #main .td-hand.takeback{outline:3px dashed #fff3b0;outline-offset:-3px;box-shadow:inset 0 0 0 999px rgba(255,240,170,.18)}
+
+/* Castle Defense skill cards (2026-12-10, user: "the skill is not chosen"): the gold ring of the chosen card was overridden by the
+   base rule, so a tap showed nothing. Chosen = gold border, warm card, a tick; a second tap on it confirms. The rarity stripe now
+   ends behind the icon, never under the text. */
+html body[data-screen=defense] #stage #main .td-ov-in button.td-opt{--ic:clamp(26px,8cqw,42px);--pad:2.6cqw;padding:1.3cqw 9cqw 1.3cqw var(--pad)!important;gap:3.4cqw;
+ background:linear-gradient(90deg,var(--rc,#7cc86a) 0,var(--rc,#7cc86a) calc(var(--pad) + var(--ic) + 1.6cqw),#fffdf4 calc(var(--pad) + var(--ic) + 1.6cqw),#fff6dc)!important}
+html body[data-screen=defense] #stage #main .td-ov-in .td-opt .td-pic .gpt-icon{width:var(--ic)!important;height:var(--ic)!important}
+html body[data-screen=defense] #stage #main .td-ov-in button.td-opt[aria-pressed=true]{border-color:#e0a81e!important;box-shadow:0 0 0 3px #ffd75a,0 0 16px #ffcf5acc!important;
+ background:linear-gradient(90deg,var(--rc,#7cc86a) 0,var(--rc,#7cc86a) calc(var(--pad) + var(--ic) + 1.6cqw),#fff3c4 calc(var(--pad) + var(--ic) + 1.6cqw),#ffe79a)!important}
+html body[data-screen=defense] #stage #main .td-ov-in .td-opt .td-tick{font-style:normal;display:grid;place-items:center;position:absolute;right:2.4cqw;top:50%;transform:translateY(-50%);
+ width:clamp(22px,6.4cqw,32px);height:clamp(22px,6.4cqw,32px);border-radius:50%;background:#3d9a3a;color:#fff;font:900 clamp(13px,3.8cqw,19px)/1 system-ui,sans-serif;box-shadow:0 0 0 2px #fff}
