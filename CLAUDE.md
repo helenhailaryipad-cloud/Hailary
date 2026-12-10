@@ -2617,7 +2617,9 @@ Notes above about Archer / Frost Mage / Sun Knight, pets as units, three-merge a
 - Boomdig on a lookout tower (2026-12-09, user: "if the mole takes 3 vertical cells, make him long"): all five mole sheets repainted as a
   mole with his mortar on top of a tall tower (Lv.1 log tower with a rope ladder, 2 iron-banded timber, 3 stone base, 4 stone watchtower with a
   banner, 5 white marble and gold); `TD_FIT` (minigame-engine.js) lets a hero fill its box up to that height / width (mole 3.05, others 1.45),
-  `TD_MUZZLE[3]` is the mortar on top. build-defense-v2.py `POCKET` {mole: 60} also cuts the small grey gaps between ladder rungs.
+  `TD_MUZZLE[3]` is the mortar on top.
+- Zombies face the heroes (2026-12-09, user): `e.flip = seg !== 2`, so they look right on the left road and the bottom road, left on the
+  right road (the walk art faces left). build-defense-v2.py `POCKET` {mole: 60} also cuts the small grey gaps between ladder rungs.
 - Portrait screen like the reference video (2026-12-09, user: "I sent you a video of how the game is built"): the canvas is 600 x 900
   (`TDW` / `TDH`; `canvas.dataset.w/h` tell `gameLoop` the logical size, other games keep 720 x 520) and fills the screen above a
   fixed dock; the board `board.webp` is a PORTRAIT winter field 1024 x 1536 (portal top left, gatehouse top right, road down the left,
