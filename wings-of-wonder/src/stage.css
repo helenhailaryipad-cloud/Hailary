@@ -10,7 +10,7 @@ button,
 a,
 input {  -webkit-tap-highlight-color: transparent;}
 button {  font: inherit;  cursor: pointer;  min-height: 46px;  border: 1px solid var(--line);  border-radius: 12px;  background: #fafbf7;  color: var(--ink);  padding: 11px 18px;  font-weight: 700;}
-button:hover {  filter: brightness(.96);}
+@media (hover:hover) and (pointer:fine){button:hover {  filter: brightness(.96);}}
 button:disabled {  opacity: .45;  cursor: default;}
 a {  color: inherit;  text-decoration: none;}
 header {  height: 92px;  display: flex;  align-items: center;  justify-content: space-between;  gap: 16px;  padding: 0 4%;  background: #f8faf6;  border-bottom: 1px solid var(--line);}
@@ -443,7 +443,7 @@ button {  color: #e7dcbf;  background:
       180deg,
       #244856,
       #102b40);  border: 1px solid #b5a06d66;  border-radius: 5px;  font-size: 12px;  font-weight: 500;  box-shadow: inset 0 1px #c1d6ca11;}
-button:hover {  filter: brightness(1.15);}
+@media (hover:hover) and (pointer:fine){button:hover {  filter: brightness(1.15);}}
 button:disabled {  opacity: .4;}
 .tabs {  margin: 0 0 16px;}
 .tabs button {  min-width: 110px;}
@@ -849,7 +849,7 @@ button.primary,
     inset 0 1px #f1fff577,
     0 0 16px #7de3d42b,
     0 3px 8px #051a2e66;}
-button:hover:not(:disabled) {  filter: brightness(1.14);  border-color: #ffe8b5;}
+@media (hover:hover) and (pointer:fine){button:hover:not(:disabled) {  filter: brightness(1.14);  border-color: #ffe8b5;}}
 button:focus-visible {  outline: 2px solid #fff0ba;  outline-offset: 3px;}
 .gear {  background:
     radial-gradient(
@@ -1711,10 +1711,11 @@ button {  min-height: 60px;  border: 2px solid #f5ffff;  border-radius: 17px;  b
     transform .18s,
     filter .18s,
     box-shadow .18s;}
-button:hover:not(:disabled) {  transform: translateY(-3px) scale(1.025);  filter: brightness(1.06);  border-color: #fff;  box-shadow:
+/* Only with a real mouse: on the iPad a tapped button kept this lift and grew (user 2026-12-10, a tapped Material row stuck out). */
+@media (hover:hover) and (pointer:fine){button:hover:not(:disabled) {  transform: translateY(-3px) scale(1.025);  filter: brightness(1.06);  border-color: #fff;  box-shadow:
     inset 0 3px #ffffff66,
     0 7px #226e8b,
-    0 10px 14px #247a9338;}
+    0 10px 14px #247a9338;}}
 button:active:not(:disabled) {  transform: translateY(3px) scale(.98);  box-shadow: inset 0 2px #ffffff44, 0 1px #226e8b;}
 button.primary,
 .primary {  background: linear-gradient(#72cfa9, #349b99);  border: 2px solid #fff4bd;  box-shadow:
@@ -3097,7 +3098,7 @@ body .stats-panel {  overflow: visible;}
 body .stats-panel:after {  content: "";  position: absolute;  inset: -9px;  pointer-events: none;  border: 29px solid transparent;  border-image: url(assets/generated/panel-frame.webp) 120 stretch;  z-index: 3;}
 body .stats-panel:before {  text-shadow: 0 2px 2px #462a19;}
 body button {  text-shadow: 0 1px 2px #472713;  border-radius: 14px;}
-body button:hover {  filter: brightness(1.12);}
+@media (hover:hover) and (pointer:fine){body button:hover {  filter: brightness(1.12);}}
 body nav {  box-shadow: 0 -5px 24px #54301844;  backdrop-filter: blur(14px);}
 body .topline h1,
 body .bag-top h1 {  text-shadow: 0 2px 2px #482819;}
@@ -19023,3 +19024,6 @@ html body #stage .wr-end button.wr-btn,html body .wr-end button.wr-btn,html body
 /* Dungeon auto battle, nothing extra (2026-12-10, user crossed out "Dodged!" and the Arrow button: "too much on auto"):
    while Auto is on the cue line and the Dodge / Arrow buttons are hidden; only the Auto toggle stays. */
 html body #stage #main .crawl-actions.is-auto :is(#crawlCue,#crawlCombatButtons){display:none!important}
+/* Gameplay bottom bar: every label on one line, so the icons and captions line up (2026-12-10, "Team Dungeon" wrapped to two). */
+html body[data-screen=cityGameplay] #stage #main .spirit-nav button:not([data-back]){white-space:nowrap!important;letter-spacing:-.01em;font-size:2.15cqw!important}
+html body[data-screen=cityGameplay] #stage #main .spirit-nav button :is(span,b,small,strong){white-space:nowrap!important}

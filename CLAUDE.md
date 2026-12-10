@@ -2685,6 +2685,11 @@ Quests / Journal) on the Quest Journal: "probably unnecessary". `nav()` leaves `
 own tabs); `#nav:empty` is hidden and `--menu-nav` drops to 8 px so the old pages run to the bottom. The Menu pill and each
 room's Back lead on. The reference game's four gachas (from her ChatGPT chat): `docs/reference-gachas.md`.
 
+## No stuck hover on the iPad (2026-12-10)
+User circled a tapped Material row that stuck out ("не ровно"): the global `button:hover` lift (translateY -3px, scale 1.025)
+and the plain brightness hovers stayed on after a tap on touch screens. They now apply only under `@media (hover:hover) and
+(pointer:fine)`. Gameplay bottom bar labels stay on one line (`2.15cqw`, nowrap).
+
 ## Layout fixes (2026-12-02)
 App header wallet: four light pills in one row (the v301 grid had three columns, so pearls wrapped and the chips were cut
 off at the top). Forge slot rail names on one line (the "+0" fell out of the card). Wishes Trade / Choose reward buttons at
