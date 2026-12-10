@@ -1814,6 +1814,8 @@ screens); the bottom-bar back button of the four rooms grows with the bar (52 px
 User sent 12 reference photos ("the bag and its contents"). Home -> Bag (`cityBag()` in `gear-ui.js`) kept its layout and
 got contents; the bottom bar (`satchelNav(here)`) now leads to four real screens: Bag, Gear Crafting (`cityCraft`,
 unchanged), Warehouse (`cityVault`), Devour (`cityDevour`). Rules in `gear-data.js`, all numbers are placeholders.
+- Smaller tiles (2026-12-10, user: "the icons are very big"): Bag, Warehouse and Devour grids are 8 a row (`BAG_COLS`, `bagPad` pads to
+  it; CSS "Bag tiles smaller"), was 6.
 - Items: `bagItems` (16 stackable things: two XP items, two coin items, Oak / Moon / Winged Chest, Armourer's Crate,
   Vigor Tonic, Wish Ticket, Pet Egg, Seal Satchel, four material bundles). Optional save field `S.bag {id:n}`; a save
   without it holds `bagStarter`. `useBagItem(s,id,count,rng)` returns `{ok,used,gains}`; chests have a fixed part

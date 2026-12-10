@@ -19226,3 +19226,6 @@ html body #stage .city-hud .city-id .city-np.np2 .np-n{font-size:clamp(11px,2.1c
 /* Riding picture is 1024 x 980 since 2026-12-10 (44 rows above the old frame keep tall hair whole):
    the home box grows by 980/936 upward, so the mount and rider keep their size and feet line. */
 html body #stage .city-hud .city-hero.riding{top:29.4%;height:35.6%}
+
+/* Bag tiles smaller (user 2026-12-10: "the icons are very big"): 8 a row in Bag, Warehouse, Devour (BAG_COLS). */
+html body #stage .satchel .satchel-grid{grid-template-columns:repeat(8,minmax(0,1fr));gap:.8cqw}
