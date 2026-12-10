@@ -506,8 +506,8 @@ function cityCraft(){
  // Every tier T1 ... maxTier can be chosen at any time, whatever her level, highest first (user 2026-12-10).
  const top=r.maxTier,lo=r.craftTierFrom(craftRank),tiers=Array.from({length:top-lo+1},(_,i)=>top-i);
  if(!tiers.includes(craftTier))craftTier=[...new Set(mine.filter(e=>r.gearRank(e)===craftRank-1).map(e=>r.catalog[e.template].tier))].sort((a,b)=>b-a).find(t=>t>=lo)??Math.max(open,lo);
- if(craftRoute>=(r.craftRecipe(craftRank,craftTier)?.routes||1))craftRoute=0;
- const recipe=r.craftRecipe(craftRank,craftTier,craftRoute),routes=r.craftRoutesOf(craftRank);
+ const routes=r.craftRoutesOf(craftRank,craftTier);if(!routes.some(x=>x.i===craftRoute))craftRoute=routes[0]?.i??0;
+ const recipe=r.craftRecipe(craftRank,craftTier,craftRoute);
  const cores=recipe.up?r.craftCores(S,craftSlot,craftTier,craftRank):[];if(craftCore!==null&&!cores.some(e=>e.uid===craftCore))craftCore=null;
  const pool=craftPool();craftInputs=craftInputs.filter(id=>pool.some(e=>e.uid===id));
  const target=r.catalog[craftSlot+'-t'+craftTier],count=craftInputs.length,chance=r.craftChance(craftRank,count,craftTier,craftRoute),least=recipe.min;
@@ -524,7 +524,7 @@ function cityCraft(){
  ${chance>0?`<b class="loom-rate">Success rate: ${Math.round(chance*100)}%</b>`:`<b class="loom-rate low">At least ${least} ${least===1?'piece':'pieces'}</b>`}
  ${(()=>{const c=recipe.up?(()=>{const e=cores.find(x=>x.uid===craftCore);return e?'<span class="loom-in loom-core">'+equipmentCell(e,{act:'craftCorePick()',pressed:true})+(r.equipped(eq,e.uid)?'<i class="loom-worn">Equipped</i>':'')+'</span>':`<button class="loom-plus loom-core" aria-label="Choose a piece to tier up" onclick="craftCorePick()">${denPlain}+</button>`})():'';return c||stuff?`<div class="loom-row">${c}${stuff}</div>`:''})()}
  <div class="loom-row">${places}</div>
- ${routes.length>1?`<div class="loom-routes">${routes.map((x,i)=>`<button aria-pressed="${i===craftRoute}" onclick="craftRouteGo(${i})">${denPlain}${x.label}</button>`).join('')}</div>`:''}
+ ${routes.length>1?`<div class="loom-routes">${routes.map(x=>`<button aria-pressed="${x.i===craftRoute}" onclick="craftRouteGo(${x.i})">${denPlain}${x.label}</button>`).join('')}</div>`:''}
  
  <div class="loom-buttons">${craftRank===r.gearCraftFrom?`<button onclick="craftBatch()" ${pool.length>=recipe.need?'':'disabled'}>${denPlain}Batch</button>`:''}<button onclick="craftAdd()" ${pool.length&&count<recipe.need?'':'disabled'}>${denPlain}Add</button><button onclick="craftCommit()" ${ready?'':'disabled'}>${denPlain}Synthesize</button></div>
  <div class="loom-slots">${slots.map(s=>`<button class="loom-slot" aria-label="${r.catalog[s.id+'-t'+craftTier].name}" aria-pressed="${s.id===craftSlot}" onclick="craftSelect('${s.id}')">${denPlain}${face(r.catalog[s.id+'-t'+craftTier],rank)}<em class="${pool.length>=least?'':'low'}">${pool.length}</em></button>`).join('')}</div>

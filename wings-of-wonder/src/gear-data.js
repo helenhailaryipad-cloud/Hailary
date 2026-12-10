@@ -552,13 +552,14 @@ const craftRoutes={
  god:[{from:'relic5',need:1,mats:{gem:40,synthesis:8,stone:800}},{from:'rainbow'}]
 };
 const rankIndex=id=>gearRanks.findIndex(q=>q.id===id);
-function craftRoutesOf(rank){const r=gearRanks[rank];if(!r?.need)return [];const list=craftRoutes[r.id]||[{}];return list.map(x=>({up:!!x.up,from:x.from?rankIndex(x.from):rank-1,label:x.up?'Tier-up':({red3:'Red 3-Star',gold4:'Dark Gold gear',pink5:'Pink Gear',relic5:'5-Star Relic',rainbow:'Rainbow'})[x.from]||gearRanks[x.from?rankIndex(x.from):rank-1].name}))}
+// With `tier`, only the routes whose input quality exists at that tier (the reference's T7 Relic has no Pink Gear tab).
+function craftRoutesOf(rank,tier){const r=gearRanks[rank];if(!r?.need)return [];const list=craftRoutes[r.id]||[{}];return list.map((x,i)=>({i,up:!!x.up,from:x.from?rankIndex(x.from):rank-1,label:x.up?'Tier-up':({red3:'Red 3-Star',gold4:'Dark Gold gear',pink5:'Pink Gear',relic5:'5-Star Relic',rainbow:'Rainbow'})[x.from]||gearRanks[x.from?rankIndex(x.from):rank-1].name})).filter(x=>tier==null||craftTierFrom(x.from)<=tier)}
 // Crafting starts at T3 like the reference (user 2026-12-10: "2-Star Red is crafted from T3").
 // Lowest craftable tier per quality, from the reference's lists (user photos 2026-12-10): 2-Star / 3-Star Red T3, Dark Gold T6,
-// 5-Star Pink T11; Relic, Rainbow and Divine Rainbow follow Pink until seen.
-const craftTierMin=3,craftTierBy={gold4:6,pink5:11,relic5:11,rainbow:11,god:11};
+// 5-Star Pink T11, 5-Star Relic T7; Rainbow and Divine Rainbow follow Pink until seen.
+const craftTierMin=3,craftTierBy={gold4:6,pink5:11,relic5:7,rainbow:11,god:11};
 const craftTierFrom=rank=>craftTierBy[gearRanks[rank]?.id]||craftTierMin;
-function craftRecipe(rank,tier=craftTierFrom(rank),route=0){const r=gearRanks[rank];if(!r?.need||tier<craftTierFrom(rank))return null;const list=craftRoutes[r.id]||[{}],rt=list[route]||list[0],first=route===0||!list[route];const need=rt.need??(r.flex?craftWide(tier):r.need),min=first?(r.min||need):need;return {need,min,flex:first&&!!r.flex&&need>min,places:Math.max(need,r.places||6),mats:rt.mats||r.mats||{},from:rt.from?rankIndex(rt.from):rank-1,up:!!rt.up,route:list[route]?route:0,routes:list.length}}
+function craftRecipe(rank,tier=craftTierFrom(rank),route=0){const r=gearRanks[rank];if(!r?.need||tier<craftTierFrom(rank))return null;if(route&&!craftRoutesOf(rank,tier).some(x=>x.i===route))return null;const list=craftRoutes[r.id]||[{}],rt=list[route]||list[0],first=route===0||!list[route];const need=rt.need??(r.flex?craftWide(tier):r.need),min=first?(r.min||need):need;return {need,min,flex:first&&!!r.flex&&need>min,places:Math.max(need,r.places||6),mats:rt.mats||r.mats||{},from:rt.from?rankIndex(rt.from):rank-1,up:!!rt.up,route:list[route]?route:0,routes:list.length}}
 // Pieces of the same quality and slot from a lower tier that a Tier-up route can lift (worn pieces included).
 function craftCores(save,slotId,tier,rank){const eq=state(save);return eq.items.filter(e=>!e.starter&&!e.stored&&gearRank(e)===rank&&catalog[e.template]?.slot===slotId&&catalog[e.template].tier<tier)}
 // Spare pieces that can go into a craft of quality `rank` at `tier` in the family `group`: any slot of that family.
