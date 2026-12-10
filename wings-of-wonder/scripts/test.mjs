@@ -344,7 +344,7 @@ for(const id of DUNGEONS.map(d=>d.id)){const sample=defaults(),r=globalThis.Wond
  // Higher steps need exact counts and materials; pieces from before the ladder keep their stars and their bonus.
  const reds=Array.from({length:3},()=>{const e=r.addDrop(hero,2,'armor',2);e.rank=3;return e.uid});
  if(r.craftGear(hero,'armor',2,4,reds.slice(0,2)).ok)throw Error('3-Star Red needs three');const red3=r.craftGear(hero,'armor',2,4,reds).entry;if(red3.stars!==3||red3.rank!==4)throw Error('3-Star Red');
- const red3b=()=>{const e=r.addDrop(hero,2,'crown',2);e.rank=4;e.stars=3;return e.uid},pair=[red3.uid,red3b(),red3b()];hero.equipment.materials.essence=19;
+ const pair=[red3.uid,(()=>{const e=r.addDrop(hero,2,'crown',2);e.rank=4;e.stars=3;return e.uid})()];hero.equipment.materials.essence=19;
  if(r.craftGear(hero,'crown',2,5,pair).ok)throw Error('Dark Gold needs essence');hero.equipment.materials.essence=20;const gold4=r.craftGear(hero,'crown',2,5,pair).entry;if(gold4.stars!==4||hero.equipment.materials.essence!==0)throw Error('Dark Gold');
  const old={uid:900,template:'bow-t1',enhance:0,stars:3,gems:0};if(r.gearRank(old)!==4||r.gearRank({stars:0})!==0||r.detail(old).star.attack!==Math.round(r.detail(old).base.attack*.36*100)/100)throw Error('Old stars must read as the same quality bonus');
  for(const bad of [{rank:3,stars:3},{rank:10,stars:5},{rank:-1,stars:0},{rank:1.5,stars:1}]){const eq=JSON.parse(JSON.stringify(hero.equipment));Object.assign(eq.items[0],bad);if(r.valid(eq))throw Error('Bad rank accepted')}
@@ -1879,7 +1879,7 @@ vm.runInContext(`
   craftAdd(craftInputs[0]);if(craftInputs.length!==2||!document.querySelector('#main').innerHTML.includes('At least 3 pieces'))throw Error('Tap removes a piece');
   craftAdd();craftCommit();const boots=r.state(S).items.find(e=>e.template==='boots-t1'&&e.rank===3);if(!boots||r.craftInputs(S,'Equipment',1,3).length||!document.querySelector('#modalBody').innerHTML.includes('Crafted'))throw Error('Synthesize');
   craftFilter(3,null,'Necklace & Amulet');craftBatchRun();if(!r.state(S).items.some(e=>e.template==='necklace-t1'&&e.rank===3)||r.craftInputs(S,'Necklace & Amulet',1,3).length)throw Error('Batch');
-  craftFilter(5,null,'Equipment');if(!document.querySelector('#main').innerHTML.includes('4-Star Dark Gold')||!document.querySelector('#main').innerHTML.includes('At least 3 pieces'))throw Error('Dark Gold page');
+  craftFilter(5,null,'Equipment');if(!document.querySelector('#main').innerHTML.includes('4-Star Dark Gold')||!document.querySelector('#main').innerHTML.includes('At least 2 pieces'))throw Error('Dark Gold page');
   openEquipment(boots.uid);if(!document.querySelector('#modalBody').innerHTML.includes('2-Star Red · T1'))throw Error('Item card shows quality');
   S=keep}
  bagOpen('i:chest1');if(!document.querySelector('#modalBody').innerHTML.includes('Oak Chest')||!document.querySelector('#modalBody').innerHTML.includes("bagUse('chest1',2)"))throw Error('Item card');

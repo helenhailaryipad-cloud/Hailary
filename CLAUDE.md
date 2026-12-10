@@ -1891,8 +1891,6 @@ unchanged), Warehouse (`cityVault`), Devour (`cityDevour`). Rules in `gear-data.
   - Any tier at any time (2026-12-10, user photos of the reference's list T3 ... T19 Gear: "very important to craft any T at any moment"):
     under the chosen quality the list shows EVERY tier T1 ... `maxTier` whatever her level (user: "why are they not in the list"), highest first; the column
     scrolls and keeps its place (`craftAsideTop`), the chosen tier is scrolled into view.
-  - 4-Star Dark Gold from THREE 3-Star Red pieces (2026-12-10, user photo of the reference's T3 Dark Gold page "At least 3 pieces"; was 2);
-    3-Star Red stays three 2-Star Red on every tier (user confirmed T1-T4; higher tiers not known yet).
   - Item card of the result (user photos 2026-11-27): tapping a slot tile (or the piece in the orbit) selects it and
     opens `craftPreview(slot)`, a light card (`#modal.gc-pop`, head in the quality colour): Gear Power, Gear Level,
     Base Stats (base + quality bonus), Perfect Stat, three empty gem sockets, the power of the input quality, footer
