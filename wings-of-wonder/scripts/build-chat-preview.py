@@ -164,10 +164,14 @@ for out_name, names in BUNDLES.items():
     assert tags in body, 'index.html script order changed: update BUNDLES (' + out_name + ')'
     body = body.replace(tags, f'<script src="{out_name}"></script>')
 body = re.sub(r'</body>|</html>', '', body)
-(out/'wings-of-wonder.html').write_text('<title>Wings of Wonder</title>\n<meta name="theme-color" content="#172d36">\n<link rel="stylesheet" href="stage.css">\n<script>window.WOW_LEVEL_TOOL=true</script>\n' + body)
+page_html = '<title>Wings of Wonder</title>\n<meta name="theme-color" content="#172d36">\n<link rel="stylesheet" href="stage.css">\n<script>window.WOW_LEVEL_TOOL=true</script>\n' + body
 
 names = sorted(str(p.relative_to(files)) for p in files.rglob('*') if p.is_file())
 now = {n: hashlib.md5((files/n).read_bytes()).hexdigest() for n in names}
+# Cache-busting (2026-12-10: the iPad kept an old bundle after a publish): every script / stylesheet the page loads carries
+# ?v=<its hash>, so a changed file is always fetched fresh and an unchanged one stays cached.
+page_html = re.sub(r'(src|href)="([^"?#]+\.(?:js|css))"', lambda m: f'{m.group(1)}="{m.group(2)}?v={now[m.group(2)][:10]}"' if m.group(2) in now else m.group(0), page_html)
+(out/'wings-of-wonder.html').write_text(page_html)
 delta = {n: n for n in names if prev.get(n) != now[n]}; delta.update({n: None for n in prev if n not in now})
 (out/'files-delta.json').write_text(json.dumps(delta)); (out/'files-now.json').write_text(json.dumps(now))
 print(f'delta vs last published build: {sum(v is not None for v in delta.values())} to send, {sum(v is None for v in delta.values())} to remove (after publishing, copy files-now.json to {state.name})')

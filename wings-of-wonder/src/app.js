@@ -1681,7 +1681,9 @@ function tdHandDrag(){if(window._tdHandDrag)return;window._tdHandDrag=true;let d
  document.addEventListener('pointerup',up,true);document.addEventListener('pointercancel',up,true);}
 function tdPointer(canvas){const pt=e=>{const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*TDW/r.width,y:(e.clientY-r.top)*TDH/r.height};};
  canvas.addEventListener('pointerdown',e=>{const g=game;if(g?.kind!=='defense'||g.ended||gamePaused||g.perk)return;const p=pt(e),cell=tdCellAt(g,p.x,p.y);
-  if(tdSelCard(g)){if(!cell)return;const r=defensePlace(g,cell[0],cell[1]);if(!r)toast(tdIsPlot(tdSelCard(g))?'New cells go on empty places next to the field':'No room for this shape here');updateDefenseHUD();return;}
+  // A chosen card that cannot go where the finger lands on a hero lets go of the card, and the hero can be dragged as usual
+  // (user 2026-12-10: with a cell card chosen she could not move or change her heroes).
+  if(tdSelCard(g)){if(!cell)return;const r=defensePlace(g,cell[0],cell[1]);if(r||!tdHeroAt(g,cell[0],cell[1])){if(!r)toast(tdIsPlot(tdSelCard(g))?'New cells go on empty places next to the field':'No room for this shape here');updateDefenseHUD();return;}g.sel=-1;updateDefenseControls();}
   const t=cell&&tdHeroAt(g,cell[0],cell[1]);if(!t){g.selected=-1;return;}g.drag={t,x:p.x,y:p.y,sx:p.x,sy:p.y,moved:false,cell};try{canvas.setPointerCapture(e.pointerId)}catch{}});
  // Over the hand strip below the field: letting go there takes the hero back into the hand (`defenseTakeBack`).
  const overHand=e=>!!document.elementFromPoint(e.clientX,e.clientY)?.closest?.('.td-hand');

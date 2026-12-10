@@ -2622,6 +2622,8 @@ Notes above about Archer / Frost Mage / Sun Knight, pets as units, three-merge a
   (`.td-hand.takeback`) and a card picture follows the finger off the canvas. A hand card dropped on a DIFFERENT hero swaps
   them (`defensePlace` returns 'swap', the new hero anchored with the old one skipped, the old hero back in the card's slot);
   an equal hero still merges.
+  With a card chosen, a press on a hero where that card cannot go drops the choice and drags the hero (a chosen cell card
+  had blocked every hero change).
 - Action row, one look (2026-12-09, user circled Refresh / Activate / hint: "the buttons differ, not crisp"): two equal pills in a
   two-column grid (CSS "Castle Defense action row, one look"), system font, no text shadow / stroke; Refresh lilac with its coin price
   inside (`.td-cost`, red when short), Activate / Confirm soft gold, disabled plain grey; the "0/15" label and the idle hint line are gone;
@@ -2719,6 +2721,8 @@ The user wants to play the game inside the chat, and wants SHORT replies in Russ
   gear/familiar/guardian/fish/wardrobe-card/bow icons into `pack-*.js` data URIs. The builder only sees files tracked by
   git (commit new art first) and writes `files-delta.json` (what to send, `null` = remove) against
   `<scratchpad>/chat-published.json`; copy `files-now.json` over that file after each publish.
+- Cache-busting (2026-12-10: the iPad kept an old bundle after publishes): the page loads every script / stylesheet as
+  `<name>?v=<md5 prefix>` (build-chat-preview.py), so changed files are always fetched fresh.
 - File limit: the builder serves forge, patron, challenge, garden, realms, materials, ladder and topup as ONE file
   `bundle-systems.js` (`BUNDLE`, same order as index.html; all strict mode). A new system script next to them can join it.
 
