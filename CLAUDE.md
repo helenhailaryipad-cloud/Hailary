@@ -684,6 +684,11 @@ Growth stages per crop (same day, user: "a carrot is not a flower; wheat does no
 half-grown picture (`garden-sprout-<seed>`, `garden-young-<seed>`, image-model edits of the ripe plant: grass blades for wheat / corn,
 feathery tops for carrots ...), `gdStage`; the shared `sprout` / `young` pictures are no longer used.
 
+## Sky Garden, dig up wheat (2026-12-10)
+User: "beds 1 and 3 only ever plant wheat": wheat regrows after every harvest (`regrow`), so the bed could never take another seed. Tapping a
+growing regrow crop now shows "♻ grows again after every harvest" and a "Dig up · plant another seed" button (`Garden.dig`, `gardenDig`: the
+bed is emptied, no refund, the seed list opens at once). CSS "Sky Garden: dig up a regrowing crop".
+
 ## Sky Garden, bigger controls (2026-12-10)
 User: "the buttons are very small and hard to pick, and how do I feed the animals". The six garden tabs are equal cells (6 columns,
 icon `.gd-te` over label `.gd-tl`, 54 px tall); friends' portraits in Friends' gardens are round 54 px (the name column's flex:1

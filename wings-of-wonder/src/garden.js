@@ -182,6 +182,8 @@ const Garden = {
     if (!sd || bed < 0 || bed >= v.open || v.plots[bed] || !Garden.unlocked(s, i) || s.gold < sd.price) return false;
     s.gold -= sd.price; v.plots[bed] = { seed: id, at: now + sd.min * 60e3, set: now }; return true;
   },
+  // a crop that grows again by itself (wheat) stays until she digs it up to plant something else
+  dig(s, bed, now = Date.now()) { const v = Garden.state(s, now), p = v.plots[bed]; if (!p || !Garden.seed(p.seed)?.regrow) return false; v.plots[bed] = null; return true; },
   water(s, bed, now = Date.now()) {
     const v = Garden.state(s, now), p = v.plots[bed];
     if (!p || p.w || Garden.ripe(p, now) || v.today.water >= Garden.waterMax(s)) return 0;
@@ -348,8 +350,9 @@ function gardenTap(bed) {
   }
   const sd = Garden.seed(p.seed), canWater = !p.w && v.today.water < Garden.waterMax(S), cutPct = Math.round((Garden.waterCut + Garden.perk(S, 'water')) * 100);
   popup(`<div class="gd-pop"><div class="gd-head"><img src="${gdArt(sd.id)}" alt=""><div><h2>${sd.name}</h2><p>Ripe in <b>${gdClock(Garden.left(p))}</b></p><p>${gdGive(sd)}</p></div></div>
-   <button class="gd-big" ${canWater ? '' : 'disabled'} onclick="gardenWater(${bed})">${denPlain}<img src="${gdArt('can')}" alt="">${p.w ? 'Already watered' : canWater ? 'Water (−' + cutPct + '% time)' : 'No water left today'}</button></div>`); $('#modal').classList.add('bw-pop');
+   <button class="gd-big" ${canWater ? '' : 'disabled'} onclick="gardenWater(${bed})">${denPlain}<img src="${gdArt('can')}" alt="">${p.w ? 'Already watered' : canWater ? 'Water (−' + cutPct + '% time)' : 'No water left today'}</button>${sd.regrow ? `<p class="gd-note">♻ ${sd.name} grows again after every harvest. Dig it up to plant something else here.</p><button class="gd-dig" onclick="gardenDig(${bed})">${denPlain}Dig up · plant another seed</button>` : ''}</div>`); $('#modal').classList.add('bw-pop');
 }
+function gardenDig(bed) { if (!Garden.dig(S, bed)) return; save(); $('#modal').close(); gardenSeeds(bed); }
 function gardenWater(bed) { const cut = Garden.water(S, bed); if (!cut) return; save(); $('#modal').close(); showGarden(); }
 function gardenBuyBed(i) {
   const v = Garden.state(S); if (i !== v.open) return;
