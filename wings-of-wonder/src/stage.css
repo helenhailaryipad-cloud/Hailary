@@ -19003,3 +19003,5 @@ html body[data-screen=defense] #stage #main #tdXp button,html body[data-screen=d
 /* Riding wings from HER back (2026-12-10, user: "from Reina's shoulder blades, not the horse"): the pair was centred over the
    horse's neck (hud x 56%); her shoulder blades are at about x 46%, so the box moves left. */
 .city-hud .city-wings.riding:not(.starter){left:10.6%;transform-origin:50% 143.3%}
+/* Castle Defense: a hero dragged off the field over the hand strip lights it (letting go there takes the hero back). */
+html body[data-screen=defense] #stage #main .td-hand.takeback{outline:3px dashed #fff3b0;outline-offset:-3px;box-shadow:inset 0 0 0 999px rgba(255,240,170,.18)}

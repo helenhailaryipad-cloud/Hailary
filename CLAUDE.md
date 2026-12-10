@@ -2617,6 +2617,11 @@ Notes above about Archer / Frost Mage / Sun Knight, pets as units, three-merge a
 - Cell cards are FREE (2026-12-10, user crossed out the "20" on a cell card: "no special payment for empty cells, they are
   already bought"): the card was paid by Refresh, so placing it costs nothing (`tdPlotPrice` / `TD_PLOT_GROW` are gone, the card
   shows only its shape); foe health growth raised to x1.21 a wave to keep the balance bot between 1 and 7 wins of 8.
+- Take back and swap (2026-12-10, user: "defenders can be taken back and swapped for the better ones that drop"): a hero dragged
+  off the field onto the hand strip goes back to the hand (or Save when the hand is full; `defenseTakeBack`); the strip lights
+  (`.td-hand.takeback`) and a card picture follows the finger off the canvas. A hand card dropped on a DIFFERENT hero swaps
+  them (`defensePlace` returns 'swap', the new hero anchored with the old one skipped, the old hero back in the card's slot);
+  an equal hero still merges.
 - Action row, one look (2026-12-09, user circled Refresh / Activate / hint: "the buttons differ, not crisp"): two equal pills in a
   two-column grid (CSS "Castle Defense action row, one look"), system font, no text shadow / stroke; Refresh lilac with its coin price
   inside (`.td-cost`, red when short), Activate / Confirm soft gold, disabled plain grey; the "0/15" label and the idle hint line are gone;

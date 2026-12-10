@@ -49,7 +49,8 @@ const TDW=600,TDH=900,TD_LOOP=[[63,150],[63,844],[536,844],[536,140]],TD_WAVES=2
 // [w, h]: 1 cell, 2 across, 2 or 3 tall), shown as small yellow squares on its card. A card is placed by tapping it and then
 // a cell; a hero on the field can be dragged to a free place; a card or a hero dropped on an equal hero (same kind and level)
 // makes it one level higher. Hand: TD_HAND cards + one Save slot; Refresh deals a new hand for TD_REFRESH coins; a cleared
-// wave refills the hand for free. The wave starts only with Activate. The field grows by cell cards (TD_PLOTS), free to place.
+// wave refills the hand for free. The wave starts only with Activate. The field grows by cell cards (TD_PLOTS), free to place. A card dropped on a
+// different hero swaps them (the old hero goes back to the hand); a hero dragged onto the hand goes back too.
 const TD_COLS=5,TD_ROWS=8,TD_PITCH=70,TD_TILE=66,TD_GRID_CY=476,TD_HAND=3,TD_REFRESH=15,TD_START_COINS=15;
 // The field: a TD_ROWS x TD_COLS grid, a 3 x 3 block open at the start (rows TD_START_R.., cols TD_START_C..); more cells come
 // as cell cards ("plots"), free (the card was already paid by Refresh; user 2026-12-10), placed by hand next to the open field. Heroes stand only on open cells.
@@ -131,7 +132,14 @@ function defensePlace(g,r,c){const card=tdSelCard(g);if(!card||g.ended)return fa
   for(const [dr,dc] of P.cells){const y=at[0]+dr,x=at[1]+dc;g.open[y*TD_COLS+x]=true;const q=tdCellXY(g,y,x);tdFx(g,'spark',q.x,q.y,90,.5,{grow:1.3});}tdUseCard(g);g.plotAt=g.clock;return 'plot';}
  const on=tdHeroAt(g,r,c);
  if(on&&on.type===card.type&&on.level===card.level&&on.level<TD_STAR.length){tdUseCard(g);defenseLevelUp(g,on);return 'merge';}
+ // Onto a different hero = swap (user 2026-12-10: "swap them for the better ones that drop"): the new hero takes that place,
+ // the old one goes back to the hand in the card's slot.
+ if(on){const at=tdAnchor(g,card.type,r,c,on);if(!at)return false;const back={type:on.type,level:on.level};g.towers=g.towers.filter(x=>x!==on);g.selected=-1;
+  const t={type:card.type,level:card.level,row:at[0],col:at[1],cd:.2,shotAt:-100,face:1};tdSeat(g,t);g.towers.push(t);if(g.sel===TD_HAND)g.save=back;else g.hand[g.sel]=back;g.sel=-1;defenseBuilt(g,t);return 'swap';}
  const at=tdAnchor(g,card.type,r,c);if(!at)return false;const t={type:card.type,level:card.level,row:at[0],col:at[1],cd:.2,shotAt:-100,face:1};tdSeat(g,t);g.towers.push(t);tdUseCard(g);defenseBuilt(g,t);return 'place';}
+// Take a hero off the field back into the hand (or Save when the hand is full; user 2026-12-10: "defenders can be taken back").
+function defenseTakeBack(g,t){if(!t||g.ended||!g.towers.includes(t))return false;const card={type:t.type,level:t.level};
+ if(g.hand.length<TD_HAND)g.hand.push(card);else if(!g.save)g.save=card;else return false;g.towers=g.towers.filter(x=>x!==t);g.selected=-1;return true;}
 // Drag a hero: onto an equal hero = they merge, else to a place where its shape fits.
 function defenseMoveHero(g,t,r,c){if(!t||g.ended)return false;const on=tdHeroAt(g,r,c);
  if(on&&on!==t&&on.type===t.type&&on.level===t.level&&on.level<TD_STAR.length){g.towers=g.towers.filter(x=>x!==t);defenseLevelUp(g,on);return 'merge';}
@@ -261,7 +269,7 @@ function drawDefenseCells(c,g){c.save();const T=TD_TILE,card=tdDragCard(g)||tdSe
  for(const t of g.towers){if(g.drag?.moved&&g.drag.t===t)continue;const b=t.box;if(!b)continue;c.fillStyle=TOWERS[t.type].color+'2e';tdRound(c,b.x0+2,b.y0+2,b.x1-b.x0-4,b.y1-b.y0-4,8);c.fill();c.strokeStyle=TOWERS[t.type].color+'66';c.lineWidth=1.4;c.stroke();}
  const cd=g.cardDrag,dc=tdDragCard(g);if(cd&&dc&&cd.cell){const [r0,c0]=cd.cell;let boxes=[],ok=false;
   if(tdIsPlot(dc)){const at=tdPlotAnchor(g,dc.plot,r0,c0);ok=!!at;const a=at||[r0,c0];boxes=(at?TD_PLOTS[dc.plot].cells:[[0,0]]).map(([dr,dcc])=>{const q=tdCellXY(g,a[0]+dr,a[1]+dcc);return {x0:q.x-T/2,y0:q.y-T/2,x1:q.x+T/2,y1:q.y+T/2};});}
-  else{const on=tdHeroAt(g,r0,c0),merge=on&&on.type===dc.type&&on.level===dc.level&&on.level<TD_STAR.length,at=merge?[on.row,on.col]:tdAnchor(g,dc.type,r0,c0);ok=!!at;boxes=[at?tdBox(g,merge?on.type:dc.type,at[0],at[1]):tdBox(g,dc.type,r0,c0)];}
+  else{const on=tdHeroAt(g,r0,c0),merge=on&&on.type===dc.type&&on.level===dc.level&&on.level<TD_STAR.length,at=merge?[on.row,on.col]:tdAnchor(g,dc.type,r0,c0,on||undefined);ok=!!at;boxes=[at?tdBox(g,merge?on.type:dc.type,at[0],at[1]):tdBox(g,dc.type,r0,c0)];}
   for(const b of boxes){c.fillStyle=ok?'rgba(140,255,120,.42)':'rgba(255,90,80,.32)';tdRound(c,b.x0,b.y0,b.x1-b.x0,b.y1-b.y0,8);c.fill();c.strokeStyle=ok?'#eaffd8':'#ffd0c8';c.lineWidth=2;c.stroke();}}
  const d=g.drag;if(d?.moved&&d.cell){const on=tdHeroAt(g,d.cell[0],d.cell[1]),merge=on&&on!==d.t&&on.type===d.t.type&&on.level===d.t.level&&on.level<TD_STAR.length,at=merge?[on.row,on.col]:tdAnchor(g,d.t.type,d.cell[0],d.cell[1],d.t);
   const b=at?tdBox(g,merge?on.type:d.t.type,at[0],at[1]):tdBox(g,d.t.type,d.cell[0],d.cell[1]);c.fillStyle=at?'rgba(140,255,120,.42)':'rgba(255,90,80,.32)';tdRound(c,b.x0,b.y0,b.x1-b.x0,b.y1-b.y0,8);c.fill();c.strokeStyle=at?'#eaffd8':'#ffd0c8';c.lineWidth=2;c.stroke();}

@@ -440,7 +440,7 @@ openScreen('defense');{const d=game,R=TD_START_R,C=TD_START_C;if(d.hand.length!=
  d.hand=[{type:4,level:1},{type:3,level:1},{type:0,level:1}];d.sel=-1;if(defensePlace(d,R,C))throw Error('Place without a chosen card');
  d.sel=1;if(defensePlace(d,R+1,C+2)!=='place'||d.towers[0].row!==R||d.towers[0].col!==C+2||tdHeroAt(d,R+2,C+2)!==d.towers[0]||d.hand.length!==2)throw Error('A 1 x 3 hero covers its column');
  d.sel=0;if(defensePlace(d,R+2,C)!=='place'||d.towers[1].row!==R+1||tdHeroAt(d,R+2,C)!==d.towers[1])throw Error('A 1 x 2 hero fits upward');
- d.sel=0;if(defensePlace(d,R+2,C))throw Error('Overlap refused');if(defensePlace(d,R,C+1)!=='place'||d.towers[2].col!==C||d.towers[2].row!==R)throw Error('A 2 x 1 hero shifts left to fit');
+ d.sel=0;if(defensePlace(d,R,C+1)!=='place'||d.towers[2].col!==C||d.towers[2].row!==R)throw Error('A 2 x 1 hero shifts left to fit');
  if(tdFits(d,0,R+1,C+1)||!tdFits(d,1,R+1,C+1))throw Error('Fits');d.hand=[{type:4,level:1}];d.sel=0;if(defensePlace(d,R+1,C)!=='merge'||d.towers[1].level!==2||d.hand.length)throw Error('Card on an equal hero merges');
  d.towers.push({type:1,level:1,row:R+2,col:C+1,cd:0,face:1});tdSeat(d,d.towers[3]);d.towers.push({type:1,level:1,row:R+1,col:C+1,cd:0,face:1});tdSeat(d,d.towers[4]);
  if(defenseMoveHero(d,d.towers[4],R+2,C+1)!=='merge'||d.towers.length!==4||d.towers[3].level!==2)throw Error('Drag onto an equal hero merges');
@@ -451,6 +451,8 @@ openScreen('defense');{const d=game,R=TD_START_R,C=TD_START_C;if(d.hand.length!=
  d.hand=[{plot:0},{plot:3}];d.sel=0;d.energy=5;
  if(defensePlace(d,0,0)||defensePlace(d,R,C))throw Error('New cells only on empty places next to the field');if(defensePlace(d,R-1,C)!=='plot'||!tdOpen(d,R-1,C)||d.energy!==5||d.hand.length!==1)throw Error('A cell card opens a cell for free');
  d.sel=0;if(defensePlace(d,R+3,C)!=='plot'||!tdOpen(d,R+3,C)||!tdOpen(d,R+3,C+1)||!tdOpen(d,R+4,C+1)||tdOpen(d,R+4,C))throw Error('An L of three cells opens where it touches the field');
+ {const g={...d,hand:[],save:null,sel:-1,towers:[],open:tdOpenStart(),ended:false,selected:-1};g.hand=[{type:0,level:1},{type:2,level:2}];g.sel=0;if(defensePlace(g,R,C)!=='place')throw Error('Hero placed');const old=g.towers[0];g.sel=0;const cell=[old.row,old.col];if(defensePlace(g,cell[0],cell[1])!=='swap'||g.towers.length!==1||g.towers[0].type!==2||g.towers[0].level!==2||g.hand[0]?.type!==0||g.hand[0]?.level!==1)throw Error('A card on a different hero swaps them, the old hero goes back to the hand');
+ if(!defenseTakeBack(g,g.towers[0])||g.towers.length||g.hand.length!==2||g.hand[1].type!==2||g.hand[1].level!==2)throw Error('A hero goes back to the hand');g.sel=0;defensePlace(g,R,C);g.hand=[{type:1,level:1},{type:1,level:1},{type:1,level:1}];g.save={type:1,level:1};if(defenseTakeBack(g,g.towers[0])||g.towers.length!==1)throw Error('Full hand and Save keep the hero on the field');}
  if(!tdFits(d,0,R+3,C))throw Error('Heroes may stand on new cells');for(let k=0;k<200;k++){const c=tdCardRoll(d);if(tdIsPlot(c)&&!tdPlotAny(d,c.plot))throw Error('Only cell cards that can still be placed');}
  d.active=false;const w=d.wave;d.towers=[];nextWave();if(d.wave!==w||d.active)throw Error('Activate needs a hero');
 d.perk=null;d.perkDue=0;d.xp=0;defenseGainXp(d,defenseXpNeed(1));if(d.lvl!==2||!d.perk||d.perk.length!==3)throw Error('Level up offers three skills');const id=d.perk[0];d.clock=5;const t0=d.clock;updateDefense(1);if(d.clock!==t0)throw Error('Time stops while choosing a skill');defensePickPerk(d,0);if(tdPerk(d,id)!==1||d.perk)throw Error('Skill chosen');}
