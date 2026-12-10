@@ -344,7 +344,6 @@ function gardenTap(bed) {
   const v = Garden.state(S), p = v.plots[bed]; if (!p) return gardenSeeds(bed);
   if (Garden.ripe(p)) {
     const r = Garden.harvest(S, bed); if (!r) return; if (typeof trailTick === 'function') trailTick('harvest'); save(); wallet(); showGarden();
-    resultShow({ title: 'Harvest!', kicker: r.seed.name, win: true, body: `<img class="gd-win" src="${gdArt(r.seed.id)}" alt=""><div class="bag-gains">${gdFeedTiles(r.feed)}${gdCropTiles(r.crop)}${typeof chGains === 'function' ? chGains(r) : ''}</div>`, buttons: [['Lovely', 'gold', '']] });
     return;
   }
   const sd = Garden.seed(p.seed), canWater = !p.w && v.today.water < Garden.waterMax(S), cutPct = Math.round((Garden.waterCut + Garden.perk(S, 'water')) * 100);
@@ -446,11 +445,8 @@ function gardenShopBuy(id) { if (!Garden.buyShop(S, id)) { toast('Not enough gol
 function gardenMake(id, r) { if (!Garden.make(S, id, r)) { toast('Not enough goods'); return; } save(); showGarden(); }
 function gardenShopCollect(id) {
   const w = Garden.shop(id), c0 = Garden.cookLevel(S).lv, out = Garden.collectShop(S, id); if (!out.length) return; save(); showGarden();
-  if (!w.cook) return;
-  const c = Garden.cookLevel(S), exp = out.reduce((a, k) => a + Garden.dish(k).cexp, 0), tiles = {}; out.forEach(k => tiles[k] = (tiles[k] || 0) + 1);
-  resultShow({ title: 'Dish cooked!', kicker: 'Cookhouse', win: true, body: `<div class="bag-gains">${Object.entries(tiles).map(([k, n]) => gdGoodTile(k, n)).join('')}</div><p class="wr-note">+${exp} Cooking EXP${c.lv > c0 ? ` · Cooking Lv. ${c.lv}! (ATK +${Garden.cookPerLv.attack}, HP +${Garden.cookPerLv.health})` : ''} · Eat it for a buff or sell it in the barn</p>`, buttons: [['Lovely', 'gold', '']] });
 }
-function gardenDeliver(i) { const o = Garden.deliver(S, i); if (!o) return; save(); wallet(); showGarden(); resultShow({ title: 'Order delivered!', kicker: 'Order Board', win: true, body: `<div class="bag-gains">${chGains({ gold: o.gold, prisms: o.prisms })}</div><p class="wr-note">+${o.gexp} Garden EXP</p>`, buttons: [['Lovely', 'gold', '']] }); }
+function gardenDeliver(i) { const o = Garden.deliver(S, i); if (!o) return; save(); wallet(); showGarden(); }
 function gardenSkipOrder(i) { if (Garden.skipOrder(S, i)) { save(); showGarden(); } }
 function gardenBarn() {
   const ids = Object.keys(Garden.goods).filter(k => Garden.have(S, k) > 0);

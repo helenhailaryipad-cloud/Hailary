@@ -658,6 +658,9 @@ Built on `src/garden.js` (no restart); tabs Garden / Farm / Workshop / Orders / 
 User: "Carrot planted: no such captions". Garden actions that worked show no toast (planted, watered, bed / animal / workshop bought, collected,
 fed, started, sold, eaten, pet patted / sent out), and no info captions either ("Hen: Egg basket in 59m", "Still working": the timers already
 show it, user: "no mess"); only refusals still say why (not enough gold, nothing in the barn).
+No confirmation windows either (same day, user: "Collect instead of Lovely, or let it collect by itself"): a ripe bed, a finished dish
+and a delivered order are collected on the tap with no `resultShow` (the barn chips / wallet show the gain). Resource Realms' result button
+reads Collect.
 Growth stages per crop (same day, user: "a carrot is not a flower; wheat does not grow like that"): every seed has its own sprout and
 half-grown picture (`garden-sprout-<seed>`, `garden-young-<seed>`, image-model edits of the ripe plant: grass blades for wheat / corn,
 feathery tops for carrots ...), `gdStage`; the shared `sprout` / `young` pictures are no longer used.

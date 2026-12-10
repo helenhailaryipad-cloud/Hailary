@@ -309,7 +309,7 @@ function realmRules() {
    <li>Merge spends several entries on one run for that many times the loot. Sweep repeats your best cleared floor without a fight.</li>
    <li>${Realms.free} free entries per realm a day (00:00 UTC), up to ${Realms.buyMax} more for ${Realms.buyPrice} prisms each.</li><li>The last realm, ${Realms.list.find(r => r.paid).name}, has no free entries: entries cost ${fmt(Realms.list.find(r => r.paid).paid)} Moon Pearls, then each entry doubles, up to ${Realms.paidMax} a day (reset at 00:00 UTC).</li></ul>`);
 }
-function realmSweep(id) { const out = Realms.sweep(S, id, realmMerge); if (!out) return; if (typeof trailTick === 'function') trailTick('realm'); save(); wallet(); realmMerge = 1; showRealm(id); resultShow({ title: 'Swept!', kicker: Realms.get(id).name + ' · ' + rlF(id, out.floor) + (out.merge > 1 ? ' · Merge ×' + out.merge : ''), win: true, body: `<div class="bag-gains">${rlGains(out.reward)}</div>`, buttons: [['Lovely', 'gold', '']] }); }
+function realmSweep(id) { const out = Realms.sweep(S, id, realmMerge); if (!out) return; if (typeof trailTick === 'function') trailTick('realm'); save(); wallet(); realmMerge = 1; showRealm(id); resultShow({ title: 'Swept!', kicker: Realms.get(id).name + ' · ' + rlF(id, out.floor) + (out.merge > 1 ? ' · Merge ×' + out.merge : ''), win: true, body: `<div class="bag-gains">${rlGains(out.reward)}</div>`, buttons: [['Collect', 'gold', '']] }); }
 function realmGo(id) {
   const f = realmFloor, power = stats().power;
   if (Realms.left(S, id) < 1) return realmNotice(id);
@@ -368,7 +368,7 @@ function realmRunEnd(gen) {
   const gear = !!Realms.get(id).gear; if (!gear && out.cleared && realmFloor === f && f < Realms.floors) { realmFloor = f + 1; realmBoss = 0; }
   showRealm(id);
   resultShow({ title: out.cleared ? (gear ? 'Tier cleared!' : 'Floor cleared!') : gear ? 'Victory!' : 'Realm run done', kicker: `${Realms.get(id).name} · ${rlF(id, f)} · ${out.kills.length} ${out.kills.length === 1 ? 'boss' : 'bosses'} defeated${out.merge > 1 ? ' · Merge ×' + out.merge : ''}${!gear && out.cleared && f < Realms.floors ? ' · ' + (f + 1) + 'F opened' : ''}`,
-    stars: Math.min(3, out.kills.length >= 4 ? 3 : out.kills.length >= 2 ? 2 : 1), win: true, body: `<div class="bag-gains">${rlGains(out.reward)}</div>`, buttons: [['Lovely', 'gold', '']] });
+    stars: Math.min(3, out.kills.length >= 4 ? 3 : out.kills.length >= 2 ? 2 : 1), win: true, body: `<div class="bag-gains">${rlGains(out.reward)}</div>`, buttons: [['Collect', 'gold', '']] });
 }
 
 // Gameplay -> Material page: the realms as a compact grid that opens the realm room
