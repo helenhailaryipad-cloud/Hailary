@@ -507,11 +507,11 @@ function cityCraft(){
  $('#main').innerHTML=`<section class="satchel loom"><div class="satchel-top"><strong>Gear Crafting</strong>${satchelWallet()}</div>
  <div class="loom-body"><aside>${typeof tierUpTab==='function'?tierUpTab(false):''}${r.gearRanks.map((q,n)=>r.craftRecipe(n)?`<button aria-pressed="${craftRank===n}" onclick="craftFilter(${n},null,craftGroup)">${denPlain}${q.name}${craftDotAny(n)?craftDotI:''}</button>${craftRank===n?tiers.map(t=>`<button class="loom-tier" aria-pressed="${t===craftTier}" onclick="craftFilter(craftRank,${t},craftGroup)">${denPlain}T${t} Gear${craftDot(craftRank,t,craftGroup)?craftDotI:''}</button>`).join(''):''}`:'').join('')}</aside>
  <div class="loom-work"><button class="maw-help" aria-label="How crafting works" onclick="craftInfo()">${denPlain}?</button>
- <button class="loom-orbit" aria-label="Show the piece" onclick="craftPreview(craftSlot)">${denPlain}${face(target,rank)}</button><h2>${rank.name} · ${target.name}</h2>
- <b class="loom-rate${chance>0?'':' low'}">Success rate: ${Math.round(chance*100)}%</b><span class="loom-full">${craftDotI}${least<recipe.need?'At least '+least+' pieces · Gear ×'+recipe.need+' = 100%':'At least '+recipe.need+' pieces = 100%'}</span>
+ <button class="loom-orbit" aria-label="${rank.name} · ${esc(target.name)}" title="${rank.name} · ${esc(target.name)}" onclick="craftPreview(craftSlot)">${denPlain}${face(target,rank)}</button>
+ ${chance>0?`<b class="loom-rate">Success rate: ${Math.round(chance*100)}%</b>`:`<b class="loom-rate low">At least ${least} ${least===1?'piece':'pieces'}</b>`}
  ${stuff?`<div class="loom-row">${stuff}</div>`:''}
  <div class="loom-row">${places}</div>
- <p>${count} / ${recipe.need} ${prev.name} · T${craftTier} · any ${craftGroup==='Equipment'?'equipment':craftGroup.toLowerCase()} slot${recipe.flex?'<br>Put in more pieces to raise the success rate.':''}<br>The new piece keeps the highest enhancement and gems of the inputs.${pool.length?'':'<br>'+craftSource()}</p>
+ 
  <div class="loom-buttons">${craftRank===r.gearCraftFrom?`<button onclick="craftBatch()" ${pool.length>=recipe.need?'':'disabled'}>${denPlain}Batch</button>`:''}<button onclick="craftAdd()" ${pool.length&&count<recipe.need?'':'disabled'}>${denPlain}Add</button><button onclick="craftCommit()" ${ready?'':'disabled'}>${denPlain}Synthesize</button></div>
  <div class="loom-slots">${slots.map(s=>`<button class="loom-slot" aria-label="${r.catalog[s.id+'-t'+craftTier].name}" aria-pressed="${s.id===craftSlot}" onclick="craftSelect('${s.id}')">${denPlain}${face(r.catalog[s.id+'-t'+craftTier],rank)}<em class="${pool.length>=least?'':'low'}">${pool.length}</em></button>`).join('')}</div>
  </div></div><div class="satchel-tabs loom-kinds">${r.gearGroups.map(g=>`<button aria-pressed="${g===craftGroup}" onclick="craftFilter(craftRank,null,'${g}')">${denPlain}${g}</button>`).join('')}</div>${satchelNav('Gear Crafting')}</section>`;

@@ -1878,8 +1878,9 @@ unchanged), Warehouse (`cityVault`), Devour (`cityDevour`). Rules in `gear-data.
   - Devour: the quick button picks only Blue and Purple; Relic and finer cannot be devoured (`gearNoDevour`);
     Auto devour (optional `S.autoDevour`) feeds Blue and Purple drops to the Maw as they drop.
   - Like the reference page (2026-12-10, user photo): red "!" on a quality (any family) / tier (chosen family) when the spares for a 100%
-    craft are there (`craftDot`, `craftDotAny`), success rate always shown (0% when empty) + a chip "At least N pieces = 100%" (or "At least n · Gear ×N = 100%", `.loom-full`), a red
-    "−" on every piece put in (tap removes it), hint: more pieces raise the rate, the new piece keeps the best enhancement and gems.
+    craft are there (`craftDot`, `craftDotAny`), a red "−" on every piece put in (tap removes it). Then (same day, user crossed out the item
+    name and the text under the places: "a lot of text nobody needs, accent on the craft"): no title (name only in the tile's label / the
+    preview card), no paragraph; a big result in the rune circle, "At least N pieces" / "Success rate: N%", bigger places (CSS "the craft first").
   - Item card of the result (user photos 2026-11-27): tapping a slot tile (or the piece in the orbit) selects it and
     opens `craftPreview(slot)`, a light card (`#modal.gc-pop`, head in the quality colour): Gear Power, Gear Level,
     Base Stats (base + quality bonus), Perfect Stat, three empty gem sockets, the power of the input quality, footer

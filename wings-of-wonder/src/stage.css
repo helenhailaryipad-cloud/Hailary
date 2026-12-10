@@ -19245,3 +19245,10 @@ html body #stage #main .loom .loom-minus{position:absolute;top:-6px;right:-6px;w
 html body #stage #main .loom .loom-full{align-self:center;justify-self:center;width:auto;max-width:90%}
 html body #stage #main .loom .loom-minus{top:-9px;right:auto;left:-7px;width:18px;height:18px;font-size:14px;line-height:17px}
 html body[data-screen=cityCraft] #stage #main .loom .loom-work>p{font-size:min(2.9cqw,2.1cqh);line-height:1.35}
+/* Gear Crafting, the craft first (user 2026-12-10 crossed out the item name and the text under the places: "a lot of text nobody needs,
+   put the accent on the craft itself"): no title, no paragraph; a big result in the rune circle, bigger places. */
+html body[data-screen=cityCraft] #stage #main .loom button.loom-orbit{width:min(78%,30cqh);aspect-ratio:1;background:repeating-radial-gradient(circle,transparent 0 13%,#e2bf6e55 14% 15%,transparent 16% 22%),radial-gradient(#ffffff,#d6ecff 55%,#bfe0ff88 64%,#ffffff00 71%)!important;box-shadow:0 0 0 2px #e8cf8e66,0 0 30px #9fd0ff66!important}
+html body[data-screen=cityCraft] #stage #main .loom button.loom-orbit .loom-face{width:46%!important;height:auto!important;aspect-ratio:1}
+html body[data-screen=cityCraft] #stage #main .loom .loom-rate{font-size:min(4.6cqw,3.1cqh)}
+html body[data-screen=cityCraft] #stage #main .loom .loom-row>*{width:min(15.5%,11cqh)}
+html body[data-screen=cityCraft] #stage #main .loom .loom-row:has(>:nth-child(6))>*{width:min(15%,11cqh)}
