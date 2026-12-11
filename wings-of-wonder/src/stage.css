@@ -19471,3 +19471,6 @@ html body[data-screen=dungeon] #stage #main .chat-sheet.over{z-index:60;box-shad
    scene-dungeons) like every other hall, no blue fill and no pasted boss. */
 #stage #main button.rl-sc.gh{background:var(--art) center 60%/cover!important}
 #stage #main button.rl-sc.gh::after{content:none!important;display:none!important}
+/* "New system!" / lock card buttons readable (user 2026-12-11: "hard to see, no shadow"): plain dark text, no shadow or glow layer */
+#stage #modal .ul-btn,#modal .ul-btn{text-shadow:none!important;-webkit-text-stroke:0!important;color:#3d2606!important;font:800 15px Arial,sans-serif!important;letter-spacing:0}
+#modal .ul-btn::before,#modal .ul-btn::after{content:none!important}

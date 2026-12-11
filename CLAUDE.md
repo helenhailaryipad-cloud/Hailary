@@ -3952,6 +3952,7 @@ Lv. 900. Placeholders. Dungeons, shops, events and everything else stay open.
   pop-over) puts a padlock chip "🔒Lv.N" on every button whose onclick leads there (go / cityAction / openScreen with the screen
   id, the openers in `UNLOCK_CALLS`, drawer buttons by `data-go`) and drops their "!" / red dot.
 - Home announces one newly opened system at a time: "New system!" with Open / Later (`unlockNews`, `Unlocks.fresh`).
+- Its Open / Later and the lock card buttons (`.ul-btn`) are plain dark Arial 800 15 px, no text shadow or glow layer (2026-12-11, user: "hard to see, no shadow").
 - Level road pop-up `unlockRoad()` (from the lock card and the Advance room's round "Road" button over Stats).
 - Grandfathering: the first time a save is read (`Unlocks.st`, at load, start of `render()` and `home()`), what it already used
   (each entry's `key`: s.garden, s.guild, s.compup, s.realms, s.titans, s.wingroom, ...) goes into `old` and stays open; reached
