@@ -19324,3 +19324,7 @@ html body #stage #main .ra-room .ra-nav>button:not(.ra-back) span{white-space:no
 #stage .tp-sp .tp-wtiles .tp-tile{min-width:0!important}
 #stage .tp-sp :is(.tp-buy,.tp-fclaim){max-width:100%;min-width:0!important;box-sizing:border-box}
 #stage .tp-sp .tp-buy{padding:8px 6px!important}
+
+/* Hunt Hall: Rainbow grand prize from T13 (2026-12-11) */
+.hh-gear.rb img{filter:drop-shadow(0 0 8px #ff8ad1) drop-shadow(0 0 10px #9b8cff) drop-shadow(0 0 12px #6fd8ff) drop-shadow(0 0 6px #9dffb4)}
+.hh-gear.rb small{border-image:linear-gradient(90deg,#ff8ad1,#9b8cff,#6fd8ff,#9dffb4) 1}

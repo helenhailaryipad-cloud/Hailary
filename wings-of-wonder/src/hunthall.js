@@ -12,13 +12,13 @@ const HuntHall = {
   draws: [[1, 1, 20], [10, 10, 200], [50, 45, 900]],          // [draws, keys, prisms]
   pools: {
     gear: {
-      name: 'Gear Hunt', key: 'huntKey', grand: ['bow', 5], // 4-Star Dark Gold weapon
+      name: 'Gear Hunt', key: 'huntKey', grand: ['bow', 5], grands: [[13, 7]], // 4-Star Dark Gold weapon; from T13 a 5-Star Relic
       orbs: [['spiritluck', 4], ['necklace', 4], ['amulet', 4], ['spiritguard', 4]], // 3-Star Red accessories
       odds: { grand: .004, orb: .06 },
       common: [['ascendShard', 2, 14], ['enchantScroll', 2, 14], ['gembox', 1, 10], ['awakenCore', 3, 14], ['gearbox', 1, 12], ['evoOre', 2, 14], ['stonebag', 2, 22]],
     },
     supreme: {
-      name: 'Supreme Hunt', key: 'supremeKey', grand: ['bow', 6], // 5-Star Pink weapon
+      name: 'Supreme Hunt', key: 'supremeKey', grand: ['bow', 6], grands: [[13, 8]], // 5-Star Pink weapon; from T13 a Rainbow one
       orbs: [['crown', 5], ['armor', 5], ['bracers', 5], ['boots', 5]], // 4-Star Dark Gold armour
       odds: { grand: .003, orb: .05 },
       common: [['setSun', 1, 8], ['setMoon', 2, 14], ['divineSpark', 1, 10], ['titanSeal', 1, 8], ['hoardCoffer', 1, 6], ['evoOre', 3, 18], ['enchantScroll', 3, 18], ['ascendShard', 3, 18]],
@@ -33,6 +33,9 @@ const HuntHall = {
     v.luck ||= { gear: 0, supreme: 0 }; v.n ||= { gear: 0, supreme: 0 }; v.log ||= [];
     return v;
   },
+  // Grand piece for her open tier (user 2026-12-11: "we can make Rainbow reachable, no need to copy their experience"):
+  // from T13 Gear Hunt gives a 5-Star Relic weapon and Supreme Hunt a Rainbow one (Divine Rainbow is crafted from it 1:1).
+  grandOf(p, tier) { const P = this.pools[p]; let r = P.grand[1]; for (const [t, q] of P.grands || []) if (tier >= t) r = q; return [P.grand[0], r]; },
   left(s, p) { const v = this.data(s); return Math.max(1, Math.ceil((this.luckMax - (v.luck[p] || 0)) / this.luckStep)); },
   // what a draw costs now: keys first, else prisms
   cost(s, p, i) { const [, k, pr] = this.draws[i], have = WonderGear.bagCount(s, this.pools[p].key); return have >= k ? { key: k } : { prisms: pr }; },
@@ -49,7 +52,7 @@ const HuntHall = {
       let kind = this.roll(rng, P); if (v.luck[p] > this.luckMax) kind = 'grand';
       if (kind === 'grand') v.luck[p] = 0;
       if (kind === 'common') { const [id, m] = this.pickCommon(rng, P); G.bagAdd(s, id, m); out.push({ kind, id, n: m }); continue; }
-      const [slot, rank] = kind === 'grand' ? P.grand : P.orbs[Math.floor(rng() * P.orbs.length)], e = G.addDrop(s, tier, slot, rank);
+      const [slot, rank] = kind === 'grand' ? this.grandOf(p, tier) : P.orbs[Math.floor(rng() * P.orbs.length)], e = G.addDrop(s, tier, slot, rank);
       if (e.converted) { G.bagAdd(s, 'stonebag', 3); out.push({ kind: 'common', id: 'stonebag', n: 3 }); continue; }
       out.push({ kind, slot, rank, uid: e.uid, tier });
       v.log.unshift({ p, kind, slot, rank, tier, at: now }); v.log.length = Math.min(v.log.length, this.logMax);
@@ -88,11 +91,11 @@ function huntHallOpen(tab, from) { if (tab) huntTab = tab; huntFrom = from || (t
 function huntBack() { go(huntFrom && huntFrom !== 'huntHall' ? huntFrom : 'home'); }
 function huntGear(slot, rank, tier, cls = '') {
   const r = eqRules(), t = r.catalog[slot + '-t' + tier] || r.catalog[slot + '-t1'], q = r.gearRanks[rank];
-  return `<span class="hh-gear ${cls}" style="--q:${q.color}">${gearArt(t)}<small>${esc(q.name)}</small></span>`;
+  return `<span class="hh-gear ${cls}${rank >= 8 && rank <= 9 ? ' rb' : ''}" style="--q:${q.color}">${gearArt(t)}<small>${esc(q.name)}</small></span>`;
 }
 function showHuntHall() {
   if (typeof bagArtVars === 'function') bagArtVars();
-  const H = HuntHall, v = H.data(S), P = H.pools[huntTab], tier = WonderGear.unlockedTier(S), keys = WonderGear.bagCount(S, P.key), packs = WonderGear.bagCount(S, 'keyPack');
+  const H = HuntHall, v = H.data(S), P = H.pools[huntTab], tier = WonderGear.unlockedTier(S), keys = WonderGear.bagCount(S, P.key), packs = WonderGear.bagCount(S, 'keyPack'), gp = H.grandOf(huntTab, tier);
   const orb = (o, i) => `<button class="hh-orb hh-o${i}" onclick="huntPiece('${o[0]}',${o[1]})">${denPlain}${huntGear(o[0], o[1], tier)}</button>`;
   const btn = i => { const [n, k, p] = H.draws[i], c = H.cost(S, huntTab, i); return `<div class="hh-dw"><button class="hh-draw" ${H.why(S, huntTab, i) ? 'disabled' : ''} onclick="huntDraw(${i})">${denPlain}${i === 2 ? '<em>-10%</em>' : ''}Draw ×${n}</button><small>${huntPrism()}${p} or ${bagIcon(P.key)}${k}${c.key ? ' ✓' : ''}</small></div>`; };
   const wallet = `<span>${huntPrism()}${fmt(S.scales || 0)}</span><span>${bagIcon(P.key)}${fmt(keys)}</span>`;
@@ -100,7 +103,7 @@ function showHuntHall() {
     <div class="hh-top"><button class="hh-back" data-back aria-label="Back" onclick="huntBack()">‹</button><div class="hh-wallet">${wallet}</div></div>
     <h1 class="hh-title">${P.name}</h1>
     <div class="hh-side"><button onclick="huntHistory()">${denPlain}<i>📜</i>History</button><button onclick="huntShop()">${denPlain}<i>🏷</i>Shop<b>${fmt(v.marks || 0)}</b></button><button onclick="huntRules()">${denPlain}<i>?</i>Rules</button></div>
-    <div class="hh-stage"><button class="hh-grand" onclick="huntPiece('${P.grand[0]}',${P.grand[1]})">${denPlain}${huntGear(P.grand[0], P.grand[1], tier, 'big')}<em>Grand prize</em></button>${P.orbs.map(orb).join('')}</div>
+    <div class="hh-stage"><button class="hh-grand" onclick="huntPiece('${gp[0]}',${gp[1]})">${denPlain}${huntGear(gp[0], gp[1], tier, 'big')}<em>Grand prize · ${esc(eqRules().gearRanks[gp[1]].name)}</em></button>${P.orbs.map(orb).join('')}</div>
     <div class="hh-low">
       <div class="hh-pill">Grand prize in draw ×${H.left(S, huntTab)}</div>
       <div class="hh-common">${P.common.map(c => `<button onclick="bagOpen('i:${c[0]}')">${denPlain}${bagIcon(c[0])}<b>${c[1]}</b></button>`).join('')}</div>
@@ -142,7 +145,7 @@ function huntShop() {
 function huntBuy(i) { if (!HuntHall.buy(S, i)) return toast('Not enough Hunt Marks'); save(); huntShop(); showHuntHall(); huntShop(); }
 function huntRules() {
   const H = HuntHall;
-  huntPop(`<div class="hh-list"><h3>Hunt Hall</h3><p>• Gear Hunt takes Treasure Keys, Supreme Hunt takes Supreme Keys. A draw costs one key, or ${H.prism} prisms when keys run out; ×50 costs 45 keys or 900 prisms.</p><p>• Every draw adds ${H.luckStep} Luck. When Luck is full (${H.luckMax}) the next draw is the grand weapon, then Luck starts again.</p><p>• Gear Hunt: grand ${(H.pools.gear.odds.grand * 100).toFixed(1)}% (4-Star Dark Gold weapon), accessories ${H.pools.gear.odds.orb * 100}% (3-Star Red). Supreme Hunt: grand ${(H.pools.supreme.odds.grand * 100).toFixed(1)}% (5-Star Pink weapon), armour ${H.pools.supreme.odds.orb * 100}% (4-Star Dark Gold). Equipment is of your open tier.</p><p>• Keys come from the Ranking Rush key packs (No.1 25, No.2-3 15, No.4-10 10, No.11-20 5) and the Hunt Mark Shop.</p></div>`);
+  huntPop(`<div class="hh-list"><h3>Hunt Hall</h3><p>• Gear Hunt takes Treasure Keys, Supreme Hunt takes Supreme Keys. A draw costs one key, or ${H.prism} prisms when keys run out; ×50 costs 45 keys or 900 prisms.</p><p>• Every draw adds ${H.luckStep} Luck. When Luck is full (${H.luckMax}) the next draw is the grand weapon, then Luck starts again.</p><p>• Gear Hunt: grand ${(H.pools.gear.odds.grand * 100).toFixed(1)}% (4-Star Dark Gold weapon, from T13 a 5-Star Relic), accessories ${H.pools.gear.odds.orb * 100}% (3-Star Red). Supreme Hunt: grand ${(H.pools.supreme.odds.grand * 100).toFixed(1)}% (5-Star Pink weapon, from T13 a Rainbow one: craft it into Divine Rainbow), armour ${H.pools.supreme.odds.orb * 100}% (4-Star Dark Gold). Equipment is of your open tier.</p><p>• Keys come from the Ranking Rush key packs (No.1 25, No.2-3 15, No.4-10 10, No.11-20 5) and the Hunt Mark Shop.</p></div>`);
 }
 // key pack card buttons (gear-ui bagOpen)
 function huntPackTake(key) { const n = HuntHall.openPack(S, key, WonderGear.bagCount(S, 'keyPack')); if (!n) return; save(); $('#modal').close(); toast('+' + n + ' ' + WonderGear.bagItemById[key].name + (n > 1 ? 's' : '')); if (screen === 'huntHall') showHuntHall(); else if (screen === 'cityBag' && typeof cityBag === 'function') cityBag(); }

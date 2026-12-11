@@ -2571,10 +2571,10 @@ vm.runInContext(`{const s=defaults();s.xp=5e6;s.scales=1000;const th=RankRush.th
  let r=HuntHall.draw(s,'supreme',0,()=>.9);if(!r||r.cost.key!==1||WonderGear.bagCount(s,'supremeKey')!==2)throw Error('key draw');
  r=HuntHall.draw(s,'gear',1,()=>.9);if(!r||r.cost.prisms!==200||s.scales!==800||r.out.length!==10)throw Error('prism draw');
  const v=HuntHall.data(s);v.luck.gear=HuntHall.luckMax;const before=WonderGear.state(s).items.length;r=HuntHall.draw(s,'gear',0,()=>.9);
- if(r.out[0].kind!=='grand'||v.luck.gear!==0||s.equipment.items.length!==before+1||s.equipment.items.at(-1).rank!==5)throw Error('luck grants the grand piece');
+ if(r.out[0].kind!=='grand'||v.luck.gear!==0||s.equipment.items.length!==before+1||s.equipment.items.at(-1).rank!==HuntHall.grandOf('gear',WonderGear.unlockedTier(s))[1])throw Error('luck grants the grand piece');
  s.scales=0;if(HuntHall.draw(s,'gear',2))throw Error('no keys, no prisms');
  v.marks=100;if(!HuntHall.buy(s,0)||WonderGear.bagCount(s,'huntKey')!==1||v.marks!==70)throw Error('mark shop');
- if(!valid(s))throw Error('save invalid');if(HuntHall.valid({luck:{gear:999}}))throw Error('bad luck valid');
+ if(!valid(s))throw Error('save invalid');if(HuntHall.valid({luck:{gear:999}}))throw Error('bad luck valid');if(HuntHall.grandOf('supreme',12)[1]!==6||HuntHall.grandOf('supreme',13)[1]!==8||HuntHall.grandOf('gear',19)[1]!==7||HuntHall.grandOf('gear',5)[1]!==5)throw Error('grand by tier');
  huntHallOpen('gear','home');if(!$('#main').innerHTML.includes('hh-room'))throw Error('hall opens');huntShop();if(!$('#modalBody').innerHTML.includes('Hunt Mark Shop'))throw Error('shop pop')}`,context);console.log('PASS Hunt Hall: Gear / Supreme Hunt with keys or prisms, Luck grants the grand piece, rush key packs 25/15/10/5');
 vm.runInContext(`{const s=defaults(),G=WonderGear,eq=G.state(s);s.equipment=eq;const worn=Object.values(eq.equipped).map(u=>eq.items.find(e=>e.uid===u));for(const e of worn){e.enhance=0;e.gems=0}
 if(G.gearBonusRow(s,'enhance')!==0)throw Error('no enhance row');const a0=G.stats(s).attack;for(const e of worn.slice(0,2))e.enhance=20;

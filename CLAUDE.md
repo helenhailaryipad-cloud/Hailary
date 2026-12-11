@@ -3474,7 +3474,10 @@ first and later places") and its Gear Hunt / Supreme Treasure Hunt. `src/hunthal
   armour / bracers / boots 5%; the rest gear materials (`common`). Equipment of her open tier via `addDrop`. Draw ×1 / ×10 /
   ×50 = 1 / 10 / 45 keys or 20 / 200 / 900 prisms (keys first). +10 Luck a draw; past `luckMax` 360 the draw is the grand
   piece and Luck resets. Every draw +1 Hunt Mark: shop with weekly limits (keys, shards, scrolls, sparks, Winged Chest).
-  History (equipment only), Rules, Skip. Bottom tabs Rune Hunt (Titans tomb), Cloud Hunt (Cloud War), Gear, Supreme.
+  History (equipment only), Rules, Skip.
+- Rainbow made reachable (2026-12-11, user: "we can make them accessible, no need to repeat their experience"): the grand piece follows her open
+  tier (`HuntHall.grandOf`, pool `grands`): from T13 Gear Hunt's grand weapon is a 5-Star Relic and Supreme Hunt's a Rainbow one (Divine
+  Rainbow = 1 Rainbow + materials in Gear Crafting); the pill reads "Grand prize · <quality>", Rainbow glows in rainbow colours. Bottom tabs Rune Hunt (Titans tomb), Cloud Hunt (Cloud War), Gear, Supreme.
 - Optional save `S.hunt2 {luck, n, marks, log[], shop{week,b}, skip}` (`HuntHall.valid`; `S.hunt` is Shadow Hunt).
 - Art (image model): `art-source/hunt/{bg,left-hunt}.webp` -> `hunt-bg` (STORE), `left-hunt` by `build-hunt-art.py`; keys and
   pack `forge-huntKey/supremeKey/keyPack` (build-forge-art.py). Not built: the Treasure Hunt Privilege (real money).
