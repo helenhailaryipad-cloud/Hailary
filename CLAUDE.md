@@ -1479,6 +1479,8 @@ hit in a zig-zag over the enemy (`battleDamage(amount, burst, kind)`); no "Guard
 name sweeps in (`drawPetUlt`, name by the pet's colour `petUltName`: Emberstorm, Sunburst Roar, Verdant Tempest, Tidal Crash, Starfall
 Surge, Rosefire Rush, Moonlit Howl). Boss List card bottom right (`crawlList`: the three halls, Defeated / Fighting / Hall n, energy
 chip in Guardian Hunt). CSS "Full-screen dungeon fight". Placeholders.
+Pet's Ultimate banner high (same day, user circled it half hidden under the skill wheel and the Boss List): `drawPetUlt` draws it just
+under the HUD cards (cy = max(`PET_ULT_Y` 180, OY + 55)), centred, smaller pet (140); it no longer lands in the bottom corners.
 Info under the fight (same day, user: "besides the fight we have no chat and no information"): a light bar along the hall's bottom
 (`#crawlInfo`, `crawlInfo(g)` every `CRAWL_INFO_MS` 2.5 s): the day's task pill (Daily Must-Do row Guardian Hunt / EXP Forest n/times,
 Activity n/300) and the latest two Globe chat lines with the social count; a tap opens the chat sheet over the hall (light, the fight

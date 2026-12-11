@@ -6,7 +6,7 @@ const BOSS_LANE = {right:520, top:358, bottom:390};
 // Reina's deployed pets (the three Primary Pets) come into every hall with her. They trail behind her and, once the
 // enemy is engaged, each sends a bolt every 2.4 s for 35% of its own ATK. This is on top of the ATK they lend Reina.
 const PET_SPOTS=[[-74,-22],[-160,0],[-100,66]],PET_HIT=.35,PET_PACE=2.4;
-const PET_ULT_FIRST=5,PET_ULT_EVERY=12,PET_ULT_MUL=4,PET_ULT_S=2.1;
+const PET_ULT_FIRST=5,PET_ULT_EVERY=12,PET_ULT_MUL=4,PET_ULT_S=2.1,PET_ULT_Y=180;
 // The ultimate's name follows the pet's colour.
 function petUltName(id){const col=(typeof item==='function'&&item(id)?.color)||'#ffaa44',n=parseInt(String(col).slice(1,7),16)||0,r=(n>>16)/255,gg=(n>>8&255)/255,b=(n&255)/255,mx=Math.max(r,gg,b),mn=Math.min(r,gg,b);let h=0;
  if(mx>mn){const d=mx-mn;h=mx===r?((gg-b)/d+6)%6:mx===gg?(b-r)/d+2:(r-gg)/d+4;h*=60}
@@ -379,23 +379,24 @@ function crawlNumber(c,p){
  c.lineWidth=Math.max(6,size*.16);c.strokeStyle=st[3];c.strokeText(p.text,x0,0);c.fillStyle=gr;c.fillText(p.text,x0,0);c.restore();
 }
 // The Pet's Ultimate banner: a light ribbon in the pet's colour sweeps in from the right with the pet and the skill's name,
-// holds, then fades (PET_ULT_S). Drawn in canvas units below the fight floor (or over its lower edge on a short screen).
+// holds, then fades (PET_ULT_S). It sits high in the hall, just under the HUD cards (user 2026-12-11: low down the skill
+// wheel and the Boss List covered it), centred, clear of both bottom corners.
 function drawPetUlt(c,g,LH,OY){
  const u=g.ult;if(!u)return;const t=g.clock-u.at;if(t<0||t>PET_ULT_S)return;
  const ease=x=>1-Math.pow(1-Math.max(0,Math.min(1,x)),3),slide=motionAllowed()?(1-ease(t/.3))*760:0,fade=t>PET_ULT_S-.35?(PET_ULT_S-t)/.35:1;
- const cy=LH>600?Math.min(LH-190,OY+560):430,rgb=petEvoRgba(u.col,1).slice(5,-3);
+ const cy=Math.max(PET_ULT_Y,OY+55),rgb=petEvoRgba(u.col,1).slice(5,-3);
  c.save();c.globalAlpha=Math.max(0,fade);c.translate(slide,0);
  // ribbon
- c.beginPath();c.moveTo(200,cy-34);c.lineTo(740,cy-46);c.lineTo(740,cy+40);c.lineTo(170,cy+34);c.closePath();
- const band=c.createLinearGradient(170,0,720,0);band.addColorStop(0,'rgba('+rgb+',0)');band.addColorStop(.35,'rgba('+rgb+',.55)');band.addColorStop(1,'rgba('+rgb+',.85)');c.fillStyle=band;c.fill();
- c.strokeStyle='rgba(255,236,170,.9)';c.lineWidth=3;c.beginPath();c.moveTo(230,cy-35);c.lineTo(740,cy-46);c.moveTo(210,cy+35);c.lineTo(740,cy+40);c.stroke();
- // the pet, big, with a glow
- c.save();c.globalCompositeOperation='lighter';const gl=c.createRadialGradient(600,cy-30,0,600,cy-30,150);gl.addColorStop(0,'rgba(255,255,255,.7)');gl.addColorStop(.4,'rgba('+rgb+',.5)');gl.addColorStop(1,'rgba('+rgb+',0)');c.fillStyle=gl;c.beginPath();c.arc(600,cy-30,150,0,7);c.fill();c.restore();
- drawPetAnim(c,u.id,600,cy+52,200,200,g.clock,.6);
+ c.beginPath();c.moveTo(70,cy-30);c.lineTo(690,cy-40);c.lineTo(690,cy+36);c.lineTo(40,cy+30);c.closePath();
+ const band=c.createLinearGradient(40,0,690,0);band.addColorStop(0,'rgba('+rgb+',0)');band.addColorStop(.3,'rgba('+rgb+',.55)');band.addColorStop(1,'rgba('+rgb+',.85)');c.fillStyle=band;c.fill();
+ c.strokeStyle='rgba(255,236,170,.9)';c.lineWidth=3;c.beginPath();c.moveTo(100,cy-31);c.lineTo(690,cy-40);c.moveTo(80,cy+31);c.lineTo(690,cy+36);c.stroke();
+ // the pet, with a glow
+ c.save();c.globalCompositeOperation='lighter';const gl=c.createRadialGradient(610,cy-20,0,610,cy-20,110);gl.addColorStop(0,'rgba(255,255,255,.7)');gl.addColorStop(.4,'rgba('+rgb+',.5)');gl.addColorStop(1,'rgba('+rgb+',0)');c.fillStyle=gl;c.beginPath();c.arc(610,cy-20,110,0,7);c.fill();c.restore();
+ drawPetAnim(c,u.id,610,cy+40,140,140,g.clock,.6);
  // name
- c.textAlign='center';c.lineJoin='round';c.font='italic 900 44px WonderDisplay,Arial Black,sans-serif';c.lineWidth=9;c.strokeStyle='#4a1a06';c.strokeText(u.name,400,cy+16,380);
- const tg=c.createLinearGradient(0,cy-20,0,cy+16);tg.addColorStop(0,'#fffbe6');tg.addColorStop(1,'#ffc94a');c.fillStyle=tg;c.fillText(u.name,400,cy+16,380);
- c.font='bold 18px WonderStory';c.lineWidth=5;c.strokeStyle='#3a1e08';const lab=u.pet+"'s Ultimate";c.strokeText(lab,400,cy-30);c.fillStyle='#ffe7a6';c.fillText(lab,400,cy-30);
+ c.textAlign='center';c.lineJoin='round';c.font='italic 900 40px WonderDisplay,Arial Black,sans-serif';c.lineWidth=8;c.strokeStyle='#4a1a06';c.strokeText(u.name,320,cy+16,420);
+ const tg=c.createLinearGradient(0,cy-18,0,cy+16);tg.addColorStop(0,'#fffbe6');tg.addColorStop(1,'#ffc94a');c.fillStyle=tg;c.fillText(u.name,320,cy+16,420);
+ c.font='bold 17px WonderStory';c.lineWidth=5;c.strokeStyle='#3a1e08';const lab=u.pet+"'s Ultimate";c.strokeText(lab,320,cy-24);c.fillStyle='#ffe7a6';c.fillText(lab,320,cy-24);
  c.restore();
 }
 // Light hall HUD (QA 2026-12-03, visual rule): two ivory glass cards with a gold rim float on the painting (no dark band):
