@@ -1523,6 +1523,8 @@ tide-turtle, thunder-tiger, snow-owl, rainbow-phoenix, midnight-steed, honey-bea
   (the rider picture is letterboxed differently per shape). `rideWingsFit()` (app.js, after `home()` renders, on image load and resize) places
   `.city-wings.riding` from the rider picture's drawn box (`RIDE_WING_FIT` [centre x, top, height] in picture units, measured at 820 x 1180)
   and sets the sway origin to the hero's feet point. The CSS left / top values of the riding wings are now only a first frame.
+- Riding wings higher (2026-12-11, user: "the wings always sit low on the mount"): their root sat at her waist; `RIDE_WING_FIT` top -.3114
+  (wings, was -.1964) / -.3658 (starter, was -.2658) puts it on her shoulder blades (checked on unicorn and dragon, 820 x 1180 and 590 x 690).
 - Riding hair not cut (2026-12-10, user: "the hair is a little cut off"): the mounted frame (rows 44..980 of the 1024 paintings)
   cut tall hair flat. Hair layers `fit-control-mounthair-<n>` are now 1024 x 980 (rows 0..980, `save(..., top=0)` in
   build-mounted.py) and `composeMountedCanvas` draws a 1024 x 980 picture (`MOUNT_TOP` 44, `MOUNT_H` 980; base / dress at y 44;

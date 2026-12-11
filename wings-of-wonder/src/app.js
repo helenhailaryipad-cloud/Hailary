@@ -1524,7 +1524,7 @@ function home(){
 // Riding wings stay on her back on every screen (user 2026-12-10: "the wings keep falling"): the wings box is placed from the RIDER
 // PICTURE's drawn box (object-fit contain letterboxes it differently per screen shape), not from % of the home screen.
 // [centre x, top, height] in rider-picture units, measured at 820 x 1180 where the user had placed them.
-const RIDE_WING_FIT={wing:[.4287,-.1964,.8661],starter:[.5026,-.2658,.8661]};
+const RIDE_WING_FIT={wing:[.4287,-.3114,.8661],starter:[.5026,-.3658,.8661]};
 function rideWingsFit(){
  const hero=document.querySelector('.city-hud .city-hero.riding'),wg=document.querySelector('.city-hud .city-wings.riding');if(!hero?.querySelector||!wg?.querySelector)return;
  const img=hero.querySelector('img'),wi=wg.querySelector('img');if(!img||!wi)return;
