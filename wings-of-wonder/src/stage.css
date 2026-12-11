@@ -19339,3 +19339,21 @@ html body #stage #main .ra-room .ra-nav>button:not(.ra-back) span{white-space:no
 #stage #main .tq-room .tq-tabs button.d.on{background:linear-gradient(#d4f0ff,#8cc8f4)!important;border-color:#4a88b8!important;color:#0e3050!important}
 .tq-room .tq-tabs{padding:8px 10px 8px!important;gap:8px}
 .tq-room .tq-nav{padding:0 10px max(30px,calc(env(safe-area-inset-bottom) + 22px))!important;gap:8px}
+
+/* Dungeon battle buttons: three equal round discs, no cue line (2026-12-11, user circled Dodge / Arrow / Auto, crossed out the cue) */
+html body[data-playing] #stage #main .crawl-actions{display:flex!important;align-items:flex-end;gap:12px;left:calc((100% - min(100cqw,138.46cqh))/2 + 12px);bottom:calc((100% - min(100cqh,72.22cqw))/2 + 12px)}
+html body[data-playing] #stage #main .crawl-actions #crawlCue{display:none!important}
+html body[data-playing] #stage #main .crawl-actions #crawlCombatButtons{display:flex;gap:12px;flex-wrap:nowrap}
+html body[data-playing] #stage #main .crawl-actions :is(.skill-chip,button.auto-toggle){--d:clamp(64px,10cqw,88px);width:var(--d)!important;height:var(--d)!important;min-width:0!important;min-height:0!important;padding:0!important;border-radius:50%!important;display:grid!important;place-items:center;place-content:center;gap:0!important;overflow:visible!important;background:radial-gradient(circle at 50% 35%,#fffdf6,#f6e6bc)!important;border:2.5px solid #d9a63a!important;box-shadow:0 3px 8px #3a2a1040!important;color:#4a3010!important}
+html body[data-playing] #stage #main .crawl-actions .skill-chip.primary{background:radial-gradient(circle at 50% 35%,#fff8d8,#f2cd62)!important;border-color:#b98318!important}
+html body[data-playing] #stage #main .crawl-actions :is(.skill-chip .skill-art-icon,.auto-art){width:calc(var(--d) * .62)!important;height:calc(var(--d) * .62)!important;max-width:none!important;margin:0!important;object-fit:contain;grid-area:1/1}
+html body[data-playing] #stage #main .crawl-actions button.auto-toggle .auto-art{width:calc(var(--d) * .8)!important;height:calc(var(--d) * .8)!important}
+html body[data-playing] #stage #main .crawl-actions :is(.skill-chip,button.auto-toggle) strong{position:absolute;left:50%;top:calc(100% + 3px);transform:translateX(-50%);white-space:nowrap;font:800 14px/1 Arial,sans-serif!important;color:#4a3010!important;text-shadow:0 0 3px #fff,0 0 6px #fff,0 0 9px #fff!important;background:none}
+html body[data-playing] #stage #main .crawl-actions .skill-chip small{position:absolute;inset:0;display:grid;place-items:center;border-radius:50%;background:#2a1a0899;color:#fff!important;font:800 20px/1 Arial,sans-serif!important;text-shadow:none!important}
+html body[data-playing] #stage #main .crawl-actions .skill-chip small:empty{display:none}
+html body[data-playing] #stage #main .crawl-actions .skill-chip:after{content:"";position:absolute;inset:-5px;width:auto;height:auto;border-radius:50%;background:conic-gradient(#e9b23a var(--ready),#0000 0)!important;-webkit-mask:radial-gradient(farthest-side,#0000 calc(100% - 4px),#000 calc(100% - 3.5px));mask:radial-gradient(farthest-side,#0000 calc(100% - 4px),#000 calc(100% - 3.5px));box-shadow:none!important}
+html body[data-playing] #stage #main .crawl-actions .skill-chip:disabled{filter:none!important;opacity:1!important}
+html body[data-playing] #stage #main .crawl-actions button.auto-toggle .auto-dot{position:absolute!important;right:2%;top:2%;width:14px!important;height:14px!important;border:2px solid #fff;margin:0}
+html body[data-playing] #stage #main .crawl-actions button.auto-toggle small{display:none!important}
+html body[data-playing] #stage #main .crawl-actions button.auto-toggle[aria-pressed=true]{background:radial-gradient(circle at 50% 35%,#efffe8,#a8e49e)!important;border-color:#4fa645!important}
+html body[data-playing] #stage #main .crawl-actions{padding-bottom:22px}

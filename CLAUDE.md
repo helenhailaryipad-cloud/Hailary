@@ -1425,6 +1425,10 @@ A tap on the floor takes control for `AUTO_HOLD` 2.5 s. In auto mode a hall last
 dungeon takes ~70 s with the walking even for a strong Reina (her own estimate: all dungeons 2-3 h a day). Manual fights are unchanged.
 Nothing extra on auto (2026-12-10, user crossed out "Dodged!" and the Arrow button): while Auto is on, `autoButton` puts `.is-auto` on
 `.crawl-actions` and the cue line and the Dodge / Arrow buttons are hidden; switching Auto off shows them again. Victory button reads "Fight again ⚡3".
+Round battle buttons (2026-12-11, user circled Dodge / Arrow / Auto and crossed out "Tap the enemy to attack"): in dungeon halls the three
+are equal round discs in one row (icon inside, name under it; Auto shows the `tool-auto` painting, green when on), the cooldown is a gold ring
+(`--ready` conic) with the seconds on a dark veil; the cue line `#crawlCue` is never shown; a ready crawl skill has no "Ready" text (world.js).
+CSS "Dungeon battle buttons: three equal round discs" at the end of `stage.css`.
 Auto heals are silent (same day, user: "she heals on auto, no need to show it"): with `g.auto` the Healing Bloom swirl, its "+N",
 the mount heal "+N" and the Last Stand text are not drawn (the health bar still rises).
 
