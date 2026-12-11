@@ -19467,3 +19467,7 @@ html body[data-screen=dungeon] #stage #main .crawl-info .ci-dot{position:absolut
 html body[data-playing][data-screen=dungeon]:has(.crawl-info) #stage #main .crawl-actions{left:12px!important;bottom:calc(var(--ci) + 14px)!important}
 html body[data-screen=dungeon]:has(.crawl-info) #stage #main .crawl-list{bottom:calc(var(--ci) + 14px)}
 html body[data-screen=dungeon] #stage #main .chat-sheet.over{z-index:60;box-shadow:0 -6px 24px #2a4a7a55}
+/* Guardian Hunt card in the hall strip (2026-12-11, user: "why is this window blue?"): its own painting (the dungeon gate,
+   scene-dungeons) like every other hall, no blue fill and no pasted boss. */
+#stage #main button.rl-sc.gh{background:var(--art) center 60%/cover!important}
+#stage #main button.rl-sc.gh::after{content:none!important;display:none!important}

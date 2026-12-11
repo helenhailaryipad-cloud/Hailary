@@ -4034,6 +4034,9 @@ stands among them at the Titans' level (locked "🔒Lv.200" before). Level road 
 `cityHunting` mock-up is unused). Art (image model) `art-source/realms/{solo,deep,maze,rune,dawn}.webp` -> `realm-<id>` by
 `build-realm-art.py`; chat preview: STORE. Placeholders.
 
+Guardian Hunt card in the strip (2026-12-11, user: "why is this window blue?"): it shows the dungeon gate painting `scene-dungeons` like the
+other halls (was a blue fill with a pasted boss).
+
 ## Synthesize hub (2026-12-08)
 User: "Synthesize and Gear Crafting are the same; keep crafting, synthesis is something else." The drawer item "Synthesize" no longer opens
 `cityCraft` (Gear Crafting stays in the Bag bar only): it opens `citySynth` (`gear-ui.js`, light room `.sy-*`): four cards, each opening that
