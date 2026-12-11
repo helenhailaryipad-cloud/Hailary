@@ -19332,3 +19332,10 @@ html body #stage #main .ra-room .ra-nav>button:not(.ra-back) span{white-space:no
 /* Cloud War Guide: light card with dark text (2026-12-11) */
 #stage #modal.cw-brief :is(h2,p){color:#4a3418;text-shadow:none;font-family:Arial,sans-serif;font-weight:600;text-align:left}
 #stage #modal.cw-brief h2{color:#7a4a10;font:800 1.25em Georgia,serif;text-align:center}
+
+/* Wayfarer Quests bottom bars, readable and raised (2026-12-11, user: "hard to see; lift them a little") */
+#stage #main .tq-room :is(.tq-tabs,.tq-nav) button{font:800 15px/1.15 Arial,sans-serif!important;color:#4a2600!important;text-shadow:none!important;-webkit-text-stroke:0!important;letter-spacing:0;padding:11px 4px!important;border:2px solid #c9a050!important;background:#fffdf6!important;box-shadow:0 2px 4px #6a4a1a22!important;filter:none!important;opacity:1}
+#stage #main .tq-room :is(.tq-tabs,.tq-nav) button.on{background:linear-gradient(#ffe9a0,#f0c060)!important;border-color:#a8781e!important;color:#3a1c00!important}
+#stage #main .tq-room .tq-tabs button.d.on{background:linear-gradient(#d4f0ff,#8cc8f4)!important;border-color:#4a88b8!important;color:#0e3050!important}
+.tq-room .tq-tabs{padding:8px 10px 8px!important;gap:8px}
+.tq-room .tq-nav{padding:0 10px max(30px,calc(env(safe-area-inset-bottom) + 22px))!important;gap:8px}

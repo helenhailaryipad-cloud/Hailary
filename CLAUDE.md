@@ -1296,6 +1296,9 @@ the home "Daily" button (the old `cityDaily` shell is unused).
 - Bounty (2026-11-28, user: "Bounty gives rewards for the quests done during the day"): the home Bounty button opens Wayfarer
   Quests too (`go('cityTrail')`); the old placeholder `cityBounty()` (dead Adventure Quest mock-up) is unreachable, a saved
   `cityBounty` screen opens `cityTrail` (`render`, `RESUME_AS`). Daily opens the same room; what Daily should be is open.
+- Bottom bars readable (2026-12-11, user: "hard to see, lift them a little"): Silver / Gold / Diamond and Quests / Wayfarer Shop are plain
+  Arial 800 15 px dark brown on ivory pills (chosen = gold, Diamond = sky blue), no text shadow, and the bars sit ~30 px above the bottom
+  edge (CSS "Wayfarer Quests bottom bars, readable and raised").
 - Optional save field `S.trail {day, c, got{s,g,d}, season, exp, ms, pass}` (`Trail.valid`). Banner art
   `comp-trail-banner` (image model, `art-source/trail/banner.png`, built in `build-rites-art.py`).
 
