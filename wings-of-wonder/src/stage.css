@@ -19297,3 +19297,8 @@ html body #stage #main .ra-room .ra-nav{justify-content:flex-start;align-items:c
 html body #stage #main .ra-room .ra-nav>button.ra-back{position:static!important;transform:none!important;flex:none;align-self:center;margin-right:min(1cqw,6px)}
 html body #stage #main .ra-room .ra-nav>button:not(.ra-back){flex:1 1 0;min-width:0;width:auto!important;max-width:120px}
 html body #stage #main .ra-room .ra-nav>button:not(.ra-back) span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+
+/* SVIP Shop crafting stones (2026-12-10): a -70% / -40% corner badge like the reference's. */
+#stage .pt-ware.pt-mat{position:relative}
+#stage .pt-ware .pt-off{position:absolute;left:4px;top:4px;padding:2px 6px;border-radius:9px;background:#e8553a;color:#fff;font:800 12px/1.1 Arial,sans-serif;font-style:normal;transform:rotate(-8deg);box-shadow:0 1px 3px #7a2a1a55}
+#stage .pt-ware.pt-mat .tp-tile{cursor:pointer}

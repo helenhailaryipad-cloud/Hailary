@@ -125,6 +125,7 @@ const MAT_GET={stone:[['Guardian Hunt',"go('dungeons')"],['Crystal Mine',"rlPick
  gem:[['Guardian Hunt',"go('dungeons')"],['Gem Grotto',"rlPick('gem');go('realms')"],['Devour',"go('cityDevour')"]],
  essence:[['Guardian Hunt',"go('dungeons')"],['Essence Spring',"rlPick('essence');go('realms')"]],
  synthesis:[['Forge keeper',"go('quests')"],['Essence Spring',"rlPick('essence');go('realms')"]]};
+for(const k of Object.keys(MAT_GET))MAT_GET[k].push(['SVIP Shop',"patronPage='shop';patronView=0;go('patron')"]);
 // Synthesis stones are the scarce one: the card also sells one for gold (the old Gear page's buyStone).
 function matBuySyn(){if(!eqRules().buyStone(S))return toast('Not enough gold.');save();wallet();if(screen==='cityCraft')cityCraft();materialInfo('synthesis')}
 function materialInfo(id){const r=eqRules(),m=r.materialDefs.find(m=>m.id===id);if(!m)return;let get=(MAT_GET[id]||[]).map(([n,a])=>'<button class="den-gold" onclick="$(\'#modal\').close();'+a+'">'+denPlain+n+'</button>').join('');if(id==='synthesis')get+='<button class="den-gold" onclick="matBuySyn()">'+denPlain+'Buy 1 · '+fmt(r.stonePrice||1000)+' gold</button>';bagCard(equipmentIcon(m.icon),m.color,m.name,'Material',r.state(S).materials[id],bagNotes[id]+(get?'</p><h3>◆ Acquisition</h3><p>':''),get)}

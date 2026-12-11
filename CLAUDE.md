@@ -1991,6 +1991,10 @@ packs[], day, hide, shop{week,b}}` (`Patron.valid`). Placeholders.
 - Labels (user: "unclear which SVIP is where"): a strip of levels 1-10 over the card (`ptStrip`: the viewed level
   highlighted, her level with a crown, done ones ticked), a level pill "SVIP n · your level" over the tier name, and a
   NEW tag on perks that rise at that level. Her photos covered SVIP 1-6; levels 7-10 are our own extrapolation.
+- Crafting stones a day (2026-12-10, user photo of the reference's SVIP Shop: "one a day at a discount, the next costs more"): top of
+  the SVIP Shop, `Patron.mats` Synthesis Stone ×1 (base 180), Sky Gem ×5 (200), Forge Essence ×10 (200), Enhancement Crystal ×100 (150);
+  the n-th buy of a UTC day costs base × `matSteps` .3 / .6 / 1 / 1 / 1 (-70%, -40%, full), `matMax` 5 a day, SVIP 1. Optional
+  `S.patron.md {day, b{}}`. Material cards list "SVIP Shop" under Acquisition. Placeholders.
 - Art (image model): `art-source/patron/{banner,badge}.webp` (original star priestess, purple-gold diamond crest) ->
   `patron-banner`, `patron-badge` by `scripts/build-patron-art.py`; chat preview packs `patron-*` into pack-realms.
 
