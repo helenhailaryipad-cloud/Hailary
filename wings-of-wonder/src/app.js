@@ -1672,7 +1672,10 @@ function motionAllowed(){return !(typeof window.matchMedia==='function'&&window.
 function gameLoop(update,draw){
  const canvas=$('#game');
  function fitCanvas(){
-  const box=canvas.getBoundingClientRect(),LW=+canvas.dataset.w||720,LH=+canvas.dataset.h||520;
+  const box=canvas.getBoundingClientRect();
+  // full-screen dungeon halls: 720 wide and as tall as the box (crawlView in dungeon-crawl.js)
+  if(canvas.dataset?.fit==='crawl'&&box.width>0&&box.height>0)canvas.dataset.h=String(Math.round(Math.max(520,Math.min(1500,720*box.height/box.width))));
+  const LW=+canvas.dataset.w||720,LH=+canvas.dataset.h||520;
   const scale=Math.min(3,Math.max(1,box.width*(window.devicePixelRatio||1)/LW));
   const w=Math.round(LW*scale),h=Math.round(LH*scale);
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}

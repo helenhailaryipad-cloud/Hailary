@@ -1468,6 +1468,17 @@ for her is `HERO_TOP` 282 (was 235) in `moveRanger`, the dodge step and the idle
 Auto heals are silent (same day, user: "she heals on auto, no need to show it"): with `g.auto` the Healing Bloom swirl, its "+N",
 the mount heal "+N" and the Last Stand text are not drawn (the health bar still rises).
 
+Full-screen fight (2026-12-11, user photo of the reference's fight, "Бой"): dungeon halls fill the screen under the title row.
+The canvas is 720 wide and as tall as its box (`canvas.dataset.fit='crawl'`, gameLoop's fitCanvas sets `dataset.h`); `crawlView()`
+gives {LH, OY}: the tall painting `battle-hall-tall` (image model, `art-source/dungeon/hall-tall.webp`, `build-dungeon-art.py`; chat
+preview: STORE) covers it and the 720 x 520 fight floor is drawn at OY (`CRAWL_FLOOR` .5); taps map back (`bindCrawlInput`), the
+victory is drawn translated. HUD cards at the top (hall card always has the enemy's HP bar; the bar over normal foes is gone). Hit
+numbers big and chunky (`crawlNumber`, `CRAWL_NUM`: plain / Crit gold with "Crit" / skills gold / pets + Elf lilac / ultimate), one per
+hit in a zig-zag over the enemy (`battleDamage(amount, burst, kind)`); no "Guarded" text in halls. Pet's Ultimate: every
+`PET_ULT_EVERY` 12 s (first after 5 s) the lead pet deals `PET_ULT_MUL` 4 x its bolt and a light ribbon with the pet and the skill's
+name sweeps in (`drawPetUlt`, name by the pet's colour `petUltName`: Emberstorm, Sunburst Roar, Verdant Tempest, Tidal Crash, Starfall
+Surge, Rosefire Rush, Moonlit Howl). Boss List card bottom right (`crawlList`: the three halls, Defeated / Fighting / Hall n, energy
+chip in Guardian Hunt). CSS "Full-screen dungeon fight". Placeholders.
 Victory and defeat (2026-11-28, user: "how the boss ends: it just broke off; rewards should fly out or pop up; check
 carefully"): a won dungeon no longer cuts to the lobby with a toast. `endBattle` keeps `g.prize` (gold, XP, pearls,
 seals, vouchers, chest, boss loot, Vow drop), sets `g.victoryAt`, and `drawCrawlVictory` (dungeon-crawl.js) plays in the
