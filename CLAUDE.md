@@ -1905,7 +1905,8 @@ unchanged), Warehouse (`cityVault`), Devour (`cityDevour`). Rules in `gear-data.
     Real sources (same day, user: "where do I get them"): crystals = guardian win 12 + Crystal Bundle, Crystal Mine, Challenge, mini games;
     star shards = guardian / Castle Defense win 3, Starfall Ruins, Devour; gems = guardian win 1, Gem Grotto, Devour; essence = guardian
     win 2, Essence Spring; synthesis stones = Forge keeper (Quest Journal, 2 a day), Essence Spring from 3F, and "Buy 1 · 1,000 gold" on
-    the card (`matBuySyn`, `buyStone`). Buttons open those places (realms via `rlPick(id);go('realms')`); `bagNotes` say the same.
+    the card (`matBuySyn`, `buyStone`); and every 15th dungeon guardian beaten (`bossSynEvery` 15 on `S.dungeonWins` in `bossLoot`, also
+    sweeps; user: "1 purple rhombus for 15 bosses"; tile in the victory window, n/15 row in Guardian drops). Buttons open those places (realms via `rlPick(id);go('realms')`); `bagNotes` say the same.
   - Any tier at any time (2026-12-10, user photos of the reference's list T3 ... T19 Gear: "very important to craft any T at any moment"):
     under the chosen quality the list shows EVERY tier T1 ... `maxTier` whatever her level (user: "why are they not in the list"), highest first; the column
     scrolls and keeps its place (`craftAsideTop`), the chosen tier is scrolled into view.

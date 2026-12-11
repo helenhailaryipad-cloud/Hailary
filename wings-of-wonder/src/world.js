@@ -140,6 +140,7 @@ function dungeonVictory(g){
  if(p.vouchers&&typeof riteVoucherIcon==='function')tiles.push(tile(riteVoucherIcon(),'+'+p.vouchers,'Vouchers','#ffd98a',tiles.length));
  const items={};if(p.chest)items[p.chest[0]]=(items[p.chest[0]]||0)+p.chest[1];for(const [id,n] of loot.bag||[])items[id]=(items[id]||0)+n;for(const r of loot.rare||[])if(r.kind==='item')items[r.id]=(items[r.id]||0)+1;
  for(const [id,n] of Object.entries(items)){const it=WonderGear.bagItemById[id];if(it)tiles.push(tile(bagIcon(id),'×'+n,it.name,bagHue(it.rarity),tiles.length))}
+ if(loot.synthesis){const m=WonderGear.materialDefs.find(m=>m.id==='synthesis');tiles.push(tile(equipmentIcon(m.icon),'×'+loot.synthesis,m.name,m.color,tiles.length))}
  const gear=(loot.entries||[]).map(e=>equipmentCell(e,{compact:true})).join('');
  const rare=(loot.rare||[]).map(x=>x.kind==='gear'?WonderGear.gearRanks[x.rank].name+' piece':WonderGear.bagItemById[x.id]?.name).filter(Boolean);
  const i=DUNGEONS.indexOf(d),next=DUNGEONS.slice(i+1).find(x=>level()>=x.recommended),again=!WonderGear.bossTryout(d.id),A=WonderAdventure,cost=A.bossEnergy(d.tier);
