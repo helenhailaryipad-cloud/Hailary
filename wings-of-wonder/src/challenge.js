@@ -12,13 +12,13 @@ const Challenge = {
   idleCapH: 24,
   passPrice: 300,
   // per hour of idle loot, by stages cleared
-  rate(cleared) { return { gold: 120 + 12 * cleared, xp: 40 + 4 * cleared, stone: 2 + Math.floor(cleared / 9) }; },
+  rate(cleared) { return { gold: 120 + 12 * cleared, xp: 20 + Math.round(cleared / 4), stone: 2 + Math.floor(cleared / 9) }; },
   // the benefit rises once a chapter: it is shown as "Benefit: <stage>" with how many stages to the next rise
   benefitStage(cleared) { return Math.floor(cleared / 9) * 9; },
   bonusPct(cleared) { return Math.min(50, 2 * Math.floor(cleared / 9)); },   // Training Bonus on idle XP
-  power(i) { return 1500 + 35 * i; },
+  power(i) { return Math.round(1500 * Math.pow(Challenge.powerGrow, i)); }, powerGrow: 1.04,
   easy: 1.3,                                       // power at least this times the need: "Easy Clear"
-  stageLoot(i) { const boss = i % 9 === 4, gate = i % 9 === 8; return { gold: 150 + 15 * i, xp: 60 + 6 * i, items: gate ? { chest2: 1, wish: 1 } : boss ? { chest1: 1 } : {} }; },
+  stageLoot(i) { const boss = i % 9 === 4, gate = i % 9 === 8; return { gold: 150 + 15 * i, xp: 60 + 2 * i, items: gate ? { chest2: 1, wish: 1 } : boss ? { chest1: 1 } : {} }; },
   // Battle Pass: one row per chapter cleared (free and pass columns)
   passRow(ch) { return { free: { gold: 500 + 100 * ch, items: { chest1: 1 } }, pass: { prisms: 60, items: { chest2: 1, wish: 1 } } }; },
   objectives: [9, 27, 54, 90, 135, 180, 270, 360].map((at, i) => ({ at, prisms: 50 + 25 * i, items: { [i % 2 ? 'chest3' : 'chest2']: 1 } })),

@@ -28,13 +28,18 @@ for(const guardian of WonderGear.tierGuardians){
   difficulty:7+level/36,gold:3400+level*5,wishes:450,xp:350+level});
 }
 const originalDungeons=new Map(DUNGEONS.map(d=>[d.id,d]));
+// Guardian pay by tier (economy pass 2026-12-11): rewards were copied from the dungeon's painting, so T19 paid 120 XP and T2 1,050.
+// Now every reward = the entry's energy x (base + per tier), so a day of free energy (300) pays about the same whatever tier she
+// fights, rising slowly with the tier. Placeholders.
+const GUARDIAN_PAY={xp:[20,.5],gold:[60,4],wishes:[8,.3]};
+function guardianPay(tier,key){const [a,b]=GUARDIAN_PAY[key];return Math.round(WonderAdventure.bossEnergy(tier)*(a+b*tier))}
 const trialTitles=['Dawn','Verdant','Moonlit','Ember','Twilight'];
 DUNGEONS.splice(0,DUNGEONS.length,...WonderGear.encounters.map(({id,art,tier,slot})=>{
  const base=originalDungeons.get(art),original=id===art;
  const start=WonderGear.bossLevel(tier);
  const recommended=original?base.recommended:Math.min(WonderProgress.maxLevel,start+[0,0,10,20,30][slot]);
  const boss=original?base.boss:trialTitles[slot]+' '+base.boss;
- return {...base,id,art,tier,boss,recommended,enemy:[...base.enemy.slice(0,2),boss],
+ return {...base,id,art,tier,boss,recommended,enemy:[...base.enemy.slice(0,2),boss],xp:guardianPay(tier,'xp'),gold:guardianPay(tier,'gold'),wishes:guardianPay(tier,'wishes'),
   name:original?base.name:trialTitles[slot]+' '+base.name,
   difficulty:original?base.difficulty:1+recommended/30+slot*.2};
 }));

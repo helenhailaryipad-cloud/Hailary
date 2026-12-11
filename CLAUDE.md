@@ -78,6 +78,21 @@ from a room in `HALL_SCREENS` is redirected to `powerHall` (`hallBack`), going a
 Power Up pop-over (`homePowers`) is no longer opened from home (the Claim pop-over stays). Drawer no longer lists Skill, Titans, Advance, Mind
 (they are hall cards). New upgrade system: add a row to `hallEntries`. Next plan steps: economy, release.
 
+## Economy pass (2026-12-11, plan step 4)
+Simulator: `node scripts/sim-economy.mjs <days> [--half] [--nospend] [--probe]` (fake clock from 2026-12-14; bot in `scripts/sim-bot.js` plays a
+full day: all energy on the hardest guardians, EXP Forest, material dungeons, realms, Challenge 3 stages, mini games, daily claims, chests,
+and spends on gear / pets / pet gear / Forge / Tier-up / companions / talents / rooms). Prints level, power, wallets, XP by source, resource
+flows per source and the biggest bag piles. Found and fixed (placeholders still):
+- Guardian rewards were copied from the old painted dungeons (T2 1,050 XP for 3 energy, T19 120 XP). Now by tier and energy:
+  `GUARDIAN_PAY` / `guardianPay(tier,key)` in world.js = `bossEnergy(tier)` x (a + b x tier): XP 20 + .5t, gold 60 + 4t, wishes 8 + .3t.
+- EXP Forest = `EXP_FOREST_BASE` 300 + `EXP_FOREST_PER_LV` 2 x level (`expBaseXP`, was a flat 450). Challenge idle XP 20 + cleared / 4 an
+  hour (was 40 + 4 x cleared, 75% of all XP), stage XP 60 + 2i; stage power need `Challenge.power(i)` = 1500 x `powerGrow` 1.04^i (was 1500 + 35i).
+- Guardian bag (`bossBag`): Coin Coffer 5,000 -> one Coin Pouch, Dew of Wisdom 3 -> 1, set stones / awaken / evolution ore / relic dust 2 -> 1,
+  treats 3 -> 2; `guardianPearls` 200 -> 100.
+Result: full-day bot Lv. 300 on day 8, Lv. 518 on day 30 (~19k XP a day: guardians 38%, Dew 29%, EXP Forest 23%); half-day bot Lv. 190 / 365.
+Power ~56k day 10, ~78k day 30. Still open: gold nets ~+70k a day (the bot uses only part of the sinks: Garden, shops, Fashion, wings, relics
+not simulated), crystals pile (enhance caps at +20, crafting not simulated), pearls ~6k a day (sinks: rite tickets, Wish Garden, gem shop).
+
 ## Visual style rule (user, 2026-11-25)
 "Try not to put everything into black frames": no dark boxes, dark bars or dark framed panels around content by
 default. Prefer light, airy surfaces (sky-blue / ivory cards, soft gradients), content floating on the art, icons
@@ -774,7 +789,7 @@ below `TOPUP_UI`), screen `topup`, opened by the home "Top-up" promo icon.
 - Moon Pearls (`S.pearls`, optional, validated in `valid()`; header wallet chip `#pearls`, icon `ui-pearl`): the middle
   currency like the reference's blue diamonds. Sources: gift with every prism pack (x`pearlsPerPrism` 100), Wayfarer task
   claims (Silver 300 / Gold 500 / Diamond 800, `Trail.tiers[].give.pearls`), every dungeon guardian (`guardianPearls`
-  200, `endBattle`), weekly packs and caches. Sinks: the last realm's entries (Wish Garden), rite tickets
+  100 since 2026-12-11, `endBattle`), weekly packs and caches. Sinks: the last realm's entries (Wish Garden), rite tickets
   (`pearlSwap`, `pearlTicket` 100 pearls a ticket, Tickets tab).
 - Real money buys PRISMS only; packs carry tickets only as a bonus. Payment is NOT connected: every price opens an info
   card (`topupAsk`); `Topup.grant(s,id)` pays a pack for the day it is. Tabs: Prisms (7 packs 60 ... 6,480 for

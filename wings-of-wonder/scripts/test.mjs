@@ -1122,7 +1122,7 @@ vm.runInContext(`{
  S=defaults();g.bagAdd(S,'relicChest',1);const o=g.useBagItem(S,'relicChest',1,()=>0);
  if(!o.ok||g.bagCount(S,'relicDust')!==15||!o.gains.some(x=>x.kind==='relic'&&x.fresh)||R.count(S)!==1)throw Error('Relic Chest: dust and a relic copy');
  g.bagAdd(S,'relicChest',1);const o2=g.useBagItem(S,'relicChest',1,()=>.99);if(o2.gains.some(x=>x.kind==='relic')||R.count(S)!==1)throw Error('No copy above the odds');
- if(!g.bossBag.some(([id,n])=>id==='relicDust'&&n===2)||!g.bossRare.some(x=>x.id==='relicChest'&&x.chance===.03))throw Error('Guardians pay dust and sometimes a chest');
+ if(!g.bossBag.some(([id,n])=>id==='relicDust'&&n===1)||!g.bossRare.some(x=>x.id==='relicChest'&&x.chance===.03))throw Error('Guardians pay dust and sometimes a chest');
  if(!g.contestShop.some(w=>w.id==='relicDust')||!Ladder.shop.some(w=>w[0]==='relicDust')||!Hunt.cache(3).items.relicDust)throw Error('Contest Shop, Honor Shop and Shadow Hunt caches');
  S.gold=1e7;g.bagAdd(S,'relicDust',500);if(!R.due(S)||!homePowers().some(([n,,dot])=>n==='Relics'&&dot))throw Error('Power Up row Relics with a dot');
  relicsOpen('home');if(screen!=='relics'||!$('#main').innerHTML.includes('rc-room')||!$('#main').innerHTML.includes('data-back'))throw Error('Relics room');

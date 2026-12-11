@@ -10,7 +10,7 @@
 // "we do not need them"); `S.coupons` and `topup.spent` still validate for saves from that build.
 // All numbers are placeholders.
 const Topup = {
-  pearlsPerPrism: 100, pearlTicket: 100, guardianPearls: 200,
+  pearlsPerPrism: 100, pearlTicket: 100, guardianPearls: 100,
   prismPacks: [
     { id: 'p1', prisms: 60, eur: 1.09 }, { id: 'p2', prisms: 300, eur: 5.49 }, { id: 'p3', prisms: 680, eur: 10.99 },
     { id: 'p4', prisms: 1280, eur: 20.99 }, { id: 'p5', prisms: 1980, eur: 31.99 }, { id: 'p6', prisms: 3280, eur: 54.99 },

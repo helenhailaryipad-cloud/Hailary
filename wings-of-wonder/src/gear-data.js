@@ -68,7 +68,7 @@ const legacyRanks=[0,1,2,4,5,6],gearCraftFrom=3,gearNoDevour=7;
 // Per guardian (user photo of one reference boss's loot, 2026-11-27): six pieces (one Orange, five Purple there), a
 // material pouch, small XP items and a gold coffer; `bossBag` is paid on every win. The red oval in that photo was a
 // SET STONE (set material), not a pet egg; sets are not built yet. Placeholders.
-const bossBag=[['stonebag',1],['exp1',3],['gold2',1],['setAurora',2],['awakenCore',2],['evoOre',2],['petTreat',3],['badgeOre',1],['ascendShard',1],['spiritEmber',1],['relicDust',2]];
+const bossBag=[['stonebag',1],['exp1',1],['gold1',1],['setAurora',1],['awakenCore',1],['evoOre',1],['petTreat',2],['badgeOre',1],['ascendShard',1],['spiritEmber',1],['relicDust',1]];
 const bossDropCount=6,bossDropTable=[[1,.8],[10,.095],[2,.105]],bossTryoutTable=[[1,.7],[0,.1],[10,.095],[2,.105]],bossDropRanks=bossTryoutTable.map(x=>x[0]);
 const bossTryout=id=>encounters.some(e=>e.id===id&&e.slot===0),bossDropsOf=id=>bossTryout(id)?bossTryoutTable:bossDropTable;
 function bossDropRank(roll,table=bossDropTable){let acc=0;for(const [rank,p]of table){acc+=p;if(roll<acc)return rank}return table[0][0]}
