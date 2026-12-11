@@ -1440,6 +1440,11 @@ longest ago first, `autoPilot`) and the wheel now stays visible on Auto; a skill
 Painted classes name them via `heroWord('volley' / 'rain')`. CSS "Skill wheel in a quarter circle around Auto". Placeholders.
 No red gear from dungeons (same day, user: "dungeons need not give red gear, she crafts it"): guardians and the gear halls Solo Sanctum /
 Moonless Deep no longer roll 2-Star Red (`bossDropTable` Orange .105; realms `ranks`); red gear comes from Gear Crafting.
+Rules as small pop-ups (same day, user: "you write 3 energy per entry but not how much energy there is; rules on every tab: small
+pop-ups, not full screen"): `rulesPop(html)` (app.js) = `popup` + light `bw-pop sk-pop`; used by the dungeon "?" (`dungeonRules`, rewritten
+short), the in-game Help (`showGameHelp`, dungeon text now names Arrow / Volley / Rain / Dodge / Auto), `miniGameRules` and Guardian drops
+(`dungeonLoot`); Boss Info is a small card too (`huntPopLight` adds `den-pop`). Guardian Hunt's line under the cards reads "Energy N / 300 ·
+Entry: N energy · Cleared today" (was "3 energy per entry ... Free energy at 00:00 UTC").
 Starter wings while riding sit at her shoulder blades (same day, user: "the wings fell again on the home screen"): `RIDE_WING_FIT.starter`
 top -.2658 (was -.1658).
 Reina stays below the HUD cards (same day, user: "do not lift her high behind the stats, half of her is cut off"): the crawl floor's top

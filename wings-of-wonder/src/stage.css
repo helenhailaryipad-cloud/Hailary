@@ -19368,3 +19368,8 @@ html body[data-playing] #stage #main .crawl-actions #skillRain{left:var(--R);top
 html body[data-playing] #stage #main .crawl-actions #skillAuto{left:0;top:var(--R)}
 html body[data-playing] #stage #main .crawl-actions .skill-chip.fired{animation:skill-fired .7s ease-out 1}
 @keyframes skill-fired{0%{box-shadow:0 0 0 0 #ffe18a,0 0 22px 8px #ffd34a}100%{box-shadow:0 0 0 10px #ffe18a00,0 3px 8px #3a2a1040}}
+
+/* Rules / info pop-ups small and light (2026-12-11, user: "rules on every tab: small pop-ups, not full screen") */
+html body #stage #modal.sk-pop .loot-row{background:#fffdf6;border:1.5px solid #e6cf96;border-radius:10px}
+html body #stage #modal.sk-pop .loot-row b{color:#4a3010!important;text-shadow:none!important}
+html body #stage #modal.sk-pop .loot-row em{color:#2e6a3a!important;font-style:normal;font-weight:800;text-shadow:none!important}

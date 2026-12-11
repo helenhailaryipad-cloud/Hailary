@@ -170,7 +170,7 @@ function dungeonLoot(){
  const r=eqRules(),tier=r.bossGearTier(S);bagArtVars();
  const row=(icon,hue,name,note)=>'<div class="loot-row" style="--rarity:'+hue+'"><span>'+icon+'</span><b>'+name+'</b><em>'+note+'</em></div>';
  const piece=(n,note)=>{const q=r.gearRanks[n];return row(gearArt(r.catalog['bow-t'+tier]),q.color,q.name+' piece'+(q.stars?' · '+'★'.repeat(q.stars):''),note)};
- popup('<h2>Guardian drops</h2><p>Every victory gives '+r.bossDropCount+' pieces of equipment'+(tier>2?' (T2–T'+tier+')':' (T'+tier+')')+' and a chest. Each piece rolls its quality'+(r.bossTryout(lobbyDungeon)?' (Try-out guardian: Blue pieces too)':'; Blue pieces drop only from the Try-out guardian, the first of each tier')+'. Rare drops are rolled each time.</p><div class="loot-list">'
+ rulesPop('<h2>Guardian drops</h2><p>Every victory gives '+r.bossDropCount+' pieces of equipment'+(tier>2?' (T2–T'+tier+')':' (T'+tier+')')+' and a chest. Each piece rolls its quality'+(r.bossTryout(lobbyDungeon)?' (Try-out guardian: Blue pieces too)':'; Blue pieces drop only from the Try-out guardian, the first of each tier')+'. Rare drops are rolled each time.</p><div class="loot-list">'
   +r.bossDropsOf(lobbyDungeon).map(([n,p])=>piece(n,+(p*100).toFixed(1)+'% a piece')).join('')+r.bossBag.map(([id,n])=>row(bagIcon(id),r.bagRarity[r.bagItemById[id].rarity][1],r.bagItemById[id].name+(n>1?' ×'+n:''),'always')).join('')+row(bagIcon('chest1'),r.bagRarity.b[1],'Oak Chest','always')+(()=>{const m=r.materialDefs.find(m=>m.id==='synthesis'),w=S.dungeonWins||0;return row(equipmentIcon(m.icon),m.color,m.name,'every '+r.bossSynEvery+'th guardian · '+(w%r.bossSynEvery)+'/'+r.bossSynEvery)})()
   +r.bossRare.map(x=>x.kind==='gear'?piece(x.rank,Math.round(x.chance*100)+'%'):row(bagIcon(x.id),r.bagRarity[r.bagItemById[x.id].rarity][1],r.bagItemById[x.id].name,Math.round(x.chance*100)+'%')).join('')+'</div>');
 }
@@ -1845,7 +1845,7 @@ function cityBounty(){
 const huntModes=['World Boss','Personal Boss','Eternal Abyss','X-server'];
 let huntMode=0,huntFloor=1,huntSlot=0;
 // Boss Stats from the hall opens as a light card (CSS "Hunting hall, light look"); modal() clears the class.
-function huntPopLight(){$('#modal').classList.add('hunt-pop')}
+function huntPopLight(){$('#modal').classList.add('hunt-pop','den-pop')}
 function cityHunting(){
  const bosses=DUNGEONS.filter(d=>d.tier===huntFloor),boss=bosses[huntSlot];
  const mode=huntModes[huntMode],world=huntMode===0;
