@@ -19302,3 +19302,25 @@ html body #stage #main .ra-room .ra-nav>button:not(.ra-back) span{white-space:no
 #stage .pt-ware.pt-mat{position:relative}
 #stage .pt-ware .pt-off{position:absolute;left:4px;top:4px;padding:2px 6px;border-radius:9px;background:#e8553a;color:#fff;font:800 12px/1.1 Arial,sans-serif;font-style:normal;transform:rotate(-8deg);box-shadow:0 1px 3px #7a2a1a55}
 #stage .pt-ware.pt-mat .tp-tile{cursor:pointer}
+
+/* Stone Pack (2026-12-11, user photo of the reference's Dark Gold Stone weekly pack with "Recover Now" for past weeks). */
+#stage .tp-stone{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:4px 2px 10px}
+#stage .tp-sp{display:grid;justify-items:center;gap:6px;padding:10px 8px 12px;border-radius:16px;background:linear-gradient(#ffd27a,#ffe9b8 38%,#fffaf0);border:2px solid #f0c060;text-align:center;box-shadow:0 4px 12px #b0802a33}
+#stage .tp-sp.out{filter:grayscale(.55);opacity:.75}
+#stage .tp-sp h3{margin:0;font:800 15px/1.2 Arial,sans-serif;color:#fff;text-shadow:0 1px 2px #a0600a}
+#stage .tp-sp h3 i{display:block;margin:4px auto 0;width:max-content;padding:1px 8px;border-radius:8px;background:#fff;color:#d0463a;font:italic 700 12px/1.4 Arial,sans-serif;text-shadow:none}
+#stage .tp-sp .tp-spval{margin:0;font:800 13px/1 Arial,sans-serif;color:#b0501a}
+#stage .tp-sp .tp-spval b{font-size:22px;color:#e8602a}
+#stage .tp-sp .tp-tile.big{width:min(18cqw,74px)}
+#stage .tp-sp small{color:#7a5a2a;font:700 12px/1.2 Arial,sans-serif}
+@container (max-width:520px){#stage .tp-stone{grid-template-columns:1fr}}
+#stage .tp-nav:has(>button:nth-child(5)){grid-template-columns:repeat(5,1fr)!important}
+#stage .tp-sp .tp-wtiles{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;width:100%;justify-items:center}
+#stage .tp-sp .tp-wtiles .tp-tile{width:100%;max-width:58px}
+#stage .tp-sp h3{font-size:min(15px,2.6cqw)}
+#stage .tp-sp .tp-spval{font-size:min(13px,2.3cqw)}#stage .tp-sp .tp-spval b{font-size:min(22px,3.6cqw)}
+#stage .tp-sp .tp-buy{font-size:min(15px,2.6cqw)!important;white-space:normal}
+#stage .tp-sp{min-width:0;overflow:hidden}
+#stage .tp-sp .tp-wtiles .tp-tile{min-width:0!important}
+#stage .tp-sp :is(.tp-buy,.tp-fclaim){max-width:100%;min-width:0!important;box-sizing:border-box}
+#stage .tp-sp .tp-buy{padding:8px 6px!important}

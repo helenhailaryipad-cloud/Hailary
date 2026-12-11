@@ -773,6 +773,11 @@ below `TOPUP_UI`), screen `topup`, opened by the home "Top-up" promo icon.
   day (user: "I don't think we need these; why would we?"): they only serve the store's payment fees. `S.coupons` and
   `S.topup.spent` still validate for saves from that build. The pearls -> rite tickets swap sits at the bottom of the
   Prisms tab; the store has three tabs.
+- Stone Pack (2026-12-11, user photo of the reference's "Dark Gold Stone · Great Value 1000% · Get All Rewards for 7 Days · Recover Now
+  EUR 3.19" with Last Period / 2 Periods Ago cards): Prism Bazaar tab "Stone Pack" (five tabs now): this week and the two before it
+  (`Topup.stonePack.back` 2), each once, EUR 3.19 = 7 Synthesis Stones + Sky Gem 25, Forge Essence 25, Crystals 250, Awakening Crystal 7,
+  Aurora Set Stone 7 at once (`stoneWeeks`, `stoneGrant`). Payment NOT connected (`stonePackAsk` info card; `?debug=1` Test purchase =
+  `stonePackPay`, via `cuPaid`). Optional `S.spack` [weeks bought] (`Topup.stoneValid`). Placeholders.
 - Optional save `S.topup {week, bought{id:n}, first[], rebate}` (`Topup.valid`).
 - Top-up Fest (user photos of the reference's FestEvent Top-up, 2026-11-27: "reward those who pay, not only with extras"): first
   tab of the store and its own home promo `festTop`. Single Top-up (one purchase of at least EUR 1.09 / 5.49 / 10.99, 3 times each),
