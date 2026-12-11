@@ -1902,6 +1902,10 @@ unchanged), Warehouse (`cityVault`), Devour (`cityDevour`). Rules in `gear-data.
     five-star viewBox (a container-query version still overflowed on the iPad).
   - Material cards small (same day, user: "info about crystals and materials should be small pop-ups, ours fill the screen"): `materialInfo(id)`
     opens the bag's small light card (`bagCard`) with an Acquisition row of Go buttons (`MAT_GET`), not the old full-screen modal.
+    Real sources (same day, user: "where do I get them"): crystals = guardian win 12 + Crystal Bundle, Crystal Mine, Challenge, mini games;
+    star shards = guardian / Castle Defense win 3, Starfall Ruins, Devour; gems = guardian win 1, Gem Grotto, Devour; essence = guardian
+    win 2, Essence Spring; synthesis stones = Forge keeper (Quest Journal, 2 a day), Essence Spring from 3F, and "Buy 1 · 1,000 gold" on
+    the card (`matBuySyn`, `buyStone`). Buttons open those places (realms via `rlPick(id);go('realms')`); `bagNotes` say the same.
   - Any tier at any time (2026-12-10, user photos of the reference's list T3 ... T19 Gear: "very important to craft any T at any moment"):
     under the chosen quality the list shows EVERY tier T1 ... `maxTier` whatever her level (user: "why are they not in the list"), highest first; the column
     scrolls and keeps its place (`craftAsideTop`), the chosen tier is scrolled into view.
