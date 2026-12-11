@@ -141,7 +141,7 @@ function cloudHuntLayer(now = Date.now()) {
 }
 const chuntPill = (b, now) => `Lv.${b.lv} · ${chuntMin(b.ends - now)}`;
 function chuntBeastSvg(b, now) {
-  const x = b.spot[0] * 6, y = b.spot[1] * 8, s = b.golden ? 54 : 46, d = (1.8 + b.k * .3).toFixed(1);
+  const sp = typeof cloudHuntSpot === 'function' ? cloudHuntSpot(b.spot) : b.spot, x = sp[0] * 6, y = sp[1] * 8, s = b.golden ? 54 : 46, d = (1.8 + b.k * .3).toFixed(1);
   return `<g class="ch2-beast${b.golden ? ' gold' : ''}" data-ch2="${b.id}" transform="translate(${x} ${y})" role="button" tabindex="0" aria-label="${b.name}, level ${b.lv}, sky beast" onclick="event.stopPropagation();cloudHuntCard(${b.id})" style="cursor:pointer">
 <rect x="-34" y="${-s - 6}" width="68" height="${s + 26}" fill="transparent"/><ellipse cx="0" cy="${-s * .45}" rx="${s * .72}" ry="${s * .62}" fill="url(#${b.golden ? 'ch2GoldGlow' : 'ch2Glow'})"><animate attributeName="opacity" values=".75;1;.75" dur="${d}s" repeatCount="indefinite"/></ellipse>
 <g><animateTransform attributeName="transform" type="translate" values="0 0;0 -4;0 0" dur="${d}s" repeatCount="indefinite"/><image href="${artPath('guardian-t' + b.art)}" x="${-s / 2}" y="${-s}" width="${s}" height="${s}"/>${b.golden ? '<path d="M-20 -46l1.4 3.4 3.4 1.4-3.4 1.4-1.4 3.4-1.4-3.4-3.4-1.4 3.4-1.4z" fill="#fff8c0"><animate attributeName="opacity" values="0;1;0" dur="1.3s" repeatCount="indefinite"/></path><path d="M21 -30l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z" fill="#fff"><animate attributeName="opacity" values="1;0;1" dur="1.1s" repeatCount="indefinite"/></path>' : ''}</g>
@@ -155,7 +155,7 @@ let chuntTimer = 0;
 function cloudHuntWatch() {
   clearInterval(chuntTimer);
   chuntTimer = setInterval(() => {
-    if (screen !== 'cloudWar' || cloudCount !== 4) { clearInterval(chuntTimer); chuntTimer = 0; return; }
+    if (screen !== 'cloudWar') { clearInterval(chuntTimer); chuntTimer = 0; return; }
     if (!document.hidden) cloudHuntLive();
   }, CHUNT_LIVE_MS);
 }

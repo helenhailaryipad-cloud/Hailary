@@ -2457,6 +2457,18 @@ territory windows with ten defenders and the fight; defenders never came back an
 - No Auto next (2026-11-28, user: "no auto hop from boss to boss, I choose myself"): `cloudAutoNext` is false and its toggle
   is gone; after a win (loot shown) the fight returns to the city window, where she picks the next defender.
 - Not done: Cloud Hunt, buying extra Carnage, Bizarre Lands, other players' damage shares on the boss bar.
+- Wars of 2 / 3 / 4 factions (2026-12-11, user: "Cloud War still needs two maps, for 2 factions and for 3"): the war size changes every UTC
+  Monday in turn 3 -> 2 -> 4 (`cloudMapCount`, anchor week of 2026-12-14 = 3; the week of 2026-12-07 stays 4). All three use the same live
+  board (`cloudFourBoard`, class `map-4`, `data-n`): 6 cities a faction (`cloudSectorNames`), `cloudLayouts[2]` Galewing below / Embercrest
+  above (point mirror), `[3]` Galewing below, Embercrest / Moonveil in the upper corners (`cloudSector3` turned by 120 degrees, squeezed
+  .8 x 1.12); cross roads `cloudCross` (2: capitals + both fort pairs, 3: capitals + one fort pair, never crossing), ships `cloudShips`,
+  skies `cloudMapArt` (2 `cloud-war-dawn` rose-gold dawn with a rainbow, 3 `cloud-war-aurora` lilac aurora; image model with the heavens
+  sky as style reference, `art-source/cloud/map-*.webp`, `scripts/build-cloud-maps.py`; chat preview: STORE). Only the active factions
+  have bots, ships, status rows (`cloudActive`). Cloud Hunt beasts move to the freest sky points of the smaller boards (`cloudHuntSpot`).
+  A new war (other week or size) clears held cities, ownership chests, hits and bot patrols (`cloudMapCheck`, optional `S.cloud.mp` = week
+  x 10 + size; a save without `mp` keeps its cities for its first war). The small map opens scrolled to her quarter (bottom centre). Guide =
+  one light card for the running war (`cloudBrief`, "next week: N factions"); the old five-tab brief and `cloudLinkedMap` are unused.
+  Journal test panel: "Cloud War map" 2 / 3 / 4 factions / By week (`testCloudMap`, localStorage `wow-cloud-map`, only with the level tool).
 
 ## Guild Quests (2026-12-01, built by a helper agent)
 Guild -> bottom bar "Quests" (red dot `GuildQuests.due`) opens screen `guildQuests` (`src/guildquests.js`: rules

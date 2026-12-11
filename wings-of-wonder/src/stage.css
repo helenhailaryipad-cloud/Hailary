@@ -19328,3 +19328,7 @@ html body #stage #main .ra-room .ra-nav>button:not(.ra-back) span{white-space:no
 /* Hunt Hall: Rainbow grand prize from T13 (2026-12-11) */
 .hh-gear.rb img{filter:drop-shadow(0 0 8px #ff8ad1) drop-shadow(0 0 10px #9b8cff) drop-shadow(0 0 12px #6fd8ff) drop-shadow(0 0 6px #9dffb4)}
 .hh-gear.rb small{border-image:linear-gradient(90deg,#ff8ad1,#9b8cff,#6fd8ff,#9dffb4) 1}
+
+/* Cloud War Guide: light card with dark text (2026-12-11) */
+#stage #modal.cw-brief :is(h2,p){color:#4a3418;text-shadow:none;font-family:Arial,sans-serif;font-weight:600;text-align:left}
+#stage #modal.cw-brief h2{color:#7a4a10;font:800 1.25em Georgia,serif;text-align:center}

@@ -1714,6 +1714,21 @@ vm.runInContext(`{
 }`,context);
 console.log('PASS: Cloud War roads: every faction can push from its cities along the roads into neighbours.');
 vm.runInContext(`{
+ const keep=cloudCount;
+ for(const [n,roads] of [[2,19],[3,30],[4,52]]){cloudCount=n;
+  if(cloudTerritories().length!==n*6||cloudRoads().length!==roads||cloudActive().length!==n)throw Error('Cloud War '+n+' factions: board');
+  const names=new Set(cloudTerritories().map(p=>p.name));if(names.size!==n*6)throw Error('Unique city names '+n);
+  for(const p of cloudTerritories())if(p.x<4||p.x>96||p.y<4||p.y>96)throw Error('City on the board '+n+' '+p.name);
+  if(n<4&&new Set(cloudHuntSpot&&CloudHunt.spots.map(q=>cloudHuntSpot(q).join())).size!==CloudHunt.spots.length)throw Error('Hunt spots '+n);
+ }
+ if(cloudMapCount(Date.UTC(2026,11,10))!==4||cloudMapCount(Date.UTC(2026,11,15))!==3||cloudMapCount(Date.UTC(2026,11,22))!==2||cloudMapCount(Date.UTC(2026,11,29))!==4)throw Error('War size by week');
+ S=defaults();cloudCount=3;S.cloud=WonderGear.cloudState(S);S.cloud.held={0:0,7:1};cloudMapCheck(Date.UTC(2026,11,15));
+ if(S.cloud.held[0]!==0)throw Error('An old save keeps its cities in its first war');
+ cloudCount=2;cloudMapCheck(Date.UTC(2026,11,22));if(Object.keys(S.cloud.held).length||!valid(S))throw Error('A new war starts afresh');
+ cloudCount=keep;
+}`,context);
+console.log('PASS: Cloud War of 2 / 3 / 4 factions: boards, roads, hunt spots, war size by week, a new war resets holdings.');
+vm.runInContext(`{
  const ls=new Map();globalThis.heroLS={g:localStorage.getItem,s:localStorage.setItem};localStorage.getItem=k=>ls.has(k)?ls.get(k):null;localStorage.setItem=(k,v)=>ls.set(k,String(v));
  S=defaults();S.name='REINA';save();
  let r=heroRoster();if(r.active!==0||r.slots[0].name!=='REINA'||r.slots[1]!==null)throw Error('Old save is hero 1');
