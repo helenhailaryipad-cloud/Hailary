@@ -19391,7 +19391,7 @@ html body[data-screen=dungeon]:has(.crawl-actions) #stage #main .game-action-doc
 html body[data-screen=dungeon]:has(.crawl-actions) #stage #main .topline .eyebrow{display:none}
 
 /* Skill buttons the size of their icons (user: "the circles are very big; make them the size of the icons") */
-html body[data-playing] #stage #main .crawl-actions{--d:60px;--R:calc(var(--d) * 2.45)}
+html body[data-playing] #stage #main .crawl-actions{--d:60px;--R:calc(var(--d) * 2.15)}
 html body[data-playing] #stage #main .crawl-actions :is(.skill-chip,button.auto-toggle),html body[data-playing] #stage #main .crawl-actions .skill-chip.primary,html body[data-playing] #stage #main .crawl-actions button.auto-toggle[aria-pressed=true]{background:none!important;border:0!important;box-shadow:none!important;filter:drop-shadow(0 2px 3px #0006)}
 html body[data-playing] #stage #main .crawl-actions :is(.skill-chip .skill-art-icon,.auto-art){width:var(--d)!important;height:var(--d)!important}
 html body[data-playing] #stage #main .crawl-actions button.auto-toggle .auto-art{width:var(--d)!important;height:var(--d)!important}
@@ -19420,3 +19420,7 @@ body[data-screen=cityCompanion] #main .cu-hide{top:78px!important}
 @media (max-height:800px){body[data-screen=cityCraft] #main .loom-body>aside{margin-top:22px}}
 body[data-screen=citySummon] #main .well-stage>.maw-help{top:78px!important}
 body[data-screen=siege] #main .sg-pts>span:first-child{margin-left:62px}
+/* Tighter skill wheel (2026-12-11, user: "buttons a bit closer, not half the screen"): arc radius 2.15 discs; the labels stay above the next disc. */
+html body[data-playing] #stage #main .crawl-actions #skillVolley{z-index:3}
+html body[data-playing] #stage #main .crawl-actions #skillBurst{z-index:4}
+html body[data-playing] #stage #main .crawl-actions #skillDodge{z-index:5}

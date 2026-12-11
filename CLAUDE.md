@@ -1447,7 +1447,8 @@ size, a standard for the game"; Emilio could not find how to leave the mini game
   a running game asks Keep playing / Leave). In dungeon halls the whole dock under the canvas is hidden (vitals, Help, Pause, Finish; HP is
   on the canvas cards). In every game screen the Help button and the `#gameHelp` "How to play" card are hidden; Crownfall Vale has no Finish
   (back leaves); Dragon Merge keeps Finish = Collect.
-- Skill wheel discs are exactly 60 px (the painted icons themselves, no ivory disc; Auto glows green when on), `--d` 60px, arc radius 2.45d.
+- Skill wheel discs are exactly 60 px (the painted icons themselves, no ivory disc; Auto glows green when on), `--d` 60px, arc radius 2.15d
+  (2026-12-11, user: "a bit closer, not half the screen"; was 2.45d); Dodge / Arrow / Volley sit above the next disc so labels show.
 - `drawSkillFlash` (dungeon-crawl.js): a coloured glow over the hall, a ring and light rays at the enemy for `SKILL_FLASH_S` .45 s when a
   skill fires (`SKILL_FLASH_COL`; Dodge glows at Reina).
 - EVERY `[data-back]` button in the game is the same 60 px round `ui-back` icon wherever it sits (bars, corners), and the old "Menu" pill
