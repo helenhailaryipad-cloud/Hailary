@@ -19474,3 +19474,31 @@ html body[data-screen=dungeon] #stage #main .chat-sheet.over{z-index:60;box-shad
 /* "New system!" / lock card buttons readable (user 2026-12-11: "hard to see, no shadow"): plain dark text, no shadow or glow layer */
 #stage #modal .ul-btn,#modal .ul-btn{text-shadow:none!important;-webkit-text-stroke:0!important;color:#3d2606!important;font:800 15px Arial,sans-serif!important;letter-spacing:0}
 #modal .ul-btn::before,#modal .ul-btn::after{content:none!important}
+
+/* Upgrade Hall (2026-12-11, plan step 3): one light room with every upgrade system; crisp text, no shadows, nothing pulses */
+body[data-screen=powerHall] #stage{width:min(100%,86dvh)}
+body[data-screen=powerHall] header,body[data-screen=powerHall] #nav,body[data-screen=powerHall] footer,body[data-screen=powerHall] .return-to-menu{display:none!important}
+body[data-screen=powerHall] #main{padding:0!important;height:100dvh;overflow:hidden}
+.ph-room{height:100dvh;display:flex;flex-direction:column;background:linear-gradient(180deg,#cfe8fb 0%,#eaf4fb 38%,#fbf6e9 100%);color:#3a2a14;font-family:Arial,sans-serif}
+.ph-top{display:flex;align-items:center;gap:12px;padding:10px 16px 6px 16px;min-height:72px;box-sizing:border-box}
+.ph-top h2{margin:0;font:900 26px Georgia,serif;color:#6a4310;text-shadow:none;letter-spacing:.02em}
+.ph-cp{margin-left:auto;padding:5px 14px;border-radius:99px;background:#fffaf0;border:1px solid #e3c98a;font:800 15px Arial,sans-serif;color:#5a3a0c}
+.ph-grid{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:12px;padding:10px 16px 16px;align-content:start;-webkit-overflow-scrolling:touch}
+#main .ph-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px 9px;min-height:0;border-radius:16px;background:#fffdf7;border:1.5px solid #e6d3a3;box-shadow:0 2px 6px rgba(120,90,30,.12);color:#3a2a14;text-shadow:none;transform:none;filter:none}
+#main .ph-card::before,#main .ph-card::after{content:none!important}
+#main .ph-card.due{border-color:#d9a63a;background:#fff7e2}
+.ph-pic{width:76px;height:76px;border-radius:50%;background:radial-gradient(circle,#ffffff 0%,#e8f1fb 70%,#d6e6f6 100%);display:grid;place-items:center;overflow:hidden}
+.ph-pic img{width:88%;height:88%;object-fit:contain}
+.ph-card b{font:800 14px/1.15 Arial,sans-serif;color:#3a2a14;text-align:center}
+.ph-card small{font:700 12px Arial,sans-serif;color:#7a5a24}
+.ph-dot{position:absolute;top:7px;right:9px;width:12px;height:12px;border-radius:50%;background:#e8432f;border:2px solid #fff}
+.ph-none{grid-column:1/-1;text-align:center;font:700 16px Arial,sans-serif;color:#6a5530;padding:30px 0}
+.ph-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;padding:8px 12px calc(12px + env(safe-area-inset-bottom));background:#fffaf0;border-top:1px solid #e6d3a3}
+#main .ph-tabs button{position:relative;min-height:46px;padding:4px 2px;border-radius:12px;background:#f3ead4;border:1px solid #e1cd9c;font:800 14px Arial,sans-serif;color:#4a3412;text-shadow:none;transform:none}
+#main .ph-tabs button::before,#main .ph-tabs button::after{content:none!important}
+#main .ph-tabs button.on{background:#f6dd8f;border-color:#c9a14a;color:#3d2606}
+.ph-tabs em{font-style:normal;display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:#e8432f;color:#fff;font:800 12px/18px Arial,sans-serif}
+.ph-tabs .ph-dot{top:4px;right:6px;width:10px;height:10px}
+#main .ph-card .ul-chip{position:absolute!important;top:6px!important;left:6px!important;right:auto!important;transform:none!important}
+body[data-screen=powerHall] .ph-back{position:static!important;flex:none}
+.ph-room{position:fixed;inset:0;margin:0 auto;width:min(100%,86dvh);z-index:5}

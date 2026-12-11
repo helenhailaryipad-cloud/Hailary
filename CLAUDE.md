@@ -69,6 +69,15 @@ Supreme Set room: a long stat list scrolls inside its card (`.sup-stats:not(.pie
 The base rule `body button` (stage.css ~3100) gave EVERY button label `text-shadow: 0 1px 2px #472713` (blurry on light buttons, e.g. Leave
 this game? / Keep playing); it is `none` now. New buttons: plain crisp text, no text-shadow, no glow / stroke layers.
 
+## Upgrade Hall (2026-12-11, plan step 3 "menu without clutter")
+The home Power Up tool (`tool-upgrade`) opens screen `powerHall` (`src/powerhall.js`, UI below `POWERHALL_UI`, CSS "Upgrade Hall" `.ph-*`):
+one light full-screen room with every upgrade system as a card (picture, name, Lv / R where it has one, red dot from the system's own `due`),
+tabs Ready (only what can be done now, count) / Gear / Pets / Looks / Spirits (level rooms by unlock level) / Growth (`hallEntries`). Locked
+cards get the Level road padlock chip (the card's onclick is the system's own opener). Rooms opened from it come back to it: `hallOn`, `go('home')`
+from a room in `HALL_SCREENS` is redirected to `powerHall` (`hallBack`), going anywhere else clears it (`hallLeave` in `openScreen`). The old
+Power Up pop-over (`homePowers`) is no longer opened from home (the Claim pop-over stays). Drawer no longer lists Skill, Titans, Advance, Mind
+(they are hall cards). New upgrade system: add a row to `hallEntries`. Next plan steps: economy, release.
+
 ## Visual style rule (user, 2026-11-25)
 "Try not to put everything into black frames": no dark boxes, dark bars or dark framed panels around content by
 default. Prefer light, airy surfaces (sky-blue / ivory cards, soft gradients), content floating on the art, icons

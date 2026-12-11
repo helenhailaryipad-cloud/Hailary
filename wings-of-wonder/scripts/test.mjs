@@ -65,6 +65,7 @@ vm.runInContext(fs.readFileSync('src/titans.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/grace.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/apparel.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/store.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/powerhall.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/treasure.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/levelrace.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/defenselobby.js','utf8'),context);
@@ -1207,7 +1208,7 @@ vm.runInContext(`{
  for(const bad of ['x',[],{p:[{i:1,k:0,q:0,t:1,l:1,x:0,s:20}]},{p:[{i:1,k:0,q:0,t:1,l:25,x:0,s:0}]},{sl:5},{au:9},{on:['tortoise','eagle']},{g:{nope:[]}},{lay:{nope:[]}}])if(T.valid(bad))throw Error('Bad titan data refused: '+JSON.stringify(bad));
  const B=JSON.parse(JSON.stringify(S));B.titans.g={tortoise:[[B.titans.p[0].i,4,7,0]]};if(valid(B))throw Error('valid() checks titan placements');
  // ways in and the room
- if(!homePowers().some(([n])=>n==='Ancient Titans')||!cityDrawerItems.some(x=>x[2]==='titans'))throw Error('Power Up row and drawer item');
+ if(!homePowers().some(([n])=>n==='Ancient Titans')||!hallEntries().some(x=>x.name==='Ancient Titans'))throw Error('Power Up row and hall card');
  titanOpen('shrine','home');if(screen!=='titans'||!$('#main').innerHTML.includes('ti-room')||!$('#main').innerHTML.includes('data-back'))throw Error('Titan Shrine');
  for(const pg of ['synth','tomb','realm'])tiGo(pg);if(!$('#main').innerHTML.includes('rl-v2')||!$('#main').innerHTML.includes('titan-bosshead-w3'))throw Error('Forgotten Realm hall');tiRankPop();tiRankRewards('wraith');tiRetrievePop();tiBossStats('w2');tiLootPop();tiRealmRules();
  tiPreview();tiSmeltPop();tiEnhance();tiSlotPop();
@@ -2709,3 +2710,8 @@ console.log('PASS: Castle Defense lobby (chances, tickets, packs, cards, points)
 vm.runInContext(`{const s=defaults();Achieve.tick(s,'dungeon',12);const r=Achieve.row(s,Achieve.byId('dungeon'));if(!r.ready||r.goal!==10)throw Error('ach row '+JSON.stringify(r));const p0=s.pearls||0;if(!Achieve.claim(s,'dungeon')||s.pearls!==p0+100||Achieve.state(s).st.dungeon!==1)throw Error('ach claim');if(Achieve.claim(s,'dungeon'))throw Error('ach claim twice');
  Achieve.state(s).pts=19;if(Achieve.phase(s).ready)throw Error('phase early');Achieve.state(s).pts=20;const c0=s.bag?.chest3||0;if(!Achieve.phaseClaim(s)||(s.bag.chest3||0)!==c0+1||Achieve.phase(s).have!==0)throw Error('phase claim');
  if(!Achieve.valid(s.ach)||Achieve.valid({c:{nope:1}})||Achieve.valid({ph:2,pts:3})||!valid(s))throw Error('ach valid');for(const [t] of Achieve.tabs)if(!Achieve.rows(s,t).length)throw Error('ach tab '+t);console.log('PASS Achievements stages, phase goal and validation')}`,context);
+vm.runInContext(`{const e=hallEntries();for(const t of ['gear','pets','looks','spirit','growth'])if(!e.some(x=>x.tab===t))throw Error('hall tab '+t);
+ if(e.length<40||new Set(e.map(x=>x.name)).size!==e.length)throw Error('hall entries '+e.length);
+ if(cityDrawerItems.some(([,,id])=>['citySkill','titans','advance','mind'].includes(id)))throw Error('drawer still holds upgrade rooms');
+ hallOn=true;screen='wingRoom';if(!hallBack())throw Error('hall back');hallLeave('cityTrail');if(hallOn)throw Error('hall leave');screen='home'}`,context);
+console.log('PASS: Upgrade Hall: every upgrade system in one room with tabs, rooms return to it, the drawer no longer repeats them');
