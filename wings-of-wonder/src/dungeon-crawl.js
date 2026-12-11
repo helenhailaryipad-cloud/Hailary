@@ -287,13 +287,26 @@ function crawlHUD(g){const a=g.crawl;if(!a)return;const buttons=$('#crawlCombatB
  const cue=g.ended?(g.won?'Boss defeated':'Retreat'):a.exitReady?'Hall cleared':warning&&g.evade<=0?(g.dodgeCD>0?'Incoming strike! Move aside':'Incoming strike! Tap Dodge'):dodged?'Dodged!':g.evade>0?'Evading':g.auto?'Auto battle · '+(S.name||'REINA')+' fights on '+(typeof heroWord==='function'?heroWord('own'):'her own'):a.engaged?'Tap the enemy to attack':'Tap the floor to move';
  const cueEl=$('#crawlCue');if(cueEl&&cueEl.textContent!==cue)cueEl.textContent=cue;
  const dodge=$('#skillDodge');if(dodge?.dataset)dodge.dataset.warning=String(warning);
-crawlList(g);const route=$('#dungeonRoute');if(route)paintGameHTML('#dungeonRoute',CRAWL_ROOMS.map((label,i)=>`<span class="${i===g.stage?'current':i<g.stage?'cleared':''}">${i<g.stage?uiIcon('check'):i+1} ${label}</span>`).join('<b>›</b>'));const objective=$('#dungeonObjective');if(objective)objective.textContent=g.ended?(g.won?'Boss defeated! Your treasure is ready.':'Retreat, upgrade and try again.'):a.exitReady?'Hall cleared! Tap the glowing arrow on the right.':g.stage===2?'Final boss: '+g.enemy.name+' · Dodge the incoming strike!':a.engaged?'Defeat the guardian to open the next hall.':'Explore the hall. Tap the floor to guide REINA.';}
+crawlList(g);crawlInfo(g);const route=$('#dungeonRoute');if(route)paintGameHTML('#dungeonRoute',CRAWL_ROOMS.map((label,i)=>`<span class="${i===g.stage?'current':i<g.stage?'cleared':''}">${i<g.stage?uiIcon('check'):i+1} ${label}</span>`).join('<b>›</b>'));const objective=$('#dungeonObjective');if(objective)objective.textContent=g.ended?(g.won?'Boss defeated! Your treasure is ready.':'Retreat, upgrade and try again.'):a.exitReady?'Hall cleared! Tap the glowing arrow on the right.':g.stage===2?'Final boss: '+g.enemy.name+' · Dodge the incoming strike!':a.engaged?'Defeat the guardian to open the next hall.':'Explore the hall. Tap the floor to guide REINA.';}
 // Boss List beside the skill wheel (the reference's fight shows its bosses and the energy): the three halls of this run
 // with their guardians (Defeated / Fighting / Hall n) and, in Guardian Hunt, the energy chip.
 function crawlList(g){if(!$('#crawlList'))return;const rows=CRAWL_ROOMS.map((label,i)=>{const done=i<g.stage||i===g.stage&&(g.enemy.hp<=0||g.crawl.exitReady),st=done?'done':i===g.stage?'now':'next',name=g.dungeon?.enemy?.[i]||label;
  return `<div class="cl-row ${st}"><b>${i===2?'Boss · ':''}${name}</b><span>${st==='done'?'Defeated':st==='now'?'Fighting':'Hall '+(i+1)}</span></div>`}).join('');
  const en=g.mode==='dungeon'&&typeof energyChip==='function'&&typeof S!=='undefined'&&S.adventure?`<div class="cl-en"><span>Energy</span>${energyChip()}</div>`:'';
  paintGameHTML('#crawlList',`<div class="cl-head">Boss List</div>${rows}${en}`)}
+// Info under the fight (user 2026-12-11: "besides the fight we have no chat and no information"): the day's task for this
+// kind of fight (Daily Must-Do row with its count, tap = nothing while fighting) and the latest Globe chat lines; a tap on
+// the chat opens the chat sheet over the hall (the fight goes on). Refreshed every CRAWL_INFO_MS.
+const CRAWL_INFO_MS=2500;
+function crawlInfo(g){
+ const el=$('#crawlInfo');if(!el||typeof S==='undefined')return;const now=Date.now();if(now-(g.infoAt||0)<CRAWL_INFO_MS&&el.childElementCount)return;g.infoAt=now;
+ let task='';try{if(typeof MustDo!=='undefined'){const id=g.mode==='exp'?'exp':'dungeon',r=MustDo.list(S,typeof level==='function'?level():1,now).find(x=>x.id===id),pts=MustDo.points(S,typeof level==='function'?level():1,now),top=MustDo.track[MustDo.track.length-1][0];
+  if(r)task=`<div class="ci-task"><b>Daily</b><span>${esc(r.name)} <em class="${r.done?'ok':''}">${r.n}/${r.times}</em></span><span>Activity <em>${pts}/${top}</em></span></div>`}}catch{}
+ let chat='';try{if(typeof WonderGear!=='undefined'&&WonderGear.chatFeed){const lines=WonderGear.chatFeed(S,'Globe',now,2).map(c=>`<div><small>Globe</small> <b>${c.from==='me'?esc(S.name):esc(typeof folk==='function'?folk(c.from).name:c.from)}:</b> ${esc(c.text)}</div>`).join('');
+  const due=typeof socialDue==='function'?socialDue():{mail:0,notes:0,requests:0},n=(due.mail||0)+(due.notes||0)+(due.requests||0);
+  chat=`<div class="ci-chat" role="button" tabindex="0" onclick="chatSheetOpen()">${lines}${n?`<i class="ci-dot">${n}</i>`:''}</div>`}}catch{}
+ paintGameHTML('#crawlInfo',task+chat);
+}
 // Figures stand out in the halls: a white rim (shadowBlur, which iPad Safari draws) and a soft coloured light pool on
 // the floor under each of them.
 const CRAWL_RIM=10;
