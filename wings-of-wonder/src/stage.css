@@ -19402,3 +19402,21 @@ html body[data-playing] #stage #main .crawl-actions :is(.skill-chip,button.auto-
 /* No Help button in the game screens (user: "nobody reads it"); Finish only where it collects (Dragon Merge), back leaves elsewhere */
 html body[data-playing] #stage #main .game-panel-actions .help-btn,html body[data-screen=vale] #stage #main .game-panel-actions #finishBtn{display:none!important}
 html body[data-playing] #stage #main .game-action-dock #gameHelp{display:none!important}
+
+/* Back always top left (2026-12-11, user: "yes, and one size"): rooms that kept their back icon in the bottom bar now pin it to the
+   top-left corner of the screen; the bar closes the gap. */
+html body:is([data-screen=blessings],[data-screen=burrow],[data-screen=character],[data-screen=cityBag],[data-screen=cityCompanion],[data-screen=cityContest],[data-screen=cityCraft],[data-screen=cityDevour],[data-screen=cityExplore],[data-screen=cityForge],[data-screen=cityGameplay],[data-screen=cityGuild],[data-screen=cityPet],[data-screen=citySkin],[data-screen=citySocial],[data-screen=citySummon],[data-screen=citySupreme],[data-screen=cityVault],[data-screen=cloudWar],[data-screen=eliteSale],[data-screen=heroes],[data-screen=jungle],[data-screen=pairs],[data-screen=rites],[data-screen=siege],[data-screen=vow],[data-screen=wishwell]) #stage #main button[data-back][data-back][data-back][data-back]{position:fixed!important;top:10px!important;left:10px!important;right:auto!important;bottom:auto!important;z-index:60!important;transform:none!important}
+/* Gameplay's bottom bar blurred its backdrop, which pinned the fixed back button inside the bar. */
+body[data-screen=cityGameplay] #stage .spirit-nav:has(>button[data-back]){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+/* ... and what sat in that corner moves right / down to make room for it. */
+body:is([data-screen=cityBag],[data-screen=cityContest],[data-screen=cityCraft],[data-screen=cityDevour],[data-screen=cityForge],[data-screen=cityGameplay],[data-screen=cityGuild],[data-screen=citySkin],[data-screen=citySocial],[data-screen=citySummon],[data-screen=cityVault],[data-screen=cityExplore]) #main .satchel-top>strong,
+body[data-screen=cityCompanion] #main .comp-top>strong,body[data-screen=cityPet] #main .den-ribbon,body[data-screen=citySupreme] #main .sup-top>strong,
+body[data-screen=character] #main .reina-sheet>header>strong{translate:72px 0}
+body:is([data-screen=rites],[data-screen=wishwell],[data-screen=vow]) #main :is(.ra-top,.ww-top,.vw-top){padding-left:76px!important}
+body[data-screen=siege] #main .sg-vs{margin-left:70px}
+body[data-screen=cityGameplay] #main .md-banner{margin-left:66px}
+body[data-screen=heroes] #main .hs-list{margin-top:64px}
+body[data-screen=cityCompanion] #main .cu-hide{top:78px!important}
+@media (max-height:800px){body[data-screen=cityCraft] #main .loom-body>aside{margin-top:22px}}
+body[data-screen=citySummon] #main .well-stage>.maw-help{top:78px!important}
+body[data-screen=siege] #main .sg-pts>span:first-child{margin-left:62px}
