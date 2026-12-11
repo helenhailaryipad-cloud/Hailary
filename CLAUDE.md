@@ -65,6 +65,10 @@ atlas IDS: 8 sets + 40 themes fill 4 x 12), spark particle (`supfx/spark.png`, a
 atlases, and a look for every painted class (`SUP_SETS`, `<art>/{looks,fight,ride}/supskydragon*`). Sale rotation is 8 sets now.
 Supreme Set room: a long stat list scrolls inside its card (`.sup-stats:not(.piece)` max 23cqh) instead of covering the figure.
 
+## No shadows on button text (user, 2026-12-11, "again: everything crisp, no shadows")
+The base rule `body button` (stage.css ~3100) gave EVERY button label `text-shadow: 0 1px 2px #472713` (blurry on light buttons, e.g. Leave
+this game? / Keep playing); it is `none` now. New buttons: plain crisp text, no text-shadow, no glow / stroke layers.
+
 ## Visual style rule (user, 2026-11-25)
 "Try not to put everything into black frames": no dark boxes, dark bars or dark framed panels around content by
 default. Prefer light, airy surfaces (sky-blue / ivory cards, soft gradients), content floating on the art, icons
