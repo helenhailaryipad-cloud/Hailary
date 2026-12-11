@@ -1526,6 +1526,7 @@ tide-turtle, thunder-tiger, snow-owl, rainbow-phoenix, midnight-steed, honey-bea
 - Riding wings higher (2026-12-11, user: "the wings always sit low on the mount"): their root sat at her waist; `RIDE_WING_FIT` top -.3114
   (wings, was -.1964) / -.3658 (starter, was -.2658) puts it on her shoulder blades (checked on unicorn and dragon, 820 x 1180 and 590 x 690).
   Then (user: "now they sit on the left shoulder"): wings centre x .4687 (was .4287), the pair is centred behind her torso.
+  Then ("shift more"): wings x .5087, starter x .5326 (was .5026).
 - Riding hair not cut (2026-12-10, user: "the hair is a little cut off"): the mounted frame (rows 44..980 of the 1024 paintings)
   cut tall hair flat. Hair layers `fit-control-mounthair-<n>` are now 1024 x 980 (rows 0..980, `save(..., top=0)` in
   build-mounted.py) and `composeMountedCanvas` draws a 1024 x 980 picture (`MOUNT_TOP` 44, `MOUNT_H` 980; base / dress at y 44;
