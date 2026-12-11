@@ -310,7 +310,7 @@ for(const p of crew)if(p.y>h.y)drawCrawlPet(c,g,p);
 for(const shot of motionAllowed()?a.petShots:[]){const t=1-shot.life/shot.max,x=shot.x+(shot.tx-shot.x)*t,y=shot.y+(shot.ty-shot.y)*t-Math.sin(t*Math.PI)*20;c.save();c.globalCompositeOperation='lighter';for(const [r0,alpha] of [[20,.55],[11,1]]){const r=r0*(shot.sz||1),glow=c.createRadialGradient(x,y,0,x,y,r);glow.addColorStop(0,'#ffffff');glow.addColorStop(.4,shot.color);glow.addColorStop(1,'rgba(255,255,255,0)');c.globalAlpha=alpha;c.fillStyle=glow;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();}c.restore();}
 if(g.expRun?.party.length>1){const ally=ADVENTURERS.find(b=>b.id===g.expRun.party[1]);drawArtSprite(c,ally.id,h.x+55,h.y,65,105);}if(g.ally){drawArtSprite(c,g.ally.id,h.x-55,h.y,65,105);}
 for(const p of motionAllowed()?a.shots:[]){if(!p.enemy&&p.life>.37)continue;const t=p.enemy?1-p.life/p.max:Math.max(0,1-p.life/.37),x=p.x+(p.tx-p.x)*t,dy=p.ty-p.y,initial=bowSlope*Math.abs(p.tx-p.x),y=p.y+(p.enemy?dy*t:initial*t+(dy-initial)*t*t);drawSpell(c,p.enemy?'fire':'arrow',x,y,p.burst?98:70,45,g.clock,Math.atan2(p.enemy?dy:initial+2*(dy-initial)*t,p.tx-p.x));}
-for(const fx of motionAllowed()?g.effects:[]){if(fx.type==='dodge')continue;c.save();c.globalAlpha=Math.min(1,fx.life*2);if(fx.type==='beam'){drawRasterFX(c,'impact',e.x,e.y-60,100);}else drawSpell(c,fx.type==='heal'?'heal':'wind',h.x,h.y-45,150,130,g.clock);c.restore();}paintImpacts(c,g);drawBattleAtmosphere(c,g);c.globalAlpha=1;
+for(const fx of motionAllowed()?g.effects:[]){if(fx.type==='dodge')continue;c.save();c.globalAlpha=Math.min(1,fx.life*2);if(fx.type==='beam'){drawRasterFX(c,'impact',e.x,e.y-60,100);}else drawSpell(c,fx.type==='heal'?'heal':'wind',h.x,h.y-45,150,130,g.clock);c.restore();}paintImpacts(c,g);drawSkillFlash(c,g);drawBattleAtmosphere(c,g);c.globalAlpha=1;
 for(const p of g.particles){
  if(p.text==='EVADED'||p.text==='DODGED')continue;
  if(p.bossDamage){
@@ -330,3 +330,20 @@ function crawlCard(c,x,y,w,h,r){c.save();c.shadowColor='#2a4a7a40';c.shadowBlur=
 function crawlBar(c,x,y,w,h,k,fill){c.save();c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,h/2);else c.rect(x,y,w,h);c.fillStyle='#ece2cc';c.fill();c.strokeStyle='#d9b768';c.lineWidth=1.5;c.stroke();c.clip();c.fillStyle=fill;c.fillRect(x,y,w*Math.max(0,Math.min(1,k)),h);c.restore()}
 function drawCrawlHud(c,g,color){const heroHealth=Math.max(0,Math.min(1,g.hp/g.maxhp));crawlCard(c,10,8,222,62,14);c.textAlign='left';(typeof heroSaber==='function'&&heroSaber()&&saberHudFace(c,40,31,46))||drawAtlasIcon(c,'hero',40,31,46);c.fillStyle='#7a4a12';c.font='bold 13px WonderStory';c.textAlign='center';c.fillText('Lv. '+level(),40,63);c.textAlign='left';c.fillStyle='#4a3010';c.font='bold 16px WonderStory';c.fillText('HP '+Math.ceil(Math.max(0,g.hp))+' / '+g.maxhp,71,31,151);crawlBar(c,71,40,150,13,heroHealth,heroHealth>.5?'#4cc46e':heroHealth>.25?'#f0a832':'#e5485e');if(g.maxshield>0)crawlBar(c,71,57,150,6,g.shield/g.maxshield,'#46b8e0');
  const room=CRAWL_ROOMS[g.stage]+' · '+(g.stage+1)+' / 3',foe=g.stage===2?'BOSS · '+g.enemy.name:g.enemy.name;c.font='bold 22px WonderStory';const w=Math.min(440,Math.max(230,c.measureText(room).width+50,(c.font='bold 18px WonderStory',c.measureText(foe).width+50)));crawlCard(c,470-w/2,8,w,g.enemy.boss?72:62,14);c.textAlign='center';c.fillStyle='#4a3010';c.font='bold 22px WonderStory';c.fillText(room,470,33,w-24);c.font='bold 18px WonderStory';c.fillStyle=g.enemy.boss?'#a3302a':'#8a5a14';c.fillText(foe,470,57,w-24);if(g.enemy.boss)crawlBar(c,470-w/2+14,64,w-28,9,g.enemy.hp/g.enemy.maxhp,color)}
+
+// A bright moment when a skill fires (user 2026-12-11: "add bright effects, flashes"): a coloured glow over the hall that fades
+// in SKILL_FLASH_S, a ring and light rays at the enemy. Render only; colour by skill in SKILL_FLASH_COL.
+const SKILL_FLASH_S=.45,SKILL_FLASH_COL={burstCD:'255,214,110',volleyCD:'150,255,140',rainCD:'255,236,150',dodgeCD:'170,235,255'};
+function drawSkillFlash(c,g){
+ if(!motionAllowed()||!g.skillAt)return;const a=g.crawl;if(!a)return;
+ for(const [k,at] of Object.entries(g.skillAt)){
+  const f=(g.clock-at)/SKILL_FLASH_S;if(f<0||f>1)continue;const col=SKILL_FLASH_COL[k]||'255,255,255',fade=1-f;
+  c.save();c.globalCompositeOperation='screen';
+  const o=k==='dodgeCD'?a.hero:a.enemy,ox=o.x,oy=o.y-(k==='dodgeCD'?70:(g.enemy.boss?110:75));
+  const glow=c.createRadialGradient(ox,oy,0,ox,oy,420);glow.addColorStop(0,'rgba('+col+','+(.55*fade).toFixed(3)+')');glow.addColorStop(1,'rgba('+col+',0)');
+  c.fillStyle=glow;c.fillRect(0,0,720,520);
+  c.strokeStyle='rgba('+col+','+(.9*fade).toFixed(3)+')';c.lineWidth=6*fade+1;c.beginPath();c.arc(ox,oy,30+160*f,0,Math.PI*2);c.stroke();
+  if(k!=='dodgeCD'){c.lineWidth=3;for(let i=0;i<10;i++){const r=i/10*Math.PI*2+at*3,r1=40+70*f,r2=r1+90*fade;c.strokeStyle='rgba(255,255,255,'+(.8*fade).toFixed(3)+')';c.beginPath();c.moveTo(ox+Math.cos(r)*r1,oy+Math.sin(r)*r1);c.lineTo(ox+Math.cos(r)*r2,oy+Math.sin(r)*r2);c.stroke()}}
+  c.restore();
+ }
+}

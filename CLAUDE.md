@@ -1440,6 +1440,18 @@ longest ago first, `autoPilot`) and the wheel now stays visible on Auto; a skill
 Painted classes name them via `heroWord('volley' / 'rain')`. CSS "Skill wheel in a quarter circle around Auto". Placeholders.
 No red gear from dungeons (same day, user: "dungeons need not give red gear, she crafts it"): guardians and the gear halls Solo Sanctum /
 Moonless Deep no longer roll 2-Star Red (`bossDropTable` Orange .105; realms `ranks`); red gear comes from Gear Crafting.
+Battle screen cleaned up and one back button (same day, user: "Help, Resume, Finish, the names and health at the bottom: not needed;
+back is the blue icon top left; skill circles the size of their icons; bright flashes; back buttons big enough and ALL buttons about one
+size, a standard for the game"; Emilio could not find how to leave the mini games):
+- `gameShell` puts the back icon FIRST in the title row (`.dungeon-back[data-back]`, top left; it goes to Guardian Hunt / Mini Games / home,
+  a running game asks Keep playing / Leave). In dungeon halls the whole dock under the canvas is hidden (vitals, Help, Pause, Finish; HP is
+  on the canvas cards). In every game screen the Help button and the `#gameHelp` "How to play" card are hidden; Crownfall Vale has no Finish
+  (back leaves); Dragon Merge keeps Finish = Collect.
+- Skill wheel discs are exactly 60 px (the painted icons themselves, no ivory disc; Auto glows green when on), `--d` 60px, arc radius 2.45d.
+- `drawSkillFlash` (dungeon-crawl.js): a coloured glow over the hall, a ring and light rays at the enemy for `SKILL_FLASH_S` .45 s when a
+  skill fires (`SKILL_FLASH_COL`; Dodge glows at Reina).
+- EVERY `[data-back]` button in the game is the same 60 px round `ui-back` icon wherever it sits (bars, corners), and the old "Menu" pill
+  (`.return-to-menu`) is that icon too (CSS "One back button everywhere"). New screens: use `data-back`, do not size it yourself.
 Rules as small pop-ups (same day, user: "you write 3 energy per entry but not how much energy there is; rules on every tab: small
 pop-ups, not full screen"): `rulesPop(html)` (app.js) = `popup` + light `bw-pop sk-pop`; used by the dungeon "?" (`dungeonRules`, rewritten
 short), the in-game Help (`showGameHelp`, dungeon text now names Arrow / Volley / Rain / Dodge / Auto), `miniGameRules` and Guardian drops

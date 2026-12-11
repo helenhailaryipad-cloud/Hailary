@@ -19373,3 +19373,32 @@ html body[data-playing] #stage #main .crawl-actions .skill-chip.fired{animation:
 html body #stage #modal.sk-pop .loot-row{background:#fffdf6;border:1.5px solid #e6cf96;border-radius:10px}
 html body #stage #modal.sk-pop .loot-row b{color:#4a3010!important;text-shadow:none!important}
 html body #stage #modal.sk-pop .loot-row em{color:#2e6a3a!important;font-style:normal;font-weight:800;text-shadow:none!important}
+
+/* One back button everywhere (2026-12-11, user: "back buttons are very important: blue, left, big enough; all buttons about one size,
+   a standard for the game"; Emilio could not find how to leave the mini games). Every [data-back] is the same 60 px round ui-back icon,
+   whatever bar or corner it sits in; the old "Menu" pill is that icon too. */
+html body #stage #main button[data-back][data-back][data-back][data-back],html body #stage button[data-back][data-back][data-back][data-back]{width:60px!important;height:60px!important;min-width:60px!important;min-height:60px!important;max-width:60px!important;max-height:60px!important;flex:0 0 60px!important;padding:2px!important;margin:0;border:0!important;border-radius:50%!important;box-shadow:none!important;background:url(assets/generated/ui-back.webp) center/contain no-repeat content-box!important;font-size:0!important;color:transparent!important;text-shadow:none!important;filter:drop-shadow(0 2px 3px #0007)}
+html body #stage #main button[data-back][data-back][data-back][data-back]>*,html body #stage #main button[data-back][data-back][data-back][data-back]::before,html body #stage #main button[data-back][data-back][data-back][data-back]::after{display:none!important}
+html body #stage .return-to-menu.return-to-menu{width:60px!important;height:60px!important;min-width:0!important;min-height:0!important;padding:0!important;border:0!important;border-radius:50%!important;box-shadow:none!important;background:url(assets/generated/ui-back.webp) center/contain no-repeat!important;font-size:0!important;color:transparent!important;text-shadow:none!important;filter:drop-shadow(0 2px 3px #0007)}
+html body #stage .return-to-menu.return-to-menu>*,html body #stage .return-to-menu.return-to-menu::before,html body #stage .return-to-menu.return-to-menu::after{display:none!important}
+/* Game screens (dungeons, Dragon Merge, Crownfall Vale, spars): the back icon leads the title row at the top left */
+html body[data-playing] #stage #main>.topline{display:flex!important;align-items:center;justify-content:flex-start!important;gap:12px}
+html body[data-playing] #stage #main>.topline .dungeon-back{position:static!important;order:-1}
+
+/* Dungeon halls: nothing under the fight (user: "Help, Resume, Finish, the names and health down there: nobody reads it, remove it;
+   back is the top-left icon; she heals herself on Auto") */
+html body[data-screen=dungeon]:has(.crawl-actions) #stage #main .game-action-dock{display:none!important}
+html body[data-screen=dungeon]:has(.crawl-actions) #stage #main .topline .eyebrow{display:none}
+
+/* Skill buttons the size of their icons (user: "the circles are very big; make them the size of the icons") */
+html body[data-playing] #stage #main .crawl-actions{--d:60px;--R:calc(var(--d) * 2.45)}
+html body[data-playing] #stage #main .crawl-actions :is(.skill-chip,button.auto-toggle),html body[data-playing] #stage #main .crawl-actions .skill-chip.primary,html body[data-playing] #stage #main .crawl-actions button.auto-toggle[aria-pressed=true]{background:none!important;border:0!important;box-shadow:none!important;filter:drop-shadow(0 2px 3px #0006)}
+html body[data-playing] #stage #main .crawl-actions :is(.skill-chip .skill-art-icon,.auto-art){width:var(--d)!important;height:var(--d)!important}
+html body[data-playing] #stage #main .crawl-actions button.auto-toggle .auto-art{width:var(--d)!important;height:var(--d)!important}
+html body[data-playing] #stage #main .crawl-actions button.auto-toggle[aria-pressed=true] .auto-art{filter:drop-shadow(0 0 6px #6dff6a) drop-shadow(0 0 3px #3fd23c)}
+html body[data-playing] #stage #main .crawl-actions :is(.skill-chip,button.auto-toggle) strong{font-size:12px!important;top:calc(100% + 1px)}
+html body[data-playing] #stage #main .crawl-actions .skill-chip:after{inset:-3px}
+html body[data-playing] #stage #main .crawl-actions :is(.skill-chip,button.auto-toggle){--d:inherit!important}
+/* No Help button in the game screens (user: "nobody reads it"); Finish only where it collects (Dragon Merge), back leaves elsewhere */
+html body[data-playing] #stage #main .game-panel-actions .help-btn,html body[data-screen=vale] #stage #main .game-panel-actions #finishBtn{display:none!important}
+html body[data-playing] #stage #main .game-action-dock #gameHelp{display:none!important}
