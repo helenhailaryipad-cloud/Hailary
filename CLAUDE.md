@@ -1431,6 +1431,8 @@ are equal round discs in one row (icon inside, name under it; Auto shows the `to
 CSS "Dungeon battle buttons: three equal round discs" at the end of `stage.css`.
 No Heal button in dungeons (same day, user: "do not shift the screen and add heal, not needed at all"): the Healing Bloom button appeared in
 the dock when her health dropped and pushed the layout; dungeons no longer render it (`startBattle`, world.js). Auto still heals by itself.
+Reina stays below the HUD cards (same day, user: "do not lift her high behind the stats, half of her is cut off"): the crawl floor's top
+for her is `HERO_TOP` 282 (was 235) in `moveRanger`, the dodge step and the idle drift (dungeon-crawl.js).
 Auto heals are silent (same day, user: "she heals on auto, no need to show it"): with `g.auto` the Healing Bloom swirl, its "+N",
 the mount heal "+N" and the Last Stand text are not drawn (the health bar still rises).
 

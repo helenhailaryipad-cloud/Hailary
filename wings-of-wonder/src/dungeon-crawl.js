@@ -155,12 +155,14 @@ function drawCrawlPet(c,g,p){
 }
 function setupCrawl(g){g.crawl={hero:{x:118,y:330,tx:285,ty:310},enemy:{x:520,y:300},engaged:false,exitReady:false,shots:[],danger:null,roomTime:0};}
 function crawlRoom(g){const a=g.crawl;a.hero={x:118,y:330,tx:285,ty:310};a.enemy={x:520,y:g.stage===2?BOSS_LANE.top:300};a.engaged=false;a.engagedAt=null;a.exitReady=false;a.shots=[];a.danger=null;a.roomTime=0;g.transition=0;if(a.pets){for(const p of a.pets){[p.x,p.y]=petSpot(a.hero,p.i);p.cd=1.2+p.i*.8;p.kick=0;p.fired=false}a.petShots=[]}}
-function moveRanger(x,y){const g=game;if(!g?.crawl||g.ended||gamePaused||!Number.isFinite(x)||!Number.isFinite(y))return;g.crawl.hero.tx=Math.max(84,Math.min(640,x));g.crawl.hero.ty=Math.max(235,Math.min(406,y));}
+function moveRanger(x,y){const g=game;if(!g?.crawl||g.ended||gamePaused||!Number.isFinite(x)||!Number.isFinite(y))return;g.crawl.hero.tx=Math.max(84,Math.min(640,x));g.crawl.hero.ty=Math.max(HERO_TOP,Math.min(406,y));}
+// Reina never walks up under the HUD cards (user: "do not lift her high behind the stats, half of her is cut off").
+const HERO_TOP=282;
 function beginCrawlDodge(g){
  const {hero,enemy,danger}=g.crawl;
  const targetY=danger?.y??enemy.y;
  let direction=hero.y>=targetY?1:-1;
- if(hero.y+direction*52>406||hero.y+direction*52<235)direction=-direction;
+ if(hero.y+direction*52>406||hero.y+direction*52<HERO_TOP)direction=-direction;
  hero.tx=hero.x;
  hero.ty=hero.y+direction*52;
  hero.dodgeUntil=g.clock+.22;
@@ -234,7 +236,7 @@ function autoPilot(g,dt){
  if(!a.engaged||gap>290){walkDungeon();return}
  if(g.burstCD<=0&&gap<=300){battleSkill('burst');return}
  // a little footwork while she shoots, so she does not stand still
- if(Math.hypot(h.tx-h.x,h.ty-h.y)<2&&Math.random()<dt*.6)moveRanger(h.x+(Math.random()*40-20),Math.max(250,Math.min(400,a.enemy.y+(Math.random()*90-45))));
+ if(Math.hypot(h.tx-h.x,h.ty-h.y)<2&&Math.random()<dt*.6)moveRanger(h.x+(Math.random()*40-20),Math.max(HERO_TOP,Math.min(400,a.enemy.y+(Math.random()*90-45))));
 }
 // The guardian's end (endBattle sets g.victoryAt; the frame loop keeps drawing after the fight ends): it shakes and
 // flashes, bursts in rays and a ring, fades out growing, and its loot flies out on arcs and lands on the floor: a chest
