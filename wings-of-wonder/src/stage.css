@@ -19343,7 +19343,6 @@ html body #stage #main .ra-room .ra-nav>button:not(.ra-back) span{white-space:no
 /* Dungeon battle buttons: three equal round discs, no cue line (2026-12-11, user circled Dodge / Arrow / Auto, crossed out the cue) */
 html body[data-playing] #stage #main .crawl-actions{display:flex!important;align-items:flex-end;gap:12px;left:calc((100% - min(100cqw,138.46cqh))/2 + 12px);bottom:calc((100% - min(100cqh,72.22cqw))/2 + 12px)}
 html body[data-playing] #stage #main .crawl-actions #crawlCue{display:none!important}
-html body[data-playing] #stage #main .crawl-actions #crawlCombatButtons{display:flex;gap:12px;flex-wrap:nowrap}
 html body[data-playing] #stage #main .crawl-actions :is(.skill-chip,button.auto-toggle){--d:clamp(64px,10cqw,88px);width:var(--d)!important;height:var(--d)!important;min-width:0!important;min-height:0!important;padding:0!important;border-radius:50%!important;display:grid!important;place-items:center;place-content:center;gap:0!important;overflow:visible!important;background:radial-gradient(circle at 50% 35%,#fffdf6,#f6e6bc)!important;border:2.5px solid #d9a63a!important;box-shadow:0 3px 8px #3a2a1040!important;color:#4a3010!important}
 html body[data-playing] #stage #main .crawl-actions .skill-chip.primary{background:radial-gradient(circle at 50% 35%,#fff8d8,#f2cd62)!important;border-color:#b98318!important}
 html body[data-playing] #stage #main .crawl-actions :is(.skill-chip .skill-art-icon,.auto-art){width:calc(var(--d) * .62)!important;height:calc(var(--d) * .62)!important;max-width:none!important;margin:0!important;object-fit:contain;grid-area:1/1}
@@ -19356,4 +19355,16 @@ html body[data-playing] #stage #main .crawl-actions .skill-chip:disabled{filter:
 html body[data-playing] #stage #main .crawl-actions button.auto-toggle .auto-dot{position:absolute!important;right:2%;top:2%;width:14px!important;height:14px!important;border:2px solid #fff;margin:0}
 html body[data-playing] #stage #main .crawl-actions button.auto-toggle small{display:none!important}
 html body[data-playing] #stage #main .crawl-actions button.auto-toggle[aria-pressed=true]{background:radial-gradient(circle at 50% 35%,#efffe8,#a8e49e)!important;border-color:#4fa645!important}
-html body[data-playing] #stage #main .crawl-actions{padding-bottom:22px}
+
+/* Skill wheel in a quarter circle around Auto (2026-12-11, user drew it: "make them as I drew, in a semicircle"; four archer
+   skills that take turns). Auto sits in the corner, Dodge / Arrow / Volley / Rain on an arc of radius --R around it. */
+html body[data-playing] #stage #main .crawl-actions{--d:clamp(52px,8cqw,72px);--R:calc(var(--d) * 2.75);display:block!important;width:calc(var(--R) + var(--d));height:calc(var(--R) + var(--d) + 18px);padding:0!important}
+html body[data-playing] #stage #main .crawl-actions #crawlCombatButtons,html body[data-playing] #stage #main .crawl-actions.is-auto #crawlCombatButtons{display:contents!important}
+html body[data-playing] #stage #main .crawl-actions :is(.skill-chip,button.auto-toggle){position:absolute!important;margin:0!important}
+html body[data-playing] #stage #main .crawl-actions #skillDodge{left:0;top:0}
+html body[data-playing] #stage #main .crawl-actions #skillBurst{left:calc(var(--R) * .5);top:calc(var(--R) * .134)}
+html body[data-playing] #stage #main .crawl-actions #skillVolley{left:calc(var(--R) * .866);top:calc(var(--R) * .5)}
+html body[data-playing] #stage #main .crawl-actions #skillRain{left:var(--R);top:var(--R)}
+html body[data-playing] #stage #main .crawl-actions #skillAuto{left:0;top:var(--R)}
+html body[data-playing] #stage #main .crawl-actions .skill-chip.fired{animation:skill-fired .7s ease-out 1}
+@keyframes skill-fired{0%{box-shadow:0 0 0 0 #ffe18a,0 0 22px 8px #ffd34a}100%{box-shadow:0 0 0 10px #ffe18a00,0 3px 8px #3a2a1040}}

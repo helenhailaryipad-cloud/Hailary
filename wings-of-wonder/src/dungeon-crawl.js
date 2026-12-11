@@ -234,7 +234,9 @@ function autoPilot(g,dt){
  if(g.hp<g.maxhp*AUTO_HEAL_AT&&g.healCD<=0){battleSkill('heal');return}
  const gap=Math.hypot(h.x-a.enemy.x,h.y-a.enemy.y);
  if(!a.engaged||gap>290){walkDungeon();return}
- if(g.burstCD<=0&&gap<=300){battleSkill('burst');return}
+ // the attack skills take turns: the ready one used longest ago goes first
+ const next=['burst','volley','rain'].filter(k=>g[k+'CD']<=0).sort((x,y)=>(g.skillAt?.[x+'CD']??-1)-(g.skillAt?.[y+'CD']??-1))[0];
+ if(next&&gap<=300){battleSkill(next);return}
  // a little footwork while she shoots, so she does not stand still
  if(Math.hypot(h.tx-h.x,h.ty-h.y)<2&&Math.random()<dt*.6)moveRanger(h.x+(Math.random()*40-20),Math.max(HERO_TOP,Math.min(400,a.enemy.y+(Math.random()*90-45))));
 }

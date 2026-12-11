@@ -28,9 +28,9 @@ const Realms = {
     // timers, its whole reward every run (better quality odds). Moonless Deep drops Necklaces & Amulets, Starwoven Labyrinth
     // set stones of the tier, Runebound Vault Titan rune caskets, Dawnmind Ruins mind reliquaries.
     { id: 'solo', name: 'Solo Sanctum', gives: 'High drop rate', gear: true, lv: 50, free: 5, personal: true, prefix: 'Lone',
-      ranks: [[1, .5], [10, .22], [2, .22], [3, .06]], reward: f => ({ gold: 600 + 150 * f, gear: 2, items: { chest1: 1 } }) },
+      ranks: [[1, .5], [10, .22], [2, .28]], reward: f => ({ gold: 600 + 150 * f, gear: 2, items: { chest1: 1 } }) },
     { id: 'deep', name: 'Moonless Deep', gives: 'Necklace & Amulet', gear: true, lv: 100, free: 3, prefix: 'Abyssal', slots: ['necklace', 'amulet'],
-      ranks: [[1, .72], [10, .12], [2, .12], [3, .04]], reward: f => ({ gold: 500 + 120 * f, gear: 4 }) },
+      ranks: [[1, .72], [10, .12], [2, .16]], reward: f => ({ gold: 500 + 120 * f, gear: 4 }) },
     { id: 'maze', name: 'Starwoven Labyrinth', gives: 'Set stones', gear: true, lv: 200, free: 5, prefix: 'Starlost', each: true,
       reward: f => ({ gold: 400 + 100 * f, items: { [f < 8 ? 'setAurora' : f < 13 ? 'setStar' : f < 17 ? 'setMoon' : 'setSun']: 1 + Math.floor(f / 10) } }) },
     { id: 'rune', name: 'Runebound Vault', gives: 'Titan runes', gear: true, lv: 300, free: 5, prefix: 'Runebound', each: true,

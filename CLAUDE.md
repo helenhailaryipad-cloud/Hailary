@@ -1431,6 +1431,17 @@ are equal round discs in one row (icon inside, name under it; Auto shows the `to
 CSS "Dungeon battle buttons: three equal round discs" at the end of `stage.css`.
 No Heal button in dungeons (same day, user: "do not shift the screen and add heal, not needed at all"): the Healing Bloom button appeared in
 the dock when her health dropped and pushed the layout; dungeons no longer render it (`startBattle`, world.js). Auto still heals by itself.
+Archer skill wheel (same day, user: "the archer's 3-4 main skills, drawn so they take turns ... make them as I drew, in a semicircle"):
+four skills on a quarter arc around Auto in the hall's bottom-left corner: Windstep (Dodge), Celestial Arrow, Leafwind Volley (three arrows
+one after another, `volleyCD` 6 s) and Starfall Rain (starlight arrows fall on the foe, `rainCD` 14 s); `SKILL_CD` / `SKILL_DMG`,
+`skillVolleyRain` in world.js, painted discs `skill-volley` / `skill-rain` (image model, ui-icons burst as style reference,
+`art-source/skills/`, `scripts/build-skill-icons.py`; chat preview: STORE). Auto uses the attack skills in turn (the ready one used
+longest ago first, `autoPilot`) and the wheel now stays visible on Auto; a skill just used flashes gold once (`.fired`, `g.skillAt`).
+Painted classes name them via `heroWord('volley' / 'rain')`. CSS "Skill wheel in a quarter circle around Auto". Placeholders.
+No red gear from dungeons (same day, user: "dungeons need not give red gear, she crafts it"): guardians and the gear halls Solo Sanctum /
+Moonless Deep no longer roll 2-Star Red (`bossDropTable` Orange .105; realms `ranks`); red gear comes from Gear Crafting.
+Starter wings while riding sit at her shoulder blades (same day, user: "the wings fell again on the home screen"): `RIDE_WING_FIT.starter`
+top -.2658 (was -.1658).
 Reina stays below the HUD cards (same day, user: "do not lift her high behind the stats, half of her is cut off"): the crawl floor's top
 for her is `HERO_TOP` 282 (was 235) in `moveRanger`, the dodge step and the idle drift (dungeon-crawl.js).
 Auto heals are silent (same day, user: "she heals on auto, no need to show it"): with `g.auto` the Healing Bloom swirl, its "+N",
