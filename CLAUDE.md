@@ -1429,6 +1429,8 @@ Round battle buttons (2026-12-11, user circled Dodge / Arrow / Auto and crossed 
 are equal round discs in one row (icon inside, name under it; Auto shows the `tool-auto` painting, green when on), the cooldown is a gold ring
 (`--ready` conic) with the seconds on a dark veil; the cue line `#crawlCue` is never shown; a ready crawl skill has no "Ready" text (world.js).
 CSS "Dungeon battle buttons: three equal round discs" at the end of `stage.css`.
+No Heal button in dungeons (same day, user: "do not shift the screen and add heal, not needed at all"): the Healing Bloom button appeared in
+the dock when her health dropped and pushed the layout; dungeons no longer render it (`startBattle`, world.js). Auto still heals by itself.
 Auto heals are silent (same day, user: "she heals on auto, no need to show it"): with `g.auto` the Healing Bloom swirl, its "+N",
 the mount heal "+N" and the Last Stand text are not drawn (the health bar still rises).
 
