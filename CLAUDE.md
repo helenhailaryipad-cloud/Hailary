@@ -876,6 +876,8 @@ Starfire egg (8) and Rainbow crystal (9) sit between Dragon heart and the hatchi
 is about four times longer. Art: image model (old sheet as style reference, `art-source/merge/eggs-new.png`), atlas `merge-eggs` 4 x 3 of
 512 by `scripts/build-merge-eggs.py` (old sheet kept as `art-source/merge/eggs-v1.webp`); the egg journey row has ten columns.
 
+Dragon Merge run length (2026-12-12, user: "half an hour is too long for him, 10-13 minutes is enough"): ten eggs stay, but the dropped eggs rise with the best egg made (`MERGE_DROP_STEPS`, `mergeDropTier(g)`, `g.top` set in `mergePair`): Dewdrop..Moon egg at first, Sky pearl..Blossom from the Aurora egg (5), Moon..Blossom from the Dragon heart (6). Estimated ~95 drops = ~12 min (8 eggs was ~55 drops = 7 min).
+
 Dragon Merge Drop egg (2026-12-12, user photo): the painted `ui-btn-gold` plate stretched over the wide button showed a cut gold sweep; it is
 the CSS pale gold pill of the main buttons now (CSS "Dragon Merge Drop egg" at the end of `stage.css`).
 
