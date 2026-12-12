@@ -946,7 +946,7 @@ const gldCrest=c=>'<i class="gld-ico gld-crest" style="background-position:0% 0%
 const guildBossArt='guardian-t21';
 const gldPower=n=>n>=1e6?(n/1e6).toFixed(1).replace(/\.0$/,'')+'M':n>=1e4?Math.round(n/1e3)+'K':fmt(n);
 function guildGo(page,tab){guildPage=page;if(tab)guildTab=tab;if(screen==='cityGuild')cityGuild();else go('cityGuild')}
-function guildJoinPick(id){if(WonderGear.guildJoin(S,id)){WonderGear.socialNote(S,'Joined the guild '+S.guild.name+'.');save();guildPage='Info';guildTab='Info';cityGuild();toast('Welcome to '+S.guild.name+'!')}}
+function guildJoinPick(id){if(WonderGear.guildJoin(S,id)){WonderGear.socialNote(S,'Joined the guild '+S.guild.name+'.');save();guildPage='Info';guildTab='Info';cityGuild()}}
 // Guild pop-ups are light cards (bw-pop sk-pop + gld-pop, CSS "Guild rooms, light look").
 function gldPop(html){popup(html);$('#modal').classList.add('bw-pop','sk-pop','gld-pop')}
 function guildFound(){
@@ -2913,7 +2913,7 @@ function placeTap(id){const p=PLACES.find(x=>x.id===id);if(!p)return;
  if(!placeOpen(p)){toast(p.name+' opens at Lv. '+p.lv);return}
  if(p.id===placeNow().id){toast('You are already in '+p.name);return}
  popup(`<div class="pl-ask"><h3>Notice</h3><p>Go to <b>${esc(p.name)}</b>?</p><small>${p.note} It changes only the look of your home screen.</small><div class="pl-btns"><button class="pl-no" onclick="$('#modal').close()">${denPlain}Cancel</button><button class="pl-yes" onclick="placeGo('${p.id}')">${denPlain}Confirm</button></div></div>`);$('#modal').classList.add('bw-pop')}
-function placeGo(id){const p=PLACES.find(x=>x.id===id);if(!p||!placeOpen(p))return;S.place=id;save();$('#modal').close();toast('Welcome to '+p.name+'!');go('home')}
+function placeGo(id){const p=PLACES.find(x=>x.id===id);if(!p||!placeOpen(p))return;S.place=id;save();$('#modal').close();go('home')}
 function showWorldMap(){const cur=placeNow();
  $('#main').innerHTML=`<section class="pl-room"><div class="pl-top"><button data-back aria-label="Back" onclick="go('home')">‹</button><h2>World Map</h2></div>
  <div class="pl-mapbox"><div class="pl-map"><img src="${artPath('place-map')}" alt="">${PLACES.map(p=>{const open=placeOpen(p);return `<button class="pl-pin${p.id===cur.id?' here':''}${open?'':' lock'}" style="left:${p.x}%;top:${p.y}%" onclick="placeTap('${p.id}')">${denPlain}${p.id===cur.id?`<img class="pl-face" src="${reinaFaceUrl()||artPath('reina-avatar')}" alt="">`:''}<b>${p.name}</b><span>${open?'Lv. '+p.lv:'🔒 Lv. '+p.lv}</span></button>`}).join('')}</div></div>
