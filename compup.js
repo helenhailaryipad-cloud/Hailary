@@ -759,9 +759,13 @@ function cuEquipView(key) {
   const cells = bag.map(p => { const better = !w[p.i] || CompUp.score(p) > CompUp.score(w[p.i]); return `<button class="cu-cell" onclick="cuPiece(${p.u})">${denPlain}${cuTile(p, better ? '<i class="cu-up">▲</i>' : '')}</button>`; }).join('');
   const empty = Math.max(0, 18 - bag.length);
   return `<div class="cu-eq"><div class="cu-col">${[0, 1, 2].map(slot).join('')}</div><div class="cu-mid">${companionStage(key, companionPicked(key))}<p class="cu-set">${CompUp.setName} ${set}/4${sp ? ' · gear +' + sp + '%' : ''}</p><div class="cu-ops">${['Advance', 'Sublime', 'Enhance'].map(t => `<button onclick="cuGearPop('${t}')">${denPlain}${bagIcon(t === 'Advance' ? 'compGearStone' : t === 'Sublime' ? 'compFire' : 'compDust')}<span>${t}</span>${cuOpDue(key, t) ? '<i class="cu-dot"></i>' : ''}</button>`).join('')}<button class="cu-offer-btn" onclick="cuOffers()">${denPlain}<i class="cu-offer-ico" style="--cp:url('${artPath('compup-priv')}')"></i><span>Offers</span>${CompUp.offersDue(S) ? '<i class="cu-dot"></i>' : ''}</button></div></div><div class="cu-col">${[3, 4, 5].map(slot).join('')}</div></div>
-    <div class="cu-bag"><div class="cu-grid">${cells}${'<span class="cu-cell nil"></span>'.repeat(empty)}</div>
+    <div class="cu-bag"><p class="cu-baghead">${esc(WonderGear.companionTypes[key].name)} gear bag <b>${bag.length}/${CompUp.bagMax}</b></p>${bag.length ? `<div class="cu-grid">${cells}${'<span class="cu-cell nil"></span>'.repeat(empty)}</div>` : cuBagEmpty(key)}
     <div class="cu-tools"><button class="spirit-gold" onclick="cuSmeltPop()">Smelt</button><button class="spirit-gold" onclick="cuFast()">Fast Equip</button><button class="spirit-gold" onclick="cuDisPop()">Dismantle</button><button class="spirit-gold" onclick="cuSynthPop()">Synthesize</button><span>${bagIcon('compDust')}<b>${fmt(WonderGear.bagCount(S, 'compDust'))}</b></span></div>
-    <small class="cu-note">Orange and Red gear comes from the ${esc(WonderGear.companionTypes[key].name)}'s Material Dungeon; three of a quality make one of the next.</small></div>`;
+    ${bag.length ? `<small class="cu-note">Orange and Red gear comes from the ${esc(WonderGear.companionTypes[key].name)}'s Material Dungeon; three of a quality make one of the next.</small>` : ''}</div>`;
+}
+function cuBagEmpty(key) {
+  const d = (MatDun.list || []).find(x => x.comp === key), nm = WonderGear.companionTypes[key].name;
+  return `<div class="cu-bagempty">${cuGearArt(key, 0)}<b>No spare ${esc(nm)} gear yet</b><p>Pieces drop in the ${esc(d ? d.name : 'Material Dungeon')} (one a run) and from the Gear Packs in Offers.</p>${d ? `<button class="spirit-gold" onclick="skinDunGo('${d.id}')">${denPlain}Go to ${esc(d.name)}</button>` : ''}</div>`;
 }
 function companionStage(key, pick) { return `<img class="comp-figure${key === 'elf' ? ' comp-float' : ''}" src="${key === 'mount' ? mountedLookPath(pick.id) : companionIcon(key, pick.id)}" alt="">`; }
 function cuPiece(u) {

@@ -19618,3 +19618,17 @@ html body #stage #main .cu-room .cu-skillrow .cu-charm .bag-ico{width:clamp(2.2r
 .qf-plus.off{background:linear-gradient(#d8d2c4,#b4ab98)}
 .qf-float{position:absolute;left:50%;top:-4px;transform:translateX(-50%);font:900 15px Arial,sans-serif;font-style:normal;color:#2e8a2e;text-shadow:0 0 3px #fff,0 0 2px #fff;pointer-events:none;animation:qf-up 1.1s ease-out forwards;z-index:4;white-space:nowrap}
 @keyframes qf-up{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,-26px)}}
+
+/* Companion gear bag: header and an explained empty bag (2026-12-12, user circled the blank area: "what is this empty place") */
+.cu-bag{grid-template-rows:auto minmax(0,1fr) auto auto!important}
+.cu-baghead{margin:0 0 .3rem;font:800 13px/1.2 Arial,sans-serif;color:#7a5a24;text-align:left}
+.cu-baghead b{color:#4a3312}
+.cu-grid .cu-cell.nil{background:#fffaf0!important;border:1px dashed #dcc58f!important}
+.cu-bagempty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.35rem;text-align:center;padding:.6rem;min-height:0}
+.cu-bagempty>.cu-g{position:relative;inset:auto;display:block;width:72px;height:72px;aspect-ratio:1;opacity:.9}
+.cu-bagempty b{font:800 16px/1.2 Arial,sans-serif;color:#4a3312}
+.cu-bagempty p{margin:0;font:600 13px/1.3 Arial,sans-serif;color:#7a6440;max-width:30em}
+.cu-bagempty button.spirit-gold{margin-top:.3rem;padding:.45rem 1.2rem;font:800 14px/1.2 Arial,sans-serif}
+.cu-bagempty{justify-content:safe center;overflow:hidden}
+@media (max-height:760px){.cu-bagempty{gap:.2rem;padding:.2rem}.cu-bagempty>.cu-g{width:44px;height:44px}.cu-bagempty p{display:none}.cu-bagempty b{font-size:14px}.cu-bagempty button.spirit-gold{margin-top:.1rem;padding:.3rem 1rem;font-size:13px;min-height:0}
+  .cu-tools button.spirit-gold{white-space:nowrap;font-size:13px}}
