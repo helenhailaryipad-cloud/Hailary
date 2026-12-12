@@ -1429,6 +1429,7 @@ vm.runInContext(`{
  // The room.
  S=defaults();r.guildJoin(S,r.guildList[0].id);if(!guildNav().includes("guildGo('Auction')"))throw Error('Guild bar opens the auction');
  guildPage='Auction';go('cityGuild');if(!$('#main').innerHTML.includes('ga-empty'))throw Error('Empty auction');
+ {const T0=JSON.stringify(S);S.guild.day=A.day();S.guild.dmg=r.guildBossHp(S);const x0=S.xp;guildClaimBoss();const R=r.guildRules;if(S.xp<=x0||!$('#modalBody').innerHTML.includes('EXP'))throw Error('Guild Beast gives hero EXP');const x1=S.xp;guildClaimBoss();if(S.xp!==x1)throw Error('Beast EXP once a day');S=JSON.parse(T0);modal('')}
  S.guild.day=A.day();S.guild.dmg=r.guildBossHp(S);r.guildBossClaim(S);guildAuctionRoom();
  if(($('#main').innerHTML.match(/class="ga-lot/g)||[]).length!==A.beastLots)throw Error('Lot list renders');
  const id=S.gauction.lots[0].id;S.scales=5000;gaBidAsk(id);if(!$('#modalBody').innerHTML.includes('Your bid'))throw Error('Bid pop-up');gaBid(id);
