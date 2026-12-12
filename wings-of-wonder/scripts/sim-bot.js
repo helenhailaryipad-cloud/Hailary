@@ -21,21 +21,21 @@ function simGuardian(d, now) {
   return true;
 }
 function simDaily(now, mode) {
-  const lv = simLv(), A = WonderAdventure, half = mode === 'half';
+  const lv = simLv(), A = WonderAdventure, light = mode === 'light', half = mode === 'half' || light;
   // Guardian Hunt: all free energy on the hardest guardian her level allows (tier = gear tier)
   simTry('guardian', () => {
     const ok = DUNGEONS.filter(d => d.recommended <= lv && !WonderGear.bossTryout(d.id));
     const d = ok[ok.length - 1]; if (!d) return;
-    let n = 0; while (simGuardian(d, now) && n < 60) { n++; if (half && n >= 7) break; }
+    let n = 0; while (simGuardian(d, now) && n < 60) { n++; if (half && n >= (light ? 4 : 7)) break; }
     SIM.day.guardians = n; SIM.day.tier = d.tier;
   });
   simTry('wheel', () => { A.stepClaimAll && A.stepClaimAll(S); let k = 0; while (A.spin(S, simRand) && k++ < 20); });
   // EXP Forest: two entries with two AI allies (x2)
-  simTry('expForest', () => { for (let i = 0; i < 2; i++) if (WonderProgress.consume(S)) { gain(0, 0, expBaseXP() * 2); trailTick('expdun'); } });
+  simTry('expForest', () => { for (let i = 0; i < (light ? 1 : 2); i++) if (WonderProgress.consume(S)) { gain(0, 0, expBaseXP() * 2); trailTick('expdun'); } });
   // Material Dungeons: Auto Sweep
   simTry('matdun', () => { const lv = simLv(), pw = simPower(); for (const d of MatDun.list) { let k = 0; while (k++ < 6 && MatDun.left(S, d.id, now) > 0) { let done = false; for (let i = 3; i >= 0 && !done; i--) { if (!MatDun.unlocked(d.id, i, lv)) continue; const r = MatDun.raid(S, d.id, i, pw, lv, now); if (r?.win) done = true; } if (!done) break; } } });
   // Resource Realms: push a floor when every boss is ready, else sweep the best floor
-  simTry('realms', () => {
+  if (!light) simTry('realms', () => {
     const pw = simPower();
     for (const R of Realms.list) {
       if (R.gear || R.paid) continue;
@@ -64,11 +64,12 @@ function simDaily(now, mode) {
     if (typeof Wishwell !== 'undefined') Wishwell.claimAll(S, now);
     const per = Rites.period(now), id = Rites.rite(per).id; S.rites.auto = false;
     if (SIM_PACKS) for (let i = 0; i < Rites.packs.length; i++) if ((S.scales || 0) >= Rites.packs[i]) Rites.buyPack(S, i, now);
+    if (SIM_PAY) { for (let i = 0; i < Store.mats.length; i++) for (let k = 0; k < 5; k++) if (!Store.matBuy(S, i, now)?.ok) break; let g = 0; while ((S.scales || 0) >= Rites.packMore + (SIM_PAY === 'whale' ? 0 : 1000) && g++ < 40) if (!Rites.buyPack(S, Rites.packs.length, now)) break; }
     let k = 0; while (Rites.tickets(S, id) >= Rites.cost && k++ < 400) { const r = Rites.pull(S, 1, simRand, now); if (!r || r.ok === false) break; SIM.pulls = SIM.pulls || {}; SIM.pulls[per] = (SIM.pulls[per] || 0) + 1; }
   });
   // daily lists: Wayfarer Quests (all three tabs) and Daily Must-Do chests
-  simTry('trail', () => { for (const t of ['s', 'g', 'd']) Trail.claimAll(S, t, now); });
-  simTry('mustdo', () => { for (let k = 0; k < MustDo.track.length; k++) MustDo.claim(S, k, simLv(), now); });
+  simTry('trail', () => { for (const t of (light ? ['s'] : ['s', 'g', 'd'])) Trail.claimAll(S, t, now); });
+  simTry('mustdo', () => { for (let k = 0; k < (light ? 2 : MustDo.track.length); k++) MustDo.claim(S, k, simLv(), now); });
   // open every chest in the bag (Bag Sort)
   simTry('chests', () => {
     for (let pass = 0; pass < 4; pass++) for (const [id, n] of Object.entries(S.bag || {})) {
@@ -77,7 +78,13 @@ function simDaily(now, mode) {
     }
   });
 }
-var SIM_PACKS = false;
+var SIM_PACKS = false, SIM_PAY = '', SIM_EUR = 0;
+var SIM_PAYPLAN = { pay: { w1: 1, w2: 1, w3: 1 }, whale: { w1: 4, w2: 4, w3: 2, w4: 1, w5: 1, p7: 1 } };
+function simPay(now) { const plan = SIM_PAYPLAN[SIM_PAY]; if (!plan) return; simTry('topup', () => { for (const [id, n] of Object.entries(plan)) for (let i = 0; i < n; i++) { const w = Topup.weekly.find(x => x.id === id) || Topup.prismPacks.find(x => x.id === id); if (Topup.left(S, id, now) <= 0) break; Topup.grant(S, id, simRand, now); SIM_EUR += w.eur; } }); }
+// power each system adds: stats with the system's save field removed
+var SIM_SRC = { gear: ['equipment', 'enhance'], forge: ['forge'], gems: ['gems'], pets: ['petLevels', 'petStars', 'petBadges', 'petGear', 'petTalents', 'petEvo', 'petRebirth'], companions: ['companions', 'compup'], relics: ['relics'], rites: ['rites'], wings: ['wingroom', 'wingup'], soulforge: ['sforge'], holy: ['holyw'], aegis: ['aegis'], dragon: ['sdragon'], aura: ['paura'], radiance: ['radiance'], talents: ['heroTalents'], titles: ['titles'], guild: ['guild'], garden: ['garden'], supreme: ['supreme'], apparel: ['apparel'], patron: ['patron'], devour: ['devour'], advance: ['advance'], starform: ['starform', 'lvine', 'starmask'], ascent: ['scrown', 'pheart', 'slantern', 'grimoire', 'zodiac'], titans: ['titans'], mind: ['mind'], grace: ['grace'] };
+function simSources() { const base = simPower(), keep = S, out = {}; for (const [k, keys] of Object.entries(SIM_SRC)) { const c = JSON.parse(JSON.stringify(keep)); let any = false; for (const f of keys) if (f in c) { delete c[f]; any = true; } if (!any) continue; S = c; try { const p = simPower(); if (base - p) out[k] = base - p; } catch (e) { out[k] = 'err'; } S = keep; } return out; }
+function simSys() { const o = {}; for (const n of SIM_ROOMS) { const R = globalThis[n] || eval(n); o[n] = R.level(S); } const c = S.companions || {}; o.comp = Object.values(c).map(x => x.level || 0).join('/'); const eq = WonderGear.state(S); o.tierMax = Math.max(0, ...Object.values(eq.equipped).filter(Boolean).map(u => { const e = eq.items.find(x => x.uid === u); return e ? WonderGear.catalog[e.template].tier : 0; })); o.relics = Object.keys((S.relics || {}).own || {}).length; o.pets = WonderGear.petTeam(S).filter(Boolean).map(id => WonderGear.petLevel ? WonderGear.petLevel(S, id) : (S.petLevels || {})[id] || 0).join('/'); return o; }
 var SIM_ROOMS = ['WingRoom', 'SoulRoom', 'HolyRoom', 'AegisRoom', 'DragonRoom', 'AuraRoom', 'RadRoom'];
 function simSpend() {
   simTry('equip', () => autoEquipBest());
@@ -113,7 +120,7 @@ function simSpend() {
   for (const name of SIM_ROOMS) simTry('room:' + name, () => {
     const R = globalThis[name] || eval(name);
     for (const f of R.feeds || R.feathers || R.souls || []) { const use = R.useFeather || R.useSoul || R.useFeed; if (use) use.call(R, S, f.id, 9999); }
-    let k = 0; while (k++ < 300 && !R.upgradeWhy(S) && R.upgrade(S));
+    let k = 0; while (k++ < 300) { if (R.breakthrough && R.gate && R.gate(S)) { if (!R.breakthrough(S)) break; continue; } if (R.upgradeWhy(S) || !R.upgrade(S)) break; }
   });
   simTry('starform', () => { StarForm.improve(S, true); Lumenvine.improve(S, true); });
   simTry('ascent', () => { for (const c of ASCENT.all()) { let k = 0; while (k++ < 300 && !c.upgradeWhy(S) && c.upgrade(S)); } });
@@ -124,23 +131,25 @@ function simSpend() {
 }
 function simSnap(d) {
   const m = WonderGear.state(S).materials;
-  return { d, lv: simLv(), pw: simPower(), gold: S.gold, prisms: S.scales || 0, pearls: S.pearls || 0, wishes: S.tickets, stone: m.stone, shard: m.shard, gem: m.gem, ess: m.essence, syn: m.synthesis, ...SIM.day };
+  return { d, lv: simLv(), pw: simPower(), eur: Math.round(SIM_EUR), gold: S.gold, prisms: S.scales || 0, pearls: S.pearls || 0, wishes: S.tickets, stone: m.stone, shard: m.shard, gem: m.gem, ess: m.essence, syn: m.synthesis, ...SIM.day };
 }
 function simWrapXp() {
   const W = WonderProgress, award = W.award.bind(W); SIM.xp = {}; SIM.gold = {};
   W.award = (s, x, b) => { const lv0 = W.level(s.xp), xp0 = s.xp, r = award(s, x, b); const t = SIM.tag || '?'; SIM.xp[t] = (SIM.xp[t] || 0) + (s.xp - xp0); return r; };
 }
 function simRun(days, args) { simWrapXp(); SIM.flow = {};
-  SIM_PACKS = args.includes('--packs'); const mode = args.includes('--half') ? 'half' : 'full', spend = !args.includes('--nospend');
+  SIM_PAY = (args.find(a => a.startsWith('--pay=')) || '').slice(6); SIM_EUR = 0; SIM_PACKS = args.includes('--packs') || !!SIM_PAY; const mode = args.includes('--light') ? 'light' : args.includes('--half') ? 'half' : 'full', spend = !args.includes('--nospend');
   S = defaults(); if (typeof normalizeAdventure === 'function') simTry('norm', () => normalizeAdventure(S));
   const t0 = Date.UTC(2026, 11, 14, 12), rows = [];
   for (let d = 0; d < days; d++) {
     __setClock(t0 + d * 864e5); SIM.day = {};
     const bagOf = () => { const m = WonderGear.state(S).materials, o = { ...(S.bag || {}) }; for (const k of ['stone', 'shard', 'gem', 'essence', 'synthesis']) o['$' + k] = m[k] || 0; return o; };
-    const A = bagOf(); const now = Date.now(); simDaily(now, mode); const B = bagOf(); if (spend) simSpend(); const C = bagOf();
+    const A = bagOf(); const now = Date.now(); if (d % 7 === 0) simPay(now); simDaily(now, mode); const B = bagOf(); if (spend) simSpend(); const C = bagOf();
     SIM.items = SIM.items || {}; for (const k of new Set([...Object.keys(A), ...Object.keys(B), ...Object.keys(C)])) { const r = SIM.items[k] = SIM.items[k] || [0, 0]; r[0] += (B[k] || 0) - (A[k] || 0); r[1] += (B[k] || 0) - (C[k] || 0); }
     rows.push(simSnap(d + 1));
+    if (args.includes('--json') && ((d + 1) % 5 === 0 || d === 0)) rows[rows.length - 1].sys = simSys();
   }
+  if (args.includes('--json')) { console.log('JSON' + JSON.stringify({ rows, xp: SIM.xp, flow: SIM.flow, fail: SIM.fail, err: SIM.lastErr || {}, src: simSources(), sys: simSys(), pulls: SIM.pulls || {}, rites: { auras: (S.rites||{}).auras, wc: (S.rites||{}).wc, sk: (S.rites||{}).sk, dust: (S.rites||{}).dust, orbs: (S.rites||{}).orbs, wings: ((S.reinaFashion||{}).wingSkins||[]).length, skins: (S.companionSkins||[]).length, log: ((S.rites||{}).log||[]).length }, bag: S.bag, eur: SIM_EUR, items: SIM.items })); return; }
   const show = rows.filter(r => r.d <= 10 || r.d % 5 === 0 || r.d === days);
   console.log('day  lv   power       gold      prisms  pearls   wishes  crystals shards gems ess syn  guards tier');
   for (const r of show) console.log([r.d, r.lv, r.pw, r.gold, r.prisms, r.pearls, r.wishes, r.stone, r.shard, r.gem, r.ess, r.syn, r.guardians, r.tier].map((x, i) => String(x ?? '').padStart([4, 5, 10, 10, 8, 8, 8, 9, 7, 5, 4, 4, 7, 5][i])).join(' '));

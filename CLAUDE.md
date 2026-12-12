@@ -121,6 +121,13 @@ full-day bot): crystals in 900 a day (was 2,950), 18k left (was 80k); companion 
 pet gear, tier-up, enhance); Lv. 602, power ~990k (companion growth). Still piling, no sink at that stage: star shards ~140 a day,
 essence ~80 (Dark Gold+ crafting only), old Sky Gems ~70 (sockets + high crafts), pet treats ~65 (pets wait for rebirth stones).
 The bot still does not spend Back Accessory essences, Rank Advance sigils, Vigor Tonics, Wish Tickets, Enchant Scrolls. Placeholders.
+Bot profiles (2026-12-12, user: "run several bots, watch their development and the gaps"): `sim-economy.mjs <days> --light` (half day, 4 guardians,
+1 EXP Forest, no realms, only the Silver tab and 2 Must-Do chests), `--half`, full, `--pay=pay` (w1-w3 every Monday, ~EUR 18 a week) and `--pay=whale`
+(w1x4 w2x4 w3x2 w4 w5 p7, ~EUR 210 a week; payers also buy the Store materials and endless 500-ticket packs); `--json` prints rows, power by system
+(`simSources`: stats with a system's save field removed) and room levels (`simSys`); the bot now does Aegis breakthroughs. 90 days: light Lv. 723 / 1.5M,
+half 854 / 1.8M, full 1017 / 3.2M, pay 1080 / 4.2M (EUR 228), whale 1163 / 6.3M (EUR 2,682). Gaps found: companions hit Lv. 300 by day ~55 in every
+profile and are 30-55% of power; Hallowed Bow, Soulforge, Aegis, Spirit Dragon add ~0-1% each; Moon Pearls pile (full 650k, pay 2.5M, whale 18.8M); a light
+player gets 3-6 pulls a rite. Not simulated: Rank Advance, Talents, Titans, Mind, Starmask, Cloud War, Arena.
 Piles are fine (2026-12-12, sim 30 days: prisms 7.4k, pearls 223k, crystals 17.6k, star shards 4.7k, essence 2.5k, old Sky Gems 2k, pet
 treats 1.9k left; user: "let the prisms stay, everything stays and piles up"): no exchange shop, no cuts; leave these sources as they are.
 
