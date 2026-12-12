@@ -19519,3 +19519,23 @@ html body[data-playing=merge] #stage #main .game-action-dock button#dropEgg:disa
 html body[data-playing=merge] #stage #eggJourney{grid-template-columns:repeat(10,minmax(0,1fr))!important}
 html body[data-playing=merge] #stage .egg-journey .evolution-egg{min-width:0;display:flex;flex-direction:column;align-items:center}
 html body[data-playing=merge] #stage #eggJourney .generated-egg-preview{width:clamp(26px,5.2vmin,52px)!important}
+/* Gathering for everyone (2026-12-12): home icon glows while the pool / ball is open; Gathering Chest button. */
+#stage .city-hud .city-extra .gg-home .city-glyph img{filter:drop-shadow(0 2px 3px rgba(40,30,60,.25))}
+#stage .city-hud .city-extra .gg-home.live .city-glyph::before{content:"";position:absolute;inset:-8%;border-radius:50%;background:radial-gradient(circle,rgba(120,235,255,.75),rgba(120,235,255,0) 68%);animation:gg-home-glow 2.6s ease-in-out infinite;pointer-events:none;z-index:-1}
+#stage .city-hud .city-extra .gg-home .city-glyph{position:relative;isolation:isolate}
+@keyframes gg-home-glow{0%,100%{opacity:.45}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){#stage .city-hud .city-extra .gg-home.live .city-glyph::before{animation:none;opacity:.8}}
+#main .gg-act{display:flex;gap:8px;justify-content:center;align-items:stretch;flex-wrap:wrap}
+#main button.gg-chest{position:relative;overflow:hidden;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid #d9b25c;background:#fffaf0;color:#5a3a12;font:800 14px/1 Arial,sans-serif;text-shadow:none;box-shadow:none;display:inline-flex;align-items:center;gap:6px}
+#main button.gg-chest::before,#main button.gg-chest::after{display:none}
+#main button.gg-chest>i{position:absolute;left:0;bottom:0;height:4px;background:#e2b84f;border-radius:0 3px 3px 0}
+#main button.gg-chest span{position:relative}
+#main button.gg-chest.ready{background:linear-gradient(#fff3c4,#f5d980);border-color:#c9952e;color:#4a2c08}
+#main button.gg-chest.done{background:#eef8ee;border-color:#7fbf86;color:#2f6a36}
+#main button.gg-chest.done img{display:none}
+.gg-prize{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+/* Right column has four icons now (Fishing, Isle, Cloud War, Gathering): Daily / Gameplay / Bounty / Hunting start lower. */
+#stage .city-hud .city-extra{grid-auto-rows:5.6cqh!important}
+#stage .city-hud .city-jobs{top:44.5%}
+#stage .city-hud .city-extra{grid-auto-rows:6.3cqh!important}
+#stage .city-hud .city-jobs{top:46.5%}
