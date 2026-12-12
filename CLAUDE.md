@@ -3033,7 +3033,9 @@ Still to do:
   `fit-mask-*` and `leaflight-master` are no longer embedded.
 - Hairs 1, 2, 4-8 still use the fixed front/back rectangle; hair portraits are low-res (154x196).
 - Fresh save shows short auburn hair (hair 1), not silver hair as the handover describes.
-- `dist/` was NOT rebuilt or published; the live site is still v301.
+- Release (2026-12-12, plan step 5): the site https://helenhailaryipad-cloud.github.io/Hailary/ serves branch `gh-pages` = the tracked contents of
+  `wings-of-wonder/src` (`git archive HEAD:wings-of-wonder/src` into a gh-pages worktree, keep `.nojekyll`, commit "Update test build", push;
+  check `gh api repos/helenhailaryipad-cloud/Hailary/commits/<sha>/check-runs` for build / deploy success). `dist/` is not used.
 
 ## Material Dungeons (2026-11-28)
 User photos of the reference's Gameplay -> Material (one dungeon per upgrade system, Hard / Elite / Nightmare / Hell, three
