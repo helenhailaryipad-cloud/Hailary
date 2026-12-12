@@ -1457,6 +1457,9 @@ of the chosen tier as cards (Open / Cleared xN / Locked), then Enter with stamin
 shown); entry rules are unchanged (`launchBattle` checks level and stamina). Use `div`, not `header/nav/footer`, inside
 `#main`, and note `decorateArt()` prepends icons to icon-less buttons after every click.
 
+Guardians in level order (2026-12-12, user: "dungeons must go in order"): `DUNGEONS` is sorted by tier, then recommended level, after it is built
+(world.js); T1 read Lv. 1, 3, 5, 45, 30 (Pearlfin Empress keeps its old Lv. 45).
+
 EXP dungeon lobby light (2026-12-02, CSS "EXP dungeon lobby, light look"): ivory entries / XP card with the gold Enter button
 beside the numbers (portrait), light ally cards (portrait left, gold when invited). Boss Info in the dungeon lobby opens as
 the Hunting hall's light card (`inspectBoss(...);huntPopLight()`).

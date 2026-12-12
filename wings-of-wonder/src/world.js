@@ -43,6 +43,8 @@ DUNGEONS.splice(0,DUNGEONS.length,...WonderGear.encounters.map(({id,art,tier,slo
   name:original?base.name:trialTitles[slot]+' '+base.name,
   difficulty:original?base.difficulty:1+recommended/30+slot*.2};
 }));
+// Guardians of a tier in level order (2026-12-12, user: "dungeons must go in order": T1 showed Lv. 45 before Lv. 30).
+DUNGEONS.sort((a,b)=>a.tier-b.tier||a.recommended-b.recommended);
 function visibleDungeons(){
  const tier=WonderGear.bossTier(S);
  return [...DUNGEONS.filter(d=>d.tier===tier),...DUNGEONS.filter(d=>d.tier===tier+1).slice(0,2)];
