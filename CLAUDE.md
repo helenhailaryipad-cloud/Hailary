@@ -3928,6 +3928,11 @@ Home right column has a fourth icon (`gatherHomeIcon()`, after Cloud War; captio
 6.3cqh and Daily / Gameplay / Bounty / Hunting start at 48.5% (user: "a little lower"); the round tools (Auto / Mount / pets) at 72.3%. After `attendSecs` 5 minutes a Gathering Chest (`chest(lv)`: 800 + 5 x level gold,
 100 Moon Pearls, 2 Dew of Wisdom, a Coin Pouch) is opened by hand once a day (`#ggChest` in the room, also on the closed card that day;
 `claimChest`, optional `S.gather.chest` 0/1). Back goes home unless it was opened from the Guild banner. Placeholders.
+Swimsuits at Moonpool Springs (same day, user: "why are they dressed in the pool"): the AI guests are the eight Sky Arena fighters repainted
+in swim shorts / one-piece swimsuits (`gather-swim-fig-<n>`), a painted class its own swimsuit painting (`gather-swim-<male|mage|rogue|summ|pal>`),
+Reina her worn hair + the wardrobe layer `swim` (`fit-control-swim`, painted on base-v2: `fitting-control/painted/swim.png`, PAINTED in
+build-fitting-v2.py; registered apart from `fittingDresses`, so never sold; `fittedDressId('swim')`), no bow / wings / extras (`ggHeroPic(ven)`).
+Image-model edits; `build-gathering-art.py`. The Starlight Ball keeps the normal looks.
 
 ## Ally Help (2026-12-05, built by a helper agent)
 User: "points for helping others clear dungeons", then reference photos (team of three, 3-star Victory with "Obtain ..." and Items

@@ -161,9 +161,16 @@ function ggChestOpen() {
     body: `<div class="bag-gains">${typeof mustGains === 'function' ? mustGains(g) : ''}</div>`, buttons: [['Collect', 'gold', '']] });
   const b = document.getElementById?.('ggChest'); if (b) b.outerHTML = ggChestHtml(now);
 }
-function ggHeroPic() { try { return reinaWorldLookPath(); } catch { return artPath('title-archer'); } }
+// Moonpool Springs: everyone in swimsuits (2026-12-12). Reina = her hair + the `swim` wardrobe layer (no bow, wings, extras);
+// a painted class = its own swimsuit painting; AI guests = the Sky Arena fighters repainted (gather-swim-fig-<n>).
+function ggHeroPic(ven) {
+  try {
+    if (ven && ven.id === 'pool') return typeof heroSaber === 'function' && heroSaber() ? artPath('gather-swim-' + heroArt('look').split('-')[0]) : registeredLookPath('swim', registeredLook().hair, 0, '', '');
+    return reinaWorldLookPath();
+  } catch { return artPath('title-archer'); }
+}
 function ggFigure(id, k, ven, hero) {
-  const at = hero ? GG_HERO : GG_SPOTS[k % GG_SPOTS.length], src = hero ? ggHeroPic() : artPath(ggFig(id));
+  const at = hero ? GG_HERO : GG_SPOTS[k % GG_SPOTS.length], src = hero ? ggHeroPic(ven) : artPath(ven.id === 'pool' ? ggFig(id).replace('arena-fig-', 'gather-swim-fig-') : ggFig(id));
   return `<div class="gg-fig ${hero ? 'me' : ''} gg-${ven.pose}" data-ga="${id}" style="left:${at[0]}%;bottom:${at[1]}%;--d:${(Gathering.hash(id) % 9) / 3}s;--z:${hero ? 30 : 20 - Math.round(at[1] / 3)}">
     <div class="gg-body"><img src="${src}" alt="" draggable="false"></div>${ven.pose === 'bathe' ? '<i class="gg-water"></i>' : ''}<b class="gg-tag">${ggName(id)}</b></div>`;
 }

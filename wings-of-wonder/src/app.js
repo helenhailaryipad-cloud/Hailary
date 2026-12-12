@@ -795,6 +795,7 @@ function ensureWardrobeCatalog(){
  // parts it hides. Neck, wrists, hands and legs need no clip paths.
  for(const [id] of fittingDresses)
   WonderWardrobe.register({id:'dress:'+id,kind:'dress',frame:[500,800],bodyErase:'fit-control-'+id+'-erase',layers:[{slot:'garmentFront',asset:'fit-control-'+id}]});
+ WonderWardrobe.register({id:'dress:swim',kind:'dress',frame:[500,800],bodyErase:'fit-control-swim-erase',layers:[{slot:'garmentFront',asset:'fit-control-swim'}]});
  // Hair tails render behind the same body; cap and face-framing strands render last.
  const hairFront='M0 0 H500 V154 H285 V195 H262 V154 H220 V204 H194 V154 H0 Z';
  for(const [id] of fittingHairs){
@@ -947,6 +948,7 @@ function styleImage(url){
 // Every standing Reina uses the same complete body, including its head.
 function fittedDressId(id){
   if(id==='moonblossom')return 'frostlace';
+  if(id==='swim')return 'swim';   // Moonpool Springs swimsuit (gathering.js), never in the shop
   return fittingDresses.some(([key])=>key===id)?id:'grove';
 }
 function fittedHairId(id){return fittingHairs.some(([key])=>key===id)?id:1;}
@@ -1010,7 +1012,7 @@ document.addEventListener('load',async event=>{
    return;
   }
   const match=src.match(/#registered-([a-z]+)-(\d+)-(\d+)(?:~([a-z0-9-]+))?(?:!([a-z.]+))?$/);
-  if(!match||!fittingDresses.some(([id])=>id===match[1]))return;
+  if(!match||!(match[1]==='swim'||fittingDresses.some(([id])=>id===match[1])))return;
   if(!styleRenderCache.has(src))styleRenderCache.set(src,renderRegisteredLook(match[1],+match[2],+match[3],match[4]||'',match[5]||''));
   try{const result=await styleRenderCache.get(src);readyRegisteredLooks.set(registeredLookKey(match[1],+match[2],+match[3],match[4]||'',match[5]||''),result);if(img.src===src)img.src=result;}
   catch{styleRenderCache.delete(src);img.alt='Could not load Reina. Please reopen Fashion.';}

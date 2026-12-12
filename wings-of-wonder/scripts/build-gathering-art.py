@@ -46,3 +46,20 @@ sq = sq.resize((384, 384), Image.LANCZOS)
 out = OUT / 'gather-icon.webp'
 sq.save(out, 'WEBP', quality=95, method=6)
 print(out.name, sq.size, out.stat().st_size)
+# Moonpool Springs in swimsuits (2026-12-12, user: "why are they dressed in the pool"): image-model edits of the eight Sky Arena
+# fighters (art-source/arena/fig-<n>) and of each painted class's free look -> art-source/gathering/swim/<name>.webp ->
+# gather-swim-<name>: trimmed to the figure, feet on the bottom edge, at most 1100 px tall, q92 (as build-arena-art.py).
+# Reina's swimsuit is a wardrobe layer (fitting-control/painted/swim.png -> fit-control-swim by build-fitting-v2.py swim).
+import sys
+for f in sorted((SRC / 'gathering' / 'swim').glob('*.webp')):
+    im = Image.open(f).convert('RGBA')
+    a = im.getchannel('A').point(lambda v: 0 if v < 12 else v); im.putalpha(a)
+    im = im.crop(a.getbbox())
+    if im.height > 1100: im = im.resize((round(im.width * 1100 / im.height), 1100), Image.LANCZOS)
+    px = im.load()
+    for y in range(im.height):
+        for x in range(im.width):
+            if px[x, y][3] == 0: px[x, y] = (0, 0, 0, 0)
+    out = OUT / ('gather-swim-' + f.stem + '.webp')
+    im.save(out, 'WEBP', quality=92, method=6)
+    print(out.name, im.size)
