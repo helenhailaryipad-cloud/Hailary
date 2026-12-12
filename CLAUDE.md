@@ -2412,6 +2412,8 @@ swept; the amount depends on the sweep level"): above the picture tabs `skinDunB
 Material Dungeon at its best 3-star difficulty, attempts today and "+N a sweep" (material x2, rises with the difficulty), and Sweep ×n (`skinDunSweep`:
 every attempt left, then "Raid Completed") / Challenge (`skinDunGo` opens that dungeon in Gameplay -> Material) / + Attempts (`matBuyPop`) / 🔒 Lv. N.
 CSS "Daily dungeon line in the upgrade rooms" (`.sd2-*`, one line under 760 px tall).
+Auto Sweep list like the reference (same day): rows not swept yet name the highest difficulty open ("Mount Dungeon (Hell)"); order after the
+Rush dungeon = Mount, Wings, Elf, Aegis, Cloak, Soulforge, Radiance, Aura, Dragon, Hallowed, then the rest (`ORD` in `mustSweep`).
 
 ## Apparel tiers and Apparel Records (2026-12-03)
 User photos of the reference's Fashion page (item stats with ▲ next tier, Tier-up) and its Apparel Records (rows T1-T51
