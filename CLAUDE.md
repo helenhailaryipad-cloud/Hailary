@@ -1155,6 +1155,7 @@ that said "GodGacha" (a reference name) is now "Star Rites".
   top tier. Tiers are shown as stars ("2★"). The prize card (`riteInfo(kind, riteId)`, also from each wing in the Collection)
   reads like the reference's Morphing card (user photos 2026-12-04 of "2-star Blazing Feathers": activation +97 M CP, a
   star needs 2 copies and adds only +20%): "N-star <name>", a star row, CP now, stats now with "▲ next star".
+- No new prize per cycle (2026-12-12, user: "not always new prizes, or gacha players get far ahead; duplicates give little power, that is the brake"): rites keep their prizes; duplicates stay duplicates.
 - NO "new first" (2026-12-04): built and reverted the same day. User: "that is exactly how it should be: if we hand out
   everything new, people stop playing the gacha". Each rite's wings / aura come only from that rite; repeats stay repeats.
 - Dragon Hoard has NO wings (2026-12-04, user photos of the reference's dragon gacha: "wings do not drop in this gacha"):
