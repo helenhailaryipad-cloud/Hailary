@@ -1696,17 +1696,36 @@ function fashionOpen(cat){go('fashion');if(!(typeof heroPainted==='function'&&he
 // Appearance opens the real Fashion room on its Wings / Bow tab (the old in-room wardrobe was a dark v301 layout).
 function skinToFashion(cat){skinMode='Upgrade';fashionOpen(cat)}
 function openSkinAppearance(){skinToFashion(skinTab===0?'Wings':'Weapons')}
+// Skin room = one clear overview of the seven spirit-gear rooms (2026-12-12, user: "every icon, unclear what it means"):
+// each tab shows the room's own picture and name; the card says in plain words what it is, what it raises, its level,
+// the stats it gives now, where its materials drop, and opens the room.
+const SKIN_ROOMS=[
+ {name:'Wings',room:'Wings room',R:()=>WingRoom,key:'WingRoom',unl:'wings',open:"wingRoomOpen('up','citySkin')",art:()=>typeof wgWorn==='function'?wgWorn():'fashion-wing-37',what:'Wings on your back',text:'One level for all your wings. Feed Wing Plumes and feathers, collect rare wings for stars.',raise:'HP · DEF · Dodge · Crit RES',from:'Skyplume Spire, guardians'},
+ {name:'Soulforge',room:'Soulforge room',R:()=>SoulRoom,key:'SoulRoom',unl:'soul',open:"soulRoomOpen('up','citySkin')",art:()=>'soulforge-'+SoulRoom.look(S),what:'A floating relic at your side',text:'Raise its level with Soulforge Essence and lost souls; rare relics add stars.',raise:'ATK · ARP · Accuracy · Dodge',from:'Soulforge Hall, Star Rites'},
+ {name:'Hallowed Bow',room:'Hallowed Bow room',R:()=>HolyRoom,key:'HolyRoom',unl:'holy',open:"holyRoomOpen('up','citySkin')",art:()=>'holyweapon-'+HolyRoom.look(S),what:'Your holy weapon',text:'A second, sacred bow that grows with Hallowed Essence and emblems.',raise:'ATK · ARP · Accuracy · Crit Rate',from:'Hallowed Grove, Star Rites'},
+ {name:'Pet Aura',room:'Pet Aura room',R:()=>AuraRoom,key:'AuraRoom',unl:'aura',open:"auraRoomOpen('up','citySkin')",art:()=>'petaura-'+AuraRoom.look(S),what:'A glowing circle under your pets',text:'Aura Essence and ring spirits raise it; the chosen aura shines under your three pets.',raise:'ATK · HP · Accuracy · Crit Rate',from:'Aura Sanctum, Star Rites'},
+ {name:'Radiance',room:'Radiance room',R:()=>RadRoom,key:'RadRoom',unl:'rad',open:"radRoomOpen('up','citySkin')",art:()=>'radiance-'+RadRoom.look(S),what:'A light under your feet',text:'Luminous Essence and star inscriptions raise it; the chosen radiance shines under you.',raise:'HP · DEF · Dodge · Crit RES',from:'Radiant Spire, Star Rites'},
+ {name:'Aegis',room:'Aegis room',R:()=>AegisRoom,key:'AegisRoom',unl:'aegis',open:"aegisRoomOpen('up','citySkin')",art:()=>'aegis-'+AegisRoom.look(S),what:'Your shield',text:'Shield HP takes the hits first in every fight. Aegis Essence and elixirs raise it.',raise:'Shield HP · ATK · HP · ARP · DEF',from:'Aegis Bastion, daily Ranking Rush'},
+ {name:'Spirit Dragon',room:'Spirit Dragon room',R:()=>DragonRoom,key:'DragonRoom',unl:'dragon',open:"dragonRoomOpen('up','citySkin')",art:()=>'sdragon-'+DragonRoom.look(S),what:'A spirit dragon beside you',text:'Dragon Ascension Stones and crystals raise its tiers; rare dragons add stars.',raise:'ATK · HP · ARP · DEF · Element DEF',from:"Dragon's Lair, Dragon Hoard"}
+];
+function skinTry(f,d){try{return f()}catch(e){return d}}
 function citySkin(){
  if(skinMode==='Appearance')return reinaAtelier();
- const page=skinPages[skinTab],st=stats(),morph=skinMode==='Morphing';
- const labels={health:'HP',attack:'ATK',defense:'DEF',accuracy:'Accuracy',dodge:'Dodge',crit:'Crit',critResistance:'RSL',shieldHealth:'Shield HP',penetration:'ARP',elementalDefense:'Elem. DEF'};
- const statsList=page.stats.map(key=>'<div><b>'+labels[key]+'</b><span>'+fmtCompanion(st[key])+(['accuracy','dodge','crit','critResistance','penetration'].includes(key)?'%':'')+'</span></div>').join('');
- const nav=skinPages.map((p,i)=>'<button aria-pressed="'+(i===skinTab)+'" onclick="switchSkin('+i+',\'Upgrade\',0)">'+artImage(p.icon,'')+p.name+'</button>').join('');
- const variants=[0,1,2].map(i=>'<button aria-pressed="'+(skinVariant===i)+'" onclick="switchSkin('+skinTab+',\'Morphing\','+i+')">'+artImage(page.art.length>1?page.art[i]:page.icon,'','form-'+(page.art.length>1?0:i))+'<small>'+(['Classic','Moonlight','Sunfire'][i])+'</small></button>').join('');
- const scroll=$('.skin-scroll')?.scrollLeft||0;
- $('#main').innerHTML='<section class="spirit-room companion-room skin-room"><div class="satchel-top"><strong>'+page.name+'</strong>'+[['gold',S.gold],['wishes',S.tickets],['crystals',S.scales]].map(([i,n])=>'<span>'+uiIcon(i)+fmt(n)+'</span>').join('')+'</div><header><h2>'+page.title+'</h2><b class="spirit-value" title="Hero combat power">⚔ '+fmt(st.power)+'</b></header><div class="companion-show"><label><input type="checkbox" '+(skinHidden?'checked':'')+' onchange="skinHidden=this.checked;citySkin()"> Hide</label><div class="companion-object skin-object skin-art-'+skinTab+' form-'+(page.art.length===1?skinVariant:0)+'">'+(skinHidden?'':skinArtwork(page,skinVariant))+'</div></div>'+(morph?'<div class="companion-forms">'+variants+'</div>':'')+'<section class="companion-stats"><div><small>Hero attributes</small>'+statsList+'</div><div><small>'+(morph?'Appearance preview':'Raise these stats in')+'</small><strong>'+(morph?['Classic','Moonlight','Sunfire'][skinVariant]:page.grow[0])+'</strong>'+(morph?'':'<button class="spirit-gold skin-go" onclick="'+page.grow[1]+'">'+denPlain+'Go</button>')+'</div></section><div class="companion-modes">'+['Upgrade','Morphing'].map(m=>'<button aria-pressed="'+(m===skinMode)+'" onclick="switchSkin('+skinTab+',\''+m+'\',0)">'+m+'</button>').join('')+([0,2].includes(skinTab)?'<button onclick="openSkinAppearance()">Appearance</button>':'')+'</div><div class="spirit-nav skin-nav"><button data-back aria-label="Back to city" onclick="go(\'home\')">‹</button><div class="skin-scroll">'+nav+'</div></div></section>';
- const rail=$('.skin-scroll');
- if(rail){rail.scrollLeft=scroll;rail.querySelector?.('[aria-pressed=true]')?.scrollIntoView?.({block:'nearest',inline:'nearest'})}
+ skinTab=Math.max(0,Math.min(SKIN_ROOMS.length-1,skinTab|0));
+ const p=SKIN_ROOMS[skinTab],R=skinTry(p.R,null);
+ const open=typeof Unlocks==='undefined'||Unlocks.open(S,p.unl),u=typeof Unlocks!=='undefined'?Unlocks.get(p.unl):null;
+ const lv=R?skinTry(()=>R.level(S),0):0,lvTxt=!lv?'Not started':p.key==='AegisRoom'&&typeof agTS==='function'?agTS(lv):'Lv. '+lv;
+ const bonus=R?skinTry(()=>R.bonus(S),{}):{},keys=Object.keys(bonus).filter(k=>bonus[k]&&typeof WG_STAT!=='undefined'&&WG_STAT[k]);
+ const cp=keys.length&&typeof wgCP==='function'?wgCP(bonus):0;
+ const rows=keys.slice(0,6).map(k=>'<li><span>'+WG_STAT[k]+'</span><b>+'+wgVal(k,bonus[k])+'</b></li>').join('');
+ const statsHtml=open&&rows?'<ul class="sk2-stats">'+rows+'</ul>':'<p class="sk2-raise"><small>Raises</small>'+p.raise+'</p>';
+ const tabs=SKIN_ROOMS.map((q,i)=>{const r=skinTry(q.R,null),ok=typeof Unlocks==='undefined'||Unlocks.open(S,q.unl),due=ok&&r&&skinTry(()=>r.due(S),false);return '<button class="sk2-tab'+(i===skinTab?' on':'')+(ok?'':' locked')+'" aria-pressed="'+(i===skinTab)+'" onclick="switchSkin('+i+',\'Upgrade\',0)">'+denPlain+'<img src="'+artPath(skinTry(q.art,'hud-skin'))+'" alt="">'+'<span>'+q.name+'</span>'+(due?'<i class="sk2-dot"></i>':'')+(ok?'':'<i class="sk2-lock">🔒</i>')+'</button>'}).join('');
+ $('#main').innerHTML='<section class="sk2-room"><div class="sk2-top"><button data-back aria-label="Back to city" onclick="go(\'home\')">‹</button><b class="sk2-ribbon">Spirit Gear</b><span class="sk2-power">⚔ '+fmt(stats().power)+'</span></div>'
+  +'<div class="sk2-stage"><img src="'+artPath(skinTry(p.art,'hud-skin'))+'" alt="'+p.name+'"></div>'
+  +'<div class="sk2-card"><div class="sk2-head"><h2>'+p.name+'</h2><em>'+(open?lvTxt:'🔒 '+(u?Unlocks.need(u):''))+'</em></div><p class="sk2-what">'+p.what+'</p><p class="sk2-text">'+p.text+'</p>'+statsHtml
+  +'<div class="sk2-foot"><small>'+(cp?'Power from it: ⚔ '+fmt(cp)+' · ':'')+'Materials: '+p.from+'</small><button class="sk2-go" onclick="'+p.open+'">'+denPlain+(open?'Open '+p.room:(u?'Opens at '+Unlocks.need(u):'Locked'))+'</button></div></div>'
+  +'<div class="sk2-tabs">'+tabs+'</div></section>';
+ const t=$('.sk2-tabs');t?.querySelector?.('.on')?.scrollIntoView?.({block:'nearest',inline:'nearest'});
 }
 
 const smithPages={
