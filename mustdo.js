@@ -313,10 +313,11 @@ function mustChestPop(k) { const t = MustDo.track[k]; popup(`<div class="md-pop"
 function mustSweep(back, wallet) {
   const lv = level(), o = MatDun.state(S).opt || {}, plan = MatDun.plan(S, lv, Date.now(), { buy: !!o.buy, double: !!o.dbl });
   const rushTh = typeof RankRush !== 'undefined' ? RankRush.theme() : null, rushMat = rushTh && rushTh.item, tix = WonderGear.bagCount(S, 'superTicket'), sup = MatDun.superPlan(S, lv);
-  const rows = MatDun.list.slice().sort((a, b) => (b.mat === rushMat) - (a.mat === rushMat)).map(d => {
+  const ORD = ['mount', 'wing', 'elf', 'aegis', 'cloak', 'soul', 'rad', 'aura', 'dragon', 'holy'], ord = d => { const i = ORD.indexOf(d.id); return i < 0 ? 99 : i; };
+  const rows = MatDun.list.slice().sort((a, b) => (b.mat === rushMat) - (a.mat === rushMat) || ord(a) - ord(b)).map(d => {
     const best = MatDun.best(S, d.id, lv), left = MatDun.left(S, d.id), v = MatDun.state(S), p = plan.rows.find(r => r.id === d.id), l = MatDun.lootOf(d.id, Math.max(0, best));
     const locked = lv < d.open[0], rush = rushMat === d.mat;
-    return `<div class="mu-sw ${p ? 'ok' : ''} ${rush ? 'rush' : ''}"><div class="mu-swh"><b>${esc(d.name)}${best >= 0 ? ' (' + MatDun.diffs[best] + ')' : ''}</b>${rush ? `<em class="mu-rushtag" onclick="rankRushOpen('rank','mustdo')">Rush today</em>` : ''}<span class="mu-swa">Challenge Attempts: <i class="${left > 0 ? '' : 'no'}">${Math.max(0, left)}/${MatDun.free}</i>${locked ? '' : `<button onclick="matBuyPop('${d.id}')">${denPlain}+</button>`}</span></div>
+    return `<div class="mu-sw ${p ? 'ok' : ''} ${rush ? 'rush' : ''}"><div class="mu-swh"><b>${esc(d.name)}${best >= 0 ? ' (' + MatDun.diffs[best] + ')' : locked ? '' : ' (' + MatDun.diffs[d.open.filter(x => lv >= x).length - 1] + ')'}</b>${rush ? `<em class="mu-rushtag" onclick="rankRushOpen('rank','mustdo')">Rush today</em>` : ''}<span class="mu-swa">Challenge Attempts: <i class="${left > 0 ? '' : 'no'}">${Math.max(0, left)}/${MatDun.free}</i>${locked ? '' : `<button onclick="matBuyPop('${d.id}')">${denPlain}+</button>`}</span></div>
       <div class="mu-swb"><span class="mu-drops">${MatDun.drops(d.id, Math.max(0, best)).map(([id, n, c]) => `<button class="mu-dr" onclick="bagOpen('i:${id}')">${denPlain}${bagIcon(id)}${n ? `<b>${fmt(n)}</b>` : `<small>${Math.round(c * 100)}%</small>`}</button>`).join('')}</span>
       ${p ? `<span class="mu-ready">Ready<b>×${p.runs}</b>${p.doubles ? `<small>${p.doubles} × Double Raid</small>` : ''}</span>` : `<span class="mu-not">${locked ? 'Unlocks at Lv. ' + d.open[0] : best < 0 ? 'Sweep not available' : 'No attempts left'}</span>`}</div></div>`;
   }).join('');
