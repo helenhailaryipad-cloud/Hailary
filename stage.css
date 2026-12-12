@@ -19552,4 +19552,4 @@ html body #stage .gld-boss-art::after{content:"";position:absolute;z-index:1;lef
 
 /* Home dais (2026-12-12, user circled her feet in Whisperwood Grove: "she stands as if in the air"): every World Map place but
    the Sky Garden (its painting has the stone circle) puts a painted marble dais under the hero and the pets. */
-#stage .city-hud .home-dais{position:absolute;left:47%;width:min(66%,46cqh);top:63.6%;transform:translate(-50%,-42%);z-index:1;pointer-events:none;filter:drop-shadow(0 8px 10px #2a3a2a55)}
+#stage .city-hud .home-dais{position:absolute;left:47%;width:min(58%,40cqh);top:63.6%;transform:translate(-50%,-46%);z-index:1;pointer-events:none;filter:drop-shadow(0 8px 10px #2a3a2a55)}
