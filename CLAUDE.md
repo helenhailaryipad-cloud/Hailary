@@ -2404,6 +2404,9 @@ Spirit Gear overview (2026-12-12, user circled the seven bottom tabs: "each icon
 Dragon; `SKIN_ROOMS`), red dot = the room's `due`, padlock when not open on the Level road; the card says what it is, what it raises, its level,
 the stats it gives now (`R.bonus`), where materials drop, and a gold "Open <room>" button. The fake Morphing variants, Hide and Appearance are gone.
 CSS "Skin room, clear tabs" at the end of `stage.css`. Notes above about the old Skin pages are outdated.
+Then (same day, user: "each of them is upgraded with materials, I sent you everything in photos"): the dock's Skin button opens the upgrade
+room itself (`go('citySkin')` -> `skinOpen()`: the last room used `skinLast`, else the first open one), and every room's bottom switch
+(`sfSwitch` -> `skinTabs(here)`) is the row of seven picture tabs (CSS "Spirit gear rooms"). The overview `citySkin()` is no longer reached from the dock.
 
 ## Apparel tiers and Apparel Records (2026-12-03)
 User photos of the reference's Fashion page (item stats with ▲ next tier, Tier-up) and its Apparel Records (rows T1-T51
