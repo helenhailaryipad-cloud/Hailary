@@ -770,6 +770,8 @@ the mode strip at the bottom of every boss hall.
 - Art (image model): `art-source/realms/` -> `realm-<id>` banners 1536 x 1024 and `realm-hub` by
   `scripts/build-realm-art.py`; chat preview packs `realm-*` into pack-realms. Not built: Home Chest (VIP-bound in the
   reference), cross-server tab, shared rewards. Placeholders throughout.
+- Entries / Merge row fixed (2026-12-12, user photo: "the buttons slid"): the empty stock svg inside the round + / - buttons pushed the sign
+  off centre and the flex gap split "2 /2"; svg hidden, count wrapped in `i.rl-cnt` (an `em` there is hidden by a global rule). CSS at the end of `stage.css`.
 - Hunting hall (`cityHunting`: World Boss / Personal Boss / Eternal Abyss / X-server), light look 2026-12-02 (CSS "Hunting hall,
   light look"): hall painting kept, ivory plates and cards on it, white floor tabs / boss cards, light pills and bar; Boss Stats
   opens as a light card (`huntPopLight()` adds `#modal.hunt-pop`, cleared by `modal()`).

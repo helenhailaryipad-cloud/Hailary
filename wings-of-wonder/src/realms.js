@@ -256,7 +256,7 @@ function showRealm(id) {
     <div class="rl-floors">${floors}</div>
     <div class="rl-cards">${cards}</div>
     <div class="rl-line"><span>${R.personal ? '⚔&#xFE0E; Personal boss · one fight a run' : `${uiIcon('party')} Adventurers here: <b>${Realms.crowd(id, now)}</b> <small>AI</small>`}</span>
-     <span>◆ Entries: <b class="${left ? '' : 'none'}">${left}</b>/${tot}<button class="rl-plus" onclick="realmNotice('${id}')" aria-label="More entries">${denPlain}+</button>${R.paid && (v.bought[id] || 0) < Realms.paidMax ? `<small class="rl-price"><img src="${artPath('ui-pearl')}" alt="">${fmt(Realms.price(S, id))}</small>` : ''}</span>
+     <span>◆ Entries: <i class="rl-cnt"><b class="${left ? '' : 'none'}">${left}</b>/${tot}</i><button class="rl-plus" onclick="realmNotice('${id}')" aria-label="More entries">${denPlain}+</button>${R.paid && (v.bought[id] || 0) < Realms.paidMax ? `<small class="rl-price"><img src="${artPath('ui-pearl')}" alt="">${fmt(Realms.price(S, id))}</small>` : ''}</span>
      <span class="rl-merge">Merge<button onclick="realmMergeStep(-1)" ${realmMerge > 1 ? '' : 'disabled'}>${denPlain}−</button><b>${realmMerge}</b><button onclick="realmMergeStep(1)" ${realmMerge < left ? '' : 'disabled'}>${denPlain}+</button></span></div>
     <div class="rl-act"><span></span>${goBtn}<button class="rl-sweep" ${best ? '' : 'disabled'} onclick="realmSweep('${id}')">${denPlain}<i>${uiIcon('attack')}</i><span>Sweep${best ? ' ' + rlF(id, best) : ''}</span></button><button class="rl-help" onclick="realmRules()" aria-label="Rules">${denPlain}?</button></div>
    </div>

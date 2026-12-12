@@ -19502,3 +19502,9 @@ body[data-screen=powerHall] #main{padding:0!important;height:100dvh;overflow:hid
 #main .ph-card .ul-chip{position:absolute!important;top:6px!important;left:6px!important;right:auto!important;transform:none!important}
 body[data-screen=powerHall] .ph-back{position:static!important;flex:none}
 .ph-room{position:fixed;inset:0;margin:0 auto;width:min(100%,86dvh);z-index:5}
+
+/* Resource Realms entries / merge row (2026-12-12, user: "the buttons slid"): the empty stock icon inside the round + / - buttons
+   pushed the sign off centre, and the flex gap split "2 /2". */
+#stage #main .rl-line button>svg{display:none!important}
+#stage #main .rl-line button{flex:0 0 26px;width:26px;height:26px;line-height:26px;text-align:center}
+#stage .rl-line i.rl-cnt{display:inline!important;font-style:normal;white-space:nowrap;letter-spacing:0;color:#3a4a6a}
