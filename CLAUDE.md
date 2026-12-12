@@ -3932,7 +3932,7 @@ Swimsuits at Moonpool Springs (same day, user: "why are they dressed in the pool
 in swim shorts / one-piece swimsuits (`gather-swim-fig-<n>`), a painted class its own swimsuit painting (`gather-swim-<male|mage|rogue|summ|pal>`),
 Reina her worn hair + the wardrobe layer `swim` (`fit-control-swim`, painted on base-v2: `fitting-control/painted/swim.png`, PAINTED in
 build-fitting-v2.py; registered apart from `fittingDresses`, so never sold; `fittedDressId('swim')`), no bow / wings / extras (`ggHeroPic(ven)`).
-Image-model edits; `build-gathering-art.py`. The Starlight Ball keeps the normal looks.
+Image-model edits; `build-gathering-art.py`. The Starlight Ball keeps the normal looks. Repainted the same day (user: "draw beautiful ones"): women an ornate one-piece with gold / silver filigree, gems or pearls, a sheer chiffon sarong and anklets; men embroidered swim shorts, an open silk beach shirt and a pendant (colours of each character's outfit).
 
 ## Ally Help (2026-12-05, built by a helper agent)
 User: "points for helping others clear dungeons", then reference photos (team of three, 3-star Victory with "Obtain ..." and Items
