@@ -870,6 +870,12 @@ below `TOPUP_UI`), screen `topup`, opened by the home "Top-up" promo icon.
   shopkeeper girl) -> `ui-pearl`, `topup-pile-1..7`, `topup-cache-*`, `topup-banner` by `scripts/build-topup-art.py`;
   the chat preview packs `topup-*` into pack-realms. All numbers are placeholders.
 
+Dragon Merge has TEN eggs (2026-12-12, user: "8 eggs is too easy for Emilio, he finishes in about 7 minutes; harder, or levels up to 9-10"):
+Starfire egg (8) and Rainbow crystal (9) sit between Dragon heart and the hatching Celestial dragon, which is egg 10 and the finale
+(`EGGS` in app.js, radii 20 ... 106 so all ten fit; merge / finale read `EGGS.length`). Each tier needs twice the merges, so a full run
+is about four times longer. Art: image model (old sheet as style reference, `art-source/merge/eggs-new.png`), atlas `merge-eggs` 4 x 3 of
+512 by `scripts/build-merge-eggs.py` (old sheet kept as `art-source/merge/eggs-v1.webp`); the egg journey row has ten columns.
+
 Dragon Merge Drop egg (2026-12-12, user photo): the painted `ui-btn-gold` plate stretched over the wide button showed a cut gold sweep; it is
 the CSS pale gold pill of the main buttons now (CSS "Dragon Merge Drop egg" at the end of `stage.css`).
 

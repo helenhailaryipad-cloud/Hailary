@@ -2956,7 +2956,7 @@ nav button {  min-height: 74px;}
 .party-face {  display: inline-block;  width: 35px;  height: 45px;  vertical-align: middle;  object-fit: cover;  object-position: top;  margin-right: 8px;}
 .exp-ally .bot-dot {  width: 100%;  height: 160px;  overflow: hidden;}
 .exp-ally .bot-dot img {  object-fit: contain;}
-.generated-egg-preview {  display: inline-block;  width: 85px;  height: 85px;  background: url(assets/generated/merge-eggs.webp);  background-size: 400% 200%;  background-position: calc(var(--egg-col)*100%/3) calc(var(--egg-row)*100%);  border: 0;  border-radius: 0;  box-shadow: none;}
+.generated-egg-preview {  display: inline-block;  width: 85px;  height: 85px;  background: url(assets/generated/merge-eggs.webp);  background-size: 400% 300%;  background-position: calc(var(--egg-col)*100%/3) calc(var(--egg-row)*100%/2);  border: 0;  border-radius: 0;  box-shadow: none;}
 .dragon-sprite .generated-image {  width: 100%;  height: 100%;  object-fit: contain;}
 .companion .generated-image {  width: 100%;  height: 100%;  object-fit: contain;}
 .raised-wing-pair {  width: 100%;}
@@ -5274,7 +5274,7 @@ body[data-screen=home] #stage .hero-visual > .avatar { top:var(--menu-header); h
 body[data-screen=home] #stage .hero-visual .avatar-wings { --render-wing-width:min(var(--wing-width),var(--wing-height-limit),88cqw,calc((var(--wing-root-y,30cqh) - 6px) / .65)); }
 #stage #nav .section-tabs { display:flex; align-items:stretch; gap:4px; padding-inline:3px; box-sizing:border-box; }
 #stage #nav .section-tabs button { flex:1 1 0; display:grid; place-items:center; margin:0; padding-inline:2px; }
-body[data-playing] #stage #eggJourney { display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); align-items:center; gap:2px; }
+body[data-playing] #stage #eggJourney { display:grid; grid-template-columns:repeat(10,minmax(0,1fr)); align-items:center; gap:2px; }
 #stage #eggJourney .evolution-egg { display:grid; justify-items:center; opacity:.72; }
 #stage #eggJourney .discovered { opacity:1; }
 body[data-playing] #stage :is(#eggJourney,#nextEgg) .generated-egg-preview { width:clamp(32px,6vmin,62px); height:auto; aspect-ratio:1; max-width:100%; max-height:none; }
@@ -19514,3 +19514,8 @@ body[data-screen=powerHall] .ph-back{position:static!important;flex:none}
 html body[data-playing=merge] #stage #main .game-action-dock button#dropEgg{background:linear-gradient(168deg,#fbf0a8 0%,#f8e07a 22%,#f7d870 48%,#f7e382 72%,#faf090 100%)!important;border:2px solid #d4ad5c!important;border-radius:999px!important;box-shadow:inset 0 0 0 1.5px #fff7d2,inset 0 -2px 5px #e9c45a66,0 2px 4px #7a5a2030!important;color:#5a2a06!important;text-shadow:none!important;filter:none!important}
 html body[data-playing=merge] #stage #main .game-action-dock button#dropEgg::before,html body[data-playing=merge] #stage #main .game-action-dock button#dropEgg::after{display:none!important}
 html body[data-playing=merge] #stage #main .game-action-dock button#dropEgg:disabled{background:#f1ece2!important;border-color:#e0d6c0!important;box-shadow:none!important;color:#a08e70!important}
+
+/* Dragon Merge, ten eggs (2026-12-12): the egg journey stays one row of ten. */
+html body[data-playing=merge] #stage #eggJourney{grid-template-columns:repeat(10,minmax(0,1fr))!important}
+html body[data-playing=merge] #stage .egg-journey .evolution-egg{min-width:0;display:flex;flex-direction:column;align-items:center}
+html body[data-playing=merge] #stage #eggJourney .generated-egg-preview{width:clamp(26px,5.2vmin,52px)!important}

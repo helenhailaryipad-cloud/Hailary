@@ -21,7 +21,7 @@ function drawArtSprite(c,id,x,floor,width,height){const image=artBitmap(id);if(!
 function drawArtScene(c,id,w=720,h=520,alpha=1){const image=artBitmap(id);if(!image?.complete||!image.naturalWidth)return false;c.save();c.globalAlpha=alpha;const scale=Math.max(w/image.naturalWidth,h/image.naturalHeight),sw=w/scale,sh=h/scale;c.drawImage(image,(image.naturalWidth-sw)/2,(image.naturalHeight-sh)/2,sw,sh,0,0,w,h);c.restore();return true;}
 function drawAtlasIcon(c,name,x,y,size){const group=name in UTILITY_ICONS?'utility-icons':name in STAT_ICONS?'stat-icons':'ui-icons',n=group==='utility-icons'?UTILITY_ICONS[name]:group==='stat-icons'?STAT_ICONS[name]:ART_ICON_INDEX[name]??5,image=artBitmap(group);if(!image?.complete||!image.naturalWidth)return false;const w=image.naturalWidth/4,h=image.naturalHeight/4;c.drawImage(image,(n%4)*w,Math.floor(n/4)*h,w,h,x-size/2,y-size/2,size,size);return true;}
 
-function generatedEgg(c,x,y,r,k){const image=artBitmap('merge-eggs');if(!image?.complete||!image.naturalWidth)return false;const w=image.naturalWidth/4,h=image.naturalHeight/2,rect=globalThis.WonderArtMeta?.['merge-eggs']?.frames?.[k]||[(k%4)*w,Math.floor(k/4)*h,w,h],scale=Math.min(r*2/rect[2],r*2/rect[3]),dw=rect[2]*scale,dh=rect[3]*scale;
+function generatedEgg(c,x,y,r,k){const image=artBitmap('merge-eggs');if(!image?.complete||!image.naturalWidth)return false;const w=image.naturalWidth/4,h=image.naturalHeight/3,rect=globalThis.WonderArtMeta?.['merge-eggs']?.frames?.[k]||[(k%4)*w,Math.floor(k/4)*h,w,h],scale=Math.min(r*2/rect[2],r*2/rect[3]),dw=rect[2]*scale,dh=rect[3]*scale;
 c.save();
 c.globalCompositeOperation='source-over';
 c.shadowBlur=0;
