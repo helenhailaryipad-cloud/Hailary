@@ -1804,6 +1804,9 @@ Morphing). Level / tier stay in `S.companions[key]`, caps raised to `COMP_LV_MAX
   every feed tile (companion charms / fruits `.cu-charm`, the rooms' feed tiles `.wg-fe` in Wings ... Wonder Bloom) carries a green "+" (`quickPlus`,
   `quickFeed` in app.js, map `QUICK_FEED`): a tap uses as many as the limit allows with no window and floats "×n"; grey when the bag has none;
   nothing usable = the old card opens. Tiles slightly bigger (CSS "Quick feed").
+- Gear bag explained (2026-12-12, user circled the blank area of the Equip page: "what is this empty place"): the companion gear bag has a
+  header "<Companion> gear bag n/120"; empty, it shows the slot's gear picture, "No spare <Companion> gear yet", where pieces drop and a gold
+  "Go to <dungeon>" (`cuBagEmpty`, `skinDunGo`); empty cells of a partly filled bag are dashed ivory (they were invisible). CSS "Companion gear bag".
 
 ## Pets tab (2026-11-19)
 Home -> Pet (`cityPet()` in `gear-ui.js`, screen id `cityPet`) was rebuilt after four reference photos (root
