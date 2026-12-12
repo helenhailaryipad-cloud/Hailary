@@ -114,7 +114,9 @@ function simRun(days, args) { simWrapXp(); SIM.flow = {};
   const t0 = Date.UTC(2026, 11, 14, 12), rows = [];
   for (let d = 0; d < days; d++) {
     __setClock(t0 + d * 864e5); SIM.day = {};
-    const now = Date.now(); simDaily(now, mode); if (spend) simSpend();
+    const bagOf = () => { const m = WonderGear.state(S).materials, o = { ...(S.bag || {}) }; for (const k of ['stone', 'shard', 'gem', 'essence', 'synthesis']) o['$' + k] = m[k] || 0; return o; };
+    const A = bagOf(); const now = Date.now(); simDaily(now, mode); const B = bagOf(); if (spend) simSpend(); const C = bagOf();
+    SIM.items = SIM.items || {}; for (const k of new Set([...Object.keys(A), ...Object.keys(B), ...Object.keys(C)])) { const r = SIM.items[k] = SIM.items[k] || [0, 0]; r[0] += (B[k] || 0) - (A[k] || 0); r[1] += (B[k] || 0) - (C[k] || 0); }
     rows.push(simSnap(d + 1));
   }
   const show = rows.filter(r => r.d <= 10 || r.d % 5 === 0 || r.d === days);
@@ -126,6 +128,8 @@ function simRun(days, args) { simWrapXp(); SIM.flow = {};
   console.log('failures', JSON.stringify(SIM.fail), JSON.stringify(SIM.lastErr || {}));
   const bag = Object.entries(S.bag || {}).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 25).map(([id, n]) => id + ':' + n).join(' ');
   console.log('bag top', bag);
+  if (args.includes('--items')) { const end = { ...(S.bag || {}) }, m = WonderGear.state(S).materials; for (const k of ['stone', 'shard', 'gem', 'essence', 'synthesis']) end['$' + k] = m[k] || 0;
+    console.log('ITEM in/day out/day end'); for (const [k, [i, o]] of Object.entries(SIM.items).filter(([, [i, o]]) => i || o).sort((a, b) => b[1][0] - a[1][0])) console.log('ITEM', k, (i / days).toFixed(1), (o / days).toFixed(1), end[k] || 0); }
 }
 function simProbe() {
   S = defaults(); simTry('norm', () => normalizeAdventure(S));
