@@ -7,7 +7,7 @@ const T0=Date.UTC(2026,10,23,10),day=864e5;
 const s={gold:0,scales:0};T.tick(s,'dungeon',1,T0);T.tick(s,'nope',5,T0);assert.equal(s.trail.c.dungeon,1);assert.equal(s.trail.c.nope,undefined);
 assert.ok(T.goal('s','dungeon')<T.goal('g','dungeon')&&T.goal('g','dungeon')<T.goal('d','dungeon'));
 assert.equal(T.claim(s,'dungeon','s',T0),null);T.tick(s,'dungeon',1,T0);assert.ok(T.done(s,'dungeon','s',T0));assert.ok(!T.done(s,'dungeon','g',T0));
-const r=T.claim(s,'dungeon','s',T0);assert.equal(r.exp,100);assert.equal(s.gold,1000);assert.equal(R.tickets(s,R.rite(R.period(T0)).id),R.welcome+30);
+const r=T.claim(s,'dungeon','s',T0);assert.equal(r.exp,100);assert.equal(s.gold,1000);assert.equal(R.tickets(s,R.rite(R.period(T0)).id),R.welcome+T.tiers[0].give.rite);
 assert.equal(T.claim(s,'dungeon','s',T0),null,'once');assert.equal(T.claim(s,'dungeon','g',T0),null,'gold goal not met');
 T.tick(s,'dungeon',1,T0);assert.ok(T.claim(s,'dungeon','g',T0),'gold tab is free, no pass');T.tick(s,'dungeon',2,T0);assert.ok(T.claim(s,'dungeon','d',T0));assert.equal(s.bag.stonebag,1);
 // Tasks only in some tabs.

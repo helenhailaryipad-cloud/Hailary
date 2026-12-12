@@ -92,6 +92,11 @@ flows per source and the biggest bag piles. Found and fixed (placeholders still)
 Result: full-day bot Lv. 300 on day 8, Lv. 518 on day 30 (~19k XP a day: guardians 38%, Dew 29%, EXP Forest 23%); half-day bot Lv. 190 / 365.
 Power ~56k day 10, ~78k day 30. Still open: gold nets ~+70k a day (the bot uses only part of the sinks: Garden, shops, Fashion, wings, relics
 not simulated), crystals pile (enhance caps at +20, crafting not simulated), pearls ~6k a day (sinks: rite tickets, Wish Garden, gem shop).
+Gacha needs top-ups (user 2026-12-12: "without donating the gacha is impossible"). The sim's free player swapped every voucher, claimed
+Wishwell and (with `--packs`) spent all free prisms on the Secret Shop ticket packs: about 270 pulls a rite, past the 240 goal. Cut the
+drips that were ours, not the user's: Starlit Vouchers per guardian `Trail.dungeonTickets` 20 -> 5, Wayfarer claims pay rite tickets
+5 / 10 / 15 (was 30 / 50 / 80) and no prisms (was 10 / 20 / 40). Now ~150 pulls a rite for a full-day free player, ~110 half-day. Left
+as the user set them: boss wheel 3 x 88 prisms, the 50 ... 450 ticket-pack ladder, Wishwell goals, rite returns (they amplify each other).
 
 ## Visual style rule (user, 2026-11-25)
 "Try not to put everything into black frames": no dark boxes, dark bars or dark framed panels around content by

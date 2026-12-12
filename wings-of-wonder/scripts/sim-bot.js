@@ -3,7 +3,7 @@
 // Engagement "full" = a player who closes every daily (the user's own play); "half" skips roughly half of it.
 var SIM_STAGES = 3;
 var SIM = { fail: {}, log: [] };
-var SIM_RES = { gold: s => s.gold || 0, prisms: s => s.scales || 0, pearls: s => s.pearls || 0, wishes: s => s.tickets || 0, crystals: s => WonderGear.state(s).materials.stone || 0 };
+var SIM_RES = { gold: s => s.gold || 0, prisms: s => s.scales || 0, pearls: s => s.pearls || 0, wishes: s => s.tickets || 0, crystals: s => WonderGear.state(s).materials.stone || 0, ritetix: s => Object.values(s.rites?.t || {}).reduce((a, b) => a + b, 0) + (s.rites?.v || 0) };
 function simTry(tag, f) { SIM.tag = tag; const b = {}; for (const k in SIM_RES) b[k] = SIM_RES[k](S); try { return f(); } finally { if (SIM.flow) for (const k in SIM_RES) { const d = SIM_RES[k](S) - b[k]; if (d) { const o = SIM.flow[k] ??= {}; o[tag] = (o[tag] || 0) + d; } } } }
 function simTryOld(tag, f) { try { return f(); } catch (e) { SIM.fail[tag] = (SIM.fail[tag] || 0) + 1; SIM.lastErr = SIM.lastErr || {}; SIM.lastErr[tag] = String(e && e.message || e).slice(0, 140); return null; } }
 var simRand = (() => { let x = 12345; return () => (x = (x * 16807) % 2147483647) / 2147483647; })();
@@ -58,6 +58,14 @@ function simDaily(now, mode) {
     simTry('store', () => Store.claimGift(S, now));
     simTry('rites', () => { if (Rites.freeReady(S, now)) Rites.pull(S, 1, simRand, now, true); });
   }
+  // gacha: swap all vouchers, claim Wishwell goals, pull with every ticket (no prisms); count pulls per rite
+  simTry('gacha', () => {
+    const v = S.rites || {}; if (v.v) Rites.redeem(S, v.v, now);
+    if (typeof Wishwell !== 'undefined') Wishwell.claimAll(S, now);
+    const per = Rites.period(now), id = Rites.rite(per).id; S.rites.auto = false;
+    if (SIM_PACKS) for (let i = 0; i < Rites.packs.length; i++) if ((S.scales || 0) >= Rites.packs[i]) Rites.buyPack(S, i, now);
+    let k = 0; while (Rites.tickets(S, id) >= Rites.cost && k++ < 400) { const r = Rites.pull(S, 1, simRand, now); if (!r || r.ok === false) break; SIM.pulls = SIM.pulls || {}; SIM.pulls[per] = (SIM.pulls[per] || 0) + 1; }
+  });
   // daily lists: Wayfarer Quests (all three tabs) and Daily Must-Do chests
   simTry('trail', () => { for (const t of ['s', 'g', 'd']) Trail.claimAll(S, t, now); });
   simTry('mustdo', () => { for (let k = 0; k < MustDo.track.length; k++) MustDo.claim(S, k, simLv(), now); });
@@ -69,6 +77,7 @@ function simDaily(now, mode) {
     }
   });
 }
+var SIM_PACKS = false;
 var SIM_ROOMS = ['WingRoom', 'SoulRoom', 'HolyRoom', 'AegisRoom', 'DragonRoom', 'AuraRoom', 'RadRoom'];
 function simSpend() {
   simTry('equip', () => autoEquipBest());
@@ -100,7 +109,7 @@ function simWrapXp() {
   W.award = (s, x, b) => { const lv0 = W.level(s.xp), xp0 = s.xp, r = award(s, x, b); const t = SIM.tag || '?'; SIM.xp[t] = (SIM.xp[t] || 0) + (s.xp - xp0); return r; };
 }
 function simRun(days, args) { simWrapXp(); SIM.flow = {};
-  const mode = args.includes('--half') ? 'half' : 'full', spend = !args.includes('--nospend');
+  SIM_PACKS = args.includes('--packs'); const mode = args.includes('--half') ? 'half' : 'full', spend = !args.includes('--nospend');
   S = defaults(); if (typeof normalizeAdventure === 'function') simTry('norm', () => normalizeAdventure(S));
   const t0 = Date.UTC(2026, 11, 14, 12), rows = [];
   for (let d = 0; d < days; d++) {
@@ -113,6 +122,7 @@ function simRun(days, args) { simWrapXp(); SIM.flow = {};
   for (const r of show) console.log([r.d, r.lv, r.pw, r.gold, r.prisms, r.pearls, r.wishes, r.stone, r.shard, r.gem, r.ess, r.syn, r.guardians, r.tier].map((x, i) => String(x ?? '').padStart([4, 5, 10, 10, 8, 8, 8, 9, 7, 5, 4, 4, 7, 5][i])).join(' '));
   const tot = Object.values(SIM.xp).reduce((a, b) => a + b, 0); console.log('XP by source', Object.entries(SIM.xp).sort((a, b) => b[1] - a[1]).map(([k, v]) => k + ' ' + Math.round(v / tot * 100) + '% (' + Math.round(v / days) + '/day)').join(', '));
   for (const [k, o] of Object.entries(SIM.flow)) console.log(k.padEnd(9), Object.entries(o).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).map(([t, v]) => t + ' ' + Math.round(v / days)).join(', '));
+  console.log('pulls per rite', JSON.stringify(SIM.pulls||{}), 'prisms left', S.scales);
   console.log('failures', JSON.stringify(SIM.fail), JSON.stringify(SIM.lastErr || {}));
   const bag = Object.entries(S.bag || {}).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 25).map(([id, n]) => id + ':' + n).join(' ');
   console.log('bag top', bag);
