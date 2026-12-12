@@ -3925,7 +3925,7 @@ User: "the pool, once a day, sit there and get EXP and small rewards". Guild Gat
 Level road): without a guild the AI guests are the social folk (`Gathering.guests`, `crowd(s)`: guild members or guests; labels "Guests").
 Home right column has a fourth icon (`gatherHomeIcon()`, after Cloud War; caption Moonpool / Ball, a cyan glow while 20:00-20:30 UTC is live,
 "!" = `Gathering.due`; art `gather-icon`, image model, `art-source/gathering/icon.webp`, `build-gathering-art.py`); the column's rows are
-6.3cqh and Daily / Gameplay / Bounty / Hunting start at 46.5%. After `attendSecs` 5 minutes a Gathering Chest (`chest(lv)`: 800 + 5 x level gold,
+6.3cqh and Daily / Gameplay / Bounty / Hunting start at 48.5% (user: "a little lower"); the round tools (Auto / Mount / pets) at 72.3%. After `attendSecs` 5 minutes a Gathering Chest (`chest(lv)`: 800 + 5 x level gold,
 100 Moon Pearls, 2 Dew of Wisdom, a Coin Pouch) is opened by hand once a day (`#ggChest` in the room, also on the closed card that day;
 `claimChest`, optional `S.gather.chest` 0/1). Back goes home unless it was opened from the Guild banner. Placeholders.
 
