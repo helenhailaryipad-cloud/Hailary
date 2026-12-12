@@ -1237,7 +1237,8 @@ vm.runInContext(`{
  if(!cityGroups[0].some(x=>x[0]==='shop'&&x[2]==='shop'))throw Error('Home Shop icon opens the store');
  S=defaults();go('shop');let h=$('#main').innerHTML;if(screen!=='shop'||!h.includes('gs-room')||!h.includes('data-back')||!h.includes('store-banner')||!h.includes('storeGift()'))throw Error('Store room');
  storeWare('g0');if(!$('#modalBody').innerHTML.includes('den-item'))throw Error('Item card');$('#modal').close();
- storeGo('shops');h=$('#main').innerHTML;const ids=storeShops().map(x=>x.id);if(ids.length!==12||ids.some(id=>!h.includes("storeOpen('"+id+"')")))throw Error('Twelve shop cards');
+ storeGo('mats');h=$('#main').innerHTML;if(!h.includes('storeMat(0)')||Store.matList().length<30)throw Error('Material Market lists every material');{const p0=S.scales;S.scales=1000;const b0=WonderGear.bagCount(S,'ascendShard'),r1=Store.matBuy(S,1),r2=Store.matBuy(S,1),r3=Store.matBuy(S,1);if(!r1.ok||WonderGear.bagCount(S,'ascendShard')!==b0+3||r3.price<=r1.price||S.scales!==1000-r1.price-r2.price-r3.price||!Store.valid(S.store))throw Error('Material Market buys for prisms, dearer after two');S.scales=p0;}
+storeGo('shops');h=$('#main').innerHTML;const ids=storeShops().map(x=>x.id);if(ids.length!==12||ids.some(id=>!h.includes("storeOpen('"+id+"')")))throw Error('Twelve shop cards');
  storeOpen('helper');if(screen!=='allyHelp'||allyTab!=='shop'||!$('#main').innerHTML.includes('ah-grid'))throw Error('Helper Exchange opens');allyBack();if(screen!=='shop')throw Error('Helper Exchange returns to the Store');
  storeOpen('contest');if(screen!=='cityContest'||contestPage!=='Shop'||storeRet!=='cityContest')throw Error('Contest Shop opens and remembers the Store');
  storeOpen('trail');if(screen!=='cityTrail'||trailPage!=='shop')throw Error('Wayfarer Shop opens');go('home');if(storeRet)throw Error('Leaving another way forgets the Store');

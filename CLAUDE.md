@@ -97,6 +97,10 @@ Wishwell and (with `--packs`) spent all free prisms on the Secret Shop ticket pa
 drips that were ours, not the user's: Starlit Vouchers per guardian `Trail.dungeonTickets` 20 -> 5, Wayfarer claims pay rite tickets
 5 / 10 / 15 (was 30 / 50 / 80) and no prisms (was 10 / 20 / 40). Now ~150 pulls a rite for a full-day free player, ~110 half-day. Left
 as the user set them: boss wheel 3 x 88 prisms, the 50 ... 450 ticket-pack ladder, Wishwell goals, rite returns (they amplify each other).
+RULE (user 2026-12-12): "materials are bought with the bought currency: without top-ups you CAN play, but at the slowest pace and
+limiting yourself in everything". Free sources stay small; prisms (bought with money) speed everything up. General Store has a third tab
+Materials (`Store.mats`: 32 core materials, every day, for prisms, `matMax` 5 each a UTC day, the n-th buy costs base x `matSteps`
+1 / 1 / 1.5 / 2 / 3; `matBuy`, save keys `m<i>` in `S.store.b`, kept by a gold Refresh; UI `storeMatTile`, `storeMat`). Placeholders.
 
 ## Visual style rule (user, 2026-11-25)
 "Try not to put everything into black frames": no dark boxes, dark bars or dark framed panels around content by
