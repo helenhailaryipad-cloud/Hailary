@@ -19588,3 +19588,7 @@ html body #stage #main button.sk2-tab.on{background:linear-gradient(#fff6d8,#f6d
 .sk2-dot{position:absolute;top:4px;right:5px;width:9px;height:9px;border-radius:50%;background:#e23b2e;box-shadow:0 0 0 2px #fff}
 .sk2-lock{position:absolute;top:2px;right:3px;font-style:normal;font-size:min(2.6cqw,1.8cqh)}
 html body #stage #main .sk2-go .ul-chip{display:none}
+/* Spirit gear rooms: the bottom room switch is the row of seven picture tabs (same look as the Spirit Gear overview). */
+html body #stage #main .wg-rooms.sk2-tabs{display:grid;grid-template-columns:repeat(7,1fr);gap:1.2%;padding:0 2.2% max(8px,env(safe-area-inset-bottom))}
+html body #stage #main .wg-rooms.sk2-tabs button.sk2-tab{border-radius:12px;padding:4px 2px 5px;font:700 min(2.4cqw,1.7cqh) Arial,sans-serif!important}
+html body #stage #main .wg-rooms.sk2-tabs .sk2-tab img{width:min(78%,6.4cqh)}
