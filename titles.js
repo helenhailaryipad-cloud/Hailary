@@ -106,9 +106,9 @@ function showTitles() {
   }
   $('#main').innerHTML = `<section class="tt-room">
    <div class="tt-head"><button class="tt-back" data-back onclick="go('${titleFrom || 'home'}')" aria-label="Back">‹</button><h1>Title</h1><span class="tt-count">${v.on.length}/${Titles.list.length} activated</span></div>
-   <div class="tt-body"><div class="tt-side">${side}</div>${main}</div></section>`;
+   <div class="tt-body"><div class="tt-side">${side}</div>${main}</div>${titleFrom === 'character' ? `<div class="reina-sheet-nav tt-cnav"><button data-back aria-label="Back to city" onclick="go('home')">‹</button><button aria-pressed="false" onclick="go('character')">${uiIcon('hero')}Character</button><button aria-pressed="true">${uiIcon('laurel')}Title</button></div>` : ''}</section>`;
 }
-function titleActivate(id) { if (!Titles.activate(S, id)) return; save(); toast(Titles.byId(id).name + ' activated'); showTitles(); }
-function titleWear(id) { if (!Titles.wear(S, id)) return; save(); toast(id ? Titles.byId(id).name + ' equipped' : 'Title unequipped'); showTitles(); }
+function titleActivate(id) { if (!Titles.activate(S, id)) return; save(); showTitles(); }
+function titleWear(id) { if (!Titles.wear(S, id)) return; save(); showTitles(); }
 // The worn title over Reina on the home screen (replaces the aura plate); tapping it opens the Titles.
 function titleHome() { const t = Titles.byId(S.titles?.worn); return t ? `<button class="city-title" onclick="openTitles('home')" aria-label="Title: ${esc(t.name)}">${denPlain}${titlePlate(t)}</button>` : ''; }

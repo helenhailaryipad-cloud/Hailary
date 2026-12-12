@@ -115,11 +115,20 @@ gearDialog.addEventListener('cancel',event=>{
 });
 function refreshEquipmentSurface(){if(screen==='cityBag')cityBag();else if(screen==='cityVault')cityVault();else if(screen==='cityDevour')cityDevour();else if(['inventory','forge','warehouse'].includes(screen))gearWorkspace();else if(screen==='bag')bag();else if(screen==='home')home();wallet()}
 function equipmentAction(uid,action,expected){if(gearActionLock)return;if(action==='star'){$('#modal').close();go('cityCraft');return}const eq=eqRules().state(S),entry=eq.items.find(i=>i.uid===uid);if(!entry||equipmentStamp(entry)!==expected){toast('This item changed. Open it again.');return}gearActionLock=true;try{const result=eqRules().perform(S,uid,action);if(!result.ok){toast(result.error);return}save();refreshEquipmentSurface();$('#modal').close();openEquipment(uid);toast(action==='equip'?'Item equipped':action==='craft'?'Next tier crafted. All upgrades kept.':'Equipment improved')}finally{setTimeout(()=>gearActionLock=false,220)}}
-function autoEquipBest(){const r=eqRules(),eq=r.state(S),changed=new Set();for(let pass=0;pass<3;pass++){let improved=false;for(const slot of r.slots){let bestUid=eq.equipped[slot.id],bestPower=r.stats({...S,equipment:eq}).power;for(const candidate of eq.items.filter(i=>!i.stored&&r.catalog[i.template].tier<=r.unlockedTier(S)&&r.catalog[i.template].slot===slot.id)){const power=r.stats({...S,equipment:{...eq,equipped:{...eq.equipped,[slot.id]:candidate.uid}}}).power;if(power>bestPower){bestPower=power;bestUid=candidate.uid}}if(bestUid!==eq.equipped[slot.id]){eq.equipped[slot.id]=bestUid;changed.add(slot.id);improved=true}}if(!improved)break}if(changed.size){S.equipment=eq;save();bag();toast(changed.size+' equipment slots improved')}else {const locked=eq.items.filter(i=>!i.stored&&r.catalog[i.template].tier>r.unlockedTier(S)).map(i=>r.catalog[i.template].tier);toast(locked.length?'Best available gear equipped. T'+Math.min(...locked)+' requires Lv. '+r.requiredLevel(Math.min(...locked))+'.':'Your strongest items are already equipped')}}
+function autoEquipBest(){const r=eqRules(),eq=r.state(S),changed=new Set();for(let pass=0;pass<3;pass++){let improved=false;for(const slot of r.slots){let bestUid=eq.equipped[slot.id],bestPower=r.stats({...S,equipment:eq}).power;for(const candidate of eq.items.filter(i=>!i.stored&&r.catalog[i.template].tier<=r.unlockedTier(S)&&r.catalog[i.template].slot===slot.id)){const cur=eq.items.find(e=>e.uid===eq.equipped[slot.id]),sw=r.enhanceSwap(cur,candidate),items=sw?eq.items.map(e=>e===candidate?{...e,enhance:sw[0]}:e===cur?{...e,enhance:sw[1]}:e):eq.items;const power=r.stats({...S,equipment:{...eq,items,equipped:{...eq.equipped,[slot.id]:candidate.uid}}}).power;if(power>bestPower){bestPower=power;bestUid=candidate.uid}}if(bestUid!==eq.equipped[slot.id]){r.enhanceMove(eq.items.find(e=>e.uid===eq.equipped[slot.id]),eq.items.find(e=>e.uid===bestUid));eq.equipped[slot.id]=bestUid;changed.add(slot.id);improved=true}}if(!improved)break}if(changed.size){S.equipment=eq;save();bag();toast(changed.size+' equipment slots improved')}else {const locked=eq.items.filter(i=>!i.stored&&r.catalog[i.template].tier>r.unlockedTier(S)).map(i=>r.catalog[i.template].tier);toast(locked.length?'Best available gear equipped. T'+Math.min(...locked)+' requires Lv. '+r.requiredLevel(Math.min(...locked))+'.':'Your strongest items are already equipped')}}
 function confirmSalvage(uid){const r=eqRules(),eq=r.state(S),entry=eq.items.find(i=>i.uid===uid);if(!entry||r.equipped(eq,uid))return;const t=r.catalog[entry.template];modal(`<p class="eyebrow">SALVAGE SPARE EQUIPMENT</p><h2>${t.name}</h2><p>This spare item will become ${3+t.grade*3+entry.enhance} enhancement crystals and ${50*(t.grade+1)} gold. Socketed gems and ${entry.stars} star shards are recovered.</p><p class="rules">This item will be removed. Equipped items are protected.</p><button onclick="openEquipment(${uid})">Keep item</button> <button class="primary" onclick="salvageEquipment(${uid})">Salvage this item</button>`)}
 function salvageEquipment(uid){if(gearActionLock)return;gearActionLock=true;try{const result=eqRules().salvage(S,uid);if(!result.ok){toast(result.error);return}save();$('#modal').close();refreshEquipmentSurface();toast('Spare equipment salvaged')}finally{setTimeout(()=>gearActionLock=false,220)}}
 function equipmentGift(){const r=eqRules(),eq=r.state(S);S.equipment=eq;eq.materials.stone+=100;eq.materials.shard+=30;eq.materials.gem+=6;eq.materials.essence+=20;r.addDrop(S,3);save();bag();toast('Test chest: crystals, shards, gems, essence and one Epic item')}
-function materialInfo(id){const m=eqRules().materialDefs.find(m=>m.id===id);if(!m)return;modal(`<p class="eyebrow">CRAFTING MATERIAL</p><div class="material-large">${equipmentIcon(m.icon)}</div><h2>${m.name}</h2><p>${({stone:'Used to enhance equipment. Earn crystals in dungeons and mini-games.',shard:'Used to add stars. Earn shards from dungeon and Castle Defense victories.',gem:'Socket into equipment for attack, piercing, health or defense. Earn gems by clearing dungeons.',synthesis:'Earn up to two per day from Forge keeper, find them in wishes or the boss wheel, or buy one in Gear Crafting.',essence:'Craft the next equipment tier while preserving all upgrades. Earn essence from dungeon bosses.'})[id]}</p><p>Owned: ${fmt(eqRules().state(S).materials[id])}</p>`)}
+// Small item card like the bag's (user 2026-12-10: "material info should be small pop-ups, ours fill the screen"), with where to get it.
+const MAT_GET={stone:[['Guardian Hunt',"go('dungeons')"],['Crystal Mine',"rlPick('crystal');go('realms')"],['Challenge',"go('cityExplore')"],['Mini Games',"go('games')"]],
+ shard:[['Guardian Hunt',"go('dungeons')"],['Starfall Ruins',"rlPick('shard');go('realms')"],['Castle Defense',"go('defense')"]],
+ gem:[['Guardian Hunt',"go('dungeons')"],['Gem Grotto',"rlPick('gem');go('realms')"],['Devour',"go('cityDevour')"]],
+ essence:[['Guardian Hunt',"go('dungeons')"],['Essence Spring',"rlPick('essence');go('realms')"]],
+ synthesis:[['Guardian Hunt',"go('dungeons')"],['Forge keeper',"go('quests')"],['Essence Spring',"rlPick('essence');go('realms')"]]};
+for(const k of Object.keys(MAT_GET))MAT_GET[k].push(['SVIP Shop',"patronPage='shop';patronView=0;go('patron')"]);
+// Synthesis stones are the scarce one: the card also sells one for gold (the old Gear page's buyStone).
+function matBuySyn(){if(!eqRules().buyStone(S))return toast('Not enough gold.');save();wallet();if(screen==='cityCraft')cityCraft();materialInfo('synthesis')}
+function materialInfo(id){const r=eqRules(),m=r.materialDefs.find(m=>m.id===id);if(!m)return;let get=(MAT_GET[id]||[]).map(([n,a])=>'<button class="den-gold" onclick="$(\'#modal\').close();'+a+'">'+denPlain+n+'</button>').join('');if(id==='synthesis')get+='<button class="den-gold" onclick="matBuySyn()">'+denPlain+'Buy 1 · '+fmt(r.stonePrice||1000)+' gold</button>';bagCard(equipmentIcon(m.icon),m.color,m.name,'Material',r.state(S).materials[id],bagNotes[id]+(get?'</p><h3>◆ Acquisition</h3><p>':''),get)}
 const HERO_STAT_GROUPS={
 basic:['attack','health','penetration','defense','accuracy','dodge','crit','critResistance','shieldHealth','speed'],
 advanced:['damageBonus','damageReduction','critDamage','block','elementalAttack','elementalDefense','armor','attackInterval','healing','expBonus']
@@ -161,8 +170,8 @@ function dungeonLoot(){
  const r=eqRules(),tier=r.bossGearTier(S);bagArtVars();
  const row=(icon,hue,name,note)=>'<div class="loot-row" style="--rarity:'+hue+'"><span>'+icon+'</span><b>'+name+'</b><em>'+note+'</em></div>';
  const piece=(n,note)=>{const q=r.gearRanks[n];return row(gearArt(r.catalog['bow-t'+tier]),q.color,q.name+' piece'+(q.stars?' · '+'★'.repeat(q.stars):''),note)};
- popup('<h2>Guardian drops</h2><p>Every victory gives '+r.bossDropCount+' pieces of equipment'+(tier>2?' (T2–T'+tier+')':' (T'+tier+')')+' and a chest. Each piece rolls its quality'+(r.bossTryout(lobbyDungeon)?' (Try-out guardian: Blue pieces too)':'; Blue pieces drop only from the Try-out guardian, the first of each tier')+'. Rare drops are rolled each time.</p><div class="loot-list">'
-  +r.bossDropsOf(lobbyDungeon).map(([n,p])=>piece(n,+(p*100).toFixed(1)+'% a piece')).join('')+r.bossBag.map(([id,n])=>row(bagIcon(id),r.bagRarity[r.bagItemById[id].rarity][1],r.bagItemById[id].name+(n>1?' ×'+n:''),'always')).join('')+row(bagIcon('chest1'),r.bagRarity.b[1],'Oak Chest','always')
+ rulesPop('<h2>Guardian drops</h2><p>Every victory gives '+r.bossDropCount+' pieces of equipment'+(tier>2?' (T2–T'+tier+')':' (T'+tier+')')+' and a chest. Each piece rolls its quality'+(r.bossTryout(lobbyDungeon)?' (Try-out guardian: Blue pieces too)':'; Blue pieces drop only from the Try-out guardian, the first of each tier')+'. Rare drops are rolled each time.</p><div class="loot-list">'
+  +r.bossDropsOf(lobbyDungeon).map(([n,p])=>piece(n,+(p*100).toFixed(1)+'% a piece')).join('')+r.bossBag.map(([id,n])=>row(bagIcon(id),r.bagRarity[r.bagItemById[id].rarity][1],r.bagItemById[id].name+(n>1?' ×'+n:''),'always')).join('')+row(bagIcon('chest1'),r.bagRarity.b[1],'Oak Chest','always')+(()=>{const m=r.materialDefs.find(m=>m.id==='synthesis'),w=S.dungeonWins||0;return row(equipmentIcon(m.icon),m.color,m.name,'every '+r.bossSynEvery+'th guardian · '+(w%r.bossSynEvery)+'/'+r.bossSynEvery)})()
   +r.bossRare.map(x=>x.kind==='gear'?piece(x.rank,Math.round(x.chance*100)+'%'):row(bagIcon(x.id),r.bagRarity[r.bagItemById[x.id].rarity][1],r.bagItemById[x.id].name,Math.round(x.chance*100)+'%')).join('')+'</div>');
 }
 function bossDropMarkup(reward){
@@ -209,15 +218,15 @@ function transferGear(uid,stored){
 function reinaCharacter(records=false){
  const st=stats(),progress=WonderProgress,cap=level()===progress.maxLevel;
  const xpp=progress.into(S.xp),xp=xpp.cur,xpNeed=xpp.need;
- const rows=[['ATK','attack'],['HP','health'],['ARP','penetration'],['DEF','defense'],['Accuracy','accuracy'],['Dodge','dodge'],['Crit','crit'],['RSL','critResistance'],['Shield HP','shieldHealth'],['Sparring Point','sparWins']];
- const attributes=rows.map(([label,key])=>`<div>${statIcon(key==='sparWins'?'attack':key,'stat-art')}<span>${label}</span><b>${key==='sparWins'?fmt(S.sparWins||0):heroStatValue(key,st)}</b></div>`).join('');
+ const rows=[['ATK','attack'],['HP','health'],['ARP','penetration'],['DEF','defense'],['Accuracy','accuracy'],['Dodge','dodge'],['Crit','crit'],['RSL','critResistance'],['Shield HP','shieldHealth'],['Crit DMG','critDamage']];
+ const attributes=rows.map(([label,key])=>`<div>${statIcon(key,'stat-art')}<span>${label}</span><b>${heroStatValue(key,st)}</b></div>`).join('');
  const history=[['Dungeon victories',S.dungeonWins],['Sparring victories',S.sparWins],['Castle Defense victories',S.defenseWins],['Best Dragon Merge score',S.mergeBest]];
- $('#main').innerHTML=`<section class="reina-sheet"><header><strong>${records?'Achievements':'Character'}</strong><h1>Lv. ${level()} &nbsp;${esc(S.name)}</h1></header>
+ $('#main').innerHTML=`<section class="reina-sheet"><header><strong>Character</strong><h1>Lv. ${level()} &nbsp;${esc(S.name)}</h1></header>
  <div class="reina-display"><div class="reina-plinth"></div><div class="reina-sheet-wings">${artImage(S.wings,'')}</div><img class="reina-figure" src="${reinaLookPath(false)}" alt="Reina"><div class="reina-familiar">${dragonSVG(item(S.dragon))}</div>
- <aside><button onclick="openTitles('character')">${uiIcon('laurel')}Title${typeof titleDue==='function'&&titleDue()?'<em class="reina-dot"></em>':''}</button><button onclick="go('fashion')">${uiIcon('equipment')}Fashion</button><button onclick="go('settings')">${uiIcon('settings')}Settings</button></aside></div>
+ <aside><button onclick="go('fashion')">${uiIcon('equipment')}Fashion</button><button onclick="go('settings')">${uiIcon('settings')}Settings</button></aside></div>
  <button class="reina-power" aria-label="Combat power and all attributes" onclick="openHeroStats()">${statIcon('power')}${fmt(st.power)}</button>
- <section class="reina-values">${records?`<div class="reina-records">${history.map(([name,n])=>`<div>${name}<b>${fmt(n||0)}</b></div>`).join('')}</div>`:`<div class="reina-exp"><b>EXP</b><div role="progressbar" aria-label="Level experience" aria-valuenow="${xp}" aria-valuemax="${xpNeed}"><i style="width:${100*xp/xpNeed}%"></i><span>${cap?'MAX':progress.bar(S.xp).text}</span></div></div><div class="reina-grid">${attributes}</div><button class="reina-details" onclick="openHeroStats()">All attributes ›</button>`}</section>
- <div class="reina-sheet-nav"><button data-back aria-label="Back to city" onclick="go('home')">‹</button><button aria-pressed="${!records}" onclick="reinaCharacter()">${uiIcon('hero')}Character</button><button aria-pressed="${records}" onclick="reinaCharacter(true)">${uiIcon('laurel')}Achievements</button></div></section>`;
+ <section class="reina-values${records&&typeof Achieve!=='undefined'?' ach-on':''}">${records?(typeof Achieve!=='undefined'?achPanel():`<div class="reina-records">${history.map(([name,n])=>`<div>${name}<b>${fmt(n||0)}</b></div>`).join('')}</div>`):`<div class="reina-exp"><b>EXP</b><div role="progressbar" aria-label="Level experience" aria-valuenow="${xp}" aria-valuemax="${xpNeed}"><i style="width:${100*xp/xpNeed}%"></i><span>${cap?'MAX':progress.bar(S.xp).text}</span></div></div><div class="reina-grid">${attributes}</div><button class="reina-details" onclick="openHeroStats()">All attributes ›</button>`}</section>
+ <div class="reina-sheet-nav"><button data-back aria-label="Back to city" onclick="go('home')">‹</button><button aria-pressed="${!records}" onclick="reinaCharacter()">${uiIcon('hero')}Character</button><button aria-pressed="false" onclick="openTitles('character')">${uiIcon('laurel')}Title${typeof titleDue==='function'&&titleDue()?'<em class="reina-dot"></em>':''}</button></div></section>`;
 }
 
 let cityBagFilter='Common',cityBagOrder='slot',vaultSel='',vaultTab='Common',vaultOrder='slot',devourPicks=[];
@@ -236,7 +245,7 @@ function bagArtVars(){const root=document.documentElement;if(!root?.style?.setPr
 const bagIcon=id=>{const gi=WonderGear.bagItemById[id];if(gi?.gem)return gemIcon(gi.gem+gi.lv,'bag-ico');if(WonderGear.bagItemById[id]?.art)return '<img class="bag-ico bag-art" src="'+artPath('forge-'+id)+'" alt="">';const n=WonderGear.bagItems.findIndex(i=>i.id===id);return '<i class="bag-ico" style="background-position:'+(n%4)/3*100+'% '+Math.floor(n/4)/3*100+'%"></i>'};
 const bagHue=k=>WonderGear.bagRarity[k][1];
 const bagNum=n=>n>=1e4?new Intl.NumberFormat('en',{notation:'compact',maximumFractionDigits:1}).format(n):String(n);
-const bagNotes={stone:'Used to enhance equipment. Earn crystals in dungeons and mini-games.',shard:'Used to add stars to equipment and pets. Earn shards from dungeon and Castle Defense victories.',gem:'Socket into equipment for attack, piercing, health or defense. Earn gems by clearing dungeons.',synthesis:'Needed to craft the next equipment tier. Earn up to two per day from the Forge keeper, or buy one in Gear Crafting.',essence:'Crafts the next equipment tier while keeping all upgrades. Earn essence from dungeon bosses.'};
+const bagNotes={stone:'Used to enhance equipment and to craft quality gear. Every dungeon guardian win gives 12 (and a Crystal Bundle of 20); the Crystal Mine realm, Challenge stages, Castle Defense and mini games give more.',shard:'Used to add stars to equipment and pets. Every guardian win and Castle Defense win gives 3; the Starfall Ruins realm gives more; devoured gear returns its stars as shards.',gem:'Used for Rainbow and Divine Rainbow crafting and for sockets. Every guardian win gives 1; the Gem Grotto realm gives 3-12 a run; devoured gear returns its gems.',synthesis:'Needed for Rainbow (3) and Divine Rainbow (5-8) crafting. Every 15th dungeon guardian beaten gives one; the Forge keeper in the Quest Journal gives up to 2 a day for dungeon wins; the Essence Spring realm gives them from floor 3; or buy one here for gold.',essence:'Used for Dark Gold and 5-Star Relic crafting. Every guardian win gives 2; the Essence Spring realm gives 6-24 a run.'};
 const bagTabs=['Common','Materials','Pet','ALL'],vaultTabs=['Common','Materials','ALL'];
 // What one tab holds, as tiles. where: 'bag' or 'vault'; petTab: the view has its own Pet tab.
 function bagThings(tab,where='bag',petTab=true,order='slot'){
@@ -265,14 +274,15 @@ function bagTile(t,click,pressed=null){
  if(t.gear)return equipmentCell(t.gear,{act:click,pressed});
  return `<button class="satchel-stack bag-tile" style="--rarity:${t.hue}" aria-label="${esc(t.name)}, ${t.n}" ${pressed===null?'':'aria-pressed="'+pressed+'"'} onclick="${click}">${denPlain}${t.html}</button>`;
 }
-function bagPad(cells,least=18){while(cells.length<least||cells.length%6)cells.push('<span class="bag-empty"></span>');return cells.join('')}
+const BAG_COLS=8;   // tiles a row in Bag / Warehouse / Devour (user 2026-12-10: "icons smaller"; was 6)
+function bagPad(cells,least=24){while(cells.length<least||cells.length%BAG_COLS)cells.push('<span class="bag-empty"></span>');return cells.join('')}
 function bagCard(icon,hue,name,type,have,text,buttons=''){
  popup('<div class="den-item"><div class="den-item-head bag-head" style="--rarity:'+hue+'">'+icon+'<div><b>'+esc(name)+'</b><small>Type: <u>'+type+'</u></small><small>You have: '+fmt(have)+'</small></div></div><h3>◆ Item Description</h3><p>'+text+'</p>'+(buttons?'<div class="den-actions">'+buttons+'</div>':'')+'</div>');
 }
 function bagOpen(key){
  const r=WonderGear,id=key.slice(2),gold=(label,action)=>'<button class="den-gold" onclick="'+action+'">'+denPlain+label+'</button>';
  if(key[0]==='i'){const i=r.bagItemById[id],n=r.bagCount(S,id);if(!i||!n)return;const many=Math.min(n,bagUseMany);
-  bagCard(bagIcon(id),bagHue(i.rarity),i.name,i.kind,n,i.text,i.gem?gold('Embed',"$('#modal').close();gemsOpen()")+gold('Synthesize',"$('#modal').close();gmKind='"+i.gem+"';forgeGo('Gem','Synthesize')"):i.keypick?gold('Treasure Keys ×'+n,"huntPackTake('huntKey')")+gold('Supreme Keys ×'+n,"huntPackTake('supremeKey')"):i.hunt?gold('Hunt Hall',"$('#modal').close();huntHallOpen('"+i.hunt+"','cityBag')"):i.help?gold('Exchange',"$('#modal').close();allyHelpOpen('shop')"):i.sweep?gold('Auto Sweep',"$('#modal').close();mustTab='sweep';go('mustdo')"):i.comp?gold('Companion',"$('#modal').close();companionKeyNext='"+i.comp+"';go('cityCompanion')"):i.aroom?gold('Aegis',"$('#modal').close();aegisRoomOpen(/^ag(Glacier|Rose|Sunlion|Abyss)$/.test('"+id+"')?'morph':'up','cityBag')"):i.asc&&typeof ASCENT!=='undefined'?gold(ASCENT.get(i.asc).name,"$('#modal').close();"+i.asc+"RoomOpen('"+(/Look/.test(i.kind)?'morph':'up')+"','cityBag')"):i.frm?gold('Starform',"$('#modal').close();starRoomOpen('cityBag')"):i.msk?gold('Starmask',"$('#modal').close();starmaskOpen('cityBag')"):i.rad?gold('Radiance',"$('#modal').close();radRoomOpen(/^rx(Lotus|Azure|Aurora|Ember|Moonveil|Seraph|Eclipse)$/.test('"+id+"')?'morph':'up','cityBag')"):i.aura?gold('Pet Aura',"$('#modal').close();auraRoomOpen(/^pa(Starglint|Rosebloom|Chrono|Sunflare|Astral|Tide|Phoenix|Abyss)$/.test('"+id+"')?'morph':'up','cityBag')"):i.droom?gold('Spirit Dragon',"$('#modal').close();dragonRoomOpen(/^sd(Amethyst|Dawn|Jade|Night)$/.test('"+id+"')?'morph':'up','cityBag')"):i.hroom?gold('Hallowed Bow',"$('#modal').close();holyRoomOpen(/^hw(Verdant|Lily|Magma|Void|Cinder)$/.test('"+id+"')?'morph':'up','cityBag')"):i.sroom?gold('Soulforge',"$('#modal').close();soulRoomOpen(/^sf[A-Z]/.test('"+id+"')&&'"+id+"'!=='sfEssence'?'morph':'up','cityBag')"):i.wroom?gold('Wings',"$('#modal').close();wingRoomOpen(/^ws/.test('"+id+"')?'morph':'up','cityBag')"):i.wing?gold('Ascend',"$('#modal').close();wingUpOpen()"):i.titan?(i.mat?'':gold('Use',"bagUse('"+id+"',1)")+(many>1?gold('Use '+many,"bagUse('"+id+"',"+many+")"):''))+gold('Titans',"$('#modal').close();titanOpen('"+(i.titan==='tomb'?'tomb':i.titan==='slot'?'realm':'shrine')+"','bag')"):i.rite?gold('Resonance',"$('#modal').close();riteResonanceGo()"):i.adv?gold('Advance',"$('#modal').close();advanceOpen('bag')"):i.mind?(i.mat?'':gold('Use',"bagUse('"+id+"',1)")+(many>1?gold('Use '+many,"bagUse('"+id+"',"+many+")"):''))+gold('Mind',"$('#modal').close();mindOpen('bag')"):i.relic?(i.mat?'':gold('Use',"bagUse('"+id+"',1)")+(many>1?gold('Use '+many,"bagUse('"+id+"',"+many+")"):''))+gold('Relics',"$('#modal').close();relicsOpen('bag')"):i.pet?gold('Pets',"$('#modal').close();petOpen('"+(id==='badgeOre'?'Badge':/^(spiritEmber|mythPlume)$/.test(id)?'Evolve':'Formation')+"')"):id==='ascendShard'?gold('Tier-up',"$('#modal').close();tierUpGo()"):i.mat?gold('Forge',"$('#modal').close();forgeGo('"+(/^(awakenCore|evoOre|enchantScroll|divineSpark)$/.test(id)?'Awaken':'Set')+"','"+({awakenCore:'Awaken',evoOre:'Gear Evolution',enchantScroll:'Enchant',divineSpark:'Deify'}[id]||'Aurora Set')+"')"):gold('Use',"bagUse('"+id+"',1)")+(many>1?gold('Use '+many,"bagUse('"+id+"',"+many+")"):''))}
+  bagCard(bagIcon(id),bagHue(i.rarity),i.name,i.kind,n,i.text,i.gem?gold('Embed',"$('#modal').close();gemsOpen()")+gold('Synthesize',"$('#modal').close();gmKind='"+i.gem+"';forgeGo('Gem','Synthesize')"):i.keypick?gold('Treasure Keys ×'+n,"huntPackTake('huntKey')")+gold('Supreme Keys ×'+n,"huntPackTake('supremeKey')"):i.hunt?gold('Hunt Hall',"$('#modal').close();huntHallOpen('"+i.hunt+"','cityBag')"):i.td?gold('Castle Defense',"$('#modal').close();go('defense')"):i.help?gold('Exchange',"$('#modal').close();allyHelpOpen('shop')"):i.sweep?gold('Auto Sweep',"$('#modal').close();mustTab='sweep';go('mustdo')"):i.comp?gold('Companion',"$('#modal').close();companionKeyNext='"+i.comp+"';go('cityCompanion')"):i.aroom?gold('Aegis',"$('#modal').close();aegisRoomOpen(/^ag(Glacier|Rose|Sunlion|Abyss)$/.test('"+id+"')?'morph':'up','cityBag')"):i.asc&&typeof ASCENT!=='undefined'?gold(ASCENT.get(i.asc).name,"$('#modal').close();"+i.asc+"RoomOpen('"+(/Look/.test(i.kind)?'morph':'up')+"','cityBag')"):i.frm?gold('Starform',"$('#modal').close();starRoomOpen('cityBag')"):i.vin?gold('Wonder Bloom',"$('#modal').close();vineRoomOpen('cityBag')"):i.msk?gold('Starmask',"$('#modal').close();starmaskOpen('cityBag')"):i.rad?gold('Radiance',"$('#modal').close();radRoomOpen(/^rx(Lotus|Azure|Aurora|Ember|Moonveil|Seraph|Eclipse)$/.test('"+id+"')?'morph':'up','cityBag')"):i.aura?gold('Pet Aura',"$('#modal').close();auraRoomOpen(/^pa(Starglint|Rosebloom|Chrono|Sunflare|Astral|Tide|Phoenix|Abyss)$/.test('"+id+"')?'morph':'up','cityBag')"):i.droom?gold('Spirit Dragon',"$('#modal').close();dragonRoomOpen(/^sd(Amethyst|Dawn|Jade|Night)$/.test('"+id+"')?'morph':'up','cityBag')"):i.hroom?gold('Hallowed Bow',"$('#modal').close();holyRoomOpen(/^hw(Verdant|Lily|Magma|Void|Cinder)$/.test('"+id+"')?'morph':'up','cityBag')"):i.sroom?gold('Soulforge',"$('#modal').close();soulRoomOpen(/^sf[A-Z]/.test('"+id+"')&&'"+id+"'!=='sfEssence'?'morph':'up','cityBag')"):i.wroom?gold('Wings',"$('#modal').close();wingRoomOpen(/^ws/.test('"+id+"')?'morph':'up','cityBag')"):i.wing?gold('Ascend',"$('#modal').close();wingUpOpen()"):i.titan?(i.mat?'':gold('Use',"bagUse('"+id+"',1)")+(many>1?gold('Use '+many,"bagUse('"+id+"',"+many+")"):''))+gold('Titans',"$('#modal').close();titanOpen('"+(i.titan==='tomb'?'tomb':i.titan==='slot'?'realm':'shrine')+"','bag')"):i.rite?gold('Resonance',"$('#modal').close();riteResonanceGo()"):i.adv?gold('Advance',"$('#modal').close();advanceOpen('bag')"):i.mind?(i.mat?'':gold('Use',"bagUse('"+id+"',1)")+(many>1?gold('Use '+many,"bagUse('"+id+"',"+many+")"):''))+gold('Mind',"$('#modal').close();mindOpen('bag')"):i.relic?(i.mat?'':gold('Use',"bagUse('"+id+"',1)")+(many>1?gold('Use '+many,"bagUse('"+id+"',"+many+")"):''))+gold('Relics',"$('#modal').close();relicsOpen('bag')"):i.pet?gold('Pets',"$('#modal').close();petOpen('"+(id==='badgeOre'?'Badge':/^(spiritEmber|mythPlume)$/.test(id)?'Evolve':'Formation')+"')"):id==='ascendShard'?gold('Tier-up',"$('#modal').close();tierUpGo()"):i.mat?gold('Forge',"$('#modal').close();forgeGo('"+(/^(awakenCore|evoOre|enchantScroll|divineSpark)$/.test(id)?'Awaken':'Set')+"','"+({awakenCore:'Awaken',evoOre:'Gear Evolution',enchantScroll:'Enchant',divineSpark:'Deify'}[id]||'Aurora Set')+"')"):gold('Use',"bagUse('"+id+"',1)")+(many>1?gold('Use '+many,"bagUse('"+id+"',"+many+")"):''))}
  else if(key[0]==='m'){const m=r.materialDefs.find(m=>m.id===id);if(m)bagCard(equipmentIcon(m.icon),m.color,m.name,'Material',r.state(S).materials[id],bagNotes[id])}
  else if(key==='t:seals')bagCard(denIcon('misc',0,4,1),bagHue('p'),'Talent Seal','Pet material',r.talentState(S).seals,'Pays for learning pet talents and for scrolls in the Talent Shop. Dungeon guardians and Jungle Trek chests give seals.',gold('Pet Talent',"$('#modal').close();go('cityPet');talentGo(0)"));
  else if(key==='t:books')bagCard(denIcon('misc',1,4,1),bagHue('o'),'Prophecy Book','Pet material',r.talentState(S).books,'Shows which talent Learn would inscribe before you decide to keep it.',gold('Pet Talent',"$('#modal').close();go('cityPet');talentGo(0)"));
@@ -302,7 +312,7 @@ function bagGain(g){
 // seal satchels in the bag (a chest that drops another chest opens that too), shows one window with everything merged,
 // then sorts the bag. Pet Eggs, XP items, tonics, tickets and set / awaken materials stay for her to use herself.
 const BAG_OPEN_KINDS=['Chest','Treasure','Bundle'],BAG_OPEN_IDS=['sealbag'];
-function bagSortOpen(){
+function bagSortOpen(redraw=cityBag){
  const r=WonderGear,merged=new Map(),gear=[];let opened=0;
  for(let pass=0;pass<6;pass++){
   const ids=r.bagItems.filter(i=>(BAG_OPEN_KINDS.includes(i.kind)||BAG_OPEN_IDS.includes(i.id))&&r.bagCount(S,i.id)>0).map(i=>i.id);
@@ -311,8 +321,8 @@ function bagSortOpen(){
    for(const g of res.gains){if(g.kind==='gear'||g.kind==='pet'||g.kind==='relic'||g.kind==='titan'||g.kind==='mind'){gear.push(g);continue}const k=g.kind+':'+(g.id||'');const m=merged.get(k);if(m)m.n=(m.n||0)+(g.n||0);else merged.set(k,{...g})}}
  }
  cityBagOrder='power';
- if(!opened){cityBag();toast('Sorted by rarity · no chests to open');return}
- save();refreshEquipmentSurface();cityBag();
+ if(!opened){redraw();toast('Sorted by rarity · no chests to open');return}
+ save();refreshEquipmentSurface();redraw();
  popup('<h2>Opened '+opened+' chest'+(opened>1?'s':'')+'</h2><div class="bag-gains">'+[...merged.values()].filter(g=>!(g.kind==='item'&&(BAG_OPEN_IDS.includes(g.id)||BAG_OPEN_KINDS.includes(r.bagItemById[g.id]?.kind)))).concat(gear).map(bagGain).join('')+'</div>');$('#modal').classList.add('bw-pop','bag-recv');
 }
 function bagUse(id,count){
@@ -329,7 +339,7 @@ function cityBag(){
  const things=bagThings(cityBagFilter,'bag',true,cityBagOrder),petTab=cityBagFilter==='Pet';
  $('#main').innerHTML=`<section class="satchel"><div class="satchel-top"><strong>Bag</strong>${satchelWallet()}</div><h1>Lv. ${level()} &nbsp;${esc(S.name)}</h1>
  <div class="satchel-stage"><div class="satchel-rail">${rails(0)}</div><div class="satchel-model"><div class="satchel-wings">${artImage(S.wings,'')}</div><img src="${reinaLookPath(false)}" alt="Reina"></div><div class="satchel-rail">${rails(5)}</div></div>
- <div class="satchel-actions${typeof Grace!=='undefined'?' gr6':''}"><button aria-label="Equipped wings" onclick="chooseSectionPage('wings')">${artImage(S.wings,'')}</button>${typeof Grace!=='undefined'?graceTile():''}${[['gem','Gem','gem'],['star','Star','star'],['equipment','Enhance','enhance']].map(([i,n,k])=>`<button class="gb-btn" onclick="gearBonusPop('${k}')">${uiIcon(i)}${n}<em>Lv. ${eqRules().gearBonusRow(S,k)}</em></button>`).join('')}<button aria-label="Equipped pet" onclick="selectedPetId=S.dragon;chooseSectionPage('collection')">${dragonSVG(pet)}</button></div>
+ <div class="satchel-actions${typeof Grace!=='undefined'?' gr6':''}"><button class="bag-slottile bst-w" aria-label="Equipped wings" onclick="chooseSectionPage('wings')">${artImage(S.wings,'')}</button>${typeof Grace!=='undefined'?graceTile():''}${[['gem','Gem','gem'],['star','Star','star'],['equipment','Enhance','enhance']].map(([i,n,k])=>`<button class="gb-btn" onclick="gearBonusPop('${k}')">${uiIcon(i)}${n}<em>Lv. ${eqRules().gearBonusRow(S,k)}</em></button>`).join('')}<button class="bag-slottile bst-p" aria-label="Equipped pet" onclick="selectedPetId=S.dragon;chooseSectionPage('collection')">${dragonSVG(pet)}</button></div>
  <div class="satchel-tabs">${bagTabs.map(t=>`<button aria-pressed="${t===cityBagFilter}" onclick="cityBagFilter='${t}';cityBag()">${denPlain}${t}</button>`).join('')}</div>
  <div class="satchel-scroll"><div class="satchel-grid">${bagPad(things.map(t=>t.gear?equipmentCell(t.gear):bagTile(t,"bagOpen('"+t.key+"')")))}</div></div>
  <div class="satchel-foot"><span>Capacity: ${petTab?things.length+'/'+bagPetCapacity:r.bagUsed(S)+'/'+r.bagCapacity}</span><button onclick="cityBagPick('Convert')">Convert</button><button onclick="go('cityDevour')">Devour</button><button onclick="bagSortOpen()">Sort</button></div>
@@ -369,7 +379,7 @@ function cityVault(){
  <div class="vault-hint">${picked?`<span><b>${esc(picked[1].name)}</b></span><button onclick="vaultShift()">${picked[0]==='v'?'Withdraw':'Deposit'}</button>`:'<span>Double tap the item to deposit or withdraw</span>'}<button onclick="vaultOrder=vaultOrder==='slot'?'power':'slot';cityVault()">Warehouse Sort</button></div>
  <div class="satchel-tabs">${vaultTabs.map(t=>`<button aria-pressed="${t===vaultTab}" onclick="vaultTab='${t}';cityVault()">${denPlain}${t}</button>`).join('')}</div>
  <div class="satchel-scroll"><div class="satchel-grid">${bagPad(mine.map(tile('b')))}</div></div>
- <div class="satchel-foot"><span>Capacity: ${r.bagUsed(S)}/${r.bagCapacity}</span><button onclick="cityBagOrder=cityBagOrder==='slot'?'power':'slot';cityVault()">Sort</button></div>
+ <div class="satchel-foot"><span>Capacity: ${r.bagUsed(S)}/${r.bagCapacity}</span><button onclick="bagSortOpen(cityVault)">Sort</button></div>
  ${satchelNav('Warehouse')}</section>`;
 }
 // ---- Devour: spare equipment feeds the Glimmer Maw ------------------------------------------------------------------
@@ -407,25 +417,32 @@ function cityDevour(){
  const stat=(icon,label,n,step)=>`<span>${uiIcon(icon)}${label} <b>+${fmt(n)}</b>${after>st.level?`<em>+${fmt(step*(after-st.level))}</em>`:''}</span>`;
  $('#main').innerHTML=`<section class="satchel maw-room"><div class="satchel-top"><strong>Devour</strong>${satchelWallet()}</div>
  <div class="maw-stage"><button class="maw-help" aria-label="How Devour works" onclick="devourInfo()">${denPlain}?</button><img class="maw-pic" src="${artPath('comp-bag-maw')}" alt="Glimmer Maw"><div class="maw-info"><h2>Glimmer Maw <b>Lv. ${st.level}${after>st.level?' → '+after:''}</b></h2><div class="maw-bar"><i style="width:${st.need?Math.min(100,st.into/st.need*100):100}%"></i>${gain&&st.need?`<u style="width:${Math.min(100,(st.into+gain)/st.need*100)}%"></u>`:''}<span>${st.need?fmt(st.into)+(gain?' + '+fmt(gain):'')+' / '+fmt(st.need):'Highest level'}</span></div><div class="maw-stats">${stat('attack','ATK',bonus.attack,r.devourStep.attack)}${stat('health','HP',bonus.health,r.devourStep.health)}${stat('defense','DEF',bonus.defense,r.devourStep.defense)}</div><button class="maw-auto" aria-pressed="${!!S.autoDevour}" onclick="devourAuto()">${denPlain}<i></i>Auto devour</button></div></div>
- <div class="satchel-scroll">${spare.length?`<div class="satchel-grid">${bagPad(spare.map(e=>equipmentCell(e,{act:'devourToggle('+e.uid+')',pressed:devourPicks.includes(e.uid)})),12)}</div>`:'<p class="maw-none">No spare equipment in the bag. Dungeon guardians and chests drop more.</p>'}</div>
+ <div class="satchel-scroll">${spare.length?`<div class="satchel-grid">${bagPad(spare.map(e=>equipmentCell(e,{act:'devourToggle('+e.uid+')',pressed:devourPicks.includes(e.uid)})),16)}</div>`:'<p class="maw-none">No spare equipment in the bag. Dungeon guardians and chests drop more.</p>'}</div>
  <div class="satchel-foot"><span>Chosen: ${devourPicks.length} · +${fmt(gain)} Maw EXP</span><button onclick="devourPop(0)" ${spare.length?'':'disabled'}>Devour Gear</button><button onclick="devourFeed()" ${devourPicks.length?'':'disabled'}>Devour</button></div>
  ${satchelNav('Devour')}</section>`;
 }
 
 function satchelNav(here=''){return ` <div class="satchel-nav"><button data-back aria-label="Back to city" onclick="go('home')">‹</button>${[['hud-bag','Bag',"go('cityBag')"],['hud-forge','Gear Crafting',"go('cityCraft')"],['hud-shop','Warehouse',"go('cityVault')"],['comp-bag-maw','Devour',"go('cityDevour')"]].map(([icon,n,action])=>`<button ${n===here?'aria-current="page"':''} onclick="${action}">${artImage(icon,'')}${n}</button>`).join('')}</div>`;}
 // ---- Gear Crafting: pieces of one quality make one piece of the next (WonderGear.gearRanks) --------------------------
-let craftRank=3,craftTier=null,craftGroup='Equipment',craftSlot=null,craftInputs=[];
-function craftFilter(rank,tier,group){craftRank=rank;craftTier=tier;craftGroup=group;craftInputs=[];cityCraft()}
-function craftSelect(slot){craftSlot=slot;cityCraft();craftPreview(slot)}
+let craftRank=3,craftTier=null,craftGroup='Equipment',craftSlot=null,craftInputs=[],craftRoute=0,craftCore=null;
+function craftFilter(rank,tier,group){if(rank!==craftRank)craftRoute=0;craftRank=rank;craftTier=tier;craftGroup=group;craftInputs=[];craftCore=null;cityCraft()}
+function craftSelect(slot){if(slot!==craftSlot)craftCore=null;craftSlot=slot;cityCraft();craftPreview(slot)}
+// Input route tabs (Red 3-Star / Dark Gold gear / Pink Gear / Tier-up), as in the reference.
+function craftRouteGo(i){craftRoute=i;craftInputs=[];craftCore=null;cityCraft()}
+function craftCorePick(){
+ const r=WonderGear,list=r.craftCores(S,craftSlot,craftTier,craftRank).sort((a,b)=>r.catalog[b.template].tier-r.catalog[a.template].tier);
+ popup('<h2>Choose a piece to tier up</h2><p>'+r.gearRanks[craftRank].name+' · lower than T'+craftTier+'</p>'+(list.length?'<div class="loom-pick">'+list.map(e=>equipmentCell(e,{act:'craftCoreSet('+e.uid+')'})).join('')+'</div>':'<p>No '+r.gearRanks[craftRank].name+' piece of this slot at a lower tier yet.</p>'));
+}
+function craftCoreSet(uid){craftCore=craftCore===uid?null:uid;if($('#modal').open)$('#modal').close();cityCraft()}
 // Item card of the piece a recipe makes (user photos of the reference: tap a slot tile -> what you will get).
 function craftPreview(slot){
- const r=WonderGear,q=r.gearRanks[craftRank],from=r.gearRanks[craftRank-1],id=slot+'-t'+craftTier,t=r.catalog[id];if(!t)return;
- const card=rank=>r.detail({uid:0,template:id,enhance:0,gems:0,stars:r.gearRanks[rank].stars,rank}),d=card(craftRank),before=card(craftRank-1);
+ const r=WonderGear,q=r.gearRanks[craftRank],from=r.gearRanks[r.craftRecipe(craftRank,craftTier,craftRoute).from],id=slot+'-t'+craftTier,t=r.catalog[id];if(!t)return;
+ const card=rank=>r.detail({uid:0,template:id,enhance:0,gems:0,stars:r.gearRanks[rank].stars,rank}),d=card(craftRank),before=card(r.craftRecipe(craftRank,craftTier,craftRoute).from);
  const lab=k=>r.labels[k]||k,val=(k,n)=>'+'+(Number.isInteger(n)?fmt(n):n.toFixed(2))+(r.percentKeys.has(k)?'%':'');
  const base={};for(const sec of [d.base,d.star])for(const [k,n]of Object.entries(sec))base[k]=Math.round((base[k]||0)+n);
  const rows=(o,star)=>Object.entries(o).filter(([,n])=>n).map(([k,n])=>`<p>${star?'<i>★</i>':''}<span>${lab(k)}</span><b>${val(k,n)}</b></p>`).join('');
  const gemKey=t.offense?'ATK / ARP':'HP / DEF',pieces=r.slots.find(x=>x.id===slot)?.name||slot;
- popup(`<div class="gc-card" style="--q:${q.color}"><div class="gc-head"><span class="loom-face q-${q.id}" style="--rarity:${q.color}">${gearArt(t)}<b>T${t.tier}</b>${q.stars?'<small>'+'★'.repeat(q.stars)+'</small>':''}</span><div><h2>T${t.tier} · ${t.name}</h2><p>Gear Power: <b>${fmt(d.power)}</b></p><p>Gear Level <b>${Math.max(1,r.requiredLevel(t.tier))}</b> · ${q.name}</p></div></div>
+ popup(`<div class="gc-card" style="--q:${q.color}"><div class="gc-head"><span class="loom-face q-${q.id}" style="--rarity:${q.color}">${gearArt(t)}<b>T${t.tier}</b>${starPips(q.stars)}</span><div><h2>T${t.tier} · ${t.name}</h2><p>Gear Power: <b>${fmt(d.power)}</b></p><p>Gear Level <b>${Math.max(1,r.requiredLevel(t.tier))}</b> · ${q.name}</p></div></div>
  <h3>Base Stats</h3><div class="gc-rows">${rows(base)}</div>
  ${Object.keys(d.perfect).length?`<h3>Perfect Stat</h3><div class="gc-rows gc-perf">${rows(d.perfect,true)}</div>`:''}
  <h3>Gem Stat</h3><div class="gc-rows gc-gem"><p>◇ <span>Empty socket (${gemKey})</span></p><p>◇ <span>Empty socket (${gemKey})</span></p><p>◇ <span>Empty socket (${gemKey})</span></p></div>
@@ -433,13 +450,14 @@ function craftPreview(slot){
  <div class="gc-foot"><span>${esc(S.name||'Reina')}</span><b>${t.tier} Tier ${pieces}</b></div></div>`);
  $('#modal')?.classList.add('gc-pop');
 }
-const craftPool=()=>WonderGear.craftInputs(S,craftGroup,craftTier,craftRank);
+const craftPool=()=>WonderGear.craftInputs(S,craftGroup,craftTier,craftRank,craftRoute);
+const craftFromName=()=>WonderGear.gearRanks[WonderGear.craftRecipe(craftRank,craftTier,craftRoute).from].name;
 const craftPlain=(a,b)=>a.enhance-b.enhance||a.gems-b.gems||a.uid-b.uid;
 const craftSource=()=>craftRank===WonderGear.gearCraftFrom?'Orange pieces drop from dungeon guardians.':'Make them one step higher in the list on the left.';
 // No uid: fill the empty places with the plainest spare pieces. A uid toggles that piece.
 function craftAdd(uid){
- const r=WonderGear,pool=craftPool(),need=r.craftRecipe(craftRank,craftTier).need;
- if(uid===undefined){craftInputs=[...craftInputs,...pool.filter(e=>!craftInputs.includes(e.uid)).sort(craftPlain).map(e=>e.uid)].slice(0,need);if(!craftInputs.length)toast('No spare '+r.gearRanks[craftRank-1].name+' pieces of T'+craftTier+'. '+craftSource())}
+ const r=WonderGear,pool=craftPool(),need=r.craftRecipe(craftRank,craftTier,craftRoute).need;
+ if(uid===undefined){craftInputs=[...craftInputs,...pool.filter(e=>!craftInputs.includes(e.uid)).sort(craftPlain).map(e=>e.uid)].slice(0,need);if(!craftInputs.length)toast('No spare '+craftFromName()+' pieces of T'+craftTier+'. '+craftSource())}
  else if(craftInputs.includes(uid))craftInputs=craftInputs.filter(x=>x!==uid);
  else if(pool.some(e=>e.uid===uid)&&craftInputs.length<need)craftInputs.push(uid);
  if($('#modal').open)$('#modal').close();
@@ -447,17 +465,17 @@ function craftAdd(uid){
 }
 function craftPick(){
  const r=WonderGear,rest=craftPool().filter(e=>!craftInputs.includes(e.uid)).sort(craftPlain);
- popup('<h2>Choose a piece</h2><p>'+r.gearRanks[craftRank-1].name+' · T'+craftTier+' · '+craftGroup+'</p>'+(rest.length?'<div class="loom-pick">'+rest.map(e=>equipmentCell(e,{act:'craftAdd('+e.uid+')'})).join('')+'</div>':'<p>No more spare pieces of this kind. '+craftSource()+'</p>'));
+ popup('<h2>Choose a piece</h2><p>'+craftFromName()+' · T'+craftTier+' · '+craftGroup+'</p>'+(rest.length?'<div class="loom-pick">'+rest.map(e=>equipmentCell(e,{act:'craftAdd('+e.uid+')'})).join('')+'</div>':'<p>No more spare pieces of this kind. '+craftSource()+'</p>'));
 }
 function craftShow(entries){
  const r=WonderGear,e=entries[0],t=r.catalog[e.template];
  popup('<h2>Crafted</h2><div class="loom-pick">'+entries.slice(0,12).map(x=>equipmentCell(x,{act:"$('#modal').close();openEquipment("+x.uid+")"})).join('')+'</div><p>'+(entries.length>1?entries.length+' × ':'')+r.gearRanks[r.gearRank(e)].name+' · '+t.name+'</p><p>Tap the piece to compare or equip it.</p>');
 }
 function craftCommit(){
- const r=WonderGear,result=r.craftGear(S,craftSlot,craftTier,craftRank,craftInputs);
+ const r=WonderGear,result=r.craftGear(S,craftSlot,craftTier,craftRank,craftInputs,Math.random,{route:craftRoute,core:craftCore});
  if(!result.ok){toast(result.error);return}
  if(result.success)r.socialNote(S,'Crafted '+r.gearRanks[craftRank].name+' '+r.catalog[result.entry.template].name+'.');
- craftInputs=[];save();cityCraft();
+ craftInputs=[];craftCore=null;save();cityCraft();
  if(result.success)craftShow([result.entry]);else toast('The synthesis failed: the pieces are lost.');
 }
 // Batch: every full recipe the spare pieces allow, for the chosen slot.
@@ -477,9 +495,19 @@ function craftBatchRun(){
  craftInputs=[];save();if($('#modal').open)$('#modal').close();cityCraft();craftShow(made);
 }
 function craftInfo(){
- const r=WonderGear,line=(q,n)=>{const c=r.craftRecipe(n);return '<p><b style="color:'+q.color+'">'+q.name+'</b> · '+(c?c.need+' × '+r.gearRanks[n-1].name+Object.entries(c.mats).map(([id,x])=>' + '+x+' '+r.materialDefs.find(m=>m.id===id).name).join(''):'dungeon guardians')+'</p>'};
+ const r=WonderGear,line=(q,n)=>{const c=r.craftRecipe(n);return '<p><b style="color:'+q.color+'">'+q.name+'</b> · '+(c?c.need+' × '+r.gearRanks[c.from].name+Object.entries(c.mats).map(([id,x])=>' + '+x+' '+r.materialDefs.find(m=>m.id===id).name).join(''):'dungeon guardians')+'</p>'};
  popup('<h2>Gear Crafting</h2><p>Dungeon guardians drop Orange, 1-Star Orange, Purple and Blue pieces. Orange (2★) is where crafting starts; Blue, Purple and 1-Star Orange feed the Glimmer Maw.</p><p>A recipe takes spare pieces of one tier and one family (any slot) and gives the piece you chose. It keeps the highest enhancement and gems of the pieces put in.</p><div class="den-tlist loom-ladder">'+r.gearRanks.map(line).join('')+'</div><p>A 2-Star Red takes three Orange pieces at T1-T4, four at T5-T12, five at T13-T20 and six from T21 and work from three pieces at a lower success rate at a lower success rate; a failed try loses the pieces.</p>');
 }
+// Red dot on a quality / tier when the spares for a 100% craft are there (user 2026-12-10, photo of the reference's Gear Crafting:
+// "Red Dot: Gears*5(100%)"). Any family for the quality button, the chosen family for the tier buttons.
+function craftDot(rank,tier,group){const r=WonderGear,rc=r.craftRecipe(rank,tier);if(!rc)return false;return r.craftInputs(S,group,tier,rank).length>=rc.need}
+function craftDotAny(rank){const r=WonderGear,open=Math.min(r.maxTier,r.unlockedTier(S));for(const g of r.gearGroups)for(let t=r.craftTierFrom(rank);t<=open;t++)if(craftDot(rank,t,g))return true;return false}
+const craftDotI='<i class="loom-dot" aria-hidden="true">!</i>';
+let craftAsideTop=0;
+// Star column on a gear tile: always sized to fit five stars inside the tile (user 2026-12-10: "the bottom star is cut off everywhere").
+const STAR_PATH='M12 1.5l3.1 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.3 5.6 20.9l1.5-7.1L1.7 8.9l7.2-.8z';
+// An SVG column, always five star heights tall, so it scales with the tile on every browser (iPad Safari kept the old size).
+function starPips(n){if(!n)return '';let g='';for(let i=0;i<n;i++)g+='<path transform="translate(0 '+(i*24)+')" d="'+STAR_PATH+'"/>';return '<small class="pips" aria-hidden="true"><svg class="pips-svg" viewBox="0 -1 24 122" preserveAspectRatio="xMinYMin meet">'+g+'</svg></small>'}
 function cityCraft(){
  if(typeof tierUpShown==='function'&&tierUpShown())return tierUpView();
  const r=eqRules(),eq=r.state(S);
@@ -488,27 +516,33 @@ function cityCraft(){
  const slots=r.slots.filter(s=>r.gearGroup(s.id+'-t1')===craftGroup);
  if(!slots.some(s=>s.id===craftSlot))craftSlot=slots[0].id;
  const open=Math.min(r.maxTier,r.unlockedTier(S)),mine=eq.items.filter(e=>!e.stored&&!e.starter&&r.gearGroup(e.template)===craftGroup&&[craftRank-1,craftRank].includes(r.gearRank(e)));
- const tiers=[...new Set([open,...mine.map(e=>r.catalog[e.template].tier)])].sort((a,b)=>b-a);
- if(!tiers.includes(craftTier))craftTier=[...new Set(mine.filter(e=>r.gearRank(e)===craftRank-1).map(e=>r.catalog[e.template].tier))].sort((a,b)=>b-a)[0]??open;
- const recipe=r.craftRecipe(craftRank,craftTier);
+ // Every tier T1 ... maxTier can be chosen at any time, whatever her level, highest first (user 2026-12-10).
+ const top=r.maxTier,lo=r.craftTierFrom(craftRank),tiers=Array.from({length:top-lo+1},(_,i)=>top-i);
+ if(!tiers.includes(craftTier))craftTier=[...new Set(mine.filter(e=>r.gearRank(e)===craftRank-1).map(e=>r.catalog[e.template].tier))].sort((a,b)=>b-a).find(t=>t>=lo)??Math.max(open,lo);
+ const routes=r.craftRoutesOf(craftRank,craftTier);if(!routes.some(x=>x.i===craftRoute))craftRoute=routes[0]?.i??0;
+ const recipe=r.craftRecipe(craftRank,craftTier,craftRoute);
+ const cores=recipe.up?r.craftCores(S,craftSlot,craftTier,craftRank):[];if(craftCore!==null&&!cores.some(e=>e.uid===craftCore))craftCore=null;
  const pool=craftPool();craftInputs=craftInputs.filter(id=>pool.some(e=>e.uid===id));
- const target=r.catalog[craftSlot+'-t'+craftTier],count=craftInputs.length,chance=r.craftChance(craftRank,count,craftTier),least=recipe.min;
- const mats=Object.entries(recipe.mats),ready=chance>0&&mats.every(([id,n])=>eq.materials[id]>=n);
- const pips=q=>q.stars?'<small>'+'★'.repeat(q.stars)+'</small>':'';
+ const target=r.catalog[craftSlot+'-t'+craftTier],count=craftInputs.length,chance=r.craftChance(craftRank,count,craftTier,craftRoute),least=recipe.min;
+ const mats=Object.entries(recipe.mats),ready=chance>0&&mats.every(([id,n])=>eq.materials[id]>=n)&&(!recipe.up||craftCore!==null);
+ const pips=q=>starPips(q.stars);
  const face=(t,q)=>`<span class="loom-face q-${q.id}" style="--rarity:${q.color}">${gearArt(t)}<b>T${t.tier}</b>${pips(q)}</span>`;
- const places=Array.from({length:recipe.need},(_,i)=>{const e=pool.find(x=>x.uid===craftInputs[i]);return e?equipmentCell(e,{act:'craftAdd('+e.uid+')',pressed:true}):`<button class="loom-plus" aria-label="Add a piece" onclick="craftPick()">${denPlain}+</button>`}).join('')+Array.from({length:recipe.places-recipe.need},()=>`<span class="loom-lock" title="Opens at a higher tier">🔒</span>`).join('');
+ const places=Array.from({length:recipe.need},(_,i)=>{const e=pool.find(x=>x.uid===craftInputs[i]);return e?'<span class="loom-in">'+equipmentCell(e,{act:'craftAdd('+e.uid+')',pressed:true})+'<i class="loom-minus" aria-hidden="true">−</i></span>':`<button class="loom-plus" aria-label="Add a piece" onclick="craftPick()">${denPlain}+</button>`}).join('')+Array.from({length:recipe.places-recipe.need},()=>`<span class="loom-lock" title="Opens at a higher tier">🔒</span>`).join('');
  const stuff=mats.map(([id,n])=>{const m=r.materialDefs.find(m=>m.id===id),have=eq.materials[id];return `<button class="satchel-stack bag-tile" style="--rarity:${m.color}" aria-label="${m.name}, ${have} of ${n}" onclick="materialInfo('${id}')">${denPlain}${equipmentIcon(m.icon)}<b class="${have<n?'low':''}">${bagNum(have)}/${n}</b></button>`}).join('');
  $('#main').innerHTML=`<section class="satchel loom"><div class="satchel-top"><strong>Gear Crafting</strong>${satchelWallet()}</div>
- <div class="loom-body"><aside>${typeof tierUpTab==='function'?tierUpTab(false):''}${r.gearRanks.map((q,n)=>r.craftRecipe(n)?`<button aria-pressed="${craftRank===n}" onclick="craftFilter(${n},null,craftGroup)">${denPlain}${q.name}</button>${craftRank===n?tiers.map(t=>`<button class="loom-tier" aria-pressed="${t===craftTier}" onclick="craftFilter(craftRank,${t},craftGroup)">${denPlain}T${t} Gear</button>`).join(''):''}`:'').join('')}</aside>
+ <div class="loom-body"><aside>${r.gearRanks.map((q,n)=>r.craftRecipe(n)?`<button aria-pressed="${craftRank===n}" onclick="craftFilter(${n},null,craftGroup)">${denPlain}${q.name}${craftDotAny(n)?craftDotI:''}</button>${craftRank===n?tiers.map(t=>`<button class="loom-tier" aria-pressed="${t===craftTier}" onclick="craftFilter(craftRank,${t},craftGroup)">${denPlain}T${t} Gear${craftDot(craftRank,t,craftGroup)?craftDotI:''}</button>`).join(''):''}`:'').join('')}</aside>
  <div class="loom-work"><button class="maw-help" aria-label="How crafting works" onclick="craftInfo()">${denPlain}?</button>
- <button class="loom-orbit" aria-label="Show the piece" onclick="craftPreview(craftSlot)">${denPlain}${face(target,rank)}</button><h2>${rank.name} · ${target.name}</h2>
+ <button class="loom-orbit" aria-label="${rank.name} · ${esc(target.name)}" title="${rank.name} · ${esc(target.name)}" onclick="craftPreview(craftSlot)">${denPlain}${face(target,rank)}</button>
+ ${(()=>{const d=r.detail({uid:0,template:craftSlot+'-t'+craftTier,enhance:0,gems:0,stars:rank.stars,rank:craftRank}),b={};for(const sec of [d.base,d.star])for(const [k,n]of Object.entries(sec||{}))b[k]=Math.round((b[k]||0)+n);const st=Object.entries(b).filter(([,n])=>n).slice(0,3).map(([k,n])=>`<span>${r.labels[k]||k} <b>+${fmt(n)}${r.percentKeys.has(k)?'%':''}</b></span>`).join('');return `<div class="loom-info" style="--q:${rank.color}"><strong>T${target.tier} ${esc(target.name)}</strong><em>${rank.name} · Power <b>${fmt(d.power)}</b></em><div>${st}</div></div>`})()}
  ${chance>0?`<b class="loom-rate">Success rate: ${Math.round(chance*100)}%</b>`:`<b class="loom-rate low">At least ${least} ${least===1?'piece':'pieces'}</b>`}
- ${stuff?`<div class="loom-row">${stuff}</div>`:''}
+ ${(()=>{const c=recipe.up?(()=>{const e=cores.find(x=>x.uid===craftCore);return e?'<span class="loom-in loom-core">'+equipmentCell(e,{act:'craftCorePick()',pressed:true})+(r.equipped(eq,e.uid)?'<i class="loom-worn">Equipped</i>':'')+'</span>':`<button class="loom-plus loom-core" aria-label="Choose a piece to tier up" onclick="craftCorePick()">${denPlain}+</button>`})():'';return c||stuff?`<div class="loom-row">${c}${stuff}</div>`:''})()}
  <div class="loom-row">${places}</div>
- <p>${count} / ${recipe.need} ${prev.name} · T${craftTier} · any ${craftGroup==='Equipment'?'equipment':craftGroup.toLowerCase()} slot${recipe.flex?'<br>The more gear added, the higher the success rate.':''}${pool.length?'':'<br>'+craftSource()}</p>
+ ${routes.length>1?`<div class="loom-routes">${routes.map(x=>`<button aria-pressed="${x.i===craftRoute}" onclick="craftRouteGo(${x.i})">${denPlain}${x.label}</button>`).join('')}</div>`:''}
+ 
  <div class="loom-buttons">${craftRank===r.gearCraftFrom?`<button onclick="craftBatch()" ${pool.length>=recipe.need?'':'disabled'}>${denPlain}Batch</button>`:''}<button onclick="craftAdd()" ${pool.length&&count<recipe.need?'':'disabled'}>${denPlain}Add</button><button onclick="craftCommit()" ${ready?'':'disabled'}>${denPlain}Synthesize</button></div>
  <div class="loom-slots">${slots.map(s=>`<button class="loom-slot" aria-label="${r.catalog[s.id+'-t'+craftTier].name}" aria-pressed="${s.id===craftSlot}" onclick="craftSelect('${s.id}')">${denPlain}${face(r.catalog[s.id+'-t'+craftTier],rank)}<em class="${pool.length>=least?'':'low'}">${pool.length}</em></button>`).join('')}</div>
  </div></div><div class="satchel-tabs loom-kinds">${r.gearGroups.map(g=>`<button aria-pressed="${g===craftGroup}" onclick="craftFilter(craftRank,null,'${g}')">${denPlain}${g}</button>`).join('')}</div>${satchelNav('Gear Crafting')}</section>`;
+ {const as=document.querySelector?.('#main .loom-body aside');if(as){as.scrollTop=craftAsideTop;const b=as.querySelector?.('.loom-tier[aria-pressed="true"]');if(b&&as.getBoundingClientRect){const r1=as.getBoundingClientRect(),r2=b.getBoundingClientRect();if(r2.top<r1.top||r2.bottom>r1.bottom)as.scrollTop+=r2.top-r1.top-(r1.height-r2.height)/2}as.onscroll=()=>{craftAsideTop=as.scrollTop}}}
 }
 // ---- Summon room: Basic and Advanced wells, the Mark Shop and the Summon Festival (rules: WonderGear.summon*) --------
 let summonPage='Basic',summonSkip=false,markFilter='All';
@@ -741,7 +775,7 @@ function cityContest(){
   $('#main').innerHTML=`<section class="satchel tw tw-fight"><div class="tw-top">${r.warFactions.map((f,i)=>`<span class="tw-score ${i===g.faction?'mine':''}" style="--tone:${f.color}">${warIcon(4+i)}<b>0</b></span>`).join('')}<span class="tw-clock"><b class="tw-time"></b><small class="tw-next"></small></span></div>
   <div class="tw-field" style="background-image:url('${artPath('comp-war-field')}')">${g.totems.map((t,i)=>`<button class="tw-totem" aria-label="${r.warFactions[i].name} totem" style="left:${t.x}%;top:${t.y}%" onpointerdown="warSend(${i})">${denPlain}<b class="tw-ring"></b>${warIcon(t.owner)}<i class="tw-hp"></i></button>`).join('')}${g.fighters.map(f=>`<span class="tw-f ${f.hero?'tw-me':''}" style="left:${f.x}%;top:${f.y}%;--tone:${r.warFactions[f.faction].color}">${portrait(['reina','nyra','kael','pip','vesper','briar','orin'][f.face])}<i class="tw-hp"></i>${f.hero?'<b>Reina</b>':''}</span>`).join('')}</div>
   <div class="tw-panel"><div class="tw-mine">${warIcon(4+g.faction)}<b>0</b><small>${warPaid?'your points':'practice'}</small><button class="tw-auto" aria-pressed="true" onpointerdown="warSend(-1)">${denPlain}Auto</button><button class="tw-fast" aria-pressed="${warFast}" onclick="warSpeed()">${denPlain}×2</button><button class="tw-skip" onclick="warSkip()">${denPlain}Skip</button></div>
-  <p class="tw-quest"></p><i class="tw-bar"><u></u></i><p class="tw-pending"></p><p class="tw-log"></p><small>Tap a totem to send Reina there</small></div>
+  <p class="tw-quest"></p><i class="tw-bar"><u></u></i></div>
   <div class="satchel-nav well-nav"><button data-back aria-label="Leave the fight" onclick="contestLeave()">‹</button></div></section>`;
   warPaint();return;
  }
@@ -891,7 +925,7 @@ function citySocial(){
   const letter=m?`<div class="soc-letter"><h3>${esc(m.title)}</h3><p>${m.kind==='note'?'A note for you:':'Dear Reina,'}</p><p>${esc(m.text)}</p><em>${esc(mailFrom(m))}${m.kind==='note'?' <small>AI</small>':''}</em><div class="soc-items">${/^Title earned:/.test(m.title)?`<button class="soc-title-go" onclick="go('titles')">${denPlain}Open Titles</button>`:Object.keys(m.items).length?cloudItems(m.items):'<small>No items</small>'}${m.claimed&&Object.keys(m.items).length?'<i class="soc-claimed">Claimed</i>':''}</div></div>`:`<div class="soc-letter"><p class="soc-empty">${kind==='mail'?'No mail.':'No thank-you notes yet.'}</p></div>`;
   body=`<div class="satchel-top"><strong>${kind==='mail'?'Mail':'Thank-you Note'}</strong></div>${letter}
   <div class="satchel-scroll soc-scroll">${list.map(x=>`<div class="soc-mail ${x.id===mailPick?'on':''} ${x.read?'':'new'}" onclick="mailOpen(${x.id})">${socIcon(kind==='mail'?(x.claimed?4:3):5)}<div><b>${kind==='mail'?esc(x.title):esc(x.from)+' <small>AI</small>'}</b><small>${stamp(x.t)}</small></div>${x.claimed?'':'<i class="soc-dot">!</i>'}<button class="soc-check" aria-pressed="${mailChecked.includes(x.id)}" onclick="event.stopPropagation();mailCheck(${x.id})">${denPlain}</button></div>`).join('')}</div>
-  <div class="soc-mailbar"><button class="soc-check" aria-pressed="${list.length&&list.every(x=>mailChecked.includes(x.id))}" onclick="mailAll('${kind}')">${denPlain}</button><span>Select All <b>${list.length}/${r.socialRules.mailMax}</b></span><button onclick="mailDrop()">${denPlain}Delete</button><button class="den-gold" onclick="mailTake('${kind}')">${denPlain}Claim</button></div>`;
+  <div class="soc-mailbar"><button class="soc-check" aria-pressed="${list.length&&list.every(x=>mailChecked.includes(x.id))}" onclick="mailAll('${kind}')">${denPlain}</button><span>Select All <b>${list.length}/${r.socialRules.mailMax}</b></span><button class="soc-del" onclick="mailDrop()">${denPlain}Delete</button><button class="den-gold" onclick="mailTake('${kind}')">${denPlain}Claim</button></div>`;
  }
  $('#main').innerHTML=`<section class="satchel soc soc-p-${socialPage.toLowerCase()}">${body}${nav}</section>`;
  if(socialPage==='Chat'){const feed=document.querySelector('.chat-feed');if(feed)feed.scrollTop=feed.scrollHeight;chatTick()}
@@ -1204,7 +1238,7 @@ function petOpen(page,id){petPageNext=page||'';if(id)homePetPick=id;go('cityPet'
 function petLeave(){if(petBack==='wonders'){petBack='';filter='wings';go('collection')}else go('home')}
 const petPages=['Formation','Gallery','Assist','Badge'];
 function petTab(page,id){
- petPage=page;petFocus=id||petFocus||S.dragon;if(page==='Badge'&&id)emblemFilter='All';cityPet();
+ if(page==='Badge'&&id&&petPage!=='Badge')emblemFilter='All';petPage=page;petFocus=id||petFocus||S.dragon;cityPet();
 }
 function setPetTeam(team){
  S.dragon=team[0];S.petPartners=team.slice(1,3);S.petAssist=team.slice(3);
@@ -1775,7 +1809,8 @@ function cityGameplay(){
  const name=playSections[playSection],material=playMaterials[playMaterial];
  const mount=playSection===0 && playMaterial===0;
  const title=playSection===0?'Resource Realms':name;
- const nav=(names,current,state)=>names.map((n,i)=>`<button aria-pressed="${current===i}" onclick="${state}=${i};cityGameplay()">${n}</button>`).join('');
+ const GP_TAB_ART=['material','challenge','team','arena','contest'];
+ const nav=(names,current,state)=>names.map((n,i)=>`<button aria-pressed="${current===i}" onclick="${state}=${i};cityGameplay()">${state==='playSection'?`<img class="gp-tab-ic" src="${artPath('gp-tab-'+GP_TAB_ART[i])}" alt="">`:''}${n}</button>`).join('');
  const tiers=mountTiers.map(([tier,level],i)=>`<button class="gp-tier" aria-pressed="${playTier===i}" onclick="playTier=${i};cityGameplay()">${artImage('hud-combat','')}<span><b>Mount Dungeon (${tier})</b><small>Unlocks at Lv. ${level}</small></span><i aria-label="Three star slots">☆☆☆</i></button>`).join('');
  const mountPanel=`<div class="gp-tiers">${tiers}</div><div class="gp-rewards"><b>Recommended Level: ${mountTiers[playTier][1]}</b><small>Clear with 3 stars to unlock 2× Sweep.</small><div>${dailyTokens(['hud-pet','hud-gift','hud-prisms','hud-pass'])}</div></div><div class="gp-actions"><button onclick="go('cityDaily');dailyOpen(4)">Auto Sweep</button><button disabled>Dungeon Raid<br><small>Free</small></button><button disabled>Double Sweep<br><small>500 crystals</small></button></div>`;
  const destinations=[null,['Mini Games','games'],['EXP Forest','expLobby'],null,null];
@@ -1810,7 +1845,7 @@ function cityBounty(){
 const huntModes=['World Boss','Personal Boss','Eternal Abyss','X-server'];
 let huntMode=0,huntFloor=1,huntSlot=0;
 // Boss Stats from the hall opens as a light card (CSS "Hunting hall, light look"); modal() clears the class.
-function huntPopLight(){$('#modal').classList.add('hunt-pop')}
+function huntPopLight(){$('#modal').classList.add('hunt-pop','den-pop')}
 function cityHunting(){
  const bosses=DUNGEONS.filter(d=>d.tier===huntFloor),boss=bosses[huntSlot];
  const mode=huntModes[huntMode],world=huntMode===0;
@@ -1913,22 +1948,27 @@ const cloudFactions=[
  ['Thornhart','Thornhaven','Briar Watch','#a5edb0']
 ];
 // Each row places the capital, two strongholds, then three outposts.
+// Each row places the capital, two strongholds, then three outposts (slots: 0 city, 1 / 2 forts, 3 entry island,
+// 4 perimeter island, 5 inner island), in % of the 600 x 800 board.
+// Cloud War sizes (user 2026-12-11: "we still need two maps, for 2 factions and for 3"): the war changes every UTC week
+// (Monday) in turn 3 -> 2 -> 4 factions (`cloudMapCount`); a new war starts the holdings afresh (`cloudMapCheck`).
+// 2: Galewing below, Embercrest above (point mirror); 3: Galewing below, the other two in the upper corners
+// (one sector turned by 120 degrees, squeezed to the portrait board); 4: the hand-laid quarters.
+const cloudSector3=[[0,118],[-128,160],[128,160],[-92,292],[100,292],[0,226]];
 const cloudLayouts={
- 2:[
-  [[78,35],[55,18],[40,39],[19,12],[79,10],[15,35]],
-  [[78,65],[55,82],[40,61],[19,88],[79,90],[15,65]]
- ],
- 3:[
-  [[17,20],[32,16],[10,34],[43,15],[20,27],[6,43]],
-  [[83,20],[68,16],[90,34],[57,15],[80,27],[94,43]],
-  [[50,81],[19,68],[81,68],[12,52],[88,52],[67,77]]
- ],
+ 2:(()=>{const g=[[50,60],[22,69],[78,69],[32,90],[76,89],[50,78]];return [g,g.map(([x,y])=>[100-x,100-y])]})(),
+ 3:[0,1,2].map(q=>cloudSector3.map(([x,y])=>{const a=q*2*Math.PI/3,c=Math.cos(a),n=Math.sin(a),X=(x*c-y*n)*.8,Y=(x*n+y*c)*1.12;
+  return [Math.round((300+X)/6*10)/10,Math.round((400+Y)/8*10)/10]})),
  4:[0,1,3,2].map(turns=>
   [[-11,-9],[-24,-24],[-26,0],[-36,-35],[-43,0],[-32,-16]].map(([x,y])=>{
    for(let turn=0;turn<turns;turn++)[x,y]=[-y,x];
    return [50+x,50+y];
   }))
 };
+// Where each faction's skyship waits (2: the corners as on the big map; 3: beside the entry island, away from labels).
+const cloudShips={2:(_,q)=>q?[552,48]:[48,752],3:(p,q)=>{const [dx,dy]=[[-118,24],[-34,-98],[28,112]][q];return [Math.max(46,Math.min(554,p.x*6+dx)),Math.max(34,Math.min(766,p.y*8+dy))]}};
+// Sky painting under each board.
+const cloudMapArt={2:'cloud-war-dawn',3:'cloud-war-aurora',4:'cloud-war-heavens'};
 const cloudRanks=['Capital','Stronghold','Stronghold','Outpost','Outpost','Outpost'];
 const cloudDefenders={
  Outpost:['Guard','Guard','Guard'],
@@ -1937,6 +1977,23 @@ const cloudDefenders={
 };
 const duelRanks=['Capital','Fortress','Fortress','Island','Island','Island'];
 let cloudCount=4;
+// Which war runs this UTC week; the Journal's test panel can pin one (localStorage `wow-cloud-map`).
+function cloudMapCount(now=Date.now()){
+ try{const f=+localStorage.getItem('wow-cloud-map');if([2,3,4].includes(f)&&typeof levelToolOn==='function'&&levelToolOn())return f}catch{}
+ return [3,2,4][((WonderGear.cloudWeek(now)-WonderGear.cloudWeek(Date.UTC(2026,11,14)))%3+3)%3];
+}
+const cloudActive=()=>cloudFactions.slice(0,cloudCount);
+// Cloud Hunt beasts on the smaller boards: the k-th spot of CloudHunt.spots maps to the k-th freest open-sky point
+// (furthest from every city, at least 120 px apart), worked out once per board.
+const cloudHuntSpots={};
+function cloudHuntSpot(spot){
+ if(cloudCount===4)return spot;
+ if(!cloudHuntSpots[cloudCount]){const nodes=cloudLayouts[cloudCount].flat(),c=[];
+  for(let x=10;x<=90;x+=4)for(let y=8;y<=92;y+=3){const d=Math.min(...nodes.map(([a,b])=>Math.hypot((a-x)*6,(b-y)*8)));c.push([x,y,d])}
+  c.sort((a,b)=>b[2]-a[2]);const pick=[];for(const p of c){if(pick.length>=CloudHunt.spots.length)break;if(pick.every(q=>Math.hypot((q[0]-p[0])*6,(q[1]-p[1])*8)>=120))pick.push([p[0],p[1]])}
+  cloudHuntSpots[cloudCount]=pick}
+ const i=CloudHunt.spots.findIndex(q=>q[0]===spot[0]&&q[1]===spot[1]);return cloudHuntSpots[cloudCount][i]||spot;
+}
 const cloudSectorNames=[
  ['Larkspire','Kitewatch','Galehold','Wispwake','Sailfern','Swiftmere'],
  ['Cinderkeep','Ashvault','Flarewatch','Coalpetal','Emberfen','Sparkreef'],
@@ -1946,8 +2003,8 @@ const cloudSectorNames=[
 function cloudTerritories(){
  return cloudLayouts[cloudCount].flatMap((points,i)=>{
   const [owner,capital,fort,color]=cloudFactions[i];
-  const names=cloudCount===4?cloudSectorNames[i]:cloudCount===2?[capital,fort+' Fortress',owner+' Fortress',...(i===0?['Snowpeak Island','Winddance Island','Thunderstone Island']:['Snowfox Island','Firebird Island','Sunrise Island'])]:[capital,fort,owner+' Keep',owner+' Lookout',owner+' Camp',owner+' Gate'];
-  return points.map(([x,y],j)=>({owner,color:cloudCount===4&&i===0?'#ffdb70':color,x,y,name:names[j],rank:(cloudCount!==3?duelRanks:cloudRanks)[j]}));
+  const names=cloudSectorNames[i];
+  return points.map(([x,y],j)=>({owner,color:i===0?'#ffdb70':color,x,y,name:names[j],rank:duelRanks[j]}));
  });
 }
 const cloudPortalRewards={
@@ -1999,13 +2056,22 @@ const cloudLocalRoads=[[0,1],[0,2],[1,2],[1,5],[2,5],[2,4],[3,4],[3,5]];
 // this"): from a city a faction holds it may push along the dashed road into the next faction's city (Wispwake / Kitewatch
 // -> Emberfen, Larkspire -> Lunavale -> Duskhaven, Galehold -> Duskhaven ...). Sectors go clockwise NW, NE, SE, SW.
 const cloudSectorRing=[0,6,18,12],cloudAcross=[[0,0],[0,2],[1,2],[1,4],[3,4]];
+// Smaller wars: neighbouring sectors are joined capital to capital and by the facing forts
+// (2: both forts cross the middle; 3: one fort of each pair, so the roads never cross).
+const cloudCross={2:[[0,0],[1,2],[2,1]],3:[[0,0],[1,2]]};
 function cloudRoads(){
  const out=[];
- for(const [q,base] of cloudSectorRing.entries()){
-  const next=cloudSectorRing[(q+1)%4];
-  for(const [a,b] of cloudLocalRoads)out.push([base+a,base+b,false]);
-  for(const [a,b] of cloudAcross)out.push([base+a,next+b,true]);
+ if(cloudCount===4){
+  for(const [q,base] of cloudSectorRing.entries()){
+   const next=cloudSectorRing[(q+1)%4];
+   for(const [a,b] of cloudLocalRoads)out.push([base+a,base+b,false]);
+   for(const [a,b] of cloudAcross)out.push([base+a,next+b,true]);
+  }
+  return out;
  }
+ for(let q=0;q<cloudCount;q++)for(const [a,b] of cloudLocalRoads)out.push([q*6+a,q*6+b,false]);
+ const ring=cloudCount===2?[[0,1]]:[[0,1],[1,2],[2,0]];
+ for(const [qa,qb] of ring)for(const [a,b] of cloudCross[cloudCount])out.push([qa*6+a,qb*6+b,true]);
  return out;
 }
 // Can faction f open city i now? Its own entry island always; any other city joined by a road to one f holds.
@@ -2015,23 +2081,29 @@ function cloudCanOpen(f,i){
  return cloudRoads().some(([a,b])=>(a===i&&cloudOwner(b)===f)||(b===i&&cloudOwner(a)===f));
 }
 function cloudReachable(i){
- if(cloudCount!==4)return true;
  return cloudOwner(i)===cloudMine||cloudCanOpen(cloudMine,i);
 }
-const cloudVeiled=i=>cloudCount===4&&!cloudReachable(i);
+const cloudVeiled=i=>!cloudReachable(i);
 const cloudHeld=f=>cloudTerritories().filter((_,i)=>cloudOwner(i)===f).length;
 let cloudSeenOpen=null;// cities seen unveiled on the last map render (null until the first render)
 const cloudAlive=index=>cloudPortalSlots.filter(([role],slot)=>cloudDamage(index,slot)<cloudEnemyHealth[role]).length;
 const cloudClock=()=>{const n=Math.max(0,Math.ceil((WonderGear.cloudRoundEnds(Date.now())-Date.now())/1000));return String(Math.floor(n/3600)).padStart(2,'0')+':'+String(Math.floor(n%3600/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')};
 const cloudTokenIcon=()=>artImage('hud-cloud','Cloud Tokens','cloud-token');
 // A new round brings every defender back; territories taken in the old round stay with their faction.
+// A new war (another UTC week, or another number of factions) starts every city afresh.
+function cloudMapCheck(now=Date.now()){
+ const key=WonderGear.cloudWeek(now)*10+cloudCount,v=S.cloud;if(!v||v.mp===key)return false;
+ const had=v.mp!==undefined;v.mp=key;if(!had)return false;// saves from before keep what they hold this week
+ v.held={};v.got=[];delete S.cloudWarHits;S.cloudPatrol={hits:{},last:Date.now()};save();return true;
+}
 function cloudRoundCheck(){
+ cloudMapCheck();
  const owners={};for(let i=0;i<WonderGear.cloudRules.territories;i++){const f=cloudFactionScores(i).findIndex(p=>p>=80);if(f>=0)owners[i]=f}
  if(!WonderGear.cloudNewRound(S,owners))return false;
  delete S.cloudWarHits;S.cloudPatrol={hits:{},last:Date.now()};save();return true;
 }
 // A city of her own faction that has not paid its ownership reward this round shows a chest above it.
-const cloudChestReady=i=>cloudCount===4&&cloudOwner(i)===cloudMine&&!WonderGear.cloudState(S).got.includes(i);
+const cloudChestReady=i=>cloudOwner(i)===cloudMine&&!WonderGear.cloudState(S).got.includes(i);
 function cloudOwnClaim(i){
  const place=cloudTerritories()[i];if(!place||!cloudChestReady(i))return;
  const items=WonderGear.cloudOwnTake(S,i,place.rank);if(!items)return;WonderGear.socialNote(S,'Ownership reward of '+place.name+' collected.');
@@ -2071,7 +2143,7 @@ function cloudShopShow(){
 }
 function cloudBuy(id){const r=WonderGear;if(!r.buyCloud(S,id)){const w=r.cloudShop.find(x=>x.id===id);toast(w&&r.wareLeft(S,'cloud',w)<1?'Sold out this week.':'Not enough Cloud Tokens.');return}save();cloudShopShow();toast(r.bagItemById[id].name+' sent to the bag')}
 function cloudStatusShow(){
- const rows=cloudFactions.map((f,i)=>{let held=0,pts=0;for(let t=0;t<WonderGear.cloudRules.territories;t++){if(cloudOwner(t)===i)held++;pts+=cloudFactionScores(t)[i]||0}return {f,i,held,pts}}).sort((a,b)=>b.held-a.held||b.pts-a.pts);
+ const rows=cloudActive().map((f,i)=>{let held=0,pts=0;for(let t=0;t<WonderGear.cloudRules.territories;t++){if(cloudOwner(t)===i)held++;pts+=cloudFactionScores(t)[i]||0}return {f,i,held,pts}}).sort((a,b)=>b.held-a.held||b.pts-a.pts);
  popup('<h2>Faction Battle Status</h2><p>Round ends in <b>'+cloudClock()+'</b>. A territory goes to the first faction with 80 points in it this round, and stays with it after the round.</p><div class="cloud-table"><div><b>Faction</b><b>Territories</b><b>Points this round</b></div>'+rows.map(x=>'<div class="'+(x.i===cloudMine?'me':'')+'"><span style="color:'+x.f[3]+'">'+x.f[0]+(x.i===cloudMine?' (you)':'')+'</span><b>'+x.held+'</b><b>'+x.pts+'</b></div>').join('')+'</div>');
 }
 const cloudRivals=[['Nyra',1],['Kael',2],['Pip',3],['Vesper',0],['Briar',2],['Orin',3],['Lumi',1],['Thane',0],['Sable',2]];
@@ -2118,12 +2190,12 @@ function startCloudPatrol(){
  clearInterval(cloudBotTimer);
  S.cloudPatrol??={hits:{},last:Date.now()};
  cloudBotTimer=setInterval(()=>{
-  if(screen!=='cloudWar'||cloudCount!==4){clearInterval(cloudBotTimer);return;}
+  if(screen!=='cloudWar'){clearInterval(cloudBotTimer);return;}
   if(cloudRoundCheck()&&!cloudPlayerDuel){cityCloudWar();return}
   cloudHud();
   if(document.hidden||Date.now()-S.cloudPatrol.last<6500)return;
   let moved=false;
-  for(let faction=0;faction<4;faction++){
+  for(let faction=0;faction<cloudCount;faction++){
    const target=cloudBotTarget(faction);
    if(!target)continue;
    const {index,slot}=target;
@@ -2256,7 +2328,7 @@ function cloudPill(){
 }
 function cloudStrike(index,slot){
  const defender=cloudPortalSlots[slot],place=cloudTerritories()[index];
- if(screen!=='cloudWar'||cloudCount!==4||!defender||!place||(Math.floor(index/6)!==cloudMine&&cloudVeiled(index)))return;
+ if(screen!=='cloudWar'||!defender||!place||(Math.floor(index/6)!==cloudMine&&cloudVeiled(index)))return;
  if(cloudDamage(index,slot)>=cloudEnemyHealth[defender[0]])return;
  const field=$('.cloud-field.map-4');if(field)cloudMapOffset=[field.scrollLeft,field.scrollTop];
  if(!cloudBattle||cloudBattle.index!==index||cloudBattle.slot!==slot||cloudBattle.done){if(cloudBattle)cloudFightStop(true);cloudFightStart(index,slot)}
@@ -2355,7 +2427,7 @@ function cloudPortalPreview(place,index){
  const pads=({Island:[[50,39],[25,39],[76,39],[50,69],[10.5,24],[10.5,60],[88.5,24],[89,60],[26,85],[74,85]],
   Fortress:[[50,37],[27,39],[72.5,39],[50,70],[15,25],[14.5,52],[85,25],[85,52],[27,81],[72.5,81]],
   Capital:[[50,40],[24,44],[75,44],[50,69],[9.5,29],[9,60],[90.5,29],[91,60],[26,85],[75,85]]})[place.rank]||[[50,37],[27,40],[73,40],[50,64],[13,20],[13,52],[87,20],[87,52],[32,82],[68,82]];
- if(cloudCount!==4){
+ if(false){
   const defenders=cloudPortalSlots.map(([role,x,y,art])=>`<div class="portal-defender" data-role="${role}" style="left:${x}%;top:${y}%"><small>${role==='Boss'?'Golden Boss':role}</small>${artImage('guardian-t'+art,role)}</div>`).join('');
   return `<section class="cloud-portal-preview"><h2>${place.name}</h2><p>${place.owner} · ${place.rank==='Capital'?'Holy City':place.rank}</p><div class="portal-defenders"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${paths}"/></svg>${defenders}</div><p>Boss personal point pool <b>${rewards.personal}</b></p><div>${dailyTokens(['hud-prisms','hud-gems',rewards.armor])}</div></section>`;
  }
@@ -2374,18 +2446,16 @@ function cloudPortalPreview(place,index){
   <div class="den-actions">${cloudChestReady(index)?`<button class="den-gold city-own" onclick="cloudOwnClaim(${index})">${denPlain}Ownership Reward</button>`:''}<button class="den-gold city-go" onclick="cloudGo(${index})" ${mine&&pick>=0?'':'disabled'}>${denPlain}Go</button></div></section>`;
 }
 function cloudTerritory(index){
- if(cloudCount===4&&cloudRoundCheck())cityCloudWar();
+ if(cloudRoundCheck())cityCloudWar();
  const place=cloudTerritories()[index];
- if(cloudCount!==3){modal(cloudPortalPreview(place,index));return}
+ modal(cloudPortalPreview(place,index));return;
  const portraits=cloudDefenders[({Island:"Outpost",Fortress:"Stronghold"})[place.rank]||place.rank].map((role,i)=>'<span>'+artImage('guardian-t'+(7+i),'')+'<small>'+role+'</small></span>').join('');
  modal('<h2>'+place.name+'</h2><p>'+place.rank+' · '+place.owner+'</p><div class="cloud-guards">'+portraits+'</div><h3>Killing Rewards</h3><p>Territory points · 30</p>'+dailyTokens(['hud-prisms','hud-gems','gear-armor-t6']));
 }
-function cloudBrief(page){
- const names=['3-Faction War','2-Faction War','4-Faction War','Twin Sanctum','Four Sanctums'];
- const descriptions=['Three capitals command the sky roads.','Two factions compete for the sky island.','Four factions defend their own capitals.','Four factions contest two holy cities.','Four factions contest four holy cities.'];
- const days=[null,10,14,50,90];
- const body='<h2>'+names[page]+'</h2><p>'+descriptions[page]+'</p>'+(days[page]?'<p>Opens on server day '+days[page]+'</p>':'')+(page===2?'<p>Each faction has six cities: its Holy City, two fortresses and three islands. A city opens for the faction when it scores 80 points there by defeating defenders. When both cities at the ends of a road are open, the road lights up; open all six and the whole network shines.</p><p>Dashed roads lead into other factions\' lands. From any city your faction holds you can push along a road into the next one: a gold dashed road marks where you can go now, and 80 points take the city for your faction. Every faction can do the same; a city taken this way stays yours for the next rounds.</p><p>Daily Carnage Point allowance: 1200. Weekly shop allowance: 80 additional points.</p>':page===1?'<p>Each capital connects to two fortresses guarding three islands.</p>':page<3?'<p>Each faction holds three outposts, two strongholds and one capital.</p>':'')+'<div class="cloud-brief-tabs">'+names.map((n,i)=>'<button aria-pressed="'+(i===page)+'" onclick="cloudBrief('+i+')">'+n+'</button>').join('')+'</div>';
- if($('#modal').open)$('#modalBody').innerHTML=body;else modal(body);
+function cloudBrief(){
+ const n=cloudCount,next=[3,2,4][[3,2,4].indexOf(n)+1]||3;
+ const body='<h2>'+n+'-Faction War</h2><p>'+({2:'Two factions face each other across the sky.',3:'Three factions meet where their sky roads cross.',4:'Four factions defend their own quarters of the sky.'})[n]+' A new war starts every Monday (00:00 UTC); next week: '+next+' factions.</p><p>Each faction has six cities: its Holy City, two fortresses and three islands. A city opens for the faction when it scores 80 points there by defeating defenders. When both cities at the ends of a road are open, the road lights up; open all six and the whole network shines.</p><p>Dashed roads lead into other factions\' lands. From any city your faction holds you can push along a road into the next one: a gold dashed road marks where you can go now, and 80 points take the city for your faction. Every faction can do the same; a city taken this way stays yours for the next rounds of the war.</p><p>Daily Carnage Point allowance: 1200. Weekly shop allowance: 80 additional points.</p>';
+ if($('#modal').open)$('#modalBody').innerHTML=body;else popup(body);$('#modal').classList.add('bw-pop','cw-brief');
 }
 function cloudFourBoard(nodes){
  // A road inside one faction's sector lights up once BOTH of its cities are open (80 points each) for that faction;
@@ -2406,15 +2476,17 @@ function cloudFourBoard(nodes){
   return `<path d="${path}" fill="none" stroke="${nodes[a].color}" stroke-width="2.2" opacity=".55" stroke-linecap="round" pointer-events="none"/>`;
  };
  const roads=cloudRoads().map(([a,b])=>route(a,b));
- const ships=cloudFactions.map((faction,sector)=>{
+ const ships=cloudActive().map((faction,sector)=>{
   const first=sector*6+3, island=nodes[first];
-  const x=sector%2?552:48,y=sector<2?49:751;
+  let x=sector%2?552:48,y=sector<2?49:751;
+  // Smaller wars: the skyship waits outside the entry island, away from the board's centre.
+  if(cloudCount!==4)[x,y]=cloudShips[cloudCount](island,sector);
   const endX=island.x*6,endY=island.y*8;
   const trail=`M ${x} ${y} Q ${x} ${(y+endY)/2} ${endX} ${endY}`;
   roads.push(`<g fill="none" stroke-linecap="round"><path d="${trail}" stroke="${island.color}" stroke-width="9" opacity=".5" filter="url(#cloudRoadGlow)"/><path d="${trail}" stroke="${island.color}" stroke-width="4"/><path d="${trail}" stroke="#fff7db" stroke-width="2" stroke-dasharray="2 6"/></g>`);
   return `<g transform="translate(${x} ${y})" role="button" tabindex="0" aria-label="${faction[0]} skyship to ${island.name}" onclick="cloudTerritory(${first})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();cloudTerritory(${first})}" style="cursor:pointer"><rect x="-32" y="-24" width="64" height="54" fill="transparent"/><image href="assets/generated/hud-isle-skyship.webp" x="-24" y="-24" width="48" height="43"/><text y="29" fill="${island.color}" stroke="#152333" stroke-width="3" paint-order="stroke" font-size="11" font-weight="bold">${faction[0]}</text></g>`;
  }).join('');
- const patrols=cloudFactions.map((_,faction)=>cloudBotTarget(faction));
+ const patrols=cloudActive().map((_,faction)=>cloudBotTarget(faction));
  const markers=nodes.map((p,i)=>{
   const city=p.rank==='Capital',island=p.rank==='Island';
   const faction=p.owner.toLowerCase();
@@ -2445,7 +2517,7 @@ function cloudFourBoard(nodes){
   return `<g transform="translate(${p.x*6} ${p.y*8})" role="button" tabindex="0" aria-label="${p.owner}: ${p.name}, ${p.rank}" onclick="cloudTerritory(${i})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();cloudTerritory(${i})}" style="cursor:pointer"><rect x="${-width/2}" y="${-size*.65}" width="${width}" height="${size+24}" fill="transparent"/><image href="${artPath(asset)}" x="${-spriteSize/2}" y="${size*.3-spriteSize}" width="${spriteSize}" height="${spriteSize}"/>${veil}${reveal}<rect x="-17" y="${size*.3-2}" width="34" height="10" rx="5" fill="#1d2b44" fill-opacity=".6"/><text y="${size*.3+5.6}" fill="#fff" font-size="7" font-weight="700">Boss: <tspan fill="${alive?'#8dff7a':'#ff9a9a'}">${alive}</tspan></text><path d="M${-ribbonWidth/2-4} ${size*.3+10}h${ribbonWidth+8}l-3 6 3 6h${-ribbonWidth-8}l3-6z" fill="url(#cloudRibbon)" stroke="#b07a22" stroke-width="1.2"/><text y="${size*.3+19.2}" fill="#5a3406" font-size="${fontSize}" font-weight="800">${label}</text>${here}</g>`+chest;
  }).join('');
  cloudSeenOpen=new Set(nodes.map((_,k)=>k).filter(k=>!cloudVeiled(k)&&cloudOwner(k)===cloudMine));
- return `<svg class="cloud-four-board" viewBox="0 0 600 800" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Four faction territories" text-anchor="middle" font-family="system-ui"><defs><filter id="cloudRoadGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3"/></filter><clipPath id="cloudChestClip"><rect x="-12" y="-12" width="24" height="24"/></clipPath><linearGradient id="cloudRibbon" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4c8"/><stop offset="1" stop-color="#f2c45a"/></linearGradient><filter id="cloudVeilBlur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter><radialGradient id="cloudChestGlow"><stop offset="0" stop-color="#fff3a0" stop-opacity=".95"/><stop offset=".45" stop-color="#ffc84a" stop-opacity=".55"/><stop offset="1" stop-color="#ff9a2a" stop-opacity="0"/></radialGradient></defs><image href="assets/generated/cloud-war-heavens.webp" width="600" height="800" preserveAspectRatio="xMidYMid slice" pointer-events="none"/><rect width="600" height="800" fill="#416c9a" opacity=".14" pointer-events="none"/>${roads.join('')}${ships}${markers}${typeof cloudHuntLayer==='function'?cloudHuntLayer():''}</svg>`;
+ return `<svg class="cloud-four-board" viewBox="0 0 600 800" preserveAspectRatio="xMidYMid meet" role="group" aria-label="${cloudCount} faction territories" text-anchor="middle" font-family="system-ui"><defs><filter id="cloudRoadGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3"/></filter><clipPath id="cloudChestClip"><rect x="-12" y="-12" width="24" height="24"/></clipPath><linearGradient id="cloudRibbon" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4c8"/><stop offset="1" stop-color="#f2c45a"/></linearGradient><filter id="cloudVeilBlur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter><radialGradient id="cloudChestGlow"><stop offset="0" stop-color="#fff3a0" stop-opacity=".95"/><stop offset=".45" stop-color="#ffc84a" stop-opacity=".55"/><stop offset="1" stop-color="#ff9a2a" stop-opacity="0"/></radialGradient></defs><image href="${artPath(cloudMapArt[cloudCount])}" width="600" height="800" preserveAspectRatio="xMidYMid slice" pointer-events="none"/><rect width="600" height="800" fill="#416c9a" opacity=".14" pointer-events="none"/>${roads.join('')}${ships}${markers}${typeof cloudHuntLayer==='function'?cloudHuntLayer():''}</svg>`;
 }
 function cloudLinkedMap(nodes){
  const links=[[0,1],[0,2],[1,3],[1,4],[2,3],[2,5]];
@@ -2465,20 +2537,22 @@ function cloudLinkedMap(nodes){
  return '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+capitalRoad+roads+'</svg>'+places;
 }
 function cityCloudWar(){
+ cloudCount=cloudMapCount();
  const previous=$('.cloud-field.map-4');
- const offset=previous&&[previous.scrollLeft,previous.scrollTop];
+ const offset=previous&&(previous.dataset?.n??cloudCount)==cloudCount&&[previous.scrollLeft,previous.scrollTop];
  const nodes=cloudTerritories();
  const symbols={Capital:'♛',Stronghold:'♜',Outpost:'⚑'};
  const markers=nodes.map((p,i)=>`<button class="cloud-place" data-rank="${p.rank}" aria-label="${p.owner}: ${p.name}, ${p.rank}" title="${p.name} · ${p.rank}" style="left:${p.x}%;top:${p.y}%;--banner:${p.color}" onclick="cloudTerritory(${i})"><span class="map-token" aria-hidden="true">${symbols[p.rank]}</span></button>`).join('');
- if(cloudCount===4)cloudRoundCheck();
+ cloudRoundCheck();
  const cv=WonderGear.cloudState(S);
- $('#main').innerHTML='<section class="cloud-war"><div class="cloud-heading"><strong>Cloud War</strong>'+(cloudCount===4?'<span class="cloud-round">This round ends in <b data-round>'+cloudClock()+'</b></span>':'<small>Battle starts at 19:30</small>')+'</div><div class="cloud-field map-'+cloudCount+'"><div class="cloud-map-plane">'+(cloudCount===4?cloudFourBoard(nodes):cloudCount===2?cloudLinkedMap(nodes):markers)+'</div></div>'+(cloudCount===4?'<div class="cloud-carnage">'+artImage('hud-rush','')+'<span>Carnage Points<b data-carnage>'+cloudCarnageLeft()+' / '+WonderGear.cloudRules.carnageCap+'</b><button class="cloud-plus" onclick="cloudFlaskShow()" aria-label="Buy Carnage Points">'+denPlain+'+</button></span><span class="cloud-open">'+cloudFactions[cloudMine][0]+' cities open <b>'+cloudOpen(cloudMine)+' / 6</b>'+(cloudHeld(cloudMine)>cloudOpen(cloudMine)?' · <b>+'+(cloudHeld(cloudMine)-cloudOpen(cloudMine))+'</b> taken':'')+'</span></div>':'')+'<div class="cloud-actions"><button data-back aria-label="Back to city" onclick="go(\'home\')">‹</button>'+(cloudCount===4?[[0,'Cloud Shop','cloudShopShow()'],[1,'Faction Status','cloudStatusShow()'],[2,'Point Rewards','cloudPointsShow()'],[3,'Rankings','cloudRankShow()']].map(([icon,name,act])=>'<button class="cloud-tool" onclick="'+act+'">'+denPlain+cloudToolIcon(icon)+name+(name==='Point Rewards'?'<i class="cloud-dot"'+(cloudClaimable()?'':' hidden')+'></i>':'')+'</button>').join(''):'')+(cloudCount===4&&typeof cloudHuntTool==='function'?cloudHuntTool():'')+'<button class="cloud-tool" onclick="cloudBrief('+[3,2,4].indexOf(cloudCount)+')">'+denPlain+cloudToolIcon(4)+'Guide</button></div></section>';
- if(cloudCount===4){
+ $('#main').innerHTML='<section class="cloud-war"><div class="cloud-heading"><strong>Cloud War</strong>'+'<span class="cloud-round">'+cloudCount+' factions · This round ends in <b data-round>'+cloudClock()+'</b></span>'+'</div><div class="cloud-field map-4" data-n="'+cloudCount+'"><div class="cloud-map-plane">'+cloudFourBoard(nodes)+'</div></div>'+(true?'<div class="cloud-carnage">'+artImage('hud-rush','')+'<span>Carnage Points<b data-carnage>'+cloudCarnageLeft()+' / '+WonderGear.cloudRules.carnageCap+'</b><button class="cloud-plus" onclick="cloudFlaskShow()" aria-label="Buy Carnage Points">'+denPlain+'+</button></span><span class="cloud-open">'+cloudFactions[cloudMine][0]+' cities open <b>'+cloudOpen(cloudMine)+' / 6</b>'+(cloudHeld(cloudMine)>cloudOpen(cloudMine)?' · <b>+'+(cloudHeld(cloudMine)-cloudOpen(cloudMine))+'</b> taken':'')+'</span></div>':'')+'<div class="cloud-actions"><button data-back aria-label="Back to city" onclick="go(\'home\')">‹</button>'+(true?[[0,'Cloud Shop','cloudShopShow()'],[1,'Faction Status','cloudStatusShow()'],[2,'Point Rewards','cloudPointsShow()'],[3,'Rankings','cloudRankShow()']].map(([icon,name,act])=>'<button class="cloud-tool" onclick="'+act+'">'+denPlain+cloudToolIcon(icon)+name+(name==='Point Rewards'?'<i class="cloud-dot"'+(cloudClaimable()?'':' hidden')+'></i>':'')+'</button>').join(''):'')+(typeof cloudHuntTool==='function'?cloudHuntTool():'')+'<button class="cloud-tool" onclick="cloudBrief(2)">'+denPlain+cloudToolIcon(4)+'Guide</button></div></section>';
+ {
   cloudPlayerDuel=null;
   startCloudPatrol();if(typeof cloudHuntWatch==='function')cloudHuntWatch();
   const field=$('.cloud-field.map-4');
-  field.scrollLeft=offset?offset[0]:0;
-  field.scrollTop=offset?offset[1]:0;
+  // Open on her own quarter: top left on the big map, bottom centre on the smaller ones (Galewing sits below).
+  field.scrollLeft=offset?offset[0]:cloudCount===4?0:(field.scrollWidth-field.clientWidth)/2;
+  field.scrollTop=offset?offset[1]:cloudCount===4?0:field.scrollHeight;
  }
 
 }
@@ -2801,3 +2875,46 @@ function updateIsleArena(){
  $('#isle-start').hidden=!done;
  if(done)$('#isle-start').textContent='Play again';
 }
+
+
+// Synthesize hub (2026-12-08, user: "Synthesize and Gear Crafting are the same; keep crafting, synthesis is something else"):
+// Gear Crafting stays the equipment ladder (Bag bar); Synthesize is the place for every "3 / 6 of one into one of the next" recipe:
+// gems, pet copies, companion gear and titan runes. Each card opens that system's own synthesis page.
+function synthHubRows(){
+ const spares=Object.values(S.petSpares||{}).reduce((a,n)=>a+(Number.isInteger(n)?n:0),0);
+ let comp=false;try{comp=typeof CompUp!=='undefined'&&CompUp.synthOptions(S).some(o=>o.n>=3)}catch{}
+ return [
+  ['forge-gemR1','Gems','Three gems of one level make one of the next level.',false,"gmKind=gmKind||'R';forgeGo('Gem','Synthesize')"],
+  ['forge-petTreat','Pet copies','Six spare copies of one rarity make a random pet of the next.',spares>=6,"petOpen('Synthesize')"],
+  ['forge-compStone','Companion gear','Three pieces of one tier and quality make one of the next quality.',comp,"companionKeyNext='mount';go('cityCompanion');setTimeout(()=>{try{cuSynthPop('mount')}catch(e){}},80)"],
+  ['forge-titanKey','Titan runes','Stones of one quality merge into a finer rune.',false,"titanOpen('synth','home')"]
+ ];
+}
+function citySynth(){
+ const rows=synthHubRows();
+ $('#main').innerHTML=`<section class="sy-room"><div class="sy-top"><button data-back aria-label="Back" onclick="go('home')">‹</button><h2>Synthesize</h2></div>
+ <p class="sy-lead">Merge spare things into finer ones. Equipment is made in <b>Gear Crafting</b> (Bag bar).</p>
+ <div class="sy-grid">${rows.map(([ic,n,t,dot,go])=>`<button class="sy-card" onclick="${go}">${denPlain}${bagIcon(ic.replace(/^forge-/,''))}<b>${n}</b><span>${t}</span>${dot?'<i class="sy-dot"></i>':''}</button>`).join('')}</div></section>`;
+}
+
+/* World Map (2026-12-08, user photos of the reference's World Map: "it changes nothing, it is just where she stands: to be
+   away from other players, or if the colour of the place is too bright"). The place pill at the top right of the home screen
+   opens the map; a place needs its hero level; Confirm swaps the home background (optional save field S.place = id). */
+const PLACES=[
+ {id:'garden',name:'Sky Garden',lv:1,x:42,y:41,art:'assets/sunny-garden.webp',note:'Sunny meadows, where it all began.'},
+ {id:'grove',name:'Whisperwood Grove',lv:15,x:27,y:22,art:'place-grove',note:'A misty dusk wood of glowing seeds.'},
+ {id:'fortress',name:'Amberwatch Fortress',lv:40,x:68,y:19,art:'place-fortress',note:'Autumn ramparts in the evening light.'},
+ {id:'bay',name:'Lantern Bay',lv:125,x:78,y:50,art:'place-bay',note:'A calm moonlit cove with hanging lanterns.'},
+ {id:'spire',name:'Pharos Spire',lv:250,x:48,y:68,art:'place-spire',note:'A quiet marble terrace above the clouds.'}];
+function placeNow(){return PLACES.find(p=>p.id===S.place)||PLACES[0]}
+function placeOpen(p){return window.WOW_NO_GATE||level()>=p.lv}
+function placeBgStyle(){const p=placeNow();if(p.id==='garden')return '';return `--home-bg:url('${artPath(p.art)}')`}
+function placeTap(id){const p=PLACES.find(x=>x.id===id);if(!p)return;
+ if(!placeOpen(p)){toast(p.name+' opens at Lv. '+p.lv);return}
+ if(p.id===placeNow().id){toast('You are already in '+p.name);return}
+ popup(`<div class="pl-ask"><h3>Notice</h3><p>Go to <b>${esc(p.name)}</b>?</p><small>${p.note} It changes only the look of your home screen.</small><div class="pl-btns"><button class="pl-no" onclick="$('#modal').close()">${denPlain}Cancel</button><button class="pl-yes" onclick="placeGo('${p.id}')">${denPlain}Confirm</button></div></div>`);$('#modal').classList.add('bw-pop')}
+function placeGo(id){const p=PLACES.find(x=>x.id===id);if(!p||!placeOpen(p))return;S.place=id;save();$('#modal').close();toast('Welcome to '+p.name+'!');go('home')}
+function showWorldMap(){const cur=placeNow();
+ $('#main').innerHTML=`<section class="pl-room"><div class="pl-top"><button data-back aria-label="Back" onclick="go('home')">‹</button><h2>World Map</h2></div>
+ <div class="pl-mapbox"><div class="pl-map"><img src="${artPath('place-map')}" alt="">${PLACES.map(p=>{const open=placeOpen(p);return `<button class="pl-pin${p.id===cur.id?' here':''}${open?'':' lock'}" style="left:${p.x}%;top:${p.y}%" onclick="placeTap('${p.id}')">${denPlain}${p.id===cur.id?`<img class="pl-face" src="${reinaFaceUrl()||artPath('reina-avatar')}" alt="">`:''}<b>${p.name}</b><span>${open?'Lv. '+p.lv:'🔒 Lv. '+p.lv}</span></button>`}).join('')}</div></div>
+ <p class="pl-lead">Where you stand changes only the look of your home screen. Pick a place that is quiet, or one whose colours are easier on the eyes.</p></section>`}

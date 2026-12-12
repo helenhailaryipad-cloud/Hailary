@@ -6,6 +6,11 @@ const BOSS_LANE = {right:520, top:358, bottom:390};
 // Reina's deployed pets (the three Primary Pets) come into every hall with her. They trail behind her and, once the
 // enemy is engaged, each sends a bolt every 2.4 s for 35% of its own ATK. This is on top of the ATK they lend Reina.
 const PET_SPOTS=[[-74,-22],[-160,0],[-100,66]],PET_HIT=.35,PET_PACE=2.4;
+const PET_ULT_FIRST=5,PET_ULT_EVERY=12,PET_ULT_MUL=4,PET_ULT_S=2.1,PET_ULT_Y=180;
+// The ultimate's name follows the pet's colour.
+function petUltName(id){const col=(typeof item==='function'&&item(id)?.color)||'#ffaa44',n=parseInt(String(col).slice(1,7),16)||0,r=(n>>16)/255,gg=(n>>8&255)/255,b=(n&255)/255,mx=Math.max(r,gg,b),mn=Math.min(r,gg,b);let h=0;
+ if(mx>mn){const d=mx-mn;h=mx===r?((gg-b)/d+6)%6:mx===gg?(b-r)/d+2:(r-gg)/d+4;h*=60}
+ if(mx-mn<.12)return 'Moonlit Howl';return [[22,'Emberstorm'],[62,'Sunburst Roar'],[165,'Verdant Tempest'],[255,'Tidal Crash'],[310,'Starfall Surge'],[345,'Rosefire Rush'],[361,'Emberstorm']].find(x=>h<x[0])[1]}
 function petArtId(id){return Number(id.slice(1))>3?'familiar-'+id.slice(1):id}
 // Pet animation (user: "animate the three pets beside her"): sheets `pet-anim-<art>` from scripts/build-pet-anim.py hold
 // three cells (painting, breath, attack); the pet's picture square sits at PET_ANIM_PAD..+PET_ANIM_SQ of a cell, so a
@@ -78,7 +83,7 @@ function talentGuard(g,dt){
   if(g.mendCD<=0){g.mendCD=15;if(g.hp<g.maxhp){const heal=Math.round(g.maxhp*.02*t.mend);g.hp=Math.min(g.maxhp,g.hp+heal);battleLog('Mending Breath restores '+heal+' health.')}}}
  g.standCD=Math.max(0,(g.standCD||0)-dt);
  if(t.stand&&g.hp>0&&g.hp<g.maxhp*.3&&g.standCD<=0){g.standCD=60;const heal=Math.round(g.maxhp*.15*t.stand);g.hp=Math.min(g.maxhp,g.hp+heal);
-  g.particles.push({text:'LAST STAND +'+heal,x:a.hero.x-60,y:a.hero.y-130,color:'#b6ff9e',life:1.4});battleLog('Last Stand restores '+heal+' health.')}
+  if(!g.auto)g.particles.push({text:'LAST STAND +'+heal,x:a.hero.x-60,y:a.hero.y-130,color:'#b6ff9e',life:1.4});battleLog('Last Stand restores '+heal+' health.')}
 }
 // Power strikes: Steadfast may shrug one off (once every 15 s), Bulwark lowers its damage.
 function petShrug(g){const t=g.talents??=WonderGear.guardTalents(S);if(!t.steady||g.clock-(g.steadyAt??-99)<WonderGear.talentNums.steadyEvery)return false;
@@ -96,7 +101,7 @@ function petCounter(g){
   p.riposteAt=g.clock;p.kick=PET_KICK;
   a.petShots.push({x:p.x+16,y:p.y-34,tx:a.enemy.x,ty:a.enemy.y-(g.enemy.boss?110:70),life:.3,max:.3,color:'#7fffd0'});
   g.particles.push({text:'RIPOSTE',x:p.x-20,y:p.y-70,color:'#7fffd0',life:.9});
-  battleDamage(WonderGear.petBolt(S,p.slot,p.id,{riposte:true,enemyRatio:g.enemy.hp/g.enemy.maxhp,boss:!!g.enemy.boss,count:0}));
+  battleDamage(WonderGear.petBolt(S,p.slot,p.id,{riposte:true,enemyRatio:g.enemy.hp/g.enemy.maxhp,boss:!!g.enemy.boss,count:0}),false,'pet');
   if(g.ended||a.exitReady||g.transition>0)return;
  }
 }
@@ -107,7 +112,7 @@ function petSupport(g,dt){
  // Mount skills Hearthmane / Verdant Stride: a heal every CompUp.mountEvery seconds while the hero fights.
  if(typeof CompUp!=='undefined'&&typeof S!=='undefined'&&a.engaged&&!a.exitReady&&g.hp>0&&g.hp<g.maxhp&&(CompUp.mountOn(S,0)||CompUp.mountOn(S,1))){
   a.mountCd=(a.mountCd??CompUp.mountEvery)-dt;
-  if(a.mountCd<=0){a.mountCd=CompUp.mountEvery;const h=Math.min(g.maxhp-g.hp,CompUp.mountHeal(S,g.maxhp));if(h>0){g.hp+=h;g.particles.push({text:'+'+h,x:a.hero.x,y:a.hero.y-110,color:'#9dff8a',life:1})}}}
+  if(a.mountCd<=0){a.mountCd=CompUp.mountEvery;const h=Math.min(g.maxhp-g.hp,CompUp.mountHeal(S,g.maxhp));if(h>0){g.hp+=h;if(!g.auto)g.particles.push({text:'+'+h,x:a.hero.x,y:a.hero.y-110,color:'#9dff8a',life:1})}}}
  if(a.exitReady||!a.engaged||g.enemy.hp<=0||g.transition>0){g.poison=null;return false}
  if(g.poison){if(g.clock>=g.poison.until)g.poison=null;else{g.poison.acc+=dt;if(g.poison.acc>=1){g.poison.acc-=1;
   g.particles.push({text:'POISON',x:a.enemy.x+30,y:a.enemy.y-120,color:'#b98cff',life:.8});battleDamage(Math.max(1,Math.round(g.enemy.maxhp*WonderGear.talentNums.poisonShare)));if(g.ended||a.exitReady||g.transition>0)return true}}}
@@ -116,15 +121,22 @@ function petSupport(g,dt){
   a.elfCd=(a.elfCd??CompUp.sparkPace)-dt;
   if(a.elfCd<=0){a.elfCd=CompUp.sparkPace;if(g.elfAtk==null)g.elfAtk=CompUp.sparkAtk(S);
    if(a.petShots)a.petShots.push({x:a.hero.x+26,y:a.hero.y-96,tx:a.enemy.x,ty:a.enemy.y-(g.enemy.boss?110:70),life:.3,max:.3,color:'#9be8ff',sz:.8});
-   battleDamage(Math.max(1,Math.round(g.elfAtk*CompUp.sparkShare)));if(g.ended||a.exitReady||g.transition>0)return true}}
+   battleDamage(Math.max(1,Math.round(g.elfAtk*CompUp.sparkShare)),false,'pet');if(g.ended||a.exitReady||g.transition>0)return true}}
  const pets=crawlPets(g);
  if(pets.length&&!a.petsHailed){a.petsHailed=true;battleLog(pets.map(p=>item(p.id).name).join(', ')+(pets.length>1?' fight':' fights')+' beside REINA.');}
+ // Pet's Ultimate (user 2026-12-11, photo of the reference's fight with the pet's "Blazing Inferno" banner): every
+ // PET_ULT_EVERY seconds of fighting the lead pet unleashes its ultimate for PET_ULT_MUL of its bolt; a banner with the pet
+ // and the skill's name sweeps across the hall (drawPetUlt). Placeholders.
+ if(pets.length){a.ultCd=(a.ultCd??PET_ULT_FIRST)-dt;if(a.ultCd<=0){a.ultCd=PET_ULT_EVERY;const p=pets[0],col=item(p.id).color||'#ffb050';p.kick=PET_KICK;
+  g.ult={id:p.id,name:petUltName(p.id),pet:item(p.id).name,col,at:g.clock};(g.skillAt||(g.skillAt={})).ultCD=g.clock;
+  a.petShots.push({x:p.x+16,y:p.y-40,tx:a.enemy.x,ty:a.enemy.y-(g.enemy.boss?110:70),life:.4,max:.4,color:col,sz:2.6});
+  battleDamage(Math.round(WonderGear.petBolt(S,p.slot,p.id,{enemyRatio:g.enemy.hp/g.enemy.maxhp,boss:!!g.enemy.boss,count:0})*PET_ULT_MUL),false,'ult');battleLog(item(p.id).name+' unleashes '+g.ult.name+'!');
+  if(g.ended||a.exitReady||g.transition>0)return true}}
  for(const p of pets){
   p.cd-=dt;if(p.cd>0)continue;p.cd=WonderGear.petBoltPace(S,p.slot);p.kick=PET_KICK;p.count++;
   a.petShots.push({x:p.x+16,y:p.y-34,tx:a.enemy.x,ty:a.enemy.y-(g.enemy.boss?110:70),life:.36,max:.36,color:item(p.id).color,sz:typeof PetEvo!=='undefined'?PetEvo.size(S,p.id):1});
   const ctx={first:!p.fired,enemyRatio:g.enemy.hp/g.enemy.maxhp,boss:!!g.enemy.boss,count:p.count,charged:!!p.charged};
-  battleDamage(WonderGear.petBolt(S,p.slot,p.id,ctx));p.fired=true;p.charged=false;
-  if(ctx.crit)g.particles.push({text:'CRIT',x:p.x-16,y:p.y-74,color:'#ffd36b',life:.8});
+  battleDamage(WonderGear.petBolt(S,p.slot,p.id,ctx),false,ctx.crit?'crit':'pet');p.fired=true;p.charged=false;
   if(ctx.stun&&g.enemy.hp>0){g.enemyCD=Math.max(0,g.enemyCD||0)+WonderGear.talentNums.stun;g.particles.push({text:'STUNNED',x:a.enemy.x-30,y:a.enemy.y-150,color:'#fff3a0',life:1});battleLog('Stunning Bash stuns '+g.enemy.name+'.')}
   if(ctx.poison&&g.enemy.hp>0){g.poison={until:g.clock+WonderGear.talentNums.poisonSecs,acc:0};battleLog('Toxic Blade poisons '+g.enemy.name+'.')}
   if(g.ended||a.exitReady||g.transition>0)return true;
@@ -155,18 +167,20 @@ function drawCrawlPet(c,g,p){
 }
 function setupCrawl(g){g.crawl={hero:{x:118,y:330,tx:285,ty:310},enemy:{x:520,y:300},engaged:false,exitReady:false,shots:[],danger:null,roomTime:0};}
 function crawlRoom(g){const a=g.crawl;a.hero={x:118,y:330,tx:285,ty:310};a.enemy={x:520,y:g.stage===2?BOSS_LANE.top:300};a.engaged=false;a.engagedAt=null;a.exitReady=false;a.shots=[];a.danger=null;a.roomTime=0;g.transition=0;if(a.pets){for(const p of a.pets){[p.x,p.y]=petSpot(a.hero,p.i);p.cd=1.2+p.i*.8;p.kick=0;p.fired=false}a.petShots=[]}}
-function moveRanger(x,y){const g=game;if(!g?.crawl||g.ended||gamePaused||!Number.isFinite(x)||!Number.isFinite(y))return;g.crawl.hero.tx=Math.max(84,Math.min(640,x));g.crawl.hero.ty=Math.max(235,Math.min(406,y));}
+function moveRanger(x,y){const g=game;if(!g?.crawl||g.ended||gamePaused||!Number.isFinite(x)||!Number.isFinite(y))return;g.crawl.hero.tx=Math.max(84,Math.min(640,x));g.crawl.hero.ty=Math.max(HERO_TOP,Math.min(406,y));}
+// Reina never walks up under the HUD cards (user: "do not lift her high behind the stats, half of her is cut off").
+const HERO_TOP=282;
 function beginCrawlDodge(g){
  const {hero,enemy,danger}=g.crawl;
  const targetY=danger?.y??enemy.y;
  let direction=hero.y>=targetY?1:-1;
- if(hero.y+direction*52>406||hero.y+direction*52<235)direction=-direction;
+ if(hero.y+direction*52>406||hero.y+direction*52<HERO_TOP)direction=-direction;
  hero.tx=hero.x;
  hero.ty=hero.y+direction*52;
  hero.dodgeUntil=g.clock+.22;
 }
 function walkDungeon(){const g=game;if(!g?.crawl||g.ended||gamePaused)return;if(g.crawl.exitReady)moveRanger(639,316);else moveRanger(Math.max(100,g.crawl.enemy.x-(g.enemy.boss ? BOSS_STANDOFF : 195)),g.crawl.enemy.y);}
-function bindCrawlInput(canvas){canvas.tabIndex=0;canvas.setAttribute('aria-label','Dungeon room. Tap the floor to move, tap an enemy to attack. Arrow keys move, E follows the path.');let pointer=null;const point=e=>{const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*720/r.width,y:(e.clientY-r.top)*520/r.height};};canvas.addEventListener('pointerdown',e=>{if(game?.kind!=='battle'||!game.crawl||game.ended||gamePaused||pointer!==null)return;pointer=e.pointerId;canvas.setPointerCapture?.(pointer);const p=point(e),a=game.crawl;if(a.exitReady&&Math.hypot(p.x-649,p.y-316)<43){walkDungeon();return;}game.autoHold=AUTO_HOLD;if(!a.exitReady&&hitsDungeonEnemy(game,p.x,p.y)){walkDungeon();battleSkill('burst');}else moveRanger(p.x,p.y);});canvas.addEventListener('pointermove',e=>{if(e.pointerId===pointer&&game?.crawl){const p=point(e);moveRanger(p.x,p.y);}});for(const event of ['pointerup','pointercancel'])canvas.addEventListener(event,()=>{pointer=null;});canvas.addEventListener('keydown',e=>{const g=game;if(!g?.crawl||g.ended||gamePaused)return;const delta={ArrowLeft:[-75,0],ArrowRight:[75,0],ArrowUp:[0,-55],ArrowDown:[0,55],a:[-75,0],d:[75,0],w:[0,-55],s:[0,55]}[e.key];if(delta){e.preventDefault();moveRanger(g.crawl.hero.x+delta[0],g.crawl.hero.y+delta[1]);}else if(e.key.toLowerCase()==='e'){e.preventDefault();walkDungeon();}});}
+function bindCrawlInput(canvas){canvas.tabIndex=0;canvas.setAttribute('aria-label','Dungeon room. Tap the floor to move, tap an enemy to attack. Arrow keys move, E follows the path.');let pointer=null;const point=e=>{const r=canvas.getBoundingClientRect(),v=crawlView();return {x:(e.clientX-r.left)*720/r.width,y:(e.clientY-r.top)*v.LH/r.height-v.OY};};canvas.addEventListener('pointerdown',e=>{if(game?.kind!=='battle'||!game.crawl||game.ended||gamePaused||pointer!==null)return;pointer=e.pointerId;canvas.setPointerCapture?.(pointer);const p=point(e),a=game.crawl;if(a.exitReady&&Math.hypot(p.x-649,p.y-316)<43){walkDungeon();return;}game.autoHold=AUTO_HOLD;if(!a.exitReady&&hitsDungeonEnemy(game,p.x,p.y)){walkDungeon();battleSkill('burst');}else moveRanger(p.x,p.y);});canvas.addEventListener('pointermove',e=>{if(e.pointerId===pointer&&game?.crawl){const p=point(e);moveRanger(p.x,p.y);}});for(const event of ['pointerup','pointercancel'])canvas.addEventListener(event,()=>{pointer=null;});canvas.addEventListener('keydown',e=>{const g=game;if(!g?.crawl||g.ended||gamePaused)return;const delta={ArrowLeft:[-75,0],ArrowRight:[75,0],ArrowUp:[0,-55],ArrowDown:[0,55],a:[-75,0],d:[75,0],w:[0,-55],s:[0,55]}[e.key];if(delta){e.preventDefault();moveRanger(g.crawl.hero.x+delta[0],g.crawl.hero.y+delta[1]);}else if(e.key.toLowerCase()==='e'){e.preventDefault();walkDungeon();}});}
 function crawlShot(g,enemy=false,burst=false,strike=null){
  const a=g.crawl;
  if(!enemy)g.heroShotAt=g.clock;
@@ -216,7 +230,7 @@ return false;}
 const AUTO_HEAL_AT=.45,AUTO_HALL_MIN=20,AUTO_BOSS_MIN=20,AUTO_HOLD=2.5,AUTO_KEY='wow-auto-fight';
 function autoFightOn(){try{return localStorage.getItem(AUTO_KEY)==='1'}catch{return false}}
 function autoFightToggle(){const g=game;if(!g?.crawl)return;g.auto=!g.auto;if(g.auto&&g.crawl.engaged&&g.enemy)g.crawl.engagedAt=g.crawl.roomTime-(1-g.enemy.hp/g.enemy.maxhp)*(g.enemy.boss?AUTO_BOSS_MIN:AUTO_HALL_MIN);try{localStorage.setItem(AUTO_KEY,g.auto?'1':'0')}catch{}battleLog(g.auto?'Auto battle on: '+(S.name||'REINA')+' fights on '+(typeof heroWord==='function'?heroWord('own'):'her own')+'.':'Auto battle off: you are in control.');autoButton(g);battleHUD()}
-function autoButton(g){const b=$('#skillAuto');if(!b)return;b.setAttribute('aria-pressed',String(!!g.auto));paintGameHTML('#skillAuto',`<span class="auto-dot"></span><strong>Auto</strong><small>${g.auto?'On':'Off'}</small>`)}
+function autoButton(g){const b=$('#skillAuto');if(!b)return;b.setAttribute('aria-pressed',String(!!g.auto));b.closest?.('.crawl-actions')?.classList.toggle('is-auto',!!g.auto);paintGameHTML('#skillAuto',`<img class="auto-art" src="${artPath('tool-auto')}" alt=""><span class="auto-dot"></span><strong>Auto</strong><small>${g.auto?'On':'Off'}</small>`)}
 function autoFloor(g){   // the least health the guardian may have right now in auto mode
  if(!g.auto||!g.crawl||!g.enemy)return 0;const min=g.enemy.boss?AUTO_BOSS_MIN:AUTO_HALL_MIN,t=g.crawl.roomTime-(g.crawl.engagedAt??g.crawl.roomTime);
  return Math.max(0,1-t/min)*g.enemy.maxhp;
@@ -232,9 +246,11 @@ function autoPilot(g,dt){
  if(g.hp<g.maxhp*AUTO_HEAL_AT&&g.healCD<=0){battleSkill('heal');return}
  const gap=Math.hypot(h.x-a.enemy.x,h.y-a.enemy.y);
  if(!a.engaged||gap>290){walkDungeon();return}
- if(g.burstCD<=0&&gap<=300){battleSkill('burst');return}
+ // the attack skills take turns: the ready one used longest ago goes first
+ const next=['burst','volley','rain'].filter(k=>g[k+'CD']<=0).sort((x,y)=>(g.skillAt?.[x+'CD']??-1)-(g.skillAt?.[y+'CD']??-1))[0];
+ if(next&&gap<=300){battleSkill(next);return}
  // a little footwork while she shoots, so she does not stand still
- if(Math.hypot(h.tx-h.x,h.ty-h.y)<2&&Math.random()<dt*.6)moveRanger(h.x+(Math.random()*40-20),Math.max(250,Math.min(400,a.enemy.y+(Math.random()*90-45))));
+ if(Math.hypot(h.tx-h.x,h.ty-h.y)<2&&Math.random()<dt*.6)moveRanger(h.x+(Math.random()*40-20),Math.max(HERO_TOP,Math.min(400,a.enemy.y+(Math.random()*90-45))));
 }
 // The guardian's end (endBattle sets g.victoryAt; the frame loop keeps drawing after the fight ends): it shakes and
 // flashes, bursts in rays and a ring, fades out growing, and its loot flies out on arcs and lands on the floor: a chest
@@ -271,18 +287,43 @@ function crawlHUD(g){const a=g.crawl;if(!a)return;const buttons=$('#crawlCombatB
  const cue=g.ended?(g.won?'Boss defeated':'Retreat'):a.exitReady?'Hall cleared':warning&&g.evade<=0?(g.dodgeCD>0?'Incoming strike! Move aside':'Incoming strike! Tap Dodge'):dodged?'Dodged!':g.evade>0?'Evading':g.auto?'Auto battle · '+(S.name||'REINA')+' fights on '+(typeof heroWord==='function'?heroWord('own'):'her own'):a.engaged?'Tap the enemy to attack':'Tap the floor to move';
  const cueEl=$('#crawlCue');if(cueEl&&cueEl.textContent!==cue)cueEl.textContent=cue;
  const dodge=$('#skillDodge');if(dodge?.dataset)dodge.dataset.warning=String(warning);
-const route=$('#dungeonRoute');if(route)paintGameHTML('#dungeonRoute',CRAWL_ROOMS.map((label,i)=>`<span class="${i===g.stage?'current':i<g.stage?'cleared':''}">${i<g.stage?uiIcon('check'):i+1} ${label}</span>`).join('<b>›</b>'));const objective=$('#dungeonObjective');if(objective)objective.textContent=g.ended?(g.won?'Boss defeated! Your treasure is ready.':'Retreat, upgrade and try again.'):a.exitReady?'Hall cleared! Tap the glowing arrow on the right.':g.stage===2?'Final boss: '+g.enemy.name+' · Dodge the incoming strike!':a.engaged?'Defeat the guardian to open the next hall.':'Explore the hall. Tap the floor to guide REINA.';}
+crawlList(g);crawlInfo(g);const route=$('#dungeonRoute');if(route)paintGameHTML('#dungeonRoute',CRAWL_ROOMS.map((label,i)=>`<span class="${i===g.stage?'current':i<g.stage?'cleared':''}">${i<g.stage?uiIcon('check'):i+1} ${label}</span>`).join('<b>›</b>'));const objective=$('#dungeonObjective');if(objective)objective.textContent=g.ended?(g.won?'Boss defeated! Your treasure is ready.':'Retreat, upgrade and try again.'):a.exitReady?'Hall cleared! Tap the glowing arrow on the right.':g.stage===2?'Final boss: '+g.enemy.name+' · Dodge the incoming strike!':a.engaged?'Defeat the guardian to open the next hall.':'Explore the hall. Tap the floor to guide REINA.';}
+// Boss List beside the skill wheel (the reference's fight shows its bosses and the energy): the three halls of this run
+// with their guardians (Defeated / Fighting / Hall n) and, in Guardian Hunt, the energy chip.
+function crawlList(g){if(!$('#crawlList'))return;const rows=CRAWL_ROOMS.map((label,i)=>{const done=i<g.stage||i===g.stage&&(g.enemy.hp<=0||g.crawl.exitReady),st=done?'done':i===g.stage?'now':'next',name=g.dungeon?.enemy?.[i]||label;
+ return `<div class="cl-row ${st}"><b>${i===2?'Boss · ':''}${name}</b><span>${st==='done'?'Defeated':st==='now'?'Fighting':'Hall '+(i+1)}</span></div>`}).join('');
+ const en=g.mode==='dungeon'&&typeof energyChip==='function'&&typeof S!=='undefined'&&S.adventure?`<div class="cl-en"><span>Energy</span>${energyChip()}</div>`:'';
+ paintGameHTML('#crawlList',`<div class="cl-head">Boss List</div>${rows}${en}`)}
+// Info under the fight (user 2026-12-11: "besides the fight we have no chat and no information"): the day's task for this
+// kind of fight (Daily Must-Do row with its count, tap = nothing while fighting) and the latest Globe chat lines; a tap on
+// the chat opens the chat sheet over the hall (the fight goes on). Refreshed every CRAWL_INFO_MS.
+const CRAWL_INFO_MS=2500;
+function crawlInfo(g){
+ const el=$('#crawlInfo');if(!el||typeof S==='undefined')return;const now=Date.now();if(now-(g.infoAt||0)<CRAWL_INFO_MS&&el.childElementCount)return;g.infoAt=now;
+ let task='';try{if(typeof MustDo!=='undefined'){const id=g.mode==='exp'?'exp':'dungeon',r=MustDo.list(S,typeof level==='function'?level():1,now).find(x=>x.id===id),pts=MustDo.points(S,typeof level==='function'?level():1,now),top=MustDo.track[MustDo.track.length-1][0];
+  if(r)task=`<div class="ci-task"><b>Daily</b><span>${esc(r.name)} <em class="${r.done?'ok':''}">${r.n}/${r.times}</em></span><span>Activity <em>${pts}/${top}</em></span></div>`}}catch{}
+ let chat='';try{if(typeof WonderGear!=='undefined'&&WonderGear.chatFeed){const lines=WonderGear.chatFeed(S,'Globe',now,2).map(c=>`<div><small>Globe</small> <b>${c.from==='me'?esc(S.name):esc(typeof folk==='function'?folk(c.from).name:c.from)}:</b> ${esc(c.text)}</div>`).join('');
+  const due=typeof socialDue==='function'?socialDue():{mail:0,notes:0,requests:0},n=(due.mail||0)+(due.notes||0)+(due.requests||0);
+  chat=`<div class="ci-chat" role="button" tabindex="0" onclick="chatSheetOpen()">${lines}${n?`<i class="ci-dot">${n}</i>`:''}</div>`}}catch{}
+ paintGameHTML('#crawlInfo',task+chat);
+}
 // Figures stand out in the halls: a white rim (shadowBlur, which iPad Safari draws) and a soft coloured light pool on
 // the floor under each of them.
 const CRAWL_RIM=10;
 function crawlSpot(c,x,y,r,rgb){c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba('+rgb+',.45)');g.addColorStop(1,'rgba('+rgb+',0)');c.fillStyle=g;c.beginPath();c.ellipse(x,y,r,r*.32,0,0,7);c.fill();c.restore()}
-function drawCrawl(c,g){const a=g.crawl,h=a.hero,e=a.enemy,index=Math.max(0,DUNGEONS.findIndex(d=>d.id===g.source)),color=g.dungeon.color; c.clearRect(0,0,720,520);const bg=c.createLinearGradient(0,0,0,520);bg.addColorStop(0,['#416b74','#626783','#925c68'][index%3]);bg.addColorStop(1,'#233e59');c.fillStyle=bg;c.fillRect(0,0,720,520);
-drawArtScene(c,'battle-dungeon',720,520,1);
+// Full-screen halls (user 2026-12-11, photo of the reference's fight: "Бой"): the canvas is 720 wide and as tall as the
+// screen (canvas.dataset.fit 'crawl', see gameLoop); a tall painting of the hall fills it and the 720 x 520 floor of the
+// fight is drawn CRAWL_FLOOR of the way down (OY). The HUD cards stay at the top, the skill wheel and the Boss List below.
+const CRAWL_FLOOR=.5;
+function crawlView(){const cv=typeof document!=='undefined'?document.querySelector('#game'):null,LH=Math.max(520,+cv?.dataset?.h||520);return {LH,OY:LH>580?Math.round(Math.max(0,Math.min(LH-560,LH*CRAWL_FLOOR-345))):0}}
+function drawCrawl(c,g){const a=g.crawl,h=a.hero,e=a.enemy,index=Math.max(0,DUNGEONS.findIndex(d=>d.id===g.source)),color=g.dungeon.color,{LH,OY}=crawlView(); c.clearRect(0,0,720,LH);const bg=c.createLinearGradient(0,0,0,LH);bg.addColorStop(0,['#416b74','#626783','#925c68'][index%3]);bg.addColorStop(1,'#233e59');c.fillStyle=bg;c.fillRect(0,0,720,LH);
+if(!(LH>600&&drawArtScene(c,'battle-hall-tall',720,LH,1)))drawArtScene(c,'battle-dungeon',720,LH,1);
+c.save();c.translate(0,OY);
 // Soften the painted scenery before drawing the combatants and effects.
 // (user: "Reina and the bosses blend into the background"): a light veil over the busy painting, a little darker at the
 // edges, so the figures stand out; canvas filters are not used (iPad Safari ignores them).
-c.fillStyle='rgba(240,236,226,.24)';c.fillRect(0,77,720,375);
-{const v=c.createRadialGradient(360,330,120,360,330,470);v.addColorStop(0,'rgba(20,30,40,0)');v.addColorStop(1,'rgba(20,30,40,.30)');c.fillStyle=v;c.fillRect(0,77,720,375)}
+c.fillStyle='rgba(240,236,226,.24)';c.fillRect(0,(LH>600?0:77)-OY,720,LH>600?LH:375);
+{const v=c.createRadialGradient(360,330,120,360,330,LH>600?620:470);v.addColorStop(0,'rgba(20,30,40,0)');v.addColorStop(1,'rgba(20,30,40,.30)');c.fillStyle=v;c.fillRect(0,(LH>600?0:77)-OY,720,LH>600?LH:375)}
 // End doorway opens only after the guardian is defeated.
 c.save();
 if(a.exitReady){
@@ -292,7 +333,7 @@ if(a.exitReady){
 drawAtlasIcon(c,a.exitReady?'play':'lock',649,316,62);
 c.restore();
 
-if(g.enemy.hp>0){crawlSpot(c,e.x,e.y+4,g.enemy.boss?120:86,g.enemy.boss?'255,120,90':'255,210,140');c.save();c.shadowColor='rgba(255,250,235,.95)';c.shadowBlur=CRAWL_RIM;c.translate(e.x,e.y);c.scale(g.enemy.boss?.88:.68,g.enemy.boss?.88:.68);c.translate(-520,-290);drawDungeonCreature(c,{...g,clock:motionAllowed()?g.clock:0});c.restore();if(!g.enemy.boss){crawlBar(c,e.x-52,e.y-176,104,9,g.enemy.hp/g.enemy.maxhp,color);}}
+if(g.enemy.hp>0){crawlSpot(c,e.x,e.y+4,g.enemy.boss?120:86,g.enemy.boss?'255,120,90':'255,210,140');c.save();c.shadowColor='rgba(255,250,235,.95)';c.shadowBlur=CRAWL_RIM;c.translate(e.x,e.y);c.scale(g.enemy.boss?.88:.68,g.enemy.boss?.88:.68);c.translate(-520,-290);drawDungeonCreature(c,{...g,clock:motionAllowed()?g.clock:0});c.restore();}
 
 // Pets standing farther back are drawn before Reina, nearer ones after her.
 const crew=crawlPets(g);for(const p of crew)if(p.y<=h.y)drawCrawlPet(c,g,p);
@@ -306,9 +347,10 @@ for(const p of crew)if(p.y>h.y)drawCrawlPet(c,g,p);
 for(const shot of motionAllowed()?a.petShots:[]){const t=1-shot.life/shot.max,x=shot.x+(shot.tx-shot.x)*t,y=shot.y+(shot.ty-shot.y)*t-Math.sin(t*Math.PI)*20;c.save();c.globalCompositeOperation='lighter';for(const [r0,alpha] of [[20,.55],[11,1]]){const r=r0*(shot.sz||1),glow=c.createRadialGradient(x,y,0,x,y,r);glow.addColorStop(0,'#ffffff');glow.addColorStop(.4,shot.color);glow.addColorStop(1,'rgba(255,255,255,0)');c.globalAlpha=alpha;c.fillStyle=glow;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();}c.restore();}
 if(g.expRun?.party.length>1){const ally=ADVENTURERS.find(b=>b.id===g.expRun.party[1]);drawArtSprite(c,ally.id,h.x+55,h.y,65,105);}if(g.ally){drawArtSprite(c,g.ally.id,h.x-55,h.y,65,105);}
 for(const p of motionAllowed()?a.shots:[]){if(!p.enemy&&p.life>.37)continue;const t=p.enemy?1-p.life/p.max:Math.max(0,1-p.life/.37),x=p.x+(p.tx-p.x)*t,dy=p.ty-p.y,initial=bowSlope*Math.abs(p.tx-p.x),y=p.y+(p.enemy?dy*t:initial*t+(dy-initial)*t*t);drawSpell(c,p.enemy?'fire':'arrow',x,y,p.burst?98:70,45,g.clock,Math.atan2(p.enemy?dy:initial+2*(dy-initial)*t,p.tx-p.x));}
-for(const fx of motionAllowed()?g.effects:[]){if(fx.type==='dodge')continue;c.save();c.globalAlpha=Math.min(1,fx.life*2);if(fx.type==='beam'){drawRasterFX(c,'impact',e.x,e.y-60,100);}else drawSpell(c,fx.type==='heal'?'heal':'wind',h.x,h.y-45,150,130,g.clock);c.restore();}paintImpacts(c,g);drawBattleAtmosphere(c,g);c.globalAlpha=1;
+for(const fx of motionAllowed()?g.effects:[]){if(fx.type==='dodge')continue;c.save();c.globalAlpha=Math.min(1,fx.life*2);if(fx.type==='beam'){drawRasterFX(c,'impact',e.x,e.y-60,100);}else drawSpell(c,fx.type==='heal'?'heal':'wind',h.x,h.y-45,150,130,g.clock);c.restore();}paintImpacts(c,g);drawSkillFlash(c,g);drawBattleAtmosphere(c,g);c.globalAlpha=1;
 for(const p of g.particles){
  if(p.text==='EVADED'||p.text==='DODGED')continue;
+ if(p.dmg){crawlNumber(c,p);continue}
  if(p.bossDamage){
   const age=1-p.life, moving=motionAllowed();
   const x=p.x+(moving?p.direction*36*age:0);
@@ -319,10 +361,64 @@ for(const p of g.particles){
   c.strokeText(p.text,x,y);c.fillText(p.text,x,y);c.restore();continue;
  }
  c.globalAlpha=Math.min(1,p.life);c.fillStyle=p.color;c.font='bold 24px WonderStory';c.strokeStyle='#24445c';c.lineWidth=3;c.strokeText(p.text,p.x,p.y);c.fillText(p.text,p.x,p.y);}c.globalAlpha=1;
+c.restore();
+drawPetUlt(c,g,LH,OY);
 drawCrawlHud(c,g,color);}
+// Hit numbers (user 2026-12-11, the reference's fight): big, chunky, outlined; a short pop-in, then they rise and fade.
+// Kinds: '' plain hit, 'crit' (gold, "Crit" in front), 'burst' skills, 'pet' pets and the Elf (lilac), 'ult' Pet's Ultimate.
+const CRAWL_NUM={'':[38,'#ffffff','#ffe7a6','#4a2a08'],crit:[54,'#fff3a0','#ff9a1e','#6a2400'],burst:[46,'#fff6c8','#ffc23e','#5a3208'],pet:[34,'#f2e6ff','#b98cff','#34185e'],ult:[62,'#fff4c0','#ff6a2a','#5a1400']};
+function crawlNumber(c,p){
+ const st=CRAWL_NUM[p.kind]||CRAWL_NUM[''],age=1.15-p.life,moving=motionAllowed(),pop=moving&&age<.14?1.45-age/.14*.45:1;
+ const y=p.y-(moving?52*Math.min(1,age/1.15)*(2-Math.min(1,age/1.15)):0);
+ c.save();c.globalAlpha=Math.max(0,Math.min(1,p.life*3.2));c.translate(p.x,y);c.scale(pop,pop);c.textAlign='center';c.textBaseline='alphabetic';c.lineJoin='round';
+ const size=st[0];let x0=0;
+ if(p.kind==='crit'){c.font='900 '+Math.round(size*.5)+'px WonderDisplay,Arial Black,sans-serif';const cw=c.measureText('Crit').width;c.font='900 '+size+'px WonderDisplay,Arial Black,sans-serif';const nw=c.measureText(p.text).width;x0=(cw+6)/2;
+  c.font='900 '+Math.round(size*.5)+'px WonderDisplay,Arial Black,sans-serif';c.lineWidth=6;c.strokeStyle=st[3];c.fillStyle='#ffb43a';c.strokeText('Crit',-nw/2-6+x0-cw/2,-4);c.fillText('Crit',-nw/2-6+x0-cw/2,-4)}
+ c.font='900 '+size+'px WonderDisplay,Arial Black,sans-serif';
+ const gr=c.createLinearGradient(0,-size*.8,0,0);gr.addColorStop(0,st[1]);gr.addColorStop(1,st[2]);
+ c.lineWidth=Math.max(6,size*.16);c.strokeStyle=st[3];c.strokeText(p.text,x0,0);c.fillStyle=gr;c.fillText(p.text,x0,0);c.restore();
+}
+// The Pet's Ultimate banner: a light ribbon in the pet's colour sweeps in from the right with the pet and the skill's name,
+// holds, then fades (PET_ULT_S). It sits high in the hall, just under the HUD cards (user 2026-12-11: low down the skill
+// wheel and the Boss List covered it), centred, clear of both bottom corners.
+function drawPetUlt(c,g,LH,OY){
+ const u=g.ult;if(!u)return;const t=g.clock-u.at;if(t<0||t>PET_ULT_S)return;
+ const ease=x=>1-Math.pow(1-Math.max(0,Math.min(1,x)),3),slide=motionAllowed()?(1-ease(t/.3))*760:0,fade=t>PET_ULT_S-.35?(PET_ULT_S-t)/.35:1;
+ const cy=Math.max(PET_ULT_Y,OY+55),rgb=petEvoRgba(u.col,1).slice(5,-3);
+ c.save();c.globalAlpha=Math.max(0,fade);c.translate(slide,0);
+ // ribbon
+ c.beginPath();c.moveTo(70,cy-30);c.lineTo(690,cy-40);c.lineTo(690,cy+36);c.lineTo(40,cy+30);c.closePath();
+ const band=c.createLinearGradient(40,0,690,0);band.addColorStop(0,'rgba('+rgb+',0)');band.addColorStop(.3,'rgba('+rgb+',.55)');band.addColorStop(1,'rgba('+rgb+',.85)');c.fillStyle=band;c.fill();
+ c.strokeStyle='rgba(255,236,170,.9)';c.lineWidth=3;c.beginPath();c.moveTo(100,cy-31);c.lineTo(690,cy-40);c.moveTo(80,cy+31);c.lineTo(690,cy+36);c.stroke();
+ // the pet, with a glow
+ c.save();c.globalCompositeOperation='lighter';const gl=c.createRadialGradient(610,cy-20,0,610,cy-20,110);gl.addColorStop(0,'rgba(255,255,255,.7)');gl.addColorStop(.4,'rgba('+rgb+',.5)');gl.addColorStop(1,'rgba('+rgb+',0)');c.fillStyle=gl;c.beginPath();c.arc(610,cy-20,110,0,7);c.fill();c.restore();
+ drawPetAnim(c,u.id,610,cy+40,140,140,g.clock,.6);
+ // name
+ c.textAlign='center';c.lineJoin='round';c.font='italic 900 40px WonderDisplay,Arial Black,sans-serif';c.lineWidth=8;c.strokeStyle='#4a1a06';c.strokeText(u.name,320,cy+16,420);
+ const tg=c.createLinearGradient(0,cy-18,0,cy+16);tg.addColorStop(0,'#fffbe6');tg.addColorStop(1,'#ffc94a');c.fillStyle=tg;c.fillText(u.name,320,cy+16,420);
+ c.font='bold 17px WonderStory';c.lineWidth=5;c.strokeStyle='#3a1e08';const lab=u.pet+"'s Ultimate";c.strokeText(lab,320,cy-24);c.fillStyle='#ffe7a6';c.fillText(lab,320,cy-24);
+ c.restore();
+}
 // Light hall HUD (QA 2026-12-03, visual rule): two ivory glass cards with a gold rim float on the painting (no dark band):
 // the hero card (face, level, HP, shield) and the hall card (room, guardian, boss bar).
 function crawlCard(c,x,y,w,h,r){c.save();c.shadowColor='#2a4a7a40';c.shadowBlur=10;c.shadowOffsetY=2;c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h);const f=c.createLinearGradient(0,y,0,y+h);f.addColorStop(0,'#fffdf6f2');f.addColorStop(1,'#f8ecd2f0');c.fillStyle=f;c.fill();c.restore();c.save();c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h);c.strokeStyle='#e2bf6e';c.lineWidth=2;c.stroke();c.restore()}
 function crawlBar(c,x,y,w,h,k,fill){c.save();c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,h/2);else c.rect(x,y,w,h);c.fillStyle='#ece2cc';c.fill();c.strokeStyle='#d9b768';c.lineWidth=1.5;c.stroke();c.clip();c.fillStyle=fill;c.fillRect(x,y,w*Math.max(0,Math.min(1,k)),h);c.restore()}
 function drawCrawlHud(c,g,color){const heroHealth=Math.max(0,Math.min(1,g.hp/g.maxhp));crawlCard(c,10,8,222,62,14);c.textAlign='left';(typeof heroSaber==='function'&&heroSaber()&&saberHudFace(c,40,31,46))||drawAtlasIcon(c,'hero',40,31,46);c.fillStyle='#7a4a12';c.font='bold 13px WonderStory';c.textAlign='center';c.fillText('Lv. '+level(),40,63);c.textAlign='left';c.fillStyle='#4a3010';c.font='bold 16px WonderStory';c.fillText('HP '+Math.ceil(Math.max(0,g.hp))+' / '+g.maxhp,71,31,151);crawlBar(c,71,40,150,13,heroHealth,heroHealth>.5?'#4cc46e':heroHealth>.25?'#f0a832':'#e5485e');if(g.maxshield>0)crawlBar(c,71,57,150,6,g.shield/g.maxshield,'#46b8e0');
- const room=CRAWL_ROOMS[g.stage]+' · '+(g.stage+1)+' / 3',foe=g.stage===2?'BOSS · '+g.enemy.name:g.enemy.name;c.font='bold 22px WonderStory';const w=Math.min(440,Math.max(230,c.measureText(room).width+50,(c.font='bold 18px WonderStory',c.measureText(foe).width+50)));crawlCard(c,470-w/2,8,w,g.enemy.boss?72:62,14);c.textAlign='center';c.fillStyle='#4a3010';c.font='bold 22px WonderStory';c.fillText(room,470,33,w-24);c.font='bold 18px WonderStory';c.fillStyle=g.enemy.boss?'#a3302a':'#8a5a14';c.fillText(foe,470,57,w-24);if(g.enemy.boss)crawlBar(c,470-w/2+14,64,w-28,9,g.enemy.hp/g.enemy.maxhp,color)}
+ const room=CRAWL_ROOMS[g.stage]+' · '+(g.stage+1)+' / 3',foe=g.stage===2?'BOSS · '+g.enemy.name:g.enemy.name;c.font='bold 22px WonderStory';const w=Math.min(440,Math.max(230,c.measureText(room).width+50,(c.font='bold 18px WonderStory',c.measureText(foe).width+50)));crawlCard(c,470-w/2,8,w,78,14);c.textAlign='center';c.fillStyle='#4a3010';c.font='bold 22px WonderStory';c.fillText(room,470,33,w-24);c.font='bold 18px WonderStory';c.fillStyle=g.enemy.boss?'#a3302a':'#8a5a14';c.fillText(foe,470,57,w-24);crawlBar(c,470-w/2+14,64,w-28,11,g.enemy.hp/g.enemy.maxhp,g.enemy.boss?'#e5485e':color)}
+
+// A bright moment when a skill fires (user 2026-12-11: "add bright effects, flashes"): a coloured glow over the hall that fades
+// in SKILL_FLASH_S, a ring and light rays at the enemy. Render only; colour by skill in SKILL_FLASH_COL.
+const SKILL_FLASH_S=.45,SKILL_FLASH_COL={ultCD:'255,170,90',burstCD:'255,214,110',volleyCD:'150,255,140',rainCD:'255,236,150',dodgeCD:'170,235,255'};
+function drawSkillFlash(c,g){
+ if(!motionAllowed()||!g.skillAt)return;const a=g.crawl;if(!a)return;
+ for(const [k,at] of Object.entries(g.skillAt)){
+  const f=(g.clock-at)/SKILL_FLASH_S;if(f<0||f>1)continue;const col=SKILL_FLASH_COL[k]||'255,255,255',fade=1-f;
+  c.save();c.globalCompositeOperation='screen';
+  const o=k==='dodgeCD'?a.hero:a.enemy,ox=o.x,oy=o.y-(k==='dodgeCD'?70:(g.enemy.boss?110:75));
+  const glow=c.createRadialGradient(ox,oy,0,ox,oy,420);glow.addColorStop(0,'rgba('+col+','+(.55*fade).toFixed(3)+')');glow.addColorStop(1,'rgba('+col+',0)');
+  c.fillStyle=glow;c.fillRect(0,-1500,720,3500);
+  c.strokeStyle='rgba('+col+','+(.9*fade).toFixed(3)+')';c.lineWidth=6*fade+1;c.beginPath();c.arc(ox,oy,30+160*f,0,Math.PI*2);c.stroke();
+  if(k!=='dodgeCD'){c.lineWidth=3;for(let i=0;i<10;i++){const r=i/10*Math.PI*2+at*3,r1=40+70*f,r2=r1+90*fade;c.strokeStyle='rgba(255,255,255,'+(.8*fade).toFixed(3)+')';c.beginPath();c.moveTo(ox+Math.cos(r)*r1,oy+Math.sin(r)*r1);c.lineTo(ox+Math.cos(r)*r2,oy+Math.sin(r)*r2);c.stroke()}}
+  c.restore();
+ }
+}

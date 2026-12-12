@@ -10,7 +10,7 @@ button,
 a,
 input {  -webkit-tap-highlight-color: transparent;}
 button {  font: inherit;  cursor: pointer;  min-height: 46px;  border: 1px solid var(--line);  border-radius: 12px;  background: #fafbf7;  color: var(--ink);  padding: 11px 18px;  font-weight: 700;}
-button:hover {  filter: brightness(.96);}
+@media (hover:hover) and (pointer:fine){button:hover {  filter: brightness(.96);}}
 button:disabled {  opacity: .45;  cursor: default;}
 a {  color: inherit;  text-decoration: none;}
 header {  height: 92px;  display: flex;  align-items: center;  justify-content: space-between;  gap: 16px;  padding: 0 4%;  background: #f8faf6;  border-bottom: 1px solid var(--line);}
@@ -443,7 +443,7 @@ button {  color: #e7dcbf;  background:
       180deg,
       #244856,
       #102b40);  border: 1px solid #b5a06d66;  border-radius: 5px;  font-size: 12px;  font-weight: 500;  box-shadow: inset 0 1px #c1d6ca11;}
-button:hover {  filter: brightness(1.15);}
+@media (hover:hover) and (pointer:fine){button:hover {  filter: brightness(1.15);}}
 button:disabled {  opacity: .4;}
 .tabs {  margin: 0 0 16px;}
 .tabs button {  min-width: 110px;}
@@ -849,7 +849,7 @@ button.primary,
     inset 0 1px #f1fff577,
     0 0 16px #7de3d42b,
     0 3px 8px #051a2e66;}
-button:hover:not(:disabled) {  filter: brightness(1.14);  border-color: #ffe8b5;}
+@media (hover:hover) and (pointer:fine){button:hover:not(:disabled) {  filter: brightness(1.14);  border-color: #ffe8b5;}}
 button:focus-visible {  outline: 2px solid #fff0ba;  outline-offset: 3px;}
 .gear {  background:
     radial-gradient(
@@ -1711,10 +1711,11 @@ button {  min-height: 60px;  border: 2px solid #f5ffff;  border-radius: 17px;  b
     transform .18s,
     filter .18s,
     box-shadow .18s;}
-button:hover:not(:disabled) {  transform: translateY(-3px) scale(1.025);  filter: brightness(1.06);  border-color: #fff;  box-shadow:
+/* Only with a real mouse: on the iPad a tapped button kept this lift and grew (user 2026-12-10, a tapped Material row stuck out). */
+@media (hover:hover) and (pointer:fine){button:hover:not(:disabled) {  transform: translateY(-3px) scale(1.025);  filter: brightness(1.06);  border-color: #fff;  box-shadow:
     inset 0 3px #ffffff66,
     0 7px #226e8b,
-    0 10px 14px #247a9338;}
+    0 10px 14px #247a9338;}}
 button:active:not(:disabled) {  transform: translateY(3px) scale(.98);  box-shadow: inset 0 2px #ffffff44, 0 1px #226e8b;}
 button.primary,
 .primary {  background: linear-gradient(#72cfa9, #349b99);  border: 2px solid #fff4bd;  box-shadow:
@@ -2955,7 +2956,7 @@ nav button {  min-height: 74px;}
 .party-face {  display: inline-block;  width: 35px;  height: 45px;  vertical-align: middle;  object-fit: cover;  object-position: top;  margin-right: 8px;}
 .exp-ally .bot-dot {  width: 100%;  height: 160px;  overflow: hidden;}
 .exp-ally .bot-dot img {  object-fit: contain;}
-.generated-egg-preview {  display: inline-block;  width: 85px;  height: 85px;  background: url(assets/generated/merge-eggs.webp);  background-size: 400% 200%;  background-position: calc(var(--egg-col)*100%/3) calc(var(--egg-row)*100%);  border: 0;  border-radius: 0;  box-shadow: none;}
+.generated-egg-preview {  display: inline-block;  width: 85px;  height: 85px;  background: url(assets/generated/merge-eggs.webp);  background-size: 400% 300%;  background-position: calc(var(--egg-col)*100%/3) calc(var(--egg-row)*100%/2);  border: 0;  border-radius: 0;  box-shadow: none;}
 .dragon-sprite .generated-image {  width: 100%;  height: 100%;  object-fit: contain;}
 .companion .generated-image {  width: 100%;  height: 100%;  object-fit: contain;}
 .raised-wing-pair {  width: 100%;}
@@ -3096,8 +3097,8 @@ body .exp-dungeon-feature {  backdrop-filter: blur(9px);}
 body .stats-panel {  overflow: visible;}
 body .stats-panel:after {  content: "";  position: absolute;  inset: -9px;  pointer-events: none;  border: 29px solid transparent;  border-image: url(assets/generated/panel-frame.webp) 120 stretch;  z-index: 3;}
 body .stats-panel:before {  text-shadow: 0 2px 2px #462a19;}
-body button {  text-shadow: 0 1px 2px #472713;  border-radius: 14px;}
-body button:hover {  filter: brightness(1.12);}
+body button {  text-shadow: none;  border-radius: 14px;}
+@media (hover:hover) and (pointer:fine){body button:hover {  filter: brightness(1.12);}}
 body nav {  box-shadow: 0 -5px 24px #54301844;  backdrop-filter: blur(14px);}
 body .topline h1,
 body .bag-top h1 {  text-shadow: 0 2px 2px #482819;}
@@ -5273,7 +5274,7 @@ body[data-screen=home] #stage .hero-visual > .avatar { top:var(--menu-header); h
 body[data-screen=home] #stage .hero-visual .avatar-wings { --render-wing-width:min(var(--wing-width),var(--wing-height-limit),88cqw,calc((var(--wing-root-y,30cqh) - 6px) / .65)); }
 #stage #nav .section-tabs { display:flex; align-items:stretch; gap:4px; padding-inline:3px; box-sizing:border-box; }
 #stage #nav .section-tabs button { flex:1 1 0; display:grid; place-items:center; margin:0; padding-inline:2px; }
-body[data-playing] #stage #eggJourney { display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); align-items:center; gap:2px; }
+body[data-playing] #stage #eggJourney { display:grid; grid-template-columns:repeat(10,minmax(0,1fr)); align-items:center; gap:2px; }
 #stage #eggJourney .evolution-egg { display:grid; justify-items:center; opacity:.72; }
 #stage #eggJourney .discovered { opacity:1; }
 body[data-playing] #stage :is(#eggJourney,#nextEgg) .generated-egg-preview { width:clamp(32px,6vmin,62px); height:auto; aspect-ratio:1; max-width:100%; max-height:none; }
@@ -8880,7 +8881,7 @@ body[data-screen=cityTrail] #stage .toast{top:7%!important;bottom:auto!important
 @keyframes wr-burstin{from{opacity:0;scale:.3}}
 .wr-ribbon{position:absolute;left:50%;top:-40px;width:min(360px,100%);aspect-ratio:560/224;transform:translateX(-50%);background:url(assets/generated/ui-result-ribbon.webp) center/contain no-repeat;display:grid;place-items:center;z-index:2;animation:wr-ribbon .6s .15s cubic-bezier(.2,1.6,.4,1) both}
 @keyframes wr-ribbon{from{transform:translateX(-50%) scale(.3);opacity:0}}
-.wr-ribbon b{margin-top:6%;font:900 clamp(22px,6.4vw,32px)/1 Georgia,serif;letter-spacing:.04em;color:#fff8e0;text-shadow:0 2px 0 #6a2aa0,0 0 12px #ffcf6a,0 4px 8px #0008;white-space:nowrap}
+.wr-ribbon b{margin-top:0;font:900 clamp(22px,6.4vw,32px)/1 Georgia,serif;letter-spacing:.04em;color:#fff8e0;text-shadow:0 2px 0 #6a2aa0,0 0 12px #ffcf6a,0 4px 8px #0008;white-space:nowrap}
 .wr-kicker{position:relative;z-index:1;margin:0;text-shadow:0 1px 3px #000;font:800 13px/1.2 Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#ffd76a}
 .wr-stars{position:relative;z-index:1;display:flex;gap:8px;align-items:flex-end}
 .wr-stars i{width:52px;height:52px;background:url(assets/generated/cascade-stats.webp) 0 0/400% 100% no-repeat;filter:grayscale(1) brightness(.4);opacity:.7}
@@ -14626,36 +14627,36 @@ html body #stage #modal.sup-pop .sup-full .sup-tile .sup-lock{font-size:16px}
 html body[data-screen=citySocial] #stage #main .satchel.soc{color:#3a3020;background:radial-gradient(ellipse at 50% 22%,#ffffffcc,transparent 52%),linear-gradient(#cfe6fb,#e6f2fd 34%,#f7f6ee 70%,#fbf1dc)}
 html body[data-screen=citySocial] #stage #main .soc .satchel-top strong{background:linear-gradient(#fff6d8,#f3d68c);border:1px solid #d6a94a;border-left:0;border-radius:0 2em 2em 0;color:#6b3f0c;text-shadow:0 1px 0 #fff8;box-shadow:0 2px 6px #8a5a1222}
 /* chat sheet (room page and the sheet over the home screen) */
-html body:is([data-screen=citySocial],[data-screen=home]) #stage #main .chat-sheet{background:linear-gradient(#fffdf6f7,#f7efdcf7);border:2px solid #e2c47a;color:#3a3020}
+html body:is([data-screen=citySocial],[data-screen=home],[data-screen=dungeon]) #stage #main .chat-sheet{background:linear-gradient(#fffdf6f7,#f7efdcf7);border:2px solid #e2c47a;color:#3a3020}
 html body[data-screen=home] #stage #main .chat-sheet.over{box-shadow:0 -6px 24px #2a4a7a55}
-html body:is([data-screen=citySocial],[data-screen=home]) #stage #main .chat-sheet .chat-fold{background:linear-gradient(#fffdf6,#f3e6c6);border:1.5px solid #e2c47a;border-top:0;color:#a0660e;text-shadow:none;box-shadow:0 2px 6px #8a5a1222}
-html body:is([data-screen=citySocial],[data-screen=home]) #stage #main .chat-side{background:linear-gradient(#eef6ff,#dcebfa);border-right:1px solid #c6dcf0}
-html body:is([data-screen=citySocial],[data-screen=home]) #stage #main .chat-side>button:not(.chat-tool){color:#3a4a6a;text-shadow:none;box-shadow:none}
-html body:is([data-screen=citySocial],[data-screen=home]) #stage #main .chat-side>button[aria-pressed=true]{background:linear-gradient(90deg,#fff3b8,#f3cf6a);color:#5a2a06;box-shadow:0 2px 6px #a0601a33}
-html body:is([data-screen=citySocial],[data-screen=home]) #stage #main .chat-side .chat-tool{color:#4a3a20;text-shadow:none}
-html body:is([data-screen=citySocial],[data-screen=home]) #stage #main .chat-sheet .chat-feed{background:#e9f3fc;border:1px solid #cfe0ef;box-shadow:inset 0 1px 3px #2a4a7a14}
-html body:is([data-screen=citySocial],[data-screen=home]) #stage #main .chat-sheet .chat-line:not(.pb-line)>div{background:#fffdf6;border:1px solid #ecd9a6;box-shadow:0 1px 3px #8a6a1a1a}
-html body:is([data-screen=citySocial],[data-screen=home]) #stage #main .chat-sheet .chat-line.me:not(.pb-line)>div{background:#dcedff;border-color:#a9cdf0}
-html body:is([data-screen=citySocial],[data-screen=home]) #stage #main .chat-sheet .chat-line .srv{color:#2f6ab0}
-html body:is([data-screen=citySocial],[data-screen=home]) #stage #main .chat-sheet .chat-note{color:#3a3020;text-shadow:none}
-html body:is([data-screen=citySocial],[data-screen=home]) #stage #main .chat-sheet .chat-note.sys{background:#fff3d0;border:1px solid #ecd39a;color:#6b3f0c}
-html body:is([data-screen=citySocial],[data-screen=home]) #stage #main .chat-sheet .chat-note.quiz{background:#e6f6e2;border:1px solid #b6deb0;color:#2a6a32}
-html body:is([data-screen=citySocial],[data-screen=home]) #stage #main .chat-sheet .chat-note.roll{background:#fffdf6;border:1px solid #ecd9a6}
-html body:is([data-screen=citySocial],[data-screen=home]) #stage #main .chat-sheet .chat-note.roll b{color:#2f8a3a}
-html body:is([data-screen=citySocial],[data-screen=home]) #stage #main .chat-sheet .chat-note.roll i{color:#b0700a}
-html body:is([data-screen=citySocial],[data-screen=home]) #stage #main .chat-sheet .chat-note.roll u{color:#c0561a}
-html body:is([data-screen=citySocial],[data-screen=home]) #stage #main .chat-sheet .chat-block{color:#3a3020;text-shadow:none}
-html body:is([data-screen=citySocial],[data-screen=home]) #stage #main .chat-squad button{background:#fffaf0;border:2px solid #ecd9a6;color:#7a4a0e;text-shadow:none;box-shadow:0 1px 3px #8a6a1a1a}
-html body:is([data-screen=citySocial],[data-screen=home]) #stage #main .chat-squad button[aria-pressed=true]{background:linear-gradient(#fff6d8,#fbe6a8);border-color:#f0b548;box-shadow:0 0 0 1px #fff,0 2px 6px #a0601a33}
-html body:is([data-screen=citySocial],[data-screen=home]) #stage #main .chat-squad small{color:#6a7aa0!important}
-html body:is([data-screen=citySocial],[data-screen=home]) #stage #main .chat-squad b{color:#7a4a0e;text-shadow:none}
-html body:is([data-screen=citySocial],[data-screen=home]) #stage #main .chat-emoji button{background:#fffdf6;border:1px solid #ecd9a6}
-html body:is([data-screen=citySocial],[data-screen=home]) #stage #main .chat-sheet .chat-input input{background:#fff;color:#2a2a3a;border:2px solid #e2c47a}
-html body:is([data-screen=citySocial],[data-screen=home]) #stage #main .chat-sheet .chat-input input::placeholder{color:#9a8a70}
-html body:is([data-screen=citySocial],[data-screen=home]) #stage #main .chat-sheet .chat-smile{background:#fffdf6;border:1.5px solid #e2c47a;color:#a0660e;text-shadow:none}
-html body:is([data-screen=citySocial],[data-screen=home]) #stage #main .chat-sheet .chat-input .den-gold{border:2px solid #fff;background:linear-gradient(#fff3a8,#f5c242);color:#6a3a08;text-shadow:none;box-shadow:0 2px 0 #c9901a}
-html body:is([data-screen=citySocial],[data-screen=home]) #stage #main .chat-sheet .chat-live{color:#a0560a}
-html body:is([data-screen=citySocial],[data-screen=home]) #stage #main .chat-sheet .soc-empty{color:#5a6a8a}
+html body:is([data-screen=citySocial],[data-screen=home],[data-screen=dungeon]) #stage #main .chat-sheet .chat-fold{background:linear-gradient(#fffdf6,#f3e6c6);border:1.5px solid #e2c47a;border-top:0;color:#a0660e;text-shadow:none;box-shadow:0 2px 6px #8a5a1222}
+html body:is([data-screen=citySocial],[data-screen=home],[data-screen=dungeon]) #stage #main .chat-side{background:linear-gradient(#eef6ff,#dcebfa);border-right:1px solid #c6dcf0}
+html body:is([data-screen=citySocial],[data-screen=home],[data-screen=dungeon]) #stage #main .chat-side>button:not(.chat-tool){color:#3a4a6a;text-shadow:none;box-shadow:none}
+html body:is([data-screen=citySocial],[data-screen=home],[data-screen=dungeon]) #stage #main .chat-side>button[aria-pressed=true]{background:linear-gradient(90deg,#fff3b8,#f3cf6a);color:#5a2a06;box-shadow:0 2px 6px #a0601a33}
+html body:is([data-screen=citySocial],[data-screen=home],[data-screen=dungeon]) #stage #main .chat-side .chat-tool{color:#4a3a20;text-shadow:none}
+html body:is([data-screen=citySocial],[data-screen=home],[data-screen=dungeon]) #stage #main .chat-sheet .chat-feed{background:#e9f3fc;border:1px solid #cfe0ef;box-shadow:inset 0 1px 3px #2a4a7a14}
+html body:is([data-screen=citySocial],[data-screen=home],[data-screen=dungeon]) #stage #main .chat-sheet .chat-line:not(.pb-line)>div{background:#fffdf6;border:1px solid #ecd9a6;box-shadow:0 1px 3px #8a6a1a1a}
+html body:is([data-screen=citySocial],[data-screen=home],[data-screen=dungeon]) #stage #main .chat-sheet .chat-line.me:not(.pb-line)>div{background:#dcedff;border-color:#a9cdf0}
+html body:is([data-screen=citySocial],[data-screen=home],[data-screen=dungeon]) #stage #main .chat-sheet .chat-line .srv{color:#2f6ab0}
+html body:is([data-screen=citySocial],[data-screen=home],[data-screen=dungeon]) #stage #main .chat-sheet .chat-note{color:#3a3020;text-shadow:none}
+html body:is([data-screen=citySocial],[data-screen=home],[data-screen=dungeon]) #stage #main .chat-sheet .chat-note.sys{background:#fff3d0;border:1px solid #ecd39a;color:#6b3f0c}
+html body:is([data-screen=citySocial],[data-screen=home],[data-screen=dungeon]) #stage #main .chat-sheet .chat-note.quiz{background:#e6f6e2;border:1px solid #b6deb0;color:#2a6a32}
+html body:is([data-screen=citySocial],[data-screen=home],[data-screen=dungeon]) #stage #main .chat-sheet .chat-note.roll{background:#fffdf6;border:1px solid #ecd9a6}
+html body:is([data-screen=citySocial],[data-screen=home],[data-screen=dungeon]) #stage #main .chat-sheet .chat-note.roll b{color:#2f8a3a}
+html body:is([data-screen=citySocial],[data-screen=home],[data-screen=dungeon]) #stage #main .chat-sheet .chat-note.roll i{color:#b0700a}
+html body:is([data-screen=citySocial],[data-screen=home],[data-screen=dungeon]) #stage #main .chat-sheet .chat-note.roll u{color:#c0561a}
+html body:is([data-screen=citySocial],[data-screen=home],[data-screen=dungeon]) #stage #main .chat-sheet .chat-block{color:#3a3020;text-shadow:none}
+html body:is([data-screen=citySocial],[data-screen=home],[data-screen=dungeon]) #stage #main .chat-squad button{background:#fffaf0;border:2px solid #ecd9a6;color:#7a4a0e;text-shadow:none;box-shadow:0 1px 3px #8a6a1a1a}
+html body:is([data-screen=citySocial],[data-screen=home],[data-screen=dungeon]) #stage #main .chat-squad button[aria-pressed=true]{background:linear-gradient(#fff6d8,#fbe6a8);border-color:#f0b548;box-shadow:0 0 0 1px #fff,0 2px 6px #a0601a33}
+html body:is([data-screen=citySocial],[data-screen=home],[data-screen=dungeon]) #stage #main .chat-squad small{color:#6a7aa0!important}
+html body:is([data-screen=citySocial],[data-screen=home],[data-screen=dungeon]) #stage #main .chat-squad b{color:#7a4a0e;text-shadow:none}
+html body:is([data-screen=citySocial],[data-screen=home],[data-screen=dungeon]) #stage #main .chat-emoji button{background:#fffdf6;border:1px solid #ecd9a6}
+html body:is([data-screen=citySocial],[data-screen=home],[data-screen=dungeon]) #stage #main .chat-sheet .chat-input input{background:#fff;color:#2a2a3a;border:2px solid #e2c47a}
+html body:is([data-screen=citySocial],[data-screen=home],[data-screen=dungeon]) #stage #main .chat-sheet .chat-input input::placeholder{color:#9a8a70}
+html body:is([data-screen=citySocial],[data-screen=home],[data-screen=dungeon]) #stage #main .chat-sheet .chat-smile{background:#fffdf6;border:1.5px solid #e2c47a;color:#a0660e;text-shadow:none}
+html body:is([data-screen=citySocial],[data-screen=home],[data-screen=dungeon]) #stage #main .chat-sheet .chat-input .den-gold{border:2px solid #fff;background:linear-gradient(#fff3a8,#f5c242);color:#6a3a08;text-shadow:none;box-shadow:0 2px 0 #c9901a}
+html body:is([data-screen=citySocial],[data-screen=home],[data-screen=dungeon]) #stage #main .chat-sheet .chat-live{color:#a0560a}
+html body:is([data-screen=citySocial],[data-screen=home],[data-screen=dungeon]) #stage #main .chat-sheet .soc-empty{color:#5a6a8a}
 /* Friends */
 html body[data-screen=citySocial] #stage #main .soc-count{background:#fffdf6eb;border:1px solid #e2c47a;color:#6b3f0c;text-shadow:none}
 html body[data-screen=citySocial] #stage #main .soc-scroll{background:#ffffffa6!important;border:1px solid #cfe0ef!important;border-radius:12px;box-shadow:inset 0 1px 0 #fff}
@@ -17966,7 +17967,7 @@ html body #stage #main .ra-room .ra-orb.aura>span img{width:80%!important;height
    the pets stand out; the painting itself is unchanged. */
 .city-hud{background:#cfe0ea!important}
 .city-hud::before{content:"";position:absolute;inset:-8px;z-index:-1;pointer-events:none;
- background:linear-gradient(180deg,#1b2e5a66,transparent 40%,#ffffff1f 70%,#4a305033),url('assets/sunny-garden.webp') center/cover;
+ background:linear-gradient(180deg,#1b2e5a66,transparent 40%,#ffffff1f 70%,#4a305033),var(--home-bg,url('assets/sunny-garden.webp')) center/cover;
  filter:saturate(.62) brightness(1.03) contrast(.92) blur(2px)}
 /* The rider sways and bobs gently like the pets (2026-12-07, user: "the same swaying on the mount"): hero and riding wings
    turn about the same point (the mount's feet, 50% / 65% of the room) so the wings stay on her back. */
@@ -18254,12 +18255,12 @@ body[data-screen=advance] #stage>#main{inset:0!important;width:100%;height:100%;
 .av-title{display:block;aspect-ratio:720/432;background:var(--marks) var(--ax) var(--ay)/400% 700% no-repeat}
 .av-title.head{position:absolute;left:50%;top:1%;width:min(46cqw,30cqh);transform:translateX(-50%);z-index:3;filter:drop-shadow(0 3px 6px #2a2a6a44)}
 .av-notitle{position:absolute;left:50%;top:3%;transform:translateX(-50%);padding:4px 14px;border-radius:99px;background:#ffffffd8;font:900 min(3cqw,2cqh)/1.2 Arial,sans-serif;color:#6a6a8a;z-index:3}
-.av-col{position:absolute;left:2.5%;top:15%;max-height:83%;width:min(17cqw,11cqh);padding:6px 0 8px;border-radius:14px;background:#ffffffc8;box-shadow:0 2px 10px #3a4a8a22;display:flex;flex-direction:column;align-items:center;gap:min(1.6cqw,1cqh);z-index:3}
+.av-col{position:absolute;left:2.5%;top:15%;max-height:86%;width:min(17cqw,11cqh);padding:6px 0 8px;border-radius:14px;background:#ffffffc8;box-shadow:0 2px 10px #3a4a8a22;display:flex;flex-direction:column;align-items:center;gap:2px;z-index:3}
 .av-col small{font:900 min(2.6cqw,1.7cqh)/1.2 Arial,sans-serif;color:#4a5a8a}
-html body #stage #main .av-room button.av-nx{position:static;width:86%;height:auto;min-height:0;padding:4px 0;margin:0;border:0;border-radius:12px;background:transparent;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:none;color:#2a3a5a}
+html body #stage #main .av-room button.av-nx{position:static;flex:none;width:86%;height:auto!important;max-height:none!important;min-height:0;outline:0!important;padding:2px 0 3px;margin:0;overflow:visible;border:0;border-radius:12px;background:transparent;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:none;color:#2a3a5a}
 html body #stage #main .av-room button.av-nx.on{background:#fff3cf;box-shadow:inset 0 0 0 2px #e8c060}
-.av-nx .bag-ico{width:min(8.4cqw,5.2cqh)!important;height:min(8.4cqw,5.2cqh)!important}
-.av-nx span{font:900 min(2.6cqw,1.7cqh)/1.1 Arial,sans-serif;color:#2a3a5a}
+.av-nx .bag-ico{width:min(6.4cqw,3.8cqh)!important;height:min(6.4cqw,3.8cqh)!important;flex:none;border:0!important;background:none!important;box-shadow:none!important;padding:0!important;border-radius:0!important}
+.av-nx span{display:block;flex:none;margin-top:1px;font:900 min(2.6cqw,1.7cqh)/1.1 Arial,sans-serif;color:#2a3a5a;white-space:nowrap}
 .av-tip{position:absolute;left:calc(4% + min(17cqw,11cqh));top:calc(17% + var(--ti) * min(12.4cqw,7.9cqh));width:min(44cqw,30cqh);padding:min(2cqw,1.3cqh) min(2.4cqw,1.6cqh);border-radius:14px;background:#fffdf6f4;border:2px solid #e8c878;box-shadow:0 4px 14px #2a3a7a33;z-index:4}
 .av-tip b{display:block;font:900 min(3cqw,2cqh)/1.2 Arial,sans-serif;color:#8a5a12}
 .av-tip p{margin:4px 0 0;font:700 min(2.9cqw,1.9cqh)/1.3 Arial,sans-serif;color:#3a4a6a}.av-tip em{font-style:normal;color:#2a9a4a;font-weight:900}
@@ -18592,3 +18593,929 @@ html body #stage #main .sm-gpills button.on{background:linear-gradient(#e8f2ff,#
 #stage #main .th-tools .th-skip[aria-pressed=true] i::before{content:"»»"}
 #stage #main .tw-skip{margin-left:.4em}
 .duel-skip{display:block;margin:.6em auto 0;min-height:0;padding:.3em 1.4em;border-radius:99px;border:1.5px solid #eed493;background:linear-gradient(#fffdf6,#f7e7b0);color:#7a4a0e;font:800 14px Arial}
+
+/* Title and name as ONE static plate (2026-12-08, user: "title and name together, no animation") */
+html body #stage .city-hud .city-id{position:absolute;left:25%;width:50%;top:21.5%;z-index:3;display:flex;flex-direction:column;align-items:center;gap:0;pointer-events:none}
+html body #stage .city-hud .city-id button.city-title,html body #stage .city-hud .city-id button.city-suptitle,html body #stage .city-hud .city-id .city-aura{position:static;left:auto;top:auto;transform:none;width:auto;height:auto;pointer-events:auto;animation:none}
+html body #stage .city-hud .city-id button.city-title{margin-bottom:-1.2%}
+html body #stage .city-hud .city-id .city-aura img{width:clamp(96px,21vw,150px);height:auto;display:block}
+html body #stage .city-hud .city-id .city-nm{display:block;margin-top:2px;padding:1px 14px 2px;border-radius:999px;background:#fffdf6e6;border:1.5px solid #e9c46f;color:#5a3406;font:800 clamp(11px,2.5vw,15px)/1.25 Arial,sans-serif;letter-spacing:.04em;text-shadow:none;text-transform:uppercase;white-space:nowrap;box-shadow:0 1px 3px #2a4a7a2e}
+
+/* Wonder Bloom room (id lumenvine, 2026-12-08): our own system in the Parasite slot; same room as Starform, but the hero stands in natural colour in a bright sky meadow with a floating bloom */
+html body #stage #main .vn-room .vn-stage{background-color:#cfe3ff;background-position:50% 40%}
+html body #stage #main .vn-room .fm-halo{background:radial-gradient(closest-side,#fff2b8aa,#ffd6ec44 60%,transparent)}
+html body #stage #main .vn-room .fm-hero{filter:drop-shadow(0 0 2px #fffbe0) drop-shadow(0 0 14px #ffd9f0cc)}
+html body #stage #main .vn-room .vn-fl{position:absolute;right:14%;top:24%;width:16%;max-width:90px;z-index:2;pointer-events:none;filter:drop-shadow(0 0 8px #fff6c8)}
+html body #stage #main .vn-room .vn-st{position:absolute;left:3%;bottom:4%;z-index:3;padding:.1em .8em;border-radius:999px;background:#fffdf6e6;border:1.5px solid #e9c46f;color:#4a6a1c;font:800 clamp(10px,2.3vw,14px)/1.4 Arial;white-space:nowrap}
+html body #stage #main .vn-room .fm-imp{background:linear-gradient(#f2fadf,#d9eebb)!important;border-color:#9cbf6a!important;color:#3d5a14!important}
+
+/* Synthesize hub (2026-12-08): light room listing every synthesis recipe; Gear Crafting stays in the Bag bar. */
+body[data-screen=citySynth] #stage{width:min(100%,86dvh)!important;max-width:none!important}
+body[data-screen=citySynth] #stage>:is(header,nav,footer),body[data-screen=citySynth] .return-to-menu{display:none!important}
+body[data-screen=citySynth] #stage>#main{inset:0!important;width:100%;height:100%;padding:0!important;display:block;overflow:auto}
+.sy-room{min-height:100%;box-sizing:border-box;padding:3% 4%;background:linear-gradient(#dfe8fb,#f4f1ff 45%,#fbf6ec);color:#2a3a5a;font-family:Arial,sans-serif;text-align:left}
+.sy-top{display:flex;align-items:center;gap:12px}
+.sy-top h2{margin:0;font:900 clamp(26px,7cqw,44px)/1 Georgia,serif;color:#fff!important;-webkit-text-stroke:2px #4a6ab0;paint-order:stroke;text-shadow:0 3px 0 #4a6ab0}
+.sy-lead{margin:10px 2px 14px;font:700 15px/1.35 Arial,sans-serif;color:#4a5a8a}
+.sy-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+html body #stage #main .sy-room button.sy-card{position:relative;height:auto;min-height:150px;padding:14px 10px;margin:0;display:flex;flex-direction:column;align-items:center;gap:6px;border-radius:18px;border:2px solid #e8c878;background:#fffdf6;box-shadow:0 3px 10px #3a4a8a22;color:#2a3a5a;text-align:center}
+.sy-card .bag-ico{width:64px!important;height:64px!important;flex:none}
+.sy-card b{font:900 18px/1.1 Arial,sans-serif;color:#8a5a12}
+.sy-card span{font:700 13px/1.3 Arial,sans-serif;color:#3a4a6a}
+.sy-dot{position:absolute;right:10px;top:10px;width:14px;height:14px;border-radius:50%;background:#e0413a;box-shadow:0 0 0 2px #fff}
+html body #stage #main .sy-room button.sy-craft{position:static;display:block;margin:16px auto 6px;padding:10px 26px;height:auto;min-height:0;border-radius:99px;border:2px solid #d8b868;background:linear-gradient(#fff4cf,#f3d98d);color:#7a5210;font:900 16px/1 Arial,sans-serif}
+.sy-room button::before,.sy-room button::after{content:none!important;display:none!important}
+.sy-lead b{color:#8a5a12!important}
+.sy-room *{text-shadow:none!important;-webkit-text-stroke:0}.sy-top h2{-webkit-text-stroke:2px #4a6ab0!important;text-shadow:0 3px 0 #4a6ab0!important}
+
+/* World Map (2026-12-08): place pill on home, map room, confirm card. Light room, the island floats on it. */
+html body[data-screen=home] #stage #main .city-hud button.city-place{cursor:pointer;font:inherit;font-weight:800;pointer-events:auto;white-space:nowrap;max-width:none;width:auto;font-size:.82em;padding:.15em .7em;right:1.4%;overflow:hidden;text-overflow:ellipsis;max-width:23%}
+body[data-screen=worldMap] #stage{width:min(100%,86dvh)!important;max-width:none!important}
+body[data-screen=worldMap] #stage>:is(header,nav,footer),body[data-screen=worldMap] .return-to-menu{display:none!important}
+body[data-screen=worldMap] #stage>#main{inset:0!important;width:100%;height:100%;padding:0!important;display:block;overflow:hidden}
+.pl-room{position:relative;width:100%;height:100%;container-type:size;display:flex;flex-direction:column;align-items:center;background:linear-gradient(180deg,#cfe6f7,#f6f1e4 70%,#fbf6ea);color:#4a3a20;font:700 min(2.3cqw,1.7cqh) Arial,sans-serif;overflow:hidden}
+.pl-top{width:100%;display:flex;align-items:center;justify-content:center;position:relative;padding:2.2cqh 0 1cqh;flex:none}
+.pl-top h2{margin:0;padding:.35em 1.8em;font:800 min(4.4cqw,3cqh) Georgia,serif;color:#7a4e10;background:linear-gradient(#fff7da,#f1d98f);border:2px solid #d4a64a;border-radius:.6em;text-shadow:none}
+.pl-top button[data-back]{position:absolute;left:2.5%;top:50%;transform:translateY(-45%)}
+.pl-mapbox{flex:1 1 auto;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;container-type:size}
+.pl-map{position:relative;aspect-ratio:1014/989;width:min(96cqw,102.5cqh)}
+.pl-map>img{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 .8cqh 1.4cqh #3a4a6a55)}
+html body #stage #main .pl-map button.pl-pin{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:.1em;min-width:0;width:auto;height:auto;padding:.25em .8em .3em;border:2px solid #d4a64a;border-radius:.7em;background:linear-gradient(#fffdf2,#f4e6bd);color:#5a3a10;box-shadow:0 .3cqh .8cqh #3a2a1055;font:800 min(3.3cqw,2.3cqh) Arial,sans-serif;text-shadow:none;cursor:pointer;white-space:nowrap;min-height:0!important;line-height:1.15}
+html body #stage #main .pl-map button.pl-pin b{font:inherit;color:#5a3a10;text-shadow:none}
+html body #stage #main .pl-map button.pl-pin span{font:700 .85em Arial,sans-serif;color:#8a6a2a;text-shadow:none}
+html body #stage #main .pl-map button.pl-pin.here{border-color:#e07a3a;background:linear-gradient(#fff6e2,#ffe0a8);box-shadow:0 0 0 .3em #ffd36a88,0 .3cqh .8cqh #3a2a1055;padding-top:2.3em}
+html body #stage #main .pl-map button.pl-pin.lock{filter:grayscale(.45);opacity:.9}
+.pl-pin .pl-face{position:absolute;left:50%;top:0;transform:translate(-50%,-55%);width:2.8em;height:2.8em;border-radius:50%;border:2px solid #e0a63a;background:#fff;object-fit:cover}
+.pl-lead{flex:none;margin:0;padding:1.2cqh 8% 2.4cqh;text-align:center;font-weight:600;color:#6a5a40}
+.pl-ask,.pl-ask *{text-shadow:none!important}
+.pl-ask{text-align:center;color:#4a3a20}.pl-ask h3{margin:0 0 .6em;padding:.35em;background:linear-gradient(#8fc3ee,#5f9ee0);color:#fff;border-radius:.5em;text-shadow:none}
+.pl-ask p{font-size:1.15em;margin:.6em 0}.pl-ask small{display:block;color:#7a6a50;margin-bottom:1em}
+.pl-btns{display:flex;gap:.8em;justify-content:center}
+html body #stage .pl-btns button{min-width:7em;padding:.5em 1em;border-radius:1.2em;font:800 1em Arial,sans-serif;text-shadow:none;cursor:pointer}
+html body #stage .pl-btns .pl-no{background:linear-gradient(#e6f4ff,#bfe0f8);border:2px solid #7fb4e0;color:#2c5a86}
+html body #stage .pl-btns .pl-yes{background:linear-gradient(#fff3b8,#f0cf5a);border:2px solid #d4a64a;color:#7a4e10}
+
+#modal.bw-pop:has(.pl-ask){background:#fffaf0!important;border:2px solid #d4a64a!important}
+#modal.bw-pop:has(.pl-ask) .pl-ask small{color:#7a6a50!important}
+
+.pl-ask p,.pl-ask p b{color:#4a3a20!important}.pl-ask p b{color:#8a5a12!important}
+html body[data-screen=worldMap] #stage #main .pl-top button[data-back]{position:absolute!important;left:3%!important;top:50%!important;transform:translateY(-45%)!important}
+
+/* ==== Castle Defense, loop format (2026-12-09, user video of the reference's CastleDef): level bar, skill row, hero
+   cards / skill choice panel under the field. Light look, no looping glow on buttons (visual rule). ==== */
+html body[data-screen=defense] #stage #main .td-xp{display:flex;align-items:center;gap:8px;padding:2px 4px}
+html body[data-screen=defense] #stage #main .td-xp b{font:900 15px/1 var(--font-display);color:#6b3f0c;min-width:44px;text-shadow:none}
+html body[data-screen=defense] #stage #main .td-xp em{font:800 12px/1 var(--font-story);font-style:normal;color:#8a6a3a;min-width:56px;text-align:right}
+html body[data-screen=defense] #stage #main .td-xpbar{flex:1;height:12px;border-radius:8px;background:#efe3c4;box-shadow:inset 0 1px 3px #8a6a1a40;overflow:hidden}
+html body[data-screen=defense] #stage #main .td-xpbar i{display:block;height:100%;border-radius:8px;background:linear-gradient(#d9ff9e,#6fd05a);transition:width .25s}
+html body[data-screen=defense] #stage #main .td-skills{display:flex;align-items:center;gap:8px;min-height:40px}
+html body[data-screen=defense] #stage #main .td-skills small{font:800 10px/1.1 var(--font-story);color:#8a6a3a;text-transform:uppercase;letter-spacing:.03em;max-width:62px}
+html body[data-screen=defense] #stage #main .td-skrow{display:flex;gap:6px;flex-wrap:wrap;flex:1;align-items:center}
+html body[data-screen=defense] #stage #main .td-none{font:600 12px/1.2 var(--font-story);color:#8a7a5a}
+html body[data-screen=defense] #stage #main .controls button.td-sk{position:relative;width:38px;height:38px;min-height:0!important;padding:0!important;margin:0!important;border-radius:50%!important;border:2px solid #e2c47a!important;background:linear-gradient(#fffdf6,#f6e6bd)!important;box-shadow:0 2px 4px #8a6a1a33!important;display:grid;place-items:center;overflow:visible}
+html body[data-screen=defense] #stage #main .controls button.td-sk::before,html body[data-screen=defense] #stage #main .controls button.td-sk::after{display:none!important;content:none!important}
+html body[data-screen=defense] #stage #main .controls button.td-sk .gpt-icon{width:26px!important;height:26px!important;margin:0!important}
+html body[data-screen=defense] #stage #main .controls button.td-sk sup{position:absolute;right:-4px;bottom:-4px;min-width:16px;padding:0 3px;border-radius:9px;background:#6b3f0c;color:#fff6dc;font:800 10px/16px var(--font-display);text-align:center}
+html body[data-screen=defense] #stage #main .td-ph{margin:0;font:900 14px/1.1 var(--font-display);color:#6b3f0c;text-shadow:none}
+html body[data-screen=defense] #stage #main .td-panel:empty{display:none}
+html body[data-screen=defense] #stage #main .td-panel{display:grid;gap:6px}
+html body[data-screen=defense] #stage #main .td-picks.td-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+html body[data-screen=defense] #stage #main .td-picks.td-three{grid-template-columns:repeat(3,minmax(0,1fr))}
+html body[data-screen=defense] #stage #main .controls button.td-card{height:84px}
+html body[data-screen=defense] #stage #main .controls button.td-pick .td-ptxt .td-tag{font-weight:800;color:#a0700a!important}
+html body[data-screen=defense] #stage #main .controls button.td-perk{position:relative;display:flex!important;flex-direction:column;align-items:center;gap:3px;min-height:0!important;height:auto!important;padding:8px 5px 7px!important;margin:0!important;text-align:center;border-radius:15px!important;border:2px solid #ead29a!important;background:linear-gradient(#ffffff,#fbf1dc)!important;box-shadow:0 2px 6px #8a6a1a2e!important;color:#4a3010!important;overflow:hidden}
+html body[data-screen=defense] #stage #main .controls button.td-perk::before,html body[data-screen=defense] #stage #main .controls button.td-perk::after{display:none!important;content:none!important}
+html body[data-screen=defense] #stage #main .controls button.td-perk>svg{display:none}
+html body[data-screen=defense] #stage #main .controls button.td-perk .td-pic .gpt-icon{width:34px!important;height:34px!important;margin:0!important}
+html body[data-screen=defense] #stage #main .controls button.td-perk b{font:800 clamp(12px,2.6vw,15px)/1.1 var(--font-display)!important;color:#5a3208!important;text-shadow:none!important}
+html body[data-screen=defense] #stage #main .controls button.td-perk small{font:600 11px/1.15 var(--font-story)!important;color:#6a5a40!important}
+html body[data-screen=defense] #stage #main .controls button.td-perk em{font:800 11px/1 var(--font-display);font-style:normal;color:#a0700a}
+html body[data-screen=defense] #stage #main .controls button.td-perk:not(:disabled):active{transform:scale(.95)}
+html body[data-screen=defense] #stage #main .controls button.td-wave:not(:disabled),html body[data-screen=defense] #stage #main .controls button.td-up.ready{animation:none!important}
+html body[data-screen=defense] #stage #main .td-acts{display:grid;grid-template-columns:1fr;gap:6px}
+html body[data-screen=defense] #stage #main .td-acts.three{grid-template-columns:1fr 1fr 1.25fr}
+html body[data-screen=defense] #stage #main .td-acts>button{grid-column:auto!important;width:auto!important}
+html body[data-screen=defense] #stage #main .controls button.td-act{min-height:0!important;height:46px;padding:4px 8px!important}
+html body[data-screen=defense] #stage #main .td-acts.three button.td-act .td-btxt small,html body[data-screen=defense] #stage #main .td-acts.three button.td-act .td-bico{display:none}
+html body[data-screen=defense] #stage #main .td-acts.three button.td-act .td-btxt b{font-size:clamp(12px,3.1vw,16px)!important}
+html body[data-screen=defense] #stage #main .td-acts button.td-refresh .td-btxt b .gpt-icon{display:none}
+html body[data-screen=defense] #stage #main .controls button.td-card{height:64px}
+html body[data-screen=defense] #stage #main .controls button.td-pick .td-fig{width:40px;height:52px;background-size:512px 299px;background-position:-32px -2px}
+html body[data-screen=defense] #stage #main .controls button.td-perk{padding:6px 4px 5px!important;gap:2px}
+html body[data-screen=defense] #stage #main .controls button.td-perk .td-pic .gpt-icon{width:28px!important;height:28px!important}
+html body[data-screen=defense] #stage #main .td-vitals .hud-metric{padding:3px 5px!important}
+html body[data-screen=defense] #stage #main .td-vitals .hud-metric>.gpt-icon{width:20px!important;height:20px!important}
+html body[data-screen=defense] #stage #main .td-skills{min-height:32px}
+html body[data-screen=defense] #stage #main .controls button.td-sk{width:30px;height:30px}
+html body[data-screen=defense] #stage #main .controls button.td-sk .gpt-icon{width:21px!important;height:21px!important}
+html body[data-screen=defense] #stage #main .game-action-dock{gap:5px!important;padding:8px!important}
+html body[data-screen=defense] #stage #main .game-action-dock .controls{gap:5px!important}
+html body[data-screen=defense] #stage #main .game-panel-actions button{min-height:0!important;height:38px;padding:2px 8px!important}
+html body[data-screen=defense] #stage #main .game-layout .canvas-wrap{margin-inline:auto!important}
+@media (max-height:760px){html body[data-screen=defense] #stage #main .game-layout .canvas-wrap{width:min(100%,max(290px,50dvh))!important}}
+html body[data-screen=defense] #stage #main .td-panel{min-height:108px;align-content:start}
+html body[data-screen=defense] #stage #main .td-skills:has(.td-none){display:none}
+html body[data-screen=defense] #stage #main .controls button.td-perk small{font-size:10.5px!important;line-height:1.1!important}
+html body[data-screen=defense] #stage #main .controls button.td-perk .td-pic .gpt-icon{width:24px!important;height:24px!important}
+html body[data-screen=defense] #stage #main .controls button.td-perk{padding:5px 4px 4px!important;gap:1px}
+html body[data-screen=defense] #stage #main .game-layout{grid-template-rows:minmax(0,1fr) auto!important}
+html body[data-screen=defense] #stage #main .game-action-dock{height:auto!important;max-height:none!important;overflow:visible!important}
+/* Castle Defense, second pass (2026-12-09, user photos of the reference): skill choice as wide cards over the field with Refresh and Confirm
+   Selection, a x2 speed button beside the level bar, pets as heroes (3 x 5 field, "Lv.n" labels). */
+html body[data-screen=defense] #stage #main .canvas-wrap{position:relative}
+html body[data-screen=defense] #stage #main .td-overlay:empty{display:none}
+html body[data-screen=defense] #stage #main .td-overlay{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:rgba(255,252,238,.62);pointer-events:auto;container-type:inline-size}
+html body[data-screen=defense] #stage #main .td-ov-in{width:92%;display:grid;gap:2.2cqw}
+html body[data-screen=defense] #stage #main .td-ov-in h3{margin:0;text-align:center;font:900 clamp(16px,5.4cqw,30px)/1.05 var(--font-display);color:#fff6d6;-webkit-text-stroke:0;text-shadow:0 2px 0 #7a3a08,0 0 8px #7a3a08,1px 1px 0 #7a3a08,-1px -1px 0 #7a3a08}
+html body[data-screen=defense] #stage #main .td-ov-in p{margin:0;text-align:center;font:800 clamp(11px,3cqw,15px)/1.1 var(--font-story);color:#5a4a30}
+html body[data-screen=defense] #stage #main .controls button.td-opt,html body[data-screen=defense] #stage #main .td-ov-in button.td-opt{position:relative;display:grid!important;grid-template-columns:auto 1fr;align-items:center;gap:3cqw;min-height:0!important;height:auto!important;padding:1.6cqw 3cqw!important;margin:0!important;text-align:left;border-radius:12px!important;border:2px solid var(--rc,#7cc86a)!important;background:linear-gradient(90deg,var(--rc,#7cc86a) 0,var(--rc,#7cc86a) 22%,#fffdf4 22.5%,#fff6dc)!important;box-shadow:0 2px 6px #5a3a1230!important;color:#4a3010!important;overflow:hidden}
+html body[data-screen=defense] #stage #main .td-ov-in button.td-opt::before,html body[data-screen=defense] #stage #main .td-ov-in button.td-opt::after{display:none!important;content:none!important}
+html body[data-screen=defense] #stage #main .td-ov-in button.td-opt>svg{display:none}
+html body[data-screen=defense] #stage #main .td-opt.r-p{--rc:#b07af0}
+html body[data-screen=defense] #stage #main .td-opt.r-b{--rc:#5aa8f0}
+html body[data-screen=defense] #stage #main .td-opt.r-c{--rc:#7cc86a}
+html body[data-screen=defense] #stage #main .td-opt[aria-pressed=true]{box-shadow:0 0 0 3px #ffd75a,0 0 14px #ffcf5acc!important}
+html body[data-screen=defense] #stage #main .td-opt .td-pic .gpt-icon{width:clamp(28px,9cqw,46px)!important;height:clamp(28px,9cqw,46px)!important;margin:0!important}
+html body[data-screen=defense] #stage #main .td-opt .td-ot b{display:block;font:800 clamp(13px,4cqw,19px)/1.1 var(--font-display)!important;color:#5a3208!important;text-shadow:none!important}
+html body[data-screen=defense] #stage #main .td-opt .td-ot small{display:block;font:700 clamp(11px,3.2cqw,15px)/1.15 var(--font-story)!important;color:#6a5a40!important}
+html body[data-screen=defense] #stage #main .td-ovb{display:grid;grid-template-columns:1fr 1.2fr;gap:2cqw}
+html body[data-screen=defense] #stage #main .td-ovb>button{width:auto!important;grid-column:auto!important}
+html body[data-screen=defense] #stage #main .td-xp .td-x2{flex:none;min-height:0!important;height:26px;min-width:40px;padding:0 8px!important;margin:0!important;border-radius:13px!important;border:2px solid #e2c47a!important;background:linear-gradient(#fffdf6,#f6e6bd)!important;color:#6b3f0c!important;font:900 13px/1 var(--font-display)!important;box-shadow:0 2px 4px #8a6a1a33!important}
+html body[data-screen=defense] #stage #main .td-xp .td-x2::before,html body[data-screen=defense] #stage #main .td-xp .td-x2::after{display:none!important;content:none!important}
+html body[data-screen=defense] #stage #main .td-xp .td-x2[aria-pressed=true]{background:linear-gradient(#ffe99a,#f2c14a)!important;border-color:#fff!important;box-shadow:0 0 0 2px #e9b23a!important}
+html body[data-screen=defense] #stage #main .controls button.td-pick[data-pet="1"] .td-fig{background:var(--td-art) center/contain no-repeat,radial-gradient(circle at 50% 40%,#fff3c0,#d7a548 55%,#6b4420)}
+html body[data-screen=defense] #stage #main .td-xp .td-x2{width:auto!important;max-width:54px;grid-column:auto!important}
+html body[data-screen=defense] #stage #main .td-xp .td-x2{height:36px!important;min-width:40px;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px 8px!important;border-radius:12px!important;font-size:11px!important}
+html body[data-screen=defense] #stage #main .td-xp .td-x2 svg{display:block}
+html body[data-screen=defense] #stage #main .td-xp .td-x2 span{font:900 11px/1 var(--font-display)}
+html body[data-screen=defense] #stage #main .td-overlay{align-items:flex-start;padding-top:9%}
+html body[data-screen=defense] #stage #main .td-ov-in{gap:1.4cqw}
+html body[data-screen=defense] #stage #main .td-ov-in h3{font-size:clamp(15px,4.6cqw,26px)}
+html body[data-screen=defense] #stage #main .td-ov-in button.td-opt{padding:1.1cqw 2.6cqw!important}
+html body[data-screen=defense] #stage #main .td-opt .td-pic .gpt-icon{width:clamp(24px,7cqw,40px)!important;height:clamp(24px,7cqw,40px)!important}
+html body[data-screen=defense] #stage #main .td-ov-in :is(b,small,p){text-shadow:none!important}
+
+/* Castle Defense lobby (2026-12-09): light room on the cover, Start plate, bottom bar Rewards / Rankings / Gift Pack / Gallery,
+   the pass page "Grove Gifts" (Base / Advanced / Premium) and the light pop-ups (#modal.bw-pop.dfl-pop). */
+.dfl-room{position:relative;height:100%;overflow:hidden;background:#cfe8fb;container-type:size;font-family:Arial,sans-serif;color:#2a3a5a;text-align:left;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none}
+.dfl-room button>svg.den-x{display:none}
+#stage #main .dfl-room button::before,#stage #main .dfl-room button::after{content:none;display:none}
+#stage #main .dfl-room button{text-shadow:none!important;-webkit-text-stroke:0!important;min-height:0;position:relative}
+.dfl-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;filter:saturate(.8)}
+.dfl-room::before{content:"";position:absolute;inset:0;background:linear-gradient(#ffffffb8,#ffffff38 32%,#ffffff48 68%,#ffffffd0);pointer-events:none}
+.dfl-top{position:relative;z-index:2;display:flex;align-items:center;gap:min(2cqw,1.4cqh);padding:min(2cqw,1.4cqh) min(2.6cqw,1.8cqh)}
+.dfl-time{margin-left:auto;padding:4px 10px;border-radius:99px;background:#fffdf6;border:1.5px solid #e8c878;font:700 min(2.9cqw,1.9cqh)/1.1 Arial,sans-serif;color:#8a5a1a;white-space:nowrap}
+.dfl-chip{display:flex;align-items:center;gap:4px;padding:4px 10px;border-radius:99px;background:#fffdf6;border:1.5px solid #c9b8f0;font:800 min(2.9cqw,1.9cqh)/1.1 Arial,sans-serif;color:#5a3a8a}
+.dfl-chip .prism-ico{width:1.4em;height:1.4em}
+.dfl-center{position:relative;z-index:2;flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(2.4cqw,1.7cqh);padding:0 min(4cqw,3cqh)}
+.dfl-title{margin:0;text-align:center;font:900 min(11cqw,7.4cqh)/1 Georgia,serif;color:#fff;-webkit-text-stroke:2.5px #8a5a1a;paint-order:stroke;text-shadow:0 4px 0 #8a5a1a,0 0 16px #ffe9a8}
+.dfl-sub{font:800 italic min(3.4cqw,2.3cqh)/1 Georgia,serif;color:#2a6a9a;text-shadow:0 0 6px #fff}
+.dfl-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:min(2cqw,1.4cqh);width:min(100%,520px);margin-top:min(2cqw,1.4cqh)}
+.dfl-stats>div{display:grid;justify-items:center;gap:2px;padding:min(2cqw,1.4cqh) 4px;border-radius:14px;background:#fffdf6ee;border:1.5px solid #e8c878;box-shadow:0 3px 10px #2a4a7a22}
+.dfl-stats small{font:800 min(2.5cqw,1.7cqh)/1 Arial,sans-serif;color:#6a7a98}
+.dfl-stats b{font:900 min(5.6cqw,3.8cqh)/1.05 Georgia,serif;color:#7a4a10}
+.dfl-stats em{font:700 min(2.3cqw,1.55cqh)/1 Arial,sans-serif;font-style:normal;color:#8a94a8}
+#stage #main .dfl-start{display:grid;justify-items:center;gap:3px;min-width:min(58cqw,40cqh);padding:min(3.2cqw,2.2cqh) min(8cqw,5.4cqh);border-radius:99px;border:2px solid #c8952e;background:linear-gradient(#ffeaa8,#f2c458);color:#6a400a;box-shadow:0 5px 0 #b88a2a,0 8px 14px #8a6a1a40}
+#stage #main .dfl-start b{font:900 min(7cqw,4.7cqh)/1 Georgia,serif}
+#stage #main .dfl-start small{font:800 min(2.7cqw,1.8cqh)/1 Arial,sans-serif;color:#8a5a1a}
+#stage #main .dfl-claim{padding:min(2.2cqw,1.5cqh) min(6cqw,4cqh);border-radius:99px;border:1.5px solid #8a6ad0;background:linear-gradient(#efe6ff,#cdb8f4);color:#4a2a8a;font:900 min(3.4cqw,2.3cqh)/1 Arial,sans-serif}
+.dfl-nav{position:relative;z-index:2;display:flex;justify-content:center;gap:min(3cqw,2cqh);padding:min(2cqw,1.4cqh) min(2.6cqw,1.8cqh) max(min(2.6cqw,1.8cqh),env(safe-area-inset-bottom));background:linear-gradient(transparent,#ffffffd8 40%)}
+#stage #main .dfl-nav button{flex:1;max-width:25%;display:grid;justify-items:center;gap:2px;padding:min(1.6cqw,1.1cqh) 2px;border-radius:14px;border:1.5px solid #c8d6ea;background:#fffdf6;color:#2a3a5a;font:800 min(2.9cqw,1.9cqh)/1.1 Arial,sans-serif}
+#stage #main .dfl-nav button.on{border-color:#c8952e;background:linear-gradient(#fff4cf,#f6d77a)}
+.dfl-nav .gpt-icon{width:min(8cqw,5.4cqh);height:min(8cqw,5.4cqh)}
+.dfl-dot{position:absolute;top:2px;right:6px;width:11px;height:11px;border-radius:50%;background:#ee4a3a;border:2px solid #fff}
+.dfl-pass{position:relative;z-index:2;flex:1;min-height:0;display:flex;flex-direction:column;gap:min(1.6cqw,1.1cqh);padding:0 min(2.6cqw,1.8cqh)}
+.dfl-ptitle{margin:0;text-align:center;font:900 min(8cqw,5.4cqh)/1 Georgia,serif;color:#fff;-webkit-text-stroke:2px #8a5a1a;paint-order:stroke;text-shadow:0 3px 0 #8a5a1a,0 0 12px #ffe9a8}
+.dfl-phead,.dfl-prow{display:grid;grid-template-columns:1fr min(14cqw,9cqh) 1fr 1.6fr;gap:min(1.4cqw,1cqh);align-items:stretch}
+.dfl-phead span{padding:5px 2px;border-radius:10px 10px 0 0;text-align:center;font:900 min(3cqw,2cqh)/1 Arial,sans-serif;background:#fffdf6ee;border:1.5px solid #e8c878;color:#7a4a10}
+.dfl-plist{flex:1;min-height:0;overflow-y:auto;display:grid;align-content:start;gap:min(1.4cqw,1cqh)}
+.dfl-at{display:grid;place-items:center}
+.dfl-at b{display:grid;place-items:center;min-width:100%;padding:4px 0;border-radius:99px;background:linear-gradient(#6ab8ea,#3a88c8);color:#fff;font:900 min(3cqw,2cqh)/1 Arial,sans-serif}
+.dfl-prow:not(.on) .dfl-at b{background:linear-gradient(#b0bccd,#8a96aa)}
+.dfl-cell{position:relative;display:flex;align-items:center;justify-content:center;padding:min(1.2cqw,.9cqh);border-radius:12px;background:#fffdf6e8;border:1.5px solid #e6dcc4;min-height:min(14cqw,9.6cqh)}
+.dfl-cell.ready{border-color:#e2b04a;box-shadow:0 0 0 2px #ffe08a99;cursor:pointer}
+.dfl-cell.got{background:#eef6e4d8}
+.dfl-cell .dfl-gains{display:flex;flex-wrap:wrap;gap:3px;justify-content:center}
+.dfl-lock{position:absolute;top:2px;left:3px;z-index:2;font-style:normal;font-size:13px}
+.dfl-tick{position:absolute;right:3px;bottom:1px;font-style:normal;font:900 15px/1 Arial,sans-serif;color:#3a9a3a}
+.dfl-room .dfl-gains .bag-gain,#modal .dfl-gains .bag-gain{width:min(10.5cqw,7cqh,52px);min-width:0;margin:0}
+#modal .dfl-gains .bag-gain{width:52px}
+.dfl-ptotal{text-align:center;padding:5px;border-radius:99px;background:#fffdf6ee;border:1.5px solid #e8c878;font:800 min(3cqw,2cqh)/1 Arial,sans-serif;color:#6a4a10}
+.dfl-ptotal b{color:#3a8a3a}
+.dfl-buys{display:grid;grid-template-columns:1fr 1fr;gap:min(2cqw,1.4cqh)}
+#stage #main .dfl-buys button{display:grid;gap:2px;justify-items:center;padding:min(2cqw,1.4cqh);border-radius:14px;border:2px solid #8aa8e0;background:linear-gradient(#e8f0ff,#bcd0f4);color:#2a3a7a;font:900 min(3.4cqw,2.3cqh)/1 Arial,sans-serif}
+#stage #main .dfl-buys button.prem{border-color:#e0a06a;background:linear-gradient(#fff0dc,#f6cd9a);color:#7a3a10}
+#stage #main .dfl-buys button small{font:800 min(3cqw,2cqh)/1 Arial,sans-serif}
+#stage #main .dfl-buys button:disabled{opacity:.6}
+#modal.dfl-pop h2{margin:0 0 6px;color:#7a4a10;font:900 22px/1.1 Georgia,serif;text-align:center}
+#modal.dfl-pop h3{margin:8px 0 4px;color:#4a5a78;font:800 13px/1.2 Arial,sans-serif}
+#modal.dfl-pop .dfl-gains{display:flex;flex-wrap:wrap;gap:4px}
+#modal.dfl-pop .dfl-val,#modal.dfl-pop .dfl-ret{margin:4px 0;text-align:center;color:#5a3a8a;font:800 14px/1.2 Arial,sans-serif}
+#modal.dfl-pop .dfl-val .prism-ico,#modal.dfl-pop .dfl-ret .prism-ico{width:1.3em;height:1.3em;vertical-align:middle}
+#modal.dfl-pop .dfl-small,#modal.dfl-pop .dfl-note{margin:8px 0 0;color:#6a7a98;font:600 12px/1.35 Arial,sans-serif;text-align:center}
+#modal.dfl-pop .dfl-price{display:block;margin:8px auto 0;padding:10px 34px;border-radius:99px;border:1.5px solid #c8952e;background:linear-gradient(#ffeaa8,#f2c458);color:#6a400a;font:900 18px/1 Arial,sans-serif}
+#modal.dfl-pop .dfl-tabs{display:flex;gap:6px;margin-bottom:8px}
+#modal.dfl-pop .dfl-tabs button{flex:1;padding:8px 4px;border-radius:10px;border:1.5px solid #c8d6ea;background:#fffdf6;color:#4a5a78;font:800 13px/1.1 Arial,sans-serif}
+#modal.dfl-pop .dfl-tabs button.on{border-color:#c8952e;background:linear-gradient(#fff4cf,#f6d77a);color:#6a400a}
+#modal.dfl-pop .dfl-list{max-height:50vh;overflow-y:auto;display:grid;gap:5px}
+#modal.dfl-pop .dfl-tier{display:grid;grid-template-columns:74px 1fr auto;gap:6px;align-items:center;padding:6px 8px;border-radius:10px;background:#fffdf6;color:#2a3a5a;font:900 13px/1.2 Arial,sans-serif}
+#modal.dfl-pop .dfl-tier.ready{box-shadow:0 0 0 2px #ffe08a99}
+#modal.dfl-pop .dfl-cl{padding:7px 14px;border-radius:99px;border:1.5px solid #c8952e;background:linear-gradient(#ffe9a0,#f2c050);color:#6a400a;font:900 13px/1 Arial,sans-serif}
+#modal.dfl-pop .dfl-done{color:#3a8a3a;font:800 12px/1 Arial,sans-serif}
+#modal.dfl-pop .dfl-need{color:#8a94a8;font:800 12px/1 Arial,sans-serif}
+#modal.dfl-pop .dfl-me{display:flex;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:10px;background:linear-gradient(#fff4cf,#f9e3a0);color:#6a4a10;font:700 13px/1.2 Arial,sans-serif}
+#modal.dfl-pop .dfl-gal{display:grid;grid-template-columns:1fr 54px 1.2fr;gap:8px;align-items:center;padding:4px 8px;border-radius:10px;background:#fffdf6;color:#2a3a5a;font:800 13px/1.15 Arial,sans-serif}
+#modal.dfl-pop .dfl-gpic{display:block;width:50px;height:50px;border-radius:8px;border:2px solid #7aa8a0;background:#e4f2ee var(--g) center/contain no-repeat}
+#modal.dfl-pop .dfl-gpic.sheet{background-size:400% 200%;background-position:0 0}
+#modal.dfl-pop .dfl-gname,#modal.dfl-pop .dfl-val b,#modal.dfl-pop .dfl-ret b{color:#5a3a1a}
+#modal.dfl-pop .dfl-gfx{color:#6a4ad0;font:700 12px/1.2 Arial,sans-serif;text-align:right}
+body[data-screen=defenseLobby] #stage{width:min(100%,86dvh)!important;max-width:none!important}
+body[data-screen=defenseLobby] #stage>:is(header,nav,footer),body[data-screen=defenseLobby] .return-to-menu{display:none!important}
+body[data-screen=defenseLobby] #stage>#main{inset:0!important;width:100%;height:100%;padding:0!important;display:block;overflow:hidden}
+.dfl-time b{color:#8a5a1a}
+.dfl-room .dfl-gains .bag-gain small{display:none}
+.dfl-room .dfl-gains .bag-gain{padding:4px 2px;gap:1px}
+.dfl-room .dfl-gains .bag-gain :is(.bag-ico,.den-ico,img,.gpt-icon){width:min(8.4cqw,5.6cqh,40px);height:min(8.4cqw,5.6cqh,40px)}
+#modal.dfl-pop .dfl-tier>b{color:#7a4a10}
+#modal.dfl-pop .dfl-gains .bag-gain{width:72px}
+#stage #main .dfl-buys button b,#stage #main .dfl-buys button small{color:inherit!important}
+#modal.dfl-pop .dfl-list{border:0!important;outline:0!important;background:none!important;box-shadow:none!important}
+.dfl-stats{grid-template-columns:repeat(2,1fr)!important;width:min(100%,360px)!important}
+.dfl-side{position:absolute;z-index:3;left:min(2.6cqw,1.8cqh);top:min(16cqw,11cqh);display:grid;gap:min(2cqw,1.4cqh);justify-items:center}
+#stage #main .dfl-round{width:min(10cqw,6.8cqh);height:min(10cqw,6.8cqh);border-radius:50%;border:2px solid #c8952e;background:linear-gradient(#fff4cf,#f2c458);color:#6a400a;font:900 min(5cqw,3.4cqh)/1 Georgia,serif}
+#stage #main .dfl-prembadge{display:grid;justify-items:center;gap:1px;padding:5px 6px;border-radius:14px;border:2px solid #c9b8f0;background:#fffdf6;color:#5a3a8a;font:800 min(2.7cqw,1.8cqh)/1 Arial,sans-serif}
+.dfl-prembadge .gpt-icon{width:min(8cqw,5.4cqh);height:min(8cqw,5.4cqh)}
+.dfl-plate{display:flex;gap:min(6cqw,4cqh);padding:5px min(5cqw,3.4cqh);border-radius:99px;background:#fffdf6ee;border:1.5px solid #e8c878;font:800 min(3.2cqw,2.1cqh)/1.1 Arial,sans-serif;color:#6a4a10}
+.dfl-plate b{color:#3a8a3a}
+.dfl-chances{display:flex;align-items:center;gap:8px;padding:4px 6px 4px 14px;border-radius:99px;background:#fffdf6ee;border:1.5px solid #e8c878;font:700 min(3.1cqw,2.05cqh)/1 Arial,sans-serif;color:#4a5a78}
+.dfl-chances b{color:#3a8a3a}.dfl-chances b.none{color:#d0402a}
+#stage #main .dfl-chances button{width:min(7cqw,4.8cqh);height:min(7cqw,4.8cqh);border-radius:50%;border:1.5px solid #c8952e;background:linear-gradient(#ffe9a0,#f2c050);color:#6a400a;font:900 min(5cqw,3.4cqh)/1 Arial,sans-serif}
+.dfl-recover{max-width:90%;text-align:center;font:700 min(2.6cqw,1.7cqh)/1.25 Arial,sans-serif;color:#4a5a78;text-shadow:0 0 6px #fff,0 0 3px #fff}
+.dfl-start small{max-width:100%}
+#modal.dfl-pop .dfl-item{display:grid;justify-items:center;gap:2px;color:#4a3a10;font:800 15px/1.2 Arial,sans-serif}
+#modal.dfl-pop .dfl-item .bag-ico{width:60px;height:60px}
+#modal.dfl-pop .dfl-step{display:flex;justify-content:center;align-items:center;gap:8px;margin:8px 0;color:#4a3a10;font:800 14px/1 Arial,sans-serif}
+#modal.dfl-pop .dfl-step button{min-width:32px;padding:6px 8px;border-radius:8px;border:1.5px solid #c8d6ea;background:#fffdf6;color:#4a5a78;font:900 14px/1 Arial,sans-serif}
+#modal.dfl-pop .dfl-step b{min-width:34px;text-align:center;padding:5px;border-radius:8px;background:#eef2f8;color:#2a3a5a}
+#modal.dfl-pop .dfl-rules{margin:0;padding-left:20px;color:#2a3a5a;font:600 13px/1.4 Arial,sans-serif}
+#modal.dfl-pop .dfl-pack{padding:6px 8px;border-radius:10px;background:#fffdf6;color:#2a3a5a}
+#modal.dfl-pop .dfl-phd{display:flex;justify-content:space-between;gap:6px;align-items:baseline}
+#modal.dfl-pop .dfl-phd b{color:#7a4a10;font:900 14px/1.1 Arial,sans-serif}
+#modal.dfl-pop .dfl-phd small{color:#6a7a98;font:700 11px/1.1 Arial,sans-serif}
+#modal.dfl-pop .dfl-prow2{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px}
+#modal.dfl-pop .dfl-pbuy{position:relative;padding:8px 16px;border-radius:99px;border:1.5px solid #c8952e;background:linear-gradient(#ffeaa8,#f2c458);color:#6a400a;font:900 15px/1 Arial,sans-serif}
+#modal.dfl-pop .dfl-pbuy.got{opacity:.55}
+#modal.dfl-pop .dfl-pbuy i{position:absolute;top:-8px;right:-8px;padding:2px 5px;border-radius:6px;background:#e0443a;color:#fff;font:900 10px/1 Arial,sans-serif;font-style:normal}
+#modal.dfl-pop .dfl-card{display:grid;grid-template-columns:54px 1fr auto;gap:8px;align-items:center;padding:6px 8px;border-radius:10px;background:#fffdf6;color:#2a3a5a}
+#modal.dfl-pop .dfl-cico .bag-ico{width:50px;height:50px}
+#modal.dfl-pop .dfl-card b{display:block;color:#7a4a10;font:900 14px/1.1 Arial,sans-serif}
+#modal.dfl-pop .dfl-card small{display:block;color:#4a5a78;font:600 11.5px/1.25 Arial,sans-serif}
+#modal.dfl-pop .dfl-card em{display:block;margin-top:2px;color:#6a7a98;font:700 11px/1.1 Arial,sans-serif;font-style:normal}
+#modal.dfl-pop .dfl-card button{padding:8px 14px;border-radius:99px;border:1.5px solid #c8952e;background:linear-gradient(#ffe9a0,#f2c050);color:#6a400a;font:900 13px/1 Arial,sans-serif}
+#modal.dfl-pop .dfl-card button:disabled{opacity:.45}
+#modal.dfl-pop .dfl-why{margin:-2px 0 0 62px;color:#b04a2a;font:700 11px/1.1 Arial,sans-serif}
+html body[data-screen=defense] #stage #main .td-xp .td-cardbtn{flex:none;position:relative;height:36px!important;min-height:0!important;padding:0 10px!important;margin:0 4px 0 0!important;border-radius:12px!important;border:2px solid #c9b8f0!important;background:linear-gradient(#f6f0ff,#d8c8f6)!important;color:#4a2a8a!important;font:900 12px/1 var(--font-display)!important}
+html body[data-screen=defense] #stage #main .td-xp .td-cardbtn::before,html body[data-screen=defense] #stage #main .td-xp .td-cardbtn::after{display:none!important;content:none!important}
+html body[data-screen=defense] #stage #main .td-xp .td-cardbtn i{position:absolute;top:-4px;right:-4px;width:10px;height:10px;border-radius:50%;background:#ee4a3a;border:2px solid #fff}
+#stage #main .dfl-start b{color:#6a400a!important}
+html body[data-screen=defense] #stage #main .td-xp .td-cardbtn{width:auto!important;max-width:66px;min-width:0!important;grid-column:auto!important;flex:none!important}
+/* Castle Defense, second roster (2026-12-09): hero cards show frame 1 of the hero's level-1 atlas (inline background
+   from td2CardBg), on a pale disc in the hero's colour; gallery pictures the same way. */
+html body[data-screen=defense] #stage #main .controls button.td-pick.td2 .td-fig{background-color:transparent!important;background-repeat:no-repeat!important;box-shadow:inset 0 0 0 2px #fff,0 0 0 2px var(--td-col,#e2c47a)!important;background-image:none}
+html body[data-screen=defense] #stage #main .controls button.td-pick.td2 .td-fig{background:radial-gradient(circle at 50% 60%,#fffaf0,#efe4cc 75%)}
+html body[data-screen=defense] #stage #main .controls button.td-pick.td2 .td-ptxt b{color:var(--td-col)!important}
+#modal.dfl-pop .dfl-gpic.td2{width:54px;height:54px;background-color:#f4efe2;background-repeat:no-repeat}
+
+/* ==== Castle Defense, portrait like the reference (2026-12-09, user video): the field is a tall 2:3 canvas (600 x 900)
+   that fills the screen above a fixed dock (level bar + x2 + Cards, skills, hero cards, actions, round back button). No
+   title, no vitals row, no Help / Pause / Finish: the canvas carries the points plate, the wave ribbon and the gate. */
+html body[data-screen=defense] #stage #main{display:flex!important;flex-direction:column!important;gap:6px!important;padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))!important;background:linear-gradient(#dfe9f3,#eef3f8 40%,#f6f3ea)!important}
+html body[data-screen=defense] #stage #main>.topline,html body[data-screen=defense] #stage #main #hud,html body[data-screen=defense] #stage #main #defenseVitals,html body[data-screen=defense] #stage #main .game-panel-actions,html body[data-screen=defense] #stage #main #gameHelp{display:none!important}
+html body[data-screen=defense] #stage #main .game-layout{flex:1 1 auto!important;min-height:0!important;display:flex!important;flex-direction:column!important;gap:6px!important;height:auto!important;max-height:none!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;grid-template-columns:none!important;grid-template-rows:none!important}
+html body[data-screen=defense] #stage #main .game-layout>div:first-child{flex:1 1 auto!important;min-height:0!important;display:flex!important;justify-content:center!important;align-items:stretch!important;width:100%!important;height:auto!important;margin:0!important;padding:0!important}
+html body[data-screen=defense] #stage #main .game-layout .canvas-wrap{position:relative!important;height:100%!important;max-height:100%!important;width:auto!important;max-width:100%!important;aspect-ratio:2/3!important;margin:0 auto!important;padding:0!important;border:0!important;border-radius:14px!important;overflow:hidden!important;box-shadow:0 3px 14px #4a6a8a33!important;background:#e8eef4!important}
+html body[data-screen=defense] #stage #main .game-layout .canvas-wrap canvas#game{display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important;border:0!important;border-radius:0!important;margin:0!important}
+html body[data-screen=defense] #stage #main .game-action-dock{flex:0 0 auto!important;width:min(100%,640px)!important;margin:0 auto!important;padding:6px 8px!important;gap:4px!important;border-radius:14px!important;background:rgba(255,252,242,.94)!important;border:1px solid #e6d3a6!important;box-shadow:0 2px 10px #8a6a3a22!important;height:auto!important;max-height:none!important;overflow:visible!important;position:static!important;transform:none!important}
+html body[data-screen=defense] #stage #main .game-action-dock .controls{gap:4px!important}
+/* one slot of fixed height: hero cards while a pick is open, otherwise "Current skills obtained" (like the reference) */
+html body[data-screen=defense] #stage #main .td-skills,html body[data-screen=defense] #stage #main .td-skills:has(.td-none){display:flex!important;height:var(--td-slot,92px)!important;min-height:0!important;align-items:center;padding:0 4px;border-radius:12px;background:linear-gradient(#f3f7fb,#e6eef6);box-shadow:inset 0 1px 3px #6a8aaa30}
+html body[data-screen=defense] #stage #main .td-panel{height:var(--td-slot,92px)!important;min-height:0!important;overflow:hidden!important;align-content:center!important}
+html body[data-screen=defense] #stage #main .td-panel:has(>.td-wait:only-child){display:none!important}
+html body[data-screen=defense] #stage #main .controls:has(.td-panel .td-picks) .td-skills{display:none!important}
+html body[data-screen=defense] #stage #main .td-panel .td-ph{display:none}
+html body[data-screen=defense] #stage #main .controls button.td-card{height:calc(var(--td-slot,92px) - 6px)!important}
+html body[data-screen=defense] #stage #main .td-skills small{max-width:70px}
+html body[data-screen=defense] #stage #main .td-bottom{display:flex;align-items:center;gap:8px}
+html body[data-screen=defense] #stage #main .td-bottom .td-acts{flex:1;min-width:0}
+html body[data-screen=defense] #stage #main .td-bottom button.td-back{flex:0 0 46px;width:46px!important;height:46px!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;border-radius:50%!important;background:url(assets/generated/ui-back.webp) center/contain no-repeat!important;box-shadow:none!important}
+@media (max-height:760px){html body[data-screen=defense] #stage #main .game-layout .canvas-wrap{width:auto!important}
+ html body[data-screen=defense] #stage #main .game-action-dock{--td-slot:64px;padding:4px 6px!important}
+ html body[data-screen=defense] #stage #main .td-bottom button.td-back{flex-basis:40px;width:40px!important;height:40px!important}
+ html body[data-screen=defense] #stage #main .controls button.td-act{height:40px!important}
+ html body[data-screen=defense] #stage #main .td-xp{padding:0 4px!important}}
+html body[data-screen=defense] #stage #main .td-overlay{align-items:center!important;padding-top:0!important}
+html body[data-screen=defense] #stage #main .td-ov-in{gap:3cqw!important}
+/* ==== Castle Defense, hand of shaped cards (2026-12-09, second video of the reference): three square hero cards with the
+   hero's shape as small yellow squares in the corner and "Lv.n", a dashed line, then the Save slot; under it the coins / 15
+   over a blue Refresh and the gold Activate. */
+html body[data-screen=defense] #stage #main .td-panel{display:block!important;height:auto!important;overflow:visible!important}
+html body[data-screen=defense] #stage #main .controls:has(.td-panel .td-hand) .td-skills{display:none!important}
+html body[data-screen=defense] #stage #main .td-hand{display:flex;align-items:stretch;gap:6px;padding:7px 8px;border-radius:12px;background:linear-gradient(#5f9a4e,#4d8540);box-shadow:inset 0 1px 4px #1e3a1844}
+html body[data-screen=defense] #stage #main .td-hcards{flex:1;display:flex;gap:7px;align-items:center;min-height:62px}
+html body[data-screen=defense] #stage #main .td-hempty{color:#eaf6de;font:700 12px/1.2 WonderStory,Georgia,serif;opacity:.85}
+html body[data-screen=defense] #stage #main .td-hsave{position:relative;flex:0 0 66px;display:flex;align-items:center;justify-content:center;border-left:2px dashed #dfeccd99;padding-left:6px}
+html body[data-screen=defense] #stage #main .td-savetag{position:absolute;top:-15px;right:-4px;padding:1px 9px;border-radius:8px;background:linear-gradient(#fff3c8,#efd28a);color:#6a4416;font:800 11px/1.4 WonderDisplay,Georgia,serif;font-style:normal;border:1px solid #c89a4a}
+html body[data-screen=defense] #stage #main .controls button.td-hc{position:relative;flex:0 0 58px;width:58px!important;height:58px!important;min-height:0!important;padding:0!important;margin:0!important;border-radius:9px!important;border:2px solid #9ad0c8!important;background:linear-gradient(#3e7a78,#2c5a5e)!important;box-shadow:0 2px 4px #14301c55!important;overflow:hidden}
+html body[data-screen=defense] #stage #main .controls button.td-hc[aria-pressed=true]{border-color:#ffe27a!important;box-shadow:0 0 0 3px #ffe27a88,0 0 12px #fff2a0!important;transform:translateY(-3px)}
+html body[data-screen=defense] #stage #main .controls button.td-hc.empty{background:#3f733455!important;border:2px dashed #dfeccd77!important;box-shadow:none!important}
+html body[data-screen=defense] #stage #main .controls button.td-hc.empty:not(:disabled){border-color:#ffe27a!important;background:#ffe27a33!important}
+html body[data-screen=defense] #stage #main .td-hc .td-fig{position:absolute;left:2px;top:2px;width:54px;height:54px;background-repeat:no-repeat}
+html body[data-screen=defense] #stage #main .td-hc .td-lv{position:absolute;right:3px;bottom:1px;font:900 11px/1 WonderDisplay,Georgia,serif;color:#fff;text-shadow:0 0 2px #133,0 1px 2px #133,1px 0 2px #133}
+html body[data-screen=defense] #stage #main .td-shp{position:absolute;top:3px;right:3px;display:grid;grid-template-columns:repeat(var(--w),7px);grid-auto-rows:7px;gap:1px}
+html body[data-screen=defense] #stage #main .td-shp s{display:block;background:#ffe14a;border-radius:1.5px;box-shadow:0 0 0 .5px #8a6a10}
+html body[data-screen=defense] #stage #main .td-hnote{display:block;text-align:right;margin:2px 4px 0;color:#6a7a5a;font:600 11px/1.2 WonderStory,Georgia,serif}
+html body[data-screen=defense] #stage #main .td-acts{display:flex!important;gap:10px!important;align-items:flex-end!important;justify-content:space-between!important}
+html body[data-screen=defense] #stage #main .td-refwrap{display:flex;flex-direction:column;align-items:center;gap:2px;flex:1;min-width:0}
+html body[data-screen=defense] #stage #main .td-coins{display:inline-flex;align-items:center;gap:3px;font:800 12px/1 WonderDisplay,Georgia,serif;font-style:normal;color:#3a6a30}
+html body[data-screen=defense] #stage #main .td-coins.short{color:#c0402a}
+html body[data-screen=defense] #stage #main .td-coins svg,html body[data-screen=defense] #stage #main .td-coins img{width:14px;height:14px}
+html body[data-screen=defense] #stage #main .controls .td-acts button.td-act{flex:1;height:42px!important;min-height:0!important;border-radius:21px!important;padding:0 10px!important}
+html body[data-screen=defense] #stage #main .td-refwrap button.td-act{width:100%!important}
+html body[data-screen=defense] #stage #main .controls .td-acts button.td-refresh{background:linear-gradient(#bfe6ff,#7cc0f0)!important;border:2px solid #fff!important;color:#1d4a7a!important;box-shadow:0 2px 0 #4a8ac8,0 3px 8px #2a5a8a44!important}
+html body[data-screen=defense] #stage #main .controls .td-acts button.td-start,html body[data-screen=defense] #stage #main .controls .td-acts button.td-confirm{background:linear-gradient(#fff0a8,#f2c84a)!important;border:2px solid #fff8d8!important;color:#6a4010!important;box-shadow:0 2px 0 #c8962a,0 3px 8px #8a6a2a44!important}
+html body[data-screen=defense] #stage #main .controls .td-acts button.td-act:disabled{filter:saturate(.35) brightness(1.05);opacity:.75}
+html body[data-screen=defense] #stage #main .td-acts .td-btxt b{font:900 16px/1 WonderDisplay,Georgia,serif}
+html body[data-screen=defense] #stage #main .td-acts .td-btxt small{display:block;font:700 10px/1.1 WonderStory,Georgia,serif}
+@media (max-height:760px){html body[data-screen=defense] #stage #main .controls button.td-hc{flex-basis:50px;width:50px!important;height:50px!important}
+ html body[data-screen=defense] #stage #main .td-hc .td-fig{transform:scale(.86);transform-origin:0 0}
+ html body[data-screen=defense] #stage #main .td-hcards{min-height:52px}
+ html body[data-screen=defense] #stage #main .td-hsave{flex-basis:58px}
+ html body[data-screen=defense] #stage #main .controls .td-acts button.td-act{height:36px!important}
+ html body[data-screen=defense] #stage #main .td-hnote{display:none}}
+html body[data-screen=defense] #stage #main .controls .td-acts button.td-act{display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;background-size:100% 100%!important;overflow:hidden!important}
+html body[data-screen=defense] #stage #main .controls .td-acts button.td-act::before,html body[data-screen=defense] #stage #main .controls .td-acts button.td-act::after{content:none!important;display:none!important}
+html body[data-screen=defense] #stage #main .controls .td-acts button.td-act .td-btxt{display:flex!important;flex-direction:column;align-items:center;width:auto!important;margin:0!important;position:static!important}
+/* Castle Defense: cell cards (new field cells for coins). */
+html body[data-screen=defense] #stage #main .controls button.td-hc.plot{background:linear-gradient(#6f8a54,#4b6a3a)!important;border-color:#e8d78a!important}
+html body[data-screen=defense] #stage #main .td-pshp{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);display:grid;grid-template-columns:repeat(var(--w),15px);grid-auto-rows:15px;gap:2px}
+html body[data-screen=defense] #stage #main .td-pshp s{display:block;border-radius:3px;background:linear-gradient(#5f9a4c,#356a2c);box-shadow:inset 0 0 0 1.5px #e9f6c8}
+html body[data-screen=defense] #stage #main .td-pshp s.no{background:none;box-shadow:none}
+html body[data-screen=defense] #stage #main .td-hc .td-price{position:absolute;left:0;right:0;bottom:2px;text-align:center;font:900 11px/1 WonderDisplay,Georgia,serif;color:#ffe27a;text-shadow:0 0 2px #133,0 1px 2px #133}
+html body[data-screen=defense] #stage #main .td-hc .td-price::before{content:'';display:inline-block;width:9px;height:9px;margin-right:2px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6b0,#e9b52a 60%,#a8740c);vertical-align:-1px}
+html body[data-screen=defense] #stage #main .td-hc.plot.poor .td-price{color:#ffb0a0}
+/* Castle Defense: a hand card dragged with a finger. */
+html body[data-screen=defense] #stage #main .controls button.td-hc:not(.empty){touch-action:none;-webkit-user-select:none;user-select:none}
+.td-ghost{position:fixed;left:0;top:0;z-index:9999;pointer-events:none;border-radius:9px;border:2px solid #ffe27a;background:linear-gradient(#3e7a78,#2c5a5e);box-shadow:0 6px 16px #14301c66;overflow:hidden;opacity:.92}
+.td-ghost svg{display:none}
+.td-ghost .td-fig{position:absolute;left:2px;top:2px;width:54px;height:54px;background-repeat:no-repeat}
+.td-ghost .td-lv,.td-ghost .td-price{position:absolute;right:3px;bottom:1px;font:900 11px/1 WonderDisplay,Georgia,serif;color:#fff;text-shadow:0 0 2px #133,0 1px 2px #133}
+.td-ghost .td-price{left:0;text-align:center;color:#ffe27a}
+.td-ghost .td-shp{position:absolute;top:3px;right:3px;display:grid;grid-template-columns:repeat(var(--w),7px);grid-auto-rows:7px;gap:1px}
+.td-ghost .td-shp s{display:block;background:#ffe14a;border-radius:1.5px}
+.td-ghost .td-pshp{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);display:grid;grid-template-columns:repeat(var(--w),15px);grid-auto-rows:15px;gap:2px}
+.td-ghost .td-pshp s{display:block;border-radius:3px;background:linear-gradient(#5f9a4c,#356a2c);box-shadow:inset 0 0 0 1.5px #e9f6c8}
+.td-ghost .td-pshp s.no{background:none;box-shadow:none}
+/* Riding wings up to her shoulder blades (2026-12-09, user drew them higher: "the wings came down"): the pair met at her
+   waist; the box is 2.2% of the room higher, the sway pivot stays on the mount's feet (origin moved down by as much). */
+.city-hud .city-wings.riding:not(.starter){top:24.3%;transform-origin:41.5% 143.3%}
+/* Castle Defense action row, one look (2026-12-09, user circled Refresh / Activate: "the buttons differ, it looks bad and not
+   sharp"): two pills of the same size and shape, crisp text (system bold, no outline / glow / filter: filters blurred the
+   label on the iPad), the Refresh price inside its button, a disabled button only paler. The idle hint line under the hand is gone. */
+html body[data-screen=defense] #stage #main .controls .td-acts{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important;align-items:center!important}
+html body[data-screen=defense] #stage #main .controls .td-acts button.td-act{height:46px!important;border-radius:14px!important;padding:0 12px!important;gap:8px!important;filter:none!important;opacity:1!important;
+ text-shadow:none!important;-webkit-text-stroke:0!important;box-shadow:0 2px 0 rgba(120,90,40,.28)!important;transform:none}
+html body[data-screen=defense] #stage #main .controls .td-acts button.td-act .td-btxt b,html body[data-screen=defense] #stage #main .controls .td-acts button.td-act .td-btxt small{
+ font-family:-apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif!important;text-shadow:none!important;-webkit-text-stroke:0!important;letter-spacing:.01em;filter:none!important}
+html body[data-screen=defense] #stage #main .controls .td-acts button.td-act .td-btxt b{font-weight:800!important;font-size:17px!important;line-height:1.05!important}
+html body[data-screen=defense] #stage #main .controls .td-acts button.td-act .td-btxt small{font-weight:600!important;font-size:11px!important;opacity:.85}
+html body[data-screen=defense] #stage #main .controls .td-acts button.td-refresh{background:linear-gradient(#f1ebff,#d9ccf7)!important;border:1.5px solid #b9a6e6!important;color:#4a3478!important}
+html body[data-screen=defense] #stage #main .controls .td-acts button.td-start,html body[data-screen=defense] #stage #main .controls .td-acts button.td-confirm{background:linear-gradient(#fff4c6,#f3d77a)!important;border:1.5px solid #d9b250!important;color:#5a3c0c!important}
+html body[data-screen=defense] #stage #main .controls .td-acts button.td-act:disabled{background:#efe9dc!important;border-color:#d8ccb2!important;color:#9a8c72!important;box-shadow:none!important}
+html body[data-screen=defense] #stage #main .controls .td-acts button.td-act:not(:disabled):active{transform:translateY(1px)!important;box-shadow:none!important}
+html body[data-screen=defense] #stage #main .controls .td-acts .td-cost{display:inline-flex!important;align-items:center;gap:3px;padding:2px 8px 2px 4px!important;border-radius:999px!important;
+ background:#fffdf6!important;border:1px solid #e2cf9a!important;color:#6a4a12!important;font:800 13px/1 -apple-system,"Helvetica Neue",Arial,sans-serif!important;font-style:normal!important;text-shadow:none!important}
+html body[data-screen=defense] #stage #main .controls .td-acts .td-cost.short{color:#b8402a!important;border-color:#e8b0a0!important}
+html body[data-screen=defense] #stage #main .controls .td-acts .td-cost svg,html body[data-screen=defense] #stage #main .controls .td-acts .td-cost img{width:15px!important;height:15px!important}
+html body[data-screen=defense] #stage #main .td-hnote:empty{display:none!important}
+@media (max-height:760px){html body[data-screen=defense] #stage #main .controls .td-acts button.td-act{height:40px!important}
+ html body[data-screen=defense] #stage #main .controls .td-acts button.td-act .td-btxt b{font-size:15px!important}}
+html body[data-screen=defense] #stage #main #tdXp button,html body[data-screen=defense] #stage #main #tdXp button *{text-shadow:none!important;-webkit-text-stroke:0!important;filter:none!important;
+ font-family:-apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif!important;font-weight:800!important}
+/* Riding wings from HER back (2026-12-10, user: "from Reina's shoulder blades, not the horse"): the pair was centred over the
+   horse's neck (hud x 56%); her shoulder blades are at about x 46%, so the box moves left. */
+.city-hud .city-wings.riding:not(.starter){left:10.6%;transform-origin:50% 143.3%}
+/* Castle Defense: a hero dragged off the field over the hand strip lights it (letting go there takes the hero back). */
+html body[data-screen=defense] #stage #main .td-hand.takeback{outline:3px dashed #fff3b0;outline-offset:-3px;box-shadow:inset 0 0 0 999px rgba(255,240,170,.18)}
+
+/* Castle Defense skill cards (2026-12-10, user: "the skill is not chosen"): the gold ring of the chosen card was overridden by the
+   base rule, so a tap showed nothing. Chosen = gold border, warm card, a tick; a second tap on it confirms. The rarity stripe now
+   ends behind the icon, never under the text. */
+html body[data-screen=defense] #stage #main .td-ov-in button.td-opt{--ic:clamp(26px,8cqw,42px);--pad:2.6cqw;padding:1.3cqw 9cqw 1.3cqw var(--pad)!important;gap:3.4cqw;
+ background:linear-gradient(90deg,var(--rc,#7cc86a) 0,var(--rc,#7cc86a) calc(var(--pad) + var(--ic) + 1.6cqw),#fffdf4 calc(var(--pad) + var(--ic) + 1.6cqw),#fff6dc)!important}
+html body[data-screen=defense] #stage #main .td-ov-in .td-opt .td-pic .gpt-icon{width:var(--ic)!important;height:var(--ic)!important}
+html body[data-screen=defense] #stage #main .td-ov-in button.td-opt[aria-pressed=true]{border-color:#e0a81e!important;box-shadow:0 0 0 3px #ffd75a,0 0 16px #ffcf5acc!important;
+ background:linear-gradient(90deg,var(--rc,#7cc86a) 0,var(--rc,#7cc86a) calc(var(--pad) + var(--ic) + 1.6cqw),#fff3c4 calc(var(--pad) + var(--ic) + 1.6cqw),#ffe79a)!important}
+html body[data-screen=defense] #stage #main .td-ov-in .td-opt .td-tick{font-style:normal;display:grid;place-items:center;position:absolute;right:2.4cqw;top:50%;transform:translateY(-50%);
+ width:clamp(22px,6.4cqw,32px);height:clamp(22px,6.4cqw,32px);border-radius:50%;background:#3d9a3a;color:#fff;font:900 clamp(13px,3.8cqw,19px)/1 system-ui,sans-serif;box-shadow:0 0 0 2px #fff}
+/* Result window buttons grow with their text (2026-12-10, user: "Fight again · ⚡3" ran over the plate's end ornaments). */
+html body #stage .wr-end button.wr-btn,html body .wr-end button.wr-btn,html body #stage #main .cas-menu button.wr-btn{width:auto!important;min-width:150px;padding:0 34px 4px!important;white-space:nowrap}
+@media (max-width:420px){html body #stage .wr-end button.wr-btn,html body .wr-end button.wr-btn{min-width:130px;padding:0 26px 4px!important;font-size:15px}}
+
+/* Dungeon auto battle, nothing extra (2026-12-10, user crossed out "Dodged!" and the Arrow button: "too much on auto"):
+   while Auto is on the cue line and the Dodge / Arrow buttons are hidden; only the Auto toggle stays. */
+html body #stage #main .crawl-actions.is-auto :is(#crawlCue,#crawlCombatButtons){display:none!important}
+/* Gameplay bottom bar: every label on one line, so the icons and captions line up (2026-12-10, "Team Dungeon" wrapped to two). */
+html body[data-screen=cityGameplay] #stage #main .spirit-nav button:not([data-back]){white-space:nowrap!important;letter-spacing:-.01em;font-size:2.15cqw!important}
+html body[data-screen=cityGameplay] #stage #main .spirit-nav button :is(span,b,small,strong){white-space:nowrap!important}
+/* Sky Garden (2026-12-10, user: "the buttons are very small and hard to pick"; friends' faces were squashed):
+   bigger tabs, round friend portraits (the name column's flex:1 also stretched the portrait span). */
+html body #stage #main .gd-tabs{display:grid!important;grid-template-columns:repeat(6,1fr);justify-self:stretch;width:auto;margin:6px 2% 0;gap:4px;padding:4px;border-radius:18px}
+html body #stage #main .gd-tabs button{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:auto!important;min-height:54px!important;padding:4px 2px!important;border-radius:14px!important;font-weight:800;white-space:nowrap}
+html body #stage #main .gd-tabs .gd-te{font-style:normal;font-size:min(5.2cqw,26px);line-height:1}
+html body #stage #main .gd-tabs .gd-tl{font-size:min(2.8cqw,15px);line-height:1.1}
+html body #stage #modal.bw-pop .gd-friend>span.portrait-badge{flex:none!important;width:54px!important;height:54px!important;border-radius:50%;box-shadow:0 0 0 2px #e8c46a}
+html body #stage #modal.bw-pop button.gd-mini{height:40px;padding:0 18px;font-size:15px}
+html body #stage #main .gd-barn{flex-wrap:wrap}html body #stage #main .gd-feedhint{flex:0 0 94%;max-width:94%;margin:2px auto 0;padding:5px 12px;border-radius:12px;background:#fffbefe6;border:1px solid #e8cf8a;color:#5a4a2a;font:600 min(2.8cqw,14px)/1.3 Arial,sans-serif;text-align:center}
+html body #stage #main .gd-feedhint b{color:#2e7a3a}
+html body #stage #main .gd-barn{justify-content:center}
+html body #stage #main .gd-ani.buy .gd-tag{font-size:min(3.2cqw,16px)!important;padding:5px 12px!important;border-radius:999px;background:linear-gradient(#fff6c8,#f2cf5a)!important;color:#5a3a08!important;box-shadow:0 2px 6px #8a6a1a55}
+
+/* Home pets in front of the hero (2026-12-10, user: "the character covers the pets"): standing, the two side pets step out and in front
+   of her (cloak, tail and bow no longer hide them); the front pet stays where it is. */
+html body #stage .city-hud:not(:has(.city-hero.riding)) .city-pet-0{left:15.5%;z-index:3}
+html body #stage .city-hud:not(:has(.city-hero.riding)) .city-pet-1{left:63%;z-index:3}
+html body #stage .city-hud .city-pet-2{z-index:4}
+
+/* Home nameplate (2026-12-10, user: "think of something more interesting than the name pill under the title"): ONE winged lilac-and-gold
+   plaque (`hud-nameplate`), the title in small gold caps over the hero's name on its band. Static, no animation. */
+html body #stage .city-hud .city-id{top:19.5%}
+html body #stage .city-hud .city-id button.city-np{position:relative;display:block;width:min(100%,clamp(200px,38cqw,310px));aspect-ratio:1024/333;margin:0;padding:0;border:0;background:none;box-shadow:none;pointer-events:auto;animation:none;transform:none;filter:drop-shadow(0 4px 6px #3a2a5a40)}
+html body #stage .city-hud .city-id button.city-np::before,html body #stage .city-hud .city-id button.city-np::after{display:none}
+html body #stage .city-hud .city-id button.city-np>img{position:absolute;inset:0;width:100%;height:100%;display:block}
+html body #stage .city-hud .city-id .city-np .np-t,html body #stage .city-hud .city-id .city-np .np-n{position:absolute;left:16%;right:16%;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+html body #stage .city-hud .city-id .city-np .np-t{top:37.5%;font:800 clamp(8px,1.7cqw,12px)/1 Georgia,serif;letter-spacing:.14em;text-transform:uppercase;color:#6b2f8a;text-shadow:0 1px 0 #fff4ff}
+html body #stage .city-hud .city-id .city-np.sup .np-t{color:var(--sh,#8b5a12)}
+html body #stage .city-hud .city-id .city-np .np-n{top:48.5%;font:900 clamp(12px,2.8cqw,21px)/1.05 Georgia,serif;letter-spacing:.06em;color:#fff9e6;text-shadow:0 0 1px #5b2b86,0 1.5px 0 #5b2b86,1px 0 0 #5b2b86,-1px 0 0 #5b2b86,0 -1px 0 #5b2b86,0 2px 6px #5b2b8680}
+
+/* One gold for main buttons (2026-12-10, user liked the pale gold result plate `ui-btn-gold`: "I like the colour of the buttons", then
+   "yes, do it everywhere"): every CSS gold action button (den-gold, wg-gold, spirit-gold, mi-gold, the room -gold classes, v301 primary)
+   gets the plate's colours: a pale faceted gold face, a thin gold rim with a white inner line, dark brown text. Size and layout are
+   unchanged; painted-plate buttons (wr-btn, ra-pull, ...) already use the picture. Disabled buttons keep their grey. */
+html body #stage button.den-gold:not(:disabled),html body #modal button.den-gold:not(:disabled),html body #stage button.wg-gold:not(:disabled),html body #modal button.wg-gold:not(:disabled),html body #stage button.spirit-gold:not(:disabled),html body #modal button.spirit-gold:not(:disabled),html body #stage .mi-gold:not(:disabled),html body #modal .mi-gold:not(:disabled),html body #stage .gg-gold:not(:disabled),html body #modal .gg-gold:not(:disabled),html body #stage .ww-gold:not(:disabled),html body #modal .ww-gold:not(:disabled),html body #stage .rr-gold:not(:disabled),html body #modal .rr-gold:not(:disabled),html body #stage .gq-gold:not(:disabled),html body #modal .gq-gold:not(:disabled),html body #stage .sw-gold:not(:disabled),html body #modal .sw-gold:not(:disabled),html body #stage .rc-gold:not(:disabled),html body #modal .rc-gold:not(:disabled),html body #stage .gs-gold:not(:disabled),html body #modal .gs-gold:not(:disabled),html body #stage .gd-gold:not(:disabled),html body #modal .gd-gold:not(:disabled),html body #stage button.primary:not(:disabled),html body #modal button.primary:not(:disabled){background:linear-gradient(168deg,#fbf0a8 0%,#f8e07a 22%,#f7d870 48%,#f7e382 72%,#faf090 100%)!important;border:2px solid #d4ad5c!important;box-shadow:inset 0 0 0 1.5px #fff7d2,inset 0 -2px 5px #e9c45a66,0 0 0 1px #b88d3e55,0 2px 4px #7a5a2030!important;color:#5a2a06!important;text-shadow:0 1px 0 #fff6d4!important;filter:none!important}
+
+/* Gameplay bottom bar icons (2026-12-10): each tab its own painted icon (`gp-tab-<tab>`), the stock picture decorateArt adds is hidden. */
+html body #stage .gp-room .spirit-nav button:not([data-back]){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+html body #stage .gp-room .spirit-nav button:not([data-back]) img.gp-tab-ic{width:auto;height:min(8.5cqw,44px);max-width:90%;object-fit:contain;display:block;margin:0 auto}
+html body #stage .gp-room .spirit-nav button:not([data-back]):has(img.gp-tab-ic)>:is(svg,img:not(.gp-tab-ic)){display:none!important}
+
+/* Sky Arena result like the reference (2026-12-10): a light VS card, her points ▲ and the rival's ▼, EXP + Honor, auto exit. */
+.wr-card .ar-vsc{margin:4px auto 8px;padding:8px 10px 10px;max-width:340px;border-radius:16px;background:linear-gradient(#fffdf6,#f6ecd4);border:1.5px solid #e2c98a}
+.wr-card .ar-vsc h4{margin:0 0 6px;font:800 12px/1 Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8a5a1a}
+.wr-card .ar-vsrow{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px}
+.wr-card .ar-vsd{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+.wr-card .ar-vsd b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:800 13px/1.2 Arial,sans-serif;color:#3a2a10}
+.wr-card .ar-vsd small{font:700 12px/1 Arial,sans-serif;color:#7a5a20}
+.wr-card .ar-vsd small em{font-style:normal;margin-left:3px}
+.wr-card .ar-vsd small em.up{color:#2e9a3a}.wr-card .ar-vsd small em.down{color:#d0453a}
+.wr-card img.ar-vsf{width:58px;height:58px;border-radius:50%;object-fit:cover;object-position:50% 8%;border:2.5px solid #fff;box-shadow:0 0 0 2px #e0b85a;background:#eaf3ff}
+.wr-card img.ar-vsf.fig{object-position:50% 4%;transform:none}
+.wr-card .ar-vsx{font:900 italic 26px/1 Georgia,serif;color:#e8a020;text-shadow:0 2px 0 #fff,0 0 8px #ffcf6a}
+.wr-card .ar-exit{margin:6px 0 0;font:700 13px/1 Arial,sans-serif;color:#5a4a2a}.wr-card .ar-exit b{color:#2e9a3a}
+
+/* Sky Arena battle, second look (2026-12-10, user: "Reina is squashed, too fast, something more interesting"): figures keep their
+   proportions on glowing platforms, the arena shows through a light veil, shots fly across, bursts, skill banners, K.O. */
+.ar-duel.ar-duel2{background:linear-gradient(#eaf4ffcc,#fffaf0d9);padding:0 3% 26%;overflow:hidden}
+.ar-duel2 .ar-side{align-self:end}
+.ar-duel2 .ar-side img{height:auto;width:auto;max-width:100%;max-height:min(72cqw,50cqh);object-fit:contain;position:relative;z-index:1}
+.ar-duel2 .ar-plat{position:absolute;left:8%;right:8%;top:calc(min(72cqw,50cqh) - 7%);height:12%;border-radius:50%;background:radial-gradient(closest-side,#fff7d0,#ffd77a88 55%,transparent);z-index:0}
+.ar-duel2 .ar-side.foe .ar-plat{background:radial-gradient(closest-side,#ffe9f0,#e08ab088 55%,transparent)}
+.ar-duel2 .ar-side.hit>img{animation:ar-hit2 .32s}
+@keyframes ar-hit2{25%{transform:translateX(-7px);filter:brightness(2.2) saturate(.4)}55%{transform:translateX(6px);filter:brightness(1.4)}}
+.ar-duel2 .ar-side.ko>img{animation:ar-ko 1s ease-in forwards}
+@keyframes ar-ko{to{transform:translateY(8%) rotate(var(--ko,-12deg));filter:grayscale(1) brightness(1.1);opacity:.45}}
+.ar-duel2 .ar-side.foe.ko>img{--ko:12deg}
+.ar-duel2 .ar-side.win>img{filter:drop-shadow(0 0 6px #fff) drop-shadow(0 0 18px #ffd77a)}
+.ar-duel2.flash::after{content:'';position:absolute;inset:0;background:#fff;pointer-events:none;animation:ar-flash .45s ease-out forwards;z-index:5}
+@keyframes ar-flash{from{opacity:.85}to{opacity:0}}
+.ar-shot{position:absolute;left:0;top:0;width:44px;height:10px;margin:-5px 0 0 -22px;border-radius:99px;z-index:4;pointer-events:none;background:linear-gradient(90deg,transparent,#fff3b0 40%,#fff 80%,#ffe27a);box-shadow:0 0 10px #ffd04a,0 0 22px #ffb02a}
+.ar-shot.foe{width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:radial-gradient(circle,#fff 0 25%,#f3a6ff 45%,#a64ae0 70%,transparent 72%);box-shadow:0 0 14px #c86aff,0 0 28px #8a3ae0}
+.ar-shot.big{transform-origin:center}.ar-shot.me.big{width:64px;height:14px}.ar-shot.foe.big{width:42px;height:42px;margin:-21px 0 0 -21px}
+.ar-boom{position:absolute;width:0;height:0;z-index:4;pointer-events:none}
+.ar-boom::before,.ar-boom::after{content:'';position:absolute;left:-40px;top:-40px;width:80px;height:80px;border-radius:50%}
+.ar-boom::before{background:radial-gradient(circle,#fff 0 20%,#ffe27a 40%,#ffb02a00 70%);animation:ar-boom .45s ease-out forwards}
+.ar-boom::after{border:3px solid #ffd04a;animation:ar-ring .6s ease-out forwards}
+.ar-boom.foe::before{background:radial-gradient(circle,#fff 0 20%,#f3a6ff 40%,#a64ae000 70%)}.ar-boom.foe::after{border-color:#c86aff}
+.ar-boom.big::before,.ar-boom.big::after{left:-70px;top:-70px;width:140px;height:140px}
+@keyframes ar-boom{from{transform:scale(.3);opacity:1}to{transform:scale(1.4);opacity:0}}
+@keyframes ar-ring{from{transform:scale(.2);opacity:1}to{transform:scale(1.8);opacity:0}}
+.ar-num2{position:absolute;z-index:6;transform:translate(-50%,0);font:900 min(6.5cqw,4.2cqh)/1 Georgia,serif;color:#fff;-webkit-text-stroke:2px #c0392b;paint-order:stroke;white-space:nowrap;pointer-events:none;animation:ar-num2 1.1s ease-out forwards}
+.ar-num2.crit{font-size:min(9cqw,5.8cqh);color:#fff3a0;-webkit-text-stroke:2.5px #b8600a;text-shadow:0 0 12px #ffcf6a}
+.ar-num2 small{display:block;font-size:.45em;letter-spacing:.12em;text-align:center}
+@keyframes ar-num2{from{transform:translate(-50%,10px) scale(.5);opacity:0}18%{transform:translate(-50%,-6px) scale(1.2);opacity:1}to{transform:translate(-50%,-70px) scale(1);opacity:0}}
+.ar-banner{position:absolute;left:0;right:0;top:12%;z-index:7;text-align:center;font:900 min(10cqw,6.5cqh)/1 Georgia,serif;color:#fff;-webkit-text-stroke:3px #c0631a;paint-order:stroke;text-shadow:0 0 18px #ffd27a;opacity:0;pointer-events:none}
+.ar-banner.foe{-webkit-text-stroke-color:#8a3ae0;text-shadow:0 0 18px #e0a6ff}
+.ar-banner.on{animation:ar-banner 1.1s ease-out forwards}
+@keyframes ar-banner{from{transform:scale(1.8);opacity:0}15%{transform:scale(1);opacity:1}75%{opacity:1}to{transform:scale(.95);opacity:0}}
+.ar-duel2 .ar-banner.on:is(.me,.foe):not(.go){font-size:min(8cqw,5cqh)}
+/* Battle layout: both fighters the same height on their platforms, HUD cards (name, health, power) at the top. */
+.ar-duel.ar-duel2{display:block;padding:0}
+#stage .ar-duel2 .ar-side{position:absolute;top:0;bottom:0;width:50%;height:auto!important;max-height:none!important;min-height:0;margin:0!important;display:block;align-self:auto}
+.ar-duel2 .ar-side.me{left:0}.ar-duel2 .ar-side.foe{right:0}
+.ar-duel2 .ar-side img{position:absolute;left:50%;bottom:30%;translate:-50% 0;height:50%;width:auto;max-width:none;max-height:none}
+.ar-duel2 .ar-plat{left:12%;right:12%;top:auto;bottom:27%;height:7%}
+.ar-duel2 .ar-hud{position:absolute;top:3%;left:6%;right:6%;display:grid;justify-items:center;gap:4px;padding:8px 10px;border-radius:14px;background:#fffdf6e6;border:1.5px solid #e6cf92;box-shadow:0 2px 6px #5a4a2a22;z-index:6}
+.ar-duel2 .ar-hud b{font:900 min(3.8cqw,2.4cqh)/1.1 Arial,sans-serif;color:#2a3a5a}
+.ar-duel2 .ar-hud>i{display:block;width:100%;height:12px;border-radius:99px;background:#e3e8f0;border:2px solid #fff;box-shadow:0 1px 3px #0002;overflow:hidden}
+.ar-duel2 .ar-hud>i em{display:block;width:100%;height:100%;padding:0;border-radius:0;background:linear-gradient(#8de08a,#3aa04a);transition:width .3s}
+.ar-duel2 .ar-side.foe .ar-hud>i em{background:linear-gradient(#ff9a7a,#e0443a)}
+.ar-duel2 .ar-hud small{font:800 min(3cqw,1.9cqh)/1 Arial,sans-serif;color:#c0631a}
+.ar-duel2 .ar-vs{position:absolute;left:50%;top:44%;translate:-50% -50%;z-index:3}
+.ar-duel2 .ar-banner{top:20%}
+#stage #main .ar-duel2 .ar-skip{bottom:20%;z-index:8}
+.ar-duel.ar-duel2{background:linear-gradient(#eaf4ffb8 0%,#f6f8ffd0 45%,#fffaf0f5 66%,#fffaf0 78%)}
+
+/* Achievements on the Character page (2026-12-10): phase goal on top, staged goals in a scrolling list, four tabs. */
+html body[data-screen=character] #stage #main .reina-sheet:has(.ach-on){grid-template-rows:9% minmax(0,1fr) 8%}
+html body[data-screen=character] #stage #main .reina-sheet:has(.ach-on) .reina-display,html body[data-screen=character] #stage #main .reina-sheet:has(.ach-on) .reina-power{display:none}
+html body[data-screen=character] #stage #main .reina-values.ach-on{display:flex;flex-direction:column;min-height:0;padding:10px;margin:0 2% 2%;overflow:hidden}
+.ach-panel{display:flex;flex-direction:column;min-height:0;height:100%;gap:8px}
+.ach-phase{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:linear-gradient(135deg,#efe4ff,#fff6e0);border:1px solid #d9bf7a}
+.ach-badge{width:clamp(58px,13cqw,92px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#5ccf8e var(--p),#e6dcc4 0);padding:5px;box-sizing:border-box}
+.ach-badge img{width:100%;height:100%;object-fit:contain;border-radius:50%;background:radial-gradient(#fff,#e9dcff);padding:10%;box-sizing:border-box}
+.ach-pinfo b{display:block;color:#4b2a70;font:800 clamp(14px,3cqw,19px) Arial,sans-serif;margin-bottom:6px}
+.ach-pgives{display:flex;gap:6px;flex-wrap:wrap}
+.ach-give{position:relative;display:inline-grid;place-items:center;width:clamp(44px,9.5cqw,62px);aspect-ratio:1;border-radius:10px;background:linear-gradient(#fffdf6,#f3e4bc);border:1.5px solid #d4ad5c;box-sizing:border-box}
+.ach-give img,.ach-give svg,.ach-give .gpt-icon,.ach-give i{width:72%;height:72%;object-fit:contain}
+.ach-give b{position:absolute;right:3px;bottom:1px;font:800 clamp(10px,2.2cqw,13px) Arial,sans-serif;color:#3a2a10;text-shadow:0 0 3px #fff,0 0 3px #fff}
+.ach-give.lk::after{content:'🔒';position:absolute;left:2px;bottom:0;font-size:11px;opacity:.75}
+.ach-list{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:7px;padding-right:2px}
+.ach-row{display:grid;grid-template-columns:1fr auto clamp(74px,17cqw,108px);align-items:center;gap:10px;padding:9px 11px;border-radius:12px;background:#fffdf7;border:1px solid #e8d6a6}
+.ach-row.ready{background:linear-gradient(90deg,#fff8d9,#fffdf7);border-color:#d4ad5c}
+.ach-row.done{opacity:.65}
+.ach-txt{display:flex;flex-direction:column;gap:1px;min-width:0}
+.ach-txt strong{color:#9a5b1c;font:800 clamp(13px,2.9cqw,17px) Georgia,serif}
+.ach-txt span{color:#3a3020;font:600 clamp(12px,2.6cqw,15px) Arial,sans-serif}
+.ach-txt em{font-style:normal;color:#c0392b;font:700 clamp(12px,2.6cqw,15px) Arial,sans-serif}
+.ach-row.ready .ach-txt em,.ach-row.done .ach-txt em{color:#2e8a4e}
+.ach-txt small{color:#8a7a5a;font:600 11px Arial,sans-serif}
+#stage #main .reina-sheet .ach-row button,#stage #main .reina-sheet .ach-phase button{position:relative;width:100%;min-height:40px;padding:6px 8px;border-radius:999px;font:800 clamp(13px,2.8cqw,16px) Arial,sans-serif;transform:none!important}
+#stage .ach-row button::before,#stage .ach-phase button::before{display:none}
+#stage .ach-go{background:linear-gradient(#e6f4ff,#bfe0fb)!important;border:1.5px solid #8dbbe0!important;color:#21507a!important;box-shadow:none!important}
+#stage .ach-claim{background:linear-gradient(168deg,#fbf0a8,#f7d870 48%,#faf090)!important;border:2px solid #d4ad5c!important;color:#5a2a06!important;box-shadow:inset 0 0 0 1.5px #fff7d2!important}
+#stage .ach-claim.off,#stage .ach-claim:disabled{background:#ece6da!important;border-color:#d6ccb6!important;color:#9a907e!important}
+#stage .ach-phase .ach-claim{width:auto;padding:6px 18px}
+.ach-stamp{justify-self:center;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:900;color:#fff;background:#3fae6a}
+.ach-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+#stage #main .reina-sheet .ach-tabs button{position:relative;min-height:40px;padding:4px;border-radius:10px;background:#f6efdf!important;border:1px solid #e2cf9f!important;color:#7a6440!important;font:700 clamp(11px,2.4cqw,14px) Arial,sans-serif;line-height:1.1;transform:none!important;box-shadow:none!important}
+#stage .ach-tabs button::before{display:none}
+#stage #main .reina-sheet .ach-tabs button[aria-pressed=true]{background:linear-gradient(#fbf0a8,#f7d870)!important;border-color:#d4ad5c!important;color:#5a2a06!important}
+.ach-tabs .reina-dot,.reina-sheet-nav .reina-dot{position:absolute;top:3px;right:5px;width:9px;height:9px;border-radius:50%;background:#e0412f}
+html body[data-screen=character] #stage #main .reina-sheet:has(.ach-on) header h1{display:none}
+.ach-give .bag-ico{width:72%}
+#stage #main .reina-sheet .ach-panel button{text-shadow:none!important;filter:none!important}
+
+/* Worn title on home = the same painted mark as in Titles (2026-12-10, user: "the home shows a different title than the one I chose;
+   use the beautiful one, but smaller"): the mark sits small above the nameplate, the plate then shows only the name. */
+html body #stage .city-hud .city-id .city-np.has-mark .np-t{display:none}
+html body #stage .city-hud .city-id .city-np.has-mark .np-n{top:41%}
+html body #stage .city-hud .city-id .city-np .np-mark{position:absolute;left:50%;bottom:72%;width:56%;translate:-50% 0;pointer-events:none;z-index:1}
+html body #stage .city-hud .city-id .city-np .np-mark .tt-mark{display:block;width:100%;font-size:inherit;filter:drop-shadow(0 2px 3px #0005)}
+
+/* Character | Title tabs (2026-12-10, user: "drop Achievements, put Title down there as its own tab"): opened from the Character page,
+   the Titles room carries the same bottom bar, so the two pages read as tabs. */
+html body[data-screen=titles] #stage #main .tt-room .tt-cnav{flex:0 0 8cqh;min-height:56px;background:linear-gradient(#fffdf6,#f3e6c6);border-top:1px solid #e2c47a;box-shadow:0 -2px 8px #8a5a1214}
+html body[data-screen=titles] #stage #main .tt-room .tt-cnav button{position:relative;margin:0;min-height:0;border:0;outline:0;box-shadow:none;background:transparent;padding:.25em;cursor:pointer;color:#6a5a40;text-shadow:0 1px 0 #fff;font:700 2.5cqw Arial,sans-serif}
+html body[data-screen=titles] #stage #main .tt-room .tt-cnav button::before{display:none}
+html body[data-screen=titles] #stage #main .tt-room .tt-cnav button[aria-pressed=true]{color:#a0560a!important;border-bottom:3px solid #f0b830!important}
+html body[data-screen=titles] #stage #main .tt-room .tt-cnav .gpt-icon{display:block;margin:0 auto 2px;width:1.45em;height:1.45em}
+html body[data-screen=titles] #stage #main .tt-room:has(.tt-cnav) .tt-head .tt-back{visibility:hidden}
+html body[data-screen=titles] #stage #main .tt-room .tt-body{flex:1;min-height:0}
+
+/* Title and name, quieter (2026-12-10, user: "the name plate with wings is too massive; Reina in a modest pretty font; the title a little
+   smaller, it covers the hero"): no painted plaque; the worn title's mark (smaller) over the name in plain serif; without a mark the title
+   is a small caps line. */
+html body #stage .city-hud .city-id{top:20.5%}
+html body #stage .city-hud .city-id button.city-np.np2{width:auto;aspect-ratio:auto;display:flex;flex-direction:column;align-items:center;gap:1px;background:none;border:0;box-shadow:none;padding:0}
+html body #stage .city-hud .city-id .city-np.np2 .np-mark{position:static;translate:none;width:clamp(92px,17cqw,150px);margin-bottom:-2px}
+html body #stage .city-hud .city-id .city-np.np2 .np-t,html body #stage .city-hud .city-id .city-np.np2 .np-n{position:static;left:auto;right:auto;max-width:44cqw}
+html body #stage .city-hud .city-id .city-np.np2 .np-t{display:block;font:700 clamp(9px,1.7cqw,12px)/1.2 Georgia,serif;letter-spacing:.16em;text-transform:uppercase;color:#6b2f8a;text-shadow:0 0 3px #fff,0 0 6px #fffc}
+html body #stage .city-hud .city-id .city-np.np2.sup .np-t{color:var(--sh,#8b5a12)}
+html body #stage .city-hud .city-id .city-np.np2 .np-n{top:auto;font:italic 600 clamp(15px,3cqw,22px)/1.15 Georgia,'Times New Roman',serif;letter-spacing:.08em;color:#fff8e6;text-shadow:0 1px 2px #5a2f6acc,0 0 6px #4a2a5a99,0 0 1px #4a2a5a}
+
+/* Home name like a player tag (user 2026-12-10, reference photo): plain sans name, guild tag in sky blue, rank tag in coral */
+html body #stage .city-hud .city-id .city-np.np2 .np-n{font:700 clamp(13px,2.5cqw,18px)/1.2 -apple-system,'Segoe UI',Arial,sans-serif;font-style:normal;letter-spacing:.01em;text-transform:none;color:#c4ffb0;text-shadow:1px 0 0 #14240f,-1px 0 0 #14240f,0 1px 0 #14240f,0 -1px 0 #14240f,0 1px 3px #14240fb0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #stage .city-hud .city-id .city-np.np2 .np-n i{font-style:normal}
+html body #stage .city-hud .city-id .city-np.np2 .np-g{color:#9fe3ff}
+html body #stage .city-hud .city-id .city-np.np2 .np-r{color:#ff8f7a;font-size:.82em;margin:0 .15em}
+
+/* Title, guild line, name: three quiet lines like the reference (user 2026-12-10: "do not draw attention") */
+html body #stage .city-hud .city-id .city-np.np2 .np-mark{width:clamp(74px,13cqw,112px);margin-bottom:0}
+html body #stage .city-hud .city-id .city-np.np2 .np-g{display:block;font:600 clamp(10px,1.9cqw,13px)/1.2 -apple-system,'Segoe UI',Arial,sans-serif;font-style:normal;color:#a6e6ff;text-shadow:1px 0 0 #102530,-1px 0 0 #102530,0 1px 0 #102530,0 -1px 0 #102530;white-space:nowrap;max-width:44cqw;overflow:hidden;text-overflow:ellipsis}
+html body #stage .city-hud .city-id .city-np.np2 .np-n{font-size:clamp(11px,2.1cqw,15px);font-weight:600}
+
+/* Sky Garden: dig up a regrowing crop (2026-12-10) */
+#modal .gd-pop button.gd-dig{display:block;width:100%;margin-top:8px;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid #c9b48a;background:linear-gradient(#fffaf0,#f1e6cf);color:#5a3d1c;font:700 15px/1.2 -apple-system,'Segoe UI',Arial,sans-serif;box-shadow:none;text-shadow:none}
+#modal .gd-pop button.gd-dig::before{content:none}
+
+/* Sky Garden: "Plant again" at the top of the seed list (2026-12-10) */
+#modal .gd-pop button.gd-again-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:6px 0 10px;min-height:48px;padding:6px 14px;border-radius:999px;border:1px solid #c9a24a;background:linear-gradient(#fff6d6,#f3dc9a);color:#4a3210;font:700 15px/1.2 -apple-system,'Segoe UI',Arial,sans-serif;box-shadow:none;text-shadow:none}
+#modal .gd-pop button.gd-again-btn::before{content:none}
+#modal .gd-pop button.gd-again-btn img{width:34px;height:34px;object-fit:contain}
+#modal .gd-pop button.gd-again-btn .ui-icon,#modal .gd-pop button.gd-again-btn i{width:18px;height:18px}
+
+/* Riding picture is 1024 x 980 since 2026-12-10 (44 rows above the old frame keep tall hair whole):
+   the home box grows by 980/936 upward, so the mount and rider keep their size and feet line. */
+html body #stage .city-hud .city-hero.riding{top:29.4%;height:35.6%}
+
+/* Bag tiles smaller (user 2026-12-10: "the icons are very big"): 8 a row in Bag, Warehouse, Devour (BAG_COLS). */
+html body #stage .satchel .satchel-grid{grid-template-columns:repeat(8,minmax(0,1fr));gap:.8cqw}
+/* Bag wings / pet as tiles (user 2026-12-10, photo of the reference Bag: wing and pet slots are full tiles like the gear rails) */
+html body #stage #main .satchel-actions .bag-slottile{position:relative;width:min(12cqw,8cqh)!important;height:min(12cqw,8cqh)!important;aspect-ratio:1;padding:4px!important;border-radius:12px;border:2px solid #c9a6ee!important;background:linear-gradient(145deg,#f6ecff,#dcc6f7)!important;box-shadow:0 2px 6px #6a4a9a44!important;overflow:hidden}
+html body #stage #main .satchel-actions .bag-slottile.bst-p{border-color:#9fd3a8!important;background:linear-gradient(145deg,#f0fbef,#cbeccd)!important;box-shadow:0 2px 6px #3a7a4a44!important}
+html body #stage #main .satchel-actions .bag-slottile :is(img,svg,.generated-image,.pet-portrait){width:100%!important;height:100%!important;max-width:none;object-fit:contain}
+/* Gear Crafting like the reference (user 2026-12-10 photo): red "!" on qualities / tiers with spares for 100%, the full-rate chip,
+   a "−" on pieces put in. */
+html body #stage #main .loom aside button{position:relative}
+html body #stage #main .loom .loom-dot{position:absolute;top:-4px;right:-4px;width:18px;height:18px;border-radius:50%;background:#e8413a;color:#fff;font:800 12px/18px Arial,sans-serif;font-style:normal;text-align:center;box-shadow:0 1px 3px #7a1a1a66;pointer-events:none}
+html body #stage #main .loom .loom-full{display:inline-flex;align-items:center;gap:6px;margin-top:4px;padding:3px 12px;border-radius:999px;background:#fff6dc;border:1px solid #e3c47a;color:#6a4a12;font:700 min(3cqw,2.1cqh)/1.3 Arial,sans-serif}
+html body #stage #main .loom .loom-full .loom-dot{position:static;width:16px;height:16px;font-size:11px;line-height:16px}
+html body #stage #main .loom .loom-in{position:relative;display:block;aspect-ratio:1}
+html body #stage #main .loom .loom-in>*:first-child{width:100%;height:100%}
+html body #stage #main .loom .loom-minus{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:#e8413a;color:#fff;font:800 16px/19px Arial,sans-serif;font-style:normal;text-align:center;pointer-events:none;box-shadow:0 1px 3px #7a1a1a66}
+html body #stage #main .loom .loom-full{align-self:center;justify-self:center;width:auto;max-width:90%}
+html body #stage #main .loom .loom-minus{top:-9px;right:auto;left:-7px;width:18px;height:18px;font-size:14px;line-height:17px}
+html body[data-screen=cityCraft] #stage #main .loom .loom-work>p{font-size:min(2.9cqw,2.1cqh);line-height:1.35}
+/* Gear Crafting, the craft first (user 2026-12-10 crossed out the item name and the text under the places: "a lot of text nobody needs,
+   put the accent on the craft itself"): no title, no paragraph; a big result in the rune circle, bigger places. */
+html body[data-screen=cityCraft] #stage #main .loom button.loom-orbit{width:min(78%,30cqh);aspect-ratio:1;background:repeating-radial-gradient(circle,transparent 0 13%,#e2bf6e55 14% 15%,transparent 16% 22%),radial-gradient(#ffffff,#d6ecff 55%,#bfe0ff88 64%,#ffffff00 71%)!important;box-shadow:0 0 0 2px #e8cf8e66,0 0 30px #9fd0ff66!important}
+html body[data-screen=cityCraft] #stage #main .loom button.loom-orbit .loom-face{width:46%!important;height:auto!important;aspect-ratio:1}
+html body[data-screen=cityCraft] #stage #main .loom .loom-rate{font-size:min(4.6cqw,3.1cqh)}
+html body[data-screen=cityCraft] #stage #main .loom .loom-row>*{width:min(15.5%,11cqh)}
+html body[data-screen=cityCraft] #stage #main .loom .loom-row:has(>:nth-child(6))>*{width:min(15%,11cqh)}
+/* Gear Crafting, info on top, craft right under it (2026-12-10, user: "the lower part sits too low, too little info at the top") */
+html body[data-screen=cityCraft] #stage #main .loom .loom-work:not(.tu-work){justify-content:flex-start;gap:min(1.3cqh,2cqw)}
+html body[data-screen=cityCraft] #stage #main .loom .loom-work:not(.tu-work) .loom-slots{margin-top:auto}
+html body[data-screen=cityCraft] #stage #main .loom-info{display:flex;flex-direction:column;align-items:center;gap:.4cqh;text-align:center;font:600 min(2.6cqw,1.8cqh)/1.25 Arial,sans-serif;color:#4a4030}
+html body[data-screen=cityCraft] #stage #main .loom-info strong{font:800 min(3.6cqw,2.5cqh)/1.15 Georgia,serif;color:#7a4a10}
+html body[data-screen=cityCraft] #stage #main .loom-info em{font-style:normal;color:var(--q,#a33)}
+html body[data-screen=cityCraft] #stage #main .loom-info em b{color:#3a3020}
+html body[data-screen=cityCraft] #stage #main .loom-info div{display:flex;flex-wrap:wrap;justify-content:center;gap:.5cqh 1.4cqw}
+html body[data-screen=cityCraft] #stage #main .loom-info div span{padding:.25cqh 1.4cqw;border-radius:99px;background:#fffaf0;border:1px solid #e6cf9a}
+html body[data-screen=cityCraft] #stage #main .loom-info div b{color:#2e7a2e}
+html body[data-screen=cityCraft] #stage #main .loom .loom-work:not(.tu-work) button.loom-orbit{width:min(62%,23cqh)}
+html body[data-screen=cityCraft] #stage #main .loom .loom-work:not(.tu-work){gap:min(1cqh,1.6cqw)}
+@media (min-aspect-ratio:4/5){html body[data-screen=cityCraft] #stage #main .loom .loom-work:not(.tu-work) button.loom-orbit{width:min(62%,17cqh)}}
+/* Gear Crafting: every tier listed (2026-12-10), the column scrolls instead of squeezing the buttons */
+html body[data-screen=cityCraft] #stage #main .loom .loom-body aside>*{flex-shrink:0}
+html body[data-screen=cityCraft] #stage #main .loom .loom-body aside .loom-tier{min-height:min(5.4cqw,4.2cqh);display:flex;align-items:center;justify-content:center;padding-top:0;padding-bottom:0}
+
+/* Gear Crafting input routes (2026-12-10, reference photos: tabs Red 3-Star / Dark Gold gear / Pink Gear / Tier-up under the places) */
+html body[data-screen=cityCraft] #stage #main .loom .loom-routes{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:0}
+html body[data-screen=cityCraft] #stage #main .loom .loom-routes button{min-width:0!important;min-height:24px!important;padding:3px 10px!important;text-shadow:none!important;border-radius:9px!important;border:1px solid #c9d8ea!important;background:#f4f8fd!important;color:#40597a!important;font:700 12px/1.1 system-ui,sans-serif!important;box-shadow:none!important}
+html body[data-screen=cityCraft] #stage #main .loom .loom-routes button[aria-pressed=true]{background:linear-gradient(#bfe6ff,#8fd0fb)!important;border-color:#5fb0e6!important;color:#123c63!important}
+html body[data-screen=cityCraft] #stage #main .loom .loom-routes button::before,html body[data-screen=cityCraft] #stage #main .loom .loom-routes button::after{content:none!important}
+html body[data-screen=cityCraft] #stage #main .loom .loom-core{position:relative}
+html body[data-screen=cityCraft] #stage #main .loom .loom-worn{position:absolute;left:-3px;top:6px;padding:1px 4px;border-radius:4px;background:#e0a02c;color:#fff;font:800 8px/1.2 system-ui,sans-serif;font-style:normal;transform:rotate(-30deg);pointer-events:none;z-index:2}
+
+/* Star column fits the tile (2026-12-10, user: "the bottom star is cut off everywhere"): the column box is 78% of the tile
+   high, the stars are sized from it (five always fit), whatever font size the older rules gave. */
+html body #stage .loom-face small.pips,html body #modal .loom-face small.pips{position:absolute!important;left:3%!important;top:3%!important;right:auto!important;bottom:auto!important;width:19%!important;height:78%!important;container-type:size;font-size:0!important;line-height:0!important;letter-spacing:0!important;padding:0!important;margin:0!important;word-break:normal!important;pointer-events:none;z-index:2}
+html body #stage .loom-face small.pips i,html body #modal .loom-face small.pips i{display:block;width:1em;margin:0 auto;font:700 min(calc(100cqh / 5 / .95),100cqw)/.95 Arial,sans-serif;font-style:normal;text-align:center;word-break:break-all;color:inherit}
+
+/* Star column as SVG (2026-12-10, second look: the container-query stars still overflowed on the iPad). */
+html body #stage .loom-face small.pips,html body #modal .loom-face small.pips{container-type:normal!important;width:18%!important;height:80%!important;overflow:visible!important}
+html body #stage .loom-face small.pips svg.pips-svg,html body #modal .loom-face small.pips svg.pips-svg{display:block!important;position:static!important;width:100%!important;height:100%!important;fill:#ffd84a;stroke:#7a4a00;stroke-width:1.4;stroke-linejoin:round;paint-order:stroke;filter:none!important;opacity:1!important;visibility:visible!important}
+
+/* Mail Delete readable (2026-12-10, user: "bad font or shadows"): a plain lilac pill like Claim's size, dark plum text, no shadow. */
+html body #stage #main .soc-mailbar button.soc-del{background:linear-gradient(#f6f0ff,#e2d6f7)!important;color:#4a2a6a!important;border:2px solid #c9b6ea!important;font:800 max(15px,3cqw)/1 Arial,Helvetica,sans-serif!important;letter-spacing:.2px;text-shadow:none!important;filter:none!important;box-shadow:0 2px 6px #6a4a9a2e!important;-webkit-text-stroke:0!important}
+html body #stage #main .soc-mailbar button.soc-del::before,html body #stage #main .soc-mailbar button.soc-del::after{content:none!important}
+html body #stage #main .soc-mailbar button.den-gold{text-shadow:none!important;-webkit-text-stroke:0!important}
+
+/* Star Rites bottom bar, no overlap (2026-12-10, user circled Back over Altar: Dragon Hoard has seven tabs): Back is a normal
+   item at the left and the tabs share the rest of the row. */
+html body #stage #main .ra-room .ra-nav{justify-content:flex-start;align-items:center;gap:min(.8cqw,5px)}
+html body #stage #main .ra-room .ra-nav>button.ra-back{position:static!important;transform:none!important;flex:none;align-self:center;margin-right:min(1cqw,6px)}
+html body #stage #main .ra-room .ra-nav>button:not(.ra-back){flex:1 1 0;min-width:0;width:auto!important;max-width:120px}
+html body #stage #main .ra-room .ra-nav>button:not(.ra-back) span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+
+/* SVIP Shop crafting stones (2026-12-10): a -70% / -40% corner badge like the reference's. */
+#stage .pt-ware.pt-mat{position:relative}
+#stage .pt-ware .pt-off{position:absolute;left:4px;top:4px;padding:2px 6px;border-radius:9px;background:#e8553a;color:#fff;font:800 12px/1.1 Arial,sans-serif;font-style:normal;transform:rotate(-8deg);box-shadow:0 1px 3px #7a2a1a55}
+#stage .pt-ware.pt-mat .tp-tile{cursor:pointer}
+
+/* Stone Pack (2026-12-11, user photo of the reference's Dark Gold Stone weekly pack with "Recover Now" for past weeks). */
+#stage .tp-stone{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:4px 2px 10px}
+#stage .tp-sp{display:grid;justify-items:center;gap:6px;padding:10px 8px 12px;border-radius:16px;background:linear-gradient(#ffd27a,#ffe9b8 38%,#fffaf0);border:2px solid #f0c060;text-align:center;box-shadow:0 4px 12px #b0802a33}
+#stage .tp-sp.out{filter:grayscale(.55);opacity:.75}
+#stage .tp-sp h3{margin:0;font:800 15px/1.2 Arial,sans-serif;color:#fff;text-shadow:0 1px 2px #a0600a}
+#stage .tp-sp h3 i{display:block;margin:4px auto 0;width:max-content;padding:1px 8px;border-radius:8px;background:#fff;color:#d0463a;font:italic 700 12px/1.4 Arial,sans-serif;text-shadow:none}
+#stage .tp-sp .tp-spval{margin:0;font:800 13px/1 Arial,sans-serif;color:#b0501a}
+#stage .tp-sp .tp-spval b{font-size:22px;color:#e8602a}
+#stage .tp-sp .tp-tile.big{width:min(18cqw,74px)}
+#stage .tp-sp small{color:#7a5a2a;font:700 12px/1.2 Arial,sans-serif}
+@container (max-width:520px){#stage .tp-stone{grid-template-columns:1fr}}
+#stage .tp-nav:has(>button:nth-child(5)){grid-template-columns:repeat(5,1fr)!important}
+#stage .tp-sp .tp-wtiles{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;width:100%;justify-items:center}
+#stage .tp-sp .tp-wtiles .tp-tile{width:100%;max-width:58px}
+#stage .tp-sp h3{font-size:min(15px,2.6cqw)}
+#stage .tp-sp .tp-spval{font-size:min(13px,2.3cqw)}#stage .tp-sp .tp-spval b{font-size:min(22px,3.6cqw)}
+#stage .tp-sp .tp-buy{font-size:min(15px,2.6cqw)!important;white-space:normal}
+#stage .tp-sp{min-width:0;overflow:hidden}
+#stage .tp-sp .tp-wtiles .tp-tile{min-width:0!important}
+#stage .tp-sp :is(.tp-buy,.tp-fclaim){max-width:100%;min-width:0!important;box-sizing:border-box}
+#stage .tp-sp .tp-buy{padding:8px 6px!important}
+
+/* Hunt Hall: Rainbow grand prize from T13 (2026-12-11) */
+.hh-gear.rb img{filter:drop-shadow(0 0 8px #ff8ad1) drop-shadow(0 0 10px #9b8cff) drop-shadow(0 0 12px #6fd8ff) drop-shadow(0 0 6px #9dffb4)}
+.hh-gear.rb small{border-image:linear-gradient(90deg,#ff8ad1,#9b8cff,#6fd8ff,#9dffb4) 1}
+
+/* Cloud War Guide: light card with dark text (2026-12-11) */
+#stage #modal.cw-brief :is(h2,p){color:#4a3418;text-shadow:none;font-family:Arial,sans-serif;font-weight:600;text-align:left}
+#stage #modal.cw-brief h2{color:#7a4a10;font:800 1.25em Georgia,serif;text-align:center}
+
+/* Wayfarer Quests bottom bars, readable and raised (2026-12-11, user: "hard to see; lift them a little") */
+#stage #main .tq-room :is(.tq-tabs,.tq-nav) button{font:800 15px/1.15 Arial,sans-serif!important;color:#4a2600!important;text-shadow:none!important;-webkit-text-stroke:0!important;letter-spacing:0;padding:11px 4px!important;border:2px solid #c9a050!important;background:#fffdf6!important;box-shadow:0 2px 4px #6a4a1a22!important;filter:none!important;opacity:1}
+#stage #main .tq-room :is(.tq-tabs,.tq-nav) button.on{background:linear-gradient(#ffe9a0,#f0c060)!important;border-color:#a8781e!important;color:#3a1c00!important}
+#stage #main .tq-room .tq-tabs button.d.on{background:linear-gradient(#d4f0ff,#8cc8f4)!important;border-color:#4a88b8!important;color:#0e3050!important}
+.tq-room .tq-tabs{padding:8px 10px 8px!important;gap:8px}
+.tq-room .tq-nav{padding:0 10px max(30px,calc(env(safe-area-inset-bottom) + 22px))!important;gap:8px}
+
+/* Dungeon battle buttons: three equal round discs, no cue line (2026-12-11, user circled Dodge / Arrow / Auto, crossed out the cue) */
+html body[data-playing] #stage #main .crawl-actions{display:flex!important;align-items:flex-end;gap:12px;left:calc((100% - min(100cqw,138.46cqh))/2 + 12px);bottom:calc((100% - min(100cqh,72.22cqw))/2 + 12px)}
+html body[data-playing] #stage #main .crawl-actions #crawlCue{display:none!important}
+html body[data-playing] #stage #main .crawl-actions :is(.skill-chip,button.auto-toggle){--d:clamp(64px,10cqw,88px);width:var(--d)!important;height:var(--d)!important;min-width:0!important;min-height:0!important;padding:0!important;border-radius:50%!important;display:grid!important;place-items:center;place-content:center;gap:0!important;overflow:visible!important;background:radial-gradient(circle at 50% 35%,#fffdf6,#f6e6bc)!important;border:2.5px solid #d9a63a!important;box-shadow:0 3px 8px #3a2a1040!important;color:#4a3010!important}
+html body[data-playing] #stage #main .crawl-actions .skill-chip.primary{background:radial-gradient(circle at 50% 35%,#fff8d8,#f2cd62)!important;border-color:#b98318!important}
+html body[data-playing] #stage #main .crawl-actions :is(.skill-chip .skill-art-icon,.auto-art){width:calc(var(--d) * .62)!important;height:calc(var(--d) * .62)!important;max-width:none!important;margin:0!important;object-fit:contain;grid-area:1/1}
+html body[data-playing] #stage #main .crawl-actions button.auto-toggle .auto-art{width:calc(var(--d) * .8)!important;height:calc(var(--d) * .8)!important}
+html body[data-playing] #stage #main .crawl-actions :is(.skill-chip,button.auto-toggle) strong{position:absolute;left:50%;top:calc(100% + 3px);transform:translateX(-50%);white-space:nowrap;font:800 14px/1 Arial,sans-serif!important;color:#4a3010!important;text-shadow:0 0 3px #fff,0 0 6px #fff,0 0 9px #fff!important;background:none}
+html body[data-playing] #stage #main .crawl-actions .skill-chip small{position:absolute;inset:0;display:grid;place-items:center;border-radius:50%;background:#2a1a0899;color:#fff!important;font:800 20px/1 Arial,sans-serif!important;text-shadow:none!important}
+html body[data-playing] #stage #main .crawl-actions .skill-chip small:empty{display:none}
+html body[data-playing] #stage #main .crawl-actions .skill-chip:after{content:"";position:absolute;inset:-5px;width:auto;height:auto;border-radius:50%;background:conic-gradient(#e9b23a var(--ready),#0000 0)!important;-webkit-mask:radial-gradient(farthest-side,#0000 calc(100% - 4px),#000 calc(100% - 3.5px));mask:radial-gradient(farthest-side,#0000 calc(100% - 4px),#000 calc(100% - 3.5px));box-shadow:none!important}
+html body[data-playing] #stage #main .crawl-actions .skill-chip:disabled{filter:none!important;opacity:1!important}
+html body[data-playing] #stage #main .crawl-actions button.auto-toggle .auto-dot{position:absolute!important;right:2%;top:2%;width:14px!important;height:14px!important;border:2px solid #fff;margin:0}
+html body[data-playing] #stage #main .crawl-actions button.auto-toggle small{display:none!important}
+html body[data-playing] #stage #main .crawl-actions button.auto-toggle[aria-pressed=true]{background:radial-gradient(circle at 50% 35%,#efffe8,#a8e49e)!important;border-color:#4fa645!important}
+
+/* Skill wheel in a quarter circle around Auto (2026-12-11, user drew it: "make them as I drew, in a semicircle"; four archer
+   skills that take turns). Auto sits in the corner, Dodge / Arrow / Volley / Rain on an arc of radius --R around it. */
+html body[data-playing] #stage #main .crawl-actions{--d:clamp(52px,8cqw,72px);--R:calc(var(--d) * 2.75);display:block!important;width:calc(var(--R) + var(--d));height:calc(var(--R) + var(--d) + 18px);padding:0!important}
+html body[data-playing] #stage #main .crawl-actions #crawlCombatButtons,html body[data-playing] #stage #main .crawl-actions.is-auto #crawlCombatButtons{display:contents!important}
+html body[data-playing] #stage #main .crawl-actions :is(.skill-chip,button.auto-toggle){position:absolute!important;margin:0!important}
+html body[data-playing] #stage #main .crawl-actions #skillDodge{left:0;top:0}
+html body[data-playing] #stage #main .crawl-actions #skillBurst{left:calc(var(--R) * .5);top:calc(var(--R) * .134)}
+html body[data-playing] #stage #main .crawl-actions #skillVolley{left:calc(var(--R) * .866);top:calc(var(--R) * .5)}
+html body[data-playing] #stage #main .crawl-actions #skillRain{left:var(--R);top:var(--R)}
+html body[data-playing] #stage #main .crawl-actions #skillAuto{left:0;top:var(--R)}
+html body[data-playing] #stage #main .crawl-actions .skill-chip.fired{animation:skill-fired .7s ease-out 1}
+@keyframes skill-fired{0%{box-shadow:0 0 0 0 #ffe18a,0 0 22px 8px #ffd34a}100%{box-shadow:0 0 0 10px #ffe18a00,0 3px 8px #3a2a1040}}
+
+/* Rules / info pop-ups small and light (2026-12-11, user: "rules on every tab: small pop-ups, not full screen") */
+html body #stage #modal.sk-pop .loot-row{background:#fffdf6;border:1.5px solid #e6cf96;border-radius:10px}
+html body #stage #modal.sk-pop .loot-row b{color:#4a3010!important;text-shadow:none!important}
+html body #stage #modal.sk-pop .loot-row em{color:#2e6a3a!important;font-style:normal;font-weight:800;text-shadow:none!important}
+
+/* One back button everywhere (2026-12-11, user: "back buttons are very important: blue, left, big enough; all buttons about one size,
+   a standard for the game"; Emilio could not find how to leave the mini games). Every [data-back] is the same 60 px round ui-back icon,
+   whatever bar or corner it sits in; the old "Menu" pill is that icon too. */
+html body #stage #main button[data-back][data-back][data-back][data-back],html body #stage button[data-back][data-back][data-back][data-back]{width:60px!important;height:60px!important;min-width:60px!important;min-height:60px!important;max-width:60px!important;max-height:60px!important;flex:0 0 60px!important;padding:2px!important;margin:0;border:0!important;border-radius:50%!important;box-shadow:none!important;background:url(assets/generated/ui-back.webp) center/contain no-repeat content-box!important;font-size:0!important;color:transparent!important;text-shadow:none!important;filter:drop-shadow(0 2px 3px #0007)}
+html body #stage #main button[data-back][data-back][data-back][data-back]>*,html body #stage #main button[data-back][data-back][data-back][data-back]::before,html body #stage #main button[data-back][data-back][data-back][data-back]::after{display:none!important}
+html body #stage .return-to-menu.return-to-menu{width:60px!important;height:60px!important;min-width:0!important;min-height:0!important;padding:0!important;border:0!important;border-radius:50%!important;box-shadow:none!important;background:url(assets/generated/ui-back.webp) center/contain no-repeat!important;font-size:0!important;color:transparent!important;text-shadow:none!important;filter:drop-shadow(0 2px 3px #0007)}
+html body #stage .return-to-menu.return-to-menu>*,html body #stage .return-to-menu.return-to-menu::before,html body #stage .return-to-menu.return-to-menu::after{display:none!important}
+/* Game screens (dungeons, Dragon Merge, Crownfall Vale, spars): the back icon leads the title row at the top left */
+html body[data-playing] #stage #main>.topline{display:flex!important;align-items:center;justify-content:flex-start!important;gap:12px}
+html body[data-playing] #stage #main>.topline .dungeon-back{position:static!important;order:-1}
+
+/* Dungeon halls: nothing under the fight (user: "Help, Resume, Finish, the names and health down there: nobody reads it, remove it;
+   back is the top-left icon; she heals herself on Auto") */
+html body[data-screen=dungeon]:has(.crawl-actions) #stage #main .game-action-dock{display:none!important}
+html body[data-screen=dungeon]:has(.crawl-actions) #stage #main .topline .eyebrow{display:none}
+
+/* Skill buttons the size of their icons (user: "the circles are very big; make them the size of the icons") */
+html body[data-playing] #stage #main .crawl-actions{--d:60px;--R:calc(var(--d) * 2.15)}
+html body[data-playing] #stage #main .crawl-actions :is(.skill-chip,button.auto-toggle),html body[data-playing] #stage #main .crawl-actions .skill-chip.primary,html body[data-playing] #stage #main .crawl-actions button.auto-toggle[aria-pressed=true]{background:none!important;border:0!important;box-shadow:none!important;filter:drop-shadow(0 2px 3px #0006)}
+html body[data-playing] #stage #main .crawl-actions :is(.skill-chip .skill-art-icon,.auto-art){width:var(--d)!important;height:var(--d)!important}
+html body[data-playing] #stage #main .crawl-actions button.auto-toggle .auto-art{width:var(--d)!important;height:var(--d)!important}
+html body[data-playing] #stage #main .crawl-actions button.auto-toggle[aria-pressed=true] .auto-art{filter:drop-shadow(0 0 6px #6dff6a) drop-shadow(0 0 3px #3fd23c)}
+html body[data-playing] #stage #main .crawl-actions :is(.skill-chip,button.auto-toggle) strong{font-size:12px!important;top:calc(100% + 1px)}
+html body[data-playing] #stage #main .crawl-actions .skill-chip:after{inset:-3px}
+html body[data-playing] #stage #main .crawl-actions :is(.skill-chip,button.auto-toggle){--d:inherit!important}
+/* No Help button in the game screens (user: "nobody reads it"); Finish only where it collects (Dragon Merge), back leaves elsewhere */
+html body[data-playing] #stage #main .game-panel-actions .help-btn,html body[data-screen=vale] #stage #main .game-panel-actions #finishBtn{display:none!important}
+html body[data-playing] #stage #main .game-action-dock #gameHelp{display:none!important}
+
+/* Back always top left (2026-12-11, user: "yes, and one size"): rooms that kept their back icon in the bottom bar now pin it to the
+   top-left corner of the screen; the bar closes the gap. */
+html body:is([data-screen=blessings],[data-screen=burrow],[data-screen=character],[data-screen=cityBag],[data-screen=cityCompanion],[data-screen=cityContest],[data-screen=cityCraft],[data-screen=cityDevour],[data-screen=cityExplore],[data-screen=cityForge],[data-screen=cityGameplay],[data-screen=cityGuild],[data-screen=cityPet],[data-screen=citySkin],[data-screen=citySocial],[data-screen=citySummon],[data-screen=citySupreme],[data-screen=cityVault],[data-screen=cloudWar],[data-screen=eliteSale],[data-screen=heroes],[data-screen=jungle],[data-screen=pairs],[data-screen=rites],[data-screen=siege],[data-screen=vow],[data-screen=wishwell]) #stage #main button[data-back][data-back][data-back][data-back]{position:fixed!important;top:10px!important;left:10px!important;right:auto!important;bottom:auto!important;z-index:60!important;transform:none!important}
+/* Gameplay's bottom bar blurred its backdrop, which pinned the fixed back button inside the bar. */
+body[data-screen=cityGameplay] #stage .spirit-nav:has(>button[data-back]){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+/* ... and what sat in that corner moves right / down to make room for it. */
+body:is([data-screen=cityBag],[data-screen=cityContest],[data-screen=cityCraft],[data-screen=cityDevour],[data-screen=cityForge],[data-screen=cityGameplay],[data-screen=cityGuild],[data-screen=citySkin],[data-screen=citySocial],[data-screen=citySummon],[data-screen=cityVault],[data-screen=cityExplore]) #main .satchel-top>strong,
+body[data-screen=cityCompanion] #main .comp-top>strong,body[data-screen=cityPet] #main .den-ribbon,body[data-screen=citySupreme] #main .sup-top>strong,
+body[data-screen=character] #main .reina-sheet>header>strong{translate:72px 0}
+body:is([data-screen=rites],[data-screen=wishwell],[data-screen=vow]) #main :is(.ra-top,.ww-top,.vw-top){padding-left:76px!important}
+body[data-screen=siege] #main .sg-vs{margin-left:70px}
+body[data-screen=cityGameplay] #main .md-banner{margin-left:66px}
+body[data-screen=heroes] #main .hs-list{margin-top:64px}
+body[data-screen=cityCompanion] #main .cu-hide{top:78px!important}
+@media (max-height:800px){body[data-screen=cityCraft] #main .loom-body>aside{margin-top:22px}}
+body[data-screen=citySummon] #main .well-stage>.maw-help{top:78px!important}
+body[data-screen=siege] #main .sg-pts>span:first-child{margin-left:62px}
+/* Tighter skill wheel (2026-12-11, user: "buttons a bit closer, not half the screen"): arc radius 2.15 discs; the labels stay above the next disc. */
+html body[data-playing] #stage #main .crawl-actions #skillVolley{z-index:3}
+html body[data-playing] #stage #main .crawl-actions #skillBurst{z-index:4}
+html body[data-playing] #stage #main .crawl-actions #skillDodge{z-index:5}
+/* ==== Full-screen dungeon fight (2026-12-11, user photo of the reference's fight: "Бой"): the hall fills the screen under the
+   title row (the canvas is 720 wide and as tall as the box, see crawlView); the skill wheel sits bottom left and a light
+   Boss List card (the three halls + energy) bottom right. */
+html body[data-screen=dungeon]:has(.crawl-actions) #stage #main{display:flex!important;flex-direction:column!important;gap:4px!important;height:100%!important;overflow:hidden!important;padding:max(4px,env(safe-area-inset-top)) max(4px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left))!important}
+html body[data-screen=dungeon]:has(.crawl-actions) #stage #main>.topline{flex:0 0 auto!important;min-height:64px;margin:0!important;padding-left:76px!important}
+html body[data-screen=dungeon]:has(.crawl-actions) #stage #main .game-layout{flex:1 1 auto!important;min-height:0!important;display:flex!important;flex-direction:column!important;height:auto!important;max-height:none!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;grid-template-columns:none!important;grid-template-rows:none!important}
+html body[data-screen=dungeon]:has(.crawl-actions) #stage #main .game-layout>div:first-child{flex:1 1 auto!important;min-height:0!important;display:flex!important;width:100%!important;height:auto!important;margin:0!important;padding:0!important}
+html body[data-screen=dungeon]:has(.crawl-actions) #stage #main .game-layout .canvas-wrap{position:relative!important;flex:1 1 auto!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:14px!important;overflow:hidden!important;aspect-ratio:auto!important}
+html body[data-screen=dungeon]:has(.crawl-actions) #stage #main .game-layout .canvas-wrap canvas#game{display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;min-width:0!important;aspect-ratio:auto!important;border-radius:14px!important;margin:0!important;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #e2c47a!important}
+html body[data-screen=dungeon] #stage #main .crawl-list{position:absolute;right:10px;bottom:10px;z-index:6;width:min(210px,38%);padding:6px 8px 8px;border-radius:14px;background:linear-gradient(#fffdf6ee,#f8ecd2ee);border:1.5px solid #e2bf6e;box-shadow:0 3px 10px #2a4a7a33;font:700 12px/1.25 Arial,sans-serif;color:#4a3010;pointer-events:auto}
+html body[data-screen=dungeon] #stage #main .crawl-list:empty{display:none}
+html body[data-screen=dungeon] #stage #main .crawl-list .cl-head{text-align:center;font:800 13px Arial,sans-serif;color:#6b3f0c;margin-bottom:4px;letter-spacing:.02em}
+html body[data-screen=dungeon] #stage #main .crawl-list .cl-row{display:flex;justify-content:space-between;gap:6px;align-items:center;padding:4px 6px;border-radius:8px;margin-top:2px;background:#ffffff8c}
+html body[data-screen=dungeon] #stage #main .crawl-list .cl-row b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800}
+html body[data-screen=dungeon] #stage #main .crawl-list .cl-row span{flex:0 0 auto;font-size:11px;color:#8a7a5a}
+html body[data-screen=dungeon] #stage #main .crawl-list .cl-row.done span{color:#2e9a4a}
+html body[data-screen=dungeon] #stage #main .crawl-list .cl-row.now{background:linear-gradient(#fff6c8,#f4d98a);box-shadow:inset 0 0 0 1.5px #d9a632}
+html body[data-screen=dungeon] #stage #main .crawl-list .cl-row.now span{color:#a3302a}
+html body[data-screen=dungeon] #stage #main .crawl-list .cl-en{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:6px;font-size:12px}
+html body[data-screen=dungeon] #stage #main .crawl-list .cl-en .en-chip{display:inline-flex;align-items:center;gap:2px;font-size:12px;color:#4a3010}
+html body[data-screen=dungeon] #stage #main .crawl-list .cl-en .en-chip .gpt-icon,html body[data-screen=dungeon] #stage #main .crawl-list .cl-en .en-chip img{width:16px;height:16px}
+html body[data-screen=dungeon] #stage #main .crawl-list .cl-en .en-plus{width:22px;height:22px;min-height:0;padding:0;border-radius:50%;font:800 14px/1 Arial;background:linear-gradient(#a8e89a,#4cb85c);color:#fff;border:1.5px solid #fff;box-shadow:0 1px 3px #0003}
+@media (max-height:760px){html body[data-screen=dungeon] #stage #main .crawl-list{width:min(170px,34%);font-size:11px;padding:4px 6px 6px}html body[data-screen=dungeon] #stage #main .crawl-list .cl-row{padding:2px 5px}}
+html body[data-screen=dungeon] #stage #main .crawl-list :is(.cl-head,.cl-row b,.cl-en>span){color:#4a3010!important;text-shadow:none!important}
+html body[data-screen=dungeon] #stage #main .crawl-list .cl-row.next b{color:#7a6a4a!important}
+/* Info under the fight (2026-12-11, user: "besides the fight there is no chat and no information"): a light bar along the
+   hall's bottom edge with the day's task line and the latest Globe chat (tap = chat sheet); the skill wheel and the Boss
+   List stand on it. */
+html body[data-screen=dungeon]:has(.crawl-info) #stage #main .canvas-wrap{--ci:78px}
+html body[data-screen=dungeon] #stage #main .crawl-info{position:absolute;left:8px;right:8px;bottom:8px;z-index:7;display:flex;flex-direction:column;gap:3px;pointer-events:auto}
+html body[data-screen=dungeon] #stage #main .crawl-info:empty{display:none}
+html body[data-screen=dungeon] #stage #main .crawl-info .ci-task{display:flex;align-items:center;justify-content:center;gap:10px;align-self:center;max-width:100%;padding:3px 12px;border-radius:999px;background:linear-gradient(#fffdf6ee,#f8ecd2ee);border:1.5px solid #e2bf6e;box-shadow:0 2px 6px #2a4a7a26;font:700 12px/1.2 Arial,sans-serif;color:#4a3010;white-space:nowrap;overflow:hidden}
+html body[data-screen=dungeon] #stage #main .crawl-info .ci-task b{color:#fff;background:#d98a2a;border-radius:6px;padding:1px 6px;font-size:11px}
+html body[data-screen=dungeon] #stage #main .crawl-info .ci-task em{font-style:normal;color:#c0392b;font-weight:800}
+html body[data-screen=dungeon] #stage #main .crawl-info .ci-task em.ok{color:#2e9a4a}
+html body[data-screen=dungeon] #stage #main .crawl-info .ci-chat{position:relative;padding:4px 34px 4px 10px;border-radius:12px;background:linear-gradient(#fffdf6e6,#f3ead6e6);border:1.5px solid #e2c47a;box-shadow:0 2px 8px #2a4a7a2e;font:600 12px/1.35 Arial,sans-serif;color:#3a3020;cursor:pointer;min-height:36px}
+html body[data-screen=dungeon] #stage #main .crawl-info .ci-chat>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body[data-screen=dungeon] #stage #main .crawl-info .ci-chat small{display:inline-block;font:800 10px Arial;color:#fff;background:#d9603a;border-radius:5px;padding:0 5px;margin-right:2px;vertical-align:1px}
+html body[data-screen=dungeon] #stage #main .crawl-info .ci-chat b{color:#2f6ab0;font-weight:800}
+html body[data-screen=dungeon] #stage #main .crawl-info .ci-dot{position:absolute;right:8px;top:50%;translate:0 -50%;min-width:18px;height:18px;border-radius:9px;background:#e5485e;color:#fff;font:800 11px/18px Arial;text-align:center;font-style:normal;padding:0 4px}
+html body[data-playing][data-screen=dungeon]:has(.crawl-info) #stage #main .crawl-actions{left:12px!important;bottom:calc(var(--ci) + 14px)!important}
+html body[data-screen=dungeon]:has(.crawl-info) #stage #main .crawl-list{bottom:calc(var(--ci) + 14px)}
+html body[data-screen=dungeon] #stage #main .chat-sheet.over{z-index:60;box-shadow:0 -6px 24px #2a4a7a55}
+/* Guardian Hunt card in the hall strip (2026-12-11, user: "why is this window blue?"): its own painting (the dungeon gate,
+   scene-dungeons) like every other hall, no blue fill and no pasted boss. */
+#stage #main button.rl-sc.gh{background:var(--art) center 60%/cover!important}
+#stage #main button.rl-sc.gh::after{content:none!important;display:none!important}
+/* "New system!" / lock card buttons readable (user 2026-12-11: "hard to see, no shadow"): plain dark text, no shadow or glow layer */
+#stage #modal .ul-btn,#modal .ul-btn{text-shadow:none!important;-webkit-text-stroke:0!important;color:#3d2606!important;font:800 15px Arial,sans-serif!important;letter-spacing:0}
+#modal .ul-btn::before,#modal .ul-btn::after{content:none!important}
+
+/* Upgrade Hall (2026-12-11, plan step 3): one light room with every upgrade system; crisp text, no shadows, nothing pulses */
+body[data-screen=powerHall] #stage{width:min(100%,86dvh)}
+body[data-screen=powerHall] header,body[data-screen=powerHall] #nav,body[data-screen=powerHall] footer,body[data-screen=powerHall] .return-to-menu{display:none!important}
+body[data-screen=powerHall] #main{padding:0!important;height:100dvh;overflow:hidden}
+.ph-room{height:100dvh;display:flex;flex-direction:column;background:linear-gradient(180deg,#cfe8fb 0%,#eaf4fb 38%,#fbf6e9 100%);color:#3a2a14;font-family:Arial,sans-serif}
+.ph-top{display:flex;align-items:center;gap:12px;padding:10px 16px 6px 16px;min-height:72px;box-sizing:border-box}
+.ph-top h2{margin:0;font:900 26px Georgia,serif;color:#6a4310;text-shadow:none;letter-spacing:.02em}
+.ph-cp{margin-left:auto;padding:5px 14px;border-radius:99px;background:#fffaf0;border:1px solid #e3c98a;font:800 15px Arial,sans-serif;color:#5a3a0c}
+.ph-grid{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:12px;padding:10px 16px 16px;align-content:start;-webkit-overflow-scrolling:touch}
+#main .ph-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px 9px;min-height:0;border-radius:16px;background:#fffdf7;border:1.5px solid #e6d3a3;box-shadow:0 2px 6px rgba(120,90,30,.12);color:#3a2a14;text-shadow:none;transform:none;filter:none}
+#main .ph-card::before,#main .ph-card::after{content:none!important}
+#main .ph-card.due{border-color:#d9a63a;background:#fff7e2}
+.ph-pic{width:76px;height:76px;border-radius:50%;background:radial-gradient(circle,#ffffff 0%,#e8f1fb 70%,#d6e6f6 100%);display:grid;place-items:center;overflow:hidden}
+.ph-pic img{width:88%;height:88%;object-fit:contain}
+.ph-card b{font:800 14px/1.15 Arial,sans-serif;color:#3a2a14;text-align:center}
+.ph-card small{font:700 12px Arial,sans-serif;color:#7a5a24}
+.ph-dot{position:absolute;top:7px;right:9px;width:12px;height:12px;border-radius:50%;background:#e8432f;border:2px solid #fff}
+.ph-none{grid-column:1/-1;text-align:center;font:700 16px Arial,sans-serif;color:#6a5530;padding:30px 0}
+.ph-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;padding:8px 12px calc(12px + env(safe-area-inset-bottom));background:#fffaf0;border-top:1px solid #e6d3a3}
+#main .ph-tabs button{position:relative;min-height:46px;padding:4px 2px;border-radius:12px;background:#f3ead4;border:1px solid #e1cd9c;font:800 14px Arial,sans-serif;color:#4a3412;text-shadow:none;transform:none}
+#main .ph-tabs button::before,#main .ph-tabs button::after{content:none!important}
+#main .ph-tabs button.on{background:#f6dd8f;border-color:#c9a14a;color:#3d2606}
+.ph-tabs em{font-style:normal;display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:#e8432f;color:#fff;font:800 12px/18px Arial,sans-serif}
+.ph-tabs .ph-dot{top:4px;right:6px;width:10px;height:10px}
+#main .ph-card .ul-chip{position:absolute!important;top:6px!important;left:6px!important;right:auto!important;transform:none!important}
+body[data-screen=powerHall] .ph-back{position:static!important;flex:none}
+.ph-room{position:fixed;inset:0;margin:0 auto;width:min(100%,86dvh);z-index:5}
+
+/* Resource Realms entries / merge row (2026-12-12, user: "the buttons slid"): the empty stock icon inside the round + / - buttons
+   pushed the sign off centre, and the flex gap split "2 /2". */
+#stage #main .rl-line button>svg{display:none!important}
+#stage #main .rl-line button{flex:0 0 26px;width:26px;height:26px;line-height:26px;text-align:center}
+#stage .rl-line i.rl-cnt{display:inline!important;font-style:normal;white-space:nowrap;letter-spacing:0;color:#3a4a6a}
+
+/* Dragon Merge Drop egg (2026-12-12, user photo): the painted plate stretched across the wide button showed only part of its gold
+   sweep. Now the same pale gold as every main button, plain crisp text. */
+html body[data-playing=merge] #stage #main .game-action-dock button#dropEgg{background:linear-gradient(168deg,#fbf0a8 0%,#f8e07a 22%,#f7d870 48%,#f7e382 72%,#faf090 100%)!important;border:2px solid #d4ad5c!important;border-radius:999px!important;box-shadow:inset 0 0 0 1.5px #fff7d2,inset 0 -2px 5px #e9c45a66,0 2px 4px #7a5a2030!important;color:#5a2a06!important;text-shadow:none!important;filter:none!important}
+html body[data-playing=merge] #stage #main .game-action-dock button#dropEgg::before,html body[data-playing=merge] #stage #main .game-action-dock button#dropEgg::after{display:none!important}
+html body[data-playing=merge] #stage #main .game-action-dock button#dropEgg:disabled{background:#f1ece2!important;border-color:#e0d6c0!important;box-shadow:none!important;color:#a08e70!important}
+
+/* Dragon Merge, ten eggs (2026-12-12): the egg journey stays one row of ten. */
+html body[data-playing=merge] #stage #eggJourney{grid-template-columns:repeat(10,minmax(0,1fr))!important}
+html body[data-playing=merge] #stage .egg-journey .evolution-egg{min-width:0;display:flex;flex-direction:column;align-items:center}
+html body[data-playing=merge] #stage #eggJourney .generated-egg-preview{width:clamp(26px,5.2vmin,52px)!important}

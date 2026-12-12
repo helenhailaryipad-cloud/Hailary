@@ -251,7 +251,7 @@ function hhmm(h){return new Date(Date.UTC(2026,0,1,h)).toLocaleTimeString([], {h
 function lakeWindow(){
  const w=fishWin(),box=el('lakeClosed');document.body.dataset.lake=w.open?'open':'shut';
  const list=fishTimesNow().map(([a,b])=>`<b>${hhmm(a)}–${hhmm(b)}</b>`).join(' and ');
- el('lakeTime').innerHTML=w.open?'Lake open · closes in '+winClock(w.ends-Date.now()):'Lake closed · opens in '+winClock(w.next-Date.now());
+ el('lakeTime').innerHTML=w.always?'Lake open':w.open?'Lake open · closes in '+winClock(w.ends-Date.now()):'Lake closed · opens in '+winClock(w.next-Date.now());
  if(box)box.innerHTML=w.open?'':`<h2>The lake is resting</h2><p>Fishing is open twice a day for an hour: ${list} (your time). The evening hour is Moonlit Fishing: rarer fish bite.</p><p class="lc-next">Next opening in <b>${winClock(w.next-Date.now())}</b></p>`;
  return w;
 }

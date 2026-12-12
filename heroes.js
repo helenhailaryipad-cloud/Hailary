@@ -108,7 +108,7 @@ function showHeroes() {
 async function heroStart() {
   const r = heroRoster();
   if (heroPick !== r.active && !(await heroSwitch(heroPick))) return;
-  go('home'); if (heroPick !== null) toast('Welcome, ' + S.name + '!');
+  go('home');
 }
 // New hero: class column, the class figure, name with a dice, Create.
 function showHeroNew() {
@@ -128,7 +128,7 @@ function heroCreateGo() {
   if (!name) return toast('Give your hero a name');
   const r = heroRoster(), slot = r.slots.findIndex(x => !x); if (slot < 0) return;
   if (!heroCreate(slot, heroNewClass, name)) return;
-  heroPick = slot; go('home'); toast('Welcome, ' + S.name + '! A new adventure begins.');
+  heroPick = slot; go('home');
 }
 // Called by initDbSave once the artifact database is there: bind the active slot's document and recover the roster.
 async function heroDbInit(db, id) {
@@ -149,7 +149,7 @@ function heroSaber() { return !!heroPainted(); }
 function heroCaster() { return typeof S !== 'undefined' && S?.hero?.cls === 'caster'; }
 function heroArt(kind, id) { const p = heroPainted() || HERO_ART.saber; return p.art + '-' + kind + '-' + (id ?? saberLook().id); }
 // Words that depend on the class: the burst skill in halls / Cloud War, and the pronoun of auto battle notes.
-function heroWord(key) { const c = S?.hero?.cls; return ({ burst: { saber: 'Blade', caster: 'Starfall', assassin: 'Shadowstrike', summoner: 'Spirit Call', paladin: 'Sunsmite' }, cloud: { saber: 'Sky Cleave', caster: 'Starfall Nova', assassin: 'Phantom Rush', summoner: 'Spirit Stampede', paladin: 'Dawnbreaker' }, own: { saber: 'his own', assassin: 'his own', paladin: 'his own' } })[key]?.[c] ?? ({ burst: 'Arrow', cloud: 'Celestial Arrow', own: 'her own' })[key]; }
+function heroWord(key) { const c = S?.hero?.cls; return ({ burst: { saber: 'Blade', caster: 'Starfall', assassin: 'Shadowstrike', summoner: 'Spirit Call', paladin: 'Sunsmite' }, cloud: { saber: 'Sky Cleave', caster: 'Starfall Nova', assassin: 'Phantom Rush', summoner: 'Spirit Stampede', paladin: 'Dawnbreaker' }, own: { saber: 'his own', assassin: 'his own', paladin: 'his own' }, volley: { saber: 'Whirl', caster: 'Frost', assassin: 'Blades', summoner: 'Swarm', paladin: 'Smite' }, rain: { saber: 'Quake', caster: 'Meteor', assassin: 'Shadows', summoner: 'Stampede', paladin: 'Judgement' } })[key]?.[c] ?? ({ burst: 'Arrow', cloud: 'Celestial Arrow', own: 'her own', volley: 'Volley', rain: 'Rain' })[key]; }
 // Saber wardrobe (user 2026-11-29: "the same number of outfits for the male hero"): each look is a full painted set
 // (outfit + hairstyle + sword), with its own battle frames. The first is his starting look. Placeholder prices.
 const SABER_LOOKS = [

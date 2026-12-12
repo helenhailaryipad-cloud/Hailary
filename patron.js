@@ -72,6 +72,23 @@ const Patron = {
     if (!Patron.dailyReady(s, now)) return null; const p = Patron.raw(s), g = Patron.daily(Patron.level(s));
     p.day = Math.floor(now / 864e5); s.pearls = (s.pearls || 0) + g.pearls; for (const [i, n] of Object.entries(g.items)) globalThis.WonderGear?.bagAdd?.(s, i, n); return g;
   },
+  // Crafting stones a UTC day (user photo of the reference's SVIP Shop, 2026-12-10: "one a day at a discount, the next costs
+  // more if you want more"): the n-th buy of a ware today costs base x matSteps[n] (-70%, -40%, then full), up to matMax a day.
+  mats: [
+    { id: 'pm1', need: 1, mat: 'synthesis', n: 1, base: 180 },
+    { id: 'pm2', need: 1, mat: 'gem', n: 5, base: 200 },
+    { id: 'pm3', need: 1, mat: 'essence', n: 10, base: 200 },
+    { id: 'pm4', need: 1, mat: 'stone', n: 100, base: 150 }],
+  matSteps: [.3, .6, 1, 1, 1], matMax: 5,
+  day(now = Date.now()) { return Math.floor(now / 864e5); },
+  matBought(s, id, now = Date.now()) { const m = s.patron?.md; return m?.day === Patron.day(now) ? m.b[id] || 0 : 0; },
+  matPrice(s, w, now = Date.now()) { const k = Patron.matBought(s, w.id, now); return k >= Patron.matMax ? null : Math.round(w.base * Patron.matSteps[k]); },
+  matBuy(s, id, now = Date.now()) {
+    const w = Patron.mats.find(x => x.id === id), price = w && Patron.matPrice(s, w, now); if (!w || price == null || Patron.level(s) < w.need || (s.scales || 0) < price) return false;
+    const p = Patron.raw(s), d = Patron.day(now); if (p.md?.day !== d) p.md = { day: d, b: {} };
+    const eq = globalThis.WonderGear?.state?.(s); if (!eq) return false; s.equipment = eq;
+    s.scales -= price; p.md.b[id] = (p.md.b[id] || 0) + 1; eq.materials[w.mat] = (eq.materials[w.mat] || 0) + w.n; return true;
+  },
   shopLeft(s, w, now = Date.now()) { const sh = s.patron?.shop; return w.limit - (sh?.week === Patron.week(now) ? sh.b[w.id] || 0 : 0); },
   shopBuy(s, id, now = Date.now()) {
     const w = Patron.shop.find(x => x.id === id); if (!w || Patron.level(s) < w.need || Patron.shopLeft(s, w, now) < 1 || (s.scales || 0) < w.price) return false;
@@ -84,7 +101,8 @@ const Patron = {
     const lv = a => Array.isArray(a) && a.length <= 10 && a.every(n => Number.isInteger(n) && n >= 1 && n <= 10);
     return p === undefined || !!p && Number.isSafeInteger(p.xp) && p.xp >= 0 && p.xp <= 1e7 && lv(p.vip || []) && lv(p.packs || [])
       && (p.day === undefined || Number.isSafeInteger(p.day)) && (p.hide === undefined || typeof p.hide === 'boolean')
-      && (p.shop === undefined || !!p.shop && Number.isSafeInteger(p.shop.week) && !!p.shop.b && Object.entries(p.shop.b).every(([k, n]) => (Patron.shop.some(w => w.id === k) || ['ps9', 'ps10', 'ps11'].includes(k)) && Number.isInteger(n) && n >= 0 && n <= 99));
+      && (p.shop === undefined || !!p.shop && Number.isSafeInteger(p.shop.week) && !!p.shop.b && Object.entries(p.shop.b).every(([k, n]) => (Patron.shop.some(w => w.id === k) || ['ps9', 'ps10', 'ps11'].includes(k)) && Number.isInteger(n) && n >= 0 && n <= 99))
+      && (p.md === undefined || !!p.md && Number.isSafeInteger(p.md.day) && !!p.md.b && Object.entries(p.md.b).every(([k, n]) => Patron.mats.some(w => w.id === k) && Number.isInteger(n) && n >= 0 && n <= Patron.matMax));
   }
 };
 globalThis.Patron = Patron;
@@ -140,7 +158,10 @@ function showPatron() {
       ['Top-up Fest', 'Rewards on top of every prism pack', false, "go('festTop')"]];
     body = `<div class="pt-must">${rows.map(([n, t, own, act]) => `<div class="tp-frow"><div class="tp-fbody"><div class="tp-wtier"><b>${n}</b><small>${t}</small></div><div class="tp-fact"><button class="tp-fclaim ${own ? 'done' : 'on'}" onclick="${act}">${denPlain}${own ? 'Active' : 'Open'}</button></div></div></div>`).join('')}</div>`;
   } else {
-    body = `<p class="tp-note">SVIP Shop · new stock every Monday 00:00 UTC</p><div class="pt-shop">${Patron.shop.map(w => { const left = Patron.shopLeft(S, w), ok = lv >= w.need && left > 0 && (S.scales || 0) >= w.price, it = WonderGear.bagItemById[w.item];
+    const mdef = id => WonderGear.materialDefs.find(m => m.id === id);
+    const mats = Patron.mats.map(w => { const m = mdef(w.mat), k = Patron.matBought(S, w.id), price = Patron.matPrice(S, w), ok = lv >= w.need && price != null && (S.scales || 0) >= price, off = price == null ? 0 : Math.round((1 - Patron.matSteps[k]) * 100);
+      return `<div class="pt-ware pt-mat ${lv >= w.need ? '' : 'lock'}">${off ? `<i class="pt-off">-${off}%</i>` : ''}<span class="tp-tile" onclick="materialInfo('${w.mat}')">${equipmentIcon(m.icon)}<b>${w.n}</b></span><small>${m.name}</small><em>${lv >= w.need ? (price == null ? 'Sold out today' : k ? 'Bought ' + k + ' today · next ' + (off ? '-' + off + '%' : 'full price') : 'Today: -' + off + '%') : 'SVIP ' + w.need}</em><button class="tp-fclaim ${ok ? 'on' : ''}" ${ok ? '' : 'disabled'} onclick="patronMat('${w.id}')">${denPlain}${prismIcon()} ${price == null ? '—' : price}</button></div>`; }).join('');
+    body = `<p class="tp-note">Crafting stones · every day the first one is -70%, each more costs more (00:00 UTC)</p><div class="pt-shop pt-mats">${mats}</div><p class="tp-note">SVIP Shop · new stock every Monday 00:00 UTC</p><div class="pt-shop">${Patron.shop.map(w => { const left = Patron.shopLeft(S, w), ok = lv >= w.need && left > 0 && (S.scales || 0) >= w.price, it = WonderGear.bagItemById[w.item];
       return `<div class="pt-ware ${lv >= w.need ? '' : 'lock'}"><span class="tp-tile">${bagIcon(w.item)}<b>${w.n}</b></span><small>${it?.name || w.item}</small><em>${lv >= w.need ? left + '/' + w.limit + ' this week' : 'SVIP ' + w.need}</em><button class="tp-fclaim ${ok ? 'on' : ''}" ${ok ? '' : 'disabled'} onclick="patronShop('${w.id}')">${denPlain}${prismIcon()} ${w.price}</button></div>`; }).join('')}</div>`;
   }
   $('#main').innerHTML = `<section class="pt-room pt-p-${patronPage}"><div class="tp-top"><button data-back aria-label="Back" onclick="go('home')">‹</button><div class="tp-ribbon">${patronPage === 'shop' ? 'SVIP Shop' : 'VIP'}</div>
@@ -151,4 +172,5 @@ function showPatron() {
 function patronPack(lv) { if (Patron.buyPack(S, lv)) { save(); toast('SVIP ' + lv + ' Exclusive Benefits bought.'); } showPatron(); }
 function patronVip(lv) { if (Patron.vipClaim(S, lv)) { save(); toast('VIP ' + lv + ' gift claimed: ' + Patron.vipTitles[lv - 1] + '.'); } showPatron(); }
 function patronDaily() { const g = Patron.dailyClaim(S); if (g) { save(); resultShow({ title: 'Daily Pack', kicker: 'SVIP ' + Patron.level(S), win: true, body: `<div class="bag-gains">${ptTiles(g)}</div>`, buttons: [['Confirm', 'gold', '']] }); } else toast(Patron.level(S) ? 'Claimed today. Back at 00:00 UTC.' : 'SVIP 1 opens the Daily Pack.'); showPatron(); }
+function patronMat(id) { if (Patron.matBuy(S, id)) { save(); wallet(); } showPatron(); }
 function patronShop(id) { if (Patron.shopBuy(S, id)) { save(); toast('Bought.'); } showPatron(); }

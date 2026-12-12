@@ -113,7 +113,7 @@ const StarForm = {
 if (typeof module !== 'undefined') module.exports = StarForm;
 // bag items and the Material Dungeon (the files they live in load before this one)
 if (typeof WonderGear !== 'undefined') for (const it of Object.values(StarForm.items)) if (!WonderGear.bagItemById[it.id]) { const x = { ...it, mat: true, art: true, frm: true }; WonderGear.bagItems.push(x); WonderGear.bagItemById[it.id] = x; }
-if (typeof MatDun !== 'undefined' && !MatDun.list.some(d => d.id === 'starform')) MatDun.list.push({ id: 'starform', mat: 'frmDawn', name: 'Genesis Spire', short: 'Genesis Spire', what: 'Starform', open: [150, 200, 250, 300], mats: [4, 7, 11, 16], art: 'starform-bg', btn: ['Starform', "starRoomOpen('cityGameplay')"] });
+if (typeof MatDun !== 'undefined' && !MatDun.list.some(d => d.id === 'starform')) MatDun.list.push({ id: 'starform', mat: 'frmDawn', name: 'Genesis Spire', short: 'Genesis Spire', what: 'Starform', open: [800, 850, 900, 950], mats: [4, 7, 11, 16], art: 'starform-bg', btn: ['Starform', "starRoomOpen('cityGameplay')"] });
 
 
 // ---------------------------------------------------------------------------------------------------- STARFORM_UI
@@ -144,7 +144,7 @@ function showStarRoom() {
      <div class="fm-pots">${pots}</div>
      <div class="wg-up"><button class="wg-gold fm-imp" ${why ? 'disabled' : ''} onclick="starImprove(false)">${denPlain}Improve</button><button class="wg-gold" ${why ? 'disabled' : ''} onclick="starImprove(true)">${denPlain}Auto Enhance</button></div>
      ${why ? `<p class="wg-why">${why}</p>` : `<p class="wg-why ok">Draughts give ${StarForm.potions.map(p => p.pts).join(' / ')} Blessing Points</p>`}</div></div></div>`;
-  const bar = `<div class="wg-rooms fm-bar"><button class="on">${denPlain}Starform</button><button onclick="starmaskOpen('starRoom')">${denPlain}Starmask</button><button onclick="mindOpen('starRoom')">${denPlain}Mind</button></div>`;
+  const bar = `<div class="wg-rooms fm-bar"><button class="on">${denPlain}Starform</button><button onclick="vineRoomOpen('starRoom')">${denPlain}Wonder Bloom</button><button onclick="starmaskOpen('starRoom')">${denPlain}Starmask</button><button onclick="mindOpen('starRoom')">${denPlain}Mind</button></div>`;
   $('#main').innerHTML = `<section class="wg-room sf-room fm-room">${top}${stage}${body}${bar}</section>`;
 }
 function starImprove(all) {

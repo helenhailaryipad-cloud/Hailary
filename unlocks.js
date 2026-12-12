@@ -5,7 +5,7 @@
 // (snapshot `old` taken the first time a save is read, before any screen can create the keys). Numbers are placeholders.
 const Unlocks = {
   list: [
-    { id: 'fishing', name: 'Fishing', lv: 8, screens: ['fishing'], key: s => !!s.fishTackle, text: 'Twice a day the lake opens: catch fish for the Daily Cup.' },
+    { id: 'fishing', name: 'Fishing', lv: 1, screens: ['fishing'], key: s => !!s.fishTackle, text: 'Twice a day the lake opens: catch fish for the Daily Cup.' },
     { id: 'garden', name: 'Sky Garden', lv: 10, screens: ['garden'], key: s => !!s.garden, text: 'Grow crops, keep animals, cook dishes that raise your stats.' },
     { id: 'guild', name: 'Guild', lv: 100, screens: ['cityGuild', 'guildQuests', 'gathering'], key: s => !!s.guild, text: 'Join a guild: Academy stats, Guild Beast, quests, war and the evening Gathering.' },
     { id: 'companion', name: 'Companions', lv: 15, screens: ['cityCompanion'], key: s => !!s.compup, text: 'Elf, Mount, Cloak, Back, Footprint and Tail: levels, tiers, looks and gear.' },
@@ -23,11 +23,11 @@ const Unlocks = {
     { id: 'hall-dawn', name: 'Dawnmind Ruins', lv: 900, screens: [], act: "rlPick('dawn');realmFrom='dungeons';go('realms')", key: () => false, text: 'Gear hall: mind reliquaries.' },
     { id: 'hall-pet', name: 'Spirit Pet Haven', lv: 150, screens: [], act: "rlPick('pet');realmFrom='dungeons';go('realms')", key: () => false, text: 'Gear hall: Pet Treats, Badge Ore and star shards for pet gear.' },
     { id: 'hall-totem', name: 'Wildtotem Ruins', lv: 250, screens: [], act: "rlPick('totem');realmFrom='dungeons';go('realms')", key: () => false, text: 'Gear hall: Spirit Dust and Gear Ascension Gems for companion gear.' },
-    { id: 'hall-element', name: 'Elemental Shoals', lv: 400, screens: [], act: "rlPick('element');realmFrom='dungeons';go('realms')", key: () => false, text: 'Gear hall: elemental sigils for your gear sockets.' },
+    { id: 'hall-element', name: 'Elemental Shoals', lv: 625, screens: [], act: "rlPick('element');realmFrom='dungeons';go('realms')", key: () => false, text: 'Gear hall: elemental sigils for your gear sockets.' },
     { id: 'hall-mirage', name: 'Mirage Gallery', lv: 500, screens: [], act: "rlPick('mirage');realmFrom='dungeons';go('realms')", key: () => false, text: 'Gear hall: Relic Dust for the Relics.' },
     { id: 'hall-isle', name: 'Wildheart Isle', lv: 600, screens: [], act: "rlPick('isle');realmFrom='dungeons';go('realms')", key: () => false, text: 'Gear hall: Spirit Embers for Pet Evolution.' },
     { id: 'hall-wyrm', name: 'Wyrmsoul Ruins', lv: 1000, screens: [], act: "rlPick('wyrm');realmFrom='dungeons';go('realms')", key: () => false, text: 'Gear hall: Dragon Ascension Stones and crystals for the Spirit Dragon.' },
-    { id: 'titans', name: 'Ancient Titans', lv: 800, screens: ['titans'], key: s => !!s.titans, text: 'Rune stones on stone tablets awaken titans who fight beside you.' },
+    { id: 'titans', name: 'Ancient Titans', lv: 650, rank: 11, screens: ['titans'], key: s => !!s.titans, text: 'Rune stones on stone tablets awaken titans who fight beside you.' },
     { id: 'wings', name: 'Wings room', lv: 100, screens: ['wingRoom'], key: s => !!s.wingroom, text: 'One wings level for all wings, feathers, skills and morphing.' },
     { id: 'aura', name: 'Pet Aura', lv: 300, screens: ['auraRoom'], key: s => !!s.paura, text: 'A glowing circle under your pets with its own stats.' },
     { id: 'crown', name: 'Starcrown', lv: 1100, screens: ['crownRoom'], key: s => !!s.scrown, text: 'A crown floats over your hero: one level, crown gems, skills and morphing.' },
@@ -35,8 +35,9 @@ const Unlocks = {
     { id: 'lantern', name: 'Spirit Lantern', lv: 1300, screens: ['lanternRoom'], key: s => !!s.slantern, text: 'A spirit lantern lights your way: HP and guard, flames, skills and morphing.' },
     { id: 'tome', name: 'Astral Grimoire', lv: 1400, screens: ['tomeRoom'], key: s => !!s.grimoire, text: 'A spellbook of stars: attack and armour piercing, pages, skills and morphing.' },
     { id: 'zodiac', name: 'Zodiac Wheel', lv: 1500, screens: ['zodiacRoom'], key: s => !!s.zodiac, text: 'The last road: the twelve star signs turn behind you and raise every stat.' },
-    { id: 'starmask', name: 'Starmask', lv: 250, screens: ['starmask'], key: s => !!s.starmask, text: 'Sixteen fox-spirit masks in four grades: activate them, tier them up and enhance them with soul stones.' },
-    { id: 'starform', name: 'Starform', lv: 150, screens: ['starRoom'], key: s => !!s.starform, text: 'Your hero as a constellation: levels, draughts, crystals and skills.' },
+    { id: 'starmask', name: 'Starmask', lv: 800, rank: 14, screens: ['starmask'], key: s => !!s.starmask, text: 'Sixteen fox-spirit masks in four grades: activate them, tier them up and enhance them with soul stones.' },
+    { id: 'lumenvine', name: 'Wonder Bloom', lv: 800, rank: 14, screens: ['vineRoom'], key: s => !!s.lvine, text: 'A magical flower of light beside your hero: nectars, blossoms and five blooming passives.' },
+    { id: 'starform', name: 'Starform', lv: 800, rank: 14, screens: ['starRoom'], key: s => !!s.starform, text: 'Your hero as a constellation: levels, draughts, crystals and skills.' },
     { id: 'rad', name: 'Radiance', lv: 600, screens: ['radRoom'], key: s => !!s.radiance, text: 'A radiance under your feet: levels, inscriptions and looks.' },
     { id: 'soul', name: 'Soulforge', lv: 500, screens: ['soulRoom'], key: s => !!s.sforge, text: 'A floating relic: Soulforge levels, lost souls and morphing.' },
     { id: 'holy', name: 'Hallowed Bow', lv: 700, screens: ['holyRoom'], key: s => !!s.holyw, text: 'The holy weapon: levels, emblems and morphing.' },
@@ -91,7 +92,7 @@ if (typeof window !== 'undefined') window.Unlocks = Unlocks;
 
 // UNLOCKS_UI
 function unlockArt(u) {
-  const a = { starmask: 'forge-mk11', starform: 'starform-bg', crown: 'ascent-crown-phoenix', heart: 'ascent-heart-thunder', lantern: 'ascent-lantern-sunbird', tome: 'ascent-tome-ember', zodiac: 'ascent-zodiac-leo', 'hall-pet': 'realm-pet', 'hall-totem': 'realm-totem', 'hall-element': 'realm-element', 'hall-mirage': 'realm-mirage', 'hall-isle': 'realm-isle', 'hall-wyrm': 'realm-wyrm', 'hall-solo': 'realm-solo', 'hall-deep': 'realm-deep', 'hall-maze': 'realm-maze', 'hall-rune': 'realm-rune', 'hall-dawn': 'realm-dawn', fishing: 'assets/generated/fishing-crowned-goldfish.webp', garden: 'garden-icon', guild: 'hud-clan', companion: 'hud-companion', contest: 'comp-war-key', realms: 'realm-hub', huntHall: 'left-hunt', cloud: 'cloud-war-citadel', rankRush: 'rush-bg', relics: 'relic-sunscale', titans: 'titan-mossback', wings: 'fashion-wing-37', aura: 'petaura-starglint', rad: 'radiance-aurora', soul: 'soulforge-dawn', holy: 'holyweapon-grovewarden', aegis: 'aegis-hornwood', dragon: 'sdragon-amethyst', talents: 'talent-sky-off', mind: 'mind-bg' }[u.id];
+  const a = { starmask: 'forge-mk11', starform: 'starform-bg', lumenvine: 'lumenvine-bg', crown: 'ascent-crown-phoenix', heart: 'ascent-heart-thunder', lantern: 'ascent-lantern-sunbird', tome: 'ascent-tome-ember', zodiac: 'ascent-zodiac-leo', 'hall-pet': 'realm-pet', 'hall-totem': 'realm-totem', 'hall-element': 'realm-element', 'hall-mirage': 'realm-mirage', 'hall-isle': 'realm-isle', 'hall-wyrm': 'realm-wyrm', 'hall-solo': 'realm-solo', 'hall-deep': 'realm-deep', 'hall-maze': 'realm-maze', 'hall-rune': 'realm-rune', 'hall-dawn': 'realm-dawn', fishing: 'assets/generated/fishing-crowned-goldfish.webp', garden: 'garden-icon', guild: 'hud-clan', companion: 'hud-companion', contest: 'comp-war-key', realms: 'realm-hub', huntHall: 'left-hunt', cloud: 'cloud-war-citadel', rankRush: 'rush-bg', relics: 'relic-sunscale', titans: 'titan-mossback', wings: 'fashion-wing-37', aura: 'petaura-starglint', rad: 'radiance-aurora', soul: 'soulforge-dawn', holy: 'holyweapon-grovewarden', aegis: 'aegis-hornwood', dragon: 'sdragon-amethyst', talents: 'talent-sky-off', mind: 'mind-bg' }[u.id];
   if (!a) return '';
   try { return a.includes('/') ? a : artPath(a); } catch { return ''; }
 }
@@ -127,7 +128,7 @@ function unlockNews() {
   $('#modal').classList.add('bw-pop', 'ul-mpop');
 }
 // padlock chips on every button whose action leads to a locked screen
-const UNLOCK_CALLS = { starmask: ['starmaskOpen'], starform: ['starRoomOpen'], crown: ['crownRoomOpen'], heart: ['heartRoomOpen'], lantern: ['lanternRoomOpen'], tome: ['tomeRoomOpen'], zodiac: ['zodiacRoomOpen'], rankRush: ['rankRushOpen'], huntHall: ['huntHallOpen'], guild: ['gatherOpen', 'guildGo'], relics: ['relicsOpen'], titans: ['titansOpenTomb'], wings: ['wingRoomOpen'], aura: ['auraRoomOpen'], rad: ['radRoomOpen'], soul: ['soulRoomOpen'], holy: ['holyRoomOpen'], aegis: ['aegisRoomOpen'], dragon: ['dragonRoomOpen'], mind: ['mindOpen'] };
+const UNLOCK_CALLS = { starmask: ['starmaskOpen'], starform: ['starRoomOpen'], lumenvine: ['vineRoomOpen'], crown: ['crownRoomOpen'], heart: ['heartRoomOpen'], lantern: ['lanternRoomOpen'], tome: ['tomeRoomOpen'], zodiac: ['zodiacRoomOpen'], rankRush: ['rankRushOpen'], huntHall: ['huntHallOpen'], guild: ['gatherOpen', 'guildGo'], relics: ['relicsOpen'], titans: ['titansOpenTomb'], wings: ['wingRoomOpen'], aura: ['auraRoomOpen'], rad: ['radRoomOpen'], soul: ['soulRoomOpen'], holy: ['holyRoomOpen'], aegis: ['aegisRoomOpen'], dragon: ['dragonRoomOpen'], mind: ['mindOpen'] };
 function unlockChips() {
   if (typeof Unlocks === 'undefined' || typeof document.querySelectorAll !== 'function') return;
   const locked = Unlocks.list.filter(u => !Unlocks.open(S, u)); if (!locked.length) return;

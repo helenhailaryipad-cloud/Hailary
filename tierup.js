@@ -18,7 +18,7 @@ function tierUpPieces(group){
 }
 function tierUpFace(e,tier){
  const r=WonderGear,t=r.catalog[e.template.replace(/-t\d+$/,'-t'+tier)],q=r.gearRanks[r.gearRank(e)];
- return `<span class="loom-face tu-face q-${q.id}" style="--rarity:${q.color}">${gearArt(t)}<b>T${t.tier}</b>${q.stars?'<small>'+'★'.repeat(q.stars)+'</small>':''}${e.enhance?'<em>+'+e.enhance+'</em>':''}</span>`;
+ return `<span class="loom-face tu-face q-${q.id}" style="--rarity:${q.color}">${gearArt(t)}<b>T${t.tier}</b>${starPips(q.stars)}${e.enhance?'<em>+'+e.enhance+'</em>':''}</span>`;
 }
 // Only the stats the new tier changes (the tier factor lifts base and quality stats; enhancement, gems stay).
 // `most` caps the rows (base stats first) so the page fits 590 x 690; the rest is counted in one line.
@@ -37,7 +37,7 @@ function tierUpShardInfo(){const i=WonderGear.bagItemById.ascendShard;bagCard(ba
 function tierUpView(){
  const r=WonderGear,eq=r.state(S),worn=new Set(Object.values(eq.equipped)),list=tierUpPieces(craftGroup);
  if(!list.some(e=>e.uid===tierUpUid))tierUpUid=list[0]?.uid??null;
- const e=list.find(x=>x.uid===tierUpUid),aside=`<aside>${tierUpTab(true)}${r.gearRanks.map((q,n)=>r.craftRecipe(n)?`<button aria-pressed="false" onclick="tierUpLeave(${n})">${denPlain}${q.name}</button>`:'').join('')}</aside>`;
+ const e=list.find(x=>x.uid===tierUpUid),aside=`<aside>${r.gearRanks.map((q,n)=>r.craftRecipe(n)?`<button aria-pressed="false" onclick="tierUpLeave(${n})">${denPlain}${q.name}</button>`:'').join('')}</aside>`;
  let work;
  const help=`<button class="tu-help" aria-label="How Tier-up works" onclick="tierUpHelp()">${denPlain}?</button>`;
  if(!e)work=`<div class="tu-empty">${help}<h2>Tier-up</h2><p>No Orange (2★) or finer ${craftGroup==='Equipment'?'equipment':craftGroup.toLowerCase()} yet.</p><p>Make them in Gear Crafting from Orange pieces, or win them from dungeon guardians.</p></div>`;

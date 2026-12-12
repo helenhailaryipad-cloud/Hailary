@@ -28,9 +28,9 @@ const Realms = {
     // timers, its whole reward every run (better quality odds). Moonless Deep drops Necklaces & Amulets, Starwoven Labyrinth
     // set stones of the tier, Runebound Vault Titan rune caskets, Dawnmind Ruins mind reliquaries.
     { id: 'solo', name: 'Solo Sanctum', gives: 'High drop rate', gear: true, lv: 50, free: 5, personal: true, prefix: 'Lone',
-      ranks: [[1, .5], [10, .22], [2, .22], [3, .06]], reward: f => ({ gold: 600 + 150 * f, gear: 2, items: { chest1: 1 } }) },
+      ranks: [[1, .5], [10, .22], [2, .28]], reward: f => ({ gold: 600 + 150 * f, gear: 2, items: { chest1: 1 } }) },
     { id: 'deep', name: 'Moonless Deep', gives: 'Necklace & Amulet', gear: true, lv: 100, free: 3, prefix: 'Abyssal', slots: ['necklace', 'amulet'],
-      ranks: [[1, .72], [10, .12], [2, .12], [3, .04]], reward: f => ({ gold: 500 + 120 * f, gear: 4 }) },
+      ranks: [[1, .72], [10, .12], [2, .16]], reward: f => ({ gold: 500 + 120 * f, gear: 4 }) },
     { id: 'maze', name: 'Starwoven Labyrinth', gives: 'Set stones', gear: true, lv: 200, free: 5, prefix: 'Starlost', each: true,
       reward: f => ({ gold: 400 + 100 * f, items: { [f < 8 ? 'setAurora' : f < 13 ? 'setStar' : f < 17 ? 'setMoon' : 'setSun']: 1 + Math.floor(f / 10) } }) },
     { id: 'rune', name: 'Runebound Vault', gives: 'Titan runes', gear: true, lv: 300, free: 5, prefix: 'Runebound', each: true,
@@ -44,7 +44,7 @@ const Realms = {
       reward: f => ({ gold: 400 + 100 * f, shard: 2 + Math.floor(f / 4), items: { petTreat: 2 + Math.floor(f / 5), badgeOre: 1 } }) },
     { id: 'totem', name: 'Wildtotem Ruins', gives: 'Companion gear', gear: true, lv: 250, free: 5, prefix: 'Totem', each: true,
       reward: f => ({ gold: 400 + 100 * f, items: { compDust: 2 + Math.floor(f / 4), compGearStone: 1 } }) },
-    { id: 'element', name: 'Elemental Shoals', gives: 'Element sigils', gear: true, lv: 400, free: 5, prefix: 'Tidal', each: true,
+    { id: 'element', name: 'Elemental Shoals', gives: 'Element sigils', gear: true, lv: 625, free: 5, prefix: 'Tidal', each: true,
       reward: f => { const g = Math.min(8, 1 + Math.floor(f / 5)); return { gold: 400 + 100 * f, items: { ['gemW' + g]: 1, ['gemG' + g]: 1 } }; } },
     { id: 'mirage', name: 'Mirage Gallery', gives: 'Relic dust', gear: true, lv: 500, free: 5, prefix: 'Mirage', each: true,
       reward: f => ({ gold: 400 + 100 * f, items: { relicDust: 3 + Math.floor(f / 4) } }) },
@@ -65,10 +65,10 @@ const Realms = {
     ['guardian-t30', 'Aurora Phoenix'], ['guardian-t31', 'Celestial Dragon']],
   get(id) { return Realms.list.find(r => r.id === id); },
   index(id) { return Realms.list.findIndex(r => r.id === id); },
-  gearTiers: 31, gearStep: [0, 10, 25, 35],
+  gearTiers: 31, gearStep: [0, 10, 20, 30],
   floorsOf(id) { return Realms.get(id)?.gear ? Realms.gearTiers : Realms.floors; },
   heroLv(s) { return globalThis.WonderProgress ? WonderProgress.level(s.xp || 0) : 1; },
-  tierLv(f) { return globalThis.WonderGear?.requiredLevel ? WonderGear.requiredLevel(f) : (f - 1) * 50; },
+  tierLv(f) { return (f - 1) * 50; },
   gearLv(f, b) { return Math.max(1, Realms.tierLv(f) + Realms.gearStep[b]); },
   // a gear hall is open from its level (tests switch the level road off with WOW_NO_GATE)
   hallOpen(s, id) { const R = Realms.get(id); return !!R && (!R.lv || globalThis.window?.WOW_NO_GATE === true || Realms.heroLv(s) >= R.lv); },
@@ -211,7 +211,7 @@ function rlLines(r) {
 function rlGains(r) { bagArtVars(); return rlLines(r).map(x => `<span class="bag-gain" style="--rarity:${x.hue}">${x.icon}<b>+${fmt(x.n)}</b><small>${x.name}</small></span>`).join(''); }
 function rlPick(id) {
   realmPick = id; realmMerge = 1;
-  realmFloor = Realms.get(id)?.gear ? Math.max(1, Math.min(Realms.gearTiers, WonderGear.unlockedTier ? WonderGear.unlockedTier(S) : 1)) : Math.min(Realms.floors, (Realms.state(S).best[id] || 0) + 1);
+  realmFloor = Realms.get(id)?.gear ? Math.max(1, Math.min(Realms.gearTiers, WonderGear.bossTier ? WonderGear.bossTier(S) : 1)) : Math.min(Realms.floors, (Realms.state(S).best[id] || 0) + 1);
   const order = Realms.order(S, id, realmFloor, -1); realmBoss = order.length ? order[0] : 0;
 }
 function rlStrip(on) {
@@ -220,7 +220,7 @@ function rlStrip(on) {
   const fr = typeof Titans === 'undefined' ? '' : `<button class="rl-sc ${frOpen ? '' : 'lock'}" style="--art:url('${artPath('titan-boss-f1')}')" onclick="${frOpen ? `titanOpen('realm','${on === 'guardian' ? 'dungeons' : 'realms'}')` : `toast('Forgotten Realm opens at Lv. ${frLv}')`}">${denPlain}<i class="rl-red">Titan Runes</i><b>Forgotten Realm</b>${frOpen ? (Titans.realmLeft(S) > 0 ? `<em>${Titans.realmLeft(S)}</em>` : '') : `<em class="lk">🔒Lv.${frLv}</em>`}</button>`;
   const halls = Realms.halls().map(r => { const o = Realms.hallOpen(S, r.id), l = o ? Realms.left(S, r.id) : 0;
     return `<button class="rl-sc ${r.id === on ? 'on' : ''} ${o ? '' : 'lock'}" style="--art:url('${rlArt(r.id)}')" onclick="${o ? `rlPick('${r.id}');${on === 'guardian' ? "realmFrom='dungeons';go('realms')" : `showRealm('${r.id}')`}` : `toast('${r.name} opens at Lv. ${r.lv}')`}">${denPlain}<i class="rl-red">${r.gives}</i><b>${r.name}</b>${o ? (l > 0 ? `<em>${l}</em>` : '') : `<em class="lk">🔒Lv.${r.lv}</em>`}</button>` + (r.lv <= frLv && !(Realms.halls().find(h => h.lv > r.lv)?.lv <= frLv) ? fr : ''); }).join('');
-  return `<button class="rl-sc gh ${on === 'guardian' ? 'on' : ''}" style="--art:url('${artPath('emberpeak')}')" onclick="go('dungeons')">${denPlain}<i class="rl-red">Equipment</i><b>Guardian Hunt</b></button>` + halls + Realms.list.filter(r => !r.gear).map(r => { const l = Realms.left(S, r.id);
+  return `<button class="rl-sc gh ${on === 'guardian' ? 'on' : ''}" style="--art:url('${artPath('scene-dungeons')}')" onclick="go('dungeons')">${denPlain}<i class="rl-red">Equipment</i><b>Guardian Hunt</b></button>` + halls + Realms.list.filter(r => !r.gear).map(r => { const l = Realms.left(S, r.id);
     return `<button class="rl-sc ${r.id === on ? 'on' : ''}" style="--art:url('${rlArt(r.id)}')" onclick="rlPick('${r.id}');${on === 'guardian' ? "realmFrom='dungeons';go('realms')" : `showRealm('${r.id}')`}">${denPlain}<i class="rl-red">${r.gives}</i><b>${r.name}</b>${l > 0 ? `<em>${l}</em>` : ''}</button>`; }).join('')
 ;
 }
@@ -256,7 +256,7 @@ function showRealm(id) {
     <div class="rl-floors">${floors}</div>
     <div class="rl-cards">${cards}</div>
     <div class="rl-line"><span>${R.personal ? '⚔&#xFE0E; Personal boss · one fight a run' : `${uiIcon('party')} Adventurers here: <b>${Realms.crowd(id, now)}</b> <small>AI</small>`}</span>
-     <span>◆ Entries: <b class="${left ? '' : 'none'}">${left}</b>/${tot}<button class="rl-plus" onclick="realmNotice('${id}')" aria-label="More entries">${denPlain}+</button>${R.paid && (v.bought[id] || 0) < Realms.paidMax ? `<small class="rl-price"><img src="${artPath('ui-pearl')}" alt="">${fmt(Realms.price(S, id))}</small>` : ''}</span>
+     <span>◆ Entries: <i class="rl-cnt"><b class="${left ? '' : 'none'}">${left}</b>/${tot}</i><button class="rl-plus" onclick="realmNotice('${id}')" aria-label="More entries">${denPlain}+</button>${R.paid && (v.bought[id] || 0) < Realms.paidMax ? `<small class="rl-price"><img src="${artPath('ui-pearl')}" alt="">${fmt(Realms.price(S, id))}</small>` : ''}</span>
      <span class="rl-merge">Merge<button onclick="realmMergeStep(-1)" ${realmMerge > 1 ? '' : 'disabled'}>${denPlain}−</button><b>${realmMerge}</b><button onclick="realmMergeStep(1)" ${realmMerge < left ? '' : 'disabled'}>${denPlain}+</button></span></div>
     <div class="rl-act"><span></span>${goBtn}<button class="rl-sweep" ${best ? '' : 'disabled'} onclick="realmSweep('${id}')">${denPlain}<i>${uiIcon('attack')}</i><span>Sweep${best ? ' ' + rlF(id, best) : ''}</span></button><button class="rl-help" onclick="realmRules()" aria-label="Rules">${denPlain}?</button></div>
    </div>
@@ -309,7 +309,7 @@ function realmRules() {
    <li>Merge spends several entries on one run for that many times the loot. Sweep repeats your best cleared floor without a fight.</li>
    <li>${Realms.free} free entries per realm a day (00:00 UTC), up to ${Realms.buyMax} more for ${Realms.buyPrice} prisms each.</li><li>The last realm, ${Realms.list.find(r => r.paid).name}, has no free entries: entries cost ${fmt(Realms.list.find(r => r.paid).paid)} Moon Pearls, then each entry doubles, up to ${Realms.paidMax} a day (reset at 00:00 UTC).</li></ul>`);
 }
-function realmSweep(id) { const out = Realms.sweep(S, id, realmMerge); if (!out) return; if (typeof trailTick === 'function') trailTick('realm'); save(); wallet(); realmMerge = 1; showRealm(id); resultShow({ title: 'Swept!', kicker: Realms.get(id).name + ' · ' + rlF(id, out.floor) + (out.merge > 1 ? ' · Merge ×' + out.merge : ''), win: true, body: `<div class="bag-gains">${rlGains(out.reward)}</div>`, buttons: [['Lovely', 'gold', '']] }); }
+function realmSweep(id) { const out = Realms.sweep(S, id, realmMerge); if (!out) return; if (typeof trailTick === 'function') trailTick('realm'); save(); wallet(); realmMerge = 1; showRealm(id); resultShow({ title: 'Swept!', kicker: Realms.get(id).name + ' · ' + rlF(id, out.floor) + (out.merge > 1 ? ' · Merge ×' + out.merge : ''), win: true, body: `<div class="bag-gains">${rlGains(out.reward)}</div>`, buttons: [['Collect', 'gold', '']] }); }
 function realmGo(id) {
   const f = realmFloor, power = stats().power;
   if (Realms.left(S, id) < 1) return realmNotice(id);
@@ -368,7 +368,7 @@ function realmRunEnd(gen) {
   const gear = !!Realms.get(id).gear; if (!gear && out.cleared && realmFloor === f && f < Realms.floors) { realmFloor = f + 1; realmBoss = 0; }
   showRealm(id);
   resultShow({ title: out.cleared ? (gear ? 'Tier cleared!' : 'Floor cleared!') : gear ? 'Victory!' : 'Realm run done', kicker: `${Realms.get(id).name} · ${rlF(id, f)} · ${out.kills.length} ${out.kills.length === 1 ? 'boss' : 'bosses'} defeated${out.merge > 1 ? ' · Merge ×' + out.merge : ''}${!gear && out.cleared && f < Realms.floors ? ' · ' + (f + 1) + 'F opened' : ''}`,
-    stars: Math.min(3, out.kills.length >= 4 ? 3 : out.kills.length >= 2 ? 2 : 1), win: true, body: `<div class="bag-gains">${rlGains(out.reward)}</div>`, buttons: [['Lovely', 'gold', '']] });
+    stars: Math.min(3, out.kills.length >= 4 ? 3 : out.kills.length >= 2 ? 2 : 1), win: true, body: `<div class="bag-gains">${rlGains(out.reward)}</div>`, buttons: [['Collect', 'gold', '']] });
 }
 
 // Gameplay -> Material page: the realms as a compact grid that opens the realm room

@@ -15,7 +15,7 @@ const Garden = {
   // seeds: id, name, minutes, price (gold), harvest
   // feed crops (user: "carrot, potato ... wheat the simplest and fastest, for hens"): harvest goes to the barn as feed
   seeds: [
-    { id: 'wheat', name: 'Wheat', min: 1, price: 10, give: { feed: { wheat: 3 } }, gexp: 1, lv: 1, regrow: true },   // planted once, grows again by itself (user)
+    { id: 'wheat', name: 'Wheat', min: 1, price: 10, give: { feed: { wheat: 3 } }, gexp: 1, lv: 1 },   // every bed is chosen by hand again after a harvest (user 2026-12-10; regrow removed)
     { id: 'carrot', name: 'Carrot', min: 5, price: 30, give: { feed: { carrot: 3 } }, gexp: 2, lv: 1 },
     { id: 'potato', name: 'Potato', min: 15, price: 50, give: { feed: { potato: 3 } }, gexp: 3, lv: 2 },
     { id: 'corn', name: 'Corn', min: 90, price: 80, give: { feed: { corn: 3 } }, gexp: 5, lv: 3 },
@@ -182,6 +182,8 @@ const Garden = {
     if (!sd || bed < 0 || bed >= v.open || v.plots[bed] || !Garden.unlocked(s, i) || s.gold < sd.price) return false;
     s.gold -= sd.price; v.plots[bed] = { seed: id, at: now + sd.min * 60e3, set: now }; return true;
   },
+  // a crop that grows again by itself (wheat) stays until she digs it up to plant something else
+  dig(s, bed, now = Date.now()) { const v = Garden.state(s, now), p = v.plots[bed]; if (!p || !Garden.seed(p.seed)?.regrow) return false; v.plots[bed] = null; return true; },
   water(s, bed, now = Date.now()) {
     const v = Garden.state(s, now), p = v.plots[bed];
     if (!p || p.w || Garden.ripe(p, now) || v.today.water >= Garden.waterMax(s)) return 0;
@@ -195,7 +197,7 @@ const Garden = {
     // the garden pup out in the garden adds `perk('harvest')` on top
     const m = (typeof MustDo !== 'undefined' ? MustDo.timedMul('harvest', now) : 1) * (1 + Garden.perk(s, 'harvest'));
     if (m !== 1) { for (const k of ['gold', 'xp', 'stone', 'gem', 'essence']) if (out[k]) out[k] = Math.round(out[k] * m); for (const box of ['feed', 'crop']) if (out[box]) out[box] = Object.fromEntries(Object.entries(out[box]).map(([k, n]) => [k, Math.round(n * m)])); }
-    Garden.give(s, out); v.plots[bed] = sd.regrow ? { seed: sd.id, at: now + sd.min * 60e3, set: now } : null; v.harvests++; v.exp += sd.gexp; return { seed: sd, ...out };
+    Garden.give(s, out); v.plots[bed] = null; v.harvests++; v.exp += sd.gexp; return { seed: sd, ...out };
   },
   give(s, r) {
     s.gold += r.gold || 0;
@@ -288,7 +290,7 @@ const gdClock = ms => { const s = Math.ceil(ms / 1000), h = Math.floor(s / 3600)
 function gdStage(p, now = Date.now()) {
   if (Garden.ripe(p, now)) return gdArt(p.seed);
   const t = 1 - Garden.left(p, now) / Math.max(1, p.at - (p.set || p.at - 1));
-  return gdArt(t < .5 ? 'sprout' : 'young');
+  return gdArt((t < .5 ? 'sprout-' : 'young-') + p.seed);
 }
 function gdBed(i, v, now) {
   if (i >= v.open) return `<button class="gd-bed locked" onclick="gardenBuyBed(${i})">${denPlain}<img class="gd-soil" src="${gdArt('plot')}" alt=""><span class="gd-lock">🔒<b>${i === v.open ? fmt(Garden.bedPrice[i]) + ' gold' : 'Locked'}</b></span></button>`;
@@ -304,7 +306,7 @@ function showGarden() {
   const cookDue = !!v.shops.cook?.jobs.some(j => now >= j.at), workDue = Object.entries(v.shops).some(([id, q]) => id !== 'cook' && q.jobs.some(j => now >= j.at));
   $('#main').innerHTML = `<section class="gd-room ${gardenTab === 'farm' ? 'farm' : ''} ${worky ? 'work' : ''} ${gardenTab === 'pets' ? 'petsview' : ''}" style="--gdbg:url('${gdArt(gardenTab === 'farm' ? 'farm-bg' : worky ? 'work-bg' : 'bg')}');--gdfence:url('${gdArt('farm-fence')}')">
    <div class="gd-top"><button data-back aria-label="Back" onclick="go('home')">‹</button><div class="gd-title"><b>Sky Garden</b><small>Garden Lv. ${L.lv} · <i style="--p:${Math.round(L.exp / L.need * 100)}%"></i> ${L.exp}/${L.need}</small></div><span class="gd-gold">${uiIcon('gold')}${fmt(S.gold)}</span></div>
-   <div class="gd-tabs"><button class="${gardenTab === 'beds' ? 'on' : ''}" onclick="gardenTab='beds';showGarden()">${denPlain}🌱 Garden</button><button class="${gardenTab === 'farm' ? 'on' : ''}" onclick="gardenTab='farm';showGarden()">${denPlain}🐔 Farm${v.farm.some(f => now >= f.at) ? '<i></i>' : ''}</button><button class="${gardenTab === 'work' ? 'on' : ''}" onclick="gardenTab='work';showGarden()">${denPlain}🛠 Workshop${workDue ? '<i></i>' : ''}</button><button class="${gardenTab === 'orders' ? 'on' : ''}" onclick="gardenTab='orders';showGarden()">${denPlain}📜 Orders${Garden.board(S, now).some(o => Garden.canDeliver(S, o, now)) ? '<i></i>' : ''}</button><button class="${gardenTab === 'cook' ? 'on' : ''}" onclick="gardenTab='cook';showGarden()">${denPlain}🍲 Cooking${cookDue ? '<i></i>' : ''}</button><button class="${gardenTab === 'pets' ? 'on' : ''}" onclick="gardenTab='pets';showGarden()">${denPlain}🐾 Pets</button></div>
+   <div class="gd-tabs"><button class="${gardenTab === 'beds' ? 'on' : ''}" onclick="gardenTab='beds';showGarden()">${denPlain}<em class="gd-te">🌱</em><span class="gd-tl">Garden</span></button><button class="${gardenTab === 'farm' ? 'on' : ''}" onclick="gardenTab='farm';showGarden()">${denPlain}<em class="gd-te">🐔</em><span class="gd-tl">Farm</span>${v.farm.some(f => now >= f.at) ? '<i></i>' : ''}</button><button class="${gardenTab === 'work' ? 'on' : ''}" onclick="gardenTab='work';showGarden()">${denPlain}<em class="gd-te">🛠</em><span class="gd-tl">Workshop</span>${workDue ? '<i></i>' : ''}</button><button class="${gardenTab === 'orders' ? 'on' : ''}" onclick="gardenTab='orders';showGarden()">${denPlain}<em class="gd-te">📜</em><span class="gd-tl">Orders</span>${Garden.board(S, now).some(o => Garden.canDeliver(S, o, now)) ? '<i></i>' : ''}</button><button class="${gardenTab === 'cook' ? 'on' : ''}" onclick="gardenTab='cook';showGarden()">${denPlain}<em class="gd-te">🍲</em><span class="gd-tl">Cooking</span>${cookDue ? '<i></i>' : ''}</button><button class="${gardenTab === 'pets' ? 'on' : ''}" onclick="gardenTab='pets';showGarden()">${denPlain}<em class="gd-te">🐾</em><span class="gd-tl">Pets</span></button></div>
    ${gdBuffStrip(now)}
    ${gardenTab === 'work' ? gdWork(v, now) : gardenTab === 'orders' ? gdOrders(v, now) : gardenTab === 'cook' ? gdCook(v, now) : gardenTab === 'pets' ? gdPets(v) : gardenTab === 'farm' ? gdFarm(v, now) : `<div class="gd-beds">${Array.from({ length: Garden.beds }, (_, i) => gdBed(i, v, now)).join('')}</div>${gdPetLayer(v, 'beds')}`}
    <div class="gd-bar">
@@ -325,9 +327,10 @@ function showGarden() {
     if (redo) showGarden();
   }, 1000);
 }
+const gdLast = {};   // the seed each bed grew last (this visit): "Plant again" at the top of the seed list
 function gardenSeeds(bed) {
   const L = Garden.level(S);
-  popup(`<div class="gd-pop"><h2>Choose a seed</h2><p>It grows while you are away. Harvest when it is ripe.</p><div class="gd-seeds">${Garden.seeds.map((sd, i) => { const ok = Garden.unlocked(S, i), cash = S.gold >= sd.price;
+  popup(`<div class="gd-pop"><h2>Choose a seed</h2><p>It grows while you are away. Harvest when it is ripe.</p>${(() => { const sd = gdLast[bed] && Garden.seed(gdLast[bed]), i = sd ? Garden.seeds.indexOf(sd) : -1; return sd && Garden.unlocked(S, i) && S.gold >= sd.price ? `<button class="gd-again-btn" onclick="gardenPlant(${bed},'${sd.id}')">${denPlain}<img src="${gdArt(sd.id)}" alt="">Plant ${sd.name} again · ${uiIcon('gold')}${fmt(sd.price)}</button>` : ''; })()}<div class="gd-seeds">${Garden.seeds.map((sd, i) => { const ok = Garden.unlocked(S, i), cash = S.gold >= sd.price;
     return `<button class="gd-seed ${ok ? '' : 'off'} ${sd.regrow ? 'regrow' : ''}" ${ok && cash ? `onclick="gardenPlant(${bed},'${sd.id}')"` : 'disabled'}>${denPlain}<img src="${gdArt(sd.id)}" alt=""><b>${sd.name}${sd.regrow ? ' <i class="gd-again">♻ plant once</i>' : ''}</b><small>${sd.min >= 60 ? sd.min / 60 + ' h' : sd.min + ' min'}${sd.regrow ? ', again and again' : ''} · ${gdGive(sd)}</small><em>${ok ? uiIcon('gold') + fmt(sd.price) : 'Garden Lv. ' + Garden.seedLv(i)}</em></button>`; }).join('')}</div><p class="gd-note">Garden Lv. ${L.lv}: harvests raise it and open new seeds.</p></div>`); $('#modal').classList.add('bw-pop');
 }
 function gdGive(sd) {
@@ -339,30 +342,30 @@ function gdGive(sd) {
   for (const id of Object.keys(sd.rare || {})) out.push('maybe ' + WonderGear.bagItemById[id].name);
   return out.join(', ');
 }
-function gardenPlant(bed, id) { if (!Garden.plant(S, bed, id)) { toast('Not enough gold'); return; } save(); wallet(); $('#modal').close(); showGarden(); toast(Garden.seed(id).name + ' planted'); }
+function gardenPlant(bed, id) { if (!Garden.plant(S, bed, id)) { toast('Not enough gold'); return; } save(); wallet(); $('#modal').close(); showGarden(); }
 function gardenTap(bed) {
   const v = Garden.state(S), p = v.plots[bed]; if (!p) return gardenSeeds(bed);
   if (Garden.ripe(p)) {
-    const r = Garden.harvest(S, bed); if (!r) return; if (typeof trailTick === 'function') trailTick('harvest'); save(); wallet(); showGarden();
-    resultShow({ title: 'Harvest!', kicker: r.seed.name, win: true, body: `<img class="gd-win" src="${gdArt(r.seed.id)}" alt=""><div class="bag-gains">${gdFeedTiles(r.feed)}${gdCropTiles(r.crop)}${typeof chGains === 'function' ? chGains(r) : ''}</div>`, buttons: [['Lovely', 'gold', '']] });
+    const r = Garden.harvest(S, bed); if (!r) return; gdLast[bed] = r.seed.id; if (typeof trailTick === 'function') trailTick('harvest'); save(); wallet(); showGarden();
     return;
   }
   const sd = Garden.seed(p.seed), canWater = !p.w && v.today.water < Garden.waterMax(S), cutPct = Math.round((Garden.waterCut + Garden.perk(S, 'water')) * 100);
   popup(`<div class="gd-pop"><div class="gd-head"><img src="${gdArt(sd.id)}" alt=""><div><h2>${sd.name}</h2><p>Ripe in <b>${gdClock(Garden.left(p))}</b></p><p>${gdGive(sd)}</p></div></div>
-   <button class="gd-big" ${canWater ? '' : 'disabled'} onclick="gardenWater(${bed})">${denPlain}<img src="${gdArt('can')}" alt="">${p.w ? 'Already watered' : canWater ? 'Water (−' + cutPct + '% time)' : 'No water left today'}</button></div>`); $('#modal').classList.add('bw-pop');
+   <button class="gd-big" ${canWater ? '' : 'disabled'} onclick="gardenWater(${bed})">${denPlain}<img src="${gdArt('can')}" alt="">${p.w ? 'Already watered' : canWater ? 'Water (−' + cutPct + '% time)' : 'No water left today'}</button>${sd.regrow ? `<p class="gd-note">♻ ${sd.name} grows again after every harvest. Dig it up to plant something else here.</p><button class="gd-dig" onclick="gardenDig(${bed})">${denPlain}Dig up · plant another seed</button>` : ''}</div>`); $('#modal').classList.add('bw-pop');
 }
-function gardenWater(bed) { const cut = Garden.water(S, bed); if (!cut) return; save(); $('#modal').close(); showGarden(); toast('Watered · ' + gdClock(cut) + ' sooner'); }
+function gardenDig(bed) { if (!Garden.dig(S, bed)) return; save(); $('#modal').close(); gardenSeeds(bed); }
+function gardenWater(bed) { const cut = Garden.water(S, bed); if (!cut) return; save(); $('#modal').close(); showGarden(); }
 function gardenBuyBed(i) {
-  const v = Garden.state(S); if (i !== v.open) { toast('Open the bed before it first'); return; }
+  const v = Garden.state(S); if (i !== v.open) return;
   popup(`<div class="gd-pop"><h2>New garden bed</h2><p>Open bed ${i + 1} for <b>${fmt(Garden.bedPrice[i])}</b> gold?</p><button class="gd-big" onclick="gardenBedBuy()">${denPlain}${uiIcon('gold')} ${fmt(Garden.bedPrice[i])}</button></div>`); $('#modal').classList.add('bw-pop');
 }
-function gardenBedBuy() { if (!Garden.buyBed(S)) { toast('Not enough gold'); return; } save(); wallet(); $('#modal').close(); showGarden(); toast('New bed open'); }
+function gardenBedBuy() { if (!Garden.buyBed(S)) { toast('Not enough gold'); return; } save(); wallet(); $('#modal').close(); showGarden(); }
 function gardenFriends() {
   const v = Garden.state(S), friends = (WonderGear.socialState(S).friends || []).map(id => WonderGear.socialById[id]).filter(Boolean);
   popup(`<div class="gd-pop"><h2>Friends' gardens</h2><p>Water a friend's garden: <b>+${Garden.friendGift.gold} gold</b> and Garden EXP. ${v.today.friends.length}/${Garden.friendDaily} today. (All friends are AI.)</p>
    ${friends.length ? friends.map(f => { const done = v.today.friends.includes(f.id); return `<div class="gd-friend">${portrait(f.face, 'gd-face')}<span><b>${esc(f.name)}</b> <small>AI</small><small>${1 + (f.id.length * 7) % 5} beds growing</small></span><button class="gd-mini" ${done || v.today.friends.length >= Garden.friendDaily ? 'disabled' : ''} onclick="gardenFriendWater('${f.id}')">${denPlain}${done ? 'Watered ✓' : 'Water'}</button></div>`; }).join('') : '<p>Add friends in the Social room first.</p>'}</div>`); $('#modal').classList.add('bw-pop');
 }
-function gardenFriendWater(id) { if (!Garden.friendWater(S, id)) return; save(); wallet(); showGarden(); gardenFriends(); toast('+' + Garden.friendGift.gold + ' gold'); }
+function gardenFriendWater(id) { if (!Garden.friendWater(S, id)) return; save(); wallet(); showGarden(); gardenFriends(); }
 function gardenChest(i) {
   const v = Garden.state(S), c = Garden.chests[i];
   if (v.harvests >= c.at) { if (!Garden.chestClaim(S, i)) return; save(); showGarden(); resultShow({ title: 'Garden chest!', kicker: c.at + ' harvests', win: true, body: `<div class="bag-gains">${cloudItems({ [c.id]: 1 })}</div>`, buttons: [['Confirm', 'gold', '']] }); return; }
@@ -388,26 +391,26 @@ function gdFarm(v, now) {
     }).join('');
     return `<div class="gd-pen ${open ? '' : 'shut'}" style="top:${GD_PENS[ai][0]}%;height:${GD_PENS[ai][1]}%"><div class="gd-pen-head"><b>${a.k === 'sheep' ? 'Sheep' : a.name + 's'}</b><small>${have.length}/${Garden.perKind} · eats ${a.eat} · ${a.good} every ${a.min >= 60 ? a.min / 60 + ' h' : a.min + ' min'}</small></div><div class="gd-pen-row">${slots}</div>${open ? '' : `<p class="gd-shut">🔒 Opens after 6 ${Garden.animals[ai - 1].k === 'sheep' ? 'sheep' : Garden.animals[ai - 1].name.toLowerCase() + 's'}</p>`}</div>`;
   }).join('');
-  const barn = `<div class="gd-barn">${Garden.feeds.map(x => `<button class="gd-feedchip" onclick="gardenTab='beds';showGarden()" title="Grow ${x.name} in the Garden">${denPlain}<img src="${gdArt('i-' + x.id)}" alt="">${v.feed[x.id] || 0}</button>`).join('')}</div>`;
+  const barn = `<div class="gd-barn">${Garden.feeds.map(x => `<button class="gd-feedchip" onclick="gardenTab='beds';showGarden()" title="Grow ${x.name} in the Garden">${denPlain}<img src="${gdArt('i-' + x.id)}" alt="">${v.feed[x.id] || 0}</button>`).join('')}<p class="gd-feedhint">Feed: plant Wheat, Carrots, Potatoes or Corn in the Garden, the harvest goes to the barn above. A hungry animal shows <b>Feed</b>, tap it. <b>Collect all</b> feeds them by itself.</p></div>`;
   return `${barn}<div class="gd-farmwrap"><div class="gd-farmscroll"><div class="gd-farmmap" style="--gdfarm:url('${gdArt('farm-bg')}')">${pens}${gdPetLayer(v, 'farm')}</div></div>${ready ? `<button class="gd-collect" onclick="gardenCollectAll()">${denPlain}Collect all · ${ready}</button>` : ''}</div>`;
 }
 function gardenBuyAnimal() {
   const a = Garden.nextAnimal(S); if (!a) return;
   popup(`<div class="gd-pop"><div class="gd-head"><img src="${gdArt(a.k)}" alt=""><div><h2>${a.name} ${a.i + 1}</h2><p>Brings <b>${a.good}</b> every ${a.min >= 60 ? a.min / 60 + ' h' : a.min + ' min'}: ${fmt(a.give.gold)} gold, ${xpFmt(a.give.xp)} XP${a.give.stone ? ', ' + a.give.stone + ' crystals' : ''}${a.give.essence ? ', ' + a.give.essence + ' essence' : ''}.</p></div></div><button class="gd-big" ${S.gold < a.cost ? 'disabled' : ''} onclick="gardenAnimalBuy()">${denPlain}${uiIcon('gold')} ${fmt(a.cost)}</button></div>`); $('#modal').classList.add('bw-pop');
 }
-function gardenAnimalBuy() { const a = Garden.buyAnimal(S); if (!a) { toast('Not enough gold'); return; } save(); wallet(); $('#modal').close(); showGarden(); toast('Welcome, ' + a.name + ' ' + (a.i + 1) + '!'); }
+function gardenAnimalBuy() { const a = Garden.buyAnimal(S); if (!a) { toast('Not enough gold'); return; } save(); wallet(); $('#modal').close(); showGarden(); }
 function gardenCollect(idx) {
   const v = Garden.state(S), f = v.farm[idx], a = Garden.animal(f.k);
-  if (Date.now() < f.at) { toast(a.name + ': ' + a.good + ' in ' + gdClock(f.at - Date.now())); return; }
-  Garden.collect(S, idx); save(); wallet(); showGarden(); toast('+' + a.give.gold + ' gold · ' + a.good);
+  if (Date.now() < f.at) return;
+  Garden.collect(S, idx); save(); wallet(); showGarden();
 }
-function gardenCollectAll() { const r = Garden.collectAll(S); save(); wallet(); showGarden(); toast(r.n ? r.n + ' goods collected · +' + fmt(r.gold) + ' gold' : 'Animals fed'); }
+function gardenCollectAll() { const r = Garden.collectAll(S); save(); wallet(); showGarden(); }
 
 function gdFeedTiles(feed) { return Object.entries(feed || {}).map(([k, n]) => `<span class="bag-gain" style="--rarity:#e8b84a"><img class="bag-ico" src="${gdArt('i-' + k)}" alt=""><b>+${n}</b><small>${Garden.feeds.find(x => x.id === k).name}</small></span>`).join(''); }
 function gardenFeed(idx) {
   const v = Garden.state(S), f = v.farm[idx], a = Garden.animal(f.k);
   if (!Garden.feed(S, idx)) { toast('No ' + a.eat + ' in the barn: grow it in the Garden'); return; }
-  save(); showGarden(); toast(a.name + ' fed · ' + a.good + ' in ' + gdClock(a.min * 60e3));
+  save(); showGarden();
 }
 
 // Workshop and Order Board views
@@ -442,21 +445,18 @@ function gdOrders(v, now) {
   }).join('');
   return `${gdStoreStrip(v)}<div class="gd-workscroll"><p class="gd-ohead">Order Board · ${v.odone} delivered · every 5th order pays prisms</p><div class="gd-orders">${cards}</div></div>`;
 }
-function gardenShopBuy(id) { if (!Garden.buyShop(S, id)) { toast('Not enough gold'); return; } save(); wallet(); showGarden(); toast(Garden.shop(id).name + ' built!'); }
-function gardenMake(id, r) { if (!Garden.make(S, id, r)) { toast('Not enough goods'); return; } save(); showGarden(); toast(Garden.goods[Garden.shop(id).recipes[r].out].name + ' started'); }
+function gardenShopBuy(id) { if (!Garden.buyShop(S, id)) { toast('Not enough gold'); return; } save(); wallet(); showGarden(); }
+function gardenMake(id, r) { if (!Garden.make(S, id, r)) { toast('Not enough goods'); return; } save(); showGarden(); }
 function gardenShopCollect(id) {
-  const w = Garden.shop(id), c0 = Garden.cookLevel(S).lv, out = Garden.collectShop(S, id); if (!out.length) { toast('Still working…'); return; } save(); showGarden();
-  if (!w.cook) { toast('+' + out.map(k => Garden.goods[k].name).join(', ')); return; }
-  const c = Garden.cookLevel(S), exp = out.reduce((a, k) => a + Garden.dish(k).cexp, 0), tiles = {}; out.forEach(k => tiles[k] = (tiles[k] || 0) + 1);
-  resultShow({ title: 'Dish cooked!', kicker: 'Cookhouse', win: true, body: `<div class="bag-gains">${Object.entries(tiles).map(([k, n]) => gdGoodTile(k, n)).join('')}</div><p class="wr-note">+${exp} Cooking EXP${c.lv > c0 ? ` · Cooking Lv. ${c.lv}! (ATK +${Garden.cookPerLv.attack}, HP +${Garden.cookPerLv.health})` : ''} · Eat it for a buff or sell it in the barn</p>`, buttons: [['Lovely', 'gold', '']] });
+  const w = Garden.shop(id), c0 = Garden.cookLevel(S).lv, out = Garden.collectShop(S, id); if (!out.length) return; save(); showGarden();
 }
-function gardenDeliver(i) { const o = Garden.deliver(S, i); if (!o) return; save(); wallet(); showGarden(); resultShow({ title: 'Order delivered!', kicker: 'Order Board', win: true, body: `<div class="bag-gains">${chGains({ gold: o.gold, prisms: o.prisms })}</div><p class="wr-note">+${o.gexp} Garden EXP</p>`, buttons: [['Lovely', 'gold', '']] }); }
+function gardenDeliver(i) { const o = Garden.deliver(S, i); if (!o) return; save(); wallet(); showGarden(); }
 function gardenSkipOrder(i) { if (Garden.skipOrder(S, i)) { save(); showGarden(); } }
 function gardenBarn() {
   const ids = Object.keys(Garden.goods).filter(k => Garden.have(S, k) > 0);
   popup(`<div class="gd-pop"><h2>Barn</h2><p>Everything you have grown, collected and made. Sell what you do not need.</p>${ids.length ? ids.map(k => `<div class="gd-friend"><span class="gd-ci"><img src="${gdGood(k)}" alt="" style="width:40px;height:40px;object-fit:contain"></span><span><b>${Garden.goods[k].name}</b><small>×${Garden.have(S, k)} · ${Garden.goods[k].sell} gold each</small></span>${Garden.dish(k) ? `<button class="gd-mini gd-eat" onclick="gardenEat('${k}',1)">${denPlain}Eat</button>` : ''}<button class="gd-mini" onclick="gardenSell('${k}',1)">${denPlain}Sell 1</button><button class="gd-mini" onclick="gardenSell('${k}',${Garden.have(S, k)})">${denPlain}All</button></div>`).join('') : '<p>The barn is empty.</p>'}</div>`); $('#modal').classList.add('bw-pop');
 }
-function gardenSell(id, n) { const g = Garden.sell(S, id, n); if (!g) return; save(); wallet(); showGarden(); gardenBarn(); toast('+' + g + ' gold'); }
+function gardenSell(id, n) { const g = Garden.sell(S, id, n); if (!g) return; save(); wallet(); showGarden(); gardenBarn(); }
 
 // ---- Sky Garden, second pass UI (2026-12-05): Cooking tab, Pets tab, pets out in the garden, buff chips ----
 // active dish buffs with time left, shown under the tabs on every garden page
@@ -477,9 +477,9 @@ function gdCook(v, now) {
 }
 function gardenEat(id) {
   const d = Garden.eat(S, id); if (!d) { toast('No ' + Garden.goods[id].name + ' in the barn'); return; }
-  const inBarn = !!document.querySelector('#modal .gd-pop'); save(); wallet(); showGarden(); if (inBarn) gardenBarn(); toast('Yum! ' + d.buff.text + ' for ' + d.buff.h + ' h');
+  const inBarn = !!document.querySelector('#modal .gd-pop'); save(); wallet(); showGarden(); if (inBarn) gardenBarn();
 }
-function gardenSellDish(id) { const g = Garden.sell(S, id, 1); if (!g) return; save(); wallet(); showGarden(); toast('+' + g + ' gold'); }
+function gardenSellDish(id) { const g = Garden.sell(S, id, 1); if (!g) return; save(); wallet(); showGarden(); }
 // Pets tab: every garden pet, adopt (gold / prisms), out in the garden or resting
 function gdPets(v) {
   const L = Garden.level(S).lv;
@@ -505,10 +505,10 @@ const GD_PAT = { dog: 'wags happily', cat: 'purrs', bunny: 'wiggles its nose', d
 function gardenPetPat(id) {
   const img = document.querySelector('#modal .gd-petpop .gd-head img'); if (img) { img.classList.remove('gd-patted'); void img.offsetWidth; img.classList.add('gd-patted'); }
   const box = document.querySelector('#modal .gd-petpop'); if (box) { const h = document.createElement('i'); h.className = 'gd-heart'; h.textContent = '♥'; box.appendChild(h); setTimeout(() => h.remove(), 1200); }
-  toast(Garden.pet(id).name + ' ' + GD_PAT[id]);
+
 }
 function gardenAdopt(id) {
   const p = Garden.adopt(S, id); if (!p) { toast(Garden.adoptWhy(S, id) || 'Cannot adopt'); return; } save(); wallet(); if ($('#modal').open) $('#modal').close(); showGarden();
   resultShow({ title: 'Pet adopted!', kicker: p.kind, win: true, body: `<img class="gd-win" src="${gdArt('pet-' + id)}" alt=""><p class="wr-note"><b>${p.name}</b> moves into your garden. ${p.text}.${Garden.state(S).out.includes(id) ? '' : ' Send it out in the Pets tab to use its perk.'}</p>`, buttons: [['Welcome!', 'gold', '']] });
 }
-function gardenPetOut(id, out, card) { if (!Garden.setOut(S, id, out)) { toast('Only ' + Garden.outMax + ' pets can be out at once'); return; } save(); showGarden(); if (card) gardenPetCard(id); toast(Garden.pet(id).name + (out ? ' is out in the garden' : ' rests in the cottage')); }
+function gardenPetOut(id, out, card) { if (!Garden.setOut(S, id, out)) { toast('Only ' + Garden.outMax + ' pets can be out at once'); return; } save(); showGarden(); if (card) gardenPetCard(id); }

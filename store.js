@@ -22,6 +22,16 @@ const Store = {
   // [bag item, count, prisms, limit a day]
   prismPool: [['chest3', 1, 90, 1], ['petegg', 1, 60, 1], ['mythPlume', 1, 80, 1], ['wingQuill', 1, 70, 1], ['divineSpark', 1, 90, 1],
     ['rebirthStone', 1, 60, 1], ['relicChest', 1, 120, 1], ['enchantScroll', 2, 50, 2], ['gearbox', 1, 80, 1]],
+  // Material Market (2026-12-12, user: "materials are bought with bought currency; without top-ups you can play, only at the
+  // slowest pace, limiting yourself in everything"): every core material is always on sale for PRISMS (the currency bought
+  // with money), `matMax` a UTC day each; the n-th buy of the day costs price x matSteps[n]. [bag item, count, prisms]
+  mats: [['stonebag', 2, 15], ['ascendShard', 1, 30], ['awakenCore', 2, 20], ['evoOre', 2, 20], ['enchantScroll', 2, 30], ['divineSpark', 1, 60],
+    ['setAurora', 2, 20], ['setStar', 1, 60], ['petTreat', 10, 15], ['badgeOre', 3, 15], ['rebirthStone', 1, 40], ['spiritEmber', 3, 25],
+    ['mythPlume', 1, 60], ['wingPlume', 3, 20], ['wingQuill', 1, 50], ['relicDust', 5, 20], ['compStone', 2, 25], ['compDust', 5, 20],
+    ['compGearStone', 3, 30], ['compFire', 1, 40], ['matElf', 5, 15], ['matMount', 5, 15], ['matCloak', 5, 15], ['matBack', 5, 15],
+    ['matFootprint', 5, 15], ['matTail', 5, 15], ['sfEssence', 10, 20], ['hwEssence', 10, 20], ['agEssence', 10, 20], ['paEssence', 10, 20],
+    ['rxEssence', 10, 20], ['sdStone', 2, 40]],
+  matMax: 5, matSteps: [1, 1, 1.5, 2, 3],
   // the free gift of the day, in turn by UTC day number
   gifts: [{ gold: 300, items: { exp1: 2 } }, { gold: 300, items: { stonebag: 1 } }, { gold: 200, items: { petTreat: 5 } },
     { gold: 400, items: { chest1: 1 } }, { gold: 300, items: { shardbag: 1 } }, { gold: 200, items: { stam: 1 } }, { gold: 500, items: { exp1: 1 } }],
@@ -71,12 +81,28 @@ const Store = {
     globalThis.WonderGear?.bagAdd?.(s, w.id, w.n);
     return { ok: true, id: w.id, n: w.n, cur: w.cur, price: w.price };
   },
+  matList() { const B = globalThis.WonderGear?.bagItemById || {}; return this.mats.map((w, i) => ({ i, id: w[0], n: w[1], base: w[2] })).filter(w => B[w.id]); },
+  matWare(s, i, now = Date.now()) {
+    const w = this.matList().find(x => x.i === i); if (!w) return null;
+    const got = this.state(s, now).b['m' + i] || 0, left = Math.max(0, this.matMax - got);
+    return { ...w, got, left, price: left ? Math.ceil(w.base * this.matSteps[got] / 5) * 5 : 0 };
+  },
+  matWhy(s, i, now = Date.now()) {
+    const w = this.matWare(s, i, now);
+    if (!w) return 'Not on sale.'; if (w.left < 1) return 'Sold out for today.'; if ((s.scales || 0) < w.price) return 'Not enough prisms.'; return '';
+  },
+  matBuy(s, i, now = Date.now()) {
+    const why = this.matWhy(s, i, now); if (why) return { ok: false, why };
+    const w = this.matWare(s, i, now); s.scales -= w.price; this.state(s, now).b['m' + i] = w.got + 1;
+    globalThis.WonderGear?.bagAdd?.(s, w.id, w.n);
+    return { ok: true, id: w.id, n: w.n, price: w.price };
+  },
   refreshCost(s, now = Date.now()) { const v = this.state(s, now); return v.refresh >= this.refreshMax ? 0 : this.refreshBase * 2 ** v.refresh; },
   refresh(s, now = Date.now()) {
     const v = this.state(s, now), cost = this.refreshCost(s, now);
     if (!cost) return { ok: false, why: 'No refreshes left today.' };
     if ((s.gold || 0) < cost) return { ok: false, why: 'Not enough gold.' };
-    s.gold -= cost; v.refresh++; v.b = {};
+    s.gold -= cost; v.refresh++; for (const k of Object.keys(v.b)) if (k[0] !== 'm') delete v.b[k];
     return { ok: true, cost };
   },
   gift(now = Date.now()) { return this.gifts[this.dayNo(now) % this.gifts.length]; },
@@ -89,10 +115,10 @@ const Store = {
   due(s, now = Date.now()) { const v = s.store; return !(v && v.day === this.day(now) && v.gift); },
   valid(v) {
     if (v === undefined) return true;
-    const max = Math.max(...this.pool.concat(this.prismPool).map(w => w[3]));
+    const max = Math.max(this.matMax, ...this.pool.concat(this.prismPool).map(w => w[3]));
     return !!v && typeof v === 'object' && !Array.isArray(v) && /^\d{4}-\d{2}-\d{2}$/.test(v.day)
       && !!v.b && typeof v.b === 'object' && !Array.isArray(v.b)
-      && Object.entries(v.b).every(([k, n]) => new RegExp('^(g[0-' + (this.goldSlots - 1) + ']|p[0-' + (this.prismSlots - 1) + '])$').test(k) && Number.isInteger(n) && n >= 0 && n <= max)
+      && Object.entries(v.b).every(([k, n]) => new RegExp('^(g[0-' + (this.goldSlots - 1) + ']|p[0-' + (this.prismSlots - 1) + ']|m\\d{1,2})$').test(k) && Number.isInteger(n) && n >= 0 && n <= max)
       && Number.isInteger(v.refresh) && v.refresh >= 0 && v.refresh <= this.refreshMax && typeof v.gift === 'boolean';
   }
 };
@@ -160,6 +186,23 @@ function storeWareTile(w) {
     <span class="gs-price${can ? '' : ' low'}">${cur}${w.off ? `<s>${fmt(w.full)}</s>` : ''}<b>${fmt(w.price)}</b>${w.off ? `<i>-${Math.round(Store.off * 100)}%</i>` : ''}</span>
     ${w.left < 1 ? '<i class="gs-sold">Sold out</i>' : ''}</button>`;
 }
+function storeMatTile(w) {
+  const i = WonderGear.bagItemById[w.id], can = w.left > 0 && (S.scales || 0) >= w.price;
+  return `<button class="gs-ware${w.left < 1 ? ' out' : ''}" style="--rarity:${bagHue(i.rarity)}" onclick="storeMat(${w.i})" aria-label="${esc(i.name)}">${denPlain}
+    <span class="gs-wico">${bagIcon(w.id)}${w.n > 1 ? `<b>×${w.n}</b>` : ''}</span><strong>${esc(i.name)}</strong><small>Left ${w.left}/${Store.matMax}</small>
+    ${w.left ? `<span class="gs-price${can ? '' : ' low'}">${uiIcon('crystals')}<b>${fmt(w.price)}</b></span>` : '<i class="gs-sold">Sold out</i>'}</button>`;
+}
+function storeMat(i) {
+  const w = Store.matWare(S, i); if (!w) return;
+  const it = WonderGear.bagItemById[w.id], why = Store.matWhy(S, i);
+  popup(`<div class="den-item gs-card"><div class="den-item-head bag-head" style="--rarity:${bagHue(it.rarity)}">${bagIcon(w.id)}<div><b>${esc(it.name)}${w.n > 1 ? ' ×' + w.n : ''}</b><small>Type: <u>${esc(it.kind)}</u></small><small>You have: ${fmt(WonderGear.bagCount(S, w.id))}</small></div></div>
+    <h3>◆ Item Description</h3><p>${it.text}</p>
+    <p class="gs-cline">Left today: <b>${w.left}/${Store.matMax}</b>${w.left > 1 ? ` · next after this: ${uiIcon('crystals')}${fmt(Math.ceil(w.base * Store.matSteps[w.got + 1] / 5) * 5)}` : ''}</p>
+    ${why ? `<p class="den-why">${why}</p>` : ''}
+    <div class="den-actions"><button class="den-gold" ${why ? 'disabled' : ''} onclick="storeMatBuy(${i})">${denPlain}Buy · ${uiIcon('crystals')}${fmt(w.price || 0)}</button></div></div>`);
+  $('#modal')?.classList?.add('bw-pop', 'gs-pop');
+}
+function storeMatBuy(i) { const r = Store.matBuy(S, i); if (!r.ok) { toast(r.why); return; } save(); $('#modal')?.close?.(); if (screen === 'shop') showStore(); }
 function storeClock() { const ms = Math.max(0, Store.ends() - Date.now()), h = Math.floor(ms / 36e5), m = Math.floor(ms % 36e5 / 6e4); return h + 'h ' + String(m).padStart(2, '0') + 'm'; }
 function showStore() {
   bagArtVars?.();
@@ -172,6 +215,9 @@ function showStore() {
       <div class="gs-restock"><span>New stock in <b>${storeClock()}</b></span><button class="gs-refresh" ${cost ? '' : 'disabled'} onclick="storeRefresh()">${denPlain}${cost ? `Refresh ${uiIcon('gold')}${fmt(cost)}` : 'Refresh'}<small>${Store.refreshMax - v.refresh}/${Store.refreshMax} left</small></button></div>
       <h3 class="gs-head">Wares for gold</h3><div class="gs-grid">${wares.filter(w => w.cur === 'gold').map(storeWareTile).join('')}</div>
       <h3 class="gs-head">Prism corner</h3><div class="gs-grid two">${wares.filter(w => w.cur === 'prisms').map(storeWareTile).join('')}</div>`;
+  } else if (storeTab === 'mats') {
+    body = `<p class="gs-note">Every material, every day, for prisms. ${Store.matMax} of each a day; the 3rd buy and later cost more. New day at 00:00 UTC.</p>
+      <div class="gs-grid">${Store.matList().map(m => storeMatTile(Store.matWare(S, m.i))).join('')}</div>`;
   } else {
     body = `<p class="gs-note">Every shop in the Sky Garden. Tap one to go there; Back brings you here.</p><div class="gs-shops">${storeShops().map(x => {
       const dot = storeTry(x.dot), note = x.note ? storeTry(x.note, '') : '';
@@ -184,7 +230,7 @@ function showStore() {
     <div class="gs-top"><button class="gs-back" data-back aria-label="Back" onclick="go('home')">‹</button><h2>General Store</h2>
       <div class="gs-wallet"><span>${uiIcon('gold')}${STORE_SHORT(S.gold || 0)}</span><span>${uiIcon('crystals')}${STORE_SHORT(S.scales || 0)}</span></div></div>
     <div class="gs-banner" style="--sh-bg:url('${artPath('store-banner')}')"><div class="gs-hello"><b>Maple's Sky Market</b><small>Fresh wares every morning!</small></div></div>
-    <div class="gs-tabs">${[['market', 'Market', !v.gift], ['shops', 'All Shops', shopsDot]].map(([id, n, d]) => `<button class="${storeTab === id ? 'on' : ''}" onclick="storeGo('${id}')">${denPlain}${n}${d ? '<i class="gs-dot"></i>' : ''}</button>`).join('')}</div>
+    <div class="gs-tabs">${[['market', 'Market', !v.gift], ['mats', 'Materials', false], ['shops', 'All Shops', shopsDot]].map(([id, n, d]) => `<button class="${storeTab === id ? 'on' : ''}" onclick="storeGo('${id}')">${denPlain}${n}${d ? '<i class="gs-dot"></i>' : ''}</button>`).join('')}</div>
     <div class="gs-body">${body}</div>
   </section>`;
 }

@@ -24,8 +24,12 @@ const tiers=[
 ];
 const levelsPerTier=50;
 const maxTier=1+Math.floor(globalThis.WonderProgress.maxLevel/levelsPerTier);
+const tierFirst=1;
 const requiredLevel=tier=>(tier-1)*levelsPerTier;
 const unlockedTier=save=>1+Math.floor(globalThis.WonderProgress.level(save.xp||0)/levelsPerTier);
+// Bosses keep the 50-level bands (user photo 2026-12-10: the reference's T3 World Boss floors are Lv. 100 / 110 / 120 / 130).
+const bossLevel=tier=>(tier-1)*levelsPerTier;
+const bossTier=save=>Math.min(maxTier,1+Math.floor(globalThis.WonderProgress.level(save.xp||0)/levelsPerTier));
 const artTier=tier=>tier<=8?tier:1+(tier-1)%8;
 for(let tier=9;tier<=maxTier;tier++){
   const style=tiers[artTier(tier)-1];
@@ -47,7 +51,7 @@ const gearRanks=[
  {id:'purple',name:'Purple',stars:1,color:'#b784ff',bonus:.12},
  {id:'orange',name:'Orange',stars:2,color:'#ffa94a',bonus:.24},
  {id:'red2',name:'2-Star Red',stars:2,color:'#ff5d6c',bonus:.3,need:3,min:3,flex:true,places:6,mats:{stone:30}},
- {id:'red3',name:'3-Star Red',stars:3,color:'#ff5d6c',bonus:.36,need:3,mats:{stone:60}},
+ {id:'red3',name:'3-Star Red',stars:3,color:'#ff5d6c',bonus:.36,need:3,flex:true,places:6,mats:{stone:60}},
  {id:'gold4',name:'4-Star Dark Gold',stars:4,color:'#e0a02c',bonus:.48,need:2,mats:{essence:20,stone:100}},
  {id:'pink5',name:'5-Star Pink',stars:5,color:'#ff7ac8',bonus:.6,need:1,mats:{gem:10,stone:150}},
  {id:'relic5',name:'5-Star Relic',stars:5,color:'#ff4fa0',bonus:.72,need:3,mats:{gem:12,essence:20,stone:200}},
@@ -64,18 +68,23 @@ const legacyRanks=[0,1,2,4,5,6],gearCraftFrom=3,gearNoDevour=7;
 // Per guardian (user photo of one reference boss's loot, 2026-11-27): six pieces (one Orange, five Purple there), a
 // material pouch, small XP items and a gold coffer; `bossBag` is paid on every win. The red oval in that photo was a
 // SET STONE (set material), not a pet egg; sets are not built yet. Placeholders.
-const bossBag=[['stonebag',1],['exp1',3],['gold2',1],['setAurora',2],['awakenCore',2],['evoOre',2],['petTreat',3],['badgeOre',1],['ascendShard',1],['spiritEmber',1],['relicDust',2]];
-const bossDropCount=6,bossDropTable=[[1,.8],[10,.095],[2,.095],[3,.01]],bossTryoutTable=[[1,.7],[0,.1],[10,.095],[2,.095],[3,.01]],bossDropRanks=bossTryoutTable.map(x=>x[0]);
+// Economy pass (2026-12-12, user rule "free play is the slowest pace"): the sim showed crystals, star shards, essence, gems and the
+// per-win upgrade items piling up unspent. The Crystal Bundle left the bag, treats 2 -> 1, and Aurora stones, Evolution Ore,
+// Badge Ore, Ascension Shards and Spirit Embers became chances in `bossRare`; the bulk materials of every guardian are scaled by
+// `bossMatMul` (applied to `bossLootTables` once they are built). Placeholders.
+const bossBag=[['exp1',1],['gold1',1],['awakenCore',1],['petTreat',1],['relicDust',1]];
+const bossMatMul={stone:.2,shard:.25,gem:.5,essence:.15};
+const bossDropCount=6,bossDropTable=[[1,.8],[10,.095],[2,.105]],bossTryoutTable=[[1,.7],[0,.1],[10,.095],[2,.105]],bossDropRanks=bossTryoutTable.map(x=>x[0]);
 const bossTryout=id=>encounters.some(e=>e.id===id&&e.slot===0),bossDropsOf=id=>bossTryout(id)?bossTryoutTable:bossDropTable;
 function bossDropRank(roll,table=bossDropTable){let acc=0;for(const [rank,p]of table){acc+=p;if(roll<acc)return rank}return table[0][0]}
 // Maw food: Blue, Purple and 1-Star Orange. `gearOrder` = place on the ladder (1-Star Orange sits at 1.5).
 const gearFood=rank=>rank<2||!!gearRanks[rank]?.food,gearOrder=rank=>gearRanks[rank]?.order??rank;
 // Rare guardian drops, each rolled on its own after the three sure pieces. The chances are real and shown in the lobby.
-// Rare extras rolled on their own after the gear (the 2-Star Red chance is in `bossDropTable`).
-const bossRare=[{kind:'item',id:'gembox',chance:.1},{kind:'item',id:'mindChest',chance:.02},{kind:'item',id:'advSigil',chance:.35},{kind:'item',id:'gemR1',chance:.08},{kind:'item',id:'gemS1',chance:.08},{kind:'item',id:'gemW1',chance:.04},{kind:'item',id:'gemG1',chance:.04},{kind:'item',id:'titanKey',chance:.05},{kind:'item',id:'titanSeal',chance:.04},{kind:'item',id:'setStar',chance:.25},{kind:'item',id:'setMoon',chance:.06},{kind:'item',id:'setSun',chance:.02},{kind:'item',id:'enchantScroll',chance:.3},{kind:'item',id:'divineSpark',chance:.03},{kind:'item',id:'rebirthStone',chance:.06},{kind:'item',id:'ascendShard',chance:.25},{kind:'item',id:'petegg',chance:.05},{kind:'item',id:'chest3',chance:.02},{kind:'item',id:'mythPlume',chance:.04},{kind:'item',id:'relicChest',chance:.03},{kind:'item',id:'wsDuskmoth',chance:.012},{kind:'item',id:'wsPolar',chance:.006},{kind:'item',id:'sfKey',chance:.012},{kind:'item',id:'sfTome',chance:.006},{kind:'item',id:'hwVerdant',chance:.012},{kind:'item',id:'sdAmethyst',chance:.004},{kind:'item',id:'paStarglint',chance:.006},{kind:'item',id:'rxLotus',chance:.006},{kind:'item',id:'rxAzure',chance:.006},{kind:'item',id:'paRosebloom',chance:.006},{kind:'item',id:'sdDawn',chance:.004},{kind:'item',id:'hwLily',chance:.006},{kind:'item',id:'agGlacier',chance:.012},{kind:'item',id:'agRose',chance:.006}];
+// Rare extras rolled on their own after the gear. No 2-Star Red from guardians since 2026-12-11 (user: "dungeons need not give red gear, she crafts it").
+const bossRare=[{kind:'item',id:'gembox',chance:.1},{kind:'item',id:'mindChest',chance:.02},{kind:'item',id:'advSigil',chance:.35},{kind:'item',id:'gemR1',chance:.08},{kind:'item',id:'gemS1',chance:.08},{kind:'item',id:'gemW1',chance:.04},{kind:'item',id:'gemG1',chance:.04},{kind:'item',id:'titanKey',chance:.05},{kind:'item',id:'titanSeal',chance:.04},{kind:'item',id:'setStar',chance:.25},{kind:'item',id:'setMoon',chance:.06},{kind:'item',id:'setSun',chance:.02},{kind:'item',id:'enchantScroll',chance:.3},{kind:'item',id:'divineSpark',chance:.03},{kind:'item',id:'rebirthStone',chance:.06},{kind:'item',id:'ascendShard',chance:.45},{kind:'item',id:'setAurora',chance:.35},{kind:'item',id:'evoOre',chance:.5},{kind:'item',id:'badgeOre',chance:.45},{kind:'item',id:'spiritEmber',chance:.4},{kind:'item',id:'petegg',chance:.05},{kind:'item',id:'chest3',chance:.02},{kind:'item',id:'mythPlume',chance:.04},{kind:'item',id:'relicChest',chance:.03},{kind:'item',id:'wsDuskmoth',chance:.012},{kind:'item',id:'wsPolar',chance:.006},{kind:'item',id:'sfKey',chance:.012},{kind:'item',id:'sfTome',chance:.006},{kind:'item',id:'hwVerdant',chance:.012},{kind:'item',id:'sdAmethyst',chance:.004},{kind:'item',id:'paStarglint',chance:.006},{kind:'item',id:'rxLotus',chance:.006},{kind:'item',id:'rxAzure',chance:.006},{kind:'item',id:'paRosebloom',chance:.006},{kind:'item',id:'sdDawn',chance:.004},{kind:'item',id:'hwLily',chance:.006},{kind:'item',id:'agGlacier',chance:.012},{kind:'item',id:'agRose',chance:.006}];
 function gearRank(entry){return Number.isInteger(entry.rank)?entry.rank:legacyRanks[entry.stars]??0}
 function fresh(save){const eq={version:1,nextId:15,items:[],equipped:{},materials:{stone:60,shard:12,gem:4,essence:8,synthesis:0}};for(let i=0;i<slots.length;i++){const slot=slots[i],legacy={bow:'bow',crown:'crown',armor:'armor',boots:'boots',spiritluck:'ring',amulet:'charm'}[slot.id];const entry={uid:i+1,template:slot.id+'-t1',enhance:legacy?(save.upgrades?.[legacy]||0):0,stars:0,gems:0};eq.items.push(entry);eq.equipped[slot.id]=entry.uid}for(const [j,id]of ['bow-t3','boots-t3','spiritguard-t3','spiritluck-t1'].entries())eq.items.push({uid:11+j,template:id,enhance:0,stars:0,gems:0});return eq}
-function valid(eq){if(eq===undefined)return true;return !!eq&&eq.version===1&&Number.isSafeInteger(eq.nextId)&&eq.nextId>0&&eq.nextId<1e9&&Array.isArray(eq.items)&&eq.items.length<=80+slots.length&&new Set(eq.items.map(i=>i?.uid)).size===eq.items.length&&eq.items.every(i=>i&&(i.stored===undefined||typeof i.stored==='boolean')&&Number.isSafeInteger(i.uid)&&i.uid>0&&i.uid<eq.nextId&&typeof i.template==='string'&&Object.hasOwn(catalog,i.template)&&Number.isInteger(i.enhance)&&i.enhance>=0&&i.enhance<=20&&Number.isInteger(i.stars)&&i.stars>=0&&i.stars<=5&&Number.isInteger(i.gems)&&i.gems>=0&&i.gems<=3&&(i.sk===undefined||Array.isArray(i.sk)&&i.sk.length===gemRules.sockets&&i.sk.every((c,n)=>c===''||gemFits(c,catalog[i.template].slot,n)))&&(i.rank===undefined||Number.isInteger(i.rank)&&i.rank>=0&&i.rank<gearRanks.length&&gearRanks[i.rank].stars===i.stars))&&!!eq.equipped&&Object.keys(eq.equipped).length===10&&slots.every(slot=>eq.equipped[slot.id]===null||eq.items.some(i=>!i.stored&&i.uid===eq.equipped[slot.id]&&catalog[i.template].slot===slot.id))&&!!eq.materials&&materialDefs.every(m=>(m.id==='synthesis'&&eq.materials.synthesis===undefined)||Number.isSafeInteger(eq.materials[m.id])&&eq.materials[m.id]>=0&&eq.materials[m.id]<=1e9)}
+function valid(eq){if(eq===undefined)return true;return !!eq&&eq.version===1&&Number.isSafeInteger(eq.nextId)&&eq.nextId>0&&eq.nextId<1e9&&Array.isArray(eq.items)&&eq.items.length<=80+slots.length&&new Set(eq.items.map(i=>i?.uid)).size===eq.items.length&&eq.items.every(i=>i&&(i.stored===undefined||typeof i.stored==='boolean')&&Number.isSafeInteger(i.uid)&&i.uid>0&&i.uid<eq.nextId&&typeof i.template==='string'&&Object.hasOwn(catalog,i.template)&&Number.isInteger(i.enhance)&&i.enhance>=0&&i.enhance<=enhanceCap(i)&&Number.isInteger(i.stars)&&i.stars>=0&&i.stars<=5&&Number.isInteger(i.gems)&&i.gems>=0&&i.gems<=3&&(i.sk===undefined||Array.isArray(i.sk)&&i.sk.length===gemRules.sockets&&i.sk.every((c,n)=>c===''||gemFits(c,catalog[i.template].slot,n)))&&(i.rank===undefined||Number.isInteger(i.rank)&&i.rank>=0&&i.rank<gearRanks.length&&gearRanks[i.rank].stars===i.stars))&&!!eq.equipped&&Object.keys(eq.equipped).length===10&&slots.every(slot=>eq.equipped[slot.id]===null||eq.items.some(i=>!i.stored&&i.uid===eq.equipped[slot.id]&&catalog[i.template].slot===slot.id))&&!!eq.materials&&materialDefs.every(m=>(m.id==='synthesis'&&eq.materials.synthesis===undefined)||Number.isSafeInteger(eq.materials[m.id])&&eq.materials[m.id]>=0&&eq.materials[m.id]<=1e9)}
 function equipBasicSlot(eq,slot){
  const template=slot.id+'-t1';
  const current=eq.items.find(i=>i.uid===eq.equipped[slot.id]);
@@ -475,7 +484,7 @@ const fashionTraits=Object.freeze({hair:30,clothing:5,weapon:6,wings:12});
 const gearBonusKinds={
  gem:{name:'Total Gem Bonus',unit:'gem levels',step:20,rows:12,per:{attack:25,health:500,penetration:10,defense:10}},
  star:{name:'Gear Star Bonus',unit:'stars',step:5,rows:10,per:{attack:40,health:800,elementalAttack:15,elementalDefense:15}},
- enhance:{name:'Enhancement Bonus',unit:'enhance levels',step:20,rows:10,per:{attack:30,health:600,penetration:12,defense:12}}};
+ enhance:{name:'Enhancement Bonus',unit:'enhance levels',step:20,rows:40,per:{attack:30,health:600,penetration:12,defense:12}}};
 function gearBonusTotals(save){const eq=state(save),out={gem:0,star:0,enhance:0};for(const uid of Object.values(eq.equipped||{})){const e=eq.items.find(x=>x.uid===uid);if(!e)continue;out.gem+=(e.gems||0)+(e.sk||[]).reduce((a,c)=>a+(gemParse(c)?.lv||0),0);out.star+=gearRanks[gearRank(e)]?.stars||0;out.enhance+=e.enhance||0}return out}
 function gearBonusRowStats(kind,n){const k=gearBonusKinds[kind],o={};if(n>0)for(const [key,v] of Object.entries(k.per))o[key]=v*n;return o}
 function gearBonusRow(save,kind){const k=gearBonusKinds[kind];return Math.min(k.rows,Math.floor(gearBonusTotals(save)[kind]/k.step))}
@@ -508,6 +517,7 @@ function stats(save){const b=bonuses(save);
  if(typeof AuraRoom!=='undefined')for(const [key,n] of Object.entries(AuraRoom.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof RadRoom!=='undefined')for(const [key,n] of Object.entries(RadRoom.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof StarForm!=='undefined')for(const [key,n] of Object.entries(StarForm.bonus(save)))b[key]=(b[key]||0)+n;
+ if(typeof Lumenvine!=='undefined')for(const [key,n] of Object.entries(Lumenvine.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof Starmask!=='undefined')for(const [key,n] of Object.entries(Starmask.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof ASCENT!=='undefined')for(const [key,n] of Object.entries(ASCENT.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof DragonRoom!=='undefined')for(const [key,n] of Object.entries(DragonRoom.bonus(save)))b[key]=(b[key]||0)+n;
@@ -526,31 +536,65 @@ function stats(save){const b=bonuses(save);
  const lv=globalThis.WonderProgress.level(save.xp),d=petTeamAttack(save),w=[40,120,180,240][Number(save.wings[1])];const attack=Math.round((85+lv*7+d+(b.attack||0))*(1+(b.attackPercent||0)/100))+(cards.attack||0)+bowBonus,defense=Math.round((52+lv*4+w+(b.defense||0))*(1+(b.defensePercent||0)/100))+(cards.defense||0),health=Math.round((900+lv*75+(b.health||0))*(1+(b.healthPercent||0)/100))+(cards.health||0),crit=round(Math.min(75,8+(b.crit||0))),speed=100+(b.speed||0),penetration=round((b.penetration||0)*(1+(b.penetrationPercent||0)/100)),damageBonus=round(b.damageBonus||0),damageReduction=round(Math.min(50,b.damageReduction||0)),block=round(Math.min(40,b.block||0)),expBonus=round(b.expBonus||0);const accuracy=round(100+(b.accuracy||0)),dodge=round(Math.min(30,b.dodge||0)),critDamage=round(165+(b.critDamage||0)),critResistance=round(Math.min(30,b.critResistance||0)),shieldHealth=Math.round(((b.shieldHealth||0)+health*(b.shieldConv||0)/100)*(1+(b.shieldHealthPercent||0)/100))+(cards.shieldHealth||0),elementalAttack=Math.round((b.elementalAttack||0)*(1+(b.elementalAttackPercent||0)/100))+(cards.elementalAttack||0),elementalDefense=Math.round((b.elementalDefense||0)*(1+(b.elementalDefensePercent||0)/100))+(cards.elementalDefense||0),armor=round(100-10000/(100+defense*.35)),attackInterval=round(100/speed),healing=Math.round(health*.25);
 const advanced={accuracy,dodge,critDamage,critResistance,shieldHealth,elementalAttack,elementalDefense,armor,attackInterval,healing};
 return {attack,defense,health,crit,speed,penetration,damageBonus,damageReduction,block,expBonus,...advanced,level:lv,power:Math.floor(attack*5+defense*4+health/3+crit*10+speed+penetration*3+damageBonus*20+damageReduction*25+block*15+attributePower({...advanced,accuracy:accuracy-100,critDamage:critDamage-165}))}}
-function cost(entry,action){const t=catalog[entry.template];if(action==='enhance')return entry.enhance>=20?null:{gold:150+entry.enhance*100,stone:2+Math.floor(entry.enhance/4)};if(action==='gem')return entry.gems>=3?null:{gold:150*(entry.gems+1),gem:1};if(action==='craft')return t.tier>=maxTier?null:{gold:500*(t.grade+1),essence:3*(t.grade+1),stone:5*(t.grade+1),synthesis:t.tier};return null}
+// Enhance cap rises with the piece's tier (economy pass 2026-12-12: gold piled up because every piece stopped at +20):
+// T1 +20, every tier +`enhancePerTier` 10 (T31 +320). Cost per level: gold 150 + 100 x level, crystals 3 + level / 2 (was 2 + level / 4),
+// so enhancing is the endless gold and crystal sink. Placeholders.
+const enhancePerTier=10,enhanceTop=20+enhancePerTier*30;
+function enhanceCap(entry){const t=catalog[entry?.template];return t?20+enhancePerTier*(t.tier-1):20}
+// Enhancement follows the SLOT on equip (2026-12-12, like companion gear): the new piece takes the worn piece's level (up to its
+// own cap) and the old piece the rest, so changing gear never throws enhancing away. Returns [new level, old level].
+function enhanceSwap(oldE,newE){if(!oldE||!newE||oldE===newE)return null;const a=oldE.enhance||0,b=newE.enhance||0,n=Math.max(b,Math.min(a,enhanceCap(newE))),o=Math.min(enhanceCap(oldE),a+b-n);return [n,Math.max(0,o)]}
+function enhanceMove(oldE,newE){const r=enhanceSwap(oldE,newE);if(r){newE.enhance=r[0];oldE.enhance=r[1]}}
+function cost(entry,action){const t=catalog[entry.template];if(action==='enhance')return entry.enhance>=enhanceCap(entry)?null:{gold:150+entry.enhance*100,stone:3+Math.floor(entry.enhance/2)};if(action==='gem')return entry.gems>=3?null:{gold:150*(entry.gems+1),gem:1};if(action==='craft')return t.tier>=maxTier?null:{gold:500*(t.grade+1),essence:3*(t.grade+1),stone:5*(t.grade+1),synthesis:t.tier};return null}
 function equipped(eq,uid){return Object.values(eq.equipped).includes(uid)}
 // Crafting keeps three families apart: a piece is only made from spare pieces of its own family and tier.
 const gearGroups=['Equipment','Necklace & Amulet','Rings'];
 function gearGroup(template){const slot=catalog[template]?.slot||'';return ['necklace','amulet'].includes(slot)?gearGroups[1]:slot.startsWith('spirit')?gearGroups[2]:gearGroups[0]}
 // 2-Star Red (user 2026-11-27): T1-4 three Orange pieces = 100%, T5-12 four, T13-20 five, T21+ six; always works from
 // three pieces, at count / places. `places` = shown places, the rest locked.
+// 2-Star Red (from Orange) and 3-Star Red (from 2-Star Red) need more pieces on higher tiers (reference photos: T15 2-Star Red 5,
+// T18 3-Star Red "At least 5 pieces"). 2-Star Red keeps `min` 3 with a lower chance; 3-Star Red needs the full count.
 const craftWide=tier=>tier>=21?6:tier>=13?5:tier>=5?4:3;
-function craftRecipe(rank,tier=1){const r=gearRanks[rank];if(!r?.need)return null;const need=r.flex?craftWide(tier):r.need;return {need,min:r.min||need,flex:!!r.flex&&need>(r.min||need),places:Math.max(need,r.places||need),mats:r.mats||{}}}
+// Input routes (2026-12-10, reference photos of T16 5-Star Relic / T18 Dark Gold / T19 Pink): a quality can be made from more than
+// one lower quality (tabs "Red 3-Star", "Dark Gold gear", "Pink Gear") or by Tier-up = one piece of the SAME quality from a lower
+// tier (worn ones too). Divine Rainbow: 5-Star Relic (dearer, skips Rainbow) | Rainbow. Rainbow keeps one route (1 Relic); + the route's pieces of the target tier + fewer materials; the piece keeps its uid and climbs. Route 0 is
+// the quality's own `need` / `mats` from the quality below. Placeholder materials.
+const craftRoutes={
+ gold4:[{from:'red3'},{up:true,from:'red3',mats:{essence:8,stone:40}}],
+ pink5:[{from:'gold4'},{up:true,from:'gold4',mats:{gem:4,stone:60}}],
+ relic5:[{from:'red3',need:3,mats:{gem:12,essence:20,stone:200}},{from:'gold4',need:1,mats:{gem:12,stone:200}},{from:'pink5',need:1,mats:{gem:2,stone:100}},{up:true,from:'red3',need:3,mats:{gem:5,essence:8,stone:80}}],
+ god:[{from:'relic5',need:1,mats:{gem:40,synthesis:8,stone:800}},{from:'rainbow'}]
+};
+const rankIndex=id=>gearRanks.findIndex(q=>q.id===id);
+// With `tier`, only the routes whose input quality exists at that tier (the reference's T7 Relic has no Pink Gear tab).
+function craftRoutesOf(rank,tier){const r=gearRanks[rank];if(!r?.need)return [];const list=craftRoutes[r.id]||[{}];return list.map((x,i)=>({i,up:!!x.up,from:x.from?rankIndex(x.from):rank-1,label:x.up?'Tier-up':({red3:'Red 3-Star',gold4:'Dark Gold gear',pink5:'Pink Gear',relic5:'5-Star Relic',rainbow:'Rainbow'})[x.from]||gearRanks[x.from?rankIndex(x.from):rank-1].name})).filter(x=>tier==null||craftTierFrom(x.from)<=tier)}
+// Crafting starts at T3 like the reference (user 2026-12-10: "2-Star Red is crafted from T3").
+// Lowest craftable tier per quality, from the reference's lists (user photos 2026-12-10): 2-Star / 3-Star Red T3, Dark Gold T6,
+// 5-Star Pink T11, 5-Star Relic T7, Rainbow T13; Divine Rainbow follows Rainbow until seen.
+const craftTierMin=3,craftTierBy={gold4:6,pink5:11,relic5:7,rainbow:13,god:13};
+const craftTierFrom=rank=>craftTierBy[gearRanks[rank]?.id]||craftTierMin;
+function craftRecipe(rank,tier=craftTierFrom(rank),route=0){const r=gearRanks[rank];if(!r?.need||tier<craftTierFrom(rank))return null;if(route&&!craftRoutesOf(rank,tier).some(x=>x.i===route))return null;const list=craftRoutes[r.id]||[{}],rt=list[route]||list[0],first=route===0||!list[route];const need=rt.need??(r.flex?craftWide(tier):r.need),min=first?(r.min||need):need;return {need,min,flex:first&&!!r.flex&&need>min,places:Math.max(need,r.places||6),mats:rt.mats||r.mats||{},from:rt.from?rankIndex(rt.from):rank-1,up:!!rt.up,route:list[route]?route:0,routes:list.length}}
+// Pieces of the same quality and slot from a lower tier that a Tier-up route can lift (worn pieces included).
+function craftCores(save,slotId,tier,rank){const eq=state(save);return eq.items.filter(e=>!e.starter&&!e.stored&&gearRank(e)===rank&&catalog[e.template]?.slot===slotId&&catalog[e.template].tier<tier)}
 // Spare pieces that can go into a craft of quality `rank` at `tier` in the family `group`: any slot of that family.
-function craftInputs(save,group,tier,rank){const eq=state(save);return eq.items.filter(e=>!e.starter&&!e.stored&&!equipped(eq,e.uid)&&catalog[e.template].tier===tier&&gearGroup(e.template)===group&&gearRank(e)===rank-1)}
+function craftInputs(save,group,tier,rank,route=0){const eq=state(save),from=craftRecipe(rank,tier,route)?.from??rank-1;return eq.items.filter(e=>!e.starter&&!e.stored&&!equipped(eq,e.uid)&&catalog[e.template].tier===tier&&gearGroup(e.template)===group&&gearRank(e)===from)}
 // "The more gear added, the higher the success rate": a flexible recipe works with fewer pieces at a lower chance.
-function craftChance(rank,count,tier=1){const r=craftRecipe(rank,tier);if(!r||count<r.min)return 0;return Math.min(1,count/r.need)}
+function craftChance(rank,count,tier=craftTierFrom(rank),route=0){const r=craftRecipe(rank,tier,route);if(!r||count<r.min)return 0;return Math.min(1,count/r.need)}
 // Makes one piece for `slotId` at `tier` and quality `rank` out of the pieces `uids`. The pieces and materials are
 // spent even when the craft fails. The new piece keeps the highest enhancement and gems among the pieces put in.
-function craftGear(save,slotId,tier,rank,uids,rng=Math.random){
- const recipe=craftRecipe(rank,tier),template=slotId+'-t'+tier;
+function craftGear(save,slotId,tier,rank,uids,rng=Math.random,opt={}){
+ const route=opt.route||0,recipe=craftRecipe(rank,tier,route),template=slotId+'-t'+tier;
  if(!recipe||!Object.hasOwn(catalog,template))return {ok:false,error:'Unknown recipe.'};
- const eq=state(save),pool=new Set(craftInputs(save,gearGroup(template),tier,rank).map(e=>e.uid)),ids=Array.isArray(uids)?[...new Set(uids)]:[];
- if(!ids.length||ids.length!==uids.length||ids.length>recipe.need||ids.some(id=>!pool.has(id)))return {ok:false,error:'Put in spare '+gearRanks[rank-1].name+' pieces of this tier and kind.'};
+ const eq=state(save),pool=new Set(craftInputs(save,gearGroup(template),tier,rank,route).map(e=>e.uid)),ids=Array.isArray(uids)?[...new Set(uids)]:[];
+ const core=recipe.up?craftCores(save,slotId,tier,rank).find(e=>e.uid===opt.core):null;
+ if(recipe.up&&!core)return {ok:false,error:'Put in a '+gearRanks[rank].name+' piece of a lower tier.'};
+ if(!ids.length||ids.length!==uids.length||ids.length>recipe.need||ids.some(id=>!pool.has(id)))return {ok:false,error:'Put in spare '+gearRanks[recipe.from].name+' pieces of this tier and kind.'};
  if(ids.length<recipe.min)return {ok:false,error:'At least '+recipe.min+' pieces.'};
  if(materialDefs.some(m=>(recipe.mats[m.id]||0)>eq.materials[m.id]))return {ok:false,error:'Not enough materials.'};
- const used=eq.items.filter(e=>ids.includes(e.uid)),chance=craftChance(rank,ids.length,tier),success=chance>=1||rng()<chance;
+ const used=eq.items.filter(e=>ids.includes(e.uid)),chance=craftChance(rank,ids.length,tier,route),success=chance>=1||rng()<chance;
  eq.items=eq.items.filter(e=>!ids.includes(e.uid));for(const m of materialDefs)eq.materials[m.id]-=recipe.mats[m.id]||0;save.equipment=eq;
  if(!success)return {ok:true,success:false,chance};
+ if(core){core.template=template;core.enhance=Math.max(core.enhance,...used.map(e=>e.enhance));core.gems=Math.max(core.gems,...used.map(e=>e.gems));return {ok:true,success:true,chance,entry:core,up:true}}
  const entry={uid:eq.nextId++,template,enhance:Math.max(...used.map(e=>e.enhance)),stars:gearRanks[rank].stars,gems:Math.max(...used.map(e=>e.gems)),rank};
  eq.items.push(entry);return {ok:true,success:true,chance,entry};
 }
@@ -585,9 +629,9 @@ function perform(save,uid,action,donors=[]){const eq=state(save);const i=eq.item
  if(action==='craft'&&i.starter)return {ok:false,error:'Use a spare item for tier synthesis.'};
  const target=catalog[i.template].tier+(action==='craft'?1:0);
  if(target<=maxTier&&target>unlockedTier(save))return {ok:false,error:'T'+target+' unlocks at hero level '+requiredLevel(target)+'.'};
-}if(action==='equip'){const t=catalog[i.template];if(eq.equipped[t.slot]===uid)return {ok:false,error:'Already equipped.'};save.equipment=eq;eq.equipped[t.slot]=uid;return {ok:true,entry:i}}const price=cost(i,action);if(!price)return {ok:false,error:'This upgrade is already complete.'};if((price.gold||0)>save.gold||materialDefs.some(m=>(price[m.id]||0)>eq.materials[m.id]))return {ok:false,error:'Not enough gold or materials.'};save.equipment=eq;save.gold-=price.gold||0;for(const m of materialDefs)eq.materials[m.id]-=price[m.id]||0;if(action==='enhance')i.enhance++;else if(action==='gem')i.gems++;else if(action==='craft'){const t=catalog[i.template];i.template=t.slot+'-t'+(t.tier+1)}return {ok:true,entry:i}}
+}if(action==='equip'){const t=catalog[i.template];if(eq.equipped[t.slot]===uid)return {ok:false,error:'Already equipped.'};save.equipment=eq;enhanceMove(eq.items.find(e=>e.uid===eq.equipped[t.slot]),i);eq.equipped[t.slot]=uid;return {ok:true,entry:i}}const price=cost(i,action);if(!price)return {ok:false,error:'This upgrade is already complete.'};if((price.gold||0)>save.gold||materialDefs.some(m=>(price[m.id]||0)>eq.materials[m.id]))return {ok:false,error:'Not enough gold or materials.'};save.equipment=eq;save.gold-=price.gold||0;for(const m of materialDefs)eq.materials[m.id]-=price[m.id]||0;if(action==='enhance')i.enhance++;else if(action==='gem')i.gems++;else if(action==='craft'){const t=catalog[i.template];i.template=t.slot+'-t'+(t.tier+1)}return {ok:true,entry:i}}
 function salvage(save,uid){const eq=state(save),i=eq.items.find(e=>e.uid===uid);if(i?.starter)return {ok:false,error:'Keep your basic equipment set.'};if(i?.stored)return {ok:false,error:'Withdraw this item first.'};if(!i||equipped(eq,uid))return {ok:false,error:'Equipped items cannot be salvaged.'};const t=catalog[i.template];save.equipment=eq;eq.items=eq.items.filter(e=>e.uid!==uid);eq.materials.stone+=3+t.grade*3+i.enhance;eq.materials.shard+=i.stars;eq.materials.gem+=i.gems;save.gold+=50*(t.grade+1);return {ok:true}}
-function addDrop(save,tier=1,slotId=null,rank=0){const eq=state(save);if(eq.items.length>=80){save.equipment=eq;eq.materials.stone+=5;return {converted:true}}const allowed=tiers.filter(t=>t.tier<=tier),t=allowed[allowed.length-1],slot=slots.find(s=>s.id===slotId)||slots[Math.floor(Math.random()*slots.length)],entry={uid:eq.nextId++,template:slot.id+'-t'+t.tier,enhance:0,stars:gearRanks[rank].stars,gems:0};if(rank)entry.rank=rank;save.equipment=eq;eq.items.push(entry);return entry}
+function addDrop(save,tier=1,slotId=null,rank=0){const eq=state(save);if(eq.items.length>=80){save.equipment=eq;eq.materials.stone+=1;return {converted:true}}const allowed=tiers.filter(t=>t.tier<=tier),t=allowed[allowed.length-1],slot=slots.find(s=>s.id===slotId)||slots[Math.floor(Math.random()*slots.length)],entry={uid:eq.nextId++,template:slot.id+'-t'+t.tier,enhance:0,stars:gearRanks[rank].stars,gems:0};if(rank)entry.rank=rank;save.equipment=eq;eq.items.push(entry);return entry}
 const bossLootTables={
 mistwood:{slots:['bow','boots','bracers'],enhance:1,stars:1,stone:12,shard:3,gem:1,essence:2},
 moonfall:{slots:['crown','necklace','spiritguard'],enhance:1,stars:1,stone:16,shard:4,gem:1,essence:3},
@@ -607,6 +651,7 @@ const tierGuardians=guardianNames.map((name,index)=>{
  return {name,id,tier};
 });
 const artworkIds=Object.keys(bossLootTables);
+for(const t of Object.values(bossLootTables))for(const [k,m] of Object.entries(bossMatMul))if(t[k])t[k]=Math.max(1,Math.round(t[k]*m));
 const encounters=[];
 for(let tier=1;tier<=maxTier;tier++){
  const originals=tier===1?artworkIds.slice(0,4):[artworkIds[tier+2]];
@@ -637,18 +682,21 @@ function rollBossTier(save,random){
 }
 // A guardian drops `bossDropCount` pieces of one tier, each with a quality from `bossDropTable`, best first. With Auto
 // devour on, the food (Blue, Purple, 1-Star Orange) goes straight to the Maw. `entry` is the best piece that stayed in the bag.
+const bossSynEvery=15;
 function bossLoot(save,id,random=Math.random){
  const table=bossLootTables[id];if(!table)return null;
  const eq=state(save);save.equipment=eq;const materials=Object.fromEntries(materialDefs.map(m=>[m.id,table[m.id]||0]));
  for(const m of materialDefs)eq.materials[m.id]+=materials[m.id];
+ // One Synthesis Stone for every `bossSynEvery` guardians beaten (user 2026-12-10: "1 purple rhombus for 15 bosses in the dungeon").
+ const wins=save.dungeonWins||0;if(wins>0&&wins%bossSynEvery===0){eq.materials.synthesis++;materials.synthesis++}
  const tier=rollBossTier(save,random),entries=[];let converted=false;
  for(let i=0;i<bossDropCount;i++){
   const rank=bossDropRank(random(),bossDropsOf(id)),slot=table.slots[Math.min(table.slots.length-1,Math.max(0,Math.floor(random()*table.slots.length)))],drop=addDrop(save,tier,slot,rank);
-  if(drop.converted){converted=true;materials.stone+=5}else entries.push(drop);
+  if(drop.converted){converted=true;materials.stone+=1}else entries.push(drop);
  }
  entries.sort((a,b)=>gearOrder(gearRank(b))-gearOrder(gearRank(a)));
  const rare=entries.filter(e=>gearRank(e)>=gearCraftFrom).map(e=>({kind:'gear',rank:gearRank(e)}));
- if(converted){eq.materials.stone+=15;materials.stone+=15}
+ // a full gear list turns each new piece into one crystal (was 5 + 15 a win: the biggest crystal source in the sim)
  for(const [id,n] of bossBag)bagAdd(save,id,n);
  for(const r of bossRare){
   if(!(random()<r.chance*(r.kind==='item'&&globalThis.Advance?globalThis.Advance.dropMul(save,r.id):1)))continue;
@@ -683,8 +731,8 @@ const bagItems=[
  {id:'exp2',name:'Star of Wisdom',kind:'Experience',rarity:'p',text:'A fallen star of knowledge. Gives a lot of EXP (more at higher levels).',give:{xp:1500}},
  {id:'gold1',name:'Coin Pouch',kind:'Treasure',rarity:'b',text:'A small pouch of coins. Gives 500 gold.',give:{gold:500}},
  {id:'gold2',name:'Coin Coffer',kind:'Treasure',rarity:'o',text:'A coffer filled to the brim. Gives 5,000 gold.',give:{gold:5000}},
- {id:'chest1',name:'Oak Chest',kind:'Chest',rarity:'b',text:'Gold, enhancement crystals and one small surprise.',give:{gold:300,stone:10},pick:['exp1','gold1','stam']},
- {id:'chest2',name:'Moon Chest',kind:'Chest',rarity:'p',text:'Gold, crystals, star shards, one Purple piece of equipment and a surprise.',give:{gold:800,stone:20,shard:5,gear:0,rank:1},pick:['exp1','wish','sealbag']},
+ {id:'chest1',name:'Oak Chest',kind:'Chest',rarity:'b',text:'Gold, enhancement crystals and one small surprise.',give:{gold:300,stone:3},pick:['exp1','gold1','stam']},
+ {id:'chest2',name:'Moon Chest',kind:'Chest',rarity:'p',text:'Gold, crystals, star shards, one Purple piece of equipment and a surprise.',give:{gold:800,stone:6,shard:2,gear:0,rank:1},pick:['exp1','wish','sealbag']},
  {id:'chest3',name:'Winged Chest',kind:'Chest',rarity:'r',text:'A rich haul: gold, gems, forge essence, an Orange piece of the next tier, a Star of Wisdom and a rare surprise.',give:{gold:2000,gem:3,essence:5,gear:1,rank:2,item:{exp2:1}},pick:['petegg','wish','gembox']},
  {id:'gearbox',name:"Armourer's Crate",kind:'Chest',rarity:'o',text:'One Orange piece of equipment of the tier Reina can wear: crafting stock for 2-Star Red and finer.',give:{gear:0,rank:2}},
  {id:'stam',name:'Vigor Tonic',kind:'Tonic',rarity:'b',text:'Restores 20 boss energy spent today.',give:{stamina:1}},
@@ -845,6 +893,12 @@ const bagItems=[
  {id:'rosePouch',name:'Rose Shard Bundle',kind:'Chest',rarity:'p',art:true,titan:'shrine',text:'20 Rose Shards for the Ancient Titans: Moonlit and Sunlit runes are synthesized with them. Only from Star Rites pulls.',give:{rose:20}},
  {id:'titanCard',name:'Titan Summon Card',kind:'Titan Material',rarity:'r',mat:true,art:true,titan:'slot',text:'Unlocks Ancient Titans summon slots: slot 2 takes 3 (hero Lv. 60), slot 3 takes 6 (Lv. 150). Drops in the Forgotten Realm.'},
  // Ally Help (2026-12-05, src/allyhelp.js): the token of the Helper's Exchange, sent with the thank-you notes of helped allies.
+ // Castle Defense event cards (2026-12-09): the Grove Ticket adds a rewarded run; the four cards help inside a run (limits per run).
+ {id:'tdTicket',name:'Grove Ticket',kind:'Event',rarity:'o',mat:true,art:true,td:true,text:'Adds one rewarded run to Castle Defense (use it in the lobby with the + beside the chances).'},
+ {id:'tdRecruit',name:'Recruit Card',kind:'Event',rarity:'p',mat:true,art:true,td:true,text:'Castle Defense: one more hero card in your hand (up to 3 a run).'},
+ {id:'tdReshuffle',name:'Reshuffle Card',kind:'Event',rarity:'p',mat:true,art:true,td:true,text:'Castle Defense: deal a new hand of hero cards for free (up to 6 a run).'},
+ {id:'tdInsight',name:'Insight Card',kind:'Event',rarity:'p',mat:true,art:true,td:true,text:'Castle Defense: refresh the skill choice for free (up to 6 a run).'},
+ {id:'tdRally',name:'Rally Card',kind:'Event',rarity:'p',mat:true,art:true,td:true,text:'Castle Defense: mend 4 crystal health (up to 2 a run).'},
  {id:'helpBadge',name:'Help Badge',kind:'Token',rarity:'o',mat:true,art:true,help:true,text:'A token earned by helping others clear their dungeons; spend it in the Helper\'s Exchange. Every ally you help sends you Help Badges with a thank-you note.'},
 ];
 for(const g of gemKinds)for(let lv=1;lv<=gemRules.maxLv;lv++)bagItems.push({id:'gem'+g.k+lv,name:'Lv.'+lv+' '+g.name,kind:g.sigil?'Sigil':'Gem',rarity:'bbppoorr'[lv-1],mat:true,gem:g.k,lv,text:'Gear gains these stats when it is embedded: '+Object.entries(gemStats(g.k+lv)).map(([k,v])=>(labels[k]||k)+' +'+v+(percentKeys.has(k)?'%':'')).join(', ')+'. Fits the '+(g.sigil?'sigil':'gem')+' sockets of: '+gemSlotNames(g)+'.'+(lv<gemRules.maxLv?' Three of them make one of the next level (Forge, Gem).':'')});
@@ -1162,7 +1216,7 @@ function validContest(v){const int=n=>Number.isSafeInteger(n)&&n>=0&&n<=1e9;retu
 // ---- Cloud War: rounds, Carnage Points, Point Rewards, Cloud Shop --------------------------------------------------
 // A round lasts one UTC hour; when it ends the defenders of every territory return, and each territory keeps the
 // faction that took it (`held`). Defeating a defender earns Carnage Points (up to `carnageCap` a UTC day) and as many
-// Cloud Tokens. Optional save field `cloud {round, held, day, carnage, claimed, tokens}`; numbers are placeholders.
+// Cloud Tokens. Optional save field `cloud {round, held, day, carnage, claimed, tokens, mp}` (mp = week x 10 + factions of the war the holdings belong to); numbers are placeholders.
 const cloudRules={roundMs:36e5,carnageCap:1200,territories:24,factions:4,
  // Carnage Flask (user): 10 prisms for +50 Carnage Points, 80 a week (Monday 00:00 UTC). Bought points wait in a
  // pool (`extra`) and are spent after the free daily 1200.
@@ -1178,7 +1232,7 @@ function cloudState(s,now=Date.now()){
  const v=s.cloud||{},day=utcDay(now),today=v.day===day;
  const round=v.round||cloudRound(now);
  const wk=cloudWeek(now);
- return {round,held:{...v.held},day,carnage:today?v.carnage:0,claimed:today?[...v.claimed]:[],tokens:v.tokens||0,got:v.round===cloudRound(now)?[...(v.got||[])]:[],extra:v.extra||0,fw:v.fw&&v.fw.week===wk?{...v.fw}:{week:wk,n:0}};
+ return {...(v.mp!==undefined?{mp:v.mp}:{}),round,held:{...v.held},day,carnage:today?v.carnage:0,claimed:today?[...v.claimed]:[],tokens:v.tokens||0,got:v.round===cloudRound(now)?[...(v.got||[])]:[],extra:v.extra||0,fw:v.fw&&v.fw.week===wk?{...v.fw}:{week:wk,n:0}};
 }
 // True when a new round began since the save was last touched; `owners` are the territories taken in the old round.
 function cloudNewRound(s,owners={},now=Date.now()){
@@ -1213,7 +1267,7 @@ function validCloud(v){
  return !!v&&typeof v==='object'&&!Array.isArray(v)&&typeof v.round==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}$/.test(v.round)&&typeof v.day==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v.day)
   &&int(v.carnage)&&v.carnage<=cloudRules.carnageCap&&int(v.tokens)&&Array.isArray(v.claimed)&&new Set(v.claimed).size===v.claimed.length&&v.claimed.every(n=>Number.isInteger(n)&&n>=0&&n<cloudPointRewards.length)
   &&(v.got===undefined||Array.isArray(v.got)&&new Set(v.got).size===v.got.length&&v.got.every(n=>Number.isInteger(n)&&n>=0&&n<cloudRules.territories))&&!!v.held&&typeof v.held==='object'&&!Array.isArray(v.held)&&Object.entries(v.held).every(([i,f])=>/^\d+$/.test(i)&&Number(i)<cloudRules.territories&&Number.isInteger(f)&&f>=0&&f<cloudRules.factions)
-  &&(v.extra===undefined||int(v.extra))&&(v.fw===undefined||!!v.fw&&Number.isSafeInteger(v.fw.week)&&int(v.fw.n)&&v.fw.n<=cloudRules.flaskWeek);
+  &&(v.extra===undefined||int(v.extra))&&(v.mp===undefined||int(v.mp))&&(v.fw===undefined||!!v.fw&&Number.isSafeInteger(v.fw.week)&&int(v.fw.n)&&v.fw.n<=cloudRules.flaskWeek);
 }
 // ---- Social: chat, friends, flowers, mail and thank-you notes ------------------------------------------------------
 // There are no other players: everyone here is an AI adventurer and is labelled so. Optional save field `social`
@@ -1776,5 +1830,5 @@ function validSupreme(v){
   &&(v.frame===undefined||Object.hasOwn(supremeById,v.frame)&&(v.own[v.frame+':frame']||0)>0||Object.hasOwn(frameById,v.frame)&&(v.frames?.[v.frame]||0)>0)
   &&!!v.sale&&Number.isInteger(v.sale.period)&&!!v.sale.bought&&Object.entries(v.sale.bought).every(([k,n])=>{const p=supremePieces.find(x=>x.id===k);return p&&int(n)});
 }
-return Object.freeze({petRebirth,petCapOf,petFeedCost,petRebirthCost,rebirthPet,badgeCost,petRebirthMax,petRebirthStep,petRebirthAtk,bagTake,companionMat,companionMatCost,petShardNeed,summonShardN,petStarShards,petShards,addPetShards,petStarFund,petStarCost,starFamiliar,wareLeft,validShopWeek,markOrbRate,markToOrb,themeBows,themeOfDress,themeOfBow,chatBubbles,bubbleById,decoKinds,decoById,decoCopies,decoTier,decoStats,decoBuy,avatarFrames,frameRules,frameById,frameCopies,frameTier,frameStats,frameBuy,supremePieceStars,supremePieceIds,supremePieces,supremeSets,supremeStats,supremeRules,supremeById,supremeSale,supremeState,supremePack,supremeCopies,supremeCount,supremeStars,supremePieceStats,supremeBonus,supremeBuy,supremeWear,validSupreme,talentOdds,talentNums,duelBoost,duelRules,duelPart,duelRanks,duelSeason,duelAi,duelField,duelState,duelQualRank,duelSim,duelInspire,duelAuto,duelQualFight,duelGroup,duelGroupFight,duelPeak,duelPeakFight,duelBet,duelGuess,duelPlace,duelSettle,validDuel,guildRules,guildUpFund,guildSignBoxes,guildAcademy,guildList,guildRivals,guildCrests,guildRoles,guildShop,guildBossRank,guildLevel,guildCap,guildState,guildJoin,guildCreate,guildLeave,guildUpgrade,guildNote,guildSpeaker,guildSign,guildDonate,guildFolkPower,guildPower,guildRanking,guildActivity,guildBoxClaim,guildEnvelopes,guildEnvClaim,guildEnvSend,guildBeastTier,guildBossHp,guildReserve,guildBoss,guildHit,guildBossClaim,guildBuy,guildAcademyCost,guildAcademyCap,guildLearn,guildBonus,validGuild,socialNote,mailGift,socialGiftHearts,chatBlockX,squadOf,socialFolk,socialRules,socialById,chatChannels,socialState,heartsOf,socialTick,sendFlower,giftAll,friendAnswer,friendAdd,friendBlock,mailClaim,mailDelete,mailRead,chatFeed,chatSay,chatLiveLeft,chatLiveSet,validSocial,cloudOwnReward,cloudOwnTake,cloudRules,cloudFlask,cloudPointRewards,cloudShop,cloudRound,cloudRoundEnds,cloudState,cloudNewRound,cloudGain,cloudClaim,buyCloud,validCloud,warFactions,warTotems,warRules,warQuests,warRanks,contestShop,contestState,warNew,warHeld,warHero,warOrder,warTally,warStep,warStanding,warRankPrize,warQuestsDue,warStart,warSettle,buyContest,validContest,summonWells,summonPity,summonLevelMax,featRules,featPool,featPet,featEnds,featDue,featClaim,summonDupGold,markKinds,markPrice,markLimit,markNeed,galaQuests,galaMilestones,galaEnds,summonState,summonLevel,summonPay,summonDraw,markOffer,buyMarkPet,galaClaim,galaReward,validSummon,bossRare,bossBag,gearRanks,gearRank,gearFood,gearOrder,gearCraftFrom,gearNoDevour,bossDropRanks,bossDropTable,bossTryoutTable,bossTryout,bossDropsOf,bossDropCount,bossDropRank,craftRecipe,craftWide,craftInputs,craftChance,craftGear,tierUpRules,tierUpCost,tierUpList,tierUpWhy,tierUpGear,gearGroups,gearGroup,bagCapacity,bagStarter,bagRarity,bagItems,bagItemById,bagCount,bagAdd,bagStacks,bagUsed,vaultCount,vaultMove,useBagItem,devourStep,devourMax,devourNeed,devourWorth,devourState,devourBonus,devourable,devourGear,validBag,riposteShare,riposteEvery,talentCells,talentFree,talentLearn,talentBook,talentScroll,talentTopScroll,talentPrice,talentSupremeAt,talentSupreme,petTalents,talentState,talentIds,supremeReady,addSeals,openCellCost,openTalentCell,learnCost,rollTalent,keepTalent,learnTalent,lockTalent,forgetTalent,setTalentTarget,buyTalentScroll,buyTalentBook,sealRates,sealGold,buySeals,exchangeSpares,talentBonus,guardTalents,petGearPieces,petGearMax,petGearStep,petGearSetStep,petGearLevels,petGearTier,petGearCost,petGearBonus,upgradePetGear,petBolt,petBoltPace,petHit,petPace,assistPages,assistSlots,synthChain,synthNeed,petSpares,addPetSpare,synthesizePet,fashionTraits,companionTypes,companionSkins,companionSkin,ownsCompanionSkin,useCompanionSkin,companionState,companionPoints,improveCompanion,petTeam,petTeamAttack,badgeRank,familiars,emberCost,evolveEmber,petLevel,petAttack,petCap,validPets,trainPet,slots,tiers,stonePrice,buyStone,maxTier,requiredLevel,unlockedTier,artTier,catalog,labels,percentKeys,materialDefs,fresh,valid,repairLoadout,equipBasicSet,state,detail,bonuses,stats,gearBonusKinds,gearBonusTotals,gearBonusRowStats,gearBonusRow,gearBonus,gemKinds,gemRules,gemKind,gemParse,gemStats,gemFits,cost,equipped,perform,salvage,addDrop,grant,tierGuardians,encounters,bossGearTier,bossGearLabel,bossLoot,bossLootTables});
+return Object.freeze({bossSynEvery,bossLevel,bossTier,tierFirst,craftTierMin,craftTierFrom,petRebirth,petCapOf,petFeedCost,petRebirthCost,rebirthPet,badgeCost,petRebirthMax,petRebirthStep,petRebirthAtk,bagTake,companionMat,companionMatCost,petShardNeed,summonShardN,petStarShards,petShards,addPetShards,petStarFund,petStarCost,starFamiliar,wareLeft,validShopWeek,markOrbRate,markToOrb,themeBows,themeOfDress,themeOfBow,chatBubbles,bubbleById,decoKinds,decoById,decoCopies,decoTier,decoStats,decoBuy,avatarFrames,frameRules,frameById,frameCopies,frameTier,frameStats,frameBuy,supremePieceStars,supremePieceIds,supremePieces,supremeSets,supremeStats,supremeRules,supremeById,supremeSale,supremeState,supremePack,supremeCopies,supremeCount,supremeStars,supremePieceStats,supremeBonus,supremeBuy,supremeWear,validSupreme,talentOdds,talentNums,duelBoost,duelRules,duelPart,duelRanks,duelSeason,duelAi,duelField,duelState,duelQualRank,duelSim,duelInspire,duelAuto,duelQualFight,duelGroup,duelGroupFight,duelPeak,duelPeakFight,duelBet,duelGuess,duelPlace,duelSettle,validDuel,guildRules,guildUpFund,guildSignBoxes,guildAcademy,guildList,guildRivals,guildCrests,guildRoles,guildShop,guildBossRank,guildLevel,guildCap,guildState,guildJoin,guildCreate,guildLeave,guildUpgrade,guildNote,guildSpeaker,guildSign,guildDonate,guildFolkPower,guildPower,guildRanking,guildActivity,guildBoxClaim,guildEnvelopes,guildEnvClaim,guildEnvSend,guildBeastTier,guildBossHp,guildReserve,guildBoss,guildHit,guildBossClaim,guildBuy,guildAcademyCost,guildAcademyCap,guildLearn,guildBonus,validGuild,socialNote,mailGift,socialGiftHearts,chatBlockX,squadOf,socialFolk,socialRules,socialById,chatChannels,socialState,heartsOf,socialTick,sendFlower,giftAll,friendAnswer,friendAdd,friendBlock,mailClaim,mailDelete,mailRead,chatFeed,chatSay,chatLiveLeft,chatLiveSet,validSocial,cloudOwnReward,cloudOwnTake,cloudRules,cloudWeek,cloudFlask,cloudPointRewards,cloudShop,cloudRound,cloudRoundEnds,cloudState,cloudNewRound,cloudGain,cloudClaim,buyCloud,validCloud,warFactions,warTotems,warRules,warQuests,warRanks,contestShop,contestState,warNew,warHeld,warHero,warOrder,warTally,warStep,warStanding,warRankPrize,warQuestsDue,warStart,warSettle,buyContest,validContest,summonWells,summonPity,summonLevelMax,featRules,featPool,featPet,featEnds,featDue,featClaim,summonDupGold,markKinds,markPrice,markLimit,markNeed,galaQuests,galaMilestones,galaEnds,summonState,summonLevel,summonPay,summonDraw,markOffer,buyMarkPet,galaClaim,galaReward,validSummon,bossRare,bossBag,bossMatMul,gearRanks,gearRank,gearFood,gearOrder,gearCraftFrom,gearNoDevour,bossDropRanks,bossDropTable,bossTryoutTable,bossTryout,bossDropsOf,bossDropCount,bossDropRank,craftRecipe,craftRoutesOf,craftCores,craftWide,craftInputs,craftChance,craftGear,tierUpRules,tierUpCost,tierUpList,tierUpWhy,tierUpGear,gearGroups,gearGroup,bagCapacity,bagStarter,bagRarity,bagItems,bagItemById,bagCount,bagAdd,bagStacks,bagUsed,vaultCount,vaultMove,useBagItem,devourStep,devourMax,devourNeed,devourWorth,devourState,devourBonus,devourable,devourGear,validBag,riposteShare,riposteEvery,talentCells,talentFree,talentLearn,talentBook,talentScroll,talentTopScroll,talentPrice,talentSupremeAt,talentSupreme,petTalents,talentState,talentIds,supremeReady,addSeals,openCellCost,openTalentCell,learnCost,rollTalent,keepTalent,learnTalent,lockTalent,forgetTalent,setTalentTarget,buyTalentScroll,buyTalentBook,sealRates,sealGold,buySeals,exchangeSpares,talentBonus,guardTalents,petGearPieces,petGearMax,petGearStep,petGearSetStep,petGearLevels,petGearTier,petGearCost,petGearBonus,upgradePetGear,petBolt,petBoltPace,petHit,petPace,assistPages,assistSlots,synthChain,synthNeed,petSpares,addPetSpare,synthesizePet,fashionTraits,companionTypes,companionSkins,companionSkin,ownsCompanionSkin,useCompanionSkin,companionState,companionPoints,improveCompanion,petTeam,petTeamAttack,badgeRank,familiars,emberCost,evolveEmber,petLevel,petAttack,petCap,validPets,trainPet,slots,tiers,stonePrice,buyStone,maxTier,requiredLevel,unlockedTier,artTier,catalog,labels,percentKeys,materialDefs,fresh,valid,repairLoadout,equipBasicSet,state,detail,bonuses,stats,gearBonusKinds,gearBonusTotals,gearBonusRowStats,gearBonusRow,gearBonus,enhanceCap,enhancePerTier,enhanceTop,enhanceSwap,enhanceMove,gemKinds,gemRules,gemKind,gemParse,gemStats,gemFits,cost,equipped,perform,salvage,addDrop,grant,tierGuardians,encounters,bossGearTier,bossGearLabel,bossLoot,bossLootTables});
 })();
