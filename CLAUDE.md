@@ -109,6 +109,19 @@ piece started at +0, so nobody switched gear. Now the enhance cap rises with the
 rest). Bag Enhancement Bonus has 40 rows. Sim (full-day bot, 30 days): gold now ends ~130k instead of 1.8M (enhance ~59k a day, Forge 36k),
 power 216k (was 180k). Gold is the pace limit now; crystals still pile (~82k on day 30): next.
 
+Materials (2026-12-12, user: "yes, per plan"): `sim-economy.mjs ... --items` prints every material's income / spending / stock a day. The
+bot now also crafts gear (2-Star Red and up), devours food, synthesizes and embeds gems, raises relics, pet badges, pet evolution,
+companion growth (CompUp levels, tier, charms, gear enhance) and RAIDS material dungeons (it only swept before, so they paid nothing).
+Found and cut: the material dungeons paid 2,000-11,000 gold and up to 4 Dew a run (420k gold a day) -> gold 300 / 500 / 800 / 1,200,
+Dew only on the two hard floors (`MatDun.loot`); Beastfang treats 8-26 -> 3-12. Guardians: Crystal Bundle out of `bossBag`, treats
+2 -> 1, Aurora / Evolution Ore / Badge Ore / Ascension Shard / Spirit Ember now `bossRare` chances (.35 / .5 / .45 / .45 / .4),
+table materials scaled by `bossMatMul` (crystals .2, shards .25, gems .5, essence .15), a full gear list turns a drop into 1 crystal
+(was 5 + 15 a win), Oak / Moon Chest crystals 10 / 20 -> 3 / 6. Enhance crystals 3 + level / 2 (was 2 + level / 4). Result (30 days,
+full-day bot): crystals in 900 a day (was 2,950), 18k left (was 80k); companion materials all spent; gold all spent (relics, Forge,
+pet gear, tier-up, enhance); Lv. 602, power ~990k (companion growth). Still piling, no sink at that stage: star shards ~140 a day,
+essence ~80 (Dark Gold+ crafting only), old Sky Gems ~70 (sockets + high crafts), pet treats ~65 (pets wait for rebirth stones).
+The bot still does not spend Back Accessory essences, Rank Advance sigils, Vigor Tonics, Wish Tickets, Enchant Scrolls. Placeholders.
+
 ## Visual style rule (user, 2026-11-25)
 "Try not to put everything into black frames": no dark boxes, dark bars or dark framed panels around content by
 default. Prefer light, airy surfaces (sky-blue / ivory cards, soft gradients), content floating on the art, icons

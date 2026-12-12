@@ -17,7 +17,7 @@ const MatDun = {
     { id: 'wing', comp: 'wings', mat: 'wingPlume', name: 'Skyplume Spire', short: 'Skyplume', what: 'Wings', open: [100, 150, 200, 250], extra: ['wingQuill', [.2, .3, .45, .6]] },
     // Three more (2026-12-05, user photos of the reference's Auto Sweep list of ten dungeons): one per system of ours that
     // still lacked a dungeon. `mats` overrides the material count per difficulty, `art` the banner, `btn` the result link.
-    { id: 'beast', mat: 'petTreat', name: 'Beastfang Den', short: 'Beastfang', what: 'Pet', open: [55, 80, 110, 145], mats: [8, 12, 18, 26], extra: ['spiritEmber', [.2, .3, .45, .6]], art: 'd1', btn: ['Pets', "petOpen('Formation')"] },
+    { id: 'beast', mat: 'petTreat', name: 'Beastfang Den', short: 'Beastfang', what: 'Pet', open: [55, 80, 110, 145], mats: [3, 5, 8, 12], extra: ['spiritEmber', [.2, .3, .45, .6]], art: 'd1', btn: ['Pets', "petOpen('Formation')"] },
     { id: 'relic', mat: 'relicDust', name: 'Relic Vault', short: 'Relic Vault', what: 'Relic', open: [60, 85, 115, 150], mats: [3, 5, 8, 12], extra: ['relicChest', [.05, .08, .12, .18]], art: 'relic-embercrown', btn: ['Relics', "relicsOpen('cityGameplay')"] },
     { id: 'soul', mat: 'sfEssence', name: 'Soulforge Hall', short: 'Soulforge', what: 'Soulforge', open: [500, 550, 600, 650], mats: [2, 3, 5, 8], extra: ['enchantScroll', [.2, .3, .45, .6]], art: 'soulforge-dawn', btn: ['Soulforge', "soulRoomOpen('up','cityGameplay')"] },
     { id: 'holy', mat: 'hwEssence', name: 'Hallowed Grove', short: 'Hallowed', what: 'Hallowed Bow', open: [700, 750, 800, 850], mats: [2, 3, 5, 8], extra: ['hwSeraph', [.2, .3, .45, .6]], art: 'holyweapon-verdant', btn: ['Hallowed Bow', "holyRoomOpen('up','cityGameplay')"] },
@@ -34,7 +34,9 @@ const MatDun = {
   rng: Math.random,                           // rolls of `extra` drops (tests replace it)
   starAt: [1, 1.25, 1.6],                     // power / need for 1, 2, 3 stars
   need(id, diff) { const i = this.list.findIndex(d => d.id === id); return Math.round(2000 * (1 + .15 * i) * [1, 1.8, 3, 5][diff]); },
-  loot(diff) { return { mat: [6, 10, 16, 24][diff], gold: [2000, 4000, 7000, 11000][diff], exp1: diff + 1 }; },
+  // Economy pass (2026-12-12): gold 2,000 ... 11,000 and diff + 1 Dew of Wisdom a run made the material dungeons the biggest gold
+  // and XP source of the game (sim: 420k gold a day); they pay their material, a little gold and Dew only on the hard floors.
+  loot(diff) { return { mat: [6, 10, 16, 24][diff], gold: [300, 500, 800, 1200][diff], exp1: [0, 0, 1, 1][diff] }; },
   get(id) { return this.list.find(d => d.id === id); },
   lootOf(id, diff) { const d = this.get(id), l = this.loot(diff); return d && d.mats ? { ...l, mat: d.mats[diff] } : l; },
   day(now = Date.now()) { return new Date(now).toISOString().slice(0, 10); },

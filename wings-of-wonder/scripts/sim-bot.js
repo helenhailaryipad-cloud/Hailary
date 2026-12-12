@@ -3,7 +3,7 @@
 // Engagement "full" = a player who closes every daily (the user's own play); "half" skips roughly half of it.
 var SIM_STAGES = 3;
 var SIM = { fail: {}, log: [] };
-var SIM_RES = { gold: s => s.gold || 0, prisms: s => s.scales || 0, pearls: s => s.pearls || 0, wishes: s => s.tickets || 0, crystals: s => WonderGear.state(s).materials.stone || 0, ritetix: s => Object.values(s.rites?.t || {}).reduce((a, b) => a + b, 0) + (s.rites?.v || 0) };
+var SIM_RES = { gold: s => s.gold || 0, prisms: s => s.scales || 0, pearls: s => s.pearls || 0, wishes: s => s.tickets || 0, crystals: s => WonderGear.state(s).materials.stone || 0, shards: s => WonderGear.state(s).materials.shard || 0, essence: s => WonderGear.state(s).materials.essence || 0, treats: s => (s.bag || {}).petTreat || 0, ritetix: s => Object.values(s.rites?.t || {}).reduce((a, b) => a + b, 0) + (s.rites?.v || 0) };
 function simTry(tag, f) { SIM.tag = tag; const b = {}; for (const k in SIM_RES) b[k] = SIM_RES[k](S); try { return f(); } finally { if (SIM.flow) for (const k in SIM_RES) { const d = SIM_RES[k](S) - b[k]; if (d) { const o = SIM.flow[k] ??= {}; o[tag] = (o[tag] || 0) + d; } } } }
 function simTryOld(tag, f) { try { return f(); } catch (e) { SIM.fail[tag] = (SIM.fail[tag] || 0) + 1; SIM.lastErr = SIM.lastErr || {}; SIM.lastErr[tag] = String(e && e.message || e).slice(0, 140); return null; } }
 var simRand = (() => { let x = 12345; return () => (x = (x * 16807) % 2147483647) / 2147483647; })();
@@ -33,7 +33,7 @@ function simDaily(now, mode) {
   // EXP Forest: two entries with two AI allies (x2)
   simTry('expForest', () => { for (let i = 0; i < 2; i++) if (WonderProgress.consume(S)) { gain(0, 0, expBaseXP() * 2); trailTick('expdun'); } });
   // Material Dungeons: Auto Sweep
-  simTry('matdun', () => { MatDun.autoSweep(S, simLv(), now, {}); });
+  simTry('matdun', () => { const lv = simLv(), pw = simPower(); for (const d of MatDun.list) { let k = 0; while (k++ < 6 && MatDun.left(S, d.id, now) > 0) { let done = false; for (let i = 3; i >= 0 && !done; i--) { if (!MatDun.unlocked(d.id, i, lv)) continue; const r = MatDun.raid(S, d.id, i, pw, lv, now); if (r?.win) done = true; } if (!done) break; } } });
   // Resource Realms: push a floor when every boss is ready, else sweep the best floor
   simTry('realms', () => {
     const pw = simPower();
@@ -81,16 +81,34 @@ var SIM_PACKS = false;
 var SIM_ROOMS = ['WingRoom', 'SoulRoom', 'HolyRoom', 'AegisRoom', 'DragonRoom', 'AuraRoom', 'RadRoom'];
 function simSpend() {
   simTry('equip', () => autoEquipBest());
-  simTry('enhance', () => {
-    const eq = WonderGear.state(S); let k = 0, any = true;
-    while (any && k++ < 400) { any = false; for (const uid of Object.values(eq.equipped)) if (uid && WonderGear.perform(S, uid, 'enhance').ok) any = true; }
+  simTry('craft', () => { const G = WonderGear, top = [3, 4, 5, 6, 7, 8, 9]; let made = 1, guard = 0;
+    while (made && guard++ < 40) { made = 0;
+      for (let t = 1; t <= G.maxTier; t++) for (const group of G.gearGroups) for (const rank of top) {
+        const rec = G.craftRecipe(rank, t, 0); if (!rec || rec.up) continue;
+        const ins = G.craftInputs(S, group, t, rank, 0); if (ins.length < rec.need) continue;
+        const m = G.state(S).materials; if (Object.entries(rec.mats).some(([k, n]) => (m[k] || 0) < n)) continue;
+        const eq = G.state(S), slots = G.slots.filter(sl => G.gearGroup(sl.id + '-t1') === group);
+        const worn = sl => { const e = eq.items.find(x => x.uid === eq.equipped[sl.id]); return e ? G.catalog[e.template].tier * 20 + G.gearRanks[G.gearRank(e)].bonus * 10 : 0; };
+        const slot = slots.sort((a, b) => worn(a) - worn(b))[0];
+        if (G.craftGear(S, slot.id, t, rank, ins.slice(0, rec.need).map(e => e.uid))?.ok) made++;
+      } }
   });
+  simTry('equip2', () => autoEquipBest());
+  simTry('devour', () => { const G = WonderGear, ids = G.devourable(S).filter(e => G.gearFood(G.gearRank(e))).map(e => e.uid); if (ids.length) G.devourGear(S, ids); });
+  simTry('gems', () => { for (const g of WonderGear.gemKinds) Gems.synthAll(S, g.k); Gems.quickAll(S); const eq = WonderGear.state(S); for (const uid of Object.values(eq.equipped)) if (uid) { let k = 0; while (k++ < 3 && WonderGear.perform(S, uid, 'gem').ok); } });
+  simTry('relics', () => { for (const r of Relics.list) { let k = 0; while (k++ < 6 && Relics.can(S, r.id)) Relics.act(S, r.id); } });
+  simTry('badges', () => { const G = WonderGear; for (const id of G.petTeam(S).filter(Boolean)) { let k = 0; while (k++ < 20) { const rank = G.badgeRank(S, id), c = G.badgeCost(S, id); if (rank >= 20 || G.bagCount(S, 'badgeOre') < c) break; G.bagTake(S, 'badgeOre', c); (S.petBadges ??= {})[id] = rank + 1; } } });
+  simTry('petevo', () => { for (const id of WonderGear.petTeam(S).filter(Boolean)) { let k = 0; while (k++ < 3 && PetEvo.can(S, id)) PetEvo.evolve(S, id); } });
   simTry('xpItems', () => { for (const id of ['exp1', 'exp2']) { const n = WonderGear.bagCount(S, id); if (n) WonderGear.useBagItem(S, id, n); } });
   simTry('pets', () => { for (const id of WonderGear.petTeam(S).filter(Boolean)) { let k = 0; while (k++ < 300) { const r = WonderGear.trainPet(S, id); if (!r?.ok) { if (!WonderGear.rebirthPet(S, id)?.ok) break; } } } });
   simTry('petGear', () => { for (let sl = 0; sl < 3; sl++) for (let p = 0; p < 8; p++) { let k = 0; while (k++ < 60 && WonderGear.upgradePetGear(S, sl, p)?.ok); } });
   simTry('forge', () => { for (const { id: slot } of WonderGear.slots) { let k = 0; while (k++ < 25 && !Forge.awakenWhy(S, slot) && Forge.awaken(S, slot)); k = 0; while (k++ < 12 && !Forge.evoWhy(S, slot) && Forge.evolve(S, slot)); for (let i = 0; i < Forge.sets.length; i++) if (!Forge.setWhy(S, slot, i)) Forge.forge(S, slot, i); } });
   simTry('tierup', () => { const eq = WonderGear.state(S); for (const uid of Object.values(eq.equipped)) if (uid) { let k = 0; while (k++ < 10 && !WonderGear.tierUpWhy(S, uid) && WonderGear.tierUpGear(S, uid)?.ok); } });
   simTry('companions', () => { for (const key of Object.keys(WonderGear.companionTypes||{elf:1,mount:1,cloak:1,back:1,footprint:1,tail:1})) { let k = 0; while (k++ < 50 && WonderGear.improveCompanion(S, key)?.ok); } });
+  simTry('compup', () => { for (const key of ['elf', 'mount', 'cloak', 'back', 'footprint', 'tail']) {
+    if (key !== 'back') CompUp.upgrade(S, key, 999); let k = 0; while (k++ < 20 && CompUp.tierUp(S, key));
+    for (let i = 0; i < 3; i++) CompUp.useCharm(S, key, i, 999);
+    CompUp.fastEquip(S, key); for (const p of CompUp.worn(S, key)) if (p) CompUp.enhance(S, p.u, 999); } });
   simTry('talents', () => { let k = 0; while (Talents.left(S) > 0 && k++ < 400) { const t = Talents.list.find(t => Talents.learn(S, t.key, 1)); if (!t) break; } });
   for (const name of SIM_ROOMS) simTry('room:' + name, () => {
     const R = globalThis[name] || eval(name);
@@ -99,6 +117,10 @@ function simSpend() {
   });
   simTry('starform', () => { StarForm.improve(S, true); Lumenvine.improve(S, true); });
   simTry('ascent', () => { for (const c of ASCENT.all()) { let k = 0; while (k++ < 300 && !c.upgradeWhy(S) && c.upgrade(S)); } });
+  simTry('enhance', () => {
+    const eq = WonderGear.state(S); let k = 0, any = true;
+    while (any && k++ < 400) { any = false; for (const uid of Object.values(eq.equipped)) if (uid && WonderGear.perform(S, uid, 'enhance').ok) any = true; }
+  });
 }
 function simSnap(d) {
   const m = WonderGear.state(S).materials;
