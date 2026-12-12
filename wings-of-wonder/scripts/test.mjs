@@ -1485,7 +1485,8 @@ vm.runInContext(`{
  if(G.live(open-1)||!G.live(open)||!G.live(t)||G.live(d0+20.5*36e5)||G.length()!==1800)throw Error('Window 20:00-20:30 UTC');
  if(G.next(d0+21*36e5).start!==open+day||G.next(t).start!==open||G.next(d0+9*36e5).start!==open)throw Error('Next opening');
  if(G.venue(d0).id===G.venue(d0+day).id||G.venue(d0).id!==G.venue(d0+2*day).id)throw Error('Venues take turns by day');
- if(G.sit(S,60,t,10,0).xp||G.due(S,t)||G.mates(S,t).length||G.cheer(S,t,10,0))throw Error('Guild members only');
+ {const N=defaults(),gm=G.mates(N,t);if(!gm.length||!gm.every(x=>G.guests.includes(x.id))||!G.due(N,t)||!G.cheer(N,t,10,0)||!(G.sit(N,60,t,10,0).secs>0))throw Error('Open without a guild: AI guests');
+  delete N.gather;G.sit(N,301,t,1,0);if(!G.chestReady(N,t)||!G.due(N,d0+21*36e5))throw Error('Chest after five minutes');const ch=G.claimChest(N,t,10);if(!ch||!(ch.gold>0&&ch.pearls>0)||G.claimChest(N,t,10)||G.due(N,d0+21*36e5)||!G.valid(N.gather)||G.valid({...N.gather,chest:2}))throw Error('Chest once a day');}
  r.guildJoin(S,r.guildList[0].id);
  if(!G.due(S,t)||G.due(S,d0+12*36e5))throw Error('Due only while live');
  const m=G.mates(S,t),m2=G.mates(JSON.parse(JSON.stringify(S)),t);
@@ -1496,7 +1497,7 @@ vm.runInContext(`{
  const a=G.sit(S,5000,t,100,3);if(a.secs!==601||S.gather.secs!==601||a.ticks!==60||a.xp!==Math.round(60*G.rate(100,3))||S.gather.xp!==a.xp)throw Error('Sit caps at the time the window has run '+JSON.stringify(a));
  if(G.sit(S,10,t,100,3).secs)throw Error('Never more than has run');
  if(G.rate(100,0)!==G.xpPerTick(100)||!(G.rate(100,5)>G.rate(100,0)))throw Error('Guildmates raise the rate');
- delete S.gather;let x=G.sit(S,295,t,1,0);if(x.attended)throw Error('Not yet attended');x=G.sit(S,10,t,1,0);if(!x.attended||G.due(S,t))throw Error('Five minutes attended');if(G.sit(S,10,t,1,0).attended)throw Error('Attended once');
+ delete S.gather;let x=G.sit(S,295,t,1,0);if(x.attended)throw Error('Not yet attended');x=G.sit(S,10,t,1,0);if(!x.attended||!G.chestReady(S,t))throw Error('Five minutes attended');if(G.sit(S,10,t,1,0).attended)throw Error('Attended once');
  G.sit(S,1e6,open+18e5-1,1,0);if(S.gather.secs!==G.length())throw Error('Day cap = the window');
  const c=G.cheer(S,t,10,2);if(!c||c.xp!==Math.round(G.cheerTicks*G.rate(10,2))||G.cheer(S,t+3e4,10,2)||!G.cheer(S,t+6e4,10,2)||S.gather.cheers!==2)throw Error('Cheer once a minute');
  if(!G.valid(S.gather)||!valid(JSON.parse(JSON.stringify(S))))throw Error('Gathering save valid');
@@ -1506,15 +1507,16 @@ vm.runInContext(`{
  if(!Trail.kinds.some(k=>k[0]==='gather')||!Trail.kinds.some(k=>k[0]==='allyhelp'))throw Error('Wayfarer kinds');
  // the room
  const RN=Date.now;try{
-  Date.now=()=>t;S=defaults();go('gathering');let h=$('#main').innerHTML;if(screen!=='gathering'||!h.includes('Join a guild first')||!h.includes('data-back'))throw Error('No guild card');
+  Date.now=()=>t;S=defaults();go('gathering');let h=$('#main').innerHTML;if(screen!=='gathering'||!h.includes('gg-room')||!h.includes('Guests')||!h.includes('ggChest')||!h.includes('data-back'))throw Error('Room without a guild');
+  go('home');if(!$('#main').innerHTML.includes('gg-home live'))throw Error('Home icon lit while open');
   r.guildJoin(S,r.guildList[0].id);go('gathering');h=$('#main').innerHTML;if(!h.includes('gg-room')||!h.includes('gg-stage')||!h.includes('gg-fig me')||!h.includes('ggCheer()')||!h.includes('data-back'))throw Error('Live room');
-  const xp=S.xp;ggCheer();if(S.gather.cheers!==1||!(S.xp>xp))throw Error('Cheer from the room');ggRules();if(!$('#modalBody').innerHTML.includes('Guild Gathering'))throw Error('Rules');$('#modal').close();
+  const xp=S.xp;ggCheer();if(S.gather.cheers!==1||!(S.xp>xp))throw Error('Cheer from the room');ggRules();if(!$('#modalBody').innerHTML.includes('Evening Gathering'))throw Error('Rules');$('#modal').close();
   Date.now=()=>d0+12*36e5;showGathering();h=$('#main').innerHTML;if(!h.includes('The guild gathers soon')||!h.includes('ggWait'))throw Error('Closed card');
   Date.now=()=>t;guildPage='Info';go('cityGuild');h=$('#main').innerHTML;if(!h.includes('gg-banner')||!h.includes('ah-gbtn'))throw Error('Guild Info banner and Ally Help button');
   if(!cityDue('clan'))throw Error('Home Guild dot while due');
  }finally{Date.now=RN;ggStop();go('home')}
 }`,context);
-console.log('PASS: Guild Gathering: 20:00-20:30 UTC window, venues by day, seeded guildmates, EXP capped to the time run, cheer once a minute, attendance once, validation, room, banner.');
+console.log('PASS: Gathering: open to all (AI guests), chest after 5 minutes once a day, home icon, 20:00-20:30 UTC window, venues by day, seeded guildmates, EXP capped to the time run, cheer once a minute, attendance once, validation, room, banner.');
 vm.runInContext(`{
  const A=AllyHelp,r=WonderGear,t=Date.UTC(2026,11,5,9),day=864e5;S=defaults();
  const v=A.state(S,t,30,3);if(v.req.length!==A.requests||!v.req.every(([f,d])=>r.socialById[f]&&DUNGEONS.some(x=>x.id===d&&x.tier<=3)))throw Error('Board of the day');

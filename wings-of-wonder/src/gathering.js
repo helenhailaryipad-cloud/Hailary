@@ -11,8 +11,21 @@
 // - Cheers (ball: Toast, pool: Splash) once every `cheerEvery` seconds: `cheerTicks` ticks of EXP and an emote.
 // - Sitting `attendSecs` counts for the daily lists (trailTick('gather'): Wayfarer, Must-Do Time Limited window).
 // Optional save `S.gather {day, secs, xp, cheers, last}` (`Gathering.valid`). Rules first (pure), UI below GATHERING_UI.
+// Open to everyone (2026-12-12, user: "the pool once a day, sit there and get EXP and small rewards"): without a guild
+// the AI guests are the social folk (`guests`, `crowd`); a home icon (`gatherHomeIcon`) glows while it is open; after
+// `attendSecs` a Gathering Chest (`chest`, `claimChest`, optional `S.gather.chest`) is opened by hand once a day.
 // All numbers are placeholders.
 const Gathering = {
+  guests: ['nyra', 'kael', 'pip', 'vesper', 'briar', 'orin', 'wren', 'juno', 'lumi', 'thane'],
+  // who comes: guild members (key = guild id) or, without a guild, the AI guests
+  crowd(s) { return this.inGuild(s) ? { key: s.guild.id, ids: s.guild.members || [] } : { key: 'guest', ids: this.guests }; },
+  // Gathering Chest after `attendSecs`: a little gold, Moon Pearls and EXP drops (bag items)
+  chest(lv) { lv = Math.max(1, lv || 1); return { gold: 800 + 5 * lv, pearls: 100, items: [['exp1', 2], ['gold1', 1]] }; },
+  chestReady(s, now = Date.now()) { const v = s.gather; return !!v && v.day === this.day(now) && v.secs >= this.attendSecs && !v.chest; },
+  claimChest(s, now = Date.now(), lv = 1) {
+    if (!this.chestReady(s, now)) return null;
+    s.gather.chest = 1; return this.chest(lv);
+  },
   window: [20, 20.5],                 // UTC hours: 20:00-20:30
   tick: 10,                           // seconds per EXP tick
   perMate: .02,                       // +2% EXP per guildmate present
@@ -40,16 +53,15 @@ const Gathering = {
   frac(str) { return this.hash(str) / 4294967296; },
   state(s, now = Date.now()) {
     let v = s.gather;
-    if (!v || typeof v !== 'object' || Array.isArray(v) || v.day !== this.day(now)) v = s.gather = { day: this.day(now), secs: 0, xp: 0, cheers: 0, last: 0 };
+    if (!v || typeof v !== 'object' || Array.isArray(v) || v.day !== this.day(now)) v = s.gather = { day: this.day(now), secs: 0, xp: 0, cheers: 0, last: 0, chest: 0 };
     return v;
   },
   inGuild(s) { return !!(s && s.guild && s.guild.id); },
   // AI guildmates of the day: when each arrives and leaves (ms), seeded by guild + member + day; skipped ones are left out.
   mates(s, now = Date.now()) {
-    if (!this.inGuild(s)) return [];
-    const g = s.guild, { start } = this.span(now), len = this.length() * 1000, day = this.day(now), out = [];
-    (g.members || []).forEach((id, i) => {
-      const h = 'ga' + g.id + '#' + id + day;
+    const g = this.crowd(s), { start } = this.span(now), len = this.length() * 1000, day = this.day(now), out = [];
+    g.ids.forEach((id, i) => {
+      const h = 'ga' + g.key + '#' + id + day;
       if (this.frac(h + 'x') < this.skipOdds) return;
       const at = start + Math.floor(this.frac(h + 'a') * .55 * len), stay = Math.floor((.3 + .65 * this.frac(h + 's')) * len);
       out.push({ id, i, at, out: Math.min(start + len, at + stay), spot: i });
@@ -61,7 +73,7 @@ const Gathering = {
   // Adds `secs` seconds of sitting (only inside the window, never more than the window has run, never past its length).
   // Returns {xp, ticks, secs, attended}: xp = base EXP to award (the UI passes it to gain()).
   sit(s, secs, now = Date.now(), lv = 1, mates = 0) {
-    if (!this.inGuild(s) || !this.live(now) || !(secs > 0)) return { xp: 0, ticks: 0, secs: 0, attended: false };
+    if (!this.live(now) || !(secs > 0)) return { xp: 0, ticks: 0, secs: 0, attended: false };
     const v = this.state(s, now), ran = Math.floor((now - this.span(now).start) / 1000) + 1, cap = Math.min(this.length(), ran);
     const add = Math.max(0, Math.min(Math.floor(secs), cap - v.secs)); if (!add) return { xp: 0, ticks: 0, secs: 0, attended: false };
     const was = v.secs, ticks = Math.floor((was + add) / this.tick) - Math.floor(was / this.tick);
@@ -72,7 +84,7 @@ const Gathering = {
   },
   cheerLeft(s, now = Date.now()) { const v = this.state(s, now); return Math.max(0, v.last + this.cheerEvery * 1000 - now); },
   cheer(s, now = Date.now(), lv = 1, mates = 0) {
-    if (!this.inGuild(s) || !this.live(now) || this.cheerLeft(s, now) > 0) return null;
+    if (!this.live(now) || this.cheerLeft(s, now) > 0) return null;
     const v = this.state(s, now), xp = Math.round(this.cheerTicks * this.rate(lv, mates));
     v.last = now; v.cheers = Math.min(1000, v.cheers + 1); v.xp = Math.min(1e9, v.xp + xp);
     return { xp };
@@ -80,7 +92,8 @@ const Gathering = {
   // What a full window gives with n guildmates (for the rules card).
   full(lv, mates) { return Math.round(this.length() / this.tick * this.rate(lv, mates)); },
   due(s, now = Date.now()) {
-    if (!this.inGuild(s) || !this.live(now)) return false;
+    if (this.chestReady(s, now)) return true;
+    if (!this.live(now)) return false;
     const v = s.gather; return !(v && v.day === this.day(now) && v.secs >= this.attendSecs);
   },
   // AI chat lines: one every `chatEvery` ms, from a guildmate present at that moment (seeded, the same after a reload).
@@ -90,7 +103,7 @@ const Gathering = {
     const ven = this.venue(now), { start } = this.span(now), out = [];
     for (let k = Math.floor((now - start) / this.chatEvery); k >= 0 && out.length < n; k--) {
       const t = start + k * this.chatEvery, here = this.present(s, t); if (!here.length) continue;
-      const h = 'gc' + s.guild.id + this.day(now) + '#' + k, m = here[Math.floor(this.frac(h) * here.length)];
+      const h = 'gc' + this.crowd(s).key + this.day(now) + '#' + k, m = here[Math.floor(this.frac(h) * here.length)];
       const text = ven.lines[Math.floor(this.frac(h + 'l') * ven.lines.length)]; if (out.some(o => o.text === text)) continue;
       out.unshift({ from: m.id, text, t });
     }
@@ -100,7 +113,7 @@ const Gathering = {
     if (v === undefined) return true;
     const int = (n, max) => Number.isSafeInteger(n) && n >= 0 && n <= max;
     return !!v && typeof v === 'object' && !Array.isArray(v) && typeof v.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v.day)
-      && int(v.secs, this.length()) && int(v.xp, 1e9) && int(v.cheers, 1000) && int(v.last, 1e15);
+      && int(v.secs, this.length()) && int(v.xp, 1e9) && int(v.cheers, 1000) && int(v.last, 1e15) && (v.chest === undefined || v.chest === 0 || v.chest === 1);
   }
 };
 if (typeof globalThis !== 'undefined') globalThis.Gathering = Gathering;
@@ -118,8 +131,8 @@ const GG_FIGS = { f: [2, 4, 6, 8], m: [1, 3, 5, 7] };
 // each guildmate a different figure of their sex (in the order of the guild's member list, offset by the guild id)
 function ggFig(id) {
   const sex = x => (typeof folk === 'function' ? folk(x)?.sex : '') === 'f' ? 'f' : 'm', list = GG_FIGS[sex(id)];
-  const same = (S.guild?.members || []).filter(x => sex(x) === sex(id)), k = same.indexOf(id);
-  return 'arena-fig-' + list[((k < 0 ? Gathering.hash(id) : k) + Gathering.hash(S.guild?.id || '')) % list.length];
+  const c = Gathering.crowd(S), same = c.ids.filter(x => sex(x) === sex(id)), k = same.indexOf(id);
+  return 'arena-fig-' + list[((k < 0 ? Gathering.hash(id) : k) + Gathering.hash(c.key)) % list.length];
 }
 function ggName(id) { return id === 'me' ? esc(S.name) : esc(folk(id)?.name || id) + ' <small>AI</small>'; }
 function ggClock(ms) { const t = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0'); }
@@ -127,6 +140,27 @@ function ggLocal(t) { return new Date(t).toLocaleTimeString([], { hour: '2-digit
 function ggStop() { if (ggTimer) { clearInterval(ggTimer); ggTimer = 0; } }
 function ggStart() { if (!ggTimer) { ggLast = Date.now(); ggAcc = 0; ggTimer = setInterval(ggTick, 1000); } }
 function gatherOpen() { go('gathering'); }
+function ggMates() { return Gathering.inGuild(S) ? 'Guildmates' : 'Guests'; }
+function ggBack() { if (Gathering.inGuild(S) && ggFrom === 'guild') guildGo('Info'); else go('home'); }
+let ggFrom = 'home';
+// the Gathering Chest button: progress to `attendSecs`, then Open, then a tick
+function ggChestHtml(now = Date.now()) {
+  const v = Gathering.state(S, now), need = Gathering.attendSecs;
+  if (v.chest) return `<button class="gg-chest done" id="ggChest" disabled>${denPlain}<img src="${artPath('comp-bag-items')}" alt=""><span>Chest opened ✓</span></button>`;
+  if (v.secs >= need) return `<button class="gg-chest ready" id="ggChest" onclick="ggChestOpen()">${denPlain}<span>🎁 Open the chest</span></button>`;
+  return `<button class="gg-chest" id="ggChest" disabled>${denPlain}<span>🎁 Chest in ${ggClock((need - v.secs) * 1000)}</span><i style="width:${v.secs / need * 100}%"></i></button>`;
+}
+function ggChestOpen() {
+  const now = Date.now(), r = Gathering.claimChest(S, now, level()); if (!r) return;
+  S.gold += r.gold; S.pearls = (S.pearls || 0) + r.pearls;
+  for (const [id, n] of r.items) WonderGear.bagAdd(S, id, n);
+  save();
+  const g = { gold: r.gold, pearls: r.pearls, items: Object.fromEntries(r.items) };
+  if (typeof bagArtVars === 'function') bagArtVars();
+  resultShow({ win: true, title: 'Gathering Chest', kicker: esc(Gathering.venue(now).name), stars: null,
+    body: `<div class="bag-gains">${typeof mustGains === 'function' ? mustGains(g) : ''}</div>`, buttons: [['Collect', 'gold', '']] });
+  const b = document.getElementById?.('ggChest'); if (b) b.outerHTML = ggChestHtml(now);
+}
 function ggHeroPic() { try { return reinaWorldLookPath(); } catch { return artPath('title-archer'); } }
 function ggFigure(id, k, ven, hero) {
   const at = hero ? GG_HERO : GG_SPOTS[k % GG_SPOTS.length], src = hero ? ggHeroPic() : artPath(ggFig(id));
@@ -135,32 +169,26 @@ function ggFigure(id, k, ven, hero) {
 }
 function ggRules() {
   const G = Gathering, lv = level(), sp = G.next();
-  popup(`<div class="gg-pop"><h2>Guild Gathering</h2><p>1. Once a day from <b>${ggLocal(sp.start)}</b> to <b>${ggLocal(sp.end)}</b> (your time; ${String(G.window[0]).padStart(2, '0')}:00 UTC) the guild meets at the Starlight Ball or Moonpool Springs; they take turns by day.</p>
-    <p>2. Stay on the venue screen: every ${G.tick} s you gain ${G.xpPerTick(lv)} hero EXP, +${Math.round(G.perMate * 100)}% for every guildmate present (AI adventurers come and go).</p>
+  popup(`<div class="gg-pop"><h2>Evening Gathering</h2><p>1. Once a day from <b>${ggLocal(sp.start)}</b> to <b>${ggLocal(sp.end)}</b> (your time; ${String(G.window[0]).padStart(2, '0')}:00 UTC) everyone meets at the Starlight Ball or Moonpool Springs; they take turns by day. Your guild comes along; without a guild, AI guests keep you company.</p>
+    <p>2. Stay on the venue screen: every ${G.tick} s you gain ${G.xpPerTick(lv)} hero EXP, +${Math.round(G.perMate * 100)}% for every guest present (AI adventurers come and go).</p>
     <p>3. ${G.venues[0].cheer} / ${G.venues[1].cheer} once a minute for a little extra EXP.</p>
     <p>4. A full half hour gives about ${fmt(G.full(lv, 3))} EXP at your level. Your time is kept if you step away; it does not run while the screen is closed.</p>
-    <p>5. Sitting ${G.attendSecs / 60} minutes counts for Wayfarer Quests and the Time Limited list.</p></div>`);
+    <p>5. After ${G.attendSecs / 60} minutes a Gathering Chest opens once a day: a little gold, Moon Pearls and Dew of Wisdom. It also counts for Wayfarer Quests and the Time Limited list.</p></div>`);
   $('#modal')?.classList?.add('bw-pop', 'gg-mpop');
 }
 function showGathering() {
   const now = Date.now(), ven = Gathering.venue(now), live = Gathering.live(now), g = S.guild;
   const sp = Gathering.next(now), nv = Gathering.venue(sp.start);
-  const top = (title, pill) => `<div class="gg-top"><button class="gg-back" data-back aria-label="Back" onclick="guildGo('Info')">‹</button><div class="gg-ribbon">${title}</div>${pill}<button class="gg-q" aria-label="Rules" onclick="ggRules()">${denPlain}?</button></div>`;
-  if (!g || !g.id) {
-    ggStop();
-    $('#main').innerHTML = `<section class="gg-room closed" style="--gg-bg:url('${artPath(ven.art)}')">${top('Guild Gathering', '')}
-      <div class="gg-card"><h3>Join a guild first</h3><p>Every evening the guild gathers at the Starlight Ball or Moonpool Springs. Guild members who stay gain hero EXP, more with every guildmate there.</p>
-      <button class="gg-gold" onclick="guildGo('Info')">${denPlain}Find a guild</button></div></section>`;
-    return;
-  }
+  const top = (title, pill) => `<div class="gg-top"><button class="gg-back" data-back aria-label="Back" onclick="ggBack()">‹</button><div class="gg-ribbon">${title}</div>${pill}<button class="gg-q" aria-label="Rules" onclick="ggRules()">${denPlain}?</button></div>`;
   if (!live) {
     ggStop();
     const v = Gathering.state(S, now), today = v.secs > 0;
     $('#main').innerHTML = `<section class="gg-room closed" style="--gg-bg:url('${artPath(nv.art)}')">${top(esc(nv.name), '')}
-      <div class="gg-card"><h3>The guild gathers soon</h3><p>The <b>${esc(nv.name)}</b> opens at <b>${ggLocal(sp.start)}</b> and lasts until <b>${ggLocal(sp.end)}</b> (your time). Stay with your guildmates for hero EXP.</p>
+      <div class="gg-card"><h3>The guild gathers soon</h3><p>The <b>${esc(nv.name)}</b> opens at <b>${ggLocal(sp.start)}</b> and lasts until <b>${ggLocal(sp.end)}</b> (your time). Stay a while for hero EXP; after ${Gathering.attendSecs / 60} minutes a chest waits for you.</p>
       <p class="gg-next">Next opening in <b id="ggWait">${ggClock(sp.start - now)}</b></p>
       ${today ? `<p class="gg-today">Today you stayed ${Math.round(v.secs / 60)} min and gained <b>${fmt(v.xp)}</b> EXP.</p>` : ''}
-      <button class="gg-gold" onclick="guildGo('Info')">${denPlain}Back to the guild</button></div></section>`;
+      ${v.secs >= Gathering.attendSecs ? `<div class="gg-act">${ggChestHtml(now)}</div>` : ''}
+      <button class="gg-gold" onclick="ggBack()">${denPlain}Back</button></div></section>`;
     ggShown = 'closed'; ggStart();
     return;
   }
@@ -172,10 +200,10 @@ function showGathering() {
     <div class="gg-stage" id="ggStage">${figs}<div class="gg-fx" id="ggFx"></div></div>
     <div class="gg-panel">
       <div class="gg-stats"><span><small>EXP today</small><b id="ggXp">${xpFmt(v.xp)}</b></span><span><small>Stayed</small><b id="ggMin">${ggClock(v.secs * 1000)}</b><em>/ ${Gathering.length() / 60}:00</em></span>
-        <span><small>Guildmates</small><b id="ggMates">${here.length}</b><em id="ggBonus">+${Math.round(here.length * Gathering.perMate * 100)}% EXP</em></span><span><small>Every ${Gathering.tick} s</small><b id="ggRate">+${xpFmt(rate)}</b><em>EXP</em></span></div>
+        <span><small>${ggMates()}</small><b id="ggMates">${here.length}</b><em id="ggBonus">+${Math.round(here.length * Gathering.perMate * 100)}% EXP</em></span><span><small>Every ${Gathering.tick} s</small><b id="ggRate">+${xpFmt(rate)}</b><em>EXP</em></span></div>
       <i class="gg-bar"><u id="ggBar" style="width:${(v.secs % Gathering.tick) / Gathering.tick * 100}%"></u></i>
       <div class="gg-chat" id="ggChat">${ggChatHtml(now)}</div>
-      <div class="gg-act"><button class="gg-gold" id="ggCheer" onclick="ggCheer()">${denPlain}<span>${ven.emote} ${ven.cheer}</span><small id="ggCd"></small></button></div>
+      <div class="gg-act">${ggChestHtml(now)}<button class="gg-gold" id="ggCheer" onclick="ggCheer()">${denPlain}<span>${ven.emote} ${ven.cheer}</span><small id="ggCd"></small></button></div>
     </div></section>`;
   ggPaintCheer(now); ggStart();
 }
@@ -209,7 +237,7 @@ function ggTick() {
   if (typeof screen === 'undefined' || screen !== 'gathering') return ggStop();
   const now = Date.now(), dt = (now - ggLast) / 1000; ggLast = now;
   if (typeof document !== 'undefined' && document.hidden) return;
-  const live = Gathering.live(now) && Gathering.inGuild(S);
+  const live = Gathering.live(now);
   if (ggShown === 'closed') {
     if (live) return showGathering();
     const w = document.getElementById?.('ggWait'); if (w) w.textContent = ggClock(Gathering.next(now).start - now); return;
@@ -234,6 +262,7 @@ function ggTick() {
     ggAcc -= whole;
     const r = Gathering.sit(S, whole, now, level(), here.length);
     if (r.attended && typeof trailTick === 'function') trailTick('gather');
+    if (r.attended) { const b = document.getElementById?.('ggChest'); if (b) b.outerHTML = ggChestHtml(now); }
     if (r.xp) { const got = gain(0, 0, r.xp).xp; ggFloat('+' + fmt(got) + ' EXP', [GG_HERO[0] + (Math.random() - .5) * 10, GG_HERO[1] + 46], 'xp'); }
     else if (r.attended) save();
     // now and then a guildmate shows an emote
@@ -245,9 +274,20 @@ function ggTick() {
   const bar = document.getElementById?.('ggBar'); if (bar) bar.style.width = (v.secs >= Gathering.length() ? 100 : (v.secs % Gathering.tick) / Gathering.tick * 100) + '%';
   const chat = document.getElementById?.('ggChat'), html = ggChatHtml(now); if (chat && chat.innerHTML !== html) chat.innerHTML = html;
   ggPaintCheer(now);
+  const cb = document.getElementById?.('ggChest'); if (cb && !v.chest && v.secs < Gathering.attendSecs) cb.outerHTML = ggChestHtml(now);
+}
+// Home icon (right column): the venue's name, "Open · 12:04" / "in 6h" and a glow while it is open; "!" = Gathering.due.
+function gatherBadge(now = Date.now()) {
+  const live = Gathering.live(now), sp = Gathering.next(now), m = Math.ceil((live ? Gathering.span(now).end - now : sp.start - now) / 6e4);
+  const t = m >= 60 ? Math.floor(m / 60) + 'h ' + (m % 60 ? m % 60 + 'm' : '') : m + 'm';
+  return live ? `<em class="fish-open gg-badge">Open · ${t.trim()}</em>` : `<em class="fish-shut gg-badge">in ${t.trim()}</em>`;
+}
+function gatherHomeIcon() {
+  const now = Date.now(), live = Gathering.live(now), ven = Gathering.venue(Gathering.next(now).start);
+  return `<button class="city-icon gg-home${live ? ' live' : ''}" onclick="ggFrom='home';gatherOpen()" aria-label="${esc(ven.name)}"><span class="city-glyph"><img src="${artPath('gather-icon')}" alt="">${Gathering.due(S, now) ? '<i class="city-notice" aria-hidden="true">!</i>' : ''}</span><span class="city-caption">${ven.id === 'pool' ? 'Moonpool' : 'Ball'}</span></button>`;
 }
 // Guild Info banner (cityGuild) and the Must-Do / home hooks read this.
 function gatherBanner() {
   const now = Date.now(), live = Gathering.live(now), sp = Gathering.next(now), ven = Gathering.venue(sp.start);
-  return `<button class="gg-banner" style="--gg-bg:url('${artPath(ven.art)}')" onclick="gatherOpen()">${denPlain}<b>${esc(ven.name)}</b><small>${live ? 'Live now · gather for EXP' : 'Guild Gathering · ' + ggLocal(sp.start)}</small>${Gathering.due(S, now) ? '<i class="gld-dot"></i>' : ''}</button>`;
+  return `<button class="gg-banner" style="--gg-bg:url('${artPath(ven.art)}')" onclick="ggFrom='guild';gatherOpen()">${denPlain}<b>${esc(ven.name)}</b><small>${live ? 'Live now · gather for EXP' : 'Guild Gathering · ' + ggLocal(sp.start)}</small>${Gathering.due(S, now) ? '<i class="gld-dot"></i>' : ''}</button>`;
 }

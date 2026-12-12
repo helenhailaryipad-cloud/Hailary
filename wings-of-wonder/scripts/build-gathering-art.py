@@ -36,3 +36,13 @@ im = Image.open(SRC / 'allyhelp' / 'shop.webp').convert('RGB')
 out = OUT / 'help-shop.webp'
 im.save(out, 'WEBP', quality=93, method=6)
 print(out.name, im.size, out.stat().st_size)
+# Home icon of the evening Gathering (2026-12-12, image model, hud-isle-skyship as style reference): a moonlit spring pool
+# with lanterns, transparent -> gather-icon 384 px q95 (home right column, gathering.js gatherHomeIcon).
+g = Image.open(SRC / 'gathering' / 'icon.webp').convert('RGBA')
+a = g.getchannel('A').point(lambda v: 0 if v < 24 else v); g.putalpha(a)
+g = g.crop(g.getbbox()); side = max(g.size)
+sq = Image.new('RGBA', (side, side), (0, 0, 0, 0)); sq.paste(g, ((side - g.width) // 2, (side - g.height) // 2))
+sq = sq.resize((384, 384), Image.LANCZOS)
+out = OUT / 'gather-icon.webp'
+sq.save(out, 'WEBP', quality=95, method=6)
+print(out.name, sq.size, out.stat().st_size)

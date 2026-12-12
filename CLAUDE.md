@@ -3920,6 +3920,15 @@ CSS "Guild Gathering" at the end of `stage.css`. Placeholders throughout.
 - Art (image model): `art-source/gathering/{ball,pool}.webp` -> `gather-ball`, `gather-pool` 1024 x 1536 q93 (+ AVIF) by
   `scripts/build-gathering-art.py`; chat preview: `STORE`.
 
+## Gathering for everyone (2026-12-12)
+User: "the pool, once a day, sit there and get EXP and small rewards". Guild Gathering is open to every hero now (no guild needed, not on the
+Level road): without a guild the AI guests are the social folk (`Gathering.guests`, `crowd(s)`: guild members or guests; labels "Guests").
+Home right column has a fourth icon (`gatherHomeIcon()`, after Cloud War; caption Moonpool / Ball, a cyan glow while 20:00-20:30 UTC is live,
+"!" = `Gathering.due`; art `gather-icon`, image model, `art-source/gathering/icon.webp`, `build-gathering-art.py`); the column's rows are
+6.3cqh and Daily / Gameplay / Bounty / Hunting start at 46.5%. After `attendSecs` 5 minutes a Gathering Chest (`chest(lv)`: 800 + 5 x level gold,
+100 Moon Pearls, 2 Dew of Wisdom, a Coin Pouch) is opened by hand once a day (`#ggChest` in the room, also on the closed card that day;
+`claimChest`, optional `S.gather.chest` 0/1). Back goes home unless it was opened from the Guild banner. Placeholders.
+
 ## Ally Help (2026-12-05, built by a helper agent)
 User: "points for helping others clear dungeons", then reference photos (team of three, 3-star Victory with "Obtain ..." and Items
 Obtained, thank-you notes with 2 badges, a badge shop restocking daily). `src/allyhelp.js` (rules `AllyHelp`, UI below
