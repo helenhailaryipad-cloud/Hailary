@@ -2783,6 +2783,8 @@ counters reset 00:00 UTC, shop limits on Monday). Every member besides Reina is 
 - Hosted bundle headroom is only about 0.1 MB now: compress older art before adding pictures.
 - Guild Beast hero EXP (2026-12-12, user): the daily claim (`guildClaimBoss`, once a UTC day) also pays hero EXP `guildRules.bossXp` 300 +
   `bossXpPerLv` 3 x level (Lv. 300: 1,200, about the pool's evening). Placeholders.
+- Guild Beast on a platform (2026-12-12, user: "it stands as if in the air"): a pale gold-rimmed marble disc under the beast
+  (`.gld-boss-art::before/::after`, CSS "Guild Beast stands on a platform" at the end of `stage.css`).
 - Not done: guild wars, guild quests, applications from other players, roles management, Hire.
 - Light look (2026-12-02): Info / Member / Ranking / Red Envelope, Academy, Beast, Shop and the join screen keep the hall
   picture with ivory cards and dark text (CSS "Guild rooms, light look" at the end of `stage.css`); guild pop-ups open
