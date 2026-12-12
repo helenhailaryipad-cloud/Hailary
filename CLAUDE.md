@@ -4153,7 +4153,9 @@ light room, painted island `place-map` with five pins; the hero's face marks the
 Grove Lv. 15, Amberwatch Fortress Lv. 40, Lantern Bay Lv. 125, Pharos Spire Lv. 250 (hero level; `WOW_NO_GATE` opens all). Tap a pin -> a
 light "Notice" card "Go to <place>?" (`placeTap`, `placeGo`), Confirm saves optional `S.place` (id string, validated in `valid()`) and the home
 background becomes that painting through the CSS variable `--home-bg` on `.city-hud` (`placeBgStyle`; the soft veil from "Calmer home background"
-stays). Purely cosmetic. Art (image model, edits of `sunny-garden.webp`): `art-source/places/place-*.png` -> `place-<id>.webp` (1024 x 1536 q93) and
+stays). Home dais (2026-12-12, user circled the hero's feet in Whisperwood Grove: "as if in the air"): every place but the Sky Garden (its painting has
+the stone circle) puts a painted marble dais under the hero and the pets (`img.home-dais` in `home()`, art `home-dais` from `art-source/places/dais.webp`,
+`build-places-art.py`; CSS "Home dais": centred on the feet line 63.6%, width min(66%, 46cqh); chat preview: STORE). Purely cosmetic. Art (image model, edits of `sunny-garden.webp`): `art-source/places/place-*.png` -> `place-<id>.webp` (1024 x 1536 q93) and
 `place-map.webp` (navy cut to alpha) by `scripts/build-places-art.py`; chat preview: `place-*` in `STORE`. Not done: the Elf Broadcast icon was removed
 from home the same day (user: "can be removed").
 

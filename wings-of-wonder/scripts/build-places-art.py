@@ -38,3 +38,6 @@ out = out.crop(bbox)
 out.save(OUT / 'place-map.webp', quality=95, method=6)
 print('map', out.size, 'bg', bg)
 for n in ('grove', 'fortress', 'bay', 'spire', 'map'): print(n, (OUT / f'place-{n}.webp').stat().st_size)
+# Home dais (2026-12-12): the hero and her pets stand on it in every place but the Sky Garden (painted circle there).
+d = Image.open(SRC / 'dais.webp').convert('RGBA'); d = d.crop(d.split()[3].getbbox())
+d.save(OUT / 'home-dais.webp', quality=95, method=6); print('dais', d.size, (OUT / 'home-dais.webp').stat().st_size)
