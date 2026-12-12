@@ -102,6 +102,13 @@ limiting yourself in everything". Free sources stay small; prisms (bought with m
 Materials (`Store.mats`: 32 core materials, every day, for prisms, `matMax` 5 each a UTC day, the n-th buy costs base x `matSteps`
 1 / 1 / 1.5 / 2 / 3; `matBuy`, save keys `m<i>` in `S.store.b`, kept by a gold Refresh; UI `storeMatTile`, `storeMat`). Placeholders.
 
+Gold (2026-12-12, user: "дальше по экономике, золото"): gold netted +60k a day because every gear piece stopped at +20 and a new
+piece started at +0, so nobody switched gear. Now the enhance cap rises with the tier (`enhanceCap` in gear-data.js: T1 +20, +`enhancePerTier`
+10 a tier, T31 +320; cost per level unchanged: gold 150 + 100 x level, crystals 2 + level / 4) and enhancement follows the SLOT on equip
+(`enhanceSwap` / `enhanceMove` in `perform('equip')` and `autoEquipBest`: the new piece takes the worn level up to its cap, the old piece the
+rest). Bag Enhancement Bonus has 40 rows. Sim (full-day bot, 30 days): gold now ends ~130k instead of 1.8M (enhance ~59k a day, Forge 36k),
+power 216k (was 180k). Gold is the pace limit now; crystals still pile (~82k on day 30): next.
+
 ## Visual style rule (user, 2026-11-25)
 "Try not to put everything into black frames": no dark boxes, dark bars or dark framed panels around content by
 default. Prefer light, airy surfaces (sky-blue / ivory cards, soft gradients), content floating on the art, icons
