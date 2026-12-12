@@ -121,6 +121,8 @@ full-day bot): crystals in 900 a day (was 2,950), 18k left (was 80k); companion 
 pet gear, tier-up, enhance); Lv. 602, power ~990k (companion growth). Still piling, no sink at that stage: star shards ~140 a day,
 essence ~80 (Dark Gold+ crafting only), old Sky Gems ~70 (sockets + high crafts), pet treats ~65 (pets wait for rebirth stones).
 The bot still does not spend Back Accessory essences, Rank Advance sigils, Vigor Tonics, Wish Tickets, Enchant Scrolls. Placeholders.
+Piles are fine (2026-12-12, sim 30 days: prisms 7.4k, pearls 223k, crystals 17.6k, star shards 4.7k, essence 2.5k, old Sky Gems 2k, pet
+treats 1.9k left; user: "let the prisms stay, everything stays and piles up"): no exchange shop, no cuts; leave these sources as they are.
 
 ## Visual style rule (user, 2026-11-25)
 "Try not to put everything into black frames": no dark boxes, dark bars or dark framed panels around content by
