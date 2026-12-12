@@ -2399,6 +2399,11 @@ Morphing) and the disabled Upgrade with an empty bar; the right card now says wh
 system (`grow` in `skinPages`: Fashion Wings / Bow, Forge Awaken / Set, Pets, Pet Evolution, Star Rites). Morphing stays a
 preview (wings too), Appearance opens the real Fashion room on Wings / Bow (`fashionOpen(cat)`: `go('fashion')` resets the
 tab to Garment, which also broke the Power Up "Upgrade Frame / Bubble" rows; they use it now).
+Spirit Gear overview (2026-12-12, user circled the seven bottom tabs: "each icon, unclear what it means"): `citySkin()` is rebuilt as `.sk2-room`
+("Spirit Gear"): tabs = each room's own current picture + its real name (Wings, Soulforge, Hallowed Bow, Pet Aura, Radiance, Aegis, Spirit
+Dragon; `SKIN_ROOMS`), red dot = the room's `due`, padlock when not open on the Level road; the card says what it is, what it raises, its level,
+the stats it gives now (`R.bonus`), where materials drop, and a gold "Open <room>" button. The fake Morphing variants, Hide and Appearance are gone.
+CSS "Skin room, clear tabs" at the end of `stage.css`. Notes above about the old Skin pages are outdated.
 
 ## Apparel tiers and Apparel Records (2026-12-03)
 User photos of the reference's Fashion page (item stats with ▲ next tier, Tier-up) and its Apparel Records (rows T1-T51
