@@ -3215,6 +3215,7 @@ a name with a dice, then a list of up to three characters (face, name, level), t
   version (from the untracked `scripts/.build-cache/lowres/`, else resized); pack-store.js swaps WOW_PACK to the store
   urls only after a probe image from the store has loaded (`WOW_STORE_OK`), so a broken store falls back to the copies.
 - No welcome toasts (2026-12-10, user): entering the game, creating a hero and resuming after a reload show no "Welcome ..." note.
+  Also none on moving to a World Map place or joining a guild (2026-12-12, user crossed out "Welcome to Sky Garden!"; `placeGo`, `guildJoinPick`).
 - Classes (`Heroes.classes`): Archer (Reina's look, bow fights) and Saber (user 2026-11-29: "the more muscular the more
   interesting", "a sword for the muscular one"): male hero, default name Arden (`menNames`; the dice picks men's names).
 - Saber, first slice: base body = the middle candidate "2+" (user: "the middle one is fine"; `art-source/fitting-control/male/base.webp`; all
