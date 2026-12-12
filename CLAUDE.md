@@ -585,7 +585,7 @@ reference's boss roulette. The boss wheel is a full-screen light room, screen `b
 returns there). Rules in `WonderAdventure` (`adventure-data.js`):
 - 12 fields (`wheel`): three of 88 prisms, Starlit Vouchers 10/10/15/30, Wish Tickets 2/2/3 (bag), 20 crystals, 700 gold.
   A spin never lands on a field claimed today (`spin`, `wheelToday`), so the whole wheel = 264 prisms a day.
-- Spins come from daily boss-kill milestones `WHEEL_STEPS` 1,2,3,4,5,6,8,10,12,15,20,30 (Obtain per row, `stepClaim`).
+- Spins come from daily boss-kill milestones `WHEEL_STEPS` 1,2,3,4,6,7,9,12,15,20,25,30 (1-9 as on the reference wheel, user photo 2026-12-12; prism fields stay 3 x 88, user agreed) (Obtain per row, `stepClaim`).
   Boss kills today (`bossKills`, `addBossKill`) = dungeon guardians only (`victory`, which no longer gives a spin by
   itself; Cloud War defenders do not count). Bosses, milestones and the wheel reset at 00:00 UTC; unused spins stay.
 - Optional save fields in `S.adventure`: `wheelDay`, `wheelOpen`, `wheelGot`, `bossDay {day,n}`, `wheelSkip`

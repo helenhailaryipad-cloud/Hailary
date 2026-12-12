@@ -15,7 +15,7 @@ const wheel=[{label:'88 prisms',prisms:88,kind:'prism'},{label:'15 Starlit Vouch
 // lands on a claimed field, spins come from daily boss-kill milestones, everything resets at 00:00 UTC). Boss kills =
 // dungeon guardians beaten today (each costs boss energy) (addBossKill). Optional save fields: a.wheelDay, a.wheelOpen
 // [field indices claimed today], a.wheelGot [milestone indices claimed today], a.bossDay {day,n}, a.wheelSkip.
-const WHEEL_STEPS=[1,2,3,4,5,6,8,10,12,15,20,30];
+const WHEEL_STEPS=[1,2,3,4,6,7,9,12,15,20,25,30];// 1-9 as on the reference's wheel (user photo 2026-12-12), the rest ours
 function wheelToday(s){const a=state(s),day=globalThis.WonderProgress.day();if(a.wheelDay!==day){a.wheelDay=day;a.wheelOpen=[];a.wheelGot=[]}return a;}
 function bossKills(s){const a=s.adventure||{},day=globalThis.WonderProgress.day();return a.bossDay?.day===day?a.bossDay.n:0;}
 function addBossKill(s,n=1){const a=state(s),day=globalThis.WonderProgress.day();a.bossDay={day,n:bossKills(s)+n};}
