@@ -2407,6 +2407,11 @@ CSS "Skin room, clear tabs" at the end of `stage.css`. Notes above about the old
 Then (same day, user: "each of them is upgraded with materials, I sent you everything in photos"): the dock's Skin button opens the upgrade
 room itself (`go('citySkin')` -> `skinOpen()`: the last room used `skinLast`, else the first open one), and every room's bottom switch
 (`sfSwitch` -> `skinTabs(here)`) is the row of seven picture tabs (CSS "Spirit gear rooms"). The overview `citySkin()` is no longer reached from the dock.
+Daily dungeon line in every one of the seven rooms (same day, user photos of the reference's Auto Sweep: "materials come every day from the dungeons,
+swept; the amount depends on the sweep level"): above the picture tabs `skinDunBar(here)` (gear-ui.js, `SKIN_DUN` room -> MatDun id) shows the room's
+Material Dungeon at its best 3-star difficulty, attempts today and "+N a sweep" (material x2, rises with the difficulty), and Sweep ×n (`skinDunSweep`:
+every attempt left, then "Raid Completed") / Challenge (`skinDunGo` opens that dungeon in Gameplay -> Material) / + Attempts (`matBuyPop`) / 🔒 Lv. N.
+CSS "Daily dungeon line in the upgrade rooms" (`.sd2-*`, one line under 760 px tall).
 
 ## Apparel tiers and Apparel Records (2026-12-03)
 User photos of the reference's Fashion page (item stats with ▲ next tier, Tier-up) and its Apparel Records (rows T1-T51

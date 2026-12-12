@@ -19592,3 +19592,20 @@ html body #stage #main .sk2-go .ul-chip{display:none}
 html body #stage #main .wg-rooms.sk2-tabs{display:grid;grid-template-columns:repeat(7,1fr);gap:1.2%;padding:0 2.2% max(8px,env(safe-area-inset-bottom))}
 html body #stage #main .wg-rooms.sk2-tabs button.sk2-tab{border-radius:12px;padding:4px 2px 5px;font:700 min(2.4cqw,1.7cqh) Arial,sans-serif!important}
 html body #stage #main .wg-rooms.sk2-tabs .sk2-tab img{width:min(78%,6.4cqh)}
+
+/* Daily dungeon line in the upgrade rooms (2026-12-12): material, dungeon (difficulty), attempts, Sweep. */
+html body #stage #main .sd2-bar{display:flex;align-items:center;gap:2.2%;margin:0 2.2% 6px;padding:5px 8px;border-radius:14px;background:linear-gradient(#fffdf6,#f6edd6);border:1.5px solid #e2c98a;box-shadow:0 2px 6px #7a5a2018}
+html body #stage #main .sd2-ico{flex:0 0 auto;width:min(8cqw,5cqh);aspect-ratio:1;display:grid;place-items:center}
+html body #stage #main .sd2-ico>*{width:100%;height:100%}
+html body #stage #main .sd2-txt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.15}
+html body #stage #main .sd2-txt b{font:800 min(3.3cqw,2.2cqh) Arial,sans-serif;color:#4a2f12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #stage #main .sd2-txt small{font:700 min(2.7cqw,1.8cqh) Arial,sans-serif;color:#7a6040}
+html body #stage #main button.sd2-go{flex:0 0 auto;position:relative;min-width:0;height:auto;padding:7px 14px;border-radius:999px;border:1.5px solid #c9a24a;background:linear-gradient(#fff6c8,#f2d97c);color:#4a2f12;font:800 min(3.3cqw,2.2cqh) Arial,sans-serif!important;text-shadow:none;box-shadow:0 2px 4px #8a6a2030}
+html body #stage #main button.sd2-go::before,html body #stage #main button.sd2-go::after{display:none}
+html body #stage #main button.sd2-go.v{background:linear-gradient(#f4eeff,#ddd0f6);border-color:#a993d6;color:#3e2a66}
+html body #stage #main .sd2-not{font:800 min(3cqw,2cqh) Arial,sans-serif;color:#8a7a66}
+@media (max-height:760px){html body #stage #main .sd2-bar{padding:2px 8px;margin-bottom:4px}html body #stage #main .sd2-ico{width:min(7cqw,4cqh)}html body #stage #main button.sd2-go{padding:4px 12px}html body #stage #main .sd2-txt small{font-size:min(2.4cqw,1.6cqh)}}
+html body #stage #main .sd2-n{font-style:normal;color:#2f8a3a;margin-left:4px}
+@media (max-height:760px){html body #stage #main .sd2-txt small{display:none}html body #stage #main .sd2-bar{padding:1px 8px}html body #stage #main .sd2-ico{width:min(6cqw,3.6cqh)}html body #stage #main button.sd2-go{padding:3px 12px}}
+html body #stage #main button.sd2-go{min-height:0!important;line-height:1.1}
+@media (max-height:760px){html body #stage #main button.sd2-go{padding:4px 12px!important}html body #stage #main .sd2-bar{margin-top:-2px}}
