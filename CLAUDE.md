@@ -1799,6 +1799,7 @@ Morphing). Level / tier stay in `S.companions[key]`, caps raised to `COMP_LV_MAX
   `S.compup {x, tp, ch, st, eq, bag, uid}` (`CompUp.valid`). Icons (image model) `forge-compStone/charmDust/charmMist/charmSun/
   compDust`; chat preview: `compup-*`, `forge-comp*`, `forge-charm*` in `STORE`. Not built: Advance /
   Sublime, Gear Assist, extra gear slots, Transform by tier.
+- No ×10 on the Upgrade page (2026-12-12, user: "we do not need such ×10"): only the gold Upgrade button (`cuUpgradeBody`).
 
 ## Pets tab (2026-11-19)
 Home -> Pet (`cityPet()` in `gear-ui.js`, screen id `cityPet`) was rebuilt after four reference photos (root

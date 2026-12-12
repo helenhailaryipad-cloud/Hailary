@@ -614,7 +614,7 @@ function cuUpgradeBody(key) {
     stats: cuRows(now.stats, nx && nx.stats) + `<div><b>${WonderGear.companionTypes[key].name} Stats</b><span>${cuNum(now.pct)}%</span><em></em></div>`,
     action: `<small>Lv. ${c.level} / ${CompUp.lvMax}</small><div class="cu-bar"><i style="width:${Math.min(100, x / need * 100)}%"></i><span>${x}/${need}</span></div>
       <div class="cu-act"><button class="cu-ess" onclick="bagOpen('i:${mat}')">${denPlain}${bagIcon(mat)}<b>${fmt(have)}</b></button>
-      <span class="cu-btns"><button class="spirit-gold" onclick="cuUpgrade(1)" ${why ? 'disabled' : ''}>Upgrade</button><button onclick="cuUpgrade(10)" ${why ? 'disabled' : ''}>×10</button></span></div>
+      <span class="cu-btns"><button class="spirit-gold" onclick="cuUpgrade(1)" ${why ? 'disabled' : ''}>Upgrade</button></span></div>
       <small class="cu-why">${why || (gold ? fmt(100 * c.level) + ' gold (no essence)' : 'Each ' + esc(WonderGear.bagItemById[mat].name) + ' +' + CompUp.essPts + ' points')}${!have && c.level >= CompUp.goldUnder ? ` · <a class="comp-matgo" onclick="playSection=0;matPick='${key}';go('cityGameplay')">Get more</a>` : ''}</small>` };
 }
 // Back Accessory: the look's own tier (three essences) and its Special Skill.
