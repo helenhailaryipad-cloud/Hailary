@@ -19508,3 +19508,9 @@ body[data-screen=powerHall] .ph-back{position:static!important;flex:none}
 #stage #main .rl-line button>svg{display:none!important}
 #stage #main .rl-line button{flex:0 0 26px;width:26px;height:26px;line-height:26px;text-align:center}
 #stage .rl-line i.rl-cnt{display:inline!important;font-style:normal;white-space:nowrap;letter-spacing:0;color:#3a4a6a}
+
+/* Dragon Merge Drop egg (2026-12-12, user photo): the painted plate stretched across the wide button showed only part of its gold
+   sweep. Now the same pale gold as every main button, plain crisp text. */
+html body[data-playing=merge] #stage #main .game-action-dock button#dropEgg{background:linear-gradient(168deg,#fbf0a8 0%,#f8e07a 22%,#f7d870 48%,#f7e382 72%,#faf090 100%)!important;border:2px solid #d4ad5c!important;border-radius:999px!important;box-shadow:inset 0 0 0 1.5px #fff7d2,inset 0 -2px 5px #e9c45a66,0 2px 4px #7a5a2030!important;color:#5a2a06!important;text-shadow:none!important;filter:none!important}
+html body[data-playing=merge] #stage #main .game-action-dock button#dropEgg::before,html body[data-playing=merge] #stage #main .game-action-dock button#dropEgg::after{display:none!important}
+html body[data-playing=merge] #stage #main .game-action-dock button#dropEgg:disabled{background:#f1ece2!important;border-color:#e0d6c0!important;box-shadow:none!important;color:#a08e70!important}

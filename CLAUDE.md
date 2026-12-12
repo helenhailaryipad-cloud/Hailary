@@ -870,6 +870,9 @@ below `TOPUP_UI`), screen `topup`, opened by the home "Top-up" promo icon.
   shopkeeper girl) -> `ui-pearl`, `topup-pile-1..7`, `topup-cache-*`, `topup-banner` by `scripts/build-topup-art.py`;
   the chat preview packs `topup-*` into pack-realms. All numbers are placeholders.
 
+Dragon Merge Drop egg (2026-12-12, user photo): the painted `ui-btn-gold` plate stretched over the wide button showed a cut gold sweep; it is
+the CSS pale gold pill of the main buttons now (CSS "Dragon Merge Drop egg" at the end of `stage.css`).
+
 Dragon Merge ending (2026-12-08, user: "why is the 8th egg not shown, two level-7 eggs merged and that's it"): merging two level-7 eggs used to call
 `endMerge(true)` at once. Now `mergePair` sets `g.finale` (2.6 s): the Celestial Dragon egg stays on the board with a burst and "CELESTIAL DRAGON BORN!", drops are blocked
 (`g.cooldown`), the overflow loss is off, and `updateMerge` ends the run as a win when the clock reaches `g.finale`.
