@@ -3643,6 +3643,11 @@ given and sold here"). `src/rankrush.js` (rules `RankRush`, UI below `RANKRUSH_U
   (rankrush.js) at the TOP RIGHT of the room whose material counts (Aegis, Wings, Soulforge, Hallowed Bow stages, Companion
   Cloak / Mount): "Current Ranking: N · No.N-1 · Use X more <material>"; other days a small "<Theme>: <day>" note. A "Ranking
   Rush" ribbon sits on that room's tab (`rrTabTag`: room switch, companion slot nav). The old `agRushBadge` is gone.
+- Last-minute pushes (2026-12-12, user: "more interesting to the very last second"): every day `snipeN` 2 AI keep a reserve (`snipeRes`
+  15-35% of their total) and look at the board at three seeded moments in the last `snipeMin` 15 minutes (`snipers`, `snipeAt`); at a moment,
+  if she is ahead of them by less than the reserve, they spend just enough to pass her (+2%, `push`). What each moment saw is kept in optional
+  `S.rrush.sn` ("j.m": her total then, `watch`), so she can pass them again before 00:00 UTC; settlement uses `finals`. The page shows "Final
+  minutes: rivals may push until 00:00 UTC!", the ranking marks "⚡ last push", and a toast names a rival who just passed her.
 
 ## Hunt Hall: Gear Hunt and Supreme Hunt (2026-12-06)
 User photos of the reference's Ranking Rush key packs (Treasure Hunt Key Selectable Pack, "the number of key chests differs for

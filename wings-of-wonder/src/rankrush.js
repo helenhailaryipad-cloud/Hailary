@@ -54,19 +54,50 @@ const RankRush = {
   },
   // AI totals: seeded per day, reached through the day
   aiTotal(d, i) { let x = (d * 7919 + i * 104729 + 13) % 2147483647; for (let k = 0; k < 4; k++) x = (x * 48271) % 2147483647; return Math.round(this.themeOf(d).k * (30 + (x / 2147483647) ** 1.3 * 190)); },
-  field(now = Date.now()) {
-    const d = this.day(now), f = Math.min(1, Math.max(0, (now - this.anchor - d * this.dayMs) / this.dayMs));
-    return this.names.slice(0, this.aiN).map((name, i) => ({ name, fig: 1 + i % 8, n: Math.round(this.aiTotal(d, i) * Math.sqrt(f)) })).sort((a, b) => b.n - a.n);
+  // Last-minute pushes (2026-12-12, user: "more interesting to the very last second"): every day `snipeN` AI keep a reserve
+  // (`snipeRes` 15-35% of their total) and look at the board at `snipeAt` moments in the last `snipeMin` minutes. At a moment, if
+  // she is ahead of them by less than the reserve, they spend just enough to pass her (+2%). What they saw is kept in `v.sn`
+  // ("j.m": her total then), so a push answers what she had at that moment; she can still pass them again before 00:00 UTC.
+  snipeN: 2, snipeMin: 15, snipeAt: [[14, 10], [8, 5], [2.5, .4]], snipeRes: [.15, .35],
+  rnd(d, k) { let x = (d * 2654435761 + k * 40503 + 97) % 2147483647; for (let i = 0; i < 3; i++) x = (x * 48271) % 2147483647; return x / 2147483647; },
+  snipers(d) {
+    const out = [], end = this.anchor + (d + 1) * this.dayMs;
+    for (let j = 0; out.length < this.snipeN && j < 40; j++) {
+      const i = Math.floor(this.rnd(d, 11 + j) * this.aiN); if (out.some(x => x.i === i)) continue; const k = out.length;
+      const r = Math.max(8, Math.round(this.aiTotal(d, i) * (this.snipeRes[0] + this.rnd(d, 70 + k) * (this.snipeRes[1] - this.snipeRes[0]))));
+      out.push({ i, r, at: this.snipeAt.map(([a, b], m) => Math.round(end - (b + this.rnd(d, 90 + k * 7 + m) * (a - b)) * 6e4)) });
+    }
+    return out;
   },
-  rank(s, now = Date.now()) {
-    const n = this.used(s, now), f = this.field(now), above = f.filter(x => x.n > n || (n === 0 && x.n >= 0)).length;
+  push(base, r, her) { return her >= base && her < base + r ? Math.min(base + r, her + Math.max(1, Math.round(her * .02))) : base; },
+  // record what each push moment saw (true when something new was recorded)
+  watch(s, now = Date.now()) {
+    const v = this.data(s), d = this.day(now); if (!v || v.d !== d) return false; let ch = false;
+    this.snipers(d).forEach((x, j) => x.at.forEach((t, m) => { const k = j + '.' + m; if (now >= t && (v.sn || {})[k] === undefined) { (v.sn ||= {})[k] = v.n; ch = true; } }));
+    return ch;
+  },
+  // the sniper's total after its last moment passed (her total then), else its plain total
+  sniped(d, x, sn, now, her) {
+    const base = this.aiTotal(d, x.i), j = this.snipers(d).indexOf(x); let m = -1; x.at.forEach((t, k) => { if (now >= t) m = k; });
+    if (m < 0) return null; const seen = (sn || {})[j + '.' + m]; return this.push(base, x.r, seen === undefined ? her : seen);
+  },
+  field(now = Date.now(), s = null) {
+    const d = this.day(now), f = Math.min(1, Math.max(0, (now - this.anchor - d * this.dayMs) / this.dayMs)), v = s && this.data(s), sn = v && v.d === d ? v.sn : null, her = s ? this.used(s, now) : 0, sp = this.snipers(d);
+    return this.names.slice(0, this.aiN).map((name, i) => { const x = sp.find(y => y.i === i), p = x ? this.sniped(d, x, sn, now, her) : null, plain = Math.round(this.aiTotal(d, i) * Math.sqrt(f));
+      return { name, fig: 1 + i % 8, n: p !== null && p > plain ? p : plain, ...(p !== null && p > this.aiTotal(d, i) ? { push: 1 } : {}) }; }).sort((a, b) => b.n - a.n);
+  },
+  last(now = Date.now()) { return this.ends(now) - now <= this.snipeMin * 6e4; },
+  rank(s, now = Date.now(), look = true) {
+    if (look) this.watch(s, now);
+    const n = this.used(s, now), f = this.field(now, s), above = f.filter(x => x.n > n || (n === 0 && x.n >= 0)).length;
     return { rank: above + 1, n, field: f };
   },
+  finals(d, v) { const sp = this.snipers(d); return this.names.slice(0, this.aiN).map((_, i) => { const x = sp.find(y => y.i === i), base = this.aiTotal(d, i); if (!x) return base; const j = sp.indexOf(x), seen = (v.sn || {})[j + '.' + (x.at.length - 1)]; return this.push(base, x.r, seen === undefined ? v.n : seen); }); },
   bracket(th, rank, n) { for (let i = 0; i < this.tiers.length; i++) if (rank <= this.tiers[i][0] && n >= this.min(th, i)) return i; return -1; },
   reward(th, i) { if (i < 0) return null; const it = {}, add = (id, n) => { if (n > 0) it[id] = (it[id] || 0) + n; }; add(...(i === 0 ? th.top : th.second)); for (const [id, ns] of th.mats) add(id, ns[i]); add('keyPack', this.keyPacks[i]); return it; },
   settle(s, v) {
     if (!v || !v.n || v.paid) return null;
-    const th = this.themeOf(v.d), rank = this.names.map((_, i) => this.aiTotal(v.d, i)).filter(x => x > v.n).length + 1, b = this.bracket(th, rank, v.n), items = this.reward(th, b);
+    const th = this.themeOf(v.d), rank = this.finals(v.d, v).filter(x => x > v.n).length + 1, b = this.bracket(th, rank, v.n), items = this.reward(th, b);
     v.paid = 1; s.rrush.last = { d: v.d, rank, n: v.n, b };
     if (items && globalThis.WonderGear?.mailGift) globalThis.WonderGear.mailGift(s, { title: th.name + ': No.' + rank, from: 'Rush Herald', text: 'The day\'s ' + th.name + ' is over: you used ' + v.n + ' ' + this.unitOf(th) + ' and finished No.' + rank + '.', items });
     return { rank, b, items };
@@ -99,6 +130,7 @@ const RankRush = {
     if (!v.tk || typeof v.tk !== 'object' || !Object.entries(v.tk).every(([k, n]) => this.tasks.some(t => t[0] === k) && int(n))) return false;
     if (!Array.isArray(v.got) || !v.got.every(i => Number.isInteger(i) && i >= 0 && i < this.tasks.length) || new Set(v.got).size !== v.got.length) return false;
     if (!v.pk || typeof v.pk !== 'object' || !Object.entries(v.pk).every(([k, n]) => /^[0-4]$/.test(k) && int(n) && n <= 99)) return false;
+    if (v.sn !== undefined && (!v.sn || typeof v.sn !== 'object' || Array.isArray(v.sn) || !Object.entries(v.sn).every(([k, n]) => /^[0-9]\.[0-9]$/.test(k) && int(n)))) return false;
     if (v.paid !== undefined && v.paid !== 1) return false;
     if (v.last !== undefined && (!v.last || typeof v.last !== 'object' || !int(v.last.d) || !int(v.last.rank) || !int(v.last.n) || !Number.isInteger(v.last.b) || v.last.b < -1 || v.last.b > 3)) return false;
     return true;
@@ -130,7 +162,7 @@ function showRankRush() {
     body = `<div class="rr-page"><h2 class="rr-title">Ranking Rush Activeness</h2><p class="rr-sub">Today's tasks pay ${unit}; they reset at 00:00 UTC.</p><div class="rr-list">${RankRush.tasks.map((t, i) => { const done = Math.min(t[1], RankRush.taskDone(S, i)), got = (RankRush.data(S)?.got || []).includes(i), [id, n] = RankRush.taskGive(th, i), ready = RankRush.taskReady(S, i); const shown = t[0] === 'topup' ? (done / 100).toFixed(2) + '/' + (t[1] / 100).toFixed(2) : fmt(done) + '/' + fmt(t[1]); return `<div class="rr-task"><p>${t[2]} <b class="${done >= t[1] ? 'ok' : ''}">(${shown})</b></p>${rrIco(id, n)}${got ? '<span class="rr-sold">Claimed</span>' : ready ? `<button class="rr-buy go" onclick="rrClaim(${i})">${denPlain}Claim</button>` : `<button class="rr-buy blue" onclick="${t[0] === 'topup' ? "go('topup')" : `go('${t[3]}')`}">${denPlain}Go</button>`}</div>`; }).join('')}</div>${RankRush.tasks.some((_, i) => RankRush.taskReady(S, i)) ? `<button class="rr-gold" onclick="rrClaimAll()">${denPlain}Claim all</button>` : ''}<p class="rr-sub">Top-ups are not connected yet (no real payment), so the top-up task cannot be finished.</p></div>`;
   } else {
     const card = i => { const from = i ? RankRush.tiers[i - 1][0] + 1 : 1, to = RankRush.tiers[i][0]; return `<div class="rr-tier t${i}"><p>No.${from}${to > from ? ' - No.' + to : ''} and uses ${fmt(RankRush.min(th, i))} ${unit}</p><div class="rr-row">${rrItems(RankRush.reward(th, i))}</div></div>`; };
-    body = `<div class="rr-page rr-main"><h2 class="rr-title">Ranking Rush</h2><p class="rr-clock">Countdown: <b data-rr-clock>${rrClock(RankRush.ends() - Date.now())}</b></p>
+    body = `<div class="rr-page rr-main"><h2 class="rr-title">Ranking Rush</h2><p class="rr-clock">Countdown: <b data-rr-clock>${rrClock(RankRush.ends() - Date.now())}</b></p><p class="rr-final" data-rr-final ${RankRush.last() ? '' : 'hidden'}>⚡ Final minutes: rivals may push until 00:00 UTC!</p>
      <div class="rr-stage"><img class="rr-hero" src="${artPath(th.art)}" alt=""><div class="rr-side"><button onclick="rrRanking()">${denPlain}<i>🏆</i>View Ranking</button><button onclick="rrStrategy()">${denPlain}<i>📜</i>Strategy</button><button onclick="rrCalendar()">${denPlain}<i>📅</i>Weekly Calendar</button></div></div>
      <div class="rr-first"><div class="rr-row">${rrItems(RankRush.reward(th, 0))}</div><p>No.1 and uses ${fmt(RankRush.min(th, 0))} ${unit}</p><b>${lead.name}${lead === r.field[0] ? ' <small>AI</small>' : ''} · ${fmt(lead.n)}</b></div>
      ${[1, 2, 3].map(card).join('')}
@@ -140,7 +172,7 @@ function showRankRush() {
   rrTick();
 }
 let rrTimer = 0;
-function rrTick() { clearInterval(rrTimer); rrTimer = setInterval(() => { if (typeof screen === 'undefined' || screen !== 'rankRush') return clearInterval(rrTimer); const el = document.querySelector('[data-rr-clock]'); if (el) el.textContent = rrClock(RankRush.ends() - Date.now()); if (RankRush.data(S)?.d !== RankRush.day()) showRankRush(); }, 1000); }
+function rrTick() { clearInterval(rrTimer); rrTimer = setInterval(() => { if (typeof screen === 'undefined' || screen !== 'rankRush') return clearInterval(rrTimer); const el = document.querySelector('[data-rr-clock]'); if (el) el.textContent = rrClock(RankRush.ends() - Date.now()); if (RankRush.data(S)?.d !== RankRush.day()) return showRankRush(); const fin = document.querySelector('[data-rr-final]'); if (fin) fin.hidden = !RankRush.last(); const was = RankRush.rank(S, Date.now(), false).rank; if (RankRush.watch(S)) { save(); const cur = RankRush.rank(S); if (cur.rank > was && cur.n) { const by = cur.field[cur.rank - 2]; toast('⚡ ' + (by ? by.name : 'A rival') + ' pushed past you! No.' + cur.rank); } if (!document.querySelector('#modal[open]')) showRankRush(); } }, 1000); }
 function rrBuy(i) { const g = RankRush.buy(S, i); if (!g) return toast(RankRush.packWhy(S, i)); save(); showRankRush(); toast('+' + RankRush.packN + ' ' + WonderGear.bagItemById[Object.keys(g)[0]].name); }
 function rrClaim(i) { const g = RankRush.claim(S, i); if (!g) return; save(); showRankRush(); toast('+' + Object.values(g)[0] + ' ' + WonderGear.bagItemById[Object.keys(g)[0]].name); }
 function rrClaimAll() { const sum = {}; RankRush.tasks.forEach((_, i) => { const g = RankRush.claim(S, i); if (g) for (const [k, n] of Object.entries(g)) sum[k] = (sum[k] || 0) + n; }); save(); showRankRush(); resultShow({ title: 'Claimed!', kicker: 'Ranking Rush Activeness', body: `<div class="rr-row rr-res">${rrItems(sum)}</div>`, buttons: [['Confirm', 'gold', '']], win: true }); }
@@ -150,7 +182,7 @@ function rrRanking() {
   const th = RankRush.theme(), r = RankRush.rank(S), me = { name: S.name || 'You', n: r.n, me: true }, list = r.field.map(x => ({ ...x }));
   list.splice(r.rank - 1, 0, me); const face = x => `<img src="${x.me ? rrFace() : artPath('arena-fig-' + x.fig)}" alt="">`;
   const pod = [1, 0, 2].map(i => list[i] ? `<div class="rr-pod p${i + 1}">${face(list[i])}<i>${i + 1}</i><b>${list[i].name}${list[i].me ? '' : ' <small>AI</small>'}</b><span>Used: ${fmt(list[i].n)}</span></div>` : '').join('');
-  const rows = list.slice(3, 20).map((x, k) => `<li class="${x.me ? 'me' : ''}"><i>${k + 4}</i>${face(x)}<span>${x.name}${x.me ? '' : ' <small>AI</small>'}</span><b>Used: ${fmt(x.n)}</b></li>`).join('');
+  const rows = list.slice(3, 20).map((x, k) => `<li class="${x.me ? 'me' : ''}"><i>${k + 4}</i>${face(x)}<span>${x.name}${x.me ? '' : ' <small>AI</small>'}${x.push ? ' <em class="rr-push">⚡ last push</em>' : ''}</span><b>Used: ${fmt(x.n)}</b></li>`).join('');
   rrPop(`<h3>Rankings · ${th.name}</h3><div class="rr-pods">${pod}</div><ol class="rr-rlist">${rows}</ol><p class="rr-myrank">My Rank</p><ol class="rr-rlist"><li class="me"><i>${r.n ? r.rank : '—'}</i>${face(me)}<span>${me.name}</span><b>Used: ${fmt(r.n)}</b></li></ol>`);
 }
 function rrStrategy() {

@@ -19632,3 +19632,8 @@ html body #stage #main .cu-room .cu-skillrow .cu-charm .bag-ico{width:clamp(2.2r
 .cu-bagempty{justify-content:safe center;overflow:hidden}
 @media (max-height:760px){.cu-bagempty{gap:.2rem;padding:.2rem}.cu-bagempty>.cu-g{width:44px;height:44px}.cu-bagempty p{display:none}.cu-bagempty b{font-size:14px}.cu-bagempty button.spirit-gold{margin-top:.1rem;padding:.3rem 1rem;font-size:13px;min-height:0}
   .cu-tools button.spirit-gold{white-space:nowrap;font-size:13px}}
+
+/* Ranking Rush last-minute pushes (2026-12-12) */
+.rr-final{margin:.15rem auto 0;padding:.25rem .8rem;width:max-content;max-width:94%;border-radius:999px;background:#fff1d6;border:1px solid #f0b85a;color:#9a4a08;font:800 13px/1.25 Arial,sans-serif;text-align:center}
+.rr-final[hidden]{display:none}
+.rr-push{font-style:normal;font:800 11px/1 Arial,sans-serif;color:#c2410c;white-space:nowrap}
