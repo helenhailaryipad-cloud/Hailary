@@ -1418,7 +1418,7 @@ function validSocial(v){
 const guildRules={createGold:2000,maxLevel:10,memberBase:20,memberStep:10,levelExp:1000,
  signFund:200,signContrib:20,signCoins:20,signActivity:200,aiActivity:100,
  goldDonate:1000,goldTimes:3,goldFund:1000,goldGain:50,gemDonate:50,gemTimes:1,gemFund:1500,gemGain:150,
- bossHits:3,bossHp:60000,bossCoins:100,reserveFund:300,academyCost:100,academyPerLevel:5,noteMax:120,speakerMax:60,
+ bossHits:3,bossHp:60000,bossCoins:100,bossXp:300,bossXpPerLv:3,reserveFund:300,academyCost:100,academyPerLevel:5,noteMax:120,speakerMax:60,
  envCost:100,envShares:5,envSendMax:3,envGain:50};
 const guildUpFund=lv=>2000*lv*lv;
 const guildSignBoxes=[{at:300,items:{chest1:1}},{at:500,items:{chest2:1,wish:1}}];
