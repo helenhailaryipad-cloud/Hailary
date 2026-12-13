@@ -1621,6 +1621,9 @@ just above the Boss List (`#skillAuto` bottom 172 px, 150 px on short screens); 
 arc `--rk` 2.7 (four discs) / 3.2 (five). CSS "Big Attack button in the corner".
 Then (user circled Auto beside the door button: "too close; move Auto down by the chat, make the chat narrower"): the chat / info bar ends
 `--d` + 30 px before the right edge and Auto sits in that corner at the chat's height; the Boss List rises 8 px. CSS "Auto beside the chat".
+Skills keep "being pressed" (same day, user asked; an exception to the no-pulsing rule, only for the dungeon skill wheel): the picture of every
+skill disc and the big Attack button sinks in and springs back once every 2.4 s, staggered .4 s around the arc (`skill-press`); Auto stays still.
+CSS "Skill buttons keep being pressed".
 
 ## Sharp guardian art (2026-11-19)
 The 25 tier guardians (`guardian-t7..t31`) were 240 px sprites stretched on the lobby stage. They were repainted at
