@@ -19710,3 +19710,11 @@ html body[data-playing][data-screen=dungeon]:has(.crawl-info) #stage #main .craw
 html body[data-playing] #stage #main .crawl-actions #skillAuto{top:calc(var(--d) * 1.05)!important}
 html body[data-playing] #stage #main .crawl-actions #skillAuto{top:auto!important;bottom:172px!important}
 @media (max-height:760px){html body[data-playing] #stage #main .crawl-actions #skillAuto{bottom:150px!important}}
+/* Auto beside the chat (2026-12-13, user circled Auto next to the door button: "too close; move Auto down next to the chat, make the chat a
+   little narrower"): the info / chat bar ends before the right edge and Auto sits in that corner; the Boss List rises a little. */
+html body[data-screen=dungeon]:has(.crawl-info) #stage #main .crawl-info{right:calc(var(--d,60px) + 30px)!important}
+html body[data-screen=dungeon]:has(.crawl-info) #stage #main .canvas-wrap{--d:60px}
+html body[data-playing] #stage #main .crawl-actions #skillAuto{top:auto!important;bottom:calc(8px - var(--ci))!important;right:-4px!important}
+@media (max-height:760px){html body[data-playing] #stage #main .crawl-actions #skillAuto{bottom:calc(10px - var(--ci))!important}}
+html body[data-screen=dungeon]:has(.crawl-info) #stage #main .crawl-list{bottom:calc(var(--ci) + 22px)}
+html body[data-playing] #stage #main .crawl-actions #skillAuto{bottom:calc(20px - var(--ci))!important}@media (max-height:760px){html body[data-playing] #stage #main .crawl-actions #skillAuto{bottom:calc(12px - var(--ci))!important}}
