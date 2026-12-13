@@ -1155,6 +1155,12 @@ that said "GodGacha" (a reference name) is now "Star Rites".
   top tier. Tiers are shown as stars ("2★"). The prize card (`riteInfo(kind, riteId)`, also from each wing in the Collection)
   reads like the reference's Morphing card (user photos 2026-12-04 of "2-star Blazing Feathers": activation +97 M CP, a
   star needs 2 copies and adds only +20%): "N-star <name>", a star row, CP now, stats now with "▲ next star".
+- Weak repeats (2026-12-13, user photo of the reference's 2-star MR look: 288 pulls gave one copy, the next star needs 2 copies and adds
+  only ~20-25%: "even with two of them the upgrade is almost nothing"): REPLACES "Repeats worth as much as the first copy" below. Copy counts
+  stay in the save (`wc` / `sk` / `auras` / `orbs`); `Rites.starsFrom(copies, max)` turns them into stars: star n (n >= 2) needs
+  `copyNeed` [1, 2, 2, 3, 3, 4, 4, 5, 5] more copies (top: wings 10★ = 30 copies, auras / orbs / golden wings 5★ = 9), and every star
+  past the first adds `dupStep` 20% of the first copy's stats (`starMul`). Stardust only past the top star (`copiesFor(max)`). Cards show
+  "next star: copies n/m"; the result card "n/m to next ★". Wing Ascension levels / quills per repeat wing unchanged.
 - No new prize per cycle (2026-12-12, user: "not always new prizes, or gacha players get far ahead; duplicates give little power, that is the brake"): rites keep their prizes; duplicates stay duplicates.
 - NO "new first" (2026-12-04): built and reverted the same day. User: "that is exactly how it should be: if we hand out
   everything new, people stop playing the gacha". Each rite's wings / aura come only from that rite; repeats stay repeats.

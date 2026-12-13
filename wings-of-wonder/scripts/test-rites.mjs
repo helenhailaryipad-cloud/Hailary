@@ -17,8 +17,8 @@ assert.ok(worst<R.luckMax,'luck guarantee, longest dry run '+worst);
 const g={scales:0};R.state(g,T0);g.rites.t.moon=1e8;const never=()=>.999;const kinds=new Set();for(let i=0;i<R.grandAt-1;i++)for(const r of R.pull(g,1,never,T0).results)kinds.add(r.kind);
 assert.ok(!(g.reinaFashion?.wingSkins||[]).includes('fashion-wing-28')&&!kinds.has('aura')&&kinds.has('orb'));
 R.pull(g,1,never,T0);assert.ok(g.reinaFashion.wingSkins.includes('fashion-wing-28')&&g.rites.ev.grand&&R.grandProgress(g,T0)===100);
-// A repeat is a tier (full stats again) until the cap, stardust after it.
-const rw=R.give(g,g.rites,{kind:'wings',id:'fashion-wing-28',name:'x',rarity:'legend'});assert.equal(rw.tier,2);for(let i=0;i<R.wingTiers;i++)R.give(g,g.rites,{kind:'wings',id:'fashion-wing-28',name:'x',rarity:'legend'});
+// A repeat is a copy toward the next star (weak repeats), stardust after the top star.
+const rw=R.give(g,g.rites,{kind:'wings',id:'fashion-wing-28',name:'x',rarity:'legend'});assert.equal(rw.tier,2);for(let i=0;i<R.copiesFor(R.wingTiers);i++)R.give(g,g.rites,{kind:'wings',id:'fashion-wing-28',name:'x',rarity:'legend'});
 const d0=g.rites.dust;R.give(g,g.rites,{kind:'wings',id:'fashion-wing-28',name:'x',rarity:'legend'});assert.equal(g.rites.dust-d0,R.dust.wings);
 // No automatic next-rite tickets here (they are Wishwell goals); Moonwell returns its own tickets at 80 ... 585 (reference MagicRite).
 assert.ok(!g.rites.t.ember);assert.ok(g.rites.ev.got.includes(80)&&g.rites.ev.got.includes(585)&&!g.rites.ev.got.includes(120));assert.ok(R.orbCount(g)>=1);
@@ -38,13 +38,13 @@ const keep=g.rites.t.ember,orbs=R.orbCount(g);R.state(g,R.ends(0)+1);assert.equa
 const p={scales:2000};R.state(p,T0);assert.ok(R.buyPack(p,0,T0));assert.equal(R.buyPack(p,0,T0),null);assert.equal(p.scales,2000-R.packs[0]);
 assert.equal(R.exchange(p,50,T0),50);p.rites.dust=400;assert.ok(R.dustBuy(p,'orb','sun',T0));assert.ok(R.dustBuy(p,'pull',null,T0));assert.equal(p.rites.dust,400-R.dust.orbBuy-R.dust.pull);
 // Auras: copies raise the tier (max 5), one can be worn; stats from auras and orbs with set bonuses.
-const a={};R.state(a,T0);for(let i=0;i<7;i++)R.give(a,a.rites,{kind:'aura',id:'ember',name:'',rarity:'mythic'});assert.equal(R.auraTier(a,'ember'),5);assert.equal(a.rites.aura,'ember');
+const a={};R.state(a,T0);for(let i=0;i<R.copiesFor(R.auraTiers)+2;i++)R.give(a,a.rites,{kind:'aura',id:'ember',name:'',rarity:'mythic'});assert.equal(R.auraTier(a,'ember'),5);assert.equal(a.rites.aura,'ember');
 assert.ok(R.wear(a,''));assert.equal(R.wear(a,'star'),false);
 for(const [id] of R.orbs)R.give(a,a.rites,{kind:'orb',id,name:'',rarity:'epic'});const bo=R.bonus(a);
-assert.equal(bo.damageBonus,5);assert.equal(bo.attackPercent,R.auraStats.attackPercent*R.auraTiers+4);assert.ok(bo.attack>0&&bo.health>0);
+assert.equal(bo.damageBonus,5);assert.equal(bo.attackPercent,Math.round((R.auraStats.attackPercent*R.starMul(R.auraTiers)+4)*100)/100);assert.ok(bo.attack>0&&bo.health>0);
 // Validation.
 for(const x of [g,st,b,p,a])assert.ok(R.valid(x.rites),'valid');
-assert.ok(!R.valid({...a.rites,aura:'star'}));assert.ok(!R.valid({...a.rites,t:{nope:5}}));assert.ok(!R.valid({...a.rites,auras:{ember:9}}));assert.ok(!R.valid({...a.rites,ev:{...a.rites.ev,luck:15}}));
+assert.ok(!R.valid({...a.rites,aura:'star'}));assert.ok(!R.valid({...a.rites,t:{nope:5}}));assert.ok(!R.valid({...a.rites,auras:{ember:R.copiesFor(R.auraTiers)+1}}));assert.ok(!R.valid({...a.rites,ev:{...a.rites.ev,luck:15}}));
 // Rough rates over many pulls match the table.
 const m={scales:0};R.state(m,T0);m.rites.t.moon=1e8;const cnt={};for(let i=0;i<4000;i++)for(const r of R.pull(m,10,rng,T0).results)cnt[r.rarity]=(cnt[r.rarity]||0)+1;
 assert.ok(cnt.rare/40000>.12&&cnt.rare/40000<.18,'rare rate '+cnt.rare/40000);
@@ -75,7 +75,7 @@ console.log('PASS Rites vouchers');
  // Exchange only while Dragon Hoard runs; the other rites keep their wings
  const o={scales:0};R.state(o,T0);o.rites.sc=1e5;assert.equal(R.scaleBuy(o,1,T0),null);assert.equal(R.grandOf(R.list[0]).kind,'wings');
  // legacy Dragonfire Crest owners keep its stats and tiers
- const l={reinaFashion:{wingSkins:['fashion-wing-29']},rites:{t:{},auras:{},aura:'',orbs:{},dust:0,ev:null,wc:{'fashion-wing-29':2}}};assert.ok(R.valid(l.rites));assert.equal(R.bonus(l).attack,R.wingStats.attack*3);}
+ const l={reinaFashion:{wingSkins:['fashion-wing-29']},rites:{t:{},auras:{},aura:'',orbs:{},dust:0,ev:null,wc:{'fashion-wing-29':2}}};assert.ok(R.valid(l.rites));assert.equal(R.bonus(l).attack,R.wingStats.attack*R.starMul(R.starsFrom(3,R.wingTiers)));}
 console.log('PASS Rites Dragon Hoard');
 // Rite skins: each rite rolls only its own; first copy unlocks the elf / mount, copies are tiers, then stardust.
 {const T1=R.anchor+R.eventDays*day+3600e3;assert.equal(R.rite(R.period(T1)).id,'ember');
@@ -85,9 +85,9 @@ console.log('PASS Rites Dragon Hoard');
  assert.ok(got>=20&&got<=80,'skins in 6000 pulls: '+got);assert.ok(R.valid(o.rites));
  const m={scales:0};R.state(m,T1);const v=m.rites,e=R.skinPrize(R.skinOf('hoardjade')),w=R.skinPrize(R.skinOf('hoard-wyrm'));
  assert.ok(R.give(m,v,{...e}).isNew);assert.ok(m.companionSkins.includes('elf:hoardjade'));R.give(m,v,{...w});assert.ok(m.mountsOwned.includes('hoard-wyrm'));
- for(let i=0;i<R.skinTiers-1;i++)R.give(m,v,{...e});assert.equal(R.skinTier(m,'hoardjade'),R.skinTiers);const d=v.dust;assert.equal(R.give(m,v,{...e}).dust,R.skinDust.ur);assert.equal(v.dust,d+R.skinDust.ur);
- assert.equal(R.bonus(m).attack,R.skinStats['elf-ur'].attack*R.skinTiers+R.skinStats['mount-ur'].attack);assert.ok(R.valid(v));
- assert.equal(R.valid({...v,sk:{nope:1}}),false);assert.equal(R.valid({...v,sk:{hoardjade:R.skinTiers+1}}),false);
+ for(let i=0;i<R.copiesFor(R.skinTiers)-1;i++)R.give(m,v,{...e});assert.equal(R.skinTier(m,'hoardjade'),R.skinTiers);const d=v.dust;assert.equal(R.give(m,v,{...e}).dust,R.skinDust.ur);assert.equal(v.dust,d+R.skinDust.ur);
+ assert.equal(R.bonus(m).attack,Math.round(R.skinStats['elf-ur'].attack*R.starMul(R.skinTiers))+R.skinStats['mount-ur'].attack);assert.ok(R.valid(v));
+ assert.equal(R.valid({...v,sk:{nope:1}}),false);assert.equal(R.valid({...v,sk:{hoardjade:R.copiesFor(R.skinTiers)+1}}),false);
  // Moonwell gives only Moonwell skins
  const q={scales:0};R.state(q,T0);q.rites.t.moon=1e6;const mine=new Set(R.skinsBy.moon.map(k=>k.id));let mg=0;for(let i=0;i<600;i++)for(const x of R.pull(q,10,rr,T0).results)if(x.kind==='skin'){mg++;assert.ok(mine.has(x.id),x.id);}
  assert.ok(mg>=15,'moon skins '+mg);const sw=R.skinPrize(R.skinOf('moon-swan'));R.give(q,q.rites,{...sw});assert.ok(q.mountsOwned.includes('moon-swan'));assert.ok(R.valid(q.rites));}
@@ -118,7 +118,7 @@ console.log('PASS Rites Dragon Hoard prize table');
  for(let i=0;i<1000;i++)for(const x of R.pull(q,10,rng,T0).results){if(x.kind==='wings'&&ids.has(x.id))n++;if(x.kind==='skin')sk++;}
  assert.ok(n>=100&&n<=220,'moon wing set in 10000 pulls: '+n);assert.ok(n>sk,'wings more than skins '+n+'/'+sk);
  for(const id of ids)assert.ok(q.reinaFashion.wingSkins.includes(id));assert.ok(R.valid(q.rites));
- assert.ok(Object.keys(q.rites.wc||{}).some(k=>ids.has(k)));assert.equal(R.valid({...q.rites,wc:{'fashion-wing-33':R.wingTiers}}),false);
+ assert.ok(Object.keys(q.rites.wc||{}).some(k=>ids.has(k)));assert.equal(R.valid({...q.rites,wc:{'fashion-wing-33':R.copiesFor(R.wingTiers)}}),false);
  const z={};R.state(z,T0);R.give(z,z.rites,{kind:'wings',id:'fashion-wing-34',name:'x',rarity:'mythic'});assert.equal(R.bonus(z).attack,R.wingStatsOf('fashion-wing-34').attack);
  assert.equal(R.wingNameOf('fashion-wing-35'),'Lunar Lace');assert.equal(R.wingRite('fashion-wing-36').id,'moon');
  const T2=R.anchor+2*R.eventDays*day+1000,o={scales:0};R.state(o,T2);o.rites.t.star=1e8;for(let i=0;i<500;i++)for(const x of R.pull(o,10,rng,T2).results)assert.ok(!(x.kind==='wings'&&ids.has(x.id)));}

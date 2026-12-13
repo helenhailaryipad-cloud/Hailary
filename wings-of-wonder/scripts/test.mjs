@@ -84,9 +84,9 @@ vm.runInContext(`{const s=defaults(),v=Rites.state(s),id=Rites.list[0].wings;s.r
  if(!WingUp.valid(s.wingup,s))throw Error('wingup valid after repeat');console.log('PASS repeat wings raise that wing')}`,context);
 vm.runInContext(`{const s=defaults(),v=Rites.state(s),P=()=>WonderGear.stats(s).power,id=Rites.list[2].wings;s.level=300;s.reinaFashion={owned:0,equipped:0,wingSkins:[]};
  const g=f=>{const a=P();f();return P()-a},W=()=>Rites.give(s,v,{kind:'wings',id,name:'',rarity:'legend'}),O=()=>Rites.give(s,v,{kind:'orb',id:'tide',name:'',rarity:'epic'}),A=()=>Rites.give(s,v,{kind:'aura',id:'star',name:'',rarity:'mythic'});
- const w1=g(W),w2=g(W),o1=g(O),o2=g(O),a1=g(A),a2=g(A);if(!(w1>0&&w2>=w1&&o2>=o1*.9&&o1>0&&a2>=a1*.9))throw Error('repeats worth as much '+[w1,w2,o1,o2,a1,a2]);
- for(let k=0;k<12;k++)W();if(Rites.wingTier(s,id)!==Rites.wingTiers||!v.dust||!Rites.valid(v))throw Error('wing tier cap');for(let k=0;k<6;k++)O();if(Rites.orbTier(s,'tide')!==Rites.orbTiers)throw Error('orb cap');
- if(Rites.valid({...v,wc:{x:1}})||Rites.valid({...v,wc:{[id]:Rites.wingTiers}}))throw Error('wc validation');console.log('PASS repeats add full stats (tiers)')}`,context);
+ const w1=g(W),w2=g(W),o1=g(O),o2=g(O),a1=g(A),a2=g(A),a3=g(A);if(!(w1>0&&w2<w1*.5&&o1>0&&o2<o1*.4&&a2<a1*.4&&a3<a1*.1))throw Error('repeats are weak (20% a star, more copies a star) '+[w1,w2,o1,o2,a1,a2,a3]);if(Rites.starsFrom(4,10)!==3||Rites.starsFrom(3,10)!==2||Rites.copiesFor(10)!==30)throw Error('copies to stars');
+ for(let k=0;k<Rites.copiesFor(Rites.wingTiers);k++)W();if(Rites.wingTier(s,id)!==Rites.wingTiers||!v.dust||!Rites.valid(v))throw Error('wing tier cap');for(let k=0;k<Rites.copiesFor(Rites.orbTiers);k++)O();if(Rites.orbTier(s,'tide')!==Rites.orbTiers)throw Error('orb cap');
+ if(Rites.valid({...v,wc:{x:1}})||Rites.valid({...v,wc:{[id]:Rites.copiesFor(Rites.wingTiers)}}))throw Error('wc validation');console.log('PASS repeats are weak copies toward stars')}`,context);
 vm.runInContext(`{const A=Apparel,s=defaults();S=s;const own=A.items(s);if(!own.some(x=>x.key==='d:grove')||A.items(s).some(x=>x.key==='d:phoenix'))throw Error('Apparel catalog');
  const st0=A.stars(s).total,h0=stats().health;s.gold=10000;const u=A.up(s,'d:grove');if(!u||u.tier!==2||u.cost!==1200||s.gold!==8800||A.tier(s,'d:grove')!==2||A.stars(s).total!==st0+1)throw Error('Apparel tier-up');
  if(Math.abs(stats().health-(h0+200))>2)throw Error('Apparel tier adds half the T1 stats');if(A.up(s,'d:phoenix')||A.activate(s,2)||!A.activate(s,1)||A.rec(s)!==1||stats().attack<=0)throw Error('Apparel records in order');
@@ -2549,7 +2549,7 @@ vm.runInContext(`{const s=defaults();s.bag={...s.bag,cloakDream:2};const mr=Wond
  if(CompUp.stars(s,'cloak','dreamweave')!==2||CompUp.slot(s,'cloak').pct-p0!==30)throw Error('MR 2 stars = +30%');
  const v=Rites.state?Rites.state(s,Date.now()):null;const k=Rites.skinOf('moonhalo');if(!k||k.kind!=='cloak'||!Rites.skinsBy.moon.includes(k))throw Error('moon rite cloak');
  s.rites={...(s.rites||{}),sk:{moonhalo:3}};s.companionSkins=[...(s.companionSkins||[]),'cloak:moonhalo'];
- if(CompUp.ritePct(s,'cloak')!==30||!WonderGear.ownsCompanionSkin(s,'cloak','moonhalo'))throw Error('UR cloak tiers give Cloak Stats');
+ if(Math.abs(CompUp.ritePct(s,'cloak')-10*Rites.starMul(Rites.starsFrom(3,Rites.skinTiers)))>1e-9||!WonderGear.ownsCompanionSkin(s,'cloak','moonhalo'))throw Error('UR cloak tiers give Cloak Stats');
  if(!valid(s))throw Error('save invalid with UR / MR cloaks')}`,context);console.log('PASS UR and MR cloaks');
 vm.runInContext(`{const s=defaults();s.companions={...(s.companions||{}),footprint:{...WonderGear.companionState(s,'footprint'),level:20,tier:2}};s.bag={...s.bag,clawTide:5,clawSun:5};
  if(CompUp.charmsOf('footprint')[0].id!=='clawTide'||CompUp.useCharm(s,'footprint',2,9)!==4)throw Error('footprint tier feed: 2 a tier');

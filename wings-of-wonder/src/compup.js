@@ -286,7 +286,7 @@ const CompUp = {
   },
   ritePct(s, key) {   // Cloak Stats % of the Star Rites looks of this slot
     if (typeof Rites === 'undefined' || !Rites.skinPct) return 0;
-    return Rites.allSkins.filter(k => k.kind === key).reduce((a, k) => a + (Rites.skinPct[k.kind + '-' + k.rar] || 0) * Rites.skinTier(s, k.id), 0);
+    return Rites.allSkins.filter(k => k.kind === key).reduce((a, k) => a + (Rites.skinPct[k.kind + '-' + k.rar] || 0) * Rites.starMul(Rites.skinTier(s, k.id)), 0);
   },
   ascend(s, key, skin, owns) {
     if (!owns || skin.rite || skin.mr) return false;
@@ -709,9 +709,9 @@ function cuMorphBody(key, pick) {
   if (rite) {
     const sk = Rites.skinOf?.(pick.id), t = sk ? Rites.skinTier(S, pick.id) : 0, st = sk ? Rites.skinStatsOf(sk) : {};
     const pv = (k, n) => /Percent/.test(k) ? +n.toFixed(2) + '%' : cuNum(n);
-    stats = Object.entries(st).map(([k, n]) => `<div><b>${(CU_LABEL[k] || k).replace(/ %$/, '')}</b><span>${pv(k, n * Math.max(1, t))}</span><em>${t < Rites.skinTiers ? '↑ ' + pv(k, n) : ''}</em></div>`).join('');
+    stats = Object.entries(st).map(([k, n]) => `<div><b>${(CU_LABEL[k] || k).replace(/ %$/, '')}</b><span>${pv(k, n * Math.max(1, Rites.starMul(t)))}</span><em>${t < Rites.skinTiers ? '↑ ' + pv(k, n * Rites.dupStep) : ''}</em></div>`).join('');
     const rp = sk && Rites.skinPct?.[sk.kind + '-' + sk.rar];
-    if (rp) stats += `<div><b>${WonderGear.companionTypes[key].name} Stats</b><span>${rp * t}%</span><em>${t < Rites.skinTiers ? '↑ ' + rp + '%' : ''}</em></div>`;
+    if (rp) stats += `<div><b>${WonderGear.companionTypes[key].name} Stats</b><span>${+(rp * Rites.starMul(t)).toFixed(1)}%</span><em>${t < Rites.skinTiers ? '↑ ' + +(rp * Rites.dupStep).toFixed(1) + '%' : ''}</em></div>`;
     action = `<span class="cu-stars">${Array.from({ length: Rites.skinTiers }, (_, i) => `<i class="${i < t ? 'on' : ''}">★</i>`).join('')}</span><small>${rar} · ${esc(pick.rite)} exclusive</small>${owns ? companionUseButton(key, pick) : ''}<small>Stars come from more copies in Star Rites</small>${owns ? '' : `<button class="spirit-gold" onclick="go('rites')">Star Rites</button>`}`;
   } else {
     const s0 = owns ? CompUp.stars(S, key, pick.id) : 0, now = CompUp.morphStats(rar, s0, key), nx = CompUp.morphStats(rar, Math.min(CompUp.starMax, s0 + 1), key);
