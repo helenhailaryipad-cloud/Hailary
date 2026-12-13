@@ -19695,7 +19695,7 @@ html body #stage .sk2-grid{gap:6px}
 html body #stage .sk2-big{flex-basis:76px}html body #stage .sk2-big .sk2-art{width:66px;height:66px}
 html body #stage .sk2-info{padding:8px}
 /* five discs (Dodge + four skills) on a slightly wider arc, discs a little smaller so the field stays free */
-html body[data-playing] #stage #main .crawl-actions[style*="3.2"]{--d:50px}
+html body[data-playing] #stage #main .crawl-actions[style*="3.15"]{--d:44px}
 
 /* Big Attack button in the corner, skills on the arc around it; Auto moved to the right above the Boss List (2026-12-13, user:
    "move Auto to the right and put a bigger main one in the centre"). The section spans the field but lets taps through to it. */
@@ -19737,3 +19737,9 @@ html body[data-playing] #stage #main .crawl-actions button.skill-main::after{con
 html body[data-playing] #stage #main .crawl-actions button.skill-main.fired::after{animation:skill-main-fired .45s ease-out 1}
 @keyframes skill-main-fired{0%{opacity:1;box-shadow:0 0 0 0 #ffe18a,0 0 26px 10px #ffd34a}100%{opacity:0;box-shadow:0 0 0 18px #ffe18a00,0 0 0 0 #ffd34a00}}
 html body[data-playing] #stage #main .crawl-actions button.skill-main:active .skill-art-icon{animation:none;transform:scale(.88);filter:brightness(.85)}
+
+/* Smaller skill wheel (2026-12-13, user: "make the buttons smaller and the half circle smaller"): discs 50 px (44 with five), arc radius
+   2.45 / 3.15 discs (`crawlSkillArc`), the big Attack button shrinks with them. */
+html body[data-playing] #stage #main .crawl-actions{--d:50px}
+html body[data-playing] #stage #main .crawl-actions[style*="3.15"]{--d:44px}
+html body[data-playing] #stage #main .crawl-actions :is(.skill-chip,button.auto-toggle) strong,html body[data-playing] #stage #main .crawl-actions button.skill-main strong{font-size:12px!important}
