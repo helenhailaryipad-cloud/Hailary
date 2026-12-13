@@ -100,17 +100,17 @@ const Rites = {
   skinStats: {
     // UR = 24x a gold SSR look a star + ATK% / HP% 3 (user photos of the reference's Morphing UR tab: ATK +28.8K, HP +288K,
     // ARP / DEF +14.4K, ATK% / HP% +3% a star, 10 stars); ours at 1/40 like CompUp.rars. Rite SSR mounts a step above gold SSR.
-    'elf-ur': { attack: 720, health: 7200, penetration: 360, defense: 360, attackPercent: 3, healthPercent: 3, finalPercent: 5 },
-    'mount-ur': { attack: 720, health: 7200, penetration: 360, defense: 360, attackPercent: 3, healthPercent: 3, finalPercent: 5 },
-    'mount-ssr': { attack: 60, health: 600, penetration: 30, defense: 30, defensePercent: 1.5, finalPercent: 2 },
+    'elf-ur': { attack: 720, health: 7200, penetration: 360, defense: 360, attackPercent: 3, healthPercent: 3, finalPercent: 2 },
+    'mount-ur': { attack: 720, health: 7200, penetration: 360, defense: 360, attackPercent: 3, healthPercent: 3, finalPercent: 2 },
+    'mount-ssr': { attack: 60, health: 600, penetration: 30, defense: 30, defensePercent: 1.5, finalPercent: 1 },
     // UR cloaks (user photos of the reference's Cloak Morphing UR "Coronation Ceremony": ATK +4,800, HP +48K, ELEM. ATK / DEF
     // +2,400, Cloak Stats +10% a star); the % is added by CompUp.slot (skinPct).
     // MR grand elf: 1.5x a UR elf a star.
     'elf-mr': { attack: 1080, health: 10800, penetration: 540, defense: 540, attackPercent: 4.5, healthPercent: 4.5, finalPercent: 18 },
-    'cloak-ur': { attack: 120, health: 1200, elementalAttack: 60, elementalDefense: 60, finalPercent: 5 },
+    'cloak-ur': { attack: 120, health: 1200, elementalAttack: 60, elementalDefense: 60, finalPercent: 2 },
     // UR footprints (user photos of the reference's Footprint Morphing UR "Stellar Trace": HP +192K, ARP +9,600, Accuracy / Dodge
     // +14,400, ATK% / HP Bonus +3% a star); Accuracy / Dodge are percents here, so small.
-    'footprint-ur': { health: 4800, penetration: 240, accuracy: .6, dodge: .4, attackPercent: 3, healthPercent: 3, finalPercent: 5 } },
+    'footprint-ur': { health: 4800, penetration: 240, accuracy: .6, dodge: .4, attackPercent: 3, healthPercent: 3, finalPercent: 2 } },
   skinPct: { 'cloak-ur': 10 },
   skinTiers: 10, skinDust: { mr: 1200, ur: 600, ssr: 250 },
   skinOf(id) { return this.allSkins.find(k => k.id === id); },
@@ -127,10 +127,10 @@ const Rites = {
   // Gacha wings are MR (user photos of the reference's Wings Morphing MR tab, 2026-12-06: "these are in the gacha"): each has
   // its own lines like the reference's (ATK, ARP, DEF, HP Bonus, Crit RES; about 1/4 of the reference, the dungeon UR wings are
   // 1/4 too); every copy is a star that adds them again.
-  wingsBy: { moon: [{ id: 'fashion-wing-33', name: 'Crimson Masquerade', stats: { attack: 900, penetration: 300, defense: 300, healthPercent: 1, critResistance: .9, finalPercent: 5 } },
-    { id: 'fashion-wing-34', name: 'Nightbloom Nocturne', stats: { attack: 1050, penetration: 350, defense: 350, healthPercent: 1.5, critResistance: .5, finalPercent: 5 } },
-    { id: 'fashion-wing-35', name: 'Lunar Lace', stats: { attack: 750, penetration: 250, defense: 250, healthPercent: 2.25, finalPercent: 5 } },
-    { id: 'fashion-wing-36', name: 'Starveil Illusion', stats: { attack: 1200, penetration: 450, defense: 450, healthPercent: 2.25, critResistance: .9, finalPercent: 5 } }] },
+  wingsBy: { moon: [{ id: 'fashion-wing-33', name: 'Crimson Masquerade', stats: { attack: 900, penetration: 300, defense: 300, healthPercent: 1, critResistance: .9, finalPercent: 2 } },
+    { id: 'fashion-wing-34', name: 'Nightbloom Nocturne', stats: { attack: 1050, penetration: 350, defense: 350, healthPercent: 1.5, critResistance: .5, finalPercent: 2 } },
+    { id: 'fashion-wing-35', name: 'Lunar Lace', stats: { attack: 750, penetration: 250, defense: 250, healthPercent: 2.25, finalPercent: 2 } },
+    { id: 'fashion-wing-36', name: 'Starveil Illusion', stats: { attack: 1200, penetration: 450, defense: 450, healthPercent: 2.25, critResistance: .9, finalPercent: 2 } }] },
   wingsOf(rite) { return this.wingsBy[rite?.id] || []; },
   wingSet() { return Object.values(this.wingsBy).flat(); },
   get wingSetStats() { return this.wingSet()[0].stats; },
@@ -287,7 +287,9 @@ const Rites = {
   // Showpieces scale with the hero (economy pass 2026-12-13, user target "a premium prize must be a big jump against the power of a
   // player at that stage"): every gacha prize also carries All Stats Bonus (finalPercent: ATK, HP, DEF after every other bonus), so its
   // share of power stays about the same at any level (flat stats alone fell from ~6% of power on day 7 to ~1% on day 90 of the sim).
-  auraStats: { attack: 150, health: 1500, attackPercent: 3, healthPercent: 3, finalPercent: 5 },
+  // Minor prizes (auras, UR skins / cloaks / trails, Moonwell set wings) carry 2, not 5 (same day): over 180 days a free player piled
+  // them up to 66% of power and growth sped up instead of slowing; the grand prizes keep their big jump.
+  auraStats: { attack: 150, health: 1500, attackPercent: 3, healthPercent: 3, finalPercent: 2 },
   // Repeats are worth as much as the first copy (user: "a new item gives 30 million CP, a repeat only 1,500 ATK"): like the
   // Supreme Sets, every copy is a tier and each tier adds the item's full stats once more. Rite wings now have their own
   // activation stats (they gave none before Wing Ascension). Copies of wings live in optional `S.rites.wc {wingId: n}`.
