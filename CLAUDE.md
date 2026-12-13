@@ -4317,3 +4317,17 @@ chosen to ride, `mountsOwned` / `mountPick`, + 200 Steed Charms, Windbell / Dusk
 600 prisms, 30k pearls, 10 orbs); stage 3 the ELF pack (Lotus Fairy owned and worn, `companionSkins` "elf:lotus", + 200 Fairy Dew, Stardust /
 Mistveil Charms 20, Sunblessed 4, 4 Tierstones, Pink bracers / boots / leggings, 1,200 prisms, 50k pearls, 20 orbs). Gold-line looks only.
 Home icon / card titles: First Top-up, Mount Pack, Elf Pack. Notes above about pet shards in stage 2 and Starborn in stage 3 are outdated.
+
+## Economy: bot fixes, Titans x4, minor gacha prizes smaller (2026-12-13)
+Sim bot (`scripts/sim-bot.js`): pays Rank Advance marks BEFORE every other gold sink (it spent gold elsewhere and stuck at R10 on Lv. 772, so
+Titans, R11, never opened), claims mail every day (Daily Courier, event letters; the box sat full at 30), plays Ancient Titans (`simTitans`:
+tomb chests, Forgotten Realm on its evenings, fills the next titan's tablet by backtracking, summons, enhances / tiers placed stones, keeps
+40 free stones and smelts the rest) and joins a guild. Probes: `--premium=<save> --parts` (power lost without orbs / auras / skins / rite
+wings / all rites / titans), `--premium=<save> --eval=<file>` (any snippet against a save).
+Found: Titans kept their Lv. 50 numbers after moving to Lv. 650 + R11 (~2% of power); stone base stats ATK / HP / ARP / DEF / ELEM x4
+(`Titans.kinds[].base`, Eye / Wing unchanged) and `baseAtk` 20 -> 80. The 5% All Stats Bonus on MINOR Star Rites prizes (auras, UR elf /
+mount / cloak / trail skins, Moonwell set wings; SSR mount 2 -> 1) is 2 now: a free full-day bot piled them up to 66% of power by day 180
+and its growth sped up (1.1% a day on day 90, 1.56% on day 180). Grand wings 18 / ultra 28 / MR elf 18 unchanged.
+Result (full free bot): day 90 Lv. 767 / 5.7M, day 180 Lv. 964 / 18.6M (was 34.6M), Star Rites 43% of power (was 66%), growth 1.43% a day
+on days 80-130, 0.96% on days 170-180. Day 90 profiles: light 2.2M, full 4.8-5.7M, pay (~EUR 230) 9.8M, whale (~EUR 2,700) 17.1M.
+Placeholders.

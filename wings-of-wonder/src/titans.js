@@ -30,14 +30,14 @@ const Titans = {
   ],
   // eight stone kinds (atlas columns); `base` = stat at Orange T1 Lv. 1; `pair` picks the Perfect Stat lines
   kinds: [
-    { id: 'atk', stat: 'attack', name: 'Blade', base: 8, pair: 0 },
-    { id: 'hp', stat: 'health', name: 'Heart', base: 160, pair: 0 },
-    { id: 'arp', stat: 'penetration', name: 'Claw', base: .6, pair: 1 },
-    { id: 'def', stat: 'defense', name: 'Aegis', base: 5, pair: 1 },
+    { id: 'atk', stat: 'attack', name: 'Blade', base: 32, pair: 0 },
+    { id: 'hp', stat: 'health', name: 'Heart', base: 640, pair: 0 },
+    { id: 'arp', stat: 'penetration', name: 'Claw', base: 2.4, pair: 1 },
+    { id: 'def', stat: 'defense', name: 'Aegis', base: 20, pair: 1 },
     { id: 'hit', stat: 'accuracy', name: 'Eye', base: .3, pair: 2 },
     { id: 'dodge', stat: 'dodge', name: 'Wing', base: .3, pair: 2 },
-    { id: 'eatk', stat: 'elementalAttack', name: 'Storm', base: 4, pair: 3 },
-    { id: 'edef', stat: 'elementalDefense', name: 'Leaf', base: 4, pair: 3 }
+    { id: 'eatk', stat: 'elementalAttack', name: 'Storm', base: 16, pair: 3 },
+    { id: 'edef', stat: 'elementalDefense', name: 'Leaf', base: 16, pair: 3 }
   ],
   // Perfect Stat lines (Orange+, x quals[q].pf): [all summoned titans' stat %, Reina stat, from quality]; reference
   // 1-Moon ATK .83 / ARP Bonus .94 / ATK% .47, 2-Moon .90 / 1.01 / .50, all-ARP / all-DEF 1.66 / 1.79
@@ -108,7 +108,7 @@ const Titans = {
     ['dragon', 'Aurelion, the First Flame', 'cols', 'warm', [[10, 5], [11, 6]], 14, ['attackPercent', 5, 'First Flame'], ['healthPercent', 7, 'Golden Coil']]
   ].map(([id, name, mask, tint, need, chorus, p1, p2], i) => ({ id, name, mask, tint, need, chorus, pas: [p1, p2], i, gold: i >= 12 })),
   // titan base stats: ATK +10% a titan, HP 30x, DEF ATK / 2, Armor Piercing ATK / 20
-  baseAtk: 20, atkStep: 1.1,
+  baseAtk: 80, atkStep: 1.1,             // x4 since 2026-12-13: Titans open at Lv. 650 + R11, the old Lv. 50 numbers gave ~2% of power
   slotLv: [1, 700, 800],                     // hero level for summon slot 1 / 2 / 3
   slotCards: [0, 3, 6],                     // Titan Summon Cards (bag item `titanCard`, Forgotten Realm drop) to unlock slot 2 / 3
   pasLvEvery: 100,                          // passive Lv. +1 for every 100 levels of the titan's placed stones (max 5)

@@ -29,6 +29,8 @@ function simDaily(now, mode) {
     let n = 0; while (simGuardian(d, now) && n < 60) { n++; if (half && n >= (light ? 4 : 7)) break; }
     SIM.day.guardians = n; SIM.day.tier = d.tier;
   });
+  // mail: the daily courier, event letters (Realm Warden, Hunt Master ...): claim everything, then clear the claimed ones
+  simTry('mail', () => { const G = WonderGear; if (typeof titansRealmState === 'function') titansRealmState(); G.socialTick(S, now, simRand); const ids = G.socialState(S).mail.filter(m => !m.claimed).map(m => m.id); if (ids.length) G.mailClaim(S, ids); G.mailDelete(S, G.socialState(S).mail.map(m => m.id)); });
   simTry('wheel', () => { A.stepClaimAll && A.stepClaimAll(S); let k = 0; while (A.spin(S, simRand) && k++ < 20); });
   // EXP Forest: two entries with two AI allies (x2)
   simTry('expForest', () => { for (let i = 0; i < (light ? 1 : 2); i++) if (WonderProgress.consume(S)) { gain(0, 0, expBaseXP() * 2); trailTick('expdun'); } });
@@ -86,7 +88,52 @@ var SIM_SRC = { gear: ['equipment', 'enhance'], forge: ['forge'], gems: ['gems']
 function simSources() { const base = simPower(), keep = S, out = {}; for (const [k, keys] of Object.entries(SIM_SRC)) { const c = JSON.parse(JSON.stringify(keep)); let any = false; for (const f of keys) if (f in c) { delete c[f]; any = true; } if (!any) continue; S = c; try { const p = simPower(); if (base - p) out[k] = base - p; } catch (e) { out[k] = 'err'; } S = keep; } return out; }
 function simSys() { const o = {}; for (const n of SIM_ROOMS) { const R = globalThis[n] || eval(n); o[n] = R.level(S); } const c = S.companions || {}; o.comp = Object.values(c).map(x => x.level || 0).join('/'); const eq = WonderGear.state(S); o.tierMax = Math.max(0, ...Object.values(eq.equipped).filter(Boolean).map(u => { const e = eq.items.find(x => x.uid === u); return e ? WonderGear.catalog[e.template].tier : 0; })); o.relics = Object.keys((S.relics || {}).own || {}).length; o.pets = WonderGear.petTeam(S).filter(Boolean).map(id => WonderGear.petLevel ? WonderGear.petLevel(S, id) : (S.petLevels || {})[id] || 0).join('/'); return o; }
 var SIM_ROOMS = ['WingRoom', 'SoulRoom', 'HolyRoom', 'AegisRoom', 'DragonRoom', 'AuraRoom', 'RadRoom'];
+
+// Ancient Titans (Lv. 650 + R11): tomb chests every day, the Forgotten Realm on its evenings, then fill the next titan's tablet
+// with the free stones that meet its mix (backtracking over rotations), summon, fill spare cells, enhance placed stones, smelt the rest
+function simTitanFill(tid) {
+  const T = Titans, t = T.get(tid), W = T.W, H = T.H, grid = T.grid(S, tid).map(v => v ? 1 : 0), free = T.free(S);
+  const pick = [], used = new Set();
+  for (const [q, n] of t.need.slice().sort((a, b) => b[0] - a[0])) for (let j = 0; j < n; j++) {
+    const c = free.filter(p => !used.has(p.i) && p.q >= q).sort((a, b) => a.q - b.q || T.shape(a.s, 0).length - T.shape(b.s, 0).length || b.l - a.l)[0];
+    if (!c) return false; used.add(c.i); pick.push(c);
+  }
+  pick.sort((a, b) => T.shape(b.s, 0).length - T.shape(a.s, 0).length);
+  const put = []; let steps = 0;
+  const solve = i => { if (i === pick.length) return true; if (++steps > 2e5) return false;
+    for (let r = 0; r < 4; r++) { const c = T.shape(pick[i].s, r);
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        if (!c.every(([a, b]) => x + a < W && y + b < H && !grid[(y + b) * W + x + a])) continue;
+        c.forEach(([a, b]) => grid[(y + b) * W + x + a] = 1); put.push([pick[i].i, x, y, r]);
+        if (solve(i + 1)) return true;
+        c.forEach(([a, b]) => grid[(y + b) * W + x + a] = 0); put.pop();
+      } }
+    return false; };
+  if (!solve(0)) return false;
+  const v = T.data(S); for (const e of put) (v.g[tid] = v.g[tid] || []).push(e);
+  return true;
+}
+function simTitanSpare(tid) { const T = Titans; for (const p of T.free(S).sort((a, b) => b.q - a.q || b.l - a.l)) { let done = false; for (let r = 0; r < 4 && !done; r++) for (let y = 0; y < T.H && !done; y++) for (let x = 0; x < T.W && !done; x++) if (T.fits(S, tid, p, x, y, r)) { const v = T.data(S); (v.g[tid] = v.g[tid] || []).push([p.i, x, y, r]); done = true; } } }
+function simTitans(now) {
+  if (!Unlocks.open(S, 'titans')) return;
+  const T = Titans, lv = simLv();
+  simTry('titans', () => {
+    T.openAll(S, true, simRand, now);
+    const day = new Date(now).getUTCDay();
+    if (T.realmDays.includes(day) && S.guild && S.guild.id) { const d0 = Math.floor(now / 864e5) * 864e5;
+      for (let m = 1; m < T.realmTo - T.realmFrom && T.realmLeft(S, d0 + (T.realmFrom + m) * 6e4) > 0; m += 3) { const t2 = d0 + (T.realmFrom + m) * 6e4, b = T.bosses.find(b => T.realmBoss(b.id, t2).st === 'alive' && !T.realmWhy(S, b.id, t2)); if (b) T.challenge(S, b.id, simPower(), simRand, t2); } }
+    while (!T.unlockWhy(S, lv) && T.unlock(S, lv));
+    let k = 0; while (k++ < 3 && T.data(S).on.length < T.slots(S)) { const t = T.list.find(t => !T.isOn(S, t.id)); if (!t) break;
+      if (!T.meets(S, t.id)) { T.clear(S, t.id); if (!simTitanFill(t.id)) break; }
+      if (!T.summon(S, t.id, lv)) break; }
+    for (const tid of T.data(S).on) simTitanSpare(tid);
+    const spare = T.free(S).sort((a, b) => b.q - a.q || b.l - a.l).slice(40).map(p => p.i); if (spare.length) T.smelt(S, spare);
+    for (const tid of T.data(S).on) for (const p of T.placed(S, tid).sort((a, b) => b.q - a.q)) { T.enhance(S, p.i, 'all'); let n = 0; while (n++ < 3 && !T.tierWhy(S, p.i) && T.tierUp(S, p.i)) T.enhance(S, p.i, 'all'); }
+  });
+}
 function simSpend() {
+  // Rank Advance first: a real player pays its marks before other gold sinks (ranks open systems on the Level road)
+  simTry('advance', () => { let k = 0; while (k++ < 4) { const ctx = advCtx(); Advance.activateAll(S, ctx); Advance.quick(S); if (Advance.phase(S) !== 3 || !Advance.trial(S, ctx.power)?.win) break; } });
   simTry('equip', () => autoEquipBest());
   simTry('craft', () => { const G = WonderGear, top = [3, 4, 5, 6, 7, 8, 9]; let made = 1, guard = 0;
     while (made && guard++ < 40) { made = 0;
@@ -127,7 +174,6 @@ function simSpend() {
   simTry('morph', () => { for (const name of SIM_ROOMS) { const R = globalThis[name] || eval(name); for (const m of R.looks || R.morph || []) { let k = 0; while (k++ < 25 && !R.ascWhy(S, m.id) && R.ascend(S, m.id)); } } });
   simTry('crystals', () => { for (const R of [StarForm, Lumenvine]) for (const f of R.crystals || []) R.useCrystal(S, f.id, 9999); });
   simTry('starmask', () => { for (const m of Starmask.all) { let k = 0; while (k++ < 12 && !Starmask.tierWhy(S, m.id) && Starmask.tierUp(S, m.id)); if (Starmask.tier(S, m.id) >= 0) Starmask.enhance(S, m.id, true); } for (let g = 1; g <= 4; g++) { let k = 0; while (k++ < 50 && !Starmask.cultWhy(S, g) && Starmask.cultUp(S, Math.random, g)); } });
-  simTry('advance', () => { let k = 0; while (k++ < 4) { const ctx = advCtx(); Advance.activateAll(S, ctx); Advance.quick(S); if (Advance.phase(S) !== 3 || !Advance.trial(S, ctx.power)?.win) break; } });
   simTry('wingup', () => { for (const id of WingUp.owned(S)) { WingUp.levelUp(S, id, 50); let k = 0; while (k++ < 5 && WingUp.starUp(S, id)); } });
   simTry('compgear', () => { for (const key of ['elf', 'mount', 'cloak', 'back', 'footprint', 'tail']) for (const p of CompUp.worn(S, key)) if (p) { let k = 0; while (k++ < 30 && !CompUp.advanceWhy(S, p.u) && CompUp.advance(S, p.u)); k = 0; while (k++ < 5 && !CompUp.sublimeWhy(S, p.u) && CompUp.sublime(S, p.u)); } });
   simTry('backtier', () => { for (const sk of (typeof companionSkins !== 'undefined' ? companionSkins.back : [])) if (typeof companionOwns !== 'function' || companionOwns('back', sk.id)) { let k = 0; while (k++ < 300 && !CompUp.backWhy(S, sk) && CompUp.backUp(S, sk)); } });
@@ -151,7 +197,7 @@ function simRun(days, args) { simWrapXp(); SIM.flow = {};
   for (let d = 0; d < days; d++) {
     __setClock(t0 + d * 864e5); SIM.day = {};
     const bagOf = () => { const m = WonderGear.state(S).materials, o = { ...(S.bag || {}) }; for (const k of ['stone', 'shard', 'gem', 'essence', 'synthesis']) o['$' + k] = m[k] || 0; return o; };
-    const A = bagOf(); const now = Date.now(); if (d % 7 === 0) simPay(now); simDaily(now, mode); const B = bagOf(); if (spend) simSpend(); const C = bagOf();
+    const A = bagOf(); const now = Date.now(); if (d % 7 === 0) simPay(now); simDaily(now, mode); if (!S.guild && WonderGear.guildJoin) WonderGear.guildJoin(S, "dawn"); const B = bagOf(); if (spend) { simSpend(); simTitans(now); } const C = bagOf();
     SIM.items = SIM.items || {}; for (const k of new Set([...Object.keys(A), ...Object.keys(B), ...Object.keys(C)])) { const r = SIM.items[k] = SIM.items[k] || [0, 0]; r[0] += (B[k] || 0) - (A[k] || 0); r[1] += (B[k] || 0) - (C[k] || 0); }
     rows.push(simSnap(d + 1));
     if (args.includes('--json') && ((d + 1) % 5 === 0 || d === 0)) rows[rows.length - 1].sys = simSys();
@@ -210,3 +256,13 @@ function simPctProbe(save) { S = save; const base = simPower(), keep = Rites.win
   Rites.wingStats = keep; console.log('PCT' + JSON.stringify({ base, out })); }
 function simWingDiff(save) { S = save; const a = WonderGear.stats(S); const c = JSON.parse(JSON.stringify(save)); c.reinaFashion.wingSkins.push('fashion-wing-30'); S = c; const b = WonderGear.stats(S); const d = {}; for (const k in a) if (typeof a[k] === 'number' && Math.abs(a[k] - b[k]) > 1e-9) d[k] = [a[k], b[k]]; console.log('DIFF' + JSON.stringify(d));
   const srcs = {}; for (const [k, keys] of Object.entries(SIM_SRC)) { const x = JSON.parse(JSON.stringify(save)), y = JSON.parse(JSON.stringify(c)); for (const f of keys) { delete x[f]; delete y[f]; } S = x; const px = simPower(); S = y; const py = simPower(); if (px !== py) srcs[k] = py - px; } console.log('BYSRC-removed', JSON.stringify(srcs)); }
+// --premium=<save> --parts: power lost when one part of the save is removed (gacha parts, titans), and the All Stats Bonus in force
+function simParts(save) { const base = (S = save, simPower()), out = {};
+  const cut = (name, f) => { const keep = S; S = JSON.parse(JSON.stringify(keep)); try { f(S); const p = simPower(); out[name] = +((base - p) / base * 100).toFixed(1); } catch (e) { out[name] = 'err ' + e.message; } S = keep; };
+  cut('rites: orbs', s => { if (s.rites) delete s.rites.orbs; });
+  cut('rites: auras', s => { if (s.rites) delete s.rites.auras; });
+  cut('rites: skins', s => { if (s.rites) delete s.rites.sk; s.companionSkins = (s.companionSkins || []).filter(x => !Rites.allSkins.some(k => x.endsWith(':' + k.id))); });
+  cut('rites: wings', s => { if (s.rites) delete s.rites.wc; s.reinaFashion.wingSkins = (s.reinaFashion.wingSkins || []).filter(w => !Rites.riteWingIds().includes(w) && w !== Rites.ultra.id); });
+  cut('rites: all', s => { delete s.rites; });
+  cut('titans', s => { delete s.titans; });
+  console.log('PARTS' + JSON.stringify({ base, lv: simLv(), final: WonderGear.stats(S).finalPercent || 0, out, skins: (S.companionSkins || []).length })); }
