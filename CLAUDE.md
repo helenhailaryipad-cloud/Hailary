@@ -4311,3 +4311,9 @@ with a timer like only 30 min"): `Topup.starters` bought in order, each once (`S
 Stones, 6 Star Set Stones. Card `firstPackShow` shows the current stage, three stage chips and "Offer ends in mm:ss" (`firstLeft`: a 30-min
 window `FIRST_WIN_MIN` that restarts `FIRST_REST_H` 2 h after it ran out; price never changes); `firstAuto` pops it up on home at most every
 `FIRST_POP_MIN` 20 min (localStorage `wow-first-pop` / `wow-first-win`; not with `WOW_NO_GATE`). Home icon caption "Starter Pack" after stage 1.
+Pet, mount, elf (same day, user: "1 + 5 + 11 = 17 EUR is like a fee to try the game, then many quit; the most primitive: a pet first, then a
+mount, then the elf; without them the first levels are hard"): stage 1 stays the PET pack; stage 2 is the MOUNT pack (Golden Gryphon owned and
+chosen to ride, `mountsOwned` / `mountPick`, + 200 Steed Charms, Windbell / Duskglow Fruit 20, Drakeblood 4, 4 Tierstones, Pink armour + helm,
+600 prisms, 30k pearls, 10 orbs); stage 3 the ELF pack (Lotus Fairy owned and worn, `companionSkins` "elf:lotus", + 200 Fairy Dew, Stardust /
+Mistveil Charms 20, Sunblessed 4, 4 Tierstones, Pink bracers / boots / leggings, 1,200 prisms, 50k pearls, 20 orbs). Gold-line looks only.
+Home icon / card titles: First Top-up, Mount Pack, Elf Pack. Notes above about pet shards in stage 2 and Starborn in stage 3 are outdated.
