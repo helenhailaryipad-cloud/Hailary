@@ -1624,6 +1624,10 @@ Then (user circled Auto beside the door button: "too close; move Auto down by th
 Skills keep "being pressed" (same day, user asked; an exception to the no-pulsing rule, only for the dungeon skill wheel): the picture of every
 skill disc and the big Attack button sinks in and springs back once every 2.4 s, staggered .4 s around the arc (`skill-press`); Auto stays still.
 CSS "Skill buttons keep being pressed".
+Attack and facing (same day, user: "the bow string must always face her; the Attack button does not work at all"): Attack fires the first
+ready bar skill, else an arrow at once (`MAIN_SHOT_GAP` .35 s, world.js) with a gold ring (`.skill-main.fired::after`); in a crawl fight
+`drawReina` always faces the foe (between shots the pose stayed unflipped, arrows left through her back), and `dungeonBowAim` starts
+arrows at the drawn grip (`reinaBowPoint`, mirrored).
 
 ## Sharp guardian art (2026-11-19)
 The 25 tier guardians (`guardian-t7..t31`) were 240 px sprites stretched on the lobby stage. They were repainted at
