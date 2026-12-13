@@ -207,9 +207,9 @@ battleHUD();modal(`<p class="eyebrow">${won?'VICTORY':g.mode==='spar'?'TRAINING 
 const SKILL_KEYS=['volley','rain','falcon','thorn','comet'],SKILL_CD={},SKILL_DMG={},SKILL_ID={burst:'skillBurst',volley:'skillVolley',rain:'skillRain',falcon:'skillFalcon',thorn:'skillThorn',comet:'skillComet'};
 for(const k of (typeof Skills!=='undefined'?Skills.list:[]))if(k.id!=='burst'){SKILL_CD[k.id]=k.cd;SKILL_DMG[k.id]=k.dmg}
 if(!SKILL_CD.volley){SKILL_CD.volley=6;SKILL_CD.rain=14;SKILL_DMG.volley=[2.2,.5];SKILL_DMG.rain=[4.4,1.2]}
-function crawlBar(){return typeof Skills!=='undefined'?Skills.bar(S).filter(Boolean):['burst','volley','rain']}
-function crawlSkillArc(){const n=1+crawlBar().length;return n>4?'3.15':'2.45'}
-function crawlSkillButtons(dodgeButton,burstButton){const bar=crawlBar(),n=1+bar.length,pos=i=>{const a=Math.PI/2*(1-i/(n-1));return `style="left:calc(var(--R) * ${Math.cos(a).toFixed(3)});top:calc(var(--R) * ${(1-Math.sin(a)).toFixed(3)})"`};
+function crawlSkillBar(){return typeof Skills!=='undefined'?Skills.bar(S).filter(Boolean):['burst','volley','rain']}
+function crawlSkillArc(){const n=1+crawlSkillBar().length;return n>4?'3.15':'2.45'}
+function crawlSkillButtons(dodgeButton,burstButton){const bar=crawlSkillBar(),n=1+bar.length,pos=i=>{const a=Math.PI/2*(1-i/(n-1));return `style="left:calc(var(--R) * ${Math.cos(a).toFixed(3)});top:calc(var(--R) * ${(1-Math.sin(a)).toFixed(3)})"`};
  const btn=(id,i)=>id==='burst'?burstButton.replace('<button ','<button '+pos(i)+' '):`<button id="${SKILL_ID[id]}" ${pos(i)} onclick="battleSkill('${id}')">${Skills.get(id)?.name||id}</button>`;
  return `<button id="skillMain" class="skill-main" onclick="battleSkill('main')" aria-label="Attack"><img class="gpt-icon skill-art-icon" src="${artPath('skill-normal')}" alt=""><strong>Attack</strong></button>`+dodgeButton.replace('<button ','<button '+pos(0)+' ')+bar.map((id,i)=>btn(id,i+1)).join('')}
 function skillVolleyRain(g,type){

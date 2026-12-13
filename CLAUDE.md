@@ -1625,6 +1625,8 @@ Skills keep "being pressed" (same day, user asked; an exception to the no-pulsin
 skill disc and the big Attack button sinks in and springs back once every 2.4 s, staggered .4 s around the arc (`skill-press`); Auto stays still.
 CSS "Skill buttons keep being pressed".
 Only while Auto is on (same day, user: "the buttons press themselves even when not on auto"): the rule is scoped to `.crawl-actions.is-auto`.
+HP bars back (same day, user: "there is no HP bar here"): world.js had a second `crawlBar()` (the skill list) that replaced
+dungeon-crawl.js's `crawlBar(c,...)` painter, so both HUD cards lost their bars; the skill list is `crawlSkillBar()` now. Never reuse a global name.
 Smaller wheel (same day, user: "buttons smaller, the half circle smaller"): discs 50 px (44 with five), arc radius 2.45 / 3.15 discs
 (`crawlSkillArc`; was 60 / 50 px at 2.7 / 3.2), labels 12 px; the big Attack button shrinks with them. CSS "Smaller skill wheel".
 Standing bow held right (same day, user circled the bow in a hall: "she holds the bow wrong"): the standing look's bow is no longer mirrored
