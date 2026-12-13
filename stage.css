@@ -19731,3 +19731,8 @@ html body[data-playing] #stage #main .crawl-actions #skillRain .skill-art-icon{a
 html body[data-playing] #stage #main .crawl-actions :is(#skillFalcon,#skillThorn,#skillComet) .skill-art-icon{animation-delay:2s}
 @keyframes skill-press{0%,62%,100%{transform:scale(1);filter:brightness(1) drop-shadow(0 3px 5px #3a2a1055)}70%{transform:scale(.86) translateY(2px);filter:brightness(.82) drop-shadow(0 1px 1px #3a2a1066)}80%{transform:scale(1.05);filter:brightness(1.12) drop-shadow(0 4px 8px #ffd34a88)}88%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){html body[data-playing] #stage #main .crawl-actions :is(.skill-chip,.skill-main) .skill-art-icon{animation:none}}
+/* Attack button answers every tap: a gold ring bursts from it (world.js adds .fired) */
+html body[data-playing] #stage #main .crawl-actions button.skill-main::after{content:''!important;display:block!important;position:absolute!important;inset:4%!important;border-radius:50%!important;pointer-events:none;opacity:0;background:none!important;border:0!important}
+html body[data-playing] #stage #main .crawl-actions button.skill-main.fired::after{animation:skill-main-fired .45s ease-out 1}
+@keyframes skill-main-fired{0%{opacity:1;box-shadow:0 0 0 0 #ffe18a,0 0 26px 10px #ffd34a}100%{opacity:0;box-shadow:0 0 0 18px #ffe18a00,0 0 0 0 #ffd34a00}}
+html body[data-playing] #stage #main .crawl-actions button.skill-main:active .skill-art-icon{animation:none;transform:scale(.88);filter:brightness(.85)}

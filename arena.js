@@ -41,6 +41,8 @@ function dungeonBowAim(g){
   box={w:bounds[2]*scale,h:bounds[3]*scale};
  }
  const facing=enemy.x>=hero.x?1:-1;
+ // Arrows leave from the grip of the pose actually drawn (drawReina at hero.x, hero.y+5, 135 x 180), mirrored toward the foe.
+ if(typeof reinaBowPoint==='function'){const [px,py]=reinaBowPoint(hero.x,hero.y+5,135,180);return {x:hero.x+facing*(px-hero.x),y:py,facing}}
  return {x:hero.x+facing*.34*box.w,y:hero.y+5-.728*box.h+(.84-bowPivot)*box.w*bowSlope,facing};
 }
 // Compose at atlas resolution so the combat shadow follows a single silhouette.
@@ -77,7 +79,9 @@ function drawReina(c,g,x,floor,width,height){if(typeof heroSaber==='function'&&h
   const scale=Math.min(width/450,height/740),w=500*scale,h=740*scale;
   const lift=motionAllowed()&&pose.moving?Math.abs(Math.sin(g.clock*9))*3:0;
   c.save();c.translate(x,floor-lift);
-  if(aim)c.scale(aim.facing,1);else if(pose.moving&&g.crawl.hero.tx<x)c.scale(-1,1);
+  // She always faces the foe while a fight is on (user: "the bow's string must always face her"): between shots the shooting pose
+  // used to stay unflipped, so with the foe on her left the arrows flew out of her back. Walking to the door she faces the way she goes.
+  {const ag=(g.clock||0)-(g.heroShotAt??-100),ce=g.crawl;let f=1;if(ce?.enemy&&!ce.exitReady&&(aim||ag>=0&&ag<REINA_AIM_HOLD||ce.engaged||!pose.moving))f=ce.enemy.x<ce.hero.x?-1:1;else if(ce&&pose.moving&&ce.hero.tx<ce.hero.x)f=-1;if(f<0)c.scale(-1,1)}
   // The portrait is rendered at 2x: take the whole 500 x 740 figure area, not its top-left quarter.
   // Portraits with wings carry extra room at the sides and top (rendered at 2x): map the
   // 500 x 740 figure area onto the sprite box and let the wings extend beyond it.
@@ -114,7 +118,9 @@ function drawReina(c,g,x,floor,width,height){if(typeof heroSaber==='function'&&h
  if(costume!=='reina'){
   const lift=motionAllowed()&&pose.moving?Math.abs(Math.sin(g.clock*9))*3:0;
   c.save();c.translate(x,floor-lift);
-  if(aim)c.scale(aim.facing,1);else if(pose.moving&&g.crawl.hero.tx<x)c.scale(-1,1);
+  // She always faces the foe while a fight is on (user: "the bow's string must always face her"): between shots the shooting pose
+  // used to stay unflipped, so with the foe on her left the arrows flew out of her back. Walking to the door she faces the way she goes.
+  {const ag=(g.clock||0)-(g.heroShotAt??-100),ce=g.crawl;let f=1;if(ce?.enemy&&!ce.exitReady&&(aim||ag>=0&&ag<REINA_AIM_HOLD||ce.engaged||!pose.moving))f=ce.enemy.x<ce.hero.x?-1:1;else if(ce&&pose.moving&&ce.hero.tx<ce.hero.x)f=-1;if(f<0)c.scale(-1,1)}
   if(!aim&&motionAllowed()&&pose.shooting)c.rotate(Math.sin(pose.frame*Math.PI/5)*-.035);
   const image=artBitmap(costume),bounds=globalThis.WonderArtMeta[costume]?.bounds;
   if(aim&&bounds&&image?.complete&&image.naturalWidth){const scale=Math.min(width/bounds[2],height/bounds[3]);drawAimedRanger(c,image,bounds,bounds[2]*scale,bounds[3]*scale);c.restore();return true;}
