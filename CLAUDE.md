@@ -1615,6 +1615,10 @@ then a slot (swap). The dungeon skill wheel (world.js `crawlSkillButtons`, arc r
 order; Auto (`autoPilot`) fires the ready bar skill furthest left and skips skills with Auto unticked (`Skills.next`). Cooldowns / damage
 from `Skills.list` (`SKILL_CD`, `SKILL_DMG`, `skillVolleyRain`). Painted discs `skill-normal/burst/falcon/thorn/comet` (image model, volley
 as style reference, `art-source/skills/`, `build-skill-icons.py`). Optional save `S.skills {bar[6], off[]}` (`Skills.valid`). Placeholders.
+Then (user: "move Auto to the right and put a bigger main one in the centre"): the arc's corner holds a big Attack button (`#skillMain`,
+painted `skill-normal`, 1.6 x a disc; `battleSkill('main')` walks to the foe and fires the first ready bar skill); Auto sits on the right edge
+just above the Boss List (`#skillAuto` bottom 172 px, 150 px on short screens); the section spans the field with pointer-events only on buttons;
+arc `--rk` 2.7 (four discs) / 3.2 (five). CSS "Big Attack button in the corner".
 
 ## Sharp guardian art (2026-11-19)
 The 25 tier guardians (`guardian-t7..t31`) were 240 px sprites stretched on the lobby stage. They were repainted at
