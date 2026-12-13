@@ -5,8 +5,14 @@ globalThis.WonderProgress=(()=>{
 // to about 300, even a competition who gets there first"): level L -> L+1 costs need(L) = 40 + 1.681 L + 0.006926 L^2
 // (Lv.1 42, Lv.100 277, Lv.300 1,168, Lv.900 7,162, Lv.1499 ~18,100 XP). Totals: Lv.100 ~14.6k, Lv.300 ~149k, Lv.900 ~2.4M,
 // Lv.1500 ~9.7M (about 1 day / 10 days / 5 months / 1.8 years at ~15k XP a day). Placeholders.
-// Older saves keep their level and its progress: `migrate` (save field `xpc`: none = flat 150 a level, 2 = the first curve).
-const maxLevel=1500,oldPerLevel=150,curve=3,need=L=>Math.round(40+1.681*L+.006926*L*L),need2=L=>Math.round(60+5*L+.002*L*L);
+// Older saves keep their level and its progress: `migrate` (save field `xpc`: none = flat 150 a level, 2 = the first curve, 3 = curve 3).
+// Curve 4 (economy pass 2026-12-13): the sim's full-day bot earns ~25k XP a day at Lv. 300 and ~50k at Lv. 1000 (EXP Forest, guardians
+// and Dew grow with level), so curve 3 gave Lv. 900 on day ~69 instead of ~5 months. Up to Lv. 300 nothing changes (the early push);
+// above it a level costs x (1 + `LATE_K` 2 x (L - 300) / 600): Lv. 900 x3, Lv. 1500 x5. Full-day bot: Lv. 900 ~day 125, Lv. 1200
+// ~day 320, Lv. 1500 ~1.8 years; half-day players slower. Placeholders.
+const LATE_FROM=300,LATE_K=2;
+const need3=L=>Math.round(40+1.681*L+.006926*L*L);
+const maxLevel=1500,oldPerLevel=150,curve=4,need=L=>Math.round((40+1.681*L+.006926*L*L)*(L>LATE_FROM?1+LATE_K*(L-LATE_FROM)/600:1)),need2=L=>Math.round(60+5*L+.002*L*L);
 const XP_AT=[0,0];for(let L=1;L<maxLevel;L++)XP_AT[L+1]=XP_AT[L]+need(L);
 const xpCap=XP_AT[maxLevel],xpAt=L=>XP_AT[Math.max(1,Math.min(maxLevel,L|0))];
 const level=xp=>{xp=Math.max(0,xp||0);if(xp>=xpCap)return maxLevel;let lo=1,hi=maxLevel;while(lo<hi){const m=(lo+hi+1)>>1;if(XP_AT[m]<=xp)lo=m;else hi=m-1}return lo};
@@ -24,9 +30,9 @@ const bigUnits=[[1e21,'Sx'],[1e18,'Qi'],[1e15,'Q'],[1e12,'T'],[1e9,'B'],[1e6,'M'
 const fmtBig=x=>{x=Math.max(0,x||0);for(const [v,u] of bigUnits)if(x>=v){const y=x/v;return (y>=100?y.toFixed(1):y>=10?y.toFixed(2):y.toFixed(2)).replace(/\.?0+$/,'')+u}return String(Math.round(x))};
 // the bar as shown: {cur, need} in the shown scale, `text` like "9.36Q / 355.3Q"
 const bar=xp=>{const L=level(xp),p=into(xp),k=bigNeed(L)/need(Math.max(1,Math.min(maxLevel-1,L)));const cur=p.cur*k,nd=p.need*k;return {cur,need:nd,pct:p.need?p.cur/p.need*100:100,text:fmtBig(cur)+' / '+fmtBig(nd)}};
-const XP2=[0,0];for(let L=1;L<maxLevel;L++)XP2[L+1]=XP2[L]+need2(L);
+const XP2=[0,0],XP3=[0,0];for(let L=1;L<maxLevel;L++){XP2[L+1]=XP2[L]+need2(L);XP3[L+1]=XP3[L]+need3(L)}
 // old level and the share of it already done, from the save's own curve
-function oldPlace(x,c){if(c===2){if(x>=XP2[maxLevel])return [maxLevel,0];let lo=1,hi=maxLevel;while(lo<hi){const m=(lo+hi+1)>>1;if(XP2[m]<=x)lo=m;else hi=m-1}return [lo,(x-XP2[lo])/need2(lo)]}const L=Math.min(maxLevel,1+Math.floor(x/oldPerLevel));return [L,(x%oldPerLevel)/oldPerLevel]}
+function oldPlace(x,c){if(c===2||c===3){const T=c===2?XP2:XP3,N=c===2?need2:need3;if(x>=T[maxLevel])return [maxLevel,0];let lo=1,hi=maxLevel;while(lo<hi){const m=(lo+hi+1)>>1;if(T[m]<=x)lo=m;else hi=m-1}return [lo,(x-T[lo])/N(lo)]}const L=Math.min(maxLevel,1+Math.floor(x/oldPerLevel));return [L,(x%oldPerLevel)/oldPerLevel]}
 function migrate(s){if(!s||s.xpc===curve)return s;const [L,f]=oldPlace(Math.max(0,+s.xp||0),s.xpc);s.xp=L>=maxLevel?xpCap:XP_AT[L]+Math.floor(Math.min(.999,f)*need(L));s.xpc=curve;return s}
 const day=now=>new Date(now===undefined?Date.now():now).toISOString().slice(0,10);
 function validDaily(a){return a===undefined||!!a&&typeof a.day==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(a.day)&&Number.isFinite(Date.parse(a.day))&&new Date(a.day).toISOString().slice(0,10)===a.day&&Number.isInteger(a.used)&&a.used>=0&&a.used<=2&&Number.isSafeInteger(a.completed)&&a.completed>=0&&a.completed<=1e9;}
