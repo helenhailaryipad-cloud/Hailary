@@ -4304,3 +4304,10 @@ Value Pack, MegaPack, Benefit Gift: Level Gift / Daily Check-in / SVIP Pack, Top
   `blessLevel`), red dot on the tab and the home Blessings icon (`levelGiftDue`). Optional `S.lvgift` [levels] (validated in `valid()`).
 - Already built before: Daily Check-in (Blessings), SVIP Pack (Patron), Top-up Accumulation (Top-up Fest daily rows), MegaPack (Fest).
   Not built: the reference's Star Diamond Gift codes, Summon guarantees UR / MR. Placeholders.
+Three starter packs (same day, user: "three stages EUR 1.09, 5.49, 10.99 to give a new player a start; they keep popping up, sometimes
+with a timer like only 30 min"): `Topup.starters` bought in order, each once (`S.first` = stages bought 0-3, validated): 1) EUR 1.09 as above;
+2) EUR 5.49: 300 Obsidian Flare shards (stars 5-6), Pink armour + helm, 600 prisms, 30k pearls, 10 orbs, 10 Ascension Shards, Winged Chest;
+3) EUR 10.99: Super Rare pet Starborn (d43) whole + 300 shards, Pink bracers / boots / leggings, 1,200 prisms, 50k pearls, 20 orbs, 4 Rebirth
+Stones, 6 Star Set Stones. Card `firstPackShow` shows the current stage, three stage chips and "Offer ends in mm:ss" (`firstLeft`: a 30-min
+window `FIRST_WIN_MIN` that restarts `FIRST_REST_H` 2 h after it ran out; price never changes); `firstAuto` pops it up on home at most every
+`FIRST_POP_MIN` 20 min (localStorage `wow-first-pop` / `wow-first-win`; not with `WOW_NO_GATE`). Home icon caption "Starter Pack" after stage 1.

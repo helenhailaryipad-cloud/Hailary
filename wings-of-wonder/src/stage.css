@@ -19776,3 +19776,19 @@ html body #stage #main .bl-room .bl-lvbtn{min-width:76px;padding:8px 12px;border
 html body #stage #main .bl-room .bl-lvbtn:disabled{background:#eee;border-color:#ccc;color:#888}
 .bl-lvok{font:800 14px Arial;color:#2f7a2a;font-style:normal}
 .bl-lv.took{opacity:.65}
+/* Starter packs: three stage chips and the 30-minute clock */
+.fp-chips{display:flex;justify-content:center;align-items:center;gap:4px;margin:2px 0 6px}
+.fp-chip{padding:3px 10px;border-radius:999px;background:#f4e6d2;border:1px solid #e0c08e;color:#8a6a40;font:800 13px Arial}
+.fp-chip.on{background:linear-gradient(180deg,#fff6cf,#f3d77e);border-color:#c9a24a;color:#4a2c08}
+.fp-chip.got{background:#dff1d6;border-color:#9cc98a;color:#2f6a24}
+.fp-arrow{font-style:normal;color:#c89a5a;font-weight:900}
+.fp-clock{margin:10px 0 0;font:800 14px Arial;color:#a8361a}
+.fp-clock b{font-variant-numeric:tabular-nums;color:#a8361a !important;background:#fff;border:1px solid #e6a35c;border-radius:6px;padding:1px 6px}
+.fp-tiles{grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:5px;padding:6px}
+#modal.fp-pop .fp-stage{height:min(22vh,190px)}
+#modal.fp-pop .fp-card{padding-top:10px}
+.fp-card h2{font-size:22px}
+#modal .fp-buy{margin-top:6px;padding:8px 28px}
+.fp-clock{margin-top:6px}
+#modal.fp-pop .fp-stage img{height:100%;width:auto;max-width:90%;object-fit:contain}
+#modal.fp-pop .fp-stage img{position:absolute;inset:0;margin:auto;height:100%;width:100%;max-width:none;object-fit:contain}
