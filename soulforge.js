@@ -14,8 +14,9 @@
 // All numbers are placeholders.
 const SoulRoom = {
   maxLv: 1000, ess: 'sfEssence', essPts: 10,
-  need(lv) { return 40 + 2 * lv; },
-  perLv: { attack: 16, penetration: 8, accuracy: .01, dodge: .01 },
+  // need 19 + lv and ATK 32 / ARP 16 a level since 2026-12-13 (was 40 + 2 lv, 16 / 8): Soulforge gave ~1/6 of Radiance's power per day of farming
+  need(lv) { return 19 + lv; },
+  perLv: { attack: 32, penetration: 16, accuracy: .01, dodge: .01 },
   souls: [
     { id: 'soulKnight', name: 'Valiant Knight Soul', give: { attack: 3 }, cap: lv => 4 * lv },
     { id: 'soulShade', name: 'Shade Stalker Soul', give: { accuracy: .03 }, cap: lv => 4 * lv },
@@ -33,18 +34,19 @@ const SoulRoom = {
     { id: 'tome', name: 'Verdant Psalm', item: 'sfTome', rar: 'SSR', stats: { health: 900, penetration: 15, defense: 15, attackPercent: 2 } },
     // UR / MR in the reference's lines (Dragon Blade's Sword HP 48,000 ARP / DEF 800 ATK% 7.5; Demonic Ritual HP 96,000 ARP / DEF
     // 1,600 DMG Bonus 6.75%): flat / 40, percent / 3.
-    { id: 'scepter', name: 'Moonlit Scepter', item: 'sfScepter', rar: 'UR', stats: { health: 1100, penetration: 18, defense: 18, attackPercent: 2.3 } },
-    { id: 'lantern', name: 'Phoenix Lantern', item: 'sfLantern', rar: 'UR', stats: { health: 1400, penetration: 22, defense: 22, attackPercent: 2.7 } },
-    { id: 'twinblade', name: 'Dragonfang Twinblade', item: 'sfTwinblade', rar: 'UR', stats: { health: 1200, penetration: 20, defense: 20, attackPercent: 2.5 } },
+    { id: 'scepter', name: 'Moonlit Scepter', item: 'sfScepter', rar: 'UR', stats: { health: 1100, penetration: 18, defense: 18, attackPercent: 2.3, finalPercent: 2 } },
+    { id: 'lantern', name: 'Phoenix Lantern', item: 'sfLantern', rar: 'UR', stats: { health: 1400, penetration: 22, defense: 22, attackPercent: 2.7, finalPercent: 2 } },
+    { id: 'twinblade', name: 'Dragonfang Twinblade', item: 'sfTwinblade', rar: 'UR', stats: { health: 1200, penetration: 20, defense: 20, attackPercent: 2.5, finalPercent: 2 } },
     // MR rise with their number like the reference (VI Demonic Ritual HP 96,000 ... IX Holy Vessel 144,000 + ATK% 6.67 + DMG 6 ...
     // XI Overall Balance 192,000 + DMG 10 + Element DEF 16.25 ... XII Styx Scythe 216,000 + DMG 10 + ARP Bonus 17.33 + Element ATK 30).
-    { id: 'runewheel', name: 'Starlit Rune Wheel', item: 'sfRunewheel', rar: 'MR', stats: { health: 2400, penetration: 40, defense: 40, damageBonus: 2.25 } },
-    { id: 'harp', name: 'Mistveil Harp', item: 'sfHarp', rar: 'MR', stats: { health: 3000, penetration: 50, defense: 50, damageBonus: 2.25, healthPercent: 1.5 } },
-    { id: 'talon', name: 'Magma Talon', item: 'sfTalon', rar: 'MR', stats: { health: 3300, penetration: 55, defense: 55, damageBonus: 2.1, attackPercent: 2 } },
-    { id: 'helm', name: 'Valkyrie Helm', item: 'sfHelm', rar: 'MR', stats: { health: 3600, penetration: 60, defense: 60, attackPercent: 2.22, damageBonus: 2 } },
-    { id: 'orrery', name: 'Celestial Orrery', item: 'sfOrrery', rar: 'MR', stats: { health: 4200, penetration: 70, defense: 70, damageBonus: 3, attackPercent: 2.5 } },
-    { id: 'scales', name: 'Celestial Scales', item: 'sfScales', rar: 'MR', stats: { health: 4800, penetration: 80, defense: 80, damageBonus: 3.33, elementalDefensePercent: 5.42 } },
-    { id: 'scythe', name: 'Gloomreaper Scythe', item: 'sfScythe', rar: 'MR', stats: { health: 5400, penetration: 90, defense: 90, damageBonus: 3.33, penetrationPercent: 5.78, elementalAttackPercent: 10 } }],
+    { id: 'runewheel', name: 'Starlit Rune Wheel', item: 'sfRunewheel', rar: 'MR', stats: { health: 2400, penetration: 40, defense: 40, damageBonus: 2.25, finalPercent: 3 } },
+    { id: 'harp', name: 'Mistveil Harp', item: 'sfHarp', rar: 'MR', stats: { health: 3000, penetration: 50, defense: 50, damageBonus: 2.25, healthPercent: 1.5, finalPercent: 3 } },
+    { id: 'talon', name: 'Magma Talon', item: 'sfTalon', rar: 'MR', stats: { health: 3300, penetration: 55, defense: 55, damageBonus: 2.1, attackPercent: 2, finalPercent: 3.5 } },
+    { id: 'helm', name: 'Valkyrie Helm', item: 'sfHelm', rar: 'MR', stats: { health: 3600, penetration: 60, defense: 60, attackPercent: 2.22, damageBonus: 2, finalPercent: 3.5 } },
+    { id: 'orrery', name: 'Celestial Orrery', item: 'sfOrrery', rar: 'MR', stats: { health: 4200, penetration: 70, defense: 70, damageBonus: 3, attackPercent: 2.5, finalPercent: 4 } },
+    { id: 'scales', name: 'Celestial Scales', item: 'sfScales', rar: 'MR', stats: { health: 4800, penetration: 80, defense: 80, damageBonus: 3.33, elementalDefensePercent: 5.42, finalPercent: 4.5 } },
+    { id: 'scythe', name: 'Gloomreaper Scythe', item: 'sfScythe', rar: 'MR', stats: { health: 5400, penetration: 90, defense: 90, damageBonus: 3.33, penetrationPercent: 5.78, elementalAttackPercent: 10, finalPercent: 5 } }],
+  // UR / MR relics carry All Stats Bonus like the other Star Rites prizes (2026-12-13: they gave under 1% of power): UR 2, MR 3-5 by numeral
   starMax: 10, starStep: .2,
   // MR stars like the reference's Demonic Ritual: HP +20%, ARP / DEF +27.5%, DMG Bonus +13.3% of the activation a star
   stepBy: { MR: { health: .2, penetration: .275, defense: .275, damageBonus: .1333, attackPercent: .1333, healthPercent: .1333, penetrationPercent: .1333, elementalAttackPercent: .1333, elementalDefensePercent: .1333 } },
