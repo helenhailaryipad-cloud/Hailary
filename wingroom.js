@@ -182,14 +182,14 @@ function wgMorphPanel() {
   const tabs = `<div class="wg-rar">${['UR', 'MR'].map(r => `<button class="${wingRar === r ? 'on' : ''}" onclick="wingRar='${r}';wingSel='';showWingRoom()">${denPlain}${r}</button>`).join('')}</div>`;
   if (wingRar === 'MR') {
     const list = wgMRList(); if (!list.length) return `<div class="wg-panel">${tabs}</div>`;
-    const w = wgMR(wingSel) || list[0], t = w.tier, up = t && t < w.max, now = wgMul(w.stats, Math.max(1, t));
+    const w = wgMR(wingSel) || list[0], t = w.tier, up = t && t < w.max, now = wgMul(w.stats, Math.max(1, Rites.starMul(t)));
     const cards = list.map(x => `<button class="wg-card r-mr ${x.id === w.id ? 'sel' : ''} ${x.tier ? '' : 'locked'}" onclick="wingSel='${x.id}';showWingRoom()">${denPlain}<i class="wg-rr">${x.rar}</i>${S.reinaFashion?.wingSkin === x.id ? '<i class="wg-used">used</i>' : ''}<img src="${artPath(x.id)}" alt=""><b>${x.name}</b><small>${x.tier ? x.tier + '★' : 'Star Rites'}</small></button>`).join('');
-    const rows = Object.keys(w.stats).map(k => `<li><span>${WG_STAT[k] || k}</span><b>${t ? wgVal(k, now[k]) : '+' + wgVal(k, now[k])}</b>${up ? `<em>▲ ${wgVal(k, w.stats[k])}</em>` : ''}</li>`).join('');
+    const rows = Object.keys(w.stats).map(k => `<li><span>${WG_STAT[k] || k}</span><b>${t ? wgVal(k, now[k]) : '+' + wgVal(k, now[k])}</b>${up ? `<em>▲ ${wgVal(k, w.stats[k] * Rites.dupStep)}</em>` : ''}</li>`).join('');
     return `<div class="wg-panel">${tabs}<div class="wg-cards">${cards}</div>
      <div class="wg-row2"><ul class="wg-stats">${rows}</ul>
       <div class="wg-lv"><p><b>${t ? t + ' / ' + w.max + ' ★' : 'Not activated'}</b></p>
        <div class="wg-up"><button class="wg-gold" onclick="go('rites')">${denPlain}Star Rites</button></div>
-       <p class="wg-why ok">${t ? (up ? 'Every copy won in ' + w.from + ' adds the full stats again' : 'Highest star') : 'Win it in ' + w.from + ': the first copy activates it for good'}</p></div></div></div>`;
+       <p class="wg-why ok">${t ? (up ? 'A star needs more copies from ' + w.from + ' and adds 20% of the first copy' : 'Highest star') : 'Win it in ' + w.from + ': the first copy activates it for good'}</p></div></div></div>`;
   }
   const m = WingRoom.getMorph(wingSel), st = WingRoom.stars(S, m.id), have = WingRoom.have(S, m.item), need = st < WingRoom.starMax ? WingRoom.ascNeed[st] : 0;
   const now = WingRoom.morphStats(m.id, Math.max(1, st)), up = st && st < WingRoom.starMax;

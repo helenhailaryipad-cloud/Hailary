@@ -115,7 +115,7 @@ const Rites = {
   skinTiers: 10, skinDust: { mr: 1200, ur: 600, ssr: 250 },
   skinOf(id) { return this.allSkins.find(k => k.id === id); },
   skinStatsOf(k) { return this.skinStats[k.kind + '-' + k.rar]; },
-  skinTier(s, id) { return Math.min(this.skinTiers, s.rites?.sk?.[id] || 0); },
+  skinTier(s, id) { return this.starsFrom(s.rites?.sk?.[id] || 0, this.skinTiers); },
   skinPick(rng, rite) { const all = this.skinsOf(rite || this.list[1]), sum = all.reduce((a, k) => a + k.w, 0); let r = rng() * sum; for (const k of all) { r -= k.w; if (r < 0) return k; } return all[all.length - 1]; },
   skinPrize(k) { return { kind: 'skin', id: k.id, name: k.name, sk: k.kind, rar: k.rar, rarity: k.rar === 'mr' ? 'legend' : k.rar === 'ur' ? 'mythic' : 'epic' }; },
   // The grand prize of a rite: its wings, or (Dragon Hoard) its Legendary pet.
@@ -228,11 +228,12 @@ const Rites = {
   // A repeat of wings she owns (user: "wings dropped 2-3 times and that gives almost nothing") raises THAT wing in Wing
   // Ascension at once: +lv levels (free) and Starlight Quills for its stars; levels past the cap become Wing Plumes.
   dup: { wings: { lv: 10, quill: 10 }, ultra: { lv: 15, quill: 22 }, plumePerLv: 6 },
-  // a repeat of owned wings: one tier more (full activation stats again) until the cap, stardust after it
+  // a repeat of owned wings: one more copy toward the next star (copyNeed) until the top star, stardust after it
   wingCopy(s, v, r, max, dust) {
     v.wc ??= {}; const t = 1 + (v.wc[r.id] || 0);
-    if (t < max) { v.wc[r.id] = t; r.tier = t + 1; } else { v.dust += dust; r.dust = dust; }
+    if (1 + t <= this.copiesFor(max)) { v.wc[r.id] = t; this.copyNote(r, 1 + t, max); } else { v.dust += dust; r.dust = dust; }
   },
+  copyNote(r, copies, max) { const p = this.starProg(copies, max); r.tier = p.star; if (p.need) r.next = p.have + '/' + p.need; },
   dupWing(s, r, d) {
     const W = globalThis.WingUp, max = W ? W.maxLv : 50; s.wingup ??= { lv: {}, st: {} }; s.wingup.lv ??= {}; s.wingup.st ??= {};
     const cur = s.wingup.lv[r.id] || 0, up = Math.min(d.lv, max - cur), plume = (d.lv - up) * this.dup.plumePerLv;
@@ -266,8 +267,17 @@ const Rites = {
   // activation stats (they gave none before Wing Ascension). Copies of wings live in optional `S.rites.wc {wingId: n}`.
   wingStats: { attack: 1500, penetration: 500, defense: 500, healthPercent: 3, critResistance: 1.2 },   // the grand wings of a rite (MR)
   wingTiers: 10, ultraTiers: 5, orbTiers: 5,
-  wingTier(s, id) { const own = (s.reinaFashion?.wingSkins || []).includes(id); if (!own) return 0; return Math.min(id === this.ultra.id ? this.ultraTiers : this.wingTiers, 1 + (s.rites?.wc?.[id] || 0)); },
-  orbTier(s, id) { return Math.min(this.orbTiers, s.rites?.orbs?.[id] || 0); },
+  // Weak repeats like the reference (user 2026-12-13, photo of a 2-star MR look: the next star needs 2 copies and adds only ~20%;
+  // "even with two of them the upgrade is almost nothing"): star n (n >= 2) needs copyNeed[n-2] more copies and adds dupStep of
+  // the first copy's stats. Copy counts stay in the save (wc / sk / auras / orbs); only copies -> stars changed.
+  copyNeed: [1, 2, 2, 3, 3, 4, 4, 5, 5], dupStep: .2,
+  copiesFor(star) { let c = star > 0 ? 1 : 0; for (let i = 0; i < star - 1; i++) c += this.copyNeed[i]; return c; },
+  starsFrom(copies, max) { let st = 0; while (st < max && copies >= this.copiesFor(st + 1)) st++; return st; },
+  starMul(t) { return t ? 1 + this.dupStep * (t - 1) : 0; },
+  // {star, have, need}: copies toward the next star (need 0 at the top)
+  starProg(copies, max) { const st = this.starsFrom(copies, max); return st >= max ? { star: st, have: 0, need: 0 } : { star: st, have: copies - this.copiesFor(st), need: this.copiesFor(st + 1) - this.copiesFor(st) }; },
+  wingTier(s, id) { const own = (s.reinaFashion?.wingSkins || []).includes(id); if (!own) return 0; return this.starsFrom(1 + (s.rites?.wc?.[id] || 0), id === this.ultra.id ? this.ultraTiers : this.wingTiers); },
+  orbTier(s, id) { return this.starsFrom(s.rites?.orbs?.[id] || 0, this.orbTiers); },
   orbStats: { attack: 40, health: 400 },
   orbSets: [[4, { attackPercent: 2 }], [7, { attackPercent: 2, healthPercent: 3 }], [10, { damageBonus: 5 }]],
 
@@ -335,9 +345,9 @@ const Rites = {
       else { if (globalThis.WonderGear?.addPetShards) WonderGear.addPetShards(s, r.id, need); else (s.petShards ??= {})[r.id] = (s.petShards?.[r.id] || 0) + need; r.shards = need; }
     } else if (r.kind === 'skin') {
       const k = this.skinOf(r.id), c = v.sk?.[r.id] || 0;
-      if (c >= this.skinTiers) { const d = this.skinDust[k.rar]; v.dust += d; r.dust = d; }
+      if (c >= this.copiesFor(this.skinTiers)) { const d = this.skinDust[k.rar]; v.dust += d; r.dust = d; }
       else {
-        v.sk = { ...(v.sk || {}), [r.id]: c + 1 }; r.tier = c + 1;
+        v.sk = { ...(v.sk || {}), [r.id]: c + 1 }; this.copyNote(r, c + 1, this.skinTiers);
         if (!c) {
           r.isNew = true;
           if (k.kind === 'elf' || k.kind === 'cloak' || k.kind === 'footprint') { const e = k.kind + ':' + k.id; if (!(s.companionSkins || []).includes(e)) s.companionSkins = [...(s.companionSkins || []), e]; }
@@ -345,10 +355,10 @@ const Rites = {
         }
       }
     } else if (r.kind === 'aura') {
-      const c = v.auras[r.id] || 0; if (c >= this.auraTiers) { v.dust += this.dust.aura; r.dust = this.dust.aura; } else { v.auras[r.id] = c + 1; r.tier = c + 1; }
+      const c = v.auras[r.id] || 0; if (c >= this.copiesFor(this.auraTiers)) { v.dust += this.dust.aura; r.dust = this.dust.aura; } else { v.auras[r.id] = c + 1; this.copyNote(r, c + 1, this.auraTiers); }
       if (!v.aura) v.aura = r.id;
     } else if (r.kind === 'orb') {
-      const c = v.orbs[r.id] || 0; if (c >= this.orbTiers) { v.dust += this.dust.orb; r.dust = this.dust.orb; } else r.tier = c + 1; v.orbs[r.id] = c + 1;
+      const c = v.orbs[r.id] || 0; if (c >= this.copiesFor(this.orbTiers)) { v.dust += this.dust.orb; r.dust = this.dust.orb; } else this.copyNote(r, c + 1, this.orbTiers); v.orbs[r.id] = c + 1;
     } else if (r.kind === 'item') { s.bag ??= {}; s.bag[r.id] = (s.bag[r.id] || 0) + r.n; }
     else if (r.kind === 'shards') { const isNew = globalThis.WonderGear?.addPetShards ? WonderGear.addPetShards(s, r.id, r.n) : ((s.petShards ??= {})[r.id] = (s.petShards[r.id] || 0) + r.n, false); if (isNew) r.isNew = true; }
     return r;
@@ -478,7 +488,7 @@ const Rites = {
   choose(s, kind, id) {
     if (this.picksOpen(s) <= 0) return null; const v = s.rites;
     let r = null;
-    if (kind === 'aura') { if (!this.auras[id] || (v.auras[id] || 0) >= this.auraTiers) return null; r = { kind, id, name: this.auras[id], rarity: 'mythic' }; }
+    if (kind === 'aura') { if (!this.auras[id] || (v.auras[id] || 0) >= this.copiesFor(this.auraTiers)) return null; r = { kind, id, name: this.auras[id], rarity: 'mythic' }; }
     else if (kind === 'orb') { if (!this.orbs.some(o => o[0] === id)) return null; r = { kind, id, name: this.orbName(id), rarity: 'epic' }; }
     if (!r) return null; v.ev.picks++; return this.give(s, v, r);
   },
@@ -534,23 +544,23 @@ const Rites = {
   resonate(s, rng = Math.random, now = Date.now()) {
     const v = this.state(s, now);
     if ((v.dl || 0) < this.resNeed || v.dt === undefined || !this.resTargets[v.dt]) return null;
-    const t = this.resPrize(s, v.dt, rng); if (t.kind === 'aura' && (v.auras[t.id] || 0) >= this.auraTiers) return null;
+    const t = this.resPrize(s, v.dt, rng); if (t.kind === 'aura' && (v.auras[t.id] || 0) >= this.copiesFor(this.auraTiers)) return null;
     v.dl = 0; const r = t.kind === 'item' ? (s.bag ??= {}, s.bag[t.id] = (s.bag[t.id] || 0) + t.n, t) : this.give(s, v, t);
     this.record(v, [r], now); return r;
   },
   wear(s, id) { const v = s.rites; if (!v || (id && !v.auras[id])) return false; v.aura = id || ''; return true; },
-  auraTier(s, id) { return Math.min(this.auraTiers, s.rites?.auras?.[id] || 0); },
+  auraTier(s, id) { return this.starsFrom(s.rites?.auras?.[id] || 0, this.auraTiers); },
   orbCount(s) { return Object.keys(s.rites?.orbs || {}).length; },
   // Stats: every owned aura (tier x the base), every orb, and the set bonuses.
   bonus(s) {
     const out = {}, add = (o, k = 1) => { for (const [key, n] of Object.entries(o)) out[key] = Math.round(((out[key] || 0) + n * k) * 100) / 100; };
     const v = s.rites; if (!v) return out;
-    for (const id of Object.keys(this.auras)) { const t = this.auraTier(s, id); if (t) add(this.auraStats, t); }
-    const n = this.orbCount(s); for (const id of Object.keys(v.orbs || {})) add(this.orbStats, this.orbTier(s, id));
-    for (const id of this.riteWingIds()) { const t = this.wingTier(s, id); if (t) add(this.wingStatsOf(id), t); }
+    for (const id of Object.keys(this.auras)) { const t = this.auraTier(s, id); if (t) add(this.auraStats, this.starMul(t)); }
+    const n = this.orbCount(s); for (const id of Object.keys(v.orbs || {})) add(this.orbStats, this.starMul(this.orbTier(s, id)));
+    for (const id of this.riteWingIds()) { const t = this.wingTier(s, id); if (t) add(this.wingStatsOf(id), this.starMul(t)); }
     for (const [k, b] of this.orbSets) if (n >= k) add(b);
-    { const t = this.wingTier(s, this.ultra.id); if (t) add(this.ultra.stats, t); }
-    for (const k of this.allSkins) { const t = this.skinTier(s, k.id); if (t) add(this.skinStatsOf(k), t); }
+    { const t = this.wingTier(s, this.ultra.id); if (t) add(this.ultra.stats, this.starMul(t)); }
+    for (const k of this.allSkins) { const t = this.skinTier(s, k.id); if (t) add(this.skinStatsOf(k), this.starMul(t)); }
     for (const [k, n] of Object.entries(v.hs || {})) if (this.hoardStats[k]) add(this.hoardStats[k], n);
     return out;
   },
@@ -559,13 +569,13 @@ const Rites = {
     const int = n => Number.isSafeInteger(n) && n >= 0 && n <= 1e9, obj = o => !!o && typeof o === 'object' && !Array.isArray(o);
     if (!obj(v) || !obj(v.t) || !obj(v.auras) || !obj(v.orbs) || !int(v.dust) || typeof v.aura !== 'string' || !(v.v === undefined || int(v.v))) return false;
     if (!Object.entries(v.t).every(([k, n]) => this.list.some(r => r.id === k) && int(n))) return false;
-    if (!Object.entries(v.auras).every(([k, n]) => Object.hasOwn(this.auras, k) && int(n) && n >= 1 && n <= this.auraTiers)) return false;
+    if (!Object.entries(v.auras).every(([k, n]) => Object.hasOwn(this.auras, k) && int(n) && n >= 1 && n <= this.copiesFor(this.auraTiers))) return false;
     if (!Object.entries(v.orbs).every(([k, n]) => this.orbs.some(o => o[0] === k) && int(n) && n >= 1)) return false;
-    if (v.wc !== undefined && !(obj(v.wc) && Object.entries(v.wc).every(([k, n]) => (this.riteWingIds().includes(k) || k === this.ultra.id) && Number.isInteger(n) && n >= 1 && n < (k === this.ultra.id ? this.ultraTiers : this.wingTiers)))) return false;
+    if (v.wc !== undefined && !(obj(v.wc) && Object.entries(v.wc).every(([k, n]) => (this.riteWingIds().includes(k) || k === this.ultra.id) && Number.isInteger(n) && n >= 1 && n < this.copiesFor(k === this.ultra.id ? this.ultraTiers : this.wingTiers)))) return false;
     if (v.aura && !v.auras[v.aura]) return false;
     if (!(v.sc === undefined || int(v.sc)) || !(v.dl === undefined || Number.isInteger(v.dl) && v.dl >= 0 && v.dl <= this.resNeed) || !(v.dt === undefined || Number.isInteger(v.dt) && v.dt >= 0 && v.dt < this.resTargets.length)) return false;
     if (v.hs !== undefined && !(obj(v.hs) && Object.entries(v.hs).every(([k, n]) => !!this.hoardStats[k] && Number.isInteger(n) && n >= 0 && n <= this.hoardMax))) return false;
-    if (v.sk !== undefined && !(obj(v.sk) && Object.entries(v.sk).every(([k, n]) => !!this.skinOf(k) && Number.isInteger(n) && n >= 1 && n <= this.skinTiers))) return false;
+    if (v.sk !== undefined && !(obj(v.sk) && Object.entries(v.sk).every(([k, n]) => !!this.skinOf(k) && Number.isInteger(n) && n >= 1 && n <= this.copiesFor(this.skinTiers)))) return false;
     if (!(v.auto === undefined || typeof v.auto === 'boolean') || !(v.log === undefined || Array.isArray(v.log) && v.log.length <= this.logMax)) return false;
     if (v.prev !== undefined && !(obj(v.prev) && Number.isSafeInteger(v.prev.period) && int(v.prev.pulls))) return false;
     const e = v.ev; if (e === null || e === undefined) return true;
@@ -700,16 +710,16 @@ function riteInfo(kind, rid) {
     : kind === 'wings' ? { art: riteWingArt(rite, ''), name: rite.wingName + ' Wings', type: 'Wings Skin · MR', rar: 'MR', stats: Rites.wingStats, note: `Exclusive to ${rite.name}: the grand prize of this rite, yours for sure by pull ${fmt(Rites.grandAt)}.`, tier: Rites.wingTier(S, rite.wings), max: Rites.wingTiers }
     : { art: riteAuraArt(rite.id, ''), name: Rites.auras[rite.id], type: 'Aura · Mythic', rar: 'MR', stats: Rites.auraStats, note: `Exclusive to ${rite.name}. The worn aura glows under your feet; every owned aura gives its stats.`, tier: Rites.auraTier(S, rite.id), max: Rites.auraTiers };
   if (!it) return riteInfoDragon(kind);
-  // Stars like the reference's Morphing card, but one copy = one star and each star adds the FULL stats again
-  // (the reference: two copies for +20%; user: "a repeat gives almost nothing").
-  const t = it.tier, now = Math.max(1, t), up = t && t < it.max, v = (k, n) => /Percent/.test(k) ? (+n.toFixed(2)) + '%' : /^(accuracy|dodge|critResistance)$/.test(k) ? (+n.toFixed(2)) + '%' : fmt(n);
-  const st = Object.entries(it.stats).map(([k, n]) => `<p class="ri-st"><span>${/Percent/.test(k) ? '★ ' : ''}${RITE_STAT[k] || ({ accuracy: 'Accuracy', dodge: 'Dodge' })[k] || k}</span><b>+${v(k, n * now)}</b>${up ? `<em class="ri-up">▲ ${v(k, n)}</em>` : ''}</p>`).join('');
+  // Stars like the reference's Morphing card: a star needs copyNeed copies and adds dupStep (20%) of the first copy's stats.
+  const cps = kind === 'ultra' ? 1 + (S.rites?.wc?.[Rites.ultra.id] || 0) : sk ? S.rites?.sk?.[sk.id] || 0 : ws ? 1 + (S.rites?.wc?.[ws.id] || 0) : kind === 'wings' ? 1 + (S.rites?.wc?.[rite.wings] || 0) : S.rites?.auras?.[rite.id] || 0;
+  const t = it.tier, pg = Rites.starProg(t ? cps : 0, it.max), now = Math.max(1, Rites.starMul(t)), up = t && t < it.max, d = Rites.dupStep, v = (k, n) => /Percent/.test(k) ? (+n.toFixed(2)) + '%' : /^(accuracy|dodge|critResistance)$/.test(k) ? (+n.toFixed(2)) + '%' : fmt(n);
+  const st = Object.entries(it.stats).map(([k, n]) => `<p class="ri-st"><span>${/Percent/.test(k) ? '★ ' : ''}${RITE_STAT[k] || ({ accuracy: 'Accuracy', dodge: 'Dodge' })[k] || k}</span><b>+${v(k, n * now)}</b>${up ? `<em class="ri-up">▲ ${v(k, n * d)}</em>` : ''}</p>`).join('');
   const stars = `<div class="ri-stars">${Array.from({ length: it.max }, (_, i) => `<i class="${i < t ? 'on' : ''}">★</i>`).join('')}</div>`;
   popup(`<div class="ri-card k-${kind}${sk ? ' r-' + sk.rar : ''}"><div class="ri-stage"><i class="ri-rays"></i>${it.art}<i class="ri-rar">${it.rar}</i><b class="ri-cp">⚔ ${fmt(riteCP(it.stats) * now)}</b></div>
    <div class="ri-head"><span class="ri-ico">${it.art}</span><div><b>${t ? t + '-star ' : ''}${it.name}</b><small>Type: <em>${it.type}</em></small></div></div>
    <div class="ri-body">${stars}<p class="ri-act">Activated CP <b>⚔ ${fmt(riteCP(it.stats) * now)}</b></p>
-   <h4>◆ ${t ? 'Stats now' : 'Activation Stats'}${up ? ' <small>▲ next star</small>' : ''}</h4><div class="ri-sts">${st}</div>${t ? `<p class="ri-own">✓ Owned · ${t}/${it.max} stars${t >= it.max ? ' · repeats now give stardust' : ''}</p>` : ''}
-   <p class="ri-note">${it.note}</p><p class="ri-rule">Every repeat is one more star (up to ${it.max}) that adds the full stats again: <em>+${fmt(riteCP(it.stats))} CP</em> each.</p></div></div>`);
+   <h4>◆ ${t ? 'Stats now' : 'Activation Stats'}${up ? ' <small>▲ next star</small>' : ''}</h4><div class="ri-sts">${st}</div>${t ? `<p class="ri-own">✓ Owned · ${t}/${it.max} stars${t >= it.max ? ' · repeats now give stardust' : ` · next star: copies ${pg.have}/${pg.need}`}</p>` : ''}
+   <p class="ri-note">${it.note}</p><p class="ri-rule">Repeats are copies: each star (up to ${it.max}) needs ${Rites.copyNeed[0]}-${Rites.copyNeed[Rites.copyNeed.length - 1]} copies and adds ${Math.round(d * 100)}% of the first copy's stats: <em>+${fmt(riteCP(it.stats) * d)} CP</em>.</p></div></div>`);
 }
 function riteAuto(on) { const v = Rites.state(S); v.auto = !!on; save(); toast(on ? 'Missing tickets will be bought with prisms' : 'Auto-purchase off'); }
 function riteTier(tid) {
@@ -786,7 +796,7 @@ function riteExchange(n, count) { $('#modal').close(); if (!Rites.exchange(S, n)
 function riteCard(r, i) {
   const art = r.kind === 'wings' ? `<img src="${artPath(r.id)}" alt="">` : r.kind === 'pet' || r.kind === 'shards' ? `<img class="rt-petart" src="${ritePetSrc(r.id)}" alt="">` : r.kind === 'aura' ? `<img src="${artPath('comp-rites-aura-' + r.id)}" alt="">` : r.kind === 'skin' ? riteSkinArt(r.id, '') : r.kind === 'orb' ? riteOrbIcon(r.id) : (typeof bagIcon === 'function' ? bagIcon(r.id) : '');
   const name = (r.kind === 'item' ? (WonderGear.bagItems.find(b => b.id === r.id)?.name || r.id) : r.kind === 'wings' ? r.name + ' Wings' : r.name) + ((r.kind === 'item' || r.kind === 'shards') && r.n > 1 ? ' ×' + r.n : '');
-  return `<div class="rt-card r-${r.rarity}" style="--d:${.12 + i * .11}s"><span class="rt-cart">${art}</span><b>${name}</b><small>${RITE_RAR[r.rarity]}${r.tier > 1 ? ' · ' + r.tier + '★' : ''}${r.dust ? ' · +' + r.dust + ' dust' : ''}${r.kind === 'pet' ? (r.isNew ? ' · New pet!' : ' · +' + r.shards + ' shards') : ''}${r.kind === 'skin' ? (r.isNew ? ' · New ' + (r.sk === 'mount' ? 'mount' : r.sk) + '!' : '') : ''}</small>${r.dup ? `<small class="rt-dup">Repeat: ${r.dup.lv ? 'wing Lv.' + r.dup.to + ' (+' + r.dup.lv + ')' : 'max level'} · +${r.dup.quill} Quills${r.dup.plume ? ' · +' + r.dup.plume + ' Plumes' : ''}</small>` : ''}</div>`;
+  return `<div class="rt-card r-${r.rarity}" style="--d:${.12 + i * .11}s"><span class="rt-cart">${art}</span><b>${name}</b><small>${RITE_RAR[r.rarity]}${r.tier > 1 ? ' · ' + r.tier + '★' : ''}${r.next ? ' · ' + r.next + ' to next ★' : ''}${r.dust ? ' · +' + r.dust + ' dust' : ''}${r.kind === 'pet' ? (r.isNew ? ' · New pet!' : ' · +' + r.shards + ' shards') : ''}${r.kind === 'skin' ? (r.isNew ? ' · New ' + (r.sk === 'mount' ? 'mount' : r.sk) + '!' : '') : ''}</small>${r.dup ? `<small class="rt-dup">Repeat: ${r.dup.lv ? 'wing Lv.' + r.dup.to + ' (+' + r.dup.lv + ')' : 'max level'} · +${r.dup.quill} Quills${r.dup.plume ? ' · +' + r.dup.plume + ' Plumes' : ''}</small>` : ''}</div>`;
 }
 function riteShow(res) {
   if (typeof bagArtVars === 'function') bagArtVars();
@@ -855,7 +865,7 @@ function riteMore() {
    <div class="rt-packs">${Rites.packs.map((p, i) => `<button ${v.ev.packs.includes(i) ? 'disabled' : ''} onclick="riteBuyPack(${i})">${denPlain}${riteTicket(rite)}<b>${fmt(Rites.packTickets)}</b><small>${v.ev.packs.includes(i) ? 'Bought' : uiIcon('crystals') + p}</small>${p < Rites.packTickets ? `<em>-${Math.round((1 - p / Rites.packTickets) * 100)}%</em>` : ''}</button>`).join('')}<button onclick="riteBuyPack(${Rites.packs.length})">${denPlain}${riteTicket(rite)}<b>${fmt(Rites.packTickets)}</b><small>${uiIcon('crystals') + Rites.packMore} · no limit</small></button></div>
    <div class="rt-vbar">${riteVoucherIcon()}<span><b>${fmt(Rites.vouchers(S))} Starlit Vouchers</b><small>Universal: swap 1:1 for ${rite.ticket}s</small></span><button ${Rites.vouchers(S) ? '' : 'disabled'} onclick="riteRedeem()">${denPlain}Swap all</button></div>
    <div class="rt-row"><button onclick="riteExchangeOnly(${Rites.cost})">${denPlain}${uiIcon('crystals')}${Rites.cost} → ${riteTicket(rite)}${Rites.cost}</button><button onclick="riteExchangeOnly(${Rites.cost * 10})">${denPlain}${uiIcon('crystals')}${Rites.cost * 10} → ${riteTicket(rite)}${Rites.cost * 10}</button></div>
-   <h3>Dust Shop · ${riteIcon(15)} ${fmt(v.dust)} stardust</h3><p class="rt-small">Every repeat is a tier that adds the full stats again (wings up to T${Rites.wingTiers}, golden wings T${Rites.ultraTiers}, auras T${Rites.auraTiers}, orbs T${Rites.orbTiers}); repeat wings also give +${Rites.dup.wings.lv} Ascension levels and ${Rites.dup.wings.quill} Starlight Quills. Past the top tier a repeat turns into stardust: wings ${Rites.dust.wings}, an aura ${Rites.dust.aura}, an orb ${Rites.dust.orb}.</p>
+   <h3>Dust Shop · ${riteIcon(15)} ${fmt(v.dust)} stardust</h3><p class="rt-small">Repeats are copies toward stars: a star needs 1-5 copies and adds 20% of the first copy's stats (wings up to ${Rites.wingTiers}★, golden wings ${Rites.ultraTiers}★, auras ${Rites.auraTiers}★, orbs ${Rites.orbTiers}★); repeat wings also give +${Rites.dup.wings.lv} Ascension levels and ${Rites.dup.wings.quill} Starlight Quills. Past the top tier a repeat turns into stardust: wings ${Rites.dust.wings}, an aura ${Rites.dust.aura}, an orb ${Rites.dust.orb}.</p>
    <div class="rt-row"><button ${v.dust < Rites.dust.pull ? 'disabled' : ''} onclick="riteDust('pull')">${denPlain}${riteIcon(15)}${Rites.dust.pull} → ${riteTicket(rite)}${Rites.cost}</button><button ${v.dust < Rites.dust.orbBuy ? 'disabled' : ''} onclick="riteDustOrb()">${denPlain}${riteIcon(15)}${Rites.dust.orbBuy} → an orb you choose</button></div></div>`);
 }
 function riteVoucherIcon(cls = '') { return `<img class="rt-vico ${cls}" src="${artPath('comp-rites-voucher')}" alt="Starlit Voucher">`; }
@@ -1028,12 +1038,12 @@ function riteWingSet() {
   const card = (id, name, rar, st, onclick) => { const t = Rites.wingTier(S, id); return `<button class="hs-card r-${rar.toLowerCase()} ${t ? 'own' : ''}" onclick="${onclick}">${denPlain}<i class="hs-rar">${rar}</i><span class="hs-art"><img src="${artPath(id)}" alt=""></span><b>${name}</b><small>Wings</small><em>⚔ +${fmt(riteCP(st))} CP</em>${stars(t, Rites.wingTiers)}</button>`; };
   const cards = Rites.wingsOf(rite).map(w => card(w.id, w.name, 'MR', w.stats, `riteInfo('wing','${w.id}')`)).join('') + card(rite.wings, rite.wingName, 'GRAND', Rites.wingStats, `riteInfo('wings','${rite.id}')`);
   const auraCard = `<button class="hs-card r-ur ${aura ? 'own' : ''}" onclick="riteInfo('aura','${rite.id}')">${denPlain}<i class="hs-rar">AURA</i><span class="hs-art">${riteAuraArt(rite.id, '')}</span><b>${Rites.auras[rite.id]}</b><small>Aura</small><em>⚔ +${fmt(riteCP(Rites.auraStats))} CP</em>${stars(aura, Rites.auraTiers)}</button>`;
-  popup(`<div class="rt-pop hs-pop"><h2>${rite.name} · Wings</h2><p>${rite.name} is the wings rite: ${Rites.wingsOf(rite).length} MR wings drop here (${Rites.pct(Rites.oddsOf(rite).wingset)} a pull together), and the ${rite.wingName} wings are its grand prize. The first copy unlocks the wings and their stats for good; every repeat is a star that adds the full stats again (up to ${Rites.wingTiers}).${cur.id === rite.id ? '' : ' Running again when its turn comes.'}</p><div class="hs-grid">${cards}${auraCard}</div></div>`);
+  popup(`<div class="rt-pop hs-pop"><h2>${rite.name} · Wings</h2><p>${rite.name} is the wings rite: ${Rites.wingsOf(rite).length} MR wings drop here (${Rites.pct(Rites.oddsOf(rite).wingset)} a pull together), and the ${rite.wingName} wings are its grand prize. The first copy unlocks the wings and their stats for good; repeats are copies toward stars (up to ${Rites.wingTiers}); a star adds 20% of the first copy's stats.${cur.id === rite.id ? '' : ' Running again when its turn comes.'}</p><div class="hs-grid">${cards}${auraCard}</div></div>`);
 }
 function riteSkins() {
   const rite = Rites.rite(Rites.period()), aura = Rites.auraTier(S, rite.id);
   const cards = Rites.skinsOf(rite).map(k => { const t = Rites.skinTier(S, k.id), st = Rites.skinStatsOf(k);
     return `<button class="hs-card r-${k.rar} ${t ? 'own' : ''}" onclick="riteInfo('skin','${k.id}')">${denPlain}<i class="hs-rar">${k.rar.toUpperCase()}</i><span class="hs-art">${riteSkinArt(k.id, '')}</span><b>${k.name}</b><small>${({ elf: 'Elf Skin', cloak: 'Cloak Skin', footprint: 'Footprint Skin' })[k.kind] || 'Mount Skin'}</small><em>⚔ +${fmt(riteCP(st))} CP</em><span class="hs-stars">${Array.from({ length: Rites.skinTiers }, (_, i) => `<i class="${i < t ? 'on' : ''}">★</i>`).join('')}</span></button>`; }).join('');
   const auraCard = `<button class="hs-card r-ur ${aura ? 'own' : ''}" onclick="riteInfo('aura')">${denPlain}<i class="hs-rar">AURA</i><span class="hs-art">${riteAuraArt(rite.id, '')}</span><b>${Rites.auras[rite.id]}</b><small>Aura</small><em>⚔ +${fmt(riteCP(Rites.auraStats))} CP</em><span class="hs-stars">${Array.from({ length: Rites.auraTiers }, (_, i) => `<i class="${i < aura ? 'on' : ''}">★</i>`).join('')}</span></button>`;
-  popup(`<div class="rt-pop hs-pop"><h2>${Rites.skinsName[rite.id]}</h2><p>Only ${rite.name} gives these elves, mounts, cloaks and trails. The first copy unlocks the look and its stats for good; every repeat is a star that adds the full stats again (up to ${Rites.skinTiers}).</p><div class="hs-grid">${cards}${auraCard}</div></div>`);
+  popup(`<div class="rt-pop hs-pop"><h2>${Rites.skinsName[rite.id]}</h2><p>Only ${rite.name} gives these elves, mounts, cloaks and trails. The first copy unlocks the look and its stats for good; repeats are copies toward stars (up to ${Rites.skinTiers}); a star adds 20% of the first copy's stats.</p><div class="hs-grid">${cards}${auraCard}</div></div>`);
 }
