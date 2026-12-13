@@ -47,22 +47,26 @@ const Topup = {
   // Starter packs (user photos 2026-12-13 of the reference's LimitedValuePack "First Top-up · Claim Powerful 5-Star Pet" EUR 1.09, and:
   // "three stages, EUR 1.09, 5.49, 10.99, to give a new player a start; they keep popping up, sometimes with a timer like only 30 min").
   // Bought in order, each once ever (`S.first` = stages bought, 0-3). Payment NOT connected (`firstAsk`, ?debug=1 "Test purchase" =
-  // `firstPay`). Stage 1: Super Rare pet Obsidian Flare + 200 shards (stars 1-4), a 5-Star Pink weapon of her open tier; stage 2: 300
-  // shards of the pet (stars 5-6) + a Pink armour and helm; stage 3: Super Rare pet Starborn whole + 300 shards + Pink bracers, boots,
-  // legguards. Plain materials only, no showpiece looks (gacha-only rule). Placeholders.
+  // `firstPay`). User (same day): "1 + 5 + 11 = 17 EUR is like a fee to try the game, then many quit; they are the most primitive: a pet
+  // first, then a mount, then the elf; without them the first levels are hard". Stage 1 the PET: Obsidian Flare + 200 shards (stars 1-4),
+  // a 5-Star Pink weapon; stage 2 the MOUNT: Golden Gryphon (owned + ridden) + Mount Upgrade materials (Steed Charms, fruits, Tierstones)
+  // + Pink armour and helm; stage 3 the ELF: Lotus Fairy (owned + worn) + Elf materials + Pink bracers, boots, leggings. Plain looks of
+  // the gold line only, no showpieces (gacha-only rule). Placeholders.
   starters: [
     { eur: 1.09, value: 3000, pet: 'd41', shards: 200, rank: 'pink5', slots: ['bow'], prisms: 120, pearls: 10000, orbs: 5, items: { stam: 1 } },
-    { eur: 5.49, value: 2500, pet: 'd41', shards: 300, rank: 'pink5', slots: ['armor', 'crown'], prisms: 600, pearls: 30000, orbs: 10, items: { ascendShard: 10, chest3: 1 } },
-    { eur: 10.99, value: 2000, pet: 'd43', shards: 300, rank: 'pink5', slots: ['bracers', 'boots', 'leggings'], prisms: 1200, pearls: 50000, orbs: 20, items: { rebirthStone: 4, setStar: 6 } }],
+    { eur: 5.49, value: 2500, mount: 'golden-gryphon', rank: 'pink5', slots: ['armor', 'crown'], prisms: 600, pearls: 30000, orbs: 10, items: { matMount: 200, fruitWind: 20, fruitDusk: 20, fruitDrake: 4, compStone: 4 } },
+    { eur: 10.99, value: 2000, elf: 'lotus', rank: 'pink5', slots: ['bracers', 'boots', 'leggings'], prisms: 1200, pearls: 50000, orbs: 20, items: { matElf: 200, charmDust: 20, charmMist: 20, charmSun: 4, compStone: 4 } }],
   get first() { return Topup.starters[0]; },
   firstStage(s) { return Math.min(Topup.starters.length, s.first | 0); },
   firstOpen(s) { return Topup.firstStage(s) < Topup.starters.length; },
   firstGrant(s) {
     const k = Topup.firstStage(s), P = Topup.starters[k], G = globalThis.WonderGear; if (!P || !G) return null;
-    const had = s.owned.includes(P.pet); G.addPetShards(s, P.pet, (had ? 0 : G.petShardNeed) + P.shards);
+    if (P.pet) { const had = s.owned.includes(P.pet); G.addPetShards(s, P.pet, (had ? 0 : G.petShardNeed) + P.shards); }
+    if (P.mount) { s.mountsOwned = [...new Set([...(s.mountsOwned || []), P.mount])]; s.mountPick = P.mount; }
+    if (P.elf) { const k = 'elf:' + P.elf; s.companionSkins = [...new Set([...(s.companionSkins || []), k])]; const c = (s.companions ||= {}); c.elf = { ...G.companionState(s, 'elf'), skin: P.elf, equipped: true }; }
     const rank = G.gearRanks.findIndex(q => q.id === P.rank); for (const sl of P.slots) G.addDrop(s, G.unlockedTier(s), sl, rank);
     s.scales = (s.scales || 0) + P.prisms; s.pearls = (s.pearls || 0) + P.pearls;
-    s.summon = { ...(s.summon || {}), orbs: (s.summon?.orbs || 0) + P.orbs };
+    { const v = G.summonState(s); s.summon = { ...v, ...(s.summon?.feat ? { feat: s.summon.feat } : {}), orbs: (v.orbs || 0) + P.orbs }; }
     for (const [i, n] of Object.entries(P.items)) G.bagAdd(s, i, n);
     s.first = k + 1; return { stage: k + 1, rank, ...P };
   },
@@ -338,17 +342,18 @@ function firstClock(ms) { const m = Math.floor(ms / 6e4), sec = Math.floor(ms % 
 let firstTimer = 0;
 function firstPackShow() {
   summonArtVars?.(); bagArtVars?.(); const k = Topup.firstStage(S), all = Topup.starters, P = all[Math.min(k, all.length - 1)], done = k >= all.length;
-  const pet = WonderGear.familiars.find(f => f.id === P.pet), dbg = new URLSearchParams(location.search).get('debug') === '1';
+  const pet = P.pet ? WonderGear.familiars.find(f => f.id === P.pet) : null, mount = P.mount && typeof mounts !== 'undefined' ? mounts.find(m => m.id === P.mount) : null, elf = P.elf ? WonderGear.companionSkins.elf.find(e => e.id === P.elf) : null;
+  const hero = P.pet ? artPath(petArtId(P.pet)) : P.mount ? artPath('mount-icon-' + P.mount) : artPath('comp-elf-' + P.elf), heroName = pet?.name || mount?.name || elf?.name || '', dbg = new URLSearchParams(location.search).get('debug') === '1';
   const pink = WonderGear.gearRanks.find(q => q.id === P.rank), t = WonderGear.unlockedTier(S), gearArt = sl => artPath('gear-' + sl + '-t' + Math.min(8, Math.max(1, Math.ceil(t / 4))));
   const tile = (img, n, label) => `<span class="fp-tile" title="${label}">${img}${n ? `<b>${n}</b>` : ''}</span>`;
   const tiles = [...P.slots.map(sl => tile(`<img src="${gearArt(sl)}" alt=""><i class="fp-q" style="background:${pink.color}">T${t} Pink</i>`, '', pink.name)),
-    tile(`<img src="${artPath(petArtId(P.pet))}" alt=""><i class="fp-q fp-sr">${S.owned.includes(P.pet) && k ? '+' + P.shards : '★★★★★'}</i>`, '', pet.name),
+    tile(`<img src="${hero}" alt=""><i class="fp-q fp-sr">${P.pet ? '★★★★★' : P.mount ? 'Mount' : 'Elf'}</i>`, '', heroName),
     tile(`<img src="${artPath('ui-prism')}" alt="">`, fmt(P.prisms), 'Prisms'), tile(`<img src="${artPath('ui-pearl')}" alt="">`, fmt(P.pearls / 1000) + 'K', 'Moon Pearls'),
     tile(sumIcon(0), P.orbs, 'Star Orbs'), ...Object.entries(P.items).map(([i, n]) => tile(bagIcon(i), n, WonderGear.bagItemById[i]?.name || i))].join('');
   const chips = all.map((x, i) => `<span class="fp-chip ${i < k ? 'got' : i === k ? 'on' : ''}">${i < k ? '✓ ' : ''}${euro(x.eur)}</span>`).join('<i class="fp-arrow">›</i>');
-  const line = k === 0 ? `Claim a powerful 5-star pet · ${pet.name}` : k === 1 ? `${pet.name} to 6 stars + Pink armour` : `Second 5-star pet · ${pet.name}`;
-  popup(`<div class="fp-card"><h2>${k === 0 ? 'First Top-up' : 'Starter Pack ' + (k + 1)}</h2><div class="fp-chips">${chips}</div>
-    <div class="fp-stage"><img src="${artPath(petArtId(P.pet))}" alt="${pet.name}"></div>
+  const line = P.pet ? `Claim a powerful 5-star pet · ${heroName}` : P.mount ? `Your first mount · ${heroName} + Mount upgrades` : `Your first elf · ${heroName} + Elf upgrades`;
+  popup(`<div class="fp-card"><h2>${k === 0 ? 'First Top-up' : P.mount ? 'Mount Pack' : 'Elf Pack'}</h2><div class="fp-chips">${chips}</div>
+    <div class="fp-stage"><img src="${hero}" alt="${heroName}"></div>
     <div class="fp-ribbon"><b>${line}</b></div><div class="fp-tiles">${tiles}</div>
     ${done ? '<p class="fp-done">All starter packs claimed ✓</p>' : `<p class="fp-clock">Offer ends in <b id="fpClock">${firstClock(firstLeft())}</b></p><button class="fp-buy" onclick="firstAsk()">${denPlain}${euro(P.eur)}</button>${dbg ? `<button class="fp-test" onclick="firstPay()">${denPlain}Test purchase</button>` : ''}`}</div>`);
   $('#modal').classList.add('bw-pop', 'fp-pop');
@@ -360,7 +365,7 @@ function firstAuto() {
   if (now - firstStore('wow-first-pop') < FIRST_POP_MIN * 6e4) return; firstStore('wow-first-pop', now);
   setTimeout(() => { if (screen === 'home' && !$('#modal')?.open) firstPackShow(); }, 1200);
 }
-function firstAsk() { const P = Topup.starters[Topup.firstStage(S)]; if (!P) return; popup(`<div class="tp-pop"><h2>Starter Pack</h2><p>${P.prisms} prisms, ${fmt(P.pearls)} Moon Pearls, ${P.orbs} Star Orbs, Pink gear and pet shards, once.</p><p class="tp-small">Price ${euro(P.eur)}. Real-money payments are not connected in this prototype yet, so nothing is charged and nothing is given.</p></div>`); $('#modal').classList.add('bw-pop'); }
+function firstAsk() { const P = Topup.starters[Topup.firstStage(S)]; if (!P) return; popup(`<div class="tp-pop"><h2>Starter Pack</h2><p>${P.pet ? 'A 5-star pet' : P.mount ? 'A mount and its upgrades' : 'An elf and its upgrades'}, Pink gear, ${P.prisms} prisms, ${fmt(P.pearls)} Moon Pearls and ${P.orbs} Star Orbs, once.</p><p class="tp-small">Price ${euro(P.eur)}. Real-money payments are not connected in this prototype yet, so nothing is charged and nothing is given.</p></div>`); $('#modal').classList.add('bw-pop'); }
 function firstPay() { const k = Topup.firstStage(S), got = Topup.firstGrant(S); if (!got) return; if (typeof cuPaid === 'function') cuPaid(Topup.starters[k].eur); save(); wallet(); $('#modal')?.close?.(); render(); firstPackShow(); }
 function stonePackAsk(week) { const P = Topup.stonePack; popup(`<div class="tp-pop"><h2>Stone Pack</h2><p>${P.mats.synthesis} Synthesis Stones and crafting materials for the week, all at once.</p><p class="tp-small">Price ${euro(P.eur)}. Real-money payments are not connected in this prototype yet, so nothing is charged and nothing is given.</p></div>`); $('#modal').classList.add('bw-pop'); }
 function stonePackPay(week) { const got = Topup.stoneGrant(S, week); if (!got) return; if (typeof cuPaid === 'function') cuPaid(Topup.stonePack.eur); save(); wallet(); showTopup(); }
