@@ -837,7 +837,7 @@ vm.runInContext(`{
  const F=SoulRoom,M=MatDun,g=WonderGear,t=Date.UTC(2026,11,6,12);S=defaults();
  if(Object.keys(F.bonus(S)).length||F.level(S)!==0||F.look(S)!=='dawn'||!valid(S))throw Error('Fresh save: no Soulforge data, basic look, valid');
  if(F.upgrade(S)||!F.upgradeWhy(S))throw Error('No essence, no upgrade');
- const a0=stats().attack;g.bagAdd(S,'sfEssence',10);if(F.upgrade(S)!==4||F.level(S)!==1)throw Error('Essence to the next level');
+ const a0=stats().attack;g.bagAdd(S,'sfEssence',10);if(F.upgrade(S)!==2||F.level(S)!==1)throw Error('Essence to the next level (19 + lv)');
  if(stats().attack<=a0)throw Error('Soulforge level adds ATK through stats()');
  g.bagAdd(S,'soulKnight',10);if(F.useSoul(S,'soulKnight',10)!==4)throw Error('Soul limit 4 a level');
  g.bagAdd(S,'sfEssence',5000);for(let i=0;i<60;i++)F.upgrade(S);if(!F.skillStats(F.level(S)).critDamage)throw Error('Skills open with the level');
@@ -865,7 +865,7 @@ console.log('PASS: Soulforge room: one level for essence, souls with limits, ski
 vm.runInContext(`{
  const F=HolyRoom,M=MatDun,g=WonderGear,t=Date.UTC(2026,11,6,12);S=defaults();
  if(Object.keys(F.bonus(S)).length||F.level(S)!==0||F.look(S)!=='grove'||!valid(S))throw Error('Fresh save: no Hallowed Bow data, basic look, valid');
- const a0=stats().attack;g.bagAdd(S,'hwEssence',10);if(F.upgrade(S)!==4||F.level(S)!==1)throw Error('Essence to the next level');
+ const a0=stats().attack;g.bagAdd(S,'hwEssence',10);if(F.upgrade(S)!==2||F.level(S)!==1)throw Error('Essence to the next level (19 + lv)');
  if(stats().attack<=a0)throw Error('Hallowed Bow level adds ATK through stats()');
  g.bagAdd(S,'hwSilver',10);if(F.useSoul(S,'hwSilver',10)!==2)throw Error('Emblem limit 2 a level');
  g.bagAdd(S,'hwSeraph',5);if(F.useSoul(S,'hwSeraph',5)!==1||F.pct(S)!==.2)throw Error('Seraph Emblem limit = level, +0.2% stats');

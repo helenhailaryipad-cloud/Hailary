@@ -18,7 +18,9 @@ const Advance = {
     'Tidecaller Saint', 'Stormcrown Regent', 'Moonveil Oracle', 'Sunspire Ascendant', 'Voidwalker Lord', 'Everbloom Empyrean', 'Wonder Eternal'],
   // one rank's worth of stats; rank r totals r units, the ten marks of rank r add `markShare` x r units, a title 4 x r units
   unit: { attack: 24, health: 480, penetration: 12, defense: 12, accuracy: .03, dodge: .03, elementalAttack: 6, elementalDefense: 6 },
-  markShare: .04, marks: 10, titleMul: 4, rowShare: .1, // a Phase 1 row of rank r adds rowShare x r units when activated
+  markShare: .04, marks: 10, titleMul: 4, rowShare: .1,
+  rankPct: 1, // every rank also ATK% / HP Bonus / DEF Bonus +1 (2026-12-13: the flat units alone were ~4% of power at R13)
+  // a Phase 1 row of rank r adds rowShare x r units when activated
   pct: new Set(['accuracy', 'dodge']),
   sigil: 'advSigil',
   markCost(r) { return { sigil: 1 + Math.floor(r / 3), gold: 4000 * r }; }, // r = the rank being earned (1-20)
@@ -79,6 +81,7 @@ const Advance = {
   bonus(s) {
     const b = {}, add = o => { for (const [k, v] of Object.entries(o)) b[k] = this.round(k, (b[k] || 0) + v); };
     add(this.classStats(s)); add(this.titleStats(this.rank(s)));
+    const r = this.rank(s); if (r) add({ attackPercent: r * this.rankPct, healthPercent: r * this.rankPct, defensePercent: r * this.rankPct });
     for (const k of Object.keys(b)) if (!b[k]) delete b[k];
     return b;
   },

@@ -12,8 +12,9 @@
 // All numbers are placeholders.
 const HolyRoom = {
   maxLv: 1000, ess: 'hwEssence', essPts: 10,
-  need(lv) { return 40 + 2 * lv; },
-  perLv: { attack: 16, penetration: 7, accuracy: .01, crit: .01, critResistance: 0 },
+  // need 19 + lv and ATK 32 / ARP 14 a level since 2026-12-13 (was 40 + 2 lv, 16 / 7): it gave ~1/7 of Radiance's power per day of farming
+  need(lv) { return 19 + lv; },
+  perLv: { attack: 32, penetration: 14, accuracy: .01, crit: .01, critResistance: 0 },
   souls: [
     { id: 'hwSilver', name: 'Silverleaf Emblem', give: { crit: .02 }, cap: lv => 2 * lv },
     { id: 'hwSeraph', name: 'Seraph Emblem', give: { crit: .04, critResistance: .04 }, pct: .2, cap: lv => lv },

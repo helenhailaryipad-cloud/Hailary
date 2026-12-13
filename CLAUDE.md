@@ -4331,3 +4331,16 @@ and its growth sped up (1.1% a day on day 90, 1.56% on day 180). Grand wings 18 
 Result (full free bot): day 90 Lv. 767 / 5.7M, day 180 Lv. 964 / 18.6M (was 34.6M), Star Rites 43% of power (was 66%), growth 1.43% a day
 on days 80-130, 0.96% on days 170-180. Day 90 profiles: light 2.2M, full 4.8-5.7M, pay (~EUR 230) 9.8M, whale (~EUR 2,700) 17.1M.
 Placeholders.
+
+## Economy: weak systems and Soulforge relics (2026-12-13)
+User: "подтяни слабые системы и реликвии Soulforge". Measured with the sim (`--eval` probe: % of power per day of farming a room's
+material): Radiance .048, Pet Aura .022, Wings .017, Soulforge .008, Hallowed Bow .007. Changed (placeholders):
+- Soulforge and Hallowed Bow: `need(lv)` 19 + lv like Radiance / Pet Aura (was 40 + 2 lv), a level ATK 32 / ARP 16 and ATK 32 / ARP 14
+  (was 16 / 8 and 16 / 7), Soulforge Hall and Hallowed Grove pay 3 / 5 / 8 / 12 essences (was 2 / 3 / 5 / 8). Now ~.045 / .036.
+- Rank Advance: every rank also ATK% / HP Bonus / DEF Bonus +`rankPct` 1 (R13: 8.7% of power, was 3.9%).
+- Devour: every Maw level also ATK% / HP / DEF Bonus +`devourPct` .05 (Lv. 200 = +10%; the Maw shows a "Stats Bonus" line).
+- Soulforge UR relics All Stats Bonus 2, MR 3 / 3 / 3.5 / 3.5 / 4 / 4.5 / 5 by numeral (+20% a star): one copy is now ~1.9% / ~2.9% of a
+  day-90 player's power (was .4 / .65%).
+180-day full free bot: Soulforge 10% of power (was 2.6), Hallowed Bow 3.6 (2.0; opens Lv. 700), Rank Advance 7.1 (2.4), Devour 1.8 (.2),
+Titans 3.9. Spirit Dragon (Lv. 1000) is not reached in 180 days; per material it is already like Radiance. Star Rites still varies a lot
+between runs (43-55% of a free player's power: ~3,300 pulls in 180 days bring ~14 aura copies, ~25 skins, sometimes a grand wing).
