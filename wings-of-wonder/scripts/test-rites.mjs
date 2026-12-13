@@ -123,3 +123,11 @@ console.log('PASS Rites Dragon Hoard prize table');
  assert.equal(R.wingNameOf('fashion-wing-35'),'Lunar Lace');assert.equal(R.wingRite('fashion-wing-36').id,'moon');
  const T2=R.anchor+2*R.eventDays*day+1000,o={scales:0};R.state(o,T2);o.rites.t.star=1e8;for(let i=0;i<500;i++)for(const x of R.pull(o,10,rng,T2).results)assert.ok(!(x.kind==='wings'&&ids.has(x.id)));}
 console.log('PASS Rites Moonwell wings');
+// Rite Seals: every pull pays a seal; seals buy a copy of a prize of the running rite; grand at the guarantee price; kept across rites.
+{const s={scales:0};R.state(s,T0);s.rites.t.moon=1e8;const rite=R.rite(R.period(T0));R.pull(s,10,rng,T0);R.pull(s,1,rng,T0);assert.equal(s.rites.ps,11*R.sealPerPull);
+ assert.equal(R.sealBuy(s,'aura',rite.id,T0),null);s.rites.ps=R.sealCost.aura;const a0=s.rites.auras[rite.id]||0;const r=R.sealBuy(s,'aura',rite.id,T0);
+ assert.ok(r&&r.kind==='aura');assert.equal(s.rites.auras[rite.id],a0+1);assert.equal(s.rites.ps,0);assert.ok(R.valid(s.rites));
+ assert.equal(R.sealBuy(s,'aura','star',T0),null,'other rite aura not sold');assert.ok(!R.sealShop(s,T0).some(x=>x.id===R.ultra.id),'no ultra');
+ s.rites.ps=R.sealCost.grand;const g=R.sealBuy(s,'grand',rite.wings,T0);assert.ok(g&&s.reinaFashion.wingSkins.includes(rite.wings));
+ s.rites.ps=5;const T3=R.anchor+R.eventDays*day+1000;R.state(s,T3);assert.equal(s.rites.ps,5,'seals kept');assert.equal(R.valid({...s.rites,ps:-1}),false);}
+console.log('PASS Rites seals');

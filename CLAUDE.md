@@ -1161,6 +1161,10 @@ that said "GodGacha" (a reference name) is now "Star Rites".
   `copyNeed` [1, 2, 2, 3, 3, 4, 4, 5, 5] more copies (top: wings 10★ = 30 copies, auras / orbs / golden wings 5★ = 9), and every star
   past the first adds `dupStep` 20% of the first copy's stats (`starMul`). Stardust only past the top star (`copiesFor(max)`). Cards show
   "next star: copies n/m"; the result card "n/m to next ★". Wing Ascension levels / quills per repeat wing unchanged.
+- Rite Seals (2026-12-13, user: "a rite costs me 15-30 EUR; at least a feather on every pull, not just trash"): every pull pays
+  `sealPerPull` 1 seal (optional `S.rites.ps`, kept between rites); the altar's Luck row has a "✦ Seals n" pill (red dot `riteSealDue`)
+  opening `riteSeals()`: a copy of any prize of the RUNNING rite (`Rites.sealShop` / `sealBuy`): grand prize 1,800 (= the guarantee),
+  aura / skins / set wings 300, orbs 60; the golden ultra never; prizes at their top star are greyed. Result window "Bought with Rite Seals".
 - No new prize per cycle (2026-12-12, user: "not always new prizes, or gacha players get far ahead; duplicates give little power, that is the brake"): rites keep their prizes; duplicates stay duplicates.
 - NO "new first" (2026-12-04): built and reverted the same day. User: "that is exactly how it should be: if we hand out
   everything new, people stop playing the gacha". Each rite's wings / aura come only from that rite; repeats stay repeats.
