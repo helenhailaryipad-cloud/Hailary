@@ -19721,8 +19721,9 @@ html body[data-playing] #stage #main .crawl-actions #skillAuto{bottom:calc(20px 
 
 /* Skill buttons keep "being pressed" (2026-12-13, user: "animation on the skill buttons, as if they are always being pressed"; she asked
    for it, an exception to the no-pulsing rule for buttons): the painted disc of every battle skill and the big Attack button sinks in and
-   springs back once every 2.4 s, each at its own moment, so the wheel looks busy like an auto fight. Only the picture moves; Auto stays still. */
-html body[data-playing] #stage #main .crawl-actions :is(.skill-chip,.skill-main) .skill-art-icon{animation:skill-press 2.4s ease-in-out infinite;transform-origin:50% 55%}
+   springs back once every 2.4 s, each at its own moment, so the wheel looks busy like an auto fight. Only the picture moves; Auto stays still.
+   Only while Auto is on (same day, user: "the buttons press themselves even when not on auto"). */
+html body[data-playing] #stage #main .crawl-actions.is-auto :is(.skill-chip,.skill-main) .skill-art-icon{animation:skill-press 2.4s ease-in-out infinite;transform-origin:50% 55%}
 html body[data-playing] #stage #main .crawl-actions #skillMain .skill-art-icon{animation-delay:0s}
 html body[data-playing] #stage #main .crawl-actions #skillDodge .skill-art-icon{animation-delay:.4s}
 html body[data-playing] #stage #main .crawl-actions #skillBurst .skill-art-icon{animation-delay:.8s}
