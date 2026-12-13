@@ -37,8 +37,8 @@ for(let tier=9;tier<=maxTier;tier++){
     factor:3.6+(tier-8)*.4,color:'hsl('+((tier*137)%360)+' 90% 73%)'});
 }
 const catalog=Object.fromEntries(slots.flatMap(slot=>tiers.map(t=>{const id=slot.id+'-t'+t.tier;return[id,{...t,id,slot:slot.id,name:t.prefix+' '+slot.item,icon:slot.icon,base:slot.base,enhanceBonus:slot.enhance,offense:!!slot.offense}]})));
-const labels={attack:'ATK',defense:'DEF',health:'HP',crit:'Crit Rate',accuracy:'Accuracy',dodge:'Dodge',critDamage:'Crit DMG',critResistance:'Crit RES',shieldHealth:'Shield HP',shieldConv:'HP Conversion',shieldHealthPercent:'Shield HP Bonus',elementalAttack:'Elemental ATK',elementalDefense:'Elemental DEF',armor:'Armor',attackInterval:'Attack Interval',healing:'Healing Bloom',speed:'Speed',penetration:'Armor Piercing',attackPercent:'ATK Bonus',healthPercent:'HP Bonus',defensePercent:'DEF Bonus',penetrationPercent:'ARP Bonus',elementalAttackPercent:'Element ATK Bonus',elementalDefensePercent:'Element DEF Bonus',damageBonus:'DMG Bonus',damageReduction:'DMG Reduction',block:'Block',expBonus:'Adventure EXP'};
-const percentKeys=new Set(['crit','attackPercent','healthPercent','defensePercent','damageBonus','damageReduction','block','expBonus','accuracy','dodge','critDamage','critResistance','armor']);
+const labels={attack:'ATK',defense:'DEF',health:'HP',crit:'Crit Rate',accuracy:'Accuracy',dodge:'Dodge',critDamage:'Crit DMG',critResistance:'Crit RES',shieldHealth:'Shield HP',shieldConv:'HP Conversion',shieldHealthPercent:'Shield HP Bonus',elementalAttack:'Elemental ATK',elementalDefense:'Elemental DEF',armor:'Armor',attackInterval:'Attack Interval',healing:'Healing Bloom',speed:'Speed',penetration:'Armor Piercing',attackPercent:'ATK Bonus',healthPercent:'HP Bonus',defensePercent:'DEF Bonus',finalPercent:'All Stats Bonus',penetrationPercent:'ARP Bonus',elementalAttackPercent:'Element ATK Bonus',elementalDefensePercent:'Element DEF Bonus',damageBonus:'DMG Bonus',damageReduction:'DMG Reduction',block:'Block',expBonus:'Adventure EXP'};
+const percentKeys=new Set(['crit','finalPercent','attackPercent','healthPercent','defensePercent','damageBonus','damageReduction','block','expBonus','accuracy','dodge','critDamage','critResistance','armor']);
 const materialDefs=[{id:'stone',name:'Enhancement Crystal',icon:9,color:'#69dfff'},{id:'shard',name:'Star Shard',icon:10,color:'#d9a1ff'},{id:'gem',name:'Sky Gem',icon:9,color:'#8df5d1'},{id:'essence',name:'Forge Essence',icon:11,color:'#ffc470'},{id:'synthesis',name:'Synthesis Stone',icon:10,color:'#ff9bba'}];
 const round=n=>Math.round(n*100)/100;
 // ---- Quality ladder ----------------------------------------------------------------------------------------------
@@ -491,7 +491,7 @@ function gearBonusTotals(save){const eq=state(save),out={gem:0,star:0,enhance:0}
 function gearBonusRowStats(kind,n){const k=gearBonusKinds[kind],o={};if(n>0)for(const [key,v] of Object.entries(k.per))o[key]=v*n;return o}
 function gearBonusRow(save,kind){const k=gearBonusKinds[kind];return Math.min(k.rows,Math.floor(gearBonusTotals(save)[kind]/k.step))}
 function gearBonus(save){const out={};for(const kind of Object.keys(gearBonusKinds))for(const [key,n] of Object.entries(gearBonusRowStats(kind,gearBonusRow(save,kind))))out[key]=(out[key]||0)+n;return out}
-function stats(save){const b=bonuses(save);
+function stats(save,extra){const b=bonuses(save);
  for(const [key,n] of Object.entries(gearBonus(save)))b[key]=(b[key]||0)+n;
  const look=save.reinaFashion?.equipped||0;
  if((look&1)||save.atelier?.hair)b.health=(b.health||0)+fashionTraits.hair;
@@ -534,10 +534,11 @@ function stats(save){const b=bonuses(save);
  if(typeof Garden!=='undefined'&&Garden.bonus)for(const [key,n] of Object.entries(Garden.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof Vow!=='undefined')for(const [key,n] of Object.entries(Vow.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof Talents!=='undefined')for(const [key,n] of Object.entries(Talents.bonus(save)))b[key]=(b[key]||0)+n;
+ if(extra)for(const [key,n] of Object.entries(extra))b[key]=(b[key]||0)+n;
  const cards=globalThis.MoonwaterFish.totals(save.fishCards);
- const lv=globalThis.WonderProgress.level(save.xp),d=petTeamAttack(save)*PET_LEND,w=[40,120,180,240][Number(save.wings[1])];const attack=Math.round((85+lv*7+d+(b.attack||0))*(1+(b.attackPercent||0)/100))+(cards.attack||0)+bowBonus,defense=Math.round((52+lv*4+w+(b.defense||0))*(1+(b.defensePercent||0)/100))+(cards.defense||0),health=Math.round((900+lv*75+(b.health||0))*(1+(b.healthPercent||0)/100))+(cards.health||0),crit=round(Math.min(75,8+(b.crit||0))),speed=100+(b.speed||0),penetration=round((b.penetration||0)*(1+(b.penetrationPercent||0)/100)),damageBonus=round(b.damageBonus||0),damageReduction=round(Math.min(50,b.damageReduction||0)),block=round(Math.min(40,b.block||0)),expBonus=round(b.expBonus||0);const accuracy=round(100+(b.accuracy||0)),dodge=round(Math.min(30,b.dodge||0)),critDamage=round(165+(b.critDamage||0)),critResistance=round(Math.min(30,b.critResistance||0)),shieldHealth=Math.round(((b.shieldHealth||0)+health*(b.shieldConv||0)/100)*(1+(b.shieldHealthPercent||0)/100))+(cards.shieldHealth||0),elementalAttack=Math.round((b.elementalAttack||0)*(1+(b.elementalAttackPercent||0)/100))+(cards.elementalAttack||0),elementalDefense=Math.round((b.elementalDefense||0)*(1+(b.elementalDefensePercent||0)/100))+(cards.elementalDefense||0),armor=round(100-10000/(100+defense*.35)),attackInterval=round(100/speed),healing=Math.round(health*.25);
+ const lv=globalThis.WonderProgress.level(save.xp),d=petTeamAttack(save)*PET_LEND,w=[40,120,180,240][Number(save.wings[1])];const fin=1+(b.finalPercent||0)/100,attack=Math.round(((85+lv*7+d+(b.attack||0))*(1+(b.attackPercent||0)/100)+(cards.attack||0)+bowBonus)*fin),defense=Math.round(((52+lv*4+w+(b.defense||0))*(1+(b.defensePercent||0)/100)+(cards.defense||0))*fin),health=Math.round(((900+lv*75+(b.health||0))*(1+(b.healthPercent||0)/100)+(cards.health||0))*fin),crit=round(Math.min(75,8+(b.crit||0))),speed=100+(b.speed||0),penetration=round((b.penetration||0)*(1+(b.penetrationPercent||0)/100)),damageBonus=round(b.damageBonus||0),damageReduction=round(Math.min(50,b.damageReduction||0)),block=round(Math.min(40,b.block||0)),expBonus=round(b.expBonus||0);const accuracy=round(100+(b.accuracy||0)),dodge=round(Math.min(30,b.dodge||0)),critDamage=round(165+(b.critDamage||0)),critResistance=round(Math.min(30,b.critResistance||0)),shieldHealth=Math.round(((b.shieldHealth||0)+health*(b.shieldConv||0)/100)*(1+(b.shieldHealthPercent||0)/100))+(cards.shieldHealth||0),elementalAttack=Math.round((b.elementalAttack||0)*(1+(b.elementalAttackPercent||0)/100))+(cards.elementalAttack||0),elementalDefense=Math.round((b.elementalDefense||0)*(1+(b.elementalDefensePercent||0)/100))+(cards.elementalDefense||0),armor=round(100-10000/(100+defense*.35)),attackInterval=round(100/speed),healing=Math.round(health*.25);
 const advanced={accuracy,dodge,critDamage,critResistance,shieldHealth,elementalAttack,elementalDefense,armor,attackInterval,healing};
-return {attack,defense,health,crit,speed,penetration,damageBonus,damageReduction,block,expBonus,...advanced,level:lv,power:Math.floor(attack*5+defense*4+health/3+crit*10+speed+penetration*3+damageBonus*20+damageReduction*25+block*15+attributePower({...advanced,accuracy:accuracy-100,critDamage:critDamage-165}))}}
+return {attack,defense,health,crit,speed,penetration,damageBonus,damageReduction,block,expBonus,...advanced,level:lv,power:Math.floor(attack*5+defense*4+health/3+crit*10+speed+penetration*3+attack*5*damageBonus/100+(defense*4+health/3)*damageReduction/100+block*15+attributePower({...advanced,accuracy:accuracy-100,critDamage:critDamage-165}))}}
 // Enhance cap rises with the piece's tier (economy pass 2026-12-12: gold piled up because every piece stopped at +20):
 // T1 +20, every tier +`enhancePerTier` 10 (T31 +320). Cost per level: gold 150 + 100 x level, crystals 3 + level / 2 (was 2 + level / 4),
 // so enhancing is the endless gold and crystal sink. Placeholders.
@@ -1740,7 +1741,10 @@ const supremeSets=[
 const supremeStats={outfit:{attack:150,health:6000,defense:150,healthPercent:3},hair:{attack:300,defense:150,penetration:150,defensePercent:3},
  weapon:{attack:300,health:3000,penetration:150,attackPercent:3},wings:{attack:200,health:4000,defense:100,damageBonus:3},
  bubble:{attack:300,defense:150,penetration:150,critResistance:3},frame:{attack:300,defense:150,penetration:150,crit:2}};
-const supremeRules={setBonus:{attack:200,attackPercent:8,healthPercent:8},starStep:1,pieceStars:5,maxStars:10,eur:10.99,oldEur:31.99,prisms:680,saleStart:Date.UTC(2026,10,14),saleDays:4};
+// showPct (economy pass 2026-12-13): every Elite Sale piece also gives All Stats Bonus (finalPercent: ATK, HP and DEF after every other
+// bonus), so a EUR 10.99 piece stays a ~4% jump at any level (its flat stats alone fell to ~0.3% of a day-90 player's power); the full
+// set adds 10% more. Placeholders.
+const supremeRules={showPct:{finalPercent:4},setBonus:{attack:200,attackPercent:8,healthPercent:8,finalPercent:10},starStep:1,pieceStars:5,maxStars:10,eur:10.99,oldEur:31.99,prisms:680,saleStart:Date.UTC(2026,10,14),saleDays:4};
 const supremeById=Object.fromEntries(supremeSets.map(x=>[x.id,x])),supremePieceIds=supremePieces.map(p=>p.id);
 // Avatar frames of their own (user photos of the reference's Avatar tab: many themed frames, each with stats and
 // tiers). Kept in S.supreme.frames {id: copies}; the worn frame (S.supreme.frame) is a set id or one of these. Owning a
@@ -1798,7 +1802,7 @@ const supremeCopies=(s,setId,piece)=>(s.supreme?.own||{})[setId+':'+piece]||0;
 const supremeCount=(s,setId)=>supremePieceIds.filter(p=>supremeCopies(s,setId,p)>0).length;
 const supremePieceStars=(s,setId,piece)=>Math.min(supremeRules.pieceStars,Math.max(0,supremeCopies(s,setId,piece)-1));
 const supremeStars=(s,setId)=>Math.min(supremeRules.maxStars,supremePieceIds.reduce((n,p)=>n+Math.max(0,supremeCopies(s,setId,p)-1),0));
-function supremePieceStats(setId,piece,stars=0){const out={};for(const [k,n] of Object.entries(supremeStats[piece]||{}))out[k]=Math.round(n*(1+stars*supremeRules.starStep)*100)/100;return out}
+function supremePieceStats(setId,piece,stars=0){const out={};for(const [k,n] of Object.entries(supremeStats[piece]))out[k]=Math.round(n*(1+stars*supremeRules.starStep)*100)/100;return {...out,...supremeRules.showPct}}
 function supremeBonus(s){
  const out={},add=o=>{for(const [k,n] of Object.entries(o))out[k]=Math.round(((out[k]||0)+n)*100)/100};
  if(!s.supreme)return out;
