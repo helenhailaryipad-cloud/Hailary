@@ -1619,6 +1619,8 @@ Then (user: "move Auto to the right and put a bigger main one in the centre"): t
 painted `skill-normal`, 1.6 x a disc; `battleSkill('main')` walks to the foe and fires the first ready bar skill); Auto sits on the right edge
 just above the Boss List (`#skillAuto` bottom 172 px, 150 px on short screens); the section spans the field with pointer-events only on buttons;
 arc `--rk` 2.7 (four discs) / 3.2 (five). CSS "Big Attack button in the corner".
+Then (user circled Auto beside the door button: "too close; move Auto down by the chat, make the chat narrower"): the chat / info bar ends
+`--d` + 30 px before the right edge and Auto sits in that corner at the chat's height; the Boss List rises 8 px. CSS "Auto beside the chat".
 
 ## Sharp guardian art (2026-11-19)
 The 25 tier guardians (`guardian-t7..t31`) were 240 px sprites stretched on the lobby stage. They were repainted at
