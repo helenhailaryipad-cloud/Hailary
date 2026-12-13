@@ -19680,7 +19680,7 @@ html body #stage .sk2-txt p em{font-style:normal;color:#1f9a3a;font-weight:800}
 html body #stage .sk2-txt p.sk2-need{color:#b0442a}
 html body #stage .sk2-bar{padding:8px 10px 10px;border-radius:14px;background:linear-gradient(#e4f1fb,#fffdf6);border:2px solid #e2c88a;text-align:center}
 html body #stage .sk2-bt{display:block;font:800 16px Arial,sans-serif;color:#6a4310;margin-bottom:8px}
-html body #stage .sk2-slots{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;justify-items:center}
+html body #stage .sk2-slots{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;justify-items:center}
 html body #stage button.sk2-slot{position:relative;width:min(58px,13cqw)!important;aspect-ratio:1;height:auto!important;min-height:0!important;padding:0!important;margin:0!important;border:2px solid #c9d6e2!important;border-radius:50%!important;background:#f4f8fb!important;box-shadow:none!important;display:grid!important;place-items:center;color:#6a7a8a!important;transform:none!important}
 html body #stage button.sk2-slot.on{border-color:#f08a3a!important;box-shadow:0 0 0 2px #ffd27a,0 0 10px #ff9a4a99!important}
 html body #stage .sk2-slot .sk2-art{width:100%;height:100%}
@@ -19694,3 +19694,5 @@ html body #stage .sk2{gap:8px;padding-bottom:84px}
 html body #stage .sk2-grid{gap:6px}
 html body #stage .sk2-big{flex-basis:76px}html body #stage .sk2-big .sk2-art{width:66px;height:66px}
 html body #stage .sk2-info{padding:8px}
+/* five discs (Dodge + four skills) on a slightly wider arc, discs a little smaller so the field stays free */
+html body[data-playing] #stage #main .crawl-actions[style*="3.2"]{--d:50px}

@@ -1609,7 +1609,8 @@ User photos of the reference's Skill tab (skill cards with a "Battle" ribbon, de
 "Combat Skill" bar of six slots, two padlocked; skills go left to right in AFK). `src/skills.js` (rules `Skills`, UI below `SKILLS_UI`,
 CSS "Skill page and Combat Skill bar" `.sk2-*`) replaces the old list on Star Talents' Skill tab (`skillBarPage`). Six battle skills:
 Celestial Arrow, Leafwind Volley, Starfall Rain (open), Skyhawk Dive (Lv. 120, AOE + Control: stun 2 s), Thornbind Shot (Lv. 300, Control
-1.5 s), Comet Lance (R8); slots open 3 / Lv. 120 / Lv. 300 / R8; a newly opened skill fills the first empty slot by itself; tap a card,
+1.5 s), Comet Lance (R8); FOUR slots (user: "why six skills, they fill the whole field"): 3 open + Lv. 120 (old 6-slot saves still
+validate, extra slots dropped); with five discs the wheel uses `--rk` 3.2, `--d` 50px; a newly opened skill fills the first empty slot by itself; tap a card,
 then a slot (swap). The dungeon skill wheel (world.js `crawlSkillButtons`, arc radius `--rk` grows with the count) shows Dodge + the bar in
 order; Auto (`autoPilot`) fires the ready bar skill furthest left and skips skills with Auto unticked (`Skills.next`). Cooldowns / damage
 from `Skills.list` (`SKILL_CD`, `SKILL_DMG`, `skillVolleyRain`). Painted discs `skill-normal/burst/falcon/thorn/comet` (image model, volley

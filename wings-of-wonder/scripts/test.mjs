@@ -2720,11 +2720,11 @@ vm.runInContext(`{const e=hallEntries();for(const t of ['gear','pets','looks','s
  hallOn=true;screen='wingRoom';if(!hallBack())throw Error('hall back');hallLeave('cityTrail');if(hallOn)throw Error('hall leave');screen='home'}`,context);
 console.log('PASS: Upgrade Hall: every upgrade system in one room with tabs, rooms return to it, the drawer no longer repeats them');
 vm.runInContext(`{const s=defaults();s.xp=WonderProgress.xpAt(50);
- let b=Skills.bar(s);if(b.join()!=='burst,volley,rain,,,')throw Error('fresh bar '+b);
+ let b=Skills.bar(s);if(b.join()!=='burst,volley,rain,')throw Error('fresh bar '+b);
  if(Skills.place(s,3,'falcon'))throw Error('locked slot accepted');
  s.xp=WonderProgress.xpAt(130);b=Skills.bar(s);if(b[3]!=='falcon')throw Error('falcon joins slot 4 '+b);
- if(!Skills.place(s,0,'falcon')||Skills.bar(s).join()!=='falcon,volley,rain,burst,,')throw Error('swap '+Skills.bar(s));
+ if(!Skills.place(s,0,'falcon')||Skills.bar(s).join()!=='falcon,volley,rain,burst')throw Error('swap '+Skills.bar(s));
  Skills.setAuto(s,'falcon',false);if(Skills.next(s,()=>true)!=='volley')throw Error('auto skips unticked');
- if(!Skills.valid(s.skills)||Skills.valid({bar:['burst','burst','','','','']})||Skills.valid({bar:['x','','','','','']}))throw Error('valid');
+ if(!Skills.valid(s.skills)||Skills.valid({bar:['burst','burst','','']})||Skills.valid({bar:['x','','','']})||!Skills.valid({bar:['burst','','','','','']}))throw Error('valid');
  if(!valid({...s,skills:s.skills}))throw Error('save valid')}`,context);
-console.log('PASS: Skill page: Combat Skill bar of six slots opening by level / rank, swap, Auto order left to right');
+console.log('PASS: Skill page: Combat Skill bar of four slots (the 4th at Lv. 120), swap, Auto order left to right');
