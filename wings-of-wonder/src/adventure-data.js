@@ -54,7 +54,11 @@ function dailyDungeon(s,now){
  const day=WonderProgress.day(now),record=s.adventure?.dungeonDay;
  return record?.day===day?record:{day,spent:0,wins:0};
 }
-function energyCap(s){return Math.round(staminaLimit*(1+(typeof Patron!=='undefined'?Patron.perk(s,'energy'):0)/100));}
+// Free energy by tier (user photos 2026-12-13 of a new account in the reference: Lv. 122, T3 World Boss, Energy 75/75, 3 a boss):
+// ENERGY_ROUNDS 25 entries of the hero's own tier, at most staminaLimit 300 (T1-3 75, T4 150, T5 250, T6+ 300). Placeholders.
+const ENERGY_ROUNDS=25;
+function energyBase(s){const t=globalThis.WonderGear?.bossTier?globalThis.WonderGear.bossTier(s||{}):9;return Math.min(staminaLimit,ENERGY_ROUNDS*bossEnergy(t));}
+function energyCap(s){return Math.round(energyBase(s)*(1+(typeof Patron!=='undefined'?Patron.perk(s,'energy'):0)/100));}
 function energyFree(s,now){return Math.max(0,energyCap(s)-dailyDungeon(s,now).spent);}
 function energyLeft(s,now){return energyFree(s,now)+(s.adventure?.energyExtra||0);}
 function spendStamina(s,now,cost=ENERGY_BOSS){
@@ -84,5 +88,5 @@ function victory(s,id){if(!ids.includes(id))return 0;if((s.emberStars||0)>=6&&gl
 function claim(s,id){const a=state(s),q=quests.find(q=>q.id===id);if(!q||a.claimed.includes(id)||progress(s,q)<q.target)return 0;a.claimed.push(id);s.gold+=q.gold;return q.gold;}
 function contract(s){const a=state(s);if(Math.floor((s.dungeonWins||0)/3)<=a.contracts)return 0;a.contracts++;s.gold+=900;return 900;}
 function spin(s,random=Math.random){const a=wheelToday(s);if(a.pending<1||a.wheelOpen.length>=wheel.length)return null;const closed=wheel.map((r,i)=>i).filter(i=>!a.wheelOpen.includes(i)),index=closed[Math.min(closed.length-1,Math.max(0,Math.floor(random()*closed.length)))],reward=wheel[index];a.pending--;a.spins++;a.wheelOpen=[...a.wheelOpen,index];if(typeof trailTick==='function')trailTick('wheel');s.gold+=reward.gold||0;s.scales=(s.scales||0)+(reward.prisms||0);if(reward.voucher&&typeof Rites!=='undefined')Rites.addVouchers(s,reward.voucher);if(reward.wish&&globalThis.WonderGear?.bagAdd)globalThis.WonderGear.bagAdd(s,'wish',reward.wish);if(reward.stone){const eq=globalThis.WonderGear.state(s);s.equipment=eq;eq.materials.stone+=reward.stone}return {index,...reward};}
-globalThis.WonderAdventure={energyCap,ENERGY_TIER,SWEEP_DAILY,SWEEP_PRISMS,bossEnergy,tryoutDone,tryoutMark,sweepUsed,sweepLeft,sweepTake,sweepLimit,sweepPrice,sweepMore,sweepVipGrant,SWEEP_BASE,SWEEP_EXTRA,SWEEP_PEARLS,SWEEP_VIP,ENERGY_BOSS,ENERGY_BUY,ENERGY_DEAL,energyFree,energyLeft,buyEnergy,dealOn,buyDeal,WHEEL_STEPS,wheelToday,bossKills,addBossKill,stepClaim,stepClaimAll,ids,quests,wheel,staminaLimit,dailyDungeon,spendStamina,fresh,valid,state,progress,victory,claim,contract,spin,dailyForge,claimForge};
+globalThis.WonderAdventure={energyCap,energyBase,ENERGY_ROUNDS,ENERGY_TIER,SWEEP_DAILY,SWEEP_PRISMS,bossEnergy,tryoutDone,tryoutMark,sweepUsed,sweepLeft,sweepTake,sweepLimit,sweepPrice,sweepMore,sweepVipGrant,SWEEP_BASE,SWEEP_EXTRA,SWEEP_PEARLS,SWEEP_VIP,ENERGY_BOSS,ENERGY_BUY,ENERGY_DEAL,energyFree,energyLeft,buyEnergy,dealOn,buyDeal,WHEEL_STEPS,wheelToday,bossKills,addBossKill,stepClaim,stepClaimAll,ids,quests,wheel,staminaLimit,dailyDungeon,spendStamina,fresh,valid,state,progress,victory,claim,contract,spin,dailyForge,claimForge};
 })();

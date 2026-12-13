@@ -4290,3 +4290,17 @@ from material dungeons), so curve 3 gave Lv. 900 on day 69 and Lv. 1180 on day 1
 (Lv. 900 x3, Lv. 1500 x5; xpCap ~35.7M). Saves keep level and progress (`migrate` reads `xpc` 3 through `need3`; new saves `xpc` 4). Rewards
 unchanged. Sim now: full bot Lv. 307 / 536 / 777 / 923 / 982 on day 7 / 30 / 90 / 150 / 180 (Lv. 900 ~day 140); half-day bot Lv. 457 / 690 / 762
 on day 30 / 90 / 120. The shown EXP scale (`bigNeed`) is unchanged. Placeholders.
+
+## Start of the game like the reference (2026-12-13)
+User photos of a new reference account (Lv. 122, 241k power: home menu, one dungeon "T3 World Boss, Energy 75/75, 3 a boss", Limited
+Value Pack, MegaPack, Benefit Gift: Level Gift / Daily Check-in / SVIP Pack, Top-up Accumulation, Advanced Summon). Built:
+- Free boss energy by tier: `energyBase(s)` = `ENERGY_ROUNDS` 25 x `bossEnergy(bossTier)`, at most 300 (T1-3 75, T4 150, T5 250, T6+ 300),
+  SVIP % on top (`energyCap`). Sim (full bot): Lv. 265 day 7, 332 day 10, 527 day 30 (was 307 / 356 / 536).
+- First Top-up (`Topup.first`, EUR 1.09, once ever, payment NOT connected: `firstAsk`, `?debug=1` `firstPay`): Super Rare pet Obsidian Flare
+  (d41) + 200 shards (stars 1-4), a 5-Star Pink weapon of her open tier, 120 prisms, 10,000 Moon Pearls, 5 Star Orbs, a Vigor Tonic.
+  Home promo "First Top-up" (the pet picture, `cityIcon` 'first') until bought; card `firstPackShow` (CSS "First Top-up offer").
+  Optional `S.first` = 1.
+- Daily Blessings tab "Level Gift" (first tab): rows Lv. 10 ... 500 (`Blessings.levelGifts`), Claim once a row (`levelGiftClaim`,
+  `blessLevel`), red dot on the tab and the home Blessings icon (`levelGiftDue`). Optional `S.lvgift` [levels] (validated in `valid()`).
+- Already built before: Daily Check-in (Blessings), SVIP Pack (Patron), Top-up Accumulation (Top-up Fest daily rows), MegaPack (Fest).
+  Not built: the reference's Star Diamond Gift codes, Summon guarantees UR / MR. Placeholders.
