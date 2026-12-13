@@ -19718,3 +19718,16 @@ html body[data-playing] #stage #main .crawl-actions #skillAuto{top:auto!importan
 @media (max-height:760px){html body[data-playing] #stage #main .crawl-actions #skillAuto{bottom:calc(10px - var(--ci))!important}}
 html body[data-screen=dungeon]:has(.crawl-info) #stage #main .crawl-list{bottom:calc(var(--ci) + 22px)}
 html body[data-playing] #stage #main .crawl-actions #skillAuto{bottom:calc(20px - var(--ci))!important}@media (max-height:760px){html body[data-playing] #stage #main .crawl-actions #skillAuto{bottom:calc(12px - var(--ci))!important}}
+
+/* Skill buttons keep "being pressed" (2026-12-13, user: "animation on the skill buttons, as if they are always being pressed"; she asked
+   for it, an exception to the no-pulsing rule for buttons): the painted disc of every battle skill and the big Attack button sinks in and
+   springs back once every 2.4 s, each at its own moment, so the wheel looks busy like an auto fight. Only the picture moves; Auto stays still. */
+html body[data-playing] #stage #main .crawl-actions :is(.skill-chip,.skill-main) .skill-art-icon{animation:skill-press 2.4s ease-in-out infinite;transform-origin:50% 55%}
+html body[data-playing] #stage #main .crawl-actions #skillMain .skill-art-icon{animation-delay:0s}
+html body[data-playing] #stage #main .crawl-actions #skillDodge .skill-art-icon{animation-delay:.4s}
+html body[data-playing] #stage #main .crawl-actions #skillBurst .skill-art-icon{animation-delay:.8s}
+html body[data-playing] #stage #main .crawl-actions #skillVolley .skill-art-icon{animation-delay:1.2s}
+html body[data-playing] #stage #main .crawl-actions #skillRain .skill-art-icon{animation-delay:1.6s}
+html body[data-playing] #stage #main .crawl-actions :is(#skillFalcon,#skillThorn,#skillComet) .skill-art-icon{animation-delay:2s}
+@keyframes skill-press{0%,62%,100%{transform:scale(1);filter:brightness(1) drop-shadow(0 3px 5px #3a2a1055)}70%{transform:scale(.86) translateY(2px);filter:brightness(.82) drop-shadow(0 1px 1px #3a2a1066)}80%{transform:scale(1.05);filter:brightness(1.12) drop-shadow(0 4px 8px #ffd34a88)}88%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){html body[data-playing] #stage #main .crawl-actions :is(.skill-chip,.skill-main) .skill-art-icon{animation:none}}
