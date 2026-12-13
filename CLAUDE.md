@@ -4344,3 +4344,11 @@ material): Radiance .048, Pet Aura .022, Wings .017, Soulforge .008, Hallowed Bo
 180-day full free bot: Soulforge 10% of power (was 2.6), Hallowed Bow 3.6 (2.0; opens Lv. 700), Rank Advance 7.1 (2.4), Devour 1.8 (.2),
 Titans 3.9. Spirit Dragon (Lv. 1000) is not reached in 180 days; per material it is already like Radiance. Star Rites still varies a lot
 between runs (43-55% of a free player's power: ~3,300 pulls in 180 days bring ~14 aura copies, ~25 skins, sometimes a grand wing).
+
+## Star Rites: free pulls win little (2026-12-13)
+User: "a free player can make a few dozen pulls a rite (prisms from the Boss Roulette, the first ticket packs 50 / 100 / 150); those pulls
+win nothing much, a few returns for the next rite". Showpiece bands cut to about a quarter (`Rites.odds` / `oddsBy`): skins .6 -> .15%
+(Moonwell .1, Dragon Hoard .2), Moonwell set wings 1.5 -> .3%, Soulforge relics .55 / .65 / .25 / .2 -> .15 / .2 / .1 / .08%, Dragon Hoard
+treasure 1.2 -> .5%, Bloom treasure .3 -> .15%; aura .3%, orbs 5%, grand wings, ultra, Dragon Pearl unchanged. The freed share goes to the
+common band. 450 pulls now bring about one aura and one or two other showpieces (was ~13). Rite Seals still buy copies.
+Boss Roulette (kill milestones): Guardian Hunt hall (home "Hunting"), left column "Boss Roulette"; also the Daily Must-Do row and the Claim pop-over.

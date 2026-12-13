@@ -24,17 +24,20 @@ const Rites = {
   orbs: [['flame', 'Flame Orb'], ['tide', 'Tide Orb'], ['leaf', 'Leaf Orb'], ['storm', 'Storm Orb'], ['frost', 'Frost Orb'],
     ['sun', 'Sun Orb'], ['moon', 'Moon Orb'], ['star', 'Comet Orb'], ['bloom', 'Bloom Orb'], ['shadow', 'Shadow Orb']],
   // Chance of each tier for one pull; the rest is a common item.
-  odds: { ultra: .00005, wings: .0005, skin: .006, aura: .003, orb: .05, rare: .15 },
+  odds: { ultra: .00005, wings: .0005, skin: .0015, aura: .003, orb: .05, rare: .15 },
   // Dragon Hoard (extra 'dragon'): no ultra wings; a Dragon Pearl band instead (user photos of the reference's dragon gacha).
   // Moonwell Rite is the WINGS rite (user 2026-12-06, photo of the reference's MagicRite with a row of MR / UR wings: "in magic
   // rite players win the wings mostly"): band `wingset` 1.5% = one of its four MR wings (wingsBy.moon), skins halved.
-  oddsBy: { moon: { ultra: .00005, wings: .0005, wingset: .015, pearl: 0, skin: .003, aura: .003, orb: .05, relic: .0055, rare: .15 },
+  oddsBy: { moon: { ultra: .00005, wings: .0005, wingset: .003, pearl: 0, skin: .001, aura: .003, orb: .05, relic: .0015, rare: .15 },
     // Soulforge relics (user 2026-12-06, Soulforge Morphing photos: "these are in the gacha"): band `relic` = one of `relicBy`.
-    star: { ultra: .00005, wings: .0005, pearl: 0, skin: .006, aura: .003, orb: .05, relic: .0065, rare: .15 },
-    ember: { ultra: 0, wings: .0005, pearl: .004, skin: .008, aura: .003, orb: .05, treasure: .012, relic: .0025, rare: .15 },
+    star: { ultra: .00005, wings: .0005, pearl: 0, skin: .0015, aura: .003, orb: .05, relic: .002, rare: .15 },
+    ember: { ultra: 0, wings: .0005, pearl: .004, skin: .002, aura: .003, orb: .05, treasure: .005, relic: .001, rare: .15 },
     // Celestial Bloom: the MR companion looks (Dreamweave Veil cloak, Sunwatch Halo and Rosethorn Reliquary back items) drop only
     // here (user 2026-12-06: "the most beautiful attributes can ONLY be obtained from the gacha").
-    bloom: { ultra: .00005, wings: .0005, pearl: 0, skin: .006, aura: .003, orb: .05, treasure: .003, relic: .002, rare: .15 } },
+    bloom: { ultra: .00005, wings: .0005, pearl: 0, skin: .0015, aura: .003, orb: .05, treasure: .0015, relic: .0008, rare: .15 } },
+  // 2026-12-13 (user: "a free player makes a few dozen pulls a rite; they win nothing much, a few returns for the next rite"): skins,
+  // Moonwell set wings, Soulforge relics and treasures cut to about a quarter (a free full-day bot made ~3,300 pulls in 180 days and
+  // drew ~25 skins, ~13 set wings); 450 pulls now bring about one aura and one or two other showpieces. Rite Seals still buy copies.
   // Dragon Hoard treasures (user photos of every kind of prize in the reference's dragon gacha, good and bad): a 3-Star Red
   // coffer, a set stone, a soul and a feather with lasting stats. Rare pool also gives pet shards (2 of an Epic / Super Rare pet).
   // Soulforge relic copies per rite [item, weight]: UR (Moonlit Scepter, Phoenix Lantern, Dragonfang Twinblade) in Moonwell and

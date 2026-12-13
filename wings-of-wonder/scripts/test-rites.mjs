@@ -82,7 +82,7 @@ console.log('PASS Rites Dragon Hoard');
  assert.ok(R.list.every(r=>R.oddsOf(r).skin>0&&R.skinsOf(r).length>=5));assert.equal(new Set(R.allSkins.map(k=>k.id)).size,R.allSkins.length);
  const o={scales:0};R.state(o,T1);o.rites.t.ember=1e6;let got=0,sd=3;const rr=()=>(sd=(sd*1664525+1013904223)%4294967296)/4294967296;
  for(let i=0;i<600;i++){const r=R.pull(o,10,rr,T1);got+=r.results.filter(x=>x.kind==='skin').length;}
- assert.ok(got>=20&&got<=80,'skins in 6000 pulls: '+got);assert.ok(R.valid(o.rites));
+ assert.ok(got>=4&&got<=30,'skins in 6000 pulls: '+got);assert.ok(R.valid(o.rites));
  const m={scales:0};R.state(m,T1);const v=m.rites,e=R.skinPrize(R.skinOf('hoardjade')),w=R.skinPrize(R.skinOf('hoard-wyrm'));
  assert.ok(R.give(m,v,{...e}).isNew);assert.ok(m.companionSkins.includes('elf:hoardjade'));R.give(m,v,{...w});assert.ok(m.mountsOwned.includes('hoard-wyrm'));
  for(let i=0;i<R.copiesFor(R.skinTiers)-1;i++)R.give(m,v,{...e});assert.equal(R.skinTier(m,'hoardjade'),R.skinTiers);const d=v.dust;assert.equal(R.give(m,v,{...e}).dust,R.skinDust.ur);assert.equal(v.dust,d+R.skinDust.ur);
@@ -90,7 +90,7 @@ console.log('PASS Rites Dragon Hoard');
  assert.equal(R.valid({...v,sk:{nope:1}}),false);assert.equal(R.valid({...v,sk:{hoardjade:R.copiesFor(R.skinTiers)+1}}),false);
  // Moonwell gives only Moonwell skins
  const q={scales:0};R.state(q,T0);q.rites.t.moon=1e6;const mine=new Set(R.skinsBy.moon.map(k=>k.id));let mg=0;for(let i=0;i<600;i++)for(const x of R.pull(q,10,rr,T0).results)if(x.kind==='skin'){mg++;assert.ok(mine.has(x.id),x.id);}
- assert.ok(mg>=15,'moon skins '+mg);const sw=R.skinPrize(R.skinOf('moon-swan'));R.give(q,q.rites,{...sw});assert.ok(q.mountsOwned.includes('moon-swan'));assert.ok(R.valid(q.rites));}
+ assert.ok(mg>=1,'moon skins '+mg);const sw=R.skinPrize(R.skinOf('moon-swan'));R.give(q,q.rites,{...sw});assert.ok(q.mountsOwned.includes('moon-swan'));assert.ok(R.valid(q.rites));}
 console.log('PASS Rites Hoard Skins');
 // Ticket packs: nine dearer-each-time packs once each, then 500 tickets for packMore prisms without limit; old index 9 still valid.
 {const p={scales:1e5};R.state(p,T0);assert.equal(R.packs.length,9);const n=R.packs.length;const t0=R.tickets(p,'moon');
@@ -116,7 +116,7 @@ console.log('PASS Rites Dragon Hoard prize table');
 // wingset; each copy is a star; stats count, saves validate; other rites never give them.
 {const q={scales:0};R.state(q,T0);q.rites.t.moon=1e8;const ids=new Set(R.wingsBy.moon.map(w=>w.id));let n=0,sk=0;
  for(let i=0;i<1000;i++)for(const x of R.pull(q,10,rng,T0).results){if(x.kind==='wings'&&ids.has(x.id))n++;if(x.kind==='skin')sk++;}
- assert.ok(n>=100&&n<=220,'moon wing set in 10000 pulls: '+n);assert.ok(n>sk,'wings more than skins '+n+'/'+sk);
+ assert.ok(n>=15&&n<=50,'moon wing set in 10000 pulls: '+n);assert.ok(n>sk,'wings more than skins '+n+'/'+sk);
  for(const id of ids)assert.ok(q.reinaFashion.wingSkins.includes(id));assert.ok(R.valid(q.rites));
  assert.ok(Object.keys(q.rites.wc||{}).some(k=>ids.has(k)));assert.equal(R.valid({...q.rites,wc:{'fashion-wing-33':R.copiesFor(R.wingTiers)}}),false);
  const z={};R.state(z,T0);R.give(z,z.rites,{kind:'wings',id:'fashion-wing-34',name:'x',rarity:'mythic'});assert.equal(R.bonus(z).attack,R.wingStatsOf('fashion-wing-34').attack);
