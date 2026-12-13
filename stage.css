@@ -19743,3 +19743,36 @@ html body[data-playing] #stage #main .crawl-actions button.skill-main:active .sk
 html body[data-playing] #stage #main .crawl-actions{--d:50px}
 html body[data-playing] #stage #main .crawl-actions[style*="3.15"]{--d:44px}
 html body[data-playing] #stage #main .crawl-actions :is(.skill-chip,button.auto-toggle) strong,html body[data-playing] #stage #main .crawl-actions button.skill-main strong{font-size:12px!important}
+
+/* First Top-up offer (2026-12-13, user photo of the reference's LimitedValuePack): fiery card, the pet large, prize tiles, price */
+#modal.fp-pop{max-width:min(440px,94vw)}
+#modal.fp-pop .fp-card{text-align:center;background:linear-gradient(180deg,#fff7ea 0%,#ffe2c2 55%,#ffd2a6 100%);border-radius:18px;padding:14px 12px 16px;color:#5a2a10}
+.fp-card h2{margin:0 0 4px;font:900 26px/1.1 Georgia,serif;color:#a8361a;letter-spacing:.5px}
+.fp-stage{position:relative;overflow:hidden;height:min(30vh,240px);display:grid;place-items:center;background:radial-gradient(circle at 50% 62%,#ffd27a 0%,#ff9a4a 34%,#e0582a00 70%)}
+.fp-stage img{max-height:100%;max-width:90%;object-fit:contain;filter:drop-shadow(0 6px 10px #a8361a66)}
+.fp-ribbon{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
+.fp-ribbon span{background:#c8402a;color:#fff;border-radius:8px;padding:3px 10px;font:800 14px Arial}
+.fp-ribbon b{background:#fff3e2;color:#a8361a;border:1px solid #e6a35c;border-radius:8px;padding:3px 10px;font:800 13px Arial}
+.fp-tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;background:#fff8ee;border:1px solid #edc28a;border-radius:12px;padding:8px}
+.fp-tile{position:relative;aspect-ratio:1;border-radius:10px;background:linear-gradient(180deg,#fff,#ffe6cc);border:1.5px solid #e2a04e;display:grid;place-items:center;overflow:hidden}
+.fp-tile img,.fp-tile svg,.fp-tile .sum-ico,.fp-tile .bag-ico{width:78%;height:78%;object-fit:contain}
+.fp-tile b{position:absolute;right:3px;bottom:1px;font:800 12px Arial;color:#3b6b18;text-shadow:0 0 3px #fff}
+.fp-q{position:absolute;left:0;right:0;top:0;font:800 9px/1.4 Arial;font-style:normal;color:#fff;white-space:nowrap;overflow:hidden}
+.fp-q.fp-sr{top:auto;bottom:0;background:#0006;color:#ffd34a}
+#modal .fp-buy{margin-top:12px;min-width:170px;padding:10px 28px;border-radius:999px;border:1.5px solid #c9a24a;background:linear-gradient(180deg,#fff6cf,#f3d77e);color:#4a2c08;font:900 20px Arial;text-shadow:none}
+#modal .fp-test{margin:8px auto 0;display:block;padding:6px 14px;border-radius:999px;border:1px solid #b9a3d6;background:#f1eaff;color:#4b2f7a;font:800 13px Arial}
+.fp-done{margin-top:12px;font:900 18px Arial;color:#2f7a2a}
+.city-first .city-glyph img{filter:drop-shadow(0 0 6px #ff8a3a) drop-shadow(0 0 2px #fff)}
+/* Level Gift tab of Daily Blessings */
+.bl-sheet.lvl{overflow:auto;max-height:100%}
+.bl-lvnow{margin:4px 0 8px;font:800 15px Arial;color:#5a3a10}
+.bl-lvnow b{color:#a8361a}
+.bl-lv{margin:0 0 8px;border-radius:12px;background:#fffaf0;border:1px solid #e6c98e;overflow:hidden}
+.bl-lv h3{margin:0;padding:5px 10px;background:linear-gradient(90deg,#b88a3a,#d9b46a);color:#fff;font:800 13px Arial;text-shadow:none}
+.bl-lvrow{display:flex;align-items:center;gap:8px;padding:6px 8px}
+.bl-lvrow>span{display:flex;flex-wrap:wrap;gap:6px;flex:1}
+.bl-lvrow .bl-tile{width:52px;height:52px}
+html body #stage #main .bl-room .bl-lvbtn{min-width:76px;padding:8px 12px;border-radius:999px;border:1.5px solid #c9a24a;background:linear-gradient(180deg,#fff6cf,#f3d77e);color:#4a2c08;font:800 14px Arial;text-shadow:none}
+html body #stage #main .bl-room .bl-lvbtn:disabled{background:#eee;border-color:#ccc;color:#888}
+.bl-lvok{font:800 14px Arial;color:#2f7a2a;font-style:normal}
+.bl-lv.took{opacity:.65}
