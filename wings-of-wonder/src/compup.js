@@ -7,9 +7,9 @@
 // COMPUP_UI. All numbers are placeholders.
 const CompUp = {
   keys: ['elf', 'mount', 'cloak', 'back', 'footprint', 'tail'],
-  lvMax: 300, tierMax: 15,
+  lvMax: 1000, tierMax: 15,
   essPts: 10,                                  // Blessing Points one slot essence (matElf ...) gives
-  need(lv) { return 10 * (1 + Math.floor(lv / 10)); },   // points for the next level
+  need(lv) { return 10 * (1 + Math.floor(lv / 10)) * (1 + Math.floor(lv / 100)); },   // points for the next level (x2 from Lv. 100, x3 from 200 ...)
   goldUnder: 10,                               // below Lv. 10 a level can be paid with gold (100 x level) instead
   tierLv(t) { return t * 20; },                // level needed to leave tier t
   stonePts: 20, tierNeed(t) { return 40 * t; }, // Spirit Tierstone points per tier

@@ -172,7 +172,7 @@ function validCompanions(data){
   Object.hasOwn(companionTypes,key)&&v&&Number.isInteger(v.level)&&v.level>=1&&v.level<=COMP_LV_MAX&&Number.isInteger(v.tier)&&v.tier>=1&&v.tier<=COMP_TIER_MAX&&Number.isInteger(v.form)&&v.form>=0&&v.form<=2&&typeof v.hidden==='boolean'&&typeof v.equipped==='boolean'&&(v.skin===undefined||!!companionSkins[key]?.some(skin=>skin.id===v.skin)));
 }
 // Level / tier caps (raised for compup.js, 2026-12-05: was 100 / 10).
-const COMP_LV_MAX=300,COMP_TIER_MAX=15;
+const COMP_LV_MAX=1000,COMP_TIER_MAX=15;
 function companionPoints(v){return v.level-1+(v.tier-1)*5}
 // Companion upgrades also take the slot's own material from the Material Dungeons (Gameplay -> Material, materials.js).
 const companionMat={mount:'matMount',elf:'matElf',cloak:'matCloak',back:'matBack',footprint:'matFootprint',tail:'matTail'};
@@ -272,6 +272,8 @@ function badgeRank(s,id){
  const n=s.petBadges?.[id];
  return Number.isInteger(n)&&n>=0&&n<=20?n:0;
 }
+// Pets lend PET_LEND x their combined ATK to the hero (2026-12-13 economy pass: pets were ~1% of power); their own bolts keep petAttack.
+const PET_LEND=4;
 function petTeamAttack(s){
  return petTeam(s).reduce((sum,id,slot)=>id?sum+petAttack(s,id)+badgeRank(s,id)*5+(slot<3?petGearBonus(s,slot).atk:0):sum,0);
 }
@@ -533,7 +535,7 @@ function stats(save){const b=bonuses(save);
  if(typeof Vow!=='undefined')for(const [key,n] of Object.entries(Vow.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof Talents!=='undefined')for(const [key,n] of Object.entries(Talents.bonus(save)))b[key]=(b[key]||0)+n;
  const cards=globalThis.MoonwaterFish.totals(save.fishCards);
- const lv=globalThis.WonderProgress.level(save.xp),d=petTeamAttack(save),w=[40,120,180,240][Number(save.wings[1])];const attack=Math.round((85+lv*7+d+(b.attack||0))*(1+(b.attackPercent||0)/100))+(cards.attack||0)+bowBonus,defense=Math.round((52+lv*4+w+(b.defense||0))*(1+(b.defensePercent||0)/100))+(cards.defense||0),health=Math.round((900+lv*75+(b.health||0))*(1+(b.healthPercent||0)/100))+(cards.health||0),crit=round(Math.min(75,8+(b.crit||0))),speed=100+(b.speed||0),penetration=round((b.penetration||0)*(1+(b.penetrationPercent||0)/100)),damageBonus=round(b.damageBonus||0),damageReduction=round(Math.min(50,b.damageReduction||0)),block=round(Math.min(40,b.block||0)),expBonus=round(b.expBonus||0);const accuracy=round(100+(b.accuracy||0)),dodge=round(Math.min(30,b.dodge||0)),critDamage=round(165+(b.critDamage||0)),critResistance=round(Math.min(30,b.critResistance||0)),shieldHealth=Math.round(((b.shieldHealth||0)+health*(b.shieldConv||0)/100)*(1+(b.shieldHealthPercent||0)/100))+(cards.shieldHealth||0),elementalAttack=Math.round((b.elementalAttack||0)*(1+(b.elementalAttackPercent||0)/100))+(cards.elementalAttack||0),elementalDefense=Math.round((b.elementalDefense||0)*(1+(b.elementalDefensePercent||0)/100))+(cards.elementalDefense||0),armor=round(100-10000/(100+defense*.35)),attackInterval=round(100/speed),healing=Math.round(health*.25);
+ const lv=globalThis.WonderProgress.level(save.xp),d=petTeamAttack(save)*PET_LEND,w=[40,120,180,240][Number(save.wings[1])];const attack=Math.round((85+lv*7+d+(b.attack||0))*(1+(b.attackPercent||0)/100))+(cards.attack||0)+bowBonus,defense=Math.round((52+lv*4+w+(b.defense||0))*(1+(b.defensePercent||0)/100))+(cards.defense||0),health=Math.round((900+lv*75+(b.health||0))*(1+(b.healthPercent||0)/100))+(cards.health||0),crit=round(Math.min(75,8+(b.crit||0))),speed=100+(b.speed||0),penetration=round((b.penetration||0)*(1+(b.penetrationPercent||0)/100)),damageBonus=round(b.damageBonus||0),damageReduction=round(Math.min(50,b.damageReduction||0)),block=round(Math.min(40,b.block||0)),expBonus=round(b.expBonus||0);const accuracy=round(100+(b.accuracy||0)),dodge=round(Math.min(30,b.dodge||0)),critDamage=round(165+(b.critDamage||0)),critResistance=round(Math.min(30,b.critResistance||0)),shieldHealth=Math.round(((b.shieldHealth||0)+health*(b.shieldConv||0)/100)*(1+(b.shieldHealthPercent||0)/100))+(cards.shieldHealth||0),elementalAttack=Math.round((b.elementalAttack||0)*(1+(b.elementalAttackPercent||0)/100))+(cards.elementalAttack||0),elementalDefense=Math.round((b.elementalDefense||0)*(1+(b.elementalDefensePercent||0)/100))+(cards.elementalDefense||0),armor=round(100-10000/(100+defense*.35)),attackInterval=round(100/speed),healing=Math.round(health*.25);
 const advanced={accuracy,dodge,critDamage,critResistance,shieldHealth,elementalAttack,elementalDefense,armor,attackInterval,healing};
 return {attack,defense,health,crit,speed,penetration,damageBonus,damageReduction,block,expBonus,...advanced,level:lv,power:Math.floor(attack*5+defense*4+health/3+crit*10+speed+penetration*3+damageBonus*20+damageReduction*25+block*15+attributePower({...advanced,accuracy:accuracy-100,critDamage:critDamage-165}))}}
 // Enhance cap rises with the piece's tier (economy pass 2026-12-12: gold piled up because every piece stopped at +20):

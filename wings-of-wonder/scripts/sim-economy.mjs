@@ -78,4 +78,5 @@ vm.runInContext(fs.readFileSync('src/topup.js','utf8'),context);
 const DAYS=+(process.argv[2]||30);
 context.__setClock=t=>{CLOCK=t};
 vm.runInContext(fs.readFileSync('scripts/sim-bot.js','utf8'),context);
+const roomArg=process.argv.find(a=>a.startsWith('--rooms='));if(roomArg){const tx=fs.readFileSync(roomArg.slice(8),'utf8');context.__save=JSON.parse(tx.slice(tx.indexOf('SAVE')+4).split('\n')[0]);vm.runInContext('simRoomProbe(__save)',context);process.exit(0);}
 vm.runInContext(process.argv.includes('--probe')?'simProbe()':`simRun(${DAYS},${JSON.stringify(process.argv.slice(3))})`,context);

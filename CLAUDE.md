@@ -131,6 +131,14 @@ player gets 3-6 pulls a rite. Not simulated: Rank Advance, Talents, Titans, Mind
 Piles are fine (2026-12-12, sim 30 days: prisms 7.4k, pearls 223k, crystals 17.6k, star shards 4.7k, essence 2.5k, old Sky Gems 2k, pet
 treats 1.9k left; user: "let the prisms stay, everything stays and piles up"): no exchange shop, no cuts; leave these sources as they are.
 
+Systems pass (2026-12-13, user: "дальше по экономике"): the bot now spends every sink it skipped (Morphing copies in the seven rooms, Starform /
+Bloom crystals, Starmask tiers / levels / cultivation, Rank Advance, Wing Ascension, companion gear Advance / Sublime, Back Accessory tiers) and no
+longer levels companions through the dead `improveCompanion` path; `--save` prints the final save, `--rooms=<file>` measures power per 50 levels of
+every room / companion and per companion part (`simRoomProbe`). Found: power per 50 levels differed 9x between rooms (Soulforge 3.7k vs Radiance
+34k), companions capped at Lv. 300 by day ~50 in every profile and their essence piled, pets ~1% of power. Changed: companion cap 1000 (`lvMax`,
+`COMP_LV_MAX`), level cost x2 from Lv. 100, x3 from 200 ... (`CompUp.need`); Soulforge perLv ATK 16 / ARP 8 (was 3 / 1.5), Hallowed Bow ATK 16 /
+ARP 7 (was 3 / 1); pets lend `PET_LEND` 4 x their combined ATK to the hero (`stats()`; bolts unchanged). Placeholders.
+
 ## Visual style rule (user, 2026-11-25)
 "Try not to put everything into black frames": no dark boxes, dark bars or dark framed panels around content by
 default. Prefer light, airy surfaces (sky-blue / ivory cards, soft gradients), content floating on the art, icons

@@ -15,7 +15,7 @@
 const SoulRoom = {
   maxLv: 1000, ess: 'sfEssence', essPts: 10,
   need(lv) { return 40 + 2 * lv; },
-  perLv: { attack: 3, penetration: 1.5, accuracy: .01, dodge: .01 },
+  perLv: { attack: 16, penetration: 8, accuracy: .01, dodge: .01 },
   souls: [
     { id: 'soulKnight', name: 'Valiant Knight Soul', give: { attack: 3 }, cap: lv => 4 * lv },
     { id: 'soulShade', name: 'Shade Stalker Soul', give: { accuracy: .03 }, cap: lv => 4 * lv },

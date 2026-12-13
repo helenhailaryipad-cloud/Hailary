@@ -13,7 +13,7 @@
 const HolyRoom = {
   maxLv: 1000, ess: 'hwEssence', essPts: 10,
   need(lv) { return 40 + 2 * lv; },
-  perLv: { attack: 3, penetration: 1, accuracy: .01, crit: .01, critResistance: 0 },
+  perLv: { attack: 16, penetration: 7, accuracy: .01, crit: .01, critResistance: 0 },
   souls: [
     { id: 'hwSilver', name: 'Silverleaf Emblem', give: { crit: .02 }, cap: lv => 2 * lv },
     { id: 'hwSeraph', name: 'Seraph Emblem', give: { crit: .04, critResistance: .04 }, pct: .2, cap: lv => lv },
