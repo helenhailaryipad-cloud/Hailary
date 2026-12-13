@@ -1624,6 +1624,11 @@ Then (user circled Auto beside the door button: "too close; move Auto down by th
 Skills keep "being pressed" (same day, user asked; an exception to the no-pulsing rule, only for the dungeon skill wheel): the picture of every
 skill disc and the big Attack button sinks in and springs back once every 2.4 s, staggered .4 s around the arc (`skill-press`); Auto stays still.
 CSS "Skill buttons keep being pressed".
+Only while Auto is on (same day, user: "the buttons press themselves even when not on auto"): the rule is scoped to `.crawl-actions.is-auto`.
+Standing bow held right (same day, user circled the bow in a hall: "she holds the bow wrong"): the standing look's bow is no longer mirrored
+(string toward her) and lies in a new engine slot `weaponBack` (after `garmentBack`, behind the body; `WARDROBE_BOW_SLOT`, `WARDROBE_BOW_TURN` -.08):
+her fist sits on the grip, the string hides behind her. Home draws the bow layer (`hl-bow`, glow, sweep) before `hl-body`; Jungle Trek's bow
+layer includes `weaponBack`. The shooting pose is unchanged.
 Attack and facing (same day, user: "the bow string must always face her; the Attack button does not work at all"): Attack fires the first
 ready bar skill, else an arrow at once (`MAIN_SHOT_GAP` .35 s, world.js) with a gold ring (`.skill-main.fired::after`); in a crawl fight
 `drawReina` always faces the foe (between shots the pose stayed unflipped, arrows left through her back), and `dungeonBowAim` starts

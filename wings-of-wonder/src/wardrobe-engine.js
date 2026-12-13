@@ -2,7 +2,7 @@
 (function(root){
  'use strict';
  const frame=Object.freeze({width:500,height:800,body:Object.freeze([0,40,500,750]),anchors:Object.freeze({neck:[231,162],back:[240,206],hand:[218,300],grip:[390,375]})});
- const slots=Object.freeze(['wingsBack','cloakBack','backItem','tailBack','hairBack','garmentBack','body','boots','garmentFront','sleeves','handFront','weapon','gripFingers','hairFront','accessoriesFront']);
+ const slots=Object.freeze(['wingsBack','cloakBack','backItem','tailBack','hairBack','garmentBack','weaponBack','body','boots','garmentFront','sleeves','handFront','weapon','gripFingers','hairFront','accessoriesFront']);
  const items=new Map();
  function register(item){
   if(!item||!item.id||!['dress','hair','weapon','wings','extra'].includes(item.kind))throw Error('Invalid wardrobe item');
