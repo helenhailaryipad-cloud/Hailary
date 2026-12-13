@@ -19637,3 +19637,18 @@ html body #stage #main .cu-room .cu-skillrow .cu-charm .bag-ico{width:clamp(2.2r
 .rr-final{margin:.15rem auto 0;padding:.25rem .8rem;width:max-content;max-width:94%;border-radius:999px;background:#fff1d6;border:1px solid #f0b85a;color:#9a4a08;font:800 13px/1.25 Arial,sans-serif;text-align:center}
 .rr-final[hidden]{display:none}
 .rr-push{font-style:normal;font:800 11px/1 Arial,sans-serif;color:#c2410c;white-space:nowrap}
+
+/* Rite Seals (2026-12-13): a pill in the Luck row and a light exchange card */
+html body #stage #main .ra-room button.ra-seal{padding:4px 10px;border-radius:99px;background:linear-gradient(#fff6d8,#f3dc96);color:#5a3a0a;font:800 13px/1 Arial,sans-serif;border:1px solid #c9a24a;box-shadow:none;text-shadow:none;white-space:nowrap;position:relative}
+html body #stage #main .ra-room button.ra-seal.due::after{content:"";position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:#e8402a}
+#modal .rs-pop .rs-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+#modal .rs-pop button.rs-card{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border-radius:12px;background:#fffaf0;border:1px solid #e3c98a;color:#3a2a10;box-shadow:none;text-shadow:none;min-height:0}
+#modal .rs-pop .rs-art{width:100%;aspect-ratio:1;display:grid;place-items:center;border-radius:10px;background:radial-gradient(#fff,#efe3ff)}
+#modal .rs-pop .rs-art img,#modal .rs-pop .rs-art .rt-ico{max-width:88%;max-height:88%;object-fit:contain}
+#modal .rs-pop .rs-card b{font:800 11px/1.15 Arial,sans-serif;text-align:center}
+#modal .rs-pop .rs-card small{font:700 10px/1 Arial,sans-serif;color:#7a5a2a}
+#modal .rs-pop .rs-card em{font:900 12px/1 Arial,sans-serif;font-style:normal;color:#6a3ab0}
+#modal .rs-pop .rs-card.short,#modal .rs-pop .rs-card.top{opacity:.55}
+html body #modal .rs-pop button.rs-card b,html body #modal .rs-pop button.rs-card b *{color:#3a2a10!important;-webkit-text-fill-color:#3a2a10;text-shadow:none!important;display:block;min-height:2.3em}
+html body #modal .rs-pop button.rs-card small{color:#7a5a2a!important;-webkit-text-fill-color:#7a5a2a}
+html body #modal .rs-pop button.rs-card em{color:#6a3ab0!important;-webkit-text-fill-color:#6a3ab0}
