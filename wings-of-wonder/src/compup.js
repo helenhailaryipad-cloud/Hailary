@@ -552,7 +552,7 @@ const CompUp = {
 if (typeof module !== 'undefined') module.exports = CompUp;
 
 // COMPUP_UI ------------------------------------------------------------------------------------------------------------
-const CU_LABEL = { attack: 'ATK', health: 'HP', defense: 'DEF', penetration: 'ARP', elementalAttack: 'ELEM. ATK', elementalDefense: 'ELEM. DEF', elementalAttackPercent: 'ELEM. ATK Bonus %', elementalDefensePercent: 'ELEM. DEF Bonus %', accuracy: 'Accuracy', dodge: 'Dodge', attackPercent: 'ATK Bonus %', damageReduction: 'DMG Reduction %', healthPercent: 'HP Bonus %', defensePercent: 'DEF Bonus %', penetrationPercent: 'ARP Bonus %', damageBonus: 'DMG Bonus %' };
+const CU_LABEL = { attack: 'ATK', health: 'HP', defense: 'DEF', penetration: 'ARP', elementalAttack: 'ELEM. ATK', elementalDefense: 'ELEM. DEF', elementalAttackPercent: 'ELEM. ATK Bonus %', elementalDefensePercent: 'ELEM. DEF Bonus %', accuracy: 'Accuracy', dodge: 'Dodge', attackPercent: 'ATK Bonus %', damageReduction: 'DMG Reduction %', healthPercent: 'HP Bonus %', defensePercent: 'DEF Bonus %', finalPercent: 'All Stats Bonus %', penetrationPercent: 'ARP Bonus %', damageBonus: 'DMG Bonus %' };
 let cuRar = 'SR', cuSel = 0;
 function cuGearArt(key, i) { const r = CompUp.keys.indexOf(key); return `<i class="cu-g" style="--cg:url('${artPath('compup-gear')}');background-position:${i * 20}% ${r * 20}%"></i>`; }
 function cuTile(p, extra = '') { return `<span class="cu-tile q${p.q}" style="--qc:${CompUp.quals[p.q].col}">${cuGearArt(p.k, p.i)}<b>T${p.t}</b>${p.e ? `<em>+${p.e}</em>` : ''}${extra}</span>`; }

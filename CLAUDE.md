@@ -4269,3 +4269,16 @@ nothing draws `achPanel()`. Titles: no "activated / equipped" toasts.
 Home title = the painted mark (same day, user: "I chose Swift Harvester but home shows another title; use the beautiful one, smaller"): a
 worn title with a painted mark (`Titles.markOrder`) is drawn small above the nameplate (`.np-mark`, 56% of the plate width) and the plate
 shows only the name (`.city-np.has-mark`); no worn title = plate text as before. CSS "Worn title on home".
+
+## Premium prizes scale with the player (2026-12-13, economy)
+User target "a showpiece must be a big jump against the power of a player at that stage": sim saves of a full free bot (day 7 / 30 / 90) showed an
+Elite Sale piece at 1.2-2.5% / 0.4-1.2% / 0.1-0.7% of power, the rite grand wings 6 / 2.3 / 0.95%. Changed (placeholders):
+- New stat `finalPercent` "All Stats Bonus": multiplies ATK, DEF and HP after every other bonus (`stats()`, gear-data.js; labels in `labels`,
+  `percentKeys`, `RITE_STAT`, `CU_LABEL`, `WG_STAT`). Elite Sale pieces +4 each (`supremeRules.showPct`, not raised by piece tiers), full set +10
+  (`setBonus`); Star Rites rite grand wings 18, golden ultra 28, MR grand elf 18, auras / UR skins / Moonwell set wings / UR cloaks / UR trails 5,
+  rite SSR mount 2 (repeats still add `dupStep` 20% a star).
+- Power formula: DMG Bonus / DMG Reduction count as % of attack / defence+health power (was a flat 20 / 25 a point, so MR relics read weaker than UR).
+- `stats(save, extra)` takes extra stats; prize cards (`riteCP`) show the REAL power gain for this hero (`riteCPFixed` outside the game).
+Result (piece / full set / grand wings / ultra, % of power, day 7 / 30 / 90): 5-6 / 51 / 22 / 45, 3-4 / 35 / 15 / 28, 2.2-2.9 / 24 / 10.5 / 18.
+Probe: `node scripts/sim-economy.mjs --premium=<file with the SAVE line of --save>` (`simPremium` in sim-bot.js; `--stats`, `--pct`, `--wdiff`).
+Soulforge relics (UR / MR) are still ~1% (left as they are).

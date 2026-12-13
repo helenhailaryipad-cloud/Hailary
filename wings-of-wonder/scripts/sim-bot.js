@@ -186,3 +186,27 @@ function simProbe() {
   console.log('fresh power', simPower(), 'lv', simLv(), 'xpBonus', xpBonusNow());
   for (const L of [1, 50, 100, 300, 600, 900, 1200, 1500]) { const ok = DUNGEONS.filter(d => d.recommended <= L && !WonderGear.bossTryout(d.id)), d = ok[ok.length - 1]; if (!d) { console.log('Lv', L, 'no guardian'); continue; } console.log('Lv', L, 'guardian', d.id, 'T' + d.tier, 'xp', d.xp, 'gold', d.gold, 'energy', WonderAdventure.bossEnergy(d.tier), 'need', WonderProgress.need(L)); }
 }
+// Premium probe (economy pass 2026-12-13): power a paid / gacha showpiece adds to a bot's save, as % of its power.
+// node scripts/sim-economy.mjs --premium=<file with a SAVE line>
+function simPremium(save) { const base = (S = save, simPower()), out = {};
+  const try1 = (name, f) => { const keep = S; S = JSON.parse(JSON.stringify(keep)); try { f(S); const p = simPower(); out[name] = { d: p - base, pct: +((p - base) / base * 100).toFixed(2) }; } catch (e) { out[name] = 'err ' + e.message; } S = keep; };
+  const wing = id => s => { s.reinaFashion ??= { owned: 0, equipped: 0 }; s.reinaFashion.wingSkins = [...new Set([...(s.reinaFashion.wingSkins || []), id])]; };
+  for (const p of WonderGear.supremePieceIds) try1('elite:' + p, s => WonderGear.supremeBuy(s, p));
+  try1('elite:full set (6 x EUR 10.99)', s => { for (const p of WonderGear.supremePieceIds) WonderGear.supremeBuy(s, p); });
+  try1('rite grand wings', wing(Rites.list.find(r => r.wings).wings));
+  try1('rite aura', s => { s.rites ??= {}; s.rites.auras = { ...(s.rites.auras || {}), moon: 1 }; });
+  try1('rite set wings', wing('fashion-wing-36'));
+  try1('UR elf skin', s => { s.companionSkins = [...(s.companionSkins || []), 'elf:hoardember']; s.rites ??= {}; s.rites.sk = { ...(s.rites.sk || {}), hoardember: 1 }; });
+  try1('MR grand elf', s => { s.companionSkins = [...(s.companionSkins || []), 'elf:hoarddrake']; s.rites ??= {}; s.rites.sk = { ...(s.rites.sk || {}), hoarddrake: 1 }; });
+  try1('golden ultra wings', wing(Rites.ultra.id));
+  try1('UR soulforge relic', s => { SoulRoom.state(s).ms.twinblade = 1; });
+  try1('MR soulforge relic', s => { SoulRoom.state(s).ms.runewheel = 1; });
+  console.log('PREMIUM' + JSON.stringify({ base, lv: simLv(), out })); }
+function simStatDump(save) { S = save; const st = WonderGear.stats(S); console.log('STATS' + JSON.stringify(st)); }
+function simPctProbe(save) { S = save; const base = simPower(), keep = Rites.wingStats, out = {};
+  for (const [k, st] of Object.entries({ 'ATK%+10': { attackPercent: 10 }, 'HP%+10': { healthPercent: 10 }, 'DEF%+10': { defensePercent: 10 }, 'all3 +10': { attackPercent: 10, healthPercent: 10, defensePercent: 10 }, 'DMG+10': { damageBonus: 10 }, 'none': {} })) {
+    Rites.wingStats = st; const c = JSON.parse(JSON.stringify(save)); S = c; c.reinaFashion ??= { owned: 0, equipped: 0 }; c.reinaFashion.wingSkins = [...new Set([...(c.reinaFashion.wingSkins || []), 'fashion-wing-30'])];
+    const had = (save.reinaFashion?.wingSkins || []).includes('fashion-wing-30'); out[k] = had ? 'owned' : +((simPower() - base) / base * 100).toFixed(2); S = save; }
+  Rites.wingStats = keep; console.log('PCT' + JSON.stringify({ base, out })); }
+function simWingDiff(save) { S = save; const a = WonderGear.stats(S); const c = JSON.parse(JSON.stringify(save)); c.reinaFashion.wingSkins.push('fashion-wing-30'); S = c; const b = WonderGear.stats(S); const d = {}; for (const k in a) if (typeof a[k] === 'number' && Math.abs(a[k] - b[k]) > 1e-9) d[k] = [a[k], b[k]]; console.log('DIFF' + JSON.stringify(d));
+  const srcs = {}; for (const [k, keys] of Object.entries(SIM_SRC)) { const x = JSON.parse(JSON.stringify(save)), y = JSON.parse(JSON.stringify(c)); for (const f of keys) { delete x[f]; delete y[f]; } S = x; const px = simPower(); S = y; const py = simPower(); if (px !== py) srcs[k] = py - px; } console.log('BYSRC-removed', JSON.stringify(srcs)); }
