@@ -205,7 +205,7 @@ const SKILL_KEYS=['volley','rain','falcon','thorn','comet'],SKILL_CD={},SKILL_DM
 for(const k of (typeof Skills!=='undefined'?Skills.list:[]))if(k.id!=='burst'){SKILL_CD[k.id]=k.cd;SKILL_DMG[k.id]=k.dmg}
 if(!SKILL_CD.volley){SKILL_CD.volley=6;SKILL_CD.rain=14;SKILL_DMG.volley=[2.2,.5];SKILL_DMG.rain=[4.4,1.2]}
 function crawlBar(){return typeof Skills!=='undefined'?Skills.bar(S).filter(Boolean):['burst','volley','rain']}
-function crawlSkillArc(){const n=1+crawlBar().length;return Math.max(2.15,(n-1)*1.18/1.5708).toFixed(2)}
+function crawlSkillArc(){const n=1+crawlBar().length;return n>4?'3.2':'2.15'}
 function crawlSkillButtons(dodgeButton,burstButton){const bar=crawlBar(),n=1+bar.length,pos=i=>{const a=Math.PI/2*(1-i/(n-1));return `style="left:calc(var(--R) * ${Math.cos(a).toFixed(3)});top:calc(var(--R) * ${(1-Math.sin(a)).toFixed(3)})"`};
  const btn=(id,i)=>id==='burst'?burstButton.replace('<button ','<button '+pos(i)+' '):`<button id="${SKILL_ID[id]}" ${pos(i)} onclick="battleSkill('${id}')">${Skills.get(id)?.name||id}</button>`;
  return dodgeButton.replace('<button ','<button '+pos(0)+' ')+bar.map((id,i)=>btn(id,i+1)).join('')}
