@@ -129,7 +129,7 @@ function citySkill() {
     <div class="tl-ribbon"><i></i><b>${skillPage === 'Talents' ? 'Talents' : 'Skill'}</b></div>
     <div class="tl-wallet"><span>${uiIcon('gold')}${fmt(S.gold)}</span><span>${uiIcon('crystals')}${fmt(S.scales || 0)}</span></div></div>`;
   let body = '';
-  if (skillPage === 'Skill') body = skillList();
+  if (skillPage === 'Skill') body = typeof skillBarPage === 'function' ? skillBarPage() : skillList();
   else {
     body = `<div class="tl-bar"><p>Talent Points: <b class="${left ? 'on' : ''}">${left}</b></p><button class="tl-reset" onclick="starResetAsk()">${denPlain}<i>↻</i><span>Reset Talent</span></button></div>`;
     body += br ? starTree(br) : starOverview();

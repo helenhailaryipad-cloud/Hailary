@@ -1604,6 +1604,17 @@ Figures stand out in the halls (2026-11-28, user: "Reina and the bosses blend in
 `drawCrawl` lays a light veil over the painting with darker edges, a soft light pool under Reina (blue) and the guardian
 (gold, red for the boss) (`crawlSpot`), and a white rim (`shadowBlur` `CRAWL_RIM`) on both. No canvas `filter` (Safari).
 
+## Skill page and Combat Skill bar (2026-12-13)
+User photos of the reference's Skill tab (skill cards with a "Battle" ribbon, detail panel with AOE / Control tags, Cooldown, Auto tick,
+"Combat Skill" bar of six slots, two padlocked; skills go left to right in AFK). `src/skills.js` (rules `Skills`, UI below `SKILLS_UI`,
+CSS "Skill page and Combat Skill bar" `.sk2-*`) replaces the old list on Star Talents' Skill tab (`skillBarPage`). Six battle skills:
+Celestial Arrow, Leafwind Volley, Starfall Rain (open), Skyhawk Dive (Lv. 120, AOE + Control: stun 2 s), Thornbind Shot (Lv. 300, Control
+1.5 s), Comet Lance (R8); slots open 3 / Lv. 120 / Lv. 300 / R8; a newly opened skill fills the first empty slot by itself; tap a card,
+then a slot (swap). The dungeon skill wheel (world.js `crawlSkillButtons`, arc radius `--rk` grows with the count) shows Dodge + the bar in
+order; Auto (`autoPilot`) fires the ready bar skill furthest left and skips skills with Auto unticked (`Skills.next`). Cooldowns / damage
+from `Skills.list` (`SKILL_CD`, `SKILL_DMG`, `skillVolleyRain`). Painted discs `skill-normal/burst/falcon/thorn/comet` (image model, volley
+as style reference, `art-source/skills/`, `build-skill-icons.py`). Optional save `S.skills {bar[6], off[]}` (`Skills.valid`). Placeholders.
+
 ## Sharp guardian art (2026-11-19)
 The 25 tier guardians (`guardian-t7..t31`) were 240 px sprites stretched on the lobby stage. They were repainted at
 1024 px by the image model from the old sprites (same designs), sources in `art-source/guardians/`, built to 600 px by
