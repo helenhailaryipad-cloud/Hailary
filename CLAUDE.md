@@ -4352,3 +4352,6 @@ win nothing much, a few returns for the next rite". Showpiece bands cut to about
 treasure 1.2 -> .5%, Bloom treasure .3 -> .15%; aura .3%, orbs 5%, grand wings, ultra, Dragon Pearl unchanged. The freed share goes to the
 common band. 450 pulls now bring about one aura and one or two other showpieces (was ~13). Rite Seals still buy copies.
 Boss Roulette (kill milestones): Guardian Hunt hall (home "Hunting"), left column "Boss Roulette"; also the Daily Must-Do row and the Claim pop-over.
+Grand prize by luck almost never (same day, user: "free players must not get wings; the wings come at pull 1,800, that is a lot of
+prisms"): the random grand band (`wings`: rite grand wings / Dragon Hoard's MR elf) .05 -> .01% in every rite; the pull-1,800 guarantee is
+the way to them. A free full-day bot (~3,300 pulls in 180 days) now draws ~.3 grand prizes instead of ~1.7.

@@ -106,7 +106,7 @@ console.log('PASS Rites faction record');
 // Dragon Hoard's wide prize table (user photos, 2026-12-06): treasures (3-Star Red coffer, Sun stone, soul, feather), pet shards,
 // gear crates and gem boxes; souls / feathers add lasting stats once used, up to hoardMax.
 {const T1=R.anchor+R.eventDays*day+1000,d={scales:0,owned:['d0']};R.state(d,T1);d.rites.t.ember=1e8;const seen=new Set();
- for(let i=0;i<300;i++)for(const r of R.pull(d,10,rng,T1).results)seen.add(r.kind==='item'?r.id:r.kind);
+ for(let i=0;i<1200;i++)for(const r of R.pull(d,10,rng,T1).results)seen.add(r.kind==='item'?r.id:r.kind);
  for(const k of ['hoardCoffer','shadeSoul','sparrowFeather','setSun','gearbox','gembox','compGearStone',...(R.shardPets().length?['shards']:[])])assert.ok(seen.has(k),'drops '+k);
  if(R.shardPets().length)assert.ok(Object.keys(d.petShards||{}).length>0);
  const v=d.rites;v.hs={};for(let i=0;i<R.hoardMax;i++)assert.ok(R.hoardUse(d,'soul',T1));assert.equal(R.hoardUse(d,'soul',T1),false);
