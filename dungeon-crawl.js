@@ -247,7 +247,8 @@ function autoPilot(g,dt){
  const gap=Math.hypot(h.x-a.enemy.x,h.y-a.enemy.y);
  if(!a.engaged||gap>290){walkDungeon();return}
  // the attack skills take turns: the ready one used longest ago goes first
- const next=['burst','volley','rain'].filter(k=>g[k+'CD']<=0).sort((x,y)=>(g.skillAt?.[x+'CD']??-1)-(g.skillAt?.[y+'CD']??-1))[0];
+ // the Combat Skill bar's order (skills.js): the ready skill furthest left goes first; skills with Auto unticked are left to her
+ const next=typeof Skills!=='undefined'?Skills.next(S,k=>g[k+'CD']<=0):['burst','volley','rain'].filter(k=>g[k+'CD']<=0).sort((x,y)=>(g.skillAt?.[x+'CD']??-1)-(g.skillAt?.[y+'CD']??-1))[0];
  if(next&&gap<=300){battleSkill(next);return}
  // a little footwork while she shoots, so she does not stand still
  if(Math.hypot(h.tx-h.x,h.ty-h.y)<2&&Math.random()<dt*.6)moveRanger(h.x+(Math.random()*40-20),Math.max(HERO_TOP,Math.min(400,a.enemy.y+(Math.random()*90-45))));
@@ -408,7 +409,7 @@ function drawCrawlHud(c,g,color){const heroHealth=Math.max(0,Math.min(1,g.hp/g.m
 
 // A bright moment when a skill fires (user 2026-12-11: "add bright effects, flashes"): a coloured glow over the hall that fades
 // in SKILL_FLASH_S, a ring and light rays at the enemy. Render only; colour by skill in SKILL_FLASH_COL.
-const SKILL_FLASH_S=.45,SKILL_FLASH_COL={ultCD:'255,170,90',burstCD:'255,214,110',volleyCD:'150,255,140',rainCD:'255,236,150',dodgeCD:'170,235,255'};
+const SKILL_FLASH_S=.45,SKILL_FLASH_COL={ultCD:'255,170,90',burstCD:'255,214,110',volleyCD:'150,255,140',rainCD:'255,236,150',falconCD:'120,240,200',thornCD:'140,230,90',cometCD:'255,140,70',dodgeCD:'170,235,255'};
 function drawSkillFlash(c,g){
  if(!motionAllowed()||!g.skillAt)return;const a=g.crawl;if(!a)return;
  for(const [k,at] of Object.entries(g.skillAt)){

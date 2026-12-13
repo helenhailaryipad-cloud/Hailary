@@ -19391,7 +19391,7 @@ html body[data-screen=dungeon]:has(.crawl-actions) #stage #main .game-action-doc
 html body[data-screen=dungeon]:has(.crawl-actions) #stage #main .topline .eyebrow{display:none}
 
 /* Skill buttons the size of their icons (user: "the circles are very big; make them the size of the icons") */
-html body[data-playing] #stage #main .crawl-actions{--d:60px;--R:calc(var(--d) * 2.15)}
+html body[data-playing] #stage #main .crawl-actions{--d:60px;--R:calc(var(--d) * var(--rk,2.15))}
 html body[data-playing] #stage #main .crawl-actions :is(.skill-chip,button.auto-toggle),html body[data-playing] #stage #main .crawl-actions .skill-chip.primary,html body[data-playing] #stage #main .crawl-actions button.auto-toggle[aria-pressed=true]{background:none!important;border:0!important;box-shadow:none!important;filter:drop-shadow(0 2px 3px #0006)}
 html body[data-playing] #stage #main .crawl-actions :is(.skill-chip .skill-art-icon,.auto-art){width:var(--d)!important;height:var(--d)!important}
 html body[data-playing] #stage #main .crawl-actions button.auto-toggle .auto-art{width:var(--d)!important;height:var(--d)!important}
@@ -19652,3 +19652,45 @@ html body #stage #main .ra-room button.ra-seal.due::after{content:"";position:ab
 html body #modal .rs-pop button.rs-card b,html body #modal .rs-pop button.rs-card b *{color:#3a2a10!important;-webkit-text-fill-color:#3a2a10;text-shadow:none!important;display:block;min-height:2.3em}
 html body #modal .rs-pop button.rs-card small{color:#7a5a2a!important;-webkit-text-fill-color:#7a5a2a}
 html body #modal .rs-pop button.rs-card em{color:#6a3ab0!important;-webkit-text-fill-color:#6a3ab0}
+
+/* Skill page and Combat Skill bar (2026-12-13, user photos of the reference's Skill tab): skill cards with a Battle ribbon, a detail
+   panel (tags, Cooldown, Auto tick), six bar slots (padlocked until their level / rank). Light, crisp text, no shadows. */
+html body #stage .sk2{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:6px 10px 12px;color:#3a2a10}
+html body #stage .sk2-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+html body #stage button.sk2-card{position:relative;display:flex!important;align-items:center;gap:10px;min-height:74px;padding:6px 10px!important;margin:0!important;border:2px solid #e2c88a!important;border-radius:12px!important;background:linear-gradient(90deg,#dcecf8 0 30%,#fffdf6 30%)!important;box-shadow:0 2px 4px #6a4a1a22!important;text-align:left;color:#7a4a14!important;text-shadow:none!important;transform:none!important}
+html body #stage button.sk2-card.on{border-color:#f0a23a!important;box-shadow:0 0 0 2px #ffd27a,0 0 12px #ffb44a88!important}
+html body #stage button.sk2-card.lock{filter:saturate(.45);opacity:.85}
+html body #stage .sk2-card .sk2-art{width:56px;height:56px;flex:0 0 56px;object-fit:contain}
+html body #stage .sk2-card b{font:800 14px/1.2 Arial,sans-serif;color:#8a4f14;text-shadow:none}
+html body #stage .sk2-rib{position:absolute;top:-2px;right:-2px;padding:2px 7px;border-radius:0 10px 0 8px;background:#3aa7d8;color:#fff;font:800 11px/1.3 Arial,sans-serif;font-style:normal}
+html body #stage .sk2-card em{position:absolute;bottom:4px;right:8px;font:800 11px Arial,sans-serif;font-style:normal;color:#8a5a2a}
+html body #stage .sk2-info{display:flex;gap:12px;align-items:flex-start;padding:10px;border-radius:14px;background:#fffdf6;border:2px solid #e2c88a}
+html body #stage .sk2-big{display:flex;flex-direction:column;align-items:center;gap:4px;flex:0 0 92px}
+html body #stage .sk2-big .sk2-art{width:84px;height:84px}
+html body #stage .sk2-big small{font:800 12px/1.2 Arial,sans-serif;color:#5a3a10;text-align:center}
+html body #stage .sk2-txt{flex:1;min-width:0}
+html body #stage .sk2-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-bottom:6px;border-bottom:1.5px solid #ecd9ad}
+html body #stage .sk2-tag{padding:2px 9px;border-radius:10px;font:800 12px Arial,sans-serif;font-style:normal;color:#fff;background:#4a9ad0}
+html body #stage .sk2-tag.aoe{background:#e2563c}html body #stage .sk2-tag.control{background:#9a5ad8}
+html body #stage .sk2-cd{margin-left:auto;font:800 13px Arial,sans-serif;color:#2a7aa8}
+html body #stage .sk2-auto{display:flex;align-items:center;gap:4px;font:800 13px Arial,sans-serif;color:#3a2a10}
+html body #stage .sk2-auto input{width:20px;height:20px;accent-color:#3aa84a}
+html body #stage .sk2-txt p{margin:6px 0 0;font:700 14px/1.35 Arial,sans-serif;color:#3a2a10;text-shadow:none}
+html body #stage .sk2-txt p em{font-style:normal;color:#1f9a3a;font-weight:800}
+html body #stage .sk2-txt p.sk2-need{color:#b0442a}
+html body #stage .sk2-bar{padding:8px 10px 10px;border-radius:14px;background:linear-gradient(#e4f1fb,#fffdf6);border:2px solid #e2c88a;text-align:center}
+html body #stage .sk2-bt{display:block;font:800 16px Arial,sans-serif;color:#6a4310;margin-bottom:8px}
+html body #stage .sk2-slots{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;justify-items:center}
+html body #stage button.sk2-slot{position:relative;width:min(58px,13cqw)!important;aspect-ratio:1;height:auto!important;min-height:0!important;padding:0!important;margin:0!important;border:2px solid #c9d6e2!important;border-radius:50%!important;background:#f4f8fb!important;box-shadow:none!important;display:grid!important;place-items:center;color:#6a7a8a!important;transform:none!important}
+html body #stage button.sk2-slot.on{border-color:#f08a3a!important;box-shadow:0 0 0 2px #ffd27a,0 0 10px #ff9a4a99!important}
+html body #stage .sk2-slot .sk2-art{width:100%;height:100%}
+html body #stage .sk2-slot .sk2-pad{font-style:normal;font-size:20px}
+html body #stage .sk2-slot small{position:absolute;bottom:-15px;font:800 10px Arial,sans-serif;color:#8a6a3a;white-space:nowrap}
+html body #stage .sk2-empty{font:800 24px Arial,sans-serif;font-style:normal;color:#9ab}
+html body #stage .sk2-hint{display:block;margin-top:18px;font:700 12px/1.3 Arial,sans-serif;color:#6a5a40}
+html body #stage button.sk2-card{min-height:56px;padding:4px 8px!important}
+html body #stage .sk2-card .sk2-art{width:46px;height:46px;flex-basis:46px}
+html body #stage .sk2{gap:8px;padding-bottom:84px}
+html body #stage .sk2-grid{gap:6px}
+html body #stage .sk2-big{flex-basis:76px}html body #stage .sk2-big .sk2-art{width:66px;height:66px}
+html body #stage .sk2-info{padding:8px}
