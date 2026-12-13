@@ -19696,3 +19696,17 @@ html body #stage .sk2-big{flex-basis:76px}html body #stage .sk2-big .sk2-art{wid
 html body #stage .sk2-info{padding:8px}
 /* five discs (Dodge + four skills) on a slightly wider arc, discs a little smaller so the field stays free */
 html body[data-playing] #stage #main .crawl-actions[style*="3.2"]{--d:50px}
+
+/* Big Attack button in the corner, skills on the arc around it; Auto moved to the right above the Boss List (2026-12-13, user:
+   "move Auto to the right and put a bigger main one in the centre"). The section spans the field but lets taps through to it. */
+html body[data-playing][data-screen=dungeon] #stage #main .crawl-actions{right:12px!important;width:auto!important;pointer-events:none}
+html body[data-playing][data-screen=dungeon] #stage #main .crawl-actions :is(button,.skill-chip){pointer-events:auto}
+html body[data-playing] #stage #main .crawl-actions button.skill-main{position:absolute!important;left:calc(var(--d) * -.3);top:calc(var(--R) - var(--d) * .3);width:calc(var(--d) * 1.6)!important;height:calc(var(--d) * 1.6)!important;min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;border-radius:50%!important;background:none!important;box-shadow:none!important;transform:none!important}
+html body[data-playing] #stage #main .crawl-actions button.skill-main img{width:100%!important;height:100%!important;filter:drop-shadow(0 3px 6px #3a2a1066)}
+html body[data-playing] #stage #main .crawl-actions button.skill-main:active img{transform:scale(.94)}
+html body[data-playing] #stage #main .crawl-actions button.skill-main strong{position:absolute;left:50%;top:calc(100% - 2px);transform:translateX(-50%);font:800 14px/1 Arial,sans-serif!important;color:#4a3010!important;text-shadow:0 0 3px #fff,0 0 6px #fff!important;white-space:nowrap}
+html body[data-playing] #stage #main .crawl-actions #skillAuto{left:auto!important;right:0!important;top:0!important}
+html body[data-playing][data-screen=dungeon]:has(.crawl-info) #stage #main .crawl-actions{left:28px!important}
+html body[data-playing] #stage #main .crawl-actions #skillAuto{top:calc(var(--d) * 1.05)!important}
+html body[data-playing] #stage #main .crawl-actions #skillAuto{top:auto!important;bottom:172px!important}
+@media (max-height:760px){html body[data-playing] #stage #main .crawl-actions #skillAuto{bottom:150px!important}}
