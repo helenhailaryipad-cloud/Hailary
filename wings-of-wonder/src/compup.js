@@ -191,11 +191,11 @@ const CompUp = {
   // Advance (user photos of the reference's Elf Gear window): a Red piece goes up one tier for Gear Ascension Gems
   // (new tier = gems), up to her gear tier; smelting a Red piece gives 2 gems + every gem it took. Sublime: Spirit
   // Firestones (level + 1), 5 levels, each +10% of the piece's stats and two percent stats; smelting gives them back.
-  subMax: 5, subPct: .1, subOff: { penetrationPercent: 1.2, attackPercent: .4 }, subDef: { defensePercent: 1.2, healthPercent: .4 },
+  subMax: 5, subPct: .1, subOff: { penetrationPercent: .6, attackPercent: .2 }, subDef: { defensePercent: .6, healthPercent: .2 },
   gearStoneBack: 2,
   enhCost(e) { return 2 + 2 * Math.floor(e / 5); },  // Spirit Dust per level
   // Starlight Set (reference: [2] ELEM. ATK +1,826, DEF Bonus +1.8%, gear +17%; [4] ELEM. DEF +2,738, HP Bonus +1.35%, gear +25.5%).
-  setTiers: [{ n: 2, gear: 17, give: { elementalAttack: 46, defensePercent: 1.8 } }, { n: 4, gear: 25.5, give: { elementalDefense: 68, healthPercent: 1.35 } }],
+  setTiers: [{ n: 2, gear: 17, give: { elementalAttack: 46, defensePercent: .9 } }, { n: 4, gear: 25.5, give: { elementalDefense: 68, healthPercent: .68 } }],
   get sets() { return this.setTiers.map(x => [x.n, x.gear]); },
   setName: 'Starlight Set',
   bagMax: 120,
@@ -305,8 +305,9 @@ const CompUp = {
   // ---- Equip
   pieceStats(p) {
     const q = this.quals[p.q], m = q.mul * p.t * (1 + this.enhStep * p.e) * (1 + this.subPct * (p.s || 0)), o = { };
-    if (this.offense[p.i]) { o.attack = Math.round(10 * m); o.elementalAttack = Math.round(40 * m); }
-    else { o.health = Math.round(200 * m); o.elementalDefense = Math.round(40 * m); }   // reference Orange T1: HP 20,000 vs ATK 1,000
+    // halved 2026-12-13 (economy pass: 36 pieces were 17-26% of all power); ratio as the reference Orange T1: HP 20,000 vs ATK 1,000
+    if (this.offense[p.i]) { o.attack = Math.round(5 * m); o.elementalAttack = Math.round(20 * m); }
+    else { o.health = Math.round(100 * m); o.elementalDefense = Math.round(20 * m); }
     return o;
   },
   pieceBase(p) { return this.pieceStats({ ...p, e: 0, s: 0 }); },
@@ -329,7 +330,7 @@ const CompUp = {
   sublime(s, u) { if (this.sublimeWhy(s, u)) return false; const p = this.find(s, u).p; WonderGear.bagTake(s, 'compFire', (p.s || 0) + 1); p.s = (p.s || 0) + 1; return true; },
   // Two Perfect lines (reference T23: ATK% +2.84 and DEF Bonus +5.68, or HP Bonus +2.84 and ARP Bonus +5.68; T22 2.72 / 5.44).
   // Orange has the second line only (reference Orange T1: DEF Bonus +0.40% or ARP Bonus +0.40%).
-  perfect(p) { if (p.q < 1) return null; const n = +(0.08 + 0.12 * p.t).toFixed(2), n2 = +(2 * n).toFixed(2); if (p.q === 1) return this.offense[p.i] ? { defensePercent: n2 } : { penetrationPercent: n2 }; return this.offense[p.i] ? { attackPercent: n, defensePercent: n2 } : { healthPercent: n, penetrationPercent: n2 }; },
+  perfect(p) { if (p.q < 1) return null; const n = +(0.04 + 0.06 * p.t).toFixed(2), n2 = +(2 * n).toFixed(2); if (p.q === 1) return this.offense[p.i] ? { defensePercent: n2 } : { penetrationPercent: n2 }; return this.offense[p.i] ? { attackPercent: n, defensePercent: n2 } : { healthPercent: n, penetrationPercent: n2 }; },
   score(p) { return p.t * this.quals[p.q].mul * (1 + this.enhStep * p.e) * 100 + p.q; },
   power(p) { const st = this.pieceStats(p); return Math.round((st.attack || 0) * 5 + (st.health || 0) / 3 + ((st.elementalAttack || 0) + (st.elementalDefense || 0)) * 3 + (p.q === 2 ? 400 * p.t : 0)); },
   worn(s, key) { return this.state(s).eq[key] ||= [null, null, null, null, null, null]; },

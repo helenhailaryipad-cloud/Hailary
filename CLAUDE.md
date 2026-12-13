@@ -137,7 +137,10 @@ longer levels companions through the dead `improveCompanion` path; `--save` prin
 every room / companion and per companion part (`simRoomProbe`). Found: power per 50 levels differed 9x between rooms (Soulforge 3.7k vs Radiance
 34k), companions capped at Lv. 300 by day ~50 in every profile and their essence piled, pets ~1% of power. Changed: companion cap 1000 (`lvMax`,
 `COMP_LV_MAX`), level cost x2 from Lv. 100, x3 from 200 ... (`CompUp.need`); Soulforge perLv ATK 16 / ARP 8 (was 3 / 1.5), Hallowed Bow ATK 16 /
-ARP 7 (was 3 / 1); pets lend `PET_LEND` 4 x their combined ATK to the hero (`stats()`; bolts unchanged). Placeholders.
+ARP 7 (was 3 / 1); pets lend `PET_LEND` 4 x their combined ATK to the hero (`stats()`; bolts unchanged). Companion gear was the biggest part of companion power
+(17% of a full bot's power, 26% of a light one's): base stats halved (`pieceStats` offense ATK 5 + ELEM 20 a tier x quality, defense HP 100 +
+ELEM DEF 20), Perfect lines n = .04 + .06 x tier (was .08 + .12), Sublime ARP / DEF % .6 and ATK / HP % .2 a level (was 1.2 / .4), Starlight Set
+DEF Bonus .9 / HP Bonus .68 (was 1.8 / 1.35): now ~9% / 15%. Placeholders.
 
 ## Visual style rule (user, 2026-11-25)
 "Try not to put everything into black frames": no dark boxes, dark bars or dark framed panels around content by
