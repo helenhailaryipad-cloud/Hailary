@@ -4282,3 +4282,11 @@ Elite Sale piece at 1.2-2.5% / 0.4-1.2% / 0.1-0.7% of power, the rite grand wing
 Result (piece / full set / grand wings / ultra, % of power, day 7 / 30 / 90): 5-6 / 51 / 22 / 45, 3-4 / 35 / 15 / 28, 2.2-2.9 / 24 / 10.5 / 18.
 Probe: `node scripts/sim-economy.mjs --premium=<file with the SAVE line of --save>` (`simPremium` in sim-bot.js; `--stats`, `--pct`, `--wdiff`).
 Soulforge relics (UR / MR) are still ~1% (left as they are).
+
+## Level curve 4: slower after Lv. 300 (2026-12-13, economy)
+Sim: the full-day bot earned ~25k XP a day at Lv. 300 and ~50k at Lv. 1000 (EXP Forest 300 + 2L, guardians by tier, ~70 Dew of Wisdom a day
+from material dungeons), so curve 3 gave Lv. 900 on day 69 and Lv. 1180 on day 120 (the curve's own note aimed at ~5 months / 1.8 years).
+`progression-data.js` curve 4: up to Lv. 300 unchanged (the early push, Skyward Sprint), above it `need(L)` x (1 + `LATE_K` 2 x (L - 300) / 600)
+(Lv. 900 x3, Lv. 1500 x5; xpCap ~35.7M). Saves keep level and progress (`migrate` reads `xpc` 3 through `need3`; new saves `xpc` 4). Rewards
+unchanged. Sim now: full bot Lv. 307 / 536 / 777 / 923 / 982 on day 7 / 30 / 90 / 150 / 180 (Lv. 900 ~day 140); half-day bot Lv. 457 / 690 / 762
+on day 30 / 90 / 120. The shown EXP scale (`bigNeed`) is unchanged. Placeholders.
