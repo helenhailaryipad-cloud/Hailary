@@ -216,8 +216,8 @@ function transferGear(uid,stored){
 }
 
 // EXP Potion timer: "3x EXP · 1h 20m" (x3 first, then x2)
-function xpPotLabel(){const v=WonderProgress.potState(S),t=ms=>{const m=Math.ceil(ms/6e4);return m>=60?Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m':m+'m'};const r=[[3,v.a],[2,v.b],[1.5,v.c]].filter(x=>x[1]>0);return r.length?r[0][0]+'x EXP · '+t(r[0][1])+(r.length>1?' (then '+r.slice(1).map(x=>x[0]+'x · '+t(x[1])).join(', ')+')':''):''}
-function xpPotHome(){const v=WonderProgress.potState(S);if(!(v.a>0||v.b>0||v.c>0))return '';const m=v.a>0?3:v.b>0?2:1.5,ms=m===3?v.a:m===2?v.b:v.c,mn=Math.ceil(ms/6e4);return `<span class="city-xppot" title="${esc(xpPotLabel())}"><img src="${artPath('forge-expPot'+(m===1.5?'15':m))}" alt=""><b>${m}x</b><em>${mn>=60?Math.floor(mn/60)+'h'+String(mn%60).padStart(2,'0'):mn+'m'}</em></span>`}
+function xpPotLabel(){const v=WonderProgress.potState(S),m=Math.ceil(v.ms/6e4);return v.ms>0?v.m+'x EXP Forest · '+(m>=60?Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m':m+'m'):''}
+function xpPotHome(){const v=WonderProgress.potState(S);if(!(v.ms>0))return '';const m=v.m,mn=Math.ceil(v.ms/6e4);return `<span class="city-xppot" title="${esc(xpPotLabel())}"><img src="${artPath('forge-expPot'+(m===1.5?'15':m))}" alt=""><b>${m}x</b><em>${mn>=60?Math.floor(mn/60)+'h'+String(mn%60).padStart(2,'0'):mn+'m'}</em></span>`}
 function reinaCharacter(records=false){
  const st=stats(),progress=WonderProgress,cap=level()===progress.maxLevel;
  const xpp=progress.into(S.xp),xp=xpp.cur,xpNeed=xpp.need;

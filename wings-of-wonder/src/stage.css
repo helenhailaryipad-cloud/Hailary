@@ -19879,3 +19879,5 @@ html body #stage .city-hud button.city-status.pf2 .city-xppot b{font:900 min(2.6
 html body #stage .city-hud button.city-status.pf2 .city-xppot em{font:800 min(2.4cqw,13px)/1 Arial,sans-serif;font-style:normal;color:#4a3410;text-shadow:none;background:none!important}
 
 html body #stage #main .gs-pearl,html body #modal .gs-pearl{width:1.3em;height:1.3em;vertical-align:middle;object-fit:contain}
+html body #stage #main .exp-pot{display:inline-flex;align-items:center;gap:4px;margin:4px 0;padding:2px 9px 2px 3px;border-radius:999px;background:#fffaf0;border:1px solid #e3c577;font:800 13px Arial,sans-serif;color:#7a3f88;text-shadow:none}
+html body #stage #main .exp-pot img{width:24px;height:24px;object-fit:contain}

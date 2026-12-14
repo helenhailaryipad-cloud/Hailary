@@ -4449,3 +4449,7 @@ game, user: "otherwise nobody buys the potions"). Bag Use = a toast, no window. 
 Placeholders.
 1.5x EXP Potion (same day, user: "there is also 1.5"): `expPot15` (icon `forge-expPot15`), 3,000 Moon Pearls in the same store row (`Store.potions`
 third field 'pearls'), runs after x3 and x2 (`xpPot.c`).
+Potions only in the EXP Forest (same day, user photos of the reference's 1.5x / 2x potion cards: "EXP Potions are effective only in the EXP
+Forest; potions of different multipliers keep only the last-used one, the same multiplier stacks the duration"): REPLACES the queue above.
+`S.xpPot {m, ms, at}` (old {a,b,c} reads as its strongest running potion); `potMul` multiplies only the EXP Forest reward (`endExpDungeon`, the
+lobby preview), `award` no longer reads it; another strength replaces the running potion. The EXP Forest lobby shows "2x EXP Forest · 2h 00m".
