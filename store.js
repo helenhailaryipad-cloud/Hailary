@@ -30,7 +30,8 @@ const Store = {
     ['mythPlume', 1, 60], ['wingPlume', 3, 20], ['wingQuill', 1, 50], ['relicDust', 5, 20], ['compStone', 2, 25], ['compDust', 5, 20],
     ['compGearStone', 3, 30], ['compFire', 1, 40], ['matElf', 5, 15], ['matMount', 5, 15], ['matCloak', 5, 15], ['matBack', 5, 15],
     ['matFootprint', 5, 15], ['matTail', 5, 15], ['sfEssence', 10, 20], ['hwEssence', 10, 20], ['agEssence', 10, 20], ['paEssence', 10, 20],
-    ['rxEssence', 10, 20], ['sdStone', 2, 40]],
+    ['rxEssence', 10, 20], ['sdStone', 2, 40],
+    ['mkStone1', 5, 20], ['mkStone2', 2, 30], ['frmDawn', 5, 20], ['frmMoon', 2, 30], ['vnDew', 5, 20], ['vnBloom', 2, 30]],
   // EXP Potions (2026-12-14, the reference's Spinel Shop): unlimited, [bag item, prisms]
   // all three for prisms (user 2026-12-14: "1.5, 2, 3 together, for prisms")
   potions: [['expPot15', 88], ['expPot2', 288], ['expPot3', 888]],
