@@ -4375,3 +4375,9 @@ Seven tabs Battle / Gear / Pets / Companions / Star Rites / Daily / Guild, each 
 system's own opener string `go`). A card with `u` (a Level road id) that is not open yet keeps its colour with a "🔒 Lv.N" chip and a grey Locked
 button; "Level road" opens `unlockRoad()`. Back in a room opened from the Guide returns to it once (`guideRet`, `guideMark`, capture click on
 `[data-back]`; `guideLeave` from `openScreen`). No save fields. A new system: add a card to its section. Test: test.mjs "Guide".
+
+## Material page: first clearance free (2026-12-14)
+User photos of the reference's Material page ("The first stage clearance does not cost attempts"). `MatDun.raid`: the first win on a
+difficulty (no stars yet) spends no attempt and works even with 0 attempts left; the button's caption reads "First clear: free". The Auto
+Sweep caption is dark blue (it was white on the light page). Our page already had the rest of the reference layout. Not changed: unlock
+levels (reference Shield 420, Dragon 390, Cloak 410; ours Aegis 800, Spirit Dragon 1000, Cloak 30 by the Level road).

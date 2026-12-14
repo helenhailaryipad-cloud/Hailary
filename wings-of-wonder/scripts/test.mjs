@@ -770,6 +770,7 @@ vm.runInContext(`{
  if(M.raid(S,'mount',0,1e9,10,t))throw Error('Mount Dungeon locked below Lv. 20');
  if(M.raid(S,'mount',0,100,30,t).win)throw Error('Too weak loses');if(M.left(S,'mount',t)!==2)throw Error('A lost raid keeps the attempt');
  const a=M.raid(S,'mount',0,1e9,30,t);if(!a.win||a.stars!==3||r.bagCount(S,'matMount')!==6)throw Error('First clear pays 6 Steed Charms');
+ if(M.left(S,'mount',t)!==2)throw Error('The first clearance costs no attempt');M.raid(S,'mount',0,0,30,t);
  const b=M.raid(S,'mount',0,0,30,t);if(!b.sweep||b.n!==12)throw Error('3 stars = 2x sweep');
  if(M.left(S,'mount',t)!==0||M.raid(S,'mount',0,1e9,30,t))throw Error('2 attempts a day');
  if(M.left(S,'mount',t+864e5)!==2)throw Error('Attempts reset at 00:00 UTC');
