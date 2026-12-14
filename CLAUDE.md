@@ -4511,3 +4511,12 @@ pick is now Gold or an XP item only (`chest1.pick` ['exp1','gold1']). Tonics sta
 Blessings rows, General Store (1,200 gold, 2 a day; weekly free gift), Star Rites Ordinary tier, SVIP Shop ps8, Treasure Hunt satchel,
 the Lv. 20 Level Gift and the first starter pack (about one a day for a full-day player). Sim 30 days (full bot): stam income 8.1 -> ~0 a
 day for the bot, Lv. 535 / 2.3M (was 556 / 2.5M with tonics). Placeholders.
+
+## Economy: growth after day 90 (2026-12-14)
+Sim 180 days (level d90 / d180, power d90 / d180, growth % a day on days 90-120 / 150-180): light 733 / 972, 4.1M / 12.2M, 1.44 / 1.08; full
+798 / 1012, 7.5M / 25.2M, 1.68 / 1.16; pay (EUR 457) 826 / 1017, 11.5M / 35.1M, 1.47 / 1.15; whale (EUR 5,363) 833 / 1019, 14.6M / 55.2M,
+1.94 / 1.38. Late growth is ~1.1-1.4% a day and falling (target 0.7% is for a 7-billion player); it comes from level-gated rooms opening
+(Starmask Lv. 800, Ascent rooms from Lv. 1100 still ahead). The paid lead shrinks with time (pay / full 1.5x on day 90, 1.4x on day 180;
+whale 1.9x / 2.2x) because the server level evens out levels. General Store Materials now also sell Starmask stones (mkStone1 / 2), Starform
+draughts (frmDawn / Moon) and Bloom nectars (vnDew / vnBloom), appended to `Store.mats`; the sim's payers buy the list from the end (late
+items first). Effect on power is small (+0-12%). Not changed: room numbers. Placeholders.
