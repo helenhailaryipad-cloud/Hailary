@@ -1531,7 +1531,7 @@ function cityPet(){
  }else if(petPage==='Summon'){
   // Pet Summon lives in the room now: Moon Pearls in, shards of a random familiar out (50 unlock it).
   const odds=[['Common','c',45],['Rare','r',35],['Epic','e',16],['Super Rare','s',4]],have=WonderGear.familiars.filter(q=>S.owned.includes(q.id)).length;
-  const call=(n)=>'<button class="den-gold" onclick="summonPets('+n+')" '+((S.pearls||0)<n*10?'disabled':'')+'>'+denPlain+'Summon ×'+n+'<small>'+fmt(n*10)+' pearls</small></button>';
+  const call=(n)=>'<button class="den-gold" onclick="summonPets('+n+')" '+((S.pearls||0)<n*WonderGear.summonWells.basic.unit?'disabled':'')+'>'+denPlain+'Summon ×'+n+'<small>'+fmt(n*WonderGear.summonWells.basic.unit)+' pearls</small></button>';
   body='<div class="den-forge den-summon"><div class="den-ring"><span class="den-card den-s den-mystery"><em>Pet</em><i>?</i></span></div><p class="den-banner">Summon a random pet with Moon Pearls</p>'
    +'<div class="den-odds">'+odds.map(([name,key,n])=>'<span class="den-'+key+'"><b>'+n+'%</b><small>'+name+'</small></span>').join('')+'</div>'
    +'<div class="den-cost">'+uiIcon('pearl')+'<b class="'+((S.pearls||0)<10?'low':'')+'">'+fmt(S.pearls||0)+'</b> Moon Pearls · collected <b>'+have+'</b> / '+WonderGear.familiars.length+'</div>'
