@@ -4503,3 +4503,11 @@ sources) on more guardians. Free players then maxed pet stars by day 90 (avg 5.3
 200 / 250 / 300 (was 20 ... 120), each star +`PET_STAR_PCT` 10% pet ATK, pets lend `PET_LEND` 3 (was 4); the first starter pack gives
 500 shards (stars 1-4). Sim day 90: light Lv. 732 / 4.1M, full 820 / 8.4M, pay (EUR 228) 838 / 15.9M, whale (EUR 2,682) 840 / 22.9M;
 pets 26-35% of power (more for payers), companions 22-34, gear 28-34. Pearls still pile (full ~600k on day 90). Placeholders.
+
+## Economy: Vigor Tonics (2026-12-14)
+User: "дальше по экономике, тоники". Tonics (+20 boss energy back, at most what was spent today) came ~8 a day, almost all from the Oak
+Chest's random pick (a third of Oak Chests, one per guardian win): about +50% guardians a day for a player who drinks them. The Oak Chest
+pick is now Gold or an XP item only (`chest1.pick` ['exp1','gold1']). Tonics stay a small top-up from the deliberate sources: Daily
+Blessings rows, General Store (1,200 gold, 2 a day; weekly free gift), Star Rites Ordinary tier, SVIP Shop ps8, Treasure Hunt satchel,
+the Lv. 20 Level Gift and the first starter pack (about one a day for a full-day player). Sim 30 days (full bot): stam income 8.1 -> ~0 a
+day for the bot, Lv. 535 / 2.3M (was 556 / 2.5M with tonics). Placeholders.

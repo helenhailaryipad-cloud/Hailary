@@ -734,7 +734,7 @@ const bagItems=[
  {id:'exp2',name:'Star of Wisdom',kind:'Experience',rarity:'p',text:'A fallen star of knowledge. Gives a lot of EXP (more at higher levels).',give:{xp:1500}},
  {id:'gold1',name:'Coin Pouch',kind:'Treasure',rarity:'b',text:'A small pouch of coins. Gives 500 gold.',give:{gold:500}},
  {id:'gold2',name:'Coin Coffer',kind:'Treasure',rarity:'o',text:'A coffer filled to the brim. Gives 5,000 gold.',give:{gold:5000}},
- {id:'chest1',name:'Oak Chest',kind:'Chest',rarity:'b',text:'Gold, enhancement crystals and one small surprise.',give:{gold:300,stone:3},pick:['exp1','gold1','stam']},
+ {id:'chest1',name:'Oak Chest',kind:'Chest',rarity:'b',text:'Gold, enhancement crystals and one small surprise.',give:{gold:300,stone:3},pick:['exp1','gold1']},
  {id:'chest2',name:'Moon Chest',kind:'Chest',rarity:'p',text:'Gold, crystals, star shards, one Purple piece of equipment and a surprise.',give:{gold:800,stone:6,shard:2,gear:0,rank:1},pick:['exp1','wish','sealbag']},
  {id:'chest3',name:'Winged Chest',kind:'Chest',rarity:'r',text:'A rich haul: gold, gems, forge essence, an Orange piece of the next tier, a Star of Wisdom and a rare surprise.',give:{gold:2000,gem:3,essence:5,gear:1,rank:2,item:{exp2:1}},pick:['petegg','wish','gembox']},
  {id:'gearbox',name:"Armourer's Crate",kind:'Chest',rarity:'o',text:'One Orange piece of equipment of the tier Reina can wear: crafting stock for 2-Star Red and finer.',give:{gear:0,rank:2}},
