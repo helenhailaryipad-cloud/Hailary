@@ -31,6 +31,9 @@ const Store = {
     ['compGearStone', 3, 30], ['compFire', 1, 40], ['matElf', 5, 15], ['matMount', 5, 15], ['matCloak', 5, 15], ['matBack', 5, 15],
     ['matFootprint', 5, 15], ['matTail', 5, 15], ['sfEssence', 10, 20], ['hwEssence', 10, 20], ['agEssence', 10, 20], ['paEssence', 10, 20],
     ['rxEssence', 10, 20], ['sdStone', 2, 40]],
+  // EXP Potions (2026-12-14, the reference's Spinel Shop): unlimited, [bag item, prisms]
+  potions: [['expPot2', 288], ['expPot3', 888]],
+  potBuy(s, i, n = 1) { const w = this.potions[i]; if (!w) return { ok: false, why: 'Not on sale.' }; n = Math.max(1, Math.min(99, n | 0)); const p = w[1] * n; if ((s.scales || 0) < p) return { ok: false, why: 'Not enough prisms.' }; s.scales -= p; globalThis.WonderGear?.bagAdd?.(s, w[0], n); return { ok: true, id: w[0], n, price: p }; },
   matMax: 5, matSteps: [1, 1, 1.5, 2, 3],
   // the free gift of the day, in turn by UTC day number
   gifts: [{ gold: 300, items: { exp1: 2 } }, { gold: 300, items: { stonebag: 1 } }, { gold: 200, items: { petTreat: 5 } },
@@ -192,6 +195,21 @@ function storeMatTile(w) {
     <span class="gs-wico">${bagIcon(w.id)}${w.n > 1 ? `<b>×${w.n}</b>` : ''}</span><strong>${esc(i.name)}</strong><small>Left ${w.left}/${Store.matMax}</small>
     ${w.left ? `<span class="gs-price${can ? '' : ' low'}">${uiIcon('crystals')}<b>${fmt(w.price)}</b></span>` : '<i class="gs-sold">Sold out</i>'}</button>`;
 }
+function storePotTile(i) {
+  const [id, price] = Store.potions[i], it = WonderGear.bagItemById[id], can = (S.scales || 0) >= price;
+  return `<button class="gs-ware" style="--rarity:${bagHue(it.rarity)}" onclick="storePot(${i})" aria-label="${esc(it.name)}">${denPlain}
+    <span class="gs-wico">${bagIcon(id)}</span><strong>${esc(it.name)}</strong><small>Unlimited · 1 hour</small>
+    <span class="gs-price${can ? '' : ' low'}">${uiIcon('crystals')}<b>${fmt(price)}</b></span></button>`;
+}
+function storePot(i) {
+  const [id, price] = Store.potions[i], it = WonderGear.bagItemById[id], why = (S.scales || 0) < price ? 'Not enough prisms.' : '';
+  popup(`<div class="den-item gs-card"><div class="den-item-head bag-head" style="--rarity:${bagHue(it.rarity)}">${bagIcon(id)}<div><b>${esc(it.name)}</b><small>Type: <u>${esc(it.kind)}</u></small><small>You have: ${fmt(WonderGear.bagCount(S, id))}</small></div></div>
+    <h3>◆ Item Description</h3><p>${it.text}</p><p class="gs-cline">Unlimited purchase. Use it from the Bag.</p>
+    ${why ? `<p class="den-why">${why}</p>` : ''}
+    <div class="den-actions"><button class="den-gold" ${why ? 'disabled' : ''} onclick="storePotBuy(${i})">${denPlain}Buy · ${uiIcon('crystals')}${fmt(price)}</button></div></div>`);
+  $('#modal')?.classList?.add('bw-pop', 'gs-pop');
+}
+function storePotBuy(i) { const r = Store.potBuy(S, i); if (!r.ok) { toast(r.why); return; } save(); $('#modal')?.close?.(); if (screen === 'shop') showStore(); }
 function storeMat(i) {
   const w = Store.matWare(S, i); if (!w) return;
   const it = WonderGear.bagItemById[w.id], why = Store.matWhy(S, i);
@@ -217,7 +235,8 @@ function showStore() {
       <h3 class="gs-head">Prism corner</h3><div class="gs-grid two">${wares.filter(w => w.cur === 'prisms').map(storeWareTile).join('')}</div>`;
   } else if (storeTab === 'mats') {
     body = `<p class="gs-note">Every material, every day, for prisms. ${Store.matMax} of each a day; the 3rd buy and later cost more. New day at 00:00 UTC.</p>
-      <div class="gs-grid">${Store.matList().map(m => storeMatTile(Store.matWare(S, m.i))).join('')}</div>`;
+      <h3 class="gs-head">EXP Potions · no limit</h3><div class="gs-grid two">${Store.potions.map((w, i) => storePotTile(i)).join('')}</div>
+      <h3 class="gs-head">Materials</h3><div class="gs-grid">${Store.matList().map(m => storeMatTile(Store.matWare(S, m.i))).join('')}</div>`;
   } else {
     body = `<p class="gs-note">Every shop in the Sky Garden. Tap one to go there; Back brings you here.</p><div class="gs-shops">${storeShops().map(x => {
       const dot = storeTry(x.dot), note = x.note ? storeTry(x.note, '') : '';

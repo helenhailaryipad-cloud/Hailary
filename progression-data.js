@@ -50,7 +50,15 @@ const SRV_GRACE=1,SRV_PEN=.1,SRV_MIN=.2,SRV_BON=.05,SRV_MAX=3,DAY_MS=864e5;
 const srvLevelAt=d=>{if(d<=0)return 1;for(let i=1;i<SRV_PACE.length;i++){const [d1,l1]=SRV_PACE[i],[d0,l0]=SRV_PACE[i-1];if(d<=d1)return l0+(l1-l0)*(d-d0)/(d1-d0)}return maxLevel};
 const srvDayOf=L=>{if(L<=1)return 0;for(let i=1;i<SRV_PACE.length;i++){const [d1,l1]=SRV_PACE[i],[d0,l0]=SRV_PACE[i-1];if(L<=l1)return d0+(d1-d0)*(L-l0)/(l1-l0)}return SRV_PACE[SRV_PACE.length-1][0]};
 function server(s,now=Date.now()){if(!Number.isFinite(s.srv)||s.srv<=0)s.srv=Math.round(now-srvDayOf(level(s.xp))*DAY_MS);const d=Math.max(0,(now-s.srv)/DAY_MS),L=level(s.xp),ahead=srvDayOf(L)-d;let mul=1;if(L<maxLevel&&ahead>SRV_GRACE)mul=Math.max(SRV_MIN,1-SRV_PEN*(ahead-SRV_GRACE));else if(ahead<-SRV_GRACE)mul=Math.min(SRV_MAX,1+SRV_BON*(-ahead-SRV_GRACE));return {level:Math.min(maxLevel,Math.round(srvLevelAt(d))),day:d,ahead,mul:Math.round(mul*100)/100}}
+// EXP Potions (2026-12-14, user photo of the reference's Spinel Shop: 2x EXP Potion 288, 3x EXP Potion 888, unlimited, 1 hour each):
+// `S.xpPot {a: ms of x3 left, b: ms of x2 left, at}`: x3 runs first, the x2 clock waits while x3 runs; using one adds an hour.
+// The server level still applies on top. Placeholders.
+const POT_MS=36e5,POT_MAX=200*POT_MS;
+function potState(s,now=Date.now()){const p=s.xpPot;if(!p)return {a:0,b:0};let e=Math.max(0,now-(p.at||now));const a=Math.max(0,p.a-e);e=Math.max(0,e-p.a);const b=Math.max(0,p.b-e);return {a,b}}
+function potMul(s,now=Date.now()){const v=potState(s,now);return v.a>0?3:v.b>0?2:1}
+function potUse(s,m,now=Date.now()){const v=potState(s,now);if((m===3?v.a:v.b)+POT_MS>POT_MAX)return false;if(m===3)v.a+=POT_MS;else v.b+=POT_MS;s.xpPot={a:v.a,b:v.b,at:now};return true}
+const validPot=v=>v===undefined||!!v&&typeof v==='object'&&['a','b','at'].every(k=>Number.isFinite(v[k])&&v[k]>=0&&v[k]<=(k==='at'?1e15:POT_MAX));
 const validSrv=v=>v===undefined||Number.isFinite(v)&&v>0&&v<1e15;
-function award(s,base,bonus=0){const amount=Math.max(0,Math.min(Math.max(0,xpCap-s.xp),Math.floor(base*(1+bonus/100)*server(s).mul)));s.xp+=amount;return amount;}
-return {bigNeed,showXp,fmtBig,bar,maxLevel,xpPerLevel,xpPerLevelAt,xpCap,xpAt,need,into,level,migrate,curve,day,validDaily,daily,entries,consume,award,server,srvLevelAt,srvDayOf,validSrv,SRV_PACE};
+function award(s,base,bonus=0){const amount=Math.max(0,Math.min(Math.max(0,xpCap-s.xp),Math.floor(base*(1+bonus/100)*potMul(s)*server(s).mul)));s.xp+=amount;return amount;}
+return {bigNeed,showXp,fmtBig,bar,maxLevel,xpPerLevel,xpPerLevelAt,xpCap,xpAt,need,into,level,migrate,curve,day,validDaily,daily,entries,consume,award,server,srvLevelAt,srvDayOf,validSrv,SRV_PACE,potState,potMul,potUse,validPot};
 })();

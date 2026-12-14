@@ -215,6 +215,9 @@ function transferGear(uid,stored){
  S.equipment=eq;save();refreshEquipmentSurface();
 }
 
+// EXP Potion timer: "3x EXP · 1h 20m" (x3 first, then x2)
+function xpPotLabel(){const v=WonderProgress.potState(S),t=ms=>{const m=Math.ceil(ms/6e4);return m>=60?Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m':m+'m'};return v.a>0?'3x EXP · '+t(v.a)+(v.b>0?' (then 2x · '+t(v.b)+')':''):v.b>0?'2x EXP · '+t(v.b):''}
+function xpPotHome(){const v=WonderProgress.potState(S);if(!(v.a>0||v.b>0))return '';const m=v.a>0?3:2,ms=m===3?v.a:v.b,mn=Math.ceil(ms/6e4);return `<span class="city-xppot" title="${esc(xpPotLabel())}"><img src="${artPath('forge-expPot'+m)}" alt=""><b>${m}x</b><em>${mn>=60?Math.floor(mn/60)+'h'+String(mn%60).padStart(2,'0'):mn+'m'}</em></span>`}
 // Server level chip under the EXP bar (2026-12-14): server level and her EXP rate; a tap explains it.
 function serverChip(){const v=WonderProgress.server(S),c=v.mul<1?'down':v.mul>1?'up':'';return `<button class="srv-chip ${c}" onclick="serverInfo()">${denPlain}<span>Server Lv. ${fmt(v.level)}</span><b>EXP ×${v.mul}</b></button>`}
 function serverInfo(){const v=WonderProgress.server(S),L=level();rulesPop(`<h2>Server level</h2><p>The server is ${Math.floor(v.day)} days old and stands at <b>Lv. ${fmt(v.level)}</b>. You are Lv. ${fmt(L)}: your EXP is <b>×${v.mul}</b>.</p><p>Heroes far above the server level earn less EXP (down to ×0.2); heroes behind it earn more (up to ×3) and catch up. Close to the server level nothing changes. The server level rises every day.</p><p>This works on top of every EXP bonus.</p>`)}
@@ -331,6 +334,7 @@ function bagSortOpen(redraw=cityBag){
 function bagUse(id,count){
  const r=WonderGear,result=r.useBagItem(S,id,count);
  if(!result.ok){toast(result.error);return}
+ if(r.bagItemById[id]?.give?.expPot){save();$('#modal').close();refreshEquipmentSurface();if(screen==='home')render();toast(xpPotLabel());return}
  save();$('#modal').close();refreshEquipmentSurface();
  const left=r.bagCount(S,id);
  popup('<h2>You received</h2><div class="bag-gains">'+result.gains.map(bagGain).join('')+'</div>'+(left?'<div class="den-actions"><button class="den-gold" onclick="bagUse(\''+id+'\',1)">'+denPlain+'Use another · '+left+' left</button></div>':''));$('#modal').classList.add('bw-pop','bag-recv');
