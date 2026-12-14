@@ -627,7 +627,7 @@ returns there). Rules in `WonderAdventure` (`adventure-data.js`):
   A spin never lands on a field claimed today (`spin`, `wheelToday`), so the whole wheel = 264 prisms a day.
 - Spins come from daily boss-kill milestones `WHEEL_STEPS` 1,2,3,4,6,7,9,12,15,20,25,30 (1-9 as on the reference wheel, user photo 2026-12-12; prism fields stay 3 x 88, user agreed) (Obtain per row, `stepClaim`).
   Boss kills today (`bossKills`, `addBossKill`) = dungeon guardians only (`victory`, which no longer gives a spin by
-  itself; Cloud War defenders do not count). Bosses, milestones and the wheel reset at 00:00 UTC; unused spins stay.
+  itself; Cloud War defenders do not count). Bosses, milestones and the wheel reset at 00:00 UTC; unused spins burn too (user 2026-12-14: "the roulette works one day only"; `wheelToday` zeroes `pending`).
 - Optional save fields in `S.adventure`: `wheelDay`, `wheelOpen`, `wheelGot`, `bossDay {day,n}`, `wheelSkip`
   (Skip = no spin animation); `wheelBonus` from one earlier build still validates.
 - Room: title, wheel (`wheel-emerald` frame masked round, "Claimed" ribbons, tap a field = item card `bossField`),
