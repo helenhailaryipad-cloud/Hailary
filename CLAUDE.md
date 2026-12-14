@@ -4424,3 +4424,16 @@ Checked in our economy (same day, user: "adapt to our conditions, decide yoursel
 allows (`sim-bot.js`; `--noexpbuy` to compare). Payer (~EUR 230, SVIP 6, 2 buys): Lv. 825 -> 855, power about the same (8.0M / 7.3M, noise).
 Whale (~EUR 2,700, SVIP 10, 3 buys): Lv. 876 -> 967, power 9.2M -> 16.9M (later Level road rooms open sooner); without the buys the whale was
 barely ahead of the EUR 230 payer (9.2M vs 8.0M). Kept as it is: the ladder makes big spending count without touching small payers.
+
+## Server level (2026-12-14)
+User: in the reference she was one of the top players and even with x2 / x3 EXP boosts she earned very little, while the players behind
+her earned much more and caught up: the server has a level cap that moves with its age. `WonderProgress.server(s, now)` in
+progression-data.js: every save is its own server, `S.srv` = when it opened (optional ms, `validSrv`); a save seen for the first time is
+placed so the server stands at its own level (old saves feel nothing at first; a new hero opens a new server; the Journal level tool
+re-anchors it). Server level by days open `SRV_PACE` (Lv. 100 day 1, 285 day 7, 550 day 30, 820 day 90, 1010 day 180, 1500 day 730).
+Her level is read as "server days": more than `SRV_GRACE` 1 day ahead = EXP x (1 - .1 per further day), at least x.2; more than 1 day
+behind = EXP x (1 + .05 per further day), at most x3. `award` applies it to every EXP gain (on top of all EXP bonuses); the EXP Forest
+preview too. Character page: chip "Server Lv. N · EXP ×m" under the EXP bar (red below 1, green above), tap = short rules (`serverChip`,
+`serverInfo`, CSS "Server level chip"). Sim, level day 90 / 180: light 731 / 972, half 770 / 996, full 798 / 1012, pay 826 / 1017, whale
+833 / 1019 (before, day 90: half 690, full 767-777, pay 855, whale 967); power still follows spending (day 180: light 9.8M, full 31M,
+whale 39M). Placeholders.

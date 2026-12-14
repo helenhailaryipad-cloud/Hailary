@@ -39,6 +39,18 @@ function validDaily(a){return a===undefined||!!a&&typeof a.day==='string'&&/^\d{
 function daily(s,now){const today=day(now);return s.expDungeon?.day===today?{...s.expDungeon}:{day:today,used:0,completed:s.expDungeon?.completed||0};}
 function consume(s,now){if(level(s.xp)>=maxLevel)return false;const a=daily(s,now);if(a.used>=2+(a.bought||0))return false;a.used++;s.expDungeon=a;return true;}
 function entries(s,now){const a=daily(s,now);return {free:2,bought:a.bought||0,left:Math.max(0,2+(a.bought||0)-a.used)}}
-function award(s,base,bonus=0){const amount=Math.max(0,Math.min(Math.max(0,xpCap-s.xp),Math.floor(base*(1+bonus/100))));s.xp+=amount;return amount;}
-return {bigNeed,showXp,fmtBig,bar,maxLevel,xpPerLevel,xpPerLevelAt,xpCap,xpAt,need,into,level,migrate,curve,day,validDaily,daily,entries,consume,award};
+// Server level (2026-12-14, user: in the reference the top players got very little EXP even with x2 / x3 boosts, the players behind
+// them got much more and caught up: the server has a level cap that moves with the server's age). Every save is its own server:
+// `S.srv` = when it opened (ms). A save seen for the first time is placed so the server stands at its own level (no shock for old
+// saves; a new hero opens a new server). Server level by days open `SRV_PACE` (a bit ahead of a full-day free player). Her level is
+// read as "server days" too: more than `SRV_GRACE` 1 day ahead = EXP x (1 - `SRV_PEN` .1 per further day), at least `SRV_MIN` .2;
+// more than 1 day behind = EXP x (1 + `SRV_BON` .05 per further day), at most x`SRV_MAX` 3. Applies to every EXP award. Placeholders.
+const SRV_PACE=[[0,1],[1,100],[3,190],[7,285],[10,345],[20,460],[30,550],[60,710],[90,820],[120,900],[150,960],[180,1010],[270,1120],[365,1220],[540,1370],[730,1500]];
+const SRV_GRACE=1,SRV_PEN=.1,SRV_MIN=.2,SRV_BON=.05,SRV_MAX=3,DAY_MS=864e5;
+const srvLevelAt=d=>{if(d<=0)return 1;for(let i=1;i<SRV_PACE.length;i++){const [d1,l1]=SRV_PACE[i],[d0,l0]=SRV_PACE[i-1];if(d<=d1)return l0+(l1-l0)*(d-d0)/(d1-d0)}return maxLevel};
+const srvDayOf=L=>{if(L<=1)return 0;for(let i=1;i<SRV_PACE.length;i++){const [d1,l1]=SRV_PACE[i],[d0,l0]=SRV_PACE[i-1];if(L<=l1)return d0+(d1-d0)*(L-l0)/(l1-l0)}return SRV_PACE[SRV_PACE.length-1][0]};
+function server(s,now=Date.now()){if(!Number.isFinite(s.srv)||s.srv<=0)s.srv=Math.round(now-srvDayOf(level(s.xp))*DAY_MS);const d=Math.max(0,(now-s.srv)/DAY_MS),L=level(s.xp),ahead=srvDayOf(L)-d;let mul=1;if(L<maxLevel&&ahead>SRV_GRACE)mul=Math.max(SRV_MIN,1-SRV_PEN*(ahead-SRV_GRACE));else if(ahead<-SRV_GRACE)mul=Math.min(SRV_MAX,1+SRV_BON*(-ahead-SRV_GRACE));return {level:Math.min(maxLevel,Math.round(srvLevelAt(d))),day:d,ahead,mul:Math.round(mul*100)/100}}
+const validSrv=v=>v===undefined||Number.isFinite(v)&&v>0&&v<1e15;
+function award(s,base,bonus=0){const amount=Math.max(0,Math.min(Math.max(0,xpCap-s.xp),Math.floor(base*(1+bonus/100)*server(s).mul)));s.xp+=amount;return amount;}
+return {bigNeed,showXp,fmtBig,bar,maxLevel,xpPerLevel,xpPerLevelAt,xpCap,xpAt,need,into,level,migrate,curve,day,validDaily,daily,entries,consume,award,server,srvLevelAt,srvDayOf,validSrv,SRV_PACE};
 })();
