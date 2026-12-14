@@ -2,7 +2,7 @@
 // VIP and SVIP (user photos of the reference's VIP room, 2026-11-27: "reward those who pay, not only with extras").
 // - VIP 1-10 is free: it rises with Challenge stages cleared (S.exploreCleared, `vipSteps`, 144 = max). Each level is a
 //   title with lasting stats (`vipTitles`, through `Patron.bonus` in stats()) and a one-time gift (`vipGift`).
-// - SVIP 1-15 is for paying players (user 2026-12-14: "we could invent VIP 15"; the reference has 20, the free VIP stays 10): every EUR 1 of real top-up gives `perEur` 100 points (`addEur`, called from
+// - SVIP 1-15 is for paying players (user 2026-12-14: "we could invent VIP 15"; the reference has 20, the free VIP stays 10): every EUR 1 of real top-up gives `perEur` 150 points (own number, user 2026-12-14) (`addEur`, called from
 //   `Topup.grant`; real payment is NOT connected). Each level raises privileges that are wired into the game
 //   (`perks`, read with `perk(s,key)`): EXP bonus, Devour EXP bonus, Daily Blessings x N, Oak Chests per guardian win,
 //   boss energy cap, Resource Realm free entries and purchases, extra Boss Sweeps. A per-level "Exclusive Benefits"
@@ -10,10 +10,10 @@
 //   home plate (can be hidden). Optional save field S.patron {xp, vip[], packs[], day, hide, shop{week,b{}}}.
 // All numbers are placeholders.
 const Patron = {
-  perEur: 100,
-  // SVIP 9 = 908.20 EUR, SVIP 10 = 1,817.60 EUR as in the reference (user photo 2026-12-14: SVIP 9, 92,055 / 181,760); from 9 on every
-  // level costs twice the one before (SVIP 15 = 58,163 EUR).
-  svipSteps: [109, 1099, 2500, 5000, 10000, 20000, 35000, 60000, 90820, 181760, 363520, 727040, 1454080, 2908160, 5816320],
+  perEur: 150,
+  // Own ladder (user 2026-12-14: "think it over yourself"): 150 points a EUR, SVIP 9 = 1,000 EUR, 10 = 1,800, 15 = 20,000 EUR.
+  // Every level shows what it needs (the reference hides levels above the next one).
+  svipSteps: [160, 1600, 3750, 7500, 15000, 30000, 52500, 90000, 150000, 270000, 450000, 750000, 1200000, 1800000, 3000000],
   svipNames: ['Rising Petal', 'Rising Petal', 'Rising Petal', 'Starlit Patron', 'Starlit Patron', 'Starlit Patron', 'Starlit Patron', 'Sunwing Patron', 'Sunwing Patron', 'Sunwing Patron', 'Aurora Sovereign', 'Aurora Sovereign', 'Aurora Sovereign', 'Celestial Sovereign', 'Celestial Sovereign'],
   // value at SVIP 0..15
   perks: {
@@ -144,7 +144,7 @@ function showPatron() {
        <div class="pt-bar"><i style="width:${next ? Math.min(100, Patron.xp(S) / next * 100) : 100}%"></i><span>${fmt(Patron.xp(S))}/${next ? fmt(next) : 'max'}</span><button class="pt-go" onclick="topupTab='prisms';go('topup')">${denPlain}Top-up</button></div>
        ${ptStrip(view, lv, 'SVIP', i => (p.packs || []).includes(i), Patron.svipSteps.length)}
        <div class="pt-card"><button class="pt-arr" ${view > 1 ? '' : 'disabled'} onclick="patronView=${view - 1};showPatron()">${denPlain}‹</button><button class="pt-arr r" ${view < Patron.svipSteps.length ? '' : 'disabled'} onclick="patronView=${view + 1};showPatron()">${denPlain}›</button>
-        <p class="pt-lvl">SVIP ${view}${view === lv ? ' · your level' : view < lv ? ' · reached' : ''}</p><h3>${Patron.svipNames[view - 1]}</h3><ul>${Patron.perkList(view).map(t => `<li class="${t.up ? 'up' : ''}">◆ ${t.text}${t.up ? '<em>NEW</em>' : ''}</li>`).join('')}</ul>
+        <p class="pt-lvl">SVIP ${view}${view === lv ? ' · your level' : view < lv ? ' · reached' : ''}</p><p class="pt-need">${view <= lv ? 'Reached' : 'Needs'} ${fmt(Patron.svipSteps[view - 1])} SVIP points${view > lv ? ` · ${fmt(Math.max(0, Patron.svipSteps[view - 1] - Patron.xp(S)))} to go` : ''}</p><h3>${Patron.svipNames[view - 1]}</h3><ul>${Patron.perkList(view).map(t => `<li class="${t.up ? 'up' : ''}">◆ ${t.text}${t.up ? '<em>NEW</em>' : ''}</li>`).join('')}</ul>
         <p class="pt-sub">SVIP ${view} Exclusive Benefits</p><div class="tp-ctiles pt-tiles">${ptTiles(pk)}</div>
         ${bought ? `<b class="pt-stamp">Bought</b>` : `<s>${prismIcon()} ${fmt(pk.was)}</s><button class="pt-buy" ${lv >= view && (S.scales || 0) >= pk.price ? '' : 'disabled'} onclick="patronPack(${view})">${denPlain}${prismIcon()} ${fmt(pk.price)}</button>${lv < view ? `<p class="pt-why">Reach SVIP ${view}</p>` : ''}`}
         <button class="pt-daily ${Patron.dailyReady(S) ? 'on' : ''}" onclick="patronDaily()">${denPlain}<i>🎁</i><span>Daily Pack</span></button></div>`;

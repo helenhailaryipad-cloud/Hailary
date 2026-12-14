@@ -19866,3 +19866,5 @@ body[data-screen=guide] #main{padding:0!important;height:100dvh;overflow:hidden}
 #stage #main .md-strip button.on.lk,#stage #main .md-strip button.on small{color:#fff}
 /* SVIP 1-15 (2026-12-14): the level strip runs in two rows of eight */
 #stage .pt-strip.n15{grid-template-columns:repeat(8,1fr);row-gap:7px}
+/* SVIP card: points each level needs */
+#stage #main .pt-room .pt-need{margin:2px 0 0;font:700 12px Arial,sans-serif;color:#7a6a50;text-align:center;text-shadow:none}
