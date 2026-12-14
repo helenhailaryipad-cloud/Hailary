@@ -4420,3 +4420,7 @@ Not built: the reference's EXP Forest Ticket and "Merge chance".
 The reference's "Personal Boss Times" (SVIP pages photographed 2026-11-27; user: SVIP 6 +1, 7-13 +2, 14 to the top +3) = our Solo Sanctum
 (personal gear hall). SVIP perk `soloPlus` [0,0,0,0,1,1,1,2,2,2,2,2,2,2,3,3] adds free entries a UTC day to it (`Realms.freeOf`: a `personal`
 realm reads `soloPlus`, the others `realmFree`). SVIP 4-5 +1 from the same photos. Starfall Maze attempts (also on those pages) not built.
+Checked in our economy (same day, user: "adapt to our conditions, decide yourself"): sim 90 days, payers buy every EXP Forest entry their SVIP
+allows (`sim-bot.js`; `--noexpbuy` to compare). Payer (~EUR 230, SVIP 6, 2 buys): Lv. 825 -> 855, power about the same (8.0M / 7.3M, noise).
+Whale (~EUR 2,700, SVIP 10, 3 buys): Lv. 876 -> 967, power 9.2M -> 16.9M (later Level road rooms open sooner); without the buys the whale was
+barely ahead of the EUR 230 payer (9.2M vs 8.0M). Kept as it is: the ladder makes big spending count without touching small payers.
