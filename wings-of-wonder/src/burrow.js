@@ -177,7 +177,7 @@ function burrowPointRewards() {
 function burrowBuy() {
   const v = burrowState();
   if (!Burrow.canBuy(v)) { toast('The extra attempt of today is already bought'); return; }
-  bbPop('Extra Attempt', `<p class="bb-buy">One more rewarded attempt today for <b>${uiIcon('crystals')}${Burrow.extraPrice} prisms</b>.<br><small>You have ${fmt(S.scales || 0)} prisms.</small></p>`,
+  bbPop('Extra Attempt', `<p class="bb-buy">One more rewarded attempt today for <b>${uiIcon('prism')}${Burrow.extraPrice} prisms</b>.<br><small>You have ${fmt(S.scales || 0)} prisms.</small></p>`,
     `<button class="bb-pop-btn" onclick="burrowBuyNow()">${denPlain}Buy for ${Burrow.extraPrice}</button>`);
 }
 function burrowBuyNow() {

@@ -127,7 +127,7 @@ function citySkill() {
   const left = Talents.left(S), br = Talents.branches.find(b => b.id === starBranch);
   const head = `<div class="tl-top"><button class="tl-back" data-back onclick="${br && skillPage === 'Talents' ? 'starGo(null)' : "go('home')"}" aria-label="Back">‹</button>
     <div class="tl-ribbon"><i></i><b>${skillPage === 'Talents' ? 'Talents' : 'Skill'}</b></div>
-    <div class="tl-wallet"><span>${uiIcon('gold')}${fmt(S.gold)}</span><span>${uiIcon('crystals')}${fmt(S.scales || 0)}</span></div></div>`;
+    <div class="tl-wallet"><span>${uiIcon('gold')}${fmt(S.gold)}</span><span>${uiIcon('prism')}${fmt(S.scales || 0)}</span></div></div>`;
   let body = '';
   if (skillPage === 'Skill') body = typeof skillBarPage === 'function' ? skillBarPage() : skillList();
   else {
@@ -174,7 +174,7 @@ function starLearn(key, n) {
 }
 function starResetAsk() {
   const spent = Talents.spent(S);
-  popup(`<div class="tl-pop"><h2>Reset Talent</h2><p>${spent ? `All <b>${spent}</b> talent points come back. Cost: <b>${uiIcon('crystals')}${Talents.resetPrice} prisms</b> (you have ${fmt(S.scales || 0)}).` : 'No talent points are invested yet.'}</p>
+  popup(`<div class="tl-pop"><h2>Reset Talent</h2><p>${spent ? `All <b>${spent}</b> talent points come back. Cost: <b>${uiIcon('prism')}${Talents.resetPrice} prisms</b> (you have ${fmt(S.scales || 0)}).` : 'No talent points are invested yet.'}</p>
     <div class="tl-pop-act"><button class="tl-pbtn violet" onclick="$('#modal').close()">${denPlain}Cancel</button>${spent ? `<button class="tl-pbtn" onclick="starReset()">${denPlain}Reset</button>` : ''}</div></div>`);
 }
 function starReset() { const r = Talents.reset(S); $('#modal').close(); if (!r.ok) { toast(r.why); return; } if (game) game.heroProcs = null; save(); toast(r.back + ' talent points returned'); citySkill(); }

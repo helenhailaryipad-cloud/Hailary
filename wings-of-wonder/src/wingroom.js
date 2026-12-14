@@ -141,7 +141,7 @@ function showWingRoom() {
   if (wingTab === 'morph' && !WingRoom.getMorph(wingSel) && wingRar === 'UR') wingSel = WingRoom.morph.find(m => WingRoom.stars(S, m.id))?.id || WingRoom.morph[0].id;
   if (wingTab === 'morph' && wingRar === 'MR' && !wgMR(wingSel)) { const l = wgMRList(); wingSel = (l.find(x => x.tier) || l[0] || {}).id || ''; }
   const mr = wingTab === 'morph' && wingRar === 'MR' ? wgMR(wingSel) : null;
-  const top = `<div class="wg-top"><button class="wg-back" data-back onclick="wingBack()" aria-label="Back">‹</button><b class="wg-ribbon">Wings</b><span class="wg-wal">${uiIcon('gold')}${fmt(S.gold || 0)}</span><span class="wg-wal">${uiIcon('crystals')}${fmt(S.scales || 0)}</span></div>`;
+  const top = `<div class="wg-top"><button class="wg-back" data-back onclick="wingBack()" aria-label="Back">‹</button><b class="wg-ribbon">Wings</b><span class="wg-wal">${uiIcon('gold')}${fmt(S.gold || 0)}</span><span class="wg-wal">${uiIcon('prism')}${fmt(S.scales || 0)}</span></div>`;
   const shown = wingTab === 'morph' && wingSel ? wingSel : wgWorn(), m = WingRoom.getMorph(shown), st = m ? WingRoom.stars(S, m.id) : 0;
   const title = mr ? `${mr.tier ? mr.tier + '-star ' : ''}${mr.title}` : wingTab === 'morph' && m ? `${st ? st + '-star ' : ''}${m.name} Wings` : `Lv.${lv} ${wgName(shown)}`;
   const starRow = mr ? `<div class="wg-stars">${Array.from({ length: mr.max }, (_, i) => `<i class="${i < mr.tier ? 'on' : ''}">★</i>`).join('')}</div>` : wingTab === 'morph' && m ? `<div class="wg-stars">${Array.from({ length: WingRoom.starMax }, (_, i) => `<i class="${i < st ? 'on' : ''}">★</i>`).join('')}</div>` : '';

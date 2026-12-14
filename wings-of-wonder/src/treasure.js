@@ -237,7 +237,7 @@ if (typeof globalThis !== 'undefined') globalThis.Treasure = Treasure;
 // bottom bar: dice, +, Roll, Lap rewards, Ranking, ?. Dig site / merchant / laps / ranking / rules are light pop-ups.
 const TH_ICONS = ['gold', 'item', 'prism', 'pearl', 'dice', 'dig', 'storm', 'shop', 'start', 'grand', 'sand', 'scroll'];
 let thBusy = false, thTimer = 0, thLast = null, thSpots = [];
-function thPrism() { return typeof prismIcon === 'function' ? prismIcon() : uiIcon('crystals'); }
+function thPrism() { return typeof prismIcon === 'function' ? prismIcon() : uiIcon('prism'); }
 function thPop(html) { popup(html); $('#modal').classList.add('bw-pop', 'th-mpop'); }
 let thVars = false;
 function thIcon(name, cls = '') {

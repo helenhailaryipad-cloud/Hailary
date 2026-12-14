@@ -180,7 +180,7 @@ function fgTile(s, slot, note, act) {
 function fgFrame(page, mode, body) {
   const icons = ['hud-forge', 'hud-gems', 'hud-gear', 'hud-reinforce', 'hud-rank'];
   const old = document.querySelector('.fg-rail')?.scrollLeft || 0;
-  $('#main').innerHTML = `<section class="fg-room"><div class="fg-top"><button data-back aria-label="Back" onclick="go('home')">‹</button><b class="fg-title">Forge</b><span class="fg-chip">${uiIcon('gold')}${fmt(S.gold)}</span><span class="fg-chip">${uiIcon('crystals')}${fmt(S.scales || 0)}</span></div>${body}
+  $('#main').innerHTML = `<section class="fg-room"><div class="fg-top"><button data-back aria-label="Back" onclick="go('home')">‹</button><b class="fg-title">Forge</b><span class="fg-chip">${uiIcon('gold')}${fmt(S.gold)}</span><span class="fg-chip">${uiIcon('prism')}${fmt(S.scales || 0)}</span></div>${body}
    <div class="fg-modes">${smithPages[page].map(m => `<button class="${m === mode ? 'on' : ''}" onclick="smithTab('${page}','${m}')">${denPlain}${m}</button>`).join('')}</div>
    <div class="fg-nav">${Object.keys(smithPages).map((p, i) => `<button class="${p === page ? 'on' : ''}" onclick="smithTab('${p}')">${denPlain}${artImage(icons[i], '')}<span>${p}</span></button>`).join('')}</div></section>`;
   const rail = document.querySelector('.fg-rail'); if (rail) rail.scrollLeft = old;

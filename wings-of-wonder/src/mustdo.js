@@ -283,7 +283,7 @@ function showMustDo() {
   if (mustTab !== 'timed') mustTimedStop();
   const nav = `<div class="mu-nav mu-nav4 mu-nav5">${[['daily', 'Daily', '📜'], ['sweep', 'Auto Sweep', '⚔'], ['retrieve', 'Missed', '↺'], ['bags', 'Lucky Bags', '🎁'], ['timed', 'Time Limited', '⏰']].map(([k, n, i]) => `<button class="${mustTab === k ? 'on' : ''}" onclick="mustTab='${k}';showMustDo()">${denPlain}<i>${i}</i><span>${n}</span>${dots[k] ? '<em class="mu-dot"></em>' : ''}</button>`).join('')}</div>`;
   const back = `<button class="mu-back" data-back aria-label="Back to the city" onclick="go('home')">‹</button>`;
-  const wallet = `<span class="mu-chip">${uiIcon('gold')}${fmt(S.gold || 0)}</span><span class="mu-chip">${typeof pearlIcon === 'function' ? pearlIcon() : ''}${fmt(S.pearls || 0)}</span><span class="mu-chip">${uiIcon('crystals')}${fmt(S.scales || 0)}</span>`;
+  const wallet = `<span class="mu-chip">${uiIcon('gold')}${fmt(S.gold || 0)}</span><span class="mu-chip">${typeof pearlIcon === 'function' ? pearlIcon() : ''}${fmt(S.pearls || 0)}</span><span class="mu-chip">${uiIcon('prism')}${fmt(S.scales || 0)}</span>`;
   if (mustTab === 'sweep') { $('#main').innerHTML = `<section class="mu-room">${mustSweep(back, wallet)}${nav}</section>`; return; }
   if (mustTab === 'retrieve') { $('#main').innerHTML = `<section class="mu-room">${mustRetrieve(back, wallet)}${nav}</section>`; return; }
   if (mustTab === 'bags') { $('#main').innerHTML = `<section class="mu-room">${mustBags(back, wallet)}${nav}</section>`; return; }
@@ -307,7 +307,7 @@ function mustClaim(k) {
   save(); showMustDo();
   resultShow({ win: true, title: 'Activeness ' + t[0], kicker: 'Daily Must-Do', stars: null, body: `<div class="bag-gains">${mustGains(g)}</div>`, buttons: [['OK', 'gold', 'resultClose()']] });
 }
-function mustGains(g) { return (g.gold ? bagGain({ kind: 'gold', n: g.gold }) : '') + (g.prisms ? `<span class="bag-gain" style="--rarity:#a35ee8">${uiIcon('crystals')}<b>+${g.prisms}</b><small>Prisms</small></span>` : '') + (g.pearls ? `<span class="bag-gain" style="--rarity:#5aa8e8">${typeof pearlIcon === 'function' ? pearlIcon() : ''}<b>+${fmt(g.pearls)}</b><small>Moon Pearls</small></span>` : '') + Object.entries(g.items || {}).map(([id, n]) => bagGain({ kind: 'item', id, n })).join('') + (g.dice && typeof thIcon === 'function' ? `<span class="bag-gain" style="--rarity:#2fb6b0">${thIcon('dice', 'bag-ico')}<b>+${g.dice}</b><small>Compass Dice</small></span>` : ''); }
+function mustGains(g) { return (g.gold ? bagGain({ kind: 'gold', n: g.gold }) : '') + (g.prisms ? `<span class="bag-gain" style="--rarity:#a35ee8">${uiIcon('prism')}<b>+${g.prisms}</b><small>Prisms</small></span>` : '') + (g.pearls ? `<span class="bag-gain" style="--rarity:#5aa8e8">${typeof pearlIcon === 'function' ? pearlIcon() : ''}<b>+${fmt(g.pearls)}</b><small>Moon Pearls</small></span>` : '') + Object.entries(g.items || {}).map(([id, n]) => bagGain({ kind: 'item', id, n })).join('') + (g.dice && typeof thIcon === 'function' ? `<span class="bag-gain" style="--rarity:#2fb6b0">${thIcon('dice', 'bag-ico')}<b>+${g.dice}</b><small>Compass Dice</small></span>` : ''); }
 function mustChestPop(k) { const t = MustDo.track[k]; popup(`<div class="md-pop"><h2>Activeness ${t[0]}</h2><p>Reach ${t[0]} Activeness today to open this chest. Resets at 00:00 UTC.</p><div class="bag-gains">${mustGains(t[1])}</div></div>`); }
 // Auto Sweep page.
 function mustSweep(back, wallet) {
@@ -325,7 +325,7 @@ function mustSweep(back, wallet) {
   return `<div class="mu-banner sw"><img src="${artPath('mustdo-banner')}" alt="">${back}<div class="mu-wallet">${wallet}</div><h2>Sweep</h2><div class="mu-super"><span>Super Dungeon Ticket: ${bagIcon('superTicket')}<b>${fmt(tix)}</b></span><button ${tix && sup.length ? '' : 'disabled'} onclick="mustSuperGo()">${denPlain}Use</button></div><p>${tix ? sup.length ? 'Use = free sweep ×' + MatDun.superMul + ' of ' + sup.length + ' dungeons, attempts stay' : 'Clear a difficulty with 3 stars first' : 'One ticket a day from the 300 Activeness chest'}</p></div>
     <div class="mu-list">${rows}</div>
     <div class="mu-swfoot"><div>${box('buy', 'Auto-purchase', o.buy)}${box('dbl', 'Double Raid', o.dbl)}</div>
-      <div class="mu-cost">${plan.prisms ? `<span>${uiIcon('crystals')}${fmt(plan.prisms)}</span>` : ''}${plan.pearls ? `<span>${typeof pearlIcon === 'function' ? pearlIcon() : ''}${fmt(plan.pearls)}</span>` : ''}${!plan.prisms && !plan.pearls ? '<span>Free</span>' : ''}
+      <div class="mu-cost">${plan.prisms ? `<span>${uiIcon('prism')}${fmt(plan.prisms)}</span>` : ''}${plan.pearls ? `<span>${typeof pearlIcon === 'function' ? pearlIcon() : ''}${fmt(plan.pearls)}</span>` : ''}${!plan.prisms && !plan.pearls ? '<span>Free</span>' : ''}
       <button class="mu-sweep" ${plan.runs ? '' : 'disabled'} onclick="mustSweepGo()">${denPlain}Auto Sweep${plan.runs ? ' ×' + plan.runs : ''}</button></div>
       <p>A new difficulty can be swept after you clear it with 3 stars. Auto-purchase buys the extra attempts of the day (${MatDun.buyPrice} prisms each), Double Raid makes each sweep ×3 for ${fmt(MatDun.doublePrice)} Moon Pearls.</p></div>`;
 }
@@ -345,7 +345,7 @@ function mustSweepGo() {
 // Missed Rewards page (tab "Missed"): one card per activity left undone on the last MustDo.keepDays days.
 function mustIcons(g) {
   const pe = typeof pearlIcon === 'function' ? pearlIcon() : '', bits = [];
-  if (g.gold) bits.push([uiIcon('gold'), g.gold]); if (g.prisms) bits.push([uiIcon('crystals'), g.prisms]); if (g.pearls) bits.push([pe, g.pearls]);
+  if (g.gold) bits.push([uiIcon('gold'), g.gold]); if (g.prisms) bits.push([uiIcon('prism'), g.prisms]); if (g.pearls) bits.push([pe, g.pearls]);
   for (const [id, n] of Object.entries(g.items || {})) bits.push([bagIcon(id), n]);
   return bits.map(([i, n]) => `<span>${i}<b>${fmt(n)}</b></span>`).join('');
 }
@@ -355,14 +355,14 @@ function mustRetrieve(back, wallet) {
       <span class="mu-pic">${r.mat ? `<span class="mu-matpic">${bagIcon(r.mat)}</span>` : `<img src="${artPath(r.art)}" alt="">`}<em class="t-${r.tag.toLowerCase()}">${r.tag}</em></span>
       <div class="mu-txt"><b>${esc(r.name)}</b><span>Missed <i>${fmt(r.missed)}×</i><small>${r.days} day${r.days > 1 ? 's' : ''}</small></span><span class="mu-rw">${mustIcons(r.full)}</span></div>
       <div class="mu-rtb"><button class="mu-rg" onclick="mustRetrieveGo('${r.id}','gold')">${denPlain}${uiIcon('gold')}<b>${fmt(r.gold)}</b><small>${pct}%</small></button>
-        <button class="mu-rp" onclick="mustRetrieveGo('${r.id}','prisms')">${denPlain}${uiIcon('crystals')}<b>${fmt(r.prisms)}</b><small>100%</small></button></div></div>`).join('');
+        <button class="mu-rp" onclick="mustRetrieveGo('${r.id}','prisms')">${denPlain}${uiIcon('prism')}<b>${fmt(r.prisms)}</b><small>100%</small></button></div></div>`).join('');
   const empty = `<div class="mu-empty"><b>Nothing to bring back</b><span>Everything from the last ${MustDo.keepDays} days is done or already retrieved. Activities left undone today show up here after 00:00 UTC.</span></div>`;
   const g = MustDo.retrieveCost(S, 'gold', level()), p = MustDo.retrieveCost(S, 'prisms', level());
   return `<div class="mu-banner sw"><img src="${artPath('mustdo-banner')}" alt="">${back}<div class="mu-wallet">${wallet}</div><h2>Missed Rewards</h2><p>Bring back what you missed in the last ${MustDo.keepDays} days</p></div>
     <div class="mu-list">${rows.length ? cards : empty}</div>
     ${rows.length ? `<div class="mu-swfoot mu-rtfoot"><div><span class="mu-rtall">Retrieve all</span>
       <button class="mu-rg" onclick="mustRetrieveAll('gold')">${denPlain}${uiIcon('gold')}<b>${fmt(g)}</b><small>${pct}%</small></button>
-      <button class="mu-rp" onclick="mustRetrieveAll('prisms')">${denPlain}${uiIcon('crystals')}<b>${fmt(p)}</b><small>100%</small></button></div>
+      <button class="mu-rp" onclick="mustRetrieveAll('prisms')">${denPlain}${uiIcon('prism')}<b>${fmt(p)}</b><small>100%</small></button></div>
       <p>Gold brings back ${pct}% of the rewards, prisms all of them. Each activity can be retrieved once.</p></div>` : ''}`;
 }
 function mustRetrieveGo(id, how) {

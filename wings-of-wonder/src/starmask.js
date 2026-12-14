@@ -228,7 +228,7 @@ function showStarmask() {
   if (smkPage === 'cult') return showCult();
   Starmask.state(S); const m = smkCur(), gr = Starmask.grade(smkGrade), e = Starmask.entry(S, m.id), all = typeof wgCP === 'function' ? wgCP(Starmask.bonus(S)) : 0;
   const t = e ? e.t : 0, lv = e ? e.l : 0, up = smkMode === 'up';
-  const top = `<div class="wg-top"><button class="wg-back" data-back onclick="smkBack()" aria-label="Back">‹</button><b class="wg-ribbon">Starmask</b><span class="wg-wal">${uiIcon('gold')}${fmt(S.gold || 0)}</span><span class="wg-wal">${uiIcon('crystals')}${fmt(S.scales || 0)}</span></div>`;
+  const top = `<div class="wg-top"><button class="wg-back" data-back onclick="smkBack()" aria-label="Back">‹</button><b class="wg-ribbon">Starmask</b><span class="wg-wal">${uiIcon('gold')}${fmt(S.gold || 0)}</span><span class="wg-wal">${uiIcon('prism')}${fmt(S.scales || 0)}</span></div>`;
   const stage = `<div class="wg-stage sf-stage fm-stage sm-stage" style="background-image:url('${artPath('starform-bg')}')"><p class="sm-title"><span>${e ? 'T' + t : 'Not activated'}</span><b>${m.name}</b></p><b class="wg-cp">⚔ ${fmt(all)}</b>
     <div class="fm-show sm-show"><i class="fm-halo"></i>${smkImg(smkGrade, smkSel, 'sm-big' + (smkGrade > 2 ? ' w' : ''))}</div>
     <div class="wg-side"><button class="wg-priv" onclick="smkBasic()">${denPlain}<small>Basic attributes</small></button></div>
@@ -300,7 +300,7 @@ function smkFxText(o) { const L = { basicDef: 'Basic DEF', basicArp: 'Basic ARP'
   return Object.entries(o).map(([k, n]) => `<span>${L[k] || starStat(k)}</span><b>+${n}${pct.has(k) || /Percent|dodge|accuracy|crit/.test(k) ? '%' : ''}</b>`).join(''); }
 function showCult() {
   const C = Starmask.cult, c = Starmask.cultData(S, smkGrade), lv = c.l, max = lv >= C.max, now = Starmask.cultStats(lv, smkGrade), nx = max ? null : Starmask.cultStats(lv + 1, smkGrade), why = Starmask.cultWhy(S, smkGrade), need = Starmask.cultNeed(lv, smkGrade);
-  const top = `<div class="wg-top"><button class="wg-back" data-back onclick="smkPageGo('main')" aria-label="Back">‹</button><b class="wg-ribbon">Cultivation</b><span class="wg-wal">${uiIcon('gold')}${fmt(S.gold || 0)}</span><span class="wg-wal">${uiIcon('crystals')}${fmt(S.scales || 0)}</span></div>`;
+  const top = `<div class="wg-top"><button class="wg-back" data-back onclick="smkPageGo('main')" aria-label="Back">‹</button><b class="wg-ribbon">Cultivation</b><span class="wg-wal">${uiIcon('gold')}${fmt(S.gold || 0)}</span><span class="wg-wal">${uiIcon('prism')}${fmt(S.scales || 0)}</span></div>`;
   const socks = C.slotAt.map((at, i) => { const sd = c.s[i], [x, y] = CULT_SOCK[i];
     return `<button class="sm-sock ${sd ? 'open s' + sd : ''}" style="left:${x}%;top:${y}%" onclick="smkSlot(${i})" aria-label="Slot ${i + 1}">${denPlain}${smkCultIcon(sd === 1 ? 1 : sd === 2 ? 2 : 3)}<small>${sd ? SMK_SIDE[sd] : 'Lv.' + at}</small></button>`; }).join('');
   const dv = Starmask.divinity(S, smkGrade);

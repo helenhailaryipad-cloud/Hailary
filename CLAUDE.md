@@ -4467,3 +4467,10 @@ User: "why crystals? Crystals are my other game; we have our own currency, free 
 reference-style crystal pictures `hud-gems` / `hud-prisms`. Now: Moon Pearls (free, quests; `ui-pearl`, blue pill `.cw-free`) and Prisms (paid,
 `ui-prism`, pink pill `button.cw-paid` with a gold "+" that opens the Prism Bazaar). The place ("Sky Garden") is a green map tag with the
 `place-map` icon in its OLD spot under the wallet (user: "it is the mini-map: where Reina is now"; a move left of the wallet was undone). CSS "Home wallet = our own currencies".
+
+## Our prism everywhere (2026-12-14)
+User: "put our prism instead of the crystals everywhere". Every place that showed prisms with the old crystal cell of `ui-icons`
+(`uiIcon('crystals')`: room wallets, prices, rewards, Star Rites, Secret Shop, Store, Summon, Vow `hud-prisms`, the app header wallet,
+the Prism Bazaar tab) now uses `uiIcon('prism')` = the same `gpt-icon` box with the painted `ui-prism` picture (CSS "Our prism everywhere"),
+so each room's icon sizing still applies. `uiIcon('crystals')` stays only for real crystal materials (Challenge essence / crystals, Realms
+synthesis stone, `statIcon`). New prism prices / wallets: use `uiIcon('prism')` (or `prismIcon()` for an `<img>`).

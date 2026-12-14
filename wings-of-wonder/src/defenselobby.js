@@ -163,7 +163,7 @@ if (typeof globalThis !== 'undefined') globalThis.DefLobby = DefLobby;
 // Rankings / Gift Pack / Gallery. The Gift Pack is a page of the same room (`dflPage`).
 let dflPage = 'home';
 function dflPop(html) { popup(html); $('#modal').classList.add('bw-pop', 'dfl-pop'); }
-function dflPrism() { return typeof prismIcon === 'function' ? prismIcon() : uiIcon('crystals'); }
+function dflPrism() { return typeof prismIcon === 'function' ? prismIcon() : uiIcon('prism'); }
 function dflGains(g) {
   if (typeof bagArtVars === 'function') bagArtVars();
   return (g.gold ? bagGain({ kind: 'gold', n: g.gold }) : '')

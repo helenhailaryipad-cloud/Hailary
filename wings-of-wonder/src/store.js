@@ -158,14 +158,14 @@ function storeShops() {
       dot: () => { const v = g.cloudState(S); return g.cloudShop.some(w => v.tokens >= w.price && g.wareLeft(S, 'cloud', w) > 0); }, open: () => storePopShop(cloudShopShow), screen: '' },
     { id: 'talent', name: 'Talent Shop', where: 'Pets · Pet Talent', cur: 'Talent seals', ico: () => { petArtVars(); return denIcon('misc', 0, 4, 1); }, bal: () => g.talentState(S).seals || 0,
       dot: () => (g.talentState(S).seals || 0) >= g.talentBook, open: () => petOpen('TalentShop'), screen: 'cityPet' },
-    { id: 'svip', name: 'SVIP Shop', where: 'VIP & SVIP', cur: 'Prisms', ico: () => uiIcon('crystals'), bal: prisms,
+    { id: 'svip', name: 'SVIP Shop', where: 'VIP & SVIP', cur: 'Prisms', ico: () => uiIcon('prism'), bal: prisms,
       note: () => Patron.level(S) ? '' : 'Opens at SVIP 1',
       dot: () => Patron.shop.some(w => Patron.level(S) >= w.need && Patron.shopLeft(S, w) > 0 && prisms() >= w.price), open: () => { patronPage = 'shop'; go('patron'); }, screen: 'patron' },
-    { id: 'secret', name: 'Secret Shop', where: 'Star Rites', cur: 'Prisms', ico: () => uiIcon('crystals'), bal: prisms,
+    { id: 'secret', name: 'Secret Shop', where: 'Star Rites', cur: 'Prisms', ico: () => uiIcon('prism'), bal: prisms,
       dot: () => { const v = Rites.state(S); return Rites.packs.some((p, i) => !v.ev.packs.includes(i) && prisms() >= p); }, open: () => riteShop(), screen: 'rites' },
     { id: 'helper', name: "Helper's Exchange", where: 'Ally Help', cur: 'Help Badges', ico: () => allyBadgeIcon(), bal: () => AllyHelp.badges(S),
       dot: () => AllyHelp.shopDue(S), open: () => allyHelpOpen('shop', 'shop'), screen: 'allyHelp' },
-    { id: 'bazaar', name: 'Prism Bazaar', where: 'Top-up', cur: 'Moon Pearls', ico: () => typeof pearlIcon === 'function' ? pearlIcon() : uiIcon('crystals'), bal: () => S.pearls || 0,
+    { id: 'bazaar', name: 'Prism Bazaar', where: 'Top-up', cur: 'Moon Pearls', ico: () => typeof pearlIcon === 'function' ? pearlIcon() : uiIcon('prism'), bal: () => S.pearls || 0,
       dot: () => !!Topup.festDue?.(S), open: () => { topupTab = 'prisms'; go('topup'); }, screen: 'topup' }
   ];
 }
@@ -183,7 +183,7 @@ if (typeof document !== 'undefined' && typeof document.addEventListener === 'fun
 }, true);
 function storeGo(tab) { storeTab = tab; showStore(); }
 function storeWareTile(w) {
-  const i = WonderGear.bagItemById[w.id], cur = w.cur === 'gold' ? uiIcon('gold') : uiIcon('crystals'), can = w.left > 0 && Store.have(S, w.cur) >= w.price;
+  const i = WonderGear.bagItemById[w.id], cur = w.cur === 'gold' ? uiIcon('gold') : uiIcon('prism'), can = w.left > 0 && Store.have(S, w.cur) >= w.price;
   return `<button class="gs-ware${w.left < 1 ? ' out' : ''}${w.off ? ' deal' : ''}" style="--rarity:${bagHue(i.rarity)}" onclick="storeWare('${w.slot}')" aria-label="${esc(i.name)}">${denPlain}
     ${w.off ? `<em class="gs-deal">Today's discount</em>` : ''}<span class="gs-wico">${bagIcon(w.id)}${w.n > 1 ? `<b>×${w.n}</b>` : ''}</span>
     <strong>${esc(i.name)}</strong><small>Left ${w.left}/${w.limit}</small>
@@ -194,16 +194,16 @@ function storeMatTile(w) {
   const i = WonderGear.bagItemById[w.id], can = w.left > 0 && (S.scales || 0) >= w.price;
   return `<button class="gs-ware${w.left < 1 ? ' out' : ''}" style="--rarity:${bagHue(i.rarity)}" onclick="storeMat(${w.i})" aria-label="${esc(i.name)}">${denPlain}
     <span class="gs-wico">${bagIcon(w.id)}${w.n > 1 ? `<b>×${w.n}</b>` : ''}</span><strong>${esc(i.name)}</strong><small>Left ${w.left}/${Store.matMax}</small>
-    ${w.left ? `<span class="gs-price${can ? '' : ' low'}">${uiIcon('crystals')}<b>${fmt(w.price)}</b></span>` : '<i class="gs-sold">Sold out</i>'}</button>`;
+    ${w.left ? `<span class="gs-price${can ? '' : ' low'}">${uiIcon('prism')}<b>${fmt(w.price)}</b></span>` : '<i class="gs-sold">Sold out</i>'}</button>`;
 }
 function storePotTile(i) {
-  const [id, price, cur] = Store.potions[i], it = WonderGear.bagItemById[id], pl = cur === 'pearls', can = ((pl ? S.pearls : S.scales) || 0) >= price, ic = pl ? `<img class="gs-pearl" src="${artPath('ui-pearl')}" alt="">` : uiIcon('crystals');
+  const [id, price, cur] = Store.potions[i], it = WonderGear.bagItemById[id], pl = cur === 'pearls', can = ((pl ? S.pearls : S.scales) || 0) >= price, ic = pl ? `<img class="gs-pearl" src="${artPath('ui-pearl')}" alt="">` : uiIcon('prism');
   return `<button class="gs-ware" style="--rarity:${bagHue(it.rarity)}" onclick="storePot(${i})" aria-label="${esc(it.name)}">${denPlain}
     <span class="gs-wico">${bagIcon(id)}</span><strong>${esc(it.name)}</strong><small>Unlimited · 1 hour</small>
     <span class="gs-price${can ? '' : ' low'}">${ic}<b>${fmt(price)}</b></span></button>`;
 }
 function storePot(i) {
-  const [id, price, cur] = Store.potions[i], it = WonderGear.bagItemById[id], pl = cur === 'pearls', why = ((pl ? S.pearls : S.scales) || 0) < price ? (pl ? 'Not enough Moon Pearls.' : 'Not enough prisms.') : '', ic = pl ? `<img class="gs-pearl" src="${artPath('ui-pearl')}" alt="">` : uiIcon('crystals');
+  const [id, price, cur] = Store.potions[i], it = WonderGear.bagItemById[id], pl = cur === 'pearls', why = ((pl ? S.pearls : S.scales) || 0) < price ? (pl ? 'Not enough Moon Pearls.' : 'Not enough prisms.') : '', ic = pl ? `<img class="gs-pearl" src="${artPath('ui-pearl')}" alt="">` : uiIcon('prism');
   popup(`<div class="den-item gs-card"><div class="den-item-head bag-head" style="--rarity:${bagHue(it.rarity)}">${bagIcon(id)}<div><b>${esc(it.name)}</b><small>Type: <u>${esc(it.kind)}</u></small><small>You have: ${fmt(WonderGear.bagCount(S, id))}</small></div></div>
     <h3>◆ Item Description</h3><p>${it.text}</p><p class="gs-cline">Unlimited purchase. Use it from the Bag.</p>
     ${why ? `<p class="den-why">${why}</p>` : ''}
@@ -216,9 +216,9 @@ function storeMat(i) {
   const it = WonderGear.bagItemById[w.id], why = Store.matWhy(S, i);
   popup(`<div class="den-item gs-card"><div class="den-item-head bag-head" style="--rarity:${bagHue(it.rarity)}">${bagIcon(w.id)}<div><b>${esc(it.name)}${w.n > 1 ? ' ×' + w.n : ''}</b><small>Type: <u>${esc(it.kind)}</u></small><small>You have: ${fmt(WonderGear.bagCount(S, w.id))}</small></div></div>
     <h3>◆ Item Description</h3><p>${it.text}</p>
-    <p class="gs-cline">Left today: <b>${w.left}/${Store.matMax}</b>${w.left > 1 ? ` · next after this: ${uiIcon('crystals')}${fmt(Math.ceil(w.base * Store.matSteps[w.got + 1] / 5) * 5)}` : ''}</p>
+    <p class="gs-cline">Left today: <b>${w.left}/${Store.matMax}</b>${w.left > 1 ? ` · next after this: ${uiIcon('prism')}${fmt(Math.ceil(w.base * Store.matSteps[w.got + 1] / 5) * 5)}` : ''}</p>
     ${why ? `<p class="den-why">${why}</p>` : ''}
-    <div class="den-actions"><button class="den-gold" ${why ? 'disabled' : ''} onclick="storeMatBuy(${i})">${denPlain}Buy · ${uiIcon('crystals')}${fmt(w.price || 0)}</button></div></div>`);
+    <div class="den-actions"><button class="den-gold" ${why ? 'disabled' : ''} onclick="storeMatBuy(${i})">${denPlain}Buy · ${uiIcon('prism')}${fmt(w.price || 0)}</button></div></div>`);
   $('#modal')?.classList?.add('bw-pop', 'gs-pop');
 }
 function storeMatBuy(i) { const r = Store.matBuy(S, i); if (!r.ok) { toast(r.why); return; } save(); $('#modal')?.close?.(); if (screen === 'shop') showStore(); }
@@ -248,7 +248,7 @@ function showStore() {
   const shopsDot = storeShops().some(x => storeTry(x.dot));
   $('#main').innerHTML = `<section class="gs-room">
     <div class="gs-top"><button class="gs-back" data-back aria-label="Back" onclick="go('home')">‹</button><h2>General Store</h2>
-      <div class="gs-wallet"><span>${uiIcon('gold')}${STORE_SHORT(S.gold || 0)}</span><span>${uiIcon('crystals')}${STORE_SHORT(S.scales || 0)}</span></div></div>
+      <div class="gs-wallet"><span>${uiIcon('gold')}${STORE_SHORT(S.gold || 0)}</span><span>${uiIcon('prism')}${STORE_SHORT(S.scales || 0)}</span></div></div>
     <div class="gs-banner" style="--sh-bg:url('${artPath('store-banner')}')"><div class="gs-hello"><b>Maple's Sky Market</b><small>Fresh wares every morning!</small></div></div>
     <div class="gs-tabs">${[['market', 'Market', !v.gift], ['mats', 'Materials', false], ['shops', 'All Shops', shopsDot]].map(([id, n, d]) => `<button class="${storeTab === id ? 'on' : ''}" onclick="storeGo('${id}')">${denPlain}${n}${d ? '<i class="gs-dot"></i>' : ''}</button>`).join('')}</div>
     <div class="gs-body">${body}</div>
@@ -256,7 +256,7 @@ function showStore() {
 }
 function storeWare(slot) {
   const w = Store.ware(S, slot); if (!w) return;
-  const i = WonderGear.bagItemById[w.id], why = Store.why(S, slot), cur = w.cur === 'gold' ? uiIcon('gold') : uiIcon('crystals');
+  const i = WonderGear.bagItemById[w.id], why = Store.why(S, slot), cur = w.cur === 'gold' ? uiIcon('gold') : uiIcon('prism');
   popup(`<div class="den-item gs-card"><div class="den-item-head bag-head" style="--rarity:${bagHue(i.rarity)}">${bagIcon(w.id)}<div><b>${esc(i.name)}${w.n > 1 ? ' ×' + w.n : ''}</b><small>Type: <u>${esc(i.kind)}</u></small><small>You have: ${fmt(WonderGear.bagCount(S, w.id))}</small></div></div>
     <h3>◆ Item Description</h3><p>${i.text}</p>
     <p class="gs-cline">Left today: <b>${w.left}/${w.limit}</b>${w.off ? ` · Today's discount <s>${fmt(w.full)}</s>` : ''}</p>
