@@ -19852,3 +19852,5 @@ body[data-screen=guide] #main{padding:0!important;height:100dvh;overflow:hidden}
 #main .gd2-go.off{min-width:0;max-width:112px;padding:7px 10px;background:#efeae0;border-color:#d4c8b0;color:#7a6a50;font:800 12px/1.2 Arial,sans-serif;white-space:normal}
 @media (max-width:520px){.gd2-tab span{font-size:10px}.gd2-txt p{font-size:12.5px}.gd2-pic{width:52px;height:52px}}
 .gd2-pic.wide img{width:100%;height:100%;object-fit:cover}
+/* Material page: Auto Sweep caption readable (2026-12-14; it was white on the light page) */
+#stage #main .md-auto small{color:#2a4a7a;text-shadow:none}

@@ -77,12 +77,14 @@ const MatDun = {
   // Dungeon Raid: a fight while the difficulty is below 3 stars (power decides the stars; 0 stars = lost, the attempt
   // is kept), a 2x sweep once it has 3 stars.
   raid(s, id, diff, power, lv, now) {
-    if (!this.get(id) || !this.unlocked(id, diff, lv) || this.left(s, id, now) < 1) return null;
+    if (!this.get(id) || !this.unlocked(id, diff, lv)) return null;
     const v = this.state(s, now), had = this.stars(s, id, diff);
+    if (had && this.left(s, id, now) < 1) return null;
     if (had >= 3) { v.used[id] = (v.used[id] || 0) + 1; return { win: true, sweep: true, stars: 3, ...this.pay(s, id, diff, this.sweepMul) }; }
     const got = this.starsFor(power, this.need(id, diff));
     if (!got) return { win: false, stars: 0 };
-    v.used[id] = (v.used[id] || 0) + 1; (v.stars[id] ??= [0, 0, 0, 0])[diff] = Math.max(had, got);
+    // the first clearance of a difficulty costs no attempt (reference rule)
+    if (had) v.used[id] = (v.used[id] || 0) + 1; (v.stars[id] ??= [0, 0, 0, 0])[diff] = Math.max(had, got);
     return { win: true, sweep: false, stars: got, first: !had, ...this.pay(s, id, diff, 1) };
   },
   double(s, id, diff, lv, now) {
@@ -179,7 +181,7 @@ function matDunRoom(tabs) {
     <div class="md-cards">${cards}</div>
     <div class="md-info"><p><b>Recommended Power: <em class="${power >= MatDun.need(d.id, matDiff) ? 'ok' : 'low'}">${fmt(MatDun.need(d.id, matDiff))}</em></b> <small>3 stars unlock the 2× sweep</small></p><div class="md-loots">${loot}</div></div>
     <div class="md-act"><button class="md-auto" onclick="matAuto()">${denPlain}<i>⟳</i><small>Auto Sweep</small></button>
-      <div class="md-go"><button class="md-raid" ${open ? '' : 'disabled'} onclick="matRaid()">${denPlain}${three ? '<em>2×</em>' : ''}Dungeon Raid</button><small>${left > 0 ? 'Free' : 'No attempts'}</small></div>
+      <div class="md-go"><button class="md-raid" ${open ? '' : 'disabled'} onclick="matRaid()">${denPlain}${three ? '<em>2×</em>' : ''}Dungeon Raid</button><small>${!MatDun.stars(S, d.id, matDiff) && open ? 'First clear: free' : left > 0 ? 'Free' : 'No attempts'}</small></div>
       <div class="md-go"><button class="md-raid dbl" ${three && open ? '' : 'disabled'} onclick="matDouble()">${denPlain}<em>3×</em>Double Sweep</button><small>${typeof pearlIcon === 'function' ? pearlIcon() : ''}${fmt(MatDun.doublePrice)}</small></div>
       <div class="md-att"><small>Attempts</small><b class="${left > 0 ? '' : 'no'}">${Math.max(0, left)}/${MatDun.free}</b><button onclick="matBuyPop()">${denPlain}+</button><small>Extra ${v.bought[d.id] || 0}/${MatDun.maxBuy(S)}</small></div></div>
     <div class="md-strip">${strip}</div>${tabs}</div>`;
@@ -192,7 +194,7 @@ function matShow(title, res, d) {
 }
 function matRaid() {
   const d = MatDun.get(matPick); if (!d) return;
-  if (MatDun.left(S, d.id) < 1) return matBuyPop();
+  if (MatDun.left(S, d.id) < 1 && MatDun.stars(S, d.id, matDiff)) return matBuyPop();
   const res = MatDun.raid(S, d.id, matDiff, stats().power, level()); if (!res) return;
   if (!res.win) { toast('Too strong for now: Recommended Power ' + fmt(MatDun.need(d.id, matDiff)) + '. The attempt is kept.'); return; }
   if (typeof trailTick === 'function') trailTick('matdun');
