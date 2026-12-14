@@ -7,7 +7,7 @@ const Trek = {
   bossAt:46,bossHp:4500,
   // Two sub-bosses on the way: a charger that rushes down Reina's lane, and a storm drake that strikes two lanes at once.
   subs:[{at:13,name:'Thornback',art:'guardian-t15',hp:1100,kind:'charger'},{at:29,name:'Stormwing',art:'guardian-t19',hp:2000,kind:'storm'}],
-  subChest:120,bossChest:150,bossWishes:20,   // every chest holds gold; the dragon's three also hold wishes
+  subChest:120,bossChest:150,bossWishes:4,   // every chest holds gold; the dragon's three also hold wishes
   finaleLength:3.8,                            // the dragon's explosion and its chests, after which the run ends
   create:()=>({kind:'jungle',running:true,ended:false,paused:false,x:0,target:0,hp:3,score:0,time:0,shot:0,row:0,wave:0,hazardAt:7,hurt:0,boost:0,shield:0,rocket:0,rocketShot:0,laser:0,chain:0,chainShot:0,frost:0,lean:0,pets:[0,0,0],arrows:1,power:0,dropCount:0,foes:[],bolts:[],drops:[],sparks:[],hazards:[],arcs:[],blasts:[],texts:[],pops:[],shake:0,hitFlash:0,kills:0,kick:0,finale:0,subsMet:0,loot:{gold:0,wishes:0,chests:0},booms:[],chests:[],debris:[]}),
   // Simulated rivals for the live ranking: final scores fixed for one UTC day, earned evenly over the run.
@@ -206,7 +206,7 @@ function trekLobby(){
   <p class="tl-hook">Smash the barrels, dodge the fire, topple the dragon!</p>
   <ul class="tl-rules">${tip('<i class="tl-drag"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 24l7-6v4h22v-4l7 6-7 6v-4H13v4z"/><circle cx="24" cy="24" r="5.5"/></svg></i>','Drag to steer')}${tip(img('trek-pickup-4','Arrows'),(typeof heroPainted==='function'&&heroPainted()?'Attacks':'Arrows')+' fire by themselves')}${tip(img('trek-pickup-6','Power orb'),'Grab orbs for power')}${tip(img('trek-chest','Chest'),'Beat the dragon for chests')}</ul>
   <div class="tl-meta"><span><b class="tl-heart">♥♥♥</b>3 lives</span><span><b>${Trek.length}</b>seconds</span><span><b>${fmt(S.jungleBest||0)}</b>best</span></div>
-  <div class="tl-prizes"><small>Rewards</small>${uiIcon('gold')}${uiIcon('wishes')}${uiIcon('exp')}${img('trek-chest-open','Chests')}</div>
+  <div class="tl-prizes"><small>Rewards</small>${uiIcon('gold')}${uiIcon('pearl')}${uiIcon('exp')}${img('trek-chest-open','Chests')}</div>
   <button class="trek-btn gold" onclick="startJungle()">${denPlain}<span>Play</span></button>`}
 function showJungle(){
   $('#main').innerHTML=`<section class="jungle-screen"><div class="jungle-field"><canvas id="trekField" width="480" height="800" tabindex="0" aria-label="Jungle Trek. Drag left and right or use arrow keys. Automatic shooting. Escape pauses."></canvas><div id="trekHud" class="trek-top"><div><small>SCORE</small><strong id="trekScore">0</strong><small id="trekBest">BEST ${fmt(S.jungleBest||0)}</small><span class="trek-rank" id="trekRank"></span></div><div class="trek-clock"><small>TIME</small><strong id="trekTime">01:03</strong></div><div><span id="trekLives" aria-label="3 lives">♥ ♥ ♥</span><button id="trekPause" class="trek-pause" onclick="pauseJungle()" aria-label="Pause run">${TREK_PAUSE}</button></div></div><div class="trek-buffs" id="trekBuffs" aria-label="Active bonuses">${TREK_BUFFS.map(([k,art,name,max])=>`<div class="trek-buff${max?' timed':''}" data-k="${k}" hidden><img src="${artPath(art)}" alt=""><span><b>${name}</b><small></small></span>${max?'<u><i></i></u>':''}</div>`).join('')}</div><div class="trek-controls"><button data-back onclick="go('games')" aria-label="Exit Jungle Trek">‹</button><span>DRAG TO MOVE · AUTO FIRE</span></div><div class="trek-banner" id="trekBanner" hidden></div><div class="jungle-overlay trek-card trek-lobby" id="trekPanel">${trekLobby()}</div></div></section>`;
@@ -237,7 +237,7 @@ function startJungle(){
   function result(){const r=g.summary,banner=$('#trekBanner');if(banner)banner.hidden=true;
     if(typeof bagArtVars==='function')bagArtVars();if(typeof petArtVars==='function')petArtVars();
     const tile=(icon,n,name,hue,i)=>`<span class="wr-prize" style="--rarity:${hue};--d:${1.4+i*.15}s">${icon}<b>${n}</b><small>${name}</small></span>`,tiles=[tile(uiIcon('gold'),'+'+fmt(r.gold),'Gold','#ffcf5a',0)];
-    if(r.wishes)tiles.push(tile(uiIcon('wishes'),'+'+fmt(r.wishes),'Wishes','#ff9ad8',tiles.length));tiles.push(tile(uiIcon('exp'),'+'+xpFmt(r.xp),'XP','#8fd0ff',tiles.length));
+    if(r.wishes)tiles.push(tile(uiIcon('pearl'),'+'+fmt(r.wishes),'Moon Pearls','#8fc4ef',tiles.length));tiles.push(tile(uiIcon('exp'),'+'+xpFmt(r.xp),'XP','#8fd0ff',tiles.length));
     if(r.seals&&typeof denIcon==='function')tiles.push(tile(denIcon('misc',0,4,1),'+'+r.seals,'Seals','#9dffb0',tiles.length));
     if(g.bossDown&&!r.practice&&typeof bagIcon==='function')tiles.push(tile(bagIcon('chest2'),'×1','Moon Chest','#b8a4ff',tiles.length));
     const chests=[0,1,2,3,4].map(n=>`<img src="${artPath(n<g.loot.chests?'trek-chest-open':'trek-chest')}" class="${n<g.loot.chests?'won':'shut'}" style="--d:${.9+n*.12}s" alt="">`).join('');

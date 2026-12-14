@@ -444,7 +444,7 @@ console.log('PASS: same-name players, private self marker, category isolation an
 
 vm.runInContext(`
 {const fake={crawl:{enemy:{x:520,y:400}},enemy:{boss:true,hp:100}};if(!hitsDungeonEnemy(fake,520,170)||hitsDungeonEnemy(fake,200,170)||hitsDungeonEnemy(fake,520,450))throw Error('Boss body hit bounds');
-const reward=mergeReward({score:4000,won:true});if(reward.gold!==1700||reward.wishes!==400||reward.xp!==120)throw Error('Merge reward preview mismatch');
+const reward=mergeReward({score:4000,won:true});if(reward.gold!==1700||reward.wishes!==80||reward.xp!==120)throw Error('Merge reward preview mismatch');
 openScreen('defense');{const d=game,R=TD_START_R,C=TD_START_C;if(d.hand.length!==3||d.save||d.open.filter(Boolean).length!==9||!tdOpen(d,R,C)||tdOpen(d,R-1,C)||d.energy!==TD_START_COINS)throw Error('Defense starts with a hand of three on a 3 x 3 field');
  d.hand=[{type:4,level:1},{type:3,level:1},{type:0,level:1}];d.sel=-1;if(defensePlace(d,R,C))throw Error('Place without a chosen card');
  d.sel=1;if(defensePlace(d,R+1,C+2)!=='place'||d.towers[0].row!==R||d.towers[0].col!==C+2||tdHeroAt(d,R+2,C+2)!==d.towers[0]||d.hand.length!==2)throw Error('A 1 x 3 hero covers its column');
@@ -740,8 +740,8 @@ vm.runInContext(`{
  chooseSectionPage('collection');if(screen!=='cityPet')throw Error('The Pets section tab opens the Pets room');
  openScreen('home');openScreen('cityPet');if(petBack!=='')throw Error('Opened from the city, it returns to the city');
  petTab('Summon');if(!$('#main').innerHTML.includes('summonPets(10)'))throw Error('Summon page is inside the room');
- S.tickets=500;const had=S.owned.length,keep=Math.random;Math.random=()=>.99;summonPets(10);Math.random=keep;
- if(S.tickets!==0||S.owned.length!==had+1||screen!=='cityPet'||petPage!=='Summon')throw Error('Summoning spends wishes and stays in the room');
+ S.pearls=100;const had=S.owned.length,keep=Math.random;Math.random=()=>.99;summonPets(10);Math.random=keep;
+ if(S.pearls!==0||S.owned.length!==had+1||screen!=='cityPet'||petPage!=='Summon')throw Error('Summoning spends wishes and stays in the room');
  const pulled=S.owned[S.owned.length-1];if(S.petShards[pulled]!==50||S.petSpares?.[pulled]||!valid(S))throw Error('Ten draws of one Super Rare pet: 100 shards, 50 unlock it, 50 stay');
  for(const id of ['d0','d1','d2','d3'])if(dragonSVG(item(id)).includes('<svg')||!dragonSVG(item(id)).includes(id+'.webp'))throw Error('Painted art for '+id);
  if(!dragonSVG(item('d1'),5).includes('<svg'))throw Error('Evolution preview keeps its star forms');
@@ -1956,11 +1956,11 @@ vm.runInContext(`
 {const r=WonderGear,T0=Date.UTC(2026,10,18,12),day=864e5;   // a Wednesday
  S=defaults();if(S.summon!==undefined||!valid(S)||r.summonLevel(S).level!==1||r.summonState(S,T0).gala.basic!==0)throw Error('Fresh summon record');
  // Basic: a Wish Ticket first, then wishes; every draw counts for the Festival; Rare and finer leave a mark.
- if(r.summonDraw(S,'basic',3).ok||r.summonDraw(S,'nope',1).ok||JSON.stringify(r.summonPay(S,'basic',1))!=='{"tickets":50}')throw Error('Draw sizes and payment');
- r.bagAdd(S,'wish',1);let wishes=S.tickets,draw=r.summonDraw(S,'basic',1,()=>.5,T0);
- if(!draw.ok||draw.pay.item!=='wish'||r.bagCount(S,'wish')||S.tickets!==wishes||draw.results[0].rarity!=='Rare'||S.summon.marks.r!==1||S.summon.gala.basic!==1)throw Error('Ticket draw');
- draw=r.summonDraw(S,'basic',10,()=>.99,T0);if(S.tickets!==wishes-500||draw.results.some(x=>x.rarity!=='Super Rare')||S.summon.marks.s!==10||S.summon.gala.basic!==11||draw.results.filter(x=>x.isNew).length!==1||r.petShards(S,draw.results[0].id)!==50||!valid(JSON.parse(JSON.stringify(S))))throw Error('Ten draws for wishes');
- S.tickets=0;if(r.summonDraw(S,'basic',1,Math.random,T0).ok)throw Error('Unaffordable basic draw');
+ S.pearls=1000;if(r.summonDraw(S,'basic',3).ok||r.summonDraw(S,'nope',1).ok||JSON.stringify(r.summonPay(S,'basic',1))!=='{"pearls":10}')throw Error('Draw sizes and payment');
+ r.bagAdd(S,'wish',1);let wishes=S.pearls,draw=r.summonDraw(S,'basic',1,()=>.5,T0);
+ if(!draw.ok||draw.pay.item!=='wish'||r.bagCount(S,'wish')||S.pearls!==wishes||draw.results[0].rarity!=='Rare'||S.summon.marks.r!==1||S.summon.gala.basic!==1)throw Error('Ticket draw');
+ draw=r.summonDraw(S,'basic',10,()=>.99,T0);if(S.pearls!==wishes-100||draw.results.some(x=>x.rarity!=='Super Rare')||S.summon.marks.s!==10||S.summon.gala.basic!==11||draw.results.filter(x=>x.isNew).length!==1||r.petShards(S,draw.results[0].id)!==50||!valid(JSON.parse(JSON.stringify(S))))throw Error('Ten draws for wishes');
+ S.pearls=0;if(r.summonDraw(S,'basic',1,Math.random,T0).ok)throw Error('Unaffordable basic draw');
  // Advanced: Star Orbs or prisms; guarantees and the Summon Level.
  if(r.summonPay(S,'advanced',1)||r.summonDraw(S,'advanced',1,Math.random,T0).ok)throw Error('Advanced needs orbs or prisms');
  S.scales=30*45;const got=[];for(let i=0;i<45;i++)got.push(r.summonDraw(S,'advanced',1,()=>0,T0).results[0].rarity);
@@ -1988,10 +1988,10 @@ vm.runInContext(`
   if(valid({...S,summon:{...S.summon,...bad}}))throw Error('Invalid summon accepted '+JSON.stringify(bad));
  // The room: Home > Summon opens it; four pages; the Pets room's own Summon page uses the same rule.
  if(!cityGroups.flat().some(x=>x[1]==='Summon'&&x[2]==='citySummon'))throw Error('Home Summon icon');
- S=defaults();S.tickets=600;summonPage='Basic';openScreen('citySummon');let html=$('#main').innerHTML;
+ S=defaults();S.pearls=120;summonPage='Basic';openScreen('citySummon');let html=$('#main').innerHTML;
  if(!html.includes('Basic Summon')||!html.includes("summonDo('basic',10)")||!html.includes('well-skip'))throw Error('Basic page');
- summonDo('basic',10);if(S.tickets!==100||!S.summon||r.summonState(S).gala.basic!==10||!$('#modalBody').innerHTML.includes('Basic Summon')||!$('#modalBody').innerHTML.includes('sum-reveal'))throw Error('Draw from the room');
- summonSkipToggle();summonDo('basic',1);if($('#modalBody').innerHTML.includes('sum-reveal')||S.tickets!==50)throw Error('Skip');
+ summonDo('basic',10);if(S.pearls!==20||!S.summon||r.summonState(S).gala.basic!==10||!$('#modalBody').innerHTML.includes('Basic Summon')||!$('#modalBody').innerHTML.includes('sum-reveal'))throw Error('Draw from the room');
+ summonSkipToggle();summonDo('basic',1);if($('#modalBody').innerHTML.includes('sum-reveal')||S.pearls!==10)throw Error('Skip');
  summonGo('Gala');html=$('#main').innerHTML;if(!html.includes('galaTake(0)')||!html.includes('Perform Basic Summon 80 times')||!html.includes('mile'))throw Error('Festival page');
  galaTake(0);if(r.summonState(S).orbs!==1||!$('#main').innerHTML.includes('Claimed'))throw Error('Claim on the page');
  summonGo('Advanced');html=$('#main').innerHTML;if(!html.includes('Summon Level')||!html.includes('Guaranteed')||html.includes("summonDo('advanced',1)\\" disabled"))throw Error('Advanced page');
@@ -2248,7 +2248,7 @@ vm.runInContext(`
  if(!r.guildState(S,end+day).reserved===false||r.guildState(S,end+day).hits)throw Error('Next day beast');
  // Red envelopes in an AI guild: claim a share once; send her own bag for prisms.
  const keep=S;S=defaults();r.guildJoin(S,'dawn');const envs=r.guildEnvelopes(S,T0);if(envs.length<2||envs.some(e=>e.own||e.claimed))throw Error('Envelopes');
- const e=envs[0],g0=S.gold,w0=S.tickets||0,got=r.guildEnvClaim(S,e.id,T0);if(!got||got.amount!==e.mineShare||(e.kind==='gold'?S.gold-g0:S.tickets-w0)!==got.amount||r.guildEnvClaim(S,e.id,T0))throw Error('Claim envelope');
+ const e=envs[0],g0=S.gold,w0=S.pearls||0,got=r.guildEnvClaim(S,e.id,T0);if(!got||got.amount!==e.mineShare||(e.kind==='gold'?S.gold-g0:S.pearls-w0)!==got.amount||r.guildEnvClaim(S,e.id,T0))throw Error('Claim envelope');
  if(!r.guildEnvelopes(S,T0)[0].claimed||r.guildEnvelopes(S,T0)[0].takers.length!==R.envShares)throw Error('Envelope luck');
  S.scales=1000;for(let i=0;i<R.envSendMax;i++)if(!r.guildEnvSend(S,T0))throw Error('Send bag');
  if(r.guildEnvSend(S,T0)||r.guildEnvelopes(S,T0).filter(x=>x.own).length!==R.envSendMax||S.scales!==1000-R.envSendMax*R.envCost||!valid(S))throw Error('Send limit');

@@ -20,7 +20,7 @@ const Realms = {
     { id: 'shard', name: 'Starfall Ruins', gives: 'Star shards', base: 1700, art: 'guardian-t21', reward: f => ({ shard: 3 + 2 * f }) },
     { id: 'seal', name: 'Seal Sanctum', gives: 'Talent seals', base: 1800, art: 'guardian-t24', reward: f => ({ seals: 40 + 20 * f }) },
     { id: 'beast', name: 'Beast Lair', gives: 'Pet eggs', base: 2000, art: 'guardian-t27', reward: f => ({ gold: 300 * f, items: { petegg: f >= 6 ? 2 : 1 } }) },
-    { id: 'wish', name: 'Wish Garden', gives: 'Wishes', base: 2200, paid: 2000, art: 'guardian-t30', reward: f => ({ tickets: 30 + 15 * f }) },
+    { id: 'wish', name: 'Wish Garden', gives: 'Wish Tickets', base: 2200, paid: 2000, art: 'guardian-t30', reward: f => ({ items: { wish: 1 + Math.floor(f / 3) } }) },
     // Gear halls (2026-12-07, user photos of the reference's six boss halls: "then one gear dungeon, then another and another,
     // now six"). Guardian Hunt is the first (equipment); these open one after another by hero level (`lv`). Their floors are
     // the gear tiers T1-T31 (a tier opens at its level, no floor order), four bosses a tier at Lv. tier start + 0 / 10 / 25 / 35
@@ -133,7 +133,7 @@ const Realms = {
   },
   give(s, r, id, f) {
     if (r.gear && id && globalThis.WonderGear?.addDrop) for (const g of Realms.gearRoll(id, f, r.gear)) WonderGear.addDrop(s, f, g.slot, g.rank);
-    s.gold += r.gold || 0; s.tickets = (s.tickets || 0) + (r.tickets || 0);
+    s.gold += r.gold || 0; s.pearls = (s.pearls || 0) + Math.round((r.tickets || 0) / 5);
     if (r.seals && globalThis.WonderGear?.addSeals) WonderGear.addSeals(s, r.seals);
     if (globalThis.WonderGear?.state) { const eq = WonderGear.state(s); s.equipment = eq; for (const k of ['stone', 'shard', 'gem', 'essence', 'synthesis']) if (r[k]) eq.materials[k] = (eq.materials[k] || 0) + r[k]; }
     for (const [id, n] of Object.entries(r.items || {})) if (n && globalThis.WonderGear?.bagAdd) WonderGear.bagAdd(s, id, n);
@@ -204,7 +204,7 @@ function rlLines(r) {
   const add = (k, icon, name, hue) => { if (r[k]) out.push({ icon, name, n: r[k], hue }); };
   add('gold', uiIcon('gold'), 'Gold', '#f0b848'); add('stone', uiIcon('enhance'), 'Crystals', '#5ac8c0'); add('gem', uiIcon('gem'), 'Gems', '#e05a8a');
   add('essence', uiIcon('craft'), 'Essence', '#8a6af0'); add('synthesis', uiIcon('crystals'), 'Synthesis stone', '#e0a040'); add('shard', uiIcon('star'), 'Star shards', '#6a8ef0');
-  add('gear', uiIcon('equipment'), 'Gear pieces', '#ff9a3a'); add('seals', typeof denIcon === 'function' ? denIcon('misc', 0, 4, 1) : uiIcon('gem'), 'Talent seals', '#b06af0'); add('tickets', uiIcon('wishes'), 'Wishes', '#8a6af0');
+  add('gear', uiIcon('equipment'), 'Gear pieces', '#ff9a3a'); add('seals', typeof denIcon === 'function' ? denIcon('misc', 0, 4, 1) : uiIcon('gem'), 'Talent seals', '#b06af0'); add('tickets', uiIcon('pearl'), 'Moon Pearls', '#5a8fc8');
   for (const [id, n] of Object.entries(r.items || {})) if (n) out.push({ icon: typeof bagIcon === 'function' ? bagIcon(id) : prism, name: WonderGear.bagItemById?.[id]?.name || id, n, hue: '#c08a40' });
   return out;
 }

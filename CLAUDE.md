@@ -4483,3 +4483,13 @@ the artifact's asset store, one file each; `pack-store.js` maps each path to its
 screen shows it. Version: 498 files, 156 MB (was 511, 258 MB); local test with a fake `/_blob/` server: JS heap ~31 MB after home.
 New art in those families: the build lists it in assets-todo.json (upload with asset: true, record in chat-assets.json; the upload
 results are also in the session transcript), as for STORE.
+
+## Wishes retired, Moon Pearls instead (2026-12-14)
+User: "remove wishes, move everything to Moon Pearls". The third currency Wishes (`S.tickets`, pink orb) is gone from the UI: three currencies
+are left (gold, Moon Pearls free, prisms paid). Every wishes reward now pays Moon Pearls at 5 wishes = 1 pearl (`gain(g,t,x)` adds `t` to
+`S.pearls`; reward numbers divided by 5: dungeon guardians `GUARDIAN_PAY.wishes` [1.6, .06] (added to the victory window's pearl tile), spar 6,
+Castle Defense 80, Dragon Merge up to 60 + 20, Crownfall 17, Jungle Trek dragon 4 a chest, guild red envelopes kind 'pearls'). Basic Summon
+costs a Wish Ticket or 10 Moon Pearls (`summonWells.basic.unit` 10, `summonPay` -> {pearls}); the Wish Ticket used from the bag gives 10 pearls;
+Wish Garden (pearl-entry realm) pays Wish Tickets. Saved wishes become pearls once on load (`wishesToPearls`, `WISH_PEARL` 5, in
+`normalizeAdventure`); `tickets` stays in saves at 0. The old Wishing Tree screen (`wish`, `roll`) is unreachable (More tile, sub-tab and
+"Make a wish" removed; a saved `wish` screen opens home). Icon `uiIcon('pearl')`. Placeholders.

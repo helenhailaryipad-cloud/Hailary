@@ -19894,3 +19894,6 @@ html body[data-screen=home] #stage #main .city-hud button.city-place img{height:
 /* Our prism everywhere (2026-12-14, user: "put our prism instead of the crystals everywhere"): uiIcon('prism') is the gpt-icon box
    (so every room's sizing rules still apply) with the painted ui-prism picture instead of the old crystal cell. */
 .gpt-icon.icon-prism{background-image:url(assets/generated/ui-prism.webp)!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important}
+
+/* Wishes retired (2026-12-14): the old pink "wishes" orb is gone; rewards and wallets show the Moon Pearl. */
+.gpt-icon.icon-pearl{background-image:url(assets/generated/ui-pearl.webp)!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important}
