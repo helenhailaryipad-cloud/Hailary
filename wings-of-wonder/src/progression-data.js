@@ -35,9 +35,10 @@ const XP2=[0,0],XP3=[0,0];for(let L=1;L<maxLevel;L++){XP2[L+1]=XP2[L]+need2(L);X
 function oldPlace(x,c){if(c===2||c===3){const T=c===2?XP2:XP3,N=c===2?need2:need3;if(x>=T[maxLevel])return [maxLevel,0];let lo=1,hi=maxLevel;while(lo<hi){const m=(lo+hi+1)>>1;if(T[m]<=x)lo=m;else hi=m-1}return [lo,(x-T[lo])/N(lo)]}const L=Math.min(maxLevel,1+Math.floor(x/oldPerLevel));return [L,(x%oldPerLevel)/oldPerLevel]}
 function migrate(s){if(!s||s.xpc===curve)return s;const [L,f]=oldPlace(Math.max(0,+s.xp||0),s.xpc);s.xp=L>=maxLevel?xpCap:XP_AT[L]+Math.floor(Math.min(.999,f)*need(L));s.xpc=curve;return s}
 const day=now=>new Date(now===undefined?Date.now():now).toISOString().slice(0,10);
-function validDaily(a){return a===undefined||!!a&&typeof a.day==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(a.day)&&Number.isFinite(Date.parse(a.day))&&new Date(a.day).toISOString().slice(0,10)===a.day&&Number.isInteger(a.used)&&a.used>=0&&a.used<=2&&Number.isSafeInteger(a.completed)&&a.completed>=0&&a.completed<=1e9;}
+function validDaily(a){return a===undefined||!!a&&typeof a.day==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(a.day)&&Number.isFinite(Date.parse(a.day))&&new Date(a.day).toISOString().slice(0,10)===a.day&&(a.bought===undefined||Number.isInteger(a.bought)&&a.bought>=0&&a.bought<=10)&&Number.isInteger(a.used)&&a.used>=0&&a.used<=2+(a.bought||0)&&Number.isSafeInteger(a.completed)&&a.completed>=0&&a.completed<=1e9;}
 function daily(s,now){const today=day(now);return s.expDungeon?.day===today?{...s.expDungeon}:{day:today,used:0,completed:s.expDungeon?.completed||0};}
-function consume(s,now){if(level(s.xp)>=maxLevel)return false;const a=daily(s,now);if(a.used>=2)return false;a.used++;s.expDungeon=a;return true;}
+function consume(s,now){if(level(s.xp)>=maxLevel)return false;const a=daily(s,now);if(a.used>=2+(a.bought||0))return false;a.used++;s.expDungeon=a;return true;}
+function entries(s,now){const a=daily(s,now);return {free:2,bought:a.bought||0,left:Math.max(0,2+(a.bought||0)-a.used)}}
 function award(s,base,bonus=0){const amount=Math.max(0,Math.min(Math.max(0,xpCap-s.xp),Math.floor(base*(1+bonus/100))));s.xp+=amount;return amount;}
-return {bigNeed,showXp,fmtBig,bar,maxLevel,xpPerLevel,xpPerLevelAt,xpCap,xpAt,need,into,level,migrate,curve,day,validDaily,daily,consume,award};
+return {bigNeed,showXp,fmtBig,bar,maxLevel,xpPerLevel,xpPerLevelAt,xpCap,xpAt,need,into,level,migrate,curve,day,validDaily,daily,entries,consume,award};
 })();
