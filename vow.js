@@ -193,7 +193,7 @@ function vowChrome(title, sub, body, extra = '') {
   const v = S.vow, tabs = [['main', 'Blossom Vow', 0], ['goal', 'Oath Goal', 1], ['ceremony', 'Oath Ceremony', 2], ['test', 'Oath Test', 3], ['witness', 'Oath Witness', 4]];
   const goalDot = Vow.goals.some((g, i) => Vow.score(v) >= g.at && !v.goal.includes(i));
   return `<section class="vw-room vw-tab-${vowTab}" style="--vwbg:url('${artPath('comp-vow-bg')}');--vwico:url('${artPath('comp-vow-icons')}');--vwnav:url('${artPath('comp-vow-nav')}');--vwbadge:url('${artPath('comp-vow-badges')}');--vwcouple:url('${artPath('comp-vow-couple')}')">
-   <div class="vw-top"><span class="vw-chip">${vwIco('point')}My Point: <b>${fmt(Vow.score(v))}</b></span><span class="vw-wallet"><span>${uiIcon('gold')}${fmt(S.gold)}</span><span><img src="${artPath('hud-prisms')}" alt="">${fmt(S.scales)}</span><span>${vwIco('crystal')}${fmt(v.crystal)}</span></span></div>
+   <div class="vw-top"><span class="vw-chip">${vwIco('point')}My Point: <b>${fmt(Vow.score(v))}</b></span><span class="vw-wallet"><span>${uiIcon('gold')}${fmt(S.gold)}</span><span><img src="${artPath('ui-prism')}" alt="">${fmt(S.scales)}</span><span>${vwIco('crystal')}${fmt(v.crystal)}</span></span></div>
    <h1 class="vw-title">${title}</h1>${sub ? `<div class="vw-ribbon">${sub}</div>` : ''}<div class="vw-count">${vowCountText()}</div>
    <button class="vw-help" aria-label="Rules" onclick="vowRules()">${denPlain}?</button>${body}${extra}
    <div class="vw-nav"><button data-back aria-label="Back" onclick="go('home')">‹</button>${tabs.map(([id, t, n]) => `<button class="${vowTab === id ? 'on' : ''}" onclick="vowGo('${id}')">${denPlain}${vwNav(n)}<small>${t}</small>${id === 'goal' && goalDot ? '<em></em>' : ''}</button>`).join('')}</div></section>`;
@@ -236,7 +236,7 @@ function vowClaimGoal(i) { const g = Vow.claimGoal(S.vow, i); if (!g) return; vo
 function vowCeremony(v) {
   const rows = Vow.packs.map((p, i) => { const left = Vow.left(v, p.id);
     return `<div class="vw-card"><h3>Pack ${i + 1} · ${p.name} <small>(${left} left today)</small></h3><div class="vw-cbody"><i class="vw-off"><b>${Vow.off(p)}%</b>off!</i><div class="vw-tiles">${vwTiles(p.give)}</div>
-     <button class="vw-price" ${left ? '' : 'disabled'} onclick="vowBuy('${p.id}')">${denPlain}${left ? `<span><img src="${artPath('hud-prisms')}" alt="">${fmt(p.price)}</span><s>${fmt(p.was)}</s>` : 'Sold out'}</button></div></div>`; }).join('');
+     <button class="vw-price" ${left ? '' : 'disabled'} onclick="vowBuy('${p.id}')">${denPlain}${left ? `<span><img src="${artPath('ui-prism')}" alt="">${fmt(p.price)}</span><s>${fmt(p.was)}</s>` : 'Sold out'}</button></div></div>`; }).join('');
   $('#main').innerHTML = vowChrome('Oath Ceremony', 'Blessings of the blossom shrine', `<img class="vw-shrine" src="${artPath('comp-vow-shrine')}" alt=""><div class="vw-cards">${rows}</div>`);
 }
 function vowBuy(id) {
@@ -279,7 +279,7 @@ function vowTransferPop() {
    <div class="vp-who">${men.map(id => `<button class="${id === vowMoveTo ? 'on' : ''}" ${v.moved ? 'disabled' : ''} onclick="vowMoveTo='${id}';vowTransferPop()">${denPlain}${vwFace(id)}<small>${esc(vwName(id))}</small></button>`).join('')}</div>
    ${v.moved ? '<p class="vp-empty">You have already transferred your vow this event. A new event starts with a free choice.</p>' : `<div class="vp-two">
     <button class="vp-pay" onclick="vowTransfer('crystal')">${denPlain}<span>${vwIco('crystal')}${fmt(c.crystal)}</span><small>Heart crystals · you have ${fmt(v.crystal)}</small></button>
-    <button class="vp-pay alt" onclick="vowTransfer('prisms')">${denPlain}<span><img src="${artPath('hud-prisms')}" alt="">${fmt(c.prisms)}</span><small>Prisms · you have ${fmt(S.scales || 0)}</small></button></div>`}</div>`);
+    <button class="vp-pay alt" onclick="vowTransfer('prisms')">${denPlain}<span><img src="${artPath('ui-prism')}" alt="">${fmt(c.prisms)}</span><small>Prisms · you have ${fmt(S.scales || 0)}</small></button></div>`}</div>`);
 }
 function vowTransfer(pay) {
   const r = Vow.transfer(S.vow, vowMoveTo, pay, S); if (!r.ok) return toast({ once: 'Already transferred this event', who: 'Choose a new partner', crystal: 'Not enough heart crystals', prisms: 'Not enough prisms' }[r.err] || 'Cannot transfer');
@@ -288,7 +288,7 @@ function vowTransfer(pay) {
 }
 function vowShopPop() {
   const v = vowState();
-  const rows = Vow.wares.map(w => { const left = Vow.left(v, w.id), [ck, cn] = Object.entries(w.cost)[0], cur = ck === 'gold' ? uiIcon('gold') : ck === 'prisms' ? `<img src="${artPath('hud-prisms')}" alt="">` : vwIco('crystal'), g = Vow.gifts[w.item];
+  const rows = Vow.wares.map(w => { const left = Vow.left(v, w.id), [ck, cn] = Object.entries(w.cost)[0], cur = ck === 'gold' ? uiIcon('gold') : ck === 'prisms' ? `<img src="${artPath('ui-prism')}" alt="">` : vwIco('crystal'), g = Vow.gifts[w.item];
     return `<div class="vp-card"><span class="vp-gico c-${g ? g.card : 'b'}">${vwIco(w.item, 'big')}</span><div class="vp-info"><b>${Vow.names[w.item]}</b><span class="vp-tag">${g ? '♥ +' + fmt(g.pts) + ' · 🔒 +' + g.lock : ''}</span><span class="vp-tag">${left}/${w.limit} left today · you have ${fmt(v.gifts[w.item] || 0)}</span></div><button class="vp-invite vp-price" ${left ? '' : 'disabled'} onclick="vowBuyPop('${w.id}')">${denPlain}${left ? `<span>${cur}${fmt(cn)}</span>` : 'Sold out'}</button></div>`; }).join('');
   popup(`<div class="vp vp-shop">${vpHead('Bond Gift')}<div class="vp-own">${Vow.giftIds.map(k => `<span>${vwIco(k)}<b>${fmt(v.gifts[k])}</b></span>`).join('')}<span>${vwIco('crystal')}<b>${fmt(v.crystal)}</b></span></div>
    <div class="vp-list">${rows}</div><p class="vp-lead">+${Vow.freeRoses} free Red Roses every day · limits reset at 00:00 UTC.</p></div>`);

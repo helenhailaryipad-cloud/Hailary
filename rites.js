@@ -641,7 +641,7 @@ function riteStop() { clearInterval(ritesTimer); ritesTimer = 0; }
 function riteTick() { if (screen !== 'rites') return riteStop(); const t = document.querySelector('.rt-time b, .ra-time b'); if (t) t.textContent = riteClock(Rites.ends(Rites.period()) - Date.now()); }
 function riteWallet() {
   const v = Rites.state(S), rite = Rites.rite(v.ev.period);
-  return `${rite.extra === 'dragon' ? `<span class="rt-chip" onclick="riteGo('exchange')">${riteScaleIcon()}<b>${fmt(v.sc || 0)}</b></span>` : ''}<span class="rt-chip" onclick="riteShop()">${riteTicket(rite)}<b>${fmt(Rites.tickets(S, rite.id))}</b><i>+</i></span><span class="rt-chip" onclick="riteVoucher()">${riteVoucherIcon()}<b>${fmt(Rites.vouchers(S))}</b></span><span class="rt-chip" onclick="riteShop()">${uiIcon('crystals')}<b>${fmt(S.scales || 0)}</b></span>`;
+  return `${rite.extra === 'dragon' ? `<span class="rt-chip" onclick="riteGo('exchange')">${riteScaleIcon()}<b>${fmt(v.sc || 0)}</b></span>` : ''}<span class="rt-chip" onclick="riteShop()">${riteTicket(rite)}<b>${fmt(Rites.tickets(S, rite.id))}</b><i>+</i></span><span class="rt-chip" onclick="riteVoucher()">${riteVoucherIcon()}<b>${fmt(Rites.vouchers(S))}</b></span><span class="rt-chip" onclick="riteShop()">${uiIcon('prism')}<b>${fmt(S.scales || 0)}</b></span>`;
 }
 // The altar (user photos of the reference's gacha): three prizes on show, grand prize progress, three reward tiers with
 // a selection chest each, luck bar, Pull x1 / x10 with ticket-or-prism costs and auto-purchase, record, bottom tabs.
@@ -655,7 +655,7 @@ function riteGo(view) { riteView = view; showRites(); }
 function riteNav(here, picks) {
   const rite = Rites.rite(Rites.period());
   return `<div class="ra-nav"><button class="ra-back" data-back onclick="go('home')" aria-label="Back">‹</button>
-    <button class="${here === 'altar' ? 'on' : ''}" onclick="riteGo('altar')">${denPlain}${riteTicket(rite)}<span>Altar</span></button>${rite.extra === 'dragon' ? `<button class="${here === 'exchange' ? 'on' : ''}" onclick="riteGo('exchange')">${denPlain}${riteScaleIcon()}<span>Exchange</span></button><button class="${here === 'resonance' ? 'on' : ''}" onclick="riteGo('resonance')">${denPlain}${bagIcon('dragonPearl')}<span>Resonance</span>${Rites.pearls(S) && (S.rites?.dl || 0) < Rites.resNeed || (S.rites?.dl || 0) >= Rites.resNeed ? '<em></em>' : ''}</button>` : ''}<button class="${here === 'shop' ? 'on' : ''}" onclick="riteGo('shop')">${denPlain}${uiIcon('crystals')}<span>Secret Shop</span></button><button onclick="riteCollection()">${denPlain}${riteIcon(4)}<span>Collection</span></button><button onclick="riteSteps()">${denPlain}${riteIcon(14)}<span>Rewards</span>${picks > 0 || Rites.claimable(S).length ? '<em></em>' : ''}</button><button onclick="riteSchedule()">${denPlain}${uiIcon('calendar')}<span>Rotation</span></button></div>`;
+    <button class="${here === 'altar' ? 'on' : ''}" onclick="riteGo('altar')">${denPlain}${riteTicket(rite)}<span>Altar</span></button>${rite.extra === 'dragon' ? `<button class="${here === 'exchange' ? 'on' : ''}" onclick="riteGo('exchange')">${denPlain}${riteScaleIcon()}<span>Exchange</span></button><button class="${here === 'resonance' ? 'on' : ''}" onclick="riteGo('resonance')">${denPlain}${bagIcon('dragonPearl')}<span>Resonance</span>${Rites.pearls(S) && (S.rites?.dl || 0) < Rites.resNeed || (S.rites?.dl || 0) >= Rites.resNeed ? '<em></em>' : ''}</button>` : ''}<button class="${here === 'shop' ? 'on' : ''}" onclick="riteGo('shop')">${denPlain}${uiIcon('prism')}<span>Secret Shop</span></button><button onclick="riteCollection()">${denPlain}${riteIcon(4)}<span>Collection</span></button><button onclick="riteSteps()">${denPlain}${riteIcon(14)}<span>Rewards</span>${picks > 0 || Rites.claimable(S).length ? '<em></em>' : ''}</button><button onclick="riteSchedule()">${denPlain}${uiIcon('calendar')}<span>Rotation</span></button></div>`;
 }
 // Secret Shop (user photos): prism packs for money with rite tickets and featured-pet copies as a bonus, then the
 // nine 500-ticket packs for 50 ... 450 prisms (once each per rite, "Sold out" stamps), then 500 tickets for 500 prisms
@@ -682,7 +682,7 @@ function riteSecret() {
 }
 function riteCash(i) {
   const p = Rites.cashPacks[i], rite = Rites.rite(Rites.period()), pet = WonderGear.familiars.find(f => f.id === Rites.featuredPet(Rites.period()));
-  popup(`<div class="rt-pop"><h2>Prism Pack · €${p.eur.toFixed(2)}</h2><p>${uiIcon('crystals')}<b>${fmt(p.prisms)}</b> prisms, with a bonus of ${riteTicket(rite)}<b>${fmt(p.tickets)}</b> ${rite.ticket}s and <b>${p.pet}</b> ${esc(pet.name)} copies (the first one unlocks the pet).</p>
+  popup(`<div class="rt-pop"><h2>Prism Pack · €${p.eur.toFixed(2)}</h2><p>${uiIcon('prism')}<b>${fmt(p.prisms)}</b> prisms, with a bonus of ${riteTicket(rite)}<b>${fmt(p.tickets)}</b> ${rite.ticket}s and <b>${p.pet}</b> ${esc(pet.name)} copies (the first one unlocks the pet).</p>
    ${typeof Grace !== 'undefined' ? `<p class="tp-grace-line"><img src="${artPath('grace-seal')}" alt="">Thank-you gift: ${esc(Grace.promise(p.eur))} for Starlight Grace</p>` : ''}
    <p class="rt-small">Real-money payments are not connected in this prototype yet. Prisms can still buy every ticket pack below.</p></div>`);
 }
@@ -712,8 +712,8 @@ function showRites() {
    ${rite.extra === 'jackpot' ? riteJackRow(v, rite) : rite.claim ? riteAccRow(v, rite) : ''}<div class="ra-tiers">${Rites.tiers.map(tierRow).join('')}</div>
    <div class="ra-luck"><span>${bagIcon('chest3')}</span><b>Luck</b><i><s style="width:${ev.luck / Rites.luckMax * 100}%"></s><em>${ev.luck}/${Rites.luckMax}</em></i>${picks > 0 ? `<button class="ra-pick" onclick="ritePick()">${denPlain}✨ ${picks}</button>` : ''}<button class="ra-seal${riteSealDue() ? ' due' : ''}" onclick="riteSeals()">${denPlain}✦ Seals ${fmt(v.ps || 0)}</button></div>
    <div class="ra-btns">
-    <div><small>${free ? 'Free today' : fp ? '🎁 free pull · ' + fp + ' left' : riteTicket(rite) + Rites.cost + ' or ' + uiIcon('crystals') + Rites.cost}</small><button class="ra-pull one" onclick="ritePull(1${free ? ',true' : ''})">${denPlain}${free || fp ? 'Free Pull' : 'Pull ×1'}</button></div>
-    <div><small>${fp >= 10 ? '🎁 10 free pulls · ' + fp + ' left' : riteTicket(rite) + (Rites.cost * 10) + ' or ' + uiIcon('crystals') + (Rites.cost * 10)}</small><button class="ra-pull ten" onclick="ritePull(10)">${denPlain}Pull ×10</button></div>
+    <div><small>${free ? 'Free today' : fp ? '🎁 free pull · ' + fp + ' left' : riteTicket(rite) + Rites.cost + ' or ' + uiIcon('prism') + Rites.cost}</small><button class="ra-pull one" onclick="ritePull(1${free ? ',true' : ''})">${denPlain}${free || fp ? 'Free Pull' : 'Pull ×1'}</button></div>
+    <div><small>${fp >= 10 ? '🎁 10 free pulls · ' + fp + ' left' : riteTicket(rite) + (Rites.cost * 10) + ' or ' + uiIcon('prism') + (Rites.cost * 10)}</small><button class="ra-pull ten" onclick="ritePull(10)">${denPlain}Pull ×10</button></div>
    </div>
    <label class="ra-auto"><input type="checkbox" ${v.auto ? 'checked' : ''} onchange="riteAuto(this.checked)"><span>Use prisms when tickets run short</span></label>
    ${riteNav('altar', picks)}
@@ -806,7 +806,7 @@ function riteStepText(m, rite) {
   if (m.next) bits.push(riteTicket(next) + fmt(m.next));
   if (m.cur) bits.push(riteTicket(rite) + fmt(m.cur));
   if (m.orb) bits.push(riteIcon(4) + 'new orb');
-  if (m.prisms) bits.push(uiIcon('crystals') + fmt(m.prisms));
+  if (m.prisms) bits.push(uiIcon('prism') + fmt(m.prisms));
   if (m.pearl) bits.push(bagIcon('dragonPearl') + 'Dragon Pearl ×' + m.pearl);
   if (m.fp) bits.push('🎁 ' + m.fp + ' free pulls');
   if (m.jl) bits.push('<em class="rt-jl">Jackpot Lv. ' + m.jl + '</em>');
@@ -826,7 +826,7 @@ function riteAccRow(v, rite) {
 function riteClaim(at) {
   const paid = Rites.claimStep(S, at); if (!paid.length) return toast('Nothing to claim');
   save(); showRites(); const rite = Rites.rite(Rites.period()), tiles = [];
-  for (const p of paid) { if (p.cur) tiles.push([riteTicket(rite), p.cur, rite.ticket]); if (p.pearl) tiles.push([bagIcon('dragonPearl'), p.pearl, 'Dragon Pearl']); if (p.prisms) tiles.push([uiIcon('crystals'), p.prisms, 'Prisms']); }
+  for (const p of paid) { if (p.cur) tiles.push([riteTicket(rite), p.cur, rite.ticket]); if (p.pearl) tiles.push([bagIcon('dragonPearl'), p.pearl, 'Dragon Pearl']); if (p.prisms) tiles.push([uiIcon('prism'), p.prisms, 'Prisms']); }
   $('#modal').close();
   resultShow({ title: 'Claimed!', kicker: 'Accumulative Rewards', body: `<div class="bag-gains ra-accgot">${tiles.map(t => `<span class="bag-gain" style="--rarity:#f0b848">${t[0]}<b>+${fmt(t[1])}</b><small>${t[2]}</small></span>`).join('')}</div>`, win: true, buttons: [['Confirm', 'gold', '']] });
 }
@@ -836,7 +836,7 @@ function ritePull(count, free = false) {
   if (!res.ok) {
     if (res.err === 'tickets') { const rite = Rites.rite(Rites.period()), short = res.need - Rites.tickets(S, rite.id);
       return popup(`<div class="rt-pop"><h2>Not enough ${rite.ticket}s</h2><p>${count} pull${count > 1 ? 's' : ''} cost ${riteTicket(rite)}${fmt(res.need)}. You need ${fmt(short)} more.</p>
-       <div class="rt-row"><button class="primary" onclick="riteExchange(${short},${count})">${denPlain}Exchange ${uiIcon('crystals')}${fmt(short)} prisms and pull</button><button onclick="riteShop()">${denPlain}Ticket packs</button></div></div>`); }
+       <div class="rt-row"><button class="primary" onclick="riteExchange(${short},${count})">${denPlain}Exchange ${uiIcon('prism')}${fmt(short)} prisms and pull</button><button onclick="riteShop()">${denPlain}Ticket packs</button></div></div>`); }
     return toast('The free pull is back tomorrow');
   }
   if (typeof trailTick === 'function') trailTick('pull', res.results.length);
@@ -854,13 +854,13 @@ function riteShow(res) {
   const big = res.results.find(r => r.rarity === 'legend') || res.results.find(r => r.rarity === 'mythic');
   const value = res.value ?? res.results.reduce((a, r) => a + Rites.value(r), 0), n = res.results.length, rite = res.rite, perfect = big || res.results.some(riteGood);
   const auto = !res.pick && n === 1 && !big && !res.paid.length;
-  const paid = res.paid.length ? `<div class="rt-paid"><small>Rewards reached</small>${res.paid.map(p => `<span>${p.at} pulls: ${[p.next ? riteTicket(Rites.list.find(x => x.id === p.nextId)) + fmt(p.next) : '', p.cur ? riteTicket(rite) + fmt(p.cur) : '', p.prisms ? uiIcon('crystals') + fmt(p.prisms) : '', p.pearl ? bagIcon('dragonPearl') + 'Dragon Pearl' : '', p.orb ? riteOrbIcon(p.orb.id) + p.orb.name : '', p.fp ? '🎁 ' + p.fp + ' free pulls' : '', p.jl ? 'Jackpot Lv. ' + p.jl + '!' : '', p.pick ? '✨ choose a prize' : ''].filter(Boolean).join(' ')}</span>`).join('')}</div>` : '';
+  const paid = res.paid.length ? `<div class="rt-paid"><small>Rewards reached</small>${res.paid.map(p => `<span>${p.at} pulls: ${[p.next ? riteTicket(Rites.list.find(x => x.id === p.nextId)) + fmt(p.next) : '', p.cur ? riteTicket(rite) + fmt(p.cur) : '', p.prisms ? uiIcon('prism') + fmt(p.prisms) : '', p.pearl ? bagIcon('dragonPearl') + 'Dragon Pearl' : '', p.orb ? riteOrbIcon(p.orb.id) + p.orb.name : '', p.fp ? '🎁 ' + p.fp + ' free pulls' : '', p.jl ? 'Jackpot Lv. ' + p.jl + '!' : '', p.pick ? '✨ choose a prize' : ''].filter(Boolean).join(' ')}</span>`).join('')}</div>` : '';
   popup(`<div class="rt-result ra-res ${big ? 'big r-' + big.rarity : ''}"><div class="ra-rhead"><i></i><h2>Congratulations</h2></div>${big ? `<div class="rt-burst"><i></i><b>${big.rarity === 'legend' ? 'GRAND PRIZE!' : big.kind === 'wings' ? 'MR WINGS!' : big.kind === 'skin' ? (big.rar || 'ur').toUpperCase() + ' ' + ({ elf: 'ELF', cloak: 'CLOAK', footprint: 'FOOTPRINT' }[big.sk] || 'MOUNT') + '!' : 'MYTHIC AURA!'}</b></div>` : ''}
    <p class="ra-kicker ${perfect ? 'perf' : ''}">${res.seal ? 'Bought with Rite Seals' : res.pick ? 'Selection reward' : perfect ? 'Perfect reward' : 'All rewards'}</p>
-   <div class="rt-cards n${n}">${res.results.map((r, i) => riteCard(r, i).replace('</small></div>', `</small><em class="ra-val">${uiIcon('crystals')}${fmt(Rites.value(r))}</em></div>`).replace('class="rt-card ', `class="rt-card ${riteGood(r) ? 'perf ' : ''}`)).join('')}</div>${paid}
+   <div class="rt-cards n${n}">${res.results.map((r, i) => riteCard(r, i).replace('</small></div>', `</small><em class="ra-val">${uiIcon('prism')}${fmt(Rites.value(r))}</em></div>`).replace('class="rt-card ', `class="rt-card ${riteGood(r) ? 'perf ' : ''}`)).join('')}</div>${paid}
    ${res.scales ? `<p class="ra-scales">${riteScaleIcon()} +${fmt(res.scales)} Dragon Scales <small>(${fmt(S.rites?.sc || 0)} · Exchange)</small></p>` : ''}
-   <div class="ra-value"><small>This pull's value</small><b>${uiIcon('crystals')}${fmt(value)}</b></div>
-   <div class="rt-row ra-rbtn"><button class="ra-confirm" onclick="$('#modal').close()">${denPlain}Confirm</button>${res.pick ? '' : `<button class="ra-again" onclick="$('#modal').close();ritePull(${n})">${denPlain}<span>Pull ×${n}</span><small>${riteTicket(rite)}${Rites.cost * n} or ${uiIcon('crystals')}${Rites.cost * n}</small></button>`}</div>${auto ? `<p class="ra-auto-close">Auto closes in <b>${RITE_AUTO_CLOSE}</b>s</p>` : ''}</div>`);
+   <div class="ra-value"><small>This pull's value</small><b>${uiIcon('prism')}${fmt(value)}</b></div>
+   <div class="rt-row ra-rbtn"><button class="ra-confirm" onclick="$('#modal').close()">${denPlain}Confirm</button>${res.pick ? '' : `<button class="ra-again" onclick="$('#modal').close();ritePull(${n})">${denPlain}<span>Pull ×${n}</span><small>${riteTicket(rite)}${Rites.cost * n} or ${uiIcon('prism')}${Rites.cost * n}</small></button>`}</div>${auto ? `<p class="ra-auto-close">Auto closes in <b>${RITE_AUTO_CLOSE}</b>s</p>` : ''}</div>`);
   clearInterval(riteCloseTimer);
   if (auto) { const box = $('#modal .ra-res'); let left = RITE_AUTO_CLOSE;
     box.addEventListener('pointerdown', () => { clearInterval(riteCloseTimer); box.querySelector('.ra-auto-close')?.remove(); }, { once: true });
@@ -912,10 +912,10 @@ function riteChoose(kind, id) { const r = Rites.choose(S, kind, id); if (!r) ret
 function riteShop() { if ($('#modal')?.open) $('#modal').close(); riteView = 'shop'; if (screen !== 'rites') go('rites'); else showRites(); }
 function riteMore() {
   const v = Rites.state(S), rite = Rites.rite(v.ev.period);
-  popup(`<div class="rt-pop"><h2>Rite Shop</h2><p>Packs refresh with every rite. ${riteTicket(rite)} ${rite.ticket}: <b>${fmt(Rites.tickets(S, rite.id))}</b> · ${uiIcon('crystals')} <b>${fmt(S.scales || 0)}</b></p>
-   <div class="rt-packs">${Rites.packs.map((p, i) => `<button ${v.ev.packs.includes(i) ? 'disabled' : ''} onclick="riteBuyPack(${i})">${denPlain}${riteTicket(rite)}<b>${fmt(Rites.packTickets)}</b><small>${v.ev.packs.includes(i) ? 'Bought' : uiIcon('crystals') + p}</small>${p < Rites.packTickets ? `<em>-${Math.round((1 - p / Rites.packTickets) * 100)}%</em>` : ''}</button>`).join('')}<button onclick="riteBuyPack(${Rites.packs.length})">${denPlain}${riteTicket(rite)}<b>${fmt(Rites.packTickets)}</b><small>${uiIcon('crystals') + Rites.packMore} · no limit</small></button></div>
+  popup(`<div class="rt-pop"><h2>Rite Shop</h2><p>Packs refresh with every rite. ${riteTicket(rite)} ${rite.ticket}: <b>${fmt(Rites.tickets(S, rite.id))}</b> · ${uiIcon('prism')} <b>${fmt(S.scales || 0)}</b></p>
+   <div class="rt-packs">${Rites.packs.map((p, i) => `<button ${v.ev.packs.includes(i) ? 'disabled' : ''} onclick="riteBuyPack(${i})">${denPlain}${riteTicket(rite)}<b>${fmt(Rites.packTickets)}</b><small>${v.ev.packs.includes(i) ? 'Bought' : uiIcon('prism') + p}</small>${p < Rites.packTickets ? `<em>-${Math.round((1 - p / Rites.packTickets) * 100)}%</em>` : ''}</button>`).join('')}<button onclick="riteBuyPack(${Rites.packs.length})">${denPlain}${riteTicket(rite)}<b>${fmt(Rites.packTickets)}</b><small>${uiIcon('prism') + Rites.packMore} · no limit</small></button></div>
    <div class="rt-vbar">${riteVoucherIcon()}<span><b>${fmt(Rites.vouchers(S))} Starlit Vouchers</b><small>Universal: swap 1:1 for ${rite.ticket}s</small></span><button ${Rites.vouchers(S) ? '' : 'disabled'} onclick="riteRedeem()">${denPlain}Swap all</button></div>
-   <div class="rt-row"><button onclick="riteExchangeOnly(${Rites.cost})">${denPlain}${uiIcon('crystals')}${Rites.cost} → ${riteTicket(rite)}${Rites.cost}</button><button onclick="riteExchangeOnly(${Rites.cost * 10})">${denPlain}${uiIcon('crystals')}${Rites.cost * 10} → ${riteTicket(rite)}${Rites.cost * 10}</button></div>
+   <div class="rt-row"><button onclick="riteExchangeOnly(${Rites.cost})">${denPlain}${uiIcon('prism')}${Rites.cost} → ${riteTicket(rite)}${Rites.cost}</button><button onclick="riteExchangeOnly(${Rites.cost * 10})">${denPlain}${uiIcon('prism')}${Rites.cost * 10} → ${riteTicket(rite)}${Rites.cost * 10}</button></div>
    <h3>Dust Shop · ${riteIcon(15)} ${fmt(v.dust)} stardust</h3><p class="rt-small">Repeats are copies toward stars: a star needs 1-5 copies and adds 20% of the first copy's stats (wings up to ${Rites.wingTiers}★, golden wings ${Rites.ultraTiers}★, auras ${Rites.auraTiers}★, orbs ${Rites.orbTiers}★); repeat wings also give +${Rites.dup.wings.lv} Ascension levels and ${Rites.dup.wings.quill} Starlight Quills. Past the top tier a repeat turns into stardust: wings ${Rites.dust.wings}, an aura ${Rites.dust.aura}, an orb ${Rites.dust.orb}.</p>
    <div class="rt-row"><button ${v.dust < Rites.dust.pull ? 'disabled' : ''} onclick="riteDust('pull')">${denPlain}${riteIcon(15)}${Rites.dust.pull} → ${riteTicket(rite)}${Rites.cost}</button><button ${v.dust < Rites.dust.orbBuy ? 'disabled' : ''} onclick="riteDustOrb()">${denPlain}${riteIcon(15)}${Rites.dust.orbBuy} → an orb you choose</button></div></div>`);
 }

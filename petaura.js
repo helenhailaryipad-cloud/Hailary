@@ -156,7 +156,7 @@ function showAuraRoom() {
   AuraRoom.state(S);
   const lv = AuraRoom.level(S), v = AuraRoom.data(S), all = wgCP(AuraRoom.bonus(S));
   if (paTab === 'morph' && !AuraRoom.looks.some(m => m.id === paSel && m.rar === paRar)) { const l = AuraRoom.looks.filter(m => m.rar === paRar); paSel = (l.find(m => AuraRoom.stars(S, m.id)) || l[0]).id; }
-  const top = `<div class="wg-top"><button class="wg-back" data-back onclick="auraBack()" aria-label="Back">‹</button><b class="wg-ribbon">Pet Aura</b><span class="wg-wal">${uiIcon('gold')}${fmt(S.gold || 0)}</span><span class="wg-wal">${uiIcon('crystals')}${fmt(S.scales || 0)}</span></div>`;
+  const top = `<div class="wg-top"><button class="wg-back" data-back onclick="auraBack()" aria-label="Back">‹</button><b class="wg-ribbon">Pet Aura</b><span class="wg-wal">${uiIcon('gold')}${fmt(S.gold || 0)}</span><span class="wg-wal">${uiIcon('prism')}${fmt(S.scales || 0)}</span></div>`;
   const m = paTab === 'morph' ? AuraRoom.getLook(paSel) : null, st = m ? AuraRoom.stars(S, m.id) : 0, shown = m ? m.id : AuraRoom.look(S);
   const title = m ? `${st ? st + '-star ' : ''}${m.name}` : `Lv.${lv} ${AuraRoom.lookName(shown)}`;
   const starRow = m ? `<div class="wg-stars">${Array.from({ length: 10 }, (_, i) => `<i class="${i < st ? 'on' : ''}">★</i>`).join('')}</div>` : '';

@@ -190,7 +190,7 @@ function trailGive(out) {
   if (out.rite && typeof riteIcon === 'function') { const rite = out.riteId ? Rites.list.find(r => r.id === out.riteId) : Rites.rite(Rites.period()); bits.push(`<span class="tq-r">${riteIcon(rite.icon)}<small>${fmt(out.rite)}</small></span>`); }
   if (out.voucher && typeof riteVoucherIcon === 'function') bits.push(`<span class="tq-r">${riteVoucherIcon()}<small>${fmt(out.voucher)}</small></span>`);
   if (out.coins) bits.push(`<span class="tq-r">${trailCoin()}<small>${fmt(out.coins)}</small></span>`);
-  if (out.prisms) bits.push(`<span class="tq-r">${uiIcon('crystals')}<small>${fmt(out.prisms)}</small></span>`);
+  if (out.prisms) bits.push(`<span class="tq-r">${uiIcon('prism')}<small>${fmt(out.prisms)}</small></span>`);
   if (out.gold) bits.push(`<span class="tq-r">${uiIcon('gold')}<small>${fmt(out.gold)}</small></span>`);
   if (out.pearls && typeof pearlIcon === 'function') bits.push(`<span class="tq-r">${pearlIcon()}<small>${fmt(out.pearls)}</small></span>`);
   for (const [k, n] of Object.entries(out.items || {})) bits.push(`<span class="tq-r">${typeof bagIcon === 'function' ? bagIcon(k) : k}<small>${n}</small></span>`);
@@ -207,7 +207,7 @@ function cityTrail() {
   }).sort((a, b) => (a.got - b.got) || (b.done - a.done)).map(r => r.html).join('');
   const body = trailPage === 'shop' ? trailShopPage() : null;
   $('#main').innerHTML = `<section class="tq-room tq-${tier.id} ${body ? 'tq-on-shop' : ''}" style="--tqbg:url('${artPath('comp-trail-banner')}')">
-   <div class="tq-top"><button data-back aria-label="Back" onclick="go('home')">‹</button><span class="tq-wallet">${uiIcon('gold')}<b>${fmt(S.gold)}</b></span><span class="tq-wallet">${uiIcon('crystals')}<b>${fmt(S.scales || 0)}</b></span></div>
+   <div class="tq-top"><button data-back aria-label="Back" onclick="go('home')">‹</button><span class="tq-wallet">${uiIcon('gold')}<b>${fmt(S.gold)}</b></span><span class="tq-wallet">${uiIcon('prism')}<b>${fmt(S.scales || 0)}</b></span></div>
    <div class="tq-banner"><h1>Wayfarer Quests</h1><p>New tasks and chests in ${riteClock(Trail.nextDay() - Date.now())}</p></div>
    ${body ? body + trailNav() + '</section>' : `<div class="tq-track"><span class="tq-exp"><b>${fmt(v.exp)}</b><small>Wayfarer EXP</small></span><div class="tq-ms">${Trail.track.map((m, i) => `<button class="${v.ms.includes(i) ? 'got' : v.exp >= m[0] ? 'ready' : ''} ${i === next ? 'next' : ''}" onclick="trailMilestone(${i})">${denPlain}<i>${trailGive(m[1])}</i><small>${fmt(m[0])}</small></button>`).join('')}</div></div>
    <div class="tq-list">${rows}</div>

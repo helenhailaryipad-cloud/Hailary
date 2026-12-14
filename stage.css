@@ -19891,3 +19891,6 @@ html body[data-screen=home] #stage #main .city-hud .city-wallet button.cw-paid{a
 html body[data-screen=home] #stage #main .city-hud .city-wallet .cw-paid i{margin-left:auto;display:grid;place-items:center;width:min(3.8cqw,20px);height:min(3.8cqw,20px);border-radius:50%;background:linear-gradient(#ffe48a,#e8b33c);color:#5a3a08;font:900 min(3cqw,16px)/1 Arial,sans-serif;font-style:normal}
 html body[data-screen=home] #stage #main .city-hud button.city-place{display:flex;align-items:center;gap:4px;padding:1px 9px 1px 2px!important;background:#e9f4ee!important;border:1px solid #8fbf9f!important;color:#2a5a3a!important}
 html body[data-screen=home] #stage #main .city-hud button.city-place img{height:min(3.8cqw,20px);width:auto;border-radius:50%}
+/* Our prism everywhere (2026-12-14, user: "put our prism instead of the crystals everywhere"): uiIcon('prism') is the gpt-icon box
+   (so every room's sizing rules still apply) with the painted ui-prism picture instead of the old crystal cell. */
+.gpt-icon.icon-prism{background-image:url(assets/generated/ui-prism.webp)!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important}

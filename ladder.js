@@ -186,7 +186,7 @@ function ladderRoom(tabs) {
   return `<div class="ar2">
     <img class="ar2-bg" src="${artPath('arena-bg')}" alt="">
     <div class="ar2-top"><span class="ar2-title">Arena</span><button class="ar2-q" onclick="ladderRules()">${denPlain}?</button>
-      <span class="ar2-chip">${ladderHonor()}${fmt(v.honor)}</span><span class="ar2-chip">${typeof pearlIcon === 'function' ? pearlIcon() : ''}${fmt(S.pearls || 0)}</span><span class="ar2-chip">${uiIcon('crystals')}${fmt(S.scales || 0)}</span></div>
+      <span class="ar2-chip">${ladderHonor()}${fmt(v.honor)}</span><span class="ar2-chip">${typeof pearlIcon === 'function' ? pearlIcon() : ''}${fmt(S.pearls || 0)}</span><span class="ar2-chip">${uiIcon('prism')}${fmt(S.scales || 0)}</span></div>
     <div class="ar2-stage">${figs}</div>
     <div class="ar2-panel">
       <div class="ar2-tools">${[['Ranking Reward', 'ladderRewards()', '🎁'], ['Honor Shop', "ladderPage='shop';cityGameplay()", '🏅'], ['Competition Ranking', 'ladderRanks()', '🏆']].map(([n, f, i]) => `<button onclick="${f}">${denPlain}<i>${i}</i><small>${n}</small></button>`).join('')}</div>

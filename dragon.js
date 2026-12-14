@@ -151,7 +151,7 @@ function sdTS(lv) { return 'T' + DragonRoom.tier(lv) + ' ' + DragonRoom.star(lv)
 function showDragonRoom() {
   const lv = DragonRoom.level(S), v = DragonRoom.data(S), all = wgCP(DragonRoom.bonus(S));
   if (sdTab === 'morph' && !DragonRoom.looks.some(m => m.id === sdSel && m.rar === sdRar)) { const l = DragonRoom.looks.filter(m => m.rar === sdRar); sdSel = (l.find(m => DragonRoom.stars(S, m.id)) || l[0]).id; }
-  const top = `<div class="wg-top"><button class="wg-back" data-back onclick="dragonBack()" aria-label="Back">‹</button><b class="wg-ribbon">Spirit Dragon</b><span class="wg-wal">${uiIcon('gold')}${fmt(S.gold || 0)}</span><span class="wg-wal">${uiIcon('crystals')}${fmt(S.scales || 0)}</span></div>`;
+  const top = `<div class="wg-top"><button class="wg-back" data-back onclick="dragonBack()" aria-label="Back">‹</button><b class="wg-ribbon">Spirit Dragon</b><span class="wg-wal">${uiIcon('gold')}${fmt(S.gold || 0)}</span><span class="wg-wal">${uiIcon('prism')}${fmt(S.scales || 0)}</span></div>`;
   const m = sdTab === 'morph' ? DragonRoom.getLook(sdSel) : null, st = m ? DragonRoom.stars(S, m.id) : 0, shown = m ? m.id : DragonRoom.look(S);
   const title = m ? `${st ? st + '-star ' : ''}${m.name}` : `${sdTS(lv)} ${DragonRoom.lookName(shown)}`;
   const lit = m ? st : DragonRoom.star(lv);

@@ -141,7 +141,7 @@ function hwSkillIcon(i) { return `<i class="wg-sk" style="background-image:url('
 function showHolyRoom() {
   const lv = HolyRoom.level(S), v = HolyRoom.data(S), all = wgCP(HolyRoom.bonus(S));
   if (hwTab === 'morph' && !HolyRoom.looks.some(m => m.id === hwSel && m.rar === hwRar)) { const l = HolyRoom.looks.filter(m => m.rar === hwRar); hwSel = (l.find(m => HolyRoom.stars(S, m.id)) || l[0]).id; }
-  const top = `<div class="wg-top"><button class="wg-back" data-back onclick="holyBack()" aria-label="Back">‹</button><b class="wg-ribbon">Hallowed Bow</b><span class="wg-wal">${uiIcon('gold')}${fmt(S.gold || 0)}</span><span class="wg-wal">${uiIcon('crystals')}${fmt(S.scales || 0)}</span></div>`;
+  const top = `<div class="wg-top"><button class="wg-back" data-back onclick="holyBack()" aria-label="Back">‹</button><b class="wg-ribbon">Hallowed Bow</b><span class="wg-wal">${uiIcon('gold')}${fmt(S.gold || 0)}</span><span class="wg-wal">${uiIcon('prism')}${fmt(S.scales || 0)}</span></div>`;
   const m = hwTab === 'morph' ? HolyRoom.getLook(hwSel) : null, st = m ? HolyRoom.stars(S, m.id) : 0, shown = m ? m.id : HolyRoom.look(S);
   const title = m ? `${st ? st + '-star ' : ''}${m.name}` : `Lv.${lv} ${HolyRoom.lookName(shown)}`;
   const starRow = m ? `<div class="wg-stars">${Array.from({ length: HolyRoom.starMax }, (_, i) => `<i class="${i < st ? 'on' : ''}">★</i>`).join('')}</div>` : '';

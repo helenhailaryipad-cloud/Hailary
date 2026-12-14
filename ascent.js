@@ -246,7 +246,7 @@ function showAscent(key) {
   const c = ASCENT.get(key || ascKey); ascKey = c.id; c.state(S);
   const lv = c.level(S), v = c.data(S), all = wgCP(c.bonus(S));
   if (ascTab === 'morph' && !c.looks.some(m => m.id === ascSel && m.rar === ascRar)) { const l = c.looks.filter(m => m.rar === ascRar); ascSel = (l.find(m => c.stars(S, m.id)) || l[0]).id; }
-  const top = `<div class="wg-top"><button class="wg-back" data-back onclick="ascBack()" aria-label="Back">‹</button><b class="wg-ribbon">${c.name}</b><span class="wg-wal">${uiIcon('gold')}${fmt(S.gold || 0)}</span><span class="wg-wal">${uiIcon('crystals')}${fmt(S.scales || 0)}</span></div>`;
+  const top = `<div class="wg-top"><button class="wg-back" data-back onclick="ascBack()" aria-label="Back">‹</button><b class="wg-ribbon">${c.name}</b><span class="wg-wal">${uiIcon('gold')}${fmt(S.gold || 0)}</span><span class="wg-wal">${uiIcon('prism')}${fmt(S.scales || 0)}</span></div>`;
   const m = ascTab === 'morph' ? c.getLook(ascSel) : null, st = m ? c.stars(S, m.id) : 0, shown = m ? m.id : c.look(S);
   const title = m ? `${st ? st + '-star ' : ''}${m.name}` : `Lv.${lv} ${c.lookName(shown)}`;
   const moon = st > 10, starRow = m ? `<div class="wg-stars ${moon ? 'ag-moons' : ''}">${Array.from({ length: 10 }, (_, i) => `<i class="${i < (moon ? st - 10 : st) ? 'on' : ''}">${moon ? '☾' : '★'}</i>`).join('')}</div>` : '';

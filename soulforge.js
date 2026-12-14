@@ -159,7 +159,7 @@ function sfSwitch(here) {   // Wings | Soulforge | Hallowed Bow
 function showSoulRoom() {
   const lv = SoulRoom.level(S), v = SoulRoom.data(S), all = wgCP(SoulRoom.bonus(S));
   if (sfTab === 'morph' && !SoulRoom.looks.some(m => m.id === sfSel && m.rar === sfRar)) { const l = SoulRoom.looks.filter(m => m.rar === sfRar); sfSel = (l.find(m => SoulRoom.stars(S, m.id)) || l[0]).id; }
-  const top = `<div class="wg-top"><button class="wg-back" data-back onclick="soulBack()" aria-label="Back">‹</button><b class="wg-ribbon">Soulforge</b><span class="wg-wal">${uiIcon('gold')}${fmt(S.gold || 0)}</span><span class="wg-wal">${uiIcon('crystals')}${fmt(S.scales || 0)}</span></div>`;
+  const top = `<div class="wg-top"><button class="wg-back" data-back onclick="soulBack()" aria-label="Back">‹</button><b class="wg-ribbon">Soulforge</b><span class="wg-wal">${uiIcon('gold')}${fmt(S.gold || 0)}</span><span class="wg-wal">${uiIcon('prism')}${fmt(S.scales || 0)}</span></div>`;
   const m = sfTab === 'morph' ? SoulRoom.getLook(sfSel) : null, st = m ? SoulRoom.stars(S, m.id) : 0, shown = m ? m.id : SoulRoom.look(S);
   const title = m ? `${st ? st + '-star ' : ''}${m.name}` : `Lv.${lv} ${SoulRoom.lookName(shown)}`;
   const starRow = m ? `<div class="wg-stars">${Array.from({ length: SoulRoom.starMax }, (_, i) => `<i class="${i < st ? 'on' : ''}">★</i>`).join('')}</div>` : '';

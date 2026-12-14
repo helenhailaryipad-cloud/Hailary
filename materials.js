@@ -230,7 +230,7 @@ function matSweepShow(all, cost = {}) {
   const sum = {}, gear = []; let gold = 0, exp1 = 0;
   for (const r of all) { sum[r.mat] = (sum[r.mat] || 0) + r.n; gold += r.gold; exp1 += r.exp1; if (r.extra) sum[r.extra.id] = (sum[r.extra.id] || 0) + r.extra.n; for (const [id, n] of Object.entries(r.more || {})) sum[id] = (sum[id] || 0) + n; gear.push(...(r.gear || [])); }
   const pe = typeof pearlIcon === 'function' ? pearlIcon() : '';
-  const costs = [cost.prisms ? uiIcon('crystals') + fmt(cost.prisms) : '', cost.pearls ? pe + fmt(cost.pearls) : ''].filter(Boolean).join(' ') || 'Free';
+  const costs = [cost.prisms ? uiIcon('prism') + fmt(cost.prisms) : '', cost.pearls ? pe + fmt(cost.pearls) : ''].filter(Boolean).join(' ') || 'Free';
   const lines = Object.entries(sum).slice(0, 6).map(([id, n], i) => `<span style="--d:${(i * .18).toFixed(2)}s">Obtain ${bagIcon(id)}<b>${esc(WonderGear.bagItemById[id]?.name || id)} ×${fmt(n)}</b></span>`).join('');
   resultShow({ win: true, title: 'Raid Completed', kicker: all.length + ' sweep' + (all.length === 1 ? '' : 's'), stars: 3,
     body: `<div class="md-obtain">${lines}</div><p class="md-got">Items Obtained</p><div class="bag-gains md-strip-gains">${Object.entries(sum).map(([id, n]) => bagGain({ kind: 'item', id, n })).join('')}${bagGain({ kind: 'gold', n: gold })}${typeof cuTile === 'function' ? gear.map(p => cuTile(p)).join('') : ''}</div>

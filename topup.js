@@ -281,7 +281,7 @@ function tpTiles(c) {
 function showTopup() {
   clearInterval(topupTimer); bagArtVars();
   if (!['fest', 'cache', 'weekly', 'stone', 'prisms'].includes(topupTab)) topupTab = 'prisms';
-  const tabs = [['fest', 'Top-up Fest', 'quests'], ['cache', 'Triple Treat', 'gift'], ['weekly', 'Weekly Packs', 'chest'], ['stone', 'Stone Pack', 'craft'], ['prisms', 'Prisms', 'crystals']];
+  const tabs = [['fest', 'Top-up Fest', 'quests'], ['cache', 'Triple Treat', 'gift'], ['weekly', 'Weekly Packs', 'chest'], ['stone', 'Stone Pack', 'craft'], ['prisms', 'Prisms', 'prism']];
   let body = '';
   if (topupTab === 'prisms') body = `<div class="tp-grid">${Topup.prismPacks.map((p, i) => { const first = !Topup.state(S).first.includes(p.id);
     return `<button class="tp-card" onclick="topupAsk('${p.id}')">${denPlain}${first ? '<i class="tp-x2">First buy ×2</i>' : ''}<b class="tp-amt">${prismIcon()}${fmt(p.prisms)}</b><img class="tp-pile" src="${artPath('topup-pile-' + (i + 1))}" alt=""><small class="tp-gift">Gift: ${pearlIcon()} × ${fmt(p.prisms * Topup.pearlsPerPrism)}</small><span class="tp-price">${euro(p.eur)}</span></button>`; }).join('')}</div>`;

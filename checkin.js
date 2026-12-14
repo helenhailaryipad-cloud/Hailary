@@ -76,7 +76,7 @@ function blessPay(give) {
     else WonderGear.bagAdd(S, k, n);
   }
 }
-function blessIcon(k) { return k === 'gold' ? uiIcon('gold') : k === 'prisms' ? uiIcon('crystals') : k === 'wishes' ? uiIcon('wishes') : bagIcon(k); }
+function blessIcon(k) { return k === 'gold' ? uiIcon('gold') : k === 'prisms' ? uiIcon('prism') : k === 'wishes' ? uiIcon('wishes') : bagIcon(k); }
 function blessName(k) { return k === 'gold' ? 'Gold' : k === 'prisms' ? 'Prisms' : k === 'wishes' ? 'Wishes' : WonderGear.bagItemById[k].name; }
 function blessHue(k) { return k === 'gold' ? '#e8a830' : k === 'prisms' ? '#c84a6a' : k === 'wishes' ? '#7a4fc8' : bagHue(WonderGear.bagItemById[k].rarity); }
 function blessTile(k, n, cls = '', extra = '') { return `<span class="bl-tile ${cls}" style="--rarity:${blessHue(k)}" title="${blessName(k)}">${blessIcon(k)}<b>${fmt(n)}</b>${extra}</span>`; }
@@ -104,7 +104,7 @@ function showBlessings() {
   } else {
     const marked = Blessings.days.slice(0, Blessings.length(v.cycle)).map((d, i) => d[2] ? blessTile(d[0], d[1], i < v.n ? 'dim' : '', `<small class="bl-dn">Day ${i + 1}</small>`) : '').join('');
     body = `<div class="bl-sheet pass"><h2>Blessing Pass</h2><p>Doubles every day marked <i class="bl-x2 on">Pass ×2</i> for the whole month, including the marked days you have already claimed.</p><div class="bl-passgrid">${marked}</div>
-      ${v.pass ? '<p class="bl-active">Active until the end of ' + Blessings.monthName(v.cycle) + '</p>' : `<button class="bl-buy" onclick="blessPass()">${denPlain}${uiIcon('crystals')}${Blessings.passPrice}</button>`}</div>`;
+      ${v.pass ? '<p class="bl-active">Active until the end of ' + Blessings.monthName(v.cycle) + '</p>' : `<button class="bl-buy" onclick="blessPass()">${denPlain}${uiIcon('prism')}${Blessings.passPrice}</button>`}</div>`;
   }
   $('#main').innerHTML = `<section class="bl-room" style="--bl-banner:url('${artPath('blessings-banner')}')">
     <div class="bl-head"><h1><span>Daily Blessings</span></h1></div>

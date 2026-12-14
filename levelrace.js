@@ -104,7 +104,7 @@ if (typeof globalThis !== 'undefined') globalThis.LevelRace = LevelRace;
 // racer just ahead), seven milestone rows (Claim / Claimed / locked), bottom bar Ranking / Rank rewards / Gain EXP / ?.
 function lrClock(ms) { const s = Math.max(0, Math.floor(ms / 1000)), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60); return d ? d + 'd ' + h + 'h' : h + 'h ' + String(m).padStart(2, '0') + 'm'; }
 function lrPop(html) { popup(html); $('#modal').classList.add('bw-pop', 'lr-pop'); }
-function lrPrism() { return typeof prismIcon === 'function' ? prismIcon() : uiIcon('crystals'); }
+function lrPrism() { return typeof prismIcon === 'function' ? prismIcon() : uiIcon('prism'); }
 function lrGains(g) {
   if (typeof bagArtVars === 'function') bagArtVars();
   const pe = typeof pearlIcon === 'function' ? pearlIcon() : '';

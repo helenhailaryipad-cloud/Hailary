@@ -214,7 +214,7 @@ function showParty() {
   const rank = Party.rankOf(v.best, v.bestAt, v.period), claim = partyClaimable(v);
   const crew = [5, 8, 10, 3, 1].map((t, i) => `<img class="pp-pet pp-pet${i}" src="${partyArt(t)}" alt="${Party.tiers[t - 1][1]}">`).join('');
   $('#main').innerHTML = `<section class="pp-room" style="--ppbg:url('${artPath('comp-party-bg')}')">
-   <div class="pp-top"><button data-back aria-label="Back" onclick="go('games')">‹</button><span class="pp-time">${partyClock(Party.ends(v.period) - Date.now())}</span><span class="pp-wallet">${uiIcon('crystals')}<b>${fmt(S.scales || 0)}</b></span></div>
+   <div class="pp-top"><button data-back aria-label="Back" onclick="go('games')">‹</button><span class="pp-time">${partyClock(Party.ends(v.period) - Date.now())}</span><span class="pp-wallet">${uiIcon('prism')}<b>${fmt(S.scales || 0)}</b></span></div>
    <h1 class="pp-title">Lagoon Gala</h1>
    <div class="pp-score"><span>My Point: <b>${fmt(v.best)}</b></span><span>My Rank: <b>${rank || 'None'}</b></span></div>
    <button class="pp-side pp-help" onclick="partyRules()">${denPlain}?</button>
@@ -314,11 +314,11 @@ function partyUnlock(c) {
   const v = S.party; if (v.unlock[c]) return partyTrack();
   const name = c === 'a' ? 'Pearl Pass' : 'Coral Crown', open = Party.colGifts(v, c, true);
   popup(`<div class="pp-offer ${c}" style="--ppbg:url('${artPath('comp-party-bg')}')"><img class="pp-offer-pet" src="${partyArt(c === 'a' ? 10 : 11)}" alt="">
-   <span class="pp-value">Value ${uiIcon('crystals')} ${fmt(Party.value[c])}</span><h2>${name}</h2>
+   <span class="pp-value">Value ${uiIcon('prism')} ${fmt(Party.value[c])}</span><h2>${name}</h2>
    <div class="pp-offer-box"><small>All available rewards after purchase</small><div class="pp-gl pp-scroll">${partyGifts(Party.colGifts(v, c, false))}</div>
     <small>Current level rewards after purchase</small><div class="pp-gl pp-scroll">${Object.keys(open).length ? partyGifts(open) : '<p class="pp-p">Reach 1 point first</p>'}</div></div>
-   <p class="pp-refund">Returned immediately after purchase ${uiIcon('crystals')} <b>${Party.refund[c]}</b></p>
-   <button class="primary pp-buy" onclick="partyUnlockBuy('${c}')">${denPlain}${uiIcon('crystals')} ${fmt(Party.unlock[c])}</button></div>`);
+   <p class="pp-refund">Returned immediately after purchase ${uiIcon('prism')} <b>${Party.refund[c]}</b></p>
+   <button class="primary pp-buy" onclick="partyUnlockBuy('${c}')">${denPlain}${uiIcon('prism')} ${fmt(Party.unlock[c])}</button></div>`);
 }
 function partyUnlockBuy(c) {
   const v = S.party; if (!Party.unlockCol(v, S, c)) return toast('Not enough prisms (' + Party.unlock[c] + ')');
@@ -326,7 +326,7 @@ function partyUnlockBuy(c) {
 }
 function partyPacksPop() {
   const v = S.party;
-  popup(`<h2>Gift Pack</h2><div class="pp-packs">${Party.packs.map(p => { const n = v.packs[p.id] || 0; return `<div class="pp-pack"><div><b>${p.name}</b><small>Event purchase limit: ${n}/${p.limit}</small></div><div class="pp-gl">${partyGifts(p.give)}</div><button class="primary" ${n >= p.limit ? 'disabled' : ''} onclick="partyBuyPack('${p.id}')">${denPlain}${n >= p.limit ? 'Sold out' : uiIcon('crystals') + ' ' + p.price}</button></div>`; }).join('')}</div><p class="pp-p">Packs cost prisms (real-money payment is not built).</p>`);
+  popup(`<h2>Gift Pack</h2><div class="pp-packs">${Party.packs.map(p => { const n = v.packs[p.id] || 0; return `<div class="pp-pack"><div><b>${p.name}</b><small>Event purchase limit: ${n}/${p.limit}</small></div><div class="pp-gl">${partyGifts(p.give)}</div><button class="primary" ${n >= p.limit ? 'disabled' : ''} onclick="partyBuyPack('${p.id}')">${denPlain}${n >= p.limit ? 'Sold out' : uiIcon('prism') + ' ' + p.price}</button></div>`; }).join('')}</div><p class="pp-p">Packs cost prisms (real-money payment is not built).</p>`);
 }
 function partyBuyPack(id) { const give = Party.buyPack(S.party, S, id); if (!give) return toast('Not enough prisms or sold out'); partyPay(give); save(); wallet(); partyPacksPop(); toast('Pack bought'); }
 function partyRankPop() {

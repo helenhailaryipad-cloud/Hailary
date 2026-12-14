@@ -241,7 +241,7 @@ function showAegisRoom() {
   aegisRushState();
   const lv = AegisRoom.level(S), v = AegisRoom.data(S), all = wgCP(AegisRoom.bonus(S));
   if (agTab === 'morph' && !AegisRoom.looks.some(m => m.id === agSel && m.rar === agRar)) { const l = AegisRoom.looks.filter(m => m.rar === agRar); agSel = (l.find(m => AegisRoom.stars(S, m.id)) || l[0]).id; }
-  const top = `<div class="wg-top"><button class="wg-back" data-back onclick="aegisBack()" aria-label="Back">‹</button><b class="wg-ribbon">Aegis</b><span class="wg-wal">${uiIcon('gold')}${fmt(S.gold || 0)}</span><span class="wg-wal">${uiIcon('crystals')}${fmt(S.scales || 0)}</span></div>`;
+  const top = `<div class="wg-top"><button class="wg-back" data-back onclick="aegisBack()" aria-label="Back">‹</button><b class="wg-ribbon">Aegis</b><span class="wg-wal">${uiIcon('gold')}${fmt(S.gold || 0)}</span><span class="wg-wal">${uiIcon('prism')}${fmt(S.scales || 0)}</span></div>`;
   const m = agTab === 'morph' ? AegisRoom.getLook(agSel) : null, st = m ? AegisRoom.stars(S, m.id) : 0, shown = m ? m.id : AegisRoom.look(S);
   const title = m ? `${st ? st + '-star ' : ''}${m.name}` : `${agTS(lv)} ${AegisRoom.lookName(shown)}`;
   const lit = m ? st : AegisRoom.star(lv), moon = lit > 10, starRow = `<div class="wg-stars ${moon ? 'ag-moons' : ''}">${Array.from({ length: 10 }, (_, i) => `<i class="${i < (moon ? lit - 10 : lit) ? 'on' : ''}">${moon ? '☾' : '★'}</i>`).join('')}</div>`;

@@ -130,7 +130,7 @@ function showStarRoom() {
   StarForm.state(S);
   const lv = StarForm.level(S), v = StarForm.data(S), all = typeof wgCP === 'function' ? wgCP(StarForm.bonus(S)) : 0;
   const now = StarForm.growth(S, lv), next = lv < StarForm.maxLv ? StarForm.growth(S, lv + 1) : null, need = StarForm.need(lv), pts = v.pts || 0;
-  const top = `<div class="wg-top"><button class="wg-back" data-back onclick="starBack()" aria-label="Back">‹</button><b class="wg-ribbon">Starform</b><span class="wg-wal">${uiIcon('gold')}${fmt(S.gold || 0)}</span><span class="wg-wal">${uiIcon('crystals')}${fmt(S.scales || 0)}</span></div>`;
+  const top = `<div class="wg-top"><button class="wg-back" data-back onclick="starBack()" aria-label="Back">‹</button><b class="wg-ribbon">Starform</b><span class="wg-wal">${uiIcon('gold')}${fmt(S.gold || 0)}</span><span class="wg-wal">${uiIcon('prism')}${fmt(S.scales || 0)}</span></div>`;
   const stage = `<div class="wg-stage sf-stage fm-stage" style="background-image:url('${artPath('starform-bg')}')"><b class="wg-cp">⚔ ${fmt(all)}</b><div class="fm-show"><i class="fm-halo"></i><img class="fm-hero" src="${typeof reinaWorldLookPath === 'function' ? reinaWorldLookPath() : artPath('reina-avatar')}" alt=""></div>
     <div class="wg-side"><button class="wg-priv ${StarForm.privOn(S) ? 'on' : ''}" onclick="${StarForm.privOn(S) ? '' : "typeof cuOffers==='function'&&cuOffers('priv')"}">${denPlain}<small>Privilege</small><b>+${StarForm.privPct}%</b></button></div></div>`;
   const skills = StarForm.skills.map((k, i) => { const n = StarForm.skillLv(lv, k); return `<button class="wg-skb ${n ? '' : 'off'}" onclick="starSkill(${i})" aria-label="${k.name}">${denPlain}${starSkillIcon(i)}${n ? '' : `<small>Lv.${k.at}</small>`}</button>`; }).join('');
