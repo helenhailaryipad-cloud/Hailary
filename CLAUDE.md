@@ -4401,8 +4401,8 @@ packs, daily pack adds a Moon stone from 12 and a Sun stone at 15, SVIP Shop war
 in two rows of eight (`ptStrip(..., count)`, CSS "SVIP 1-15"). Code that loops SVIP levels reads `svipSteps.length`. Placeholders.
 Thresholds like the reference (same day, user photo of SVIP 9 at 92,055 / 181,760 points): SVIP 9 = 908.20 EUR, SVIP 10 = 1,817.60 EUR, then every level
 twice the one before (11 3,635 ... 15 58,163 EUR); 1-8 = 1.09 / 10.99 / 25 / 50 / 100 / 200 / 350 / 600 EUR. EXP Bonus SVIP 9 +55% and Devour +45% as in
-the photo (curves reshaped), SVIP 9 pack 1,888 prisms (struck 19,420), later packs shifted up. Points cap 1e8. Not built from the photo: Free Revival,
-Starfall Maze / Personal Boss / EXP Forest purchase perks.
+the photo (curves reshaped), SVIP 9 pack 1,888 prisms (struck 19,420), later packs shifted up. Points cap 1e8. Free Revival is NOT wanted (user: "hardly anyone uses it").
+Not built from the photo: Starfall Maze / Personal Boss / EXP Forest purchase perks.
 Own SVIP numbers (same day, user: "the reference hides every level above the next; with 1,817 at SVIP 10 the top could be 10-20 thousand; maybe not 100
 points a euro but our own, 135 or 150; think it over yourself"): `perEur` 150, thresholds REPLACE the ones above: SVIP 1-15 = 1.07 / 10.67 / 25 / 50 / 100 /
 200 / 350 / 600 / 1,000 / 1,800 / 3,000 / 5,000 / 8,000 / 12,000 / 20,000 EUR (160 ... 3,000,000 points). Every level's card shows "Needs N SVIP points ·
