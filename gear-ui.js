@@ -215,6 +215,9 @@ function transferGear(uid,stored){
  S.equipment=eq;save();refreshEquipmentSurface();
 }
 
+// Server level chip under the EXP bar (2026-12-14): server level and her EXP rate; a tap explains it.
+function serverChip(){const v=WonderProgress.server(S),c=v.mul<1?'down':v.mul>1?'up':'';return `<button class="srv-chip ${c}" onclick="serverInfo()">${denPlain}<span>Server Lv. ${fmt(v.level)}</span><b>EXP ×${v.mul}</b></button>`}
+function serverInfo(){const v=WonderProgress.server(S),L=level();rulesPop(`<h2>Server level</h2><p>The server is ${Math.floor(v.day)} days old and stands at <b>Lv. ${fmt(v.level)}</b>. You are Lv. ${fmt(L)}: your EXP is <b>×${v.mul}</b>.</p><p>Heroes far above the server level earn less EXP (down to ×0.2); heroes behind it earn more (up to ×3) and catch up. Close to the server level nothing changes. The server level rises every day.</p><p>This works on top of every EXP bonus.</p>`)}
 function reinaCharacter(records=false){
  const st=stats(),progress=WonderProgress,cap=level()===progress.maxLevel;
  const xpp=progress.into(S.xp),xp=xpp.cur,xpNeed=xpp.need;
@@ -225,7 +228,7 @@ function reinaCharacter(records=false){
  <div class="reina-display"><div class="reina-plinth"></div><div class="reina-sheet-wings">${artImage(S.wings,'')}</div><img class="reina-figure" src="${reinaLookPath(false)}" alt="Reina"><div class="reina-familiar">${dragonSVG(item(S.dragon))}</div>
  <aside><button onclick="go('fashion')">${uiIcon('equipment')}Fashion</button><button onclick="go('settings')">${uiIcon('settings')}Settings</button></aside></div>
  <button class="reina-power" aria-label="Combat power and all attributes" onclick="openHeroStats()">${statIcon('power')}${fmt(st.power)}</button>
- <section class="reina-values${records&&typeof Achieve!=='undefined'?' ach-on':''}">${records?(typeof Achieve!=='undefined'?achPanel():`<div class="reina-records">${history.map(([name,n])=>`<div>${name}<b>${fmt(n||0)}</b></div>`).join('')}</div>`):`<div class="reina-exp"><b>EXP</b><div role="progressbar" aria-label="Level experience" aria-valuenow="${xp}" aria-valuemax="${xpNeed}"><i style="width:${100*xp/xpNeed}%"></i><span>${cap?'MAX':progress.bar(S.xp).text}</span></div></div><div class="reina-grid">${attributes}</div><button class="reina-details" onclick="openHeroStats()">All attributes ›</button>`}</section>
+ <section class="reina-values${records&&typeof Achieve!=='undefined'?' ach-on':''}">${records?(typeof Achieve!=='undefined'?achPanel():`<div class="reina-records">${history.map(([name,n])=>`<div>${name}<b>${fmt(n||0)}</b></div>`).join('')}</div>`):`<div class="reina-exp"><b>EXP</b><div role="progressbar" aria-label="Level experience" aria-valuenow="${xp}" aria-valuemax="${xpNeed}"><i style="width:${100*xp/xpNeed}%"></i><span>${cap?'MAX':progress.bar(S.xp).text}</span></div></div>${cap?'':serverChip()}<div class="reina-grid">${attributes}</div><button class="reina-details" onclick="openHeroStats()">All attributes ›</button>`}</section>
  <div class="reina-sheet-nav"><button data-back aria-label="Back to city" onclick="go('home')">‹</button><button aria-pressed="${!records}" onclick="reinaCharacter()">${uiIcon('hero')}Character</button><button aria-pressed="false" onclick="openTitles('character')">${uiIcon('laurel')}Title${typeof titleDue==='function'&&titleDue()?'<em class="reina-dot"></em>':''}</button></div></section>`;
 }
 
