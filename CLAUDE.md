@@ -4433,8 +4433,8 @@ placed so the server stands at its own level (old saves feel nothing at first; a
 re-anchors it). Server level by days open `SRV_PACE` (Lv. 100 day 1, 285 day 7, 550 day 30, 820 day 90, 1010 day 180, 1500 day 730).
 Her level is read as "server days": more than `SRV_GRACE` 1 day ahead = EXP x (1 - .1 per further day), at least x.2; more than 1 day
 behind = EXP x (1 + .05 per further day), at most x3. `award` applies it to every EXP gain (on top of all EXP bonuses); the EXP Forest
-preview too. Character page: chip "Server Lv. N · EXP ×m" under the EXP bar (red below 1, green above), tap = short rules (`serverChip`,
-`serverInfo`, CSS "Server level chip"). Sim, level day 90 / 180: light 731 / 972, half 770 / 996, full 798 / 1012, pay 826 / 1017, whale
+preview too. HIDDEN everywhere (user 2026-12-14: in the reference nothing explains it, "otherwise the top players stop buying EXP
+potions"): the Character page chip of the first build was removed; never show the server level or the rate. Sim, level day 90 / 180: light 731 / 972, half 770 / 996, full 798 / 1012, pay 826 / 1017, whale
 833 / 1019 (before, day 90: half 690, full 767-777, pay 855, whale 967); power still follows spending (day 180: light 9.8M, full 31M,
 whale 39M). Placeholders.
 
@@ -4447,3 +4447,5 @@ game, user: "otherwise nobody buys the potions"). Bag Use = a toast, no window. 
 (`xpPotHome`, CSS "EXP Potion timer"). Sold in the General Store, Materials tab, "EXP Potions · no limit" (`Store.potions` 288 / 888 prisms,
 `potBuy`, `storePot`). Also: 2x in the Treasure Hunt satchel (weight 2), 3x in the Top-up Fest daily rows from EUR 10.99 (2 from EUR 104.99).
 Placeholders.
+1.5x EXP Potion (same day, user: "there is also 1.5"): `expPot15` (icon `forge-expPot15`), 3,000 Moon Pearls in the same store row (`Store.potions`
+third field 'pearls'), runs after x3 and x2 (`xpPot.c`).

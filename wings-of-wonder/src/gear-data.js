@@ -738,6 +738,7 @@ const bagItems=[
  {id:'chest2',name:'Moon Chest',kind:'Chest',rarity:'p',text:'Gold, crystals, star shards, one Purple piece of equipment and a surprise.',give:{gold:800,stone:6,shard:2,gear:0,rank:1},pick:['exp1','wish','sealbag']},
  {id:'chest3',name:'Winged Chest',kind:'Chest',rarity:'r',text:'A rich haul: gold, gems, forge essence, an Orange piece of the next tier, a Star of Wisdom and a rare surprise.',give:{gold:2000,gem:3,essence:5,gear:1,rank:2,item:{exp2:1}},pick:['petegg','wish','gembox']},
  {id:'gearbox',name:"Armourer's Crate",kind:'Chest',rarity:'o',text:'One Orange piece of equipment of the tier Reina can wear: crafting stock for 2-Star Red and finer.',give:{gear:0,rank:2}},
+ {id:'expPot15',name:'1.5x EXP Potion',kind:'Potion',rarity:'b',art:true,text:'EXP +50% for 1 hour. Each potion adds one more hour; a 2x or 3x EXP Potion runs first and this one waits.',give:{expPot:1.5}},
  {id:'expPot2',name:'2x EXP Potion',kind:'Potion',rarity:'p',art:true,text:'Doubles every EXP Reina earns for 1 hour. Each potion adds one more hour; a 3x EXP Potion runs first and this one waits.',give:{expPot:2}},
  {id:'expPot3',name:'3x EXP Potion',kind:'Potion',rarity:'r',art:true,text:'Triples every EXP Reina earns for 1 hour. Each potion adds one more hour.',give:{expPot:3}},
  {id:'stam',name:'Vigor Tonic',kind:'Tonic',rarity:'b',text:'Restores 20 boss energy spent today.',give:{stamina:1}},
