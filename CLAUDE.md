@@ -4474,3 +4474,12 @@ User: "put our prism instead of the crystals everywhere". Every place that showe
 the Prism Bazaar tab) now uses `uiIcon('prism')` = the same `gpt-icon` box with the painted `ui-prism` picture (CSS "Our prism everywhere"),
 so each room's icon sizing still applies. `uiIcon('crystals')` stays only for real crystal materials (Challenge essence / crystals, Realms
 synthesis stone, `statIcon`). New prism prices / wallets: use `uiIcon('prism')` (or `prismIcon()` for an `<img>`).
+
+## Chat preview loads pictures lazily (2026-12-14)
+User: "the iPad reloads; make the pictures load when you enter". The chat preview used to start by loading ~105 MB of pack-*.js
+(data URIs of gear, familiars, guardians, hairs, icons, wings, Star Rites, hud / left / forge icons ...), all held in memory at once.
+`build-chat-preview.py` now sends every PACKS family (except fish: the asset store refuses AVIF, so pack-fish.js stays, 2.7 MB) to
+the artifact's asset store, one file each; `pack-store.js` maps each path to its `/_blob/` url, so a picture is fetched only when a
+screen shows it. Version: 498 files, 156 MB (was 511, 258 MB); local test with a fake `/_blob/` server: JS heap ~31 MB after home.
+New art in those families: the build lists it in assets-todo.json (upload with asset: true, record in chat-assets.json; the upload
+results are also in the session transcript), as for STORE.

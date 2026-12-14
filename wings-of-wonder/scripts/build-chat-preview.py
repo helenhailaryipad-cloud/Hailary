@@ -52,7 +52,10 @@ for f in filter(None, tracked):
     rel = f[4:]
     if rel == 'server.js' or 'intro3d' in rel or rel.endswith('.glb') or UNUSED.match(rel) or UNUSED_MORE.match(rel) or rel == 'index.html': continue   # .glb is not a served type
     data = (SRC/rel).read_bytes()
-    if STORE.match(rel):
+    # Lazy art (2026-12-14, iPad reloads under memory pressure): the PACKS families used to be ~105 MB of data URIs in
+    # pack-*.js that every start loaded at once. They live in the asset store now, one file each, so a picture is fetched
+    # only when a screen shows it; WOW_PACK maps each path to its /_blob/ url (pack-store.js).
+    if STORE.match(rel) or any(rx.match(rel) for k, rx in PACKS.items() if k != 'fish'):   # fish are AVIF, which the store refuses: pack-fish.js stays
         rec = stored.get(rel); sha = hashlib.sha256(data).hexdigest()
         if rec and rec.get('sha') == sha: store_map[rel] = rec['url']
         else: store_todo.append(str(SRC/rel))
@@ -93,6 +96,7 @@ for f in filter(None, tracked):
 (out/'assets-todo.json').write_text(json.dumps(store_todo, indent=0))
 if store_todo: print(f'ASSET STORE: {len(store_todo)} files to upload (assets-todo.json); their art is missing until then')
 for k, m in packed.items():
+    if not m: continue
     (files/f'pack-{k}.js').write_text('(globalThis.WOW_PACK??={});Object.assign(WOW_PACK,' + json.dumps(m, separators=(',', ':')) + ');')
 # Shooting pose (fit-shoot-<dress>, -hands, -erase): one atlas picture per dress, 3000 x 1600 (garment | hands |
 # erase), loaded as an ordinary image only when that dress fights and cut apart by wowArtLazy (generated-art.js).
@@ -158,7 +162,7 @@ for out_name, names in BUNDLES.items():
 # The artifact host wraps the page in its own skeleton: keep only head links and body content.
 html = (SRC/'index.html').read_text()
 body = html[html.index('<body>')+6:]
-body = body.replace('<script src="art-meta.js"></script>', ''.join(f'<script src="pack-{k}.js"></script>' for k in [*PACKS, 'store']) + '<script src="art-meta.js"></script>')
+body = body.replace('<script src="art-meta.js"></script>', ''.join(f'<script src="pack-{k}.js"></script>' for k in [*(k for k in PACKS if packed[k]), 'store']) + '<script src="art-meta.js"></script>')
 for out_name, names in BUNDLES.items():
     tags = ''.join(f'<script src="{n}"></script>' for n in names)
     assert tags in body, 'index.html script order changed: update BUNDLES (' + out_name + ')'
@@ -178,4 +182,4 @@ print(f'delta vs last published build: {sum(v is not None for v in delta.values(
 for i in range(0, len(names), 250):
     (out/f'files-{i//250+1}.json').write_text(json.dumps({n: n for n in names[i:i+250]}))
 total = sum((files/n).stat().st_size for n in names)
-print(f'{len(names)} files, {total/1e6:.1f} MB, biggest pack {max((files/f"pack-{k}.js").stat().st_size for k in PACKS)/1e6:.1f} MB')
+print(f'{len(names)} files, {total/1e6:.1f} MB, biggest pack {max([0]+[(files/f"pack-{k}.js").stat().st_size for k in PACKS if packed[k]])/1e6:.1f} MB')
