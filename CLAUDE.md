@@ -4493,3 +4493,13 @@ costs a Wish Ticket or 10 Moon Pearls (`summonWells.basic.unit` 10, `summonPay` 
 Wish Garden (pearl-entry realm) pays Wish Tickets. Saved wishes become pearls once on load (`wishesToPearls`, `WISH_PEARL` 5, in
 `normalizeAdventure`); `tickets` stays in saves at 0. The old Wishing Tree screen (`wish`, `roll`) is unreachable (More tile, sub-tab and
 "Make a wish" removed; a saved `wish` screen opens home). Icon `uiIcon('pearl')`. Placeholders.
+
+## Economy: pets and the pearl summon (2026-12-14)
+After Wishes became Moon Pearls, Basic Summon at 10 pearls allowed ~900 draws a day (pearls ~9k a day): `summonWells.basic.unit` 200
+(Wish Ticket = one draw = 200 pearls when used). The sim bot never summoned, starred or deployed pets (so pets looked like ~1% of
+power): it now hatches eggs, Basic-summons (Wish Tickets, then pearls: light 5 / half 10 / full 20 a day, payers 80, whale 400),
+uses Star Orbs, stars every pet, deploys the strongest in the team + assist slots, and drinks Vigor Tonics (~8 a day from many small
+sources) on more guardians. Free players then maxed pet stars by day 90 (avg 5.3 / 6), so stars cost `petStarShards` 50 / 100 / 150 /
+200 / 250 / 300 (was 20 ... 120), each star +`PET_STAR_PCT` 10% pet ATK, pets lend `PET_LEND` 3 (was 4); the first starter pack gives
+500 shards (stars 1-4). Sim day 90: light Lv. 732 / 4.1M, full 820 / 8.4M, pay (EUR 228) 838 / 15.9M, whale (EUR 2,682) 840 / 22.9M;
+pets 26-35% of power (more for payers), companions 22-34, gear 28-34. Pearls still pile (full ~600k on day 90). Placeholders.
