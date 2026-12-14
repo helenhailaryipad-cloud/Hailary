@@ -175,7 +175,7 @@ function matDunRoom(tabs) {
     + (d.extra ? `<span class="md-loot" title="${esc(WonderGear.bagItemById[d.extra[0]].name)}: ${Math.round(d.extra[1][matDiff] * 100)}% a run">${bagIcon(d.extra[0])}<b>${Math.round(d.extra[1][matDiff] * 100)}%</b></span>` : '')
     + (typeof CompUp !== 'undefined' && CompUp.keys.includes(d.comp) ? CompUp.charmsOf(d.comp).slice(0, 2).map(c => tile(bagIcon(c.id), CompUp.dungeon.charms[matDiff], c.name)).join('')
       + `<span class="md-loot" title="Spirit Tierstone: ${Math.round(CompUp.dungeon.stone[matDiff] * 100)}% a run">${bagIcon('compStone')}<b>${Math.round(CompUp.dungeon.stone[matDiff] * 100)}%</b></span>` + `<span class="md-loot" title="One companion gear piece a run">${cuGearArt(d.comp, 0)}<b>×1</b></span>` : '');
-  const strip = MatDun.list.map(x => `<button class="${x.id === d.id ? 'on' : ''}" onclick="matPick='${x.id}';matDiff=0;cityGameplay()">${denPlain}${x.short || x.name.replace(' Dungeon', '')}${MatDun.left(S, x.id) > 0 && x.open[0] <= lv ? '<em></em>' : ''}</button>`).join('') + `<button onclick="matPick='realms';cityGameplay()">${denPlain}Realms</button>`;
+  const strip = matStrip(d.id, lv);
   return `<div class="md-room">
     <div class="md-banner"><img src="${matArt(d)}" alt=""><h2>${d.name}</h2><p>Plenty of ${d.what} upgrade materials!</p></div>
     <div class="md-cards">${cards}</div>
@@ -185,6 +185,21 @@ function matDunRoom(tabs) {
       <div class="md-go"><button class="md-raid dbl" ${three && open ? '' : 'disabled'} onclick="matDouble()">${denPlain}<em>3×</em>Double Sweep</button><small>${typeof pearlIcon === 'function' ? pearlIcon() : ''}${fmt(MatDun.doublePrice)}</small></div>
       <div class="md-att"><small>Attempts</small><b class="${left > 0 ? '' : 'no'}">${Math.max(0, left)}/${MatDun.free}</b><button onclick="matBuyPop()">${denPlain}+</button><small>Extra ${v.bought[d.id] || 0}/${MatDun.maxBuy(S)}</small></div></div>
     <div class="md-strip">${strip}</div>${tabs}</div>`;
+}
+// Dungeon tabs like the reference's strip (user photos 2026-12-14): one band of equal cells with dividers, the reference's
+// ten in its order (Mount, Wings, Soulforge, Elf, Hallowed Bow, Radiance, Aura, Shield, Dragon, Cloak), then our own; a red "!"
+// where attempts are left; locked ones dimmed with their level; the chosen tab is kept in view.
+const MAT_TAB_ORDER = ['mount', 'wing', 'soul', 'elf', 'holy', 'rad', 'aura', 'aegis', 'dragon', 'cloak'];
+const MAT_TAB_NAME = { mount: 'Mount', wing: 'Wings', soul: 'Soulforge', elf: 'Elf', holy: 'Hallowed Bow', rad: 'Radiance', aura: 'Pet Aura', aegis: 'Aegis', dragon: 'Dragon', cloak: 'Cloak' };
+function matTabs() {
+  const pos = id => { const i = MAT_TAB_ORDER.indexOf(id); return i < 0 ? 99 : i; };
+  return MatDun.list.map((x, i) => [x, i]).sort((a, b) => pos(a[0].id) - pos(b[0].id) || a[1] - b[1]).map(a => a[0]);
+}
+function matStrip(cur, lv, realms) {
+  const cells = matTabs().map(x => { const open = x.open[0] <= lv || !!window.WOW_NO_GATE;
+    return `<button class="${x.id === cur ? 'on' : ''}${open ? '' : ' lk'}" onclick="matPick='${x.id}';matDiff=0;cityGameplay()">${denPlain}<span>${MAT_TAB_NAME[x.id] || x.short || x.name.replace(' Dungeon', '')}</span>${open ? (MatDun.left(S, x.id) > 0 ? '<em>!</em>' : '') : `<small>🔒Lv.${x.open[0]}</small>`}</button>`; }).join('');
+  setTimeout(() => { const st = document.querySelector('.md-strip'), b = st && st.querySelector('.on'); if (b) st.scrollLeft = b.offsetLeft - (st.clientWidth - b.offsetWidth) / 2; }, 0);
+  return cells + `<button class="${realms ? 'on' : ''}" onclick="matPick='realms';cityGameplay()">${denPlain}<span>Realms</span></button>`;
 }
 function matShow(title, res, d) {
   const g = WonderGear, item = g.bagItemById[res.mat];
