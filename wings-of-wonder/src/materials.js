@@ -27,7 +27,7 @@ const MatDun = {
     { id: 'rad', mat: 'rxEssence', name: 'Radiant Spire', short: 'Radiant', what: 'Radiance', open: [600, 650, 700, 750], mats: [3, 5, 8, 12], extra: ['rxHoly', [.1, .15, .22, .3]], art: 'radiance-aurora', btn: ['Radiance', "radRoomOpen('up','cityGameplay')"] }
   ],
   diffs: ['Hard', 'Elite', 'Nightmare', 'Hell'],
-  free: 2, buyMax: 3, buyBase: 0, buyPrice: 30, // 2 free attempts a UTC day; purchases a day = SVIP perk `matBuy` (user 2026-12-14: SVIP 4-6 +1, 7-9 +2, 10+ +3); prisms each
+  free: 2, buyMax: 6, buyBase: 0, buyPrice: 30, // 2 free attempts a UTC day; purchases a day = SVIP perk `matBuy` (user 2026-12-14: SVIP 4-6 +1, 7-9 +2, 10-12 +3, 13 +4, 14 +5, 15 +6); prisms each
   maxBuy(s) { return Math.min(this.buyMax, this.buyBase + (typeof Patron !== 'undefined' ? Patron.perk(s, 'matBuy') : 0)); },
   doublePrice: 500,                           // Moon Pearls for a Double Sweep (x3)
   sweepMul: 2, doubleMul: 3,
@@ -244,7 +244,7 @@ function matBuyPop(id = matPick) {
   const d = MatDun.get(id), v = MatDun.state(S), b = v.bought[d.id] || 0, max = MatDun.maxBuy(S), room = Math.max(0, max - b);
   matBuyN = Math.max(room ? 1 : 0, Math.min(matBuyN, room));
   const lv = typeof Patron !== 'undefined' ? Patron.level(S) : 0;
-  let nx = -1; if (typeof Patron !== 'undefined') for (let k = lv + 1; k <= 10; k++) if (Math.min(MatDun.buyMax, MatDun.buyBase + Patron.perks.matBuy.v[k]) > max) { nx = k; break; }
+  let nx = -1; if (typeof Patron !== 'undefined') for (let k = lv + 1; k < Patron.perks.matBuy.v.length; k++) if (Math.min(MatDun.buyMax, MatDun.buyBase + Patron.perks.matBuy.v[k]) > max) { nx = k; break; }
   const crown = (n, txt, cls) => `<div class="mb-lv ${cls}"><span>👑<b>SVIP ${n}</b></span><small>${txt}</small></div>`;
   popup(`<div class="md-pop mb-pop"><h2>Number of purchases</h2><p>Spend <b>${fmt(matBuyN * MatDun.buyPrice)}</b> prisms to buy <b>${matBuyN}</b> ${esc(d.name)} attempt${matBuyN === 1 ? '' : 's'}?</p>
     <div class="mb-row">${crown(lv, `Can buy <b>${b}/${max}</b> a day`, 'now')}${nx > 0 ? `<i>➜</i>${crown(nx, `Can buy <b>${Math.min(MatDun.buyMax, MatDun.buyBase + Patron.perks.matBuy.v[nx])}</b> a day`, 'next')}` : ''}</div>

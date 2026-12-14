@@ -4393,3 +4393,10 @@ CSS "Material dungeon tabs like the reference's strip".
 User: "2 attempts guaranteed; +1 for SVIP 4-6, +2 for SVIP 7-9, +3 for SVIP 10-12". Every material dungeon: 2 free attempts a UTC day;
 bought attempts (30 prisms each) only from SVIP 4: `MatDun.buyBase` 0, SVIP perk `matBuy` [0,0,0,0,1,1,1,2,2,2,3] (patron.js). Below SVIP 4
 the page reads "Buy from SVIP 4". Our SVIP stops at 10 (= the reference's 10-12 step). Earlier notes ("1 + SVIP perk", "SVIP 5-9 +1") are outdated.
+
+## SVIP 1-15 (2026-12-14)
+User: "we could invent VIP 15" (the reference has SVIP 20; free VIP stays 1-10 by Challenge). `Patron.svipSteps` has 15 thresholds (SVIP 11-15 at
+4,000 / 6,000 / 8,500 / 12,000 / 17,000 EUR = 400k ... 1.7M points), names Aurora Sovereign (11-13) / Celestial Sovereign (14-15), every `perks`
+array 16 values (EXP up to +80%, chests 8, energy +25%, sweeps +5; matBuy 10-12 +3, 13 +4, 14 +5, 15 +6, `MatDun.buyMax` 6), five more Exclusive
+packs, daily pack adds a Moon stone from 12 and a Sun stone at 15, SVIP Shop wares ps12-ps14 (need 11 / 13 / 15). The level strip has 15 buttons
+in two rows of eight (`ptStrip(..., count)`, CSS "SVIP 1-15"). Code that loops SVIP levels reads `svipSteps.length`. Placeholders.

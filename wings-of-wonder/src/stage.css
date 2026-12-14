@@ -19864,3 +19864,5 @@ body[data-screen=guide] #main{padding:0!important;height:100dvh;overflow:hidden}
 #stage #main .md-strip button small{font:700 min(2.4cqw,1.5cqh)/1 Arial,sans-serif;color:#8aa0b8}
 .md-strip button em{all:unset;position:absolute;right:4px;top:3px;display:grid;place-items:center;width:15px;height:17px;border-radius:5px;background:#e0443a;color:#fff;font:900 11px/1 Arial,sans-serif;font-style:normal;border:1.5px solid #fff}
 #stage #main .md-strip button.on.lk,#stage #main .md-strip button.on small{color:#fff}
+/* SVIP 1-15 (2026-12-14): the level strip runs in two rows of eight */
+#stage .pt-strip.n15{grid-template-columns:repeat(8,1fr);row-gap:7px}

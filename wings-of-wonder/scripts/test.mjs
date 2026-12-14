@@ -775,7 +775,7 @@ vm.runInContext(`{
  if(M.left(S,'mount',t)!==0||M.raid(S,'mount',0,1e9,30,t))throw Error('2 attempts a day');
  if(M.left(S,'mount',t+864e5)!==2)throw Error('Attempts reset at 00:00 UTC');
  if(M.maxBuy(S)!==0||M.buy(S,'mount',t+864e5))throw Error('No purchases below SVIP 4');
- const px=Patron.svipSteps;for(const [lv,n] of [[4,1],[6,1],[7,2],[9,2],[10,3]]){S.patron={xp:px[lv-1]};if(M.maxBuy(S)!==n)throw Error('SVIP '+lv+' buys '+n);}S.patron={xp:px[3]};
+ const px=Patron.svipSteps;for(const [lv,n] of [[4,1],[6,1],[7,2],[9,2],[10,3],[12,3],[13,4],[14,5],[15,6]]){S.patron={xp:px[lv-1]};if(M.maxBuy(S)!==n)throw Error('SVIP '+lv+' buys '+n);}S.patron={xp:px[3]};
  S.scales=100;if(!M.buy(S,'mount',t+864e5)||S.scales!==70)throw Error('Extra attempt for 30 prisms');
  S.pearls=600;const d=M.double(S,'mount',0,30,t+864e5);if(!d||d.n!==18||S.pearls!==100)throw Error('Double Sweep 3x for 500 pearls');
  if(!valid(S))throw Error('Material save valid');S.matdun.stars={mount:[4,0,0,0]};if(valid(S))throw Error('5 stars refused');
