@@ -216,7 +216,7 @@ function transferGear(uid,stored){
 }
 
 // Server level chip under the EXP bar (2026-12-14): server level and her EXP rate; a tap explains it.
-function serverChip(){const v=WonderProgress.server(S),c=v.mul<1?'down':v.mul>1?'up':'';return `<button class="srv-chip ${c}" onclick="serverInfo()"><span>Server Lv. ${fmt(v.level)}</span><b>EXP ×${v.mul}</b></button>`}
+function serverChip(){const v=WonderProgress.server(S),c=v.mul<1?'down':v.mul>1?'up':'';return `<button class="srv-chip ${c}" onclick="serverInfo()">${denPlain}<span>Server Lv. ${fmt(v.level)}</span><b>EXP ×${v.mul}</b></button>`}
 function serverInfo(){const v=WonderProgress.server(S),L=level();rulesPop(`<h2>Server level</h2><p>The server is ${Math.floor(v.day)} days old and stands at <b>Lv. ${fmt(v.level)}</b>. You are Lv. ${fmt(L)}: your EXP is <b>×${v.mul}</b>.</p><p>Heroes far above the server level earn less EXP (down to ×0.2); heroes behind it earn more (up to ×3) and catch up. Close to the server level nothing changes. The server level rises every day.</p><p>This works on top of every EXP bonus.</p>`)}
 function reinaCharacter(records=false){
  const st=stats(),progress=WonderProgress,cap=level()===progress.maxLevel;
