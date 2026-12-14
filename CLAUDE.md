@@ -4459,3 +4459,11 @@ SVIP emblem (`xpPotHome`, `.city-xppot`: tiny pill, 20 px potion, "2x" and a liv
 the chip on the profile plate is gone.
 Docked (same day, user: "not floating in the air, stick it somewhere"): the tiny timer pill sits in the place pill's row ("Sky Garden"), just
 left of it (`xpPotDock` measures the place pill after render, fonts and resize); not at the top centre any more.
+Moved again (same day, user: "why stick one on another; the bottom right has room"): the timer is in the bottom-right corner, right of the
+chat strip (`.city-xppot` right 1.2%, bottom 6.5%); `xpPotDock` is gone.
+
+## Home wallet: our own currencies (2026-12-14)
+User: "why crystals? Crystals are my other game; we have our own currency, free and paid". The home wallet showed wishes and prisms with the
+reference-style crystal pictures `hud-gems` / `hud-prisms`. Now: Moon Pearls (free, quests; `ui-pearl`, blue pill `.cw-free`) and Prisms (paid,
+`ui-prism`, pink pill `button.cw-paid` with a gold "+" that opens the Prism Bazaar). The place ("Sky Garden") is a separate green map tag LEFT
+of the wallet in the same top row (`place-map` icon, `right:35%`), so currency and place no longer stack. CSS "Home wallet = our own currencies".
