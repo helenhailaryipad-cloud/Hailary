@@ -19868,3 +19868,6 @@ body[data-screen=guide] #main{padding:0!important;height:100dvh;overflow:hidden}
 #stage .pt-strip.n15{grid-template-columns:repeat(8,1fr);row-gap:7px}
 /* SVIP card: points each level needs */
 #stage #main .pt-room .pt-need{margin:2px 0 0;font:700 12px Arial,sans-serif;color:#7a6a50;text-align:center;text-shadow:none}
+/* EXP Forest purchases: small round + beside the entries line */
+#stage #main .exp-summary .exp-plus{display:inline-grid;place-items:center;width:30px;height:30px;min-height:0;margin-left:8px;padding:0!important;border-radius:50%;border:1.5px solid #c9a24a!important;background:linear-gradient(#fff6d8,#f0d27a)!important;color:#5a3a10;font:900 18px/1 Arial,sans-serif;text-shadow:none;box-shadow:none!important;vertical-align:middle}
+#stage #main .exp-summary .exp-plus::before{display:none}
