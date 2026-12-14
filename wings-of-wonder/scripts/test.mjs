@@ -29,7 +29,7 @@ vm.runInContext(fs.readFileSync('src/titles.js','utf8'),context);vm.runInContext
 vm.runInContext(fs.readFileSync('src/challenge.js','utf8'),context);
 
 vm.runInContext(fs.readFileSync('src/trail.js','utf8'),context);
-vm.runInContext(fs.readFileSync('src/heroes.js','utf8'),context);vm.runInContext(fs.readFileSync('src/tutorial.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/heroes.js','utf8'),context);vm.runInContext(fs.readFileSync('src/tutorial.js','utf8'),context);vm.runInContext(fs.readFileSync('src/guide.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/app.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/garden.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/realms.js','utf8'),context);
@@ -1729,6 +1729,21 @@ vm.runInContext(`{
  for(const bad of [{s:-1},{s:99},{d:2},{d:1,s:0},{s:1,b:{w:-1,pl:1}},[]])if(T.valid(bad))throw Error('Bad tips state rejected '+JSON.stringify(bad));
 }`,context);
 console.log('PASS: Beginner tips: only new heroes, step baselines, starter gift once, replay, skip, validation.');
+{
+ const G=vm.runInContext('Guide',context);if(G.sections.length!==7)throw Error('Guide has seven sections');
+ for(const sec of G.sections)for(const c of [sec,...sec.cards]){if(!fs.existsSync('src/assets/generated/'+c.pic+'.webp'))throw Error('Guide picture missing: '+c.pic)}
+ for(const sec of G.sections)for(const c of sec.cards){if(!c.name||!c.text||!c.go)throw Error('Guide card incomplete: '+c.name);
+  if(c.u&&!vm.runInContext('Unlocks.get('+JSON.stringify(c.u)+')',context))throw Error('Guide card waits for an unknown road entry: '+c.u);
+  for(const f of c.go.match(/[A-Za-z_]\w*(?=\()/g)||[])if(vm.runInContext('typeof '+f,context)!=='function')throw Error('Guide Go calls a missing function: '+f)}
+}
+vm.runInContext(`{
+ S=defaults();window.WOW_NO_GATE=false;go('guide');guideGo('battle');let html=$('#main').innerHTML;
+ if(screen!=='guide'||!html.includes('Guardian Hunt')||!html.includes('🔒 Lv.30')||!html.includes('Locked')||!html.includes('unlockRoad()'))throw Error('Guide battle page with padlocks');
+ S.xp=WonderProgress.xpAt(120);guideGo('guild');html=$('#main').innerHTML;if(html.includes('Locked')||!html.includes('Join a guild'))throw Error('Guild cards open at Lv. 100');
+ window.WOW_NO_GATE=true;guideRet='cityTrail';guideLeave('home');if(guideRet)throw Error('Leaving another way forgets the Guide');
+ if(!valid(S))throw Error('Save valid after the Guide');
+}`,context);
+console.log('PASS: Guide: seven sections, pictures exist, Go calls real functions, padlocks from the Level road, way back.');
 vm.runInContext(`{
  const keep=cloudCount;
  for(const [n,roads] of [[2,19],[3,30],[4,52]]){cloudCount=n;

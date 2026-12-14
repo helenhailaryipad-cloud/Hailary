@@ -4367,3 +4367,11 @@ on title / hero select, and under `WOW_NO_GATE`. While it runs, the First Top-up
 save seen for the first time at Lv. <= 3 with no guardian win (`state`); older saves get `{d:1}`. Home drawer "Tips" (Pip's picture) replays them
 (`tutRestart`). Optional save `S.tut {s, b{w, pl}}` or `{d:1}` (`Tutorial.valid`). Test: test.mjs "Beginner tips". The Cloud War roads test pins
 `cloudCount` 4 (from 2026-12-14 the war size changes every Monday and the test failed on 3-faction weeks).
+
+## Guide handbook (2026-12-14)
+User: "like a guide". Home drawer "Guide" (painted open guidebook `drawer-guide`, image model, `art-source/guide/icon.png`, `scripts/build-guide-art.py`)
+opens screen `guide` (`src/guide.js`: data `Guide.sections`, UI below `GUIDE_UI`, CSS "Guide handbook" `.gd2-*`; `.gd-` belongs to the Garden).
+Seven tabs Battle / Gear / Pets / Companions / Star Rites / Daily / Guild, each a header line and cards (picture, name, 2-3 lines, Go = the
+system's own opener string `go`). A card with `u` (a Level road id) that is not open yet keeps its colour with a "🔒 Lv.N" chip and a grey Locked
+button; "Level road" opens `unlockRoad()`. Back in a room opened from the Guide returns to it once (`guideRet`, `guideMark`, capture click on
+`[data-back]`; `guideLeave` from `openScreen`). No save fields. A new system: add a card to its section. Test: test.mjs "Guide".
