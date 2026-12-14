@@ -32,8 +32,8 @@ const Store = {
     ['matFootprint', 5, 15], ['matTail', 5, 15], ['sfEssence', 10, 20], ['hwEssence', 10, 20], ['agEssence', 10, 20], ['paEssence', 10, 20],
     ['rxEssence', 10, 20], ['sdStone', 2, 40]],
   // EXP Potions (2026-12-14, the reference's Spinel Shop): unlimited, [bag item, prisms]
-  // 1.5x for Moon Pearls (user 2026-12-14: "there is also 1.5")
-  potions: [['expPot15', 3000, 'pearls'], ['expPot2', 288], ['expPot3', 888]],
+  // all three for prisms (user 2026-12-14: "1.5, 2, 3 together, for prisms")
+  potions: [['expPot15', 88], ['expPot2', 288], ['expPot3', 888]],
   potBuy(s, i, n = 1) { const w = this.potions[i]; if (!w) return { ok: false, why: 'Not on sale.' }; n = Math.max(1, Math.min(99, n | 0)); const p = w[1] * n, k = w[2] === 'pearls' ? 'pearls' : 'scales'; if ((s[k] || 0) < p) return { ok: false, why: k === 'pearls' ? 'Not enough Moon Pearls.' : 'Not enough prisms.' }; s[k] -= p; globalThis.WonderGear?.bagAdd?.(s, w[0], n); return { ok: true, id: w[0], n, price: p }; },
   matMax: 5, matSteps: [1, 1, 1.5, 2, 3],
   // the free gift of the day, in turn by UTC day number

@@ -217,7 +217,11 @@ function transferGear(uid,stored){
 
 // EXP Potion timer: "3x EXP · 1h 20m" (x3 first, then x2)
 function xpPotLabel(){const v=WonderProgress.potState(S),m=Math.ceil(v.ms/6e4);return v.ms>0?v.m+'x EXP Forest · '+(m>=60?Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m':m+'m'):''}
-function xpPotHome(){const v=WonderProgress.potState(S);if(!(v.ms>0))return '';const m=v.m,mn=Math.ceil(v.ms/6e4);return `<span class="city-xppot" title="${esc(xpPotLabel())}"><img src="${artPath('forge-expPot'+(m===1.5?'15':m))}" alt=""><b>${m}x</b><em>${mn>=60?Math.floor(mn/60)+'h'+String(mn%60).padStart(2,'0'):mn+'m'}</em></span>`}
+const xpPotClock=ms=>{const t=Math.ceil(ms/1e3),h=Math.floor(t/3600),m=Math.floor(t%3600/60),c=t%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(c).padStart(2,'0')};
+let xpPotTimer=0;
+// Home: a free-standing pill at the top centre (2026-12-14, user: "so it is seen at once how many minutes are left; not an icon on an icon").
+// Counts down every second while home is open; a tap opens the EXP Forest.
+function xpPotHome(){const v=WonderProgress.potState(S);if(!(v.ms>0))return '';clearInterval(xpPotTimer);xpPotTimer=setInterval(()=>{const el=document.querySelector('.city-xppot em');if(!el||screen!=='home'){clearInterval(xpPotTimer);return}const w=WonderProgress.potState(S);if(!(w.ms>0)){clearInterval(xpPotTimer);el.closest('.city-xppot').remove();return}el.textContent=xpPotClock(w.ms)},1000);const m=v.m;return `<button class="city-xppot" onclick="go('expLobby')" aria-label="${esc(xpPotLabel())}">${denPlain}<img src="${artPath('forge-expPot'+(m===1.5?'15':m))}" alt=""><span><b>${m}x EXP</b><small>EXP Forest</small></span><em>${xpPotClock(v.ms)}</em></button>`}
 function reinaCharacter(records=false){
  const st=stats(),progress=WonderProgress,cap=level()===progress.maxLevel;
  const xpp=progress.into(S.xp),xp=xpp.cur,xpNeed=xpp.need;

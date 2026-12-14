@@ -19872,12 +19872,14 @@ body[data-screen=guide] #main{padding:0!important;height:100dvh;overflow:hidden}
 #stage #main .exp-summary .exp-plus{display:inline-grid;place-items:center;width:30px;height:30px;min-height:0;margin-left:8px;padding:0!important;border-radius:50%;border:1.5px solid #c9a24a!important;background:linear-gradient(#fff6d8,#f0d27a)!important;color:#5a3a10;font:900 18px/1 Arial,sans-serif;text-shadow:none;box-shadow:none!important;vertical-align:middle}
 #stage #main .exp-summary .exp-plus::before{display:none}
 
-/* EXP Potion timer under the profile plate (2026-12-14) */
-html body #stage .city-hud button.city-status.pf2 .city-xppot{position:absolute;left:36%;top:80%;z-index:2;display:flex;align-items:center;gap:3px;padding:1px 7px 1px 2px;border-radius:999px;background:linear-gradient(#fffdf4,#f6ecd2);box-shadow:0 0 0 1.5px #d8b25a,0 2px 5px #0003;white-space:nowrap}
-html body #stage .city-hud button.city-status.pf2 .city-xppot img{position:static!important;width:min(4cqw,22px)!important;height:auto!important;filter:none!important}
-html body #stage .city-hud button.city-status.pf2 .city-xppot b{font:900 min(2.6cqw,14px)/1 Arial,sans-serif;color:#b03a8a;text-shadow:none}
-html body #stage .city-hud button.city-status.pf2 .city-xppot em{font:800 min(2.4cqw,13px)/1 Arial,sans-serif;font-style:normal;color:#4a3410;text-shadow:none;background:none!important}
 
 html body #stage #main .gs-pearl,html body #modal .gs-pearl{width:1.3em;height:1.3em;vertical-align:middle;object-fit:contain}
 html body #stage #main .exp-pot{display:inline-flex;align-items:center;gap:4px;margin:4px 0;padding:2px 9px 2px 3px;border-radius:999px;background:#fffaf0;border:1px solid #e3c577;font:800 13px Arial,sans-serif;color:#7a3f88;text-shadow:none}
 html body #stage #main .exp-pot img{width:24px;height:24px;object-fit:contain}
+/* EXP Potion timer, free-standing at the top centre of home (2026-12-14) */
+html body #stage .city-hud button.city-xppot{all:unset;box-sizing:border-box;position:absolute;left:50%;top:12.2%;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:6px;padding:3px 12px 3px 4px;border-radius:999px;background:linear-gradient(#fffdf4,#f3e6c4);box-shadow:0 0 0 2px #d8b25a,0 3px 8px #0003;cursor:pointer;white-space:nowrap}
+html body #stage .city-hud button.city-xppot img{width:min(7.5cqw,42px);height:min(7.5cqw,42px);object-fit:contain;filter:none!important}
+html body #stage .city-hud button.city-xppot span{display:flex;flex-direction:column;line-height:1.05}
+html body #stage .city-hud button.city-xppot b{font:900 min(3cqw,16px) Arial,sans-serif;color:#9a3a8a;text-shadow:none}
+html body #stage .city-hud button.city-xppot small{font:800 min(2.2cqw,11px) Arial,sans-serif;color:#7a5a20;text-shadow:none;background:none!important}
+html body #stage .city-hud button.city-xppot em{font:900 min(3.6cqw,19px) Arial,sans-serif;font-style:normal;color:#2f6b2a;font-variant-numeric:tabular-nums;text-shadow:none}
