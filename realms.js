@@ -92,7 +92,7 @@ const Realms = {
   },
   // the last realm of the progression has no free entries: each entry of the day costs Moon Pearls, doubling (2,000, 4,000,
   // 16,000, 32,000 ...; user 2026-11-27); the others have `free` entries + `buyMax` bought for `buyPrice` prisms
-  freeOf(id, s) { return Realms.get(id)?.paid ? 0 : (Realms.get(id)?.free || Realms.free) + (s && typeof Patron !== 'undefined' ? Patron.perk(s, 'realmFree') : 0); },
+  freeOf(id, s) { const R = Realms.get(id); return R?.paid ? 0 : (R?.free || Realms.free) + (s && typeof Patron !== 'undefined' ? Patron.perk(s, R?.personal ? 'soloPlus' : 'realmFree') : 0); },
   maxBuy(id, s) { return Realms.get(id)?.paid ? Realms.paidMax : Realms.buyMax + (s && typeof Patron !== 'undefined' ? Patron.perk(s, 'realmBuy') : 0); },
   price(s, id, now) { const R = Realms.get(id), n = Realms.state(s, now).bought[id] || 0; return R?.paid ? R.paid * 2 ** n : Realms.buyPrice; },
   left(s, id, now) { const v = Realms.state(s, now); return Realms.freeOf(id, s) + (v.bought[id] || 0) - (v.used[id] || 0); },
