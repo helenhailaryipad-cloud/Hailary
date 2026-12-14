@@ -742,7 +742,7 @@ const bagItems=[
  {id:'expPot2',name:'2x EXP Potion',kind:'Potion',rarity:'p',art:true,text:'EXP x2 in the EXP Forest for 1 hour. Another 2x potion adds an hour; a potion of another strength replaces this one (only the last one used works).',give:{expPot:2}},
  {id:'expPot3',name:'3x EXP Potion',kind:'Potion',rarity:'r',art:true,text:'EXP x3 in the EXP Forest for 1 hour. Another 3x potion adds an hour; a potion of another strength replaces this one (only the last one used works).',give:{expPot:3}},
  {id:'stam',name:'Vigor Tonic',kind:'Tonic',rarity:'b',text:'Restores 20 boss energy spent today.',give:{stamina:1}},
- {id:'wish',name:'Wish Ticket',kind:'Ticket',rarity:'p',text:'One Basic pet summon (or 10 Moon Pearls when used).',give:{pearls:10}},
+ {id:'wish',name:'Wish Ticket',kind:'Ticket',rarity:'p',text:'One Basic pet summon (or 200 Moon Pearls when used).',give:{pearls:200}},
  {id:'petegg',name:'Pet Egg',kind:'Pet',rarity:'o',pet:true,text:'Hatches into one random pet. A pet she already has becomes a spare copy.',give:{pet:1}},
  {id:'sealbag',name:'Seal Satchel',kind:'Pet',rarity:'p',pet:true,text:'Holds 50 talent seals for the Pet Talent room.',give:{seals:50}},
  {id:'shardbag',name:'Star Shard Pouch',kind:'Bundle',rarity:'p',text:'Holds 10 star shards.',give:{shard:10}},
@@ -995,7 +995,7 @@ function validBag(s){
 // Festival pays Star Orbs and tokens for Basic summons made today; tokens open the month's milestones.
 // Optional save field `summon`; every number here is a placeholder.
 const summonWells={
- basic:{name:'Basic Summon',unit:10,odds:[['Common',.45],['Rare',.35],['Epic',.16],['Super Rare',.04]]},
+ basic:{name:'Basic Summon',unit:200,odds:[['Common',.45],['Rare',.35],['Epic',.16],['Super Rare',.04]]},
  advanced:{name:'Advanced Summon',unit:30,odds:[['Rare',.5],['Epic',.38],['Super Rare',.12]]},
  featured:{name:'Featured Summon',unit:30,odds:[['Rare',.5],['Epic',.38],['Super Rare',.12]]}
 };

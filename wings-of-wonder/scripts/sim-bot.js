@@ -27,6 +27,7 @@ function simDaily(now, mode) {
     const ok = DUNGEONS.filter(d => d.recommended <= lv && !WonderGear.bossTryout(d.id));
     const d = ok[ok.length - 1]; if (!d) return;
     let n = 0; while (simGuardian(d, now) && n < 60) { n++; if (half && n >= (light ? 4 : 7)) break; }
+    if (!half) { let t = 0; while (n < 60 && t++ < 60 && WonderGear.bagCount(S, 'stam') > 0 && WonderGear.useBagItem(S, 'stam', 1)?.ok) { while (simGuardian(d, now) && n < 60) n++; } }
     SIM.day.guardians = n; SIM.day.tier = d.tier;
   });
   // mail: the daily courier, event letters (Realm Warden, Hunt Master ...): claim everything, then clear the claimed ones
@@ -153,6 +154,16 @@ function simSpend() {
   simTry('gems', () => { for (const g of WonderGear.gemKinds) Gems.synthAll(S, g.k); Gems.quickAll(S); const eq = WonderGear.state(S); for (const uid of Object.values(eq.equipped)) if (uid) { let k = 0; while (k++ < 3 && WonderGear.perform(S, uid, 'gem').ok); } });
   simTry('relics', () => { for (const r of Relics.list) { let k = 0; while (k++ < 6 && Relics.can(S, r.id)) Relics.act(S, r.id); } });
   simTry('badges', () => { const G = WonderGear; for (const id of G.petTeam(S).filter(Boolean)) { let k = 0; while (k++ < 20) { const rank = G.badgeRank(S, id), c = G.badgeCost(S, id); if (rank >= 20 || G.bagCount(S, 'badgeOre') < c) break; G.bagTake(S, 'badgeOre', c); (S.petBadges ??= {})[id] = rank + 1; } } });
+  // pets: hatch eggs, Basic Summon with Wish Tickets then pearls (a daily budget), Star Orbs into Advanced, star up, deploy the strongest
+  simTry('summon', () => { const G = WonderGear; let k = 0; const eggs = G.bagCount(S, 'petegg'); if (eggs) G.useBagItem(S, 'petegg', eggs, simRand);
+    const budget = SIM.mode === 'light' ? 5 : SIM.mode === 'half' ? 10 : 20; let n = 0;
+    while (n < 200 && G.bagCount(S, 'wish') > 0 && G.summonDraw(S, 'basic', 1, simRand)?.ok) n++;
+    let b = 0; while (b < budget && G.summonDraw(S, 'basic', 1, simRand)?.ok) b++;
+    while (k++ < 50 && (G.summonState(S).orbs || 0) > 0 && G.summonDraw(S, 'advanced', 1, simRand)?.ok);
+    SIM.summons = (SIM.summons || 0) + n + b; });
+  simTry('petstars', () => { const G = WonderGear; for (const id of S.owned || []) { let k = 0; while (k++ < 6 && G.starFamiliar(S, id)); } });
+  simTry('deploy', () => { const G = WonderGear, ids = (S.owned || []).filter(id => /^d\d+$/.test(id)).sort((a, b) => G.petAttack(S, b) - G.petAttack(S, a));
+    if (!ids.length) return; S.dragon = ids[0]; S.petPartners = ids.slice(1, 3); S.petAssist = ids.slice(3, 3 + G.assistSlots(S)); });
   simTry('petevo', () => { for (const id of WonderGear.petTeam(S).filter(Boolean)) { let k = 0; while (k++ < 3 && PetEvo.can(S, id)) PetEvo.evolve(S, id); } });
   simTry('xpItems', () => { for (const id of ['exp1', 'exp2']) { const n = WonderGear.bagCount(S, id); if (n) WonderGear.useBagItem(S, id, n); } });
   simTry('pets', () => { for (const id of WonderGear.petTeam(S).filter(Boolean)) { let k = 0; while (k++ < 300) { const r = WonderGear.trainPet(S, id); if (!r?.ok) { if (!WonderGear.rebirthPet(S, id)?.ok) break; } } } });
@@ -192,7 +203,7 @@ function simWrapXp() {
   W.award = (s, x, b) => { const lv0 = W.level(s.xp), xp0 = s.xp, r = award(s, x, b); const t = SIM.tag || '?'; SIM.xp[t] = (SIM.xp[t] || 0) + (s.xp - xp0); return r; };
 }
 function simRun(days, args) { simWrapXp(); SIM.flow = {};
-  SIM_NOEXPBUY = args.includes('--noexpbuy'); SIM_PAY = (args.find(a => a.startsWith('--pay=')) || '').slice(6); SIM_EUR = 0; SIM_PACKS = args.includes('--packs') || !!SIM_PAY; const mode = args.includes('--light') ? 'light' : args.includes('--half') ? 'half' : 'full', spend = !args.includes('--nospend');
+  SIM_NOEXPBUY = args.includes('--noexpbuy'); SIM_PAY = (args.find(a => a.startsWith('--pay=')) || '').slice(6); SIM_EUR = 0; SIM_PACKS = args.includes('--packs') || !!SIM_PAY; const mode = args.includes('--light') ? 'light' : args.includes('--half') ? 'half' : 'full', spend = !args.includes('--nospend'); SIM.mode = mode;
   S = defaults(); if (typeof normalizeAdventure === 'function') simTry('norm', () => normalizeAdventure(S));
   const t0 = Date.UTC(2026, 11, 14, 12), rows = [];
   for (let d = 0; d < days; d++) {

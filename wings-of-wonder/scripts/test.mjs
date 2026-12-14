@@ -740,7 +740,7 @@ vm.runInContext(`{
  chooseSectionPage('collection');if(screen!=='cityPet')throw Error('The Pets section tab opens the Pets room');
  openScreen('home');openScreen('cityPet');if(petBack!=='')throw Error('Opened from the city, it returns to the city');
  petTab('Summon');if(!$('#main').innerHTML.includes('summonPets(10)'))throw Error('Summon page is inside the room');
- S.pearls=100;const had=S.owned.length,keep=Math.random;Math.random=()=>.99;summonPets(10);Math.random=keep;
+ S.pearls=2000;const had=S.owned.length,keep=Math.random;Math.random=()=>.99;summonPets(10);Math.random=keep;
  if(S.pearls!==0||S.owned.length!==had+1||screen!=='cityPet'||petPage!=='Summon')throw Error('Summoning spends wishes and stays in the room');
  const pulled=S.owned[S.owned.length-1];if(S.petShards[pulled]!==50||S.petSpares?.[pulled]||!valid(S))throw Error('Ten draws of one Super Rare pet: 100 shards, 50 unlock it, 50 stay');
  for(const id of ['d0','d1','d2','d3'])if(dragonSVG(item(id)).includes('<svg')||!dragonSVG(item(id)).includes(id+'.webp'))throw Error('Painted art for '+id);
@@ -1956,10 +1956,10 @@ vm.runInContext(`
 {const r=WonderGear,T0=Date.UTC(2026,10,18,12),day=864e5;   // a Wednesday
  S=defaults();if(S.summon!==undefined||!valid(S)||r.summonLevel(S).level!==1||r.summonState(S,T0).gala.basic!==0)throw Error('Fresh summon record');
  // Basic: a Wish Ticket first, then wishes; every draw counts for the Festival; Rare and finer leave a mark.
- S.pearls=1000;if(r.summonDraw(S,'basic',3).ok||r.summonDraw(S,'nope',1).ok||JSON.stringify(r.summonPay(S,'basic',1))!=='{"pearls":10}')throw Error('Draw sizes and payment');
+ S.pearls=3000;if(r.summonDraw(S,'basic',3).ok||r.summonDraw(S,'nope',1).ok||JSON.stringify(r.summonPay(S,'basic',1))!=='{"pearls":200}')throw Error('Draw sizes and payment');
  r.bagAdd(S,'wish',1);let wishes=S.pearls,draw=r.summonDraw(S,'basic',1,()=>.5,T0);
  if(!draw.ok||draw.pay.item!=='wish'||r.bagCount(S,'wish')||S.pearls!==wishes||draw.results[0].rarity!=='Rare'||S.summon.marks.r!==1||S.summon.gala.basic!==1)throw Error('Ticket draw');
- draw=r.summonDraw(S,'basic',10,()=>.99,T0);if(S.pearls!==wishes-100||draw.results.some(x=>x.rarity!=='Super Rare')||S.summon.marks.s!==10||S.summon.gala.basic!==11||draw.results.filter(x=>x.isNew).length!==1||r.petShards(S,draw.results[0].id)!==50||!valid(JSON.parse(JSON.stringify(S))))throw Error('Ten draws for wishes');
+ draw=r.summonDraw(S,'basic',10,()=>.99,T0);if(S.pearls!==wishes-2000||draw.results.some(x=>x.rarity!=='Super Rare')||S.summon.marks.s!==10||S.summon.gala.basic!==11||draw.results.filter(x=>x.isNew).length!==1||r.petShards(S,draw.results[0].id)!==50||!valid(JSON.parse(JSON.stringify(S))))throw Error('Ten draws for wishes');
  S.pearls=0;if(r.summonDraw(S,'basic',1,Math.random,T0).ok)throw Error('Unaffordable basic draw');
  // Advanced: Star Orbs or prisms; guarantees and the Summon Level.
  if(r.summonPay(S,'advanced',1)||r.summonDraw(S,'advanced',1,Math.random,T0).ok)throw Error('Advanced needs orbs or prisms');
@@ -1988,10 +1988,10 @@ vm.runInContext(`
   if(valid({...S,summon:{...S.summon,...bad}}))throw Error('Invalid summon accepted '+JSON.stringify(bad));
  // The room: Home > Summon opens it; four pages; the Pets room's own Summon page uses the same rule.
  if(!cityGroups.flat().some(x=>x[1]==='Summon'&&x[2]==='citySummon'))throw Error('Home Summon icon');
- S=defaults();S.pearls=120;summonPage='Basic';openScreen('citySummon');let html=$('#main').innerHTML;
+ S=defaults();S.pearls=2400;summonPage='Basic';openScreen('citySummon');let html=$('#main').innerHTML;
  if(!html.includes('Basic Summon')||!html.includes("summonDo('basic',10)")||!html.includes('well-skip'))throw Error('Basic page');
- summonDo('basic',10);if(S.pearls!==20||!S.summon||r.summonState(S).gala.basic!==10||!$('#modalBody').innerHTML.includes('Basic Summon')||!$('#modalBody').innerHTML.includes('sum-reveal'))throw Error('Draw from the room');
- summonSkipToggle();summonDo('basic',1);if($('#modalBody').innerHTML.includes('sum-reveal')||S.pearls!==10)throw Error('Skip');
+ summonDo('basic',10);if(S.pearls!==400||!S.summon||r.summonState(S).gala.basic!==10||!$('#modalBody').innerHTML.includes('Basic Summon')||!$('#modalBody').innerHTML.includes('sum-reveal'))throw Error('Draw from the room');
+ summonSkipToggle();summonDo('basic',1);if($('#modalBody').innerHTML.includes('sum-reveal')||S.pearls!==200)throw Error('Skip');
  summonGo('Gala');html=$('#main').innerHTML;if(!html.includes('galaTake(0)')||!html.includes('Perform Basic Summon 80 times')||!html.includes('mile'))throw Error('Festival page');
  galaTake(0);if(r.summonState(S).orbs!==1||!$('#main').innerHTML.includes('Claimed'))throw Error('Claim on the page');
  summonGo('Advanced');html=$('#main').innerHTML;if(!html.includes('Summon Level')||!html.includes('Guaranteed')||html.includes("summonDo('advanced',1)\\" disabled"))throw Error('Advanced page');
