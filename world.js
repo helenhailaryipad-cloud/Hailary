@@ -77,7 +77,7 @@ function dungeonLobby(){clearInterval(worldTimer);
  const tiers=[...new Set(DUNGEONS.map(d=>d.tier))],open=WonderGear.bossTier(S);
  if(!DUNGEONS.some(d=>d.id===lobbyDungeon)){const list=DUNGEONS.filter(d=>d.tier===open);lobbyDungeon=([...list].reverse().find(d=>level()>=d.recommended)||list[0]||DUNGEONS[0]).id;lobbyTier=DUNGEONS.find(d=>d.id===lobbyDungeon).tier}
  const d=DUNGEONS.find(d=>d.id===lobbyDungeon),row=DUNGEONS.filter(x=>x.tier===lobbyTier),ally=ADVENTURERS.find(b=>b.id===activeAlly);
- const A=WonderAdventure,a=S.adventure||A.fresh(),daily=A.dailyDungeon(S),stamina=A.energyLeft(S),locked=level()<d.recommended;
+ const A=WonderAdventure,a=A.wheelToday(S),daily=A.dailyDungeon(S),stamina=A.energyLeft(S),locked=level()<d.recommended;
  const ready=A.quests.filter(q=>!a.claimed.includes(q.id)&&A.progress(S,q)>=q.target).length,exp=WonderProgress.daily(S);
  const loot=WonderGear.bossLootTables[d.id]||{},first=a.clears[d.id]?0:500+A.ids.indexOf(d.id)*150;
  const mechanic=d.mechanic==='heal'?'Restores health once':d.mechanic==='shield'?'Armored against burst':d.mechanic==='fast'?'Fast power strikes':'Power strike';
