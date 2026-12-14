@@ -30,7 +30,7 @@ const Treasure = {
   gold: [600, 60],                         // gold tile: base + per lap done
   goldCap: 30,                             // laps counted for the gold tile
   prisms: 5, pearls: 300, stormBack: 3,
-  items: [['exp1', 2, 30], ['gold1', 1, 20], ['chest1', 1, 15], ['stonebag', 1, 10], ['petTreat', 3, 10], ['stam', 1, 8], ['wish', 1, 5], ['sealbag', 1, 2]],
+  items: [['exp1', 2, 30], ['gold1', 1, 20], ['chest1', 1, 15], ['stonebag', 1, 10], ['petTreat', 3, 10], ['stam', 1, 8], ['wish', 1, 5], ['sealbag', 1, 2], ['expPot2', 1, 2]],
   // dig grid: the Grand Chest is in a grid with `grandOdds`; other squares from `digPool` [kind, weight]
   grandOdds: .4, digPicks: 3,
   grand: { prisms: 15, gold: 5000, items: { chest3: 1, chest2: 1 } },

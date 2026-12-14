@@ -2764,3 +2764,10 @@ r.srv=t0;v=P.server(r,t0);if(v.mul!==.2)throw Error('Far ahead earns x0.2 '+v.mu
 r.srv=undefined;r.xp=P.xpAt(300);v=P.server(r,t0);if(v.mul!==1)throw Error('Re-anchored');if(!P.validSrv(r.srv)||P.validSrv(-1)||P.validSrv('x'))throw Error('validSrv');
 const S0=S;S=defaults();S.xp=P.xpAt(800);S.srv=t0-90*D;const h=serverChip();if(!h.includes('Server Lv.')||!h.includes('EXP ×'))throw Error('Server chip');S=S0;}`,context);
 console.log('PASS: Server level: EXP slower far above it, faster behind it, every save is its own server');
+vm.runInContext(`{const P=WonderProgress,t=Date.UTC(2026,11,14,12),r=defaults();r.xp=P.xpAt(200);P.server(r,t);
+if(P.potMul(r,t)!==1)throw Error('no potion');P.potUse(r,2,t);P.potUse(r,3,t);if(P.potMul(r,t)!==3||P.potMul(r,t+59*6e4)!==3||P.potMul(r,t+61*6e4)!==2||P.potMul(r,t+121*6e4)!==1)throw Error('x3 first, then x2 '+JSON.stringify(r.xpPot));
+if(!P.validPot(r.xpPot)||P.validPot({a:-1,b:0,at:0}))throw Error('validPot');
+const S0=S;S=defaults();S.scales=1000;if(!Store.potBuy(S,1).ok||S.scales!==112||WonderGear.bagCount(S,'expPot3')!==1)throw Error('buy x3');if(Store.potBuy(S,0).ok)throw Error('no prisms');
+const u=WonderGear.useBagItem(S,'expPot3',1);if(!u.ok||WonderProgress.potMul(S)!==3)throw Error('use potion');const x0=S.xp,g=WonderProgress.award(S,100);if(g!==300)throw Error('x3 award '+g);if(!xpPotHome().includes('3x'))throw Error('home chip');if(!valid(S))throw Error('valid');
+storeTab='mats';showStore();if(!$('#main').innerHTML.includes('EXP Potions'))throw Error('store row');S=S0;}`,context);
+console.log('PASS: EXP Potions: 2x / 3x for an hour, x3 first, unlimited in the General Store for prisms');

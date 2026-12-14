@@ -4437,3 +4437,13 @@ preview too. Character page: chip "Server Lv. N · EXP ×m" under the EXP bar (r
 `serverInfo`, CSS "Server level chip"). Sim, level day 90 / 180: light 731 / 972, half 770 / 996, full 798 / 1012, pay 826 / 1017, whale
 833 / 1019 (before, day 90: half 690, full 767-777, pay 855, whale 967); power still follows spending (day 180: light 9.8M, full 31M,
 whale 39M). Placeholders.
+
+## EXP Potions (2026-12-14)
+User photo of the reference's Spinel Shop (2x EXP Potion 288, 3x EXP Potion 888, unlimited, an hour each; "they cost money"). Bag items
+`expPot2` / `expPot3` (kind Potion, icons `forge-expPot2/3`, image model, `art-source/forge/`): using one adds an hour; `S.xpPot {a: ms of x3,
+b: ms of x2, at}` (optional, `validPot`), x3 runs first and the x2 clock waits (`WonderProgress.potState / potMul / potUse`, at most 200 hours
+stored). `award` multiplies every EXP gain by it, then the server level still applies (the reference's cap is NOT explained anywhere in the
+game, user: "otherwise nobody buys the potions"). Bag Use = a toast, no window. Home: chip "3x 1h00" at the bottom of the profile plate
+(`xpPotHome`, CSS "EXP Potion timer"). Sold in the General Store, Materials tab, "EXP Potions · no limit" (`Store.potions` 288 / 888 prisms,
+`potBuy`, `storePot`). Also: 2x in the Treasure Hunt satchel (weight 2), 3x in the Top-up Fest daily rows from EUR 10.99 (2 from EUR 104.99).
+Placeholders.
