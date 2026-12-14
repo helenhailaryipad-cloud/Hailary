@@ -774,6 +774,8 @@ vm.runInContext(`{
  const b=M.raid(S,'mount',0,0,30,t);if(!b.sweep||b.n!==12)throw Error('3 stars = 2x sweep');
  if(M.left(S,'mount',t)!==0||M.raid(S,'mount',0,1e9,30,t))throw Error('2 attempts a day');
  if(M.left(S,'mount',t+864e5)!==2)throw Error('Attempts reset at 00:00 UTC');
+ if(M.maxBuy(S)!==0||M.buy(S,'mount',t+864e5))throw Error('No purchases below SVIP 4');
+ const px=Patron.svipSteps;for(const [lv,n] of [[4,1],[6,1],[7,2],[9,2],[10,3]]){S.patron={xp:px[lv-1]};if(M.maxBuy(S)!==n)throw Error('SVIP '+lv+' buys '+n);}S.patron={xp:px[3]};
  S.scales=100;if(!M.buy(S,'mount',t+864e5)||S.scales!==70)throw Error('Extra attempt for 30 prisms');
  S.pearls=600;const d=M.double(S,'mount',0,30,t+864e5);if(!d||d.n!==18||S.pearls!==100)throw Error('Double Sweep 3x for 500 pearls');
  if(!valid(S))throw Error('Material save valid');S.matdun.stars={mount:[4,0,0,0]};if(valid(S))throw Error('5 stars refused');
@@ -1618,7 +1620,7 @@ vm.runInContext(`{
  if(M.claim(S,0,90))throw Error('Chest needs 60 Activeness');M.tick(S,'dungeon',20);M.tick(S,'carnage',600);
  if(M.points(S,90)<60||!M.due(S,90)||!M.claim(S,0,90)||M.claim(S,0,90))throw Error('Chest 60 once');
  if(!valid(S))throw Error('Must-Do save valid');S.mustdo.got=[9];if(valid(S))throw Error('Bad chest refused');
- S=defaults();if(D.maxBuy(S)!==1)throw Error('Free players buy 1 attempt a day');
+ S=defaults();if(D.maxBuy(S)!==0)throw Error('Free players buy no attempts');S.patron={xp:Patron.svipSteps[3]};
  const v=D.state(S,t);v.stars.mount=[3,3,0,0];v.stars.elf=[3,0,0,0];S.scales=100;S.pearls=1000;
  const p=D.plan(S,50,t,{buy:true,double:true});if(p.runs!==6||p.prisms!==60||p.pearls!==1000)throw Error('Sweep plan: 2 dungeons x (2 + 1 bought), 2 doubles');
  const all=D.autoSweep(S,50,t,{buy:true,double:true});if(all.length!==6||S.scales!==40||S.pearls!==0||D.left(S,'mount',t)!==0)throw Error('Auto Sweep buys and doubles');

@@ -4388,3 +4388,8 @@ chosen cell blue, a red "!" badge where attempts are left, locked dungeons dimme
 (`MAT_TAB_ORDER`: Mount, Wings, Soulforge, Elf, Hallowed Bow, Radiance, Pet Aura, Aegis, Dragon, Cloak), then our own, then Realms;
 names `MAT_TAB_NAME`; the chosen tab is scrolled into view (`matStrip` in materials.js, also used by the Realms list in gear-ui.js).
 CSS "Material dungeon tabs like the reference's strip".
+
+## Material dungeon purchases by SVIP (2026-12-14)
+User: "2 attempts guaranteed; +1 for SVIP 4-6, +2 for SVIP 7-9, +3 for SVIP 10-12". Every material dungeon: 2 free attempts a UTC day;
+bought attempts (30 prisms each) only from SVIP 4: `MatDun.buyBase` 0, SVIP perk `matBuy` [0,0,0,0,1,1,1,2,2,2,3] (patron.js). Below SVIP 4
+the page reads "Buy from SVIP 4". Our SVIP stops at 10 (= the reference's 10-12 step). Earlier notes ("1 + SVIP perk", "SVIP 5-9 +1") are outdated.
