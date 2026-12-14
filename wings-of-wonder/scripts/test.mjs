@@ -29,7 +29,7 @@ vm.runInContext(fs.readFileSync('src/titles.js','utf8'),context);vm.runInContext
 vm.runInContext(fs.readFileSync('src/challenge.js','utf8'),context);
 
 vm.runInContext(fs.readFileSync('src/trail.js','utf8'),context);
-vm.runInContext(fs.readFileSync('src/heroes.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/heroes.js','utf8'),context);vm.runInContext(fs.readFileSync('src/tutorial.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/app.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/garden.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/realms.js','utf8'),context);
@@ -1711,13 +1711,24 @@ vm.runInContext(`{
 }`,context);
 console.log('PASS: Daily Must-Do Time Limited: windows by UTC hour, multiplier hooks (honor, realm gold, harvest), joining while live, track claims, reset and validation.');
 vm.runInContext(`{
+ const cmc=cloudCount;cloudCount=4;// the roads below are the four-faction war (the size changes every Monday)
  S=defaults();const v=WonderGear.cloudState(S);v.held={0:0,1:0,2:0,3:0,4:0,5:0};S.cloud=v;
  if(!cloudReachable(6+4)||!cloudReachable(12+0)||!cloudReachable(12+1)||cloudReachable(18+0)||cloudReachable(6+0+5))throw Error('Roads from her cities reach Emberfen, Lunavale, Duskhaven; Briarcrest stays hidden');
  S.cloud.held[16]=0;if(!cloudReachable(19)||!cloudReachable(21)||cloudReachable(18))throw Error('A taken city opens its own roads');
  for(let j=0;j<6;j++)S.cloud.held[6+j]=1;const t=cloudBotTarget(1);if(!t||Math.floor(t.index/6)===1||cloudOwner(t.index)===cloudMine)throw Error('AI faction with its six cities pushes along a road, never into hers');
- if(!valid(S))throw Error('Cloud save with foreign holdings valid');
+ if(!valid(S))throw Error('Cloud save with foreign holdings valid');cloudCount=cmc;
 }`,context);
 console.log('PASS: Cloud War roads: every faction can push from its cities along the roads into neighbours.');
+vm.runInContext(`{
+ S=defaults();const T=Tutorial;T.state(S,1);if(!T.on(S)||S.tut.s!==0||!valid(S))throw Error('A new hero gets the beginner tips');
+ const old=defaults();old.dungeonWins=5;T.state(old,40);if(T.on(old)||old.tut.d!==1)throw Error('A hero further along gets none');
+ S.dungeonWins=1;if(!T.steps[0].done(S,S.tut.b,'dungeon'))throw Error('First guardian beaten ends step 1');T.next(S);if(S.tut.s!==1||S.tut.b.w!==1)throw Error('Next step keeps a fresh baseline');
+ if(!T.steps[1].done(S,S.tut.b,'home'))throw Error('Back home ends step 2');
+ const g=S.gold,p=S.scales,c=WonderGear.bagCount(S,'chest1');T.finish(S);if(S.gold!==g+T.gift.gold||S.scales!==p+T.gift.prisms||WonderGear.bagCount(S,'chest1')!==c+2||S.tut.d!==1||!valid(S))throw Error('Starter gift once, tips done');
+ T.restart(S);if(!T.on(S)||!valid(S))throw Error('Tips can be replayed');T.skip(S);if(T.on(S))throw Error('Skip ends the tips');
+ for(const bad of [{s:-1},{s:99},{d:2},{d:1,s:0},{s:1,b:{w:-1,pl:1}},[]])if(T.valid(bad))throw Error('Bad tips state rejected '+JSON.stringify(bad));
+}`,context);
+console.log('PASS: Beginner tips: only new heroes, step baselines, starter gift once, replay, skip, validation.');
 vm.runInContext(`{
  const keep=cloudCount;
  for(const [n,roads] of [[2,19],[3,30],[4,52]]){cloudCount=n;

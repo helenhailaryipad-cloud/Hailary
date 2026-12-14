@@ -19792,3 +19792,31 @@ html body #stage #main .bl-room .bl-lvbtn:disabled{background:#eee;border-color:
 .fp-clock{margin-top:6px}
 #modal.fp-pop .fp-stage img{height:100%;width:auto;max-width:90%;object-fit:contain}
 #modal.fp-pop .fp-stage img{position:absolute;inset:0;margin:auto;height:100%;width:100%;max-width:none;object-fit:contain}
+
+/* Beginner tips (2026-12-14): Pip the lantern sprite points at the next button; the layer never blocks taps. */
+#tutLayer{position:fixed;inset:0;z-index:2147483000;pointer-events:none}
+#tutLayer[hidden],#tutLayer [hidden]{display:none!important}
+#tutLayer .tut-ring{position:fixed;border-radius:18px;border:3px solid #ffd45c;box-shadow:0 0 0 4px rgba(255,255,255,.55),0 0 22px 6px rgba(255,205,80,.75);animation:tut-ring 1.6s ease-in-out infinite;transition:left .25s,top .25s,width .25s,height .25s}
+@keyframes tut-ring{0%,100%{box-shadow:0 0 0 4px rgba(255,255,255,.55),0 0 18px 4px rgba(255,205,80,.6)}50%{box-shadow:0 0 0 6px rgba(255,255,255,.35),0 0 30px 10px rgba(255,205,80,.85)}}
+#tutLayer .tut-hand{position:fixed;font-size:40px;line-height:1;font-style:normal;filter:drop-shadow(0 2px 3px rgba(60,40,10,.45));animation:tut-hand-dn .9s ease-in-out infinite;transition:left .25s,top .25s}
+@keyframes tut-hand-dn{0%,100%{translate:0 0}50%{translate:0 -8px}}
+#tutLayer .tut-hand[data-side=t]{animation-name:tut-hand-t}#tutLayer .tut-hand[data-side=r]{animation-name:tut-hand-r}#tutLayer .tut-hand[data-side=l]{animation-name:tut-hand-l}
+@keyframes tut-hand-t{0%,100%{translate:0 0}50%{translate:0 8px}}@keyframes tut-hand-r{0%,100%{translate:0 0}50%{translate:8px 0}}@keyframes tut-hand-l{0%,100%{translate:0 0}50%{translate:-8px 0}}
+#tutLayer .tut-bub{position:fixed;left:50%;translate:-50% 0;width:min(92vw,460px);display:flex;gap:10px;align-items:center;padding:10px 14px 10px 8px;border-radius:20px;background:linear-gradient(#fffdf4,#fff3d4);border:2px solid #e7c46a;box-shadow:0 8px 24px rgba(70,45,10,.28);color:#4a3410;font:600 15px/1.35 Arial,sans-serif}
+#tutLayer .tut-bub.low{bottom:max(16px,env(safe-area-inset-bottom))}
+#tutLayer .tut-bub.high{top:max(14px,env(safe-area-inset-top))}
+#tutLayer.tut-in .tut-bub{animation:tut-in .35s ease-out}
+@keyframes tut-in{from{opacity:0;scale:.92}to{opacity:1;scale:1}}
+#tutLayer .tut-bub img{width:62px;height:62px;object-fit:contain;flex:none}
+#tutLayer .tut-bub b{display:block;color:#8a5a12;font:800 14px Arial,sans-serif;margin-bottom:2px}
+#tutLayer .tut-bub p{margin:0;color:#4a3410!important;font:600 15px/1.35 Arial,sans-serif;text-shadow:none;opacity:1}
+#tutLayer .tut-btns{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
+#tutLayer .tut-btns button{pointer-events:auto;position:static;min-height:0;margin:0;padding:6px 14px;border-radius:999px;font:800 13px Arial,sans-serif;text-shadow:none;box-shadow:none;transform:none}
+#tutLayer .tut-btns button::before,#tutLayer .tut-btns button::after{display:none}
+#tutLayer .tut-ok{display:none;background:linear-gradient(#fff6c8,#f3d37a);border:1px solid #c99b35;color:#4a2e0a}
+#tutLayer.has-ok .tut-ok{display:inline-block}
+#tutLayer .tut-skip{background:transparent;border:1px solid #d9c08a;color:#8a6a3a}
+.wr-body .tut-end{margin:0 0 10px;color:#4a3410;font:600 15px/1.4 Arial,sans-serif;text-align:center}
+.wr-body .tut-prizes{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.city-drawer .drawer-tips{object-fit:contain}
+@media (prefers-reduced-motion:reduce){#tutLayer .tut-ring,#tutLayer .tut-hand{animation:none}}

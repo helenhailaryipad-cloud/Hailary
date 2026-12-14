@@ -4355,3 +4355,15 @@ Boss Roulette (kill milestones): Guardian Hunt hall (home "Hunting"), left colum
 Grand prize by luck almost never (same day, user: "free players must not get wings; the wings come at pull 1,800, that is a lot of
 prisms"): the random grand band (`wings`: rite grand wings / Dragon Hoard's MR elf) .05 -> .01% in every rite; the pull-1,800 guarantee is
 the way to them. A free full-day bot (~3,300 pulls in 180 days) now draws ~.3 grand prizes instead of ~1.7.
+
+## Beginner tips (2026-12-14)
+User: "yes, the first hints". `src/tutorial.js` (rules `Tutorial`, UI below `TUTORIAL_UI`, CSS "Beginner tips" `#tutLayer`): Pip, a lantern sprite
+(`comp-elf-firefly`), walks a NEW hero through six steps: Hunting -> Proceed Now on the free Try-out -> Auto -> victory -> back home; tap the pet -> Feed;
+Upgrade Hall (Got it); Star Rites card -> Free Pull; Daily (Got it); then "Ready to fly!" `resultShow` with Pip's starter gift (2,000 gold, 100 prisms,
+2 Oak Chests, 10 Pet Treats). A layer on `document.body` (never inside #stage: some rooms transform it) that never blocks taps: a gold ring around the
+button, a hand pointing from the side for buttons near an edge (else from above / below), a bubble (top or bottom, away from the button) with "Got it" /
+"Skip tips". Each step names a selector + text per screen (`at`); on another screen it points at the round back button. Hidden while a pop-up is open,
+on title / hero select, and under `WOW_NO_GATE`. While it runs, the First Top-up pop-up and "New system!" do not show (`tutActive`). Who gets it: a
+save seen for the first time at Lv. <= 3 with no guardian win (`state`); older saves get `{d:1}`. Home drawer "Tips" (Pip's picture) replays them
+(`tutRestart`). Optional save `S.tut {s, b{w, pl}}` or `{d:1}` (`Tutorial.valid`). Test: test.mjs "Beginner tips". The Cloud War roads test pins
+`cloudCount` 4 (from 2026-12-14 the war size changes every Monday and the test failed on 3-faction weeks).
