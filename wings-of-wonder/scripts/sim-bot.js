@@ -33,7 +33,7 @@ function simDaily(now, mode) {
   simTry('mail', () => { const G = WonderGear; if (typeof titansRealmState === 'function') titansRealmState(); G.socialTick(S, now, simRand); const ids = G.socialState(S).mail.filter(m => !m.claimed).map(m => m.id); if (ids.length) G.mailClaim(S, ids); G.mailDelete(S, G.socialState(S).mail.map(m => m.id)); });
   simTry('wheel', () => { A.stepClaimAll && A.stepClaimAll(S); let k = 0; while (A.spin(S, simRand) && k++ < 20); });
   // EXP Forest: two entries with two AI allies (x2)
-  simTry('expForest', () => { for (let i = 0; i < (light ? 1 : 2); i++) if (WonderProgress.consume(S)) { gain(0, 0, expBaseXP() * 2); trailTick('expdun'); } });
+  simTry('expForest', () => { if (SIM_PAY && !SIM_NOEXPBUY) expBuyRule(S, 10, now); for (let i = 0; i < (light ? 1 : 2) + ((S.expDungeon && S.expDungeon.bought) || 0); i++) if (WonderProgress.consume(S, now)) { gain(0, 0, expBaseXP() * 2); trailTick('expdun'); } });
   // Material Dungeons: Auto Sweep
   simTry('matdun', () => { const lv = simLv(), pw = simPower(); for (const d of MatDun.list) { let k = 0; while (k++ < 6 && MatDun.left(S, d.id, now) > 0) { let done = false; for (let i = 3; i >= 0 && !done; i--) { if (!MatDun.unlocked(d.id, i, lv)) continue; const r = MatDun.raid(S, d.id, i, pw, lv, now); if (r?.win) done = true; } if (!done) break; } } });
   // Resource Realms: push a floor when every boss is ready, else sweep the best floor
@@ -81,6 +81,7 @@ function simDaily(now, mode) {
   });
 }
 var SIM_PACKS = false, SIM_PAY = '', SIM_EUR = 0;
+var SIM_NOEXPBUY = false;
 var SIM_PAYPLAN = { pay: { w1: 1, w2: 1, w3: 1 }, whale: { w1: 4, w2: 4, w3: 2, w4: 1, w5: 1, p7: 1 } };
 function simPay(now) { const plan = SIM_PAYPLAN[SIM_PAY]; if (!plan) return; simTry('topup', () => { for (const [id, n] of Object.entries(plan)) for (let i = 0; i < n; i++) { const w = Topup.weekly.find(x => x.id === id) || Topup.prismPacks.find(x => x.id === id); if (Topup.left(S, id, now) <= 0) break; Topup.grant(S, id, simRand, now); SIM_EUR += w.eur; } }); }
 // power each system adds: stats with the system's save field removed
@@ -191,7 +192,7 @@ function simWrapXp() {
   W.award = (s, x, b) => { const lv0 = W.level(s.xp), xp0 = s.xp, r = award(s, x, b); const t = SIM.tag || '?'; SIM.xp[t] = (SIM.xp[t] || 0) + (s.xp - xp0); return r; };
 }
 function simRun(days, args) { simWrapXp(); SIM.flow = {};
-  SIM_PAY = (args.find(a => a.startsWith('--pay=')) || '').slice(6); SIM_EUR = 0; SIM_PACKS = args.includes('--packs') || !!SIM_PAY; const mode = args.includes('--light') ? 'light' : args.includes('--half') ? 'half' : 'full', spend = !args.includes('--nospend');
+  SIM_NOEXPBUY = args.includes('--noexpbuy'); SIM_PAY = (args.find(a => a.startsWith('--pay=')) || '').slice(6); SIM_EUR = 0; SIM_PACKS = args.includes('--packs') || !!SIM_PAY; const mode = args.includes('--light') ? 'light' : args.includes('--half') ? 'half' : 'full', spend = !args.includes('--nospend');
   S = defaults(); if (typeof normalizeAdventure === 'function') simTry('norm', () => normalizeAdventure(S));
   const t0 = Date.UTC(2026, 11, 14, 12), rows = [];
   for (let d = 0; d < days; d++) {
