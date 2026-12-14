@@ -27,7 +27,7 @@ const MatDun = {
     { id: 'rad', mat: 'rxEssence', name: 'Radiant Spire', short: 'Radiant', what: 'Radiance', open: [600, 650, 700, 750], mats: [3, 5, 8, 12], extra: ['rxHoly', [.1, .15, .22, .3]], art: 'radiance-aurora', btn: ['Radiance', "radRoomOpen('up','cityGameplay')"] }
   ],
   diffs: ['Hard', 'Elite', 'Nightmare', 'Hell'],
-  free: 2, buyMax: 3, buyBase: 1, buyPrice: 30, // attempts a UTC day; extra attempts a day: 1 + SVIP perk `matBuy` (max 3); prisms each
+  free: 2, buyMax: 3, buyBase: 0, buyPrice: 30, // 2 free attempts a UTC day; purchases a day = SVIP perk `matBuy` (user 2026-12-14: SVIP 4-6 +1, 7-9 +2, 10+ +3); prisms each
   maxBuy(s) { return Math.min(this.buyMax, this.buyBase + (typeof Patron !== 'undefined' ? Patron.perk(s, 'matBuy') : 0)); },
   doublePrice: 500,                           // Moon Pearls for a Double Sweep (x3)
   sweepMul: 2, doubleMul: 3,
@@ -183,7 +183,7 @@ function matDunRoom(tabs) {
     <div class="md-act"><button class="md-auto" onclick="matAuto()">${denPlain}<i>⟳</i><small>Auto Sweep</small></button>
       <div class="md-go"><button class="md-raid" ${open ? '' : 'disabled'} onclick="matRaid()">${denPlain}${three ? '<em>2×</em>' : ''}Dungeon Raid</button><small>${!MatDun.stars(S, d.id, matDiff) && open ? 'First clear: free' : left > 0 ? 'Free' : 'No attempts'}</small></div>
       <div class="md-go"><button class="md-raid dbl" ${three && open ? '' : 'disabled'} onclick="matDouble()">${denPlain}<em>3×</em>Double Sweep</button><small>${typeof pearlIcon === 'function' ? pearlIcon() : ''}${fmt(MatDun.doublePrice)}</small></div>
-      <div class="md-att"><small>Attempts</small><b class="${left > 0 ? '' : 'no'}">${Math.max(0, left)}/${MatDun.free}</b><button onclick="matBuyPop()">${denPlain}+</button><small>Extra ${v.bought[d.id] || 0}/${MatDun.maxBuy(S)}</small></div></div>
+      <div class="md-att"><small>Attempts</small><b class="${left > 0 ? '' : 'no'}">${Math.max(0, left)}/${MatDun.free}</b><button onclick="matBuyPop()">${denPlain}+</button><small>${MatDun.maxBuy(S) ? `Extra ${v.bought[d.id] || 0}/${MatDun.maxBuy(S)}` : 'Buy from SVIP 4'}</small></div></div>
     <div class="md-strip">${strip}</div>${tabs}</div>`;
 }
 // Dungeon tabs like the reference's strip (user photos 2026-12-14): one band of equal cells with dividers, the reference's
