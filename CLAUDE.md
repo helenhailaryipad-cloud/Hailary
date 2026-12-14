@@ -4457,3 +4457,5 @@ Final (same day, user: "keep 1.5, 2 and 3, all for prisms; the timer on the main
 88 / 2x 288 / 3x 888 prisms (`Store.potions`; the pearl price is gone). Home timer is a free-standing pill at the top centre under the
 SVIP emblem (`xpPotHome`, `.city-xppot`: tiny pill, 20 px potion, "2x" and a live h:mm:ss clock ticking every second, tap = EXP Forest; user: "small-small, it covered the coins");
 the chip on the profile plate is gone.
+Docked (same day, user: "not floating in the air, stick it somewhere"): the tiny timer pill sits in the place pill's row ("Sky Garden"), just
+left of it (`xpPotDock` measures the place pill after render, fonts and resize); not at the top centre any more.
