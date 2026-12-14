@@ -4395,8 +4395,11 @@ bought attempts (30 prisms each) only from SVIP 4: `MatDun.buyBase` 0, SVIP perk
 the page reads "Buy from SVIP 4". Our SVIP stops at 10 (= the reference's 10-12 step). Earlier notes ("1 + SVIP perk", "SVIP 5-9 +1") are outdated.
 
 ## SVIP 1-15 (2026-12-14)
-User: "we could invent VIP 15" (the reference has SVIP 20; free VIP stays 1-10 by Challenge). `Patron.svipSteps` has 15 thresholds (SVIP 11-15 at
-4,000 / 6,000 / 8,500 / 12,000 / 17,000 EUR = 400k ... 1.7M points), names Aurora Sovereign (11-13) / Celestial Sovereign (14-15), every `perks`
+User: "we could invent VIP 15" (the reference has SVIP 20; free VIP stays 1-10 by Challenge). `Patron.svipSteps` has 15 thresholds (outdated amounts, see below), names Aurora Sovereign (11-13) / Celestial Sovereign (14-15), every `perks`
 array 16 values (EXP up to +80%, chests 8, energy +25%, sweeps +5; matBuy 10-12 +3, 13 +4, 14 +5, 15 +6, `MatDun.buyMax` 6), five more Exclusive
 packs, daily pack adds a Moon stone from 12 and a Sun stone at 15, SVIP Shop wares ps12-ps14 (need 11 / 13 / 15). The level strip has 15 buttons
 in two rows of eight (`ptStrip(..., count)`, CSS "SVIP 1-15"). Code that loops SVIP levels reads `svipSteps.length`. Placeholders.
+Thresholds like the reference (same day, user photo of SVIP 9 at 92,055 / 181,760 points): SVIP 9 = 908.20 EUR, SVIP 10 = 1,817.60 EUR, then every level
+twice the one before (11 3,635 ... 15 58,163 EUR); 1-8 = 1.09 / 10.99 / 25 / 50 / 100 / 200 / 350 / 600 EUR. EXP Bonus SVIP 9 +55% and Devour +45% as in
+the photo (curves reshaped), SVIP 9 pack 1,888 prisms (struck 19,420), later packs shifted up. Points cap 1e8. Not built from the photo: Free Revival,
+Starfall Maze / Personal Boss / EXP Forest purchase perks.

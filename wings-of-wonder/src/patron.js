@@ -11,12 +11,14 @@
 // All numbers are placeholders.
 const Patron = {
   perEur: 100,
-  svipSteps: [300, 1000, 2500, 5000, 10000, 20000, 45000, 90820, 150000, 250000, 400000, 600000, 850000, 1200000, 1700000],
+  // SVIP 9 = 908.20 EUR, SVIP 10 = 1,817.60 EUR as in the reference (user photo 2026-12-14: SVIP 9, 92,055 / 181,760); from 9 on every
+  // level costs twice the one before (SVIP 15 = 58,163 EUR).
+  svipSteps: [109, 1099, 2500, 5000, 10000, 20000, 35000, 60000, 90820, 181760, 363520, 727040, 1454080, 2908160, 5816320],
   svipNames: ['Rising Petal', 'Rising Petal', 'Rising Petal', 'Starlit Patron', 'Starlit Patron', 'Starlit Patron', 'Starlit Patron', 'Sunwing Patron', 'Sunwing Patron', 'Sunwing Patron', 'Aurora Sovereign', 'Aurora Sovereign', 'Aurora Sovereign', 'Celestial Sovereign', 'Celestial Sovereign'],
   // value at SVIP 0..15
   perks: {
-    exp: { text: n => `EXP Bonus +${n}%`, v: [0, 5, 8, 10, 15, 20, 25, 30, 35, 40, 50, 55, 60, 65, 70, 80] },
-    devour: { text: n => `Devour EXP Bonus +${n}%`, v: [0, 5, 10, 15, 15, 20, 20, 25, 30, 30, 35, 40, 40, 45, 45, 50] },
+    exp: { text: n => `EXP Bonus +${n}%`, v: [0, 5, 10, 15, 20, 25, 32, 40, 48, 55, 60, 65, 70, 75, 80, 90] },
+    devour: { text: n => `Devour EXP Bonus +${n}%`, v: [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 45, 50, 50, 55, 55, 60] },
     checkin: { text: n => `Daily Blessings ${n}× rewards`, v: [1, 1, 2, 2, 2, 3, 3, 4, 5, 5, 5, 5, 6, 6, 6, 7] },
     chests: { text: n => `Oak Chests per guardian win: ${n}`, v: [1, 1, 2, 3, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8] },
     energy: { text: n => `Boss energy cap +${n}%`, v: [0, 2, 4, 6, 6, 8, 8, 10, 12, 12, 15, 16, 18, 20, 22, 25] },
@@ -34,13 +36,13 @@ const Patron = {
     { was: 4880, price: 528, items: { setMoon: 3, setStar: 5, gearbox: 3, compGearStone: 20 } },
     { was: 6480, price: 688, items: { setMoon: 4, setSun: 1, awakenCore: 30, compFire: 6 } },
     { was: 8888, price: 888, items: { setSun: 2, setMoon: 5, gearbox: 4, backTomePlus: 1 } },
-    { was: 12888, price: 1288, items: { setSun: 3, awakenCore: 50, chest3: 6 } },
-    { was: 18888, price: 1888, items: { setSun: 5, awakenCore: 80, gearbox: 8 } },
-    { was: 24888, price: 2288, items: { setSun: 6, awakenCore: 100, compFire: 12, gearbox: 8 } },
-    { was: 32888, price: 2688, items: { setSun: 8, awakenCore: 120, compGearStone: 60, chest3: 8 } },
-    { was: 42888, price: 3288, items: { setSun: 10, awakenCore: 150, backTomePlus: 2, gearbox: 10 } },
-    { was: 56888, price: 3888, items: { setSun: 12, awakenCore: 180, compFire: 20, chest3: 12 } },
-    { was: 76888, price: 4888, items: { setSun: 15, awakenCore: 240, backTomePlus: 3, gearbox: 15 } }],
+    { was: 19420, price: 1888, items: { setSun: 3, awakenCore: 50, chest3: 6 } },
+    { was: 24888, price: 2288, items: { setSun: 5, awakenCore: 80, gearbox: 8 } },
+    { was: 32888, price: 2688, items: { setSun: 6, awakenCore: 100, compFire: 12, gearbox: 8 } },
+    { was: 42888, price: 3288, items: { setSun: 8, awakenCore: 120, compGearStone: 60, chest3: 8 } },
+    { was: 56888, price: 3888, items: { setSun: 10, awakenCore: 150, backTomePlus: 2, gearbox: 10 } },
+    { was: 76888, price: 4888, items: { setSun: 12, awakenCore: 180, compFire: 20, chest3: 12 } },
+    { was: 98888, price: 5888, items: { setSun: 15, awakenCore: 240, backTomePlus: 3, gearbox: 15 } }],
   daily(lv) { return { pearls: 500 * lv, items: { awakenCore: lv, ...(lv >= 4 ? { setAurora: 2 } : {}), ...(lv >= 8 ? { setStar: 1 } : {}), ...(lv >= 12 ? { setMoon: 1 } : {}), ...(lv >= 15 ? { setSun: 1 } : {}) } }; },
   shop: [
     { id: 'ps1', need: 1, item: 'awakenCore', n: 5, price: 40, limit: 5 },
@@ -65,7 +67,7 @@ const Patron = {
   next(s) { return Patron.svipSteps[Patron.level(s)] || null; },
   perk(s, key) { const p = Patron.perks[key]; return p ? p.v[Patron.level(s)] : 0; },
   perkList(lv) { return Object.entries(Patron.perks).filter(([, p]) => p.v[lv] !== p.v[0]).map(([k, p]) => ({ text: p.text(p.v[lv]), up: lv > 0 && p.v[lv] !== p.v[lv - 1] })); },
-  addEur(s, eur) { const p = Patron.raw(s); p.xp = Math.min(1e7, p.xp + Math.round(eur * Patron.perEur)); },
+  addEur(s, eur) { const p = Patron.raw(s); p.xp = Math.min(1e8, p.xp + Math.round(eur * Patron.perEur)); },
   vipLevel(s) { const n = s.exploreCleared || 0; return Patron.vipSteps.filter(x => n >= x).length; },
   vipClaim(s, lv) {
     const p = Patron.raw(s); if (lv < 1 || lv > Patron.vipLevel(s) || p.vip.includes(lv)) return null;
@@ -107,7 +109,7 @@ const Patron = {
   bonus(s) { return Patron.vipStats(Patron.vipLevel(s)); },
   valid(p) {
     const lv = a => Array.isArray(a) && a.length <= Patron.svipSteps.length && a.every(n => Number.isInteger(n) && n >= 1 && n <= Patron.svipSteps.length);
-    return p === undefined || !!p && Number.isSafeInteger(p.xp) && p.xp >= 0 && p.xp <= 1e7 && lv(p.vip || []) && lv(p.packs || [])
+    return p === undefined || !!p && Number.isSafeInteger(p.xp) && p.xp >= 0 && p.xp <= 1e8 && lv(p.vip || []) && lv(p.packs || [])
       && (p.day === undefined || Number.isSafeInteger(p.day)) && (p.hide === undefined || typeof p.hide === 'boolean')
       && (p.shop === undefined || !!p.shop && Number.isSafeInteger(p.shop.week) && !!p.shop.b && Object.entries(p.shop.b).every(([k, n]) => (Patron.shop.some(w => w.id === k) || ['ps9', 'ps10', 'ps11'].includes(k)) && Number.isInteger(n) && n >= 0 && n <= 99))
       && (p.md === undefined || !!p.md && Number.isSafeInteger(p.md.day) && !!p.md.b && Object.entries(p.md.b).every(([k, n]) => Patron.mats.some(w => w.id === k) && Number.isInteger(n) && n >= 0 && n <= Patron.matMax));
