@@ -19876,8 +19876,18 @@ body[data-screen=guide] #main{padding:0!important;height:100dvh;overflow:hidden}
 html body #stage #main .gs-pearl,html body #modal .gs-pearl{width:1.3em;height:1.3em;vertical-align:middle;object-fit:contain}
 html body #stage #main .exp-pot{display:inline-flex;align-items:center;gap:4px;margin:4px 0;padding:2px 9px 2px 3px;border-radius:999px;background:#fffaf0;border:1px solid #e3c577;font:800 13px Arial,sans-serif;color:#7a3f88;text-shadow:none}
 html body #stage #main .exp-pot img{width:24px;height:24px;object-fit:contain}
-/* EXP Potion timer, small pill docked left of the place pill (xpPotDock) (2026-12-14, user: "small-small"; "not floating, stick it") */
-html body #stage .city-hud button.city-xppot{all:unset;box-sizing:border-box;position:absolute;right:30%;top:6.4%;visibility:hidden;z-index:5;display:flex;align-items:center;gap:3px;padding:1px 7px 1px 2px;border-radius:999px;background:#fffaf0;box-shadow:0 0 0 1px #d8b25a;cursor:pointer;white-space:nowrap}
+/* EXP Potion timer, small pill in the bottom-right corner right of the chat (2026-12-14, user: "small-small"; "the bottom right has room") */
+html body #stage .city-hud button.city-xppot{all:unset;box-sizing:border-box;position:absolute;right:1.2%;bottom:6.5%;z-index:5;display:flex;align-items:center;gap:3px;padding:1px 7px 1px 2px;border-radius:999px;background:#fffaf0;box-shadow:0 0 0 1px #d8b25a;cursor:pointer;white-space:nowrap}
 html body #stage .city-hud button.city-xppot img{width:min(3.6cqw,20px);height:min(3.6cqw,20px);object-fit:contain;filter:none!important}
 html body #stage .city-hud button.city-xppot b{font:900 min(2.2cqw,11px) Arial,sans-serif;color:#9a3a8a;text-shadow:none}
 html body #stage .city-hud button.city-xppot em{font:800 min(2.2cqw,11px) Arial,sans-serif;font-style:normal;color:#2f6b2a;font-variant-numeric:tabular-nums;text-shadow:none}
+/* Home wallet = our own currencies (2026-12-14, user: "why crystals? that is my other game; free and paid currency"):
+   Moon Pearls (free, quests) and Prisms (paid, a gold + opens the Prism Bazaar); the place below is a separate map tag */
+html body[data-screen=home] #stage #main .city-hud .city-wallet{gap:6px}
+html body[data-screen=home] #stage #main .city-hud .city-wallet>*{display:flex;align-items:center;gap:5px;flex:1;justify-content:flex-start;padding:2px 10px 2px 3px!important;border-radius:2em;font:900 min(2.6cqw,15px) Arial,sans-serif;text-shadow:none!important;box-shadow:0 1px 4px #2a4a7a33}
+html body[data-screen=home] #stage #main .city-hud .city-wallet img{height:min(4.6cqw,26px)!important;width:auto;object-fit:contain}
+html body[data-screen=home] #stage #main .city-hud .city-wallet .cw-free{background:linear-gradient(#f6fbff,#e4f0fb)!important;border:1px solid #9cc3e6!important;color:#24486e!important}
+html body[data-screen=home] #stage #main .city-hud .city-wallet button.cw-paid{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:5px;flex:1;padding:2px 3px 2px 3px;border-radius:2em;background:linear-gradient(#fff4fb,#f6dcef);border:1px solid #dca1cf;color:#6a2a62;font:900 min(2.6cqw,15px) Arial,sans-serif;cursor:pointer;box-shadow:0 1px 4px #2a4a7a33}
+html body[data-screen=home] #stage #main .city-hud .city-wallet .cw-paid i{margin-left:auto;display:grid;place-items:center;width:min(3.8cqw,20px);height:min(3.8cqw,20px);border-radius:50%;background:linear-gradient(#ffe48a,#e8b33c);color:#5a3a08;font:900 min(3cqw,16px)/1 Arial,sans-serif;font-style:normal}
+html body[data-screen=home] #stage #main .city-hud button.city-place{top:3.2%!important;right:35%!important;display:flex;align-items:center;gap:4px;padding:1px 9px 1px 2px!important;background:#e9f4ee!important;border:1px solid #8fbf9f!important;color:#2a5a3a!important}
+html body[data-screen=home] #stage #main .city-hud button.city-place img{height:min(3.8cqw,20px);width:auto;border-radius:50%}
