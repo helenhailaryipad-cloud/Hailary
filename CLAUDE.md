@@ -4455,5 +4455,5 @@ Forest; potions of different multipliers keep only the last-used one, the same m
 lobby preview), `award` no longer reads it; another strength replaces the running potion. The EXP Forest lobby shows "2x EXP Forest · 2h 00m".
 Final (same day, user: "keep 1.5, 2 and 3, all for prisms; the timer on the main screen where it is seen, not an icon on an icon"): 1.5x
 88 / 2x 288 / 3x 888 prisms (`Store.potions`; the pearl price is gone). Home timer is a free-standing pill at the top centre under the
-SVIP emblem (`xpPotHome`, `.city-xppot`: potion, "2x EXP / EXP Forest", a live h:mm:ss clock ticking every second, tap = EXP Forest);
+SVIP emblem (`xpPotHome`, `.city-xppot`: tiny pill, 20 px potion, "2x" and a live h:mm:ss clock ticking every second, tap = EXP Forest; user: "small-small, it covered the coins");
 the chip on the profile plate is gone.
