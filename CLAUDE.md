@@ -4465,5 +4465,5 @@ chat strip (`.city-xppot` right 1.2%, bottom 6.5%); `xpPotDock` is gone.
 ## Home wallet: our own currencies (2026-12-14)
 User: "why crystals? Crystals are my other game; we have our own currency, free and paid". The home wallet showed wishes and prisms with the
 reference-style crystal pictures `hud-gems` / `hud-prisms`. Now: Moon Pearls (free, quests; `ui-pearl`, blue pill `.cw-free`) and Prisms (paid,
-`ui-prism`, pink pill `button.cw-paid` with a gold "+" that opens the Prism Bazaar). The place ("Sky Garden") is a separate green map tag LEFT
-of the wallet in the same top row (`place-map` icon, `right:35%`), so currency and place no longer stack. CSS "Home wallet = our own currencies".
+`ui-prism`, pink pill `button.cw-paid` with a gold "+" that opens the Prism Bazaar). The place ("Sky Garden") is a green map tag with the
+`place-map` icon in its OLD spot under the wallet (user: "it is the mini-map: where Reina is now"; a move left of the wallet was undone). CSS "Home wallet = our own currencies".
