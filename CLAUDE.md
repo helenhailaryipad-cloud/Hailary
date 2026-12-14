@@ -4410,7 +4410,7 @@ N to go" (`.pt-need`), so the whole ladder is visible.
 
 ## EXP Forest purchases (2026-12-14)
 User photo of the reference's Team Dungeon -> EXP Forest "Number of purchases" (SVIP 9 0/3 a day -> SVIP 12 4). Our Starlight Sanctuary keeps 2 free
-entries a UTC day; bought entries come on top for that day only (unused ones burn at 00:00 UTC): SVIP perk `expBuy` [0,0,0,1,1,1,2,2,2,3,3,3,4,4,4,5]
+entries a UTC day; bought entries come on top for that day only (unused ones burn at 00:00 UTC): SVIP perk `expBuy` [0,0,0,1,1,1,2,2,3,3,3,3,4,4,4,5] (user: SVIP 6 two, from SVIP 8 three)
 (SVIP 3 first), `EXP_BUY_PRICE` 40 prisms each. `WonderProgress.entries(s)` {free, bought, left}; `S.expDungeon.bought` optional (validated, <= 10);
 `consume` allows 2 + bought. UI (exp-dungeon.js): a round "+" beside "n / 2 entries left today" and, with none left, "Buy an entry" open `expBuyPop()`
 (same window as the Material dungeons: Spend N prisms, SVIP now -> next, stepper, Upgrade SVIP / Buy Now; `expBuyRule`, `expBuy`). Placeholders.
