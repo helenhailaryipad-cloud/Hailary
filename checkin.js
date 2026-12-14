@@ -5,7 +5,7 @@
 // (node scripts/test-checkin.mjs); the screen is below CHECKIN_UI. All numbers are placeholders.
 const Blessings = {
   cycleDays: 31, passPrice: 300,
-  // Day n (1-30): [kind, amount, doubled by the pass]. kind = gold | prisms | wishes | a bag item id.
+  // Day n (1-30): [kind, amount, doubled by the pass]. kind = gold | prisms | pearls | a bag item id.
   days: [
     ['stam', 2, 0], ['gold', 2000, 1], ['wish', 1, 0], ['prisms', 20, 0], ['exp1', 2, 1], ['gold', 3000, 1],
     ['stam', 2, 0], ['gold', 2000, 1], ['stonebag', 1, 0], ['prisms', 20, 0], ['exp1', 2, 1], ['gold', 3000, 1],
@@ -72,13 +72,13 @@ if (typeof module !== 'undefined') module.exports = { Blessings };
 let blessTab = 'daily';
 function blessPay(give) {
   for (const [k, n] of Object.entries(give)) {
-    if (k === 'gold') S.gold += n; else if (k === 'prisms') S.scales = (S.scales || 0) + n; else if (k === 'wishes') S.tickets += n;
+    if (k === 'gold') S.gold += n; else if (k === 'prisms') S.scales = (S.scales || 0) + n; else if (k === 'pearls') S.pearls = (S.pearls || 0) + n;
     else WonderGear.bagAdd(S, k, n);
   }
 }
-function blessIcon(k) { return k === 'gold' ? uiIcon('gold') : k === 'prisms' ? uiIcon('prism') : k === 'wishes' ? uiIcon('wishes') : bagIcon(k); }
-function blessName(k) { return k === 'gold' ? 'Gold' : k === 'prisms' ? 'Prisms' : k === 'wishes' ? 'Wishes' : WonderGear.bagItemById[k].name; }
-function blessHue(k) { return k === 'gold' ? '#e8a830' : k === 'prisms' ? '#c84a6a' : k === 'wishes' ? '#7a4fc8' : bagHue(WonderGear.bagItemById[k].rarity); }
+function blessIcon(k) { return k === 'gold' ? uiIcon('gold') : k === 'prisms' ? uiIcon('prism') : k === 'pearls' ? uiIcon('pearl') : bagIcon(k); }
+function blessName(k) { return k === 'gold' ? 'Gold' : k === 'prisms' ? 'Prisms' : k === 'pearls' ? 'Moon Pearls' : WonderGear.bagItemById[k].name; }
+function blessHue(k) { return k === 'gold' ? '#e8a830' : k === 'prisms' ? '#c84a6a' : k === 'pearls' ? '#5a8fc8' : bagHue(WonderGear.bagItemById[k].rarity); }
 function blessTile(k, n, cls = '', extra = '') { return `<span class="bl-tile ${cls}" style="--rarity:${blessHue(k)}" title="${blessName(k)}">${blessIcon(k)}<b>${fmt(n)}</b>${extra}</span>`; }
 function blessGo(t) { blessTab = t; showBlessings(); }
 function showBlessings() {

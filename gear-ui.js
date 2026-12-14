@@ -301,7 +301,7 @@ function bagGain(g){
  const r=WonderGear,cell=(icon,n,name,hue='#58b7ff')=>'<span class="bag-gain" style="--rarity:'+hue+'">'+icon+(n?'<b>+'+bagNum(n)+'</b>':'')+'<small>'+esc(name)+'</small></span>';
  if(g.kind==='gold')return cell(uiIcon('gold'),g.n,'Gold',bagHue('o'));
  if(g.kind==='xp')return '<span class="bag-gain" style="--rarity:#58b7ff">'+uiIcon('exp')+(g.n?'<b>+'+xpFmt(g.n)+'</b>':'')+'<small>XP</small></span>';
- if(g.kind==='tickets')return cell(uiIcon('wishes'),g.n,'Wishes',bagHue('p'));
+ if(g.kind==='tickets'||g.kind==='pearls')return cell(uiIcon('pearl'),g.n,'Moon Pearls',bagHue('b'));
  if(g.kind==='rose')return cell('<i class="ti-ico bag-ico" style="background-image:url(\''+artPath('titan-items')+'\');background-size:300% 200%;background-position:100% 0"></i>',g.n,'Rose Shards',bagHue('p'));
  if(g.kind==='seals')return cell(denIcon('misc',0,4,1),g.n,'Talent seals',bagHue('p'));
  if(g.kind==='stamina')return cell(bagIcon('stam'),g.n,'Boss energy');
@@ -340,7 +340,7 @@ function bagUse(id,count){
  const left=r.bagCount(S,id);
  popup('<h2>You received</h2><div class="bag-gains">'+result.gains.map(bagGain).join('')+'</div>'+(left?'<div class="den-actions"><button class="den-gold" onclick="bagUse(\''+id+'\',1)">'+denPlain+'Use another · '+left+' left</button></div>':''));$('#modal').classList.add('bw-pop','bag-recv');
 }
-const satchelWallet=()=>[['gold',S.gold],['wishes',S.tickets],['prism',S.scales]].map(([icon,n])=>`<span>${uiIcon(icon)}${new Intl.NumberFormat('en',{notation:'compact'}).format(n)}</span>`).join('');
+const satchelWallet=()=>[['gold',S.gold],['pearl',S.pearls||0],['prism',S.scales]].map(([icon,n])=>`<span>${uiIcon(icon)}${new Intl.NumberFormat('en',{notation:'compact'}).format(n)}</span>`).join('');
 function cityBag(){
  const r=eqRules(),eq=r.state(S),pet=item(S.dragon);bagArtVars();petArtVars();
  const rails=start=>r.slots.slice(start,start+5).map(slot=>loadoutCell(eq,slot)).join('');
@@ -569,7 +569,7 @@ function summonShow(title,results,note=''){
 }
 function summonDo(kind,count){
  const r=WonderGear,before=r.summonState(S).marks,result=r.summonDraw(S,kind,count);
- if(!result.ok){toast(kind==='basic'?'Not enough wishes or Wish Tickets.':'Not enough prisms or Star Orbs.');return}
+ if(!result.ok){toast(kind==='basic'?'Not enough Moon Pearls or Wish Tickets.':'Not enough prisms or Star Orbs.');return}
  if(typeof trailTick==='function')trailTick('summon',result.results.length);
  const best=result.results.find(x=>x.rarity==='Super Rare');if(best)r.socialNote(S,'Summoned a Super Rare pet: '+r.familiars.find(p=>p.id===best.id).name+'!');
  save();citySummon();
@@ -618,7 +618,7 @@ function summonSkipToggle(){summonSkip=!summonSkip;citySummon()}
 function summonOdds(kind){
  const r=WonderGear,well=r.summonWells[kind];
  popup('<h2>'+well.name+'</h2><div class="den-odds sum-odds">'+well.odds.map(([name,chance])=>'<span class="den-'+petRarity[name][1]+'"><b>'+Math.round(chance*100)+'%</b><small>'+name+'</small></span>').join('')+'</div>'
-  +(kind==='basic'?'<p>One draw costs a Wish Ticket from the bag or '+well.unit+' wishes. Every Basic summon counts for the Summon Festival.</p>':'<p>One draw costs a Star Orb or '+well.unit+' prisms. Every '+r.summonPity.epic+' draws give an Epic or finer pet, every '+r.summonPity.top+' a Super Rare one. Each '+10+' draws raise the Summon Level, which opens finer pets in the Mark Shop.</p>')
+  +(kind==='basic'?'<p>One draw costs a Wish Ticket from the bag or '+well.unit+' Moon Pearls. Every Basic summon counts for the Summon Festival.</p>':'<p>One draw costs a Star Orb or '+well.unit+' prisms. Every '+r.summonPity.epic+' draws give an Epic or finer pet, every '+r.summonPity.top+' a Super Rare one. Each '+10+' draws raise the Summon Level, which opens finer pets in the Mark Shop.</p>')
   +'<p>Every draw gives shards of one pet: Common '+r.summonShardN.Common+', Rare '+r.summonShardN.Rare+', Epic '+r.summonShardN.Epic+', Super Rare '+r.summonShardN['Super Rare']+(kind==='advanced'?' (the guaranteed Super Rare: '+r.petShardNeed+')':'')+'. '+r.petShardNeed+' shards unlock the pet, more shards raise its stars. Rare and finer pets leave a Spirit Mark of their rarity.</p>');
 }
 function markAsk(id){
@@ -643,13 +643,13 @@ function citySummon(){
  if(!['Basic','Advanced','Shop','Gala','Featured'].includes(summonPage))summonPage='Basic';
  const tab=summonPage==='Gala'||summonPage==='Featured'?summonPage:'Summon',featDot=r.featDue(S)?'<u class="feat-dot" aria-label="spark ready"></u>':'';
  const nav=`<div class="satchel-nav well-nav"><button data-back aria-label="Back" onclick="summonLeave()">‹</button><button ${tab==='Summon'?'aria-current="page"':''} onclick="summonGo('Basic')">${denPlain}${sumIcon(0)}Summon</button><button class="feat-tab" ${tab==='Featured'?'aria-current="page"':''} onclick="summonGo('Featured')">${denPlain}${sumIcon(3)}Featured${featDot}</button><button ${tab==='Gala'?'aria-current="page"':''} onclick="summonGo('Gala')">${denPlain}${sumIcon(4)}Summon Festival</button></div>`;
- const wishes=sumChip(uiIcon('wishes'),S.tickets,'Wishes'),prisms=sumChip(uiIcon('prism'),S.scales,'Prisms');
+ const wishes=sumChip(uiIcon('pearl'),S.pearls||0,'Moon Pearls'),prisms=sumChip(uiIcon('prism'),S.scales,'Prisms');
  const top=(title,chips)=>`<div class="satchel-top"><strong>${title}</strong>${chips}</div>`;
  const sr=r.familiars.filter(p=>p.rarity==='Super Rare').sort((a,b)=>b.power-a.power);
  if(summonPage==='Featured'){$('#main').innerHTML=featPage(top('Featured',sumChip(sumIcon(0),v.orbs,'Star Orbs')+prisms),nav,v);return}
  if(summonPage==='Basic'||summonPage==='Advanced'){
   const basic=summonPage==='Basic',kind=basic?'basic':'advanced',well=r.summonWells[kind];
-  const draw=n=>{const pay=r.summonPay(S,kind,n);return `<button class="well-draw-${n}" onclick="summonDo('${kind}',${n})" ${pay?'':'disabled'}>${denPlain}<b>Draw ×${n}</b><small>${fmt(n*well.unit)}${basic?uiIcon('wishes'):uiIcon('prism')} or ${n}${basic?bagIcon('wish'):sumIcon(0)}</small></button>`};
+  const draw=n=>{const pay=r.summonPay(S,kind,n);return `<button class="well-draw-${n}" onclick="summonDo('${kind}',${n})" ${pay?'':'disabled'}>${denPlain}<b>Draw ×${n}</b><small>${fmt(n*well.unit)}${basic?uiIcon('pearl'):uiIcon('prism')} or ${n}${basic?bagIcon('wish'):sumIcon(0)}</small></button>`};
   const crowd=basic?[sr[0],...['Epic','Rare','Common','Epic','Rare'].map((rarity,i)=>r.familiars.filter(p=>p.rarity===rarity)[i*2])]:sr.slice(0,3);
   const stage=basic
    ?`<h2 class="well-title">Basic Summon</h2><p class="well-ribbon">Randomly obtain a <b>Common – Super Rare</b> pet</p><div class="well-crowd">${crowd.map((p,i)=>`<img class="crowd-${i}" src="${petPicture(p)}" alt="${esc(p.name)}">`).join('')}</div>`
@@ -983,7 +983,7 @@ function guildBoxNow(i){const items=WonderGear.guildBoxClaim(S,i);if(!items){con
 function guildEnvOpen(id){
  const r=WonderGear,e=r.guildEnvelopes(S).find(x=>x.id===id);if(!e)return;
  if(!e.claimed&&!e.own){const got=r.guildEnvClaim(S,id);if(got){save();cityGuild();e.takers.push({id:'me',amount:got.amount});e.claimed=true;e.best=[...e.takers].sort((a,b)=>b.amount-a.amount)[0].id}}
- const unit=e.kind==='gold'?uiIcon('gold'):e.kind==='wishes'?'✦':gldIcon(3),who=t=>t.id==='me'?esc(S.name):folk(t.id).name+' <small>AI</small>';
+ const unit=e.kind==='gold'?uiIcon('gold'):e.kind==='pearls'||e.kind==='wishes'?uiIcon('pearl'):gldIcon(3),who=t=>t.id==='me'?esc(S.name):folk(t.id).name+' <small>AI</small>';
  const sender=e.from==='me'?esc(S.name):folk(e.from).name+' <small>AI</small>';
  gldPop(`<div class="gld-env-pop"><div class="gld-env big"><i></i></div><h2>${sender}</h2><p>“${esc(e.note)}”</p>${e.claimed&&!e.own?`<p class="gld-env-got">You received <b>${unit} ${e.takers.find(t=>t.id==='me').amount}</b> ${e.kind}</p>`:''}
  <h3>Check Others' Luck · ${e.takers.length}/${e.shares}</h3><div class="gld-board">${e.takers.map(t=>`<div class="${t.id==='me'?'me':''}"><b>${t.id===e.best?'★':''}</b><span>${who(t)}</span><em>${unit} ${t.amount}</em></div>`).join('')}</div></div>`);
@@ -1529,12 +1529,12 @@ function cityPet(){
     +rules.petTalents.map(t=>{const has=v.cells.includes(t.id),price=rules.talentPrice(t.id);return ware(t.id,talentIcon(t.id),t.name,price,has?'In Slot '+(talentSlotPick+1)+' already':empty?talentKind(t):'No empty cell',has||!empty||st.seals<price,t.top?'top':t.kind)}).join('')+'</div>';
   }
  }else if(petPage==='Summon'){
-  // Pet Summon lives in the room now: wishes in, shards of a random familiar out (50 unlock it).
+  // Pet Summon lives in the room now: Moon Pearls in, shards of a random familiar out (50 unlock it).
   const odds=[['Common','c',45],['Rare','r',35],['Epic','e',16],['Super Rare','s',4]],have=WonderGear.familiars.filter(q=>S.owned.includes(q.id)).length;
-  const call=(n)=>'<button class="den-gold" onclick="summonPets('+n+')" '+(S.tickets<n*50?'disabled':'')+'>'+denPlain+'Summon ×'+n+'<small>'+fmt(n*50)+' wishes</small></button>';
-  body='<div class="den-forge den-summon"><div class="den-ring"><span class="den-card den-s den-mystery"><em>Pet</em><i>?</i></span></div><p class="den-banner">Summon a random pet with wishes</p>'
+  const call=(n)=>'<button class="den-gold" onclick="summonPets('+n+')" '+((S.pearls||0)<n*10?'disabled':'')+'>'+denPlain+'Summon ×'+n+'<small>'+fmt(n*10)+' pearls</small></button>';
+  body='<div class="den-forge den-summon"><div class="den-ring"><span class="den-card den-s den-mystery"><em>Pet</em><i>?</i></span></div><p class="den-banner">Summon a random pet with Moon Pearls</p>'
    +'<div class="den-odds">'+odds.map(([name,key,n])=>'<span class="den-'+key+'"><b>'+n+'%</b><small>'+name+'</small></span>').join('')+'</div>'
-   +'<div class="den-cost">'+uiIcon('wishes')+'<b class="'+(S.tickets<50?'low':'')+'">'+fmt(S.tickets)+'</b> wishes · collected <b>'+have+'</b> / '+WonderGear.familiars.length+'</div>'
+   +'<div class="den-cost">'+uiIcon('pearl')+'<b class="'+((S.pearls||0)<10?'low':'')+'">'+fmt(S.pearls||0)+'</b> Moon Pearls · collected <b>'+have+'</b> / '+WonderGear.familiars.length+'</div>'
    +'<div class="den-actions">'+call(1)+call(10)+'</div>'
    +'<p class="den-note">Every draw gives shards of one pet: 50 shards unlock it, more raise its stars.</p></div>';
  }else if(petPage==='Evolve'){top=power(atk);body=petEvoView(p,strip(pets,'Evolve'));   // Pet Evolution (petevo.js)
@@ -1639,7 +1639,7 @@ function cityCompanion(){
  const list=companionChoices(key),pick0=companionPicked(key);
  const nav=Object.entries(r.companionTypes).map(([k,x])=>'<button aria-pressed="'+(k===key)+'" onclick="companionTab(\''+k+'\',companionMode)"><img src="'+companionIcon(k,k==='mount'?chosenMount().id:r.companionSkin(S,k).id)+'" alt=""><span>'+x.name+'</span>'+(CompUp.due(S,k)?'<i class="cu-dot"></i>':'')+((k==='cloak'||k==='mount')&&typeof rrTabTag==='function'?rrTabTag(k):'')+'</button>').join('');
  const modes='<div class="comp-modes">'+companionModes(key).map(m=>'<button aria-pressed="'+(m===companionMode)+'" onclick="companionTab(\''+key+'\',\''+m+'\')">'+m+(m==='Upgrade'&&CompUp.due(S,key)&&(!CompUp.upgradeWhy(S,key)||CompUp.charmsOf(key).some((_,i)=>!CompUp.charmWhy(S,key,i)))||m==='Tier-up'&&(key==='back'?CompUp.backDue(S):!CompUp.tierWhy(S,key))?'<i class="cu-dot"></i>':'')+'</button>').join('')+'</div>';
- const top='<div class="comp-top"><strong>'+t.name+'</strong>'+[['gold',S.gold],['wishes',S.tickets],['prism',S.scales]].map(([i,n])=>'<span>'+uiIcon(i)+fmt(n)+'</span>').join('')+'</div>';
+ const top='<div class="comp-top"><strong>'+t.name+'</strong>'+[['gold',S.gold],['pearl',S.pearls||0],['prism',S.scales]].map(([i,n])=>'<span>'+uiIcon(i)+fmt(n)+'</span>').join('')+'</div>';
  const foot=modes+'<div class="comp-nav"><button class="comp-back" data-back aria-label="Back to city" onclick="go(\'home\')">‹</button>'+nav+'</div>';
  const previous=document.querySelector?.('.comp-cards'),scroll=previous?.dataset?.key===key?previous.scrollLeft:0;
  if(companionMode==='Equip'){
@@ -1796,7 +1796,7 @@ function cityForge(){
  const rail=pieces.map(x=>'<button aria-pressed="'+(e===x)+'" onclick="smithUid='+x.uid+';cityForge()"><small>'+r.catalog[x.template].name+'</small>'+tile(x)+'<small>+'+x.enhance+'</small></button>').join('');
  const icons=['hud-forge','hud-gems','hud-gear','hud-reinforce','hud-rank'];
  const old=$('.smith-rail')?.scrollLeft||0;
- $('#main').innerHTML='<section class="spirit-room companion-room smith-room" data-forge="'+page+'"><div class="satchel-top"><strong>Forge</strong>'+[['gold',S.gold],['wishes',S.tickets],['prism',S.scales]].map(([i,n])=>'<span>'+uiIcon(i)+fmt(n)+'</span>').join('')+'</div><div class="smith-scene"><div class="smith-rune"></div>'+scene+(e?tile(e):'No equipment')+'</div><div class="smith-panel">'+panel+'</div><div><button class="spirit-gold" disabled>'+action+'</button></div><div class="smith-rail">'+rail+'</div><div class="companion-modes">'+smithPages[page].map(m=>'<button aria-pressed="'+(m===sub)+'" onclick="smithTab(\''+page+'\',\''+m+'\')">'+m+'</button>').join('')+'</div><div class="spirit-nav"><button data-back aria-label="Back to city" onclick="go(\'home\')">‹</button>'+Object.keys(smithPages).map((p,i)=>'<button aria-pressed="'+(p===page)+'" onclick="smithTab(\''+p+'\')">'+artImage(icons[i],'')+p+'</button>').join('')+'</div></section>';
+ $('#main').innerHTML='<section class="spirit-room companion-room smith-room" data-forge="'+page+'"><div class="satchel-top"><strong>Forge</strong>'+[['gold',S.gold],['pearl',S.pearls||0],['prism',S.scales]].map(([i,n])=>'<span>'+uiIcon(i)+fmt(n)+'</span>').join('')+'</div><div class="smith-scene"><div class="smith-rune"></div>'+scene+(e?tile(e):'No equipment')+'</div><div class="smith-panel">'+panel+'</div><div><button class="spirit-gold" disabled>'+action+'</button></div><div class="smith-rail">'+rail+'</div><div class="companion-modes">'+smithPages[page].map(m=>'<button aria-pressed="'+(m===sub)+'" onclick="smithTab(\''+page+'\',\''+m+'\')">'+m+'</button>').join('')+'</div><div class="spirit-nav"><button data-back aria-label="Back to city" onclick="go(\'home\')">‹</button>'+Object.keys(smithPages).map((p,i)=>'<button aria-pressed="'+(p===page)+'" onclick="smithTab(\''+p+'\')">'+artImage(icons[i],'')+p+'</button>').join('')+'</div></section>';
  const strip=$('.smith-rail');if(strip)strip.scrollLeft=old;
 }
 
@@ -1840,7 +1840,7 @@ function cityDaily(){
   list=names.map((name,i)=>'<article class="daily-resource"><header><b>'+name+(sweep?' (Hell)':'')+'</b><small>'+(sweep?'Challenge attempts　0/2':'Retrieval chances　0')+'</small></header><div>'+dailyTokens([['crystal','hud-gems','ui-prism'],['hud-pass','w0','w3'],['hud-pet','crystal'],['hud-reinforce','hud-gems'],['gear-armor-t3','hud-pass']][i])+'<button disabled>'+(sweep?'Sweep unavailable':'Retrieve')+'</button></div></article>').join('');
   foot=sweep?'<label><input type="checkbox"> Auto-purchase</label><label><input type="checkbox" checked> Double Raid</label><button disabled>Auto Sweep</button>':'<label><input type="radio" name="retrieval" checked> Diamond · 100%</label><label><input type="radio" name="retrieval"> Gold · 90%</label><button disabled>Retrieve</button>';
  }
- $('#main').innerHTML='<section class="companion-room spirit-room daily-room daily-page-'+page+'"><div class="satchel-top"><strong>Daily</strong>'+[['gold',S.gold],['wishes',S.tickets],['prism',S.scales]].map(([id,n])=>'<span>'+uiIcon(id)+fmt(n)+'</span>').join('')+'</div><header class="daily-banner">'+banner+'</header><div class="daily-list">'+list+'</div>'+(foot?'<div class="daily-foot">'+foot+'</div>':'')+'<nav class="spirit-nav"><button data-back aria-label="Back to city" onclick="go(\'home\')">‹</button>'+dailyPages.map((name,i)=>'<button aria-pressed="'+(i===page)+'" onclick="dailyOpen('+i+')">'+artImage(['hud-daily','hud-event','hud-reward','hud-bag','hud-combat'][i],'')+name+'</button>').join('')+'</nav></section>';
+ $('#main').innerHTML='<section class="companion-room spirit-room daily-room daily-page-'+page+'"><div class="satchel-top"><strong>Daily</strong>'+[['gold',S.gold],['pearl',S.pearls||0],['prism',S.scales]].map(([id,n])=>'<span>'+uiIcon(id)+fmt(n)+'</span>').join('')+'</div><header class="daily-banner">'+banner+'</header><div class="daily-list">'+list+'</div>'+(foot?'<div class="daily-foot">'+foot+'</div>':'')+'<nav class="spirit-nav"><button data-back aria-label="Back to city" onclick="go(\'home\')">‹</button>'+dailyPages.map((name,i)=>'<button aria-pressed="'+(i===page)+'" onclick="dailyOpen('+i+')">'+artImage(['hud-daily','hud-event','hud-reward','hud-bag','hud-combat'][i],'')+name+'</button>').join('')+'</nav></section>';
 }
 
 const playSections=['Material','Challenge','Team Dungeon','Arena','Sky Contest'];
@@ -1860,7 +1860,7 @@ function cityGameplay(){
  if(playSection===0&&matPick!=='realms'&&typeof matDunRoom==='function'){$('#main').innerHTML=`<section class="companion-room spirit-room gp-room md-on">${matDunRoom(`<nav class="spirit-nav"><button data-back aria-label="Back to city" onclick="go('home')">‹</button>${nav(playSections,playSection,'playSection')}</nav>`)}</section>`;return}
  if(playSection===3&&typeof ladderRoom==='function'){$('#main').innerHTML=`<section class="companion-room spirit-room gp-room md-on ar-on">${ladderRoom(`<nav class="spirit-nav"><button data-back aria-label="Back to city" onclick="go('home')">‹</button>${nav(playSections,playSection,'playSection')}</nav>`)}</section>`;return}
  const scene=playSection===0?`<div class="md-strip in-realms">${matStrip('realms',level(),1)}</div>`+realmsList():playSection===4?contestList():`<div class="gp-empty">${artImage(['hud-pet','hud-combat','hud-gear','hud-combat','hud-rank'][playSection],'')}${dest?`<button class="spirit-gold" onclick="go('${dest[1]}')">${dest[0]}</button>`:''}</div>`;
- $('#main').innerHTML=`<section class="companion-room spirit-room gp-room"><div class="satchel-top"><strong>${name}</strong>${[['gold',S.gold],['wishes',S.tickets],['prism',S.scales]].map(([id,n])=>'<span>'+uiIcon(id)+fmt(n)+'</span>').join('')}</div><div class="gp-banner"><h2>${title}</h2>${playSection===0?'<small>Eight daily dungeons, each gives its own treasure</small>':''}</div><div class="gp-content">${scene}</div><div class="companion-modes"></div><nav class="spirit-nav"><button data-back aria-label="Back to city" onclick="go('home')">‹</button>${nav(playSections,playSection,'playSection')}</nav></section>`;
+ $('#main').innerHTML=`<section class="companion-room spirit-room gp-room"><div class="satchel-top"><strong>${name}</strong>${[['gold',S.gold],['pearl',S.pearls||0],['prism',S.scales]].map(([id,n])=>'<span>'+uiIcon(id)+fmt(n)+'</span>').join('')}</div><div class="gp-banner"><h2>${title}</h2>${playSection===0?'<small>Eight daily dungeons, each gives its own treasure</small>':''}</div><div class="gp-content">${scene}</div><div class="companion-modes"></div><nav class="spirit-nav"><button data-back aria-label="Back to city" onclick="go('home')">‹</button>${nav(playSections,playSection,'playSection')}</nav></section>`;
 }
 
 const bountyPages=['AdvQuest','Adventure Shop','Pet Pass'];
@@ -1874,7 +1874,7 @@ const silverObjectives=[
 let bountyPage=0,bountyRank=0;
 function cityBounty(){
  const title=bountyPage===0?'Adventure Quest':bountyPages[bountyPage];
- const wallet=[['gold',S.gold],['wishes',S.tickets],['prism',S.scales]].map(([id,n])=>'<span>'+uiIcon(id)+fmt(n)+'</span>').join('');
+ const wallet=[['gold',S.gold],['pearl',S.pearls||0],['prism',S.scales]].map(([id,n])=>'<span>'+uiIcon(id)+fmt(n)+'</span>').join('');
  const track=[500,1000,1500,2000,2500].map((n,i)=>'<div>'+artImage(i<2?'hud-gems':'hud-pass','')+'<small>'+n+'</small></div>').join('');
  const cards=silverObjectives.map(([name,target])=>'<article><header>'+name+' <b>(0/'+target+')</b></header><div>'+dailyTokens(['scene-exp','crystal','ui-prism','hud-pet','hud-quest'])+'<button disabled>Claim</button></div></article>').join('');
  const journal=bountyPage===0;
@@ -1891,13 +1891,13 @@ function huntPopLight(){$('#modal').classList.add('hunt-pop','den-pop')}
 function cityHunting(){
  const bosses=DUNGEONS.filter(d=>d.tier===huntFloor),boss=bosses[huntSlot];
  const mode=huntModes[huntMode],world=huntMode===0;
- const wallet=[['gold',S.gold],['wishes',S.tickets],['prism',S.scales]].map(([id,n])=>'<span>'+uiIcon(id)+fmt(n)+'</span>').join('');
+ const wallet=[['gold',S.gold],['pearl',S.pearls||0],['prism',S.scales]].map(([id,n])=>'<span>'+uiIcon(id)+fmt(n)+'</span>').join('');
  const button=(label,active,action)=>'<button aria-pressed="'+active+'" onclick="'+action+'">'+label+'</button>';
  const modes=huntModes.slice(0,3).map((name,i)=>button(name,huntMode===i,'huntMode='+i+';cityHunting()')).join('');
  const floors=Array.from(new Set(DUNGEONS.map(d=>d.tier))).map(t=>button(t+'F',huntFloor===t,'huntFloor='+t+';huntSlot=0;cityHunting()')).join('');
  const cards=bosses.map((d,i)=>button(artImage(d.art,'')+'<strong>'+d.boss+'</strong><small>Lv. '+d.recommended+'</small>',huntSlot===i,'huntSlot='+i+';cityHunting()')).join('');
  const stamina=WonderAdventure.energyLeft(S);
- const preview='<div class="hunt-title"><b>T'+boss.tier+' · '+boss.boss+'</b><small>Recommended level: '+boss.recommended+'</small></div>'+artImage(boss.art,boss.boss,'hunt-hero')+'<button class="hunt-stats" onclick="inspectBoss(\''+boss.id+'\');huntPopLight()">'+artImage('hud-quest','')+'Boss Stats</button><aside><strong>Rewards</strong>'+[uiIcon('gold'),uiIcon('wishes'),uiIcon('equipment')].map(x=>'<span>'+x+'</span>').join('')+'</aside>';
+ const preview='<div class="hunt-title"><b>T'+boss.tier+' · '+boss.boss+'</b><small>Recommended level: '+boss.recommended+'</small></div>'+artImage(boss.art,boss.boss,'hunt-hero')+'<button class="hunt-stats" onclick="inspectBoss(\''+boss.id+'\');huntPopLight()">'+artImage('hud-quest','')+'Boss Stats</button><aside><strong>Rewards</strong>'+[uiIcon('gold'),uiIcon('pearl'),uiIcon('equipment')].map(x=>'<span>'+x+'</span>').join('')+'</aside>';
  const entry='<div class="hunt-energy">'+energyChip()+'</div><button class="spirit-gold" '+(level()<boss.recommended||stamina<WonderAdventure.ENERGY_BOSS?'disabled':'')+' onclick="launchBattle(\'dungeon\',\''+boss.id+'\')">Proceed Now</button>';
  $('#main').innerHTML='<section class="companion-room spirit-room hunt-room"><div class="satchel-top"><strong>'+mode+'</strong>'+wallet+'</div><div class="hunt-scene">'+(world?preview:'<div class="hunt-title">'+mode+'</div>'+artImage(huntMode===3?'hud-clan':'hud-hunting','','hunt-emblem'))+'</div><section class="hunt-picker">'+(world?'<div class="hunt-floors">'+floors+'</div><div class="hunt-cards">'+cards+'</div>'+entry:'')+'</section><div class="companion-modes">'+(huntMode!==3?modes:'')+'</div><nav class="spirit-nav"><button data-back aria-label="Back to city" onclick="go(\'home\')">‹</button>'+button('Boss',huntMode!==3,'huntMode=0;cityHunting()')+button('X-server',huntMode===3,'huntMode=3;cityHunting()')+'</nav></section>';
  if(world)for(const rail of document.querySelectorAll('.hunt-floors,.hunt-cards')){

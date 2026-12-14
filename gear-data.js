@@ -742,7 +742,7 @@ const bagItems=[
  {id:'expPot2',name:'2x EXP Potion',kind:'Potion',rarity:'p',art:true,text:'EXP x2 in the EXP Forest for 1 hour. Another 2x potion adds an hour; a potion of another strength replaces this one (only the last one used works).',give:{expPot:2}},
  {id:'expPot3',name:'3x EXP Potion',kind:'Potion',rarity:'r',art:true,text:'EXP x3 in the EXP Forest for 1 hour. Another 3x potion adds an hour; a potion of another strength replaces this one (only the last one used works).',give:{expPot:3}},
  {id:'stam',name:'Vigor Tonic',kind:'Tonic',rarity:'b',text:'Restores 20 boss energy spent today.',give:{stamina:1}},
- {id:'wish',name:'Wish Ticket',kind:'Ticket',rarity:'p',text:'Worth 50 wishes: one pet summon.',give:{tickets:50}},
+ {id:'wish',name:'Wish Ticket',kind:'Ticket',rarity:'p',text:'One Basic pet summon (or 10 Moon Pearls when used).',give:{pearls:10}},
  {id:'petegg',name:'Pet Egg',kind:'Pet',rarity:'o',pet:true,text:'Hatches into one random pet. A pet she already has becomes a spare copy.',give:{pet:1}},
  {id:'sealbag',name:'Seal Satchel',kind:'Pet',rarity:'p',pet:true,text:'Holds 50 talent seals for the Pet Talent room.',give:{seals:50}},
  {id:'shardbag',name:'Star Shard Pouch',kind:'Bundle',rarity:'p',text:'Holds 10 star shards.',give:{shard:10}},
@@ -946,7 +946,8 @@ function useBagItem(s,id,count=1,rng=Math.random){
   if(g.expPot){if(!globalThis.WonderProgress.potUse(s,g.expPot))break}
   if(g.xp)note('xp',globalThis.WonderProgress.award(s,g.xp));
   if(g.gold){s.gold+=g.gold;note('gold',g.gold)}
-  if(g.tickets){s.tickets+=g.tickets;note('tickets',g.tickets)}
+  if(g.tickets){s.pearls=(s.pearls||0)+Math.round(g.tickets/5);note('pearls',Math.round(g.tickets/5))}
+  if(g.pearls){s.pearls=(s.pearls||0)+g.pearls;note('pearls',g.pearls)}
   if(g.seals){addSeals(s,g.seals);note('seals',g.seals)}
   for(const m of materialDefs)if(g[m.id]){eq.materials[m.id]+=g[m.id];s.equipment=eq;note('m:'+m.id,g[m.id])}
   if(g.gear!==undefined){const drop=addDrop(s,Math.min(maxTier,unlockedTier(s)+g.gear),null,g.rank||0);if(drop.converted)note('m:stone',5);else gains.push({kind:'gear',uid:drop.uid,template:drop.template})}
@@ -989,12 +990,12 @@ function validBag(s){
  return counts(s.bag,k=>Object.hasOwn(bagItemById,k))&&counts(s.vault,vaultKeyOk)&&(s.devour===undefined||Number.isSafeInteger(s.devour)&&s.devour>=0&&s.devour<=1e12)&&(s.autoDevour===undefined||typeof s.autoDevour==='boolean');
 }
 // ---- Summon --------------------------------------------------------------------------------------------------------
-// Two wells. Basic: a Wish Ticket from the bag or wishes. Advanced: a Star Orb or prisms (save.scales); it has a
+// Two wells. Basic: a Wish Ticket from the bag or Moon Pearls (wishes retired 2026-12-14). Advanced: a Star Orb or prisms (save.scales); it has a
 // Summon Level and two guarantees. Rare and finer pets also leave Spirit Marks, the money of the Mark Shop. The
 // Festival pays Star Orbs and tokens for Basic summons made today; tokens open the month's milestones.
 // Optional save field `summon`; every number here is a placeholder.
 const summonWells={
- basic:{name:'Basic Summon',unit:50,odds:[['Common',.45],['Rare',.35],['Epic',.16],['Super Rare',.04]]},
+ basic:{name:'Basic Summon',unit:10,odds:[['Common',.45],['Rare',.35],['Epic',.16],['Super Rare',.04]]},
  advanced:{name:'Advanced Summon',unit:30,odds:[['Rare',.5],['Epic',.38],['Super Rare',.12]]},
  featured:{name:'Featured Summon',unit:30,odds:[['Rare',.5],['Epic',.38],['Super Rare',.12]]}
 };
@@ -1030,7 +1031,7 @@ function summonLevel(s){const adv=s.summon?.adv||0,level=Math.min(summonLevelMax
 // What a draw would be paid with: tickets or orbs first, then the currency. null when she cannot afford it.
 function summonPay(s,kind,count){
  const well=summonWells[kind];if(!well||![1,10].includes(count))return null;
- if(kind==='basic')return bagCount(s,'wish')>=count?{item:'wish',n:count}:s.tickets>=count*well.unit?{tickets:count*well.unit}:null;
+ if(kind==='basic')return bagCount(s,'wish')>=count?{item:'wish',n:count}:(s.pearls||0)>=count*well.unit?{pearls:count*well.unit}:null;
  return (s.summon?.orbs||0)>=count?{orbs:count}:s.scales>=count*well.unit?{scales:count*well.unit}:null;
 }
 // Pet shards (user: "shards, 50 of them = a pet, come from Pet Summon"): a draw gives shards of ONE pet
@@ -1064,7 +1065,7 @@ function summonDraw(s,kind,count=1,rng=Math.random,now=Date.now()){
  const pay=summonPay(s,kind,count);if(!pay)return {ok:false,error:summonWells[kind]?'Not enough to summon.':'Unknown summon.'};
  const v=summonState(s,now),well=summonWells[kind],results=[];
  if(pay.item){const bag=bagOf(s);if(bag[pay.item]>pay.n)bag[pay.item]-=pay.n;else delete bag[pay.item];s.bag=bag}
- if(pay.tickets)s.tickets-=pay.tickets;if(pay.scales)s.scales-=pay.scales;if(pay.orbs)v.orbs-=pay.orbs;
+ if(pay.pearls)s.pearls-=pay.pearls;if(pay.scales)s.scales-=pay.scales;if(pay.orbs)v.orbs-=pay.orbs;
  for(let i=0;i<count;i++){
   let roll=rng(),rarity=well.odds[well.odds.length-1][0];
   for(const [name,chance] of well.odds){if(roll<chance){rarity=name;break}roll-=chance}
@@ -1513,7 +1514,7 @@ function guildEnvShares(id,total,n){const w=Array.from({length:n},(_,j)=>1+hashO
 function guildEnvelopes(s,now=Date.now()){
  const g=guildState(s,now);if(!g)return [];const r=guildRules,list=[];
  g.members.forEach((id,i)=>{const h=hashOf('env'+id+g.day);if(i>1&&h%3)return;
-  const kind=h%4===0?'wishes':'gold',total=kind==='gold'?300+h%5*100:20+h%4*10,eid=id+'-'+g.day,shares=guildEnvShares(eid,total,r.envShares);
+  const kind=h%4===0?'pearls':'gold',total=kind==='gold'?300+h%5*100:20+h%4*10,eid=id+'-'+g.day,shares=guildEnvShares(eid,total,r.envShares);
   const takers=g.members.filter(x=>x!==id).slice(0,r.envShares-1).map((x,j)=>({id:x,amount:shares[j]}));
   const got=g.envGot[eid];if(got)takers.push({id:'me',amount:got});
   list.push({id:eid,from:id,note:guildEnvNotes[h%guildEnvNotes.length],kind,total,shares:r.envShares,mineShare:shares[r.envShares-1],takers,claimed:!!got,left:r.envShares-takers.length});
@@ -1526,7 +1527,7 @@ function guildEnvelopes(s,now=Date.now()){
 function guildEnvClaim(s,id,now=Date.now()){
  const e=guildEnvelopes(s,now).find(x=>x.id===id);if(!e||e.own||e.claimed)return null;
  const g=guildState(s,now);g.envGot[id]=e.mineShare;s.guild=guildPack(g);
- if(e.kind==='gold')s.gold+=e.mineShare;else s.tickets=(s.tickets||0)+e.mineShare;return {kind:e.kind,amount:e.mineShare};
+ if(e.kind==='gold')s.gold+=e.mineShare;else s.pearls=(s.pearls||0)+e.mineShare;return {kind:e.kind,amount:e.mineShare};
 }
 function guildEnvSend(s,now=Date.now()){
  const g=guildState(s,now),r=guildRules;if(!g||g.envSent>=r.envSendMax||(s.scales||0)<r.envCost)return false;
