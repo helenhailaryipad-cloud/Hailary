@@ -2,7 +2,7 @@
 // VIP and SVIP (user photos of the reference's VIP room, 2026-11-27: "reward those who pay, not only with extras").
 // - VIP 1-10 is free: it rises with Challenge stages cleared (S.exploreCleared, `vipSteps`, 144 = max). Each level is a
 //   title with lasting stats (`vipTitles`, through `Patron.bonus` in stats()) and a one-time gift (`vipGift`).
-// - SVIP 1-10 is for paying players: every EUR 1 of real top-up gives `perEur` 100 points (`addEur`, called from
+// - SVIP 1-15 is for paying players (user 2026-12-14: "we could invent VIP 15"; the reference has 20, the free VIP stays 10): every EUR 1 of real top-up gives `perEur` 100 points (`addEur`, called from
 //   `Topup.grant`; real payment is NOT connected). Each level raises privileges that are wired into the game
 //   (`perks`, read with `perk(s,key)`): EXP bonus, Devour EXP bonus, Daily Blessings x N, Oak Chests per guardian win,
 //   boss energy cap, Resource Realm free entries and purchases, extra Boss Sweeps. A per-level "Exclusive Benefits"
@@ -11,19 +11,19 @@
 // All numbers are placeholders.
 const Patron = {
   perEur: 100,
-  svipSteps: [300, 1000, 2500, 5000, 10000, 20000, 45000, 90820, 150000, 250000],
-  svipNames: ['Rising Petal', 'Rising Petal', 'Rising Petal', 'Starlit Patron', 'Starlit Patron', 'Starlit Patron', 'Starlit Patron', 'Sunwing Patron', 'Sunwing Patron', 'Sunwing Patron'],
-  // value at SVIP 0..10
+  svipSteps: [300, 1000, 2500, 5000, 10000, 20000, 45000, 90820, 150000, 250000, 400000, 600000, 850000, 1200000, 1700000],
+  svipNames: ['Rising Petal', 'Rising Petal', 'Rising Petal', 'Starlit Patron', 'Starlit Patron', 'Starlit Patron', 'Starlit Patron', 'Sunwing Patron', 'Sunwing Patron', 'Sunwing Patron', 'Aurora Sovereign', 'Aurora Sovereign', 'Aurora Sovereign', 'Celestial Sovereign', 'Celestial Sovereign'],
+  // value at SVIP 0..15
   perks: {
-    exp: { text: n => `EXP Bonus +${n}%`, v: [0, 5, 8, 10, 15, 20, 25, 30, 35, 40, 50] },
-    devour: { text: n => `Devour EXP Bonus +${n}%`, v: [0, 5, 10, 15, 15, 20, 20, 25, 30, 30, 35] },
-    checkin: { text: n => `Daily Blessings ${n}× rewards`, v: [1, 1, 2, 2, 2, 3, 3, 4, 5, 5, 5] },
-    chests: { text: n => `Oak Chests per guardian win: ${n}`, v: [1, 1, 2, 3, 3, 3, 4, 4, 5, 5, 6] },
-    energy: { text: n => `Boss energy cap +${n}%`, v: [0, 2, 4, 6, 6, 8, 8, 10, 12, 12, 15] },
-    realmFree: { text: n => `Resource Realm free entries +${n}`, v: [0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2] },
-    matBuy: { text: n => `Material dungeon purchases +${n} a day`, v: [0, 0, 0, 0, 1, 1, 1, 2, 2, 2, 3] },
-    realmBuy: { text: n => `Resource Realm purchase attempts +${n}`, v: [0, 0, 0, 0, 1, 1, 1, 1, 1, 2, 2] },
-    sweep: { text: n => `Boss Sweeps a day +${n}`, v: [0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3] }
+    exp: { text: n => `EXP Bonus +${n}%`, v: [0, 5, 8, 10, 15, 20, 25, 30, 35, 40, 50, 55, 60, 65, 70, 80] },
+    devour: { text: n => `Devour EXP Bonus +${n}%`, v: [0, 5, 10, 15, 15, 20, 20, 25, 30, 30, 35, 40, 40, 45, 45, 50] },
+    checkin: { text: n => `Daily Blessings ${n}× rewards`, v: [1, 1, 2, 2, 2, 3, 3, 4, 5, 5, 5, 5, 6, 6, 6, 7] },
+    chests: { text: n => `Oak Chests per guardian win: ${n}`, v: [1, 1, 2, 3, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8] },
+    energy: { text: n => `Boss energy cap +${n}%`, v: [0, 2, 4, 6, 6, 8, 8, 10, 12, 12, 15, 16, 18, 20, 22, 25] },
+    realmFree: { text: n => `Resource Realm free entries +${n}`, v: [0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3] },
+    matBuy: { text: n => `Material dungeon purchases +${n} a day`, v: [0, 0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 5, 6] },
+    realmBuy: { text: n => `Resource Realm purchase attempts +${n}`, v: [0, 0, 0, 0, 1, 1, 1, 1, 1, 2, 2, 2, 3, 3, 3, 3] },
+    sweep: { text: n => `Boss Sweeps a day +${n}`, v: [0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5] }
   },
   packs: [
     { was: 470, price: 68, items: { setAurora: 4, awakenCore: 6, chest2: 2 } },
@@ -35,8 +35,13 @@ const Patron = {
     { was: 6480, price: 688, items: { setMoon: 4, setSun: 1, awakenCore: 30, compFire: 6 } },
     { was: 8888, price: 888, items: { setSun: 2, setMoon: 5, gearbox: 4, backTomePlus: 1 } },
     { was: 12888, price: 1288, items: { setSun: 3, awakenCore: 50, chest3: 6 } },
-    { was: 18888, price: 1888, items: { setSun: 5, awakenCore: 80, gearbox: 8 } }],
-  daily(lv) { return { pearls: 500 * lv, items: { awakenCore: lv, ...(lv >= 4 ? { setAurora: 2 } : {}), ...(lv >= 8 ? { setStar: 1 } : {}) } }; },
+    { was: 18888, price: 1888, items: { setSun: 5, awakenCore: 80, gearbox: 8 } },
+    { was: 24888, price: 2288, items: { setSun: 6, awakenCore: 100, compFire: 12, gearbox: 8 } },
+    { was: 32888, price: 2688, items: { setSun: 8, awakenCore: 120, compGearStone: 60, chest3: 8 } },
+    { was: 42888, price: 3288, items: { setSun: 10, awakenCore: 150, backTomePlus: 2, gearbox: 10 } },
+    { was: 56888, price: 3888, items: { setSun: 12, awakenCore: 180, compFire: 20, chest3: 12 } },
+    { was: 76888, price: 4888, items: { setSun: 15, awakenCore: 240, backTomePlus: 3, gearbox: 15 } }],
+  daily(lv) { return { pearls: 500 * lv, items: { awakenCore: lv, ...(lv >= 4 ? { setAurora: 2 } : {}), ...(lv >= 8 ? { setStar: 1 } : {}), ...(lv >= 12 ? { setMoon: 1 } : {}), ...(lv >= 15 ? { setSun: 1 } : {}) } }; },
   shop: [
     { id: 'ps1', need: 1, item: 'awakenCore', n: 5, price: 40, limit: 5 },
     { id: 'ps2', need: 2, item: 'setAurora', n: 4, price: 60, limit: 5 },
@@ -45,7 +50,10 @@ const Patron = {
     { id: 'ps5', need: 5, item: 'setStar', n: 2, price: 150, limit: 3 },
     { id: 'ps6', need: 7, item: 'setMoon', n: 1, price: 220, limit: 2 },
     { id: 'ps7', need: 9, item: 'setSun', n: 1, price: 380, limit: 1 },
-    { id: 'ps8', need: 1, item: 'stam', n: 3, price: 30, limit: 7 }],
+    { id: 'ps8', need: 1, item: 'stam', n: 3, price: 30, limit: 7 },
+    { id: 'ps12', need: 11, item: 'setSun', n: 2, price: 680, limit: 2 },
+    { id: 'ps13', need: 13, item: 'compFire', n: 5, price: 520, limit: 2 },
+    { id: 'ps14', need: 15, item: 'backTomePlus', n: 1, price: 880, limit: 1 }],
   vipSteps: [3, 9, 18, 30, 45, 63, 84, 108, 126, 144],
   vipTitles: ['Wandering Spark', 'Meadow Scout', 'Grove Guardian', 'Cloud Rambler', 'Moonlit Ranger', 'Starbound Seeker', 'Skyward Herald', 'Dawn Warden', 'Crown of Breezes', 'Lord of Wonders'],
   vipStats(lv) { return lv ? { defense: 8 * lv, attackPercent: Math.round(lv * .2 * 100) / 100 } : {}; },
@@ -98,7 +106,7 @@ const Patron = {
   due(s, now = Date.now()) { const v = Patron.vipLevel(s); return Patron.dailyReady(s, now) || Array.from({ length: v }, (_, i) => i + 1).some(l => !(s.patron?.vip || []).includes(l)); },
   bonus(s) { return Patron.vipStats(Patron.vipLevel(s)); },
   valid(p) {
-    const lv = a => Array.isArray(a) && a.length <= 10 && a.every(n => Number.isInteger(n) && n >= 1 && n <= 10);
+    const lv = a => Array.isArray(a) && a.length <= Patron.svipSteps.length && a.every(n => Number.isInteger(n) && n >= 1 && n <= Patron.svipSteps.length);
     return p === undefined || !!p && Number.isSafeInteger(p.xp) && p.xp >= 0 && p.xp <= 1e7 && lv(p.vip || []) && lv(p.packs || [])
       && (p.day === undefined || Number.isSafeInteger(p.day)) && (p.hide === undefined || typeof p.hide === 'boolean')
       && (p.shop === undefined || !!p.shop && Number.isSafeInteger(p.shop.week) && !!p.shop.b && Object.entries(p.shop.b).every(([k, n]) => (Patron.shop.some(w => w.id === k) || ['ps9', 'ps10', 'ps11'].includes(k)) && Number.isInteger(n) && n >= 0 && n <= 99))
@@ -114,7 +122,7 @@ function patronBadge(cls = '') {
   return `<span class="pt-badge ${cls}" role="button" onclick="event.stopPropagation();go('patron')"><img src="${artPath('patron-badge')}" alt=""><b>${lv}</b><i>SVIP</i></span>`;
 }
 // Level strip 1-10: which level the card shows, the player's own level (crown) and what is done (tick).
-function ptStrip(view, mine, label, done) { return `<div class="pt-strip">${Array.from({ length: 10 }, (_, i) => i + 1).map(i => `<button class="${i === view ? 'on' : ''} ${i <= mine ? 'got' : ''}" onclick="patronView=${i};showPatron()">${denPlain}${i === mine ? '<i>♛</i>' : done(i) ? '<i>✓</i>' : ''}<small>${label}</small><b>${i}</b></button>`).join('')}</div>`; }
+function ptStrip(view, mine, label, done, count = 10) { return `<div class="pt-strip n${count}">${Array.from({ length: count }, (_, i) => i + 1).map(i => `<button class="${i === view ? 'on' : ''} ${i <= mine ? 'got' : ''}" onclick="patronView=${i};showPatron()">${denPlain}${i === mine ? '<i>♛</i>' : done(i) ? '<i>✓</i>' : ''}<small>${label}</small><b>${i}</b></button>`).join('')}</div>`; }
 // Home: the SVIP emblem sits where the Rank icon was, right of the power plate (user circled the spot). Rankings stay
 // in the city drawer and the More menu. With "Hide SVIP badge" the number is not shown.
 function patronHome() {
@@ -128,12 +136,12 @@ function showPatron() {
   let body = '', head = '';
   if (patronPage === 'vip') {
     if (patronTab === 'svip') {
-      const view = Math.min(10, Math.max(1, patronView || Math.max(1, lv))), pk = Patron.packs[view - 1], bought = (p.packs || []).includes(view), next = Patron.next(S);
+      const view = Math.min(Patron.svipSteps.length, Math.max(1, patronView || Math.max(1, lv))), pk = Patron.packs[view - 1], bought = (p.packs || []).includes(view), next = Patron.next(S);
       head = `<div class="pt-head"><div class="pt-emb"><img src="${artPath('patron-badge')}" alt=""><b>${lv}</b><i>SVIP</i></div><label class="pt-hide"><input type="checkbox" ${p.hide ? 'checked' : ''} onchange="Patron.raw(S).hide=this.checked;save();showPatron()">Hide SVIP badge</label></div>`;
       body = `<p class="pt-rule">Every €1 of top-up gives ${Patron.perEur} SVIP points</p>
        <div class="pt-bar"><i style="width:${next ? Math.min(100, Patron.xp(S) / next * 100) : 100}%"></i><span>${fmt(Patron.xp(S))}/${next ? fmt(next) : 'max'}</span><button class="pt-go" onclick="topupTab='prisms';go('topup')">${denPlain}Top-up</button></div>
-       ${ptStrip(view, lv, 'SVIP', i => (p.packs || []).includes(i))}
-       <div class="pt-card"><button class="pt-arr" ${view > 1 ? '' : 'disabled'} onclick="patronView=${view - 1};showPatron()">${denPlain}‹</button><button class="pt-arr r" ${view < 10 ? '' : 'disabled'} onclick="patronView=${view + 1};showPatron()">${denPlain}›</button>
+       ${ptStrip(view, lv, 'SVIP', i => (p.packs || []).includes(i), Patron.svipSteps.length)}
+       <div class="pt-card"><button class="pt-arr" ${view > 1 ? '' : 'disabled'} onclick="patronView=${view - 1};showPatron()">${denPlain}‹</button><button class="pt-arr r" ${view < Patron.svipSteps.length ? '' : 'disabled'} onclick="patronView=${view + 1};showPatron()">${denPlain}›</button>
         <p class="pt-lvl">SVIP ${view}${view === lv ? ' · your level' : view < lv ? ' · reached' : ''}</p><h3>${Patron.svipNames[view - 1]}</h3><ul>${Patron.perkList(view).map(t => `<li class="${t.up ? 'up' : ''}">◆ ${t.text}${t.up ? '<em>NEW</em>' : ''}</li>`).join('')}</ul>
         <p class="pt-sub">SVIP ${view} Exclusive Benefits</p><div class="tp-ctiles pt-tiles">${ptTiles(pk)}</div>
         ${bought ? `<b class="pt-stamp">Bought</b>` : `<s>${prismIcon()} ${fmt(pk.was)}</s><button class="pt-buy" ${lv >= view && (S.scales || 0) >= pk.price ? '' : 'disabled'} onclick="patronPack(${view})">${denPlain}${prismIcon()} ${fmt(pk.price)}</button>${lv < view ? `<p class="pt-why">Reach SVIP ${view}</p>` : ''}`}
