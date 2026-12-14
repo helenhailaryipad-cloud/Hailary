@@ -16,9 +16,9 @@ const wheel=[{label:'88 prisms',prisms:88,kind:'prism'},{label:'15 Starlit Vouch
 // dungeon guardians beaten today (each costs boss energy) (addBossKill). Optional save fields: a.wheelDay, a.wheelOpen
 // [field indices claimed today], a.wheelGot [milestone indices claimed today], a.bossDay {day,n}, a.wheelSkip.
 const WHEEL_STEPS=[1,2,3,4,6,7,9,12,15,20,25,30];// 1-9 as on the reference's wheel (user photo 2026-12-12), the rest ours
-function wheelToday(s){const a=state(s),day=globalThis.WonderProgress.day();if(a.wheelDay!==day){a.wheelDay=day;a.wheelOpen=[];a.wheelGot=[];a.pending=0}a.wheelOpen=a.wheelOpen||[];a.wheelGot=a.wheelGot||[];return a;}
+function wheelToday(s){const a=state(s),day=globalThis.WonderProgress.day();if(a.wheelDay!==day){const got=a.wheelGot||[],n=a.bossDay&&a.bossDay.day===a.wheelDay?a.bossDay.n:0,left=WHEEL_STEPS.filter((st,i)=>n>=st&&!got.includes(i)).length;a.pending=Math.min(wheel.length,(a.pending||0)+left);a.wheelDay=day;a.wheelOpen=[];a.wheelGot=[]}a.wheelOpen=a.wheelOpen||[];a.wheelGot=a.wheelGot||[];return a;}
 function bossKills(s){const a=s.adventure||{},day=globalThis.WonderProgress.day();return a.bossDay?.day===day?a.bossDay.n:0;}
-function addBossKill(s,n=1){const a=state(s),day=globalThis.WonderProgress.day();a.bossDay={day,n:bossKills(s)+n};}
+function addBossKill(s,n=1){const a=wheelToday(s),day=globalThis.WonderProgress.day();a.bossDay={day,n:bossKills(s)+n};}
 function stepClaim(s,i){const a=wheelToday(s);if(!(i>=0&&i<WHEEL_STEPS.length)||a.wheelGot.includes(i)||bossKills(s)<WHEEL_STEPS[i])return 0;a.wheelGot.push(i);a.pending++;return 1;}
 function stepClaimAll(s){let n=0;for(let i=0;i<WHEEL_STEPS.length;i++)n+=stepClaim(s,i);return n;}
 const fresh=()=>({clears:{},claimed:[],pending:0,spins:0,contracts:0});
