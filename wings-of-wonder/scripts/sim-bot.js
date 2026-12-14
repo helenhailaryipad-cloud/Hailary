@@ -67,7 +67,7 @@ function simDaily(now, mode) {
     if (typeof Wishwell !== 'undefined') Wishwell.claimAll(S, now);
     const per = Rites.period(now), id = Rites.rite(per).id; S.rites.auto = false;
     if (SIM_PACKS) for (let i = 0; i < Rites.packs.length; i++) if ((S.scales || 0) >= Rites.packs[i]) Rites.buyPack(S, i, now);
-    if (SIM_PAY) { for (let i = 0; i < Store.mats.length; i++) for (let k = 0; k < 5; k++) if (!Store.matBuy(S, i, now)?.ok) break; let g = 0; while ((S.scales || 0) >= Rites.packMore + (SIM_PAY === 'whale' ? 0 : 1000) && g++ < 40) if (!Rites.buyPack(S, Rites.packs.length, now)) break; }
+    if (SIM_PAY) { for (let i = Store.mats.length - 1; i >= 0; i--) for (let k = 0; k < 5; k++) if (!Store.matBuy(S, i, now)?.ok) break; let g = 0; while ((S.scales || 0) >= Rites.packMore + (SIM_PAY === 'whale' ? 0 : 1000) && g++ < 40) if (!Rites.buyPack(S, Rites.packs.length, now)) break; }
     let k = 0; while (Rites.tickets(S, id) >= Rites.cost && k++ < 400) { const r = Rites.pull(S, 1, simRand, now); if (!r || r.ok === false) break; SIM.pulls = SIM.pulls || {}; SIM.pulls[per] = (SIM.pulls[per] || 0) + 1; }
   });
   // daily lists: Wayfarer Quests (all three tabs) and Daily Must-Do chests
