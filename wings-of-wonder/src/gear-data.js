@@ -256,7 +256,7 @@ function synthesizePet(s,tier,ids,rng=Math.random){
  if(isNew)s.owned.push(p.id);else addPetSpare(s,p.id);
  return {id:p.id,isNew};
 }
-function petAttack(s,id){return Math.round(((familiarById[id]?.power??[60,150,190,280][Number(id.slice(1))])+12*(petLevel(s,id)-petStarts[id])+30*(id==='d1'?s.emberStars||0:s.petStars?.[id]||0))*(1+petRebirthAtk*petRebirth(s,id))*(typeof PetEvo!=='undefined'?PetEvo.atkMul(s,id):1))}
+function petAttack(s,id){return Math.round(((familiarById[id]?.power??[60,150,190,280][Number(id.slice(1))])+12*(petLevel(s,id)-petStarts[id])+30*(id==='d1'?s.emberStars||0:s.petStars?.[id]||0))*(1+PET_STAR_PCT*(id==='d1'?s.emberStars||0:s.petStars?.[id]||0))*(1+petRebirthAtk*petRebirth(s,id))*(typeof PetEvo!=='undefined'?PetEvo.atkMul(s,id):1))}
 function petTeam(s){
  const used=new Set([s.dragon]);
  function slots(source,n){
@@ -273,7 +273,7 @@ function badgeRank(s,id){
  return Number.isInteger(n)&&n>=0&&n<=20?n:0;
 }
 // Pets lend PET_LEND x their combined ATK to the hero (2026-12-13 economy pass: pets were ~1% of power); their own bolts keep petAttack.
-const PET_LEND=4;
+const PET_LEND=3;
 function petTeamAttack(s){
  return petTeam(s).reduce((sum,id,slot)=>id?sum+petAttack(s,id)+badgeRank(s,id)*5+(slot<3?petGearBonus(s,slot).atk:0):sum,0);
 }
@@ -1037,7 +1037,7 @@ function summonPay(s,kind,count){
 // Pet shards (user: "shards, 50 of them = a pet, come from Pet Summon"): a draw gives shards of ONE pet
 // (`summonShardN` by rarity, the Super Rare guarantee a whole `petShardNeed`). 50 shards of a pet she lacks unlock it;
 // shards of a pet she has raise its stars (`petStarShards`). A spare copy counts as 50 shards for stars.
-const petShardNeed=50,summonShardN=Object.freeze({Common:25,Rare:20,Epic:15,'Super Rare':10}),petStarShards=Object.freeze([20,40,60,80,100,120]);
+const petShardNeed=50,summonShardN=Object.freeze({Common:25,Rare:20,Epic:15,'Super Rare':10}),petStarShards=Object.freeze([50,100,150,200,250,300]),PET_STAR_PCT=.1;
 function petShards(s,id){const n=s.petShards?.[id];return Number.isInteger(n)&&n>0?n:0}
 function addPetShards(s,id,n){
  if(!Object.hasOwn(familiarById,id)||!(n>0))return false;

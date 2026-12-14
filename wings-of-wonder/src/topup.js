@@ -48,12 +48,12 @@ const Topup = {
   // "three stages, EUR 1.09, 5.49, 10.99, to give a new player a start; they keep popping up, sometimes with a timer like only 30 min").
   // Bought in order, each once ever (`S.first` = stages bought, 0-3). Payment NOT connected (`firstAsk`, ?debug=1 "Test purchase" =
   // `firstPay`). User (same day): "1 + 5 + 11 = 17 EUR is like a fee to try the game, then many quit; they are the most primitive: a pet
-  // first, then a mount, then the elf; without them the first levels are hard". Stage 1 the PET: Obsidian Flare + 200 shards (stars 1-4),
+  // first, then a mount, then the elf; without them the first levels are hard". Stage 1 the PET: Obsidian Flare + 500 shards (stars 1-4),
   // a 5-Star Pink weapon; stage 2 the MOUNT: Golden Gryphon (owned + ridden) + Mount Upgrade materials (Steed Charms, fruits, Tierstones)
   // + Pink armour and helm; stage 3 the ELF: Lotus Fairy (owned + worn) + Elf materials + Pink bracers, boots, leggings. Plain looks of
   // the gold line only, no showpieces (gacha-only rule). Placeholders.
   starters: [
-    { eur: 1.09, value: 3000, pet: 'd41', shards: 200, rank: 'pink5', slots: ['bow'], prisms: 120, pearls: 10000, orbs: 5, items: { stam: 1 } },
+    { eur: 1.09, value: 3000, pet: 'd41', shards: 500, rank: 'pink5', slots: ['bow'], prisms: 120, pearls: 10000, orbs: 5, items: { stam: 1 } },
     { eur: 5.49, value: 2500, mount: 'golden-gryphon', rank: 'pink5', slots: ['armor', 'crown'], prisms: 600, pearls: 30000, orbs: 10, items: { matMount: 200, fruitWind: 20, fruitDusk: 20, fruitDrake: 4, compStone: 4 } },
     { eur: 10.99, value: 2000, elf: 'lotus', rank: 'pink5', slots: ['bracers', 'boots', 'leggings'], prisms: 1200, pearls: 50000, orbs: 20, items: { matElf: 200, charmDust: 20, charmMist: 20, charmSun: 4, compStone: 4 } }],
   get first() { return Topup.starters[0]; },

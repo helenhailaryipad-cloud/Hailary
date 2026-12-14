@@ -750,10 +750,10 @@ console.log('PASS: Wonders > Pets opens the Pets room and returns; Summon inside
 vm.runInContext(`{
  const r=WonderGear;S=defaults();const p=r.familiars.find(q=>!S.owned.includes(q.id));
  if(r.addPetShards(S,p.id,49)||S.owned.includes(p.id)||r.petShards(S,p.id)!==49||!valid(S))throw Error('49 shards do not unlock a pet');
- if(!r.addPetShards(S,p.id,21)||!S.owned.includes(p.id)||r.petShards(S,p.id)!==20)throw Error('50 shards unlock it, the rest stay');
- if(!r.starFamiliar(S,p.id)||S.petStars[p.id]!==1||r.petShards(S,p.id)||S.petShards[p.id]!==undefined)throw Error('Star 1 costs 20 of its shards');
+ if(!r.addPetShards(S,p.id,51)||!S.owned.includes(p.id)||r.petShards(S,p.id)!==50)throw Error('50 shards unlock it, the rest stay');
+ if(!r.starFamiliar(S,p.id)||S.petStars[p.id]!==1||r.petShards(S,p.id)||S.petShards[p.id]!==undefined)throw Error('Star 1 costs 50 of its shards');
  if(r.starFamiliar(S,p.id))throw Error('No shards, no star');
- r.addPetSpare(S,p.id);r.addPetShards(S,p.id,5);if(r.petStarFund(S,p.id)!==55||!r.starFamiliar(S,p.id)||r.petSpares(S,p.id)||r.petShards(S,p.id)!==15)throw Error('A spare copy counts as 50 shards');
+ r.addPetSpare(S,p.id);r.addPetShards(S,p.id,55);if(r.petStarFund(S,p.id)!==105||!r.starFamiliar(S,p.id)||r.petSpares(S,p.id)||r.petShards(S,p.id)!==5)throw Error('A spare copy counts as 50 shards');
  S.petShards={[p.id]:0};if(valid(S))throw Error('Zero shards accepted');S.petShards={d0:5};if(valid(S))throw Error('Shards of a starter accepted');delete S.petShards;
  petFocus=p.id;petPage='Gallery';cityPet();if(!$('#main').innerHTML.includes('den-shardbar'))throw Error('Gallery shows the shard bar');
  r.addPetShards(S,p.id,30);if(!bagThings('Pet').some(t=>t.key==='q:'+p.id))throw Error('Shards in the bag');
