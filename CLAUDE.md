@@ -4381,3 +4381,10 @@ User photos of the reference's Material page ("The first stage clearance does no
 difficulty (no stars yet) spends no attempt and works even with 0 attempts left; the button's caption reads "First clear: free". The Auto
 Sweep caption is dark blue (it was white on the light page). Our page already had the rest of the reference layout. Not changed: unlock
 levels (reference Shield 420, Dragon 390, Cloak 410; ours Aegis 800, Spirit Dragon 1000, Cloak 30 by the Level road).
+
+## Material dungeon tabs like the reference (2026-12-14)
+User circled the reference's dungeon strip (photos): our strip is one light band of equal cells (four in view) with thin dividers, the
+chosen cell blue, a red "!" badge where attempts are left, locked dungeons dimmed with "🔒Lv.N". Order = the reference's ten first
+(`MAT_TAB_ORDER`: Mount, Wings, Soulforge, Elf, Hallowed Bow, Radiance, Pet Aura, Aegis, Dragon, Cloak), then our own, then Realms;
+names `MAT_TAB_NAME`; the chosen tab is scrolled into view (`matStrip` in materials.js, also used by the Realms list in gear-ui.js).
+CSS "Material dungeon tabs like the reference's strip".
