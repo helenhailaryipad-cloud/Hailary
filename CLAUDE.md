@@ -4415,3 +4415,8 @@ photographed 2026-11-27: SVIP 4 / 5 +1, SVIP 6 +2, SVIP 9 +3, SVIP 12 +4; user: 
 `consume` allows 2 + bought. UI (exp-dungeon.js): a round "+" beside "n / 2 entries left today" and, with none left, "Buy an entry" open `expBuyPop()`
 (same window as the Material dungeons: Spend N prisms, SVIP now -> next, stepper, Upgrade SVIP / Buy Now; `expBuyRule`, `expBuy`). Placeholders.
 Not built: the reference's EXP Forest Ticket and "Merge chance".
+
+## Solo Sanctum entries by SVIP (2026-12-14)
+The reference's "Personal Boss Times" (SVIP pages photographed 2026-11-27; user: SVIP 6 +1, 7-13 +2, 14 to the top +3) = our Solo Sanctum
+(personal gear hall). SVIP perk `soloPlus` [0,0,0,0,1,1,1,2,2,2,2,2,2,2,3,3] adds free entries a UTC day to it (`Realms.freeOf`: a `personal`
+realm reads `soloPlus`, the others `realmFree`). SVIP 4-5 +1 from the same photos. Starfall Maze attempts (also on those pages) not built.
