@@ -4533,3 +4533,6 @@ Starlight Grace 15% of a EUR 457 payer (real-money sigils; left as it is), guild
 after it opens (Lv. 900 + R16). Mind raised: flat base x4 (ATK / ARP / DEF 216, HP 4,320), Perfect lines and set bonuses x3 (ATK% .54,
 ARP / DEF Bonus 1.08, sets 1.23 / .72 / 1.71 and .9 / 1.2): the same day-180 save reads 3.4% (about Spirit Dragon's share after its first
 days). Placeholders.
+Guild Academy and titles a little stronger (same day, user: "давай чуть усилим"): Academy cost 100 -> 40 x (level + 1) contribution, steps x1.5
+(ATK 60, HP 600, ARP 18, DEF 45, ATK% / HP / DEF Bonus .75, DMG Bonus .45, ELEM 30; Dodge / Accuracy unchanged); every activated title adds
+All Stats Bonus +`Titles.allPct` .3% (row "All Stats" in the Titles room). Day-180 save: guild ~3% of power (was 1.3), titles 1.7% (was 0.4).
