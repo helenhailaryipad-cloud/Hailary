@@ -28,6 +28,7 @@ const Unlocks = {
     { id: 'hall-isle', name: 'Wildheart Isle', lv: 600, screens: [], act: "rlPick('isle');realmFrom='dungeons';go('realms')", key: () => false, text: 'Gear hall: Spirit Embers for Pet Evolution.' },
     { id: 'hall-wyrm', name: 'Wyrmsoul Ruins', lv: 1000, screens: [], act: "rlPick('wyrm');realmFrom='dungeons';go('realms')", key: () => false, text: 'Gear hall: Dragon Ascension Stones and crystals for the Spirit Dragon.' },
     { id: 'titans', name: 'Ancient Titans', lv: 650, rank: 11, screens: ['titans'], key: s => !!s.titans, text: 'Rune stones on stone tablets awaken titans who fight beside you.' },
+    { id: 'mirage', name: 'Twin Mirage', lv: 200, screens: ['mirage'], key: s => !!s.mirage, text: 'A small daily team dungeon for two: you and a partner of the other sex beat a boss, then pick a keepsake. Matching picks double the rewards.' },
     { id: 'wings', name: 'Wings room', lv: 100, screens: ['wingRoom'], key: s => !!s.wingroom, text: 'One wings level for all wings, feathers, skills and morphing.' },
     { id: 'aura', name: 'Pet Aura', lv: 300, screens: ['auraRoom'], key: s => !!s.paura, text: 'A glowing circle under your pets with its own stats.' },
     { id: 'crown', name: 'Starcrown', lv: 1100, screens: ['crownRoom'], key: s => !!s.scrown, text: 'A crown floats over your hero: one level, crown gems, skills and morphing.' },

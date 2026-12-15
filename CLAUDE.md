@@ -4556,3 +4556,32 @@ is small (light bot +6% on day 180, mostly Arena Moon Pearls -> rite tickets). F
 Rendered 36 random combinations (dress, hair, bow, wings, cloak / back / tail) standing, 12 riding (random mounts) and 12 in the shooting pose, with
 close-ups of hands, neck and feet: nothing sticks out, the fists hold the bows, wings start at the shoulder blades, no gaps at collars or boots.
 Sheets `docs/wardrobe-review/check7-*.jpg`. Nothing changed.
+
+## iPad check (2026-12-15, user: "проверку превью на iPad")
+Every screen (90) opened on a day-90 sim save at 820 x 1180 and 590 x 690 (Playwright crawler in session scratch `/tmp/claude-0/ipad/`), every
+visible button tapped, the suspicious ones tapped again by touch with a cover check. No page errors, no broken pictures, no horizontal overflow, no
+covered buttons. Fixed:
+- SAVES WERE THROWN AWAY: `validShopWeek` allowed only lowercase ware ids, so buying Ascension Shard / Relic Dust in the Contest or Cloud Shop
+  (`contest:ascendShard`) made the whole save invalid on the next load (fresh hero). The id pattern takes capitals now, and `repairSave(v)`
+  (app.js) keeps every field that passes and drops only the failing ones (start-up, the db copy, hero switch, Import save; the original is kept
+  under `wow-save-v1-broken`). Import save accepts files up to 400 KB (was 30 KB; a late save is ~46 KB).
+- Spirit Dragon, Pet Aura, Radiance, Starform, Wonder Bloom, Starmask and the five Ascent rooms showed the old app header (logo, wallet) over their
+  own top bar: CSS "Full-screen upgrade rooms" (Ascent screens are crownRoom / heartRoom / lanternRoom / tomeRoom / zodiacRoom).
+- Starcrown and Zodiac Wheel skill icons were one big disc + a tiny strip (the discs touch in the source): `build-ascent-art.py` cuts a row of five
+  equal discs when the column split finds fewer.
+- A tap on a material tile with 0 in the bag did nothing: `bagOpen` shows the item card (what it is, where it comes from).
+- Character page showed flat stats with decimals (ARP 65013.49): flat stats are rounded (`heroStatValue`).
+- Gear item dialog: a tap on the card threw when `#gearSections` was missing (guarded).
+
+## Twin Mirage (2026-12-15, user photos of the reference's Gameplay -> Team Dungeon -> Synchronized Illusion)
+`src/mirage.js` (rules `Mirage`, UI below `MIRAGE_UI`, CSS "Twin Mirage" `.tm-*`, `.td2-*`), screen `mirage`. Gameplay -> Team Dungeon is now two
+cards (`teamDungeonList`): EXP Forest and Twin Mirage. A small daily team dungeon for two: the hero and an AI partner of the other sex
+(`Mirage.mates`: social folk of the other sex, the Blossom Vow partner first; My Team pop-up picks one, `S.mirage.mate`). Team Challenge: "enter when
+both agree" card (partner accepts by himself), a ~10 s auto fight against a mirage boss (guardian art, Lv. hero + 3, no Skip), then the keepsake pick
+(Moon Ring / Starlit Locket / Rose Posy, 9 s, then random): the same pick as the partner ("Hearts in Tune") doubles the rewards. Chance the partner picks
+the same = 34% + 6% a heart of intimacy (+10% for the Blossom Vow partner), at most 80%, seeded by day + run (`Mirage.run`). Rewards a run: 5 Mirage
+Shards (bag item `mirShard`), 8 Heart Crystals and 5 Red Roses (into the Blossom Vow pouch), intimacy +20 (+20 more in tune). 1 free run a UTC day,
+2 more for 20 / 40 prisms (3 at most). Heart Sync tab: one level 0-300 for Mirage Shards (10 + level each), a level ATK 30, HP 600, DEF 15, ATK / HP
+Bonus +0.04% (`Mirage.bonus` in `stats()`). Level road Lv. 200 (`mirage`), Daily Must-Do row (1 run = 10 activity), Guide card (Daily). Optional save
+`S.mirage {day, used, bought, mate, lv, runs, tune}` (`Mirage.valid`; `read()` never creates it). Art (image model) `art-source/mirage/{bg,shard}.png`
+-> `mirage-bg`, `forge-mirShard` by `scripts/build-mirage-art.py`. Placeholders.

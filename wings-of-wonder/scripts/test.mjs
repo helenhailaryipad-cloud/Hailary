@@ -43,6 +43,7 @@ vm.runInContext(fs.readFileSync('src/guildauction.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/guildvault.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/gathering.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/allyhelp.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/mirage.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/tierup.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/cloudhunt.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/petevo.js','utf8'),context);
@@ -2773,3 +2774,9 @@ storeTab='mats';showStore();if(!$('#main').innerHTML.includes('EXP Potions'))thr
 console.log('PASS: EXP Potions: 2x / 3x for an hour, x3 first, unlimited in the General Store for prisms');
 vm.runInContext(`{const s=defaults();s.shopWeek={week:1,b:{'contest:ascendShard':2,'cloud:relicDust':1}};if(!valid(s))throw Error('camelCase shop ware ids must validate');s.garden='bad';s.xp=WonderProgress.xpAt(300);if(valid(s))throw Error('bad field');const r=repairSave(s);if(!r||!valid(r)||r.xp!==s.xp||r.garden!==undefined||!r.shopWeek)throw Error('repairSave keeps the good fields');if(repairSave('x')!==null)throw Error('junk');}`,context);
 console.log('PASS: Save repair: a field that fails its check no longer throws the whole save away');
+vm.runInContext(`{const s=defaults(),now=Date.UTC(2026,11,15,12),M=Mirage,folk=WonderGear.socialFolk;if(M.left(s,now)!==1||s.mirage)throw Error('read does not create the save field');const m=M.mate(s,folk);if(!m||m.sex!=='m')throw Error('partner of the other sex');
+const r=M.run(s,0,m.id,0,now);if(!r||M.left(s,now)!==0||!valid(s))throw Error('one free run');if(M.run(s,0,m.id,0,now))throw Error('no runs left');s.scales=100;if(!M.buy(s,now).ok||!M.buy(s,now).ok||M.buy(s,now).ok||M.left(s,now)!==2||s.scales!==40)throw Error('two bought runs, 3 at most');
+const k=r.tuned?2:1;if(WonderGear.bagCount(s,'mirShard')!==5*k||s.vow.crystal!==8*k)throw Error('rewards');if(r.tuned!==(r.mine===r.his))throw Error('tuned = same pick');
+WonderGear.bagAdd(s,'mirShard',200);const n=M.up(s,true);if(n<5||M.level(s)!==n||!(M.bonus(s).attack>0))throw Error('Heart Sync');if(!(WonderGear.stats(s).attack>WonderGear.stats(defaults()).attack))throw Error('stats');
+if(M.left(s,now+864e5)!==1)throw Error('daily reset');const t=defaults();t.mirage={day:1,used:99,bought:0,lv:0};if(valid(t))throw Error('bad mirage');screen='cityGameplay';playSection=2;cityGameplay();if(!$('#main').innerHTML.includes('Twin Mirage'))throw Error('Team Dungeon card');}`,context);
+console.log('PASS: Twin Mirage: 1 free + 2 bought runs a day, partner of the other sex, matching picks double, Heart Sync stats');
