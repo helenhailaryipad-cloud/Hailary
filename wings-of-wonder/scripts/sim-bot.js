@@ -71,6 +71,22 @@ function simDaily(now, mode) {
     if (!SIM_NOSWAP) { const spare = Math.floor(((S.pearls || 0) - SIM_PEARL_KEEP) / Topup.pearlTicket); if (spare > 0) Topup.pearlSwap(S, spare, now); }
     let k = 0; while (Rites.tickets(S, id) >= Rites.cost && k++ < 400) { const r = Rites.pull(S, 1, simRand, now); if (!r || r.ok === false) break; SIM.pulls = SIM.pulls || {}; SIM.pulls[per] = (SIM.pulls[per] || 0) + 1; }
   });
+  // PvP and faction modes (economy pass 2026-12-15): Sky Arena, Cloud War, Sky Contest, Cloud Hunt, Guild Beast; their currencies go to their shops
+  const dayStart = Math.floor(now / 864e5) * 864e5;
+  simTry('arena', () => { const pw = simPower(); Ladder.roll(S, pw, now); let k = 0; while (Ladder.state(S, now).att > 0 && k++ < 12) { const f = Ladder.rivals(S, now).sort((a, b) => a.power - b.power)[0]; if (!Ladder.fight(S, f.i, pw, now)) break; } for (const w of Ladder.shop) { let j = 0; while (j++ < 20 && Ladder.shopBuy(S, w[0], now)); } });
+  if (!light && Unlocks.open(S, 'cloud')) simTry('cloud', () => { const G = WonderGear; let k = 0;
+    for (const role of ['Guard', 'Guard', 'Elite', 'Boss'].flatMap(r => Array(8).fill(r))) { if (k++ > 40) break; const got = G.cloudGain(S, cloudCarnageCost[role], now); if (!got) break; for (const [id, n] of Object.entries(cloudLootRoll(role, simRand))) G.bagAdd(S, id, n); }
+    G.cloudPointRewards.forEach((_, n) => G.cloudClaim(S, n, now));
+    for (let r = 0; r < (half ? 1 : 3); r++) { const t = dayStart + (10 + r * 4) * 36e5; G.cloudNewRound(S, {}, t); [['Capital', 0], ['Fortress', 1], ['Fortress', 2], ['Island', 3], ['Island', 4], ['Island', 5]].forEach(([rank, i]) => G.cloudOwnTake(S, i, rank, t)); }
+    for (const w of G.cloudShop) { let j = 0; while (j++ < 10 && G.buyCloud(S, w.id)); } });
+  if (!light && Unlocks.open(S, 'contest')) simTry('contest', () => { const G = WonderGear, pw = simPower();
+    for (let i = 0; i < G.warRules.daily; i++) { const paid = G.warStart(S, now), g = G.warNew(0, simRand); let k = 0; while (!g.over && k++ < 2000) { G.warStep(g, simRand); G.warQuestsDue(S, g, paid); } G.warSettle(S, g, paid, now); }
+    for (let i = 0; i < Brawl.daily; i++) { const paid = Brawl.start(S, now), g = Brawl.fresh(simRand); let k = 0; while (!g.over && k++ < 5000) Brawl.tick(g, simRand); Brawl.settle(S, g, paid, now); }
+    Hunt.roll(S, pw, now); let k = 0; while (k++ < 5 && Hunt.hunt(S, pw, simRand, now)); for (const n of Hunt.mileDue(Hunt.state(S, now))) Hunt.claim(S, n, now);
+    for (const w of G.contestShop) { let j = 0; while (j++ < 10 && G.buyContest(S, w.id)); } });
+  if (!light && Unlocks.open(S, 'cloud')) simTry('cloudhunt', () => { const pw = simPower(); CloudHunt.roll(S, pw, now);
+    for (let h = 8; h < 24 && CloudHunt.left(CloudHunt.state(S, now)) > 0; h++) { const t = dayStart + h * 36e5 + 30 * 6e4; for (const b of CloudHunt.onMap(S, t)) if (CloudHunt.left(CloudHunt.state(S, t)) > 0 && CloudHunt.need(b, CloudHunt.state(S, t).base) <= pw) CloudHunt.hunt(S, b.id, pw, t, simRand); } });
+  if (S.guild) simTry('guildbeast', () => { const G = WonderGear, t = dayStart + 22 * 36e5; G.guildReserve && G.guildReserve(S, t); let k = 0; while (k++ < 3 && G.guildHit(S, simRand, t)); G.guildBossClaim(S, simRand, t); for (const w of G.guildShop) { let j = 0; while (j++ < 10 && G.guildBuy(S, w.id, t)); } });
   // daily lists: Wayfarer Quests (all three tabs) and Daily Must-Do chests
   simTry('trail', () => { for (const t of (light ? ['s'] : ['s', 'g', 'd'])) Trail.claimAll(S, t, now); });
   simTry('mustdo', () => { for (let k = 0; k < (light ? 2 : MustDo.track.length); k++) MustDo.claim(S, k, simLv(), now); });

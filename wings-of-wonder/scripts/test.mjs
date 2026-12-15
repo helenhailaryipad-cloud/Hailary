@@ -1003,7 +1003,7 @@ vm.runInContext(`{
 }`,context);
 console.log('PASS: Lumenvine room: own system in the Parasite slot (level, nectars, blossoms, passives, Blossom Grove).');
 vm.runInContext(`{
- const K=Starmask,g=WonderGear,M=MatDun;S=defaults();
+ const K=Starmask,g=WonderGear,M=MatDun;S=defaults();if(K.statMul!==.5)throw Error('Starmask stats at half of the reference photos');K.statMul=1;// the checks below use the photos' numbers
  if(Object.keys(K.bonus(S)).length||!valid(S)||S.starmask!==undefined)throw Error('Fresh save: no Starmask data, valid');
  if(K.all.length!==16||K.grades.length!==4)throw Error('16 masks, 4 grades');
  for(const m of K.all)if(!g.bagItemById[m.id])throw Error('mask item '+m.id);
@@ -1024,7 +1024,7 @@ vm.runInContext(`{
  if(!homePowers().some(([n])=>n==='Starmask'))throw Error('Power Up row Starmask');
 }`,context);
 vm.runInContext(`{
- const K=Starmask,g=WonderGear;S=defaults();
+ const K=Starmask,g=WonderGear;S=defaults();K.statMul=1;
  if(K.cultData(S).l!==0||K.slotSide(S,0)!==0||K.divinity(S))throw Error('Cultivation starts closed');
  if(!K.cultWhy(S)||!g.bagItemById.mkTest||!g.bagItemById.mkFlip||!K.flipWhy(S))throw Error('Cultivation needs Testaments, items exist');
  g.bagAdd(S,'mkTest',400);const r1=K.cultUp(S,()=>.1);if(!r1||r1.lv!==1||g.bagCount(S,'mkTest')!==398)throw Error('Cultivation level 1 costs 2');

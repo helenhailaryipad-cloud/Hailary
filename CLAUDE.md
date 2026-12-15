@@ -4536,3 +4536,15 @@ days). Placeholders.
 Guild Academy and titles a little stronger (same day, user: "давай чуть усилим"): Academy cost 100 -> 40 x (level + 1) contribution, steps x1.5
 (ATK 60, HP 600, ARP 18, DEF 45, ATK% / HP / DEF Bonus .75, DMG Bonus .45, ELEM 30; Dodge / Accuracy unchanged); every activated title adds
 All Stats Bonus +`Titles.allPct` .3% (row "All Stats" in the Titles room). Day-180 save: guild ~3% of power (was 1.3), titles 1.7% (was 0.4).
+
+## Economy: PvP and faction modes in the sim, Starmask halved, Cloud Shop (2026-12-15)
+User: "просмотреть пункт 2" (systems the bot did not play). The sim bot now plays Sky Arena (all attempts, weakest rival, Honor Shop), Cloud War
+(1,200 Carnage on defenders with their drops, Point Rewards, ownership chests of six held cities a few rounds a day, Cloud Shop), Sky Contest
+(Totem War x2, Storm Brawl x2, Shadow Hunt + damage rewards, Contest Shop), Cloud Hunt and the Guild Beast (+ Guild Shop). Their share of power
+is small (light bot +6% on day 180, mostly Arena Moon Pearls -> rite tickets). Found and changed:
+- Starmask gave 18-19% of power 90 days after it opened (twice the other rooms): every mask stat x `Starmask.statMul` .5 (activation, levels,
+  cultivation; test.mjs checks the photo numbers with statMul 1). Same day-180 save: 10.5%.
+- Cloud Tokens piled (100k unspent after 180 days): Cloud Shop has six more weekly wares (Ascension Shard 300 x5, Awakening Crystal 250 x5,
+  Evolution Ore 150 x10, Enchant Scroll 120 x10, Relic Dust 60 x20, Seeker's Compass 400 x3); a 60-day run now ends with ~350 tokens.
+- Open: in Sky Arena the AI field's power is fixed to her power when she first entered and points are never lost, so a growing player becomes
+  No.1 within weeks and stays there (offered to the user, not changed). Star Talents ~13% of power at Lv. 1000 (left as it is). Placeholders.
