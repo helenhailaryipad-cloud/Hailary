@@ -2800,3 +2800,8 @@ if(!valid(s))throw Error('valid after end');const t=defaults();t.pact={p:null,at
 const S0=S;S=s;screen='pact';pcTab='pact';showPact();if(!$('#main').innerHTML.includes('Lantern Rite'))throw Error('pact room');pcTab='bonus';showPact();if(!$('#main').innerHTML.includes('Love Lock of Kindness'))throw Error('bonus tab');pcTab='store';showPact();if(!$('#main').innerHTML.includes('Union Coins'))throw Error('store tab');
 if(!ownsOutfit('pactmoon')||premiumLocked('pactmoon')||!premiumLocked('pactlantern')===false)throw Error('fashion owns the outfit');S=defaults();if(!premiumLocked('pactmoon'))throw Error('locked without a rite');S=S0;}`,context);
 console.log('PASS: Star Pact: any partner (3 hearts or own hero), three rites once per pact, outfit copies tier up, Love Lock stages = Union Bonus, chest, anniversary, store');
+vm.runInContext(`{const s=defaults(),P=Pact,now=Date.UTC(2026,11,15,12);s.pearls=100000;P.rite(s,0,'hero1',0,now);if(!P.festOpen(s))throw Error('festival open after a pact');
+s.gold=100000;s.scales=200;const used={};if(!P.festAct(s,'fire',used).ok||s.gold!==80000||!P.festAct(s,'env',used).ok||s.scales!==140)throw Error('festival acts cost');for(let k=0;k<9;k++)P.festAct(s,'fire',used);if(used.fire!==5)throw Error('act limit');
+const r0=s.vow.crystal,r=P.festEnd(s,1500,now);if(!r||r.goals!==2||s.vow.crystal!==r0+60||P.festOpen(s)||P.festEnd(s,9999,now))throw Error('festival once, goals 520 and 1314 '+JSON.stringify(r));
+if(!valid(s))throw Error('valid');P.end(s,now);if(s.pact.fest!==undefined||!valid(s))throw Error('new pact, new festival')}`,context);
+console.log('PASS: Star Pact Lantern Festival: once per pact, guests and her acts raise Joy, prizes at 520 / 1,314 / 3,344');

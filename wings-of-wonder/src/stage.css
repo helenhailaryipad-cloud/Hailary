@@ -20132,3 +20132,30 @@ body[data-screen=pact] #stage>#main{inset:0!important;width:100%;height:100%;pad
 @keyframes pc-rise{from{opacity:0;transform:translateY(16px)}}
 @keyframes pc-lan{from{transform:translateY(0) scale(.7);opacity:0}15%{opacity:1}to{transform:translateY(-118vh) scale(1);opacity:.85}}
 @media (prefers-reduced-motion:reduce){.pc-lan,.pc-cpair img,.pc-cword{animation:none}}
+
+/* Star Pact: Lantern Festival (optional celebration, once per pact) */
+.pc-lanico{display:block;width:min(10cqw,6.6cqh);height:min(10cqw,6.6cqh);background:radial-gradient(circle at 50% 58%,#fff8d0,#ffc860 50%,#e88a30 72%,transparent 74%)}
+.pc-sel.on{gap:8px}
+.pc-fsky{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.pc-fsky .pc-lan.fire{background:radial-gradient(circle,#fff,#ffd0f0 40%,#ff6ab0 60%,transparent 64%);border-radius:50%;box-shadow:0 0 18px 8px #ff9ad088}
+.pc-fsky .pc-lan.petal{width:2.4vmin;height:2.4vmin;border-radius:60% 0;background:#ffc0dc;box-shadow:none;animation-name:pc-petal}
+.pc-guests{position:absolute;left:0;right:0;bottom:2%;display:flex;justify-content:center;gap:6px}
+.pc-guests :is(img.portrait,.portrait){width:min(10cqw,6.4cqh)!important;height:min(10cqw,6.4cqh)!important;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #e0b450}
+.pc-feed{position:absolute;left:4%;top:4%;max-width:60%;display:grid;gap:4px}
+.pc-feed p{margin:0;padding:.3em .8em;border-radius:12px;background:#fffdf8dd;font:700 min(2.8cqw,1.9cqh)/1.25 Arial;color:#5a3a6a}
+.pc-feed b{color:#8a3aa8}.pc-feed small{color:#9a8aa8;font-size:.75em}
+.pc-fpanel{flex:none;margin-bottom:calc(min(3cqw,2cqh) + env(safe-area-inset-bottom))}
+.pc-joy{position:relative;height:16px;margin:4px 6px 22px;border-radius:99px;background:#f0e4f8;box-shadow:inset 0 1px 3px #8a6aa844}
+.pc-joy u{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,#ffd27a,#ff8ac0);transition:width .25s linear}
+.pc-joy i{position:absolute;top:-4px;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:#fff;border:2px solid #d8c4ee}
+.pc-joy i.on{border-color:#e0b450;background:radial-gradient(#fff8d0,#ffc860)}
+.pc-joy i b{position:absolute;top:26px;left:50%;transform:translateX(-50%);font:800 12px Arial;color:#6a4a8a;font-style:normal}
+.pc-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#stage #main .pc-fact{min-height:0;padding:10px 4px;border-radius:14px;border:1.5px solid #e0cdee;background:linear-gradient(#fff,#fbf4ff);display:grid;justify-items:center;gap:3px}
+#stage #main .pc-fact:disabled{opacity:.55}
+#stage .pc-fact b{font:800 min(3cqw,2cqh) Arial;color:#4a2a6a}#stage .pc-fact small{display:flex;align-items:center;gap:.2em;font:700 min(2.5cqw,1.7cqh) Arial;color:#7a6a8a}
+#stage .pc-fact small .ui-icon{width:1.3em;height:1.3em}#stage .pc-fact em{font:800 min(2.4cqw,1.6cqh) Arial;font-style:normal;color:#a0508a}
+@keyframes pc-petal{from{transform:translateY(-10vh) rotate(0);opacity:0}15%{opacity:1}to{transform:translateY(110vh) rotate(540deg);opacity:.8}}
+.pc-fsky .pc-lan.petal{bottom:auto;top:-5%}
+#stage #modal.pc-mpop .pc-acts :is(.pc-gold,.pc-lilac){padding:12px 0;font:800 16px/1 Arial}
+#stage .pc-festroom .pc-wal{font-size:min(3.4cqw,2.3cqh);color:#5a3a6a}

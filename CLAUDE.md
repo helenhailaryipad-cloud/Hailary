@@ -4602,4 +4602,8 @@ Ending a pact keeps outfits, titles and coins. Three Romance titles with painted
 Outfits: Reina's are wardrobe dresses (painted on base-v2, mounted and shooting paintings; `PACT_LOOKS` in app.js: never sold for gold, "Star Pact outfit" note,
 SR cards, not in Apparel); every painted class has both as looks (`pact: true` in its LOOKS list, fight sheets `<art>-fights-200`, riders `<art>-riders-200`).
 Art: image model; `scripts/build-pact-art.py` (pact-bg, pact-icons 3 x 1: coin, chest, gift; drawer-pact). Optional save `S.pact {p, at, done[], chest, coin,
-own{}, wk, b{}, ann, n}` (`Pact.valid`). Blossom Vow's own partner is still the other sex (not changed). Placeholders.
+own{}, wk, b{}, ann, n, fest}` (`Pact.valid`). Blossom Vow's own partner is still the other sex (not changed). Placeholders.
+Lantern Festival (same day, user photo of the reference's "Hold a Wedding Ceremony in Imperial City": fireworks, flower rain, red envelopes raise a heat gauge, prizes at
+520 / 1314 / 3344, Reserve Now / Maybe Later): after the first rite (or from the Pact page's Festival button) an optional 60 s celebration once per pact (`Pact.fest`):
+six AI guests add 18 Joy a second, her Fireworks (20,000 gold) / Petal Rain (20 prisms) / Lantern Envelope (60 prisms) add 120 / 260 / 520 (5 / 5 / 3 times); goals pay
+roses, rings, boxes, crystals, Union Coins (`festAct`, `festEnd`, `S.pact.fest` = the Joy reached; ending the pact clears it).
