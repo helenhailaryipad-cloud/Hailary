@@ -11,11 +11,11 @@ const Pact = {
   // Rites: the first one done forms the pact; each once per pact. Cost in Moon Pearls (free currency) or prisms.
   rites: [
     { id: 'lantern', name: 'Lantern Rite', cost: { pearls: 99999 }, outfit: 'pactlantern', lock: 300, coin: 100, give: {}, cere: false,
-      text: 'Release one paper lantern together. The Lantern Promise outfit and a Love Lock.' },
+      pledge: 'Friends from this day on', text: 'Release one paper lantern together and seal your friendship. The Lantern Promise outfit and a Love Lock.' },
     { id: 'starlight', name: 'Starlight Rite', cost: { prisms: 999 }, outfit: 'pactlantern', lock: 999, coin: 300, give: { rose: 10, crystal: 20 }, cere: true,
-      text: 'A lantern ceremony under the first stars. The Lantern Promise outfit, a bigger Love Lock and gifts.' },
+      pledge: 'Friends under every star', text: 'A friendship ceremony under the first stars: lanterns and a pledge of friendship. The Lantern Promise outfit, a bigger Love Lock and gifts.' },
     { id: 'moon', name: 'Moonlit Grand Rite', cost: { prisms: 1314 }, outfit: 'pactmoon', lock: 1314, coin: 500, give: { rose: 20, ring: 2, crystal: 40 }, cere: true,
-      text: 'The grand rite by moonlight: the Moonlit Accord outfit, the biggest Love Lock and gifts.' }],
+      pledge: 'Friends through every sky, by moon and by sun', grand: true, text: 'The grand friendship ceremony by moonlight: lanterns, fireworks, petals and a pledge of friendship. The Moonlit Accord outfit, the biggest Love Lock and gifts.' }],
   outfits: {
     pactlantern: { name: 'Lantern Promise', stats: { attack: 40, health: 600, defense: 20 } },
     pactmoon: { name: 'Moonlit Accord', stats: { attack: 60, health: 900, defense: 30 } },
@@ -270,13 +270,19 @@ function pcDo() {
 }
 function pcCeremony(r, m) {
   const show = () => { const tiles = [pcTile(r.outfit), pcTile('lock', r.lock), pcTile('coin', r.coin), ...Object.entries(r.give).map(([k, n]) => pcTile(k, n))].join('');
-    resultShow({ win: true, title: r.first ? 'Friendship sealed!' : r.rite.name + ' done!', kicker: esc(S.name === 'REINA' ? 'Reina' : S.name) + ' ♥ ' + esc(pcName(m)), stars: 3, body: `<div class="pc-gain">${tiles}</div>${r.newOutfit ? `<p class="pc-note">New outfit: ${Pact.outfits[r.outfit].name}. Wear it in Fashion.</p>` : `<p class="pc-note">${Pact.outfits[r.outfit].name} rises to T${Pact.copies(S, r.outfit)}.</p>`}`, buttons: [['Confirm', 'gold', r.first && Pact.festOpen(S) ? 'pcFestAsk()' : 'showPact()']] }); showPact(); };
+    resultShow({ win: true, title: r.first ? 'Friendship sealed!' : r.rite.cere ? 'Friends forever!' : r.rite.name + ' done!', kicker: esc(S.name === 'REINA' ? 'Reina' : S.name) + ' ✦ ' + esc(pcName(m)), stars: 3, body: `<div class="pc-gain">${tiles}</div>${r.newOutfit ? `<p class="pc-note">New outfit: ${Pact.outfits[r.outfit].name}. Wear it in Fashion.</p>` : `<p class="pc-note">${Pact.outfits[r.outfit].name} rises to T${Pact.copies(S, r.outfit)}.</p>`}`, buttons: [['Confirm', 'gold', r.first && Pact.festOpen(S) ? 'pcFestAsk()' : 'showPact()']] }); showPact(); };
   if (!r.rite.cere && !r.first) return show();
-  const el = document.createElement('div'); el.className = 'pc-cere';
-  el.innerHTML = `<div class="pc-cbg" style="background-image:url('${artPath('pact-bg')}')"></div>${Array.from({ length: 14 }, (_, i) => `<i class="pc-lan" style="left:${6 + i * 6.5}%;animation-delay:${(i % 5) * .35}s"></i>`).join('')}
-    <div class="pc-cpair"><img src="${pcHeroFig()}" alt=""><img src="${pcFig(m)}" alt=""></div><b class="pc-cword">${r.rite.cere ? r.rite.name : 'Lantern Rite'}</b><small class="pc-ctap">Tap to continue</small>`;
+  const el = document.createElement('div'), rt = r.rite, grand = !!rt.grand, me = esc(S.name === 'REINA' ? 'Reina' : S.name);
+  el.className = 'pc-cere' + (rt.cere ? ' paid' : '') + (grand ? ' grand' : '');
+  const lan = Array.from({ length: grand ? 20 : 14 }, (_, i) => `<i class="pc-lan" style="left:${4 + i * (grand ? 4.7 : 6.5)}%;animation-delay:${(i % 5) * .35}s"></i>`).join('');
+  const fx = grand ? Array.from({ length: 6 }, (_, i) => `<i class="pc-cfw" style="left:${12 + (i * 37) % 76}%;top:${10 + (i * 23) % 30}%;animation-delay:${.6 + i * .55}s"></i>`).join('')
+    + Array.from({ length: 16 }, (_, i) => `<i class="pc-cpet" style="left:${(i * 13) % 100}%;animation-delay:${(i % 8) * .4}s"></i>`).join('') : '';
+  el.innerHTML = `<div class="pc-cbg" style="background-image:url('${artPath('pact-bg')}')"></div>${lan}${fx}
+    <div class="pc-cpair"><img src="${pcHeroFig()}" alt=""><img src="${pcFig(m)}" alt=""><i class="pc-cstar">✦</i></div>
+    <div class="pc-ctitle"><b class="pc-cword">${rt.cere ? (grand ? 'Grand Friendship Ceremony' : 'Friendship Ceremony') : 'Friendship Lantern'}</b><small>${rt.name}</small></div>
+    <p class="pc-pledge"><b>${me} ✦ ${esc(pcName(m))}</b><span>“${rt.pledge}”</span></p><small class="pc-ctap">Tap to continue</small>`;
   document.body.appendChild(el); let done = false; const fin = () => { if (done) return; done = true; el.remove(); show(); };
-  el.onclick = fin; setTimeout(fin, 4200);
+  el.onclick = fin; setTimeout(fin, grand ? 6500 : rt.cere ? 5200 : 4200);
 }
 function pcEndAsk() {
   popup(`<div class="pc-pop"><h3>End the friendship?</h3><p class="pc-note">You keep your outfits, titles and Friendship Coins. The Friendship Bonus stops until you make a new friendship; the rites can be done again with a new partner.</p><div class="pc-acts"><button class="pc-lilac" onclick="$('#modal').close()">${denPlain}Keep it</button><button class="pc-gold" onclick="pcEnd()">${denPlain}End the friendship</button></div></div>`);
