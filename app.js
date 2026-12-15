@@ -283,7 +283,7 @@ function wingDungeonNote(id){return typeof WingRoom!=='undefined'&&WingRoom.getM
 const SUPREME_BOWS=new Set([64]);
 const PACT_LOOKS=new Set(['pactlantern','pactmoon','pactpicnic','pactcomet']);
 const premiumLocked=id=>(PREMIUM_LOOKS.has(id)||PACT_LOOKS.has(id))&&!(ownsOutfit(id)||S.reinaFashion?.wingSkins?.includes(id)||S.reinaFashion?.wingSkin===id);
-function premiumNote(id){if(PACT_LOOKS.has(id))return toast('Star Pact outfit · perform a union rite (drawer → Star Pact)');if(wingDungeonNote(id))return toast('Dungeon wings · copies drop from dungeon guardians and Skyplume Spire (Wings room, Morphing)');if(RITE_WINGS[id])return toast('Star Rites exclusive · win it in '+RITE_WINGS[id]);toast('Supreme Set exclusive · find it in the Fashion Elite Sale')}
+function premiumNote(id){if(PACT_LOOKS.has(id))return toast('Friendship outfit · perform a friendship rite (drawer → Friendship)');if(wingDungeonNote(id))return toast('Dungeon wings · copies drop from dungeon guardians and Skyplume Spire (Wings room, Morphing)');if(RITE_WINGS[id])return toast('Star Rites exclusive · win it in '+RITE_WINGS[id]);toast('Supreme Set exclusive · find it in the Fashion Elite Sale')}
 for(const dress of reinaDresses)outfitCatalog[dress.id]=dress;
 outfitCatalog.leaflight={id:'leaflight',outfit:'Leaflight',gold:0,reinaOnly:true};
 let clothingPreview;
@@ -1353,7 +1353,7 @@ const cityGroups=[
 // ['upgrade','Advance'],['isle','Otherworld'],['challenge','Fane'],['gems','Element'],['gacha','BonusCard']
 const cityDrawerItems=[
  ['fashion','Fashion','fashion'],['clan','Guild','cityGuild'],['summon','Synthesize','citySynth'],['rank','Rankings','rankings'],
- ['pass','Gallery','petGallery'],['treasure','Titles','titles'],['reinforce','Assist','petAssist'],['heroes','Heroes','heroes'],['pact','Star Pact','pact'],['guide','Guide','guide'],['tips','Tips','tips']
+ ['pass','Gallery','petGallery'],['treasure','Titles','titles'],['reinforce','Assist','petAssist'],['heroes','Heroes','heroes'],['pact','Friendship','pact'],['guide','Guide','guide'],['tips','Tips','tips']
 ];
 function toggleCityDrawer(){
  returnToDrawer=false;
