@@ -197,7 +197,7 @@ function simSpend() {
   simTry('guild', () => { const G = WonderGear; if (!S.guild) return; G.guildSign(S); let k = 0; while (k++ < 3 && G.guildDonate(S, 'gold')); k = 0; while (k++ < 200) { if (!G.guildAcademy.some(a => G.guildLearn(S, a.key))) break; } });
   simTry('grace', () => { let k = 0; while (k++ < 50) { const f = Grace.first(S); if (!f || !Grace.up(S, f)) break; } });
   simTry('mind', () => { if (!Mind.open(S)) return; const G = WonderGear;
-    for (const w of Mind.market) { let k = 0; while (k++ < w.max && (S.pearls || 0) > SIM_PEARL_KEEP && Mind.buy(S, w.id)); }
+    for (const w of Mind.market) { let k = 0; while (k++ < w.max && (S.pearls || 0) > 5000 && Mind.buy(S, w.id)); }
     const c = G.bagCount(S, 'mindChest'); for (let i = 0; i < c; i++) { G.bagTake(S, 'mindChest', 1); Mind.chestRoll(S, simRand); }
     Mind.quick(S); const sp = Mind.spares(S).map(p => p.u); if (sp.length) Mind.smelt(S, sp);
     for (let i = 0; i < 9; i++) { let k = 0; while (k++ < 10 && Mind.advance(S, i)); k = 0; while (k++ < 10 && Mind.temperUp(S, i)); Mind.enhance(S, i, 200); } });

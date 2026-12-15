@@ -4525,3 +4525,11 @@ on day 180). The bot now swaps pearls above a 50k reserve for rite tickets (`SIM
 pearls a ticket, unlimited). Day 90 / 180 power: full 8.0M / 26.0M, pay 18.4M / 55.9M (2.3x / 2.15x full), whale 21.3M / 79.9M (2.7x / 3.1x);
 Star Rites = 29% of a full free player's power, 57% of the payer's, 61% of the whale's; full free ~65-90 pulls a rite. Growth on days 150-180:
 full 1.2%, pay 1.1%, whale 1.5% a day. No game numbers changed.
+
+## Economy: systems the bot skipped, Mind x3 (2026-12-15)
+The sim bot now also activates titles, claims free VIP, signs / donates in the guild and learns the Academy, raises Starlight Grace with
+sigils (payers) and plays Mind (reliquaries, pearl market, Quick Equip, smelt, Advance, Tempering, Enhance). 180 days, % of power on day 180:
+Starlight Grace 15% of a EUR 457 payer (real-money sigils; left as it is), guild Academy 1%, titles ~0, free VIP ~0, Mind 1.1% about 40 days
+after it opens (Lv. 900 + R16). Mind raised: flat base x4 (ATK / ARP / DEF 216, HP 4,320), Perfect lines and set bonuses x3 (ATK% .54,
+ARP / DEF Bonus 1.08, sets 1.23 / .72 / 1.71 and .9 / 1.2): the same day-180 save reads 3.4% (about Spirit Dragon's share after its first
+days). Placeholders.
