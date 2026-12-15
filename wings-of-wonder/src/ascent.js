@@ -311,3 +311,23 @@ function ascSkill(i) {
    <p>${n ? 'Now: <b>' + fx(n) + '</b>' : 'Lv.1: <b>' + fx(1) + '</b>'}</p>${nextAt ? `<p class="wg-small">Next level at ${c.name} Lv.${nextAt}: ${fx(n + 1)}</p>` : '<p class="wg-small">Highest level.</p>'}</div>`);
   $('#modal').classList.add('bw-pop');
 }
+
+// Spare look copies (2026-12-15, one-year sim: SSR copies of the room looks piled past their top star, e.g. 200+ Lotus Heart).
+// A copy beyond what the look still needs for its last star can be dismantled into that room's essence: Blessing Points
+// `Spares.pts` SSR 200 / UR 600 / MR 1500 / SP 1500 per copy, paid in whole essences (room `essPts`). Bag item card "Dismantle".
+// Rules only, no save fields. Placeholders.
+const Spares = {
+  pts: { SSR: 200, UR: 600, MR: 1500, SP: 1500 },
+  rooms() { const t = n => { try { return eval(n); } catch { return null; } }; return [...['WingRoom', 'SoulRoom', 'HolyRoom', 'AegisRoom', 'DragonRoom', 'AuraRoom', 'RadRoom'].map(t).filter(Boolean), ...ASCENT.all()]; },   // top-level consts are not globalThis properties
+  find(item) { for (const r of this.rooms()) { const m = (r.looks || r.morph || []).find(x => x.item === item); if (m) return { r, m }; } return null; },
+  needAt(r, m, st) { return r.need2 ? r.need2(m.id, st) : (r.ascNeed?.[st] || 0); },
+  left(s, r, m) { let n = 0; for (let st = r.stars(s, m.id); st < r.starMax; st++) n += this.needAt(r, m, st); return n; },
+  spare(s, item) { const f = this.find(item); if (!f) return 0; return Math.max(0, f.r.have(s, item) - this.left(s, f.r, f.m)); },
+  worth(item, n) { const f = this.find(item); if (!f) return 0; return Math.floor(n * (this.pts[f.m.rar] || 200) / (f.r.essPts || 10)); },
+  dismantle(s, item, n) {
+    const f = this.find(item), k = Math.min(n ?? Infinity, this.spare(s, item)); if (!f || k < 1) return null;
+    const e = this.worth(item, k); if (e < 1) return null;
+    f.r.take(s, item, k); globalThis.WonderGear.bagAdd(s, f.r.ess, e); return { used: k, ess: f.r.ess, n: e };
+  },
+};
+globalThis.Spares = Spares;

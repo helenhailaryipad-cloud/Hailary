@@ -4642,3 +4642,11 @@ day on days 240-270, ~0.48% on days 335-365 in every profile. Found and changed 
   feeds, looks; percent lines unchanged). Day 365 (full bot): Spirit Dragon 5.6% of power (was 1.7), Ascent 9.4% (was 0.3).
 - Still open: a free full-day player keeps ~115k prisms unspent after a year (Boss Roulette 264 a day; the bot buys no ticket packs),
   Radiant Spire / Aegis SSR copies pile past 20 stars.
+
+## Spare look copies dismantle (2026-12-15, economy)
+One-year sim: SSR / UR copies of the room looks (Wings, Soulforge, Hallowed Bow, Aegis, Spirit Dragon, Pet Aura, Radiance, Ascent rooms)
+piled up past the top star (200-300 each). `Spares` (end of `src/ascent.js`, rules only): a copy beyond what the look still needs for its
+last star is spare; the bag item card shows "Dismantle ×n · +N <essence>" (`bagSpareBtn`, `bagSpareGo` in gear-ui.js), paying the room's
+essence at `Spares.pts` SSR 200 / UR 600 / MR 1500 Blessing Points a copy (whole essences by the room's `essPts`; Dragon stones are 300).
+The sim bot dismantles spares daily. 365-day full bot: no copy piles left, room essence spent, power 130M (was 115M, Star Rites varies).
+No save fields. Placeholders.

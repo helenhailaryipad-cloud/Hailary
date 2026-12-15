@@ -974,6 +974,17 @@ vm.runInContext(`{
 }`,context);
 console.log('PASS: Radiance room: one level, inscriptions with limits, Radiance Bonus %, skills, SSR (one copy a star) / UR / MR looks, the hero on her radiance at home.');
 vm.runInContext(`{
+ const F=RadRoom,g=WonderGear;S=defaults();S.radiance={lv:5,pts:0,f:{},ms:{lotus:19}};g.bagAdd(S,'rxLotus',4);
+ if(Spares.spare(S,'rxLotus')!==3||Spares.worth('rxLotus',3)!==60)throw Error('Spares: copies past the last star, SSR 200 points a copy');
+ const e0=g.bagCount(S,'rxEssence');bagOpen('i:rxLotus');if(!$('#modalBody').innerHTML.includes('Dismantle ×3'))throw Error('Bag card Dismantle button');
+ bagSpareGo('rxLotus');if(g.bagCount(S,'rxLotus')!==1||g.bagCount(S,'rxEssence')!==e0+60)throw Error('Dismantle keeps the copy the last star needs');
+ if(Spares.dismantle(S,'rxLotus'))throw Error('Nothing more to dismantle');
+ S.wingroom={lv:1,pts:0,f:{},ms:{'fashion-wing-37':8}};g.bagAdd(S,'wsDuskmoth',40);if(Spares.spare(S,'wsDuskmoth')!==10)throw Error('Wings: 12 + 18 copies still needed');
+ S.sdragon={lv:1,pts:0,f:{},ms:{amethyst:10}};g.bagAdd(S,'sdAmethyst',5);if(Spares.worth('sdAmethyst',5)!==10)throw Error('Dragon essence is worth 300 points');
+ const c=ASCENT.all()[0],m=c.looks[0];if(Spares.find(m.item)?.r!==c)throw Error('Ascent looks found');
+}`,context);
+console.log('PASS: Spare room look copies dismantle into the room essence (bag card).');
+vm.runInContext(`{
  const F=StarForm,g=WonderGear,M=MatDun;S=defaults();
  if(Object.keys(F.bonus(S)).length||F.level(S)!==0||!valid(S)||S.starform!==undefined)throw Error('Fresh save: no Starform data, valid');
  if(F.need(170)!==5702||F.cap(F.crystal('frmVein'),170)!==200||F.cap(F.crystal('frmSun'),170)!==100||F.nextCapLv(170)!==192)throw Error('Reference numbers: need 5702 at Lv.170, limits 200 / 100, next limit at Lv.192');
