@@ -44,6 +44,7 @@ vm.runInContext(fs.readFileSync('src/guildvault.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/gathering.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/allyhelp.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/mirage.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/pact.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/tierup.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/cloudhunt.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/petevo.js','utf8'),context);
@@ -209,14 +210,15 @@ vm.runInContext(`{const C=Challenge,s=defaults(),t0=Date.UTC(2026,10,27,8);s.exp
  if(!valid(JSON.parse(JSON.stringify(s))))throw Error('Save with challenge rejected');}`,context);
 vm.runInContext(`
 S=defaults();S.gold=500000;openScreen('fashion');
-if(reinaDresses.length!==68)throw Error('Clothing catalog');
+if(reinaDresses.length!==70)throw Error('Clothing catalog');
 for(const dress of reinaDresses){
   clothingPreview=dress.id;
   if(!reinaLookPath(false,2,dress.id).includes('#registered-'))throw Error('Old body renderer remains');
   const balance=S.gold;
   if(PREMIUM_LOOKS.has(dress.id)){wearOutfit('reina',dress.id,false);if(S.gold!==balance||ownsOutfit(dress.id))throw Error('Supreme exclusives are never sold for gold');(S.costumes.owned??=[]).push(dress.id);}
+  if(PACT_LOOKS.has(dress.id)){wearOutfit('reina',dress.id,false);if(S.gold!==balance||ownsOutfit(dress.id))throw Error('Star Pact outfits are never sold for gold');const v=Pact.state(S);v.own={...v.own,[dress.id]:1};}
   wearOutfit('reina',dress.id,false);wearOutfit('reina',dress.id,false);
-  if(S.gold!==balance-(PREMIUM_LOOKS.has(dress.id)?0:dress.gold)||!ownsOutfit(dress.id)||currentDress()!==dress.id||!valid(S))throw Error('Outfit purchase or ownership');
+  if(S.gold!==balance-(PREMIUM_LOOKS.has(dress.id)||PACT_LOOKS.has(dress.id)?0:dress.gold)||!ownsOutfit(dress.id)||currentDress()!==dress.id||!valid(S))throw Error('Outfit purchase or ownership');
   if(!reinaLookPath(true).includes('#mounted-'+fittedDressId(dress.id)+'-'))throw Error('Mounted outfit');
 }
 S=defaults();
@@ -560,13 +562,14 @@ console.log('PASS: 100 collectable species, legacy catches, exact duplicate stat
 
 vm.runInContext(`
 S=defaults();S.gold=500000;openScreen('fashion');
-if(fittingDresses.length!==70||fittingHairs.length!==21)throw Error('Registered wardrobe incomplete');
+if(fittingDresses.length!==72||fittingHairs.length!==21)throw Error('Registered wardrobe incomplete');
 for(const {id,outfit,gold} of reinaDresses){
  changeFashionTab('Dresses');clothingPreview=id;
  if(!registeredFashionRoom().includes(outfit==='Moonlit Ballerina'?'Amethyst Lace':outfit))throw Error('Missing garment choice');
  if(PREMIUM_LOOKS.has(id)){const b0=S.gold;wearRegisteredLook(id,registeredLook().hair);if(S.gold!==b0||registeredLook().dress===id)throw Error('Exclusive gown cannot be bought for gold');S.costumes??={};(S.costumes.owned??=[]).push(id)}
+ if(PACT_LOOKS.has(id)){const b0=S.gold;wearRegisteredLook(id,registeredLook().hair);if(S.gold!==b0||registeredLook().dress===id)throw Error('Star Pact outfit cannot be bought for gold');const v=Pact.state(S);v.own={...v.own,[id]:1}}
  const balance=S.gold;wearRegisteredLook(id,registeredLook().hair);wearRegisteredLook(id,registeredLook().hair);
- if(S.gold!==balance-(PREMIUM_LOOKS.has(id)?0:gold)||registeredLook().dress!==id||currentDress()!==id)throw Error('Registered garment purchase '+id);
+ if(S.gold!==balance-(PREMIUM_LOOKS.has(id)||PACT_LOOKS.has(id)?0:gold)||registeredLook().dress!==id||currentDress()!==id)throw Error('Registered garment purchase '+id);
  for(let hair=1;hair<=10;hair++){
   changeFashionTab('Hair');const before=S.gold,owned=hair===1||styleOwned(styleSets.Hair,hair);
   wearRegisteredLook(id,hair);wearRegisteredLook(id,hair);
@@ -2780,3 +2783,20 @@ const k=r.tuned?2:1;if(WonderGear.bagCount(s,'mirShard')!==5*k||s.vow.crystal!==
 WonderGear.bagAdd(s,'mirShard',200);const n=M.up(s,true);if(n<5||M.level(s)!==n||!(M.bonus(s).attack>0))throw Error('Heart Sync');if(!(WonderGear.stats(s).attack>WonderGear.stats(defaults()).attack))throw Error('stats');
 if(M.left(s,now+864e5)!==1)throw Error('daily reset');const t=defaults();t.mirage={day:1,used:99,bought:0,lv:0};if(valid(t))throw Error('bad mirage');screen='cityGameplay';playSection=2;cityGameplay();if(!$('#main').innerHTML.includes('Twin Mirage'))throw Error('Team Dungeon card');}`,context);
 console.log('PASS: Twin Mirage: 1 free + one entry from each partner a day, any partner, matching picks double, Heart Sync stats');
+vm.runInContext(`{const s=defaults(),now=Date.UTC(2026,11,15,12),P=Pact,D=864e5;if(P.on(s)||s.pact)throw Error('read does not create the save field');
+if(P.riteWhy(s,0,'nyra',2,now)!=='Reach 3 hearts with your partner first')throw Error('hearts gate');s.pearls=200000;s.scales=5000;
+let r=P.rite(s,0,'nyra',3,now);if(!r.ok||!r.first||!P.on(s)||s.pearls!==100001||!P.owns(s,'pactlantern')||s.vow.lock!==300||s.pact.coin!==100)throw Error('lantern rite '+JSON.stringify(r));
+if(P.rite(s,0,'nyra',3,now).ok)throw Error('once per pact');if(P.rite(s,1,'kael',5,now).ok)throw Error('other partner refused');
+r=P.rite(s,1,'nyra',0,now);if(!r.ok||r.first||P.copies(s,'pactlantern')!==2||s.scales!==4001||s.vow.gifts.rose<10)throw Error('starlight rite: second copy');
+r=P.rite(s,2,'nyra',0,now);if(!r.ok||!P.owns(s,'pactmoon'))throw Error('grand rite');if(!valid(s))throw Error('save valid');
+const a=WonderGear.stats(defaults()).attack,b=WonderGear.stats(s).attack;if(!(b>a))throw Error('outfit stats');
+s.vow.lock=Vow.lockLevel(0).need;let x=0;while(Vow.lockLevel(s.vow.lock).lv<20&&x<1e3){s.vow.lock+=500;x++}if(P.stagesDone(s)!==2||P.unionStats(s).attackPercent!==.11)throw Error('stages '+JSON.stringify(P.unionStats(s)));
+if(P.chestReady(s,now)||!P.chestReady(s,now+3*D))throw Error('chest every 3 days');const c=P.claimChest(s,now+3*D);if(!c||P.chestReady(s,now+3*D))throw Error('chest claim');
+if(P.annDue(s,now+29*D)!==0||P.annDue(s,now+30*D)!==1||!P.claimAnn(s,now+30*D)||P.annDue(s,now+30*D)!==0)throw Error('anniversary');
+s.pact.coin=5000;if(!P.buy(s,'olantern',now).ok||P.copies(s,'pactlantern')!==3||P.buy(s,'olantern',now).ok)throw Error('store outfit copy weekly');
+if(!P.rite(defaults(),0,'hero1',0,now).why.includes('Moon Pearls'))throw Error('own hero needs no hearts');
+const pp=P.bonus(s).attackPercent;P.end(s,now);if(P.on(s)||!P.owns(s,'pactmoon')||P.bonus(s).attackPercent||!pp)throw Error('end keeps outfits, drops the Union Bonus');
+if(!valid(s))throw Error('valid after end');const t=defaults();t.pact={p:null,at:0,done:[1],chest:0,coin:0,own:{},wk:1,b:{},ann:0};if(valid(t))throw Error('done without pact');
+const S0=S;S=s;screen='pact';pcTab='pact';showPact();if(!$('#main').innerHTML.includes('Lantern Rite'))throw Error('pact room');pcTab='bonus';showPact();if(!$('#main').innerHTML.includes('Love Lock of Kindness'))throw Error('bonus tab');pcTab='store';showPact();if(!$('#main').innerHTML.includes('Union Coins'))throw Error('store tab');
+if(!ownsOutfit('pactmoon')||premiumLocked('pactmoon')||!premiumLocked('pactlantern')===false)throw Error('fashion owns the outfit');S=defaults();if(!premiumLocked('pactmoon'))throw Error('locked without a rite');S=S0;}`,context);
+console.log('PASS: Star Pact: any partner (3 hearts or own hero), three rites once per pact, outfit copies tier up, Love Lock stages = Union Bonus, chest, anniversary, store');

@@ -45,6 +45,7 @@ vm.runInContext(fs.readFileSync('src/guildvault.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/gathering.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/allyhelp.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/mirage.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/pact.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/tierup.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/cloudhunt.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/petevo.js','utf8'),context);

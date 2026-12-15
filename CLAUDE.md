@@ -4588,3 +4588,18 @@ then one extra entry from EACH side (user): hers for 20 prisms (`buy`), the part
 Bonus +0.04% (`Mirage.bonus` in `stats()`). Level road Lv. 200 (`mirage`), Daily Must-Do row (1 run = 10 activity), Guide card (Daily). Optional save
 `S.mirage {day, used, bought, pb, mate, lv, runs, tune}` (`Mirage.valid`; `read()` never creates it). Art (image model) `art-source/mirage/{bg,shard}.png`
 -> `mirage-bg`, `forge-mirShard` by `scripts/build-mirage-art.py`. Placeholders.
+
+## Star Pact (2026-12-15, user photos of the reference's couple system: "not a wedding; any two, two girlfriends or two friends; matching outfits, not lavish white dresses; it gives little power, one more daily item")
+`src/pact.js` (rules `Pact`, UI below `PACT_UI`, CSS "Star Pact" `.pc-*`), screen `pact`, home drawer "Star Pact" (`drawer-pact`), Level road Lv. 200, Guide card (Daily).
+Partner: any AI adventurer with 3+ hearts, or one of her OWN other heroes (roster slot `hero<i>`, she plays for two; each hero's pact lives in its own save).
+Three rites like the reference's three ceremonies, each once per pact (the first forms the pact): Lantern Rite 99,999 Moon Pearls, Starlight Rite 999 prisms,
+Moonlit Grand Rite 1,314 prisms; they pay an SR union outfit (Lantern Promise `pactlantern` / Moonlit Accord `pactmoon`; a second copy = tier, up to 5,
++50% of the first copy's stats each), Love Lock EXP (300 / 999 / 1,314), Union Coins and gifts; the two paid rites play a lantern ceremony moment.
+Union Bonus = the reference's Marriage Bonus: Love Lock (Blossom Vow, `Vow.lockMax` now 100) in ten stages of 10 levels; a finished stage adds ATK / HP / ARP / DEF
+Bonus .05 ... .14%, only while the pact holds. Union chest every 3 days, anniversary gift every 30 days, Union Store (coins, weekly limits: roses, rings, boxes, crystals,
+Mirage Shards, outfit copies). Twin Mirage pays 5 Union Coins a run in a pact (10 with the pact partner, who also comes first in its team list).
+Ending a pact keeps outfits, titles and coins. Three Romance titles with painted marks (`pactkindred`, `pactstarbound`, `pactaccord`; title-marks atlas 4 x 7).
+Outfits: Reina's are wardrobe dresses (painted on base-v2, mounted and shooting paintings; `PACT_LOOKS` in app.js: never sold for gold, "Star Pact outfit" note,
+SR cards, not in Apparel); every painted class has both as looks (`pact: true` in its LOOKS list, fight sheets `<art>-fights-200`, riders `<art>-riders-200`).
+Art: image model; `scripts/build-pact-art.py` (pact-bg, pact-icons 3 x 1: coin, chest, gift; drawer-pact). Optional save `S.pact {p, at, done[], chest, coin,
+own{}, wk, b{}, ann, n}` (`Pact.valid`). Blossom Vow's own partner is still the other sex (not changed). Placeholders.

@@ -229,10 +229,15 @@ const SUP_NAME = {
 const SUP_WORD = { ember: 'Phoenix', frost: 'Snowfrost', jade: 'Jade', star: 'Starlit', mermaid: 'Pearl', icequeen: 'Icecrown', love: 'Heart', skydragon: 'Dragonsky' };
 for (const [list, sex, weapon] of [[SABER_LOOKS, 'm', 'Greatsword'], [ROGUE_LOOKS, 'm', 'Daggers'], [PALADIN_LOOKS, 'm', 'Warhammer'], [CASTER_LOOKS, 'f', 'Staff'], [SUMMON_LOOKS, 'f', 'Grimoire']])
   for (const k of SUP_SETS) list.push({ id: 'sup' + k, name: SUP_NAME[sex][k], rar: 'UR', gold: 0, sword: SUP_WORD[k] + ' ' + weapon, col: SUP_COL[k], sup: k });
+// Star Pact union outfits (2026-12-15, pact.js): one Lantern Promise and one Moonlit Accord look per class (the class's
+// own weapon), owned with the outfit won in a union rite or the Union Store, never sold for gold.
+const PACT_COL = { pactlantern: '#f2cf73', pactmoon: '#a9c8ff' };
+for (const list of [SABER_LOOKS, ROGUE_LOOKS, PALADIN_LOOKS, CASTER_LOOKS, SUMMON_LOOKS])
+  for (const [id, name] of [['pactlantern', 'Lantern Promise'], ['pactmoon', 'Moonlit Accord']]) list.push({ id, name, rar: 'SR', gold: 0, sword: list[0].sword, col: PACT_COL[id], pact: true });
 function supLookOwned(l) { const o = S?.supreme?.own || {}; return !!l?.sup && ['outfit', 'hair', 'weapon'].some(p => (o[l.sup + ':' + p] || 0) > 0); }
 function heroLooks() { return (heroPainted() || HERO_ART.saber).looks; }
 function saberLook() { const L = heroLooks(); return L.find(l => l.id === S?.hero?.look) || L[0]; }
-function saberOwns(id) { return id === heroLooks()[0].id || (S.hero?.owned || []).includes(id) || supLookOwned(heroLooks().find(l => l.id === id)); }
+function saberOwns(id) { return id === heroLooks()[0].id || (typeof Pact !== 'undefined' && Pact.owns(S, id)) || (S.hero?.owned || []).includes(id) || supLookOwned(heroLooks().find(l => l.id === id)); }
 let saberPick = null;
 let saberTab = 'looks', saberMountPick = null;
 function saberFashion() {
@@ -247,8 +252,8 @@ function saberFashion() {
   } else {
     const pick = heroLooks().find(l => l.id === saberPick) || cur, owned = saberOwns(pick.id), worn = pick.id === cur.id;
     fig = `<img class="sw-fig" src="${artPath(heroArt('look', pick.id))}" alt="">`;
-    const act = worn ? `<button class="sw-btn" disabled>${denPlain}Wearing</button>` : owned ? `<button class="sw-btn" onclick="saberWear('${pick.id}')">${denPlain}Wear</button>` : pick.sup ? `<button class="sw-btn" onclick="go('citySupreme')">${denPlain}✦ Supreme Set</button>` : `<button class="sw-btn" onclick="saberBuy('${pick.id}')">${denPlain}${uiIcon('gold')} ${fmt(pick.gold)} · Buy</button>`;
-    info = `<b>${esc(pick.name)}</b><small>${pick.sup ? 'UR · Supreme Set · ' + esc(pick.sword) : pick.rar + ' · Outfit, hairstyle and ' + esc(pick.sword)}</small>${act}`;
+    const act = worn ? `<button class="sw-btn" disabled>${denPlain}Wearing</button>` : owned ? `<button class="sw-btn" onclick="saberWear('${pick.id}')">${denPlain}Wear</button>` : pick.pact ? `<button class="sw-btn" onclick="pactOpen('pact','fashion')">${denPlain}✦ Star Pact</button>` : pick.sup ? `<button class="sw-btn" onclick="go('citySupreme')">${denPlain}✦ Supreme Set</button>` : `<button class="sw-btn" onclick="saberBuy('${pick.id}')">${denPlain}${uiIcon('gold')} ${fmt(pick.gold)} · Buy</button>`;
+    info = `<b>${esc(pick.name)}</b><small>${pick.pact ? 'SR · Star Pact union outfit · ' + esc(pick.sword) : pick.sup ? 'UR · Supreme Set · ' + esc(pick.sword) : pick.rar + ' · Outfit, hairstyle and ' + esc(pick.sword)}</small>${act}`;
     cards = heroLooks().map(l => `<button class="sw-card r-${l.rar.toLowerCase()} ${l.id === pick.id ? 'on' : ''}" onclick="saberPick='${l.id}';saberFashion()">${denPlain}<span class="sw-face"><img src="${artPath(heroArt('face', l.id))}" alt=""></span><b>${esc(l.name)}</b><em>${l.rar}</em>${saberOwns(l.id) ? (l.id === cur.id ? '<i class="sw-tick">✓</i>' : '') : '<i class="sw-lock">🔒</i>'}</button>`).join('');
   }
   const grid = document.querySelector('.sw-grid'), keep = grid && saberTab === grid.dataset?.tab ? grid.scrollTop || 0 : 0;
@@ -267,6 +272,7 @@ function saberRide(id) {
 function saberBuy(id) {
   const l = heroLooks().find(x => x.id === id); if (!l || saberOwns(id)) return;
   if (l.sup) { go('citySupreme'); return; }
+  if (l.pact) { pactOpen('pact', 'fashion'); return; }
   if ((S.gold || 0) < l.gold) return toast('Not enough gold');
   S.gold -= l.gold; S.hero.owned = [...new Set([...(S.hero.owned || []), id])]; S.hero.look = id; save(); saberFashion(); toast(l.name + ' is yours!');
 }

@@ -34,7 +34,7 @@ const Mirage = {
   mateCost(s, hearts = 0, now) { const v = this.read(s, now); return v.pb ? null : hearts >= this.mateEntry.hearts ? 0 : this.mateEntry.prisms; },
   mateBuy(s, hearts = 0, now = Date.now()) { const c = this.mateCost(s, hearts, now); if (c === null) return { ok: false, err: 'max' }; if ((s.scales || 0) < c) return { ok: false, err: 'prisms' }; s.scales -= c; this.state(s, now).pb = 1; return { ok: true, cost: c }; },
   // her partner: the folk list is passed in (AI adventurers with a sex); the Blossom Vow partner comes first
-  mates(s, folk) { const vp = s.vow?.partner; return folk.slice().sort((a, b) => (b.id === vp) - (a.id === vp)); },
+  mates(s, folk) { const vp = s.vow?.partner, pp = s.pact?.p; return folk.slice().sort((a, b) => (b.id === pp) - (a.id === pp) || (b.id === vp) - (a.id === vp)); },
   mate(s, folk) { const v = this.read(s), list = this.mates(s, folk); return list.find(f => f.id === v.mate) || list[0] || null; },
   pick(s, id, folk) { const f = this.mates(s, folk).find(x => x.id === id); if (!f) return false; this.state(s).mate = id; return true; },
   tune(s, mate, hearts = 0) { return Math.min(.8, this.tuneBase + this.tunePerHeart * Math.min(5, hearts) + (mate && s.vow?.partner === mate ? this.tuneVow : 0)); },
@@ -50,7 +50,8 @@ const Mirage = {
     if (!s.vow && typeof Vow !== 'undefined') s.vow = Vow.fresh(now);
     if (typeof Vow !== 'undefined' && s.vow) Vow.take(s.vow, { rose: give.rose, crystal: give.crystal });
     if (typeof WonderGear !== 'undefined') { WonderGear.bagAdd(s, 'mirShard', give.mirShard); if (WonderGear.socialGiftHearts) WonderGear.socialGiftHearts(s, mateId, this.hearts + (tuned ? this.heartsTune : 0), now); }
-    return { tuned, mine: choice, his, give, chance: p };
+    const coin = typeof Pact !== 'undefined' ? Pact.mirage(s, mateId) : 0;   // Star Pact: Union Coins while the pact holds
+    return { tuned, mine: choice, his, give, chance: p, coin };
   },
   // Heart Sync: one level 0-300 for Mirage Shards
   cost(lv) { return 10 + lv; },

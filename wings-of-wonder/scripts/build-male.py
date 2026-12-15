@@ -145,7 +145,8 @@ AT = {}
 for old in OUT.glob(f'{PREFIX}-fight-*.webp'): old.unlink()
 for old in OUT.glob(f'{PREFIX}-fights-*.webp'): old.unlink()
 # Supreme looks pair up in their own files from number 100 (full size, asset store); the others stay as they were.
-for group, first in (([d for d in sorted(SHEETS) if not d.startswith('sup')], 0), ([d for d in sorted(SHEETS) if d.startswith('sup')], 100)):
+# Star Pact looks (2026-12-15) pair up from number 200 the same way.
+for group, first in (([d for d in sorted(SHEETS) if not d.startswith(('sup', 'pact'))], 0), ([d for d in sorted(SHEETS) if d.startswith('sup')], 100), ([d for d in sorted(SHEETS) if d.startswith('pact')], 200)):
     for n in range(0, len(group), 2):
         pair = group[n:n + 2]; W = SHEETS[pair[0]].width; num = first + n // 2
         atlas = Image.new('RGBA', (W * len(pair), SHEETS[pair[0]].height))

@@ -79,8 +79,9 @@ def write_at(key, at):
     H.write_text(t)
 riders = sorted((f.stem[len(PREFIX) + 6:], f) for f in CACHE.glob(PREFIX + '-ride-*.png'))
 # Supreme looks' riders (`sup<set>`) go into their own atlases from number 100 (chat asset store).
-at = atlas([r for r in riders if not r[0].startswith('sup')], PREFIX + '-riders')
+at = atlas([r for r in riders if not r[0].startswith(('sup', 'pact'))], PREFIX + '-riders')
 at.update(atlas([r for r in riders if r[0].startswith('sup')], PREFIX + '-riders', 100, False))
+at.update(atlas([r for r in riders if r[0].startswith('pact')], PREFIX + '-riders', 200, False))   # Star Pact looks (2026-12-15)
 write_at(PREFIX, at)
 if not HERO:
     # Star Rites mounts go last so the places of the older mounts stay the same.

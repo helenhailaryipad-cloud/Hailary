@@ -1,0 +1,257 @@
+'use strict';
+// Star Pact (2026-12-15): a union of two adventurers of ANY sex (user: "not a wedding: two girlfriends or two friends may
+// team up too; their own name; matching outfits, not lavish white dresses"). User photos of the reference's couple system:
+// three ceremonies (one for the free blue currency, two for the paid one, each with an SR outfit, a Love Lock and a scroll,
+// "Number 1"), a Marriage Bonus from Love Lock levels (stages of 10 levels, ATK / HP / ARP / DEF Bonus .05 ... .10% each,
+// "Activated" only while married), a chest, a store, titles. It gives little power: one more item of the daily list.
+// Own names, art and numbers. Her partner is an AI adventurer (3+ hearts) or one of her OWN other heroes (she plays for two).
+// The pact belongs to this hero's save; the outfits and titles stay when it ends, the Union Bonus does not. Placeholders.
+const Pact = {
+  openLv: 200, needHearts: 3, chestDays: 3, annDays: 30, outfitMax: 5,
+  // Rites: the first one done forms the pact; each once per pact. Cost in Moon Pearls (free currency) or prisms.
+  rites: [
+    { id: 'lantern', name: 'Lantern Rite', cost: { pearls: 99999 }, outfit: 'pactlantern', lock: 300, coin: 100, give: {}, cere: false,
+      text: 'Release one paper lantern together. The Lantern Promise outfit and a Love Lock.' },
+    { id: 'starlight', name: 'Starlight Rite', cost: { prisms: 999 }, outfit: 'pactlantern', lock: 999, coin: 300, give: { rose: 10, crystal: 20 }, cere: true,
+      text: 'A lantern ceremony under the first stars. The Lantern Promise outfit, a bigger Love Lock and gifts.' },
+    { id: 'moon', name: 'Moonlit Grand Rite', cost: { prisms: 1314 }, outfit: 'pactmoon', lock: 1314, coin: 500, give: { rose: 20, ring: 2, crystal: 40 }, cere: true,
+      text: 'The grand rite by moonlight: the Moonlit Accord outfit, the biggest Love Lock and gifts.' }],
+  outfits: {
+    pactlantern: { name: 'Lantern Promise', stats: { attack: 40, health: 600, defense: 20 } },
+    pactmoon: { name: 'Moonlit Accord', stats: { attack: 60, health: 900, defense: 30 } } },
+  outfitStep: .5,   // every further copy (tier) adds half of the first copy's stats
+  // Union Bonus: Love Lock stages of 10 levels; a finished stage adds its % (only while the pact holds)
+  stages: ['Kindness', 'Trust', 'Laughter', 'Promise', 'Comfort', 'Courage', 'Starlight', 'Harmony', 'Destiny', 'Forever'],
+  stagePct(k) { return Math.round((.04 + .01 * k) * 100) / 100; },   // stage 1 .05% ... stage 10 .14%
+  chest: { rose: 3, crystal: 10, coin: 60, mirShard: 5 },
+  ann: { coin: 300, box: 1, crystal: 30 },
+  // Union Store (Union Coins), weekly limits from Monday 00:00 UTC
+  wares: [
+    { id: 'rose', item: 'rose', n: 3, coin: 60, limit: 10 }, { id: 'ring', item: 'ring', n: 1, coin: 150, limit: 3 },
+    { id: 'box', item: 'box', n: 1, coin: 400, limit: 1 }, { id: 'crystal', item: 'crystal', n: 10, coin: 80, limit: 5 },
+    { id: 'shard', item: 'mirShard', n: 10, coin: 100, limit: 5 },
+    { id: 'olantern', item: 'pactlantern', n: 1, coin: 1500, limit: 1, outfit: true }, { id: 'omoon', item: 'pactmoon', n: 1, coin: 2500, limit: 1, outfit: true }],
+  mirageCoin: 5, mirageCoinMate: 10,   // Union Coins per Twin Mirage run while the pact holds (more with the pact partner)
+  dayMs: 864e5,
+  day(now = Date.now()) { return Math.floor(now / this.dayMs); },
+  week(now = Date.now()) { return Math.floor((this.day(now) - 4) / 7); },   // Monday 00:00 UTC
+  // read() never writes the save (the Level road grandfathers systems by their save field); state() does
+  read(s, now = Date.now()) {
+    const v = s.pact && typeof s.pact === 'object' ? s.pact : null, w = this.week(now);
+    if (!v) return { p: null, at: 0, done: [], chest: 0, coin: 0, own: {}, wk: w, b: {}, ann: 0, n: 0 };
+    return v.wk === w ? v : { ...v, wk: w, b: {} };
+  },
+  state(s, now = Date.now()) { const v = this.read(s, now); s.pact = v; return v; },
+  on(s) { return !!(s.pact && s.pact.p); },
+  isHero(id) { return /^hero[0-2]$/.test(id || ''); },
+  copies(s, id) { return (s.pact?.own?.[id]) || 0; },
+  owns(s, id) { return this.copies(s, id) > 0; },
+  days(s, now = Date.now()) { const v = s.pact; return v?.p && v.at ? Math.floor((now - v.at) / this.dayMs) + 1 : 0; },
+  // partner eligible: an AI friend with `needHearts` hearts, or one of her own other heroes
+  canPartner(id, hearts) { return this.isHero(id) || hearts >= this.needHearts; },
+  riteWhy(s, i, partner, hearts, now = Date.now()) {
+    const r = this.rites[i], v = this.read(s, now);
+    if (!r) return 'No such rite';
+    if (!partner) return 'Choose a partner';
+    if (v.p && v.p !== partner) return 'You are in a pact with someone else';
+    if (!v.p && !this.canPartner(partner, hearts)) return `Reach ${this.needHearts} hearts with your partner first`;
+    if (v.done.includes(i)) return 'Done in this pact';
+    if (r.cost.pearls && (s.pearls || 0) < r.cost.pearls) return 'Not enough Moon Pearls';
+    if (r.cost.prisms && (s.scales || 0) < r.cost.prisms) return 'Not enough prisms';
+    return '';
+  },
+  // performs a rite: forms the pact on the first one; pays the outfit copy, Love Lock EXP, Union Coins and gifts
+  rite(s, i, partner, hearts = 0, now = Date.now()) {
+    const why = this.riteWhy(s, i, partner, hearts, now); if (why) return { ok: false, why };
+    const r = this.rites[i], v = this.state(s, now), first = !v.p;
+    if (r.cost.pearls) s.pearls -= r.cost.pearls; if (r.cost.prisms) s.scales -= r.cost.prisms;
+    if (first) { v.p = partner; v.at = now; v.chest = now; v.ann = 0; v.n = (v.n || 0) + 1; }
+    v.done = [...v.done, i];
+    const had = this.copies(s, r.outfit); v.own = { ...v.own, [r.outfit]: Math.min(this.outfitMax, had + 1) };
+    v.coin = (v.coin || 0) + r.coin;
+    if (typeof Vow !== 'undefined') { if (!s.vow) s.vow = Vow.fresh(now); s.vow.lock = (s.vow.lock || 0) + r.lock; Vow.take(s.vow, r.give); }
+    return { ok: true, first, rite: r, outfit: r.outfit, newOutfit: !had, coin: r.coin, lock: r.lock, give: r.give };
+  },
+  end(s, now = Date.now()) { const v = this.state(s, now); if (!v.p) return false; v.p = null; v.at = 0; v.done = []; v.chest = 0; v.ann = 0; return true; },
+  chestAt(s) { const v = s.pact; return v?.p ? (v.chest || v.at) + this.chestDays * this.dayMs : 0; },
+  chestReady(s, now = Date.now()) { return this.on(s) && now >= this.chestAt(s); },
+  claimChest(s, now = Date.now()) {
+    if (!this.chestReady(s, now)) return null; const v = this.state(s, now); v.chest = now; v.coin = (v.coin || 0) + this.chest.coin;
+    if (typeof Vow !== 'undefined') { if (!s.vow) s.vow = Vow.fresh(now); Vow.take(s.vow, { rose: this.chest.rose, crystal: this.chest.crystal }); }
+    if (typeof WonderGear !== 'undefined') WonderGear.bagAdd(s, 'mirShard', this.chest.mirShard);
+    return { ...this.chest };
+  },
+  annDue(s, now = Date.now()) { const v = s.pact; return v?.p ? Math.floor((this.days(s, now) - 1) / this.annDays) - (v.ann || 0) : 0; },
+  claimAnn(s, now = Date.now()) {
+    if (this.annDue(s, now) <= 0) return null; const v = this.state(s, now); v.ann = (v.ann || 0) + 1; v.coin = (v.coin || 0) + this.ann.coin;
+    if (typeof Vow !== 'undefined') { if (!s.vow) s.vow = Vow.fresh(now); Vow.take(s.vow, { box: this.ann.box, crystal: this.ann.crystal }); }
+    return { ...this.ann };
+  },
+  left(s, w, now = Date.now()) { const v = this.read(s, now); return w.limit - ((v.b || {})[w.id] || 0); },
+  wareWhy(s, w, now = Date.now()) {
+    const v = this.read(s, now);
+    if (this.left(s, w, now) <= 0) return 'Sold out this week';
+    if (w.outfit && !this.owns(s, w.item)) return 'Get the outfit in a rite first';
+    if (w.outfit && this.copies(s, w.item) >= this.outfitMax) return 'Top tier';
+    if ((v.coin || 0) < w.coin) return 'Not enough Union Coins';
+    return '';
+  },
+  buy(s, id, now = Date.now()) {
+    const w = this.wares.find(x => x.id === id); if (!w) return { ok: false, why: 'No such ware' };
+    const why = this.wareWhy(s, w, now); if (why) return { ok: false, why };
+    const v = this.state(s, now); v.coin -= w.coin; v.b = { ...v.b, [w.id]: (v.b[w.id] || 0) + 1 };
+    if (w.outfit) v.own = { ...v.own, [w.item]: this.copies(s, w.item) + 1 };
+    else if (w.item === 'mirShard') WonderGear.bagAdd(s, 'mirShard', w.n);
+    else { if (!s.vow) s.vow = Vow.fresh(now); Vow.take(s.vow, { [w.item]: w.n }); }
+    return { ok: true, ware: w };
+  },
+  // Twin Mirage pays Union Coins while the pact holds
+  mirage(s, mateId) { if (!this.on(s)) return 0; const n = mateId === s.pact.p ? this.mirageCoinMate : this.mirageCoin; s.pact.coin = (s.pact.coin || 0) + n; return n; },
+  lockLv(s) { return typeof Vow !== 'undefined' && Number.isInteger(s.vow?.lock) ? Vow.lockLevel(s.vow.lock).lv : 0; },
+  stagesDone(s) { return Math.min(this.stages.length, Math.floor(this.lockLv(s) / 10)); },
+  outfitStats(id, copies) { const o = this.outfits[id]; if (!o || !copies) return {}; const m = 1 + this.outfitStep * (copies - 1); return Object.fromEntries(Object.entries(o.stats).map(([k, n]) => [k, Math.round(n * m)])); },
+  stageStats(k) { const p = this.stagePct(k); return { attackPercent: p, healthPercent: p, penetrationPercent: p, defensePercent: p }; },
+  unionStats(s) { const b = {}; for (let k = 1; k <= this.stagesDone(s); k++) for (const [x, n] of Object.entries(this.stageStats(k))) b[x] = Math.round(((b[x] || 0) + n) * 100) / 100; return b; },
+  // outfit stats always (owned for good); the Union Bonus only while the pact holds
+  bonus(s) {
+    const b = {}, add = o => { for (const [k, n] of Object.entries(o)) b[k] = Math.round(((b[k] || 0) + n) * 100) / 100; };
+    for (const id of Object.keys(this.outfits)) add(this.outfitStats(id, this.copies(s, id)));
+    if (this.on(s)) add(this.unionStats(s));
+    return b;
+  },
+  due(s, now = Date.now()) { return this.chestReady(s, now) || this.annDue(s, now) > 0; },
+  valid(v) {
+    if (v === undefined) return true;
+    const i = (x, a, b) => Number.isInteger(x) && x >= a && x <= b, obj = o => !!o && typeof o === 'object' && !Array.isArray(o);
+    return obj(v) && (v.p === null || (typeof v.p === 'string' && /^(hero[0-2]|[a-z]{1,16})$/.test(v.p))) && Number.isSafeInteger(v.at) && v.at >= 0
+      && Array.isArray(v.done) && new Set(v.done).size === v.done.length && v.done.every(x => i(x, 0, this.rites.length - 1)) && (v.p || !v.done.length)
+      && Number.isSafeInteger(v.chest) && v.chest >= 0 && i(v.coin, 0, 1e8) && obj(v.own) && Object.entries(v.own).every(([k, n]) => !!this.outfits[k] && i(n, 0, this.outfitMax))
+      && i(v.wk, -1e6, 1e7) && obj(v.b) && Object.entries(v.b).every(([k, n]) => { const w = this.wares.find(x => x.id === k); return !!w && i(n, 0, w.limit); })
+      && i(v.ann, 0, 1e4) && i(v.n || 0, 0, 1e4);
+  }
+};
+if (typeof globalThis !== 'undefined') globalThis.Pact = Pact;
+
+// ---------------------------------------------------------------- PACT_UI
+let pcTab = 'pact', pcPick = null, pcRite = 0, pcFrom = '';
+function pcFolk() { return typeof WonderGear !== 'undefined' ? WonderGear.socialFolk : []; }
+function pcHearts(id) { if (Pact.isHero(id)) return 5; try { return WonderGear.heartsOf(S, id); } catch { return 0; } }
+// partners: her own other heroes first, then the AI adventurers (her Blossom Vow partner first)
+function pcHeroes() { try { const r = heroRoster(); return r.slots.map((x, i) => x && i !== r.active ? { id: 'hero' + i, name: x.name, hero: x, slot: i } : null).filter(Boolean); } catch { return []; } }
+function pcMates() { const vp = S.vow?.partner; return [...pcHeroes(), ...pcFolk().slice().sort((a, b) => (b.id === vp) - (a.id === vp))]; }
+function pcMate(id) { return id ? pcMates().find(m => m.id === id) || null : null; }
+function pcName(m) { if (!m) return ''; return Pact.isHero(m.id) ? (m.hero.name === 'REINA' ? 'Reina' : m.hero.name) : m.name; }
+function pcFace(m) { if (!m) return ''; if (Pact.isHero(m.id)) { const h = m.hero, c = Heroes.cls(h.cls); return h.face ? `<img class="portrait" src="${h.face}" alt="">` : c.face ? `<img class="portrait" src="${artPath(c.face)}" alt="">` : portrait('reina'); } return folkFace(m.id); }
+function pcFig(m) {
+  if (!m) return '';
+  if (Pact.isHero(m.id)) { const h = m.hero, c = Heroes.cls(h.cls), P = HERO_ART[h.cls]; return c.id !== 'archer' && P ? artPath(P.art + '-look-' + (h.look || P.looks[0].id)) : h.pic || artPath('title-archer'); }
+  return mirMateFig(m.id);
+}
+function pcHeroFig() { try { return reinaWorldLookPath(); } catch { return artPath('title-archer'); } }
+function pactOpen(tab, from) { pcTab = tab || 'pact'; pcFrom = from || (screen === 'pact' ? pcFrom : screen) || 'home'; go('pact'); }
+function pcBack() { const f = pcFrom || 'home'; pcFrom = ''; if (f === 'cityGameplay') { go('cityGameplay'); playSection = 2; cityGameplay(); } else go(f); }
+function pcIco(k) { if (typeof vowArtVars === 'function') vowArtVars(); return vwIco(k, 'pc-ico'); }
+function pcTile(k, n) {
+  if (Pact.outfits[k]) return `<span class="pc-tile sr" aria-label="${Pact.outfits[k].name}"><img src="${artPath(heroPainted() ? (heroPainted().art + '-face-' + k) : 'fit-icon-' + k)}" alt=""><em>SR</em></span>`;
+  if (k === 'coin') return `<span class="pc-tile">${pcCoinIco()}<b>${fmt(n)}</b></span>`;
+  if (k === 'lock') return `<span class="pc-tile">${pcIco('lock')}<b>+${fmt(n)}</b></span>`;
+  if (k === 'cere') return `<span class="pc-tile" title="Lantern ceremony">${pcArt(2)}</span>`;
+  if (k === 'mirShard') return `<span class="pc-tile"><img src="${artPath('forge-mirShard')}" alt=""><b>${n}</b></span>`;
+  return `<span class="pc-tile">${pcIco(k)}<b>${n}</b></span>`;
+}
+function pcArt(n) { return `<i class="pc-art" style="background-image:url('${artPath('pact-icons')}');background-position:${n * 50}% 0"></i>`; }
+function pcCoinIco() { return pcArt(0); }
+function showPact() {
+  const v = Pact.read(S), on = Pact.on(S), dot = Pact.due(S);
+  const top = `<div class="pc-top"><button class="pc-back" data-back aria-label="Back" onclick="pcBack()">‹</button><b class="pc-ribbon">Star Pact</b><span class="pc-wal">${uiIcon('pearl')}${fmt(S.pearls || 0)}</span><span class="pc-wal">${uiIcon('prism')}${fmt(S.scales || 0)}</span><span class="pc-wal">${pcCoinIco()}${fmt(v.coin || 0)}</span><button class="pc-help" onclick="pcRules()" aria-label="Rules">${denPlain}?</button></div>`;
+  const nav = `<div class="pc-nav">${[['pact', 'Pact', dot], ['bonus', 'Union Bonus', false], ['store', 'Union Store', Pact.annDue(S) > 0]].map(([k, n, d]) => `<button class="${pcTab === k ? 'on' : ''}" onclick="pcTab='${k}';showPact()">${denPlain}${n}${d ? '<i class="pc-dot"></i>' : ''}</button>`).join('')}</div>`;
+  const body = pcTab === 'bonus' ? pcBonusView() : pcTab === 'store' ? pcStoreView() : pcPactView();
+  $('#main').innerHTML = `<section class="pc-room pc-${pcTab}" style="--pc-bg:url('${artPath('pact-bg')}')">${top}${body}${nav}</section>`;
+}
+function pcPactView() {
+  const v = Pact.read(S), on = Pact.on(S), mid = on ? v.p : pcPick || null, m = pcMate(mid), h = m ? pcHearts(m.id) : 0;
+  const pair = `<div class="pc-pair"><div class="pc-fig me"><img src="${pcHeroFig()}" alt=""><span>${esc(S.name === 'REINA' ? 'Reina' : S.name)}</span></div>
+    <div class="pc-heart">${on ? `<b>${Pact.days(S)}</b><small>day${Pact.days(S) > 1 ? 's' : ''} together</small>` : '<b>♥</b>'}</div>
+    <div class="pc-fig him">${m ? `<img src="${pcFig(m)}" alt=""><span>${esc(pcName(m))}${Pact.isHero(m.id) ? '' : ' <small>AI</small>'}</span>` : `<div class="pc-empty">?</div>`}</div></div>`;
+  const pick = on ? `<div class="pc-sel on"><span>${pcFace(m)}<b>${esc(pcName(m))}</b><small>${Pact.isHero(m.id) ? 'Your hero' : '♥'.repeat(Math.floor(h)) + '♡'.repeat(5 - Math.floor(h))}</small></span><button class="pc-chest ${Pact.chestReady(S) ? 'ready' : ''}" onclick="pcChest()">${denPlain}${pcArt(1)}<small>${Pact.chestReady(S) ? 'Open!' : pcLeft(Pact.chestAt(S) - Date.now())}</small></button></div>`
+    : `<button class="pc-sel" onclick="pcPartner()">${denPlain}${m ? `<span>${pcFace(m)}<b>${esc(pcName(m))}</b><small>${Pact.isHero(m.id) ? 'Your hero' : '♥'.repeat(Math.floor(h)) + '♡'.repeat(5 - Math.floor(h)) + (h >= Pact.needHearts ? '' : ' · needs ' + Pact.needHearts)}</small></span>` : '<span><b>Choose a partner</b></span>'}<i>▾</i></button>`;
+  const cards = Pact.rites.map((r, i) => {
+    const done = v.done.includes(i) && on, cost = r.cost.pearls ? `${uiIcon('pearl')}${fmt(r.cost.pearls)}` : `${uiIcon('prism')}${fmt(r.cost.prisms)}`;
+    return `<div class="pc-rite ${pcRite === i ? 'on' : ''} ${done ? 'done' : ''}" role="button" tabindex="0" onclick="pcRite=${i};showPact()"><b class="pc-rn r${i}">${r.name}</b>
+      <span class="pc-rt">${pcTile(r.outfit)}${pcTile('lock', r.lock)}${r.cere ? pcTile('cere') : pcTile('coin', r.coin)}</span>
+      <span class="pc-rc">${cost}</span><small>${done ? 'Done ✓' : 'Once per pact'}</small></div>`;
+  }).join('');
+  const why = Pact.riteWhy(S, pcRite, mid, h), r = Pact.rites[pcRite];
+  return `<div class="pc-stage">${pair}</div>${pick}<div class="pc-rites">${cards}</div>
+    <p class="pc-note">${esc(r.text)}</p>
+    <div class="pc-acts">${on ? `<button class="pc-lilac" onclick="pcEndAsk()">${denPlain}End the pact</button>` : `<button class="pc-lilac" onclick="pcSteps()">${denPlain}How it works</button>`}
+      <button class="pc-gold" ${why ? 'disabled' : ''} onclick="pcDo()">${denPlain}${on ? 'Perform the rite' : 'Make the pact'}</button></div>
+    ${why ? `<p class="pc-why">${esc(why)}</p>` : ''}`;
+}
+function pcLeft(ms) { ms = Math.max(0, ms); const h = Math.floor(ms / 36e5), d = Math.floor(h / 24); return d ? d + 'd ' + (h % 24) + 'h' : h + 'h ' + Math.floor(ms % 36e5 / 6e4) + 'm'; }
+function pcBonusView() {
+  const lv = Pact.lockLv(S), done = Pact.stagesDone(S), on = Pact.on(S), max = typeof Vow !== 'undefined' ? Vow.lockMax : 100;
+  const rows = Pact.stages.map((n, i) => { const k = i + 1, p = Pact.stagePct(k), got = done >= k;
+    return `<div class="pc-stg ${got ? 'got' : ''}"><b>Love Lock of ${n}<small>Lv. ${k * 10}</small></b><span>ATK Bonus ${p}%</span><span>HP Bonus ${p}%</span><span>ARP Bonus ${p}%</span><span>DEF Bonus ${p}%</span>${got ? '<i>✓</i>' : ''}</div>`; }).join('');
+  const own = Object.keys(Pact.outfits).filter(id => Pact.owns(S, id));
+  return `<div class="pc-panel pc-bonus"><p class="pc-head">Love Lock <b>${lv}/${max}</b> · Union Bonus <b class="${on ? 'ok' : 'off'}">${on ? 'Active' : 'Not active'}</b></p>
+    <p class="pc-note">Every 10 Love Lock levels finish a stage. Finished stages add their bonus while you are in a pact. Love Lock grows with Blossom Vow gifts and the rites.</p>
+    <div class="pc-stgs">${rows}</div>
+    ${own.length ? `<p class="pc-head">Union outfits</p><div class="pc-outs">${own.map(id => { const st = Pact.outfitStats(id, Pact.copies(S, id)); return `<button onclick="pcOutfitCard('${id}')">${denPlain}${pcTile(id)}<span><b>${Pact.outfits[id].name} <small>T${Pact.copies(S, id)}</small></b><small>ATK +${st.attack} · HP +${fmt(st.health)} · DEF +${st.defense}</small></span></button>`; }).join('')}</div>` : ''}
+    <div class="pc-acts"><button class="pc-gold" onclick="go('vow')">${denPlain}Raise the Love Lock</button></div></div>`;
+}
+function pcStoreView() {
+  const v = Pact.read(S), ann = Pact.annDue(S);
+  const ware = w => { const why = Pact.wareWhy(S, w), name = Pact.outfits[w.item] ? Pact.outfits[w.item].name + ' copy' : w.item === 'mirShard' ? 'Mirage Shard' : Vow.names[w.item];
+    return `<button class="pc-ware" ${why ? 'data-off' : ''} onclick="pcBuy('${w.id}')">${denPlain}${pcTile(w.item, w.n)}<b>${esc(name)}</b><small>${Pact.left(S, w)}/${w.limit} this week</small><span class="pc-price">${pcCoinIco()}${fmt(w.coin)}</span>${why && why !== 'Not enough Union Coins' ? `<em>${esc(why)}</em>` : ''}</button>`; };
+  return `<div class="pc-panel pc-store"><p class="pc-head">Union Coins <b>${fmt(v.coin || 0)}</b></p>
+    ${Pact.on(S) ? `<div class="pc-ann ${ann > 0 ? 'ready' : ''}">${pcArt(2)}<span><b>Anniversary gift</b><small>${ann > 0 ? 'Ready!' : 'Every ' + Pact.annDays + ' days together · next in ' + (Pact.annDays - (Pact.days(S) - 1) % Pact.annDays) + ' days'}</small></span><button class="pc-gold" ${ann > 0 ? '' : 'disabled'} onclick="pcAnn()">${denPlain}Claim</button></div>` : ''}
+    <div class="pc-wares">${Pact.wares.map(ware).join('')}</div>
+    <p class="pc-note">Union Coins come from the rites, the union chest, anniversaries and every Twin Mirage run while you are in a pact.</p></div>`;
+}
+function pcRules() { rulesPop(`<h3>Star Pact</h3><p>A union of two adventurers, any two: friends, two girls, two boys, a girl and a boy. Choose an AI friend you share ${Pact.needHearts} hearts with, or one of your own other heroes.</p><p>The first rite makes the pact. Each rite can be done once per pact and gives a union outfit, Love Lock EXP and Union Coins. The rites with a ceremony also bring gifts.</p><p>Every ${Pact.chestDays} days a union chest, every ${Pact.annDays} days an anniversary gift. Love Lock stages give the Union Bonus while you are in a pact.</p><p>Ending the pact keeps your outfits, titles and coins; only the Union Bonus stops.</p>`); }
+function pcSteps() {
+  const st = [['Meet', 'Make friends and share hearts, or pick one of your own heroes.'], ['Choose a rite', 'Lantern Rite for Moon Pearls, Starlight or Moonlit Grand Rite for prisms.'], ['The ceremony', 'Lanterns rise and the pact is sealed.'], ['Together', 'Union outfits, Love Lock stages, the union chest and the store.']];
+  rulesPop(`<h3>How the Star Pact works</h3>${st.map(([a, b], i) => `<p><b>${i + 1}. ${a}</b><br>${b}</p>`).join('')}`);
+}
+function pcPartner() {
+  const list = pcMates();
+  popup(`<div class="pc-pop"><h3>Choose a partner</h3><p class="pc-note">Any adventurer you share ${Pact.needHearts} hearts with, or one of your own heroes.</p><div class="pc-list">${list.map(m => { const h = pcHearts(m.id), ok = Pact.canPartner(m.id, h);
+    return `<button class="${pcPick === m.id ? 'on' : ''} ${ok ? '' : 'dim'}" onclick="pcPick='${m.id}';$('#modal').close();showPact()">${denPlain}${pcFace(m)}<span><b>${esc(pcName(m))} ${Pact.isHero(m.id) ? '<small>your hero</small>' : '<small>AI</small>'}${S.vow?.partner === m.id ? ' · Blossom Vow' : ''}</b><small>${Pact.isHero(m.id) ? Heroes.cls(m.hero.cls).name + ' · Lv. ' + m.hero.lv : '♥'.repeat(Math.floor(h)) + '♡'.repeat(5 - Math.floor(h))}</small></span></button>`; }).join('')}</div></div>`);
+  $('#modal')?.classList?.add('bw-pop', 'pc-mpop');
+}
+function pcDo() {
+  const v = Pact.read(S), mid = Pact.on(S) ? v.p : pcPick, m = pcMate(mid), r = Pact.rite(S, pcRite, mid, m ? pcHearts(m.id) : 0);
+  if (!r.ok) return toast(r.why);
+  if (typeof Titles !== 'undefined' && typeof titlesCheck === 'function') titlesCheck();
+  save(); pcCeremony(r, m);
+}
+function pcCeremony(r, m) {
+  const show = () => { const tiles = [pcTile(r.outfit), pcTile('lock', r.lock), pcTile('coin', r.coin), ...Object.entries(r.give).map(([k, n]) => pcTile(k, n))].join('');
+    resultShow({ win: true, title: r.first ? 'Star Pact sealed!' : r.rite.name + ' done!', kicker: esc(S.name === 'REINA' ? 'Reina' : S.name) + ' ♥ ' + esc(pcName(m)), stars: 3, body: `<div class="pc-gain">${tiles}</div>${r.newOutfit ? `<p class="pc-note">New outfit: ${Pact.outfits[r.outfit].name}. Wear it in Fashion.</p>` : `<p class="pc-note">${Pact.outfits[r.outfit].name} rises to T${Pact.copies(S, r.outfit)}.</p>`}`, buttons: [['Confirm', 'gold', 'showPact()']] }); showPact(); };
+  if (!r.rite.cere && !r.first) return show();
+  const el = document.createElement('div'); el.className = 'pc-cere';
+  el.innerHTML = `<div class="pc-cbg" style="background-image:url('${artPath('pact-bg')}')"></div>${Array.from({ length: 14 }, (_, i) => `<i class="pc-lan" style="left:${6 + i * 6.5}%;animation-delay:${(i % 5) * .35}s"></i>`).join('')}
+    <div class="pc-cpair"><img src="${pcHeroFig()}" alt=""><img src="${pcFig(m)}" alt=""></div><b class="pc-cword">${r.rite.cere ? r.rite.name : 'Lantern Rite'}</b><small class="pc-ctap">Tap to continue</small>`;
+  document.body.appendChild(el); let done = false; const fin = () => { if (done) return; done = true; el.remove(); show(); };
+  el.onclick = fin; setTimeout(fin, 4200);
+}
+function pcEndAsk() {
+  popup(`<div class="pc-pop"><h3>End the pact?</h3><p class="pc-note">You keep your outfits, titles and Union Coins. The Union Bonus stops until you make a new pact; the rites can be done again with a new partner.</p><div class="pc-acts"><button class="pc-lilac" onclick="$('#modal').close()">${denPlain}Keep it</button><button class="pc-gold" onclick="pcEnd()">${denPlain}End the pact</button></div></div>`);
+  $('#modal')?.classList?.add('bw-pop', 'pc-mpop');
+}
+function pcEnd() { $('#modal').close(); if (Pact.end(S)) { pcPick = null; save(); showPact(); } }
+function pcChest() {
+  const g = Pact.claimChest(S); if (!g) return toast('The union chest opens in ' + pcLeft(Pact.chestAt(S) - Date.now()));
+  save(); resultShow({ win: true, title: 'Union chest', stars: 0, body: `<div class="pc-gain">${pcTile('coin', g.coin)}${pcTile('rose', g.rose)}${pcTile('crystal', g.crystal)}${pcTile('mirShard', g.mirShard)}</div>`, buttons: [['Confirm', 'gold', '']] }); showPact();
+}
+function pcAnn() { const g = Pact.claimAnn(S); if (!g) return; save(); resultShow({ win: true, title: 'Happy anniversary!', stars: 0, body: `<div class="pc-gain">${pcTile('coin', g.coin)}${pcTile('box', g.box)}${pcTile('crystal', g.crystal)}</div>`, buttons: [['Confirm', 'gold', '']] }); showPact(); }
+function pcBuy(id) { const r = Pact.buy(S, id); if (!r.ok) return toast(r.why); save(); showPact(); }
+function pcOutfitCard(id) {
+  const o = Pact.outfits[id], c = Pact.copies(S, id), st = Pact.outfitStats(id, Math.max(1, c)), nx = Pact.outfitStats(id, Math.min(Pact.outfitMax, Math.max(1, c) + 1));
+  const pic = heroPainted() ? artPath(heroPainted().art + '-look-' + id) : artPath('fit-icon-' + id);
+  popup(`<div class="pc-pop pc-ocard"><img src="${pic}" alt=""><h3>${o.name} <small>SR</small></h3><p class="pc-note">Union outfit · ${c ? 'Owned · T' + c : 'From a Star Pact rite'}</p>
+    <div class="pc-ost">${Object.keys(st).map(k => `<span>${{ attack: 'ATK', health: 'HP', defense: 'DEF' }[k]} <b>+${fmt(st[k])}</b>${c && c < Pact.outfitMax ? ` <em>▲ ${fmt(nx[k] - st[k])}</em>` : ''}</span>`).join('')}</div>
+    <p class="pc-note">A second copy from another rite or the Union Store raises its tier.</p>${c ? `<div class="pc-acts"><button class="pc-gold" onclick="$('#modal').close();go('fashion')">${denPlain}Wear in Fashion</button></div>` : ''}</div>`);
+  $('#modal')?.classList?.add('bw-pop', 'pc-mpop');
+}
