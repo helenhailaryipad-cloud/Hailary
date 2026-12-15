@@ -1142,7 +1142,7 @@ const shopWeek=now=>Math.floor((Math.floor(now/864e5)+3)/7);
 function weekBuys(s,now=Date.now()){const w=shopWeek(now);if(!s.shopWeek||s.shopWeek.week!==w)s.shopWeek={week:w,b:{}};return s.shopWeek}
 function wareLeft(s,shop,ware,now=Date.now()){return ware.limit?Math.max(0,ware.limit-(weekBuys(s,now).b[shop+':'+ware.id]||0)):Infinity}
 function wareTake(s,shop,ware,now=Date.now()){const b=weekBuys(s,now).b,k=shop+':'+ware.id;b[k]=(b[k]||0)+1}
-function validShopWeek(v){return v===undefined||!!v&&typeof v==='object'&&Number.isSafeInteger(v.week)&&!!v.b&&typeof v.b==='object'&&Object.entries(v.b).every(([k,n])=>/^(contest|cloud):[a-z0-9]+$/.test(k)&&Number.isInteger(n)&&n>=0&&n<=99)}
+function validShopWeek(v){return v===undefined||!!v&&typeof v==='object'&&Number.isSafeInteger(v.week)&&!!v.b&&typeof v.b==='object'&&Object.entries(v.b).every(([k,n])=>/^(contest|cloud):[A-Za-z0-9]+$/.test(k)&&Number.isInteger(n)&&n>=0&&n<=99)}
 function contestState(s,now=Date.now()){const v=s.contest||{},day=utcDay(now);return {medals:v.medals||0,day,runs:v.day===day?v.runs:0,best:v.best||0,wins:v.wins||0}}
 function warNew(faction=0,rng=Math.random){
  const g={time:0,nextTally:warRules.tally,over:false,faction,scores:[0,0,0],log:[],claimed:[],lastTally:null,

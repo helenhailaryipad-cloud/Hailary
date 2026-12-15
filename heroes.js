@@ -69,8 +69,8 @@ async function heroSwitch(i) {
   try { localStorage.setItem(Heroes.slotKey(cur), json); } catch { toast('Device storage is full.'); return false; }
   r.slots[cur] = { ...r.slots[cur], ...Heroes.summary(S), pic: heroSnapshot() || r.slots[cur].pic || '', face: heroFaceShot() || r.slots[cur].face || '' };
   let next = null; try { next = JSON.parse(localStorage.getItem(Heroes.slotKey(i)) || 'null'); } catch { }
-  if (heroDb) { try { const snap = await heroDb.db.doc('data/users/' + heroDb.id + '/' + Heroes.docName(i)).get(); if (snap.exists) { const d = JSON.parse(snap.data().json); if (valid(d) && (!next || (d.updated || 0) > (next.updated || 0))) next = d; } } catch { } }
-  if (!next || !valid(next)) { toast('That character could not be loaded.'); return false; }
+  if (heroDb) { try { const snap = await heroDb.db.doc('data/users/' + heroDb.id + '/' + Heroes.docName(i)).get(); if (snap.exists) { const d = JSON.parse(snap.data().json); const dr = repairSave(d); if (dr && (!next || (dr.updated || 0) > (next.updated || 0))) next = dr; } } catch { } }
+  next = repairSave(next); if (!next) { toast('That character could not be loaded.'); return false; }
   S = normalizeAdventure(next); r.active = i; r.slots[i] = { ...r.slots[i], ...Heroes.summary(S) };
   heroRosterSave(r); heroDbBind(); save();
   return true;
