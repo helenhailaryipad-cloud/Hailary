@@ -191,6 +191,16 @@ function simSpend() {
   simTry('wingup', () => { for (const id of WingUp.owned(S)) { WingUp.levelUp(S, id, 50); let k = 0; while (k++ < 5 && WingUp.starUp(S, id)); } });
   simTry('compgear', () => { for (const key of ['elf', 'mount', 'cloak', 'back', 'footprint', 'tail']) for (const p of CompUp.worn(S, key)) if (p) { let k = 0; while (k++ < 30 && !CompUp.advanceWhy(S, p.u) && CompUp.advance(S, p.u)); k = 0; while (k++ < 5 && !CompUp.sublimeWhy(S, p.u) && CompUp.sublime(S, p.u)); } });
   simTry('backtier', () => { for (const sk of (typeof companionSkins !== 'undefined' ? companionSkins.back : [])) if (typeof companionOwns !== 'function' || companionOwns('back', sk.id)) { let k = 0; while (k++ < 300 && !CompUp.backWhy(S, sk) && CompUp.backUp(S, sk)); } });
+  // systems the bot used to skip: titles, free VIP, guild Academy, Starlight Grace, Mind
+  simTry('titles', () => { Titles.check(S); for (const id of Object.keys(S.titles?.got || {})) Titles.activate(S, id); });
+  simTry('vip', () => { for (let lv = 1; lv <= Patron.vipLevel(S); lv++) if (!(S.patron?.vip || []).includes(lv)) Patron.vipClaim(S, lv); if (Patron.dailyReady(S)) Patron.dailyClaim(S); });
+  simTry('guild', () => { const G = WonderGear; if (!S.guild) return; G.guildSign(S); let k = 0; while (k++ < 3 && G.guildDonate(S, 'gold')); k = 0; while (k++ < 200) { if (!G.guildAcademy.some(a => G.guildLearn(S, a.key))) break; } });
+  simTry('grace', () => { let k = 0; while (k++ < 50) { const f = Grace.first(S); if (!f || !Grace.up(S, f)) break; } });
+  simTry('mind', () => { if (!Mind.open(S)) return; const G = WonderGear;
+    for (const w of Mind.market) { let k = 0; while (k++ < w.max && (S.pearls || 0) > SIM_PEARL_KEEP && Mind.buy(S, w.id)); }
+    const c = G.bagCount(S, 'mindChest'); for (let i = 0; i < c; i++) { G.bagTake(S, 'mindChest', 1); Mind.chestRoll(S, simRand); }
+    Mind.quick(S); const sp = Mind.spares(S).map(p => p.u); if (sp.length) Mind.smelt(S, sp);
+    for (let i = 0; i < 9; i++) { let k = 0; while (k++ < 10 && Mind.advance(S, i)); k = 0; while (k++ < 10 && Mind.temperUp(S, i)); Mind.enhance(S, i, 200); } });
   simTry('enhance', () => {
     const eq = WonderGear.state(S); let k = 0, any = true;
     while (any && k++ < 400) { any = false; for (const uid of Object.values(eq.equipped)) if (uid && WonderGear.perform(S, uid, 'enhance').ok) any = true; }
