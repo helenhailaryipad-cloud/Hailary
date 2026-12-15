@@ -4572,16 +4572,19 @@ covered buttons. Fixed:
 - A tap on a material tile with 0 in the bag did nothing: `bagOpen` shows the item card (what it is, where it comes from).
 - Character page showed flat stats with decimals (ARP 65013.49): flat stats are rounded (`heroStatValue`).
 - Gear item dialog: a tap on the card threw when `#gearSections` was missing (guarded).
+- Treasure Hunt: the see-through top / bottom bars caught taps meant for the board tiles under them (`pointer-events` only on their children), and
+  the "?" ran off the right edge at 820 px: it sits in the top bar now, the bottom tools are narrower on tall screens.
 
 ## Twin Mirage (2026-12-15, user photos of the reference's Gameplay -> Team Dungeon -> Synchronized Illusion)
 `src/mirage.js` (rules `Mirage`, UI below `MIRAGE_UI`, CSS "Twin Mirage" `.tm-*`, `.td2-*`), screen `mirage`. Gameplay -> Team Dungeon is now two
-cards (`teamDungeonList`): EXP Forest and Twin Mirage. A small daily team dungeon for two: the hero and an AI partner of the other sex
-(`Mirage.mates`: social folk of the other sex, the Blossom Vow partner first; My Team pop-up picks one, `S.mirage.mate`). Team Challenge: "enter when
-both agree" card (partner accepts by himself), a ~10 s auto fight against a mirage boss (guardian art, Lv. hero + 3, no Skip), then the keepsake pick
-(Moon Ring / Starlit Locket / Rose Posy, 9 s, then random): the same pick as the partner ("Hearts in Tune") doubles the rewards. Chance the partner picks
+cards (`teamDungeonList`): EXP Forest and Twin Mirage. A small daily team dungeon for two: the hero and an AI partner
+(`Mirage.mates`: ANY social folk, the Blossom Vow partner first; user 2026-12-15: two girlfriends or two friends may team up as well, it is a
+partnership, not a wedding; My Team pop-up picks one, `S.mirage.mate`). Team Challenge: "enter when
+both agree" card (partner accepts by himself), a ~10 s auto fight against a mirage boss (guardian art, Lv. hero + 3, no Skip), then the pick of a
+Heart / Flower / Ring (9 s, then random): the same pick as the partner ("Hearts in Tune") doubles the rewards. Chance the partner picks
 the same = 34% + 6% a heart of intimacy (+10% for the Blossom Vow partner), at most 80%, seeded by day + run (`Mirage.run`). Rewards a run: 5 Mirage
 Shards (bag item `mirShard`), 8 Heart Crystals and 5 Red Roses (into the Blossom Vow pouch), intimacy +20 (+20 more in tune). 1 free run a UTC day,
-2 more for 20 / 40 prisms (3 at most). Heart Sync tab: one level 0-300 for Mirage Shards (10 + level each), a level ATK 30, HP 600, DEF 15, ATK / HP
+then one extra entry from EACH side (user): hers for 20 prisms (`buy`), the partner's (`mateBuy`) a gift once they share 3 hearts, else 40 prisms; 3 at most. Heart Sync tab: one level 0-300 for Mirage Shards (10 + level each), a level ATK 30, HP 600, DEF 15, ATK / HP
 Bonus +0.04% (`Mirage.bonus` in `stats()`). Level road Lv. 200 (`mirage`), Daily Must-Do row (1 run = 10 activity), Guide card (Daily). Optional save
-`S.mirage {day, used, bought, mate, lv, runs, tune}` (`Mirage.valid`; `read()` never creates it). Art (image model) `art-source/mirage/{bg,shard}.png`
+`S.mirage {day, used, bought, pb, mate, lv, runs, tune}` (`Mirage.valid`; `read()` never creates it). Art (image model) `art-source/mirage/{bg,shard}.png`
 -> `mirage-bg`, `forge-mirShard` by `scripts/build-mirage-art.py`. Placeholders.
