@@ -20171,3 +20171,23 @@ body[data-screen=pact] #stage>#main{inset:0!important;width:100%;height:100%;pad
 #stage #main .pc-fst .pc-gold{padding:.6em 1.1em;flex:none}
 .pc-fst>i{font-style:normal;font:900 18px Arial;color:#2a9a4a}
 .pc-fst.here{border-color:#e0b450;background:linear-gradient(#fffdf2,#fff6d6)}
+/* Friendship on the iPad (2026-12-15 check): the top bar never pushes "?" off the edge, readable timer and stat labels, bigger partner list,
+   the partner figure no larger than the hero */
+#stage .pc-top .pc-ribbon{flex:none;font-size:min(4.1cqw,2.8cqh);padding:.35em 1.2em .35em .7em}
+#stage .pc-top .pc-wal{flex:0 1 auto;min-width:0;white-space:nowrap;font-size:min(2.45cqw,1.65cqh);padding:.3em .55em .3em .3em}
+#stage #main .pc-top :is(.pc-help,.pc-back){flex:none}
+#stage .pc-festroom .pc-wal,#stage .pc-festroom .pc-wal b{color:#4a2a5a}
+#stage #modal .pc-ost span{color:#5a4a6a}
+#stage #modal.pc-mpop .pc-list button{padding:8px 12px}
+#stage #modal.pc-mpop .pc-list :is(img.portrait,.portrait){width:54px!important;height:54px!important}
+#stage #modal.pc-mpop .pc-list b{font:800 18px Arial}
+#stage #modal.pc-mpop .pc-list small{font:700 14px Arial}
+#stage .pc-fig{overflow:visible}
+#stage .pc-fig img{height:86%;max-height:none;width:auto;max-width:none}
+#stage .pc-fig.him img{height:72%}
+#stage .pc-pair{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+#stage .pc-festroom .pc-fig img{height:78%}
+#stage .pc-festroom .pc-fig.him img{height:64%}
+.pc-cpair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:100%;align-items:end;justify-items:center}
+.pc-cpair img{height:100%;width:auto;max-width:none}
+.pc-cpair img+img{height:82%}
