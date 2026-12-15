@@ -4615,3 +4615,7 @@ stronger") = All Stats +1 / 2 / 3 / 5% (`finalPercent`) of the stage reached, wh
 Friendship Pups in the Sky Garden (user: "with a union you could keep one or two dogs in the garden"): Lumi (harvests +5%) and Comet (orders +5%), `Garden.petsList`
 `pupl` / `pupc` with `pact: true`: free to adopt only in a friendship, always out, not counted in `outMax` (`Garden.outCount`), perks and pictures only while it holds.
 Drawer, Level road, Guide card, titles' "how", class Fashion button and the outfit notes say "Friendship" too (2026-12-15, user); only code ids keep "pact".
+iPad check (2026-12-15, 820 x 1180 and 1024 x 1366): `modal()` now clears ALL classes of `#modal` (`className=''`); the "New system!" card's
+`ul-mpop` (380 px) and ~40 other room classes leaked into later pop-ups. CSS "Friendship on the iPad": the top bar keeps "?" on screen (ribbon
+`flex:none`, wallet pills shrink), readable festival timer and outfit-card stat labels, bigger partner list (54 px faces, 18 / 14 px text), the
+partner figure no larger than the hero on the main page, the festival and the rite ceremony (grid rows 100%).
