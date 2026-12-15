@@ -4623,3 +4623,6 @@ Friendship ceremony (2026-12-15, user: "the ceremony is a union in friendship, e
 (free rite) / "Friendship Ceremony" (Starlight) / "Grand Friendship Ceremony" (Moonlit, more lanterns, fireworks, petals, 6.5 s) with the rite
 name under it, a glowing friendship star between the two and a pledge card "<her> ✦ <partner>" + the rite's `pledge` (`Pact.rites[].pledge`);
 the result reads "Friends forever!" after a paid rite; kickers use ✦ instead of ♥. CSS "Friendship ceremony".
+Fireworks visible (2026-12-15, user picked "make the grand ceremony's fireworks brighter"): `pcFireworks(n, start)` (pact.js) = a rising light
+streak, then a burst of two rings of saturated sparks (box-shadows in vmin, colours `PC_FW_COL`) with a white ring and a flash, CSS drop-shadow glow;
+9 + 5 bursts one after another, all in the sky above the heads (top 14-23%). CSS "Friendship fireworks"; the old `.pc-cfw` dots are hidden.
