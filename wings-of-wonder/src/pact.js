@@ -187,7 +187,7 @@ function pactOpen(tab, from) { pcTab = tab || 'pact'; pcFrom = from || (screen =
 function pcBack() { const f = pcFrom || 'home'; pcFrom = ''; if (f === 'cityGameplay') { go('cityGameplay'); playSection = 2; cityGameplay(); } else go(f); }
 function pcIco(k) { if (typeof vowArtVars === 'function') vowArtVars(); return vwIco(k, 'pc-ico'); }
 function pcTile(k, n) {
-  if (Pact.outfits[k]) return `<span class="pc-tile sr" aria-label="${Pact.outfits[k].name}"><img src="${artPath(heroPainted() ? (heroPainted().art + '-face-' + k) : 'fit-icon-' + k)}" alt=""><em>SR</em></span>`;
+  if (Pact.outfits[k]) return `<span class="pc-tile sr" aria-label="${Pact.outfits[k].name}"><img${heroPainted() ? ' class="pc-look"' : ''} src="${artPath(heroPainted() ? (heroPainted().art + '-look-' + k) : 'fit-icon-' + k)}" alt=""><em>SR</em></span>`;
   if (k === 'coin') return `<span class="pc-tile">${pcCoinIco()}<b>${fmt(n)}</b></span>`;
   if (k === 'lock') return `<span class="pc-tile">${pcIco('lock')}<b>+${fmt(n)}</b></span>`;
   if (k === 'cere') return `<span class="pc-tile" title="Lantern ceremony">${pcArt(2)}</span>`;

@@ -4626,3 +4626,7 @@ the result reads "Friends forever!" after a paid rite; kickers use ✦ instead o
 Fireworks visible (2026-12-15, user picked "make the grand ceremony's fireworks brighter"): `pcFireworks(n, start)` (pact.js) = a rising light
 streak, then a burst of two rings of saturated sparks (box-shadows in vmin, colours `PC_FW_COL`) with a white ring and a flash, CSS drop-shadow glow;
 9 + 5 bursts one after another, all in the sky above the heads (top 14-23%). CSS "Friendship fireworks"; the old `.pc-cfw` dots are hidden.
+Male classes on the iPad (2026-12-15, user: "check Friendship for the male classes"): the whole flow (partner, three rites and ceremonies,
+festival, stages, store, outfit card, garden pups, titles, home in the outfits, riding, ending) run as Saber (with an AI man), Assassin (with an
+AI woman) and Paladin (with her own Reina) at 820 x 1180 / 1024 x 1366: no errors, nothing off screen or covered. Fixed: for a painted class
+every outfit tile showed the same face (`<art>-face-<id>` crops only the head); tiles now show the look itself head to knees (`img.pc-look`).
