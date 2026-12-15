@@ -68,6 +68,7 @@ function simDaily(now, mode) {
     const per = Rites.period(now), id = Rites.rite(per).id; S.rites.auto = false;
     if (SIM_PACKS) for (let i = 0; i < Rites.packs.length; i++) if ((S.scales || 0) >= Rites.packs[i]) Rites.buyPack(S, i, now);
     if (SIM_PAY) { for (let i = Store.mats.length - 1; i >= 0; i--) for (let k = 0; k < 5; k++) if (!Store.matBuy(S, i, now)?.ok) break; let g = 0; while ((S.scales || 0) >= Rites.packMore + (SIM_PAY === 'whale' ? 0 : 1000) && g++ < 40) if (!Rites.buyPack(S, Rites.packs.length, now)) break; }
+    if (!SIM_NOSWAP) { const spare = Math.floor(((S.pearls || 0) - SIM_PEARL_KEEP) / Topup.pearlTicket); if (spare > 0) Topup.pearlSwap(S, spare, now); }
     let k = 0; while (Rites.tickets(S, id) >= Rites.cost && k++ < 400) { const r = Rites.pull(S, 1, simRand, now); if (!r || r.ok === false) break; SIM.pulls = SIM.pulls || {}; SIM.pulls[per] = (SIM.pulls[per] || 0) + 1; }
   });
   // daily lists: Wayfarer Quests (all three tabs) and Daily Must-Do chests
@@ -82,6 +83,7 @@ function simDaily(now, mode) {
   });
 }
 var SIM_PACKS = false, SIM_PAY = '', SIM_EUR = 0;
+var SIM_NOSWAP = false, SIM_PEARL_KEEP = 50000; // Moon Pearls above the reserve go to rite tickets (Prism Bazaar swap)
 var SIM_NOEXPBUY = false;
 var SIM_PAYPLAN = { pay: { w1: 1, w2: 1, w3: 1 }, whale: { w1: 4, w2: 4, w3: 2, w4: 1, w5: 1, p7: 1 } };
 function simPay(now) { const plan = SIM_PAYPLAN[SIM_PAY]; if (!plan) return; simTry('topup', () => { for (const [id, n] of Object.entries(plan)) for (let i = 0; i < n; i++) { const w = Topup.weekly.find(x => x.id === id) || Topup.prismPacks.find(x => x.id === id); if (Topup.left(S, id, now) <= 0) break; Topup.grant(S, id, simRand, now); SIM_EUR += w.eur; } }); }
@@ -203,7 +205,7 @@ function simWrapXp() {
   W.award = (s, x, b) => { const lv0 = W.level(s.xp), xp0 = s.xp, r = award(s, x, b); const t = SIM.tag || '?'; SIM.xp[t] = (SIM.xp[t] || 0) + (s.xp - xp0); return r; };
 }
 function simRun(days, args) { simWrapXp(); SIM.flow = {};
-  SIM_NOEXPBUY = args.includes('--noexpbuy'); SIM_PAY = (args.find(a => a.startsWith('--pay=')) || '').slice(6); SIM_EUR = 0; SIM_PACKS = args.includes('--packs') || !!SIM_PAY; const mode = args.includes('--light') ? 'light' : args.includes('--half') ? 'half' : 'full', spend = !args.includes('--nospend'); SIM.mode = mode;
+  SIM_NOEXPBUY = args.includes('--noexpbuy'); SIM_NOSWAP = args.includes('--noswap'); SIM_PAY = (args.find(a => a.startsWith('--pay=')) || '').slice(6); SIM_EUR = 0; SIM_PACKS = args.includes('--packs') || !!SIM_PAY; const mode = args.includes('--light') ? 'light' : args.includes('--half') ? 'half' : 'full', spend = !args.includes('--nospend'); SIM.mode = mode;
   S = defaults(); if (typeof normalizeAdventure === 'function') simTry('norm', () => normalizeAdventure(S));
   const t0 = Date.UTC(2026, 11, 14, 12), rows = [];
   for (let d = 0; d < days; d++) {
