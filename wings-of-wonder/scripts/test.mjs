@@ -2771,3 +2771,5 @@ const S0=S;S=defaults();S.scales=1000;if(!Store.potBuy(S,2).ok||S.scales!==112||
 const u=WonderGear.useBagItem(S,'expPot3',1);if(!u.ok||WonderProgress.potMul(S)!==3)throw Error('use potion');const x0=S.xp,g=WonderProgress.award(S,100);if(g!==100)throw Error('potions only in the EXP Forest '+g);if(!xpPotHome().includes('3x'))throw Error('home chip');if(!valid(S))throw Error('valid');
 storeTab='mats';showStore();if(!$('#main').innerHTML.includes('EXP Potions'))throw Error('store row');S=S0;}`,context);
 console.log('PASS: EXP Potions: 2x / 3x for an hour, x3 first, unlimited in the General Store for prisms');
+vm.runInContext(`{const s=defaults();s.shopWeek={week:1,b:{'contest:ascendShard':2,'cloud:relicDust':1}};if(!valid(s))throw Error('camelCase shop ware ids must validate');s.garden='bad';s.xp=WonderProgress.xpAt(300);if(valid(s))throw Error('bad field');const r=repairSave(s);if(!r||!valid(r)||r.xp!==s.xp||r.garden!==undefined||!r.shopWeek)throw Error('repairSave keeps the good fields');if(repairSave('x')!==null)throw Error('junk');}`,context);
+console.log('PASS: Save repair: a field that fails its check no longer throws the whole save away');
