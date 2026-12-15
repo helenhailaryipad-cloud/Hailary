@@ -292,7 +292,7 @@ function showTreasure() {
     <div class="th-top"><button class="th-back" data-back aria-label="Back" onclick="go('home')">‹</button>
       <div class="th-title"><b>Treasure Hunt</b><small>Sunstone Isle</small></div>
       <span class="th-time" title="Event ends">⏳ <b>${thClock(Treasure.ends(v.period) - now)}</b></span>
-      <div class="th-wallet"><span>${thPrism()}${fmt(S.scales || 0)}</span><span>${typeof pearlIcon === 'function' ? pearlIcon() : ''}${fmt(S.pearls || 0)}</span></div></div>
+      <div class="th-wallet"><span>${thPrism()}${fmt(S.scales || 0)}</span><span>${typeof pearlIcon === 'function' ? pearlIcon() : ''}${fmt(S.pearls || 0)}</span></div><button class="th-q" onclick="thRules()" aria-label="Rules">${denPlain}?</button></div>
     <div class="th-board" id="thBoard"><svg class="th-trail" aria-hidden="true"><path class="a"/><path class="b"/></svg>${tiles}
       <div class="th-token" id="thToken"><img src="${thFaceSrc()}" alt=""><i></i></div>
       <div class="th-center"><div class="th-die" id="thDie">${thPips(thLast && thLast.n || 6)}</div>
@@ -304,7 +304,7 @@ function showTreasure() {
       ${act}
       <div class="th-tools"><button class="th-skip" aria-pressed="${thSkip}" onclick="thSkipToggle()">${denPlain}<i></i><span>Skip</span></button><button onclick="thLapsPop()">${denPlain}${thIcon('scroll')}<span>Laps</span>${lapDot ? '<i class="th-dot"></i>' : ''}</button>
         <button onclick="thRankPop()">${denPlain}${thIcon('grand')}<span>Ranking</span></button>
-        <button class="th-q" onclick="thRules()" aria-label="Rules">${denPlain}?</button></div></div>
+        </div></div>
   </section>`;
   thLayout(); thPlace(v.pos, false); thFaceRetry();
   clearInterval(thTimer); thTimer = setInterval(() => { if (screen !== 'treasure') { clearInterval(thTimer); thTimer = 0; return; } const t = document.querySelector('.th-time b'); if (t) t.textContent = thClock(Treasure.ends(S.treasure.period) - Date.now()); if (Treasure.period() !== S.treasure.period && !thBusy) showTreasure(); }, 30000);

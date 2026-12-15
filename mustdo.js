@@ -25,7 +25,8 @@ const MustDo = {
     ['guildsign', 'Guild sign-in', 'Guild', 1, 10, 'comp-guild-hall', "go('cityGuild')"],
     ['guildwar', 'Guild War', 'Guild', 3, 20, 'gwar-keep', "guildPage='War';go('cityGuild')"],
     ['flower', 'Send flowers', 'Friends', 3, 10, 'comp-social-banner', "go('citySocial')"],
-    ['allyhelp', 'Help allies', 'Friends', 3, 15, 'help-shop', "allyHelpOpen('board','mustdo')"]
+    ['allyhelp', 'Help allies', 'Friends', 3, 15, 'help-shop', "allyHelpOpen('board','mustdo')"],
+    ['mirage', 'Twin Mirage', 'Friends', 1, 10, 'mirage-bg', "mirageOpen('run','mustdo')"]
   ],
   matTimes: 2, matAct: 10,                     // each material dungeon: 2 runs = 10 activity
   track: [[60, { gold: 3000, items: { exp1: 3 } }], [120, { prisms: 20, items: { chest1: 2 } }], [180, { items: { stonebag: 2, chest2: 1 } }],
