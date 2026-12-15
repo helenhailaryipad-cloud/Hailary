@@ -14,7 +14,8 @@ const Vow = {
   names: { rose: 'Red Rose', ring: 'Blossom Ring', box: 'Heart Rosebox', crystal: 'Heart Crystal', lock: 'Love Lock', point: 'Bond Point', bouquet: 'Bouquet' },
   freeRoses: 3, msgMax: 20, sendMax: 99, mutual: 2, replyOdds: .6, replyRing: .15,
   topNeed: 10000, rankNeed: 1314, partNeed: 520, slots: 20, topSlots: 3,
-  lockStep: 150, lockMax: 30, lockStats: { attack: 12, health: 120, defense: 6 },
+  lockStep: 150, lockMax: 100,   // 100 since 2026-12-15: ten Love Lock stages feed the Star Pact's Union Bonus (pact.js)
+  lockStats: { attack: 12, health: 120, defense: 6 },
   expBuff: 15, dropDaily: 10, dropOdds: { rose: 1, ring: .15, box: .04 },
   venueSecs: 25, venueDaily: 12, venueCeremony: 24, venueGive: { rose: .35 }, venueCrystals: 2,
   goals: [{ at: 520, give: { rose: 2, crystal: 3, exp1: 2, gold1: 1 } }, { at: 1314, give: { ring: 1, crystal: 5, chest1: 2, stonebag: 2 } },
