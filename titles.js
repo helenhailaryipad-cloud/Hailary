@@ -48,7 +48,9 @@ const Titles = {
   wear(s, id) { const v = this.state(s); if (id && !v.on.includes(id)) return false; v.worn = id || ''; return true; },
   // Stats of every activated title (worn or not), added in WonderGear stats().
   total(s) { return this.bonus(s); },
-  bonus(s) { const b = {}; for (const id of s.titles?.on || []) for (const [k, n] of Object.entries(this.byId(id)?.stats || {})) b[k] = (b[k] || 0) + n; return b; },
+  // every activated title also adds a small All Stats Bonus (economy pass 2026-12-15: flat title stats were ~0.4% of a day-180 player's power)
+  allPct: .3,
+  bonus(s) { const b = {}; for (const id of s.titles?.on || []) { const t = this.byId(id); if (!t) continue; for (const [k, n] of Object.entries(t.stats || {})) b[k] = (b[k] || 0) + n; b.finalPercent = Math.round(((b.finalPercent || 0) + this.allPct) * 100) / 100; } return b; },
   cp(t) { const x = t.stats; return Math.round((x.attack || 0) * 10 + (x.defense || 0) * 8 + (x.health || 0) * .5 + (x.penetration || 0) * 9); },
   valid(v) {
     if (v === undefined) return true;
@@ -79,7 +81,9 @@ function titlePlate(t, cls = '') {
 }
 function titleStatRows(stats, all = false) {
   const names = { attack: ['ATK', 'attack'], health: ['HP', 'health'], defense: ['DEF', 'defense'], penetration: ['ARP', 'accuracy'] };
-  return Object.keys(names).filter(k => all || k in stats).map(k => `<li><span>${uiIcon(names[k][1], 'tt-ico')}${names[k][0]}</span><b>${fmt(stats[k] || 0)}</b></li>`).join('');
+  const pct = all ? stats.finalPercent || 0 : Titles.allPct;
+  return Object.keys(names).filter(k => all || k in stats).map(k => `<li><span>${uiIcon(names[k][1], 'tt-ico')}${names[k][0]}</span><b>${fmt(stats[k] || 0)}</b></li>`).join('')
+    + (pct ? `<li><span>${uiIcon('attack', 'tt-ico')}All Stats</span><b>+${pct}%</b></li>` : '');
 }
 function openTitles(from = 'home') { titleFrom = from; titleSel = ''; titleCat = ''; go('titles'); }
 function titleGo(id) { titleSel = id; showTitles(); }
