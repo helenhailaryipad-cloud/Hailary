@@ -35,6 +35,15 @@ const Ladder = {
   shop: [['matMount', 1000, 6], ['matElf', 1000, 6], ['sealbag', 600, 9], ['awakenCore', 1000, 2], ['matCloak', 1000, 3],
     ['matBack', 1000, 3], ['matFootprint', 1000, 3], ['matTail', 1000, 3], ['ascendShard', 1200, 3], ['relicDust', 800, 5], ['titanKey', 1500, 2], ['titanTorch', 900, 2], ['chest3', 20000, 1], ['petegg', 20000, 1], ['pearls:5000', 30000, 1]],
   logMax: 20,
+  // The AI field grows with the server (economy pass 2026-12-15: with the field fixed at her first-entry power a growing player was No.1
+  // within weeks for good). `typical` = power of a full-day free player by server day (sim); the field's base never drops below
+  // `fieldShare` of it, so a typical player stands near the middle, a strong payer near the top, and No.1 needs ~4x the typical power.
+  typical: [[0, 30e3], [1, 32e3], [2, 86e3], [3, 166e3], [5, 358e3], [7, 543e3], [10, 724e3], [14, 1.14e6], [20, 1.59e6], [30, 2.2e6], [45, 3.68e6],
+    [60, 5.47e6], [90, 8.4e6], [120, 14e6], [150, 19.5e6], [180, 26.8e6]],
+  typicalGrow: 1.008,   // a day after the last row
+  fieldShare: .6,
+  typicalAt(d) { const t = this.typical; if (d >= t[t.length - 1][0]) return t[t.length - 1][1] * this.typicalGrow ** (d - t[t.length - 1][0]); for (let i = 1; i < t.length; i++) if (d <= t[i][0]) { const [d0, p0] = t[i - 1], [d1, p1] = t[i]; return p0 * (p1 / p0) ** ((d - d0) / (d1 - d0)); } return t[0][1]; },
+  fieldBase(s, now = Date.now()) { const d = typeof WonderProgress !== 'undefined' && WonderProgress.server ? WonderProgress.server(s, now).day : 0; return Math.round(this.typicalAt(d) * this.fieldShare); },
   day(now = Date.now()) { return new Date(now).toISOString().slice(0, 10); },
   period(now = Date.now()) { return this.day(now - this.settleHour * 3600e3); },
   nextSettle(now = Date.now()) { const d = new Date(now); d.setUTCHours(this.settleHour, 0, 0, 0); if (d.getTime() <= now) d.setUTCDate(d.getUTCDate() + 1); return d.getTime(); },
@@ -60,6 +69,7 @@ const Ladder = {
     v.honor ??= 0; v.seed ??= 0; v.log ??= []; v.att ??= this.max; v.at ??= now;
     if (v.att < this.max) { const n = Math.floor((now - v.at) / this.regenMs); if (n > 0) { v.att = Math.min(this.max, v.att + n); v.at += n * this.regenMs; } }
     if (v.att >= this.max) v.at = now;
+    if (v.base) { const fb = this.fieldBase(s, now); if (fb > v.base) v.base = fb; }
     const today = this.day(now);
     if (v.bday !== today) { v.bday = today; v.bought = 0; }
     if (!v.shop || v.shop.day !== today) v.shop = { day: today, b: {} };
@@ -330,5 +340,5 @@ function ladderRecord() {
 function ladderRules() {
   popup(`<div class="ar-pop"><h2>Sky Arena</h2><ul class="ar-rules"><li>Tap one of the three rivals, then Challenge. Power decides, with a little luck.</li><li>A win adds Arena Points (more against a stronger rival); when you lose, your points stay the same. The ranking goes by points.</li>
     <li>Up to ${Ladder.max} challenges are stored; one comes back every ${Ladder.regenMs / 3600e3} hours. Buy up to ${Ladder.buyBase} more a day (SVIP 8: 4, SVIP 10: 5) for ${Ladder.buyPrice} prisms each.</li><li>Every fight pays Honor (${Ladder.honorWin} for a win, ${Ladder.honorLoss} for a loss). Spend it in the Honor Shop, restocked every day at 00:00 UTC.</li>
-    <li>The ranking is settled every day at 22:00 UTC: Honor and Moon Pearls by your place.</li><li>Everyone else in the arena is an AI adventurer.</li></ul></div>`);
+    <li>The ranking is settled every day at 22:00 UTC: Honor and Moon Pearls by your place.</li><li>The other adventurers grow stronger as the server gets older: the top places need far more power than the middle.</li><li>Everyone else in the arena is an AI adventurer.</li></ul></div>`);
 }
