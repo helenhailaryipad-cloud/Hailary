@@ -20218,3 +20218,17 @@ body[data-screen=pact] #stage>#main{inset:0!important;width:100%;height:100%;pad
 .pc-cfw{width:5vmin;height:5vmin;background:radial-gradient(circle,#fff 0 18%,#ff9ad0 30%,transparent 34%,transparent 52%,#ffd0ec 56%,transparent 62%)}
 .pc-cfw:nth-child(odd){background:radial-gradient(circle,#fff 0 18%,#ffc24a 30%,transparent 34%,transparent 52%,#fff0b0 56%,transparent 62%)}
 @keyframes pc-fw{0%{opacity:0;transform:scale(.2)}15%{opacity:1}100%{opacity:0;transform:scale(6)}}
+/* Friendship fireworks (2026-12-15, user: the grand ceremony's fireworks were hardly visible on the pink sky): each firework rises as a light
+   streak, then bursts into two rings of saturated sparks with a white ring and a flash; nine in turn plus a second volley */
+.pc-cfw{display:none}
+.pc-fw{position:absolute;width:0;height:0;z-index:1;pointer-events:none}
+.pc-fwt{position:absolute;left:-.3vmin;top:0;width:.6vmin;height:9vmin;border-radius:99px;background:linear-gradient(to top,transparent,var(--c) 40%,#fff);
+  filter:drop-shadow(0 0 6px var(--c));opacity:0;animation:pc-fwt .5s ease-out var(--d) both}
+.pc-fwb{position:absolute;left:-.6vmin;top:-.6vmin;width:1.2vmin;height:1.2vmin;border-radius:50%;background:#fff;opacity:0;
+  filter:drop-shadow(0 0 5px var(--c)) drop-shadow(0 0 12px var(--c));animation:pc-fwb 1.6s cubic-bezier(.15,.7,.3,1) calc(var(--d) + .45s) both}
+.pc-fwf{position:absolute;left:-9vmin;top:-9vmin;width:18vmin;height:18vmin;border-radius:50%;background:radial-gradient(circle,#fff 0 12%,var(--c) 30%,transparent 65%);
+  opacity:0;animation:pc-fwf .7s ease-out calc(var(--d) + .45s) both}
+@keyframes pc-fwt{0%{opacity:0;transform:translateY(22vmin)}20%{opacity:1}100%{opacity:0;transform:translateY(0)}}
+@keyframes pc-fwb{0%{opacity:1;transform:scale(.08)}60%{opacity:1}100%{opacity:0;transform:scale(1.15) translateY(1.5vmin)}}
+@keyframes pc-fwf{0%{opacity:0;transform:scale(.3)}25%{opacity:.85}100%{opacity:0;transform:scale(1.1)}}
+@media (prefers-reduced-motion:reduce){.pc-fw{display:none}}

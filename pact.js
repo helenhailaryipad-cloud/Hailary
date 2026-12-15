@@ -275,7 +275,7 @@ function pcCeremony(r, m) {
   const el = document.createElement('div'), rt = r.rite, grand = !!rt.grand, me = esc(S.name === 'REINA' ? 'Reina' : S.name);
   el.className = 'pc-cere' + (rt.cere ? ' paid' : '') + (grand ? ' grand' : '');
   const lan = Array.from({ length: grand ? 20 : 14 }, (_, i) => `<i class="pc-lan" style="left:${4 + i * (grand ? 4.7 : 6.5)}%;animation-delay:${(i % 5) * .35}s"></i>`).join('');
-  const fx = grand ? Array.from({ length: 6 }, (_, i) => `<i class="pc-cfw" style="left:${12 + (i * 37) % 76}%;top:${10 + (i * 23) % 30}%;animation-delay:${.6 + i * .55}s"></i>`).join('')
+  const fx = grand ? pcFireworks(9) + pcFireworks(5, 3.2)
     + Array.from({ length: 16 }, (_, i) => `<i class="pc-cpet" style="left:${(i * 13) % 100}%;animation-delay:${(i % 8) * .4}s"></i>`).join('') : '';
   el.innerHTML = `<div class="pc-cbg" style="background-image:url('${artPath('pact-bg')}')"></div>${lan}${fx}
     <div class="pc-cpair"><img src="${pcHeroFig()}" alt=""><img src="${pcFig(m)}" alt=""><i class="pc-cstar">✦</i></div>
@@ -283,6 +283,15 @@ function pcCeremony(r, m) {
     <p class="pc-pledge"><b>${me} ✦ ${esc(pcName(m))}</b><span>“${rt.pledge}”</span></p><small class="pc-ctap">Tap to continue</small>`;
   document.body.appendChild(el); let done = false; const fin = () => { if (done) return; done = true; el.remove(); show(); };
   el.onclick = fin; setTimeout(fin, grand ? 6500 : rt.cere ? 5200 : 4200);
+}
+// grand ceremony fireworks: a rising streak, then a burst of two rings of bright sparks (box-shadows in vmin) and a flash; CSS "Friendship fireworks"
+const PC_FW_COL = ['#ffd23a', '#ff3fae', '#3fe0ff', '#b56bff', '#7dffb0', '#ff7a3a'];
+function pcFireworks(n, start = .5) {
+  const ring = (k, r, col, sp) => Array.from({ length: k }, (_, j) => { const a = j / k * Math.PI * 2; return `${(Math.cos(a) * r).toFixed(2)}vmin ${(Math.sin(a) * r).toFixed(2)}vmin 0 ${sp}vmin ${col}`; }).join(',');
+  return Array.from({ length: n }, (_, i) => { const col = PC_FW_COL[(i + Math.round(start)) % PC_FW_COL.length], c2 = PC_FW_COL[(i + 3) % PC_FW_COL.length];
+    const x = 10 + ((i * 41 + start * 23) % 80), y = 14 + ((i * 29 + start * 17) % 9), d = (start + i * .55).toFixed(2);
+    const sh = ring(18, 11, col, .55) + ',' + ring(12, 6.5, '#fff', .35) + ',' + ring(8, 3.2, c2, .4);
+    return `<i class="pc-fw" style="left:${x}%;top:${y}%;--d:${d}s;--c:${col}"><b class="pc-fwt"></b><b class="pc-fwf"></b><b class="pc-fwb" style="box-shadow:${sh}"></b></i>`; }).join('');
 }
 function pcEndAsk() {
   popup(`<div class="pc-pop"><h3>End the friendship?</h3><p class="pc-note">You keep your outfits, titles and Friendship Coins. The Friendship Bonus stops until you make a new friendship; the rites can be done again with a new partner.</p><div class="pc-acts"><button class="pc-lilac" onclick="$('#modal').close()">${denPlain}Keep it</button><button class="pc-gold" onclick="pcEnd()">${denPlain}End the friendship</button></div></div>`);
