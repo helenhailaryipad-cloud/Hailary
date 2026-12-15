@@ -4546,5 +4546,13 @@ is small (light bot +6% on day 180, mostly Arena Moon Pearls -> rite tickets). F
   cultivation; test.mjs checks the photo numbers with statMul 1). Same day-180 save: 10.5%.
 - Cloud Tokens piled (100k unspent after 180 days): Cloud Shop has six more weekly wares (Ascension Shard 300 x5, Awakening Crystal 250 x5,
   Evolution Ore 150 x10, Enchant Scroll 120 x10, Relic Dust 60 x20, Seeker's Compass 400 x3); a 60-day run now ends with ~350 tokens.
-- Open: in Sky Arena the AI field's power is fixed to her power when she first entered and points are never lost, so a growing player becomes
-  No.1 within weeks and stays there (offered to the user, not changed). Star Talents ~13% of power at Lv. 1000 (left as it is). Placeholders.
+- Sky Arena: the AI field's power was fixed to her power at first entry, so a growing player was No.1 within weeks for good. Now the field's
+  base never drops below `Ladder.fieldShare` .6 of `typicalAt(server day)` (power of a full-day free player by server day, table `typical`
+  from the sim, +0.8% a day after day 180). Day 90: light bot No.633, full No.387, payer (~EUR 230) No.96; No.1 needs ~4x the typical power.
+  A weekly season reset (half the points) was tried and dropped: everyone stuck near No.1160 whatever their power. Rules pop-up says the field grows.
+- Star Talents ~13% of power at Lv. 1000 (left as it is). Placeholders.
+
+## Wardrobe check (2026-12-15, user: "пункт 3")
+Rendered 36 random combinations (dress, hair, bow, wings, cloak / back / tail) standing, 12 riding (random mounts) and 12 in the shooting pose, with
+close-ups of hands, neck and feet: nothing sticks out, the fists hold the bows, wings start at the shoulder blades, no gaps at collars or boots.
+Sheets `docs/wardrobe-review/check7-*.jpg`. Nothing changed.
