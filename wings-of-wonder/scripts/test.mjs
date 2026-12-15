@@ -210,7 +210,7 @@ vm.runInContext(`{const C=Challenge,s=defaults(),t0=Date.UTC(2026,10,27,8);s.exp
  if(!valid(JSON.parse(JSON.stringify(s))))throw Error('Save with challenge rejected');}`,context);
 vm.runInContext(`
 S=defaults();S.gold=500000;openScreen('fashion');
-if(reinaDresses.length!==70)throw Error('Clothing catalog');
+if(reinaDresses.length!==72)throw Error('Clothing catalog');
 for(const dress of reinaDresses){
   clothingPreview=dress.id;
   if(!reinaLookPath(false,2,dress.id).includes('#registered-'))throw Error('Old body renderer remains');
@@ -562,7 +562,7 @@ console.log('PASS: 100 collectable species, legacy catches, exact duplicate stat
 
 vm.runInContext(`
 S=defaults();S.gold=500000;openScreen('fashion');
-if(fittingDresses.length!==72||fittingHairs.length!==21)throw Error('Registered wardrobe incomplete');
+if(fittingDresses.length!==74||fittingHairs.length!==21)throw Error('Registered wardrobe incomplete');
 for(const {id,outfit,gold} of reinaDresses){
  changeFashionTab('Dresses');clothingPreview=id;
  if(!registeredFashionRoom().includes(outfit==='Moonlit Ballerina'?'Amethyst Lace':outfit))throw Error('Missing garment choice');
@@ -2795,7 +2795,10 @@ if(P.chestReady(s,now)||!P.chestReady(s,now+3*D))throw Error('chest every 3 days
 if(P.annDue(s,now+29*D)!==0||P.annDue(s,now+30*D)!==1||!P.claimAnn(s,now+30*D)||P.annDue(s,now+30*D)!==0)throw Error('anniversary');
 s.pact.coin=5000;if(!P.buy(s,'olantern',now).ok||P.copies(s,'pactlantern')!==3||P.buy(s,'olantern',now).ok)throw Error('store outfit copy weekly');
 if(!P.rite(defaults(),0,'hero1',0,now).why.includes('Moon Pearls'))throw Error('own hero needs no hearts');
-const pp=P.bonus(s).attackPercent;P.end(s,now);if(P.on(s)||!P.owns(s,'pactmoon')||P.bonus(s).attackPercent||!pp)throw Error('end keeps outfits, drops the Union Bonus');
+if(P.fStage(s,now)!==2||P.together(s,now).finalPercent!==2)throw Error('stage 2 after 20 Love Lock and 7 days '+P.fStage(s,now));if(!P.stageDue(s,now+864e5*8)||!P.stageClaim(s,2,now+864e5*8)||P.stageClaim(s,2,now+864e5*8)||s.pact.sg!==2)throw Error('stage claim once');
+while(Vow.lockLevel(s.vow.lock).lv<45)s.vow.lock+=2000;if(P.stageWhy(s,3,now+864e5*8)!=='21 days together needed'||!P.stageClaim(s,3,now+864e5*22)||!P.owns(s,'pactpicnic'))throw Error('stage 3 outfit');
+if(!s.garden)s.garden=Garden.state(s);if(Garden.adoptWhy(s,'pupl'))throw Error('pup free in a friendship '+Garden.adoptWhy(s,'pupl'));Garden.adopt(s,'pupl');Garden.adopt(s,'pupc');if(Garden.outCount(s.garden)!==0||!(Garden.perk(s,'harvest')>0))throw Error('pups out, not counted');
+const pp=P.bonus(s).attackPercent;P.end(s,now);if(Garden.perk(s,'harvest')!==0||Garden.adoptWhy(defaults(),'pupc')!=='Needs a friendship')throw Error('pups need a friendship');if(P.on(s)||!P.owns(s,'pactmoon')||P.bonus(s).attackPercent||!pp)throw Error('end keeps outfits, drops the Union Bonus');
 if(!valid(s))throw Error('valid after end');const t=defaults();t.pact={p:null,at:0,done:[1],chest:0,coin:0,own:{},wk:1,b:{},ann:0};if(valid(t))throw Error('done without pact');
 const S0=S;S=s;screen='pact';pcTab='pact';showPact();if(!$('#main').innerHTML.includes('Lantern Rite'))throw Error('pact room');pcTab='bonus';showPact();if(!$('#main').innerHTML.includes('Love Lock of Kindness'))throw Error('bonus tab');pcTab='store';showPact();if(!$('#main').innerHTML.includes('Union Coins'))throw Error('store tab');
 if(!ownsOutfit('pactmoon')||premiumLocked('pactmoon')||!premiumLocked('pactlantern')===false)throw Error('fashion owns the outfit');S=defaults();if(!premiumLocked('pactmoon'))throw Error('locked without a rite');S=S0;}`,context);

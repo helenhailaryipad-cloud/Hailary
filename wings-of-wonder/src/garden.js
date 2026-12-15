@@ -251,17 +251,23 @@ const Garden = {
     { id: 'duck', name: 'Puddle', kind: 'Duckling', lv: 3, prisms: 40, perk: 'wet', val: 2, text: '+2 waterings a day' },
     { id: 'hedgehog', name: 'Bramble', kind: 'Hedgehog', lv: 4, gold: 8000, perk: 'farm', val: 0.1, text: 'Farm animals bring their goods 10% sooner' },
     { id: 'fox', name: 'Ember', kind: 'Fox Cub', lv: 5, prisms: 60, perk: 'orders', val: 0.1, text: 'Orders pay 10% more gold' },
+    // Friendship pups (2026-12-15, user: "in another game a union let you keep one or two dogs in the garden"): free while a friendship
+    // holds (pact.js), always out, not counted in `outMax`; their perks work only while the friendship holds.
+    { id: 'pupl', name: 'Lumi', kind: 'Friendship Pup', lv: 1, pact: true, perk: 'harvest', val: 0.05, text: 'Harvests +5% (while your friendship holds)' },
+    { id: 'pupc', name: 'Comet', kind: 'Friendship Pup', lv: 1, pact: true, perk: 'orders', val: 0.05, text: 'Orders pay 5% more gold (while your friendship holds)' },
   ],
+  pactOn(s) { return typeof Pact !== 'undefined' && Pact.on(s); },
+  outCount(v) { return (v.out || []).filter(id => !Garden.pet(id)?.pact).length; },
   outMax: 3,
   pet(id) { return Garden.petsList.find(p => p.id === id) || null; },
-  perk(s, key) { const out = s?.garden?.out || []; return Garden.petsList.reduce((a, p) => a + (p.perk === key && out.includes(p.id) ? p.val : 0), 0); },
-  adoptWhy(s, id) { const p = Garden.pet(id), v = s?.garden; if (!p) return 'Unknown'; if (v?.pets?.includes(id)) return 'Already yours'; if (Garden.level(s).lv < p.lv) return 'Garden Lv. ' + p.lv; if (p.gold && s.gold < p.gold) return 'Not enough gold'; if (p.prisms && (s.scales || 0) < p.prisms) return 'Not enough prisms'; return ''; },
+  perk(s, key) { const out = s?.garden?.out || [], pa = Garden.pactOn(s); return Garden.petsList.reduce((a, p) => a + (p.perk === key && out.includes(p.id) && (!p.pact || pa) ? p.val : 0), 0); },
+  adoptWhy(s, id) { const p = Garden.pet(id), v = s?.garden; if (!p) return 'Unknown'; if (v?.pets?.includes(id)) return 'Already yours'; if (p.pact && !Garden.pactOn(s)) return 'Needs a friendship'; if (Garden.level(s).lv < p.lv) return 'Garden Lv. ' + p.lv; if (p.gold && s.gold < p.gold) return 'Not enough gold'; if (p.prisms && (s.scales || 0) < p.prisms) return 'Not enough prisms'; return ''; },
   adopt(s, id, now = Date.now()) {
     const v = Garden.state(s, now), p = Garden.pet(id); if (Garden.adoptWhy(s, id)) return null;
-    if (p.gold) s.gold -= p.gold; if (p.prisms) s.scales -= p.prisms; v.pets.push(id); if (v.out.length < Garden.outMax) v.out.push(id); return p;
+    if (p.gold) s.gold -= p.gold; if (p.prisms) s.scales -= p.prisms; v.pets.push(id); if (p.pact || Garden.outCount(v) < Garden.outMax) v.out.push(id); return p;
   },
   // out = true sends a pet into the garden (refused when `outMax` are out), false lets it rest in the cottage
-  setOut(s, id, out) { const v = Garden.state(s); if (!v.pets.includes(id)) return false; const on = v.out.includes(id); if (out === on) return true; if (out) { if (v.out.length >= Garden.outMax) return false; v.out.push(id); } else v.out = v.out.filter(x => x !== id); return true; },
+  setOut(s, id, out) { const v = Garden.state(s); if (!v.pets.includes(id)) return false; const on = v.out.includes(id); if (out === on) return true; if (out) { if (!Garden.pet(id)?.pact && Garden.outCount(v) >= Garden.outMax) return false; v.out.push(id); } else v.out = v.out.filter(x => x !== id); return true; },
   valid(v) {
     const int = n => Number.isSafeInteger(n) && n >= 0;
     return v === undefined || (!!v && typeof v === 'object' && (v.open === undefined || int(v.open) && v.open <= Garden.beds)
@@ -278,7 +284,7 @@ const Garden = {
       && (v.cook === undefined || !!v.cook && typeof v.cook === 'object' && int(v.cook.exp) && v.cook.exp <= 1e9)
       && (v.buffs === undefined || !!v.buffs && typeof v.buffs === 'object' && !Array.isArray(v.buffs) && Object.entries(v.buffs).every(([k, t]) => Garden.buffKinds().includes(k) && int(t) && t <= 1e15))
       && (v.pets === undefined || Array.isArray(v.pets) && new Set(v.pets).size === v.pets.length && v.pets.every(id => !!Garden.pet(id)))
-      && (v.out === undefined || Array.isArray(v.out) && v.out.length <= Garden.outMax && new Set(v.out).size === v.out.length && v.out.every(id => (v.pets || []).includes(id))));
+      && (v.out === undefined || Array.isArray(v.out) && v.out.filter(id => !Garden.pet(id)?.pact).length <= Garden.outMax && new Set(v.out).size === v.out.length && v.out.every(id => (v.pets || []).includes(id))));
   },
 };
 globalThis.Garden = Garden;
@@ -483,25 +489,25 @@ function gardenSellDish(id) { const g = Garden.sell(S, id, 1); if (!g) return; s
 // Pets tab: every garden pet, adopt (gold / prisms), out in the garden or resting
 function gdPets(v) {
   const L = Garden.level(S).lv;
-  return `<div class="gd-workscroll"><p class="gd-ohead">Garden pets · ${v.out.length}/${Garden.outMax} out in the garden · only pets out give their perk</p><div class="gd-petgrid">${Garden.petsList.map(p => {
+  return `<div class="gd-workscroll"><p class="gd-ohead">Garden pets · ${Garden.outCount(v)}/${Garden.outMax} out in the garden · only pets out give their perk</p><div class="gd-petgrid">${Garden.petsList.map(p => {
     const own = v.pets.includes(p.id), out = v.out.includes(p.id), why = Garden.adoptWhy(S, p.id), price = p.gold ? `${uiIcon('gold')}${fmt(p.gold)}` : `<img src="${artPath('ui-prism')}" alt="">${p.prisms}`;
-    const btn = own ? `<button class="gd-mini2 ${out ? 'on' : ''}" ${!out && v.out.length >= Garden.outMax ? 'disabled' : ''} onclick="gardenPetOut('${p.id}',${!out})">${denPlain}${out ? 'In the garden ✓' : 'Send out'}</button>` : L < p.lv ? `<span class="gd-lockchip">🔒 Garden Lv. ${p.lv}</span>` : `<button class="gd-mini2 gd-adopt" ${why ? 'disabled' : ''} onclick="gardenAdopt('${p.id}')">${denPlain}Adopt · ${price}</button>`;
+    const btn = own ? `<button class="gd-mini2 ${out ? 'on' : ''}" ${!out && !p.pact && Garden.outCount(v) >= Garden.outMax ? 'disabled' : ''} onclick="gardenPetOut('${p.id}',${!out})">${denPlain}${out ? 'In the garden ✓' : 'Send out'}</button>` : p.pact && !Garden.pactOn(S) ? `<button class="gd-lockchip" onclick="pactOpen('pact','garden')">${denPlain}🤝 With a friendship</button>` : L < p.lv ? `<span class="gd-lockchip">🔒 Garden Lv. ${p.lv}</span>` : `<button class="gd-mini2 gd-adopt" ${why ? 'disabled' : ''} onclick="gardenAdopt('${p.id}')">${denPlain}Adopt · ${p.pact ? 'Free' : price}</button>`;
     return `<div class="gd-petcard ${own ? 'own' : ''} ${out ? 'out' : ''}"><button class="gd-petpic" onclick="gardenPetCard('${p.id}')">${denPlain}<img src="${gdArt('pet-' + p.id)}" alt="${p.kind}"></button><b>${p.name}</b><small class="gd-kind">${p.kind}</small><small class="gd-perk">${p.text}</small>${btn}</div>`;
   }).join('')}</div></div>`;
 }
 // pets out stand on the garden / farm pictures with a gentle idle sway (pictures, not buttons: animation is fine).
 // beds: [left %, bottom %] of the room; farm: [left %, top %] of the tall farm map
-const GD_PET_SPOTS = { beds: [[0.5, 10], [86.5, 10], [44.5, 30.5]], farm: [[47, 5.5], [28, 77.5], [56, 78.5]] };
+const GD_PET_SPOTS = { beds: [[0.5, 10], [86.5, 10], [44.5, 30.5], [20, 2], [68, 2]], farm: [[47, 5.5], [28, 77.5], [56, 78.5], [36, 40], [62, 40]] };
 function gdPetLayer(v, view) {
-  const spots = GD_PET_SPOTS[view] || []; if (!spots.length || !v.out.length) return '';
-  return `<div class="gd-petlayer ${view}">${v.out.slice(0, spots.length).map((id, i) => `<button class="gd-walker" style="left:${spots[i][0]}%;${view === 'farm' ? 'top' : 'bottom'}:${spots[i][1]}%;--d:${(i * .9).toFixed(1)}s" onclick="gardenPetCard('${id}')" aria-label="${Garden.pet(id).name}">${denPlain}<img src="${gdArt('pet-' + id)}" alt=""></button>`).join('')}</div>`;
+  const spots = GD_PET_SPOTS[view] || [], pa = Garden.pactOn(S), outs = v.out.filter(id => pa || !Garden.pet(id)?.pact); if (!spots.length || !outs.length) return '';
+  return `<div class="gd-petlayer ${view}">${outs.slice(0, spots.length).map((id, i) => `<button class="gd-walker" style="left:${spots[i][0]}%;${view === 'farm' ? 'top' : 'bottom'}:${spots[i][1]}%;--d:${(i * .9).toFixed(1)}s" onclick="gardenPetCard('${id}')" aria-label="${Garden.pet(id).name}">${denPlain}<img src="${gdArt('pet-' + id)}" alt=""></button>`).join('')}</div>`;
 }
 function gardenPetCard(id) {
   const p = Garden.pet(id), v = Garden.state(S), own = v.pets.includes(id), out = v.out.includes(id), why = Garden.adoptWhy(S, id);
   popup(`<div class="gd-pop gd-petpop"><div class="gd-head"><img src="${gdArt('pet-' + id)}" alt=""><div><h2>${p.name}</h2><p class="gd-kind">${p.kind}${own ? (out ? ' · in the garden' : ' · resting in the cottage') : ''}</p><p><b>${p.text}</b>${own && !out ? ' (only while out in the garden)' : ''}</p></div></div>
-   <div class="gd-petbtns">${own ? `<button class="gd-mini gd-pat" onclick="gardenPetPat('${id}')">${denPlain}♥ Pet ${p.name}</button><button class="gd-mini" ${!out && v.out.length >= Garden.outMax ? 'disabled' : ''} onclick="gardenPetOut('${id}',${!out},true)">${denPlain}${out ? 'Let rest' : 'Send out'}</button>` : `<button class="gd-big" ${why ? 'disabled' : ''} onclick="gardenAdopt('${id}')">${denPlain}${why || 'Adopt · ' + (p.gold ? fmt(p.gold) + ' gold' : p.prisms + ' prisms')}</button>`}</div></div>`); $('#modal').classList.add('bw-pop');
+   <div class="gd-petbtns">${own ? `<button class="gd-mini gd-pat" onclick="gardenPetPat('${id}')">${denPlain}♥ Pet ${p.name}</button><button class="gd-mini" ${!out && !p.pact && Garden.outCount(v) >= Garden.outMax ? 'disabled' : ''} onclick="gardenPetOut('${id}',${!out},true)">${denPlain}${out ? 'Let rest' : 'Send out'}</button>` : `<button class="gd-big" ${why ? 'disabled' : ''} onclick="gardenAdopt('${id}')">${denPlain}${why || 'Adopt · ' + (p.pact ? 'Free' : p.gold ? fmt(p.gold) + ' gold' : p.prisms + ' prisms')}</button>`}</div></div>`); $('#modal').classList.add('bw-pop');
 }
-const GD_PAT = { dog: 'wags happily', cat: 'purrs', bunny: 'wiggles its nose', duck: 'peeps', hedgehog: 'snuffles', fox: 'swishes its tail' };
+const GD_PAT = { pupl: 'wags happily', pupc: 'does a little spin', dog: 'wags happily', cat: 'purrs', bunny: 'wiggles its nose', duck: 'peeps', hedgehog: 'snuffles', fox: 'swishes its tail' };
 function gardenPetPat(id) {
   const img = document.querySelector('#modal .gd-petpop .gd-head img'); if (img) { img.classList.remove('gd-patted'); void img.offsetWidth; img.classList.add('gd-patted'); }
   const box = document.querySelector('#modal .gd-petpop'); if (box) { const h = document.createElement('i'); h.className = 'gd-heart'; h.textContent = '♥'; box.appendChild(h); setTimeout(() => h.remove(), 1200); }

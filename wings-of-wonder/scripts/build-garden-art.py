@@ -21,7 +21,7 @@ for n in ['plot', 'sprout', 'young', 'sunpetal', 'moonbell', 'dewleaf', 'starber
           'beet', 'berry', 'apple', 'pumpkin', 'i-beet', 'i-berry', 'i-apple', 'i-pumpkin', 'sugar', 'malt', 'bun', 'tart', 'puff', 'cream',
           'yogurt', 'icecream', 'mittens', 'blanket', 'berryjam', 'applejam', 'pumpsoup', 'cookhouse',
           'd-omelette', 'd-stew', 'd-toast', 'd-pancakes', 'd-chowder', 'd-porridge', 'd-roast', 'd-crumble', 'd-risotto', 'd-feast',
-          'pet-dog', 'pet-cat', 'pet-bunny', 'pet-duck', 'pet-hedgehog', 'pet-fox'] + [k + '-' + c for k in ('sprout', 'young') for c in ('wheat', 'carrot', 'potato', 'corn', 'beet', 'berry', 'apple', 'pumpkin', 'sunpetal', 'moonbell', 'dewleaf', 'starberry', 'emberroot', 'lotus', 'wishblossom', 'goldmelon')]:
+          'pet-dog', 'pet-cat', 'pet-bunny', 'pet-duck', 'pet-hedgehog', 'pet-fox', 'pet-pupl', 'pet-pupc'] + [k + '-' + c for k in ('sprout', 'young') for c in ('wheat', 'carrot', 'potato', 'corn', 'beet', 'berry', 'apple', 'pumpkin', 'sunpetal', 'moonbell', 'dewleaf', 'starberry', 'emberroot', 'lotus', 'wishblossom', 'goldmelon')]:
     if ONLY and n not in ONLY: continue
     a = np.array(Image.open(SRC/f'{n}.webp').convert('RGBA')); a[a[..., 3] < 16] = 0; im = Image.fromarray(a); im = im.crop(im.getbbox())
     side = 1024 if n == 'farm-fence' else 512 if n in ('plot', 'mill', 'bakery', 'dairy', 'loom', 'kitchen', 'cookhouse') or n.startswith('pet-') else 384; f = side/max(im.size); im = im.resize((round(im.width*f), round(im.height*f)), Image.Resampling.LANCZOS)

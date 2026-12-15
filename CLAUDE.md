@@ -4607,3 +4607,10 @@ Lantern Festival (same day, user photo of the reference's "Hold a Wedding Ceremo
 520 / 1314 / 3344, Reserve Now / Maybe Later): after the first rite (or from the Pact page's Festival button) an optional 60 s celebration once per pact (`Pact.fest`):
 six AI guests add 18 Joy a second, her Fireworks (20,000 gold) / Petal Rain (20 prisms) / Lantern Envelope (60 prisms) add 120 / 260 / 520 (5 / 5 / 3 times); goals pay
 roses, rings, boxes, crystals, Union Coins (`festAct`, `festEnd`, `S.pact.fest` = the Joy reached; ending the pact clears it).
+Renamed "Friendship" in the game (same day, user: "not wedding; union or friendship, friendship is good"; code ids `Pact`, `pact`, `S.pact` stay): ribbon, buttons
+("Become friends", "End the friendship"), Friendship Bonus / Store / Coins / chest. Four friendship stages (`Pact.fstages`, user: "stage 1, 2, 3, 4, an outfit each"):
+New Friends (the friendship), Good Friends (Love Lock 20 + 7 days), Close Friends (45 + 21 days, outfit Blossom Picnic `pactpicnic`), Best Friends (75 + 45 days, outfit
+Twin Comet `pactcomet`), claimed by hand in the Bonus tab (`stageClaim`, `S.pact.sg`); the Together bonus (user: "in other games two partners together are 5-10%
+stronger") = All Stats +1 / 2 / 3 / 5% (`finalPercent`) of the stage reached, while the friendship holds. Four outfits now, every class has all four (fights / riders 200+).
+Friendship Pups in the Sky Garden (user: "with a union you could keep one or two dogs in the garden"): Lumi (harvests +5%) and Comet (orders +5%), `Garden.petsList`
+`pupl` / `pupc` with `pact: true`: free to adopt only in a friendship, always out, not counted in `outMax` (`Garden.outCount`), perks and pictures only while it holds.

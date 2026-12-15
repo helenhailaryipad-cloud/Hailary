@@ -20159,3 +20159,15 @@ body[data-screen=pact] #stage>#main{inset:0!important;width:100%;height:100%;pad
 .pc-fsky .pc-lan.petal{bottom:auto;top:-5%}
 #stage #modal.pc-mpop .pc-acts :is(.pc-gold,.pc-lilac){padding:12px 0;font:800 16px/1 Arial}
 #stage .pc-festroom .pc-wal{font-size:min(3.4cqw,2.3cqh);color:#5a3a6a}
+/* Friendship stages (Bonus tab) */
+#stage .pc-heart em{font:800 min(2.5cqw,1.7cqh) Arial;font-style:normal;color:#7a5aa8;margin-top:2px}
+.pc-fsts{display:grid;gap:6px}
+.pc-fst{position:relative;display:grid;grid-template-columns:1fr auto auto;grid-template-rows:auto auto auto;column-gap:8px;align-items:center;padding:8px 12px;border-radius:12px;border:1.5px solid #ecdcf6;background:#fff}
+.pc-fst>b{font:800 min(3.2cqw,2.1cqh) Arial;color:#4a2a6a}
+.pc-fst>span{grid-column:1;font:700 min(2.6cqw,1.75cqh) Arial;color:#7a6a8a}
+.pc-fst>.pc-tog{color:#a0508a}
+.pc-fst>.pc-tile{grid-column:2;grid-row:1/4}
+.pc-fst>button,.pc-fst>i{grid-column:3;grid-row:1/4}
+#stage #main .pc-fst .pc-gold{padding:.6em 1.1em;flex:none}
+.pc-fst>i{font-style:normal;font:900 18px Arial;color:#2a9a4a}
+.pc-fst.here{border-color:#e0b450;background:linear-gradient(#fffdf2,#fff6d6)}

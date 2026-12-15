@@ -263,7 +263,7 @@ const reinaDresses = [
   ['phoenix','Phoenix Empress'], ['snowqueen','Crystal Snow Queen'], ['peacock','Peacock Jade'], ['galaxy','Starlit Galaxy'],
   ['mermaid','Mermaid Princess'], ['icequeen','Ice Queen'], ['sweetheart','Sweetheart'], ['dragonempress','Celestial Dragon Empress'],
   // Star Pact union outfits (pact.js): only from the union rites and the Union Store, never for gold
-  ['pactlantern','Lantern Promise'], ['pactmoon','Moonlit Accord']
+  ['pactlantern','Lantern Promise'], ['pactmoon','Moonlit Accord'], ['pactpicnic','Blossom Picnic'], ['pactcomet','Twin Comet']
 ].map(([id,outfit])=>({id,outfit,gold:1200,reinaOnly:true}));
 // Fashion themes: one gown per own avatar frame (WonderGear.avatarFrames: frame + bubble + gown + bow of one theme).
 // Gold price by the theme's rarity (placeholders).
@@ -281,7 +281,7 @@ const RITE_WINGS={'fashion-wing-32':'any Star Rite (ultra prize, 0.05%)','fashio
 function wingDungeonNote(id){return typeof WingRoom!=='undefined'&&WingRoom.getMorph(id)}
 // Supreme Set bows of their own (only from the Elite Sale's Weapon Pack, never for gold).
 const SUPREME_BOWS=new Set([64]);
-const PACT_LOOKS=new Set(['pactlantern','pactmoon']);
+const PACT_LOOKS=new Set(['pactlantern','pactmoon','pactpicnic','pactcomet']);
 const premiumLocked=id=>(PREMIUM_LOOKS.has(id)||PACT_LOOKS.has(id))&&!(ownsOutfit(id)||S.reinaFashion?.wingSkins?.includes(id)||S.reinaFashion?.wingSkin===id);
 function premiumNote(id){if(PACT_LOOKS.has(id))return toast('Star Pact outfit · perform a union rite (drawer → Star Pact)');if(wingDungeonNote(id))return toast('Dungeon wings · copies drop from dungeon guardians and Skyplume Spire (Wings room, Morphing)');if(RITE_WINGS[id])return toast('Star Rites exclusive · win it in '+RITE_WINGS[id]);toast('Supreme Set exclusive · find it in the Fashion Elite Sale')}
 for(const dress of reinaDresses)outfitCatalog[dress.id]=dress;

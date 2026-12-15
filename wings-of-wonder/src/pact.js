@@ -18,7 +18,14 @@ const Pact = {
       text: 'The grand rite by moonlight: the Moonlit Accord outfit, the biggest Love Lock and gifts.' }],
   outfits: {
     pactlantern: { name: 'Lantern Promise', stats: { attack: 40, health: 600, defense: 20 } },
-    pactmoon: { name: 'Moonlit Accord', stats: { attack: 60, health: 900, defense: 30 } } },
+    pactmoon: { name: 'Moonlit Accord', stats: { attack: 60, health: 900, defense: 30 } },
+    pactpicnic: { name: 'Blossom Picnic', stats: { attack: 80, health: 1200, defense: 40 } },
+    pactcomet: { name: 'Twin Comet', stats: { attack: 110, health: 1600, defense: 55 } } },
+  // Friendship stages (user 2026-12-15: "stage 1, 2, 3, 4 of friendship, an outfit each; upgrade it or switch"): reached by Love Lock level and
+  // days together, claimed by hand (outfit copy + coins). The Together bonus (All Stats %) of the stage holds while the friendship holds
+  // (user: "in other games two partners together are 5-10% stronger"). Stage 1 = the friendship itself.
+  fstages: [{ name: 'New Friends', lock: 0, days: 0, all: 1 }, { name: 'Good Friends', lock: 20, days: 7, all: 2, give: { coin: 200 } },
+    { name: 'Close Friends', lock: 45, days: 21, all: 3, outfit: 'pactpicnic', give: { coin: 400 } }, { name: 'Best Friends', lock: 75, days: 45, all: 5, outfit: 'pactcomet', give: { coin: 800 } }],
   outfitStep: .5,   // every further copy (tier) adds half of the first copy's stats
   // Union Bonus: Love Lock stages of 10 levels; a finished stage adds its % (only while the pact holds)
   stages: ['Kindness', 'Trust', 'Laughter', 'Promise', 'Comfort', 'Courage', 'Starlight', 'Harmony', 'Destiny', 'Forever'],
@@ -30,7 +37,8 @@ const Pact = {
     { id: 'rose', item: 'rose', n: 3, coin: 60, limit: 10 }, { id: 'ring', item: 'ring', n: 1, coin: 150, limit: 3 },
     { id: 'box', item: 'box', n: 1, coin: 400, limit: 1 }, { id: 'crystal', item: 'crystal', n: 10, coin: 80, limit: 5 },
     { id: 'shard', item: 'mirShard', n: 10, coin: 100, limit: 5 },
-    { id: 'olantern', item: 'pactlantern', n: 1, coin: 1500, limit: 1, outfit: true }, { id: 'omoon', item: 'pactmoon', n: 1, coin: 2500, limit: 1, outfit: true }],
+    { id: 'olantern', item: 'pactlantern', n: 1, coin: 1500, limit: 1, outfit: true }, { id: 'omoon', item: 'pactmoon', n: 1, coin: 2500, limit: 1, outfit: true },
+    { id: 'opicnic', item: 'pactpicnic', n: 1, coin: 3000, limit: 1, outfit: true }, { id: 'ocomet', item: 'pactcomet', n: 1, coin: 4000, limit: 1, outfit: true }],
   // Lantern Festival (the reference's wedding ceremony in the city, user photo 2026-12-15): after a pact, once per pact and only if
   // she wants, a 60-second celebration; AI guests and her own fireworks / petal rain / lantern envelopes raise the Joy gauge;
   // 520 / 1,314 / 3,344 pay prizes. Guests add `guestPerSec`; her acts cost gold or prisms and add their joy.
@@ -58,9 +66,9 @@ const Pact = {
     const r = this.rites[i], v = this.read(s, now);
     if (!r) return 'No such rite';
     if (!partner) return 'Choose a partner';
-    if (v.p && v.p !== partner) return 'You are in a pact with someone else';
+    if (v.p && v.p !== partner) return 'You are already friends with someone else';
     if (!v.p && !this.canPartner(partner, hearts)) return `Reach ${this.needHearts} hearts with your partner first`;
-    if (v.done.includes(i)) return 'Done in this pact';
+    if (v.done.includes(i)) return 'Done in this friendship';
     if (r.cost.pearls && (s.pearls || 0) < r.cost.pearls) return 'Not enough Moon Pearls';
     if (r.cost.prisms && (s.scales || 0) < r.cost.prisms) return 'Not enough prisms';
     return '';
@@ -77,7 +85,7 @@ const Pact = {
     if (typeof Vow !== 'undefined') { if (!s.vow) s.vow = Vow.fresh(now); s.vow.lock = (s.vow.lock || 0) + r.lock; Vow.take(s.vow, r.give); }
     return { ok: true, first, rite: r, outfit: r.outfit, newOutfit: !had, coin: r.coin, lock: r.lock, give: r.give };
   },
-  end(s, now = Date.now()) { const v = this.state(s, now); if (!v.p) return false; v.p = null; v.at = 0; v.done = []; v.chest = 0; v.ann = 0; delete v.fest; return true; },
+  end(s, now = Date.now()) { const v = this.state(s, now); if (!v.p) return false; v.p = null; v.at = 0; v.done = []; v.chest = 0; v.ann = 0; delete v.fest; delete v.sg; return true; },
   chestAt(s) { const v = s.pact; return v?.p ? (v.chest || v.at) + this.chestDays * this.dayMs : 0; },
   chestReady(s, now = Date.now()) { return this.on(s) && now >= this.chestAt(s); },
   claimChest(s, now = Date.now()) {
@@ -98,7 +106,7 @@ const Pact = {
     if (this.left(s, w, now) <= 0) return 'Sold out this week';
     if (w.outfit && !this.owns(s, w.item)) return 'Get the outfit in a rite first';
     if (w.outfit && this.copies(s, w.item) >= this.outfitMax) return 'Top tier';
-    if ((v.coin || 0) < w.coin) return 'Not enough Union Coins';
+    if ((v.coin || 0) < w.coin) return 'Not enough Friendship Coins';
     return '';
   },
   buy(s, id, now = Date.now()) {
@@ -110,6 +118,16 @@ const Pact = {
     else { if (!s.vow) s.vow = Vow.fresh(now); Vow.take(s.vow, { [w.item]: w.n }); }
     return { ok: true, ware: w };
   },
+  fStage(s, now = Date.now()) { if (!this.on(s)) return 0; const lv = this.lockLv(s), d = this.days(s, now); let k = 0; this.fstages.forEach((x, i) => { if (lv >= x.lock && d >= x.days) k = i + 1; }); return k; },
+  stageWhy(s, k, now = Date.now()) { const x = this.fstages[k - 1]; if (!x || k < 2) return 'No reward'; if (!this.on(s)) return 'Make a friendship first'; if ((s.pact.sg || 1) >= k) return 'Claimed';
+    if (this.lockLv(s) < x.lock) return `Love Lock ${x.lock} needed`; if (this.days(s, now) < x.days) return `${x.days} days together needed`; if ((s.pact.sg || 1) < k - 1) return 'Claim the stage before'; return ''; },
+  stageClaim(s, k, now = Date.now()) {
+    if (this.stageWhy(s, k, now)) return null; const x = this.fstages[k - 1], v = this.state(s, now); v.sg = k; v.coin = (v.coin || 0) + (x.give?.coin || 0);
+    if (x.outfit) v.own = { ...v.own, [x.outfit]: Math.min(this.outfitMax, this.copies(s, x.outfit) + 1) };
+    return { stage: x, outfit: x.outfit || null, coin: x.give?.coin || 0 };
+  },
+  stageDue(s, now = Date.now()) { const k = (s.pact?.sg || 1) + 1; return k <= this.fstages.length && !this.stageWhy(s, k, now); },
+  together(s, now = Date.now()) { const k = this.fStage(s, now); return k ? { finalPercent: this.fstages[k - 1].all } : {}; },
   festOpen(s) { return this.on(s) && !s.pact.fest; },
   festAct(s, id, used) { const a = this.fest.acts.find(x => x.id === id); if (!a) return { ok: false, why: 'No such act' }; if ((used[id] || 0) >= a.max) return { ok: false, why: 'Used up' };
     if (a.cost.gold && (s.gold || 0) < a.cost.gold) return { ok: false, why: 'Not enough gold' }; if (a.cost.prisms && (s.scales || 0) < a.cost.prisms) return { ok: false, why: 'Not enough prisms' };
@@ -133,10 +151,10 @@ const Pact = {
   bonus(s) {
     const b = {}, add = o => { for (const [k, n] of Object.entries(o)) b[k] = Math.round(((b[k] || 0) + n) * 100) / 100; };
     for (const id of Object.keys(this.outfits)) add(this.outfitStats(id, this.copies(s, id)));
-    if (this.on(s)) add(this.unionStats(s));
+    if (this.on(s)) { add(this.unionStats(s)); add(this.together(s)); }
     return b;
   },
-  due(s, now = Date.now()) { return this.chestReady(s, now) || this.annDue(s, now) > 0; },
+  due(s, now = Date.now()) { return this.chestReady(s, now) || this.annDue(s, now) > 0 || this.stageDue(s, now); },
   valid(v) {
     if (v === undefined) return true;
     const i = (x, a, b) => Number.isInteger(x) && x >= a && x <= b, obj = o => !!o && typeof o === 'object' && !Array.isArray(o);
@@ -144,7 +162,7 @@ const Pact = {
       && Array.isArray(v.done) && new Set(v.done).size === v.done.length && v.done.every(x => i(x, 0, this.rites.length - 1)) && (v.p || !v.done.length)
       && Number.isSafeInteger(v.chest) && v.chest >= 0 && i(v.coin, 0, 1e8) && obj(v.own) && Object.entries(v.own).every(([k, n]) => !!this.outfits[k] && i(n, 0, this.outfitMax))
       && i(v.wk, -1e6, 1e7) && obj(v.b) && Object.entries(v.b).every(([k, n]) => { const w = this.wares.find(x => x.id === k); return !!w && i(n, 0, w.limit); })
-      && i(v.ann, 0, 1e4) && i(v.n || 0, 0, 1e4) && (v.fest === undefined || (i(v.fest, 1, 1e6) && !!v.p));
+      && i(v.ann, 0, 1e4) && i(v.n || 0, 0, 1e4) && (v.fest === undefined || (i(v.fest, 1, 1e6) && !!v.p)) && (v.sg === undefined || (i(v.sg, 1, this.fstages.length) && !!v.p));
   }
 };
 if (typeof globalThis !== 'undefined') globalThis.Pact = Pact;
@@ -180,15 +198,15 @@ function pcArt(n) { return `<i class="pc-art" style="background-image:url('${art
 function pcCoinIco() { return pcArt(0); }
 function showPact() {
   const v = Pact.read(S), on = Pact.on(S), dot = Pact.due(S);
-  const top = `<div class="pc-top"><button class="pc-back" data-back aria-label="Back" onclick="pcBack()">‹</button><b class="pc-ribbon">Star Pact</b><span class="pc-wal">${uiIcon('pearl')}${fmt(S.pearls || 0)}</span><span class="pc-wal">${uiIcon('prism')}${fmt(S.scales || 0)}</span><span class="pc-wal">${pcCoinIco()}${fmt(v.coin || 0)}</span><button class="pc-help" onclick="pcRules()" aria-label="Rules">${denPlain}?</button></div>`;
-  const nav = `<div class="pc-nav">${[['pact', 'Pact', dot], ['bonus', 'Union Bonus', false], ['store', 'Union Store', Pact.annDue(S) > 0]].map(([k, n, d]) => `<button class="${pcTab === k ? 'on' : ''}" onclick="pcTab='${k}';showPact()">${denPlain}${n}${d ? '<i class="pc-dot"></i>' : ''}</button>`).join('')}</div>`;
+  const top = `<div class="pc-top"><button class="pc-back" data-back aria-label="Back" onclick="pcBack()">‹</button><b class="pc-ribbon">Friendship</b><span class="pc-wal">${uiIcon('pearl')}${fmt(S.pearls || 0)}</span><span class="pc-wal">${uiIcon('prism')}${fmt(S.scales || 0)}</span><span class="pc-wal">${pcCoinIco()}${fmt(v.coin || 0)}</span><button class="pc-help" onclick="pcRules()" aria-label="Rules">${denPlain}?</button></div>`;
+  const nav = `<div class="pc-nav">${[['pact', 'Friendship', dot], ['bonus', 'Bonus', Pact.stageDue(S)], ['store', 'Store', Pact.annDue(S) > 0]].map(([k, n, d]) => `<button class="${pcTab === k ? 'on' : ''}" onclick="pcTab='${k}';showPact()">${denPlain}${n}${d ? '<i class="pc-dot"></i>' : ''}</button>`).join('')}</div>`;
   const body = pcTab === 'bonus' ? pcBonusView() : pcTab === 'store' ? pcStoreView() : pcPactView();
   $('#main').innerHTML = `<section class="pc-room pc-${pcTab}" style="--pc-bg:url('${artPath('pact-bg')}')">${top}${body}${nav}</section>`;
 }
 function pcPactView() {
   const v = Pact.read(S), on = Pact.on(S), mid = on ? v.p : pcPick || null, m = pcMate(mid), h = m ? pcHearts(m.id) : 0;
   const pair = `<div class="pc-pair"><div class="pc-fig me"><img src="${pcHeroFig()}" alt=""><span>${esc(S.name === 'REINA' ? 'Reina' : S.name)}</span></div>
-    <div class="pc-heart">${on ? `<b>${Pact.days(S)}</b><small>day${Pact.days(S) > 1 ? 's' : ''} together</small>` : '<b>♥</b>'}</div>
+    <div class="pc-heart">${on ? `<b>${Pact.days(S)}</b><small>day${Pact.days(S) > 1 ? 's' : ''} together</small><em>${Pact.fstages[Pact.fStage(S) - 1].name}</em>` : '<b>♥</b>'}</div>
     <div class="pc-fig him">${m ? `<img src="${pcFig(m)}" alt=""><span>${esc(pcName(m))}${Pact.isHero(m.id) ? '' : ' <small>AI</small>'}</span>` : `<div class="pc-empty">?</div>`}</div></div>`;
   const pick = on ? `<div class="pc-sel on"><span>${pcFace(m)}<b>${esc(pcName(m))}</b><small>${Pact.isHero(m.id) ? 'Your hero' : '♥'.repeat(Math.floor(h)) + '♡'.repeat(5 - Math.floor(h))}</small></span>${Pact.festOpen(S) ? `<button class="pc-chest pc-festbtn ready" onclick="pcFestAsk()">${denPlain}<i class="pc-lanico"></i><small>Festival</small></button>` : ''}<button class="pc-chest ${Pact.chestReady(S) ? 'ready' : ''}" onclick="pcChest()">${denPlain}${pcArt(1)}<small>${Pact.chestReady(S) ? 'Open!' : pcLeft(Pact.chestAt(S) - Date.now())}</small></button></div>`
     : `<button class="pc-sel" onclick="pcPartner()">${denPlain}${m ? `<span>${pcFace(m)}<b>${esc(pcName(m))}</b><small>${Pact.isHero(m.id) ? 'Your hero' : '♥'.repeat(Math.floor(h)) + '♡'.repeat(5 - Math.floor(h)) + (h >= Pact.needHearts ? '' : ' · needs ' + Pact.needHearts)}</small></span>` : '<span><b>Choose a partner</b></span>'}<i>▾</i></button>`;
@@ -196,13 +214,13 @@ function pcPactView() {
     const done = v.done.includes(i) && on, cost = r.cost.pearls ? `${uiIcon('pearl')}${fmt(r.cost.pearls)}` : `${uiIcon('prism')}${fmt(r.cost.prisms)}`;
     return `<div class="pc-rite ${pcRite === i ? 'on' : ''} ${done ? 'done' : ''}" role="button" tabindex="0" onclick="pcRite=${i};showPact()"><b class="pc-rn r${i}">${r.name}</b>
       <span class="pc-rt">${pcTile(r.outfit)}${pcTile('lock', r.lock)}${r.cere ? pcTile('cere') : pcTile('coin', r.coin)}</span>
-      <span class="pc-rc">${cost}</span><small>${done ? 'Done ✓' : 'Once per pact'}</small></div>`;
+      <span class="pc-rc">${cost}</span><small>${done ? 'Done ✓' : 'Once per friendship'}</small></div>`;
   }).join('');
   const why = Pact.riteWhy(S, pcRite, mid, h), r = Pact.rites[pcRite];
   return `<div class="pc-stage">${pair}</div>${pick}<div class="pc-rites">${cards}</div>
     <p class="pc-note">${esc(r.text)}</p>
-    <div class="pc-acts">${on ? `<button class="pc-lilac" onclick="pcEndAsk()">${denPlain}End the pact</button>` : `<button class="pc-lilac" onclick="pcSteps()">${denPlain}How it works</button>`}
-      <button class="pc-gold" ${why ? 'disabled' : ''} onclick="pcDo()">${denPlain}${on ? 'Perform the rite' : 'Make the pact'}</button></div>
+    <div class="pc-acts">${on ? `<button class="pc-lilac" onclick="pcEndAsk()">${denPlain}End the friendship</button>` : `<button class="pc-lilac" onclick="pcSteps()">${denPlain}How it works</button>`}
+      <button class="pc-gold" ${why ? 'disabled' : ''} onclick="pcDo()">${denPlain}${on ? 'Perform the rite' : 'Become friends'}</button></div>
     ${why ? `<p class="pc-why">${esc(why)}</p>` : ''}`;
 }
 function pcLeft(ms) { ms = Math.max(0, ms); const h = Math.floor(ms / 36e5), d = Math.floor(h / 24); return d ? d + 'd ' + (h % 24) + 'h' : h + 'h ' + Math.floor(ms % 36e5 / 6e4) + 'm'; }
@@ -211,25 +229,32 @@ function pcBonusView() {
   const rows = Pact.stages.map((n, i) => { const k = i + 1, p = Pact.stagePct(k), got = done >= k;
     return `<div class="pc-stg ${got ? 'got' : ''}"><b>Love Lock of ${n}<small>Lv. ${k * 10}</small></b><span>ATK Bonus ${p}%</span><span>HP Bonus ${p}%</span><span>ARP Bonus ${p}%</span><span>DEF Bonus ${p}%</span>${got ? '<i>✓</i>' : ''}</div>`; }).join('');
   const own = Object.keys(Pact.outfits).filter(id => Pact.owns(S, id));
-  return `<div class="pc-panel pc-bonus"><p class="pc-head">Love Lock <b>${lv}/${max}</b> · Union Bonus <b class="${on ? 'ok' : 'off'}">${on ? 'Active' : 'Not active'}</b></p>
-    <p class="pc-note">Every 10 Love Lock levels finish a stage. Finished stages add their bonus while you are in a pact. Love Lock grows with Blossom Vow gifts and the rites.</p>
+  const fk = Pact.fStage(S), sg = S.pact?.sg || 1;
+  const fst = Pact.fstages.map((x, i) => { const k = i + 1, why = Pact.stageWhy(S, k), got = on && sg >= k, here = on && fk >= k;
+    return `<div class="pc-fst ${here ? 'here' : ''}"><b>${k}. ${x.name}</b><span>${k === 1 ? 'Make a friendship' : `Love Lock ${x.lock} · ${x.days} days together`}</span><span class="pc-tog">Together: All Stats +${x.all}%</span>
+      ${x.outfit ? pcTile(x.outfit) : ''}${k > 1 ? (got ? '<i>✓</i>' : `<button class="pc-gold" ${why ? 'disabled' : ''} onclick="pcStage(${k})">${denPlain}Claim</button>`) : ''}</div>`; }).join('');
+  return `<div class="pc-panel pc-bonus"><p class="pc-head">Friendship stage <b class="${on ? 'ok' : 'off'}">${on ? Pact.fstages[fk - 1].name : 'No friendship'}</b></p>
+    <p class="pc-note">Stages grow with the Love Lock and your days together. Each one raises the Together bonus while the friendship holds, stages 3 and 4 bring a new outfit.</p>
+    <div class="pc-fsts">${fst}</div>
+    <p class="pc-head">Love Lock <b>${lv}/${max}</b> · Friendship Bonus <b class="${on ? 'ok' : 'off'}">${on ? 'Active' : 'Not active'}</b></p>
+    <p class="pc-note">Every 10 Love Lock levels finish a stage. Finished stages add their bonus while the friendship holds. Love Lock grows with Blossom Vow gifts and the rites.</p>
     <div class="pc-stgs">${rows}</div>
-    ${own.length ? `<p class="pc-head">Union outfits</p><div class="pc-outs">${own.map(id => { const st = Pact.outfitStats(id, Pact.copies(S, id)); return `<button onclick="pcOutfitCard('${id}')">${denPlain}${pcTile(id)}<span><b>${Pact.outfits[id].name} <small>T${Pact.copies(S, id)}</small></b><small>ATK +${st.attack} · HP +${fmt(st.health)} · DEF +${st.defense}</small></span></button>`; }).join('')}</div>` : ''}
+    ${own.length ? `<p class="pc-head">Friendship outfits</p><div class="pc-outs">${own.map(id => { const st = Pact.outfitStats(id, Pact.copies(S, id)); return `<button onclick="pcOutfitCard('${id}')">${denPlain}${pcTile(id)}<span><b>${Pact.outfits[id].name} <small>T${Pact.copies(S, id)}</small></b><small>ATK +${st.attack} · HP +${fmt(st.health)} · DEF +${st.defense}</small></span></button>`; }).join('')}</div>` : ''}
     <div class="pc-acts"><button class="pc-gold" onclick="go('vow')">${denPlain}Raise the Love Lock</button></div></div>`;
 }
 function pcStoreView() {
   const v = Pact.read(S), ann = Pact.annDue(S);
   const ware = w => { const why = Pact.wareWhy(S, w), name = Pact.outfits[w.item] ? Pact.outfits[w.item].name + ' copy' : w.item === 'mirShard' ? 'Mirage Shard' : Vow.names[w.item];
-    return `<button class="pc-ware" ${why ? 'data-off' : ''} onclick="pcBuy('${w.id}')">${denPlain}${pcTile(w.item, w.n)}<b>${esc(name)}</b><small>${Pact.left(S, w)}/${w.limit} this week</small><span class="pc-price">${pcCoinIco()}${fmt(w.coin)}</span>${why && why !== 'Not enough Union Coins' ? `<em>${esc(why)}</em>` : ''}</button>`; };
-  return `<div class="pc-panel pc-store"><p class="pc-head">Union Coins <b>${fmt(v.coin || 0)}</b></p>
+    return `<button class="pc-ware" ${why ? 'data-off' : ''} onclick="pcBuy('${w.id}')">${denPlain}${pcTile(w.item, w.n)}<b>${esc(name)}</b><small>${Pact.left(S, w)}/${w.limit} this week</small><span class="pc-price">${pcCoinIco()}${fmt(w.coin)}</span>${why && why !== 'Not enough Friendship Coins' ? `<em>${esc(why)}</em>` : ''}</button>`; };
+  return `<div class="pc-panel pc-store"><p class="pc-head">Friendship Coins <b>${fmt(v.coin || 0)}</b></p>
     ${Pact.on(S) ? `<div class="pc-ann ${ann > 0 ? 'ready' : ''}">${pcArt(2)}<span><b>Anniversary gift</b><small>${ann > 0 ? 'Ready!' : 'Every ' + Pact.annDays + ' days together · next in ' + (Pact.annDays - (Pact.days(S) - 1) % Pact.annDays) + ' days'}</small></span><button class="pc-gold" ${ann > 0 ? '' : 'disabled'} onclick="pcAnn()">${denPlain}Claim</button></div>` : ''}
     <div class="pc-wares">${Pact.wares.map(ware).join('')}</div>
-    <p class="pc-note">Union Coins come from the rites, the union chest, anniversaries and every Twin Mirage run while you are in a pact.</p></div>`;
+    <p class="pc-note">Friendship Coins come from the rites, the friendship chest, anniversaries and every Twin Mirage run while the friendship holds.</p></div>`;
 }
-function pcRules() { rulesPop(`<h3>Star Pact</h3><p>A union of two adventurers, any two: friends, two girls, two boys, a girl and a boy. Choose an AI friend you share ${Pact.needHearts} hearts with, or one of your own other heroes.</p><p>The first rite makes the pact. Each rite can be done once per pact and gives a union outfit, Love Lock EXP and Union Coins. The rites with a ceremony also bring gifts.</p><p>Every ${Pact.chestDays} days a union chest, every ${Pact.annDays} days an anniversary gift. Love Lock stages give the Union Bonus while you are in a pact.</p><p>Ending the pact keeps your outfits, titles and coins; only the Union Bonus stops.</p>`); }
+function pcRules() { rulesPop(`<h3>Friendship</h3><p>A friendship of two adventurers, any two: two girls, two boys, a girl and a boy. Choose an AI friend you share ${Pact.needHearts} hearts with, or one of your own other heroes.</p><p>The first rite seals the friendship. Each rite can be done once per friendship and gives a friendship outfit, Love Lock EXP and Friendship Coins; the rites with a ceremony also bring gifts.</p><p>Four friendship stages grow with the Love Lock and your days together: each raises the Together bonus (All Stats +1% ... +5%) while the friendship holds, stages 3 and 4 bring new outfits.</p><p>Every ${Pact.chestDays} days a friendship chest, every ${Pact.annDays} days an anniversary gift, a Lantern Festival once per friendship, and two Friendship Pups for your Sky Garden.</p><p>Ending the friendship keeps your outfits, titles and coins; only the bonuses stop.</p>`); }
 function pcSteps() {
-  const st = [['Meet', 'Make friends and share hearts, or pick one of your own heroes.'], ['Choose a rite', 'Lantern Rite for Moon Pearls, Starlight or Moonlit Grand Rite for prisms.'], ['The ceremony', 'Lanterns rise and the pact is sealed.'], ['Together', 'Union outfits, Love Lock stages, the union chest and the store.']];
-  rulesPop(`<h3>How the Star Pact works</h3>${st.map(([a, b], i) => `<p><b>${i + 1}. ${a}</b><br>${b}</p>`).join('')}`);
+  const st = [['Meet', 'Make friends and share hearts, or pick one of your own heroes.'], ['Choose a rite', 'Lantern Rite for Moon Pearls, Starlight or Moonlit Grand Rite for prisms.'], ['The ceremony', 'Lanterns rise and the pact is sealed.'], ['Together', 'Friendship outfits, Love Lock stages, the friendship chest and the store.']];
+  rulesPop(`<h3>How Friendship works</h3>${st.map(([a, b], i) => `<p><b>${i + 1}. ${a}</b><br>${b}</p>`).join('')}`);
 }
 function pcPartner() {
   const list = pcMates();
@@ -245,7 +270,7 @@ function pcDo() {
 }
 function pcCeremony(r, m) {
   const show = () => { const tiles = [pcTile(r.outfit), pcTile('lock', r.lock), pcTile('coin', r.coin), ...Object.entries(r.give).map(([k, n]) => pcTile(k, n))].join('');
-    resultShow({ win: true, title: r.first ? 'Star Pact sealed!' : r.rite.name + ' done!', kicker: esc(S.name === 'REINA' ? 'Reina' : S.name) + ' ♥ ' + esc(pcName(m)), stars: 3, body: `<div class="pc-gain">${tiles}</div>${r.newOutfit ? `<p class="pc-note">New outfit: ${Pact.outfits[r.outfit].name}. Wear it in Fashion.</p>` : `<p class="pc-note">${Pact.outfits[r.outfit].name} rises to T${Pact.copies(S, r.outfit)}.</p>`}`, buttons: [['Confirm', 'gold', r.first && Pact.festOpen(S) ? 'pcFestAsk()' : 'showPact()']] }); showPact(); };
+    resultShow({ win: true, title: r.first ? 'Friendship sealed!' : r.rite.name + ' done!', kicker: esc(S.name === 'REINA' ? 'Reina' : S.name) + ' ♥ ' + esc(pcName(m)), stars: 3, body: `<div class="pc-gain">${tiles}</div>${r.newOutfit ? `<p class="pc-note">New outfit: ${Pact.outfits[r.outfit].name}. Wear it in Fashion.</p>` : `<p class="pc-note">${Pact.outfits[r.outfit].name} rises to T${Pact.copies(S, r.outfit)}.</p>`}`, buttons: [['Confirm', 'gold', r.first && Pact.festOpen(S) ? 'pcFestAsk()' : 'showPact()']] }); showPact(); };
   if (!r.rite.cere && !r.first) return show();
   const el = document.createElement('div'); el.className = 'pc-cere';
   el.innerHTML = `<div class="pc-cbg" style="background-image:url('${artPath('pact-bg')}')"></div>${Array.from({ length: 14 }, (_, i) => `<i class="pc-lan" style="left:${6 + i * 6.5}%;animation-delay:${(i % 5) * .35}s"></i>`).join('')}
@@ -254,22 +279,22 @@ function pcCeremony(r, m) {
   el.onclick = fin; setTimeout(fin, 4200);
 }
 function pcEndAsk() {
-  popup(`<div class="pc-pop"><h3>End the pact?</h3><p class="pc-note">You keep your outfits, titles and Union Coins. The Union Bonus stops until you make a new pact; the rites can be done again with a new partner.</p><div class="pc-acts"><button class="pc-lilac" onclick="$('#modal').close()">${denPlain}Keep it</button><button class="pc-gold" onclick="pcEnd()">${denPlain}End the pact</button></div></div>`);
+  popup(`<div class="pc-pop"><h3>End the friendship?</h3><p class="pc-note">You keep your outfits, titles and Friendship Coins. The Friendship Bonus stops until you make a new friendship; the rites can be done again with a new partner.</p><div class="pc-acts"><button class="pc-lilac" onclick="$('#modal').close()">${denPlain}Keep it</button><button class="pc-gold" onclick="pcEnd()">${denPlain}End the friendship</button></div></div>`);
   $('#modal')?.classList?.add('bw-pop', 'pc-mpop');
 }
 function pcEnd() { $('#modal').close(); if (Pact.end(S)) { pcPick = null; save(); showPact(); } }
 function pcChest() {
-  const g = Pact.claimChest(S); if (!g) return toast('The union chest opens in ' + pcLeft(Pact.chestAt(S) - Date.now()));
-  save(); resultShow({ win: true, title: 'Union chest', stars: 0, body: `<div class="pc-gain">${pcTile('coin', g.coin)}${pcTile('rose', g.rose)}${pcTile('crystal', g.crystal)}${pcTile('mirShard', g.mirShard)}</div>`, buttons: [['Confirm', 'gold', '']] }); showPact();
+  const g = Pact.claimChest(S); if (!g) return toast('The friendship chest opens in ' + pcLeft(Pact.chestAt(S) - Date.now()));
+  save(); resultShow({ win: true, title: 'Friendship chest', stars: 0, body: `<div class="pc-gain">${pcTile('coin', g.coin)}${pcTile('rose', g.rose)}${pcTile('crystal', g.crystal)}${pcTile('mirShard', g.mirShard)}</div>`, buttons: [['Confirm', 'gold', '']] }); showPact();
 }
 function pcAnn() { const g = Pact.claimAnn(S); if (!g) return; save(); resultShow({ win: true, title: 'Happy anniversary!', stars: 0, body: `<div class="pc-gain">${pcTile('coin', g.coin)}${pcTile('box', g.box)}${pcTile('crystal', g.crystal)}</div>`, buttons: [['Confirm', 'gold', '']] }); showPact(); }
 function pcBuy(id) { const r = Pact.buy(S, id); if (!r.ok) return toast(r.why); save(); showPact(); }
 function pcOutfitCard(id) {
   const o = Pact.outfits[id], c = Pact.copies(S, id), st = Pact.outfitStats(id, Math.max(1, c)), nx = Pact.outfitStats(id, Math.min(Pact.outfitMax, Math.max(1, c) + 1));
   const pic = heroPainted() ? artPath(heroPainted().art + '-look-' + id) : artPath('fit-icon-' + id);
-  popup(`<div class="pc-pop pc-ocard"><img src="${pic}" alt=""><h3>${o.name} <small>SR</small></h3><p class="pc-note">Union outfit · ${c ? 'Owned · T' + c : 'From a Star Pact rite'}</p>
+  popup(`<div class="pc-pop pc-ocard"><img src="${pic}" alt=""><h3>${o.name} <small>SR</small></h3><p class="pc-note">Friendship outfit · ${c ? 'Owned · T' + c : 'From a friendship rite'}</p>
     <div class="pc-ost">${Object.keys(st).map(k => `<span>${{ attack: 'ATK', health: 'HP', defense: 'DEF' }[k]} <b>+${fmt(st[k])}</b>${c && c < Pact.outfitMax ? ` <em>▲ ${fmt(nx[k] - st[k])}</em>` : ''}</span>`).join('')}</div>
-    <p class="pc-note">A second copy from another rite or the Union Store raises its tier.</p>${c ? `<div class="pc-acts"><button class="pc-gold" onclick="$('#modal').close();go('fashion')">${denPlain}Wear in Fashion</button></div>` : ''}</div>`);
+    <p class="pc-note">A second copy from another rite or the Friendship Store raises its tier.</p>${c ? `<div class="pc-acts"><button class="pc-gold" onclick="$('#modal').close();go('fashion')">${denPlain}Wear in Fashion</button></div>` : ''}</div>`);
   $('#modal')?.classList?.add('bw-pop', 'pc-mpop');
 }
 
@@ -278,7 +303,7 @@ let pcFest = null, pcFestTimer = 0;
 function pcFestAsk() {
   if (!Pact.festOpen(S)) return showPact();
   const g = Pact.fest.goals.map(x => fmt(x.at)).join(' · ');
-  popup(`<div class="pc-pop pc-fask"><h3>Hold a Lantern Festival?</h3><p class="pc-note">Friends gather on the terrace for one minute. Guests cheer, and your fireworks, petal rain and lantern envelopes raise the Joy gauge. At ${g} Joy everyone gets a prize.</p><p class="pc-note">Once per pact. You can hold it later from the Pact page.</p><div class="pc-acts"><button class="pc-lilac" onclick="$('#modal').close();showPact()">${denPlain}Maybe later</button><button class="pc-gold" onclick="$('#modal').close();pcFestStart()">${denPlain}Hold it now</button></div></div>`);
+  popup(`<div class="pc-pop pc-fask"><h3>Hold a Lantern Festival?</h3><p class="pc-note">Friends gather on the terrace for one minute. Guests cheer, and your fireworks, petal rain and lantern envelopes raise the Joy gauge. At ${g} Joy everyone gets a prize.</p><p class="pc-note">Once per friendship. You can hold it later from the Friendship page.</p><div class="pc-acts"><button class="pc-lilac" onclick="$('#modal').close();showPact()">${denPlain}Maybe later</button><button class="pc-gold" onclick="$('#modal').close();pcFestStart()">${denPlain}Hold it now</button></div></div>`);
   $('#modal')?.classList?.add('bw-pop', 'pc-mpop');
 }
 function pcFestStart() {
@@ -318,4 +343,9 @@ function pcFestFinish() {
   if (!r) return;
   const tiles = Object.entries(r.give).map(([k, n]) => pcTile(k, n)).join('');
   resultShow({ win: r.goals > 0, title: r.goals ? 'What a festival!' : 'The festival is over', kicker: 'Joy ' + fmt(r.joy), stars: r.goals, body: r.goals ? `<div class="pc-gain">${tiles}</div>` : '<p class="pc-note">The Joy gauge did not reach 520.</p>', buttons: [['Confirm', 'gold', '']] });
+}
+
+function pcStage(k) {
+  const r = Pact.stageClaim(S, k); if (!r) return toast(Pact.stageWhy(S, k)); save(); showPact();
+  resultShow({ win: true, title: r.stage.name + '!', kicker: 'Together: All Stats +' + r.stage.all + '%', stars: Math.min(3, k), body: `<div class="pc-gain">${r.outfit ? pcTile(r.outfit) : ''}${pcTile('coin', r.coin)}</div>${r.outfit ? `<p class="pc-note">New outfit: ${Pact.outfits[r.outfit].name}. Wear it in Fashion.</p>` : ''}`, buttons: [['Confirm', 'gold', '']] });
 }
