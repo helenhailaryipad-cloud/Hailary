@@ -17,12 +17,12 @@ const DragonRoom = {
   tier(lv) { return Math.floor(lv / 10) + 1; },
   star(lv) { return lv % 10; },
   need(lv) { return 900 + 100 * this.tier(lv); },
-  perLv: { attack: 5, health: 100, penetration: 2, defense: 2, elementalDefense: 1 },
+  perLv: { attack: 15, health: 300, penetration: 6, defense: 6, elementalDefense: 3 },   // x3 since 2026-12-15 (opens at Lv. 1000: 365-day sim gave 1.7% of power)
   tierPct: .5,   // Dragon Bonus % per tier reached above T1
   souls: [
-    { id: 'sdVirid', name: 'Virid Crystal', give: { penetration: 3 }, cap: lv => 20 * DragonRoom.tier(lv) },
-    { id: 'sdLotus', name: 'Lotus Crystal', give: { penetration: 6, defense: 6 }, pct: 2, cap: lv => Math.floor(DragonRoom.tier(lv) / 5) },
-    { id: 'sdOcean', name: 'Tidal Crystal', give: { defense: 3 }, cap: lv => 20 * DragonRoom.tier(lv) }],
+    { id: 'sdVirid', name: 'Virid Crystal', give: { penetration: 9 }, cap: lv => 20 * DragonRoom.tier(lv) },
+    { id: 'sdLotus', name: 'Lotus Crystal', give: { penetration: 18, defense: 18 }, pct: 2, cap: lv => Math.floor(DragonRoom.tier(lv) / 5) },
+    { id: 'sdOcean', name: 'Tidal Crystal', give: { defense: 9 }, cap: lv => 20 * DragonRoom.tier(lv) }],
   skills: [
     { id: 'scale', name: 'Dragonscale Ward', at: 4, fx: { damageReduction: .3 }, text: 'Passive: spirit scales soften every blow she takes.' },
     { id: 'claw', name: 'Mistclaw Rend', at: 50, fx: { attackPercent: .5 }, text: 'The dragon rakes the foe with claws of cold light.' },
@@ -33,8 +33,8 @@ const DragonRoom = {
   basic: { id: 'mist', name: 'Mistwing Dragon' },
   looks: [
     // reference UR Purple Flame ATK 4,800 HP 48,000 ARP / DEF 2,400 + Dragon Bonus 10% a star; Radiant half of it with ELEM lines
-    { id: 'amethyst', name: 'Amethyst Blaze Dragon', item: 'sdAmethyst', rar: 'UR', stats: { attack: 120, health: 1200, penetration: 60, defense: 60, dragonPct: 10 } },
-    { id: 'dawn', name: 'Dawnlight Dragon', item: 'sdDawn', rar: 'UR', stats: { attack: 60, health: 600, elementalAttack: 30, elementalDefense: 30, dragonPct: 10 } },
+    { id: 'amethyst', name: 'Amethyst Blaze Dragon', item: 'sdAmethyst', rar: 'UR', stats: { attack: 360, health: 3600, penetration: 180, defense: 180, dragonPct: 10 } },
+    { id: 'dawn', name: 'Dawnlight Dragon', item: 'sdDawn', rar: 'UR', stats: { attack: 180, health: 1800, elementalAttack: 90, elementalDefense: 90, dragonPct: 10 } },
     // reference SP Emerald: huge flat stats + ATK% 7.5 + HP Bonus 7.5
     { id: 'jade', name: 'Jadecrown Dragon', item: 'sdJade', rar: 'SP', stats: { attack: 2400, health: 24000, penetration: 1200, defense: 1200, attackPercent: 7.5, healthPercent: 7.5 } },
     { id: 'night', name: 'Nightfire Dragon', item: 'sdNight', rar: 'SP', stats: { attack: 2400, health: 24000, elementalAttack: 1200, elementalDefense: 1200, damageBonus: 5, attackPercent: 7.5 } }],

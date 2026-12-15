@@ -190,12 +190,18 @@ const ASCENT = {
   all() { return this.order.map(k => this.rooms[k]); },
   bonus(s) { const out = {}; for (const r of this.all()) for (const [k, n] of Object.entries(r.bonus(s))) out[k] = Math.round(((out[k] || 0) + n) * 100) / 100; return out; },
   valid(s) { return this.all().every(r => r.valid(s[r.save])); },
+  mul: { crown: 4, heart: 5, lantern: 6, tome: 7, zodiac: 8 },
+  flat: ['attack', 'health', 'defense', 'penetration', 'elementalAttack', 'elementalDefense'],
   screens: {}, byDun: {}
 };
 for (const key of ASCENT.order) {
   const c = ASCENT.rooms[key], P = c.p, cap = t => t[0].toUpperCase() + t.slice(1);
   c.ess = P + 'Essence';
   c.looks = c.looks.map(([id, name, rar]) => ({ id, name, rar, item: P + cap(id), stats: { ...ASCENT.lookStats[rar] } }));
+  // late rooms open when the hero is already many times stronger than at Radiance (Lv. 600): flat stats x `ASCENT.mul[room]`
+  // (2026-12-15, 365-day sim: at Radiance scale Starcrown gave 1.7% of power after 115 days); percent lines unchanged
+  const m = ASCENT.mul[key], up = o => { for (const k of ASCENT.flat) if (o[k]) o[k] = Math.round(o[k] * m); };
+  up(c.perLv); for (const f of c.feeds) up(f.give); for (const l of c.looks) up(l.stats);
   c.items = {
     [c.ess]: { id: c.ess, name: c.name + ' Essence', kind: c.name + ' Material', rarity: 'p', text: 'Raises the ' + c.name + '\'s Blessing Points by 10. Use it in the ' + c.name + ' room. ' + c.dun.name + ' (Gameplay, Material) gives it.' },
     ...Object.fromEntries(c.feeds.map(f => [f.id, { id: f.id, name: f.name, kind: c.name + ' Material', rarity: f.pct ? 'r' : 'o', text: 'Use in the ' + c.name + ' room for good: ' + Object.entries(f.give).map(([k, n]) => (typeof WG_STAT !== 'undefined' && WG_STAT[k] || k) + ' +' + n).join(', ') + (f.pct ? ', ' + c.bonusName + ' +' + f.pct + '%. Limit: 1 per ten ' + c.name + ' levels.' : '. Limit: 10 per ' + c.name + ' level.') + ' ' + c.dun.name + ' gives it.' }])),
