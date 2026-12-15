@@ -4520,3 +4520,8 @@ Sim 180 days (level d90 / d180, power d90 / d180, growth % a day on days 90-120 
 whale 1.9x / 2.2x) because the server level evens out levels. General Store Materials now also sell Starmask stones (mkStone1 / 2), Starform
 draughts (frmDawn / Moon) and Bloom nectars (vnDew / vnBloom), appended to `Store.mats`; the sim's payers buy the list from the end (late
 items first). Effect on power is small (+0-12%). Not changed: room numbers. Placeholders.
+Correction (2026-12-15): the shrinking paid lead was a sim error: the bot never spent Moon Pearls (whale 23.6M, payer 2.4M, full 0.9M unspent
+on day 180). The bot now swaps pearls above a 50k reserve for rite tickets (`SIM_PEARL_KEEP`, `--noswap` to compare; Prism Bazaar swap, 100
+pearls a ticket, unlimited). Day 90 / 180 power: full 8.0M / 26.0M, pay 18.4M / 55.9M (2.3x / 2.15x full), whale 21.3M / 79.9M (2.7x / 3.1x);
+Star Rites = 29% of a full free player's power, 57% of the payer's, 61% of the whale's; full free ~65-90 pulls a rite. Growth on days 150-180:
+full 1.2%, pay 1.1%, whale 1.5% a day. No game numbers changed.
