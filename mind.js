@@ -2,7 +2,7 @@
 // Mind (2026-12-07): the reference opens a new system every ~50 hero levels; at Lv. 900 it adds "Mind" (user photos:
 // a goddess with nine slots, Mind pieces with base stats + Perfect Stat, Theology sets "Awaken" 6-piece / "Revel"
 // 3-piece per quality, Synthesize Orange -> Red from three pieces, tabs Bag / Enhance / Soul Tempering / Advance).
-// Own names, art and numbers (flat stats ~1/40 of the reference, percents as in its cards). Rules first (pure), UI
+// Own names, art and numbers (flat stats ~1/10 of the reference, percents 3x its cards: economy pass 2026-12-15). Rules first (pure), UI
 // below MIND_UI. Opens at hero Lv. `openLv` 900; the room can be looked at before that. Piece tier = the hero's
 // mind tier: T1 at Lv. 900, +1 every `tierStep` 50 levels (T13 at Lv. 1500). Enhance and Tempering belong to the SLOT
 // (a better piece keeps them). Optional save `S.mind {bag[{u,s,q,t}], eq[9], en[9], tp[9], uid, day, b{}}`
@@ -30,20 +30,20 @@ const Mind = {
     { id: 'p4', name: '4-Star Pink', stars: 4, mul: 3.6, cap: 100, col: '#e04fa8', smelt: 200 }
   ],
   base: {
-    atk: { attack: 54, accuracy: .8 }, hp: { health: 1080, dodge: .8 },
-    arp: { penetration: 54, accuracy: .8 }, def: { defense: 54, dodge: .8 }
+    atk: { attack: 216, accuracy: .8 }, hp: { health: 4320, dodge: .8 },
+    arp: { penetration: 216, accuracy: .8 }, def: { defense: 216, dodge: .8 }
   },
   perfect: {
-    atk: { attackPercent: .18, penetrationPercent: .36 }, arp: { attackPercent: .18, penetrationPercent: .36 },
-    hp: { healthPercent: .18, defensePercent: .36 }, def: { healthPercent: .18, defensePercent: .36 }
+    atk: { attackPercent: .54, penetrationPercent: 1.08 }, arp: { attackPercent: .54, penetrationPercent: 1.08 },
+    hp: { healthPercent: .54, defensePercent: 1.08 }, def: { healthPercent: .54, defensePercent: 1.08 }
   },
   tierGrow: .25,      // +25% base stats a tier
   tierPerfect: .1,    // +10% perfect lines a tier
   enhStep: .02,       // +2% of the base per slot enhance level
   temperMax: 10, temperStep: .05, // +5% base and perfect per Tempering level
   sets: [
-    { id: 'dawn', name: 'Dawnmind', slots: [0, 1, 2, 3, 4, 5], at: [[2, { penetrationPercent: .41 }], [4, { attackPercent: .24 }], [6, { penetrationPercent: .57 }]] },
-    { id: 'rev', name: 'Reverie', slots: [6, 7, 8], at: [[2, { healthPercent: .3 }], [3, { damageBonus: .4 }]] }
+    { id: 'dawn', name: 'Dawnmind', slots: [0, 1, 2, 3, 4, 5], at: [[2, { penetrationPercent: 1.23 }], [4, { attackPercent: .72 }], [6, { penetrationPercent: 1.71 }]] },
+    { id: 'rev', name: 'Reverie', slots: [6, 7, 8], at: [[2, { healthPercent: .9 }], [3, { damageBonus: 1.2 }]] }
   ],
   items: { essence: 'mindEssence', flame: 'mindFlame', prism: 'mindPrism', chest: 'mindChest' },
   // Moon Pearl market in the room (daily limits, 00:00 UTC)
