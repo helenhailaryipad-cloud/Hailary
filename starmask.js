@@ -35,7 +35,9 @@ const Starmask = {
   cap(t) { return this.capBase + this.capStep * t; },
   // bar size: Heroic photos Lv.70 2,442 (mask 1), Lv.99 3,562 and Lv.103 3,803 (mask 4); Immortal Lv.95 4,315 and Lv.96 4,332 (mask 1); Eon / Sovereign curves are guesses; +4.7% from Lv.100
   need(m, lv) { const g = this.grade(m.g); return Math.round((g.base + g.cur[0] * lv + g.cur[1] * lv * lv) * (1 + m.i * (g.istep || .0866)) * (lv >= 100 ? 1.047 : 1)); },
-  act(m) { const k = this.kinds[m.kind], x = this.step[m.i] * this.grade(m.g).mul, out = {}; const g = this.grade(m.g); for (const [key, n] of Object.entries(k)) out[key] = (g.elem && key.startsWith('elemental')) ? g.elem[m.i] : Math.round(n * x); return out; },
+  // every mask stat x `statMul` (economy pass 2026-12-15: the room gave 18% of power 90 days after it opened, about twice the other rooms)
+  statMul: .5,
+  act(m) { const k = this.kinds[m.kind], x = this.step[m.i] * this.grade(m.g).mul * this.statMul, out = {}; const g = this.grade(m.g); for (const [key, n] of Object.entries(k)) out[key] = (g.elem && key.startsWith('elemental')) ? Math.round(g.elem[m.i] * this.statMul) : Math.round(n * x); return out; },
   lvl(m, lv) { const f = lv > 0 ? .0049 + .00495 * lv + .0000507 * lv * lv : 0, out = {}; for (const [key, n] of Object.entries(this.act(m))) out[key] = Math.round(n * f * 10) / 10; return out; },
   have(s, id) { return globalThis.WonderGear?.bagCount ? globalThis.WonderGear.bagCount(s, id) : (s.bag?.[id] || 0); },
   take(s, id, n) { if (globalThis.WonderGear?.bagTake) return globalThis.WonderGear.bagTake(s, id, n); s.bag[id] -= n; return true; },

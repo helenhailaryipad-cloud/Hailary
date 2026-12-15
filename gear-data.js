@@ -1233,7 +1233,8 @@ const cloudRules={roundMs:36e5,carnageCap:1200,territories:24,factions:4,
  flaskPrice:10,flaskPoints:50,flaskWeek:80};
 const cloudWeek=now=>Math.floor((Math.floor(now/864e5)+3)/7);
 const cloudPointRewards=[{at:150,items:{chest1:1}},{at:300,items:{wish:1}},{at:600,items:{chest2:1}},{at:900,items:{gembox:1}},{at:1200,items:{chest3:1}}];
-const cloudShop=[{id:'chest2',price:200,limit:7,sig:true},{id:'chest3',price:700,limit:2,sig:true},{id:'petegg',price:400,limit:2},{id:'stonebag',price:60,limit:5},{id:'shardbag',price:150,limit:5},{id:'wish',price:80,limit:5},{id:'exp2',price:120,limit:3},{id:'gearbox',price:260,limit:2}];
+const cloudShop=[{id:'chest2',price:200,limit:7,sig:true},{id:'chest3',price:700,limit:2,sig:true},{id:'petegg',price:400,limit:2},{id:'stonebag',price:60,limit:5},{id:'shardbag',price:150,limit:5},{id:'wish',price:80,limit:5},{id:'exp2',price:120,limit:3},{id:'gearbox',price:260,limit:2},
+ {id:'ascendShard',price:300,limit:5},{id:'awakenCore',price:250,limit:5},{id:'evoOre',price:150,limit:10},{id:'enchantScroll',price:120,limit:10},{id:'relicDust',price:60,limit:20},{id:'titanKey',price:400,limit:3}];// economy pass 2026-12-15: tokens piled (100k unspent after 180 days), six more wares
 // Ownership reward: once a round for every city her faction holds, by the city's rank; shown as a chest on the map.
 const cloudOwnReward={Capital:{chest3:1,chest2:2,wish:2,gembox:1,gold2:2,stonebag:2},Fortress:{chest2:1,chest1:2,shardbag:2,stonebag:1,gold1:2},Island:{chest1:2,gold1:1,exp1:2,shardbag:1}};// placeholders; more tiles like the reference's ownership chest
 const cloudRound=now=>new Date(now).toISOString().slice(0,13);
