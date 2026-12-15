@@ -903,7 +903,7 @@ vm.runInContext(`{
  g.bagAdd(S,'sdLotus',3);if(F.useSoul(S,'sdLotus',3)!==1||F.pct(S)!==4)throw Error('Lotus 1 per five tiers, Dragon Bonus +2%');
  if(F.skillLv(43,F.skills[0])!==1||!F.bonus(S).damageReduction)throw Error('First skill: passive damage reduction from T1 4-star');
  g.bagAdd(S,'sdAmethyst',3);if(!F.ascend(S,'amethyst')||F.look(S)!=='amethyst'||F.pct(S)!==14||F.bonus(S).dragonPct!==undefined)throw Error('UR dragon activates, Dragon Bonus +10% a star');
- if(!F.ascend(S,'amethyst')||F.lookStats('amethyst',2).attack!==240||F.pct(S)!==24)throw Error('UR star: stats again, Dragon Bonus +10%');
+ if(!F.ascend(S,'amethyst')||F.lookStats('amethyst',2).attack!==720||F.pct(S)!==24)throw Error('UR star: stats again, Dragon Bonus +10%');
  g.bagAdd(S,'sdJade',1);if(!F.ascend(S,'jade')||F.bonus(S).attack<2400||Math.abs(F.lookStats('jade',2).attackPercent-8.63)>.01)throw Error('SP Jadecrown: huge stats, ATK% +15% a star');
  if(!valid(JSON.parse(JSON.stringify(S))))throw Error('Spirit Dragon save valid');
  for(const bad of [{lv:2000,pts:0,f:{},ms:{}},{lv:1,pts:0,f:{sdVirid:99},ms:{}},{lv:1,pts:0,f:{sdLotus:1},ms:{}},{lv:1,pts:0,f:{},ms:{nope:1}},{lv:1,pts:0,f:{},ms:{},look:'night'}])if(F.valid(bad))throw Error('bad Spirit Dragon save accepted '+JSON.stringify(bad));
@@ -2718,7 +2718,7 @@ for(const c of A.all()){
  if(c.useFeed(S,rare.id,5)!==1||c.useFeed(S,plain.id,30)!==10||c.pct(S)!==2)throw Error('feed limits and bonus % '+c.id);
  const ssr=c.looks.find(m=>m.rar==='SSR'),mr=c.looks.find(m=>m.rar==='MR');g.bagAdd(S,ssr.item,3);
  if(!c.ascend(S,ssr.id)||c.look(S)!==ssr.id||c.pct(S)!==7)throw Error('SSR activates, +5% '+c.id);c.ascend(S,ssr.id);
- if(c.stars(S,ssr.id)!==2||c.lookStats(ssr.id,2).attack!==60)throw Error('star = stats again '+c.id);
+ if(c.stars(S,ssr.id)!==2||c.lookStats(ssr.id,2).attack!==60*A.mul[c.id])throw Error('star = stats again '+c.id);
  if(c.lookStats(mr.id,1).attackPercent!==4.5||c.need2(mr.id,19)!==1||c.need2(mr.id,20)!==0)throw Error('MR stats, 20 stars '+c.id);
  if(!Object.keys(c.bonus(S)).length||!valid(JSON.parse(JSON.stringify(S))))throw Error('bonus / valid '+c.id);
  for(const bad of [{lv:2000,pts:0,f:{},ms:{}},{lv:1,pts:0,f:{[rare.id]:5},ms:{}},{lv:1,pts:0,f:{},ms:{nope:1}},{lv:1,pts:0,f:{},ms:{},look:mr.id}])if(c.valid(bad))throw Error('bad save accepted '+c.id+' '+JSON.stringify(bad));

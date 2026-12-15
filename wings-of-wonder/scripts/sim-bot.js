@@ -200,7 +200,7 @@ function simSpend() {
     let k = 0; while (k++ < 300) { if (R.breakthrough && R.gate && R.gate(S)) { if (!R.breakthrough(S)) break; continue; } if (R.upgradeWhy(S) || !R.upgrade(S)) break; }
   });
   simTry('starform', () => { StarForm.improve(S, true); Lumenvine.improve(S, true); });
-  simTry('ascent', () => { for (const c of ASCENT.all()) { let k = 0; while (k++ < 300 && !c.upgradeWhy(S) && c.upgrade(S)); } });
+  simTry('ascent', () => { for (const c of ASCENT.all()) { let k = 0; while (k++ < 300 && !c.upgradeWhy(S) && c.upgrade(S)); for (const f of c.feeds) c.useFeed(S, f.id, 9999); for (const m of c.looks) { let j = 0; while (j++ < 25 && !c.ascWhy(S, m.id) && c.ascend(S, m.id)); } } });
   simTry('morph', () => { for (const name of SIM_ROOMS) { const R = globalThis[name] || eval(name); for (const m of R.looks || R.morph || []) { let k = 0; while (k++ < 25 && !R.ascWhy(S, m.id) && R.ascend(S, m.id)); } } });
   simTry('crystals', () => { for (const R of [StarForm, Lumenvine]) for (const f of R.crystals || []) R.useCrystal(S, f.id, 9999); });
   simTry('starmask', () => { for (const m of Starmask.all) { let k = 0; while (k++ < 12 && !Starmask.tierWhy(S, m.id) && Starmask.tierUp(S, m.id)); if (Starmask.tier(S, m.id) >= 0) Starmask.enhance(S, m.id, true); } for (let g = 1; g <= 4; g++) { let k = 0; while (k++ < 50 && !Starmask.cultWhy(S, g) && Starmask.cultUp(S, Math.random, g)); } });

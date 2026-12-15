@@ -4630,3 +4630,15 @@ Male classes on the iPad (2026-12-15, user: "check Friendship for the male class
 festival, stages, store, outfit card, garden pups, titles, home in the outfits, riding, ending) run as Saber (with an AI man), Assassin (with an
 AI woman) and Paladin (with her own Reina) at 820 x 1180 / 1024 x 1366: no errors, nothing off screen or covered. Fixed: for a painted class
 every outfit tile showed the same face (`<art>-face-<id>` crops only the head); tiles now show the look itself head to knees (`img.pc-look`).
+
+## Economy: one year (2026-12-15, sim 365 days)
+Level / power on day 365: light 1206 / 52M, full 1224 / 115M, pay (~EUR 930) 1226 / 202M, whale (~EUR 10,900) 1226 / 314M; growth ~0.7% a
+day on days 240-270, ~0.48% on days 335-365 in every profile. Found and changed (placeholders):
+- The sim bot never fed the Ascent rooms or lit their looks (`simTry('ascent')` now does both).
+- Aegis maxed at Lv. 1000 by day ~270 (~6.5 levels a day, other rooms ~1.2) and was 21% of power: Aegis Bastion pays 8 / 14 / 22 / 32
+  essences a run (was 20 / 35 / 55 / 80). Now ~10%.
+- Late rooms had Radiance-scale numbers although they open when the hero is many times stronger: Spirit Dragon flat stats x3 (level,
+  crystals, UR looks; SP looks unchanged), Ascent rooms flat stats x`ASCENT.mul` crown 4 / heart 5 / lantern 6 / tome 7 / zodiac 8 (level,
+  feeds, looks; percent lines unchanged). Day 365 (full bot): Spirit Dragon 5.6% of power (was 1.7), Ascent 9.4% (was 0.3).
+- Still open: a free full-day player keeps ~115k prisms unspent after a year (Boss Roulette 264 a day; the bot buys no ticket packs),
+  Radiant Spire / Aegis SSR copies pile past 20 stars.
