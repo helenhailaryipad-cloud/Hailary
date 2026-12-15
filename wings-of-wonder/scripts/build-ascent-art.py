@@ -39,7 +39,11 @@ for room, (p, basic, looks, items) in ROOMS.items():
     for name, im in zip(items, split(Image.open(SRC/f'{room}-items.webp').convert('RGBA'), 4)):
         im.save(FORGE/f'{p}{name}.webp', quality=95); icons.append(p + name); print(p + name, im.size)
     T = 256; atlas = Image.new('RGBA', (T*5, T))
-    for i, c in enumerate(columns(Image.open(SRC/f'{room}-skills.webp').convert('RGBA'), 5)):
+    sk = Image.open(SRC/f'{room}-skills.webp').convert('RGBA'); cols = columns(sk, 5)
+    if len(cols) < 5:   # discs touch (crown, zodiac): five equal discs in a row, cut the row in five (2026-12-15: they came out as one big disc + a tiny strip)
+        b = sk.getchannel('A').point(lambda v: 255 if v > 16 else 0).getbbox(); w = (b[2] - b[0]) / 5
+        cols = [trim(sk.crop((round(b[0] + k*w), b[1], round(b[0] + (k+1)*w), b[3]))) for k in range(5)]
+    for i, c in enumerate(cols):
         f = (T - 8) / max(c.size); c = c.resize((round(c.width*f), round(c.height*f)), Image.LANCZOS)
         atlas.alpha_composite(c, (i*T + (T - c.width)//2, (T - c.height)//2))
     atlas.save(OUT/f'ascent-{room}-skills.webp', quality=95, method=6); print(f'ascent-{room}-skills', atlas.size)
