@@ -4619,3 +4619,7 @@ iPad check (2026-12-15, 820 x 1180 and 1024 x 1366): `modal()` now clears ALL cl
 `ul-mpop` (380 px) and ~40 other room classes leaked into later pop-ups. CSS "Friendship on the iPad": the top bar keeps "?" on screen (ribbon
 `flex:none`, wallet pills shrink), readable festival timer and outfit-card stat labels, bigger partner list (54 px faces, 18 / 14 px text), the
 partner figure no larger than the hero on the main page, the festival and the rite ceremony (grid rows 100%).
+Friendship ceremony (2026-12-15, user: "the ceremony is a union in friendship, especially the paid one"): the overlay reads "Friendship Lantern"
+(free rite) / "Friendship Ceremony" (Starlight) / "Grand Friendship Ceremony" (Moonlit, more lanterns, fireworks, petals, 6.5 s) with the rite
+name under it, a glowing friendship star between the two and a pledge card "<her> ✦ <partner>" + the rite's `pledge` (`Pact.rites[].pledge`);
+the result reads "Friends forever!" after a paid rite; kickers use ✦ instead of ♥. CSS "Friendship ceremony".
