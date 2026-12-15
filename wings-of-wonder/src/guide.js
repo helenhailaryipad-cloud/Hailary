@@ -49,7 +49,7 @@ const Guide = {
     ] },
     { id: 'daily', name: 'Daily', pic: 'tool-rewards', line: 'Most rewards renew at 00:00 UTC. A full day pays best, but nothing is lost when you play less.', cards: [
       { name: 'Twin Mirage', pic: 'forge-mirShard', u: 'mirage', go: "mirageOpen('run','guide')", text: 'A daily team dungeon for two with any partner. Pick the same keepsake after the fight for double rewards; Mirage Shards raise Heart Sync.' },
-      { name: 'Star Pact', pic: 'drawer-pact', u: 'pact', go: "pactOpen('pact','guide')", text: 'A union with a friend or one of your own heroes, any two. Rites give matching outfits and Love Lock EXP; Love Lock stages add a small Union Bonus.' },
+      { name: 'Friendship', pic: 'drawer-pact', u: 'pact', go: "pactOpen('pact','guide')", text: 'A friendship with an adventurer or one of your own heroes, any two. Rites give matching outfits; four friendship stages and Love Lock stages add a small bonus.' },
       { name: 'Daily Must-Do', pic: 'mustdo-bag-1', go: "go('mustdo')", text: "Today's list: each activity gives Activity points, with chests at 60 … 300. Missed days can be retrieved." },
       { name: 'Wayfarer Quests', pic: 'hud-bounty', go: "go('cityTrail')", text: 'Silver, Gold and Diamond tasks pay Wayfarer EXP, rite tickets and coins for the Wayfarer Shop.' },
       { name: 'Daily Blessings', pic: 'hud-benefits', go: "go('blessings')", text: 'Sign in every day of the month, with chests at 2, 7, 14, 21 and 28 days. Level Gift pays for every level step.' },

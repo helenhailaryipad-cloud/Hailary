@@ -29,7 +29,7 @@ const Unlocks = {
     { id: 'hall-wyrm', name: 'Wyrmsoul Ruins', lv: 1000, screens: [], act: "rlPick('wyrm');realmFrom='dungeons';go('realms')", key: () => false, text: 'Gear hall: Dragon Ascension Stones and crystals for the Spirit Dragon.' },
     { id: 'titans', name: 'Ancient Titans', lv: 650, rank: 11, screens: ['titans'], key: s => !!s.titans, text: 'Rune stones on stone tablets awaken titans who fight beside you.' },
     { id: 'mirage', name: 'Twin Mirage', lv: 200, screens: ['mirage'], key: s => !!s.mirage, text: 'A small daily team dungeon for two: you and a partner (any adventurer) beat a boss, then pick a keepsake. Matching picks double the rewards.' },
-    { id: 'pact', name: 'Star Pact', lv: 200, screens: ['pact'], key: s => !!s.pact, text: 'A union of two adventurers of any sex: union rites, matching outfits, Love Lock stages, a union chest and store.' },
+    { id: 'pact', name: 'Friendship', lv: 200, screens: ['pact'], key: s => !!s.pact, text: 'A friendship of two adventurers, any two: rites, matching outfits, friendship stages, a chest and a store.' },
     { id: 'wings', name: 'Wings room', lv: 100, screens: ['wingRoom'], key: s => !!s.wingroom, text: 'One wings level for all wings, feathers, skills and morphing.' },
     { id: 'aura', name: 'Pet Aura', lv: 300, screens: ['auraRoom'], key: s => !!s.paura, text: 'A glowing circle under your pets with its own stats.' },
     { id: 'crown', name: 'Starcrown', lv: 1100, screens: ['crownRoom'], key: s => !!s.scrown, text: 'A crown floats over your hero: one level, crown gems, skills and morphing.' },

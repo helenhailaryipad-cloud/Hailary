@@ -4614,3 +4614,4 @@ Twin Comet `pactcomet`), claimed by hand in the Bonus tab (`stageClaim`, `S.pact
 stronger") = All Stats +1 / 2 / 3 / 5% (`finalPercent`) of the stage reached, while the friendship holds. Four outfits now, every class has all four (fights / riders 200+).
 Friendship Pups in the Sky Garden (user: "with a union you could keep one or two dogs in the garden"): Lumi (harvests +5%) and Comet (orders +5%), `Garden.petsList`
 `pupl` / `pupc` with `pact: true`: free to adopt only in a friendship, always out, not counted in `outMax` (`Garden.outCount`), perks and pictures only while it holds.
+Drawer, Level road, Guide card, titles' "how", class Fashion button and the outfit notes say "Friendship" too (2026-12-15, user); only code ids keep "pact".
