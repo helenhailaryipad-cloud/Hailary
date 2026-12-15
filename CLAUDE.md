@@ -4650,3 +4650,6 @@ last star is spare; the bag item card shows "Dismantle ×n · +N <essence>" (`ba
 essence at `Spares.pts` SSR 200 / UR 600 / MR 1500 Blessing Points a copy (whole essences by the room's `essPts`; Dragon stones are 300).
 The sim bot dismantles spares daily. 365-day full bot: no copy piles left, room essence spent, power 130M (was 115M, Star Rites varies).
 No save fields. Placeholders.
+Free prisms (same day): the ~115k unspent prisms of a free full-day bot after a year are the bot's habit (it buys no ticket packs). With
+`--packs` (prisms on the Secret Shop ticket packs) the same bot ends the year with ~150 prisms, ~180 pulls a rite (was ~75) and 178M power
+(was 130M). No game change: a real player spends them.
