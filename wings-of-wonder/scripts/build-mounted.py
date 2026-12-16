@@ -25,7 +25,7 @@ TOP, BOTTOM = 44, 980
 DRESSES = ['leaflight', 'grove', 'frostlace', 'emberveil', 'dawnpetal', 'nightbloom', 'sunweave', 'tidal', 'willow', 'stardust', 'pearl', 'sapphire',
            'aurora', 'rosethorn', 'seafoam', 'ravenwing', 'sunflower', 'frostqueen', 'autumn', 'starlit', 'coral', 'jade', 'phoenix', 'snowqueen', 'peacock', 'galaxy', 'mermaid', 'icequeen', 'sweetheart', 'dragonempress',
            *['throse', 'thdragonling', 'thpumpkin', 'thharvest', 'thpirate', 'thclockwork', 'thholly', 'thlantern', 'thseaside', 'thidol', 'thocean', 'thhourglass', 'tharcade', 'thinferno', 'thfairy', 'thstarmoon',
-            'thsakura', 'thmeadow', 'thcandy', 'thteaparty', 'thbunny', 'thcarnival', 'thlibrary', 'thmelody', 'thsnowfall', 'thnorthlight', 'thoasis', 'thtropic', 'thpapillon', 'thkitty', 'thfoxwood', 'throyal', 'thknight', 'thowl', 'thstorm', 'thgem', 'thhoney', 'thrainbow', 'thgothic', 'thlotus'], 'pactlantern', 'pactmoon', 'pactpicnic', 'pactcomet', 'xmsnow', 'xmtree']   # fashion themes, Star Pact outfits
+            'thsakura', 'thmeadow', 'thcandy', 'thteaparty', 'thbunny', 'thcarnival', 'thlibrary', 'thmelody', 'thsnowfall', 'thnorthlight', 'thoasis', 'thtropic', 'thpapillon', 'thkitty', 'thfoxwood', 'throyal', 'thknight', 'thowl', 'thstorm', 'thgem', 'thhoney', 'thrainbow', 'thgothic', 'thlotus'], 'pactlantern', 'pactmoon', 'pactpicnic', 'pactcomet', 'xmsnow', 'xmtree', 'xmpenguin', 'xmelf', 'xmfairy', 'xmangel']   # fashion themes, Star Pact outfits
 WIDE = set(DRESSES[12:])      # second collection: capes and trains may trail over the cat
 HAIRS = list(range(1, 22))
 GREY_HAIR = {2, 10, 12, 17}   # pearl, black, silver, white hair: neutral colours are the hair itself
@@ -120,7 +120,7 @@ def off_the_cat(m, P):
     return fill_holes(out, 5000)
 
 # ---------- extra mounts: the same rider and saddle on a different creature ----------
-MOUNTS = ["moon-unicorn", "emerald-stag", "ember-fox", "azure-drake", "golden-gryphon", "frost-wolf", "rose-pegasus", "star-kirin", "amethyst-panther", "sunfire-lion", "cloud-ram", "tide-turtle", "thunder-tiger", "snow-owl", "rainbow-phoenix", "midnight-steed", "honey-bear", "lotus-koi", "moon-rabbit", "bamboo-panda", "hoard-wyrm", "ember-salamander", "moon-swan", "crescent-lynx", "star-whale", "meteor-hound", "petal-qilin", "bloom-capy", "frostbell-reindeer"]
+MOUNTS = ["moon-unicorn", "emerald-stag", "ember-fox", "azure-drake", "golden-gryphon", "frost-wolf", "rose-pegasus", "star-kirin", "amethyst-panther", "sunfire-lion", "cloud-ram", "tide-turtle", "thunder-tiger", "snow-owl", "rainbow-phoenix", "midnight-steed", "honey-bear", "lotus-koi", "moon-rabbit", "bamboo-panda", "hoard-wyrm", "ember-salamander", "moon-swan", "crescent-lynx", "star-whale", "meteor-hound", "petal-qilin", "bloom-capy", "frostbell-reindeer", "frostpaw-bear"]
 MASK_FROM = MOUNTS[:20]   # the rider mask comes from the first twenty paintings (Star Rites mounts added later)
 ONLY_RIDE = [a for a in sys.argv[1:] if a in MOUNTS]   # `mounts hoard-wyrm ...`: write only these
 def build_mounts():

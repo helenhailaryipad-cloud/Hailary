@@ -210,7 +210,7 @@ vm.runInContext(`{const C=Challenge,s=defaults(),t0=Date.UTC(2026,10,27,8);s.exp
  if(!valid(JSON.parse(JSON.stringify(s))))throw Error('Save with challenge rejected');}`,context);
 vm.runInContext(`
 S=defaults();S.gold=500000;openScreen('fashion');
-if(reinaDresses.length!==74)throw Error('Clothing catalog');
+if(reinaDresses.length!==78)throw Error('Clothing catalog');
 for(const dress of reinaDresses){
   clothingPreview=dress.id;
   if(!reinaLookPath(false,2,dress.id).includes('#registered-'))throw Error('Old body renderer remains');
@@ -564,7 +564,7 @@ console.log('PASS: 100 collectable species, legacy catches, exact duplicate stat
 
 vm.runInContext(`
 S=defaults();S.gold=500000;openScreen('fashion');
-if(fittingDresses.length!==76||fittingHairs.length!==21)throw Error('Registered wardrobe incomplete');
+if(fittingDresses.length!==80||fittingHairs.length!==21)throw Error('Registered wardrobe incomplete');
 for(const {id,outfit,gold} of reinaDresses){
  changeFashionTab('Dresses');clothingPreview=id;
  if(!registeredFashionRoom().includes(outfit==='Moonlit Ballerina'?'Amethyst Lace':outfit))throw Error('Missing garment choice');
@@ -645,7 +645,7 @@ for(const n of vm.runInContext("styleSets.Weapons.names.map((name,i)=>name&&i+1!
 assert.equal(vm.runInContext("WonderGear.stats({...defaults(),reinaFashion:{wingSkin:'fashion-wing-20'}}).shieldHealth-WonderGear.stats(defaults()).shieldHealth",context),vm.runInContext('WonderGear.fashionTraits.wings',context),'New wings give no bonus');
 vm.runInContext(`{
  S=defaults();S.gold=5000;screen='fashion';fashionCategory='Mounts';
- if(mounts.length!==30||chosenMount().id!=='silver-tabby')throw Error('Mount catalog');
+ if(mounts.length!==31||chosenMount().id!=='silver-tabby')throw Error('Mount catalog');
  mountPreview='hoard-wyrm';const g0=S.gold;rideFashionMount();if(ownsMount('hoard-wyrm')||S.gold!==g0)throw Error('Star Rites mount sold for gold');
  mountPreview='moon-unicorn';if(ownsMount('moon-unicorn'))throw Error('Unbought mount owned');
  const gold=S.gold;rideFashionMount();rideFashionMount();

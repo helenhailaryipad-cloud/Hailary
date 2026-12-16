@@ -4816,3 +4816,9 @@ More looks (same day, user photos of the reference's Holy Weapon Morphing: SSR E
 Destruction / Eternal; "they are skins, we can add different ones too"): SSR Tidecall, Sunpetal (guardians `bossRare` .6% each, Hallowed Grove),
 a second UR per rite (Moonwell Starlace, Starfall Cometshard, Dragon Hoard Wyrmfang, Celestial Bloom Prismheart; weight 3 like the first, MR 1),
 20 stars (`starMax`, 11-20 drawn as moons; `ascNeed` 11-20 SSR 11 ... 15, UR 6 ... 9, MR 5 ... 8). 16 looks x 6 class forms.
+More Christmas looks (2026-12-16, user: "a penguin, an elf, a fairy, an angel as a seasonal pack, a mount and frozen wings"): Penguin `xmpenguin`,
+Christmas Elf `xmelf`, Snow Fairy `xmfairy`, Christmas Angel `xmangel` (EUR 9.99 each; male versions keep the chest covered), Angel Feather Wings
+`fashion-wing-41` (12.99, SR), Frostpaw Polar Bear mount `frostpaw-bear` (14.99). Weekly packs now five (snowman + snowflake wings, angel + angel
+wings, penguin + bear, tree + reindeer, elf + fairy). Same pipeline as the first two costumes (painted / mounted / shoot paintings for Reina, looks,
+fight frames, riders for every class; empty bear in `male/ride/`, card `icons/mount-frostpaw-bear.webp`). Ice queen not added (Supreme Ice Queen /
+Crystal Snow Queen exist); summer mermaid / sea star later.

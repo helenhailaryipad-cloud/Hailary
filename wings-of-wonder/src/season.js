@@ -8,8 +8,8 @@
 const Season = {
   events: [
     { id: 'xmas', name: 'Winter Wonder Fair', sub: 'Christmas & New Year', from: [12, 15], to: [1, 7], hue: '#d64545', hue2: '#2f8a57',
-      items: ['xmsnow', 'xmtree', 'frostbell-reindeer', 'fashion-wing-40'],
-      weekly: [['xmsnow', 'fashion-wing-40'], ['xmtree', 'frostbell-reindeer'], ['xmsnow', 'xmtree']] },
+      items: ['xmsnow', 'xmtree', 'xmpenguin', 'xmelf', 'xmfairy', 'xmangel', 'frostbell-reindeer', 'frostpaw-bear', 'fashion-wing-40', 'fashion-wing-41'],
+      weekly: [['xmsnow', 'fashion-wing-40'], ['xmangel', 'fashion-wing-41'], ['xmpenguin', 'frostpaw-bear'], ['xmtree', 'frostbell-reindeer'], ['xmelf', 'xmfairy']] },
     { id: 'lunar', name: 'Lantern Year Festival', sub: 'Lunar New Year', from: [2, 1], to: [2, 15], items: [] },
     { id: 'carnival', name: 'Masquerade Carnival', sub: 'Carnival', from: [2, 1], to: [2, 20], items: [] },
     { id: 'valentine', name: 'Sweetheart Days', sub: "Valentine's Day", from: [2, 7], to: [2, 16], items: [] },
@@ -24,6 +24,12 @@ const Season = {
   items: {
     xmsnow: { kind: 'dress', name: 'Snowman Costume', eur: 9.99, art: 'fit-icon-xmsnow' },
     xmtree: { kind: 'dress', name: 'Christmas Tree Costume', eur: 9.99, art: 'fit-icon-xmtree' },
+    xmpenguin: { kind: 'dress', name: 'Penguin Costume', eur: 9.99, art: 'fit-icon-xmpenguin' },
+    xmelf: { kind: 'dress', name: 'Christmas Elf Costume', eur: 9.99, art: 'fit-icon-xmelf' },
+    xmfairy: { kind: 'dress', name: 'Snow Fairy Costume', eur: 9.99, art: 'fit-icon-xmfairy' },
+    xmangel: { kind: 'dress', name: 'Christmas Angel Costume', eur: 9.99, art: 'fit-icon-xmangel' },
+    'frostpaw-bear': { kind: 'mount', name: 'Frostpaw Polar Bear', eur: 14.99, art: 'mount-icon-frostpaw-bear' },
+    'fashion-wing-41': { kind: 'wings', name: 'Angel Feather Wings', eur: 12.99, art: 'fashion-wing-41' },
     'frostbell-reindeer': { kind: 'mount', name: 'Frostbell Reindeer', eur: 14.99, art: 'mount-icon-frostbell-reindeer' },
     'fashion-wing-40': { kind: 'wings', name: 'Snowflake Wings', eur: 12.99, art: 'fashion-wing-40' }
   },

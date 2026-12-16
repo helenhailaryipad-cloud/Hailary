@@ -236,9 +236,9 @@ for (const list of [SABER_LOOKS, ROGUE_LOOKS, PALADIN_LOOKS, CASTER_LOOKS, SUMMO
   for (const [id, name] of [['pactlantern', 'Lantern Promise'], ['pactmoon', 'Moonlit Accord'], ['pactpicnic', 'Blossom Picnic'], ['pactcomet', 'Twin Comet']]) list.push({ id, name, rar: 'SR', gold: 0, sword: list[0].sword, col: PACT_COL[id], pact: true });
 // Holiday Shop costumes (2026-12-16, season.js): every class has the Snowman and the Christmas Tree costume (its own weapon),
 // owned when bought in the Holiday Shop for euros, never for gold.
-const SEASON_COL = { xmsnow: '#e9f3ff', xmtree: '#5fbf7a' };
+const SEASON_COL = { xmsnow: '#e9f3ff', xmtree: '#5fbf7a', xmpenguin: '#3a4a5a', xmelf: '#3fae5a', xmfairy: '#bfe6ff', xmangel: '#ffe4a0' };
 for (const list of [SABER_LOOKS, ROGUE_LOOKS, PALADIN_LOOKS, CASTER_LOOKS, SUMMON_LOOKS])
-  for (const [id, name] of [['xmsnow', 'Snowman Costume'], ['xmtree', 'Christmas Tree Costume']]) list.push({ id, name, rar: 'SR', gold: 0, sword: list[0].sword, col: SEASON_COL[id], season: true });
+  for (const [id, name] of [['xmsnow', 'Snowman Costume'], ['xmtree', 'Christmas Tree Costume'], ['xmpenguin', 'Penguin Costume'], ['xmelf', 'Christmas Elf Costume'], ['xmfairy', 'Snow Fairy Costume'], ['xmangel', 'Christmas Angel Costume']]) list.push({ id, name, rar: 'SR', gold: 0, sword: list[0].sword, col: SEASON_COL[id], season: true });
 function supLookOwned(l) { const o = S?.supreme?.own || {}; return !!l?.sup && ['outfit', 'hair', 'weapon'].some(p => (o[l.sup + ':' + p] || 0) > 0); }
 function heroLooks() { return (heroPainted() || HERO_ART.saber).looks; }
 function saberLook() { const L = heroLooks(); return L.find(l => l.id === S?.hero?.look) || L[0]; }
