@@ -50,7 +50,7 @@ const HolyRoom = {
     { id: 'prism', name: 'Prismheart Bow', base: 'Prismheart', item: 'hwPrism', rar: 'UR', stats: { attack: 20, penetration: 20, crit: .55, damageBonus: .9 } },
     { id: 'bloom', name: 'Petalstorm Bow', base: 'Petalstorm', item: 'hwBloom', rar: 'UR', stats: { attack: 22, penetration: 22, crit: .5, damageBonus: 1 } },
     { id: 'dawn', name: 'Aurelian Dawn Bow', base: 'Aurelian Dawn', item: 'hwDawn', rar: 'MR', stats: { attack: 40, penetration: 40, crit: 1, attackPercent: 4, finalPercent: 3 } }],
-  starMax: 20, starStep: 1,   // 11-20 drawn as moons (reference: 11-star Miracle)
+  starMax: 20, starStep: 1,   // 11-20 drawn as little wings (user 2026-12-16; were moons) (reference: 11-star Miracle)
   // every star the flat stats once more; percent lines +20% (SSR) / +15% (UR) of the first star, like the reference
   stepBy: { SSR: { damageBonus: .2, attackPercent: .2 }, UR: { damageBonus: .15, attackPercent: .15 }, MR: { attackPercent: .133, finalPercent: .2 } },
   step(id, k) { return this.stepBy[this.getLook(id).rar]?.[k] ?? this.starStep; },
@@ -159,7 +159,7 @@ function showHolyRoom() {
   const top = `<div class="wg-top"><button class="wg-back" data-back onclick="holyBack()" aria-label="Back">‹</button><b class="wg-ribbon">Hallowed ${hwKind()}</b><span class="wg-wal">${uiIcon('gold')}${fmt(S.gold || 0)}</span><span class="wg-wal">${uiIcon('prism')}${fmt(S.scales || 0)}</span></div>`;
   const m = hwTab === 'morph' ? HolyRoom.getLook(hwSel) : null, st = m ? HolyRoom.stars(S, m.id) : 0, shown = m ? m.id : HolyRoom.look(S);
   const title = m ? `${st ? st + '-star ' : ''}${HolyRoom.lookName(m.id)}` : `Lv.${lv} ${HolyRoom.lookName(shown)}`;
-  const moon = st > 10, starRow = m ? `<div class="wg-stars ${moon ? 'ag-moons' : ''}">${Array.from({ length: 10 }, (_, i) => `<i class="${i < (moon ? st - 10 : st) ? 'on' : ''}">${moon ? '☾' : '★'}</i>`).join('')}</div>` : '';
+  const moon = st > 10, starRow = m ? `<div class="wg-stars ${moon ? 'ag-moons' : ''}">${Array.from({ length: 10 }, (_, i) => `<i class="${i < (moon ? st - 10 : st) ? 'on' : ''}">${moon ? wingPip() : '★'}</i>`).join('')}</div>` : '';
   const worn = HolyRoom.look(S) === shown, owns = shown === HolyRoom.basic.id || HolyRoom.stars(S, shown);
   const stage = `<div class="wg-stage sf-stage"><h2>${title}</h2>${starRow}<b class="wg-cp">⚔ ${fmt(m ? wgCP(HolyRoom.lookStats(m.id, Math.max(1, st))) : all)}</b><img class="wg-art sf-art" src="${hwArt(shown)}" alt="">${typeof rrHint === 'function' ? rrHint('bow', 'holyRoom') : ''}
     <div class="wg-side">${owns ? `<button class="wg-tf ${worn ? 'on' : ''}" onclick="hwWear('${shown}')">${denPlain}<span>${worn ? 'Shown' : 'Transform'}</span></button>` : ''}<button class="wg-priv ${HolyRoom.privOn(S) ? 'on' : ''}" onclick="${HolyRoom.privOn(S) ? '' : "typeof cuOffers==='function'&&cuOffers('priv')"}">${denPlain}<small>Privilege Bonus</small><b>${HolyRoom.privPct}%</b><em>${HolyRoom.privOn(S) ? 'Active' : 'Go Now'}</em></button></div></div>`;

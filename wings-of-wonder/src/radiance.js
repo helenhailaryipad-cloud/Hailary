@@ -9,7 +9,7 @@
 //   (DEF), Holy Star (HP + DEF + Radiance Bonus +2%). Radiance Bonus % = Holy + SSR stars + Companion Privilege: multiplies the
 //   level and inscription stats.
 // - Morphing SSR Lotus Heart / Azure Whirl (Radiant Spire, guardians); UR four, MR one (Star Rites band `relic`); 20 stars, 11-20
-//   drawn as moons, every star 1 copy. Dawnhalo is
+//   drawn as little wings (user 2026-12-16; were moons), every star 1 copy. Dawnhalo is
 //   the free basic radiance. The shown radiance glows under the hero on the home screen; Hide turns that off.
 // Optional save `S.radiance {lv, pts, f{inscription: used}, ms{lookId: stars}, look, hide}` (`RadRoom.valid`). UI below RADIANCE_UI.
 // All numbers are placeholders.
@@ -161,7 +161,7 @@ function showRadRoom() {
   const top = `<div class="wg-top"><button class="wg-back" data-back onclick="radBack()" aria-label="Back">‹</button><b class="wg-ribbon">Radiance</b><span class="wg-wal">${uiIcon('gold')}${fmt(S.gold || 0)}</span><span class="wg-wal">${uiIcon('prism')}${fmt(S.scales || 0)}</span></div>`;
   const m = rxTab === 'morph' ? RadRoom.getLook(rxSel) : null, st = m ? RadRoom.stars(S, m.id) : 0, shown = m ? m.id : RadRoom.look(S);
   const title = m ? `${st ? st + '-star ' : ''}${m.name}` : `Lv.${lv} ${RadRoom.lookName(shown)}`;
-  const moon = st > 10, starRow = m ? `<div class="wg-stars ${moon ? 'ag-moons' : ''}">${Array.from({ length: 10 }, (_, i) => `<i class="${i < (moon ? st - 10 : st) ? 'on' : ''}">${moon ? '☾' : '★'}</i>`).join('')}</div>` : '';
+  const moon = st > 10, starRow = m ? `<div class="wg-stars ${moon ? 'ag-moons' : ''}">${Array.from({ length: 10 }, (_, i) => `<i class="${i < (moon ? st - 10 : st) ? 'on' : ''}">${moon ? wingPip() : '★'}</i>`).join('')}</div>` : '';
   const worn = RadRoom.look(S) === shown, owns = shown === RadRoom.basic.id || RadRoom.stars(S, shown);
   const stage = `<div class="wg-stage sf-stage rx-stage"><h2>${title}</h2>${starRow}<b class="wg-cp">⚔ ${fmt(m ? wgCP(RadRoom.lookStats(m.id, Math.max(1, st))) : all)}</b>
     <label class="rx-hide"><input type="checkbox" ${v.hide ? 'checked' : ''} onchange="rxHide(this.checked)"><span>Hide</span></label>

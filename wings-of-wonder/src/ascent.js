@@ -6,7 +6,7 @@
 //   level, one rare with 1 per ten levels that adds the room's Bonus %), five skills at Lv. 10 / 50 / 150 / 300 / 500 (+1 every
 //   50). Room Bonus % (rare feed + SSR stars + Companion Privilege 7) multiplies the level and feed stats.
 // - Morphing: a free basic look; two SSR looks (the room's own Material Dungeon and guardians), two UR and one MR (Star Rites
-//   band `relic` only, gacha-only beauty rule); 20 stars, 11-20 drawn as moons, every star one copy and the whole activation again.
+//   band `relic` only, gacha-only beauty rule); 20 stars, 11-20 drawn as little wings (user 2026-12-16; were moons), every star one copy and the whole activation again.
 // - Its own Material Dungeon (`MatDun.list`, ids `asc-<room>`), Power Up row, Level road entry, bag items `<p>Essence`, feeds,
 //   copies (art `forge-<id>`), stage art `ascent-<room>-<look>`, skills atlas `ascent-<room>-skills` (scripts/build-ascent-art.py).
 // Optional save `S[room.save] {lv, pts, f{feed: used}, ms{lookId: stars}, look}` (validated by `AscentRoom.valid`). UI below
@@ -255,7 +255,7 @@ function showAscent(key) {
   const top = `<div class="wg-top"><button class="wg-back" data-back onclick="ascBack()" aria-label="Back">‹</button><b class="wg-ribbon">${c.name}</b><span class="wg-wal">${uiIcon('gold')}${fmt(S.gold || 0)}</span><span class="wg-wal">${uiIcon('prism')}${fmt(S.scales || 0)}</span></div>`;
   const m = ascTab === 'morph' ? c.getLook(ascSel) : null, st = m ? c.stars(S, m.id) : 0, shown = m ? m.id : c.look(S);
   const title = m ? `${st ? st + '-star ' : ''}${m.name}` : `Lv.${lv} ${c.lookName(shown)}`;
-  const moon = st > 10, starRow = m ? `<div class="wg-stars ${moon ? 'ag-moons' : ''}">${Array.from({ length: 10 }, (_, i) => `<i class="${i < (moon ? st - 10 : st) ? 'on' : ''}">${moon ? '☾' : '★'}</i>`).join('')}</div>` : '';
+  const moon = st > 10, starRow = m ? `<div class="wg-stars ${moon ? 'ag-moons' : ''}">${Array.from({ length: 10 }, (_, i) => `<i class="${i < (moon ? st - 10 : st) ? 'on' : ''}">${moon ? wingPip() : '★'}</i>`).join('')}</div>` : '';
   const worn = c.look(S) === shown, owns = shown === c.basic.id || c.stars(S, shown);
   const stage = `<div class="wg-stage sf-stage as-stage as-${c.id}"><h2>${title}</h2>${starRow}<b class="wg-cp">⚔ ${fmt(m ? wgCP(c.lookStats(m.id, Math.max(1, st))) : all)}</b><img class="wg-art sf-art as-art" src="${ascArt(c, shown)}" alt="">
     <div class="wg-side">${owns ? `<button class="wg-tf ${worn ? 'on' : ''}" onclick="ascWear('${shown}')">${denPlain}<span>${worn ? 'Shown' : 'Transform'}</span></button>` : ''}<button class="wg-priv ${c.privOn(S) ? 'on' : ''}" onclick="${c.privOn(S) ? '' : "typeof cuOffers==='function'&&cuOffers('priv')"}">${denPlain}<small>Privilege Bonus</small><b>${c.privPct}%</b><em>${c.privOn(S) ? 'Active' : 'Go Now'}</em></button></div></div>`;

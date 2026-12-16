@@ -4855,3 +4855,6 @@ own goal (`CLOUD_GOALS`: open 3 of your cities / defeat 10 defenders / take a ci
 once; best progress in `S.cloud.mk`, kills only for the Twin Skies War); prize = a lasting Sky Laurel (`CLOUD_LAURELS`, stats for good through
 `cloudLaurelBonus` in `stats()`; all five add All Stats +1%) + 300 Cloud Tokens + a Moon Chest; sanctum blessing: +10% Cloud Tokens from defeats
 per sanctum her faction holds (`cloudSanctMul` in `cloudGain`). The codex shows the goal, the laurel, laurels won n/5 and next Monday's war.
+Stars 11-20 are little golden wings (2026-12-16, user chose wings over moons): `wingPip()` in app.js (`ui-wingpip`, image model, a pair of gold
+wings with a prism gem, `art-source/ui/wingpip.webp`, `scripts/build-wingpip.py`) in the star rows of Aegis, Radiance, Hallowed Weapon and the
+Ascent rooms; unlit ones grey. Do not draw moons for this again.

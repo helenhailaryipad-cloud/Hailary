@@ -20437,3 +20437,7 @@ body[data-screen=cloudModes] #stage>:is(header,nav,footer){display:none!importan
 body[data-screen=cloudModes] #stage>#main{inset:0!important;width:100%;height:100%;padding:0!important;display:block;overflow:hidden}
 #main .cwm-claim:disabled{background:#ece6da;color:#8a7f70;border-color:#d8cdb8;box-shadow:none;opacity:1}
 #main .cwm-card p.cwm-small{font-size:13px;color:#6a5a7a;text-align:center}
+/* Stars 11-20 as little golden wings (2026-12-16, user: our own symbol instead of moons) */
+html body #stage .wg-stars i .wpip{width:1.5em;height:auto;vertical-align:-.15em;filter:grayscale(1) brightness(1.1) opacity(.55)}
+html body #stage .wg-stars i.on .wpip{filter:drop-shadow(0 0 3px #ffd86b)}
+html body #stage .wg-res .wpip{width:1.5em;height:auto;vertical-align:-.15em}
