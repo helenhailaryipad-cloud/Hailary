@@ -70,7 +70,7 @@ function simDaily(now, mode) {
     if (SIM_PACKS) for (let i = 0; i < Rites.packs.length; i++) if ((S.scales || 0) >= Rites.packs[i]) Rites.buyPack(S, i, now);
     if (SIM_PAY) { for (let i = Store.mats.length - 1; i >= 0; i--) for (let k = 0; k < 5; k++) if (!Store.matBuy(S, i, now)?.ok) break; let g = 0; while ((S.scales || 0) >= Rites.packMore + (SIM_PAY === 'whale' ? 0 : 1000) && g++ < 40) if (!Rites.buyPack(S, Rites.packs.length, now)) break; }
     if (!SIM_NOSWAP) { const spare = Math.floor(((S.pearls || 0) - SIM_PEARL_KEEP) / Topup.pearlTicket); if (spare > 0) Topup.pearlSwap(S, spare, now); }
-    let k = 0; while (Rites.tickets(S, id) >= Rites.cost && k++ < 400) { const r = Rites.pull(S, 1, simRand, now); if (!r || r.ok === false) break; SIM.pulls = SIM.pulls || {}; SIM.pulls[per] = (SIM.pulls[per] || 0) + 1; }
+    let k = 0; while (Rites.tickets(S, id) >= Rites.cost && k++ < 400) { const r = Rites.pull(S, 1, simRand, now); if (!r || r.ok === false) break; SIM.pulls = SIM.pulls || {}; SIM.pulls[per] = (SIM.pulls[per] || 0) + 1; simNovelty(per, r.results); }
   });
   // PvP and faction modes (economy pass 2026-12-15): Sky Arena, Cloud War, Sky Contest, Cloud Hunt, Guild Beast; their currencies go to their shops
   const dayStart = Math.floor(now / 864e5) * 864e5;
@@ -242,12 +242,19 @@ function simVisit(now) {
   simTry('rites', () => { if (Rites.freeReady(S, now)) Rites.pull(S, 1, simRand, now, true); const id = Rites.rite(Rites.period(now)).id; let k = 0; while (k++ < 3 && Rites.tickets(S, id) >= Rites.cost) Rites.pull(S, 1, simRand, now); });
   simTry('chests', () => { for (const [id, n] of Object.entries(S.bag || {})) { const it = WonderGear.bagItemById[id]; if (it && n && (BAG_OPEN_KINDS.includes(it.kind) || BAG_OPEN_IDS.includes(id))) WonderGear.useBagItem(S, id, n, simRand); } });
 }
+// gacha novelty (2026-12-16): per rite, showpieces won and how many were new to her
+function simNovelty(per, results) { const R = SIM.nov = SIM.nov || {}, x = R[per] = R[per] || { show: 0, nw: 0 }, v = S.rites || {}; SIM.relSeen = SIM.relSeen || {};
+  for (const r of results || []) { let c = -1;
+    if (r.kind === 'aura') c = v.auras?.[r.id] || 0; else if (r.kind === 'skin') c = v.sk?.[r.id] || 0; else if (r.kind === 'wings' || r.kind === 'ultra') c = 1 + (v.wc?.[r.id] || 0);
+    else if (r.kind === 'item' && Object.values(Rites.relicBy).flat().some(([id]) => id === r.id)) { c = SIM.relSeen[r.id] = (SIM.relSeen[r.id] || 0) + 1; }
+    if (c < 0) continue; x.show++; if (c === 1) x.nw++; } }
 function simWrapXp() {
   const W = WonderProgress, award = W.award.bind(W); SIM.xp = {}; SIM.gold = {};
   W.award = (s, x, b) => { const lv0 = W.level(s.xp), xp0 = s.xp, r = award(s, x, b); const t = SIM.tag || '?'; SIM.xp[t] = (SIM.xp[t] || 0) + (s.xp - xp0); return r; };
 }
 function simRun(days, args) { simWrapXp(); SIM.flow = {};
   SIM_NOEXPBUY = args.includes('--noexpbuy'); SIM_NOSWAP = args.includes('--noswap'); SIM_PAY = (args.find(a => a.startsWith('--pay=')) || '').slice(6); SIM_EUR = 0; SIM_PACKS = args.includes('--packs') || !!SIM_PAY; const mode = args.includes('--visit') ? 'visit' : args.includes('--light') ? 'light' : args.includes('--half') ? 'half' : 'full', spend = !args.includes('--nospend'); SIM.mode = mode;
+  { const a = args.find(x => x.startsWith('--dup=')); if (a) Rites.dupStep = +a.slice(6); const b = args.find(x => x.startsWith('--need=')); if (b) Rites.copyNeed = b.slice(7).split(',').map(Number); }
   S = defaults(); if (typeof normalizeAdventure === 'function') simTry('norm', () => normalizeAdventure(S));
   const t0 = Date.UTC(2026, 11, 14, 12), rows = [];
   for (let d = 0; d < days; d++) {
@@ -266,6 +273,7 @@ function simRun(days, args) { simWrapXp(); SIM.flow = {};
   const tot = Object.values(SIM.xp).reduce((a, b) => a + b, 0); console.log('XP by source', Object.entries(SIM.xp).sort((a, b) => b[1] - a[1]).map(([k, v]) => k + ' ' + Math.round(v / tot * 100) + '% (' + Math.round(v / days) + '/day)').join(', '));
   for (const [k, o] of Object.entries(SIM.flow)) console.log(k.padEnd(9), Object.entries(o).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).map(([t, v]) => t + ' ' + Math.round(v / days)).join(', '));
   console.log('pulls per rite', JSON.stringify(SIM.pulls||{}), 'prisms left', S.scales);
+  { const n = Object.values(SIM.nov || {}), P = Object.values(SIM.pulls || {}); const k = P.length || 1; console.log('NOVELTY rites', k, 'pulls/rite', Math.round(P.reduce((a, b) => a + b, 0) / k), 'showpieces/rite', (n.reduce((a, b) => a + b.show, 0) / k).toFixed(2), 'new/rite', (n.reduce((a, b) => a + b.nw, 0) / k).toFixed(2), 'rites with nothing new', k - n.filter(x => x.nw).length, 'power', simPower()); }
   console.log('failures', JSON.stringify(SIM.fail), JSON.stringify(SIM.lastErr || {}));
   const bag = Object.entries(S.bag || {}).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 25).map(([id, n]) => id + ':' + n).join(' ');
   console.log('bag top', bag);
