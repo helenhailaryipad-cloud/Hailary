@@ -34,22 +34,30 @@ const HolyRoom = {
     // reference SSR Exorcism ATK / ARP 800, Crit 2,400, DMG 3.38%; Miracle 600 / 600 / 1,800 / 2.63%; UR Lava Crystal 800 / 800 / 800 / 2%
     { id: 'verdant', name: 'Verdant Absolution', item: 'hwVerdant', rar: 'SSR', stats: { attack: 20, penetration: 20, crit: .6, damageBonus: 1.13 } },
     { id: 'lily', name: 'Frostlily Grace', item: 'hwLily', rar: 'SSR', stats: { attack: 15, penetration: 15, crit: .45, damageBonus: .88 } },
+    // 2026-12-16 (user, photos of the reference's Holy Weapon Morphing: "they are skins, we can add different ones too"): two more SSR
+    // (guardians, Hallowed Grove) and a second UR in every rite
+    { id: 'tide', name: 'Tidecall Bow', base: 'Tidecall', item: 'hwTide', rar: 'SSR', stats: { attack: 18, penetration: 18, crit: .54, damageBonus: 1 } },
+    { id: 'sunpetal', name: 'Sunpetal Bow', base: 'Sunpetal', item: 'hwSunpetal', rar: 'SSR', stats: { attack: 16, penetration: 16, crit: .48, damageBonus: .9 } },
     // UR in the reference's lines (Lava Crystal 800 / 800 / 800 / DMG 2%; Eternal 1,000 / 1,000 / 3,000 / ATK% 10; Destruction
     // 400 / 400 / 1,200 / ATK% 4): flat / 40, Crit rating 2,400 = .6%, percent / 3
     { id: 'magma', name: 'Magmaspire Bow', base: 'Magmaspire', item: 'hwMagma', rar: 'UR', stats: { attack: 20, penetration: 20, crit: .2, damageBonus: .67 } },
     { id: 'void', name: 'Voidchain Bow', base: 'Voidchain', item: 'hwVoid', rar: 'UR', stats: { attack: 25, penetration: 25, crit: .75, attackPercent: 3.33 } },
     { id: 'cinder', name: 'Cinderbark Bow', base: 'Cinderbark', item: 'hwCinder', rar: 'UR', stats: { attack: 10, penetration: 10, crit: .3, attackPercent: 1.33 } },
     // 2026-12-16 (weapons in the gacha): Celestial Bloom's own UR and the MR Aurelian Dawn (any rite, rarer; a big jump: All Stats Bonus)
+    { id: 'starlace', name: 'Starlace Bow', base: 'Starlace', item: 'hwStarlace', rar: 'UR', stats: { attack: 15, penetration: 15, crit: .45, attackPercent: 1.67 } },
+    { id: 'comet', name: 'Cometshard Bow', base: 'Cometshard', item: 'hwComet', rar: 'UR', stats: { attack: 22, penetration: 22, crit: .6, damageBonus: .8 } },
+    { id: 'wyrm', name: 'Wyrmfang Bow', base: 'Wyrmfang', item: 'hwWyrm', rar: 'UR', stats: { attack: 18, penetration: 18, crit: .5, attackPercent: 2 } },
+    { id: 'prism', name: 'Prismheart Bow', base: 'Prismheart', item: 'hwPrism', rar: 'UR', stats: { attack: 20, penetration: 20, crit: .55, damageBonus: .9 } },
     { id: 'bloom', name: 'Petalstorm Bow', base: 'Petalstorm', item: 'hwBloom', rar: 'UR', stats: { attack: 22, penetration: 22, crit: .5, damageBonus: 1 } },
     { id: 'dawn', name: 'Aurelian Dawn Bow', base: 'Aurelian Dawn', item: 'hwDawn', rar: 'MR', stats: { attack: 40, penetration: 40, crit: 1, attackPercent: 4, finalPercent: 3 } }],
-  starMax: 10, starStep: 1,
+  starMax: 20, starStep: 1,   // 11-20 drawn as moons (reference: 11-star Miracle)
   // every star the flat stats once more; percent lines +20% (SSR) / +15% (UR) of the first star, like the reference
   stepBy: { SSR: { damageBonus: .2, attackPercent: .2 }, UR: { damageBonus: .15, attackPercent: .15 }, MR: { attackPercent: .133, finalPercent: .2 } },
   step(id, k) { return this.stepBy[this.getLook(id).rar]?.[k] ?? this.starStep; },
-  ascNeed: { SSR: [1, 1, 2, 2, 3, 4, 6, 8, 10, 10], UR: [1, 2, 2, 2, 3, 3, 4, 4, 5, 5], MR: [1, 1, 1, 2, 2, 2, 3, 3, 4, 4] },
+  ascNeed: { SSR: [1, 1, 2, 2, 3, 4, 6, 8, 10, 10, 11, 11, 12, 12, 13, 13, 14, 14, 15, 15], UR: [1, 2, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 6, 7, 7, 7, 8, 8, 8, 9], MR: [1, 1, 1, 2, 2, 2, 3, 3, 4, 4, 5, 5, 5, 6, 6, 6, 7, 7, 7, 8] },
   from: { SSR: 'dungeon guardians and Hallowed Grove (Gameplay, Material)', UR: 'Star Rites (each rite its own weapon)', MR: 'Star Rites (any rite, rare)' },
   // Hallowed Grove pays per run and difficulty 0-3 (`dungeonPay`)
-  hall: { hwSilver: [2, 3, 4, 6], hwMoon: [2, 3, 4, 6], hwVerdant: [[.06, .09, .13, .18]], hwLily: [[.03, .05, .08, .12]] },
+  hall: { hwSilver: [2, 3, 4, 6], hwMoon: [2, 3, 4, 6], hwVerdant: [[.06, .09, .13, .18]], hwLily: [[.03, .05, .08, .12]], hwTide: [[.04, .06, .09, .13]], hwSunpetal: [[.04, .06, .09, .13]] },
   have(s, id) { return globalThis.WonderGear?.bagCount ? globalThis.WonderGear.bagCount(s, id) : (s.bag?.[id] || 0); },
   take(s, id, n) { if (globalThis.WonderGear?.bagTake) return globalThis.WonderGear.bagTake(s, id, n); s.bag[id] -= n; return true; },
   data(s) { const v = s?.holyw; return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; },
@@ -151,7 +159,7 @@ function showHolyRoom() {
   const top = `<div class="wg-top"><button class="wg-back" data-back onclick="holyBack()" aria-label="Back">‹</button><b class="wg-ribbon">Hallowed ${hwKind()}</b><span class="wg-wal">${uiIcon('gold')}${fmt(S.gold || 0)}</span><span class="wg-wal">${uiIcon('prism')}${fmt(S.scales || 0)}</span></div>`;
   const m = hwTab === 'morph' ? HolyRoom.getLook(hwSel) : null, st = m ? HolyRoom.stars(S, m.id) : 0, shown = m ? m.id : HolyRoom.look(S);
   const title = m ? `${st ? st + '-star ' : ''}${HolyRoom.lookName(m.id)}` : `Lv.${lv} ${HolyRoom.lookName(shown)}`;
-  const starRow = m ? `<div class="wg-stars">${Array.from({ length: HolyRoom.starMax }, (_, i) => `<i class="${i < st ? 'on' : ''}">★</i>`).join('')}</div>` : '';
+  const moon = st > 10, starRow = m ? `<div class="wg-stars ${moon ? 'ag-moons' : ''}">${Array.from({ length: 10 }, (_, i) => `<i class="${i < (moon ? st - 10 : st) ? 'on' : ''}">${moon ? '☾' : '★'}</i>`).join('')}</div>` : '';
   const worn = HolyRoom.look(S) === shown, owns = shown === HolyRoom.basic.id || HolyRoom.stars(S, shown);
   const stage = `<div class="wg-stage sf-stage"><h2>${title}</h2>${starRow}<b class="wg-cp">⚔ ${fmt(m ? wgCP(HolyRoom.lookStats(m.id, Math.max(1, st))) : all)}</b><img class="wg-art sf-art" src="${hwArt(shown)}" alt="">${typeof rrHint === 'function' ? rrHint('bow', 'holyRoom') : ''}
     <div class="wg-side">${owns ? `<button class="wg-tf ${worn ? 'on' : ''}" onclick="hwWear('${shown}')">${denPlain}<span>${worn ? 'Shown' : 'Transform'}</span></button>` : ''}<button class="wg-priv ${HolyRoom.privOn(S) ? 'on' : ''}" onclick="${HolyRoom.privOn(S) ? '' : "typeof cuOffers==='function'&&cuOffers('priv')"}">${denPlain}<small>Privilege Bonus</small><b>${HolyRoom.privPct}%</b><em>${HolyRoom.privOn(S) ? 'Active' : 'Go Now'}</em></button></div></div>`;
