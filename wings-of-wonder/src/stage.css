@@ -20444,3 +20444,6 @@ html body #stage .wg-stars i .wpip{height:1.35em;filter:grayscale(1) brightness(
 html body #stage .wg-stars i .wpip.pip-wing,html body #stage .wg-stars i .wpip.pip-crown{height:.95em}
 html body #stage .wg-stars i.on .wpip{filter:drop-shadow(0 0 3px #ffd86b)}
 html body #stage .wg-stars i{color:transparent!important;text-shadow:none!important}
+body[data-screen=season] #stage{width:min(100%,86dvh)!important;max-width:none!important}
+body[data-screen=season] #stage>:is(header,nav,footer){display:none!important}
+body[data-screen=season] #stage>#main{inset:0!important;width:100%;height:100%;padding:0!important;overflow:auto}
