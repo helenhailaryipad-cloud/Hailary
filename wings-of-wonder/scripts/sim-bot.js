@@ -21,6 +21,7 @@ function simGuardian(d, now) {
   return true;
 }
 function simDaily(now, mode) {
+  if (mode === 'visit') return simVisit(now);
   const lv = simLv(), A = WonderAdventure, light = mode === 'light', half = mode === 'half' || light;
   // Guardian Hunt: all free energy on the hardest guardian her level allows (tier = gear tier)
   simTry('guardian', () => {
@@ -228,12 +229,25 @@ function simSnap(d) {
   const st = WonderGear.stats(S);
   return { d, lv: simLv(), pw: simPower(), atk: st.attack, hp: st.health, def: st.defense, ele: st.elementalAttack, edf: st.elementalDefense, shd: st.shieldHealth, eur: Math.round(SIM_EUR), gold: S.gold, prisms: S.scales || 0, pearls: S.pearls || 0, wishes: S.tickets, stone: m.stone, shard: m.shard, gem: m.gem, ess: m.essence, syn: m.synthesis, ...SIM.day };
 }
+// A visitor (economy check 2026-12-16): comes every other day for a few minutes, two guardians, one EXP Forest run,
+// a couple of material dungeons, the mail, the wheel, a few gacha pulls with what tickets there are; buys nothing.
+function simVisit(now) {
+  if (Math.floor(now / 864e5) % 2) return;
+  const A = WonderAdventure, lv = simLv();
+  simTry('guardian', () => { const ok = DUNGEONS.filter(d => d.recommended <= lv && !WonderGear.bossTryout(d.id)), d = ok[ok.length - 1]; if (!d) return; let n = 0; while (n < 2 && simGuardian(d, now)) n++; SIM.day.guardians = n; SIM.day.tier = d.tier; });
+  simTry('mail', () => { const G = WonderGear; G.socialTick(S, now, simRand); const ids = G.socialState(S).mail.filter(m => !m.claimed).map(m => m.id); if (ids.length) G.mailClaim(S, ids); G.mailDelete(S, G.socialState(S).mail.map(m => m.id)); });
+  simTry('wheel', () => { A.stepClaimAll && A.stepClaimAll(S); let k = 0; while (A.spin(S, simRand) && k++ < 20); });
+  simTry('expForest', () => { if (WonderProgress.consume(S, now)) { gain(0, 0, expBaseXP() * 2); trailTick('expdun'); } });
+  simTry('matdun', () => { const pw = simPower(); let did = 0; for (const d of MatDun.list) { if (did >= 2) break; for (let i = 3; i >= 0; i--) { if (!MatDun.unlocked(d.id, i, lv)) continue; const r = MatDun.raid(S, d.id, i, pw, lv, now); if (r?.win) { did++; break; } } } });
+  simTry('rites', () => { if (Rites.freeReady(S, now)) Rites.pull(S, 1, simRand, now, true); const id = Rites.rite(Rites.period(now)).id; let k = 0; while (k++ < 3 && Rites.tickets(S, id) >= Rites.cost) Rites.pull(S, 1, simRand, now); });
+  simTry('chests', () => { for (const [id, n] of Object.entries(S.bag || {})) { const it = WonderGear.bagItemById[id]; if (it && n && (BAG_OPEN_KINDS.includes(it.kind) || BAG_OPEN_IDS.includes(id))) WonderGear.useBagItem(S, id, n, simRand); } });
+}
 function simWrapXp() {
   const W = WonderProgress, award = W.award.bind(W); SIM.xp = {}; SIM.gold = {};
   W.award = (s, x, b) => { const lv0 = W.level(s.xp), xp0 = s.xp, r = award(s, x, b); const t = SIM.tag || '?'; SIM.xp[t] = (SIM.xp[t] || 0) + (s.xp - xp0); return r; };
 }
 function simRun(days, args) { simWrapXp(); SIM.flow = {};
-  SIM_NOEXPBUY = args.includes('--noexpbuy'); SIM_NOSWAP = args.includes('--noswap'); SIM_PAY = (args.find(a => a.startsWith('--pay=')) || '').slice(6); SIM_EUR = 0; SIM_PACKS = args.includes('--packs') || !!SIM_PAY; const mode = args.includes('--light') ? 'light' : args.includes('--half') ? 'half' : 'full', spend = !args.includes('--nospend'); SIM.mode = mode;
+  SIM_NOEXPBUY = args.includes('--noexpbuy'); SIM_NOSWAP = args.includes('--noswap'); SIM_PAY = (args.find(a => a.startsWith('--pay=')) || '').slice(6); SIM_EUR = 0; SIM_PACKS = args.includes('--packs') || !!SIM_PAY; const mode = args.includes('--visit') ? 'visit' : args.includes('--light') ? 'light' : args.includes('--half') ? 'half' : 'full', spend = !args.includes('--nospend'); SIM.mode = mode;
   S = defaults(); if (typeof normalizeAdventure === 'function') simTry('norm', () => normalizeAdventure(S));
   const t0 = Date.UTC(2026, 11, 14, 12), rows = [];
   for (let d = 0; d < days; d++) {

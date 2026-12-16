@@ -4722,3 +4722,9 @@ opens `settingsOpen(tab)` (`src/settings.js`, rules `WowSettings`, light pop-up 
   nature and magic themes play about 2.5 min (`playS` 150) then rest 1.5 min in silence (`restS` 90, `restful`) and come back; battle and
   play run straight (fights and games are short). Hit / pet sounds quieter and spaced out (gaps hit 110, crit 150, zap 220 ms). Defaults
   Music 30 / Sound effects 60 (players who never use sound set both sliders to 0). No animal voices (mounts, pets): not planned.
+
+## Visitor profile (2026-12-16, economy check)
+User: a reference account she only visits (a few minutes now and then, a couple of dungeons, 3 pulls, EUR 1) has 11.6M power at Lv. 730;
+"power = grind, direct dependence". `sim-economy.mjs <days> --visit` (`simVisit` in sim-bot.js): every other day 2 guardians, 1 EXP Forest
+run, 2 material dungeons, mail, wheel, free pull + up to 3 pulls, chests; buys nothing. Day 30 / 90 / 180: Lv. 202 / 454 / 623, power 5.7M /
+20.5M / 41.9M, against light (half-day) 62M / 263M / 741M (18x on day 180). Same order as her visitor account; nothing changed.
