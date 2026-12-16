@@ -15,16 +15,23 @@ SRC, OUT, FORGE = ROOT/'scripts/art-source/holyweapon', ROOT/'src/assets/generat
 src = (ROOT/'scripts/build-wingroom-art.py').read_text().split('for name, im in zip')[0]   # reuse columns() only
 ns = {'__file__': str(ROOT/'scripts/build-wingroom-art.py')}; exec(src, ns); columns = ns['columns']
 def trim(im): return im.crop(im.getchannel('A').point(lambda v: 255 if v > 16 else 0).getbbox())
-ITEM = {'verdant': 'hwVerdant', 'lily': 'hwLily', 'magma': 'hwMagma', 'void': 'hwVoid', 'cinder': 'hwCinder', 'bloom': 'hwBloom', 'dawn': 'hwDawn'}
+def dehaze(im):   # the image model sometimes leaves a faint whitish square haze: fade weak, colourless alpha, and drop weak alpha far from the weapon
+    import numpy as np
+    from PIL import ImageFilter
+    a = np.array(im).astype(np.float32); al = a[..., 3]; mx = a[..., :3].max(2); mn = a[..., :3].min(2); sat = (mx - mn) / np.maximum(mx, 1)
+    weak = al < 130; al = np.where(weak, al * np.clip(sat / .18, 0, 1), al)
+    small = Image.fromarray(((al > 180) * 255).astype('uint8')).resize((im.width // 4, im.height // 4)).filter(ImageFilter.MaxFilter(19)).resize(im.size)
+    al = np.where((np.array(small) == 0) & (al < 120), 0, al); out = im.copy(); out.putalpha(Image.fromarray(al.clip(0, 255).astype('uint8'))); return out
+ITEM = {'verdant': 'hwVerdant', 'lily': 'hwLily', 'magma': 'hwMagma', 'void': 'hwVoid', 'cinder': 'hwCinder', 'bloom': 'hwBloom', 'dawn': 'hwDawn', 'tide': 'hwTide', 'sunpetal': 'hwSunpetal', 'starlace': 'hwStarlace', 'comet': 'hwComet', 'wyrm': 'hwWyrm', 'prism': 'hwPrism'}
 # 2026-12-16: every look also in each painted class's form (<look>-<male|mage|rogue|summ|pal>.webp -> holyweapon-<look>-<art>)
 CLASSES = ['male', 'mage', 'rogue', 'summ', 'pal']
 for k in ['grove', *ITEM]:
-    im = trim(Image.open(SRC/f'{k}.webp').convert('RGBA'))
+    im = trim(dehaze(Image.open(SRC/f'{k}.webp').convert('RGBA')))
     im.save(OUT/f'holyweapon-{k}.webp', quality=95, method=6); print('holyweapon-' + k, im.size)
     if k in ITEM: im.save(FORGE/f'{ITEM[k]}.webp', quality=95)
     for h in CLASSES:
         if (SRC/f'{k}-{h}.webp').exists():
-            c = trim(Image.open(SRC/f'{k}-{h}.webp').convert('RGBA')); c.save(OUT/f'holyweapon-{k}-{h}.webp', quality=95, method=6)
+            c = trim(dehaze(Image.open(SRC/f'{k}-{h}.webp').convert('RGBA'))); c.save(OUT/f'holyweapon-{k}-{h}.webp', quality=95, method=6)
 for name, im in zip(['hwEssence', 'hwSilver', 'hwSeraph', 'hwMoon'], columns(Image.open(SRC/'items.webp').convert('RGBA'), 4)):
     im.save(FORGE/f'{name}.webp', quality=95); print(name, im.size)
 T = 256; atlas = Image.new('RGBA', (T*5, T))

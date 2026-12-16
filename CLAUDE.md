@@ -4812,3 +4812,7 @@ Bonus 3; +13.3% / +20% of the percents a star; `ascNeed.MR`) weight 1 in every r
 Collection row "Hallowed Weapons" (opens the room's Morphing). Art (image model, the bow paintings as theme reference):
 `art-source/holyweapon/<look>-<male|mage|rogue|summ|pal>.webp`, `bloom.webp`, `dawn.webp` by `build-holyweapon-art.py` (+ `build-forge-art.py
 hwBloom hwDawn`). Placeholders.
+More looks (same day, user photos of the reference's Holy Weapon Morphing: SSR Exorcism / Miracle (11-star, moons, "?/11"), UR Lava Crystal /
+Destruction / Eternal; "they are skins, we can add different ones too"): SSR Tidecall, Sunpetal (guardians `bossRare` .6% each, Hallowed Grove),
+a second UR per rite (Moonwell Starlace, Starfall Cometshard, Dragon Hoard Wyrmfang, Celestial Bloom Prismheart; weight 3 like the first, MR 1),
+20 stars (`starMax`, 11-20 drawn as moons; `ascNeed` 11-20 SSR 11 ... 15, UR 6 ... 9, MR 5 ... 8). 16 looks x 6 class forms.
