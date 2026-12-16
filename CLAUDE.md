@@ -4825,3 +4825,8 @@ Crystal Snow Queen exist); summer mermaid / sea star later.
 Braid gap fixed (2026-12-16, user circled a loose braid tuft in the shooting pose): hair 11's back braid had gaps where the hand on the hip covered
 it in the Leaflight painting; the shooting pose lifts that arm. `braid_fill()` in build-fitting-v2.py replaces the braid below y 330 (x < 430) of the
 1000 x 1600 layer with the image model's continuous repaint `art-source/leaflight/braid-fill.webp`. Every dress, standing and shooting.
+Dreamland Stone (2026-12-16, user photos of the reference's Daily Top-up rows and Rainbow / God-Rainbow recipes: "given with top-ups, one at a time,
+from EUR 50"): bag item `dreamStone` (icon `forge-dreamStone`, image model, `art-source/forge/dreamStone.webp`). Gear Crafting's Rainbow and Divine
+Rainbow recipes take it from the bag (`craftItems`, `dreamRule`: Rainbow round(5 x 1.64^(tier-13)) = T13 5, T18 59; Divine Rainbow from 5-Star Relic
+x2.6 = T15 35, from Rainbow x1); shown as a tile beside the materials. Sources: one with every Top-up Fest Daily Top-up row from EUR 54.99
+(`festDaily` i > 5), guardians .3% (`bossRare`). The reference's second material (pink gem 60/145) is our existing materials. Placeholders.

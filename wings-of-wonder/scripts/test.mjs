@@ -2845,6 +2845,12 @@ const S0=S;S=defaults();if(!premiumLocked('xmsnow')||ownsOutfit('xmtree'))throw 
 if(apparelCatalog(s).some(x=>x.key==='d:xmsnow'))throw Error('not in Apparel');if(!mounts.find(m=>m.id==='frostbell-reindeer'&&m.cost===Infinity))throw Error('never sold for gold');
 screen='season';showSeason();S=S0;const t=defaults();t.season={own:['nope'],b:[]};if(valid(t))throw Error('unknown item')}`,context);
 console.log('PASS: Holiday Shop: Christmas window across the new year, items for euros once, pack of the week cheaper and weekly, small stats, mount / wings / costumes owned, never for gold');
+vm.runInContext(`{const r=WonderGear,H=defaults(),rb=r.gearRanks.findIndex(q=>q.id==='rainbow'),god=r.gearRanks.findIndex(q=>q.id==='god');
+if(r.craftRecipe(rb,13).items.dreamStone!==5||r.craftRecipe(rb,18).items.dreamStone!==59||r.craftRecipe(god,15,0).items.dreamStone!==35||r.craftRecipe(god,15,1).items.dreamStone!==13||Object.keys(r.craftRecipe(7,16).items).length)throw Error('Dreamland Stones per tier');
+r.addDrop(H,13,'bow',7);const id=r.state(H).items.at(-1).uid;const eq=r.state(H);for(const m of r.materialDefs)eq.materials[m.id]=99999;H.equipment=eq;
+if(r.craftGear(H,'bow',13,rb,[id],()=>0).ok)throw Error('Rainbow needs Dreamland Stones');r.bagAdd(H,'dreamStone',6);const c=r.craftGear(H,'bow',13,rb,[id],()=>0);if(!c.ok||!c.success||r.bagCount(H,'dreamStone')!==1)throw Error('Rainbow craft takes 5 stones');
+if(!Topup.festDaily[6].give.items.dreamStone||Topup.festDaily[5].give.items.dreamStone)throw Error('Dreamland Stone from EUR 54.99 daily top-up');}`,context);
+console.log('PASS: Dreamland Stone: Rainbow / Divine Rainbow crafting needs it (T13 5, T18 59, Divine from Relic T15 35), one per Daily Top-up row from EUR 54.99');
 vm.runInContext(`{const R=Rites,H=HolyRoom;for(const r of R.list){const ids=R.weaponIds(r);if(!(R.oddsOf(r).weapon>0)||!ids.length||ids.some(id=>!H.getLook(id)||!WonderGear.bagItemById[id]))throw Error('weapon band '+r.id)}
 if(Object.values(R.relicBy).some(l=>l.some(([id])=>/^hw/.test(id))))throw Error('weapons left the relic band');if(!R.isRelicItem('hwMagma')||!R.isRelicItem('sfScepter'))throw Error('relic items');
 const s=defaults();normalizeAdventure(s);const v=R.state(s),rite=R.list.find(r=>r.id==="bloom");const o=R.oddsOf(rite),seq=[];let a=0;for(const k of ['ultra','wings','wingset','pearl','skin','aura']){a+=o[k]||0}seq.push(a+o.weapon/2,.5);let q=0;
