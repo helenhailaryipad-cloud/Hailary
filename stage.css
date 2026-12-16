@@ -20239,3 +20239,45 @@ body[data-screen=pact] #stage>#main{inset:0!important;width:100%;height:100%;pad
 
 /* Power in billions (2026-12-16, power scale x40): a 10+ digit power gets a smaller font so the sword does not touch it. */
 html body #stage .city-hud .pf2 .pf2-band>span.pf2-long{font-size:86%!important;letter-spacing:-.02em!important}
+
+/* Settings window (2026-12-16, user photos of the reference's Settings): light card, tabs at the bottom like the reference. */
+#modal.set-pop{width:min(94vw,560px)!important;max-width:560px!important;max-height:86dvh!important;padding:0!important;background:#fbf7ea!important;border:2px solid #d8b664!important;border-radius:18px!important;overflow:hidden}
+#modal.set-pop #modalBody{padding:0!important;max-height:86dvh;overflow:hidden}
+#modal.set-pop .set-win{display:flex;flex-direction:column;max-height:86dvh;font:600 15px/1.3 Arial,sans-serif;color:#4a3518}
+#modal.set-pop .set-head{background:linear-gradient(#7fb6e8,#4f8fd0);text-align:center;padding:12px 48px}
+#modal.set-pop .set-head b{font:700 22px Georgia,serif;color:#fff;text-shadow:0 1px 2px #1d4a7a}
+#modal.set-pop .set-body{overflow-y:auto;padding:14px 18px 18px;flex:1 1 auto;min-height:0}
+#modal.set-pop .set-h{margin:14px 0 8px;padding:6px;text-align:center;font:700 15px Arial,sans-serif;color:#b07a1a;background:#f6ebc8;border:1.5px solid #e2c47a;border-radius:6px}
+#modal.set-pop .set-h:first-child{margin-top:2px}
+#modal.set-pop .set-note{margin:2px 0 8px;font:500 13px Arial,sans-serif;color:#7a6440;text-align:center}
+#modal.set-pop .set-id{display:flex;gap:14px;align-items:center}
+#modal.set-pop .set-face{flex:none;width:92px;height:92px;border-radius:50%;border:3px solid #e2c47a;background:radial-gradient(#fff,#e8d8ff);overflow:hidden;display:grid;place-items:center}
+#modal.set-pop .set-face img{width:100%;height:100%;object-fit:cover}
+#modal.set-pop .set-card{flex:1;min-width:0;display:grid;gap:6px}
+#modal.set-pop .set-card>div{display:flex;align-items:center;gap:8px;background:#eee4cc;border-radius:8px;padding:6px 10px}
+#modal.set-pop .set-card small{color:#7a6440;font-weight:600;min-width:76px}
+#modal.set-pop .set-card b{color:#b8501a;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#modal.set-pop .set-card .set-btns{background:none;padding:2px 0 0;gap:10px}
+#modal.set-pop button.set-copy{all:unset;cursor:pointer;margin-left:auto;font-size:18px;color:#8a6a30;padding:0 4px}
+#modal.set-pop button.set-gold{all:unset;cursor:pointer;flex:1;text-align:center;padding:9px 6px;border-radius:999px;background:linear-gradient(#fff6c8,#f2d77a);border:1.5px solid #c9a24a;color:#5a3a10;font:800 14px Arial,sans-serif}
+#modal.set-pop .set-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#modal.set-pop .set-chips button{all:unset;cursor:pointer;min-width:64px;text-align:center;padding:9px 12px;border-radius:999px;background:#efe6cf;border:1.5px solid #d9c38e;color:#5a4420;font:700 14px Arial,sans-serif}
+#modal.set-pop .set-chips button[aria-pressed=true]{background:linear-gradient(#fff6c8,#f2d77a);border-color:#c9a24a;color:#4a2e08}
+#modal.set-pop .set-chips button:disabled{cursor:default;opacity:.85}
+#modal.set-pop .set-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 4px;border-bottom:1px solid #eadfc3}
+#modal.set-pop .set-row>span{display:grid;gap:2px;font:700 15px Arial,sans-serif;color:#4a3518}
+#modal.set-pop .set-row small{font:500 12.5px Arial,sans-serif;color:#7a6440}
+#modal.set-pop button.set-sw{all:unset;cursor:pointer;flex:none;position:relative;width:56px;height:28px;border-radius:999px;background:#bfae8f;transition:background .15s}
+#modal.set-pop button.set-sw i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0004;transition:left .15s}
+#modal.set-pop button.set-sw.on{background:#e8c04a}
+#modal.set-pop button.set-sw.on i{left:31px}
+#modal.set-pop .set-tabs{flex:none;display:grid;grid-template-columns:repeat(3,1fr);background:#5d84ad}
+#modal.set-pop .set-tabs button{all:unset;cursor:pointer;text-align:center;padding:13px 4px;color:#fff;font:700 15px Arial,sans-serif}
+#modal.set-pop .set-tabs button[aria-pressed=true]{background:#fbf7ea;color:#b07a1a}
+.set-idle{position:fixed;inset:0;z-index:2147483000;background:#0b1622e6;display:grid;place-items:center;cursor:pointer}
+.set-idle div{display:grid;gap:8px;text-align:center;color:#f4ecd4;font:600 16px Arial,sans-serif}
+.set-idle b{font:700 26px Georgia,serif;color:#f2d77a}
+/* Settings: effects off */
+html.fx-noglow :is(.hl-glow,.hl-sweep,.hl-wglow,.hl-wsweep,.hl-sparks,.hl-phalo,.fxw-glow,.fxw-sweep,.sfx,.hp-glow,.pf2-flame,.pf2-shine){display:none!important}
+html.fx-still :is(.hero-live,.hero-live *,.city-hero,.city-hero *,.city-wings,.city-wings *,.city-pet,.city-pet *,.fx-elf,.home-steps *,.reina-figure,.reina-sheet-wings,.reina-sheet-wings *,.sw-fig,.fx-stage .fashion-model,.fx-stage .fashion-model *,.sup-center *,.rite-aura,.city-gacha *,.ra-room [class*=ra-b] *,.pf2 *){animation:none!important}
+html.no-rumors :is(.city-chat,.ci-chat){display:none!important}
