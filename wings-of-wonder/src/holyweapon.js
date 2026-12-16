@@ -159,7 +159,7 @@ function showHolyRoom() {
   const top = `<div class="wg-top"><button class="wg-back" data-back onclick="holyBack()" aria-label="Back">‹</button><b class="wg-ribbon">Hallowed ${hwKind()}</b><span class="wg-wal">${uiIcon('gold')}${fmt(S.gold || 0)}</span><span class="wg-wal">${uiIcon('prism')}${fmt(S.scales || 0)}</span></div>`;
   const m = hwTab === 'morph' ? HolyRoom.getLook(hwSel) : null, st = m ? HolyRoom.stars(S, m.id) : 0, shown = m ? m.id : HolyRoom.look(S);
   const title = m ? `${st ? st + '-star ' : ''}${HolyRoom.lookName(m.id)}` : `Lv.${lv} ${HolyRoom.lookName(shown)}`;
-  const moon = st > 10, starRow = m ? `<div class="wg-stars ${moon ? 'ag-moons' : ''}">${Array.from({ length: 10 }, (_, i) => `<i class="${i < (moon ? st - 10 : st) ? 'on' : ''}">${moon ? wingPip() : '★'}</i>`).join('')}</div>` : '';
+  const moon = st > 10, starRow = m ? pipRow(st) : '';
   const worn = HolyRoom.look(S) === shown, owns = shown === HolyRoom.basic.id || HolyRoom.stars(S, shown);
   const stage = `<div class="wg-stage sf-stage"><h2>${title}</h2>${starRow}<b class="wg-cp">⚔ ${fmt(m ? wgCP(HolyRoom.lookStats(m.id, Math.max(1, st))) : all)}</b><img class="wg-art sf-art" src="${hwArt(shown)}" alt="">${typeof rrHint === 'function' ? rrHint('bow', 'holyRoom') : ''}
     <div class="wg-side">${owns ? `<button class="wg-tf ${worn ? 'on' : ''}" onclick="hwWear('${shown}')">${denPlain}<span>${worn ? 'Shown' : 'Transform'}</span></button>` : ''}<button class="wg-priv ${HolyRoom.privOn(S) ? 'on' : ''}" onclick="${HolyRoom.privOn(S) ? '' : "typeof cuOffers==='function'&&cuOffers('priv')"}">${denPlain}<small>Privilege Bonus</small><b>${HolyRoom.privPct}%</b><em>${HolyRoom.privOn(S) ? 'Active' : 'Go Now'}</em></button></div></div>`;
@@ -184,12 +184,12 @@ function hwMorphPanel() {
   const m = HolyRoom.getLook(hwSel), st = HolyRoom.stars(S, m.id), have = HolyRoom.have(S, m.item), need = HolyRoom.need2(m.id, st);
   const now = HolyRoom.lookStats(m.id, Math.max(1, st)), up = st && st < HolyRoom.starMax;
   const list = HolyRoom.looks.filter(x => x.rar === hwRar);
-  const cards = list.map(x => { const i = HolyRoom.looks.indexOf(x); const s2 = HolyRoom.stars(S, x.id); return `<button class="wg-card sf-card r-${x.rar.toLowerCase()} ${x.id === m.id ? 'sel' : ''} ${s2 ? '' : 'locked'}" onclick="hwSel='${x.id}';showHolyRoom()">${denPlain}<i class="wg-rr">${x.rar}</i>${HolyRoom.look(S) === x.id ? '<i class="wg-used">shown</i>' : ''}<img src="${hwArt(x.id)}" alt=""><b>${HolyRoom.lookName(x.id)}</b><small>${s2 ? s2 + '★' : x.rar === 'SSR' ? 'Dungeon drop' : 'Star Rites'}</small>${!HolyRoom.ascWhy(S, x.id) ? '<i class="wg-dot"></i>' : ''}</button>`; }).join('');
+  const cards = list.map(x => { const i = HolyRoom.looks.indexOf(x); const s2 = HolyRoom.stars(S, x.id); return `<button class="wg-card sf-card r-${x.rar.toLowerCase()} ${x.id === m.id ? 'sel' : ''} ${s2 ? '' : 'locked'}" onclick="hwSel='${x.id}';showHolyRoom()">${denPlain}<i class="wg-rr">${x.rar}</i>${HolyRoom.look(S) === x.id ? '<i class="wg-used">shown</i>' : ''}<img src="${hwArt(x.id)}" alt=""><b>${HolyRoom.lookName(x.id)}</b><small>${s2 ? pipBadge(s2) : x.rar === 'SSR' ? 'Dungeon drop' : 'Star Rites'}</small>${!HolyRoom.ascWhy(S, x.id) ? '<i class="wg-dot"></i>' : ''}</button>`; }).join('');
   const rows = Object.keys(m.stats).map(k => `<li><span>${WG_STAT[k] || k}</span><b>${st ? wgVal(k, now[k]) : '+' + wgVal(k, now[k])}</b>${up ? `<em>▲ ${wgVal(k, m.stats[k] * HolyRoom.step(m.id, k))}</em>` : ''}</li>`).join('');
   const why = HolyRoom.ascWhy(S, m.id);
   return `<div class="wg-panel">${tabs}<div class="wg-cards">${cards}</div>
    <div class="wg-row2"><ul class="wg-stats">${rows}</ul>
-    <div class="wg-lv"><p><b>${st ? st + ' / ' + HolyRoom.starMax + ' ★' : 'Not activated'}</b></p>
+    <div class="wg-lv"><p><b>${st ? st + ' / ' + HolyRoom.starMax + ' ' + pipImg(pipKind(st)) : 'Not activated'}</b></p>
      <div class="wg-up"><button class="wg-ess" onclick="bagOpen('i:${m.item}')">${denPlain}${bagIcon(m.item)}<b class="${have < need ? 'low' : ''}">${fmt(have)}/${need || '—'}</b></button><button class="wg-gold" ${why ? 'disabled' : ''} onclick="hwAscend('${m.id}')">${denPlain}${st ? 'Ascend' : 'Activate'}</button></div>
      <p class="wg-why ${why ? '' : 'ok'}">${why || (st ? 'Each star adds more of its stats' : 'Activates it for good: its full stats')}</p></div></div></div>`;
 }
@@ -197,7 +197,7 @@ function hwUpgrade() { const lv0 = HolyRoom.level(S), n = HolyRoom.upgrade(S); i
 function hwAscend(id) {
   const st0 = HolyRoom.stars(S, id); if (!HolyRoom.ascend(S, id)) return toast(HolyRoom.ascWhy(S, id));
   save(); showHolyRoom(); const m = HolyRoom.getLook(id);
-  resultShow({ title: st0 ? 'Star Lit!' : 'Weapon Activated!', kicker: HolyRoom.lookName(id), stars: Math.min(3, Math.ceil((st0 + 1) / 3.4)), body: `<div class="wg-res"><img src="${hwArt(id)}" alt=""><p>${st0 + 1} / ${HolyRoom.starMax} ★ · ⚔ ${fmt(wgCP(HolyRoom.lookStats(id, st0 + 1)))}</p></div>`, buttons: [['Confirm', 'gold', '']], win: true });
+  resultShow({ title: st0 ? 'Star Lit!' : 'Weapon Activated!', kicker: HolyRoom.lookName(id), stars: Math.min(3, Math.ceil((st0 + 1) / 3.4)), body: `<div class="wg-res"><img src="${hwArt(id)}" alt=""><p>${st0 + 1} / ${HolyRoom.starMax} ${pipImg(pipKind(st0 + 1))} · ⚔ ${fmt(wgCP(HolyRoom.lookStats(id, st0 + 1)))}</p></div>`, buttons: [['Confirm', 'gold', '']], win: true });
 }
 function hwWear(id) { if (!HolyRoom.wear(S, id)) return toast('Not activated yet'); save(); showHolyRoom(); toast(HolyRoom.lookName(id) + ' shown'); }
 function hwSoul(id) {

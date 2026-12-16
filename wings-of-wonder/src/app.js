@@ -1814,7 +1814,12 @@ function rename(){const n=$('#heroName').value.trim();if(!n){toast('Please enter
 // Test tool: set the hero level. On with ?debug=1, or in the chat preview (its page sets window.WOW_LEVEL_TOOL).
 function levelToolOn(){try{return new URLSearchParams(location.search).get('debug')==='1'||window.WOW_LEVEL_TOOL===true}catch(e){return false}}
 // Stars 11-20 of room looks (Aegis, Radiance, Hallowed Weapon, Ascent rooms) are little golden wings, our own symbol (user 2026-12-16; were moons).
-function wingPip(){return '<img class="wpip" src="'+artPath('ui-wingpip')+'" alt="wings">'}
+// Our own star symbols (user 2026-12-16): stars 1-10 golden feathers, 11-20 golden wings, 21-30 winged crowns.
+function pipKind(n){return n>20?'crown':n>10?'wing':'feather'}
+function pipImg(k){return '<img class="wpip pip-'+k+'" src="'+artPath('ui-pip-'+k)+'" alt="'+k+'">'}
+function wingPip(){return pipImg('wing')}
+function pipRow(lit,len=10){const k=pipKind(lit),on=lit-(k==='crown'?20:k==='wing'?10:0);return '<div class="wg-stars pips-'+k+'">'+Array.from({length:len},(_,i)=>'<i class="'+(i<on?'on':'')+'">'+pipImg(k)+'</i>').join('')+'</div>'}
+function pipBadge(n){const k=pipKind(n);return (n-(k==='crown'?20:k==='wing'?10:0))+pipImg(k)}
 function testCloudMap(n){try{n?localStorage.setItem('wow-cloud-map',n):localStorage.removeItem('wow-cloud-map')}catch{}go('cloudWar')}
 function testSetLevel(n){n=Math.max(1,Math.min(1500,Math.floor(+n)||1));S.xp=WonderProgress.xpAt(n);S.xpc=WonderProgress.curve;delete S.srv;save();toast('Level set to '+n+'.');settings()}
 function testGift(){gain(3000,5000,0);toast('Test gift received. Have fun exploring!')}

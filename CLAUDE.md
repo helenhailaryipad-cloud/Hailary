@@ -4855,6 +4855,9 @@ own goal (`CLOUD_GOALS`: open 3 of your cities / defeat 10 defenders / take a ci
 once; best progress in `S.cloud.mk`, kills only for the Twin Skies War); prize = a lasting Sky Laurel (`CLOUD_LAURELS`, stats for good through
 `cloudLaurelBonus` in `stats()`; all five add All Stats +1%) + 300 Cloud Tokens + a Moon Chest; sanctum blessing: +10% Cloud Tokens from defeats
 per sanctum her faction holds (`cloudSanctMul` in `cloudGain`). The codex shows the goal, the laurel, laurels won n/5 and next Monday's war.
-Stars 11-20 are little golden wings (2026-12-16, user chose wings over moons): `wingPip()` in app.js (`ui-wingpip`, image model, a pair of gold
-wings with a prism gem, `art-source/ui/wingpip.webp`, `scripts/build-wingpip.py`) in the star rows of Aegis, Radiance, Hallowed Weapon and the
-Ascent rooms; unlit ones grey. Do not draw moons for this again.
+Our own star symbols (2026-12-16, user: "three of our own instead of stars, moons and suns"): a feather grows into wings, wings into a
+crown. Look star rows (`pipRow(lit, len)` in app.js, `wg-stars` in Wings room, Soulforge, Hallowed Weapon, Aegis, Spirit Dragon, Pet Aura,
+Radiance, Ascent rooms) show 1-10 as golden feathers, 11-20 as golden wings, 21-30 as winged crowns (`pipKind`, `pipImg`, card badges `pipBadge`:
+"4" + wing = 14 stars); unlit ones grey. Art (image model, one style, prism gem each) `art-source/ui/pip-{feather,wing,crown}.webp` ->
+`ui-pip-<kind>` by `scripts/build-wingpip.py`. Gear quality stars, pet stars and other ★ stay. No look goes past 20 stars yet (crowns wait for
+21-30). Do not draw moons or suns for this.

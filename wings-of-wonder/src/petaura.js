@@ -159,7 +159,7 @@ function showAuraRoom() {
   const top = `<div class="wg-top"><button class="wg-back" data-back onclick="auraBack()" aria-label="Back">‹</button><b class="wg-ribbon">Pet Aura</b><span class="wg-wal">${uiIcon('gold')}${fmt(S.gold || 0)}</span><span class="wg-wal">${uiIcon('prism')}${fmt(S.scales || 0)}</span></div>`;
   const m = paTab === 'morph' ? AuraRoom.getLook(paSel) : null, st = m ? AuraRoom.stars(S, m.id) : 0, shown = m ? m.id : AuraRoom.look(S);
   const title = m ? `${st ? st + '-star ' : ''}${m.name}` : `Lv.${lv} ${AuraRoom.lookName(shown)}`;
-  const starRow = m ? `<div class="wg-stars">${Array.from({ length: 10 }, (_, i) => `<i class="${i < st ? 'on' : ''}">★</i>`).join('')}</div>` : '';
+  const starRow = m ? pipRow(st) : '';
   const worn = AuraRoom.look(S) === shown, owns = shown === AuraRoom.basic.id || AuraRoom.stars(S, shown);
   const stage = `<div class="wg-stage sf-stage pa-stage"><h2>${title}</h2>${starRow}<b class="wg-cp">⚔ ${fmt(m ? wgCP(AuraRoom.lookStats(m.id, Math.max(1, st))) : all)}</b>
     <label class="pa-hide"><input type="checkbox" ${v.hide ? 'checked' : ''} onchange="paHide(this.checked)"><span>Hide</span></label>
@@ -185,12 +185,12 @@ function paMorphPanel() {
   const tabs = `<div class="wg-rar">${['SSR', 'UR'].map(r => `<button class="${paRar === r ? 'on' : ''}" onclick="paRar='${r}';paSel='';showAuraRoom()">${denPlain}${r}${AuraRoom.looks.some(x => x.rar === r && !AuraRoom.ascWhy(S, x.id)) ? '<i class="wg-dot"></i>' : ''}</button>`).join('')}</div>`;
   const m = AuraRoom.getLook(paSel), st = AuraRoom.stars(S, m.id), have = AuraRoom.have(S, m.item), need = AuraRoom.need2(m.id, st);
   const now = AuraRoom.lookStats(m.id, Math.max(1, st)), up = st && st < AuraRoom.starMax;
-  const cards = AuraRoom.looks.filter(x => x.rar === paRar).map(x => { const s2 = AuraRoom.stars(S, x.id); return `<button class="wg-card sf-card pa-card r-${x.rar.toLowerCase()} ${x.id === m.id ? 'sel' : ''} ${s2 ? '' : 'locked'}" onclick="paSel='${x.id}';showAuraRoom()">${denPlain}<i class="wg-rr">${x.rar}</i>${AuraRoom.look(S) === x.id ? '<i class="wg-used">used</i>' : ''}<img src="${paArt(x.id)}" alt=""><b>${x.name}</b><small>${s2 ? s2 + '★' : x.rar === 'SSR' ? 'Aura Sanctum' : 'Star Rites'}</small>${!AuraRoom.ascWhy(S, x.id) ? '<i class="wg-dot"></i>' : ''}</button>`; }).join('');
+  const cards = AuraRoom.looks.filter(x => x.rar === paRar).map(x => { const s2 = AuraRoom.stars(S, x.id); return `<button class="wg-card sf-card pa-card r-${x.rar.toLowerCase()} ${x.id === m.id ? 'sel' : ''} ${s2 ? '' : 'locked'}" onclick="paSel='${x.id}';showAuraRoom()">${denPlain}<i class="wg-rr">${x.rar}</i>${AuraRoom.look(S) === x.id ? '<i class="wg-used">used</i>' : ''}<img src="${paArt(x.id)}" alt=""><b>${x.name}</b><small>${s2 ? pipBadge(s2) : x.rar === 'SSR' ? 'Aura Sanctum' : 'Star Rites'}</small>${!AuraRoom.ascWhy(S, x.id) ? '<i class="wg-dot"></i>' : ''}</button>`; }).join('');
   const rows = Object.keys(m.stats).map(k => `<li><span>${paStat(k)}</span><b>${st ? paVal(k, now[k]) : '+' + paVal(k, now[k])}</b>${up ? `<em>▲ ${paVal(k, m.stats[k] * AuraRoom.step(m.id, k))}</em>` : ''}</li>`).join('');
   const why = AuraRoom.ascWhy(S, m.id);
   return `<div class="wg-panel sd-mp pa-mp">${tabs}<div class="wg-cards">${cards}</div>
    <div class="wg-row2"><ul class="wg-stats ${Object.keys(m.stats).length > 5 ? 'sd-many' : ''}">${rows}</ul>
-    <div class="wg-lv"><p><b>${st ? st + ' / ' + AuraRoom.starMax + ' ★' : 'Not activated'}</b></p>
+    <div class="wg-lv"><p><b>${st ? st + ' / ' + AuraRoom.starMax + ' ' + pipImg(pipKind(st)) : 'Not activated'}</b></p>
      <div class="wg-up"><button class="wg-ess" onclick="bagOpen('i:${m.item}')">${denPlain}${bagIcon(m.item)}<b class="${have < need ? 'low' : ''}">${fmt(have)}/${need || '—'}</b></button><button class="wg-gold" ${why ? 'disabled' : ''} onclick="paAscend('${m.id}')">${denPlain}${st ? 'Ascend' : 'Activate'}</button></div>
      ${m.rar === 'UR' && why && !why.startsWith('All') ? `<button class="sd-go" onclick="go('rites')">${denPlain}Get it: Star Rites ›</button>` : `<p class="wg-why ${why ? '' : 'ok'}">${why || (st ? 'Each star adds its stats once more' : 'Activates it for good: its full stats')}</p>`}</div></div></div>`;
 }
@@ -199,7 +199,7 @@ function paUpgrade() { const lv0 = AuraRoom.level(S), n = AuraRoom.upgrade(S); i
 function paAscend(id) {
   const st0 = AuraRoom.stars(S, id); if (!AuraRoom.ascend(S, id)) return toast(AuraRoom.ascWhy(S, id));
   save(); showAuraRoom(); const m = AuraRoom.getLook(id);
-  resultShow({ title: st0 ? 'Star Lit!' : 'Aura Activated!', kicker: m.name, stars: Math.min(3, Math.ceil((st0 + 1) / 3.4)), body: `<div class="wg-res"><img src="${paArt(id)}" alt=""><p>${st0 + 1} / ${AuraRoom.starMax} ★ · ⚔ ${fmt(wgCP(AuraRoom.lookStats(id, st0 + 1)))}</p></div>`, buttons: [['Confirm', 'gold', '']], win: true });
+  resultShow({ title: st0 ? 'Star Lit!' : 'Aura Activated!', kicker: m.name, stars: Math.min(3, Math.ceil((st0 + 1) / 3.4)), body: `<div class="wg-res"><img src="${paArt(id)}" alt=""><p>${st0 + 1} / ${AuraRoom.starMax} ${pipImg(pipKind(st0 + 1))} · ⚔ ${fmt(wgCP(AuraRoom.lookStats(id, st0 + 1)))}</p></div>`, buttons: [['Confirm', 'gold', '']], win: true });
 }
 function paWear(id) { if (!AuraRoom.wear(S, id)) return toast('Not activated yet'); save(); showAuraRoom(); toast(AuraRoom.lookName(id) + ' shown'); }
 function paSoul(id) {
