@@ -4822,3 +4822,6 @@ Christmas Elf `xmelf`, Snow Fairy `xmfairy`, Christmas Angel `xmangel` (EUR 9.99
 wings, penguin + bear, tree + reindeer, elf + fairy). Same pipeline as the first two costumes (painted / mounted / shoot paintings for Reina, looks,
 fight frames, riders for every class; empty bear in `male/ride/`, card `icons/mount-frostpaw-bear.webp`). Ice queen not added (Supreme Ice Queen /
 Crystal Snow Queen exist); summer mermaid / sea star later.
+Braid gap fixed (2026-12-16, user circled a loose braid tuft in the shooting pose): hair 11's back braid had gaps where the hand on the hip covered
+it in the Leaflight painting; the shooting pose lifts that arm. `braid_fill()` in build-fitting-v2.py replaces the braid below y 330 (x < 430) of the
+1000 x 1600 layer with the image model's continuous repaint `art-source/leaflight/braid-fill.webp`. Every dress, standing and shooting.
