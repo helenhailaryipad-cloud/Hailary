@@ -4692,3 +4692,6 @@ day 90 0.7B / 0.28B, day 180 2.3B / 0.95B, day 365 9.0B / 4.4B; whale (~EUR 4,10
 the year's end). `WonderScale.T` rebuilt from that full run. Hero damage grows faster than her ATK (pets, elf, companions), so foe HP uses
 `dpsAt(L)` (measured: x10 ATK to Lv. 567, x22 at 827, x44 at 1018, x140 at 1223): on-curve hero ~30-35 s at f 1; a light player (0.6 of the
 curve) ~2 min. Placeholders.
+Weaker heroes fight shorter (2026-12-16, user: "2 min is too long"): guardian / EXP Forest / spar health x (her power / curve power at the
+foe's level)^`FOE_WEAK_EXP` 2, at least `FOE_WEAK_MIN` .3 (`foeWeakMul`, world.js; stronger heroes unchanged). A light day-90 player (0.6 of the
+curve) now 35 / 51 / 63 / 65 / 71 s for f .55 / .8 / 1 / 1.15 / 1.3 (was ~2 min at f 1); on-curve stays ~30 s.
