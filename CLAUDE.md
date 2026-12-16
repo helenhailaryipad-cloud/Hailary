@@ -972,6 +972,12 @@ hours in local time and a countdown, Cast disabled (greyed), tackle shop still o
 closed and the time. AI Daily Cup catches fall inside the windows (`cupAt`). Home Fishing icon badge "Open · 40m" /
 "in 6h 50m" (`fishBadge`, refreshed every 30 s). The 10 free casts a day are unchanged. Placeholders.
 
+Fish Journal entry back (2026-12-16, user: "where is the gallery where we collect all the fish?"): its only door was the old bottom bar's
+Cards tab, removed on 2026-12-04 with the whole v301 bar. Now the home drawer has "Cards" (painted card album `drawer-cards`, image model,
+`art-source/cards/icon.png`, `build-guide-art.py cards`) and the lake's "Fish cards" button (was "Fish basket" with a pop-up pointing at the
+missing tab) opens it (`WonderFishAlbum.open('')`); back from the book returns to the lake when opened there (`cardsBack`, `returnToMenu`).
+User wants this grown into a card album (collectible cards from several places, small stats each).
+
 Fish Journal light (2026-12-02): the tabs, page buttons and Back to cards inside `fish-journal.html` (its own styles; stage.css
 does not reach the iframe) are light gold, the book frame gold, the card picture's backdrop pale sky.
 

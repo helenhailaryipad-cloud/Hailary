@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
-"""Guide handbook icon (2026-12-14): art-source/guide/icon.png (image model, painted on plain white) -> drawer-guide.webp.
+"""Drawer icons painted on white. `build-guide-art.py [guide|cards]`.
+Guide handbook icon (2026-12-14): art-source/guide/icon.png (image model, painted on plain white) -> drawer-guide.webp.
 The white background is flood-filled from the border (near-white pixels), the edge feathered, saved 384 px WebP q95."""
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageFilter
 from scipy import ndimage
+import sys
 ROOT = Path(__file__).resolve().parent
-src = Image.open(ROOT / 'art-source/guide/icon.png').convert('RGB')
+NAME = sys.argv[1] if len(sys.argv) > 1 else 'guide'
+src = Image.open(ROOT / f'art-source/{NAME}/icon.png').convert('RGB')
 a = np.asarray(src).astype(int)
 dark = (a.min(axis=2) > 236) & ((a.max(axis=2) - a.min(axis=2)) < 14)
 lab, _ = ndimage.label(dark)
@@ -21,5 +24,5 @@ im = src.convert('RGBA'); im.putalpha(mask)
 im = im.crop(im.getbbox())
 w, h = im.size; side = int(max(w, h) * 1.06)
 sq = Image.new('RGBA', (side, side), (0, 0, 0, 0)); sq.alpha_composite(im, ((side - w) // 2, (side - h) // 2))
-sq.resize((384, 384), Image.LANCZOS).save(ROOT.parent / 'src/assets/generated/drawer-guide.webp', quality=95, method=6)
-print('drawer-guide.webp', sq.size)
+sq.resize((384, 384), Image.LANCZOS).save(ROOT.parent / f'src/assets/generated/drawer-{NAME}.webp', quality=95, method=6)
+print(f'drawer-{NAME}.webp', sq.size)

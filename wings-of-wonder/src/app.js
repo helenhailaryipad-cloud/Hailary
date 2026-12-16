@@ -139,7 +139,7 @@ function leaveAsk(id){const was=gamePaused;gamePaused=true;leaveTo=id;popup(`<di
 let leaveTo=null;
 function leaveStay(was){leaveTo=null;gamePaused=was;$('#modal').close()}
 function leaveNow(){const id=leaveTo||'games';leaveTo=null;if(game){game.running=false;game.ended=true}gamePaused=false;$('#modal').close();openScreen(id)}
-let selectedFishCard='';
+let selectedFishCard='',cardsBack='';
 window.WonderFishAlbum={
  read:()=>S.fishCards||MoonwaterFish.deviceRecords(),
  catch(id,kg){
@@ -150,6 +150,7 @@ window.WonderFishAlbum={
  },
  open(id){
   selectedFishCard=MoonwaterFish.byId.has(id)?id:'';
+  cardsBack=screen==='fishing'?'fishing':'';// back from the card book returns to the lake when opened there
   go('cards');
  }
 };
@@ -1360,7 +1361,7 @@ const cityGroups=[
 // ['upgrade','Advance'],['isle','Otherworld'],['challenge','Fane'],['gems','Element'],['gacha','BonusCard']
 const cityDrawerItems=[
  ['fashion','Fashion','fashion'],['clan','Guild','cityGuild'],['summon','Synthesize','citySynth'],['rank','Rankings','rankings'],
- ['pass','Gallery','petGallery'],['treasure','Titles','titles'],['reinforce','Assist','petAssist'],['pact','Friendship','pact'],['guide','Guide','guide'],['tips','Tips','tips']
+ ['pass','Gallery','petGallery'],['cards','Cards','cards'],['treasure','Titles','titles'],['reinforce','Assist','petAssist'],['pact','Friendship','pact'],['guide','Guide','guide'],['tips','Tips','tips']
 ];
 function toggleCityDrawer(){
  returnToDrawer=false;
@@ -1380,6 +1381,7 @@ var heroesBack='';
 function returnToMenu(){
  const dialog=$('#modal');
  if(dialog.open)dialog.close();
+ if(screen==='cards'&&cardsBack){const b=cardsBack;cardsBack='';go(b);return}
  go('home');
 }
 function cityDrawerAction(index){
