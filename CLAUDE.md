@@ -4860,4 +4860,4 @@ crown. Look star rows (`pipRow(lit, len)` in app.js, `wg-stars` in Wings room, S
 Radiance, Ascent rooms) show 1-10 as golden feathers, 11-20 as golden wings, 21-30 as golden crowns (`pipKind`, `pipImg`, card badges `pipBadge`:
 "4" + wing = 14 stars); unlit ones grey. Art (image model, one style, prism gem each) `art-source/ui/pip-{feather,wing,crown}.webp` ->
 `ui-pip-<kind>` by `scripts/build-wingpip.py`. Gear quality stars, pet stars and other ★ stay. No look goes past 20 stars yet (crowns wait for
-21-30). Do not draw moons or suns for this.
+21-30). Do not draw moons or suns for this. Liked (user 2026-12-16: "golden, beautiful, not the stars every game repeats; more original"): keep these three.
