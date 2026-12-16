@@ -115,7 +115,7 @@ function state(save){const eq=save.equipment||fresh(save);eq.materials.synthesis
 const stonePrice=1000;
 function buyStone(save){if(save.gold<stonePrice)return false;const eq=state(save);save.equipment=eq;save.gold-=stonePrice;eq.materials.synthesis++;return true}
 function attributePower(t){return (t.accuracy||0)*12+(t.dodge||0)*18+(t.critDamage||0)*8+(t.critResistance||0)*15+(t.shieldHealth||0)/3+(t.elementalAttack||0)*3+(t.elementalDefense||0)*3}
-function detail(entry){const t=catalog[entry.template],base={},enhancement={},star={},gem={},perfect={};for(const [key,n]of Object.entries(t.base)){base[key]=round(n*t.factor);star[key]=round(base[key]*gearRanks[gearRank(entry)].bonus)}for(const [key,n]of Object.entries(t.enhanceBonus))enhancement[key]=round(n*entry.enhance);if(entry.gems){const key=t.offense?'attack':'health';gem[key]=entry.gems*(t.offense?18:75);gem[t.offense?'penetration':'defense']=entry.gems*(t.offense?4:9)}for(const c of entry.sk||[])if(c)for(const [key,n] of Object.entries(gemStats(c)))gem[key]=round((gem[key]||0)+n);if(t.grade){if(t.offense){perfect.attackPercent=round(t.grade*1.5);perfect.damageBonus=t.grade}else{perfect.healthPercent=round(t.grade*1.2);perfect.defensePercent=round(t.grade*1.5);perfect.damageReduction=round(t.grade*.6)}}if(t.slot==='spiritguard')perfect.expBonus=entry.stars*3;if(t.slot==='crown'&&t.grade>=2)perfect.block=t.grade*1.5;const total={};for(const section of [base,enhancement,star,gem,perfect])for(const [key,n]of Object.entries(section))total[key]=round((total[key]||0)+n);return {template:t,base,enhancement,star,gem,perfect,total,power:Math.round((total.attack||0)*5+(total.defense||0)*4+(total.health||0)/3+(total.crit||0)*10+(total.speed||0)+(total.penetration||0)*3+(total.attackPercent||0)*20+(total.healthPercent||0)*10+(total.defensePercent||0)*15+(total.damageBonus||0)*20+(total.damageReduction||0)*25+(total.block||0)*15+attributePower(total))}}
+function detail(entry){const t=catalog[entry.template],base={},enhancement={},star={},gem={},perfect={};for(const [key,n]of Object.entries(t.base)){base[key]=round(n*t.factor);star[key]=round(base[key]*gearRanks[gearRank(entry)].bonus)}for(const [key,n]of Object.entries(t.enhanceBonus))enhancement[key]=round(n*entry.enhance);if(entry.gems){const key=t.offense?'attack':'health';gem[key]=entry.gems*(t.offense?18:75);gem[t.offense?'penetration':'defense']=entry.gems*(t.offense?4:9)}for(const c of entry.sk||[])if(c)for(const [key,n] of Object.entries(gemStats(c)))gem[key]=round((gem[key]||0)+n);if(t.grade){if(t.offense){perfect.attackPercent=round(t.grade*1.5);perfect.damageBonus=t.grade}else{perfect.healthPercent=round(t.grade*1.2);perfect.defensePercent=round(t.grade*1.5);perfect.damageReduction=round(t.grade*.6)}}if(t.slot==='spiritguard')perfect.expBonus=entry.stars*3;if(t.slot==='crown'&&t.grade>=2)perfect.block=t.grade*1.5;const total={};for(const section of [base,enhancement,star,gem,perfect])for(const [key,n]of Object.entries(section))total[key]=round((total[key]||0)+n);return {template:t,base,enhancement,star,gem,perfect,total,power:Math.round(((total.attack||0)*5+(total.defense||0)*4+(total.health||0)/3+(total.crit||0)*10+(total.speed||0)+(total.penetration||0)*3+(total.attackPercent||0)*20+(total.healthPercent||0)*10+(total.defensePercent||0)*15+(total.damageBonus||0)*20+(total.damageReduction||0)*25+(total.block||0)*15+attributePower(total))*(globalThis.WonderScale?.mul||1))}}
 const companionTypes={
  elf:{name:'Elf',title:'Dreamveil',art:'familiar-46',icon:'hud-pet',growth:{attack:6,health:60,penetration:0.2,defense:2}},
  mount:{name:'Mount',title:'Silver Tabby',art:'reina-silver-tabby',icon:'silver-tabby-icon',growth:{attack:3,health:120,penetration:0.1,defense:5}},
@@ -538,7 +538,7 @@ function stats(save,extra){const b=bonuses(save);
  const cards=globalThis.MoonwaterFish.totals(save.fishCards);
  const lv=globalThis.WonderProgress.level(save.xp),d=petTeamAttack(save)*PET_LEND,w=[40,120,180,240][Number(save.wings[1])];const fin=1+(b.finalPercent||0)/100,attack=Math.round(((85+lv*7+d+(b.attack||0))*(1+(b.attackPercent||0)/100)+(cards.attack||0)+bowBonus)*fin),defense=Math.round(((52+lv*4+w+(b.defense||0))*(1+(b.defensePercent||0)/100)+(cards.defense||0))*fin),health=Math.round(((900+lv*75+(b.health||0))*(1+(b.healthPercent||0)/100)+(cards.health||0))*fin),crit=round(Math.min(75,8+(b.crit||0))),speed=100+(b.speed||0),penetration=round((b.penetration||0)*(1+(b.penetrationPercent||0)/100)),damageBonus=round(b.damageBonus||0),damageReduction=round(Math.min(50,b.damageReduction||0)),block=round(Math.min(40,b.block||0)),expBonus=round(b.expBonus||0);const accuracy=round(100+(b.accuracy||0)),dodge=round(Math.min(30,b.dodge||0)),critDamage=round(165+(b.critDamage||0)),critResistance=round(Math.min(30,b.critResistance||0)),shieldHealth=Math.round(((b.shieldHealth||0)+health*(b.shieldConv||0)/100)*(1+(b.shieldHealthPercent||0)/100))+(cards.shieldHealth||0),elementalAttack=Math.round((b.elementalAttack||0)*(1+(b.elementalAttackPercent||0)/100))+(cards.elementalAttack||0),elementalDefense=Math.round((b.elementalDefense||0)*(1+(b.elementalDefensePercent||0)/100))+(cards.elementalDefense||0),armor=round(100-10000/(100+defense*.35)),attackInterval=round(100/speed),healing=Math.round(health*.25);
 const advanced={accuracy,dodge,critDamage,critResistance,shieldHealth,elementalAttack,elementalDefense,armor,attackInterval,healing};
-return {attack,defense,health,crit,speed,penetration,damageBonus,damageReduction,block,expBonus,...advanced,level:lv,power:Math.floor(attack*5+defense*4+health/3+crit*10+speed+penetration*3+attack*5*damageBonus/100+(defense*4+health/3)*damageReduction/100+block*15+attributePower({...advanced,accuracy:accuracy-100,critDamage:critDamage-165}))}}
+return {attack,defense,health,crit,speed,penetration,damageBonus,damageReduction,block,expBonus,...advanced,level:lv,power:Math.floor((attack*5+defense*4+health/3+crit*10+speed+penetration*3+attack*5*damageBonus/100+(defense*4+health/3)*damageReduction/100+block*15+attributePower({...advanced,accuracy:accuracy-100,critDamage:critDamage-165}))*(globalThis.WonderScale?.mul||1))}}
 // Enhance cap rises with the piece's tier (economy pass 2026-12-12: gold piled up because every piece stopped at +20):
 // T1 +20, every tier +`enhancePerTier` 10 (T31 +320). Cost per level: gold 150 + 100 x level, crystals 3 + level / 2 (was 2 + level / 4),
 // so enhancing is the endless gold and crystal sink. Placeholders.
@@ -1429,7 +1429,7 @@ function validSocial(v){
 const guildRules={createGold:2000,maxLevel:10,memberBase:20,memberStep:10,levelExp:1000,
  signFund:200,signContrib:20,signCoins:20,signActivity:200,aiActivity:100,
  goldDonate:1000,goldTimes:3,goldFund:1000,goldGain:50,gemDonate:50,gemTimes:1,gemFund:1500,gemGain:150,
- bossHits:3,bossHp:60000,bossCoins:100,bossXp:300,bossXpPerLv:3,reserveFund:300,academyCost:40,academyPerLevel:5,noteMax:120,speakerMax:60,
+ bossHits:3,bossHp:60000,bossHpPow:10,bossCoins:100,bossXp:300,bossXpPerLv:3,reserveFund:300,academyCost:40,academyPerLevel:5,noteMax:120,speakerMax:60,
  envCost:100,envShares:5,envSendMax:3,envGain:50};
 const guildUpFund=lv=>2000*lv*lv;
 const guildSignBoxes=[{at:300,items:{chest1:1}},{at:500,items:{chest2:1,wish:1}}];
@@ -1490,7 +1490,8 @@ function guildDonate(s,kind,now=Date.now()){
  s.guild=guildPack(g);return true;
 }
 // AI members: power, the hour they check in, today's contribution. Everything follows from their id and the day.
-const guildFolkPower=(id,lv)=>12000+hashOf('pow'+id)%26000+lv*1500;
+// AI guildmates' power follows the hero's level on the power scale (2026-12-16): .5-1.3x an on-curve player of it, +3% a guild level.
+const guildFolkPower=(id,lv)=>{const L=typeof S!=='undefined'&&S?.xp!==undefined?globalThis.WonderProgress.level(S.xp):100;return Math.round(globalThis.WonderScale.power(L)*(.5+hashOf('pow'+id)%80/100)*(1+lv*.03))};
 function guildPower(s,now=Date.now()){const g=guildState(s,now);if(!g)return 0;return stats(s).power+g.members.reduce((n,id)=>n+guildFolkPower(id,g.lv),0)}
 function guildRanking(s,now=Date.now()){
  const g=guildState(s,now),mine=g?.id;
@@ -1537,7 +1538,9 @@ function guildEnvSend(s,now=Date.now()){
 // Guild Beast: one a day, of the tier Reina has reached. In her own guild the leader books it first (from the fund);
 // AI guilds always have it booked. The AI members' damage grows through the day; her three hits add to it.
 const guildBeastTier=s=>Math.min(maxTier,unlockedTier(s));
-function guildBossHp(s){const g=guildState(s);return g?guildRules.bossHp*g.lv:0}
+// Guild Beast HP on the power scale (2026-12-16): (`bossHpPow` 10 + 2 a guild level) x an on-curve player's power at her level
+// (or her own power when higher).
+function guildBossHp(s){const g=guildState(s);return g?Math.round(Math.max(globalThis.WonderScale.power(globalThis.WonderProgress.level(s.xp)),stats(s).power)*(guildRules.bossHpPow+2*g.lv)):0}
 function guildReserve(s,now=Date.now()){const g=guildState(s,now);if(!g||g.reserved||g.role!==0||g.fund<guildRules.reserveFund)return false;g.fund-=guildRules.reserveFund;g.reserved=true;s.guild=guildPack(g);return true}
 function guildAiDamage(s,now=Date.now()){
  const g=guildState(s,now);if(!g||!g.reserved)return (g?.members||[]).map(id=>({id,dmg:0}));const hp=guildBossHp(s),hours=(now%864e5)/36e5;

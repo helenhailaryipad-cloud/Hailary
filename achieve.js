@@ -30,7 +30,7 @@ const Achieve = {
     { id: 'guildhit', tab: 'act', key: 'guildhit', name: 'Guild Beast', line: 'Attack the Guild Beast', base: 3, give: ['pearls', 100], go: "go('cityGuild')" },
     // Growth: read from the save
     { id: 'level', tab: 'grow', get: 'level', name: 'Adventurer', line: 'Reach hero level', goals: [10, 20, 30, 50, 75, 100, 150, 200, 300, 400, 500, 650, 800, 1000, 1200, 1500], give: ['prisms', 10], go: "go('dungeons')" },
-    { id: 'power', tab: 'grow', get: 'power', name: 'Rising Power', line: 'Reach power', goals: [5e3, 1e4, 2e4, 5e4, 1e5, 2e5, 5e5, 1e6, 2e6, 5e6, 1e7, 2e7, 5e7, 1e8, 1e9], give: ['prisms', 10], go: "go('character')" },
+    { id: 'power', tab: 'grow', get: 'power', name: 'Rising Power', line: 'Reach power', goals: [2e5, 5e5, 1e6, 2e6, 5e6, 1e7, 2e7, 5e7, 1e8, 2e8, 5e8, 1e9, 2e9, 5e9, 1e10], give: ['prisms', 10], go: "go('character')" },
     { id: 'rank', tab: 'grow', get: 'rank', name: 'Rank Advance', line: 'Reach rank', goals: Array.from({ length: 28 }, (_, i) => i + 1), give: ['prisms', 20], go: "go('advance')" },
     { id: 'titles', tab: 'grow', get: 'titles', name: 'Titled', line: 'Activate titles', goals: [1, 2, 3, 5, 8, 12, 16, 20], give: ['prisms', 10], go: "typeof openTitles==='function'&&openTitles('character')" },
     { id: 'garden', tab: 'grow', get: 'garden', name: 'Green Thumb', line: 'Total Sky Garden harvests', goals: [10, 30, 60, 100, 200, 400, 700, 1000, 2000, 5000], give: ['pearls', 100], go: "go('garden')" },

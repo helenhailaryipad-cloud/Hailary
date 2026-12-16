@@ -20236,3 +20236,6 @@ body[data-screen=pact] #stage>#main{inset:0!important;width:100%;height:100%;pad
 /* Friendship outfits for the painted classes: the tile shows the look itself (head to knees), not the same face four times */
 .pc-tile img.pc-look{width:100%;height:100%;border-radius:inherit;object-fit:cover;object-position:50% 6%;transform:scale(1.18);transform-origin:50% 0}
 .pc-tile:has(img.pc-look){overflow:hidden}
+
+/* Power in billions (2026-12-16, power scale x40): a 10+ digit power gets a smaller font so the sword does not touch it. */
+html body #stage .city-hud .pf2 .pf2-band>span.pf2-long{font-size:86%!important;letter-spacing:-.02em!important}

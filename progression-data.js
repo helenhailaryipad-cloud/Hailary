@@ -64,3 +64,22 @@ const validSrv=v=>v===undefined||Number.isFinite(v)&&v>0&&v<1e15;
 function award(s,base,bonus=0){const amount=Math.max(0,Math.min(Math.max(0,xpCap-s.xp),Math.floor(base*(1+bonus/100)*server(s).mul)));s.xp+=amount;return amount;}
 return {bigNeed,showXp,fmtBig,bar,maxLevel,xpPerLevel,xpPerLevelAt,xpCap,xpAt,need,into,level,migrate,curve,day,validDaily,daily,entries,consume,award,server,srvLevelAt,srvDayOf,validSrv,SRV_PACE,potState,potMul,potUse,validPot};
 })();
+/* Power scale (2026-12-16, user: "the game is built on power growing all the time; bosses and every difficulty must follow one
+   order of numbers, so a player can neither fail to hurt a boss nor kill it in one blow"). One table of what a full-day free
+   player has at each hero level (sim 2026-12-16, full profile: [level, ATK, HP, DEF, ELEM DEF, raw power]); every opponent and
+   power requirement is a share of it, so the order of numbers is one constant. `mul` 40 = shown power is 40x the stat formula
+   (the reference's scale: ~100M after a month, billions later); stats themselves are unchanged. Placeholders. */
+globalThis.WonderScale=(()=>{
+const mul=40;
+const T=[[1,92,975,56,10,1200],[53,3550,20900,950,137,30900],[162,13400,70000,2640,1060,112000],[234,27100,137000,5040,2570,234000],[275,49100,195000,6850,3200,395000],[306,62000,255000,8560,4310,512000],[349,80700,364000,11300,6420,684000],[384,104000,503000,15500,6880,938000],[418,129000,628000,19200,7690,1160000],[450,149000,719000,22800,8620,1350000],[477,171000,833000,26900,9570,1560000],[509,201000,937000,31000,10400,1810000],[541,228000,1090000,37800,11300,2080000],[568,265000,1290000,46100,12300,2440000],[595,295000,1490000,53900,13400,2930000],[622,353000,1830000,65200,14200,3540000],[648,397000,1980000,72600,14900,3960000],[676,445000,2300000,88000,15600,4610000],[705,478000,2570000,101000,16700,5090000],[731,536000,3120000,119000,17400,5840000],[757,583000,3640000,141000,18400,6550000],[785,640000,4240000,165000,19300,7360000],[812,721000,5440000,198000,23000,8820000],[838,833000,6480000,237000,25600,10400000],[865,916000,7670000,277000,29500,12000000],[891,979000,8770000,316000,34700,13400000],[917,1120000,10500000,379000,40400,15800000],[942,1260000,12500000,432000,48300,18300000],[967,1410000,14800000,494000,60600,21100000],[992,1620000,18100000,579000,84000,25400000],[1017,1800000,22000000,682000,104000,30000000],[1042,2110000,28200000,824000,146000,37400000],[1067,2370000,33400000,944000,175000,43800000],[1092,2630000,39800000,1100000,206000,51200000],[1117,2990000,45500000,1250000,239000,59000000],[1142,3310000,51400000,1380000,273000,66500000],[1167,3970000,59800000,1590000,344000,79100000],[1192,4430000,65400000,1740000,370000,87700000],[1217,4980000,72400000,1910000,411000,98000000],[1224,5120000,74300000,1950000,424000,101000000]];
+const COL={atk:1,hp:2,def:3,edf:4,raw:5};
+function at(L,key){const c=COL[key];L=Math.max(1,Math.min(1500,+L||1));let i=1;while(i<T.length-1&&T[i][0]<L)i++;const a=T[i-1],b=T[i];const k=Math.log(b[c]/a[c])/(b[0]-a[0]);return a[c]*Math.exp(k*(L-a[0]))}
+const power=L=>at(L,'raw')*mul;
+// Opponent stats for a fight at level L, `f` = how strong against an on-curve hero (1 = equal). Hero damage a second is about
+// `dps` x her ATK (arrows, skills, pets, bonuses), so `secs` seconds of fighting at f 1 need hp = dps x ATK x secs x f; a normal
+// blow takes `blow` of her HP after her DEF (100 / (100 + DEF x .35)), and power strikes are also cut by her ELEM DEF, so `special`
+// gives that part back. Placeholders, measured in the dungeon halls.
+const dps=10,blow=.1;
+function foe(L,f=1,secs=12){const A=at(L,'atk'),H=at(L,'hp'),D=at(L,'def'),E=at(L,'edf');return {hp:Math.max(50,Math.round(dps*A*secs*f)),attack:Math.max(5,Math.round(blow*H*(100+D*.35)/100*f)),special:(100+E*.35)/100,power:Math.round(power(L)*f)}}
+return {mul,T,at,power,foe,dps,blow};
+})();

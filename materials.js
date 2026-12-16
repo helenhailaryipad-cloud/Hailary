@@ -33,7 +33,9 @@ const MatDun = {
   sweepMul: 2, doubleMul: 3,
   rng: Math.random,                           // rolls of `extra` drops (tests replace it)
   starAt: [1, 1.25, 1.6],                     // power / need for 1, 2, 3 stars
-  need(id, diff) { const i = this.list.findIndex(d => d.id === id); return Math.round(2000 * (1 + .15 * i) * [1, 1.8, 3, 5][diff]); },
+  // Power scale (2026-12-16): the need is `needF` of an on-curve player's power at the difficulty's opening level (WonderScale).
+  needF: .75,
+  need(id, diff) { const d = this.get(id); return Math.round(WonderScale.power(d?.open?.[diff] || 20) * this.needF); },
   // Economy pass (2026-12-12): gold 2,000 ... 11,000 and diff + 1 Dew of Wisdom a run made the material dungeons the biggest gold
   // and XP source of the game (sim: 420k gold a day); they pay their material, a little gold and Dew only on the hard floors.
   loot(diff) { return { mat: [6, 10, 16, 24][diff], gold: [300, 500, 800, 1200][diff], exp1: [0, 0, 1, 1][diff] }; },

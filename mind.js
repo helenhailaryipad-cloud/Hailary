@@ -87,8 +87,8 @@ const Mind = {
   flat(st) { return { ...st.base, ...Object.fromEntries(Object.entries(st.perfect).map(([k, v]) => [k, v])) }; },
   power(p, e = 0, tp = 0) {
     const o = this.flat(this.pieceStats(p, e, tp));
-    return Math.round((o.attack || 0) * 5 + (o.defense || 0) * 4 + (o.health || 0) / 3 + (o.penetration || 0) * 3 + ((o.accuracy || 0) + (o.dodge || 0)) * 300
-      + ((o.attackPercent || 0) + (o.healthPercent || 0) + (o.defensePercent || 0) + (o.penetrationPercent || 0) + (o.damageBonus || 0)) * 400);
+    return Math.round(((o.attack || 0) * 5 + (o.defense || 0) * 4 + (o.health || 0) / 3 + (o.penetration || 0) * 3 + ((o.accuracy || 0) + (o.dodge || 0)) * 300
+      + ((o.attackPercent || 0) + (o.healthPercent || 0) + (o.defensePercent || 0) + (o.penetrationPercent || 0) + (o.damageBonus || 0)) * 400)*(globalThis.WonderScale?.mul||1));
   },
   // worn pieces per set at quality >= q
   setCount(s, set, q) { return set.slots.filter(i => { const p = this.worn(s, i); return p && p.q >= q; }).length; },

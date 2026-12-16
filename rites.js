@@ -730,7 +730,7 @@ function riteSkinCount(rite) {
 const RITE_STAT = { critResistance: 'Crit RES', attack: 'ATK', health: 'HP', penetration: 'ARP', defense: 'DEF', attackPercent: 'ATK%', healthPercent: 'HP Bonus', defensePercent: 'DEF Bonus', finalPercent: 'All Stats Bonus' };
 // Prize CP = the real power this hero gains from the prize (economy pass 2026-12-13): stats() with the prize's stats added minus without
 // (percent and All Stats Bonus lines then show their true worth at her stage). Falls back to a fixed estimate outside the game.
-function riteCPFixed(st) { return Math.round((st.critResistance || 0) * 300 + (st.attack || 0) * 5 + (st.defense || 0) * 4 + (st.health || 0) / 3 + (st.penetration || 0) * 3 + ((st.attackPercent || 0) + (st.healthPercent || 0) + (st.defensePercent || 0)) * 400); }
+function riteCPFixed(st) { return Math.round(((st.critResistance || 0) * 300 + (st.attack || 0) * 5 + (st.defense || 0) * 4 + (st.health || 0) / 3 + (st.penetration || 0) * 3 + ((st.attackPercent || 0) + (st.healthPercent || 0) + (st.defensePercent || 0)) * 400)*(globalThis.WonderScale?.mul||1)); }
 function riteCP(st) {
   try { if (typeof S !== 'undefined' && S && typeof WonderGear !== 'undefined') { const k = JSON.stringify(st), c = riteCP.c || (riteCP.c = {}), base = WonderGear.stats(S).power; if (c.b !== base) { riteCP.c = { b: base }; } const m = riteCP.c; if (m[k] == null) m[k] = Math.max(0, WonderGear.stats(S, st).power - base); return m[k]; } } catch (e) {}
   return riteCPFixed(st);

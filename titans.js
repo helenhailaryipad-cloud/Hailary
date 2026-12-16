@@ -221,7 +221,7 @@ const Titans = {
   round(v) { return Math.abs(v) >= 100 ? Math.round(v) : Math.round(v * 100) / 100; },
   // stat of one stone
   stat(p) { const k = this.kinds[p.k]; return { [k.stat]: this.round(k.base * this.quals[p.q].mul * this.lvMul(p)) }; },
-  power(p) { return Math.round(this.quals[p.q].mul * this.lvMul(p) * 2700); },
+  power(p) { return Math.round((this.quals[p.q].mul * this.lvMul(p) * 2700)*(globalThis.WonderScale?.mul||1)); },
   // Moonlit I ... Sunlit III read the reference's own steps (photos 2026-12-03: 1-Moon ... 1-Sun; 2-Sun / 3-Sun continue the
   // steps): [all titans' ATK / HP, all titans' ARP / DEF, second line, third line]
   pfSteps: [[.83, 1.66, .94, .47], [.9, 1.79, 1.01, .5], [.96, 1.92, 1.08, .54], [1.02, 2.05, 1.15, .58], [1.09, 2.18, 1.22, .61], [1.15, 2.3, 1.3, .65]],

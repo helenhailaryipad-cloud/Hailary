@@ -54,7 +54,7 @@ const Titles = {
   // every activated title also adds a small All Stats Bonus (economy pass 2026-12-15: flat title stats were ~0.4% of a day-180 player's power)
   allPct: .3,
   bonus(s) { const b = {}; for (const id of s.titles?.on || []) { const t = this.byId(id); if (!t) continue; for (const [k, n] of Object.entries(t.stats || {})) b[k] = (b[k] || 0) + n; b.finalPercent = Math.round(((b.finalPercent || 0) + this.allPct) * 100) / 100; } return b; },
-  cp(t) { const x = t.stats; return Math.round((x.attack || 0) * 10 + (x.defense || 0) * 8 + (x.health || 0) * .5 + (x.penetration || 0) * 9); },
+  cp(t) { const x = t.stats; return Math.round(((x.attack || 0) * 10 + (x.defense || 0) * 8 + (x.health || 0) * .5 + (x.penetration || 0) * 9)*(globalThis.WonderScale?.mul||1)); },
   valid(v) {
     if (v === undefined) return true;
     const ids = this.list.map(t => t.id);
