@@ -108,7 +108,7 @@ function heroTalentHit(g, damage) {
   if (p.stunned && (g.stunUntil || 0) > g.clock) extra += damage * p.stunned / 100;
   if (p.lash && Math.random() < p.lash / 100) { extra += damage * .6; g.particles?.push({ text: 'THORNLASH', x: (g.crawl?.enemy.x || 300) - 40, y: (g.crawl?.enemy.y || 200) - 160, color: '#9dff8a', life: .9 }); }
   if (extra > 0 && typeof battleDamage === 'function') battleDamage(Math.round(extra));
-  if (p.stun && Math.random() < p.stun / 100) { g.enemyCD = Math.max(0, g.enemyCD || 0) + 1; g.stunUntil = g.clock + 1; g.particles?.push({ text: 'STUNNED', x: (g.crawl?.enemy.x || 300) - 30, y: (g.crawl?.enemy.y || 200) - 140, color: '#fff3a0', life: 1 }); }
+  if (p.stun && Math.random() < p.stun / 100 && (typeof stunFoe !== 'function' || stunFoe(g, 1))) { g.stunUntil = g.clock + 1; g.particles?.push({ text: 'STUNNED', x: (g.crawl?.enemy.x || 300) - 30, y: (g.crawl?.enemy.y || 200) - 140, color: '#fff3a0', life: 1 }); }
 }
 function heroTalentTick(g, dt) {
   if (typeof S === 'undefined' || !g || g.ended || g.hp <= 0) return;

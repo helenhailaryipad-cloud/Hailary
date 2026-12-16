@@ -16,7 +16,8 @@ const Challenge = {
   // the benefit rises once a chapter: it is shown as "Benefit: <stage>" with how many stages to the next rise
   benefitStage(cleared) { return Math.floor(cleared / 9) * 9; },
   bonusPct(cleared) { return Math.min(50, 2 * Math.floor(cleared / 9)); },   // Training Bonus on idle XP
-  power(i) { return Math.round(1500 * Math.pow(Challenge.powerGrow, i)); }, powerGrow: 1.04,
+  // Power scale (2026-12-16): stage i needs `needF` of an on-curve player's power at level 10 + `perStage` x i (WonderScale).
+  power(i) { return Math.round(WonderScale.power(10 + Challenge.perStage * i) * Challenge.needF); }, perStage: 3.5, needF: .8,
   easy: 1.3,                                       // power at least this times the need: "Easy Clear"
   stageLoot(i) { const boss = i % 9 === 4, gate = i % 9 === 8; return { gold: 150 + 15 * i, xp: 60 + 2 * i, items: gate ? { chest2: 1, wish: 1 } : boss ? { chest1: 1 } : {} }; },
   // Battle Pass: one row per chapter cleared (free and pass columns)

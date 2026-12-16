@@ -332,7 +332,7 @@ const CompUp = {
   // Orange has the second line only (reference Orange T1: DEF Bonus +0.40% or ARP Bonus +0.40%).
   perfect(p) { if (p.q < 1) return null; const n = +(0.04 + 0.06 * p.t).toFixed(2), n2 = +(2 * n).toFixed(2); if (p.q === 1) return this.offense[p.i] ? { defensePercent: n2 } : { penetrationPercent: n2 }; return this.offense[p.i] ? { attackPercent: n, defensePercent: n2 } : { healthPercent: n, penetrationPercent: n2 }; },
   score(p) { return p.t * this.quals[p.q].mul * (1 + this.enhStep * p.e) * 100 + p.q; },
-  power(p) { const st = this.pieceStats(p); return Math.round((st.attack || 0) * 5 + (st.health || 0) / 3 + ((st.elementalAttack || 0) + (st.elementalDefense || 0)) * 3 + (p.q === 2 ? 400 * p.t : 0)); },
+  power(p) { const st = this.pieceStats(p); return Math.round(((st.attack || 0) * 5 + (st.health || 0) / 3 + ((st.elementalAttack || 0) + (st.elementalDefense || 0)) * 3 + (p.q === 2 ? 400 * p.t : 0))*(globalThis.WonderScale?.mul||1)); },
   worn(s, key) { return this.state(s).eq[key] ||= [null, null, null, null, null, null]; },
   setCount(s, key) { return (s.compup?.eq?.[key] || []).filter(p => p && p.q === 2).length; },
   setPct(s, key) { const n = this.setCount(s, key); return this.setTiers.reduce((a, x) => a + (n >= x.n ? x.gear : 0), 0); },

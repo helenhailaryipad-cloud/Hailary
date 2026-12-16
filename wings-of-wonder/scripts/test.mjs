@@ -104,18 +104,18 @@ vm.runInContext(`{const T=Topup,s=defaults(),t=Date.UTC(2026,10,27,10);s.scales=
  const tk=Rites.tickets(s,Rites.rite(Rites.period(t)).id),p0=s.pearls;if(!T.pearlSwap(s,3,t)||s.pearls!==p0-300||Rites.tickets(s,Rites.rite(Rites.period(t)).id)!==tk+3)throw Error('Pearls to tickets');
  if(!T.valid(s.topup)||!valid(JSON.parse(JSON.stringify(s)))||T.valid({week:1,bought:{nope:1}}))throw Error('Topup save');}`,context);
 vm.runInContext(`{const R=Realms,s=defaults(),t=Date.UTC(2026,10,27,10);
- if(R.run(s,'gold',2,0,99999,1,t))throw Error('Realm floor 2 before 1');
+ if(R.run(s,'gold',2,0,1e15,1,t))throw Error('Realm floor 2 before 1');
  if(R.run(s,'gold',1,0,10,1,t).win!==false||R.left(s,'gold',t)!==2)throw Error('Realm loss keeps the entry');
- let g=s.gold,a=R.run(s,'gold',1,0,1300,1,t);if(!a.win||a.kills.length!==1||!a.kills[0].first||s.gold!==g+880||a.strong.length!==3||R.left(s,'gold',t)!==1||a.cleared)throw Error('Realm first defeat x2, strong skipped');
+ let g=s.gold,a=R.run(s,'gold',1,0,R.need('gold',1,0),1,t);if(!a.win||a.kills.length!==1||!a.kills[0].first||s.gold!==g+880||a.strong.length!==3||R.left(s,'gold',t)!==1||a.cleared)throw Error('Realm first defeat x2, strong skipped');
  if(R.alive(s,'gold',1,0,t+1000)||R.respawn(s,'gold',1,0,t+1000)!==t+R.respawnMs)throw Error('Realm respawn');
- g=s.gold;a=R.run(s,'gold',1,2,99999,1,t+1000);if(a.kills.map(k=>k.b).join()!=='2,1,3'||s.gold!==g+3520||!a.cleared||s.realms.best.gold!==1||a.rage!==75||R.left(s,'gold',t)!==0)throw Error('Realm pick first, floor cleared');
- if(R.run(s,'gold',2,0,99999,1,t)||R.sweep(s,'gold',1,t))throw Error('Realm no entries');
+ g=s.gold;a=R.run(s,'gold',1,2,1e15,1,t+1000);if(a.kills.map(k=>k.b).join()!=='2,1,3'||s.gold!==g+3520||!a.cleared||s.realms.best.gold!==1||a.rage!==75||R.left(s,'gold',t)!==0)throw Error('Realm pick first, floor cleared');
+ if(R.run(s,'gold',2,0,1e15,1,t)||R.sweep(s,'gold',1,t))throw Error('Realm no entries');
  s.scales=100;if(!R.buy(s,'gold',t)||s.scales!==70||R.left(s,'gold',t)!==1)throw Error('Realm buy entry');
  g=s.gold;if(!R.sweep(s,'gold',1,t)||s.gold!==g+2200)throw Error('Realm sweep');
  const t2=t+864e5;if(R.left(s,'gold',t2)!==2)throw Error('Realm daily reset');
- g=s.gold;a=R.run(s,'gold',2,0,99999,2,t2);if(s.gold!==g+11600||R.left(s,'gold',t2)!==0||a.merge!==2)throw Error('Realm merge');
+ g=s.gold;a=R.run(s,'gold',2,0,1e15,2,t2);if(s.gold!==g+11600||R.left(s,'gold',t2)!==0||a.merge!==2)throw Error('Realm merge');
  R.toggleFocus(s,'gem',1,3);if(R.order(s,'gem',1,1,t2).join()!=='1,3,0,2'||!R.focused(s,'gem',1,3))throw Error('Realm focus order');
- const st=WonderGear.state(s).materials.stone;R.run(s,'crystal',1,0,99999,1,t2);if(WonderGear.state(s).materials.stone!==st+62)throw Error('Crystal realm');
+ const st=WonderGear.state(s).materials.stone;R.run(s,'crystal',1,0,1e15,1,t2);if(WonderGear.state(s).materials.stone!==st+62)throw Error('Crystal realm');
  {const w=defaults();w.pearls=1e6;if(R.left(w,'wish',t)!==0||R.price(w,'wish',t)!==2000||!R.buy(w,'wish',t)||w.pearls!==998000||R.price(w,'wish',t)!==4000||!R.buy(w,'wish',t)||R.price(w,'wish',t)!==8000||R.left(w,'wish',t)!==2||R.price(w,'wish',t+864e5)!==2000)throw Error('Last realm doubling gold price');}
  if(!R.valid(s.realms)||R.valid({...s.realms,best:{gold:11}})||R.valid({...s.realms,dead:{gold:{'x':1}}})||!valid(JSON.parse(JSON.stringify(s))))throw Error('Realm save');}`,context);
 
@@ -505,7 +505,7 @@ game.evade=0;
 enemyStrike(1);if(game.shield!==0||game.hp!==hpBefore-40)throw Error('Barrier must absorb once and pass remainder to HP');
 game.stage=1;battleEnemy();if(game.shield!==0)throw Error('New hall refilled barrier');
 game.stats.dodge=100;const dodgeHP=game.hp;Math.random=()=>0;enemyStrike(1);if(game.hp!==dodgeHP)throw Error('Dodge stat inactive');
-game.stats.dodge=0;game.stats.critResistance=30;game.stats.elementalDefense=100;game.stats.defense=0;game.stats.block=0;game.stats.damageReduction=0;game.enemy.attack=100;const elementalHP=game.hp;enemyStrike(1,true);if(elementalHP-game.hp!==Math.round(100*100/135))throw Error('Elemental DEF must apply only to power strikes');
+game.stats.dodge=0;game.stats.critResistance=30;game.stats.elementalDefense=100;game.stats.defense=0;game.stats.block=0;game.stats.damageReduction=0;game.enemy.attack=100;game.enemy.special=1;const elementalHP=game.hp;enemyStrike(1,true);if(elementalHP-game.hp!==Math.round(100*100/135))throw Error('Elemental DEF must apply only to power strikes');
 Math.random=savedRandom;stopGame();
 `,context);
 console.log('PASS: advanced stats, read-only inspection, shield spillover and no hall refill, passive dodge and elemental defense.');
@@ -772,12 +772,12 @@ vm.runInContext(`{
 console.log('PASS: bag Sort opens every chest, coffer, bundle and seal satchel at once.');
 vm.runInContext(`{
  const r=WonderGear,M=MatDun;S=defaults();const t=Date.UTC(2026,10,28,12);
- if(M.raid(S,'mount',0,1e9,10,t))throw Error('Mount Dungeon locked below Lv. 20');
+ if(M.raid(S,'mount',0,1e15,10,t))throw Error('Mount Dungeon locked below Lv. 20');
  if(M.raid(S,'mount',0,100,30,t).win)throw Error('Too weak loses');if(M.left(S,'mount',t)!==2)throw Error('A lost raid keeps the attempt');
- const a=M.raid(S,'mount',0,1e9,30,t);if(!a.win||a.stars!==3||r.bagCount(S,'matMount')!==6)throw Error('First clear pays 6 Steed Charms');
+ const a=M.raid(S,'mount',0,1e15,30,t);if(!a.win||a.stars!==3||r.bagCount(S,'matMount')!==6)throw Error('First clear pays 6 Steed Charms');
  if(M.left(S,'mount',t)!==2)throw Error('The first clearance costs no attempt');M.raid(S,'mount',0,0,30,t);
  const b=M.raid(S,'mount',0,0,30,t);if(!b.sweep||b.n!==12)throw Error('3 stars = 2x sweep');
- if(M.left(S,'mount',t)!==0||M.raid(S,'mount',0,1e9,30,t))throw Error('2 attempts a day');
+ if(M.left(S,'mount',t)!==0||M.raid(S,'mount',0,1e15,30,t))throw Error('2 attempts a day');
  if(M.left(S,'mount',t+864e5)!==2)throw Error('Attempts reset at 00:00 UTC');
  if(M.maxBuy(S)!==0||M.buy(S,'mount',t+864e5))throw Error('No purchases below SVIP 4');
  const px=Patron.svipSteps;for(const [lv,n] of [[4,1],[6,1],[7,2],[9,2],[10,3],[12,3],[13,4],[14,5],[15,6]]){S.patron={xp:px[lv-1]};if(M.maxBuy(S)!==n)throw Error('SVIP '+lv+' buys '+n);}S.patron={xp:px[3]};
@@ -808,9 +808,9 @@ vm.runInContext(`{
  for(const bad of [{lv:{'fashion-wing-3':51}},{st:{'fashion-wing-3':6}},{lv:{'fashion-wing-9':3}},{lv:{'fashion-wing-25':2},st:{'fashion-wing-25':1}},{lv:[]},'x'])if(W.valid(bad,S))throw Error('Bad Wing Ascension data refused: '+JSON.stringify(bad));
  const T=JSON.parse(JSON.stringify(S));T.wingup.lv['fashion-wing-25']=60;if(valid(T))throw Error('valid() checks wingup');
  const d=M.get('wing');if(!d||d.mat!=='wingPlume'||!M.list.includes(d))throw Error('Skyplume Spire is a material dungeon');
- S.xp=WonderProgress.xpAt(111);M.rng=()=>0;const r=M.raid(S,'wing',0,1e9,110,t);M.rng=Math.random;
+ S.xp=WonderProgress.xpAt(111);M.rng=()=>0;const r=M.raid(S,'wing',0,1e15,110,t);M.rng=Math.random;
  if(!r||!r.win||r.mat!=='wingPlume'||!r.extra||r.extra.id!=='wingQuill')throw Error('Skyplume Spire pays plumes and quills');
- if(M.raid(S,'wing',1,1e9,60,t))throw Error('Elite opens at Lv. 75');
+ if(M.raid(S,'wing',1,1e15,60,t))throw Error('Elite opens at Lv. 75');
  if(!MustDo.list(S,110).some(x=>x.id==='md-wing'&&!x.lock))throw Error('Must-Do card for Skyplume Spire');
  if(!W.due(S)||!homePowers().some(([n,,dot])=>n==='Wing Ascension'&&dot))throw Error('Power Up row with a dot');
  go('fashion');changeFashionTab('Wings');wingPreview='fashion-wing-3';reinaAtelier();if(!$('#main').innerHTML.includes('wu-asc'))throw Error('Fashion Wings panel has Ascend');
@@ -833,7 +833,7 @@ vm.runInContext(`{
  if(W.bonus(S).attack!==600)throw Error('Morph stars add their stats');
  if(!valid(JSON.parse(JSON.stringify(S))))throw Error('Wings room save valid');
  for(const bad of [{lv:2000,pts:0,f:{},ms:{}},{lv:1,pts:999,f:{},ms:{}},{lv:1,pts:0,f:{featherHawk:99},ms:{}},{lv:1,pts:0,f:{},ms:{'fashion-wing-38':1}},{lv:1,pts:0,f:{nope:1},ms:{}},[]])if(W.valid(bad,S))throw Error('Bad Wings room data refused: '+JSON.stringify(bad));
- S.xp=WonderProgress.xpAt(111);M.rng=()=>0;const r=M.raid(S,'wing',0,1e9,110,t);M.rng=Math.random;
+ S.xp=WonderProgress.xpAt(111);M.rng=()=>0;const r=M.raid(S,'wing',0,1e15,110,t);M.rng=Math.random;
  if(!r||!r.more||!r.more.featherHawk||!r.more.wsDuskmoth||!r.more.featherSun)throw Error('Skyplume Spire pays feathers and dungeon wing copies');
  if(!WonderGear.bossRare.some(x=>x.id==='wsDuskmoth')||!WonderGear.bossRare.some(x=>x.id==='wsPolar'))throw Error('Guardians drop dungeon wings');
  if(!homePowers().some(([n])=>n==='Wings'))throw Error('Power Up row Wings');
@@ -856,7 +856,7 @@ vm.runInContext(`{
  if(F.wear(S,'orrery')||!F.wear(S,'dawn')||F.look(S)!=='dawn')throw Error('Transform only to activated looks');
  if(!valid(JSON.parse(JSON.stringify(S))))throw Error('Soulforge save valid');
  for(const bad of [{lv:2000,pts:0,f:{},ms:{}},{lv:1,pts:999,f:{},ms:{}},{lv:1,pts:0,f:{soulKnight:99},ms:{}},{lv:1,pts:0,f:{},ms:{nope:1}},{lv:1,pts:0,f:{},ms:{},look:'orrery'},[]])if(F.valid(bad))throw Error('bad Soulforge save accepted '+JSON.stringify(bad));
- S.xp=WonderProgress.xpAt(511);M.rng=()=>0;const r=M.raid(S,'soul',0,1e9,510,t);M.rng=Math.random;
+ S.xp=WonderProgress.xpAt(511);M.rng=()=>0;const r=M.raid(S,'soul',0,1e15,510,t);M.rng=Math.random;
  if(!r||r.mat!=='sfEssence'||!r.more||!r.more.soulKnight||!r.more.sfKey)throw Error('Soulforge Hall pays essence, souls and SSR copies '+JSON.stringify(r));
  if(!g.bossRare.some(x=>x.id==='sfKey'))throw Error('Guardians drop SSR relics');
  for(const r of Rites.list)if(!Rites.oddsOf(r).relic||!Rites.relicBy[r.id].length)throw Error('every rite has Soulforge relics');
@@ -882,7 +882,7 @@ vm.runInContext(`{
  if(F.lookStats('magma',2).attack!==40||Math.abs(F.lookStats('magma',2).damageBonus-.77)>.01||F.lookStats('void',1).attackPercent!==3.33||F.need2('magma',1)!==2)throw Error('UR stars +15% DMG, second star 2 copies');
  if(!valid(JSON.parse(JSON.stringify(S))))throw Error('Hallowed Bow save valid');
  for(const bad of [{lv:2000,pts:0,f:{},ms:{}},{lv:1,pts:0,f:{hwSilver:9},ms:{}},{lv:1,pts:0,f:{},ms:{nope:1}},{lv:1,pts:0,f:{},ms:{},look:'magma'}])if(F.valid(bad))throw Error('bad Hallowed Bow save accepted '+JSON.stringify(bad));
- S.xp=WonderProgress.xpAt(711);M.rng=()=>0;const r=M.raid(S,'holy',0,1e9,710,t);M.rng=Math.random;
+ S.xp=WonderProgress.xpAt(711);M.rng=()=>0;const r=M.raid(S,'holy',0,1e15,710,t);M.rng=Math.random;
  if(!r||r.mat!=='hwEssence'||!r.more||!r.more.hwSilver||!r.more.hwVerdant)throw Error('Hallowed Grove pays essence, emblems and SSR copies '+JSON.stringify(r));
  if(!g.bossRare.some(x=>x.id==='hwVerdant'))throw Error('Guardians drop SSR bows');
  for(const m of F.looks)if(!g.bagItemById[m.item]||(m.rar!=='SSR'&&!Object.values(Rites.relicBy).some(l=>l.some(([id])=>id===m.item))))throw Error('bow copy item / UR in Star Rites '+m.item);
@@ -907,7 +907,7 @@ vm.runInContext(`{
  g.bagAdd(S,'sdJade',1);if(!F.ascend(S,'jade')||F.bonus(S).attack<2400||Math.abs(F.lookStats('jade',2).attackPercent-8.63)>.01)throw Error('SP Jadecrown: huge stats, ATK% +15% a star');
  if(!valid(JSON.parse(JSON.stringify(S))))throw Error('Spirit Dragon save valid');
  for(const bad of [{lv:2000,pts:0,f:{},ms:{}},{lv:1,pts:0,f:{sdVirid:99},ms:{}},{lv:1,pts:0,f:{sdLotus:1},ms:{}},{lv:1,pts:0,f:{},ms:{nope:1}},{lv:1,pts:0,f:{},ms:{},look:'night'}])if(F.valid(bad))throw Error('bad Spirit Dragon save accepted '+JSON.stringify(bad));
- S.xp=WonderProgress.xpAt(1011);M.rng=()=>0;const r=M.raid(S,'dragon',0,1e9,1010,t);M.rng=Math.random;
+ S.xp=WonderProgress.xpAt(1011);M.rng=()=>0;const r=M.raid(S,'dragon',0,1e15,1010,t);M.rng=Math.random;
  if(!r||r.mat!=='sdStone'||!r.more||!r.more.sdVirid||!r.more.sdAmethyst)throw Error("Dragon's Lair pays stones, crystals and UR copies "+JSON.stringify(r));
  if(!g.bossRare.some(x=>x.id==='sdDawn'))throw Error('Guardians drop UR dragons');
  const j=Rites.scaleShop.find(w=>w.id==='sdJade');if(!j||j.price!==30000||j.limit!==1)throw Error('Jadecrown in the Dragon Scale Exchange, 30,000, one a rite');
@@ -937,7 +937,7 @@ vm.runInContext(`{
  for(const bad of [{lv:2000,pts:0,f:{},ms:{}},{lv:1,pts:0,f:{paHoly:5},ms:{}},{lv:1,pts:0,f:{},ms:{nope:1}},{lv:1,pts:0,f:{},ms:{},look:'chrono'},{lv:1,pts:0,f:{},ms:{},hide:1}])if(F.valid(bad))throw Error('bad Pet Aura save accepted '+JSON.stringify(bad));
  if(!petAuraHome().includes('petaura-starglint'))throw Error('Shown aura under the home pets');
  S.paura.hide=true;if(petAuraHome()!==''||!valid(S))throw Error('Hide');S.paura.hide=false;
- S.xp=WonderProgress.xpAt(311);M.rng=()=>0;const r=M.raid(S,'aura',0,1e9,310,t);M.rng=Math.random;
+ S.xp=WonderProgress.xpAt(311);M.rng=()=>0;const r=M.raid(S,'aura',0,1e15,310,t);M.rng=Math.random;
  if(!r||r.mat!=='paEssence'||!r.more||!r.more.paOcean||!r.more.paStarglint)throw Error('Aura Sanctum pays essence, spirits and SSR copies '+JSON.stringify(r));
  for(const m of F.looks)if(!g.bagItemById[m.item]||(m.rar==='UR'&&!Object.values(Rites.relicBy).some(l=>l.some(([id])=>id===m.item))))throw Error('aura copy item / UR in Star Rites '+m.item);
  if(!homePowers().some(([n])=>n==='Pet Aura'))throw Error('Power Up row Pet Aura');
@@ -963,7 +963,7 @@ vm.runInContext(`{
  if(!radianceHome().includes('radiance-azure'))throw Error('Shown radiance under the hero');
  home();if(!$('#main').innerHTML.includes('rx-home'))throw Error('Home hero stands on her radiance');
  S.radiance.hide=true;if(radianceHome()!==''||!valid(S))throw Error('Hide');S.radiance.hide=false;
- S.xp=WonderProgress.xpAt(611);M.rng=()=>0;const r=M.raid(S,'rad',0,1e9,610,t);M.rng=Math.random;
+ S.xp=WonderProgress.xpAt(611);M.rng=()=>0;const r=M.raid(S,'rad',0,1e15,610,t);M.rng=Math.random;
  if(!r||r.mat!=='rxEssence'||!r.more||!r.more.rxFallen||!r.more.rxLotus)throw Error('Radiant Spire pays essence, inscriptions and SSR copies '+JSON.stringify(r));
  for(const m of F.looks)if(!g.bagItemById[m.item]||(m.rar!=='SSR'&&!Object.values(Rites.relicBy).some(l=>l.some(([id])=>id===m.item))))throw Error('radiance copy item / UR-MR in Star Rites '+m.item);
  if(!homePowers().some(([n])=>n==='Radiance'))throw Error('Power Up row Radiance');
@@ -1082,7 +1082,7 @@ vm.runInContext(`{
  const d=F.day(t);S.aegis.rd={d,n:5000};const due=F.roll(S,t+F.dayMs);
  if(!due||due.rank!==1||!due.items[F.rushShield(d)]||F.roll(S,t+F.dayMs))throw Error('Day turns: place paid once, No.1 gets the UR shield of the day');
  S.aegis.rk={w:1,n:9};if(!valid(JSON.parse(JSON.stringify(S))))throw Error('old weekly rush fields still valid');
- S.xp=WonderProgress.xpAt(811);M.rng=()=>0;const rr=M.raid(S,'aegis',0,1e9,810,t);M.rng=Math.random;
+ S.xp=WonderProgress.xpAt(811);M.rng=()=>0;const rr=M.raid(S,'aegis',0,1e15,810,t);M.rng=Math.random;
  if(!rr||rr.mat!=='agEssence'||!rr.more||!rr.more.agSun||!rr.more.agGlacier)throw Error('Aegis Bastion pays essence, elixirs, SSR copies '+JSON.stringify(rr));
  for(const m of F.looks)if(!g.bagItemById[m.item]||(m.rar!=='SSR'&&!Object.values(Rites.relicBy).some(l=>l.some(([id])=>id===m.item))))throw Error('shield copy / UR in Star Rites '+m.item);
  if(!homePowers().some(([n])=>n==='Aegis'))throw Error('Power Up row Aegis');
@@ -2734,7 +2734,7 @@ for(const c of A.all()){
  if(!Object.keys(c.bonus(S)).length||!valid(JSON.parse(JSON.stringify(S))))throw Error('bonus / valid '+c.id);
  for(const bad of [{lv:2000,pts:0,f:{},ms:{}},{lv:1,pts:0,f:{[rare.id]:5},ms:{}},{lv:1,pts:0,f:{},ms:{nope:1}},{lv:1,pts:0,f:{},ms:{},look:mr.id}])if(c.valid(bad))throw Error('bad save accepted '+c.id+' '+JSON.stringify(bad));
  for(const m of c.looks)if(!g.bagItemById[m.item]||(m.rar!=='SSR'&&!Object.values(Rites.relicBy).some(l=>l.some(([id])=>id===m.item))))throw Error('copy item / Star Rites '+m.item);
- S.xp=WonderProgress.xpAt(c.lv+10);M.rng=()=>0;const r=M.raid(S,c.dunId,0,1e9,c.lv+10,t);M.rng=Math.random;
+ S.xp=WonderProgress.xpAt(c.lv+10);M.rng=()=>0;const r=M.raid(S,c.dunId,0,1e15,c.lv+10,t);M.rng=Math.random;
  if(!r||r.mat!==c.ess||!r.more||!r.more[plain.id]||!r.more[ssr.item])throw Error('dungeon pays '+c.id+' '+JSON.stringify(r));
  if(!Unlocks.list.some(u=>u.id===c.id&&u.lv===c.lv&&u.screens.includes(c.screen)))throw Error('level road '+c.id);
  if(!homePowers().some(([n])=>n===c.name))throw Error('Power Up row '+c.id);

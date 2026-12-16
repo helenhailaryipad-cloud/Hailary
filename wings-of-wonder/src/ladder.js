@@ -42,7 +42,8 @@ const Ladder = {
     [60, 5.47e6], [90, 8.4e6], [120, 14e6], [150, 19.5e6], [180, 26.8e6]],
   typicalGrow: 1.008,   // a day after the last row
   fieldShare: .6,
-  typicalAt(d) { const t = this.typical; if (d >= t[t.length - 1][0]) return t[t.length - 1][1] * this.typicalGrow ** (d - t[t.length - 1][0]); for (let i = 1; i < t.length; i++) if (d <= t[i][0]) { const [d0, p0] = t[i - 1], [d1, p1] = t[i]; return p0 * (p1 / p0) ** ((d - d0) / (d1 - d0)); } return t[0][1]; },
+  // Power scale (2026-12-16): the typical power of a server day = an on-curve player of the server's level (WonderScale).
+  typicalAt(d) { return typeof WonderScale !== 'undefined' && typeof WonderProgress !== 'undefined' ? WonderScale.power(WonderProgress.srvLevelAt(d)) : this.typical[0][1]; },
   fieldBase(s, now = Date.now()) { const d = typeof WonderProgress !== 'undefined' && WonderProgress.server ? WonderProgress.server(s, now).day : 0; return Math.round(this.typicalAt(d) * this.fieldShare); },
   day(now = Date.now()) { return new Date(now).toISOString().slice(0, 10); },
   period(now = Date.now()) { return this.day(now - this.settleHour * 3600e3); },

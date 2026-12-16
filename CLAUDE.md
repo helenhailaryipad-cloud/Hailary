@@ -4653,3 +4653,24 @@ No save fields. Placeholders.
 Free prisms (same day): the ~115k unspent prisms of a free full-day bot after a year are the bot's habit (it buys no ticket packs). With
 `--packs` (prisms on the Secret Shop ticket packs) the same bot ends the year with ~150 prisms, ~180 pulls a rite (was ~75) and 178M power
 (was 130M). No game change: a real player spends them.
+
+## Power scale (2026-12-16, plan steps 1-3)
+User (photo of the reference home: 9,914,713,546 power at Lv. 919, SVIP9): "the game is built on power growing every day; if it does not
+grow by the evening, it is boring" (yesterday she gained ~200M at ~10B). RULE: power must visibly grow every day, and every opponent
+follows one scale, so a player can neither fail to hurt a boss nor kill it in one blow.
+- `WonderScale` (progression-data.js): table `T` of what a full-day free player has at each hero level (sim 2026-12-16: ATK, HP, DEF,
+  ELEM DEF, raw power), `at(L, key)`, `power(L)`, `foe(L, f, secs)` = opponent HP / attack / power at strength f (1 = an on-curve hero;
+  hp = `dps` 10 x ATK x secs x f, a normal blow `blow` 10% of her HP after DEF, `special` cancels her ELEM DEF on power strikes).
+- Shown power = stat formula x `WonderScale.mul` 40 (`stats().power`, gear / room / title / titan / companion / rite CP functions):
+  ~27M a week, ~100M a month, ~390M on day 90 for a full-day player (the reference's order). Stats themselves are unchanged.
+- Dungeon guardians (`battleEnemy`): `WonderScale.foe(recommended level, DUNGEON_FOE_F[slot] .55 / .8 / 1 / 1.15 / 1.3, DUNGEON_SECS 8 / 10 / 16)`,
+  blows x `DUNGEON_BLOW` .75 / 1 / 1.3; EXP Forest f .8 at her level; spars f .9. Measured in game time (headless pages run the clock at
+  half speed): on-curve hero vs f 1 ~39 s, 70% HP left; vs f 1.3 ~56 s, 44% left; a light player (~.66 of the curve) wins f .55 / .8 / 1
+  with 86 / 71 / 41% left. Was: guardians 600-5,000 HP against an ATK of hundreds of thousands (one blow).
+- Stuns no longer stack into a stun-lock: `stunFoe(g, secs)` (world.js) with `STUN_IMMUNE` 4 s after each stun (pets' Stunning Bash,
+  Star Talents, skills, Tail Whip); before, guardians struck 4-5 times a fight.
+- Power needs = share of `WonderScale.power(level)`: Resource Realms / gear halls `needF` .75 (boss level), Material Dungeons `needF` .75
+  (difficulty's open level), Challenge stage i `.8 x power(10 + 3.5 i)`, Rank Advance `cpF` .6 (Trial x1.15), Sky Arena typical power =
+  power(server level), AI guildmates .5-1.3x power(her level), Guild Beast HP (10 + 2 x guild level) x max(curve, her power), old AI
+  adventurers x40. Achievement power goals 200K ... 10B. 10+ digit power on the home plate gets a smaller font (`pf2-long`).
+- Next (step 4): steeper growth after the first month (target ~3B free / ~10B SVIP9 at Lv. 900), and growth every day.

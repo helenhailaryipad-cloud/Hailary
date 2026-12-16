@@ -74,7 +74,9 @@ const Realms = {
   hallOpen(s, id) { const R = Realms.get(id); return !!R && (!R.lv || globalThis.window?.WOW_NO_GATE === true || Realms.heroLv(s) >= R.lv); },
   halls() { return Realms.list.filter(r => r.gear).sort((a, b) => a.lv - b.lv); },
   ready(s, id, f, b, power) { const R = Realms.get(id); return R?.gear ? Realms.heroLv(s) >= Realms.gearLv(f, b) : power >= Realms.need(id, f, b); },
-  need(id, f, b = 0) { const R = Realms.get(id); return R.gear ? Math.round(900 * Math.pow(1.22, f - 1) * (1 + .1 * b)) : Math.round(R.base * Math.pow(1.25, f - 1) * (1 + .1 * b)); },
+  // Power scale (2026-12-16): a boss needs `needF` of an on-curve player's power at its level (gear halls: the tier's boss level).
+  needF: .75,
+  need(id, f, b = 0) { const R = Realms.get(id); return Math.round(WonderScale.power(R.gear ? Realms.gearLv(f, b) : Realms.index(id) * 20 + f * 10 + b * 3) * Realms.needF); },
   boss(id, f, b) {
     const ri = Realms.index(id), p = Realms.pool[(ri * 7 + (f - 1) * 4 + b) % Realms.pool.length];
     const R = Realms.list[ri];
@@ -286,7 +288,7 @@ function realmBuyGo(id) { if (!Realms.buy(S, id)) { toast(Realms.get(id).paid ? 
 function realmStats(id) {
   const B = Realms.boss(id, realmFloor, realmBoss), mask = Realms.mask(S, id, realmFloor), first = !(mask & (1 << realmBoss));
   rlPop(`<h2>${B.name}</h2><p class="rl-sub">${Realms.get(id).name} · ${rlF(id, realmFloor)} · Lv. ${B.lv}</p>
-   <div class="rl-statgrid"><span>HP<b>${fmt(B.need * 30)}</b></span><span>ATK<b>${fmt(Math.round(B.need / 4))}</b></span><span>DEF<b>${fmt(Math.round(B.need / 9))}</b></span><span>Recommended<b>${fmt(B.need)}</b></span></div>
+   <div class="rl-statgrid"><span>HP<b>${fmt(WonderScale.foe(B.lv, 1, 30).hp)}</b></span><span>ATK<b>${fmt(Math.round(WonderScale.at(B.lv, 'atk')))}</b></span><span>DEF<b>${fmt(Math.round(WonderScale.at(B.lv, 'def')))}</b></span><span>Recommended<b>${fmt(B.need)}</b></span></div>
    <p>${Realms.get(id).personal ? 'A personal boss: always ready, one fight a run.' : `Respawns ${Realms.respawnMs / 6e4} min after it falls. Each defeat fills Rage by ${Realms.rage}.`}</p>
    <h3>Drops${first ? ' (first defeat ×2)' : ''}</h3><div class="bag-gains">${rlGains(first ? Realms.double(Realms.part(id, realmFloor, realmBoss)) : Realms.part(id, realmFloor, realmBoss))}</div>`);
 }

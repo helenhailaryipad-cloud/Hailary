@@ -27,8 +27,10 @@ const Advance = {
   // Phase 1 rows: level, lead pet level, guardian tier beaten, power
   petNeed(r) { return Math.min(120, 5 * r); },
   tierNeed(r) { return Math.max(1, Math.floor(this.levels[r - 1] / 50)); }, // the tier that opens 50 levels before the rank
-  cpNeed(r) { return Math.round(2500 * Math.pow(1.42, r - 1)); },
-  bossCp(r) { return Math.round(this.cpNeed(r) * 1.25); },
+  // Power scale (2026-12-16): `cpF` of an on-curve player's power at the rank's level (WonderScale). Placeholders.
+  cpF: .6,
+  cpNeed(r) { return Math.round(WonderScale.power(this.levels[Math.max(0, Math.min(this.levels.length, r) - 1)]) * this.cpF); },
+  bossCp(r) { return Math.round(this.cpNeed(r) * 1.15); },
   bossArt(r) { return 'guardian-t' + Math.min(31, 6 + r); },
   bossCount(r) { return 14 + Math.round(10.4 * (r - 1)); }, // guardian wins of that tier or higher (reference: 14 at R1, 170 at R16)
   // rank outfit (worn at once when earned): Reina gets a theme gown, a painted class one of its looks (`heroLooks`)
@@ -85,7 +87,7 @@ const Advance = {
     for (const k of Object.keys(b)) if (!b[k]) delete b[k];
     return b;
   },
-  cp(o) { return Math.round((o.attack || 0) * 5 + (o.defense || 0) * 4 + (o.health || 0) / 3 + (o.penetration || 0) * 3 + ((o.accuracy || 0) + (o.dodge || 0)) * 300 + ((o.elementalAttack || 0) + (o.elementalDefense || 0)) * 3); },
+  cp(o) { return Math.round(((o.attack || 0) * 5 + (o.defense || 0) * 4 + (o.health || 0) / 3 + (o.penetration || 0) * 3 + ((o.accuracy || 0) + (o.dodge || 0)) * 300 + ((o.elementalAttack || 0) + (o.elementalDefense || 0)) * 3)*(globalThis.WonderScale?.mul||1)); },
   dropMul(s, id) { const d = this.drops.find(x => x.items.includes(id)); return d ? 1 + d.step * this.rank(s) : 1; },
   // ---- Phase 1 ----
   // ctx: {lv, pet, tier, power} measured by the caller (UI / tests)

@@ -225,7 +225,8 @@ function simSpend() {
 }
 function simSnap(d) {
   const m = WonderGear.state(S).materials;
-  return { d, lv: simLv(), pw: simPower(), eur: Math.round(SIM_EUR), gold: S.gold, prisms: S.scales || 0, pearls: S.pearls || 0, wishes: S.tickets, stone: m.stone, shard: m.shard, gem: m.gem, ess: m.essence, syn: m.synthesis, ...SIM.day };
+  const st = WonderGear.stats(S);
+  return { d, lv: simLv(), pw: simPower(), atk: st.attack, hp: st.health, def: st.defense, ele: st.elementalAttack, edf: st.elementalDefense, shd: st.shieldHealth, eur: Math.round(SIM_EUR), gold: S.gold, prisms: S.scales || 0, pearls: S.pearls || 0, wishes: S.tickets, stone: m.stone, shard: m.shard, gem: m.gem, ess: m.essence, syn: m.synthesis, ...SIM.day };
 }
 function simWrapXp() {
   const W = WonderProgress, award = W.award.bind(W); SIM.xp = {}; SIM.gold = {};
