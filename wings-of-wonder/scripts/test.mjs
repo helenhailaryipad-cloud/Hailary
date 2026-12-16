@@ -2819,3 +2819,9 @@ s.gold=100000;s.scales=200;const used={};if(!P.festAct(s,'fire',used).ok||s.gold
 const r0=s.vow.crystal,r=P.festEnd(s,1500,now);if(!r||r.goals!==2||s.vow.crystal!==r0+60||P.festOpen(s)||P.festEnd(s,9999,now))throw Error('festival once, goals 520 and 1314 '+JSON.stringify(r));
 if(!valid(s))throw Error('valid');P.end(s,now);if(s.pact.fest!==undefined||!valid(s))throw Error('new pact, new festival')}`,context);
 console.log('PASS: Star Pact Lantern Festival: once per pact, guests and her acts raise Joy, prizes at 520 / 1,314 / 3,344');
+vm.runInContext(`{const keep=S,ws=WonderScale.power;S=defaults();S.xp=WonderProgress.xpAt(600);S.srv=Date.now()-WonderProgress.srvDayOf(600)*864e5;
+if(cloudFightSecs('Boss')!==CLOUD_FIGHT.Boss*CLOUD_SLOW_MAX)throw Error('a weak hero fights the longest '+cloudFightSecs('Boss'));
+WonderScale.power=()=>1;if(cloudFightSecs('Guard')!==CLOUD_FIGHT.Guard)throw Error('a strong hero fights at the base time');
+WonderScale.power=()=>stats().power/CLOUD_EVEN.Elite*2;if(Math.abs(cloudFightSecs('Elite')-CLOUD_FIGHT.Elite*2)>1e-6)throw Error('half the even power = twice the time');
+WonderScale.power=ws;S=keep}`,context);
+console.log('PASS: Cloud War: weak heroes fight a defender longer (up to x4), above the even power everyone fights the base time');

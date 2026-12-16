@@ -4674,3 +4674,9 @@ follows one scale, so a player can neither fail to hurt a boss nor kill it in on
   power(server level), AI guildmates .5-1.3x power(her level), Guild Beast HP (10 + 2 x guild level) x max(curve, her power), old AI
   adventurers x40. Achievement power goals 200K ... 10B. 10+ digit power on the home plate gets a smaller font (`pf2-long`).
 - Next (step 4): steeper growth after the first month (target ~3B free / ~10B SVIP9 at Lv. 900), and growth every day.
+- Cloud War fight length by power (2026-12-16, user: in the reference a hero below ~150-300M power takes minutes per defender, above that
+  everyone takes about the same time, so a 10B player cannot take every boss): `cloudFightSecs(role)` (gear-ui.js) = CLOUD_FIGHT x
+  (even / her power), x1 ... x`CLOUD_SLOW_MAX` 4, even = `CLOUD_EVEN` Guard .06 / Elite .08 / Boss .1 of `WonderScale.power(server level)`.
+- Daily growth rule refined (user): it is for ENGAGED players (all quests, dungeons, dailies, spending) - their power must be visibly
+  higher by the evening; a player who does a couple of quests may grow slowly. Power is built from MANY small stat gains (+400, +800,
+  +1,200 ...); no single copy or pair of wings makes a hero strong on its own.

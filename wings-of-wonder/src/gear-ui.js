@@ -2327,11 +2327,16 @@ function cloudHall(index,current){
 // it was already hurt); the result is settled by a one-second ticker whatever screen is open, Auto next rides on to the
 // next defender, and a small pill on other screens shows the fight and brings her back to it. The canvas only draws.
 const CLOUD_FIGHT={Guard:45,Elite:60,Boss:75},CLOUD_BURST={sec:4,cd:8},CLOUD_LOOT_MS=2400;
+// Weak heroes fight longer (user 2026-12-16, the reference: below ~150-300M power a defender takes minutes, above that everyone
+// takes about the same time, so a 10B player cannot take every boss): a fight lasts CLOUD_FIGHT x (even / her power), at least x1 and
+// at most `CLOUD_SLOW_MAX`; `even` = CLOUD_EVEN[role] of an on-curve player's power at the server's level (WonderScale). Placeholders.
+const CLOUD_EVEN={Guard:.06,Elite:.08,Boss:.1},CLOUD_SLOW_MAX=4;
+function cloudFightSecs(role){let even=0,power=1;try{even=WonderScale.power(WonderProgress.server(S).level)*CLOUD_EVEN[role];power=Math.max(1,stats().power)}catch{}return CLOUD_FIGHT[role]*Math.max(1,Math.min(CLOUD_SLOW_MAX,even/power))}
 let cloudBattle=null,cloudBattleTimer=0,cloudViewGen=0;
 const CLOUD_PET_SPOTS=[[236,384],[54,396],[318,338]];
 function cloudFightStart(index,slot,delay=0){
  const role=cloudPortalSlots[slot][0],limit=cloudEnemyHealth[role],left=Math.max(.05,1-cloudDamage(index,slot)/limit);
- cloudBattle={index,slot,role,hp0:left,start:Date.now()+delay,dur:CLOUD_FIGHT[role]*left*1000,burstAt:0,done:false};
+ cloudBattle={index,slot,role,hp0:left,start:Date.now()+delay,dur:cloudFightSecs(role)*left*1000,burstAt:0,done:false};
  cloudPlayerDuel=index*10+slot;clearInterval(cloudBattleTimer);cloudBattleTimer=setInterval(cloudFightTick,1000);cloudFightTick();
 }
 const cloudFightP=(b,now=Date.now())=>Math.max(0,Math.min(1,(now-b.start)/b.dur));
@@ -2401,7 +2406,7 @@ function cloudBattleView(){
  body.querySelector('[data-stop]').onclick=()=>{cloudViewGen++;cloudFightStop(true);back()};
  const hit=()=>{const c=cloudBattle;if(!c||c.done||Date.now()<c.start||Date.now()<c.burstAt)return;c.start-=CLOUD_BURST.sec*1000;c.burstAt=Date.now()+CLOUD_BURST.cd*1000;shots.push({at:t,big:true});actor.heroShotAt=t};
  burst.onclick=hit;canvas.onclick=hit;
- const dmg=big=>Math.round(maxHp/(CLOUD_FIGHT[role]*1.6)*(big?6:.8+Math.random()*.5));
+ const dmg=big=>Math.round(maxHp/((cloudBattle?.dur?cloudBattle.dur/1000/(cloudBattle.hp0||1):CLOUD_FIGHT[role])*1.6)*(big?6:.8+Math.random()*.5));
  function frame(now){
   if(gen!==cloudViewGen||!canvas.isConnected||screen!=='cloudWar')return;
   const c=cloudBattle;if(!c){return}
