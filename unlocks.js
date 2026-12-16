@@ -12,7 +12,7 @@ const Unlocks = {
     { id: 'contest', name: 'Sky Contest', lv: 25, screens: ['cityContest'], key: s => !!(s.contest || s.duel || s.brawl || s.hunt), text: 'Totem War, Star Duel, Storm Brawl and Shadow Hunt: medals for the Contest Shop.' },
     { id: 'realms', name: 'Resource Realms', lv: 30, screens: ['realms'], key: s => !!s.realms, text: 'Eight boss realms, each paying one resource.' },
     { id: 'huntHall', name: 'Gear Hunt', lv: 30, screens: ['huntHall'], key: s => !!s.hunt2, text: 'Treasure and Supreme Keys draw rare equipment.' },
-    { id: 'cloud', name: 'Cloud War', lv: 35, screens: ['cloudWar'], key: s => !!(s.cloud || s.cloudWarHits), text: 'Four factions fight for the sky islands every hour.' },
+    { id: 'cloud', name: 'Cloud War', lv: 35, screens: ['cloudWar', 'cloudModes'], key: s => !!(s.cloud || s.cloudWarHits), text: 'Four factions fight for the sky islands every hour.' },
     { id: 'rankRush', name: 'Ranking Rush', lv: 40, screens: ['rankRush'], key: s => !!s.rrush, text: 'A daily upgrade race: a new theme every day of the week.' },
     { id: 'relics', name: 'Relics', lv: 45, screens: ['relics'], key: s => !!s.relics, text: 'Twelve magic artefacts with lasting stats.' },
     // gear halls (realms.js `gear`, opened by Realms.hallOpen at the same levels; listed here for the road and the news)

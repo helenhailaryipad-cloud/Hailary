@@ -18,7 +18,7 @@ const WingUp = {
   lvCost(lv) { return { plume: 2 + Math.floor(lv / 5), gold: 1000 + 500 * lv }; },
   starCost(st) { return { quill: [3, 6, 10, 15, 22][st], gold: [20000, 40000, 70000, 110000, 160000][st] }; },
   num(id) { const m = typeof id === 'string' && id.match(/^fashion-wing-([1-9]\d?)$/); return m ? +m[1] : 0; },
-  rarity(id) { const n = this.num(id); return n === 40 ? 'sr' : n >= 21 ? 'ur' : n >= 11 ? 'ssr' : 'sr'; },
+  rarity(id) { const n = this.num(id); return n === 40 || n === 41 ? 'sr' : n >= 21 ? 'ur' : n >= 11 ? 'ssr' : 'sr'; },
   owned(s) {
     const f = s?.reinaFashion || {}, list = [...(Array.isArray(f.wingSkins) ? f.wingSkins : []), f.wingSkin];
     return [...new Set(list.filter(id => this.num(id)))].sort((a, b) => this.num(a) - this.num(b));

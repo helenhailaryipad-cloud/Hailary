@@ -155,7 +155,7 @@ function showDragonRoom() {
   const m = sdTab === 'morph' ? DragonRoom.getLook(sdSel) : null, st = m ? DragonRoom.stars(S, m.id) : 0, shown = m ? m.id : DragonRoom.look(S);
   const title = m ? `${st ? st + '-star ' : ''}${m.name}` : `${sdTS(lv)} ${DragonRoom.lookName(shown)}`;
   const lit = m ? st : DragonRoom.star(lv);
-  const starRow = `<div class="wg-stars">${Array.from({ length: 10 }, (_, i) => `<i class="${i < lit ? 'on' : ''}">★</i>`).join('')}</div>`;
+  const starRow = pipRow(lit);
   const worn = DragonRoom.look(S) === shown, owns = shown === DragonRoom.basic.id || DragonRoom.stars(S, shown);
   const stage = `<div class="wg-stage sf-stage sd-stage"><h2>${title}</h2>${starRow}<b class="wg-cp">⚔ ${fmt(m ? wgCP(DragonRoom.lookStats(m.id, Math.max(1, st))) : all)}</b><img class="wg-art sf-art sd-art" src="${sdArt(shown)}" alt="">
     <div class="wg-side">${owns ? `<button class="wg-tf ${worn ? 'on' : ''}" onclick="sdWear('${shown}')">${denPlain}<span>${worn ? 'Shown' : 'Transform'}</span></button>` : ''}<button class="wg-priv ${DragonRoom.privOn(S) ? 'on' : ''}" onclick="${DragonRoom.privOn(S) ? '' : "typeof cuOffers==='function'&&cuOffers('priv')"}">${denPlain}<small>Privilege Bonus</small><b>${DragonRoom.privPct}%</b><em>${DragonRoom.privOn(S) ? 'Active' : 'Go Now'}</em></button></div></div>`;
@@ -165,7 +165,7 @@ function showDragonRoom() {
 }
 function sdUpPanel(lv, v) {
   const now = DragonRoom.growth(S, lv), next = lv < DragonRoom.maxLv ? DragonRoom.growth(S, lv + 1) : null, need = DragonRoom.need(lv), pts = v.pts || 0;
-  const skills = DragonRoom.skills.map((k, i) => { const n = DragonRoom.skillLv(lv, k); return `<button class="wg-skb ${n ? '' : 'off'}" onclick="sdSkill(${i})" aria-label="${k.name}">${denPlain}${sdSkillIcon(i)}<small>${n ? 'Lv.' + n : 'T' + DragonRoom.tier(k.at) + (DragonRoom.star(k.at) ? '·' + DragonRoom.star(k.at) + '★' : '')}</small></button>`; }).join('');
+  const skills = DragonRoom.skills.map((k, i) => { const n = DragonRoom.skillLv(lv, k); return `<button class="wg-skb ${n ? '' : 'off'}" onclick="sdSkill(${i})" aria-label="${k.name}">${denPlain}${sdSkillIcon(i)}<small>${n ? 'Lv.' + n : 'T' + DragonRoom.tier(k.at) + (DragonRoom.star(k.at) ? '·' + pipBadge(DragonRoom.star(k.at)) : '')}</small></button>`; }).join('');
   const souls = DragonRoom.souls.map(f => { const due = !DragonRoom.soulWhy(S, f.id); return `<button class="wg-fe" onclick="sdSoul('${f.id}')">${denPlain}${bagIcon(f.id)}<small>${fmt(DragonRoom.used(S, f.id))}/${fmt(f.cap(lv))}</small>${due ? '<i class="wg-dot"></i>' : ''}</button>`; }).join('');
   const rows = Object.keys(DragonRoom.perLv).map(k => `<li><span>${sdStat(k)}</span><b>${sdVal(k, now[k] || 0)}</b>${next && (next[k] || 0) > (now[k] || 0) ? `<em>▲ ${sdVal(k, (next[k] || 0) - (now[k] || 0))}</em>` : ''}</li>`).join('');
   const p0 = DragonRoom.pct(S, lv), p1 = next ? DragonRoom.pct(S, lv + 1) : p0;
@@ -180,12 +180,12 @@ function sdMorphPanel() {
   const tabs = `<div class="wg-rar">${['UR', 'SP'].map(r => `<button class="${sdRar === r ? 'on' : ''}" onclick="sdRar='${r}';sdSel='';showDragonRoom()">${denPlain}${r}${DragonRoom.looks.some(x => x.rar === r && !DragonRoom.ascWhy(S, x.id)) ? '<i class="wg-dot"></i>' : ''}</button>`).join('')}</div>`;
   const m = DragonRoom.getLook(sdSel), st = DragonRoom.stars(S, m.id), have = DragonRoom.have(S, m.item), need = DragonRoom.need2(m.id, st);
   const now = DragonRoom.lookStats(m.id, Math.max(1, st)), up = st && st < DragonRoom.starMax;
-  const cards = DragonRoom.looks.filter(x => x.rar === sdRar).map(x => { const s2 = DragonRoom.stars(S, x.id); return `<button class="wg-card sf-card sd-card r-${x.rar.toLowerCase()} ${x.id === m.id ? 'sel' : ''} ${s2 ? '' : 'locked'}" onclick="sdSel='${x.id}';showDragonRoom()">${denPlain}<i class="wg-rr">${x.rar}</i>${DragonRoom.look(S) === x.id ? '<i class="wg-used">shown</i>' : ''}<img src="${sdArt(x.id)}" alt=""><b>${x.name}</b><small>${s2 ? s2 + '★' : x.id === 'jade' ? 'Scale Exchange' : x.rar === 'SP' ? 'Star Rites' : 'Dragon\'s Lair'}</small>${!DragonRoom.ascWhy(S, x.id) ? '<i class="wg-dot"></i>' : ''}</button>`; }).join('');
+  const cards = DragonRoom.looks.filter(x => x.rar === sdRar).map(x => { const s2 = DragonRoom.stars(S, x.id); return `<button class="wg-card sf-card sd-card r-${x.rar.toLowerCase()} ${x.id === m.id ? 'sel' : ''} ${s2 ? '' : 'locked'}" onclick="sdSel='${x.id}';showDragonRoom()">${denPlain}<i class="wg-rr">${x.rar}</i>${DragonRoom.look(S) === x.id ? '<i class="wg-used">shown</i>' : ''}<img src="${sdArt(x.id)}" alt=""><b>${x.name}</b><small>${s2 ? pipBadge(s2) : x.id === 'jade' ? 'Scale Exchange' : x.rar === 'SP' ? 'Star Rites' : 'Dragon\'s Lair'}</small>${!DragonRoom.ascWhy(S, x.id) ? '<i class="wg-dot"></i>' : ''}</button>`; }).join('');
   const rows = Object.keys(m.stats).map(k => `<li><span>${sdStat(k)}</span><b>${st ? sdVal(k, now[k]) : '+' + sdVal(k, now[k])}</b>${up ? `<em>▲ ${sdVal(k, m.stats[k] * DragonRoom.step(m.id, k))}</em>` : ''}</li>`).join('');
   const why = DragonRoom.ascWhy(S, m.id);
   return `<div class="wg-panel sd-mp">${tabs}<div class="wg-cards">${cards}</div>
    <div class="wg-row2"><ul class="wg-stats ${Object.keys(m.stats).length > 4 ? 'sd-many' : ''}">${rows}</ul>
-    <div class="wg-lv"><p><b>${st ? st + ' / ' + DragonRoom.starMax + ' ★' : 'Not activated'}</b></p>
+    <div class="wg-lv"><p><b>${st ? st + ' / ' + DragonRoom.starMax + ' ' + pipImg(pipKind(st)) : 'Not activated'}</b></p>
      <div class="wg-up"><button class="wg-ess" onclick="bagOpen('i:${m.item}')">${denPlain}${bagIcon(m.item)}<b class="${have < need ? 'low' : ''}">${fmt(have)}/${need || '—'}</b></button><button class="wg-gold" ${why ? 'disabled' : ''} onclick="sdAscend('${m.id}')">${denPlain}${st ? 'Ascend' : 'Activate'}</button></div>
      ${m.rar === 'SP' && why && !why.startsWith('All') ? `<button class="sd-go" onclick="sdGet('${m.id}')">${denPlain}${m.id === 'jade' ? 'Get it: Dragon Scale Exchange ›' : 'Get it: Star Rites · Dragon Hoard ›'}</button>` : `<p class="wg-why ${why ? '' : 'ok'}">${why || (st ? 'Each star adds its stats once more' : 'Activates it for good: its full stats')}</p>`}</div></div></div>`;
 }
@@ -194,7 +194,7 @@ function sdUpgrade() { const lv0 = DragonRoom.level(S), n = DragonRoom.upgrade(S
 function sdAscend(id) {
   const st0 = DragonRoom.stars(S, id); if (!DragonRoom.ascend(S, id)) return toast(DragonRoom.ascWhy(S, id));
   save(); showDragonRoom(); const m = DragonRoom.getLook(id);
-  resultShow({ title: st0 ? 'Star Lit!' : 'Dragon Activated!', kicker: m.name, stars: Math.min(3, Math.ceil((st0 + 1) / 3.4)), body: `<div class="wg-res"><img src="${sdArt(id)}" alt=""><p>${st0 + 1} / ${DragonRoom.starMax} ★ · ⚔ ${fmt(wgCP(DragonRoom.lookStats(id, st0 + 1)))}</p></div>`, buttons: [['Confirm', 'gold', '']], win: true });
+  resultShow({ title: st0 ? 'Star Lit!' : 'Dragon Activated!', kicker: m.name, stars: Math.min(3, Math.ceil((st0 + 1) / 3.4)), body: `<div class="wg-res"><img src="${sdArt(id)}" alt=""><p>${st0 + 1} / ${DragonRoom.starMax} ${pipImg(pipKind(st0 + 1))} · ⚔ ${fmt(wgCP(DragonRoom.lookStats(id, st0 + 1)))}</p></div>`, buttons: [['Confirm', 'gold', '']], win: true });
 }
 function sdWear(id) { if (!DragonRoom.wear(S, id)) return toast('Not activated yet'); save(); showDragonRoom(); toast(DragonRoom.lookName(id) + ' shown'); }
 function sdSoul(id) {

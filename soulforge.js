@@ -162,7 +162,7 @@ function showSoulRoom() {
   const top = `<div class="wg-top"><button class="wg-back" data-back onclick="soulBack()" aria-label="Back">‹</button><b class="wg-ribbon">Soulforge</b><span class="wg-wal">${uiIcon('gold')}${fmt(S.gold || 0)}</span><span class="wg-wal">${uiIcon('prism')}${fmt(S.scales || 0)}</span></div>`;
   const m = sfTab === 'morph' ? SoulRoom.getLook(sfSel) : null, st = m ? SoulRoom.stars(S, m.id) : 0, shown = m ? m.id : SoulRoom.look(S);
   const title = m ? `${st ? st + '-star ' : ''}${m.name}` : `Lv.${lv} ${SoulRoom.lookName(shown)}`;
-  const starRow = m ? `<div class="wg-stars">${Array.from({ length: SoulRoom.starMax }, (_, i) => `<i class="${i < st ? 'on' : ''}">★</i>`).join('')}</div>` : '';
+  const starRow = m ? pipRow(st, Math.min(10, SoulRoom.starMax)) : '';
   const worn = SoulRoom.look(S) === shown, owns = shown === SoulRoom.basic.id || SoulRoom.stars(S, shown);
   const stage = `<div class="wg-stage sf-stage"><h2>${title}</h2>${starRow}<b class="wg-cp">⚔ ${fmt(m ? wgCP(SoulRoom.lookStats(m.id, Math.max(1, st))) : all)}</b><img class="wg-art sf-art" src="${sfArt(shown)}" alt="">${typeof rrHint === 'function' ? rrHint('soul', 'soulRoom') : ''}
     <div class="wg-side">${owns ? `<button class="wg-tf ${worn ? 'on' : ''}" onclick="sfWear('${shown}')">${denPlain}<span>${worn ? 'Shown' : 'Transform'}</span></button>` : ''}<button class="wg-priv ${SoulRoom.privOn(S) ? 'on' : ''}" onclick="${SoulRoom.privOn(S) ? '' : "typeof cuOffers==='function'&&cuOffers('priv')"}">${denPlain}<small>Privilege Bonus</small><b>${SoulRoom.privPct}%</b><em>${SoulRoom.privOn(S) ? 'Active' : 'Go Now'}</em></button></div></div>`;
@@ -187,12 +187,12 @@ function sfMorphPanel() {
   const m = SoulRoom.getLook(sfSel), st = SoulRoom.stars(S, m.id), have = SoulRoom.have(S, m.item), need = SoulRoom.need2(m.id, st);
   const now = SoulRoom.lookStats(m.id, Math.max(1, st)), up = st && st < SoulRoom.starMax;
   const list = SoulRoom.looks.filter(x => x.rar === sfRar);
-  const cards = list.map(x => { const i = SoulRoom.looks.indexOf(x); const s2 = SoulRoom.stars(S, x.id); return `<button class="wg-card sf-card r-${x.rar.toLowerCase()} ${x.id === m.id ? 'sel' : ''} ${s2 ? '' : 'locked'}" onclick="sfSel='${x.id}';showSoulRoom()">${denPlain}<i class="sf-rn">${SF_ROMAN[i]}</i><i class="wg-rr">${x.rar}</i>${SoulRoom.look(S) === x.id ? '<i class="wg-used">shown</i>' : ''}<img src="${sfArt(x.id)}" alt=""><b>${x.name}</b><small>${s2 ? s2 + '★' : x.rar === 'SSR' ? 'Dungeon drop' : 'Star Rites'}</small>${!SoulRoom.ascWhy(S, x.id) ? '<i class="wg-dot"></i>' : ''}</button>`; }).join('');
+  const cards = list.map(x => { const i = SoulRoom.looks.indexOf(x); const s2 = SoulRoom.stars(S, x.id); return `<button class="wg-card sf-card r-${x.rar.toLowerCase()} ${x.id === m.id ? 'sel' : ''} ${s2 ? '' : 'locked'}" onclick="sfSel='${x.id}';showSoulRoom()">${denPlain}<i class="sf-rn">${SF_ROMAN[i]}</i><i class="wg-rr">${x.rar}</i>${SoulRoom.look(S) === x.id ? '<i class="wg-used">shown</i>' : ''}<img src="${sfArt(x.id)}" alt=""><b>${x.name}</b><small>${s2 ? pipBadge(s2) : x.rar === 'SSR' ? 'Dungeon drop' : 'Star Rites'}</small>${!SoulRoom.ascWhy(S, x.id) ? '<i class="wg-dot"></i>' : ''}</button>`; }).join('');
   const rows = Object.keys(m.stats).map(k => `<li><span>${WG_STAT[k] || k}</span><b>${st ? wgVal(k, now[k]) : '+' + wgVal(k, now[k])}</b>${up ? `<em>▲ ${wgVal(k, m.stats[k] * SoulRoom.step(m.id, k))}</em>` : ''}</li>`).join('');
   const why = SoulRoom.ascWhy(S, m.id);
   return `<div class="wg-panel">${tabs}<div class="wg-cards">${cards}</div>
    <div class="wg-row2"><ul class="wg-stats">${rows}</ul>
-    <div class="wg-lv"><p><b>${st ? st + ' / ' + SoulRoom.starMax + ' ★' : 'Not activated'}</b></p>
+    <div class="wg-lv"><p><b>${st ? st + ' / ' + SoulRoom.starMax + ' ' + pipImg(pipKind(st)) : 'Not activated'}</b></p>
      <div class="wg-up"><button class="wg-ess" onclick="bagOpen('i:${m.item}')">${denPlain}${bagIcon(m.item)}<b class="${have < need ? 'low' : ''}">${fmt(have)}/${need || '—'}</b></button><button class="wg-gold" ${why ? 'disabled' : ''} onclick="sfAscend('${m.id}')">${denPlain}${st ? 'Ascend' : 'Activate'}</button></div>
      <p class="wg-why ${why ? '' : 'ok'}">${why || (st ? 'Each star adds more of its stats' : 'Activates it for good: its full stats')}</p></div></div></div>`;
 }
@@ -200,7 +200,7 @@ function sfUpgrade() { const lv0 = SoulRoom.level(S), n = SoulRoom.upgrade(S); i
 function sfAscend(id) {
   const st0 = SoulRoom.stars(S, id); if (!SoulRoom.ascend(S, id)) return toast(SoulRoom.ascWhy(S, id));
   save(); showSoulRoom(); const m = SoulRoom.getLook(id);
-  resultShow({ title: st0 ? 'Star Lit!' : 'Relic Activated!', kicker: m.name, stars: Math.min(3, Math.ceil((st0 + 1) / 3.4)), body: `<div class="wg-res"><img src="${sfArt(id)}" alt=""><p>${st0 + 1} / ${SoulRoom.starMax} ★ · ⚔ ${fmt(wgCP(SoulRoom.lookStats(id, st0 + 1)))}</p></div>`, buttons: [['Confirm', 'gold', '']], win: true });
+  resultShow({ title: st0 ? 'Star Lit!' : 'Relic Activated!', kicker: m.name, stars: Math.min(3, Math.ceil((st0 + 1) / 3.4)), body: `<div class="wg-res"><img src="${sfArt(id)}" alt=""><p>${st0 + 1} / ${SoulRoom.starMax} ${pipImg(pipKind(st0 + 1))} · ⚔ ${fmt(wgCP(SoulRoom.lookStats(id, st0 + 1)))}</p></div>`, buttons: [['Confirm', 'gold', '']], win: true });
 }
 function sfWear(id) { if (!SoulRoom.wear(S, id)) return toast('Not activated yet'); save(); showSoulRoom(); toast(SoulRoom.lookName(id) + ' shown'); }
 function sfSoul(id) {

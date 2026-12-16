@@ -6,7 +6,7 @@
 //   level, one rare with 1 per ten levels that adds the room's Bonus %), five skills at Lv. 10 / 50 / 150 / 300 / 500 (+1 every
 //   50). Room Bonus % (rare feed + SSR stars + Companion Privilege 7) multiplies the level and feed stats.
 // - Morphing: a free basic look; two SSR looks (the room's own Material Dungeon and guardians), two UR and one MR (Star Rites
-//   band `relic` only, gacha-only beauty rule); 20 stars, 11-20 drawn as moons, every star one copy and the whole activation again.
+//   band `relic` only, gacha-only beauty rule); 20 stars, 11-20 drawn as little wings (user 2026-12-16; were moons), every star one copy and the whole activation again.
 // - Its own Material Dungeon (`MatDun.list`, ids `asc-<room>`), Power Up row, Level road entry, bag items `<p>Essence`, feeds,
 //   copies (art `forge-<id>`), stage art `ascent-<room>-<look>`, skills atlas `ascent-<room>-skills` (scripts/build-ascent-art.py).
 // Optional save `S[room.save] {lv, pts, f{feed: used}, ms{lookId: stars}, look}` (validated by `AscentRoom.valid`). UI below
@@ -255,7 +255,7 @@ function showAscent(key) {
   const top = `<div class="wg-top"><button class="wg-back" data-back onclick="ascBack()" aria-label="Back">‹</button><b class="wg-ribbon">${c.name}</b><span class="wg-wal">${uiIcon('gold')}${fmt(S.gold || 0)}</span><span class="wg-wal">${uiIcon('prism')}${fmt(S.scales || 0)}</span></div>`;
   const m = ascTab === 'morph' ? c.getLook(ascSel) : null, st = m ? c.stars(S, m.id) : 0, shown = m ? m.id : c.look(S);
   const title = m ? `${st ? st + '-star ' : ''}${m.name}` : `Lv.${lv} ${c.lookName(shown)}`;
-  const moon = st > 10, starRow = m ? `<div class="wg-stars ${moon ? 'ag-moons' : ''}">${Array.from({ length: 10 }, (_, i) => `<i class="${i < (moon ? st - 10 : st) ? 'on' : ''}">${moon ? '☾' : '★'}</i>`).join('')}</div>` : '';
+  const moon = st > 10, starRow = m ? pipRow(st) : '';
   const worn = c.look(S) === shown, owns = shown === c.basic.id || c.stars(S, shown);
   const stage = `<div class="wg-stage sf-stage as-stage as-${c.id}"><h2>${title}</h2>${starRow}<b class="wg-cp">⚔ ${fmt(m ? wgCP(c.lookStats(m.id, Math.max(1, st))) : all)}</b><img class="wg-art sf-art as-art" src="${ascArt(c, shown)}" alt="">
     <div class="wg-side">${owns ? `<button class="wg-tf ${worn ? 'on' : ''}" onclick="ascWear('${shown}')">${denPlain}<span>${worn ? 'Shown' : 'Transform'}</span></button>` : ''}<button class="wg-priv ${c.privOn(S) ? 'on' : ''}" onclick="${c.privOn(S) ? '' : "typeof cuOffers==='function'&&cuOffers('priv')"}">${denPlain}<small>Privilege Bonus</small><b>${c.privPct}%</b><em>${c.privOn(S) ? 'Active' : 'Go Now'}</em></button></div></div>`;
@@ -279,12 +279,12 @@ function ascUpPanel(c, lv, v) {
 function ascMorphPanel(c) {
   const tabs = `<div class="wg-rar">${['SSR', 'UR', 'MR'].map(r => `<button class="${ascRar === r ? 'on' : ''}" onclick="ascRar='${r}';ascSel='';showAscent()">${denPlain}${r}${c.looks.some(x => x.rar === r && !c.ascWhy(S, x.id)) ? '<i class="wg-dot"></i>' : ''}</button>`).join('')}</div>`;
   const m = c.getLook(ascSel), st = c.stars(S, m.id), have = c.have(S, m.item), need = c.need2(m.id, st), now = c.lookStats(m.id, Math.max(1, st)), up = st && st < c.starMax;
-  const cards = c.looks.filter(x => x.rar === ascRar).map(x => { const s2 = c.stars(S, x.id); return `<button class="wg-card sf-card r-${x.rar.toLowerCase()} ${x.id === m.id ? 'sel' : ''} ${s2 ? '' : 'locked'}" onclick="ascSel='${x.id}';showAscent()">${denPlain}<i class="wg-rr">${x.rar}</i>${c.look(S) === x.id ? '<i class="wg-used">used</i>' : ''}<img src="${ascArt(c, x.id)}" alt=""><b>${x.name}</b><small>${s2 ? s2 + '★' : x.rar === 'SSR' ? c.dun.short : 'Star Rites'}</small>${!c.ascWhy(S, x.id) ? '<i class="wg-dot"></i>' : ''}</button>`; }).join('');
+  const cards = c.looks.filter(x => x.rar === ascRar).map(x => { const s2 = c.stars(S, x.id); return `<button class="wg-card sf-card r-${x.rar.toLowerCase()} ${x.id === m.id ? 'sel' : ''} ${s2 ? '' : 'locked'}" onclick="ascSel='${x.id}';showAscent()">${denPlain}<i class="wg-rr">${x.rar}</i>${c.look(S) === x.id ? '<i class="wg-used">used</i>' : ''}<img src="${ascArt(c, x.id)}" alt=""><b>${x.name}</b><small>${s2 ? pipBadge(s2) : x.rar === 'SSR' ? c.dun.short : 'Star Rites'}</small>${!c.ascWhy(S, x.id) ? '<i class="wg-dot"></i>' : ''}</button>`; }).join('');
   const rows = Object.keys(m.stats).map(k => `<li><span>${ascStat(c, k)}</span><b>${st ? ascVal(k, now[k]) : '+' + ascVal(k, now[k])}</b>${up ? `<em>▲ ${ascVal(k, m.stats[k])}</em>` : ''}</li>`).join('');
   const why = c.ascWhy(S, m.id);
   return `<div class="wg-panel sd-mp">${tabs}<div class="wg-cards">${cards}</div>
    <div class="wg-row2"><ul class="wg-stats ${Object.keys(m.stats).length > 5 ? 'sd-many' : ''}">${rows}</ul>
-    <div class="wg-lv"><p><b>${st ? st + ' / ' + c.starMax + ' ★' : 'Not activated'}</b></p>
+    <div class="wg-lv"><p><b>${st ? st + ' / ' + c.starMax + ' ' + pipImg(pipKind(st)) : 'Not activated'}</b></p>
      <div class="wg-up"><button class="wg-ess" onclick="bagOpen('i:${m.item}')">${denPlain}${bagIcon(m.item)}<b class="${have < need ? 'low' : ''}">${fmt(have)}/${need || '—'}</b></button><button class="wg-gold" ${why ? 'disabled' : ''} onclick="ascAscend('${m.id}')">${denPlain}${st ? 'Ascend' : 'Activate'}</button></div>
      ${m.rar !== 'SSR' && why && !why.startsWith('All') ? `<button class="sd-go" onclick="go('rites')">${denPlain}Get it: Star Rites ›</button>` : `<p class="wg-why ${why ? '' : 'ok'}">${why || (st ? 'Each star adds its stats once more' : 'Activates it for good: its full stats')}</p>`}</div></div></div>`;
 }
@@ -292,7 +292,7 @@ function ascUpgrade() { const c = ASCENT.get(ascKey), lv0 = c.level(S), n = c.up
 function ascAscend(id) {
   const c = ASCENT.get(ascKey), st0 = c.stars(S, id); if (!c.ascend(S, id)) return toast(c.ascWhy(S, id));
   save(); showAscent(); const m = c.getLook(id);
-  resultShow({ title: st0 ? 'Star Lit!' : c.name + ' Look Activated!', kicker: m.name, stars: Math.min(3, Math.ceil((st0 + 1) / 3.4)), body: `<div class="wg-res"><img src="${ascArt(c, id)}" alt=""><p>${st0 + 1} / ${c.starMax} ★ · ⚔ ${fmt(wgCP(c.lookStats(id, st0 + 1)))}</p></div>`, buttons: [['Confirm', 'gold', '']], win: true });
+  resultShow({ title: st0 ? 'Star Lit!' : c.name + ' Look Activated!', kicker: m.name, stars: Math.min(3, Math.ceil((st0 + 1) / 3.4)), body: `<div class="wg-res"><img src="${ascArt(c, id)}" alt=""><p>${st0 + 1} / ${c.starMax} ${pipImg(pipKind(st0 + 1))} · ⚔ ${fmt(wgCP(c.lookStats(id, st0 + 1)))}</p></div>`, buttons: [['Confirm', 'gold', '']], win: true });
 }
 function ascWear(id) { const c = ASCENT.get(ascKey); if (!c.wear(S, id)) return toast('Not activated yet'); save(); showAscent(); toast(c.lookName(id) + ' shown'); }
 function ascFeedPop(id) {

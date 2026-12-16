@@ -11,7 +11,7 @@
 //   the badge names her place and how much more passes the next one; the place is mailed once when the day turns (`roll`).
 // - Morphing (second look, 2026-12-06, user photos of the reference's UR Lionheart / Ghost / Tribe and MR Blackwall: ATK, HP, ARP,
 //   DEF, Shield HP + "★ HP Conversion" and "★ Shield HP %"; 10-star Lionheart = 10 x everything, Ghost at 15 shows moons): every
-//   star adds ALL its stats again, 20 stars (11-20 drawn as moons). HP Conversion = that % of her HP joins her Shield HP, Shield HP
+//   star adds ALL its stats again, 20 stars (11-20 drawn as little wings (user 2026-12-16; were moons)). HP Conversion = that % of her HP joins her Shield HP, Shield HP
 //   Bonus multiplies the whole Shield HP (stats() in gear-data.js). SSR Glacier Ward, Rosethorn Bulwark (guardians, Aegis Bastion);
 //   UR Sunlion Aegis, Abyssal Carapace, Wildhorn Totem (Star Rites, and No.1 of the daily Ranking Rush: the day's UR shield); MR
 //   Arcforged Bastion, Seraphwing Aegis, Dragonflame Rampart (Star Rites only). Hornwood Aegis is free.
@@ -244,7 +244,7 @@ function showAegisRoom() {
   const top = `<div class="wg-top"><button class="wg-back" data-back onclick="aegisBack()" aria-label="Back">‹</button><b class="wg-ribbon">Aegis</b><span class="wg-wal">${uiIcon('gold')}${fmt(S.gold || 0)}</span><span class="wg-wal">${uiIcon('prism')}${fmt(S.scales || 0)}</span></div>`;
   const m = agTab === 'morph' ? AegisRoom.getLook(agSel) : null, st = m ? AegisRoom.stars(S, m.id) : 0, shown = m ? m.id : AegisRoom.look(S);
   const title = m ? `${st ? st + '-star ' : ''}${m.name}` : `${agTS(lv)} ${AegisRoom.lookName(shown)}`;
-  const lit = m ? st : AegisRoom.star(lv), moon = lit > 10, starRow = `<div class="wg-stars ${moon ? 'ag-moons' : ''}">${Array.from({ length: 10 }, (_, i) => `<i class="${i < (moon ? lit - 10 : lit) ? 'on' : ''}">${moon ? '☾' : '★'}</i>`).join('')}</div>`;
+  const lit = m ? st : AegisRoom.star(lv), moon = lit > 10, starRow = pipRow(lit);
   const worn = AegisRoom.look(S) === shown, owns = shown === AegisRoom.basic.id || AegisRoom.stars(S, shown);
   const stage = `<div class="wg-stage sf-stage"><h2>${title}</h2>${starRow}<b class="wg-cp">⚔ ${fmt(m ? wgCP(AegisRoom.lookStats(m.id, Math.max(1, st))) : all)}</b><img class="wg-art sf-art" src="${agArt(shown)}" alt="">${rrHint('shield','aegisRoom')}
     <button class="ag-skill" onclick="agSkills()">${denPlain}${agBsIcon(0)}<span>Skill</span>${AegisRoom.bskills.some(k => !AegisRoom.bsWhy(S, k.id)) ? '<i class="wg-dot"></i>' : ''}</button><div class="wg-side">${owns ? `<button class="wg-tf ${worn ? 'on' : ''}" onclick="agWear('${shown}')">${denPlain}<span>${worn ? 'Shown' : 'Transform'}</span></button>` : ''}<button class="wg-priv ${AegisRoom.privOn(S) ? 'on' : ''}" onclick="${AegisRoom.privOn(S) ? '' : "typeof cuOffers==='function'&&cuOffers('priv')"}">${denPlain}<small>Privilege Bonus</small><b>${AegisRoom.privPct}%</b><em>${AegisRoom.privOn(S) ? 'Active' : 'Go Now'}</em></button></div></div>`;
@@ -272,12 +272,12 @@ function agMorphPanel() {
   const m = AegisRoom.getLook(agSel), st = AegisRoom.stars(S, m.id), have = AegisRoom.have(S, m.item), need = AegisRoom.need2(m.id, st);
   const now = AegisRoom.lookStats(m.id, Math.max(1, st)), up = st && st < AegisRoom.starMax;
   const list = AegisRoom.looks.filter(x => x.rar === agRar);
-  const cards = list.map(x => { const i = AegisRoom.looks.indexOf(x); const s2 = AegisRoom.stars(S, x.id); return `<button class="wg-card sf-card r-${x.rar.toLowerCase()} ${x.id === m.id ? 'sel' : ''} ${s2 ? '' : 'locked'}" onclick="agSel='${x.id}';showAegisRoom()">${denPlain}<i class="wg-rr">${x.rar}</i>${AegisRoom.look(S) === x.id ? '<i class="wg-used">shown</i>' : ''}<img src="${agArt(x.id)}" alt=""><b>${x.name}</b><small>${s2 ? (s2 > 10 ? (s2 - 10) + '☾' : s2 + '★') : x.rar === 'SSR' ? 'Dungeon drop' : x.rar === 'UR' ? 'Rites · Rush' : 'Star Rites'}</small>${!AegisRoom.ascWhy(S, x.id) ? '<i class="wg-dot"></i>' : ''}</button>`; }).join('');
+  const cards = list.map(x => { const i = AegisRoom.looks.indexOf(x); const s2 = AegisRoom.stars(S, x.id); return `<button class="wg-card sf-card r-${x.rar.toLowerCase()} ${x.id === m.id ? 'sel' : ''} ${s2 ? '' : 'locked'}" onclick="agSel='${x.id}';showAegisRoom()">${denPlain}<i class="wg-rr">${x.rar}</i>${AegisRoom.look(S) === x.id ? '<i class="wg-used">shown</i>' : ''}<img src="${agArt(x.id)}" alt=""><b>${x.name}</b><small>${s2 ? pipBadge(s2) : x.rar === 'SSR' ? 'Dungeon drop' : x.rar === 'UR' ? 'Rites · Rush' : 'Star Rites'}</small>${!AegisRoom.ascWhy(S, x.id) ? '<i class="wg-dot"></i>' : ''}</button>`; }).join('');
   const rows = Object.keys(m.stats).map(k => `<li><span>${WG_STAT[k] || k}</span><b>${st ? wgVal(k, now[k]) : '+' + wgVal(k, now[k])}</b>${up ? `<em>▲ ${wgVal(k, now[k] + m.stats[k])}</em>` : ''}</li>`).join('');
   const why = AegisRoom.ascWhy(S, m.id);
   return `<div class="wg-panel">${tabs}<div class="wg-cards">${cards}</div>
    <div class="wg-row2"><ul class="wg-stats">${rows}</ul>
-    <div class="wg-lv"><p><b>${st ? st + ' / ' + AegisRoom.starMax + ' ★' : 'Not activated'}</b></p>
+    <div class="wg-lv"><p><b>${st ? st + ' / ' + AegisRoom.starMax + ' ' + pipImg(pipKind(st)) : 'Not activated'}</b></p>
      <div class="wg-up"><button class="wg-ess" onclick="bagOpen('i:${m.item}')">${denPlain}${bagIcon(m.item)}<b class="${have < need ? 'low' : ''}">${fmt(have)}/${need || '—'}</b></button><button class="wg-gold" ${why ? 'disabled' : ''} onclick="agAscend('${m.id}')">${denPlain}${st ? 'Ascend' : 'Activate'}</button></div>
      <p class="wg-why ${why ? '' : 'ok'}">${why || (st ? 'Each star adds all its stats once more' : 'Activates it for good: its full stats')}</p><p class="wg-small ag-conv">HP Conversion: that share of her HP joins her Shield HP.</p></div></div></div>`;
 }
@@ -298,7 +298,7 @@ function agBreakPop() {
   const lv = AegisRoom.level(S), b = AegisRoom.breaks(S), n = AegisRoom.breakNeed(lv), have = AegisRoom.have(S, AegisRoom.breakItem), why = AegisRoom.breakWhy(S);
   const names = { health: 'HP', defense: 'DEF', elementalDefense: 'ELEM. DEF', shieldHealth: 'Shield HP' };
   const rows = Object.entries(AegisRoom.breakGive).map(([k, x]) => `<li><span>${names[k]}</span><b>${fmt(Math.round(x * b))}</b><em>→ ${fmt(Math.round(x * (b + 1)))}</em></li>`).join('');
-  popup(`<div class="wg-pop ag-brpop"><div class="ag-bshead"><b>Breakthrough</b></div><div class="wg-stars">${Array.from({ length: 10 }, () => '<i class="on">★</i>').join('')}</div>
+  popup(`<div class="wg-pop ag-brpop"><div class="ag-bshead"><b>Breakthrough</b></div>${pipRow(10)}
    <p class="ag-brt">Breakthrough Stats</p><ul class="ag-brlist">${rows}</ul>
    <div class="ag-bsup"><button class="wg-ess" onclick="agStoneCard(${Math.max(1, n - have)})">${denPlain}${bagIcon(AegisRoom.breakItem)}<b class="${have < n ? 'low' : ''}">${fmt(have)}/${n}</b></button><button class="wg-gold" ${why ? 'disabled' : ''} onclick="agBreak()">${denPlain}Breakthrough</button></div>${why ? `<p class="wg-why">${why}</p>` : ''}</div>`);
   $('#modal').classList.add('bw-pop');
@@ -322,7 +322,7 @@ function agBreak() {
 function agAscend(id) {
   const st0 = AegisRoom.stars(S, id); if (!AegisRoom.ascend(S, id)) return toast(AegisRoom.ascWhy(S, id));
   save(); showAegisRoom(); const m = AegisRoom.getLook(id);
-  resultShow({ title: st0 ? 'Star Lit!' : 'Shield Activated!', kicker: m.name, stars: Math.min(3, Math.ceil((st0 + 1) / 3.4)), body: `<div class="wg-res"><img src="${agArt(id)}" alt=""><p>${st0 + 1} / ${AegisRoom.starMax} ${st0 + 1 > 10 ? '☾' : '★'} · ⚔ ${fmt(wgCP(AegisRoom.lookStats(id, st0 + 1)))}</p></div>`, buttons: [['Confirm', 'gold', '']], win: true });
+  resultShow({ title: st0 ? 'Star Lit!' : 'Shield Activated!', kicker: m.name, stars: Math.min(3, Math.ceil((st0 + 1) / 3.4)), body: `<div class="wg-res"><img src="${agArt(id)}" alt=""><p>${st0 + 1} / ${AegisRoom.starMax} ${pipImg(pipKind(st0 + 1))} · ⚔ ${fmt(wgCP(AegisRoom.lookStats(id, st0 + 1)))}</p></div>`, buttons: [['Confirm', 'gold', '']], win: true });
 }
 function agWear(id) { if (!AegisRoom.wear(S, id)) return toast('Not activated yet'); save(); showAegisRoom(); toast(AegisRoom.lookName(id) + ' shown'); }
 function agSoul(id) {

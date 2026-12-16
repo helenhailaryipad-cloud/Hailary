@@ -83,7 +83,7 @@ function bossDropRank(roll,table=bossDropTable){let acc=0;for(const [rank,p]of t
 const gearFood=rank=>rank<2||!!gearRanks[rank]?.food,gearOrder=rank=>gearRanks[rank]?.order??rank;
 // Rare guardian drops, each rolled on its own after the three sure pieces. The chances are real and shown in the lobby.
 // Rare extras rolled on their own after the gear. No 2-Star Red from guardians since 2026-12-11 (user: "dungeons need not give red gear, she crafts it").
-const bossRare=[{kind:'item',id:'gembox',chance:.1},{kind:'item',id:'mindChest',chance:.02},{kind:'item',id:'advSigil',chance:.35},{kind:'item',id:'gemR1',chance:.08},{kind:'item',id:'gemS1',chance:.08},{kind:'item',id:'gemW1',chance:.04},{kind:'item',id:'gemG1',chance:.04},{kind:'item',id:'titanKey',chance:.05},{kind:'item',id:'titanSeal',chance:.04},{kind:'item',id:'setStar',chance:.25},{kind:'item',id:'setMoon',chance:.06},{kind:'item',id:'setSun',chance:.02},{kind:'item',id:'enchantScroll',chance:.3},{kind:'item',id:'divineSpark',chance:.03},{kind:'item',id:'rebirthStone',chance:.06},{kind:'item',id:'ascendShard',chance:.45},{kind:'item',id:'setAurora',chance:.35},{kind:'item',id:'evoOre',chance:.5},{kind:'item',id:'badgeOre',chance:.45},{kind:'item',id:'spiritEmber',chance:.4},{kind:'item',id:'petegg',chance:.05},{kind:'item',id:'chest3',chance:.02},{kind:'item',id:'mythPlume',chance:.04},{kind:'item',id:'relicChest',chance:.03},{kind:'item',id:'wsDuskmoth',chance:.012},{kind:'item',id:'wsPolar',chance:.006},{kind:'item',id:'sfKey',chance:.012},{kind:'item',id:'sfTome',chance:.006},{kind:'item',id:'hwVerdant',chance:.012},{kind:'item',id:'sdAmethyst',chance:.004},{kind:'item',id:'paStarglint',chance:.006},{kind:'item',id:'rxLotus',chance:.006},{kind:'item',id:'rxAzure',chance:.006},{kind:'item',id:'paRosebloom',chance:.006},{kind:'item',id:'sdDawn',chance:.004},{kind:'item',id:'hwLily',chance:.006},{kind:'item',id:'hwTide',chance:.006},{kind:'item',id:'hwSunpetal',chance:.006},{kind:'item',id:'agGlacier',chance:.012},{kind:'item',id:'agRose',chance:.006}];
+const bossRare=[{kind:'item',id:'gembox',chance:.1},{kind:'item',id:'dreamStone',chance:.003},{kind:'item',id:'mindChest',chance:.02},{kind:'item',id:'advSigil',chance:.35},{kind:'item',id:'gemR1',chance:.08},{kind:'item',id:'gemS1',chance:.08},{kind:'item',id:'gemW1',chance:.04},{kind:'item',id:'gemG1',chance:.04},{kind:'item',id:'titanKey',chance:.05},{kind:'item',id:'titanSeal',chance:.04},{kind:'item',id:'setStar',chance:.25},{kind:'item',id:'setMoon',chance:.06},{kind:'item',id:'setSun',chance:.02},{kind:'item',id:'enchantScroll',chance:.3},{kind:'item',id:'divineSpark',chance:.03},{kind:'item',id:'rebirthStone',chance:.06},{kind:'item',id:'ascendShard',chance:.45},{kind:'item',id:'setAurora',chance:.35},{kind:'item',id:'evoOre',chance:.5},{kind:'item',id:'badgeOre',chance:.45},{kind:'item',id:'spiritEmber',chance:.4},{kind:'item',id:'petegg',chance:.05},{kind:'item',id:'chest3',chance:.02},{kind:'item',id:'mythPlume',chance:.04},{kind:'item',id:'relicChest',chance:.03},{kind:'item',id:'wsDuskmoth',chance:.012},{kind:'item',id:'wsPolar',chance:.006},{kind:'item',id:'sfKey',chance:.012},{kind:'item',id:'sfTome',chance:.006},{kind:'item',id:'hwVerdant',chance:.012},{kind:'item',id:'sdAmethyst',chance:.004},{kind:'item',id:'paStarglint',chance:.006},{kind:'item',id:'rxLotus',chance:.006},{kind:'item',id:'rxAzure',chance:.006},{kind:'item',id:'paRosebloom',chance:.006},{kind:'item',id:'sdDawn',chance:.004},{kind:'item',id:'hwLily',chance:.006},{kind:'item',id:'hwTide',chance:.006},{kind:'item',id:'hwSunpetal',chance:.006},{kind:'item',id:'agGlacier',chance:.012},{kind:'item',id:'agRose',chance:.006}];
 function gearRank(entry){return Number.isInteger(entry.rank)?entry.rank:legacyRanks[entry.stars]??0}
 function fresh(save){const eq={version:1,nextId:15,items:[],equipped:{},materials:{stone:60,shard:12,gem:4,essence:8,synthesis:0}};for(let i=0;i<slots.length;i++){const slot=slots[i],legacy={bow:'bow',crown:'crown',armor:'armor',boots:'boots',spiritluck:'ring',amulet:'charm'}[slot.id];const entry={uid:i+1,template:slot.id+'-t1',enhance:legacy?(save.upgrades?.[legacy]||0):0,stars:0,gems:0};eq.items.push(entry);eq.equipped[slot.id]=entry.uid}for(const [j,id]of ['bow-t3','boots-t3','spiritguard-t3','spiritluck-t1'].entries())eq.items.push({uid:11+j,template:id,enhance:0,stars:0,gems:0});return eq}
 function valid(eq){if(eq===undefined)return true;return !!eq&&eq.version===1&&Number.isSafeInteger(eq.nextId)&&eq.nextId>0&&eq.nextId<1e9&&Array.isArray(eq.items)&&eq.items.length<=80+slots.length&&new Set(eq.items.map(i=>i?.uid)).size===eq.items.length&&eq.items.every(i=>i&&(i.stored===undefined||typeof i.stored==='boolean')&&Number.isSafeInteger(i.uid)&&i.uid>0&&i.uid<eq.nextId&&typeof i.template==='string'&&Object.hasOwn(catalog,i.template)&&Number.isInteger(i.enhance)&&i.enhance>=0&&i.enhance<=enhanceCap(i)&&Number.isInteger(i.stars)&&i.stars>=0&&i.stars<=5&&Number.isInteger(i.gems)&&i.gems>=0&&i.gems<=3&&(i.sk===undefined||Array.isArray(i.sk)&&i.sk.length===gemRules.sockets&&i.sk.every((c,n)=>c===''||gemFits(c,catalog[i.template].slot,n)))&&(i.rank===undefined||Number.isInteger(i.rank)&&i.rank>=0&&i.rank<gearRanks.length&&gearRanks[i.rank].stars===i.stars))&&!!eq.equipped&&Object.keys(eq.equipped).length===10&&slots.every(slot=>eq.equipped[slot.id]===null||eq.items.some(i=>!i.stored&&i.uid===eq.equipped[slot.id]&&catalog[i.template].slot===slot.id))&&!!eq.materials&&materialDefs.every(m=>(m.id==='synthesis'&&eq.materials.synthesis===undefined)||Number.isSafeInteger(eq.materials[m.id])&&eq.materials[m.id]>=0&&eq.materials[m.id]<=1e9)}
@@ -502,7 +502,7 @@ function stats(save,extra){const b=bonuses(save);
  if((look&1)||save.atelier?.hair)b.health=(b.health||0)+fashionTraits.hair;
  if(look&2)b.defense=(b.defense||0)+fashionTraits.clothing;
  if((look&4)||save.atelier?.weapon)b.attack=(b.attack||0)+fashionTraits.weapon;
- if(/^(?:w[0-3]|fashion-wing-(?:[1-9]|1\d|2\d|3[0-9]|40))$/.test(save.reinaFashion?.wingSkin))b.shieldHealth=(b.shieldHealth||0)+fashionTraits.wings;
+ if(/^(?:w[0-3]|fashion-wing-(?:[1-9]|1\d|2\d|3[0-9]|4[01]))$/.test(save.reinaFashion?.wingSkin))b.shieldHealth=(b.shieldHealth||0)+fashionTraits.wings;
  const bowBonus=['roseguard','starfall','lilyveil','emberleaf'].reduce((total,id)=>{
    const rank=save.fashionBows?.[id];
    return Number.isSafeInteger(rank)&&rank>0 ? total+rank*20 : total;
@@ -536,6 +536,7 @@ function stats(save,extra){const b=bonuses(save);
  if(typeof CompUp!=='undefined')for(const [key,n] of Object.entries(CompUp.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof Titans!=='undefined')for(const [key,n] of Object.entries(Titans.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof Grace!=='undefined')for(const [key,n] of Object.entries(Grace.bonus(save)))b[key]=(b[key]||0)+n;
+ if(typeof cloudLaurelBonus==='function')for(const [key,n] of Object.entries(cloudLaurelBonus(save)))b[key]=(b[key]||0)+n;
  if(typeof Garden!=='undefined'&&Garden.bonus)for(const [key,n] of Object.entries(Garden.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof Vow!=='undefined')for(const [key,n] of Object.entries(Vow.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof Talents!=='undefined')for(const [key,n] of Object.entries(Talents.bonus(save)))b[key]=(b[key]||0)+n;
@@ -581,7 +582,11 @@ function craftRoutesOf(rank,tier){const r=gearRanks[rank];if(!r?.need)return [];
 // 5-Star Pink T11, 5-Star Relic T7, Rainbow T13; Divine Rainbow follows Rainbow until seen.
 const craftTierMin=3,craftTierBy={gold4:6,pink5:11,relic5:7,rainbow:13,god:13};
 const craftTierFrom=rank=>craftTierBy[gearRanks[rank]?.id]||craftTierMin;
-function craftRecipe(rank,tier=craftTierFrom(rank),route=0){const r=gearRanks[rank];if(!r?.need||tier<craftTierFrom(rank))return null;if(route&&!craftRoutesOf(rank,tier).some(x=>x.i===route))return null;const list=craftRoutes[r.id]||[{}],rt=list[route]||list[0],first=route===0||!list[route];const need=rt.need??(r.flex?craftWide(tier):r.need),min=first?(r.min||need):need;return {need,min,flex:first&&!!r.flex&&need>min,places:Math.max(need,r.places||6),mats:rt.mats||r.mats||{},from:rt.from?rankIndex(rt.from):rank-1,up:!!rt.up,route:list[route]?route:0,routes:list.length}}
+// Dreamland Stone (bag item, 2026-12-16, user photos of the reference's Rainbow / God-Rainbow recipes: T13 5, T18 60 stones;
+// God-Rainbow from 5-Star Relic T15 35). Rainbow = round(5 x 1.64^(tier-13)), Divine Rainbow from Relic x2.6, from Rainbow x1.
+const dreamRule={item:'dreamStone',base:5,grow:1.64,from:13,godRelic:2.6};
+function craftItems(id,rt,tier){if(id!=='rainbow'&&id!=='god')return {};const n=dreamRule.base*Math.pow(dreamRule.grow,Math.max(0,tier-dreamRule.from))*(id==='god'&&rt.from!=='rainbow'?dreamRule.godRelic:1);return {[dreamRule.item]:Math.max(1,Math.round(n))}}
+function craftRecipe(rank,tier=craftTierFrom(rank),route=0){const r=gearRanks[rank];if(!r?.need||tier<craftTierFrom(rank))return null;if(route&&!craftRoutesOf(rank,tier).some(x=>x.i===route))return null;const list=craftRoutes[r.id]||[{}],rt=list[route]||list[0],first=route===0||!list[route];const need=rt.need??(r.flex?craftWide(tier):r.need),min=first?(r.min||need):need;return {need,min,flex:first&&!!r.flex&&need>min,places:Math.max(need,r.places||6),mats:rt.mats||r.mats||{},items:craftItems(r.id,rt,tier),from:rt.from?rankIndex(rt.from):rank-1,up:!!rt.up,route:list[route]?route:0,routes:list.length}}
 // Pieces of the same quality and slot from a lower tier that a Tier-up route can lift (worn pieces included).
 function craftCores(save,slotId,tier,rank){const eq=state(save);return eq.items.filter(e=>!e.starter&&!e.stored&&gearRank(e)===rank&&catalog[e.template]?.slot===slotId&&catalog[e.template].tier<tier)}
 // Spare pieces that can go into a craft of quality `rank` at `tier` in the family `group`: any slot of that family.
@@ -599,8 +604,9 @@ function craftGear(save,slotId,tier,rank,uids,rng=Math.random,opt={}){
  if(!ids.length||ids.length!==uids.length||ids.length>recipe.need||ids.some(id=>!pool.has(id)))return {ok:false,error:'Put in spare '+gearRanks[recipe.from].name+' pieces of this tier and kind.'};
  if(ids.length<recipe.min)return {ok:false,error:'At least '+recipe.min+' pieces.'};
  if(materialDefs.some(m=>(recipe.mats[m.id]||0)>eq.materials[m.id]))return {ok:false,error:'Not enough materials.'};
+ if(Object.entries(recipe.items||{}).some(([id,n])=>bagCount(save,id)<n))return {ok:false,error:'Not enough Dreamland Stones.'};
  const used=eq.items.filter(e=>ids.includes(e.uid)),chance=craftChance(rank,ids.length,tier,route),success=chance>=1||rng()<chance;
- eq.items=eq.items.filter(e=>!ids.includes(e.uid));for(const m of materialDefs)eq.materials[m.id]-=recipe.mats[m.id]||0;save.equipment=eq;
+ eq.items=eq.items.filter(e=>!ids.includes(e.uid));for(const m of materialDefs)eq.materials[m.id]-=recipe.mats[m.id]||0;save.equipment=eq;for(const [id,n] of Object.entries(recipe.items||{}))bagTake(save,id,n);
  if(!success)return {ok:true,success:false,chance};
  if(core){core.template=template;core.enhance=Math.max(core.enhance,...used.map(e=>e.enhance));core.gems=Math.max(core.gems,...used.map(e=>e.gems));return {ok:true,success:true,chance,entry:core,up:true}}
  const entry={uid:eq.nextId++,template,enhance:Math.max(...used.map(e=>e.enhance)),stars:gearRanks[rank].stars,gems:Math.max(...used.map(e=>e.gems)),rank};
@@ -768,6 +774,7 @@ const bagItems=[
  {id:'ascendShard',name:'Ascension Shard',kind:'Tier-up Material',rarity:'o',mat:true,art:true,text:'Raises an Orange (2★) or finer piece one tier in Gear Crafting (Tier-up): it keeps its enhancement, gems and quality. A T5 piece takes 5 shards, a T6 piece 6. Dungeon guardians, the Contest Shop and the Honor Shop have them.'},
  {id:'spiritEmber',name:'Spirit Ember',kind:'Pet Material',rarity:'o',mat:true,art:true,pet:true,text:'Evolves a pet in the Pets room (Gallery, Evolve): every stage takes embers. Every dungeon guardian brings one; the Talent Shop sells a few a week.'},
  {id:'mythPlume',name:'Mythic Plume',kind:'Pet Material',rarity:'r',mat:true,art:true,pet:true,text:'A rare plume for the higher evolution stages of a pet (Starlit and Mythic). Dungeon guardians drop it now and then.'},
+ {id:'dreamStone',name:'Dreamland Stone',kind:'Tier-up Material',rarity:'r',mat:true,art:true,text:'A crystal dreamt up by the night sky. Gear Crafting needs it to make Rainbow gear from 5-Star Relic gear and Divine Rainbow gear; higher tiers take more. One comes with every Daily Top-up reward from EUR 54.99 (Top-up Fest); dungeon guardians drop one very rarely.'},
  {id:'divineSpark',name:'Divine Spark',kind:'Deify Material',rarity:'r',mat:true,art:true,text:'Deifies an evolved and awakened equipment slot one stage in the Forge (Deify): a lasting ATK or HP bonus.'},
  {id:'matMount',name:'Steed Charm',kind:'Companion Material',rarity:'p',mat:true,art:true,comp:'mount',text:'Levels up your Mount in the Companion room (Upgrade): each one adds 10 Blessing Points. Material Dungeons (Gameplay) give it.'},
  {id:'matElf',name:'Fairy Dew',kind:'Companion Material',rarity:'p',mat:true,art:true,comp:'elf',text:'Levels up your Elf in the Companion room (Upgrade): each one adds 10 Blessing Points. Material Dungeons (Gameplay) give it.'},
@@ -1241,7 +1248,7 @@ function validContest(v){const int=n=>Number.isSafeInteger(n)&&n>=0&&n<=1e9;retu
 // A round lasts one UTC hour; when it ends the defenders of every territory return, and each territory keeps the
 // faction that took it (`held`). Defeating a defender earns Carnage Points (up to `carnageCap` a UTC day) and as many
 // Cloud Tokens. Optional save field `cloud {round, held, day, carnage, claimed, tokens, mp}` (mp = week x 10 + factions of the war the holdings belong to); numbers are placeholders.
-const cloudRules={roundMs:36e5,carnageCap:1200,territories:24,factions:4,
+const cloudRules={roundMs:36e5,carnageCap:1200,territories:28,factions:4,
  // Carnage Flask (user): 10 prisms for +50 Carnage Points, 80 a week (Monday 00:00 UTC). Bought points wait in a
  // pool (`extra`) and are spent after the free daily 1200.
  flaskPrice:10,flaskPoints:50,flaskWeek:80};
@@ -1250,14 +1257,14 @@ const cloudPointRewards=[{at:150,items:{chest1:1}},{at:300,items:{wish:1}},{at:6
 const cloudShop=[{id:'chest2',price:200,limit:7,sig:true},{id:'chest3',price:700,limit:2,sig:true},{id:'petegg',price:400,limit:2},{id:'stonebag',price:60,limit:5},{id:'shardbag',price:150,limit:5},{id:'wish',price:80,limit:5},{id:'exp2',price:120,limit:3},{id:'gearbox',price:260,limit:2},
  {id:'ascendShard',price:300,limit:5},{id:'awakenCore',price:250,limit:5},{id:'evoOre',price:150,limit:10},{id:'enchantScroll',price:120,limit:10},{id:'relicDust',price:60,limit:20},{id:'titanKey',price:400,limit:3}];// economy pass 2026-12-15: tokens piled (100k unspent after 180 days), six more wares
 // Ownership reward: once a round for every city her faction holds, by the city's rank; shown as a chest on the map.
-const cloudOwnReward={Capital:{chest3:1,chest2:2,wish:2,gembox:1,gold2:2,stonebag:2},Fortress:{chest2:1,chest1:2,shardbag:2,stonebag:1,gold1:2},Island:{chest1:2,gold1:1,exp1:2,shardbag:1}};// placeholders; more tiles like the reference's ownership chest
+const cloudOwnReward={Sanctum:{chest3:2,chest2:2,gembox:2,awakenCore:2,gold2:3,stonebag:3},Capital:{chest3:1,chest2:2,wish:2,gembox:1,gold2:2,stonebag:2},Fortress:{chest2:1,chest1:2,shardbag:2,stonebag:1,gold1:2},Island:{chest1:2,gold1:1,exp1:2,shardbag:1}};// placeholders; more tiles like the reference's ownership chest
 const cloudRound=now=>new Date(now).toISOString().slice(0,13);
 const cloudRoundEnds=now=>(Math.floor(now/cloudRules.roundMs)+1)*cloudRules.roundMs;
 function cloudState(s,now=Date.now()){
  const v=s.cloud||{},day=utcDay(now),today=v.day===day;
  const round=v.round||cloudRound(now);
  const wk=cloudWeek(now);
- return {...(v.mp!==undefined?{mp:v.mp}:{}),round,held:{...v.held},day,carnage:today?v.carnage:0,claimed:today?[...v.claimed]:[],tokens:v.tokens||0,got:v.round===cloudRound(now)?[...(v.got||[])]:[],extra:v.extra||0,fw:v.fw&&v.fw.week===wk?{...v.fw}:{week:wk,n:0}};
+ return {...(v.mp!==undefined?{mp:v.mp}:{}),...(v.mk?{mk:{...v.mk}}:{}),...(v.mc?{mc:[...v.mc]}:{}),round,held:{...v.held},day,carnage:today?v.carnage:0,claimed:today?[...v.claimed]:[],tokens:v.tokens||0,got:v.round===cloudRound(now)?[...(v.got||[])]:[],extra:v.extra||0,fw:v.fw&&v.fw.week===wk?{...v.fw}:{week:wk,n:0}};
 }
 // True when a new round began since the save was last touched; `owners` are the territories taken in the old round.
 function cloudNewRound(s,owners={},now=Date.now()){
@@ -1267,7 +1274,7 @@ function cloudNewRound(s,owners={},now=Date.now()){
 }
 function cloudGain(s,points,now=Date.now()){
  const v=cloudState(s,now),want=Math.max(0,Math.round(points)),free=Math.min(want,cloudRules.carnageCap-v.carnage),bought=Math.min(want-free,v.extra),gain=free+bought;
- v.carnage+=free;v.extra-=bought;v.tokens+=Math.round(gain*(typeof MustDo!=='undefined'?MustDo.timedMul('tokens',now):1));s.cloud=v;if(gain)if(typeof trailTick==='function')trailTick('carnage',gain);return gain;
+ v.carnage+=free;v.extra-=bought;v.tokens+=Math.round(gain*(typeof MustDo!=='undefined'?MustDo.timedMul('tokens',now):1)*(typeof cloudSanctMul==='function'?cloudSanctMul():1));s.cloud=v;if(gain)if(typeof trailTick==='function')trailTick('carnage',gain);return gain;
 }
 function cloudFlask(s,count=1,now=Date.now()){
  const v=cloudState(s,now),r=cloudRules,n=Math.min(count,r.flaskWeek-v.fw.n);
@@ -1292,7 +1299,7 @@ function validCloud(v){
  return !!v&&typeof v==='object'&&!Array.isArray(v)&&typeof v.round==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}$/.test(v.round)&&typeof v.day==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v.day)
   &&int(v.carnage)&&v.carnage<=cloudRules.carnageCap&&int(v.tokens)&&Array.isArray(v.claimed)&&new Set(v.claimed).size===v.claimed.length&&v.claimed.every(n=>Number.isInteger(n)&&n>=0&&n<cloudPointRewards.length)
   &&(v.got===undefined||Array.isArray(v.got)&&new Set(v.got).size===v.got.length&&v.got.every(n=>Number.isInteger(n)&&n>=0&&n<cloudRules.territories))&&!!v.held&&typeof v.held==='object'&&!Array.isArray(v.held)&&Object.entries(v.held).every(([i,f])=>/^\d+$/.test(i)&&Number(i)<cloudRules.territories&&Number.isInteger(f)&&f>=0&&f<cloudRules.factions)
-  &&(v.extra===undefined||int(v.extra))&&(v.mp===undefined||int(v.mp))&&(v.fw===undefined||!!v.fw&&Number.isSafeInteger(v.fw.week)&&int(v.fw.n)&&v.fw.n<=cloudRules.flaskWeek);
+  &&(v.extra===undefined||int(v.extra))&&(v.mp===undefined||int(v.mp))&&(v.mk===undefined||!!v.mk&&typeof v.mk==='object'&&!Array.isArray(v.mk)&&Object.entries(v.mk).every(([c,n])=>/^[2-6]$/.test(c)&&int(n)))&&(v.mc===undefined||Array.isArray(v.mc)&&new Set(v.mc).size===v.mc.length&&v.mc.every(c=>Number.isInteger(c)&&c>=2&&c<=6))&&(v.fw===undefined||!!v.fw&&Number.isSafeInteger(v.fw.week)&&int(v.fw.n)&&v.fw.n<=cloudRules.flaskWeek);
 }
 // ---- Social: chat, friends, flowers, mail and thank-you notes ------------------------------------------------------
 // There are no other players: everyone here is an AI adventurer and is labelled so. Optional save field `social`
