@@ -29,7 +29,7 @@ vm.runInContext(fs.readFileSync('src/titles.js','utf8'),context);vm.runInContext
 vm.runInContext(fs.readFileSync('src/challenge.js','utf8'),context);
 
 vm.runInContext(fs.readFileSync('src/trail.js','utf8'),context);
-vm.runInContext(fs.readFileSync('src/heroes.js','utf8'),context);vm.runInContext(fs.readFileSync('src/tutorial.js','utf8'),context);vm.runInContext(fs.readFileSync('src/guide.js','utf8'),context);vm.runInContext(fs.readFileSync('src/settings.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/heroes.js','utf8'),context);vm.runInContext(fs.readFileSync('src/tutorial.js','utf8'),context);vm.runInContext(fs.readFileSync('src/guide.js','utf8'),context);vm.runInContext(fs.readFileSync('src/settings.js','utf8'),context);vm.runInContext(fs.readFileSync('src/audio.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/app.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/garden.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/realms.js','utf8'),context);

@@ -4704,4 +4704,10 @@ opens `settingsOpen(tab)` (`src/settings.js`, rules `WowSettings`, light pop-up 
 - Visual quality: presets Power Saving / Smooth / High (Custom shows when changed by hand), fight frame rate 30 / 60 (`window.WOW_FPS`, `gameLoop`),
   Glow and sparkles (`html.fx-noglow`), Living animations (`html.fx-still`, also pauses SVG SMIL), Battle effects (`wowFx()` in `motionAllowed()`).
 - Autoplay: auto battle in dungeons (localStorage `wow-auto-fight`), auto devour (`S.autoDevour`).
-- Stored per device in localStorage `wow-settings` (not in the save). Not built: sound / music (the game has none) and language switching.
+- Stored per device in localStorage `wow-settings` (not in the save). Not built: language switching.
+- Sound (same day, "дальше по порядку"): `src/audio.js` (`WowAudio`), all synthesized with Web Audio, no files. Effects tap / open / hit /
+  crit / zap (pets, elf) / hurt / coin / reward / pull / levelup / win / lose (`WowAudio.kit`, per-sound gaps `gap`), hooked by WRAPPING
+  existing globals once all scripts loaded (`wowAudioHook`: resultShow, battleDamage, enemyStrike, bagGain, summonShow, ritePull, popup,
+  gain = coin / level up; a capture click on any button = tap). Music: calm loop Am - F - C - G (pad + plucked pentatonic notes through an
+  echo, `musicTick` schedules ahead). Starts on the first touch (iPad rule); suspended while the page is hidden or power saving is on.
+  Basic tab "Sound": Music 40 / Sound effects 70 by default (sliders, `setVol`). Placeholders.
