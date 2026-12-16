@@ -1360,7 +1360,7 @@ const cityGroups=[
 // ['upgrade','Advance'],['isle','Otherworld'],['challenge','Fane'],['gems','Element'],['gacha','BonusCard']
 const cityDrawerItems=[
  ['fashion','Fashion','fashion'],['clan','Guild','cityGuild'],['summon','Synthesize','citySynth'],['rank','Rankings','rankings'],
- ['pass','Gallery','petGallery'],['treasure','Titles','titles'],['reinforce','Assist','petAssist'],['heroes','Heroes','heroes'],['pact','Friendship','pact'],['guide','Guide','guide'],['tips','Tips','tips']
+ ['pass','Gallery','petGallery'],['treasure','Titles','titles'],['reinforce','Assist','petAssist'],['pact','Friendship','pact'],['guide','Guide','guide'],['tips','Tips','tips']
 ];
 function toggleCityDrawer(){
  returnToDrawer=false;
