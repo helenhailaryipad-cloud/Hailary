@@ -4830,3 +4830,5 @@ from EUR 50"): bag item `dreamStone` (icon `forge-dreamStone`, image model, `art
 Rainbow recipes take it from the bag (`craftItems`, `dreamRule`: Rainbow round(5 x 1.64^(tier-13)) = T13 5, T18 59; Divine Rainbow from 5-Star Relic
 x2.6 = T15 35, from Rainbow x1); shown as a tile beside the materials. Sources: one with every Top-up Fest Daily Top-up row from EUR 54.99
 (`festDaily` i > 5), guardians .3% (`bossRare`). The reference's second material (pink gem 60/145) is our existing materials. Placeholders.
+Summer Holiday Shop ideas (user 2026-12-16, for June-August): mermaid, sea star, a fish, a beach holidaymaker with a swim ring and a swim cap.
+Stars 11-20 on looks are drawn as moons (reference); user wants our own themed symbol instead (options offered: little wings, feathers, blossoms, prisms).
