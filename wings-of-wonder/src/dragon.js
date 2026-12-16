@@ -4,7 +4,7 @@
 // Ocean DEF, Lotus ARP + DEF + Dragon Stats 2%), five skills (the first a passive damage reduction opening at a tier / star), Hide,
 // Transform; Morphing UR Purple Flame (ATK / HP / ARP / DEF + Dragon Bonus 10% a star), UR Radiant (ATK / HP / ELEM. ATK / ELEM. DEF
 // + Dragon Bonus 10%), SP Emerald (huge flat stats + ATK% 7.5 + HP Bonus 7.5, Dragon Scale Exchange 30,000 scales, limit 1) and a
-// second SP: "the last dragon can be obtained in the gacha"). Built like the Hallowed Bow / Aegis rooms; own names, art, numbers.
+// second SP: "the last dragon can be obtained in the gacha"). Built like the Hallowed Weapon / Aegis rooms; own names, art, numbers.
 // - Upgrade: steps 0-1000, ten steps = a tier, a step lights a star ("T3 4-star"); Dragon Ascension Stone +300 points, `need(lv)`.
 //   Crystals Virid (ARP), Tidal (DEF), Lotus (ARP + DEF + Dragon Stats +2%), limits by tier. Dragon Bonus % = every tier + Lotus +
 //   UR stars + Companion Privilege: multiplies the room's growth (level + crystals).
@@ -137,7 +137,7 @@ const DragonRoom = {
 if (typeof module !== 'undefined') module.exports = DragonRoom;
 
 // ---------------------------------------------------------------------------------------------------- DRAGON_UI
-// Screen `dragonRoom`: the Hallowed Bow room's look (wg-* / sf-*), title "T3 4-star <dragon>" / "N-star <dragon>", the dragon big,
+// Screen `dragonRoom`: the Hallowed Weapon room's look (wg-* / sf-*), title "T3 4-star <dragon>" / "N-star <dragon>", the dragon big,
 // Transform, Dragon Bonus / Privilege; Upgrade (skills, crystals, stats ▲, Blessing bar, stone); Morphing (UR / SP).
 let sdTab = 'up', sdRar = 'UR', sdSel = '', sdFrom = 'home';
 const SD_STAT = { elementalAttack: 'ELEM. ATK', elementalDefense: 'ELEM. DEF', dragonPct: 'Dragon Bonus' };

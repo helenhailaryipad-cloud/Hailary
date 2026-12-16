@@ -1457,7 +1457,7 @@ function homePowers(){
   ['Pet Feeding',"go('cityPet')",()=>false],
   ['Wings',"wingRoomOpen('up','home')",()=>typeof WingRoom!=='undefined'&&WingRoom.due(S)],
   ['Soulforge',"soulRoomOpen('up','home')",()=>typeof SoulRoom!=='undefined'&&SoulRoom.due(S)],
-  ['Hallowed Bow',"holyRoomOpen('up','home')",()=>typeof HolyRoom!=='undefined'&&HolyRoom.due(S)],
+  ['Hallowed Weapon',"holyRoomOpen('up','home')",()=>typeof HolyRoom!=='undefined'&&HolyRoom.due(S)],
   ['Pet Aura',"auraRoomOpen('up','home')",()=>typeof AuraRoom!=='undefined'&&AuraRoom.due(S)],
   ['Starform',"starRoomOpen('home')",()=>typeof StarForm!=='undefined'&&StarForm.due(S)],
   ['Wonder Bloom',"vineRoomOpen('home')",()=>typeof Lumenvine!=='undefined'&&Lumenvine.due(S)],

@@ -36,7 +36,7 @@ function hallEntries() {
     ['looks', 'Chat Bubble', "fashionOpen('Bubble')", 'hud-wing-chat', () => false, () => ''],
     ['spirit', 'Soulforge', "soulRoomOpen('up','home')", 'soulforge-dawn', d('SoulRoom', () => SoulRoom.due(S)), () => hallLv(S.sforge?.lv)],
     ['spirit', 'Radiance', "radRoomOpen('up','home')", 'radiance-dawn', d('RadRoom', () => RadRoom.due(S)), () => hallLv(S.radiance?.lv)],
-    ['spirit', 'Hallowed Bow', "holyRoomOpen('up','home')", 'holyweapon-grove', d('HolyRoom', () => HolyRoom.due(S)), () => hallLv(S.holyw?.lv)],
+    ['spirit', 'Hallowed Weapon', "holyRoomOpen('up','home')", 'holyweapon-grove', d('HolyRoom', () => HolyRoom.due(S)), () => hallLv(S.holyw?.lv)],
     ['spirit', 'Aegis', "aegisRoomOpen('up','home')", 'aegis-oak', d('AegisRoom', () => AegisRoom.due(S)), () => hallLv(S.aegis?.lv)],
     ['spirit', 'Starform', "starRoomOpen('home')", 'forge-frmStar', d('StarForm', () => StarForm.due(S)), () => hallLv(S.starform?.lv)],
     ['spirit', 'Wonder Bloom', "vineRoomOpen('home')", 'forge-vnLight', d('Lumenvine', () => Lumenvine.due(S)), () => hallLv(S.lvine?.lv)],

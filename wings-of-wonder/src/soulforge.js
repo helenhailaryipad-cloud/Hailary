@@ -151,10 +151,10 @@ function soulRoomOpen(tab, from) { if (tab) sfTab = tab; const here = typeof scr
 function soulBack() { go(['fashion', 'citySkin', 'cityBag', 'cityGameplay'].includes(sfFrom) ? sfFrom : 'home'); }
 function sfArt(id) { return artPath('soulforge-' + id); }
 function sfSkillIcon(i) { return `<i class="wg-sk" style="background-image:url('${artPath('soulforge-skills')}');background-position:${i / 4 * 100}% 0"></i>`; }
-function sfSwitch(here) {   // Wings | Soulforge | Hallowed Bow
+function sfSwitch(here) {   // Wings | Soulforge | Hallowed Weapon
   if (typeof skinTabs === 'function') return skinTabs(here);
   const tag = { wings: 'wings', soul: 'soul', holy: 'bow', aegis: 'shield', dragon: 'dragon', aura: 'aura', radiance: 'radiance' }, b = (k, label, open, due) => `<button class="${here === k ? 'on' : ''}" onclick="${here === k ? '' : open}">${denPlain}${label}${due ? '<i class="wg-dot"></i>' : ''}${typeof rrTabTag === 'function' ? rrTabTag(tag[k]) : ''}</button>`;
-  return `<div class="wg-rooms">${b('wings', 'Wings', "wingRoomOpen('up')", typeof WingRoom !== 'undefined' && WingRoom.due(S))}${b('soul', 'Soulforge', "soulRoomOpen('up')", SoulRoom.due(S))}${typeof HolyRoom !== 'undefined' ? b('holy', 'Hallowed Bow', "holyRoomOpen('up')", HolyRoom.due(S)) : ''}${typeof AegisRoom !== 'undefined' ? b('aegis', 'Aegis', "aegisRoomOpen('up')", AegisRoom.due(S)) : ''}${typeof AuraRoom !== 'undefined' ? b('aura', 'Pet Aura', "auraRoomOpen('up')", AuraRoom.due(S)) : ''}${typeof RadRoom !== 'undefined' ? b('radiance', 'Radiance', "radRoomOpen('up')", RadRoom.due(S)) : ''}${typeof DragonRoom !== 'undefined' ? b('dragon', 'Dragon', "dragonRoomOpen('up')", DragonRoom.due(S)) : ''}</div>`;
+  return `<div class="wg-rooms">${b('wings', 'Wings', "wingRoomOpen('up')", typeof WingRoom !== 'undefined' && WingRoom.due(S))}${b('soul', 'Soulforge', "soulRoomOpen('up')", SoulRoom.due(S))}${typeof HolyRoom !== 'undefined' ? b('holy', 'Hallowed Weapon', "holyRoomOpen('up')", HolyRoom.due(S)) : ''}${typeof AegisRoom !== 'undefined' ? b('aegis', 'Aegis', "aegisRoomOpen('up')", AegisRoom.due(S)) : ''}${typeof AuraRoom !== 'undefined' ? b('aura', 'Pet Aura', "auraRoomOpen('up')", AuraRoom.due(S)) : ''}${typeof RadRoom !== 'undefined' ? b('radiance', 'Radiance', "radRoomOpen('up')", RadRoom.due(S)) : ''}${typeof DragonRoom !== 'undefined' ? b('dragon', 'Dragon', "dragonRoomOpen('up')", DragonRoom.due(S)) : ''}</div>`;
 }
 function showSoulRoom() {
   const lv = SoulRoom.level(S), v = SoulRoom.data(S), all = wgCP(SoulRoom.bonus(S));

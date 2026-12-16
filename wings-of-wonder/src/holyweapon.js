@@ -1,5 +1,5 @@
 'use strict';
-// Hallowed Bow room (2026-12-06, user photos of the reference's Holy Weapon page, no text: Lv.197 bow with ATK / ARP / Accuracy /
+// Hallowed Weapon room (2026-12-06, user photos of the reference's Holy Weapon page, no text: Lv.197 bow with ATK / ARP / Accuracy /
 // Crit / RSL / Crit Rate, Holy Weapon Essence +10 Blessing Points, Mithril / Holy Spirit / Phantom Crystal Emblems with usage
 // limits 2 x level and level, five skills (the fourth "Reach Lv.291"), Morphing SSR Exorcism / Miracle and UR Lava Crystal:
 // ATK / ARP / Crit / DMG Bonus, every star the flat stats again and +20% (UR +15%) of the DMG Bonus). Built like the Soulforge
@@ -26,22 +26,28 @@ const HolyRoom = {
     { id: 'rain', name: 'Seraph\'s Rain', at: 290, fx: { damageBonus: .5 }, text: 'Wings of light rain radiant arrows on the field.' },
     { id: 'star', name: 'Judgement Star', at: 500, fx: { critDamage: 3 }, text: 'A blazing star bursts where the arrow strikes.' }],
   skillStep: 50, skillMax: 10, privPct: 7,
-  basic: { id: 'grove', name: 'Grovewarden Bow' },
+  basic: { id: 'grove', name: 'Grovewarden Bow', base: 'Grovewarden' },
+  // The weapon takes the hero's class form (2026-12-16): `base` + the class's word; art holyweapon-<look>[-<class art>].
+  kinds: { archer: 'Bow', saber: 'Greatsword', caster: 'Staff', assassin: 'Daggers', paladin: 'Warhammer', summoner: 'Grimoire' },
+  kindOf(s) { return this.kinds[s?.hero?.cls] || 'Bow'; },
   looks: [
     // reference SSR Exorcism ATK / ARP 800, Crit 2,400, DMG 3.38%; Miracle 600 / 600 / 1,800 / 2.63%; UR Lava Crystal 800 / 800 / 800 / 2%
     { id: 'verdant', name: 'Verdant Absolution', item: 'hwVerdant', rar: 'SSR', stats: { attack: 20, penetration: 20, crit: .6, damageBonus: 1.13 } },
     { id: 'lily', name: 'Frostlily Grace', item: 'hwLily', rar: 'SSR', stats: { attack: 15, penetration: 15, crit: .45, damageBonus: .88 } },
     // UR in the reference's lines (Lava Crystal 800 / 800 / 800 / DMG 2%; Eternal 1,000 / 1,000 / 3,000 / ATK% 10; Destruction
     // 400 / 400 / 1,200 / ATK% 4): flat / 40, Crit rating 2,400 = .6%, percent / 3
-    { id: 'magma', name: 'Magmaspire Bow', item: 'hwMagma', rar: 'UR', stats: { attack: 20, penetration: 20, crit: .2, damageBonus: .67 } },
-    { id: 'void', name: 'Voidchain Bow', item: 'hwVoid', rar: 'UR', stats: { attack: 25, penetration: 25, crit: .75, attackPercent: 3.33 } },
-    { id: 'cinder', name: 'Cinderbark Bow', item: 'hwCinder', rar: 'UR', stats: { attack: 10, penetration: 10, crit: .3, attackPercent: 1.33 } }],
+    { id: 'magma', name: 'Magmaspire Bow', base: 'Magmaspire', item: 'hwMagma', rar: 'UR', stats: { attack: 20, penetration: 20, crit: .2, damageBonus: .67 } },
+    { id: 'void', name: 'Voidchain Bow', base: 'Voidchain', item: 'hwVoid', rar: 'UR', stats: { attack: 25, penetration: 25, crit: .75, attackPercent: 3.33 } },
+    { id: 'cinder', name: 'Cinderbark Bow', base: 'Cinderbark', item: 'hwCinder', rar: 'UR', stats: { attack: 10, penetration: 10, crit: .3, attackPercent: 1.33 } },
+    // 2026-12-16 (weapons in the gacha): Celestial Bloom's own UR and the MR Aurelian Dawn (any rite, rarer; a big jump: All Stats Bonus)
+    { id: 'bloom', name: 'Petalstorm Bow', base: 'Petalstorm', item: 'hwBloom', rar: 'UR', stats: { attack: 22, penetration: 22, crit: .5, damageBonus: 1 } },
+    { id: 'dawn', name: 'Aurelian Dawn Bow', base: 'Aurelian Dawn', item: 'hwDawn', rar: 'MR', stats: { attack: 40, penetration: 40, crit: 1, attackPercent: 4, finalPercent: 3 } }],
   starMax: 10, starStep: 1,
   // every star the flat stats once more; percent lines +20% (SSR) / +15% (UR) of the first star, like the reference
-  stepBy: { SSR: { damageBonus: .2, attackPercent: .2 }, UR: { damageBonus: .15, attackPercent: .15 } },
+  stepBy: { SSR: { damageBonus: .2, attackPercent: .2 }, UR: { damageBonus: .15, attackPercent: .15 }, MR: { attackPercent: .133, finalPercent: .2 } },
   step(id, k) { return this.stepBy[this.getLook(id).rar]?.[k] ?? this.starStep; },
-  ascNeed: { SSR: [1, 1, 2, 2, 3, 4, 6, 8, 10, 10], UR: [1, 2, 2, 2, 3, 3, 4, 4, 5, 5] },
-  from: { SSR: 'dungeon guardians and Hallowed Grove (Gameplay, Material)', UR: 'Star Rites (Moonwell, Starfall Vault, Dragon Hoard)' },
+  ascNeed: { SSR: [1, 1, 2, 2, 3, 4, 6, 8, 10, 10], UR: [1, 2, 2, 2, 3, 3, 4, 4, 5, 5], MR: [1, 1, 1, 2, 2, 2, 3, 3, 4, 4] },
+  from: { SSR: 'dungeon guardians and Hallowed Grove (Gameplay, Material)', UR: 'Star Rites (each rite its own weapon)', MR: 'Star Rites (any rite, rare)' },
   // Hallowed Grove pays per run and difficulty 0-3 (`dungeonPay`)
   hall: { hwSilver: [2, 3, 4, 6], hwMoon: [2, 3, 4, 6], hwVerdant: [[.06, .09, .13, .18]], hwLily: [[.03, .05, .08, .12]] },
   have(s, id) { return globalThis.WonderGear?.bagCount ? globalThis.WonderGear.bagCount(s, id) : (s.bag?.[id] || 0); },
@@ -52,7 +58,7 @@ const HolyRoom = {
   used(s, id) { return this.data(s).f?.[id] || 0; },
   stars(s, id) { return this.data(s).ms?.[id] || 0; },
   look(s) { const l = this.data(s).look; return l && this.stars(s, l) ? l : this.basic.id; },
-  lookName(id) { return id === this.basic.id ? this.basic.name : (this.getLook(id) || {}).name || this.basic.name; },
+  lookName(id, s = typeof S !== 'undefined' ? S : null) { const m = id === this.basic.id ? this.basic : this.getLook(id) || this.basic; return m.base ? m.base + ' ' + this.kindOf(s) : m.name; },
   skillLv(lv, k) { return lv < k.at ? 0 : Math.min(this.skillMax, 1 + Math.floor((lv - k.at) / this.skillStep)); },
   soul(id) { return this.souls.find(f => f.id === id); },
   getLook(id) { return this.looks.find(m => m.id === id || m.item === id); },
@@ -87,13 +93,13 @@ const HolyRoom = {
     return spent;
   },
   soulLeft(s, id) { const f = this.soul(id); return f ? Math.max(0, f.cap(this.level(s)) - this.used(s, id)) : 0; },
-  soulWhy(s, id) { const f = this.soul(id); if (!f) return 'Unknown emblem.'; if (this.have(s, id) < 1) return 'No ' + f.name + ' in the bag.'; if (this.soulLeft(s, id) < 1) return 'Limit reached: raise the Hallowed Bow level for more.'; return ''; },
+  soulWhy(s, id) { const f = this.soul(id); if (!f) return 'Unknown emblem.'; if (this.have(s, id) < 1) return 'No ' + f.name + ' in the bag.'; if (this.soulLeft(s, id) < 1) return 'Limit reached: raise the Hallowed Weapon level for more.'; return ''; },
   useSoul(s, id, n = 1) {
     if (this.soulWhy(s, id)) return 0;
     const k = Math.min(n, this.have(s, id), this.soulLeft(s, id)); if (k < 1) return 0;
     this.take(s, id, k); const v = this.state(s); v.f[id] = (v.f[id] || 0) + k; return k;
   },
-  ascWhy(s, id) { const m = this.getLook(id); if (!m) return 'Unknown bow.'; const st = this.stars(s, m.id); if (st >= this.starMax) return 'All stars lit.'; const n = this.need2(m.id, st); if (this.have(s, m.item) < n) return 'Need ' + n + (n > 1 ? ' copies' : ' copy') + ': ' + this.from[m.rar] + '.'; return ''; },
+  ascWhy(s, id) { const m = this.getLook(id); if (!m) return 'Unknown weapon.'; const st = this.stars(s, m.id); if (st >= this.starMax) return 'All stars lit.'; const n = this.need2(m.id, st); if (this.have(s, m.item) < n) return 'Need ' + n + (n > 1 ? ' copies' : ' copy') + ': ' + this.from[m.rar] + '.'; return ''; },
   ascend(s, id) {
     if (this.ascWhy(s, id)) return false;
     const m = this.getLook(id), st = this.stars(s, m.id), v = this.state(s);
@@ -131,19 +137,20 @@ if (typeof module !== 'undefined') module.exports = HolyRoom;
 
 // ---------------------------------------------------------------------------------------------------- HOLYWEAPON_UI
 // Screen `holyRoom`: the Soulforge room's look (wg-* / sf-*), title "Lv.N <bow>" / "N-star <bow>", the bow big, Transform, Privilege
-// Bonus; Upgrade (skills, emblems, stats ▲, Blessing bar, essence); Morphing (SSR / UR). The Wings | Soulforge | Hallowed Bow switch
+// Bonus; Upgrade (skills, emblems, stats ▲, Blessing bar, essence); Morphing (SSR / UR). The Wings | Soulforge | Hallowed Weapon switch
 // (`sfSwitch`) joins the three rooms; `roomFromOf` keeps where the first one was opened from.
 let hwTab = 'up', hwRar = 'SSR', hwSel = '', hwFrom = 'home';
 function holyRoomOpen(tab, from) { if (tab) hwTab = tab; const here = typeof screen !== 'undefined' ? screen : ''; if (here !== 'holyRoom') hwFrom = roomFromOf(here) || from || here || 'home'; go('holyRoom'); }
-function holyBack() { go(['fashion', 'citySkin', 'cityBag', 'cityGameplay'].includes(hwFrom) ? hwFrom : 'home'); }
-function hwArt(id) { return artPath('holyweapon-' + id); }
+function holyBack() { go(['fashion', 'citySkin', 'cityBag', 'cityGameplay', 'rites'].includes(hwFrom) ? hwFrom : 'home'); }
+function hwArt(id) { const p = typeof heroPainted === 'function' && heroPainted(); return artPath('holyweapon-' + id + (p ? '-' + p.art : '')); }
+function hwKind() { return HolyRoom.kindOf(S); }
 function hwSkillIcon(i) { return `<i class="wg-sk" style="background-image:url('${artPath('holyweapon-skills')}');background-position:${i / 4 * 100}% 0"></i>`; }
 function showHolyRoom() {
   const lv = HolyRoom.level(S), v = HolyRoom.data(S), all = wgCP(HolyRoom.bonus(S));
   if (hwTab === 'morph' && !HolyRoom.looks.some(m => m.id === hwSel && m.rar === hwRar)) { const l = HolyRoom.looks.filter(m => m.rar === hwRar); hwSel = (l.find(m => HolyRoom.stars(S, m.id)) || l[0]).id; }
-  const top = `<div class="wg-top"><button class="wg-back" data-back onclick="holyBack()" aria-label="Back">‹</button><b class="wg-ribbon">Hallowed Bow</b><span class="wg-wal">${uiIcon('gold')}${fmt(S.gold || 0)}</span><span class="wg-wal">${uiIcon('prism')}${fmt(S.scales || 0)}</span></div>`;
+  const top = `<div class="wg-top"><button class="wg-back" data-back onclick="holyBack()" aria-label="Back">‹</button><b class="wg-ribbon">Hallowed ${hwKind()}</b><span class="wg-wal">${uiIcon('gold')}${fmt(S.gold || 0)}</span><span class="wg-wal">${uiIcon('prism')}${fmt(S.scales || 0)}</span></div>`;
   const m = hwTab === 'morph' ? HolyRoom.getLook(hwSel) : null, st = m ? HolyRoom.stars(S, m.id) : 0, shown = m ? m.id : HolyRoom.look(S);
-  const title = m ? `${st ? st + '-star ' : ''}${m.name}` : `Lv.${lv} ${HolyRoom.lookName(shown)}`;
+  const title = m ? `${st ? st + '-star ' : ''}${HolyRoom.lookName(m.id)}` : `Lv.${lv} ${HolyRoom.lookName(shown)}`;
   const starRow = m ? `<div class="wg-stars">${Array.from({ length: HolyRoom.starMax }, (_, i) => `<i class="${i < st ? 'on' : ''}">★</i>`).join('')}</div>` : '';
   const worn = HolyRoom.look(S) === shown, owns = shown === HolyRoom.basic.id || HolyRoom.stars(S, shown);
   const stage = `<div class="wg-stage sf-stage"><h2>${title}</h2>${starRow}<b class="wg-cp">⚔ ${fmt(m ? wgCP(HolyRoom.lookStats(m.id, Math.max(1, st))) : all)}</b><img class="wg-art sf-art" src="${hwArt(shown)}" alt="">${typeof rrHint === 'function' ? rrHint('bow', 'holyRoom') : ''}
@@ -165,11 +172,11 @@ function hwUpPanel(lv, v) {
      ${why ? `<p class="wg-why">${why}</p>` : `<p class="wg-why ok">Each Hallowed Essence: +${HolyRoom.essPts} Blessing Points</p>`}</div></div></div>`;
 }
 function hwMorphPanel() {
-  const tabs = `<div class="wg-rar">${['SSR', 'UR'].map(r => `<button class="${hwRar === r ? 'on' : ''}" onclick="hwRar='${r}';hwSel='';showHolyRoom()">${denPlain}${r}${HolyRoom.looks.some(x => x.rar === r && !HolyRoom.ascWhy(S, x.id)) ? '<i class="wg-dot"></i>' : ''}</button>`).join('')}</div>`;
+  const tabs = `<div class="wg-rar">${['SSR', 'UR', 'MR'].map(r => `<button class="${hwRar === r ? 'on' : ''}" onclick="hwRar='${r}';hwSel='';showHolyRoom()">${denPlain}${r}${HolyRoom.looks.some(x => x.rar === r && !HolyRoom.ascWhy(S, x.id)) ? '<i class="wg-dot"></i>' : ''}</button>`).join('')}</div>`;
   const m = HolyRoom.getLook(hwSel), st = HolyRoom.stars(S, m.id), have = HolyRoom.have(S, m.item), need = HolyRoom.need2(m.id, st);
   const now = HolyRoom.lookStats(m.id, Math.max(1, st)), up = st && st < HolyRoom.starMax;
   const list = HolyRoom.looks.filter(x => x.rar === hwRar);
-  const cards = list.map(x => { const i = HolyRoom.looks.indexOf(x); const s2 = HolyRoom.stars(S, x.id); return `<button class="wg-card sf-card r-${x.rar.toLowerCase()} ${x.id === m.id ? 'sel' : ''} ${s2 ? '' : 'locked'}" onclick="hwSel='${x.id}';showHolyRoom()">${denPlain}<i class="wg-rr">${x.rar}</i>${HolyRoom.look(S) === x.id ? '<i class="wg-used">shown</i>' : ''}<img src="${hwArt(x.id)}" alt=""><b>${x.name}</b><small>${s2 ? s2 + '★' : x.rar === 'SSR' ? 'Dungeon drop' : 'Star Rites'}</small>${!HolyRoom.ascWhy(S, x.id) ? '<i class="wg-dot"></i>' : ''}</button>`; }).join('');
+  const cards = list.map(x => { const i = HolyRoom.looks.indexOf(x); const s2 = HolyRoom.stars(S, x.id); return `<button class="wg-card sf-card r-${x.rar.toLowerCase()} ${x.id === m.id ? 'sel' : ''} ${s2 ? '' : 'locked'}" onclick="hwSel='${x.id}';showHolyRoom()">${denPlain}<i class="wg-rr">${x.rar}</i>${HolyRoom.look(S) === x.id ? '<i class="wg-used">shown</i>' : ''}<img src="${hwArt(x.id)}" alt=""><b>${HolyRoom.lookName(x.id)}</b><small>${s2 ? s2 + '★' : x.rar === 'SSR' ? 'Dungeon drop' : 'Star Rites'}</small>${!HolyRoom.ascWhy(S, x.id) ? '<i class="wg-dot"></i>' : ''}</button>`; }).join('');
   const rows = Object.keys(m.stats).map(k => `<li><span>${WG_STAT[k] || k}</span><b>${st ? wgVal(k, now[k]) : '+' + wgVal(k, now[k])}</b>${up ? `<em>▲ ${wgVal(k, m.stats[k] * HolyRoom.step(m.id, k))}</em>` : ''}</li>`).join('');
   const why = HolyRoom.ascWhy(S, m.id);
   return `<div class="wg-panel">${tabs}<div class="wg-cards">${cards}</div>
@@ -178,18 +185,18 @@ function hwMorphPanel() {
      <div class="wg-up"><button class="wg-ess" onclick="bagOpen('i:${m.item}')">${denPlain}${bagIcon(m.item)}<b class="${have < need ? 'low' : ''}">${fmt(have)}/${need || '—'}</b></button><button class="wg-gold" ${why ? 'disabled' : ''} onclick="hwAscend('${m.id}')">${denPlain}${st ? 'Ascend' : 'Activate'}</button></div>
      <p class="wg-why ${why ? '' : 'ok'}">${why || (st ? 'Each star adds more of its stats' : 'Activates it for good: its full stats')}</p></div></div></div>`;
 }
-function hwUpgrade() { const lv0 = HolyRoom.level(S), n = HolyRoom.upgrade(S); if (!n) return toast(HolyRoom.upgradeWhy(S) || 'Nothing to do'); save(); showHolyRoom(); toast(HolyRoom.level(S) > lv0 ? 'Hallowed Bow Lv.' + HolyRoom.level(S) + '!' : '+' + n * HolyRoom.essPts + ' Blessing Points'); }
+function hwUpgrade() { const lv0 = HolyRoom.level(S), n = HolyRoom.upgrade(S); if (!n) return toast(HolyRoom.upgradeWhy(S) || 'Nothing to do'); save(); showHolyRoom(); toast(HolyRoom.level(S) > lv0 ? 'Hallowed Weapon Lv.' + HolyRoom.level(S) + '!' : '+' + n * HolyRoom.essPts + ' Blessing Points'); }
 function hwAscend(id) {
   const st0 = HolyRoom.stars(S, id); if (!HolyRoom.ascend(S, id)) return toast(HolyRoom.ascWhy(S, id));
   save(); showHolyRoom(); const m = HolyRoom.getLook(id);
-  resultShow({ title: st0 ? 'Star Lit!' : 'Bow Activated!', kicker: m.name, stars: Math.min(3, Math.ceil((st0 + 1) / 3.4)), body: `<div class="wg-res"><img src="${hwArt(id)}" alt=""><p>${st0 + 1} / ${HolyRoom.starMax} ★ · ⚔ ${fmt(wgCP(HolyRoom.lookStats(id, st0 + 1)))}</p></div>`, buttons: [['Confirm', 'gold', '']], win: true });
+  resultShow({ title: st0 ? 'Star Lit!' : 'Weapon Activated!', kicker: HolyRoom.lookName(id), stars: Math.min(3, Math.ceil((st0 + 1) / 3.4)), body: `<div class="wg-res"><img src="${hwArt(id)}" alt=""><p>${st0 + 1} / ${HolyRoom.starMax} ★ · ⚔ ${fmt(wgCP(HolyRoom.lookStats(id, st0 + 1)))}</p></div>`, buttons: [['Confirm', 'gold', '']], win: true });
 }
 function hwWear(id) { if (!HolyRoom.wear(S, id)) return toast('Not activated yet'); save(); showHolyRoom(); toast(HolyRoom.lookName(id) + ' shown'); }
 function hwSoul(id) {
   const f = HolyRoom.soul(id), it = WonderGear.bagItemById[id], have = HolyRoom.have(S, id), left = HolyRoom.soulLeft(S, id), why = HolyRoom.soulWhy(S, id);
   const gv = Object.entries(f.give).map(([k, n]) => `${WG_STAT[k] || k} +${wgVal(k, n)}`).join(', ') + (f.pct ? `, Hallowed Stats +${f.pct}%` : '');
   popup(`<div class="wg-pop"><div class="wg-ph r-${it.rarity}">${bagIcon(id)}<div><b>${f.name}</b><small>In use ${fmt(HolyRoom.used(S, id))}/${fmt(f.cap(HolyRoom.level(S)))}</small></div></div>
-   <p>Each one, for good: <b>${gv}</b>. The higher the Hallowed Bow level, the higher the limit.</p><p class="wg-small">In the bag: ${fmt(have)} · Hallowed Grove (Gameplay, Material) gives them.</p>
+   <p>Each one, for good: <b>${gv}</b>. The higher the Hallowed Weapon level, the higher the limit.</p><p class="wg-small">In the bag: ${fmt(have)} · Hallowed Grove (Gameplay, Material) gives them.</p>
    <div class="wg-pb">${[1, 10].map(n => `<button class="wg-gold" ${why ? 'disabled' : ''} onclick="hwFeed('${id}',${n})">${denPlain}Use ${n}</button>`).join('')}<button class="wg-gold" ${why ? 'disabled' : ''} onclick="hwFeed('${id}',${Math.max(1, Math.min(have, left))})">${denPlain}Use all</button></div>${why ? `<p class="wg-why">${why}</p>` : ''}</div>`);
   $('#modal').classList.add('bw-pop');
 }
@@ -197,8 +204,8 @@ function hwFeed(id, n) { const k = HolyRoom.useSoul(S, id, n); if (!k) return to
 function hwSkill(i) {
   const k = HolyRoom.skills[i], lv = HolyRoom.level(S), n = HolyRoom.skillLv(lv, k), fx = (m) => Object.entries(k.fx).map(([key, x]) => `${WG_STAT[key] || key} +${wgVal(key, x * m)}`).join(', ');
   const nextAt = n ? (n < HolyRoom.skillMax ? k.at + n * HolyRoom.skillStep : 0) : k.at;
-  popup(`<div class="wg-pop"><div class="wg-ph r-o">${hwSkillIcon(i)}<div><b>${k.name}</b><small>${n ? 'Lv.' + n + ' / ' + HolyRoom.skillMax : 'Opens at Hallowed Bow Lv.' + k.at}</small></div></div><p>${k.text}</p>
-   <p>${n ? 'Now: <b>' + fx(n) + '</b>' : 'Lv.1: <b>' + fx(1) + '</b>'}</p>${nextAt ? `<p class="wg-small">Next level at Hallowed Bow Lv.${nextAt}: ${fx(n + 1)}</p>` : '<p class="wg-small">Highest level.</p>'}</div>`);
+  popup(`<div class="wg-pop"><div class="wg-ph r-o">${hwSkillIcon(i)}<div><b>${k.name}</b><small>${n ? 'Lv.' + n + ' / ' + HolyRoom.skillMax : 'Opens at Hallowed Weapon Lv.' + k.at}</small></div></div><p>${k.text}</p>
+   <p>${n ? 'Now: <b>' + fx(n) + '</b>' : 'Lv.1: <b>' + fx(1) + '</b>'}</p>${nextAt ? `<p class="wg-small">Next level at Hallowed Weapon Lv.${nextAt}: ${fx(n + 1)}</p>` : '<p class="wg-small">Highest level.</p>'}</div>`);
   $('#modal').classList.add('bw-pop');
 }
 // the three rooms hand the way back on to each other

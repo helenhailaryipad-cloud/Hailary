@@ -15,11 +15,16 @@ SRC, OUT, FORGE = ROOT/'scripts/art-source/holyweapon', ROOT/'src/assets/generat
 src = (ROOT/'scripts/build-wingroom-art.py').read_text().split('for name, im in zip')[0]   # reuse columns() only
 ns = {'__file__': str(ROOT/'scripts/build-wingroom-art.py')}; exec(src, ns); columns = ns['columns']
 def trim(im): return im.crop(im.getchannel('A').point(lambda v: 255 if v > 16 else 0).getbbox())
-ITEM = {'verdant': 'hwVerdant', 'lily': 'hwLily', 'magma': 'hwMagma', 'void': 'hwVoid', 'cinder': 'hwCinder'}
+ITEM = {'verdant': 'hwVerdant', 'lily': 'hwLily', 'magma': 'hwMagma', 'void': 'hwVoid', 'cinder': 'hwCinder', 'bloom': 'hwBloom', 'dawn': 'hwDawn'}
+# 2026-12-16: every look also in each painted class's form (<look>-<male|mage|rogue|summ|pal>.webp -> holyweapon-<look>-<art>)
+CLASSES = ['male', 'mage', 'rogue', 'summ', 'pal']
 for k in ['grove', *ITEM]:
     im = trim(Image.open(SRC/f'{k}.webp').convert('RGBA'))
     im.save(OUT/f'holyweapon-{k}.webp', quality=95, method=6); print('holyweapon-' + k, im.size)
     if k in ITEM: im.save(FORGE/f'{ITEM[k]}.webp', quality=95)
+    for h in CLASSES:
+        if (SRC/f'{k}-{h}.webp').exists():
+            c = trim(Image.open(SRC/f'{k}-{h}.webp').convert('RGBA')); c.save(OUT/f'holyweapon-{k}-{h}.webp', quality=95, method=6)
 for name, im in zip(['hwEssence', 'hwSilver', 'hwSeraph', 'hwMoon'], columns(Image.open(SRC/'items.webp').convert('RGBA'), 4)):
     im.save(FORGE/f'{name}.webp', quality=95); print(name, im.size)
 T = 256; atlas = Image.new('RGBA', (T*5, T))

@@ -888,8 +888,8 @@ vm.runInContext(`{
  S.xp=WonderProgress.xpAt(711);M.rng=()=>0;const r=M.raid(S,'holy',0,1e15,710,t);M.rng=Math.random;
  if(!r||r.mat!=='hwEssence'||!r.more||!r.more.hwSilver||!r.more.hwVerdant)throw Error('Hallowed Grove pays essence, emblems and SSR copies '+JSON.stringify(r));
  if(!g.bossRare.some(x=>x.id==='hwVerdant'))throw Error('Guardians drop SSR bows');
- for(const m of F.looks)if(!g.bagItemById[m.item]||(m.rar!=='SSR'&&!Object.values(Rites.relicBy).some(l=>l.some(([id])=>id===m.item))))throw Error('bow copy item / UR in Star Rites '+m.item);
- if(!homePowers().some(([n])=>n==='Hallowed Bow'))throw Error('Power Up row Hallowed Bow');
+ for(const m of F.looks)if(!g.bagItemById[m.item]||(m.rar!=='SSR'&&!Rites.isRelicItem(m.item)))throw Error('bow copy item / UR in Star Rites '+m.item);
+ if(!homePowers().some(([n])=>n==='Hallowed Weapon'))throw Error('Power Up row Hallowed Bow');
  holyRoomOpen('up','home');if(!$('#main').innerHTML.includes('hw-room')||!$('#main').innerHTML.includes('Hallowed Bow'))throw Error('Hallowed Bow room opens');
  hwTab='morph';for(const r of ['SSR','UR']){hwRar=r;hwSel='';showHolyRoom();}if(!$('#main').innerHTML.includes('Cinderbark'))throw Error('UR tab');
  hwSoul('hwSilver');$('#modal').close();hwSkill(3);$('#modal').close();hwTab='up';hwRar='SSR';
@@ -2845,3 +2845,10 @@ const S0=S;S=defaults();if(!premiumLocked('xmsnow')||ownsOutfit('xmtree'))throw 
 if(apparelCatalog(s).some(x=>x.key==='d:xmsnow'))throw Error('not in Apparel');if(!mounts.find(m=>m.id==='frostbell-reindeer'&&m.cost===Infinity))throw Error('never sold for gold');
 screen='season';showSeason();S=S0;const t=defaults();t.season={own:['nope'],b:[]};if(valid(t))throw Error('unknown item')}`,context);
 console.log('PASS: Holiday Shop: Christmas window across the new year, items for euros once, pack of the week cheaper and weekly, small stats, mount / wings / costumes owned, never for gold');
+vm.runInContext(`{const R=Rites,H=HolyRoom;for(const r of R.list){const ids=R.weaponIds(r);if(!(R.oddsOf(r).weapon>0)||!ids.length||ids.some(id=>!H.getLook(id)||!WonderGear.bagItemById[id]))throw Error('weapon band '+r.id)}
+if(Object.values(R.relicBy).some(l=>l.some(([id])=>/^hw/.test(id))))throw Error('weapons left the relic band');if(!R.isRelicItem('hwMagma')||!R.isRelicItem('sfScepter'))throw Error('relic items');
+const s=defaults();normalizeAdventure(s);const v=R.state(s),rite=R.list.find(r=>r.id==="bloom");const o=R.oddsOf(rite),seq=[];let a=0;for(const k of ['ultra','wings','wingset','pearl','skin','aura']){a+=o[k]||0}seq.push(a+o.weapon/2,.5);let q=0;
+const r=R.roll(v,rite,()=>seq[Math.min(q++,seq.length-1)],null);if(r.kind!=='item'||!['hwBloom','hwDawn'].includes(r.id))throw Error('weapon roll '+JSON.stringify(r));
+s.hero={cls:'saber'};if(H.lookName('magma',s)!=='Magmaspire Greatsword'||H.lookName('dawn',{hero:{cls:'caster'}})!=='Aurelian Dawn Staff'||H.lookName('void',{})!=='Voidchain Bow')throw Error('class form names');
+WonderGear.bagAdd(s,'hwDawn',2);if(!H.ascend(s,'dawn')||!(H.bonus(s).finalPercent>0)||!H.ascend(s,'dawn')||H.stars(s,'dawn')!==2||!H.valid(s.holyw))throw Error('MR weapon');if(!valid(s))throw Error('valid')}`,context);
+console.log('PASS: Hallowed Weapons in Star Rites: their own band in every rite (each rite its UR, the MR Aurelian Dawn rarer), the class form names, MR stars');

@@ -4799,3 +4799,16 @@ Costume `xmtree` 9.99, Frostbell Reindeer mount 14.99, Snowflake Wings `fashion-
 - Art (image model): `art-source/fitting-control/**/xm*`, `mounted/ride-frostbell-reindeer.webp`, `wings/wing-40.webp`, `season/xmas-{banner,icon}.webp`
   -> `season-xmas`, `left-xmas` by `scripts/build-season-art.py`. Next holidays: Lunar New Year, Carnival, Valentine (January). Not built: a holiday frame /
   bubble (the atlases are full). Placeholders.
+
+## Hallowed Weapons in Star Rites (2026-12-16)
+User: "the gacha gives almost no weapons (wings, footprints, aura, mount); players go to dungeons for weapons; a staff, a bow or a sword
+should drop in the gacha too; the Holy Weapon has ATK". The Hallowed Bow room is now the **Hallowed Weapon** (code ids `HolyRoom`, `holyw`,
+`hw*` stay): the weapon takes the hero's class form (`HolyRoom.kinds`: archer Bow, saber Greatsword, caster Staff, assassin Daggers, paladin
+Warhammer, summoner Grimoire; `lookName(id)` = `base` + word, `hwArt(id)` = `holyweapon-<look>[-<class art>]`, bag icons follow the class).
+Star Rites: weapons left the relic band and have their OWN band `weapon` .2% in every rite (`Rites.weaponBy`, `weaponPick`, `weaponIds`,
+`isRelicItem` for the novelty / `v.rel` counts): Moonwell Magmaspire, Starfall Voidchain, Dragon Hoard Cinderbark, Celestial Bloom the new UR
+Petalstorm (ATK 22, ARP 22, Crit .5, DMG Bonus 1), each with weight 3, and the new MR Aurelian Dawn (ATK 40, ARP 40, Crit 1, ATK% 4, All Stats
+Bonus 3; +13.3% / +20% of the percents a star; `ascNeed.MR`) weight 1 in every rite. Morphing tabs SSR / UR / MR; Rates row "Hallowed Weapons";
+Collection row "Hallowed Weapons" (opens the room's Morphing). Art (image model, the bow paintings as theme reference):
+`art-source/holyweapon/<look>-<male|mage|rogue|summ|pal>.webp`, `bloom.webp`, `dawn.webp` by `build-holyweapon-art.py` (+ `build-forge-art.py
+hwBloom hwDawn`). Placeholders.
