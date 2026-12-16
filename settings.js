@@ -5,7 +5,7 @@
 // Autoplay (dungeon auto battle, auto devour). Settings belong to the DEVICE (localStorage `wow-settings`), not to the save.
 const WowSettings = {
   key: 'wow-settings',
-  defaults: { idle: 10, rumors: 0, glow: 1, motion: 1, fx: 1, fps: 60 },
+  defaults: { idle: 10, rumors: 0, glow: 1, motion: 1, fx: 1, fps: 60, music: 40, sound: 70 },
   idles: [3, 10, 30, 0], // minutes without a touch before power saving; 0 = never
   presets: [
     ['saving', 'Power Saving', { glow: 0, motion: 0, fx: 0, fps: 30 }],
@@ -57,6 +57,8 @@ function setPut(k, val) { WowSettings.set(k, val); wowSetApply(); setDraw(); }
 function setPreset(id) { const p = WowSettings.presets.find(x => x[0] === id); if (!p) return; const v = Object.assign(WowSettings.get(), p[2]); WowSettings.put(v); wowSetApply(); setDraw(); }
 function setCopyId() { const id = WowSettings.playerId(S); try { navigator.clipboard?.writeText(id); } catch { /* no clipboard */ } const b = document.querySelector('.set-copy'); if (b) { b.textContent = '✓'; setTimeout(() => { if (b.isConnected) b.textContent = '⧉'; }, 1200); } }
 function setAuto() { const on = !(typeof autoFightOn === 'function' && autoFightOn()); try { localStorage.setItem('wow-auto-fight', on ? '1' : '0'); } catch { /* */ } setDraw(); }
+function setVol(k, v) { WowSettings.set(k, Math.max(0, Math.min(100, Math.round(+v) || 0))); if (typeof WowAudio !== 'undefined') { WowAudio.unlock(); WowAudio.apply(); } const o = document.querySelector('.set-vol-' + k + ' output'); if (o) o.textContent = Math.round(+v) || 0; }
+function setVolRow(k, label, note) { const v = WowSettings.get()[k]; return `<div class="set-row set-vol set-vol-${k}"><span>${label}<small>${note}</small></span><label><input type="range" min="0" max="100" step="5" value="${v}" aria-label="${label}" oninput="setVol('${k}',this.value)"${k === 'sound' ? ` onchange="wowSfx('reward')"` : ''}><output>${v}</output></label></div>`; }
 function setDevour() { if (S.autoDevour) delete S.autoDevour; else S.autoDevour = true; save(); setDraw(); }
 function setBody() {
   const v = WowSettings.get();
@@ -79,6 +81,7 @@ function setBody() {
   return `<div class="set-id"><span class="set-face">${face ? `<img src="${face}" alt="">` : ''}</span><div class="set-card">
     <div><small>Hero name</small><b>${esc(S.name || 'Reina')}</b></div><div><small>Player ID</small><b>${pid}</b><button class="set-copy" aria-label="Copy Player ID" onclick="setCopyId()">⧉</button></div>
     <div class="set-btns"><button class="set-gold" onclick="document.querySelector('#modal').close();go('heroes')">Switch Heroes</button><button class="set-gold" onclick="document.querySelector('#modal').close();go('settings')">Save &amp; Journal</button></div></div></div>
+    <h4 class="set-h">Sound</h4>${setVolRow('music', 'Music', 'A calm tune in the background')}${setVolRow('sound', 'Sound effects', 'Taps, hits, rewards, victories')}
     <h4 class="set-h">Power saving</h4><p class="set-note">Dims the screen when nobody touches it.</p>
     <div class="set-chips">${WowSettings.idles.map(m => `<button aria-pressed="${v.idle === m}" onclick="setPut('idle',${m})">${m ? 'After ' + m + 'm' : 'Never'}</button>`).join('')}</div>
     <h4 class="set-h">Game settings</h4>${setRow('Hide chat strip', setSw(v.rumors === 1, `setPut('rumors',${v.rumors === 1 ? 0 : 1})`, 'Hide chat strip'), 'The chat lines on the home screen and under fights')}`;

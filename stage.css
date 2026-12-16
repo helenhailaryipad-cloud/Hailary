@@ -20281,3 +20281,8 @@ html body #stage .city-hud .pf2 .pf2-band>span.pf2-long{font-size:86%!important;
 html.fx-noglow :is(.hl-glow,.hl-sweep,.hl-wglow,.hl-wsweep,.hl-sparks,.hl-phalo,.fxw-glow,.fxw-sweep,.sfx,.hp-glow,.pf2-flame,.pf2-shine){display:none!important}
 html.fx-still :is(.hero-live,.hero-live *,.city-hero,.city-hero *,.city-wings,.city-wings *,.city-pet,.city-pet *,.fx-elf,.home-steps *,.reina-figure,.reina-sheet-wings,.reina-sheet-wings *,.sw-fig,.fx-stage .fashion-model,.fx-stage .fashion-model *,.sup-center *,.rite-aura,.city-gacha *,.ra-room [class*=ra-b] *,.pf2 *){animation:none!important}
 html.no-rumors :is(.city-chat,.ci-chat){display:none!important}
+/* Settings: Sound sliders (2026-12-16) */
+#modal.set-pop .set-vol label{display:flex;align-items:center;gap:10px;flex:0 0 46%}
+#modal.set-pop .set-vol input[type=range]{flex:1;min-width:0;height:26px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;accent-color:#c99a2e;background:none!important}
+#modal.set-pop .set-vol label{margin:0;padding:0;min-height:0}
+#modal.set-pop .set-vol output{min-width:2.2em;text-align:right;font:800 15px/1 Arial,sans-serif;color:#7a5512}
