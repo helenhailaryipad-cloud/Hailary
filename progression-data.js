@@ -66,20 +66,28 @@ return {bigNeed,showXp,fmtBig,bar,maxLevel,xpPerLevel,xpPerLevelAt,xpCap,xpAt,ne
 })();
 /* Power scale (2026-12-16, user: "the game is built on power growing all the time; bosses and every difficulty must follow one
    order of numbers, so a player can neither fail to hurt a boss nor kill it in one blow"). One table of what a full-day free
-   player has at each hero level (sim 2026-12-16, full profile: [level, ATK, HP, DEF, ELEM DEF, raw power]); every opponent and
+   player has at each hero level (365-day sim 2026-12-16 with growing level gains, full profile: [level, ATK, HP, DEF, ELEM DEF, raw power]); every opponent and
    power requirement is a share of it, so the order of numbers is one constant. `mul` 40 = shown power is 40x the stat formula
    (the reference's scale: ~100M after a month, billions later); stats themselves are unchanged. Placeholders. */
 globalThis.WonderScale=(()=>{
 const mul=40;
-const T=[[1,92,975,56,10,1200],[53,3550,20900,950,137,30900],[162,13400,70000,2640,1060,112000],[234,27100,137000,5040,2570,234000],[275,49100,195000,6850,3200,395000],[306,62000,255000,8560,4310,512000],[349,80700,364000,11300,6420,684000],[384,104000,503000,15500,6880,938000],[418,129000,628000,19200,7690,1160000],[450,149000,719000,22800,8620,1350000],[477,171000,833000,26900,9570,1560000],[509,201000,937000,31000,10400,1810000],[541,228000,1090000,37800,11300,2080000],[568,265000,1290000,46100,12300,2440000],[595,295000,1490000,53900,13400,2930000],[622,353000,1830000,65200,14200,3540000],[648,397000,1980000,72600,14900,3960000],[676,445000,2300000,88000,15600,4610000],[705,478000,2570000,101000,16700,5090000],[731,536000,3120000,119000,17400,5840000],[757,583000,3640000,141000,18400,6550000],[785,640000,4240000,165000,19300,7360000],[812,721000,5440000,198000,23000,8820000],[838,833000,6480000,237000,25600,10400000],[865,916000,7670000,277000,29500,12000000],[891,979000,8770000,316000,34700,13400000],[917,1120000,10500000,379000,40400,15800000],[942,1260000,12500000,432000,48300,18300000],[967,1410000,14800000,494000,60600,21100000],[992,1620000,18100000,579000,84000,25400000],[1017,1800000,22000000,682000,104000,30000000],[1042,2110000,28200000,824000,146000,37400000],[1067,2370000,33400000,944000,175000,43800000],[1092,2630000,39800000,1100000,206000,51200000],[1117,2990000,45500000,1250000,239000,59000000],[1142,3310000,51400000,1380000,273000,66500000],[1167,3970000,59800000,1590000,344000,79100000],[1192,4430000,65400000,1740000,370000,87700000],[1217,4980000,72400000,1910000,411000,98000000],[1224,5120000,74300000,1950000,424000,101000000]];
+const T=[[1,92,975,56,10,1200],[53,2460,22000,950,170,25800],[169,10360,66200,2680,910,94600],[234,22240,136300,4870,2290,204200],[309,57200,290500,9910,4400,504900],[351,85290,452900,14170,6460,763000],[395,124000,688300,20810,8080,1130000],[437,163000,940700,27450,9760,1490000],[491,220000,1330000,38540,11790,2050000],[567,336000,2120000,61950,15440,3300000],[646,654000,4290000,120000,21790,6870000],[717,873000,6240000,179000,27110,9950000],[775,1073000,8590000,249000,32940,12870000],[827,1370000,12380000,338000,42290,17550000],[868,1654000,15950000,445000,51860,22490000],[907,1997000,20310000,595000,62470,28390000],[968,2718000,29470000,867000,89970,40770000],[1017,3454000,40960000,1204000,132000,56420000],[1091,5422000,71910000,2032000,235000,98090000],[1159,8485000,111600000,3069000,368000,155850000],[1226,12309000,156940000,4205000,505000,225010000]];
 const COL={atk:1,hp:2,def:3,edf:4,raw:5};
 function at(L,key){const c=COL[key];L=Math.max(1,Math.min(1500,+L||1));let i=1;while(i<T.length-1&&T[i][0]<L)i++;const a=T[i-1],b=T[i];const k=Math.log(b[c]/a[c])/(b[0]-a[0]);return a[c]*Math.exp(k*(L-a[0]))}
 const power=L=>at(L,'raw')*mul;
 // Opponent stats for a fight at level L, `f` = how strong against an on-curve hero (1 = equal). Hero damage a second is about
-// `dps` x her ATK (arrows, skills, pets, bonuses), so `secs` seconds of fighting at f 1 need hp = dps x ATK x secs x f; a normal
+// dpsAt(L) x her ATK (arrows, skills, pets, elf, bonuses; measured in the halls with sim saves: x10 to Lv. 567, ~x22 at Lv. 827,
+// ~x44 at Lv. 1018, ~x140 at Lv. 1223, because pets and companions grow faster than her ATK), so `secs` seconds at f 1 need hp = dps x ATK x secs x f; a normal
 // blow takes `blow` of her HP after her DEF (100 / (100 + DEF x .35)), and power strikes are also cut by her ELEM DEF, so `special`
 // gives that part back. Placeholders, measured in the dungeon halls.
-const dps=10,blow=.1;
-function foe(L,f=1,secs=12){const A=at(L,'atk'),H=at(L,'hp'),D=at(L,'def'),E=at(L,'edf');return {hp:Math.max(50,Math.round(dps*A*secs*f)),attack:Math.max(5,Math.round(blow*H*(100+D*.35)/100*f)),special:(100+E*.35)/100,power:Math.round(power(L)*f)}}
-return {mul,T,at,power,foe,dps,blow};
+const dps=10,blow=.1,DPS=[[1,10],[567,10],[827,22],[1018,44],[1223,140]];
+function dpsAt(L){L=Math.max(1,+L||1);let i=1;while(i<DPS.length-1&&DPS[i][0]<L)i++;const a=DPS[i-1],b=DPS[i];if(L>=b[0])return b[1];return a[1]*Math.pow(b[1]/a[1],(L-a[0])/(b[0]-a[0]))}
+function foe(L,f=1,secs=12){const A=at(L,'atk'),H=at(L,'hp'),D=at(L,'def'),E=at(L,'edf');return {hp:Math.max(50,Math.round(dpsAt(L)*A*secs*f)),attack:Math.max(5,Math.round(blow*H*(100+D*.35)/100*f)),special:(100+E*.35)/100,power:Math.round(power(L)*f)}}
+// Level gains grow with the level, like the reference's Aegis (T95: ATK +111 -> +114 a level): the n-th level adds
+// 1 + G x n of its base flat stats (G .015: a room / companion at Lv. 300 gives about 3.3x, at Lv. 800 7x the old linear sum).
+// Percent stats (dodge, crit, ...) stay linear. Placeholders.
+const G=.015,FLAT=new Set(['attack','health','defense','penetration','elementalAttack','elementalDefense','shieldHealth']);
+const grow=n=>n>0?n+G*n*(n+1)/2:0;
+function lvAdd(out,per,lv){for(const [k,n] of Object.entries(per||{}))out[k]=(out[k]||0)+n*(FLAT.has(k)?grow(lv):lv);return out}
+return {mul,T,at,power,foe,dps,dpsAt,DPS,blow,G,FLAT,grow,lvAdd};
 })();

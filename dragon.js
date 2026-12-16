@@ -20,9 +20,9 @@ const DragonRoom = {
   perLv: { attack: 15, health: 300, penetration: 6, defense: 6, elementalDefense: 3 },   // x3 since 2026-12-15 (opens at Lv. 1000: 365-day sim gave 1.7% of power)
   tierPct: .5,   // Dragon Bonus % per tier reached above T1
   souls: [
-    { id: 'sdVirid', name: 'Virid Crystal', give: { penetration: 9 }, cap: lv => 20 * DragonRoom.tier(lv) },
+    { id: 'sdVirid', name: 'Virid Crystal', give: { penetration: 9 }, cap: lv => 60 * DragonRoom.tier(lv) },
     { id: 'sdLotus', name: 'Lotus Crystal', give: { penetration: 18, defense: 18 }, pct: 2, cap: lv => Math.floor(DragonRoom.tier(lv) / 5) },
-    { id: 'sdOcean', name: 'Tidal Crystal', give: { defense: 9 }, cap: lv => 20 * DragonRoom.tier(lv) }],
+    { id: 'sdOcean', name: 'Tidal Crystal', give: { defense: 9 }, cap: lv => 60 * DragonRoom.tier(lv) }],
   skills: [
     { id: 'scale', name: 'Dragonscale Ward', at: 4, fx: { damageReduction: .3 }, text: 'Passive: spirit scales soften every blow she takes.' },
     { id: 'claw', name: 'Mistclaw Rend', at: 50, fx: { attackPercent: .5 }, text: 'The dragon rakes the foe with claws of cold light.' },
@@ -69,7 +69,7 @@ const DragonRoom = {
   },
   growth(s, lv = this.level(s)) {
     const out = {}, add = (o, k) => { for (const [key, n] of Object.entries(o)) out[key] = (out[key] || 0) + n * k; };
-    add(this.perLv, lv); for (const f of this.souls) add(f.give, this.used(s, f.id));
+    WonderScale.lvAdd(out, this.perLv, lv); for (const f of this.souls) add(f.give, this.used(s, f.id));
     const m = 1 + this.pct(s, lv) / 100; for (const k of Object.keys(out)) out[k] = Math.round(out[k] * m * 100) / 100;
     return out;
   },

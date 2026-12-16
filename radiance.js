@@ -18,9 +18,9 @@ const RadRoom = {
   need(lv) { return 19 + lv; },
   perLv: { health: 140, defense: 3, dodge: .01, critResistance: .01 },
   souls: [
-    { id: 'rxFallen', name: 'Fallen Star Inscription', give: { health: 60 }, cap: lv => Math.min(9999, 10 * lv) },
+    { id: 'rxFallen', name: 'Fallen Star Inscription', give: { health: 60 }, cap: lv => Math.min(29999, 30 * lv) },
     { id: 'rxHoly', name: 'Holy Star Inscription', give: { health: 120, defense: 6 }, pct: 2, cap: lv => Math.min(2499, Math.ceil(lv / 10)) },
-    { id: 'rxWaken', name: 'Waken Star Inscription', give: { defense: 3 }, cap: lv => Math.min(9999, 10 * lv) }],
+    { id: 'rxWaken', name: 'Waken Star Inscription', give: { defense: 3 }, cap: lv => Math.min(29999, 30 * lv) }],
   skills: [
     { id: 'ward', name: 'Dawnlight Ward', at: 10, fx: { damageReduction: .5 }, text: 'A crescent of light turns part of every blow aside.' },
     { id: 'petal', name: 'Starpetal Burst', at: 50, fx: { healthPercent: .5 }, text: 'Petals of starlight bloom and mend her.' },
@@ -71,7 +71,7 @@ const RadRoom = {
   },
   growth(s, lv = this.level(s)) {
     const out = {}, add = (o, k) => { for (const [key, n] of Object.entries(o)) out[key] = (out[key] || 0) + n * k; };
-    add(this.perLv, lv); for (const f of this.souls) add(f.give, this.used(s, f.id));
+    WonderScale.lvAdd(out, this.perLv, lv); for (const f of this.souls) add(f.give, this.used(s, f.id));
     const m = 1 + this.pct(s, lv) / 100; for (const k of Object.keys(out)) out[k] = Math.round(out[k] * m * 100) / 100;
     return out;
   },

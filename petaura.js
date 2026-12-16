@@ -17,9 +17,9 @@ const AuraRoom = {
   need(lv) { return 19 + lv; },
   perLv: { attack: 6, health: 60, penetration: 0, defense: 0, accuracy: .01, crit: .01 },
   souls: [
-    { id: 'paOcean', name: 'Ocean Ring Spirit', give: { penetration: 3 }, cap: lv => Math.min(9999, 10 * lv) },
+    { id: 'paOcean', name: 'Ocean Ring Spirit', give: { penetration: 3 }, cap: lv => Math.min(29999, 30 * lv) },
     { id: 'paHoly', name: 'Holy Ring Spirit', give: { penetration: 6, defense: 6 }, pct: 2, cap: lv => Math.min(2499, Math.ceil(lv / 10)) },
-    { id: 'paMeteor', name: 'Meteor Ring Spirit', give: { defense: 3 }, cap: lv => Math.min(9999, 10 * lv) }],
+    { id: 'paMeteor', name: 'Meteor Ring Spirit', give: { defense: 3 }, cap: lv => Math.min(29999, 30 * lv) }],
   skills: [
     { id: 'glow', name: 'Searing Glow', at: 10, fx: { attackPercent: .5 }, text: 'The aura flares gold and the pets strike harder.' },
     { id: 'coil', name: 'Ember Coil', at: 50, fx: { crit: .3 }, text: 'A ring of embers finds the weak spot.' },
@@ -69,7 +69,7 @@ const AuraRoom = {
   },
   growth(s, lv = this.level(s)) {
     const out = {}, add = (o, k) => { for (const [key, n] of Object.entries(o)) out[key] = (out[key] || 0) + n * k; };
-    add(this.perLv, lv); for (const f of this.souls) add(f.give, this.used(s, f.id));
+    WonderScale.lvAdd(out, this.perLv, lv); for (const f of this.souls) add(f.give, this.used(s, f.id));
     const m = 1 + this.pct(s, lv) / 100; for (const k of Object.keys(out)) out[k] = Math.round(out[k] * m * 100) / 100;
     return out;
   },
