@@ -20448,3 +20448,11 @@ html body #stage .wg-stars i{color:transparent!important;text-shadow:none!import
 body[data-screen=season] #stage{width:min(100%,86dvh)!important;max-width:none!important}
 body[data-screen=season] #stage>:is(header,nav,footer){display:none!important}
 body[data-screen=season] #stage>#main{inset:0!important;width:100%;height:100%;padding:0!important;overflow:auto}
+/* Left column never runs into Garden (2026-12-16, user circled the Star Rites card under the Garden picture): with eleven
+   event icons the 3-column block grew to four rows and pushed the Star Rites card down onto Garden. Events and promotions
+   are four to a row now (smaller icons, a little wider block, still left of the hero), so the card ends well above Garden. */
+html body #stage #main .city-hud .city-left-events{width:31%}
+html body #stage #main .city-hud .city-left-events .city-top,html body #stage #main .city-hud .city-left-events .city-promos{grid-template-columns:repeat(4,minmax(0,1fr))}
+html body #stage #main .city-hud .city-left-events .city-top,html body #stage #main .city-hud .city-left-events .city-promos{grid-auto-rows:6.9cqh}
+html body #stage #main .city-hud .city-left-events .city-caption{font-size:min(1.85cqw,13px)!important;line-height:1.02!important}
+html body #stage #main .city-hud .city-left-events>.city-gacha{width:46%}

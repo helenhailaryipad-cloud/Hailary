@@ -581,6 +581,9 @@ User: "put all the icons on the left, don't stick them onto the character". `.ci
 (events: Top-up, Shop, Blessings / Summon, Gear Hunt, Top-up Fest / Treasure Hunt; promotions: Pet Siege, Blossom Vow, Elite
 Sale / Wishwell), the Star Rites card (`homeGacha()`) is rendered INSIDE that block as its 4th grid row, so it always sits right
 under the icons (folded or not) and above Garden. The hero / mount starts near 30%, nothing overlaps it.
+Four to a row (2026-12-16, user circled the Star Rites card under the Garden picture): with eleven event icons the block grew to four
+rows and pushed the card onto Garden; events and promotions are 4 columns now (block 31% wide, rows 6.9cqh, captions min(1.85cqw, 13px),
+card 46%), CSS "Left column never runs into Garden". Checked 590 x 690 ... 1024 x 1366: the card ends 45-110 px above Garden.
 
 ## Home right column, Reinforce gone (2026-12-07)
 User: "remove Reinforce and raise the icons higher in a column". The Reinforce card (Forge gear upgrades; still in the Power
