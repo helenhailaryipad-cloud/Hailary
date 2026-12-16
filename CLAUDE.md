@@ -7,6 +7,10 @@ Read `docs/WINGS-OF-WONDER-HANDOVER.md` before any game work.
 - Preserve save compatibility (`wow-save-v1`, version 1), item instance IDs, existing art and project identity.
 - `mcp/gpt_image_mcp.py` is an image-generation MCP server (default model gpt-image-2.6-sunburst); the OpenAI key is injected by the session proxy, never committed.
 
+## Reference photos are a rough guide (user, 2026-12-16)
+"Don't forget it is approximate: adapt it to our own game, do not copy 100%." Photos of the reference show the idea; take the mechanic,
+then make names, numbers, art, layout and details our own and fit them to Wings of Wonder's theme (wings, sky, garden, light).
+
 ## No button shimmer (user, 2026-11-27)
 "What is this vibration ... the bottom icons flicker": the running light around every button (`button-edge-light`) and the
 sheen across it (`button-face-light`) read as shaking on the iPad. Both keyframes are redefined at the end of `stage.css`
