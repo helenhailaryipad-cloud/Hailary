@@ -40,7 +40,7 @@ const DUNGEON_FOE_F=[.55,.8,1,1.15,1.3],DUNGEON_SECS=[8,10,16],DUNGEON_BLOW=[.75
 // Weaker heroes fight shorter (user 2026-12-16: "2 min is too long"): below the power curve of the guardian's level its health
 // shrinks by (her power / curve)^FOE_WEAK_EXP, at least FOE_WEAK_MIN. Her damage falls faster than her power, so without it a
 // player at .6 of the curve needed ~2 min a guardian. Stronger heroes are unchanged.
-const FOE_WEAK_EXP=2,FOE_WEAK_MIN=.3;
+const FOE_WEAK_EXP=2.5,FOE_WEAK_MIN=.2;
 function foeWeakMul(L){const c=WonderScale.power(L)||1,r=Math.min(1,(stats().power||0)/c);return Math.max(FOE_WEAK_MIN,Math.pow(r,FOE_WEAK_EXP))}
 DUNGEONS.splice(0,DUNGEONS.length,...WonderGear.encounters.map(({id,art,tier,slot})=>{
  const base=originalDungeons.get(art),original=id===art;
