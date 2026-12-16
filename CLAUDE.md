@@ -4768,3 +4768,16 @@ unlockable for gold either: Star Rites only).
 - Art (image model, ref = familiar-54 style): `art-source/mrpets/<oracle|nightshade>-<adult|ultimate>.webp` -> `familiar-64[u]`,
   `familiar-65[u]`, `pet-anim-familiar-64[u]` / `65[u]` by `scripts/build-mrpets-art.py`. Optional save `S.mrpet {b:{id:[n]}, aw:{id:n}}`
   (`MrPets.valid`). Placeholders. Not built: awakening past 12 (later packs), PvP effects.
+
+Mythic pets, limited offer (2026-12-16, same day, user: "opening the 5-star pet was 31.99, 50 shards for the 6th star 20.99, 25 shards
+10.99; limited, on sale for about a month then gone; let limited packs pop up again after a while"): REPLACES the three-pack ladder above.
+`MrPets.packs`: open the pet at 5-star EUR 31.99 (once ever), 50 Mythic Shards EUR 20.99 and 25 Shards EUR 10.99 (once per sale window
+each, the pet must be open). A window is open `winDays` 3 days every `winEvery` 14 days from `anchor` 2026-12-15 (`win`); outside it the
+packs read "Sold out" and the home promo is hidden. Shards (`S.mrpet.sh`, `w {id:{k,n}}`) raise 6-star (`starShards` 50) and Awakening
+1-10 (`awShards` 25 each, `up`, room button Star-up / Awaken); one shard a day from the Daily Must-Do 300 chest (`mustDrip`). Skill 350 /
+450 / 500 % (6-star + Awakening 5); all pets +3 / 5 / +0.5 per Awakening level (10 at Awakening 10).
+Star Rites, no promises on screen (same day, user: "the gacha is not about promises; the only promise is pull 1,800"): the Rewards list
+rows 150 / 300, the Rates sentence and the result-card gift labels are gone; the safety stays hidden: pull 150 (60 after an empty rite)
+still brings a prize she lacks if nothing new came, pull 300 brings a rite skin or aura she lacks in `rareShare` .5 of the rites (seeded
+by the period, `feedRand(period, 77)`), and `preferNew` applies only when her last showpiece was a duplicate (optional `S.rites.ln` 0 / 1),
+so new prizes and repeats take turns.

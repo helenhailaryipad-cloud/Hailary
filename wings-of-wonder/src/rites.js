@@ -338,7 +338,10 @@ const Rites = {
   // a skin / set wings / relic band picks one she lacks with `preferNew` odds; a rite gives one item she lacks at pull `newAt`
   // if nothing new came before (`newAtFav` when the previous rite gave her nothing new after `favMin` pulls), and one rare item
   // she lacks (rite skin or aura) at pull `rareAt`. Copies of owned prizes stay copies; the 1,800 grand prize is unchanged.
-  preferNew: .7, newAt: 150, newAtFav: 60, favMin: 100, rareAt: 300,
+  preferNew: .7, newAt: 150, newAtFav: 60, favMin: 100, rareAt: 300, rareShare: .5,
+  // hidden (user 2026-12-16: "the gacha is not about promises; the only promise is pull 1,800"): nothing about newAt / rareAt is
+  // shown; `preferNew` applies only when her last showpiece was a duplicate (`v.ln` 0), so new and repeats take turns; the
+  // rare gift comes in `rareShare` of the rites (seeded by the period).
   relicIds(rite) { return (this.relicBy[rite.id] || []).map(([id]) => id); },
   owns(s, v, kind, id) {
     if (kind === 'skin') return (v.sk?.[id] || 0) > 0; if (kind === 'aura') return (v.auras?.[id] || 0) > 0;
@@ -352,7 +355,7 @@ const Rites = {
     return out; },
   novelty(s, v, rite, rng) { const ev = v.ev, at = ev.pulls + 1;
     if (at === (v.fav === ev.period ? this.newAtFav : this.newAt) && !ev.nw) { const l = this.lacking(s, v, rite, ['relic', 'wings']); const m = l.length ? l : this.lacking(s, v, rite, ['skin', 'aura']); if (m.length) return { ...m[Math.floor(rng() * m.length)], gift: 'new' }; }
-    if (at === this.rareAt) { const l = this.lacking(s, v, rite, ['skin', 'aura']); if (l.length) return { ...l[Math.floor(rng() * l.length)], gift: 'rare' };
+    if (at === this.rareAt && this.feedRand(ev.period, 77) < this.rareShare) { const l = this.lacking(s, v, rite, ['skin', 'aura']); if (l.length) return { ...l[Math.floor(rng() * l.length)], gift: 'rare' };
       const sk = this.skinsOf(rite).filter(k => (v.sk?.[k.id] || 0) < this.copiesFor(this.skinTiers)).sort((a, b) => (v.sk?.[a.id] || 0) - (v.sk?.[b.id] || 0))[0]; if (sk) return { ...this.skinPrize(sk), gift: 'rare' }; }
     return null; },
   roll(v, rite, rng, s) {
@@ -370,7 +373,7 @@ const Rites = {
     ev.pulls++; ev.luck = tier === 'rare' || tier === 'common' ? ev.luck + 1 : 0;
     if (tier === 'ultra') return { kind: 'ultra', id: this.ultra.id, name: this.ultra.name, rarity: 'ultra' };
     if (tier === 'wings') { ev.grand = true; return this.grandOf(rite); }
-    const fresh = k => { if (!s) return null; const l = this.lacking(s, v, rite, [k]); return l.length && rng() < this.preferNew ? l[Math.floor(rng() * l.length)] : null; };
+    const fresh = k => { if (!s || v.ln === 1) return null; const l = this.lacking(s, v, rite, [k]); return l.length && rng() < this.preferNew ? l[Math.floor(rng() * l.length)] : null; };
     if (tier === 'wingset') { const f = fresh('wings'); if (f) return f; const ws = this.wingsOf(rite), w = ws[Math.min(ws.length - 1, Math.floor(rng() * ws.length))]; return { kind: 'wings', id: w.id, name: w.name, rarity: 'mythic' }; }
     if (tier === 'pearl') return { kind: 'item', id: 'dragonPearl', n: 1, rarity: 'epic' };
     if (tier === 'skin') return fresh('skin') || this.skinPrize(this.skinPick(rng, rite));
@@ -457,7 +460,7 @@ const Rites = {
       if (this.tickets(s, rite.id) < need) return { ok: false, err: 'tickets', need };
       v.t[rite.id] -= need;
     }
-    const results = []; for (let i = 0; i < count; i++) { const r = this.give(s, v, this.roll(v, rite, rng, s)); if (r.isNew && r.kind !== 'shards' && r.kind !== 'pet') v.ev.nw = (v.ev.nw || 0) + 1; results.push(r); }
+    const results = []; for (let i = 0; i < count; i++) { const r = this.give(s, v, this.roll(v, rite, rng, s)); if (r.isNew && r.kind !== 'shards' && r.kind !== 'pet') v.ev.nw = (v.ev.nw || 0) + 1; if (r.kind === 'skin' || r.kind === 'wings' || r.kind === 'aura' || (r.kind === 'item' && v.rel?.[r.id])) v.ln = r.isNew ? 1 : 0; results.push(r); }
     const paid = this.settle(s, v, rite, rng);
     this.record(v, results, now);
     const scales = rite.extra === 'dragon' ? this.scalesPerPull * count : 0; if (scales) v.sc = (v.sc || 0) + scales;
@@ -628,7 +631,7 @@ const Rites = {
     if (!Object.entries(v.orbs).every(([k, n]) => this.orbs.some(o => o[0] === k) && int(n) && n >= 1)) return false;
     if (v.wc !== undefined && !(obj(v.wc) && Object.entries(v.wc).every(([k, n]) => (this.riteWingIds().includes(k) || k === this.ultra.id) && Number.isInteger(n) && n >= 1 && n < this.copiesFor(k === this.ultra.id ? this.ultraTiers : this.wingTiers)))) return false;
     if (v.aura && !v.auras[v.aura]) return false;
-    if (!(v.ps === undefined || int(v.ps)) || !(v.fav === undefined || Number.isSafeInteger(v.fav))) return false;
+    if (!(v.ps === undefined || int(v.ps)) || !(v.fav === undefined || Number.isSafeInteger(v.fav)) || !(v.ln === undefined || v.ln === 0 || v.ln === 1)) return false;
     if (v.rel !== undefined && !(obj(v.rel) && Object.entries(v.rel).every(([k, n]) => Object.values(this.relicBy).some(l => l.some(([id]) => id === k)) && int(n) && n >= 1))) return false;
     if (!(v.sc === undefined || int(v.sc)) || !(v.dl === undefined || Number.isInteger(v.dl) && v.dl >= 0 && v.dl <= this.resNeed) || !(v.dt === undefined || Number.isInteger(v.dt) && v.dt >= 0 && v.dt < this.resTargets.length)) return false;
     if (v.hs !== undefined && !(obj(v.hs) && Object.entries(v.hs).every(([k, n]) => !!this.hoardStats[k] && Number.isInteger(n) && n >= 0 && n <= this.hoardMax))) return false;
@@ -871,7 +874,7 @@ function riteExchange(n, count) { $('#modal').close(); if (!Rites.exchange(S, n)
 function riteCard(r, i) {
   const art = r.kind === 'wings' ? `<img src="${artPath(r.id)}" alt="">` : r.kind === 'pet' || r.kind === 'shards' ? `<img class="rt-petart" src="${ritePetSrc(r.id)}" alt="">` : r.kind === 'aura' ? `<img src="${artPath('comp-rites-aura-' + r.id)}" alt="">` : r.kind === 'skin' ? riteSkinArt(r.id, '') : r.kind === 'orb' ? riteOrbIcon(r.id) : (typeof bagIcon === 'function' ? bagIcon(r.id) : '');
   const name = (r.kind === 'item' ? (WonderGear.bagItems.find(b => b.id === r.id)?.name || r.id) : r.kind === 'wings' ? r.name + ' Wings' : r.name) + ((r.kind === 'item' || r.kind === 'shards') && r.n > 1 ? ' ×' + r.n : '');
-  return `<div class="rt-card r-${r.rarity}${r.isNew && r.kind !== 'item' || r.gift ? ' rt-isnew' : ''}" style="--d:${.12 + i * .11}s">${r.isNew ? '<em class="rt-newtag">NEW</em>' : ''}<span class="rt-cart">${art}</span><b>${name}</b>${r.gift ? `<small class="rt-gift">${r.gift === 'rare' ? 'Rare gift' : 'New-prize gift'}</small>` : ''}<small>${RITE_RAR[r.rarity]}${r.tier > 1 ? ' · ' + r.tier + '★' : ''}${r.next ? ' · ' + r.next + ' to next ★' : ''}${r.dust ? ' · +' + r.dust + ' dust' : ''}${r.kind === 'pet' ? (r.isNew ? ' · New pet!' : ' · +' + r.shards + ' shards') : ''}${r.kind === 'skin' ? (r.isNew ? ' · New ' + (r.sk === 'mount' ? 'mount' : r.sk) + '!' : '') : ''}</small>${r.dup ? `<small class="rt-dup">Repeat: ${r.dup.lv ? 'wing Lv.' + r.dup.to + ' (+' + r.dup.lv + ')' : 'max level'} · +${r.dup.quill} Quills${r.dup.plume ? ' · +' + r.dup.plume + ' Plumes' : ''}</small>` : ''}</div>`;
+  return `<div class="rt-card r-${r.rarity}${r.isNew && r.kind !== 'item' || r.gift ? ' rt-isnew' : ''}" style="--d:${.12 + i * .11}s">${r.isNew ? '<em class="rt-newtag">NEW</em>' : ''}<span class="rt-cart">${art}</span><b>${name}</b><small>${RITE_RAR[r.rarity]}${r.tier > 1 ? ' · ' + r.tier + '★' : ''}${r.next ? ' · ' + r.next + ' to next ★' : ''}${r.dust ? ' · +' + r.dust + ' dust' : ''}${r.kind === 'pet' ? (r.isNew ? ' · New pet!' : ' · +' + r.shards + ' shards') : ''}${r.kind === 'skin' ? (r.isNew ? ' · New ' + (r.sk === 'mount' ? 'mount' : r.sk) + '!' : '') : ''}</small>${r.dup ? `<small class="rt-dup">Repeat: ${r.dup.lv ? 'wing Lv.' + r.dup.to + ' (+' + r.dup.lv + ')' : 'max level'} · +${r.dup.quill} Quills${r.dup.plume ? ' · +' + r.dup.plume + ' Plumes' : ''}</small>` : ''}</div>`;
 }
 function riteShow(res) {
   if (typeof bagArtVars === 'function') bagArtVars();
@@ -908,15 +911,13 @@ function riteRates() {
    ${o.treasure ? `<tr class="r-epic"><td>Treasure</td><td>${[...new Set(Rites.treasureBy[rite.id] || [])].map(riteItemName).join(', ')}</td><td>${pct(o.treasure)}</td></tr>` : ''}
    <tr class="r-rare"><td>Rare</td><td>${Rites.rare.map(riteItemName).join(', ')}<br><b>${Rites.focus[rite.id]}:</b> ${(Rites.rareBy[rite.id] || []).map(id => riteItemName(id) + (Rites.rareN[id] > 1 ? ' ×' + Rites.rareN[id] : '')).join(', ')}${Rites.treasureBy[rite.id] ? ', shards of an Epic or Super Rare pet ×' + Rites.shardsN : ''}</td><td>${pct(o.rare)}</td></tr>
    <tr class="r-common"><td>Common</td><td>${Rites.commonOf(rite).map(riteItemName).join(', ')}</td><td>${pct(common)}</td></tr></table>
-   <p>Luck: a full luck bar turns the next small prize into a Wish Orb. ${riteGrandName(rite)} ${rite.pet ? 'is' : 'are'} certain only at pull ${fmt(Rites.grandAt)} of the rite; the aura${o.ultra ? ' and the ultra prize are' : ' is'} never guaranteed. One pull or ten, the odds are the same. Something new: a skin, set wings or relic that drops is one you lack 70% of the time; if nothing new came by pull ${Rites.newAt} of the rite, that pull brings a prize you lack (by pull ${Rites.newAtFav} after a rite of ${Rites.favMin}+ pulls with nothing new), and pull ${Rites.rareAt} always brings a rite skin or aura you lack. Every pull also gives ${Rites.sealPerPull} Rite Seal: in Seals they buy a copy of the prize you choose (grand prize ${fmt(Rites.sealCost.grand)}, aura / skin / wings ${Rites.sealCost.aura}, orb ${Rites.sealCost.orb}); seals are kept between rites.${rite.pet ? ` No wings drop in ${rite.name}; every pull also gives ${Rites.scalesPerPull} Dragon Scales.` : ''}</p></div>`);
+   <p>Luck: a full luck bar turns the next small prize into a Wish Orb. ${riteGrandName(rite)} ${rite.pet ? 'is' : 'are'} certain only at pull ${fmt(Rites.grandAt)} of the rite; the aura${o.ultra ? ' and the ultra prize are' : ' is'} never guaranteed. One pull or ten, the odds are the same. Every pull also gives ${Rites.sealPerPull} Rite Seal: in Seals they buy a copy of the prize you choose (grand prize ${fmt(Rites.sealCost.grand)}, aura / skin / wings ${Rites.sealCost.aura}, orb ${Rites.sealCost.orb}); seals are kept between rites.${rite.pet ? ` No wings drop in ${rite.name}; every pull also gives ${Rites.scalesPerPull} Dragon Scales.` : ''}</p></div>`);
 }
-function riteNovRows(v) { const n = v.fav === v.ev.period ? Rites.newAtFav : Rites.newAt, done1 = v.ev.nw > 0 || v.ev.pulls >= n, d2 = v.ev.pulls >= Rites.rareAt;
-  return `<li class="${done1 ? 'done' : ''}"><b>${n}</b><span>A prize you lack, if nothing new came before${n < Rites.newAt ? ' (sooner: the last rite gave nothing new)' : ''}</span><i>${done1 ? '✓' : fmt(n - v.ev.pulls) + ' to go'}</i></li><li class="${d2 ? 'done' : ''}"><b>${Rites.rareAt}</b><span>A rite skin or aura you lack</span><i>${d2 ? '✓' : fmt(Rites.rareAt - v.ev.pulls) + ' to go'}</i></li>`; }
 function riteSteps() {
   const v = Rites.state(S), rite = Rites.rite(v.ev.period);
   if (rite.claim) return riteAcc();
   popup(`<div class="rt-pop"><h2>Rewards · ${rite.name}</h2><p>${Rites.milestones(rite).length ? 'This rite\'s own rewards, paid automatically as you reach them.' : 'This rite has no pull rewards of its own.'} Tickets for <b>${Rites.rite(v.ev.period + 1).name}</b> (the next rite) are claimed on the Wishwell.</p>
-   <ol class="rt-steps">${Rites.milestones(rite).map(m => `<li class="${v.ev.got.includes(m.at) ? 'done' : v.ev.pulls >= m.at ? 'due' : ''}"><b>${m.at}</b><span>${riteStepText(m, rite)}</span><i>${v.ev.got.includes(m.at) ? '✓' : fmt(Math.max(0, m.at - v.ev.pulls)) + ' to go'}</i></li>`).join('')}${riteNovRows(v)}<li class="${v.ev.grand ? 'done' : ''}"><b>${fmt(Rites.grandAt)}</b><span>${riteGrandName(rite)}, certain (if ${rite.pet ? 'it did' : 'they did'} not drop earlier)</span><i>${v.ev.grand ? '✓' : fmt(Math.max(0, Rites.grandAt - v.ev.pulls)) + ' to go'}</i></li></ol>
+   <ol class="rt-steps">${Rites.milestones(rite).map(m => `<li class="${v.ev.got.includes(m.at) ? 'done' : v.ev.pulls >= m.at ? 'due' : ''}"><b>${m.at}</b><span>${riteStepText(m, rite)}</span><i>${v.ev.got.includes(m.at) ? '✓' : fmt(Math.max(0, m.at - v.ev.pulls)) + ' to go'}</i></li>`).join('')}<li class="${v.ev.grand ? 'done' : ''}"><b>${fmt(Rites.grandAt)}</b><span>${riteGrandName(rite)}, certain (if ${rite.pet ? 'it did' : 'they did'} not drop earlier)</span><i>${v.ev.grand ? '✓' : fmt(Math.max(0, Rites.grandAt - v.ev.pulls)) + ' to go'}</i></li></ol>
    ${Rites.picksOpen(S) > 0 ? `<button class="primary" onclick="ritePick()">${denPlain}Choose your prize</button>` : ''}<button class="primary" onclick="go('wishwell')">${denPlain}Wishwell goals</button></div>`);
 }
 // Accumulative Rewards pop-up (user photos of the reference's dragon gacha): rows by total pulls, Claim / Claimed.

@@ -81,6 +81,7 @@ const MustDo = {
     v.got.push(k); const g = t[1];
     if (g.gold) s.gold = (s.gold || 0) + g.gold; if (g.prisms) s.scales = (s.scales || 0) + g.prisms;
     for (const [id, n] of Object.entries(g.items || {})) WonderGear.bagAdd(s, id, n);
+    if (t[0] >= 300) globalThis.MrPets?.mustDrip?.(s);   // Mythic pets: one shard a day from the top chest (mrpets.js)
     const dice = globalThis.Treasure?.earn?.(s, 'must', now, k) || 0; // Treasure Hunt: Compass Dice from the 120 / 300 chests
     return dice ? { ...g, dice } : g;
   },

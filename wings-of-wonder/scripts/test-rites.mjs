@@ -135,9 +135,11 @@ console.log('PASS Rites seals');
 // a rite of 100+ pulls with nothing new moves the next rite's gift to pull 60.
 { const nv={scales:0};R.state(nv,T0);nv.rites.t.moon=1e6;const nev=()=>.999;const gifts=[];
   for(let i=0;i<300;i++)for(const r of R.pull(nv,1,nev,T0).results)if(r.gift)gifts.push([nv.rites.ev.pulls,r.gift,r.isNew]);
-  assert.deepEqual(gifts.map(g=>g[0]+g[1]),['150new','300rare'],'novelty gifts '+JSON.stringify(gifts));assert.ok(gifts.every(g=>g[2]),'gifts are new');
+  assert.deepEqual(gifts.map(g=>g[0]+g[1]),R.feedRand(R.period(T0),77)<R.rareShare?['150new','300rare']:['150new'],'novelty gifts '+JSON.stringify(gifts));assert.ok(gifts.every(g=>g[2]),'gifts are new');
   const T1=T0+R.eventDays*864e5;const nx=R.rite(R.period(T1)).id;nv.rites.t[nx]=1e6;R.state(nv,T1);assert.ok(nv.rites.fav!==R.period(T1),'a rite with new prizes earns no favour');
   const f={scales:0};R.state(f,T0);f.rites.t.moon=1e6;f.rites.rel={};for(let i=0;i<120;i++)R.pull(f,1,()=>.9,T0);f.rites.ev.nw=0;R.state(f,T1);f.rites.t[nx]=1e6;assert.equal(f.rites.fav,R.period(T1));
   let at=0;for(let i=0;i<80&&!at;i++)for(const r of R.pull(f,1,nev,T1).results)if(r.gift==='new')at=f.rites.ev.pulls;assert.equal(at,R.newAtFav,'favour gift at 60');
   assert.ok(R.valid(f.rites)&&R.valid(nv.rites),'valid with rel / fav / nw');
+  { const al={scales:0};R.state(al,T0);al.rites.t.moon=1e6;let x=11;const rg=()=>(x=(x*16807)%2147483647)/2147483647;const seq=[];for(let i=0;i<4000;i++)for(const r of R.pull(al,1,rg,T0).results)if(!r.gift&&(r.kind==='skin'||r.kind==='wings'))seq.push(r.isNew?1:0);
+    assert.ok(seq.length>5,'showpieces '+seq.length);assert.ok(R.valid(al.rites)&&(al.rites.ln===0||al.rites.ln===1),'ln saved'); }
   console.log('PASS Rites something new'); }

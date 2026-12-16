@@ -20345,3 +20345,10 @@ body[data-screen=mrPets] #stage>header,body[data-screen=mrPets] #nav,body[data-s
 #main .mr-room .mr-card h4 small{font:600 13px Arial,sans-serif;color:#8a7a6a}
 #main .mr-room .mr-lad li span{color:inherit}
 #main .mr-room .mr-wallet{color:#3a2a14}
+.mr-grow{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center}.mr-grow h4,.mr-grow .mr-src{grid-column:1/-1}
+.mr-bar{position:relative;height:22px;border-radius:999px;background:#efe6d2;overflow:hidden}.mr-bar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#c58cff,#ff8ac8)}
+#main .mr-room .mr-bar b{position:relative;display:block;text-align:center;font:800 13px/22px Arial,sans-serif;color:#3a1a4a}
+#main .mr-room button.mr-up{padding:8px 16px;border-radius:999px;border:1px solid #c79a2a;background:linear-gradient(#fff3c4,#f2d06e);color:#4a2c06;font:800 15px/1.1 Arial,sans-serif;text-shadow:none;box-shadow:none;width:auto;min-height:0}
+#main .mr-room button.mr-up:disabled{background:#eee7d8;border-color:#d8cdb4;color:#8a7a6a}
+#main .mr-room p.mr-src{font-size:12px;color:#8a7a6a}
+#main .mr-room p.mr-win{margin:0;text-align:center;font:800 14px Arial,sans-serif;color:#8a7a6a}#main .mr-room p.mr-win.on{color:#c0392b}
