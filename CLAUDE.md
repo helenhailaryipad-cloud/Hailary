@@ -4711,3 +4711,10 @@ opens `settingsOpen(tab)` (`src/settings.js`, rules `WowSettings`, light pop-up 
   gain = coin / level up; a capture click on any button = tap). Music: calm loop Am - F - C - G (pad + plucked pentatonic notes through an
   echo, `musicTick` schedules ahead). Starts on the first touch (iPad rule); suspended while the page is hidden or power saving is on.
   Basic tab "Sound": Music 40 / Sound effects 70 by default (sliders, `setVol`). Placeholders.
+- Music by place (same day, user: "in the reference fishing starts another tune, dungeons have battle music, it keeps changing"): five
+  themes in `WowAudio.themes` (calm: home and rooms; battle: dungeon halls, Cloud War, Sky Contest, Totem Arena, Pet Siege, Resource
+  Realms, Hunting, Titans; nature: Fishing, Garden, Gathering, Treasure Hunt, World Map, Challenge; play: mini games; magic: Star Rites,
+  Summon, Wishwell, shops, Top-up, Elite Sale, Supreme Set, SVIP, Fashion, Friendship, Blossom Vow, Titles, Grace), chosen from
+  `body[data-screen]` every 200 ms (`place`, `themeFor`); a change cross-fades (each theme run has its own gain, `startTheme`, `fadeOut`).
+  Battle = 150 bpm D minor with kick / snare / hats and a pulsing bass; nature = slow flute with vibrato and bells; play = bouncy plucks;
+  magic = chord arpeggios. Loudness evened out by offline renders (rms .033-.049). A new screen: add its id to `place`.

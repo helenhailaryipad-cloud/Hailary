@@ -1,11 +1,11 @@
 'use strict';
 // Sound and music (2026-12-16, Settings "Sound"; the game had no audio at all). Everything is synthesized with Web Audio,
 // no sound files: short effects (tap, hit, crit, pet zap, hurt, reward, pull, level up, win, lose) and a calm ambient music loop
-// (pad chords + a soft plucked pentatonic melody through an echo). Volumes 0-100 live in the device settings
+// (five place themes: calm, battle, nature, play, magic; see `themes` / `place`). Volumes 0-100 live in the device settings
 // (`WowSettings` keys `sound`, `music`). The context starts on the first touch (iPad rule), stops while the page is hidden or
 // power saving is on. Hooks wrap existing game functions once all scripts have loaded (`wowAudioHook`).
 const WowAudio = {
-  ctx: null, fx: null, mus: null, out: null, last: {}, musicOn: false, musicNext: 0, musicStep: 0, timer: 0,
+  ctx: null, fx: null, mus: null, out: null, last: {}, musicOn: false, cur: null, timer: 0,
   gap: { tap: 60, hit: 85, crit: 120, zap: 140, hurt: 180, reward: 250, coin: 120, pull: 300, levelup: 800, win: 800, lose: 800, open: 120 },
   vol(k) { try { const v = WowSettings.get()[k]; return Math.max(0, Math.min(100, v == null ? 0 : v)) / 100; } catch { return 0; } },
   unlock() {
@@ -65,39 +65,105 @@ const WowAudio = {
     win() { this.notes([523, 659, 784], .11, { vol: .1, type: 'triangle', dur: .22 }); this.tone(1047, .7, { vol: .1, type: 'triangle', at: .33, a: .02 }); this.tone(523, .7, { vol: .06, at: .33, a: .02 }); this.notes([2093, 2637], .06, { vol: .03, at: .45, dur: .5 }); },
     lose() { this.notes([392, 330, 262], .2, { vol: .08, dur: .4 }); this.tone(196, .8, { vol: .05, at: .6, a: .05 }); },
   },
-  // ---- music: Am - F - C - G, 4 s a chord, pad + soft plucks through an echo ----
-  chords: [[220, 261.6, 329.6], [174.6, 220, 261.6], [196, 261.6, 329.6], [196, 246.9, 293.7]],
-  scale: [440, 523.3, 587.3, 659.3, 784, 880, 1046.5],
+  // ---- music: one theme per place (2026-12-16, user: "on fishing another tune starts at once, the dungeons have battle music, it
+  // keeps changing"). Themes: calm (home and rooms), battle (fights, wars), nature (fishing, garden, pool, map), play (mini games),
+  // magic (Star Rites, summons, shops, fashion). A theme change cross-fades over about a second (old notes fade on their own gain).
+  N: { A2: 110, Bb2: 116.5, C3: 130.8, D3: 146.8, E3: 164.8, F3: 174.6, G3: 196, A3: 220, Bb3: 233.1, C4: 261.6, D4: 293.7, E4: 329.6,
+    F4: 349.2, G4: 392, A4: 440, Bb4: 466.2, C5: 523.3, D5: 587.3, E5: 659.3, F5: 698.5, G5: 784, A5: 880, C6: 1046.5, D6: 1174.7, E6: 1318.5 },
+  themes: {
+    calm: { beat: .5, per: 8, chords: [['A3', 'C4', 'E4'], ['F3', 'A3', 'C4'], ['G3', 'C4', 'E4'], ['G3', 'B3', 'D4']], scale: ['A4', 'C5', 'D5', 'E5', 'G5', 'A5', 'C6'],
+      pad: ['triangle', .05, 900], lead: ['sine', .045, 1.1, .7, .25] },
+    battle: { beat: .2, per: 16, chords: [['D3', 'A3', 'D4'], ['Bb2', 'F3', 'Bb3'], ['C3', 'G3', 'C4'], ['A2', 'E3', 'A3']], scale: ['D5', 'E5', 'F5', 'G5', 'A5', 'C6', 'D6'],
+      pad: ['sawtooth', .04, 650], lead: ['square', .035, .22, .45, .12], bass: [1, 0, 1, 1, 0, 1, 1, 0], drums: true },
+    nature: { beat: .6, per: 8, chords: [['C4', 'E4', 'G4'], ['A3', 'C4', 'E4'], ['F3', 'A3', 'C4'], ['G3', 'B3', 'D4']], scale: ['C5', 'D5', 'E5', 'G5', 'A5', 'C6'],
+      pad: ['sine', .045, 700], lead: ['flute', .05, 1.4, .4, .08], bell: true },
+    play: { beat: .26, per: 8, chords: [['C4', 'E4', 'G4'], ['G3', 'B3', 'D4'], ['A3', 'C4', 'E4'], ['F3', 'A3', 'C4']], scale: ['C5', 'D5', 'E5', 'G5', 'A5', 'C6', 'D6', 'E6'],
+      pad: ['triangle', .05, 1200], lead: ['triangle', .08, .2, .8, .5], bass: [1, 0, 0, 0, 1, 0, 0, 0], hat: true },
+    magic: { beat: .4, per: 8, chords: [['F3', 'A3', 'C4', 'E4'], ['E3', 'G3', 'B3', 'D4'], ['D3', 'F3', 'A3', 'C4'], ['C3', 'E3', 'G3', 'B3']], scale: [],
+      pad: ['triangle', .04, 1500], arp: true },
+  },
+  // which theme a screen plays
+  place: {
+    battle: ['dungeon', 'cloudWar', 'cityContest', 'isleArena', 'siege', 'realms', 'cityHunting', 'titans'],
+    nature: ['fishing', 'cards', 'garden', 'gathering', 'treasure', 'worldMap', 'cityExplore'],
+    play: ['games', 'pairs', 'cascade', 'merge', 'jungle', 'burrow', 'party', 'defense', 'defenseLobby', 'vale'],
+    magic: ['rites', 'citySummon', 'wishwell', 'topup', 'festTop', 'shop', 'eliteSale', 'citySupreme', 'patron', 'huntHall', 'bossWheel', 'fashion', 'pact', 'vow', 'titles', 'grace'],
+  },
+  themeFor(screenId) { for (const k in this.place) if (this.place[k].includes(screenId)) return k; return 'calm'; },
+  hz(n) { return this.N[n] || (n === 'B3' ? 246.9 : n === 'B2' ? 123.5 : 440); },
   musicCheck() {
     const want = !!this.ctx && this.vol('music') > 0 && !this.quiet();
     if (want && !this.musicOn) {
-      this.musicOn = true; this.musicNext = this.ctx.currentTime + .2; this.musicStep = 0;
+      this.musicOn = true; this.cur = null;
       if (!this.echo) { const c = this.ctx, d = c.createDelay(1); d.delayTime.value = .42; const fb = c.createGain(); fb.gain.value = .35; const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1800; d.connect(lp); lp.connect(fb); fb.connect(d); lp.connect(this.mus); this.echo = d; }
-      this.timer = setInterval(() => this.musicTick(), 250);
-    } else if (!want && this.musicOn) { this.musicOn = false; clearInterval(this.timer); this.timer = 0; }
+      this.timer = setInterval(() => this.musicTick(), 200); this.musicTick();
+    } else if (!want && this.musicOn) { this.musicOn = false; clearInterval(this.timer); this.timer = 0; if (this.cur) { this.fadeOut(this.cur); this.cur = null; } }
+  },
+  fadeOut(run) { const t = this.ctx.currentTime; run.g.gain.cancelScheduledValues(t); run.g.gain.setTargetAtTime(0, t, .35); setTimeout(() => { try { run.g.disconnect(); } catch { /* */ } }, 4000); },
+  startTheme(name) {
+    const c = this.ctx, g = c.createGain(), t = c.currentTime;
+    g.gain.setValueAtTime(0.0001, t); g.gain.setTargetAtTime(1, t + .25, .45); g.connect(this.mus);
+    if (this.cur) this.fadeOut(this.cur);
+    this.cur = { name, th: this.themes[name], g, step: 0, next: t + .3 };
   },
   musicTick() {
     if (!this.ctx || !this.musicOn) return;
     if (this.quiet()) { this.musicCheck(); if (this.ctx.state === 'running') this.ctx.suspend().catch(() => {}); return; }
-    const c = this.ctx, beat = .5; // 120 steps of a half second = one loop of 16 s per chord cycle
-    while (this.musicNext < c.currentTime + 1.2) {
-      const t = this.musicNext, i = this.musicStep, ch = this.chords[Math.floor(i / 8) % 4];
-      if (i % 8 === 0) ch.forEach((f, k) => this.pad(f, t, beat * 8, k));
-      const seed = Math.sin(i * 12.9898) * 43758.5453, r = seed - Math.floor(seed);
-      if (i % 2 === 0 ? r < .7 : r < .25) { const pick = this.scale[Math.floor(r * 997) % this.scale.length]; this.pluck(pick, t); }
-      this.musicStep++; this.musicNext += beat;
-    }
+    const scr = (typeof document !== 'undefined' && document.body && document.body.dataset.screen) || 'home', want = this.themeFor(scr);
+    if (!this.cur || this.cur.name !== want) this.startTheme(want);
+    const c = this.ctx, run = this.cur, th = run.th;
+    if (run.next < c.currentTime) run.next = c.currentTime + .05;
+    while (run.next < c.currentTime + 1) { this.playStep(run, th, run.step, run.next); run.step++; run.next += th.beat; }
   },
-  pad(f, t, dur, k) {
-    const c = this.ctx, g = c.createGain(), o = c.createOscillator(), lp = c.createBiquadFilter();
-    o.type = 'triangle'; o.frequency.value = f; o.detune.value = (k - 1) * 6; lp.type = 'lowpass'; lp.frequency.value = 900;
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(.05, t + 1.4); g.gain.setValueAtTime(.05, t + dur - 1.2); g.gain.exponentialRampToValueAtTime(0.0001, t + dur + .6);
-    o.connect(lp); lp.connect(g); g.connect(this.mus); o.start(t); o.stop(t + dur + .7);
+  playStep(run, th, i, t) {
+    const per = th.per, ch = th.chords[Math.floor(i / per) % th.chords.length].map(n => this.hz(n)), pos = i % per, beat = th.beat;
+    const seed = Math.sin(i * 12.9898 + th.beat * 7) * 43758.5453, r = seed - Math.floor(seed);
+    if (pos === 0) ch.forEach((f, k) => this.pad(run, th, f, t, beat * per, k));
+    if (th.bass && th.bass[pos % th.bass.length]) this.bass(run, th, ch[0] / 2, t, beat * .9);
+    if (th.drums) { if (pos % 8 === 0 || pos % 8 === 6) this.kick(run, t); if (pos % 8 === 4) this.snare(run, t); if (pos % 2 === 1) this.hat(run, t, .012); }
+    if (th.hat && pos % 2 === 1) this.hat(run, t, .008);
+    if (th.lead) { const [, , , on, off] = th.lead; if (pos % 2 === 0 ? r < on : r < off) this.lead(run, th, this.hz(th.scale[Math.floor(r * 997) % th.scale.length]), t); }
+    if (th.bell && pos % 8 === 5 && r < .5) this.bellNote(run, this.hz(['C6', 'E6', 'G5'][Math.floor(r * 3)]), t);
+    if (th.arp) { const up = ch.concat(ch.map(f => f * 2)), n = up[pos % up.length] * 2; this.chime(run, n, t); }
   },
-  pluck(f, t) {
-    const c = this.ctx, g = c.createGain(), o = c.createOscillator();
-    o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(.045, t + .01); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.1);
-    o.connect(g); g.connect(this.mus); g.connect(this.echo); o.start(t); o.stop(t + 1.2);
+  voice(run, type, f, t, dur, vol, cut, a = .01, echo = false) {
+    const c = this.ctx, o = c.createOscillator(), g = c.createGain(); let out = o;
+    if (type === 'flute') { o.type = 'sine'; const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 5.2; lg.gain.value = f * .006; lfo.connect(lg); lg.connect(o.frequency); lfo.start(t); lfo.stop(t + dur + .1); }
+    else o.type = type;
+    o.frequency.value = f;
+    if (cut) { const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = cut; o.connect(lp); out = lp; }
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    out.connect(g); g.connect(run.g); if (echo && this.echo) g.connect(this.echo); o.start(t); o.stop(t + dur + .1);
+  },
+  pad(run, th, f, t, dur, k) {
+    const c = this.ctx, [type, vol, cut] = th.pad, g = c.createGain(), o = c.createOscillator(), lp = c.createBiquadFilter();
+    o.type = type; o.frequency.value = f; o.detune.value = (k - 1) * 6; lp.type = 'lowpass'; lp.frequency.value = cut;
+    const att = Math.min(1.4, dur / 4);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + att); g.gain.setValueAtTime(vol, t + Math.max(att, dur - .8)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur + .5);
+    o.connect(lp); lp.connect(g); g.connect(run.g); o.start(t); o.stop(t + dur + .6);
+  },
+  lead(run, th, f, t) { const [type, vol, dur] = th.lead; this.voice(run, type, f, t, dur, vol, type === 'square' ? 1800 : 0, type === 'flute' ? .08 : .01, true); },
+  bass(run, th, f, t, dur) { this.voice(run, th.drums ? 'sawtooth' : 'triangle', f, t, dur, th.drums ? .085 : .09, th.drums ? 420 : 0, .01); },
+  bellNote(run, f, t) { this.voice(run, 'triangle', f, t, 2.2, .025, 0, .005, true); this.voice(run, 'sine', f * 2.01, t, 1.2, .01, 0, .005); },
+  chime(run, f, t) { this.voice(run, 'sine', f, t, .9, .028, 0, .005, true); this.voice(run, 'triangle', f * 2, t, .35, .008, 0, .005); },
+  kick(run, t) {
+    const c = this.ctx, o = c.createOscillator(), g = c.createGain();
+    o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(42, t + .14);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(.12, t + .005); g.gain.exponentialRampToValueAtTime(0.0001, t + .22);
+    o.connect(g); g.connect(run.g); o.start(t); o.stop(t + .25);
+  },
+  noiseBuf() { if (!this.nb) { const c = this.ctx, n = c.sampleRate * .3 | 0, b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; this.nb = b; } return this.nb; },
+  snare(run, t) {
+    const c = this.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = this.noiseBuf(); f.type = 'bandpass'; f.frequency.value = 1800; f.Q.value = .8;
+    g.gain.setValueAtTime(.06, t); g.gain.exponentialRampToValueAtTime(0.0001, t + .16);
+    s.connect(f); f.connect(g); g.connect(run.g); s.start(t); s.stop(t + .2);
+  },
+  hat(run, t, vol) {
+    const c = this.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = this.noiseBuf(); f.type = 'highpass'; f.frequency.value = 7000;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + .05);
+    s.connect(f); f.connect(g); g.connect(run.g); s.start(t); s.stop(t + .07);
   },
 };
 function wowSfx(name) { WowAudio.sfx(name); }
