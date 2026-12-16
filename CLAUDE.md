@@ -4749,3 +4749,22 @@ User photo of a free VIP5 reference account's World Boss wheel (15 kills, every 
 `WHEEL_SVIP` steps 20 / 25 / 30 need SVIP 4 / 5 / 6 (`stepNeed`, `stepOpen`; `stepClaim` refuses, blocked steps do not carry over), and
 `spin` lands on a prism field only when every other field is open. UI rows carry an SVIP tag and an "Increase SVIP" button (opens SVIP);
 rules text says so. Sim (120 days, full free bot): prisms ~12.8k left instead of ~36.6k (the wheel paid it ~264 a day).
+
+## Mythic top-up pets (2026-12-16)
+User photos of the reference's two pets sold for euros (three packs each; 5-star Adult form, 6-star Ultimate form; active skill with two
+tags PVP + AOE / Boss DMG, 500% to 3 targets, shield / 3 s bind, x1.5 to bosses; "Total Attributes of Wind Pets" 1.5 ... 10% by star level;
+pair aura "any two of these pets: all pets' damage +10%"; "players from other servers buy them to the max at once"). Own names and art:
+`src/mrpets.js` (rules `MrPets`, UI below `MRPETS_UI`, CSS "Mythic top-up pets" `.mr-*`), screen `mrPets`, home promo "Mythic Pets"
+(`cityIcon` 'mrpet', after First Top-up), Pets Gallery button "Packs" / "View packs" (`petUnlock` opens it; Legendary is no longer
+unlockable for gold either: Star Rites only).
+- Pets: `familiarGroups` row 'Mythic' (group 6): d64 Lunaveil Oracle (Adult "Moonveil Fox", skill Moonfall Rite: shield 50% max HP for
+  10 s, x1.5 vs bosses) and d65 Twin Nightshade (Adult "Twin Shadekits", skill Twinfang Eclipse: 3 s bind via `stunFoe`; its bolts +65%
+  while the Oracle's shield is up). Never summoned, no shard stars (`starFamiliar` refuses Mythic).
+- Packs in order (`packs`, `grant`, `why`): EUR 10.99 = 5-star + 680 prisms, 21.99 = 6-star Ultimate + 1,360, 32.99 = Awakening 12 + 2,040
+  (struck prices x3). Payment NOT connected: `mrAsk` info card; `?debug=1` Test purchase `mrPay` (`cuPaid`).
+- Effects: skill every `cd` 20 s (first after 6) instead of the normal Pet's Ultimate for that pet (dungeon-crawl.js `petSupport`, banner),
+  skill % 350 / 450 / 500 (`skillPct`); every pet's ATK and bolts +3 / 5 / 5.5 ... 10 % (`allPct`, `atkMul` in `petAttack`); both in the
+  team (lead or Primary slots) all bolts +`pair` 10% (`boltMul` in `petBolt`). Pictures by form (`art`, `petPicture`, `petArtId`).
+- Art (image model, ref = familiar-54 style): `art-source/mrpets/<oracle|nightshade>-<adult|ultimate>.webp` -> `familiar-64[u]`,
+  `familiar-65[u]`, `pet-anim-familiar-64[u]` / `65[u]` by `scripts/build-mrpets-art.py`. Optional save `S.mrpet {b:{id:[n]}, aw:{id:n}}`
+  (`MrPets.valid`). Placeholders. Not built: awakening past 12 (later packs), PvP effects.

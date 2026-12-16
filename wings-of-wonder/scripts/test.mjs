@@ -60,7 +60,7 @@ vm.runInContext(fs.readFileSync('src/ascent.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/starform.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/lumenvine.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/starmask.js','utf8'),context);
-vm.runInContext(fs.readFileSync('src/rankrush.js','utf8'),context);vm.runInContext(fs.readFileSync('src/hunthall.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/rankrush.js','utf8'),context);vm.runInContext(fs.readFileSync('src/hunthall.js','utf8'),context);vm.runInContext(fs.readFileSync('src/mrpets.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/relics.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/mind.js','utf8'),context);vm.runInContext(fs.readFileSync('src/advance.js','utf8'),context);vm.runInContext(fs.readFileSync('src/unlocks.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/titans.js','utf8'),context);
@@ -2826,3 +2826,9 @@ WonderScale.power=()=>1;if(cloudFightSecs('Guard')!==CLOUD_FIGHT.Guard)throw Err
 WonderScale.power=()=>stats().power/CLOUD_EVEN.Elite*2;if(Math.abs(cloudFightSecs('Elite')-CLOUD_FIGHT.Elite*2)>1e-6)throw Error('half the even power = twice the time');
 WonderScale.power=ws;S=keep}`,context);
 console.log('PASS: Cloud War: weak heroes fight a defender longer (up to x4), above the even power everyone fights the base time');
+vm.runInContext(`{const M=MrPets,s=defaults();normalizeAdventure(s);if(!WonderGear.familiars.some(p=>p.id==='d64'&&p.rarity==='Mythic'))throw Error('MR pets in the catalog');
+const a0=WonderGear.petAttack(s,'d1');if(M.grant(s,'d64',2))throw Error('packs in order');const k=M.grant(s,'d64',1);if(!k||!s.owned.includes('d64')||s.petStars.d64!==5||M.ultimate(s,'d64')||M.allPct(s,'d64')!==3||s.scales<680)throw Error('pack 1: 5-star adult');
+if(WonderGear.petAttack(s,'d1')<=a0)throw Error('MR raises every pet ATK');M.grant(s,'d64',2);M.grant(s,'d64',3);if(!M.ultimate(s,'d64')||M.awaken(s,'d64')!==12||M.skillPct(s,'d64')!==500||M.allPct(s,'d64')!==5.5||M.grant(s,'d64',3))throw Error('packs 2 / 3');
+if(WonderGear.starFamiliar(s,'d64'))throw Error('no shard stars for MR');M.grant(s,'d65',1);s.dragon='d64';s.petPartners=['d65',null];if(!M.pairOn(s))throw Error('pair aura');if(!valid(s)||M.valid({b:{d64:[4]},aw:{}}))throw Error('MR save');
+const pool=WonderGear.familiars.filter(p=>p.rarity==='Super Rare');if(pool.some(p=>p.id==='d64'))throw Error('never summoned')}`,context);
+console.log('PASS: Mythic pets: three packs in order (5-star adult, 6-star ultimate, awakening 12), every pet stronger, pair aura, never from shards or summons');

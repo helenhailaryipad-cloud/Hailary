@@ -208,7 +208,9 @@ const familiarGroups=[
  ['Super Rare','#f3bf70',8,285,'Eclipse Halo|Nebula Leviathan|Pearl Seraph|Inferno Mask|Emerald Void|Amethyst Hydra|Mooncoil|Obsidian Flare|Aurora Ribbon|Starborn'],
  ['Fairies','#c5aced',3,145,'Bluebell|Firefly Pixie|Dreamveil|Bubblewing|Leafmask|Wishstar|Frost Sylph|Lunamoth|Rosewing|Prism Fae'],
  // Legendary: only from Star Rites (Dragon Hoard's grand prize, user photos of the reference's dragon gacha), never summoned
- ['Legendary','#ffb347',10,380,'Hoardflame Dragon']
+ ['Legendary','#ffb347',10,380,'Hoardflame Dragon'],
+ // Mythic (MR): only from real-money packs (mrpets.js, 2026-12-16), never summoned, never for gold
+ ['Mythic','#ff7ad1',10,420,'Lunaveil Oracle|Twin Nightshade']
 ];
 const familiars=familiarGroups.flatMap(([family,color,start,base,names],group)=>names.split('|').map((name,i)=>{
  const index=4+group*10+i,id='d'+index;
@@ -258,7 +260,7 @@ function synthesizePet(s,tier,ids,rng=Math.random){
  if(isNew)s.owned.push(p.id);else addPetSpare(s,p.id);
  return {id:p.id,isNew};
 }
-function petAttack(s,id){return Math.round(((familiarById[id]?.power??[60,150,190,280][Number(id.slice(1))])+12*globalThis.WonderScale.grow(petLevel(s,id)-petStarts[id])+30*(id==='d1'?s.emberStars||0:s.petStars?.[id]||0))*(1+PET_STAR_PCT*(id==='d1'?s.emberStars||0:s.petStars?.[id]||0))*(1+petRebirthAtk*petRebirth(s,id))*(typeof PetEvo!=='undefined'?PetEvo.atkMul(s,id):1))}
+function petAttack(s,id){return Math.round(((familiarById[id]?.power??[60,150,190,280][Number(id.slice(1))])+12*globalThis.WonderScale.grow(petLevel(s,id)-petStarts[id])+30*(id==='d1'?s.emberStars||0:s.petStars?.[id]||0))*(1+PET_STAR_PCT*(id==='d1'?s.emberStars||0:s.petStars?.[id]||0))*(1+petRebirthAtk*petRebirth(s,id))*(typeof PetEvo!=='undefined'?PetEvo.atkMul(s,id):1)*(globalThis.MrPets?MrPets.atkMul(s):1))}
 function petTeam(s){
  const used=new Set([s.dragon]);
  function slots(source,n){
@@ -433,7 +435,8 @@ function validPetGear(g){return g===undefined||Array.isArray(g)&&g.length===3&&g
 // Damage of one bolt of the pet in `slot`. ctx: first bolt of the hall, enemy health ratio, boss, this pet's bolt number.
 function petBolt(s,slot,id,ctx={},rng=Math.random){
  const have=new Set(talentIds(s,slot)),gear=petGearBonus(s,slot);
- let dmg=(petAttack(s,id)+gear.atk)*petHit*(1+gear.dmg/100)*(typeof PetEvo!=='undefined'?PetEvo.boltMul(s,id):1);   // Pet Evolution: bigger bolts (petevo.js)
+ let dmg=(petAttack(s,id)+gear.atk)*petHit*(1+gear.dmg/100)*(typeof PetEvo!=='undefined'?PetEvo.boltMul(s,id):1)*(globalThis.MrPets?MrPets.boltMul(s)/MrPets.atkMul(s):1);   // Pet Evolution: bigger bolts (petevo.js)
+ if(ctx.mrShield&&id==='d65')dmg*=1.65;   // Twin Nightshade while Moonfall Rite's shield is up (mrpets.js)
  if(have.has('fang'))dmg*=1.25;
  if(have.has('surge'))dmg*=.9+rng()*.6;
  if(have.has('star')&&rng()<.2)dmg*=2;
@@ -1052,6 +1055,7 @@ function addPetShards(s,id,n){
 function petStarFund(s,id){return petShards(s,id)+petSpares(s,id)*petShardNeed}
 function petStarCost(s,id){const st=s.petStars?.[id]||0;return st>=petStarShards.length?null:petStarShards[st]}
 function starFamiliar(s,id){
+ if(familiarById[id]?.rarity==='Mythic')return false;   // Mythic stars only from their packs (mrpets.js)
  const cost=petStarCost(s,id);if(!familiarById[id]||!s.owned.includes(id)||cost===null||petStarFund(s,id)<cost)return false;
  let left=petShards(s,id)-cost;
  while(left<0){const sp=petSpares(s,id)-1;if(sp)s.petSpares[id]=sp;else delete s.petSpares[id];left+=petShardNeed}

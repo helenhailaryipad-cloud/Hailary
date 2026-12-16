@@ -11,7 +11,7 @@ const PET_ULT_FIRST=5,PET_ULT_EVERY=12,PET_ULT_MUL=4,PET_ULT_S=2.1,PET_ULT_Y=180
 function petUltName(id){const col=(typeof item==='function'&&item(id)?.color)||'#ffaa44',n=parseInt(String(col).slice(1,7),16)||0,r=(n>>16)/255,gg=(n>>8&255)/255,b=(n&255)/255,mx=Math.max(r,gg,b),mn=Math.min(r,gg,b);let h=0;
  if(mx>mn){const d=mx-mn;h=mx===r?((gg-b)/d+6)%6:mx===gg?(b-r)/d+2:(r-gg)/d+4;h*=60}
  if(mx-mn<.12)return 'Moonlit Howl';return [[22,'Emberstorm'],[62,'Sunburst Roar'],[165,'Verdant Tempest'],[255,'Tidal Crash'],[310,'Starfall Surge'],[345,'Rosefire Rush'],[361,'Emberstorm']].find(x=>h<x[0])[1]}
-function petArtId(id){return Number(id.slice(1))>3?'familiar-'+id.slice(1):id}
+function petArtId(id){if(typeof MrPets!=='undefined'&&MrPets.is(id)&&typeof S!=='undefined')return MrPets.art(S,id);return Number(id.slice(1))>3?'familiar-'+id.slice(1):id}
 // Pet animation (user: "animate the three pets beside her"): sheets `pet-anim-<art>` from scripts/build-pet-anim.py hold
 // three cells (painting, breath, attack); the pet's picture square sits at PET_ANIM_PAD..+PET_ANIM_SQ of a cell, so a
 // frame lines up with the plain picture. Idle and strike: see drawPetAnim.
@@ -127,15 +127,26 @@ function petSupport(g,dt){
  // Pet's Ultimate (user 2026-12-11, photo of the reference's fight with the pet's "Blazing Inferno" banner): every
  // PET_ULT_EVERY seconds of fighting the lead pet unleashes its ultimate for PET_ULT_MUL of its bolt; a banner with the pet
  // and the skill's name sweeps across the hall (drawPetUlt). Placeholders.
- if(pets.length){a.ultCd=(a.ultCd??PET_ULT_FIRST)-dt;if(a.ultCd<=0){a.ultCd=PET_ULT_EVERY;const p=pets[0],col=item(p.id).color||'#ffb050';p.kick=PET_KICK;
+ const ultPet=pets.find(q=>!(typeof MrPets!=='undefined'&&MrPets.is(q.id)));   // a Mythic pet casts its own skill instead (below)
+ if(ultPet){a.ultCd=(a.ultCd??PET_ULT_FIRST)-dt;if(a.ultCd<=0){a.ultCd=PET_ULT_EVERY;const p=ultPet,col=item(p.id).color||'#ffb050';p.kick=PET_KICK;
   g.ult={id:p.id,name:petUltName(p.id),pet:item(p.id).name,col,at:g.clock};(g.skillAt||(g.skillAt={})).ultCD=g.clock;
   a.petShots.push({x:p.x+16,y:p.y-40,tx:a.enemy.x,ty:a.enemy.y-(g.enemy.boss?110:70),life:.4,max:.4,color:col,sz:2.6});
   battleDamage(Math.round(WonderGear.petBolt(S,p.slot,p.id,{enemyRatio:g.enemy.hp/g.enemy.maxhp,boss:!!g.enemy.boss,count:0})*PET_ULT_MUL),false,'ult');battleLog(item(p.id).name+' unleashes '+g.ult.name+'!');
   if(g.ended||a.exitReady||g.transition>0)return true}}
+ // Mythic pets (mrpets.js): their own active skill every MrPets.cd seconds, with the ultimate banner
+ if(g.mrShieldUntil&&g.clock>g.mrShieldUntil){g.shield=0;g.mrShieldUntil=0}
+ if(typeof MrPets!=='undefined')for(const p of pets){const m=MrPets.byId(p.id);if(!m||!MrPets.owns(S,p.id))continue;p.mrCd=(p.mrCd??MrPets.first)-dt;if(p.mrCd>0)continue;p.mrCd=MrPets.cd;p.kick=PET_KICK;
+  g.ult={id:p.id,name:m.skill,pet:MrPets.formName(S,p.id),col:m.color,at:g.clock};
+  a.petShots.push({x:p.x+16,y:p.y-40,tx:a.enemy.x,ty:a.enemy.y-(g.enemy.boss?110:70),life:.45,max:.45,color:m.color,sz:3});
+  const d=WonderGear.petBolt(S,p.slot,p.id,{enemyRatio:g.enemy.hp/g.enemy.maxhp,boss:!!g.enemy.boss,count:0})*MrPets.skillPct(S,p.id)/100*(m.bossMul&&g.enemy.boss?m.bossMul:1);
+  if(m.shield){const sh=Math.round(g.maxhp*m.shield);g.shield=Math.max(g.shield||0,sh);g.maxshield=Math.max(g.maxshield||0,sh);g.mrShieldUntil=g.clock+10;g.stunFree=Math.max(g.stunFree||0,0)}
+  if(m.stun&&g.enemy.hp>0&&typeof stunFoe==='function'&&stunFoe(g,m.stun))g.particles.push({text:'SHADOW BIND',x:a.enemy.x-40,y:a.enemy.y-160,color:'#d8b4ff',life:1});
+  battleDamage(Math.max(1,Math.round(d)),false,'ult');battleLog(m.name+' casts '+m.skill+'!');
+  if(g.ended||a.exitReady||g.transition>0)return true}
  for(const p of pets){
   p.cd-=dt;if(p.cd>0)continue;p.cd=WonderGear.petBoltPace(S,p.slot);p.kick=PET_KICK;p.count++;
   a.petShots.push({x:p.x+16,y:p.y-34,tx:a.enemy.x,ty:a.enemy.y-(g.enemy.boss?110:70),life:.36,max:.36,color:item(p.id).color,sz:typeof PetEvo!=='undefined'?PetEvo.size(S,p.id):1});
-  const ctx={first:!p.fired,enemyRatio:g.enemy.hp/g.enemy.maxhp,boss:!!g.enemy.boss,count:p.count,charged:!!p.charged};
+  const ctx={first:!p.fired,enemyRatio:g.enemy.hp/g.enemy.maxhp,boss:!!g.enemy.boss,count:p.count,charged:!!p.charged,mrShield:g.clock<(g.mrShieldUntil||0)};
   battleDamage(WonderGear.petBolt(S,p.slot,p.id,ctx),false,ctx.crit?'crit':'pet');p.fired=true;p.charged=false;
   if(ctx.stun&&g.enemy.hp>0&&(typeof stunFoe!=='function'||stunFoe(g,WonderGear.talentNums.stun))){g.particles.push({text:'STUNNED',x:a.enemy.x-30,y:a.enemy.y-150,color:'#fff3a0',life:1});battleLog('Stunning Bash stuns '+g.enemy.name+'.')}
   if(ctx.poison&&g.enemy.hp>0){g.poison={until:g.clock+WonderGear.talentNums.poisonSecs,acc:0};battleLog('Toxic Blade poisons '+g.enemy.name+'.')}

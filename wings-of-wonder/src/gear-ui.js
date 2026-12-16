@@ -1350,14 +1350,14 @@ function talentTrade(kind){
  const got=kind==='gold'?(WonderGear.buySeals(S)?WonderGear.sealGold.seals:0):WonderGear.exchangeSpares(S,kind);
  if(!got)return;save();cityPet();talentExchange();toast('+'+fmt(got)+' talent seals');
 }
-const petRarity={Common:['Common','c'],Rare:['Rare','r'],Epic:['Epic','e'],'Super Rare':['S.Rare','s'],Legendary:['Legend','l']};
+const petRarity={Common:['Common','c'],Rare:['Rare','r'],Epic:['Epic','e'],'Super Rare':['S.Rare','s'],Legendary:['Legend','l'],Mythic:['MR','m']};
 // An empty svg keeps decorateArt() from adding a stock icon to a text button.
 const denPlain='<svg class="den-x" width="0" height="0" aria-hidden="true"></svg>';
-function petPicture(p){return p.portrait||artPath(p.id)}
+function petPicture(p){if(typeof MrPets!=='undefined'&&MrPets.is(p.id))return artPath(MrPets.art(S,p.id));return p.portrait||artPath(p.id)}
 function petStarCount(id){return id==='d1'?S.emberStars||0:S.petStars?.[id]||0}
 // Pet strips in order (user: "if the pets are locked they should go in order, not mixed"): her pets first (deployed,
 // then the strongest rarity first), then the locked ones from Common up to Legendary, most shards first.
-const PET_RANK=['Common','Rare','Epic','Super Rare','Legendary'];
+const PET_RANK=['Common','Rare','Epic','Super Rare','Legendary','Mythic'];
 function petOrder(list){const team=WonderGear.petTeam(S),r=p=>PET_RANK.indexOf(p.rarity),sh=p=>WonderGear.petShards?.(S,p.id)||0;
  return list.map((p,i)=>({p,i,own:S.owned.includes(p.id),dep:team.includes(p.id)})).sort((a,b)=>b.own-a.own||(a.own?b.dep-a.dep||r(b.p)-r(a.p):r(a.p)-r(b.p)||sh(b.p)-sh(a.p))||a.i-b.i).map(x=>x.p)}
 function petCard(id,click,label,selected=false,dot=false){
@@ -1402,7 +1402,8 @@ function petFeed(){
 }
 function petUnlock(){
  const p=item(petFocus);
- if(S.owned.includes(p.id)||S.gold<p.cost)return;
+ if(typeof MrPets!=='undefined'&&MrPets.is(p.id)){mrPetsOpen(p.id,'cityPet');return}
+ if(p.rarity==='Legendary'||S.owned.includes(p.id)||S.gold<p.cost)return;
  S.gold-=p.cost;S.owned.push(p.id);save();cityPet();
 }
 function starPet(){
@@ -1494,8 +1495,8 @@ function cityPet(){
   const state=team.includes(p.id)?'Deployed':owned?'Collected':'Not collected';
   body='<div class="den-head"><em class="den-rarity den-'+key+'">'+tag+'</em><div><h2>'+esc(p.name)+'</h2><small>'+kind+' · '+state+'</small></div></div>'
    +'<div class="den-stage den-solo"><span class="den-glow"></span>'+art(p,'den-main'+(owned?'':' den-dim'))+(owned?'':'<span class="den-notyet">🔒 Not collected yet</span>')+'<div class="den-side"><button onclick="petTab(\'Summon\')">'+denPlain+'<i>✧</i>Summon</button><button onclick="petTab(\'Synthesize\')">'+denPlain+'<i>❖</i>Synthesize</button>'+(typeof petEvoView==='function'?(evoGo=>'<button onclick="petTab(\'Evolve\''+(evoGo?',\''+evoGo+'\'':'')+')">'+denPlain+'<i>✺</i>Evolve'+(evoGo?'<u class="pe-dot" aria-label="can evolve"></u>':'')+'</button>')(PetEvo.can(S,p.id)?p.id:PetEvo.first(S)):'')+'<button onclick="'+switchTo('Badge',p.id)+'">'+denPlain+'<i>⬟</i>Badge</button></div><p class="den-starrow">'+(stars?'★'.repeat(stars):'<s>☆</s>')+(stars<6?'<u>▲</u>'+'★'.repeat(stars+1):'')+'</p></div>'
-   +'<section class="den-panel"><h3>Pet ATK <b>'+fmt(atk)+'</b>'+(stars<6?' ▲ <b>'+fmt(atk+30)+'</b>':'')+' <span>Star bonus <b>+'+stars*30+'</b>'+(stars<6?' ▲ <b>+'+(stars+1)*30+'</b>':'')+'</span></h3><div class="den-track">'+[1,2,3,4,5,6].map(n=>'<span class="'+(n<=stars?'on':'')+'"><b>'+(n<=stars?'✦':'+'+n*30)+'</b><small>★'+n+'</small></span>').join('')+'</div><p>Total star bonus: <b>+'+stars*30+' ATK</b>'+(rules.petSpares(S,p.id)?' · spare copies <b>×'+rules.petSpares(S,p.id)+'</b>':'')+'</p>'+(fam?'<div class="den-shardbar"><u style="width:'+Math.min(100,owned?rules.petShards(S,p.id)/(rules.petStarCost(S,p.id)||1)*100:rules.petShards(S,p.id)/rules.petShardNeed*100)+'%"></u><span>'+(owned?'Shards <b>'+fmt(rules.petShards(S,p.id))+'</b>'+(rules.petStarCost(S,p.id)?' / '+rules.petStarCost(S,p.id)+' for ★'+(stars+1):''):'Shards <b>'+rules.petShards(S,p.id)+'</b> / '+rules.petShardNeed+' to unlock')+'</span></div><p class="den-hint">'+(owned?'Pet Summon gives shards of this pet; they raise its stars. A spare copy counts as '+rules.petShardNeed+' shards.':rules.petShardNeed+' shards from Pet Summon unlock this pet.')+'</p>':'')+'</section>'
-   +'<div class="den-starup"><span class="den-orb">'+art(p,'')+'</span>'+(owned?buy(offers.Stars):buy({have:S.gold,cost:p.cost,unit:'gold',label:'Unlock',act:'petUnlock()',icon:uiIcon('gold')}))+'</div>'
+   +'<section class="den-panel"><h3>Pet ATK <b>'+fmt(atk)+'</b>'+(stars<6?' ▲ <b>'+fmt(atk+30)+'</b>':'')+' <span>Star bonus <b>+'+stars*30+'</b>'+(stars<6?' ▲ <b>+'+(stars+1)*30+'</b>':'')+'</span></h3><div class="den-track">'+[1,2,3,4,5,6].map(n=>'<span class="'+(n<=stars?'on':'')+'"><b>'+(n<=stars?'✦':'+'+n*30)+'</b><small>★'+n+'</small></span>').join('')+'</div><p>Total star bonus: <b>+'+stars*30+' ATK</b>'+(rules.petSpares(S,p.id)?' · spare copies <b>×'+rules.petSpares(S,p.id)+'</b>':'')+'</p>'+(fam?'<div class="den-shardbar"><u style="width:'+Math.min(100,owned?rules.petShards(S,p.id)/(rules.petStarCost(S,p.id)||1)*100:rules.petShards(S,p.id)/rules.petShardNeed*100)+'%"></u><span>'+(owned?'Shards <b>'+fmt(rules.petShards(S,p.id))+'</b>'+(rules.petStarCost(S,p.id)?' / '+rules.petStarCost(S,p.id)+' for ★'+(stars+1):''):'Shards <b>'+rules.petShards(S,p.id)+'</b> / '+rules.petShardNeed+' to unlock')+'</span></div><p class="den-hint">'+(typeof MrPets!=='undefined'&&MrPets.is(p.id)?'Mythic Pet: its stars, forms and awakening come only from its three packs. It makes every pet stronger and gets its own active skill in battle.':owned?'Pet Summon gives shards of this pet; they raise its stars. A spare copy counts as '+rules.petShardNeed+' shards.':rules.petShardNeed+' shards from Pet Summon unlock this pet.')+'</p>':'')+'</section>'
+   +'<div class="den-starup"><span class="den-orb">'+art(p,'')+'</span>'+(typeof MrPets!=='undefined'&&MrPets.is(p.id)?'<div class="den-cost">'+(owned?MrPets.stars(S,p.id)+'★ · Mythic packs':'Mythic Pet · sold in packs')+'</div><button class="den-gold" onclick="mrPetsOpen(\''+p.id+'\',\'cityPet\')">'+denPlain+(owned?'Packs':'View packs')+'</button>':p.rarity==='Legendary'&&!owned?'<div class="den-cost">Star Rites · Dragon Hoard only</div>':owned?buy(offers.Stars):buy({have:S.gold,cost:p.cost,unit:'gold',label:'Unlock',act:'petUnlock()',icon:uiIcon('gold')}))+'</div>'
    +strip(pets,'Gallery');
  }else if(petPage==='Talent'||petPage==='TalentShop'){
   const st=rules.talentState(S);if(!team[talentSlotPick])talentSlotPick=0;
@@ -1560,7 +1561,7 @@ function cityPet(){
    +'<section class="den-panel"><h3>Badge Forge</h3><p>Bonus ATK <b>+'+rank*5+'</b>'+(rank<20?' → <b>+'+(rank+1)*5+'</b>':'')+'</p><div class="den-exp"><small>RANK</small><span><i style="width:'+rank/20*100+'%"></i><b>'+rank+' / 20</b></span></div></section>'
    +'<div class="den-starup"><span class="den-orb">'+art(p,'')+'</span>'+(owned?buy(offers.Badge):'<div class="den-cost">Unlock this pet in Gallery first</div>')+'</div>'
    +strip(pets.filter(q=>emblemFilter==='All'||q.rarity===emblemFilter),'Badge')
-   +'<div class="den-filters">'+['All',...['Common','Rare','Epic','Super Rare','Legendary'].filter(r=>pets.some(q=>q.rarity===r))].map(f=>'<button aria-pressed="'+(emblemFilter===f)+'" onclick="emblemFilter=\''+f+'\';petStripReset=true;cityPet()">'+denPlain+f+'</button>').join('')+'</div>';
+   +'<div class="den-filters">'+['All',...['Common','Rare','Epic','Super Rare','Legendary','Mythic'].filter(r=>pets.some(q=>q.rarity===r))].map(f=>'<button aria-pressed="'+(emblemFilter===f)+'" onclick="emblemFilter=\''+f+'\';petStripReset=true;cityPet()">'+denPlain+f+'</button>').join('')+'</div>';
  }
  const side=petPage==='Synthesize'||petPage==='Summon'||petPage==='Evolve',inner=petPage==='Talent'||petPage==='TalentShop';   // side rooms of the Gallery and of Formation
  $('#main').innerHTML='<section class="spirit-room den" data-page="'+petPage+'"><div class="den-top"><strong class="den-ribbon">'+(petPage==='TalentShop'?'Talent Shop':petPage)+'</strong>'+top+'</div><div class="den-body">'+body+'</div><div class="spirit-nav"><button data-back aria-label="'+(petPage==='TalentShop'?'Back to Talents':inner?'Back to Formation':side?'Back to Gallery':petBack==='wonders'?'Back to Wonders':'Back to city')+'" onclick="'+(petPage==='TalentShop'?'petTab(\'Talent\')':inner?'petTab(\'Formation\')':side?'petTab(\'Gallery\')':'petLeave()')+'">‹</button>'+petPages.map((page,i)=>'<button aria-pressed="'+(page===petPage||side&&page==='Gallery'||inner&&page==='Formation')+'" onclick="petTab(\''+page+'\')">'+artImage(['hud-pet','hud-bag','hud-companion','hud-forge'][i],'')+page+'</button>').join('')+'</div></section>';
