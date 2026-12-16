@@ -42,7 +42,7 @@ const Unlocks = {
     { id: 'starform', name: 'Starform', lv: 800, rank: 14, screens: ['starRoom'], key: s => !!s.starform, text: 'Your hero as a constellation: levels, draughts, crystals and skills.' },
     { id: 'rad', name: 'Radiance', lv: 600, screens: ['radRoom'], key: s => !!s.radiance, text: 'A radiance under your feet: levels, inscriptions and looks.' },
     { id: 'soul', name: 'Soulforge', lv: 500, screens: ['soulRoom'], key: s => !!s.sforge, text: 'A floating relic: Soulforge levels, lost souls and morphing.' },
-    { id: 'holy', name: 'Hallowed Bow', lv: 700, screens: ['holyRoom'], key: s => !!s.holyw, text: 'The holy weapon: levels, emblems and morphing.' },
+    { id: 'holy', name: 'Hallowed Weapon', lv: 700, screens: ['holyRoom'], key: s => !!s.holyw, text: 'The holy weapon: levels, emblems and morphing.' },
     { id: 'aegis', name: 'Aegis', lv: 800, screens: ['aegisRoom'], key: s => !!s.aegis, text: 'The shield: Shield HP in every fight, skills and a daily rush.' },
     { id: 'dragon', name: 'Spirit Dragon', lv: 1000, screens: ['dragonRoom'], key: s => !!s.sdragon, text: 'A spirit dragon at your side: tiers, crystals and morphing.' },
     { id: 'talents', name: 'Star Talents', rank: 6, screens: ['citySkill'], key: s => Object.values(s.heroTalents || {}).some(v => v > 0), text: 'Four constellations of talents: a point for every level from Lv. 400.' },

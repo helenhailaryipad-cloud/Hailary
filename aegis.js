@@ -2,7 +2,7 @@
 // Aegis room (2026-12-06, user photos of the reference's Shield page, no text: "T91 1-star Antique Shield", Shield HP bar, three
 // elixirs Yang (Shield HP +2,000) / Taiji (Shield HP +2,000, DEF +48, Shield HP +2%) / Yin (DEF +48) with limits 1,600 at T91,
 // a step ATK 107 / HP 4,350 / ARP 97 / DEF 97 / Shield HP 350, Shield Essence +10 Blessing Points, progress 700/920, a Skill
-// button and a "Ranking Rush" badge "Current Ranking 10 · No.2: use 392 more Shield Essence"). Built from the Hallowed Bow room,
+// button and a "Ranking Rush" badge "Current Ranking 10 · No.2: use 392 more Shield Essence"). Built from the Hallowed Weapon room,
 // own names, art and numbers (flat ~1/40). Shield HP is the real dungeon barrier (gear-ui stat help).
 // - Upgrade: steps 0-1000; ten steps = one tier, a step lights a star ("T12 4-star"). Aegis Essence +10 points, `need(lv)` 101 +
 //   9 x tier (T91: 920 like the photo). Elixirs Sunward (Shield HP), Moonward (DEF), Twilight (both + Shield HP Bonus .1%), each up
@@ -230,7 +230,7 @@ if (typeof module !== 'undefined') module.exports = AegisRoom;
 // ---------------------------------------------------------------------------------------------------- AEGIS_UI
 // Screen `aegisRoom`: the rooms' look (wg-* / sf-*), title "T12 4-star <shield>" / "N-star <shield>", the shield big, Ranking Rush
 // badge, Skill button, Transform, Privilege Bonus; Upgrade (Shield HP bar, elixirs, stats ▲, progress bar, essence); Morphing (SSR /
-// UR). Joined to Wings / Soulforge / Hallowed Bow by `sfSwitch`.
+// UR). Joined to Wings / Soulforge / Hallowed Weapon by `sfSwitch`.
 let agTab = 'up', agRar = 'SSR', agSel = '', agFrom = 'home';
 function aegisRoomOpen(tab, from) { if (tab) agTab = tab; const here = typeof screen !== 'undefined' ? screen : ''; if (here !== 'aegisRoom') agFrom = roomFromOf(here) || from || here || 'home'; go('aegisRoom'); }
 function aegisBack() { go(['fashion', 'citySkin', 'cityBag', 'cityGameplay'].includes(agFrom) ? agFrom : 'home'); }

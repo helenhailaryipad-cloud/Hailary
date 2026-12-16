@@ -5,7 +5,7 @@
 // limit rises with SVIP), Ranking Rush Activeness (daily tasks, each pays 70 of the day's material, a top-up 300); user: "a
 // calendar for the week, 7 days, every day players compete in an upgrade; materials are given and sold here").
 // Own names, art and numbers (~1/10 of the reference amounts). One theme a UTC day, in turn by weekday (`themes`, Monday first):
-// Cloak, Soulforge, Wings, Summon, Hallowed Bow, Mount, Shield. What counts: the day's material used anywhere (every
+// Cloak, Soulforge, Wings, Summon, Hallowed Weapon, Mount, Shield. What counts: the day's material used anywhere (every
 // `WonderGear.bagTake` of it, `spend`), for Summon the pet summons (`tick('summon')`). She ranks against 20 AI (seeded per day,
 // they grow through the day); when the day turns her bracket is mailed once ("Rush Herald"): the best bracket whose place AND
 // minimum she meets. Packs are bought with Moon Pearls. Optional save `S.rrush {d, n, tk{task: n}, got[], pk{pack: n}, last}`
@@ -20,7 +20,7 @@ const RankRush = {
     { id: 'soul', name: 'Soulforge Ranking', item: 'sfEssence', art: 'soulforge-key', open: "soulRoomOpen('up')", k: 1, task: 7, pp: 2000, top: ['sfKey', 2], second: ['sfTome', 1], mats: [['soulHoly', [3, 2, 1, 1]], ['soulKnight', [4, 3, 2, 1]], ['sfEssence', [25, 15, 10, 5]]] },
     { id: 'wings', name: 'Wings Ranking', item: 'wingPlume', art: 'fashion-wing-37', open: "wingRoomOpen('up')", k: 1, task: 7, pp: 1800, top: ['wsDuskmoth', 1], second: ['wsPolar', 1], mats: [['wingQuill', [3, 2, 1, 1]], ['featherSun', [3, 2, 1, 1]], ['wingPlume', [25, 15, 10, 5]]] },
     { id: 'summon', name: 'Summon Ranking', count: 'summon', unit: 'pet summons', art: 'comp-summon-oracle', open: "go('citySummon')", k: .5, task: 3, give: 'wish', pp: 1500, top: ['petegg', 3], second: ['petegg', 1], mats: [['mythPlume', [2, 1, 1, 0]], ['spiritEmber', [5, 3, 2, 1]], ['wish', [25, 15, 10, 5]]] },
-    { id: 'bow', name: 'Hallowed Bow Ranking', item: 'hwEssence', art: 'holyweapon-verdant', open: "holyRoomOpen('up')", k: 1, task: 7, pp: 2000, top: ['hwVerdant', 2], second: ['hwLily', 1], mats: [['hwSeraph', [3, 2, 1, 1]], ['hwSilver', [4, 3, 2, 1]], ['hwEssence', [25, 15, 10, 5]]] },
+    { id: 'bow', name: 'Hallowed Weapon Ranking', item: 'hwEssence', art: 'holyweapon-verdant', open: "holyRoomOpen('up')", k: 1, task: 7, pp: 2000, top: ['hwVerdant', 2], second: ['hwLily', 1], mats: [['hwSeraph', [3, 2, 1, 1]], ['hwSilver', [4, 3, 2, 1]], ['hwEssence', [25, 15, 10, 5]]] },
     { id: 'mount', name: 'Mount Ranking', item: 'matMount', art: 'forge-fruitDrake', open: "companionKeyNext='mount';go('cityCompanion')", k: 1, task: 7, pp: 1600, top: ['fruitDrake', 6], second: ['fruitDrake', 3], mats: [['fruitWind', [4, 3, 2, 1]], ['fruitDusk', [4, 3, 2, 1]], ['matMount', [25, 15, 10, 5]]] },
     { id: 'shield', name: 'Shield Ranking', item: 'agEssence', art: 'aegis-sunlion', open: "aegisRoomOpen('up')", k: 1, task: 7, pp: 2000, top: ['agSunlion', 1], second: ['agAbyss', 1], mats: [['agDual', [2, 1, 1, 0]], ['agTome1', [3, 2, 1, 1]], ['agEssence', [25, 15, 10, 5]]] }],
   // brackets: [last place, minimum used at k = 1]

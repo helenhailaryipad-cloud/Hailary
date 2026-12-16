@@ -37,7 +37,7 @@ const Guide = {
       { name: 'Companions', pic: 'hud-companion', u: 'companion', go: "go('cityCompanion')", text: 'Elf, Mount, Cloak, Back, Footprint and Tail. Level them with their material, tier them up, wear looks and equip their gear.' },
       { name: 'Material Dungeons', pic: 'forge-matElf', go: "go('cityGameplay')", text: 'One dungeon for each companion and spirit room, 2 free attempts a day. At 3 stars, Daily → Auto Sweep clears them all in one tap.' },
       { name: 'Wings room', pic: 'forge-wingPlume', u: 'wings', go: "go('wingRoom')", text: 'One wings level for all wings, feathers, skills and morphing.' },
-      { name: 'Spirit Gear', pic: 'hud-skin', go: "go('citySkin')", text: 'Soulforge, Hallowed Bow, Radiance, Aegis, Spirit Dragon and more. They open one by one on the Level road.' },
+      { name: 'Spirit Gear', pic: 'hud-skin', go: "go('citySkin')", text: 'Soulforge, Hallowed Weapon, Radiance, Aegis, Spirit Dragon and more. They open one by one on the Level road.' },
       { name: 'Fashion', pic: 'hud-fashion', go: "go('fashion')", text: 'Gowns, hair, bows, wings and mounts. Every look you own adds stats; copies raise its tier.' }
     ] },
     { id: 'rites', name: 'Star Rites', pic: 'hud-gacha', line: 'The gacha: the most beautiful wings, auras and looks come only from here.', cards: [

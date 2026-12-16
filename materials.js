@@ -20,7 +20,7 @@ const MatDun = {
     { id: 'beast', mat: 'petTreat', name: 'Beastfang Den', short: 'Beastfang', what: 'Pet', open: [55, 80, 110, 145], mats: [3, 5, 8, 12], extra: ['spiritEmber', [.2, .3, .45, .6]], art: 'd1', btn: ['Pets', "petOpen('Formation')"] },
     { id: 'relic', mat: 'relicDust', name: 'Relic Vault', short: 'Relic Vault', what: 'Relic', open: [60, 85, 115, 150], mats: [3, 5, 8, 12], extra: ['relicChest', [.05, .08, .12, .18]], art: 'relic-embercrown', btn: ['Relics', "relicsOpen('cityGameplay')"] },
     { id: 'soul', mat: 'sfEssence', name: 'Soulforge Hall', short: 'Soulforge', what: 'Soulforge', open: [500, 550, 600, 650], mats: [3, 5, 8, 12], extra: ['enchantScroll', [.2, .3, .45, .6]], art: 'soulforge-dawn', btn: ['Soulforge', "soulRoomOpen('up','cityGameplay')"] },
-    { id: 'holy', mat: 'hwEssence', name: 'Hallowed Grove', short: 'Hallowed', what: 'Hallowed Bow', open: [700, 750, 800, 850], mats: [3, 5, 8, 12], extra: ['hwSeraph', [.2, .3, .45, .6]], art: 'holyweapon-verdant', btn: ['Hallowed Bow', "holyRoomOpen('up','cityGameplay')"] },
+    { id: 'holy', mat: 'hwEssence', name: 'Hallowed Grove', short: 'Hallowed', what: 'Hallowed Weapon', open: [700, 750, 800, 850], mats: [3, 5, 8, 12], extra: ['hwSeraph', [.2, .3, .45, .6]], art: 'holyweapon-verdant', btn: ['Hallowed Weapon', "holyRoomOpen('up','cityGameplay')"] },
     { id: 'aegis', mat: 'agEssence', name: 'Aegis Bastion', short: 'Aegis', what: 'Aegis', open: [800, 850, 900, 950], mats: [8, 14, 22, 32], extra: ['agDual', [.2, .3, .45, .6]], art: 'aegis-oak', btn: ['Aegis', "aegisRoomOpen('up','cityGameplay')"] },
     { id: 'dragon', mat: 'sdStone', name: 'Dragon\'s Lair', short: 'Dragon', what: 'Spirit Dragon', open: [1000, 1050, 1100, 1150], mats: [1, 2, 3, 4], extra: ['sdLotus', [.1, .15, .22, .3]], art: 'sdragon-mist', btn: ['Spirit Dragon', "dragonRoomOpen('up','cityGameplay')"] },
     { id: 'aura', mat: 'paEssence', name: 'Aura Sanctum', short: 'Aura', what: 'Pet Aura', open: [300, 350, 400, 450], mats: [3, 5, 8, 12], extra: ['paHoly', [.1, .15, .22, .3]], art: 'petaura-sunflare', btn: ['Pet Aura', "auraRoomOpen('up','cityGameplay')"] },
@@ -189,10 +189,10 @@ function matDunRoom(tabs) {
     <div class="md-strip">${strip}</div>${tabs}</div>`;
 }
 // Dungeon tabs like the reference's strip (user photos 2026-12-14): one band of equal cells with dividers, the reference's
-// ten in its order (Mount, Wings, Soulforge, Elf, Hallowed Bow, Radiance, Aura, Shield, Dragon, Cloak), then our own; a red "!"
+// ten in its order (Mount, Wings, Soulforge, Elf, Hallowed Weapon, Radiance, Aura, Shield, Dragon, Cloak), then our own; a red "!"
 // where attempts are left; locked ones dimmed with their level; the chosen tab is kept in view.
 const MAT_TAB_ORDER = ['mount', 'wing', 'soul', 'elf', 'holy', 'rad', 'aura', 'aegis', 'dragon', 'cloak'];
-const MAT_TAB_NAME = { mount: 'Mount', wing: 'Wings', soul: 'Soulforge', elf: 'Elf', holy: 'Hallowed Bow', rad: 'Radiance', aura: 'Pet Aura', aegis: 'Aegis', dragon: 'Dragon', cloak: 'Cloak' };
+const MAT_TAB_NAME = { mount: 'Mount', wing: 'Wings', soul: 'Soulforge', elf: 'Elf', holy: 'Hallowed Weapon', rad: 'Radiance', aura: 'Pet Aura', aegis: 'Aegis', dragon: 'Dragon', cloak: 'Cloak' };
 function matTabs() {
   const pos = id => { const i = MAT_TAB_ORDER.indexOf(id); return i < 0 ? 99 : i; };
   return MatDun.list.map((x, i) => [x, i]).sort((a, b) => pos(a[0].id) - pos(b[0].id) || a[1] - b[1]).map(a => a[0]);
