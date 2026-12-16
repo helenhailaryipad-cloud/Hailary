@@ -4718,3 +4718,7 @@ opens `settingsOpen(tab)` (`src/settings.js`, rules `WowSettings`, light pop-up 
   `body[data-screen]` every 200 ms (`place`, `themeFor`); a change cross-fades (each theme run has its own gain, `startTheme`, `fadeOut`).
   Battle = 150 bpm D minor with kick / snare / hats and a pulsing bass; nature = slow flute with vibrato and bells; play = bouncy plucks;
   magic = chord arpeggios. Loudness evened out by offline renders (rms .033-.049). A new screen: add its id to `place`.
+- Less wearing (same day, user: "I never play with sound, but if background music stays it may get annoying; think what is best"): calm,
+  nature and magic themes play about 2.5 min (`playS` 150) then rest 1.5 min in silence (`restS` 90, `restful`) and come back; battle and
+  play run straight (fights and games are short). Hit / pet sounds quieter and spaced out (gaps hit 110, crit 150, zap 220 ms). Defaults
+  Music 30 / Sound effects 60 (players who never use sound set both sliders to 0). No animal voices (mounts, pets): not planned.
