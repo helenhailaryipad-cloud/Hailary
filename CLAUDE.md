@@ -4850,3 +4850,8 @@ day, Running this week / Open / Opens in N days) / Reward (defeat 5 / 5 / 10 / 1
 one-time Claim 300 Cloud Tokens + Moon Chest + 2 Awakening Crystals + Star Set Stone (`S.cloud.mc`), five emblem chips. `cloudState` keeps mk /
 mc. Journal test panel: Twin / Four Sanctums. Art (image model) `art-source/cloudmodes/` -> `cwm-e-<mode>`, `cwm-bg-twin|quad`, `cwm-sanctum` by
 `scripts/build-cloudmodes-art.py`; chat preview: STORE. Not built: the reference's Barbarian Invasion and Voidrift icons. Placeholders.
+Our own version (same day, user: "not one to one; based on their results, our own way"): opening days 1 / 7 / 14 / 30 / 60; each war its
+own goal (`CLOUD_GOALS`: open 3 of your cities / defeat 10 defenders / take a city of another faction / take a sanctum / hold two sanctums at
+once; best progress in `S.cloud.mk`, kills only for the Twin Skies War); prize = a lasting Sky Laurel (`CLOUD_LAURELS`, stats for good through
+`cloudLaurelBonus` in `stats()`; all five add All Stats +1%) + 300 Cloud Tokens + a Moon Chest; sanctum blessing: +10% Cloud Tokens from defeats
+per sanctum her faction holds (`cloudSanctMul` in `cloudGain`). The codex shows the goal, the laurel, laurels won n/5 and next Monday's war.

@@ -536,6 +536,7 @@ function stats(save,extra){const b=bonuses(save);
  if(typeof CompUp!=='undefined')for(const [key,n] of Object.entries(CompUp.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof Titans!=='undefined')for(const [key,n] of Object.entries(Titans.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof Grace!=='undefined')for(const [key,n] of Object.entries(Grace.bonus(save)))b[key]=(b[key]||0)+n;
+ if(typeof cloudLaurelBonus==='function')for(const [key,n] of Object.entries(cloudLaurelBonus(save)))b[key]=(b[key]||0)+n;
  if(typeof Garden!=='undefined'&&Garden.bonus)for(const [key,n] of Object.entries(Garden.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof Vow!=='undefined')for(const [key,n] of Object.entries(Vow.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof Talents!=='undefined')for(const [key,n] of Object.entries(Talents.bonus(save)))b[key]=(b[key]||0)+n;
@@ -1273,7 +1274,7 @@ function cloudNewRound(s,owners={},now=Date.now()){
 }
 function cloudGain(s,points,now=Date.now()){
  const v=cloudState(s,now),want=Math.max(0,Math.round(points)),free=Math.min(want,cloudRules.carnageCap-v.carnage),bought=Math.min(want-free,v.extra),gain=free+bought;
- v.carnage+=free;v.extra-=bought;v.tokens+=Math.round(gain*(typeof MustDo!=='undefined'?MustDo.timedMul('tokens',now):1));s.cloud=v;if(gain)if(typeof trailTick==='function')trailTick('carnage',gain);return gain;
+ v.carnage+=free;v.extra-=bought;v.tokens+=Math.round(gain*(typeof MustDo!=='undefined'?MustDo.timedMul('tokens',now):1)*(typeof cloudSanctMul==='function'?cloudSanctMul():1));s.cloud=v;if(gain)if(typeof trailTick==='function')trailTick('carnage',gain);return gain;
 }
 function cloudFlask(s,count=1,now=Date.now()){
  const v=cloudState(s,now),r=cloudRules,n=Math.min(count,r.flaskWeek-v.fw.n);

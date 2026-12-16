@@ -2029,11 +2029,11 @@ let cloudCount=4,cloudSanct=0;
 // `S.cloud.mp` (week x 10 + code). Twin / Four Sanctums = the four-faction map plus 2 / 4 sanctum cities (indices 24+) that
 // any faction holding its own Holy City may take. Codex page in cloudmodes.js. Placeholders.
 const CLOUD_MODES=[
- {code:3,n:3,day:2,id:'three',name:'Three Skies War',art:'cloud-war-aurora',need:5,brief:'An old sky totem calls three factions to guard its islands; the strongest holds the skies.'},
- {code:2,n:2,day:10,id:'two',name:'Twin Skies War',art:'cloud-war-dawn',need:5,brief:'The clouds part and two factions meet face to face over the sky islands.'},
- {code:4,n:4,day:14,id:'four',name:'Four Winds War',art:'cloud-war-heavens',need:10,brief:'Four factions defend their own quarters of the sky; roads lead into the lands of the others.'},
- {code:5,n:4,s:2,day:50,id:'twin',name:'Twin Sanctums',art:'cwm-bg-twin',need:10,brief:'Two sanctums of light rise above the clouds. Hold your Holy City, then race the other factions to them.'},
- {code:6,n:4,s:4,day:90,id:'quad',name:'Four Sanctums',art:'cwm-bg-quad',need:15,brief:'Four ancient sanctums awaken at once; every faction wants their blessing.'}
+ {code:3,n:3,day:1,id:'three',name:'Three Skies War',art:'cloud-war-aurora',brief:'Three factions meet where their sky roads cross. Open your own cities first; the roads light up as you go.'},
+ {code:2,n:2,day:7,id:'two',name:'Twin Skies War',art:'cloud-war-dawn',brief:'The clouds part and two factions face each other across the dawn sky: every defender counts.'},
+ {code:4,n:4,day:14,id:'four',name:'Four Winds War',art:'cloud-war-heavens',brief:'Four factions hold their quarters of the sky. Dashed roads lead into the lands of the others.'},
+ {code:5,n:4,s:2,day:30,id:'twin',name:'Twin Sanctums',art:'cwm-bg-twin',brief:'Two sanctums of light rise above the clouds. Hold your Holy City, then race the others to them: each sanctum blesses its faction.'},
+ {code:6,n:4,s:4,day:60,id:'quad',name:'Four Sanctums',art:'cwm-bg-quad',brief:'Four sanctums awaken at once. The faction that holds most of them shines brightest.'}
 ];
 const cloudModeBy=code=>CLOUD_MODES.find(m=>m.code===code)||CLOUD_MODES[0];
 function cloudServerDay(now=Date.now()){try{return WonderProgress.server(S,now).day}catch{return 0}}

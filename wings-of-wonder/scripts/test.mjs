@@ -1786,21 +1786,24 @@ console.log('PASS: Cloud War of 2 / 3 / 4 factions: boards, roads, hunt spots, w
 vm.runInContext(`{
  const keepN=cloudCount,keepS=cloudSanct;S=defaults();const T=Date.UTC(2026,11,16);
  S.srv=T-5*864e5;if(cloudModesOpen(T).length!==1||cloudModeNow(T).code!==3)throw Error('Young server: only the Three Skies War');
- S.srv=T-60*864e5;if(cloudModesOpen(T).map(m=>m.code).join()!=='3,2,4,5')throw Error('Server day 60 opens four modes');
+ S.srv=T-40*864e5;if(cloudModesOpen(T).map(m=>m.code).join()!=='3,2,4,5')throw Error('Server day 40 opens four modes');
  S.srv=T-100*864e5;if(cloudModesOpen(T).length!==5)throw Error('Server day 100 opens all five');
  const seen=new Set();for(let w=0;w<5;w++)seen.add(cloudModeNow(T+w*7*864e5).code);if(seen.size!==5)throw Error('Five modes take turns');
  cloudCount=4;cloudSanct=4;S.cloud=WonderGear.cloudState(S);
  if(cloudTerritories().length!==28||cloudTerritories()[25].rank!=='Sanctum')throw Error('Four sanctums on the four-faction war');
  if(cloudCanOpen(cloudMine,24))throw Error('Sanctum needs the Holy City');S.cloud.held={0:0};if(!cloudCanOpen(cloudMine,24)||cloudCanOpen(1,24))throw Error('Holy City opens the sanctums');
  if(!WonderGear.cloudOwnTake(S,26,'Sanctum'))throw Error('Sanctum ownership reward');
+ if(cloudSanctMul()!==1)throw Error('No blessing without a sanctum');S.cloud.held={0:0,24:0,25:0};if(Math.abs(cloudSanctMul()-1.2)>1e-9)throw Error('Two sanctums bless +20%');
+ {const n0=WonderGear.cloudState(S).tokens;WonderGear.cloudGain(S,30);const n1=WonderGear.cloudState(S).tokens;if(n1-n0<36)throw Error('Blessed tokens '+(n1-n0))}
  if(!valid(S))throw Error('Save valid with sanctums');
  cloudModeView=null;go('cloudModes');if(!$('#main').innerHTML.includes('Four Sanctums')&&!$('#main').innerHTML.includes('Skies'))throw Error('Codex page');
- const m=cloudModeNow();for(let k=0;k<m.need;k++)cloudModeKill();const t0=WonderGear.cloudState(S).tokens;cloudModeClaim(m.code);
+ const m=cloudModeNow();S.cloud.mk={[m.code]:CLOUD_GOALS[m.code].need};const t0=WonderGear.cloudState(S).tokens,a0=WonderGear.stats(S).attack;cloudModeClaim(m.code);
+ const lb=cloudLaurelBonus(S);if(!Object.keys(lb).length||WonderGear.stats(S).power<=0)throw Error('Laurel stats');
  if(WonderGear.cloudState(S).tokens!==t0+300||!S.cloud.mc.includes(m.code)||!valid(S))throw Error('Mode reward once '+[t0,WonderGear.cloudState(S).tokens,JSON.stringify(S.cloud.mc),JSON.stringify(S.cloud.mk),valid(S)]);
  cloudModeClaim(m.code);if(WonderGear.cloudState(S).tokens!==t0+300)throw Error('Mode reward only once');
  cloudCount=keepN;cloudSanct=keepS;
 }`,context);
-console.log('PASS: Cloud War modes: five wars open by server day 2 / 10 / 14 / 50 / 90 and take turns, sanctums open with the Holy City, one-time mode rewards.');
+console.log('PASS: Cloud War modes: five wars open by server day 1 / 7 / 14 / 30 / 60 and take turns, a goal each, Sky Laurels for good, sanctums open with the Holy City and bless +10% tokens each.');
 vm.runInContext(`{
  const ls=new Map();globalThis.heroLS={g:localStorage.getItem,s:localStorage.setItem};localStorage.getItem=k=>ls.has(k)?ls.get(k):null;localStorage.setItem=(k,v)=>ls.set(k,String(v));
  S=defaults();S.name='REINA';save();
