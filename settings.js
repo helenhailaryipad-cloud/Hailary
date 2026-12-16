@@ -5,7 +5,7 @@
 // Autoplay (dungeon auto battle, auto devour). Settings belong to the DEVICE (localStorage `wow-settings`), not to the save.
 const WowSettings = {
   key: 'wow-settings',
-  defaults: { idle: 10, rumors: 0, glow: 1, motion: 1, fx: 1, fps: 60, music: 40, sound: 70 },
+  defaults: { idle: 10, rumors: 0, glow: 1, motion: 1, fx: 1, fps: 60, music: 30, sound: 60 },
   idles: [3, 10, 30, 0], // minutes without a touch before power saving; 0 = never
   presets: [
     ['saving', 'Power Saving', { glow: 0, motion: 0, fx: 0, fps: 30 }],

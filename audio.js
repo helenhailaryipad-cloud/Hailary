@@ -6,7 +6,7 @@
 // power saving is on. Hooks wrap existing game functions once all scripts have loaded (`wowAudioHook`).
 const WowAudio = {
   ctx: null, fx: null, mus: null, out: null, last: {}, musicOn: false, cur: null, timer: 0,
-  gap: { tap: 60, hit: 85, crit: 120, zap: 140, hurt: 180, reward: 250, coin: 120, pull: 300, levelup: 800, win: 800, lose: 800, open: 120 },
+  gap: { tap: 60, hit: 110, crit: 150, zap: 220, hurt: 180, reward: 250, coin: 120, pull: 300, levelup: 800, win: 800, lose: 800, open: 120 },
   vol(k) { try { const v = WowSettings.get()[k]; return Math.max(0, Math.min(100, v == null ? 0 : v)) / 100; } catch { return 0; } },
   unlock() {
     if (typeof window === 'undefined') return;
@@ -54,9 +54,9 @@ const WowAudio = {
   kit: {
     tap() { this.tone(1150, .05, { vol: .07, to: 800 }); },
     open() { this.tone(660, .09, { vol: .06, type: 'triangle', to: 990 }); },
-    hit() { this.noise(.07, { f: 1700, q: 1.2, vol: .16 }); this.tone(190, .09, { vol: .16, to: 85 }); },
+    hit() { this.noise(.07, { f: 1700, q: 1.2, vol: .11 }); this.tone(190, .09, { vol: .11, to: 85 }); },
     crit() { this.noise(.1, { f: 2400, q: .9, vol: .2 }); this.tone(220, .12, { vol: .2, to: 80 }); this.tone(1400, .16, { vol: .07, type: 'triangle', to: 2100, at: .02 }); },
-    zap() { this.tone(1600, .08, { vol: .045, type: 'triangle', to: 900 }); },
+    zap() { this.tone(1600, .08, { vol: .03, type: 'triangle', to: 900 }); },
     hurt() { this.tone(150, .16, { vol: .17, to: 62 }); this.noise(.12, { filter: 'lowpass', f: 600, vol: .1 }); },
     coin() { this.tone(1976, .08, { vol: .07, type: 'triangle' }); this.tone(2637, .16, { vol: .06, type: 'triangle', at: .07 }); },
     reward() { this.notes([1047, 1319, 1568], .075, { vol: .07, type: 'triangle', dur: .22 }); },
@@ -89,6 +89,7 @@ const WowAudio = {
     play: ['games', 'pairs', 'cascade', 'merge', 'jungle', 'burrow', 'party', 'defense', 'defenseLobby', 'vale'],
     magic: ['rites', 'citySummon', 'wishwell', 'topup', 'festTop', 'shop', 'eliteSale', 'citySupreme', 'patron', 'huntHall', 'bossWheel', 'fashion', 'pact', 'vow', 'titles', 'grace'],
   },
+  restful: { calm: 1, nature: 1, magic: 1 }, playS: 150, restS: 90,
   themeFor(screenId) { for (const k in this.place) if (this.place[k].includes(screenId)) return k; return 'calm'; },
   hz(n) { return this.N[n] || (n === 'B3' ? 246.9 : n === 'B2' ? 123.5 : 440); },
   musicCheck() {
@@ -104,7 +105,7 @@ const WowAudio = {
     const c = this.ctx, g = c.createGain(), t = c.currentTime;
     g.gain.setValueAtTime(0.0001, t); g.gain.setTargetAtTime(1, t + .25, .45); g.connect(this.mus);
     if (this.cur) this.fadeOut(this.cur);
-    this.cur = { name, th: this.themes[name], g, step: 0, next: t + .3 };
+    this.cur = { name, th: this.themes[name], g, step: 0, next: t + .3, t0: t };
   },
   musicTick() {
     if (!this.ctx || !this.musicOn) return;
@@ -112,6 +113,9 @@ const WowAudio = {
     const scr = (typeof document !== 'undefined' && document.body && document.body.dataset.screen) || 'home', want = this.themeFor(scr);
     if (!this.cur || this.cur.name !== want) this.startTheme(want);
     const c = this.ctx, run = this.cur, th = run.th;
+    // calm themes breathe: about 2.5 min of music, then 1.5 min of quiet, so the tune does not wear on the ear
+    if (run.rest) { if (c.currentTime >= run.rest) this.startTheme(want); return; }
+    if (this.restful[want] && c.currentTime - run.t0 > this.playS) { const g = run.g.gain, t = c.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(0, t, 1.2); run.rest = t + this.restS; return; }
     if (run.next < c.currentTime) run.next = c.currentTime + .05;
     while (run.next < c.currentTime + 1) { this.playStep(run, th, run.step, run.next); run.step++; run.next += th.beat; }
   },
