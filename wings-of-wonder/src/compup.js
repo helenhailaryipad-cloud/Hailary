@@ -172,8 +172,8 @@ const CompUp = {
   backDue(s) { return this.backEssPts(s) > 0 && this.ownedSkins(s, 'back').some(x => this.backTier(s, x.id) < this.back.max); },
   backSkillDue(s) { return this.ownedSkins(s, 'back').some(x => this.backSkills(x).some((k, i) => !this.backSkillWhy(s, x, i))); },
   starMax: 10,
-  rarOf(skin) { return skin.mr ? 'MR' : skin.rite ? null : skin.cost >= 1000 ? 'SSR' : 'SR'; },   // Star Rites skins count through Rites
-  ascendGold(skin, star) { return Math.max(500, skin.cost || 0) * 2 * star; },
+  rarOf(skin) { return skin.mr ? 'MR' : skin.rite ? null : skin.season ? 'SR' : skin.cost >= 1000 ? 'SSR' : 'SR'; },   // Star Rites skins count through Rites
+  ascendGold(skin, star) { return Math.max(500, Number.isFinite(skin.cost) ? skin.cost : 600) * 2 * star; },
   // Equip: six pieces a slot; quality Purple / Orange / Red; drops in the slot's Material Dungeon.
   pieces: {
     elf: ['Collar', 'Bell', 'Hood', 'Claw', 'Charm Pouch', 'Cape'],
@@ -735,6 +735,7 @@ function companionUseButton(key, pick) {
   const owned = companionOwns(key, pick.id), inUse = companionWorn(key) === pick.id;
   if (inUse) return `<button onclick="companionAction('remove')">${key === 'mount' ? 'Dismount' : 'Take off'}</button>`;
   if (!owned && pick.rite) return '';
+  if (!owned && pick.season) return `<button onclick="seasonOpen('cityCompanion')">Holiday Shop</button>`;
   return `<button onclick="companionAction('use')" ${!owned && S.gold < pick.cost ? 'disabled' : ''}>${owned ? (key === 'mount' ? 'Ride' : 'Wear') : 'Buy · ' + fmt(pick.cost)}</button>`;
 }
 function cuRarOf(key, x) { return x.rite ? (Rites.skinOf?.(x.id)?.rar || 'ur').toUpperCase() : CompUp.rarOf(x); }

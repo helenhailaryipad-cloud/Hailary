@@ -60,7 +60,7 @@ vm.runInContext(fs.readFileSync('src/ascent.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/starform.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/lumenvine.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/starmask.js','utf8'),context);
-vm.runInContext(fs.readFileSync('src/rankrush.js','utf8'),context);vm.runInContext(fs.readFileSync('src/hunthall.js','utf8'),context);vm.runInContext(fs.readFileSync('src/mrpets.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/rankrush.js','utf8'),context);vm.runInContext(fs.readFileSync('src/hunthall.js','utf8'),context);vm.runInContext(fs.readFileSync('src/mrpets.js','utf8'),context);vm.runInContext(fs.readFileSync('src/season.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/relics.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/mind.js','utf8'),context);vm.runInContext(fs.readFileSync('src/advance.js','utf8'),context);vm.runInContext(fs.readFileSync('src/unlocks.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/titans.js','utf8'),context);
@@ -210,15 +210,16 @@ vm.runInContext(`{const C=Challenge,s=defaults(),t0=Date.UTC(2026,10,27,8);s.exp
  if(!valid(JSON.parse(JSON.stringify(s))))throw Error('Save with challenge rejected');}`,context);
 vm.runInContext(`
 S=defaults();S.gold=500000;openScreen('fashion');
-if(reinaDresses.length!==72)throw Error('Clothing catalog');
+if(reinaDresses.length!==74)throw Error('Clothing catalog');
 for(const dress of reinaDresses){
   clothingPreview=dress.id;
   if(!reinaLookPath(false,2,dress.id).includes('#registered-'))throw Error('Old body renderer remains');
   const balance=S.gold;
   if(PREMIUM_LOOKS.has(dress.id)){wearOutfit('reina',dress.id,false);if(S.gold!==balance||ownsOutfit(dress.id))throw Error('Supreme exclusives are never sold for gold');(S.costumes.owned??=[]).push(dress.id);}
   if(PACT_LOOKS.has(dress.id)){wearOutfit('reina',dress.id,false);if(S.gold!==balance||ownsOutfit(dress.id))throw Error('Star Pact outfits are never sold for gold');const v=Pact.state(S);v.own={...v.own,[dress.id]:1};}
+  if(SEASON_LOOKS.has(dress.id)){const sc=screen;wearOutfit('reina',dress.id,false);if(S.gold!==balance||ownsOutfit(dress.id))throw Error('Holiday costumes are never sold for gold');Season.give(S,dress.id);screen=sc;}
   wearOutfit('reina',dress.id,false);wearOutfit('reina',dress.id,false);
-  if(S.gold!==balance-(PREMIUM_LOOKS.has(dress.id)||PACT_LOOKS.has(dress.id)?0:dress.gold)||!ownsOutfit(dress.id)||currentDress()!==dress.id||!valid(S))throw Error('Outfit purchase or ownership');
+  if(S.gold!==balance-(PREMIUM_LOOKS.has(dress.id)||PACT_LOOKS.has(dress.id)||SEASON_LOOKS.has(dress.id)?0:dress.gold)||!ownsOutfit(dress.id)||currentDress()!==dress.id||!valid(S))throw Error('Outfit purchase or ownership');
   if(!reinaLookPath(true).includes('#mounted-'+fittedDressId(dress.id)+'-'))throw Error('Mounted outfit');
 }
 S=defaults();
@@ -563,14 +564,15 @@ console.log('PASS: 100 collectable species, legacy catches, exact duplicate stat
 
 vm.runInContext(`
 S=defaults();S.gold=500000;openScreen('fashion');
-if(fittingDresses.length!==74||fittingHairs.length!==21)throw Error('Registered wardrobe incomplete');
+if(fittingDresses.length!==76||fittingHairs.length!==21)throw Error('Registered wardrobe incomplete');
 for(const {id,outfit,gold} of reinaDresses){
  changeFashionTab('Dresses');clothingPreview=id;
  if(!registeredFashionRoom().includes(outfit==='Moonlit Ballerina'?'Amethyst Lace':outfit))throw Error('Missing garment choice');
  if(PREMIUM_LOOKS.has(id)){const b0=S.gold;wearRegisteredLook(id,registeredLook().hair);if(S.gold!==b0||registeredLook().dress===id)throw Error('Exclusive gown cannot be bought for gold');S.costumes??={};(S.costumes.owned??=[]).push(id)}
  if(PACT_LOOKS.has(id)){const b0=S.gold;wearRegisteredLook(id,registeredLook().hair);if(S.gold!==b0||registeredLook().dress===id)throw Error('Star Pact outfit cannot be bought for gold');const v=Pact.state(S);v.own={...v.own,[id]:1}}
+ if(SEASON_LOOKS.has(id)){const b0=S.gold,sc=screen;wearRegisteredLook(id,registeredLook().hair);if(S.gold!==b0||registeredLook().dress===id)throw Error('Holiday costume cannot be bought for gold');Season.give(S,id);screen=sc}
  const balance=S.gold;wearRegisteredLook(id,registeredLook().hair);wearRegisteredLook(id,registeredLook().hair);
- if(S.gold!==balance-(PREMIUM_LOOKS.has(id)||PACT_LOOKS.has(id)?0:gold)||registeredLook().dress!==id||currentDress()!==id)throw Error('Registered garment purchase '+id);
+ if(S.gold!==balance-(PREMIUM_LOOKS.has(id)||PACT_LOOKS.has(id)||SEASON_LOOKS.has(id)?0:gold)||registeredLook().dress!==id||currentDress()!==id)throw Error('Registered garment purchase '+id);
  for(let hair=1;hair<=10;hair++){
   changeFashionTab('Hair');const before=S.gold,owned=hair===1||styleOwned(styleSets.Hair,hair);
   wearRegisteredLook(id,hair);wearRegisteredLook(id,hair);
@@ -643,7 +645,7 @@ for(const n of vm.runInContext("styleSets.Weapons.names.map((name,i)=>name&&i+1!
 assert.equal(vm.runInContext("WonderGear.stats({...defaults(),reinaFashion:{wingSkin:'fashion-wing-20'}}).shieldHealth-WonderGear.stats(defaults()).shieldHealth",context),vm.runInContext('WonderGear.fashionTraits.wings',context),'New wings give no bonus');
 vm.runInContext(`{
  S=defaults();S.gold=5000;screen='fashion';fashionCategory='Mounts';
- if(mounts.length!==29||chosenMount().id!=='silver-tabby')throw Error('Mount catalog');
+ if(mounts.length!==30||chosenMount().id!=='silver-tabby')throw Error('Mount catalog');
  mountPreview='hoard-wyrm';const g0=S.gold;rideFashionMount();if(ownsMount('hoard-wyrm')||S.gold!==g0)throw Error('Star Rites mount sold for gold');
  mountPreview='moon-unicorn';if(ownsMount('moon-unicorn'))throw Error('Unbought mount owned');
  const gold=S.gold;rideFashionMount();rideFashionMount();
@@ -2833,3 +2835,13 @@ if(!M.up(s,'d64')||M.awaken(s,'d64')!==1||M.allPct(s,'d64')!==5.5)throw Error('a
 if(WonderGear.starFamiliar(s,'d64'))throw Error('no shard stars for MR');M.grant(s,'d65',1,T);s.dragon='d64';s.petPartners=['d65',null];if(!M.pairOn(s))throw Error('pair aura');const sh=M.shards(s,'d65');M.mustDrip(s);if(M.shards(s,'d65')!==sh+1)throw Error('Must-Do drip');if(!valid(s)||M.valid({b:{d64:[4]},aw:{}}))throw Error('MR save');
 const pool=WonderGear.familiars.filter(p=>p.rarity==='Super Rare');if(pool.some(p=>p.id==='d64'))throw Error('never summoned')}`,context);
 console.log('PASS: Mythic pets: limited offer (open 31.99, 50 / 25 shards once a window), 6-star and Awakening with shards, Must-Do drip, every pet stronger, pair aura, never summoned');
+vm.runInContext(`{const Z=Season,s=defaults();const X=Date.UTC(2026,11,20,12),J=Date.UTC(2027,0,3,12),O=Date.UTC(2027,4,10,12);
+if(Z.current(X)?.id!=='xmas'||Z.current(J)?.id!=='xmas'||Z.current(O))throw Error('christmas window crosses the new year');if(Z.start(Z.current(J),J)!==Date.UTC(2026,11,15))throw Error('start of the window in January');
+const p1=Z.weekly(Z.current(X),X),p2=Z.weekly(Z.current(X),X+7*864e5);if(!p1||!p2||p1.key===p2.key||p1.eur>=p1.full)throw Error('pack of the week changes and is cheaper');
+const a0=WonderGear.stats(s).attack;if(Z.grant(s,'xmsnow',O))throw Error('closed outside the holiday');let r=Z.grant(s,'xmsnow',X);if(!r||!Z.owns(s,'xmsnow')||Z.grant(s,'xmsnow',X))throw Error('item once');
+if(!(WonderGear.stats(s).attack>a0))throw Error('small stats');Z.grant(s,'frostbell-reindeer',X);if(!s.mountsOwned.includes('frostbell-reindeer'))throw Error('mount owned');
+r=Z.grant(s,'pack',X);if(!r||!Z.owns(s,'fashion-wing-40')||!s.reinaFashion.wingSkins.includes('fashion-wing-40')||Z.why(s,'pack',X)!=='Bought')throw Error('pack '+JSON.stringify(r));if(!valid(s))throw Error('valid');
+const S0=S;S=defaults();if(!premiumLocked('xmsnow')||ownsOutfit('xmtree'))throw Error('locked without a purchase');S=s;if(premiumLocked('xmsnow')||!ownsOutfit('xmsnow')||!ownsMount('frostbell-reindeer'))throw Error('owned in fashion');
+if(apparelCatalog(s).some(x=>x.key==='d:xmsnow'))throw Error('not in Apparel');if(!mounts.find(m=>m.id==='frostbell-reindeer'&&m.cost===Infinity))throw Error('never sold for gold');
+screen='season';showSeason();S=S0;const t=defaults();t.season={own:['nope'],b:[]};if(valid(t))throw Error('unknown item')}`,context);
+console.log('PASS: Holiday Shop: Christmas window across the new year, items for euros once, pack of the week cheaper and weekly, small stats, mount / wings / costumes owned, never for gold');

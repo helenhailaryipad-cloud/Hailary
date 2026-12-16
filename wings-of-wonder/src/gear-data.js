@@ -502,7 +502,7 @@ function stats(save,extra){const b=bonuses(save);
  if((look&1)||save.atelier?.hair)b.health=(b.health||0)+fashionTraits.hair;
  if(look&2)b.defense=(b.defense||0)+fashionTraits.clothing;
  if((look&4)||save.atelier?.weapon)b.attack=(b.attack||0)+fashionTraits.weapon;
- if(/^(?:w[0-3]|fashion-wing-(?:[1-9]|1\d|2\d|3[0-9]))$/.test(save.reinaFashion?.wingSkin))b.shieldHealth=(b.shieldHealth||0)+fashionTraits.wings;
+ if(/^(?:w[0-3]|fashion-wing-(?:[1-9]|1\d|2\d|3[0-9]|40))$/.test(save.reinaFashion?.wingSkin))b.shieldHealth=(b.shieldHealth||0)+fashionTraits.wings;
  const bowBonus=['roseguard','starfall','lilyveil','emberleaf'].reduce((total,id)=>{
    const rank=save.fashionBows?.[id];
    return Number.isSafeInteger(rank)&&rank>0 ? total+rank*20 : total;
@@ -524,7 +524,7 @@ function stats(save,extra){const b=bonuses(save);
  if(typeof AuraRoom!=='undefined')for(const [key,n] of Object.entries(AuraRoom.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof RadRoom!=='undefined')for(const [key,n] of Object.entries(RadRoom.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof StarForm!=='undefined')for(const [key,n] of Object.entries(StarForm.bonus(save)))b[key]=(b[key]||0)+n;
- if(typeof Lumenvine!=='undefined')for(const [key,n] of Object.entries(Lumenvine.bonus(save)))b[key]=(b[key]||0)+n;if(typeof Mirage!=='undefined')for(const [key,n] of Object.entries(Mirage.bonus(save)))b[key]=(b[key]||0)+n;if(typeof Pact!=='undefined')for(const [key,n] of Object.entries(Pact.bonus(save)))b[key]=(b[key]||0)+n;
+ if(typeof Lumenvine!=='undefined')for(const [key,n] of Object.entries(Lumenvine.bonus(save)))b[key]=(b[key]||0)+n;if(typeof Mirage!=='undefined')for(const [key,n] of Object.entries(Mirage.bonus(save)))b[key]=(b[key]||0)+n;if(typeof Pact!=='undefined')for(const [key,n] of Object.entries(Pact.bonus(save)))b[key]=(b[key]||0)+n;if(typeof Season!=='undefined')for(const [key,n] of Object.entries(Season.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof Starmask!=='undefined')for(const [key,n] of Object.entries(Starmask.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof ASCENT!=='undefined')for(const [key,n] of Object.entries(ASCENT.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof DragonRoom!=='undefined')for(const [key,n] of Object.entries(DragonRoom.bonus(save)))b[key]=(b[key]||0)+n;

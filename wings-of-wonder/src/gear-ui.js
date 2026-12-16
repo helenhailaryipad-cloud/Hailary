@@ -1585,7 +1585,7 @@ function companionIcon(key,id){
  if(key==='footprint')return artPath('comp-step-'+id);
  return artPath('comp-icon-'+key+'-'+id);
 }
-function companionChoices(key){return key==='mount'?mounts.map(m=>({id:m.id,name:m.name,cost:m.cost,rite:m.rite})):WonderGear.companionSkins[key]||[];}
+function companionChoices(key){return key==='mount'?mounts.map(m=>({id:m.id,name:m.name,cost:m.cost,rite:m.rite,season:m.season})):WonderGear.companionSkins[key]||[];}
 function companionOwns(key,id){return key==='mount'?ownsMount(id):WonderGear.ownsCompanionSkin(S,key,id);}
 function companionWorn(key){return key==='mount'?(currentMount()?.id||''):(()=>{const v=WonderGear.companionState(S,key);return v.equipped?WonderGear.companionSkin(S,key).id:''})();}
 function companionPicked(key){

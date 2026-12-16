@@ -4781,3 +4781,21 @@ rows 150 / 300, the Rates sentence and the result-card gift labels are gone; the
 still brings a prize she lacks if nothing new came, pull 300 brings a rite skin or aura she lacks in `rareShare` .5 of the rites (seeded
 by the period, `feedRand(period, 77)`), and `preferNew` applies only when her last showpiece was a duplicate (optional `S.rites.ln` 0 / 1),
 so new prizes and repeats take turns.
+
+## Holiday Shop (2026-12-16)
+User: "seasonal things you simply buy for money: Christmas Tree and Snowman costumes, Halloween, Easter, carnival, summer swimsuits; guaranteed, weak
+stats, packs changing every week; a holiday calendar". `src/season.js` (rules `Season`, UI below `SEASON_UI`, CSS "Holiday Shop" `.ss-*`), screen `season`,
+home promo "Holiday Shop" (`cityIcon` 'season', art `left-<event>`, shown only while a holiday with items runs; "!" = `Season.due`). Calendar `Season.events`
+(UTC month / day, a window may cross the new year): Christmas & New Year Dec 15 - Jan 7, Lunar New Year Feb 1-15, Carnival Feb 1-20, Valentine Feb 7-16,
+St. Patrick Mar 12-19, Easter Mar 20 - Apr 5, Spring Apr 6-30, Summer Jun-Aug, Autumn Sep 1 - Oct 14, Halloween Oct 15 - Nov 2, Black Friday Nov 24-30;
+only Christmas has items so far. Each item is bought ONCE for euros (payment NOT connected: info card `ssAsk`; `?debug=1` Test purchase `ssPay`, via `cuPaid`),
+kept for good, small lasting stats (`itemStats`: costume ATK 40 HP 600 DEF 20, mount ATK 50 HP 800, wings ATK 60 HP 500 DEF 20); a "pack of the week" bundles two
+items 25% cheaper and changes every Monday-aligned week of the holiday (`weekly`). Christmas "Winter Wonder Fair": Snowman Costume `xmsnow` 9.99, Christmas Tree
+Costume `xmtree` 9.99, Frostbell Reindeer mount 14.99, Snowflake Wings `fashion-wing-40` 12.99. Optional save `S.season {own[], b[pack keys]}` (`Season.valid`).
+- Looks: Reina's costumes are wardrobe dresses (painted on base-v2, mounted, shooting; `SEASON_LOOKS` in app.js: never for gold, `premiumNote` opens the shop,
+  SR cards, not in Apparel, Fashion cards in `FX_CARD_IDS`, which now also has the four Friendship outfits); every painted class has both costumes as looks
+  (`season: true` in its LOOKS list, fight sheets `<art>-fights-300`, riders `<art>-riders-300`). Reindeer: `mounts` entry with `season`, cost Infinity
+  (`riteMountNote` opens the shop; companion room SR, Morphing for 600-gold steps), empty mount in `male-mounts-*`. Snowflake Wings are SR (`WingUp.rarity`).
+- Art (image model): `art-source/fitting-control/**/xm*`, `mounted/ride-frostbell-reindeer.webp`, `wings/wing-40.webp`, `season/xmas-{banner,icon}.webp`
+  -> `season-xmas`, `left-xmas` by `scripts/build-season-art.py`. Next holidays: Lunar New Year, Carnival, Valentine (January). Not built: a holiday frame /
+  bubble (the atlases are full). Placeholders.
