@@ -1682,7 +1682,7 @@ function showGameHelp(){if(game&&!game.ended){gamePaused=true;$('#pauseBtn').inn
 function togglePause(){if(!game||game.ended)return;gamePaused=!gamePaused;$('#pauseBtn').innerHTML=uiIcon(gamePaused?'play':'pause')+(gamePaused?'Resume':'Pause')}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&game&&!game.ended){gamePaused=true;const pb=$('#pauseBtn');if(pb)pb.innerHTML=uiIcon('play')+'Resume'}if(document.hidden&&cloudReady)syncCloud()});
 function finishEarly(){if(!game||game.ended)return;if(screen==='vale')endVale(false);else if(screen==='defense')endDefense(false);else if(game.kind==='battle')endBattle(false);else endMerge(false)}
-function motionAllowed(){return !(typeof window.matchMedia==='function'&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)}
+function motionAllowed(){return !(typeof window.matchMedia==='function'&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)&&!(typeof wowFx==='function'&&!wowFx())}
 function gameLoop(update,draw){
  const canvas=$('#game');
  function fitCanvas(){
@@ -1697,7 +1697,7 @@ function gameLoop(update,draw){
   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
  }
  if(canvas.getContext){fitCanvas();if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(fitCanvas);observer.observe(canvas);canvas._resize=observer;}}
- let prev=0;const frame=t=>{if(!game)return;const dt=prev?Math.min((t-prev)/1000,game.kind==='merge'||game.kind==='defense'?.1:.035):0;prev=t;if(!gamePaused&&!game.ended)update(dt);if(!game)return;draw();if(gamePaused){const cv=$('#game'),c=cv.getContext('2d'),LW=+cv.dataset.w||720,LH=+cv.dataset.h||520;c.fillStyle='#eef6fcc4';c.fillRect(0,0,LW,LH);c.fillStyle='#5a3a10';c.font='32px WonderDisplay';c.textAlign='center';c.fillText('Adventure paused',LW/2,LH/2-5);c.fillStyle='#6a5a40';c.font='16px WonderStory';c.fillText('Tap Resume to continue',LW/2,LH/2+30)}loop=requestAnimationFrame(frame)};loop=requestAnimationFrame(frame)}
+ let prev=0;const frame=t=>{if(!game)return;if(window.WOW_FPS===30&&prev&&t-prev<30){loop=requestAnimationFrame(frame);return}const dt=prev?Math.min((t-prev)/1000,game.kind==='merge'||game.kind==='defense'?.1:.035):0;prev=t;if(!gamePaused&&!game.ended)update(dt);if(!game)return;draw();if(gamePaused){const cv=$('#game'),c=cv.getContext('2d'),LW=+cv.dataset.w||720,LH=+cv.dataset.h||520;c.fillStyle='#eef6fcc4';c.fillRect(0,0,LW,LH);c.fillStyle='#5a3a10';c.font='32px WonderDisplay';c.textAlign='center';c.fillText('Adventure paused',LW/2,LH/2-5);c.fillStyle='#6a5a40';c.font='16px WonderStory';c.fillText('Tap Resume to continue',LW/2,LH/2+30)}loop=requestAnimationFrame(frame)};loop=requestAnimationFrame(frame)}
 const sceneImage=typeof Image!=='undefined'?new Image():null,unitImage=typeof Image!=='undefined'?new Image():null,petImage=typeof Image!=='undefined'?new Image():null;if(sceneImage){sceneImage.src='assets/sunny-garden.webp';unitImage.src='assets/ranger-cartoon.webp';petImage.src='assets/dragon-cartoon.webp'}
 // Castle Defense heroes (2026-12-09, second roster): one colour and one job each; art td2-<hero>-<level>-shoot.
 // damage per hit at level 1, rate = s between attacks, range in canvas px; act coin / drum = no shot (coins / drum boost);

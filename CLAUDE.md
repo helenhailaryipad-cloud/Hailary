@@ -4695,3 +4695,13 @@ curve) ~2 min. Placeholders.
 Weaker heroes fight shorter (2026-12-16, user: "2 min is too long"): guardian / EXP Forest / spar health x (her power / curve power at the
 foe's level)^`FOE_WEAK_EXP` 2.5, at least `FOE_WEAK_MIN` .2 (`foeWeakMul`, world.js; stronger heroes unchanged). Then (user: "a minute at most"):
 a light day-90 player (0.6 of the curve) 31 / 45 / 52 / 52 / 57 s for f .55 / .8 / 1 / 1.15 / 1.3 (was ~2 min at f 1); on-curve ~30 s, f 1.3 too.
+
+## Settings window (2026-12-16)
+User photos of the reference's Character page Settings (tabs Basic / Visual quality / Autoplay / Switch Language). The Character page's Settings button
+opens `settingsOpen(tab)` (`src/settings.js`, rules `WowSettings`, light pop-up `#modal.set-pop`, CSS "Settings window" at the end of `stage.css`).
+- Basic: face, hero name, Player ID (`WowSettings.playerId`, stable hash of `S.srv`/name, copy button), Switch Heroes, Save & Journal (the old
+  `settings` page), Power saving after 3 / 10 / 30 min / never (overlay `#wowIdle` "Tap anywhere to continue", animations stop), Hide chat strip.
+- Visual quality: presets Power Saving / Smooth / High (Custom shows when changed by hand), fight frame rate 30 / 60 (`window.WOW_FPS`, `gameLoop`),
+  Glow and sparkles (`html.fx-noglow`), Living animations (`html.fx-still`, also pauses SVG SMIL), Battle effects (`wowFx()` in `motionAllowed()`).
+- Autoplay: auto battle in dungeons (localStorage `wow-auto-fight`), auto devour (`S.autoDevour`).
+- Stored per device in localStorage `wow-settings` (not in the save). Not built: sound / music (the game has none) and language switching.
