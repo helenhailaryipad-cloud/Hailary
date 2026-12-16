@@ -4857,7 +4857,7 @@ once; best progress in `S.cloud.mk`, kills only for the Twin Skies War); prize =
 per sanctum her faction holds (`cloudSanctMul` in `cloudGain`). The codex shows the goal, the laurel, laurels won n/5 and next Monday's war.
 Our own star symbols (2026-12-16, user: "three of our own instead of stars, moons and suns"): a feather grows into wings, wings into a
 crown. Look star rows (`pipRow(lit, len)` in app.js, `wg-stars` in Wings room, Soulforge, Hallowed Weapon, Aegis, Spirit Dragon, Pet Aura,
-Radiance, Ascent rooms) show 1-10 as golden feathers, 11-20 as golden wings, 21-30 as winged crowns (`pipKind`, `pipImg`, card badges `pipBadge`:
+Radiance, Ascent rooms) show 1-10 as golden feathers, 11-20 as golden wings, 21-30 as golden crowns (`pipKind`, `pipImg`, card badges `pipBadge`:
 "4" + wing = 14 stars); unlit ones grey. Art (image model, one style, prism gem each) `art-source/ui/pip-{feather,wing,crown}.webp` ->
 `ui-pip-<kind>` by `scripts/build-wingpip.py`. Gear quality stars, pet stars and other ★ stay. No look goes past 20 stars yet (crowns wait for
 21-30). Do not draw moons or suns for this.
