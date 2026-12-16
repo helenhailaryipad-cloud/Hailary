@@ -2023,12 +2023,29 @@ const cloudDefenders={
  Capital:['Guard','Elite','Guard','Boss','Guard','Elite','Guard']
 };
 const duelRanks=['Capital','Fortress','Fortress','Island','Island','Island'];
-let cloudCount=4;
-// Which war runs this UTC week; the Journal's test panel can pin one (localStorage `wow-cloud-map`).
-function cloudMapCount(now=Date.now()){
- try{const f=+localStorage.getItem('wow-cloud-map');if([2,3,4].includes(f)&&typeof levelToolOn==='function'&&levelToolOn())return f}catch{}
- return [3,2,4][((WonderGear.cloudWeek(now)-WonderGear.cloudWeek(Date.UTC(2026,11,14)))%3+3)%3];
+let cloudCount=4,cloudSanct=0;
+// Cloud War modes (2026-12-16, user photos of the reference's five Cloud War modes, each opening on a server day): the war
+// of the UTC week is drawn in turn from the modes her server has opened (`WonderProgress.server(S).day`). Codes are kept in
+// `S.cloud.mp` (week x 10 + code). Twin / Four Sanctums = the four-faction map plus 2 / 4 sanctum cities (indices 24+) that
+// any faction holding its own Holy City may take. Codex page in cloudmodes.js. Placeholders.
+const CLOUD_MODES=[
+ {code:3,n:3,day:2,id:'three',name:'Three Skies War',art:'cloud-war-aurora',need:5,brief:'An old sky totem calls three factions to guard its islands; the strongest holds the skies.'},
+ {code:2,n:2,day:10,id:'two',name:'Twin Skies War',art:'cloud-war-dawn',need:5,brief:'The clouds part and two factions meet face to face over the sky islands.'},
+ {code:4,n:4,day:14,id:'four',name:'Four Winds War',art:'cloud-war-heavens',need:10,brief:'Four factions defend their own quarters of the sky; roads lead into the lands of the others.'},
+ {code:5,n:4,s:2,day:50,id:'twin',name:'Twin Sanctums',art:'cwm-bg-twin',need:10,brief:'Two sanctums of light rise above the clouds. Hold your Holy City, then race the other factions to them.'},
+ {code:6,n:4,s:4,day:90,id:'quad',name:'Four Sanctums',art:'cwm-bg-quad',need:15,brief:'Four ancient sanctums awaken at once; every faction wants their blessing.'}
+];
+const cloudModeBy=code=>CLOUD_MODES.find(m=>m.code===code)||CLOUD_MODES[0];
+function cloudServerDay(now=Date.now()){try{return WonderProgress.server(S,now).day}catch{return 0}}
+const cloudModesOpen=(now=Date.now())=>{const d=cloudServerDay(now),o=CLOUD_MODES.filter(m=>d>=m.day);return o.length?o:[CLOUD_MODES[0]]};
+// Which war runs this UTC week; the Journal's test panel can pin one (localStorage `wow-cloud-map`: 2 / 3 / 4, 5 twin, 6 quad).
+function cloudModeNow(now=Date.now()){
+ try{const f=+localStorage.getItem('wow-cloud-map');if([2,3,4,5,6].includes(f)&&typeof levelToolOn==='function'&&levelToolOn())return cloudModeBy(f)}catch{}
+ const open=cloudModesOpen(now),k=WonderGear.cloudWeek(now)-WonderGear.cloudWeek(Date.UTC(2026,11,14));
+ return open[((k%open.length)+open.length)%open.length];
 }
+function cloudMapCount(now=Date.now()){return cloudModeNow(now).n}
+const cloudSanctNames=['Dawnhalo Sanctum','Duskhalo Sanctum','Starhalo Sanctum','Moonhalo Sanctum'];
 const cloudActive=()=>cloudFactions.slice(0,cloudCount);
 // Cloud Hunt beasts on the smaller boards: the k-th spot of CloudHunt.spots maps to the k-th freest open-sky point
 // (furthest from every city, at least 120 px apart), worked out once per board.
@@ -2052,7 +2069,7 @@ function cloudTerritories(){
   const [owner,capital,fort,color]=cloudFactions[i];
   const names=cloudSectorNames[i];
   return points.map(([x,y],j)=>({owner,color:i===0?'#ffdb70':color,x,y,name:names[j],rank:duelRanks[j]}));
- });
+ }).concat(cloudCount===4?cloudSanctNames.slice(0,cloudSanct).map((name,k)=>({owner:'Sanctum',color:'#ffe9a8',x:50,y:50,name,rank:'Sanctum'})):[]);
 }
 const cloudPortalRewards={
  Island:{personal:1440,armor:'gear-armor-t6'},
@@ -2081,9 +2098,9 @@ function cloudDamage(index,slot){
  return Math.min(cloudEnemyHealth[cloudPortalSlots[slot][0]],cloudBotDamage(index,slot)+(S.cloudWarHits?.[index]?.[slot]||0));
 }
 function cloudFactionScores(index){
- const section=S.cloudPatrol?.by?.[index]??Math.floor(index/6),scores=[cloudScore(index),0,0,0];
+ const section=S.cloudPatrol?.by?.[index]??(index<24?Math.floor(index/6):-1),scores=[cloudScore(index),0,0,0];
  cloudPortalSlots.forEach(([role],slot)=>{
-  if(cloudDamage(index,slot)>=cloudEnemyHealth[role]&&(S.cloudWarHits?.[index]?.[slot]||0)<cloudEnemyHealth[role])scores[section]+=cloudEnemyScore[role];
+  if(section>=0&&cloudDamage(index,slot)>=cloudEnemyHealth[role]&&(S.cloudWarHits?.[index]?.[slot]||0)<cloudEnemyHealth[role])scores[section]+=cloudEnemyScore[role];
  });
  return scores;
 }
@@ -2124,6 +2141,7 @@ function cloudRoads(){
 // Can faction f open city i now? Its own entry island always; any other city joined by a road to one f holds.
 function cloudCanOpen(f,i){
  if(cloudOwner(i)===f)return false;
+ if(i>=24)return cloudOwner(f*6)===f;// a sanctum: open to every faction that holds its own Holy City
  if(i===f*6+3)return true;
  return cloudRoads().some(([a,b])=>(a===i&&cloudOwner(b)===f)||(b===i&&cloudOwner(a)===f));
 }
@@ -2139,7 +2157,7 @@ const cloudTokenIcon=()=>artImage('hud-cloud','Cloud Tokens','cloud-token');
 // A new round brings every defender back; territories taken in the old round stay with their faction.
 // A new war (another UTC week, or another number of factions) starts every city afresh.
 function cloudMapCheck(now=Date.now()){
- const key=WonderGear.cloudWeek(now)*10+cloudCount,v=S.cloud;if(!v||v.mp===key)return false;
+ const key=WonderGear.cloudWeek(now)*10+cloudModeNow(now).code,v=S.cloud;if(!v||v.mp===key)return false;
  const had=v.mp!==undefined;v.mp=key;if(!had)return false;// saves from before keep what they hold this week
  v.held={};v.got=[];delete S.cloudWarHits;S.cloudPatrol={hits:{},last:Date.now()};save();return true;
 }
@@ -2228,7 +2246,7 @@ function cloudPatrolText(faction,slot){
 }
 function cloudCapturePanel(index){
  const faction=Math.floor(index/6),scores=cloudFactionScores(index),owner=cloudOwner(index);
- const target=cloudBotTarget(faction);
+ const target=index<24?cloudBotTarget(faction):null;
  const points=scores.map((n,i)=>n?cloudFactions[i][0]+' '+n+'/80':'').filter(Boolean).join(' · ');
  return '<p>'+(owner<0?'Unowned':cloudFactions[owner][0]+' controls this territory')+' · '+(points||'0/80 territory points')+'</p>'+
   (target?.index===index?'<p>'+cloudPatrolText(faction,target.slot)+'</p>':'');
@@ -2313,7 +2331,7 @@ function cloudRide(index,slot){
 }
 function cloudHallTabs(tab,index,slot){cloudHallTab=tab;const hall=document.querySelector('.cloud-hall');if(hall)hall.outerHTML=cloudHall(index,slot)}
 function cloudHall(index,current){
- const sector=Math.floor(index/6),pts=cloudFactionScores(index)[cloudMine]||0,owner=cloudOwner(index),holy=cloudOwner(sector*6),v=WonderGear.cloudState(S);
+ const sector=index<24?Math.floor(index/6):(S.cloudPatrol?.by?.[index]??-1),pts=cloudFactionScores(index)[cloudMine]||0,owner=cloudOwner(index),holy=index<24?cloudOwner(Math.floor(index/6)*6):owner,v=WonderGear.cloudState(S);
  const mine=S.cloudWarHits?.[index]||[],bots=S.cloudPatrol?.hits?.[index]||[];
  const rows=cloudPortalSlots.map(([role],slot)=>{const lim=cloudEnemyHealth[role],down=cloudDamage(index,slot)>=lim,by=down?((mine[slot]||0)>=lim?cloudMine:sector):-1,now=slot===current;
   return `<button class="hall-row role-${role.toLowerCase()} ${now?'now':''}" onclick="cloudHallPick(${index},${slot})">${denPlain}<b>${cloudBossName(slot)}</b><em class="${down?'':'up'}">${now?'Fighting':down?cloudClock():'Refreshed'}</em><span style="color:${by>=0?cloudFactions[by][3]:'#9fb0d8'}">${by>=0?cloudFactions[by][0]:'None'}</span></button>`}).join('');
@@ -2351,7 +2369,7 @@ function cloudFightStop(keep){
 function cloudFightSettle(){
  const b=cloudBattle,{index,slot,role}=b,limit=cloudEnemyHealth[role],hits=(S.cloudWarHits??={})[index]??=Array(10).fill(0);
  let gain=0,loot=null;
- if(!(hits[slot]>=limit)){hits[slot]=limit;gain=WonderGear.cloudGain(S,cloudCarnageCost[role]);loot=gain?cloudLootRoll(role):{};for(const [id,n] of Object.entries(loot))WonderGear.bagAdd(S,id,n);if(!Object.keys(loot).length)loot=null;save()}
+ if(!(hits[slot]>=limit)){hits[slot]=limit;gain=WonderGear.cloudGain(S,cloudCarnageCost[role]);if(typeof cloudModeKill==='function')cloudModeKill();loot=gain?cloudLootRoll(role):{};for(const [id,n] of Object.entries(loot))WonderGear.bagAdd(S,id,n);if(!Object.keys(loot).length)loot=null;save()}
  b.done=true;b.result={gain,loot};b.doneAt=Date.now();
  const next=cloudNextTarget(index),watching=document.querySelector('.cloud-encounter canvas');
  if(!watching)toast('⚔ '+cloudBossName(slot)+' defeated · +'+cloudEnemyScore[role]+' territory points'+(gain?' · −'+gain+' Carnage':' · no Carnage left, no rewards'));
@@ -2483,7 +2501,7 @@ function cloudPortalPreview(place,index){
   const defenders=cloudPortalSlots.map(([role,x,y,art])=>`<div class="portal-defender" data-role="${role}" style="left:${x}%;top:${y}%"><small>${role==='Boss'?'Golden Boss':role}</small>${artImage('guardian-t'+art,role)}</div>`).join('');
   return `<section class="cloud-portal-preview"><h2>${place.name}</h2><p>${place.owner} · ${place.rank==='Capital'?'Holy City':place.rank}</p><div class="portal-defenders"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${paths}"/></svg>${defenders}</div><p>Boss personal point pool <b>${rewards.personal}</b></p><div>${dailyTokens(['ui-prism','hud-gems',rewards.armor])}</div></section>`;
  }
- const sector=Math.floor(index/6),mine=!cloudVeiled(index),home=sector===cloudMine,owner=cloudOwner(index),scores=cloudFactionScores(index);
+ const sector=index<24?Math.floor(index/6):-1,mine=!cloudVeiled(index),home=sector===cloudMine,owner=cloudOwner(index),scores=cloudFactionScores(index);
  if(cloudPick?.index!==index||cloudDamage(index,cloudPick.slot)>=cloudEnemyHealth[cloudPortalSlots[cloudPick.slot][0]])cloudPick=mine&&cloudNextTarget(index)>=0?{index,slot:cloudNextTarget(index)}:null;
  const pick=cloudPick?.slot??-1;
  const defenders=cloudPortalSlots.map(([role,,,art],slot)=>{const lim=cloudEnemyHealth[role],left=lim-cloudDamage(index,slot),down=left<=0;
@@ -2491,7 +2509,7 @@ function cloudPortalPreview(place,index){
  const rows=cloudFactions.map((f,i)=>[f,i,scores[i]||0]).filter(([,i,n])=>n>0||i===sector||i===cloudMine).sort((a,b)=>b[2]-a[2]);
  const role=pick>=0?cloudPortalSlots[pick][0]:'Boss';
  return `<section class="cloud-portal-preview cloud-city"><h2>${place.name}</h2><p class="city-owner">Ownership: <b style="color:${owner>=0?cloudFactions[owner][3]:'#fff'}">${owner>=0?cloudFactions[owner][0]:'None'}</b> · ${place.rank==='Capital'?'Holy City':place.rank}</p>
-  ${home?'':mine?'<p class="cloud-foreign open">A city of '+place.owner+'. A road from your cities reaches it: 80 points take it for '+cloudFactions[cloudMine][0]+'.</p>':'<p class="cloud-foreign">A city of '+place.owner+'. Hold a city joined to it by a road to open it.</p>'}
+  ${index>=24?(mine?'<p class="cloud-foreign open">A sanctum of light: 80 points take it for '+cloudFactions[cloudMine][0]+'. It pays the richest ownership reward.</p>':'<p class="cloud-foreign">A sanctum of light. Hold your Holy City ('+cloudSectorNames[cloudMine][0]+') to open it.</p>'):home?'':mine?'<p class="cloud-foreign open">A city of '+place.owner+'. A road from your cities reaches it: 80 points take it for '+cloudFactions[cloudMine][0]+'.</p>':'<p class="cloud-foreign">A city of '+place.owner+'. Hold a city joined to it by a road to open it.</p>'}
   <div class="portal-defenders" data-terrain="${place.rank}">${defenders}</div>
   <div class="city-points"><b>Current points:</b>${rows.map(([f,i,n],k)=>`<span style="color:${f[3]}">${k+1}. ${f[0]}: ${n}</span>`).join('')}<small>80 points open the city</small></div>
   <div class="city-kill"><h3>Killing Rewards${pick>=0?' · '+cloudBossName(pick):''}</h3><p>Territory <b>+${cloudEnemyScore[role]}</b> · Carnage <b>−${cloudCarnageCost[role]}</b> (${cloudCarnageLeft()} left) · Possible rewards:</p><div class="bag-gains">${cloudLootView(role)}</div></div>
@@ -2505,8 +2523,8 @@ function cloudTerritory(index){
  modal('<h2>'+place.name+'</h2><p>'+place.rank+' · '+place.owner+'</p><div class="cloud-guards">'+portraits+'</div><h3>Killing Rewards</h3><p>Territory points · 30</p>'+dailyTokens(['ui-prism','hud-gems','gear-armor-t6']));
 }
 function cloudBrief(){
- const n=cloudCount,next=[3,2,4][[3,2,4].indexOf(n)+1]||3;
- const body='<h2>'+n+'-Faction War</h2><p>'+({2:'Two factions face each other across the sky.',3:'Three factions meet where their sky roads cross.',4:'Four factions defend their own quarters of the sky.'})[n]+' A new war starts every Monday (00:00 UTC); next week: '+next+' factions.</p><p>Each faction has six cities: its Holy City, two fortresses and three islands. A city opens for the faction when it scores 80 points there by defeating defenders. When both cities at the ends of a road are open, the road lights up; open all six and the whole network shines.</p><p>Dashed roads lead into other factions\' lands. From any city your faction holds you can push along a road into the next one: a gold dashed road marks where you can go now, and 80 points take the city for your faction. Every faction can do the same; a city taken this way stays yours for the next rounds of the war.</p><p>Daily Carnage Point allowance: 1200. Weekly shop allowance: 80 additional points.</p>';
+ const n=cloudCount,m=cloudModeNow(),open=cloudModesOpen(),next=open[(open.indexOf(m)+1)%open.length];
+ const body='<h2>'+m.name+'</h2><p>'+m.brief+' A new war starts every Monday (00:00 UTC); next week: '+next.name+'.'+(m.s?' The sanctums open for a faction that holds its own Holy City.':'')+'</p><p>Each faction has six cities: its Holy City, two fortresses and three islands. A city opens for the faction when it scores 80 points there by defeating defenders. When both cities at the ends of a road are open, the road lights up; open all six and the whole network shines.</p><p>Dashed roads lead into other factions\' lands. From any city your faction holds you can push along a road into the next one: a gold dashed road marks where you can go now, and 80 points take the city for your faction. Every faction can do the same; a city taken this way stays yours for the next rounds of the war.</p><p>Daily Carnage Point allowance: 1200. Weekly shop allowance: 80 additional points.</p>';
  if($('#modal').open)$('#modalBody').innerHTML=body;else popup(body);$('#modal').classList.add('bw-pop','cw-brief');
 }
 function cloudFourBoard(nodes){
@@ -2540,6 +2558,7 @@ function cloudFourBoard(nodes){
  }).join('');
  const patrols=cloudActive().map((_,faction)=>cloudBotTarget(faction));
  const markers=nodes.map((p,i)=>{
+  if(p.rank==='Sanctum')return '';
   const city=p.rank==='Capital',island=p.rank==='Island';
   const faction=p.owner.toLowerCase();
   const castle=faction==='galewing'?'larkspire':faction;
@@ -2589,7 +2608,7 @@ function cloudLinkedMap(nodes){
  return '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+capitalRoad+roads+'</svg>'+places;
 }
 function cityCloudWar(){
- cloudCount=cloudMapCount();
+ {const m=cloudModeNow();cloudCount=m.n;cloudSanct=m.s||0}
  const previous=$('.cloud-field.map-4');
  const offset=previous&&(previous.dataset?.n??cloudCount)==cloudCount&&[previous.scrollLeft,previous.scrollTop];
  const nodes=cloudTerritories();
@@ -2597,7 +2616,7 @@ function cityCloudWar(){
  const markers=nodes.map((p,i)=>`<button class="cloud-place" data-rank="${p.rank}" aria-label="${p.owner}: ${p.name}, ${p.rank}" title="${p.name} · ${p.rank}" style="left:${p.x}%;top:${p.y}%;--banner:${p.color}" onclick="cloudTerritory(${i})"><span class="map-token" aria-hidden="true">${symbols[p.rank]}</span></button>`).join('');
  cloudRoundCheck();
  const cv=WonderGear.cloudState(S);
- $('#main').innerHTML='<section class="cloud-war"><div class="cloud-heading"><strong>Cloud War</strong>'+'<span class="cloud-round">'+cloudCount+' factions · This round ends in <b data-round>'+cloudClock()+'</b></span>'+'</div><div class="cloud-field map-4" data-n="'+cloudCount+'"><div class="cloud-map-plane">'+cloudFourBoard(nodes)+'</div></div>'+(true?'<div class="cloud-carnage">'+artImage('hud-rush','')+'<span>Carnage Points<b data-carnage>'+cloudCarnageLeft()+' / '+WonderGear.cloudRules.carnageCap+'</b><button class="cloud-plus" onclick="cloudFlaskShow()" aria-label="Buy Carnage Points">'+denPlain+'+</button></span><span class="cloud-open">'+cloudFactions[cloudMine][0]+' cities open <b>'+cloudOpen(cloudMine)+' / 6</b>'+(cloudHeld(cloudMine)>cloudOpen(cloudMine)?' · <b>+'+(cloudHeld(cloudMine)-cloudOpen(cloudMine))+'</b> taken':'')+'</span></div>':'')+'<div class="cloud-actions"><button data-back aria-label="Back to city" onclick="go(\'home\')">‹</button>'+(true?[[0,'Cloud Shop','cloudShopShow()'],[1,'Faction Status','cloudStatusShow()'],[2,'Point Rewards','cloudPointsShow()'],[3,'Rankings','cloudRankShow()']].map(([icon,name,act])=>'<button class="cloud-tool" onclick="'+act+'">'+denPlain+cloudToolIcon(icon)+name+(name==='Point Rewards'?'<i class="cloud-dot"'+(cloudClaimable()?'':' hidden')+'></i>':'')+'</button>').join(''):'')+(typeof cloudHuntTool==='function'?cloudHuntTool():'')+'<button class="cloud-tool" onclick="cloudBrief(2)">'+denPlain+cloudToolIcon(4)+'Guide</button></div></section>';
+ $('#main').innerHTML='<section class="cloud-war"><div class="cloud-heading"><strong>Cloud War</strong>'+'<span class="cloud-round">'+cloudModeNow().name+' · This round ends in <b data-round>'+cloudClock()+'</b></span>'+(typeof cloudModesFloat==='function'?cloudModesFloat():'')+'</div><div class="cloud-field map-4" data-n="'+cloudCount+'"><div class="cloud-map-plane">'+cloudFourBoard(nodes)+'</div></div>'+(true?'<div class="cloud-carnage">'+artImage('hud-rush','')+'<span>Carnage Points<b data-carnage>'+cloudCarnageLeft()+' / '+WonderGear.cloudRules.carnageCap+'</b><button class="cloud-plus" onclick="cloudFlaskShow()" aria-label="Buy Carnage Points">'+denPlain+'+</button></span><span class="cloud-open">'+cloudFactions[cloudMine][0]+' cities open <b>'+cloudOpen(cloudMine)+' / 6</b>'+(cloudHeld(cloudMine)>cloudOpen(cloudMine)?' · <b>+'+(cloudHeld(cloudMine)-cloudOpen(cloudMine))+'</b> taken':'')+'</span></div>':'')+'<div class="cloud-actions"><button data-back aria-label="Back to city" onclick="go(\'home\')">‹</button>'+(true?[[0,'Cloud Shop','cloudShopShow()'],[1,'Faction Status','cloudStatusShow()'],[2,'Point Rewards','cloudPointsShow()'],[3,'Rankings','cloudRankShow()']].map(([icon,name,act])=>'<button class="cloud-tool" onclick="'+act+'">'+denPlain+cloudToolIcon(icon)+name+(name==='Point Rewards'?'<i class="cloud-dot"'+(cloudClaimable()?'':' hidden')+'></i>':'')+'</button>').join(''):'')+(typeof cloudHuntTool==='function'?cloudHuntTool():'')+'<button class="cloud-tool" onclick="cloudBrief(2)">'+denPlain+cloudToolIcon(4)+'Guide</button></div></section>';
  {
   cloudPlayerDuel=null;
   startCloudPatrol();if(typeof cloudHuntWatch==='function')cloudHuntWatch();

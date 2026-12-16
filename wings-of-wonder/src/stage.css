@@ -20397,3 +20397,42 @@ body[data-screen=season] #stage>header,body[data-screen=season] #nav,body[data-s
 .city-season .city-glyph img{object-fit:contain}
 .ss-art .fx-dcard{display:block;width:100%;height:100%;background-repeat:no-repeat}
 .ss-item .ss-art:has(.fx-dcard){width:150px}
+/* Cloud War modes (2026-12-16): the codex room, floating map buttons and the sanctum list */
+body[data-screen=cloudModes] #stage>header,body[data-screen=cloudModes] #nav,body[data-screen=cloudModes] footer,body[data-screen=cloudModes] .return-to-menu{display:none}
+body[data-screen=cloudModes] #main{padding:0;height:100%}
+.cwm-room{position:absolute;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:12px;padding:70px 16px 22px;background:var(--cwm-bg) center/cover no-repeat,#cfe2f6;box-sizing:border-box}
+.cwm-top{position:absolute;top:10px;left:10px;right:10px;display:flex;align-items:center;gap:10px}
+.cwm-tag{margin-left:74px;padding:5px 14px;border-radius:999px;background:#fffaf0e6;color:#3b4f78;font:800 15px Arial,sans-serif;box-shadow:0 2px 8px #2a3d6a33}
+.cwm-title{position:absolute;top:92px;left:0;right:0;margin:0;text-align:center;font:italic 900 clamp(34px,8vw,64px) Georgia,serif;color:#fff3c4;-webkit-text-stroke:1.5px #9b5a2a;text-shadow:0 3px 0 #b8743a55}
+.cwm-card{width:min(560px,100%);padding:16px 18px;border-radius:18px;background:#fffaf0f0;color:#3a3046;font:600 15px/1.4 Arial,sans-serif;box-shadow:0 6px 24px #24365a40;border:2px solid #f0d28a;display:flex;flex-direction:column;gap:6px}
+.cwm-card p{margin:0}.cwm-card b{color:#8a5a1a}.cwm-card .ok{color:#2f9a4a;font-weight:800}
+.cwm-card em{font-style:normal;font-weight:800;margin-left:6px;padding:1px 8px;border-radius:999px;font-size:13px}
+.cwm-live{background:#d8f6d6;color:#2a7a3a}.cwm-open{background:#e4eefc;color:#3a5a9a}.cwm-lock{background:#f3e6e6;color:#9a4a4a}
+.cwm-gifts{justify-content:center}
+#main .cwm-claim{align-self:center;min-width:180px}
+.cwm-chips{position:relative;display:flex;justify-content:center;gap:4px;width:min(600px,100%);padding:8px 6px;border-radius:18px;background:#fffaf0d9}
+.cwm-chips::before{content:"";position:absolute;left:10%;right:10%;top:38px;height:5px;border-radius:3px;background:#cfd8e6}
+#main .cwm-chip{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;padding:0;box-shadow:none;color:#5a6680;font:800 12px/1.15 Arial,sans-serif;min-width:0}
+#main .cwm-chip img{width:58px;height:58px;filter:grayscale(.7) opacity(.7);position:relative}
+#main .cwm-chip.op img{filter:none}
+#main .cwm-chip[aria-pressed=true] img{filter:drop-shadow(0 0 8px #ffc84a);transform:scale(1.12)}
+#main .cwm-chip[aria-pressed=true]{color:#8a5a1a}
+#main .cwm-chip .cloud-dot{position:absolute;top:0;right:18%}
+.cwm-float{position:absolute;left:84px;top:6px;display:flex;gap:8px;z-index:5}
+#main .cwm-fbtn{position:relative;display:flex;flex-direction:column;align-items:center;background:none;border:0;box-shadow:none;padding:0;color:#fff;font:800 11px Arial,sans-serif;-webkit-text-stroke:0;text-shadow:0 1px 3px #1a2a48}
+#main .cwm-fbtn img{width:54px;height:54px}
+#main .cwm-fbtn .cloud-dot{position:absolute;top:0;right:0}
+#modal.cwm-pop .cwm-note{font:600 14px/1.4 Arial,sans-serif;color:#4a4060}
+#modal.cwm-pop .cwm-srow{display:flex;align-items:center;gap:10px;padding:8px;margin:6px 0;border-radius:14px;background:#fff8e8;border:1px solid #f0d8a0}
+#modal.cwm-pop .cwm-srow img{width:58px;height:58px}
+#modal.cwm-pop .cwm-srow>div{flex:1;display:flex;flex-direction:column;color:#3a3046;font:600 13px Arial,sans-serif}
+#modal.cwm-pop .cwm-srow b{font-size:15px;color:#6a4a1a}#modal.cwm-pop .cwm-srow em{font-style:normal;font-weight:800}
+#main .cwm-card p,#main .cwm-card span{color:#3a3046;font:600 15px/1.4 Arial,sans-serif;text-shadow:none}
+#main .cwm-card p b{color:#8a5a1a;font-weight:800}#main .cwm-card p .ok{color:#2f9a4a;font-weight:800}
+#main .cwm-card .bag-gain small{font-size:11px;color:#5a4a3a}
+#modal.cwm-pop h2{color:#6a4a1a;text-shadow:none}
+body[data-screen=cloudModes] #main{position:relative}
+body[data-screen=cloudModes] #stage{width:min(100%,86dvh)!important;max-width:none!important}
+body[data-screen=cloudModes] #stage>:is(header,nav,footer){display:none!important}
+body[data-screen=cloudModes] #stage>#main{inset:0!important;width:100%;height:100%;padding:0!important;display:block;overflow:hidden}
+#main .cwm-claim:disabled{background:#ece6da;color:#8a7f70;border-color:#d8cdb8;box-shadow:none;opacity:1}

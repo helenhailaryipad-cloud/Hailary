@@ -4832,3 +4832,17 @@ x2.6 = T15 35, from Rainbow x1); shown as a tile beside the materials. Sources: 
 (`festDaily` i > 5), guardians .3% (`bossRare`). The reference's second material (pink gem 60/145) is our existing materials. Placeholders.
 Summer Holiday Shop ideas (user 2026-12-16, for June-August): mermaid, sea star, a fish, a beach holidaymaker with a swim ring and a swim cap.
 Stars 11-20 on looks are drawn as moons (reference); user wants our own themed symbol instead (options offered: little wings, feathers, blossoms, prisms).
+
+## Cloud War modes (2026-12-16)
+User photos of the reference's Cloud War mode page (five wars, each opening on a server day, with a brief, a reward criterion and a one-time
+reward). `CLOUD_MODES` in gear-ui.js: Three Skies War (3 factions, server day 2), Twin Skies War (2, day 10), Four Winds War (4, day 14),
+Twin Sanctums (4 + 2 sanctums, day 50), Four Sanctums (4 + 4 sanctums, day 90). The war of the UTC week is drawn in turn from the modes the
+save's server has opened (`cloudModesOpen` by `WonderProgress.server(S).day`, `cloudModeNow`; before only 3 / 2 / 4 by week). `S.cloud.mp` =
+week x 10 + mode code (3, 2, 4, 5, 6). Sanctums: territories 24-27 (`cloudRules.territories` 28), rank 'Sanctum', not drawn on the board; a
+faction may take one once it holds its own Holy City (`cloudCanOpen`), 80 points as usual, ownership reward `cloudOwnReward.Sanctum` (the
+richest). Map: floating buttons top left (`cloudModesFloat`): War Modes (codex) and, in a sanctum war, Sanctums (list pop-up `cloudSanctumsShow`,
+Go = the city window). Codex screen `cloudModes` (`src/cloudmodes.js`, CSS "Cloud War modes"): the mode's painting, title, About / Opens (server
+day, Running this week / Open / Opens in N days) / Reward (defeat 5 / 5 / 10 / 10 / 15 defenders while that war runs, `S.cloud.mk {code:n}`),
+one-time Claim 300 Cloud Tokens + Moon Chest + 2 Awakening Crystals + Star Set Stone (`S.cloud.mc`), five emblem chips. `cloudState` keeps mk /
+mc. Journal test panel: Twin / Four Sanctums. Art (image model) `art-source/cloudmodes/` -> `cwm-e-<mode>`, `cwm-bg-twin|quad`, `cwm-sanctum` by
+`scripts/build-cloudmodes-art.py`; chat preview: STORE. Not built: the reference's Barbarian Invasion and Voidrift icons. Placeholders.
