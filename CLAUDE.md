@@ -4728,3 +4728,17 @@ User: a reference account she only visits (a few minutes now and then, a couple 
 "power = grind, direct dependence". `sim-economy.mjs <days> --visit` (`simVisit` in sim-bot.js): every other day 2 guardians, 1 EXP Forest
 run, 2 material dungeons, mail, wheel, free pull + up to 3 pulls, chests; buys nothing. Day 30 / 90 / 180: Lv. 202 / 454 / 623, power 5.7M /
 20.5M / 41.9M, against light (half-day) 62M / 263M / 741M (18x on day 180). Same order as her visitor account; nothing changed.
+
+## Star Rites: something new (2026-12-16)
+User: "a month of duplicates and nothing new, I pay and I am disappointed; people tire and quit (a sword that never dropped in another
+game); keep the interest, alternate, balance by the wallet; around 150 pulls a new copy, after 300 something rarer". Sim (120 days) showed
+rites with NOTHING new: free full-day 71%, payer 46%, whale 40% (one aura per rite = every later aura is a duplicate). `Rites` (rites.js):
+- `preferNew` .7: a skin / Moonwell set wings / relic band picks one she lacks (`lacking`, `owns`; relics won are counted in optional
+  `S.rites.rel {id:n}`); the band odds are unchanged.
+- Pull `newAt` 150 of a rite: a relic / set wings she lacks (else a skin / aura) if nothing new came before (`ev.nw` counts new prizes);
+  `newAtFav` 60 instead when the previous rite had `favMin` 100+ pulls and nothing new (optional `S.rites.fav` = the favoured period).
+  Pull `rareAt` 300: a rite skin or aura she lacks (else a copy of the skin with the fewest copies). `novelty`, results carry `gift`.
+- Repeats a little stronger: `dupStep` .3 (was .2). Grand prize at 1,800 and the ultra unchanged.
+UI: result cards "NEW" tag + gold rim, "New-prize gift" / "Rare gift"; Rewards list rows 150 (60) and 300; Rates text. Sim after: rites with
+nothing new free 51%, payer 3%, whale 3%; power +30-40% in every profile (gap whale / full 3.2x, payer / full 2.1x, as before). Placeholders.
+`sim-economy.mjs` prints NOVELTY (pulls, showpieces, new ones per rite); `--dup=` / `--need=` probe repeat strength.
