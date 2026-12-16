@@ -31,10 +31,12 @@ const unlockedTier=save=>1+Math.floor(globalThis.WonderProgress.level(save.xp||0
 const bossLevel=tier=>(tier-1)*levelsPerTier;
 const bossTier=save=>Math.min(maxTier,1+Math.floor(globalThis.WonderProgress.level(save.xp||0)/levelsPerTier));
 const artTier=tier=>tier<=8?tier:1+(tier-1)%8;
+// Gear base stats past T8 grow 15% a tier (was +.4 a tier: T19 8 -> 16.8, T31 12.8 -> 89; 2026-12-16 power pass). Placeholder.
+const gearTierGrow=1.15;
 for(let tier=9;tier<=maxTier;tier++){
   const style=tiers[artTier(tier)-1];
   tiers.push({...style,tier,rarity:'Mythic',grade:3,prefix:style.prefix+' Ascendant '+tier,
-    factor:3.6+(tier-8)*.4,color:'hsl('+((tier*137)%360)+' 90% 73%)'});
+    factor:+(3.6*Math.pow(gearTierGrow,tier-8)).toFixed(2),color:'hsl('+((tier*137)%360)+' 90% 73%)'});
 }
 const catalog=Object.fromEntries(slots.flatMap(slot=>tiers.map(t=>{const id=slot.id+'-t'+t.tier;return[id,{...t,id,slot:slot.id,name:t.prefix+' '+slot.item,icon:slot.icon,base:slot.base,enhanceBonus:slot.enhance,offense:!!slot.offense}]})));
 const labels={attack:'ATK',defense:'DEF',health:'HP',crit:'Crit Rate',accuracy:'Accuracy',dodge:'Dodge',critDamage:'Crit DMG',critResistance:'Crit RES',shieldHealth:'Shield HP',shieldConv:'HP Conversion',shieldHealthPercent:'Shield HP Bonus',elementalAttack:'Elemental ATK',elementalDefense:'Elemental DEF',armor:'Armor',attackInterval:'Attack Interval',healing:'Healing Bloom',speed:'Speed',penetration:'Armor Piercing',attackPercent:'ATK Bonus',healthPercent:'HP Bonus',defensePercent:'DEF Bonus',finalPercent:'All Stats Bonus',penetrationPercent:'ARP Bonus',elementalAttackPercent:'Element ATK Bonus',elementalDefensePercent:'Element DEF Bonus',damageBonus:'DMG Bonus',damageReduction:'DMG Reduction',block:'Block',expBonus:'Adventure EXP'};
@@ -115,7 +117,7 @@ function state(save){const eq=save.equipment||fresh(save);eq.materials.synthesis
 const stonePrice=1000;
 function buyStone(save){if(save.gold<stonePrice)return false;const eq=state(save);save.equipment=eq;save.gold-=stonePrice;eq.materials.synthesis++;return true}
 function attributePower(t){return (t.accuracy||0)*12+(t.dodge||0)*18+(t.critDamage||0)*8+(t.critResistance||0)*15+(t.shieldHealth||0)/3+(t.elementalAttack||0)*3+(t.elementalDefense||0)*3}
-function detail(entry){const t=catalog[entry.template],base={},enhancement={},star={},gem={},perfect={};for(const [key,n]of Object.entries(t.base)){base[key]=round(n*t.factor);star[key]=round(base[key]*gearRanks[gearRank(entry)].bonus)}for(const [key,n]of Object.entries(t.enhanceBonus))enhancement[key]=round(n*entry.enhance);if(entry.gems){const key=t.offense?'attack':'health';gem[key]=entry.gems*(t.offense?18:75);gem[t.offense?'penetration':'defense']=entry.gems*(t.offense?4:9)}for(const c of entry.sk||[])if(c)for(const [key,n] of Object.entries(gemStats(c)))gem[key]=round((gem[key]||0)+n);if(t.grade){if(t.offense){perfect.attackPercent=round(t.grade*1.5);perfect.damageBonus=t.grade}else{perfect.healthPercent=round(t.grade*1.2);perfect.defensePercent=round(t.grade*1.5);perfect.damageReduction=round(t.grade*.6)}}if(t.slot==='spiritguard')perfect.expBonus=entry.stars*3;if(t.slot==='crown'&&t.grade>=2)perfect.block=t.grade*1.5;const total={};for(const section of [base,enhancement,star,gem,perfect])for(const [key,n]of Object.entries(section))total[key]=round((total[key]||0)+n);return {template:t,base,enhancement,star,gem,perfect,total,power:Math.round(((total.attack||0)*5+(total.defense||0)*4+(total.health||0)/3+(total.crit||0)*10+(total.speed||0)+(total.penetration||0)*3+(total.attackPercent||0)*20+(total.healthPercent||0)*10+(total.defensePercent||0)*15+(total.damageBonus||0)*20+(total.damageReduction||0)*25+(total.block||0)*15+attributePower(total))*(globalThis.WonderScale?.mul||1))}}
+function detail(entry){const t=catalog[entry.template],base={},enhancement={},star={},gem={},perfect={};for(const [key,n]of Object.entries(t.base)){base[key]=round(n*t.factor);star[key]=round(base[key]*gearRanks[gearRank(entry)].bonus)}for(const [key,n]of Object.entries(t.enhanceBonus))enhancement[key]=round(n*globalThis.WonderScale.grow(entry.enhance));if(entry.gems){const key=t.offense?'attack':'health';gem[key]=entry.gems*(t.offense?18:75);gem[t.offense?'penetration':'defense']=entry.gems*(t.offense?4:9)}for(const c of entry.sk||[])if(c)for(const [key,n] of Object.entries(gemStats(c)))gem[key]=round((gem[key]||0)+n);if(t.grade){if(t.offense){perfect.attackPercent=round(t.grade*1.5);perfect.damageBonus=t.grade}else{perfect.healthPercent=round(t.grade*1.2);perfect.defensePercent=round(t.grade*1.5);perfect.damageReduction=round(t.grade*.6)}}if(t.slot==='spiritguard')perfect.expBonus=entry.stars*3;if(t.slot==='crown'&&t.grade>=2)perfect.block=t.grade*1.5;const total={};for(const section of [base,enhancement,star,gem,perfect])for(const [key,n]of Object.entries(section))total[key]=round((total[key]||0)+n);return {template:t,base,enhancement,star,gem,perfect,total,power:Math.round(((total.attack||0)*5+(total.defense||0)*4+(total.health||0)/3+(total.crit||0)*10+(total.speed||0)+(total.penetration||0)*3+(total.attackPercent||0)*20+(total.healthPercent||0)*10+(total.defensePercent||0)*15+(total.damageBonus||0)*20+(total.damageReduction||0)*25+(total.block||0)*15+attributePower(total))*(globalThis.WonderScale?.mul||1))}}
 const companionTypes={
  elf:{name:'Elf',title:'Dreamveil',art:'familiar-46',icon:'hud-pet',growth:{attack:6,health:60,penetration:0.2,defense:2}},
  mount:{name:'Mount',title:'Silver Tabby',art:'reina-silver-tabby',icon:'silver-tabby-icon',growth:{attack:3,health:120,penetration:0.1,defense:5}},
@@ -194,7 +196,7 @@ function improveCompanion(save,key,tier){
 }
 function bonuses(save){const eq=state(save),sum={};
  for(const [key,type] of Object.entries(companionTypes)){
-  const points=companionPoints(companionState(save,key));
+  const points=globalThis.WonderScale.grow(companionPoints(companionState(save,key)));
   if(points)for(const [stat,n] of Object.entries(type.growth))sum[stat]=round((sum[stat]||0)+n*points);
  }
 for(const slot of slots){const uid=eq.equipped[slot.id];const e=eq.items.find(i=>i.uid===uid);if(e&&catalog[e.template].tier<=unlockedTier(save))for(const [key,n]of Object.entries(detail(e).total))sum[key]=round((sum[key]||0)+n)}return sum}
@@ -256,7 +258,7 @@ function synthesizePet(s,tier,ids,rng=Math.random){
  if(isNew)s.owned.push(p.id);else addPetSpare(s,p.id);
  return {id:p.id,isNew};
 }
-function petAttack(s,id){return Math.round(((familiarById[id]?.power??[60,150,190,280][Number(id.slice(1))])+12*(petLevel(s,id)-petStarts[id])+30*(id==='d1'?s.emberStars||0:s.petStars?.[id]||0))*(1+PET_STAR_PCT*(id==='d1'?s.emberStars||0:s.petStars?.[id]||0))*(1+petRebirthAtk*petRebirth(s,id))*(typeof PetEvo!=='undefined'?PetEvo.atkMul(s,id):1))}
+function petAttack(s,id){return Math.round(((familiarById[id]?.power??[60,150,190,280][Number(id.slice(1))])+12*globalThis.WonderScale.grow(petLevel(s,id)-petStarts[id])+30*(id==='d1'?s.emberStars||0:s.petStars?.[id]||0))*(1+PET_STAR_PCT*(id==='d1'?s.emberStars||0:s.petStars?.[id]||0))*(1+petRebirthAtk*petRebirth(s,id))*(typeof PetEvo!=='undefined'?PetEvo.atkMul(s,id):1))}
 function petTeam(s){
  const used=new Set([s.dragon]);
  function slots(source,n){
@@ -800,7 +802,7 @@ const bagItems=[
  {id:'wingPlume',name:'Wing Plume',kind:'Wings Essence',rarity:'p',mat:true,art:true,wroom:true,text:'+10 Blessing Points for the wings level in the Wings room (Upgrade); also raises a pair of owned wings in Wing Ascension (Fashion, Wings, Ascend). Skyplume Spire (Gameplay, Material) gives them.'},
  // Soulforge room (2026-12-06, src/soulforge.js): essence, three souls with lasting stats, the copies of the five relic looks.
  {id:'sfEssence',name:'Soulforge Essence',kind:'Soulforge Level-up',rarity:'p',mat:true,art:true,sroom:true,text:'+10 Blessing Points for the Soulforge level (Soulforge room, Upgrade). Soulforge Hall (Gameplay, Material) gives it.'},
- {id:'soulKnight',name:'Valiant Knight Soul',kind:'Soulforge Soul',rarity:'o',mat:true,art:true,sroom:true,text:'Used in the Soulforge room (Upgrade): ATK +3 for good. The higher the Soulforge level, the higher the limit (4 a level). Soulforge Hall gives them.'},
+ {id:'soulKnight',name:'Valiant Knight Soul',kind:'Soulforge Soul',rarity:'o',mat:true,art:true,sroom:true,text:'Used in the Soulforge room (Upgrade): ATK +3 for good. The higher the Soulforge level, the higher the limit (12 a level). Soulforge Hall gives them.'},
  {id:'soulShade',name:'Shade Stalker Soul',kind:'Soulforge Soul',rarity:'o',mat:true,art:true,sroom:true,text:'Used in the Soulforge room (Upgrade): Accuracy +0.03% for good. The higher the Soulforge level, the higher the limit (4 a level). Soulforge Hall gives them.'},
  {id:'soulHoly',name:'Sacred Blade Soul',kind:'Soulforge Soul',rarity:'r',mat:true,art:true,sroom:true,text:'Used in the Soulforge room (Upgrade): ATK +6, Accuracy +0.06% and Soulforge Stats +0.2% for good. Up to 1 a Soulforge level. A rarer find in Soulforge Hall.'},
  {id:'agBreak',name:'Barrier Breakthrough Stone',kind:'Aegis Breakthrough Material',rarity:'o',mat:true,art:true,aroom:true,text:'Breaks through the Aegis barrier: after the 10-star of every 4th tier (T4, T8, T12 ...) the next level needs a breakthrough for tier / 4 of these stones. Aegis Bastion (Gameplay, Material) and the Ranking Rush give them.'},
@@ -877,7 +879,7 @@ const bagItems=[
  {id:'sfScythe',name:'Gloomreaper Scythe',kind:'Soulforge Skin · MR',rarity:'r',mat:true,art:true,sroom:true,text:'Activates the MR relic Gloomreaper Scythe in the Soulforge room (Morphing); more copies Ascend it. Star Rites only: Moonwell Rite.'},
  {id:'sfScales',name:'Celestial Scales',kind:'Soulforge Skin · MR',rarity:'r',mat:true,art:true,sroom:true,text:'Activates the MR relic Celestial Scales in the Soulforge room (Morphing); more copies Ascend it. Star Rites only: Starfall Vault.'},
  // Wings room (2026-12-06, src/wingroom.js): three feathers with lasting stats and the copies of the two dungeon wings.
- {id:'featherHawk',name:'Skyhawk Feather',kind:'Wings Feather',rarity:'p',mat:true,art:true,wroom:true,text:'Used in the Wings room (Upgrade): HP +60 for good. The higher the wings level, the higher the limit (4 a level). Skyplume Spire gives them.'},
+ {id:'featherHawk',name:'Skyhawk Feather',kind:'Wings Feather',rarity:'p',mat:true,art:true,wroom:true,text:'Used in the Wings room (Upgrade): HP +60 for good. The higher the wings level, the higher the limit (12 a level). Skyplume Spire gives them.'},
  {id:'featherFinch',name:'Lilac Finch Feather',kind:'Wings Feather',rarity:'p',mat:true,art:true,wroom:true,text:'Used in the Wings room (Upgrade): Dodge +0.03% for good. The higher the wings level, the higher the limit (4 a level). Skyplume Spire gives them.'},
  {id:'featherSun',name:'Sunphoenix Feather',kind:'Wings Feather',rarity:'r',mat:true,art:true,wroom:true,text:'Used in the Wings room (Upgrade): HP +120, Dodge +0.06% and Wings Stats +0.2% for good. Up to 1 a wings level. A rarer find in Skyplume Spire.'},
  {id:'wsDuskmoth',name:'Duskmoth Wings',kind:'Wings Skin · UR',rarity:'r',mat:true,art:true,wroom:true,text:'Activates the UR Duskmoth Wings in the Wings room (Morphing); more copies Ascend them star by star (up to 10). Drops from dungeon guardians and Skyplume Spire.'},

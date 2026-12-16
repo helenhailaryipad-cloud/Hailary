@@ -18,7 +18,7 @@ const SoulRoom = {
   need(lv) { return 19 + lv; },
   perLv: { attack: 32, penetration: 16, accuracy: .01, dodge: .01 },
   souls: [
-    { id: 'soulKnight', name: 'Valiant Knight Soul', give: { attack: 3 }, cap: lv => 4 * lv },
+    { id: 'soulKnight', name: 'Valiant Knight Soul', give: { attack: 3 }, cap: lv => 12 * lv },
     { id: 'soulShade', name: 'Shade Stalker Soul', give: { accuracy: .03 }, cap: lv => 4 * lv },
     { id: 'soulHoly', name: 'Sacred Blade Soul', give: { attack: 6, accuracy: .06 }, pct: .2, cap: lv => lv }],
   skills: [
@@ -73,7 +73,7 @@ const SoulRoom = {
   pct(s) { const h = this.souls.find(f => f.pct); return this.used(s, h.id) * h.pct + (this.privOn(s) ? this.privPct : 0); },
   growth(s, lv = this.level(s)) {
     const out = {}, add = (o, k) => { for (const [key, n] of Object.entries(o)) out[key] = (out[key] || 0) + n * k; };
-    add(this.perLv, lv); for (const f of this.souls) add(f.give, this.used(s, f.id));
+    WonderScale.lvAdd(out, this.perLv, lv); for (const f of this.souls) add(f.give, this.used(s, f.id));
     const m = 1 + this.pct(s) / 100; for (const k of Object.keys(out)) out[k] = Math.round(out[k] * m * 100) / 100;
     return out;
   },

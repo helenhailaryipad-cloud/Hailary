@@ -16,7 +16,7 @@ const WingRoom = {
   need(lv) { return 40 + 2 * lv; },
   perLv: { health: 75, defense: 2, dodge: .01, critResistance: .01 },
   feathers: [
-    { id: 'featherHawk', name: 'Skyhawk Feather', give: { health: 60 }, cap: lv => 4 * lv },
+    { id: 'featherHawk', name: 'Skyhawk Feather', give: { health: 60 }, cap: lv => 12 * lv },
     { id: 'featherFinch', name: 'Lilac Finch Feather', give: { dodge: .03 }, cap: lv => 4 * lv },
     { id: 'featherSun', name: 'Sunphoenix Feather', give: { health: 120, dodge: .06 }, pct: .2, cap: lv => lv }],
   skills: [
@@ -51,7 +51,7 @@ const WingRoom = {
   // stats of the level + feathers (x Wings Stats %), at level lv (default: the save's)
   growth(s, lv = this.level(s)) {
     const out = {}, add = (o, k) => { for (const [key, n] of Object.entries(o)) out[key] = (out[key] || 0) + n * k; };
-    add(this.perLv, lv); for (const f of this.feathers) add(f.give, this.used(s, f.id));
+    WonderScale.lvAdd(out, this.perLv, lv); for (const f of this.feathers) add(f.give, this.used(s, f.id));
     const m = 1 + this.pct(s) / 100; for (const k of Object.keys(out)) out[k] = Math.round(out[k] * m * 100) / 100;
     return out;
   },

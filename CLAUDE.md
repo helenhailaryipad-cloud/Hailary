@@ -4680,3 +4680,15 @@ follows one scale, so a player can neither fail to hurt a boss nor kill it in on
 - Daily growth rule refined (user): it is for ENGAGED players (all quests, dungeons, dailies, spending) - their power must be visibly
   higher by the evening; a player who does a couple of quests may grow slowly. Power is built from MANY small stat gains (+400, +800,
   +1,200 ...); no single copy or pair of wings makes a hero strong on its own.
+
+## Power growth (2026-12-16, plan step 4)
+User agreed (targets: engaged player ~2-3% more power a day, many small gains, payers 2-3x). Level gains GROW with the level, like the
+reference's Aegis: `WonderScale.grow(n)` = n + G n(n+1)/2, G .015 (`lvAdd` for flat keys only; percents stay linear). Used by every room's
+level stats (Wings, Soulforge, Hallowed Bow, Spirit Dragon, Pet Aura, Radiance, Starform, Wonder Bloom, Ascent; Aegis keeps its own step),
+companion growth points (`bonuses()`, `CompUp.slot/bonus`), pet ATK per level (`petAttack`) and gear enhancement (`detail`). Gear base past T8
+x`gearTierGrow` 1.15 a tier (was +.4: T19 16.8, T31 89). Feed limits x3: Skyhawk Feather / Valiant Knight Soul 12 a level, Ocean / Meteor /
+Fallen / Waken 30 a level, Virid / Tidal 60 a tier, companion level feeds 6 a level. Sim, full free / light (shown power): day 30 132M / 62M,
+day 90 0.7B / 0.28B, day 180 2.3B / 0.95B, day 365 9.0B / 4.4B; whale (~EUR 4,100) day 120 3.2B; growth > 1% a day to ~day 240 (was ~0.5% at
+the year's end). `WonderScale.T` rebuilt from that full run. Hero damage grows faster than her ATK (pets, elf, companions), so foe HP uses
+`dpsAt(L)` (measured: x10 ATK to Lv. 567, x22 at 827, x44 at 1018, x140 at 1223): on-curve hero ~30-35 s at f 1; a light player (0.6 of the
+curve) ~2 min. Placeholders.

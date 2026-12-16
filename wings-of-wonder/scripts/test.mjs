@@ -824,7 +824,7 @@ vm.runInContext(`{
  const h0=stats().health;g.bagAdd(S,'wingPlume',10);const n=W.upgrade(S);
  if(n!==4||W.level(S)!==1||S.wingroom.pts!==0||g.bagCount(S,'wingPlume')!==6)throw Error('Upgrade spends plumes to the next level: '+n+' '+W.level(S)+' '+S.wingroom.pts);
  if(stats().health<=h0)throw Error('Wings level adds HP through stats()');
- g.bagAdd(S,'featherHawk',10);if(W.useFeather(S,'featherHawk',10)!==4||W.featherWhy(S,'featherHawk')!=='Limit reached: raise the wings level for more.')throw Error('Feather limit 4 a level');
+ g.bagAdd(S,'featherHawk',20);if(W.useFeather(S,'featherHawk',20)!==12||W.featherWhy(S,'featherHawk')!=='Limit reached: raise the wings level for more.')throw Error('Feather limit 12 a level');
  g.bagAdd(S,'wingPlume',5000);for(let i=0;i<60;i++)W.upgrade(S);if(W.level(S)<50||!W.skillStats(W.level(S)).attackPercent)throw Error('Skills open with the level');
  g.bagAdd(S,'featherSun',3);W.useFeather(S,'featherSun',3);if(Math.abs(W.pct(S)-.6)>1e-9)throw Error('Sunphoenix adds Wings Stats %');
  if(W.ascend(S,'fashion-wing-37'))throw Error('No copy, no activation');
@@ -847,7 +847,7 @@ vm.runInContext(`{
  if(F.upgrade(S)||!F.upgradeWhy(S))throw Error('No essence, no upgrade');
  const a0=stats().attack;g.bagAdd(S,'sfEssence',10);if(F.upgrade(S)!==2||F.level(S)!==1)throw Error('Essence to the next level (19 + lv)');
  if(stats().attack<=a0)throw Error('Soulforge level adds ATK through stats()');
- g.bagAdd(S,'soulKnight',10);if(F.useSoul(S,'soulKnight',10)!==4)throw Error('Soul limit 4 a level');
+ g.bagAdd(S,'soulKnight',10);g.bagAdd(S,'soulKnight',10);if(F.useSoul(S,'soulKnight',20)!==12)throw Error('Soul limit 12 a level');
  g.bagAdd(S,'sfEssence',5000);for(let i=0;i<60;i++)F.upgrade(S);if(!F.skillStats(F.level(S)).critDamage)throw Error('Skills open with the level');
  if(F.ascend(S,'key'))throw Error('No copy, no activation');
  g.bagAdd(S,'sfKey',2);if(!F.ascend(S,'key')||F.stars(S,'key')!==1||F.look(S)!=='key')throw Error('First copy activates and shows it');
@@ -899,7 +899,7 @@ vm.runInContext(`{
  if(stats().attack<=a0||stats().elementalDefense===undefined)throw Error('Spirit Dragon adds ATK / ELEM. DEF through stats()');
  S.sdragon.lv=43;S.sdragon.pts=0;if(sdTS(43)!=='T5 3-star'||F.tier(43)!==5)throw Error('Tier / star display');
  if(F.pct(S)!==2)throw Error('Dragon Bonus 0.5% a tier above T1');
- g.bagAdd(S,'sdVirid',150);if(F.useSoul(S,'sdVirid',150)!==100)throw Error('Virid limit 20 a tier');
+ g.bagAdd(S,'sdVirid',350);if(F.useSoul(S,'sdVirid',350)!==300)throw Error('Virid limit 60 a tier');
  g.bagAdd(S,'sdLotus',3);if(F.useSoul(S,'sdLotus',3)!==1||F.pct(S)!==4)throw Error('Lotus 1 per five tiers, Dragon Bonus +2%');
  if(F.skillLv(43,F.skills[0])!==1||!F.bonus(S).damageReduction)throw Error('First skill: passive damage reduction from T1 4-star');
  g.bagAdd(S,'sdAmethyst',3);if(!F.ascend(S,'amethyst')||F.look(S)!=='amethyst'||F.pct(S)!==14||F.bonus(S).dragonPct!==undefined)throw Error('UR dragon activates, Dragon Bonus +10% a star');
@@ -2563,7 +2563,7 @@ out.proc=[C.procOn(save,'cloak',4),C.tideCd,C.furyCrit].join();out.skTail=[1,90,
   return out})()`,context);
  assert.equal(r.gold,3,'gold levels below 10');assert.equal(r.lvGold,4);
  assert.equal(r.ess,1,'essence level');assert.equal(r.lv,11);assert.equal(r.essLeft,3,'20 points = 2 essences');
- assert.equal(r.charm,22,'charm limit 2 a level');assert.equal(r.lim,22);
+ assert.equal(r.charm,66,'charm limit 6 a level');assert.equal(r.lim,66);
  assert.match(r.tierWhy,/Lv\. 20/);assert.equal(r.t1,1);assert.equal(r.tier,2);
  assert.ok(r.asc&&r.star===2,'ascend');assert.equal(r.bag,3);assert.equal(r.syn,1,'three Purple make an Orange');assert.ok(r.fast>=1);
  assert.ok(r.after>0&&r.valid,'stats and save valid');assert.equal(r.pay.compStone,2);assert.equal(r.pay.fruitWind,8);assert.equal(r.gearN,2);assert.equal(r.bad,false);

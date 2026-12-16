@@ -15,30 +15,30 @@ const CompUp = {
   stonePts: 20, tierNeed(t) { return 40 * t; }, // Spirit Tierstone points per tier
   tierPct: 2,                                  // slot stats % per tier above T1
   charms: [
-    { id: 'charmDust', name: 'Stardust Charm', give: { attack: 5 }, limit: (lv, t) => 2 * lv, why: 'level' },
-    { id: 'charmMist', name: 'Mistveil Charm', give: { health: 50 }, limit: (lv, t) => 2 * lv, why: 'level' },
+    { id: 'charmDust', name: 'Stardust Charm', give: { attack: 5 }, limit: (lv, t) => 6 * lv, why: 'level' },
+    { id: 'charmMist', name: 'Mistveil Charm', give: { health: 50 }, limit: (lv, t) => 6 * lv, why: 'level' },
     { id: 'charmSun', name: 'Sunblessed Charm', give: { attack: 20, health: 200 }, pct: 1, limit: (lv, t) => 2 * t, why: 'tier' }
   ],
   // A companion with its own three feeds (user photos of the reference's Mount page: three fruits with "In use n/limit").
   // Same three slots as the charms (counts stay in ch[key][i]); the Mount dungeon pays these instead of charms.
   charmsBy: {
     mount: [
-      { id: 'fruitWind', name: 'Windbell Fruit', give: { health: 60 }, limit: (lv, t) => 2 * lv, why: 'level' },
-      { id: 'fruitDusk', name: 'Duskglow Fruit', give: { defense: 3 }, limit: (lv, t) => 2 * lv, why: 'level' },
+      { id: 'fruitWind', name: 'Windbell Fruit', give: { health: 60 }, limit: (lv, t) => 6 * lv, why: 'level' },
+      { id: 'fruitDusk', name: 'Duskglow Fruit', give: { defense: 3 }, limit: (lv, t) => 6 * lv, why: 'level' },
       { id: 'fruitDrake', name: 'Drakeblood Fruit', give: { health: 240, defense: 12 }, pct: 1, limit: (lv, t) => 2 * t, why: 'tier' }
     ],
     // Cloak (user photos of the reference's Cloak page: Frost Cloak ELEM. ATK +120, Undercurrent Cloak ELEM. DEF +120,
     // Oracle Cloak ELEM. ATK / DEF +240 and Cloak Stats +2%, a much lower limit). Ours at 1/40, own names.
     cloak: [
-      { id: 'capeRime', name: 'Rimefrost Mantlet', give: { elementalAttack: 3 }, limit: (lv, t) => 2 * lv, why: 'level' },
-      { id: 'capeTide', name: 'Tidewhisper Mantlet', give: { elementalDefense: 3 }, limit: (lv, t) => 2 * lv, why: 'level' },
+      { id: 'capeRime', name: 'Rimefrost Mantlet', give: { elementalAttack: 3 }, limit: (lv, t) => 6 * lv, why: 'level' },
+      { id: 'capeTide', name: 'Tidewhisper Mantlet', give: { elementalDefense: 3 }, limit: (lv, t) => 6 * lv, why: 'level' },
       { id: 'capeSeer', name: "Seer's Mantlet", give: { elementalAttack: 6, elementalDefense: 6 }, pct: 2, limit: (lv, t) => 2 * t, why: 'tier' }
     ],
     // Footprint (user photos of the reference's Footprint page 2026-12-06: Sea Beast Clawmark ELEM. ATK +120 and Sand Beast
     // Clawmark ELEM. DEF +120 "In use 200/200", Holy Beast Clawmark ELEM. ATK / DEF +240 and Trail Stats +2%). Ours at 1/40.
     footprint: [
-      { id: 'clawTide', name: 'Tidefang Clawmark', give: { elementalAttack: 3 }, limit: (lv, t) => 2 * lv, why: 'level' },
-      { id: 'clawDune', name: 'Dunefang Clawmark', give: { elementalDefense: 3 }, limit: (lv, t) => 2 * lv, why: 'level' },
+      { id: 'clawTide', name: 'Tidefang Clawmark', give: { elementalAttack: 3 }, limit: (lv, t) => 6 * lv, why: 'level' },
+      { id: 'clawDune', name: 'Dunefang Clawmark', give: { elementalDefense: 3 }, limit: (lv, t) => 6 * lv, why: 'level' },
       { id: 'clawSun', name: 'Sunfang Clawmark', give: { elementalAttack: 6, elementalDefense: 6 }, pct: 2, limit: (lv, t) => 2 * t, why: 'tier' }
     ]
   },
@@ -498,7 +498,7 @@ const CompUp = {
   dismantleList(s, key) { return this.state(s).bag.filter(p => p.k === key && p.q === 2); },
   // ---- Stats
   slot(s, key) {   // this slot's own stats: level / tier growth + charms, times its slot %; plus gear and morphing
-    const t = WonderGear.companionTypes[key], c = this.comp(s, key), pts = WonderGear.companionPoints(c), o = {};
+    const t = WonderGear.companionTypes[key], c = this.comp(s, key), pts = WonderScale.grow(WonderGear.companionPoints(c)), o = {};
     const add = (k, n) => { if (n) o[k] = (o[k] || 0) + n; };
     for (const [k, n] of Object.entries(t.growth)) add(k, n * pts);
     for (const [k, n] of Object.entries(this.tierGive)) add(k, n * (c.tier - 1));
@@ -524,7 +524,7 @@ const CompUp = {
   bonus(s) {
     const b = {};
     for (const key of this.keys) {
-      const t = WonderGear.companionTypes[key], pts = WonderGear.companionPoints(this.comp(s, key)), st = this.slot(s, key).stats;
+      const t = WonderGear.companionTypes[key], pts = WonderScale.grow(WonderGear.companionPoints(this.comp(s, key))), st = this.slot(s, key).stats;
       for (const [k, n] of Object.entries(st)) { const extra = n - (t.growth[k] || 0) * pts; if (extra) b[k] = +((b[k] || 0) + extra).toFixed(2); }
     }
     return b;
