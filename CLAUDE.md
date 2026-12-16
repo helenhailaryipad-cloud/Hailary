@@ -3269,7 +3269,9 @@ a name with a dice, then a list of up to three characters (face, name, level), t
 `src/heroes.js` (rules `Heroes`, UI below `HEROES_UI`; loaded before app.js; CSS "Title, hero select and new hero").
 - Start-up opens screen `title` (unless the page reloaded within 30 min: `resumeScreen` wins) -> `heroes` -> `heroNew`.
   The home drawer (four-squares button) has "Heroes" (the hero's face, 2026-12-03, user could not find the way); its back
-  button returns home (`heroesBack`), from the title it returns to the title. The More menu is not reachable from home.
+  button returns home (`heroesBack`), from the title it returns to the title.
+  Removed from the drawer (2026-12-16, user: "why is Heroes in the general menu?"): heroes are switched from Character -> Settings ->
+  Basic -> Switch Heroes, whose back returns to the Character page (`heroesBack='character'`). The More menu is not reachable from home.
   More menu has a "Heroes" tile.
 - Every hero is its own FULL save: the active one stays in `wow-save-v1` (old saves = hero 1, unchanged), the others are
   parked in `wow-save-v1-s<i>`; roster `wow-roster-v1 {active, slots[3]{name, cls, lv, power, updated, pic, face}}`
