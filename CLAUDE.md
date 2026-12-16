@@ -4693,5 +4693,5 @@ the year's end). `WonderScale.T` rebuilt from that full run. Hero damage grows f
 `dpsAt(L)` (measured: x10 ATK to Lv. 567, x22 at 827, x44 at 1018, x140 at 1223): on-curve hero ~30-35 s at f 1; a light player (0.6 of the
 curve) ~2 min. Placeholders.
 Weaker heroes fight shorter (2026-12-16, user: "2 min is too long"): guardian / EXP Forest / spar health x (her power / curve power at the
-foe's level)^`FOE_WEAK_EXP` 2, at least `FOE_WEAK_MIN` .3 (`foeWeakMul`, world.js; stronger heroes unchanged). A light day-90 player (0.6 of the
-curve) now 35 / 51 / 63 / 65 / 71 s for f .55 / .8 / 1 / 1.15 / 1.3 (was ~2 min at f 1); on-curve stays ~30 s.
+foe's level)^`FOE_WEAK_EXP` 2.5, at least `FOE_WEAK_MIN` .2 (`foeWeakMul`, world.js; stronger heroes unchanged). Then (user: "a minute at most"):
+a light day-90 player (0.6 of the curve) 31 / 45 / 52 / 52 / 57 s for f .55 / .8 / 1 / 1.15 / 1.3 (was ~2 min at f 1); on-curve ~30 s, f 1.3 too.
