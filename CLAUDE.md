@@ -1566,7 +1566,7 @@ size, a standard for the game"; Emilio could not find how to leave the mini game
   (`.return-to-menu`) is that icon too (CSS "One back button everywhere"). New screens: use `data-back`, do not size it yourself.
 - Always top left (2026-12-11, user: "yes, and one size"): rooms whose back sat in the bottom bar (Bag, Craft, Pets, Companion, Forge, Skin,
   Gameplay, Guild, Summon, Supreme, Chat, Star Rites, Vow, Siege, Wishwell, Cloud War, Heroes ... 27 screens) pin it fixed at 10,10; the corner's
-  titles / help buttons moved right or down (CSS "Back always top left"). Gameplay's bar lost its backdrop blur (it trapped the fixed button).
+  titles / help buttons moved right or down (CSS "Back always top left"). The Forge's Set / Awaken pages (forge.js `.fg-top`) got their title moved too (2026-12-16, user circled it; 75 screens swept for text under the back icon at 820 x 1180, none left). Gameplay's bar lost its backdrop blur (it trapped the fixed button).
 Rules as small pop-ups (same day, user: "you write 3 energy per entry but not how much energy there is; rules on every tab: small
 pop-ups, not full screen"): `rulesPop(html)` (app.js) = `popup` + light `bw-pop sk-pop`; used by the dungeon "?" (`dungeonRules`, rewritten
 short), the in-game Help (`showGameHelp`, dungeon text now names Arrow / Volley / Rain / Dodge / Auto), `miniGameRules` and Guardian drops

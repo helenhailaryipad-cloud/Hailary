@@ -20456,3 +20456,5 @@ html body #stage #main .city-hud .city-left-events .city-top,html body #stage #m
 html body #stage #main .city-hud .city-left-events .city-top,html body #stage #main .city-hud .city-left-events .city-promos{grid-auto-rows:6.9cqh}
 html body #stage #main .city-hud .city-left-events .city-caption{font-size:min(1.85cqw,13px)!important;line-height:1.02!important}
 html body #stage #main .city-hud .city-left-events>.city-gacha{width:46%}
+/* Forge Set / Awaken pages (forge.js): the fixed back icon covered the "Forge" title (2026-12-16, user circled it). */
+body[data-screen=cityForge] #main .fg-top{padding-left:76px!important}
