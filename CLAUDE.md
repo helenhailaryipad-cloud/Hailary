@@ -4742,3 +4742,10 @@ rites with NOTHING new: free full-day 71%, payer 46%, whale 40% (one aura per ri
 UI: result cards "NEW" tag + gold rim, "New-prize gift" / "Rare gift"; Rewards list rows 150 (60) and 300; Rates text. Sim after: rites with
 nothing new free 51%, payer 3%, whale 3%; power +30-40% in every profile (gap whale / full 3.2x, payer / full 2.1x, as before). Placeholders.
 `sim-economy.mjs` prints NOVELTY (pulls, showpieces, new ones per rite); `--dup=` / `--need=` probe repeat strength.
+
+## Boss Roulette: prisms for SVIP (2026-12-16)
+User photo of a free VIP5 reference account's World Boss wheel (15 kills, every field open but the three 88s; rows "SVIP4 20 kills, SVIP5
+25, SVIP6 30 · Increase SVIP"): "a free player almost never gets the 88s; to open the whole wheel you must pay". `adventure-data.js`:
+`WHEEL_SVIP` steps 20 / 25 / 30 need SVIP 4 / 5 / 6 (`stepNeed`, `stepOpen`; `stepClaim` refuses, blocked steps do not carry over), and
+`spin` lands on a prism field only when every other field is open. UI rows carry an SVIP tag and an "Increase SVIP" button (opens SVIP);
+rules text says so. Sim (120 days, full free bot): prisms ~12.8k left instead of ~36.6k (the wheel paid it ~264 a day).
