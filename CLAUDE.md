@@ -5159,3 +5159,22 @@ the old box was x 102-618, floor 487. Now `NEST_L` 30 / `NEST_R` 690 (inner edge
 (polyline along the nest's feathers and the bottom ornament, centre y 486, rising to 345 at the walls), circle-vs-segment collisions in
 `constrainEgg`; drops between `NEST_DROP_L` 48 / `NEST_DROP_R` 672 (`nestDropX`), landing preview `nestFloorY`. Measured from the cut-out
 well on the 720 x 520 canvas. The nest holds ~17% more eggs, so runs get a little longer.
+
+## Kids games fixes (2026-12-17)
+User: "the track grows while I drive and I drive on nothing; a ramp should send me higher, turning with physics; result windows have
+too much text and it overlaps (racing, eggs, cooking); when eating don't eat the plate; drag and drop the berries; the first cooking
+stage is boring and pale".
+- Rainbow Racers: the draw range assumed point index = x / step (slopes, hills, loops have more points), so the track ahead was not drawn;
+  now `rcView` takes every point whose x is in view. Jumps are real flight (`Racers.launch`, `c.fly`, `Racers.pos`): launch speed
+  `jumpMin` 820 ... `jumpMax` 1000 along the ramp's last angle, ramps `rampMul` 1.35 taller, gravity `gAir` 820 (never so strong it falls
+  short of the gap, never so weak it flies over the next loop), a back flip (two on long flights, "Flip!" / "Double flip!"), lands on the
+  first ground after the gap; stars flown over count. Flights reach ~230-370 px above the ramp.
+- Result windows: `resultFitTitle` shrinks a title to `RESULT_BAND` .6 of the ribbon (every result window); shorter texts: racing
+  (track name, time + stars, no record line), Dragon Merge ("Dragon hatched!" / "Nice try!", "Best egg: ...", no best line), Cloud
+  Bakery ("Yummy!", "Cake no. n", the cake photo only).
+- Cloud Bakery eating: `bkrSplitPlate` moves the cake stand to a plate canvas under the cake (shared layout `BKR_CAKE` bottom arc,
+  `BKR_PLATE` top surface filled in); bites only remove the cake and toppings. Decorating: drag a topping from the palette onto the cake
+  (`bkrTopDown`, ghost floats above the finger); a tap still picks it. First stage: numbered colourful ingredient cards (tint of the
+  ingredient, green tick when used, the next one gold and lifted), a "n / 6" counter, a warm light pool and twinkles around the bowl,
+  and every ingredient lands with a splash (`bkrSplash`: the bowl gulps, a ring, coloured blobs and stars burst, a word "Splash!" /
+  "Great!" ...). CSS "Cloud Bakery, second look".
