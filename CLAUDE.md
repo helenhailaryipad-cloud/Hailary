@@ -992,6 +992,13 @@ numbers, layout. `src/album.js` (rules `Album`, UI below `ALBUM_UI`, CSS "Wonder
   Must-Do 300 chest 2); max Lv. 30. Rows rare / epic / legendary (purple / orange / red frames, stats x1 / 1.5 / 2.2). Set tier = lowest
   card level / 3 (T1-T10): ATK% / HP Bonus +.3 a tier. Resonance: every 20 card levels in the album = All Stats +.05%. Study = rules.
 - Guardian victory window shows the card tile ("New!" / "+1"). Optional save `S.album {l, c, w, n}` (`Album.valid`). Placeholders.
+- Eight more sets the same night (user: "many different tabs, they drop and people collect them; you can draw them"), thirteen in all;
+  seven PAINTED by the image model as one 3 x 3 sheet each (every cell its own coloured background; `art-source/album/<set>.png` ->
+  `album-<set>-<0..8>` by `scripts/build-album-art.py`; cards with `full` fill the frame): Celestial Maidens (Star Rites pulls 3%), Dragon
+  Era (Resource Realms / gear hall runs 10%), Sky Phantoms (Cloud War carnage, Cloud Hunt 10%), Festival Spirits (featured mini game, Pet
+  Siege, Twin Mirage 20%), Guild Chronicle (guild sign-in / Beast / War, Ally Help 20%), Adventurers' Hall (Sky Arena, Sky Contest 15%),
+  Ancient Relics (Gear Hunt draws, Material Dungeons 6%); Pet Gallery uses pet paintings (Pet Summon draws 5%). They roll from `trailTick`
+  keys (`Album.tick`, set field `tick`). Set tabs scroll. Chat preview: `album-*` in STORE.
 
 Fish Journal light (2026-12-02): the tabs, page buttons and Back to cards inside `fish-journal.html` (its own styles; stage.css
 does not reach the iframe) are light gold, the book frame gold, the card picture's backdrop pale sky.

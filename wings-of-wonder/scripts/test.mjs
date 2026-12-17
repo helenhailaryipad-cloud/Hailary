@@ -2883,7 +2883,8 @@ s.hero={cls:'saber'};if(H.lookName('magma',s)!=='Magmaspire Greatsword'||H.lookN
 WonderGear.bagAdd(s,'hwDawn',2);if(!H.ascend(s,'dawn')||!(H.bonus(s).finalPercent>0)||!H.ascend(s,'dawn')||H.stars(s,'dawn')!==2||!H.valid(s.holyw))throw Error('MR weapon');WonderGear.bagAdd(s,'hwTide',200);for(let k=0;k<11;k++)if(!H.ascend(s,'tide'))throw Error('tide star '+k);if(H.stars(s,'tide')!==11||H.lookStats('tide',11).attack!==18*11||H.need2('tide',11)!==11||!H.valid(s.holyw))throw Error('20 stars like the 11-star Miracle');if(!R.weaponIds(R.list.find(r=>r.id==='moon')).includes('hwStarlace'))throw Error('second UR per rite');if(!valid(s))throw Error('valid')}`,context);
 console.log('PASS: Hallowed Weapons in Star Rites: their own band in every rite (two UR per rite, the MR Aurelian Dawn rarer), the class form names, MR stars, 20 stars (moons after 10)');
 vm.runInContext(`{const A=Album,s=defaults();normalizeAdventure(s);if(!valid(s))throw Error('save without album');
-if(A.all().length!==45||A.sets.some(x=>x.cards.length!==9))throw Error('five sets of nine');
+if(A.all().length!==117||A.sets.some(x=>x.cards.length!==9))throw Error('thirteen sets of nine');
+const sp=defaults();normalizeAdventure(sp);const got=A.tick(sp,'pull',10,()=>0);if(got.length!==10||!got.every(r=>r.id.startsWith('cm:'))||A.tick(sp,'chat',5,()=>0).length)throw Error('trailTick rolls');
 let q=0;const seq=[.5,.1];const r=A.drop(s,'guardian','mistwood',()=>seq[q++]??.99);if(!r||r.id!=='gl:0'||!r.fresh||A.lv(s,'gl:0')!==1)throw Error('guardian card '+JSON.stringify(r));
 if(A.drop(s,'guardian','mistwood',()=>.99))throw Error('no card at 99%');A.add(s,'gl:0');if(A.copies(s,'gl:0')!==1||!A.due(s))throw Error('spare copy');
 const a=A.ascend(s,'gl:0');if(!a||a.by!=='copy'||A.lv(s,'gl:0')!==2||A.copies(s,'gl:0'))throw Error('ascend by copy');
@@ -2894,4 +2895,4 @@ if(A.res(s)!==Math.floor(54/20)||!(A.bonus(s).finalPercent>0))throw Error('reson
 if(!valid(s)||!(WonderGear.stats(s).attack>0))throw Error('valid save with album');
 if(A.valid({l:{'gl:0':31},c:{}})||A.valid({l:{'zz:0':1},c:{}})||A.valid({l:{},c:{'gl:1':2}}))throw Error('bad album saves');
 const t=A.drop(s,'tomb',3,()=>0);if(!t||!t.id.startsWith('te:'))throw Error('grand hall -> elder titans');if(!A.drop(s,'garden',0,()=>0).id.startsWith('gf:'))throw Error('garden card');}`,context);
-console.log('PASS: Wonder Album: five sets of nine, cards from guardians / tomb / garden, first copy activates, Ascend by a copy or Wonder Cards, set tiers, Resonance, save validation');
+console.log('PASS: Wonder Album: thirteen sets of nine (painted sets roll from trailTick keys), cards from guardians / tomb / garden, first copy activates, Ascend by a copy or Wonder Cards, set tiers, Resonance, save validation');

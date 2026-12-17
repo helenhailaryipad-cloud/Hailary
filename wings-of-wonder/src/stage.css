@@ -20530,3 +20530,8 @@ body[data-screen=album] .al-room>[data-back]{position:fixed!important;left:10px!
 #modal.al-mpop .al-pop,#modal.al-mpop .al-pop :is(p,li,span,small,b,em){color:#4a3420!important;text-shadow:none!important;font-family:Arial,system-ui,sans-serif}
 #modal.al-mpop .al-pop b{color:#2f6a9a!important}#modal.al-mpop .al-pop .al-tiers li.got b{color:#2f9a3a!important}#modal.al-mpop .al-pop .al-note{color:#6a5236!important}
 #modal.al-mpop .al-pop .al-wild b{color:#fff!important}
+/* Wonder Album: painted cards fill the card; many set tabs scroll */
+.al-card.full .al-art{inset:0!important}.al-card.full .al-art img{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;object-position:50% 18%;filter:none}
+.al-card.full.off .al-art img{filter:saturate(.85)}
+.al-tabs{overflow-y:auto;scrollbar-width:none;padding-bottom:2cqh!important;max-height:100%}.al-tabs::-webkit-scrollbar{display:none}
+#main .al-room button.al-tab{flex:none}
