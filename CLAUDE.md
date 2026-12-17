@@ -5039,3 +5039,9 @@ Moonwell / Starfall keep the golden Aurelian Sunwings, Dragon Hoard none), same 
 over the ice one every 10 s (`@keyframes ff-flow`, CSS "Frostfire wings"): home hero (`entry.wingsFire`, `.hl-wings.ff-fire`), riding
 (`.city-wings .ff-fire`), Fashion stage (`.fxw-fire` = visible part of the fire wings; stage selectors use `>img:not(.fxw-fire)` so its own
 load does not redraw the stage), prize card / home Star Rites card (`riteUltraArt`). Battles and cards show the ice form. `wingFire(id)`.
+
+## Try wings on at home (2026-12-17)
+User: "I want to see them, put them on the main menu as a trial". Star Rites wing prize cards (`riteInfo` ultra / grand wings / Moonwell set
+wings) have a "Try on at home" button (`wingTryOn(id)`, app.js): the home hero wears those wings (`wingTry`, read by `fashionWing()` only while
+`screen==='home'`) with a pill "Trying on · <name> · Take off" (`wingTryPill`, `wingTryOff`); leaving home ends it (`openScreen`). Nothing is
+owned or saved; painted classes get a toast. The Collection has a row "Ultra prizes" (Aurelian Sunwings, Frostfire Paragon) opening their cards.
