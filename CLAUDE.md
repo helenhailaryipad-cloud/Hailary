@@ -973,10 +973,25 @@ closed and the time. AI Daily Cup catches fall inside the windows (`cupAt`). Hom
 "in 6h 50m" (`fishBadge`, refreshed every 30 s). The 10 free casts a day are unchanged. Placeholders.
 
 Fish Journal entry back (2026-12-16, user: "where is the gallery where we collect all the fish?"): its only door was the old bottom bar's
-Cards tab, removed on 2026-12-04 with the whole v301 bar. Now the home drawer has "Cards" (painted card album `drawer-cards`, image model,
+Cards tab, removed on 2026-12-04 with the whole v301 bar. Now the home drawer has "Cards" (opens the Wonder Album since the same day; painted card album `drawer-cards`, image model,
 `art-source/cards/icon.png`, `build-guide-art.py cards`) and the lake's "Fish cards" button (was "Fish basket" with a pop-up pointing at the
 missing tab) opens it (`WonderFishAlbum.open('')`); back from the book returns to the lake when opened there (`cardsBack`, `returnToMenu`).
 User wants this grown into a card album (collectible cards from several places, small stats each).
+
+## Wonder Album (2026-12-16)
+User photo of the reference's card record (a book of card sets on side tabs, nine cards a set, levels, Ascend with a copy or universal
+cards, set activation, Resonance; "like football stickers or Hot Wheels: each card drops somewhere and gives a few stats"). Own names,
+numbers, layout. `src/album.js` (rules `Album`, UI below `ALBUM_UI`, CSS "Wonder Album" `.al-*`), screen `album`; the drawer "Cards" opens it
+(red "!" = `Album.due`: a spare copy can ascend; the drawer now shows `cityDue(icon)` for every item).
+- Five sets of nine (`Album.sets`), card art = existing paintings: Guardian Legends (the nine named bosses, ATK + ARP) and Elder Guardians
+  (guardian-t7..t15, HP + DEF) drop from guardian wins and Boss Sweeps (`drop(s,'guardian',id)`, 20%: that guardian's card, else a random
+  one); Titans of the Wild / Elder Titans (titan paintings) from Tomb Searching chests (Mossy Wing / Front Court vs Grand Hall and up, 25%,
+  `Titans.open`); Garden Friends (farm animals + garden pets) from Sky Garden harvests (8%, `Garden.harvest`). Tab "Moonwater Fish" opens
+  the Fish Journal (back returns to the album, `cardsBack`).
+- First copy = Lv. 1; Ascend = one more copy, or `wildCost` 5 + lv/2 Wonder Cards (universal, counter `S.album.w`: guardians 1.5%, Daily
+  Must-Do 300 chest 2); max Lv. 30. Rows rare / epic / legendary (purple / orange / red frames, stats x1 / 1.5 / 2.2). Set tier = lowest
+  card level / 3 (T1-T10): ATK% / HP Bonus +.3 a tier. Resonance: every 20 card levels in the album = All Stats +.05%. Study = rules.
+- Guardian victory window shows the card tile ("New!" / "+1"). Optional save `S.album {l, c, w, n}` (`Album.valid`). Placeholders.
 
 Fish Journal light (2026-12-02): the tabs, page buttons and Back to cards inside `fish-journal.html` (its own styles; stage.css
 does not reach the iframe) are light gold, the book frame gold, the card picture's backdrop pale sky.

@@ -197,7 +197,9 @@ const Garden = {
     // the garden pup out in the garden adds `perk('harvest')` on top
     const m = (typeof MustDo !== 'undefined' ? MustDo.timedMul('harvest', now) : 1) * (1 + Garden.perk(s, 'harvest'));
     if (m !== 1) { for (const k of ['gold', 'xp', 'stone', 'gem', 'essence']) if (out[k]) out[k] = Math.round(out[k] * m); for (const box of ['feed', 'crop']) if (out[box]) out[box] = Object.fromEntries(Object.entries(out[box]).map(([k, n]) => [k, Math.round(n * m)])); }
-    Garden.give(s, out); v.plots[bed] = null; v.harvests++; v.exp += sd.gexp; return { seed: sd, ...out };
+    Garden.give(s, out); v.plots[bed] = null; v.harvests++; v.exp += sd.gexp;
+    const card = typeof Album !== 'undefined' ? Album.drop(s, 'garden', 0, rng) : null; // Wonder Album: Garden Friends cards
+    return { seed: sd, ...out, card };
   },
   give(s, r) {
     s.gold += r.gold || 0;
