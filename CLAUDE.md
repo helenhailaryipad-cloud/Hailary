@@ -4966,3 +4966,20 @@ localStorage `wow-family` {kid{game}, names[2], kids[2], series{"a|b":[w1,w2]}} 
   points with its chains go to its player (`Petal.credit`); Glide = each flies once ("Pass the iPad to ..."), a 🧸 Kid tick per player gives that turn
   the kid rules. Two-player score pills (`familyScoreBar`), a "<name>'s turn" banner, result `familyEnd`: winner with a crown, the family score of the pair
   ("Mama 3 : Emilio 2", draws change nothing, Reset in the pop-up). The Lobby kid switch also applies to two-player Blocks / Petal. Placeholders.
+
+## Cloud Bakery and Rainbow Racers: children's games (2026-12-17)
+User: "Emilio loved baking a strawberry cake from ingredients: flour, butter, pour the milk, mix, bake it in the oven, decorate it, then eat it"
+and "for the boys a toy car track: he picks a little car and drives; Emilio and Eric love the tracks". Our own games (no characters, names or
+looks of the user's examples), two Mini Games tiles "Kids · ...", nothing to lose, no rewards, counts per device in localStorage.
+- Cloud Bakery (`src/bakery.js`, `Bakery`, UI below `BAKERY_UI`, screen `bakery`, CSS `.bkr-*`): pick Strawberry / Chocolate / Blueberry, then flour,
+  sugar, eggs, butter, milk and the flavour go into the bowl one by one (tap the glowing one or drag it; it pours in), stir with the finger
+  (`stirProgress`: `stirTurns` 4 circles or the same finger distance), tap the bowl to pour into the tin, tap the tin into the oven (`bakeSecs` 5,
+  ring), decorate with eight toppings (tap a topping, tap the cake; Undo, up to 40), then eat it on a canvas bite by bite until `eatLeft` 6% is
+  left; the result shows a photo of the decorated cake. Cakes baked `wow-bakery`.
+- Rainbow Racers (`src/racers.js`, `Racers`, UI below `RACERS_UI`, screen `racers`, CSS `.rc-*`): eight toy cars, three tracks (Cloud Loop, Rainbow
+  Run, Dragon Drop) built from parts (flat, slope, hill, loop, jump with an air parabola, boost pads) into a point path; the car moves along it:
+  hold GO (or anywhere) to speed up (`gas`, `vMax` 860), gravity on slopes, boosts to 1,250, loops keep at least `loopMin`; about 10-17 s a race,
+  stars along the way, best times `wow-racers` (also the chosen car / track). Play together: both choose a car, split screen, each holds their own
+  GO (multi-touch); first home wins (`familyEnd` with `low`), a car left behind drives itself home 8 s after the winner.
+- No bobbing on buttons: the next ingredient is marked by a still glow. Art (image model): `art-source/kids/` -> bake-items / bake-bowls / bake-cakes /
+  bake-tops / race-cars atlases, bake-bg, bake-cover, race-cover by `scripts/build-kids-art.py`; the race sky is glide-bg. Chat preview: STORE.

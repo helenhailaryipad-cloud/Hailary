@@ -18,7 +18,7 @@ vm.runInContext(fs.readFileSync('src/game-polish.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/minigame-engine.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/wardrobe-engine.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/party.js','utf8'),context);
-vm.runInContext(fs.readFileSync('src/burrow.js','utf8'),context);vm.runInContext(fs.readFileSync('src/family.js','utf8'),context);vm.runInContext(fs.readFileSync('src/blocks.js','utf8'),context);vm.runInContext(fs.readFileSync('src/petal.js','utf8'),context);vm.runInContext(fs.readFileSync('src/glide.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/burrow.js','utf8'),context);vm.runInContext(fs.readFileSync('src/family.js','utf8'),context);vm.runInContext(fs.readFileSync('src/blocks.js','utf8'),context);vm.runInContext(fs.readFileSync('src/petal.js','utf8'),context);vm.runInContext(fs.readFileSync('src/glide.js','utf8'),context);vm.runInContext(fs.readFileSync('src/bakery.js','utf8'),context);vm.runInContext(fs.readFileSync('src/racers.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/talents.js','utf8'),context);vm.runInContext(fs.readFileSync('src/skills.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/siege.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/vow.js','utf8'),context);
@@ -2975,3 +2975,14 @@ const nm=['Mama','Emilio'];Family.reset(nm);Family.win(nm,0);Family.win(nm,1);Fa
 Family.setKid('petal',true);if(!Family.kid('petal')||Family.kid('blocks'))throw Error('kid toggle');Family.setKid('petal',false);Family.reset(nm);localStorage.getItem=fg;localStorage.setItem=fs;
 if(typeof familyBar!=='function'||!familyBar('glide').includes('Play together'))throw Error('family ui');}`,context);
 console.log('PASS: Family play: kid mode (simple pieces and a board that never fills, no move limit, a slow one-minute flight without lost hearts), Play together on one iPad (alternating turns, points to the player, family score per pair)');
+vm.runInContext(`{
+// Rainbow Racers: every track builds, a held GO always reaches the finish (loops never stop a car), letting go rolls to a stop
+for(const t of Racers.tracks){const k=Racers.build(t);if(k.pts.some(p=>!Number.isFinite(p.x)||!Number.isFinite(p.y)||!Number.isFinite(p.a))||!k.finish||k.stars.length<20||!k.pts.some(p=>p.loop)||!k.pts.some(p=>p.air))throw Error('track '+t.id);
+ const c=Racers.car(k);let n=0,ev=[];while(!c.done&&n<120*60){c.hold=true;ev.push(...Racers.update(k,c,1/120));n++}if(!c.fin||c.fin>t.par*1.2||c.got.size!==k.stars.length||!ev.some(e=>e.e==='jump')||!ev.some(e=>e.e==='boost'))throw Error('race '+t.id);
+ const d=Racers.car(k);for(let m=0;m<120*20;m++)Racers.update(k,d,1/120);if(d.fin||d.s>Racers.step*2)throw Error('no gas no move');}
+if(Racers.stars(9,30,34,12)!==3||Racers.stars(20,5,34,12)!==1)throw Error('race stars');
+if(Family.winner([10.2,11],true)!==0||Family.winner([10.2,11])!==1)throw Error('low wins');
+// Cloud Bakery: stirring counts turns or finger distance, six ingredients in order, three flavours with their own pictures
+if(Bakery.stirProgress(0,0,100)!==0||Bakery.stirProgress(2*Math.PI*Bakery.stirTurns,0,100)!==1||Bakery.stirProgress(0,1e6,100)!==1||Bakery.steps.length!==6||Bakery.flavours.some(f=>f.item<5||f.cake>2))throw Error('bakery');
+if(!MINI_GAMES.some(x=>x[0]==='bakery')||!MINI_GAMES.some(x=>x[0]==='racers')||typeof showBakery!=='function'||typeof showRacers!=='function'||FAM_START.racers!=='racersDuo')throw Error('kids wired');}`,context);
+console.log('PASS: Cloud Bakery and Rainbow Racers: tracks build with loops / jumps / boosts, a held GO always finishes, stirring by turns or distance, family race (first home wins)');
