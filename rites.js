@@ -188,6 +188,15 @@ const Rites = {
   // The ultra prize of every rite (user: "golden wings on the main screen, something that will hardly ever drop but
   // everyone wants"): 0.005% a pull, no pity, never sold, never in a selection. Strong lasting stats once owned.
   ultra: { id: 'fashion-wing-32', name: 'Aurelian Sunwings', stats: { attack: 2400, health: 24000, penetration: 1200, defense: 1200, defensePercent: 10, attackPercent: 5, finalPercent: 28 } },
+  // Second ultra (2026-12-17, user: on the oldest servers someone won wings that turn from white ice to fire as the hero turns;
+  // "the coolest wings, everyone chased them"): Frostfire Paragon, two paintings of one silhouette (fashion-wing-42 ice,
+  // fashion-wing-42-fire) that flow into each other on the hero. Celestial Bloom's ultra instead of the golden wings.
+  ultraFrost: { id: 'fashion-wing-42', name: 'Frostfire Paragon', fire: 'fashion-wing-42-fire', stats: { attack: 2600, health: 26000, penetration: 1300, defense: 1300, attackPercent: 6, healthPercent: 6, finalPercent: 28 } },
+  ultraBy: { bloom: 'ultraFrost' },
+  ultraOf(rite) { return this[this.ultraBy[rite?.id]] || this.ultra; },
+  ultras() { return [this.ultra, this.ultraFrost]; },
+  isUltra(id) { return this.ultras().some(u => u.id === id); },
+  ultraById(id) { return this.ultras().find(u => u.id === id) || this.ultra; },
   rare: ['chest2', 'wish'],   // small shared core of the Rare tier
   // Every rite has its own FOCUS (user 2026-12-05: "one gacha for upgrades, another for stones; invent the types, but they
   // must differ"): its rare prizes and one or two cheap common fillers come from that system only. Rose Shards (Titans
@@ -315,7 +324,7 @@ const Rites = {
   starMul(t) { return t ? 1 + this.dupStep * (t - 1) : 0; },
   // {star, have, need}: copies toward the next star (need 0 at the top)
   starProg(copies, max) { const st = this.starsFrom(copies, max); return st >= max ? { star: st, have: 0, need: 0 } : { star: st, have: copies - this.copiesFor(st), need: this.copiesFor(st + 1) - this.copiesFor(st) }; },
-  wingTier(s, id) { const own = (s.reinaFashion?.wingSkins || []).includes(id); if (!own) return 0; return this.starsFrom(1 + (s.rites?.wc?.[id] || 0), id === this.ultra.id ? this.ultraTiers : this.wingTiers); },
+  wingTier(s, id) { const own = (s.reinaFashion?.wingSkins || []).includes(id); if (!own) return 0; return this.starsFrom(1 + (s.rites?.wc?.[id] || 0), this.isUltra(id) ? this.ultraTiers : this.wingTiers); },
   orbTier(s, id) { return this.starsFrom(s.rites?.orbs?.[id] || 0, this.orbTiers); },
   orbStats: { attack: 40, health: 400 },
   orbSets: [[4, { attackPercent: 2 }], [7, { attackPercent: 2, healthPercent: 3 }], [10, { damageBonus: 5 }]],
@@ -380,7 +389,7 @@ const Rites = {
       if (forceLuck && (tier === 'rare' || tier === 'common')) tier = 'orb';
     }
     ev.pulls++; ev.luck = tier === 'rare' || tier === 'common' ? ev.luck + 1 : 0;
-    if (tier === 'ultra') return { kind: 'ultra', id: this.ultra.id, name: this.ultra.name, rarity: 'ultra' };
+    if (tier === 'ultra') { const u = this.ultraOf(rite); return { kind: 'ultra', id: u.id, name: u.name, rarity: 'ultra' }; }
     if (tier === 'wings') { ev.grand = true; return this.grandOf(rite); }
     const fresh = k => { if (!s || v.ln === 1) return null; const l = this.lacking(s, v, rite, [k]); return l.length && rng() < this.preferNew ? l[Math.floor(rng() * l.length)] : null; };
     if (tier === 'wingset') { const f = fresh('wings'); if (f) return f; const ws = this.wingsOf(rite), w = ws[Math.min(ws.length - 1, Math.floor(rng() * ws.length))]; return { kind: 'wings', id: w.id, name: w.name, rarity: 'mythic' }; }
@@ -484,14 +493,14 @@ const Rites = {
     if (r(0) >= o.any) return null;
     const t = n * this.feedSlot + Math.floor(r(1) * this.feedSlot), rite = this.rite(this.period(t)), q = r(2);
     const kind = q < o.ultra ? 'ultra' : q < o.ultra + o.wings ? 'wings' : q < o.ultra + o.wings + o.aura ? 'aura' : 'orb';
-    let id = kind === 'ultra' ? this.ultra.id : kind === 'wings' ? rite.wings : kind === 'aura' ? rite.id : this.orbs[Math.floor(r(3) * this.orbs.length)][0], k = kind;
+    let id = kind === 'ultra' ? this.ultraOf(rite).id : kind === 'wings' ? rite.wings : kind === 'aura' ? rite.id : this.orbs[Math.floor(r(3) * this.orbs.length)][0], k = kind;
     if (rite.elf && (kind === 'ultra' || kind === 'wings')) { k = 'skin'; id = rite.elf; }   // Dragon Hoard has no wings: its grand prize is an elf
     if (kind === 'aura' && this.wingsOf(rite).length && r(7) < .75) { k = 'wings'; id = this.wingsOf(rite)[Math.floor(r(8) * this.wingsOf(rite).length)].id; }   // Moonwell: mostly its wings
     else if (kind === 'aura' && this.skinsOf(rite).length && r(7) < .6) { k = 'skin'; id = this.skinPick(() => r(8), rite).id; }   // every rite has skins
     return { t, name: this.feedNames[Math.floor(r(4) * this.feedNames.length)], server: 1 + Math.floor(r(5) * 40), ai: true, kind: k, id, rite: rite.id, pulls: 1 + Math.floor(r(6) * 300) };
   },
   feedPrize(w) {
-    return w.kind === 'ultra' ? this.ultra.name : w.kind === 'pet' ? ((this.list.find(r => r.pet === w.id) || {}).petName || 'Legendary pet') : w.kind === 'wings' ? (this.wingNameOf(w.id) || 'Rite') + ' Wings'
+    return w.kind === 'ultra' ? this.ultraById(w.id).name : w.kind === 'pet' ? ((this.list.find(r => r.pet === w.id) || {}).petName || 'Legendary pet') : w.kind === 'wings' ? (this.wingNameOf(w.id) || 'Rite') + ' Wings'
       : w.kind === 'skin' ? (this.skinOf(w.id) || {}).name || 'Rite skin' : w.kind === 'aura' ? this.auras[w.id] : w.kind === 'item' ? null : this.orbName(w.id);
   },
   // Newest first: AI wins up to `now` plus her own aura / wings / ultra / orb prizes from the log.
@@ -627,7 +636,7 @@ const Rites = {
     const n = this.orbCount(s); for (const id of Object.keys(v.orbs || {})) add(this.orbStats, this.starMul(this.orbTier(s, id)));
     for (const id of this.riteWingIds()) { const t = this.wingTier(s, id); if (t) add(this.wingStatsOf(id), this.starMul(t)); }
     for (const [k, b] of this.orbSets) if (n >= k) add(b);
-    { const t = this.wingTier(s, this.ultra.id); if (t) add(this.ultra.stats, this.starMul(t)); }
+    for (const u of this.ultras()) { const t = this.wingTier(s, u.id); if (t) add(u.stats, this.starMul(t)); }
     for (const k of this.allSkins) { const t = this.skinTier(s, k.id); if (t) add(this.skinStatsOf(k), this.starMul(t)); }
     for (const [k, n] of Object.entries(v.hs || {})) if (this.hoardStats[k]) add(this.hoardStats[k], n);
     return out;
@@ -639,7 +648,7 @@ const Rites = {
     if (!Object.entries(v.t).every(([k, n]) => this.list.some(r => r.id === k) && int(n))) return false;
     if (!Object.entries(v.auras).every(([k, n]) => Object.hasOwn(this.auras, k) && int(n) && n >= 1 && n <= this.copiesFor(this.auraTiers))) return false;
     if (!Object.entries(v.orbs).every(([k, n]) => this.orbs.some(o => o[0] === k) && int(n) && n >= 1)) return false;
-    if (v.wc !== undefined && !(obj(v.wc) && Object.entries(v.wc).every(([k, n]) => (this.riteWingIds().includes(k) || k === this.ultra.id) && Number.isInteger(n) && n >= 1 && n < this.copiesFor(k === this.ultra.id ? this.ultraTiers : this.wingTiers)))) return false;
+    if (v.wc !== undefined && !(obj(v.wc) && Object.entries(v.wc).every(([k, n]) => (this.riteWingIds().includes(k) || this.isUltra(k)) && Number.isInteger(n) && n >= 1 && n < this.copiesFor(this.isUltra(k) ? this.ultraTiers : this.wingTiers)))) return false;
     if (v.aura && !v.auras[v.aura]) return false;
     if (!(v.ps === undefined || int(v.ps)) || !(v.fav === undefined || Number.isSafeInteger(v.fav)) || !(v.ln === undefined || v.ln === 0 || v.ln === 1)) return false;
     if (v.rel !== undefined && !(obj(v.rel) && Object.entries(v.rel).every(([k, n]) => this.isRelicItem(k) && int(n) && n >= 1))) return false;
@@ -662,6 +671,8 @@ function ritesArtVars() {
   root.style.setProperty('--rites-icons', 'url("' + artPath('comp-rites-icons') + '")');
 }
 // Icon atlas 4 x 4: tickets 0-3, orbs 4-13, luck chest 14, stardust 15.
+// Frostfire Paragon: the ice painting with the fire painting over it, fading in and out (CSS "Frostfire wings").
+function riteUltraArt(u, cls = '') { return u.fire ? `<span class="ff-pair ${cls}"><img src="${artPath(u.id)}" alt=""><img class="ff-fire" src="${artPath(u.fire)}" alt=""></span>` : `<img class="${cls}" src="${artPath(u.id)}" alt="">`; }
 function riteIcon(n, cls = '') { ritesArtVars(); return `<i class="rt-ico ${cls}" style="background-position:${(n % 4) / 3 * 100}% ${Math.floor(n / 4) / 3 * 100}%"></i>`; }
 const riteOrbIcon = id => riteIcon(4 + Rites.orbs.findIndex(o => o[0] === id));
 const riteTicket = rite => riteIcon(rite.icon);
@@ -779,7 +790,7 @@ function riteInfo(kind, rid) {
   const ws = kind === 'wing' && Rites.wingSet().find(w => w.id === rid), wr = ws && Rites.wingRite(rid);
   const sk = kind === 'skin' && Rites.skinOf(rid);
   const rite = rid ? Rites.list.find(r => r.id === rid) || Rites.rite(Rites.period()) : Rites.rite(Rites.period()), own = S.reinaFashion?.wingSkins || [];
-  const it = kind === 'ultra' ? { art: `<img src="${artPath(Rites.ultra.id)}" alt="">`, name: Rites.ultra.name, type: 'Wings Skin · Ultra', rar: 'SP', stats: Rites.ultra.stats, note: 'Can come from a pull of any rite. Never sold.', tier: Rites.wingTier(S, Rites.ultra.id), max: Rites.ultraTiers }
+  const U = Rites.ultraOf(rite), it = kind === 'ultra' ? { art: riteUltraArt(U), name: U.name, type: 'Wings Skin · Ultra', rar: 'SP', stats: U.stats, note: U.fire ? `Celestial Bloom's ultra prize: ice and fire wings that flow into each other. Never sold.` : 'Can come from a pull of Moonwell Rite or Starfall Vault. Never sold.', tier: Rites.wingTier(S, U.id), max: Rites.ultraTiers }
     : sk ? { art: riteSkinArt(sk.id, ''), name: sk.name, type: (sk.kind === 'elf' ? 'Elf Skin' : sk.kind === 'cloak' ? 'Cloak Skin' : sk.kind === 'footprint' ? 'Footprint Skin' : 'Mount Skin') + ' · ' + sk.rar.toUpperCase(), rar: sk.rar.toUpperCase(), stats: Rites.skinStatsOf(sk), note: `Exclusive to ${(Rites.skinRite(sk.id) || {}).name}${sk.grand ? `: the grand prize, yours for sure by pull ${fmt(Rites.grandAt)} of the rite; also a Dragon Resonance blessing` : ''}. ${sk.kind === 'elf' ? 'Wear it in the Companion room (Elf).' : sk.kind === 'footprint' ? 'Wear it in the Companion room (Footprint). The Rare selection row of its rite offers it too.' : sk.kind === 'cloak' ? 'Wear it in the Companion room (Cloak).' : 'Ride it from Fashion → Mounts or the Companion room.'} Its stats count even when not worn.`, tier: Rites.skinTier(S, sk.id), max: Rites.skinTiers }
     : ws ? { art: `<img src="${artPath(ws.id)}" alt="">`, name: ws.name + ' Wings', type: 'Wings Skin · MR', rar: 'MR', stats: ws.stats, note: `Exclusive to ${wr.name}: one of its ${Rites.wingsOf(wr).length} MR wings (${Rites.pct(Rites.oddsOf(wr).wingset / Rites.wingsOf(wr).length)} a pull). Wear them in Fashion (Wings); Wing Ascension raises them too.`, tier: Rites.wingTier(S, ws.id), max: Rites.wingTiers }
     : kind === 'pet' || kind === 'pearl' ? null
@@ -787,7 +798,7 @@ function riteInfo(kind, rid) {
     : { art: riteAuraArt(rite.id, ''), name: Rites.auras[rite.id], type: 'Aura · Mythic', rar: 'MR', stats: Rites.auraStats, note: `Exclusive to ${rite.name}. The worn aura glows under your feet; every owned aura gives its stats.`, tier: Rites.auraTier(S, rite.id), max: Rites.auraTiers };
   if (!it) return riteInfoDragon(kind);
   // Stars like the reference's Morphing card: a star needs copyNeed copies and adds dupStep (20%) of the first copy's stats.
-  const cps = kind === 'ultra' ? 1 + (S.rites?.wc?.[Rites.ultra.id] || 0) : sk ? S.rites?.sk?.[sk.id] || 0 : ws ? 1 + (S.rites?.wc?.[ws.id] || 0) : kind === 'wings' ? 1 + (S.rites?.wc?.[rite.wings] || 0) : S.rites?.auras?.[rite.id] || 0;
+  const cps = kind === 'ultra' ? 1 + (S.rites?.wc?.[U.id] || 0) : sk ? S.rites?.sk?.[sk.id] || 0 : ws ? 1 + (S.rites?.wc?.[ws.id] || 0) : kind === 'wings' ? 1 + (S.rites?.wc?.[rite.wings] || 0) : S.rites?.auras?.[rite.id] || 0;
   const t = it.tier, pg = Rites.starProg(t ? cps : 0, it.max), now = Math.max(1, Rites.starMul(t)), up = t && t < it.max, d = Rites.dupStep, v = (k, n) => /Percent/.test(k) ? (+n.toFixed(2)) + '%' : /^(accuracy|dodge|critResistance)$/.test(k) ? (+n.toFixed(2)) + '%' : fmt(n);
   const st = Object.entries(it.stats).map(([k, n]) => `<p class="ri-st"><span>${/Percent/.test(k) ? '★ ' : ''}${RITE_STAT[k] || ({ accuracy: 'Accuracy', dodge: 'Dodge' })[k] || k}</span><b>+${v(k, n * now)}</b>${up ? `<em class="ri-up">▲ ${v(k, n * d)}</em>` : ''}</p>`).join('');
   const stars = `<div class="ri-stars">${Array.from({ length: it.max }, (_, i) => `<i class="${i < t ? 'on' : ''}">★</i>`).join('')}</div>`;
@@ -910,7 +921,7 @@ function riteItemName(id) { const m = typeof HolyRoom !== 'undefined' && HolyRoo
 function riteRates() {
   const rite = Rites.rite(Rites.period()), o = Rites.oddsOf(rite), common = 1 - o.ultra - o.wings - (o.wingset || 0) - (o.pearl || 0) - (o.skin || 0) - o.aura - o.orb - (o.relic || 0) - (o.treasure || 0) - o.rare, pct = x => Rites.pct(x);
   popup(`<div class="rt-pop"><h2>Rates · ${rite.name}</h2><table class="rt-rates">
-   ${o.ultra ? `<tr class="r-legend"><td>Ultra</td><td>${Rites.ultra.name}</td><td>${pct(o.ultra)}</td></tr>` : ''}
+   ${o.ultra ? `<tr class="r-legend"><td>Ultra</td><td>${Rites.ultraOf(rite).name}</td><td>${pct(o.ultra)}</td></tr>` : ''}
    <tr class="r-legend"><td>Legendary</td><td>${riteGrandName(rite)}</td><td>${pct(o.wings)}</td></tr>
    ${o.wingset ? `<tr class="r-mythic"><td>MR Wings</td><td>${Rites.wingsOf(rite).map(w => w.name + ' ' + pct(o.wingset / Rites.wingsOf(rite).length)).join(', ')}</td><td>${pct(o.wingset)}</td></tr>` : ''}
    ${o.pearl ? `<tr class="r-epic"><td>Epic</td><td>Dragon Pearl</td><td>${pct(o.pearl)}</td></tr>` : ''}

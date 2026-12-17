@@ -282,8 +282,8 @@ const THEME_GOWNS={rose:'Rose Balloon Gala',dragonling:'Dragonling Festival',pum
  gem:'Crystal Gems',honey:'Honey Bee',rainbow:'Rainbow Sky',gothic:'Gothic Rose',lotus:'Lotus Pond'};
 const THEME_GOLD={sr:2500,ssr:5000};
 for(const f of WonderGear.avatarFrames)reinaDresses.push({id:f.dress,outfit:THEME_GOWNS[f.id],gold:THEME_GOLD[f.rar],reinaOnly:true,theme:f.id});
-const PREMIUM_LOOKS=new Set(['phoenix','snowqueen','peacock','galaxy','fashion-wing-21','fashion-wing-22','fashion-wing-23','fashion-wing-24','mermaid','icequeen','sweetheart','fashion-wing-25','fashion-wing-26','fashion-wing-27','fashion-wing-28','fashion-wing-29','fashion-wing-30','fashion-wing-31','fashion-wing-32','fashion-wing-33','fashion-wing-34','fashion-wing-35','fashion-wing-36','fashion-wing-37','fashion-wing-38','dragonempress','fashion-wing-39','weapon:64']);
-const RITE_WINGS={'fashion-wing-32':'any Star Rite (ultra prize, 0.05%)','fashion-wing-28':'Moonwell Rite','fashion-wing-29':'Dragon Hoard','fashion-wing-30':'Starfall Vault','fashion-wing-31':'Celestial Bloom','fashion-wing-33':'Moonwell Rite','fashion-wing-34':'Moonwell Rite','fashion-wing-35':'Moonwell Rite','fashion-wing-36':'Moonwell Rite'};
+const PREMIUM_LOOKS=new Set(['fashion-wing-42','phoenix','snowqueen','peacock','galaxy','fashion-wing-21','fashion-wing-22','fashion-wing-23','fashion-wing-24','mermaid','icequeen','sweetheart','fashion-wing-25','fashion-wing-26','fashion-wing-27','fashion-wing-28','fashion-wing-29','fashion-wing-30','fashion-wing-31','fashion-wing-32','fashion-wing-33','fashion-wing-34','fashion-wing-35','fashion-wing-36','fashion-wing-37','fashion-wing-38','dragonempress','fashion-wing-39','weapon:64']);
+const RITE_WINGS={'fashion-wing-42':'Celestial Bloom (ultra prize)','fashion-wing-32':'Moonwell Rite or Starfall Vault (ultra prize)','fashion-wing-28':'Moonwell Rite','fashion-wing-29':'Dragon Hoard','fashion-wing-30':'Starfall Vault','fashion-wing-31':'Celestial Bloom','fashion-wing-33':'Moonwell Rite','fashion-wing-34':'Moonwell Rite','fashion-wing-35':'Moonwell Rite','fashion-wing-36':'Moonwell Rite'};
 function wingDungeonNote(id){return typeof WingRoom!=='undefined'&&WingRoom.getMorph(id)}
 // Supreme Set bows of their own (only from the Elite Sale's Weapon Pack, never for gold).
 const SUPREME_BOWS=new Set([64]);
@@ -481,7 +481,7 @@ const reinaPieces = [
 ];
 let reinaPreview=0,wingPreview='',fashionCategory='Dresses';
 const fashionWingNames=['Verdant Veins','Amber Monarch','Swanlight','Scarlet Phoenix','Glacier Shards','Violet Nocturne','Opal Skimmer','Clockwork Halo','Cherry Petals','Midnight Moth',
-  'Aurora Veil','Rose Thorn','Seashell Pearl','Raven Night','Sunflower Gold','Frost Crystal','Autumn Maple','Starmap','Coral Reef','Jade Phoenix','Phoenix Flame','Crystal Frost','Peacock Jade','Starlit Galaxy','Mermaid Fins','Ice Queen','Sweetheart','Moonwell Seraph','Dragonfire Crest','Starfall Comet','Celestial Bloom','Aurelian Sunwings','Crimson Masquerade','Nightbloom Nocturne','Lunar Lace','Starveil Illusion','Duskmoth','Polar Plume','Dragon Empress','Snowflake Wings','Angel Feather Wings'];
+  'Aurora Veil','Rose Thorn','Seashell Pearl','Raven Night','Sunflower Gold','Frost Crystal','Autumn Maple','Starmap','Coral Reef','Jade Phoenix','Phoenix Flame','Crystal Frost','Peacock Jade','Starlit Galaxy','Mermaid Fins','Ice Queen','Sweetheart','Moonwell Seraph','Dragonfire Crest','Starfall Comet','Celestial Bloom','Aurelian Sunwings','Crimson Masquerade','Nightbloom Nocturne','Lunar Lace','Starveil Illusion','Duskmoth','Polar Plume','Dragon Empress','Snowflake Wings','Angel Feather Wings','Frostfire Paragon'];
 const fashionWings=fashionWingNames.map((name,i)=>({name,id:'fashion-wing-'+(i+1),cost:1000}));
 
 const wingLights=['#7ad996','#ffb34e','#cce9ff','#ff7039','#87d9ff','#bf7df1','#7be8e0','#e9b35e','#ff9ec2','#a89bff','#6fe3c4','#e0455f','#9fe6e0','#7f8fc9','#ffd24a','#bfe8ff','#ff8a3c','#8fa0ff','#ff8f7a','#58d6a0','#ff7a3a','#9fdcff','#3fd0b8','#9a7aff','#5fe0e0','#4f8aff','#ff7aa8','#c9b8ff','#ff7a3a','#5fe0d0','#ff9ad0','#ffd36a','#ff4a6a','#a77bff','#cfe6ff','#ff9ad8','#b27aff','#d8ecff','#5fa8ff','#cfe8ff','#ffe9a8'];
@@ -1096,8 +1096,9 @@ function heroLiveLayers(){
  if(!heroLiveCache.has(key)){
   const entry={};heroLiveCache.set(key,entry);ensureWardrobeCatalog();
   const hand=['wingsBack','weaponBack','weapon'],rest=WonderWardrobe.slots.filter(slot=>!hand.includes(slot));
-  Promise.all([composeWardrobeCanvas(dress,hair,weapon,wings,tag,rest),wings?composeWardrobeCanvas(dress,hair,weapon,wings,tag,['wingsBack']):null,composeWardrobeCanvas(dress,hair,weapon,wings,tag,['weaponBack','weapon'])])
-   .then(([body,wing,bow])=>{entry.body=body.toDataURL('image/png');entry.wings=wing?wing.toDataURL('image/png'):'';if(wing){const wg=bowGlow(wing);entry.wingGlow=wg.glow;entry.wingColor=wg.glowColor;entry.wingBox=wg.bowBox;entry.wingFx=supWingFxKind(wings)}entry.bow=bow.toDataURL('image/png');Object.assign(entry,bowGlow(bow));entry.ready=true;
+  const fire=wingFire(wings);
+  Promise.all([composeWardrobeCanvas(dress,hair,weapon,wings,tag,rest),wings?composeWardrobeCanvas(dress,hair,weapon,wings,tag,['wingsBack']):null,composeWardrobeCanvas(dress,hair,weapon,wings,tag,['weaponBack','weapon']),fire?composeWardrobeCanvas(dress,hair,weapon,fire,tag,['wingsBack']):null])
+   .then(([body,wing,bow,fw])=>{entry.body=body.toDataURL('image/png');entry.wings=wing?wing.toDataURL('image/png'):'';entry.wingsFire=fw?fw.toDataURL('image/png'):'';if(wing){const wg=bowGlow(wing);entry.wingGlow=wg.glow;entry.wingColor=wg.glowColor;entry.wingBox=wg.bowBox;entry.wingFx=supWingFxKind(wings)}entry.bow=bow.toDataURL('image/png');Object.assign(entry,bowGlow(bow));entry.ready=true;
     const old=screen==='home'&&document.querySelector('.city-hero:not(.riding) img.winged-portrait');if(old)old.outerHTML=heroLiveHtml(entry)})
    .catch(()=>heroLiveCache.delete(key));
  }
@@ -1114,27 +1115,30 @@ function fxWingKey(src){
 }
 function fxWingApply(img){
  if(typeof document==='undefined'||!img?.isConnected||screen!=='fashion'||typeof WonderWardrobe==='undefined')return;
- const box=img.parentElement;box.querySelectorAll('.fxw-glow,.fxw-sweep,.sfx').forEach(e=>e.remove());
+ const box=img.parentElement;box.querySelectorAll('.fxw-glow,.fxw-sweep,.fxw-fire,.sfx').forEach(e=>e.remove());
  if(img.closest('.fx-room')?.dataset.category==='Hair')return;
  const key=fxWingKey(img.getAttribute('src')),m=key.match(/#registered-(.+?)-(\d+)-(-?\d+)~([^!]+)(?:!(.*))?$/);if(!m)return;
  const [,dress,hair,weapon,wings,tag='']=m;
  let e=fxWingCache.get(key);
  if(!e){e={};fxWingCache.set(key,e);ensureWardrobeCatalog();
   const rest=WonderWardrobe.slots.filter(slot=>slot!=='wingsBack');
-  Promise.all([composeWardrobeCanvas(dress,+hair,+weapon,wings,tag,['wingsBack']),composeWardrobeCanvas(dress,+hair,+weapon,wings,tag,rest)]).then(([wing,body])=>{
+  const fire=wingFire(wings);
+  Promise.all([composeWardrobeCanvas(dress,+hair,+weapon,wings,tag,['wingsBack']),composeWardrobeCanvas(dress,+hair,+weapon,wings,tag,rest),fire?composeWardrobeCanvas(dress,+hair,+weapon,fire,tag,['wingsBack']):null]).then(([wing,body,fw])=>{
    const vis=document.createElement('canvas');vis.width=wing.width;vis.height=wing.height;const v=vis.getContext('2d');
    v.drawImage(wing,0,0);v.globalCompositeOperation='destination-out';v.drawImage(body,0,0,wing.width,wing.height);
+   if(fw){const f=document.createElement('canvas');f.width=fw.width;f.height=fw.height;const x=f.getContext('2d');x.drawImage(fw,0,0);x.globalCompositeOperation='destination-out';x.drawImage(body,0,0,fw.width,fw.height);e.fire=f.toDataURL('image/png')}
    const g=bowGlow(wing);e.glow=g.glow;e.color=g.glowColor;e.box=g.bowBox;e.fx=supWingFxKind(wings);e.mask=vis.toDataURL('image/png');e.ready=true;
-   if(img.isConnected&&fxWingKey(img.getAttribute('src'))===key)fxWingApply(img);
+   const again=()=>{const cur=document.querySelector('.fx-stage .fashion-model>img:not(.fxw-fire)');if(cur&&fxWingKey(cur.getAttribute('src'))===key&&!cur.parentElement.querySelector('.fxw-glow'))fxWingApply(cur)};again();setTimeout(again,500);setTimeout(again,1500);
   }).catch(()=>fxWingCache.delete(key));
  }
  if(!e.ready)return;
  box.style.setProperty('--wing-glow',e.color);
+ if(e.fire)img.insertAdjacentHTML('afterend',`<img class="fxw-fire" src="${e.fire}" alt="">`);
  img.insertAdjacentHTML('beforebegin',`<i class="fxw-glow" style="background-image:url(${e.glow})"></i>`);
  if(e.fx)img.insertAdjacentHTML('afterend',supWingFx(e.fx,e.box));
  img.insertAdjacentHTML('afterend',`<i class="fxw-sweep" style="-webkit-mask-image:url(${e.mask});mask-image:url(${e.mask})"></i>`);
 }
-document.addEventListener?.('load',ev=>{const t=ev.target;if(t?.matches?.('.fx-stage .fashion-model>img'))fxWingApply(t)},true);
+document.addEventListener?.('load',ev=>{const t=ev.target;if(t?.matches?.('.fx-stage .fashion-model>img:not(.fxw-fire)'))fxWingApply(t)},true);
 // The bow glows (user: "and animated, glowing all over", photos of the reference's flaming bows): from a canvas holding
 // the bow alone, its own colour (mean of its brightest, most saturated pixels) and a soft halo picture of that colour.
 function bowGlow(bow){
@@ -1181,7 +1185,9 @@ function heroPaintedLive(){
 // feathers sway down, stars twinkle, bubbles and hearts float up. Left and right of the body only, never over the face.
 const SUPFX_KINDS=['ember','snow','feather','star','bubble','crystal','heart','spark'],SUPFX_N=18;
 // The Star Rites grand wings carry particles too (2026-12-07, user: "animate them too").
-const RITE_WING_FX={'fashion-wing-28':'spark','fashion-wing-30':'star','fashion-wing-31':'ember'};
+// Frostfire Paragon (Star Rites ultra): its fire painting flows over the ice one (CSS "Frostfire wings").
+function wingFire(id){return typeof Rites!=='undefined'&&Rites.ultraFrost&&id===Rites.ultraFrost.id?Rites.ultraFrost.fire:''}
+const RITE_WING_FX={'fashion-wing-42':'spark','fashion-wing-28':'spark','fashion-wing-30':'star','fashion-wing-31':'ember'};
 function supWingFxKind(wingId){try{return (WonderGear.supremeSets||[]).find(set=>set.wings===wingId)?.fx||RITE_WING_FX[wingId]||''}catch{return RITE_WING_FX[wingId]||''}}
 function supWingFx(kind,box,n=SUPFX_N){const k=SUPFX_KINDS.indexOf(kind);if(k<0)return '';
  const [bx,by,bw,bh]=box||[.1,.15,.8,.5];let h='';
@@ -1189,7 +1195,7 @@ function supWingFx(kind,box,n=SUPFX_N){const k=SUPFX_KINDS.indexOf(kind);if(k<0)
   const x=(bx+bw*fx)*100,y=(by+bh*(.04+.92*v))*100,s=(.65+((i*7)%5)*.14).toFixed(2),d=+(3+(i%5)*.6).toFixed(2),t=((i*1.37)%d).toFixed(2);
   h+=`<i style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;--s:${s};--r:${(i*47)%360}deg;animation-duration:${d}s;animation-delay:-${t}s"></i>`}
  return `<span class="sfx sfx-${kind}" style="--sfx:url(${artPath('supfx-parts')});--k:${(k/(SUPFX_KINDS.length-1)*100).toFixed(3)}%" aria-hidden="true">${h}</span>`}
-function heroLiveHtml(e){return `<div class="hero-live" style="--bow-glow:${e.glowColor||'#ffd36a'};--wing-glow:${e.wingColor||'#ffd36a'}">${e.wings?`${e.wingGlow?`<img class="hl-wglow" src="${e.wingGlow}" alt="" draggable="false">`:''}<img class="hl-wings" src="${e.wings}" alt="" draggable="false"><i class="hl-wsweep" style="-webkit-mask-image:url(${e.wings});mask-image:url(${e.wings})"></i>`:''}${e.bow?`<img class="hl-glow" src="${e.glow}" alt="" draggable="false">`:''}${e.bow?`<img class="hl-bow" src="${e.bow}" alt="" draggable="false"><i class="hl-sweep" style="-webkit-mask-image:url(${e.bow});mask-image:url(${e.bow})"></i>`:''}<img class="hl-body" src="${e.body}" alt="Reina" draggable="false">${e.bow?bowSparks(e.bowBox):''}${e.wingFx?supWingFx(e.wingFx,e.wingBox):''}</div>`}
+function heroLiveHtml(e){return `<div class="hero-live" style="--bow-glow:${e.glowColor||'#ffd36a'};--wing-glow:${e.wingColor||'#ffd36a'}">${e.wings?`${e.wingGlow?`<img class="hl-wglow" src="${e.wingGlow}" alt="" draggable="false">`:''}<img class="hl-wings" src="${e.wings}" alt="" draggable="false">${e.wingsFire?`<img class="hl-wings ff-fire" src="${e.wingsFire}" alt="" draggable="false">`:''}<i class="hl-wsweep" style="-webkit-mask-image:url(${e.wings});mask-image:url(${e.wings})"></i>`:''}${e.bow?`<img class="hl-glow" src="${e.glow}" alt="" draggable="false">`:''}${e.bow?`<img class="hl-bow" src="${e.bow}" alt="" draggable="false"><i class="hl-sweep" style="-webkit-mask-image:url(${e.bow});mask-image:url(${e.bow})"></i>`:''}<img class="hl-body" src="${e.body}" alt="Reina" draggable="false">${e.bow?bowSparks(e.bowBox):''}${e.wingFx?supWingFx(e.wingFx,e.wingBox):''}</div>`}
 // Sparks of the bow's colour rise from along the bow, each on its own delay (CSS `bow-spark`).
 function bowSparks(b){if(!b)return '';let h='';for(let i=0;i<BOW_SPARKS;i++){const t=(i*0.618)%1,x=(b[0]+b[2]*(.15+.7*((i*0.37)%1)))*100,y=(b[1]+b[3]*t)*100;h+=`<i class="hl-spark${i%3?'':' big'}" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;animation-delay:-${(i*0.43%2.6).toFixed(2)}s;animation-duration:${(2.2+(i%4)*.35).toFixed(2)}s"></i>`}return `<span class="hl-sparks">${h}</span>`}
 const BOW_SPARKS=9,BOW_GLOW_PAD=0,BOW_GLOW_MAX=.8;
@@ -1409,7 +1415,7 @@ const cityArtVersion = document.querySelector('meta[name="wonder-release"]')?.co
 // Star Rites on the home screen (user: "the gacha must be shown on the main screen"): a big card with the running
 // rite's wings, its name, time left and a "Free pull" badge when today's free pull is unused.
 function homeGacha(){if(typeof Rites==='undefined')return '';try{const p=Rites.period(),r=Rites.rite(p),ms=Rites.ends(p)-Date.now(),d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5);
- return `<button class="city-gacha${r.pet?' cg-pet':''}" style="--rt-hue:#ffc83a" onclick="go('rites')" aria-label="Star Rites: ${r.name}"><i class="cg-glow"></i><img src="${r.pet?ritePetSrc(r.pet):artPath(Rites.ultra.id)}" alt=""><span><small>${r.pet?'GRAND PRIZE · '+esc(r.name):'ULTRA PRIZE'}</small><b>${r.pet?esc(r.petName):Rites.ultra.name}</b><em>${d?d+'d ':''}${h}h left</em></span>${cityDue('gacha')?'<i class="cg-free">Free pull!</i>':''}</button>`}catch{return ''}}
+ return `<button class="city-gacha${r.pet?' cg-pet':''}" style="--rt-hue:#ffc83a" onclick="go('rites')" aria-label="Star Rites: ${r.name}"><i class="cg-glow"></i>${r.pet?`<img src="${ritePetSrc(r.pet)}" alt="">`:riteUltraArt(Rites.ultraOf(r))}<span><small>${r.pet?'GRAND PRIZE · '+esc(r.name):'ULTRA PRIZE'}</small><b>${r.pet?esc(r.petName):Rites.ultraOf(r).name}</b><em>${d?d+'d ':''}${h}h left</em></span>${cityDue('gacha')?'<i class="cg-free">Free pull!</i>':''}</button>`}catch{return ''}}
 function cityDue(icon){try{switch(icon){
  case 'benefits':{const v=Blessings.state(S);return Blessings.ready(S)||Blessings.levelGiftDue(S)||Blessings.milestones.some(([at])=>v.n>=at&&!v.got.includes(at))}
  case 'gacha':return Rites.freeReady(S)||Rites.picksOpen(S)>0;
@@ -1542,7 +1548,7 @@ function home(){
  <button class="city-fold" aria-label="${cityExpanded?'Hide events':'Show events'}" aria-expanded="${cityExpanded}" aria-controls="city-promotions" onclick="foldCityMenu(this)"><span class="city-fold-disc" aria-hidden="true"></span></button>
  <div id="city-promotions" class="city-promos">${cityGroups[1].map(item=>cityIcon(item,'left-')).join('')}</div>${homeGacha()}</div>
  <div class="city-extra"><button class="city-icon" onclick="go('fishing')" aria-label="Fishing"><span class="city-glyph"><img class="city-fish" src="assets/generated/fishing-crowned-goldfish.webp" alt=""></span><span class="city-caption">Fishing</span>${fishBadge()}</button>${[['isle-skyship','Isle Expedition','isleArena'],['cloud-war-citadel','Cloud War','cloudWar']].map(item=>cityIcon(item)).join('')}${typeof gatherHomeIcon==='function'?gatherHomeIcon():''}</div>
- ${mount&&!(typeof heroSaber==='function'&&heroSaber())?`<div class="city-wings riding${/^w[0-3]$/.test(fashionWing().id)?' starter':''}">${artImage(fashionWing().id,'Reina’s wings')}</div>`:''}<div class="city-id">${homeNameplate()}</div>${cityCompanionEffects(['footprint'])}${pets.map(pet=>{const evo=typeof PetEvo!=='undefined'?PetEvo.stage(S,pet.id):0;const rk=HOME_PET_RAR[pet.rarity]||'r';return `<div class="city-pet city-pet-${pet.slot} pr-${rk}${evo?' pe-lit pe-l'+evo:''}"${evo?` style="--pe:${PetEvo.stages[evo].col}"`:''} title="${esc(pet.name)}">${homePetGlow(rk)}${typeof petAuraHome==='function'?petAuraHome():''}${evo?petEvoAura(pet.id,'pe-home'):''}${typeof petAnimSvg==='function'&&PET_ANIM_IDS.has(petArtId(pet.id))?petAnimSvg(pet.id,pet.slot*1.9):`<img src="${pet.portrait||artPath(pet.id)}" alt="${esc(pet.name)}" draggable="false">`}</div>`}).join('')}<div class="city-hero${mount?' riding':''}"${(w=>w?` style="--sh:${w.hue};--sh2:${w.hue2}"`:'')(!mount&&typeof supWornSet==='function'?supWornSet():null)}>${typeof homeSupAura==='function'?homeSupAura():''}${!mount&&typeof radianceHome==='function'?radianceHome():''}${S.rites?.aura&&!mount?`<img class="rite-aura" src="${artPath('comp-rites-aura-'+S.rites.aura)}" alt="${Rites.auras[S.rites.aura]}">`:''}${mount?`<img src="${reinaLookPath(true)}" alt="Reina">`:(heroLive=>heroLive?heroLiveHtml(heroLive):(heroPaintedLive()||`<img class="winged-portrait" src="${reinaWorldLookPath()}" alt="Reina">`))(heroLiveLayers())}</div>${cityCompanionEffects(['elf'])}
+ ${mount&&!(typeof heroSaber==='function'&&heroSaber())?`<div class="city-wings riding${/^w[0-3]$/.test(fashionWing().id)?' starter':''}">${artImage(fashionWing().id,'Reina’s wings')}${wingFire(fashionWing().id)?`<img class="ff-fire" src="${artPath(wingFire(fashionWing().id))}" alt="">`:''}</div>`:''}<div class="city-id">${homeNameplate()}</div>${cityCompanionEffects(['footprint'])}${pets.map(pet=>{const evo=typeof PetEvo!=='undefined'?PetEvo.stage(S,pet.id):0;const rk=HOME_PET_RAR[pet.rarity]||'r';return `<div class="city-pet city-pet-${pet.slot} pr-${rk}${evo?' pe-lit pe-l'+evo:''}"${evo?` style="--pe:${PetEvo.stages[evo].col}"`:''} title="${esc(pet.name)}">${homePetGlow(rk)}${typeof petAuraHome==='function'?petAuraHome():''}${evo?petEvoAura(pet.id,'pe-home'):''}${typeof petAnimSvg==='function'&&PET_ANIM_IDS.has(petArtId(pet.id))?petAnimSvg(pet.id,pet.slot*1.9):`<img src="${pet.portrait||artPath(pet.id)}" alt="${esc(pet.name)}" draggable="false">`}</div>`}).join('')}<div class="city-hero${mount?' riding':''}"${(w=>w?` style="--sh:${w.hue};--sh2:${w.hue2}"`:'')(!mount&&typeof supWornSet==='function'?supWornSet():null)}>${typeof homeSupAura==='function'?homeSupAura():''}${!mount&&typeof radianceHome==='function'?radianceHome():''}${S.rites?.aura&&!mount?`<img class="rite-aura" src="${artPath('comp-rites-aura-'+S.rites.aura)}" alt="${Rites.auras[S.rites.aura]}">`:''}${mount?`<img src="${reinaLookPath(true)}" alt="Reina">`:(heroLive=>heroLive?heroLiveHtml(heroLive):(heroPaintedLive()||`<img class="winged-portrait" src="${reinaWorldLookPath()}" alt="Reina">`))(heroLiveLayers())}</div>${cityCompanionEffects(['elf'])}
  <div class="city-jobs">${[['Daily','mustdo'],['Gameplay','cityGameplay'],['Bounty','cityTrail'],['Hunting','dungeons']].map(([name,id])=>`<button onclick="${id==='mustdo'?"mustTab='daily';":''}go('${id}')"><img src="${artPath('wing-menu-'+name.toLowerCase())}" alt="">${name}${id==='mustdo'&&typeof MustDo!=='undefined'&&MustDo.due(S,level())?'<em class="job-dot"></em>':''}</button>`).join('')}</div>
  <div class="city-skills">${(()=>{const team=WonderGear.petTeam(S).slice(0,3);return [cityTool('auto','Auto battle','homeAutoToggle(this)'),homePetTool(team[0],0),cityTool('mount','Mount','toggleMount()'),homePetTool(team[1],1),'<i class="city-skill-gap"></i>',homePetTool(team[2],2)].join('')})()}</div>
  <div class="city-quick">${cityTool('rewards','Rewards',"homeMenu('claim',this)")}${cityTool('upgrade','Upgrade',"go('powerHall')")}</div>
