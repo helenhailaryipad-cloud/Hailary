@@ -20995,3 +20995,9 @@ body:is([data-screen=bakery],[data-screen=racers]) #stage>#main{inset:0!importan
 #stage .pc-whi>b{position:absolute;right:5px;bottom:3px;font:900 13px/1 Arial;color:#4a2a4a;text-shadow:0 0 2px #fff,0 0 2px #fff}
 #stage .pc-whr{position:absolute;right:3px;top:3px;padding:1px 5px;border-radius:6px;font:900 11px/1.2 Arial;font-style:normal;color:#fff;background:#e0843a}
 #stage .pc-whr.r-UR{background:#d83a4a}#stage .pc-whr.r-MR,#stage .pc-whr.r-SP{background:#b03ad8}#stage .pc-whr.r-SR{background:#8a5ad8}
+#stage .pc-whcard{overflow:hidden;box-shadow:inset 0 0 0 2.5px #7aa8e8;background:#eef4ff}
+#stage .pc-whcard.r1{box-shadow:inset 0 0 0 2.5px #a45cf0;background:#f4ecff}#stage .pc-whcard.r2{box-shadow:inset 0 0 0 2.5px #e0393a;background:#fff0ee}
+#stage .pc-whcard img{width:88%;height:88%;object-fit:cover;border-radius:8px}
+#modal .pc-exbig .pc-whi.big{position:relative;width:64px;height:64px;flex:none}
+#stage .pc-whc.bound{filter:grayscale(.85);opacity:.7}
+#stage .pc-whlock{position:absolute;left:3px;top:2px;font-style:normal;font-size:16px;filter:none}
