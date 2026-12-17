@@ -5000,4 +5000,10 @@ What travels (user: "mostly materials: mount upgrades, everything of the Rush; t
 sometimes cards; there was no mark at all, the item just was not in the window"): ours is the same idea with a clear rule. Materials, gacha
 items that are bag items (relics, weapons, look copies, tomes), spare companion gear and unused Wonder Album card copies (third tab Cards,
 `whStoreCard` / `whTakeCard`, `w.cd`; the receiver gets the card or more copies) go in; paid showpieces (`exBlock`, also the pink Muse cards) are
-BOUND: shown greyed with a 🔒 in Store items, a tap says why (`pcWhBound`), never hidden. A saved `wh` without `cd` still validates. Not built: the reference's "Select Opposite-sex" (no sexed gear).
+BOUND: shown greyed with a 🔒 in Store items, a tap says why (`pcWhBound`), never hidden. A saved `wh` without `cd` still validates.
+Star Rites copies (same day, user: "I played Ragnar who helped Reina, pulled 300 times on him too and he passed auras over; it was worth it
+while it was a real aura, not a dud copy; when the gacha stopped giving anything interesting I stopped"): fourth tab Star Rites. SPARE copies
+(the first stays active with its owner) of rite auras (`S.rites.auras`), UR skins (`sk`, not the grand MR elf) and Moonwell's set wings (`wc`)
+go in as "aura:<id>" / "skin:<id>" / "wing:<id>" (`w.rt`, `whStoreRt`); the receiver gets them like won copies through `Rites.give` (wings:
+ownership or a copy, without the Wing Ascension extras the win already paid). Giving copies lowers the giver's stars. Grand prizes (1,800 wings,
+the MR elf) and the golden ultra wings stay bound (`whRtOk`). Not built: the reference's "Select Opposite-sex" (no sexed gear).

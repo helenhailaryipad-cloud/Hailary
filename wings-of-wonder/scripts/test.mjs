@@ -2938,7 +2938,13 @@ s.pact.p='nyra';const a=P.whAi(s,P.whEmpty(),'Nyra',T);const n1=Object.values(a.
 s.pact.wh=P.whClean(a);if(!valid(s))throw Error('wh save');const old={it:{wingPlume:3},g:[],log:[]};s.pact.wh=old;if(!valid(s))throw Error('wh save without cards');s.pact.wh=P.whClean(a);
 // Wonder Album card copies travel (pink paid cards are bound); the receiver gets the card or more copies
 s.pact.p='hero1';Album.add(s,'gl:0',4);const c0=Album.copies(s,'gl:0'),cw=P.whEmpty();if(!P.whStoreCard(s,cw,'gl:0',2,'R').ok||Album.copies(s,'gl:0')!==c0-2||cw.cd['gl:0']!==2||P.whStoreCard(s,cw,'pk:0',1,'R').ok)throw Error('wh cards in');
-if(!P.whTakeCard(t,cw,'gl:0',2,'A').ok||!Album.lv(t,'gl:0')||P.whClean(cw).cd['gl:0'])throw Error('wh cards out');s.pact.wh.it.museCard0=1;if(valid(s))throw Error('wh blocked item');delete s.pact.wh.it.museCard0;}`,context);
+if(!P.whTakeCard(t,cw,'gl:0',2,'A').ok||!Album.lv(t,'gl:0')||P.whClean(cw).cd['gl:0'])throw Error('wh cards out');
+// Star Rites spare copies: auras, UR skins, Moonwell set wings travel and count as won copies; the first copy and grand prizes stay
+const rv=Rites.state(s,T);rv.auras={moon:3};const sk=Object.values(Rites.skinsBy).flat()[0];rv.sk={[sk.id]:2};s.reinaFashion={...(s.reinaFashion||{}),wingSkins:['fashion-wing-33','fashion-wing-28']};rv.wc={'fashion-wing-33':2,'fashion-wing-28':3};
+const rw=P.whEmpty();if(P.whRtSpare(s,'aura:moon')!==2||P.whStoreRt(s,rw,'aura:moon',3,'R').ok||!P.whStoreRt(s,rw,'aura:moon',2,'R').ok||rv.auras.moon!==1)throw Error('wh aura in');
+if(!P.whStoreRt(s,rw,'skin:'+sk.id,1,'R').ok||rv.sk[sk.id]!==1||!P.whStoreRt(s,rw,'wing:fashion-wing-33',2,'R').ok||rv.wc['fashion-wing-33'])throw Error('wh skin / wings in');
+if(P.whRtOk('wing:fashion-wing-28')||P.whStoreRt(s,rw,'wing:fashion-wing-28',1,'R').ok||P.whRtOk('skin:hoarddrake'))throw Error('grand prizes bound');
+Rites.state(t,T);if(!P.whTakeAll(t,rw,'A')||Rites.auraTier(t,'moon')<1||t.rites.auras.moon!==2||!(t.reinaFashion?.wingSkins||[]).includes('fashion-wing-33')||t.rites.wc['fashion-wing-33']!==1||t.rites.sk[sk.id]!==1||P.whSlots(rw))throw Error('wh rites out');s.pact.wh.it.museCard0=1;if(valid(s))throw Error('wh blocked item');delete s.pact.wh.it.museCard0;}`,context);
 console.log('PASS: Friendship Warehouse: a shared store of the pair (items and companion gear in and out, 50 slots, no paid showpieces), daily gifts from an AI friend');
 vm.runInContext(`{let seed=7;const rng=()=>{seed=(Math.imul(seed,1103515245)+12345)>>>0;return seed/4294967296};
 // Bloom Blocks: a full row bursts, the tray refills when empty, a run ends only when nothing fits, scores and rewards by score

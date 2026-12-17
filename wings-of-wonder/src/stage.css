@@ -21001,3 +21001,7 @@ body:is([data-screen=bakery],[data-screen=racers]) #stage>#main{inset:0!importan
 #modal .pc-exbig .pc-whi.big{position:relative;width:64px;height:64px;flex:none}
 #stage .pc-whc.bound{filter:grayscale(.85);opacity:.7}
 #stage .pc-whlock{position:absolute;left:3px;top:2px;font-style:normal;font-size:16px;filter:none}
+#stage .pc-whrt{box-shadow:inset 0 0 0 2.5px #c04ad8;background:linear-gradient(#fff,#f6e4ff)}
+#stage .pc-whart{width:84%;height:84%;display:grid;place-items:center}
+#stage .pc-whart img{max-width:100%;max-height:100%;object-fit:contain}
+#stage #main .pc-whtabs button,#modal .pc-whtabs button{font-size:13px;padding:9px 4px}
