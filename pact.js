@@ -376,15 +376,18 @@ function pcWh() {   // {w, save()} of the running friendship's warehouse
   if (Pact.isHero(v.p)) { const ro = heroRoster(), k = Pact.whKey(ro, S), w = Pact.whClean(ro.wh?.[k]); return { w, save: () => { const r2 = heroRoster(); r2.wh = { ...(r2.wh || {}), [k]: w }; heroRosterSave(r2); } }; }
   const w = Pact.whAi(S, Pact.whClean(v.wh), pcName(pcMate(v.p))); v.wh = w; return { w, save: () => { S.pact.wh = w; save(); } };
 }
+// rarity frame and an SSR / UR / MR badge on look copies (as the reference's warehouse shows its SSR mount shards)
+function pcWhItem(id, n) { const it = WonderGear.bagItemById[id] || {}, tag = (/·\s*(SR|SSR|UR|MR|SP)\b/.exec(it.kind || '') || [])[1];
+  return `<span class="pc-whi" style="--rq:${typeof bagHue === 'function' ? bagHue(it.rarity) : '#c9b'}">${bagIcon(id)}${tag ? `<i class="pc-whr r-${tag}">${tag}</i>` : ''}<b>${fmt(n)}</b></span>`; }
 function pcWhCell(html, on) { return `<button class="pc-whc" onclick="${on}">${denPlain}${html}</button>`; }
 function pcWhView() {
   const { w } = pcWh(), m = pcMate(S.pact.p), it = Object.entries(w.it), used = Pact.whSlots(w);
   if (typeof bagArtVars === 'function') bagArtVars();
-  const cells = pcWhTab === 'it' ? it.map(([id, n]) => pcWhCell(`${bagIcon(id)}<b>${fmt(n)}</b>`, `pcWhTip('${id}')`)) : w.g.map((p, i) => pcWhCell(cuTile(p), `pcWhGear(${i})`));
+  const cells = pcWhTab === 'it' ? it.map(([id, n]) => pcWhCell(pcWhItem(id, n), `pcWhTip('${id}')`)) : w.g.map((p, i) => pcWhCell(cuTile(p), `pcWhGear(${i})`));
   const empty = Math.max(0, (cells.length < 10 ? 10 : Math.ceil(cells.length / 5) * 5) - cells.length);
   const last = w.log.slice(-3).reverse().map(x => `<li><b>${esc(x.who)}</b> ${x.out ? 'took' : 'put in'} ${x.n > 1 ? fmt(x.n) + ' × ' : ''}${esc(x.what)}</li>`).join('');
   return `<div class="pc-wh"><p class="pc-head">Friendship Warehouse <b>${used}/${Pact.whMax}</b></p>
-    <p class="pc-note">Shared with ${esc(pcName(m))}: put in what you do not need, take what you do.</p>
+    <p class="pc-note">Shared with ${esc(pcName(m) || 'your partner')}: put in what you do not need, take what you do.</p>
     <div class="pc-whtabs">${[['it', 'General Items', it.length], ['g', 'Companion Gear', w.g.length]].map(([k, n, c]) => `<button class="${pcWhTab === k ? 'on' : ''}" onclick="pcWhTab='${k}';showPact()">${denPlain}${n} <small>${c}</small></button>`).join('')}</div>
     <div class="pc-whgrid">${cells.join('')}${'<span class="pc-whc nil"></span>'.repeat(empty)}</div>
     ${last ? `<ul class="pc-whlog">${last}</ul>` : ''}
@@ -406,9 +409,9 @@ function pcWhGear(i) {
 function pcWhGearTake(i) { const h = pcWh(), r = Pact.whTakeGear(S, h.w, i, pcMe()); if (!r.ok) return toast(r.why); h.save(); save(); $('#modal')?.close?.(); showPact(); }
 function pcWhAll() { const h = pcWh(); Pact.whTakeAll(S, h.w, pcMe()); h.save(); save(); showPact(); }
 function pcWhStorePop() {
-  const items = Pact.exItems(S), gear = typeof CompUp !== 'undefined' ? CompUp.state(S).bag : [];
+  const items = Pact.exItems(S).sort((a, b) => (/·\s*(SSR|UR|MR|SP)\b/.test(WonderGear.bagItemById[b]?.kind || '') ? 1 : 0) - (/·\s*(SSR|UR|MR|SP)\b/.test(WonderGear.bagItemById[a]?.kind || '') ? 1 : 0)), gear = typeof CompUp !== 'undefined' ? CompUp.state(S).bag : [];
   if (typeof bagArtVars === 'function') bagArtVars();
-  const grid = pcWhPopTab === 'it' ? (items.length ? items.map(id => `<button class="pc-whc" onclick="pcWhPut('${id}')">${denPlain}${bagIcon(id)}<b>${fmt(Pact.exHave(S, id))}</b></button>`).join('') : '<p class="pc-note">Nothing in the bag that can be stored.</p>')
+  const grid = pcWhPopTab === 'it' ? (items.length ? items.map(id => `<button class="pc-whc" onclick="pcWhPut('${id}')">${denPlain}${pcWhItem(id, Pact.exHave(S, id))}</button>`).join('') : '<p class="pc-note">Nothing in the bag that can be stored.</p>')
     : (gear.length ? gear.map(p => `<button class="pc-whc" onclick="pcWhPutGear(${p.u})">${denPlain}${cuTile(p)}</button>`).join('') : '<p class="pc-note">No spare companion gear in the bag.</p>');
   popup(`<div class="pc-pop pc-whpop"><h3>Store items</h3><div class="pc-whgrid">${grid}</div>
     <p class="pc-note">Tap an item to put it in the warehouse. Worn gear and paid showpieces stay with you.</p>
