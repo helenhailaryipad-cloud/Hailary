@@ -2911,3 +2911,16 @@ const w1=A.wild(s);if(A.tradeAll(s)!==18||A.wild(s)-w1!==18||A.copies(s,'gl:0')|
 s.album.l['pk:0']=30;s.album.c['pk:0']=1;if(A.trade(s,'pk:0')!==10)throw Error('pink spare');
 if(!valid(s)||A.valid({l:{},c:{},g:['zz']})||A.valid({l:{},c:{},m:[0,0]}))throw Error('collector saves');}`,context);
 console.log('PASS: Wonder Album Collector: one-time Set Reward and lasting bonus for a full set, milestones 3 / 7 / every set (Album Curator, Grand Collector, All Stats), spare copies past Lv. 30 into Wonder Cards');
+vm.runInContext(`{const P=Pact,s=defaults();normalizeAdventure(s);const T=Date.UTC(2026,11,17,10);
+if(P.send(s,'wingPlume',1,T).ok)throw Error('no exchange without a friendship');
+s.pact={...P.read(s),p:'hero1',at:T,done:[0]};WonderGear.bagAdd(s,'wingPlume',30);WonderGear.bagAdd(s,'museCard0',1);
+if(P.send(s,'museCard0',1,T).ok||P.send(s,'wingPlume',99,T).ok)throw Error('blocked / too many');
+const r=P.send(s,'wingPlume',12,T);if(!r.ok||r.to!==1||WonderGear.bagCount(s,'wingPlume')!==18)throw Error('send');
+for(let k=0;k<4;k++)P.send(s,'wingPlume',1,T);if(P.send(s,'wingPlume',1,T).ok||!P.send(s,'wingPlume',1,T+864e5).ok)throw Error('parcels a day');
+const ro={active:1,slots:[]};P.postAdd(ro,1,{id:'wingPlume',n:12,from:'Reina',at:T});P.postAdd(ro,1,{id:'wingPlume',n:3,from:'Reina',at:T});const t=defaults();normalizeAdventure(t);const b0=WonderGear.bagCount(t,'wingPlume');
+if(P.post(ro,1).length!==1||P.postTake(t,ro,1).length!==1||WonderGear.bagCount(t,'wingPlume')-b0!==15||P.post(ro,1).length)throw Error('post');
+s.pact.p='nyra';const o=P.offers(s,T);if(o.length!==P.exTrades||JSON.stringify(o)!==JSON.stringify(P.offers(s,T+1000)))throw Error('offers seeded');
+WonderGear.bagAdd(s,o[0].want,o[0].n);const g0=WonderGear.bagCount(s,o[0].give),w0=WonderGear.bagCount(s,o[0].want);
+if(!P.trade(s,0,T).ok||P.trade(s,0,T).ok||WonderGear.bagCount(s,o[0].give)-g0!==(o[0].give===o[0].want?0:o[0].n))throw Error('trade once');
+if(!valid(s)||P.valid({...s.pact,ex:{d:1,n:9,t:[]}}))throw Error('exchange save');}`,context);
+console.log('PASS: Friendship Exchange: parcels to her own hero (5 a UTC day, roster post, collect), no paid showpieces, seeded daily swaps with an AI friend once each');

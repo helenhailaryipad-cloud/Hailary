@@ -4692,6 +4692,14 @@ the result reads "Friends forever!" after a paid rite; kickers use ✦ instead o
 Fireworks visible (2026-12-15, user picked "make the grand ceremony's fireworks brighter"): `pcFireworks(n, start)` (pact.js) = a rising light
 streak, then a burst of two rings of saturated sparks (box-shadows in vmin, colours `PC_FW_COL`) with a white ring and a flash, CSS drop-shadow glow;
 9 + 5 bursts one after another, all in the sky above the heads (top 14-23%). CSS "Friendship fireworks"; the old `.pc-cfw` dots are hidden.
+Friendship Exchange (2026-12-17, user: "one does not need it, the other does; I play two heroes and one keeps giving to the other so it grows faster"):
+tab "Exchange" in the Friendship room (`pcExchangeView`, CSS "Friendship Exchange" `.pc-ex*`). With one of her own heroes as the partner she sends
+parcels of bag materials (`Pact.send`, `exDaily` 5 a UTC day, any amount of one item each, a stepper pop-up); they wait in the shared roster post
+`wow-roster-v1.post {slot: [{id, n, from, at}]}` (`postAdd`, `exPostMax` 60) and that hero collects them in the same tab (`postTake`, "Parcels for you",
+red dot on the tab). Paid showpieces never travel (`exBlock`: Muse cards, EXP potions, Dreamland Stone, MR cloak / back items, Super Ticket, key packs).
+Items leave the bag directly (no Ranking Rush count). With an AI friend: `exTrades` 3 daily swaps seeded by day + partner (`offers`: give n of what the
+friend needs, get n of another material, n 5-20, `trade` once each). Optional `S.pact.ex {d, n, t[]}` (validated). Other real players: none (all AI).
+Placeholders.
 Male classes on the iPad (2026-12-15, user: "check Friendship for the male classes"): the whole flow (partner, three rites and ceremonies,
 festival, stages, store, outfit card, garden pups, titles, home in the outfits, riding, ending) run as Saber (with an AI man), Assassin (with an
 AI woman) and Paladin (with her own Reina) at 820 x 1180 / 1024 x 1366: no errors, nothing off screen or covered. Fixed: for a painted class
