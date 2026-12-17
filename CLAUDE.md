@@ -5052,3 +5052,6 @@ right wing (viewer's left) sits 10 px from the composed canvas edge (`wdist` che
 Wings lower (2026-12-17, user: "too high on the neck, they belong under the shoulder blades"): fashion wings 4-42 sit `WING_DROP` 40 lower
 in the 500 x 800 frame (`fit:[-135,-100,720,600]` in `composeWardrobeCanvas`); starter wings w0-w3 (`WING_ROOT` rect) and riding wings
 (`RIDE_WING_FIT`) unchanged. Checked wings 5, 14, 31, 42 on home and in the composed look.
+Mythic Pets scroll (2026-12-17, user: "the descriptions do not scroll, I cannot read them"): the room was taller than the screen but `#main`
+had overflow hidden. CSS "Mythic Pets scroll" at the end of `stage.css`: `#main` fills the stage and scrolls (`overflow-y:auto`), the room
+`flex:none` (it was squeezed to the screen height). Swept 52 full-screen rooms at 590 x 690 for content cut off without a scroll: none left.
