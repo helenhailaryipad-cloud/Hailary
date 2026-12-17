@@ -805,8 +805,10 @@ let wardrobeCatalogReady=false,wardrobeBowFit=null;
 // The bow in her hand is drawn larger than the art's own fit (user, twice: "the bow is very small, make it bigger everywhere").
 // Standing look (2026-12-13, user circled the bow: "she holds the bow wrong", string toward her): the bow is no longer mirrored, so its
 // string faces her. Held in front (2026-12-17, user: "the hand is in front, the bow behind: wrong"): the bow is in the front slot `weapon`,
-// its string band (SHOOT_BOWS) is cut out and drawn in weaponBack behind the body, and snapshots of her fist and head are drawn back over it.
-const WARDROBE_BOW_SCALE=1.85,WARDROBE_BOW_TURN=-.08,WARDROBE_BOW_BACK=0,WARDROBE_BOW_SLOT='weapon',WARDROBE_BOW_PAD=100;// almost her height, like the reference's bows; the pad keeps its string inside the picture
+// a snapshot of her fist is drawn back over the grip. Then (same day, user photos of the reference: the arm hangs down, the bow lies low and
+// diagonal across the front of her hips): TURN -1.15 (the long limb crosses her body up-left, the short one sticks out down-right), the string
+// in front with the bow (STRBACK 0), PAD 160 so the tip is not cut. STRBACK / HEAD / FLIP keep the other variants that were tried.
+const WARDROBE_BOW_SCALE=1.85,WARDROBE_BOW_TURN=-1.15,WARDROBE_BOW_BACK=0,WARDROBE_BOW_SLOT='weapon',WARDROBE_BOW_PAD=160,WARDROBE_BOW_STRBACK=0,WARDROBE_BOW_HEAD=0,WARDROBE_BOW_FLIP=0;// almost her height, like the reference's bows; the pad keeps its string inside the picture
 // Hair layers rebuilt by scripts/build-fitting-v2.py; the others still use the shared front/back split.
 const wardrobePixelHairs=new Set([3,9,10,11]);
 // Second collection (painted on the bald body): these hang down her back, behind body and clothes.
@@ -851,12 +853,12 @@ function ensureWardrobeCatalog(){
   ];
   else{
    const sourceId=id===12?2:id,gx=Math.min(.95,bowGrip[sourceId]+WARDROBE_BOW_BACK),H=(bowHeight[sourceId]||312)*WARDROBE_BOW_SCALE;
-   const bow={asset:'weapon-style-'+sourceId,handle:{x:gx,y:.5,height:H},transform:{x:390,y:375,rotation:WARDROBE_BOW_TURN}};
+   const bow={asset:'weapon-style-'+sourceId,handle:{x:gx,y:.5,height:H},transform:{x:390,y:375,rotation:WARDROBE_BOW_TURN,flipX:WARDROBE_BOW_FLIP}};
    // The string runs behind her (weaponBack), the bow itself in front of body and arm (user 2026-12-17: "hand in front, bow behind: wrong").
-   const sb=SHOOT_BOWS[sourceId],band=sb&&wardrobeStringBand(sb,gx,H);
+   const sb=SHOOT_BOWS[sourceId],band=WARDROBE_BOW_STRBACK&&sb&&wardrobeStringBand(sb,gx,H);
    layers=[...(band?[{slot:'weaponBack',...bow,clip:band},{slot:WARDROBE_BOW_SLOT,...bow,exclude:[band]}]:[{slot:WARDROBE_BOW_SLOT,...bow}]),
     {slot:'gripFingers',snapshot:true,mask:bodyAsset,rect:[0,40,500,750],clip:wardrobeGripPath,grow:2.5},
-    {slot:'gripFingers',snapshot:true,clip:wardrobeHeadPath}];
+    ...(WARDROBE_BOW_HEAD?[{slot:'gripFingers',snapshot:true,clip:wardrobeHeadPath}]:[])];
   }
   WonderWardrobe.register({id:'weapon:'+id,kind:'weapon',layers});
  }

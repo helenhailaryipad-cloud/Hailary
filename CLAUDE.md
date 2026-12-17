@@ -5063,3 +5063,8 @@ User (Fashion, Glacier Recurve): "the hand is in front, the bow behind: wrong". 
 grown 2.5 px inside `wardrobeGripPath`) and her head / neck (`wardrobeHeadPath`), so the fist wraps the grip and no limb crosses her face.
 Home (`heroLiveLayers`: `hl-str` string, body, bow, `hl-front` fist + head) and Jungle Trek layers follow. Checked all bows 1-64, six gowns,
 wings, home and Fashion at 820 x 1180. The shooting pose and riding are unchanged.
+Then (same day, two user photos of the reference's hero: "that is how she holds the bow"): the arm hangs down and the bow lies LOW and DIAGONAL
+across the front of her hips. `WARDROBE_BOW_TURN` -1.15 (the long limb crosses her body up-left, the short one sticks out down-right past her side),
+the string in front with the bow (`WARDROBE_BOW_STRBACK` 0, the head snapshot off: `WARDROBE_BOW_HEAD` 0), `WARDROBE_BOW_PAD` 160 so the tip is not
+cut (the figure keeps its size on home, Fashion, Character). Jungle Trek turns its bow layer back upright (+(-.08 - TURN)) before raising it.
+All 62 bows checked (`grid` sheet), home, Fashion, Character, Jungle Trek.
