@@ -20556,3 +20556,12 @@ body[data-screen=album] .al-room>[data-back]{position:fixed!important;left:10px!
  .al-card .al-obt{top:8%!important;font-size:min(1.6cqw,11px)!important}
  .al-bottom{padding:.4cqh 3cqw 1cqh!important}.al-bb b{width:min(6cqw,40px)!important;height:min(6cqw,40px)!important}
 }
+/* Wonder Album colours by strength (user 2026-12-17): Blue < Purple < Red < Pink; the "next card" bar */
+.al-card.al-b{--fr:#5aa2e6;--bg:linear-gradient(160deg,#bfe0ff,#5a9be0)}.al-card.al-p{--fr:#9a7ae0;--bg:linear-gradient(160deg,#cdbaf5,#8d6fd8)}
+.al-card.al-r{--fr:#e05a5a;--bg:linear-gradient(160deg,#ffb0a0,#d94f52)}.al-card.al-k{--fr:#ff6fc4;--bg:linear-gradient(160deg,#ffd0ec,#ff6fc4)}
+#main .al-room button.al-card.al-k{box-shadow:0 0 0 2px #ffd76a,0 3px 10px #ff6fc477}
+.al-next{margin:.9cqh 0 0;padding:.5cqh 1.4cqw;border-radius:8px;background:#f3e6c6;color:#5a3a1a;font-weight:700;font-size:min(2.2cqw,15px);text-align:center}
+.al-next b{color:#2f6a9a}
+.al-bagcard{object-fit:cover;border-radius:6px}
+@container (max-height:760px){.al-next{margin-top:.5cqh!important;padding:.2cqh 1cqw!important;font-size:min(1.9cqw,13px)!important}}
+.al-wildimg{width:100%;aspect-ratio:3/4;object-fit:contain;filter:drop-shadow(0 2px 3px #0004)}.al-wildimg:not(.big){width:1.6em;vertical-align:middle}#modal.al-mpop .al-pop h2 .al-wildimg{width:2.2em}

@@ -1006,6 +1006,15 @@ numbers, layout. `src/album.js` (rules `Album`, UI below `ALBUM_UI`, CSS "Wonder
   (`dn`: sun / tide / star families, rows = egg, hatchling, grown dragon; EXP Forest runs and Resource Realms 10%), page 1 of Dragon Era.
   Ascend costs rise: `copyCost` 1 copy a level to Lv. 9, 2 to Lv. 19, 3 after; Wonder Cards `copyCost` x (4 + lv/2). Moonwater Fish tab =
   the Fish Journal as card pages (nine a page, pager, count caught, stat per catch, "Fish card" opens the journal, "Go fishing").
+- Third look (2026-12-17, user: "a carrot grown in a minute should not just drop a card; plant 10, then a card"; colours by strength;
+  photos of the reference's Universal Gallery Card and its SVIP 9 Exclusive pack with a pink card + 50 universal cards for 1888 / 19420):
+  cards come for DEEDS: every `every` counted deeds of a set (set field `what`: 30 pulls, 20 summons, 8 harvests, 5 tomb chests ...) give
+  the set's lowest-level card (`bump`, `lowest`, counters `S.album.k`); a guardian card = 3 wins over THAT guardian, then a copy every 5
+  (`firstWins`); random luck stays as a small bonus (`odds` x `bonusMul` .3). A bar under the cards says "Next card: 12/20 pet summons ->
+  Bloomwing" (`albumNextLine`). Colours: rows Blue / Purple / Red (`rarMul` 1 / 1.68 / 3.36), Pink x5 for the new painted set Starlit Muses
+  (`pk`, tab "Starlit Muses", also DEF +0.2% each): bag items `museCard0..8` (use = activate / +1 copy) in the SVIP 7-15 Exclusive Benefits
+  packs (one each) with `wonderCard` x50. Wonder Card is now a bag item (`forge-wonderCard`, image model, `build-album-art.py wondercard`;
+  old counter `S.album.w` still counts). Fixed: an Ascend by Wonder Cards read only the old counter.
 
 Fish Journal light (2026-12-02): the tabs, page buttons and Back to cards inside `fish-journal.html` (its own styles; stage.css
 does not reach the iframe) are light gold, the book frame gold, the card picture's backdrop pale sky.
