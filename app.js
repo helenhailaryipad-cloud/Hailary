@@ -901,6 +901,8 @@ function registeredShootBitmap(){
  }
  const e=registeredShootCache.get(key);return e?.image?e:null;
 }
+// Fashion wings sit this much lower than the fit box once did (user 2026-12-17: "too high on the neck, they belong under the shoulder blades").
+const WING_DROP=40;
 const WING_ROOT={w0:[490,68],w1:[517,9],w2:[453,4],w3:[494,4]};// [root y, top of the art] in the 700 px starter wing pictures
 // Cloak, back accessory and tail worn behind Reina (Companion screen). The tag "cloak.back.tail"
 // travels inside portrait keys so cached portraits never show a stale accessory.
@@ -925,7 +927,7 @@ async function composeWardrobeCanvas(dress,hair,weapon=0,wings='',tag=wardrobeEx
  // Wings grow from the shoulder blades (user: "they are on her bottom, they must come from the back"): fashion wings are
  // fitted so their root lands near y 185-200 of the 500 x 800 body; the square starter wings w0-w3 have their root low in
  // the picture (WING_ROOT, y of 700) and are scaled so the root sits at y 210 and the tips stay inside the top padding.
- if(wings&&!WonderWardrobe.get('wings:'+wings)){const r=WING_ROOT[wings];const layer=r?{slot:'wingsBack',asset:wings,rect:(k=>[228-350*k,232-r[0]*k,700*k,700*k])(Math.min(.75,(232+wardrobeWingTop-2)/(r[0]-r[1])))}:{slot:'wingsBack',asset:wings,fit:[-135,-140,720,600],minTop:2-wardrobeWingTop};
+ if(wings&&!WonderWardrobe.get('wings:'+wings)){const r=WING_ROOT[wings];const layer=r?{slot:'wingsBack',asset:wings,rect:(k=>[228-350*k,232-r[0]*k,700*k,700*k])(Math.min(.75,(232+wardrobeWingTop-2)/(r[0]-r[1])))}:{slot:'wingsBack',asset:wings,fit:[-135,-140+WING_DROP,720,600],minTop:2-wardrobeWingTop};
   WonderWardrobe.register({id:'wings:'+wings,kind:'wings',layers:[layer]})}
  return WonderWardrobe.render({dress:shoot?shootRegister(shoot):'dress:'+fittedDressId(dress),hair:'hair:'+fittedHairId(hair),weapon:shoot?shootBowRegister(shoot,weapon):weapon?'weapon:'+weapon:null,wings:wings?'wings:'+wings:null,extras,body:shoot?'fit-shoot-body':body,only,pad:Math.max(wings?wardrobeWingPad:0,shoot?SHOOT_PAD:0,weapon?WARDROBE_BOW_PAD:0),padTop:Math.max(wings?wardrobeWingTop:0,shoot?SHOOT_TOP:0),
   createCanvas:(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;},load:id=>styleImage(artPath(id))});
