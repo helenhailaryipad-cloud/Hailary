@@ -5124,3 +5124,10 @@ User: "some UR wings float hearts / feathers, others not; do the footprints have
   `rb-flow`: home `.hero-live.rb`, riding `.city-wings.riding.rb`, Fashion `.fxw-rb` = the visible wings over the figure). Never sold.
 Liked (user 2026-12-17, photo of Dragon Empress 39 in Fashion): the rising golden sparks (`spark` particles, `sfx-spark`) - "I like this
 effect of floating lights". Keep them; use them for showpiece wings.
+
+## Hair cut at the top (2026-12-17)
+User: "many hairs are cut at the top". The paintings of hairs 1-10 (`fitting-control/hair/hair-<n>.webp`) run off the canvas top, so
+buns, pigtails and crowns ended in a flat line. The image model continued each above the canvas (painting moved down 160 px, mask over
+the empty top); `hair-<n>-top.webp` = 82 rows above the canvas + 14 joining rows. `build_painted_hair` lays that strip into the frame's top
+80 rows (the room above the body, `BODY_Y`), the last 8 rows fading. Hair cards `fit-icon-hair-<n>` are cropped from the frame top now
+(y 2 instead of 44), so tall hair is not cut on the card either. Hairs 3, 11-21 were not cut.

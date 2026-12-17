@@ -317,7 +317,18 @@ def build_painted_hair(i):
         bo = P.copy(); bo[..., 3] = np.where(back | (dilate(back, 8) & m & ~head), 255, 0)
         save(f'fit-control-hair-{i}-back', to_frame(img(bo), HI), 70)
     out = P.copy(); out[..., 3] = np.maximum(np.where(m & ~back, 255, 0), face*255*(P[..., 3] > 100))
-    layer = save(f'fit-control-hair-{i}', to_frame(img(out), HI), 72)
+    fr = to_frame(img(out), HI)
+    # Hairs 1-10 were painted with the top of the hair cut off by the canvas edge (user 2026-12-17: "many hairs are cut at the
+    # top"): hair-<i>-top.webp is the image model's continuation above the canvas (82 painting rows = the 80 frame rows above
+    # the body, + 14 joining rows), laid into the frame's top rows; its own transparent background is the mask.
+    top = SRC/'fitting-control/hair'/f'hair-{i}-top.webp'
+    if top.exists():
+        # The strip is 82 rows above the canvas + 14 rows over its top (the model redrew them to join), the last 8 fading out.
+        T = Image.open(top).convert('RGBA'); h = round(T.height*BODY_SIZE[0]*HI/T.width)
+        ta = arr(T.resize((BODY_SIZE[0]*HI, h), Image.Resampling.LANCZOS)); ta[..., 3] = np.where(ta[..., 3] < 40, 0, ta[..., 3])
+        fade = np.clip((h-np.arange(h))/8.0, 0, 1)[:, None]; ta[..., 3] = ta[..., 3]*fade
+        fr.alpha_composite(img(ta), (0, BODY_Y*HI-round(82*BODY_SIZE[0]*HI/1024)))
+    layer = save(f'fit-control-hair-{i}', fr, 72)
 
 def build_hair_cards():
     """Wardrobe cards for every hairstyle: the same head, at the same size and place, wearing it."""
@@ -331,7 +342,7 @@ def build_hair_cards():
         card.alpha_composite(body2); card.alpha_composite(hi(OUT/f'fit-control-hair-{i}.webp'))
         # Cards are wide: crop to the head so it fills the card, fading out at the neck.
         c = arr(card); c[..., 3] *= np.clip((184*HI-rows)/(16*HI), 0, 1)
-        save(f'fit-icon-hair-{i}', img(c).crop((136*HI, 44*HI, 360*HI, 184*HI)))
+        save(f'fit-icon-hair-{i}', img(c).crop((136*HI, 2*HI, 360*HI, 184*HI)))   # from the frame top: tall hair (buns) is not cut (2026-12-17)
 
 LEAF['grip'] = 'M746 639 Q767 633 784 644 Q798 638 813 647 Q839 655 837 680 Q840 701 820 718 Q800 733 781 721 Q761 712 752 692 Q741 675 746 639 Z'
 def build_leaf_bow():
