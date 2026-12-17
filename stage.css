@@ -21169,3 +21169,34 @@ html.fx-noglow .ff-floor{display:none!important}
 .city-hud .city-wings.riding.rb img{animation:hero-wings 3s ease-in-out infinite,rb-flow 8s linear infinite}
 .fx-stage .fashion-model img.fxw-rb,.fx-room:not([data-category=Hair]) .fx-stage .fashion-model img.fxw-rb{opacity:1;animation:reina-alive 4.2s ease-in-out infinite,rb-flow 8s linear infinite}
 @media (prefers-reduced-motion:reduce){.hero-live.rb .hl-wings,.hero-live.rb .hl-wglow,.city-wings.riding.rb img,.fxw-rb{animation:none!important}}
+
+/* Cloud Bakery, second look (2026-12-17, user: "the first stage is boring and pale; you should not eat the plate; drag the berries") */
+#stage #main .bkr-eatwrap canvas{position:absolute;inset:0}
+#stage #main .bkr-eatwrap #bkrPlate{pointer-events:none}
+#stage #main .bkr-play.s-add .bkr-say{background:linear-gradient(180deg,#fff 0%,#ffe3f0 100%);box-shadow:0 0 0 3px #ff8fbd,0 6px 18px #d0447a44;color:#b0185a}
+#stage #main .bkr-shelf{gap:10px}
+#stage #main .bkr-ing{background:linear-gradient(180deg,#ffffff 0%,color-mix(in srgb,var(--ic) 45%,#fff3f8) 100%);box-shadow:0 0 0 2.5px #f7c3da,0 6px 12px #b04a7a22;padding:8px 2px 6px}
+#stage #main .bkr-ing small{color:#8a2a5a;font-weight:900}
+#stage #main .bkr-ing .bkr-n{position:absolute;top:-8px;left:-6px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:900 14px/1 Arial,Helvetica,sans-serif;font-style:normal;color:#fff;background:#ff6fa8;box-shadow:0 0 0 2px #fff;z-index:2}
+#stage #main .bkr-ing.used{opacity:.55;filter:grayscale(.35)}
+#stage #main .bkr-ing.used .bkr-n{background:#4cc46a}
+#stage #main .bkr-ing:disabled:not(.used){opacity:.9}
+#stage #main .bkr-ing.next{background:linear-gradient(180deg,#fffbe8 0%,color-mix(in srgb,var(--ic) 55%,#ffe7a8) 100%);box-shadow:0 0 0 4px #ffc93a,0 0 0 7px #fff8,0 0 26px 6px #ffd24a,0 10px 18px #b0602a44;transform:translateY(-8px) scale(1.08)}
+#stage #main .bkr-ing.next .bkr-n{background:#ffb21a}
+#stage #main .bkr-count{font:900 clamp(18px,3.4cqw,26px)/1 Georgia,serif;color:#fff;padding:6px 18px;border-radius:999px;background:linear-gradient(180deg,#ff8fbd,#e5508e);box-shadow:0 0 0 3px #fff,0 6px 14px #b0306a55}
+#stage #main .bkr-count b{font-size:1.25em}
+#stage #main .bkr-bowlwrap .bowl{z-index:1}
+#stage #main .bkr-pool{position:absolute;left:-30%;right:-30%;top:-18%;bottom:-24%;z-index:0;pointer-events:none;background:radial-gradient(closest-side,#fff7c8 0%,#ffe08acc 30%,#ffb3d466 60%,#ffb3d400 100%)}
+#stage #main .bkr-twk{position:absolute;left:var(--tx);top:var(--ty);z-index:2;width:16px;height:16px;pointer-events:none;background:radial-gradient(circle,#fff 0 18%,#ffe27a 34%,#ffe27a00 70%);animation:bkr-twk 2.6s var(--td) ease-in-out infinite}
+#stage #main .bkr-twk::after{content:'';position:absolute;inset:-6px 6px;background:linear-gradient(90deg,#fff0,#fff,#fff0);clip-path:polygon(50% 0,58% 50%,50% 100%,42% 50%)}
+@keyframes bkr-twk{0%,100%{opacity:0;transform:scale(.3)}50%{opacity:1;transform:scale(1.1)}}
+#stage #main .bkr-bowlwrap.gulp{animation:bkr-gulp .55s cubic-bezier(.3,1.6,.5,1)}
+@keyframes bkr-gulp{0%{transform:scale(1)}30%{transform:scale(1.1,.88)}60%{transform:scale(.95,1.06)}100%{transform:scale(1)}}
+.bkr-ringfx{position:fixed;z-index:99998;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;pointer-events:none;border:6px solid var(--c);box-shadow:0 0 18px var(--c),inset 0 0 12px #fff;animation:bkr-ringfx .75s ease-out forwards}
+@keyframes bkr-ringfx{to{transform:scale(13,7);opacity:0;border-width:1px}}
+.bkr-burst{position:fixed;z-index:99999;width:var(--sz);height:var(--sz);margin:calc(var(--sz) / -2) 0 0 calc(var(--sz) / -2);border-radius:50%;pointer-events:none;background:radial-gradient(circle at 35% 30%,#fff 0 18%,var(--c) 40%);box-shadow:0 0 8px var(--c);animation:bkr-burst 1s var(--dl) cubic-bezier(.2,.8,.4,1) both}
+.bkr-burst.star{border-radius:0;background:#ffe27a;clip-path:polygon(50% 0,61% 38%,100% 50%,61% 62%,50% 100%,39% 62%,0 50%,39% 38%);box-shadow:none;filter:drop-shadow(0 0 4px #fff3a0)}
+@keyframes bkr-burst{0%{transform:translate(0,0) scale(.3);opacity:1}60%{opacity:1}100%{transform:translate(var(--dx),calc(var(--dy) + 90px)) scale(.6) rotate(200deg);opacity:0}}
+.bkr-pop{position:fixed;z-index:99999;pointer-events:none;transform:translate(-50%,-50%);font:900 clamp(30px,6vw,52px)/1 Georgia,serif;color:#fff;-webkit-text-stroke:2px var(--c);paint-order:stroke fill;text-shadow:0 0 14px var(--c),0 4px 0 #b0306a;animation:bkr-pop 1.05s cubic-bezier(.2,1.5,.4,1) forwards}
+@keyframes bkr-pop{0%{transform:translate(-50%,-50%) scale(.2);opacity:0}25%{transform:translate(-50%,-80%) scale(1.15);opacity:1}75%{opacity:1}100%{transform:translate(-50%,-160%) scale(1);opacity:0}}
+@media (prefers-reduced-motion:reduce){#stage #main .bkr-twk{animation:none;opacity:.7}}

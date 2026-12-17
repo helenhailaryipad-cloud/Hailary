@@ -63,12 +63,12 @@ function bkrDraw() {
   const dots = ['🍓', '🥛', '🥄', '🍰', '🔥', '🍒', '😋'].map((e, i) => `<i class="${i < k ? 'done' : i === k ? 'cur' : ''}">${e}</i>`).join('');
   let body = '';
   if (st === 'add' || st === 'stir' || st === 'pour') {
-    const shelf = st === 'add' ? `<div class="bkr-shelf">${Bakery.steps.map((_, i) => { const s = bkrStep(i); return `<button class="bkr-ing ${i < bkr.added ? 'used' : i === bkr.added ? 'next' : ''}" data-i="${i}" ${i === bkr.added ? 'onpointerdown="bkrIngDown(event)"' : 'disabled'}>${denPlain}${bkrA('bake-items', s.cell)}<small>${s.name}</small></button>`; }).join('')}</div>` : '';
+    const shelf = st === 'add' ? `<div class="bkr-shelf">${Bakery.steps.map((_, i) => { const s = bkrStep(i); return `<button class="bkr-ing ${i < bkr.added ? 'used' : i === bkr.added ? 'next' : ''}" data-i="${i}" style="--ic:${s.c}" ${i === bkr.added ? 'onpointerdown="bkrIngDown(event)"' : 'disabled'}>${denPlain}<em class="bkr-n">${i < bkr.added ? '✓' : i + 1}</em>${bkrA('bake-items', s.cell)}<small>${s.name}</small></button>`; }).join('')}</div>` : '';
     const mix = st === 'add' ? bkr.added / 6 : 1, bat = st === 'add' ? 0 : st === 'stir' ? bkr.stir : 1;
-    body = `${shelf}<div class="bkr-bowlwrap ${st}" id="bkrBowl" ${st === 'stir' ? 'onpointerdown="bkrStirDown(event)"' : st === 'pour' ? 'onclick="bkrPour()"' : ''}>
+    body = `${shelf}${st === 'add' ? `<div class="bkr-count"><b>${bkr.added}</b> / 6</div>` : ''}<div class="bkr-bowlwrap ${st}" id="bkrBowl" ${st === 'stir' ? 'onpointerdown="bkrStirDown(event)"' : st === 'pour' ? 'onclick="bkrPour()"' : ''}>
         ${bkrA('bake-bowls', 0, 'bowl')}${bkrA('bake-bowls', 1, 'bowl mix', `opacity:${mix * (1 - bat)}`)}${bkrA('bake-bowls', f.bowl, 'bowl bat', `opacity:${bat}`)}
         ${st === 'stir' ? `${bkrA('bake-cakes', 6, 'spoon', '')}<svg class="bkr-ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/><circle class="p" cx="50" cy="50" r="46" style="stroke-dasharray:${289 * bkr.stir} 289"/></svg>` : ''}
-        ${st === 'pour' ? '<b class="bkr-tap">👆 Tap</b>' : ''}</div>
+        ${st === 'pour' ? '<b class="bkr-tap">👆 Tap</b>' : ''}<i class="bkr-pool"></i>${st !== 'pour' ? Array.from({ length: 9 }, (_, j) => `<i class="bkr-twk" style="--tx:${(j * 37) % 100}%;--ty:${(j * 53) % 80}%;--td:${(j * .41) % 2.6}s"></i>`).join('') : ''}</div>
       ${st === 'pour' ? `<div class="bkr-tinwrap" id="bkrTin">${bkrA('bake-bowls', f.tin, 'tin', 'opacity:.3;filter:grayscale(1)')}</div>` : ''}`;
   } else if (st === 'bake') {
     body = `<div class="bkr-ovenwrap ${bkr.baking ? 'hot' : ''}">${bkrA('bake-cakes', 4, 'oven')}${bkrA('bake-cakes', 5, 'oven glow')}
@@ -76,10 +76,10 @@ function bkrDraw() {
       ${bkr.baking ? '' : `<button class="bkr-tinbtn" onclick="bkrBake()">${denPlain}${bkrA('bake-bowls', f.tin, 'tin')}<b class="bkr-tap">👆 Tap</b></button>`}`;
   } else if (st === 'decorate') {
     body = `<div class="bkr-cakewrap" id="bkrCake" onpointerdown="bkrPlace(event)">${bkrA('bake-cakes', f.cake, 'cake')}<div class="bkr-tops" id="bkrTops">${bkr.tops.map(bkrTopHtml).join('')}</div></div>
-      <div class="bkr-palette">${Bakery.tops.map((t, i) => `<button class="bkr-tp ${i === bkr.top ? 'on' : ''}" onclick="bkrPick(${i})" aria-label="${t}">${denPlain}${bkrA('bake-tops', i)}</button>`).join('')}</div>
+      <div class="bkr-palette">${Bakery.tops.map((t, i) => `<button class="bkr-tp ${i === bkr.top ? 'on' : ''}" onpointerdown="bkrTopDown(event,${i})" aria-label="${t}">${denPlain}${bkrA('bake-tops', i)}</button>`).join('')}</div>
       <div class="bkr-acts"><button class="bkr-lilac" onclick="bkrUndo()" ${bkr.tops.length ? '' : 'disabled'}>${denPlain}↩ Undo</button><button class="bkr-gold" onclick="bkrEat()" ${bkr.tops.length ? '' : 'disabled'}>${denPlain}Ready! 😋</button></div>`;
   } else if (st === 'eat') {
-    body = `<div class="bkr-eatwrap"><canvas id="bkrEat"></canvas><div class="bkr-fx" id="bkrFx"></div></div>`;
+    body = `<div class="bkr-eatwrap"><canvas id="bkrPlate"></canvas><canvas id="bkrEat"></canvas><div class="bkr-fx" id="bkrFx"></div></div>`;
   }
   $('#main').innerHTML = `<section class="bkr-room bkr-play s-${st}" style="--bkr-bg:url('${artPath('bake-bg')}')">
     <div class="bkr-top"><button class="bkr-back" data-back onclick="bkrQuit()" aria-label="Back">‹</button><div class="bkr-dots">${dots}</div></div>
@@ -104,6 +104,16 @@ function bkrIngDown(e) {
     if (!moved || over) bkrPourIn(ghost); else { ghost.style.transition = 'transform .25s'; ghost.style.transform = ''; setTimeout(() => { ghost.remove(); src.classList.remove('lift'); }, 260); } };
   document.addEventListener('pointermove', move); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
 }
+// a splash when an ingredient lands: the bowl gulps, coloured blobs and stars burst out, a ring, a happy word
+function bkrSplash(s) {
+  const bowl = $('#bkrBowl'); if (!bowl) return; bowl.classList.remove('gulp'); void bowl.offsetWidth; bowl.classList.add('gulp');
+  const r = bowl.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height * .36, col = s.c, n = 22;
+  const ring = document.createElement('i'); ring.className = 'bkr-ringfx'; ring.style.cssText = `left:${cx}px;top:${cy}px;--c:${col}`; document.body.appendChild(ring); setTimeout(() => ring.remove(), 800);
+  for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (Math.random() - .5) * 2.6, d = 70 + Math.random() * 130, e = document.createElement('i');
+    e.className = 'bkr-burst' + (i % 3 === 0 ? ' star' : ''); e.style.cssText = `left:${cx}px;top:${cy}px;--c:${i % 4 === 0 ? '#ffe27a' : col};--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d}px;--dl:${Math.random() * .08}s;--sz:${8 + Math.random() * 14}px`;
+    document.body.appendChild(e); setTimeout(() => e.remove(), 1100); }
+  const w = document.createElement('b'); w.className = 'bkr-pop'; w.textContent = ['Splash!', 'Great!', 'Yummy!', 'Super!', 'Wow!', 'Perfect!'][bkr.added % 6]; w.style.cssText = `left:${cx}px;top:${r.top + r.height * .1}px;--c:${col}`; document.body.appendChild(w); setTimeout(() => w.remove(), 1100);
+}
 function bkrPourIn(ghost) {
   bkr.busy = true; const s = bkrStep(bkr.added), b = $('#bkrBowl').getBoundingClientRect(), g = ghost.getBoundingClientRect();
   const tx = b.left + b.width * .62 - g.width / 2 - parseFloat(ghost.style.left), ty = b.top - g.height * .55 - parseFloat(ghost.style.top);
@@ -113,6 +123,7 @@ function bkrPourIn(ghost) {
     for (let i = 0; i < (s.id === 'eggs' ? 3 : 16); i++) { const d = document.createElement('i'); d.className = 'bkr-drop ' + s.id;
       d.style.cssText = `left:${b.left + b.width * (.38 + Math.random() * .22)}px;top:${b.top - g.height * .15}px;--c:${s.c};--fy:${b.height * .42}px;--dl:${i * (s.id === 'eggs' ? .2 : .035)}s`; document.body.appendChild(d); setTimeout(() => d.remove(), 1400); }
   }, 420);
+  setTimeout(() => bkrSplash(s), 820);
   setTimeout(() => { ghost.remove(); bkr.added++; bkr.busy = false;
     if (bkr.added >= 6) { bkr.stage = 'stir'; if (typeof wowSfx === 'function') wowSfx('reward'); }
     bkrDraw(); }, 1250);
@@ -157,6 +168,17 @@ function bkrBake() {
 // --- decorating: choose a topping, tap the cake to put it there ---
 function bkrTopHtml(t) { return bkrA('bake-tops', t.k, 'bkr-put', `left:${t.x * 100}%;top:${t.y * 100}%;--s:${t.s};--r:${t.r}deg`); }
 function bkrPick(i) { bkr.top = i; document.querySelectorAll('.bkr-tp').forEach((b, j) => b.classList.toggle('on', j === i)); if (typeof wowSfx === 'function') wowSfx('tap'); }
+// drag a topping from the palette and drop it on the cake (2026-12-17, user: "let me drag and drop the berries, not only tap")
+function bkrTopDown(e, i) {
+  e.preventDefault(); bkrPick(i); const src = e.currentTarget, r = src.getBoundingClientRect(), x0 = e.clientX, y0 = e.clientY;
+  const ghost = src.querySelector('.bkr-a').cloneNode(true); ghost.className = 'bkr-a bkr-ghost'; ghost.style.cssText += `;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.width}px`;
+  let moved = false;
+  const move = ev => { const dx = ev.clientX - x0, dy = ev.clientY - y0; if (!moved && Math.hypot(dx, dy) > 8) { moved = true; document.body.appendChild(ghost); }
+    if (moved) ghost.style.transform = `translate(${dx}px,${dy - r.width * .6}px) scale(1.35)`; };
+  const up = ev => { document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up); ghost.remove();
+    if (moved && ev.type === 'pointerup') bkrPlace({ clientX: ev.clientX, clientY: ev.clientY - r.width * .6 }); };
+  document.addEventListener('pointermove', move); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
+}
 function bkrPlace(e) {
   if (bkr.tops.length >= Bakery.maxTops) return; const r = $('#bkrCake').getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
   if (x < .08 || x > .92 || y < .1 || y > .86) return;
@@ -178,10 +200,26 @@ function bkrEatInit() {
   if (!cakes || !tops) { setTimeout(() => bkr?.stage === 'eat' && bkrEatInit(), 200); return; }
   const box = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.round(box.width * dpr); cv.width = W; cv.height = W;
   const c = cv.getContext('2d'); bkrCell(c, cakes, f.cake, 0, 0, W, W);
+  // split the painting: the cake stand goes to the plate canvas under it (never eaten), the cake stays here (2026-12-17, user: "you shouldn't eat the plate")
+  const plate = $('#bkrPlate'); if (plate) { plate.width = W; plate.height = W; bkrSplitPlate(c, plate.getContext('2d'), W); }
   for (const t of bkr.tops) { const s = W * .16 * t.s; c.save(); c.translate(t.x * W, t.y * W); c.rotate(t.r * Math.PI / 180); bkrCell(c, tops, t.k, -s / 2, -s / 2, s, s); c.restore(); }
   try { bkr.photo = cv.toDataURL('image/webp', .85); } catch { bkr.photo = ''; }
   bkr.full = bkrLeft(c, W); bkr.bites = 0;
   cv.addEventListener('pointerdown', bkrBite);
+}
+// The three cake paintings share one layout (bake-cakes cells 0-2): a cylinder whose bottom is an ellipse arc standing on a white
+// cake stand. Cake = inside the arc |x - cx| <= a, y <= y0 + e * sqrt(1 - u^2) (cell units); everything else (stand, plate rim,
+// pedestal) goes to the plate canvas under it and is never eaten. The plate canvas also gets the stand's top surface (ellipse) filled
+// in, so a bite near the bottom shows the plate, not a hole.
+const BKR_CAKE = { cx: .501, a: .29, y0: .582, e: .055 }, BKR_PLATE = { cx: .501, cy: .588, rx: .318, ry: .094, col: '#f4ece8' };
+function bkrSplitPlate(c, pc, W) {
+  const im = c.getImageData(0, 0, W, W), d = im.data, pl = new ImageData(W, W), q = pl.data, K = BKR_CAKE;
+  for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; if (!d[i + 3]) continue;
+    const u = (x / W - K.cx) / K.a, cake = Math.abs(u) <= 1 && y / W <= K.y0 + K.e * Math.sqrt(1 - u * u) + .003;
+    if (cake) continue; q[i] = d[i]; q[i + 1] = d[i + 1]; q[i + 2] = d[i + 2]; q[i + 3] = d[i + 3]; d[i + 3] = 0; }
+  c.putImageData(im, 0, 0);
+  const P = BKR_PLATE; pc.fillStyle = P.col; pc.beginPath(); pc.ellipse(P.cx * W, P.cy * W, P.rx * W, P.ry * W, 0, 0, 7); pc.fill();
+  const k = document.createElement('canvas'); k.width = W; k.height = W; k.getContext('2d').putImageData(pl, 0, 0); pc.drawImage(k, 0, 0);
 }
 function bkrLeft(c, W) { const d = c.getImageData(0, 0, W, W).data; let n = 0; for (let i = 3; i < d.length; i += 64) if (d[i] > 40) n++; return n; }
 function bkrBite(e) {
@@ -198,7 +236,7 @@ function bkrBite(e) {
 }
 function bkrDone() {
   const n = Bakery.add(), f = Bakery.flavours[bkr.f];
-  resultShow({ win: true, title: 'All gone! Yummy!', kicker: `${f.name} cake · cake no. ${n}`, stars: 3,
-    body: `${bkr.photo ? `<img class="bkr-photo" src="${bkr.photo}" alt="Your cake">` : ''}<p class="wr-line">🎂 Your cake was delicious!</p>`,
+  resultShow({ win: true, title: 'Yummy!', kicker: `Cake no. ${n}`, stars: 3,
+    body: `${bkr.photo ? `<img class="bkr-photo" src="${bkr.photo}" alt="Your cake">` : ''}`,
     buttons: [['Bake another', 'gold', "go('bakery')"], ['Mini Games', 'violet', "go('games')"]] });
 }
