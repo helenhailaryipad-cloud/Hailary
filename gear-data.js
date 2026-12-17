@@ -531,6 +531,7 @@ function stats(save,extra){const b=bonuses(save);
  if(typeof AegisRoom!=='undefined')for(const [key,n] of Object.entries(AegisRoom.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof Apparel!=='undefined')for(const [key,n] of Object.entries(Apparel.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof Relics!=='undefined')for(const [key,n] of Object.entries(Relics.bonus(save)))b[key]=(b[key]||0)+n;
+ if(typeof Album!=='undefined')for(const [key,n] of Object.entries(Album.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof Mind!=='undefined')for(const [key,n] of Object.entries(Mind.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof Advance!=='undefined')for(const [key,n] of Object.entries(Advance.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof CompUp!=='undefined')for(const [key,n] of Object.entries(CompUp.bonus(save)))b[key]=(b[key]||0)+n;

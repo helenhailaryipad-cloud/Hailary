@@ -461,7 +461,8 @@ const Titans = {
     v.dust += ch.dust; v.tx += ch.exp; c.n = (c.n || 0) + 1;
     const from = c.a, m = this.tombMove[from], x = rng(), step = x < m[0] ? -1 : x < m[0] + m[1] ? 0 : 1;
     c.h = from; c.a = Math.max(0, Math.min(this.chambers.length - 1, from + step));
-    return { c: from, to: c.a, got, dust: ch.dust, exp: ch.exp, lv0, lv1: this.tombLv(s).lv };
+    const card = typeof Album !== 'undefined' ? Album.drop(s, 'tomb', from, rng) : null; // Wonder Album: titan cards
+    return { c: from, to: c.a, got, dust: ch.dust, exp: ch.exp, lv0, lv1: this.tombLv(s).lv, card };
   },
   // Open all: every compass (and the free openings); with `auto` a torch / prisms light the Grand Hall first whenever the
   // Mossy Wing or the Front Court is lit. One merged result.

@@ -20458,3 +20458,75 @@ html body #stage #main .city-hud .city-left-events .city-caption{font-size:min(1
 html body #stage #main .city-hud .city-left-events>.city-gacha{width:46%}
 /* Forge Set / Awaken pages (forge.js): the fixed back icon covered the "Forge" title (2026-12-16, user circled it). */
 body[data-screen=cityForge] #main .fg-top{padding-left:76px!important}
+
+/* Wonder Album (album.js, 2026-12-16, user photo of the reference's card record): a light book page with set tabs on the right,
+   nine cards 3 x 3, the chosen card's stats and Ascend. Full screen. */
+body[data-screen=album] #stage{width:min(100%,86dvh)!important;max-width:none!important}
+body[data-screen=album] #stage>:is(header,nav,footer),body[data-screen=album] .return-to-menu{display:none!important}
+body[data-screen=album] #stage>#main{inset:0!important;width:100%;height:100%;padding:0!important;display:block;overflow:hidden}
+.al-room{position:absolute;inset:0;display:flex;flex-direction:column;background:linear-gradient(180deg,#cfe6f7,#f6ecd6 60%,#efe0bf);container-type:size;font-family:Arial,system-ui,sans-serif;color:#4a3420}
+.al-book{flex:1;display:flex;min-height:0;padding:2.2cqh 0 0 2.4cqw;gap:0}
+.al-page{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;background:linear-gradient(180deg,#fffaf0,#f8eed8);border:2px solid #d8bf8c;border-radius:14px 4px 4px 14px;box-shadow:0 6px 18px #7a5a2a33;padding:6.4cqh 2.6cqw 1.6cqh}
+.al-ribbon{position:absolute;left:-1.2cqw;top:1.2cqh;padding:.7cqh 3cqw .7cqh 2.4cqw;background:linear-gradient(90deg,#6fb4e6,#4f93cf);color:#fff;font:800 min(3.4cqw,26px)/1.1 Georgia,serif;border-radius:4px 30px 30px 4px;box-shadow:0 3px 8px #2b5a8a44}
+.al-head{display:flex;align-items:center;gap:1.6cqw;background:linear-gradient(90deg,#c9a76a,#e6cd97);border-radius:8px;padding:.9cqh 1.8cqw;margin-bottom:1.4cqh}
+.al-head strong{font:800 min(3.6cqw,26px)/1.1 Georgia,serif;color:#fff8e6;text-shadow:0 1px 0 #8a6630}
+.al-head span{flex:1;text-align:right;font-weight:800;font-size:min(2.3cqw,16px);color:#4a3420}
+#main .al-room button.al-q{position:static;width:min(5cqw,34px);height:min(5cqw,34px);border-radius:50%;border:2px solid #fff7e2;background:#8a6a3a;color:#fff;font-weight:900;padding:0;box-shadow:none}
+.al-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:1.4cqh 1.8cqw}
+#main .al-room button.al-card{position:relative;margin:0;padding:0;border-radius:10px;border:3px solid var(--fr);background:var(--bg);overflow:hidden;box-shadow:0 3px 8px #6a4a2244;min-height:0;transform:none}
+.al-card.al-r{--fr:#9a7ae0;--bg:linear-gradient(160deg,#cdbaf5,#8d6fd8)}.al-card.al-e{--fr:#e8964a;--bg:linear-gradient(160deg,#ffd29a,#e8904a)}.al-card.al-l{--fr:#e05a5a;--bg:linear-gradient(160deg,#ffb0a0,#d94f52)}
+.al-card .al-art{position:absolute;inset:4% 4% 17%;display:flex;align-items:center;justify-content:center}
+.al-card .al-art img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 2px 3px #0005)}
+.al-card .al-name{position:absolute;left:0;right:0;bottom:0;padding:.5cqh .6cqw;background:linear-gradient(0deg,#0007,#0000);color:#fff;font:800 min(2.2cqw,15px)/1.1 Arial,sans-serif;text-align:center;text-shadow:0 1px 2px #000}
+.al-card .al-lv{position:absolute;left:4%;top:3%;min-width:2.2em;padding:.1em .3em;border-radius:50%;background:#fff3dc;border:2px solid var(--fr);color:#5a3a1a;font:900 min(2.4cqw,17px)/1.6 Arial;font-style:normal;text-align:center}
+.al-card .al-lock{position:absolute;left:4%;top:3%;font-style:normal;font-size:min(2.6cqw,18px);background:#fff3dccc;border-radius:8px;padding:0 .25em}
+.al-card.off .al-art img{filter:saturate(.85) drop-shadow(0 2px 3px #0005)}
+#main .al-room button.al-card.on{outline:3px solid #ffd76a;outline-offset:1px;box-shadow:0 0 0 5px #ffd76a66,0 3px 8px #6a4a2244}
+.al-dot{position:absolute;right:5%;top:4%;width:12px;height:12px;border-radius:50%;background:#e8363a;border:2px solid #fff}
+.al-card.up{animation:al-up .6s ease-out}@keyframes al-up{0%{filter:brightness(1.8)}100%{filter:none}}
+.al-panel{display:flex;gap:2cqw;align-items:center;margin-top:1.4cqh;padding-top:1.2cqh;border-top:2px dashed #d8bf8c;min-height:15cqh}
+.al-pl{flex:1;min-width:0}.al-pr{flex:1;display:flex;flex-direction:column;align-items:center;gap:1cqh;border-left:2px solid #e8d7b0;padding-left:2cqw}
+.al-pn{margin:0 0 .6cqh;font-weight:900;font-size:min(2.6cqw,18px);color:#5a3a1a}
+.al-stats{list-style:none;margin:0;padding:0}.al-stats li{display:flex;gap:1.4cqw;align-items:baseline;padding:.5cqh 0;font-size:min(2.5cqw,17px);font-weight:700}
+.al-stats li span{flex:1}.al-stats li b{color:#4a3420}.al-stats li em{font-style:normal;color:#2f9a3a;font-weight:800}.al-stats li em.max{color:#b07a2a}
+.al-cost{display:flex;align-items:center;gap:1.4cqw}.al-cost>i{font-style:normal;font-weight:800;color:#8a6a3a}
+.al-ct{position:relative;display:flex;flex-direction:column;align-items:center;width:min(10cqw,74px)}.al-ct small{font-weight:900;font-size:min(2.2cqw,15px);color:#c0392b}.al-ct.ok small{color:#2f9a3a}
+#main .al-room .al-ct button.al-card.sm{width:100%;aspect-ratio:3/4;border-width:2px;pointer-events:none}
+.al-ct button.al-card.sm .al-name,.al-ct button.al-card.sm .al-lv{display:none}
+.al-wild{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:3/4;border-radius:8px;border:2px solid #4f93cf;background:linear-gradient(160deg,#bfe2ff,#4f93cf);color:#fff;font-style:normal}
+.al-wild b{font-size:min(5cqw,34px);text-shadow:0 0 8px #fff}
+.al-wild:not(.big){width:1.4em;display:inline-flex;vertical-align:middle}
+#main .al-room button.al-asc,#modal .al-pop button{padding:.9cqh 4cqw;border-radius:999px;border:2px solid #c9a24a;background:linear-gradient(180deg,#fff3c2,#f1d37c);color:#4a3010;font:800 min(2.6cqw,18px)/1.2 Arial,sans-serif;text-shadow:none;box-shadow:none}
+#main .al-room button.al-asc:disabled{opacity:.5}
+.al-maxed{font-weight:900;color:#b07a2a}
+.al-src{display:flex;flex-direction:column;align-items:center;gap:.8cqh;text-align:center;font-size:min(2.2cqw,15px)}
+.al-src b{color:#5a3a1a}.al-src span{color:#6a5236}
+#main .al-room .al-src button{padding:.6cqh 3.4cqw;border-radius:999px;border:2px solid #c9a24a;background:linear-gradient(180deg,#fff3c2,#f1d37c);color:#4a3010;font:800 min(2.4cqw,16px) Arial;text-shadow:none;box-shadow:none}
+.al-tabs{display:flex;flex-direction:column;gap:.9cqh;padding:7cqh 0 0;width:min(17cqw,128px)}
+#main .al-room button.al-tab{position:relative;margin:0;padding:1cqh 1cqw 1cqh 1.4cqw;border-radius:0 10px 10px 0;border:2px solid #b98d55;border-left:none;background:linear-gradient(90deg,#c79a62,#a87a45);color:#fff;text-align:left;display:flex;flex-direction:column;box-shadow:none;transform:none}
+.al-tab span{font:800 min(2.1cqw,14px)/1.15 Arial,sans-serif}.al-tab small{font-size:min(1.8cqw,12px);opacity:.9}
+#main .al-room button.al-tab.on{background:linear-gradient(90deg,#fffaf0,#f3e3c2);color:#5a3a1a;margin-left:-2px}
+#main .al-room button.al-tab.fish{background:linear-gradient(90deg,#7fc4e6,#4f93cf)}
+.al-tab .al-dot{top:-4px;right:-4px}
+.al-bottom{display:flex;align-items:center;gap:3cqw;padding:1.2cqh 3cqw 2.2cqh}
+body[data-screen=album] .al-room>[data-back]{position:fixed!important;left:10px!important;top:10px!important;z-index:5}
+.al-ribbon{left:calc(66px - 2.4cqw)!important}
+#main .al-room button.al-bb{margin:0 0 0 auto;padding:0;border:none;background:none;box-shadow:none;display:flex;flex-direction:column;align-items:center;color:#5a3a1a;font:800 min(2.2cqw,15px) Arial}
+#main .al-room button.al-bb+button.al-bb{margin-left:0}
+.al-bb b{width:min(8cqw,54px);height:min(8cqw,54px);border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#fff3dc,#e8cf9a);border:2px solid #c9a24a;font-size:min(4cqw,26px)}
+#modal.al-mpop .al-pop{color:#4a3420;text-align:left}#modal.al-mpop .al-pop h2{display:flex;align-items:center;gap:.4em;color:#5a3a1a}
+.al-pop .al-wild.big{width:2em}
+.al-note{color:#6a5236;font-size:.92em}
+.al-tiers{list-style:none;padding:0;margin:.4em 0}.al-tiers li{display:flex;gap:.6em;align-items:baseline;padding:.35em .2em;border-bottom:1px solid #ead9b5}
+.al-tiers li span{font-weight:900;width:2.4em}.al-tiers li small{flex:1;color:#6a5236}.al-tiers li.got b{color:#2f9a3a}
+.al-resbar{height:12px;border-radius:6px;background:#ead9b5;overflow:hidden}.al-resbar i{display:block;height:100%;background:linear-gradient(90deg,#7fc4e6,#4f93cf)}
+.al-rules{padding-left:1.2em}.al-rules li{margin:.3em 0}
+.al-tileimg{object-fit:contain}
+#main .al-room button.al-tab span,#main .al-room button.al-tab small{color:inherit!important;text-shadow:none!important}
+#main .al-room button.al-tab.on span,#main .al-room button.al-tab.on small{color:#5a3a1a!important}
+#main .al-room button.al-bb{border:0!important;background:none!important;outline:0}
+#main .al-room button.al-bb::before,#main .al-room button.al-bb::after{display:none!important}
+.al-card .al-art{inset:2% 3% 15%!important}
+#modal.al-mpop .al-pop,#modal.al-mpop .al-pop :is(p,li,span,small,b,em){color:#4a3420!important;text-shadow:none!important;font-family:Arial,system-ui,sans-serif}
+#modal.al-mpop .al-pop b{color:#2f6a9a!important}#modal.al-mpop .al-pop .al-tiers li.got b{color:#2f9a3a!important}#modal.al-mpop .al-pop .al-note{color:#6a5236!important}
+#modal.al-mpop .al-pop .al-wild b{color:#fff!important}
