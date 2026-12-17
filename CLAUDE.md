@@ -5122,3 +5122,5 @@ User: "some UR wings float hearts / feathers, others not; do the footprints have
 - Third Star Rites ultra: Prismheart Aurora `fashion-wing-44` (glass rainbow feathers in layers, `Rites.ultraPrism`, Starfall Vault's ultra;
   `ultraBy.star`), the golden Aurelian Sunwings stay Moonwell's. Its colours flow round the rainbow (`wingRainbow`, CSS "Rainbow wings"
   `rb-flow`: home `.hero-live.rb`, riding `.city-wings.riding.rb`, Fashion `.fxw-rb` = the visible wings over the figure). Never sold.
+Liked (user 2026-12-17, photo of Dragon Empress 39 in Fashion): the rising golden sparks (`spark` particles, `sfx-spark`) - "I like this
+effect of floating lights". Keep them; use them for showpiece wings.
