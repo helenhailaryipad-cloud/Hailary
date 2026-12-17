@@ -974,6 +974,7 @@ function useBagItem(s,id,count=1,rng=Math.random){
   if(g.gear!==undefined){const drop=addDrop(s,Math.min(maxTier,unlockedTier(s)+g.gear),null,g.rank||0);if(drop.converted)note('m:stone',5);else gains.push({kind:'gear',uid:drop.uid,template:drop.template})}
   if(g.pet)gains.push(eggPet(s,rng));
   for(const [other,n] of Object.entries(g.item||{})){bagAdd(s,other,n);note('i:'+other,n)}
+  if(g.album&&typeof Album!=='undefined'){const r=Album.add(s,g.album);if(r)gains.push({kind:'album',id:g.album,fresh:r.fresh})}
   if(g.relic&&typeof Relics!=='undefined'){const c=Relics.chestRoll(s,rng);if(c)gains.push({kind:'relic',...c})}
   if(g.rose&&typeof Titans!=='undefined'){Titans.data(s).rs+=g.rose;note('rose',g.rose)}
   if(g.hoard&&typeof Rites!=='undefined'){if(!Rites.hoardUse(s,g.hoard))break;note('hoard:'+g.hoard,1)}
