@@ -20565,3 +20565,4 @@ body[data-screen=album] .al-room>[data-back]{position:fixed!important;left:10px!
 .al-bagcard{object-fit:cover;border-radius:6px}
 @container (max-height:760px){.al-next{margin-top:.5cqh!important;padding:.2cqh 1cqw!important;font-size:min(1.9cqw,13px)!important}}
 .al-wildimg{width:100%;aspect-ratio:3/4;object-fit:contain;filter:drop-shadow(0 2px 3px #0004)}.al-wildimg:not(.big){width:1.6em;vertical-align:middle}#modal.al-mpop .al-pop h2 .al-wildimg{width:2.2em}
+.al-stats li.al-pct b{color:#c2338a}.al-stats li.al-pct em{color:#8a6a3a;font-weight:700}

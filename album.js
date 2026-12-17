@@ -43,8 +43,8 @@ const Album = {
       cards: [['album-adventurers-0', 'Treasure Hunter'], ['album-adventurers-1', 'Beast Tamer'], ['album-adventurers-2', 'Sky Pirate'], ['album-adventurers-3', 'Dune Wanderer'], ['album-adventurers-4', 'Peak Climber'], ['album-adventurers-5', 'Sea Explorer'], ['album-adventurers-6', 'Alchemist'], ['album-adventurers-7', 'Wandering Bard'], ['album-adventurers-8', 'Sky Archmage']] },
     { id: 'ar', every: 12, what: 'hunt draws or dungeon raids', hint: 'Gear Hunt', name: 'Ancient Relics', full: true, src: 'Gear Hunt draws and Material Dungeons.', go: "go('huntHall')", stats: { health: 480, penetration: 10 }, odds: .06, tick: ['hunt', 'matdun'],
       cards: [['album-relics-0', 'Rune Stone'], ['album-relics-1', 'Wayfinder Compass'], ['album-relics-2', 'Crystal Hourglass'], ['album-relics-3', 'Sunscepter'], ['album-relics-4', 'Hoard Egg'], ['album-relics-5', 'Star Map'], ['album-relics-6', 'Winged Crown'], ['album-relics-7', 'Chalice of Light'], ['album-relics-8', 'World Tree Seed']] },
-    { id: 'pk', pink: true, hint: 'SVIP 7+ packs', name: 'Starlit Muses', full: true, src: 'Pink cards, the rarest: one in every SVIP Exclusive Benefits pack from SVIP 7 to SVIP 15 (with 50 Wonder Cards).', go: "go('patron')", stats: { health: 600, defense: 15 }, pct: { defensePercent: .2 },
-      cards: [['album-muses-0', 'Rose Harpist'], ['album-muses-1', 'Ember Dancer'], ['album-muses-2', 'Moonquill Prince'], ['album-muses-3', 'Pearl Songstress'], ['album-muses-4', 'Starbrush Painter'], ['album-muses-5', 'Blossom Queen'], ['album-muses-6', 'Phoenix Knight'], ['album-muses-7', 'Dream Weaver'], ['album-muses-8', 'Celestial Empress']] },
+    { id: 'pk', pink: true, hint: 'SVIP 7+ packs', name: 'Starlit Muses', full: true, src: 'Pink cards, the rarest: one in every SVIP Exclusive Benefits pack from SVIP 7 to SVIP 15 (with Wonder Cards). Each muse has its own stats, rising with the SVIP level, and its own bonus line.', go: "go('patron')", stats: { health: 600, defense: 15 },
+      cards: [['album-muses-0', 'Rose Harpist', { health: 560, defense: 14 }, { healthPercent: .1 }], ['album-muses-1', 'Ember Dancer', { attack: 30, penetration: 14 }, { attackPercent: .1 }], ['album-muses-2', 'Moonquill Prince', { health: 680, defense: 17 }, { defensePercent: .2 }], ['album-muses-3', 'Pearl Songstress', { attack: 38, penetration: 18 }, { penetrationPercent: .2 }], ['album-muses-4', 'Starbrush Painter', { health: 800, defense: 20 }, { healthPercent: .2 }], ['album-muses-5', 'Blossom Queen', { attack: 46, penetration: 22 }, { attackPercent: .2 }], ['album-muses-6', 'Phoenix Knight', { health: 940, defense: 24 }, { defensePercent: .3 }], ['album-muses-7', 'Dream Weaver', { attack: 56, penetration: 26 }, { damageBonus: .5 }], ['album-muses-8', 'Celestial Empress', { attack: 60, health: 1100 }, { finalPercent: .5 }]] },
     { id: 'pg', every: 20, what: 'pet summons', hint: 'Pet Summon', name: 'Pet Gallery', src: 'Pet Summon: every draw may bring a pet card.', go: "petOpen('Summon')", stats: { attack: 20, health: 300 }, odds: .05, tick: ['summon'],
       cards: [['familiar-24', 'Crescentwing'], ['familiar-27', 'Bloomwing'], ['familiar-28', 'Tideglass'], ['familiar-34', 'Eclipse Halo'], ['familiar-36', 'Pearl Seraph'], ['familiar-40', 'Mooncoil'], ['familiar-41', 'Obsidian Flare'], ['familiar-42', 'Aurora Ribbon'], ['familiar-43', 'Starborn']] }
   ],
@@ -67,7 +67,9 @@ const Album = {
   copyCost(lv) { return lv < 10 ? 1 : lv < 20 ? 2 : 3; },
   wildCost(lv) { return this.copyCost(lv) * (4 + Math.floor(lv / 2)); },
   // stats of one card at level lv
-  stats(id, lv) { const c = this.card(id); if (!c || lv <= 0) return {}; const o = {}; for (const [k, v] of Object.entries(c.set.stats)) o[k] = Math.round(v * lv * this.rarMul[c.rar]); return o; },
+  statsOf(id) { const c = this.card(id); return c ? (c.set.cards[c.i][2] || c.set.stats) : {}; },
+  pctOf(id) { const c = this.card(id); return c ? (c.set.cards[c.i][3] || c.set.pct || null) : null; },
+  stats(id, lv) { const c = this.card(id); if (!c || lv <= 0) return {}; const o = {}; for (const [k, v] of Object.entries(this.statsOf(id))) o[k] = Math.round(v * lv * this.rarMul[c.rar]); return o; },
   // add one copy: activates at Lv. 0, else one spare copy
   add(s, id, n = 1) { if (!this.card(id)) return null; const v = this.ensure(s); let fresh = false; if (!v.l[id]) { v.l[id] = 1; n--; fresh = true; } if (n > 0) v.c[id] = Math.min(999, (v.c[id] || 0) + n); v.n = (v.n || 0) + 1; return { id, fresh }; },
   addWild(s, n) { if (globalThis.WonderGear?.bagAdd) WonderGear.bagAdd(s, this.wildItem, n); else { const v = this.ensure(s); v.w = Math.min(9999, (v.w || 0) + n); } return n; },
@@ -133,7 +135,7 @@ const Album = {
   bonus(s) {
     const b = {}, v = s && s.album; if (!v) return b;
     for (const [id, lv] of Object.entries(v.l || {})) for (const [k, n] of Object.entries(this.stats(id, lv))) b[k] = (b[k] || 0) + n;
-    for (const x of this.sets) if (x.pct) for (let i = 0; i < 9; i++) if ((v.l || {})[x.id + ':' + i]) for (const [k, n] of Object.entries(x.pct)) b[k] = (b[k] || 0) + n;
+    for (const x of this.sets) for (let i = 0; i < 9; i++) { const id = x.id + ':' + i, pc = (v.l || {})[id] && this.pctOf(id); if (pc) for (const [k, n] of Object.entries(pc)) b[k] = (b[k] || 0) + n; }
     let t = 0; for (const x of this.sets) t += this.tier(s, x.id);
     if (t) { b.attackPercent = (b.attackPercent || 0) + t * this.tierPct; b.healthPercent = (b.healthPercent || 0) + t * this.tierPct; }
     const r = this.res(s); if (r) b.finalPercent = (b.finalPercent || 0) + r * this.resPct;
@@ -155,7 +157,7 @@ globalThis.Album = Album;
 if (typeof WonderGear !== 'undefined') {
   const add = it => { if (!WonderGear.bagItemById[it.id]) { WonderGear.bagItems.push(it); WonderGear.bagItemById[it.id] = it; } };
   add({ id: 'wonderCard', name: 'Wonder Card', kind: 'Gallery Item', rarity: 'o', mat: true, art: true, album: true, text: 'A universal card of the Wonder Album: it ascends any card in place of its copies (Cards in the home menu). From SVIP Exclusive Benefits packs (7+), the Daily Must-Do top chest and sometimes dungeon guardians.' });
-  Album.set('pk').cards.forEach((c, i) => add({ id: 'museCard' + i, name: c[1], kind: 'Gallery Item', rarity: 'r', img: c[0], album: true, give: { album: 'pk:' + i }, text: 'Pink card of the Wonder Album (Starlit Muses). Use: activates ' + c[1] + ' or adds one copy.' }));
+  Album.set('pk').cards.forEach((c, i) => add({ id: 'museCard' + i, name: c[1], kind: 'Gallery Item', rarity: 'r', img: c[0], album: true, give: { album: 'pk:' + i }, text: 'Pink card of the Wonder Album (Starlit Muses). Use: activates ' + c[1] + ' or adds one copy. Activation: ' + Object.entries(c[3] || {}).map(([k, n]) => ((WonderGear.labels || {})[k] || k) + ' +' + n + '%').concat(Object.entries(Album.stats('pk:' + i, 1)).map(([k, n]) => ((WonderGear.labels || {})[k] || k) + ' +' + n)).join(', ') + '.' }));
 }
 
 // ---------------------------------------------------------------------------------------------------- ALBUM_UI
@@ -193,7 +195,7 @@ function showAlbum() {
   const x = Album.set(albumSet), ids = x.cards.map((c, i) => albumSet + ':' + i);
   if (!Album.card(albumSel) || !albumSel.startsWith(albumSet + ':')) albumSel = ids.find(id => Album.canAscend(S, id) && Album.copies(S, id) >= Album.copyCost(Album.lv(S, id))) || ids.find(id => Album.canAscend(S, id)) || ids.find(id => Album.lv(S, id) > 0) || ids[0];
   const id = albumSel, c = Album.card(id), lv = Album.lv(S, id), now = Album.stats(id, lv), next = lv < Album.maxLv ? Album.stats(id, lv + 1) : null;
-  const rows = Object.keys(x.stats).map(k => `<li><span>${albumLabel(k)}</span><b>${fmt(now[k] || 0)}</b>${next ? `<em>+${fmt((next[k] || 0) - (now[k] || 0))}</em>` : '<em class="max">Max</em>'}</li>`).join('');
+  const pcl = Album.pctOf(id), rows = Object.keys(Album.statsOf(id)).map(k => `<li><span>${albumLabel(k)}</span><b>${fmt(now[k] || 0)}</b>${next ? `<em>+${fmt((next[k] || 0) - (now[k] || 0))}</em>` : '<em class="max">Max</em>'}</li>`).join('') + (pcl ? Object.entries(pcl).map(([k, n]) => `<li class="al-pct"><span>${albumLabel(k)}</span><b>+${n}%</b><em>${lv ? 'active' : 'on activation'}</em></li>`).join('') : '');
   const tn = Album.tierNext(S, albumSet), why = Album.ascendWhy(S, id), cp = Album.copies(S, id), cc = Album.copyCost(lv), wc = Album.wildCost(lv), w = Album.wild(S);
   const cost = lv ? (lv >= Album.maxLv ? '<p class="al-maxed">Max level</p>' : `<div class="al-cost"><span class="al-ct${cp >= cc ? ' ok' : ''}">${albumCardHtml(id, true)}<small>${cp}/${cc}</small></span><i>or</i><span class="al-ct${w >= wc ? ' ok' : ''}" onclick="albumWildInfo()">${albumWildIcon('big')}<small>${w}/${wc}</small></span></div><button class="al-asc" ${why ? 'disabled' : ''} onclick="albumAscend()">${alPlain()}Ascend</button>`) : `<div class="al-src"><b>Not collected yet</b><span>${esc(x.src)}</span><button onclick="${x.go}">${alPlain()}Go</button></div>`;
   const tierLine = tn.max ? `T${tn.t} · Set fully activated` : `T${tn.t + 1}: (${tn.have}/9) cards at Lv. ${tn.need}`;
