@@ -1148,6 +1148,10 @@ function fxWingApply(img){
 document.addEventListener?.('load',ev=>{const t=ev.target;if(t?.matches?.('.fx-stage .fashion-model>img:not(.fxw-fire)'))fxWingApply(t)},true);
 // The bow glows (user: "and animated, glowing all over", photos of the reference's flaming bows): from a canvas holding
 // the bow alone, its own colour (mean of its brightest, most saturated pixels) and a soft halo picture of that colour.
+// Faint alpha haze around a painting (resize leftovers) must not glow: it drew a lit rectangle behind Frostfire Paragon (2026-12-17).
+const BOW_GLOW_HAZE=48;
+// The halo fades out before the picture's edge (wings that reach the edge showed a lit straight-edged box, user 2026-12-17).
+const BOW_GLOW_EDGE=12;
 function bowGlow(bow){
  const w=bow.width,h=bow.height,k=Math.min(1,320/Math.max(w,h)),sw=Math.round(w*k),sh=Math.round(h*k),t=document.createElement('canvas');t.width=sw;t.height=sh;
  const x=t.getContext('2d',{willReadFrequently:true});x.drawImage(bow,0,0,sw,sh);const d=x.getImageData(0,0,sw,sh).data;let r=0,g=0,b=0,n=0;
@@ -1161,7 +1165,7 @@ function bowGlow(bow){
  const q=Math.min(1,1/6),gw=Math.max(8,Math.round(w*q)),gh=Math.max(8,Math.round(h*q)),pad=BOW_GLOW_PAD,GW=gw+2*pad,GH=gh+2*pad;
  const sm=document.createElement('canvas');sm.width=GW;sm.height=GH;const sx=sm.getContext('2d',{willReadFrequently:true});
  sx.drawImage(bow,pad,pad,gw,gh);const A=sx.getImageData(0,0,GW,GH),src=new Float32Array(GW*GH);
- for(let i=0;i<src.length;i++)src[i]=A.data[i*4+3]/255;
+ for(let i=0;i<src.length;i++){const a=A.data[i*4+3];src[i]=a<BOW_GLOW_HAZE?0:a/255}
  const blur=(f,r)=>{const t=new Float32Array(f.length);let a=f;for(let pass=0;pass<3;pass++){
    for(let y=0;y<GH;y++){let acc=0;const row=y*GW;for(let x=-r;x<=r;x++)acc+=a[row+Math.min(GW-1,Math.max(0,x))];
     for(let x=0;x<GW;x++){t[row+x]=acc/(2*r+1);acc+=a[row+Math.min(GW-1,x+r+1)]-a[row+Math.max(0,x-r)]}}
@@ -1170,7 +1174,7 @@ function bowGlow(bow){
     for(let y=0;y<GH;y++){u[y*GW+x]=acc/(2*r+1);acc+=t[Math.min(GH-1,y+r+1)*GW+x]-t[Math.max(0,y-r)*GW+x]}}
    a=u}return a};
  const tight=blur(src,2),wide=blur(src,6),[cr,cg,cb]=(()=>{const c=document.createElement('canvas').getContext('2d');c.fillStyle=color;c.fillRect(0,0,1,1);return c.getImageData(0,0,1,1).data})();
- for(let i=0;i<src.length;i++){const v=Math.min(1,tight[i]*2.4+wide[i]*2.6);const al=Math.pow(v,.85)*BOW_GLOW_MAX;
+ for(let i=0;i<src.length;i++){const px=i%GW,py=(i/GW)|0,ed=Math.min(px-pad,pad+gw-1-px,py-pad,pad+gh-1-py),fade=Math.max(0,Math.min(1,ed/BOW_GLOW_EDGE));const v=Math.min(1,tight[i]*2.4+wide[i]*2.6);const al=Math.pow(v,.85)*BOW_GLOW_MAX*fade;
   A.data[i*4]=cr;A.data[i*4+1]=cg;A.data[i*4+2]=cb;A.data[i*4+3]=Math.round(al*255)}
  sx.putImageData(A,0,0);
  const o=document.createElement('canvas');o.width=w;o.height=h;const y=o.getContext('2d');y.imageSmoothingEnabled=true;y.imageSmoothingQuality='high';
