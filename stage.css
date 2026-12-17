@@ -21154,3 +21154,18 @@ body[data-screen=mrPets] #main>.mr-room{flex:none;min-height:100%;height:auto!im
 .ff-floor::after{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(closest-side,rgba(255,200,90,.85),rgba(255,110,40,.4) 55%,transparent);opacity:0;animation:ff-hotfx 10s ease-in-out infinite}
 html.fx-noglow .ff-floor{display:none!important}
 @media (prefers-reduced-motion:reduce){.ff-ice,.ff-hot,.ff-floor::after,.hero-live.ff .hl-wings,.hero-live.ff .hl-wglow{animation:none!important}.ff-hot{opacity:0}}
+
+/* Footprint particles (2026-12-17): every trail sheds little particles of its theme over the marks (stepFx in gear-ui.js). */
+.step-track .step-sfx{z-index:2}
+.step-track .step-sfx>i{width:calc(11% * var(--s,1));margin:calc(-5.5% * var(--s,1)) 0 0 calc(-5.5% * var(--s,1))}
+.room-steps .step-sfx>i{width:calc(8% * var(--s,1));margin:calc(-4% * var(--s,1)) 0 0 calc(-4% * var(--s,1))}
+@media (prefers-reduced-motion:reduce){.step-sfx{display:none}}
+
+/* Rainbow wings (2026-12-17): Prismheart Aurora (Star Rites ultra, fashion-wing-44): its glass rainbow feathers flow round the whole
+   rainbow (hue-rotate) with a brighter shimmer, on home, riding and the Fashion stage (.fxw-rb = the visible wings over the figure). */
+@keyframes rb-flow{0%{filter:hue-rotate(0deg) saturate(1.15)}25%{filter:hue-rotate(90deg) saturate(1.35) brightness(1.08)}50%{filter:hue-rotate(180deg) saturate(1.15)}75%{filter:hue-rotate(270deg) saturate(1.35) brightness(1.08)}100%{filter:hue-rotate(360deg) saturate(1.15)}}
+.city-hud .city-hero .hero-live.rb .hl-wings{animation:hero-wings 3.6s ease-in-out infinite,rb-flow 8s linear infinite}
+
+.city-hud .city-wings.riding.rb img{animation:hero-wings 3s ease-in-out infinite,rb-flow 8s linear infinite}
+.fx-stage .fashion-model img.fxw-rb,.fx-room:not([data-category=Hair]) .fx-stage .fashion-model img.fxw-rb{opacity:1;animation:reina-alive 4.2s ease-in-out infinite,rb-flow 8s linear infinite}
+@media (prefers-reduced-motion:reduce){.hero-live.rb .hl-wings,.hero-live.rb .hl-wglow,.city-wings.riding.rb img,.fxw-rb{animation:none!important}}
