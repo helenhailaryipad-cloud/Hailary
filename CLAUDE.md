@@ -5007,3 +5007,20 @@ while it was a real aura, not a dud copy; when the gacha stopped giving anything
 go in as "aura:<id>" / "skin:<id>" / "wing:<id>" (`w.rt`, `whStoreRt`); the receiver gets them like won copies through `Rites.give` (wings:
 ownership or a copy, without the Wing Ascension extras the win already paid). Giving copies lowers the giver's stars. Grand prizes (1,800 wings,
 the MR elf) and the golden ultra wings stay bound (`whRtOk`). Not built: the reference's "Select Opposite-sex" (no sexed gear).
+
+## Sky Pass (2026-12-17)
+User photos of the reference's Gold Pass (Copper / Gold tracks on ten levels, Gold Token EXP from a long task list, Extra grand prize chest
+EUR 10.99 that pays twice with the Gold pass, Jackpot Preview with SR looks). Own version: `src/skypass.js` (rules `SkyPass`, UI below
+`SKYPASS_UI`, CSS "Sky Pass" `.skp-*`), screen `skyPass`, home promo "Sky Pass" (`cityGroups[0]`, chest art with the season's time left, "!" =
+`SkyPass.due`). A season = one UTC week (Monday). Sky Feathers (150 a level, 10 levels) come from Pass Tasks: six daily tasks (login,
+guardians, EXP Forest, Material Dungeons, Boss Roulette, fishing; reset 00:00 UTC) and season tasks (guardians 10 / 20 / 40, realms, Gear Hunt,
+tomb chests, Star Rites pulls, Carnage, Sky Contest / Arena, Guild Beast, Twin Mirage, Cloud Hunt, spend 288 / 588 / 1,288 prisms, top up EUR
+1.09 / 5.49 / 10.99), counted by hooking `Trail.tick` (every trailTick key and prisms spent) and `Topup.festRecord` (top-ups). Tracks: Breeze
+Pass (free, one reward a level) and Gold Feather Pass (EUR 5.49, two a level, retroactive). Each season has an SR Fashion theme in turn (the
+plain gold line): its frame (Lv. 4) and bubble (Lv. 7) on the free track, its bow and gown on the gold track (a painted class gets frame /
+bubble copies; an owned gown / bow = 3,000 Moon Pearls). Skyhoard Chest (EUR 10.99, opens at Lv. 10, 680 prisms + 10k pearls + materials;
+with the Gold pass bought before or after it pays twice). Payment NOT connected (info cards; `?debug=1` test purchases via `cuPaid`).
+Optional save `S.spass {w, xp, c{}, got[], dd, dc{}, dg[], fr[], gr[], gp, ch}` (`SkyPass.valid`). Art (image model)
+`art-source/skypass/{token,chest}.webp` -> `skypass-token`, `skypass-chest` by `scripts/build-skypass-art.py`. Placeholders.
+Fixed on the way: Crystal Bundle, Jewel Box and Essence Vial had no icon anywhere (their index fell outside the 4 x 4 `comp-bag-items` atlas);
+they have painted icons now (`forge-stonebag/gembox/essence`, `art:true`).

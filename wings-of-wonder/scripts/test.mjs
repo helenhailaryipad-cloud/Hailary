@@ -74,7 +74,7 @@ vm.runInContext(fs.readFileSync('src/treasure.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/levelrace.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/defenselobby.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/mustdo.js','utf8'),context);vm.runInContext(fs.readFileSync('src/achieve.js','utf8'),context);
-vm.runInContext(fs.readFileSync('src/topup.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/topup.js','utf8'),context);vm.runInContext(fs.readFileSync('src/skypass.js','utf8'),context);
 vm.runInContext(`{const s=defaults(),r=WonderGear;const v=Titans.data(s),rs=v.rs;r.bagAdd(s,'rosePouch',2);const out=r.useBagItem(s,'rosePouch',2);if(!out.ok||Titans.data(s).rs!==rs+40||!out.gains.some(g=>g.kind==='rose'&&g.n===40))throw Error('Rose Shard Bundle');
  if(!Rites.rareOf(Rites.list[2]).includes('rosePouch')||Rites.rareOf(Rites.list[0]).includes('rosePouch')||Titans.shopBuy&&Titans.shopBuy(s,'shard')||Titans.realmLoot.fallen.rs||Titans.realmLoot.wraith.rs)throw Error('Rose Shards only from Star Rites');console.log('PASS Rose Shards only from Star Rites')}`,context);
 vm.runInContext(`{const ids=Rites.list.map(r=>Rites.rareOf(r).join());if(new Set(ids).size!==4)throw Error('rare pools differ');for(const r of Rites.list)for(const id of Rites.rareOf(r)){if(!WonderGear.bagItemById[id])throw Error('rare item '+id);if(!Rites.values[id])throw Error('rare value '+id)}
@@ -3008,3 +3008,24 @@ if(Family.winner([10.2,11],true)!==0||Family.winner([10.2,11])!==1)throw Error('
 if(Bakery.stirProgress(0,0,100)!==0||Bakery.stirProgress(2*Math.PI*Bakery.stirTurns,0,100)!==1||Bakery.stirProgress(0,1e6,100)!==1||Bakery.steps.length!==6||Bakery.flavours.some(f=>f.item<5||f.cake>2))throw Error('bakery');
 if(!MINI_GAMES.some(x=>x[0]==='bakery')||!MINI_GAMES.some(x=>x[0]==='racers')||typeof showBakery!=='function'||typeof showRacers!=='function'||FAM_START.racers!=='racersDuo')throw Error('kids wired');}`,context);
 console.log('PASS: Cloud Bakery and Rainbow Racers: tracks build with loops / jumps / boosts, a held GO always finishes, stirring by turns or distance, family race (first home wins)');
+vm.runInContext(`{const t0=SkyPass.anchor+3*864e5+36e5,s=defaults();
+ // nothing until opened; tasks counted through trailTick, daily login, levels by feathers
+ if(s.spass)throw Error('spass created');SkyPass.tick(s,'dungeon',12,t0);SkyPass.tick(s,'prisms',300,t0);SkyPass.paid(s,5.49,t0);
+ const v=SkyPass.state(s,t0);if(v.c.dungeon!==12||v.dc.dungeon!==12||v.c.eur!==549||SkyPass.level(v))throw Error('counts');
+ const n=SkyPass.claimAllTasks(s,t0);if(n!==10+25+60+15+15+25||SkyPass.claimTask(s,0,t0))throw Error('claim '+n);
+ if(SkyPass.level(v)!==1||SkyPass.readyRows(v).length!==1)throw Error('level');
+ // the next day: daily tasks open again; the week after: a fresh season
+ SkyPass.tick(s,'dungeon',5,t0+864e5);if(SkyPass.readyDaily(SkyPass.state(s,t0+864e5)).length!==2)throw Error('daily reset');
+ v.xp=SkyPass.perLv*SkyPass.maxLv;const th=SkyPass.theme(t0);if(!th||th.rar!=='sr')throw Error('theme');
+ const g=SkyPass.claimRows(s,false,t0+864e5);if(!g||v.fr.length!==10||v.gr.length||!(g.looks||[]).some(x=>x[0]==='frame'))throw Error('free rows');
+ if(SkyPass.claimRows(s,false,t0+864e5))throw Error('twice');
+ // chest: once at the last level; the gold pass pays the chest's second copy and the gold rows (gown and bow of the theme)
+ const p0=s.scales||0;if(SkyPass.buyChest(s,t0+864e5)?.prisms!==680||v.ch!==1||SkyPass.buyChest(s,t0+864e5))throw Error('chest');
+ if(SkyPass.buyGold(s,t0+864e5)?.prisms!==680||v.ch!==2||s.scales!==p0+1360)throw Error('chest double');
+ const gg=SkyPass.claimRows(s,false,t0+864e5);if(!gg||v.gr.length!==10||!s.costumes.owned.includes(th.dress)||!s.atelier.owned.includes('weapon'+th.bow))throw Error('gold rows');
+ if(!SkyPass.valid(s.spass)||!valid(s))throw Error('valid');const bad=JSON.parse(JSON.stringify(s.spass));bad.ch=2;bad.gp=false;if(SkyPass.valid(bad))throw Error('invalid ok');
+ if(SkyPass.state(s,t0+7*864e5).xp!==0)throw Error('new season');
+ const s2=defaults();SkyPass.state(s2,t0).xp=SkyPass.perLv*SkyPass.maxLv;SkyPass.buyGold(s2,t0);const o2=SkyPass.claimRows(s2,true,t0);if(s2.costumes?.owned?.includes(th.dress)||o2.looks.filter(x=>x[0]==='frame').length!==2)throw Error('painted');
+ if(SkyPass.chestWhy(defaults(),t0)!=='Reach Lv. 10')throw Error('chest gate');
+ if(!cityGroups[0].some(x=>x[0]==='skypass')||typeof showSkyPass!=='function')throw Error('wired');}`,context);
+console.log('PASS: Sky Pass: tasks count from the daily hooks, feathers raise ten levels, free and gold rows, season SR looks, Skyhoard Chest pays twice with the gold pass');
