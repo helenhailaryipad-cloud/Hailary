@@ -15,10 +15,10 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location('fit', ROOT/'scripts/build-fitting-v2.py'); fit = importlib.util.module_from_spec(spec); spec.loader.exec_module(fit)
 SRC = ROOT/'scripts/art-source'; OUT = ROOT/'src/assets/generated'; HOST = ROOT/'scripts/hosting-art'
-def trim(im, floor=24):
+def trim(im, floor=24, crop=True):
     a = fit.arr(im); a[..., 3] = np.where(a[..., 3] < floor, 0, a[..., 3])
     keep = fit.keep_big(a[..., 3] > 0, 60); a[..., 3] = np.where(fit.dilate(keep, 2), a[..., 3], 0)
-    im = fit.img(fit.clean_rgb(a)); return im.crop(im.getbbox())
+    im = fit.img(fit.clean_rgb(a)); return im.crop(im.getbbox()) if crop else im
 def save(name, im, q=95, aq=60):
     im.save(OUT/(name+'.webp'), quality=q, method=6); im.save(HOST/(name+'.avif'), quality=aq, speed=4)
     print(name, im.size, (OUT/(name+'.webp')).stat().st_size, (HOST/(name+'.avif')).stat().st_size)
@@ -29,6 +29,14 @@ for n in (ONLY or range(28, 39)):   # exclusive wings (32 = Aurelian Sunwings, t
     src = SRC/'wings'/f'wing-{n}.webp'
     if not src.exists(): Image.open(SRC/'wings'/f'wing-{n}.png').save(src, quality=95, method=6)
     w = trim(Image.open(src)); W = min(1440, w.width); w = w.resize((W, round(w.height*W/w.width)), Image.Resampling.LANCZOS)
+    fire = SRC/'wings'/f'wing-{n}-fire.webp'
+    if fire.exists():   # Frostfire Paragon: ice + fire paintings of one silhouette, cropped with ONE box so they lie exactly on each other
+        A, B = [trim(Image.open(x), crop=False) for x in (src, fire)]
+        ba, bb = A.getbbox(), B.getbbox(); box = (min(ba[0], bb[0]), min(ba[1], bb[1]), max(ba[2], bb[2]), max(ba[3], bb[3]))
+        for im, name in ((A, f'fashion-wing-{n}'), (B, f'fashion-wing-{n}-fire')):
+            c = im.crop(box); W = min(1440, c.width); c = c.resize((W, round(c.height*W/c.width)), Image.Resampling.LANCZOS)
+            c.save(OUT/f'{name}.webp', quality=92, method=6); c.save(HOST/f'{name}.avif', quality=40, speed=4); print(name, c.size)
+        continue
     w.save(OUT/f'fashion-wing-{n}.webp', quality=92, method=6); w.save(HOST/f'fashion-wing-{n}.avif', quality=40, speed=4)
     print(f'fashion-wing-{n}', w.size)
 if ONLY: sys.exit()

@@ -21109,3 +21109,16 @@ body[data-screen=skyPass] #stage>#main{inset:0!important;width:100%;height:100%;
 .skp-shut img{width:min(44cqw,30cqh)}
 .skp-shut p{margin:0;font:700 min(3.4cqw,2.3cqh)/1.4 Arial,sans-serif;color:#3a4a68}
 .skp-shut p b{color:#6a3ab0}
+
+/* Frostfire wings (2026-12-17): Celestial Bloom's ultra prize, the fire painting (same silhouette) flows over the ice one and back. */
+@keyframes ff-flow{0%,22%{opacity:0}45%,72%{opacity:1}95%,100%{opacity:0}}
+.ff-pair{position:relative;display:inline-block}
+.ff-pair>img{display:block;width:100%;height:100%;object-fit:contain}
+.ff-pair>img.ff-fire{position:absolute;inset:0;animation:ff-flow 10s ease-in-out infinite}
+.city-hud .city-hero .hl-wings.ff-fire{animation:hero-wings 3.6s ease-in-out infinite,ff-flow 10s ease-in-out infinite}
+.city-hud .city-wings{position:absolute}
+.city-hud .city-wings.riding img.ff-fire{position:absolute;inset:0;animation:hero-wings 3s ease-in-out infinite,ff-flow 10s ease-in-out infinite}
+.fx-stage .fashion-model .fxw-fire{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;pointer-events:none;z-index:1;transform-origin:50% 100%;animation:reina-alive 4.2s ease-in-out infinite,ff-flow 10s ease-in-out infinite}
+.city-gacha .ff-pair{width:100%}
+@media (prefers-reduced-motion:reduce){.ff-fire,.fxw-fire{animation:none!important;opacity:0}}
+.fx-room:not([data-category=Hair]) .fx-stage .fashion-model img.fxw-fire{animation:reina-alive 4.2s ease-in-out infinite,ff-flow 10s ease-in-out infinite;z-index:2}

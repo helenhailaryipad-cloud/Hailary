@@ -5028,3 +5028,14 @@ Optional save `S.spass {w, xp, c{}, got[], dd, dc{}, dg[], fr[], gr[], gp, ch}` 
 `art-source/skypass/{token,chest}.webp` -> `skypass-token`, `skypass-chest` by `scripts/build-skypass-art.py`. Placeholders.
 Fixed on the way: Crystal Bundle, Jewel Box and Essence Vial had no icon anywhere (their index fell outside the 4 x 4 `comp-bag-items` atlas);
 they have painted icons now (`forge-stonebag/gembox/essence`, `art:true`).
+
+## Frostfire Paragon (2026-12-17)
+User: on the oldest servers of the reference someone owned wings that turn from white ice to fire as the hero turns ("the coolest
+wings, everyone chased them"); chose "ice and fire flow into each other". A second Star Rites ultra prize: `Rites.ultraFrost`
+(fashion-wing-42 ice + fashion-wing-42-fire, the same silhouette: image model, the fire one an edit of the ice one, both cropped with ONE
+box by `build-rites-art.py wings 42` from `art-source/wings/wing-42{,-fire}.webp`), Celestial Bloom's ultra (`ultraBy`, `ultraOf(rite)`;
+Moonwell / Starfall keep the golden Aurelian Sunwings, Dragon Hoard none), same band odds, stars and repeats as the golden ones
+(`ultras()`, `isUltra`, `ultraById`; stats a little higher), never sold (`PREMIUM_LOOKS`, `RITE_WINGS`). The fire painting fades in and out
+over the ice one every 10 s (`@keyframes ff-flow`, CSS "Frostfire wings"): home hero (`entry.wingsFire`, `.hl-wings.ff-fire`), riding
+(`.city-wings .ff-fire`), Fashion stage (`.fxw-fire` = visible part of the fire wings; stage selectors use `>img:not(.fxw-fire)` so its own
+load does not redraw the stage), prize card / home Star Rites card (`riteUltraArt`). Battles and cards show the ice form. `wingFire(id)`.

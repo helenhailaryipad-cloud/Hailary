@@ -167,12 +167,12 @@ function wgUpPanel(lv, v) {
 // MR = the Star Rites wings (rite grand wings, Moonwell's set, old Dragon Hoard wings, golden ultra): stars = copies won.
 function wgMRList() {
   if (typeof Rites === 'undefined') return [];
-  const out = [...Rites.list.filter(r => r.wings).map(r => wgMR(r.wings)), ...Rites.wingSet().map(w => wgMR(w.id)), ...Object.keys(Rites.legacyWings).filter(id => Rites.wingTier(S, id)).map(wgMR), wgMR(Rites.ultra.id)];
+  const out = [...Rites.list.filter(r => r.wings).map(r => wgMR(r.wings)), ...Rites.wingSet().map(w => wgMR(w.id)), ...Object.keys(Rites.legacyWings).filter(id => Rites.wingTier(S, id)).map(wgMR), ...Rites.ultras().map(u => wgMR(u.id))];
   return out.filter(Boolean);
 }
 function wgMR(id) {
   if (typeof Rites === 'undefined' || !id) return null;
-  if (id === Rites.ultra.id) return { id, name: Rites.ultra.name, title: Rites.ultra.name, rar: 'SP', stats: Rites.ultra.stats, max: Rites.ultraTiers, tier: Rites.wingTier(S, id), from: 'any Star Rite' };
+  if (Rites.isUltra(id)) { const u = Rites.ultraById(id); return { id, name: u.name, title: u.name, rar: 'SP', stats: u.stats, max: Rites.ultraTiers, tier: Rites.wingTier(S, id), from: u.fire ? 'Celestial Bloom' : 'Moonwell Rite or Starfall Vault' }; }
   if (!Rites.riteWingIds().includes(id)) return null;
   const r = Rites.wingRite(id);
   return { id, name: Rites.wingNameOf(id), title: Rites.wingNameOf(id) + ' Wings', rar: 'MR', stats: Rites.wingStatsOf(id), max: Rites.wingTiers, tier: Rites.wingTier(S, id), from: r ? r.name : 'Star Rites' };

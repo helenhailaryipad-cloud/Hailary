@@ -3031,3 +3031,9 @@ vm.runInContext(`{let t0=Rites.ends(Rites.period())+36e5;if(!SkyPass.open(t0))t0
  if(SkyPass.chestWhy(defaults(),t0)!=='Reach Lv. 10')throw Error('chest gate');
  if(!cityGroups[0].some(x=>x[0]==='skypass')||typeof showSkyPass!=='function')throw Error('wired');}`,context);
 console.log('PASS: Sky Pass: tasks count from the daily hooks, feathers raise ten levels, free and gold rows, season SR looks, Skyhoard Chest pays twice with the gold pass; runs with every other rite and pays tickets of the next one');
+vm.runInContext(`{const bl=Rites.list.find(r=>r.id==='bloom'),mo=Rites.list.find(r=>r.id==='moon');
+ if(Rites.ultraOf(bl).id!=='fashion-wing-42'||Rites.ultraOf(mo).id!=='fashion-wing-32'||!Rites.isUltra('fashion-wing-42'))throw Error('ultra of rite');
+ const s=defaults(),v=Rites.state(s),r={kind:'ultra',id:'fashion-wing-42',name:'Frostfire Paragon',rarity:'ultra'};Rites.give(s,v,r);Rites.give(s,v,{...r});
+ if(!s.reinaFashion.wingSkins.includes('fashion-wing-42')||Rites.wingTier(s,'fashion-wing-42')<1||!(Rites.bonus(s).finalPercent>=28)||!Rites.valid(s.rites,s))throw Error('frostfire owned');
+ if(!fashionWings.some(w=>w.id==='fashion-wing-42')||!PREMIUM_LOOKS.has('fashion-wing-42')||wingFire('fashion-wing-42')!=='fashion-wing-42-fire'||wingFire('fashion-wing-32'))throw Error('frostfire wired');}`,context);
+console.log('PASS: Frostfire Paragon: Celestial Bloom ultra, owned and starred like the golden wings, its fire painting flows over the ice one');
