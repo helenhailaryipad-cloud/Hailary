@@ -5055,3 +5055,11 @@ in the 500 x 800 frame (`fit:[-135,-100,720,600]` in `composeWardrobeCanvas`); s
 Mythic Pets scroll (2026-12-17, user: "the descriptions do not scroll, I cannot read them"): the room was taller than the screen but `#main`
 had overflow hidden. CSS "Mythic Pets scroll" at the end of `stage.css`: `#main` fills the stage and scrolls (`overflow-y:auto`), the room
 `flex:none` (it was squeezed to the screen height). Swept 52 full-screen rooms at 590 x 690 for content cut off without a scroll: none left.
+
+## Bow held in front (2026-12-17)
+User (Fashion, Glacier Recurve): "the hand is in front, the bow behind: wrong". The standing bow is in the front slot `weapon` again; its string
+(band from `SHOOT_BOWS`, `wardrobeStringBand`) is cut out and drawn in `weaponBack`, behind the body. The engine has snapshot layers
+(`snapshot:true`, wardrobe-engine.js): her figure without weapon, wings or cloak is drawn back over the bow through a mask: her fist (body alpha
+grown 2.5 px inside `wardrobeGripPath`) and her head / neck (`wardrobeHeadPath`), so the fist wraps the grip and no limb crosses her face.
+Home (`heroLiveLayers`: `hl-str` string, body, bow, `hl-front` fist + head) and Jungle Trek layers follow. Checked all bows 1-64, six gowns,
+wings, home and Fashion at 820 x 1180. The shooting pose and riding are unchanged.
