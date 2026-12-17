@@ -5084,3 +5084,12 @@ narrow a little at each change like a turn (`ff-turn`, `scale`), the wing halo s
 phase and embers in the fire phase (`ffFx(box, floor)`: `supWingFx('snow')` in `.ff-ice`, `supWingFx('ember')` in `.ff-hot`; home and Fashion),
 and on home a floor glow under her feet turns from cyan to orange (`.ff-floor`). One 10 s cycle; CSS "Frostfire wings, second look". 3D turning
 of the hero is not possible with our painted figures.
+
+## Wing shapes, second look (2026-12-17)
+User: "Frostfire Paragon, Angel Feather, Snowflake, Polar Plume, Lunar Lace are all the same shape, square; try more interesting shapes".
+All five were one broad feather fan. Repainted by the image model with their own silhouettes (old paintings kept as `wing-<n>-v1.webp`):
+Lunar Lace (35) = two crescent moons with lace curtains and pearl strings; Polar Plume (38) = long slim swallow / tern wings with forked tips
+and trailing ice streamers (also the bag icon `forge-wsPolar`); Snowflake Wings (40) = a half snowflake of faceted ice-crystal blades with
+holly; Angel Feather Wings (41) = tall arches whose primaries sweep down, a heart outline, gold bells and a red ribbon; Frostfire Paragon (42)
+= six seraph wings in three tiers, ice + a fire edit of the same silhouette (`wing-42-fire`). Built by `build-rites-art.py wings 35 38 40 41 42`.
+Checked on home standing and riding. New wings: give each its own silhouette, not another fan.
