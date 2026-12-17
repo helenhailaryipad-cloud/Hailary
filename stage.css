@@ -20593,3 +20593,31 @@ body[data-screen=album] .al-room>[data-back]{position:fixed!important;left:10px!
 .al-gtitle .al-tmark{width:56px;height:34px}.al-gstar{font-size:26px!important;color:#d49a2a!important}
 #modal.al-cpop .al-setlist .al-pkt{display:inline-block;font:800 10px/1 Arial,sans-serif!important;color:#b0306a!important;background:#ffe0ef;border-radius:6px;padding:2px 5px;vertical-align:middle}
 #modal.al-cpop .al-setlist li button{height:auto;min-width:0;width:auto}
+
+/* Friendship Exchange (2026-12-17): parcels between her own heroes, daily swaps with an AI friend */
+#stage .pc-swap{overflow:auto}
+#stage .pc-swap .pc-head small{font:700 13px/1.2 Arial;color:#7a6a8a}
+#stage .pc-exgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;padding:4px 2px}
+#stage #main .pc-exit{position:relative;min-height:0;aspect-ratio:1;padding:4px;border-radius:12px;border:1.5px solid #e0cdee;background:linear-gradient(#fff,#f6eefc);display:grid;place-items:center}
+#stage #main .pc-exit.on{border-color:#d8a83a;box-shadow:0 0 0 2px #f3d27a}
+#stage .pc-exit .bag-ico,#stage .pc-extile .bag-ico,#stage .pc-exbig .bag-ico{width:80%;height:80%;background-size:400% 400%}
+#stage .pc-exit>b,#stage .pc-extile>b{position:absolute;right:4px;bottom:2px;font:900 13px/1 Arial;color:#4a2a4a;text-shadow:0 0 2px #fff,0 0 2px #fff}
+#stage .pc-extile{position:relative;width:64px;height:64px;border-radius:12px;border:1.5px solid #e0cdee;background:linear-gradient(#fff,#f6eefc);display:grid;place-items:center;flex:none}
+#stage .pc-extile>small{position:absolute;top:100%;left:50%;transform:translateX(-50%);width:96px;margin-top:3px;font:700 11px/1.15 Arial;color:#5a4a6a;text-align:center}
+#stage .pc-exin{padding:8px;border-radius:14px;background:#fff8e4;border:1.5px solid #ecd59a;margin-bottom:10px}
+#stage .pc-exrow{display:flex;flex-wrap:wrap;gap:10px 14px;padding:4px 4px 28px}
+#stage .pc-exoffs{display:grid;gap:10px}
+#stage .pc-exoff{position:relative;display:flex;align-items:center;gap:14px;padding:10px 12px 30px;border-radius:14px;background:#fff;border:1.5px solid #e6d6f2}
+#stage .pc-exoff>i{font:900 22px/1 Arial;font-style:normal;color:#a07ad0}
+#stage #main .pc-exoff .pc-gold{margin-left:auto;flex:none;width:auto;min-width:110px;padding:0 22px;min-height:44px}
+#stage .pc-exoff>em{margin-left:auto;font:800 14px/1 Arial;font-style:normal;color:#3a8a4a}
+#stage .pc-exoff.done{opacity:.7}
+#stage .pc-exhave{position:absolute;right:12px;bottom:8px;font:700 12px/1 Arial;color:#7a6a8a}
+#modal .pc-exbig{display:flex;align-items:center;gap:12px;margin:8px 0}
+#modal .pc-exbig .bag-ico{width:64px;height:64px;background-size:400% 400%}
+#modal .pc-exbig span{display:grid;gap:3px}
+#modal .pc-exbig b{font:800 16px/1.2 Arial;color:#3a2a5a}
+#modal .pc-exbig small{font:700 13px/1.2 Arial;color:#6a5a7a}
+#modal .pc-step{display:flex;align-items:center;justify-content:center;gap:6px;margin:8px 0}
+#modal .pc-step button{min-width:42px;min-height:38px;padding:0 8px;border-radius:12px;border:1.5px solid #e0cdee;background:#fff;font:800 14px/1 Arial;color:#4a2a5a}
+#modal .pc-step b{min-width:52px;text-align:center;font:900 20px/1 Arial;color:#3a2a5a}

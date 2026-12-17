@@ -154,6 +154,52 @@ const Pact = {
     if (this.on(s)) { add(this.unionStats(s)); add(this.together(s)); }
     return b;
   },
+  // Friendship Exchange (user 2026-12-17: "one does not need it, the other does; I play two heroes and one keeps giving to the other"):
+  // with one of her own heroes as the partner she sends parcels of bag items (`exDaily` a UTC day, any amount of one item each); they wait
+  // in the shared roster post until that hero collects them. With an AI partner the friend offers `exTrades` swaps a day (seeded by day and
+  // partner): give n of what the friend needs, get n of something else. Showpiece / paid items never travel (`exBlock`).
+  exDaily: 5, exTrades: 3, exPostMax: 60,
+  exBlock: /^(museCard\d|expPot\w*|dreamStone|cloakDream|backSunwatch|backRose|superTicket|keyPack)$/,
+  exPool: ['matMount', 'matElf', 'matCloak', 'matBack', 'matFootprint', 'matTail', 'wingPlume', 'petTreat', 'badgeOre', 'evoOre', 'enchantScroll', 'relicDust', 'setAurora', 'awakenCore', 'spiritEmber', 'compStone', 'ascendShard'],
+  exRead(s, now = Date.now()) { const v = s.pact && s.pact.ex, d = this.day(now); return v && v.d === d ? v : { d, n: 0, t: [] }; },
+  exOk(id) { return !!(globalThis.WonderGear && WonderGear.bagItemById[id]) && !this.exBlock.test(id); },
+  exHave(s, id) { return globalThis.WonderGear ? WonderGear.bagCount(s, id) : 0; },
+  exTake(s, id, n) { if (this.exHave(s, id) < n) return false; if (!s.bag) s.bag = { ...WonderGear.bagStarter }; s.bag[id] -= n; if (!s.bag[id]) delete s.bag[id]; return true; },   // no Ranking Rush count: nothing is spent
+  exItems(s) { return Object.keys(s.bag || (globalThis.WonderGear ? WonderGear.bagStarter : {})).filter(id => this.exOk(id) && this.exHave(s, id) > 0).sort((a, b) => this.exHave(s, b) - this.exHave(s, a)); },
+  sendWhy(s, id, n, now = Date.now()) {
+    if (!this.on(s)) return 'Make a friendship first'; if (!this.isHero(s.pact.p)) return 'Parcels go to your own hero; swap with your AI friend below';
+    if (!this.exOk(id)) return 'This item cannot be sent'; if (!Number.isInteger(n) || n < 1) return 'Choose how many';
+    if (this.exHave(s, id) < n) return 'Not enough in the bag'; if (this.exRead(s, now).n >= this.exDaily) return 'No parcels left today';
+    return '';
+  },
+  send(s, id, n, now = Date.now()) {
+    const why = this.sendWhy(s, id, n, now); if (why) return { ok: false, why };
+    const ex = { ...this.exRead(s, now) }; this.exTake(s, id, n); ex.n++; s.pact.ex = ex;
+    return { ok: true, to: +s.pact.p.slice(4), id, n };
+  },
+  // the shared post of the roster: {slot: [{id, n, from, at}]}
+  post(r, slot) { return (r && r.post && Array.isArray(r.post[slot]) ? r.post[slot] : []).filter(x => x && this.exOk(x.id) && Number.isInteger(x.n) && x.n > 0); },
+  postAdd(r, slot, p) { r.post ||= {}; const l = (r.post[slot] ||= []); const same = l.find(x => x.id === p.id && x.from === p.from); if (same) same.n += p.n; else l.push(p); if (l.length > this.exPostMax) l.splice(0, l.length - this.exPostMax); return r; },
+  postTake(s, r, slot) { const l = this.post(r, slot); for (const x of l) WonderGear.bagAdd(s, x.id, x.n); if (r.post) delete r.post[slot]; return l; },
+  offers(s, now = Date.now()) {
+    if (!this.on(s) || this.isHero(s.pact.p)) return [];
+    const pool = this.exPool.filter(id => this.exOk(id)); if (pool.length < 2) return [];
+    let h = this.day(now) * 2654435761 >>> 0; for (const c of s.pact.p) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
+    const rnd = () => { h = (Math.imul(h ^ h >>> 15, 2246822507) + 0x9e3779b9) >>> 0; return h / 4294967296; };
+    const out = [];
+    for (let i = 0; i < this.exTrades; i++) { const want = pool[Math.floor(rnd() * pool.length)]; let give = pool[Math.floor(rnd() * pool.length)]; if (give === want) give = pool[(pool.indexOf(want) + 1 + i) % pool.length]; const n = 5 + Math.floor(rnd() * 4) * 5; out.push({ i, want, give, n }); }
+    return out;
+  },
+  tradeWhy(s, i, now = Date.now()) {
+    if (!this.on(s)) return 'Make a friendship first'; if (this.isHero(s.pact.p)) return 'Swaps are with an AI friend';
+    const o = this.offers(s, now)[i]; if (!o) return 'No such swap'; if (this.exRead(s, now).t.includes(i)) return 'Done today';
+    if (this.exHave(s, o.want) < o.n) return 'Not enough in the bag'; return '';
+  },
+  trade(s, i, now = Date.now()) {
+    const why = this.tradeWhy(s, i, now); if (why) return { ok: false, why };
+    const o = this.offers(s, now)[i], ex = { ...this.exRead(s, now) }; ex.t = [...ex.t, i];
+    this.exTake(s, o.want, o.n); WonderGear.bagAdd(s, o.give, o.n); s.pact.ex = ex; return { ok: true, ...o };
+  },
   due(s, now = Date.now()) { return this.chestReady(s, now) || this.annDue(s, now) > 0 || this.stageDue(s, now); },
   valid(v) {
     if (v === undefined) return true;
@@ -162,7 +208,8 @@ const Pact = {
       && Array.isArray(v.done) && new Set(v.done).size === v.done.length && v.done.every(x => i(x, 0, this.rites.length - 1)) && (v.p || !v.done.length)
       && Number.isSafeInteger(v.chest) && v.chest >= 0 && i(v.coin, 0, 1e8) && obj(v.own) && Object.entries(v.own).every(([k, n]) => !!this.outfits[k] && i(n, 0, this.outfitMax))
       && i(v.wk, -1e6, 1e7) && obj(v.b) && Object.entries(v.b).every(([k, n]) => { const w = this.wares.find(x => x.id === k); return !!w && i(n, 0, w.limit); })
-      && i(v.ann, 0, 1e4) && i(v.n || 0, 0, 1e4) && (v.fest === undefined || (i(v.fest, 1, 1e6) && !!v.p)) && (v.sg === undefined || (i(v.sg, 1, this.fstages.length) && !!v.p));
+      && i(v.ann, 0, 1e4) && i(v.n || 0, 0, 1e4) && (v.fest === undefined || (i(v.fest, 1, 1e6) && !!v.p)) && (v.sg === undefined || (i(v.sg, 1, this.fstages.length) && !!v.p))
+      && (v.ex === undefined || (obj(v.ex) && i(v.ex.d, 0, 1e7) && i(v.ex.n, 0, this.exDaily) && Array.isArray(v.ex.t) && v.ex.t.every(x => i(x, 0, this.exTrades - 1)) && new Set(v.ex.t).size === v.ex.t.length));
   }
 };
 if (typeof globalThis !== 'undefined') globalThis.Pact = Pact;
@@ -199,8 +246,8 @@ function pcCoinIco() { return pcArt(0); }
 function showPact() {
   const v = Pact.read(S), on = Pact.on(S), dot = Pact.due(S);
   const top = `<div class="pc-top"><button class="pc-back" data-back aria-label="Back" onclick="pcBack()">‹</button><b class="pc-ribbon">Friendship</b><span class="pc-wal">${uiIcon('pearl')}${fmt(S.pearls || 0)}</span><span class="pc-wal">${uiIcon('prism')}${fmt(S.scales || 0)}</span><span class="pc-wal">${pcCoinIco()}${fmt(v.coin || 0)}</span><button class="pc-help" onclick="pcRules()" aria-label="Rules">${denPlain}?</button></div>`;
-  const nav = `<div class="pc-nav">${[['pact', 'Friendship', dot], ['bonus', 'Bonus', Pact.stageDue(S)], ['store', 'Store', Pact.annDue(S) > 0]].map(([k, n, d]) => `<button class="${pcTab === k ? 'on' : ''}" onclick="pcTab='${k}';showPact()">${denPlain}${n}${d ? '<i class="pc-dot"></i>' : ''}</button>`).join('')}</div>`;
-  const body = pcTab === 'bonus' ? pcBonusView() : pcTab === 'store' ? pcStoreView() : pcPactView();
+  const nav = `<div class="pc-nav">${[['pact', 'Friendship', dot], ['bonus', 'Bonus', Pact.stageDue(S)], ['swap', 'Exchange', pcExDue()], ['store', 'Store', Pact.annDue(S) > 0]].map(([k, n, d]) => `<button class="${pcTab === k ? 'on' : ''}" onclick="pcTab='${k}';showPact()">${denPlain}${n}${d ? '<i class="pc-dot"></i>' : ''}</button>`).join('')}</div>`;
+  const body = pcTab === 'bonus' ? pcBonusView() : pcTab === 'store' ? pcStoreView() : pcTab === 'swap' ? pcExchangeView() : pcPactView();
   $('#main').innerHTML = `<section class="pc-room pc-${pcTab}" style="--pc-bg:url('${artPath('pact-bg')}')">${top}${body}${nav}</section>`;
 }
 function pcPactView() {
@@ -242,6 +289,43 @@ function pcBonusView() {
     ${own.length ? `<p class="pc-head">Friendship outfits</p><div class="pc-outs">${own.map(id => { const st = Pact.outfitStats(id, Pact.copies(S, id)); return `<button onclick="pcOutfitCard('${id}')">${denPlain}${pcTile(id)}<span><b>${Pact.outfits[id].name} <small>T${Pact.copies(S, id)}</small></b><small>ATK +${st.attack} · HP +${fmt(st.health)} · DEF +${st.defense}</small></span></button>`; }).join('')}</div>` : ''}
     <div class="pc-acts"><button class="pc-gold" onclick="go('vow')">${denPlain}Raise the Love Lock</button></div></div>`;
 }
+// Friendship Exchange (rules: Pact.send / offers / trade)
+let pcExSel = null, pcExN = 1;
+function pcExName(id) { return WonderGear.bagItemById[id]?.name || id; }
+function pcExPost() { if (typeof heroRoster !== 'function') return []; const r = heroRoster(); return Pact.post(r, r.active); }
+function pcExDue() { return pcExPost().length > 0 || (Pact.on(S) && !Pact.isHero(S.pact.p) && Pact.offers(S).some((o, i) => !Pact.tradeWhy(S, i))); }
+function pcExchangeView() {
+  const on = Pact.on(S), v = Pact.read(S), hero = on && Pact.isHero(v.p), m = on ? pcMate(v.p) : null, ex = Pact.exRead(S), post = pcExPost();
+  if (typeof bagArtVars === 'function') bagArtVars();
+  const inbox = post.length ? `<div class="pc-exin"><p class="pc-head">Parcels for you</p><div class="pc-exrow">${post.map(x => `<span class="pc-extile">${bagIcon(x.id)}<b>${fmt(x.n)}</b><small>from ${esc(x.from)}</small></span>`).join('')}</div><div class="pc-acts"><button class="pc-gold" onclick="pcExCollect()">${denPlain}Collect all</button></div></div>` : '';
+  if (!on) return `<div class="pc-panel pc-swap">${inbox}<p class="pc-head">Exchange</p><p class="pc-note">Make a friendship first. With one of your own heroes you can send each other what one does not need and the other does; with an AI friend you swap materials every day.</p></div>`;
+  if (hero) {
+    const items = Pact.exItems(S);
+    const grid = items.length ? items.map(id => `<button class="pc-exit ${pcExSel === id ? 'on' : ''}" onclick="pcExPick('${id}')">${denPlain}${bagIcon(id)}<b>${fmt(Pact.exHave(S, id))}</b></button>`).join('') : '<p class="pc-note">Nothing in the bag that can be sent.</p>';
+    return `<div class="pc-panel pc-swap">${inbox}<p class="pc-head">Send to ${esc(pcName(m))} <b>${Pact.exDaily - ex.n}/${Pact.exDaily}</b> <small>parcels left today</small></p>
+      <p class="pc-note">Materials only. ${esc(pcName(m))} finds the parcel here when you switch to that hero.</p><div class="pc-exgrid">${grid}</div></div>`;
+  }
+  const offers = Pact.offers(S).map((o, i) => { const why = Pact.tradeWhy(S, i), done = ex.t.includes(i);
+    return `<div class="pc-exoff ${done ? 'done' : ''}"><span class="pc-extile">${bagIcon(o.want)}<b>${o.n}</b><small>${esc(pcExName(o.want))}</small></span><i>⇄</i><span class="pc-extile">${bagIcon(o.give)}<b>${o.n}</b><small>${esc(pcExName(o.give))}</small></span>
+      ${done ? '<em>Done ✓</em>' : `<button class="pc-gold" ${why ? 'disabled' : ''} onclick="pcExTrade(${i})">${denPlain}Swap</button>`}<small class="pc-exhave">You have ${fmt(Pact.exHave(S, o.want))}</small></div>`; }).join('');
+  return `<div class="pc-panel pc-swap">${inbox}<p class="pc-head">${esc(pcName(m))} offers swaps <small>new ones at 00:00 UTC</small></p>
+    <p class="pc-note">${esc(pcName(m))} needs something you have and gives what you may need. Give the left one, get the right one.</p><div class="pc-exoffs">${offers}</div></div>`;
+}
+function pcExPick(id) {
+  pcExSel = id; pcExN = 1; const max = Pact.exHave(S, id), m = pcMate(S.pact.p);
+  const body = () => `<div class="pc-pop pc-exsend"><h3>Send to ${esc(pcName(m))}</h3><div class="pc-exbig">${bagIcon(id)}<span><b>${esc(pcExName(id))}</b><small>In the bag: ${fmt(max)}</small></span></div>
+    <div class="pc-step"><button onclick="pcExStep(-10)">${denPlain}−10</button><button onclick="pcExStep(-1)">${denPlain}−</button><b id="pcExN">${pcExN}</b><button onclick="pcExStep(1)">${denPlain}+</button><button onclick="pcExStep(10)">${denPlain}+10</button><button onclick="pcExStep(1e9)">${denPlain}Max</button></div>
+    <div class="pc-acts"><button class="pc-gold" onclick="pcExSend()">${denPlain}Send</button></div></div>`;
+  popup(body()); $('#modal')?.classList?.add('bw-pop', 'pc-mpop');
+}
+function pcExStep(d) { const max = Pact.exHave(S, pcExSel); pcExN = Math.max(1, Math.min(max, pcExN + d)); const b = $('#pcExN'); if (b) b.textContent = pcExN; }
+function pcExSend() {
+  const r = Pact.send(S, pcExSel, pcExN); if (!r.ok) return toast(r.why);
+  const ro = heroRoster(), me = S.name === 'REINA' ? 'Reina' : S.name; Pact.postAdd(ro, r.to, { id: r.id, n: r.n, from: me, at: Date.now() }); heroRosterSave(ro);
+  save(); $('#modal')?.close?.(); pcExSel = null; showPact();
+}
+function pcExCollect() { const ro = heroRoster(), got = Pact.postTake(S, ro, ro.active); heroRosterSave(ro); save(); showPact(); }
+function pcExTrade(i) { const r = Pact.trade(S, i); if (!r.ok) return toast(r.why); save(); showPact(); }
 function pcStoreView() {
   const v = Pact.read(S), ann = Pact.annDue(S);
   const ware = w => { const why = Pact.wareWhy(S, w), name = Pact.outfits[w.item] ? Pact.outfits[w.item].name + ' copy' : w.item === 'mirShard' ? 'Mirage Shard' : Vow.names[w.item];
