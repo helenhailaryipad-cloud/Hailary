@@ -4951,3 +4951,18 @@ rooms (CSS "Three easy mini games" at the end of `stage.css`; prefixes `.bk-` / 
   height 900, width follows the screen (`g.w`). Rewarded runs `runTake('glide')`: gold / XP by score, chests at 1,500 / 4,000. `S.glide {best, runs}`.
 - Art (image model): `art-source/{blocks,petal,glide}/` -> `blocks-tiles`, `petal-tiles`, `glide-sprites` (4 x 2 of 256), backgrounds, covers by
   `scripts/build-minis-art.py`; chat preview: STORE. Tests: one PASS in test.mjs (rules, bots, saves, wiring).
+
+## Family play: Kid mode and Play together (2026-12-17)
+User: "many players have children; one round and the child plays the same game too". `src/family.js` (settings `Family`, UI below `FAMILY_UI`,
+CSS "Family play" `.fam-*`) adds a row to the lobbies of Bloom Blocks, Petal Swap and Skyward Glide: a Kid mode switch (per game) and Play
+together. Both are just for fun: no rewards, no records, no rewarded runs used; settings, names and the family score live per device in
+localStorage `wow-family` {kid{game}, names[2], kids[2], series{"a|b":[w1,w2]}} (never in the save).
+- Kid mode: Blocks deals only simple pieces (`kidOk`: up to 3 cells, the 2 x 2 square, the straight 4; bigger in the tray) and a board with no room
+  is wiped clean ("Fresh garden!", the run never ends); Petal plays the map level with no move limit (never lost, hint after 2.5 s, the map does not
+  move); Glide flies a slower sky (`kidSpeed0` 170 ... 270) with wider gaps (+90), a bump costs no heart ("Oops!") and the flight lands after `kidSecs`
+  60 s. Result `familyKidEnd`: "Well done!", three stars.
+- Play together (two players on one iPad, names typed in a pop-up, `familyDuoPop`): Blocks = one board, `duoPieces` 12 pieces each in turn, points
+  (and the streak) of a piece go to whoever placed it (`g.duo`); Petal = a free board without goals, `duoMoves` 8 swaps each in turn, each swap's
+  points with its chains go to its player (`Petal.credit`); Glide = each flies once ("Pass the iPad to ..."), a 🧸 Kid tick per player gives that turn
+  the kid rules. Two-player score pills (`familyScoreBar`), a "<name>'s turn" banner, result `familyEnd`: winner with a crown, the family score of the pair
+  ("Mama 3 : Emilio 2", draws change nothing, Reset in the pop-up). The Lobby kid switch also applies to two-player Blocks / Petal. Placeholders.

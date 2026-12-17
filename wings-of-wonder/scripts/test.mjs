@@ -18,7 +18,7 @@ vm.runInContext(fs.readFileSync('src/game-polish.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/minigame-engine.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/wardrobe-engine.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/party.js','utf8'),context);
-vm.runInContext(fs.readFileSync('src/burrow.js','utf8'),context);vm.runInContext(fs.readFileSync('src/blocks.js','utf8'),context);vm.runInContext(fs.readFileSync('src/petal.js','utf8'),context);vm.runInContext(fs.readFileSync('src/glide.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/burrow.js','utf8'),context);vm.runInContext(fs.readFileSync('src/family.js','utf8'),context);vm.runInContext(fs.readFileSync('src/blocks.js','utf8'),context);vm.runInContext(fs.readFileSync('src/petal.js','utf8'),context);vm.runInContext(fs.readFileSync('src/glide.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/talents.js','utf8'),context);vm.runInContext(fs.readFileSync('src/skills.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/siege.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/vow.js','utf8'),context);
@@ -2955,3 +2955,23 @@ if(G.reward(4000).items[0]!=='chest2'||G.starsOf(2000)!==2)throw Error('glide re
 s.glide={best:b.score,runs:1};if(!valid(s))throw Error('glide save');
 if(!runGames().includes('blocks')||!runGames().includes('glide')||!MINI_GAMES.some(x=>x[0]==='petal'))throw Error('wired');}`,context);
 console.log('PASS: Bloom Blocks, Petal Swap, Skyward Glide: block bursts and tray deals, match-3 levels / specials / always a move, one-touch flight with hearts and a feather shield; saves and Mini Games rows');
+vm.runInContext(`{let seed=11;const rng=()=>{seed=(Math.imul(seed,1103515245)+12345)>>>0;return seed/4294967296};
+// Kid mode: simple pieces only and the board never fills up; Play together: turns alternate, points go to the one who placed
+const B=Blocks;let g=B.create(rng,{kid:true}),n=0,fresh=0;while(n<1500){let done=false;for(let i=0;i<3&&!done;i++){const p=g.tray[i];if(!p)continue;if(!B.kidOk(p.s))throw Error('kid piece');for(let q=0;q<81&&!done;q++)if(B.fits(g,p.s,q/9|0,q%9)){if(B.place(g,i,q/9|0,q%9,rng).fresh)fresh++;done=true}}if(!done||g.over)throw Error('kid blocks ended');n++}if(!fresh)throw Error('fresh garden');
+let d=B.create(rng,{duo:true}),who=[];while(!d.over){let done=false;for(let i=0;i<3&&!done;i++){const p=d.tray[i];if(!p)continue;for(let q=0;q<81&&!done;q++)if(B.fits(d,p.s,q/9|0,q%9)){who.push(B.place(d,i,q/9|0,q%9,rng).who);done=true}}if(!done)break}
+if(who.slice(0,6).join('')!=='010101'||d.duo.pts[0]+d.duo.pts[1]!==d.score||who.length>2*B.duoPieces)throw Error('blocks duo');
+// Petal: kid levels are never lost; a duo board has no goals, swaps alternate and each swap's points go to its player
+const P=Petal,k=P.create(4,rng,{kid:true});k.moves=0;if(P.settle(k,rng)==='lost'||k.lost)throw Error('kid petal lost');
+const pd=P.create(1,rng,{duo:true});if(pd.goals.length||pd.moves!==2*P.duoMoves)throw Error('duo board');let turns=0;
+while(!pd.lost&&turns<40){const h=P.hint(pd),bf=pd.score,w=pd.duo.turn;if(!h)throw Error('duo hint');const sv=P.swap(pd,h[0],h[1]);let c=sv.combo;for(let x=0;x<40;x++){const r=P.resolve(pd,c);c=null;if(!r)break;P.fall(pd,rng)}P.settle(pd,rng);P.credit(pd,bf,w);if(pd.duo.turn===w)throw Error('duo turn');turns++}
+if(turns!==2*P.duoMoves||pd.duo.pts[0]+pd.duo.pts[1]!==pd.score||!pd.duo.pts[0]||!pd.duo.pts[1])throw Error('petal duo');
+// Glide kid: a spire bump costs no heart, a slower and wider sky, the flight lands by itself after a minute
+const G=Glide,a=G.create(3,true),b=G.create(3);if(!(G.speed(a)<G.speed(b))||!(G.gap(a)>G.gap(b)))throw Error('kid sky');G.beat(a);a.things=[{k:'gate',x:G.heroX,mid:100,gap:120,w:92}];a.y=600;a.vy=0;let ev=G.step(a,.01);if(!ev.some(x=>x.e==='oops')||a.hearts!==3)throw Error('kid bump');
+a.things=[];let t=0;while(!a.over&&t<60*90){if(a.vy>120&&a.y>420||a.y>700)G.beat(a);G.step(a,1/60);t++}if(!a.over||a.hearts!==3||a.t<G.kidSecs-.1||a.t>G.kidSecs+.1)throw Error('kid landing');
+// Family settings: names are cleaned, the family score counts per pair, a draw changes nothing
+const fls=new Map(),fg=localStorage.getItem,fs=localStorage.setItem;localStorage.getItem=k=>fls.has(k)?fls.get(k):null;localStorage.setItem=(k,v)=>fls.set(k,String(v));
+if(Family.clean(' <b>Mama</b> & co ')!=='bMama/b co'||Family.clean('x'.repeat(30)).length!==14)throw Error('clean');
+const nm=['Mama','Emilio'];Family.reset(nm);Family.win(nm,0);Family.win(nm,1);Family.win(nm,0);Family.win(nm,-1);const sr=Family.series(nm);if(sr[0]!==2||sr[1]!==1||Family.winner([5,5])!==-1||Family.winner([3,9])!==1)throw Error('series');
+Family.setKid('petal',true);if(!Family.kid('petal')||Family.kid('blocks'))throw Error('kid toggle');Family.setKid('petal',false);Family.reset(nm);localStorage.getItem=fg;localStorage.setItem=fs;
+if(typeof familyBar!=='function'||!familyBar('glide').includes('Play together'))throw Error('family ui');}`,context);
+console.log('PASS: Family play: kid mode (simple pieces and a board that never fills, no move limit, a slow one-minute flight without lost hearts), Play together on one iPad (alternating turns, points to the player, family score per pair)');

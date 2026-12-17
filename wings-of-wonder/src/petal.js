@@ -20,8 +20,13 @@ const Petal = {
   stars(left) { return left >= 6 ? 3 : left >= 3 ? 2 : 1; },
   reward(n) { const items = n % 10 === 0 ? ['chest2'] : n % 5 === 0 ? ['chest1'] : []; return { gold: Math.min(2000, 200 + 20 * n), xp: Math.min(180, 20 + 2 * n), items }; },
   starPearls: 20,                       // Moon Pearls for every star earned for the first time
-  create(n, rng = Math.random) {
+  // Family play (family.js): kid mode = the level without a move limit (it is never lost); Play together = a free board
+  // without goals, `duoMoves` swaps each in turn, each swap's points (with its chains) go to the player who made it.
+  duoMoves: 8,
+  create(n, rng = Math.random, opt = {}) {
     const L = this.level(n), g = { n, kinds: L.kinds, moves: L.moves, goals: L.goals.map(x => ({ ...x, got: 0 })), score: 0, seq: 0, cells: [], made: 0, chain: 0, won: false, lost: false };
+    if (opt.kid) g.kid = true;
+    if (opt.duo) { g.duo = { turn: 0, pts: [0, 0] }; g.goals = []; g.moves = 2 * this.duoMoves; g.kinds = 6; }
     for (let i = 0; i < 64; i++) { let k; do k = Math.floor(rng() * g.kinds); while (this.wouldMatch(g, i, k)); g.cells[i] = this.tile(g, k); }
     if (!this.hasMove(g)) this.shuffle(g, rng);
     return g;
@@ -113,8 +118,9 @@ const Petal = {
   goalsDone(g) { return g.goals.every(x => x.got >= x.n); },
   // After the board settles: won / lost; a board without moves is shuffled.
   settle(g, rng = Math.random) {
-    if (this.goalsDone(g)) { g.won = true; g.score += g.moves * 120; return 'won'; }
-    if (g.moves <= 0) { g.lost = true; return 'lost'; }
+    if (g.duo) { if (g.moves <= 0) { g.lost = true; return 'over'; } }   // lost = finished, for the shared checks
+    else if (this.goalsDone(g)) { g.won = true; if (!g.kid) g.score += g.moves * 120; return 'won'; }
+    else if (g.moves <= 0 && !g.kid) { g.lost = true; return 'lost'; }
     if (!this.hasMove(g)) { this.shuffle(g, rng); return 'shuffle'; }
     return '';
   },
@@ -126,6 +132,8 @@ const Petal = {
   shuffle(g, rng = Math.random) {
     for (let t = 0; t < 60; t++) { const list = g.cells.slice(); for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; } g.cells = list; if (!this.runs(g).length && this.hasMove(g)) return; }
   },
+  // Play together: the points of one swap (and everything it set off) go to the player whose turn it was.
+  credit(g, before, who) { if (!g.duo) return; g.duo.pts[who] += g.score - before; g.duo.turn = 1 - who; },
   // A move the board allows (for the hint and the tests): [a, b] or null.
   hint(g) {
     for (let i = 0; i < 64; i++) for (const j of [i + 1, i + 8]) { if (!this.adj(i, j)) continue; if (g.cells[i].sp >= 3 || g.cells[j].sp >= 3) return [i, j];
@@ -140,10 +148,11 @@ if (typeof module !== 'undefined') module.exports = { Petal };
 
 // PETAL_UI
 let ptG = null, ptVis = null, ptBusy = false, ptSel = -1, ptFx = [], ptRaf = 0, ptHintAt = 0, ptMapN = 0;
+const ptHintMs = () => ptG?.kid ? 2500 : 6000;   // kid mode shows the hint sooner
 function petalState() { if (!S.petal) S.petal = { lv: 0, st: {} }; return S.petal; }
 function petalTotalStars() { return Object.values(petalState().st).reduce((a, b) => a + b, 0); }
 function showPetal() {
-  const p = petalState(), next = p.lv + 1, top = next + 4, from = Math.max(1, next - 12);
+  const p = petalState(), next = p.lv + 1, top = next + 4, from = Math.max(1, next - 12), kid = typeof Family !== 'undefined' && Family.kid('petal');
   const nodes = []; for (let n = top; n >= from; n--) nodes.push(n);
   $('#main').innerHTML = `<section class="ps-room ps-map" style="--ps-bg:url('${artPath('petal-bg')}');--ps-tiles:url('${artPath('petal-tiles')}')">
     <button class="ps-back" data-back onclick="go('games')" aria-label="Back to Mini Games">‹</button>
@@ -151,28 +160,34 @@ function showPetal() {
     <p class="ps-sum"><span>Level <b>${next}</b></span><span>★ <b>${petalTotalStars()}</b></span></p>
     <div class="ps-road" id="ptRoad">${nodes.map((n, i) => { const s = p.st[n] || 0, open = n <= next, cur = n === next, side = ['l', 'c', 'r', 'c'][n % 4];
       return `<button class="ps-node ${side} ${cur ? 'cur' : ''} ${open ? '' : 'lock'} ${s ? 'done' : ''}" ${open ? `onclick="petalOpen(${n})"` : 'disabled'}>${denPlain}<b>${n}</b>${s ? `<span class="ps-ns">${'★'.repeat(s)}${'☆'.repeat(3 - s)}</span>` : open ? '' : '<span class="ps-lock">🔒</span>'}${n % 10 === 0 ? '<i class="ps-gift">🎁</i>' : ''}</button>`; }).join('')}</div>
-    <div class="ps-acts"><button class="ps-gold" onclick="petalOpen(${next})">${denPlain}Play level ${next}</button></div>
+    ${typeof familyBar === 'function' ? familyBar('petal') : ''}
+    <div class="ps-acts"><button class="ps-gold" onclick="petalOpen(${next})">${denPlain}${kid ? '🧸 ' : ''}Play level ${next}</button></div>
   </section>`;
   const cur = $('#ptRoad .cur'); cur?.scrollIntoView?.({ block: 'center' });
 }
 function petalOpen(n) {
-  const L = Petal.level(n), p = petalState(), first = n > p.lv, rw = Petal.reward(n);
+  const L = Petal.level(n), p = petalState(), first = n > p.lv, rw = Petal.reward(n), kid = typeof Family !== 'undefined' && Family.kid('petal');
   bagArtVars?.();
-  popup(`<div class="ps-pop" style="--ps-tiles:url('${artPath('petal-tiles')}')"><h2>Level ${n}</h2><p class="ps-pgoal">Collect within <b>${L.moves}</b> moves</p>
+  popup(`<div class="ps-pop" style="--ps-tiles:url('${artPath('petal-tiles')}')"><h2>Level ${n}</h2><p class="ps-pgoal">${kid ? '🧸 Kid mode: <b>no move limit</b>' : `Collect within <b>${L.moves}</b> moves`}</p>
     <div class="ps-goals">${L.goals.map(x => `<span>${ptTileHtml(x.k)}<b>${x.n}</b></span>`).join('')}</div>
-    <p class="ps-pnote">${first ? `First clear: ${fmt(rw.gold)} gold${rw.items.length ? ' + ' + rw.items.map(id => WonderGear.bagItemById[id].name).join(', ') : ''} · ${Petal.starPearls} Moon Pearls a new star` : `Best: ${'★'.repeat(p.st[n] || 0)} · new stars pay ${Petal.starPearls} Moon Pearls`}</p>
-    <div class="ps-acts"><button class="ps-gold" onclick="$('#modal').close();petalStart(${n})">${denPlain}Start</button></div></div>`);
+    <p class="ps-pnote">${kid ? 'Just for fun: no rewards, the map stays where it is.' : first ? `First clear: ${fmt(rw.gold)} gold${rw.items.length ? ' + ' + rw.items.map(id => WonderGear.bagItemById[id].name).join(', ') : ''} · ${Petal.starPearls} Moon Pearls a new star` : `Best: ${'★'.repeat(p.st[n] || 0)} · new stars pay ${Petal.starPearls} Moon Pearls`}</p>
+    <div class="ps-acts"><button class="ps-gold" onclick="$('#modal').close();petalStart(${n},'${kid ? 'kid' : 'solo'}')">${denPlain}Start</button></div></div>`);
   $('#modal')?.classList?.add('bw-pop', 'ps-mpop');
 }
 function ptTileHtml(k, cls = '') { return `<i class="ps-t ${cls}" style="--tx:${k % 4};--ty:${k >> 2}"></i>`; }
-function petalStart(n) {
-  ptG = Petal.create(n); ptVis = new Map(); ptBusy = false; ptSel = -1; ptFx = []; ptHintAt = performance.now() + 6000;
+function petalDuo() { famEnsure('petal'); petalStart(1, 'duo'); }
+function ptTopHtml() {
+  const g = ptG; if (!g) return '';
+  if (g.duo) return familyScoreBar(g.lost ? -1 : g.duo.turn, g.duo.pts, `<span class="fam-left">${Math.max(0, g.moves)} swaps left</span>`);
+  return `<span class="ps-lv">Level ${g.n}</span><span class="ps-moves ${g.kid ? 'kid' : ''}">${g.kid ? '🧸 Moves' : 'Moves'}<b id="ptMoves">${g.kid ? '∞' : g.moves}</b></span>`;
+}
+function petalStart(n, mode = 'solo') {
+  ptG = Petal.create(n, Math.random, { kid: mode === 'kid', duo: mode === 'duo' }); ptVis = new Map(); ptBusy = false; ptSel = -1; ptFx = []; ptHintAt = performance.now() + ptHintMs();
   ptG.cells.forEach((t, i) => ptVis.set(t.id, { x: i % 8, y: (i >> 3) - 8 - (7 - (i >> 3)) * .3, s: 1 }));
   screenChangedAt = Date.now();
   $('#main').innerHTML = `<section class="ps-room ps-play" style="--ps-bg:url('${artPath('petal-bg')}');--ps-tiles:url('${artPath('petal-tiles')}')">
-    <div class="ps-top"><button class="ps-back" data-back onclick="petalQuit()" aria-label="Back">‹</button><span class="ps-lv">Level ${n}</span>
-      <span class="ps-moves">Moves<b id="ptMoves">${ptG.moves}</b></span></div>
-    <div class="ps-goalbar" id="ptGoals"></div>
+    <div class="ps-top ${mode}"><button class="ps-back" data-back onclick="petalQuit()" aria-label="Back">‹</button><div class="ps-topin" id="ptTop">${ptTopHtml()}</div></div>
+    ${mode === 'duo' ? '' : '<div class="ps-goalbar" id="ptGoals"></div>'}
     <div class="ps-boardwrap"><canvas id="ptCanvas"></canvas></div>
     <p class="ps-tip">Swap two neighbouring flowers to line up three or more.</p>
   </section>`;
@@ -181,7 +196,7 @@ function petalStart(n) {
   ptBusy = true; setTimeout(() => { ptBusy = false; }, 700);
 }
 function petalHud() {
-  if (!ptG) return; const m = $('#ptMoves'); if (m) m.textContent = ptG.moves;
+  if (!ptG) return; const tp = $('#ptTop'); if (tp) tp.innerHTML = ptTopHtml();
   const gl = $('#ptGoals'); if (gl) gl.innerHTML = ptG.goals.map(x => `<span class="${x.got >= x.n ? 'ok' : ''}">${ptTileHtml(x.k)}<b>${x.got >= x.n ? '✓' : x.n - x.got}</b></span>`).join('') + `<span class="ps-sc">Score<b>${fmt(ptG.score)}</b></span>`;
 }
 function petalQuit() {
@@ -192,7 +207,7 @@ function petalStop() { cancelAnimationFrame(ptRaf); ptRaf = 0; ptG = null; }
 let ptDrag = null;
 function ptCell(e) { const cv = $('#ptCanvas'), r = cv.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / r.width * 8), y = Math.floor((e.clientY - r.top) / r.height * 8); return x >= 0 && y >= 0 && x < 8 && y < 8 ? y * 8 + x : -1; }
 function ptDown(e) {
-  if (!ptG || ptBusy || ptG.won || ptG.lost) return; const i = ptCell(e); if (i < 0) return; e.preventDefault(); ptHintAt = performance.now() + 6000;
+  if (!ptG || ptBusy || ptG.won || ptG.lost) return; const i = ptCell(e); if (i < 0) return; e.preventDefault(); ptHintAt = performance.now() + ptHintMs();
   if (ptSel >= 0 && Petal.adj(ptSel, i)) { const a = ptSel; ptSel = -1; ptTry(a, i); return; }
   ptSel = ptSel === i ? -1 : i; ptDrag = { i, x: e.clientX, y: e.clientY };
 }
@@ -205,6 +220,7 @@ function ptMove(e) {
 const ptWait = ms => new Promise(r => setTimeout(r, ms));
 async function ptTry(a, b) {
   const g = ptG; ptBusy = true;
+  const before = g.score, who = g.duo ? g.duo.turn : 0;
   const res = Petal.swap(g, a, b);
   if (!res.ok) { // a little shake back: show the swap, then return it
     const A = g.cells[a], B = g.cells[b], va = ptVis.get(A.id), vb = ptVis.get(B.id);
@@ -221,10 +237,11 @@ async function ptTry(a, b) {
     await ptWait(260);
   }
   if (ptG !== g) return;
-  const end = Petal.settle(g); petalHud();
+  const end = Petal.settle(g); Petal.credit(g, before, who); petalHud();
+  if (g.duo && end !== 'over') familyTurnFlash(g.duo.turn);
   if (end === 'shuffle') { for (let i = 0; i < 64; i++) { const v = ptVis.get(g.cells[i].id); if (v) { v.x = i % 8; v.y = i >> 3; } } ptFx.push({ kind: 'word', x: 3.5, y: 3.5, t: 0, text: 'Shuffle!' }); await ptWait(400); }
-  ptHintAt = performance.now() + 6000; ptBusy = false;
-  if (end === 'won' || end === 'lost') setTimeout(() => petalEnd(g), 650);
+  ptHintAt = performance.now() + ptHintMs(); ptBusy = false;
+  if (end === 'won' || end === 'lost' || end === 'over') setTimeout(() => petalEnd(g), 650);
 }
 function ptFrame(now) {
   const cv = $('#ptCanvas'); if (!cv || !ptG) { ptRaf = 0; return; }
@@ -261,6 +278,8 @@ function ptFrame(now) {
 function petalEnd(g) {
   if (ptG !== g) return;
   const p = petalState(), n = g.n;
+  if (g.duo) { petalStop(); familyEnd(g.duo.pts, g.made + ' blossoms made'); return; }
+  if (g.kid) { petalStop(); familyKidEnd('petal', g.score, 'Level ' + n, `petalStart(${n},'kid')`); return; }
   if (!g.won) { petalStop(); resultShow({ win: false, title: 'Out of Moves', kicker: 'Level ' + n, score: g.score, body: `<div class="ps-goals end" style="--ps-tiles:url('${artPath('petal-tiles')}')">${g.goals.map(x => `<span class="${x.got >= x.n ? 'ok' : ''}">${ptTileHtml(x.k)}<b>${x.got}/${x.n}</b></span>`).join('')}</div>`,
     buttons: [['Try again', 'gold', `petalStart(${n})`], ['Map', 'violet', "go('petal')"]] }); return; }
   const stars = Petal.stars(g.moves), first = n > p.lv, old = p.st[n] || 0, newStars = Math.max(0, stars - old);
