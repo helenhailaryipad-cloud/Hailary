@@ -17,33 +17,41 @@ const Album = {
   maxLv: 30, rarMul: [1, 1.5, 2.2], tierStep: 3, tierMax: 10, tierPct: .3, resStep: 20, resPct: .05,
   wildDrop: .015, wildMust: 2,
   sets: [
-    { id: 'gl', name: 'Guardian Legends', src: 'Guardian Hunt: a guardian you defeat may leave its card.', go: "go('dungeons')", stats: { attack: 30, penetration: 12 }, odds: .2,
+    { id: 'gl', hint: 'Guardian Hunt', name: 'Guardian Legends', src: 'Guardian Hunt: a guardian you defeat may leave its card.', go: "go('dungeons')", stats: { attack: 30, penetration: 12 }, odds: .2,
       cards: [['mistwood', 'Thornwing Guardian'], ['moonfall', 'The Hollow Moon'], ['emberpeak', 'Ashen Crown'], ['coral', 'Pearlfin Empress'], ['frost', 'Snowbell Matriarch'], ['honey', 'Honeythorn King'], ['storm', 'Tempest Roc'], ['crystal', 'Prism Antler'], ['sunspire', 'Aurelion the Dawnkeeper']] },
-    { id: 'eg', name: 'Elder Guardians', src: 'Tier guardians (T7 and up) in Guardian Hunt.', go: "go('dungeons')", stats: { health: 600, defense: 12 }, odds: .2,
+    { id: 'eg', hint: 'Guardian Hunt T7+', name: 'Elder Guardians', src: 'Tier guardians (T7 and up) in Guardian Hunt.', go: "go('dungeons')", stats: { health: 600, defense: 12 }, odds: .2,
       cards: [['guardian-t7', 'Jade Antlerwolf'], ['guardian-t8', 'Sapphire Bastion'], ['guardian-t9', 'Ruby Gryphon'], ['guardian-t10', 'Gilded Serpent'], ['guardian-t11', 'Amethyst Dreamwing'], ['guardian-t12', 'Coral Hydra'], ['guardian-t13', 'Glacier Mammoth'], ['guardian-t14', 'Ember Mantis'], ['guardian-t15', 'Mossback Tusk']] },
-    { id: 'tw', name: 'Titans of the Wild', src: 'Tomb Searching chests in the Mossy Wing and the Front Court (Ancient Titans).', go: "titanOpen('tomb')", stats: { elementalAttack: 12, attack: 20 }, odds: .25,
+    { id: 'tw', hint: 'Tomb chests', name: 'Titans of the Wild', src: 'Tomb Searching chests in the Mossy Wing and the Front Court (Ancient Titans).', go: "titanOpen('tomb')", stats: { elementalAttack: 12, attack: 20 }, odds: .25,
       cards: [['titan-tortoise', 'Mossback'], ['titan-eagle', 'Galecrest'], ['titan-stag', 'Grovehorn'], ['titan-bear', 'Ironpelt'], ['titan-lion', 'Stonemane'], ['titan-wolf', 'Frostfang'], ['titan-serpent', 'Tidecoil'], ['titan-ram', 'Cragspire'], ['titan-owl', 'Moonwatch']] },
-    { id: 'te', name: 'Elder Titans', src: 'Tomb Searching chests in the Grand Hall, the Gilded Vault and the Sun Altar.', go: "titanOpen('tomb')", stats: { health: 500, elementalDefense: 12 }, odds: .25,
+    { id: 'te', hint: 'Tomb Grand Hall', name: 'Elder Titans', src: 'Tomb Searching chests in the Grand Hall, the Gilded Vault and the Sun Altar.', go: "titanOpen('tomb')", stats: { health: 500, elementalDefense: 12 }, odds: .25,
       cards: [['titan-tiger', 'Thunderstripe'], ['titan-mammoth', 'Rimetusk'], ['titan-golem', 'Quartzheart'], ['titan-phoenix', 'Cinderplume'], ['titan-moth', 'Lunaveil'], ['titan-behemoth', 'Duskhorn'], ['titan-kirin', 'Cloudmane'], ['titan-griffin', 'Sungriff'], ['titan-dragon', 'Aurelion']] },
-    { id: 'gf', name: 'Garden Friends', src: 'Sky Garden: a harvest sometimes brings a friend\'s card.', go: "go('garden')", stats: { health: 400, defense: 10 }, odds: .08,
+    { id: 'gf', hint: 'Garden harvest', name: 'Garden Friends', src: 'Sky Garden: a harvest sometimes brings a friend\'s card.', go: "go('garden')", stats: { health: 400, defense: 10 }, odds: .08,
       cards: [['garden-hen', 'Hen'], ['garden-cow', 'Cow'], ['garden-sheep', 'Sheep'], ['garden-pig', 'Piglet'], ['garden-pet-dog', 'Biscuit the Pup'], ['garden-pet-cat', 'Marmalade the Cat'], ['garden-pet-bunny', 'Clover the Bunny'], ['garden-pet-hedgehog', 'Bramble the Hedgehog'], ['garden-pet-fox', 'Ember the Fox Cub']] },
-    { id: 'cm', name: 'Celestial Maidens', full: true, src: 'Star Rites: every pull may reveal a maiden.', go: "go('rites')", stats: { attack: 26, health: 260 }, odds: .03, tick: ['pull'],
+    { id: 'cm', hint: 'Star Rites', name: 'Celestial Maidens', full: true, src: 'Star Rites: every pull may reveal a maiden.', go: "go('rites')", stats: { attack: 26, health: 260 }, odds: .03, tick: ['pull'],
       cards: [['album-maidens-0', 'Dawnfeather'], ['album-maidens-1', 'Moonquill Priestess'], ['album-maidens-2', 'Starweaver'], ['album-maidens-3', 'Rainveil'], ['album-maidens-4', 'Rosebloom'], ['album-maidens-5', 'Thunder Valkyrie'], ['album-maidens-6', 'Sun Empress'], ['album-maidens-7', 'Aurora Queen'], ['album-maidens-8', 'Prism Seraph']] },
-    { id: 'de', name: 'Dragon Era', full: true, src: 'Resource Realms and the gear halls: every run may bring a dragon.', go: "go('realms')", stats: { attack: 24, elementalAttack: 10 }, odds: .1, tick: ['realm'],
+    { id: 'dn', hint: 'EXP Forest', name: 'Dragon Nursery', full: true, src: 'EXP Forest runs and Resource Realms: a dragon egg, a hatchling or a grown dragon.', go: "go('expLobby')", stats: { attack: 24, penetration: 10 }, odds: .1, tick: ['expdun', 'realm'],
+      cards: [['album-nursery-0', 'Sun Egg'], ['album-nursery-1', 'Sunling'], ['album-nursery-2', 'Sunwing Drake'], ['album-nursery-3', 'Tide Egg'], ['album-nursery-4', 'Tideling'], ['album-nursery-5', 'Tidecrest Drake'], ['album-nursery-6', 'Star Egg'], ['album-nursery-7', 'Starling'], ['album-nursery-8', 'Starcrown Drake']] },
+    { id: 'de', hint: 'Resource Realms', name: 'Dragon Era', full: true, src: 'Resource Realms and the gear halls: every run may bring a dragon.', go: "go('realms')", stats: { attack: 24, elementalAttack: 10 }, odds: .1, tick: ['realm'],
       cards: [['album-dragons-0', 'Verdant Wyrm'], ['album-dragons-1', 'Tidefin Dragon'], ['album-dragons-2', 'Magmaheart'], ['album-dragons-3', 'Sunhalo Dragon'], ['album-dragons-4', 'Stormsilver'], ['album-dragons-5', 'Rosequartz Drake'], ['album-dragons-6', 'Rimefang'], ['album-dragons-7', 'Nebula Wyrm'], ['album-dragons-8', 'Rainbow Celestial']] },
-    { id: 'sp', name: 'Sky Phantoms', full: true, src: 'Cloud War defenders and Cloud Hunt beasts.', go: "go('cloudWar')", stats: { health: 520, elementalDefense: 10 }, odds: .1, tick: ['carnage', 'cloudhunt'],
+    { id: 'sp', hint: 'Cloud War', name: 'Sky Phantoms', full: true, src: 'Cloud War defenders and Cloud Hunt beasts.', go: "go('cloudWar')", stats: { health: 520, elementalDefense: 10 }, odds: .1, tick: ['carnage', 'cloudhunt'],
       cards: [['album-phantoms-0', 'Cloud Lamb'], ['album-phantoms-1', 'Breeze Fox'], ['album-phantoms-2', 'Thunder Owl'], ['album-phantoms-3', 'Skykoi'], ['album-phantoms-4', 'Mist Stag'], ['album-phantoms-5', 'Sky Whale Calf'], ['album-phantoms-6', 'Lightning Wolf'], ['album-phantoms-7', 'Storm Griffin'], ['album-phantoms-8', 'Dawncloud Phoenix']] },
-    { id: 'fs', name: 'Festival Spirits', full: true, src: 'The featured mini game, Pet Siege and Twin Mirage runs.', go: "go('games')", stats: { health: 450, defense: 10 }, odds: .2, tick: ['arcade', 'siege', 'mirage'],
+    { id: 'fs', hint: 'Mini games', name: 'Festival Spirits', full: true, src: 'The featured mini game, Pet Siege and Twin Mirage runs.', go: "go('games')", stats: { health: 450, defense: 10 }, odds: .2, tick: ['arcade', 'siege', 'mirage'],
       cards: [['album-festival-0', 'Lantern Sprite'], ['album-festival-1', 'Confetti Bunny'], ['album-festival-2', 'Balloon Kitten'], ['album-festival-3', 'Cake Fairy'], ['album-festival-4', 'Firework Fox'], ['album-festival-5', 'Songbird'], ['album-festival-6', 'Carousel Unicorn'], ['album-festival-7', 'Parade Dragon'], ['album-festival-8', 'Festival Queen']] },
-    { id: 'gc', name: 'Guild Chronicle', full: true, src: 'Guild sign-in, Guild Beast, Guild War and Ally Help.', go: "go('cityGuild')", stats: { attack: 22, defense: 10 }, odds: .2, tick: ['guildsign', 'guildhit', 'guildwar', 'allyhelp'],
+    { id: 'gc', hint: 'Guild', name: 'Guild Chronicle', full: true, src: 'Guild sign-in, Guild Beast, Guild War and Ally Help.', go: "go('cityGuild')", stats: { attack: 22, defense: 10 }, odds: .2, tick: ['guildsign', 'guildhit', 'guildwar', 'allyhelp'],
       cards: [['album-guild-0', 'Banner Bearer'], ['album-guild-1', 'Shield Maiden'], ['album-guild-2', 'Elven Healer'], ['album-guild-3', 'Forgemaster'], ['album-guild-4', 'Scout Ranger'], ['album-guild-5', 'Battle Mage'], ['album-guild-6', 'Knight Commander'], ['album-guild-7', 'Dragon Rider'], ['album-guild-8', 'Guild Sovereign']] },
-    { id: 'ah', name: "Adventurers' Hall", full: true, src: 'Sky Arena and Sky Contest fights.', go: "playSection=3;go('cityGameplay')", stats: { attack: 24, penetration: 10 }, odds: .15, tick: ['arena', 'contest'],
+    { id: 'ah', hint: 'Sky Arena', name: "Adventurers' Hall", full: true, src: 'Sky Arena and Sky Contest fights.', go: "playSection=3;go('cityGameplay')", stats: { attack: 24, penetration: 10 }, odds: .15, tick: ['arena', 'contest'],
       cards: [['album-adventurers-0', 'Treasure Hunter'], ['album-adventurers-1', 'Beast Tamer'], ['album-adventurers-2', 'Sky Pirate'], ['album-adventurers-3', 'Dune Wanderer'], ['album-adventurers-4', 'Peak Climber'], ['album-adventurers-5', 'Sea Explorer'], ['album-adventurers-6', 'Alchemist'], ['album-adventurers-7', 'Wandering Bard'], ['album-adventurers-8', 'Sky Archmage']] },
-    { id: 'ar', name: 'Ancient Relics', full: true, src: 'Gear Hunt draws and Material Dungeons.', go: "go('huntHall')", stats: { health: 480, penetration: 10 }, odds: .06, tick: ['hunt', 'matdun'],
+    { id: 'ar', hint: 'Gear Hunt', name: 'Ancient Relics', full: true, src: 'Gear Hunt draws and Material Dungeons.', go: "go('huntHall')", stats: { health: 480, penetration: 10 }, odds: .06, tick: ['hunt', 'matdun'],
       cards: [['album-relics-0', 'Rune Stone'], ['album-relics-1', 'Wayfinder Compass'], ['album-relics-2', 'Crystal Hourglass'], ['album-relics-3', 'Sunscepter'], ['album-relics-4', 'Hoard Egg'], ['album-relics-5', 'Star Map'], ['album-relics-6', 'Winged Crown'], ['album-relics-7', 'Chalice of Light'], ['album-relics-8', 'World Tree Seed']] },
-    { id: 'pg', name: 'Pet Gallery', src: 'Pet Summon: every draw may bring a pet card.', go: "petOpen('Summon')", stats: { attack: 20, health: 300 }, odds: .05, tick: ['summon'],
+    { id: 'pg', hint: 'Pet Summon', name: 'Pet Gallery', src: 'Pet Summon: every draw may bring a pet card.', go: "petOpen('Summon')", stats: { attack: 20, health: 300 }, odds: .05, tick: ['summon'],
       cards: [['familiar-24', 'Crescentwing'], ['familiar-27', 'Bloomwing'], ['familiar-28', 'Tideglass'], ['familiar-34', 'Eclipse Halo'], ['familiar-36', 'Pearl Seraph'], ['familiar-40', 'Mooncoil'], ['familiar-41', 'Obsidian Flare'], ['familiar-42', 'Aurora Ribbon'], ['familiar-43', 'Starborn']] }
   ],
+  // side tabs; a tab with several sets shows them as pages (chips under the cards). 'fish' = the Fish Journal as card pages.
+  tabs: [{ id: 'guardians', name: 'Guardians', sets: ['gl', 'eg'] }, { id: 'titans', name: 'Ancient Titans', sets: ['tw', 'te'] }, { id: 'goddess', name: 'Celestial Maidens', sets: ['cm'] },
+    { id: 'festival', name: 'Festival', sets: ['fs'] }, { id: 'adventurers', name: 'Adventurers', sets: ['ah'] }, { id: 'guild', name: 'Guild Chronicle', sets: ['gc'] },
+    { id: 'dragons', name: 'Dragon Era', sets: ['dn', 'de'] }, { id: 'phantoms', name: 'Sky Phantoms', sets: ['sp'] }, { id: 'relics', name: 'Ancient Relics', sets: ['ar'] },
+    { id: 'garden', name: 'Garden Friends', sets: ['gf'] }, { id: 'pets', name: 'Pet Gallery', sets: ['pg'] }, { id: 'fish', name: 'Moonwater Fish', sets: [] }],
+  tabOf(sid) { return this.tabs.find(t => t.sets.includes(sid)); },
   set(id) { return this.sets.find(x => x.id === id); },
   cardId(set, i) { return set + ':' + i; },
   all() { return this.sets.flatMap(x => x.cards.map((c, i) => x.id + ':' + i)); },
@@ -53,7 +61,8 @@ const Album = {
   lv(s, id) { return this.data(s).l[id] || 0; },
   copies(s, id) { return this.data(s).c[id] || 0; },
   wild(s) { return this.data(s).w || 0; },
-  wildCost(lv) { return 5 + Math.floor(lv / 2); },
+  copyCost(lv) { return lv < 10 ? 1 : lv < 20 ? 2 : 3; },
+  wildCost(lv) { return this.copyCost(lv) * (4 + Math.floor(lv / 2)); },
   // stats of one card at level lv
   stats(id, lv) { const c = this.card(id); if (!c || lv <= 0) return {}; const o = {}; for (const [k, v] of Object.entries(c.set.stats)) o[k] = Math.round(v * lv * this.rarMul[c.rar]); return o; },
   // add one copy: activates at Lv. 0, else one spare copy
@@ -80,19 +89,20 @@ const Album = {
   ascendWhy(s, id) {
     const lv = this.lv(s, id); if (!this.card(id)) return 'Unknown card.'; if (!lv) return 'Collect this card first.';
     if (lv >= this.maxLv) return 'Max level.';
-    if (this.copies(s, id) < 1 && this.wild(s) < this.wildCost(lv)) return 'Needs one more copy of this card or ' + this.wildCost(lv) + ' Wonder Cards.';
+    if (this.copies(s, id) < this.copyCost(lv) && this.wild(s) < this.wildCost(lv)) return 'Needs ' + this.copyCost(lv) + ' more cop' + (this.copyCost(lv) > 1 ? 'ies' : 'y') + ' of this card or ' + this.wildCost(lv) + ' Wonder Cards.';
     return '';
   },
   // copy first, else Wonder Cards (or force 'wild')
   ascend(s, id, use) {
-    if (this.ascendWhy(s, id)) return null; const v = this.ensure(s), lv = v.l[id], cost = this.wildCost(lv);
-    let by = use === 'wild' ? 'wild' : (v.c[id] || 0) > 0 ? 'copy' : 'wild';
+    if (this.ascendWhy(s, id)) return null; const v = this.ensure(s), lv = v.l[id], cost = this.wildCost(lv), cc = this.copyCost(lv);
+    let by = use === 'wild' ? 'wild' : (v.c[id] || 0) >= cc ? 'copy' : 'wild';
     if (by === 'wild' && (v.w || 0) < cost) by = 'copy';
-    if (by === 'copy') { if ((v.c[id] || 0) < 1) return null; v.c[id]--; if (!v.c[id]) delete v.c[id]; } else v.w -= cost;
-    v.l[id] = lv + 1; return { id, lv: lv + 1, by, cost: by === 'wild' ? cost : 1 };
+    if (by === 'copy') { if ((v.c[id] || 0) < cc) return null; v.c[id] -= cc; if (!v.c[id]) delete v.c[id]; } else v.w -= cost;
+    v.l[id] = lv + 1; return { id, lv: lv + 1, by, cost: by === 'wild' ? cost : cc };
   },
   canAscend(s, id) { return !this.ascendWhy(s, id); },
-  setDue(s, sid) { const x = this.set(sid); return !!x && x.cards.some((c, i) => this.copies(s, sid + ':' + i) > 0 && this.lv(s, sid + ':' + i) < this.maxLv); },
+  setDue(s, sid) { const x = this.set(sid); return !!x && x.cards.some((c, i) => this.canAscend(s, sid + ':' + i) && this.copies(s, sid + ':' + i) >= this.copyCost(this.lv(s, sid + ':' + i))); },
+  tabDue(s, tid) { const t = this.tabs.find(t => t.id === tid); return !!t && t.sets.some(x => this.setDue(s, x)); },
   due(s) { return this.sets.some(x => this.setDue(s, x.id)); },
   // set tier: lowest card level / tierStep
   tier(s, sid) { const x = this.set(sid); return Math.min(this.tierMax, Math.floor(Math.min(...x.cards.map((c, i) => this.lv(s, sid + ':' + i))) / this.tierStep)); },
@@ -121,44 +131,70 @@ const Album = {
 globalThis.Album = Album;
 
 // ---------------------------------------------------------------------------------------------------- ALBUM_UI
-// Screen `album`: a light book page. Top: ribbon "Wonder Album", the set name and its activation tier, Resonance. Middle: nine
-// cards (3 x 3, level badge, rarity frame, padlock chip when not collected, red dot when it can ascend). Below: the chosen card's
-// stats now (+next), its cost (a copy n/1 or Wonder Cards n/m) and Ascend. Right: set tabs (+ Moonwater Fish). Bottom: Back,
-// Resonance, Study (rules). Opened from the home drawer "Cards".
-let albumSet = 'gl', albumSel = '', albumFrom = 'home';
+// Screen `album`: a light book page. Top: ribbon "Wonder Album", the set name and its activation tier. Middle: nine cards (3 x 3,
+// level badge, rarity frame; a card not collected yet is grey with "Obtain: <source>"; red dot when it can ascend). Below: the chosen
+// card's stats now (+next), its cost (copies n/m or Wonder Cards n/m) and Ascend; page chips when the tab has several sets. Right: tabs.
+// The Moonwater Fish tab shows the Fish Journal as card pages (count caught, stats per catch). Bottom: Resonance, Study.
+let albumTabId = 'guardians', albumSet = 'gl', albumSel = '', albumFrom = 'home', albumFishPage = 0, albumFishSel = '';
 const AL_RAR = ['r', 'e', 'l'];
+const alPlain = () => typeof denPlain !== 'undefined' ? denPlain : '';
 function albumOpen(from) { albumFrom = from || 'home'; go('album'); }
 function albumBack() { go(albumFrom === 'fishing' ? 'fishing' : 'home'); }
-function albumTab(id) { if (id === 'fish') { cardsBack = 'album'; selectedFishCard = ''; go('cards'); return; } albumSet = id; albumSel = ''; showAlbum(); }
+function albumTab(id) { const t = Album.tabs.find(t => t.id === id); if (!t) return; albumTabId = id; if (t.sets.length) albumSet = t.sets.find(x => Album.setDue(S, x)) || t.sets[0]; albumSel = ''; showAlbum(); }
+function albumPage(sid) { albumSet = sid; albumSel = ''; showAlbum(); }
 function albumPick(id) { albumSel = id; showAlbum(); }
 function albumLabel(k) { return (WonderGear.labels && WonderGear.labels[k]) || k; }
 function albumWildIcon(cls = '') { return `<i class="al-wild ${cls}" aria-hidden="true"><b>✦</b></i>`; }
 function albumCardHtml(id, small) {
-  const c = Album.card(id), lv = Album.lv(S, id), own = lv > 0, dot = Album.copies(S, id) > 0 && lv < Album.maxLv;
-  return `<button class="al-card al-${AL_RAR[c.rar]}${c.full ? ' full' : ''}${own ? '' : ' off'}${id === albumSel ? ' on' : ''}${small ? ' sm' : ''}" onclick="albumPick('${id}')" aria-label="${esc(c.name)}">${typeof denPlain !== 'undefined' ? denPlain : ''}<span class="al-art"><img src="${artPath(c.art)}" alt="" loading="lazy"></span>${own ? `<em class="al-lv">${lv}</em>` : '<em class="al-lock">🔒</em>'}<b class="al-name">${esc(c.name)}</b>${dot ? '<i class="al-dot"></i>' : ''}</button>`;
+  const c = Album.card(id), lv = Album.lv(S, id), own = lv > 0, dot = !small && Album.canAscend(S, id) && Album.copies(S, id) >= Album.copyCost(lv);
+  return `<button class="al-card al-${AL_RAR[c.rar]}${c.full ? ' full' : ''}${own ? '' : ' off'}${id === albumSel && !small ? ' on' : ''}${small ? ' sm' : ''}" onclick="albumPick('${id}')" aria-label="${esc(c.name)}">${alPlain()}<span class="al-art"><img src="${artPath(c.art)}" alt="" loading="lazy"></span>${own ? `<em class="al-lv">${lv}</em>` : `<em class="al-obt">Obtain: ${esc(c.set.hint || '')}</em>`}<b class="al-name">${esc(c.name)}</b>${dot ? '<i class="al-dot"></i>' : ''}</button>`;
+}
+function albumTabsHtml() {
+  return Album.tabs.map(t => { const own = t.id === 'fish' ? Object.keys(WonderFishAlbum.read() || {}).length : t.sets.reduce((a, x) => a + Album.owned(S, x), 0), all = t.id === 'fish' ? MoonwaterFish.species.length : t.sets.length * 9;
+    return `<button class="al-tab${t.id === albumTabId ? ' on' : ''}${t.id === 'fish' ? ' fish' : ''}" onclick="albumTab('${t.id}')">${alPlain()}<span>${t.name}</span><small>${own}/${all}</small>${Album.tabDue(S, t.id) ? '<i class="al-dot"></i>' : ''}</button>`; }).join('');
+}
+function albumShell(inner) {
+  $('#main').innerHTML = `<section class="al-room"><button data-back aria-label="Back" onclick="albumBack()">‹</button><div class="al-book"><div class="al-page"><div class="al-ribbon">Wonder Album</div>${inner}</div><div class="al-tabs">${albumTabsHtml()}</div></div>
+  <div class="al-bottom"><button class="al-bb" onclick="albumRes()">${alPlain()}<b>✦</b><span>Resonance</span></button><button class="al-bb" onclick="albumStudy()">${alPlain()}<b>📖</b><span>Study</span></button></div></section>`;
+  const on = document.querySelector('.al-tab.on'); if (on) on.scrollIntoView({ block: 'nearest' });
 }
 function showAlbum() {
-  if (!Album.set(albumSet)) albumSet = 'gl';
+  if (albumTabId === 'fish') return showAlbumFish();
+  const tab = Album.tabs.find(t => t.id === albumTabId) || Album.tabs[0]; albumTabId = tab.id;
+  if (!tab.sets.includes(albumSet)) albumSet = tab.sets[0];
   const x = Album.set(albumSet), ids = x.cards.map((c, i) => albumSet + ':' + i);
-  if (!Album.card(albumSel) || !albumSel.startsWith(albumSet + ':')) albumSel = ids.find(id => Album.canAscend(S, id) && Album.copies(S, id) > 0) || ids.find(id => Album.canAscend(S, id)) || ids.find(id => Album.lv(S, id) > 0) || ids[0];
+  if (!Album.card(albumSel) || !albumSel.startsWith(albumSet + ':')) albumSel = ids.find(id => Album.canAscend(S, id) && Album.copies(S, id) >= Album.copyCost(Album.lv(S, id))) || ids.find(id => Album.canAscend(S, id)) || ids.find(id => Album.lv(S, id) > 0) || ids[0];
   const id = albumSel, c = Album.card(id), lv = Album.lv(S, id), now = Album.stats(id, lv), next = lv < Album.maxLv ? Album.stats(id, lv + 1) : null;
   const rows = Object.keys(x.stats).map(k => `<li><span>${albumLabel(k)}</span><b>${fmt(now[k] || 0)}</b>${next ? `<em>+${fmt((next[k] || 0) - (now[k] || 0))}</em>` : '<em class="max">Max</em>'}</li>`).join('');
-  const tn = Album.tierNext(S, albumSet), why = Album.ascendWhy(S, id), cp = Album.copies(S, id), wc = Album.wildCost(lv), w = Album.wild(S);
-  const cost = lv ? (lv >= Album.maxLv ? '<p class="al-maxed">Max level</p>' : `<div class="al-cost"><span class="al-ct${cp >= 1 ? ' ok' : ''}">${albumCardHtml(id, true)}<small>${cp}/1</small></span><i>or</i><span class="al-ct${w >= wc ? ' ok' : ''}" onclick="albumWildInfo()">${albumWildIcon('big')}<small>${w}/${wc}</small></span></div><button class="al-asc" ${why ? 'disabled' : ''} onclick="albumAscend()">${typeof denPlain !== 'undefined' ? denPlain : ''}Ascend</button>${why && cp < 1 && w < wc ? '' : ''}`) : `<div class="al-src"><b>Not collected yet</b><span>${esc(x.src)}</span><button onclick="${x.go}">${typeof denPlain !== 'undefined' ? denPlain : ''}Go</button></div>`;
-  const tabs = Album.sets.map(t => `<button class="al-tab${t.id === albumSet ? ' on' : ''}" onclick="albumTab('${t.id}')">${typeof denPlain !== 'undefined' ? denPlain : ''}<span>${t.name}</span><small>${Album.owned(S, t.id)}/9</small>${Album.setDue(S, t.id) ? '<i class="al-dot"></i>' : ''}</button>`).join('') +
-    `<button class="al-tab fish" onclick="albumTab('fish')">${typeof denPlain !== 'undefined' ? denPlain : ''}<span>Moonwater Fish</span><small>${Object.keys(WonderFishAlbum.read() || {}).length}/${MoonwaterFish.species.length}</small></button>`;
+  const tn = Album.tierNext(S, albumSet), why = Album.ascendWhy(S, id), cp = Album.copies(S, id), cc = Album.copyCost(lv), wc = Album.wildCost(lv), w = Album.wild(S);
+  const cost = lv ? (lv >= Album.maxLv ? '<p class="al-maxed">Max level</p>' : `<div class="al-cost"><span class="al-ct${cp >= cc ? ' ok' : ''}">${albumCardHtml(id, true)}<small>${cp}/${cc}</small></span><i>or</i><span class="al-ct${w >= wc ? ' ok' : ''}" onclick="albumWildInfo()">${albumWildIcon('big')}<small>${w}/${wc}</small></span></div><button class="al-asc" ${why ? 'disabled' : ''} onclick="albumAscend()">${alPlain()}Ascend</button>`) : `<div class="al-src"><b>Not collected yet</b><span>${esc(x.src)}</span><button onclick="${x.go}">${alPlain()}Go</button></div>`;
   const tierLine = tn.max ? `T${tn.t} · Set fully activated` : `T${tn.t + 1}: (${tn.have}/9) cards at Lv. ${tn.need}`;
-  $('#main').innerHTML = `<section class="al-room"><button data-back aria-label="Back" onclick="albumBack()">‹</button><div class="al-book"><div class="al-page">
-    <div class="al-ribbon">Wonder Album</div>
-    <div class="al-head"><strong>${x.name}</strong><span>${tierLine}</span><button class="al-q" onclick="albumSetInfo()" aria-label="Set bonus">${typeof denPlain !== 'undefined' ? denPlain : ''}?</button></div>
+  const pages = tab.sets.length > 1 ? `<div class="al-pages">${tab.sets.map(sid => `<button class="${sid === albumSet ? 'on' : ''}" onclick="albumPage('${sid}')">${alPlain()}${Album.set(sid).name}${Album.setDue(S, sid) ? '<i class="al-dot"></i>' : ''}</button>`).join('')}</div>` : '';
+  albumShell(`<div class="al-head"><strong>${x.name}</strong><span>${tierLine}</span><button class="al-q" onclick="albumSetInfo()" aria-label="Set bonus">${alPlain()}?</button></div>
     <div class="al-grid">${ids.map(i => albumCardHtml(i)).join('')}</div>
-    <div class="al-panel"><div class="al-pl"><p class="al-pn">${esc(c.name)}${lv ? ` · Lv. ${lv}` : ''}</p><ul class="al-stats">${rows}</ul></div><div class="al-pr">${cost}</div></div>
-  </div><div class="al-tabs">${tabs}</div></div>
-  <div class="al-bottom"><button class="al-bb" onclick="albumRes()">${typeof denPlain !== 'undefined' ? denPlain : ''}<b>✦</b><span>Resonance</span></button><button class="al-bb" onclick="albumStudy()">${typeof denPlain !== 'undefined' ? denPlain : ''}<b>📖</b><span>Study</span></button></div></section>`;
+    <div class="al-panel"><div class="al-pl"><p class="al-pn">${esc(c.name)}${lv ? ` · Lv. ${lv}` : ''}</p><ul class="al-stats">${rows}</ul></div><div class="al-pr">${cost}</div></div>${pages}`);
+}
+// Moonwater Fish as card pages: nine fish a page, a fish not caught yet is grey; the panel shows its catches and stats.
+function albumFishGo(d) { const n = Math.ceil(MoonwaterFish.species.length / 9); albumFishPage = (albumFishPage + d + n) % n; albumFishSel = ''; showAlbum(); }
+function albumFishPick(id) { albumFishSel = id; showAlbum(); }
+function albumFishOpen(id) { cardsBack = 'album'; selectedFishCard = id || ''; go('cards'); }
+function showAlbumFish() {
+  const F = MoonwaterFish, rec = WonderFishAlbum.read() || {}, n = Math.ceil(F.species.length / 9);
+  albumFishPage = Math.max(0, Math.min(n - 1, albumFishPage));
+  const list = F.species.slice(albumFishPage * 9, albumFishPage * 9 + 9);
+  if (!list.some(f => f.id === albumFishSel)) albumFishSel = (list.find(f => rec[f.id]) || list[0]).id;
+  const fish = F.byId.get(albumFishSel), r = rec[fish.id], caught = Object.keys(rec).length;
+  const cards = list.map((f, i) => { const rr = rec[f.id]; return `<button class="al-card full al-${AL_RAR[Math.floor(i / 3)]}${rr ? '' : ' off'}${f.id === albumFishSel ? ' on' : ''}" onclick="albumFishPick('${f.id}')" aria-label="${esc(f.name)}">${alPlain()}<span class="al-art"><img src="${F.artUrl(f)}" alt="" loading="lazy"></span>${rr ? `<em class="al-lv al-cnt">×${rr.count}</em>` : '<em class="al-obt">Obtain: Fishing</em>'}<b class="al-name">${esc(f.name)}</b></button>`; }).join('');
+  const b = fish.bonus;
+  albumShell(`<div class="al-head"><strong>Moonwater Fish</strong><span>${caught}/${F.species.length} discovered</span><button class="al-q" onclick="albumFishOpen('')" aria-label="Fish Journal">${alPlain()}📖</button></div>
+    <div class="al-grid">${cards}</div>
+    <div class="al-panel"><div class="al-pl"><p class="al-pn">${esc(fish.name)}</p><ul class="al-stats"><li><span>${esc(fish.water)}</span></li><li><span>${b.label} per catch</span><b>+${b.amount}</b></li><li><span>Caught</span><b>${r ? r.count : 0}</b>${r ? `<em>best ${r.kg} kg</em>` : ''}</li><li><span>${b.label} now</span><b>+${fmt((r ? r.count : 0) * b.amount)}</b></li></ul></div>
+    <div class="al-pr"><button class="al-asc" onclick="albumFishOpen('${fish.id}')">${alPlain()}Fish card</button><button class="al-asc al-go" onclick="go('fishing')">${alPlain()}Go fishing</button></div></div>
+    <div class="al-pages al-pager"><button onclick="albumFishGo(-1)">${alPlain()}‹</button><span>Page ${albumFishPage + 1} / ${n}</span><button onclick="albumFishGo(1)">${alPlain()}›</button></div>`);
 }
 function albumAscend() { const r = Album.ascend(S, albumSel); if (!r) return; save(); showAlbum(); const el = document.querySelector('.al-card.on'); if (el) { el.classList.add('up'); } }
 function albumPop(html) { popup(`<div class="al-pop">${html}</div>`); $('#modal').classList.add('bw-pop', 'sk-pop', 'al-mpop'); }
-function albumWildInfo() { albumPop(`<h2>${albumWildIcon('big')} Wonder Cards</h2><p>A universal card: it can ascend any card of the album in place of a copy (5 + level / 2 Wonder Cards a level).</p><p>You have <b>${Album.wild(S)}</b>.</p><p class="al-note">From: dungeon guardians (sometimes) and the Daily Must-Do 300 Activeness chest (${Album.wildMust}).</p>`); }
+function albumWildInfo() { albumPop(`<h2>${albumWildIcon('big')} Wonder Cards</h2><p>A universal card: it can ascend any card of the album in place of its copies.</p><p>You have <b>${Album.wild(S)}</b>.</p><p class="al-note">From: dungeon guardians (sometimes) and the Daily Must-Do 300 Activeness chest (${Album.wildMust}).</p>`); }
 function albumSetInfo() {
   const x = Album.set(albumSet), t = Album.tier(S, albumSet);
   const rows = Array.from({ length: Album.tierMax }, (_, k) => `<li class="${k < t ? 'got' : ''}"><span>T${k + 1}</span><small>all nine cards Lv. ${(k + 1) * Album.tierStep}</small><b>ATK +${((k + 1) * Album.tierPct).toFixed(1)}% · HP +${((k + 1) * Album.tierPct).toFixed(1)}%</b></li>`).join('');
@@ -169,5 +205,5 @@ function albumRes() {
   albumPop(`<h2>Resonance</h2><p>Every ${Album.resStep} card levels in the whole album add <b>All Stats +${Album.resPct}%</b>.</p><div class="al-resbar"><i style="width:${Math.min(100, (tot - r * Album.resStep) / Album.resStep * 100)}%"></i></div><p>Card levels <b>${tot}</b> · next at ${nx}</p><p>Now: <b>All Stats +${(r * Album.resPct).toFixed(2)}%</b></p>`);
 }
 function albumStudy() {
-  albumPop(`<h2>Study</h2><ul class="al-rules"><li>Every card drops somewhere: each set names its source.</li><li>The first copy activates a card (Lv. 1); every further copy raises it by one level (Ascend), up to Lv. ${Album.maxLv}.</li><li>Wonder Cards can replace a copy (5 + level / 2 a level).</li><li>A set rises a tier when all nine cards reach the next level step (Lv. 3, 6, 9 ...).</li><li>Resonance counts every card level in the album.</li><li>Moonwater Fish is the fishing book: every catch counts.</li></ul>`);
+  albumPop(`<h2>Study</h2><ul class="al-rules"><li>Every card drops somewhere: a grey card names its source.</li><li>The first copy activates a card (Lv. 1); copies raise it (Ascend): 1 copy a level up to Lv. 10, then 2, from Lv. 20 3, up to Lv. ${Album.maxLv}.</li><li>Wonder Cards can replace the copies.</li><li>A set rises a tier when all nine cards reach the next level step (Lv. 3, 6, 9 ...).</li><li>Resonance counts every card level in the album.</li><li>Moonwater Fish: every catch counts and adds its stat.</li></ul>`);
 }

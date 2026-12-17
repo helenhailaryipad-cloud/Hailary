@@ -999,6 +999,13 @@ numbers, layout. `src/album.js` (rules `Album`, UI below `ALBUM_UI`, CSS "Wonder
   Siege, Twin Mirage 20%), Guild Chronicle (guild sign-in / Beast / War, Ally Help 20%), Adventurers' Hall (Sky Arena, Sky Contest 15%),
   Ancient Relics (Gear Hunt draws, Material Dungeons 6%); Pet Gallery uses pet paintings (Pet Summon draws 5%). They roll from `trailTick`
   keys (`Album.tick`, set field `tick`). Set tabs scroll. Chat preview: `album-*` in STORE.
+- Second look (same night, user photos + video of the reference's book: several pages per tab, grey uncollected cards with "Obtain",
+  an egg -> hatchling -> dragon line, fish as cards): side tabs are `Album.tabs` (Guardians, Ancient Titans, Celestial Maidens, Festival,
+  Adventurers, Guild Chronicle, Dragon Era, Sky Phantoms, Ancient Relics, Garden Friends, Pet Gallery, Moonwater Fish); a tab with two
+  sets shows page chips under the cards (`albumPage`). Not collected = greyscale + "Obtain: <set hint>". New painted set Dragon Nursery
+  (`dn`: sun / tide / star families, rows = egg, hatchling, grown dragon; EXP Forest runs and Resource Realms 10%), page 1 of Dragon Era.
+  Ascend costs rise: `copyCost` 1 copy a level to Lv. 9, 2 to Lv. 19, 3 after; Wonder Cards `copyCost` x (4 + lv/2). Moonwater Fish tab =
+  the Fish Journal as card pages (nine a page, pager, count caught, stat per catch, "Fish card" opens the journal, "Go fishing").
 
 Fish Journal light (2026-12-02): the tabs, page buttons and Back to cards inside `fish-journal.html` (its own styles; stage.css
 does not reach the iframe) are light gold, the book frame gold, the card picture's backdrop pale sky.
