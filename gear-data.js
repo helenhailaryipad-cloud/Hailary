@@ -41,7 +41,7 @@ for(let tier=9;tier<=maxTier;tier++){
 const catalog=Object.fromEntries(slots.flatMap(slot=>tiers.map(t=>{const id=slot.id+'-t'+t.tier;return[id,{...t,id,slot:slot.id,name:t.prefix+' '+slot.item,icon:slot.icon,base:slot.base,enhanceBonus:slot.enhance,offense:!!slot.offense}]})));
 const labels={attack:'ATK',defense:'DEF',health:'HP',crit:'Crit Rate',accuracy:'Accuracy',dodge:'Dodge',critDamage:'Crit DMG',critResistance:'Crit RES',shieldHealth:'Shield HP',shieldConv:'HP Conversion',shieldHealthPercent:'Shield HP Bonus',elementalAttack:'Elemental ATK',elementalDefense:'Elemental DEF',armor:'Armor',attackInterval:'Attack Interval',healing:'Healing Bloom',speed:'Speed',penetration:'Armor Piercing',attackPercent:'ATK Bonus',healthPercent:'HP Bonus',defensePercent:'DEF Bonus',finalPercent:'All Stats Bonus',penetrationPercent:'ARP Bonus',elementalAttackPercent:'Element ATK Bonus',elementalDefensePercent:'Element DEF Bonus',damageBonus:'DMG Bonus',damageReduction:'DMG Reduction',block:'Block',expBonus:'Adventure EXP'};
 const percentKeys=new Set(['crit','finalPercent','attackPercent','healthPercent','defensePercent','damageBonus','damageReduction','block','expBonus','accuracy','dodge','critDamage','critResistance','armor']);
-const materialDefs=[{id:'stone',name:'Enhancement Crystal',icon:9,color:'#69dfff'},{id:'shard',name:'Star Shard',icon:10,color:'#d9a1ff'},{id:'gem',name:'Sky Gem',icon:9,color:'#8df5d1'},{id:'essence',name:'Forge Essence',icon:11,color:'#ffc470'},{id:'synthesis',name:'Synthesis Stone',icon:10,color:'#ff9bba'}];
+const materialDefs=[{id:'stone',name:'Enhancement Crystal',icon:9,color:'#69dfff'},{id:'shard',name:'Star Shard',icon:10,color:'#d9a1ff'},{id:'gem',name:'Sky Gem',icon:9,color:'#8df5d1'},{id:'essence',name:'Forge Essence',icon:11,color:'#ffc470',art:true},{id:'synthesis',name:'Synthesis Stone',icon:10,color:'#ff9bba'}];
 const round=n=>Math.round(n*100)/100;
 // ---- Quality ladder ----------------------------------------------------------------------------------------------
 // Dungeon guardians drop Blue, Purple and Orange pieces. Orange (2 stars) is the first quality that is crafted on:
@@ -758,9 +758,9 @@ const bagItems=[
  {id:'petegg',name:'Pet Egg',kind:'Pet',rarity:'o',pet:true,text:'Hatches into one random pet. A pet she already has becomes a spare copy.',give:{pet:1}},
  {id:'sealbag',name:'Seal Satchel',kind:'Pet',rarity:'p',pet:true,text:'Holds 50 talent seals for the Pet Talent room.',give:{seals:50}},
  {id:'shardbag',name:'Star Shard Pouch',kind:'Bundle',rarity:'p',text:'Holds 10 star shards.',give:{shard:10}},
- {id:'stonebag',name:'Crystal Bundle',kind:'Bundle',rarity:'b',text:'Holds 20 enhancement crystals.',give:{stone:20}},
- {id:'gembox',name:'Jewel Box',kind:'Bundle',rarity:'o',text:'Holds 3 sky gems and one Lv.1 Ruby, Sapphire or sigil.',give:{gem:3},pick:['gemR1','gemS1','gemW1','gemG1']},
- {id:'essence',name:'Essence Vial',kind:'Bundle',rarity:'p',text:'Holds 5 forge essence.',give:{essence:5}},
+ {id:'stonebag',name:'Crystal Bundle',kind:'Bundle',rarity:'b',text:'Holds 20 enhancement crystals.',give:{stone:20},art:true},
+ {id:'gembox',name:'Jewel Box',kind:'Bundle',rarity:'o',text:'Holds 3 sky gems and one Lv.1 Ruby, Sapphire or sigil.',give:{gem:3},pick:['gemR1','gemS1','gemW1','gemG1'],art:true},
+ {id:'essence',name:'Essence Vial',kind:'Bundle',rarity:'p',text:'Holds 5 forge essence.',give:{essence:5},art:true},
  // Forge materials (user photos 2026-11-27): set stones and awakening crystals. Own pictures `forge-<id>`, no `give`.
  {id:'setAurora',name:'Aurora Set Stone',kind:'Set Material',rarity:'p',mat:true,art:true,text:'Forges the Aurora Set onto a slot that wears T5 Orange (2★) or finer gear. The set stays with the slot when the gear changes.'},
  {id:'setStar',name:'Star Set Stone',kind:'Set Material',rarity:'o',mat:true,art:true,text:'With Aurora Set Stones it raises a slot from the Aurora Set to the Star Set (T8 and up).'},
