@@ -1015,6 +1015,10 @@ numbers, layout. `src/album.js` (rules `Album`, UI below `ALBUM_UI`, CSS "Wonder
   (`pk`, tab "Starlit Muses", also DEF +0.2% each): bag items `museCard0..8` (use = activate / +1 copy) in the SVIP 7-15 Exclusive Benefits
   packs (one each) with `wonderCard` x50. Wonder Card is now a bag item (`forge-wonderCard`, image model, `build-album-art.py wondercard`;
   old counter `S.album.w` still counts). Fixed: an Ascend by Wonder Cards read only the old counter.
+  Each muse has its own stats like the reference's SVIP 9-14 cards (Demon Girl DEF / HP, Dragonmaid ATK / ARP, Green Elf, Mermaid, Medusa
+  DMG Bonus): card entries carry [art, name, stats, percent line] (`statsOf`, `pctOf`), defence and offence in turn, rising with the SVIP
+  level (Rose Harpist HP Bonus .1 ... Dream Weaver DMG Bonus .5, Celestial Empress All Stats .5); packs give 50 / 60 / 80 Wonder Cards
+  (SVIP 7-9 / 10-12 / 13-15); the bag card lists the activation stats.
 
 Fish Journal light (2026-12-02): the tabs, page buttons and Back to cards inside `fish-journal.html` (its own styles; stage.css
 does not reach the iframe) are light gold, the book frame gold, the card picture's backdrop pale sky.
