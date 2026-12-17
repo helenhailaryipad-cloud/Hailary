@@ -5100,3 +5100,14 @@ Eclipse Covenant `fashion-wing-43` (image model, `art-source/wings/wing-43.webp`
 moon-dragon membrane with constellations and crescent hooks, a day wing of white feathers with sun-gold filigree, an eclipse jewel at the
 root. Fifth Moonwell Rite MR set wing (`Rites.wingsBy.moon`, strongest of the five: ATK 1350, ARP / DEF 450, Crit RES 1, HP Bonus 1.5,
 All Stats 2), never sold (`PREMIUM_LOOKS`, `RITE_WINGS`), in the wings name list and the wing shield bonus regex. Placeholders.
+
+## Wing shapes, third look (2026-12-17)
+User photos of the reference's MR wings (mechanical arms with energy blades, separate flame petals, a halo ring, tall fairy wings, a dragon
+wing with rune rings): "not a square; special shapes, one part bigger, another smaller". The remaining square fans were repainted with
+their own silhouettes, colours and themes kept (old paintings `wing-<n>-v1.webp`, or `-v2` where a v1 existed): Phoenix Empress 21 =
+separate flame plumes + tail streamers; Peacock Jade 23 = a peacock train behind small jade wings; Ice Queen 26 = floating sapphire ice
+blades from a silver frame; Sweetheart 27 = heart-shaped upper wings, small heart lower wings, ribbons; Moonwell Seraph 28 = a crescent
+halo ring + two tiers of violet moonfire wings; Starfall Comet 30 = five comets a side; Celestial Bloom 31 = giant fire-edged petals from a
+lotus; Aurelian Sunwings 32 = tall rising gold wings over a sun disc; Crimson Masquerade 33 = crimson swallowtails with gold baroque frames;
+Starveil Illusion 36 = tall sheer fairy wings with silk veils. Built by `build-rites-art.py wings <n>`. Already their own shapes and kept:
+22, 24, 25 (butterfly), 29, 34, 39 (membrane), 37. The painted classes' Supreme looks keep the wings painted into their art.
