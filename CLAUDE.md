@@ -5111,3 +5111,14 @@ halo ring + two tiers of violet moonfire wings; Starfall Comet 30 = five comets 
 lotus; Aurelian Sunwings 32 = tall rising gold wings over a sun disc; Crimson Masquerade 33 = crimson swallowtails with gold baroque frames;
 Starveil Illusion 36 = tall sheer fairy wings with silk veils. Built by `build-rites-art.py wings <n>`. Already their own shapes and kept:
 22, 24, 25 (butterfly), 29, 34, 39 (membrane), 37. The painted classes' Supreme looks keep the wings painted into their art.
+
+## Particles for every wing and footprint, Polar Plume, rainbow ultra (2026-12-17)
+User: "some UR wings float hearts / feathers, others not; do the footprints have any?; Polar Plume is plain; make rainbow wings for the gacha".
+- Every fashion wing sheds particles now (`WING_FX` in app.js by theme, read by `supWingFxKind`; Supreme sets keep their set fx, rite wings
+  `RITE_WING_FX`): count by rarity `wingFxN` (1-10: 8, 11-20: 12, 21+: 18). Home hero and Fashion stage.
+- Footprints shed particles of their theme over the marks (`STEP_FX`, `stepFx` in gear-ui.js, added by `stepTrack`; CSS "Footprint
+  particles"). Footprints are not drawn in dungeon halls (only home and the Companion room).
+- Polar Plume 38 repainted bigger: two layers of thick snow-owl feathers, icicles, frosted ribbon streamers (old `wing-38-v2.webp`).
+- Third Star Rites ultra: Prismheart Aurora `fashion-wing-44` (glass rainbow feathers in layers, `Rites.ultraPrism`, Starfall Vault's ultra;
+  `ultraBy.star`), the golden Aurelian Sunwings stay Moonwell's. Its colours flow round the rainbow (`wingRainbow`, CSS "Rainbow wings"
+  `rb-flow`: home `.hero-live.rb`, riding `.city-wings.riding.rb`, Fashion `.fxw-rb` = the visible wings over the figure). Never sold.

@@ -1622,9 +1622,16 @@ function companionAction(action,arg){
 // Footsteps on Reina, placed as the user sketched them: single marks that start between her feet and trail away
 // behind her to the back-left, smaller with distance, visible beside her leg. (The diagonal trail picture
 // comp-step-<id> is only for the cards.)
+// Footprints shed little particles of their theme over the marks (2026-12-17, user: "do the footprints have stars, hearts?").
+const STEP_FX={stars:'star',petals:'heart',embers:'ember',snow:'snow',leaves:'feather',ripples:'bubble',sparks:'spark',hearts:'heart',moons:'star',paws:'crystal',comet:'star',storm:'spark',lullaby:'star',aurora:'crystal',verdant:'feather',papillon:'heart',cinder:'ember'};
+const STEP_FX_AT=[[68,66],[38,51],[39.5,24],[28.5,26],[20,16],[72.5,37]];
+function stepFx(id){const kind=STEP_FX[id],k=typeof SUPFX_KINDS!=='undefined'?SUPFX_KINDS.indexOf(kind):-1;if(k<0)return '';let h='';
+ for(let i=0;i<12;i++){const [x,y]=STEP_FX_AT[i%6],d=+(3.2+(i%4)*.7).toFixed(2),dx=((i*37)%15)-7,dy=((i*23)%9)-4;
+  h+='<i style="left:'+(x+dx)+'%;top:'+(y+dy)+'%;--s:'+(.55+(i%3)*.15).toFixed(2)+';--r:'+((i*61)%360)+'deg;animation-duration:'+d+'s;animation-delay:-'+((i*1.13)%d).toFixed(2)+'s"></i>'}
+ return '<span class="sfx sfx-'+kind+' step-sfx" style="--sfx:url('+artPath('supfx-parts')+');--k:'+(k/(SUPFX_KINDS.length-1)*100).toFixed(3)+'%">'+h+'</span>'}
 function stepTrack(id,cls){
  const src=artPath('comp-step-'+id+'-mark');
- return '<span aria-hidden="true" class="step-track '+cls+'">'+[0,1,2,3,4,5].map(i=>'<img class="step-'+i+'" src="'+src+'" alt="">').join('')+'</span>';
+ return '<span aria-hidden="true" class="step-track '+cls+'">'+[0,1,2,3,4,5].map(i=>'<img class="step-'+i+'" src="'+src+'" alt="">').join('')+stepFx(id)+'</span>';
 }
 // Paint order on the home screen: pets, footsteps, Reina, fairy. The track starts under her heel, so it is drawn
 // before her and after the pets.
