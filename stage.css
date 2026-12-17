@@ -21128,3 +21128,8 @@ body[data-screen=skyPass] #stage>#main{inset:0!important;width:100%;height:100%;
 .city-try b{color:#7a3a9a}
 #stage .city-try button{position:static;margin:0;padding:6px 12px;border-radius:999px;border:1px solid #b98a3a;background:linear-gradient(#fff6cf,#f3d98a);color:#4a2c0a;font:800 12px/1 Arial,sans-serif;text-shadow:none;box-shadow:none;min-height:0;width:auto;height:auto}
 #stage .city-try button::before{display:none}
+
+/* Mythic Pets scroll (2026-12-17, user: "the descriptions do not scroll"): #main sat under a hidden header gap with overflow hidden */
+body[data-screen=mrPets] #stage{width:min(100%,86dvh)!important;max-width:none!important}
+body[data-screen=mrPets] #stage>#main{inset:0!important;width:100%;height:100%;padding:0!important;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+body[data-screen=mrPets] #main>.mr-room{flex:none;min-height:100%;height:auto!important;max-height:none!important;overflow:visible}
