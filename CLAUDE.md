@@ -5049,3 +5049,6 @@ Lit box behind wide wings fixed (2026-12-17, user circled a straight edge beside
 (`bowGlow`) was cut by the picture's edge when the wings nearly reach it; the halo now fades out `BOW_GLOW_EDGE` 12 small px before the edge
 and faint alpha haze below `BOW_GLOW_HAZE` 48 does not glow. Home, Fashion, riding all checked. It hit EVERY wing 11-42: their
 right wing (viewer's left) sits 10 px from the composed canvas edge (`wdist` check: L10 R111 of 1560); w0-w3 and 1-10 sit far from it. All 32 checked in Fashion after the fix.
+Wings lower (2026-12-17, user: "too high on the neck, they belong under the shoulder blades"): fashion wings 4-42 sit `WING_DROP` 40 lower
+in the 500 x 800 frame (`fit:[-135,-100,720,600]` in `composeWardrobeCanvas`); starter wings w0-w3 (`WING_ROOT` rect) and riding wings
+(`RIDE_WING_FIT`) unchanged. Checked wings 5, 14, 31, 42 on home and in the composed look.
