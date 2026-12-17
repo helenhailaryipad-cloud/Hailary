@@ -804,12 +804,15 @@ function wearLeaflightSet(){
 let wardrobeCatalogReady=false,wardrobeBowFit=null;
 // The bow in her hand is drawn larger than the art's own fit (user, twice: "the bow is very small, make it bigger everywhere").
 // Standing look (2026-12-13, user circled the bow: "she holds the bow wrong", string toward her): the bow is no longer mirrored, so its
-// string faces her, and it hangs BEHIND her (slot weaponBack) with her fist over the grip; the string stays hidden behind the body.
-const WARDROBE_BOW_SCALE=1.85,WARDROBE_BOW_TURN=-.08,WARDROBE_BOW_BACK=0,WARDROBE_BOW_SLOT='weaponBack',WARDROBE_BOW_PAD=100;// almost her height, like the reference's bows; the pad keeps its string inside the picture
+// string faces her. Held in front (2026-12-17, user: "the hand is in front, the bow behind: wrong"): the bow is in the front slot `weapon`,
+// its string band (SHOOT_BOWS) is cut out and drawn in weaponBack behind the body, and snapshots of her fist and head are drawn back over it.
+const WARDROBE_BOW_SCALE=1.85,WARDROBE_BOW_TURN=-.08,WARDROBE_BOW_BACK=0,WARDROBE_BOW_SLOT='weapon',WARDROBE_BOW_PAD=100;// almost her height, like the reference's bows; the pad keeps its string inside the picture
 // Hair layers rebuilt by scripts/build-fitting-v2.py; the others still use the shared front/back split.
 const wardrobePixelHairs=new Set([3,9,10,11]);
 // Second collection (painted on the bald body): these hang down her back, behind body and clothes.
 const wardrobeBackHairs=new Set([12,13,19,20]);
+// Head and neck stay in front of the bow's upper limb (hairFront draws itself after the bow anyway).
+const wardrobeHeadPath='M120 -200 H372 V196 Q352 206 322 212 L248 222 L178 212 L120 196 Z';
 const wardrobeGripPath='M378 360 Q386 351 397 360 Q413 364 411 374 L405 383 Q399 394 390 393 L378 385 L370 374 Z';
 function ensureWardrobeCatalog(){
  if(wardrobeCatalogReady)return;
@@ -847,14 +850,24 @@ function ensureWardrobeCatalog(){
    {slot:'gripFingers',asset:'fit-control-bow-11',clip:wardrobeLeafPath('grip')}
   ];
   else{
-   const sourceId=id===12?2:id;
-   layers=[{slot:WARDROBE_BOW_SLOT,asset:'weapon-style-'+sourceId,handle:{x:Math.min(.95,bowGrip[sourceId]+WARDROBE_BOW_BACK),y:.5,height:(bowHeight[sourceId]||312)*WARDROBE_BOW_SCALE},transform:{x:390,y:375,rotation:WARDROBE_BOW_TURN}},
-    {slot:'gripFingers',asset:bodyAsset,rect:[0,40,500,750],clip:wardrobeGripPath}];
+   const sourceId=id===12?2:id,gx=Math.min(.95,bowGrip[sourceId]+WARDROBE_BOW_BACK),H=(bowHeight[sourceId]||312)*WARDROBE_BOW_SCALE;
+   const bow={asset:'weapon-style-'+sourceId,handle:{x:gx,y:.5,height:H},transform:{x:390,y:375,rotation:WARDROBE_BOW_TURN}};
+   // The string runs behind her (weaponBack), the bow itself in front of body and arm (user 2026-12-17: "hand in front, bow behind: wrong").
+   const sb=SHOOT_BOWS[sourceId],band=sb&&wardrobeStringBand(sb,gx,H);
+   layers=[...(band?[{slot:'weaponBack',...bow,clip:band},{slot:WARDROBE_BOW_SLOT,...bow,exclude:[band]}]:[{slot:WARDROBE_BOW_SLOT,...bow}]),
+    {slot:'gripFingers',snapshot:true,mask:bodyAsset,rect:[0,40,500,750],clip:wardrobeGripPath,grow:2.5},
+    {slot:'gripFingers',snapshot:true,clip:wardrobeHeadPath}];
   }
   WonderWardrobe.register({id:'weapon:'+id,kind:'weapon',layers});
  }
  wardrobeBowFit={grip:bowGrip,height:bowHeight};
  wardrobeCatalogReady=true;
+}
+// A thin band around a bow's painted straight string, in frame units (SHOOT_BOWS: art aspect, string x, nock ys as fractions).
+function wardrobeStringBand([aspect,sx,top,bot],gx,H,half=5){
+ const W=H*aspect,c=Math.cos(WARDROBE_BOW_TURN),n=Math.sin(WARDROBE_BOW_TURN),x=W*(sx-gx),pt=(dx,y)=>[390+(x+dx)*c-y*n,375+(x+dx)*n+y*c].map(v=>v.toFixed(1)).join(' ');
+ const y0=H*(top-.5)-4,y1=H*(bot-.5)+4;
+ return `M${pt(-half,y0)} L${pt(half,y0)} L${pt(half,y1)} L${pt(-half,y1)} Z`;
 }
 // Convert authored atlas paths into the canonical frame once, without moving anatomy.
 function wardrobeLeafPath(slot){
@@ -1088,8 +1101,8 @@ function registeredCombatLayers(withWings){
  const {dress,hair}=registeredLook(),weapon=S.atelier?.weapon||((S.reinaFashion?.equipped&4)?12:13),tag=wardrobeExtrasTag(),wings=withWings&&fashionWing()?.id||'',key=dress+'/'+hair+'/'+weapon+'/'+tag+'/'+wings;
  if(!registeredCombatParts.has(key)){
   const entry={ready:false};registeredCombatParts.set(key,entry);
-  const hand=['weaponBack','weapon','gripFingers'],rest=WonderWardrobe.slots.filter(slot=>!hand.includes(slot));
-  Promise.all([rest,['weaponBack','weapon'],['gripFingers']].map(only=>composeWardrobeCanvas(dress,hair,weapon,wings,tag,only)))
+  const hand=['weapon','gripFingers'],rest=WonderWardrobe.slots.filter(slot=>!hand.includes(slot));
+  Promise.all([rest,['weapon'],['gripFingers','hairFront','accessoriesFront']].map(only=>composeWardrobeCanvas(dress,hair,weapon,wings,tag,only)))
    .then(([figure,bow,fingers])=>Object.assign(entry,{figure,bow,fingers,ready:true})).catch(()=>registeredCombatParts.delete(key));
  }
  const entry=registeredCombatParts.get(key);
@@ -1104,10 +1117,11 @@ function heroLiveLayers(){
  const {dress,hair}=registeredLook(),weapon=S.atelier?.weapon||((S.reinaFashion?.equipped&4)?12:13),wings=fashionWing()?.id||'',tag=wardrobeExtrasTag(),key=[dress,hair,weapon,wings,tag].join('/');
  if(!heroLiveCache.has(key)){
   const entry={};heroLiveCache.set(key,entry);ensureWardrobeCatalog();
-  const hand=['wingsBack','weaponBack','weapon'],rest=WonderWardrobe.slots.filter(slot=>!hand.includes(slot));
+  // The bow is held in front (2026-12-17): string behind the body, bow over it, then her fist, head and front hair over the bow.
+  const front=['gripFingers','hairFront','accessoriesFront'],hand=['wingsBack','weaponBack','weapon',...front],rest=WonderWardrobe.slots.filter(slot=>!hand.includes(slot));
   const fire=wingFire(wings);
-  Promise.all([composeWardrobeCanvas(dress,hair,weapon,wings,tag,rest),wings?composeWardrobeCanvas(dress,hair,weapon,wings,tag,['wingsBack']):null,composeWardrobeCanvas(dress,hair,weapon,wings,tag,['weaponBack','weapon']),fire?composeWardrobeCanvas(dress,hair,weapon,fire,tag,['wingsBack']):null])
-   .then(([body,wing,bow,fw])=>{entry.body=body.toDataURL('image/png');entry.wings=wing?wing.toDataURL('image/png'):'';entry.wingsFire=fw?fw.toDataURL('image/png'):'';if(wing){const wg=bowGlow(wing);entry.wingGlow=wg.glow;entry.wingColor=wg.glowColor;entry.wingBox=wg.bowBox;entry.wingFx=supWingFxKind(wings)}entry.bow=bow.toDataURL('image/png');Object.assign(entry,bowGlow(bow));entry.ready=true;
+  Promise.all([composeWardrobeCanvas(dress,hair,weapon,wings,tag,rest),wings?composeWardrobeCanvas(dress,hair,weapon,wings,tag,['wingsBack']):null,composeWardrobeCanvas(dress,hair,weapon,wings,tag,['weapon']),fire?composeWardrobeCanvas(dress,hair,weapon,fire,tag,['wingsBack']):null,composeWardrobeCanvas(dress,hair,weapon,wings,tag,['weaponBack']),composeWardrobeCanvas(dress,hair,weapon,wings,tag,front)])
+   .then(([body,wing,bow,fw,str,top])=>{entry.body=body.toDataURL('image/png');entry.str=str.toDataURL('image/png');entry.front=top.toDataURL('image/png');entry.wings=wing?wing.toDataURL('image/png'):'';entry.wingsFire=fw?fw.toDataURL('image/png'):'';if(wing){const wg=bowGlow(wing);entry.wingGlow=wg.glow;entry.wingColor=wg.glowColor;entry.wingBox=wg.bowBox;entry.wingFx=supWingFxKind(wings)}entry.bow=bow.toDataURL('image/png');Object.assign(entry,bowGlow(bow));entry.ready=true;
     const old=screen==='home'&&document.querySelector('.city-hero:not(.riding) img.winged-portrait');if(old)old.outerHTML=heroLiveHtml(entry)})
    .catch(()=>heroLiveCache.delete(key));
  }
@@ -1208,7 +1222,7 @@ function supWingFx(kind,box,n=SUPFX_N){const k=SUPFX_KINDS.indexOf(kind);if(k<0)
   const x=(bx+bw*fx)*100,y=(by+bh*(.04+.92*v))*100,s=(.65+((i*7)%5)*.14).toFixed(2),d=+(3+(i%5)*.6).toFixed(2),t=((i*1.37)%d).toFixed(2);
   h+=`<i style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;--s:${s};--r:${(i*47)%360}deg;animation-duration:${d}s;animation-delay:-${t}s"></i>`}
  return `<span class="sfx sfx-${kind}" style="--sfx:url(${artPath('supfx-parts')});--k:${(k/(SUPFX_KINDS.length-1)*100).toFixed(3)}%" aria-hidden="true">${h}</span>`}
-function heroLiveHtml(e){return `<div class="hero-live" style="--bow-glow:${e.glowColor||'#ffd36a'};--wing-glow:${e.wingColor||'#ffd36a'}">${e.wings?`${e.wingGlow?`<img class="hl-wglow" src="${e.wingGlow}" alt="" draggable="false">`:''}<img class="hl-wings" src="${e.wings}" alt="" draggable="false">${e.wingsFire?`<img class="hl-wings ff-fire" src="${e.wingsFire}" alt="" draggable="false">`:''}<i class="hl-wsweep" style="-webkit-mask-image:url(${e.wings});mask-image:url(${e.wings})"></i>`:''}${e.bow?`<img class="hl-glow" src="${e.glow}" alt="" draggable="false">`:''}${e.bow?`<img class="hl-bow" src="${e.bow}" alt="" draggable="false"><i class="hl-sweep" style="-webkit-mask-image:url(${e.bow});mask-image:url(${e.bow})"></i>`:''}<img class="hl-body" src="${e.body}" alt="Reina" draggable="false">${e.bow?bowSparks(e.bowBox):''}${e.wingFx?supWingFx(e.wingFx,e.wingBox):''}</div>`}
+function heroLiveHtml(e){return `<div class="hero-live" style="--bow-glow:${e.glowColor||'#ffd36a'};--wing-glow:${e.wingColor||'#ffd36a'}">${e.wings?`${e.wingGlow?`<img class="hl-wglow" src="${e.wingGlow}" alt="" draggable="false">`:''}<img class="hl-wings" src="${e.wings}" alt="" draggable="false">${e.wingsFire?`<img class="hl-wings ff-fire" src="${e.wingsFire}" alt="" draggable="false">`:''}<i class="hl-wsweep" style="-webkit-mask-image:url(${e.wings});mask-image:url(${e.wings})"></i>`:''}${e.bow?`<img class="hl-glow" src="${e.glow}" alt="" draggable="false">`:''}${e.str?`<img class="hl-bow hl-str" src="${e.str}" alt="" draggable="false">`:''}<img class="hl-body" src="${e.body}" alt="Reina" draggable="false">${e.bow?`<img class="hl-bow" src="${e.bow}" alt="" draggable="false"><i class="hl-sweep" style="-webkit-mask-image:url(${e.bow});mask-image:url(${e.bow})"></i>`:''}${e.front?`<img class="hl-bow hl-front" src="${e.front}" alt="" draggable="false">`:''}${e.bow?bowSparks(e.bowBox):''}${e.wingFx?supWingFx(e.wingFx,e.wingBox):''}</div>`}
 // Sparks of the bow's colour rise from along the bow, each on its own delay (CSS `bow-spark`).
 function bowSparks(b){if(!b)return '';let h='';for(let i=0;i<BOW_SPARKS;i++){const t=(i*0.618)%1,x=(b[0]+b[2]*(.15+.7*((i*0.37)%1)))*100,y=(b[1]+b[3]*t)*100;h+=`<i class="hl-spark${i%3?'':' big'}" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;animation-delay:-${(i*0.43%2.6).toFixed(2)}s;animation-duration:${(2.2+(i%4)*.35).toFixed(2)}s"></i>`}return `<span class="hl-sparks">${h}</span>`}
 const BOW_SPARKS=9,BOW_GLOW_PAD=0,BOW_GLOW_MAX=.8;
