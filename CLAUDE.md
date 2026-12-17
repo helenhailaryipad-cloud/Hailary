@@ -5045,3 +5045,6 @@ User: "I want to see them, put them on the main menu as a trial". Star Rites win
 wings) have a "Try on at home" button (`wingTryOn(id)`, app.js): the home hero wears those wings (`wingTry`, read by `fashionWing()` only while
 `screen==='home'`) with a pill "Trying on · <name> · Take off" (`wingTryPill`, `wingTryOff`); leaving home ends it (`openScreen`). Nothing is
 owned or saved; painted classes get a toast. The Collection has a row "Ultra prizes" (Aurelian Sunwings, Frostfire Paragon) opening their cards.
+Lit box behind wide wings fixed (2026-12-17, user circled a straight edge beside Frostfire Paragon's left wing in Fashion): the wing glow
+(`bowGlow`) was cut by the picture's edge when the wings nearly reach it; the halo now fades out `BOW_GLOW_EDGE` 12 small px before the edge
+and faint alpha haze below `BOW_GLOW_HAZE` 48 does not glow. Home, Fashion, riding all checked.
