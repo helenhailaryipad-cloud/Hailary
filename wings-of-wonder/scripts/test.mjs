@@ -231,7 +231,8 @@ wearOutfit('reina','pearl',false);
 for(const category of ['Hair','Weapons']){
   changeFashionTab(category);
   const set=styleSets[category];
-  if(set.names.filter(Boolean).length!==(category==='Hair'?21:62))throw Error('Missing fashion styles');
+  if(set.names.filter(Boolean).length!==(category==='Hair'?26:62))throw Error('Missing fashion styles');
+  if(category==='Hair'){const keep=JSON.stringify(S),gold=S.gold;stylePick=22;wearStyle();if(S.gold!==gold||styleOwned(set,22))throw Error('Set hair sold for gold');S.supreme={...(S.supreme||{}),own:{...(S.supreme?.own||{}),'mermaid:hair':1}};if(!styleOwned(set,22))throw Error('Set hair from its set');Season.give(S,'xmtree');if(!styleOwned(set,23)||styleOwned(set,24))throw Error('Costume hair');S=JSON.parse(keep);}
   if(category==='Weapons'){
     // 12 and 13 are the compositor's legacy and original bows, never purchasable styles.
     for(const reserved of [12,13]){stylePick=reserved;const gold=S.gold;wearStyle();if(S.gold!==gold||S.atelier?.weapon===reserved)throw Error('Reserved bow number sold');}
@@ -566,7 +567,7 @@ console.log('PASS: 100 collectable species, legacy catches, exact duplicate stat
 
 vm.runInContext(`
 S=defaults();S.gold=500000;openScreen('fashion');
-if(fittingDresses.length!==80||fittingHairs.length!==21)throw Error('Registered wardrobe incomplete');
+if(fittingDresses.length!==80||fittingHairs.length!==26)throw Error('Registered wardrobe incomplete');
 for(const {id,outfit,gold} of reinaDresses){
  changeFashionTab('Dresses');clothingPreview=id;
  if(!registeredFashionRoom().includes(outfit==='Moonlit Ballerina'?'Amethyst Lace':outfit))throw Error('Missing garment choice');

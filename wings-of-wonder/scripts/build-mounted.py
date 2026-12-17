@@ -27,9 +27,9 @@ DRESSES = ['leaflight', 'grove', 'frostlace', 'emberveil', 'dawnpetal', 'nightbl
            *['throse', 'thdragonling', 'thpumpkin', 'thharvest', 'thpirate', 'thclockwork', 'thholly', 'thlantern', 'thseaside', 'thidol', 'thocean', 'thhourglass', 'tharcade', 'thinferno', 'thfairy', 'thstarmoon',
             'thsakura', 'thmeadow', 'thcandy', 'thteaparty', 'thbunny', 'thcarnival', 'thlibrary', 'thmelody', 'thsnowfall', 'thnorthlight', 'thoasis', 'thtropic', 'thpapillon', 'thkitty', 'thfoxwood', 'throyal', 'thknight', 'thowl', 'thstorm', 'thgem', 'thhoney', 'thrainbow', 'thgothic', 'thlotus'], 'pactlantern', 'pactmoon', 'pactpicnic', 'pactcomet', 'xmsnow', 'xmtree', 'xmpenguin', 'xmelf', 'xmfairy', 'xmangel']   # fashion themes, Star Pact outfits
 WIDE = set(DRESSES[12:])      # second collection: capes and trains may trail over the cat
-HAIRS = list(range(1, 22))
-GREY_HAIR = {2, 10, 12, 17}   # pearl, black, silver, white hair: neutral colours are the hair itself
-WARM_HAIR = {1, 2, 4, 6, 13, 15, 19}      # chestnut, copper, gold: hair tones close to skin outlines
+HAIRS = list(range(1, 27))   # 22-26 set hairs (2026-12-17)
+GREY_HAIR = {2, 10, 12, 17, 24}   # pearl, black, silver, white hair: neutral colours are the hair itself
+WARM_HAIR = {1, 2, 4, 6, 13, 15, 19, 25}      # chestnut, copper, gold: hair tones close to skin outlines
 
 def box(x0, y0, x1, y1):
     m = np.zeros((1024, 1024), bool); m[y0:y1, x0:x1] = True; return m

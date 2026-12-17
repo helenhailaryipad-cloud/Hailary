@@ -281,7 +281,8 @@ def braid_fill(frame):
 # ---------- hairstyles painted on the bald base body (1024 x 1536) ----------
 # number -> True when the hair hangs down her back (that part is drawn behind body and clothes)
 PAINTED_HAIR = {1: False, 2: False, 3: False, 4: False, 5: False, 6: False, 7: False, 8: False, 9: False, 10: False,   # repainted at 1024 (2026-12-01)
-                12: True, 13: True, 14: False, 15: False, 16: False, 17: False, 18: False, 19: True, 20: True, 21: False}
+                12: True, 13: True, 14: False, 15: False, 16: False, 17: False, 18: False, 19: True, 20: True, 21: False,
+                22: True, 23: False, 24: False, 25: False, 26: False}   # set hairs (2026-12-17): Mermaid Tresses, Evergreen Crown, Snowflake Sylph, Angel Curls, Holly Pigtails
 def build_painted_hair(i):
     P = arr(Image.open(SRC/'fitting-control/hair'/f'hair-{i}.webp')); Bh = arr(body_hi); H, W = P.shape[:2]
     yy, xx = np.mgrid[0:H, 0:W]; solid = Bh[..., 3] > 128
@@ -335,7 +336,7 @@ def build_hair_cards():
     rows = np.arange(800*HI)[:, None]
     hi = lambda f: to_frame(Image.open(f), HI)
     body2 = hi(OUT/'fit-control-body.webp')
-    for i in range(1, 22):
+    for i in range(1, 27):
         card = Image.new('RGBA', (FRAME[0]*HI, FRAME[1]*HI))
         back = OUT/f'fit-control-hair-{i}-back.webp'
         if back.exists(): card.alpha_composite(hi(back))

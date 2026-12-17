@@ -5131,3 +5131,14 @@ buns, pigtails and crowns ended in a flat line. The image model continued each a
 the empty top); `hair-<n>-top.webp` = 82 rows above the canvas + 14 joining rows. `build_painted_hair` lays that strip into the frame's top
 80 rows (the room above the body, `BODY_Y`), the last 8 rows fading. Hair cards `fit-icon-hair-<n>` are cropped from the frame top now
 (y 2 instead of 44), so tall hair is not cut on the card either. Hairs 3, 11-21 were not cut.
+
+## Set hairs (2026-12-17)
+User: "mermaid hair, Christmas-tree hair: hair that matches the dress, like a set". Five new hairstyles 22-26 (`styleSets.Hair.names`):
+Mermaid Tresses (long aqua-to-violet waves, pearls, shell, starfish; back layer, `wardrobeBackHairs`), Evergreen Crown (green braided
+tree-shaped updo, tinsel, baubles, gold star), Snowflake Sylph (silver-white, icy tips, snowflake pins, frost tiara), Angel Curls (golden
+ringlets, pearl band, feather clips), Holly Pigtails (red braided pigtails, green ribbons, bells, holly). Image model on base-v2 /
+mounted base (`fitting-control/hair/hair-22..26.webp`, `mounted/hair-22..26.webp`), `build-fitting-v2.py 22 23 24 25 26` (PAINTED_HAIR,
+cards range 1-26), `build-mounted.py 22 ... 26` (HAIRS 1-26, 24 grey, 25 warm). They come ONLY with their outfit (`SET_HAIRS` in app.js,
+read by `styleOwned`): 22 = the Mermaid Princess Supreme Set's Hair Accessory (the set's `hair` is 22 now; old owners of the piece have
+it at once), 23 / 24 / 25 / 26 = the Holiday Shop Christmas Tree / Snow Fairy / Angel / Elf costumes (`Season.items[].hair`, card says
+"+ matching hair"). Never for gold: Fashion shows "With the <outfit>". Rarity UR (mermaid) / SR (costumes).

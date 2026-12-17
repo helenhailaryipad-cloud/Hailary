@@ -1765,7 +1765,7 @@ const supremeSets=[
  {id:'frost',name:'Crystal Snow Queen',title:'Snow Regent',dress:'snowqueen',wings:'fashion-wing-22',hair:17,bow:19,hue:'#7fc8ff',hue2:'#e8f6ff',fx:'snow'},
  {id:'jade',name:'Peacock Jade',title:'Jade Sovereign',dress:'peacock',wings:'fashion-wing-23',hair:16,bow:23,hue:'#2fc0b0',hue2:'#ffd36b',fx:'feather'},
  {id:'star',name:'Starlit Galaxy',title:'Star Seer',dress:'galaxy',wings:'fashion-wing-24',hair:18,bow:21,hue:'#8a6aff',hue2:'#c8d8ff',fx:'star'},
- {id:'mermaid',name:'Mermaid Princess',title:'Pearl of the Tides',dress:'mermaid',wings:'fashion-wing-25',hair:12,bow:16,hue:'#3fd0d8',hue2:'#e8d8ff',fx:'bubble'},
+ {id:'mermaid',name:'Mermaid Princess',title:'Pearl of the Tides',dress:'mermaid',wings:'fashion-wing-25',hair:22,bow:16,hue:'#3fd0d8',hue2:'#e8d8ff',fx:'bubble'},
  {id:'icequeen',name:'Ice Queen',title:'Winter Sovereign',dress:'icequeen',wings:'fashion-wing-26',hair:14,bow:2,hue:'#3f6aff',hue2:'#dff0ff',fx:'crystal'},
  {id:'love',name:'Sweetheart',title:'Heart of Roses',dress:'sweetheart',wings:'fashion-wing-27',hair:8,bow:10,hue:'#ff5a8a',hue2:'#ffd0e0',fx:'heart'},
  {id:'skydragon',name:'Celestial Dragon Empress',title:'Azure Dragon Sovereign',dress:'dragonempress',wings:'fashion-wing-39',hair:19,bow:64,hue:'#3f8aff',hue2:'#ffd56b',fx:'spark'}];
