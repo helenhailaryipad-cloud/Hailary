@@ -2935,7 +2935,10 @@ const full=P.whEmpty();P.exPool.forEach((id,k)=>{full.it[id]=1});while(P.whSlots
 if(P.whSlots(full)<P.whMax||P.whStore(s,full,'petTreat',1,'R').ok)throw Error('wh full');
 // an AI friend leaves daily gifts once a day; the warehouse validates in the save
 s.pact.p='nyra';const a=P.whAi(s,P.whEmpty(),'Nyra',T);const n1=Object.values(a.it).reduce((x,y)=>x+y,0);P.whAi(s,a,'Nyra',T+3600e3);if(!n1||Object.values(a.it).reduce((x,y)=>x+y,0)!==n1||!a.log.length)throw Error('wh gifts');
-s.pact.wh=P.whClean(a);if(!valid(s))throw Error('wh save');s.pact.wh.it.museCard0=1;if(valid(s))throw Error('wh blocked item');delete s.pact.wh.it.museCard0;}`,context);
+s.pact.wh=P.whClean(a);if(!valid(s))throw Error('wh save');const old={it:{wingPlume:3},g:[],log:[]};s.pact.wh=old;if(!valid(s))throw Error('wh save without cards');s.pact.wh=P.whClean(a);
+// Wonder Album card copies travel (pink paid cards are bound); the receiver gets the card or more copies
+s.pact.p='hero1';Album.add(s,'gl:0',4);const c0=Album.copies(s,'gl:0'),cw=P.whEmpty();if(!P.whStoreCard(s,cw,'gl:0',2,'R').ok||Album.copies(s,'gl:0')!==c0-2||cw.cd['gl:0']!==2||P.whStoreCard(s,cw,'pk:0',1,'R').ok)throw Error('wh cards in');
+if(!P.whTakeCard(t,cw,'gl:0',2,'A').ok||!Album.lv(t,'gl:0')||P.whClean(cw).cd['gl:0'])throw Error('wh cards out');s.pact.wh.it.museCard0=1;if(valid(s))throw Error('wh blocked item');delete s.pact.wh.it.museCard0;}`,context);
 console.log('PASS: Friendship Warehouse: a shared store of the pair (items and companion gear in and out, 50 slots, no paid showpieces), daily gifts from an AI friend');
 vm.runInContext(`{let seed=7;const rng=()=>{seed=(Math.imul(seed,1103515245)+12345)>>>0;return seed/4294967296};
 // Bloom Blocks: a full row bursts, the tray refills when empty, a run ends only when nothing fits, scores and rewards by score

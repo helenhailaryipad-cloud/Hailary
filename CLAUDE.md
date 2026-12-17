@@ -4995,4 +4995,9 @@ With one of her own heroes the warehouse lives in the roster (`r.wh["a-b"]`, bot
 parcels still show and collect); with an AI friend it is in the save (`S.pact.wh`, validated by `whClean`) and the friend leaves `whGift` 2 small
 gifts of materials there once a UTC day (`whAi`). Daily AI swaps stay below it.
 Like the user's photos of moving two SSR mount shards (tap in Store items, Store, the whole stack moves): the amount starts at the whole stack,
-look copies (SSR / UR / MR in the item's kind) carry a badge and a rarity frame and come first in Store items (`pcWhItem`). Not built: the reference's "Select Opposite-sex" (no sexed gear).
+look copies (SSR / UR / MR in the item's kind) carry a badge and a rarity frame and come first in Store items (`pcWhItem`).
+What travels (user: "mostly materials: mount upgrades, everything of the Rush; then rare gacha items; sometimes wings, auras 50 / 50,
+sometimes cards; there was no mark at all, the item just was not in the window"): ours is the same idea with a clear rule. Materials, gacha
+items that are bag items (relics, weapons, look copies, tomes), spare companion gear and unused Wonder Album card copies (third tab Cards,
+`whStoreCard` / `whTakeCard`, `w.cd`; the receiver gets the card or more copies) go in; paid showpieces (`exBlock`, also the pink Muse cards) are
+BOUND: shown greyed with a 🔒 in Store items, a tap says why (`pcWhBound`), never hidden. A saved `wh` without `cd` still validates. Not built: the reference's "Select Opposite-sex" (no sexed gear).

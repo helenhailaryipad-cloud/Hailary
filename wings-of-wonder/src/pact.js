@@ -206,18 +206,21 @@ const Pact = {
   // see it); with an AI friend it is in the save (`S.pact.wh`) and the friend leaves `whGift` small gifts of materials there each day.
   // Paid showpieces never go in (`exBlock`). Companion gear: spare bag pieces (not worn), a new uid when taken out.
   whMax: 50, whGift: 2, whLog: 20,
-  whEmpty() { return { it: {}, g: [], log: [] }; },
+  whEmpty() { return { it: {}, g: [], cd: {}, log: [] }; },
+  // Wonder Album cards (user: "some things such as cards can be passed too"): unused copies travel; the pink Starlit Muses are paid, so bound.
+  whCard(id) { const A = typeof Album !== 'undefined' ? Album : globalThis.Album, c = A && A.card(id); return !!c && !c.set.pink; },
   whPiece(p) { const C = typeof CompUp !== 'undefined' ? CompUp : globalThis.CompUp, int = (n, a, b) => Number.isInteger(n) && n >= a && n <= b;
     return !!C && !!p && typeof p === 'object' && C.keys.includes(p.k) && int(p.i, 0, 5) && int(p.t, 1, 99) && int(p.q, 0, 2) && int(p.e, 0, C.quals[p.q].cap) && int(p.a ?? 0, 0, 1e6) && int(p.s ?? 0, 0, C.subMax); },
   whClean(w) {
     const o = this.whEmpty(); if (!w || typeof w !== 'object') return o;
     for (const [id, n] of Object.entries(w.it || {})) if (this.exOk(id) && Number.isInteger(n) && n > 0 && n <= 1e7) o.it[id] = n;
     o.g = (Array.isArray(w.g) ? w.g : []).filter(p => this.whPiece(p)).map(({ u, ...p }) => p);
+    for (const [id, n] of Object.entries(w.cd || {})) if (this.whCard(id) && Number.isInteger(n) && n > 0 && n <= 999) o.cd[id] = n;
     o.log = (Array.isArray(w.log) ? w.log : []).filter(x => x && typeof x.who === 'string').slice(-this.whLog);
     if (Number.isInteger(w.ad)) o.ad = w.ad; return o;
   },
   whKey(r, s) { const a = r.active, b = +s.pact.p.slice(4); return Math.min(a, b) + '-' + Math.max(a, b); },
-  whSlots(w) { return Object.keys(w.it).length + w.g.length; },
+  whSlots(w) { return Object.keys(w.it).length + w.g.length + Object.keys(w.cd || {}).length; },
   whLogAdd(w, who, what, n, out) { w.log.push({ who: String(who).slice(0, 20), what: String(what).slice(0, 40), n, out: !!out }); if (w.log.length > this.whLog) w.log.splice(0, w.log.length - this.whLog); },
   // An AI friend's daily gift: whGift materials of the swap pool, 5-15 each, seeded by day and friend.
   whAi(s, w, name, now = Date.now()) {
@@ -245,7 +248,13 @@ const Pact = {
     const p = w.g[i], v = CompUp.state(s); if (!p) return { ok: false, why: 'Not in the warehouse' }; if (v.bag.length >= CompUp.bagMax) return { ok: false, why: 'The companion gear bag is full' };
     w.g.splice(i, 1); v.bag.push({ u: ++v.uid, ...p }); this.whLogAdd(w, who, CompUp.quals[p.q].name + ' T' + p.t + ' ' + (WonderGear.companionTypes[p.k]?.name || p.k) + ' gear', 1, true); return { ok: true };
   },
-  whTakeAll(s, w, who) { let n = 0; for (const id of Object.keys(w.it)) { this.whTake(s, w, id, w.it[id], who); n++; } while (w.g.length && this.whTakeGear(s, w, 0, who).ok) n++; return n; },
+  whStoreCard(s, w, id, n, who) {
+    const A = Album, v = A.ensure(s); if (!this.on(s)) return { ok: false, why: 'Make a friendship first' }; if (!this.whCard(id)) return { ok: false, why: 'This card is bound' };
+    if (!Number.isInteger(n) || n < 1 || (v.c[id] || 0) < n) return { ok: false, why: 'Not enough copies' }; w.cd ||= {}; if (!w.cd[id] && this.whSlots(w) >= this.whMax) return { ok: false, why: 'The warehouse is full' };
+    v.c[id] -= n; if (!v.c[id]) delete v.c[id]; w.cd[id] = (w.cd[id] || 0) + n; this.whLogAdd(w, who, A.card(id).name + ' card', n, false); return { ok: true };
+  },
+  whTakeCard(s, w, id, n, who) { if (!(w.cd?.[id] >= n) || n < 1) return { ok: false, why: 'Not in the warehouse' }; w.cd[id] -= n; if (!w.cd[id]) delete w.cd[id]; Album.add(s, id, n); this.whLogAdd(w, who, Album.card(id).name + ' card', n, true); return { ok: true }; },
+  whTakeAll(s, w, who) { let n = 0; for (const id of Object.keys(w.it)) { this.whTake(s, w, id, w.it[id], who); n++; } for (const id of Object.keys(w.cd || {})) { this.whTakeCard(s, w, id, w.cd[id], who); n++; } while (w.g.length && this.whTakeGear(s, w, 0, who).ok) n++; return n; },
   due(s, now = Date.now()) { return this.chestReady(s, now) || this.annDue(s, now) > 0 || this.stageDue(s, now); },
   valid(v) {
     if (v === undefined) return true;
@@ -255,7 +264,7 @@ const Pact = {
       && Number.isSafeInteger(v.chest) && v.chest >= 0 && i(v.coin, 0, 1e8) && obj(v.own) && Object.entries(v.own).every(([k, n]) => !!this.outfits[k] && i(n, 0, this.outfitMax))
       && i(v.wk, -1e6, 1e7) && obj(v.b) && Object.entries(v.b).every(([k, n]) => { const w = this.wares.find(x => x.id === k); return !!w && i(n, 0, w.limit); })
       && i(v.ann, 0, 1e4) && i(v.n || 0, 0, 1e4) && (v.fest === undefined || (i(v.fest, 1, 1e6) && !!v.p)) && (v.sg === undefined || (i(v.sg, 1, this.fstages.length) && !!v.p))
-      && (v.wh === undefined || (obj(v.wh) && JSON.stringify(this.whClean(v.wh)) === JSON.stringify(v.wh)))
+      && (v.wh === undefined || (obj(v.wh) && (c => JSON.stringify(c.it) === JSON.stringify(v.wh.it || {}) && c.g.length === (v.wh.g || []).length && JSON.stringify(c.cd) === JSON.stringify(v.wh.cd || {}))(this.whClean(v.wh))))
       && (v.ex === undefined || (obj(v.ex) && i(v.ex.d, 0, 1e7) && i(v.ex.n, 0, this.exDaily) && Array.isArray(v.ex.t) && v.ex.t.every(x => i(x, 0, this.exTrades - 1)) && new Set(v.ex.t).size === v.ex.t.length));
   }
 };
@@ -379,16 +388,29 @@ function pcWh() {   // {w, save()} of the running friendship's warehouse
 // rarity frame and an SSR / UR / MR badge on look copies (as the reference's warehouse shows its SSR mount shards)
 function pcWhItem(id, n) { const it = WonderGear.bagItemById[id] || {}, tag = (/·\s*(SR|SSR|UR|MR|SP)\b/.exec(it.kind || '') || [])[1];
   return `<span class="pc-whi" style="--rq:${typeof bagHue === 'function' ? bagHue(it.rarity) : '#c9b'}">${bagIcon(id)}${tag ? `<i class="pc-whr r-${tag}">${tag}</i>` : ''}<b>${fmt(n)}</b></span>`; }
+function pcWhCardTile(id, n) { const c = Album.card(id); return `<span class="pc-whi pc-whcard r${c.rar}"><img src="${artPath(c.art)}" alt="" loading="lazy"><b>${fmt(n)}</b></span>`; }
+function pcWhCardTip(id) { const { w } = pcWh(), n = w.cd?.[id] || 0; pcWhN = n; pcWhCardPop(id, n, 'Take from the warehouse', 'Withdraw', `pcWhCardTake('${id}')`); }
+function pcWhCardPop(id, max, title, btn, go) {
+  const c = Album.card(id); popup(`<div class="pc-pop pc-exsend"><h3>${title}</h3><div class="pc-exbig">${pcWhCardTile(id, max).replace('pc-whi', 'pc-whi big')}<span><b>${esc(c.name)} card</b><small>${esc(c.set.name)} · ${btn === 'Store' ? 'spare copies' : 'in the warehouse'}: ${fmt(max)}</small></span></div>
+    <div class="pc-step"><button onclick="pcWhStep(-1,${max})">${denPlain}−</button><b id="pcWhN">${fmt(max)}</b><button onclick="pcWhStep(1,${max})">${denPlain}+</button><button onclick="pcWhStep(1e9,${max})">${denPlain}Max</button></div>
+    <div class="pc-acts"><button class="pc-gold" onclick="${go}">${denPlain}${btn}</button></div></div>`); $('#modal')?.classList?.add('bw-pop', 'pc-mpop');
+}
+function pcWhCardTake(id) { const h = pcWh(), r = Pact.whTakeCard(S, h.w, id, pcWhN, pcMe()); if (!r.ok) return toast(r.why); h.save(); save(); $('#modal')?.close?.(); showPact(); }
+function pcWhCardPut(id) { pcWhN = Album.copies(S, id); pcWhCardPop(id, pcWhN, 'Store in the warehouse', 'Store', `pcWhCardGo('${id}')`); }
+function pcWhCardGo(id) { const h = pcWh(), r = Pact.whStoreCard(S, h.w, id, pcWhN, pcMe()); if (!r.ok) return toast(r.why); h.save(); save(); showPact(); pcWhPopTab = 'cd'; pcWhStorePop(); }
+// bound items are shown (greyed, with a lock) instead of hidden, so it is clear why they cannot go in
+function pcWhBound() { const b = S.bag || {}; return Object.keys(b).filter(id => b[id] > 0 && WonderGear.bagItemById[id] && Pact.exBlock.test(id)); }
+function pcWhBoundTip(id) { popup(`<div class="pc-pop pc-exsend"><h3>Bound item</h3><div class="pc-exbig">${bagIcon(id)}<span><b>${esc(pcExName(id))}</b><small>Bound to this hero</small></span></div><p class="pc-note">Paid showpieces and items from paid packs stay with the hero who got them; they cannot go into the warehouse.</p></div>`); $('#modal')?.classList?.add('bw-pop', 'pc-mpop'); }
 function pcWhCell(html, on) { return `<button class="pc-whc" onclick="${on}">${denPlain}${html}</button>`; }
 function pcWhView() {
   const { w } = pcWh(), m = pcMate(S.pact.p), it = Object.entries(w.it), used = Pact.whSlots(w);
   if (typeof bagArtVars === 'function') bagArtVars();
-  const cells = pcWhTab === 'it' ? it.map(([id, n]) => pcWhCell(pcWhItem(id, n), `pcWhTip('${id}')`)) : w.g.map((p, i) => pcWhCell(cuTile(p), `pcWhGear(${i})`));
+  const cd = Object.entries(w.cd || {}), cells = pcWhTab === 'it' ? it.map(([id, n]) => pcWhCell(pcWhItem(id, n), `pcWhTip('${id}')`)) : pcWhTab === 'cd' ? cd.map(([id, n]) => pcWhCell(pcWhCardTile(id, n), `pcWhCardTip('${id}')`)) : w.g.map((p, i) => pcWhCell(cuTile(p), `pcWhGear(${i})`));
   const empty = Math.max(0, (cells.length < 10 ? 10 : Math.ceil(cells.length / 5) * 5) - cells.length);
   const last = w.log.slice(-3).reverse().map(x => `<li><b>${esc(x.who)}</b> ${x.out ? 'took' : 'put in'} ${x.n > 1 ? fmt(x.n) + ' × ' : ''}${esc(x.what)}</li>`).join('');
   return `<div class="pc-wh"><p class="pc-head">Friendship Warehouse <b>${used}/${Pact.whMax}</b></p>
     <p class="pc-note">Shared with ${esc(pcName(m) || 'your partner')}: put in what you do not need, take what you do.</p>
-    <div class="pc-whtabs">${[['it', 'General Items', it.length], ['g', 'Companion Gear', w.g.length]].map(([k, n, c]) => `<button class="${pcWhTab === k ? 'on' : ''}" onclick="pcWhTab='${k}';showPact()">${denPlain}${n} <small>${c}</small></button>`).join('')}</div>
+    <div class="pc-whtabs">${[['it', 'General Items', it.length], ['g', 'Companion Gear', w.g.length], ['cd', 'Cards', cd.length]].map(([k, n, c]) => `<button class="${pcWhTab === k ? 'on' : ''}" onclick="pcWhTab='${k}';showPact()">${denPlain}${n} <small>${c}</small></button>`).join('')}</div>
     <div class="pc-whgrid">${cells.join('')}${'<span class="pc-whc nil"></span>'.repeat(empty)}</div>
     ${last ? `<ul class="pc-whlog">${last}</ul>` : ''}
     <div class="pc-acts"><button class="pc-lilac" ${used ? '' : 'disabled'} onclick="pcWhAll()">${denPlain}Quick Withdraw</button><button class="pc-gold" onclick="pcWhStorePop()">${denPlain}Store Items</button></div></div>`;
@@ -409,13 +431,16 @@ function pcWhGear(i) {
 function pcWhGearTake(i) { const h = pcWh(), r = Pact.whTakeGear(S, h.w, i, pcMe()); if (!r.ok) return toast(r.why); h.save(); save(); $('#modal')?.close?.(); showPact(); }
 function pcWhAll() { const h = pcWh(); Pact.whTakeAll(S, h.w, pcMe()); h.save(); save(); showPact(); }
 function pcWhStorePop() {
+  const cards = typeof Album !== 'undefined' ? Object.entries(Album.data(S).c || {}).filter(([id, n]) => n > 0 && Pact.whCard(id)) : [];
   const items = Pact.exItems(S).sort((a, b) => (/·\s*(SSR|UR|MR|SP)\b/.test(WonderGear.bagItemById[b]?.kind || '') ? 1 : 0) - (/·\s*(SSR|UR|MR|SP)\b/.test(WonderGear.bagItemById[a]?.kind || '') ? 1 : 0)), gear = typeof CompUp !== 'undefined' ? CompUp.state(S).bag : [];
   if (typeof bagArtVars === 'function') bagArtVars();
   const grid = pcWhPopTab === 'it' ? (items.length ? items.map(id => `<button class="pc-whc" onclick="pcWhPut('${id}')">${denPlain}${pcWhItem(id, Pact.exHave(S, id))}</button>`).join('') : '<p class="pc-note">Nothing in the bag that can be stored.</p>')
+    : pcWhPopTab === 'cd' ? (cards.length ? cards.map(([id, n]) => `<button class="pc-whc" onclick="pcWhCardPut('${id}')">${denPlain}${pcWhCardTile(id, n)}</button>`).join('') : '<p class="pc-note">No spare card copies. Copies you have not used to ascend a card can go in.</p>')
     : (gear.length ? gear.map(p => `<button class="pc-whc" onclick="pcWhPutGear(${p.u})">${denPlain}${cuTile(p)}</button>`).join('') : '<p class="pc-note">No spare companion gear in the bag.</p>');
-  popup(`<div class="pc-pop pc-whpop"><h3>Store items</h3><div class="pc-whgrid">${grid}</div>
-    <p class="pc-note">Tap an item to put it in the warehouse. Worn gear and paid showpieces stay with you.</p>
-    <div class="pc-whtabs">${[['it', 'General Items'], ['g', 'Companion Gear']].map(([k, n]) => `<button class="${pcWhPopTab === k ? 'on' : ''}" onclick="pcWhPopTab='${k}';pcWhStorePop()">${denPlain}${n}</button>`).join('')}</div></div>`);
+  const bound = pcWhPopTab === 'it' ? pcWhBound().map(id => `<button class="pc-whc bound" onclick="pcWhBoundTip('${id}')">${denPlain}${pcWhItem(id, WonderGear.bagCount(S, id))}<i class="pc-whlock">🔒</i></button>`).join('') : '';
+  popup(`<div class="pc-pop pc-whpop"><h3>Store items</h3><div class="pc-whgrid">${grid}${bound}</div>
+    <p class="pc-note">Tap an item to put it in the warehouse. Materials, gacha items, look copies, spare gear and card copies can go in; 🔒 bound items stay with you.</p>
+    <div class="pc-whtabs">${[['it', 'General Items'], ['g', 'Companion Gear'], ['cd', 'Cards']].map(([k, n]) => `<button class="${pcWhPopTab === k ? 'on' : ''}" onclick="pcWhPopTab='${k}';pcWhStorePop()">${denPlain}${n}</button>`).join('')}</div></div>`);
   $('#modal')?.classList?.add('bw-pop', 'pc-mpop', 'pc-whm');
 }
 function pcWhPut(id) { pcWhAmount(id, Pact.exHave(S, id), 'Store in the warehouse', 'Store', `pcWhPutGo('${id}')`); }
