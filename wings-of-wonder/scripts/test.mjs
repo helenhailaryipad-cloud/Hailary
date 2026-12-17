@@ -3008,7 +3008,8 @@ if(Family.winner([10.2,11],true)!==0||Family.winner([10.2,11])!==1)throw Error('
 if(Bakery.stirProgress(0,0,100)!==0||Bakery.stirProgress(2*Math.PI*Bakery.stirTurns,0,100)!==1||Bakery.stirProgress(0,1e6,100)!==1||Bakery.steps.length!==6||Bakery.flavours.some(f=>f.item<5||f.cake>2))throw Error('bakery');
 if(!MINI_GAMES.some(x=>x[0]==='bakery')||!MINI_GAMES.some(x=>x[0]==='racers')||typeof showBakery!=='function'||typeof showRacers!=='function'||FAM_START.racers!=='racersDuo')throw Error('kids wired');}`,context);
 console.log('PASS: Cloud Bakery and Rainbow Racers: tracks build with loops / jumps / boosts, a held GO always finishes, stirring by turns or distance, family race (first home wins)');
-vm.runInContext(`{const t0=SkyPass.anchor+3*864e5+36e5,s=defaults();
+vm.runInContext(`{let t0=Rites.ends(Rites.period())+36e5;if(!SkyPass.open(t0))t0=Rites.ends(Rites.period(t0))+36e5;const s=defaults();
+ if(SkyPass.open(Rites.ends(Rites.period(t0))+36e5))throw Error('every other rite');const closed=defaults();SkyPass.tick(closed,'dungeon',5,Rites.ends(Rites.period(t0))+36e5);if(closed.spass||SkyPass.due(closed,Rites.ends(Rites.period(t0))+36e5))throw Error('closed');
  // nothing until opened; tasks counted through trailTick, daily login, levels by feathers
  if(s.spass)throw Error('spass created');SkyPass.tick(s,'dungeon',12,t0);SkyPass.tick(s,'prisms',300,t0);SkyPass.paid(s,5.49,t0);
  const v=SkyPass.state(s,t0);if(v.c.dungeon!==12||v.dc.dungeon!==12||v.c.eur!==549||SkyPass.level(v))throw Error('counts');
@@ -3024,8 +3025,9 @@ vm.runInContext(`{const t0=SkyPass.anchor+3*864e5+36e5,s=defaults();
  if(SkyPass.buyGold(s,t0+864e5)?.prisms!==680||v.ch!==2||s.scales!==p0+1360)throw Error('chest double');
  const gg=SkyPass.claimRows(s,false,t0+864e5);if(!gg||v.gr.length!==10||!s.costumes.owned.includes(th.dress)||!s.atelier.owned.includes('weapon'+th.bow))throw Error('gold rows');
  if(!SkyPass.valid(s.spass)||!valid(s))throw Error('valid');const bad=JSON.parse(JSON.stringify(s.spass));bad.ch=2;bad.gp=false;if(SkyPass.valid(bad))throw Error('invalid ok');
- if(SkyPass.state(s,t0+7*864e5).xp!==0)throw Error('new season');
+ const nx=Rites.rite(Rites.period(t0)+1).id;if(!(Rites.state(s,t0).t[nx]>=1000+450+1300))throw Error('next tickets '+Rites.state(s,t0).t[nx]);
+ if(SkyPass.state(s,Rites.ends(Rites.period(t0)+1)+36e5).xp!==0)throw Error('new season');
  const s2=defaults();SkyPass.state(s2,t0).xp=SkyPass.perLv*SkyPass.maxLv;SkyPass.buyGold(s2,t0);const o2=SkyPass.claimRows(s2,true,t0);if(s2.costumes?.owned?.includes(th.dress)||o2.looks.filter(x=>x[0]==='frame').length!==2)throw Error('painted');
  if(SkyPass.chestWhy(defaults(),t0)!=='Reach Lv. 10')throw Error('chest gate');
  if(!cityGroups[0].some(x=>x[0]==='skypass')||typeof showSkyPass!=='function')throw Error('wired');}`,context);
-console.log('PASS: Sky Pass: tasks count from the daily hooks, feathers raise ten levels, free and gold rows, season SR looks, Skyhoard Chest pays twice with the gold pass');
+console.log('PASS: Sky Pass: tasks count from the daily hooks, feathers raise ten levels, free and gold rows, season SR looks, Skyhoard Chest pays twice with the gold pass; runs with every other rite and pays tickets of the next one');

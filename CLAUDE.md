@@ -5020,6 +5020,10 @@ Pass (free, one reward a level) and Gold Feather Pass (EUR 5.49, two a level, re
 plain gold line): its frame (Lv. 4) and bubble (Lv. 7) on the free track, its bow and gown on the gold track (a painted class gets frame /
 bubble copies; an owned gown / bow = 3,000 Moon Pearls). Skyhoard Chest (EUR 10.99, opens at Lv. 10, 680 prisms + 10k pearls + materials;
 with the Gold pass bought before or after it pays twice). Payment NOT connected (info cards; `?debug=1` test purchases via `cuPaid`).
+Tied to Star Rites (same day, user: "the pass belongs to the gacha: rewards are tickets for the NEXT gacha, the chest 680 crystals + 1,000
+tickets; not on every gacha, about once in two"): a season = one rite and runs only on odd rite periods (`SkyPass.open`; closed = a light card
+"returns with <rite> in ..." and no home icon), 120 feathers a level, levels pay tickets of the next rite (`tix`, free 450 / gold 1,300 a season),
+Skyhoard Chest = 680 prisms + 1,000 next-rite tickets + materials. `w` in the save is the rite period. Notes above about a weekly season are outdated.
 Optional save `S.spass {w, xp, c{}, got[], dd, dc{}, dg[], fr[], gr[], gp, ch}` (`SkyPass.valid`). Art (image model)
 `art-source/skypass/{token,chest}.webp` -> `skypass-token`, `skypass-chest` by `scripts/build-skypass-art.py`. Placeholders.
 Fixed on the way: Crystal Bundle, Jewel Box and Essence Vial had no icon anywhere (their index fell outside the 4 x 4 `comp-bag-items` atlas);

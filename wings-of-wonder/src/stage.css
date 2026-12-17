@@ -21103,3 +21103,9 @@ body[data-screen=skyPass] #stage>#main{inset:0!important;width:100%;height:100%;
 #stage #main .skp-buy :is(b,small){color:#6a400a}
 .skp-rew b{color:#7a4a10}
 .skp-n b{color:#fff}
+.skp-tix .rt-ico{display:block;width:min(9cqw,6cqh,44px);height:min(9cqw,6cqh,44px)}
+#modal .skp-tix .rt-ico{width:46px;height:46px}
+.skp-shut{flex:1;display:grid;align-content:center;justify-items:center;gap:12px;padding:0 8%;text-align:center}
+.skp-shut img{width:min(44cqw,30cqh)}
+.skp-shut p{margin:0;font:700 min(3.4cqw,2.3cqh)/1.4 Arial,sans-serif;color:#3a4a68}
+.skp-shut p b{color:#6a3ab0}
