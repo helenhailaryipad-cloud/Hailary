@@ -27,7 +27,7 @@ const Rites = {
   odds: { ultra: .00005, wings: .0001, skin: .0015, aura: .003, weapon: .002, orb: .05, rare: .15 },
   // Dragon Hoard (extra 'dragon'): no ultra wings; a Dragon Pearl band instead (user photos of the reference's dragon gacha).
   // Moonwell Rite is the WINGS rite (user 2026-12-06, photo of the reference's MagicRite with a row of MR / UR wings: "in magic
-  // rite players win the wings mostly"): band `wingset` 1.5% = one of its four MR wings (wingsBy.moon), skins halved.
+  // rite players win the wings mostly"): band `wingset` 1.5% = one of its MR wings (wingsBy.moon, five since 2026-12-17), skins halved.
   oddsBy: { moon: { ultra: .00005, wings: .0001, wingset: .003, pearl: 0, skin: .001, aura: .003, weapon: .002, orb: .05, relic: .0015, rare: .15 },
     // Soulforge relics (user 2026-12-06, Soulforge Morphing photos: "these are in the gacha"): band `relic` = one of `relicBy`.
     star: { ultra: .00005, wings: .0001, pearl: 0, skin: .0015, aura: .003, weapon: .002, orb: .05, relic: .002, rare: .15 },
@@ -141,7 +141,10 @@ const Rites = {
   wingsBy: { moon: [{ id: 'fashion-wing-33', name: 'Crimson Masquerade', stats: { attack: 900, penetration: 300, defense: 300, healthPercent: 1, critResistance: .9, finalPercent: 2 } },
     { id: 'fashion-wing-34', name: 'Nightbloom Nocturne', stats: { attack: 1050, penetration: 350, defense: 350, healthPercent: 1.5, critResistance: .5, finalPercent: 2 } },
     { id: 'fashion-wing-35', name: 'Lunar Lace', stats: { attack: 750, penetration: 250, defense: 250, healthPercent: 2.25, finalPercent: 2 } },
-    { id: 'fashion-wing-36', name: 'Starveil Illusion', stats: { attack: 1200, penetration: 450, defense: 450, healthPercent: 2.25, critResistance: .9, finalPercent: 2 } }] },
+    { id: 'fashion-wing-36', name: 'Starveil Illusion', stats: { attack: 1200, penetration: 450, defense: 450, healthPercent: 2.25, critResistance: .9, finalPercent: 2 } },
+    // Eclipse Covenant (2026-12-17, user photo of the reference's half-demon half-angel MR wings): a night wing of moon-dragon membrane and
+    // a day wing of sun-gold feathers, joined by an eclipse jewel; the strongest of the five.
+    { id: 'fashion-wing-43', name: 'Eclipse Covenant', stats: { attack: 1350, penetration: 450, defense: 450, critResistance: 1, healthPercent: 1.5, finalPercent: 2 } }] },
   wingsOf(rite) { return this.wingsBy[rite?.id] || []; },
   wingSet() { return Object.values(this.wingsBy).flat(); },
   get wingSetStats() { return this.wingSet()[0].stats; },
