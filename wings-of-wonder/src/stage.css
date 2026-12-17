@@ -20970,3 +20970,23 @@ body:is([data-screen=bakery],[data-screen=racers]) #stage>#main{inset:0!importan
 #stage #main .bkr-dots i{opacity:.6}
 #stage #main :is(.rc-card,.bkr-card){display:block}
 #stage #main .rc-cars{width:100%;box-sizing:border-box}
+/* Friendship Warehouse (2026-12-17): a shared store of the pair (.pc-wh*). */
+#stage .pc-wh{padding:10px;border-radius:16px;background:#fff7fb;border:1.5px solid #efc6dc;margin-bottom:12px}
+#stage .pc-wh .pc-head b{color:#a0306a}
+#stage .pc-whtabs{display:flex;gap:8px;margin:6px 0 8px}
+#stage #main .pc-whtabs button,#modal .pc-whtabs button{all:unset;cursor:pointer;flex:1;text-align:center;padding:9px 6px;border-radius:12px;background:#f2e2ee;color:#7a4a6a;font:800 14px/1.1 Arial}
+#stage #main .pc-whtabs button.on,#modal .pc-whtabs button.on{background:linear-gradient(#fff,#ffe6f2);color:#a0306a;box-shadow:0 0 0 2px #ef9cc4}
+#stage #main .pc-whtabs button small,#modal .pc-whtabs button small{font-size:12px;color:#9a7a8a}
+#stage :is(.pc-room,.pc-pop) .pc-whtabs svg,#stage .pc-whc svg{display:none}
+#stage .pc-whgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:8px;border-radius:12px;background:#fff;max-height:min(46cqh,340px);overflow:auto}
+#stage #main .pc-whc,#modal .pc-whc{all:unset;position:relative;cursor:pointer;aspect-ratio:1;border-radius:12px;background:linear-gradient(#fff,#f6eefc);border:1.5px solid #e0cdee;display:grid;place-items:center;box-sizing:border-box}
+#stage .pc-whc.nil{cursor:default;background:#f1eef3;border-color:#e6e1ea}
+#stage .pc-whc .bag-ico{width:80%;height:80%;background-size:400% 400%}
+#stage .pc-whc>b{position:absolute;right:5px;bottom:3px;font:900 13px/1 Arial;color:#4a2a4a;text-shadow:0 0 2px #fff,0 0 2px #fff}
+#stage .pc-whc .cu-tile{width:86%}
+#stage .pc-whlog{list-style:none;margin:8px 2px 0;padding:0;font:13px/1.35 Arial;color:#6a5a7a}
+#stage .pc-whlog b{color:#4a2a5a}
+#modal.pc-whm .pc-whpop .pc-whgrid{max-height:52dvh}
+#modal.pc-whm .pc-whpop h3{margin:0 0 8px}
+#modal .pc-exbig .cu-tile{width:64px}
+#modal .pc-whgrid{grid-template-columns:repeat(auto-fill,minmax(64px,1fr))}

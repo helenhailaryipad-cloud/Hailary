@@ -4983,3 +4983,14 @@ looks of the user's examples), two Mini Games tiles "Kids · ...", nothing to lo
   GO (multi-touch); first home wins (`familyEnd` with `low`), a car left behind drives itself home 8 s after the winner.
 - No bobbing on buttons: the next ingredient is marked by a still glow. Art (image model): `art-source/kids/` -> bake-items / bake-bowls / bake-cakes /
   bake-tops / race-cars atlases, bake-bg, bake-cover, race-cover by `scripts/build-kids-art.py`; the race sky is glide-bg. Chat preview: STORE.
+
+## Friendship Warehouse (2026-12-17)
+User photos of the reference's Couple Warehouse (Romance Warehouse: a shared grid, Quick Withdraw, Store Items with General Items / Mount Gear
+tabs, tap an item, then Store). The Friendship room's Exchange tab starts with the Friendship Warehouse (`pcWhView`, rules `Pact.wh*` in pact.js,
+CSS "Friendship Warehouse" `.pc-wh*`): a store shared by the pair, `whMax` 50 slots (one an item kind, one a companion gear piece), no daily
+limit, both sides put in and take out. Tabs General Items / Companion Gear; tap a stored item = Withdraw with an amount stepper; Quick Withdraw
+takes everything that fits; Store Items = a pop-up of the bag (materials, paid showpieces never, `exBlock`) and the spare companion gear bag
+(worn gear stays; a piece keeps tier, quality, enhancement, advance, sublime and gets a new uid when taken). Last three moves are listed.
+With one of her own heroes the warehouse lives in the roster (`r.wh["a-b"]`, both heroes of the pair see it; it replaces sending parcels, old
+parcels still show and collect); with an AI friend it is in the save (`S.pact.wh`, validated by `whClean`) and the friend leaves `whGift` 2 small
+gifts of materials there once a UTC day (`whAi`). Daily AI swaps stay below it. Not built: the reference's "Select Opposite-sex" (no sexed gear).

@@ -2924,6 +2924,19 @@ WonderGear.bagAdd(s,o[0].want,o[0].n);const g0=WonderGear.bagCount(s,o[0].give),
 if(!P.trade(s,0,T).ok||P.trade(s,0,T).ok||WonderGear.bagCount(s,o[0].give)-g0!==(o[0].give===o[0].want?0:o[0].n))throw Error('trade once');
 if(!valid(s)||P.valid({...s.pact,ex:{d:1,n:9,t:[]}}))throw Error('exchange save');}`,context);
 console.log('PASS: Friendship Exchange: parcels to her own hero (5 a UTC day, roster post, collect), no paid showpieces, seeded daily swaps with an AI friend once each');
+vm.runInContext(`{const P=Pact,s=defaults();normalizeAdventure(s);const T=Date.UTC(2026,11,17,10);
+// Friendship Warehouse: store from the bag and take back (any side), slots limit, no paid showpieces, companion gear keeps its stats
+s.pact={...P.read(s),p:'hero1',at:T,done:[0]};const w=P.whEmpty();WonderGear.bagAdd(s,'wingPlume',30);WonderGear.bagAdd(s,'museCard0',1);
+if(P.whStore(s,w,'museCard0',1,'R').ok||P.whStore(s,w,'wingPlume',99,'R').ok||!P.whStore(s,w,'wingPlume',20,'R').ok||w.it.wingPlume!==20||WonderGear.bagCount(s,'wingPlume')!==10)throw Error('wh store');
+const t=defaults();normalizeAdventure(t);t.pact={...P.read(t),p:'hero0',at:T,done:[0]};const b0=WonderGear.bagCount(t,'wingPlume');if(!P.whTake(t,w,'wingPlume',15,'A').ok||WonderGear.bagCount(t,'wingPlume')-b0!==15||w.it.wingPlume!==5)throw Error('wh take');
+const v=CompUp.state(s);v.bag.push({u:++v.uid,k:'mount',i:2,t:5,q:2,e:7});const u=v.uid;if(!P.whStoreGear(s,w,u,'R').ok||v.bag.some(p=>p.u===u)||w.g.length!==1||w.g[0].u!==undefined)throw Error('wh gear in');if(P.whClean(w).g.length!==1)throw Error('wh gear kept');
+const tv=CompUp.state(t);if(!P.whTakeGear(t,w,0,'A').ok||!tv.bag.some(p=>p.k==='mount'&&p.e===7&&p.t===5&&p.u===tv.uid)||w.g.length)throw Error('wh gear out');
+const full=P.whEmpty();P.exPool.forEach((id,k)=>{full.it[id]=1});while(P.whSlots(full)<P.whMax)full.g.push({k:'elf',i:0,t:1,q:0,e:0});WonderGear.bagAdd(s,'petTreat',5);delete full.it.petTreat;full.g.push({k:'elf',i:0,t:1,q:0,e:0});
+if(P.whSlots(full)<P.whMax||P.whStore(s,full,'petTreat',1,'R').ok)throw Error('wh full');
+// an AI friend leaves daily gifts once a day; the warehouse validates in the save
+s.pact.p='nyra';const a=P.whAi(s,P.whEmpty(),'Nyra',T);const n1=Object.values(a.it).reduce((x,y)=>x+y,0);P.whAi(s,a,'Nyra',T+3600e3);if(!n1||Object.values(a.it).reduce((x,y)=>x+y,0)!==n1||!a.log.length)throw Error('wh gifts');
+s.pact.wh=P.whClean(a);if(!valid(s))throw Error('wh save');s.pact.wh.it.museCard0=1;if(valid(s))throw Error('wh blocked item');delete s.pact.wh.it.museCard0;}`,context);
+console.log('PASS: Friendship Warehouse: a shared store of the pair (items and companion gear in and out, 50 slots, no paid showpieces), daily gifts from an AI friend');
 vm.runInContext(`{let seed=7;const rng=()=>{seed=(Math.imul(seed,1103515245)+12345)>>>0;return seed/4294967296};
 // Bloom Blocks: a full row bursts, the tray refills when empty, a run ends only when nothing fits, scores and rewards by score
 const B=Blocks,g=B.create(rng);for(let c=0;c<8;c++)g.grid[c]=0;const one=B.shapes.findIndex(x=>x.c.length===1);g.tray=[{s:one,k:2},{s:one,k:1},null];
