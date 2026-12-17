@@ -1020,6 +1020,15 @@ numbers, layout. `src/album.js` (rules `Album`, UI below `ALBUM_UI`, CSS "Wonder
   level (Rose Harpist HP Bonus .1 ... Dream Weaver DMG Bonus .5, Celestial Empress All Stats .5); packs give 50 / 60 / 80 Wonder Cards
   (SVIP 7-9 / 10-12 / 13-15); the bag card lists the activation stats.
 
+- Collector (2026-12-17, user: "лишним не будет"): a full set (all nine cards owned) gives a one-time Set Reward claimed by hand (gold
+  "🎁 Set reward" in the set head, or the Collector list: 10 Wonder Cards + 3,000 Moon Pearls + 20 prisms + Moon Chest; pink set 50 Wonder
+  Cards + 100 prisms + Winged Chest; `setGift`, `claimSet`, `S.album.g`) and ATK / HP Bonus +`setPct` .5% for good. Bottom button "Collector"
+  (`albumCollector`): milestones over full REGULAR sets (`miles` 3 / 7 / 14, Wonder Cards + prisms + Winged Chests, `claimMile`, `S.album.m`);
+  7 = title Album Curator, every set = title Grand Collector + All Stats +`grandPct` 2% for good (titles check `Album.fullCount`; painted marks
+  `mark-curator` / `mark-collector`, title-marks atlas 4 x 7 now full). Spare copies (past what a card needs for Lv. 30, `needTo`, `spare`) trade for
+  Wonder Cards `spareWild` 3 each (pink 10): "n spare → +w" in the card panel, "Exchange all" in Collector (`trade`, `tradeAll`). Red dots follow.
+  Placeholders.
+
 Fish Journal light (2026-12-02): the tabs, page buttons and Back to cards inside `fish-journal.html` (its own styles; stage.css
 does not reach the iframe) are light gold, the book frame gold, the card picture's backdrop pale sky.
 
