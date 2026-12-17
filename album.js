@@ -123,9 +123,37 @@ const Album = {
     v.l[id] = lv + 1; return { id, lv: lv + 1, by, cost: by === 'wild' ? cost : cc };
   },
   canAscend(s, id) { return !this.ascendWhy(s, id); },
-  setDue(s, sid) { const x = this.set(sid); return !!x && x.cards.some((c, i) => this.canAscend(s, sid + ':' + i) && this.copies(s, sid + ':' + i) >= this.copyCost(this.lv(s, sid + ':' + i))); },
+  // Spare copies (user 2026-12-17, "лишним не будет"): copies past what a card still needs to reach Lv. 30 turn into Wonder Cards
+  // (`spareWild` each, pink `spareWildPink`), so repeats never go to waste.
+  spareWild: 3, spareWildPink: 10,
+  needTo(lv) { let n = 0; for (let l = Math.max(1, lv); l < this.maxLv; l++) n += this.copyCost(l); return n; },
+  spare(s, id) { const lv = this.lv(s, id); return lv ? Math.max(0, this.copies(s, id) - this.needTo(lv)) : 0; },
+  spareRate(id) { const c = this.card(id); return c && c.rar === 3 ? this.spareWildPink : this.spareWild; },
+  spareTotal(s) { let n = 0, w = 0; for (const id of Object.keys(this.data(s).c || {})) { const k = this.spare(s, id); n += k; w += k * this.spareRate(id); } return { n, w }; },
+  trade(s, id) { const k = this.spare(s, id); if (!k) return 0; const v = this.ensure(s); v.c[id] -= k; if (!v.c[id]) delete v.c[id]; const w = k * this.spareRate(id); this.addWild(s, w); return w; },
+  tradeAll(s) { let w = 0; for (const id of Object.keys(this.data(s).c || {})) w += this.trade(s, id); return w; },
+  // Full sets: owning all nine cards of a set gives a one-time Set Reward (claimed by hand, `S.album.g`) and a lasting
+  // ATK / HP Bonus `setPct`. Album milestones count full regular sets (pink not counted): `miles` (claimed by hand, `S.album.m`);
+  // the last one (every regular set) is the grand prize with a lasting All Stats bonus. Titles Album Curator / Grand Collector.
+  setPct: .5, grandPct: 2,
+  setGift(sid) { return this.set(sid).pink ? { wild: 50, prisms: 100, items: { chest3: 1 } } : { wild: 10, pearls: 3000, prisms: 20, items: { chest2: 1 } }; },
+  miles: [{ n: 3, wild: 20, prisms: 50, items: { chest3: 2 } }, { n: 7, wild: 40, prisms: 200, items: { chest3: 3 }, title: 'curator' }, { n: 14, wild: 100, prisms: 500, items: { chest3: 5 }, title: 'collector', grand: true }],
+  regular() { return this.sets.filter(x => !x.pink); },
+  full(s, sid) { return this.owned(s, sid) === 9; },
+  fullCount(s) { return this.regular().filter(x => this.full(s, x.id)).length; },
+  setClaimable(s, sid) { return this.full(s, sid) && !(this.data(s).g || []).includes(sid); },
+  claimSet(s, sid) { if (!this.setClaimable(s, sid)) return null; const v = this.ensure(s); (v.g ||= []).push(sid); return this.pay(s, this.setGift(sid)); },
+  mileClaimable(s, i) { return !!this.miles[i] && this.fullCount(s) >= this.miles[i].n && !(this.data(s).m || []).includes(i); },
+  claimMile(s, i) { if (!this.mileClaimable(s, i)) return null; const v = this.ensure(s); (v.m ||= []).push(i); return this.pay(s, this.miles[i]); },
+  pay(s, g) {
+    if (g.wild) this.addWild(s, g.wild); if (g.pearls) s.pearls = (s.pearls || 0) + g.pearls; if (g.prisms) s.scales = (s.scales || 0) + g.prisms;
+    for (const [id, n] of Object.entries(g.items || {})) if (globalThis.WonderGear?.bagAdd && WonderGear.bagItemById[id]) WonderGear.bagAdd(s, id, n);
+    return g;
+  },
+  collectorDue(s) { return this.sets.some(x => this.setClaimable(s, x.id)) || this.miles.some((m, i) => this.mileClaimable(s, i)) || this.spareTotal(s).n > 0; },
+  setDue(s, sid) { const x = this.set(sid); return !!x && (this.setClaimable(s, sid) || x.cards.some((c, i) => this.canAscend(s, sid + ':' + i) && this.copies(s, sid + ':' + i) >= this.copyCost(this.lv(s, sid + ':' + i)))); },
   tabDue(s, tid) { const t = this.tabs.find(t => t.id === tid); return !!t && t.sets.some(x => this.setDue(s, x)); },
-  due(s) { return this.sets.some(x => this.setDue(s, x.id)); },
+  due(s) { return this.sets.some(x => this.setDue(s, x.id)) || this.collectorDue(s); },
   // set tier: lowest card level / tierStep
   tier(s, sid) { const x = this.set(sid); return Math.min(this.tierMax, Math.floor(Math.min(...x.cards.map((c, i) => this.lv(s, sid + ':' + i))) / this.tierStep)); },
   tierNext(s, sid) { const t = this.tier(s, sid), need = (t + 1) * this.tierStep, x = this.set(sid); return { t, need, have: x.cards.filter((c, i) => this.lv(s, sid + ':' + i) >= need).length, max: t >= this.tierMax }; },
@@ -138,7 +166,8 @@ const Album = {
     for (const x of this.sets) for (let i = 0; i < 9; i++) { const id = x.id + ':' + i, pc = (v.l || {})[id] && this.pctOf(id); if (pc) for (const [k, n] of Object.entries(pc)) b[k] = (b[k] || 0) + n; }
     let t = 0; for (const x of this.sets) t += this.tier(s, x.id);
     if (t) { b.attackPercent = (b.attackPercent || 0) + t * this.tierPct; b.healthPercent = (b.healthPercent || 0) + t * this.tierPct; }
-    const r = this.res(s); if (r) b.finalPercent = (b.finalPercent || 0) + r * this.resPct;
+    const f = this.sets.filter(x => this.full(s, x.id)).length; if (f) { b.attackPercent = (b.attackPercent || 0) + f * this.setPct; b.healthPercent = (b.healthPercent || 0) + f * this.setPct; }
+    const r = this.res(s) * this.resPct + (this.fullCount(s) >= this.regular().length ? this.grandPct : 0); if (r) b.finalPercent = (b.finalPercent || 0) + r;
     return b;
   },
   valid(v) {
@@ -149,6 +178,8 @@ const Album = {
     if (!Object.entries(v.l).every(([k, n]) => ok(k) && int(n, 1, Album.maxLv))) return false;
     if (!Object.entries(v.c).every(([k, n]) => ok(k) && int(n, 1, 999) && v.l[k])) return false;
     if (v.k !== undefined && (!v.k || typeof v.k !== 'object' || !Object.entries(v.k).every(([k, n]) => (Album.set(k) || ok(k)) && int(n, 0, 1e7)))) return false;
+    if (v.g !== undefined && (!Array.isArray(v.g) || !v.g.every(k => Album.set(k)) || new Set(v.g).size !== v.g.length)) return false;
+    if (v.m !== undefined && (!Array.isArray(v.m) || !v.m.every(i => int(i, 0, Album.miles.length - 1)) || new Set(v.m).size !== v.m.length)) return false;
     return int(v.w || 0, 0, 9999) && int(v.n || 0, 0, 1e7);
   }
 };
@@ -185,7 +216,7 @@ function albumTabsHtml() {
 }
 function albumShell(inner) {
   $('#main').innerHTML = `<section class="al-room"><button data-back aria-label="Back" onclick="albumBack()">‹</button><div class="al-book"><div class="al-page"><div class="al-ribbon">Wonder Album</div>${inner}</div><div class="al-tabs">${albumTabsHtml()}</div></div>
-  <div class="al-bottom"><button class="al-bb" onclick="albumRes()">${alPlain()}<b>✦</b><span>Resonance</span></button><button class="al-bb" onclick="albumStudy()">${alPlain()}<b>📖</b><span>Study</span></button></div></section>`;
+  <div class="al-bottom"><button class="al-bb" onclick="albumCollector()">${alPlain()}<b>🏆</b><span>Collector</span>${Album.collectorDue(S) ? '<i class="al-dot"></i>' : ''}</button><button class="al-bb" onclick="albumRes()">${alPlain()}<b>✦</b><span>Resonance</span></button><button class="al-bb" onclick="albumStudy()">${alPlain()}<b>📖</b><span>Study</span></button></div></section>`;
   const on = document.querySelector('.al-tab.on'); if (on) on.scrollIntoView({ block: 'nearest' });
 }
 function showAlbum() {
@@ -197,10 +228,12 @@ function showAlbum() {
   const id = albumSel, c = Album.card(id), lv = Album.lv(S, id), now = Album.stats(id, lv), next = lv < Album.maxLv ? Album.stats(id, lv + 1) : null;
   const pcl = Album.pctOf(id), rows = Object.keys(Album.statsOf(id)).map(k => `<li><span>${albumLabel(k)}</span><b>${fmt(now[k] || 0)}</b>${next ? `<em>+${fmt((next[k] || 0) - (now[k] || 0))}</em>` : '<em class="max">Max</em>'}</li>`).join('') + (pcl ? Object.entries(pcl).map(([k, n]) => `<li class="al-pct"><span>${albumLabel(k)}</span><b>+${n}%</b><em>${lv ? 'active' : 'on activation'}</em></li>`).join('') : '');
   const tn = Album.tierNext(S, albumSet), why = Album.ascendWhy(S, id), cp = Album.copies(S, id), cc = Album.copyCost(lv), wc = Album.wildCost(lv), w = Album.wild(S);
-  const cost = lv ? (lv >= Album.maxLv ? '<p class="al-maxed">Max level</p>' : `<div class="al-cost"><span class="al-ct${cp >= cc ? ' ok' : ''}">${albumCardHtml(id, true)}<small>${cp}/${cc}</small></span><i>or</i><span class="al-ct${w >= wc ? ' ok' : ''}" onclick="albumWildInfo()">${albumWildIcon('big')}<small>${w}/${wc}</small></span></div><button class="al-asc" ${why ? 'disabled' : ''} onclick="albumAscend()">${alPlain()}Ascend</button>`) : `<div class="al-src"><b>Not collected yet</b><span>${esc(x.src)}</span><button onclick="${x.go}">${alPlain()}Go</button></div>`;
+  const sp = Album.spare(S, id), spBtn = sp ? `<button class="al-trade" onclick="albumTrade('${id}')">${alPlain()}${sp} spare → ${albumWildIcon()} +${sp * Album.spareRate(id)}</button>` : '';
+  const cost = lv ? (lv >= Album.maxLv ? '<p class="al-maxed">Max level</p>' + spBtn : `<div class="al-cost"><span class="al-ct${cp >= cc ? ' ok' : ''}">${albumCardHtml(id, true)}<small>${cp}/${cc}</small></span><i>or</i><span class="al-ct${w >= wc ? ' ok' : ''}" onclick="albumWildInfo()">${albumWildIcon('big')}<small>${w}/${wc}</small></span></div><button class="al-asc" ${why ? 'disabled' : ''} onclick="albumAscend()">${alPlain()}Ascend</button>${spBtn}`) : `<div class="al-src"><b>Not collected yet</b><span>${esc(x.src)}</span><button onclick="${x.go}">${alPlain()}Go</button></div>`;
   const tierLine = tn.max ? `T${tn.t} · Set fully activated` : `T${tn.t + 1}: (${tn.have}/9) cards at Lv. ${tn.need}`;
   const pages = tab.sets.length > 1 ? `<div class="al-pages">${tab.sets.map(sid => `<button class="${sid === albumSet ? 'on' : ''}" onclick="albumPage('${sid}')">${alPlain()}${Album.set(sid).name}${Album.setDue(S, sid) ? '<i class="al-dot"></i>' : ''}</button>`).join('')}</div>` : '';
-  albumShell(`<div class="al-head"><strong>${x.name}</strong><span>${tierLine}</span><button class="al-q" onclick="albumSetInfo()" aria-label="Set bonus">${alPlain()}?</button></div>
+  const fullBtn = Album.setClaimable(S, albumSet) ? `<button class="al-setgift" onclick="albumClaimSet('${albumSet}')">${alPlain()}🎁 Set reward</button>` : Album.full(S, albumSet) ? '<em class="al-full">Full set ✓</em>' : `<em class="al-cnt9">${Album.owned(S, albumSet)}/9</em>`;
+  albumShell(`<div class="al-head"><strong>${x.name}</strong>${fullBtn}<span>${tierLine}</span><button class="al-q" onclick="albumSetInfo()" aria-label="Set bonus">${alPlain()}?</button></div>
     <div class="al-grid">${ids.map(i => albumCardHtml(i)).join('')}</div>${albumNextLine(albumSet, id)}
     <div class="al-panel"><div class="al-pl"><p class="al-pn">${esc(c.name)}${lv ? ` · Lv. ${lv}` : ''}</p><ul class="al-stats">${rows}</ul></div><div class="al-pr">${cost}</div></div>${pages}`);
 }
@@ -240,5 +273,41 @@ function albumRes() {
   albumPop(`<h2>Resonance</h2><p>Every ${Album.resStep} card levels in the whole album add <b>All Stats +${Album.resPct}%</b>.</p><div class="al-resbar"><i style="width:${Math.min(100, (tot - r * Album.resStep) / Album.resStep * 100)}%"></i></div><p>Card levels <b>${tot}</b> · next at ${nx}</p><p>Now: <b>All Stats +${(r * Album.resPct).toFixed(2)}%</b></p>`);
 }
 function albumStudy() {
-  albumPop(`<h2>Study</h2><ul class="al-rules"><li>Cards come for deeds: every few deeds of a set give its next card (the bar under the cards), with a small lucky bonus now and then; a grey card names its source.</li><li>Colours by strength: Blue, Purple (x1.7), Red (x2 of Purple), Pink (the rarest, SVIP packs).</li><li>The first copy activates a card (Lv. 1); copies raise it (Ascend): 1 copy a level up to Lv. 10, then 2, from Lv. 20 3, up to Lv. ${Album.maxLv}.</li><li>Wonder Cards can replace the copies.</li><li>A set rises a tier when all nine cards reach the next level step (Lv. 3, 6, 9 ...).</li><li>Resonance counts every card level in the album.</li><li>Moonwater Fish: every catch counts and adds its stat.</li></ul>`);
+  albumPop(`<h2>Study</h2><ul class="al-rules"><li>Cards come for deeds: every few deeds of a set give its next card (the bar under the cards), with a small lucky bonus now and then; a grey card names its source.</li><li>Colours by strength: Blue, Purple (x1.7), Red (x2 of Purple), Pink (the rarest, SVIP packs).</li><li>The first copy activates a card (Lv. 1); copies raise it (Ascend): 1 copy a level up to Lv. 10, then 2, from Lv. 20 3, up to Lv. ${Album.maxLv}.</li><li>Wonder Cards can replace the copies.</li><li>A set rises a tier when all nine cards reach the next level step (Lv. 3, 6, 9 ...).</li><li>Resonance counts every card level in the album.</li><li>A full set (all nine cards) gives a one-time Set Reward and ATK / HP Bonus +${Album.setPct}% for good; Collector pays milestones at 3, 7 and every regular set (titles Album Curator, Grand Collector, All Stats +${Album.grandPct}%).</li><li>Copies past what a card needs for Lv. ${Album.maxLv} trade for Wonder Cards (${Album.spareWild} each, pink ${Album.spareWildPink}).</li><li>Moonwater Fish: every catch counts and adds its stat.</li></ul>`);
+}
+
+// Collector: full-set rewards, album milestones (grand prize), spare copies -> Wonder Cards
+function albumGiftTiles(g) {
+  if (typeof bagArtVars === 'function') bagArtVars();
+  const cell = (icon, n, name) => `<span class="bag-gain" style="--rarity:#e7b54a">${icon}<b>+${fmt(n)}</b><small>${name}</small></span>`;
+  let h = '';
+  if (g.wild) h += cell(albumWildIcon('bag-ico'), g.wild, 'Wonder Cards');
+  if (g.pearls) h += cell(uiIcon('pearl'), g.pearls, 'Moon Pearls');
+  if (g.prisms) h += cell(uiIcon('prism'), g.prisms, 'Prisms');
+  for (const [id, n] of Object.entries(g.items || {})) { const it = WonderGear.bagItemById[id]; if (it) h += cell(bagIcon(id), n, it.name); }
+  if (g.title && typeof Titles !== 'undefined') { const t = Titles.list.find(t => t.id === g.title); if (t) h += `<span class="bag-gain al-gtitle" style="--rarity:#e7b54a">${titlePlate(t, 'al-tmark')}<small>Title</small></span>`; }
+  if (g.grand) h += `<span class="bag-gain" style="--rarity:#e7b54a"><b class="al-gstar">✦</b><small>All Stats +${Album.grandPct}% for good</small></span>`;
+  return h;
+}
+function albumClaimSet(sid) {
+  const g = Album.claimSet(S, sid); if (!g) return; save(); showAlbum();
+  resultShow({ win: true, title: 'Set complete!', kicker: esc(Album.set(sid).name), stars: 3, body: `<div class="bag-gains al-gains">${albumGiftTiles(g)}</div><p class="al-note">This full set also adds ATK / HP Bonus +${Album.setPct}% for good.</p>`, buttons: [['Confirm', 'gold', '']] });
+}
+function albumClaimMile(i) {
+  const g = Album.claimMile(S, i); if (!g) return; if (typeof titlesCheck === 'function') titlesCheck(); save(); showAlbum();
+  resultShow({ win: true, title: g.grand ? 'Grand Collector!' : 'Album milestone!', kicker: g.n + ' full sets', stars: 3, body: `<div class="bag-gains al-gains">${albumGiftTiles(g)}</div>`, buttons: [['Confirm', 'gold', '']] });
+}
+function albumTrade(id) { const w = Album.trade(S, id); if (!w) return; save(); showAlbum(); toast('+' + w + ' Wonder Cards'); }
+function albumTradeAll() { const w = Album.tradeAll(S); if (!w) return; save(); showAlbum(); albumCollector(); toast('+' + w + ' Wonder Cards'); }
+function albumCollector() {
+  const fc = Album.fullCount(S), all = Album.regular().length, got = Album.data(S).m || [], sp = Album.spareTotal(S);
+  const miles = Album.miles.map((m, i) => { const done = got.includes(i), ok = fc >= m.n;
+    return `<li class="al-mile${done ? ' done' : ok ? ' ok' : ''}${m.grand ? ' grand' : ''}"><div class="al-mh"><b>${m.grand ? 'Grand prize · every set' : m.n + ' full sets'}</b><span>${Math.min(fc, m.n)}/${m.n}</span></div><div class="al-mg">${albumGiftTiles(m)}</div>${done ? '<em class="al-got">Claimed</em>' : `<button class="al-asc" ${ok ? '' : 'disabled'} onclick="albumClaimMile(${i})">${alPlain()}Claim</button>`}</li>`; }).join('');
+  const sets = Album.sets.map(x => { const own = Album.owned(S, x.id), cl = Album.setClaimable(S, x.id), done = (Album.data(S).g || []).includes(x.id);
+    return `<li class="${done ? 'done' : cl ? 'ok' : ''}"><span>${esc(x.name)}${x.pink ? ' <span class="al-pkt">pink</span>' : ''}</span><b>${own}/9</b>${done ? '<em>✓</em>' : cl ? `<button onclick="albumClaimSet('${x.id}');albumCollector()">${alPlain()}🎁</button>` : '<em></em>'}</li>`; }).join('');
+  albumPop(`<h2>🏆 Collector</h2><p>Full sets: <b>${fc}/${all}</b> · each full set: ATK / HP Bonus +${Album.setPct}% for good and a one-time Set Reward.</p>
+    <ul class="al-miles">${miles}</ul>
+    <div class="al-spare"><p><b>Spare copies</b> (past what a card needs for Lv. ${Album.maxLv}): <b>${sp.n}</b> → ${albumWildIcon()} <b>${sp.w}</b> Wonder Cards</p><button class="al-asc" ${sp.n ? '' : 'disabled'} onclick="albumTradeAll()">${alPlain()}Exchange all</button></div>
+    <h3>Sets</h3><ul class="al-setlist">${sets}</ul>`);
+  $('#modal').classList.add('al-cpop');
 }
