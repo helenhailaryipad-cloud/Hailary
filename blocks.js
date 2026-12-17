@@ -31,14 +31,21 @@ const Blocks = {
     const items = []; if (score >= 2500) items.push('chest1'); if (score >= 6000) items.push('chest2');
     return { gold: Math.min(1500, 150 + Math.floor(score / 4)), xp: Math.min(160, 20 + Math.floor(score / 50)), items };
   },
-  pick(rng) { const t = this.shapes.reduce((a, s) => a + s.w, 0); let r = rng() * t; for (let i = 0; i < this.shapes.length; i++) { r -= this.shapes[i].w; if (r < 0) return i; } return 0; },
-  create(rng = Math.random) { const g = { grid: Array(81).fill(-1), tray: [null, null, null], score: 0, lines: 0, streak: 0, placed: 0, over: false }; this.deal(g, rng); return g; },
+  // Family play (family.js): kid mode deals only small, simple pieces (`kidOk`) and never ends: a board with no room
+  // is wiped clean ("Fresh garden!"). Play together: two players place one piece each in turn, `duoPieces` each; points go
+  // to whoever placed the piece (each keeps their own streak); the round ends when both are done or nothing fits.
+  duoPieces: 12,
+  kidOk(i) { const c = this.shapes[i].c; return c.length <= 3 || (c.length === 4 && (new Set(c.map(x => x[0])).size === 1 || new Set(c.map(x => x[1])).size === 1 || new Set(c.map(x => x[0])).size === 2 && new Set(c.map(x => x[1])).size === 2)); },   // up to 3 cells, the 2 x 2 square and the straight 4
+  pick(rng, kid = false) { const ok = i => !kid || this.kidOk(i), t = this.shapes.reduce((a, s, i) => a + (ok(i) ? s.w : 0), 0); let r = rng() * t; for (let i = 0; i < this.shapes.length; i++) { if (!ok(i)) continue; r -= this.shapes[i].w; if (r < 0) return i; } return 0; },
+  create(rng = Math.random, opt = {}) { const g = { grid: Array(81).fill(-1), tray: [null, null, null], score: 0, lines: 0, streak: 0, placed: 0, over: false };
+    if (opt.kid) g.kid = true; if (opt.duo) g.duo = { turn: 0, pts: [0, 0], st: [0, 0], left: [this.duoPieces, this.duoPieces] };
+    this.deal(g, rng); return g; },
   fits(g, s, r, c) { return this.shapes[s].c.every(([dr, dc]) => { const y = r + dr, x = c + dc; return y >= 0 && x >= 0 && y < 9 && x < 9 && g.grid[y * 9 + x] < 0; }); },
   anyFit(g, s) { for (let r = 0; r < 9; r++) for (let c = 0; c < 9; c++) if (this.fits(g, s, r, c)) return true; return false; },
   // A fresh tray of three; at least one of them always fits when any shape still could (so a run never ends unfairly at a deal).
   deal(g, rng = Math.random) {
     for (let t = 0; t < 30; t++) {
-      const tray = [0, 1, 2].map(() => ({ s: this.pick(rng), k: Math.floor(rng() * this.tiles) }));
+      const tray = [0, 1, 2].map(() => ({ s: this.pick(rng, g.kid), k: Math.floor(rng() * this.tiles) }));
       if (tray.some(p => this.anyFit(g, p.s)) || t === 29) { g.tray = tray; break; }
     }
     if (!g.tray.some(p => p && this.anyFit(g, p.s))) { const small = this.shapes.findIndex(s => s.c.length === 1); if (this.anyFit(g, small)) g.tray[0] = { s: small, k: g.tray[0].k }; }
@@ -61,12 +68,17 @@ const Blocks = {
     g.tray[i] = null; g.placed++;
     const lines = this.full(g), gone = new Set(lines.flatMap(l => this.lineCells(l))), cleared = [...gone].map(n => [n, g.grid[n]]);
     for (const n of gone) g.grid[n] = -1;
+    const d = g.duo, who = d ? d.turn : 0; if (d) g.streak = d.st[who];
     g.streak = lines.length ? g.streak + 1 : 0;
     const pts = cells.length + Math.round(this.burst(lines.length) * this.streakMul(g.streak));
     g.score += pts; g.lines += lines.length;
+    if (d) { d.st[who] = g.streak; d.pts[who] += pts; d.left[who]--; d.turn = d.left[1 - who] > 0 ? 1 - who : who; }
     if (g.tray.every(x => !x)) this.deal(g, rng);
     else g.over = !g.tray.some(x => x && this.anyFit(g, x.s));
-    return { cells, lines, cleared, pts, streak: g.streak };
+    let fresh = false;
+    if (g.over && g.kid && !(d && d.left.every(n => n <= 0))) { for (const [n, k] of g.grid.entries()) if (k >= 0) cleared.push([n, k]); g.grid.fill(-1); g.over = false; fresh = true; if (!g.tray.some(x => x && this.anyFit(g, x.s))) this.deal(g, rng); }
+    if (d && d.left.every(n => n <= 0)) g.over = true;
+    return { cells, lines, cleared, pts, streak: g.streak, who, fresh };
   },
   validRun(v) {
     const ok = n => Number.isSafeInteger(n) && n >= 0;
@@ -79,44 +91,54 @@ const Blocks = {
 if (typeof module !== 'undefined') module.exports = { Blocks };
 
 // BLOCKS_UI
-let blkDrag = null, blkFx = [];
+let blkDrag = null, blkFx = [], blkMode = 'solo', blkTemp = null;   // blkMode solo / kid / duo; kid and duo runs live only in blkTemp (never saved)
 function blocksState() { if (!S.blocks) S.blocks = { best: 0, runs: 0 }; return S.blocks; }
+function blkRun() { return blkMode === 'solo' ? blocksState().run : blkTemp; }
 function blkTile(k, cls = '') { return `<i class="bk-t ${cls}" style="--tx:${k % 4};--ty:${k >> 2}"></i>`; }
 function blkPiece(p, i) {
   if (!p) return `<div class="bk-slot empty"></div>`;
-  const sh = Blocks.shapes[p.s].c, h = Math.max(...sh.map(x => x[0])) + 1, w = Math.max(...sh.map(x => x[1])) + 1, fit = Blocks.anyFit(blocksState().run, p.s);
+  const sh = Blocks.shapes[p.s].c, h = Math.max(...sh.map(x => x[0])) + 1, w = Math.max(...sh.map(x => x[1])) + 1, fit = Blocks.anyFit(blkRun(), p.s);
   return `<div class="bk-slot ${fit ? '' : 'nofit'}" data-i="${i}" onpointerdown="blkDown(event,${i})"><div class="bk-piece" style="--pw:${w};--ph:${h}">${sh.map(([r, c]) => `<span style="grid-row:${r + 1};grid-column:${c + 1}">${blkTile(p.k)}</span>`).join('')}</div></div>`;
 }
 function showBlocks() {
-  const st = blocksState(), left = runsLeft('blocks');
+  const st = blocksState(), left = runsLeft('blocks'), kid = typeof Family !== 'undefined' && Family.kid('blocks'); blkMode = 'solo';
   $('#main').innerHTML = `<section class="bk-room bk-lobby" style="--bk-bg:url('${artPath('blocks-bg')}')">
     <button class="bk-back" data-back onclick="go('games')" aria-label="Back to Mini Games">‹</button>
     <h1 class="bk-title">Bloom Blocks</h1>
     <div class="bk-cover"><img src="${artPath('blocks-cover')}" alt=""></div>
     <div class="bk-card"><p><b>Drag</b> the pieces onto the board.</p><p>A full <b>row</b>, <b>column</b> or <b>3 × 3 square</b> bursts.</p><p>No timer: the run ends when no piece fits.</p>
       <div class="bk-stats"><span>Best<b>${fmt(st.best)}</b></span><span>Rewarded runs today<b>${left}/${RUN_DAILY}</b></span></div></div>
-    <div class="bk-acts">${st.run && !st.run.over ? `<button class="bk-gold" onclick="blocksPlay()">${denPlain}Continue · ${fmt(st.run.score)}</button><button class="bk-lilac" onclick="blocksNew()">${denPlain}New game</button>` : `<button class="bk-gold" onclick="blocksNew()">${denPlain}${left ? 'Play' : 'Practice'}</button>`}</div>
+    ${typeof familyBar === 'function' ? familyBar('blocks') : ''}
+    <div class="bk-acts">${kid ? `<button class="bk-gold" onclick="blocksNew()">${denPlain}🧸 Play</button>` : st.run && !st.run.over ? `<button class="bk-gold" onclick="blocksPlay()">${denPlain}Continue · ${fmt(st.run.score)}</button><button class="bk-lilac" onclick="blocksNew()">${denPlain}New game</button>` : `<button class="bk-gold" onclick="blocksNew()">${denPlain}${left ? 'Play' : 'Practice'}</button>`}</div>
   </section>`;
 }
-function blocksNew() { const st = blocksState(); st.run = Blocks.create(); save(); blocksPlay(); }
+function blocksNew() {
+  if (typeof Family !== 'undefined' && Family.kid('blocks')) { blkMode = 'kid'; blkTemp = Blocks.create(Math.random, { kid: true }); blocksPlay(); return; }
+  blkMode = 'solo'; const st = blocksState(); st.run = Blocks.create(); save(); blocksPlay();
+}
+function blocksDuo() { famEnsure('blocks'); blkMode = 'duo'; blkTemp = Blocks.create(Math.random, { duo: true, kid: Family.kid('blocks') }); blocksPlay(); }
+function blkTopHtml() {
+  const g = blkRun(), st = blocksState();
+  if (blkMode === 'duo') return familyScoreBar(g.over ? -1 : g.duo.turn, g.duo.pts, `<span class="fam-left">${g.duo.left[0] + g.duo.left[1]} pieces left</span>`);
+  return `<span class="bk-pill">Score<b id="bkScore">${fmt(g.score)}</b></span>` + (blkMode === 'kid' ? `<span class="bk-pill kid">🧸<b>Kid mode</b></span>` : `<span class="bk-pill">Best<b>${fmt(Math.max(st.best, g.score))}</b></span>`);
+}
 function blocksPlay() {
-  const st = blocksState(); if (!st.run) st.run = Blocks.create();
+  const st = blocksState(); if (blkMode === 'solo' && !st.run) st.run = Blocks.create(); const g = blkRun();
   screenChangedAt = Date.now();
-  $('#main').innerHTML = `<section class="bk-room bk-game" style="--bk-bg:url('${artPath('blocks-bg')}');--bk-tiles:url('${artPath('blocks-tiles')}')">
-    <div class="bk-top"><button class="bk-back" data-back onclick="showBlocks()" aria-label="Back">‹</button>
-      <span class="bk-pill">Score<b id="bkScore">${fmt(st.run.score)}</b></span><span class="bk-pill">Best<b>${fmt(Math.max(st.best, st.run.score))}</b></span></div>
-    <div class="bk-boardwrap"><div class="bk-board" id="bkBoard">${st.run.grid.map((k, n) => `<i class="bk-cell ${(Math.floor(n / 9 / 3) + Math.floor(n % 9 / 3)) % 2 ? 'alt' : ''}" data-n="${n}">${k >= 0 ? blkTile(k) : ''}</i>`).join('')}</div><div class="bk-fx" id="bkFx"></div></div>
-    <div class="bk-tray" id="bkTray">${st.run.tray.map(blkPiece).join('')}</div>
+  $('#main').innerHTML = `<section class="bk-room bk-game bk-${blkMode}" style="--bk-bg:url('${artPath('blocks-bg')}');--bk-tiles:url('${artPath('blocks-tiles')}')">
+    <div class="bk-top ${blkMode}"><button class="bk-back" data-back onclick="showBlocks()" aria-label="Back">‹</button><div class="bk-topin" id="bkTop">${blkTopHtml()}</div></div>
+    <div class="bk-boardwrap"><div class="bk-board" id="bkBoard">${g.grid.map((k, n) => `<i class="bk-cell ${(Math.floor(n / 9 / 3) + Math.floor(n % 9 / 3)) % 2 ? 'alt' : ''}" data-n="${n}">${k >= 0 ? blkTile(k) : ''}</i>`).join('')}</div><div class="bk-fx" id="bkFx"></div></div>
+    <div class="bk-tray" id="bkTray">${g.tray.map(blkPiece).join('')}</div>
   </section>`;
 }
 function blkRedraw() {
-  const st = blocksState(), g = st.run, b = $('#bkBoard'); if (!b) return;
+  const g = blkRun(), b = $('#bkBoard'); if (!b) return;
   b.querySelectorAll('.bk-cell').forEach(el => { const k = g.grid[+el.dataset.n]; el.innerHTML = k >= 0 ? blkTile(k) : ''; el.classList.remove('ok', 'no', 'hit'); });
-  $('#bkTray').innerHTML = g.tray.map(blkPiece).join(''); $('#bkScore').textContent = fmt(g.score);
+  $('#bkTray').innerHTML = g.tray.map(blkPiece).join(''); $('#bkTop').innerHTML = blkTopHtml();
 }
 // Drag: the piece follows the finger a little above it (so the finger does not hide it); the board shows where it lands.
 function blkDown(e, i) {
-  const st = blocksState(), p = st.run?.tray[i]; if (!p || st.run.over) return; e.preventDefault();
+  const run = blkRun(), p = run?.tray[i]; if (!p || run.over) return; e.preventDefault();
   const board = $('#bkBoard').getBoundingClientRect(), cell = board.width / 9, sh = Blocks.shapes[p.s].c, h = Math.max(...sh.map(x => x[0])) + 1, w = Math.max(...sh.map(x => x[1])) + 1;
   const ghost = document.createElement('div'); ghost.className = 'bk-ghost'; ghost.style.cssText = `--pw:${w};--ph:${h};--cs:${cell}px;--bk-tiles:url('${artPath('blocks-tiles')}')`;
   ghost.innerHTML = `<div class="bk-piece big">${sh.map(([r, c]) => `<span style="grid-row:${r + 1};grid-column:${c + 1}">${blkTile(p.k)}</span>`).join('')}</div>`; document.body.appendChild(ghost);
@@ -130,7 +152,7 @@ function blkMove(e) {
   const d = blkDrag; if (!d) return;
   const x = e.clientX - d.w * d.cell / 2, y = e.clientY - d.h * d.cell - d.lift * .5;
   d.ghost.style.transform = `translate(${x}px,${y}px)`;
-  const board = $('#bkBoard').getBoundingClientRect(), c = Math.round((x - board.left) / d.cell), r = Math.round((y - board.top) / d.cell), g = blocksState().run;
+  const board = $('#bkBoard').getBoundingClientRect(), c = Math.round((x - board.left) / d.cell), r = Math.round((y - board.top) / d.cell), g = blkRun();
   $('#bkBoard').querySelectorAll('.bk-cell.ok,.bk-cell.no').forEach(el => el.classList.remove('ok', 'no'));
   const inside = r > -d.h && c > -d.w && r < 9 && c < 9; d.at = null;
   if (!inside) return;
@@ -141,12 +163,14 @@ function blkUp() {
   const d = blkDrag; blkDrag = null; if (!d) return; d.ghost.remove(); d.slot.classList.remove('lift');
   $('#bkBoard')?.querySelectorAll('.bk-cell.ok,.bk-cell.no').forEach(el => el.classList.remove('ok', 'no'));
   if (!d.at) return;
-  const st = blocksState(), g = st.run, res = Blocks.place(g, d.i, d.at[0], d.at[1]); if (!res) return;
-  if (g.score > st.best) st.best = g.score;
-  save(); blkRedraw();
+  const st = blocksState(), g = blkRun(), turn = g.duo?.turn, res = Blocks.place(g, d.i, d.at[0], d.at[1]); if (!res) return;
+  if (blkMode === 'solo') { if (g.score > st.best) st.best = g.score; save(); }
+  blkRedraw();
   const b = $('#bkBoard'); res.cells.forEach(n => b.children[n].classList.add('hit'));
-  if (res.lines.length) blkBurst(res);
+  if (res.lines.length || res.fresh) blkBurst(res);
   blkFloat(res);
+  if (res.fresh) setTimeout(() => { const fx = $('#bkFx'); if (!fx) return; const el = document.createElement('b'); el.className = 'bk-word big fresh'; el.textContent = 'Fresh garden!'; fx.appendChild(el); setTimeout(() => el.remove(), 1400); }, 500);
+  if (g.duo && !g.over && g.duo.turn !== turn) setTimeout(() => familyTurnFlash(g.duo.turn), res.lines.length ? 700 : 250);
   if (g.over) setTimeout(blocksEnd, res.lines.length ? 900 : 500);
 }
 function blkBurst(res) {
@@ -166,7 +190,8 @@ function blkFloat(res) {
   fx.appendChild(el); setTimeout(() => el.remove(), res.lines.length ? 1300 : 700);
 }
 function blocksEnd() {
-  const st = blocksState(), g = st.run; if (!g || !g.over || screen !== 'blocks') return;
+  const st = blocksState(), g = blkRun(); if (!g || !g.over || screen !== 'blocks') return;
+  if (blkMode === 'duo') { blkTemp = null; familyEnd(g.duo.pts, g.lines + ' lines burst'); return; }
   const record = g.score >= st.best && g.score > 0, paid = g.score > 0 && runTake('blocks');
   st.runs = (st.runs || 0) + 1; delete st.run;
   let prize = null; if (paid) { prize = Blocks.reward(g.score); for (const id of prize.items) WonderGear.bagAdd(S, id, 1); prize.xp = gain(prize.gold, 0, prize.xp).xp; } else save();

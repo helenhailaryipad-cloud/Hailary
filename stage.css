@@ -20755,3 +20755,69 @@ body:is([data-screen=blocks],[data-screen=petal],[data-screen=glide]) #stage>#ma
 #stage #main :is(.bk-card,.gl-card) p,#modal .ps-pop p{color:#3a2a4a!important}
 #stage #main :is(.bk-card,.gl-card) p b,#modal .ps-pop p b{color:#7a3a8a!important}
 #modal .ps-pop .ps-goals b{color:#4a2e6a!important}
+
+/* Family play (2026-12-17): Kid mode switch and Play together in the three easy mini games (.fam-). Light, no shimmer. */
+#stage #main .fam-bar{display:flex;gap:10px;width:min(88%,560px);flex-wrap:wrap;justify-content:center}
+#stage #main :is(.fam-kid,.fam-duo){all:unset;box-sizing:border-box;cursor:pointer;flex:1 1 220px;display:flex;align-items:center;gap:10px;min-height:58px;padding:8px 14px;border-radius:18px;background:#fffdf6ee;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #d8c4ee,0 3px 10px #4a2e6a22;color:#4a2e6a;font-family:Arial,Helvetica,sans-serif;text-shadow:none}
+#stage #main :is(.fam-kid,.fam-duo) svg{display:none}
+#stage #main :is(.fam-kid,.fam-duo)>i{font-style:normal;font-size:28px;line-height:1}
+#stage #main :is(.fam-kid,.fam-duo) span{display:flex;flex-direction:column;flex:1;min-width:0;text-align:left}
+#stage #main :is(.fam-kid,.fam-duo) b{font:800 16px Arial,Helvetica,sans-serif;color:#4a2e6a}
+#stage #main :is(.fam-kid,.fam-duo) small{font-size:12.5px;color:#6a5a7a;line-height:1.25}
+#stage #main .fam-kid.on{background:linear-gradient(#fff8dc,#ffeeb0);box-shadow:0 0 0 2px #fff,0 0 0 3.5px #e2c26a,0 3px 10px #6a4a1a22}
+#stage #main .fam-sw{flex:none;width:44px;height:26px;border-radius:999px;background:#d9d0e4;position:relative;transition:background .2s}
+#stage #main .fam-sw::after{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:left .2s}
+#stage #main .fam-kid.on .fam-sw{background:#7cc77a}
+#stage #main .fam-kid.on .fam-sw::after{left:21px}
+#stage #main .fam-kid:active,#stage #main .fam-duo:active{transform:scale(.98)}
+#stage #main .gl-lobby .fam-bar{margin-top:12px}
+/* score bar of two players */
+#stage #main .fam-score{display:flex;align-items:stretch;justify-content:center;gap:6px;flex-wrap:wrap}
+#stage #main .fam-p{display:flex;flex-direction:column;align-items:center;min-width:104px;max-width:170px;padding:3px 14px 5px;border-radius:16px;background:#fffdf6dd;box-shadow:0 0 0 1.5px #e0d4ea;color:#6a5a7a;opacity:.8}
+#stage #main .fam-p small{font-size:11px;font-weight:800;color:#3e8a3c;min-height:13px;line-height:13px}
+#stage #main .fam-p .fam-n{font:800 14px Arial,Helvetica,sans-serif;color:#4a2e6a;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#stage #main .fam-p .fam-v{font:900 clamp(20px,3.2cqw,26px)/1.05 Georgia,serif;color:#4a2e6a}
+#stage #main .fam-p.p0.turn{opacity:1;background:linear-gradient(#f2fbff,#cfe9ff);box-shadow:0 0 0 2.5px #7fb6ec,0 3px 10px #2a5a8a30}
+#stage #main .fam-p.p1.turn{opacity:1;background:linear-gradient(#fff4fa,#ffd6ea);box-shadow:0 0 0 2.5px #ec94bf,0 3px 10px #8a2a5a30}
+#stage #main .fam-vs{align-self:center;font:italic 900 15px Georgia,serif;color:#7a5a8a}
+#stage #main .fam-left{flex-basis:100%;text-align:center;font-size:12.5px;font-weight:700;color:#5a4a6a}
+#stage #main :is(.bk-top,.ps-top).duo{padding:12px 70px 0;min-height:auto}
+#stage #main .bk-topin,#stage #main .ps-topin{display:flex;gap:10px;align-items:center;justify-content:center}
+#stage #main .bk-pill.kid b{font-size:16px}
+#stage #main .ps-moves.kid b{font-size:26px}
+#stage #main .gl-duo{position:absolute;left:0;right:0;top:78px;z-index:4;display:flex;justify-content:center;pointer-events:none}
+#stage #main .gl-kid{font:900 22px Georgia,serif;color:#4a2e6a;padding:0 4px}
+#stage #main .bk-word.fresh{top:50%;color:#eaffd8}
+.fam-flash{position:absolute;left:50%;top:40%;z-index:30;transform:translate(-50%,-50%);padding:14px 30px;border-radius:999px;font:900 clamp(24px,4.6cqw,38px) Georgia,serif;white-space:nowrap;pointer-events:none;background:#fffdf6f2;color:#2a5a8a;box-shadow:0 0 0 3px #7fb6ec,0 8px 24px #2a3a6a40;animation:fam-flash 1.3s ease-out forwards}
+.fam-flash.p1{color:#8a2a5a;box-shadow:0 0 0 3px #ec94bf,0 8px 24px #6a2a4a40}
+@keyframes fam-flash{0%{opacity:0;transform:translate(-50%,-40%) scale(.7)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}75%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-60%) scale(1)}}
+/* the names pop-up */
+#modal.fam-mpop .fam-pop{color:#3a2a4a;font-family:Arial,Helvetica,sans-serif;text-align:center}
+#modal.fam-mpop .fam-pop h2{margin:0 0 4px;font:900 26px Georgia,serif;color:#6a2e7a}
+#modal.fam-mpop .fam-sub,#modal.fam-mpop .fam-note{margin:0 0 12px;font-size:15px;color:#4a3a5a!important;line-height:1.35}
+#modal.fam-mpop .fam-row{display:flex;align-items:center;gap:8px;margin:8px 0;padding:6px 8px;border-radius:16px;background:#f2f8ff}
+#modal.fam-mpop .fam-row.p1{background:#fff2f8}
+#modal.fam-mpop .fam-dot{flex:none;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:900 16px Georgia,serif;color:#fff;background:#6aa6e0}
+#modal.fam-mpop .fam-row.p1 .fam-dot{background:#e48ab6}
+#modal.fam-mpop .fam-row input{flex:1;min-width:0;height:42px;padding:0 12px;border-radius:12px;border:1.5px solid #d8cce6;background:#fff;color:#3a2a4a;font:700 17px Arial,Helvetica,sans-serif}
+#modal.fam-mpop .fam-tick{all:unset;cursor:pointer;flex:none;padding:8px 12px;border-radius:999px;background:#eee8f4;color:#6a5a7a;font:800 14px Arial,Helvetica,sans-serif}
+#modal.fam-mpop .fam-tick.on{background:#ffeeb0;color:#5a3a0a;box-shadow:0 0 0 1.5px #e2c26a}
+#modal.fam-mpop .fam-tick svg,#modal.fam-mpop .fam-reset svg,#modal.fam-mpop .fam-go svg{display:none}
+#modal.fam-mpop .fam-series{margin:12px 0 4px;font-size:14px;color:#5a4a6a}
+#modal.fam-mpop .fam-series b{color:#4a2e6a;font-size:16px}
+#modal.fam-mpop .fam-reset{all:unset;cursor:pointer;margin-left:6px;padding:3px 10px;border-radius:999px;background:#eee8f4;color:#6a4a8a;font:700 12px Arial,Helvetica,sans-serif}
+#modal.fam-mpop .fam-acts{display:flex;justify-content:center;margin-top:12px}
+#modal.fam-mpop .fam-go{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 40px;border-radius:999px;background:linear-gradient(#fff6c8,#f4d77a);color:#4a2e0a;box-shadow:inset 0 1px 0 #fffbe8,0 0 0 1.5px #d9b45a,0 3px 8px #6a4a1a33;font:800 18px Arial,Helvetica,sans-serif}
+/* the result of a two-player round */
+.fam-end{display:flex;gap:10px;justify-content:center;margin:6px 0}
+.fam-end span{position:relative;display:flex;flex-direction:column;align-items:center;min-width:110px;padding:8px 14px;border-radius:16px;background:#f2f8ff;box-shadow:0 0 0 1.5px #b9d6f2}
+.fam-end span.p1{background:#fff2f8;box-shadow:0 0 0 1.5px #f0bcd6}
+.fam-end span.won{box-shadow:0 0 0 2.5px #e2c26a,0 4px 12px #6a4a1a30}
+.fam-end b{font:800 15px Arial,Helvetica,sans-serif;color:#4a2e6a}
+.fam-end em{font:900 26px Georgia,serif;font-style:normal;color:#4a2e6a}
+.fam-end i{position:absolute;top:-16px;right:-6px;font-style:normal;font-size:24px}
+.fam-endseries{margin:6px 0 0;font-size:14px;color:#5a4a6a}
+.fam-endseries b{color:#4a2e6a}
+#modal.fam-mpop .fam-sub b{color:#6a2e7a!important;font-size:18px}
+#modal.fam-mpop.fam-pass .dialog-dismiss,#modal.fam-mpop:has(.fam-pass) .dialog-dismiss{display:none!important}
+#stage #main .bk-room.bk-kid .bk-piece{--s:min(8cqw,5.4cqh,56px)}
