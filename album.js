@@ -2,6 +2,9 @@
 // Wonder Album (2026-12-16, user photo of the reference's "Embracive Record": a book of card sets on side tabs, nine cards a set,
 // card levels, Ascend with a copy of the card or with universal cards, set activation tiers, Resonance; user: "like collecting
 // football stickers or Hot Wheels: every card drops somewhere, gives a few stats"). Own names, numbers and layout.
+// - Thirteen sets of nine cards (five below + eight more the same day: painted Celestial Maidens / Dragon Era / Sky Phantoms /
+//   Festival Spirits / Guild Chronicle / Adventurers' Hall / Ancient Relics, and Pet Gallery from the pet paintings; they roll
+//   from `trailTick` keys, `Album.tick`)
 // - Five sets of nine cards (`Album.sets`), each with its own source: Guardian Legends / Elder Guardians (dungeon guardian wins),
 //   Titans of the Wild / Elder Titans (Tomb Searching chests: the first two chambers / the Grand Hall and up), Garden Friends
 //   (Sky Garden harvests). The Moonwater Fish tab opens the Fish Journal (100 fish, its own rule).
@@ -23,12 +26,28 @@ const Album = {
     { id: 'te', name: 'Elder Titans', src: 'Tomb Searching chests in the Grand Hall, the Gilded Vault and the Sun Altar.', go: "titanOpen('tomb')", stats: { health: 500, elementalDefense: 12 }, odds: .25,
       cards: [['titan-tiger', 'Thunderstripe'], ['titan-mammoth', 'Rimetusk'], ['titan-golem', 'Quartzheart'], ['titan-phoenix', 'Cinderplume'], ['titan-moth', 'Lunaveil'], ['titan-behemoth', 'Duskhorn'], ['titan-kirin', 'Cloudmane'], ['titan-griffin', 'Sungriff'], ['titan-dragon', 'Aurelion']] },
     { id: 'gf', name: 'Garden Friends', src: 'Sky Garden: a harvest sometimes brings a friend\'s card.', go: "go('garden')", stats: { health: 400, defense: 10 }, odds: .08,
-      cards: [['garden-hen', 'Hen'], ['garden-cow', 'Cow'], ['garden-sheep', 'Sheep'], ['garden-pig', 'Piglet'], ['garden-pet-dog', 'Biscuit the Pup'], ['garden-pet-cat', 'Marmalade the Cat'], ['garden-pet-bunny', 'Clover the Bunny'], ['garden-pet-hedgehog', 'Bramble the Hedgehog'], ['garden-pet-fox', 'Ember the Fox Cub']] }
+      cards: [['garden-hen', 'Hen'], ['garden-cow', 'Cow'], ['garden-sheep', 'Sheep'], ['garden-pig', 'Piglet'], ['garden-pet-dog', 'Biscuit the Pup'], ['garden-pet-cat', 'Marmalade the Cat'], ['garden-pet-bunny', 'Clover the Bunny'], ['garden-pet-hedgehog', 'Bramble the Hedgehog'], ['garden-pet-fox', 'Ember the Fox Cub']] },
+    { id: 'cm', name: 'Celestial Maidens', full: true, src: 'Star Rites: every pull may reveal a maiden.', go: "go('rites')", stats: { attack: 26, health: 260 }, odds: .03, tick: ['pull'],
+      cards: [['album-maidens-0', 'Dawnfeather'], ['album-maidens-1', 'Moonquill Priestess'], ['album-maidens-2', 'Starweaver'], ['album-maidens-3', 'Rainveil'], ['album-maidens-4', 'Rosebloom'], ['album-maidens-5', 'Thunder Valkyrie'], ['album-maidens-6', 'Sun Empress'], ['album-maidens-7', 'Aurora Queen'], ['album-maidens-8', 'Prism Seraph']] },
+    { id: 'de', name: 'Dragon Era', full: true, src: 'Resource Realms and the gear halls: every run may bring a dragon.', go: "go('realms')", stats: { attack: 24, elementalAttack: 10 }, odds: .1, tick: ['realm'],
+      cards: [['album-dragons-0', 'Verdant Wyrm'], ['album-dragons-1', 'Tidefin Dragon'], ['album-dragons-2', 'Magmaheart'], ['album-dragons-3', 'Sunhalo Dragon'], ['album-dragons-4', 'Stormsilver'], ['album-dragons-5', 'Rosequartz Drake'], ['album-dragons-6', 'Rimefang'], ['album-dragons-7', 'Nebula Wyrm'], ['album-dragons-8', 'Rainbow Celestial']] },
+    { id: 'sp', name: 'Sky Phantoms', full: true, src: 'Cloud War defenders and Cloud Hunt beasts.', go: "go('cloudWar')", stats: { health: 520, elementalDefense: 10 }, odds: .1, tick: ['carnage', 'cloudhunt'],
+      cards: [['album-phantoms-0', 'Cloud Lamb'], ['album-phantoms-1', 'Breeze Fox'], ['album-phantoms-2', 'Thunder Owl'], ['album-phantoms-3', 'Skykoi'], ['album-phantoms-4', 'Mist Stag'], ['album-phantoms-5', 'Sky Whale Calf'], ['album-phantoms-6', 'Lightning Wolf'], ['album-phantoms-7', 'Storm Griffin'], ['album-phantoms-8', 'Dawncloud Phoenix']] },
+    { id: 'fs', name: 'Festival Spirits', full: true, src: 'The featured mini game, Pet Siege and Twin Mirage runs.', go: "go('games')", stats: { health: 450, defense: 10 }, odds: .2, tick: ['arcade', 'siege', 'mirage'],
+      cards: [['album-festival-0', 'Lantern Sprite'], ['album-festival-1', 'Confetti Bunny'], ['album-festival-2', 'Balloon Kitten'], ['album-festival-3', 'Cake Fairy'], ['album-festival-4', 'Firework Fox'], ['album-festival-5', 'Songbird'], ['album-festival-6', 'Carousel Unicorn'], ['album-festival-7', 'Parade Dragon'], ['album-festival-8', 'Festival Queen']] },
+    { id: 'gc', name: 'Guild Chronicle', full: true, src: 'Guild sign-in, Guild Beast, Guild War and Ally Help.', go: "go('cityGuild')", stats: { attack: 22, defense: 10 }, odds: .2, tick: ['guildsign', 'guildhit', 'guildwar', 'allyhelp'],
+      cards: [['album-guild-0', 'Banner Bearer'], ['album-guild-1', 'Shield Maiden'], ['album-guild-2', 'Elven Healer'], ['album-guild-3', 'Forgemaster'], ['album-guild-4', 'Scout Ranger'], ['album-guild-5', 'Battle Mage'], ['album-guild-6', 'Knight Commander'], ['album-guild-7', 'Dragon Rider'], ['album-guild-8', 'Guild Sovereign']] },
+    { id: 'ah', name: "Adventurers' Hall", full: true, src: 'Sky Arena and Sky Contest fights.', go: "playSection=3;go('cityGameplay')", stats: { attack: 24, penetration: 10 }, odds: .15, tick: ['arena', 'contest'],
+      cards: [['album-adventurers-0', 'Treasure Hunter'], ['album-adventurers-1', 'Beast Tamer'], ['album-adventurers-2', 'Sky Pirate'], ['album-adventurers-3', 'Dune Wanderer'], ['album-adventurers-4', 'Peak Climber'], ['album-adventurers-5', 'Sea Explorer'], ['album-adventurers-6', 'Alchemist'], ['album-adventurers-7', 'Wandering Bard'], ['album-adventurers-8', 'Sky Archmage']] },
+    { id: 'ar', name: 'Ancient Relics', full: true, src: 'Gear Hunt draws and Material Dungeons.', go: "go('huntHall')", stats: { health: 480, penetration: 10 }, odds: .06, tick: ['hunt', 'matdun'],
+      cards: [['album-relics-0', 'Rune Stone'], ['album-relics-1', 'Wayfinder Compass'], ['album-relics-2', 'Crystal Hourglass'], ['album-relics-3', 'Sunscepter'], ['album-relics-4', 'Hoard Egg'], ['album-relics-5', 'Star Map'], ['album-relics-6', 'Winged Crown'], ['album-relics-7', 'Chalice of Light'], ['album-relics-8', 'World Tree Seed']] },
+    { id: 'pg', name: 'Pet Gallery', src: 'Pet Summon: every draw may bring a pet card.', go: "petOpen('Summon')", stats: { attack: 20, health: 300 }, odds: .05, tick: ['summon'],
+      cards: [['familiar-24', 'Crescentwing'], ['familiar-27', 'Bloomwing'], ['familiar-28', 'Tideglass'], ['familiar-34', 'Eclipse Halo'], ['familiar-36', 'Pearl Seraph'], ['familiar-40', 'Mooncoil'], ['familiar-41', 'Obsidian Flare'], ['familiar-42', 'Aurora Ribbon'], ['familiar-43', 'Starborn']] }
   ],
   set(id) { return this.sets.find(x => x.id === id); },
   cardId(set, i) { return set + ':' + i; },
   all() { return this.sets.flatMap(x => x.cards.map((c, i) => x.id + ':' + i)); },
-  card(id) { const [sid, i] = String(id).split(':'), x = this.set(sid), c = x && x.cards[+i]; return c ? { id, set: x, i: +i, art: c[0], name: c[1], rar: Math.floor(+i / 3) } : null; },
+  card(id) { const [sid, i] = String(id).split(':'), x = this.set(sid), c = x && x.cards[+i]; return c ? { id, set: x, i: +i, art: c[0], name: c[1], rar: Math.floor(+i / 3), full: !!x.full } : null; },
   data(s) { return s.album || { l: {}, c: {}, w: 0, n: 0 }; },
   ensure(s) { s.album ||= { l: {}, c: {}, w: 0, n: 0 }; return s.album; },
   lv(s, id) { return this.data(s).l[id] || 0; },
@@ -51,6 +70,12 @@ const Album = {
     } else if (kind === 'tomb') { x = this.set(key >= 2 ? 'te' : 'tw'); if (rng() >= x.odds) return null; id = x.id + ':' + Math.floor(rng() * 9); }
     else if (kind === 'garden') { x = this.set('gf'); if (rng() >= x.odds) return null; id = 'gf:' + Math.floor(rng() * 9); }
     return id ? this.add(s, id) : null;
+  },
+  // trailTick hook: the sets with a `tick` key roll once per counted thing (at most 30 a call; Cloud War carnage once a call)
+  tick(s, key, n = 1, rng = Math.random) {
+    const out = [];
+    for (const x of this.sets) if (x.tick && x.tick.includes(key)) for (let k = 0, m = key === 'carnage' ? 1 : Math.min(30, Math.max(1, n | 0)); k < m; k++) if (rng() < x.odds) { const r = this.add(s, x.id + ':' + Math.floor(rng() * 9)); if (r) out.push(r); }
+    return out;
   },
   ascendWhy(s, id) {
     const lv = this.lv(s, id); if (!this.card(id)) return 'Unknown card.'; if (!lv) return 'Collect this card first.';
@@ -110,7 +135,7 @@ function albumLabel(k) { return (WonderGear.labels && WonderGear.labels[k]) || k
 function albumWildIcon(cls = '') { return `<i class="al-wild ${cls}" aria-hidden="true"><b>✦</b></i>`; }
 function albumCardHtml(id, small) {
   const c = Album.card(id), lv = Album.lv(S, id), own = lv > 0, dot = Album.copies(S, id) > 0 && lv < Album.maxLv;
-  return `<button class="al-card al-${AL_RAR[c.rar]}${own ? '' : ' off'}${id === albumSel ? ' on' : ''}${small ? ' sm' : ''}" onclick="albumPick('${id}')" aria-label="${esc(c.name)}">${typeof denPlain !== 'undefined' ? denPlain : ''}<span class="al-art"><img src="${artPath(c.art)}" alt="" loading="lazy"></span>${own ? `<em class="al-lv">${lv}</em>` : '<em class="al-lock">🔒</em>'}<b class="al-name">${esc(c.name)}</b>${dot ? '<i class="al-dot"></i>' : ''}</button>`;
+  return `<button class="al-card al-${AL_RAR[c.rar]}${c.full ? ' full' : ''}${own ? '' : ' off'}${id === albumSel ? ' on' : ''}${small ? ' sm' : ''}" onclick="albumPick('${id}')" aria-label="${esc(c.name)}">${typeof denPlain !== 'undefined' ? denPlain : ''}<span class="al-art"><img src="${artPath(c.art)}" alt="" loading="lazy"></span>${own ? `<em class="al-lv">${lv}</em>` : '<em class="al-lock">🔒</em>'}<b class="al-name">${esc(c.name)}</b>${dot ? '<i class="al-dot"></i>' : ''}</button>`;
 }
 function showAlbum() {
   if (!Album.set(albumSet)) albumSet = 'gl';
