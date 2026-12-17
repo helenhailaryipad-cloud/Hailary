@@ -2,7 +2,10 @@
 // on ten levels, Gold Token EXP from a long task list (bosses, hunts, dungeons, spending, top-ups), an "Extra grand prize"
 // chest sold apart that pays twice with the Gold pass, a Jackpot Preview of each track with SR looks). Own names, numbers
 // and art: Breeze Pass (free) and Gold Feather Pass (EUR 5.49), Sky Feathers fill the level bar, the Skyhoard Chest
-// (EUR 10.99, opens at the last level; with the Gold Feather Pass it pays twice). A season = one UTC week (Monday).
+// (EUR 10.99, opens at the last level; with the Gold Feather Pass it pays twice). Second look (same day, user: "the pass belongs
+// to the gacha: its rewards are tickets for the NEXT gacha, the chest 680 crystals + 1,000 tickets; not every gacha, about once in
+// two"): a season = one Star Rites rite and runs on every other rite (`open`: odd periods, so Celestial Bloom of 2026-12-17 has one); the levels pay tickets of the rite
+// that comes next.
 // Each season has an SR theme (one of the plain SR Fashion themes, in turn): its avatar frame and chat bubble on the free
 // track, its gown and bow on the gold track (a painted class gets frame / bubble copies instead). Real money is NOT
 // connected: prices open an info card, `?debug=1` has a test purchase. Rules `SkyPass` (pure); UI below SKYPASS_UI.
@@ -10,12 +13,11 @@
 'use strict';
 const SkyPass = {
   anchor: Date.UTC(2026, 10, 30),
-  weekMs: 6048e5,
-  perLv: 150,
+  perLv: 120,
   maxLv: 10,
   goldEur: 5.49,
   chestEur: 10.99,
-  chest: { prisms: 680, pearls: 10000, items: { charmSun: 4, fruitDrake: 4, ascendShard: 20, wingQuill: 3, featherSun: 3, chest3: 2 } },
+  chest: { prisms: 680, tix: 1000, items: { charmSun: 2, fruitDrake: 2, ascendShard: 10, wingQuill: 2, featherSun: 2 } },
   // [key, goal, feathers, text, opener]
   daily: [
     ['login', 1, 10, 'Log in today', ''],
@@ -54,23 +56,28 @@ const SkyPass = {
   ],
   // one free reward and two gold rewards a level; `look` = the season theme's piece
   rows: [
-    { free: { items: { stonebag: 2 } }, gold: [{ items: { stonebag: 4 } }, { items: { ascendShard: 2 } }] },
-    { free: { items: { petTreat: 10 } }, gold: [{ items: { petTreat: 20 } }, { items: { badgeOre: 6 } }] },
-    { free: { items: { chest1: 2 } }, gold: [{ items: { chest2: 2 } }, { items: { wingPlume: 6 } }] },
+    { free: { tix: 50 }, gold: [{ tix: 100 }, { items: { ascendShard: 2 } }] },
+    { free: { items: { petTreat: 10 } }, gold: [{ tix: 100 }, { items: { badgeOre: 6 } }] },
+    { free: { tix: 50 }, gold: [{ tix: 150 }, { items: { wingPlume: 6 } }] },
     { free: { look: 'frame' }, gold: [{ look: 'bow' }, { items: { ascendShard: 3 } }] },
-    { free: { items: { essence: 3 } }, gold: [{ items: { essence: 6 } }, { items: { relicDust: 20 } }] },
-    { free: { pearls: 2000 }, gold: [{ pearls: 5000 }, { items: { wish: 2 } }] },
+    { free: { tix: 100 }, gold: [{ tix: 150 }, { items: { relicDust: 20 } }] },
+    { free: { pearls: 2000 }, gold: [{ tix: 150 }, { items: { chest2: 2 } }] },
     { free: { look: 'bubble' }, gold: [{ look: 'gown' }, { items: { rebirthStone: 2 } }] },
-    { free: { items: { stonebag: 4 } }, gold: [{ items: { chest3: 1 } }, { items: { ascendShard: 5 } }] },
-    { free: { items: { wish: 2 } }, gold: [{ items: { wish: 4 } }, { items: { petegg: 1 } }] },
-    { free: { items: { chest2: 2 } }, gold: [{ items: { chest3: 2 } }, { prisms: 100 }] }
+    { free: { tix: 100 }, gold: [{ tix: 200 }, { items: { ascendShard: 5 } }] },
+    { free: { items: { stonebag: 4 } }, gold: [{ tix: 200 }, { items: { petegg: 1 } }] },
+    { free: { tix: 150 }, gold: [{ tix: 250 }, { prisms: 100 }] }
   ],
-  week(now = Date.now()) { return Math.floor((now - this.anchor) / this.weekMs); },
-  ends(now = Date.now()) { return this.anchor + (this.week(now) + 1) * this.weekMs; },
+  week(now = Date.now()) { return typeof Rites !== 'undefined' ? Rites.period(now) : 0; },
+  ends(now = Date.now()) { return typeof Rites !== 'undefined' ? Rites.ends(this.week(now)) : now; },
+  open(now = Date.now()) { return Math.abs(this.week(now)) % 2 === 1; },
+  // the next season's start (when closed) / the rite whose tickets the levels pay (the one after this season's)
+  nextOpen(now = Date.now()) { return this.open(now) ? now : this.ends(now); },
+  nextRite(now = Date.now()) { return typeof Rites !== 'undefined' ? Rites.rite(this.week(now) + 1) : null; },
+  rite(now = Date.now()) { return typeof Rites !== 'undefined' ? Rites.rite(this.week(now)) : null; },
   day(now = Date.now()) { return Math.floor(now / 864e5); },
   theme(now = Date.now()) {
     const list = (globalThis.WonderGear?.avatarFrames || []).filter(f => f.rar === 'sr');
-    return list.length ? list[((this.week(now) % list.length) + list.length) % list.length] : null;
+    const k = Math.floor(this.week(now) / 2); return list.length ? list[((k % list.length) + list.length) % list.length] : null;
   },
   fresh(w, d) { return { w, xp: 0, c: {}, got: [], dd: d, dc: { login: 1 }, dg: [], fr: [], gr: [], gp: false, ch: 0 }; },
   state(s, now = Date.now()) {
@@ -82,7 +89,7 @@ const SkyPass = {
   },
   read(s, now = Date.now()) { return s.spass && s.spass.w === this.week(now) ? this.state(s, now) : this.fresh(this.week(now), this.day(now)); },
   tick(s, key, n = 1, now = Date.now()) {
-    if (!(n > 0) || !s) return;
+    if (!(n > 0) || !s || !this.open(now)) return;
     if (!this.daily.some(t => t[0] === key) && !this.tasks.some(t => t[0] === key)) return;
     const v = this.state(s, now);
     v.c[key] = Math.min(1e9, (v.c[key] || 0) + n);
@@ -113,10 +120,11 @@ const SkyPass = {
     return out;
   },
   // gives one reward; looks need the season theme. painted = a painted class (gown / bow become frame / bubble copies)
-  give(s, r, th, painted, out) {
+  give(s, r, th, painted, out, now = Date.now()) {
     const G = globalThis.WonderGear;
     if (r.gold) { s.gold = (s.gold || 0) + r.gold; out.gold = (out.gold || 0) + r.gold; }
     if (r.prisms) { s.scales = (s.scales || 0) + r.prisms; out.prisms = (out.prisms || 0) + r.prisms; }
+    if (r.tix) { const R = typeof Rites !== 'undefined' ? Rites : null, rite = this.nextRite(now); if (R && rite) { const v = R.state(s, now); v.t[rite.id] = (v.t[rite.id] || 0) + r.tix; out.tix = (out.tix || 0) + r.tix; } }
     if (r.pearls) { s.pearls = (s.pearls || 0) + r.pearls; out.pearls = (out.pearls || 0) + r.pearls; }
     for (const [id, n] of Object.entries(r.items || {})) { G?.bagAdd?.(s, id, n); (out.items ??= {})[id] = (out.items[id] || 0) + n; }
     if (r.look && th) {
@@ -140,32 +148,34 @@ const SkyPass = {
     return out;
   },
   claimRows(s, painted = false, now = Date.now()) {
+    if (!this.open(now) && !s.spass) return null;
     const v = this.state(s, now), th = this.theme(now), out = {}, list = this.readyRows(v);
     if (!list.length) return null;
     for (const [tr, k] of list) {
       const r = this.rows[k];
-      if (tr === 'free') { v.fr.push(k); this.give(s, r.free, th, painted, out); }
-      else { v.gr.push(k); for (const x of r.gold) this.give(s, x, th, painted, out); }
+      if (tr === 'free') { v.fr.push(k); this.give(s, r.free, th, painted, out, now); }
+      else { v.gr.push(k); for (const x of r.gold) this.give(s, x, th, painted, out, now); }
     }
     return out;
   },
   // Gold Feather Pass bought (future payment / ?debug=1): the gold column opens; a chest bought before pays its second copy now.
   buyGold(s, now = Date.now()) {
+    if (!this.open(now)) return null;
     const v = this.state(s, now); if (v.gp) return null;
     v.gp = true; const out = {};
-    if (v.ch === 1) { v.ch = 2; this.give(s, this.chest, null, false, out); }
+    if (v.ch === 1) { v.ch = 2; this.give(s, this.chest, null, false, out, now); }
     return out;
   },
-  chestWhy(s, now = Date.now()) { const v = this.read(s, now); return v.ch ? 'Claimed' : this.level(v) < this.maxLv ? 'Reach Lv. ' + this.maxLv : ''; },
+  chestWhy(s, now = Date.now()) { if (!this.open(now)) return 'Closed'; const v = this.read(s, now); return v.ch ? 'Claimed' : this.level(v) < this.maxLv ? 'Reach Lv. ' + this.maxLv : ''; },
   buyChest(s, now = Date.now()) {
     if (this.chestWhy(s, now)) return null;
     const v = this.state(s, now), out = {};
-    this.give(s, this.chest, null, false, out); v.ch = 1;
-    if (v.gp) { this.give(s, this.chest, null, false, out); v.ch = 2; }
+    this.give(s, this.chest, null, false, out, now); v.ch = 1;
+    if (v.gp) { this.give(s, this.chest, null, false, out, now); v.ch = 2; }
     return out;
   },
   due(s, now = Date.now()) {
-    try { const v = this.read(s, now); return this.readyDaily(v).length + this.readyTasks(v).length + this.readyRows(v).length > 0; } catch { return false; }
+    try { if (!this.open(now)) return false; const v = this.read(s, now); return this.readyDaily(v).length + this.readyTasks(v).length + this.readyRows(v).length > 0; } catch { return false; }
   },
   valid(v) {
     if (v === undefined) return true;
@@ -229,14 +239,23 @@ function skpTiles(r, th) {
   if (typeof bagArtVars === 'function') bagArtVars();
   return (r.look ? skpLookTile(r.look, th, skpOwnsLook(r.look, th)) : '')
     + (r.gold ? bagGain({ kind: 'gold', n: r.gold }) : '')
+    + (r.tix ? skpTixTile(r.tix) : '')
     + (r.pearls ? bagGain({ kind: 'pearls', n: r.pearls }) : '')
     + (r.prisms ? `<span class="bag-gain" style="--rarity:#a35ee8">${typeof prismIcon === 'function' ? prismIcon() : uiIcon('prism')}<b>+${fmt(r.prisms)}</b><small>Prisms</small></span>` : '')
     + Object.entries(r.items || {}).map(([id, n]) => bagGain({ kind: 'item', id, n })).join('');
 }
+function skpTixTile(n) { const r = SkyPass.nextRite(); return r ? `<span class="bag-gain skp-tix" style="--rarity:${r.hue}">${typeof riteTicket === 'function' ? riteTicket(r) : ''}<b>+${fmt(n)}</b><small>${esc(r.ticket)} · next rite</small></span>` : ''; }
 function skpGains(out, th) {
-  return (out.looks || []).map(([k, id]) => skpLookTile(k, WonderGear.avatarFrames.find(f => f.id === id) || th, false)).join('') + skpTiles({ gold: out.gold, pearls: out.pearls, prisms: out.prisms, items: out.items }, th);
+  return (out.looks || []).map(([k, id]) => skpLookTile(k, WonderGear.avatarFrames.find(f => f.id === id) || th, false)).join('') + skpTiles({ tix: out.tix, gold: out.gold, pearls: out.pearls, prisms: out.prisms, items: out.items }, th);
+}
+function skpClosed() {
+  const now = Date.now(), at = SkyPass.nextOpen(now), r = Rites.rite(SkyPass.week(at));
+  $('#main').innerHTML = `<section class="skp-room p-closed"><div class="skp-top"><button class="skp-back" data-back aria-label="Back" onclick="go('home')">‹</button></div>
+    <div class="skp-shut"><img src="${artPath('skypass-chest')}" alt=""><h1 class="skp-title">Sky Pass</h1><p>The Sky Pass comes with every second Star Rites rite. It returns with <b>${esc(r.name)}</b> in <b>${skpClock(at - now)}</b>.</p>
+      <p>Its levels pay tickets for the rite after it, the season's SR looks and the Skyhoard Chest.</p><button class="skp-go" onclick="go('rites')">${denPlain}Star Rites</button></div></section>`;
 }
 function showSkyPass() {
+  if (!SkyPass.open() && !SkyPass.due(S)) return skpClosed();
   const now = Date.now(), v = SkyPass.state(S, now), th = SkyPass.theme(now), L = SkyPass.level(v), max = L >= SkyPass.maxLv;
   const into = max ? v.xp - SkyPass.perLv * SkyPass.maxLv : v.xp - L * SkyPass.perLv;
   const taskDot = SkyPass.readyDaily(v).length + SkyPass.readyTasks(v).length > 0, rowDot = SkyPass.readyRows(v).length > 0;
@@ -244,7 +263,7 @@ function showSkyPass() {
     <span class="skp-time">⏳ <b>${skpClock(SkyPass.ends(now) - now)}</b></span><span class="skp-chip">${typeof prismIcon === 'function' ? prismIcon() : uiIcon('prism')}${fmt(S.scales || 0)}</span></div>
     <div class="skp-head"><div class="skp-hl"><h1 class="skp-title">Sky Pass</h1>
       <div class="skp-lvrow"><span class="skp-lv"><b>${L}</b></span><div class="skp-bar"><small>Sky Feathers</small><i style="width:${max ? 100 : Math.round(into / SkyPass.perLv * 100)}%"></i><em>${max ? 'MAX' + (into > 0 ? ' +' + fmt(into) : '') : fmt(into) + ' / ' + SkyPass.perLv}</em></div></div>
-      <small class="skp-theme">Season look: <b>${esc(th ? th.name : '')}</b> · SR</small></div>
+      <small class="skp-theme">${esc(SkyPass.rite(now).name)} · tickets for <b>${esc(SkyPass.nextRite(now).name)}</b> · SR look: <b>${esc(th ? th.name : '')}</b></small></div>
       <button class="skp-chest" onclick="skpChestPop()">${denPlain}<img src="${artPath('skypass-chest')}" alt=""><span>Skyhoard Chest</span>${!v.ch && max ? '<i class="skp-dot"></i>' : ''}</button></div>`;
   let body;
   if (skpPage === 'tasks') {
@@ -285,11 +304,11 @@ function skpClaimRows() {
   resultShow({ title: 'Rewards!', kicker: 'Sky Pass', win: true, stars: 3, body: `<div class="bag-gains">${skpGains(g, th)}</div>`, buttons: [['Confirm', 'gold', 'resultClose()']] });
 }
 function skpPreview() {
-  const th = SkyPass.theme(), merge = list => { const o = {}; for (const r of list) { if (r.look) (o.looks ??= []).push(r.look); for (const k of ['gold', 'pearls', 'prisms']) if (r[k]) o[k] = (o[k] || 0) + r[k]; for (const [id, n] of Object.entries(r.items || {})) (o.items ??= {})[id] = (o.items[id] || 0) + n; } return o; };
-  const show = o => (o.looks || []).map(k => skpLookTile(k, th, skpOwnsLook(k, th))).join('') + skpTiles({ gold: o.gold, pearls: o.pearls, prisms: o.prisms, items: o.items }, th);
+  const th = SkyPass.theme(), merge = list => { const o = {}; for (const r of list) { if (r.look) (o.looks ??= []).push(r.look); for (const k of ['tix', 'gold', 'pearls', 'prisms']) if (r[k]) o[k] = (o[k] || 0) + r[k]; for (const [id, n] of Object.entries(r.items || {})) (o.items ??= {})[id] = (o.items[id] || 0) + n; } return o; };
+  const show = o => (o.looks || []).map(k => skpLookTile(k, th, skpOwnsLook(k, th))).join('') + skpTiles({ tix: o.tix, gold: o.gold, pearls: o.pearls, prisms: o.prisms, items: o.items }, th);
   skpPop(`<h2>Reward Preview</h2><h3 class="skp-ph">Breeze Pass · free</h3><div class="skp-gains">${show(merge(SkyPass.rows.map(r => r.free)))}</div>
     <h3 class="skp-ph g">Gold Feather Pass</h3><div class="skp-gains">${show(merge(SkyPass.rows.flatMap(r => r.gold)))}</div>
-    <p class="skp-note">The season look changes every Monday: one of the SR Fashion themes, ${esc(th?.name || '')} this week.${skpPainted() ? ' Your class gets the frame and bubble again instead of the gown and bow.' : ''}</p>`);
+    <p class="skp-note">Tickets go to the next rite, ${esc(SkyPass.nextRite()?.name || '')}. The SR look changes with every Sky Pass season: one of the SR Fashion themes, ${esc(th?.name || '')} this week.${skpPainted() ? ' Your class gets the frame and bubble again instead of the gown and bow.' : ''}</p>`);
 }
 function skpChestPop() {
   const v = SkyPass.read(S), why = SkyPass.chestWhy(S), tiles = skpTiles(SkyPass.chest);
