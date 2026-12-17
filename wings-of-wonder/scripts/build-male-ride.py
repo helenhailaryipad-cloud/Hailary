@@ -62,6 +62,10 @@ for p in sorted(RIDERS.glob('*.webp')):
     P = arr(p); d = np.maximum(np.abs(comp(P) - comp(E)).max(-1), np.where(E[..., 3] < 40, P[..., 3] - E[..., 3], 0))   # alpha too: a silver blade over the empty background is close to grey
     yy, xx = np.mgrid[0:1024, 0:1024]; HEAD = (xx >= 690) & (yy <= 520) & (E[..., 3] > 40)   # only where the cat is: a long blade over empty sky stays   # the tabby's head: the model redraws it a little; the rider never reaches it
     d = np.where(HEAD, 0, d)
+    # The image model redrew the tabby's chest, front legs and breast strap in these paintings (fur and strap stuck to the rider
+    # on every other mount, 2026-12-17): nothing of the rider lies right of x 575 below y 400 there, so that part is the cat.
+    if (PREFIX, p.stem) in {('rogue', 'supmermaid'), ('rogue', 'supfrost'), ('rogue', 'supstar')}: d = np.where(((xx >= 575) & (yy >= 400)) | ((xx >= 690) & (yy <= 520)), 0, d)   # + the redrawn ear
+    if (PREFIX, p.stem) == ('rogue', 'supmermaid'): d = np.where((xx >= 505) & (yy >= 650), 0, d)   # fur under her boot
     core = big(dil(ero(d > 34, 2), 2), 3000)
     m = core.copy()
     for _ in range(14): m |= dil(m, 1) & (d > 10)

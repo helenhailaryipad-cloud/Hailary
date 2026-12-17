@@ -5068,3 +5068,10 @@ across the front of her hips. `WARDROBE_BOW_TURN` -1.15 (the long limb crosses h
 the string in front with the bow (`WARDROBE_BOW_STRBACK` 0, the head snapshot off: `WARDROBE_BOW_HEAD` 0), `WARDROBE_BOW_PAD` 160 so the tip is not
 cut (the figure keeps its size on home, Fashion, Character). Jungle Trek turns its bow layer back upright (+(-.08 - TURN)) before raising it.
 All 62 bows checked (`grid` sheet), home, Fashion, Character, Jungle Trek.
+
+## Weapons while riding (2026-12-17)
+User: "check how they hold their weapons while riding". All riders of the five painted classes (looks, Supreme, Friendship, Holiday) and Reina's
+mounted pose checked on gryphon, steed, unicorn, polar bear and dragon: every weapon is held upright in the fist, nothing to change. Found instead:
+three Assassin riders (supmermaid, supfrost, supstar) carried the Silver Tabby's redrawn chest fur, front legs, breast strap and an ear onto
+every other mount; `build-male-ride.py` drops the changed pixels right of x 575 below y 400 and in the head box for those three (mermaid also
+right of x 505 below y 650) and `rogue-riders-100` is rebuilt.
