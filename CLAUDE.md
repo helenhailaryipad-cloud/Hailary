@@ -5142,3 +5142,15 @@ cards range 1-26), `build-mounted.py 22 ... 26` (HAIRS 1-26, 24 grey, 25 warm). 
 read by `styleOwned`): 22 = the Mermaid Princess Supreme Set's Hair Accessory (the set's `hair` is 22 now; old owners of the piece have
 it at once), 23 / 24 / 25 / 26 = the Holiday Shop Christmas Tree / Snow Fairy / Angel / Elf costumes (`Season.items[].hair`, card says
 "+ matching hair"). Never for gold: Fashion shows "With the <outfit>". Rarity UR (mermaid) / SR (costumes).
+
+## Dragon Merge: eggs touch, glow, hologram nest (2026-12-17)
+User: "the eggs feel square, there is a space between them when they fall; not glowing enough; the background is a pale flat colour,
+make it cellular, like a hologram". Physics was already circles (sum of radii); the gap was the drawing: `generatedEgg` fitted each
+512 atlas cell (padding, haze, sparkles) into 2r, so the shell was only ~80% of the circle. Now `MERGE_EGG_BODY` (generated-art.js)
+holds each egg's shell centre and equal-area diameter (alpha > 128, 2048-wide atlas units) and the shell is drawn `MERGE_EGG_FIT` 1.05
+x 2r around the physics centre: eggs meet where their circles meet. Glow: an egg-shaped breathing shadow glow in the egg colour
+(phase per egg), a soft halo behind each egg (`drawEggGlow`, 'lighter') and a star glint travelling over each egg now and then
+(`drawEggShine`); off with Settings -> Glow and sparkles (`mergeGlowOn`). Nest: the painted board's teal well is cut out
+(`mergeBoardBitmap`, `MERGE_BOARD_MIX` 1) and `drawMergeHolo` draws under it a deep teal-violet hologram: cached hex-cell lattice
+(`MERGE_HOLO_HEX` 22), a colour wave sweeping across the cells, `MERGE_HOLO_LIT` 14 cells lighting up and fading, a scan band and fine
+scanlines. Frame, flowers and gems of the painting unchanged.
