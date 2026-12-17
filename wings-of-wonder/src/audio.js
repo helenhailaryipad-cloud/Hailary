@@ -86,7 +86,7 @@ const WowAudio = {
   place: {
     battle: ['dungeon', 'cloudWar', 'cityContest', 'isleArena', 'siege', 'realms', 'cityHunting', 'titans'],
     nature: ['fishing', 'cards', 'garden', 'gathering', 'treasure', 'worldMap', 'cityExplore'],
-    play: ['games', 'pairs', 'cascade', 'merge', 'jungle', 'burrow', 'party', 'defense', 'defenseLobby', 'vale'],
+    play: ['games', 'pairs', 'cascade', 'merge', 'jungle', 'burrow', 'blocks', 'petal', 'glide', 'party', 'defense', 'defenseLobby', 'vale'],
     magic: ['rites', 'citySummon', 'wishwell', 'topup', 'festTop', 'shop', 'eliteSale', 'citySupreme', 'patron', 'huntHall', 'bossWheel', 'fashion', 'pact', 'vow', 'titles', 'grace'],
   },
   restful: { calm: 1, nature: 1, magic: 1 }, playS: 150, restS: 90,

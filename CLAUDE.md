@@ -4931,3 +4931,23 @@ Radiance, Ascent rooms) show 1-10 as golden feathers, 11-20 as golden wings, 21-
 "4" + wing = 14 stars); unlit ones grey. Art (image model, one style, prism gem each) `art-source/ui/pip-{feather,wing,crown}.webp` ->
 `ui-pip-<kind>` by `scripts/build-wingpip.py`. Gear quality stars, pet stars and other ★ stay. No look goes past 20 stars yet (crowns wait for
 21-30). Do not draw moons or suns for this. Liked (user 2026-12-16: "golden, beautiful, not the stars every game repeats; more original"): keep these three.
+
+## Three easy mini games (2026-12-17)
+User: "games for all ages to just tap and collect for 10-15 minutes; Emilio does not know what else to play", chose "block puzzle, three in a
+row and a flight on wings". Three new Mini Games tiles (`MINI_GAMES`, captions "Easy · ..."), not in the `ARCADE` rotation; full-screen light
+rooms (CSS "Three easy mini games" at the end of `stage.css`; prefixes `.bk-` / `.ps-` (`.pt-` belongs to SVIP) / `.gl-`). Placeholders.
+- Bloom Blocks (`src/blocks.js`, rules `Blocks`, UI below `BLOCKS_UI`, screen `blocks`): 9 x 9 board, three pieces dragged from the tray (a
+  ghost floats above the finger, cells light green / red); a full row, column or 3 x 3 square bursts (20 n + 10 n(n-1), streak x1.5 ... x4);
+  no timer, the run ends when nothing fits and is kept in the save (`S.blocks {best, runs, run}`), Continue in the lobby. Rewarded runs
+  `runTake('blocks')` 2 a UTC day: gold / XP by score, Oak Chest at 2,500, Moon Chest at 6,000.
+- Petal Swap (`src/petal.js`, rules `Petal`, UI below `PETAL_UI`, screen `petal`): match-3 on 8 x 8 flowers with a map of endless levels
+  (`Petal.level(n)`: 1-3 flower goals, ~20-30 moves); 4 in a line = Line Blossom (row / column), L or T = Seed Bomb (3 x 3), 5 = Rainbow Bloom
+  (all of one kind; two specials swapped combine); board reshuffles when no move; hint glow after 6 s. Stars by moves left (3+ / 6+), leftover
+  moves = bonus points. First clear pays gold + XP (chest every 5th / 10th level), every new star 20 Moon Pearls. `S.petal {lv, st{n:stars}}`.
+  Canvas board (`ptFrame`), swipe or tap-tap.
+- Skyward Glide (`src/glide.js`, rules `Glide`, UI below `GLIDE_UI`, screen `glide`): one-touch flight, each tap a wing beat; crystal spires
+  below and storm clouds above with a gap, drifting thunderclouds, stars / golden rings for points, feather = one-hit shield, heart back; 3
+  hearts, the sky speeds up. The hero is her wardrobe portrait without wings + her Fashion wings beating (painted classes: their look). Field
+  height 900, width follows the screen (`g.w`). Rewarded runs `runTake('glide')`: gold / XP by score, chests at 1,500 / 4,000. `S.glide {best, runs}`.
+- Art (image model): `art-source/{blocks,petal,glide}/` -> `blocks-tiles`, `petal-tiles`, `glide-sprites` (4 x 2 of 256), backgrounds, covers by
+  `scripts/build-minis-art.py`; chat preview: STORE. Tests: one PASS in test.mjs (rules, bots, saves, wiring).

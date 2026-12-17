@@ -18,7 +18,7 @@ vm.runInContext(fs.readFileSync('src/game-polish.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/minigame-engine.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/wardrobe-engine.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/party.js','utf8'),context);
-vm.runInContext(fs.readFileSync('src/burrow.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/burrow.js','utf8'),context);vm.runInContext(fs.readFileSync('src/blocks.js','utf8'),context);vm.runInContext(fs.readFileSync('src/petal.js','utf8'),context);vm.runInContext(fs.readFileSync('src/glide.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/talents.js','utf8'),context);vm.runInContext(fs.readFileSync('src/skills.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/siege.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/vow.js','utf8'),context);
@@ -2924,3 +2924,34 @@ WonderGear.bagAdd(s,o[0].want,o[0].n);const g0=WonderGear.bagCount(s,o[0].give),
 if(!P.trade(s,0,T).ok||P.trade(s,0,T).ok||WonderGear.bagCount(s,o[0].give)-g0!==(o[0].give===o[0].want?0:o[0].n))throw Error('trade once');
 if(!valid(s)||P.valid({...s.pact,ex:{d:1,n:9,t:[]}}))throw Error('exchange save');}`,context);
 console.log('PASS: Friendship Exchange: parcels to her own hero (5 a UTC day, roster post, collect), no paid showpieces, seeded daily swaps with an AI friend once each');
+vm.runInContext(`{let seed=7;const rng=()=>{seed=(Math.imul(seed,1103515245)+12345)>>>0;return seed/4294967296};
+// Bloom Blocks: a full row bursts, the tray refills when empty, a run ends only when nothing fits, scores and rewards by score
+const B=Blocks,g=B.create(rng);for(let c=0;c<8;c++)g.grid[c]=0;const one=B.shapes.findIndex(x=>x.c.length===1);g.tray=[{s:one,k:2},{s:one,k:1},null];
+const r=B.place(g,0,0,8,rng);if(!r||r.lines[0]!==0||g.grid.slice(0,9).some(n=>n>=0)||r.pts!==1+B.burst(1))throw Error('row burst');
+if(B.place(g,1,0,8,rng)===null||g.tray.every(x=>!x))throw Error('tray refill');
+const full=B.create(rng);full.grid=full.grid.map((_,n)=>n%2?1:2);full.tray=[{s:9,k:1},null,null];B.deal(full,rng);if(!full.over)throw Error('over when nothing fits');
+if(B.reward(6000).items.length!==2||B.reward(100).items.length||B.stars(3000)!==2)throw Error('blocks reward');
+let bot=B.create(rng),moves=0;while(!bot.over&&moves<400){let done=false;for(let i=0;i<3&&!done;i++){const p=bot.tray[i];if(!p)continue;for(let q=0;q<81&&!done;q++)if(B.fits(bot,p.s,q/9|0,q%9)){B.place(bot,i,q/9|0,q%9,rng);done=true}}moves++}
+if(!bot.over||bot.score<50)throw Error('blocks bot ended');
+const s=defaults();normalizeAdventure(s);s.blocks={best:bot.score,runs:1,run:B.create(rng)};if(!valid(s))throw Error('blocks save');s.blocks.run.grid[0]=99;if(valid(s))throw Error('bad blocks run');delete s.blocks.run;
+// Petal Swap: levels get harder, matches clear, specials are made, goals end a level, a board always has a move
+const P=Petal;if(P.level(1).goals.length!==1||P.level(10).goals.length!==3||P.level(30).goals[0].n<=P.level(3).goals[0].n)throw Error('levels');
+const e=P.create(1,rng);if(P.runs(e).length||!P.hasMove(e))throw Error('fresh board');
+for(let i=0;i<64;i++)e.cells[i]=P.tile(e,(i%8+(i>>3)*2)%5);e.cells[0].k=4;e.cells[1].k=4;e.cells[2].k=0;e.cells[10].k=4;
+const sw=P.swap(e,2,10);if(!sw.ok)throw Error('swap');const res=P.resolve(e);if(!res||res.gone.length<3)throw Error('match clears');P.fall(e,rng);if(e.cells.some(t=>!t))throw Error('fall fills');
+if(P.swap(e,0,9).ok&&!P.runs(e).length)throw Error('non-adjacent');
+const f=P.create(2,rng);for(let i=0;i<64;i++)f.cells[i]=P.tile(f,(i+(i>>3))%3);for(let x=0;x<5;x++)f.cells[24+x]=P.tile(f,4);f.focus=[26];const rr=P.resolve(f);if(!rr.made.some(m=>m.t.sp===4))throw Error('five makes a rainbow');
+const w=P.create(3,rng);w.goals.forEach(x=>x.got=x.n);w.moves=7;if(P.settle(w,rng)!=='won'||P.stars(w.moves)!==3)throw Error('win');
+let pg=P.create(5,rng),turns=0;while(!pg.won&&!pg.lost&&turns<200){const h=P.hint(pg);if(!h)throw Error('no hint');const sv=P.swap(pg,h[0],h[1]);if(!sv.ok)throw Error('hint move');let c=sv.combo;for(let k=0;k<40;k++){const x=P.resolve(pg,c);c=null;if(!x)break;P.fall(pg,rng)}P.settle(pg,rng);turns++}
+if(!pg.won&&!pg.lost)throw Error('level ends');
+s.petal={lv:3,st:{1:3,2:1,3:2}};if(!valid(s))throw Error('petal save');s.petal.st[5]=1;if(valid(s))throw Error('star past level');s.petal.st={1:3};
+// Skyward Glide: beats lift, gravity pulls, a spire hit costs a heart, a feather blocks one, three hits end the flight
+const G=Glide,a=G.create(3);G.step(a,.1);if(a.t)throw Error('waits for the first beat');G.beat(a);const y0=a.y;G.step(a,.05);if(!(a.y<y0))throw Error('beat lifts');for(let i=0;i<30;i++)G.step(a,.05);if(!(a.vy>0))throw Error('gravity');
+const h=G.create(4);G.beat(h);h.things=[{k:'gate',x:G.heroX,mid:100,gap:120,w:108}];h.y=600;h.vy=0;let ev=G.step(h,.01);if(!ev.some(x=>x.e==='hit')||h.hearts!==2)throw Error('spire hit');
+h.hurt=0;h.shield=1;h.y=600;ev=G.step(h,.01);if(!ev.some(x=>x.e==='block')||h.hearts!==2||h.shield)throw Error('feather blocks');
+h.hurt=0;G.step(h,.01);h.hurt=0;h.y=600;G.step(h,.01);if(!h.over)throw Error('three hits end');
+const b=G.create(5);G.beat(b);let t=0;while(!b.over&&t<60*120){if(b.vy>120&&b.y>420||b.y>700)G.beat(b);G.step(b,1/60);t++}if(b.gates<3||b.score<100)throw Error('glide bot flies');
+if(G.reward(4000).items[0]!=='chest2'||G.starsOf(2000)!==2)throw Error('glide reward');
+s.glide={best:b.score,runs:1};if(!valid(s))throw Error('glide save');
+if(!runGames().includes('blocks')||!runGames().includes('glide')||!MINI_GAMES.some(x=>x[0]==='petal'))throw Error('wired');}`,context);
+console.log('PASS: Bloom Blocks, Petal Swap, Skyward Glide: block bursts and tray deals, match-3 levels / specials / always a move, one-touch flight with hearts and a feather shield; saves and Mini Games rows');
