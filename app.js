@@ -303,7 +303,7 @@ function currentDress(){
 function fashionCardMeta(click){
   let m;
   if((m=click.match(/previewRegisteredDress\('([^']+)'\)/))){const id=m[1],th=WonderGear.themeOfDress(id);return {r:th?th.rar:PACT_LOOKS.has(id)||SEASON_LOOKS.has(id)?'sr':PREMIUM_LOOKS.has(id)?'ur':['leaflight','grove','base'].includes(id)?'sr':'ssr',own:ownsRegisteredDress(id)&&!premiumLocked(id),worn:registeredLook().dress===id}}
-  if((m=click.match(/previewRegisteredHair\((\d+)\)/))){const n=+m[1];return {r:n>=12?'ssr':'sr',own:n<=1||styleOwned(styleSets.Hair,n),worn:registeredLook().hair===n}}
+  if((m=click.match(/previewRegisteredHair\((\d+)\)/))){const n=+m[1];return {r:SET_HAIRS[n]?SET_HAIRS[n].rar:n>=12?'ssr':'sr',own:n<=1||styleOwned(styleSets.Hair,n),worn:registeredLook().hair===n}}
   if((m=click.match(/previewRegisteredEquipment\('Weapons',(-?\d+)\)/))){const n=+m[1],th=WonderGear.themeOfBow(n);return {r:th?th.rar:SUPREME_BOWS.has(n)?'ur':n>=14?'ssr':'sr',own:styleOwned(styleSets.Weapons,n),worn:wornStyle(styleSets.Weapons)===n}}
   if((m=click.match(/previewRegisteredEquipment\('Wings','([^']*)'\)/))){const id=m[1],n=+(id.match(/(\d+)$/)||[0,0])[1];return {r:!id||SEASON_LOOKS.has(id)?'sr':/^fashion-wing-/.test(id)?(n>=21?'ur':n>=11?'ssr':'sr'):'sr',own:!premiumLocked(id)&&wingSkinPrice(id)===0,worn:(S.reinaFashion?.wingSkin||'')===id}}
   if((m=click.match(/mountPreview='([^']+)'/))){const id=m[1];const mr=mounts.find(x=>x.id===id)?.rarity;return {r:id==='silver-tabby'?'sr':mr==='UR'?'ur':'ssr',own:ownsMount(id),worn:(currentMount()?.id||'')===id}}
@@ -694,7 +694,8 @@ document.addEventListener('load',async event=>{
 },true);
 const styleSets={
   Hair:{slot:'hair',bit:1,price:400,bonus:'+30 HP',classic:'Original hair',legacy:'Lilac waves',names:['Chestnut Pixie','Pearl Braided Bun','Cherry Bob','Copper Curls','Double Moon Buns','Golden Crown Braid','Storm Asymmetrical Bob','Rose Twin Tails','Lagoon Side Braid','Onyx Topknot','Lavender Braid',
-    'Moonsilver Cascade','Sunset Ponytail','Midnight Waves','Rosegold Pixie','Emerald Twin Braids','Snowbell Bob','Violet Star Buns','Golden Halo','Crimson Curls','Mint Curls']},
+    'Moonsilver Cascade','Sunset Ponytail','Midnight Waves','Rosegold Pixie','Emerald Twin Braids','Snowbell Bob','Violet Star Buns','Golden Halo','Crimson Curls','Mint Curls',
+    'Mermaid Tresses','Evergreen Crown','Snowflake Sylph','Angel Curls','Holly Pigtails']},
   Weapons:{slot:'weapon',bit:4,price:800,bonus:'+6 Attack',classic:'Original bow',legacy:'Frostglass bow',names:['Rosewood Thorn','Glacier Recurve','Swanfeather','Amber Sunwheel','Indigo Crescent','Ruby Dragon','Tide Serpent','Raven Thorn','Clockwork Compound','Orchid Butterfly','Azure Laurel',null,null,
     'Aurora Arc','Thornrose Longbow','Pearl Tide','Ravenfeather','Sunflower Bough','Frostspire','Maple Whisper','Stargazer','Corsair Coral','Jade Phoenix',
     // Fashion theme bows 24-39 (WonderGear.themeBows)
@@ -709,8 +710,12 @@ function changeFashionTab(tab){++fashionPreviewRequest;fashionCategory=tab;if(ta
 function wornStyle(set){
   return S.atelier?.[set.slot] || ((S.reinaFashion?.equipped & set.bit)?-1:0);
 }
+// Set hairs (2026-12-17, user: "mermaid hair, Christmas-tree hair: hair that matches the dress, like a set"): they come only with
+// their outfit (the Mermaid Princess Supreme Set's Hair Accessory, the Holiday Shop costumes), never for gold.
+const SET_HAIRS={22:{name:'Mermaid Princess Supreme Set',rar:'ur',own:s=>(s.supreme?.own?.['mermaid:hair']||0)>0,go:"go('eliteSale')"},23:{name:'Christmas Tree Costume',rar:'sr',own:s=>typeof Season!=='undefined'&&Season.owns(s,'xmtree'),go:"go('season')"},24:{name:'Snow Fairy Costume',rar:'sr',own:s=>typeof Season!=='undefined'&&Season.owns(s,'xmfairy'),go:"go('season')"},25:{name:'Christmas Angel Costume',rar:'sr',own:s=>typeof Season!=='undefined'&&Season.owns(s,'xmangel'),go:"go('season')"},26:{name:'Christmas Elf Costume',rar:'sr',own:s=>typeof Season!=='undefined'&&Season.owns(s,'xmelf'),go:"go('season')"}};
 function styleOwned(set,n){
   if(n===11)return true;
+  if(set?.slot==='hair'&&SET_HAIRS[n]&&SET_HAIRS[n].own(S))return true;
   if(n<=0)return n===0||Boolean((S.reinaFashion?.owned||0)&set.bit);
   return S.atelier?.owned?.includes(set.slot+n)||false;
 }
@@ -720,6 +725,7 @@ function wearStyle(){
   const wardrobe=S.atelier??={owned:[]};
   if(!styleOwned(set,n)){
     if(set.slot==='weapon'&&SUPREME_BOWS.has(n)){toast('Elite Sale only: the Weapon Pack of its Supreme Set');return}
+    if(set.slot==='hair'&&SET_HAIRS[n]){toast('Comes with the '+SET_HAIRS[n].name);return}
     if(S.gold<set.price){toast('Not enough gold');return}
     S.gold-=set.price;
     if(n>0)wardrobe.owned.push(set.slot+n);
@@ -759,7 +765,7 @@ function apparelCatalog(s){
  for(const [id,name] of fittingDresses){if(PREMIUM_LOOKS.has(id)||PACT_LOOKS.has(id)||SEASON_LOOKS.has(id))continue;const th=WonderGear.themeOfDress(id);
   out.push({key:'d:'+id,cat:'dress',name,rar:th?th.rar:free.includes(id)?'sr':'ssr',gold:outfitCatalog[id]?.gold??1200,
    own:free.includes(id)||cos.includes(id)||(id==='frostlace'&&(cos.includes('moonblossom')||Boolean((s.reinaFashion?.owned||0)&2)))})}
- for(const [n,name] of fittingHairs)out.push({key:'h:'+n,cat:'hair',name,rar:n>=12?'ssr':'sr',gold:styleSets.Hair.price,own:n<=1||n===11||own.includes('hair'+n)});
+ for(const [n,name] of fittingHairs)out.push({key:'h:'+n,cat:'hair',name,rar:SET_HAIRS[n]?SET_HAIRS[n].rar:n>=12?'ssr':'sr',gold:styleSets.Hair.price,own:n<=1||n===11||own.includes('hair'+n)||!!SET_HAIRS[n]?.own(S)});
  out.push({key:'w:-1',cat:'bow',name:styleSets.Weapons.legacy,rar:'sr',gold:styleSets.Weapons.price,own:Boolean((s.reinaFashion?.owned||0)&4)});
  styleSets.Weapons.names.forEach((name,i)=>{const n=i+1;if(!name||n===11||SUPREME_BOWS.has(n))return;const th=WonderGear.themeOfBow(n);
   out.push({key:'w:'+n,cat:'bow',name,rar:th?th.rar:n>=14?'ssr':'sr',gold:th?THEME_GOLD[th.rar]:styleSets.Weapons.price,own:own.includes('weapon'+n)})});
@@ -812,7 +818,7 @@ const WARDROBE_BOW_SCALE=1.85,WARDROBE_BOW_TURN=-1.15,WARDROBE_BOW_BACK=0,WARDRO
 // Hair layers rebuilt by scripts/build-fitting-v2.py; the others still use the shared front/back split.
 const wardrobePixelHairs=new Set([3,9,10,11]);
 // Second collection (painted on the bald body): these hang down her back, behind body and clothes.
-const wardrobeBackHairs=new Set([12,13,19,20]);
+const wardrobeBackHairs=new Set([12,13,19,20,22]);
 // Head and neck stay in front of the bow's upper limb (hairFront draws itself after the bow anyway).
 const wardrobeHeadPath='M120 -200 H372 V196 Q352 206 322 212 L248 222 L178 212 L120 196 Z';
 const wardrobeGripPath='M378 360 Q386 351 397 360 Q413 364 411 374 L405 383 Q399 394 390 393 L378 385 L370 374 Z';
@@ -1282,16 +1288,17 @@ function registeredFashionRoom(){
   const chosen=choices.some(([id])=>id===selected)?selected:(isHair?look.hair:look.dress);
   const dress=isHair?look.dress:chosen,hair=isHair?chosen:look.hair;
   const owned=isHair?chosen<=1||styleOwned(styleSets.Hair,chosen):ownsRegisteredDress(chosen);
-  const price=isHair?400:(outfitCatalog[chosen]?.gold??1200);
+  const price=isHair?400:(outfitCatalog[chosen]?.gold??1200),setHair=isHair&&!owned?SET_HAIRS[chosen]:null;
   const cards=choices.map(([id,name])=>fashionCard(name,id==='leaflight'?leaflightIcon('dress'):isHair?artPath('fit-icon-hair-'+id):(id==='base'?registeredLookPath('base',look.hair):artPath('fit-icon-'+id)),chosen===id,isHair?`previewRegisteredHair(${id})`:`previewRegisteredDress('${id}')`)).join('');
   const bonus=isHair?(chosen?styleSets.Hair.bonus:''):(!['base','grove'].includes(chosen)?'+'+WonderGear.fashionTraits.clothing+' Defense':'');
-  return fashionShowcase({portrait:registeredLookPath(dress,hair),alt:'Reina · '+choices.find(([id])=>id===chosen)[1],title:choices.find(([id])=>id===chosen)[1],bonus,owned,price,equipped:chosen===(isHair?look.hair:look.dress),action:`wearRegisteredLook('${dress}',${hair})`,cards});
+  return fashionShowcase({portrait:registeredLookPath(dress,hair),alt:'Reina · '+choices.find(([id])=>id===chosen)[1],title:choices.find(([id])=>id===chosen)[1],bonus,owned,price,equipped:chosen===(isHair?look.hair:look.dress),action:`wearRegisteredLook('${dress}',${hair})`,cards,excl:setHair?'With the '+setHair.name:''});
 }
 function wearRegisteredLook(dress,hair){
   if(screen!=='fashion'||!fittingDresses.some(([id])=>id===dress)||!fittingHairs.some(([id])=>id===hair))return;
   const isHair=fashionCategory==='Hair';
   const owned=isHair?hair<=1||styleOwned(styleSets.Hair,hair):ownsRegisteredDress(dress);
   if(!isHair&&premiumLocked(dress)){premiumNote(dress);return}
+  if(isHair&&!owned&&SET_HAIRS[hair]){toast('Comes with the '+SET_HAIRS[hair].name);return}
   const price=owned?0:isHair?400:(outfitCatalog[dress]?.gold??1200);
   if(S.gold<price){toast('Not enough gold');return;}
   S.gold-=price;

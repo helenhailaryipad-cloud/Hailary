@@ -23,11 +23,11 @@ const Season = {
   ],
   items: {
     xmsnow: { kind: 'dress', name: 'Snowman Costume', eur: 9.99, art: 'fit-icon-xmsnow' },
-    xmtree: { kind: 'dress', name: 'Christmas Tree Costume', eur: 9.99, art: 'fit-icon-xmtree' },
+    xmtree: { kind: 'dress', hair: 23, name: 'Christmas Tree Costume', eur: 9.99, art: 'fit-icon-xmtree' },
     xmpenguin: { kind: 'dress', name: 'Penguin Costume', eur: 9.99, art: 'fit-icon-xmpenguin' },
-    xmelf: { kind: 'dress', name: 'Christmas Elf Costume', eur: 9.99, art: 'fit-icon-xmelf' },
-    xmfairy: { kind: 'dress', name: 'Snow Fairy Costume', eur: 9.99, art: 'fit-icon-xmfairy' },
-    xmangel: { kind: 'dress', name: 'Christmas Angel Costume', eur: 9.99, art: 'fit-icon-xmangel' },
+    xmelf: { kind: 'dress', hair: 26, name: 'Christmas Elf Costume', eur: 9.99, art: 'fit-icon-xmelf' },
+    xmfairy: { kind: 'dress', hair: 24, name: 'Snow Fairy Costume', eur: 9.99, art: 'fit-icon-xmfairy' },
+    xmangel: { kind: 'dress', hair: 25, name: 'Christmas Angel Costume', eur: 9.99, art: 'fit-icon-xmangel' },
     'frostpaw-bear': { kind: 'mount', name: 'Frostpaw Polar Bear', eur: 14.99, art: 'mount-icon-frostpaw-bear' },
     'fashion-wing-41': { kind: 'wings', name: 'Angel Feather Wings', eur: 12.99, art: 'fashion-wing-41' },
     'frostbell-reindeer': { kind: 'mount', name: 'Frostbell Reindeer', eur: 14.99, art: 'mount-icon-frostbell-reindeer' },
@@ -93,7 +93,7 @@ function showSeason() {
     $('#main').innerHTML = `<section class="ss-room"><div class="ss-top"><button class="ss-back" data-back onclick="ssBack()" aria-label="Back">‹</button><h2>Holiday Shop</h2></div><p class="ss-closed">The Holiday Shop opens for every holiday. Coming: ${esc(next)}.</p>${ssCalendar()}</section>`; return;
   }
   const pack = S2.weekly(e, now), pw = S2.why(S, 'pack', now);
-  const card = id => { const it = S2.items[id], w = S2.why(S, id, now); return `<div class="ss-item${w === 'Owned' ? ' got' : ''}"><span class="ss-art k-${it.kind}">${ssPic(id)}</span><b>${esc(it.name)}</b><small>${ssKind(it.kind)} · ${ssStats(it.kind)}</small><button ${w ? 'disabled' : ''} onclick="ssAsk('${id}')">${denPlain}${w === 'Owned' ? 'Owned ✓' : w || ssEur(it.eur)}</button></div>`; };
+  const card = id => { const it = S2.items[id], w = S2.why(S, id, now); return `<div class="ss-item${w === 'Owned' ? ' got' : ''}"><span class="ss-art k-${it.kind}">${ssPic(id)}</span><b>${esc(it.name)}</b><small>${ssKind(it.kind)}${it.hair && !(typeof heroPainted === 'function' && heroPainted()) ? ' + matching hair' : ''} · ${ssStats(it.kind)}</small><button ${w ? 'disabled' : ''} onclick="ssAsk('${id}')">${denPlain}${w === 'Owned' ? 'Owned ✓' : w || ssEur(it.eur)}</button></div>`; };
   $('#main').innerHTML = `<section class="ss-room" style="--h1:${e.hue};--h2:${e.hue2}">
    <div class="ss-top"><button class="ss-back" data-back onclick="ssBack()" aria-label="Back">‹</button><h2>${esc(e.name)}</h2><span class="ss-time">Ends in ${ssLeft(S2.ends(e, now))}</span></div>
    <div class="ss-banner"><img src="${artPath('season-' + e.id)}" alt=""><p>${esc(e.sub)} · buy it and wear it at once. Every item is yours for good.</p></div>
