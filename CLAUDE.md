@@ -5093,3 +5093,10 @@ and trailing ice streamers (also the bag icon `forge-wsPolar`); Snowflake Wings 
 holly; Angel Feather Wings (41) = tall arches whose primaries sweep down, a heart outline, gold bells and a red ribbon; Frostfire Paragon (42)
 = six seraph wings in three tiers, ice + a fire edit of the same silhouette (`wing-42-fire`). Built by `build-rites-art.py wings 35 38 40 41 42`.
 Checked on home standing and riding. New wings: give each its own silhouette, not another fan.
+
+## Eclipse Covenant wings (2026-12-17)
+User photo of the reference's MR "Supernatural Wings" (one purple demon wing, one white-gold angel wing). Our own asymmetric take:
+Eclipse Covenant `fashion-wing-43` (image model, `art-source/wings/wing-43.webp`, `build-rites-art.py wings 43`): a night wing of midnight
+moon-dragon membrane with constellations and crescent hooks, a day wing of white feathers with sun-gold filigree, an eclipse jewel at the
+root. Fifth Moonwell Rite MR set wing (`Rites.wingsBy.moon`, strongest of the five: ATK 1350, ARP / DEF 450, Crit RES 1, HP Bonus 1.5,
+All Stats 2), never sold (`PREMIUM_LOOKS`, `RITE_WINGS`), in the wings name list and the wing shield bonus regex. Placeholders.
