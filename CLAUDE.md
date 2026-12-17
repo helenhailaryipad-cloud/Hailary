@@ -5154,3 +5154,8 @@ x 2r around the physics centre: eggs meet where their circles meet. Glow: an egg
 (`mergeBoardBitmap`, `MERGE_BOARD_MIX` 1) and `drawMergeHolo` draws under it a deep teal-violet hologram: cached hex-cell lattice
 (`MERGE_HOLO_HEX` 22), a colour wave sweeping across the cells, `MERGE_HOLO_LIT` 14 cells lighting up and fading, a scan band and fine
 scanlines. Frame, flowers and gems of the painting unchanged.
+Nest walls follow the frame (same day, user: "the walls are a square, the picture is wider; match the sides and bottom to the frame"):
+the old box was x 102-618, floor 487. Now `NEST_L` 30 / `NEST_R` 690 (inner edges of the painted pillars) and a bowl floor `NEST_FLOOR`
+(polyline along the nest's feathers and the bottom ornament, centre y 486, rising to 345 at the walls), circle-vs-segment collisions in
+`constrainEgg`; drops between `NEST_DROP_L` 48 / `NEST_DROP_R` 672 (`nestDropX`), landing preview `nestFloorY`. Measured from the cut-out
+well on the 720 x 520 canvas. The nest holds ~17% more eggs, so runs get a little longer.
