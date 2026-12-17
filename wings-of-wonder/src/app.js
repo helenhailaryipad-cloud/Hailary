@@ -1160,7 +1160,7 @@ function fxWingApply(img){
  box.style.setProperty('--wing-glow',e.color);
  if(e.fire)img.insertAdjacentHTML('afterend',`<img class="fxw-fire" src="${e.fire}" alt="">`);
  img.insertAdjacentHTML('beforebegin',`<i class="fxw-glow" style="background-image:url(${e.glow})"></i>`);
- if(e.fx)img.insertAdjacentHTML('afterend',supWingFx(e.fx,e.box));
+ if(e.fire)img.insertAdjacentHTML('afterend',ffFx(e.box));else if(e.fx)img.insertAdjacentHTML('afterend',supWingFx(e.fx,e.box));
  img.insertAdjacentHTML('afterend',`<i class="fxw-sweep" style="-webkit-mask-image:url(${e.mask});mask-image:url(${e.mask})"></i>`);
 }
 document.addEventListener?.('load',ev=>{const t=ev.target;if(t?.matches?.('.fx-stage .fashion-model>img:not(.fxw-fire)'))fxWingApply(t)},true);
@@ -1215,6 +1215,9 @@ function heroPaintedLive(){
 const SUPFX_KINDS=['ember','snow','feather','star','bubble','crystal','heart','spark'],SUPFX_N=18;
 // The Star Rites grand wings carry particles too (2026-12-07, user: "animate them too").
 // Frostfire Paragon (Star Rites ultra): its fire painting flows over the ice one (CSS "Frostfire wings").
+// Frostfire wings like the user's video of the reference (2026-12-17): snow drifts off the ice wings, embers fly off the fire ones,
+// each set only in its own phase of the 10 s flow (CSS ff-ice / ff-hot); on home a floor glow turns from frost to flame.
+function ffFx(box,floor){return `<span class="ff-ice" aria-hidden="true">${supWingFx('snow',box,14)}</span><span class="ff-hot" aria-hidden="true">${supWingFx('ember',box,20)}</span>${floor?'<i class="ff-floor" aria-hidden="true"></i>':''}`}
 function wingFire(id){return typeof Rites!=='undefined'&&Rites.ultraFrost&&id===Rites.ultraFrost.id?Rites.ultraFrost.fire:''}
 const RITE_WING_FX={'fashion-wing-42':'spark','fashion-wing-28':'spark','fashion-wing-30':'star','fashion-wing-31':'ember'};
 function supWingFxKind(wingId){try{return (WonderGear.supremeSets||[]).find(set=>set.wings===wingId)?.fx||RITE_WING_FX[wingId]||''}catch{return RITE_WING_FX[wingId]||''}}
@@ -1224,7 +1227,7 @@ function supWingFx(kind,box,n=SUPFX_N){const k=SUPFX_KINDS.indexOf(kind);if(k<0)
   const x=(bx+bw*fx)*100,y=(by+bh*(.04+.92*v))*100,s=(.65+((i*7)%5)*.14).toFixed(2),d=+(3+(i%5)*.6).toFixed(2),t=((i*1.37)%d).toFixed(2);
   h+=`<i style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;--s:${s};--r:${(i*47)%360}deg;animation-duration:${d}s;animation-delay:-${t}s"></i>`}
  return `<span class="sfx sfx-${kind}" style="--sfx:url(${artPath('supfx-parts')});--k:${(k/(SUPFX_KINDS.length-1)*100).toFixed(3)}%" aria-hidden="true">${h}</span>`}
-function heroLiveHtml(e){return `<div class="hero-live" style="--bow-glow:${e.glowColor||'#ffd36a'};--wing-glow:${e.wingColor||'#ffd36a'}">${e.wings?`${e.wingGlow?`<img class="hl-wglow" src="${e.wingGlow}" alt="" draggable="false">`:''}<img class="hl-wings" src="${e.wings}" alt="" draggable="false">${e.wingsFire?`<img class="hl-wings ff-fire" src="${e.wingsFire}" alt="" draggable="false">`:''}<i class="hl-wsweep" style="-webkit-mask-image:url(${e.wings});mask-image:url(${e.wings})"></i>`:''}${e.bow?`<img class="hl-glow" src="${e.glow}" alt="" draggable="false">`:''}${e.str?`<img class="hl-bow hl-str" src="${e.str}" alt="" draggable="false">`:''}<img class="hl-body" src="${e.body}" alt="Reina" draggable="false">${e.bow?`<img class="hl-bow" src="${e.bow}" alt="" draggable="false"><i class="hl-sweep" style="-webkit-mask-image:url(${e.bow});mask-image:url(${e.bow})"></i>`:''}${e.front?`<img class="hl-bow hl-front" src="${e.front}" alt="" draggable="false">`:''}${e.bow?bowSparks(e.bowBox):''}${e.wingFx?supWingFx(e.wingFx,e.wingBox):''}</div>`}
+function heroLiveHtml(e){return `<div class="hero-live${e.wingsFire?' ff':''}" style="--bow-glow:${e.glowColor||'#ffd36a'};--wing-glow:${e.wingColor||'#ffd36a'}">${e.wings?`${e.wingGlow?`<img class="hl-wglow" src="${e.wingGlow}" alt="" draggable="false">`:''}<img class="hl-wings" src="${e.wings}" alt="" draggable="false">${e.wingsFire?`<img class="hl-wings ff-fire" src="${e.wingsFire}" alt="" draggable="false">`:''}<i class="hl-wsweep" style="-webkit-mask-image:url(${e.wings});mask-image:url(${e.wings})"></i>`:''}${e.bow?`<img class="hl-glow" src="${e.glow}" alt="" draggable="false">`:''}${e.str?`<img class="hl-bow hl-str" src="${e.str}" alt="" draggable="false">`:''}<img class="hl-body" src="${e.body}" alt="Reina" draggable="false">${e.bow?`<img class="hl-bow" src="${e.bow}" alt="" draggable="false"><i class="hl-sweep" style="-webkit-mask-image:url(${e.bow});mask-image:url(${e.bow})"></i>`:''}${e.front?`<img class="hl-bow hl-front" src="${e.front}" alt="" draggable="false">`:''}${e.bow?bowSparks(e.bowBox):''}${e.wingsFire?ffFx(e.wingBox,true):e.wingFx?supWingFx(e.wingFx,e.wingBox):''}</div>`}
 // Sparks of the bow's colour rise from along the bow, each on its own delay (CSS `bow-spark`).
 function bowSparks(b){if(!b)return '';let h='';for(let i=0;i<BOW_SPARKS;i++){const t=(i*0.618)%1,x=(b[0]+b[2]*(.15+.7*((i*0.37)%1)))*100,y=(b[1]+b[3]*t)*100;h+=`<i class="hl-spark${i%3?'':' big'}" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;animation-delay:-${(i*0.43%2.6).toFixed(2)}s;animation-duration:${(2.2+(i%4)*.35).toFixed(2)}s"></i>`}return `<span class="hl-sparks">${h}</span>`}
 const BOW_SPARKS=9,BOW_GLOW_PAD=0,BOW_GLOW_MAX=.8;

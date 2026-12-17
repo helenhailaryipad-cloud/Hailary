@@ -21111,7 +21111,7 @@ body[data-screen=skyPass] #stage>#main{inset:0!important;width:100%;height:100%;
 .skp-shut p b{color:#6a3ab0}
 
 /* Frostfire wings (2026-12-17): Celestial Bloom's ultra prize, the fire painting (same silhouette) flows over the ice one and back. */
-@keyframes ff-flow{0%,22%{opacity:0}45%,72%{opacity:1}95%,100%{opacity:0}}
+@keyframes ff-flow{0%,20%{opacity:0;filter:none}30%{opacity:.55;filter:hue-rotate(-35deg) saturate(1.3) brightness(1.5)}42%{opacity:1;filter:hue-rotate(-12deg) brightness(1.15)}50%,70%{opacity:1;filter:none}82%{opacity:.6;filter:hue-rotate(-35deg) saturate(1.25) brightness(1.45)}95%,100%{opacity:0;filter:none}}
 .ff-pair{position:relative;display:inline-block}
 .ff-pair>img{display:block;width:100%;height:100%;object-fit:contain}
 .ff-pair>img.ff-fire{position:absolute;inset:0;animation:ff-flow 10s ease-in-out infinite}
@@ -21133,3 +21133,24 @@ body[data-screen=skyPass] #stage>#main{inset:0!important;width:100%;height:100%;
 body[data-screen=mrPets] #stage{width:min(100%,86dvh)!important;max-width:none!important}
 body[data-screen=mrPets] #stage>#main{inset:0!important;width:100%;height:100%;padding:0!important;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 body[data-screen=mrPets] #main>.mr-room{flex:none;min-height:100%;height:auto!important;max-height:none!important;overflow:visible}
+
+/* Frostfire wings, second look (2026-12-17, user's video of the reference: ice wings flare through rose-red into fire as the hero turns).
+   The ice layer warms to rose while the fire comes in, both layers narrow a little at each change (a turn), the halo shifts from frost to
+   flame, snow drifts in the ice phase and embers fly in the fire phase, and a floor glow under her feet turns from cyan to orange. */
+@keyframes ff-icetint{0%,18%{filter:none}30%{filter:hue-rotate(115deg) saturate(1.5) brightness(1.12)}45%,72%{filter:hue-rotate(150deg) saturate(1.6)}84%{filter:hue-rotate(115deg) saturate(1.45) brightness(1.1)}97%,100%{filter:none}}
+@keyframes ff-turn{0%,18%{scale:1 1}31%{scale:.8 1}44%,70%{scale:1 1}83%{scale:.8 1}96%,100%{scale:1 1}}
+@keyframes ff-glowhue{0%,20%{filter:none}45%,72%{filter:hue-rotate(185deg) saturate(1.6)}95%,100%{filter:none}}
+@keyframes ff-icefx{0%,20%{opacity:1}34%,80%{opacity:0}96%,100%{opacity:1}}
+@keyframes ff-hotfx{0%,24%{opacity:0}40%,74%{opacity:1}90%,100%{opacity:0}}
+.city-hud .city-hero .hero-live.ff .hl-wings:not(.ff-fire){animation:hero-wings 3.6s ease-in-out infinite,ff-icetint 10s ease-in-out infinite,ff-turn 10s ease-in-out infinite}
+.city-hud .city-hero .hero-live.ff .hl-wings.ff-fire{animation:hero-wings 3.6s ease-in-out infinite,ff-flow 10s ease-in-out infinite,ff-turn 10s ease-in-out infinite}
+.city-hud .city-hero .hero-live.ff .hl-wglow{animation:hero-wings 3.6s ease-in-out infinite,wing-glow 2.8s ease-in-out infinite,ff-glowhue 10s ease-in-out infinite}
+.city-hud .city-wings.riding:has(.ff-fire) img:not(.ff-fire){animation:hero-wings 3s ease-in-out infinite,ff-icetint 10s ease-in-out infinite}
+.ff-ice,.ff-hot{position:absolute;inset:0;pointer-events:none;z-index:3}
+.ff-ice{animation:ff-icefx 10s ease-in-out infinite}
+.ff-hot{opacity:0;animation:ff-hotfx 10s ease-in-out infinite}
+.fx-stage .fashion-model .ff-ice,.fx-stage .fashion-model .ff-hot{z-index:3}
+.ff-floor{position:absolute;left:22%;width:56%;bottom:-1.5%;height:8%;pointer-events:none;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,rgba(150,225,255,.75),rgba(110,190,255,.35) 55%,transparent);animation:none}
+.ff-floor::after{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(closest-side,rgba(255,200,90,.85),rgba(255,110,40,.4) 55%,transparent);opacity:0;animation:ff-hotfx 10s ease-in-out infinite}
+html.fx-noglow .ff-floor{display:none!important}
+@media (prefers-reduced-motion:reduce){.ff-ice,.ff-hot,.ff-floor::after,.hero-live.ff .hl-wings,.hero-live.ff .hl-wglow{animation:none!important}.ff-hot{opacity:0}}

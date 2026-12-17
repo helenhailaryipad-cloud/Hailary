@@ -5075,3 +5075,12 @@ mounted pose checked on gryphon, steed, unicorn, polar bear and dragon: every we
 three Assassin riders (supmermaid, supfrost, supstar) carried the Silver Tabby's redrawn chest fur, front legs, breast strap and an ear onto
 every other mount; `build-male-ride.py` drops the changed pixels right of x 575 below y 400 and in the head box for those three (mermaid also
 right of x 505 below y 650) and `rogue-riders-100` is rebuilt.
+
+## Frostfire wings, second look (2026-12-17)
+User video of the reference's ice / fire wings (no words; they flare from white ice through rose-red to fire as the hero turns, embers and
+frost around, the floor glow changes). Frostfire Paragon now: the fire layer comes in hot (hue toward rose, brighter) and settles (`ff-flow`
+with filters), the ice layer under it warms to rose (`ff-icetint`, home and riding; in Fashion the ice is part of the figure), both wing layers
+narrow a little at each change like a turn (`ff-turn`, `scale`), the wing halo shifts from frost to flame (`ff-glowhue`), snow drifts in the ice
+phase and embers in the fire phase (`ffFx(box, floor)`: `supWingFx('snow')` in `.ff-ice`, `supWingFx('ember')` in `.ff-hot`; home and Fashion),
+and on home a floor glow under her feet turns from cyan to orange (`.ff-floor`). One 10 s cycle; CSS "Frostfire wings, second look". 3D turning
+of the hero is not possible with our painted figures.
