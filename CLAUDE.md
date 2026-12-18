@@ -5342,3 +5342,14 @@ content styles only, never another card colour.
 - Ranking Rush home card: the theme name wraps onto two short lines ("Hallowed / No.1"), smaller text, never wider than the card.
 - Dragon Merge: the game title reads Dragon Merge (it said "A Little Wonder"); sideways (landscape) the dock stacks its buttons one per row with
   labels on one line, eggs 5 x 2 (CSS "Dragon Merge sideways").
+
+## Rainbow Racers, longer races (2026-12-18)
+User: "the race lasts 10-15 seconds; make it 1-2 minutes and much more interesting". Tracks are 46k / 46k / 52k px long (Cloud Loop ~60-70 s, Rainbow
+Run ~70-85 s, Dragon Drop ~90-100 s), a jump at least every `jumpEvery` 2200 px and a loop every `loopEvery` 3600 px. Each style has three zones
+(`zones`, `tint`): two checkpoint arches (`trk.cps`, green-white, "Checkpoint!" + a zone banner) split the track, the sky tint changes zone by
+zone. Solo races have three rival cars (`Racers.rivals` Zoomy / Sparky / Puffin, `rivalTick`: hold Boost, a small rubber band toward the player,
+a Turbo every 20-32 s; drawn at .82 size with their names); the place pill shows 1st-4th (`Racers.place`). Turbo: every star fills the meter,
+`turboStars` 20 make it full, the round Turbo button (left) then pushes for `turboT` 2.6 s (`turboGo`). Progress bar under the top pills: rivals'
+dots, the player's big dot, checkpoint ticks, flag. Result: place, time, stars (3 = 1st, 2 = 2nd, 1 = else, `placeStars`); a place bonus to the
+garage bank 15 / 8 / 4 stars. Sim: a plain held Boost finishes 2nd-3rd, using Turbo wins. Garage prices x6 (upgrades 120-960, paints 180-900) since a
+race now brings ~150-250 stars. Star checks use a binary search (`Racers.near`). Play together has no rivals (two players, split screen).
