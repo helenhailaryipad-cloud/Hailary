@@ -1627,6 +1627,7 @@ function homeNameplate(){const t=S.titles?.worn&&typeof Titles!=='undefined'?Tit
 function home(){
  if(typeof Unlocks!=='undefined')Unlocks.st(S);
  if(typeof titlesCheck==='function')titlesCheck();
+ if(S.guild&&WonderGear.guildVisit(S))save();
  if(typeof titansRealmState==='function')titansRealmState();
  const mount=currentMount(),st=stats();
  // Beside Reina stand exactly the pets placed in the three Primary Pet slots (Pet -> Formation), each in its own spot.

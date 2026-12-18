@@ -2407,6 +2407,12 @@ vm.runInContext(`
  // Shop: coins, weekly limit, guild level gate.
  S.guild.coins=5000;if(!r.guildBuy(S,'wish',end)||r.guildBuy(S,'chest3',end))throw Error('Shop level gate');
  for(let i=1;i<3;i++)r.guildBuy(S,'wish',end);if(r.guildBuy(S,'wish',end)||!r.guildBuy(S,'wish',end+7*day))throw Error('Weekly limit');
+ // Guild Master away: an empty seat (AI leader away) can be taken an hour after joining; a leader away 3 days loses it.
+ {const t0=Date.parse('2026-12-18T10:00:00Z'),q={guild:undefined};if(!r.guildJoin(q,'moon',t0)||r.guildClaimIn(q,t0)!==36e5||r.guildClaimLead(q,t0+1e3))throw Error('Vacant seat wait');
+  if(!r.guildClaimLead(q,t0+36e5)||q.guild.role!==0||q.guild.vac!==undefined)throw Error('Claim lead');
+  r.guildVisit(q,t0+864e5);if(q.guild.role!==0)throw Error('Leader kept after a day');r.guildVisit(q,t0+4*864e5);
+  if(q.guild.role!==2||r.guildClaimIn(q,t0+4*864e5)!==36e5)throw Error('Leader away loses the seat');
+  const d={guild:undefined};r.guildJoin(d,'dawn',t0);if(r.guildClaimIn(d,t0)!==null)throw Error('Active leader seat');}
  // Academy: twelve stats, contribution, capped by the guild level.
  const before=stats().attack;S.guild.contrib=1e6;S.guild.lv=1;
  for(let i=0;i<R.academyPerLevel;i++)if(!r.guildLearn(S,'attack'))throw Error('Academy learn');

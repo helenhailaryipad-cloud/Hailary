@@ -2950,6 +2950,11 @@ counters reset 00:00 UTC, shop limits on Monday). Every member besides Reina is 
   (`academyPerLevel` 3), steps x5/3 (ATK 100, HP 1,000, ARP 30, DEF 75, Dodge / Accuracy .33, ATK% / HP / DEF Bonus 1.25, DMG Bonus .75, ELEM 50),
   cost 100 x (level + 1) contribution. Saves without `S.guild.av` (old 50-level scale) convert once: level -> ceil(level x 3/5), so no power is lost.
   Not built (user agreed): guild merge, a Guild Beast at a fixed hour.
+- Guild Master away (2026-12-18, user: in the reference a leader who stays away 3 days becomes a Member; the guild is "nobody's" and
+  whoever joins can become Guild Master after a while, so guilds never vanish): `guildVisit` (home and the Guild room, day in `S.guild.seen`)
+  demotes her from Leader after `awayDays` 3 UTC days away and leaves the seat free (`vac` = since when); Moonbloom's AI leader is away
+  (`guildList` `away: 4`), so joining it gives a free seat. `claimMs` 1 h after the seat became free the Info page's line "The Guild Master has
+  been away ... Take the lead in mm:ss" turns into "Become Guild Master" (`guildClaimLead`). The join list marks such a guild.
 - Light look (2026-12-02): Info / Member / Ranking / Red Envelope, Academy, Beast, Shop and the join screen keep the hall
   picture with ivory cards and dark text (CSS "Guild rooms, light look" at the end of `stage.css`); guild pop-ups open
   through `gldPop()` (popup + `bw-pop sk-pop gld-pop`); the ready sign-in chest no longer bobs.
