@@ -22154,3 +22154,96 @@ html body #stage #main .city-hud .city-extra .city-icon{display:flex!important;f
 .gl-isleacts span b{color:#2e7a3a!important}
 .gl-isleacts.two .gl-btn{margin:0!important;min-width:min(40%,180px)}
 .gl-fside.foe .gl-fhp{top:auto;bottom:-9%}
+
+/* ---------- Moonbloom Terrace (2026-12-18): a moonlit crystal terrace with six beds, light panel, Moon Vase; full screen like the upgrade rooms ---------- */
+body[data-screen=moonRoom] #stage{width:min(100%,86dvh)!important;max-width:none!important}
+body[data-screen=moonRoom] #stage>:is(header,nav,footer),body[data-screen=moonRoom] .return-to-menu{display:none!important}
+body[data-screen=moonRoom] #stage>#main{inset:0!important;width:100%;height:100%;padding:0!important;display:block;overflow:hidden}
+.mbl-room{position:relative;height:100%;display:flex;flex-direction:column;container-type:size;font-family:Arial,sans-serif;color:#3a2f5c;text-align:left;overflow:hidden;background:linear-gradient(#d9d3f7,#ece6fb 40%,#fbf6ec)}
+.mbl-room::before{content:'';position:absolute;inset:-20px;background:var(--mbl-bg) center 40%/cover;filter:blur(14px) saturate(.8);opacity:.55;pointer-events:none}
+.mbl-room>*{position:relative}
+.mbl-top{flex:none;display:flex;align-items:center;gap:10px;padding:10px 12px 6px;z-index:3}
+.mbl-ribbon{margin-right:auto;padding:.35em 1.3em .35em .8em;font:800 min(4.6cqw,3.1cqh,26px)/1.1 Georgia,serif;color:#fff;background:linear-gradient(90deg,#8a6fd8,#a991ea 78%,transparent);clip-path:polygon(0 0,100% 0,93% 100%,0 100%);text-shadow:0 1px 2px #4b3a8a66}
+#stage #main .mbl-room button{position:relative;margin:0;outline:none;text-shadow:none;transform:none;filter:none;transition:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#stage #main .mbl-room button::before,#stage #main .mbl-room button::after{display:none}
+#stage #main .mbl-room .mbl-wal,#stage #main .mbl-room .mbl-help{display:inline-flex;align-items:center;gap:5px;height:38px;padding:0 12px 0 6px;border-radius:99px;border:1px solid #cdb6ef;background:#fffaf2e8;color:#4b3a7a;font:800 16px/1 Arial,sans-serif;box-shadow:0 2px 6px #6a52a822}
+#stage #main .mbl-room .mbl-wal img{width:30px;height:30px;object-fit:contain}
+#stage #main .mbl-room .mbl-help{width:38px;padding:0;justify-content:center;font-size:19px;color:#7a5ec4}
+/* the stage shows the painting centred on the beds (cover on tall screens; on short ones it shrinks so the flowers of the back row stay in view, the blurred painting fills the sides) */
+.mbl-stage{flex:1;min-height:0;position:relative;overflow:hidden;container-type:size;margin:0 10px;border-radius:22px;box-shadow:0 4px 18px #6a52a82a,inset 0 0 0 1.5px #ffffffaa}
+.mbl-stage::before{content:'';position:absolute;inset:-12px;background:var(--mbl-bg) center 55%/cover;filter:blur(9px) saturate(.85);opacity:.9}
+.mbl-field{position:absolute;left:50%;top:50%;width:max(min(100cqw,133cqh),66.667cqh);aspect-ratio:2/3;transform:translate(-50%,-53%);background-size:100% 100%;-webkit-mask:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+.mbl-cp,.mbl-own,.mbl-keeper{position:absolute;z-index:2;padding:.3em .8em;border-radius:99px;background:#fffaf2e6;border:1px solid #e2c98a;color:#5a3d12;font:800 min(3.4cqw,15px) Arial,sans-serif;box-shadow:0 2px 6px #6a52a822}
+.mbl-cp{left:10px;top:10px}.mbl-own{right:10px;top:10px;color:#4b3a7a;border-color:#cdb6ef}
+.mbl-keeper{left:50%;top:10px;transform:translateX(-50%);background:linear-gradient(90deg,#fff3c4,#ffe0f0,#e3e8ff);color:#7a3f8a;white-space:nowrap}
+/* a bed: the box around its plant; the bed centre sits 78% down the box */
+#stage #main .mbl-room .mbl-bed{position:absolute;width:calc(var(--w)*1%);aspect-ratio:.72;transform:translate(-50%,-80%);padding:0;border:0;border-radius:40%;background:none;box-shadow:none;color:inherit;z-index:1}
+#stage #main .mbl-room .mbl-bed:nth-of-type(n+3){z-index:2}#stage #main .mbl-room .mbl-bed:nth-of-type(n+5){z-index:3}
+.mbl-plant{position:absolute;left:5%;right:5%;bottom:20%;aspect-ratio:1;pointer-events:none}
+.mbl-fl{display:block;background-size:400% 300%;background-repeat:no-repeat}
+.mbl-plant .mbl-fl{position:absolute;inset:0;filter:drop-shadow(0 3px 4px #4b3a8a44)}
+.mbl-plant .mbl-stg{background-size:400% 200%;inset:auto 10% 0 10%;aspect-ratio:1}
+.g-sprout .mbl-plant .mbl-stg{inset:auto 26% 0 26%}
+.g-ripe .mbl-plant .mbl-fl{filter:drop-shadow(0 0 6px #fff) drop-shadow(0 0 14px var(--gc,#e8dcff))}
+.mbl-glow{position:absolute;left:-10%;right:-10%;bottom:-6%;height:85%;border-radius:50%;background:radial-gradient(closest-side,var(--gc,#efe6ff),transparent);opacity:.85}
+.c-silver{--gc:#efeaff}.c-azure{--gc:#bfe3ff}.c-gold{--gc:#ffe6a3}.c-rose{--gc:#ffd0e6}
+.mbl-tag{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);white-space:nowrap;padding:.22em .7em;border-radius:99px;background:#fffaf2f0;border:1px solid #cdb6ef;color:#4b3a7a;font:800 max(12px,min(3.3cqw,15px))/1.15 Arial,sans-serif;box-shadow:0 2px 6px #4b3a8a2a}
+.mbl-tag.ok{background:linear-gradient(#fff5c8,#ffe08a);border-color:#d9a63a;color:#6a3e08}
+.empty .mbl-tag{background:#fffaf2d0;color:#7a5ec4;border-style:dashed}
+.lk .mbl-tag{background:#eeeaf6d8;color:#6d6585;border-color:#c9c2dc}
+.mbl-panel{flex:none;margin:8px 10px 0;padding:10px 12px;border-radius:20px;background:#fffaf2ee;border:1px solid #e6d6f5;box-shadow:0 3px 12px #6a52a222}
+.mbl-seeds{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+#stage #main .mbl-room .mbl-seed{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px 5px;border-radius:14px;border:1.5px solid var(--rc,#cdb6ef);background:linear-gradient(#fff,var(--rb,#f4efff));color:#3a2f5c;box-shadow:none;min-width:0}
+.mbl-seed.r-b{--rc:#9cbbe6;--rb:#eef4ff}.mbl-seed.r-p{--rc:#b99ae6;--rb:#f4eeff}.mbl-seed.r-o{--rc:#e7b35c;--rb:#fff4e0}.mbl-seed.r-r{--rc:#e88aa8;--rb:#ffeef4}
+.mbl-seed img{width:min(11cqw,6.5cqh,62px);aspect-ratio:1;object-fit:contain}
+.mbl-room .mbl-seed b{font:800 min(3.6cqw,2.5cqh,17px)/1 Arial,sans-serif;color:#3a2f5c}.mbl-seed small{font:700 min(2.8cqw,1.9cqh,13px)/1.1 Arial,sans-serif;color:#7a6a9a}
+.mbl-acts{display:flex;gap:10px;margin-top:9px}
+#stage #main .mbl-room .mbl-gold,#modal .mbl-pop .mbl-gold{flex:1;min-height:44px;padding:.5em 1em;border-radius:99px;border:1px solid #d9a63a;background:linear-gradient(#fff1b8,#f6cf5c);color:#5a3408;font:800 min(3.8cqw,2.6cqh,17px)/1.1 Arial,sans-serif;box-shadow:inset 0 1px 0 #fff8,0 2px 5px #9a6a1a30;text-shadow:none}
+#stage #main .mbl-room .mbl-gold:disabled,#modal .mbl-pop .mbl-gold:disabled{background:#efeaf5;border-color:#d6cde6;color:#9a90ae;box-shadow:none}
+.mbl-hint{margin:8px 0 0;text-align:center;font:700 min(3.4cqw,2.3cqh,16px)/1.3 Arial,sans-serif;color:#4b3a7a}.mbl-hint b{color:#7a4fd0}
+.mbl-bar{flex:none;display:flex;gap:8px;padding:8px 10px max(10px,env(safe-area-inset-bottom))}
+#stage #main .mbl-room .mbl-bar button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:52px;padding:4px 8px;border-radius:16px;border:1px solid #d8c8ee;background:#fffaf2e6;color:#4b3a7a;font:800 min(3.6cqw,2.4cqh,16px)/1.1 Arial,sans-serif;box-shadow:0 2px 6px #6a52a21c}
+#stage #main .mbl-room .mbl-bar button.on{background:linear-gradient(#fff3c8,#fbe08e);border-color:#d9a63a;color:#5a3408}
+.mbl-bar img,.mbl-bar .mbl-fl.mini{width:34px;height:34px;object-fit:contain;flex:none}
+.mbl-bar .mbl-fl.mini{background-size:400% 300%}
+.mbl-bar em{position:absolute;top:5px;right:8px;width:11px;height:11px;border-radius:50%;background:#ef4a4a;border:2px solid #fff}
+/* the Moon Vase */
+.mbl-vase{flex:1;min-height:0;overflow-y:auto;margin:4px 10px 0;padding:12px 12px 16px;border-radius:22px;background:#fffaf2f0;border:1px solid #e6d6f5;box-shadow:0 3px 12px #6a52a222}
+.mbl-vh{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.mbl-vh b{font:800 22px Georgia,serif;color:#5a3d9a}.mbl-vh span{font:800 15px Arial;color:#6a3e08}
+.mbl-small{margin:6px 0;font:600 14px/1.35 Arial,sans-serif;color:#6d6585}
+.mbl-row{margin-top:12px;padding:10px;border-radius:18px;background:linear-gradient(var(--gc),#fffaf2 70%);border:1px solid #e8def4}
+.mbl-rh{margin:0 0 8px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.mbl-rh b{font:800 17px Georgia,serif;color:#4b3a7a}
+.mbl-rh span{font:700 13px Arial;color:#8a80a0}.mbl-rh span.on{color:#2f7d3e}
+.mbl-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#stage #main .mbl-room .mbl-card{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px 7px;border-radius:14px;border:1px solid #e0d4ef;background:#fffdf8;color:#3a2f5c;box-shadow:0 1px 4px #6a52a214;min-width:0}
+.mbl-card .mbl-fl{width:min(19cqw,100px);aspect-ratio:1}
+.mbl-card.no .mbl-fl{filter:grayscale(1) brightness(1.15);opacity:.42}
+.mbl-room .mbl-card b{font:800 min(3.3cqw,14px)/1.15 Arial,sans-serif;text-align:center;color:#3a2f5c}.mbl-card small{font:700 min(2.9cqw,12px)/1.15 Arial;color:#8a80a0;text-align:center}
+.mbl-stars{display:inline-flex;gap:0;font-size:min(2.9cqw,13px);line-height:1;color:#d9d2e6}.mbl-stars i{font-style:normal}.mbl-stars i.on{color:#e8a91e}
+.mbl-all{margin:14px 0 0;padding:9px 12px;border-radius:14px;border:1px dashed #cdb6ef;font:800 14px Arial;color:#7a6a9a;text-align:center}.mbl-all.on{border-style:solid;background:linear-gradient(90deg,#fff3c4,#ffe0f0,#e3e8ff);color:#7a3f8a}
+/* the bloom moment and results */
+.mbl-bloom{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;gap:2%;pointer-events:none;background:radial-gradient(circle,#ffffffd0,#ffffff40 45%,transparent 70%);animation:mbl-in 1.1s ease-out both}
+.mbl-bloom .mbl-fl{width:min(36cqw,30cqh);aspect-ratio:1;animation:mbl-pop .9s cubic-bezier(.2,1.4,.4,1) both;filter:drop-shadow(0 0 16px #fff)}
+.mbl-rays{position:absolute;width:min(110cqw,80cqh);aspect-ratio:1;background:repeating-conic-gradient(#fff6d0aa 0 6deg,transparent 6deg 18deg);border-radius:50%;mask:radial-gradient(closest-side,#000 30%,transparent);-webkit-mask:radial-gradient(closest-side,#000 30%,transparent);animation:mbl-spin 1.1s linear both}
+@keyframes mbl-in{0%{opacity:0}15%{opacity:1}80%{opacity:1}100%{opacity:0}}
+@keyframes mbl-pop{0%{transform:scale(.2);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
+@keyframes mbl-spin{from{transform:rotate(0)}to{transform:rotate(40deg)}}
+.mbl-wins{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-height:46vh;overflow-y:auto}
+.mbl-win{width:120px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px;border-radius:14px;background:linear-gradient(var(--gc),#fffaf2);border:1px solid #e2d4f0}
+.mbl-win .mbl-fl{width:96px;aspect-ratio:1}.mbl-win b{font:800 14px/1.15 Arial;color:#3a2f5c;text-align:center}.mbl-win small{font:700 12px/1.15 Arial;color:#7a4fd0;text-align:center}
+/* pop-ups (light cards from popup()) */
+#modal .mbl-pop{color:#3a2f5c;text-align:left}#modal .mbl-pop h3{margin:0 0 4px;font:800 21px Georgia,serif;color:#5a3d9a}
+#modal .mbl-pop p{margin:6px 0;color:#3a2f5c;font:600 15px/1.35 Arial}#modal .mbl-pop .mbl-small{font-size:13.5px;color:#6d6585}
+.mbl-list{list-style:none;margin:8px 0;padding:0;display:flex;flex-direction:column;gap:7px}
+.mbl-list li{display:flex;align-items:center;gap:9px;padding:6px 8px;border-radius:14px;background:#fffdf8;border:1px solid #e6dcf2}
+.mbl-list img{width:46px;height:46px;object-fit:contain;flex:none}.mbl-list span{flex:1;display:flex;flex-direction:column;min-width:0}
+.mbl-list b{font:800 15px/1.15 Arial;color:#3a2f5c}.mbl-list small{font:600 12.5px/1.2 Arial;color:#7a6a9a}.mbl-list em{font:800 15px Arial;color:#5a3408;font-style:normal}
+#modal .mbl-list .mbl-gold{flex:none;min-height:38px;padding:.3em 1em}
+.mbl-pb{display:flex;gap:8px;margin-top:8px}
+#modal .mbl-pop .mbl-soft{flex:1;min-height:42px;border-radius:99px;border:1px solid #cdb6ef;background:#f6f0ff;color:#5a3d9a;font:800 15px Arial;text-shadow:none;box-shadow:none}
+.mbl-ph{display:flex;align-items:center;gap:12px;padding:8px;border-radius:16px;background:linear-gradient(var(--gc,#f2ecff),#fffaf2)}.mbl-ph>div{display:flex;flex-direction:column;gap:2px}
+.mbl-ph b{font:800 17px/1.15 Arial;color:#3a2f5c}.mbl-ph small{font:700 13px Arial;color:#7a6a9a}
+.mbl-ph .mbl-fl{width:78px;height:78px;flex:none}.mbl-ph .mbl-stg{background-size:400% 200%}.mbl-ph.big .mbl-fl{width:110px;height:110px}
+.mbl-why{color:#b23a3a!important;font-weight:700!important}
+.mbl-rules{margin:8px 0 0;padding-left:18px;font:600 14.5px/1.4 Arial;color:#3a2f5c}.mbl-rules li{margin:4px 0}
+.mbl-win .mbl-stars{font-size:10px}
