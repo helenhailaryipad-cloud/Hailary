@@ -2975,12 +2975,14 @@ if(!bot.over||bot.score<50)throw Error('blocks bot ended');
 const s=defaults();normalizeAdventure(s);s.blocks={best:bot.score,runs:1,run:B.create(rng)};if(!valid(s))throw Error('blocks save');s.blocks.run.grid[0]=99;if(valid(s))throw Error('bad blocks run');delete s.blocks.run;
 // Petal Swap: levels get harder, matches clear, specials are made, goals end a level, a board always has a move
 const P=Petal;if(P.level(1).goals.length!==1||P.level(10).goals.length!==3||P.level(30).goals[0].n<=P.level(3).goals[0].n)throw Error('levels');
-const e=P.create(1,rng);if(P.runs(e).length||!P.hasMove(e))throw Error('fresh board');
+for(let n=1;n<=8;n++){const b0=P.create(n,rng);if(b0.cells.length!==P.level(n).N**2||P.runs(b0).length||!P.hasMove(b0))throw Error('fresh board '+n)}if(P.level(1).N!==6||P.level(1).kinds!==3||P.level(6).N!==8)throw Error('small first boards');
+const e=P.create(12,rng);
 for(let i=0;i<64;i++)e.cells[i]=P.tile(e,(i%8+(i>>3)*2)%5);e.cells[0].k=4;e.cells[1].k=4;e.cells[2].k=0;e.cells[10].k=4;
 const sw=P.swap(e,2,10);if(!sw.ok)throw Error('swap');const res=P.resolve(e);if(!res||res.gone.length<3)throw Error('match clears');P.fall(e,rng);if(e.cells.some(t=>!t))throw Error('fall fills');
 if(P.swap(e,0,9).ok&&!P.runs(e).length)throw Error('non-adjacent');
-const f=P.create(2,rng);for(let i=0;i<64;i++)f.cells[i]=P.tile(f,(i+(i>>3))%3);for(let x=0;x<5;x++)f.cells[24+x]=P.tile(f,4);f.focus=[26];const rr=P.resolve(f);if(!rr.made.some(m=>m.t.sp===4))throw Error('five makes a rainbow');
+const f=P.create(12,rng);for(let i=0;i<64;i++)f.cells[i]=P.tile(f,(i+(i>>3))%3);for(let x=0;x<5;x++)f.cells[24+x]=P.tile(f,4);f.focus=[26];const rr=P.resolve(f);if(!rr.made.some(m=>m.t.sp===4))throw Error('five makes a rainbow');
 const w=P.create(3,rng);w.goals.forEach(x=>x.got=x.n);w.moves=7;if(P.settle(w,rng)!=='won'||P.stars(w.moves)!==3)throw Error('win');
+for(const lv of [1,2,3]){let q=P.create(lv,rng),tq=0;while(!q.won&&!q.lost&&tq<200){const h=P.hint(q);const sv=P.swap(q,h[0],h[1]);if(!sv.ok)throw Error('hint move '+lv);let c=sv.combo;for(let k=0;k<40;k++){const x=P.resolve(q,c);c=null;if(!x)break;P.fall(q,rng)}P.settle(q,rng);tq++}if(!q.won)throw Error('a hint-following player clears level '+lv)}
 let pg=P.create(5,rng),turns=0;while(!pg.won&&!pg.lost&&turns<200){const h=P.hint(pg);if(!h)throw Error('no hint');const sv=P.swap(pg,h[0],h[1]);if(!sv.ok)throw Error('hint move');let c=sv.combo;for(let k=0;k<40;k++){const x=P.resolve(pg,c);c=null;if(!x)break;P.fall(pg,rng)}P.settle(pg,rng);turns++}
 if(!pg.won&&!pg.lost)throw Error('level ends');
 s.petal={lv:3,st:{1:3,2:1,3:2}};if(!valid(s))throw Error('petal save');s.petal.st[5]=1;if(valid(s))throw Error('star past level');s.petal.st={1:3};

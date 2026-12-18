@@ -5292,3 +5292,21 @@ air, the three tracks are the same, the Garage has no upgrades, paints from a pl
   (localStorage `wow-racers` {bank, gar{car:{engine,wheels,boost,spring,paint,own[]}}}); best times per track are gone (tracks differ).
 - Cloud Bakery: while baking the kitchen is blurred (5 px), less saturated and under a light veil; used ingredient cards and the step row
   are solid (CSS "Cloud Bakery, calm kitchen"). The lobby keeps the sharp painting.
+
+## Spoon, no text selection, Petal Swap second look (2026-12-18)
+User: "the spoon has a little stripe on the left; after I put it down I cannot grab it again"; "it is not a website: holding a button must
+never select text"; Petal Swap "weak design: 1, 2, 3, where do I go; the top text is weak; nothing is clear how to play, too many flowers in
+level 1; better pop effects; more polish".
+- Cloud Bakery spoon: the stray red sliver beside the spoon painting is cut in the atlas (`solo()` keeps the biggest piece, only cell 6 of
+  bake-cakes, `build-kids-art.py`). The spoon lies with its scoop in the batter and the handle up-right, can be grabbed again any time (pointer
+  events on, a press anywhere on the stage stirs; on the spoon the grip keeps its offset), the scoop stays inside the bowl, stirring back and
+  forth counts too (|angle|), a little swirl of batter follows it.
+- No text selection anywhere: CSS at the end of `stage.css` (`user-select` / callout off for everything but input / textarea /
+  contenteditable, no image dragging) and `selectstart` / `contextmenu` blocked outside typing fields (end of `app.js`).
+- Petal Swap: boards grow with the level (`Petal.level(n).N`: Lv 1-2 6 x 6, Lv 3-5 7 x 7, then 8 x 8; kinds 3 / 4 / 4 / 4 / 5 ...; Lv 1 = one goal
+  of 10 flowers in 15 moves); every rule reads `g.N` (`adj(a, b, N)`). A random-move player clears Lv 1-8 ~90-100%. A helping hand slides the
+  hinted flower onto its neighbour after 1.3 s on Lv 1-3 (2.5 s kid mode, 6 s later), the two cells glow; a tip per level (`PT_TIPS`).
+  Map: ivory ribbon title, a winding garden path (SVG, the cleared part pink), medallion levels (pink with stars when cleared, big gold
+  with a "Play ▶" flag and its goal flower for the next, pale with a padlock later, a gift every 5th). Board: Level / round Moves / Score
+  chips, a "Collect" card with progress bars. Effects: the matched flower swells and fades, petals fly and fall, "+points" floats,
+  flowers squash when they land, specials glow, "Line Blossom!" / "Seed Bomb!" / "Rainbow Bloom!" when made, the board shakes on blasts.

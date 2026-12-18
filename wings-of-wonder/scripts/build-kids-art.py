@@ -25,9 +25,17 @@ def cells(src):
     sh = Image.open(src).convert('RGBA'); cw, ch = sh.width//4, sh.height//2
     return [trimmed(sh.crop(((n % 4)*cw, (n//4)*ch, (n % 4+1)*cw, (n//4+1)*ch))) for n in range(8)]
 
-def atlas(src, T, pad=12):
+def solo(g):
+    """Only the biggest piece (the spoon painting had a stray red sliver beside it, user 2026-12-18)."""
+    from scipy import ndimage
+    a = np.array(g); lab, k = ndimage.label(a[..., 3] > 0)
+    if k > 1: big = 1 + int(np.argmax(ndimage.sum(np.ones_like(lab), lab, range(1, k+1)))); a[lab != big] = 0
+    im = Image.fromarray(a); return im.crop(im.getbbox())
+
+def atlas(src, T, pad=12, only=()):
     at = Image.new('RGBA', (4*T, 2*T))
     for n, g in enumerate(cells(src)):
+        if n in only: g = solo(g)
         g.thumbnail((T-pad, T-pad), Image.Resampling.LANCZOS)
         at.alpha_composite(g, ((n % 4)*T+(T-g.width)//2, (n//4)*T+(T-g.height)//2))
     return at
@@ -41,7 +49,7 @@ def cars(src, T=384, pad=10):
 
 save(atlas(SRC/'bake-items.webp', 384), 'bake-items')
 save(atlas(SRC/'bake-bowls.webp', 512), 'bake-bowls')
-save(atlas(SRC/'bake-cakes.webp', 512), 'bake-cakes')
+save(atlas(SRC/'bake-cakes.webp', 512, only=(6,)), 'bake-cakes')
 save(atlas(SRC/'bake-tops.webp', 256), 'bake-tops')
 save(cars(SRC/'race-cars.webp'), 'race-cars')
 save(Image.open(SRC/'bake-bg.webp').convert('RGB').resize((1024, 1536), Image.Resampling.LANCZOS), 'bake-bg', 93)
