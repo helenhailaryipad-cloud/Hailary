@@ -5501,3 +5501,8 @@ Upgrade Hall card (Spirits), Power Up row, home Claim row "Moonbloom ripe", Guid
 - Art (image model): `scripts/art-source/moonbloom/` (bg, grove, flowers-<colour>, sprouts, buds, items) -> `moonbloom-bg`, `moonbloom-grove`, atlases
   `moonbloom-flowers` (4 x 3 of 512, order of `Moonbloom.flowers`) and `moonbloom-stages` (4 x 2 of 384), `forge-mb*` by `scripts/build-moonbloom-art.py`;
   chat preview: `moonbloom-*` in STORE.
+
+## Dragon Merge background still (2026-12-18)
+User: "the background must not glow, shimmer or have a band running left to right and top to bottom; it must not draw the eye at all".
+`drawMergeHolo` draws only the dark teal-violet glass and a faint hex lattice (lines .06, dots .07), with no wave, twinkling cells, scan
+band or scanlines; the drifting gold motes (`drawBattleAtmosphere`) are no longer drawn in Dragon Merge. Eggs keep their own glow.
