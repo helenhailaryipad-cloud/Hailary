@@ -5396,3 +5396,14 @@ First step of the rule above. The home Quest Board pill is the next-task line (`
 chest ready first, then the first unfinished Daily Must-Do row in the day's order (`order`: Guardian Hunt, EXP Forest, Material Dungeons,
 Challenge, Realms, Roulette, Arena, Cloud War, ...; rows whose level or screen is locked are skipped, `usable`), then a reward waiting
 (`homeClaims`), then an upgrade that can be done now (Upgrade Hall `hallEntries` due), else "All done for today!". A tap opens that place.
+
+## Home icons, one style (2026-12-18)
+User: "the same sizes and font for every caption and icon, in our airy Wings style, crisper, more polished, one style". CSS block "Home icons,
+one style" at the end of `stage.css` (variables on `.city-hud`: `--hcap` caption size clamp(10px, 1.65cqw, 15px) (9px min under 700 px wide),
+`--hglyph` event / promo / right-column picture, `--hfeat` Garden / Challenge / Mini Games one size up): every home icon caption is ONE line,
+Arial 800, white with a crisp 1px plum outline (no blur); every "!" is the same 16 px round red dot on the picture's top-right corner (Holiday /
+Sky Pass notices moved inside the picture); every time chip (Vow, Elite Sale, Sky Pass, Fishing Open) is the same ivory pill on the picture's
+top. Short home captions `HOME_SHORT` / `homeCap` in app.js (Holiday, Fest, Treasure, Vow, Expedition, Mythic, Sprint; First Top-up reads
+Starter; full names stay in aria-label). Place tag sits under the wallet (`calc(3% + 37px)`), the Rush card under it, the right column and
+Daily ... follow (on screens under 820 px tall the Rush card drops its picture). Fixed: the Star Rites home card's ultra art (`.ff-pair`) took
+the caption band's style and showed an empty ivory box. Checked 590 x 690, 820 x 1180, 1024 x 1366, 1180 x 820 (no caption touches another).
