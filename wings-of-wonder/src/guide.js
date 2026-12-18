@@ -38,6 +38,7 @@ const Guide = {
       { name: 'Companions', pic: 'hud-companion', u: 'companion', go: "go('cityCompanion')", text: 'Elf, Mount, Cloak, Back, Footprint and Tail. Level them with their material, tier them up, wear looks and equip their gear.' },
       { name: 'Material Dungeons', pic: 'forge-matElf', go: "go('cityGameplay')", text: 'One dungeon for each companion and spirit room, 2 free attempts a day. At 3 stars, Daily → Auto Sweep clears them all in one tap.' },
       { name: 'Wings room', pic: 'forge-wingPlume', u: 'wings', go: "go('wingRoom')", text: 'One wings level for all wings, feathers, skills and morphing.' },
+      { name: 'Moonbloom Terrace', pic: 'forge-mbPrism', u: 'moonbloom', go: "moonbloomOpen('guide')", text: 'Plant Star Seeds on a moonlit terrace; they bloom on the real clock. Every flower fills the Moon Vase with lasting stats and stars.' },
       { name: 'Starlit Loom', pic: 'sl-th-g5', u: 'loom', go: "loomOpen('guide')", text: "Threads of light on nine cells: one colour in a row, column or diagonal lights a line. Spin three into a better one; Weaver's Spire gives them." },
       { name: 'Zephyr Choir', pic: 'zephyr-fox', u: 'zephyr', go: "zephyrOpen('guide')", text: 'Five wind spirits. Feed them Breeze Essence from Gale Ridge; harmony (the lowest spirit) gives ATK, HP and DEF Bonus. Storm weekends pay double.' },
       { name: 'Spirit Gear', pic: 'hud-skin', go: "go('citySkin')", text: 'Soulforge, Hallowed Weapon, Radiance, Aegis, Spirit Dragon and more. They open one by one on the Level road.' },

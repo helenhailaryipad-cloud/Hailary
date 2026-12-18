@@ -39,6 +39,7 @@ function simDaily(now, mode) {
   simTry('expForest', () => { if (SIM_PAY && !SIM_NOEXPBUY) expBuyRule(S, 10, now); for (let i = 0; i < (light ? 1 : 2) + ((S.expDungeon && S.expDungeon.bought) || 0); i++) if (WonderProgress.consume(S, now)) { gain(0, 0, expBaseXP() * 2); trailTick('expdun'); } });
   // Material Dungeons: Auto Sweep
   simTry('matdun', () => { const lv = simLv(), pw = simPower(); for (const d of MatDun.list) { let k = 0; while (k++ < 6 && MatDun.left(S, d.id, now) > 0) { let done = false; for (let i = 3; i >= 0 && !done; i--) { if (!MatDun.unlocked(d.id, i, lv)) continue; const r = MatDun.raid(S, d.id, i, pw, lv, now); if (r?.win) done = true; } if (!done) break; } } });
+  simTry('moonbloom', () => simMoonbloom(now, mode));
   // Resource Realms: push a floor when every boss is ready, else sweep the best floor
   if (!light) simTry('realms', () => {
     const pw = simPower();
@@ -106,9 +107,21 @@ var SIM_NOEXPBUY = false;
 var SIM_PAYPLAN = { pay: { w1: 1, w2: 1, w3: 1 }, whale: { w1: 4, w2: 4, w3: 2, w4: 1, w5: 1, p7: 1 } };
 function simPay(now) { const plan = SIM_PAYPLAN[SIM_PAY]; if (!plan) return; simTry('topup', () => { for (const [id, n] of Object.entries(plan)) for (let i = 0; i < n; i++) { const w = Topup.weekly.find(x => x.id === id) || Topup.prismPacks.find(x => x.id === id); if (Topup.left(S, id, now) <= 0) break; Topup.grant(S, id, simRand, now); SIM_EUR += w.eur; } }); }
 // power each system adds: stats with the system's save field removed
-var SIM_SRC = { loom: ['loom'], gear: ['equipment', 'enhance'], forge: ['forge'], gems: ['gems'], pets: ['petLevels', 'petStars', 'petBadges', 'petGear', 'petTalents', 'petEvo', 'petRebirth'], companions: ['companions', 'compup'], relics: ['relics'], rites: ['rites'], wings: ['wingroom', 'wingup'], soulforge: ['sforge'], holy: ['holyw'], aegis: ['aegis'], dragon: ['sdragon'], aura: ['paura'], radiance: ['radiance'], talents: ['heroTalents'], titles: ['titles'], guild: ['guild'], garden: ['garden'], supreme: ['supreme'], apparel: ['apparel'], patron: ['patron'], devour: ['devour'], advance: ['advance'], starform: ['starform'], zephyr: ['zephyr'], bloom: ['lvine'], starmask: ['starmask'], ascent: ['scrown', 'pheart', 'slantern', 'grimoire', 'zodiac'], titans: ['titans'], mind: ['mind'], grace: ['grace'], glyphs: ['glyph'] };
+var SIM_SRC = { moonbloom: ['moonbloom'], loom: ['loom'], gear: ['equipment', 'enhance'], forge: ['forge'], gems: ['gems'], pets: ['petLevels', 'petStars', 'petBadges', 'petGear', 'petTalents', 'petEvo', 'petRebirth'], companions: ['companions', 'compup'], relics: ['relics'], rites: ['rites'], wings: ['wingroom', 'wingup'], soulforge: ['sforge'], holy: ['holyw'], aegis: ['aegis'], dragon: ['sdragon'], aura: ['paura'], radiance: ['radiance'], talents: ['heroTalents'], titles: ['titles'], guild: ['guild'], garden: ['garden'], supreme: ['supreme'], apparel: ['apparel'], patron: ['patron'], devour: ['devour'], advance: ['advance'], starform: ['starform'], zephyr: ['zephyr'], bloom: ['lvine'], starmask: ['starmask'], ascent: ['scrown', 'pheart', 'slantern', 'grimoire', 'zodiac'], titans: ['titans'], mind: ['mind'], grace: ['grace'], glyphs: ['glyph'] };
 function simSources() { const base = simPower(), keep = S, out = {}; for (const [k, keys] of Object.entries(SIM_SRC)) { const c = JSON.parse(JSON.stringify(keep)); let any = false; for (const f of keys) if (f in c) { delete c[f]; any = true; } if (!any) continue; S = c; try { const p = simPower(); if (base - p) out[k] = base - p; } catch (e) { out[k] = 'err'; } S = keep; } return out; }
 function simSys() { const o = {}; for (const n of SIM_ROOMS) { const R = globalThis[n] || eval(n); o[n] = R.level(S); } const c = S.companions || {}; o.comp = Object.values(c).map(x => x.level || 0).join('/'); const eq = WonderGear.state(S); o.tierMax = Math.max(0, ...Object.values(eq.equipped).filter(Boolean).map(u => { const e = eq.items.find(x => x.uid === u); return e ? WonderGear.catalog[e.template].tier : 0; })); o.relics = Object.keys((S.relics || {}).own || {}).length; o.pets = WonderGear.petTeam(S).filter(Boolean).map(id => WonderGear.petLevel ? WonderGear.petLevel(S, id) : (S.petLevels || {})[id] || 0).join('/'); return o; }
+// Moonbloom Terrace (Lv. 550): visits every 3 hours (full 5, half 3, light 2): harvest, Moon Dew where it makes a bed ripe, plant;
+// short seeds by day, the longest ones on the last visit (they grow overnight)
+function simMoonbloom(now, mode) {
+  const M = Moonbloom, lv = simLv(); if (lv < M.OPEN_LV) return;
+  const V = mode === 'light' ? 2 : mode === 'half' ? 3 : 5;
+  for (let k = 0; k < V; k++) {
+    const t = now + k * 3 * 3600e3, last = k === V - 1;
+    M.harvestAll(S, t, simRand);
+    for (let j = 0; j < 6; j++) for (let i = 0; i < M.beds(lv); i++) { const b = M.bed(S, i); if (b && M.left(b, t) > 0 && M.dewToRipe(b, t) <= M.have(S, 'mbDew')) { M.dew(S, i, 99, t); M.harvest(S, i, t, simRand); } if (!M.bed(S, i)) M.plantAll(S, t, lv, simRand, last ? [3, 2, 1, 0] : [0, 1, 2, 3]); }
+    M.plantAll(S, t, lv, simRand, last ? [3, 2, 1, 0] : [0, 1, 2, 3]);
+  }
+}
 var SIM_ROOMS = ['WingRoom', 'SoulRoom', 'HolyRoom', 'AegisRoom', 'DragonRoom', 'AuraRoom', 'RadRoom'];
 
 // Ancient Titans (Lv. 650 + R11): tomb chests every day, the Forgotten Realm on its evenings, then fill the next titan's tablet

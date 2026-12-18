@@ -5480,3 +5480,24 @@ Level road Lv. 750 (`Unlocks.list` id `loom`), Upgrade Hall card (Spirits, "n / 
   (gathers one colour by recolouring, Spin all, Auto weave; `SIM_SRC.loom`).
 - Optional save `S.loom {b: {"g1": n}, c: [9 keys or '']}` (`Loom.valid`). Art (image model): `art-source/loom/` -> `sl-bg`, `sl-loom` (cells measured by the
   builder: `LOOM_CELLS`), `sl-th-<c><g>` (320 px), `sl-spire`, `forge-slSpool` by `scripts/build-loom-art.py`; chat preview: `sl-*` in STORE. Placeholders.
+## Moonbloom Terrace (2026-12-18)
+Our own daily system (not the Sky Garden): `src/moonbloom.js` (rules `Moonbloom`, UI below `MOONBLOOM_UI`, CSS "Moonbloom Terrace" `.mbl-*` at the
+end of `stage.css`; `.mb-` belongs to the purchase pop-ups), screen `moonRoom`, opener `moonbloomOpen(from, tab)`, Level road Lv. 550 (`moonbloom`),
+Upgrade Hall card (Spirits), Power Up row, home Claim row "Moonbloom ripe", Guide card (Companions), bag cards (`moonb` flag). Placeholders throughout.
+- A moonlit crystal terrace with six beds (`MB_BEDS` = their centres on the painting): 3 open, 4 / 5 / 6 at hero Lv. 600 / 650 / 700 (`BED_LV`).
+  Star Seeds (bag items `mbSilver` / `mbAzure` / `mbGolden` / `mbPrism`) grow on the real clock 2 / 6 / 12 / 24 h in three stages (sprout, bud, ripe
+  flower with a soft glow); the flower kind is chosen at planting (colour by the seed's `odds`, then a kind), so a bud shows its colour. Moon Dew
+  (`mbDew`) takes `DEW_CUT` 30% of the time left (at least 10 min). Plant all (short seeds first) / Harvest all; one hint line says what to do.
+- Twelve flowers in four colours (silver HP / DEF, azure DEF, gold ATK / ARP, rose mixed): the first bloom puts a kind in the Moon Vase with flat stats
+  (`flowers[].give`); stars 1-10 need `STAR_NEED` 1,2,2,3,3,4,4,5,6,7 more blooms (38 a kind, 456 for the whole vase; a deviation from "every bloom a
+  star", so the vase lasts ~3 months); every star adds the stats again. All three kinds of a colour = a set % (HP / DEF / ATK / ARP Bonus, +`SET_STEP` 0.1% per star
+  of its lowest kind); all twelve = All Stats +1% and the "Moon Vase Keeper" ribbon. Twin blooms (`twin` .1 / .25 / .6 by seed). No bad luck: a
+  kind at 10 stars is never picked (or harvested) while another is not; with all at 10 a bloom becomes 3 Moon Dew.
+- Moonlit Grove (`MatDun.list` id `moonbloom`, Lv. 550 / 600 / 650 / 700): Silver seeds (`mats` 1 a run, x2 swept), Moon Dew, Azure / Golden chances, Prism only on
+  the hard floors (`Moonbloom.hall`); the list entry carries `pay` / `hall` functions read by two generic lines in `MatDun.pay` / `drops`. Prism seeds
+  are also a Celestial Bloom rare prize (pushed into `Rites.rareBy.bloom` by moonbloom.js, value 400).
+- Optional save `S.moonbloom {b:[{s,f,at,d}|null x6], v:{flowerId: blooms}, n}` (`Moonbloom.valid`). The sim bot visits 5 / 3 / 2 times a day.
+  Sim (full free bot, Lv. 550 on day ~28): 40 days later (day 68, Lv. ~750) 161 blooms, Moonbloom = 4.9% of power; day 120 almost full (5.4%).
+- Art (image model): `scripts/art-source/moonbloom/` (bg, grove, flowers-<colour>, sprouts, buds, items) -> `moonbloom-bg`, `moonbloom-grove`, atlases
+  `moonbloom-flowers` (4 x 3 of 512, order of `Moonbloom.flowers`) and `moonbloom-stages` (4 x 2 of 384), `forge-mb*` by `scripts/build-moonbloom-art.py`;
+  chat preview: `moonbloom-*` in STORE.
