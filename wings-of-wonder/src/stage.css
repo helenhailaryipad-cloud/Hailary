@@ -21470,3 +21470,14 @@ html body #modal .gl-card .gl-tier span{color:#3a2a10!important;text-shadow:none
 html body #modal .gl-card .gl-tier i.ok{color:#2e8a3e!important}html body #modal .gl-card .gl-tier i.no{color:#c0392b!important}
 html body #modal .gl-card .gl-tq em{color:#fff!important}
 html body #modal .gl-card .gl-tiers{border:0!important;background:none!important}
+
+/* Showpiece wings, calm flap (2026-12-18, user: "I don't like how the last ones are animated"): the three-joint wave bent the painting so the
+   feathers looked broken and the big glow turned the wings into a blurry cloud. Now each half moves whole: a slow, even opening and closing
+   about the shoulder (small turn + a slight narrowing like a wing seen edge-on), no bending; the halo is fainter. */
+.wf-j{animation:none!important;rotate:none!important}
+.wf-l{animation:wf-cl 4.2s ease-in-out infinite!important}
+.wf-r{animation:wf-cr 4.2s ease-in-out infinite!important}
+@keyframes wf-cl{0%,100%{rotate:0deg;scale:1 1}50%{rotate:5deg;scale:.9 1}}
+@keyframes wf-cr{0%,100%{rotate:0deg;scale:1 1}50%{rotate:-5deg;scale:.9 1}}
+.city-hud .city-hero .hero-live .wf-half .hl-wglow{opacity:.4!important}
+.fx-stage .fashion-model .fxw-flap img.wf-glow{opacity:.4!important}

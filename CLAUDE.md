@@ -5269,3 +5269,6 @@ Economy check (2026-12-18): the sim now loads glyphs.js and the bot plays Elder 
 Orb draws, Advance, the strongest four of one kind or Quick Equip, skills in use, Tier-up, essences, smelt, enhance; source `glyphs` in `--json`). Full
 free bot, 70 days after the system opens (Lv. ~1065, T3): glyphs were 18% of power (pieces 13%, Will Essence 6%, skills .3%), a whale 15%. Every glyph and
 essence stat x `Glyphs.statMul` .5 (photo numbers in the data unchanged): now ~10% (pieces 7, essence 3.3), like Starmask after its cut. Placeholders.
+Calm flap (same day, user: "I don't like how the last ones are animated"): the three-joint wave bent the painting (feathers looked broken) and the
+big glow made a blurry cloud. Now each half moves whole: slow even opening / closing about the shoulder (`wf-cl` / `wf-cr` 4.2 s: turn 5 deg +
+narrow to .9), joints off, wing halo opacity .4 (CSS "Showpiece wings, calm flap" at the end of `stage.css`). The joint markup stays unused.
