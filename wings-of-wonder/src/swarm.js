@@ -64,7 +64,7 @@ const Swarm = {
   level(n) {
     n = Math.max(1, n | 0); const r = this.rng(n * 7919 + 13), L = Math.round(this.speed * this.levelSecs(n)), HW = this.HW;
     const items = [], pick = a => a[Math.floor(r() * a.length)], rr = (a, b) => a + r() * (b - a);
-    let y = 520, ideal = 10, beat = 0, lastHaz = '';
+    let y = 900, ideal = 10, beat = 0, lastHaz = '';
     const kinds = ['spin', 'spike'].concat(n >= 2 ? ['saw'] : [], n >= 3 ? ['bridge'] : [], n >= 4 ? ['axe', 'crumble'] : [], n >= 5 ? ['log'] : []);
     const gate = () => {
       const good = () => { const xOk = ideal < 150 ? .32 : ideal < 400 ? .15 : 0; if (r() < xOk) return { op: 'x', v: n >= 3 && r() < .25 ? 3 : 2 }; return { op: '+', v: Math.round(4 + r() * 6 + n * .6 + ideal * .12) }; };
