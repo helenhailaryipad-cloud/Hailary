@@ -5315,3 +5315,10 @@ level 1; better pop effects; more polish".
 User (Fashion photo): "these wings sit very low, a little higher". Wing 30's root is painted at the very bottom of its picture (centre alpha from
 66% down), so it hung below the shoulder blades. `WING_LIFT` (app.js) lifts a wing's fit box by frame px: `fashion-wing-30` 45. Riding wings
 (`RIDE_WING_FIT`) unchanged. New wings with a low root: add them to `WING_LIFT`.
+
+## Every pair of wings flaps (2026-12-18)
+User: "this animation came out well, give every pair of wings the same; even the simplest wings swaying like this look beautiful". `WING_FLAP`
+(app.js) now holds a root height for every wing: fashion wings 1-41 measured on their paintings (middle of the alpha in the centre column - .04,
+calibrated on 42-45) and the starter wings w0-w3 (from `WING_ROOT`). Home standing / riding and the Fashion stage use the calm flap for all of
+them. The light sweep inside the flapping halves is softer (`.wf-sweep` opacity .45, bands in screen mode) so dark wings (14) never flash white.
+Economy of wings (which looks move to shards / paid / gacha) is open: proposed to the user, not built.
