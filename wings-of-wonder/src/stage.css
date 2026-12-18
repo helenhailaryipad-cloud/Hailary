@@ -22118,3 +22118,39 @@ html body #stage #main .city-hud .city-time,html body #stage #main .city-hud .ci
 html body #stage #main .city-hud .city-extra em.fish-shut{color:#f0e6c8!important}
 html body #stage #main .city-hud .city-extra{grid-auto-rows:calc(var(--hglyph) + var(--hcap) * 2.2 + 6px)!important}
 html body #stage #main .city-hud .city-extra .city-icon{display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start}
+/* Elder Isles like the reference's Fallen God Wars (2026-12-18): Willpower, tier chips, a 4-wave fight with a timer and "Obtain" lines */
+.gl-willtop{position:absolute;left:50%;top:2%;transform:translateX(-50%);z-index:3;padding:3px 12px;border-radius:999px;background:#fffdf6e6;border:1.5px solid #e2bf6e;font:800 13px/1.2 Arial,sans-serif;color:#5a3a10;white-space:nowrap}
+.gl-willtop b{color:#2e7a3a}
+.gl-tchips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0 6px}
+#stage .gl-tchips .gl-tchip{position:relative;display:flex;flex-direction:column;align-items:center;min-width:46px;min-height:0;padding:4px 10px;border-radius:12px;border:1.5px solid #e2bf6e;background:#fffdf6;color:#5a3a10;font:800 14px/1.1 Arial,sans-serif;text-shadow:none;box-shadow:none;width:auto;height:auto}
+#stage .gl-tchips .gl-tchip.on{background:linear-gradient(#fff6cf,#f3d98a);border-color:#c9a24a}
+#stage .gl-tchips .gl-tchip.lock{opacity:.6}
+#stage .gl-tchips .gl-tchip small{font:700 10px/1.1 Arial,sans-serif;color:#9a3a2a}
+#stage .gl-tchips .gl-tchip::before{display:none}
+.gl-will{margin-left:auto;font:700 13px/1.2 Arial,sans-serif;color:#4a3a20}.gl-will b{color:#2e7a3a}
+.gl-isleacts.two{justify-content:center;gap:12px}
+.gl-fight{position:absolute;inset:0;z-index:40;overflow:hidden;background:#cfe6f5}
+.gl-fbg{position:absolute;inset:-20px;background:var(--gl-bg) center/cover;filter:blur(4px) saturate(.75);opacity:.85}
+.gl-fhud{position:absolute;left:50%;top:6%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 18px;border-radius:14px;background:#fffdf6e8;border:1.5px solid #e2bf6e;font:700 13px/1.25 Arial,sans-serif;color:#4a3410;white-space:nowrap;z-index:3}
+.gl-fhud b{font:800 15px/1.2 Arial,sans-serif;color:#5a2a75}.gl-fhud i{font-style:normal;color:#2e7a3a;font-weight:800}
+.gl-fside{position:absolute;bottom:22%;width:42%;height:46%;display:flex;align-items:flex-end;justify-content:center}
+.gl-fside.me{left:4%}.gl-fside.foe{right:4%}
+.gl-fside img{position:relative;z-index:2;max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 4px 6px #2a3a5a55)}
+.gl-fside.foe img{transform:scaleX(-1)}
+.gl-fside.foe img.in{animation:gl-fin .5s ease-out}
+.gl-fside.me img.shot{animation:gl-fshot .3s ease-out}
+@keyframes gl-fin{from{opacity:0;translate:30px 0}to{opacity:1;translate:0 0}}
+@keyframes gl-fshot{40%{translate:6px 0}}
+.gl-fplat{position:absolute;bottom:-4%;left:10%;right:10%;height:14%;border-radius:50%;background:radial-gradient(#fff8dcdd,#f0d68a66 60%,transparent 72%)}
+.gl-fhp{position:absolute;left:12%;right:12%;top:-6%;height:9px;border-radius:9px;background:#fffdf6;border:1.5px solid #c9a24a;overflow:hidden;z-index:3}
+.gl-fhp i{display:block;height:100%;background:linear-gradient(90deg,#e2584a,#f0a04a);transition:width .12s linear}
+.gl-fobtain{position:absolute;left:4%;top:24%;display:flex;flex-direction:column;gap:4px;z-index:3}
+.gl-fob{padding:3px 12px;border-radius:999px;background:#fffdf6e8;border:1.5px solid #e2bf6e;font:700 12px/1.25 Arial,sans-serif;color:#4a3410;animation:gl-fin .35s ease-out}
+.gl-fob b{color:#2a5ab0}
+.gl-fnums{position:absolute;inset:0;pointer-events:none;z-index:4}
+.gl-fnum{position:absolute;font:900 22px/1 Arial,sans-serif;color:#fff;-webkit-text-stroke:0;text-shadow:1px 0 0 #8a3a10,-1px 0 0 #8a3a10,0 1px 0 #8a3a10,0 -1px 0 #8a3a10;animation:gl-num .9s ease-out forwards}
+.gl-fnum.crit{font-size:30px;color:#ffd84a}
+@keyframes gl-num{from{opacity:0;translate:0 10px;scale:.7}20%{opacity:1;scale:1.1}to{opacity:0;translate:0 -40px;scale:1}}
+.gl-isleacts span b{color:#2e7a3a!important}
+.gl-isleacts.two .gl-btn{margin:0!important;min-width:min(40%,180px)}
+.gl-fside.foe .gl-fhp{top:auto;bottom:-9%}

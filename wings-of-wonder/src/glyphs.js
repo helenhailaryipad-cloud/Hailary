@@ -57,6 +57,9 @@ const Glyphs = {
   // Elder Isles: one isle a UTC weekday (0 = Sunday: the Prism Rift drops every Primordial kind), `isleDaily` runs a day
   isleDays: ['rift', 'dew', 'frost', 'bloom', 'storm', 'ember', 'gale'], isleDaily: 2, islePieces: 3, isleEss: .15,
   isleOdds: [.55, .35, .09, .01], isleShift: [-.04, 0, .03, .01], // quality odds at T1; each tier above moves them by isleShift
+  // Willpower (2026-12-18, user photos of the reference's Fallen God Wars Tier Preview: T1 0, T2 900, T3 1800 willpower): every worn glyph
+  // gives willStar x stars x willQ[quality]; isle tier T opens with hero level AND willStep x (T - 1) willpower; the player picks the tier.
+  willStar: 100, willQ: [1, 1.5, 2, 3], willStep: 900, isleWaves: 4,
   // Wishing Oak: three orbs. cost per draw; prize table [what, % chance] (the rest of 100 = the last row)
   orbs: [
     { id: 'dew', name: 'Dew Orb', cur: 'gold', cost: 50000, art: 'glyph-orb-dew', text: 'Spend gold to wake the Wishing Oak.',
@@ -210,7 +213,13 @@ const Glyphs = {
   // Elder Isles
   isle(now = Date.now()) { return this.isleDays[new Date(now).getUTCDay()]; },
   isleLeft(s, now = Date.now()) { const i = this.peek(s).isl; return this.isleDaily - (i && i.d === this.day(now) ? i.n : 0); },
-  isleNeed(s) { return Math.round((globalThis.WonderScale ? globalThis.WonderScale.power(this.openLv + this.tierStep * (this.tier(s) - 1)) : 0) * .6); },
+  will(s) { let w = 0; for (let i = 0; i < 4; i++) { const p = this.worn(s, i); if (p) w += Math.round(this.willStar * p.st * this.willQ[p.q]); } return w; },
+  willNeed(T) { return this.willStep * (T - 1); },
+  isleTop(s) { let T = 1; const w = this.will(s); while (T < this.tier(s) && w >= this.willNeed(T + 1)) T++; return T; },
+  isleT(s) { const c = this.peek(s).it; return Number.isInteger(c) && c >= 1 && c <= this.isleTop(s) ? c : this.isleTop(s); },
+  isleTierWhy(s, T) { if (T > this.tier(s)) return 'Needs hero Lv. ' + (this.openLv + this.tierStep * (T - 1)) + '.'; if (this.will(s) < this.willNeed(T)) return 'Needs ' + this.willNeed(T) + ' Willpower (you have ' + this.will(s) + '): wear more or better glyphs.'; return ''; },
+  isleSetTier(s, T) { if (this.isleTierWhy(s, T)) return false; this.data(s).it = T; return true; },
+  isleNeed(s) { return this.isleNeedAt(this.isleT(s)); },
   isleWhy(s, power, now = Date.now()) {
     if (!this.open(s)) return 'Opens at hero Lv. ' + this.openLv + '.'; if (this.isleLeft(s, now) < 1) return 'No runs left today. Back at 00:00 UTC.';
     if (power < this.isleNeed(s)) return 'Recommended power ' + this.isleNeed(s).toLocaleString('en-US') + '.'; return '';
@@ -221,7 +230,7 @@ const Glyphs = {
   primordial() { return this.kinds.filter(k => k.g === 0).map(k => k.id); },
   isleRun(s, power, rng = Math.random, now = Date.now()) {
     if (this.isleWhy(s, power, now)) return null;
-    const v = this.data(s), d = this.day(now), today = this.isle(now), T = this.tier(s), got = [];
+    const v = this.data(s), d = this.day(now), today = this.isle(now), T = this.isleT(s), got = [];
     v.isl = { d, n: (v.isl.d === d ? v.isl.n : 0) + 1 };
     for (let i = 0; i < this.islePieces; i++) {
       const k = today === 'rift' ? this.primordial()[Math.floor(rng() * 6)] : today;
@@ -268,7 +277,7 @@ const Glyphs = {
     const piece = p => obj(p) && int(p.u, 1, 1e9) && !!this.kind(p.k) && int(p.s, 0, 3) && int(p.q, 0, 3) && int(p.st, 1, this.starMax) && int(p.t, 1, this.tierMax);
     return obj(v) && Array.isArray(v.bag) && v.bag.length <= this.bagMax && v.bag.every(piece) && Array.isArray(v.eq) && v.eq.length === 4
       && v.eq.every((p, i) => p === null || (piece(p) && p.s === i)) && Array.isArray(v.en) && v.en.length === 4 && v.en.every(n => int(n, 0, 40))
-      && int(v.uid, 0, 1e9) && int(v.dust, 0, 1e12) && int(v.cl, 0, this.tierMax) && obj(v.sk) && Object.entries(v.sk).every(([k, n]) => !!this.kind(k) && int(n, 0, 12))
+      && int(v.uid, 0, 1e9) && int(v.dust, 0, 1e12) && int(v.cl, 0, this.tierMax) && (v.it === undefined || int(v.it, 1, this.tierMax)) && obj(v.sk) && Object.entries(v.sk).every(([k, n]) => !!this.kind(k) && int(n, 0, 12))
       && Array.isArray(v.use) && v.use.length <= this.useMore && v.use.every(k => (v.sk[k] || 0) > 0) && new Set(v.use).size === v.use.length
       && (v.tw === undefined || (Array.isArray(v.tw) && v.tw.length <= this.twMax && v.tw.every(piece))) && obj(v.es) && Object.entries(v.es).every(([k, n]) => !!this.kind(k) && int(n, 0, this.essMax)) && obj(v.isl) && int(v.isl.d, 0, 1e7) && int(v.isl.n, 0, this.isleDaily);
   }
@@ -322,7 +331,7 @@ function glAltarView() {
     return `<button class="gl-kind ${glKind === k.id ? 'on' : ''}" onclick="glKind=glKind==='${k.id}'?'':'${k.id}';showGlyphs()">${denPlain}${glEmblem(k.id)}<small>${k.name} ${n}</small></button>`; }).join('');
   const bag = (v.bag || []).filter(p => Glyphs.kind(p.k).g === glGrade && (!glKind || p.k === glKind)).sort((a, b) => b.q - a.q || b.st - a.st || b.t - a.t);
   const cells = bag.map(p => glTile(p, `onclick="glCard(${p.u})"`, p.t > Glyphs.tier(S) ? 'dim' : '')).join('') || `<p class="gl-empty">No ${Glyphs.grades[glGrade].name} glyphs yet. ${glGrade ? 'They come only from the Wishing Oak.' : 'Run today\'s Elder Isle or wake the Wishing Oak.'}</p>`;
-  return `<div class="gl-stage" style="--gl-bg:url('${artPath('glyph-altar')}')">${slots}${centre}
+  return `<div class="gl-stage" style="--gl-bg:url('${artPath('glyph-altar')}')"><span class="gl-willtop">Willpower <b>${fmt(Glyphs.will(S))}</b></span>${slots}${centre}
       <div class="gl-side"><button onclick="glSmeltPop()">${denPlain}Smelt</button><button onclick="glQuick()">${denPlain}Quick Equip</button><button onclick="glSkillsPop()">${denPlain}Skills <b>${use}/${cap}</b>${use < cap && Object.keys(v.sk || {}).some(k => !(v.use || []).includes(k)) ? '<i class="gl-dot"></i>' : ''}</button><button onclick="glStatsPop()">${denPlain}Stats</button></div>
       <span class="gl-tier">Glyph tier <b>T${Glyphs.tier(S)}</b></span></div>
     <div class="gl-bagwrap"><div class="gl-grades">${grades}<span>${(v.bag || []).length}/${Glyphs.bagMax}</span></div><div class="gl-kinds">${kinds}</div><div class="gl-bag">${cells}</div></div>`;
@@ -379,23 +388,72 @@ function glEssUp(k) { if (!Glyphs.essUp(S, k)) return; save(); showGlyphs(); toa
 function glIsleDay(k) { const i = Glyphs.isleDays.indexOf(k); return ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][i] || ''; }
 function glIsleName(id) { return id === 'rift' ? 'Prism Rift' : 'Isle of ' + Glyphs.kind(id).name; }
 function glIslesView() {
-  const today = Glyphs.isle(), left = Glyphs.isleLeft(S), T = Glyphs.tier(S), cleared = (Glyphs.peek(S).cl || 0) >= T;
-  const pins = Object.entries(GL_ISLES).map(([id, [x, y]]) => `<span class="gl-isle${id === today ? ' on' : ''}" style="left:${x}%;top:${y}%">${id === 'rift' ? glEmblemCell(10) : glEmblem(id)}<b>${id === 'rift' ? 'Prism Rift' : Glyphs.kind(id).name}</b><small>${id === today ? 'Open today' : 'Opens ' + glIsleDay(id)}</small></span>`).join('');
+  const today = Glyphs.isle(), left = Glyphs.isleLeft(S), T = Glyphs.isleT(S), cleared = (Glyphs.peek(S).cl || 0) >= T, will = Glyphs.will(S);
+  const pins = Object.entries(GL_ISLES).map(([id, [x, y]]) => `<span class="gl-isle${id === today ? ' on' : ''}" style="left:${x}%;top:${y}%">${id === 'rift' ? glEmblemCell(10) : glEmblem(id)}<b>${id === 'rift' ? 'Prism Rift' : Glyphs.kind(id).name}</b><small>${id === today ? 'Open today' : 'Open on ' + glIsleDay(id).slice(0, 3)}</small></span>`).join('');
   const drops = (today === 'rift' ? Glyphs.primordial() : [today]).map(k => glEmblem(k)).join('');
   const why = Glyphs.isleWhy(S, stats().power);
+  const tops = Math.min(Glyphs.tierMax, Glyphs.tier(S) + 1);
+  const chips = Array.from({ length: tops }, (_, i) => i + 1).map(t => { const w = Glyphs.isleTierWhy(S, t);
+    return `<button class="gl-tchip${t === T ? ' on' : ''}${w ? ' lock' : ''}" onclick="${w ? `toast('${esc(w)}')` : `glIsleTier(${t})`}">${denPlain}T${t}${w ? `<small>${t > Glyphs.tier(S) ? 'Lv. ' + (Glyphs.openLv + Glyphs.tierStep * (t - 1)) : Glyphs.willNeed(t) + ' WP'}</small>` : ''}</button>`; }).join('');
   return `<div class="gl-islestage"><div class="gl-islemap" style="--gl-bg:url('${artPath('glyph-isles')}')">${pins}</div></div>
-    <div class="gl-islepanel"><h3>${glIsleName(today)} · T${T}</h3><p class="gl-note">${today === 'rift' ? 'Sunday: every Primordial kind can drop.' : 'Today: ' + Glyphs.kind(today).name + ' glyphs.'} A run gives ${Glyphs.islePieces} glyphs of your glyph tier, Skyshards and sometimes an essence. Higher tiers open every ${Glyphs.tierStep} hero levels.</p>
+    <div class="gl-islepanel"><h3>${glIsleName(today)} · T${T}</h3>
+      <div class="gl-tchips">${chips}<span class="gl-will">Willpower <b>${fmt(will)}</b></span></div>
+      <p class="gl-note">${today === 'rift' ? 'Sunday: every Primordial kind can drop.' : 'Today: ' + Glyphs.kind(today).name + ' glyphs.'} ${Glyphs.isleWaves} waves; ${Glyphs.islePieces} glyphs of the isle's tier, Skyshards and sometimes an essence. A higher tier needs hero level and Willpower (worn glyphs).</p>
       <div class="gl-drops">${drops}${bagIcon('glShard')}${bagIcon(Glyphs.essItem(today === 'rift' ? 'dew' : today))}</div>
-      <div class="gl-isleacts"><span>Runs today <b>${Math.max(0, left)}/${Glyphs.isleDaily}</b></span><span>Recommended ⚔ ${fmt(Glyphs.isleNeed(S))}</span><button class="gl-btn small" onclick="glTierPop()">${denPlain}Tier Preview</button>
-      <button class="gl-btn${why ? ' off' : ''}" onclick="${why ? `toast('${esc(why)}')` : 'glIsleGo()'}">${denPlain}${cleared ? 'Sweep' : 'Challenge'}</button></div></div>`;
+      <div class="gl-isleacts"><span>Chances <b>${Math.max(0, left)}/${Glyphs.isleDaily}</b></span><span>Recommended ⚔ ${fmt(Glyphs.isleNeed(S))}</span><button class="gl-btn small" onclick="glTierPop()">${denPlain}Tier Preview</button></div>
+      <div class="gl-isleacts two">${cleared ? `<button class="gl-btn${why ? ' off' : ''}" onclick="${why ? `toast('${esc(why)}')` : `glIsleGo('sweep')`}">${denPlain}Sweep</button>` : ''}<button class="gl-btn gold${why ? ' off' : ''}" onclick="${why ? `toast('${esc(why)}')` : `glIsleGo('fight')`}">${denPlain}Challenge</button></div></div>`;
 }
+function glIsleTier(t) { if (Glyphs.isleSetTier(S, t)) { save(); showGlyphs(); } }
 function glEmblemCell(c) { return `<i class="gl-em" style="background-image:url('${artPath('glyph-emblems')}');background-position:${(c % 4) * 100 / 3}% ${Math.floor(c / 4) * 100 / 3}%"></i>`; }
-function glIsleGo() {
-  const r = Glyphs.isleRun(S, stats().power); if (!r) return; if (typeof trailTick === 'function') trailTick('glyphisle'); save(); showGlyphs();
-  resultShow({ title: r.first ? 'Isle cleared!' : 'Swept!', kicker: glIsleName(r.isle) + ' · T' + r.tier, win: true,
-    body: `<div class="gl-won">${r.got.map(g => glTile(g.p)).join('')}</div><div class="bag-gains"><span class="bag-gain">${bagIcon('glShard')}<b>×${r.shards}</b></span>${r.ess ? `<span class="bag-gain">${bagIcon(Glyphs.essItem(r.ess))}<b>×1</b></span>` : ''}</div>${r.got.some(g => g.smelt) ? '<p class="gl-note">Bag full: some glyphs became Glyph Dust.</p>' : ''}`,
-    buttons: [['Collect', 'gold', '']] });
+// A Challenge is a short wave fight (2026-12-18, user photos of the reference's Fallen God Wars: 4 waves, a timer, "Obtain ..." lines, Exit /
+// Once more (n)); Sweep pays at once once the tier was cleared. No Skip (dungeon rule). Rewards are paid before the fight is drawn.
+const GL_FOES = { dew: 9, frost: 12, bloom: 14, storm: 19, ember: 21, gale: 26, rift: 31 }, GL_WAVE_MS = 4200;
+function glIsleGo(mode) {
+  const r = Glyphs.isleRun(S, stats().power); if (!r) return; if (typeof trailTick === 'function') trailTick('glyphisle'); save();
+  if (mode === 'fight') return glIsleFight(r);
+  showGlyphs(); glIsleResult(r, false);
 }
+function glIsleResult(r, fought) {
+  const left = Glyphs.isleLeft(S), more = left > 0 && !Glyphs.isleWhy(S, stats().power);
+  resultShow({ title: fought ? 'Victory!' : 'Swept!', kicker: glIsleName(r.isle) + ' · T' + r.tier, win: true, stars: fought ? 3 : null,
+    body: `<div class="gl-won">${r.got.map(g => glTile(g.p)).join('')}</div><div class="bag-gains"><span class="bag-gain">${bagIcon('glShard')}<b>×${r.shards}</b></span>${r.ess ? `<span class="bag-gain">${bagIcon(Glyphs.essItem(r.ess))}<b>×1</b></span>` : ''}</div>${r.got.some(g => g.smelt) ? '<p class="gl-note">Bag full: some glyphs became Glyph Dust.</p>' : ''}`,
+    buttons: more ? [['Exit', 'violet', ''], [`Once more (${left})`, 'gold', `glIsleGo('${fought ? 'fight' : 'sweep'}')`]] : [['Exit', 'gold', '']] });
+}
+function glIsleFight(r) {
+  const room = $('.gl-room'); if (!room) return glIsleResult(r, true);
+  document.getElementById('glFight')?.remove();
+  const foe = w => artPath('guardian-t' + (w === Glyphs.isleWaves - 1 ? GL_FOES[r.isle] : 7 + ((GL_FOES[r.isle] + w * 5) % 22)));
+  const ov = document.createElement('div'); ov.id = 'glFight'; ov.className = 'gl-fight';
+  ov.innerHTML = `<div class="gl-fbg" style="--gl-bg:url('${artPath('glyph-isles')}')"></div>
+    <div class="gl-fhud"><b>${glIsleName(r.isle)} · T${r.tier}</b><span>Wave <i id="glfW">1</i>/${Glyphs.isleWaves}</span><span>Remaining time <i id="glfT">05:00</i></span></div>
+    <div class="gl-fside me"><span class="gl-fplat"></span><img src="${reinaWorldLookPath()}" alt=""></div>
+    <div class="gl-fside foe"><span class="gl-fplat"></span><img id="glfFoe" src="${foe(0)}" alt=""><div class="gl-fhp"><i id="glfHp"></i></div></div>
+    <div class="gl-fobtain" id="glfOb"></div><div class="gl-fnums" id="glfNums"></div>`;
+  room.appendChild(ov);
+  const drops = [...r.got.map(g => [glKindName(g.p), 1]), ['Skyshard', r.shards]].concat(r.ess ? [[Glyphs.kind(r.ess).name + ' Essence', 1]] : []);
+  const per = Math.ceil(drops.length / Glyphs.isleWaves), t0 = Date.now(), total = GL_WAVE_MS * Glyphs.isleWaves, hit = Math.max(1, stats().power / 40);
+  let w = 0, last = -1;
+  const tick = () => {
+    if (!document.getElementById('glFight')) return;
+    const el = Date.now() - t0, wave = Math.min(Glyphs.isleWaves - 1, Math.floor(el / GL_WAVE_MS)), into = (el % GL_WAVE_MS) / GL_WAVE_MS;
+    const sec = Math.max(0, 300 - Math.floor(el / 1000)); const T = document.getElementById('glfT'); if (T) T.textContent = String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+    if (wave !== w) { // the wave falls: its drops float in, the next foe steps in
+      for (const [n, c] of drops.slice(w * per, w * per + per)) { const li = document.createElement('div'); li.className = 'gl-fob'; li.innerHTML = `Obtain <b>${esc(n)}</b> ×${c}`; document.getElementById('glfOb')?.appendChild(li); }
+      w = wave; const f = document.getElementById('glfFoe'); if (f) { f.src = foe(w); f.classList.remove('in'); void f.offsetWidth; f.classList.add('in'); }
+      const W = document.getElementById('glfW'); if (W) W.textContent = w + 1;
+    }
+    const hp = document.getElementById('glfHp'); if (hp) hp.style.width = (el >= total ? 0 : Math.max(0, 100 - into * 112)) + '%';
+    const step = Math.floor(el / 380); if (step !== last && el < total) { last = step; const n = document.createElement('i'); const crit = step % 5 === 4;
+      n.className = 'gl-fnum' + (crit ? ' crit' : ''); n.textContent = fmt(Math.round(hit * (crit ? 2.4 : .8 + (step * 37 % 10) / 20))); n.style.left = (58 + (step * 13 % 22)) + '%'; n.style.top = (34 + (step * 7 % 18)) + '%';
+      document.getElementById('glfNums')?.appendChild(n); setTimeout(() => n.remove(), 900);
+      const me = ov.querySelector('.me img'); me?.classList.remove('shot'); void me?.offsetWidth; me?.classList.add('shot'); }
+    if (el >= total + 500) { for (const [n, c] of drops.slice(w * per)) { const li = document.createElement('div'); li.className = 'gl-fob'; li.innerHTML = `Obtain <b>${esc(n)}</b> ×${c}`; document.getElementById('glfOb')?.appendChild(li); }
+      return setTimeout(() => { document.getElementById('glFight')?.remove(); if (screen === 'glyphs') showGlyphs(); glIsleResult(r, true); }, 1100); }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+function glKindName(p) { return Glyphs.kind(p.k).name + ' ' + Glyphs.slots[p.s].name; }
 function glOakView() {
   const o = Glyphs.orb(glOrb), cur = o.cur === 'gold' ? uiIcon('gold') : o.cur === 'pearls' ? uiIcon('pearl') : uiIcon('prism');
   const have = o.cur === 'gold' ? S.gold || 0 : o.cur === 'pearls' ? S.pearls || 0 : S.scales || 0;
@@ -441,7 +499,7 @@ function glBasket(what) {
 function glTierPop() {
   const T = Glyphs.tier(S), lv = Glyphs.lv(S);
   const rows = Array.from({ length: Glyphs.tierMax }, (_, i) => i + 1).map(t => { const L = Glyphs.openLv + Glyphs.tierStep * (t - 1), od = Glyphs.isleOddsAt(t);
-    return `<div class="gl-tier${t === T ? ' on' : ''}${lv < L ? ' lock' : ''}"><b>T${t} Isle</b><span>Hero Lv. <i class="${lv >= L ? 'ok' : 'no'}">${L}</i></span><span>Recommended ⚔ ${fmt(Glyphs.isleNeedAt(t))}</span>
+    return `<div class="gl-tier${t === T ? ' on' : ''}${lv < L ? ' lock' : ''}"><b>T${t} Isle</b><span>Hero Lv. <i class="${lv >= L ? 'ok' : 'no'}">${L}</i></span><span>Willpower <i class="${Glyphs.will(S) >= Glyphs.willNeed(t) ? 'ok' : 'no'}">${Glyphs.willNeed(t)}</i></span><span>Recommended ⚔ ${fmt(Glyphs.isleNeedAt(t))}</span>
       <span class="gl-tq">${od.map((o, q) => o > 0 ? `<em style="--qc:${Glyphs.quals[q].col}">${Glyphs.quals[q].name} ${+(o * 100).toFixed(1)}%</em>` : '').join('')}</span></div>`; }).join('');
-  glPop(`<div class="gl-card"><h3>Tier Preview</h3><p class="gl-note small">Hero Lv. ${lv} · glyph tier T${T}. Every ${Glyphs.tierStep} levels the isles rise a tier: glyphs of that tier, better qualities, more Skyshards.</p><div class="gl-tiers">${rows}</div></div>`);
+  glPop(`<div class="gl-card"><h3>Tier Preview</h3><p class="gl-note small">Hero Lv. ${lv} · Willpower ${fmt(Glyphs.will(S))}. A tier opens with its hero level and Willpower (every worn glyph: 100 x stars, more for better quality); higher tiers give glyphs of that tier, better qualities, more Skyshards.</p><div class="gl-tiers">${rows}</div></div>`);
 }

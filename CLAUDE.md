@@ -5423,3 +5423,14 @@ are smaller (`--hglyph` min(5.9cqw, 4.3cqh)); the left block is a centred flex g
 (3 or 4 columns), at most 5 rows on a tall stage (height / width >= 1.3), 4 rows otherwise (590 x 690, landscape), so it ends above the pets; a
 short last row is centred; every cell has room for the caption and one time line; the fold arrow is a small line below. Recomputed on resize.
 Cloud War `CLOUD_SLOW_MAX` stays 4 (set to 2 and reverted the same day, user: "a weak hero on an OLD server must stay slow, or everyone makes alts that get in the way of the main heroes; a new server starts everyone weak and grows linearly"; every new hero opens its own server here, so a fresh hero fights at the normal pace).
+
+## Elder Isles like Fallen God Wars (2026-12-18)
+User photos of the reference's Fallen God Wars (lands by weekday, 4-wave fight with "Remaining time", "Obtain ..." lines, Victory with Exit /
+Once more (2), Tier Preview with Willpower 0 / 900 / 1800, Sweep Campaign, Ancient Will "Willpower: 100 / 600"). Elder Glyphs (`glyphs.js`):
+- Willpower `Glyphs.will(s)` = every worn glyph `willStar` 100 x stars x `willQ` [1, 1.5, 2, 3] by quality (shown on the altar top and the isles).
+  Isle tier T opens with its hero level (as before) AND `willStep` 900 x (T - 1) willpower (`willNeed`, `isleTop`, `isleTierWhy`); the player
+  picks the tier with chips T1 ... (optional save `S.glyph.it`, `isleSetTier`, `isleT`); pieces come at the chosen tier.
+- Challenge = a 4-wave fight drawn over the isle map (`glIsleFight`, ~17 s, `GL_WAVE_MS` 4.2 s a wave: hero vs guardian paintings, the isle's
+  own guardian as wave 4, foe HP bar, damage numbers, a "Remaining time" clock from 05:00, "Obtain <item> ×n" lines as waves fall; no Skip).
+  Rewards are paid before it is drawn. Sweep (instant) once the tier was cleared. Result "Victory!" / "Swept!" with Exit and "Once more (n)"
+  while chances are left. Tier Preview lists Willpower per tier. Isle pins read "Open on Mon" ... Placeholders.

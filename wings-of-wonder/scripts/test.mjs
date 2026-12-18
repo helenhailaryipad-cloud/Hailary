@@ -2709,9 +2709,9 @@ mindSetsPop();if(!$('#modalBody').innerHTML.includes('Dawnmind'))throw Error('se
 vm.runInContext(`{const s=defaults(),G=WonderGear,Y=Glyphs;s.gold=1e9;s.pearls=1e6;s.scales=1e5;s.xp=WonderProgress.xpAt(900);
 if(Y.open(s)||Object.keys(Y.bonus(s)).length)throw Error('glyphs closed below 950');s.xp=WonderProgress.xpAt(1000);if(!Y.open(s)||Y.tier(s)!==2)throw Error('open, T2 at 1000');
 const mon=Date.UTC(2026,11,14,9);if(Y.isle(mon)!=='dew'||Y.isle(Date.UTC(2026,11,20,9))!=='rift')throw Error('isle of the day');
-if(Y.isleRun(s,1,()=>.5,mon))throw Error('needs power');const r=Y.isleRun(s,1e15,()=>.3,mon);if(!r||r.got.length!==3||!r.got.every(g=>g.p.k==='dew'&&g.p.t===2)||G.bagCount(s,'glShard')!==4)throw Error('isle run');
+if(Y.isleRun(s,1,()=>.5,mon))throw Error('needs power');if(Y.will(s)!==0||Y.isleT(s)!==1||!Y.isleTierWhy(s,2).includes('Willpower'))throw Error('T2 isle needs willpower');const r=Y.isleRun(s,1e15,()=>.3,mon);if(!r||r.got.length!==3||!r.got.every(g=>g.p.k==='dew'&&g.p.t===1)||G.bagCount(s,'glShard')!==3)throw Error('isle run');
 Y.isleRun(s,1e15,()=>.3,mon);if(Y.isleRun(s,1e15,()=>.3,mon)||Y.isleLeft(s,mon)!==0)throw Error('two runs a day');
-const v=Y.data(s);v.bag=[];for(let i=0;i<4;i++)v.bag.push(Y.make(s,'storm',i,1,3,2));if(Y.quick(s)!==4||Y.set(s).k!=='storm'||Y.set(s).lv!==0)throw Error('set below purple 4');
+const v=Y.data(s);v.bag=[];for(let i=0;i<4;i++)v.bag.push(Y.make(s,'storm',i,1,3,2));if(Y.quick(s)!==4||Y.set(s).k!=='storm'||Y.set(s).lv!==0)throw Error('set below purple 4');if(Y.will(s)!==1800||Y.isleTop(s)!==2||Y.isleT(s)!==2||!Y.isleSetTier(s,1)||Y.isleT(s)!==1||Y.isleSetTier(s,3))throw Error('willpower opens the T2 isle, tier choice');Y.data(s).it=undefined;
 const a0=G.stats(s).attack;if(!(a0>0)||!Object.keys(Y.bonus(s)).length)throw Error('glyph stats');
 for(let i=0;i<4;i++){v.bag.push(Y.make(s,'dew',0,1,3,2),Y.make(s,'dew',1,1,3,2));const p=Y.worn(s,i);if(!Y.advance(s,p.u)||p.st!==4)throw Error('advance '+i)}
 if(Y.set(s).lv!==1||v.sk.storm!==1||!v.use.includes('storm')||!Y.bonus(s).crit)throw Error('skill learned and in use');
