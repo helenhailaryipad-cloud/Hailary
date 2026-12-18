@@ -146,6 +146,13 @@ ARP 7 (was 3 / 1); pets lend `PET_LEND` 4 x their combined ATK to the hero (`sta
 ELEM DEF 20), Perfect lines n = .04 + .06 x tier (was .08 + .12), Sublime ARP / DEF % .6 and ATK / HP % .2 a level (was 1.2 / .4), Starlight Set
 DEF Bonus .9 / HP Bonus .68 (was 1.8 / 1.35): now ~9% / 15%. Placeholders.
 
+## Clear what to do: the main rule (user, 2026-12-18)
+User about the reference, the one game she stayed with ("other games last 2 weeks, then you throw them away"): "everything is clear, simple,
+separated, bright; you come in, do the dailies on auto, close it, come back later. If a game is messy a normal player just closes it. Even a
+gacha that gives little is fine when people understand what to do. Progress must be clear: that is the main system." Also: rewards must
+really arrive (her characters got no reward there and support did not answer), and after 3-4 months a game gets boring when nothing new comes.
+RULE for every change: the player always knows the next step; every screen keeps its elements in fixed places; rewards are paid reliably.
+
 ## Visual style rule (user, 2026-11-25)
 "Try not to put everything into black frames": no dark boxes, dark bars or dark framed panels around content by
 default. Prefer light, airy surfaces (sky-blue / ivory cards, soft gradients), content floating on the art, icons
@@ -5382,3 +5389,10 @@ crack, butter, milk stream, flavour pieces), stir with the finger (a spoon and a
 fills), bake (the tin flies into the oven, Ding), decorate (tap a topping then the cake, or drag it; every topping works on every cake),
 eat (bite radius `biteR` .075 of the cake, only the cake is bitten, words every third bite never on top of each other), and an in-room
 finish card (rays, three popping stars, the cake photo, Bake another / Mini Games). All effects live in `#ckFx` inside the room.
+
+## Next task line (2026-12-18)
+First step of the rule above. The home Quest Board pill is the next-task line (`src/nexttask.js`: rules `NextTask`, UI below `NEXTTASK_UI`,
+`homeNextTask()` in `home()`, CSS "Next task line" `.nt-*`): picture, "Defeat guardians", sub line, n/of, Go. `NextTask.pick`: an Activity
+chest ready first, then the first unfinished Daily Must-Do row in the day's order (`order`: Guardian Hunt, EXP Forest, Material Dungeons,
+Challenge, Realms, Roulette, Arena, Cloud War, ...; rows whose level or screen is locked are skipped, `usable`), then a reward waiting
+(`homeClaims`), then an upgrade that can be done now (Upgrade Hall `hallEntries` due), else "All done for today!". A tap opens that place.
