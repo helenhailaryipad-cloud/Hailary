@@ -63,7 +63,7 @@ vm.runInContext(fs.readFileSync('src/lumenvine.js','utf8'),context);vm.runInCont
 vm.runInContext(fs.readFileSync('src/starmask.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/moonbloom.js','utf8'),context);vm.runInContext(fs.readFileSync('src/rainbow.js','utf8'),context);vm.runInContext(fs.readFileSync('src/atlas.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/skyship.js','utf8'),context);
-vm.runInContext(fs.readFileSync('src/rankrush.js','utf8'),context);vm.runInContext(fs.readFileSync('src/hunthall.js','utf8'),context);vm.runInContext(fs.readFileSync('src/mrpets.js','utf8'),context);vm.runInContext(fs.readFileSync('src/season.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/rankrush.js','utf8'),context);vm.runInContext(fs.readFileSync('src/hunthall.js','utf8'),context);vm.runInContext(fs.readFileSync('src/mrpets.js','utf8'),context);vm.runInContext(fs.readFileSync('src/season.js','utf8'),context);vm.runInContext(fs.readFileSync('src/wingshop.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/relics.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/album.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/mind.js','utf8'),context);vm.runInContext(fs.readFileSync('src/glyphs.js','utf8'),context);vm.runInContext(fs.readFileSync('src/advance.js','utf8'),context);vm.runInContext(fs.readFileSync('src/unlocks.js','utf8'),context);
@@ -2996,6 +2996,24 @@ const S0=S;S=defaults();if(!premiumLocked('xmsnow')||ownsOutfit('xmtree'))throw 
 if(apparelCatalog(s).some(x=>x.key==='d:xmsnow'))throw Error('not in Apparel');if(!mounts.find(m=>m.id==='frostbell-reindeer'&&m.cost===Infinity))throw Error('never sold for gold');
 screen='season';showSeason();S=S0;const t=defaults();t.season={own:['nope'],b:[]};if(valid(t))throw Error('unknown item')}`,context);
 console.log('PASS: Holiday Shop: Christmas window across the new year, items for euros once, pack of the week cheaper and weekly, small stats, mount / wings / costumes owned, never for gold');
+vm.runInContext(`{const A=Atelier,D=864e5;
+ for(let w=0;w<20;w++){const t=A.anchor+w*7*D+D,f=A.featured(t),busy=A.busy(t);if(!A.pool.includes(f)||busy.has(Rites.wingRite(f).id))throw Error('featured wing not of a running rite '+w);if(busy.size!==2)throw Error('two rites a week')}
+ const seen=new Set();for(let w=0;w<40;w++)seen.add(A.featured(A.anchor+w*7*D+D));if(seen.size!==A.pool.length)throw Error('every pool wing comes round '+seen.size);
+ if(Rites.grandAt!==900||Rites.sealCost.grand!==900)throw Error('grand prize at 900');
+ const t=A.anchor+3*D,f=A.featured(t),other=A.pool.find(x=>x!==f);const s=defaults();const p0=s.scales||0,pw0=WonderGear.stats(s).power;
+ if(A.why(s,other,t)!=='Not this week'||A.grant(s,other,t))throw Error('only this week\\'s wings open');
+ const g=A.grant(s,f,t);if(!g||!g.first||!A.owns(s,f)||s.scales!==p0+680||Rites.wingTier(s,f)!==1||A.extra(s,f)!==0||A.mul(s,f)!==1)throw Error('first pack opens the wings');
+ const pw1=WonderGear.stats(s).power;if(pw1<=pw0)throw Error('opened wings add power');
+ A.grant(s,f,t);if(A.extra(s,f)!==1||A.mul(s,f)!==2)throw Error('second pack adds the base');const pw2=WonderGear.stats(s).power;if(pw2-pw1<(pw1-pw0)*.8)throw Error('each pack about as much as the first '+[pw0,pw1,pw2]);
+ if(!valid(s))throw Error('save valid');
+ if(A.why(s,f,t+7*D))throw Error('owned wings: packs any week');
+ for(let i=2;i<A.max;i++)A.grant(s,f,t);if(A.packs(s,f)!==A.max||A.why(s,f,t)!=='Max'||A.grant(s,f,t))throw Error('max packs');
+ // a wing owned from Star Rites: a pack adds +1 on top of its stars
+ const s2=defaults();s2.reinaFashion??={owned:0,equipped:0};s2.reinaFashion.wingSkins=[...(s2.reinaFashion.wingSkins||[]),other];A.grant(s2,other,t);if(A.mul(s2,other)!==2||(s2.watl.u||[]).includes(other))throw Error('pack on a gacha wing');
+ for(const bad of [{t:{nope:1},u:[]},{t:{[f]:11},u:[]},{t:{},u:[f]},{t:{[f]:1},u:[f,f]}]){const b=defaults();b.watl=bad;if(valid(b))throw Error('bad atelier save '+JSON.stringify(bad))}
+ const S0=S;S=s;screen='wingAtelier';atlSel='';showAtelier();if(!document.querySelector('.atl-room'))throw Error('room');S=S0}`,context);
+console.log('PASS: Wing Atelier: a showpiece wing a week (never of a running rite), a pack opens it, every pack adds its base stats, up to 10, gacha copies add up; grand prize at 900 pulls');
+
 vm.runInContext(`{const r=WonderGear,H=defaults(),rb=r.gearRanks.findIndex(q=>q.id==='rainbow'),god=r.gearRanks.findIndex(q=>q.id==='god');
 if(r.craftRecipe(rb,13).items.dreamStone!==5||r.craftRecipe(rb,18).items.dreamStone!==59||r.craftRecipe(god,15,0).items.dreamStone!==35||r.craftRecipe(god,15,1).items.dreamStone!==13||Object.keys(r.craftRecipe(7,16).items).length)throw Error('Dreamland Stones per tier');
 r.addDrop(H,13,'bow',7);const id=r.state(H).items.at(-1).uid;const eq=r.state(H);for(const m of r.materialDefs)eq.materials[m.id]=99999;H.equipment=eq;

@@ -38,6 +38,16 @@ looks left the SVIP packs (6 / 7 / 8 now give Gear Ascension Gems / Spirit Fires
 Shop (ps9-11 removed, old save keys still validate); they are the Celestial Bloom treasure band (`Rites.oddsBy.bloom.treasure`
 .3%, `treasureBy.bloom`; pet shards stay Dragon Hoard only). Supreme Sets (Elite Sale) are not changed yet.
 
+Wing Atelier (2026-12-18, user: "wings sold whole for 13 EUR beside gacha wings at 1,800 pulls (~1,140 EUR) is not comparable; sell them like the
+reference's Fashion: open for 10.99, every next 10.99 makes it stronger, 60K, 120K, 180K ..."): CHANGES the gacha-only rule for wings. Star Rites grand prize
+guarantee 1,800 -> 900 pulls (`Rites.grandAt`, Rite Seals grand 900). `src/wingshop.js` (rules `Atelier`, UI below `WINGSHOP_UI`, CSS "Wing Atelier" `.atl-*`),
+screen `wingAtelier`, opener `atelierOpen(from, id)`, entries: Elite Sale bottom bar "Wings", Fashion (a pool wing's Exclusive button / label "Wing Atelier ·
+this week" or "Star Rites · Wing Atelier", `premiumNote`). One showpiece wing a UTC week from `pool` (rite grand wings 28 / 30 / 31 / 45, Moonwell MR set wings
+33-36 / 43), never one whose rite runs that week (`busy`, `featured`; every pool wing comes round). Wing Pack EUR 10.99 (struck 32.99) = the wings + 680 prisms;
+the first opens them, every further pack adds their base stats once more (+100%), up to `max` 10 packs; packs for a pool wing she owns (Atelier or Star Rites)
+any week. Star Rites copies and packs add up (`mul` = gacha star mul + extra packs). Ultra wings (Aurelian, Frostfire, Prismheart) stay Star Rites only.
+Payment NOT connected (`atlAsk` info card, ?debug=1 `atlPay` via `cuPaid`). Optional save `S.watl {t:{wingId: packs}, u:[opened here]}` (`Atelier.valid`), stats
+`Atelier.bonus` in `stats()`. Placeholders.
 Top-up showpieces (user 2026-12-06: "so some sets must really attract the buyer to make a top-up"): besides the gacha-only
 looks, some sets exist to sell top-ups (the Elite Sale Supreme Sets); they must look desirable enough that a non-gacha player tops up for them.
 Supreme Sets stay SOLD (user 2026-12-06, photos of the reference's Elite Sale / Top-up / Daily Pack: "some players never play
