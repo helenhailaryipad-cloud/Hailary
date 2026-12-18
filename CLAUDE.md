@@ -5353,3 +5353,21 @@ a Turbo every 20-32 s; drawn at .82 size with their names); the place pill shows
 dots, the player's big dot, checkpoint ticks, flag. Result: place, time, stars (3 = 1st, 2 = 2nd, 1 = else, `placeStars`); a place bonus to the
 garage bank 15 / 8 / 4 stars. Sim: a plain held Boost finishes 2nd-3rd, using Turbo wins. Garage prices x6 (upgrades 120-960, paints 180-900) since a
 race now brings ~150-250 stars. Star checks use a binary search (`Racers.near`). Play together has no rivals (two players, split screen).
+
+## Bloom Blocks, second look (2026-12-18)
+User (screenshot of a dragged piece stuck over the lobby): "a complete mess, we don't understand how to play, nothing works; fully polished, make no
+mistake". Rules unchanged except: the pale white-wing tile is no longer dealt (`dealTiles` 7; old runs keep it), stars at 400 / 1,500 / 4,000 and chests
+at 1,500 / 4,000 points (a full bot game is ~1,200), new pure helpers `Blocks.preview` (lines a drop would burst), `tapSpot` (tap placement),
+`hint`. UI below `BLOCKS_UI` rewritten (classes `.bz-*`, CSS "Bloom Blocks, second look"):
+- Lobby: a three-step How to play with tile pictures (Drag a piece / Fill a line / It blooms!), stats, family bar, Play / Continue.
+- Game: score in the middle (counts up), Best chip, a Streak chip, "?" rules card; a framed 9 x 9 board; a message line; three big tray slots with
+  one shared cell size. Dragging: the piece floats above the finger at board size and SNAPS onto the cells where it fits (what you see is where it
+  lands), lines that would burst glow gold, a drop that does not fit flies back with a message. A short tap selects a piece, a tap on the board places
+  it around the tapped cell. Pieces with no room turn grey ("No room"). New pieces slide in. Game over greys the board, "No more room!", then the result.
+- First game: an animated hand drags a piece onto a fitting spot until she does it (`blkHand`), then a line explains bursting (`S.blocks.tut` 1 / 2);
+  after 10 s idle the best move glows (`blkIdleArm`).
+- Robustness (the stuck piece): one drag at a time, pointer capture + window listeners filtered by the finger and removed on every exit (`d.off`),
+  `blkClean()` on leaving (also from `openScreen`, page hide, resize mid-drag, a drag whose slot vanished). The reward is paid the moment the run ends
+  (`blkSettle`, run marked `paid` until the result is shown), so leaving or starting a new game at once never loses it; a finished run found later
+  is settled on the next lobby / new game. Checked with a touch bot (whole games of ~100 moves, no failed drop, no ghost left), two fingers, leave
+  mid-drag, page hide mid-drag, re-entering during the tutorial, game over then New game at once (paid, no result over the new game).
