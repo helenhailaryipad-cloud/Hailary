@@ -5228,3 +5228,7 @@ coins, Friendship Pups rest. Friendship Warehouse contents come back to HER (`Pa
 (`mailKinds` 6 kinds a letter, up to 9,999 each), cards / Star Rites copies / companion gear straight in (gear past a full bag smelted to Spirit
 Dust); with no items one "Friendship ended" letter. With one of her own heroes the roster warehouse is cleared and `roster.pend[slot]` marks the
 other hero: when that hero is loaded (`heroSwitch`) or opens Friendship, `pcSyncEnd` ends its friendship too and mails it "<name> ended the friendship".
+Sky Pass tasks like the reference's full list (2026-12-18, user photos of all Golden Pass Tasks): season tasks added for gear halls
+(`gearhall` any run 3; Solo Sanctum entries 2; Moonless Deep / Spirit Pet Haven bosses 3; Starwoven Labyrinth bosses 1 / 2 / 4: `rlHallTick` in
+realms.js ticks `hall_<id>` with the bosses defeated), Cloud War defenders 10 / 20 (`cloudkill`, ticked per defender in gear-ui.js), EXP Forest 2,
+tomb chests 1, Guild War 2, Star Duel 2 (`duel`, every duel fight), a Gathering 1, fishing 1. 40 season tasks now. Placeholders.
