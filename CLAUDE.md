@@ -4722,6 +4722,12 @@ the result reads "Friends forever!" after a paid rite; kickers use ✦ instead o
 Fireworks visible (2026-12-15, user picked "make the grand ceremony's fireworks brighter"): `pcFireworks(n, start)` (pact.js) = a rising light
 streak, then a burst of two rings of saturated sparks (box-shadows in vmin, colours `PC_FW_COL`) with a white ring and a flash, CSS drop-shadow glow;
 9 + 5 bursts one after another, all in the sky above the heads (top 14-23%). CSS "Friendship fireworks"; the old `.pc-cfw` dots are hidden.
+Hero Family (2026-12-18, user: "you play for two, even three: the system must reward it, not a 7-day cooldown"; chose both offers): a friendship with
+one of her OWN heroes pays Friendship Coins of the rites, the friendship chest, the anniversary gift, stage coins, Lantern Festival gifts and Twin Mirage
+coins x`Pact.heroMul` 2 (`Pact.mul`), and gives All Stats +`familyPct` 1% per hero on the roster (2-3, `Pact.family` / `familyStats` in `Pact.bonus`;
+`Pact.heroN` is set by heroes.js `heroRoster` / `heroCountSync` / `heroRosterSave`, never read from the roster inside `stats()`). Partner line "Your hero ·
+Hero Family +N%", a Hero Family card at the top of the Bonus tab (`pcFamilyCard`, explains the offer with an AI friend), rules paragraph. No cooldown after
+ending a friendship (a new one can start at once).
 Friendship Exchange (2026-12-17, user: "one does not need it, the other does; I play two heroes and one keeps giving to the other so it grows faster"):
 tab "Exchange" in the Friendship room (`pcExchangeView`, CSS "Friendship Exchange" `.pc-ex*`). With one of her own heroes as the partner she sends
 parcels of bag materials (`Pact.send`, `exDaily` 5 a UTC day, any amount of one item each, a stepper pop-up); they wait in the shared roster post

@@ -2970,7 +2970,13 @@ if(!ownsOutfit('pactmoon')||premiumLocked('pactmoon')||!premiumLocked('pactlante
 console.log('PASS: Star Pact: any partner (3 hearts or own hero), three rites once per pact, outfit copies tier up, Love Lock stages = Union Bonus, chest, anniversary, store');
 vm.runInContext(`{const s=defaults(),P=Pact,now=Date.UTC(2026,11,15,12);s.pearls=100000;P.rite(s,0,'hero1',0,now);if(!P.festOpen(s))throw Error('festival open after a pact');
 s.gold=100000;s.scales=200;const used={};if(!P.festAct(s,'fire',used).ok||s.gold!==80000||!P.festAct(s,'env',used).ok||s.scales!==140)throw Error('festival acts cost');for(let k=0;k<9;k++)P.festAct(s,'fire',used);if(used.fire!==5)throw Error('act limit');
-const r0=s.vow.crystal,r=P.festEnd(s,1500,now);if(!r||r.goals!==2||s.vow.crystal!==r0+60||P.festOpen(s)||P.festEnd(s,9999,now))throw Error('festival once, goals 520 and 1314 '+JSON.stringify(r));
+const r0=s.vow.crystal,r=P.festEnd(s,1500,now);if(!r||r.goals!==2||s.vow.crystal!==r0+60*P.heroMul||P.festOpen(s)||P.festEnd(s,9999,now))throw Error('festival once, goals 520 and 1314 '+JSON.stringify(r));
+{const P=Pact,now=Date.UTC(2026,11,15,12),a=defaults(),b=defaults();a.pearls=b.pearls=100000;normalizeAdventure(a);normalizeAdventure(b);P.heroN=3;
+const ra=P.rite(a,0,'hero1',0,now),rb=P.rite(b,0,'n1',5,now);if(!ra.ok||!rb.ok||ra.coin!==rb.coin*2)throw Error('own hero rite coins x2 '+ra.coin+' '+rb.coin);
+if(P.family(a)!==3||P.familyStats(a).finalPercent!==3||P.family(b)!==0||P.bonus(a).finalPercent<=P.bonus(b).finalPercent)throw Error('hero family');
+P.heroN=1;if(P.family(a)!==2)throw Error('family at least two');P.heroN=0;
+const ca=P.claimChest(a,now+4*864e5),cb=P.claimChest(b,now+4*864e5);if(!ca||ca.coin!==cb.coin*2||ca.rose!==cb.rose*2)throw Error('own hero chest x2');
+P.end(a,now);if(P.family(a)!==0||P.rite(a,0,'hero2',0,now+1).why==='You are already friends with someone else')throw Error('new friendship at once');console.log('PASS Hero Family');}
 if(!valid(s))throw Error('valid');P.end(s,now);if(s.pact.fest!==undefined||!valid(s))throw Error('new pact, new festival')}`,context);
 console.log('PASS: Star Pact Lantern Festival: once per pact, guests and her acts raise Joy, prizes at 520 / 1,314 / 3,344');
 vm.runInContext(`{const keep=S,ws=WonderScale.power;S=defaults();S.xp=WonderProgress.xpAt(600);S.srv=Date.now()-WonderProgress.srvDayOf(600)*864e5;
