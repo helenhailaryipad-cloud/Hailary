@@ -5501,3 +5501,26 @@ Upgrade Hall card (Spirits), Power Up row, home Claim row "Moonbloom ripe", Guid
 - Art (image model): `scripts/art-source/moonbloom/` (bg, grove, flowers-<colour>, sprouts, buds, items) -> `moonbloom-bg`, `moonbloom-grove`, atlases
   `moonbloom-flowers` (4 x 3 of 512, order of `Moonbloom.flowers`) and `moonbloom-stages` (4 x 2 of 384), `forge-mb*` by `scripts/build-moonbloom-art.py`;
   chat preview: `moonbloom-*` in STORE.
+## Skyship Voyage (2026-12-18)
+Our own daily system (not Isle Expedition): `src/skyship.js` (rules `Skyship`, UI below `SKYSHIP_UI`, CSS "Skyship Voyage" `.ssv-*` at the end of
+`stage.css`), screen `shipRoom`, opener `skyshipOpen(from, tab)`, Level road Lv. 350 (`skyship`), Upgrade Hall card (Spirits, "Rank N"), Power Up row,
+home Claim row "Skyship crew back", Guide card (Companions), bag cards (`sship` flag). Placeholders throughout.
+- Reina's cloud ship at a sky harbour, five parts (Sails ATK, Hull HP, Figurehead ARP, Lantern DEF, Compass ATK + HP), each Lv. 0-200 with Sky
+  Timber (`svTimber`, `need(lv)` = 5 + floor(lv / 6)); flat stats `per` x `WonderScale.grow(lv)`. Breakthroughs at Lv. 50 / 100 / 150 need 3 / 6 / 9
+  Cloud Silk (`svSilk`, `gates`, `gateCost`). "Level up all evenly" (`even`) raises the lowest part while the bag lasts.
+- Ship rank = lowest part level / 25 (0-8): ATK / HP / DEF Bonus +.4% a rank (`rankPer`), voyage loot +5% a rank (`RANK_LOOT`), farther islands.
+- Voyages: 2 berths (3rd at hero Lv. 450, `BERTH_LV`); a crew sails to one of twelve islands (`islands`: region, rank, 2 / 4 / 8 h, fixed `give`
+  + chance `odds`) on the real clock, one crew an island; a returned crew is collected with one tap (Collect / Collect all, rewards fly up from the
+  berth, no window unless an island was charted). Compass Shards (`svShard`, from Lanternfly Reef, Coral Arch, Aurora Glacier, Comet Harbor,
+  Dawncrown Isle) are a Tailwind: up to an hour off a voyage each (`wind`).
+- Sky Chart tab: the first return from an island charts it for good (flat stat `chart`, bitmask `S.skyship.c`); all four of a region give a bonus
+  (Breezeway Isles HP Bonus 1.5, Sunset Shoals ATK Bonus 1.5, Starlit Reach All Stats 1). Islands open by ship rank 0,0,0,0, 1,1,2,2, 3,4,5,6.
+  One hint line says the next step (collect / sail to the next island to chart / raise the weakest part / next return).
+- Cloudreach Shipyard (`MatDun.list` id `skyship`, Lv. 350 / 400 / 450 / 500, mats 4 / 6 / 9 / 12): Sky Timber + Cloud Silk chance 6 / 10 / 14 / 18 %
+  (`hall`, `pay` / `hall` / `show` hooks of the list entry).
+- Optional save `S.skyship {lv[5], b[5], v[3] {i, at, d}|null, c, n}` (`Skyship.valid`: gates, one crew an island, chart bits). Stats via `Skyship.bonus`
+  in `stats()`. Sim (full free bot, 4 harbour visits a day, Lv. 350 on day 7): 40 days later (day 47) parts Lv. 75 (rank 3), 8 islands charted,
+  Skyship = 5.5% of power.
+- Art (image model): `scripts/art-source/skyship/` (bg, ship, chart, harbor, isles1-3, parts, items) -> `skyship-bg`, `skyship-chart` (1024 x 1536),
+  `skyship-harbor` (1536 x 1024), `skyship-ship` (transparent, full size), atlases `skyship-isles` (4 x 3 of 384, order of `Skyship.islands`) and
+  `skyship-parts` (5 x 1 of 256), `forge-svTimber|svSilk|svShard` by `scripts/build-skyship-art.py`; chat preview: `skyship-*` in STORE.
