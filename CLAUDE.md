@@ -5412,3 +5412,7 @@ returns a normal home icon `.city-icon.city-rites` (painted altar `left-rites`, 
 `art-source/ui/left-rites.webp`, `build-hunt-art.py`; caption "Star Rites", the red "!" dot for a free pull, no time pill) in the left column's
 4th row under the promotions (shown folded too). The old `.city-gacha` card is no longer drawn; the tutorial points at `.city-rites`. A time
 pill next to a "!" dot shifts left so the dot never covers it.
+Left column as one grid (same day, user photo of the reference home: icons three a row, the gacha one of them): `.city-left-events` is ONE
+grid of three columns; expanded, the events and promotions flow through it (`display:contents`), Star Rites first among the promotions
+(`homeGacha()` inside `.city-promos`, and in the folded row after Top-up / Elite Sale), the fold arrow is the last cell (`order:1`). It ends
+above the left pet at 590 x 690 ... 1180 x 820.

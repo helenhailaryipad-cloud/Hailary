@@ -22095,3 +22095,12 @@ html body #stage #main .city-hud .city-left-events{z-index:6}
 html body #stage #main .city-hud .city-left-events>.city-rites{position:relative;grid-row:4;grid-column:1;justify-self:start;width:25%;margin:.4cqh 0 0;pointer-events:auto;display:flex;flex-direction:column;align-items:center;padding:0;background:none;border:0}
 html body #stage #main .city-hud .city-rites .city-glyph img{object-fit:contain;filter:drop-shadow(0 0 5px #ffe08a) drop-shadow(0 2px 3px #5a3a8a55)}
 html body #stage #main .city-hud .city-glyph:has(.city-notice) .city-left-time{left:38%!important}
+/* Left column like the reference's layout (2026-12-18, user photo): one even grid of three icons a row, Star Rites inside the promotions as a normal icon */
+html body #stage #main .city-hud .city-left-events :is(.city-top,.city-promos){grid-template-columns:repeat(3,minmax(0,1fr))!important}
+html body #stage #main .city-hud .city-left-events{width:30%!important}
+html body #stage #main .city-hud .city-left-events .city-rites{width:auto!important;margin:0!important}
+html body #stage #main .city-hud .city-left-events{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:none!important;grid-auto-rows:calc(var(--hglyph) + var(--hcap) * 1.1 + 12px)!important;align-items:end;height:auto!important}
+html body #stage #main .city-hud[data-expanded=true] .city-left-events :is(.city-top:not(.city-compact),.city-promos){display:contents!important}
+html body #stage #main .city-hud[data-expanded=true] .city-left-events .city-compact{display:none!important}
+html body #stage #main .city-hud[data-expanded=false] .city-left-events .city-compact{display:contents!important}
+html body #stage #main .city-hud .city-left-events .city-fold{order:1;grid-column:auto!important;grid-row:auto!important;justify-self:center;align-self:center;margin:0!important;position:relative!important;inset:auto!important}
