@@ -525,6 +525,7 @@ function stats(save,extra){const b=bonuses(save);
  if(typeof RadRoom!=='undefined')for(const [key,n] of Object.entries(RadRoom.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof StarForm!=='undefined')for(const [key,n] of Object.entries(StarForm.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof Moonbloom!=='undefined')for(const [key,n] of Object.entries(Moonbloom.bonus(save)))b[key]=(b[key]||0)+n;
+ if(typeof Skyship!=='undefined')for(const [key,n] of Object.entries(Skyship.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof Rainbow!=='undefined')for(const [key,n] of Object.entries(Rainbow.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof Atlas!=='undefined')for(const [key,n] of Object.entries(Atlas.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof Zephyr!=='undefined')for(const [key,n] of Object.entries(Zephyr.bonus(save)))b[key]=(b[key]||0)+n;
