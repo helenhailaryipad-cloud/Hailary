@@ -21610,3 +21610,6 @@ body img{-webkit-user-drag:none}
 .ps-hand{position:absolute;z-index:3;left:var(--ax);top:var(--ay);width:13%;aspect-ratio:1;pointer-events:none;animation:ps-hand 1.6s ease-in-out infinite}
 .ps-hand::before{content:"👆";position:absolute;left:10%;top:25%;font-size:min(9cqw,6cqh);line-height:1;filter:drop-shadow(0 4px 4px #3a2a4a55)}
 @keyframes ps-hand{0%{left:var(--ax);top:var(--ay);opacity:0;scale:1.15}15%{opacity:1;scale:1}25%{left:var(--ax);top:var(--ay)}70%{left:var(--bx);top:var(--by);opacity:1}90%,100%{left:var(--bx);top:var(--by);opacity:0}}
+/* Every pair of wings flaps (2026-12-18): the light band running over the wings is soft, so dark wings never flash white. */
+.wf-sweep{opacity:.45}
+.wf-sweep::before,.wf-sweep::after{mix-blend-mode:screen}
