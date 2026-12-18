@@ -22884,3 +22884,9 @@ body[data-screen=wingAtelier] #stage>#main{inset:0!important;width:100%;height:1
 .ssv-ship{top:45%}
 #stage #main .ssv-room .ssv-part.hull{top:calc(100% - min(17cqw,25cqh) / 2 - 26px)!important}
 #stage #main .sw2-hint{transition:opacity .25s}
+/* Hero Family card in the Friendship Bonus tab */
+#stage #main .pc-family{margin:6px 0 8px;padding:8px 12px;border-radius:14px;background:#fffaf0;border:1.5px dashed #d8c08a;display:flex;flex-direction:column;gap:2px}
+#stage #main .pc-family b{font:800 clamp(14px,2.5vw,21px) Arial,sans-serif!important;color:#6a4a1a}
+#stage #main .pc-family span{font:600 clamp(12.5px,2.1vw,18px)/1.35 Arial,sans-serif!important;color:#5a4a6a}
+#stage #main .pc-family.on{background:linear-gradient(#fff7dc,#fff0c8);border:1.5px solid #e2bf5c}
+#stage #main .pc-fam{font-style:normal;color:#2f7a3a;font-weight:800}

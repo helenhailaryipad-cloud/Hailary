@@ -46,9 +46,12 @@ function heroRoster() {
   let r = null; try { r = JSON.parse(localStorage.getItem(Heroes.rosterKey) || 'null'); } catch { }
   if (!Heroes.validRoster(r)) r = { active: 0, slots: [Heroes.summary(S), null, null] };
   r.slots[r.active] = { ...(r.slots[r.active] || {}), ...Heroes.summary(S) };
+  if (typeof Pact !== 'undefined') Pact.heroN = r.slots.filter(Boolean).length;
   return r;
 }
-function heroRosterSave(r) { try { localStorage.setItem(Heroes.rosterKey, JSON.stringify(r)); } catch { } if (heroDb) heroDb.db.doc('data/users/' + heroDb.id + '/roster').set({ json: JSON.stringify(r) }).catch(() => { }); }
+function heroCountSync() { try { const r = JSON.parse(localStorage.getItem(Heroes.rosterKey) || 'null'); if (typeof Pact !== 'undefined') Pact.heroN = Heroes.validRoster(r) ? r.slots.filter(Boolean).length : 1; } catch { } }
+heroCountSync();
+function heroRosterSave(r) { if (typeof Pact !== 'undefined' && Heroes.validRoster(r)) Pact.heroN = r.slots.filter(Boolean).length; try { localStorage.setItem(Heroes.rosterKey, JSON.stringify(r)); } catch { } if (heroDb) heroDb.db.doc('data/users/' + heroDb.id + '/roster').set({ json: JSON.stringify(r) }).catch(() => { }); }
 // A picture of the active character's worn look, kept for the select screen while another character plays.
 function heroSnapshot() {
   if (heroSaber()) return '';   // the Saber shows his painted look
