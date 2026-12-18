@@ -970,7 +970,10 @@ function guildFoundNow(){
  if(!WonderGear.guildCreate(S,name,guildCrestPick)){toast(S.gold<WonderGear.guildRules.createGold?'Not enough gold.':'Name: 3–16 letters or numbers.');return}
  WonderGear.socialNote(S,'Founded the guild '+S.guild.name+'.');save();$('#modal').close();guildPage='Info';guildTab='Info';cityGuild();toast('Guild founded!');
 }
-function guildLeaveAsk(){gldPop(`<h2>Leave ${esc(S.guild.name)}?</h2><p>Guild coins, contribution and Academy levels stay with the guild.</p><div class="den-actions"><button class="den-gold" onclick="WonderGear.guildLeave(S);save();$('#modal').close();cityGuild()">${denPlain}Leave</button></div>`)}
+function guildLeaveAsk(){const g=S.guild,own=g.id==='own'&&g.role===0,name=esc(g.name);
+ gldPop(own?`<h2>Disband ${name}?</h2><p>Your guild is gone for good: its level, fund, Academy levels and coins. Its members go their own way. You can found a new guild any time.</p><div class="den-actions"><button onclick="$('#modal').close()">${denPlain}Keep it</button><button class="den-gold" onclick="guildLeaveNow(1)">${denPlain}Disband</button></div>`
+  :`<h2>Leave ${name}?</h2><p>Guild coins, contribution and Academy levels stay with the guild.${g.role===0?' The Guild Master seat passes to '+folk(g.members[0]).name+' (AI).':''}</p><div class="den-actions"><button onclick="$('#modal').close()">${denPlain}Stay</button><button class="den-gold" onclick="guildLeaveNow(0)">${denPlain}Leave</button></div>`)}
+function guildLeaveNow(dis){const name=S.guild.name;WonderGear.guildLeave(S);WonderGear.socialNote(S,(dis?'Disbanded the guild ':'Left the guild ')+name+'.');save();$('#modal').close();cityGuild()}
 const gldClock=ms=>{const t=Math.ceil(ms/1000);return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
 function guildClaimNow(){if(WonderGear.guildClaimLead(S)){WonderGear.socialNote(S,'Became Guild Master of '+S.guild.name+'.');save();cityGuild();toast('You are the Guild Master now.')}}
 setInterval(()=>{const el=document.querySelector('[data-gvac]');if(!el)return;const left=+el.dataset.gvac-Date.now();if(left<=0){if(screen==='cityGuild')cityGuild()}else el.textContent=gldClock(left)},1000);
@@ -1054,7 +1057,7 @@ function cityGuild(){
     <div class="gi-cards">${card('Guild Fund',fmt(g.fund),gldIcon(2))}${card('Guild Members',(g.members.length+1)+'/'+cap,gldIcon(1))}${card('Guild Power',gldPower(r.guildPower(S)),gldIcon(4))}${card('Upgrade Funds',up?gldPower(g.fund)+'/'+gldPower(up):'Max',gldIcon(0))}</div>
     <div class="gi-speak"><span>📣</span><p>${esc(g.speaker)}</p>${g.role<=1?`<button onclick="guildEditPop('speaker')">${denPlain}Edit Speaker</button>`:''}</div>
     <div class="gi-give"><button onclick="guildGive('gold')" ${g.gold<R.goldTimes&&S.gold>=R.goldDonate?'':'disabled'}>${denPlain}${gldIcon(2)}Donate ${fmt(R.goldDonate)} gold <small>${R.goldTimes-g.gold}/${R.goldTimes}</small></button><button onclick="guildGive('gems')" ${g.gems<R.gemTimes&&S.scales>=R.gemDonate?'':'disabled'}>${denPlain}${gldIcon(3)}Donate ${R.gemDonate} prisms <small>${R.gemTimes-g.gems}/${R.gemTimes}</small></button></div>
-    <p class="gld-foot"><button class="gld-leave" onclick="guildLeaveAsk()">${denPlain}Leave guild</button>Guild chat: Home → chat → Guild</p></div></div>`;
+    <p class="gld-foot"><button class="gld-leave" onclick="guildLeaveAsk()">${denPlain}${g.id==='own'&&g.role===0?'Disband guild':'Leave guild'}</button>Guild chat: Home → chat → Guild</p></div></div>`;
   }else if(guildTab==='Member'){
    const today=id=>[...(g.id+id+g.day)].reduce((h,c)=>(h*31+c.charCodeAt(0))%997,7)%120;
    const rows=[{id:'me',role:g.role},...g.members.map((id,i)=>({id,role:g.role===0||vac&&g.id==='own'?(i===0?1:2):(i===0?0:i===1?1:2)}))].map(m=>m.id==='me'

@@ -2955,6 +2955,10 @@ counters reset 00:00 UTC, shop limits on Monday). Every member besides Reina is 
   demotes her from Leader after `awayDays` 3 UTC days away and leaves the seat free (`vac` = since when); Moonbloom's AI leader is away
   (`guildList` `away: 4`), so joining it gives a free seat. `claimMs` 1 h after the seat became free the Info page's line "The Guild Master has
   been away ... Take the lead in mm:ss" turns into "Become Guild Master" (`guildClaimLead`). The join list marks such a guild.
+- Disband (same day, user: in the reference a guild can never be deleted, she lost hers to another player and could not remove it; guilds
+  that live forever keep levelling and get fought over): a guild she founded is hers to disband at any time ("Disband guild" at the bottom of
+  Info, card "Disband <name>?" with Keep it / Disband: everything goes, she can found a new one). The 3-days-away demotion is for AI guilds she
+  leads only (`g.id !== 'own'`); her own guild never passes to anyone. Leaving an AI guild she leads hands the seat to its AI elder.
 - Light look (2026-12-02): Info / Member / Ranking / Red Envelope, Academy, Beast, Shop and the join screen keep the hall
   picture with ivory cards and dark text (CSS "Guild rooms, light look" at the end of `stage.css`); guild pop-ups open
   through `gldPop()` (popup + `bw-pop sk-pop gld-pop`); the ready sign-in chest no longer bobs.
