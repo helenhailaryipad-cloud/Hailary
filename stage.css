@@ -21694,3 +21694,25 @@ body img{-webkit-user-drag:none}
 html body[data-screen=home] #stage #main .city-hud .city-rush{overflow:hidden}
 html body[data-screen=home] #stage #main .city-hud .city-rush b{display:block;max-width:100%;white-space:normal!important;text-align:center;font-size:clamp(8px,1.35vw,12px)!important;line-height:1.1!important;overflow-wrap:anywhere}
 html body[data-screen=home] #stage #main .city-hud .city-rush :is(span,i){font-size:clamp(8px,1.3vw,12px)!important}
+/* Rainbow Racers, longer races (2026-12-18, user: "10-15 s; make it 1-2 minutes and more interesting"): place pill, a progress bar with the
+   rivals' dots, checkpoint ticks and the flag, a zone banner, the Turbo button that fills with stars. */
+#stage #main .rc-place{background:linear-gradient(#fff6c8,#f6d878)!important;color:#7a3a06}
+#stage #main .rc-place[data-n="1"]{background:linear-gradient(#fff,#ffe56a)!important;box-shadow:0 0 0 2px #e8a810,0 0 12px #ffd24a}
+#stage #main .rc-prog{position:absolute;left:12%;right:12%;top:clamp(64px,8cqh,84px);height:10px;border-radius:10px;background:#fffdf6cc;box-shadow:0 0 0 1.5px #ffc27a;z-index:5;pointer-events:none}
+.rc-prog .rc-cp{position:absolute;top:-4px;width:4px;height:18px;margin-left:-2px;border-radius:3px;background:#5ad46a}
+.rc-prog .rc-flag{position:absolute;right:-14px;top:-12px;font-size:22px;line-height:1}
+.rc-prog .rc-dot{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#b8a8d8;border:2px solid #fff;transition:left .1s linear}
+.rc-prog .rc-dot.me{width:22px;height:22px;margin:-11px 0 0 -11px;background:#3fa83a;border:3px solid #fff;box-shadow:0 0 0 2px #3fa83a;z-index:2}
+.rc-prog .rc-dot.me.p1{background:#d84a90;box-shadow:0 0 0 2px #d84a90}
+.rc-play.duo .rc-prog .rc-dot.me.p0{background:#3a7ad8;box-shadow:0 0 0 2px #3a7ad8}
+#stage #main .rc-zone{position:absolute;left:50%;top:22%;transform:translateX(-50%);margin:0;padding:10px 26px;border-radius:18px;background:#fffdf6ee;box-shadow:0 0 0 2px #ffc27a,0 6px 18px #5a3a1a33;display:grid;justify-items:center;gap:2px;z-index:4;pointer-events:none;transition:opacity .6s,transform .6s}
+#stage #main .rc-zone small{font:800 14px Arial,sans-serif;color:#8a6a3a;letter-spacing:.08em;text-transform:uppercase}
+#stage #main .rc-zone b{font:900 clamp(22px,4cqw,32px) Georgia,serif;color:#c2501a;white-space:nowrap}
+#stage #main .rc-zone.out{opacity:0;transform:translate(-50%,-14px)}
+#stage #main .rc-play:not(.duo) .rc-pedals{justify-content:space-between}
+#stage #main .rc-turbo{all:unset;pointer-events:auto;cursor:pointer;position:relative;overflow:hidden;width:clamp(96px,17cqw,130px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;touch-action:none;background:#e9eef6;box-shadow:0 0 0 4px #fff,0 0 0 7px #8aa0c0,0 6px 16px #1a2a4a44}
+.rc-turbo .rc-tfill{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(#9fe0ff,#3a8ae8)}
+#stage #main .rc-turbo b{position:relative;font:900 clamp(20px,3.6cqw,28px) Georgia,serif;color:#6a7a96}
+#stage #main .rc-turbo.full{box-shadow:0 0 0 4px #fff,0 0 0 7px #3a8ae8,0 0 22px #6ac8ff}
+#stage #main .rc-turbo.full b,#stage #main .rc-turbo.run b{color:#fff;text-shadow:0 2px 0 #1a4a8a}
+#stage #main .rc-turbo:disabled{cursor:default}
