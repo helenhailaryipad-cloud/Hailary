@@ -5371,3 +5371,14 @@ at 1,500 / 4,000 points (a full bot game is ~1,200), new pure helpers `Blocks.pr
   (`blkSettle`, run marked `paid` until the result is shown), so leaving or starting a new game at once never loses it; a finished run found later
   is settled on the next lobby / new game. Checked with a touch bot (whole games of ~100 moves, no failed drop, no ghost left), two fingers, leave
   mid-drag, page hide mid-drag, re-entering during the tutorial, game over then New game at once (paid, no result over the new game).
+
+## Cloud Bakery, third look (2026-12-18)
+User: "a lot of buttons not working (chocolate on the blueberry cake), the candle is not centred, the chocolate cake has bits of blueberry,
+smaller bites, the star flash is poor; polish every step". `build-kids-art.py grouped()` (scipy) cuts bake-items / bake-tops by shape: the
+biggest pieces in reading order, small bits joined to the nearest one, each picture centred (no stray neighbour bits). The UI after `BAKERY_UI`
+is rewritten (`.ck-*`, CSS "Cloud Bakery, second look" + "bigger scenes"): a step track, a speech bubble, numbered ingredient cards (tap or
+drag; a tap during a pour is queued, `bkr.queue`, so quick taps never get lost), per-ingredient pour effects (flour dust, sugar twinkles, egg
+crack, butter, milk stream, flavour pieces), stir with the finger (a spoon and a swirl follow, 3 turns), pour into the tin (stream, the tin
+fills), bake (the tin flies into the oven, Ding), decorate (tap a topping then the cake, or drag it; every topping works on every cake),
+eat (bite radius `biteR` .075 of the cake, only the cake is bitten, words every third bite never on top of each other), and an in-room
+finish card (rays, three popping stars, the cake photo, Bake another / Mini Games). All effects live in `#ckFx` inside the room.

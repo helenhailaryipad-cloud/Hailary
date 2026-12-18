@@ -32,9 +32,33 @@ def solo(g):
     if k > 1: big = 1 + int(np.argmax(ndimage.sum(np.ones_like(lab), lab, range(1, k+1)))); a[lab != big] = 0
     im = Image.fromarray(a); return im.crop(im.getbbox())
 
-def atlas(src, T, pad=12, only=()):
+def grouped(src, grow=4, near=140):
+    """The 8 paintings of a sheet found by their shapes (2026-12-18, user: "chocolate has parts of blueberry, the candle is not
+    centred"): the source paintings are not on an even grid, so cutting by cells sliced neighbours in. Pieces of the alpha mask
+    (grown by `grow` px) are labelled; the 8 biggest are the paintings (taken in reading order) and every smaller piece joins the
+    painting whose pixels are nearest, if within `near` px (sprinkles, leaves, the cherry stem); each painting is trimmed, so it
+    sits centred in its cell."""
+    from scipy import ndimage
+    sh = Image.open(src).convert('RGBA'); a = np.array(sh); m = a[..., 3] >= 24
+    lab, k = ndimage.label(ndimage.binary_dilation(m, iterations=grow)); lab[~m] = 0
+    sizes = ndimage.sum(m, lab, range(1, k+1)); big = [int(i)+1 for i in np.argsort(sizes)[::-1][:8]]
+    dist = {}; own = np.zeros_like(lab)
+    for g in big:
+        own[lab == g] = g; dist[g] = ndimage.distance_transform_edt(lab != g)
+    for i in range(1, k+1):
+        if i in big or not sizes[i-1]: continue
+        px = lab == i; best = min(big, key=lambda g: dist[g][px].min())
+        if dist[best][px].min() <= near: own[px] = best
+    cy = {g: ndimage.center_of_mass(m, own, g) for g in big}
+    rows = sorted(big, key=lambda g: cy[g][0]); top, bot = sorted(rows[:4], key=lambda g: cy[g][1]), sorted(rows[4:], key=lambda g: cy[g][1])
+    out = []
+    for g in top + bot:
+        b = a.copy(); b[own != g] = 0; out.append(trimmed(Image.fromarray(b)))
+    return out
+
+def atlas(src, T, pad=12, only=(), group=False):
     at = Image.new('RGBA', (4*T, 2*T))
-    for n, g in enumerate(cells(src)):
+    for n, g in enumerate(grouped(src) if group else cells(src)):
         if n in only: g = solo(g)
         g.thumbnail((T-pad, T-pad), Image.Resampling.LANCZOS)
         at.alpha_composite(g, ((n % 4)*T+(T-g.width)//2, (n//4)*T+(T-g.height)//2))
@@ -47,10 +71,10 @@ def cars(src, T=384, pad=10):
         at.alpha_composite(g, ((n % 4)*T+(T-g.width)//2, (n//4)*T+T-g.height))
     return at
 
-save(atlas(SRC/'bake-items.webp', 384), 'bake-items')
+save(atlas(SRC/'bake-items.webp', 384, group=True), 'bake-items')
 save(atlas(SRC/'bake-bowls.webp', 512), 'bake-bowls')
 save(atlas(SRC/'bake-cakes.webp', 512, only=(6,)), 'bake-cakes')
-save(atlas(SRC/'bake-tops.webp', 256), 'bake-tops')
+save(atlas(SRC/'bake-tops.webp', 384, pad=24, group=True), 'bake-tops')   # 384 cells since 2026-12-18 (sharper toppings)
 save(cars(SRC/'race-cars.webp'), 'race-cars')
 save(Image.open(SRC/'bake-bg.webp').convert('RGB').resize((1024, 1536), Image.Resampling.LANCZOS), 'bake-bg', 93)
 for g in ('bake-cover', 'race-cover'):
