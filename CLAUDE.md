@@ -5232,3 +5232,22 @@ Sky Pass tasks like the reference's full list (2026-12-18, user photos of all Go
 (`gearhall` any run 3; Solo Sanctum entries 2; Moonless Deep / Spirit Pet Haven bosses 3; Starwoven Labyrinth bosses 1 / 2 / 4: `rlHallTick` in
 realms.js ticks `hall_<id>` with the bosses defeated), Cloud War defenders 10 / 20 (`cloudkill`, ticked per defender in gear-ui.js), EXP Forest 2,
 tomb chests 1, Guild War 2, Star Duel 2 (`duel`, every duel fight), a Gathering 1, fishing 1. 40 season tasks now. Placeholders.
+
+## Elder Glyphs (2026-12-18)
+User photos of the reference's "Ancient Will" (altar with four token slots and a centre skill, "Equip 4 pieces of 4-Star Purple tokens",
+Skill use 0/2 + Skill Expansion, Smelt / Advance / Enhance, Will Essence per kind, Faith Temple with Spirit / Perfect / Supreme Orb and a prize
+list, "Fallen God Wars" zone of the weekday, Sunday Chaos Zone drops all). Our own version: `src/glyphs.js` (rules `Glyphs`, UI below `GLYPHS_UI`,
+CSS "Elder Glyphs" `.gl-*`), screen `glyphs`, Level road Lv. 950 (`glyphs`), Upgrade Hall card, Guide card (Gear), bag cards (`glyph` flag).
+- Ten kinds: Primordial dew frost bloom storm ember gale (Elder Isles + Wishing Oak), Demigod moon star sky (Oak only), Supreme Dawnwyrm (Prism Orb
+  only). A piece {k, s slot Crown / Ring / Codex / Talisman, q Blue / Purple / Orange / Red, st 1-5★, t tier = 1 + (Lv - 950) / 50}; base ATK 6,000
+  ARP 2,500 or HP 60,000 DEF 2,500 x quality / stars / tier / grade / slot enhance (Glyph Dust; Skyshard `glShard` = 100 dust).
+- Four of one kind on the altar light that kind's skill, Lv. = weakest piece's rank - 8 (Purple 4★ Lv. 1 ... Red 5★ Lv. 12), learned for good (`sk`);
+  2 in use (`use`), 3 once three skills reach Lv. 6. Skills are lasting stats (Dew HP Bonus .3 a level ... Dawnwyrm All Stats .15).
+- Advance: two more pieces of the same quality / stars / tier -> +1★ (after 5★ the next quality). Smelt -> dust. Will Essence per kind 0-10 (n+1
+  essences `glEss<Kind>`): flat + percent stats, +5% to that kind's pieces a level.
+- Elder Isles: Mon dew, Tue frost, Wed bloom, Thu storm, Fri ember, Sat gale, Sun Prism Rift (all Primordial); 2 runs a UTC day, 3 pieces + Skyshards +
+  15% essence; needs 60% of the curve power of its tier. Wishing Oak: Dew Orb 50,000 gold, Sun Orb 2,000 Moon Pearls, Prism Orb 60 prisms (x10),
+  prize lists in `Glyphs.orbs` (Demigod .02 / .1 / .5%, Dawnwyrm .05% Prism only).
+- Optional save `S.glyph {bag[], eq[4], en[4], uid, dust, sk{}, use[], es{}, isl{d,n}, cl}` (`Glyphs.valid`), stats via `Glyphs.bonus` in `stats()`.
+- Art (image model): `art-source/glyphs/{emblems,slots,items,altar,oak,isles}.webp` -> `glyph-*`, `forge-glShard`, `forge-glEss<Kind>` by
+  `scripts/build-glyphs-art.py`; chat preview: STORE. Placeholders throughout.

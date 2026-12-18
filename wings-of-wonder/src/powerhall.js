@@ -8,7 +8,7 @@ let hallTab = 'ready', hallOn = false;
 const HALL_TABS = [['ready', 'Ready'], ['gear', 'Gear'], ['pets', 'Pets'], ['looks', 'Looks'], ['spirit', 'Spirits'], ['growth', 'Growth']];
 // screens reached from the hall: going home from one of them comes back to the hall instead
 const HALL_SCREENS = ['cityForge', 'cityCraft', 'cityDevour', 'cityPet', 'cityCompanion', 'citySkill', 'fashion', 'titles', 'cityGuild', 'wingRoom', 'soulRoom',
-  'holyRoom', 'aegisRoom', 'auraRoom', 'radRoom', 'dragonRoom', 'starRoom', 'vineRoom', 'starmask', 'mind', 'advance', 'relics', 'grace', 'titans'];
+  'holyRoom', 'aegisRoom', 'auraRoom', 'radRoom', 'dragonRoom', 'starRoom', 'vineRoom', 'starmask', 'mind', 'glyphs', 'advance', 'relics', 'grace', 'titans'];
 function hallLv(v, pre = 'Lv. ') { return v ? pre + v : ''; }
 function hallTry(f) { try { return f(); } catch { return ''; } }
 function hallEntries() {
@@ -46,6 +46,7 @@ function hallEntries() {
     ['growth', 'Star Talents', "go('citySkill')", 'hud-combat', d('Talents', () => Talents.left(S) > 0), () => ''],
     ['growth', 'Rank Advance', "advanceOpen('home')", 'forge-advSigil', () => advDue(), () => hallLv(S.advance?.r, 'R')],
     ['growth', 'Mind', "mindOpen('home')", 'forge-mindChest', d('Mind', () => Mind.due(S)), () => ''],
+    ['growth', 'Elder Glyphs', "glyphsOpen('hall')", 'forge-glEssWyrm', d('Glyphs', () => Glyphs.due(S)), () => ''],
     ['growth', 'Ancient Titans', "titanOpen('shrine','home')", 'titan-lion', d('Titans', () => Titans.due(S, WonderProgress.level(S.xp))), () => ''],
     ['growth', 'Relics', "relicsOpen('home')", 'relic-embercrown', d('Relics', () => Relics.due(S)), () => { const n = Object.keys(S.relics?.own || {}).length; return n ? n + ' / 12' : ''; }],
     ['growth', 'Starlight Grace', "graceOpen('home')", 'grace-seal', d('Grace', () => Grace.due(S)), () => ''],

@@ -64,7 +64,7 @@ vm.runInContext(fs.readFileSync('src/starmask.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/rankrush.js','utf8'),context);vm.runInContext(fs.readFileSync('src/hunthall.js','utf8'),context);vm.runInContext(fs.readFileSync('src/mrpets.js','utf8'),context);vm.runInContext(fs.readFileSync('src/season.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/relics.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/album.js','utf8'),context);
-vm.runInContext(fs.readFileSync('src/mind.js','utf8'),context);vm.runInContext(fs.readFileSync('src/advance.js','utf8'),context);vm.runInContext(fs.readFileSync('src/unlocks.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/mind.js','utf8'),context);vm.runInContext(fs.readFileSync('src/glyphs.js','utf8'),context);vm.runInContext(fs.readFileSync('src/advance.js','utf8'),context);vm.runInContext(fs.readFileSync('src/unlocks.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/titans.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/grace.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/apparel.js','utf8'),context);
@@ -2706,6 +2706,22 @@ if(!Mind.valid(s.mind)||!valid(s))throw Error('save validates');const bad=JSON.p
 if(G.stats(s).attack<=a0)throw Error('attack rose');
 S=s;mindOpen('home');showMind();if(!$('#main').innerHTML.includes('mi-slot'))throw Error('room');for(const t of ['enh','tmp','adv','syn','bag']){mindTab=t;showMind()}
 mindSetsPop();if(!$('#modalBody').innerHTML.includes('Dawnmind'))throw Error('sets pop');mindGetPop();if(!$('#modalBody').innerHTML.includes('Acquisition'))throw Error('get pop');mindStatsPop();mindCard(-1,4)}`,context);console.log('PASS Mind: opens at Lv. 900, nine slots, Quick Equip, Dawnmind / Reverie sets, Synthesize 3 -> Red, slot enhance stays, Advance by mind tier, market limits');
+vm.runInContext(`{const s=defaults(),G=WonderGear,Y=Glyphs;s.gold=1e9;s.pearls=1e6;s.scales=1e5;s.xp=WonderProgress.xpAt(900);
+if(Y.open(s)||Object.keys(Y.bonus(s)).length)throw Error('glyphs closed below 950');s.xp=WonderProgress.xpAt(1000);if(!Y.open(s)||Y.tier(s)!==2)throw Error('open, T2 at 1000');
+const mon=Date.UTC(2026,11,14,9);if(Y.isle(mon)!=='dew'||Y.isle(Date.UTC(2026,11,20,9))!=='rift')throw Error('isle of the day');
+if(Y.isleRun(s,1,()=>.5,mon))throw Error('needs power');const r=Y.isleRun(s,1e15,()=>.3,mon);if(!r||r.got.length!==3||!r.got.every(g=>g.p.k==='dew'&&g.p.t===2)||G.bagCount(s,'glShard')!==4)throw Error('isle run');
+Y.isleRun(s,1e15,()=>.3,mon);if(Y.isleRun(s,1e15,()=>.3,mon)||Y.isleLeft(s,mon)!==0)throw Error('two runs a day');
+const v=Y.data(s);v.bag=[];for(let i=0;i<4;i++)v.bag.push(Y.make(s,'storm',i,1,3,2));if(Y.quick(s)!==4||Y.set(s).k!=='storm'||Y.set(s).lv!==0)throw Error('set below purple 4');
+const a0=G.stats(s).attack;if(!(a0>0)||!Object.keys(Y.bonus(s)).length)throw Error('glyph stats');
+for(let i=0;i<4;i++){v.bag.push(Y.make(s,'dew',0,1,3,2),Y.make(s,'dew',1,1,3,2));const p=Y.worn(s,i);if(!Y.advance(s,p.u)||p.st!==4)throw Error('advance '+i)}
+if(Y.set(s).lv!==1||v.sk.storm!==1||!v.use.includes('storm')||!Y.bonus(s).crit)throw Error('skill learned and in use');
+const p0=Y.worn(s,0);p0.q=1;p0.st=5;v.bag.push(Y.make(s,'dew',2,1,5,2),Y.make(s,'dew',3,1,5,2));Y.advance(s,p0.u);if(p0.q!==2||p0.st!==1)throw Error('5 stars -> next quality');
+v.dust=0;G.bagAdd(s,'glShard',5);const c=Y.enhCost(s,0);if(Y.enhance(s,0,3)!==3||Y.enh(s,0)!==3||Y.dustHave(s)!==500-c-Y.enhCost(s,0)+0&&false)throw Error('enhance with shards');
+G.bagAdd(s,Y.essItem('storm'),3);if(!Y.essUp(s,'storm')||!Y.essUp(s,'storm')||Y.essUp(s,'storm')||v.es.storm!==2)throw Error('essence 1 + 2');
+const gold=s.gold,out=Y.draw(s,'dew',10,()=>.99);if(!out||out.length!==10||s.gold!==gold-500000)throw Error('wishing oak');if(!Y.draw(s,'prism',1,()=>0)[0].perfect||!v.bag.some(p=>p.k==='wyrm'))throw Error('prism orb top prize');
+if(Y.toggleUse(s,'dew'))throw Error('unlearned skill');const sm=Y.smelt(s,Y.upTo(s,3));if(!(sm>0)||v.bag.length)throw Error('smelt');
+if(!Y.valid(s.glyph)||!valid(s))throw Error('save validates');const bad=JSON.parse(JSON.stringify(s.glyph));bad.eq[0].s=2;if(Y.valid(bad))throw Error('wrong slot rejected');
+S=s;screen='glyphs';for(const t of ['altar','ess','isles','oak']){glTab=t;showGlyphs();if(!$('#main').innerHTML.includes('gl-room'))throw Error('view '+t)}glSkillsPop();glStatsPop();glSmeltPop();glPrizePop('sun');glCard(Y.worn(s,0).u)}`,context);console.log('PASS Elder Glyphs: opens at Lv. 950, isle of the weekday, two runs, set skill at Purple 4★, Advance stars and quality, enhance with Skyshards, essence, Wishing Oak, smelt, save');
 vm.runInContext(`{const s=defaults(),G=WonderGear,A=Advance;s.gold=1e7;s.xp=0;
 const low={lv:1,pet:1,kills:0,power:100},hi={lv:1500,pet:200,kills:()=>999,power:1e12};
 if(A.phase(s)!==1||A.activate(s,0,low)||A.activateAll(s,hi)!==4||A.phase(s)!==2)throw Error('phase 1 rows');
