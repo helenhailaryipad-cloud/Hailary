@@ -5506,3 +5506,5 @@ Upgrade Hall card (Spirits), Power Up row, home Claim row "Moonbloom ripe", Guid
 User: "the background must not glow, shimmer or have a band running left to right and top to bottom; it must not draw the eye at all".
 `drawMergeHolo` draws only the dark teal-violet glass and a faint hex lattice (lines .06, dots .07), with no wave, twinkling cells, scan
 band or scanlines; the drifting gold motes (`drawBattleAtmosphere`) are no longer drawn in Dragon Merge. Eggs keep their own glow.
+Then a sky (same day, user: "a sky, not honeycombs; dark, closer to the game"): the nest background is a still dark dusk sky painting
+`merge-sky` (image model, `art-source/merge/sky.png`, `scripts/build-merge-sky.py`), drawn to cover the canvas height; no lattice any more.
