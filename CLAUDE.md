@@ -5322,3 +5322,9 @@ User: "this animation came out well, give every pair of wings the same; even the
 calibrated on 42-45) and the starter wings w0-w3 (from `WING_ROOT`). Home standing / riding and the Fashion stage use the calm flap for all of
 them. The light sweep inside the flapping halves is softer (`.wf-sweep` opacity .45, bands in screen mode) so dark wings (14) never flash white.
 Economy of wings (which looks move to shards / paid / gacha) is open: proposed to the user, not built.
+
+## One Start, small New hero chip (2026-12-18)
+User: "why press Start, then Start game again? nobody does that"; "the New hero slots are big, as if you must have three". The title's Start now
+enters the game at once with the hero last played (`heroStart` with the active slot); a small chip above it (face, name, "Lv.N · Change hero ›",
+`.ht-hero`) opens hero select. Hero select shows only the heroes she has as cards, plus ONE small dashed chip "+ New hero n/3" under them
+(`.hs-add`); its button reads Play. CSS "One Start" at the end of `stage.css`. Notes above about the title -> heroes -> Start game flow are outdated.

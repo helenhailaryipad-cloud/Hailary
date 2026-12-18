@@ -87,21 +87,23 @@ function heroCreate(slot, cls, name) {
 }
 // Title screen.
 function showTitle() {
+  // One Start goes straight into the game with the hero last played (user 2026-12-18: "why press Start twice?"); the small chip above it changes hero.
+  const r = heroRoster(), x = r.slots[r.active] || {}, n = r.slots.filter(Boolean).length;
   $('#main').innerHTML = `<section class="ht-room"><img class="ht-bg" src="${artPath('title-bg')}" alt=""><img class="ht-logo" src="assets/generated/logo-v2.webp" alt="Wings of Wonder">
-    <div class="ht-bottom"><span class="ht-server">◆ Sky Garden · ${esc(heroRoster().slots.filter(Boolean).length)} hero${heroRoster().slots.filter(Boolean).length === 1 ? '' : 'es'}</span>
-    <button class="ht-start" onclick="heroPick=null;go('heroes')">${denPlain}Start</button></div></section>`;
+    <div class="ht-bottom"><button class="ht-hero" onclick="heroPick=null;go('heroes')" aria-label="Change hero">${denPlain}<img src="${heroFace(x, r.active, r)}" alt=""><span><b>${esc(x.name || S.name || 'Reina')}</b><small>Lv.${fmt(x.lv || 1)} · ${n > 1 ? 'Change hero' : 'Heroes'} ›</small></span></button>
+    <button class="ht-start" onclick="heroPick=heroRoster().active;heroStart()">${denPlain}Start</button></div></section>`;
 }
 // Character select: up to three heroes on the left, the chosen one large, Start game.
 function showHeroes() {
   const r = heroRoster(); if (heroPick === null || (!r.slots[heroPick] && heroPick !== -1)) heroPick = r.active;
   const list = r.slots.map((x, i) => x ? `<button class="hs-slot ${i === heroPick ? 'on' : ''}" onclick="heroPick=${i};showHeroes()">${denPlain}<img src="${heroFace(x, i, r)}" alt=""><span><b>${esc(x.name)}</b><small>Lv.${fmt(x.lv)}</small></span></button>`
-    : `<button class="hs-slot add" onclick="heroNewName='';heroNewClass='archer';go('heroNew')">${denPlain}<i>+</i><span><b>New hero</b><small>Slot ${i + 1}</small></span></button>`).join('');
+    : '').join('') + (r.slots.some(x => !x) ? `<button class="hs-add" onclick="heroNewName='';heroNewClass='archer';go('heroNew')">${denPlain}<i>+</i>New hero <small>${r.slots.filter(Boolean).length}/${r.slots.length}</small></button>` : '');
   const x = r.slots[heroPick], cls = Heroes.classes.find(c => c.id === x?.cls) || Heroes.classes[0];
   const fig = cls.id !== 'archer' ? `<img class="hs-fig" src="${artPath(x?.look && HERO_ART[cls.id] ? HERO_ART[cls.id].art + '-look-' + x.look : cls.fig)}" alt="">` : heroPick === r.active ? `<img class="hs-fig live" src="${reinaWorldLookPath()}" alt="">` : x?.pic ? `<img class="hs-fig" src="${x.pic}" alt="">` : `<img class="hs-fig" src="${artPath('title-archer')}" alt="">`;
   $('#main').innerHTML = `<section class="hs-room"><img class="hs-bg" src="${artPath('title-select')}" alt="">
     <div class="hs-list">${list}</div>
     <div class="hs-stage">${fig}<div class="hs-info"><b>${esc(x?.name || '')}</b><small>${cls.name} · Lv.${fmt(x?.lv || 1)} · ⚔ ${fmt(x?.power || 0)}</small></div></div>
-    <div class="hs-bar"><button class="hs-back" data-back aria-label="Back to the title" onclick="go(heroesBack||'title');heroesBack=''">‹</button><button class="hs-go" onclick="heroStart()">${denPlain}Start game</button></div></section>`;
+    <div class="hs-bar"><button class="hs-back" data-back aria-label="Back to the title" onclick="go(heroesBack||'title');heroesBack=''">‹</button><button class="hs-go" onclick="heroStart()">${denPlain}Play</button></div></section>`;
   // Keep a picture of the playing hero for when another one is chosen.
   setTimeout(() => { if (screen !== 'heroes') return; const p = heroSnapshot(), f = heroFaceShot(), rr = heroRoster(); if (p || f) { rr.slots[rr.active] = { ...rr.slots[rr.active], pic: p || rr.slots[rr.active].pic || '', face: f || rr.slots[rr.active].face || '' }; heroRosterSave(rr); } }, 1500);
 }
