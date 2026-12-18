@@ -1503,7 +1503,7 @@ function guildJoin(s,id,now=Date.now()){
 // An AI guild whose AI leader is away (`away` in guildList) has an empty seat from the moment she joins. Guilds never vanish.
 const guildDays=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
 function guildVisit(s,now=Date.now()){const g=s.guild;if(!g)return false;const d=utcDay(now);if(g.seen===d)return false;
- if(g.role===0&&g.seen&&guildDays(g.seen,d)>=guildRules.awayDays){g.role=2;g.vac=now}g.seen=d;return true}
+ if(g.role===0&&g.id!=='own'&&g.seen&&guildDays(g.seen,d)>=guildRules.awayDays){g.role=2;g.vac=now}g.seen=d;return true}
 const guildClaimIn=(s,now=Date.now())=>{const g=s.guild;return g&&g.vac!==undefined&&g.role!==0?Math.max(0,g.vac+guildRules.claimMs-now):null};
 function guildClaimLead(s,now=Date.now()){if(guildClaimIn(s,now)!==0)return false;s.guild.role=0;delete s.guild.vac;return true}
 function guildCreate(s,name,crest=0){
