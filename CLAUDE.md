@@ -5416,3 +5416,10 @@ Left column as one grid (same day, user photo of the reference home: icons three
 grid of three columns; expanded, the events and promotions flow through it (`display:contents`), Star Rites first among the promotions
 (`homeGacha()` inside `.city-promos`, and in the folded row after Top-up / Elite Sale), the fold arrow is the last cell (`order:1`). It ends
 above the left pet at 590 x 690 ... 1180 x 820.
+Home icons, second look (same day, user: "no plates hung on the icons; the time small and pale green under the name like the reference;
+smaller icons that never overlap; even rows, no lonely icon below; never onto the pets or the heroes"): the time of Vow / Elite Sale / Sky Pass
+(`small.city-time`) and Fishing's Open / "in ..." sit UNDER the caption as small pale-green text with a thin dark-green outline (no pill); icons
+are smaller (`--hglyph` min(5.9cqw, 4.3cqh)); the left block is a centred flex grid, `--cols` from `homeCols(n)`: full rows when the count allows
+(3 or 4 columns), at most 5 rows on a tall stage (height / width >= 1.3), 4 rows otherwise (590 x 690, landscape), so it ends above the pets; a
+short last row is centred; every cell has room for the caption and one time line; the fold arrow is a small line below. Recomputed on resize.
+Cloud War: a weak hero's fight is at most x2 the base time (`CLOUD_SLOW_MAX` 2, was 4; user: a free 15M hero needed "half an hour a boss").
