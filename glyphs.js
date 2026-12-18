@@ -3,8 +3,8 @@
 // skill, "Equip 4 pieces of 4-Star Purple tokens to activate", Skill use 0/2 + Skill Expansion, Smelt / Advance / Enhance, Will Essence
 // per token kind, Faith Temple with three orbs and a prize list, and the "Fallen God Wars" zone of the day, Monday to Sunday). Our names,
 // art and numbers; the sky / garden / light theme. Rules first (pure), UI below GLYPHS_UI. Opens at hero Lv. `openLv` 950.
-// Ten glyph kinds in three grades: Primordial (dew frost bloom storm ember gale: from the Elder Isles and the Wishing Oak), Demigod
-// (moon star sky: Wishing Oak only) and Supreme (Dawnwyrm: Prism Orb only). A glyph piece {u, k kind, s slot 0-3, q quality 0-3,
+// Twelve glyph kinds in three grades: Primordial (dew frost bloom storm ember gale: from the Elder Isles and the Wishing Oak), Demigod
+// (moon star sky: Wishing Oak only) and Supreme (Dawnwyrm, Wisp, Halo: Prism Orb only). A glyph piece {u, k kind, s slot 0-3, q quality 0-3,
 // st stars 1-5, t tier} sits in its slot on the altar (Crown, Ring, Codex, Talisman). Four pieces of ONE kind light that kind's skill;
 // its level 1-12 comes from the weakest piece (Purple 4★ = Lv. 1 ... Red 5★ = Lv. 12) and is kept for good (`sk`). Up to `useBase`
 // 2 skills are in use (`use`), a third once three skills reached Lv. 6. Enhance belongs to the SLOT (Glyph Dust; Skyshards = 100 dust).
@@ -14,16 +14,30 @@ const Glyphs = {
   grades: [{ id: 'pri', name: 'Primordial', mul: 1 }, { id: 'demi', name: 'Demigod', mul: 1.5 }, { id: 'sup', name: 'Supreme', mul: 2.2 }],
   // kind: emblem cell in glyph-emblems (4 x 3), grade, colour, kind of essence stats, skill [name, stat, per level]
   kinds: [
-    { id: 'dew', name: 'Dew', g: 0, cell: 0, col: '#2bb5a8', def: true, skill: ['Tidewell Grace', 'healthPercent', .3] },
-    { id: 'frost', name: 'Frost', g: 0, cell: 1, col: '#5b9be0', def: true, skill: ['Rimeguard', 'damageReduction', .2] },
-    { id: 'bloom', name: 'Bloom', g: 0, cell: 2, col: '#5fb04a', def: true, skill: ['Petal Ward', 'elementalDefensePercent', .4] },
-    { id: 'storm', name: 'Storm', g: 0, cell: 3, col: '#8a5ad8', skill: ['Thunderquill', 'crit', .2] },
-    { id: 'ember', name: 'Ember', g: 0, cell: 4, col: '#e8702a', skill: ['Cinder Surge', 'elementalAttackPercent', .4] },
-    { id: 'gale', name: 'Gale', g: 0, cell: 5, col: '#3fa7d8', skill: ['Skyrend Gust', 'penetrationPercent', .4] },
-    { id: 'moon', name: 'Moon', g: 1, cell: 6, col: '#6c74d8', skill: ['Lunar Edict', 'attackPercent', .35] },
-    { id: 'star', name: 'Star', g: 1, cell: 7, col: '#d9a42a', skill: ['Starfall Oath', 'damageBonus', .3] },
-    { id: 'sky', name: 'Sky', g: 1, cell: 8, col: '#7fb4e8', def: true, skill: ['Seraph Aegis', 'defensePercent', .5] },
-    { id: 'wyrm', name: 'Dawnwyrm', g: 2, cell: 9, col: '#e0628a', skill: ['Dawnwyrm Covenant', 'finalPercent', .15] }
+    { id: 'dew', name: 'Dew', g: 0, cell: 0, col: '#2bb5a8', def: true, skill: ['Tidewell Grace', 'healthPercent', .3],
+      ess: { health: 110000, defense: 2500, elementalDefense: 2000, healthPercent: 1.5, defensePercent: 3 } },
+    { id: 'frost', name: 'Frost', g: 0, cell: 1, col: '#5b9be0', def: true, skill: ['Rimeguard', 'damageReduction', .2],
+      ess: { health: 120000, dodge: .75, critResistance: 1.25, healthPercent: 1.5, defensePercent: 3 } },
+    { id: 'bloom', name: 'Bloom', g: 0, cell: 2, col: '#5fb04a', def: true, skill: ['Petal Ward', 'elementalDefensePercent', .4],
+      ess: { health: 120000, critResistance: .75, elementalDefense: 2500, healthPercent: 1.5, elementalDefensePercent: 3 } },
+    { id: 'storm', name: 'Storm', g: 0, cell: 3, col: '#8a5ad8', skill: ['Thunderquill', 'crit', .2],
+      ess: { attack: 6000, accuracy: .75, crit: 1.25, attackPercent: 1.5, elementalAttackPercent: 3 } },
+    { id: 'ember', name: 'Ember', g: 0, cell: 4, col: '#e8702a', skill: ['Cinder Surge', 'elementalAttackPercent', .4],
+      ess: { attack: 6000, critResistance: .75, elementalAttack: 2500, attackPercent: 1.5, penetrationPercent: 3 } },
+    { id: 'gale', name: 'Gale', g: 0, cell: 5, col: '#3fa7d8', skill: ['Skyrend Gust', 'penetrationPercent', .4],
+      ess: { attack: 5500, penetration: 2500, elementalAttack: 2000, attackPercent: 1.5, penetrationPercent: 3 } },
+    { id: 'moon', name: 'Moon', g: 1, cell: 6, col: '#6c74d8', skill: ['Lunar Edict', 'attackPercent', .35],
+      ess: { attack: 10000, penetration: 3000, damageBonus: 1.5, elementalAttack: 2000, damageReduction: 1.5 } },
+    { id: 'star', name: 'Star', g: 1, cell: 7, col: '#d9a42a', skill: ['Starfall Oath', 'damageBonus', .3],
+      ess: { attack: 9500, accuracy: 1.75, crit: 1, damageBonus: 1.5, critDamage: 1.5 } },
+    { id: 'sky', name: 'Sky', g: 1, cell: 8, col: '#7fb4e8', def: true, skill: ['Seraph Aegis', 'defensePercent', .5],
+      ess: { health: 200000, defense: 3000, damageBonus: 1.5, elementalDefense: 2000, damageReduction: 1.5 } },
+    { id: 'wyrm', name: 'Dawnwyrm', g: 2, cell: 9, col: '#e0628a', def: true, skill: ['Dawnwyrm Covenant', 'finalPercent', .15],
+      ess: { health: 300000, penetration: 2500, defense: 2500, damageBonus: 6, damageReduction: 6 } },
+    { id: 'wisp', name: 'Wisp', g: 2, cell: 12, col: '#d572c8', def: true, skill: ['Lantern Vigil', 'critDamage', 1.5],
+      ess: { health: 260000, accuracy: 1.25, critDamage: 6, elementalDefense: 4500, elementalDefensePercent: 6 } },
+    { id: 'halo', name: 'Halo', g: 2, cell: 13, col: '#e8a83a', skill: ['Halo Ascendant', 'crit', .25],
+      ess: { attack: 13000, dodge: 1.25, crit: 3.5, critResistance: 3.5, elementalAttack: 4500 } }
   ],
   slots: [
     { id: 'crown', name: 'Crown', kind: 'def' }, { id: 'ring', name: 'Ring', kind: 'atk' },
@@ -37,9 +51,8 @@ const Glyphs = {
   ],
   base: { atk: { attack: 6000, penetration: 2500 }, def: { health: 60000, defense: 2500 } },
   starGrow: .15, tierGrow: .25, enhStep: .03, essPieceBonus: 5,
-  // Will Essence per level (x grade mul): attacking kinds / guarding kinds
-  essStats: { atk: { attack: 20000, penetration: 8000, elementalAttack: 6000, attackPercent: .15, penetrationPercent: .3 },
-    def: { health: 400000, defense: 8000, elementalDefense: 6000, healthPercent: .15, defensePercent: .3 } },
+  // Will Essence: each kind its own five lines (`kinds[].ess` = Lv. 1); flat lines x level, percent lines +`essPctGrow` of Lv. 1 a level
+  essPctGrow: .15,
   // Elder Isles: one isle a UTC weekday (0 = Sunday: the Prism Rift drops every Primordial kind), `isleDaily` runs a day
   isleDays: ['rift', 'dew', 'frost', 'bloom', 'storm', 'ember', 'gale'], isleDaily: 2, islePieces: 3, isleEss: .15,
   isleOdds: [.55, .35, .09, .01],
@@ -49,12 +62,13 @@ const Glyphs = {
       table: [['wyrm', 0], ['demi', .02], ['ess', .3], ['q3', .2], ['q2', 2], ['q1', 15], ['shard', 20], ['q0', 0]] },
     { id: 'sun', name: 'Sun Orb', cur: 'pearls', cost: 2000, art: 'glyph-orb-sun', text: 'Moon Pearls for better glyphs.',
       table: [['wyrm', 0], ['demi', .1], ['ess', 1], ['q3', .8], ['q2', 6], ['q1', 30], ['shard', 25], ['q0', 0]] },
-    { id: 'prism', name: 'Prism Orb', cur: 'prisms', cost: 60, art: '', text: 'Prisms: the only way to the Dawnwyrm glyph.',
-      table: [['wyrm', .05], ['demi', .5], ['ess', 3], ['q3', 3], ['q2', 15], ['q1', 40], ['shard', 0], ['q0', 0]] }
+    { id: 'prism', name: 'Prism Orb', cur: 'prisms', cost: 60, art: '', text: 'Prisms: the only way to the Supreme glyphs (Dawnwyrm, Wisp, Halo).',
+      table: [['wyrm', .05], ['sess', .3], ['demi', .5], ['ess', 3], ['q3', 3], ['q2', 15], ['q1', 40], ['shard', 0], ['q0', 0]] }
   ],
-  pct: new Set(['attackPercent', 'healthPercent', 'defensePercent', 'penetrationPercent', 'elementalAttackPercent', 'elementalDefensePercent', 'damageBonus', 'damageReduction', 'crit', 'finalPercent']),
+  pct: new Set(['attackPercent', 'healthPercent', 'defensePercent', 'penetrationPercent', 'elementalAttackPercent', 'elementalDefensePercent', 'damageBonus', 'damageReduction', 'crit', 'finalPercent', 'accuracy', 'dodge', 'critResistance', 'critDamage']),
   kind(id) { return this.kinds.find(k => k.id === id); },
   essItem(k) { return 'glEss' + this.kind(k).name.replace('Dawnwyrm', 'Wyrm'); },
+  supreme() { return this.kinds.filter(k => k.g === 2).map(k => k.id); },
   lv(s) { return globalThis.WonderProgress ? globalThis.WonderProgress.level(s.xp || 0) : 1; },
   open(s) { return this.lv(s) >= this.openLv; },
   tier(s) { return Math.max(1, Math.min(this.tierMax, 1 + Math.floor((this.lv(s) - this.openLv) / this.tierStep))); },
@@ -103,8 +117,8 @@ const Glyphs = {
     if (v.use.length >= this.useCap(s)) return false; v.use.push(k); return true;
   },
   essFx(k, n) {
-    const K = this.kind(k), m = this.grades[K.g].mul, o = {};
-    if (n > 0) for (const [key, val] of Object.entries(this.essStats[K.def ? 'def' : 'atk'])) o[key] = this.round(key, val * m * n);
+    const K = this.kind(k), o = {};
+    if (n > 0) for (const [key, val] of Object.entries(K.ess)) o[key] = this.round(key, this.pct.has(key) ? val * (1 + (n - 1) * this.essPctGrow) : val * n);
     return o;
   },
   bonus(s) {
@@ -206,8 +220,8 @@ const Glyphs = {
     for (const [w, pct] of o.table) { a += pct; if (r < a) { what = w; break; } }
     const T = this.tier(s), slot = Math.floor(rng() * 4);
     if (what === 'shard') { const n = 2 + Math.floor(rng() * 3); globalThis.WonderGear.bagAdd(s, 'glShard', n); return { kind: 'shard', n }; }
-    if (what === 'ess') { const k = this.kinds.filter(x => x.g < 2)[Math.floor(rng() * 9)].id; globalThis.WonderGear.bagAdd(s, this.essItem(k), 1); return { kind: 'ess', k }; }
-    if (what === 'wyrm' || what === 'demi') { const k = what === 'wyrm' ? 'wyrm' : ['moon', 'star', 'sky'][Math.floor(rng() * 3)]; return { kind: 'piece', perfect: true, ...this.add(s, this.make(s, k, slot, 2, 1, T)) }; }
+    if (what === 'ess' || what === 'sess') { const pool = this.kinds.filter(x => what === 'sess' ? x.g === 2 : x.g < 2), k = pool[Math.floor(rng() * pool.length)].id; globalThis.WonderGear.bagAdd(s, this.essItem(k), 1); return { kind: 'ess', k }; }
+    if (what === 'wyrm' || what === 'demi') { const g = what === 'wyrm' ? this.supreme() : ['moon', 'star', 'sky'], k = g[Math.floor(rng() * g.length)]; return { kind: 'piece', perfect: true, ...this.add(s, this.make(s, k, slot, 2, 1, T)) }; }
     const q = +what.slice(1); return { kind: 'piece', ...this.add(s, this.make(s, this.primordial()[Math.floor(rng() * 6)], slot, q, 1 + (q >= 2 && rng() < .3 ? 1 : 0), T)) };
   },
   draw(s, id, n = 1, rng = Math.random) {
@@ -251,7 +265,7 @@ const GL_SPOTS = [[23, 50], [77, 50], [13, 78], [87, 78]];     // Crown, Ring, C
 const GL_ISLES = { dew: [14, 14], frost: [79, 13], bloom: [15, 35], rift: [48, 38], storm: [83, 32], ember: [15, 56], gale: [79, 57] };
 function glyphsOpen(from) { glFrom = from || 'home'; go('glyphs'); }
 function glyphsBack() { go(glFrom === 'bag' ? 'cityBag' : 'home'); }
-function glEmblem(k, cls = 'gl-em') { const c = Glyphs.kind(k).cell; return `<i class="${cls}" style="background-image:url('${artPath('glyph-emblems')}');background-position:${(c % 4) * 100 / 3}% ${Math.floor(c / 4) * 50}%"></i>`; }
+function glEmblem(k, cls = 'gl-em') { const c = Glyphs.kind(k).cell; return `<i class="${cls}" style="background-image:url('${artPath('glyph-emblems')}');background-position:${(c % 4) * 100 / 3}% ${Math.floor(c / 4) * 100 / 3}%"></i>`; }
 function glSlotArt(s) { return `<i class="gl-sl" style="background-image:url('${artPath('glyph-slots')}');background-position:${(s % 2) * 100}% ${Math.floor(s / 2) * 100}%"></i>`; }
 function glStars(n) { return '★'.repeat(n); }
 function glTile(p, extra = '', on = '') {
@@ -325,13 +339,14 @@ function glUse(k) { if (!Glyphs.toggleUse(S, k)) return toast('All skill slots a
 function glStatsPop() { const b = Glyphs.bonus(S); glPop(`<div class="gl-card"><h3>Elder Glyphs stats</h3><ul class="gl-rows">${Object.keys(b).length ? glRows(b) : '<li><span>Nothing yet</span></li>'}</ul><p class="gl-note">Resolve ${fmt(Glyphs.total(S))}: glyphs on the altar, skills in use and every Will Essence.</p></div>`); }
 function glEssView() {
   const v = Glyphs.peek(S), k = glEssK, K = Glyphs.kind(k), n = v.es?.[k] || 0, why = Glyphs.essWhy(S, k), item = Glyphs.essItem(k);
-  const chips = Glyphs.kinds.map(x => `<button class="gl-kind ${x.id === k ? 'on' : ''}" onclick="glEssK='${x.id}';showGlyphs()">${denPlain}${glEmblem(x.id)}<small>${x.name} ${v.es?.[x.id] || 0}</small>${Glyphs.open(S) && !Glyphs.essWhy(S, x.id) ? '<i class="gl-dot"></i>' : ''}</button>`).join('');
+  const grades = Glyphs.grades.map((g, i) => `<button class="${K.g === i ? 'on' : ''}" onclick="glEssK='${Glyphs.kinds.find(x => x.g === i).id}';showGlyphs()">${denPlain}${g.name}</button>`).join('');
+  const chips = Glyphs.kinds.filter(x => x.g === K.g).map(x => `<button class="gl-kind ${x.id === k ? 'on' : ''}" onclick="glEssK='${x.id}';showGlyphs()">${denPlain}${glEmblem(x.id)}<small>${x.name} ${v.es?.[x.id] || 0}</small>${Glyphs.open(S) && !Glyphs.essWhy(S, x.id) ? '<i class="gl-dot"></i>' : ''}</button>`).join('');
   return `<div class="gl-essstage" style="--gl-bg:url('${artPath('glyph-altar')}');--kc:${K.col}">${glEmblem(k, 'gl-bigem')}<span class="gl-esslv">${K.name} Essence · Lv. ${n}/${Glyphs.essMax}</span><span class="gl-essb">${K.name} glyph base stats +${n * Glyphs.essPieceBonus}%</span></div>
     <div class="gl-esspanel"><ul class="gl-rows">${glRows(Glyphs.essFx(k, n), n < Glyphs.essMax ? Glyphs.essFx(k, n + 1) : null)}</ul>
       <div class="gl-essbuy"><span class="gl-cost${Glyphs.have(S, item) < n + 1 ? ' low' : ''}" onclick="bagOpen('i:${item}')">${bagIcon(item)}<small>${fmt(Glyphs.have(S, item))}/${n + 1}</small></span>
       <button class="gl-btn${why ? ' off' : ''}" onclick="${why ? `toast('${esc(why)}')` : `glEssUp('${k}')`}">${denPlain}${n ? 'Upgrade' : 'Activate'}</button></div>
-      <p class="gl-note small">${K.g ? 'Demigod / Supreme essences come from the Wishing Oak.' : 'Essences: the Elder Isle of ' + K.name + ' (' + glIsleDay(k) + '), the Sunday Prism Rift and the Wishing Oak.'}</p></div>
-    <div class="gl-kinds wide">${chips}</div>`;
+      <p class="gl-note small">${K.g === 2 ? 'Supreme essences come only from the Prism Orb of the Wishing Oak.' : K.g ? 'Demigod essences come from the Wishing Oak.' : 'Essences: the Elder Isle of ' + K.name + ' (' + glIsleDay(k) + '), the Sunday Prism Rift and the Wishing Oak.'}</p></div>
+    <div class="gl-esskinds"><div class="gl-grades">${grades}</div><div class="gl-kinds wide">${chips}</div></div>`;
 }
 function glEssUp(k) { if (!Glyphs.essUp(S, k)) return; save(); showGlyphs(); toast(Glyphs.kind(k).name + ' Essence Lv. ' + Glyphs.peek(S).es[k]); }
 function glIsleDay(k) { const i = Glyphs.isleDays.indexOf(k); return ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][i] || ''; }
@@ -347,7 +362,7 @@ function glIslesView() {
       <div class="gl-isleacts"><span>Runs today <b>${Math.max(0, left)}/${Glyphs.isleDaily}</b></span><span>Recommended ⚔ ${fmt(Glyphs.isleNeed(S))}</span>
       <button class="gl-btn${why ? ' off' : ''}" onclick="${why ? `toast('${esc(why)}')` : 'glIsleGo()'}">${denPlain}${cleared ? 'Sweep' : 'Challenge'}</button></div></div>`;
 }
-function glEmblemCell(c) { return `<i class="gl-em" style="background-image:url('${artPath('glyph-emblems')}');background-position:${(c % 4) * 100 / 3}% ${Math.floor(c / 4) * 50}%"></i>`; }
+function glEmblemCell(c) { return `<i class="gl-em" style="background-image:url('${artPath('glyph-emblems')}');background-position:${(c % 4) * 100 / 3}% ${Math.floor(c / 4) * 100 / 3}%"></i>`; }
 function glIsleGo() {
   const r = Glyphs.isleRun(S, stats().power); if (!r) return; if (typeof trailTick === 'function') trailTick('glyphisle'); save(); showGlyphs();
   resultShow({ title: r.first ? 'Isle cleared!' : 'Swept!', kicker: glIsleName(r.isle) + ' · T' + r.tier, win: true,
@@ -361,11 +376,11 @@ function glOakView() {
   return `<div class="gl-oakstage" style="--gl-bg:url('${artPath('glyph-oak')}')"><div class="gl-orbtabs">${tabs}</div>
       <div class="gl-orb">${o.art ? `<img src="${artPath(o.art)}" alt="">` : glEmblemCell(10)}</div>
       <button class="gl-prizes" onclick="glPrizePop('${o.id}')">${denPlain}Prize list</button></div>
-    <div class="gl-oakpanel"><h3>${o.name}</h3><p class="gl-note">${o.text} Each wish brings a glyph, Skyshards or an essence; the rarest are Demigod${o.id === 'prism' ? ' and Dawnwyrm' : ''} glyphs.</p>
+    <div class="gl-oakpanel"><h3>${o.name}</h3><p class="gl-note">${o.text} Each wish brings a glyph, Skyshards or an essence; the rarest are Demigod${o.id === 'prism' ? ' and Supreme' : ''} glyphs.</p>
       <div class="gl-oakacts">${[1, 10].map(n => { const why = Glyphs.orbWhy(S, o.id, n); return `<button class="gl-btn${n === 10 ? ' gold' : ''}${why ? ' off' : ''}" onclick="${why ? `toast('${esc(why)}')` : `glDraw('${o.id}',${n})`}">${denPlain}Wish ×${n}<small>${cur}${fmt(o.cost * n)}</small></button>`; }).join('')}</div>
       <p class="gl-note small">You have ${cur} ${fmt(have)}.</p></div>`;
 }
-function glPrizeName(w) { return { wyrm: 'Dawnwyrm glyph (Supreme)', demi: 'Demigod glyph (Moon / Star / Sky, Orange)', ess: 'Glyph Essence', q3: 'Red glyph', q2: 'Orange glyph', q1: 'Purple glyph', shard: 'Skyshards ×2-4', q0: 'Blue glyph' }[w]; }
+function glPrizeName(w) { return { wyrm: 'Supreme glyph (Dawnwyrm / Wisp / Halo)', demi: 'Demigod glyph (Moon / Star / Sky, Orange)', ess: 'Glyph Essence (Primordial / Demigod)', sess: 'Supreme Essence (Dawnwyrm / Wisp / Halo)', q3: 'Red glyph', q2: 'Orange glyph', q1: 'Purple glyph', shard: 'Skyshards ×2-4', q0: 'Blue glyph' }[w]; }
 function glPrizePop(id) {
   const o = Glyphs.orb(id), rest = 100 - o.table.reduce((a, r) => a + r[1], 0);
   const rows = o.table.map(([w, p], i) => i === o.table.length - 1 ? [w, p + rest] : [w, p]).filter(r => r[1] > 0).map(([w, p]) => `<li><span>${glPrizeName(w)}</span><b>${+p.toFixed(3)}%</b></li>`).join('');
