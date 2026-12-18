@@ -311,7 +311,9 @@ function realmRules() {
    <li>Merge spends several entries on one run for that many times the loot. Sweep repeats your best cleared floor without a fight.</li>
    <li>${Realms.free} free entries per realm a day (00:00 UTC), up to ${Realms.buyMax} more for ${Realms.buyPrice} prisms each.</li><li>The last realm, ${Realms.list.find(r => r.paid).name}, has no free entries: entries cost ${fmt(Realms.list.find(r => r.paid).paid)} Moon Pearls, then each entry doubles, up to ${Realms.paidMax} a day (reset at 00:00 UTC).</li></ul>`);
 }
-function realmSweep(id) { const out = Realms.sweep(S, id, realmMerge); if (!out) return; if (typeof trailTick === 'function') trailTick('realm'); save(); wallet(); realmMerge = 1; showRealm(id); resultShow({ title: 'Swept!', kicker: Realms.get(id).name + ' · ' + rlF(id, out.floor) + (out.merge > 1 ? ' · Merge ×' + out.merge : ''), win: true, body: `<div class="bag-gains">${rlGains(out.reward)}</div>`, buttons: [['Collect', 'gold', '']] }); }
+// Sky Pass tasks per gear hall (2026-12-18): 'gearhall' = any gear hall run, 'hall_<id>' = bosses defeated there (a run of the personal Solo Sanctum = 1)
+function rlHallTick(id, out) { const R = Realms.get(id); if (!R?.gear) return; trailTick('gearhall'); trailTick('hall_' + id, R.personal ? 1 : Math.max(1, out?.kills?.length || 0)); }
+function realmSweep(id) { const out = Realms.sweep(S, id, realmMerge); if (!out) return; if (typeof trailTick === 'function') { trailTick('realm'); rlHallTick(id, out); } save(); wallet(); realmMerge = 1; showRealm(id); resultShow({ title: 'Swept!', kicker: Realms.get(id).name + ' · ' + rlF(id, out.floor) + (out.merge > 1 ? ' · Merge ×' + out.merge : ''), win: true, body: `<div class="bag-gains">${rlGains(out.reward)}</div>`, buttons: [['Collect', 'gold', '']] }); }
 function realmGo(id) {
   const f = realmFloor, power = stats().power;
   if (Realms.left(S, id) < 1) return realmNotice(id);
@@ -321,7 +323,7 @@ function realmGo(id) {
     if (Realms.get(id).gear) return rlPop(`<h2>Not yet</h2><p>This boss of T${f} needs <b>Lv. ${Math.min(...out.strong.map(b => Realms.gearLv(f, b)))}</b>; you are Lv. ${Realms.heroLv(S)}. Your entry is kept.</p>`);
     return rlPop(`<h2>Too strong for now</h2><p>The ready bosses on ${f}F need power <b>${fmt(Math.min(...out.strong.map(b => Realms.need(id, f, b))))}</b>; you have ${fmt(power)}. Your entry is kept.</p><button class="gd-big" onclick="$('#modal').close();go('cityForge')">${denPlain}Power Up</button>`);
   }
-  if (typeof trailTick === 'function') trailTick('realm');
+  if (typeof trailTick === 'function') { trailTick('realm'); rlHallTick(id, out); }
   save(); wallet(); realmMerge = 1; realmRunView(id, f, out);
 }
 function realmRunView(id, f, out) {
