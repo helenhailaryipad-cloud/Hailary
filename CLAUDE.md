@@ -5407,3 +5407,8 @@ top. Short home captions `HOME_SHORT` / `homeCap` in app.js (Holiday, Fest, Trea
 Starter; full names stay in aria-label). Place tag sits under the wallet (`calc(3% + 37px)`), the Rush card under it, the right column and
 Daily ... follow (on screens under 820 px tall the Rush card drops its picture). Fixed: the Star Rites home card's ultra art (`.ff-pair`) took
 the caption band's style and showed an empty ivory box. Checked 590 x 690, 820 x 1180, 1024 x 1366, 1180 x 820 (no caption touches another).
+Star Rites as an icon (same day, user: "define the gacha like all the other icons; the square card is limp and not noticeable"): `homeGacha()`
+returns a normal home icon `.city-icon.city-rites` (painted altar `left-rites`, image model with left-elite as style reference,
+`art-source/ui/left-rites.webp`, `build-hunt-art.py`; caption "Star Rites", the red "!" dot for a free pull, no time pill) in the left column's
+4th row under the promotions (shown folded too). The old `.city-gacha` card is no longer drawn; the tutorial points at `.city-rites`. A time
+pill next to a "!" dot shifts left so the dot never covers it.

@@ -22091,3 +22091,7 @@ html body #stage #main .city-hud .city-left-events .city-icon{justify-content:fl
  html body #stage #main .city-hud .city-jobs{top:max(48.5%,calc(3% + 138px + 4 * (var(--hglyph) + var(--hcap) * 1.1 + 4px)))!important}
 }
 html body #stage #main .city-hud .city-left-events{z-index:6}
+/* Star Rites as a home icon (2026-12-18): same look as the other icons, in the left column under the promotions (also when folded) */
+html body #stage #main .city-hud .city-left-events>.city-rites{position:relative;grid-row:4;grid-column:1;justify-self:start;width:25%;margin:.4cqh 0 0;pointer-events:auto;display:flex;flex-direction:column;align-items:center;padding:0;background:none;border:0}
+html body #stage #main .city-hud .city-rites .city-glyph img{object-fit:contain;filter:drop-shadow(0 0 5px #ffe08a) drop-shadow(0 2px 3px #5a3a8a55)}
+html body #stage #main .city-hud .city-glyph:has(.city-notice) .city-left-time{left:38%!important}

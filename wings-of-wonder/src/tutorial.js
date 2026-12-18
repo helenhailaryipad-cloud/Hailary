@@ -24,7 +24,7 @@ const Tutorial = {
       powerHall: ['.ph-tabs button', 'Cards with a red dot can be done right now. Come here whenever you have new materials.'] } },
     { id: 'rites', done: (s) => typeof Rites !== 'undefined' && !Rites.freeReady(s), at: {
       powerHall: ['[data-back]', 'Back home: the stars are waiting.'],
-      home: ['.city-gacha', 'The Star Rites give one free pull every day. Tap the card.'],
+      home: ['.city-rites', 'The Star Rites give one free pull every day. Tap Star Rites.'],
       rites: ['.ra-pull.one', 'Tap Free Pull and see what the stars bring.'] } },
     { id: 'daily', ok: 'mustdo', done: () => false, at: {
       rites: ['[data-back]', 'Lovely! Back home now.'],
