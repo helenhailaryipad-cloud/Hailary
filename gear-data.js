@@ -1457,13 +1457,15 @@ function validSocial(v){
 const guildRules={createGold:2000,maxLevel:10,memberBase:20,memberStep:10,levelExp:1000,
  signFund:200,signContrib:20,signCoins:20,signActivity:200,aiActivity:100,
  goldDonate:1000,goldTimes:3,goldFund:1000,goldGain:50,gemDonate:50,gemTimes:1,gemFund:1500,gemGain:150,
- bossHits:3,bossHp:60000,bossHpPow:10,bossCoins:100,bossXp:300,bossXpPerLv:3,reserveFund:300,academyCost:40,academyPerLevel:5,noteMax:120,speakerMax:60,
+ bossHits:3,bossHp:60000,bossHpPow:10,bossCoins:100,bossXp:300,bossXpPerLv:3,reserveFund:300,academyCost:100,academyPerLevel:3,noteMax:120,speakerMax:60,
  envCost:100,envShares:5,envSendMax:3,envGain:50};
 const guildUpFund=lv=>2000*lv*lv;
 const guildSignBoxes=[{at:300,items:{chest1:1}},{at:500,items:{chest2:1,wish:1}}];
-const guildAcademy=[{key:'attack',name:'ATK',step:60},{key:'health',name:'HP',step:600},{key:'penetration',name:'ARP',step:18},{key:'defense',name:'DEF',step:45},
- {key:'dodge',name:'Dodge',step:.2},{key:'accuracy',name:'Accuracy',step:.2},{key:'attackPercent',name:'ATK%',step:.75},{key:'healthPercent',name:'HP Bonus',step:.75},
- {key:'damageBonus',name:'DMG Bonus',step:.45},{key:'defensePercent',name:'DEF Bonus',step:.75},{key:'elementalAttack',name:'ELEM. ATK',step:30},{key:'elementalDefense',name:'ELEM. DEF',step:30}];
+const guildAcademy=[{key:'attack',name:'ATK',step:100},{key:'health',name:'HP',step:1000},{key:'penetration',name:'ARP',step:30},{key:'defense',name:'DEF',step:75},
+ {key:'dodge',name:'Dodge',step:.33},{key:'accuracy',name:'Accuracy',step:.33},{key:'attackPercent',name:'ATK%',step:1.25},{key:'healthPercent',name:'HP Bonus',step:1.25},
+ {key:'damageBonus',name:'DMG Bonus',step:.75},{key:'defensePercent',name:'DEF Bonus',step:1.25},{key:'elementalAttack',name:'ELEM. ATK',step:50},{key:'elementalDefense',name:'ELEM. DEF',step:50}];
+// Academy scale 2 (2026-12-18): 30 levels at most (3 a guild level); older saves (no `av`) had 50 levels at 3/5 of these steps.
+const guildAcademyOld=50;
 const guildAcademyKeys=new Set(guildAcademy.map(a=>a.key)),guildOldSkills={atk:'attack',hp:'health',def:'defense'};
 const guildList=[{id:'dawn',name:'Dawnfeather',crest:0,exp:4200,members:['nyra','kael','wren','juno','lumi']},{id:'moon',name:'Moonbloom',crest:1,exp:2300,members:['vesper','briar','thane']},
  {id:'star',name:'Starwhisper',crest:2,exp:6900,members:['orin','pip','lumi','wren','juno','thane']}];
@@ -1484,13 +1486,14 @@ function guildState(s,now=Date.now()){
  const day=utcDay(now),today=g.day===day,week=utcWeek(now),academy={};
  for(const [k,n] of Object.entries(g.skills||{}))if(guildOldSkills[k])academy[guildOldSkills[k]]=n;
  Object.assign(academy,g.academy);
- const out={...g,lv:g.lv??guildLevel(g.exp||0).lv,fund:g.fund??0,note:g.note??guildNoteText,speaker:g.speaker??guildSpeakerText,academy,day,signed:today&&g.signed,
+ if(g.av!==2)for(const k of Object.keys(academy))academy[k]=Math.min(guildAcademyCap(guildRules.maxLevel),Math.ceil(academy[k]*3/5));
+ const out={...g,av:2,lv:g.lv??guildLevel(g.exp||0).lv,fund:g.fund??0,note:g.note??guildNoteText,speaker:g.speaker??guildSpeakerText,academy,day,signed:today&&g.signed,
   gold:today?g.gold:0,gems:today?g.gems:0,hits:today?g.hits:0,dmg:today?g.dmg:0,bossDone:today&&g.bossDone,box:today?g.box||0:0,reserved:g.role!==0||today&&!!g.reserved,
   envGot:today?{...g.envGot}:{},envSent:today?g.envSent||0:0,week,bought:g.week===week?{...g.bought}:{},members:[...g.members]};
  delete out.skills;delete out.exp;return out;
 }
 const guildPack=g=>{const out={...g};out.members=[...g.members];if(g.role!==0)delete out.reserved;return out};
-const guildFresh=(t,role,members)=>({id:t.id,name:t.name,crest:t.crest,role,lv:t.lv,fund:t.fund||0,contrib:0,coins:0,academy:{},members,day:'',signed:false,gold:0,gems:0,hits:0,dmg:0,bossDone:false,week:'',bought:{}});
+const guildFresh=(t,role,members)=>({id:t.id,name:t.name,crest:t.crest,role,lv:t.lv,fund:t.fund||0,contrib:0,coins:0,academy:{},av:2,members,day:'',signed:false,gold:0,gems:0,hits:0,dmg:0,bossDone:false,week:'',bought:{}});
 function guildJoin(s,id){
  const t=guildList.find(x=>x.id===id);if(!t||s.guild)return false;
  const lv=guildLevel(t.exp);s.guild=guildFresh({...t,lv:lv.lv,fund:lv.into*2},2,[...t.members]);return true;
@@ -1616,7 +1619,7 @@ function validGuild(g){
   &&opt(g.envGot,o=>!!o&&typeof o==='object'&&!Array.isArray(o)&&Object.entries(o).length<=20&&Object.entries(o).every(([k,n])=>k.length<=40&&int(n)&&n<=1e5))
   &&typeof g.signed==='boolean'&&typeof g.bossDone==='boolean'&&Number.isInteger(g.gold)&&g.gold>=0&&g.gold<=guildRules.goldTimes&&Number.isInteger(g.gems)&&g.gems>=0&&g.gems<=guildRules.gemTimes
   &&Number.isInteger(g.hits)&&g.hits>=0&&g.hits<=guildRules.bossHits
-  &&opt(g.skills,o=>levels(o,new Set(Object.keys(guildOldSkills)),guildRules.maxLevel*2))&&opt(g.academy,o=>levels(o,guildAcademyKeys,guildAcademyCap(guildRules.maxLevel)))
+  &&opt(g.skills,o=>levels(o,new Set(Object.keys(guildOldSkills)),guildRules.maxLevel*2))&&opt(g.av,n=>n===2)&&opt(g.academy,o=>levels(o,guildAcademyKeys,g.av===2?guildAcademyCap(guildRules.maxLevel):guildAcademyOld))
   &&Array.isArray(g.members)&&g.members.length<=20&&new Set(g.members).size===g.members.length&&g.members.every(id=>Object.hasOwn(socialById,id))
   &&!!g.bought&&typeof g.bought==='object'&&Object.entries(g.bought).every(([id,n])=>guildShop.some(w=>w.id===id&&Number.isInteger(n)&&n>0&&n<=w.limit));
 }
