@@ -21200,3 +21200,5 @@ html.fx-noglow .ff-floor{display:none!important}
 .bkr-pop{position:fixed;z-index:99999;pointer-events:none;transform:translate(-50%,-50%);font:900 clamp(30px,6vw,52px)/1 Georgia,serif;color:#fff;-webkit-text-stroke:2px var(--c);paint-order:stroke fill;text-shadow:0 0 14px var(--c),0 4px 0 #b0306a;animation:bkr-pop 1.05s cubic-bezier(.2,1.5,.4,1) forwards}
 @keyframes bkr-pop{0%{transform:translate(-50%,-50%) scale(.2);opacity:0}25%{transform:translate(-50%,-80%) scale(1.15);opacity:1}75%{opacity:1}100%{transform:translate(-50%,-160%) scale(1);opacity:0}}
 @media (prefers-reduced-motion:reduce){#stage #main .bkr-twk{animation:none;opacity:.7}}
+/* SP grand wings (2026-12-17): Dragon Hoard's Hoardblade Seraph carries an SP badge (pink-violet like the ultra prizes). */
+html body #stage #main .ra-room .ra-orb>span>i.ra-rar.r-sp,#modal .ri-card.r-sp .ri-stage>i.ri-rar{background:linear-gradient(#ff8af0,#a030d0)}

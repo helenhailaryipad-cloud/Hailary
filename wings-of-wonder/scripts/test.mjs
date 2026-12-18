@@ -2941,7 +2941,7 @@ s.pact.wh=P.whClean(a);if(!valid(s))throw Error('wh save');const old={it:{wingPl
 s.pact.p='hero1';Album.add(s,'gl:0',4);const c0=Album.copies(s,'gl:0'),cw=P.whEmpty();if(!P.whStoreCard(s,cw,'gl:0',2,'R').ok||Album.copies(s,'gl:0')!==c0-2||cw.cd['gl:0']!==2||P.whStoreCard(s,cw,'pk:0',1,'R').ok)throw Error('wh cards in');
 if(!P.whTakeCard(t,cw,'gl:0',2,'A').ok||!Album.lv(t,'gl:0')||P.whClean(cw).cd['gl:0'])throw Error('wh cards out');
 // Star Rites spare copies: auras, UR skins, Moonwell set wings travel and count as won copies; the first copy and grand prizes stay
-const rv=Rites.state(s,T);rv.auras={moon:3};const sk=Object.values(Rites.skinsBy).flat()[0];rv.sk={[sk.id]:2};s.reinaFashion={...(s.reinaFashion||{}),wingSkins:['fashion-wing-33','fashion-wing-28']};rv.wc={'fashion-wing-33':2,'fashion-wing-28':3};
+const rv=Rites.state(s,T);rv.auras={moon:3};const sk=Object.values(Rites.skinsBy).flat().find(k=>!k.grand);rv.sk={[sk.id]:2};s.reinaFashion={...(s.reinaFashion||{}),wingSkins:['fashion-wing-33','fashion-wing-28']};rv.wc={'fashion-wing-33':2,'fashion-wing-28':3};
 const rw=P.whEmpty();if(P.whRtSpare(s,'aura:moon')!==2||P.whStoreRt(s,rw,'aura:moon',3,'R').ok||!P.whStoreRt(s,rw,'aura:moon',2,'R').ok||rv.auras.moon!==1)throw Error('wh aura in');
 if(!P.whStoreRt(s,rw,'skin:'+sk.id,1,'R').ok||rv.sk[sk.id]!==1||!P.whStoreRt(s,rw,'wing:fashion-wing-33',2,'R').ok||rv.wc['fashion-wing-33'])throw Error('wh skin / wings in');
 if(P.whRtOk('wing:fashion-wing-28')||P.whStoreRt(s,rw,'wing:fashion-wing-28',1,'R').ok||P.whRtOk('skin:hoarddrake'))throw Error('grand prizes bound');

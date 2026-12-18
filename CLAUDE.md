@@ -5178,3 +5178,13 @@ stage is boring and pale".
   ingredient, green tick when used, the next one gold and lifted), a "n / 6" counter, a warm light pool and twinkles around the bowl,
   and every ingredient lands with a splash (`bkrSplash`: the bowl gulps, a ring, coloured blobs and stars burst, a word "Splash!" /
   "Great!" ...). CSS "Cloud Bakery, second look".
+
+## Dragon Hoard SP wings (2026-12-17)
+User photos of the reference's new dragon gacha (SP "GleamEdge Wings", golden blade wings, "Draw ×1800 Get!"; ATK 24K, HP 240K, ARP / DEF 12K,
+DEF Bonus 10%). Our own: Hoardblade Seraph `fashion-wing-45` (image model: sprays of curved golden dragon-claw blades with amber ember gems and
+an amber dragon-eye jewel; `art-source/wings/wing-45.webp`, `build-rites-art.py wings 45`) is Dragon Hoard's grand prize now (`wings`,
+`wingName`, `sp: true` on the rite; certain at pull 1,800, grand band, Rite Seals 1,800). Stats `Rites.spWings` (ATK 1650, HP 16500, ARP / DEF
+550, DEF Bonus 10, All Stats 18; read by `wingStatsOf`), rarity `grandRar(rite)` SP (pink-violet badge, CSS "SP grand wings"). `grandOf` /
+`grandOwned` / `riteGrandArt` / collection check `wings` first. The MR elf Goldcrest Drakelet moved into the Hoard Skins (`skinsBy.ember`, first,
+w 1, keeps `grand` so it stays bound in the Friendship Warehouse) and is still the Resonance 'grand' blessing; the altar's right bubble shows it
+(MR). Home Star Rites card shows the SP wings while Dragon Hoard runs. Never sold (`PREMIUM_LOOKS`, `RITE_WINGS`), golden sparks (`RITE_WING_FX`).
