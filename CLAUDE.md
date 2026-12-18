@@ -5188,6 +5188,8 @@ an amber dragon-eye jewel; `art-source/wings/wing-45.webp`, `build-rites-art.py 
 `grandOwned` / `riteGrandArt` / collection check `wings` first. The MR elf Goldcrest Drakelet moved into the Hoard Skins (`skinsBy.ember`, first,
 w 1, keeps `grand` so it stays bound in the Friendship Warehouse) and is still the Resonance 'grand' blessing; the altar's right bubble shows it
 (MR). Home Star Rites card shows the SP wings while Dragon Hoard runs. Never sold (`PREMIUM_LOOKS`, `RITE_WINGS`), golden sparks (`RITE_WING_FX`).
+Repainted fuller the same day (user: "a bit bigger, they are bony"): amber stained-glass membrane between the blades, rows of golden
+scale-feathers, a second inner layer of blades; first painting kept as `wing-45-v1.webp`.
 
 ## Welcome windows on entering the game (2026-12-18)
 User photos of the reference's login ("after choosing the hero and entering, these three windows always pop up": offline Training EXP,

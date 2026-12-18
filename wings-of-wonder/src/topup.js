@@ -435,9 +435,19 @@ const LOGIN_IDLE_MIN = 10;
 let loginQ = [], loginOn = false;
 function loginPopsStart() {
   if (window.WOW_NO_GATE || (typeof tutActive === 'function' && tutActive())) return;
-  loginQ = ['idle', 'cache', 'weekly']; loginOn = true;
+  loginQ = ['idle', ...loginOffer()]; loginOn = true;
   try { localStorage.setItem('wow-first-pop', String(Date.now())); } catch (e) {}   // the starter pack waits its turn
   setTimeout(loginNext, 1300);
+}
+// One offer a UTC day at most, and a different one each day (user 2026-12-18: the reference pushes the same two top-ups at every login, as if
+// whoever enters must pay; we need not copy that): the day picks among the offers still on sale (Triple Treat, Weekly Packs, Stone Pack).
+function loginOffer(now = Date.now()) {
+  const day = Math.floor(now / 864e5); let seen = 0; try { seen = +localStorage.getItem('wow-login-offer') || 0; } catch (e) {}
+  if (seen === day) return [];
+  const all = ['cache', 'weekly', 'stone'].filter(k => k === 'cache' ? !Topup.allBought(S) : k === 'weekly' ? Topup.weekly.some(w => Topup.left(S, w.id)) : !Topup.stoneWeeks(S).find(x => x.ago === 0)?.bought);
+  if (!all.length) return [];
+  try { localStorage.setItem('wow-login-offer', String(day)); } catch (e) {}
+  return [all[day % all.length]];
 }
 function loginNext() {
   if (!loginOn) return;
@@ -463,6 +473,13 @@ function loginShow(k) {
     const rows = Topup.caches.map(c => { const left = Topup.left(S, c.id); return `<div class="lp-crow ${left ? '' : 'out'}"><div class="lp-cbox"><img src="${artPath('topup-cache-' + c.id)}" alt=""><b>${c.name}</b></div><div class="lp-cright"><div class="tp-ctiles">${tpTiles({ prisms: c.prisms * 2, pearls: c.pearls, items: c.items })}</div><p><s>${euro(c.was)}</s> <button class="lp-buy" ${left ? '' : 'disabled'} onclick="topupAsk('${c.id}')">${denPlain}${left ? euro(c.eur) : 'Bought'}</button><i class="lp-reb">Rebate 1000%</i></p></div></div>`; }).join('');
     popup(`<div class="lp-card lp-cache"><h2>Triple Treat</h2><p class="lp-line">Prisms ×2 in every cache · new stock in ${tpLeftClock()}</p>${rows}
       <button class="lp-go" ${Topup.allLeft(S) ? '' : 'disabled'} onclick="topupAsk('all')">${denPlain}${euro(Topup.cacheAll.eur)} · all three <i>${Topup.cacheAll.off}% off</i></button></div>`);
+    $('#modal').classList.add('bw-pop', 'lp-pop'); return true;
+  }
+  if (k === 'stone') {
+    const P = Topup.stonePack, md = id => WonderGear.materialDefs.find(m => m.id === id), x = Topup.stoneWeeks(S).find(w => w.ago === 0); if (!x || x.bought) return false;
+    const tiles = Object.entries(P.mats).map(([id, n]) => `<span class="tp-tile">${equipmentIcon(md(id).icon)}<b>${fmt(n)}</b></span>`).join('') + tpTiles({ items: P.items });
+    popup(`<div class="lp-card lp-cache"><h2>Stone Pack</h2><p class="lp-line">Synthesis Stones and crafting materials for the whole week, all at once</p><div class="lp-crow"><div class="lp-cright"><div class="tp-ctiles">${tiles}</div></div></div>
+      <button class="lp-go" onclick="stonePackAsk(${x.week})">${denPlain}${euro(P.eur)} · Great Value ${P.value}%</button></div>`);
     $('#modal').classList.add('bw-pop', 'lp-pop'); return true;
   }
   if (k === 'weekly') {
