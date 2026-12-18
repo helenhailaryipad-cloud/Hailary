@@ -21251,10 +21251,24 @@ html body #stage #main .ra-room .ra-orb>span>i.ra-rar.r-sp,#modal .ri-card.r-sp 
 .wf-set,.fxw-flap{position:absolute;inset:0;container-type:size;pointer-events:none}
 .wf-fit{position:absolute;left:50%;bottom:0;translate:-50% 0;width:min(100cqw,calc(100cqh * var(--ar)));aspect-ratio:var(--ar)}
 .wf-half{position:absolute;inset:0;pointer-events:none;transform-origin:var(--rx) var(--ry);will-change:rotate,scale}
-.wf-l{clip-path:polygon(0 0,calc(var(--rx) + 1%) 0,calc(var(--rx) + 1%) 100%,0 100%);animation:wf-l 3.4s cubic-bezier(.45,0,.4,1) infinite}
-.wf-r{clip-path:polygon(calc(var(--rx) - 1%) 0,100% 0,100% 100%,calc(var(--rx) - 1%) 100%);animation:wf-r 3.4s cubic-bezier(.45,0,.4,1) infinite}
-@keyframes wf-l{0%,100%{rotate:-3deg;scale:.9 1}46%{rotate:11deg;scale:1 1}72%{rotate:-9deg;scale:.74 1}}
-@keyframes wf-r{0%,100%{rotate:3deg;scale:.9 1}46%{rotate:-11deg;scale:1 1}72%{rotate:9deg;scale:.74 1}}
+.wf-l{animation:wf-l 3.4s cubic-bezier(.45,0,.4,1) infinite}
+.wf-r{animation:wf-r 3.4s cubic-bezier(.45,0,.4,1) infinite}
+/* wind: two more joints a third and two thirds out; each swings later and a little more, a wave from shoulder to tips */
+.wf-j,.wf-cut{position:absolute;inset:0;pointer-events:none}
+.wf-j1{transform-origin:var(--x1) var(--ry)}.wf-j2{transform-origin:var(--x2) var(--ry)}
+.wf-l .wf-j1{animation:wf-bl 3.4s ease-in-out -.35s infinite}.wf-l .wf-j2{animation:wf-tl 1.7s ease-in-out -.55s infinite}
+.wf-r .wf-j1{animation:wf-br 3.4s ease-in-out -.35s infinite}.wf-r .wf-j2{animation:wf-tr 1.7s ease-in-out -.55s infinite}
+@keyframes wf-bl{0%,100%{rotate:-6deg}50%{rotate:7deg}}@keyframes wf-br{0%,100%{rotate:6deg}50%{rotate:-7deg}}
+@keyframes wf-tl{0%,100%{rotate:-7deg}50%{rotate:8deg}}@keyframes wf-tr{0%,100%{rotate:7deg}50%{rotate:-8deg}}
+.wf-l .wf-c0{clip-path:polygon(calc(var(--x1) - 1.5%) 0,calc(var(--rx) + 1%) 0,calc(var(--rx) + 1%) 100%,calc(var(--x1) - 1.5%) 100%)}
+.wf-l .wf-c1{clip-path:polygon(calc(var(--x2) - 1.5%) 0,calc(var(--x1) + 1.5%) 0,calc(var(--x1) + 1.5%) 100%,calc(var(--x2) - 1.5%) 100%)}
+.wf-l .wf-c2{clip-path:polygon(0 0,calc(var(--x2) + 1.5%) 0,calc(var(--x2) + 1.5%) 100%,0 100%)}
+.wf-r .wf-c0{clip-path:polygon(calc(var(--rx) - 1%) 0,calc(var(--x1) + 1.5%) 0,calc(var(--x1) + 1.5%) 100%,calc(var(--rx) - 1%) 100%)}
+.wf-r .wf-c1{clip-path:polygon(calc(var(--x1) - 1.5%) 0,calc(var(--x2) + 1.5%) 0,calc(var(--x2) + 1.5%) 100%,calc(var(--x1) - 1.5%) 100%)}
+.wf-r .wf-c2{clip-path:polygon(calc(var(--x2) - 1.5%) 0,100% 0,100% 100%,calc(var(--x2) - 1.5%) 100%)}
+@media (prefers-reduced-motion:reduce){.wf-j{animation:none!important}}
+@keyframes wf-l{0%,100%{rotate:-4deg;scale:.9 1}46%{rotate:12deg;scale:1 1}72%{rotate:-10deg;scale:.76 1}}
+@keyframes wf-r{0%,100%{rotate:4deg;scale:.9 1}46%{rotate:-12deg;scale:1 1}72%{rotate:10deg;scale:.76 1}}
 .wf-half img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain;object-position:50% 100%;margin:0;transform:none}
 /* home standing */
 .city-hud .city-hero .hero-live .wf-half :is(.hl-wings,.hl-wsweep){animation:none!important}

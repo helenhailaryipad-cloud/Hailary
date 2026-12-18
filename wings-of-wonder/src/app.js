@@ -1243,7 +1243,12 @@ function wingRainbow(id){return typeof Rites!=='undefined'&&Rites.ultraPrism&&id
 const WING_FLAP={'fashion-wing-42':.57,'fashion-wing-43':.62,'fashion-wing-44':.57,'fashion-wing-45':.63};
 function wingFlap(id){return WING_FLAP[id]||0}
 function wingFlapOrigin(box,id){return [(box[0]+box[2]/2)*100,(box[1]+box[3]*wingFlap(id))*100]}
-function flapHalves(inner,o){return ['l','r'].map(k=>`<div class="wf-half wf-${k}" style="--rx:${o[0].toFixed(2)}%;--ry:${o[1].toFixed(2)}%">${inner}</div>`).join('')}
+// Like wings in the wind (2026-12-18, user: "still static, I want them as if in the wind"): each half is a chain of three joints
+// (root, a third out, two thirds out); every joint carries the rest of the wing and swings a little later than the one before, so a
+// wave runs from the shoulder to the tips. Only the leaf layers are clipped (a clipped parent would cut its children).
+function flapHalves(inner,o){const rx=o[0],f=n=>n.toFixed(2)+'%';
+ return ['l','r'].map(k=>{const span=k==='l'?rx:100-rx,x1=k==='l'?rx-span/3:rx+span/3,x2=k==='l'?rx-2*span/3:rx+2*span/3;
+  return `<div class="wf-half wf-${k}" style="--rx:${f(rx)};--ry:${f(o[1])};--x1:${f(x1)};--x2:${f(x2)}"><div class="wf-cut wf-c0">${inner}</div><div class="wf-j wf-j1"><div class="wf-cut wf-c1">${inner}</div><div class="wf-j wf-j2"><div class="wf-cut wf-c2">${inner}</div></div></div></div>`}).join('')}
 function wingFire(id){return typeof Rites!=='undefined'&&Rites.ultraFrost&&id===Rites.ultraFrost.id?Rites.ultraFrost.fire:''}
 const RITE_WING_FX={'fashion-wing-45':'spark','fashion-wing-42':'spark','fashion-wing-44':'crystal','fashion-wing-28':'spark','fashion-wing-30':'star','fashion-wing-31':'ember'};
 // Every pair of wings sheds its own particles (2026-12-17, user: "UR wings float hearts / feathers, but not all; let them all"):

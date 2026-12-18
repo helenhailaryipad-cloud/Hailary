@@ -5213,3 +5213,7 @@ swings about the root (`wf-l` / `wf-r` 3.4 s: a slow raise, a fast downstroke th
 flows (rainbow, frostfire) keep running inside the halves; the old whole-picture beat is off there. CSS "Showpiece wings flap". New showpiece
 wings: add the id and its root height to `WING_FLAP`.
 
+Like in the wind (same day, user: "still very static, only the shimmer; like in the wind"): each half is a chain of three pieces (root,
+1/3 out, 2/3 out; `flapHalves` writes `--x1` / `--x2`): joints `.wf-j1` / `.wf-j2` nested inside the half bend after the flap with a phase delay
+(`wf-bl/br` 3.4 s, `wf-tl/tr` 1.7 s), so a wave runs from the shoulder to the tips; only the leaf layers `.wf-cut` (`.wf-c0/c1/c2`) are clipped
+(a clipped parent would cut its children), each repeats the wing content, 1.5% overlap hides the joints. Flap a little wider (12 / -10 deg).
