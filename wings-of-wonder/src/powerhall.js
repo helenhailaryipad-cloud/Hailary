@@ -8,7 +8,7 @@ let hallTab = 'ready', hallOn = false;
 const HALL_TABS = [['ready', 'Ready'], ['gear', 'Gear'], ['pets', 'Pets'], ['looks', 'Looks'], ['spirit', 'Spirits'], ['growth', 'Growth']];
 // screens reached from the hall: going home from one of them comes back to the hall instead
 const HALL_SCREENS = ['cityForge', 'cityCraft', 'cityDevour', 'cityPet', 'cityCompanion', 'citySkill', 'fashion', 'titles', 'cityGuild', 'wingRoom', 'soulRoom',
-  'holyRoom', 'aegisRoom', 'auraRoom', 'radRoom', 'dragonRoom', 'starRoom', 'vineRoom', 'starmask', 'mind', 'glyphs', 'advance', 'relics', 'grace', 'titans'];
+  'holyRoom', 'aegisRoom', 'auraRoom', 'radRoom', 'dragonRoom', 'starRoom', 'zephyrRoom', 'vineRoom', 'starmask', 'mind', 'glyphs', 'advance', 'relics', 'grace', 'titans'];
 function hallLv(v, pre = 'Lv. ') { return v ? pre + v : ''; }
 function hallTry(f) { try { return f(); } catch { return ''; } }
 function hallEntries() {
@@ -38,6 +38,7 @@ function hallEntries() {
     ['spirit', 'Radiance', "radRoomOpen('up','home')", 'radiance-dawn', d('RadRoom', () => RadRoom.due(S)), () => hallLv(S.radiance?.lv)],
     ['spirit', 'Hallowed Weapon', "holyRoomOpen('up','home')", 'holyweapon-grove', d('HolyRoom', () => HolyRoom.due(S)), () => hallLv(S.holyw?.lv)],
     ['spirit', 'Aegis', "aegisRoomOpen('up','home')", 'aegis-oak', d('AegisRoom', () => AegisRoom.due(S)), () => hallLv(S.aegis?.lv)],
+    ['spirit', 'Zephyr Choir', "zephyrOpen('home')", 'forge-zphEssence', d('Zephyr', () => Zephyr.due(S)), () => hallLv(Zephyr.harmony(S), 'Harmony ')],
     ['spirit', 'Starform', "starRoomOpen('home')", 'forge-frmStar', d('StarForm', () => StarForm.due(S)), () => hallLv(S.starform?.lv)],
     ['spirit', 'Wonder Bloom', "vineRoomOpen('home')", 'forge-vnLight', d('Lumenvine', () => Lumenvine.due(S)), () => hallLv(S.lvine?.lv)],
     ['spirit', 'Starmask', "starmaskOpen('home')", 'forge-mk14', d('Starmask', () => Starmask.due(S)), () => ''],

@@ -58,7 +58,7 @@ vm.runInContext(fs.readFileSync('src/dragon.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/petaura.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/radiance.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/ascent.js','utf8'),context);
-vm.runInContext(fs.readFileSync('src/starform.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/starform.js','utf8'),context);vm.runInContext(fs.readFileSync('src/zephyr.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/lumenvine.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/starmask.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/rankrush.js','utf8'),context);vm.runInContext(fs.readFileSync('src/hunthall.js','utf8'),context);vm.runInContext(fs.readFileSync('src/mrpets.js','utf8'),context);vm.runInContext(fs.readFileSync('src/season.js','utf8'),context);
@@ -1008,6 +1008,34 @@ vm.runInContext(`{
  starPotion('frmDawn');$('#modal').close();starCrystal('frmVein');$('#modal').close();starSkill(0);$('#modal').close();g.bagAdd(S,'frmVein',1);bagOpen('i:frmVein');if(!$('#modalBody').innerHTML.includes('starRoomOpen'))throw Error('Bag card opens the room');
 }`,context);
 console.log('PASS: Starform room: one level, draughts, crystals with limits, Starform Bonus %, skills, Genesis Spire.');
+vm.runInContext(`{
+ const Z=Zephyr,g=WonderGear,M=MatDun;S=defaults();
+ if(Object.keys(Z.bonus(S)).length||Z.harmony(S)!==0||!valid(S)||S.zephyr!==undefined)throw Error('Zephyr: fresh save has no data and stays valid');
+ for(const id of ['zphEssence','zphCrystal'])if(!g.bagItemById[id]||!g.bagItemById[id].zph)throw Error('Zephyr bag item '+id);
+ const d=M.get('zephyr');if(!d||d.mat!=='zphEssence'||d.open.join()!=='450,500,550,600')throw Error('Gale Ridge dungeon opens Lv. 450 / 500 / 550 / 600');
+ if(Z.need(0)!==3||Z.need(49)!==10)throw Error('Essence need');
+ g.bagAdd(S,'zphEssence',3);const a0=stats().attack;if(Z.step(S,0)!=='level'||Z.level(S,0)!==1||g.bagCount(S,'zphEssence')!==0||!(stats().attack>a0))throw Error('Feed: one level, ATK grows');
+ if(Z.stepWhy(S,0)==='')throw Error('No essence: blocked');if(!valid(S))throw Error('Save with Zephyr is valid');
+ S.zephyr={lv:[50,50,50,50,50],b:[0,0,0,0,0]};if(!valid(S)||Z.harmony(S)!==50||Z.tier(S)!==5||Z.gate(S,2)!==1)throw Error('Harmony 50 = tier 5, a breakthrough is due at 50');
+ if(JSON.stringify(Z.harmonyStats(5))!==JSON.stringify({attackPercent:1.5,healthPercent:1.5,defensePercent:1.5})||Z.bonus(S).attackPercent<1.5)throw Error('Harmony tier stats');
+ g.bagAdd(S,'zphEssence',100);if(Z.step(S,2))throw Error('No crystal: the gate holds');
+ g.bagAdd(S,'zphCrystal',1);if(Z.step(S,2)!=='break'||Z.breaks(S,2)!==1||Z.step(S,2)!=='level'||Z.level(S,2)!==51)throw Error('Breakthrough with a crystal, then levels');
+ S.zephyr.lv[0]=60;if(!Z.songOn(S,0,1)||Z.songOn(S,0,2)||!(Z.bonus(S).crit>=.6))throw Error('Songs at Lv. 20 / 60 / 120');
+ S.zephyr={lv:[60,10,20,30,40],b:[1,0,0,0,0]};g.bagAdd(S,'zphEssence',5000);const e=Z.even(S);if(!e.n||Z.level(S,1)<Z.level(S,4)-1||Z.weakest(S)===0&&Z.level(S,0)>Z.level(S,1))throw Error('Level up all evenly raises the weakest first');
+ for(const bad of [{lv:[51,0,0,0,0],b:[0,0,0,0,0]},{lv:[10,0,0,0,0],b:[1,0,0,0,0]},{lv:[0,0,0,0],b:[0,0,0,0]},{lv:[201,0,0,0,0],b:[3,0,0,0,0]}]){S.zephyr=bad;if(valid(S))throw Error('Invalid Zephyr save accepted '+JSON.stringify(bad))}
+ S.zephyr={lv:[0,0,0,0,0],b:[0,0,0,0,0]};
+ const sat=Date.UTC(2026,11,19,10),mon=Date.UTC(2026,11,21,10);if(!Z.storm(sat)||Z.storm(mon)||Z.stormIn(mon)!==5)throw Error('Storm weekend on Saturday and Sunday (UTC)');
+ const now0=Date.now;Date.now=()=>sat;const rng0=M.rng;M.rng=()=>0;const r=M.pay(S,'zephyr',1,1);Date.now=()=>mon;const r2=M.pay(S,'zephyr',1,1);Date.now=now0;M.rng=rng0;
+ if(r.n!==20||!r.storm||r2.n!==10||r2.storm||!r.more||r.more.zphCrystal!==1)throw Error('Gale Ridge pays essence (double in a storm) and Gale Crystals');
+ if(!M.drops('zephyr',2).some(x=>x[0]==='zphCrystal'))throw Error('Gale Ridge drop list shows the crystal');
+ S.xp=WonderProgress.xpAt(500);g.bagAdd(S,'zphEssence',30);zephyrOpen('home');const html=$('#main').innerHTML;
+ if(!html.includes('zc-room')||!html.includes('Harmony')||!html.includes('Level up all evenly')||!html.includes('Gale Ridge'))throw Error('Zephyr room opens');
+ zephyrStep();if(Zephyr.level(S,Zephyr.weakest(S))>1)throw Error('Feed in the room');zephyrEven();zephyrSong(0,0);$('#modal').close();zephyrHarmony();$('#modal').close();zephyrRules();$('#modal').close();
+ bagOpen('i:zphEssence');if(!$('#modalBody').innerHTML.includes('zephyrOpen'))throw Error('Bag card opens the Zephyr room');$('#modal').close();
+ if(!Unlocks.list.some(u=>u.id==='zephyr'&&u.lv===450))throw Error('Level road Lv. 450');if(!hallEntries().some(e=>e.name==='Zephyr Choir'))throw Error('Upgrade Hall card');
+ if(!Guide.sections.some(x=>x.cards.some(c=>c.name==='Zephyr Choir')))throw Error('Guide card');
+}`,context);
+console.log('PASS: Zephyr Choir: five spirits, breakthroughs, harmony tiers, songs, Gale Ridge with storm weekends, room, Level road, hall, guide.');
 vm.runInContext(`{
  const L=Lumenvine,g=WonderGear,M=MatDun;S=defaults();
  if(Object.keys(L.bonus(S)).length||L.level(S)!==0||!valid(S)||S.lvine!==undefined)throw Error('Fresh save: no Lumenvine data, valid');

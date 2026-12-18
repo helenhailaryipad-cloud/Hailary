@@ -5434,3 +5434,29 @@ Once more (2), Tier Preview with Willpower 0 / 900 / 1800, Sweep Campaign, Ancie
   own guardian as wave 4, foe HP bar, damage numbers, a "Remaining time" clock from 05:00, "Obtain <item> ×n" lines as waves fall; no Skip).
   Rewards are paid before it is drawn. Sweep (instant) once the tier was cleared. Result "Victory!" / "Swept!" with Exit and "Once more (n)"
   while chances are left. Tier Preview lists Willpower per tier. Isle pins read "Open on Mon" ... Placeholders.
+
+## Zephyr Choir (2026-12-18)
+Owner: "new daily systems of our own: open a room, farm its dungeon a few times a day, raise it, a little stronger every day". Our own
+design: five wind spirits sing on a cloud stage at dawn. `src/zephyr.js` (rules `Zephyr`, UI below `ZEPHYR_UI`, CSS "Zephyr Choir" `.zc-*`
+at the end of `stage.css`), screen `zephyrRoom`, opener `zephyrOpen(from)`, Level road Lv. 450 (`Unlocks.list` id `zephyr`), Upgrade Hall
+card (Spirits tab, "Harmony N"), Power Up row, Guide card (Companions section), bag item cards (flag `zph`). Placeholders throughout.
+- Spirits (`Zephyr.spirits`): Lyra the Breeze Sylph (ATK), Aurel the Gale Falcon (ARP), Nimbo the Cloud Calf (HP), Pearl the Dew Moth (DEF),
+  Solvi the Aurora Fox (ATK + HP). Each levels 0-200 with Breeze Essence (`zphEssence`, `need(lv)` = 3 + floor(lv / `needStep` 7)); flat
+  stats `per` x `WonderScale.grow(lv)`. Breakthroughs at Lv. 50 / 100 / 150 need 1 / 2 / 3 Gale Crystals (`zphCrystal`, `gates`, `gateCost`).
+- Harmony = the lowest spirit level; every `tierStep` 10 = a tier, `harmonyPer` ATK / HP / DEF Bonus +.3% a tier for the hero. The room
+  shows the ring in the middle of the arc, "Harmony N · Next tier at M: raise <weakest>", the weakest spirit with a still mint glow + tag.
+- Songs: three per spirit at its Lv. 20 / 60 / 120 (`songAt`), lasting stats (flat, then a rating %, then a bonus %).
+- Feed = one level (or the breakthrough in front of it, `step`); gold "Level up all evenly" (`even`) raises the lowest spirit that can rise
+  while the bag lasts.
+- Gale Ridge (`MatDun.list` id `zephyr`, opens Lv. 450 / 500 / 550 / 600, mats 6 / 10 / 16 / 24): zephyr.js wraps `MatDun.pay` / `drops` (no
+  edits in materials.js): Gale Crystal chance `hall` 15 / 20 / 28 / 36 % a run; Saturday and Sunday UTC a storm doubles the essence
+  (`storm`, `stormIn`, `stormMul`), the room says "Storm weekend · Gale Ridge pays double" or "Next storm in Nd". The room's bottom line is
+  the shared daily dungeon bar (`SKIN_DUN.zephyr`, `skinDunBar`), its "Gale Ridge" button opens the Material page (`skinDunGo`).
+- Optional save `S.zephyr {lv[5], b[5]}` (`Zephyr.valid`: lv <= the cap of its breakthroughs, a breakthrough needs its gate level).
+  Stats via `Zephyr.bonus` in `stats()`.
+- Sim (full free bot, the bot runs `Zephyr.even` daily, source `zephyr` in `--json`): harmony ~75 and ~4.9% of power 40 days after Lv. 450
+  (day 55), harmony ~110 and ~5.8% at day 75.
+- Art (image model, the elf paintings as style reference): `scripts/art-source/zephyr/{bg,sylph,falcon,whale,moth,fox,songs,ridge,essence,
+  crystal}.png` -> `zephyr-bg` (1024 x 1536), `zephyr-<spirit>` (full size, the faint haze around a figure cleared), `zephyr-songs` (5 x 1 of
+  256), `zephyr-ridge` (1536 x 1024), `forge-zphEssence|zphCrystal` by `scripts/build-zephyr-art.py`; chat preview: `zephyr-*` in `STORE`,
+  zephyr.js in bundle-events after starform.js.

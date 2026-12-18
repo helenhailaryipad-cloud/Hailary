@@ -22154,3 +22154,77 @@ html body #stage #main .city-hud .city-extra .city-icon{display:flex!important;f
 .gl-isleacts span b{color:#2e7a3a!important}
 .gl-isleacts.two .gl-btn{margin:0!important;min-width:min(40%,180px)}
 .gl-fside.foe .gl-fhp{top:auto;bottom:-9%}
+
+/* ---------- Zephyr Choir (2026-12-18, src/zephyr.js): five wind spirits on a dawn cloud stage, harmony ring, light look ---------- */
+body[data-screen=zephyrRoom] #stage{width:min(100%,86dvh)!important;max-width:none!important}
+body[data-screen=zephyrRoom] #stage>:is(header,nav,footer),body[data-screen=zephyrRoom] .return-to-menu{display:none!important}
+body[data-screen=zephyrRoom] #stage>#main{inset:0!important;width:100%;height:100%;padding:0!important;display:block;overflow:hidden}
+.zc-room{height:100%;display:flex;flex-direction:column;gap:min(1.2cqw,.8cqh);container-type:size;font-family:Arial,sans-serif;color:#2a3a5a;text-align:left;background:linear-gradient(#cfe2fb,#e9f1fd 40%,#fbf5ea 75%,#fbeedb);padding-bottom:min(1.6cqw,1.1cqh)}
+.zc-ribbon{background:linear-gradient(90deg,#5aa6c8,#8fcde0 80%,transparent)!important}
+html body #stage #main .zc-room button.zc-wal{position:relative;display:flex;align-items:center;gap:.3em;padding:.2em .7em .2em .25em;border-radius:99px;background:#fffdf6;border:1px solid #e3cf9a;font:800 min(3cqw,2cqh) Arial;color:#5a4320;box-shadow:none;min-height:0;text-shadow:none}
+html body #stage #main .zc-room button.zc-wal::before,html body #stage #main .zc-room button.zc-wal::after{content:none}
+.zc-wal .bag-icon,.zc-wal img,.zc-wal i{width:min(6cqw,4cqh);height:min(6cqw,4cqh)}
+html body #stage #main .zc-room button.zc-help{flex:none;width:min(8cqw,5.4cqh);height:min(8cqw,5.4cqh);border-radius:50%;padding:0;border:1.5px solid #d9b45a;background:#fffdf6;color:#7a5418;font:800 min(4cqw,2.8cqh) Arial;box-shadow:none;text-shadow:none;min-height:0}
+html body #stage #main .zc-room button.zc-help::before,html body #stage #main .zc-room button.zc-help::after{content:none}
+/* the stage */
+.zc-stage{position:relative;flex:1 1 auto;min-height:0;margin:0 min(2.4cqw,1.6cqh);border-radius:18px;overflow:hidden;background-size:cover;background-position:50% 62%;box-shadow:0 2px 10px #6a8ab030;container-type:size}
+.zc-stage::after{content:'';position:absolute;inset:auto 0 0;height:22%;background:linear-gradient(transparent,#fff8eecc);pointer-events:none}
+html body #stage #main .zc-room .zc-cp{position:absolute;left:1.5cqh;top:1.5cqh;margin:0;z-index:4;font-size:min(4.4cqw,4.2cqh);white-space:nowrap}
+.zc-storm{position:absolute;right:1.5cqh;top:1.5cqh;margin:0;z-index:4;padding:.25em .9em;border-radius:99px;background:#ffffffd0;border:1px solid #cfe0f0;font:700 min(3cqw,3.1cqh) Arial;color:#3a5a7a;white-space:nowrap}
+.zc-storm.on{background:linear-gradient(#e6f7ff,#d2eefc);border-color:#7cc3e6;color:#16597e}
+.zc-hint{position:absolute;left:50%;bottom:1.6cqh;transform:translateX(-50%);margin:0;z-index:4;width:max-content;max-width:94%;padding:.3em .9em;border-radius:99px;background:#fffdf6e8;border:1px solid #e3cf9a;font:700 min(3cqw,3.2cqh) Arial;color:#4a3a20;text-align:center}
+.zc-hint b{color:#2f7a3d}
+/* spirits: feet at (left, top) of their spot; the painting sways gently, the button stays still */
+html body #stage #main .zc-room button.zc-sp{position:absolute;transform:translateX(-50%);width:min(23cqw,30cqh);padding:0;margin:0;border:0!important;outline:0;background:none;box-shadow:none;min-height:0;display:flex;flex-direction:column;align-items:center;z-index:2;text-shadow:none}
+html body #stage #main .zc-room button.zc-sp::before,html body #stage #main .zc-room button.zc-sp::after{content:none}
+.zc-sp img{position:relative;z-index:1;width:100%;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 3px 6px #5a6a9a40);animation:zc-sway 6.5s ease-in-out infinite;transform-origin:50% 90%}
+.zc-sp:nth-of-type(2) img{animation-delay:-1.3s}.zc-sp:nth-of-type(3) img{animation-delay:-2.6s}.zc-sp:nth-of-type(4) img{animation-delay:-3.9s}.zc-sp:nth-of-type(5) img{animation-delay:-5.2s}
+@keyframes zc-sway{0%,100%{translate:0 0;rotate:-1deg}50%{translate:0 -2.5%;rotate:1deg}}
+@media (prefers-reduced-motion:reduce){.zc-sp img{animation:none}}
+html.fx-still .zc-sp img{animation:none}
+.zc-glow{position:absolute;left:8%;right:8%;top:10%;aspect-ratio:1;border-radius:50%;z-index:0;opacity:0}
+.zc-sp.on .zc-glow{opacity:1;background:radial-gradient(circle,#fff6c8 0,#ffe9a060 45%,transparent 70%)}
+.zc-sp.weak .zc-glow{opacity:1;background:radial-gradient(circle,#dffaf0 0,#9ee8d070 45%,transparent 70%)}
+.zc-sp.weak.on .zc-glow{background:radial-gradient(circle,#fff6c8 0,#bfeedd80 45%,transparent 70%)}
+.zc-chip{position:relative;z-index:2;margin-top:-10%;display:flex;flex-direction:column;align-items:center;padding:.15em .7em .2em;border-radius:12px;background:#fffdf6ee;border:1.5px solid #e3cf9a;line-height:1.15;font:800 min(2.9cqw,3.6cqh) Arial;color:#3a2e14}
+.zc-chip b{font:800 1em Arial;color:#3a2e14}.zc-chip s{text-decoration:none;font:800 .95em Arial;color:#2a6a9a}
+.zc-chip u{text-decoration:none;font:800 .78em Arial;color:#fff;background:#3fae8c;border-radius:99px;padding:0 .6em;margin-bottom:.15em}
+.zc-sp.on .zc-chip{border-color:#d9a63a;background:#fff3c8;box-shadow:0 0 0 2px #f6d98a80}
+.zc-sp.weak .zc-chip{border-color:#6cc9a8}
+.zc-sp .wg-dot{top:6%;right:14%;z-index:3}
+/* harmony ring in the middle of the arc */
+html body #stage #main .zc-room button.zc-ring{position:absolute;left:50%;top:63%;transform:translate(-50%,-50%);width:min(21cqw,26cqh);aspect-ratio:1;padding:0;margin:0;border:0;border-radius:50%;z-index:3;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle,#fffdf6 0 58%,transparent 59%),conic-gradient(#4fbf9a var(--p),#e8e1cc 0);box-shadow:0 0 0 2px #e6c77a,0 4px 14px #5a7aa040;color:#2a4a3a;text-shadow:none;line-height:1}
+html body #stage #main .zc-room button.zc-ring::before,html body #stage #main .zc-room button.zc-ring::after{content:none}
+.zc-ring small{font:800 min(2.5cqw,3.2cqh) Arial;color:#5a6a7a}.zc-ring b{font:800 min(7cqw,8.6cqh) Georgia,serif;color:#2a6a52;margin:.05em 0}.zc-ring span{font:800 min(2.5cqw,3.2cqh) Arial;color:#b07a18}
+.zc-float{position:absolute;left:50%;top:38%;z-index:6;transform:translateX(-50%);font:800 min(6cqw,7cqh) Georgia,serif;color:#fff;-webkit-text-stroke:1px #3a8a6a;paint-order:stroke;pointer-events:none;animation:zc-up 1.5s ease-out forwards}
+@keyframes zc-up{0%{opacity:0;translate:0 20%}15%{opacity:1}100%{opacity:0;translate:0 -120%}}
+/* the chosen spirit */
+.zc-panel{flex:none;margin:0 min(2.4cqw,1.6cqh);padding:min(2cqw,1.3cqh) min(2.6cqw,1.8cqh);border-radius:16px;background:linear-gradient(#fffefa,#fbf4e4);border:1.5px solid #e6d3a2;box-shadow:0 2px 8px #7a5a2018;display:flex;flex-direction:column;gap:min(1.4cqw,.9cqh)}
+.zc-head b{display:block;font:800 min(4cqw,2.7cqh) Georgia,serif;color:#2a3a5a}.zc-head small{display:block;margin-top:.15em;font:700 min(2.7cqw,1.8cqh) Arial;color:#6a7a9a}
+.zc-body{display:grid;grid-template-columns:1fr auto;gap:min(2.4cqw,1.6cqh);align-items:center}
+.zc-stats li{font-size:min(3.2cqw,2.1cqh)!important}
+.zc-songs{display:flex;gap:min(1.6cqw,1.1cqh)}
+html body #stage #main .zc-room button.zc-sb{position:relative;display:flex;flex-direction:column;align-items:center;gap:.2em;width:min(15cqw,10cqh);padding:0;margin:0;border:0!important;outline:0;background:none;box-shadow:none;min-height:0;text-shadow:none}
+html body #stage #main .zc-room button.zc-sb::before,html body #stage #main .zc-room button.zc-sb::after{content:none}
+.zc-sb small{font:700 min(2.3cqw,1.55cqh)/1.1 Arial;color:#3a4a6a;text-align:center}.zc-sb.off small{color:#9a8a6a}
+.zc-song{position:relative;display:block;width:min(12cqw,8cqh);aspect-ratio:1;background-size:500% 100%;border-radius:50%}
+.zc-song.off{filter:grayscale(.85) brightness(1.08);opacity:.75}
+.zc-song em{position:absolute;right:-4%;bottom:-4%;min-width:1.5em;padding:0 .2em;border-radius:99px;background:#fffdf6;border:1px solid #d9b45a;font:800 min(2.2cqw,1.5cqh)/1.35 Georgia,serif;font-style:normal;color:#8a5a18;text-align:center}
+#modal .zc-song{width:64px;flex:none}#modal .zc-song em{font-size:12px}
+.zc-cost{display:flex;align-items:center;gap:min(2cqw,1.4cqh)}
+.zc-tile{display:flex;align-items:center;gap:.3em;padding:.2em .8em .2em .3em;border-radius:12px;background:#f3f7ff;border:1px solid #cfdcee;font:800 min(3.2cqw,2.2cqh) Arial;color:#24406e}
+.zc-tile .bag-icon,.zc-tile img,.zc-tile>i{width:min(8cqw,5.4cqh);height:min(8cqw,5.4cqh)}
+.zc-tile b{color:#24406e!important;text-shadow:none!important}.zc-tile.short b{color:#c0392b!important}
+html body #stage #main .zc-room .zc-feed{flex:1;min-height:0}
+.zc-max{margin:0;text-align:center;font:800 min(4cqw,2.7cqh) Georgia,serif;color:#b07a18}
+.zc-acts{display:flex;gap:min(2cqw,1.4cqh);align-items:stretch}
+html body #stage #main .zc-room .zc-even{flex:1;min-height:0}
+html body #stage #main .zc-room button.zc-ridge{position:relative;flex:none;width:min(30cqw,20cqh);padding:0;margin:0;border:1.5px solid #9cc6e0;border-radius:99px;overflow:hidden;background:#dfeefa;box-shadow:none;min-height:0;text-shadow:none;display:flex;align-items:center;justify-content:center}
+html body #stage #main .zc-room button.zc-ridge::before,html body #stage #main .zc-room button.zc-ridge::after{content:none}
+.zc-ridge img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.75}
+.zc-ridge span{position:relative;padding:.15em .7em;border-radius:99px;background:#ffffffd8;font:800 min(3cqw,2cqh) Arial;color:#1f5a7e}
+html body #stage #main .zc-room .sd2-bar{margin-bottom:0}
+#modal .wg-pop .wg-ph b.zc-hbig{font:800 34px Georgia,serif;color:#2a6a52;min-width:1.6em;text-align:center}
+#modal .zc-pop p{font-size:15px;line-height:1.35}
+#modal .zc-pimg{width:64px;height:64px;object-fit:contain}
+#modal .zc-pop .wg-ph small{font-size:13px;color:#6a7a9a}
