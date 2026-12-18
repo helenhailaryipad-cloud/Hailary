@@ -22727,3 +22727,6 @@ body[data-screen=shipRoom] #stage>#main{inset:0!important;width:100%;height:100%
 .ssv-win{width:140px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px;border-radius:14px;background:linear-gradient(#e6f1ff,#fffaf2);border:1px solid #d3e2f2}
 .ssv-win .ssv-isl{width:110px;height:110px}.ssv-win b{font:800 14px/1.15 Arial;color:#2f3f5c;text-align:center}.ssv-win small{font:700 12px/1.15 Arial;color:#2f6fb0;text-align:center}
 .ssv-ph u{text-decoration:none;font-weight:800}.ssv-ph u.no{color:#b23a3a}.ssv-ph u.go{color:#2f7d3e}
+/* Rainbow Bridge: unlit arches readable as pale crystal (they nearly vanished in the clouds) */
+html body #stage #main .rbw-room .rbw-arch.off img{opacity:1;filter:brightness(.97) drop-shadow(0 0 1.5px #7f8fc4) drop-shadow(0 2px 5px #3a4a8a66)}
+html body #stage #main .rbw-room .rbw-arch.next img{opacity:1;filter:brightness(.95) drop-shadow(0 0 2px #c79a2a) drop-shadow(0 0 9px #ffe08a)}
