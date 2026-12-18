@@ -79,7 +79,7 @@ globalThis.MrPets = MrPets;
 
 // MRPETS_UI ---------------------------------------------------------------------------------------------------------
 let mrTab = 'd64', mrForm = '', mrFrom = 'home';
-function mrDebug() { try { return new URLSearchParams(location.search).get('debug') === '1'; } catch { return false; } }
+function mrDebug() { try { return typeof wowTestPay === 'function' && wowTestPay(); } catch { return false; } }
 function mrPetsOpen(id, from) { if (id && MrPets.is(id)) mrTab = id; mrForm = ''; mrFrom = from || (typeof screen !== 'undefined' && screen !== 'mrPets' ? screen : mrFrom); go('mrPets'); }
 function mrBack() { go(mrFrom && mrFrom !== 'mrPets' ? mrFrom : 'home'); }
 function mrFmtEur(n) { return '€' + n.toFixed(2); }

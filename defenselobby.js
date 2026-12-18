@@ -171,7 +171,7 @@ function dflGains(g) {
     + Object.entries(g.items || {}).map(([id, n]) => bagGain({ kind: 'item', id, n })).join('');
 }
 function dflClock(ms) { const s = Math.max(0, Math.floor(ms / 1000)), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60); return d ? d + 'd ' + h + 'h' : h + 'h ' + String(m).padStart(2, '0') + 'm'; }
-function dflDebug() { return typeof location !== 'undefined' && new URLSearchParams(location.search).get('debug') === '1'; }
+function dflDebug() { return typeof wowTestPay === 'function' && wowTestPay(); }
 let dflQty = 1, dflPause = false;
 function dflRank() { return typeof arcadeMine === 'function' && ARCADE.game(ARCADE.slot()) === 'defense' ? (arcadeMine().rank || 0) : 0; }
 function showDefenseLobby() {

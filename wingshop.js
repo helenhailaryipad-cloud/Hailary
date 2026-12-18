@@ -60,7 +60,7 @@ globalThis.Atelier = Atelier;
 
 // WINGSHOP_UI -------------------------------------------------------------------------------------------------------
 let atlFrom = 'home', atlSel = '';
-function atlDebug() { try { return new URLSearchParams(location.search).get('debug') === '1'; } catch { return false; } }
+function atlDebug() { try { return typeof wowTestPay === 'function' && wowTestPay(); } catch { return false; } }
 function atelierOpen(from, id) { atlFrom = from || (typeof screen !== 'undefined' && screen !== 'wingAtelier' ? screen : atlFrom); atlSel = id || ''; go('wingAtelier'); }
 function atlBack() { go(atlFrom && atlFrom !== 'wingAtelier' ? atlFrom : 'home'); }
 function atlEur(n) { return '€' + n.toFixed(2); }

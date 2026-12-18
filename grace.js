@@ -133,7 +133,7 @@ function showGrace() {
     return `<button class="gr-node${x.k === 'g' ? ' core' : ''}${x.k === e.k ? ' on' : ''}${lv ? '' : ' idle'}" style="left:${x.pos[0]}%;top:${x.pos[1]}%" onclick="gracePick('${x.k}')" aria-label="${x.name} level ${lv}">${denPlain}
       ${graceEmblem(x.k)}<span class="gr-pill"><b>${x.name}</b><small>${lv ? 'Lv.' + lv : 'Not active'}</small></span>${Grace.can(S, x.k) ? '<i class="gr-dot"></i>' : ''}</button>`;
   }).join('');
-  const debug = typeof location !== 'undefined' && new URLSearchParams(location.search).get('debug') === '1';
+  const debug = typeof wowTestPay === 'function' && wowTestPay();
   $('#main').innerHTML = `<section class="gr-room" style="--gr-bg:url('${artPath('grace-bg')}')">
     <div class="gr-upper"><div class="gr-top"><button class="gr-back" data-back aria-label="Back" onclick="graceBack()">‹</button><div class="gr-ribbon"><img src="${artPath('grace-seal')}" alt=""><b>Starlight Grace</b></div>
       <span class="gr-total">Total Lv. <b>${Grace.total(S)}</b> · ${Grace.active(S)}/7</span>${debug ? `<button class="gr-debug" onclick="graceDebugTopup(25)">${denPlain}Test top-up</button>` : ''}</div>
@@ -179,6 +179,6 @@ function graceThankShow(got, eur) {
 }
 // ?debug=1 only: a test top-up of `eur` that pays the sigils (payment is not connected)
 function graceDebugTopup(eur = 25) {
-  if (typeof location === 'undefined' || new URLSearchParams(location.search).get('debug') !== '1') { toast('Test top-ups only in debug mode'); return null; }
+  if (typeof location === 'undefined' || new URLSearchParams(location.search).get('debug') !== '1' && !(typeof wowTestPay === 'function' && wowTestPay())) { toast('Test top-ups only in debug mode'); return null; }
   const got = Grace.thank(S, eur); save(); if (screen === 'grace') showGrace(); graceThankShow(got, eur); return got;
 }

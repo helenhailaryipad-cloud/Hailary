@@ -746,7 +746,11 @@ function riteCash(i) {
   const p = Rites.cashPacks[i], rite = Rites.rite(Rites.period()), pet = WonderGear.familiars.find(f => f.id === Rites.featuredPet(Rites.period()));
   popup(`<div class="rt-pop"><h2>Prism Pack · €${p.eur.toFixed(2)}</h2><p>${uiIcon('prism')}<b>${fmt(p.prisms)}</b> prisms, with a bonus of ${riteTicket(rite)}<b>${fmt(p.tickets)}</b> ${rite.ticket}s and <b>${p.pet}</b> ${esc(pet.name)} copies (the first one unlocks the pet).</p>
    ${typeof Grace !== 'undefined' ? `<p class="tp-grace-line"><img src="${artPath('grace-seal')}" alt="">Thank-you gift: ${esc(Grace.promise(p.eur))} for Starlight Grace</p>` : ''}
-   <p class="rt-small">Real-money payments are not connected in this prototype yet. Prisms can still buy every ticket pack below.</p></div>`);
+   <p class="rt-small">Real-money payments are not connected in this prototype yet. Prisms can still buy every ticket pack below.</p>${(typeof wowTestPay === 'function' && wowTestPay()) ? `<button class="tp-buy" onclick="riteCashPay(${i})">${denPlain}Test purchase</button>` : ''}</div>`);
+}
+function riteCashPay(i) {
+  const r = Rites.cashGrant(S, i); if (!r) { toast('Already bought for this rite'); return; }
+  document.querySelector('#modal')?.close?.(); save(); wallet(); toast('+' + fmt(r.prisms) + ' prisms · +' + fmt(r.tickets) + ' tickets'); showRites();
 }
 function showRites() {
   if (riteView === 'shop') return riteSecret();

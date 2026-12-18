@@ -887,7 +887,7 @@ function cuGearEnh(n) { const k = CompUp.enhance(S, cuGearU, n); if (k) { save()
 // ---- Offers: Companion Privilege (7 daily claims + Orange gear guaranteed) and Companion Gear Packs (lifetime 1 each)
 let cuOfferTab = 'priv', cuDisOff = new Set();
 const cuEur = n => '€' + n.toFixed(2);
-const cuDebug = () => typeof location !== 'undefined' && new URLSearchParams(location.search).get('debug') === '1';
+const cuDebug = () => typeof wowTestPay === 'function' && wowTestPay();
 function cuGive(o) { return Object.entries(o).map(([id, n]) => `<span class="cu-otile">${bagIcon(id)}<b>${fmt(n)}</b></span>`).join(''); }
 function cuOffers(tab = cuOfferTab) {
   cuOfferTab = tab; const C = CompUp, now = Date.now(), key = companionKey || 'elf';

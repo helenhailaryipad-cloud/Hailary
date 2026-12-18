@@ -76,7 +76,7 @@ globalThis.Season = Season;
 
 // SEASON_UI ---------------------------------------------------------------------------------------------------------
 let ssFrom = 'home';
-function ssDebug() { try { return new URLSearchParams(location.search).get('debug') === '1'; } catch { return false; } }
+function ssDebug() { try { return typeof wowTestPay === 'function' && wowTestPay(); } catch { return false; } }
 function seasonOpen(from) { ssFrom = from || (typeof screen !== 'undefined' && screen !== 'season' ? screen : ssFrom); go('season'); }
 function ssBack() { go(ssFrom && ssFrom !== 'season' ? ssFrom : 'home'); }
 function ssEur(n) { return '€' + n.toFixed(2); }
