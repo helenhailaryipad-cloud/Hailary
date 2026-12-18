@@ -234,7 +234,7 @@ function showShipRoom() {
     if (svSel < 0 || svSel > 4) svSel = K.weakest(S);
     const w = K.weakest(S), low = K.low(S);
     const tiles = K.parts.map((p, i) => { const [x, y] = SV_SPOTS[i], n = K.level(S, i), due = !K.stepWhy(S, i);
-      return `<button class="ssv-part${i === svSel ? ' on' : ''}${i === w && low < K.maxLv ? ' weak' : ''}" style="left:${x}%;top:${y}%" onclick="svPick(${i})" aria-label="${p.name}">${denPlain}${svPart(i)}<span class="ssv-chip"><b>${p.name}</b><s>Lv. ${n}</s></span>${due ? '<i class="ssv-dot"></i>' : ''}</button>`; }).join('');
+      return `<button class="ssv-part${i === 1 ? ' hull' : ''}${i === svSel ? ' on' : ''}${i === w && low < K.maxLv ? ' weak' : ''}" style="left:${x}%;top:${y}%" onclick="svPick(${i})" aria-label="${p.name}">${denPlain}${svPart(i)}<span class="ssv-chip"><b>${p.name}</b><s>Lv. ${n}</s></span>${due ? '<i class="ssv-dot"></i>' : ''}</button>`; }).join('');
     const stage = `<div class="ssv-stage"><img class="ssv-ship" src="${artPath('skyship-ship')}" alt=""><b class="ssv-cp">⚔ ${fmt(all)}</b>
       <button class="ssv-rank" onclick="svRankPop()">${denPlain}<small>Ship rank</small><b>${r}</b><span>${low >= K.maxLv ? 'complete' : 'next at Lv. ' + (r + 1) * K.rankStep}</span></button>${tiles}</div>`;
     const sel = svSel, p = K.parts[sel], plv = K.level(S, sel), g = K.gate(S, sel), why = K.stepWhy(S, sel), tim = K.have(S, 'svTimber'), silk = K.have(S, 'svSilk');

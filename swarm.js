@@ -447,7 +447,14 @@ function swEndStart(g, now) {
 function swHud(g) {
   const b = $('#swBar'); if (b) b.style.width = Math.min(100, g.y / g.L * 100).toFixed(1) + '%';
   const c = $('#swCoins'); if (c) c.textContent = fmt(g.coins);
-  const h = $('#swHint'); if (h) { const t = swHintText(g); if (h.textContent !== t) h.textContent = t; h.hidden = !t; }
+  const h = $('#swHint'); if (h) { const t = swHintText(g); if (h.textContent !== t) h.textContent = t; h.hidden = !t; h.style.opacity = t && swHintCovers(g, h) ? '0' : ''; }
+}
+// the hint steps aside while a gate, hazard or crowd on the road passes under it
+function swHintCovers(g, h) {
+  const cv = $('#swCanvas'); if (!cv) return false; const cb = cv.getBoundingClientRect(), hb = h.getBoundingClientRect(); if (!cb.width) return false;
+  const k = cb.width / SW_VIEW, cy = Math.min(g.y, g.L), sy = y => cb.top + cb.height * SW_CROWD_Y - (y - cy) * k, t0 = hb.top - 8, t1 = hb.bottom + 8;
+  for (const it of g.lvl.items) { if (it.k === 'coin' || it.done || (it.y1 && it.y1 - it.y > 200)) continue; /* long stretches (tiles, bridges) keep their hint */ const far = sy((it.y1 || it.y) + 90), near = sy(it.y - 30); if (near < t0) break; if (far < t1 && near > t0) return true; }
+  return false;
 }
 function swHintText(g) {
   if (swEnd) return '';
@@ -467,8 +474,9 @@ function swDraw(cv, g, T) {
   const k = W / SW_VIEW, cy = Math.min(g.y, g.L), sx = x => W / 2 + x * k, sy = y => H * SW_CROWD_Y - (y - cy) * k, top = cy + H * SW_CROWD_Y / k + 60, bot = cy - H * (1 - SW_CROWD_Y) / k - 60;
   // sky (a slower layer, every second copy mirrored so the seams meet)
   const sky = swArt('swarm-sky'); c.fillStyle = '#bfe2ff'; c.fillRect(0, 0, W, H);
-  if (sky) { const sw = W, shh = sw * sky.naturalHeight / sky.naturalWidth, off = (cy * k * .35) % (2 * shh);
-    for (let i = -1; i * shh - off < H + shh; i++) { const y0 = H - (i + 1) * shh + off; c.save(); if (i & 1) { c.translate(0, y0 + shh); c.scale(1, -1); c.drawImage(sky, 0, 0, sw, shh); } else c.drawImage(sky, 0, y0, sw, shh); c.restore(); } }
+  const skyPaint = () => { if (!sky) { c.fillStyle = '#bfe2ff'; c.fillRect(0, 0, W, H); return; } const sw = W, shh = sw * sky.naturalHeight / sky.naturalWidth, off = (cy * k * .35) % (2 * shh);
+    for (let i = -1; i * shh - off < H + shh; i++) { const y0 = H - (i + 1) * shh + off; c.save(); if (i & 1) { c.translate(0, y0 + shh); c.scale(1, -1); c.drawImage(sky, 0, 0, sw, shh); } else c.drawImage(sky, 0, y0, sw, shh); c.restore(); } };
+  skyPaint();
   // the causeway, without the bridge gaps
   const path = swArt('swarm-path'), items = g.lvl.items, bridges = items.filter(it => it.k === 'bridge' && it.y1 > bot && it.y < top);
   if (path) { const pwW = SW_PATH.w, ptH = pwW * path.naturalHeight / path.naturalWidth; c.save(); c.beginPath(); c.rect(sx(-pwW / 2) - 2, sy(Math.min(top, g.L + 260)), pwW * k + 4, (Math.min(top, g.L + 260) - Math.max(bot, -400)) * k);
@@ -492,8 +500,9 @@ function swDraw(cv, g, T) {
         if (st < 2) { c.fillStyle = st ? 'rgba(160,120,90,.5)' : 'rgba(150,120,95,.32)'; c.fillRect(sx(x0) + jit, sy(y0 + it.rh), it.cw * k, it.rh * k); c.strokeStyle = '#5a3e2c'; c.lineWidth = 2.2; c.beginPath();
           c.moveTo(sx(x0 + it.cw * .2) + jit, sy(y0 + it.rh * .8)); c.lineTo(sx(x0 + it.cw * .45) + jit, sy(y0 + it.rh * .5)); c.lineTo(sx(x0 + it.cw * .35) + jit, sy(y0 + it.rh * .3)); c.lineTo(sx(x0 + it.cw * .7) + jit, sy(y0 + it.rh * .15));
           c.moveTo(sx(x0 + it.cw * .45) + jit, sy(y0 + it.rh * .5)); c.lineTo(sx(x0 + it.cw * .8) + jit, sy(y0 + it.rh * .6)); c.stroke(); }
-        else { c.save(); c.beginPath(); c.rect(sx(x0), sy(y0 + it.rh), it.cw * k, it.rh * k); c.clip(); if (sky) c.drawImage(sky, 0, 0, W, W * sky.naturalHeight / sky.naturalWidth); else { c.fillStyle = '#bfe2ff'; c.fill(); }
-          const gr = c.createLinearGradient(0, sy(y0 + it.rh), 0, sy(y0 + it.rh) + 18); gr.addColorStop(0, 'rgba(60,40,30,.55)'); gr.addColorStop(1, 'rgba(60,40,30,0)'); c.fillStyle = gr; c.fillRect(sx(x0), sy(y0 + it.rh), it.cw * k, 18); c.restore(); } } }
+        else { c.save(); c.beginPath(); c.rect(sx(x0), sy(y0 + it.rh), it.cw * k, it.rh * k); c.clip(); skyPaint(); c.fillStyle = 'rgba(70,110,170,.18)'; c.fillRect(sx(x0), sy(y0 + it.rh), it.cw * k, it.rh * k);
+          const gr = c.createLinearGradient(0, sy(y0 + it.rh), 0, sy(y0 + it.rh) + 18); gr.addColorStop(0, 'rgba(60,40,30,.55)'); gr.addColorStop(1, 'rgba(60,40,30,0)'); c.fillStyle = gr; c.fillRect(sx(x0), sy(y0 + it.rh), it.cw * k, 18); c.restore();
+          c.strokeStyle = '#7a5a40'; c.lineWidth = 2.5; c.setLineDash([7, 4]); c.strokeRect(sx(x0) + 1, sy(y0 + it.rh) + 1, it.cw * k - 2, it.rh * k - 2); c.setLineDash([]); } } }
     else if (it.k === 'spike') { const up = Swarm.spikeUp(it, g.t), warn = !up && Swarm.spikeWarn(it, g.t);
       piece(2, sx(it.x), sy(it.y), it.w * k, it.h * k); if (up) piece(3, sx(it.x), sy(it.y), it.w * k, it.h * k); else if (warn && Math.floor(T * 10) % 2) piece(3, sx(it.x), sy(it.y), it.w * k, it.h * k, 0, .35); }
     else if (it.k === 'saw' || it.k === 'axe') { c.fillStyle = 'rgba(90,70,60,.28)'; const r = 12 * k; c.beginPath(); c.roundRect(sx(-it.A - it.r), sy(it.y) - r / 2, (2 * it.A + 2 * it.r) * k, r, r / 2); c.fill(); }

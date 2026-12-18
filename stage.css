@@ -22551,14 +22551,14 @@ html body #stage #main .rbw-room button.rbw-help{flex:none;width:min(8cqw,5.4cqh
 .rbw-stage::before{content:'';position:absolute;inset:-20px;background:var(--rbw-bg) 50% 50%/cover;filter:blur(14px) saturate(.9);opacity:.8}
 .rbw-pic{position:relative;height:100%;aspect-ratio:2/3;max-width:100%;background-size:cover;background-position:50% 50%;box-shadow:0 0 30px #ffffff90}
 .rbw-pic::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#ffffff60,transparent 9%,transparent 91%,#ffffff60);pointer-events:none}
-html body #stage #main .rbw-room button.rbw-arch{position:absolute;padding:0;margin:0;border:0!important;outline:0;background:none;box-shadow:none;transform-origin:50% 100%;transform:translate(-50%,-100%) rotate(var(--a));z-index:2}
+html body #stage #main .rbw-room button.rbw-arch{position:absolute;padding:0;margin:0;border:0!important;outline:0;background:none;box-shadow:none;transform-origin:50% 100%;transform:translate(-50%,-100%) rotate(var(--a)) skewY(var(--a));z-index:2}
 .rbw-arch img{display:block;width:100%;aspect-ratio:1501/574;object-fit:contain;filter:drop-shadow(0 2px 3px #4a5a9a40)}
 .rbw-arch.off img{opacity:.8;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 1px 3px #3a4a8a50)}
 .rbw-arch.next img{opacity:.85;filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 8px #ffe9a0)}
 .rbw-arch.lit img{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 7px var(--c))}
 .rbw-arch.bloom img{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 10px #ffd6ea) drop-shadow(0 0 14px var(--c))}
 .rbw-arch.on img{outline:none;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 0 9px #ffd76a)}
-.rbw-btag,.rbw-ntag{position:absolute;left:50%;top:6%;transform:translate(-50%,-50%) rotate(calc(-1 * var(--a)));white-space:nowrap;border-radius:99px;font:800 clamp(9px,1.5cqw,12px)/1.2 Arial;padding:.1em .6em}
+.rbw-btag,.rbw-ntag{position:absolute;left:50%;top:6%;transform:translate(-50%,-50%) skewY(calc(-1 * var(--a))) rotate(calc(-1 * var(--a)));white-space:nowrap;border-radius:99px;font:800 clamp(9px,1.5cqw,12px)/1.2 Arial;padding:.1em .6em}
 .rbw-btag{background:#fff0f6;border:1.5px solid #f0a6c4;color:#c0407a;padding:.05em .4em}
 .rbw-ntag{background:#fffdf4;border:1.5px solid #e6c46a;color:#8a5a10;top:30%}
 .rbw-me{position:absolute;z-index:4;transform:translate(-50%,-88%);width:min(10cqw,9cqh);aspect-ratio:1;border-radius:50%;padding:2px;background:linear-gradient(135deg,#ffe69a,#d9a63a);box-shadow:0 2px 6px #6a4a1a50;pointer-events:none}
@@ -22880,3 +22880,7 @@ body[data-screen=wingAtelier] #stage>#main{inset:0!important;width:100%;height:1
 .atl-stage{min-height:0;padding-top:8px}.atl-wing{width:auto;height:min(36dvh,360px);max-width:92%}
 .atl-wing{flex:none;aspect-ratio:1.45}
 .atl-room>*{flex:none}
+/* Skyship: the Hull tile stands on the dock under the ship, never on its keel */
+.ssv-ship{top:45%}
+#stage #main .ssv-room .ssv-part.hull{top:calc(100% - min(17cqw,25cqh) / 2 - 26px)!important}
+#stage #main .sw2-hint{transition:opacity .25s}
