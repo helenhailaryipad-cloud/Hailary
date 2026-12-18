@@ -1490,8 +1490,9 @@ const cityArtVersion = document.querySelector('meta[name="wonder-release"]')?.co
 // shows when there is something to upgrade"). Icons without a working screen never carry it.
 // Star Rites on the home screen (user: "the gacha must be shown on the main screen"): a big card with the running
 // rite's wings, its name, time left and a "Free pull" badge when today's free pull is unused.
-function homeGacha(){if(typeof Rites==='undefined')return '';try{const p=Rites.period(),r=Rites.rite(p),ms=Rites.ends(p)-Date.now(),d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5);
- const sp=r.sp&&r.wings;return `<button class="city-gacha" style="--rt-hue:#ffc83a" onclick="go('rites')" aria-label="Star Rites: ${r.name}"><i class="cg-glow"></i>${sp?`<img src="${artPath(r.wings)}" alt="">`:riteUltraArt(Rites.ultraOf(r))}<span><small>${sp?'GRAND PRIZE · '+esc(r.name):'ULTRA PRIZE'}</small><b>${sp?esc(r.wingName):Rites.ultraOf(r).name}</b><em>${d?d+'d ':''}${h}h left</em></span>${cityDue('gacha')?'<i class="cg-free">Free pull!</i>':''}</button>`}catch{return ''}}
+function homeGacha(){if(typeof Rites==='undefined')return '';try{const r=Rites.rite(Rites.period());
+ // Star Rites as a home icon like the others (2026-12-18, user: the square card was "limp, not noticeable"): painted altar left-rites and the red dot for a free pull (the time left is in the room).
+ return `<button class="city-icon city-rites" onclick="go('rites')" aria-label="Star Rites: ${esc(r.name)}"><span class="city-glyph"><img src="${artPath('left-rites')}" alt="">${cityDue('gacha')?'<i class="city-notice" aria-hidden="true">!</i>':''}</span><span class="city-caption">Star Rites</span></button>`}catch{return ''}}
 function cityDue(icon){try{switch(icon){
  case 'benefits':{const v=Blessings.state(S);return Blessings.ready(S)||Blessings.levelGiftDue(S)||Blessings.milestones.some(([at])=>v.n>=at&&!v.got.includes(at))}
  case 'gacha':return Rites.freeReady(S)||Rites.picksOpen(S)>0;
