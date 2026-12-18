@@ -59,7 +59,7 @@ vm.runInContext(fs.readFileSync('src/petaura.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/radiance.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/ascent.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/starform.js','utf8'),context);
-vm.runInContext(fs.readFileSync('src/lumenvine.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/lumenvine.js','utf8'),context);vm.runInContext(fs.readFileSync('src/loom.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/starmask.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/rankrush.js','utf8'),context);vm.runInContext(fs.readFileSync('src/hunthall.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/relics.js','utf8'),context);
