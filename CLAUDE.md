@@ -5532,3 +5532,29 @@ Guide card (Companions), bag cards (`catl` flag). Placeholders throughout.
 - Art (image model): `scripts/art-source/atlas/{bg,observatory,fig-<swan|lantern|hart|lily|harp|fox>,icon-dust,icon-lens}.png` -> `atlas-bg`
   (1024 x 1536), `atlas-observatory` (1536 x 1024), `atlas-<id>` (1024 square, never cropped: star positions are % of it), `forge-caDust|caLens` by
   `scripts/build-atlas-art.py`; chat preview: `atlas-*`, `forge-caDust|caLens` in STORE, atlas.js after moonbloom.js in the bundle.
+## Rainbow Bridge (2026-12-18)
+Our own daily system: seven crystal arches climb from Reina's flower island to a far sky castle. `src/rainbow.js` (rules `Rainbow`, UI below
+`RAINBOW_UI`, CSS "Rainbow Bridge" `.rbw-*` at the end of `stage.css`; `.rb` belongs to the rainbow wings), screen `bridgeRoom`, opener
+`rainbowOpen(from)`, Level road Lv. 850 (`rainbow`), Upgrade Hall card (Spirits, "n / 7 arches"), Power Up row, Guide card (Companions), bag cards
+(`rbw` flag). Placeholders throughout.
+- Arches light IN ORDER (Ruby ATK, Amber ATK + HP + Crit, Sunlit HP, Verdant DEF, Skyglass ARP, Twilight ELEM ATK, Amethyst ELEM DEF) by a one-time
+  Light Trial: power >= `trialF` .7 x `WonderScale.power(trialLv)` (Lv. 850 / 875 / ... / 1000); the arch lights with a beam of its colour, then
+  `resultShow` "Arch lit!". A lit arch levels 0-100 with Rainbow Shards (`rbwShard`, `need(lv)` 6 + floor(lv / 5)); flat stats `per` x
+  `WonderScale.grow`, Amber also Crit .012% a level; every `glowStep` 20 levels a percent glow step (ATK / HP / DEF / ARP Bonus .5, Crit DMG 1.5,
+  ELEM ATK / DEF Bonus .8). Lv. 50 is a breakthrough: `gateCost` 2 Prism Dew (`rbwDew`). Feed / Feed max.
+- Bloom: each UTC weekday one arch blooms (Monday Ruby ... Sunday Amethyst, `bloomOf`): feeding it costs half; stats do not change by day (`bloomMul` 1; the first build had x1.5, removed: power must never dip at midnight).
+  The room says today's and tomorrow's. Power swings a little with the day's arch.
+- Rainbow Walker: all seven arches Lv. 50 = All Stats +1%, all at Lv. 100 = +1.5% more (`walker`).
+- Prism Falls (`MatDun.list` id `rainbow`, Lv. 850 / 900 / 950 / 1000, mats 8 / 12 / 18 / 26, `pay` / `hall` hooks): shards + Prism Dew chance
+  7 / 10 / 14 / 18 % per roll. The room's bottom line is the shared daily dungeon bar (`SKIN_DUN.rainbow`).
+- Room: the 2:3 painting fitted to the stage height (blurred copy at the sides), arches laid between the points of `RBW_PATH` (each arch picture
+  stretched to the distance and turned to the angle, `rbwArchGeo`), lit = coloured, unlit = pale, the hero's face (`reinaFaceUrl`) on the end of the
+  last lit arch; side cards (CP + "Blooms today" left, "n/7 arches lit" + next arch power bar right; a stage narrower than 5:4 shows a bloom pill
+  instead); hint line at the stage bottom (`Rainbow.hint`: trial ready, bloom arch, breakthrough, lowest arch, dew, shards); seven emblem tiles;
+  the chosen arch's panel; the Rainbow Walker line.
+- Optional save `S.rainbow {o, lv[7], b[7]}` (`Rainbow.valid`: unlit arches 0, Lv <= 50 before the breakthrough). Stats via `Rainbow.bonus` in `stats()`.
+- Sim (full free bot opens it on day ~99; bot: every trial, shards to the bloom arch first, then evenly): 40 days later (day 139) all seven lit at
+  Lv. ~42, 4.2% of power; whole bridge at Lv. 100 by day ~185 (9.7% with the Walker).
+- Art (image model): `scripts/art-source/rainbow/{bg,arch,emblems,items,falls}.png` -> `rbw-bg` (1024 x 1536), `rbw-arch-<colour>` (one pearl arch
+  tinted seven ways) + `rbw-arch-pale`, `rbw-emblems` (7 x 1 of 256), `rbw-falls` (1536 x 1024), `forge-rbwShard|rbwDew` by
+  `scripts/build-rainbow-art.py`; chat preview: `rbw-*` in STORE, rainbow.js after moonbloom.js in the bundle.
