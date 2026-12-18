@@ -18,7 +18,7 @@ vm.runInContext(fs.readFileSync('src/game-polish.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/minigame-engine.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/wardrobe-engine.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/party.js','utf8'),context);
-vm.runInContext(fs.readFileSync('src/burrow.js','utf8'),context);vm.runInContext(fs.readFileSync('src/family.js','utf8'),context);vm.runInContext(fs.readFileSync('src/blocks.js','utf8'),context);vm.runInContext(fs.readFileSync('src/petal.js','utf8'),context);vm.runInContext(fs.readFileSync('src/glide.js','utf8'),context);vm.runInContext(fs.readFileSync('src/bakery.js','utf8'),context);vm.runInContext(fs.readFileSync('src/racers.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/burrow.js','utf8'),context);vm.runInContext(fs.readFileSync('src/family.js','utf8'),context);vm.runInContext(fs.readFileSync('src/blocks.js','utf8'),context);vm.runInContext(fs.readFileSync('src/petal.js','utf8'),context);vm.runInContext(fs.readFileSync('src/glide.js','utf8'),context);vm.runInContext(fs.readFileSync('src/bakery.js','utf8'),context);vm.runInContext(fs.readFileSync('src/racers.js','utf8'),context);vm.runInContext(fs.readFileSync('src/swarm.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/talents.js','utf8'),context);vm.runInContext(fs.readFileSync('src/skills.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/siege.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/vow.js','utf8'),context);
@@ -3174,3 +3174,20 @@ vm.runInContext(`{const s=defaults();s.xp=WonderProgress.xpAt(120);const t=NextT
  if(NextTask.pick(s,120,Date.now()).kind!=='done'||NextTask.pick(s,120,Date.now(),{claim:'Mail',claimGo:"socialOpen('Mail')"}).kind!=='claim')throw Error('next task end');MustDo.count=oc;
  if(typeof homeNextTask!=='function'||!/nt-line/.test(homeNextTask()))throw Error('next task ui');}`,context);
 console.log('PASS: Next task: the home line walks the day (guardians, EXP Forest, ...), then rewards, upgrades, all done');
+vm.runInContext(`{const W=Swarm,l1=W.level(4),l2=W.level(4);if(JSON.stringify(l1)!==JSON.stringify(l2)||l1.def<5||!l1.items.some(i=>i.k==='gate'))throw Error('level from its number');
+ if(W.gateApply(10,{op:'+',v:5})!==15||W.gateApply(10,{op:'x',v:3})!==30||W.gateApply(10,{op:'-',v:15})!==0||W.gateApply(11,{op:'/',v:2})!==5||W.gateApply(900,{op:'x',v:3})!==W.countMax)throw Error('gate math');
+ const sv=W.state({});const g=W.create(1,sv,3);if(g.count!==10||g.bodies.length!==10)throw Error('start crowd');g.started=true;
+ g.lvl.items=[{k:'gate',y:20,a:{op:'x',v:2},b:{op:'-',v:4}},{k:'neut',x:0,y:60,n:6,r:20}];g.cx=g.tx=-100;let ev=[];for(let i=0;i<20;i++)ev=ev.concat(W.step(g,1/40));if(g.count!==20||!ev.some(e=>e.e==='gate'&&e.text==='×2'))throw Error('gate taken '+g.count);
+ g.cx=g.tx=0;for(let i=0;i<20;i++)W.step(g,1/40);if(g.count!==26||g.bodies.length!==26)throw Error('recruit '+g.count);
+ const f={k:'foe',x:0,y:g.y+40,n:8,hp:8,r:20};g.lvl.items=[f];g.range=0;for(let i=0;i<80&&f.n>0;i++)W.step(g,1/40);if(f.n!==0||g.count!==18)throw Error('clash one for one '+g.count+' '+f.n);
+ const a=W.create(1,{up:{attack:10}},3);a.started=true;const f2={k:'foe',x:0,y:40,n:20,hp:20,r:20};a.lvl.items=[f2];a.range=0;for(let i=0;i<80&&f2.n>0;i++)W.step(a,1/40);if(f2.n!==0||a.count!==0)throw Error('attack x2: 10 beat 20 '+a.count);
+ const sh=W.create(1,{up:{shield:3}},3);sh.started=true;sh.lvl.items=[];sh.bodies[0].rx=W.HW+40;W.step(sh,1/40);if(sh.shield!==5||sh.count!==10)throw Error('shield absorbs '+sh.shield+' '+sh.count);
+ const v=W.state({coins:100});if(!W.buyUp(v,'crowd')||v.up.crowd!==1||v.coins!==60||W.buyUp(v,'shield')&&v.coins<0)throw Error('buy upgrade');if(W.upCost('crowd',20)!==Infinity||W.upCost('crowd',1)<=W.upCost('crowd',0))throw Error('costs rise');
+ v.coins=200;if(!W.buyCos(v,'flower')||v.wear!=='flower'||W.buyCos(v,'flower'))throw Error('costume');
+ const s=defaults();s.swarm={lv:3,coins:10,up:{crowd:2},own:['classic','flower'],wear:'flower',runs:4};if(!valid(s))throw Error('swarm save');
+ for(const bad of [{lv:-1,coins:0,up:{},own:['classic'],wear:'classic',runs:0},{lv:1,coins:0,up:{crowd:21},own:['classic'],wear:'classic',runs:0},{lv:1,coins:0,up:{},own:['classic'],wear:'golden',runs:0},{lv:1,coins:0,up:{nope:1},own:['classic'],wear:'classic',runs:0}]){s.swarm=bad;if(valid(s))throw Error('bad swarm save '+JSON.stringify(bad))}
+ for(const n of [1,2,3,4,5]){const p=W.play(n,{});if(!p.won)throw Error('the pilot clears level '+n+' ('+p.count+' vs '+p.def+')')}
+ const d30=W.play(30,{}),m30=W.play(30,{up:{crowd:20,shield:20,attack:20,power:20,range:20,rate:20,coin:20}});if(d30.won||!m30.won)throw Error('level 30 needs upgrades');
+ const r=W.finish(Object.assign(W.create(2,{},1),{count:100,def:40,coins:5}));if(!r.won||r.left!==60||r.stars!==3||!(r.mult>1)||!(r.coins>5))throw Error('castle');
+ if(!runGames().includes('swarm')||!MINI_GAMES.some(x=>x[0]==='swarm')||typeof showSwarm!=='function')throw Error('wired');}`,context);
+console.log('PASS: Skyling Rush: levels from their number, gate math, recruits, one-for-one clashes (attack), shield, upgrades and costumes, save validation; a pilot clears 1-5, level 30 needs upgrades');

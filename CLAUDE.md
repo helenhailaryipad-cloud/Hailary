@@ -5508,3 +5508,27 @@ User: "the background must not glow, shimmer or have a band running left to righ
 band or scanlines; the drifting gold motes (`drawBattleAtmosphere`) are no longer drawn in Dragon Merge. Eggs keep their own glow.
 Then a sky (same day, user: "a sky, not honeycombs; dark, closer to the game"): the nest background is a still dark dusk sky painting
 `merge-sky` (image model, `art-source/merge/sky.png`, `scripts/build-merge-sky.py`), drawn to cover the canvas height; no lattice any more.
+
+## Skyling Rush (2026-12-18)
+Owner: the "crowd runner" from the ads (people run forward, a finger opens the way, traps, neutral people join, x3 / -10 gates, a castle at the end,
+upgrades after a loss, costumes). Our own mini game: `src/swarm.js` (rules `Swarm`, pure; UI below `SWARM_UI`; CSS "Skyling Rush" `.sw2-` at the end of
+`stage.css`), screen `swarm`, Mini Games tile "Crowd run", rewarded runs `runTake('swarm')` 2 a UTC day (`runGames`). Placeholders throughout.
+- Skylings (small round winged sky sprites, our design) run up a floating causeway on their own; drag anywhere steers (relative drag, keys too). A level comes
+  from its number (`Swarm.level(n)`, seeded): ~58 s + 2 s a level (max 120), beats of gate pairs (blue + / ×2 / ×3, red − / ÷2; moving gates from Lv. 6),
+  lost skyling groups (join on contact), coins, barrel rows with HP, gloomling crowds (clash one for one, Attack makes each of ours worth more), hazards
+  (spinning beam / hammer, spike plates on a timer with a glint, sliding saw, swinging axe from Lv. 4, rolling logs from Lv. 5, narrow bridges from Lv. 3,
+  crumbling tiles from Lv. 4: one cracked tile a row, it shakes, then falls; skylings step off shaking tiles), two checkpoints (refill the shield).
+  The front shoots light bolts at barrels, logs and gloomlings in range. Castle defenders = the level's `ideal` crowd (best gates, rough losses, no upgrades)
+  x `castleK` .35 + .032 a level (max 1.5, at most 80% of `countMax` 999). Capture: stars by the margin, bonus staircase ×1.2 ... ×5 (members left / step).
+- Crowd: at most `bodyMax` 120 bodies are simulated and drawn; above that each body stands for count / bodies members, so losses stay true (`hurt`);
+  bodies refill at the front when nothing dangerous is near. Formation = spring to the centre + no overlap (typed-array bucket grid), lag on turns.
+- Upgrades (coins, cost base x 1.38^lv, max 20): Starting crowd 10 + 2 a level, Shield (absorbs 2 a level, hazard deaths only), Attack, Shot power, Shot range,
+  Fire rate, Coin bonus. Nine costumes (Classic free, Flower Crown, Little Knight, Star Wizard, Sky Pirate, Bunny Hood, Frost Sprite, Golden, Merry Scarf):
+  a hat from `swarm-hats` + a recolour of the blue body (`swTint`), composed once per size into cached canvases (`swFrames`).
+- Coins every run (win: (8 + 2n + left / 10) x bonus; loss: pickups + the way it came); rewarded runs also pay gold / XP / Moon Pearls (paid the moment the run
+  ends, then the castle march, fireworks, staircase, `resultShow`). Loss result: Upgrades (opens the lobby's Upgrades tab) / Try again. Back = pause card.
+- Optional save `S.swarm {lv, coins, up{}, own[], wear, runs, tut}` (`Swarm.valid`). `Swarm.bot` / `Swarm.play` (pilot, tests): clears 1-5 with no upgrades;
+  level 30 needs them (test.mjs). Sim of a pilot who buys the cheapest upgrade after each run: Lv. 30 in ~31 runs (the pilot plays better than a person).
+- Art (image model): `art-source/swarm/` -> `swarm-run` (4 x 2 of 320: run from behind, front idle / cheer), `swarm-foes` (gloomling march, lost skylings),
+  `swarm-hazards`, `swarm-hats`, `swarm-icons` (upgrades + coin), `swarm-castle` / `-won`, `swarm-path` (causeway strip, mirrored copies), `swarm-sky`,
+  `swarm-cover` by `scripts/build-swarm-art.py`; chat preview: `swarm-*` in STORE, swarm.js in bundle-events after racers.js.
