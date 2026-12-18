@@ -85,7 +85,32 @@ const Pact = {
     if (typeof Vow !== 'undefined') { if (!s.vow) s.vow = Vow.fresh(now); s.vow.lock = (s.vow.lock || 0) + r.lock; Vow.take(s.vow, r.give); }
     return { ok: true, first, rite: r, outfit: r.outfit, newOutfit: !had, coin: r.coin, lock: r.lock, give: r.give };
   },
-  end(s, now = Date.now()) { const v = this.state(s, now); if (!v.p) return false; v.p = null; v.at = 0; v.done = []; v.chest = 0; v.ann = 0; delete v.fest; delete v.sg; return true; },
+  // Ending a friendship (2026-12-18, user photo of the reference's Terminate Romance rules, made our own): both go back to no friendship,
+  // `v.e` counts how often she ended one. Kept: outfits, titles, Friendship Coins, Love Lock levels (it keeps growing in Blossom Vow).
+  // Stopped: Friendship Bonus and Together bonus, chest and anniversary gift (unclaimed ones are lost), an unused Lantern Festival, the
+  // daily swaps and Twin Mirage coins, the Friendship Pups (they rest). Warehouse items come back to her (`whReturn`, by mail).
+  endRules: ['Both of you go back to having no friendship; a new one can start at once, with anyone.',
+    'Love Lock levels stay and keep growing in Blossom Vow; the Friendship Bonus and the Together bonus stop.',
+    'The friendship chest and the anniversary gift stop; any not opened yet are lost.',
+    'Twin Mirage no longer pays Friendship Coins, and the daily swaps with your friend end.',
+    'An unused Lantern Festival is lost; every rite can be done again in a new friendship.',
+    'Friendship titles you have activated stay yours.',
+    'Everything left in the Friendship Warehouse comes back to you by mail.',
+    'Friendship outfits and Friendship Coins stay; the Friendship Pups rest until your next friendship.'],
+  end(s, now = Date.now()) { const v = this.state(s, now); if (!v.p) return false; v.p = null; v.at = 0; v.done = []; v.chest = 0; v.ann = 0; v.e = (v.e || 0) + 1; delete v.fest; delete v.sg; delete v.wh; delete v.ex; return true; },
+  // warehouse contents back to her: bag items in letters (`mailKinds` kinds a letter, up to 9,999 each), cards, Star Rites copies and
+  // companion gear straight in (gear past the full gear bag is smelted into Spirit Dust). Returns the letters and how many other things came.
+  mailKinds: 6,
+  whReturn(s, w) {
+    const letters = []; let cur = {};
+    for (const [id, all] of Object.entries(w.it || {})) for (let n = all; n > 0;) { const k = Math.min(n, 9999); if (cur[id] || Object.keys(cur).length >= this.mailKinds) { letters.push(cur); cur = {}; } cur[id] = k; n -= k; }
+    if (Object.keys(cur).length) letters.push(cur);
+    let other = 0;
+    for (const [id, n] of Object.entries(w.cd || {})) { if (typeof Album !== 'undefined') Album.add(s, id, n); other += n; }
+    for (const [k, n] of Object.entries(w.rt || {})) { this.whTakeRt(s, w, k, n, ''); other += n; }
+    if (typeof CompUp !== 'undefined') { const v = CompUp.state(s); for (const p of w.g || []) { if (v.bag.length < CompUp.bagMax) v.bag.push({ u: ++v.uid, ...p }); else WonderGear.bagAdd(s, 'compDust', CompUp.smeltValue(p)); other++; } }
+    return { letters, other };
+  },
   chestAt(s) { const v = s.pact; return v?.p ? (v.chest || v.at) + this.chestDays * this.dayMs : 0; },
   chestReady(s, now = Date.now()) { return this.on(s) && now >= this.chestAt(s); },
   claimChest(s, now = Date.now()) {
@@ -293,7 +318,7 @@ const Pact = {
       && Array.isArray(v.done) && new Set(v.done).size === v.done.length && v.done.every(x => i(x, 0, this.rites.length - 1)) && (v.p || !v.done.length)
       && Number.isSafeInteger(v.chest) && v.chest >= 0 && i(v.coin, 0, 1e8) && obj(v.own) && Object.entries(v.own).every(([k, n]) => !!this.outfits[k] && i(n, 0, this.outfitMax))
       && i(v.wk, -1e6, 1e7) && obj(v.b) && Object.entries(v.b).every(([k, n]) => { const w = this.wares.find(x => x.id === k); return !!w && i(n, 0, w.limit); })
-      && i(v.ann, 0, 1e4) && i(v.n || 0, 0, 1e4) && (v.fest === undefined || (i(v.fest, 1, 1e6) && !!v.p)) && (v.sg === undefined || (i(v.sg, 1, this.fstages.length) && !!v.p))
+      && i(v.ann, 0, 1e4) && i(v.n || 0, 0, 1e4) && i(v.e || 0, 0, 1e4) && (v.fest === undefined || (i(v.fest, 1, 1e6) && !!v.p)) && (v.sg === undefined || (i(v.sg, 1, this.fstages.length) && !!v.p))
       && (v.wh === undefined || (obj(v.wh) && (c => JSON.stringify(c.it) === JSON.stringify(v.wh.it || {}) && c.g.length === (v.wh.g || []).length && JSON.stringify(c.cd) === JSON.stringify(v.wh.cd || {}) && JSON.stringify(c.rt) === JSON.stringify(v.wh.rt || {}))(this.whClean(v.wh))))
       && (v.ex === undefined || (obj(v.ex) && i(v.ex.d, 0, 1e7) && i(v.ex.n, 0, this.exDaily) && Array.isArray(v.ex.t) && v.ex.t.every(x => i(x, 0, this.exTrades - 1)) && new Set(v.ex.t).size === v.ex.t.length));
   }
@@ -330,6 +355,7 @@ function pcTile(k, n) {
 function pcArt(n) { return `<i class="pc-art" style="background-image:url('${artPath('pact-icons')}');background-position:${n * 50}% 0"></i>`; }
 function pcCoinIco() { return pcArt(0); }
 function showPact() {
+  pcSyncEnd();
   const v = Pact.read(S), on = Pact.on(S), dot = Pact.due(S);
   const top = `<div class="pc-top"><button class="pc-back" data-back aria-label="Back" onclick="pcBack()">‹</button><b class="pc-ribbon">Friendship</b><span class="pc-wal">${uiIcon('pearl')}${fmt(S.pearls || 0)}</span><span class="pc-wal">${uiIcon('prism')}${fmt(S.scales || 0)}</span><span class="pc-wal">${pcCoinIco()}${fmt(v.coin || 0)}</span><button class="pc-help" onclick="pcRules()" aria-label="Rules">${denPlain}?</button></div>`;
   const nav = `<div class="pc-nav">${[['pact', 'Friendship', dot], ['bonus', 'Bonus', Pact.stageDue(S)], ['swap', 'Exchange', pcExDue()], ['store', 'Store', Pact.annDue(S) > 0]].map(([k, n, d]) => `<button class="${pcTab === k ? 'on' : ''}" onclick="pcTab='${k}';showPact()">${denPlain}${n}${d ? '<i class="pc-dot"></i>' : ''}</button>`).join('')}</div>`;
@@ -498,7 +524,7 @@ function pcStoreView() {
     <div class="pc-wares">${Pact.wares.map(ware).join('')}</div>
     <p class="pc-note">Friendship Coins come from the rites, the friendship chest, anniversaries and every Twin Mirage run while the friendship holds.</p></div>`;
 }
-function pcRules() { rulesPop(`<h3>Friendship</h3><p>A friendship of two adventurers, any two: two girls, two boys, a girl and a boy. Choose an AI friend you share ${Pact.needHearts} hearts with, or one of your own other heroes.</p><p>The first rite seals the friendship. Each rite can be done once per friendship and gives a friendship outfit, Love Lock EXP and Friendship Coins; the rites with a ceremony also bring gifts.</p><p>Four friendship stages grow with the Love Lock and your days together: each raises the Together bonus (All Stats +1% ... +5%) while the friendship holds, stages 3 and 4 bring new outfits.</p><p>Every ${Pact.chestDays} days a friendship chest, every ${Pact.annDays} days an anniversary gift, a Lantern Festival once per friendship, and two Friendship Pups for your Sky Garden.</p><p>Ending the friendship keeps your outfits, titles and coins; only the bonuses stop.</p>`); }
+function pcRules() { rulesPop(`<h3>Friendship</h3><p>A friendship of two adventurers, any two: two girls, two boys, a girl and a boy. Choose an AI friend you share ${Pact.needHearts} hearts with, or one of your own other heroes.</p><p>The first rite seals the friendship. Each rite can be done once per friendship and gives a friendship outfit, Love Lock EXP and Friendship Coins; the rites with a ceremony also bring gifts.</p><p>Four friendship stages grow with the Love Lock and your days together: each raises the Together bonus (All Stats +1% ... +5%) while the friendship holds, stages 3 and 4 bring new outfits.</p><p>Every ${Pact.chestDays} days a friendship chest, every ${Pact.annDays} days an anniversary gift, a Lantern Festival once per friendship, and two Friendship Pups for your Sky Garden.</p><p>Ending the friendship keeps your outfits, titles and coins; the bonuses stop and the warehouse items come back by mail ("?" in the End card lists every rule).</p>`); }
 function pcSteps() {
   const st = [['Meet', 'Make friends and share hearts, or pick one of your own heroes.'], ['Choose a rite', 'Lantern Rite for Moon Pearls, Starlight or Moonlit Grand Rite for prisms.'], ['The ceremony', 'Lanterns rise and the friendship is sealed.'], ['Together', 'Friendship outfits, Love Lock stages, the friendship chest and the store.']];
   rulesPop(`<h3>How Friendship works</h3>${st.map(([a, b], i) => `<p><b>${i + 1}. ${a}</b><br>${b}</p>`).join('')}`);
@@ -540,11 +566,33 @@ function pcFireworks(n, start = .5) {
     const sh = ring(18, 11, col, .55) + ',' + ring(12, 6.5, '#fff', .35) + ',' + ring(8, 3.2, c2, .4);
     return `<i class="pc-fw" style="left:${x}%;top:${y}%;--d:${d}s;--c:${col}"><b class="pc-fwt"></b><b class="pc-fwf"></b><b class="pc-fwb" style="box-shadow:${sh}"></b></i>`; }).join('');
 }
+// End the friendship: a card with both faces and a cracked friendship star, the count of friendships ended, "?" = the rules.
 function pcEndAsk() {
-  popup(`<div class="pc-pop"><h3>End the friendship?</h3><p class="pc-note">You keep your outfits, titles and Friendship Coins. The Friendship Bonus stops until you make a new friendship; the rites can be done again with a new partner.</p><div class="pc-acts"><button class="pc-lilac" onclick="$('#modal').close()">${denPlain}Keep it</button><button class="pc-gold" onclick="pcEnd()">${denPlain}End the friendship</button></div></div>`);
+  const m = pcMate(S.pact?.p), me = typeof reinaFaceUrl === 'function' && reinaFaceUrl() ? `<img class="portrait" src="${reinaFaceUrl()}" alt="">` : portrait('reina');
+  popup(`<div class="pc-pop pc-endpop"><h3>End the friendship?</h3><div class="pc-endpair"><span class="pc-endface">${me}</span><i class="pc-endline"></i><span class="pc-endstar" aria-hidden="true"><span>✦</span><span>✦</span></span><i class="pc-endline"></i><span class="pc-endface">${pcFace(m)}</span></div>
+    <p class="pc-endname">${esc(S.name === 'REINA' ? 'Reina' : S.name)} and ${esc(pcName(m))}</p><p class="pc-endcount">Friendships ended: <span class="pc-endn">${(S.pact?.e || 0)}</span></p>
+    <div class="pc-acts"><button class="pc-lilac" onclick="$('#modal').close()">${denPlain}Keep it</button><button class="pc-gold" onclick="pcEnd()">${denPlain}End the friendship</button><button class="pc-endhelp" onclick="pcEndRules()" aria-label="Rules">${denPlain}?</button></div></div>`);
   $('#modal')?.classList?.add('bw-pop', 'pc-mpop');
 }
-function pcEnd() { $('#modal').close(); if (Pact.end(S)) { pcPick = null; save(); showPact(); } }
+function pcEndRules() { rulesPop(`<h3>Ending a friendship</h3><ol class="pc-endrules">${Pact.endRules.map(t => `<li>${esc(t)}</li>`).join('')}</ol>`); }
+function pcEnd() {
+  $('#modal').close(); const v = S.pact; if (!v?.p) return; const m = pcMate(v.p), name = pcName(m) || 'your friend';
+  let w = null; if (Pact.isHero(v.p)) { const ro = heroRoster(), k = Pact.whKey(ro, S); w = Pact.whClean(ro.wh?.[k]); if (ro.wh) delete ro.wh[k]; ro.pend = { ...(ro.pend || {}), [+v.p.slice(4)]: Date.now() }; heroRosterSave(ro); } else w = Pact.whClean(v.wh);
+  const back = Pact.whReturn(S, w); if (!Pact.end(S)) return;
+  pcEndMail(back, name); pcPick = null; save(); showPact();
+}
+// letters with the warehouse items ("Friendship Warehouse"); a note when nothing was left, a line for cards / prizes / gear put straight in
+function pcEndMail(back, name, by) {
+  const mailGift = WonderGear.mailGift; if (!mailGift) return; const extra = back.other ? ` ${back.other} card${back.other === 1 ? '' : 's'}, prize copies or gear went straight back to you.` : '';
+  if (!back.letters.length) mailGift(S, { title: 'Friendship ended', from: 'Friendship Warehouse', text: `${by ? by + ' ended the friendship.' : 'Your friendship with ' + name + ' has ended.'} Your outfits, titles and Friendship Coins stay yours.${extra}` });
+  back.letters.forEach((items, i) => mailGift(S, { title: back.letters.length > 1 ? `Warehouse items (${i + 1}/${back.letters.length})` : 'Warehouse items', from: 'Friendship Warehouse', text: `${i ? '' : (by ? by + ' ended the friendship. ' : 'Your friendship with ' + name + ' has ended. ')}What was left in the Friendship Warehouse comes back to you.${i ? '' : extra}`, items }));
+}
+// One of her own heroes ended the friendship from its side: when this hero is loaded its friendship ends too (roster `pend[slot]`).
+function pcSyncEnd() {
+  try { if (typeof heroRoster !== 'function' || !S.pact?.p || !Pact.isHero(S.pact.p)) return; const ro = heroRoster(), t = ro.pend?.[ro.active]; if (!t) return;
+    delete ro.pend[ro.active]; heroRosterSave(ro); if ((S.pact.at || 0) > t) return; const by = pcName(pcMate(S.pact.p));
+    if (Pact.end(S)) { pcEndMail({ letters: [], other: 0 }, by, by); save(); } } catch { }
+}
 function pcChest() {
   const g = Pact.claimChest(S); if (!g) return toast('The friendship chest opens in ' + pcLeft(Pact.chestAt(S) - Date.now()));
   save(); resultShow({ win: true, title: 'Friendship chest', stars: 0, body: `<div class="pc-gain">${pcTile('coin', g.coin)}${pcTile('rose', g.rose)}${pcTile('crystal', g.crystal)}${pcTile('mirShard', g.mirShard)}</div>`, buttons: [['Confirm', 'gold', '']] }); showPact();
