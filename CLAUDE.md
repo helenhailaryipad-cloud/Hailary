@@ -5202,3 +5202,14 @@ while away (from `LOGIN_IDLE_MIN` 10 min; time, EXP, gold / crystal drops, Claim
 week, hidden when all bought), Weekly Packs (the five packs with a bulk price for what is left, `loginBulkAsk`; hidden when sold out). A reload
 that resumes a screen shows nothing; tutorial and `WOW_NO_GATE` pages skip them; the starter pack popup waits its 20 minutes. CSS "Welcome
 windows" `.lp-*`. Payment still not connected (price buttons open the usual info cards).
+
+## Showpiece wings flap (2026-12-18)
+User: "these last four colourful wings: not only shimmer, they should be animated". Frostfire Paragon 42, Eclipse Covenant 43, Prismheart
+Aurora 44, Hoardblade Seraph 45 really flap (`WING_FLAP` in app.js = each root's height in the wing art; `wingFlap`, `wingFlapOrigin`,
+`flapHalves`): the wing picture is shown twice, cut at the root into a left and a right half (`.wf-l` / `.wf-r`, clip-path), and each half
+swings about the root (`wf-l` / `wf-r` 3.4 s: a slow raise, a fast downstroke that narrows the wing). Home standing (`entry.flap`, `.wf-set` /
+`.wf-fit` with the wing canvas' own aspect so % = picture %), riding (the base img hidden `data-wfhide`, halves over it), Fashion stage
+(`fxWingApply`: the stage picture `.fxw-hidden`, `.fxw-flap` = body without wings over the swinging halves with glow / sweep inside). Colour
+flows (rainbow, frostfire) keep running inside the halves; the old whole-picture beat is off there. CSS "Showpiece wings flap". New showpiece
+wings: add the id and its root height to `WING_FLAP`.
+
