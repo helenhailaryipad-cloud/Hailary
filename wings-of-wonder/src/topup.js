@@ -462,10 +462,13 @@ function loginShow(k) {
     if (typeof Challenge === 'undefined' || (typeof Unlocks !== 'undefined' && Unlocks.why(S, 'cityExplore'))) return false;
     const g = Challenge.idle(S); if (g.ms < LOGIN_IDLE_MIN * 6e4) return false;
     const h = Math.floor(g.ms / 36e5), m = Math.floor(g.ms % 36e5 / 6e4), s = Math.floor(g.ms % 6e4 / 1e3);
-    popup(`<div class="lp-card lp-idle"><div class="lp-head"><img src="${artPath('challenge-training')}" alt=""><h2>Idle Training</h2></div>
-      <p class="lp-line">Training time: <b>${h}h ${m}m ${s}s</b>${g.full ? ' <i>full</i>' : ''}</p><p class="lp-big">EXP gained <b>${xpFmt(g.xp)}</b></p>
-      <h3>Training drops</h3><div class="tp-ctiles lp-tiles">${g.gold ? `<span class="tp-tile">${uiIcon('gold')}<b>${fmt(g.gold)}</b></span>` : ''}${g.stone ? `<span class="tp-tile">${equipmentIcon(WonderGear.materialDefs.find(d => d.id === 'stone').icon)}<b>${fmt(g.stone)}</b></span>` : ''}</div>
-      <button class="lp-go" onclick="loginIdleTake()">${denPlain}Claim</button></div>`);
+    const cap = (Challenge.idleCapH || 24) * 36e5, pct = Math.min(100, Math.round(g.ms / cap * 100));
+    const tile = (ic, n, name) => `<span class="li-tile">${ic}<b>${n}</b><small>${name}</small></span>`;
+    popup(`<div class="li-card"><div class="li-ribbon"><b>Idle Training</b></div>
+      <div class="li-hero"><img src="${artPath('challenge-training')}" alt=""><div class="li-time"><small>Training while you were away</small><b>${h}h ${String(m).padStart(2, '0')}m ${String(s).padStart(2, '0')}s</b><i class="li-bar"><u style="width:${pct}%"></u></i><small>${g.full ? 'Full · claim to start again' : 'Fills up to ' + (Challenge.idleCapH || 24) + ' hours'}</small></div></div>
+      <div class="li-exp">${uiIcon('exp')}<span><small>EXP gained</small><b>${xpFmt(g.xp)}</b></span></div>
+      <div class="li-tiles">${g.gold ? tile(uiIcon('gold'), fmt(g.gold), 'Gold') : ''}${g.stone ? tile(equipmentIcon(WonderGear.materialDefs.find(d => d.id === 'stone').icon), fmt(g.stone), 'Crystals') : ''}</div>
+      <button class="li-go" onclick="loginIdleTake()">${denPlain}Claim</button></div>`);
     $('#modal').classList.add('bw-pop', 'lp-pop'); return true;
   }
   if (k === 'cache') {

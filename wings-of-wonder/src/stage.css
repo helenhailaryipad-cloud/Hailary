@@ -21629,3 +21629,68 @@ body img{-webkit-user-drag:none}
   .hs-room:not(.hn) .hs-list{flex-direction:row;flex-wrap:wrap;align-items:center;left:3%;right:3%;width:auto}
   .hs-room:not(.hn) .hs-slot{width:auto;max-width:44%}
 }
+/* One pop-up look (2026-12-18, user: "every window uses its own design; consistency is the key"). modal() gives EVERY dialog the light card
+   (bw-pop); popup() adds the compact size (den-pop). Titles one style, the close cross one style, no dark frames; light text left from the old
+   brown dialogs is turned dark by popInk(). Room pop-ups may add content styles, never another card colour. */
+#stage #modal.bw-pop{background:linear-gradient(#fffdf6,#f7eedb)!important;border:2px solid #e6cf94!important;border-radius:18px!important;box-shadow:0 0 0 4px #fff8e8aa,0 18px 50px #1d3a5a55!important;color:#3a3020}
+#stage #modal.bw-pop::backdrop{background:#1d3a5a55!important;backdrop-filter:blur(3px)}
+#stage #modal.bw-pop #modalBody>h2,#stage #modal.bw-pop #modalBody>*>h2:first-child,#stage #modal.bw-pop #modalBody>*>h2:first-of-type{font:900 21px/1.15 Georgia,serif!important;color:#7a4a0e!important;-webkit-text-fill-color:#7a4a0e!important;text-shadow:0 1px 0 #fff!important;background:none!important;letter-spacing:0!important;text-transform:none!important}
+#stage #modal.bw-pop #modalBody :is(h2,h3,h4){text-shadow:none}
+#modal.set-pop .set-head{background:linear-gradient(#fff4d2,#f3dfa6)!important;border-bottom:1px solid #e6cf94}
+#modal.set-pop .set-head :is(h2,b,span){color:#7a4a0e!important;text-shadow:none!important}
+/* Idle Training, game style (2026-12-18, user: "badly made, too wide"): a narrow light card with the gold ribbon, the hourglass, time away with a
+   fill bar to the 24 h cap, a lilac EXP card, drop tiles, the pale gold Claim. */
+#stage #modal.den-pop:has(.li-card){width:min(380px,calc(100vw - 40px))!important;padding:10px 16px 16px!important}
+#modal .li-card{position:relative;display:grid;gap:12px;font-family:Arial,sans-serif;color:#4a3820;text-align:center}
+#modal .li-ribbon{position:relative;justify-self:center;width:min(290px,80%);margin:-4px 0 -14px;aspect-ratio:560/224;background:url(assets/generated/ui-result-ribbon.webp) center/contain no-repeat;display:grid;place-items:center}
+#modal .li-ribbon b{margin-top:-6px;font:900 24px/1 Georgia,serif;color:#fff8e0;text-shadow:0 2px 0 #7a3a10}
+#modal .li-hero{display:grid;grid-template-columns:88px 1fr;gap:12px;align-items:center;padding:10px 12px;border-radius:14px;background:linear-gradient(135deg,#eef7ff,#fff8e8);border:1px solid #e6d7a8;text-align:left}
+#modal .li-hero img{width:88px;height:88px;object-fit:contain}
+#modal .li-time{display:grid;gap:5px}
+#modal .li-time small{font:700 12px/1.2 Arial,sans-serif;color:#7a6a50}
+#modal .li-time b{font:900 22px/1 Arial,sans-serif;color:#2e6aa8}
+#modal .li-bar{display:block;height:9px;border-radius:9px;background:#e4dcc6;overflow:hidden}
+#modal .li-bar u{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#7ad0ff,#4a9ae8)}
+#modal .li-exp{display:flex;align-items:center;justify-content:center;gap:12px;padding:10px 14px;border-radius:14px;background:linear-gradient(#f6efff,#ece0ff);border:1px solid #d6c4f2}
+#modal .li-exp .gpt-icon,#modal .li-exp img{width:46px;height:46px}
+#modal .li-exp span{display:grid;gap:3px;text-align:left}
+#modal .li-exp small{font:800 13px/1 Arial,sans-serif;color:#6a4a9a}
+#modal .li-exp b{font:900 28px/1 Arial,sans-serif;color:#4a2a8a}
+#modal .li-tiles{display:flex;justify-content:center;gap:12px}
+#modal .li-tile{display:grid;justify-items:center;gap:3px;width:86px;padding:8px 4px 6px;border-radius:14px;background:#fffdf6;border:1px solid #ecd9a6}
+#modal .li-tile :is(.gpt-icon,img,.equipment-art){width:44px;height:44px;object-fit:contain}
+#modal .li-tile b{font:900 16px/1 Arial,sans-serif;color:#2e7a3a}
+#modal .li-tile small{font:700 11px/1 Arial,sans-serif;color:#8a7a5a}
+#stage #modal .li-go{justify-self:center;min-width:210px;min-height:0;padding:12px 30px;border:2px solid #d8a83c;border-radius:99px;background:linear-gradient(#fff6c8,#f6d878);color:#5a3408;font:900 18px/1 Arial,sans-serif;text-shadow:none;box-shadow:0 3px 8px #8a5a1033}
+#stage #modal .li-go::before,#stage #modal .li-go::after{content:none!important}
+/* Prize card: light card, the art keeps a soft lilac sky; Settings tabs and item card heads in the same ivory and gold. */
+#stage #modal.den-pop:has(.ri-card){background:#fffdf6!important;box-shadow:0 0 0 2px #e6cf94,0 18px 50px #1d3a5a55!important}
+#stage #modal .ri-card .ri-stage{background:radial-gradient(circle at 50% 45%,#ffffff,#e6dcff 55%,#c9b8f0)!important}
+#stage #modal .k-ultra .ri-stage{background:radial-gradient(circle at 50% 45%,#fffbe8,#ffe8a8 55%,#f0c870)!important}
+#stage #modal .ri-card{color:#4a3820}
+#modal.set-pop .set-tabs{background:#f3e6c4!important;border-top:1px solid #e6cf94}
+#modal.set-pop .set-tabs button{color:#7a5a2a!important}
+#modal.set-pop .set-tabs button[aria-pressed=true]{background:#fffdf6!important;color:#b07a1a!important}
+#stage #modal .den-item-head{background:linear-gradient(90deg,color-mix(in srgb,var(--rarity,#e2485f) 26%,#fffdf6),#fffdf6 80%)!important;border-bottom:1px solid #ecd9a6}
+#stage #modal .den-item-head :is(.den-ico,.bag-ico,.equipment-art,img,.gpt-icon){filter:drop-shadow(0 2px 2px #0003)!important}
+#stage #modal .den-item-head b{color:#5a3a10!important;text-shadow:none!important}
+#stage #modal .den-item-head :is(small,u){color:color-mix(in srgb,var(--rarity,#8a4a10) 65%,#3a2a10)!important;text-shadow:none!important}
+/* Dragon Merge sideways (2026-12-18, user: "in landscape the text on Collect / Breeze does not fit"): the side dock stacks its buttons one per row,
+   labels on one line at a size that fits; the egg journey wraps into two rows of five. */
+@media (min-aspect-ratio:1/1){
+  html body[data-playing=merge] #stage #main .game-action-dock .controls{display:grid!important;grid-template-columns:1fr!important;gap:8px!important}
+  html body[data-playing=merge] #stage #main .game-action-dock .controls>button{width:100%!important;min-width:0!important;min-height:44px!important;height:auto!important;padding:8px 10px!important;white-space:nowrap!important;font-size:clamp(13px,1.7vw,18px)!important;line-height:1.1!important;overflow:hidden;text-overflow:ellipsis}
+  html body[data-playing=merge] #stage #main .game-action-dock .egg-journey{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;row-gap:4px}
+  html body[data-playing=merge] #stage #main .game-action-dock .egg-journey small{font-size:clamp(11px,1.4vw,15px)!important}
+  html body[data-playing=merge] #stage #main .game-action-dock .next-egg-card{flex-wrap:wrap;gap:4px}
+  html body[data-playing=merge] #stage #main .game-action-dock .next-egg-card *{white-space:nowrap}
+}
+@media (min-aspect-ratio:1/1){
+  html body[data-playing=merge] #stage #main .game-action-dock .game-panel-actions{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;margin-top:8px!important}
+  html body[data-playing=merge] #stage #main .game-action-dock .game-panel-actions>button{width:100%!important;min-width:0!important;min-height:44px!important;height:auto!important;padding:8px 6px!important;white-space:nowrap!important;font-size:clamp(13px,1.7vw,18px)!important;line-height:1.1!important}
+}
+/* Ranking Rush home card (2026-12-18, user: "Hallowed Weapon No.1: too much text, it runs off the screen"): the theme name wraps onto two short
+   centred lines inside the card, smaller; never wider than the card. */
+html body[data-screen=home] #stage #main .city-hud .city-rush{overflow:hidden}
+html body[data-screen=home] #stage #main .city-hud .city-rush b{display:block;max-width:100%;white-space:normal!important;text-align:center;font-size:clamp(8px,1.35vw,12px)!important;line-height:1.1!important;overflow-wrap:anywhere}
+html body[data-screen=home] #stage #main .city-hud .city-rush :is(span,i){font-size:clamp(8px,1.3vw,12px)!important}

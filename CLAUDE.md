@@ -5328,3 +5328,17 @@ User: "why press Start, then Start game again? nobody does that"; "the New hero 
 enters the game at once with the hero last played (`heroStart` with the active slot); a small chip above it (face, name, "Lv.N · Change hero ›",
 `.ht-hero`) opens hero select. Hero select shows only the heroes she has as cards, plus ONE small dashed chip "+ New hero n/3" under them
 (`.hs-add`); its button reads Play. CSS "One Start" at the end of `stage.css`. Notes above about the title -> heroes -> Start game flow are outdated.
+
+## One pop-up look (2026-12-18)
+User: "very many windows open in odd, wrong styles, as if each window is another game; consistency is the key". Cause: the base `dialog` was the old
+brown v301 card (`body dialog` in stage.css), and only rooms that added `bw-pop` got the light card, so pop-ups were brown, ivory or blue-headed.
+Now `modal()` gives EVERY dialog the class `bw-pop` (light ivory card, gold rim, one title style, CSS "One pop-up look") and `popup()` adds the
+compact size `den-pop`. `popInk()` (app.js, run after each dialog opens) turns light text left from the brown dialogs into dark ink when it sits on a
+light surface, and dark brown tiles / buttons into ivory ones with a gold rim (pictures and coloured bands are left alone). Item card heads are an
+ivory band tinted by rarity, Settings tabs ivory, the Star Rites prize card light with a lilac sky behind the art. New pop-ups: use `popup()`, add
+content styles only, never another card colour.
+- Idle Training window redrawn (topup.js `loginShow('idle')`, CSS "Idle Training, game style" `.li-*`): narrow card, gold ribbon, hourglass with time
+  away and a fill bar to the 24 h cap, lilac EXP card, drop tiles, pale gold Claim.
+- Ranking Rush home card: the theme name wraps onto two short lines ("Hallowed / No.1"), smaller text, never wider than the card.
+- Dragon Merge: the game title reads Dragon Merge (it said "A Little Wonder"); sideways (landscape) the dock stacks its buttons one per row with
+  labels on one line, eggs 5 x 2 (CSS "Dragon Merge sideways").
