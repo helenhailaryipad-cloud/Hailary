@@ -63,7 +63,7 @@ vm.runInContext(fs.readFileSync('src/lumenvine.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/starmask.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/rankrush.js','utf8'),context);vm.runInContext(fs.readFileSync('src/hunthall.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/relics.js','utf8'),context);
-vm.runInContext(fs.readFileSync('src/mind.js','utf8'),context);vm.runInContext(fs.readFileSync('src/advance.js','utf8'),context);vm.runInContext(fs.readFileSync('src/unlocks.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/mind.js','utf8'),context);vm.runInContext(fs.readFileSync('src/glyphs.js','utf8'),context);vm.runInContext(fs.readFileSync('src/advance.js','utf8'),context);vm.runInContext(fs.readFileSync('src/unlocks.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/titans.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/grace.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/apparel.js','utf8'),context);

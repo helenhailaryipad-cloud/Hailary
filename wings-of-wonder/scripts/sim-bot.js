@@ -4,6 +4,7 @@
 var SIM_STAGES = 3;
 var SIM = { fail: {}, log: [] };
 var SIM_RES = { gold: s => s.gold || 0, prisms: s => s.scales || 0, pearls: s => s.pearls || 0, wishes: s => s.tickets || 0, crystals: s => WonderGear.state(s).materials.stone || 0, shards: s => WonderGear.state(s).materials.shard || 0, essence: s => WonderGear.state(s).materials.essence || 0, treats: s => (s.bag || {}).petTreat || 0, ritetix: s => Object.values(s.rites?.t || {}).reduce((a, b) => a + b, 0) + (s.rites?.v || 0) };
+var SIM_GLYPH_DEW = 20;
 function simTry(tag, f) { SIM.tag = tag; const b = {}; for (const k in SIM_RES) b[k] = SIM_RES[k](S); try { return f(); } finally { if (SIM.flow) for (const k in SIM_RES) { const d = SIM_RES[k](S) - b[k]; if (d) { const o = SIM.flow[k] ??= {}; o[tag] = (o[tag] || 0) + d; } } } }
 function simTryOld(tag, f) { try { return f(); } catch (e) { SIM.fail[tag] = (SIM.fail[tag] || 0) + 1; SIM.lastErr = SIM.lastErr || {}; SIM.lastErr[tag] = String(e && e.message || e).slice(0, 140); return null; } }
 var simRand = (() => { let x = 12345; return () => (x = (x * 16807) % 2147483647) / 2147483647; })();
@@ -105,7 +106,7 @@ var SIM_NOEXPBUY = false;
 var SIM_PAYPLAN = { pay: { w1: 1, w2: 1, w3: 1 }, whale: { w1: 4, w2: 4, w3: 2, w4: 1, w5: 1, p7: 1 } };
 function simPay(now) { const plan = SIM_PAYPLAN[SIM_PAY]; if (!plan) return; simTry('topup', () => { for (const [id, n] of Object.entries(plan)) for (let i = 0; i < n; i++) { const w = Topup.weekly.find(x => x.id === id) || Topup.prismPacks.find(x => x.id === id); if (Topup.left(S, id, now) <= 0) break; Topup.grant(S, id, simRand, now); SIM_EUR += w.eur; } }); }
 // power each system adds: stats with the system's save field removed
-var SIM_SRC = { gear: ['equipment', 'enhance'], forge: ['forge'], gems: ['gems'], pets: ['petLevels', 'petStars', 'petBadges', 'petGear', 'petTalents', 'petEvo', 'petRebirth'], companions: ['companions', 'compup'], relics: ['relics'], rites: ['rites'], wings: ['wingroom', 'wingup'], soulforge: ['sforge'], holy: ['holyw'], aegis: ['aegis'], dragon: ['sdragon'], aura: ['paura'], radiance: ['radiance'], talents: ['heroTalents'], titles: ['titles'], guild: ['guild'], garden: ['garden'], supreme: ['supreme'], apparel: ['apparel'], patron: ['patron'], devour: ['devour'], advance: ['advance'], starform: ['starform'], bloom: ['lvine'], starmask: ['starmask'], ascent: ['scrown', 'pheart', 'slantern', 'grimoire', 'zodiac'], titans: ['titans'], mind: ['mind'], grace: ['grace'] };
+var SIM_SRC = { gear: ['equipment', 'enhance'], forge: ['forge'], gems: ['gems'], pets: ['petLevels', 'petStars', 'petBadges', 'petGear', 'petTalents', 'petEvo', 'petRebirth'], companions: ['companions', 'compup'], relics: ['relics'], rites: ['rites'], wings: ['wingroom', 'wingup'], soulforge: ['sforge'], holy: ['holyw'], aegis: ['aegis'], dragon: ['sdragon'], aura: ['paura'], radiance: ['radiance'], talents: ['heroTalents'], titles: ['titles'], guild: ['guild'], garden: ['garden'], supreme: ['supreme'], apparel: ['apparel'], patron: ['patron'], devour: ['devour'], advance: ['advance'], starform: ['starform'], bloom: ['lvine'], starmask: ['starmask'], ascent: ['scrown', 'pheart', 'slantern', 'grimoire', 'zodiac'], titans: ['titans'], mind: ['mind'], grace: ['grace'], glyphs: ['glyph'] };
 function simSources() { const base = simPower(), keep = S, out = {}; for (const [k, keys] of Object.entries(SIM_SRC)) { const c = JSON.parse(JSON.stringify(keep)); let any = false; for (const f of keys) if (f in c) { delete c[f]; any = true; } if (!any) continue; S = c; try { const p = simPower(); if (base - p) out[k] = base - p; } catch (e) { out[k] = 'err'; } S = keep; } return out; }
 function simSys() { const o = {}; for (const n of SIM_ROOMS) { const R = globalThis[n] || eval(n); o[n] = R.level(S); } const c = S.companions || {}; o.comp = Object.values(c).map(x => x.level || 0).join('/'); const eq = WonderGear.state(S); o.tierMax = Math.max(0, ...Object.values(eq.equipped).filter(Boolean).map(u => { const e = eq.items.find(x => x.uid === u); return e ? WonderGear.catalog[e.template].tier : 0; })); o.relics = Object.keys((S.relics || {}).own || {}).length; o.pets = WonderGear.petTeam(S).filter(Boolean).map(id => WonderGear.petLevel ? WonderGear.petLevel(S, id) : (S.petLevels || {})[id] || 0).join('/'); return o; }
 var SIM_ROOMS = ['WingRoom', 'SoulRoom', 'HolyRoom', 'AegisRoom', 'DragonRoom', 'AuraRoom', 'RadRoom'];
@@ -219,6 +220,22 @@ function simSpend() {
     const c = G.bagCount(S, 'mindChest'); for (let i = 0; i < c; i++) { G.bagTake(S, 'mindChest', 1); Mind.chestRoll(S, simRand); }
     Mind.quick(S); const sp = Mind.spares(S).map(p => p.u); if (sp.length) Mind.smelt(S, sp);
     for (let i = 0; i < 9; i++) { let k = 0; while (k++ < 10 && Mind.advance(S, i)); k = 0; while (k++ < 10 && Mind.temperUp(S, i)); Mind.enhance(S, i, 200); } });
+  // Elder Glyphs (2026-12-18): both isle runs, the Dew Orb with gold above a reserve, a set of four of one kind, Advance, Tier-up, dust, essences
+  simTry('glyphs', () => { if (typeof Glyphs === 'undefined' || !Glyphs.open(S)) return; const G = Glyphs, now = Date.now(), pw = simPower();
+    let k = 0; while (k++ < 3 && G.isleRun(S, pw, simRand, now));
+    const keep = 3e6; if ((S.gold || 0) > keep + G.orb('dew').cost) G.draw(S, 'dew', Math.min(SIM_GLYPH_DEW, Math.floor((S.gold - keep) / G.orb('dew').cost)), simRand);
+    if (SIM_PAY && (S.scales || 0) > 2000) G.draw(S, 'prism', Math.min(10, Math.floor((S.scales - 2000) / 60)), simRand);
+    G.twTake(S); const v = G.data(S);
+    // Advance: lowest fodder first, the worn glyphs and the best bag glyph of each kind and slot
+    for (let r = 0; r < 40; r++) { const cand = [...v.eq.filter(Boolean), ...v.bag].filter(p => !G.advWhy(S, p)).sort((a, b) => G.rank(b) - G.rank(a)); if (!cand.length || !G.advance(S, cand[0].u)) break; }
+    // the kind whose best four make the strongest set
+    let best = null; for (const K of G.kinds) { const pick = [0, 1, 2, 3].map(i => [...v.bag, ...v.eq.filter(Boolean)].filter(p => p.k === K.id && p.s === i && p.t <= G.tier(S)).sort((a, b) => G.piecePower(S, b) - G.piecePower(S, a))[0]); if (pick.some(x => !x)) continue; const sc = pick.reduce((n, p) => n + G.piecePower(S, p), 0) * (1 + Math.max(0, Math.min(...pick.map(p => G.rank(p))) - 8) * .05); if (!best || sc > best.sc) best = { sc, pick }; }
+    if (best) for (const p of best.pick) if (!v.eq.some(x => x && x.u === p.u)) { const i = p.s; if (v.eq[i]) { v.bag.push(v.eq[i]); v.eq[i] = null; } G.equip(S, p.u); } else G.quick(S);
+    G.learn(S); for (const kk of Object.keys(v.sk)) if (!v.use.includes(kk)) G.toggleUse(S, kk); v.use.sort((a, b) => (v.sk[b] || 0) - (v.sk[a] || 0)); v.use = v.use.slice(0, G.useCap(S));
+    for (let i = 0; i < 4; i++) { const p = v.eq[i]; let j = 0; while (p && j++ < 12 && !G.tuWhy(S, p) && G.tierUp(S, p.u)); }
+    for (const K of G.kinds) { let j = 0; while (j++ < 10 && G.essUp(S, K.id)); }
+    const spare = v.bag.filter(p => p.q === 0 || (v.bag.length > 70 && p.q === 1)).map(p => p.u); if (spare.length) G.smelt(S, spare); if (v.tw.length) G.twSmelt(S, 1);
+    for (let i = 0; i < 4; i++) G.enhance(S, i, 200); SIM.day.glyph = G.total(S); });
   simTry('enhance', () => {
     const eq = WonderGear.state(S); let k = 0, any = true;
     while (any && k++ < 400) { any = false; for (const uid of Object.values(eq.equipped)) if (uid && WonderGear.perform(S, uid, 'enhance').ok) any = true; }

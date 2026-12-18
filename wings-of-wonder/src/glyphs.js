@@ -50,6 +50,7 @@ const Glyphs = {
     { name: 'Red', mul: 4, cap: 40, smelt: 500, col: '#e0413a' }
   ],
   base: { atk: { attack: 6000, penetration: 2500 }, def: { health: 60000, defense: 2500 } },
+  statMul: .5, // economy 2026-12-18: glyphs and Will Essence gave 18% of power 70 days after opening; every glyph / essence stat x .5
   starGrow: .15, tierGrow: .25, enhStep: .03, essPieceBonus: 5,
   // Will Essence: each kind its own five lines (`kinds[].ess` = Lv. 1); flat lines x level, percent lines +`essPctGrow` of Lv. 1 a level
   essPctGrow: .15,
@@ -94,7 +95,7 @@ const Glyphs = {
     const o = {}; if (!p) return o;
     const Q = this.quals[p.q], m = Q.mul * (1 + (p.st - 1) * this.starGrow) * (1 + (p.t - 1) * this.tierGrow) * this.grades[this.kind(p.k).g].mul
       * (1 + Math.min(e, Q.cap) * this.enhStep) * (1 + es * this.essPieceBonus / 100);
-    for (const [k, v] of Object.entries(this.base[this.slots[p.s].kind])) o[k] = Math.round(v * m);
+    for (const [k, v] of Object.entries(this.base[this.slots[p.s].kind])) o[k] = Math.round(v * m * this.statMul);
     return o;
   },
   power(o) {
@@ -119,7 +120,7 @@ const Glyphs = {
   },
   essFx(k, n) {
     const K = this.kind(k), o = {};
-    if (n > 0) for (const [key, val] of Object.entries(K.ess)) o[key] = this.round(key, this.pct.has(key) ? val * (1 + (n - 1) * this.essPctGrow) : val * n);
+    if (n > 0) for (const [key, val] of Object.entries(K.ess)) o[key] = this.round(key, (this.pct.has(key) ? val * (1 + (n - 1) * this.essPctGrow) : val * n) * this.statMul);
     return o;
   },
   bonus(s) {

@@ -5265,3 +5265,7 @@ Purple `twSmelt`, Withdraw `twTake` as far as the bag holds; red dot in `due`). 
 Orange / Red glyphs climb one tier up to the glyph tier for `tuDust` 400 x tier (x2 Red) Glyph Dust (`tuCost`, `tuWhy`, `tierUp`, card button). Elder Isles quality
 odds rise with the tier (`isleOddsAt`: T1 55 / 35 / 9 / 1 %, each tier Blue -4, Orange +3, Red +1) and a Tier Preview pop-up (`glTierPop`) lists T1-T12 with hero
 level, recommended power and odds. Placeholders.
+Economy check (2026-12-18): the sim now loads glyphs.js and the bot plays Elder Glyphs (both isle runs, the Dew Orb with gold above 3M, payers 10 Prism
+Orb draws, Advance, the strongest four of one kind or Quick Equip, skills in use, Tier-up, essences, smelt, enhance; source `glyphs` in `--json`). Full
+free bot, 70 days after the system opens (Lv. ~1065, T3): glyphs were 18% of power (pieces 13%, Will Essence 6%, skills .3%), a whale 15%. Every glyph and
+essence stat x `Glyphs.statMul` .5 (photo numbers in the data unchanged): now ~10% (pieces 7, essence 3.3), like Starmask after its cut. Placeholders.
