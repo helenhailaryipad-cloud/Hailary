@@ -5190,6 +5190,9 @@ w 1, keeps `grand` so it stays bound in the Friendship Warehouse) and is still t
 (MR). Home Star Rites card shows the SP wings while Dragon Hoard runs. Never sold (`PREMIUM_LOOKS`, `RITE_WINGS`), golden sparks (`RITE_WING_FX`).
 Repainted fuller the same day (user: "a bit bigger, they are bony"): amber stained-glass membrane between the blades, rows of golden
 scale-feathers, a second inner layer of blades; first painting kept as `wing-45-v1.webp`.
+Then lighter (user: "too massive, heavy; not one layer, different streaks / swirls"): blades of v1 with thin golden filigree tendrils
+and translucent amber light wisps between them in separate layers with see-through gaps; the full painting kept as `wing-45-v2.webp`.
+Showpiece wings: airy layers and swirls, never one solid slab.
 
 ## Welcome windows on entering the game (2026-12-18)
 User photos of the reference's login ("after choosing the hero and entering, these three windows always pop up": offline Training EXP,
