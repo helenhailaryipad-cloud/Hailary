@@ -21613,3 +21613,19 @@ body img{-webkit-user-drag:none}
 /* Every pair of wings flaps (2026-12-18): the light band running over the wings is soft, so dark wings never flash white. */
 .wf-sweep{opacity:.45}
 .wf-sweep::before,.wf-sweep::after{mix-blend-mode:screen}
+/* One Start (2026-12-18, user: "why press Start twice?"): the title's Start enters the game with the last hero; a small chip above it opens hero select.
+   Hero select: only the heroes she has are cards; one small dashed "+ New hero n/3" chip under them (extra heroes are optional). */
+#stage #main .ht-hero{display:flex;align-items:center;gap:8px;min-height:0;padding:4px 14px 4px 4px;border-radius:99px;border:1.5px solid #fff;background:#ffffffd9;color:#2a3a5a;text-align:left;box-shadow:0 2px 8px #1a3a6a33}
+.ht-hero img{width:min(10cqw,6.4cqh);height:min(10cqw,6.4cqh);border-radius:50%;object-fit:cover;background:radial-gradient(#fff,#cfe4ff);border:2px solid #fff;box-shadow:0 0 0 1.5px #e2c58a}
+.ht-hero span{display:grid;gap:3px}
+#stage #main .ht-hero b{font:900 min(3.8cqw,2.5cqh)/1 Arial,sans-serif;color:#2a3a5a;text-shadow:none}
+#stage #main .ht-hero small{font:800 min(2.9cqw,1.9cqh)/1 Arial,sans-serif;color:#2a6ab0;text-shadow:none}
+.hs-room:not(.hn) .hs-list{display:flex;flex-direction:column;align-items:flex-start;width:min(44cqw,30cqh)}
+.hs-room:not(.hn) .hs-slot{width:100%}
+#stage #main .hs-add{display:inline-flex;align-items:center;gap:6px;min-height:0;padding:4px 12px 4px 4px;border-radius:99px;border:1.5px dashed #7aaae0;background:#ffffffb8;color:#2a5a9a;font:800 min(2.9cqw,1.9cqh)/1 Arial,sans-serif;text-shadow:none;box-shadow:none}
+.hs-add i{display:grid;place-items:center;width:min(6.4cqw,4.2cqh);height:min(6.4cqw,4.2cqh);border-radius:50%;background:#e6f2ff;color:#3a7ad0;font:900 min(4.4cqw,2.9cqh)/1 Arial,sans-serif;font-style:normal}
+#stage #main .hs-add small{color:#7a8aa8;font:700 min(2.5cqw,1.6cqh)/1 Arial,sans-serif;text-shadow:none}
+@container (max-aspect-ratio: 4/5){
+  .hs-room:not(.hn) .hs-list{flex-direction:row;flex-wrap:wrap;align-items:center;left:3%;right:3%;width:auto}
+  .hs-room:not(.hn) .hs-slot{width:auto;max-width:44%}
+}
