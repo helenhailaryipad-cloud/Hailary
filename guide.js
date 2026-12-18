@@ -48,7 +48,7 @@ const Guide = {
       { name: 'Fashion', pic: 'hud-fashion', go: "go('fashion')", text: 'Gowns, hair, bows, wings and mounts. Every look you own adds stats; copies raise its tier.' }
     ] },
     { id: 'rites', name: 'Star Rites', pic: 'hud-gacha', line: 'The gacha: the most beautiful wings, auras and looks come only from here.', cards: [
-      { name: 'Star Rites', pic: 'hud-gacha', go: "riteView='altar';go('rites')", text: 'Four rites take turns, 3.5 days each, every one with its own prizes. One free pull a day. The grand prize is certain at pull 1,800.' },
+      { name: 'Star Rites', pic: 'hud-gacha', go: "riteView='altar';go('rites')", text: 'Four rites take turns, 3.5 days each, every one with its own prizes. One free pull a day. The grand prize is certain at pull 900; Wing Atelier sells one pair of showpiece wings a week.' },
       { name: 'Tickets', pic: 'ui-prism', go: "riteView='shop';go('rites')", text: 'Tickets come from Wayfarer Quests, the Boss Roulette and Starlit Vouchers. The Secret Shop sells ticket packs for prisms.' },
       { name: 'Wishwell', pic: 'hud-snow', go: "go('wishwell')", text: 'Pulls in the running rite fill goals that pay tickets for the NEXT rite. Wish Coins buy wares in the Wish Market.' },
       { name: 'Rite Seals', pic: 'hud-treasure', go: "riteView='altar';go('rites')", text: 'Every pull gives a Seal. Seals buy a copy of any prize of the running rite.' },

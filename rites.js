@@ -166,7 +166,7 @@ const Rites = {
   // Rite Seals (user 2026-12-13: "at least give a feather on every pull, not just trash"; a rite costs her 15-30 EUR): every pull
   // pays sealPerPull, kept across rites in optional `S.rites.ps`; the exchange sells a COPY of any prize of the running rite
   // (grand prize at the 1,800-pull guarantee price, the golden ultra wings never). Placeholders.
-  sealPerPull: 1, sealCost: { orb: 60, aura: 300, skin: 300, wing: 300, grand: 1800 },
+  sealPerPull: 1, sealCost: { orb: 60, aura: 300, skin: 300, wing: 300, grand: 900 },
   sealShop(s, now = Date.now()) {
     const v = this.state(s, now), rite = this.rite(v.ev.period), c = this.sealCost, out = [];
     if (rite.wings) out.push({ kind: 'grand', id: rite.wings, name: rite.wingName + ' Wings', cost: c.grand, top: this.wingTier(s, rite.wings) >= this.wingTiers });
@@ -229,8 +229,9 @@ const Rites = {
   common: ['exp1', 'gold1', 'shardbag', 'stonebag', 'chest1'],
   luckMax: 15, auraTiers: 5,
   // The rite's wings are certain only at pull 1,800 of the event (user: "wings are 'guaranteed' at 1,800 pulls"); the
-  // aura and the ultra prize are never guaranteed.
-  grandAt: 1800,
+  // aura and the ultra prize are never guaranteed. 900 since 2026-12-18 (user: "1,800 pulls is ~1,140 EUR, not comparable with wings
+  // sold for 13 EUR"); the Wing Atelier (wingshop.js) also sells showpiece wings week by week.
+  grandAt: 900,
   // Celestial Bloom: every Jackpot Level above 1 raises the odds of orbs, skins, auras and wings by jackStep (placeholder).
   jackStep: .06,
   // Milestones of one event, by pulls made in it: cur = tickets of this rite back, prisms, pick = choose a prize. Only

@@ -22838,3 +22838,45 @@ body[data-screen=swarm] #stage>#main{inset:0!important;width:100%;height:100%;pa
 body #main .gi-vac{font-size:15px;padding:10px 14px}
 body #main .gi-vac button,body #main .gi-vac button b{color:#5a3a12!important;opacity:1!important;-webkit-text-fill-color:#5a3a12;font-size:15px}
 body #main .gi-vac button:disabled{background:#f4ecdc!important;border:1px solid #d8c49c!important;filter:none!important}
+/* Wing Atelier (2026-12-18, wingshop.js): light full-screen room, one showpiece wing a week, packs that raise it */
+body[data-screen=wingAtelier] #stage{width:min(100%,86dvh)!important;max-width:none!important}
+body[data-screen=wingAtelier] #stage>:is(header,nav,footer),body[data-screen=wingAtelier] .return-to-menu{display:none!important}
+body[data-screen=wingAtelier] #stage>#main{inset:0!important;width:100%;height:100%;padding:0!important;overflow:auto}
+.atl-room{min-height:100%;box-sizing:border-box;padding:12px 16px 28px;background:linear-gradient(180deg,#d9ecff 0%,#f1e9ff 45%,#fff8ea 100%);color:#3d2a4f;font-family:Arial,sans-serif;display:flex;flex-direction:column;gap:10px}
+.atl-top{display:flex;align-items:center;gap:10px;min-height:60px;padding-left:70px}
+.atl-top h2{margin:0;flex:1;font:italic 800 clamp(22px,4.4cqw,34px) Georgia,serif;color:#6a3f8a;text-align:center}
+.atl-wal{display:flex;align-items:center;gap:4px;background:#fffaf0;border:1px solid #e5cf95;border-radius:999px;padding:4px 12px;font-weight:800}
+.atl-wal .gpt-icon{width:22px;height:22px}
+.atl-time{margin:0;text-align:center;font-size:15px;color:#5b4a6e}
+.atl-time b{color:#7a3fb0}.atl-time button{all:unset;cursor:pointer;color:#7a3fb0;font-weight:800;text-decoration:underline}
+.atl-stage{position:relative;border-radius:22px;background:radial-gradient(ellipse at 50% 55%,#fff7dc 0%,#e9dcff 55%,#cfe3ff 100%);border:1px solid #e8d6a6;min-height:min(46cqh,420px);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+.atl-wing{position:relative;width:min(88%,520px);aspect-ratio:1.45}
+.atl-wing>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 6px 14px rgba(120,80,160,.35))}
+.atl-rar{position:absolute;top:10px;left:12px;font:normal 900 15px Arial;padding:3px 10px;border-radius:8px;color:#fff;background:#c0476b;z-index:2}
+.atl-rar.r-sp{background:linear-gradient(90deg,#d65bd0,#8a5cf0)}
+.atl-name{text-align:center;padding:0 10px 12px}.atl-name b{display:block;font:italic 800 22px Georgia,serif;color:#5a2f7d}.atl-name small{color:#6d5c80;font-size:13px}
+.atl-tier{display:flex;flex-direction:column;align-items:center;gap:4px}.atl-tier span{font-size:14px;font-weight:800;color:#6a4a85}
+.atl-card,.atl-pack{background:#fffdf6;border:1px solid #ead9ad;border-radius:16px;padding:10px 14px}
+.atl-card h3{margin:0 0 6px;font-size:16px;color:#5a3c70}.atl-card h3 small{color:#2f8a57;font-size:12px}
+.atl-stats{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}
+.atl-stats li{display:flex;gap:6px;align-items:baseline;font-size:14px}.atl-stats span{color:#6d5c80;flex:1}.atl-stats b{color:#3d2a4f}.atl-stats em{color:#2f8a57;font-style:normal;font-weight:800;font-size:13px}
+.atl-cp{margin:8px 0 0;font-weight:900;color:#8a5a12;font-size:16px}.atl-cp i{font-style:normal;color:#6d5c80}.atl-cp b{color:#2f8a57}
+.atl-pack{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center}
+.atl-pack p{grid-column:1/-1;margin:0;font-size:13px;color:#6d5c80}
+.atl-items{display:flex;gap:8px}.atl-it{position:relative;width:66px;height:66px;border-radius:12px;background:#fff;border:1px solid #e5cf95;display:grid;place-items:center}
+.atl-it img,.atl-it .gpt-icon{width:56px;height:56px;object-fit:contain}.atl-it em{position:absolute;bottom:-2px;right:2px;font:normal 900 12px Arial;color:#5a3c70;background:#fff8e6;border-radius:6px;padding:0 4px}
+.atl-buy{display:flex;align-items:center;justify-content:flex-end;gap:10px}.atl-buy s{color:#9a8aa8;font-size:14px}
+#main .atl-buy button{all:unset;cursor:pointer;min-width:120px;text-align:center;padding:12px 20px;border-radius:999px;background:linear-gradient(180deg,#fff3b8,#f3d27a);border:2px solid #d9b35a;color:#4a2f10;font:normal 900 18px Arial;text-shadow:none}
+#main .atl-buy button:disabled{background:#f1ece2;border-color:#ddd2bc;color:#8a7c6a;cursor:default}
+.atl-h{margin:4px 0 0;font-size:16px;color:#5a3c70}.atl-h small{color:#8a7c9a;font-weight:400;font-size:12px}
+.atl-mine{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+#main .atl-mine button{all:unset;cursor:pointer;flex:none;width:92px;border-radius:14px;background:#fff;border:1px solid #e5cf95;padding:6px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
+#main .atl-mine button.on{border:2px solid #d9a93a;background:#fff8e2}
+.atl-mine img{width:78px;height:54px;object-fit:contain}.atl-mine small{font-size:12px;color:#3d2a4f;font-weight:800}.atl-mine em{font-style:normal;font-size:12px;color:#7a3fb0}
+.atl-next{margin:0;text-align:center;font-size:14px;color:#5b4a6e}.atl-next b{color:#7a3fb0}
+.atl-note{margin:0;text-align:center;font-size:12px;color:#8a7c9a}
+.atl-res img{width:min(80%,320px);display:block;margin:0 auto}
+#main .atl-wal b{color:#3d2a4f!important;text-shadow:none!important;-webkit-text-fill-color:#3d2a4f}
+.atl-stage{min-height:0;padding-top:8px}.atl-wing{width:auto;height:min(36dvh,360px);max-width:92%}
+.atl-wing{flex:none;aspect-ratio:1.45}
+.atl-room>*{flex:none}

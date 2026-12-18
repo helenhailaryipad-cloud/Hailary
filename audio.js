@@ -88,7 +88,7 @@ const WowAudio = {
     battle: ['dungeon', 'cloudWar', 'cityContest', 'isleArena', 'siege', 'realms', 'cityHunting', 'titans'],
     nature: ['fishing', 'cards', 'garden', 'gathering', 'treasure', 'worldMap', 'cityExplore'],
     play: ['games', 'bakery', 'racers', 'pairs', 'cascade', 'merge', 'jungle', 'burrow', 'blocks', 'petal', 'glide', 'party', 'defense', 'defenseLobby', 'vale'],
-    magic: ['rites', 'citySummon', 'wishwell', 'topup', 'festTop', 'shop', 'eliteSale', 'citySupreme', 'patron', 'huntHall', 'bossWheel', 'fashion', 'pact', 'vow', 'titles', 'grace'],
+    magic: ['rites', 'citySummon', 'wishwell', 'topup', 'festTop', 'shop', 'eliteSale', 'wingAtelier', 'citySupreme', 'patron', 'huntHall', 'bossWheel', 'fashion', 'pact', 'vow', 'titles', 'grace'],
   },
   restful: { calm: 1, nature: 1, magic: 1 }, playS: 150, restS: 90,
   themeFor(screenId) { for (const k in this.place) if (this.place[k].includes(screenId)) return k; return 'calm'; },
