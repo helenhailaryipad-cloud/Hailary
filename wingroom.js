@@ -175,7 +175,7 @@ function wgMR(id) {
   if (Rites.isUltra(id)) { const u = Rites.ultraById(id); return { id, name: u.name, title: u.name, rar: 'SP', stats: u.stats, max: Rites.ultraTiers, tier: Rites.wingTier(S, id), from: u.fire ? 'Celestial Bloom' : 'Moonwell Rite or Starfall Vault' }; }
   if (!Rites.riteWingIds().includes(id)) return null;
   const r = Rites.wingRite(id);
-  return { id, name: Rites.wingNameOf(id), title: Rites.wingNameOf(id) + ' Wings', rar: 'MR', stats: Rites.wingStatsOf(id), max: Rites.wingTiers, tier: Rites.wingTier(S, id), from: r ? r.name : 'Star Rites' };
+  return { id, name: Rites.wingNameOf(id), title: Rites.wingNameOf(id) + ' Wings', rar: Rites.wingRite(id)?.sp ? 'SP' : 'MR', stats: Rites.wingStatsOf(id), max: Rites.wingTiers, tier: Rites.wingTier(S, id), from: r ? r.name : 'Star Rites' };
 }
 function wgMul(o, n) { const x = {}; for (const k in o) x[k] = o[k] * n; return x; }
 function wgMorphPanel() {
