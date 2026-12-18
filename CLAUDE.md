@@ -5508,3 +5508,27 @@ User: "the background must not glow, shimmer or have a band running left to righ
 band or scanlines; the drifting gold motes (`drawBattleAtmosphere`) are no longer drawn in Dragon Merge. Eggs keep their own glow.
 Then a sky (same day, user: "a sky, not honeycombs; dark, closer to the game"): the nest background is a still dark dusk sky painting
 `merge-sky` (image model, `art-source/merge/sky.png`, `scripts/build-merge-sky.py`), drawn to cover the canvas height; no lattice any more.
+
+## Celestial Atlas (2026-12-18)
+Our own daily system (not the Zodiac Wheel, not the Starform hologram): a painted night-sky dome over a little garden observatory.
+`src/atlas.js` (rules `Atlas`, UI below `ATLAS_UI`, CSS "Celestial Atlas" `.cat-*` at the end of `stage.css`), screen `atlasRoom`, opener
+`atlasOpen(from, c)`, Level road Lv. 650 (`atlas`), Upgrade Hall card (Spirits, "n stars"), Power Up row, home Claim row "Comet star (free)",
+Guide card (Companions), bag cards (`catl` flag). Placeholders throughout.
+- Six constellations of our own open at Lv. 650 / 700 / 750 / 800 / 850 / 900 (`Atlas.cons`): Dawn Swan (ATK), Sky Lantern (HP), Winged Hart
+  (ARP), Moon Lily (DEF + ELEM DEF), Sky Harp (ELEM ATK + ATK), Star Fox (ATK + HP); 8-9 stars each (`stars` [x, y % of the figure square, big],
+  `links`). Star 0 is free and needs no line; every other star can be lit only when a line joins it to a lit star (`reach`), so the player picks
+  the route. Price `DUST_BASE` 20 + `DUST_STEP` 9 x stars lit in the whole atlas, in Starglow Dust (`caDust`). A lit star gives its constellation's
+  flat `per` (bright stars x2).
+- All stars lit = the spirit wakes: the painted figure fades in over the lines (ghost at .16 before) and its `spirit` percent counts; all six =
+  All Stats +1.5% and the "Keeper of the Atlas" ribbon. An awake constellation rises in Brightness 1-10 (Brightness n needs n Starglass Lenses
+  `caLens`): star stats x (1 + .15 x `WonderScale.grow(b)`), spirit x (1 + .08 b).
+- Comet star: every UTC day one unlit star that can be lit (next to a lit one, open constellation, seeded by the day) is free (`cm` [day, c, i];
+  a day without a candidate looks again once a first star is lit). Drawn with a small static comet and a "Free" tag.
+- Starwatch Observatory (`MatDun.list` id `atlas`, Lv. 650 / 700 / 750 / 800, dust 6 / 10 / 16 / 24, lens 12 / 16 / 22 / 30% a run; `pay` / `hall` /
+  `show` hooks of the list entry). Sim bot: comet, first stars, bright stars first, then Brightness.
+- Optional save `S.atlas {l:[6 bitmasks], b:[6], cm:[day, c, i]}` (`Atlas.valid`: lit stars must hang together from star 0, brightness only on an
+  awake constellation). Stats via `Atlas.bonus` in `stats()`.
+- Sim (full free bot, Lv. 650 on day ~46): day 86 (Lv. ~815) Swan / Lantern / Hart awake, Brightness 2-4, Lily partly: 5.3-6.1% of power.
+- Art (image model): `scripts/art-source/atlas/{bg,observatory,fig-<swan|lantern|hart|lily|harp|fox>,icon-dust,icon-lens}.png` -> `atlas-bg`
+  (1024 x 1536), `atlas-observatory` (1536 x 1024), `atlas-<id>` (1024 square, never cropped: star positions are % of it), `forge-caDust|caLens` by
+  `scripts/build-atlas-art.py`; chat preview: `atlas-*`, `forge-caDust|caLens` in STORE, atlas.js after moonbloom.js in the bundle.
