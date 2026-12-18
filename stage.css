@@ -22104,3 +22104,17 @@ html body #stage #main .city-hud[data-expanded=true] .city-left-events :is(.city
 html body #stage #main .city-hud[data-expanded=true] .city-left-events .city-compact{display:none!important}
 html body #stage #main .city-hud[data-expanded=false] .city-left-events .city-compact{display:contents!important}
 html body #stage #main .city-hud .city-left-events .city-fold{order:1;grid-column:auto!important;grid-row:auto!important;justify-self:center;align-self:center;margin:0!important;position:relative!important;inset:auto!important}
+/* Home icons, second look (2026-12-18, user: "no plates hung on the icons; the time small and plain under the name like the reference's pale
+   green; smaller icons that never overlap; even rows; do not pile onto the pets or the heroes"). */
+html body #stage #main .city-hud{--hglyph:min(5.9cqw,4.3cqh)}
+html body #stage #main .city-hud .city-left-events{display:flex!important;flex-wrap:wrap;justify-content:center;align-content:flex-start;width:calc(var(--cols,4) * max(9cqw,var(--hglyph) + 30px))!important;max-width:34%;grid-auto-rows:auto!important;row-gap:4px}
+html body #stage #main .city-hud .city-left-events>*:not(.city-top):not(.city-promos):not(.city-fold),html body #stage #main .city-hud .city-left-events .city-icon{flex:0 0 calc(100% / var(--cols,4));width:auto!important;min-width:0;margin:0!important;display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start;height:calc(var(--hglyph) + var(--hcap) * 2.2 + 6px)!important;padding:0!important}
+html body #stage #main .city-hud .city-left-events .city-fold{flex:0 0 100%;order:1;display:flex;justify-content:flex-start;height:auto;margin:2px 0 0!important}
+html body #stage #main .city-hud .city-left-events .city-fold .city-fold-disc{width:min(4.6cqw,3.2cqh);height:min(4.6cqw,3.2cqh)}
+html body #stage #main .city-hud .city-time,html body #stage #main .city-hud .city-extra :is(em.fish-open,em.fish-shut){
+ position:static!important;display:block;transform:none!important;margin:1px 0 0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;
+ font:700 calc(var(--hcap) * .82)/1.05 Arial,Helvetica,sans-serif!important;font-style:normal!important;letter-spacing:0;color:#c6f5b0!important;white-space:nowrap!important;pointer-events:none;
+ text-shadow:1px 0 0 #1f4a2a,-1px 0 0 #1f4a2a,0 1px 0 #1f4a2a,0 -1px 0 #1f4a2a!important;-webkit-text-stroke:0!important}
+html body #stage #main .city-hud .city-extra em.fish-shut{color:#f0e6c8!important}
+html body #stage #main .city-hud .city-extra{grid-auto-rows:calc(var(--hglyph) + var(--hcap) * 2.2 + 6px)!important}
+html body #stage #main .city-hud .city-extra .city-icon{display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start}

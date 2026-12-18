@@ -2358,7 +2358,7 @@ const CLOUD_FIGHT={Guard:45,Elite:60,Boss:75},CLOUD_BURST={sec:4,cd:8},CLOUD_LOO
 // Weak heroes fight longer (user 2026-12-16, the reference: below ~150-300M power a defender takes minutes, above that everyone
 // takes about the same time, so a 10B player cannot take every boss): a fight lasts CLOUD_FIGHT x (even / her power), at least x1 and
 // at most `CLOUD_SLOW_MAX`; `even` = CLOUD_EVEN[role] of an on-curve player's power at the server's level (WonderScale). Placeholders.
-const CLOUD_EVEN={Guard:.06,Elite:.08,Boss:.1},CLOUD_SLOW_MAX=4;
+const CLOUD_EVEN={Guard:.06,Elite:.08,Boss:.1},CLOUD_SLOW_MAX=2;
 function cloudFightSecs(role){let even=0,power=1;try{even=WonderScale.power(WonderProgress.server(S).level)*CLOUD_EVEN[role];power=Math.max(1,stats().power)}catch{}return CLOUD_FIGHT[role]*Math.max(1,Math.min(CLOUD_SLOW_MAX,even/power))}
 let cloudBattle=null,cloudBattleTimer=0,cloudViewGen=0;
 const CLOUD_PET_SPOTS=[[236,384],[54,396],[318,338]];
