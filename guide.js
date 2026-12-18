@@ -24,6 +24,7 @@ const Guide = {
       { name: 'Tier-up', pic: 'forge-ascendShard', go: "go('cityBag')", text: 'Move a good piece to the next tier and keep its enhancement and gems. Open the piece in the Bag and tap Tier-up.' },
       { name: 'Devour', pic: 'comp-bag-maw', go: "go('cityDevour')", text: 'The Glimmer Maw eats spare Blue and Purple gear and grows. Every level adds stats.' },
       { name: 'Gear Hunt', pic: 'left-hunt', u: 'huntHall', go: "go('huntHall')", text: 'Treasure and Supreme Keys draw rare equipment. Keys come from Ranking Rush.' },
+      { name: 'Elder Glyphs', pic: 'forge-glEssWyrm', u: 'glyphs', go: "glyphsOpen('home')", text: 'Four glyphs on a sky altar; four of one kind light a set skill. The Elder Isle of the day, Will Essence and the Wishing Oak.' },
       { name: 'Upgrade Hall', pic: 'tool-upgrade', go: "go('powerHall')", text: 'Every upgrade system in one room. The Ready tab shows what you can improve right now.' }
     ] },
     { id: 'pets', name: 'Pets', pic: 'hud-pet', line: 'Three pets fight beside you and lend you their attack.', cards: [

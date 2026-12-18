@@ -46,7 +46,8 @@ const Unlocks = {
     { id: 'aegis', name: 'Aegis', lv: 800, screens: ['aegisRoom'], key: s => !!s.aegis, text: 'The shield: Shield HP in every fight, skills and a daily rush.' },
     { id: 'dragon', name: 'Spirit Dragon', lv: 1000, screens: ['dragonRoom'], key: s => !!s.sdragon, text: 'A spirit dragon at your side: tiers, crystals and morphing.' },
     { id: 'talents', name: 'Star Talents', rank: 6, screens: ['citySkill'], key: s => Object.values(s.heroTalents || {}).some(v => v > 0), text: 'Four constellations of talents: a point for every level from Lv. 400.' },
-    { id: 'mind', name: 'Mind', rank: 16, lv: 900, screens: ['mind'], key: s => !!(s.mind && (s.mind.eq || []).some(Boolean)), text: 'Nine mind pieces on the goddess, sets and tempering.' }
+    { id: 'mind', name: 'Mind', rank: 16, lv: 900, screens: ['mind'], key: s => !!(s.mind && (s.mind.eq || []).some(Boolean)), text: 'Nine mind pieces on the goddess, sets and tempering.' },
+    { id: 'glyphs', name: 'Elder Glyphs', lv: 950, screens: ['glyphs'], key: s => !!(s.glyph && (s.glyph.eq || []).some(Boolean)), text: 'Glyphs of ten kinds on a sky altar: set skills, Will Essence, the Elder Isle of the day and the Wishing Oak.' }
   ],
   rankLv(r) { return typeof Advance !== 'undefined' ? Advance.levels[r - 1] || 0 : 0; },
   lv(s) { return typeof WonderProgress !== 'undefined' ? WonderProgress.level(s.xp || 0) : 1; },
