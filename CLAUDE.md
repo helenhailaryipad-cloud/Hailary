@@ -5422,4 +5422,4 @@ smaller icons that never overlap; even rows, no lonely icon below; never onto th
 are smaller (`--hglyph` min(5.9cqw, 4.3cqh)); the left block is a centred flex grid, `--cols` from `homeCols(n)`: full rows when the count allows
 (3 or 4 columns), at most 5 rows on a tall stage (height / width >= 1.3), 4 rows otherwise (590 x 690, landscape), so it ends above the pets; a
 short last row is centred; every cell has room for the caption and one time line; the fold arrow is a small line below. Recomputed on resize.
-Cloud War: a weak hero's fight is at most x2 the base time (`CLOUD_SLOW_MAX` 2, was 4; user: a free 15M hero needed "half an hour a boss").
+Cloud War `CLOUD_SLOW_MAX` stays 4 (set to 2 and reverted the same day, user: "a weak hero on an OLD server must stay slow, or everyone makes alts that get in the way of the main heroes; a new server starts everyone weak and grows linearly"; every new hero opens its own server here, so a fresh hero fights at the normal pace).
