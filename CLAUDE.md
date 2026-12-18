@@ -5310,3 +5310,8 @@ level 1; better pop effects; more polish".
   with a "Play ▶" flag and its goal flower for the next, pale with a padlock later, a gift every 5th). Board: Level / round Moves / Score
   chips, a "Collect" card with progress bars. Effects: the matched flower swells and fades, petals fly and fall, "+points" floats,
   flowers squash when they land, specials glow, "Line Blossom!" / "Seed Bomb!" / "Rainbow Bloom!" when made, the board shakes on blasts.
+
+## Starfall Comet higher (2026-12-18)
+User (Fashion photo): "these wings sit very low, a little higher". Wing 30's root is painted at the very bottom of its picture (centre alpha from
+66% down), so it hung below the shoulder blades. `WING_LIFT` (app.js) lifts a wing's fit box by frame px: `fashion-wing-30` 45. Riding wings
+(`RIDE_WING_FIT`) unchanged. New wings with a low root: add them to `WING_LIFT`.
