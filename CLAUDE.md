@@ -3206,6 +3206,12 @@ The user wants to play the game inside the chat, and wants SHORT replies in Russ
   gear/familiar/guardian/fish/wardrobe-card/bow icons into `pack-*.js` data URIs. The builder only sees files tracked by
   git (commit new art first) and writes `files-delta.json` (what to send, `null` = remove) against
   `<scratchpad>/chat-published.json`; copy `files-now.json` over that file after each publish.
+- Test purchases (2026-12-18, user: "I want to play our game myself for a month and try what we made before real money"): the chat preview
+  sets `window.WOW_TEST_PAY` (build-chat-preview.py); `wowTestPay()` (app.js) = that or `?debug=1`, read by every real-money offer (Elite Sale,
+  Wing Atelier, starter packs, Mythic Pets, Holiday Shop, Sky Pass, Castle Defense passes / packs, Companion Privilege / packs, Stone Pack, Grace
+  test top-ups) and now also Prism Bazaar packs (`topupTestPay`), the weekly bulk (`loginBulkPay`), Secret Shop prism packs (`riteCashPay`) and the
+  Sweep Privilege. A test purchase pays like a real top-up (Top-up Fest, SVIP, Grace). `popInk` rewrites the "not connected" notes in pop-ups to
+  "Test mode: purchases are free, nothing is charged." gh-pages has no test purchases. Real payment needs a server that verifies purchases first.
 - Cache-busting (2026-12-10: the iPad kept an old bundle after publishes): the page loads every script / stylesheet as
   `<name>?v=<md5 prefix>` (build-chat-preview.py), so changed files are always fetched fresh.
 - File limit: the builder serves forge, patron, challenge, garden, realms, materials, ladder and topup as ONE file

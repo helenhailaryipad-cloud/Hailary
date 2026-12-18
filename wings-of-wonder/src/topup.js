@@ -287,7 +287,7 @@ function showTopup() {
     return `<button class="tp-card" onclick="topupAsk('${p.id}')">${denPlain}${first ? '<i class="tp-x2">First buy ×2</i>' : ''}<b class="tp-amt">${prismIcon()}${fmt(p.prisms)}</b><img class="tp-pile" src="${artPath('topup-pile-' + (i + 1))}" alt=""><small class="tp-gift">Gift: ${pearlIcon()} × ${fmt(p.prisms * Topup.pearlsPerPrism)}</small><span class="tp-price">${euro(p.eur)}</span></button>`; }).join('')}</div>`;
   else if (topupTab === 'weekly') body = `<p class="tp-note">Weekly packs · new stock in <b data-tpclock>${tpLeftClock()}</b></p><div class="tp-week">${Topup.weekly.map((w, i) => { const left = Topup.left(S, w.id), c = Topup.contents(S, w.id);
     return `<div class="tp-wk tp-wk${i + 1} ${left ? '' : 'out'}"><p class="tp-val"><small>Value</small>${prismIcon()}${fmt(w.value)}</p>${w.double ? `<i class="tp-x2">Prisms ×2!</i><p class="tp-dbl">${prismIcon()}<s>${fmt(w.prisms)}</s> → <b>${fmt(w.prisms * 2)}</b></p>` : ''}<img class="tp-wpile" src="${artPath('topup-pile-' + (i + 2))}" alt=""><div class="tp-wtiles">${tpTiles(c)}</div><s>${euro(w.was)}</s><button class="tp-buy" ${left ? '' : 'disabled'} onclick="topupAsk('${w.id}')">${denPlain}${left ? euro(w.eur) : 'Sold out'}</button><small>${w.limit - left}/${w.limit}</small></div>`; }).join('')}</div>`;
-  else if (topupTab === 'stone') { const P = Topup.stonePack, dbg = new URLSearchParams(location.search).get('debug') === '1', md = id => WonderGear.materialDefs.find(m => m.id === id);
+  else if (topupTab === 'stone') { const P = Topup.stonePack, dbg = typeof wowTestPay === 'function' && wowTestPay(), md = id => WonderGear.materialDefs.find(m => m.id === id);
     const tiles = Object.entries(P.mats).filter(([k]) => k !== 'synthesis').map(([k, n]) => `<span class="tp-tile" onclick="materialInfo('${k}')">${equipmentIcon(md(k).icon)}<b>${fmt(n)}</b></span>`).join('') + tpTiles({ items: P.items });
     body = `<p class="tp-note">Stone Pack · ${fmt(P.mats.synthesis)} Synthesis Stones a week · missed weeks can be recovered for ${P.back} weeks</p><div class="tp-stone">${Topup.stoneWeeks(S).map(x => `<div class="tp-sp ${x.bought ? 'out' : ''}"><h3>Synthesis Stone<i>${x.ago === 0 ? 'This week' : x.ago === 1 ? 'Last week' : x.ago + ' weeks ago'}</i></h3><p class="tp-spval">Great Value <b>${P.value}%</b></p><div class="tp-sphero"><span class="tp-tile big" onclick="materialInfo('synthesis')">${equipmentIcon(md('synthesis').icon)}<b>${P.mats.synthesis}</b></span></div><div class="tp-wtiles">${tiles}</div><small>Get all rewards for 7 days</small>${x.bought ? `<button class="tp-buy" disabled>${denPlain}Bought</button>` : `<button class="tp-buy" onclick="stonePackAsk(${x.week})">${denPlain}${x.ago ? 'Recover' : 'Buy'} · ${euro(P.eur)}</button>${dbg ? `<button class="tp-fclaim on" onclick="stonePackPay(${x.week})">${denPlain}Test purchase</button>` : ''}`}</div>`).join('')}</div>`; }
   else if (topupTab === 'cache') { const allBought = Topup.allBought(S);
@@ -325,8 +325,16 @@ function topupAsk(id) {
    <div class="tp-ctiles">${tpTiles(c)}${(c.caches || (c.cache ? [c.cache] : [])).map(k => `<span class="tp-tile"><img src="${artPath('topup-cache-' + k)}" alt=""><b>1</b></span>`).join('')}</div>
    ${id === 'all' ? `<p>Plus the Grand Rebate:</p><div class="tp-ctiles">${tpTiles({ items: Topup.grandRebate.items })}</div>` : ''}
    ${typeof Grace !== 'undefined' ? `<p class="tp-grace-line"><img src="${artPath('grace-seal')}" alt="">Thank-you gift: ${esc(Grace.promise(p.eur))} for Starlight Grace</p>` : ''}
-   <p class="tp-small">Price ${euro(p.eur)}. Real-money payments are not connected in this prototype yet, so nothing is charged and nothing is given.</p></div>`);
+   <p class="tp-small">Price ${euro(p.eur)}. Real-money payments are not connected in this prototype yet, so nothing is charged and nothing is given.</p>
+   ${(typeof wowTestPay === 'function' && wowTestPay()) && (id === 'all' ? Topup.allLeft(S) : Topup.left(S, id) > 0) ? `<button class="tp-buy" onclick="topupTestPay('${id}')">${denPlain}Test purchase</button>` : ''}</div>`);
   $('#modal').classList.add('bw-pop');
+}
+// test purchase (payment NOT connected): pays the pack like a real top-up (fest, SVIP, Grace)
+function topupTestPay(id) {
+  const r = Topup.grant(S, id); if (!r) { toast('Sold out'); return; }
+  $('#modal')?.close?.(); save(); wallet(); if (screen === 'topup') showTopup();
+  const got = (r.got || []).filter(g => g.name).map(g => g.name);
+  toast('Bought' + (r.prisms ? ' · +' + fmt(r.prisms) + ' prisms' : '') + (got.length ? ' · ' + got.join(', ') : ''));
 }
 // Starter packs offer (see Topup.starters): one fiery card for the current stage, three stage chips, the pet large, prize tiles, the
 // price and a 30-minute "offer ends" clock. The card pops up by itself on the home screen (`firstAuto`, at most every FIRST_POP_MIN
@@ -343,7 +351,7 @@ let firstTimer = 0;
 function firstPackShow() {
   summonArtVars?.(); bagArtVars?.(); const k = Topup.firstStage(S), all = Topup.starters, P = all[Math.min(k, all.length - 1)], done = k >= all.length;
   const pet = P.pet ? WonderGear.familiars.find(f => f.id === P.pet) : null, mount = P.mount && typeof mounts !== 'undefined' ? mounts.find(m => m.id === P.mount) : null, elf = P.elf ? WonderGear.companionSkins.elf.find(e => e.id === P.elf) : null;
-  const hero = P.pet ? artPath(petArtId(P.pet)) : P.mount ? artPath('mount-icon-' + P.mount) : artPath('comp-elf-' + P.elf), heroName = pet?.name || mount?.name || elf?.name || '', dbg = new URLSearchParams(location.search).get('debug') === '1';
+  const hero = P.pet ? artPath(petArtId(P.pet)) : P.mount ? artPath('mount-icon-' + P.mount) : artPath('comp-elf-' + P.elf), heroName = pet?.name || mount?.name || elf?.name || '', dbg = typeof wowTestPay === 'function' && wowTestPay();
   const pink = WonderGear.gearRanks.find(q => q.id === P.rank), t = WonderGear.unlockedTier(S), gearArt = sl => artPath('gear-' + sl + '-t' + Math.min(8, Math.max(1, Math.ceil(t / 4))));
   const tile = (img, n, label) => `<span class="fp-tile" title="${label}">${img}${n ? `<b>${n}</b>` : ''}</span>`;
   const tiles = [...P.slots.map(sl => tile(`<img src="${gearArt(sl)}" alt=""><i class="fp-q" style="background:${pink.color}">T${t} Pink</i>`, '', pink.name)),
@@ -496,8 +504,9 @@ function loginShow(k) {
   return false;
 }
 function loginIdleTake() { const g = Challenge.claimIdle(S); if (g) { save(); wallet(); } $('#modal').close(); }
+function loginBulkPay() { for (const w of Topup.weekly) while (Topup.left(S, w.id) > 0 && Topup.grant(S, w.id)); $('#modal')?.close?.(); save(); wallet(); toast('Weekly packs bought'); }
 function loginBulkAsk() {
   const rest = Topup.weekly.map(w => [w, Topup.left(S, w.id)]).filter(([, n]) => n), sum = rest.reduce((a, [w, n]) => a + w.eur * n, 0);
-  popup(`<div class="tp-pop"><h2>Weekly Packs · all</h2><p>${rest.map(([w, n]) => euro(w.eur) + ' ×' + n).join(', ')}: every weekly pack left this week at once.</p><p class="tp-small">Price ${euro(sum)}. Real-money payments are not connected in this prototype yet, so nothing is charged and nothing is given.</p></div>`);
+  popup(`<div class="tp-pop"><h2>Weekly Packs · all</h2><p>${rest.map(([w, n]) => euro(w.eur) + ' ×' + n).join(', ')}: every weekly pack left this week at once.</p><p class="tp-small">Price ${euro(sum)}. Real-money payments are not connected in this prototype yet, so nothing is charged and nothing is given.</p>${(typeof wowTestPay === 'function' && wowTestPay()) && rest.length ? `<button class="tp-buy" onclick="loginBulkPay()">${denPlain}Test purchase</button>` : ''}</div>`);
   $('#modal').classList.add('bw-pop');
 }

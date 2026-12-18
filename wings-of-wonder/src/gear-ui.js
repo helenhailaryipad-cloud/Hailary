@@ -2721,7 +2721,7 @@ function supremeInfo(setId,piece){
 const eliteEuro=n=>'€'+n.toFixed(2);
 function eliteAsk(piece){
  const r=WonderGear,R=r.supremeRules,set=r.supremeSale().set,p=r.supremePieces.find(x=>x.id===piece);if(!p)return;
- const dbg=new URLSearchParams(location.search).get('debug')==='1';
+ const dbg=typeof wowTestPay==='function'&&wowTestPay();
  popup(`<div class="tp-pop el-ask"><h2>${p.pack} · ${supSetName(set)}</h2><div class="bag-gains"><span class="bag-gain" style="--rarity:${set.hue}">${supPieceArt(set,piece)}<b>×1</b><small>${p.name} (UR)</small></span><span class="bag-gain" style="--rarity:#c9a2ff">${uiIcon('prism')}<b>+${R.prisms}</b><small>Prisms</small></span></div>
   <p>The same ${R.prisms} prisms as a plain ${eliteEuro(R.eur)} top-up, with an exclusive Supreme Set piece as the bonus. Every further copy raises that piece one tier. Only during this set's Elite Sale.</p>
   ${typeof Grace!=='undefined'?`<p class="tp-grace-line"><img src="${artPath('grace-seal')}" alt="">Thank-you gift: ${esc(Grace.promise(R.eur))} for Starlight Grace</p>`:''}
