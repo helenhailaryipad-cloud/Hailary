@@ -5217,3 +5217,14 @@ Like in the wind (same day, user: "still very static, only the shimmer; like in 
 1/3 out, 2/3 out; `flapHalves` writes `--x1` / `--x2`): joints `.wf-j1` / `.wf-j2` nested inside the half bend after the flap with a phase delay
 (`wf-bl/br` 3.4 s, `wf-tl/tr` 1.7 s), so a wave runs from the shoulder to the tips; only the leaf layers `.wf-cut` (`.wf-c0/c1/c2`) are clipped
 (a clipped parent would cut its children), each repeats the wing content, 1.5% overlap hides the joints. Flap a little wider (12 / -10 deg).
+
+## Ending a friendship (2026-12-18)
+User photo of the reference's Terminate Romance rules (8 lines, broken-heart card, "Number of times terminated"): "a small addition to the rules of
+making a friendship and parting". Ours (pact.js): End the friendship opens a light card (`pcEndAsk`: both faces on a dashed line with a cracked
+golden friendship star, "<her> and <friend>", "Friendships ended: N" = optional `S.pact.e`, Keep it / End the friendship / "?" = `pcEndRules`, the
+eight lines of `Pact.endRules`). Ending (`pcEnd`, `Pact.end`): no friendship on both sides; kept: outfits, titles, Friendship Coins, Love Lock
+levels; stopped: Friendship / Together bonus, chest and anniversary gift (unclaimed lost), an unused Lantern Festival, daily swaps, Twin Mirage
+coins, Friendship Pups rest. Friendship Warehouse contents come back to HER (`Pact.whReturn`): bag items by mail from "Friendship Warehouse"
+(`mailKinds` 6 kinds a letter, up to 9,999 each), cards / Star Rites copies / companion gear straight in (gear past a full bag smelted to Spirit
+Dust); with no items one "Friendship ended" letter. With one of her own heroes the roster warehouse is cleared and `roster.pend[slot]` marks the
+other hero: when that hero is loaded (`heroSwitch`) or opens Friendship, `pcSyncEnd` ends its friendship too and mails it "<name> ended the friendship".

@@ -72,7 +72,7 @@ async function heroSwitch(i) {
   if (heroDb) { try { const snap = await heroDb.db.doc('data/users/' + heroDb.id + '/' + Heroes.docName(i)).get(); if (snap.exists) { const d = JSON.parse(snap.data().json); const dr = repairSave(d); if (dr && (!next || (dr.updated || 0) > (next.updated || 0))) next = dr; } } catch { } }
   next = repairSave(next); if (!next) { toast('That character could not be loaded.'); return false; }
   S = normalizeAdventure(next); r.active = i; r.slots[i] = { ...r.slots[i], ...Heroes.summary(S) };
-  heroRosterSave(r); heroDbBind(); save();
+  heroRosterSave(r); heroDbBind(); if (typeof pcSyncEnd === 'function') pcSyncEnd(); save();
   return true;
 }
 function heroDbBind() { if (!heroDb) return; dbSaveRef = heroDb.db.doc('data/users/' + heroDb.id + '/' + Heroes.docName(heroRoster().active)); dbSaveLast = ''; }

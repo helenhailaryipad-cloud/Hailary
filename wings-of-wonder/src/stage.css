@@ -21301,3 +21301,19 @@ html body #stage #main .ra-room .ra-orb>span>i.ra-rar.r-sp,#modal .ri-card.r-sp 
 .wf-sweep::after{opacity:.5;animation-delay:1.6s}
 html.fx-noglow :is(.wf-glow,.wf-sweep){display:none!important}
 @media (prefers-reduced-motion:reduce){.wf-half,.fxw-flap{animation:none!important}}
+/* Ending a friendship (2026-12-18): both faces joined by a line with a cracked friendship star, the count, "?" = the rules */
+#modal.pc-mpop .pc-endpop{text-align:center}
+#modal.pc-mpop .pc-endpair{display:flex;align-items:center;justify-content:center;gap:0;margin:4px 0 0}
+#modal.pc-mpop .pc-endface{width:72px;height:72px;flex:none;border-radius:50%;overflow:hidden;border:3px solid #e6c46a;background:#fff5dc;box-shadow:0 2px 8px rgba(90,58,138,.18)}
+#modal.pc-mpop .pc-endface img{width:100%;height:100%;object-fit:cover;display:block}
+#modal.pc-mpop .pc-endline{flex:1;max-width:46px;height:0;border-top:3px dashed #c9a8e8}
+#modal.pc-mpop .pc-endstar{position:relative;width:52px;height:52px;flex:none;font:700 46px/52px Georgia,serif;color:#e7b94a}
+#modal.pc-mpop .pc-endstar>span{position:absolute;inset:0;display:block;color:#e2a93a!important;-webkit-text-fill-color:#e2a93a;text-shadow:0 0 6px rgba(240,190,80,.55)}
+#modal.pc-mpop .pc-endstar>span:first-child{clip-path:polygon(0 0,58% 0,44% 38%,60% 58%,42% 100%,0 100%);translate:-5px 2px;rotate:-9deg}
+#modal.pc-mpop .pc-endstar>span:last-child{clip-path:polygon(58% 0,100% 0,100% 100%,42% 100%,60% 58%,44% 38%);translate:5px -2px;rotate:9deg}
+#modal.pc-mpop .pc-endname{margin:0;font:800 16px Georgia,serif;color:#7a3a5a}
+#modal.pc-mpop .pc-endcount{margin:0;font:700 14px Arial,sans-serif;color:#8a5a7a}
+#modal.pc-mpop .pc-endn{color:#b0304a!important;font-weight:800}
+#modal.pc-mpop .pc-endpop .pc-acts{position:relative;align-items:center}
+#modal.pc-mpop .pc-endhelp{width:38px;height:38px;flex:none;border-radius:50%;border:2px solid #e6c46a;background:#fffaf0;color:#6a4a2a;font:800 18px Arial,sans-serif;padding:0;text-shadow:none}
+.pc-endrules{margin:6px 0 0;padding-left:22px;display:grid;gap:6px;text-align:left;font:15px/1.35 Arial,sans-serif}
