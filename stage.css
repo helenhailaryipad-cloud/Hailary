@@ -21541,3 +21541,72 @@ html body #modal .gl-card .gl-tiers{border:0!important;background:none!important
 #stage #main .bkr-dots{background:#fffdf8;box-shadow:0 0 0 1.5px #f0c2d6,0 3px 8px #8a3a5a22}
 #stage #main .bkr-ing.used{opacity:1;filter:none;background:#f3f0f2}
 #stage #main .bkr-ing.used>:not(.bkr-n){opacity:.5;filter:grayscale(.5)}
+/* No text selection anywhere (2026-12-18, user: "it is not a website: holding a button must never select text like a web page").
+   Everything in the game ignores long-press selection, callouts and image dragging; only fields where she types still select. */
+html,body,body *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;-webkit-tap-highlight-color:transparent}
+body :is(input,textarea,[contenteditable=""],[contenteditable=true]),body :is(input,textarea,[contenteditable=""],[contenteditable=true]) *{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important}
+body img{-webkit-user-drag:none}
+/* Cloud Bakery spoon (2026-12-18): scoop in the batter, handle up-right; grabbable again (pointer events on), a little swirl follows it. */
+#stage #main .bkr-play.s-stir .bkr-stage{touch-action:none}
+#stage #main .bkr-bowlwrap .spoon{z-index:3;width:44%;transform-origin:64% 27%;transform:translate(-64%,-27%) rotate(180deg);pointer-events:auto;cursor:grab;transition:rotate .12s,filter .15s;filter:drop-shadow(0 5px 5px #5a2a1a40)}
+#stage #main .bkr-bowlwrap .spoon.held{cursor:grabbing;filter:drop-shadow(0 9px 8px #5a2a1a55)}
+#stage #main .bkr-bowlwrap .bkr-ring{z-index:4}
+.bkr-swirl{position:absolute;z-index:2;width:14%;aspect-ratio:1;margin:-7% 0 0 -7%;border-radius:50%;pointer-events:none;border:4px solid color-mix(in srgb,var(--c) 70%,#fff);border-left-color:transparent;border-bottom-color:transparent;animation:bkr-swirl .7s ease-out forwards}
+@keyframes bkr-swirl{from{transform:scale(.4) rotate(0);opacity:.9}to{transform:scale(1.5) rotate(320deg);opacity:0}}
+/* Petal Swap, second look (2026-12-18, user: "the design is weak: 1, 2, 3, where do I go; the text at the top is weak; nothing is clear").
+   Map: ivory ribbon title, a winding garden path (cleared part pink), medallion levels, a gold "Play" flag on the next one.
+   Board: Level / Moves / Score chips, a "Collect" card with progress bars, a helping hand over the board. */
+#stage #main .ps-head{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:max(14px,2cqh)}
+#stage #main .ps-map .ps-title{margin:0;padding:6px 34px 8px;border-radius:999px;background:linear-gradient(#fffaf2,#ffe7f1);box-shadow:0 0 0 2.5px #fff,0 0 0 5px #f0b8d0,0 6px 16px #8a2e6a33;font:900 clamp(30px,6cqw,50px)/1.1 Georgia,serif;color:#a2306e;text-shadow:none!important;letter-spacing:.5px}
+#stage #main .ps-map .ps-sum{margin:0}
+#stage #main .ps-map .ps-sum span{padding:6px 18px;font:700 16px Arial,Helvetica,sans-serif;color:#6a4a6a;background:#fffdf8;box-shadow:0 0 0 2px #f2cfa0,0 3px 8px #6a4a2a22}
+#stage #main .ps-map .ps-sum b{font-size:20px;color:#7a2e5a}
+#stage #main .ps-map .ps-sum em{font-style:normal;color:#f0b020}
+#stage #main .ps-map .ps-road{display:block;padding:0;gap:0;width:min(96%,560px)}
+#stage #main .ps-path{position:relative;width:100%}
+#stage #main .ps-path svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#stage #main .ps-path path{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round}
+#stage #main .ps-path path.w{stroke:#fff6e2;stroke-width:30px;filter:drop-shadow(0 3px 4px #6a4a2a30)}
+#stage #main .ps-path path.d{stroke:#efc98a;stroke-width:5px;stroke-dasharray:2 14}
+#stage #main .ps-path path.g{stroke:#ff9fc4;stroke-width:9px;opacity:.85}
+#stage #main .ps-map .ps-node{position:absolute;transform:translate(-50%,-50%)!important;width:76px;height:76px;border-radius:50%;background:radial-gradient(circle at 38% 30%,#fff,#f4f2f8 60%,#dcd6e6);box-shadow:0 0 0 3px #fff,0 0 0 5px #cfc6dc,0 5px 10px #3a2a4a30;filter:none;opacity:1}
+#stage #main .ps-map .ps-node b{position:relative;z-index:1;font:900 30px Georgia,serif;color:#9a8aaa}
+#stage #main .ps-map .ps-node.done{background:radial-gradient(circle at 38% 30%,#fff,#ffd6e6 55%,#ff8fb8);box-shadow:0 0 0 3px #fff,0 0 0 6px #f6c25a,0 6px 12px #8a2e5a40}
+#stage #main .ps-map .ps-node.done b{color:#8a1e52}
+#stage #main .ps-map .ps-node.cur{width:104px;height:104px;background:radial-gradient(circle at 38% 30%,#fffef6,#fff1b8 52%,#f5bd3a);box-shadow:0 0 0 4px #fff,0 0 0 8px #ff9fc4,0 0 30px 6px #fff8,0 8px 16px #8a5a1a50;z-index:2}
+#stage #main .ps-map .ps-node.cur b{font-size:38px;color:#7a3a08;margin-top:-14px}
+#stage #main .ps-map .ps-node .ps-nt{position:absolute;bottom:9px;left:50%;width:38px;height:38px;margin-left:-19px;opacity:.95}
+#stage #main .ps-map .ps-node.lock{cursor:default;background:radial-gradient(circle at 38% 30%,#ffffffee,#f2f0f6dd);box-shadow:0 0 0 3px #ffffffcc,0 3px 8px #3a2a4a20}
+#stage #main .ps-map .ps-node.lock b{color:#b8b0c4;font-size:26px;margin-top:-10px}
+#stage #main .ps-map .ps-lock{position:absolute;bottom:10px;left:50%;width:18px;height:18px;margin-left:-9px;font-size:0}
+#stage #main .ps-map .ps-lock svg{display:block!important;width:100%;height:100%;fill:#b8b0c4}
+#stage #main .ps-map .ps-ns{position:absolute;top:-22px;left:50%;transform:translateX(-50%);display:flex;gap:1px;margin:0;font-size:0}
+#stage #main .ps-map .ps-ns i{font-style:normal;font-size:22px;color:#e2dbe8;line-height:1}
+#stage #main .ps-map .ps-ns i.on{color:#ffc42a}
+#stage #main .ps-map .ps-ns i:nth-child(2){transform:translateY(-6px)}
+#stage #main .ps-map .ps-flag{position:absolute;top:-40px;left:50%;transform:translateX(-50%);padding:5px 14px;border-radius:999px;white-space:nowrap;background:#a2306e;color:#fff;font:800 15px Arial,Helvetica,sans-serif;box-shadow:0 3px 8px #6a1a4a55}
+#stage #main .ps-map .ps-flag::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#a2306e}
+#stage #main .ps-map .ps-gift{right:-6px;top:auto;bottom:-6px;width:32px;height:32px;font-size:17px;z-index:2}
+/* board */
+#stage #main .ps-play .ps-top{padding:14px 74px 0;min-height:70px}
+#stage #main .ps-play .ps-topin{gap:12px}
+#stage #main .ps-play .ps-lv{padding:8px 16px;border-radius:999px;background:#fffdf8;box-shadow:0 0 0 2px #f2cfa0,0 3px 8px #6a4a2a22;font:700 15px Arial,Helvetica,sans-serif;color:#6a4a6a}
+#stage #main .ps-play .ps-lv b{font:900 20px Georgia,serif;color:#7a2e5a;margin-left:3px}
+#stage #main .ps-play .ps-moves{width:74px;height:74px;padding:0;border-radius:50%;justify-content:center;background:radial-gradient(circle at 38% 30%,#fffef6,#fff0b0 55%,#f2c23e);box-shadow:0 0 0 3px #fff,0 0 0 6px #ff9fc4,0 5px 12px #8a5a1a40}
+#stage #main .ps-play .ps-moves small{font:700 12px Arial,Helvetica,sans-serif;color:#7a4a08}
+#stage #main .ps-play .ps-moves b{font:900 30px Georgia,serif;color:#5a2a04}
+#stage #main .ps-play .ps-moves.low{background:radial-gradient(circle at 38% 30%,#fff,#ffd0d6 55%,#ff7a8a)}
+#stage #main .ps-play .ps-goalbar{align-items:center;gap:12px;padding:8px 16px;border-radius:20px;background:#fffdf8;box-shadow:0 0 0 2px #fff,0 0 0 4.5px #f2cfa0,0 5px 12px #6a4a2a22}
+#stage #main .ps-play .ps-gl{font:800 14px Arial,Helvetica,sans-serif;color:#8a4a6a}
+#stage #main .ps-play .ps-goalbar span{position:relative;display:grid;grid-template-columns:auto auto;align-items:center;column-gap:6px;padding:0}
+#stage #main .ps-play .ps-goalbar .ps-t{width:48px;height:48px}
+#stage #main .ps-play .ps-goalbar b{font:900 24px Georgia,serif;color:#4a2e6a}
+#stage #main .ps-play .ps-goalbar span.ok b{color:#2e8a3a}
+#stage #main .ps-bar{grid-column:1/-1;display:block;height:6px;border-radius:99px;background:#efe6ee;overflow:hidden;margin-top:2px}
+#stage #main .ps-bar>i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ff9fc4,#ff6f9f);transition:width .3s}
+#stage #main .ps-play .ps-goalbar span.ok .ps-bar>i{background:#5fc46a}
+#stage #main .ps-boardwrap{position:relative}
+#stage #main .ps-play .ps-tip{padding:8px 18px;background:#fffdf8;box-shadow:0 0 0 1.5px #f2cfa0;font:700 clamp(14px,2.2cqw,17px) Arial,Helvetica,sans-serif;color:#6a3a6a;max-width:92%;text-align:center}
+.ps-hand{position:absolute;z-index:3;left:var(--ax);top:var(--ay);width:13%;aspect-ratio:1;pointer-events:none;animation:ps-hand 1.6s ease-in-out infinite}
+.ps-hand::before{content:"👆";position:absolute;left:10%;top:25%;font-size:min(9cqw,6cqh);line-height:1;filter:drop-shadow(0 4px 4px #3a2a4a55)}
+@keyframes ps-hand{0%{left:var(--ax);top:var(--ay);opacity:0;scale:1.15}15%{opacity:1;scale:1}25%{left:var(--ax);top:var(--ay)}70%{left:var(--bx);top:var(--by);opacity:1}90%,100%{left:var(--bx);top:var(--by);opacity:0}}

@@ -65,9 +65,9 @@ function bkrDraw() {
   if (st === 'add' || st === 'stir' || st === 'pour') {
     const shelf = st === 'add' ? `<div class="bkr-shelf">${Bakery.steps.map((_, i) => { const s = bkrStep(i); return `<button class="bkr-ing ${i < bkr.added ? 'used' : i === bkr.added ? 'next' : ''}" data-i="${i}" style="--ic:${s.c}" ${i === bkr.added ? 'onpointerdown="bkrIngDown(event)"' : 'disabled'}>${denPlain}<em class="bkr-n">${i < bkr.added ? '✓' : i + 1}</em>${bkrA('bake-items', s.cell)}<small>${s.name}</small></button>`; }).join('')}</div>` : '';
     const mix = st === 'add' ? bkr.added / 6 : 1, bat = st === 'add' ? 0 : st === 'stir' ? bkr.stir : 1;
-    body = `${shelf}${st === 'add' ? `<div class="bkr-count"><b>${bkr.added}</b> / 6</div>` : ''}<div class="bkr-bowlwrap ${st}" id="bkrBowl" ${st === 'stir' ? 'onpointerdown="bkrStirDown(event)"' : st === 'pour' ? 'onclick="bkrPour()"' : ''}>
+    body = `${shelf}${st === 'add' ? `<div class="bkr-count"><b>${bkr.added}</b> / 6</div>` : ''}<div class="bkr-bowlwrap ${st}" id="bkrBowl" ${st === 'pour' ? 'onclick="bkrPour()"' : ''}>
         ${bkrA('bake-bowls', 0, 'bowl')}${bkrA('bake-bowls', 1, 'bowl mix', `opacity:${mix * (1 - bat)}`)}${bkrA('bake-bowls', f.bowl, 'bowl bat', `opacity:${bat}`)}
-        ${st === 'stir' ? `${bkrA('bake-cakes', 6, 'spoon', '')}<svg class="bkr-ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/><circle class="p" cx="50" cy="50" r="46" style="stroke-dasharray:${289 * bkr.stir} 289"/></svg>` : ''}
+        ${st === 'stir' ? `${bkrA('bake-cakes', 6, 'spoon', `left:${bkr.sx ?? 56}%;top:${bkr.sy ?? 52}%`)}<svg class="bkr-ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/><circle class="p" cx="50" cy="50" r="46" style="stroke-dasharray:${289 * bkr.stir} 289"/></svg>` : ''}
         ${st === 'pour' ? '<b class="bkr-tap">👆 Tap</b>' : ''}<i class="bkr-pool"></i>${st !== 'pour' ? Array.from({ length: 9 }, (_, j) => `<i class="bkr-twk" style="--tx:${(j * 37) % 100}%;--ty:${(j * 53) % 80}%;--td:${(j * .41) % 2.6}s"></i>`).join('') : ''}</div>
       ${st === 'pour' ? `<div class="bkr-tinwrap" id="bkrTin">${bkrA('bake-bowls', f.tin, 'tin', 'opacity:.3;filter:grayscale(1)')}</div>` : ''}`;
   } else if (st === 'bake') {
@@ -84,7 +84,7 @@ function bkrDraw() {
   $('#main').innerHTML = `<section class="bkr-room bkr-play s-${st}" style="--bkr-bg:url('${artPath('bake-bg')}')">
     <div class="bkr-top"><button class="bkr-back" data-back onclick="bkrQuit()" aria-label="Back">‹</button><div class="bkr-dots">${dots}</div></div>
     <h2 class="bkr-say" id="bkrSay">${bkrTitle()}</h2>
-    <div class="bkr-stage" id="bkrStage">${body}</div>
+    <div class="bkr-stage" id="bkrStage" ${st === 'stir' ? 'onpointerdown="bkrStirDown(event)"' : ''}>${body}</div>
   </section>`;
   if (st === 'eat') bkrEatInit();
 }
@@ -129,17 +129,29 @@ function bkrPourIn(ghost) {
     bkrDraw(); }, 1250);
 }
 // --- stirring: drag the finger round inside the bowl (taps also stir a little) ---
+// The spoon (2026-12-18, user: "after I put the spoon down I cannot grab it again"): its scoop sits in the batter and its handle
+// points up-right out of the bowl. A press anywhere on the stage stirs: on the spoon it keeps the grip (no jump), elsewhere the
+// scoop comes to the finger. The scoop stays inside the bowl; the stir angle is measured from the scoop.
 function bkrStirDown(e) {
-  e.preventDefault(); const el = $('#bkrBowl'), r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height * .45, R = r.width * .42;
-  let last = Math.atan2(e.clientY - cy, e.clientX - cx), lx = e.clientX, ly = e.clientY;
-  const spoon = el.querySelector('.spoon');
-  const move = ev => { const a = Math.atan2(ev.clientY - cy, ev.clientX - cx); let d = a - last; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; last = a;
-    if (Math.hypot(ev.clientX - cx, ev.clientY - cy) > R * .12) bkr.ang += d; bkr.dist += Math.hypot(ev.clientX - lx, ev.clientY - ly); lx = ev.clientX; ly = ev.clientY;
-    if (spoon) { spoon.style.left = `${ev.clientX - r.left}px`; spoon.style.top = `${ev.clientY - r.top}px`; spoon.style.transform = `translate(-30%,-85%) rotate(${a * 57.3 * .25 + 20}deg)`; }
+  if (bkr.stage !== 'stir') return; e.preventDefault(); const el = $('#bkrBowl'); if (!el) return;
+  const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height * .45, R = r.width * .42, lim = r.width * .3;
+  const spoon = el.querySelector('.spoon'), sp = () => ({ x: r.left + r.width * (bkr.sx ?? 56) / 100, y: r.top + r.height * (bkr.sy ?? 52) / 100 });
+  const s0 = sp(), onSpoon = e.target.closest?.('.spoon'), ox = onSpoon ? s0.x - e.clientX : 0, oy = onSpoon ? s0.y - e.clientY : 0;
+  let last = Math.atan2(s0.y - cy, s0.x - cx), lx = s0.x, ly = s0.y, trail = 0;
+  spoon?.classList.add('held');
+  const move = ev => { let x = ev.clientX + ox, y = ev.clientY + oy; const dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy); if (d > lim) { x = cx + dx * lim / d; y = cy + dy * lim / d; }
+    const a = Math.atan2(y - cy, x - cx); let da = a - last; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI; last = a;
+    const step = Math.hypot(x - lx, y - ly); if (Math.hypot(x - cx, y - cy) > R * .12) bkr.ang += Math.abs(da);   // any direction counts, back and forth too bkr.dist += step; lx = x; ly = y;
+    bkr.sx = (x - r.left) / r.width * 100; bkr.sy = (y - r.top) / r.height * 100;
+    if (spoon) { spoon.style.left = bkr.sx + '%'; spoon.style.top = bkr.sy + '%'; spoon.style.rotate = `${Math.sin(a) * 14}deg`; }
+    if ((trail += step) > r.width * .12) { trail = 0; bkrSwirl(el, x - r.left, y - r.top); }
     bkrStirSet(Bakery.stirProgress(bkr.ang, bkr.dist, R)); };
-  const up = () => { document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up); bkr.dist += R * .9; bkrStirSet(Bakery.stirProgress(bkr.ang, bkr.dist, R)); };
+  const up = () => { document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up); spoon?.classList.remove('held');
+    bkr.dist += R * .9; bkrStirSet(Bakery.stirProgress(bkr.ang, bkr.dist, R)); };
   document.addEventListener('pointermove', move); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up); move(e);
 }
+// a little swirl of batter where the scoop goes
+function bkrSwirl(el, x, y) { const f = Bakery.flavours[bkr.f], i = document.createElement('i'); i.className = 'bkr-swirl'; i.style.cssText = `left:${x}px;top:${y}px;--c:${f.c || '#f4c6d6'}`; el.appendChild(i); setTimeout(() => i.remove(), 700); }
 function bkrStirSet(p) {
   if (bkr.stage !== 'stir') return; bkr.stir = p; const el = $('#bkrBowl'); if (!el) return;
   el.querySelector('.mix').style.opacity = 1 - p; el.querySelector('.bat').style.opacity = p; el.querySelector('.bkr-ring .p').style.strokeDasharray = `${289 * p} 289`;
