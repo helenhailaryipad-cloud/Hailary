@@ -424,3 +424,60 @@ function festNews(tab = festNewsTab) {
   const mine = f.rl.map(([b, m, g]) => line(esc(S.name || 'Reina'), false, b, m, g)).join('') || '<p class="tp-nonews">No spins yet. A single top-up of a tier gives a spin.</p>';
   popup(`<div class="tp-news"><h2>Lucky Star</h2><div class="tp-nlist">${tab === 'server' ? ai : mine}</div><div class="tp-ntabs"><button class="${tab === 'server' ? 'on' : ''}" onclick="festNews('server')">${denPlain}Server-wide News</button><button class="${tab === 'mine' ? 'on' : ''}" onclick="festNews('mine')">${denPlain}My News</button></div></div>`); $('#modal').classList.add('bw-pop');
 }
+
+// Welcome windows (2026-12-18, user photos of the reference's login: "after choosing the hero and entering, these three windows always
+// pop up": offline Training EXP, the MegaPack rebate caches, the Daily Pack). Ours: every time she enters the game from hero select
+// (`heroStart` -> `loginPopsStart`), up to three light cards one after another on the home screen, each closed with the cross:
+// 1) Idle Training: the Challenge idle loot gathered while away (shown from 10 min), Claim takes it at once;
+// 2) Triple Treat: the three rebate caches of the week (hidden when all bought); 3) Weekly Packs: the five packs with a bulk price for
+// what is left (hidden when sold out). A page reload that resumes a screen shows nothing; the tutorial and test pages skip them.
+const LOGIN_IDLE_MIN = 10;
+let loginQ = [], loginOn = false;
+function loginPopsStart() {
+  if (window.WOW_NO_GATE || (typeof tutActive === 'function' && tutActive())) return;
+  loginQ = ['idle', 'cache', 'weekly']; loginOn = true;
+  try { localStorage.setItem('wow-first-pop', String(Date.now())); } catch (e) {}   // the starter pack waits its turn
+  setTimeout(loginNext, 1300);
+}
+function loginNext() {
+  if (!loginOn) return;
+  if (screen !== 'home') { loginOn = false; loginQ = []; return; }
+  if ($('#modal')?.open) { setTimeout(loginNext, 700); return; }
+  while (loginQ.length) { const k = loginQ.shift(); if (loginShow(k)) { const m = $('#modal'); m.addEventListener('close', () => setTimeout(loginNext, 450), { once: true }); return; } }
+  loginOn = false;
+}
+function loginShow(k) {
+  if (typeof bagArtVars === 'function') bagArtVars();
+  if (k === 'idle') {
+    if (typeof Challenge === 'undefined' || (typeof Unlocks !== 'undefined' && Unlocks.why(S, 'cityExplore'))) return false;
+    const g = Challenge.idle(S); if (g.ms < LOGIN_IDLE_MIN * 6e4) return false;
+    const h = Math.floor(g.ms / 36e5), m = Math.floor(g.ms % 36e5 / 6e4), s = Math.floor(g.ms % 6e4 / 1e3);
+    popup(`<div class="lp-card lp-idle"><div class="lp-head"><img src="${artPath('challenge-training')}" alt=""><h2>Idle Training</h2></div>
+      <p class="lp-line">Training time: <b>${h}h ${m}m ${s}s</b>${g.full ? ' <i>full</i>' : ''}</p><p class="lp-big">EXP gained <b>${xpFmt(g.xp)}</b></p>
+      <h3>Training drops</h3><div class="tp-ctiles lp-tiles">${g.gold ? `<span class="tp-tile">${uiIcon('gold')}<b>${fmt(g.gold)}</b></span>` : ''}${g.stone ? `<span class="tp-tile">${equipmentIcon(WonderGear.materialDefs.find(d => d.id === 'stone').icon)}<b>${fmt(g.stone)}</b></span>` : ''}</div>
+      <button class="lp-go" onclick="loginIdleTake()">${denPlain}Claim</button></div>`);
+    $('#modal').classList.add('bw-pop', 'lp-pop'); return true;
+  }
+  if (k === 'cache') {
+    if (Topup.allBought(S)) return false;
+    const rows = Topup.caches.map(c => { const left = Topup.left(S, c.id); return `<div class="lp-crow ${left ? '' : 'out'}"><div class="lp-cbox"><img src="${artPath('topup-cache-' + c.id)}" alt=""><b>${c.name}</b></div><div class="lp-cright"><div class="tp-ctiles">${tpTiles({ prisms: c.prisms * 2, pearls: c.pearls, items: c.items })}</div><p><s>${euro(c.was)}</s> <button class="lp-buy" ${left ? '' : 'disabled'} onclick="topupAsk('${c.id}')">${denPlain}${left ? euro(c.eur) : 'Bought'}</button><i class="lp-reb">Rebate 1000%</i></p></div></div>`; }).join('');
+    popup(`<div class="lp-card lp-cache"><h2>Triple Treat</h2><p class="lp-line">Prisms ×2 in every cache · new stock in ${tpLeftClock()}</p>${rows}
+      <button class="lp-go" ${Topup.allLeft(S) ? '' : 'disabled'} onclick="topupAsk('all')">${denPlain}${euro(Topup.cacheAll.eur)} · all three <i>${Topup.cacheAll.off}% off</i></button></div>`);
+    $('#modal').classList.add('bw-pop', 'lp-pop'); return true;
+  }
+  if (k === 'weekly') {
+    const left = Topup.weekly.map(w => [w, Topup.left(S, w.id)]); if (!left.some(([, n]) => n)) return false;
+    const cols = left.map(([w, n], i) => { const c = Topup.contents(S, w.id); return `<div class="lp-wk lp-wk${i + 1} ${n ? '' : 'out'}"><p class="lp-val">Value ${prismIcon()}${fmt(w.value)}</p>${w.double ? '<i class="lp-x2">×2!</i>' : ''}<div class="lp-wtiles">${tpTiles(c)}</div><s>${euro(w.was)}</s><button class="lp-buy" ${n ? '' : 'disabled'} onclick="topupAsk('${w.id}')">${denPlain}${n ? euro(w.eur) : 'Sold out'}</button><small>${w.limit - n}/${w.limit}</small></div>`; }).join('');
+    const rest = left.filter(([, n]) => n), sum = rest.reduce((a, [w, n]) => a + w.eur * n, 0);
+    popup(`<div class="lp-card lp-weekly"><h2>Weekly Packs</h2><p class="lp-line">Every pack counts for the Top-up Fest · new stock in ${tpLeftClock()}</p><div class="lp-wrow">${cols}</div>
+      <p class="lp-sum">${rest.map(([w, n]) => euro(w.eur) + '×' + n).join(', ')}</p><button class="lp-go" onclick="loginBulkAsk()">${denPlain}${euro(sum)} · buy all</button></div>`);
+    $('#modal').classList.add('bw-pop', 'lp-pop'); return true;
+  }
+  return false;
+}
+function loginIdleTake() { const g = Challenge.claimIdle(S); if (g) { save(); wallet(); } $('#modal').close(); }
+function loginBulkAsk() {
+  const rest = Topup.weekly.map(w => [w, Topup.left(S, w.id)]).filter(([, n]) => n), sum = rest.reduce((a, [w, n]) => a + w.eur * n, 0);
+  popup(`<div class="tp-pop"><h2>Weekly Packs · all</h2><p>${rest.map(([w, n]) => euro(w.eur) + ' ×' + n).join(', ')}: every weekly pack left this week at once.</p><p class="tp-small">Price ${euro(sum)}. Real-money payments are not connected in this prototype yet, so nothing is charged and nothing is given.</p></div>`);
+  $('#modal').classList.add('bw-pop');
+}

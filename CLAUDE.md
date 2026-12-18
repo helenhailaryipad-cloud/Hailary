@@ -5188,3 +5188,12 @@ an amber dragon-eye jewel; `art-source/wings/wing-45.webp`, `build-rites-art.py 
 `grandOwned` / `riteGrandArt` / collection check `wings` first. The MR elf Goldcrest Drakelet moved into the Hoard Skins (`skinsBy.ember`, first,
 w 1, keeps `grand` so it stays bound in the Friendship Warehouse) and is still the Resonance 'grand' blessing; the altar's right bubble shows it
 (MR). Home Star Rites card shows the SP wings while Dragon Hoard runs. Never sold (`PREMIUM_LOOKS`, `RITE_WINGS`), golden sparks (`RITE_WING_FX`).
+
+## Welcome windows on entering the game (2026-12-18)
+User photos of the reference's login ("after choosing the hero and entering, these three windows always pop up": offline Training EXP,
+MegaPack rebate caches, Daily Pack). Ours (topup.js `loginPopsStart`, called by `heroStart` after hero select): up to three light cards one
+after another on home, each closed with the cross (`loginNext` waits for the dialog's close): Idle Training = the Challenge idle loot gathered
+while away (from `LOGIN_IDLE_MIN` 10 min; time, EXP, gold / crystal drops, Claim takes it at once), Triple Treat (the three rebate caches of the
+week, hidden when all bought), Weekly Packs (the five packs with a bulk price for what is left, `loginBulkAsk`; hidden when sold out). A reload
+that resumes a screen shows nothing; tutorial and `WOW_NO_GATE` pages skip them; the starter pack popup waits its 20 minutes. CSS "Welcome
+windows" `.lp-*`. Payment still not connected (price buttons open the usual info cards).

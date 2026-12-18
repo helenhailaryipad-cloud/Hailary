@@ -109,6 +109,7 @@ async function heroStart() {
   const r = heroRoster();
   if (heroPick !== r.active && !(await heroSwitch(heroPick))) return;
   go('home');
+  if (typeof loginPopsStart === 'function') loginPopsStart();
 }
 // New hero: class column, the class figure, name with a dice, Create.
 function showHeroNew() {
