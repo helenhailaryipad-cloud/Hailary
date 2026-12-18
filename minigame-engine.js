@@ -351,16 +351,14 @@ for(const b of motionAllowed()?(g.bursts||[]):[])drawMergeBurst(c,b,'back');for(
 // animated hex-cell hologram drawn under it (drawMergeHolo) shows through; frame, flowers and gems keep their colours.
 const MERGE_BOARD_TINT=[.9,.97,.95],MERGE_BOARD_MIX=1;let mergeBoardCache=null;
 function mergeBoardBitmap(){const img=artBitmap('battle-merge');if(!img?.complete||!img.naturalWidth)return null;if(mergeBoardCache?.src===img.src)return mergeBoardCache.cv;let cv=img;try{const w=img.naturalWidth,h=img.naturalHeight,k=document.createElement('canvas');k.width=w;k.height=h;const x=k.getContext('2d');x.drawImage(img,0,0);const d=x.getImageData(0,0,w,h),p=d.data,[tr,tg,tb]=MERGE_BOARD_TINT,cl=v=>v<0?0:v>1?1:v;for(let i=0;i<p.length;i+=4){const r=p[i]/255,g=p[i+1]/255,b=p[i+2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),sat=mx?(mx-mn)/mx:0,t=cl(((g+b)/2-r-.12)/.15)*cl((.78-mx)/.16)*cl((sat-.35)/.15)*MERGE_BOARD_MIX;if(!t)continue;p[i+3]=p[i+3]*(1-t)}x.putImageData(d,0,0);cv=k}catch(e){cv=img}mergeBoardCache={src:img.src,cv};return cv}
-// Nest background: deep teal-violet glass with a faint hex-cell lattice (cached), completely still. MERGE_HOLO_HEX = hex radius; MERGE_HOLO_LIT = how many cells glow at a time.
+// Nest background: a still dark dusk sky painting (merge-sky; user 2026-12-18: "a sky, not honeycombs, dark, closer to the game"). MERGE_HOLO_HEX = hex radius; MERGE_HOLO_LIT = how many cells glow at a time.
 const MERGE_HOLO_HEX=22,MERGE_HOLO_LIT=0;let mergeHoloGrid=null;
 function mergeHexPath(c,x,y,s){c.moveTo(x+s,y);for(let i=1;i<6;i++)c.lineTo(x+s*Math.cos(i*Math.PI/3),y+s*Math.sin(i*Math.PI/3));c.closePath()}
 function mergeHoloCells(){const s=MERGE_HOLO_HEX,dx=s*1.5,dy=s*Math.sqrt(3),out=[];for(let i=-1;i*dx<760;i++)for(let j=-1;j*dy<560;j++)out.push([i*dx,j*dy+(i&1?dy/2:0)]);return out}
-function drawMergeHolo(c,g){const t=motionAllowed()?performance.now()/1000:0,s=MERGE_HOLO_HEX;
- const bg=c.createLinearGradient(0,0,720,520);bg.addColorStop(0,'#1f4560');bg.addColorStop(.45,'#283a66');bg.addColorStop(1,'#3b3266');c.fillStyle=bg;c.fillRect(-20,-20,760,560);
- const core=c.createRadialGradient(360,300,20,360,300,420);core.addColorStop(0,'rgba(90,220,255,.12)');core.addColorStop(1,'rgba(90,220,255,0)');c.fillStyle=core;c.fillRect(-20,-20,760,560);
- if(!mergeHoloGrid){const cells=mergeHoloCells();const k=document.createElement('canvas');k.width=760;k.height=560;const x=k.getContext('2d');x.translate(20,20);x.lineWidth=1.3;x.strokeStyle='rgba(140,235,255,.06)';x.beginPath();for(const [cx,cy] of cells)mergeHexPath(x,cx,cy,s*.94);x.stroke();x.fillStyle='rgba(180,245,255,.07)';for(const [cx,cy] of cells){x.beginPath();x.arc(cx+s*.94,cy,1.3,0,Math.PI*2);x.fill()}mergeHoloGrid={cv:k,cells}}
- c.drawImage(mergeHoloGrid.cv,-20,-20);
- // still: no wave, no twinkling cells, no scan band (user 2026-12-18: the background must not draw the eye)
+function drawMergeHolo(c,g){
+ const bg=c.createLinearGradient(0,0,0,520);bg.addColorStop(0,'#23285c');bg.addColorStop(.6,'#3a3a72');bg.addColorStop(1,'#2f5a72');c.fillStyle=bg;c.fillRect(-20,-20,760,560);
+ // still dusk sky painting (cover, cropped at the sides): no animation, it must not draw the eye
+ const sky=artBitmap('merge-sky');if(sky?.complete&&sky.naturalWidth){const h=560,w=h*sky.naturalWidth/sky.naturalHeight;c.drawImage(sky,360-w/2,-20,w,h)}
 }
 // Egg glow: a soft halo in the egg's colour that breathes (phase per egg, stronger for higher eggs) and a rim light.
 const MERGE_GLOW_SPEED=2.2;
