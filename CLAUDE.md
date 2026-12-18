@@ -2946,6 +2946,10 @@ counters reset 00:00 UTC, shop limits on Monday). Every member besides Reina is 
 - Guild Beast on a platform (2026-12-12, user: "it stands as if in the air"): a pale gold-rimmed marble disc under the beast
   (`.gld-boss-art::before/::after`, CSS "Guild Beast stands on a platform" at the end of `stage.css`).
 - Not done: guild wars, guild quests, applications from other players, roles management, Hire.
+- Academy at most 30 levels (2026-12-18, user: the reference's 100+ Academy levels are too many, "20, 25, 30"): 3 levels a guild level
+  (`academyPerLevel` 3), steps x5/3 (ATK 100, HP 1,000, ARP 30, DEF 75, Dodge / Accuracy .33, ATK% / HP / DEF Bonus 1.25, DMG Bonus .75, ELEM 50),
+  cost 100 x (level + 1) contribution. Saves without `S.guild.av` (old 50-level scale) convert once: level -> ceil(level x 3/5), so no power is lost.
+  Not built (user agreed): guild merge, a Guild Beast at a fixed hour.
 - Light look (2026-12-02): Info / Member / Ranking / Red Envelope, Academy, Beast, Shop and the join screen keep the hall
   picture with ivory cards and dark text (CSS "Guild rooms, light look" at the end of `stage.css`); guild pop-ups open
   through `gldPop()` (popup + `bw-pop sk-pop gld-pop`); the ready sign-in chest no longer bobs.

@@ -2411,7 +2411,7 @@ vm.runInContext(`
  const before=stats().attack;S.guild.contrib=1e6;S.guild.lv=1;
  for(let i=0;i<R.academyPerLevel;i++)if(!r.guildLearn(S,'attack'))throw Error('Academy learn');
  if(r.guildLearn(S,'attack')||r.guildLearn(S,'nope')||!r.guildLearn(S,'dodge')||r.guildAcademy.length!==12)throw Error('Academy cap');
- if(stats().attack<=before||r.guildBonus(S).attack!==R.academyPerLevel*r.guildAcademy[0].step||r.guildBonus(S).dodge!==.2||!valid(JSON.parse(JSON.stringify(S))))throw Error('Academy bonus');
+ if(stats().attack<=before||r.guildBonus(S).attack!==R.academyPerLevel*r.guildAcademy[0].step||r.guildBonus(S).dodge!==.33||!valid(JSON.parse(JSON.stringify(S))))throw Error('Academy bonus');
  for(const bad of [{id:'x'},{name:'<b>'},{role:5},{gold:9},{hits:4},{members:['nope']},{bought:{chest3:9}},{academy:{attack:999}},{academy:{nope:1}},{lv:99},{note:'<script>'},{box:9},{envSent:9},{skills:{atk:99}}])if(valid({...S,guild:{...S.guild,...bad}}))throw Error('Invalid guild accepted '+JSON.stringify(bad));
  // Screens: join list, Found window, the four pages, the Info tabs and leaving.
  S=defaults();openScreen('cityGuild');if(!$('#main').innerHTML.includes("guildJoinPick('dawn')")||!$('#main').innerHTML.includes('guildFound()'))throw Error('Join page');
