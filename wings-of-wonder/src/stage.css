@@ -21336,7 +21336,7 @@ body[data-screen=glyphs] #stage>#main{inset:0!important;width:100%;height:100%;p
 .gl-lock{position:absolute;left:50%;top:18%;transform:translateX(-50%);z-index:3;width:64%;padding:10px 14px;border-radius:16px;background:#fffdf6f2;border:2px solid #e8c878;text-align:center;box-shadow:0 4px 16px #2a4a7a33;pointer-events:none}
 .gl-lock b{display:block;font:900 min(4cqw,2.6cqh)/1.2 Georgia,serif;color:#6a3a0e}.gl-lock small{display:block;margin-top:4px;font:700 min(2.6cqw,1.7cqh)/1.3 Arial,sans-serif;color:#5a6080}
 .gl-dot{position:absolute;right:4px;top:3px;width:10px;height:10px;border-radius:50%;background:#f03a3a;border:1.5px solid #fff}
-.gl-em,.gl-chip,.gl-coreem,.gl-bigem{display:block;background-size:400% 300%;background-repeat:no-repeat}
+.gl-em,.gl-chip,.gl-coreem,.gl-bigem{display:block;background-size:400% 400%;background-repeat:no-repeat}
 .gl-sl{display:block;background-size:200% 200%;background-repeat:no-repeat}
 /* tabs */
 .gl-tabs{flex:none;display:flex;gap:4px;justify-content:center;padding:6px 8px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(#ffffff00,#fffdf6 40%)}
@@ -21443,3 +21443,10 @@ html body #stage #main .gl-side button b{color:#7a4a0e}
 html body #stage #main .gl-room .gl-islestage{background:#dfe6fb;overflow-y:auto;overflow-x:hidden}
 .gl-islemap{position:relative;width:100%;aspect-ratio:1024/1536;background:var(--gl-bg) top/100% auto no-repeat}
 .gl-stage{max-width:min(100cqw,60cqh)}
+
+/* Elder Glyphs essence: grade tabs over the kinds, readable count */
+html body #stage #main .gl-esskinds{display:flex;flex-direction:column;gap:4px;flex:none}
+html body #stage #main .gl-esskinds .gl-grades{justify-content:flex-start}
+html body #stage #main .gl-essbuy .gl-cost small{color:#3a2a10!important;text-shadow:none!important;font-weight:900}
+html body #stage #main .gl-essbuy .gl-cost.low small{color:#c0392b!important}
+html body #stage #main .gl-esskinds .gl-kinds.wide{justify-content:flex-start!important;gap:8px}

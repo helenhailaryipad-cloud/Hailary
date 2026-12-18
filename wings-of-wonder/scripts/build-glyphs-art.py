@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Elder Glyphs art (image model, sources in art-source/glyphs/): emblems.webp (4 x 3: dew frost bloom storm / ember gale moon star /
-sky dawnwyrm prism oak) -> atlas glyph-emblems 4 x 3 of 256; slots.webp (2 x 2: crown ring codex talisman) -> glyph-slots 2 x 2 of 320;
+sky dawnwyrm prism oak) + emblems2.webp (2 x 1: wisp halo) -> atlas glyph-emblems 4 x 4 of 256 (cells 12, 13); slots.webp (2 x 2: crown ring codex talisman) -> glyph-slots 2 x 2 of 320;
 items.webp (2 x 2) -> forge-glShard, glyph-essence, glyph-orb-dew, glyph-orb-sun 384; backgrounds altar / oak / isles -> glyph-<name>
 1024 x 1536 q93; essence bag icons forge-glEss<Kind> = the essence flask with the kind's emblem. Faint haze (alpha < 48) cleared."""
 from pathlib import Path
@@ -38,7 +38,7 @@ def square(im, size, pad=1.06):
 def sheet(name, cols, rows, C):
     s = clean(Image.open(SRC / f'{name}.webp').convert('RGBA')); w, h = s.width / cols, s.height / rows
     return [square(s.crop((int(x * w), int(y * h), int((x + 1) * w), int((y + 1) * h))), C) for y in range(rows) for x in range(cols)]
-em = sheet('emblems', 4, 3, 256); atlas = Image.new('RGBA', (256 * 4, 256 * 3))
+em = sheet('emblems', 4, 3, 256) + sheet('emblems2', 2, 1, 256); atlas = Image.new('RGBA', (256 * 4, 256 * 4))
 for k, c in enumerate(em): atlas.alpha_composite(c, ((k % 4) * 256, (k // 4) * 256))
 atlas.save(OUT / 'glyph-emblems.webp', quality=95, method=6)
 sl = sheet('slots', 2, 2, 320); a2 = Image.new('RGBA', (640, 640))
@@ -46,8 +46,8 @@ for k, c in enumerate(sl): a2.alpha_composite(c, ((k % 2) * 320, (k // 2) * 320)
 a2.save(OUT / 'glyph-slots.webp', quality=95, method=6)
 it = sheet('items', 2, 2, 384)
 for c, n in zip(it, ['forge-glShard', 'glyph-essence', 'glyph-orb-dew', 'glyph-orb-sun']): c.save(OUT / f'{n}.webp', quality=95, method=6)
-KINDS = ['Dew', 'Frost', 'Bloom', 'Storm', 'Ember', 'Gale', 'Moon', 'Star', 'Sky', 'Wyrm']
-for k, name in enumerate(KINDS):
+KINDS = {'Dew': 0, 'Frost': 1, 'Bloom': 2, 'Storm': 3, 'Ember': 4, 'Gale': 5, 'Moon': 6, 'Star': 7, 'Sky': 8, 'Wyrm': 9, 'Wisp': 12, 'Halo': 13}
+for name, k in KINDS.items():
     flask = it[1].copy(); e = em[k].resize((196, 196), Image.LANCZOS); flask.alpha_composite(e, (384 - 196 - 6, 384 - 196 - 6))
     flask.save(OUT / f'forge-glEss{name}.webp', quality=95, method=6)
 for n in ['altar', 'oak', 'isles']:

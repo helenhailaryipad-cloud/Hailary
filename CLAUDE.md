@@ -5251,3 +5251,10 @@ CSS "Elder Glyphs" `.gl-*`), screen `glyphs`, Level road Lv. 950 (`glyphs`), Upg
 - Optional save `S.glyph {bag[], eq[4], en[4], uid, dust, sk{}, use[], es{}, isl{d,n}, cl}` (`Glyphs.valid`), stats via `Glyphs.bonus` in `stats()`.
 - Art (image model): `art-source/glyphs/{emblems,slots,items,altar,oak,isles}.webp` -> `glyph-*`, `forge-glShard`, `forge-glEss<Kind>` by
   `scripts/build-glyphs-art.py`; chat preview: STORE. Placeholders throughout.
+Will Essence like the reference (2026-12-18, 15 more photos of its Will Essence pages: every essence its own five lines, "0/1 Activate", "<Kind> Token Basic
+attribute Bonus", three Supreme kinds): each kind has its own Lv. 1 lines `Glyphs.kinds[].ess` (e.g. Dew HP 110,000 / DEF 2,500 / ELEM DEF 2,000 / HP Bonus 1.5% /
+DEF Bonus 3%; Halo ATK 13,000 / Dodge / Crit Rate 3.5% / Crit RES 3.5% / ELEM ATK 4,500; rating stats of the photos / 2000 = our %), flat lines x level, percent
+lines +`essPctGrow` 15% of Lv. 1 a level (`essFx`; `essStats` is gone). Supreme has three kinds now: Dawnwyrm (HP type), Wisp (lantern spirit: HP, Crit DMG,
+Element DEF, skill Lantern Vigil Crit DMG) and Halo (radiant star: ATK, Crit, Crit RES, skill Halo Ascendant Crit); Prism Orb's top prize is any of the three
+(`supreme()`), a new Prism Orb row Supreme Essence .3% (`sess`). Essence tab has grade tabs over the kinds. Emblems atlas is 4 x 4 (new cells 12 / 13 from
+`art-source/glyphs/emblems2.webp`, image model), essence icons `forge-glEssWisp/Halo`. Placeholders.
