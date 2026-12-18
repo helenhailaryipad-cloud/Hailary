@@ -5258,3 +5258,10 @@ lines +`essPctGrow` 15% of Lv. 1 a level (`essFx`; `essStats` is gone). Supreme 
 Element DEF, skill Lantern Vigil Crit DMG) and Halo (radiant star: ATK, Crit, Crit RES, skill Halo Ascendant Crit); Prism Orb's top prize is any of the three
 (`supreme()`), a new Prism Orb row Supreme Essence .3% (`sess`). Essence tab has grade tabs over the kinds. Emblems atlas is 4 x 4 (new cells 12 / 13 from
 `art-source/glyphs/emblems2.webp`, image model), essence icons `forge-glEssWisp/Halo`. Placeholders.
+Faith Temple details (2026-12-18, 9 more photos: Spirit Orb "consume gold continuously, if gold is insufficient continue until exhausted", Temp. Warehouse with
+Organize / Withdraw, Fallen God Wars Tier Preview by level, Token Upgrade "Orange tokens are upgradable"): Wishing Oak glyphs (and glyphs that find the bag full)
+go to the Oak Basket `S.glyph.tw` (`twMax` 200, then smelted; `add(s, p, basket)`): button on the Oak stage, pop-up `glBasketPop` (Organize `twSort`, Smelt Blue &
+Purple `twSmelt`, Withdraw `twTake` as far as the bag holds; red dot in `due`). The Dew Orb's ×10 keeps going while the gold lasts (`draw` trims n). Tier-up:
+Orange / Red glyphs climb one tier up to the glyph tier for `tuDust` 400 x tier (x2 Red) Glyph Dust (`tuCost`, `tuWhy`, `tierUp`, card button). Elder Isles quality
+odds rise with the tier (`isleOddsAt`: T1 55 / 35 / 9 / 1 %, each tier Blue -4, Orange +3, Red +1) and a Tier Preview pop-up (`glTierPop`) lists T1-T12 with hero
+level, recommended power and odds. Placeholders.
