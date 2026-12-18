@@ -8,7 +8,7 @@ let hallTab = 'ready', hallOn = false;
 const HALL_TABS = [['ready', 'Ready'], ['gear', 'Gear'], ['pets', 'Pets'], ['looks', 'Looks'], ['spirit', 'Spirits'], ['growth', 'Growth']];
 // screens reached from the hall: going home from one of them comes back to the hall instead
 const HALL_SCREENS = ['cityForge', 'cityCraft', 'cityDevour', 'cityPet', 'cityCompanion', 'citySkill', 'fashion', 'titles', 'cityGuild', 'wingRoom', 'soulRoom',
-  'holyRoom', 'aegisRoom', 'auraRoom', 'radRoom', 'dragonRoom', 'starRoom', 'moonRoom', 'zephyrRoom', 'vineRoom', 'loomRoom', 'starmask', 'mind', 'glyphs', 'advance', 'relics', 'grace', 'titans'];
+  'holyRoom', 'aegisRoom', 'auraRoom', 'radRoom', 'dragonRoom', 'starRoom', 'moonRoom', 'bridgeRoom', 'zephyrRoom', 'vineRoom', 'loomRoom', 'starmask', 'mind', 'glyphs', 'advance', 'relics', 'grace', 'titans'];
 function hallLv(v, pre = 'Lv. ') { return v ? pre + v : ''; }
 function hallTry(f) { try { return f(); } catch { return ''; } }
 function hallEntries() {
@@ -41,6 +41,7 @@ function hallEntries() {
     ['spirit', 'Zephyr Choir', "zephyrOpen('home')", 'forge-zphEssence', d('Zephyr', () => Zephyr.due(S)), () => hallLv(Zephyr.harmony(S), 'Harmony ')],
     ['spirit', 'Starform', "starRoomOpen('home')", 'forge-frmStar', d('StarForm', () => StarForm.due(S)), () => hallLv(S.starform?.lv)],
     ['spirit', 'Moonbloom Terrace', "moonbloomOpen('home')", 'forge-mbPrism', d('Moonbloom', () => Moonbloom.due(S)), () => { const n = hallTry(() => Moonbloom.owned(S)); return n ? n + ' / 12' : ''; }],
+    ['spirit', 'Rainbow Bridge', "rainbowOpen('home')", 'forge-rbwShard', d('Rainbow', () => Rainbow.due(S, rbwPower())), () => S.rainbow ? Rainbow.lit(S) + ' / 7 arches' : ''],
     ['spirit', 'Wonder Bloom', "vineRoomOpen('home')", 'forge-vnLight', d('Lumenvine', () => Lumenvine.due(S)), () => hallLv(S.lvine?.lv)],
     ['spirit', 'Starlit Loom', "loomOpen('home')", 'sl-th-g5', d('Loom', () => Loom.due(S)), () => S.loom ? Loom.lit(Loom.cells(S)).length + ' / 8 lines' : ''],
     ['spirit', 'Starmask', "starmaskOpen('home')", 'forge-mk14', d('Starmask', () => Starmask.due(S)), () => ''],
