@@ -207,6 +207,6 @@ function rrHint(id, from) {
 function rrTabTag(id) { return typeof RankRush !== 'undefined' && RankRush.theme().id === id ? '<i class="rr-tabtag">Ranking Rush</i>' : ''; }
 function rankRushHome() {
   if (typeof RankRush === 'undefined' || !S) return ''; const th = RankRush.theme(), r = RankRush.rank(S), lead = r.rank === 1 && r.n ? S.name || 'You' : r.field[0].name;
-  return `<button class="city-rush" onclick="rankRushOpen('rank','home')" aria-label="Ranking Rush"><img src="${artPath(th.art)}" alt=""><b>${th.name.replace(' Ranking', '')} No.1</b><span>${lead}</span><i data-rr-home>${rrClock(RankRush.ends() - Date.now())}</i>${RankRush.due(S) ? '<em class="city-notice">!</em>' : ''}</button>`;
+  return `<button class="city-rush" onclick="rankRushOpen('rank','home')" aria-label="Ranking Rush"><img src="${artPath(th.art)}" alt=""><b>${th.name.replace(' Ranking', '').replace('Hallowed Weapon', 'Hallowed')}<br>No.1</b><span>${lead}</span><i data-rr-home>${rrClock(RankRush.ends() - Date.now())}</i>${RankRush.due(S) ? '<em class="city-notice">!</em>' : ''}</button>`;
 }
 if (typeof setInterval === 'function' && typeof document !== 'undefined') setInterval(() => { const el = document.querySelector('[data-rr-home]'); if (el) el.textContent = rrClock(RankRush.ends() - Date.now()); }, 1000);
