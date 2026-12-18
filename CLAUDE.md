@@ -5558,6 +5558,8 @@ Our own daily system: seven crystal arches climb from Reina's flower island to a
 - Art (image model): `scripts/art-source/rainbow/{bg,arch,emblems,items,falls}.png` -> `rbw-bg` (1024 x 1536), `rbw-arch-<colour>` (one pearl arch
   tinted seven ways) + `rbw-arch-pale`, `rbw-emblems` (7 x 1 of 256), `rbw-falls` (1536 x 1024), `forge-rbwShard|rbwDew` by
   `scripts/build-rainbow-art.py`; chat preview: `rbw-*` in STORE, rainbow.js after moonbloom.js in the bundle.
+Unlit arches drawn as readable pale crystal (thin blue-grey outline and shadow; they vanished in the clouds), the next arch with a gold rim.
+
 ## Skyship Voyage (2026-12-18)
 Our own daily system (not Isle Expedition): `src/skyship.js` (rules `Skyship`, UI below `SKYSHIP_UI`, CSS "Skyship Voyage" `.ssv-*` at the end of
 `stage.css`), screen `shipRoom`, opener `skyshipOpen(from, tab)`, Level road Lv. 350 (`skyship`), Upgrade Hall card (Spirits, "Rank N"), Power Up row,
@@ -5581,4 +5583,3 @@ home Claim row "Skyship crew back", Guide card (Companions), bag cards (`sship` 
 - Art (image model): `scripts/art-source/skyship/` (bg, ship, chart, harbor, isles1-3, parts, items) -> `skyship-bg`, `skyship-chart` (1024 x 1536),
   `skyship-harbor` (1536 x 1024), `skyship-ship` (transparent, full size), atlases `skyship-isles` (4 x 3 of 384, order of `Skyship.islands`) and
   `skyship-parts` (5 x 1 of 256), `forge-svTimber|svSilk|svShard` by `scripts/build-skyship-art.py`; chat preview: `skyship-*` in STORE.
-Unlit arches drawn as readable pale crystal (thin blue-grey outline and shadow; they vanished in the clouds), the next arch with a gold rim.
