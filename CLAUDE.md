@@ -5272,3 +5272,23 @@ essence stat x `Glyphs.statMul` .5 (photo numbers in the data unchanged): now ~1
 Calm flap (same day, user: "I don't like how the last ones are animated"): the three-joint wave bent the painting (feathers looked broken) and the
 big glow made a blurry cloud. Now each half moves whole: slow even opening / closing about the shoulder (`wf-cl` / `wf-cr` 4.2 s: turn 5 deg +
 narrow to .9), joints off, wing halo opacity .4 (CSS "Showpiece wings, calm flap" at the end of `stage.css`). The joint markup stays unused.
+
+## Kids games and wings, fixes (2026-12-18)
+User: "Seraph wings look cut; blend the cuts, no sharp lines"; Dragon Merge "background too strong, highlighted cells distract, glow around
+the eggs too strong, eggs pale"; Racers "call it Boost with fire behind, acceleration not instant, the car starts with its rear wheels in the
+air, the three tracks are the same, the Garage has no upgrades, paints from a plain one"; Bakery "the bright background merges with my buttons".
+- Flapping wings (42-45): each half is one clipped layer again and a STILL copy of the wings lies on top around the root, faded by a mask
+  (±9-20% of the width), so the cut line never shows (`flapHalves`, CSS "Showpiece wings without cut lines"); home glow .25.
+- Dragon Merge: hologram far quieter (`MERGE_HOLO_LIT` 0 = no lit cells, lattice / wave / scan faint, darker muted ground); no halo pass,
+  a small egg glow; eggs more vivid in pixels (`mergeEggBitmap`, `MERGE_EGG_VIVID` saturation 1.45, contrast 1.12; no ctx.filter).
+- Rainbow Racers: GO is "Boost"; it is a throttle that opens over ~0.7 s (`thUp`, gas 760), boost pads push for .55 s (`push`, `pushT`)
+  instead of setting the speed; a flame from the exhaust grows with the throttle, blue and bigger on a pad (`rcFlame`). Cars start at
+  `Racers.start` 120 px, on the track. Every race builds a NEW track from a random seed (`Racers.gen(style, seed)`, `rand`): three styles
+  with their own part weights, sizes and colours (Cloud Loop orange / easy, Rainbow Run striped body + pink sky / medium, Dragon Drop red-gold,
+  big drops into big jumps, double loops / big jumps), at least a jump every third and a loop every half; par = a plain held run +8%
+  (`Racers.par`). Garage (`rcGarage`): per car four upgrades 0-5 (Turbo Engine top speed +6%, Sticky Wheels acceleration +12%, Rocket Boost
+  +6%, Super Springs jumps +6%; 20 / 40 / 70 / 110 / 160 stars) and eight paints (Classic free, Sky Blue / Mint 30, Sunny / Candy Pink 40,
+  Grape 50, Gold 100, Rainbow 150; recoloured in pixels, `rcPaintCanvas`). Every star collected in a race goes to the bank
+  (localStorage `wow-racers` {bank, gar{car:{engine,wheels,boost,spring,paint,own[]}}}); best times per track are gone (tracks differ).
+- Cloud Bakery: while baking the kitchen is blurred (5 px), less saturated and under a light veil; used ingredient cards and the step row
+  are solid (CSS "Cloud Bakery, calm kitchen"). The lobby keeps the sharp painting.

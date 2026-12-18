@@ -3016,15 +3016,20 @@ if(typeof familyBar!=='function'||!familyBar('glide').includes('Play together'))
 console.log('PASS: Family play: kid mode (simple pieces and a board that never fills, no move limit, a slow one-minute flight without lost hearts), Play together on one iPad (alternating turns, points to the player, family score per pair)');
 vm.runInContext(`{
 // Rainbow Racers: every track builds, a held GO always reaches the finish (loops never stop a car), letting go rolls to a stop
-for(const t of Racers.tracks){const k=Racers.build(t);if(k.pts.some(p=>!Number.isFinite(p.x)||!Number.isFinite(p.y)||!Number.isFinite(p.a))||!k.finish||k.stars.length<20||!k.pts.some(p=>p.loop)||!k.pts.some(p=>p.air))throw Error('track '+t.id);
- const c=Racers.car(k);let n=0,ev=[];while(!c.done&&n<120*60){c.hold=true;ev.push(...Racers.update(k,c,1/120));n++}if(!c.fin||c.fin>t.par*1.2||c.got.size!==k.stars.length||!ev.some(e=>e.e==='jump')||!ev.some(e=>e.e==='boost'))throw Error('race '+t.id);
- const d=Racers.car(k);for(let m=0;m<120*20;m++)Racers.update(k,d,1/120);if(d.fin||d.s>Racers.step*2)throw Error('no gas no move');}
+for(let ti=0;ti<Racers.tracks.length;ti++)for(let sd=1;sd<=40;sd++){const t=Racers.gen(ti,sd*977),k=Racers.build(t);if(k.pts.some(p=>!Number.isFinite(p.x)||!Number.isFinite(p.y)||!Number.isFinite(p.a))||!k.finish||k.stars.length<20||!k.pts.some(p=>p.loop)||!k.pts.some(p=>p.air))throw Error('track '+t.id+' '+sd);
+ if(k.pts[Math.round(Racers.start/Racers.step)-13].y!==0)throw Error('start not on flat track');
+ for(const m of [{},{vMax:1.3,gas:1.6,boostV:1.3,jump:1.3}]){const c=Racers.car(k,m);let n=0,ev=[];while(!c.done&&n<120*60){c.hold=true;ev.push(...Racers.update(k,c,1/120));n++}if(!c.fin||c.fin>40||c.got.size!==k.stars.length||!ev.some(e=>e.e==='jump')||!ev.some(e=>e.e==='boost'))throw Error('race '+t.id+' '+sd);}
+ const d=Racers.car(k);for(let m=0;m<120*20;m++)Racers.update(k,d,1/120);if(d.fin||d.s>Racers.start+Racers.step*2)throw Error('no gas no move');}
+{const a=Racers.gen(1,5),b=Racers.gen(1,5),c=Racers.gen(1,6);if(JSON.stringify(a.parts)!==JSON.stringify(b.parts)||JSON.stringify(a.parts)===JSON.stringify(c.parts))throw Error('seeded tracks');
+ const k=Racers.build(a),c0=Racers.car(k);for(let i=0;i<30;i++){c0.hold=true;Racers.update(k,c0,1/60)}if(c0.th>.99||c0.th<.3)throw Error('throttle ramps');
+ const lsG=localStorage.getItem,lsS=localStorage.setItem,lsM=new Map();localStorage.getItem=k=>lsM.has(k)?lsM.get(k):null;localStorage.setItem=(k,v)=>lsM.set(k,String(v));localStorage.setItem('wow-racers',JSON.stringify({bank:100}));if(!Racers.buyUp(2,'engine')||Racers.carUp(2).lv[0]!==1||Racers.best().bank!==80||Racers.mods(2).vMax!==1.06)throw Error('garage up');
+ if(Racers.buyPaint(2,'rainbow')||!Racers.buyPaint(2,'sky')||Racers.carUp(2).paint!=='sky'||Racers.best().bank!==50||!Racers.buyPaint(2,'classic')||Racers.best().bank!==50)throw Error('garage paint');localStorage.getItem=lsG;localStorage.setItem=lsS;}
 if(Racers.stars(9,30,34,12)!==3||Racers.stars(20,5,34,12)!==1)throw Error('race stars');
 if(Family.winner([10.2,11],true)!==0||Family.winner([10.2,11])!==1)throw Error('low wins');
 // Cloud Bakery: stirring counts turns or finger distance, six ingredients in order, three flavours with their own pictures
 if(Bakery.stirProgress(0,0,100)!==0||Bakery.stirProgress(2*Math.PI*Bakery.stirTurns,0,100)!==1||Bakery.stirProgress(0,1e6,100)!==1||Bakery.steps.length!==6||Bakery.flavours.some(f=>f.item<5||f.cake>2))throw Error('bakery');
 if(!MINI_GAMES.some(x=>x[0]==='bakery')||!MINI_GAMES.some(x=>x[0]==='racers')||typeof showBakery!=='function'||typeof showRacers!=='function'||FAM_START.racers!=='racersDuo')throw Error('kids wired');}`,context);
-console.log('PASS: Cloud Bakery and Rainbow Racers: tracks build with loops / jumps / boosts, a held GO always finishes, stirring by turns or distance, family race (first home wins)');
+console.log('PASS: Cloud Bakery and Rainbow Racers: random seeded tracks of three styles with loops / jumps / boosts, a held Boost always finishes (plain and upgraded), throttle ramps, garage upgrades / paints, stirring by turns or distance, family race (first home wins)');
 vm.runInContext(`{let t0=Rites.ends(Rites.period())+36e5;if(!SkyPass.open(t0))t0=Rites.ends(Rites.period(t0))+36e5;const s=defaults();
  if(SkyPass.open(Rites.ends(Rites.period(t0))+36e5))throw Error('every other rite');const closed=defaults();SkyPass.tick(closed,'dungeon',5,Rites.ends(Rites.period(t0))+36e5);if(closed.spass||SkyPass.due(closed,Rites.ends(Rites.period(t0))+36e5))throw Error('closed');
  // nothing until opened; tasks counted through trailTick, daily login, levels by feathers

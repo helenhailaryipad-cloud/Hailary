@@ -24,11 +24,14 @@ function drawAtlasIcon(c,name,x,y,size){const group=name in UTILITY_ICONS?'utili
 // Dragon Merge eggs: each egg's shell (alpha > 128) in the 2048 x 1536 atlas: centre x, centre y, equal-area diameter.
 // The physics circle is r, so the shell is drawn MERGE_EGG_FIT x 2r wide: eggs touch where their circles touch (no gap).
 const MERGE_EGG_BODY=[[276,254,387],[770,259,401],[1275,257,406],[1787,262,403],[267,773,416],[771,774,410],[1270,763,425],[1782,777,452],[256,1289,460],[742,1285,431]],MERGE_EGG_FIT=1.05;
-function generatedEgg(c,x,y,r,k,glow){const image=artBitmap('merge-eggs');if(!image?.complete||!image.naturalWidth)return false;const u=image.naturalWidth/2048,cell=512*u,[bx,by,bd]=MERGE_EGG_BODY[k]||[(k%4+.5)*512,(Math.floor(k/4)+.5)*512,400],s=r*2*MERGE_EGG_FIT/(bd*u),sx=(k%4)*cell,sy=Math.floor(k/4)*cell;
+// Eggs more vivid (2026-12-18, user: "the eggs are pale; less glow, more vibrant"): the atlas is boosted once in pixels (saturation, contrast),
+// no canvas filter (iPad Safari ignores it). MERGE_EGG_VIVID = [saturation, contrast].
+const MERGE_EGG_VIVID=[1.45,1.12];let mergeEggCache=null;
+function mergeEggBitmap(img){if(mergeEggCache?.src===img.src)return mergeEggCache.cv;let cv=img;try{const w=img.naturalWidth,h=img.naturalHeight,k=document.createElement('canvas');k.width=w;k.height=h;const x=k.getContext('2d');x.drawImage(img,0,0);const d=x.getImageData(0,0,w,h),p=d.data,[sa,co]=MERGE_EGG_VIVID,cl=v=>v<0?0:v>255?255:v;for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;const r=p[i],g=p[i+1],b=p[i+2],l=.299*r+.587*g+.114*b;for(let j=0;j<3;j++){const v=l+(p[i+j]-l)*sa;p[i+j]=cl((v-128)*co+128)}}x.putImageData(d,0,0);cv=k}catch(e){cv=img}mergeEggCache={src:img.src,cv};return cv}
+function generatedEgg(c,x,y,r,k,glow){const raw=artBitmap('merge-eggs');if(!raw?.complete||!raw.naturalWidth)return false;const image=mergeEggBitmap(raw),u=raw.naturalWidth/2048,cell=512*u,[bx,by,bd]=MERGE_EGG_BODY[k]||[(k%4+.5)*512,(Math.floor(k/4)+.5)*512,400],s=r*2*MERGE_EGG_FIT/(bd*u),sx=(k%4)*cell,sy=Math.floor(k/4)*cell;
 c.save();
 c.globalCompositeOperation='source-over';
 if(glow){c.shadowColor=glow[0];c.shadowBlur=glow[1]}else c.shadowBlur=0;
-c.filter='brightness(1.22) contrast(1.12) saturate(1.15)';
 c.drawImage(image,sx,sy,cell,cell,x-(bx*u-sx)*s,y-(by*u-sy)*s,cell*s,cell*s);
 c.restore();return true;}
 function actionArtName(text){const t=text.toLowerCase();for(const [pattern,name]of [[/rank|hall of wonder/,'ranking'],[/setting/,'settings'],[/resume|start|next hall/,'play'],[/pause/,'pause'],[/finish|close|leave/,'close'],[/back|return(?!ed)|hero$/,'back'],[/enhance|upgrade/,'enhance'],[/star/,'star'],[/gem/,'gem'],[/craft/,'craft'],[/import|restore/,'download'],[/export|sync|save/,'upload'],[/gift|chest/,'gift'],[/sort|refresh/,'refresh'],[/approach/,'walk'],[/celestial|burst|arrow/,'burst'],[/healing|heal|bloom/,'heal'],[/windstep|breeze|dodge/,'wind'],[/castle|tower|wave|defen/,'castle'],[/merge|egg|dragon/,'dragon'],[/dungeon|boss|adventure|spar/,'dungeons'],[/wish|summon/,'wishes'],[/enhance|crystal|material/,'crystals'],[/equip|craft|salvage|armor/,'equipment'],[/exp|level|star|sanctuary/,'exp'],[/party|ally|invite|realm/,'party'],[/quest|journal|save|sync|restore|export|import/,'quests'],[/gold|claim|gift|bounty/,'gold']])if(pattern.test(t))return name;return 'more';}
