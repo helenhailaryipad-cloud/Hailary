@@ -5460,3 +5460,23 @@ card (Spirits tab, "Harmony N"), Power Up row, Guide card (Companions section), 
   crystal}.png` -> `zephyr-bg` (1024 x 1536), `zephyr-<spirit>` (full size, the faint haze around a figure cleared), `zephyr-songs` (5 x 1 of
   256), `zephyr-ridge` (1536 x 1024), `forge-zphEssence|zphCrystal` by `scripts/build-zephyr-art.py`; chat preview: `zephyr-*` in `STORE`,
   zephyr.js in bundle-events after starform.js.
+## Starlit Loom (2026-12-18)
+Owner: "our own daily systems in the Wings style" (open a room, farm its dungeon, a little stronger every day). `src/loom.js` (rules `Loom`, UI below
+`STARLIT_LOOM_UI`, CSS "Starlit Loom" at the end of `stage.css`, prefix `.sl-`: `.loom-` belongs to Gear Crafting), screen `loomRoom`, opener `loomOpen(from)`,
+Level road Lv. 750 (`Unlocks.list` id `loom`), Upgrade Hall card (Spirits, "n / 8 lines"), Power Up row, Guide card (Companions), bag card of the spool.
+- A celestial loom with a 3 x 3 tapestry. Threads of light: five colours (Dawn gold ATK, Sky DEF, Rose HP, Leaf ARP, Moon ELEM ATK / DEF) x five grades
+  (Spun I-V, flat stats x `gradeMul` 1 / 2.2 / 4.5 / 9 / 18). Tap a thread, then a cell (a set cell swaps); tap a placed thread to take it off; a second
+  tap on a bag thread opens its card (stats, Spin, Recolour).
+- A full row, column or diagonal of ONE colour lights the line (gold stroke, still glow): the colour's percent `line` x `lineMul` of the weakest grade.
+  All nine set = Woven (All Stats +.15% x lineMul), nine of one colour = Radiant Tapestry (+.5% more, all eight lines). Patterns list groups lit lines by
+  colour; one hint line names the next step (`Loom.hint`).
+- Spin: 3 of one colour and grade -> 1 of the next (Spin / Spin all). Stardust Spools (bag item `slSpool`) recolour a thread (1 / 2 / 4 / 8 / 16 by grade).
+  Spool bag `cap` 80; a thread arriving at a full bag becomes Spools. Auto weave (`autoLayout`: row / column / radiant / X templates + single-cell
+  changes, scored against her typical stats at her level).
+- Material Dungeon Weaver's Spire (`MatDun` id `loom`, Lv. 750 / 800 / 850 / 900, 2 free runs, Auto Sweep / Must-Do rows): Spools (`mat`) and 3-5 threads a
+  run (`Loom.dun` odds by difficulty, x sweep multiplier) straight into the spool bag. Results / drop lists show them through display-only bag entries
+  `slT<colour><grade>` / `slThread` (`virt`, `img` = the thread picture; never in `s.bag`). New MatDun field `show(diff)` adds a tile to the dungeon's reward row.
+- Power (sim, full free bot, 40 days after Lv. 750, day 110): 4.7% of power (rose Radiant at grade IV); Radiant V of any colour ~6-9%. Sim bot plays it
+  (gathers one colour by recolouring, Spin all, Auto weave; `SIM_SRC.loom`).
+- Optional save `S.loom {b: {"g1": n}, c: [9 keys or '']}` (`Loom.valid`). Art (image model): `art-source/loom/` -> `sl-bg`, `sl-loom` (cells measured by the
+  builder: `LOOM_CELLS`), `sl-th-<c><g>` (320 px), `sl-spire`, `forge-slSpool` by `scripts/build-loom-art.py`; chat preview: `sl-*` in STORE. Placeholders.

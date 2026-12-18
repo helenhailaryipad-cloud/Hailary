@@ -59,7 +59,7 @@ vm.runInContext(fs.readFileSync('src/petaura.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/radiance.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/ascent.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/starform.js','utf8'),context);vm.runInContext(fs.readFileSync('src/zephyr.js','utf8'),context);
-vm.runInContext(fs.readFileSync('src/lumenvine.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/lumenvine.js','utf8'),context);vm.runInContext(fs.readFileSync('src/loom.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/starmask.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/rankrush.js','utf8'),context);vm.runInContext(fs.readFileSync('src/hunthall.js','utf8'),context);vm.runInContext(fs.readFileSync('src/mrpets.js','utf8'),context);vm.runInContext(fs.readFileSync('src/season.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/relics.js','utf8'),context);
@@ -1051,6 +1051,37 @@ vm.runInContext(`{
  vinePotion('vnDew');$('#modal').close();vineCrystal('vnThorn');$('#modal').close();vineSkill(0);$('#modal').close();g.bagAdd(S,'vnThorn',1);bagOpen('i:vnThorn');if(!$('#modalBody').innerHTML.includes('vineRoomOpen'))throw Error('Bag card opens the room');
 }`,context);
 console.log('PASS: Lumenvine room: own system in the Parasite slot (level, nectars, blossoms, passives, Blossom Grove).');
+vm.runInContext(`{
+ const L=Loom,g=WonderGear,M=MatDun;S=defaults();
+ if(Object.keys(L.bonus(S)).length||!valid(S)||S.loom!==undefined||L.due(S))throw Error('Fresh save: no Loom data, valid, no dot');
+ if(!M.list.some(d=>d.id==='loom'&&d.mat==='slSpool'&&d.open[0]===750)||Unlocks.get('loom').lv!==750)throw Error('Weaver\\'s Spire dungeon and Level road Lv. 750');
+ if(!g.bagItemById.slSpool||!g.bagItemById.slTg5||!g.bagItemById.slThread)throw Error('Spool and thread display items');
+ L.state(S);S.loom.b={g2:4,s1:3};
+ if(!L.place(S,0,'g2')||L.count(S,'g2')!==3||L.cells(S)[0]!=='g2')throw Error('Place a thread');
+ L.place(S,1,'g2');L.place(S,2,'g2');let lit=L.lit(L.cells(S));if(lit.length!==1||lit[0].k!=='g'||lit[0].g!==2||!(L.bonus(S).attackPercent>0))throw Error('Top row of Dawn lights a line');
+ if(!L.place(S,2,'s1')||L.count(S,'g2')!==2||L.count(S,'s1')!==2||L.lit(L.cells(S)).length)throw Error('Placing on a set cell swaps the old thread back');
+ if(!L.take(S,2)||L.cells(S)[2]!==''||L.count(S,'s1')!==3)throw Error('Take a thread off');
+ if(!L.due(S)||!/Dawn/.test(L.hint(S)))throw Error('Red dot and hint for one more Dawn thread');
+ const full=['r4','r4','r4','r4','r4','r4','r4','r4','r3'];if(L.lit(full).length!==8||!L.isRadiant(full)||!(L.layoutBonus(full).finalPercent>L.layoutBonus(['r4','r4','r4','s4','s4','s4','g4','g4','g4']).finalPercent))throw Error('Radiant Tapestry: eight lines and the extra bonus');
+ if(L.lit(['g1','s1','r1','g1','s1','r1','g1','s1','r1']).length!==3||!L.isWoven(['g1','s1','r1','g1','s1','r1','g1','s1','r1']))throw Error('Columns and Woven');
+ S.loom.b.m1=7;if(L.spin(S,'m1',9)!==2||L.count(S,'m1')!==1||L.count(S,'m2')!==2||L.spinWhy(S,'m1')==='')throw Error('Spin 3 -> 1 of the next grade');
+ S.loom.b.l5=3;if(L.spin(S,'l5')!==0)throw Error('Spun V is the top');
+ S.loom.b.g1=9;L.spinAll(S);if(L.count(S,'g1')!==0||L.count(S,'g3')!==1)throw Error('Spin all climbs the grades');
+ if(L.recolour(S,'m2','g'))throw Error('Recolour needs Spools');g.bagAdd(S,'slSpool',5);if(!L.recolour(S,'m2','g')||L.count(S,'g2')!==3||g.bagCount(S,'slSpool')!==3)throw Error('Recolour costs 2 Spools for grade II');
+ S.loom.b={g1:80};const r=L.add(S,['s2','r1']);if(L.bagTotal(S)!==80||r.spools!==3||g.bagCount(S,'slSpool')!==6)throw Error('Full spool bag: new threads become Spools');
+ S.xp=WonderProgress.xpAt(800);S.loom.b={r3:6,r4:4,g5:1,s2:2};S.loom.c=Array(9).fill('');L.autoWeave(S);if(!L.isRadiant(L.cells(S))||L.cells(S)[0][0]!=='r')throw Error('Auto weave builds the Radiant Tapestry it can');
+ if(!valid(S))throw Error('Save with the loom is valid');
+ const bad=JSON.parse(JSON.stringify(S));bad.loom.c[0]='x9';if(valid(bad))throw Error('Unknown thread is invalid');bad.loom.c[0]='';bad.loom.b={g1:-1};if(valid(bad))throw Error('Negative count invalid');
+ const t0=L.bagTotal(S),r0=M.rng;M.rng=()=>.99;const pay=M.pay(S,'loom',3,2);M.rng=r0;const got=Object.entries(pay.more||{}).filter(([k])=>k.startsWith('slT')).reduce((a,[,n])=>a+n,0);
+ if(got!==8||L.bagTotal(S)!==t0+8||!Object.keys(pay.more).every(k=>!k.startsWith('slT')||g.bagCount(S,k)===0))throw Error('Weaver\\'s Spire pays threads into the spool bag, not the bag');
+ if(!M.drops('loom',0).some(r=>r[0]==='slThread'))throw Error('Drop list shows threads');
+ const p0=stats().power;S.loom.c=['g4','g4','g4','g4','g4','g4','g4','g4','g4'];if(!(stats().power>p0))throw Error('Loom stats in power');
+ S.xp=WonderProgress.xpAt(800);loomOpen('home');const h=$('#main').innerHTML;if(!h.includes('sl-room')||!h.includes('Auto weave')||!h.includes('Lines lit')||!h.includes('Radiant Tapestry'))throw Error('Loom room renders');
+ loomPick('r3');loomPick('r3');if(!$('#modalBody').innerHTML.includes('Recolour'))throw Error('Second tap opens the thread card');$('#modal').close();
+ loomHelp();$('#modal').close();bagOpen('i:slSpool');if(!$('#modalBody').innerHTML.includes('loomOpen'))throw Error('Spool card opens the room');$('#modal').close();
+ if(!hallEntries().some(e=>e.name==='Starlit Loom')||!Guide.sections.some(x=>x.cards.some(c=>c.name==='Starlit Loom')))throw Error('Upgrade Hall and Guide cards');
+}`,context);
+console.log('PASS: Starlit Loom: threads on nine cells, lit lines, Woven / Radiant, Spin, recolour, spool bag cap, Auto weave, Weaver\'s Spire.');
 vm.runInContext(`{
  const K=Starmask,g=WonderGear,M=MatDun;S=defaults();if(K.statMul!==.5)throw Error('Starmask stats at half of the reference photos');K.statMul=1;// the checks below use the photos' numbers
  if(Object.keys(K.bonus(S)).length||!valid(S)||S.starmask!==undefined)throw Error('Fresh save: no Starmask data, valid');

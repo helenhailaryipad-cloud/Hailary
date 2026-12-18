@@ -65,6 +65,7 @@ const MatDun = {
     if (typeof CompUp !== 'undefined' && CompUp.keys.includes(d.comp)) { const c = CompUp.dungeonPay(s, d.comp, diff, mul, this.rng); out.more = c.items; out.gear = c.gear; }
     if (d.id === 'starform' && typeof StarForm !== 'undefined') out.more = { ...(out.more || {}), ...StarForm.dungeonPay(s, diff, mul, this.rng) };
     if (d.id === 'lumenvine' && typeof Lumenvine !== 'undefined') out.more = { ...(out.more || {}), ...Lumenvine.dungeonPay(s, diff, mul, this.rng) };
+    if (d.id === 'loom' && typeof Loom !== 'undefined') out.more = { ...(out.more || {}), ...Loom.dungeonPay(s, diff, mul, this.rng) };
     if (d.id === 'starmask' && typeof Starmask !== 'undefined') out.more = { ...(out.more || {}), ...Starmask.dungeonPay(s, diff, mul, this.rng) };
     if (d.id === 'aegis' && typeof AegisRoom !== 'undefined') out.more = { ...(out.more || {}), ...AegisRoom.dungeonPay(s, diff, mul, this.rng) };
     if (d.id === 'rad' && typeof RadRoom !== 'undefined') out.more = { ...(out.more || {}), ...RadRoom.dungeonPay(s, diff, mul, this.rng) };
@@ -129,7 +130,7 @@ const MatDun = {
       if (d.comp === 'back') out.push(['backEssFine', diff + 1, 0]);
     }
     if (id === 'wing') table(typeof WingRoom !== 'undefined' && WingRoom.spire); else if (d.extra) out.push([d.extra[0], 0, d.extra[1][diff]]);
-    if (id === 'starform') table(typeof StarForm !== 'undefined' && StarForm.hall); if (id === 'lumenvine') table(typeof Lumenvine !== 'undefined' && Lumenvine.hall); if (id === 'starmask') table(typeof Starmask !== 'undefined' && Starmask.hall);
+    if (id === 'starform') table(typeof StarForm !== 'undefined' && StarForm.hall); if (id === 'lumenvine') table(typeof Lumenvine !== 'undefined' && Lumenvine.hall); if (id === 'loom') table(typeof Loom !== 'undefined' && Loom.hall); if (id === 'starmask') table(typeof Starmask !== 'undefined' && Starmask.hall);
     if (id === 'soul') table(typeof SoulRoom !== 'undefined' && SoulRoom.hall); if (id === 'holy') table(typeof HolyRoom !== 'undefined' && HolyRoom.hall); if (id === 'aegis') table(typeof AegisRoom !== 'undefined' && AegisRoom.hall); if (id === 'dragon') table(typeof DragonRoom !== 'undefined' && DragonRoom.hall); if (id === 'aura') table(typeof AuraRoom !== 'undefined' && AuraRoom.hall); if (id === 'rad') table(typeof RadRoom !== 'undefined' && RadRoom.hall); if (typeof ASCENT !== 'undefined' && ASCENT.byDun[id]) table(ASCENT.byDun[id].hall());
     out.push(['exp1', l.exp1, 0]);
     const seen = new Set(); return out.filter(r => r[0] && WonderGear.bagItemById[r[0]] && !seen.has(r[0]) && seen.add(r[0]));
@@ -173,7 +174,7 @@ function matDunRoom(tabs) {
   }).join('');
   const l = MatDun.lootOf(d.id, matDiff), three = MatDun.stars(S, d.id, matDiff) >= 3, left = MatDun.left(S, d.id), open = MatDun.unlocked(d.id, matDiff, lv);
   const tile = (icon, n, name) => `<span class="md-loot" title="${esc(name)}">${icon}<b>${fmt(n)}</b></span>`;
-  const loot = tile(bagIcon(d.mat), l.mat, WonderGear.bagItemById[d.mat].name) + tile(uiIcon('gold'), l.gold, 'Gold') + tile(bagIcon('exp1'), l.exp1, 'Dew of Wisdom')
+  const loot = (typeof d.show === 'function' ? d.show(matDiff) : '') + tile(bagIcon(d.mat), l.mat, WonderGear.bagItemById[d.mat].name) + tile(uiIcon('gold'), l.gold, 'Gold') + tile(bagIcon('exp1'), l.exp1, 'Dew of Wisdom')
     + (d.extra ? `<span class="md-loot" title="${esc(WonderGear.bagItemById[d.extra[0]].name)}: ${Math.round(d.extra[1][matDiff] * 100)}% a run">${bagIcon(d.extra[0])}<b>${Math.round(d.extra[1][matDiff] * 100)}%</b></span>` : '')
     + (typeof CompUp !== 'undefined' && CompUp.keys.includes(d.comp) ? CompUp.charmsOf(d.comp).slice(0, 2).map(c => tile(bagIcon(c.id), CompUp.dungeon.charms[matDiff], c.name)).join('')
       + `<span class="md-loot" title="Spirit Tierstone: ${Math.round(CompUp.dungeon.stone[matDiff] * 100)}% a run">${bagIcon('compStone')}<b>${Math.round(CompUp.dungeon.stone[matDiff] * 100)}%</b></span>` + `<span class="md-loot" title="One companion gear piece a run">${cuGearArt(d.comp, 0)}<b>×1</b></span>` : '');
