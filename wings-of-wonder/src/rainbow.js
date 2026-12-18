@@ -147,11 +147,10 @@ function rbwPower() { try { return stats().power; } catch { return 0; } }
 function rbwEmblem(i, cls = '') { return `<i class="rbw-em ${cls}" style="background-image:url('${artPath('rbw-emblems')}');background-position:${i / 6 * 100}% 0"></i>`; }
 function rbwFace() { const u = typeof reinaFaceUrl === 'function' ? reinaFaceUrl() : ''; return u || artPath('reina-avatar'); }
 function rbwFaceRetry(k = 0) { if (screen !== 'bridgeRoom' || k > 8) return; const u = typeof reinaFaceUrl === 'function' ? reinaFaceUrl() : ''; const img = document.querySelector?.('.rbw-me img'); if (u && img) { if (img.src !== u) img.src = u; return; } setTimeout(() => rbwFaceRetry(k + 1), 500); }
-// one arch laid between two path points: width = the distance (in % of the painting width), turned to the angle between them
+// one arch laid between two path points: half the slope is a turn, half a shear (skewY), so it climbs gently with its pillars only a little tilted
 function rbwArchGeo(i) {
-  const [x1, y1] = RBW_PATH[i], [x2, y2] = RBW_PATH[i + 1], dx = x2 - x1, dy = (y2 - y1) * 1.5, len = Math.hypot(dx, dy), ang = Math.atan2(dy, dx) * 180 / Math.PI;
-  const flip = dx < 0;   // an arch going left: turn the picture over so it still curves upward
-  return { x: (x1 + x2) / 2, y: (y1 + y2) / 2, w: len * 1.1, ang: flip ? ang + 180 : ang, flip };
+  const [x1, y1] = RBW_PATH[i], [x2, y2] = RBW_PATH[i + 1], dx = x2 - x1, dy = (y2 - y1) * 1.5, a = Math.atan(dy / dx), len = Math.hypot(dx, dy);
+  return { x: (x1 + x2) / 2, y: (y1 + y2) / 2, w: len * Math.cos(a / 2) * 1.12, ang: a / 2 * 180 / Math.PI, flip: dx < 0 };
 }
 function rbwArchHtml(i, o, bl, sel) {
   const a = Rainbow.arches[i], g = rbwArchGeo(i), lit = i < o, next = i === o;

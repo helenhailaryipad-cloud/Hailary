@@ -5630,3 +5630,10 @@ upgrades after a loss, costumes). Our own mini game: `src/swarm.js` (rules `Swar
   `swarm-hazards`, `swarm-hats`, `swarm-icons` (upgrades + coin), `swarm-castle` / `-won`, `swarm-path` (causeway strip, mirrored copies), `swarm-sky`,
   `swarm-cover` by `scripts/build-swarm-art.py`; chat preview: `swarm-*` in STORE, swarm.js in bundle-events after racers.js.
 First event of a level at y 900 (was 520: the first gates stood right at the start line).
+
+## New systems, rough edges (2026-12-18)
+Rainbow Bridge arches are half turned, half sheared (`rbwArchGeo`: `rotate(a/2) skewY(a/2)`, width = length x cos(a/2)), so they climb as bridges with pillars only
+a little tilted (fully turned they read as a zig-zag staircase). Skyship: the Hull tile stands on the dock under the ship (`.ssv-part.hull`, ship at 45%).
+Skyling Rush: the top hint fades out while a short item (gate, barrel, gloomlings) passes under it (`swHintCovers`; tiles and bridges keep it); a fallen
+cracked tile shows the same moving sky as the sides (`skyPaint`) with a dashed broken rim. Celestial Atlas at 590 px checked: the box already fills the stage.
+
