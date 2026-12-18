@@ -10,7 +10,7 @@
 // 2 skills are in use (`use`), a third once three skills reached Lv. 6. Enhance belongs to the SLOT (Glyph Dust; Skyshards = 100 dust).
 // Optional save `S.glyph {bag[], eq[4], en[4], uid, dust, sk{}, use[], es{}, isl{d,n}, cl}` (`Glyphs.valid`). Placeholders.
 const Glyphs = {
-  openLv: 950, tierStep: 50, tierMax: 12, bagMax: 100, useBase: 2, useMore: 3, moreAt: 6, moreNeed: 3, starMax: 5, essMax: 10, shardDust: 100,
+  openLv: 950, tierStep: 50, tierMax: 12, bagMax: 100, twMax: 200, tuDust: 400, useBase: 2, useMore: 3, moreAt: 6, moreNeed: 3, starMax: 5, essMax: 10, shardDust: 100,
   grades: [{ id: 'pri', name: 'Primordial', mul: 1 }, { id: 'demi', name: 'Demigod', mul: 1.5 }, { id: 'sup', name: 'Supreme', mul: 2.2 }],
   // kind: emblem cell in glyph-emblems (4 x 3), grade, colour, kind of essence stats, skill [name, stat, per level]
   kinds: [
@@ -55,7 +55,7 @@ const Glyphs = {
   essPctGrow: .15,
   // Elder Isles: one isle a UTC weekday (0 = Sunday: the Prism Rift drops every Primordial kind), `isleDaily` runs a day
   isleDays: ['rift', 'dew', 'frost', 'bloom', 'storm', 'ember', 'gale'], isleDaily: 2, islePieces: 3, isleEss: .15,
-  isleOdds: [.55, .35, .09, .01],
+  isleOdds: [.55, .35, .09, .01], isleShift: [-.04, 0, .03, .01], // quality odds at T1; each tier above moves them by isleShift
   // Wishing Oak: three orbs. cost per draw; prize table [what, % chance] (the rest of 100 = the last row)
   orbs: [
     { id: 'dew', name: 'Dew Orb', cur: 'gold', cost: 50000, art: 'glyph-orb-dew', text: 'Spend gold to wake the Wishing Oak.',
@@ -81,6 +81,7 @@ const Glyphs = {
     for (const k of ['uid', 'dust', 'cl']) if (!Number.isInteger(v[k])) v[k] = 0;
     for (const k of ['sk', 'es']) if (!v[k] || typeof v[k] !== 'object' || Array.isArray(v[k])) v[k] = {};
     if (!Array.isArray(v.use)) v.use = [];
+    if (!Array.isArray(v.tw)) v.tw = [];
     if (!v.isl || typeof v.isl !== 'object') v.isl = { d: 0, n: 0 };
     s.glyph = v; return v;
   },
@@ -141,7 +142,27 @@ const Glyphs = {
   have(s, id) { return globalThis.WonderGear?.bagCount ? globalThis.WonderGear.bagCount(s, id) : 0; },
   make(s, k, slot, q, st, t) { const v = this.data(s); return { u: ++v.uid, k, s: slot, q, st, t }; },
   smeltValue(p) { return Math.round(this.quals[p.q].smelt * p.t * (1 + (p.st - 1) * .2) * this.grades[this.kind(p.k).g].mul); },
-  add(s, p) { const v = this.data(s); if (v.bag.length >= this.bagMax) { const d = this.smeltValue(p); v.dust += d; return { p, smelt: d }; } v.bag.push(p); return { p }; },
+  // new glyphs go to the bag; Oak wishes (and a full bag) go to the Oak Basket (temporary warehouse); a full basket smelts them
+  add(s, p, basket = false) {
+    const v = this.data(s);
+    if (!basket && v.bag.length < this.bagMax) { v.bag.push(p); return { p }; }
+    if (v.tw.length < this.twMax) { v.tw.push(p); return { p, tw: true }; }
+    const d = this.smeltValue(p); v.dust += d; return { p, smelt: d };
+  },
+  twTake(s) { const v = this.data(s); let n = 0; while (v.tw.length && v.bag.length < this.bagMax) { v.bag.push(v.tw.shift()); n++; } return n; },
+  twSort(s) { const v = this.data(s); v.tw.sort((a, b) => this.kind(b.k).g - this.kind(a.k).g || this.rank(b) - this.rank(a) || b.t - a.t || a.s - b.s); },
+  twSmelt(s, q) { const v = this.data(s); let d = 0; v.tw = v.tw.filter(p => { if (p.q > q || this.kind(p.k).g) return true; d += this.smeltValue(p); return false; }); v.dust += d; return d; },
+  // Tier-up: an Orange or Red glyph climbs one tier (up to the glyph tier) for Glyph Dust
+  tuCost(p) { return this.tuDust * p.t * (p.q === 3 ? 2 : 1); },
+  tuWhy(s, p) {
+    if (!p) return 'Choose a glyph.'; if (p.q < 2) return 'Only Orange and Red glyphs can tier up.';
+    if (p.t >= this.tier(s)) return p.t >= this.tierMax ? 'Highest tier.' : 'Your glyph tier is T' + this.tier(s) + ': it rises every ' + this.tierStep + ' hero levels.';
+    return this.dustHave(s) < this.tuCost(p) ? 'Needs ' + this.tuCost(p).toLocaleString('en-US') + ' Glyph Dust.' : '';
+  },
+  tierUp(s, u) {
+    const v = this.data(s), p = v.eq.find(x => x && x.u === u) || this.find(s, u)?.p;
+    if (this.tuWhy(s, p)) return null; this.spendDust(s, this.tuCost(p)); p.t++; return p;
+  },
   find(s, u) { const v = this.data(s), i = v.bag.findIndex(p => p.u === u); return i < 0 ? null : { i, p: v.bag[i] }; },
   equip(s, u) {
     if (!this.open(s)) return false; const f = this.find(s, u); if (!f || f.p.t > this.tier(s)) return false;
@@ -193,6 +214,8 @@ const Glyphs = {
     if (!this.open(s)) return 'Opens at hero Lv. ' + this.openLv + '.'; if (this.isleLeft(s, now) < 1) return 'No runs left today. Back at 00:00 UTC.';
     if (power < this.isleNeed(s)) return 'Recommended power ' + this.isleNeed(s).toLocaleString('en-US') + '.'; return '';
   },
+  isleOddsAt(T) { return this.isleOdds.map((o, q) => Math.max(0, Math.round((o + this.isleShift[q] * (T - 1)) * 1000) / 1000)); },
+  isleNeedAt(T) { return Math.round((globalThis.WonderScale ? globalThis.WonderScale.power(this.openLv + this.tierStep * (T - 1)) : 0) * .6); },
   rollQ(r, odds) { let a = 0; for (let q = odds.length - 1; q > 0; q--) { a += odds[q]; if (r < a) return q; } return 0; },
   primordial() { return this.kinds.filter(k => k.g === 0).map(k => k.id); },
   isleRun(s, power, rng = Math.random, now = Date.now()) {
@@ -201,7 +224,7 @@ const Glyphs = {
     v.isl = { d, n: (v.isl.d === d ? v.isl.n : 0) + 1 };
     for (let i = 0; i < this.islePieces; i++) {
       const k = today === 'rift' ? this.primordial()[Math.floor(rng() * 6)] : today;
-      got.push(this.add(s, this.make(s, k, Math.floor(rng() * 4), this.rollQ(rng(), this.isleOdds), 1 + Math.floor(rng() * 3), T)));
+      got.push(this.add(s, this.make(s, k, Math.floor(rng() * 4), this.rollQ(rng(), this.isleOddsAt(T)), 1 + Math.floor(rng() * 3), T)));
     }
     const shards = 2 + T; globalThis.WonderGear.bagAdd(s, 'glShard', shards);
     let ess = null; if (rng() < this.isleEss) { ess = today === 'rift' ? this.primordial()[Math.floor(rng() * 6)] : today; globalThis.WonderGear.bagAdd(s, this.essItem(ess), 1); }
@@ -211,7 +234,7 @@ const Glyphs = {
   // Wishing Oak
   orb(id) { return this.orbs.find(o => o.id === id); },
   orbWhy(s, id, n) {
-    const o = this.orb(id), c = o.cost * n; if (!this.open(s)) return 'Opens at hero Lv. ' + this.openLv + '.';
+    const o = this.orb(id), c = o.cost * (o.cur === 'gold' ? 1 : n); if (!this.open(s)) return 'Opens at hero Lv. ' + this.openLv + '.';
     const have = o.cur === 'gold' ? s.gold || 0 : o.cur === 'pearls' ? s.pearls || 0 : s.scales || 0;
     return have < c ? 'Not enough ' + (o.cur === 'prisms' ? 'prisms' : o.cur === 'pearls' ? 'Moon Pearls' : 'gold') + '.' : '';
   },
@@ -221,11 +244,13 @@ const Glyphs = {
     const T = this.tier(s), slot = Math.floor(rng() * 4);
     if (what === 'shard') { const n = 2 + Math.floor(rng() * 3); globalThis.WonderGear.bagAdd(s, 'glShard', n); return { kind: 'shard', n }; }
     if (what === 'ess' || what === 'sess') { const pool = this.kinds.filter(x => what === 'sess' ? x.g === 2 : x.g < 2), k = pool[Math.floor(rng() * pool.length)].id; globalThis.WonderGear.bagAdd(s, this.essItem(k), 1); return { kind: 'ess', k }; }
-    if (what === 'wyrm' || what === 'demi') { const g = what === 'wyrm' ? this.supreme() : ['moon', 'star', 'sky'], k = g[Math.floor(rng() * g.length)]; return { kind: 'piece', perfect: true, ...this.add(s, this.make(s, k, slot, 2, 1, T)) }; }
-    const q = +what.slice(1); return { kind: 'piece', ...this.add(s, this.make(s, this.primordial()[Math.floor(rng() * 6)], slot, q, 1 + (q >= 2 && rng() < .3 ? 1 : 0), T)) };
+    if (what === 'wyrm' || what === 'demi') { const g = what === 'wyrm' ? this.supreme() : ['moon', 'star', 'sky'], k = g[Math.floor(rng() * g.length)]; return { kind: 'piece', perfect: true, ...this.add(s, this.make(s, k, slot, 2, 1, T), true) }; }
+    const q = +what.slice(1); return { kind: 'piece', ...this.add(s, this.make(s, this.primordial()[Math.floor(rng() * 6)], slot, q, 1 + (q >= 2 && rng() < .3 ? 1 : 0), T), true) };
   },
   draw(s, id, n = 1, rng = Math.random) {
-    if (this.orbWhy(s, id, n)) return null; const o = this.orb(id), c = o.cost * n;
+    if (this.orbWhy(s, id, n)) return null; const o = this.orb(id);
+    if (o.cur === 'gold') n = Math.min(n, Math.floor((s.gold || 0) / o.cost)); // the Dew Orb keeps going while the gold lasts
+    const c = o.cost * n;
     if (o.cur === 'gold') s.gold -= c; else if (o.cur === 'pearls') s.pearls -= c; else s.scales -= c;
     const out = []; for (let i = 0; i < n; i++) out.push(this.oakPrize(s, o, rng)); return out;
   },
@@ -233,7 +258,7 @@ const Glyphs = {
   due(s, now = Date.now()) {
     if (!this.open(s) || !s.glyph) return this.open(s) && this.isleLeft(s, now) > 0;
     const v = this.peek(s);
-    return this.isleLeft(s, now) > 0 || this.kinds.some(k => !this.essWhy(s, k.id)) || (v.use.length < this.useCap(s) && Object.keys(v.sk).some(k => !v.use.includes(k)))
+    return this.isleLeft(s, now) > 0 || ((v.tw || []).length > 0 && (v.bag || []).length < this.bagMax) || this.kinds.some(k => !this.essWhy(s, k.id)) || (v.use.length < this.useCap(s) && Object.keys(v.sk).some(k => !v.use.includes(k)))
       || [0, 1, 2, 3].some(i => v.bag.some(p => p.s === i && p.t <= this.tier(s) && this.better(s, p, this.worn(s, i))));
   },
   valid(v) {
@@ -244,7 +269,7 @@ const Glyphs = {
       && v.eq.every((p, i) => p === null || (piece(p) && p.s === i)) && Array.isArray(v.en) && v.en.length === 4 && v.en.every(n => int(n, 0, 40))
       && int(v.uid, 0, 1e9) && int(v.dust, 0, 1e12) && int(v.cl, 0, this.tierMax) && obj(v.sk) && Object.entries(v.sk).every(([k, n]) => !!this.kind(k) && int(n, 0, 12))
       && Array.isArray(v.use) && v.use.length <= this.useMore && v.use.every(k => (v.sk[k] || 0) > 0) && new Set(v.use).size === v.use.length
-      && obj(v.es) && Object.entries(v.es).every(([k, n]) => !!this.kind(k) && int(n, 0, this.essMax)) && obj(v.isl) && int(v.isl.d, 0, 1e7) && int(v.isl.n, 0, this.isleDaily);
+      && (v.tw === undefined || (Array.isArray(v.tw) && v.tw.length <= this.twMax && v.tw.every(piece))) && obj(v.es) && Object.entries(v.es).every(([k, n]) => !!this.kind(k) && int(n, 0, this.essMax)) && obj(v.isl) && int(v.isl.d, 0, 1e7) && int(v.isl.n, 0, this.isleDaily);
   }
 };
 // bag items: Skyshard (100 Glyph Dust) and one essence per kind (bag cards open the room)
@@ -312,14 +337,15 @@ function glCard(u) {
     <ul class="gl-rows">${glRows(st, next)}</ul>${es ? `<p class="gl-note">${K.name} Essence Lv. ${es}: +${es * Glyphs.essPieceBonus}% to this glyph.</p>` : ''}
     <p class="gl-note">Set skill: <b>${K.skill[0]}</b> · ${(WonderGear.labels[K.skill[1]] || K.skill[1])} +${K.skill[2]}% a level (four ${K.name} glyphs, Purple 4★ or better).</p>
     <div class="gl-acts">${slot >= 0 ? btn('Enhance · ' + fmt(Glyphs.enhCost(S, slot)) + ' dust', `glEnh(${slot})`, enh) + btn('Take off', `glOff(${slot})`, '') : btn(worn ? 'Swap in' : 'Equip', `glEquip(${p.u})`, p.t > Glyphs.tier(S) ? 'Needs glyph tier T' + p.t + '.' : Glyphs.open(S) ? '' : 'Opens at hero Lv. ' + Glyphs.openLv + '.')}
-      ${btn('Advance ★', `glAdv(${p.u})`, adv)}${slot < 0 ? btn('Smelt · +' + fmt(Glyphs.smeltValue(p)), `glSmeltOne(${p.u})`, '') : ''}</div>
-    <p class="gl-note small">Advance: two more glyphs of the same quality, stars and tier (any kind or slot) give +1 star; after 5★ the next quality.</p></div>`);
+      ${btn('Advance ★', `glAdv(${p.u})`, adv)}${p.q >= 2 ? btn('Tier-up · ' + fmt(Glyphs.tuCost(p)) + ' dust', `glTierUp(${p.u})`, Glyphs.tuWhy(S, p)) : ''}${slot < 0 ? btn('Smelt · +' + fmt(Glyphs.smeltValue(p)), `glSmeltOne(${p.u})`, '') : ''}</div>
+    <p class="gl-note small">Advance: two more glyphs of the same quality, stars and tier (any kind or slot) give +1 star; after 5★ the next quality. Tier-up: Orange and Red glyphs climb to your glyph tier for Glyph Dust.</p></div>`);
 }
 function glEquip(u) { if (!Glyphs.equip(S, u)) return; const l = Glyphs.peek(S); save(); $('#modal').close(); showGlyphs(); glLearnNote(); }
 function glLearnNote() { const st = Glyphs.set(S); if (st && st.lv && (Glyphs.peek(S).sk[st.k] || 0) === st.lv && !glLearnNote.seen?.[st.k + st.lv]) { glLearnNote.seen = { ...(glLearnNote.seen || {}), [st.k + st.lv]: 1 }; resultShow({ title: 'Glyph skill!', kicker: Glyphs.kind(st.k).skill[0] + ' · Lv. ' + st.lv, win: true, body: `<div class="gl-won">${glEmblem(st.k, 'gl-coreem')}</div>`, buttons: [['Confirm', 'gold', '']] }); } }
 function glOff(i) { if (Glyphs.unequip(S, i)) { save(); $('#modal').close(); showGlyphs(); } }
 function glEnh(i) { if (Glyphs.enhance(S, i)) { const u = Glyphs.worn(S, i).u; save(); showGlyphs(); glCard(u); } }
 function glAdv(u) { const p = Glyphs.advance(S, u); if (!p) return; save(); $('#modal').close(); showGlyphs(); resultShow({ title: 'Advanced!', kicker: Glyphs.kind(p.k).name + ' ' + Glyphs.slots[p.s].name + ' · ' + Glyphs.quals[p.q].name + ' ' + glStars(p.st), win: true, body: `<div class="gl-won">${glTile(p)}</div>`, buttons: [['Confirm', 'gold', '']] }); glLearnNote(); }
+function glTierUp(u) { const p = Glyphs.tierUp(S, u); if (!p) return; save(); $('#modal').close(); showGlyphs(); resultShow({ title: 'Tier up!', kicker: Glyphs.kind(p.k).name + ' ' + Glyphs.slots[p.s].name + ' · T' + p.t, win: true, body: `<div class="gl-won">${glTile(p)}</div>`, buttons: [['Confirm', 'gold', '']] }); }
 function glSmeltOne(u) { const d = Glyphs.smelt(S, [u]); save(); $('#modal').close(); showGlyphs(); toast('+' + fmt(d) + ' Glyph Dust'); }
 function glQuick() { if (!Glyphs.open(S)) return toast('Opens at hero Lv. ' + Glyphs.openLv); const n = Glyphs.quick(S); save(); showGlyphs(); if (!n) toast('Nothing better in the bag'); else glLearnNote(); }
 function glSmeltPop() {
@@ -359,7 +385,7 @@ function glIslesView() {
   return `<div class="gl-islestage"><div class="gl-islemap" style="--gl-bg:url('${artPath('glyph-isles')}')">${pins}</div></div>
     <div class="gl-islepanel"><h3>${glIsleName(today)} · T${T}</h3><p class="gl-note">${today === 'rift' ? 'Sunday: every Primordial kind can drop.' : 'Today: ' + Glyphs.kind(today).name + ' glyphs.'} A run gives ${Glyphs.islePieces} glyphs of your glyph tier, Skyshards and sometimes an essence. Higher tiers open every ${Glyphs.tierStep} hero levels.</p>
       <div class="gl-drops">${drops}${bagIcon('glShard')}${bagIcon(Glyphs.essItem(today === 'rift' ? 'dew' : today))}</div>
-      <div class="gl-isleacts"><span>Runs today <b>${Math.max(0, left)}/${Glyphs.isleDaily}</b></span><span>Recommended ⚔ ${fmt(Glyphs.isleNeed(S))}</span>
+      <div class="gl-isleacts"><span>Runs today <b>${Math.max(0, left)}/${Glyphs.isleDaily}</b></span><span>Recommended ⚔ ${fmt(Glyphs.isleNeed(S))}</span><button class="gl-btn small" onclick="glTierPop()">${denPlain}Tier Preview</button>
       <button class="gl-btn${why ? ' off' : ''}" onclick="${why ? `toast('${esc(why)}')` : 'glIsleGo()'}">${denPlain}${cleared ? 'Sweep' : 'Challenge'}</button></div></div>`;
 }
 function glEmblemCell(c) { return `<i class="gl-em" style="background-image:url('${artPath('glyph-emblems')}');background-position:${(c % 4) * 100 / 3}% ${Math.floor(c / 4) * 100 / 3}%"></i>`; }
@@ -375,8 +401,9 @@ function glOakView() {
   const tabs = Glyphs.orbs.map(x => `<button class="gl-orbtab gl-o-${x.id}${x.id === glOrb ? ' on' : ''}" onclick="glOrb='${x.id}';showGlyphs()">${denPlain}<b>${x.name}</b>${x.art ? `<img src="${artPath(x.art)}" alt="">` : glEmblemCell(10)}</button>`).join('');
   return `<div class="gl-oakstage" style="--gl-bg:url('${artPath('glyph-oak')}')"><div class="gl-orbtabs">${tabs}</div>
       <div class="gl-orb">${o.art ? `<img src="${artPath(o.art)}" alt="">` : glEmblemCell(10)}</div>
-      <button class="gl-prizes" onclick="glPrizePop('${o.id}')">${denPlain}Prize list</button></div>
-    <div class="gl-oakpanel"><h3>${o.name}</h3><p class="gl-note">${o.text} Each wish brings a glyph, Skyshards or an essence; the rarest are Demigod${o.id === 'prism' ? ' and Supreme' : ''} glyphs.</p>
+      <button class="gl-prizes" onclick="glPrizePop('${o.id}')">${denPlain}Prize list</button>
+      <button class="gl-prizes gl-basketbtn" onclick="glBasketPop()">${denPlain}Oak Basket ${(Glyphs.peek(S).tw || []).length}${(Glyphs.peek(S).tw || []).length && (Glyphs.peek(S).bag || []).length < Glyphs.bagMax ? '<i class="gl-dot"></i>' : ''}</button></div>
+    <div class="gl-oakpanel"><h3>${o.name}</h3><p class="gl-note">${o.text} ${o.cur === 'gold' ? 'Wish ×10 keeps going while your gold lasts. ' : ''}Glyphs wait in the Oak Basket until you withdraw them. Each wish brings a glyph, Skyshards or an essence; the rarest are Demigod${o.id === 'prism' ? ' and Supreme' : ''} glyphs.</p>
       <div class="gl-oakacts">${[1, 10].map(n => { const why = Glyphs.orbWhy(S, o.id, n); return `<button class="gl-btn${n === 10 ? ' gold' : ''}${why ? ' off' : ''}" onclick="${why ? `toast('${esc(why)}')` : `glDraw('${o.id}',${n})`}">${denPlain}Wish ×${n}<small>${cur}${fmt(o.cost * n)}</small></button>`; }).join('')}</div>
       <p class="gl-note small">You have ${cur} ${fmt(have)}.</p></div>`;
 }
@@ -384,10 +411,36 @@ function glPrizeName(w) { return { wyrm: 'Supreme glyph (Dawnwyrm / Wisp / Halo)
 function glPrizePop(id) {
   const o = Glyphs.orb(id), rest = 100 - o.table.reduce((a, r) => a + r[1], 0);
   const rows = o.table.map(([w, p], i) => i === o.table.length - 1 ? [w, p + rest] : [w, p]).filter(r => r[1] > 0).map(([w, p]) => `<li><span>${glPrizeName(w)}</span><b>${+p.toFixed(3)}%</b></li>`).join('');
-  glPop(`<div class="gl-card"><h3>${o.name} · prize list</h3><ul class="gl-rows prizes">${rows}</ul><p class="gl-note small">Glyphs come at your glyph tier. A full bag turns new glyphs into Glyph Dust.</p></div>`);
+  glPop(`<div class="gl-card"><h3>${o.name} · prize list</h3><ul class="gl-rows prizes">${rows}</ul><p class="gl-note small">Glyphs come at your glyph tier. Wished glyphs go to the Oak Basket (${Glyphs.twMax} places); a full basket turns them into Glyph Dust.</p></div>`);
 }
 function glDraw(id, n) {
   const out = Glyphs.draw(S, id, n); if (!out) return; if (typeof trailTick === 'function') trailTick('glyphwish', n); save(); wallet(); showGlyphs();
   const tiles = out.map(r => r.kind === 'piece' ? `<span class="gl-prz${r.perfect ? ' perfect' : ''}">${glTile(r.p)}</span>` : r.kind === 'shard' ? `<span class="bag-gain">${bagIcon('glShard')}<b>×${r.n}</b></span>` : `<span class="bag-gain">${bagIcon(Glyphs.essItem(r.k))}<b>×1</b></span>`).join('');
-  resultShow({ title: out.some(r => r.perfect) ? 'Perfect wish!' : 'The Oak answers', kicker: Glyphs.orb(id).name + ' ×' + n, win: true, body: `<div class="gl-won">${tiles}</div>`, buttons: [['Confirm', 'gold', '']] });
+  resultShow({ title: out.some(r => r.perfect) ? 'Perfect wish!' : 'The Oak answers', kicker: Glyphs.orb(id).name + ' ×' + out.length, win: true, body: `<div class="gl-won">${tiles}</div>${out.some(r => r.tw) ? '<p class="gl-note">The glyphs wait in the Oak Basket.</p>' : ''}`, buttons: [['Oak Basket', 'violet', 'glBasketPop()'], ['Confirm', 'gold', '']] });
+}
+function glBasketPop() {
+  const v = Glyphs.peek(S), tw = v.tw || [], room = Glyphs.bagMax - (v.bag || []).length;
+  const cells = tw.map(p => glTile(p, `onclick="glBasketCard(${p.u})"`)).join('') + Array.from({ length: Math.max(0, 20 - tw.length) }, () => '<span class="gl-tile empty"></span>').join('');
+  glPop(`<div class="gl-card gl-basket"><h3>Oak Basket · ${tw.length}/${Glyphs.twMax}</h3><p class="gl-note small">Glyphs from the Wishing Oak wait here (and glyphs that find the bag full). Withdraw moves as many as the bag holds (${Math.max(0, room)} free).</p>
+    <div class="gl-twgrid">${cells}</div>
+    <div class="gl-acts"><button class="gl-btn" onclick="glBasket('sort')">${denPlain}Organize</button><button class="gl-btn" onclick="glBasket('smelt')">${denPlain}Smelt Blue & Purple</button><button class="gl-btn gold${tw.length && room > 0 ? '' : ' off'}" onclick="glBasket('take')">${denPlain}Withdraw</button></div></div>`);
+}
+function glBasketCard(u) {
+  const p = (Glyphs.peek(S).tw || []).find(x => x.u === u); if (!p) return; const K = Glyphs.kind(p.k), Q = Glyphs.quals[p.q];
+  glPop(`<div class="gl-card" style="--qc:${Q.col}"><div class="gl-chead">${glTile(p)}<span><b>${K.name} ${Glyphs.slots[p.s].name}</b><small>${Glyphs.grades[K.g].name} · ${Q.name} ${glStars(p.st)} · T${p.t}</small><small>Glyph power ${fmt(Glyphs.piecePower(S, p))}</small></span></div>
+    <ul class="gl-rows">${glRows(Glyphs.pieceStats(p, 0, Glyphs.peek(S).es?.[p.k] || 0))}</ul><p class="gl-note small">In the Oak Basket: withdraw it to equip, advance or tier it up.</p>
+    <div class="gl-acts"><button class="gl-btn" onclick="glBasketPop()">${denPlain}Back</button></div></div>`);
+}
+function glBasket(what) {
+  if (what === 'take') { const n = Glyphs.twTake(S); if (!n) return toast((Glyphs.peek(S).tw || []).length ? 'The bag is full' : 'The basket is empty'); }
+  else if (what === 'sort') Glyphs.twSort(S);
+  else { const d = Glyphs.twSmelt(S, 1); if (!d) return toast('No Blue or Purple glyphs in the basket'); toast('+' + fmt(d) + ' Glyph Dust'); }
+  save(); showGlyphs(); glBasketPop();
+}
+function glTierPop() {
+  const T = Glyphs.tier(S), lv = Glyphs.lv(S);
+  const rows = Array.from({ length: Glyphs.tierMax }, (_, i) => i + 1).map(t => { const L = Glyphs.openLv + Glyphs.tierStep * (t - 1), od = Glyphs.isleOddsAt(t);
+    return `<div class="gl-tier${t === T ? ' on' : ''}${lv < L ? ' lock' : ''}"><b>T${t} Isle</b><span>Hero Lv. <i class="${lv >= L ? 'ok' : 'no'}">${L}</i></span><span>Recommended ⚔ ${fmt(Glyphs.isleNeedAt(t))}</span>
+      <span class="gl-tq">${od.map((o, q) => o > 0 ? `<em style="--qc:${Glyphs.quals[q].col}">${Glyphs.quals[q].name} ${+(o * 100).toFixed(1)}%</em>` : '').join('')}</span></div>`; }).join('');
+  glPop(`<div class="gl-card"><h3>Tier Preview</h3><p class="gl-note small">Hero Lv. ${lv} · glyph tier T${T}. Every ${Glyphs.tierStep} levels the isles rise a tier: glyphs of that tier, better qualities, more Skyshards.</p><div class="gl-tiers">${rows}</div></div>`);
 }
