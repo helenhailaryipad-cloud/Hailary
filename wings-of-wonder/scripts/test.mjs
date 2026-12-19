@@ -29,7 +29,7 @@ vm.runInContext(fs.readFileSync('src/titles.js','utf8'),context);vm.runInContext
 vm.runInContext(fs.readFileSync('src/challenge.js','utf8'),context);
 
 vm.runInContext(fs.readFileSync('src/trail.js','utf8'),context);
-vm.runInContext(fs.readFileSync('src/heroes.js','utf8'),context);vm.runInContext(fs.readFileSync('src/tutorial.js','utf8'),context);vm.runInContext(fs.readFileSync('src/guide.js','utf8'),context);vm.runInContext(fs.readFileSync('src/settings.js','utf8'),context);vm.runInContext(fs.readFileSync('src/audio.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/heroes.js','utf8'),context);vm.runInContext(fs.readFileSync('src/tutorial.js','utf8'),context);vm.runInContext(fs.readFileSync('src/guide.js','utf8'),context);vm.runInContext(fs.readFileSync('src/settings.js','utf8'),context);vm.runInContext(fs.readFileSync('src/testlog.js','utf8'),context);vm.runInContext(fs.readFileSync('src/audio.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/app.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/garden.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/realms.js','utf8'),context);
@@ -3336,3 +3336,16 @@ vm.runInContext(`{
  if(!hallEntries().some(e=>e.name==='Celestial Atlas'))throw Error('Upgrade Hall card');
 }`,context);
 console.log('PASS: Celestial Atlas: six constellations, route rule, free first star and nightly comet, rising dust price, spirits, Brightness, Starwatch Observatory, UI.');
+vm.runInContext(`{
+ const T=TestLog;delete S.test;delete S.tlog;if(!wowTestPay&&false)throw 0;
+ save();if(!S.tlog||!Array.isArray(S.tlog.r))throw Error('Test log starts on save');
+ T.set(S,'free',0);if(T.canPay(S))throw Error('A free hero gets no test purchases');if(levelToolOn())throw Error('No level tool for a marked hero');
+ T.set(S,'paid',20);if(!T.canPay(S))throw Error('A paid hero buys within its budget');T.buy(S,19.99,'Test pack');if(!T.canPay(S))throw Error('Budget left');T.buy(S,0.5,'x');if(T.canPay(S))throw Error('Budget used up');
+ const g=S.gold;S.gold=g+700;save();S.gold=g;save();if(S.tlog.a[0]<700||S.tlog.a[1]<700)throw Error('Gold in and out');
+ trailTick('dungeon',2);if(S.tlog.k.dungeon!==2)throw Error('Activities counted');
+ S.tlog.d-=1;save();if(S.tlog.r.length<1||S.tlog.r.at(-1).k.dungeon!==2||Object.keys(S.tlog.k).length)throw Error('A new UTC day closes the row');
+ if(!valid(S))throw Error('Test journal save valid');const o=S.test;S.test={m:'gold',b:1,at:1};if(valid(S))throw Error('Bad test mark accepted');S.test=o;
+ testJournalOpen('home');if(!$('#main').innerHTML.includes('tj-room')||!$('#main').innerHTML.includes('Day by day'))throw Error('Test journal opens');
+ delete S.test;delete S.tlog;go('home');
+}`,context);
+console.log('PASS: Test journal: free / paid mark with budget, purchases, daily rows, activities, journal screen.');

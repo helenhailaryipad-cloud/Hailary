@@ -80,7 +80,7 @@ function setBody() {
   const face = typeof reinaFaceUrl === 'function' ? reinaFaceUrl() : '', pid = WowSettings.playerId(S);
   return `<div class="set-id"><span class="set-face">${face ? `<img src="${face}" alt="">` : ''}</span><div class="set-card">
     <div><small>Hero name</small><b>${esc(S.name || 'Reina')}</b></div><div><small>Player ID</small><b>${pid}</b><button class="set-copy" aria-label="Copy Player ID" onclick="setCopyId()">⧉</button></div>
-    <div class="set-btns"><button class="set-gold" onclick="document.querySelector('#modal').close();heroesBack='character';go('heroes')">Switch Heroes</button><button class="set-gold" onclick="document.querySelector('#modal').close();go('settings')">Save &amp; Journal</button></div></div></div>
+    <div class="set-btns"><button class="set-gold" onclick="document.querySelector('#modal').close();heroesBack='character';go('heroes')">Switch Heroes</button><button class="set-gold" onclick="document.querySelector('#modal').close();go('settings')">Save &amp; Journal</button><button class="set-gold" onclick="testJournalOpen('character')">Test journal</button></div></div></div>
     <h4 class="set-h">Sound</h4>${setVolRow('music', 'Music', 'A calm tune in the background')}${setVolRow('sound', 'Sound effects', 'Taps, hits, rewards, victories')}
     <h4 class="set-h">Power saving</h4><p class="set-note">Dims the screen when nobody touches it.</p>
     <div class="set-chips">${WowSettings.idles.map(m => `<button aria-pressed="${v.idle === m}" onclick="setPut('idle',${m})">${m ? 'After ' + m + 'm' : 'Never'}</button>`).join('')}</div>

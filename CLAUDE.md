@@ -5687,3 +5687,19 @@ wide (Cloud War city map, companion gear Synthesize, Settings and the welcome wi
 on 26 screens found no other stretched rows (the rest are 430 px `den-pop`). New pop-ups: `popup()`, rows as name + value side by side, never
 `justify-content:space-between` across the card.
 Reference note (user): there only the one who ends a marriage waits 8 days before a new one; the other may remarry at once. Ours has no wait.
+
+## Test journal for the closed 30-day test (2026-12-19)
+Owner's plan (a task text from her other chat): one hero grows free, another pays from a limited test budget; record every day power growth,
+resources, spending, battles, ranking places; compare the free and the paid hero at day 7, 14 and 30. Bots stay AI (user: "good that it is bots,
+real players would smear the numbers; I want to feel the balance myself: does it bring joy, is it easy, no stumbling, does the gacha bring
+something new"). `src/testlog.js` (rules `TestLog`, UI below `TESTLOG_UI`, CSS "Test journal" `.tj-*`), screen `testJournal`, opened from Character ->
+Settings -> Basic "Test journal" (`testJournalOpen(from)`).
+- Test mark `S.test {m: 'free'|'paid', b: EUR budget, at: start}` (pop-up `tjModePop`: Free hero, or Paid with €20 / 50 / 100 / 200 / 500): `wowTestPay()`
+  returns false for a free hero and for a paid hero whose budget is used up (`TestLog.canPay`); `levelToolOn()` is off for every marked hero.
+- Daily log `S.tlog {d, p0, l, a, k, r[], p[]}`: every `save()` adds balance changes of gold / Moon Pearls / prisms to earned / spent (`onSave`),
+  `trailTick` counts activities (`tick`, keys `TestLog.keys`), every real-money grant is a purchase (`Patron.addEur` -> `buy`, label = the open
+  pop-up's title); the first save of a new UTC day closes the old day into a row {d, lv, pw, p0, a, k, c cents, rt [rite, pulls, new prizes], ar Arena
+  place} (`close`, at most 200 rows, 400 purchases). Validated (`TestLog.valid`).
+- Screen: hero card (mark, test day n of 30, budget bar), Today (level, power, gain today, in / out, activities), Heroes side by side (every hero on the
+  device: power now and at day 7 / 14 / 30, level, spent, pulls / new prizes), Day by day table (days 7 / 14 / 30 highlighted), Star Rites per rite
+  (pulls, new prizes, red "nothing new" from 100 pulls), Purchases. Next: real bots in the rankings, then PvP by stats, an admin panel (later).
