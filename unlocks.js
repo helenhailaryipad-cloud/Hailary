@@ -30,7 +30,7 @@ const Unlocks = {
     { id: 'titans', name: 'Ancient Titans', lv: 650, rank: 11, screens: ['titans'], key: s => !!s.titans, text: 'Rune stones on stone tablets awaken titans who fight beside you.' },
     { id: 'mirage', name: 'Twin Mirage', lv: 200, screens: ['mirage'], key: s => !!s.mirage, text: 'A small daily team dungeon for two: you and a partner (any adventurer) beat a boss, then pick a keepsake. Matching picks double the rewards.' },
     { id: 'pact', name: 'Friendship', lv: 200, screens: ['pact'], key: s => !!s.pact, text: 'A friendship of two adventurers, any two: rites, matching outfits, friendship stages, a chest and a store.' },
-    { id: 'wings', name: 'Wings room', lv: 100, screens: ['wingRoom'], key: s => !!s.wingroom, text: 'One wings level for all wings, feathers, skills and morphing.' },
+    { id: 'wings', name: 'Wings room', lv: 100, screens: ['wingRoom', 'citySkin'], key: s => !!s.wingroom, text: 'One wings level for all wings, feathers, skills and morphing.' },
     { id: 'aura', name: 'Pet Aura', lv: 300, screens: ['auraRoom'], key: s => !!s.paura, text: 'A glowing circle under your pets with its own stats.' },
     { id: 'crown', name: 'Starcrown', lv: 1100, screens: ['crownRoom'], key: s => !!s.scrown, text: 'A crown floats over your hero: one level, crown gems, skills and morphing.' },
     { id: 'heart', name: 'Primal Heart', lv: 1200, screens: ['heartRoom'], key: s => !!s.pheart, text: 'An elemental heart beats beside you: element power, cores, skills and morphing.' },
@@ -137,7 +137,7 @@ function unlockNews() {
   $('#modal').classList.add('bw-pop', 'ul-mpop');
 }
 // padlock chips on every button whose action leads to a locked screen
-const UNLOCK_CALLS = { starmask: ['starmaskOpen'], starform: ['starRoomOpen'], moonbloom: ['moonbloomOpen'], skyship: ['skyshipOpen'], rainbow: ['rainbowOpen'], atlas: ['atlasOpen'], zephyr: ['zephyrOpen'], lumenvine: ['vineRoomOpen'], loom: ['loomOpen'], crown: ['crownRoomOpen'], heart: ['heartRoomOpen'], lantern: ['lanternRoomOpen'], tome: ['tomeRoomOpen'], zodiac: ['zodiacRoomOpen'], rankRush: ['rankRushOpen'], huntHall: ['huntHallOpen'], guild: ['guildGo'], relics: ['relicsOpen'], titans: ['titansOpenTomb'], wings: ['wingRoomOpen'], aura: ['auraRoomOpen'], rad: ['radRoomOpen'], soul: ['soulRoomOpen'], holy: ['holyRoomOpen'], aegis: ['aegisRoomOpen'], dragon: ['dragonRoomOpen'], mind: ['mindOpen'] };
+const UNLOCK_CALLS = { starmask: ['starmaskOpen'], starform: ['starRoomOpen'], moonbloom: ['moonbloomOpen'], skyship: ['skyshipOpen'], rainbow: ['rainbowOpen'], atlas: ['atlasOpen'], zephyr: ['zephyrOpen'], lumenvine: ['vineRoomOpen'], loom: ['loomOpen'], crown: ['crownRoomOpen'], heart: ['heartRoomOpen'], lantern: ['lanternRoomOpen'], tome: ['tomeRoomOpen'], zodiac: ['zodiacRoomOpen'], rankRush: ['rankRushOpen'], huntHall: ['huntHallOpen'], guild: ['guildGo'], relics: ['relicsOpen'], titans: ['titansOpenTomb', 'titanOpen'], wings: ['wingRoomOpen'], aura: ['auraRoomOpen'], rad: ['radRoomOpen'], soul: ['soulRoomOpen'], holy: ['holyRoomOpen'], aegis: ['aegisRoomOpen'], dragon: ['dragonRoomOpen'], mind: ['mindOpen'], glyphs: ['glyphsOpen'] };
 function unlockChips() {
   if (typeof Unlocks === 'undefined' || typeof document.querySelectorAll !== 'function') return;
   const locked = Unlocks.list.filter(u => !Unlocks.open(S, u)); if (!locked.length) return;

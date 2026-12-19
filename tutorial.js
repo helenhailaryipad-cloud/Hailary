@@ -21,7 +21,7 @@ const Tutorial = {
     { id: 'hall', ok: 'powerHall', done: () => false, at: {
       cityPet: ['[data-back]', 'Well fed! Back home now.'],
       home: ['.city-quick .city-tool:last-child', 'Every way to grow stronger is in the Upgrade Hall. Tap Upgrade.'],
-      powerHall: ['.ph-tabs button', 'Cards with a red dot can be done right now. Come here whenever you have new materials.'] } },
+      powerHall: ['.ph-tabs button', 'Cards with a red dot can be done right now. Come here whenever you have new materials.', null, 'mid'] } },
     { id: 'rites', done: (s) => typeof Rites !== 'undefined' && !Rites.freeReady(s), at: {
       powerHall: ['[data-back]', 'Back home: the stars are waiting.'],
       home: ['.city-rites', 'The Star Rites give one free pull every day. Tap Star Rites.'],
@@ -67,7 +67,7 @@ function tutTick() {
   if (document.querySelector('#modal[open]') || (document.getElementById('resultCard') && !(step.id === 'back' && screen === 'dungeon'))) return tutHide();
   const at = step.at[screen] || (screen !== 'home' ? ['[data-back]', 'Tap the round back button to go home.'] : null);
   const l = tutLayer(); if (!at) { l.hidden = true; return; }
-  const target = tutFind(at[0]), text = (!target && at[2] ? at[2] : at[1]).replace('{name}', S.name), ok = step.ok === screen;
+  const target = tutFind(at[0]), text = (!target && at[2] ? at[2] : at[1]).replace('{name}', /^[A-Z]+$/.test(S.name || '') ? S.name[0] + S.name.slice(1).toLowerCase() : S.name), ok = step.ok === screen;
   l.hidden = false; l.classList.toggle('has-ok', ok);
   const key = t.s + '|' + screen + '|' + text; if (key !== tutKey) { tutKey = key; l.querySelector('.tut-bub p').textContent = text; l.classList.remove('tut-in'); void l.offsetWidth; l.classList.add('tut-in'); }
   const ring = l.querySelector('.tut-ring'), hand = l.querySelector('.tut-hand'), bub = l.querySelector('.tut-bub');
@@ -79,8 +79,8 @@ function tutTick() {
     const side = cx > W * .62 && r.left > 56 ? 'r' : cx < W * .38 && r.right < W - 56 ? 'l' : below ? 'b' : 't';
     hand.textContent = { r: '👉', l: '👈', b: '👆', t: '👇' }[side]; hand.dataset.side = side;
     Object.assign(hand.style, side === 'r' ? { left: r.left - 50 + 'px', top: cy - 20 + 'px' } : side === 'l' ? { left: r.right + 8 + 'px', top: cy - 20 + 'px' } : { left: cx - 20 + 'px', top: (side === 'b' ? r.bottom + 4 : r.top - 50) + 'px' });
-    bub.classList.toggle('low', below); bub.classList.toggle('high', !below);
-  } else { ring.hidden = hand.hidden = true; bub.classList.remove('high'); bub.classList.add('low'); }
+    bub.classList.toggle('low', below && at[3] !== 'mid'); bub.classList.toggle('high', !below && at[3] !== 'mid'); bub.classList.toggle('mid', at[3] === 'mid'); bub.classList.remove('watch');
+  } else { ring.hidden = hand.hidden = true; const w = typeof screen !== 'undefined' && screen === 'dungeon'; bub.classList.remove('high', 'mid'); bub.classList.toggle('watch', w); bub.classList.toggle('low', !w); }
 }
 function tutOk() { if (!Tutorial.on(S)) return; Tutorial.next(S); save(); tutKey = ''; tutTick(); }
 function tutSkip() { Tutorial.skip(S); save(); tutHide(); }
@@ -91,5 +91,5 @@ function tutEnd() {
 }
 function tutPrize(id, n) { try { if (id === 'gold') return `<span class="wr-prize">${uiIcon('gold')}<b>${fmt(n)}</b><small>Gold</small></span>`; if (id === 'prisms') return `<span class="wr-prize">${artImage('ui-prism', 'Prisms')}<b>${fmt(n)}</b><small>Prisms</small></span>`; const it = WonderGear.bagItems.find(i => i.id === id); return `<span class="wr-prize">${bagIcon(id)}<b>×${n}</b><small>${esc(it?.name || id)}</small></span>`; } catch { return ''; } }
 function tutRestart() { Tutorial.restart(S); save(); tutKey = ''; go('home'); }
-function tutActive() { try { return typeof S !== 'undefined' && Tutorial.on(S) && !window.WOW_NO_GATE; } catch { return false; } }
+function tutActive() { try { if (typeof S === 'undefined' || window.WOW_NO_GATE) return false; Tutorial.state(S, level()); return Tutorial.on(S); } catch { return false; } }
 if (typeof document !== 'undefined' && typeof document.getElementById === 'function' && typeof setInterval === 'function') { tutTimer = setInterval(() => { try { tutTick(); } catch (e) { } }, 350); }
