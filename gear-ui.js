@@ -455,7 +455,7 @@ function craftPreview(slot){
  const base={};for(const sec of [d.base,d.star])for(const [k,n]of Object.entries(sec))base[k]=Math.round((base[k]||0)+n);
  const rows=(o,star)=>Object.entries(o).filter(([,n])=>n).map(([k,n])=>`<p>${star?'<i>★</i>':''}<span>${lab(k)}</span><b>${val(k,n)}</b></p>`).join('');
  const gemKey=t.offense?'ATK / ARP':'HP / DEF',pieces=r.slots.find(x=>x.id===slot)?.name||slot;
- popup(`<div class="gc-card" style="--q:${q.color}"><div class="gc-head"><span class="loom-face q-${q.id}" style="--rarity:${q.color}">${gearArt(t)}<b>T${t.tier}</b>${starPips(q.stars)}</span><div><h2>T${t.tier} · ${t.name}</h2><p>Gear Power: <b>${fmt(d.power)}</b></p><p>Gear Level <b>${Math.max(1,r.requiredLevel(t.tier))}</b> · ${q.name}</p></div></div>
+ popup(`<div class="gc-card" style="--q:${q.color}"><div class="gc-head"><span class="loom-face q-${q.id}" style="--rarity:${q.color}">${gearArt(t)}<b>T${t.tier}</b>${starPips(q.stars)}</span><div><h2>${esc(t.name.replace(/\s+\d+\s+/,' '))}</h2><p>Gear Power: <b>${fmt(d.power)}</b></p><p>Gear Level <b>${Math.max(1,r.requiredLevel(t.tier))}</b></p><p class="gc-q">${q.name}</p></div></div>
  <h3>Base Stats</h3><div class="gc-rows">${rows(base)}</div>
  ${Object.keys(d.perfect).length?`<h3>Perfect Stat</h3><div class="gc-rows gc-perf">${rows(d.perfect,true)}</div>`:''}
  <h3>Gem Stat</h3><div class="gc-rows gc-gem"><p>◇ <span>Empty socket (${gemKey})</span></p><p>◇ <span>Empty socket (${gemKey})</span></p><p>◇ <span>Empty socket (${gemKey})</span></p></div>
