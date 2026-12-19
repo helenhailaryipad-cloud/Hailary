@@ -61,8 +61,8 @@ const Pact = {
   // her own heroes pays Friendship Coins and chest / anniversary gifts x`heroMul`, and gives All Stats +`familyPct` per hero on her roster
   // (2 heroes +2%, 3 heroes +3%). `heroN` = heroes on the roster, kept fresh by the UI (heroes.js); never read from the roster here (stats() calls it).
   heroMul: 2, familyPct: 1, heroN: 0,
-  mul(s, partner) { return this.isHero(partner || s.pact?.p) ? this.heroMul : 1; },
-  family(s) { return this.on(s) && this.isHero(s.pact.p) ? Math.max(2, Math.min(3, this.heroN || 0)) : 0; },
+  mul(s, partner) { return !s?.test && this.isHero(partner || s.pact?.p) ? this.heroMul : 1; },
+  family(s) { return !s.test && this.on(s) && this.isHero(s.pact.p) ? Math.max(2, Math.min(3, this.heroN || 0)) : 0; },
   familyStats(s) { const n = this.family(s); return n ? { finalPercent: n * this.familyPct } : {}; },
   copies(s, id) { return (s.pact?.own?.[id]) || 0; },
   owns(s, id) { return this.copies(s, id) > 0; },
@@ -339,7 +339,7 @@ let pcTab = 'pact', pcPick = null, pcRite = 0, pcFrom = '';
 function pcFolk() { return typeof WonderGear !== 'undefined' ? WonderGear.socialFolk : []; }
 function pcHearts(id) { if (Pact.isHero(id)) return 5; try { return WonderGear.heartsOf(S, id); } catch { return 0; } }
 // partners: her own other heroes first, then the AI adventurers (her Blossom Vow partner first)
-function pcHeroes() { try { const r = heroRoster(); return r.slots.map((x, i) => x && i !== r.active ? { id: 'hero' + i, name: x.name, hero: x, slot: i } : null).filter(Boolean); } catch { return []; } }
+function pcHeroes() { if (S.test) return []; /* test heroes stay independent players */ try { const r = heroRoster(); return r.slots.map((x, i) => x && i !== r.active ? { id: 'hero' + i, name: x.name, hero: x, slot: i } : null).filter(Boolean); } catch { return []; } }
 function pcMates() { const vp = S.vow?.partner; return [...pcHeroes(), ...pcFolk().slice().sort((a, b) => (b.id === vp) - (a.id === vp))]; }
 function pcMate(id) { return id ? pcMates().find(m => m.id === id) || null : null; }
 function pcName(m) { if (!m) return ''; return Pact.isHero(m.id) ? (m.hero.name === 'REINA' ? 'Reina' : m.hero.name) : m.name; }
