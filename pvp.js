@@ -163,3 +163,8 @@ const Pvp = {
   }
 };
 if (typeof globalThis !== 'undefined') globalThis.Pvp = Pvp;
+// Battle report block for any result window (Arena, Star Duel, Storm Brawl, Guild War, Pet Siege, Totem War).
+function pvpReport(me, them, st, name, build, cls) {
+  const e = typeof esc === 'function' ? esc : x => String(x), lines = Pvp.report(me, them, { st }), tip = Pvp.tip(me, them), b = build || Pvp.builds.find(x => x.id === them.build) || Pvp.builds[4];
+  return `<div class="ar-rep ${cls || ''}"><h4>Battle report</h4><p class="ar-rep-foe">${e(name || them.name || 'Rival')}: <b>${b.name}</b> · ${b.line}</p><ul>${lines.map(l => `<li class="${l.ok ? 'ok' : 'bad'}">${l.ok ? '▲' : '▼'} ${e(l.t)}</li>`).join('')}</ul>${tip.best ? `<p class="ar-rep-tip">Best upgrade against such rivals: <b>${tip.best.name}</b> <span class="w">(${e(tip.best.where)})</span></p>` : ''}</div>`;
+}

@@ -49,17 +49,36 @@ const Brawl = {
   },
   nextShrink(t) { const n = this.ring.find(x => x[0] > t); return n ? n[0] - t : null; },
   // A new fight: the hero (index 0) and 11 AI around the ring, facing in.
-  fresh(rng = Math.random) {
-    const g = { time: 0, over: false, fighters: [], log: [], surge: null, nextSurge: this.surgeEvery, order: null, alive: this.size };
-    const used = new Set();
+  // `me` = the hero's stat fighter (Pvp.from(stats())): then every blow is a real stat blow (Pvp.hit) and the AI are stat
+  // fighters at .65-1.13 of her power. Without it (old tests, no pvp.js) the plain power model below is used.
+  fresh(rng = Math.random, me = null) {
+    const P = globalThis.Pvp, stat = !!(me && P), g = { time: 0, over: false, fighters: [], log: [], surge: null, nextSurge: this.surgeEvery, order: null, alive: this.size, stat };
+    const used = new Set(), myP = stat ? P.power(me) : 0, lv = stat ? me.level || P.levelOf(myP) : 1, pm = stat ? P.poolMul(lv) : 1;
+    g.vs = 100 + lv * .55;   // Speed of an even fighter of that level: a blow every `gap` s
     for (let i = 0; i < this.size; i++) {
       const a = i / this.size * Math.PI * 2 - Math.PI / 2, hero = i === 0, pow = hero ? this.heroPow : .75 + rng() * .55;
       let fig = 1 + Math.floor(rng() * this.figs), name = '';
       if (!hero) { const list = fig % 2 ? this.men : this.women; do name = list[Math.floor(rng() * list.length)]; while (used.has(name)); used.add(name); }
-      g.fighters.push({ i, hero, name, fig, pow, x: 50 + Math.cos(a) * 38, y: 50 + Math.sin(a) * 38, maxhp: Math.round(this.hp * pow), hp: Math.round(this.hp * pow),
-        atk: this.atk * pow, kills: 0, dmg: 0, boost: 0, dead: false, place: 0, hit: 0 });
+      const f = { i, hero, name, fig, pow, x: 50 + Math.cos(a) * 38, y: 50 + Math.sin(a) * 38, maxhp: Math.round(this.hp * pow), hp: Math.round(this.hp * pow),
+        atk: this.atk * pow, kills: 0, dmg: 0, boost: 0, dead: false, place: 0, hit: 0, pop: null, st: { hits: 0, crits: 0, misses: 0, blocked: 0, dealt: 0, skills: 0, big: 0 } };
+      if (stat) {
+        f.F = hero ? me : P.ai(myP * pow / this.heroPow, Math.floor(rng() * 1e9) + i, name);
+        f.maxhp = f.hp = Math.max(1, (f.F.hp + f.F.shield) * pm);
+        f.cd = rng() * this.gap; f.n = 0; f.form = 1 - P.luck + rng() * P.luck * 2;
+      }
+      g.fighters.push(f);
     }
     return g;
+  },
+  gap: 6.5,   // seconds between blows at Speed 100 (stat mode)
+  // One stat blow of f on o (stat mode); returns the damage.
+  blowOf(g, f, o, rng) {
+    const P = globalThis.Pvp, h = P.hit(f.F, o.F, rng, ++f.n % P.skillEvery === 0), st = f.st;
+    let dmg = h.miss ? 0 : Math.max(1, Math.round(h.dmg * f.form * (f.boost > g.time ? 1 + this.surgeBoost : 1)));
+    if (h.miss) st.misses++; else { st.hits++; st.dealt += dmg; st.big = Math.max(st.big, dmg); if (h.crit) st.crits++; if (h.skill) st.skills++; }
+    if (h.block) o.st.blocked++;
+    o.pop = { t: g.time, dmg, miss: h.miss, crit: h.crit, block: h.block, me: f.hero };
+    return dmg;
   },
   hero(g) { return g.fighters[0]; },
   focus(g, i) { const f = g.fighters[i]; g.order = f && !f.hero && !f.dead ? i : null; },
@@ -92,11 +111,15 @@ const Brawl = {
         g.log.unshift((f.hero ? 'You' : f.name) + ' took the Storm Shard'); g.log.length = Math.min(g.log.length, 6);
       }
       const near = foes.filter(o => dist(f, o) <= this.reach);
-      if (near.length) {
-        const o = near.includes(foe) ? foe : near[0], hit = Math.round(f.atk * dt * (f.boost > g.time ? 1 + this.surgeBoost : 1) * (.85 + rng() * .3));
-        o.hp -= hit; o.hit = g.time; f.dmg += hit;
+      if (g.stat) f.cd = Math.max(0, f.cd - dt);
+      if (near.length && (!g.stat || f.cd <= 0)) {
+        const o = near.includes(foe) ? foe : near[0];
+        let hit;
+        if (g.stat) { f.cd += this.gap * g.vs / Math.max(20, f.F.speed); hit = this.blowOf(g, f, o, rng); }
+        else hit = Math.round(f.atk * dt * (f.boost > g.time ? 1 + this.surgeBoost : 1) * (.85 + rng() * .3));
+        o.hp -= hit; if (hit) o.hit = g.time; f.dmg += hit;
         if (o.hp <= 0) {
-          o.hp = 0; o.dead = true; o.place = g.alive--; f.kills++; f.hp = Math.min(f.maxhp, f.hp + Math.round(f.maxhp * this.steal));
+          o.hp = 0; o.dead = true; o.place = g.alive--; o.by = f.i; f.kills++; f.hp = Math.min(f.maxhp, f.hp + Math.round(f.maxhp * this.steal));
           if (g.order === o.i) g.order = null;
           g.log.unshift((f.hero ? 'You' : f.name) + ' defeated ' + (o.hero ? 'you' : o.name)); g.log.length = Math.min(g.log.length, 6);
         }
@@ -278,7 +301,7 @@ function brawlRules() {
 }
 function brawlEnter() {
   brawlStop(); warStop(); brawlPaid = Brawl.start(S); if (typeof trailTick === 'function') trailTick('contest'); save();
-  brawlGame = Brawl.fresh(); contestPage = 'BrawlFight'; brawlRoom();
+  brawlGame = Brawl.fresh(Math.random, typeof Pvp === 'object' ? Pvp.from(stats(), S.name) : null); contestPage = 'BrawlFight'; brawlRoom();
   brawlTimer = setInterval(brawlTick, brawlFast ? 250 : 500);
 }
 function brawlSpeed() { brawlFast = !brawlFast; if (brawlTimer) { clearInterval(brawlTimer); brawlTimer = setInterval(brawlTick, brawlFast ? 250 : 500); } brawlPaint(); }
@@ -295,7 +318,7 @@ function brawlFightView() {
   const g = brawlGame;
   $('#main').innerHTML = `<section class="satchel sb sb-fight"><div class="sb-top"><span class="sb-left">⚔ <b>12</b> left</span><span class="sb-clock"><b class="sb-time"></b><small class="sb-storm"></small></span></div>
   <div class="sb-field" style="background-image:url('${artPath('brawl-arena')}')"><i class="sb-ring"></i><i class="sb-surge" hidden>⚡</i>
-   ${g.fighters.map(f => `<button class="sb-f ${f.hero ? 'me' : ''}" aria-label="${f.hero ? esc(S.name) : esc(f.name) + ' (AI)'}" onpointerdown="brawlFocus(${f.i})">${denPlain}${sbFace(f)}<i class="sb-hp"></i><b>${f.hero ? esc(S.name) : esc(f.name)}${f.hero ? '' : '<small>AI</small>'}</b></button>`).join('')}</div>
+   ${g.fighters.map(f => `<button class="sb-f ${f.hero ? 'me' : ''}" aria-label="${f.hero ? esc(S.name) : esc(f.name) + ' (AI)'}" onpointerdown="brawlFocus(${f.i})">${denPlain}${sbFace(f)}<i class="sb-hp"></i><i class="sb-pop"></i><b>${f.hero ? esc(S.name) : esc(f.name)}${f.hero ? '' : '<small>AI</small>'}</b></button>`).join('')}</div>
   <div class="sb-panel"><div class="sb-mine"><span>Defeats <b class="sb-kills">0</b></span><span>Health <b class="sb-myhp"></b></span><span class="sb-boost" hidden>⚡ Storm Shard</span>
    <button class="tw-auto sb-auto" aria-pressed="true" onpointerdown="brawlFocus(-1)">${denPlain}Auto</button><button class="tw-fast sb-fast" aria-pressed="${brawlFast}" onclick="brawlSpeed()">${denPlain}×2</button></div>
    <p class="sb-log"></p><small>${brawlPaid ? 'Rewarded fight' : 'Practice fight'} · tap a rival to go after them</small></div>
@@ -308,6 +331,8 @@ function brawlPaint() {
   document.querySelectorAll('.sb-f').forEach((el, i) => {
     const f = g.fighters[i]; el.style.left = sbX(f.x) + '%'; el.style.top = sbY(f.y) + '%'; el.style.zIndex = (f.hero ? 120 : 10) + Math.round(f.y);
     el.style.setProperty('--hp', Math.round(f.hp / f.maxhp * 100) + '%');
+    const pop = el.querySelector('.sb-pop'), pp = f.pop, show = pp && g.time - pp.t < .6 && (f.hero || pp.me);
+    if (pop) { pop.className = 'sb-pop' + (show ? ' on' + (pp.crit ? ' crit' : '') + (pp.miss ? ' miss' : '') + (f.hero ? ' hurt' : '') : ''); pop.textContent = show ? (pp.miss ? 'MISS' : (pp.crit ? 'CRIT ' : '') + '-' + Pvp.short(pp.dmg) + (pp.block ? ' ⛨' : '')) : ''; }
     el.classList.toggle('down', f.dead); el.classList.toggle('aim', g.order === i); el.classList.toggle('struck', !f.dead && g.time - f.hit < .6); el.classList.toggle('boosted', f.boost > g.time);
   });
   const ring = q('.sb-ring'); if (ring) { ring.style.width = R * 2 * SB_FLOOR.rx + '%'; ring.style.height = R * 2 * SB_FLOOR.ry + '%'; ring.style.left = SB_FLOOR.x + '%'; ring.style.top = SB_FLOOR.y + '%'; }
@@ -327,10 +352,16 @@ function brawlFinish() {
   const rows = Brawl.standing(g).slice(0, 12).map(f => `<div class="${f.hero ? 'me' : ''}"><b>${f.place}</b><span>${f.hero ? esc(S.name) : esc(f.name) + ' <small>AI</small>'}</span><em>⚔ ${f.kills}</em></div>`).join('');
   resultShow({ title: res.place === 1 ? 'Last one standing!' : 'Place ' + res.place + ' of ' + Brawl.size, kicker: res.kills + ' defeats · ' + (brawlPaid ? 'rewarded fight' : 'practice fight'),
     stars: res.place === 1 ? 3 : res.place <= 3 ? 2 : res.place <= 6 ? 1 : 0, score: res.points, label: 'Points', win: res.place <= 3,
-    body: (res.prize ? `<div class="bag-gains">${sbPrizes(res.prize.medals, res.prize.items)}</div>` : '<p>Practice fight: no rewards.</p>') + `<div class="war-board sb-board">${rows}</div>`,
+    body: (res.prize ? `<div class="bag-gains">${sbPrizes(res.prize.medals, res.prize.items)}</div>` : '<p>Practice fight: no rewards.</p>') + `<div class="war-board sb-board">${rows}</div>` + brawlReport(g),
     buttons: [['Fight again', 'gold', 'brawlEnter()'], ['Storm Brawl', 'violet', "brawlGame=null;contestGo('Brawl')"]] });
 }
 
+// Battle report against whoever defeated her (or the strongest one left standing).
+function brawlReport(g) {
+  if (!g.stat || typeof pvpReport !== 'function') return '';
+  const me = Brawl.hero(g), foe = me.by !== undefined ? g.fighters[me.by] : Brawl.standing(g).find(f => !f.hero);
+  return foe ? pvpReport(me.F, foe.F, [me.st, foe.st], (me.by !== undefined ? 'Defeated you: ' : 'Top rival: ') + foe.name, null, 'sb-rep') : '';
+}
 // ---- Shadow Hunt ----
 function huntState() {
   const { v, due } = Hunt.roll(S, stats().power);

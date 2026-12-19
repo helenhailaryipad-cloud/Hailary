@@ -720,7 +720,7 @@ function warPick(n){warFaction=n;cityContest()}
 function warStop(){if(warTimer){clearInterval(warTimer);warTimer=0}}
 function contestEnter(){
  const r=WonderGear;warStop();warPaid=r.warStart(S);if(warPaid)save();
- warGame=r.warNew(warFaction);contestPage='Fight';cityContest();
+ warGame=r.warNew(warFaction,Math.random,typeof Pvp==='object'?Pvp.from(stats(),S.name):null);contestPage='Fight';cityContest();
  warTimer=setInterval(warTick,warFast?250:500);
 }
 function warSpeed(){warFast=!warFast;if(warTimer){clearInterval(warTimer);warTimer=setInterval(warTick,warFast?250:500)}warPaint()}
@@ -749,14 +749,21 @@ function warFinish(){
  const best=g.scores.indexOf(Math.max(...g.scores));
  popup('<div class="war-result"><h2>'+(result.rank===1?'First place!':'Rank '+result.rank+' of '+st.list.length)+'</h2><p>'+result.points+' points · '+r.warFactions[best].name+' leads with '+g.scores[best]+'</p>'
   +(result.prize?'<div class="bag-gains"><span class="bag-gain" style="--rarity:#ffd86b">'+warIcon(3)+'<b>×'+result.prize.medals+'</b><small>Contest medals</small></span>'+warPrizes(result.prize.items)+'</div>':'<p>Practice fight: no rewards.</p>')
-  +'<div class="war-board">'+rows+'</div><div class="den-actions"><button class="den-gold" onclick="$(\'#modal\').close();contestGo(\'War\')">'+denPlain+'Continue</button></div></div>');
+  +'<div class="war-board">'+rows+'</div>'+warReport(g)+'<div class="den-actions"><button class="den-gold" onclick="$(\'#modal\').close();contestGo(\'War\')">'+denPlain+'Continue</button></div></div>');
+}
+// Battle report against whoever defeated her last (or the top enemy fighter).
+function warReport(g){
+ if(!g.stat||typeof pvpReport!=='function')return '';
+ const me=WonderGear.warHero(g),foe=me.by!==undefined?g.fighters[me.by]:WonderGear.warStanding(g).list.find(f=>f.faction!==g.faction);
+ return foe?pvpReport(me.F,foe.F,[me.st,foe.st],(me.by!==undefined?'Defeated you: ':'Top rival: ')+foe.name,null,'tw-rep'):'';
 }
 function warClock(n){n=Math.max(0,Math.ceil(n));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')}
 // Moves what is already on the field; the markup itself is written once by cityContest().
 function warPaint(){
  const r=WonderGear,g=warGame;if(!g||typeof document.querySelectorAll!=='function')return;
  const q=sel=>document.querySelector(sel),hero=r.warHero(g),w=r.warRules;
- document.querySelectorAll('.tw-f').forEach((el,i)=>{const f=g.fighters[i];el.style.left=f.x+'%';el.style.top=f.y+'%';el.classList.toggle('down',f.dead>0);el.style.setProperty('--hp',Math.round(f.hp/f.maxhp*100)+'%')});
+ document.querySelectorAll('.tw-f').forEach((el,i)=>{const f=g.fighters[i];el.style.left=f.x+'%';el.style.top=f.y+'%';el.classList.toggle('down',f.dead>0);el.style.setProperty('--hp',Math.round(f.hp/f.maxhp*100)+'%');
+  const pop=el.querySelector('.tw-pop'),pp=f.pop,show=pp&&g.time-pp.t<.6&&(f.hero||pp.me);if(pop){pop.className='sb-pop tw-pop'+(show?' on'+(pp.crit?' crit':'')+(pp.miss?' miss':'')+(f.hero?' hurt':''):'');pop.textContent=show?(pp.miss?'MISS':(pp.crit?'CRIT ':'')+'-'+Pvp.short(pp.dmg)+(pp.block?' ⛨':'')):''}});
  document.querySelectorAll('.tw-totem').forEach((el,i)=>{const t=g.totems[i];el.style.setProperty('--tone',r.warFactions[t.owner].color);el.style.setProperty('--hp',Math.round(t.hp/w.totemHp*100)+'%');el.dataset.owner=t.owner;el.classList.toggle('aim',hero.order===i);el.querySelector('.war-ico').style.backgroundPosition=t.owner/3*100+'% 0%'});
  document.querySelectorAll('.tw-score b').forEach((el,i)=>el.textContent=g.scores[i]);
  const set=(sel,text)=>{const el=q(sel);if(el)el.textContent=text};
@@ -786,7 +793,7 @@ function cityContest(){
  if(contestPage==='Fight'){
   const g=warGame;
   $('#main').innerHTML=`<section class="satchel tw tw-fight"><div class="tw-top">${r.warFactions.map((f,i)=>`<span class="tw-score ${i===g.faction?'mine':''}" style="--tone:${f.color}">${warIcon(4+i)}<b>0</b></span>`).join('')}<span class="tw-clock"><b class="tw-time"></b><small class="tw-next"></small></span></div>
-  <div class="tw-field" style="background-image:url('${artPath('comp-war-field')}')">${g.totems.map((t,i)=>`<button class="tw-totem" aria-label="${r.warFactions[i].name} totem" style="left:${t.x}%;top:${t.y}%" onpointerdown="warSend(${i})">${denPlain}<b class="tw-ring"></b>${warIcon(t.owner)}<i class="tw-hp"></i></button>`).join('')}${g.fighters.map(f=>`<span class="tw-f ${f.hero?'tw-me':''}" style="left:${f.x}%;top:${f.y}%;--tone:${r.warFactions[f.faction].color}">${portrait(['reina','nyra','kael','pip','vesper','briar','orin'][f.face])}<i class="tw-hp"></i>${f.hero?'<b>Reina</b>':''}</span>`).join('')}</div>
+  <div class="tw-field" style="background-image:url('${artPath('comp-war-field')}')">${g.totems.map((t,i)=>`<button class="tw-totem" aria-label="${r.warFactions[i].name} totem" style="left:${t.x}%;top:${t.y}%" onpointerdown="warSend(${i})">${denPlain}<b class="tw-ring"></b>${warIcon(t.owner)}<i class="tw-hp"></i></button>`).join('')}${g.fighters.map(f=>`<span class="tw-f ${f.hero?'tw-me':''}" style="left:${f.x}%;top:${f.y}%;--tone:${r.warFactions[f.faction].color}">${portrait(['reina','nyra','kael','pip','vesper','briar','orin'][f.face])}<i class="tw-hp"></i><i class="sb-pop tw-pop"></i>${f.hero?'<b>'+esc(S.name||'Reina')+'</b>':''}</span>`).join('')}</div>
   <div class="tw-panel"><div class="tw-mine">${warIcon(4+g.faction)}<b>0</b><small>${warPaid?'your points':'practice'}</small><button class="tw-auto" aria-pressed="true" onpointerdown="warSend(-1)">${denPlain}Auto</button><button class="tw-fast" aria-pressed="${warFast}" onclick="warSpeed()">${denPlain}×2</button><button class="tw-skip" onclick="warSkip()">${denPlain}Skip</button></div>
   <p class="tw-quest"></p><i class="tw-bar"><u></u></i></div>
   <div class="satchel-nav well-nav"><button data-back aria-label="Leave the fight" onclick="contestLeave()">‹</button></div></section>`;
