@@ -5649,3 +5649,17 @@ a little tilted (fully turned they read as a zig-zag staircase). Skyship: the Hu
 Skyling Rush: the top hint fades out while a short item (gate, barrel, gloomlings) passes under it (`swHintCovers`; tiles and bridges keep it); a fallen
 cracked tile shows the same moving sky as the sides (`skyPaint`) with a dashed broken rim. Celestial Atlas at 590 px checked: the box already fills the stage.
 
+
+## Readiness pass for a fresh start (2026-12-19)
+User wants to leave the reference and play her own game from a new hero for a month (test purchases on). Checked with Playwright at 820 x 1180:
+a new hero runs the whole beginner tips to "Ready to fly!"; all 51 home buttons open their screen, a lock card or a pop-over; every Level road
+system opens exactly at its level (Lv. 10 ... 800, no mismatch, no errors); saves survive reloads and a late save loads valid; every real-money
+offer's grant gives what it shows (prism packs, weekly, caches, three starter packs, Stone Pack, Secret Shop packs, Sweep Privilege, Wing
+Atelier, Mythic Pets in a window, Holiday Shop, Sky Pass, Companion Privilege / packs, Castle Defense passes / packs, Elite Sale pieces). Fixed:
+- A brand-new hero saw the Triple Treat welcome window instead of Pip: `tutActive` now runs `Tutorial.state` first.
+- Pip says the name in normal case ("Reina", not "REINA"); in the Upgrade Hall the bubble sits in the middle (`.tut-bub.mid`), off the cards;
+  while she watches the first fight it sits under the HUD cards (`.tut-bub.watch`), clear of the skill wheel and the chat.
+- Upgrade Hall showed Ancient Titans as ready and Elder Glyphs as open at Lv. 2: `UNLOCK_CALLS` has titans `titansOpenTomb` / `titanOpen`,
+  glyphs `glyphsOpen`. The dock's Skin button carries the Wings room padlock (`wings` screens include `citySkin`).
+- Gear item card: light ivory head tinted by the quality (was the dark v301 head), flat stats rounded, percents as "+n%".
+- Star Rites "Rewards reached": "1 pull" (was "1 pulls").
