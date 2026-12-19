@@ -102,12 +102,12 @@ function showHuntHall() {
   $('#main').innerHTML = `<section class="hh-room" style="--hh-bg:url('${artPath('hunt-bg')}')">
     <div class="hh-top"><button class="hh-back" data-back aria-label="Back" onclick="huntBack()">‹</button><div class="hh-wallet">${wallet}</div></div>
     <h1 class="hh-title">${P.name}</h1>
-    <div class="hh-side"><button onclick="huntHistory()">${denPlain}<i>📜</i>History</button><button onclick="huntShop()">${denPlain}<i>🏷</i>Shop<b>${fmt(v.marks || 0)}</b></button><button onclick="huntRules()">${denPlain}<i>?</i>Rules</button></div>
+    <div class="hh-side"><button onclick="huntHistory()">${denPlain}<i>📜</i>History</button><button onclick="huntShop()">${denPlain}<i>🏷</i>Shop<b>${fmt(v.marks || 0)}</b></button><button onclick="hhRules()">${denPlain}<i>?</i>Rules</button></div>
     <div class="hh-stage"><button class="hh-grand" onclick="huntPiece('${gp[0]}',${gp[1]})">${denPlain}${huntGear(gp[0], gp[1], tier, 'big')}<em>Grand prize · ${esc(eqRules().gearRanks[gp[1]].name)}</em></button>${P.orbs.map(orb).join('')}</div>
     <div class="hh-low">
       <div class="hh-pill">Grand prize in draw ×${H.left(S, huntTab)}</div>
       <div class="hh-common">${P.common.map(c => `<button onclick="bagOpen('i:${c[0]}')">${denPlain}${bagIcon(c[0])}<b>${c[1]}</b></button>`).join('')}</div>
-      <div class="hh-luck"><span>Luck</span><i><u style="width:${Math.min(100, (v.luck[huntTab] || 0) / H.luckMax * 100)}%"></u><b>${v.luck[huntTab] || 0}/${H.luckMax}</b></i><button class="hh-skip ${v.skip ? 'on' : ''}" onclick="huntSkip()">${denPlain}<i>${v.skip ? '✓' : ''}</i>Skip</button></div>
+      <div class="hh-luck"><span>Luck</span><i><u style="width:${Math.min(100, (v.luck[huntTab] || 0) / H.luckMax * 100)}%"></u><b>${v.luck[huntTab] || 0}/${H.luckMax}</b></i><button class="hh-skip ${v.skip ? 'on' : ''}" onclick="hhSkip()">${denPlain}<i>${v.skip ? '✓' : ''}</i>Skip</button></div>
       <p class="hh-note">The grand prize is certain when Luck is full. Keys owned: <b>${fmt(keys)}</b>${packs ? ` · <button class="hh-pack" onclick="bagOpen('i:keyPack')">${denPlain}${bagIcon('keyPack')}Key packs ×${packs}</button>` : ''}</p>
       <div class="hh-draws">${[0, 1, 2].map(btn).join('')}</div>
     </div>
@@ -133,17 +133,17 @@ function huntDraw(i) {
   resultShow({ win: true, title: good.some(x => x.kind === 'grand') ? 'Grand Prize!' : P.name, kicker: res.out.length + ' draw' + (res.out.length > 1 ? 's' : '') + ' · ' + (res.cost.key ? res.cost.key + ' key' + (res.cost.key > 1 ? 's' : '') : res.cost.prisms + ' prisms'), body: `<div class="hh-wins">${tiles}</div>`, buttons: [['Confirm', 'gold', ''], ...again] });
   if (H.data(S).skip) { const c = document.querySelector('#resultCard'); if (c) c.classList.add('hh-fast'); }
 }
-function huntSkip() { const v = HuntHall.data(S); v.skip = !v.skip; save(); showHuntHall(); }
+function hhSkip() { const v = HuntHall.data(S); v.skip = !v.skip; save(); showHuntHall(); }
 function huntHistory() {
   const v = HuntHall.data(S), r = eqRules();
   huntPop(`<div class="hh-list"><h3>History</h3>${v.log.length ? v.log.map(x => `<div class="hh-row"><span>${huntGear(x.slot, x.rank, x.tier)}</span><b>${esc(r.gearRanks[x.rank].name)} ${esc(r.slots.find(s => s.id === x.slot).name)}</b><small>${HuntHall.pools[x.p].name}${x.kind === 'grand' ? ' · Grand' : ''}</small></div>`).join('') : '<p>No equipment drawn yet. Small prizes are not listed.</p>'}</div>`);
 }
 function huntShop() {
   const H = HuntHall, v = H.data(S);
-  huntPop(`<div class="hh-list"><h3>Hunt Mark Shop <small>${fmt(v.marks || 0)} marks · one per draw · restock Monday 00:00 UTC</small></h3><div class="hh-shop">${H.shop.map((w, i) => { const left = H.shopLeft(S, i); return `<div class="hh-ware">${bagIcon(w[0])}<b>${esc(WonderGear.bagItemById[w[0]]?.name || w[0])} ×${w[1]}</b><small>${left}/${w[3]} this week</small><button ${left > 0 && (v.marks || 0) >= w[2] ? '' : 'disabled'} onclick="huntBuy(${i})">${denPlain}${w[2]} marks</button></div>`; }).join('')}</div></div>`);
+  huntPop(`<div class="hh-list"><h3>Hunt Mark Shop <small>${fmt(v.marks || 0)} marks · one per draw · restock Monday 00:00 UTC</small></h3><div class="hh-shop">${H.shop.map((w, i) => { const left = H.shopLeft(S, i); return `<div class="hh-ware">${bagIcon(w[0])}<b>${esc(WonderGear.bagItemById[w[0]]?.name || w[0])} ×${w[1]}</b><small>${left}/${w[3]} this week</small><button ${left > 0 && (v.marks || 0) >= w[2] ? '' : 'disabled'} onclick="hhBuy(${i})">${denPlain}${w[2]} marks</button></div>`; }).join('')}</div></div>`);
 }
-function huntBuy(i) { if (!HuntHall.buy(S, i)) return toast('Not enough Hunt Marks'); save(); huntShop(); showHuntHall(); huntShop(); }
-function huntRules() {
+function hhBuy(i) { if (!HuntHall.buy(S, i)) return toast('Not enough Hunt Marks'); save(); huntShop(); showHuntHall(); huntShop(); }
+function hhRules() {
   const H = HuntHall;
   huntPop(`<div class="hh-list"><h3>Hunt Hall</h3><p>• Gear Hunt takes Treasure Keys, Supreme Hunt takes Supreme Keys. A draw costs one key, or ${H.prism} prisms when keys run out; ×50 costs 45 keys or 900 prisms.</p><p>• Every draw adds ${H.luckStep} Luck. When Luck is full (${H.luckMax}) the next draw is the grand weapon, then Luck starts again.</p><p>• Gear Hunt: grand ${(H.pools.gear.odds.grand * 100).toFixed(1)}% (4-Star Dark Gold weapon, from T13 a 5-Star Relic), accessories ${H.pools.gear.odds.orb * 100}% (3-Star Red). Supreme Hunt: grand ${(H.pools.supreme.odds.grand * 100).toFixed(1)}% (5-Star Pink weapon, from T13 a Rainbow one: craft it into Divine Rainbow), armour ${H.pools.supreme.odds.orb * 100}% (4-Star Dark Gold). Equipment is of your open tier.</p><p>• Keys come from the Ranking Rush key packs (No.1 25, No.2-3 15, No.4-10 10, No.11-20 5) and the Hunt Mark Shop.</p></div>`);
 }

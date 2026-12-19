@@ -341,7 +341,7 @@ function agSkill(i) {
    <p>${n ? 'Now: <b>' + fx(n) + '</b>' : 'Lv.1: <b>' + fx(1) + '</b>'}</p>${nextAt ? `<p class="wg-small">Next level at ${agTS(nextAt)}: ${fx(n + 1)}</p>` : '<p class="wg-small">Highest level.</p>'}</div>`);
   $('#modal').classList.add('bw-pop');
 }
-function roomFromOf(here) { return here === 'wingRoom' ? wingFrom : here === 'soulRoom' ? sfFrom : here === 'aegisRoom' ? agFrom : ''; }
+// roomFromOf lives in holyweapon.js (one definition for every room of the switch)
 // Skill button: Shield Skills (twelve book skills in four ranks, Barrier Tomes)
 let agBs = 'clear';
 function agBsIcon(i) { return `<i class="wg-sk ag-bsk" style="background-image:url('${artPath('aegis-bskills')}');background-position:${i / 11 * 100}% 0"></i>`; }

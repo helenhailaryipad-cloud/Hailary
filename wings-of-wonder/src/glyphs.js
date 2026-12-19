@@ -463,7 +463,7 @@ function glOakView() {
       <button class="gl-prizes" onclick="glPrizePop('${o.id}')">${denPlain}Prize list</button>
       <button class="gl-prizes gl-basketbtn" onclick="glBasketPop()">${denPlain}Oak Basket ${(Glyphs.peek(S).tw || []).length}${(Glyphs.peek(S).tw || []).length && (Glyphs.peek(S).bag || []).length < Glyphs.bagMax ? '<i class="gl-dot"></i>' : ''}</button></div>
     <div class="gl-oakpanel"><h3>${o.name}</h3><p class="gl-note">${o.text} ${o.cur === 'gold' ? 'Wish ×10 keeps going while your gold lasts. ' : ''}Glyphs wait in the Oak Basket until you withdraw them. Each wish brings a glyph, Skyshards or an essence; the rarest are Demigod${o.id === 'prism' ? ' and Supreme' : ''} glyphs.</p>
-      <div class="gl-oakacts">${[1, 10].map(n => { const why = Glyphs.orbWhy(S, o.id, n); return `<button class="gl-btn${n === 10 ? ' gold' : ''}${why ? ' off' : ''}" onclick="${why ? `toast('${esc(why)}')` : `glDraw('${o.id}',${n})`}">${denPlain}Wish ×${n}<small>${cur}${fmt(o.cost * n)}</small></button>`; }).join('')}</div>
+      <div class="gl-oakacts">${[1, 10].map(n => { const why = Glyphs.orbWhy(S, o.id, n); return `<button class="gl-btn${n === 10 ? ' gold' : ''}${why ? ' off' : ''}" onclick="${why ? `toast('${esc(why)}')` : `glyphOrbDraw('${o.id}',${n})`}">${denPlain}Wish ×${n}<small>${cur}${fmt(o.cost * n)}</small></button>`; }).join('')}</div>
       <p class="gl-note small">You have ${cur} ${fmt(have)}.</p></div>`;
 }
 function glPrizeName(w) { return { wyrm: 'Supreme glyph (Dawnwyrm / Wisp / Halo)', demi: 'Demigod glyph (Moon / Star / Sky, Orange)', ess: 'Glyph Essence (Primordial / Demigod)', sess: 'Supreme Essence (Dawnwyrm / Wisp / Halo)', q3: 'Red glyph', q2: 'Orange glyph', q1: 'Purple glyph', shard: 'Skyshards ×2-4', q0: 'Blue glyph' }[w]; }
@@ -472,7 +472,7 @@ function glPrizePop(id) {
   const rows = o.table.map(([w, p], i) => i === o.table.length - 1 ? [w, p + rest] : [w, p]).filter(r => r[1] > 0).map(([w, p]) => `<li><span>${glPrizeName(w)}</span><b>${+p.toFixed(3)}%</b></li>`).join('');
   glPop(`<div class="gl-card"><h3>${o.name} · prize list</h3><ul class="gl-rows prizes">${rows}</ul><p class="gl-note small">Glyphs come at your glyph tier. Wished glyphs go to the Oak Basket (${Glyphs.twMax} places); a full basket turns them into Glyph Dust.</p></div>`);
 }
-function glDraw(id, n) {
+function glyphOrbDraw(id, n) {
   const out = Glyphs.draw(S, id, n); if (!out) return; if (typeof trailTick === 'function') trailTick('glyphwish', n); save(); wallet(); showGlyphs();
   const tiles = out.map(r => r.kind === 'piece' ? `<span class="gl-prz${r.perfect ? ' perfect' : ''}">${glTile(r.p)}</span>` : r.kind === 'shard' ? `<span class="bag-gain">${bagIcon('glShard')}<b>×${r.n}</b></span>` : `<span class="bag-gain">${bagIcon(Glyphs.essItem(r.k))}<b>×1</b></span>`).join('');
   resultShow({ title: out.some(r => r.perfect) ? 'Perfect wish!' : 'The Oak answers', kicker: Glyphs.orb(id).name + ' ×' + out.length, win: true, body: `<div class="gl-won">${tiles}</div>${out.some(r => r.tw) ? '<p class="gl-note">The glyphs wait in the Oak Basket.</p>' : ''}`, buttons: [['Oak Basket', 'violet', 'glBasketPop()'], ['Confirm', 'gold', '']] });

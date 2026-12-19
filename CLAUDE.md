@@ -5739,3 +5739,14 @@ Galehound, purple elites Duskwing Lancer / Amethyst Colossus, gold boss Sunwing 
 victory burst, then `resultShow` (Territory, Carnage, loot tiles; "Next · <defender>" / City). Retreat keeps the damage (Try again /
 City). The back button (`cloudCrawlLeave`) hands the fight to the old background clock (`cloudCrawlHand` -> `cloudBattle`); the pill's
 tap comes back into the hall with the health and time left. The old canvas view `cloudBattleView` is no longer opened.
+
+## Button sweep and global name clashes (2026-12-19)
+User: "look through every button, find the gaps". A Playwright sweep opened ~100 screens on a rich save and tapped every button
+(scratch `/tmp/claude-0/fam/sweep.js`). Found and fixed:
+- GLOBAL NAME CLASHES between classic scripts (the later file silently wins): `glDraw` (Skyward Glide's canvas draw vs Elder Glyphs'
+  orb draw: Fly! crashed) -> glyphs' is `glyphOrbDraw`; `huntSkip` / `huntBuy` / `huntRules` (Shadow Hunt in brawl.js vs Gear Hunt in
+  hunthall.js: Shadow Hunt's Skip, Buy and rules ran Gear Hunt's) -> hunthall's are `hhSkip` / `hhBuy` / `hhRules`; `roomFromOf`
+  (aegis.js had a narrower copy over holyweapon.js's) -> one definition in holyweapon.js. Before adding a global function, grep that
+  the name is free (top-level `function x(` in any src file listed in index.html).
+- Top-up Fest: the sub-tab strip (horizontal scroller in the grid) collapsed to 0 px after a tab change (`.tp-body` grid-auto-rows
+  max-content). Star Rites: the title h1 covered the Record button (pointer-events none).
