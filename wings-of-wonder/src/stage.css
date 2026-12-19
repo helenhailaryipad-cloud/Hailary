@@ -22900,3 +22900,37 @@ body[data-screen=wingAtelier] #stage>#main{inset:0!important;width:100%;height:1
 
 /* Beginner tips: while she watches the first fight the bubble sits under the HUD cards, clear of the skill wheel and the chat */
 #tutLayer .tut-bub.watch{top:calc(max(14px,env(safe-area-inset-top)) + 150px);bottom:auto;width:min(80vw,400px);opacity:.96}
+
+/* Beginner tips, polished look (2026-12-19, user: "don't highlight windows so plainly, make it prettier; the reference's windows stand out
+   beautifully"): a soft spotlight dims everything but the target (one big shadow around the ring, taps still pass), a thin gold ring with a calm
+   glow, a painted white glove (tut-hand, turned per side) instead of an emoji, and Pip's card as a dialogue panel: big Pip over the panel's
+   corner, a gold name tab, double gold rim, larger text. */
+#tutLayer .tut-ring{border:2.5px solid #ffe08a;border-radius:20px;box-shadow:0 0 0 3px rgba(255,248,220,.75),0 0 26px 8px rgba(255,214,110,.7);animation:tut-glow 2.2s ease-in-out infinite}
+#tutLayer.spot .tut-ring{box-shadow:0 0 0 3px rgba(255,248,220,.75),0 0 26px 8px rgba(255,214,110,.7),0 0 0 200vmax rgba(28,18,48,.42)}
+@keyframes tut-glow{0%,100%{border-color:#ffe08a}50%{border-color:#fff4c8}}
+#tutLayer.spot.tut-in .tut-ring{animation:tut-glow 2.2s ease-in-out infinite,tut-spot .45s ease-out}
+@keyframes tut-spot{from{opacity:0}to{opacity:1}}
+#tutLayer img.tut-hand{width:62px;height:62px;font-size:0;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(40,25,10,.35));animation-duration:1.1s}
+#tutLayer img.tut-hand[data-side=b]{rotate:45deg}
+#tutLayer img.tut-hand[data-side=l]{rotate:-45deg}
+#tutLayer img.tut-hand[data-side=r]{scale:-1 1;rotate:45deg}
+#tutLayer img.tut-hand[data-side=t]{scale:1 -1;rotate:-45deg}
+#tutLayer .tut-bub{gap:0;padding:16px 18px 12px 104px;border-radius:22px;background:linear-gradient(170deg,#fffef8 0%,#fff6dc 100%);border:2px solid #d9ae4e;outline:1.5px solid rgba(217,174,78,.45);outline-offset:3px;box-shadow:0 12px 30px rgba(50,30,10,.3);width:min(92vw,480px)}
+#tutLayer .tut-bub img{position:absolute;left:4px;bottom:2px;width:100px;height:112px;object-fit:contain;object-position:bottom;filter:drop-shadow(0 4px 6px rgba(80,55,15,.3))}
+#tutLayer .tut-bub b{position:absolute;top:-14px;left:96px;margin:0;padding:3px 16px 4px;border-radius:999px;background:linear-gradient(#fff3c2,#ecc15d);border:1.5px solid #b98a2c;color:#5a3a0c;font:800 13px/1.2 Arial,sans-serif;letter-spacing:.04em;box-shadow:0 2px 5px rgba(90,60,10,.25)}
+#tutLayer .tut-bub p{font:600 17px/1.4 Arial,sans-serif;color:#3f2c0c!important}
+#tutLayer .tut-btns{margin-top:9px}
+#tutLayer .tut-ok{padding:8px 22px!important;font-size:14px!important;background:linear-gradient(#fff7cf,#f0cf72)!important;border:1.5px solid #c39432!important}
+#tutLayer .tut-skip{padding:8px 14px!important;font-size:12.5px!important;border-color:transparent!important;color:#9a7a48!important;text-decoration:underline;text-underline-offset:3px}
+#tutLayer .tut-bub.watch{width:min(80vw,420px)}
+@media (max-width:600px){#tutLayer .tut-bub{padding-left:88px}#tutLayer .tut-bub img{width:84px;height:96px}#tutLayer .tut-bub b{left:82px}#tutLayer .tut-bub p{font-size:15.5px}}
+@media (prefers-reduced-motion:reduce){#tutLayer.spot .tut-ring{animation:none}}
+
+/* Mini game rotation prize pet (2026-12-19): the turn's Super Rare pet with its shards by place, on the hub banner and in the ranking */
+.mg-event .mg-prize{display:flex;align-items:center;gap:8px;margin:4px 0 2px;padding:4px 12px 4px 4px;width:max-content;max-width:100%;border-radius:999px;background:rgba(255,250,232,.92);border:1.5px solid #d9ae4e;box-shadow:0 2px 6px rgba(60,40,10,.2)}
+.mg-prize img{width:44px;height:44px;object-fit:contain;flex:none;border-radius:50%;background:radial-gradient(#fff6d2,#f3d68a)}
+.mg-prize b{display:block;color:#5a3a0c!important;font:800 13px/1.2 Arial,sans-serif;text-shadow:none!important}
+.mg-prize small{display:block;color:#6d5426!important;font:600 11px/1.25 Arial,sans-serif;text-shadow:none!important}
+.mg-prize.big{display:flex;align-items:center;gap:10px;margin:8px 0;padding:8px 12px;border-radius:16px;background:linear-gradient(#fffaf0,#fff0cc);border:1.5px solid #d9ae4e}
+.mg-prize.big img{width:58px;height:58px}
+.mg-prize.big b{font-size:15px}.mg-prize.big small{font-size:12.5px}

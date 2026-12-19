@@ -51,7 +51,7 @@ function tutFind(sel) { for (const one of sel.split(/,\s*/)) for (const el of do
 function tutLayer() {
   let l = document.getElementById('tutLayer'); if (l) return l;
   l = document.createElement('div'); l.id = 'tutLayer'; l.setAttribute('aria-live', 'polite');
-  l.innerHTML = `<i class="tut-ring"></i><i class="tut-hand">👆</i><div class="tut-bub"><img src="${artPath(Tutorial.guide)}" alt=""><div><b>${Tutorial.name}</b><p></p><span class="tut-btns"><button class="tut-ok" onclick="tutOk()">Got it</button><button class="tut-skip" onclick="tutSkip()">Skip tips</button></span></div></div>`;
+  l.innerHTML = `<i class="tut-ring"></i><img class="tut-hand" src="${artPath('tut-hand')}" alt=""><div class="tut-bub"><img src="${artPath(Tutorial.guide)}" alt=""><div><b>${Tutorial.name}</b><p></p><span class="tut-btns"><button class="tut-ok" onclick="tutOk()">Got it</button><button class="tut-skip" onclick="tutSkip()">Skip tips</button></span></div></div>`;
   document.body.appendChild(l); return l;
 }
 function tutHide() { const l = document.getElementById('tutLayer'); if (l) l.hidden = true; }
@@ -68,7 +68,7 @@ function tutTick() {
   const at = step.at[screen] || (screen !== 'home' ? ['[data-back]', 'Tap the round back button to go home.'] : null);
   const l = tutLayer(); if (!at) { l.hidden = true; return; }
   const target = tutFind(at[0]), text = (!target && at[2] ? at[2] : at[1]).replace('{name}', /^[A-Z]+$/.test(S.name || '') ? S.name[0] + S.name.slice(1).toLowerCase() : S.name), ok = step.ok === screen;
-  l.hidden = false; l.classList.toggle('has-ok', ok);
+  l.hidden = false; l.classList.toggle('has-ok', ok); l.classList.toggle('spot', !!target);
   const key = t.s + '|' + screen + '|' + text; if (key !== tutKey) { tutKey = key; l.querySelector('.tut-bub p').textContent = text; l.classList.remove('tut-in'); void l.offsetWidth; l.classList.add('tut-in'); }
   const ring = l.querySelector('.tut-ring'), hand = l.querySelector('.tut-hand'), bub = l.querySelector('.tut-bub');
   if (target) {
@@ -77,8 +77,8 @@ function tutTick() {
     const below = r.top < innerHeight * .55, cx = r.left + r.width / 2, cy = r.top + r.height / 2, W = innerWidth; hand.hidden = false;
     // Point from the side for buttons near an edge (the hand must not sit on the neighbouring button), else from above / below.
     const side = cx > W * .62 && r.left > 56 ? 'r' : cx < W * .38 && r.right < W - 56 ? 'l' : below ? 'b' : 't';
-    hand.textContent = { r: '👉', l: '👈', b: '👆', t: '👇' }[side]; hand.dataset.side = side;
-    Object.assign(hand.style, side === 'r' ? { left: r.left - 50 + 'px', top: cy - 20 + 'px' } : side === 'l' ? { left: r.right + 8 + 'px', top: cy - 20 + 'px' } : { left: cx - 20 + 'px', top: (side === 'b' ? r.bottom + 4 : r.top - 50) + 'px' });
+    hand.dataset.side = side; const H = 31; // half of the painted glove's box; its fingertip sits near the box corner it points to
+    Object.assign(hand.style, side === 'r' ? { left: r.left - 40 - H + 'px', top: cy - H + 'px' } : side === 'l' ? { left: r.right + 40 - H + 'px', top: cy - H + 'px' } : { left: cx - H + 'px', top: (side === 'b' ? r.bottom + 40 : r.top - 40) - H + 'px' });
     bub.classList.toggle('low', below && at[3] !== 'mid'); bub.classList.toggle('high', !below && at[3] !== 'mid'); bub.classList.toggle('mid', at[3] === 'mid'); bub.classList.remove('watch');
   } else { ring.hidden = hand.hidden = true; const w = typeof screen !== 'undefined' && screen === 'dungeon'; bub.classList.remove('high', 'mid'); bub.classList.toggle('watch', w); bub.classList.toggle('low', !w); }
 }

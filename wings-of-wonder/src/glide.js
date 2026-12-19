@@ -193,7 +193,7 @@ function glideEnd(g) {
     familyEnd(famDuo.scores, `${g.got.star} stars · ${g.gates} spires`); return; }
   if (g.kid) { glideStop(); familyKidEnd('glide', g.score, `${g.got.star} stars · ${g.got.ring} rings`, "glideStart('kid')"); return; }
   const st = glideState(), score = Math.round(g.score), best = score > st.best, paid = typeof runTake === 'function' ? runTake('glide') : true;
-  st.runs++; if (best) st.best = score;
+  st.runs++; if (best) st.best = score; if (score > 0 && !g.kid && typeof arcadeScore === 'function') arcadeScore('glide', score);
   if (typeof trailTick === 'function') trailTick('glide');
   glideStop(); bagArtVars?.();
   const prize = Glide.reward(score), tiles = [], tile = (icon, v, name, hue, i) => `<span class="wr-prize" style="--rarity:${hue};--d:${1.2 + i * .15}s">${icon}<b>${v}</b><small>${name}</small></span>`;

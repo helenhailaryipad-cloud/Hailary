@@ -5663,3 +5663,16 @@ Atelier, Mythic Pets in a window, Holiday Shop, Sky Pass, Companion Privilege / 
   glyphs `glyphsOpen`. The dock's Skin button carries the Wings room padlock (`wings` screens include `citySkin`).
 - Gear item card: light ivory head tinted by the quality (was the dark v301 head), flat stats rounded, percents as "+n%".
 - Star Rites "Rewards reached": "1 pull" (was "1 pulls").
+
+## Beginner tips polished, mini game prize pets (2026-12-19)
+User: "don't highlight windows so plainly; the reference's windows stand out beautifully" and "mini games either give nothing or should be a
+competition: a few days one game, then another, like the gachas; first place gives shards of some pet".
+- Beginner tips (CSS "Beginner tips, polished look"): a soft spotlight (one 200vmax shadow around the ring, `#tutLayer.spot`, taps still pass) dims
+  everything but the target; thin gold ring with a calm border glow; the pointer is a painted white glove `tut-hand` (image model,
+  `art-source/tutorial/hand.png`, `scripts/build-tut-art.py`; it points up-left, turned per side with `rotate` / `scale`); Pip's card is a dialogue
+  panel (big Pip over the corner, gold name tab, double gold rim, 17 px text, Got it pill, Skip tips as a quiet link).
+- Mini game rotation: Bloom Blocks and Skyward Glide joined `arcadeGames()` (eight games, 3 days each; kid-mode runs never count; a record of
+  another game left in the same slot is dropped). Every turn has a prize pet (`ARCADE.pet(slot)`: a Super Rare from `featPool`, offset from the
+  Featured Summon): shards by place `ARCADE.petShards` #1 50 (a whole pet), top 3 30, top 10 20, top 30 10, everyone who played 5, paid with the
+  gold / chests in `arcadeState` and for Lagoon Gala in `partyState`. Shown on the hub banner and at the top of the ranking (`mgPrize`); "How to
+  play" starts with what the games give (two rewarded runs a day, the event ranking and its pet, kids games just for fun). Placeholders.

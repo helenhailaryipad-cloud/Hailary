@@ -2539,7 +2539,7 @@ vm.runInContext(`
  if(valid({...S,party:{...S.party,stamina:-1}}))throw Error('Invalid party save accepted');
  // Mini game rotation: three-day turns from Party.anchor, Lagoon Gala closed off its turn, rankings and rewards.
  ARCADE.slot=realSlot;const A=ARCADE,T=Party.anchor;
- if(A.game(A.slot(T+1))!=='party'||A.game(1)!=='jungle'||A.game(6)!=='party'||A.nextStart('party',T+1)!==A.start(6)||A.ends(0)-A.start(0)!==3*864e5)throw Error('Rotation order');
+ if(A.game(A.slot(T+1))!=='party'||A.game(1)!=='jungle'||A.game(8)!=='party'||A.nextStart('party',T+1)!==A.start(8)||A.ends(0)-A.start(0)!==3*864e5)throw Error('Rotation order');
  const pf=A.field(3,'pairs',A.ends(3));if(pf.length<30||pf.some((x,i)=>i&&x.score<pf[i-1].score)||A.rankOf(3,'pairs',60,0,A.ends(3))!==1||A.rankOf(3,'pairs',999,0,A.ends(3))!==pf.length+1)throw Error('Pairs ranking is by lowest time');
  const cf=A.field(2,'cascade',A.ends(2));if(cf.some((x,i)=>i&&x.score>cf[i-1].score)||A.rankOf(2,'cascade',1e6,0,A.ends(2))!==1)throw Error('Score ranking');
  ARCADE.slot=()=>2;S.arcade=undefined;arcadeScore('cascade',5000);arcadeScore('cascade',3000);arcadeScore('jungle',9000);

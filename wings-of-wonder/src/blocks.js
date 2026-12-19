@@ -355,6 +355,7 @@ document.addEventListener?.('visibilitychange', () => { if (document.hidden && b
 function blkSettle() {
   const st = blocksState(), g = st.run; if (!g || !g.over || g.paid) return blkDone?.g === g ? blkDone : null;
   const record = g.score >= st.best && g.score > 0, paid = g.score > 0 && runTake('blocks');
+  if (g.score > 0 && !g.kid && typeof arcadeScore === 'function') arcadeScore('blocks', g.score);
   if (g.score > st.best) st.best = g.score;
   st.runs = (st.runs || 0) + 1; g.paid = true;   // kept (marked) until the result has been shown, so the screen can still draw it
   let prize = null; if (paid) { prize = Blocks.reward(g.score); for (const id of prize.items) WonderGear.bagAdd(S, id, 1); prize.xp = gain(prize.gold, 0, prize.xp).xp; } else save();
