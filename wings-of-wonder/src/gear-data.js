@@ -1172,14 +1172,21 @@ function wareLeft(s,shop,ware,now=Date.now()){return ware.limit?Math.max(0,ware.
 function wareTake(s,shop,ware,now=Date.now()){const b=weekBuys(s,now).b,k=shop+':'+ware.id;b[k]=(b[k]||0)+1}
 function validShopWeek(v){return v===undefined||!!v&&typeof v==='object'&&Number.isSafeInteger(v.week)&&!!v.b&&typeof v.b==='object'&&Object.entries(v.b).every(([k,n])=>/^(contest|cloud):[A-Za-z0-9]+$/.test(k)&&Number.isInteger(n)&&n>=0&&n<=99)}
 function contestState(s,now=Date.now()){const v=s.contest||{},day=utcDay(now);return {medals:v.medals||0,day,runs:v.day===day?v.runs:0,best:v.best||0,wins:v.wins||0}}
-function warNew(faction=0,rng=Math.random){
- const g={time:0,nextTally:warRules.tally,over:false,faction,scores:[0,0,0],log:[],claimed:[],lastTally:null,
+// `me` = the hero's stat fighter (Pvp.from(stats())): fighters then trade real stat blows (Pvp.hit; the AI are stat fighters
+// at .64-.92 of her power); totems are still struck with the plain `atk`. Without it the plain power model.
+const warGap=3.4; // seconds between stat blows of an even fighter
+function warNew(faction=0,rng=Math.random,me=null){
+ const P=globalThis.Pvp,stat=!!(me&&P),myP=stat?P.power(me):0,lv=stat?me.level||P.levelOf(myP):1,pm=stat?P.poolMul(lv):1;
+ const g={time:0,nextTally:warRules.tally,over:false,faction,scores:[0,0,0],log:[],claimed:[],lastTally:null,stat,vs:100+lv*.55,
   totems:warTotems.map((t,i)=>({...t,owner:i,hp:warRules.totemHp,dmg:[0,0,0]})),fighters:[]};
  let name=0;
  for(let f=0;f<3;f++)for(let n=0;n<warRules.team;n++){
   const hero=f===faction&&n===0,power=hero?warRules.hero:.8+rng()*.35,home=warHomes[f];
-  g.fighters.push({id:g.fighters.length,faction:f,hero,name:hero?((typeof S!=='undefined'&&S?.name)||'Reina'):warNames[name++],face:hero?0:1+(name-1)%6,power,maxhp:Math.round(900*power),hp:Math.round(900*power),atk:Math.round(60*power),
-   x:home.x+(n-2)*3,y:home.y,target:f,order:null,dead:0,kills:0,assists:0,hits:0,pending:{kills:0,assists:0,hits:0},points:0,hurtBy:[]});
+  const x={id:g.fighters.length,faction:f,hero,name:hero?((typeof S!=='undefined'&&S?.name)||'Reina'):warNames[name++],face:hero?0:1+(name-1)%6,power,maxhp:Math.round(900*power),hp:Math.round(900*power),atk:Math.round(60*power),
+   x:home.x+(n-2)*3,y:home.y,target:f,order:null,dead:0,kills:0,assists:0,hits:0,pending:{kills:0,assists:0,hits:0},points:0,hurtBy:[]};
+  if(stat){x.F=hero?me:P.ai(myP*power/warRules.hero,Math.floor(rng()*1e9)+x.id,x.name);x.maxhp=x.hp=Math.max(1,(x.F.hp+x.F.shield)*pm);x.cd=rng()*warGap;x.n=0;x.form=1-P.luck+rng()*P.luck*2;
+   x.st={hits:0,crits:0,misses:0,blocked:0,dealt:0,skills:0,big:0}}
+  g.fighters.push(x);
  }
  return g;
 }
@@ -1216,9 +1223,14 @@ function warStep(g,rng=Math.random){
   if(f.dead>0)continue;
   const t=g.totems[f.target];if(Math.hypot(t.x-f.x,t.y-f.y)>warRules.reach)continue;
   const foes=g.fighters.filter(o=>o.faction!==f.faction&&!o.dead&&Math.hypot(o.x-f.x,o.y-f.y)<=warRules.reach*1.6);
+  if(g.stat)f.cd=Math.max(0,f.cd-dt);
   if(foes.length){
-   const o=foes.sort((a,b)=>a.hp-b.hp)[0],hit=Math.round(f.atk*dt*(.8+rng()*.4));o.hp-=hit;if(!o.hurtBy.includes(f.id))o.hurtBy.push(f.id);
-   if(o.hp<=0){o.hp=0;o.dead=warRules.respawn;f.kills++;f.pending.kills++;
+   const o=foes.sort((a,b)=>a.hp/a.maxhp-b.hp/b.maxhp)[0];let hit;
+   if(g.stat){if(f.cd>0)continue;f.cd+=warGap*g.vs/Math.max(20,f.F.speed);const P=globalThis.Pvp,h=P.hit(f.F,o.F,rng,++f.n%P.skillEvery===0);hit=h.miss?0:Math.max(1,Math.round(h.dmg*f.form));
+    const st=f.st;if(h.miss)st.misses++;else{st.hits++;st.dealt+=hit;st.big=Math.max(st.big,hit);if(h.crit)st.crits++;if(h.skill)st.skills++}if(h.block)o.st.blocked++;o.pop={t:g.time,dmg:hit,miss:h.miss,crit:h.crit,block:h.block,me:f.hero}}
+   else hit=Math.round(f.atk*dt*(.8+rng()*.4));
+   o.hp-=hit;if(!o.hurtBy.includes(f.id))o.hurtBy.push(f.id);
+   if(o.hp<=0){o.hp=0;o.dead=warRules.respawn;o.by=f.id;f.kills++;f.pending.kills++;
     for(const id of o.hurtBy)if(id!==f.id){const a=g.fighters[id];a.assists++;a.pending.assists++}
     g.log.unshift(f.name+' defeated '+o.name);g.log.length=Math.min(g.log.length,6)}
   }else if(t.owner!==f.faction){

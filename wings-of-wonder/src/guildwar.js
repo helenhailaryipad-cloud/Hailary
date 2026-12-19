@@ -153,7 +153,15 @@ const GuildWar = {
   },
   defenders(v, i) { const f = this.forts[i]; return f.gate === undefined ? Array.from({ length: f.def }, (_, k) => this.defender(v, i, k)) : []; },
   // An automatic fight; the hero strikes first. Events for the playback, the winner and the health left.
-  fight(power, foe, rng = Math.random) {
+  // `me` = her stat fighter (Pvp.from(stats())): then the fight is played blow by blow from both sides' stats (the
+  // defender is a stat fighter of its power with a build); without it the plain power model below.
+  fight(power, foe, rng = Math.random, me = null, name = '') {
+    const P = globalThis.Pvp;
+    if (me && P) {
+      const them = P.ai(foe, Math.floor(rng() * 1e9) + 11, name), res = P.sim(me, them, Math.floor(rng() * 1e9)), M = 1000;
+      const ev = res.acts.map(x => ({ me: x.a === 0, dmg: x.dmg, crit: x.crit, miss: x.miss, block: x.block, hp: Math.round(x.hp[x.a === 0 ? 1 : 0] * M) }));
+      return { ev, win: res.win, max: [M, M], left: res.hp.map(h => Math.round(h * M)), me, them, st: res.st };
+    }
     const max = [power * 10, foe * 10], hp = [...max], ev = [];
     for (let n = 0; n < this.rounds && hp[0] > 0 && hp[1] > 0; n++) {
       for (const me of [0, 1]) {
@@ -166,9 +174,9 @@ const GuildWar = {
     return { ev, win, max, left: hp };
   },
   canAttack(v, i) { return !!v && this.left(v) > 0 && this.reachable(v, 0, i); },
-  attack(s, i, power, rng = Math.random, now = Date.now()) {
+  attack(s, i, power, rng = Math.random, now = Date.now(), me = null) {
     const v = this.state(s, now); if (!v || !s.guild || v.week !== this.week(now) || !this.canAttack(v, i)) return null;
-    const f = this.forts[i], foe = this.defender(v, i, v.fell[i]), res = this.fight(power, foe.power, rng);
+    const f = this.forts[i], foe = this.defender(v, i, v.fell[i]), res = this.fight(power, foe.power, rng, me, foe.name);
     v.used++;
     let merit = this.lossMerit, coins = 0, contrib = 0, cap = false;
     if (res.win) {
@@ -300,7 +308,7 @@ function gwFort(i) {
 }
 function gwAttack(i) {
   gwStop();
-  const v = gwState(), f = GuildWar.forts[i], o = v.own[i], r = GuildWar.attack(S, i, stats().power);
+  const v = gwState(), f = GuildWar.forts[i], o = v.own[i], st = stats(), r = GuildWar.attack(S, i, st.power, Math.random, Date.now(), typeof Pvp === 'object' ? Pvp.from(st, S.name) : null);
   if (!r) { toast(GuildWar.left(v) < 1 ? 'No attacks left today.' : 'No road leads there yet.'); return; }
   if (typeof trailTick === 'function') trailTick('guildwar');
   save(); $('#modal').close?.();
@@ -330,7 +338,7 @@ function gwTick() {
   while (p.shown < Math.min(due, p.r.res.ev.length)) {
     const e = p.r.res.ev[p.shown++]; p.hp[e.me ? 1 : 0] = e.hp;
     if (pops) {
-      const n = document.createElement('i'); n.className = 'gw-pop' + (e.me ? '' : ' hurt') + (e.crit ? ' crit' : ''); n.textContent = (e.crit ? 'Crit ' : '') + '-' + gwN(e.dmg);
+      const n = document.createElement('i'); n.className = 'gw-pop' + (e.me ? '' : ' hurt') + (e.crit ? ' crit' : '') + (e.miss ? ' miss' : ''); n.textContent = e.miss ? 'MISS' : (e.crit ? 'Crit ' : '') + '-' + gwN(e.dmg) + (e.block ? ' ⛨' : '');
       n.style.left = (e.me ? 56 + Math.random() * 22 : 10 + Math.random() * 22) + '%'; n.style.top = (18 + Math.random() * 30) + '%'; pops.appendChild(n); setTimeout(() => n.remove(), 1000);
     }
     const hit = document.querySelector(e.me ? '.gw-foe' : '.gw-hero'), act = document.querySelector(e.me ? '.gw-hero' : '.gw-foe');
@@ -347,7 +355,7 @@ function gwFinish() {
   const next = !r.cap && r.win ? `<p class="gw-note">${r.fell} of ${r.def} defenders down. ${GuildWar.left(v) > 0 ? 'Attack again before they regroup at 00:00 UTC.' : ''}</p>` : '';
   resultShow({ title: r.cap ? 'Stronghold taken!' : r.win ? 'Victory!' : 'Repelled', kicker: esc(p.f.name) + (r.cap ? ' flies your guild\'s banner' : ' · defender ' + (r.foe.k + 1) + ' of ' + r.def),
     stars: r.cap ? 3 : r.win ? 2 : 0, score: r.merit, label: 'Merit', win: r.win,
-    body: (r.coins || r.contrib ? `<div class="bag-gains gw-wr">${gwPrizes(r.coins, {})}${r.contrib ? `<span class="bag-gain" style="--rarity:#b9e6a8">${gldIcon(1)}<b>+${r.contrib}</b></span>` : ''}</div>` : '') + (r.win ? next : `<p class="gw-note">${esc(r.foe.name)} held the line. Grow stronger, or try a stronghold with weaker defenders.</p>`),
+    body: (r.coins || r.contrib ? `<div class="bag-gains gw-wr">${gwPrizes(r.coins, {})}${r.contrib ? `<span class="bag-gain" style="--rarity:#b9e6a8">${gldIcon(1)}<b>+${r.contrib}</b></span>` : ''}</div>` : '') + (r.win ? next : `<p class="gw-note">${esc(r.foe.name)} held the line. Grow stronger, or try a stronghold with weaker defenders.</p>`) + (r.res.them && typeof pvpReport === 'function' ? pvpReport(r.res.me, r.res.them, r.res.st, r.foe.name, null, 'gw-rep') : ''),
     buttons: [...(GuildWar.canAttack(v, p.i) ? [['Attack again', 'gold', 'gwAttack(' + p.i + ')']] : []), ['War map', 'violet', 'gwPlay=null;guildWarRoom()']] });
 }
 function gwHold() {

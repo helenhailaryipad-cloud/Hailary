@@ -5826,3 +5826,10 @@ her chance most, with where it is raised).
 - Star Duel: `duelFight` (gear-data.js) replaces `duelSim` for her fights (Inspiration = DMG Reduction, Duelist's Art = ATK; the rival's build from
   its name); the fight window shows MISS / CRIT, the rival's picture (an arena fighter) and the Battle report (`duelReport`). AI-vs-AI results stay
   by power. Not yet by stats: Storm Brawl, Guild War, Pet Siege, Totem War. Placeholders.
+- More modes by stats (same day, "да, давай"): Storm Brawl (`Brawl.fresh(rng, me)`: every fighter a stat fighter, AI .65-1.13 of her power,
+  health (hp + shield) x `Pvp.poolMul`, a stat blow (`Brawl.blowOf` = `Pvp.hit`, skill every 4th, storm shard x1.35, form ±30%) every `gap` 6.5 s
+  x even speed (100 + .55 L) / own Speed; ~65 s a fight, a strong hero wins ~20-30%), Totem War (`warNew(faction, rng, me)`, AI .64-.92 of her
+  power, blow every `warGap` 3.4 s; totems are still struck with the plain `atk`) and Guild War (`GuildWar.fight(power, foe, rng, me, name)` =
+  `Pvp.sim` vs `Pvp.ai(defender power)`, ev health on a 1000 scale). Blow numbers (MISS / CRIT / ⛨) over the fighters, and a Battle report in
+  every result (shared `pvpReport(me, them, st, name, build, cls)` in pvp.js; Brawl / Totem War: against who defeated her, else the top rival).
+  The sim bot passes her stat fighter too. Pet Siege stays pets vs pets (it already counts each pet's ATK; hero stats do not belong there).

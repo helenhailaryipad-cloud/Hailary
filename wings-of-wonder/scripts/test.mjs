@@ -1450,6 +1450,12 @@ vm.runInContext(`{
  if(!B.start(S,t)||!B.start(S,t)||B.start(S,t)||B.state(S,t).runs!==2)throw Error('Two rewarded brawls a day');
  const g=B.fresh(Hunt.rng(5));while(!g.over)B.tick(g,Hunt.rng(6));const m0=WonderGear.contestState(S).medals,res=B.settle(S,g,true,t);if(!res||WonderGear.contestState(S).medals!==m0+B.prize(res.place).medals||B.settle(S,g,true,t))throw Error('Brawl pays once');
  if(!B.valid(S.brawl)||B.valid({...S.brawl,runs:3}))throw Error('Brawl save');
+{const me=Pvp.from(WonderGear.stats(S),'Hero');let sw=0,tt=0;for(let k=0;k<12;k++){const rr=Hunt.rng(k+300),gg=B.fresh(rr,me);if(!gg.stat||!gg.fighters[5].F)throw Error('Brawl stat fighters');let n=0;while(!gg.over&&n++<2000)B.tick(gg,rr);if(!gg.over)throw Error('Brawl stat fight ends');tt+=gg.time;if(B.hero(gg).place===1)sw++;if(!brawlReport(gg).includes('Battle report'))throw Error('Brawl report')}
+ if(tt/12<15)throw Error('Brawl stat fights last: '+tt/12);
+ const rw=Hunt.rng(7),gw=WonderGear.warNew(0,rw,me);while(!gw.over)WonderGear.warStep(gw,rw);if(!gw.stat||gw.fighters.reduce((a,f)=>a+f.kills,0)<10)throw Error('Totem War stat kills');if(!warReport(gw).includes('Battle report'))throw Error('Totem War report');
+ const fr=GuildWar.fight(1e5,8e4,Hunt.rng(3),Pvp.ai(1e5,1,'Me'),'Def');if(!fr.them||!fr.ev.length||fr.max[0]!==1000||fr.ev.some(e=>e.hp<0||e.hp>1000))throw Error('Guild War stat fight');
+ let gwin=0;for(let k=0;k<40;k++)if(GuildWar.fight(1e5,7e4,Hunt.rng(k+50),Pvp.ai(1e5,4),'D').win)gwin++;if(gwin<28)throw Error('Guild War weaker defender mostly falls: '+gwin);
+ console.log('PASS: Storm Brawl, Totem War and Guild War fight by stats (blow by blow, battle reports)');}
  const {v}=H.roll(S,1000,t);if(v.base!==1000||H.left(v)!==3)throw Error('Hunt week opens');
  const r=H.hunt(S,1000,()=>.5,t);if(!r||r.hits.length!==60||!r.fell.includes(1)||v.lv<2||r.paid.medals<H.cache(1).medals)throw Error('A hunt fells level 1');
  H.hunt(S,1000,()=>.5,t);H.hunt(S,1000,()=>.5,t);if(H.hunt(S,1000,()=>.5,t))throw Error('Three hunts a day');
