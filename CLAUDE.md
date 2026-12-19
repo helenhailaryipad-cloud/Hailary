@@ -5717,3 +5717,8 @@ One shared test server (same day, user asked which is better; I advised one): th
 hero marked before (`tjJoin`), so both heroes share the server day and the same 40 bots; the Hall of Wonders lists her other marked heroes on the
 same server as players (`tjMates`, "Your other test hero"), the journal's Hall place counts them (`TestLog.hall`). Still no transfers between them.
 It also tests what made her leave a Huntopia server: can the paid hero with its budget reach No.1 against the Big spender bots without losing the wish to play.
+Bots like a real new server (same day, user: in the reference big spenders rush to No.1 when a server opens, some drop the game after 1, 2 or 5
+weeks, weak players drift away; servers later merge): Spender / Big spender bots start x(1 + `rush` .8 / 1.5) and the lead fades over the first
+weeks (e^(-days/20)); half of the Big spenders stop after 7-35 days, 30% of Spenders after 14-40, a quarter of Visitors / Casuals after 3-20 (`quit`:
+their power stays, Hall line "· inactive"). Power uses the unrounded level so it never dips (test steps every 6 h over 200 days). Picture: top bot x7 a
+full-day free player on day 1, x4.6 on day 30, x3.6 on day 60; a full-day free hero stays around No.8-10.

@@ -3354,7 +3354,8 @@ vm.runInContext(`{
  const s=defaults();s.xp=WonderProgress.xpAt(5);const t0=Date.UTC(2026,11,20,12);s.srv=t0;
  if(Bots.list(s).length!==40||new Set(Bots.list(s).map(b=>b.name)).size!==40)throw Error('40 bots with their own names');
  const a=Bots.rows(s,t0+3*864e5),b=Bots.rows(s,t0+30*864e5);if(!(a.length>=25&&b.length===40))throw Error('Bots join the server over the first days');
- for(const x of Bots.list(s)){const v1=Bots.at(x,s,t0+5*864e5).power,v2=Bots.at(x,s,t0+5.5*864e5).power,v3=Bots.at(x,s,t0+9*864e5).power;if(v2<v1||v3<v2)throw Error('Bot power never falls')}
+ for(const x of Bots.list(s)){let last=0;for(let d=0;d<=200;d+=.25){const v=Bots.at(x,s,t0+d*864e5).power;if(v<last)throw Error('Bot power never falls '+x.prof+' day '+d);last=v}}
+ if(!Bots.list(s).some(x=>x.quit)||!Bots.rows(s,t0+60*864e5).some(x=>x.v.gone))throw Error('Some bots leave the server');
  const full=WonderScale.power(WonderProgress.srvLevelAt(30)),top=Math.max(...b.map(x=>x.v.power)),low=Math.min(...b.map(x=>x.v.power));if(!(top>full*1.8&&low<full*.6))throw Error('Spread from visitors to big spenders');
  if(Bots.rank(s,full,t0+30*864e5)<3)throw Error('A full-day free hero is not first');
  const c={...s};delete c.srv;const j=JSON.stringify(c);Bots.rows(c);if(JSON.stringify(c)!==j)throw Error('Bots never write into the save');
