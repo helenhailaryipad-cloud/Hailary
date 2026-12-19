@@ -22968,3 +22968,64 @@ body[data-screen=wingAtelier] #stage>#main{inset:0!important;width:100%;height:1
 #stage #modal.ap-modal{width:min(94vw,500px)!important;max-width:500px!important}
 #stage #modal .ap-coll>div{justify-content:flex-start;gap:8px}
 #stage #modal .ap-coll>div>span{min-width:98px}
+
+/* Test journal (2026-12-19): the owner's closed 30-day test. Light full-screen room like the Guide: the hero's test mark and budget,
+   today's power gain, resources in / out and activities, every hero side by side at day 7 / 14 / 30, a table of the days, Star Rites
+   pulls and new prizes per rite, purchases. Plain crisp text, nothing moves. */
+body[data-screen=testJournal] #stage{width:min(100%,86dvh)}
+body[data-screen=testJournal] header,body[data-screen=testJournal] #nav,body[data-screen=testJournal] footer,body[data-screen=testJournal] .return-to-menu{display:none!important}
+body[data-screen=testJournal] #main{padding:0!important;height:100dvh;overflow:hidden}
+.tj-room{position:fixed;inset:0;margin:0 auto;width:min(100%,86dvh);z-index:5;height:100dvh;display:flex;flex-direction:column;background:linear-gradient(180deg,#cfe8fb 0%,#eaf4fb 30%,#fbf6e9 100%);color:#3a2a14;font-family:Arial,sans-serif}
+.tj-top{display:flex;align-items:center;gap:12px;padding:10px 16px 4px 82px;min-height:72px;box-sizing:border-box}
+.tj-top h2{margin:0;font:900 26px Georgia,serif;color:#6a4310;text-shadow:none}
+#main .tj-markb,#main .tj-pick{position:static;min-height:0;padding:7px 14px;border-radius:99px;background:#fffaf0;border:1.5px solid #e3c98a;font:800 14px Arial,sans-serif;color:#5a3a0c;text-shadow:none;box-shadow:none;transform:none;filter:none}
+#main .tj-markb{margin-left:auto}
+#main .tj-markb::before,#main .tj-markb::after{content:none!important}
+.tj-list{flex:1;overflow-y:auto;padding:4px 16px 26px;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch}
+.tj-card{padding:12px 14px;border-radius:16px;background:#fffdf7;border:1.5px solid #e6d3a3;box-shadow:0 2px 6px rgba(120,90,30,.1)}
+.tj-card h3{margin:0 0 8px;font:900 18px Georgia,serif;color:#6a4310}
+.tj-hh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tj-hh b{font:900 18px Arial,sans-serif;color:#3a2a14}
+.tj-hh>span:last-child{margin-left:auto;font:800 14px Arial,sans-serif;color:#6a4a14}
+.tj-mode{font:800 12px Arial,sans-serif;padding:3px 9px;border-radius:99px;border:1px solid}
+.tj-mode.free{background:#e6f6e4;border-color:#9fcf96;color:#2f6a26}
+.tj-mode.paid{background:#fff1cc;border-color:#e0b956;color:#7a5208}
+.tj-mode.none{background:#f1ede4;border-color:#d8cfbd;color:#7a6a50}
+.tj-note{margin:8px 0 0;font:700 14px/1.35 Arial,sans-serif;color:#5a4426}
+.tj-bud{margin-top:9px}
+.tj-bud span{display:block;margin-top:5px;font:800 14px Arial,sans-serif;color:#5a3a0c}
+.tj-bar{height:10px;border-radius:99px;background:#efe4c8;overflow:hidden}
+.tj-bar i{display:block;height:100%;background:linear-gradient(90deg,#f2cf6b,#d9a32c);border-radius:99px}
+.tj-today,.tj-hg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tj-hg{grid-template-columns:repeat(4,1fr);margin-top:8px}
+.tj-today span,.tj-hg span{display:flex;flex-direction:column;padding:7px 9px;border-radius:12px;background:#f6f1e3;font:900 17px Arial,sans-serif;color:#3a2a14}
+.tj-hg span{font-size:15px}
+.tj-today i,.tj-hg i{font:700 12px Arial,sans-serif;font-style:normal;color:#7a6440}
+.up{color:#2f7a26!important}.flat{color:#8a7a5a!important}
+.tj-ios{display:flex;flex-direction:column;gap:5px;margin-top:9px}
+.tj-io{display:flex;align-items:center;gap:10px;font:800 14px Arial,sans-serif}
+.tj-io b{min-width:104px;color:#4a3410}
+.tj-io i{font-style:normal}.tj-io .in{color:#2f7a26}.tj-io .out{color:#b04a2a}
+.tj-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.tj-chip{padding:3px 9px;border-radius:99px;background:#eef5fb;border:1px solid #c9dced;font:700 13px Arial,sans-serif;color:#2c4a64}
+.tj-none{font:700 13px Arial,sans-serif;color:#8a7a5a}
+.tj-hero{padding:9px 10px;border-radius:13px;border:1.5px solid #eadcb8;background:#fffaf0;margin-top:8px}
+.tj-hero.me{border-color:#d9b04a;background:#fff6dc}
+.tj-hf{display:flex;flex-wrap:wrap;gap:12px;margin-top:7px;font:800 13px Arial,sans-serif;color:#5a4426}
+.tj-tab{width:100%;border-collapse:collapse;font:700 14px Arial,sans-serif}
+.tj-tab th{text-align:left;font:800 12px Arial,sans-serif;color:#7a6440;padding:4px 5px;border-bottom:1.5px solid #e6d3a3}
+.tj-tab td{padding:6px 5px;border-bottom:1px solid #f0e6cf;vertical-align:top}
+.tj-tab td small{display:block;font:600 11px Arial,sans-serif;color:#8a7a5a}
+.tj-tab tr.mark td{background:#fff3cf}
+.tj-rite{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #f0e6cf;font:700 14px Arial,sans-serif}
+.tj-rite b{flex:0 0 140px}.tj-rite em{font-style:normal;color:#2f7a26;font-weight:800}
+.tj-rite.dry em{color:#b04a2a}
+.tj-buy{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid #f0e6cf;font:700 14px Arial,sans-serif}
+.tj-buy span{flex:0 0 120px;color:#7a6440;font-size:13px}.tj-buy em{font-style:normal;font-weight:900;color:#7a5208}
+.tj-pop h2{margin:0 0 8px}.tj-pop p{font:700 14px/1.4 Arial,sans-serif;color:#4a3820}
+.tj-pop .tj-sub{margin:12px 0 6px;font-weight:900}
+.tj-budgets{display:flex;flex-wrap:wrap;gap:8px}
+#modal .tj-pick{min-height:0;padding:9px 16px;border-radius:99px;background:#fffaf0;border:1.5px solid #e3c98a;font:800 15px Arial,sans-serif;color:#5a3a0c;text-shadow:none;box-shadow:none}
+#modal .tj-pick.on{background:linear-gradient(180deg,#fff3c4,#f6dc8e);border-color:#c99a32}
+#main .tj-rite b,#main .tj-buy b{color:#3a2a14;-webkit-text-fill-color:#3a2a14;font:800 14px Arial,sans-serif;text-shadow:none}
+#main .tj-buy b{flex:1;min-width:0}

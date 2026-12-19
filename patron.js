@@ -69,7 +69,7 @@ const Patron = {
   next(s) { return Patron.svipSteps[Patron.level(s)] || null; },
   perk(s, key) { const p = Patron.perks[key]; return p ? p.v[Patron.level(s)] : 0; },
   perkList(lv) { return Object.entries(Patron.perks).filter(([, p]) => p.v[lv] !== p.v[0]).map(([k, p]) => ({ text: p.text(p.v[lv]), up: lv > 0 && p.v[lv] !== p.v[lv - 1] })); },
-  addEur(s, eur) { const p = Patron.raw(s); p.xp = Math.min(1e8, p.xp + Math.round(eur * Patron.perEur)); },
+  addEur(s, eur) { try { const h = typeof document !== 'undefined' && (document.querySelector('#modal[open] h2')?.textContent || document.querySelector('#modal[open] h3')?.textContent); globalThis.TestLog?.buy?.(s, eur, (h || (typeof screen !== 'undefined' ? screen : '')).trim()); } catch { } const p = Patron.raw(s); p.xp = Math.min(1e8, p.xp + Math.round(eur * Patron.perEur)); },
   vipLevel(s) { const n = s.exploreCleared || 0; return Patron.vipSteps.filter(x => n >= x).length; },
   vipClaim(s, lv) {
     const p = Patron.raw(s); if (lv < 1 || lv > Patron.vipLevel(s) || p.vip.includes(lv)) return null;
