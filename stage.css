@@ -23029,3 +23029,8 @@ body[data-screen=testJournal] #main{padding:0!important;height:100dvh;overflow:h
 #modal .tj-pick.on{background:linear-gradient(180deg,#fff3c4,#f6dc8e);border-color:#c99a32}
 #main .tj-rite b,#main .tj-buy b{color:#3a2a14;-webkit-text-fill-color:#3a2a14;font:800 14px Arial,sans-serif;text-shadow:none}
 #main .tj-buy b{flex:1;min-width:0}
+.tj-today{grid-template-columns:repeat(2,1fr)!important}
+/* Hall of Wonders: the server's AI adventurers (bots.js) show their arena fighter's face */
+img.rk-botface{object-fit:cover;object-position:50% 6%;border-radius:50%;background:radial-gradient(circle,#fff,#e6eef8);display:block;flex:none}
+.rk-row img.rk-botface{width:46px;height:46px}
+.ranking-row img.rk-botface{width:42px;height:42px}

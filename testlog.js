@@ -7,7 +7,7 @@
 // - S.tlog {d, p0, l[3], a[6], k{}, r[], p[]}: d = UTC day being counted, p0 = power at its start, l = last seen gold /
 //   Moon Pearls / prisms, a = earned / spent of each that day (summed from balance changes at every save), k = activity
 //   counts of the day (trailTick keys), r = closed days {d, lv, pw, p0, a, k, c (cents paid that day), rt [rite period,
-//   pulls, new prizes], ar (Sky Arena place)}, p = purchases [time, cents, label] (every real-money grant, Patron.addEur).
+//   pulls, new prizes], ar (Sky Arena place), hw (Hall of Wonders place among the server's bots)}, p = purchases [time, cents, label] (every real-money grant, Patron.addEur).
 const TestLog = {
   budgets: [20, 50, 100, 200, 500],
   keys: ['dungeon', 'expdun', 'matdun', 'realm', 'arena', 'contest', 'carnage', 'cloudhunt', 'summon', 'pull', 'wheel', 'fish', 'harvest', 'arcade', 'allyhelp', 'guildhit', 'tomb'],
@@ -26,9 +26,9 @@ const TestLog = {
   // A new UTC day: the day counted so far becomes a row (its end = what the save holds now: nothing happened since).
   close(s, now = Date.now()) {
     const t = s.tlog, pw = this.power(s), ev = s.rites?.ev, d0 = t.d * 864e5, d1 = d0 + 864e5;
-    let ar = 0; try { if (s.arena && typeof Ladder !== 'undefined') ar = Ladder.rankOf(s.arena.pts); } catch { }
+    let ar = 0, hw = 0; try { if (s.arena && typeof Ladder !== 'undefined') ar = Ladder.rankOf(s.arena.pts); } catch { } try { if (typeof Bots !== 'undefined') hw = Bots.rank(s, pw, now - 1); } catch { }
     const c = (t.p || []).filter(b => b[0] >= d0 && b[0] < d1).reduce((n, b) => n + b[1], 0);
-    t.r.push({ d: t.d, lv: this.level(s), pw, p0: t.p0 || 0, a: t.a, k: t.k, c, ...(ev ? { rt: [ev.period, ev.pulls || 0, ev.nw || 0] } : {}), ...(ar ? { ar } : {}) });
+    t.r.push({ d: t.d, lv: this.level(s), pw, p0: t.p0 || 0, a: t.a, k: t.k, c, ...(ev ? { rt: [ev.period, ev.pulls || 0, ev.nw || 0] } : {}), ...(ar ? { ar } : {}), ...(hw ? { hw } : {}) });
     if (t.r.length > this.rowMax) t.r.splice(0, t.r.length - this.rowMax);
     t.d = this.day(now); t.p0 = pw; t.a = [0, 0, 0, 0, 0, 0]; t.k = {}; t.l = this.bal(s);
   },
@@ -101,7 +101,7 @@ function tjHeroes() {
 function showTestJournal() {
   const s = S, t = TestLog.log(s), pw = TestLog.power(s), lv = TestLog.level(s), day = TestLog.testDay(s), gain = pw - (t.p0 || 0);
   const budget = s.test?.m === 'paid' ? `<div class="tj-bud"><div class="tj-bar"><i style="width:${Math.min(100, TestLog.spent(s) / Math.max(1, s.test.b) * 100)}%"></i></div><span>${tjEur(TestLog.spent(s))} of ${tjEur(s.test.b)} spent · ${tjEur(TestLog.left(s))} left</span></div>` : s.test?.m === 'free' ? '<p class="tj-note">No purchases for this hero. Everything comes from playing.</p>' : '<p class="tj-note">Mark this hero for the 30-day test: free, or paid with a test budget.</p>';
-  const rows = (t.r || []).slice().reverse().slice(0, 60).map(r => { const n = r.d - TestLog.startDay(s) + 1, g = tjPct(r.pw, r.p0); return `<tr${[7, 14, 30].includes(n) ? ' class="mark"' : ''}><td>${n > 0 ? n : '·'}<small>${tjDate(r.d)}</small></td><td>${r.lv}</td><td>${tjBig(r.pw)}</td><td class="${g > 0 ? 'up' : 'flat'}">${g > 0 ? '+' : ''}${g.toFixed(1)}%</td><td>${r.c ? tjEur(r.c / 100) : '–'}</td><td>${r.k?.pull || 0}${r.rt ? `<small>${r.rt[2]} new</small>` : ''}</td><td>${r.ar ? '#' + fmt(r.ar) : '–'}</td></tr>`; }).join('');
+  const rows = (t.r || []).slice().reverse().slice(0, 60).map(r => { const n = r.d - TestLog.startDay(s) + 1, g = tjPct(r.pw, r.p0); return `<tr${[7, 14, 30].includes(n) ? ' class="mark"' : ''}><td>${n > 0 ? n : '·'}<small>${tjDate(r.d)}</small></td><td>${r.lv}</td><td>${tjBig(r.pw)}</td><td class="${g > 0 ? 'up' : 'flat'}">${g > 0 ? '+' : ''}${g.toFixed(1)}%</td><td>${r.c ? tjEur(r.c / 100) : '–'}</td><td>${r.k?.pull || 0}${r.rt ? `<small>${r.rt[2]} new</small>` : ''}</td><td>${r.hw ? '#' + r.hw : '–'}</td><td>${r.ar ? '#' + fmt(r.ar) : '–'}</td></tr>`; }).join('');
   const rites = TestLog.rites(s).map(x => `<div class="tj-rite${x.pulls >= 100 && !x.nw ? ' dry' : ''}"><b>${x.name}</b><span>${fmt(x.pulls)} pulls</span><em>${x.nw ? x.nw + ' new prize' + (x.nw > 1 ? 's' : '') : 'nothing new'}</em></div>`).join('') || '<p class="tj-none">No pulls yet.</p>';
   const buys = (t.p || []).slice().reverse().slice(0, 40).map(b => `<div class="tj-buy"><span>${new Date(b[0]).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span><b>${esc(b[2])}</b><em>${tjEur(b[1] / 100)}</em></div>`).join('') || '<p class="tj-none">No purchases yet.</p>';
   const cmp = tjHeroes().map(({ s: h, me }) => {
@@ -112,10 +112,10 @@ function showTestJournal() {
     <div class="tj-top"><button class="tj-back" data-back aria-label="Back" onclick="go(tjFrom)">‹</button><h2>Test journal</h2><button class="tj-markb" onclick="tjModePop()">${denPlain}${s.test ? 'Change mark' : 'Mark hero'}</button></div>
     <div class="tj-list">
       <div class="tj-card"><div class="tj-hh"><b>${esc(s.name)}</b>${tjMode(s)}<span>Test day ${day}${day <= 30 ? ' of 30' : ''}</span></div>${budget}</div>
-      <div class="tj-card"><h3>Today</h3><div class="tj-today"><span><i>Level</i>${lv}</span><span><i>Power</i>${tjBig(pw)}</span><span><i>Today</i><b class="${gain > 0 ? 'up' : 'flat'}">${gain > 0 ? '+' + tjBig(gain) : '0'} (${tjPct(pw, t.p0).toFixed(1)}%)</b></span></div>
+      <div class="tj-card"><h3>Today</h3><div class="tj-today"><span><i>Level</i>${lv}</span><span><i>Power</i>${tjBig(pw)}</span><span><i>Hall of Wonders</i>#${typeof Bots !== 'undefined' ? Bots.rank(s, pw) : '–'} of ${typeof Bots !== 'undefined' ? Bots.rows(s).length + 1 : '–'}</span><span><i>Today</i><b class="${gain > 0 ? 'up' : 'flat'}">${gain > 0 ? '+' + tjBig(gain) : '0'} (${tjPct(pw, t.p0).toFixed(1)}%)</b></span></div>
         <div class="tj-ios">${tjInOut(t.a, 0, 'Gold')}${tjInOut(t.a, 1, 'Moon Pearls')}${tjInOut(t.a, 2, 'Prisms')}</div><div class="tj-acts">${tjActs(t.k)}</div></div>
       <div class="tj-card"><h3>Heroes side by side</h3>${cmp}</div>
-      <div class="tj-card"><h3>Day by day</h3>${rows ? `<table class="tj-tab"><thead><tr><th>Day</th><th>Lv</th><th>Power</th><th>Growth</th><th>Paid</th><th>Pulls</th><th>Arena</th></tr></thead><tbody>${rows}</tbody></table>` : '<p class="tj-none">The first day closes at 00:00 UTC.</p>'}</div>
+      <div class="tj-card"><h3>Day by day</h3>${rows ? `<table class="tj-tab"><thead><tr><th>Day</th><th>Lv</th><th>Power</th><th>Growth</th><th>Paid</th><th>Pulls</th><th>Hall</th><th>Arena</th></tr></thead><tbody>${rows}</tbody></table>` : '<p class="tj-none">The first day closes at 00:00 UTC.</p>'}</div>
       <div class="tj-card"><h3>Star Rites</h3>${rites}</div>
       <div class="tj-card"><h3>Purchases</h3>${buys}</div>
     </div></section>`;
