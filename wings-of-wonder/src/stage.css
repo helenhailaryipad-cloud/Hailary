@@ -23059,3 +23059,20 @@ html body[data-screen=dungeon] #stage #main .crawl-list.cloud-list .cl-row.down 
 #stage .ra-room h1{pointer-events:none}
 /* Cloud War reward limit reached (2026-12-19) */
 #stage b.cw-capped{color:#c0392b}
+/* Landscape edges (2026-12-19, user photo of the iPad held sideways: "rough cut edges around the game, buttons right at the edge, little
+   stripes under the bottom buttons"): when the window is wider than the game, the garden behind it is blurred and pale, the game's
+   sides melt into it (a soft light halo outside, a light feather inside), the right column keeps a margin, and the home screen leaves
+   room at the bottom so the dock captions are never cut by the iPad's rounded frame. */
+html body #main .city-hud.rush-slim .city-rush img{display:none}
+@media (min-aspect-ratio:9/10){
+ body::before{content:"";position:fixed;inset:-48px;z-index:-1;pointer-events:none;background:linear-gradient(#f4fbff99,#f4fbff99),url(assets/sunny-garden.webp) center/cover;filter:blur(16px) saturate(.7) brightness(1.04)}
+ html body #stage{box-shadow:0 0 36px 18px #f1f8fcb8}
+ html body #stage::after{content:"";position:absolute;inset:0;z-index:2147483000;pointer-events:none;background:linear-gradient(90deg,#f1f8fc9e,#f1f8fc00 22px,#f1f8fc00 calc(100% - 22px),#f1f8fc9e)}
+ html body #stage #main .city-hud{--hlift:max(16px,env(safe-area-inset-bottom));height:calc(100% - var(--hlift))!important}
+ html body #stage #main .city-hud::before{bottom:calc(-8px - var(--hlift))!important}
+ html body #stage #main .city-hud .city-jobs{right:2.2%!important}
+ html body #stage #main .city-hud .city-skills{right:2.6%!important}
+ html body #stage #main .city-hud :is(.city-wallet,.city-currency){right:2.2%!important}
+}
+html body #stage #main .city-hud.rx-tight .city-extra{grid-auto-rows:calc(var(--hglyph) + var(--hcap) * 1.15 + 3px)!important}
+html body #stage #main .city-hud.rx-tight .city-extra .city-time,html body #stage #main .city-hud.rx-tight .city-extra :is(em.fish-open,em.fish-shut){display:none!important}

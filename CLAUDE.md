@@ -5767,3 +5767,13 @@ come by the clock and take every golden boss leave the rest only trash; every bo
 - Every defender is its own fight: the result has only City (no Next), the hall's defender list is information only.
 - Proposed, not built (user: "we'll see later"): no capturing other factions' cities; a city opens only after the previous one; cities
   shared out per player of a faction.
+
+## Landscape edges (2026-12-19)
+User photo of the iPad held sideways: "rough cut edges around the game, the right buttons right at the edge, little stripes under the
+bottom buttons". CSS "Landscape edges" (`@media (min-aspect-ratio:9/10)`, end of `stage.css`): the garden behind the game is blurred and
+pale (`body::before`), the stage has a soft light halo outside and a 22 px light feather inside its sides (`#stage::after`, no taps);
+Daily ... and the Auto / pet tools keep a 2.2-2.6% margin on the right; the home screen is `--hlift` (16 px or the safe area) shorter at
+the bottom with its background drawn on below, so the dock captions are never cut (the stripes were the tops of cut captions). Right
+column fit (`homeRightFit` in app.js, after every home render and on resize): Fishing ... start under the Ranking Rush card and Daily ...
+under the last icon (the Gathering "Ball" icon hid under Daily); if that runs into the tools the Rush card drops its picture (`rush-slim`),
+then the right icons lose the time line and tighten (`rx-tight`). Portrait unchanged.
