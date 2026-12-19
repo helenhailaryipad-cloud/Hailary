@@ -5713,3 +5713,7 @@ A full-day free hero stands around No.3-10; the Spenders / Big spenders lead.
 Test heroes are independent players (same day, user: "no union, no transfers, no gifts, no help, no joint levelling; each earns its own rewards"):
 a marked hero (`S.test`) cannot pick its own heroes as a Friendship partner (`pcHeroes` empty), and Hero Family coins x2 / All Stats bonus do not
 apply to it (`Pact.mul`, `Pact.family`). AI friends stay allowed (they are part of the server).
+One shared test server (same day, user asked which is better; I advised one): the first time a hero is marked (`tjSet`) it takes the `srv` of a
+hero marked before (`tjJoin`), so both heroes share the server day and the same 40 bots; the Hall of Wonders lists her other marked heroes on the
+same server as players (`tjMates`, "Your other test hero"), the journal's Hall place counts them (`TestLog.hall`). Still no transfers between them.
+It also tests what made her leave a Huntopia server: can the paid hero with its budget reach No.1 against the Big spender bots without losing the wish to play.

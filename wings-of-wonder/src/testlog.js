@@ -26,7 +26,7 @@ const TestLog = {
   // A new UTC day: the day counted so far becomes a row (its end = what the save holds now: nothing happened since).
   close(s, now = Date.now()) {
     const t = s.tlog, pw = this.power(s), ev = s.rites?.ev, d0 = t.d * 864e5, d1 = d0 + 864e5;
-    let ar = 0, hw = 0; try { if (s.arena && typeof Ladder !== 'undefined') ar = Ladder.rankOf(s.arena.pts); } catch { } try { if (typeof Bots !== 'undefined') hw = Bots.rank(s, pw, now - 1); } catch { }
+    let ar = 0, hw = 0; try { if (s.arena && typeof Ladder !== 'undefined') ar = Ladder.rankOf(s.arena.pts); } catch { } try { if (typeof Bots !== 'undefined') hw = this.hall(s, pw, now - 1); } catch { }
     const c = (t.p || []).filter(b => b[0] >= d0 && b[0] < d1).reduce((n, b) => n + b[1], 0);
     t.r.push({ d: t.d, lv: this.level(s), pw, p0: t.p0 || 0, a: t.a, k: t.k, c, ...(ev ? { rt: [ev.period, ev.pulls || 0, ev.nw || 0] } : {}), ...(ar ? { ar } : {}), ...(hw ? { hw } : {}) });
     if (t.r.length > this.rowMax) t.r.splice(0, t.r.length - this.rowMax);
@@ -64,6 +64,8 @@ const TestLog = {
     const ev = s.rites?.ev; if (ev && ev.pulls > 0) add(ev.period, ev.pulls, ev.nw || 0);
     return [...m.entries()].filter(([, v]) => v[0] > 0).sort((a, b) => b[0] - a[0]).map(([p, [pulls, nw]]) => ({ p, pulls, nw, name: (typeof Rites !== 'undefined' && Rites.rite(p)?.name) || 'Rite ' + p }));
   },
+  // Hall of Wonders place: the server's bots and her other test heroes on the same server.
+  hall(s, pw, now = Date.now()) { let n = typeof Bots !== 'undefined' ? Bots.rank(s, pw, now) : 1; try { if (s === S && s.test && typeof tjMates === 'function') n += tjMates().filter(m => m.power > pw).length; } catch { } return n; },
   valid(test, log) {
     const okT = test === undefined || (!!test && typeof test === 'object' && (test.m === 'free' || test.m === 'paid') && Number.isFinite(test.b) && test.b >= 0 && test.b <= 1e6 && Number.isFinite(test.at) && test.at > 0);
     const okL = log === undefined || (!!log && typeof log === 'object' && Number.isInteger(log.d) && Array.isArray(log.r) && log.r.length <= this.rowMax && Array.isArray(log.p) && log.p.length <= this.buyMax && Array.isArray(log.a) && log.a.length === 6 && !!log.k && typeof log.k === 'object');
@@ -91,7 +93,16 @@ function tjModePop() {
     <button class="tj-pick${t?.m === 'free' ? ' on' : ''}" onclick="tjSet('free',0)">${denPlain}Free hero</button>
     <p class="tj-sub">Paid hero · test budget</p><div class="tj-budgets">${TestLog.budgets.map(b => `<button class="tj-pick${t?.m === 'paid' && t.b === b ? ' on' : ''}" onclick="tjSet('paid',${b})">${denPlain}€${b}</button>`).join('')}</div></div>`);
 }
-function tjSet(m, b) { TestLog.set(S, m, b); save(); document.querySelector('#modal')?.close?.(); showTestJournal(); }
+// One shared test server (2026-12-19, user agreed): the first time a hero is marked it joins the server of a hero marked before
+// (same `srv` = same server day and the same 40 bots); both stand in one Hall of Wonders, still without any transfers.
+function tjJoin() { const o = tjHeroes().find(x => !x.me && x.s.test && Number.isFinite(x.s.srv)); if (o && o.s.srv < (S.srv || Infinity)) S.srv = o.s.srv; }
+// The other heroes of this device on the same server (Hall of Wonders shows them as players).
+function tjMates() {
+  let r = null; try { r = heroRoster(); } catch { return []; } const out = [];
+  r.slots.forEach((x, i) => { if (!x || i === r.active) return; let h = null; try { h = JSON.parse(localStorage.getItem(Heroes.slotKey(i)) || 'null'); } catch { } if (!h || !h.test || h.srv !== S.srv) return; out.push({ id: 'hero' + i, name: h.name || x.name, level: TestLog.level(h), power: TestLog.power(h), face: x.face || '' }); });
+  return out;
+}
+function tjSet(m, b) { if (!S.test) tjJoin(); TestLog.set(S, m, b); save(); document.querySelector('#modal')?.close?.(); showTestJournal(); }
 function tjHeroes() {
   // Every hero on this device: the active one is S, the others are parked saves.
   let r = null; try { r = typeof heroRoster === 'function' ? heroRoster() : null; } catch { }
@@ -112,7 +123,7 @@ function showTestJournal() {
     <div class="tj-top"><button class="tj-back" data-back aria-label="Back" onclick="go(tjFrom)">‹</button><h2>Test journal</h2><button class="tj-markb" onclick="tjModePop()">${denPlain}${s.test ? 'Change mark' : 'Mark hero'}</button></div>
     <div class="tj-list">
       <div class="tj-card"><div class="tj-hh"><b>${esc(s.name)}</b>${tjMode(s)}<span>Test day ${day}${day <= 30 ? ' of 30' : ''}</span></div>${budget}</div>
-      <div class="tj-card"><h3>Today</h3><div class="tj-today"><span><i>Level</i>${lv}</span><span><i>Power</i>${tjBig(pw)}</span><span><i>Hall of Wonders</i>#${typeof Bots !== 'undefined' ? Bots.rank(s, pw) : '–'} of ${typeof Bots !== 'undefined' ? Bots.rows(s).length + 1 : '–'}</span><span><i>Today</i><b class="${gain > 0 ? 'up' : 'flat'}">${gain > 0 ? '+' + tjBig(gain) : '0'} (${tjPct(pw, t.p0).toFixed(1)}%)</b></span></div>
+      <div class="tj-card"><h3>Today</h3><div class="tj-today"><span><i>Level</i>${lv}</span><span><i>Power</i>${tjBig(pw)}</span><span><i>Hall of Wonders</i>#${TestLog.hall(s, pw)} of ${(typeof Bots !== 'undefined' ? Bots.rows(s).length : 0) + 1 + (s.test && typeof tjMates === 'function' ? tjMates().length : 0)}</span><span><i>Today</i><b class="${gain > 0 ? 'up' : 'flat'}">${gain > 0 ? '+' + tjBig(gain) : '0'} (${tjPct(pw, t.p0).toFixed(1)}%)</b></span></div>
         <div class="tj-ios">${tjInOut(t.a, 0, 'Gold')}${tjInOut(t.a, 1, 'Moon Pearls')}${tjInOut(t.a, 2, 'Prisms')}</div><div class="tj-acts">${tjActs(t.k)}</div></div>
       <div class="tj-card"><h3>Heroes side by side</h3>${cmp}</div>
       <div class="tj-card"><h3>Day by day</h3>${rows ? `<table class="tj-tab"><thead><tr><th>Day</th><th>Lv</th><th>Power</th><th>Growth</th><th>Paid</th><th>Pulls</th><th>Hall</th><th>Arena</th></tr></thead><tbody>${rows}</tbody></table>` : '<p class="tj-none">The first day closes at 00:00 UTC.</p>'}</div>
