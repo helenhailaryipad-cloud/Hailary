@@ -79,6 +79,16 @@ const PetStats = {
     else tip = 'More pet levels and stars bring more damage.';
     return { lines, tip };
   },
-  role(id) { return this.roles.find(r => r.id === id) || this.roles[0]; }
+  role(id) { return this.roles.find(r => r.id === id) || this.roles[0]; },
+  // Dungeon halls and the Cloud War hall (2026-12-19, user: "pets are not only for PvP"): the same sheet shapes the pet's bolts.
+  // Speed shortens the time between bolts (at most x`paceMax`), Crit Rate / Crit DMG crit the bolt, element power adds to it,
+  // and every Guardian pet in the team has `guardOdds` to take part of a blow meant for the hero (`guardCut`), at most `guardMax`.
+  paceMax: 1.35, elemMax: .5, guardOdds: .2, guardMax: .45, guardCut: .5,
+  dun(f) {
+    return { pace: 1 / Math.min(this.paceMax, Math.max(1, 1 + (f.speed - 100) / 300)), crit: Math.min(.6, f.crit / 100), cdmg: Math.max(1.2, f.cdmg / 100),
+      elem: 1 + Math.min(this.elemMax, f.eatk / Math.max(1, f.atk)) };
+  },
+  bolt(f, dmg, r = Math.random) { const d = this.dun(f), crit = r() < d.crit; return { dmg: Math.max(1, Math.round(dmg * d.elem * (crit ? d.cdmg : 1))), crit }; },
+  guardChance(team) { return Math.min(this.guardMax, team.filter(f => f && f.role === 'guardian').length * this.guardOdds); }
 };
 globalThis.PetStats = PetStats;

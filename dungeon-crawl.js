@@ -56,7 +56,7 @@ function crawlPets(g){
  const a=g.crawl;if(a.pets)return a.pets;
  // `slot` is the pet's Primary Pet slot (its talents and gear live there); `i` is its place in the line behind Reina.
  const team=typeof WonderGear==='undefined'||typeof S==='undefined'?[]:WonderGear.petTeam(S).slice(0,3).map((id,slot)=>({id,slot})).filter(x=>x.id);
- a.pets=team.map(({id,slot},i)=>({id,slot,i,x:petSpot(a.hero,i)[0],y:petSpot(a.hero,i)[1],cd:1.2+i*.8,kick:0,count:0,fired:false}));a.petShots=[];
+ a.pets=team.map(({id,slot},i)=>({id,slot,i,x:petSpot(a.hero,i)[0],y:petSpot(a.hero,i)[1],cd:1.2+i*.8,kick:0,count:0,fired:false,st:typeof PetStats!=='undefined'?PetStats.of(S,id):null}));a.petShots=[];
  return a.pets;
 }
 // The three pets keep their spacing as a group (user: they stood in a clump and hid each other): near the floor's edges the
@@ -144,16 +144,21 @@ function petSupport(g,dt){
   battleDamage(Math.max(1,Math.round(d)),false,'ult');battleLog(m.name+' casts '+m.skill+'!');
   if(g.ended||a.exitReady||g.transition>0)return true}
  for(const p of pets){
-  p.cd-=dt;if(p.cd>0)continue;p.cd=WonderGear.petBoltPace(S,p.slot);p.kick=PET_KICK;p.count++;
+  p.cd-=dt;if(p.cd>0)continue;p.cd=WonderGear.petBoltPace(S,p.slot)*(p.st?PetStats.dun(p.st).pace:1);p.kick=PET_KICK;p.count++;
   a.petShots.push({x:p.x+16,y:p.y-34,tx:a.enemy.x,ty:a.enemy.y-(g.enemy.boss?110:70),life:.36,max:.36,color:item(p.id).color,sz:typeof PetEvo!=='undefined'?PetEvo.size(S,p.id):1});
   const ctx={first:!p.fired,enemyRatio:g.enemy.hp/g.enemy.maxhp,boss:!!g.enemy.boss,count:p.count,charged:!!p.charged,mrShield:g.clock<(g.mrShieldUntil||0)};
-  battleDamage(WonderGear.petBolt(S,p.slot,p.id,ctx),false,ctx.crit?'crit':'pet');p.fired=true;p.charged=false;
+  let bolt=WonderGear.petBolt(S,p.slot,p.id,ctx),pc=false;if(p.st){const b=PetStats.bolt(p.st,bolt);bolt=b.dmg;pc=b.crit}
+  battleDamage(bolt,false,ctx.crit||pc?'crit':'pet');p.fired=true;p.charged=false;
   if(ctx.stun&&g.enemy.hp>0&&(typeof stunFoe!=='function'||stunFoe(g,WonderGear.talentNums.stun))){g.particles.push({text:'STUNNED',x:a.enemy.x-30,y:a.enemy.y-150,color:'#fff3a0',life:1});battleLog('Stunning Bash stuns '+g.enemy.name+'.')}
   if(ctx.poison&&g.enemy.hp>0){g.poison={until:g.clock+WonderGear.talentNums.poisonSecs,acc:0};battleLog('Toxic Blade poisons '+g.enemy.name+'.')}
   if(g.ended||a.exitReady||g.transition>0)return true;
  }
  return false;
 }
+// Pet stats in the halls (2026-12-19): a Guardian pet may take half of a blow meant for the hero.
+function petGuard(g){ if(!g.crawl||typeof PetStats==='undefined')return 1;const pets=crawlPets(g),ch=PetStats.guardChance(pets.map(p=>p.st));
+ if(!ch||Math.random()>=ch)return 1;const gp=pets.find(p=>p.st&&p.st.role==='guardian');if(gp)gp.kick=PET_KICK;
+ if(!g.auto)g.particles.push({text:'GUARD',x:g.crawl.hero.x-40,y:g.crawl.hero.y-140,color:'#9cc6ff',life:.9});return 1-PetStats.guardCut; }
 // Pet Evolution glow in the halls and the Cloud War fight: a soft radial light behind an evolved pet and a thin ring on
 // the ground, in the stage colour (Dawnborn green, Starlit blue, Mythic gold). Plain gradients, no ctx.filter (Safari).
 function petEvoRgba(hex,a){const n=parseInt(hex.slice(1),16);return 'rgba('+(n>>16)+','+(n>>8&255)+','+(n&255)+','+a+')'}
