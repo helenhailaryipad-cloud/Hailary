@@ -5676,3 +5676,5 @@ competition: a few days one game, then another, like the gachas; first place giv
   Featured Summon): shards by place `ARCADE.petShards` #1 50 (a whole pet), top 3 30, top 10 20, top 30 10, everyone who played 5, paid with the
   gold / chests in `arcadeState` and for Lagoon Gala in `partyState`. Shown on the hub banner and at the top of the ranking (`mgPrize`); "How to
   play" starts with what the games give (two rewarded runs a day, the event ranking and its pet, kids games just for fun). Placeholders.
+- Gear Crafting result card (`craftPreview`, CSS "Gear Crafting result card, bolder"; user photo of the reference's T19 card): the name alone
+  (no "T15 ·" or tier number), a rich head in the quality colour with white text, Gear Power, a gold Gear Level, the quality on a pill, larger rows.
