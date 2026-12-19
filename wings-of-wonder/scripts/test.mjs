@@ -2535,12 +2535,12 @@ vm.runInContext(`
 console.log('PASS: Chat bubbles: sixteen own bubbles, buy, tiers, wear, validation, Bubble tab.');
 
 vm.runInContext(`
-{const realSlot=ARCADE.slot;ARCADE.slot=()=>0;S=defaults();S.scales=5000;go('party');let h=$('#main').innerHTML;if(!h.includes('Lagoon Gala')||!S.party||!valid(S))throw Error('Lagoon Gala lobby');
+{const realSlot=ARCADE.slot;ARCADE.slot=()=>0;S=defaults();S.scales=5000;go('party');let h=$('#main').innerHTML;if(!h.includes('Pet Merge')||!h.includes('How to play')||!S.party||!valid(S))throw Error('Pet Merge lobby');
  partyPlay();h=$('#main').innerHTML;if(!h.includes('pp-board')||!h.includes('Party Fireworks'))throw Error('Lagoon Gala board');
  S.party.round.board=[1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0];partyMove('left');if(S.party.round.score!==20||!valid(S))throw Error('Swipe on the board');
  partyItem('potion');partyTrack();partyTrackTap('b',0);if(!S.bag||!(S.bag.chest1>0))throw Error('Tide Treasure into the bag');
  partyRankPop();partyRewardsPop();partyAchPop('gal');partyPacksPop();partyBuyPack('p1');if(S.party.packs.p1!==1)throw Error('Gift pack');
- partyAchPop('ach');go('games');if(!$('#main').innerHTML.includes('Lagoon Gala'))throw Error('Mini Games card');
+ partyAchPop('ach');go('games');if(!$('#main').innerHTML.includes('Pet Merge'))throw Error('Mini Games card');
  if(valid({...S,party:{...S.party,stamina:-1}}))throw Error('Invalid party save accepted');
  // Mini game rotation: three-day turns from Party.anchor, Lagoon Gala closed off its turn, rankings and rewards.
  ARCADE.slot=realSlot;const A=ARCADE,T=Party.anchor;
@@ -2551,7 +2551,7 @@ vm.runInContext(`
  if(S.arcade.best!==5000||S.arcade.game!=='cascade'||!valid(S))throw Error('Only the featured game counts');
  const gold0=S.gold,chest0=S.bag.chest1||0;S.arcade.slot--;arcadeState();if(S.arcade!==undefined||S.gold<=gold0)throw Error('Turn end pays rank rewards');
  if(valid({...S,arcade:{slot:1,game:'fishing',best:1,at:0}}))throw Error('Invalid arcade save accepted');
- ARCADE.slot=()=>1;go('party');if(!$('#main').innerHTML.includes('resting'))throw Error('Lagoon Gala closed off its turn');
+ ARCADE.slot=()=>1;go('party');if(!$('#main').innerHTML.includes('Opens again in'))throw Error('Pet Merge closed off its turn');
  go('games');let hub=$('#main').innerHTML;if(!hub.includes('Returns in')||!hub.includes('Jungle Trek')||!hub.includes('Up next'))throw Error('Hub shows the featured game and the closed Gala');
  arcadeRanks();
  // Castle Defense: points per kill, the clock stops at the target, the fastest time ranks (lower is better).
@@ -2563,7 +2563,7 @@ vm.runInContext(`
  if(valid({...S,defenseBest:-1}))throw Error('Invalid defense best accepted');
  ARCADE.slot=realSlot;}
 `,context);
-console.log('PASS: Lagoon Gala: lobby, board, swipe, items, Tide Treasures, mini game rotation (turns, rankings, rewards, closed Gala), ranking, rewards, gallery, packs, Mini Games card, validation.');
+console.log('PASS: Pet Merge (party): lobby with How to play, board with the finger hint, swipe, items, Point Rewards, mini game rotation (turns, rankings, rewards, closed Gala), ranking, rewards, gallery, packs, Mini Games card, validation.');
 vm.runInContext(`
 {S=defaults();S.scales=3000;go('rites');let h=$('#main').innerHTML;if(!h.includes('STAR RITES')||!h.includes('Pull ×10')||!S.rites||!valid(S))throw Error('Star Rites room');
  const r=Rites.rite(Rites.period());ritePull(10);if(S.rites.ev.pulls!==10||!$('#modalBody').innerHTML.includes('rt-card'))throw Error('Ten pulls and the result window');

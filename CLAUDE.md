@@ -5777,3 +5777,32 @@ the bottom with its background drawn on below, so the dock captions are never cu
 column fit (`homeRightFit` in app.js, after every home render and on resize): Fishing ... start under the Ranking Rush card and Daily ...
 under the last icon (the Gathering "Ball" icon hid under Daily); if that runs into the tools the Rush card drops its picture (`rush-slim`),
 then the right icons lose the time line and tighten (`rx-tight`). Portrait unchanged.
+Second look (same day, user: "now the edges are lit and the whole game looks darker"): the first version's light halo and inner feather
+are gone; the garden behind is blurred, a little dimmer and less colourful (`body::after`, z-index 0: `body::before` was hidden under
+`.world-atmosphere`), and the game casts a soft dark shadow, so the game is the brightest thing.
+
+## Home hero livelier and crisper (2026-12-19)
+User: "add animation to the character on the home screen, any of them; brighter, sharper". Deeper `hero-breathe`, wider `hero-wings`, a
+slow float in `hero-sway`, stronger `ride-sway`, a soft light pool at her feet (`.city-hero::after`, `hero-pool`), and the figure gets
+brightness 1.05 / saturate 1.14 / contrast 1.07 with a thin white rim (not when a Supreme aura already rims her). CSS "Home hero, livelier".
+
+## Rainbow Racers start lights, back lane, buttons (2026-12-19)
+User: "the racers all overlap; parallax: the others further back, colours faded; 3, 2, 1, GO like traffic lights; Boost orange; the fire
+comes from nothing; Turbo looks like Boost and should not be blue". `RC_COUNT` 3 s countdown (`rcLights`: three red lamps one a second, then
+green GO!; nobody moves before, holding Boost only revs `c.rev`); the zone banner shows after the lights. Rivals drive on a fainter back copy
+of the track scaled `RC_BACK` .78 about the player's car and lifted `RC_BACK_UP` 120 (slower scroll = parallax), drawn at .72 alpha, names
+staggered. Every car has a chrome exhaust pipe at `RC_PIPE[n]` (rocket car: its nozzle) and the flame (with a hot glow) leaves its tip; boost
+pads / Turbo burn pink. Buttons: Boost = orange pedal with a flame icon and "hold"; Turbo = crimson rocket disc with a gold ring filling with
+stars (`--p`, "⭐ n/20", "Tap!"); the hint sits at the bottom centre.
+
+## Petal Swap third look, Pet Merge, Skyling Rush polish (2026-12-19, helper agents)
+- Petal Swap (CSS "Petal Swap, third look"): one rounded font, brown / gold / green ink (no purple), painted glove hint after 5 s idle
+  (1.6 s on Lv 1-3) sliding the hinted flower; springy swaps, swell + rings + petals, board bounce, squash on landing (time-based); the map is
+  laid out in pixels from the screen width (no overlaps, nothing cut), cream sandstone road turning gold where cleared.
+- Lagoon Gala is shown as "Pet Merge" (ids `party` unchanged; Tide Treasures -> Point Rewards, Pearl Pass / Coral Crown -> Plus / Premium
+  Pass): lobby "How to play" (Swipe -> Two alike merge -> Bigger pet) + big Play; glove finger swipes a merging direction for new players
+  (`PARTY_HINT_*`, localStorage `wow-party-moves`); closed card says when it opens and what to play now; no ellipsis anywhere; light chips.
+- Skyling Rush (CSS "Skyling Rush, polish"): path / sky made seamless (`seamless()` in build-swarm-art.py) instead of mirrored copies (the
+  flipped cobblestones looked upside down); shooting range 420 + 24/lv, volleys 3 + crowd/20 bolts spread over targets (`Swarm.aimAll`), bolt
+  speed 720; muzzle flashes, streaks, impact rays, damage numbers, barrel debris, coins flying to the counter, gloomling puffs, gate flashes,
+  shake; skylings sized .88-1.12 each, bob / squash / hop / cheer / wobble, shadows and dust; the axe swings from a beam.

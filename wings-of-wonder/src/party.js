@@ -1,10 +1,10 @@
-// Lagoon Gala (renamed from Splash Party; user photos of the reference's "Pet Party" event): an event mini-game on a 4 x 4 board. Swipe up,
+// Pet Merge (shown name since 2026-12-19, owner: "call things by their names"; was Lagoon Gala / Splash Party; code ids `party`; user photos of the reference's "Pet Party" event): an event mini-game on a 4 x 4 board. Swipe up,
 // down, left or right: all pets slide, two identical pets that meet merge into the next of eleven tiers (our own
 // familiar paintings) and give synthesis points. Each move costs 1 stamina (recovers over time, back to full at 00:00
 // UTC, Stamina Potions add more). Party Fireworks, Party Cake and the Magic Wand help; each item has a limit per
 // round. A full board with no moves is a deadlock: use an item or start a new round (that finalizes the score). The
 // event lasts a week: the best round score ranks Reina against AI adventurers, the total points of all rounds open the
-// Tide Treasures track (Basic free, Pearl Pass and Coral Crown unlocked for prisms), tiers reached pay achievements, and the
+// Point Rewards track (Free, Plus Pass and Premium Pass unlocked for prisms; was Tide Treasures), tiers reached pay achievements, and the
 // final rank pays personal rewards when the event ends. Event items are cleared when it ends. All numbers are
 // placeholders. Rules first (pure, tested by scripts/test-party.mjs), the screen below the PARTY_UI marker.
 const Party = {
@@ -184,7 +184,7 @@ function partyGifts(give) { if (typeof bagArtVars === 'function') bagArtVars(); 
 // State with the clock applied; pays the final result of a finished event week once.
 function partyState() {
   const old = S.party?.period, { v, due } = Party.roll(S.party, Date.now());
-  if (due && due.give) { partyPay(due.give, v); if (typeof ARCADE !== 'undefined' && Number.isFinite(old)) { const pet = ARCADE.pet(old), n = ARCADE.shardsFor(due.rank); WonderGear.addPetShards(S, pet, n); } if (WonderGear.socialNote) WonderGear.socialNote(S, `Lagoon Gala ended: rank ${due.rank}, rewards sent to the bag.`); toast('Lagoon Gala rewards: rank ' + due.rank); if (due.rank === 1 && typeof titleGrant === 'function') titleGrant('lagoon'); }
+  if (due && due.give) { partyPay(due.give, v); if (typeof ARCADE !== 'undefined' && Number.isFinite(old)) { const pet = ARCADE.pet(old), n = ARCADE.shardsFor(due.rank); WonderGear.addPetShards(S, pet, n); } if (WonderGear.socialNote) WonderGear.socialNote(S, `Pet Merge event ended: rank ${due.rank}, rewards sent to the bag.`); toast('Pet Merge rewards: rank ' + due.rank); if (due.rank === 1 && typeof titleGrant === 'function') titleGrant('lagoon'); }
   S.party = v; return v;
 }
 function partyPay(give, v = S.party) {
@@ -212,28 +212,75 @@ function showParty() {
   partyMark('lobby');
   partyView = 'lobby'; partyWandArmed = false; const v = partyState(); save();
   const rank = Party.rankOf(v.best, v.bestAt, v.period), claim = partyClaimable(v);
-  const crew = [5, 8, 10, 3, 1].map((t, i) => `<img class="pp-pet pp-pet${i}" src="${partyArt(t)}" alt="${Party.tiers[t - 1][1]}">`).join('');
   $('#main').innerHTML = `<section class="pp-room" style="--ppbg:url('${artPath('comp-party-bg')}')">
    <div class="pp-top"><button data-back aria-label="Back" onclick="go('games')">‹</button><span class="pp-time">${partyClock(Party.ends(v.period) - Date.now())}</span><span class="pp-wallet">${uiIcon('prism')}<b>${fmt(S.scales || 0)}</b></span></div>
-   <h1 class="pp-title">Lagoon Gala</h1>
+   <h1 class="pp-title">Pet Merge</h1>
    <div class="pp-score"><span>My Point: <b>${fmt(v.best)}</b></span><span>My Rank: <b>${rank || 'None'}</b></span></div>
    <button class="pp-side pp-help" onclick="partyRules()">${denPlain}?</button>
-   <button class="pp-side pp-gifts" onclick="partyTrack()">${denPlain}<i>🎁</i><small>Tide Treasures</small>${claim.track ? '<em></em>' : ''}</button>
-   <div class="pp-passes"><button class="a ${v.unlock.a ? 'on' : ''}" onclick="partyUnlock('a')">${denPlain}<img src="${partyArt(10)}" alt=""><span>Pearl<br>Pass</span>${v.unlock.a ? '<b>✓</b>' : ''}</button><button class="h ${v.unlock.h ? 'on' : ''}" onclick="partyUnlock('h')">${denPlain}<img src="${partyArt(11)}" alt=""><span>Coral<br>Crown</span>${v.unlock.h ? '<b>✓</b>' : ''}</button></div>
-   <div class="pp-crew">${crew}</div>
-   <button class="pp-start" onclick="partyPlay()">${denPlain}${v.round.score || v.round.board.filter(Boolean).length > 2 ? 'Continue' : 'Start game'}</button>
+   <button class="pp-side pp-gifts" onclick="partyTrack()">${denPlain}<i>🎁</i><small>Point Rewards</small>${claim.track ? '<em></em>' : ''}</button>
+   <div class="pp-passes"><button class="a ${v.unlock.a ? 'on' : ''}" onclick="partyUnlock('a')">${denPlain}<img src="${partyArt(10)}" alt=""><span>Plus<br>Pass</span>${v.unlock.a ? '<b>✓</b>' : ''}</button><button class="h ${v.unlock.h ? 'on' : ''}" onclick="partyUnlock('h')">${denPlain}<img src="${partyArt(11)}" alt=""><span>Premium<br>Pass</span>${v.unlock.h ? '<b>✓</b>' : ''}</button></div>
+   ${partyHow()}
+   <button class="pp-start pmg-play" onclick="partyPlay()">${denPlain}<i>▶</i>${v.round.score || v.round.board.filter(Boolean).length > 2 ? 'Continue' : 'Play'}</button>
    <div class="pp-bar"><button onclick="partyRewardsPop()">${denPlain}<i>🏅</i><small>Rewards</small></button><button onclick="partyRankPop()">${denPlain}<i>🏆</i><small>Rank</small></button>
     <button onclick="partyPacksPop()">${denPlain}<i>💎</i><small>Gift Pack</small></button><button onclick="partyAchPop()">${denPlain}<i>⭐</i><small>Achievements</small>${claim.ach ? '<em></em>' : ''}</button></div>
   </section>`;
   partyStop(); partyTimer = setInterval(partyTick, 1000); partyTick();
 }
 function partyClaimable(v) { return { track: Party.track.some((row, i) => Party.trackOpen(v, i) && (!v.track.b.includes(i) || (v.unlock.a && !v.track.a.includes(i)) || (v.unlock.h && !v.track.h.includes(i)))), ach: Object.keys(Party.achieve).some(t => v.reach >= +t && !v.ach.includes(+t)) }; }
-// Between its turns in the mini game rotation (ARCADE in app.js) the lagoon is closed: when it returns and what runs now.
+// Between its turns in the mini game rotation (ARCADE in app.js) Pet Merge is closed: when it opens again (time left and
+// the local day / hour) and what to play now instead.
 function partyClosed() {
   partyView = 'lobby'; const back = ARCADE.nextStart('party'), now = MINI_GAMES.find(r => r[0] === ARCADE.game(ARCADE.slot()));
+  let when = ''; try { when = new Date(back).toLocaleString(undefined, { weekday: 'long', hour: '2-digit', minute: '2-digit' }); } catch {}
   $('#main').innerHTML = `<section class="pp-room pp-closed" style="--ppbg:url('${artPath('comp-party-bg')}')"><div class="pp-top"><button data-back aria-label="Back" onclick="go('games')">‹</button></div>
-   <div class="pp-closed-card"><h1 class="pp-title">Lagoon Gala</h1><p>The lagoon is resting. It returns in <b>${partyClock(back - Date.now()).replace(/ \d+s$/, '')}</b>.</p>
-   <p>Now on: <b>${now[2]}</b></p><button class="primary" onclick="go('${now[0]}')">${denPlain}Play ${now[2]}</button></div></section>`;
+   <div class="pp-closed-card pmg-closed"><h1 class="pp-title">Pet Merge</h1><p class="pmg-cl-why">Closed now: it is a ${ARCADE.days}-day event and the mini games take turns.</p>
+   <p class="pmg-cl-when">Opens again in <b>${partyClock(back - Date.now()).replace(/ \d+s$/, '')}</b>${when ? `<small>${esc(when)}</small>` : ''}</p>
+   <p class="pmg-cl-now">Play now instead: <b>${now[2]}</b></p><button class="primary" onclick="go('${now[0]}')">${denPlain}▶ Play ${now[2]}</button></div></section>`;
+}
+// How to play on the lobby: three steps with the real pets (swipe, two alike merge, a bigger pet and points).
+function partyHow() {
+  const p = t => `<img src="${partyArt(t)}" alt="${Party.tiers[t - 1][1]}">`;
+  return `<div class="pmg-how"><b class="pmg-how-h">How to play</b><ol>
+   <li><span class="pmg-pic pmg-s1">${p(1)}<i class="pmg-arrow">➜</i><img class="pmg-glove" src="${artPath('tut-hand')}" alt=""></span><b>Swipe</b><small>All pets slide</small></li>
+   <li><span class="pmg-pic pmg-s2">${p(1)}<i class="pmg-plus">+</i>${p(1)}</span><b>Two alike merge</b><small>${Party.tiers[0][1]} + ${Party.tiers[0][1]}</small></li>
+   <li><span class="pmg-pic pmg-s3">${p(2)}<i class="pmg-pts">+${Party.points(2)}</i></span><b>Bigger pet</b><small>More points</small></li></ol></div>`;
+}
+// Finger hint on the board (owner: "show the player with a little finger what to press"): a new player (fewer than
+// PARTY_HINT_NEW moves on this device) sees a glove swipe across the board in a direction that merges two pets, with
+// one short line; it stops on the first touch and comes back after PARTY_HINT_IDLE ms without a move (until
+// PARTY_HINT_UNTIL moves). Moves are counted per device (localStorage wow-party-moves).
+const PARTY_HINT_NEW = 3, PARTY_HINT_IDLE = 8000, PARTY_HINT_UNTIL = 60;
+let partyHintT = 0;
+function partyMoves() { try { return +localStorage.getItem('wow-party-moves') || 0; } catch { return PARTY_HINT_UNTIL; } }
+function partyMoveCount() { try { localStorage.setItem('wow-party-moves', String(partyMoves() + 1)); } catch {} }
+// The swipe to show: the first direction that merges a pair, else the first that moves anything.
+function partyHintDir(board) {
+  let any = null;
+  for (const d of ['left', 'right', 'up', 'down']) {
+    const s = Party.slide(board, d); if (!s.moved) continue; if (s.merges.length) return { d, m: s.merges[0], at: s.merges[0].at };
+    // no pair yet: point at a pet that really slides (an empty cell in front of it)
+    if (!any) for (const line of Party.lines(d)) { const k = line.findIndex((i, n) => n > 0 && board[i] && line.slice(0, n).some(j => !board[j])); if (k > 0) { any = { d, m: null, at: line[k] }; break; } }
+  }
+  return any;
+}
+function partyHintOff() { clearTimeout(partyHintT); if (typeof document === 'undefined' || !document.querySelectorAll) return; document.querySelectorAll('.pmg-finger,.pmg-trail').forEach(e => e.remove()); document.querySelectorAll('.pmg-pair').forEach(e => e.classList.remove('pmg-pair')); const h = document.querySelector('#ppHint'); if (h) h.classList.remove('pmg-on'); }
+function partyHintArm(wait) {
+  partyHintOff(); const v = S.party; if (!v || v.round.over || partyWandArmed) return;
+  const n = partyMoves(); if (n >= PARTY_HINT_UNTIL) return;
+  partyHintT = setTimeout(partyHintShow, wait ?? (n < PARTY_HINT_NEW ? 700 : PARTY_HINT_IDLE));
+}
+function partyHintShow() {
+  if (screen !== 'party' || partyView !== 'board') return;
+  if (document.querySelector('#modal[open]')) return partyHintArm(3000);
+  const b = document.querySelector?.('#ppBoard'), v = S.party; if (!b || !b.insertAdjacentHTML || !v || v.round.over || partyWandArmed || !v.stamina) return;
+  const h = partyHintDir(v.round.board); if (!h) return;
+  const N = Party.size, c = k => (k + .5) / N * 100, at = h.at, row = Math.floor(at / N), col = at % N;
+  const horiz = h.d === 'left' || h.d === 'right', a = 84, z = 16;
+  const [x0, y0, x1, y1] = horiz ? (h.d === 'left' ? [a, c(row), z, c(row)] : [z, c(row), a, c(row)]) : (h.d === 'up' ? [c(col), a, c(col), z] : [c(col), z, c(col), a]);
+  if (h.m) Party.lines(h.d).find(l => l.includes(h.m.at)).filter(i => v.round.board[i] === h.m.tier - 1).forEach(i => b.children[i]?.querySelector('.pp-tile')?.classList.add('pmg-pair'));
+  const pos = `--x0:${x0}%;--y0:${y0}%;--x1:${x1}%;--y1:${y1}%`;
+  b.insertAdjacentHTML('beforeend', `<i class="pmg-trail ${horiz ? 'h' : 'v'}" style="${pos}"></i><img class="pmg-finger" style="${pos}" src="${artPath('tut-hand')}" alt="">`);
+  const t = document.querySelector('#ppHint'); if (t) { t.textContent = 'Swipe to slide all pets — two alike merge!'; t.classList.add('pmg-on'); }
 }
 function partyPlay() { if (typeof arcadeOpen === 'function' && !arcadeOpen('party')) return partyClosed(); screenChangedAt = Date.now(); partyView = 'board'; partyMark('board'); partyBoard(); }
 function partyBoard(fx = null) {
@@ -242,27 +289,27 @@ function partyBoard(fx = null) {
   const items = Party.itemIds.map(id => `<button class="pp-item ${partyWandArmed && id === 'wand' ? 'armed' : ''}" onclick="partyItem('${id}')" aria-label="${Party.items[id].name}">${denPlain}${partyIcon(id, v.items[id] || 0)}<small>${r.used[id] || 0}/${Party.roundLimit[id]}</small></button>`).join('');
   $('#main').innerHTML = `<section class="pp-room pp-play" style="--ppbg:url('${artPath('comp-party-bg')}')">
    <div class="pp-top"><button data-back aria-label="Back" onclick="showParty()">‹</button><span class="pp-time">${partyClock(Party.ends(v.period) - Date.now())}</span><span class="pp-wallet">${partyIcon('potion')}<b>${v.stamina}</b></span></div>
-   <div class="pp-hud"><span>Score<b>${fmt(r.score)}</b></span><span>Best<b>${fmt(v.best)}</b></span><span>Top pet<b>${r.top ? Party.tiers[r.top - 1][1] : '—'}</b></span><span class="${v.stamina ? '' : 'pp-zero'}">Stamina<b>${v.stamina}/${Party.staminaMax}</b></span></div>
+   <div class="pp-hud"><span>Score<b>${fmt(r.score)}</b></span><span>Best<b>${fmt(v.best)}</b></span><span class="pmg-tophud">Top pet<b class="pmg-top">${r.top ? Party.tiers[r.top - 1][1] : '—'}</b></span><span class="pmg-stam ${v.stamina ? '' : 'pp-zero'}">Stamina<b>${v.stamina}<small>/${Party.staminaMax}</small></b></span></div>
    <div class="pp-board" id="ppBoard">${cells}${r.over ? `<div class="pp-dead"><h2>Deadlock!</h2><p>No moves left. Use an item or start a new round (your score ${fmt(r.score)} is kept as a result).</p><button onclick="partyRestart()">${denPlain}New round</button></div>` : ''}</div>
    ${fx?.points ? `<div class="pp-float">+${fx.points}</div>` : ''}
-   <p class="pp-hint">${partyWandArmed ? 'Tap a pet to raise it one tier.' : 'Swipe on the board (or use the arrow keys) to move all pets.'}</p>
+   <p class="pp-hint" id="ppHint">${partyWandArmed ? 'Tap a pet to raise it one tier.' : 'Swipe: all pets slide. Two alike merge into a bigger pet.'}</p>
    <div class="pp-items">${items}</div>
    <div class="pp-bar pp-gamebar"><button onclick="partyGallery()">${denPlain}<i>📖</i><small>Gallery</small></button><button onclick="partyAskRestart()">${denPlain}<i>↻</i><small>New round</small></button><button onclick="partyRules()">${denPlain}<i>?</i><small>Rules</small></button></div>
   </section>`;
   const b = $('#ppBoard'); if (b) { b.addEventListener('pointerdown', partyDown); b.addEventListener('pointerup', partyUp); b.addEventListener('pointercancel', () => partyTouch = null); }
-  partyStop(); partyTimer = setInterval(partyTick, 1000);
+  partyStop(); partyTimer = setInterval(partyTick, 1000); partyHintArm();
 }
-function partyDown(e) { partyTouch = { x: e.clientX, y: e.clientY }; }
+function partyDown(e) { partyTouch = { x: e.clientX, y: e.clientY }; partyHintOff(); }
 function partyUp(e) {
   if (!partyTouch) return; const dx = e.clientX - partyTouch.x, dy = e.clientY - partyTouch.y; partyTouch = null;
-  if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return partyHintArm();
   partyMove(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
 }
 function partyMove(dir) {
   if (screen !== 'party' || partyView !== 'board') return;
   const v = S.party, res = Party.swipe(v, dir);
-  if (!res.ok) { if (res.err === 'stamina') partyNoStamina(); return; }
-  save(); partyBoard(res);
+  if (!res.ok) { if (res.err === 'stamina') partyNoStamina(); else partyHintArm(); return; }
+  partyMoveCount(); save(); partyBoard(res);
   const top = res.merges.reduce((m, x) => Math.max(m, x.tier), 0);
   if (top >= 6 && top === v.round.top && res.merges.some(m => m.tier === top)) toast(Party.tiers[top - 1][1] + ' joined the party!');
 }
@@ -271,7 +318,7 @@ function partyNoStamina() {
   const v = S.party, have = v.items.potion || 0, used = v.round.used.potion || 0, lim = Party.roundLimit.potion, next = Party.nextStamina(v);
   const can = have > 0 && used < lim, midnight = Math.ceil((Math.floor(Date.now() / 864e5) + 1) * 864e5 - Date.now());
   popup(`<h2>Out of stamina</h2><p class="pp-p">Every move costs 1 stamina. You have 0.</p><ul class="pp-rules"><li>+1 stamina in ${Math.max(1, Math.ceil(next / 60000))} min (one every 5 minutes)</li><li>Full ${Party.staminaMax} at 00:00 UTC, in ${partyClock(midnight)}</li><li>Stamina Potion: +${Party.potionStamina} (you have ${have}, used ${used}/${lim} this round)</li></ul>
-   <div class="pp-row">${can ? `<button class="primary" onclick="document.querySelector('#modal').close();partyItem('potion')">${denPlain}Drink a potion (+${Party.potionStamina})</button>` : ''}<button onclick="document.querySelector('#modal').close()">${denPlain}Wait</button></div>${have ? '' : '<p class="pp-p">More potions: Heavenly Gifts and Gift Packs.</p>'}`);
+   <div class="pp-row">${can ? `<button class="primary" onclick="document.querySelector('#modal').close();partyItem('potion')">${denPlain}Drink a potion (+${Party.potionStamina})</button>` : ''}<button onclick="document.querySelector('#modal').close()">${denPlain}Wait</button></div>${have ? '' : '<p class="pp-p">More potions: Point Rewards and Gift Packs.</p>'}`);
 }
 function partyKey(e) { if (screen === 'party' && partyView === 'board' && !document.querySelector('#modal[open]')) { const d = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' }[e.key]; if (d) { e.preventDefault(); partyMove(d); } } }
 if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('keydown', partyKey);
@@ -279,7 +326,7 @@ function partyItem(id) {
   const v = S.party;
   if (id === 'wand') { if ((v.items.wand || 0) < 1) return toast('No Magic Wand'); partyWandArmed = !partyWandArmed; return partyBoard(); }
   const res = Party.useItem(v, id);
-  if (!res.ok) return toast({ none: 'None left: Tide Treasures and Gift Packs give more', limit: 'Limit for this round reached', empty: 'The board is empty', nothing: 'No tier 1 pets on the board' }[res.err] || 'Cannot use now');
+  if (!res.ok) return toast({ none: 'None left: Point Rewards and Gift Packs give more', limit: 'Limit for this round reached', empty: 'The board is empty', nothing: 'No tier 1 pets on the board' }[res.err] || 'Cannot use now');
   save(); partyBoard(); toast(Party.items[id].name + ' used');
 }
 function partyTileTap(i) {
@@ -288,18 +335,18 @@ function partyTileTap(i) {
   if (!res.ok) { partyBoard(); return toast(res.err === 'limit' ? 'Limit for this round reached' : 'This pet cannot rise'); }
   save(); partyBoard({ merges: [{ at: i, tier: S.party.round.board[i] }] });
 }
-function partyAskRestart() { popup(`<h2>New round?</h2><p class="pp-p">Your score of this round (${fmt(S.party.round.score)}) stays as a result. Synthesis points and item uses start again; stamina is kept.</p><div class="pp-row"><button class="primary" onclick="partyRestart()">${denPlain}New round</button><button onclick="document.querySelector('#modal').close()">${denPlain}Keep playing</button></div>`); }
+function partyAskRestart() { popup(`<h2>New round?</h2><p class="pp-p">Your score of this round (${fmt(S.party.round.score)}) stays as a result. Points and item uses start again; stamina is kept.</p><div class="pp-row"><button class="primary" onclick="partyRestart()">${denPlain}New round</button><button onclick="document.querySelector('#modal').close()">${denPlain}Keep playing</button></div>`); }
 function partyRestart() { document.querySelector('#modal')?.close?.(); Party.restart(S.party); save(); partyBoard(); }
 function partyRules() {
-  popup(`<h2>Lagoon Gala</h2><ol class="pp-rules"><li>Swipe up, down, left or right: every pet on the board slides.</li><li>Each move costs 1 stamina. It recovers over time (+1 every 5 minutes) and refills to ${Party.staminaMax} at 00:00 UTC. Stamina Potions add more.</li>
-  <li>Two identical pets that meet merge into the next tier and give synthesis points (tier n: +${Party.points(1)} x n).</li><li>Party Fireworks, Party Cake and the Magic Wand make merging easier; each item has a limit per round.</li>
+  popup(`<h2>Pet Merge · How to play</h2><ol class="pp-rules"><li>Swipe up, down, left or right: every pet on the board slides.</li><li>Each move costs 1 stamina. It recovers over time (+1 every 5 minutes) and refills to ${Party.staminaMax} at 00:00 UTC. Stamina Potions add more.</li>
+  <li>Two identical pets that meet merge into the next tier and give points (tier n: +${Party.points(1)} x n).</li><li>Party Fireworks, Party Cake and the Magic Wand make merging easier; each item has a limit per round.</li>
   <li>When the board is full and nothing can move, it is a deadlock: use an item or start a new round.</li><li>A new round keeps the old score as a result. The ranking uses your best round score; whoever reached it first ranks higher on a tie.</li>
-  <li>All points of all rounds open the Tide Treasures. Tier achievements pay once per event.</li><li>The event lasts ${Party.eventDays} days. Personal rewards are sent when it ends; event items are cleared then.</li><li>Everyone else on the ranking is an AI adventurer.</li></ol>`);
+  <li>All points of all rounds open the Point Rewards. Tier achievements pay once per event.</li><li>The event lasts ${Party.eventDays} days. Personal rewards are sent when it ends; event items are cleared then.</li><li>Everyone else on the ranking is an AI adventurer.</li></ol>`);
 }
 function partyTrack() {
   const v = S.party, col = (row, c, i) => { const got = v.track[c].includes(i), open = Party.trackOpen(v, i), locked = c !== 'b' && !v.unlock[c];
     return `<button class="pp-cellg ${c} ${got ? 'got' : ''} ${open && !got && !locked ? 'ready' : ''}" onclick="partyTrackTap('${c}',${i})">${denPlain}${partyGifts(row[c])}${locked ? '<i class="pp-lock">🔒</i>' : got ? '<i class="pp-tick">✓</i>' : ''}</button>`; };
-  popup(`<div class="pp-track"><h2>Tide Treasures</h2><div class="pp-thead"><span>Basic</span><button onclick="partyUnlock('a')" ${v.unlock.a ? 'disabled' : ''}>${denPlain}Pearl Pass ${v.unlock.a ? '✓' : '🔒 ' + Party.unlock.a}</button><button onclick="partyUnlock('h')" ${v.unlock.h ? 'disabled' : ''}>${denPlain}Coral Crown ${v.unlock.h ? '✓' : '🔒 ' + Party.unlock.h}</button></div>
+  popup(`<div class="pp-track"><h2>Point Rewards</h2><div class="pp-thead"><span>Basic</span><button onclick="partyUnlock('a')" ${v.unlock.a ? 'disabled' : ''}>${denPlain}Plus Pass ${v.unlock.a ? '✓' : '🔒 ' + Party.unlock.a}</button><button onclick="partyUnlock('h')" ${v.unlock.h ? 'disabled' : ''}>${denPlain}Premium Pass ${v.unlock.h ? '✓' : '🔒 ' + Party.unlock.h}</button></div>
    <div class="pp-tlist">${Party.track.map((row, i) => `<div class="pp-trow ${Party.trackOpen(v, i) ? 'open' : ''} ${Party.track[i + 1] && Party.trackOpen(v, i + 1) ? 'next' : ''}">${col(row, 'b', i)}<span class="pp-at ${Party.trackOpen(v, i) ? 'on' : ''}"><i>${fmt(row.at)}</i></span>${col(row, 'a', i)}${col(row, 'h', i)}</div>`).join('')}</div>
    <p class="pp-total">Total points earned: <b>${fmt(v.total)}</b> · unlocks cost prisms</p></div>`);
 }
@@ -312,7 +359,7 @@ function partyTrackTap(c, i) {
 // level rewards after purchase", "Returned immediately after purchase", price button). Our price is in prisms.
 function partyUnlock(c) {
   const v = S.party; if (v.unlock[c]) return partyTrack();
-  const name = c === 'a' ? 'Pearl Pass' : 'Coral Crown', open = Party.colGifts(v, c, true);
+  const name = c === 'a' ? 'Plus Pass' : 'Premium Pass', open = Party.colGifts(v, c, true);
   popup(`<div class="pp-offer ${c}" style="--ppbg:url('${artPath('comp-party-bg')}')"><img class="pp-offer-pet" src="${partyArt(c === 'a' ? 10 : 11)}" alt="">
    <span class="pp-value">Value ${uiIcon('prism')} ${fmt(Party.value[c])}</span><h2>${name}</h2>
    <div class="pp-offer-box"><small>All available rewards after purchase</small><div class="pp-gl pp-scroll">${partyGifts(Party.colGifts(v, c, false))}</div>
@@ -322,7 +369,7 @@ function partyUnlock(c) {
 }
 function partyUnlockBuy(c) {
   const v = S.party; if (!Party.unlockCol(v, S, c)) return toast('Not enough prisms (' + Party.unlock[c] + ')');
-  save(); wallet(); partyTrack(); toast((c === 'a' ? 'Pearl Pass' : 'Coral Crown') + ' unlocked');
+  save(); wallet(); partyTrack(); toast((c === 'a' ? 'Plus Pass' : 'Premium Pass') + ' unlocked');
 }
 function partyPacksPop() {
   const v = S.party;
@@ -348,7 +395,7 @@ let partyAchTab = 'ach';
 function partyAchPop(tab = partyAchTab) {
   partyAchTab = tab; const v = S.party;
   const ach = Object.entries(Party.achieve).map(([t, give]) => { t = +t; const done = v.reach >= t, got = v.ach.includes(t);
-    return `<div class="pp-ach"><span class="pp-achpet"><img src="${partyArt(t)}" alt=""><b>${t}</b></span><div><small>${Party.tiers[t - 1][1]} synthesized once in a single game (${done ? 1 : 0}/1)</small><div class="pp-gl">${partyGifts(give)}</div></div>
+    return `<div class="pp-ach"><span class="pp-achpet"><img src="${partyArt(t)}" alt=""><b>${t}</b></span><div><small>${Party.tiers[t - 1][1]} made once in a single round (${done ? 1 : 0}/1)</small><div class="pp-gl">${partyGifts(give)}</div></div>
      <button class="${got ? 'got' : done ? 'ready' : 'undone'}" ${got || !done ? 'disabled' : ''} onclick="partyAchClaim(${t})">${denPlain}${got ? 'Claimed' : done ? 'Claim' : 'Undone'}</button></div>`; }).join('');
   const gal = Party.tiers.slice(0, -1).map((x, i) => `<div class="pp-gal"><span class="pp-achpet"><img src="${partyArt(i + 1)}" alt=""><b>${i + 1}</b></span><i>+</i><span class="pp-achpet"><img src="${partyArt(i + 1)}" alt=""><b>${i + 1}</b></span><i>➜</i><span class="pp-achpet"><img src="${partyArt(i + 2)}" alt=""><b>${i + 2}</b></span><em>Point +${Party.points(i + 2)}<small>${Party.tiers[i + 1][1]}</small></em></div>`).join('');
   popup(`<h2>${tab === 'ach' ? 'Achievements' : 'Gallery'}</h2><div class="pp-achlist">${tab === 'ach' ? ach : gal}</div>

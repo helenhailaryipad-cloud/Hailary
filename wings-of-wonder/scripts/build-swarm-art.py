@@ -10,6 +10,8 @@
 - swarm-castle.png / swarm-castle-won.png -> swarm-castle.webp / swarm-castle-won.webp (one crop box, so they line up),
 - swarm-path.png (the causeway strip) -> swarm-path.webp (cropped to the strip; prints where grass and stone are),
 - swarm-sky.png -> swarm-sky.webp (1024 x 1536 q93), swarm-cover.png -> swarm-cover.webp (1536 x 1024 q93).
+- the path and the sky repeat up the screen: both are made seamless top to bottom (`seamless`: the last rows fade into the first),
+  so the game no longer mirrors every second copy (mirrored stones were lit from below and read as upside down).
     python3 scripts/build-swarm-art.py
 """
 from pathlib import Path
@@ -51,6 +53,21 @@ def atlas(pieces, cell, pad, bottom, common):
             out.alpha_composite(c, (x, y))
     return out
 
+def seamless(im, band, feather=5):
+    """a picture that tiles top to bottom (image quilting): its last `band` rows and its first rows overlap, and a cut runs across
+    where the two agree best (along the mortar between stones, through the clouds), softened over a few rows; `band` rows shorter"""
+    a = np.array(im).astype(np.float32); h, w = a.shape[:2]; A, B = a[h - band:], a[:band]
+    cost = np.abs(A[..., :3] - B[..., :3]).sum(-1); cost[:12] += 1e5; cost[-12:] += 1e5   # never cut at the very ends
+    acc = cost.copy(); back = np.zeros((band, w), np.int64)
+    for x in range(1, w):
+        prev = acc[:, x - 1]; up = np.r_[np.inf, prev[:-1]]; dn = np.r_[prev[1:], np.inf]; st = np.stack([up, prev, dn])
+        k = st.argmin(0); back[:, x] = np.arange(band) + k - 1; acc[:, x] += st[k, np.arange(band)]
+    seam = np.zeros(w, np.int64); seam[-1] = acc[:, -1].argmin()
+    for x in range(w - 1, 0, -1): seam[x - 1] = back[seam[x], x]
+    r = np.arange(band)[:, None]; t = np.clip((r - seam[None, :]) / feather + .5, 0, 1)[..., None]   # 0 = the bottom rows (A), 1 = the top rows (B)
+    head = A * (1 - t) + B * t
+    return Image.fromarray(np.clip(np.concatenate([head, a[band:h - band]]), 0, 255).round().astype(np.uint8), im.mode)
+
 def save(im, name, q=94):
     im.save(OUT/f'{name}.webp', quality=q, method=6); print(name, im.size)
 
@@ -64,9 +81,9 @@ b1, b2 = c1.getchannel('A').point(lambda v: 255 if v > 30 else 0).getbbox(), c2.
 box = (min(b1[0], b2[0]), min(b1[1], b2[1]), max(b1[2], b2[2]), max(b1[3], b2[3]))
 save(c1.crop(box), 'swarm-castle'); save(c2.crop(box), 'swarm-castle-won')
 p = clean(Image.open(SRC/'swarm-path.png'), 30, 120); pb = p.getchannel('A').point(lambda v: 255 if v > 30 else 0).getbbox()
-p = p.crop((pb[0], 0, pb[2], p.height)); save(p, 'swarm-path')
+p = seamless(p.crop((pb[0], 0, pb[2], p.height)), 220); save(p, 'swarm-path')
 row = np.array(p)[p.height//2]; g = (row[:, 1].astype(int) - row[:, 0] > 25) & (row[:, 3] > 100)
 gx = np.where(g)[0]; mid = p.width//2
 print('path width', p.width, 'grass left ends', gx[gx < mid].max() if (gx < mid).any() else '-', 'grass right starts', gx[gx > mid].min() if (gx > mid).any() else '-')
-Image.open(SRC/'swarm-sky.png').convert('RGB').save(OUT/'swarm-sky.webp', quality=93, method=6); print('swarm-sky')
+seamless(Image.open(SRC/'swarm-sky.png').convert('RGB'), 300).save(OUT/'swarm-sky.webp', quality=93, method=6); print('swarm-sky')
 Image.open(SRC/'swarm-cover.png').convert('RGB').save(OUT/'swarm-cover.webp', quality=93, method=6); print('swarm-cover')
