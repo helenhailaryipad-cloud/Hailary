@@ -23057,3 +23057,5 @@ html body[data-screen=dungeon] #stage #main .crawl-list.cloud-list .cl-row.down 
 #stage .tp-body{grid-auto-rows:max-content}
 /* Star Rites: the big title overlapped the Record button and swallowed its taps. */
 #stage .ra-room h1{pointer-events:none}
+/* Cloud War reward limit reached (2026-12-19) */
+#stage b.cw-capped{color:#c0392b}

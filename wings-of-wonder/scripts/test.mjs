@@ -2239,7 +2239,11 @@ console.log('PASS: Sky Contest Totem War: tally formula, full fight, orders, tot
 
 vm.runInContext(`
 {const r=WonderGear,T0=Date.UTC(2026,10,21,21,10),hour=36e5,day=864e5;
- S=defaults();if(S.cloud!==undefined||!valid(S)||r.cloudRound(T0)!=='2026-11-21T21'||r.cloudRoundEnds(T0)!==Date.UTC(2026,10,21,22))throw Error('Round clock');
+ S=defaults();if(S.cloud!==undefined||!valid(S)||r.cloudRound(T0)!=='2026-11-21T19'||r.cloudRoundEnds(T0)!==Date.UTC(2026,10,22,0))throw Error('Round clock (windows)');
+ {const w=r.cloudWin(Date.UTC(2026,10,21,19,30));if(!w.open||w.end!==Date.UTC(2026,10,21,20,30)||r.cloudRound(Date.UTC(2026,10,21,19,30))!=='2026-11-21T19'||r.cloudWin(T0).open||r.cloudWin(Date.UTC(2026,10,22,0,40)).last!==Date.UTC(2026,10,22,0))throw Error('Cloud War windows')}
+ {const K=defaults();let paid=0;for(let i=0;i<7;i++)paid+=r.cloudKill(K,'Boss',90,T0).gain?1:0;const c=r.cloudKill(K,'Boss',90,T0);if(paid!==r.cloudRewardCap.Boss||!c.capped||c.gain||r.cloudState(K,T0).rk.Boss!==5||!r.cloudKill(K,'Guard',30,T0).gain||r.cloudState(K,T0+day).rk.Boss||!valid(K))throw Error('Daily reward limit per kind of defender');
+  if(valid({...K,cloud:{...K.cloud,rk:{Boss:6}}})||valid({...K,cloud:{...K.cloud,rk:{Dragon:1}}}))throw Error('Invalid reward counts accepted')}
+ WOW_CLOUD_OPEN=true;
  // Carnage Points are capped per UTC day and pay the same number of Cloud Tokens.
  if(r.cloudGain(S,390,T0)!==390||r.cloudGain(S,1000,T0)!==810||r.cloudGain(S,30,T0)!==0||r.cloudState(S,T0).carnage!==1200||r.cloudState(S,T0).tokens!==Math.round(390*MustDo.timedMul('tokens',T0))+Math.round(810*MustDo.timedMul('tokens',T0)))throw Error('Carnage cap (tokens +50% in the Cloud Surge window, T0 is 21:10 UTC)');
  if(r.cloudState(S,T0+day).carnage!==0||r.cloudState(S,T0+day).tokens!==Math.round(390*MustDo.timedMul('tokens',T0))+Math.round(810*MustDo.timedMul('tokens',T0)))throw Error('Daily reset keeps tokens');
@@ -2251,12 +2255,12 @@ vm.runInContext(`
  S.cloud.tokens=10;if(r.buyCloud(S,'wish'))throw Error('Shop without tokens');
  // A new round keeps territories taken in the old one.
  const C=defaults();if(!r.cloudNewRound(C,{},T0)||r.cloudNewRound(C,{},T0+60000))throw Error('First round');
- if(!r.cloudNewRound(C,{3:2,7:0,99:1},T0+hour)||C.cloud.held[3]!==2||C.cloud.held[7]!==0||Object.keys(C.cloud.held).length!==3)throw Error('Held territories');
+ if(!r.cloudNewRound(C,{3:2,7:0,99:1},T0+3*hour)||C.cloud.held[3]!==2||C.cloud.held[7]!==0||Object.keys(C.cloud.held).length!==3)throw Error('Held territories');
  if(!valid(JSON.parse(JSON.stringify(S))))throw Error('Cloud save');
  for(const bad of [{carnage:1201},{tokens:-1},{round:'x'},{claimed:[0,0]},{claimed:[7]},{held:{30:1}},{held:{3:4}}])if(valid({...S,cloud:{...S.cloud,...bad}}))throw Error('Invalid cloud accepted '+JSON.stringify(bad));
  // The map: round clock, Carnage Points, owners and bosses left on every territory, the tool bar and its windows.
  S=defaults();cloudCount=4;openScreen('cloudWar');let html=$('#main').innerHTML;
- if(!html.includes('This round ends in')||!html.includes('Carnage Points')||!html.includes('>10</tspan>')||!html.includes('cloudShopShow()')||!html.includes('cloudPointsShow()'))throw Error('Cloud War map');
+ if(!html.includes('Open · closes in')||!html.includes('Carnage Points')||!html.includes('>10</tspan>')||!html.includes('cloudShopShow()')||!html.includes('cloudPointsShow()'))throw Error('Cloud War map');
  S.cloudWarHits={6:[0,0,0,0,9,9,9,9,9,9]};if(cloudAlive(6)!==4)throw Error('Bosses left');
  S.cloudWarHits={6:[9,9,9,9,9,0,0,0,0,0]};if(cloudOwner(6)!==0)throw Error('80 points take a territory');
  S.cloud.round='2026-01-01T00';cloudRoundCheck();if(S.cloudWarHits||S.cloud.held[6]!==0||cloudOwner(6)!==0||cloudAlive(6)!==10)throw Error('Round refresh');

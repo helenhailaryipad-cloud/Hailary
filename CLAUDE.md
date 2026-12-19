@@ -5750,3 +5750,20 @@ User: "look through every button, find the gaps". A Playwright sweep opened ~100
   the name is free (top-level `function x(` in any src file listed in index.html).
 - Top-up Fest: the sub-tab strip (horizontal scroller in the grid) collapsed to 0 px after a tab change (`.tp-body` grid-auto-rows
   max-content). Star Rites: the title h1 covered the Record button (pointer-events none).
+
+## Cloud War windows and daily reward limits (2026-12-19)
+User: "tie Cloud War to the clock 3-4 times a day (after the reset at night, earliest morning, by day, evening), nobody has to do all;
+limits like world bosses elsewhere: hit as often as you like, rewards only from a few, e.g. 5 golden bosses a day; strong players who
+come by the clock and take every golden boss leave the rest only trash; every boss a separate fight in any order, no Next".
+- Windows `cloudWindows` [[0,90],[5,90],[11,90],[19,90]] (UTC start hour, minutes; gear-data.js `cloudWin(now)` {open, start, end, last,
+  next}). A round = one window (`cloudRound` = the last window start): defenders return and ownership chests pay once a window (was every
+  hour). Closed: the map heading says "Closed · opens at HH:MM (in ...)", the city window's Go reads "Opens at HH:MM", `cloudGo` /
+  `cloudCrawl` refuse new fights (a background fight already running can be resumed), AI patrols wait. `cloudClock` = time to the next
+  window (defenders return then). Tests set `WOW_CLOUD_OPEN` (always open).
+- Daily reward limit per kind `cloudRewardCap` {Boss 5, Elite 8, Guard 12} (optional `S.cloud.rk` per UTC day, validated); `cloudKill(s,
+  role, cost)` is the one place a defeat is paid (hall fights and background fights): past the limit the defeat still gives territory
+  points, but no Carnage, tokens or drops. City window "Rewards today n/5 golden bosses" (red at the limit), result note, Guide card.
+  Carnage (1,200 a day) stays.
+- Every defender is its own fight: the result has only City (no Next), the hall's defender list is information only.
+- Proposed, not built (user: "we'll see later"): no capturing other factions' cities; a city opens only after the previous one; cities
+  shared out per player of a faction.
