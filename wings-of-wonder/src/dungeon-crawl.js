@@ -74,7 +74,8 @@ function movePets(g,dt){
   const [tx,ty]=petSpot(h,p.i,shift),k=Math.min(1,dt*(4.4-p.i*.7));
   p.moving=Math.hypot(tx-p.x,ty-p.y)>4;p.x+=(tx-p.x)*k;p.y+=(ty-p.y)*k;p.kick=Math.max(0,p.kick-dt);
  }
- for(const shot of a.petShots)shot.life-=dt;a.petShots=a.petShots.filter(shot=>shot.life>0);
+ for(const shot of a.petShots){shot.life-=dt;if(shot.life<=0&&shot.role!==undefined)petFxAdd(a,{k:'boom',x:shot.tx,y:shot.ty,col:shot.color,life:shot.ult?.8:shot.crit?.62:.48,sz:(shot.sz||1)*(shot.crit?1.45:1)*(shot.ult?1.6:1),crit:shot.crit,ult:shot.ult,role:shot.role,rot:Math.random()*6.3})}
+ a.petShots=a.petShots.filter(shot=>shot.life>0);if(a.petFx){for(const f of a.petFx)f.life-=dt;a.petFx=a.petFx.filter(f=>f.life>0)}
 }
 // Talents that keep Reina alive: Mending Breath (2% every 15 s of a fight) and Last Stand (15% when below 30%, 60 s).
 function talentGuard(g,dt){
@@ -99,7 +100,7 @@ function petCounter(g){
   if(have.includes('aftershock'))p.charged=true;
   if(!have.includes('riposte')||g.clock-(p.riposteAt??-99)<WonderGear.riposteEvery)continue;
   p.riposteAt=g.clock;p.kick=PET_KICK;
-  a.petShots.push({x:p.x+16,y:p.y-34,tx:a.enemy.x,ty:a.enemy.y-(g.enemy.boss?110:70),life:.3,max:.3,color:'#7fffd0'});
+  petFire(g,p,{life:.3,color:'#7fffd0'});
   g.particles.push({text:'RIPOSTE',x:p.x-20,y:p.y-70,color:'#7fffd0',life:.9});
   battleDamage(WonderGear.petBolt(S,p.slot,p.id,{riposte:true,enemyRatio:g.enemy.hp/g.enemy.maxhp,boss:!!g.enemy.boss,count:0}),false,'pet');
   if(g.ended||a.exitReady||g.transition>0)return;
@@ -130,14 +131,14 @@ function petSupport(g,dt){
  const ultPet=pets.find(q=>!(typeof MrPets!=='undefined'&&MrPets.is(q.id)));   // a Mythic pet casts its own skill instead (below)
  if(ultPet){a.ultCd=(a.ultCd??PET_ULT_FIRST)-dt;if(a.ultCd<=0){a.ultCd=PET_ULT_EVERY;const p=ultPet,col=item(p.id).color||'#ffb050';p.kick=PET_KICK;
   g.ult={id:p.id,name:petUltName(p.id),pet:item(p.id).name,col,at:g.clock};(g.skillAt||(g.skillAt={})).ultCD=g.clock;
-  a.petShots.push({x:p.x+16,y:p.y-40,tx:a.enemy.x,ty:a.enemy.y-(g.enemy.boss?110:70),life:.4,max:.4,color:col,sz:2.6});
+  petFire(g,p,{life:.4,color:col,sz:2.6,ult:true});
   battleDamage(Math.round(WonderGear.petBolt(S,p.slot,p.id,{enemyRatio:g.enemy.hp/g.enemy.maxhp,boss:!!g.enemy.boss,count:0})*PET_ULT_MUL),false,'ult');battleLog(item(p.id).name+' unleashes '+g.ult.name+'!');
   if(g.ended||a.exitReady||g.transition>0)return true}}
  // Mythic pets (mrpets.js): their own active skill every MrPets.cd seconds, with the ultimate banner
  if(g.mrShieldUntil&&g.clock>g.mrShieldUntil){g.shield=0;g.mrShieldUntil=0}
  if(typeof MrPets!=='undefined')for(const p of pets){const m=MrPets.byId(p.id);if(!m||!MrPets.owns(S,p.id))continue;p.mrCd=(p.mrCd??MrPets.first)-dt;if(p.mrCd>0)continue;p.mrCd=MrPets.cd;p.kick=PET_KICK;
   g.ult={id:p.id,name:m.skill,pet:MrPets.formName(S,p.id),col:m.color,at:g.clock};
-  a.petShots.push({x:p.x+16,y:p.y-40,tx:a.enemy.x,ty:a.enemy.y-(g.enemy.boss?110:70),life:.45,max:.45,color:m.color,sz:3});
+  petFire(g,p,{life:.45,color:m.color,sz:3,ult:true});
   const d=WonderGear.petBolt(S,p.slot,p.id,{enemyRatio:g.enemy.hp/g.enemy.maxhp,boss:!!g.enemy.boss,count:0})*MrPets.skillPct(S,p.id)/100*(m.bossMul&&g.enemy.boss?m.bossMul:1);
   if(m.shield){const sh=Math.round(g.maxhp*m.shield);g.shield=Math.max(g.shield||0,sh);g.maxshield=Math.max(g.maxshield||0,sh);g.mrShieldUntil=g.clock+10;g.stunFree=Math.max(g.stunFree||0,0)}
   if(m.stun&&g.enemy.hp>0&&typeof stunFoe==='function'&&stunFoe(g,m.stun))g.particles.push({text:'SHADOW BIND',x:a.enemy.x-40,y:a.enemy.y-160,color:'#d8b4ff',life:1});
@@ -145,9 +146,9 @@ function petSupport(g,dt){
   if(g.ended||a.exitReady||g.transition>0)return true}
  for(const p of pets){
   p.cd-=dt;if(p.cd>0)continue;p.cd=WonderGear.petBoltPace(S,p.slot)*(p.st?PetStats.dun(p.st).pace:1);p.kick=PET_KICK;p.count++;
-  a.petShots.push({x:p.x+16,y:p.y-34,tx:a.enemy.x,ty:a.enemy.y-(g.enemy.boss?110:70),life:.36,max:.36,color:item(p.id).color,sz:typeof PetEvo!=='undefined'?PetEvo.size(S,p.id):1});
   const ctx={first:!p.fired,enemyRatio:g.enemy.hp/g.enemy.maxhp,boss:!!g.enemy.boss,count:p.count,charged:!!p.charged,mrShield:g.clock<(g.mrShieldUntil||0)};
   let bolt=WonderGear.petBolt(S,p.slot,p.id,ctx),pc=false;if(p.st){const b=PetStats.bolt(p.st,bolt);bolt=b.dmg;pc=b.crit}
+  petFire(g,p,{life:.36,color:item(p.id).color,sz:typeof PetEvo!=='undefined'?PetEvo.size(S,p.id):1,crit:!!(ctx.crit||pc)});
   battleDamage(bolt,false,ctx.crit||pc?'crit':'pet');p.fired=true;p.charged=false;
   if(ctx.stun&&g.enemy.hp>0&&(typeof stunFoe!=='function'||stunFoe(g,WonderGear.talentNums.stun))){g.particles.push({text:'STUNNED',x:a.enemy.x-30,y:a.enemy.y-150,color:'#fff3a0',life:1});battleLog('Stunning Bash stuns '+g.enemy.name+'.')}
   if(ctx.poison&&g.enemy.hp>0){g.poison={until:g.clock+WonderGear.talentNums.poisonSecs,acc:0};battleLog('Toxic Blade poisons '+g.enemy.name+'.')}
@@ -175,11 +176,49 @@ function drawPetEvoGlow(c,id,x,floor,size,t){
   c.fillStyle=petEvoRgba(col,(1-ph)*.9);c.beginPath();c.arc(px,py,rr+1.5,0,Math.PI*2);c.fill();c.fillStyle=`rgba(255,255,255,${(1-ph)*.9})`;c.beginPath();c.arc(px,py,rr*.6,0,Math.PI*2);c.fill()}
  c.restore();
 }
+// Pets in action (2026-12-19, user: "they fight in dungeons, so let them shoot, jump, explode"): every role moves and shoots its
+// own way. Striker leaps and throws a comet, Swift dashes forward with afterimages and fires a streak, Mystic floats on a rune
+// circle and casts an orb with orbiting sparks, Guardian stomps (a ring on the floor) and lobs a heavy orb high. A flash at the
+// mouth on every shot, an explosion on the enemy where it lands (bigger on a crit, with rays and a star on an ultimate).
+const PET_FX_MAX=48,PET_ARC={striker:26,swift:6,mystic:34,guardian:70};
+function petFxAdd(a,f){const q=a.petFx||(a.petFx=[]);f.max=f.life;q.push(f);if(q.length>PET_FX_MAX)q.splice(0,q.length-PET_FX_MAX)}
+function petFire(g,p,o){const a=g.crawl,role=p.st?p.st.role:'',x=p.x+16+(role==='swift'?26:0),y=p.y-34-(role==='mystic'?12:role==='striker'?10:0);
+ a.petShots.push({x,y,tx:a.enemy.x-34+Math.random()*50,ty:a.enemy.y-(g.enemy.boss?110:70)-30+Math.random()*70,life:o.life*(role==='swift'?.7:role==='guardian'?1.25:1),max:o.life*(role==='swift'?.7:role==='guardian'?1.25:1),color:o.color,sz:o.sz||1,crit:o.crit,ult:o.ult,role,seed:Math.random()*6.3});
+ p.act=role;petFxAdd(a,{k:'muzzle',x,y,col:o.color,life:.26,sz:(o.sz||1)*(o.ult?1.5:1)});if(role==='guardian')petFxAdd(a,{k:'stomp',x:p.x,y:p.y+7,col:o.color,life:.5,sz:1});
+ if(role==='mystic'||o.ult)petFxAdd(a,{k:'rune',x:p.x,y:p.y+7,col:o.color,life:.6,sz:o.ult?1.3:1})}
+function petShotPos(s,t){const amp=(PET_ARC[s.role]??20)*(s.ult?1.4:1);return [s.x+(s.tx-s.x)*t,s.y+(s.ty-s.y)*t-Math.sin(t*Math.PI)*amp]}
+function petGlowDot(c,x,y,r,col,alpha){const gr=c.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'#ffffff');gr.addColorStop(.4,col);gr.addColorStop(1,'rgba(255,255,255,0)');c.globalAlpha=alpha;c.fillStyle=gr;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()}
+function drawPetShot(c,g,s){
+ const t=1-s.life/s.max,[x,y]=petShotPos(s,t),sz=Math.min(1.8,s.sz||1),col=s.color||'#fff';c.save();
+ if(s.role==='swift'){const [bx,by]=petShotPos(s,Math.max(0,t-.22)),gr=c.createLinearGradient(bx,by,x,y);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(1,col);
+  c.strokeStyle=gr;c.lineCap='round';c.lineWidth=7*sz;c.beginPath();c.moveTo(bx,by);c.lineTo(x,y);c.stroke();c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=2.4*sz;c.beginPath();c.moveTo((bx+x)/2,(by+y)/2);c.lineTo(x,y);c.stroke();petGlowDot(c,x,y,10*sz,col,1)}
+ else{const n=s.role==='striker'?7:s.role==='mystic'?5:4;for(let k=n;k>=1;k--){const [px,py]=petShotPos(s,Math.max(0,t-k*.045));petGlowDot(c,px,py,(s.role==='striker'?13:9)*sz*(1-k/(n+1)),col,.5*(1-k/(n+1)))}
+  const r=(s.role==='guardian'?17:s.role==='striker'?14:13)*sz;petGlowDot(c,x,y,r,col,.75);petGlowDot(c,x,y,r*.5,col,1);
+  if(s.role==='mystic')for(let k=0;k<3;k++){const an=s.seed+t*14+k*2.094,ox=x+Math.cos(an)*r*.9,oy=y+Math.sin(an)*r*.5;petGlowDot(c,ox,oy,5*sz,'#ffffff',.9)}
+  if(s.role==='striker'){c.globalAlpha=.8;c.fillStyle='#fff6d0';c.beginPath();c.arc(x,y,r*.22,0,Math.PI*2);c.fill()}}
+ if(s.ult){c.globalAlpha=.55;c.strokeStyle=col;c.lineWidth=2;for(let k=0;k<6;k++){const an=g.clock*4+k*1.047;c.beginPath();c.moveTo(x+Math.cos(an)*14*sz,y+Math.sin(an)*14*sz);c.lineTo(x+Math.cos(an)*26*sz,y+Math.sin(an)*26*sz);c.stroke()}}
+ c.restore()}
+function drawPetFx(c,f){
+ const t=1-f.life/f.max,sz=Math.min(1.8,f.sz||1),col=f.col||'#fff',e=1-(1-t)*(1-t);c.save();
+ if(f.k==='muzzle'){petGlowDot(c,f.x,f.y,(8+12*e)*sz,col,(1-t)*.8);c.globalAlpha=(1-t)*.9;c.strokeStyle='#ffffff';c.lineWidth=2;c.beginPath();c.arc(f.x,f.y,(6+20*e)*sz,0,Math.PI*2);c.stroke()}
+ else if(f.k==='stomp'){c.globalAlpha=(1-t)*.85;c.strokeStyle=col;c.lineWidth=4*(1-t)+1;c.beginPath();c.ellipse(f.x,f.y,20+60*e,6+14*e,0,0,Math.PI*2);c.stroke();c.strokeStyle='rgba(255,255,255,.8)';c.lineWidth=1.5;c.beginPath();c.ellipse(f.x,f.y,14+44*e,4+10*e,0,0,Math.PI*2);c.stroke()}
+ else if(f.k==='rune'){c.globalAlpha=Math.sin(Math.PI*t)*.85;c.strokeStyle=col;c.lineWidth=2.5;c.translate(f.x,f.y);c.scale(1,.32);c.rotate(t*3);const r=42*sz;c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.stroke();c.beginPath();c.arc(0,0,r*.72,0,Math.PI*2);c.stroke();
+  c.lineWidth=1.6;c.beginPath();for(let k=0;k<6;k++){const an=k*2.094*1.5;c.lineTo(Math.cos(an)*r*.72,Math.sin(an)*r*.72)}c.closePath();c.stroke()}
+ else if(f.k==='boom'){const R=(14+30*e)*sz;petGlowDot(c,f.x,f.y,R*.8,col,(1-t)*.55);petGlowDot(c,f.x,f.y,R*.35,'#ffffff',Math.max(0,1-t*3)*.8);
+  c.globalAlpha=(1-t)*.5;c.strokeStyle='rgba(40,20,60,.7)';c.lineWidth=6*(1-t)+2;c.beginPath();c.arc(f.x,f.y,R,0,Math.PI*2);c.stroke();
+  c.globalAlpha=(1-t);c.strokeStyle=col;c.lineWidth=4*(1-t)+1.5;c.beginPath();c.arc(f.x,f.y,R,0,Math.PI*2);c.stroke();
+  const n=f.ult?14:f.crit?11:8;c.lineCap='round';for(let k=0;k<n;k++){const an=f.rot+k*6.283/n,r1=R*(.45+.5*e),r2=r1+(f.crit||f.ult?16:9)*sz*(1-t);c.strokeStyle=k%2?'#ffffff':col;c.lineWidth=(f.crit?3.2:2.4)*(1-t)+.6;c.beginPath();c.moveTo(f.x+Math.cos(an)*r1,f.y+Math.sin(an)*r1);c.lineTo(f.x+Math.cos(an)*r2,f.y+Math.sin(an)*r2);c.stroke()}
+  if(f.crit||f.ult){const L=(f.ult?70:42)*sz*(1-t*.5);c.globalAlpha=(1-t)*.8;c.strokeStyle=col;c.lineWidth=3*(1-t)+1;for(let k=0;k<4;k++){const an=f.rot*.5+k*1.571;c.beginPath();c.moveTo(f.x-Math.cos(an)*L,f.y-Math.sin(an)*L);c.lineTo(f.x+Math.cos(an)*L,f.y+Math.sin(an)*L);c.stroke()}}}
+ c.restore()}
 function drawCrawlPet(c,g,p){
- const still=!motionAllowed(),ks=petKickShape(1-p.kick/PET_KICK),hop=still?0:p.moving?Math.abs(Math.sin(g.clock*9+p.i*1.7))*7:Math.sin(g.clock*2.6+p.i*2)*2+2,lunge=still?0:ks.lunge*14;
- c.save();c.fillStyle='rgba(20,28,40,.34)';c.beginPath();c.ellipse(p.x,p.y+6,28-hop*.6,7,0,0,Math.PI*2);c.fill();
+ const still=!motionAllowed(),f=1-p.kick/PET_KICK,ks=petKickShape(f),role=p.kick>0?p.act:'';
+ let hop=still?0:p.moving?Math.abs(Math.sin(g.clock*9+p.i*1.7))*7:Math.sin(g.clock*2.6+p.i*2)*2+2,lunge=still?0:ks.lunge*14;
+ if(!still&&p.kick>0){const L=ks.lunge;if(role==='striker'){hop+=L*28;lunge=L*22}else if(role==='swift'){lunge=Math.sin(Math.PI*Math.min(1,f*1.6))*34}
+  else if(role==='mystic'){hop+=Math.sin(Math.PI*f)*16;lunge=L*6}else if(role==='guardian'){hop+=f<.45?Math.sin(Math.PI*f/.45)*18:0;lunge=L*8}}
+ c.save();c.fillStyle='rgba(20,28,40,.34)';c.beginPath();c.ellipse(p.x,p.y+6,Math.max(14,28-hop*.5),7,0,0,Math.PI*2);c.fill();
  drawPetEvoGlow(c,p.id,p.x,p.y+7,76,(g.clock||0)+p.i*.9);
- drawPetAnim(c,p.id,p.x+lunge,p.y+7-hop,76,76,(g.clock||0)+p.i*.37,ks.atk);c.restore();
+ if(role==='swift'&&!still&&lunge>4)for(const k of [.55,.28]){c.globalAlpha=.32*(1-k);drawPetAnim(c,p.id,p.x+lunge*k,p.y+7-hop,76,76,(g.clock||0)+p.i*.37,0)}
+ c.globalAlpha=1;drawPetAnim(c,p.id,p.x+lunge,p.y+7-hop,76,76,(g.clock||0)+p.i*.37,ks.atk);c.restore();
 }
 function setupCrawl(g){g.crawl={hero:{x:118,y:330,tx:285,ty:310},enemy:{x:520,y:300},engaged:false,exitReady:false,shots:[],danger:null,roomTime:0};}
 function crawlRoom(g){const a=g.crawl;a.hero={x:118,y:330,tx:285,ty:310};a.enemy={x:520,y:g.stage===2?BOSS_LANE.top:300};a.engaged=false;a.engagedAt=null;a.exitReady=false;a.shots=[];a.danger=null;a.roomTime=0;g.transition=0;if(a.pets){for(const p of a.pets){[p.x,p.y]=petSpot(a.hero,p.i);p.cd=1.2+p.i*.8;p.kick=0;p.fired=false}a.petShots=[]}}
@@ -354,6 +393,7 @@ c.restore();
 if(g.enemy.hp>0){crawlSpot(c,e.x,e.y+4,g.enemy.boss?120:86,g.enemy.boss?'255,120,90':'255,210,140');c.save();c.shadowColor='rgba(255,250,235,.95)';c.shadowBlur=CRAWL_RIM;c.translate(e.x,e.y);c.scale(g.enemy.boss?.88:.68,g.enemy.boss?.88:.68);c.translate(-520,-290);drawDungeonCreature(c,{...g,clock:motionAllowed()?g.clock:0});c.restore();}
 
 // Pets standing farther back are drawn before Reina, nearer ones after her.
+for(const f of motionAllowed()&&a.petFx?a.petFx:[])if(f.k==='stomp'||f.k==='rune')drawPetFx(c,f);
 const crew=crawlPets(g);for(const p of crew)if(p.y<=h.y)drawCrawlPet(c,g,p);
 crawlSpot(c,h.x,h.y+6,70,'150,235,255');
 c.save();
@@ -362,7 +402,8 @@ c.shadowBlur=CRAWL_RIM;
 drawReina(c,g,h.x,h.y+5,135,180);
 c.restore();
 for(const p of crew)if(p.y>h.y)drawCrawlPet(c,g,p);
-for(const shot of motionAllowed()?a.petShots:[]){const t=1-shot.life/shot.max,x=shot.x+(shot.tx-shot.x)*t,y=shot.y+(shot.ty-shot.y)*t-Math.sin(t*Math.PI)*20;c.save();c.globalCompositeOperation='lighter';for(const [r0,alpha] of [[20,.55],[11,1]]){const r=r0*(shot.sz||1),glow=c.createRadialGradient(x,y,0,x,y,r);glow.addColorStop(0,'#ffffff');glow.addColorStop(.4,shot.color);glow.addColorStop(1,'rgba(255,255,255,0)');c.globalAlpha=alpha;c.fillStyle=glow;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();}c.restore();}
+for(const shot of motionAllowed()?a.petShots:[]){if(shot.role!==undefined){drawPetShot(c,g,shot);continue}const t=1-shot.life/shot.max,x=shot.x+(shot.tx-shot.x)*t,y=shot.y+(shot.ty-shot.y)*t-Math.sin(t*Math.PI)*20;c.save();c.globalCompositeOperation='lighter';for(const [r0,alpha] of [[20,.55],[11,1]]){const r=r0*(shot.sz||1),glow=c.createRadialGradient(x,y,0,x,y,r);glow.addColorStop(0,'#ffffff');glow.addColorStop(.4,shot.color);glow.addColorStop(1,'rgba(255,255,255,0)');c.globalAlpha=alpha;c.fillStyle=glow;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();}c.restore();}
+for(const f of motionAllowed()&&a.petFx?a.petFx:[])if(f.k==='boom'||f.k==='muzzle')drawPetFx(c,f);
 if(g.expRun?.party.length>1){const ally=ADVENTURERS.find(b=>b.id===g.expRun.party[1]);drawArtSprite(c,ally.id,h.x+55,h.y,65,105);}if(g.ally){drawArtSprite(c,g.ally.id,h.x-55,h.y,65,105);}
 for(const p of motionAllowed()?a.shots:[]){if(!p.enemy&&p.life>.37)continue;const t=p.enemy?1-p.life/p.max:Math.max(0,1-p.life/.37),x=p.x+(p.tx-p.x)*t,dy=p.ty-p.y,initial=bowSlope*Math.abs(p.tx-p.x),y=p.y+(p.enemy?dy*t:initial*t+(dy-initial)*t*t);drawSpell(c,p.enemy?'fire':'arrow',x,y,p.burst?98:70,45,g.clock,Math.atan2(p.enemy?dy:initial+2*(dy-initial)*t,p.tx-p.x));}
 for(const fx of motionAllowed()?g.effects:[]){if(fx.type==='dodge')continue;c.save();c.globalAlpha=Math.min(1,fx.life*2);if(fx.type==='beam'){drawRasterFX(c,'impact',e.x,e.y-60,100);}else drawSpell(c,fx.type==='heal'?'heal':'wind',h.x,h.y-45,150,130,g.clock);c.restore();}paintImpacts(c,g);drawSkillFlash(c,g);drawBattleAtmosphere(c,g);c.globalAlpha=1;

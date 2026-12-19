@@ -5851,3 +5851,9 @@ In dungeons too (same day, user: "pets are not only for PvP"): crawl halls (and 
 and gain element power (`bolt`, up to +`elemMax` 50%), and each Guardian in the team has `guardOdds` 20% (max `guardMax` 45%) to take half of a
 blow meant for the hero (`petGuard` in dungeon-crawl.js, called from `enemyStrike`; "GUARD" text when not on Auto). Average bolt x1.1 (Guardian)
 ... x1.45 (Mystic). Placeholders.
+Pets in action (same day, user: "let them shoot, jump, explode"): `petFire` (dungeon-crawl.js) starts every pet shot (bolts, Riposte, Pet's
+Ultimate, Mythic skills) with a flash at the mouth; each role moves and shoots its own way: Striker leaps and throws a comet with a trail,
+Swift dashes forward with two afterimages and fires a streak, Mystic floats on a turning rune circle and casts an orb with orbiting sparks,
+Guardian hops and stomps (a ring on the floor) and lobs a heavy orb high (`PET_ARC`, `petShotPos`, `drawPetShot`, motion in `drawCrawlPet`).
+Where it lands (spread over the enemy) a coloured explosion: ring, sparks, crit / ultimate rays (`petFxAdd` / `drawPetFx`, at most
+`PET_FX_MAX` 48). Drawn without 'lighter' (the bright hall floor turned it white). Off when motion is off. Render only.
