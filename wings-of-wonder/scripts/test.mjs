@@ -3345,6 +3345,7 @@ vm.runInContext(`{
  trailTick('dungeon',2);if(S.tlog.k.dungeon!==2)throw Error('Activities counted');
  S.tlog.d-=1;save();if(S.tlog.r.length<1||S.tlog.r.at(-1).k.dungeon!==2||Object.keys(S.tlog.k).length)throw Error('A new UTC day closes the row');
  if(!valid(S))throw Error('Test journal save valid');const o=S.test;S.test={m:'gold',b:1,at:1};if(valid(S))throw Error('Bad test mark accepted');S.test=o;
+ if(pcHeroes().length)throw Error('A test hero cannot befriend its own heroes');if(Pact.mul(S,'hero1')!==1)throw Error('No Hero Family coins for a test hero');
  testJournalOpen('home');if(!$('#main').innerHTML.includes('tj-room')||!$('#main').innerHTML.includes('Day by day'))throw Error('Test journal opens');
  delete S.test;delete S.tlog;go('home');
 }`,context);

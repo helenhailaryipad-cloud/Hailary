@@ -5710,3 +5710,6 @@ level = server level curve x profile, both rising through the day and never fall
 replace the six old v301 adventurers in the Hall of Wonders (`rankingRows`; faces = arena fighters `arena-fig-<n>`, line = profile name). Bots never
 write into the save (a save without `srv` is read through a copy). The test journal shows her Hall place today and per day (`hw` in the rows).
 A full-day free hero stands around No.3-10; the Spenders / Big spenders lead.
+Test heroes are independent players (same day, user: "no union, no transfers, no gifts, no help, no joint levelling; each earns its own rewards"):
+a marked hero (`S.test`) cannot pick its own heroes as a Friendship partner (`pcHeroes` empty), and Hero Family coins x2 / All Stats bonus do not
+apply to it (`Pact.mul`, `Pact.family`). AI friends stay allowed (they are part of the server).
