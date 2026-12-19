@@ -1263,7 +1263,7 @@ function duelRoom(){
 
 let petStripReset=false,petPage='Formation',petFocus=null,emblemFilter='All',petBack='',petBackNext='',petPageNext='';
 // Open the Pets room on a page and pet from elsewhere (bag item cards, the home Power Up menu): openScreen reads both.
-function petStatsLine(id){if(typeof PetStats==='undefined')return '';const f=PetStats.of(S,id),R=PetStats.role(f.role);return '<div class="den-pstats">'+sgRoleTag(f.role)+'<span>HP <b>'+fmt(Math.round(f.hp))+'</b></span><span>DEF <b>'+fmt(Math.round(f.def))+'</b></span><span>Crit <b>'+Math.round(f.crit)+'%</b></span><span>Speed <b>'+Math.round(f.speed)+'</b></span><em>'+R.name+': '+R.line+' (Pet Siege)</em></div>'}
+function petStatsLine(id){if(typeof PetStats==='undefined')return '';const f=PetStats.of(S,id),R=PetStats.role(f.role);return '<div class="den-pstats">'+sgRoleTag(f.role)+'<span>HP <b>'+fmt(Math.round(f.hp))+'</b></span><span>DEF <b>'+fmt(Math.round(f.def))+'</b></span><span>Crit <b>'+Math.round(f.crit)+'%</b></span><span>Speed <b>'+Math.round(f.speed)+'</b></span><em>'+R.name+': '+R.line+' (dungeons and Pet Siege)</em></div>'}
 function petOpen(page,id){petPageNext=page||'';if(id)homePetPick=id;go('cityPet')}
 // Leaving the room: back to Wonders when it was opened from the Pets tab there, otherwise to the city.
 function petLeave(){if(petBack==='wonders'){petBack='';filter='wings';go('collection')}else go('home')}

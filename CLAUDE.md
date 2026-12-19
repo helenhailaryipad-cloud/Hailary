@@ -5846,3 +5846,8 @@ pets start at its health left; damage % = share of their pool, a win breaks it; 
 test-siege.mjs). Formation: role tags on pets, "Expected: ~n% damage / break the arena" (`Siege.expect`, 12 seeded fights) and a Pet stats pop-up
 (`siegeStatsPop`); the battle replays every real blow (lunge, MISS / CRIT / ⛨ numbers, health bars, KO greys out, DMG Stats); the result card is light
 with a Battle report. Pets room Gallery shows role, HP, DEF, Crit, Speed (`petStatsLine`). Even teams ~94% break, 1.4x ~44% damage, 2.2x ~11%. Placeholders.
+In dungeons too (same day, user: "pets are not only for PvP"): crawl halls (and the Cloud War hall, same engine) read each Primary Pet's sheet
+(`crawlPets` keeps `st`): Speed shortens the time between bolts (`PetStats.dun` pace, at most x`paceMax` 1.35), bolts crit by Crit Rate / Crit DMG
+and gain element power (`bolt`, up to +`elemMax` 50%), and each Guardian in the team has `guardOdds` 20% (max `guardMax` 45%) to take half of a
+blow meant for the hero (`petGuard` in dungeon-crawl.js, called from `enemyStrike`; "GUARD" text when not on Auto). Average bolt x1.1 (Guardian)
+... x1.45 (Mystic). Placeholders.

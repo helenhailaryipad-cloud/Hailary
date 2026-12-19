@@ -514,7 +514,7 @@ game.evade=0;
 enemyStrike(1);if(game.shield!==0||game.hp!==hpBefore-40)throw Error('Barrier must absorb once and pass remainder to HP');
 game.stage=1;battleEnemy();if(game.shield!==0)throw Error('New hall refilled barrier');
 game.stats.dodge=100;const dodgeHP=game.hp;Math.random=()=>0;enemyStrike(1);if(game.hp!==dodgeHP)throw Error('Dodge stat inactive');
-game.stats.dodge=0;game.stats.critResistance=30;game.stats.elementalDefense=100;game.stats.defense=0;game.stats.block=0;game.stats.damageReduction=0;game.enemy.attack=100;game.enemy.special=1;const elementalHP=game.hp;enemyStrike(1,true);if(elementalHP-game.hp!==Math.round(100*100/135))throw Error('Elemental DEF must apply only to power strikes');
+const _petGuard=petGuard;petGuard=()=>1;game.stats.dodge=0;game.stats.critResistance=30;game.stats.elementalDefense=100;game.stats.defense=0;game.stats.block=0;game.stats.damageReduction=0;game.enemy.attack=100;game.enemy.special=1;const elementalHP=game.hp;enemyStrike(1,true);if(elementalHP-game.hp!==Math.round(100*100/135))throw Error('Elemental DEF must apply only to power strikes');petGuard=_petGuard;
 Math.random=savedRandom;stopGame();
 `,context);
 console.log('PASS: advanced stats, read-only inspection, shield spillover and no hall refill, passive dodge and elemental defense.');
@@ -738,7 +738,7 @@ vm.runInContext(`{
  if(!a.pets.every(p=>p.x<a.hero.x))throw Error('Pets stand behind Reina');
  g.enemy.hp=g.enemy.maxhp=1e7;const hp=g.enemy.hp;petSupport(g,5);if(g.enemy.hp!==hp)throw Error('Pets hold fire until the enemy is engaged');
  a.engaged=true;g.stats.damageBonus=0;g.stats.penetration=0;for(const p of a.pets)p.cd=0;petSupport(g,.01);
- const dealt=a.pets.reduce((n,p)=>n+Math.round(WonderGear.petAttack(S,p.id)*PET_HIT),0);
+ const dealt=a.pets.reduce((n,p)=>n+PetStats.bolt(p.st,Math.round(WonderGear.petAttack(S,p.id)*PET_HIT),()=>.5).dmg,0);
  if(hp-g.enemy.hp!==dealt||a.petShots.length!==3||!g.log.some(x=>x.includes('fight beside REINA')))throw Error('Each pet strikes for 35% of its ATK');
  petSupport(g,.5);if(hp-g.enemy.hp!==dealt)throw Error('Pets wait 2.4 s between bolts');
  a.hero.x=400;a.hero.y=300;for(let i=0;i<120;i++)movePets(g,.016);if(Math.abs(a.pets[0].x-(400+PET_SPOTS[0][0]))>2)throw Error('Pets follow Reina');
@@ -2018,7 +2018,7 @@ vm.runInContext(`{
  game.hp=low;petSupport(game,.01);if(game.hp!==low)throw Error('Last Stand waits 60 seconds');stopGame();
  // Counter talents: Riposte answers a hit on Reina (once every 3 s); Aftershock doubles the pet's next bolt.
  S.petTalents={seals:0,books:0,slots:[{open:6,cells:['riposte','aftershock',null,null,null,null,...Array(9).fill(null)],locks:[],target:''},...r.talentState(S).slots.slice(1)]};
- const keepRand=Math.random;Math.random=()=>.99;startBattle('dungeon','mistwood');{const g=game,a=g.crawl;updateCrawl(g,.016);a.engaged=true;g.enemy.hp=g.enemy.maxhp=1e7;g.enemy.attack=10;g.stats.damageBonus=0;g.stats.penetration=0;g.stats.dodge=0;g.stats.block=0;g.hp=g.maxhp=1e6;
+ const keepRand=Math.random;Math.random=()=>.99;startBattle('dungeon','mistwood');{const g=game,a=g.crawl;updateCrawl(g,.016);for(const p of a.pets)p.st=null;a.engaged=true;g.enemy.hp=g.enemy.maxhp=1e7;g.enemy.attack=10;g.stats.damageBonus=0;g.stats.penetration=0;g.stats.dodge=0;g.stats.block=0;g.hp=g.maxhp=1e6;
   const bolt=r.petBolt(S,0,'d0',{count:1}),back=r.petBolt(S,0,'d0',{riposte:true}),hp0=g.enemy.hp;enemyStrike(1);if(back!==Math.round((r.petAttack(S,'d0')+r.petGearBonus(S,0).atk)*.35*(1+r.petGearBonus(S,0).dmg/100)*.6))throw Error('A riposte is 60% of a bolt');
   if(hp0-g.enemy.hp!==back||!a.pets[0].charged)throw Error('Riposte strikes back for 60% of a bolt and Aftershock charges');
   enemyStrike(1);if(hp0-g.enemy.hp!==back)throw Error('Riposte waits three seconds');
@@ -2642,6 +2642,13 @@ vm.runInContext(`{S=defaults();const f=PetStats.build('d0',300),g=PetStats.build
  const rep=PetStats.report(A,Siege.foeTeam({period:3},{c:1,slot:2,cp:1500,pets:['d4','d12','d22','d31','d40']}),r);if(rep.lines.length<3||!rep.tip)throw Error('Pet report');
  go('cityPet');petPage='Gallery';go('cityPet');}`,context);
 console.log('PASS: Pet stats: four roles, team fight follows strength, seeded, report.');
+{const P=context.PetStats,sw=P.build('d3',1000),gd=P.build('d0',1000),my=P.build('d2',1000);
+assert.ok(P.dun(sw).pace<1&&P.dun(gd).pace<=1,'swift pets fire faster');assert.ok(P.dun(my).elem>P.dun(gd).elem,'mystic element bonus');
+const b=P.bolt(my,100,()=>0);assert.ok(b.crit&&b.dmg>100,'pet bolt can crit');assert.equal(P.bolt(my,100,()=>.99).crit,false);
+assert.equal(P.guardChance([gd,sw,null]),P.guardOdds);assert.equal(P.guardChance([gd,gd,gd]),P.guardMax);assert.equal(P.guardChance([sw]),0);
+assert.equal(vm.runInContext("typeof petGuard",context),'function','dungeon guard hook');
+console.log('PASS: Pet stats in dungeons: speed, crit, element, guardian cover.')}
+
 console.log('PASS: Pet Siege: map, city hall, lineup, formation, attack, result, rules, report, rewards, quests, rankings, validation.');
 console.log('PASS: Blossom Vow: page, partner search and one partner, send oath, intimacy and Love Lock, tabs, packs, goals, dungeon drop, day settle by mail, EXP buff, home icon, validation.');
 
