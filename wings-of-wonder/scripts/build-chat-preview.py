@@ -153,7 +153,7 @@ BUNDLES = {
   'bundle-events.js': ['jungle.js', 'pairs.js', 'cascade.js', 'party.js', 'burrow.js', 'family.js', 'blocks.js', 'petal.js', 'glide.js', 'bakery.js', 'racers.js', 'swarm.js', 'talents.js', 'skills.js', 'siege.js', 'vow.js', 'rites.js',
                        'wishwell.js', 'checkin.js', 'titles.js', 'forge.js', 'gems.js', 'patron.js', 'challenge.js', 'garden.js', 'realms.js',
                        'materials.js', 'compup.js', 'ladder.js', 'brawl.js', 'guildquests.js', 'guildwar.js', 'guildauction.js', 'guildvault.js', 'gathering.js', 'allyhelp.js', 'mirage.js', 'pact.js', 'tierup.js', 'cloudhunt.js', 'cloudmodes.js', 'petevo.js', 'wingup.js', 'wingroom.js', 'soulforge.js', 'holyweapon.js', 'aegis.js', 'dragon.js', 'petaura.js', 'radiance.js', 'ascent.js', 'starform.js', 'zephyr.js', 'lumenvine.js', 'loom.js', 'starmask.js', 'moonbloom.js', 'skyship.js', 'atlas.js', 'rainbow.js', 'rankrush.js', 'hunthall.js', 'mrpets.js', 'season.js', 'wingshop.js', 'relics.js', 'album.js', 'mind.js', 'glyphs.js', 'advance.js', 'unlocks.js', 'titans.js', 'grace.js', 'apparel.js', 'store.js', 'powerhall.js', 'treasure.js', 'levelrace.js', 'defenselobby.js', 'topup.js'],
-  'bundle-app.js': ['achieve.js', 'trail.js', 'skypass.js', 'mustdo.js', 'nexttask.js', 'heroes.js', 'tutorial.js', 'guide.js', 'settings.js', 'testlog.js', 'audio.js', 'crownfall.js', 'wardrobe-engine.js', 'app.js'],
+  'bundle-app.js': ['achieve.js', 'trail.js', 'skypass.js', 'mustdo.js', 'nexttask.js', 'heroes.js', 'tutorial.js', 'guide.js', 'settings.js', 'testlog.js', 'bots.js', 'audio.js', 'crownfall.js', 'wardrobe-engine.js', 'app.js'],
 }
 for out_name, names in BUNDLES.items():
     (files/out_name).write_text(''.join((files/n).read_text() + '\n;\n' for n in names))

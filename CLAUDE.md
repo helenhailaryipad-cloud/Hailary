@@ -5703,3 +5703,10 @@ Settings -> Basic "Test journal" (`testJournalOpen(from)`).
 - Screen: hero card (mark, test day n of 30, budget bar), Today (level, power, gain today, in / out, activities), Heroes side by side (every hero on the
   device: power now and at day 7 / 14 / 30, level, spent, pulls / new prizes), Day by day table (days 7 / 14 / 30 highlighted), Star Rites per rite
   (pulls, new prizes, red "nothing new" from 100 pulls), Purchases. Next: real bots in the rankings, then PvP by stats, an admin panel (later).
+Server population (same day, point 3 of the test plan): `src/bots.js` (`Bots`): every hero's server (seeded by `S.srv`) has 40 AI adventurers with
+profiles from the economy sim (`profiles`: Visitor x.35 power / x.7 level, Casual .55 / .92, Half-day .8 / .96, Every day 1 / 1, Spender 1.9 / 1.02,
+Big spender 2.8 / 1.03; per bot ±15% power, ±10% pace, about a third join on server days 1-10). Power = `WonderScale.power` of the bot's level,
+level = server level curve x profile, both rising through the day and never falling; guardians / castle wins / merge best from the profile. They
+replace the six old v301 adventurers in the Hall of Wonders (`rankingRows`; faces = arena fighters `arena-fig-<n>`, line = profile name). Bots never
+write into the save (a save without `srv` is read through a copy). The test journal shows her Hall place today and per day (`hw` in the rows).
+A full-day free hero stands around No.3-10; the Spenders / Big spenders lead.

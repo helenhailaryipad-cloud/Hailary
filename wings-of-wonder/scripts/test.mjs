@@ -29,7 +29,7 @@ vm.runInContext(fs.readFileSync('src/titles.js','utf8'),context);vm.runInContext
 vm.runInContext(fs.readFileSync('src/challenge.js','utf8'),context);
 
 vm.runInContext(fs.readFileSync('src/trail.js','utf8'),context);
-vm.runInContext(fs.readFileSync('src/heroes.js','utf8'),context);vm.runInContext(fs.readFileSync('src/tutorial.js','utf8'),context);vm.runInContext(fs.readFileSync('src/guide.js','utf8'),context);vm.runInContext(fs.readFileSync('src/settings.js','utf8'),context);vm.runInContext(fs.readFileSync('src/testlog.js','utf8'),context);vm.runInContext(fs.readFileSync('src/audio.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/heroes.js','utf8'),context);vm.runInContext(fs.readFileSync('src/tutorial.js','utf8'),context);vm.runInContext(fs.readFileSync('src/guide.js','utf8'),context);vm.runInContext(fs.readFileSync('src/settings.js','utf8'),context);vm.runInContext(fs.readFileSync('src/testlog.js','utf8'),context);vm.runInContext(fs.readFileSync('src/bots.js','utf8'),context);vm.runInContext(fs.readFileSync('src/audio.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/app.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/garden.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/realms.js','utf8'),context);
@@ -437,7 +437,7 @@ if(!(Math.max(...bots.map(b=>b.power))>stats().power&&Math.min(...bots.map(b=>b.
 if(!ADVENTURERS.every(b=>JSON.stringify(botSnapshot(b,now))===JSON.stringify(botSnapshot(b,now))))throw Error('Simulation must be deterministic');
 if(!ADVENTURERS.every(b=>botSnapshot(b,now+86400000).power>=botSnapshot(b,now).power))throw Error('AI progress regressed');
 rankingEntries=[{name:'Cloud Ranger',power:22222,level:40}];rankingMode='power';const powerRows=rankingRows(now);if(!powerRows.every((e,i)=>i===0||powerRows[i-1].power>=e.power))throw Error('Ranking order');
-if(powerRows.filter(e=>e.ai).length!==6||powerRows.filter(e=>e.self).length!==1)throw Error('AI/hero membership');
+if(powerRows.filter(e=>e.ai).length!==Bots.rows(S,now).length||powerRows.filter(e=>e.ai).length<20||powerRows.filter(e=>e.self).length!==1)throw Error('AI/hero membership');
 rankingMode='merge';if(rankingRows(now).some(e=>e.online))throw Error('Unreported online merge scores');
 if(JSON.stringify(S)!==beforeArena)throw Error('Simulation changed player save');
 rankingMode='power';rankingEntries=[];
@@ -3349,3 +3349,13 @@ vm.runInContext(`{
  delete S.test;delete S.tlog;go('home');
 }`,context);
 console.log('PASS: Test journal: free / paid mark with budget, purchases, daily rows, activities, journal screen.');
+vm.runInContext(`{
+ const s=defaults();s.xp=WonderProgress.xpAt(5);const t0=Date.UTC(2026,11,20,12);s.srv=t0;
+ if(Bots.list(s).length!==40||new Set(Bots.list(s).map(b=>b.name)).size!==40)throw Error('40 bots with their own names');
+ const a=Bots.rows(s,t0+3*864e5),b=Bots.rows(s,t0+30*864e5);if(!(a.length>=25&&b.length===40))throw Error('Bots join the server over the first days');
+ for(const x of Bots.list(s)){const v1=Bots.at(x,s,t0+5*864e5).power,v2=Bots.at(x,s,t0+5.5*864e5).power,v3=Bots.at(x,s,t0+9*864e5).power;if(v2<v1||v3<v2)throw Error('Bot power never falls')}
+ const full=WonderScale.power(WonderProgress.srvLevelAt(30)),top=Math.max(...b.map(x=>x.v.power)),low=Math.min(...b.map(x=>x.v.power));if(!(top>full*1.8&&low<full*.6))throw Error('Spread from visitors to big spenders');
+ if(Bots.rank(s,full,t0+30*864e5)<3)throw Error('A full-day free hero is not first');
+ const c={...s};delete c.srv;const j=JSON.stringify(c);Bots.rows(c);if(JSON.stringify(c)!==j)throw Error('Bots never write into the save');
+}`,context);
+console.log('PASS: Server population: 40 seeded bots with profiles, late joiners, power never falls, spread, a free hero is not first, save untouched.');
