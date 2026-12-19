@@ -1647,8 +1647,22 @@ function home(){
  <div class="city-quick">${cityTool('rewards','Rewards',"homeMenu('claim',this)")}${cityTool('upgrade','Upgrade',"go('powerHall')")}</div>
  <button class="city-garden" aria-label="Sky Garden" onclick="if(event.target.closest('.city-dish'))gardenTab='cook';go('garden')"><img src="${artPath('garden-icon')}" alt="">${homeTry(()=>Garden.due(S))?'<i class="city-notice" aria-hidden="true">!</i>':''}<small>Garden</small>${homeDishBuffs()}</button><button class="city-icon city-minigames corner" onclick="go('games')" aria-label="Mini Games"><span class="city-glyph"><img src="${artPath('comp-minigames-icon')}" alt=""></span><span class="city-caption">Mini Games</span></button><button class="city-reward" aria-label="Challenge" onclick="go('cityExplore')"><img src="${artPath('left-explore')}" alt=""><small>Challenge</small></button>${typeof homeNextTask==='function'?homeNextTask():`<button class="city-quest" onclick="go('quests')"><img src="${artPath('hud-quest')}" alt=""> Quest Board</button>`}
  ${homeChat()}${cityDrawerMarkup()}<div class="city-dock">${cityGroups[2].map(item=>cityIcon(item)).join('')}</div></section>`;
- rideWingsFit();
+ rideWingsFit();homeRightFit();if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>homeRightFit());
 }
+// Right column never piles up (2026-12-19, user photo: the evening Gathering icon "Ball" hid under Daily in landscape): the
+// icons start under the Ranking Rush card and Daily ... start under the last icon; when that would run into the Auto / pet
+// tools the Rush card drops its picture (class rush-slim). Positions are measured, so every screen shape works.
+function homeRightFit(){
+ const hud=document.querySelector('#main .city-hud');if(!hud?.querySelector||!hud.offsetHeight)return;
+ const ex=hud.querySelector('.city-extra'),jobs=hud.querySelector('.city-jobs'),rush=hud.querySelector('.city-rush'),sk=hud.querySelector('.city-skills');if(!ex||!jobs)return;
+ const fit=()=>{ex.style.removeProperty('top');jobs.style.removeProperty('top');const H=hud.getBoundingClientRect().top;
+  if(rush){const rb=rush.getBoundingClientRect().bottom-H+4;if(ex.getBoundingClientRect().top-H<rb)ex.style.setProperty('top',rb+'px','important')}
+  const eb=ex.getBoundingClientRect().bottom-H+6;if(jobs.getBoundingClientRect().top-H<eb)jobs.style.setProperty('top',eb+'px','important');
+  return !sk||jobs.getBoundingClientRect().bottom<=sk.getBoundingClientRect().top-6};
+ hud.classList.remove('rush-slim','rx-tight');if(fit())return;hud.classList.add('rush-slim');if(fit())return;hud.classList.add('rx-tight');if(fit())return;
+ const H=hud.getBoundingClientRect().top,jr=jobs.getBoundingClientRect();jobs.style.setProperty('top',Math.max(0,sk.getBoundingClientRect().top-H-6-jr.height)+'px','important')
+}
+if(typeof window!=='undefined'&&typeof window.addEventListener==='function')window.addEventListener('resize',()=>homeRightFit());
 // Riding wings stay on her back on every screen (user 2026-12-10: "the wings keep falling"): the wings box is placed from the RIDER
 // PICTURE's drawn box (object-fit contain letterboxes it differently per screen shape), not from % of the home screen.
 // [centre x, top, height] in rider-picture units, measured at 820 x 1180 where the user had placed them.
