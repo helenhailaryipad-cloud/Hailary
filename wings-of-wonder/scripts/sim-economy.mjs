@@ -5,6 +5,7 @@ const context={console,Math,Date:FakeDate,JSON,Number,String,Array,Object,Set,Bl
 vm.runInContext(fs.readFileSync('src/art-meta.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/generated-art.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/progression-data.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/pvp.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/fish-catalog.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/gear-data.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/gear-ui.js','utf8'),context);

@@ -5806,3 +5806,23 @@ stars (`--p`, "⭐ n/20", "Tap!"); the hint sits at the bottom centre.
   flipped cobblestones looked upside down); shooting range 420 + 24/lv, volleys 3 + crowd/20 bolts spread over targets (`Swarm.aimAll`), bolt
   speed 720; muzzle flashes, streaks, impact rays, damage numbers, barrel debris, coins flying to the counter, gloomling puffs, gate flashes,
   shake; skylings sized .88-1.12 each, bob / squash / hop / cheer / wobble, shadows and dust; the axe swings from a beam.
+
+## PvP by stats (2026-12-19)
+User: "PvP by stats, a very important moment". `src/pvp.js` (rules `Pvp`, loaded right after progression-data.js; in the chat build's bundle-core):
+a duel is played blow by blow from both fighters' real stats: ATK against DEF (mitigation def / (def + .5 ATK), Armor Piercing cuts DEF up to 75%),
+3 x (Element ATK - .5 Element DEF), DMG Bonus against DMG Reduction, Crit Rate against Crit RES (x Crit DMG), Accuracy against Dodge (miss), Block
+(half damage), Shield HP added to health, Speed (who acts first and more often), every 4th blow a skill x2.2, ±30% spread a blow and a ±30% "form"
+of each side per fight. Health is scaled per level (`poolMul`) so even fighters trade about `hits` 4.5 blows each (~9 blows a fight) at any level.
+AI adventurers: `Pvp.ai(power, seed)` = the server curve's stats at the level of that power (WonderScale), shaped by a build (Striker crit DMG,
+Guardian HP / DEF / Block, Piercer ARP / Accuracy, Swift Speed / Dodge, Balanced) and scaled back to exactly the shown power (`scaleTo`, the stats()
+power formula; a power below what the percent stats are worth shrinks everything evenly). Equal power ~55-70% for a well-built hero, 1.15x ~30%,
+1.3x ~10%, 1.6x 0%. `Pvp.report` (normal blow each, armour cut, crits, misses, blocks, speed) and `Pvp.tip` (which stat, for 6% of her power, raises
+her chance most, with where it is raised).
+- Sky Arena (`Ladder.fight`): her fighter = `WonderGear.stats(S)` (scaled when a caller passes another power, as the tests and the sim bot do), the
+  rival's = `Pvp.ai(foe.power, foe.i x 131 + 7)`; rival tags show the build and "win n%" (`Ladder.odds`, cached), the room has a Compare button
+  (`ladderCompare`: her stats beside the rival's, ▲▼, win chance, best upgrade); new rivals preselect the best chance (`ladderPick` -1). The battle
+  animates the real blows (miss / crit / block numbers, health bars from the fight); the result has a Battle report (`ladderReport`) and an Upgrade
+  button (Upgrade Hall), auto exit 12 s (stops on a tap).
+- Star Duel: `duelFight` (gear-data.js) replaces `duelSim` for her fights (Inspiration = DMG Reduction, Duelist's Art = ATK; the rival's build from
+  its name); the fight window shows MISS / CRIT, the rival's picture (an arena fighter) and the Battle report (`duelReport`). AI-vs-AI results stay
+  by power. Not yet by stats: Storm Brawl, Guild War, Pet Siege, Totem War. Placeholders.

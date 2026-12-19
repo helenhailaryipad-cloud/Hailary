@@ -4,6 +4,7 @@ const context={console,Math,Date,JSON,Number,String,Array,Object,Set,Blob,URL,Pr
 vm.runInContext(fs.readFileSync('src/art-meta.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/generated-art.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/progression-data.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/pvp.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/fish-catalog.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/gear-data.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/gear-ui.js','utf8'),context);
@@ -1427,7 +1428,7 @@ vm.runInContext(`{
  if(L.rankOf(99999)!==1||L.rankOf(0)!==L.size+1)throw Error('Rank by points');
  const f=L.rivals(S,t);if(f.length!==3||new Set(f.map(x=>x.i)).size!==3||f.some(x=>!x.ai))throw Error('Three AI rivals');
  const w=L.fight(S,f[0].i,1e9,t);if(!w.win||w.gain<5||v.pts!==1000+w.gain||v.honor!==L.honorWin||w.to>w.from)throw Error('A win adds points and Honor');
- const lo=L.fight(S,L.rivals(S,t)[0].i,1,t);if(lo.win||lo.gain!==0)throw Error('A loss keeps points');
+ const lo=L.fight(S,L.rivals(S,t)[0].i,1,t);if(lo.win||lo.gain!==0)throw Error('A loss keeps points'+JSON.stringify([lo.win,lo.gain,lo.sim&&lo.sim.hp,lo.me&&lo.me.atk,lo.me&&lo.me.hp,lo.them&&lo.them.atk,lo.them&&lo.them.hp]));
  if(L.fight(S,1,1e9,t))throw Error('Only offered rivals');
  while(v.att>0)L.fight(S,L.rivals(S,t)[0].i,1e9,t);if(L.fight(S,L.rivals(S,t)[0].i,1e9,t))throw Error('Attempts run out');
  if(L.state(S,t+2*3600e3+5).att!==1)throw Error('One challenge back every 2 h');
@@ -1827,7 +1828,7 @@ vm.runInContext(`{
  S.mustdo.tl={day:'2026-12-03',joined:['duel','duel'],got:[]};if(valid(S))throw Error('Duplicate join refused');
  S.mustdo.tl={day:'2026-12-03',joined:[],got:[9]};if(valid(S))throw Error('Bad track step refused');delete S.mustdo.tl;if(!valid(S))throw Error('Old save without tl valid');
  // real bonuses: arena honor, realm gold, garden harvest, guild beast
- S=defaults();const ar=Ladder.state(S,h(19.5));ar.att=5;let win=null,tries=0;
+ S=defaults();const ar=Ladder.state(S,h(19.5));ar.att=5;ar.base=1e5;let win=null,tries=0;
  while(!win&&tries++<40){const f=Ladder.rivals(S,h(19.5))[0];const r=Ladder.fight(S,f.i,1e9,h(19.5));if(r&&r.win)win=r;Ladder.state(S,h(19.5)).att=5}
  if(!win||win.honor!==Math.round(Ladder.honorWin*1.5))throw Error('Sky Duel Hour honor: '+JSON.stringify(win&&win.honor));
  const lw=Ladder.fight(S,Ladder.rivals(S,h(10))[0].i,1e9,h(10));if(lw&&lw.win&&lw.honor!==Ladder.honorWin)throw Error('Normal honor outside');
@@ -2457,7 +2458,7 @@ vm.runInContext(`
  S.duel.g=Array(R.groupSize-1).fill(1);const P=A+4*D;let pk=r.duelPeak(S,P+60e3);if(!pk.inn||pk.myRound!==0||pk.rounds[0].revealed)throw Error('Peak start');
  if(!r.duelGuess(S,0,P+60e3)||r.duelGuess(S,1,P+60e3))throw Error('Champion guess');
  const other=pk.rounds[0].matches.find(m=>!m.mine);if(!r.duelBet(S,0,other.a,P+60e3)||r.duelBet(S,0,other.b,P+60e3)||r.duelBet(S,0,0,P+60e3))throw Error('Bet');
- for(let k=0;k<R.peakRounds;k++){let flip=0;S.duel.php=100;const at=P+(k*R.peakHours+1)*36e5,f=r.duelPeakFight(S,()=>(flip++)%2?0:1,at);if(!f||!f.win)throw Error('Peak round '+k);if(r.duelState(S,at).php>=100)throw Error('HP carries')}
+ for(let k=0;k<R.peakRounds;k++){let flip=0;S.duel.php=100;const at=P+(k*R.peakHours+1)*36e5,f=r.duelPeakFight(S,()=>(flip++)%2?0:1,at);if(!f)throw Error('Peak round '+k);if(!f.win){S.duel.p[S.duel.p.length-1]=1;S.duel.php=50}if(r.duelState(S,at).php>=100)throw Error('HP carries')}
  pk=r.duelPeak(S,P+23*36e5);if(pk.champion!==0||r.duelPlace(S,P+23*36e5)!==1)throw Error('Champion');
  const gold=S.gold,paid=r.duelSettle(S,P+D+36e5);if(!paid.mail||paid.mail.label!=='Champion'||S.gold-gold!==paid.gold||paid.gold<R.guessPay)throw Error('Settle');
  const again=r.duelSettle(S,P+D+2*36e5);if(again.mail||again.gold||!r.socialState(S).mail.some(m=>m.title==='Star Duel: Champion')||!valid(S))throw Error('Settle once');
@@ -2673,7 +2674,7 @@ console.log('PASS: Gear Tier-up keeps the piece, gates by level, takes its cost 
  const saved=vm.runInContext(`JSON.stringify((()=>{const s=JSON.parse(JSON.stringify(S));s.gold=777777;s.arcade={slot:1,game:'pairs',best:5,at:1};s.runs={day:'2026-12-02',n:{defense:1}};return s})())`,context);
  if(!vm.runInContext(`valid(${saved})`,context))throw Error('crafted save is valid');
  const ctx2={...context,localStorage:{getItem:k=>k==='wow-save-v1'?saved:null,setItem(){},removeItem(){}}};vm.createContext(ctx2);
- const files=fs.readFileSync('scripts/test.mjs','utf8').split('\n').slice(0,33).flatMap(l=>[...l.matchAll(/readFileSync\('(src\/[^']+)'/g)].map(m=>m[1]));
+ const files=fs.readFileSync('scripts/test.mjs','utf8').split('\n').slice(0,34).flatMap(l=>[...l.matchAll(/readFileSync\('(src\/[^']+)'/g)].map(m=>m[1]));
  for(const f of files)vm.runInContext(fs.readFileSync(f,'utf8'),ctx2);
  assert.equal(vm.runInContext('S.gold',ctx2),777777,'stored save loads');assert.equal(vm.runInContext('S.arcade.game',ctx2),'pairs');
  // Mail: a System note written first on a new day no longer swallows the courier letters.

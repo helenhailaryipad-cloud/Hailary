@@ -115,17 +115,33 @@ const Ladder = {
   chance(power, foe) { return Math.max(.05, Math.min(.97, .5 + (power / foe - 1) * 1.5)); },
   // A lost fight keeps her points (as in the reference: "when you fail, the points remain the same").
   gain(my, foe, win) { const d = foe - my; return win ? Math.max(5, Math.min(40, Math.round(20 + d / 20))) : 0; },
+  // PvP by stats (2026-12-19): her fighter = her real stats (scaled to `power` when a caller passes another number), the rival's
+  // = a stat sheet of its build at its power (Pvp.ai); the fight is played blow by blow (Pvp.sim), seeded.
+  hasPvp() { return typeof Pvp !== 'undefined' && typeof WonderGear !== 'undefined'; },
+  meF(s, power) { const f = Pvp.from(WonderGear.stats(s), s.name || ''); return power ? Pvp.scaleTo(f, power) : f; },
+  foeF(foe) { return Pvp.ai(foe.power, foe.i * 131 + 7, foe.name); },
+  buildOf(foe) { return Pvp.build(foe.i * 131 + 7); },
+  oddsCache: {},
+  odds(s, foe, power) {
+    if (!this.hasPvp()) return this.chance(power, foe.power);
+    const key = foe.i + ':' + foe.power + ':' + Math.round(power);
+    if (this.oddsCache[key] === undefined) { if (Object.keys(this.oddsCache).length > 60) this.oddsCache = {}; this.oddsCache[key] = Pvp.odds(this.meF(s, power), this.foeF(foe), foe.i * 17 + 5, 30); }
+    return this.oddsCache[key];
+  },
   fight(s, i, power, now = Date.now()) {
     const { v } = this.roll(s, power, now);
     if (v.att < 1 || !this.rivals(s, now).some(f => f.i === i)) return null;
-    const foe = this.ai(v.base, i), roll = this.rng(v.seed * 977 + v.pts * 13 + i + v.log.length * 7)();
-    const win = roll < this.chance(power, foe.power), from = this.rankOf(v.pts), gain = this.gain(v.pts, foe.pts, win);
+    const foe = this.ai(v.base, i), seed = v.seed * 977 + v.pts * 13 + i + v.log.length * 7;
+    let win, sim = null, me = null, them = null;
+    if (this.hasPvp()) { me = this.meF(s, power); them = this.foeF(foe); sim = Pvp.sim(me, them, seed); win = sim.win; }
+    else win = this.rng(seed)() < this.chance(power, foe.power);
+    const from = this.rankOf(v.pts), gain = this.gain(v.pts, foe.pts, win);
     if (v.att >= this.max) v.at = now;
     v.att--; v.in = true; v.pts = Math.max(0, v.pts + gain); v.seed++;
     const honor = win ? Math.round(this.honorWin * (typeof MustDo !== 'undefined' ? MustDo.timedMul('honor', now) : 1)) : this.honorLoss; v.honor += honor;
     const to = this.rankOf(v.pts);
     v.log.unshift({ t: now, foe: foe.name, pts: foe.pts, win, gain, from, to }); v.log.length = Math.min(v.log.length, this.logMax);
-    return { win, foe, from, to, gain, pts: v.pts, honor };
+    return { win, foe, from, to, gain, pts: v.pts, honor, sim, me, them };
   },
   buyMaxOf(s) { const lv = typeof Patron !== 'undefined' ? Patron.level(s) : 0; return Math.min(this.buyMax, this.buyBase + (lv >= 8) + (lv >= 10)); },
   buy(s, now) { const v = this.state(s, now); if (v.bought >= this.buyMaxOf(s) || (s.scales || 0) < this.buyPrice) return false; s.scales -= this.buyPrice; v.bought++; v.att++; return true; },
@@ -163,7 +179,7 @@ const Ladder = {
 if (typeof globalThis !== 'undefined') globalThis.Ladder = Ladder;
 
 // LADDER_UI ---------------------------------------------------------------------------------------------------------
-let ladderBusy = false, ladderPick = 0, ladderPage = 'arena', ladderTimer = 0, ladderPending = null, ladderClock = 0;
+let ladderBusy = false, ladderPick = -1, ladderPage = 'arena', ladderTimer = 0, ladderPending = null, ladderClock = 0;
 function ladderState() {
   const { v, due } = Ladder.roll(S, stats().power);
   if (due) {
@@ -184,12 +200,12 @@ function ladderTick() {
 function ladderRoom(tabs) {
   if (ladderPage === 'shop') return ladderShopPage(tabs);
   const v = ladderState(), power = stats().power, me = Ladder.rankOf(v.pts), rivals = Ladder.rivals(S);
-  if (!rivals[ladderPick]) ladderPick = 0;
+  if (!rivals[ladderPick]) { let best = 0; rivals.forEach((f, k) => { if (Ladder.odds(S, f, power) > Ladder.odds(S, rivals[best], power)) best = k; }); ladderPick = best; }  // new rivals: the best chance is chosen first
   const spots = ['back', 'left', 'right'];
   const figs = rivals.map((f, k) => {
-    const c = Ladder.chance(power, f.power), tone = c >= .7 ? 'easy' : c >= .4 ? 'even' : 'hard';
+    const c = Ladder.odds(S, f, power), tone = c >= .7 ? 'easy' : c >= .4 ? 'even' : 'hard';
     return `<button class="ar-fig ${spots[k]} ${k === ladderPick ? 'on' : ''}" onclick="ladderPick=${k};cityGameplay()" aria-label="${esc(f.name)}">${denPlain}
-      <span class="ar-tag"><b>${esc(f.name)} <em>AI</em></b><span class="ar-crown">👑 ${fmt(f.pts)}</span><span class="ar-pw ${tone}"><i>${{ easy: 'Easy', even: 'Even', hard: 'Tough' }[tone]}</i>⚔ ${fmt(f.power)}</span></span>
+      <span class="ar-tag"><b>${esc(f.name)} <em>AI</em></b><span class="ar-crown">👑 ${fmt(f.pts)}</span><span class="ar-pw ${tone}"><i>${{ easy: 'Easy', even: 'Even', hard: 'Tough' }[tone]}</i>⚔ ${fmt(f.power)}</span>${Ladder.hasPvp() ? `<span class="ar-build">${Ladder.buildOf(f).name} · win ${Math.round(c * 100)}%</span>` : ''}</span>
       <span class="ar-ring"></span>${ladderFig(f, 'ar-body')}</button>`;
   }).join('');
   const ms = Ladder.restoreIn(S);
@@ -203,7 +219,7 @@ function ladderRoom(tabs) {
       <div class="ar2-tools">${[['Ranking Reward', 'ladderRewards()', '🎁'], ['Honor Shop', "ladderPage='shop';cityGameplay()", '🏅'], ['Competition Ranking', 'ladderRanks()', '🏆']].map(([n, f, i]) => `<button onclick="${f}">${denPlain}<i>${i}</i><small>${n}</small></button>`).join('')}</div>
       <div class="ar2-info"><span>Your Power: <b>${fmt(power)}</b></span><button class="ar2-link" onclick="ladderRecord()">${denPlain}Challenge Record</button>
         <span>My Ranking: <b>${me > Ladder.size ? '—' : fmt(me)}</b></span><span class="ar-crown">👑 ${fmt(v.pts)}</span></div>
-      <div class="ar2-btns"><button class="ar2-refresh" onclick="ladderRefresh()">${denPlain}Refresh</button><button class="ar2-go" ${ladderBusy ? 'disabled' : ''} onclick="ladderGo()">${denPlain}Challenge</button></div>
+ <div class="ar2-btns"><button class="ar2-refresh" onclick="ladderRefresh()">${denPlain}Refresh</button>${Ladder.hasPvp() ? `<button class="ar2-cmp" onclick="ladderCompare()">${denPlain}Compare</button>` : ''}<button class="ar2-go" ${ladderBusy ? 'disabled' : ''} onclick="ladderGo()">${denPlain}Challenge</button></div>
       <div class="ar2-foot"><span>${ms ? `Challenge restores in <b id="arRestore">${ladderClockText(ms)}</b>` : `<b id="arRestore" data-full="1">Challenges full</b>`}</span>
         <span class="ar2-att">Attempts: <b class="${v.att ? '' : 'no'}">${v.att} times</b><button class="ar-plus" onclick="ladderBuyPop()">${denPlain}+</button></span></div>
     </div>${tabs}</div>`;
@@ -216,7 +232,7 @@ function ladderGo() {
   const power = stats().power, show = Ladder.showFight(S, f, power), lv = WonderProgress.level(S.xp || 0), res = Ladder.fight(S, f.i, power); if (!res) return;
   res.xp = Math.max(1, Math.round(WonderProgress.need(lv) * (res.win ? Ladder.xpWin : Ladder.xpLoss))); gain(0, 0, res.xp);
   if (typeof trailTick === 'function') trailTick('arena');
-  save(); ladderBusy = true;
+  ladderPick = -1; save(); ladderBusy = true;
   const room = $('.ar2'); if (!room || !show) { ladderBusy = false; return ladderResult(res); }
   ladderBattle(room, res, power);
 }
@@ -234,11 +250,18 @@ function ladderBattle(room, res, power) {
   room.appendChild(ov);
   const sides = [...ov.querySelectorAll('.ar-side')], bars = ov.querySelectorAll('.ar-hud i em'), r = Ladder.rng(res.foe.i * 31 + res.pts);
   const winner = res.win ? 0 : 1, loser = 1 - winner;
-  let n = 11 + Math.floor(r() * 3); if ((n - 1) % 2 !== winner) n++;            // the last turn is the winner's
-  const turns = []; for (let t = 0; t < n; t++) turns.push(t % 2);
-  const split = (side, total) => { const idx = turns.map((a, t) => a === side ? t : -1).filter(t => t >= 0), w = idx.map((t, k) => (k % 4 === 3 ? 2.4 : .7 + r() * .6)); const sum = w.reduce((a, b) => a + b, 0); return Object.fromEntries(idx.map((t, k) => [t, w[k] / sum * total])); };
-  const dmg = { ...split(winner, 100), ...split(loser, 100 - Math.round(20 + r() * 50)) }, hp = [100, 100], pow = [power, res.foe.power];
-  const count = [0, 0], center = el => { const a = el.getBoundingClientRect(), b = ov.getBoundingClientRect(); return [a.left - b.left + a.width / 2, a.top - b.top + a.height * .42]; };
+  // The blows: the real stat fight when there is one (PvP by stats), else the old even split.
+  let acts;
+  if (res.sim) acts = res.sim.acts;
+  else {
+    let n = 11 + Math.floor(r() * 3); if ((n - 1) % 2 !== winner) n++;
+    const turns = []; for (let t = 0; t < n; t++) turns.push(t % 2);
+    const split = (side, total) => { const idx = turns.map((a, t) => a === side ? t : -1).filter(t => t >= 0), w = idx.map((t, k) => (k % 4 === 3 ? 2.4 : .7 + r() * .6)); const sum = w.reduce((a, b) => a + b, 0); return Object.fromEntries(idx.map((t, k) => [t, w[k] / sum * total])); };
+    const dmg = { ...split(winner, 100), ...split(loser, 100 - Math.round(20 + r() * 50)) }, hp = [1, 1], pow = [power, res.foe.power], c = [0, 0];
+    acts = turns.map((a, t) => { hp[1 - a] = Math.max(0, hp[1 - a] - dmg[t] / 100); const skill = ++c[a] % 4 === 0; return { a, skill, crit: skill, dmg: Math.round(pow[a] * dmg[t] / 100 * (2.2 + r() * .4)), hp: [...hp] }; });
+  }
+  const n = acts.length, step = n > 16 ? LADDER_TURN * 16 / n : LADDER_TURN;
+  const center = el => { const a = el.getBoundingClientRect(), b = ov.getBoundingClientRect(); return [a.left - b.left + a.width / 2, a.top - b.top + a.height * .42]; };
   const fx = (cls, x, y, html = '', life = 900) => { const d = document.createElement('span'); d.className = cls; d.style.left = x + 'px'; d.style.top = y + 'px'; d.innerHTML = html; ov.appendChild(d); setTimeout(() => d.remove(), life); return d; };
   const banner = (txt, cls = '') => { const b = ov.querySelector('.ar-banner'); b.textContent = txt; b.className = 'ar-banner ' + cls; void b.offsetWidth; b.classList.add('on'); };
   const shot = (a, delay, big) => setTimeout(() => {
@@ -250,20 +273,20 @@ function ladderBattle(room, res, power) {
   const turn = t => {
     if (!ov.isConnected) return;
     if (t >= n) return ladderKO();
-    const a = turns[t], b = 1 - a, k = count[a]++, skill = k % 4 === 3, img = sides[a].querySelector('img');
+    const x = acts[t], a = x.a, b = 1 - a, skill = x.skill, img = sides[a].querySelector('img');
     img.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${a ? -7 : 7}%) scale(1.04)` }, { transform: 'translateX(0)' }], { duration: 380, easing: 'ease-out' });
     if (skill) { banner(a ? theirs + '!' : mine + '!', a ? 'foe' : 'me'); ov.classList.remove('flash'); void ov.offsetWidth; ov.classList.add('flash'); }
     const shots = skill ? 3 : 1; for (let q = 0; q < shots; q++) shot(a, 120 + q * 110, skill);
     setTimeout(() => {
       if (!ov.isConnected) return;
-      hp[b] = Math.max(0, hp[b] - dmg[t]); bars[b].style.width = hp[b] + '%';
-      const tgt = sides[b], [x, y] = center(tgt.querySelector('img'));
+      bars[0].style.width = Math.round(x.hp[0] * 100) + '%'; bars[1].style.width = Math.round(x.hp[1] * 100) + '%';
+      const tgt = sides[b], [px, py] = center(tgt.querySelector('img')), ox = px + (r() - .5) * 60;
+      if (x.miss) { fx('ar-num2 miss', ox, py - 40, 'MISS', 1000); return; }
       tgt.classList.remove('hit'); void tgt.offsetWidth; tgt.classList.add('hit');
-      fx('ar-boom' + (skill ? ' big' : '') + (a ? ' foe' : ' me'), x, y, '', 700);
-      const val = Math.round(pow[a] * dmg[t] / 100 * (2.2 + r() * .4));
-      fx('ar-num2' + (skill ? ' crit' : ''), x + (r() - .5) * 60, y - 40, (skill ? '<small>CRIT</small>' : '') + '-' + fmt(val), 1100);
+      fx('ar-boom' + (skill ? ' big' : '') + (a ? ' foe' : ' me'), px, py, '', 700);
+      fx('ar-num2' + (x.crit ? ' crit' : ''), ox, py - 40, (x.crit ? '<small>CRIT</small>' : x.block ? '<small>BLOCK</small>' : '') + '-' + fmt(x.dmg), 1100);
     }, 120 + (shots - 1) * 110 + 300);
-    ladderTimer = setTimeout(() => turn(t + 1), skill ? LADDER_SKILL : LADDER_TURN);
+    ladderTimer = setTimeout(() => turn(t + 1), skill ? Math.max(step, LADDER_SKILL * step / LADDER_TURN) : step);
   };
   const ladderKO = () => {
     if (!ov.isConnected) return;
@@ -274,7 +297,7 @@ function ladderBattle(room, res, power) {
 }
 function ladderSkip() { clearTimeout(ladderTimer); if (ladderPending) ladderFinish(ladderPending); }
 function ladderFinish(res) { clearTimeout(ladderTimer); ladderPending = null; ladderBusy = false; $('.ar-duel')?.remove(); if (screen !== 'cityGameplay') return; cityGameplay(); ladderResult(res); }
-const LADDER_EXIT = 5; let ladderExitT = 0;
+const LADDER_EXIT = 5, LADDER_EXIT_REPORT = 12; let ladderExitT = 0;
 // Result like the reference: VS card (her points +n, the rival's -n), EXP and Honor gained, auto exit after a few seconds.
 function ladderResult(res) {
   if (screen === 'cityGameplay') cityGameplay();
@@ -283,13 +306,36 @@ function ladderResult(res) {
   resultShow({ win: res.win, title: res.win ? 'Victory!' : 'Defeat', kicker: res.win ? 'Success' : 'Your points stay the same', stars: null,
     body: `<div class="ar-vsc"><h4>Duel</h4><div class="ar-vsrow">${side(`<img class="ar-vsf" src="${face}" alt="">`, S.name, res.pts, res.gain)}<i class="ar-vsx">VS</i>${side(ladderFig(res.foe, 'ar-vsf fig'), res.foe.name + ' (AI)', Math.max(0, res.foe.pts - lost), -lost)}</div></div>
       <div class="bag-gains"><span class="bag-gain" style="--rarity:#8a6ad0">${uiIcon('exp')}<b>+${typeof xpFmt === 'function' ? xpFmt(res.xp) : fmt(res.xp)}</b><small>EXP</small></span><span class="bag-gain" style="--rarity:#e0a030">${ladderHonor()}<b>+${res.honor}</b><small>Honor</small></span></div>
-      <p class="ar-exit">Auto exit in <b id="arExitN">${LADDER_EXIT}</b>s</p>`,
-    buttons: [['Exit', 'gold', 'ladderExit()']] });
-  clearInterval(ladderExitT); let left = LADDER_EXIT;
+      ${res.sim ? ladderReport(res) : ''}<p class="ar-exit">Auto exit in <b id="arExitN">${res.sim ? LADDER_EXIT_REPORT : LADDER_EXIT}</b>s</p>`,
+    buttons: res.sim ? [['Exit', 'gold', 'ladderExit()'], ['Upgrade', 'violet', "ladderExit();go('powerHall')"]] : [['Exit', 'gold', 'ladderExit()']] });
+  clearInterval(ladderExitT); let left = res.sim ? LADDER_EXIT_REPORT : LADDER_EXIT;
+  const card = document.querySelector('.wr-card'); if (card) card.addEventListener('pointerdown', () => { clearInterval(ladderExitT); const e = document.querySelector('.ar-exit'); if (e) e.remove(); }, { once: true });
   ladderExitT = setInterval(() => { const n = document.getElementById('arExitN'); if (!n) return clearInterval(ladderExitT); if (--left <= 0) ladderExit(); else n.textContent = left; }, 1000);
 }
+// Battle report (PvP by stats): why the fight went this way, and the one stat that would help most against such a rival.
+function ladderReport(res) {
+  const lines = Pvp.report(res.me, res.them, res.sim), tip = Pvp.tip(res.me, res.them), b = Ladder.buildOf(res.foe);
+  return `<div class="ar-rep"><h4>Battle report</h4><p class="ar-rep-foe">${esc(res.foe.name)}: <b>${b.name}</b> · ${b.line}</p>
+    <ul>${lines.map(l => `<li class="${l.ok ? 'ok' : 'bad'}">${l.ok ? '▲' : '▼'} ${esc(l.t)}</li>`).join('')}</ul>
+    ${tip.best ? `<p class="ar-rep-tip">Best upgrade against such rivals: <b>${tip.best.name}</b> <span class="w">(${esc(tip.best.where)})</span></p>` : ''}</div>`;
+}
+// Compare: her stats beside the chosen rival's, the rival's build, the win chance and the best upgrade.
+const LADDER_CMP = [['atk', 'ATK'], ['hp', 'HP'], ['def', 'DEF'], ['pen', 'Armor Piercing'], ['crit', 'Crit Rate', '%'], ['cdmg', 'Crit DMG', '%'], ['cres', 'Crit RES', '%'],
+  ['acc', 'Accuracy'], ['dodge', 'Dodge', '%'], ['block', 'Block', '%'], ['dmgB', 'DMG Bonus', '%'], ['dmgR', 'DMG Reduction', '%'], ['speed', 'Speed']];
+function ladderCompare() {
+  const f = Ladder.rivals(S)[ladderPick]; if (!f) return;
+  const power = stats().power, me = Ladder.meF(S), them = Ladder.foeF(f), b = Ladder.buildOf(f), c = Ladder.odds(S, f, power), tip = Pvp.tip(me, them);
+  const val = (n, u) => u ? (Math.round(n * 10) / 10) + u : Pvp.short(n);
+  const rows = LADDER_CMP.map(([k, n, u]) => { const a = me[k], o = them[k], cls = Math.abs(a - o) / Math.max(1, Math.abs(o)) < .03 ? '' : a > o ? 'up' : 'down';
+    return `<tr><th>${n}</th><td class="${cls}">${val(a, u)}</td><td>${val(o, u)}</td></tr>`; }).join('');
+  popup(`<div class="ar-cmp"><h2>Compare</h2><p class="ar-cmp-foe">${esc(f.name)} <em>AI</em> · <b>${b.name}</b>: ${b.line}</p>
+    <div class="ar-cmp-odds ${c >= .7 ? 'easy' : c >= .4 ? 'even' : 'hard'}">Win chance <b>${Math.round(c * 100)}%</b></div>
+    <table><thead><tr><th></th><th>You</th><th>Rival</th></tr></thead><tbody>${rows}</tbody></table>
+    ${tip.best ? `<p class="ar-rep-tip">Best upgrade against this rival: <b>${tip.best.name}</b> <span class="w">(${esc(tip.best.where)})</span></p>` : ''}
+    <p class="ar-cmp-note">The fight is played blow by blow from these stats: power alone does not decide it.</p></div>`);
+}
 function ladderExit() { clearInterval(ladderExitT); resultClose(); if (screen === 'cityGameplay') cityGameplay(); }
-function ladderRefresh() { Ladder.refresh(S); ladderPick = 0; save(); cityGameplay(); }
+function ladderRefresh() { Ladder.refresh(S); ladderPick = -1; save(); cityGameplay(); }
 let ladderBuyN = 1;
 function ladderBuyPop() {
   const v = Ladder.state(S), max = Ladder.buyMaxOf(S), room = Math.max(0, max - v.bought), lv = typeof Patron !== 'undefined' ? Patron.level(S) : 0;
@@ -341,5 +387,5 @@ function ladderRecord() {
 function ladderRules() {
   popup(`<div class="ar-pop"><h2>Sky Arena</h2><ul class="ar-rules"><li>Tap one of the three rivals, then Challenge. Power decides, with a little luck.</li><li>A win adds Arena Points (more against a stronger rival); when you lose, your points stay the same. The ranking goes by points.</li>
     <li>Up to ${Ladder.max} challenges are stored; one comes back every ${Ladder.regenMs / 3600e3} hours. Buy up to ${Ladder.buyBase} more a day (SVIP 8: 4, SVIP 10: 5) for ${Ladder.buyPrice} prisms each.</li><li>Every fight pays Honor (${Ladder.honorWin} for a win, ${Ladder.honorLoss} for a loss). Spend it in the Honor Shop, restocked every day at 00:00 UTC.</li>
-    <li>The ranking is settled every day at 22:00 UTC: Honor and Moon Pearls by your place.</li><li>The other adventurers grow stronger as the server gets older: the top places need far more power than the middle.</li><li>Everyone else in the arena is an AI adventurer.</li></ul></div>`);
+    <li>Every duel is played blow by blow from both fighters' stats: ATK against DEF (Armor Piercing cuts DEF), Crit Rate against Crit RES, Accuracy against Dodge, Block, DMG Bonus against DMG Reduction, Speed. Each rival has a build (Striker, Guardian, Piercer, Swift, Balanced): Compare shows it and the stat that helps most.</li><li>The ranking is settled every day at 22:00 UTC: Honor and Moon Pearls by your place.</li><li>The other adventurers grow stronger as the server gets older: the top places need far more power than the middle.</li><li>Everyone else in the arena is an AI adventurer.</li></ul></div>`);
 }

@@ -1691,6 +1691,9 @@ function duelSim(me,op,rng=Math.random){
  for(let t=0;t<40&&a>0&&b>0;t++){const mine=t%2===0,dmg=Math.round((mine?me.power*(me.boost||1):op.power)*(2.2+rng()*1.2)*(mine?1:1-(me.red||0)));if(mine)b-=dmg;else a-=dmg;hits.push({mine,dmg,a:Math.max(0,a)/maxA,b:Math.max(0,b)/maxB})}
  const ha=Math.max(0,a)/maxA,hb=Math.max(0,b)/maxB;return {win:ha>0&&(hb<=0||ha>=hb),hp:ha,opHp:hb,hits};
 }
+// PvP by stats (2026-12-19): Star Duel fights are played from her real stats against a stat sheet of the rival's build (Pvp.duel);
+// Inspiration adds DMG Reduction, Duelist's Art adds ATK. duelSim stays as the fallback without pvp.js.
+function duelFight(s,me,op,rng){if(typeof Pvp==='undefined')return duelSim(me,op,rng);const A=Pvp.scaleTo(Pvp.from(stats(s),s.name),me.power);A.atk*=me.boost||1;A.dmgR=Math.min(80,A.dmgR+(me.red||0)*100);const B=Pvp.ai(op.power,hashOf('duelfoe:'+(op.name||'')),op.name);const f=Pvp.duel(A,B,Math.floor(rng()*1e9),me.hp);f.me=A;f.them=B;f.build=Pvp.build(hashOf('duelfoe:'+(op.name||'')));return f}
 const duelRed=v=>v.insp*duelRules.inspStep/100;
 const duelBoost=s=>1+guardTalents(s).duelist*talentNums.duelist;
 function duelInspire(s,count=1,now=Date.now()){
@@ -1703,7 +1706,7 @@ function duelQualFight(s,rng=Math.random,now=Date.now()){
  duelAutoBuy(s,now);const v=duelState(s,now),r=duelRules;if(v.stage!=='qual'||v.n>=r.matches)return null;
  if(v.hp<=0)return {tired:true};
  const power=stats(s).power,foe=duelAi(v.season,hashOf('q'+v.season+':'+v.n)%r.field),opPower=Math.max(1,Math.round(power*foe.pow));
- const f=duelSim({power,hp:v.hp/100,red:duelRed(v),boost:duelBoost(s)},{power:opPower,hp:1},rng);
+ const f=duelFight(s,{power,hp:v.hp/100,red:duelRed(v),boost:duelBoost(s)},{power:opPower,hp:1,name:foe.name},rng);
  const pts=f.win?r.winBase+Math.round(r.winPower*Math.min(2,opPower/power))+Math.round(r.winHp*f.hp):r.lossPts;
  v.n++;if(f.win)v.w++;v.pts+=pts;if(typeof trailTick==='function')trailTick('contest');v.hp=Math.round(f.hp*100);duelPack(s,v);for(const [id,k] of Object.entries(duelPart))bagAdd(s,id,k);
  return {...f,pts,foe:{name:foe.name,power:opPower},items:duelPart};
@@ -1725,7 +1728,7 @@ function duelGroup(s,now=Date.now()){
 }
 function duelGroupFight(s,rng=Math.random,now=Date.now()){
  duelAutoBuy(s,now);const v=duelState(s,now),gr=duelGroup(s,now);if(v.stage!=='group'||!gr||gr.next===null)return null;
- const foe=gr.members[gr.next],f=duelSim({power:gr.members[0].power,hp:1,red:duelRed(v),boost:duelBoost(s)},{power:foe.power,hp:1},rng);
+ const foe=gr.members[gr.next],f=duelFight(s,{power:gr.members[0].power,hp:1,red:duelRed(v),boost:duelBoost(s)},{power:foe.power,hp:1,name:foe.name},rng);
  v.g.push(f.win?1:0);duelPack(s,v);return {...f,foe:{name:foe.name,power:foe.power}};
 }
 // Peak Game: 32 players in a knock-out bracket. Reina takes slot 0 if she finished top two of her group.
@@ -1750,7 +1753,7 @@ function duelPeak(s,now=Date.now()){
 function duelPeakFight(s,rng=Math.random,now=Date.now()){
  duelAutoBuy(s,now);const v=duelState(s,now),pk=duelPeak(s,now);if(v.stage!=='peak'||!pk.inn||pk.myRound<0||v.hours>=duelRules.peakHours*(pk.myRound+1)||v.php<=0)return null;
  const m=pk.rounds[pk.myRound].matches.find(x=>x.a===0||x.b===0),foe=pk.players[m.a===0?m.b:m.a];
- const f=duelSim({power:pk.players[0].power,hp:v.php/100,red:duelRed(v),boost:duelBoost(s)},{power:foe.power,hp:1},rng);
+ const f=duelFight(s,{power:pk.players[0].power,hp:v.php/100,red:duelRed(v),boost:duelBoost(s)},{power:foe.power,hp:1,name:foe.name},rng);
  v.p.push(f.win?1:0);v.php=f.win?Math.max(1,Math.round(f.hp*100)):0;duelPack(s,v);return {...f,foe:{name:foe.name,power:foe.power},round:pk.myRound};
 }
 // Bets: before a round is revealed, stake gold on one AI player of an AI match; a right guess pays stake x betPay.
