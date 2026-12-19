@@ -155,40 +155,61 @@ if (typeof module !== 'undefined') module.exports = { Petal };
 
 // PETAL_UI
 let ptG = null, ptVis = null, ptBusy = false, ptSel = -1, ptFx = [], ptRaf = 0, ptHintAt = 0, ptMapN = 0;
-const ptHintMs = () => ptG?.n <= 3 && !ptG.duo ? 1300 : ptG?.kid ? 2500 : 6000;   // first levels and kid mode show the hand sooner
-let ptShake = 0;
+// Third look (2026-12-19, user: "the fonts are nasty and purple; when I am stuck show a little finger what to swap; more pop; the road
+// is low quality, everything piles up, the sides are cut off, the road colour is bad"): one rounded font with warm brown ink, a map laid
+// out in real pixels (medallions never touch, margins at both sides, a sand-stone road, warm gold where it is cleared), a painted hand that
+// slides the hinted flower toward its partner after a pause on every level, springy swaps, matches that swell and burst, a board bounce.
+const ptHintMs = () => !ptG ? 5000 : ptG.n <= 3 && !ptG.duo ? 1600 : ptG.kid ? 2500 : 5000;   // first levels and kid mode show the hand sooner
+const PT_FONT = 'ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",Nunito,Arial,Helvetica,sans-serif';
+let ptShake = 0, ptBz = 0, ptBv = 0, ptLast = 0, ptAcc = 0, ptMapW = 0, ptMapRs = false, ptHint = null, ptHintT0 = 0;
 function petalState() { if (!S.petal) S.petal = { lv: 0, st: {} }; return S.petal; }
 function petalTotalStars() { return Object.values(petalState().st).reduce((a, b) => a + b, 0); }
-// The map (2026-12-18, user: "1, 2, 3, where do I go, it looks bad; the text at the top is weak"): a winding garden path joins
-// the levels; cleared ones are pink medallions with their stars, the next one is big and gold with a "Play" flag, later ones
-// are pale with a small padlock; a gift every 5th level. Title on an ivory ribbon.
+// The map: a winding sand-stone road joins the levels; cleared ones are rose medallions with their stars in a pill under them, the next one
+// is big and gold with a "Play" flag and its goal flower, later ones are pale with a padlock; a gift every 5th level.
 function showPetal() {
-  const p = petalState(), next = p.lv + 1, top = next + 5, from = Math.max(1, next - 10), kid = typeof Family !== 'undefined' && Family.kid('petal');
-  const nodes = []; for (let n = top; n >= from; n--) nodes.push(n);
-  const STEP = 118, H = 90 + (nodes.length - 1) * STEP + 90, X = n => 50 + 27 * Math.sin(n * 1.15), Y = i => 90 + i * STEP;
-  const pts = nodes.map((n, i) => [X(n), Y(i), n]), seg = (A, B) => `C${A[0]} ${A[1] + STEP * .55} ${B[0]} ${B[1] - STEP * .55} ${B[0]} ${B[1]}`;
-  const path = pts.map((q, i) => i ? seg(pts[i - 1], q) : `M${q[0]} ${q[1]}`).join(' ');
-  const ci = pts.findIndex(q => q[2] === next), donePts = pts.slice(ci), done = donePts.length > 1 ? donePts.map((q, i) => i ? seg(donePts[i - 1], q) : `M${q[0]} ${q[1]}`).join(' ') : '';
-  const star = on => `<i class="${on ? 'on' : ''}">★</i>`;
-  $('#main').innerHTML = `<section class="ps-room ps-map" style="--ps-bg:url('${artPath('petal-bg')}');--ps-tiles:url('${artPath('petal-tiles')}')">
+  const p = petalState(), next = p.lv + 1, kid = typeof Family !== 'undefined' && Family.kid('petal');
+  $('#main').innerHTML = `<section class="ps-room ps-map ps3" style="--ps-bg:url('${artPath('petal-bg')}');--ps-tiles:url('${artPath('petal-tiles')}')">
     <button class="ps-back" data-back onclick="go('games')" aria-label="Back to Mini Games">‹</button>
-    <div class="ps-head"><h1 class="ps-title">Petal Swap</h1><p class="ps-sum"><span>Level <b>${next}</b></span><span><em>★</em> <b>${petalTotalStars()}</b></span></p></div>
-    <div class="ps-road" id="ptRoad"><div class="ps-path" style="height:${H}px">
-      <svg viewBox="0 0 100 ${H}" preserveAspectRatio="none"><path class="w" d="${path}"/><path class="d" d="${path}"/>${done ? `<path class="g" d="${done}"/>` : ''}</svg>
-      ${pts.map(([x, y, n]) => { const s = p.st[n] || 0, open = n <= next, cur = n === next, L = Petal.level(n);
-        return `<button class="ps-node ${cur ? 'cur' : ''} ${open ? '' : 'lock'} ${s ? 'done' : ''}" style="left:${x}%;top:${y}px" ${open ? `onclick="petalOpen(${n})"` : 'disabled'}>${denPlain}
-          ${s ? `<span class="ps-ns">${star(s > 0)}${star(s > 1)}${star(s > 2)}</span>` : ''}${cur ? '<span class="ps-flag">Play ▶</span>' : ''}
-          <b>${n}</b>${!open ? '<span class="ps-lock"><svg viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z"/></svg></span>' : cur ? ptTileHtml(L.goals[0].k, 'ps-nt') : ''}${n % 5 === 0 ? '<i class="ps-gift">🎁</i>' : ''}</button>`; }).join('')}
-    </div></div>
-    ${typeof familyBar === 'function' ? familyBar('petal') : ''}
-    <div class="ps-acts"><button class="ps-gold" onclick="petalOpen(${next})">${denPlain}${kid ? '🧸 ' : ''}Play level ${next}</button></div>
+    <div class="ps3-head"><h1 class="ps3-title">Petal Swap</h1><p class="ps3-sum"><span>Level <b>${next}</b></span><span><em>★</em> <b>${petalTotalStars()}</b></span></p></div>
+    <div class="ps3-road" id="ptRoad"><div class="ps3-path" id="ptPath"></div></div>
+    <div class="ps3-dock">${typeof familyBar === 'function' ? familyBar('petal') : ''}
+      <button class="ps-gold ps3-play" onclick="petalOpen(${next})">${denPlain}${kid ? '🧸 ' : ''}Play level ${next}</button></div>
   </section>`;
-  const road = $('#ptRoad'), cur = $('#ptRoad .cur'); if (road && cur) road.scrollTop = cur.offsetTop - road.clientHeight * .55;
+  ptMapLayout();
+  if (!ptMapRs) { ptMapRs = true; addEventListener('resize', () => { const r = $('#ptRoad'); if (r && $('#ptPath') && r.clientWidth !== ptMapW) ptMapLayout(); }); }
+}
+function ptMapLayout() {
+  const road = $('#ptRoad'), box = $('#ptPath'); if (!road || !box) return;
+  const p = petalState(), next = p.lv + 1, from = Math.max(1, next - 10), top = next + 6;
+  const W = Math.max(260, road.clientWidth); ptMapW = road.clientWidth;
+  const Hr = road.clientHeight, big = W >= 440 && Hr >= 600, tiny = Hr < 500, R = big ? 40 : tiny ? 30 : 34, RC = big ? 54 : tiny ? 42 : 46, STEP = big ? 150 : tiny ? 118 : 136;
+  const A = Math.max(0, Math.min(W / 2 - RC - 30, big ? 160 : 118));    // the road never goes closer than ~30 px to a side
+  const nodes = []; for (let n = top + 1; n >= from - 1; n--) nodes.push(n);
+  const pad = RC + 64, H = pad * 2 + (nodes.length - 3) * STEP;
+  const pts = nodes.map((n, i) => [W / 2 + A * Math.sin(n * 1.05 + .6), pad + (i - 1) * STEP, n]);
+  if (from === 1) pts[pts.length - 1] = [W / 2, pts[pts.length - 2][1] + STEP * .55, 0];
+  const f = v => v.toFixed(1), seg = i => { const q = pts[i], p0 = pts[i - 2] || pts[i - 1], p1 = pts[i - 1], p3 = pts[i + 1] || q;
+    return `C${f(p1[0] + (q[0] - p0[0]) / 6)} ${f(p1[1] + (q[1] - p0[1]) / 6)} ${f(q[0] - (p3[0] - p1[0]) / 6)} ${f(q[1] - (p3[1] - p1[1]) / 6)} ${f(q[0])} ${f(q[1])}`; };
+  const path = `M${f(pts[0][0])} ${f(pts[0][1])} ` + pts.slice(1).map((q, i) => seg(i + 1)).join(' ');
+  const ci = pts.findIndex(q => q[2] === next), done = ci >= 0 && ci < pts.length - 1 ? `M${f(pts[ci][0])} ${f(pts[ci][1])} ` + pts.slice(ci + 1).map((q, i) => seg(ci + 1 + i)).join(' ') : '';
+  // little flowers at the road side, half way between two levels, on alternate sides
+  const posies = []; for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, side = i % 2 ? 1 : -1;
+    const x = mx - dy / l * 34 * side, y = my + dx / l * 34 * side, col = ['#ff9cbf', '#ffffff', '#ffd45a', '#c9a7ff'][i % 4];
+    if (x > 14 && x < W - 14) posies.push(`<g transform="translate(${f(x)} ${f(y)})">${[0, 72, 144, 216, 288].map(a2 => `<circle cx="${f(5.2 * Math.cos(a2 * Math.PI / 180))}" cy="${f(5.2 * Math.sin(a2 * Math.PI / 180))}" r="4.4" fill="${col}"/>`).join('')}<circle r="3.4" fill="#f5b52e"/></g>`); }
+  const star = on => `<i class="${on ? 'on' : ''}">★</i>`, lock = '<span class="ps3-lock"><svg viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z"/></svg></span>';
+  box.style.cssText = `height:${H}px;--r:${R}px;--rc:${RC}px`;
+  box.innerHTML = `<svg class="ps3-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">
+      <path class="sh" d="${path}"/><path class="ed" d="${path}"/><path class="bd" d="${path}"/><path class="st" d="${path}"/>
+      ${done ? `<path class="ed2" d="${done}"/><path class="bd2" d="${done}"/><path class="st2" d="${done}"/>` : ''}${posies.join('')}</svg>
+    ${pts.filter(q => q[2] >= from && q[2] <= top).map(([x, y, n]) => { const s = p.st[n] || 0, open = n <= next, cur = n === next, L = Petal.level(n);
+      return `<button class="ps3-node ${cur ? 'cur' : s ? 'done' : open ? 'open' : 'lock'}" style="left:${f(x)}px;top:${f(y)}px" ${open ? `onclick="petalOpen(${n})"` : 'disabled'} aria-label="Level ${n}">${denPlain}
+        <b>${n}</b>${cur ? ptTileHtml(L.goals[0].k, 'ps3-nt') + '<span class="ps3-flag">Play ▶</span>' : ''}${s ? `<span class="ps3-stars">${star(s > 0)}${star(s > 1)}${star(s > 2)}</span>` : ''}${!open ? lock : ''}${n % 5 === 0 ? '<i class="ps3-gift">🎁</i>' : ''}</button>`; }).join('')}`;
+  const cur = pts[ci]; if (cur) road.scrollTop = Math.max(0, cur[1] - road.clientHeight * .58);
 }
 function petalOpen(n) {
   const L = Petal.level(n), p = petalState(), first = n > p.lv, rw = Petal.reward(n), kid = typeof Family !== 'undefined' && Family.kid('petal');
   bagArtVars?.();
-  popup(`<div class="ps-pop" style="--ps-tiles:url('${artPath('petal-tiles')}')"><h2>Level ${n}</h2><p class="ps-pgoal">${kid ? '🧸 Kid mode: <b>no move limit</b>' : `Collect within <b>${L.moves}</b> moves`}</p>
+  popup(`<div class="ps-pop ps3-pop" style="--ps-tiles:url('${artPath('petal-tiles')}')"><h2>Level ${n}</h2><p class="ps-pgoal">${kid ? '🧸 Kid mode: <b>no move limit</b>' : `Collect within <b>${L.moves}</b> moves`}</p>
     <div class="ps-goals">${L.goals.map(x => `<span>${ptTileHtml(x.k)}<b>${x.n}</b></span>`).join('')}</div>
     <p class="ps-pnote">${kid ? 'Just for fun: no rewards, the map stays where it is.' : first ? `First clear: ${fmt(rw.gold)} gold${rw.items.length ? ' + ' + rw.items.map(id => WonderGear.bagItemById[id].name).join(', ') : ''} · ${Petal.starPearls} Moon Pearls a new star` : `Best: ${'★'.repeat(p.st[n] || 0)} · new stars pay ${Petal.starPearls} Moon Pearls`}</p>
     <div class="ps-acts"><button class="ps-gold" onclick="$('#modal').close();petalStart(${n},'${kid ? 'kid' : 'solo'}')">${denPlain}Start</button></div></div>`);
@@ -204,12 +225,12 @@ function ptTopHtml() {
 const PT_TIPS = { 1: 'Slide a flower so three of the same stand in a row!', 2: 'Four in a row make a Line Blossom: it clears a whole line!', 3: 'Five in a row make a Rainbow Bloom!' };
 function petalStart(n, mode = 'solo') {
   ptG = Petal.create(n, Math.random, { kid: mode === 'kid', duo: mode === 'duo' }); ptVis = new Map(); ptBusy = false; ptSel = -1; ptFx = []; ptHintAt = performance.now() + ptHintMs();
-  const N0 = ptG.N; ptG.cells.forEach((t, i) => ptVis.set(t.id, { x: i % N0, y: Math.floor(i / N0) - N0 - (N0 - 1 - Math.floor(i / N0)) * .3, s: 1, fall: 1 })); ptShake = 0;
+  const N0 = ptG.N; ptG.cells.forEach((t, i) => ptVis.set(t.id, { x: i % N0, y: Math.floor(i / N0) - N0 - (N0 - 1 - Math.floor(i / N0)) * .3, s: 1, fall: 1 })); ptShake = 0; ptBz = ptBv = 0; ptLast = 0; ptAcc = 0; ptHint = null; ptHandKey = '';
   screenChangedAt = Date.now();
-  $('#main').innerHTML = `<section class="ps-room ps-play" style="--ps-bg:url('${artPath('petal-bg')}');--ps-tiles:url('${artPath('petal-tiles')}')">
+  $('#main').innerHTML = `<section class="ps-room ps-play ps3" style="--ps-bg:url('${artPath('petal-bg')}');--ps-tiles:url('${artPath('petal-tiles')}');--ps-hand:url('${artPath('tut-hand')}')">
     <div class="ps-top ${mode}"><button class="ps-back" data-back onclick="petalQuit()" aria-label="Back">‹</button><div class="ps-topin" id="ptTop">${ptTopHtml()}</div></div>
     ${mode === 'duo' ? '' : '<div class="ps-goalbar" id="ptGoals"></div>'}
-    <div class="ps-boardwrap"><canvas id="ptCanvas"></canvas><i class="ps-hand" id="ptHand" hidden></i></div>
+    <div class="ps-boardwrap" id="ptWrap"><canvas id="ptCanvas"></canvas><i class="ps-hand ps3-hand" id="ptHand" hidden></i></div>
     <p class="ps-tip">${mode === 'duo' ? 'Swap two neighbouring flowers to line up three or more.' : PT_TIPS[n] || 'Swap two neighbouring flowers to line up three or more.'}</p>
   </section>`;
   const cv = $('#ptCanvas'); cv.addEventListener('pointerdown', ptDown); cv.addEventListener('pointermove', ptMove); cv.addEventListener('pointerup', () => { ptDrag = null; });
@@ -221,16 +242,17 @@ function petalHud() {
   const gl = $('#ptGoals'); if (gl) gl.innerHTML = `<small class="ps-gl">Collect</small>` + ptG.goals.map(x => `<span class="${x.got >= x.n ? 'ok' : ''}">${ptTileHtml(x.k)}<b>${x.got >= x.n ? '✓' : x.n - x.got}</b><i class="ps-bar"><i style="width:${Math.round(100 * x.got / x.n)}%"></i></i></span>`).join('');
 }
 function petalQuit() {
-  if (ptG && !ptG.won && !ptG.lost) { popup(`<div class="ps-pop"><h2>Leave the level?</h2><p class="ps-pnote">Your progress on this level is lost.</p><div class="ps-acts"><button class="ps-lilac" onclick="$('#modal').close()">${denPlain}Keep playing</button><button class="ps-gold" onclick="$('#modal').close();petalStop();go('petal')">${denPlain}Leave</button></div></div>`); $('#modal')?.classList?.add('bw-pop', 'ps-mpop'); return; }
+  if (ptG && !ptG.won && !ptG.lost) { popup(`<div class="ps-pop ps3-pop"><h2>Leave the level?</h2><p class="ps-pnote">Your progress on this level is lost.</p><div class="ps-acts"><button class="ps-lilac" onclick="$('#modal').close()">${denPlain}Keep playing</button><button class="ps-gold" onclick="$('#modal').close();petalStop();go('petal')">${denPlain}Leave</button></div></div>`); $('#modal')?.classList?.add('bw-pop', 'ps-mpop'); return; }
   petalStop(); go('petal');
 }
 function petalStop() { cancelAnimationFrame(ptRaf); ptRaf = 0; ptG = null; }
 let ptDrag = null;
 function ptCell(e) { const N = ptG.N, cv = $('#ptCanvas'), r = cv.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / r.width * N), y = Math.floor((e.clientY - r.top) / r.height * N); return x >= 0 && y >= 0 && x < N && y < N ? y * N + x : -1; }
 function ptDown(e) {
-  if (!ptG || ptBusy || ptG.won || ptG.lost) return; const i = ptCell(e); if (i < 0) return; e.preventDefault(); ptHintAt = performance.now() + ptHintMs();
+  if (!ptG || ptBusy || ptG.won || ptG.lost) return; const i = ptCell(e); if (i < 0) return; e.preventDefault(); ptHintAt = performance.now() + ptHintMs(); ptHand(null);
   if (ptSel >= 0 && Petal.adj(ptSel, i, ptG.N)) { const a = ptSel; ptSel = -1; ptTry(a, i); return; }
   ptSel = ptSel === i ? -1 : i; ptDrag = { i, x: e.clientX, y: e.clientY };
+  const v = ptG.cells[i] && ptVis.get(ptG.cells[i].id); if (v && ptSel === i) v.vs = (v.vs || 0) + .06;
 }
 function ptMove(e) {
   if (!ptDrag || ptBusy) return; const dx = e.clientX - ptDrag.x, dy = e.clientY - ptDrag.y, r = $('#ptCanvas').getBoundingClientRect(), N = ptG.N, th = r.width / N * .35;
@@ -243,28 +265,29 @@ async function ptTry(a, b) {
   const g = ptG, N = g.N; ptBusy = true; ptHand(null);
   const before = g.score, who = g.duo ? g.duo.turn : 0;
   const res = Petal.swap(g, a, b);
-  if (!res.ok) { // a little shake back: show the swap, then return it
+  if (!res.ok) { // the two flowers spring toward each other's place, then back with a wobble
     const A = g.cells[a], B = g.cells[b], va = ptVis.get(A.id), vb = ptVis.get(B.id);
-    va.x = b % N; va.y = Math.floor(b / N); vb.x = a % N; vb.y = Math.floor(a / N); await ptWait(170); va.x = a % N; va.y = Math.floor(a / N); vb.x = b % N; vb.y = Math.floor(b / N); va.wob = vb.wob = 1; await ptWait(170); ptBusy = false; return; }
-  petalHud(); await ptWait(190);
+    va.ox = b % N; va.oy = Math.floor(b / N); vb.ox = a % N; vb.oy = Math.floor(a / N); await ptWait(170); delete va.ox; delete va.oy; delete vb.ox; delete vb.oy; va.wob = vb.wob = 1; await ptWait(190); ptBusy = false; return; }
+  petalHud(); await ptWait(200);
   let combo = res.combo; if (combo) ptShake = Math.max(ptShake, .5);
   for (let guard = 0; guard < 40 && ptG === g; guard++) {
     const sc0 = g.score, r = Petal.resolve(g, combo); combo = null; if (!r) break;
     let sx = 0, sy = 0;
     for (const { i, t } of r.gone) { const x = i % N, y = Math.floor(i / N), v = ptVis.get(t.id); sx += x; sy += y;
-      ptFx.push({ kind: 'pop', x: v ? v.x : x, y: v ? v.y : y, k: t.k, sp: t.sp, t: 0, rot: Math.random() * 6 }); ptVis.delete(t.id);
-      for (let j = 0; j < 5; j++) ptFx.push({ kind: 'petal', x, y, k: t.k, t: 0, a: Math.random() * 6.28, sp: 1.2 + Math.random() * 1.6, r: Math.random() * 6 });
+      ptFx.push({ kind: 'pop', x: v ? v.x : x, y: v ? v.y : y, k: t.k, sp: t.sp, t: 0 }); ptVis.delete(t.id);
+      for (let j = 0; j < 7; j++) ptFx.push({ kind: 'petal', x, y, k: t.k, t: 0, d: .1, a: Math.random() * 6.28, sp: 1.3 + Math.random() * 1.7, r: Math.random() * 6 });
+      if (Math.random() < .5) ptFx.push({ kind: 'spark', x: x + (Math.random() - .5) * .6, y: y + (Math.random() - .5) * .6, t: 0, d: .08 + Math.random() * .1 });
       if (t.sp === 1 || t.sp === 2) { ptFx.push({ kind: t.sp === 1 ? 'row' : 'col', x, y, t: 0 }); ptShake = Math.max(ptShake, .6); }
       if (t.sp === 3) { ptFx.push({ kind: 'ring', x, y, t: 0 }); ptShake = Math.max(ptShake, 1); }
       if (t.sp === 4) { ptFx.push({ kind: 'ring', x, y, t: 0, rb: 1 }); ptShake = Math.max(ptShake, 1); } }
-    for (const { i, t } of r.made) { ptVis.set(t.id, { x: i % N, y: Math.floor(i / N), s: 1.7 }); ptFx.push({ kind: 'made', x: i % N, y: Math.floor(i / N), t: 0 });
+    for (const { i, t } of r.made) { ptVis.set(t.id, { x: i % N, y: Math.floor(i / N), s: .2, vs: .12 }); ptFx.push({ kind: 'made', x: i % N, y: Math.floor(i / N), t: 0 });
       ptFx.push({ kind: 'word', x: i % N, y: Math.floor(i / N), t: 0, small: 1, text: t.sp === 4 ? 'Rainbow Bloom!' : t.sp === 3 ? 'Seed Bomb!' : 'Line Blossom!' }); }
-    if (r.gone.length) ptFx.push({ kind: 'score', x: sx / r.gone.length, y: sy / r.gone.length, t: 0, text: '+' + (g.score - sc0) });
+    if (r.gone.length) { ptFx.push({ kind: 'score', x: sx / r.gone.length, y: sy / r.gone.length, t: 0, d: .12, text: '+' + (g.score - sc0) }); ptBv -= Math.min(.03, .008 + r.gone.length * .0012); }
     if (g.chain >= 2) ptFx.push({ kind: 'word', x: (N - 1) / 2, y: (N - 1) / 2, t: 0, text: ['', '', 'Lovely!', 'Blooming!', 'Wonderful!', 'Magnificent!'][Math.min(5, g.chain)] });
     if (typeof wowSfx === 'function') wowSfx(g.chain >= 2 ? 'coin' : 'tap');
-    petalHud(); await ptWait(230);
-    const mv = Petal.fall(g); for (const m of mv) { const v = ptVis.get(m.t.id); if (v) { v.y = m.from; v.fall = 1; } else ptVis.set(m.t.id, { x: m.x, y: m.from, s: 1, fall: 1 }); }
-    await ptWait(300);
+    petalHud(); await ptWait(250);
+    const mv = Petal.fall(g); for (const m of mv) { const v = ptVis.get(m.t.id); if (v) { v.y = m.from; v.fall = 1; v.vy = 0; } else ptVis.set(m.t.id, { x: m.x, y: m.from, s: 1, fall: 1, vy: 0 }); }
+    await ptWait(320);
   }
   if (ptG !== g) return;
   const end = Petal.settle(g); Petal.credit(g, before, who); petalHud();
@@ -273,55 +296,89 @@ async function ptTry(a, b) {
   ptHintAt = performance.now() + ptHintMs(); ptBusy = false;
   if (end === 'won' || end === 'lost' || end === 'over') setTimeout(() => petalEnd(g), 650);
 }
-// The helping hand (2026-12-18, user: "it is not clear what to move where"): after a short pause a hand slides the hinted
-// flower onto its neighbour, again and again, until she moves.
+// The helping hand: after a pause (sooner on the first levels) a painted hand slides the hinted flower toward its partner, again and
+// again, until she touches the board.
 let ptHandKey = '';
-function ptHand(h) { const el = $('#ptHand'); if (!el) return; const key = h ? h.join(',') : ''; if (key === ptHandKey) return; ptHandKey = key; if (!h) { el.hidden = true; return; }
-  const N = ptG.N, c = i => [((i % N) + .5) / N * 100, (Math.floor(i / N) + .5) / N * 100], [ax, ay] = c(h[0]), [bx, by] = c(h[1]);
-  el.style.cssText = `--ax:${ax}%;--ay:${ay}%;--bx:${bx}%;--by:${by}%`; el.hidden = false; el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; }
+function ptHand(h, now = performance.now()) { const key = h ? h.join(',') : ''; if (key === ptHandKey) return; ptHandKey = key; ptHint = h; ptHintT0 = now; const el = $('#ptHand'); if (el) el.hidden = !h; }
+const PT_HAND_MS = 1800;
+function ptHintSlide(now) {   // 0 .. 1: how far the hinted flower has slid toward its partner; a: hand opacity; press: hand pressing
+  const q = ((now - ptHintT0) % PT_HAND_MS) / PT_HAND_MS, io = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+  if (q < .18) return { sl: 0, a: q / .18, press: q > .12 ? 1 : 0 };
+  if (q < .55) return { sl: io((q - .18) / .37), a: 1, press: 1 };
+  if (q < .72) return { sl: 1, a: 1, press: 1 };
+  return { sl: 1 - io((q - .72) / .28), a: Math.max(0, 1 - (q - .72) / .2), press: 0 };
+}
 const PT_COL = ['#ff7a95', '#ffc93a', '#6aa8ff', '#5fd47a', '#b98aff', '#fff6e0', '#ffffff', '#ffd27a'];
+// One physics step (1/60 s): flowers spring to their cells with a small overshoot, fall with gravity and squash when they land.
+function ptStep(g) {
+  const N = g.N;
+  g.cells.forEach((t, i) => {
+    if (!t) return; const v = ptVis.get(t.id); if (!v) return; const tx = v.ox ?? i % N, ty = v.oy ?? Math.floor(i / N);
+    v.vx = ((v.vx || 0) + (tx - v.x) * .3) * .56; v.x += v.vx; if (Math.abs(tx - v.x) < .003 && Math.abs(v.vx) < .003) { v.x = tx; v.vx = 0; }
+    if (v.fall && v.y < ty) { v.vy = Math.min(.6, (v.vy || 0) + .05); v.y = Math.min(ty, v.y + v.vy); if (v.y >= ty) { v.land = Math.min(1, .45 + v.vy * 1.5); v.vy = 0; v.fall = 0; } }
+    else { v.fall = 0; v.vy = ((v.vy || 0) + (ty - v.y) * .3) * .56; v.y += v.vy; if (Math.abs(ty - v.y) < .003 && Math.abs(v.vy) < .003) { v.y = ty; v.vy = 0; } }
+    v.vs = ((v.vs || 0) + (1 - v.s) * .22) * .7; v.s += v.vs; v.land = (v.land || 0) * .84; v.wob = (v.wob || 0) * .86;
+  });
+  ptBv = (ptBv - ptBz * .2) * .8; ptBz += ptBv;
+}
 function ptFrame(now) {
   const cv = $('#ptCanvas'); if (!cv || !ptG) { ptRaf = 0; return; }
   const g = ptG, N = g.N, box = cv.getBoundingClientRect(), dpr = Math.min(2.5, window.devicePixelRatio || 1), W = Math.round(box.width * dpr);
+  const dt = ptLast ? Math.min(.05, (now - ptLast) / 1000) : 1 / 60; ptLast = now;
+  for (ptAcc += dt; ptAcc >= 1 / 60; ptAcc -= 1 / 60) ptStep(g);
+  const wrap = $('#ptWrap'); if (wrap) wrap.style.transform = Math.abs(ptBz) > .0008 ? `scale(${(1 + ptBz).toFixed(4)},${(1 + ptBz * 1.4).toFixed(4)})` : '';
   if (cv.width !== W) { cv.width = W; cv.height = W; }
   const c = cv.getContext('2d'), cs = W / N, img = artBitmap('petal-tiles'), ok = img && img.complete && img.naturalWidth; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, W);
   ptShake *= .88; if (ptShake > .02) c.translate((Math.random() - .5) * cs * .08 * ptShake, (Math.random() - .5) * cs * .08 * ptShake);
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { c.fillStyle = (x + y) % 2 ? 'rgba(255,255,255,.62)' : 'rgba(236,246,255,.68)'; c.beginPath(); c.roundRect?.(x * cs + 2, y * cs + 2, cs - 4, cs - 4, cs * .2); c.fill(); }
-  const hint = !ptBusy && !g.won && !g.lost && now > ptHintAt ? Petal.hint(g) : null; ptHand(hint);
-  if (hint) { c.save(); c.strokeStyle = `rgba(255,190,60,${.55 + .35 * Math.sin(now / 180)})`; c.lineWidth = cs * .07; for (const i of hint) { c.beginPath(); c.roundRect?.((i % N) * cs + 4, Math.floor(i / N) * cs + 4, cs - 8, cs - 8, cs * .22); c.stroke(); } c.restore(); }
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { c.fillStyle = (x + y) % 2 ? 'rgba(255,253,244,.78)' : 'rgba(238,248,232,.78)'; c.beginPath(); c.roundRect?.(x * cs + 2, y * cs + 2, cs - 4, cs - 4, cs * .2); c.fill(); }
+  ptHand(!ptBusy && !g.won && !g.lost && now > ptHintAt ? Petal.hint(g) : null, now);
+  const hint = ptHint, hs = hint ? ptHintSlide(now) : null;
+  if (hint) { c.save(); c.strokeStyle = `rgba(255,186,60,${.45 + .3 * hs.a})`; c.lineWidth = cs * .06; for (const i of hint) { c.beginPath(); c.roundRect?.((i % N) * cs + 4, Math.floor(i / N) * cs + 4, cs - 8, cs - 8, cs * .22); c.stroke(); } c.restore(); }
   c.save(); c.beginPath(); c.rect(0, 0, W, W); c.clip();
   const tileImg = (k, cx, cy, sx, sy) => { if (ok) { const sw = img.naturalWidth / 4, sh = img.naturalHeight / 2; c.drawImage(img, (k % 4) * sw, (k >> 2) * sh, sw, sh, cx - sx / 2, cy - sy / 2, sx, sy); } else { c.fillStyle = PT_COL[k]; c.beginPath(); c.arc(cx, cy, sx * .4, 0, 7); c.fill(); } };
-  g.cells.forEach((t, i) => {
-    if (!t) return; const v = ptVis.get(t.id); if (!v) return; const tx = i % N, ty = Math.floor(i / N);
-    v.x += (tx - v.x) * .32;
-    if (v.y < ty) { v.vy = Math.min(.55, (v.vy || 0) + .045); v.y = Math.min(ty, v.y + v.vy); if (v.y >= ty) { v.land = Math.min(1, .5 + (v.vy || 0) * 1.4); v.vy = 0; v.fall = 0; } }
-    else { v.y += (ty - v.y) * .3; if (Math.abs(ty - v.y) < .02) v.y = ty; }
-    if (Math.abs(tx - v.x) < .02) v.x = tx; v.s += (1 - v.s) * .18; v.land = (v.land || 0) * .84; v.wob = (v.wob || 0) * .86;
-    let s = v.s * .9; if (i === ptSel) s *= 1.1; if (hint && hint.includes(i)) s *= 1 + Math.sin(now / 160) * .06;
-    const sq = v.land * .16, sx = cs * s * (1 + sq) , sy = cs * s * (1 - sq), cx = (v.x + .5) * cs + Math.sin(now / 30) * v.wob * cs * .06, cy = (v.y + .5) * cs + (cs * s - sy) / 2, k = t.sp >= 3 ? (t.sp === 4 ? Petal.RAINBOW : Petal.BOMB) : t.k;
-    if (i === ptSel) { const gr = c.createRadialGradient(cx, cy, cs * .1, cx, cy, cs * .58); gr.addColorStop(0, 'rgba(255,236,150,.85)'); gr.addColorStop(1, 'rgba(255,236,150,0)'); c.fillStyle = gr; c.beginPath(); c.arc(cx, cy, cs * .58, 0, 7); c.fill(); }
-    if (t.sp) { c.save(); const gr = c.createRadialGradient(cx, cy, cs * .1, cx, cy, cs * .55); gr.addColorStop(0, `rgba(255,255,255,${.5 + .2 * Math.sin(now / 220 + i)})`); gr.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = gr; c.beginPath(); c.arc(cx, cy, cs * .55, 0, 7); c.fill(); c.restore(); }
+  const hdx = hint ? (hint[1] % N) - (hint[0] % N) : 0, hdy = hint ? Math.floor(hint[1] / N) - Math.floor(hint[0] / N) : 0;
+  const order = g.cells.map((t, i) => i); if (hint) { order.splice(order.indexOf(hint[0]), 1); order.push(hint[0]); }
+  for (const i of order) {
+    const t = g.cells[i]; if (!t) continue; const v = ptVis.get(t.id); if (!v) continue;
+    let ox = 0, oy = 0; if (hint && i === hint[0]) { ox = hdx * hs.sl * .5; oy = hdy * hs.sl * .5; } else if (hint && i === hint[1]) { ox = -hdx * hs.sl * .16; oy = -hdy * hs.sl * .16; }
+    let s = v.s * .9; if (i === ptSel) s *= 1.1; if (hint && i === hint[0]) s *= 1 + hs.sl * .06;
+    const st = v.fall ? Math.min(.12, (v.vy || 0) * .3) : 0, sq = v.land * .22, sx = cs * s * (1 + sq - st * .5), sy = cs * s * (1 - sq + st);
+    const cx = (v.x + ox + .5) * cs + Math.sin(now / 30) * v.wob * cs * .06, cy = (v.y + oy + .5) * cs + (cs * s - sy) / 2, k = t.sp >= 3 ? (t.sp === 4 ? Petal.RAINBOW : Petal.BOMB) : t.k;
+    if (i === ptSel) { const gr = c.createRadialGradient(cx, cy, cs * .1, cx, cy, cs * .6); gr.addColorStop(0, 'rgba(255,232,140,.9)'); gr.addColorStop(1, 'rgba(255,232,140,0)'); c.fillStyle = gr; c.beginPath(); c.arc(cx, cy, cs * .6, 0, 7); c.fill(); }
+    if (t.sp) { const gr = c.createRadialGradient(cx, cy, cs * .1, cx, cy, cs * .55); gr.addColorStop(0, `rgba(255,255,255,${.5 + .2 * Math.sin(now / 220 + i)})`); gr.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = gr; c.beginPath(); c.arc(cx, cy, cs * .55, 0, 7); c.fill(); }
     tileImg(k, cx, cy, sx, sy);
     if (t.sp === 1 || t.sp === 2) { c.save(); c.globalAlpha = .6 + Math.sin(now / 200) * .25; c.fillStyle = '#fff'; const L = cs * .8, T = cs * .11; c.beginPath(); t.sp === 1 ? c.roundRect?.(cx - L / 2, cy - T / 2, L, T, T / 2) : c.roundRect?.(cx - T / 2, cy - L / 2, T, L, T / 2); c.fill(); c.restore(); }
-  });
-  // effects: the flower swells and fades, petals fly and fall, rings, lines, words
-  const life = f => f.kind === 'word' ? 1.15 : f.kind === 'score' ? .9 : f.kind === 'petal' ? .8 : .45;
-  ptFx = ptFx.filter(f => (f.t += 1 / 60) < life(f));
-  for (const f of ptFx) { const cx = (f.x + .5) * cs, cy = (f.y + .5) * cs, q = f.t / life(f), col = PT_COL[f.k] || '#fff';
+  }
+  // effects: the flower swells with a white glow and bursts into petals and a ring, sparkles, lines, springy score and words
+  const life = f => f.kind === 'word' ? 1.15 : f.kind === 'score' ? .95 : f.kind === 'petal' ? .85 : f.kind === 'spark' ? .5 : .45;
+  const back = x => { const k = 1.9; x = Math.min(1, x); return 1 + (k + 1) * Math.pow(x - 1, 3) + k * Math.pow(x - 1, 2); };
+  ptFx = ptFx.filter(f => (f.t += dt) < life(f) + (f.d || 0));
+  for (const f of ptFx) { const ft = f.t - (f.d || 0); if (ft < 0) continue; const cx = (f.x + .5) * cs, cy = (f.y + .5) * cs, q = ft / life(f), col = PT_COL[f.k] || '#fff';
     c.save();
-    if (f.kind === 'pop') { const e = 1 - Math.pow(1 - q, 2); c.globalAlpha = (1 - q) * .95; const z = cs * .9 * (1 + e * .55);
-      if (f.sp < 3) tileImg(f.k, cx, cy, z, z); c.globalAlpha = (1 - q) * .9; c.fillStyle = '#fff'; c.beginPath(); c.arc(cx, cy, cs * .3 * (1 - q) + 1, 0, 7); c.fill();
-      c.strokeStyle = col; c.lineWidth = cs * .07 * (1 - q); c.beginPath(); c.arc(cx, cy, cs * (.25 + e * .5), 0, 7); c.stroke(); }
-    if (f.kind === 'petal') { const t = f.t, px = cx + Math.cos(f.a) * f.sp * cs * t, py = cy + Math.sin(f.a) * f.sp * cs * t + cs * 1.6 * t * t; c.globalAlpha = 1 - q; c.translate(px, py); c.rotate(f.r + t * 8); c.fillStyle = col;
-      c.beginPath(); c.ellipse(0, 0, cs * .11, cs * .05, 0, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.6)'; c.beginPath(); c.ellipse(-cs * .02, -cs * .01, cs * .05, cs * .02, 0, 0, 7); c.fill(); }
+    if (f.kind === 'pop') {
+      if (q < .3) { const e = q / .3, z = cs * .9 * (1 + .24 * Math.sin(e * Math.PI / 2)); const gr = c.createRadialGradient(cx, cy, 0, cx, cy, z * .7); gr.addColorStop(0, `rgba(255,255,255,${.85 * e})`); gr.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = gr; c.beginPath(); c.arc(cx, cy, z * .7, 0, 7); c.fill();
+        if (f.sp < 3) tileImg(f.k, cx, cy, z, z); }
+      else { const e = (q - .3) / .7, z = cs * 1.12 * Math.pow(1 - e, 2); c.globalAlpha = 1 - e; if (f.sp < 3 && z > 1) tileImg(f.k, cx, cy, z, z);
+        c.globalAlpha = (1 - e) * .9; c.strokeStyle = col; c.lineWidth = cs * .09 * (1 - e) + .5; c.beginPath(); c.arc(cx, cy, cs * (.3 + e * .55), 0, 7); c.stroke();
+        c.strokeStyle = '#fff'; c.lineWidth = cs * .04 * (1 - e) + .5; c.beginPath(); c.arc(cx, cy, cs * (.22 + e * .45), 0, 7); c.stroke(); } }
+    if (f.kind === 'petal') { const t = ft, px = cx + Math.cos(f.a) * f.sp * cs * t, py = cy + Math.sin(f.a) * f.sp * cs * t + cs * 1.8 * t * t; c.globalAlpha = q < .7 ? 1 : 1 - (q - .7) / .3; c.translate(px, py); c.rotate(f.r + t * 8);
+      const z = .6 + .4 * Math.min(1, t * 8); c.fillStyle = col; c.beginPath(); c.ellipse(0, 0, cs * .12 * z, cs * .055 * z, 0, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.65)'; c.beginPath(); c.ellipse(-cs * .02, -cs * .012, cs * .055 * z, cs * .022 * z, 0, 0, 7); c.fill(); }
+    if (f.kind === 'spark') { const z = cs * .22 * Math.sin(q * Math.PI); c.globalAlpha = 1; c.translate(cx, cy - q * cs * .3); c.rotate(q * 2); c.fillStyle = '#fff7c4';
+      c.beginPath(); for (let j = 0; j < 8; j++) { const r2 = j % 2 ? z * .28 : z, a2 = j * Math.PI / 4; c.lineTo(Math.cos(a2) * r2, Math.sin(a2) * r2); } c.closePath(); c.fill(); }
     if (f.kind === 'row' || f.kind === 'col') { c.globalAlpha = 1 - q; const gr = f.kind === 'row' ? c.createLinearGradient(0, cy - cs / 2, 0, cy + cs / 2) : c.createLinearGradient(cx - cs / 2, 0, cx + cs / 2, 0); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.5, 'rgba(255,250,210,.98)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = gr; f.kind === 'row' ? c.fillRect(0, cy - cs * .6, W, cs * 1.2) : c.fillRect(cx - cs * .6, 0, cs * 1.2, W); }
-    if (f.kind === 'ring') { c.globalAlpha = 1 - q; c.strokeStyle = f.rb ? `hsl(${f.t * 900},90%,70%)` : '#ffe08a'; c.lineWidth = cs * .14 * (1 - q * .6); c.beginPath(); c.arc(cx, cy, cs * (.4 + q * 2.2), 0, 7); c.stroke(); }
+    if (f.kind === 'ring') { c.globalAlpha = 1 - q; c.strokeStyle = f.rb ? `hsl(${ft * 900},90%,70%)` : '#ffe08a'; c.lineWidth = cs * .14 * (1 - q * .6); c.beginPath(); c.arc(cx, cy, cs * (.4 + q * 2.2), 0, 7); c.stroke(); }
     if (f.kind === 'made') { c.globalAlpha = 1 - q; const gr = c.createRadialGradient(cx, cy, 0, cx, cy, cs * (.4 + q * .7)); gr.addColorStop(0, 'rgba(255,255,240,.95)'); gr.addColorStop(1, 'rgba(255,240,200,0)'); c.fillStyle = gr; c.beginPath(); c.arc(cx, cy, cs * (.4 + q * .7), 0, 7); c.fill(); }
-    if (f.kind === 'score') { c.globalAlpha = q > .7 ? 1 - (q - .7) / .3 : 1; const z = cs * .42 * Math.min(1, .5 + f.t * 6); c.font = `900 ${z}px Arial,Helvetica,sans-serif`; c.textAlign = 'center'; c.lineJoin = 'round'; c.lineWidth = cs * .08; c.strokeStyle = '#7a3a8a'; c.strokeText(f.text, cx, cy - f.t * cs * .8); c.fillStyle = '#fff'; c.fillText(f.text, cx, cy - f.t * cs * .8); }
-    if (f.kind === 'word') { const k2 = Math.min(1, f.t / .15), a = f.t > .85 ? 1 - (f.t - .85) / .3 : 1, z = cs * (f.small ? .38 : .62) * (0.7 + .3 * k2); c.globalAlpha = a; c.font = `900 ${z}px Georgia,serif`; c.textAlign = 'center'; c.lineJoin = 'round'; c.lineWidth = cs * .1;
-      const wx = Math.max(c.measureText(f.text).width / 2 + 6, Math.min(W - c.measureText(f.text).width / 2 - 6, cx)); c.strokeStyle = '#7a3a8a'; c.strokeText(f.text, wx, cy - f.t * cs * .6); c.fillStyle = '#fff4c8'; c.fillText(f.text, wx, cy - f.t * cs * .6); }
+    if (f.kind === 'score' || f.kind === 'word') { const sc = f.kind === 'score', z0 = cs * (sc ? .44 : f.small ? .36 : .6), z = z0 * back(ft / .24), a = q > .75 ? 1 - (q - .75) / .25 : 1;
+      c.globalAlpha = Math.max(0, a); c.font = `900 ${z.toFixed(1)}px ${PT_FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = Math.max(2, cs * (sc ? .07 : .08));
+      const tw = c.measureText(f.text).width, wx = Math.max(tw / 2 + 8, Math.min(W - tw / 2 - 8, cx)), wy = Math.max(z * .62 + 4, Math.min(W - z * .62 - 4, cy - ft * cs * (sc ? .7 : .5)));
+      c.strokeStyle = '#5a3410'; c.strokeText(f.text, wx, wy); c.fillStyle = sc ? '#ffffff' : '#ffe27a'; c.fillText(f.text, wx, wy); }
     c.restore(); }
   c.restore();
+  // the painted hand over the board (a DOM picture, so it may reach past the board's edge)
+  const he = $('#ptHand');
+  if (he && hint && wrap) { const css = cs / dpr, hz = css * 1.6, ax = cv.offsetLeft + ((hint[0] % N) + .5 + hdx * hs.sl * .5) * css + css * .06, ay = cv.offsetTop + (Math.floor(hint[0] / N) + .5 + hdy * hs.sl * .5) * css + css * .08;
+    he.style.width = he.style.height = hz.toFixed(1) + 'px'; he.style.opacity = hs.a.toFixed(3);
+    he.style.transform = `translate(${(ax - hz * .22).toFixed(1)}px,${(ay - hz * .235).toFixed(1)}px) scale(${hs.press ? .92 : 1})`; }
   ptRaf = requestAnimationFrame(ptFrame);
 }
 function petalEnd(g) {

@@ -23065,9 +23065,11 @@ html body[data-screen=dungeon] #stage #main .crawl-list.cloud-list .cl-row.down 
    room at the bottom so the dock captions are never cut by the iPad's rounded frame. */
 html body #main .city-hud.rush-slim .city-rush img{display:none}
 @media (min-aspect-ratio:9/10){
- body::before{content:"";position:fixed;inset:-48px;z-index:-1;pointer-events:none;background:linear-gradient(#f4fbff99,#f4fbff99),url(assets/sunny-garden.webp) center/cover;filter:blur(16px) saturate(.7) brightness(1.04)}
- html body #stage{box-shadow:0 0 36px 18px #f1f8fcb8}
- html body #stage::after{content:"";position:absolute;inset:0;z-index:2147483000;pointer-events:none;background:linear-gradient(90deg,#f1f8fc9e,#f1f8fc00 22px,#f1f8fc00 calc(100% - 22px),#f1f8fc9e)}
+ /* second look (same day, user: "now the edges are lit and the whole game looks darker; the eye goes to the edges"): the garden
+    behind is blurred and a little DIMMER and less colourful than the game, and the game casts a soft shadow onto it, so the game is the
+    brightest thing and its sides fade into the blur; no light halo, nothing laid over the game. */
+ body::after{content:"";position:fixed;inset:-48px;z-index:0;pointer-events:none;background:url(assets/sunny-garden.webp) center/cover;filter:blur(18px) saturate(.6) brightness(.86)}
+ html body #stage{box-shadow:0 0 28px 6px #1a2a4a40,0 0 70px 20px #1a2a4a26}
  html body #stage #main .city-hud{--hlift:max(16px,env(safe-area-inset-bottom));height:calc(100% - var(--hlift))!important}
  html body #stage #main .city-hud::before{bottom:calc(-8px - var(--hlift))!important}
  html body #stage #main .city-hud .city-jobs{right:2.2%!important}
@@ -23076,3 +23078,220 @@ html body #main .city-hud.rush-slim .city-rush img{display:none}
 }
 html body #stage #main .city-hud.rx-tight .city-extra{grid-auto-rows:calc(var(--hglyph) + var(--hcap) * 1.15 + 3px)!important}
 html body #stage #main .city-hud.rx-tight .city-extra .city-time,html body #stage #main .city-hud.rx-tight .city-extra :is(em.fish-open,em.fish-shut){display:none!important}
+/* Rainbow Racers, start lights and new buttons (2026-12-19, user: "3, 2, 1, GO like traffic lights; Boost orange; Turbo looks the same as
+   Boost and should not be blue; why green and blue, make buttons that make sense"): Boost = an orange pedal with a flame (hold), Turbo = a
+   round crimson rocket button whose gold ring fills with stars (tap when full). No pulsing. */
+#stage #main .rc-lights{position:absolute;left:50%;top:13%;transform:translateX(-50%);z-index:6;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;transition:opacity .5s}
+#stage #main .rc-lights.out{opacity:0}
+#stage #main .rc-lamps{display:flex;gap:12px;padding:12px 16px;border-radius:22px;background:linear-gradient(#3a3f4c,#232733);box-shadow:0 0 0 3px #fffdf6,0 6px 16px #0004}
+#stage #main .rc-lamps i{width:clamp(34px,6.4cqw,48px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 38% 32%,#6a6f7c,#3a3e48);box-shadow:inset 0 2px 4px #0008}
+#stage #main .rc-lamps i.r{background:radial-gradient(circle at 38% 32%,#ffd0c8,#ff3a2a 45%,#b0140c);box-shadow:0 0 18px #ff4a3a,inset 0 -2px 4px #0004}
+#stage #main .rc-lamps i.g{background:radial-gradient(circle at 38% 32%,#e0ffd0,#3ad84a 45%,#13801c);box-shadow:0 0 20px #4aff5a,inset 0 -2px 4px #0004}
+#stage #main .rc-lights b{font:900 clamp(44px,9cqw,72px)/1 Arial,Helvetica,sans-serif;color:#fffdf6;-webkit-text-stroke:3px #c2410c;paint-order:stroke fill;letter-spacing:.02em}
+#stage #main .rc-lights.go b{-webkit-text-stroke-color:#13801c;color:#eaffd8}
+#stage #main .rc-lights b.pop{animation:rc-go-pop .45s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes rc-go-pop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+#stage #main .rc-hint{top:44%}
+#stage #main .rc-pedal .rc-ico,#stage #main .rc-turbo .rc-ico{width:42%;height:auto;display:block;margin-bottom:2px}
+#stage #main .rc-play .rc-pedal,#stage #main .rc-play:not(.duo) .rc-pedal.p0{background:radial-gradient(circle at 40% 28%,#ffe2b0,#ff9a2e 52%,#e2600c)!important;box-shadow:0 0 0 4px #fffdf6,0 0 0 7px #e8850f,0 6px 16px #6a2a0855!important}
+#stage #main .rc-play.duo .rc-pedal.p1{background:radial-gradient(circle at 40% 28%,#ffd6ec,#ff6aae 52%,#c8287a)!important;box-shadow:0 0 0 4px #fffdf6,0 0 0 7px #d84a90,0 6px 16px #4a1a3a55!important}
+#stage #main .rc-play .rc-pedal b{color:#fffdf6!important;font:900 clamp(22px,3.9cqw,30px)/1 Arial,Helvetica,sans-serif!important;-webkit-text-stroke:2px #a8400a;paint-order:stroke fill}
+#stage #main .rc-play.duo .rc-pedal.p1 b{-webkit-text-stroke-color:#8a1a50}
+#stage #main .rc-play .rc-pedal small{color:#fff3e0;font:800 12px/1.2 Arial,Helvetica,sans-serif;text-transform:uppercase;letter-spacing:.08em}
+#stage #main .rc-play .rc-pedal small:not(.rc-hold){text-transform:none;letter-spacing:0;font-size:13px}
+#stage #main .rc-play .rc-pedal.on{transform:scale(.92);filter:brightness(1.08)}
+#stage #main .rc-turbo{background:conic-gradient(#ffd54a var(--p,0%),#ffffff55 0) !important;box-shadow:0 6px 16px #4a0a2a55!important;padding:6px;box-sizing:border-box;display:grid!important;place-items:center}
+#stage #main .rc-turbo::after{content:"";position:absolute;inset:6px;border-radius:50%;background:radial-gradient(circle at 40% 28%,#ff9ac8,#d81b60 52%,#8a0f3a);z-index:0;opacity:.55;transition:opacity .2s}
+#stage #main .rc-turbo.full::after,#stage #main .rc-turbo.run::after{opacity:1}
+#stage #main .rc-turbo.full{box-shadow:0 0 0 3px #fffdf6,0 0 18px #ffd54a,0 6px 16px #4a0a2a55!important}
+#stage #main .rc-turbo .rc-tfill{display:none}
+#stage #main .rc-turbo>:is(.rc-ico,b,small){position:relative;z-index:1}
+#stage #main .rc-turbo{flex-direction:column;align-content:center}
+#stage #main .rc-turbo b{color:#fffdf6!important;font:900 clamp(17px,3cqw,23px)/1 Arial,Helvetica,sans-serif!important;-webkit-text-stroke:2px #7a0a32;paint-order:stroke fill;text-shadow:none!important}
+#stage #main .rc-turbo small{display:block;margin-top:2px;font:800 12px/1 Arial,Helvetica,sans-serif;color:#fff3f8}
+#stage #main .rc-turbo .rc-ico{width:38%}
+#stage #main .rc-play .rc-turbo{background:radial-gradient(circle at 40% 28%,#ff9ac8,#d81b60 52%,#8a0f3a) content-box,conic-gradient(#ffd54a var(--p,0%),#f6dbe6 0) border-box!important;padding:7px!important}
+#stage #main .rc-play .rc-turbo:disabled:not(.run){filter:saturate(.55) brightness(1.05)}
+#stage #main .rc-play .rc-turbo.full{box-shadow:0 0 0 3px #fffdf6,0 0 20px #ffd54a,0 6px 16px #4a0a2a55!important}
+#stage #main .rc-hint{top:auto!important;bottom:calc(max(18px,3cqh) + 30px);transform:translateX(-50%)!important}
+
+/* ---- Pet Merge, clear start (2026-12-19, owner: "what is Lagoon Gala? how do I start it? show with a finger what to press;
+   the top text does not fit, dots appear"): the lobby has a three-step How to play card with the real pets and one big
+   Play button; the passes sit in one row with the Point Rewards and "?" buttons; on the board a glove swipes the way that
+   merges two pets (party.js partyHintShow) with a short line; the Top pet chip wraps instead of cutting the name. ---- */
+.pp-room:not(.pp-play):not(.pp-closed) .pp-passes{display:flex!important;flex-direction:row!important;gap:2cqw!important;top:calc(9cqh + 22cqw)!important;right:calc(6cqw + var(--ppi))!important;z-index:3}
+#stage #main .pp-room:not(.pp-play) .pp-passes button{min-width:0!important;height:var(--ppi);padding:0 2cqw 0 1cqw!important;white-space:nowrap}
+.pp-room:not(.pp-play):not(.pp-closed) .pp-crew{display:none}
+.pmg-how{position:absolute;left:50%;transform:translateX(-50%);top:calc(9cqh + 22cqw + var(--ppi) + max(5cqh,24px));width:min(92cqw,600px);box-sizing:border-box;padding:min(2.2cqh,16px) min(3cqw,20px) min(2.6cqh,18px);border-radius:min(4cqw,22px);background:linear-gradient(#fffaf0f2,#fff1d4f2);border:2px solid #e9c46a;box-shadow:0 6px 18px #0003;color:#5a3a10;text-align:center;z-index:2}
+.pmg-how-h{display:block;font:900 min(4.4cqw,3.4cqh,26px)/1.1 Georgia,serif;color:#7a4a12;margin-bottom:min(1.4cqh,10px)}
+.pmg-how ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:min(2.4cqw,16px);margin:0;padding:0;list-style:none}
+.pmg-how li{position:relative;display:grid;justify-items:center;align-content:start;gap:min(.6cqh,5px);min-width:0}
+.pmg-how li+li::before{content:'›';position:absolute;left:calc(-1 * min(2.4cqw,16px) / 2 - .3em);top:calc(min(12cqw,9.5cqh,92px) / 2 - .6em);font:900 min(6cqw,4.4cqh,30px)/1 Arial,sans-serif;color:#d99a2a}
+.pmg-pic{position:relative;display:flex;align-items:center;justify-content:center;gap:2%;width:100%;height:min(12cqw,9.5cqh,92px);border-radius:min(3cqw,16px);background:radial-gradient(#e8f6ff,#bfe2f7);box-shadow:inset 0 0 0 1.5px #9fcbe8}
+.pmg-pic img{height:78%;width:auto;max-width:44%;object-fit:contain;filter:drop-shadow(0 2px 2px #0003)}
+.pmg-s1 img:first-child{animation:pmg-slide 2.2s ease-in-out infinite}
+.pmg-s1 .pmg-arrow{font:900 min(5cqw,3.8cqh,28px)/1 Arial,sans-serif;color:#2f7fc0;font-style:normal}
+.pmg-pic img.pmg-glove{position:absolute;right:4%;bottom:-6%;height:62%;max-width:none;filter:drop-shadow(0 2px 3px #0004);animation:pmg-glove 2.2s ease-in-out infinite}
+.pmg-plus{font:900 min(5.6cqw,4.2cqh,30px)/1 Arial,sans-serif;color:#d0611a;font-style:normal}
+.pmg-s2 img:first-child{animation:pmg-in-l 2.2s ease-in-out infinite}.pmg-s2 img:last-child{animation:pmg-in-r 2.2s ease-in-out infinite}
+.pmg-s3 img{height:96%;max-width:70%;animation:pmg-pop 2.2s ease-in-out infinite}
+.pmg-pts{position:absolute;right:6%;top:6%;padding:.15em .45em;border-radius:1em;background:#fff3c4;border:1.5px solid #e2a836;font:900 min(3cqw,2.4cqh,16px)/1.1 Arial,sans-serif;color:#8a4a00;font-style:normal}
+.pmg-how li>b{font:900 min(3.4cqw,2.6cqh,19px)/1.15 Arial,sans-serif;color:#5a3a10;overflow-wrap:anywhere}
+.pmg-how li>small{font:700 min(2.7cqw,2.1cqh,15px)/1.2 Arial,sans-serif;color:#8a6a40;overflow-wrap:anywhere}
+@keyframes pmg-slide{0%,15%{translate:0}55%,100%{translate:-18% 0}}
+@keyframes pmg-glove{0%,15%{translate:0;opacity:0}25%{opacity:1}55%{translate:-120% 0;opacity:1}75%,100%{translate:-120% 0;opacity:0}}
+@keyframes pmg-in-l{0%,20%{translate:-12% 0}50%,100%{translate:6% 0}}@keyframes pmg-in-r{0%,20%{translate:12% 0}50%,100%{translate:-6% 0}}
+@keyframes pmg-pop{0%,30%{scale:.8}45%{scale:1.12}60%,100%{scale:1}}
+#stage #main .pp-room .pp-start.pmg-play{display:flex;align-items:center;gap:.4em;bottom:calc(2.2cqh + var(--ppi) + 4.5cqh)!important;padding:.42em 2.2em!important;font:900 min(7cqw,4.6cqh,38px)/1 Arial,sans-serif!important;letter-spacing:.02em;border:2px solid #d7a53c!important;background:linear-gradient(#fff6c8,#f4d27a)!important;color:#5a3408!important;text-shadow:none!important;box-shadow:0 4px 0 #b88624,0 8px 18px #0004!important;white-space:nowrap}
+.pp-start.pmg-play i{font-style:normal;font-size:.7em}
+/* board: the glove, a soft trail, the pair glow, the hint line as a pill */
+.pmg-finger{position:absolute;z-index:6;width:24%;height:auto;pointer-events:none;translate:-20% -18%;filter:drop-shadow(0 3px 4px #0005);animation:pmg-swipe 1.9s ease-in-out infinite}
+@keyframes pmg-swipe{0%{left:var(--x0);top:var(--y0);opacity:0;scale:1}12%{left:var(--x0);top:var(--y0);opacity:1;scale:.88}68%{left:var(--x1);top:var(--y1);opacity:1;scale:.88}82%,100%{left:var(--x1);top:var(--y1);opacity:0;scale:1}}
+.pmg-trail{position:absolute;z-index:5;pointer-events:none;border-radius:2em;background:#ffffffa8;box-shadow:0 0 12px #fff;animation:pmg-trail 1.9s ease-in-out infinite}
+.pmg-trail.h{left:16%;right:16%;top:calc(var(--y0) - 2.5%);height:5%}.pmg-trail.v{top:16%;bottom:16%;left:calc(var(--x0) - 2.5%);width:5%}
+@keyframes pmg-trail{0%,10%{opacity:0}40%,70%{opacity:.85}90%,100%{opacity:0}}
+#stage #main .pp-tile.pmg-pair{box-shadow:0 0 0 3px #ffd34d,0 0 16px #ffd34d!important;animation:pmg-pair 1.9s ease-in-out infinite}
+@keyframes pmg-pair{0%,100%{scale:1}50%{scale:1.06}}
+#ppHint.pmg-on{align-self:center;width:auto!important;padding:.45em 1.1em;border-radius:2em;background:#fff7dd;border:2px solid #e9c46a;color:#5a3a10;text-shadow:none!important;font:900 min(3.6cqw,2.6cqh,19px)/1.2 Arial,sans-serif!important;box-shadow:0 3px 8px #0003}
+/* HUD: the Top pet chip shows its picture and wraps the name, never "Bubb..." */
+.pp-play .pp-hud b.pmg-top{display:flex;align-items:center;justify-content:center;gap:.25em;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;font-size:min(2.9cqw,2.2cqh)!important;line-height:1.05}
+.pp-hud b.pmg-top img{width:2.1em;height:2.1em;object-fit:contain;flex:none}.pp-hud b.pmg-top em{font-style:normal;overflow-wrap:anywhere;text-align:left}
+.pp-hud span{min-width:0}
+/* rankings and reward pop-ups: names wrap, nothing is cut with dots */
+#modal :is(.pp-rk,.pp-mine,.pp-pod,.pp-pack,.pp-ach,.pp-gal,.mg-rk-list li) :is(span,b,small,em){white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}
+#modal .pp-rk,#modal .pp-mine{grid-template-columns:34px minmax(0,1fr) auto}
+/* closed between its turns */
+.pmg-closed .pmg-cl-why{font-size:min(3.4cqw,17px)}.pmg-closed .pmg-cl-when small{display:block;margin-top:.2em;font-size:.85em;opacity:.8}
+.pmg-closed .pmg-cl-now{margin-top:.6em}
+.pp-play .pp-hud span.pmg-tophud{flex:1.45;padding-left:.25em;padding-right:.25em}
+.pp-play .pp-hud b.pmg-top{font-size:min(2.75cqw,2.1cqh)!important;overflow-wrap:normal;text-align:center}
+#stage #main .pp-room button.pp-side.pp-help{background:#fff7dd!important;border:2px solid #e9c46a!important;border-radius:50%;color:#7a4a12!important;text-shadow:none;box-shadow:0 2px 6px #0003!important}
+.pp-play .pp-hud b{overflow:visible!important;text-overflow:clip!important}
+.pp-play .pp-hud span.pmg-stam{flex:1.25}.pp-hud .pmg-stam b small{font-size:.6em;opacity:.8}
+@container (max-aspect-ratio:4/5){
+ .pmg-how{top:calc(9cqh + 22cqw + var(--ppi) + 9cqh);width:min(94cqw,720px);padding:2.4cqh 3cqw 2.8cqh}
+ .pmg-how-h{font-size:min(5cqw,34px);margin-bottom:1.6cqh}
+ .pmg-pic{height:min(17cqw,150px)}
+ .pmg-how li>b{font-size:min(3.8cqw,26px)}.pmg-how li>small{font-size:min(3cqw,19px)}
+ .pmg-how li+li::before{top:calc(min(17cqw,150px) / 2 - .6em)}
+ #stage #main .pp-room .pp-start.pmg-play{bottom:calc(2.2cqh + var(--ppi) + 8cqh)!important;font-size:min(7.5cqw,48px)!important}
+}
+/* Petal Swap, third look (2026-12-19, user: "the fonts are nasty, purple; a little finger shows what to swap when I am stuck; more pop;
+   the road is low quality, everything piles up, the sides are cut off, the road colour is bad"). One rounded font, warm brown ink, gold
+   accents, deep green for go; the map is laid out in pixels by ptMapLayout (medallions apart, 30 px from the sides), a sand-stone road
+   that turns warm gold where it is cleared; the painted hand (tut-hand) is moved by ptFrame. */
+#stage #main .ps-room.ps3,#modal .ps3-pop{--psf:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",Nunito,Arial,Helvetica,sans-serif;--psink:#4a2f17;--psink2:#7a5530;--psgreen:#2f7a3a}
+#stage #main .ps-room.ps3 *,#modal .ps3-pop *{font-family:var(--psf)!important;text-shadow:none!important}
+#stage #main .ps-room.ps3{color:var(--psink)}
+/* map */
+#stage #main .ps3.ps-map{justify-content:flex-start}
+#stage #main .ps3-head{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:max(12px,1.6cqh);padding:0 72px}
+#stage #main .ps3-title{display:flex;align-items:center;gap:10px;margin:0;padding:6px 22px 8px;border-radius:24px;background:linear-gradient(#fffef8,#fbefd2);box-shadow:0 0 0 2.5px #fff,0 0 0 5px #e2b85c,0 6px 14px #5a3a1033;font:900 clamp(28px,5.4cqw,44px)/1.1 var(--psf);color:#5a3412;letter-spacing:.2px;white-space:nowrap}
+#stage #main .ps3-title::before,#stage #main .ps3-title::after{content:"";width:1.05em;height:1.05em;flex:none;background:var(--ps-tiles) 0 0 / 400% 200% no-repeat}
+#stage #main .ps3-title::after{background-position:calc(100%/3) 0}
+#stage #main .ps3-sum{display:flex;gap:10px;margin:0}
+#stage #main .ps3-sum span{display:flex;align-items:center;gap:5px;padding:5px 16px;border-radius:999px;background:#fffdf6;box-shadow:0 0 0 2px #ecd49a,0 3px 8px #5a3a1022;font:800 15px var(--psf);color:var(--psink2)}
+#stage #main .ps3-sum b{font-size:19px;color:var(--psink)}
+#stage #main .ps3-sum em{font-style:normal;color:#f0b020;font-size:18px}
+#stage #main .ps3-road{position:relative;flex:1;min-height:0;width:min(100%,600px);overflow-x:hidden;overflow-y:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(#0000,#000 8%,#000 92%,#0000);mask-image:linear-gradient(#0000,#000 8%,#000 92%,#0000)}
+#stage #main .ps3-road::-webkit-scrollbar{display:none}
+#stage #main .ps3-path{position:relative;width:100%}
+#stage #main .ps3-svg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+#stage #main .ps3-svg path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+#stage #main .ps3-svg .sh{stroke:#4a3a1a;stroke-width:48px;opacity:.15;transform:translateY(5px)}
+#stage #main .ps3-svg .ed{stroke:#d9b273;stroke-width:42px}
+#stage #main .ps3-svg .bd{stroke:#f8edd4;stroke-width:34px}
+#stage #main .ps3-svg .st{stroke:#ecd8ae;stroke-width:15px;stroke-dasharray:13 12}
+#stage #main .ps3-svg .ed2{stroke:#e8a64c;stroke-width:42px}
+#stage #main .ps3-svg .bd2{stroke:#ffe7b3;stroke-width:34px}
+#stage #main .ps3-svg .st2{stroke:#f8cd78;stroke-width:15px;stroke-dasharray:13 12}
+#stage #main .ps3-node{all:unset;box-sizing:border-box;position:absolute;z-index:1;width:calc(var(--r)*2);height:calc(var(--r)*2);transform:translate(-50%,-50%);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#stage #main .ps3-node>svg.den-x{display:none}
+#stage #main .ps3-node:active{transform:translate(-50%,-50%) scale(.95)}
+#stage #main .ps3-node b{position:relative;z-index:1;font:900 calc(var(--r)*.8)/1 var(--psf);color:#7a1f45}
+#stage #main .ps3-node.done{background:radial-gradient(circle at 38% 30%,#fff,#ffdbe7 55%,#ff9fc1);box-shadow:0 0 0 3px #fff,0 0 0 6px #f1c25e,0 6px 12px #6a2a3a40}
+#stage #main .ps3-node.open{background:radial-gradient(circle at 38% 30%,#fff,#fff3d0 60%,#f4d27a);box-shadow:0 0 0 3px #fff,0 0 0 6px #f1c25e,0 6px 12px #6a4a1a40}
+#stage #main .ps3-node.cur{z-index:2;width:calc(var(--rc)*2);height:calc(var(--rc)*2);background:radial-gradient(circle at 38% 30%,#fffef6,#fff0b4 55%,#f3bd3c);box-shadow:0 0 0 4px #fff,0 0 0 8px #7fc98a,0 0 26px 6px #fffa,0 8px 16px #5a3a1050}
+#stage #main .ps3-node.cur b{margin-top:-34%;font-size:calc(var(--rc)*.66);color:#5a2d06}
+#stage #main .ps3-node .ps3-nt{position:absolute;left:50%;bottom:10%;width:calc(var(--rc)*.82);height:calc(var(--rc)*.82);transform:translateX(-50%)}
+#stage #main .ps3-node.lock{cursor:default;background:radial-gradient(circle at 38% 30%,#fff,#f3efe6 60%,#e2dbcb);box-shadow:0 0 0 3px #fff,0 0 0 5px #d6ccb8,0 4px 8px #3a2a1a22}
+#stage #main .ps3-node.lock b{color:#a89a82}
+#stage #main .ps3-lock{position:absolute;left:50%;bottom:-8px;width:26px;height:26px;transform:translateX(-50%);border-radius:50%;background:#fffdf6;box-shadow:0 0 0 2px #d6ccb8;display:flex;align-items:center;justify-content:center}
+#stage #main .ps3-lock svg{display:block!important;width:15px;height:15px;fill:#a89a82}
+#stage #main .ps3-stars{position:absolute;left:50%;bottom:calc(var(--r)*-.38);transform:translateX(-50%);display:flex;gap:1px;padding:2px 7px 3px;border-radius:999px;background:#fffdf6;box-shadow:0 0 0 1.5px #ecd49a,0 2px 5px #3a2a1a2a;z-index:2}
+#stage #main .ps3-stars i{font-style:normal;font-size:calc(var(--r)*.42);line-height:1;color:#ddd2c0}
+#stage #main .ps3-stars i.on{color:#f6b51e}
+#stage #main .ps3-flag{position:absolute;left:50%;bottom:100%;margin-bottom:12px;transform:translateX(-50%);padding:5px 14px;border-radius:999px;white-space:nowrap;background:var(--psgreen);color:#fff;font:800 15px/1.1 var(--psf);box-shadow:0 3px 8px #1a4a2255}
+#stage #main .ps3-flag::after{content:"";position:absolute;left:50%;top:100%;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:var(--psgreen)}
+#stage #main .ps3-gift{position:absolute;right:-10px;top:-6px;z-index:3;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:16px;background:#fffdf6;box-shadow:0 0 0 2px #ecd49a,0 2px 5px #3a2a1a2a}
+#stage #main .ps3-dock{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;padding:6px 12px max(14px,2cqh);box-sizing:border-box}
+#stage #main .ps3-dock .fam-bar{width:min(100%,560px)}
+#stage #main .ps3 :is(.fam-kid,.fam-duo) b{color:var(--psink)}
+#stage #main .ps3 :is(.fam-kid,.fam-duo) small{color:var(--psink2)}
+#stage #main .ps3 .ps3-play{min-width:230px}
+#stage #main .ps3 :is(.ps-gold,.ps-lilac),#modal .ps3-pop :is(.ps-gold,.ps-lilac){font-weight:800;color:#4a2a06}
+#stage #main .ps3 .ps-lilac,#modal .ps3-pop .ps-lilac{background:linear-gradient(#f4fbef,#d9efd0);color:#2a5a26;box-shadow:inset 0 1px 0 #fff,0 0 0 1.5px #9fcf96,0 3px 8px #2a5a2622}
+@container (max-height:760px){
+  #stage #main .ps3-head{flex-direction:row;gap:10px;margin-top:10px}
+  #stage #main .ps3-title{font-size:26px;padding:4px 14px 5px}
+  #stage #main .ps3-sum span{padding:4px 11px;font-size:13px}
+  #stage #main .ps3-sum b{font-size:16px}
+  #stage #main .ps3-dock{gap:6px;padding-bottom:10px}
+  #stage #main .ps3-dock :is(.fam-kid,.fam-duo){min-height:44px;padding:5px 12px}
+  #stage #main .ps3-dock :is(.fam-kid,.fam-duo) small{display:none}
+  #stage #main .ps3 .ps3-play{min-height:44px}
+}
+/* board */
+#stage #main .ps3.ps-play .ps-lv{font:800 15px var(--psf);color:var(--psink2)}
+#stage #main .ps3.ps-play .ps-lv b{font:900 20px var(--psf);color:var(--psink)}
+#stage #main .ps3.ps-play .ps-moves{box-shadow:0 0 0 3px #fff,0 0 0 6px #7fc98a,0 5px 12px #5a3a1040}
+#stage #main .ps3.ps-play .ps-moves small{font:800 12px var(--psf);color:#7a4a08}
+#stage #main .ps3.ps-play .ps-moves b{font:900 30px/1 var(--psf);color:#4a2606}
+#stage #main .ps3.ps-play .ps-moves.low{box-shadow:0 0 0 3px #fff,0 0 0 6px #ff8a8a,0 5px 12px #5a3a1040}
+#stage #main .ps3.ps-play .ps-gl{font:800 14px var(--psf);color:var(--psink2)}
+#stage #main .ps3.ps-play .ps-goalbar b{font:900 24px/1 var(--psf);color:var(--psink)}
+#stage #main .ps3.ps-play .ps-goalbar span.ok b{color:var(--psgreen)}
+#stage #main .ps3.ps-play .ps-tip{font:800 clamp(14px,2.2cqw,17px) var(--psf);color:#5a3a18}
+#stage #main .ps3 .ps-boardwrap{transform-origin:50% 50%;will-change:transform}
+#stage #main .ps3 .ps-hand.ps3-hand{left:0;top:0;width:60px;height:60px;animation:none!important;background:var(--ps-hand) center/contain no-repeat;transform-origin:22% 23.5%;filter:drop-shadow(0 4px 5px #3a2a1a55);z-index:4;pointer-events:none}
+#stage #main .ps3 .ps-hand.ps3-hand::before{content:none!important}
+#stage #main .ps3 .ps-hand.ps3-hand[hidden]{display:none}
+/* pop-ups */
+#modal .ps3-pop h2{font:900 26px/1.15 var(--psf)!important;color:#5a3412!important;-webkit-text-fill-color:#5a3412!important}
+#modal .ps3-pop p{color:#4a3a28!important}
+#modal .ps3-pop p b{color:var(--psgreen)!important}
+#modal .ps3-pop .ps-goals span{background:#f7f0dc;box-shadow:0 0 0 1.5px #ecd49a}
+#modal .ps3-pop .ps-goals b{font:900 20px var(--psf);color:var(--psink)!important}
+#modal .mg-rk-list{padding-right:8px}#modal .mg-rk-list li::marker{color:#7a4a12;font-weight:800}
+/* Home hero, livelier and crisper (2026-12-19, user: "add animation to the character on the home screen, any of them; make it brighter,
+   sharper"): deeper breathing, a slow float and sway, a soft light pool at her feet; the figure is a little brighter / more saturated /
+   more contrast with a thin white rim so it stands off the background. Same for painted classes and the rider. */
+@keyframes hero-breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.012,1.024)}}
+@keyframes hero-wings{0%,100%{transform:scale(1,1) translateY(0)}50%{transform:scale(.88,1.04) translateY(-2%)}}
+@keyframes hero-sway{0%,100%{transform:scale(1.125) translateY(0) rotate(-.6deg)}50%{transform:scale(1.125) translateY(-.9%) rotate(.9deg)}}
+@keyframes ride-sway{0%,100%{transform:translateY(0) rotate(-.9deg)}50%{transform:translateY(-.8cqh) rotate(.9deg)}}
+.city-hud .city-hero:not(:has(>.city-supaura)) .hero-live,.city-hud .city-hero.riding:not(:has(>.city-supaura))>img:not(.rite-aura){filter:brightness(1.05) saturate(1.14) contrast(1.07) drop-shadow(0 0 1.2px #fffffff0) drop-shadow(0 3px 6px #1a2a4a33)}
+.city-hud .city-hero:not(.riding)::after{content:"";position:absolute;left:24%;right:24%;bottom:-1%;height:7%;border-radius:50%;pointer-events:none;z-index:-1;
+ background:radial-gradient(closest-side,#fffbe8d0,#ffe9a066 55%,#ffe9a000);animation:hero-pool 3.6s ease-in-out infinite}
+@keyframes hero-pool{0%,100%{opacity:.75;transform:scale(1)}50%{opacity:1;transform:scale(1.08,1.04)}}
+@media (prefers-reduced-motion:reduce){.city-hud .city-hero::after{animation:none}}
+.pp-closed-card.pmg-closed .pmg-cl-when small{color:#8a6a40!important;opacity:1;font-weight:700;text-shadow:none}
+#stage #modal.bw-pop #modalBody .ps3-pop h2,#stage #modal.bw-pop #modalBody>.ps3-pop>h2:first-child{font:900 26px/1.15 ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",Nunito,Arial,Helvetica,sans-serif!important;color:#5a3412!important;-webkit-text-fill-color:#5a3412!important;text-shadow:none!important}
+#stage #modal .ps3-pop .ps-acts>button{min-width:150px}
+
+/* Skyling Rush, polish (2026-12-19): the coin wallet gives one small bump when coins land (no loop), the progress bar
+   has a bright knob where the crowd is, the lobby skylings hop softly out of step (decoration, not buttons) */
+#stage #main .sw2-wallet.bump{animation:sw2-bump .32s ease-out}
+@keyframes sw2-bump{0%{transform:scale(1)}35%{transform:scale(1.16)}100%{transform:scale(1)}}
+#stage #main .sw2-prog s{position:relative;overflow:visible}
+#stage #main .sw2-prog i{overflow:visible}
+#stage #main .sw2-prog s::after{content:'';position:absolute;right:-6px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff 0 30%,#ffe9a8 31% 60%,#f0b84a 61%);box-shadow:0 0 0 2px #fffdf6,0 1px 4px #4a2e6a55}
+#stage #main .sw2-crowd .sw2-mini{animation:sw2-hop 1.9s ease-in-out infinite}
+#stage #main .sw2-crowd .sw2-mini.m1{animation-delay:-.4s}#stage #main .sw2-crowd .sw2-mini.m2{animation-delay:-.9s}#stage #main .sw2-crowd .sw2-mini.m3{animation-delay:-1.3s}#stage #main .sw2-crowd .sw2-mini.m4{animation-delay:-.2s}
+@keyframes sw2-hop{0%,62%,100%{transform:translateY(0) scale(1,1)}72%{transform:translateY(0) scale(1.08,.92)}84%{transform:translateY(-12px) scale(.96,1.05)}94%{transform:translateY(0) scale(1.06,.94)}}
+#stage #main .sw2-hint{text-shadow:none}
+@media (prefers-reduced-motion:reduce){#stage #main .sw2-crowd .sw2-mini,#stage #main .sw2-wallet.bump{animation:none}}
+/* Pet Merge board chips light (no dark plates) */
+#stage #main .pp-hud>span{background:linear-gradient(#fffdf6f2,#f6ead0f2)!important;border:1.5px solid #e2bf6e!important;color:#7a5520!important;box-shadow:0 2px 6px #2a4a7a22!important;text-shadow:none!important}
+#stage #main .pp-hud>span b{color:#4a3010!important;text-shadow:none!important}
+#stage #main .pp-hud>span small{color:#8a6a3a!important}

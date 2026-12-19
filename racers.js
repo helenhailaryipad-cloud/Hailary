@@ -177,6 +177,10 @@ if (typeof module !== 'undefined') module.exports = { Racers };
 // RACERS_UI
 let rc = null, rcRaf = 0, rcLast = 0, rcFx = [], rcBgX = 0;
 const RC_VIEW = 1000;   // world px across the screen
+const RC_BACK = .78, RC_BACK_UP = 120;   // the rivals' back lane: scale about the player's car and lift (world px)
+// Exhaust of every car in its picture cell [x, y] (0..1): a small chrome pipe is drawn there and the flame leaves its tip (the rocket car
+// uses its own nozzle); before, the flame came out of the air behind the car.
+const RC_PIPE = [[.1, .7], [.1, .7], [.08, .71], [.07, .71], [.1, .63], [.06, .58], [.1, .72], [.08, .71]];
 function rcCar(n, cls = '') { return `<i class="rc-car ${cls}" style="--a:url('${artPath('race-cars')}');--x:${n % 4};--y:${n >> 2}"></i>`; }
 function showRacers() {
   const b = Racers.best(), car = b.car | 0, tr = Math.min(Racers.tracks.length - 1, b.track | 0);
@@ -256,15 +260,16 @@ function racersStart(duo = false) {
   // three rival cars in a solo race, each a different car than the player's, starting a little behind
   rc.ai = rc.duo ? [] : Racers.rivals.map((r, j) => { const others = [0, 1, 2, 3, 4, 5, 6, 7].filter(x => x !== cars[0]); return { ...Racers.car(trk, {}, Racers.start - 25 - 25 * j), n: others[(j * 3 + cars[0]) % others.length], name: r.n, skill: r.skill, paint: 'classic', ai: true }; });
   screenChangedAt = Date.now();
-  const pedal = i => `<button class="rc-pedal p${i}" data-p="${i}">${denPlain}<b>Boost</b>${rc.duo ? `<small>${familyEsc(famDuo.names[i])}</small>` : ''}</button>`;
+  const pedal = i => `<button class="rc-pedal p${i}" data-p="${i}">${denPlain}<svg class="rc-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3-1-3 0-6 1-9.5z" fill="#fff5d6"/><path d="M12 11c.6 2 2.4 3 2.4 5a2.4 2.4 0 0 1-4.8 0c0-1.2.8-2 1.4-2.6.2 1 .6 1.4 1 1.4-.4-1.6-.4-2.6 0-3.8z" fill="#ffb02e"/></svg><b>Boost</b><small class="rc-hold">hold</small>${rc.duo ? `<small>${familyEsc(famDuo.names[i])}</small>` : ''}</button>`;
   $('#main').innerHTML = `<section class="rc-room rc-play ${rc.duo ? 'duo' : ''}">
     <canvas id="rcCanvas"></canvas>
     <div class="rc-hud"><button class="rc-back" data-back onclick="racersQuit()" aria-label="Back">‹</button>${rc.duo ? '' : `<span class="rc-pill rc-place" id="rcPlace">4th</span><span class="rc-pill" id="rcTime">0.0 s</span><span class="rc-pill" id="rcStars">⭐ 0</span>`}</div>
     <div class="rc-prog" id="rcProg">${trk.cps.map(i => `<i class="rc-cp" style="left:${(i / trk.finish * 100).toFixed(1)}%"></i>`).join('')}<b class="rc-flag">🏁</b>${(rc.duo ? rc.cars : [...rc.ai, ...rc.cars]).map((c, j) => `<span class="rc-dot ${c.ai ? 'ai' : 'me p' + (rc.duo ? j : 0)}" data-d="${j}"></span>`).join('')}</div>
-    <p class="rc-zone" id="rcZone"><small>Zone 1</small><b>${trk.zones[0] || ''}</b></p>
+    <p class="rc-zone out" id="rcZone"><small>Zone 1</small><b>${trk.zones[0] || ''}</b></p>
     ${rc.duo ? `<span class="rc-name n0">${familyEsc(famDuo.names[0])}</span><span class="rc-name n1">${familyEsc(famDuo.names[1])}</span>` : ''}
-    <p class="rc-hint" id="rcHint">${rc.duo ? 'Hold your Boost button!' : 'Hold Boost to drive!'}</p>
-    <div class="rc-pedals">${rc.duo ? pedal(0) + pedal(1) : `<button class="rc-turbo" id="rcTurbo" disabled onclick="rcTurbo()">${denPlain}<i class="rc-tfill" id="rcTfill"></i><b>Turbo</b></button>` + pedal(0)}</div>
+    <p class="rc-hint" id="rcHint">${rc.duo ? 'Get ready · hold your Boost at GO!' : 'Get ready · hold Boost at GO!'}</p>
+    <div class="rc-lights" id="rcLights" aria-hidden="true"><span class="rc-lamps"><i></i><i></i><i></i></span><b id="rcGo"></b></div>
+    <div class="rc-pedals">${rc.duo ? pedal(0) + pedal(1) : `<button class="rc-turbo" id="rcTurbo" disabled onclick="rcTurbo()">${denPlain}<i class="rc-tfill" id="rcTfill"></i><svg class="rc-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 3.5c3-1 5.5-1 6-.5s.5 3-.5 6l-6.5 6.5-5-5z" fill="#fff"/><circle cx="15.6" cy="8.4" r="1.7" fill="#c2185b"/><path d="M8.5 10.5 5 11l-2.5 3 4.5.5M13.5 15.5 13 19l-3 2.5-.5-4.5" fill="#ffd54a"/><path d="M7 14c-2 1-3 4-3 6 2 0 5-1 6-3z" fill="#ff8a1a"/></svg><b>Turbo</b><small id="rcTcount">⭐ 0/${Racers.turboStars}</small></button>` + pedal(0)}</div>
   </section>`;
   ['glide-bg', 'glide-sprites', 'race-cars'].forEach(artBitmap);
   // every finger counts on its own (two players hold at once); in a solo race a hold anywhere on the track drives too
@@ -272,12 +277,24 @@ function racersStart(duo = false) {
   const up = e => { if (!rcHold.has(e.pointerId)) return; rcHold.delete(e.pointerId); rcHoldSync(); };
   const room = $('.rc-play'); room.addEventListener('pointerdown', down); room.addEventListener('pointerup', up); room.addEventListener('pointercancel', up); room.addEventListener('pointerleave', up);
   document.addEventListener('keydown', rcKey); document.addEventListener('keyup', rcKey);
-  setTimeout(() => $('#rcZone')?.classList.add('out'), 2600);
+  rc.goAt = performance.now() + RC_COUNT * 1000; rc.lamp = -1;
   rcHold.clear(); rcFx = []; rcLast = performance.now(); cancelAnimationFrame(rcRaf); rcRaf = requestAnimationFrame(rcFrame);
 }
 const rcHold = new Map();
-function rcHoldSync() { if (!rc) return; rc.cars.forEach((c, i) => { c.hold = c.auto || [...rcHold.values()].includes(i) || !!rc.keys?.[i]; document.querySelector(`.rc-pedal.p${i}`)?.classList.toggle('on', c.hold); }); if (rc.cars.some(c => c.hold)) { const h = $('#rcHint'); if (h) h.hidden = true; } }
-function rcTurbo() { const c = rc?.cars[0]; if (c && Racers.turboGo(c)) { rcFx.push({ k: 'word', x: Racers.pos(rc.trk, c).x + 40, y: Racers.pos(rc.trk, c).y - 140, t: 0, text: 'TURBO!', c: '#bfe8ff', car: 0, big: true }); if (typeof wowSfx === 'function') wowSfx('zap'); } }
+// Race start (2026-12-19, user: "3, 2, 1, GO like the traffic lights, otherwise everybody starts and I am not even ready"): three red lamps
+// light one a second, then all turn green with GO!; nobody moves before it, holding Boost meanwhile only revs the engine.
+const RC_COUNT = 3;
+function rcLights(now) {
+  const L = $('#rcLights'); if (!L || !rc) return; const t = RC_COUNT - (rc.goAt - now) / 1000, n = t < 0 ? -1 : Math.min(RC_COUNT, Math.floor(t));
+  if (n === rc.lamp) { if (t > RC_COUNT + .9 && !L.classList.contains('out')) L.classList.add('out'); return; }
+  rc.lamp = n; L.querySelectorAll('.rc-lamps i').forEach((e, j) => { e.className = n >= RC_COUNT ? 'g' : j <= n ? 'r' : ''; });
+  const go = $('#rcGo'); if (go) go.textContent = n >= RC_COUNT ? 'GO!' : n >= 0 ? String(RC_COUNT - n) : '';
+  L.classList.toggle('go', n >= RC_COUNT); if (go) { go.classList.remove('pop'); void go.offsetWidth; go.classList.add('pop'); }
+  if (typeof wowSfx === 'function' && n >= 0) wowSfx(n >= RC_COUNT ? 'levelup' : 'tap');
+  if (n >= RC_COUNT) { const z = $('#rcZone'); if (z && !rc.zt) rc.zt = setTimeout(() => { z.classList.remove('out'); rc.zt = setTimeout(() => z.classList.add('out'), 2600); }, 1000); const h = $('#rcHint'); if (h) { h.textContent = rc.duo ? 'Hold your Boost button!' : 'Hold Boost to drive!'; if (rc.cars.some(c => c.hold)) h.hidden = true; } }
+}
+function rcHoldSync() { if (!rc) return; rc.cars.forEach((c, i) => { c.hold = c.auto || [...rcHold.values()].includes(i) || !!rc.keys?.[i]; document.querySelector(`.rc-pedal.p${i}`)?.classList.toggle('on', c.hold); }); if (rc.cars.some(c => c.hold) && performance.now() >= (rc.goAt || 0)) { const h = $('#rcHint'); if (h) h.hidden = true; } }
+function rcTurbo() { const c = rc?.cars[0]; if (c && Racers.turboGo(c)) { rcFx.push({ k: 'word', x: Racers.pos(rc.trk, c).x + 40, y: Racers.pos(rc.trk, c).y - 140, t: 0, text: 'TURBO!', c: '#ffd0f4', car: 0, big: true }); if (typeof wowSfx === 'function') wowSfx('zap'); } }
 function rcOrd(n) { return n + (n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'); }
 function rcKey(e) { if (!rc) { document.removeEventListener('keydown', rcKey); document.removeEventListener('keyup', rcKey); return; } const m = { Space: 0, ArrowRight: 0, ArrowUp: 0, KeyW: 1, KeyD: 1 }; if (!(e.code in m)) return; e.preventDefault(); rc.keys = rc.keys || {}; rc.keys[rc.duo ? m[e.code] : 0] = e.type === 'keydown'; rcHoldSync(); }
 function racersQuit() { racersStop(); go('racers'); }
@@ -289,11 +306,12 @@ function rcFrame(now) {
   // Play together: once one car is home, the other drives itself home after 8 s (so a round always ends)
   const first = Math.min(...rc.cars.map(c => c.fin || Infinity)); if (rc.duo && first < Infinity) rc.cars.forEach(c => { if (!c.fin && c.t - first > 8) c.hold = c.auto = true; });
   const lead = Math.max(...rc.cars.map(c => c.s));
-  for (let k = 0; k < 4 && dt; k++) { rc.cars.forEach((c, i) => { for (const e of Racers.update(trk, c, dt / 4)) rcEvent(c, i, e); }); rc.ai.forEach(a => { Racers.rivalTick(trk, a, lead, dt / 4); Racers.update(trk, a, dt / 4); }); }
+  rcLights(now); const wait = now < rc.goAt; rc.cars.forEach(c => { c.rev = Math.max(0, Math.min(1, (c.rev || 0) + (wait && c.hold ? 2.4 : -3) * dt)); });
+  for (let k = 0; k < 4 && dt && !wait; k++) { rc.cars.forEach((c, i) => { for (const e of Racers.update(trk, c, dt / 4)) rcEvent(c, i, e); }); rc.ai.forEach(a => { Racers.rivalTick(trk, a, lead, dt / 4); Racers.update(trk, a, dt / 4); }); }
   rcDraw(cv, now, dt);
   if (!rc.duo) { const t = $('#rcTime'), s = $('#rcStars'), c = rc.cars[0], pl = $('#rcPlace'), tb = $('#rcTurbo'); if (t) t.textContent = rcTime(c.fin || c.t); if (s) s.textContent = `⭐ ${c.got.size}`;
     if (pl) { const n = Racers.place([c, ...rc.ai], c); pl.textContent = rcOrd(n); pl.dataset.n = n; }
-    if (tb) { const full = c.nitro >= 1 && !c.fin; tb.disabled = !full; tb.classList.toggle('full', full); tb.classList.toggle('run', c.turbo > 0); $('#rcTfill').style.height = (c.turbo > 0 ? c.turbo / Racers.turboT : c.nitro) * 100 + '%'; } }
+    if (tb) { const full = c.nitro >= 1 && !c.fin; tb.disabled = !full; tb.classList.toggle('full', full); tb.classList.toggle('run', c.turbo > 0); tb.style.setProperty('--p', ((c.turbo > 0 ? c.turbo / Racers.turboT : c.nitro) * 100).toFixed(1) + '%'); const tc = $('#rcTcount'); if (tc) tc.textContent = c.turbo > 0 ? 'GO!' : full ? 'Tap!' : `⭐ ${Math.round(c.nitro * Racers.turboStars)}/${Racers.turboStars}`; } }
   const all = rc.duo ? rc.cars : [...rc.ai, ...rc.cars]; document.querySelectorAll('#rcProg .rc-dot').forEach(d => { const c = all[+d.dataset.d]; if (c) d.style.left = Math.min(100, c.s / Racers.step / trk.finish * 100).toFixed(2) + '%'; });
   if (!rc.over && rc.cars.every(c => c.fin) && rc.cars.every(c => c.done)) { rc.over = true; setTimeout(rcEnd, 400); }
   rcRaf = requestAnimationFrame(rcFrame);
@@ -337,6 +355,17 @@ function rcView(c, [vx, vy, vw, vh], i, now, dt) {
   // stands under the track
   c.strokeStyle = trk.col?.[3] || 'rgba(150,120,200,.45)'; c.lineWidth = 10;
   for (let j = i0; j <= i1; j += 1) { const q = P[j]; if (q.loop || q.air || Math.round(q.x) % 260 > st) continue; c.beginPath(); c.moveTo(q.x, q.y + 14); c.lineTo(q.x, cy + H + 50); c.stroke(); }
+  // Rivals on a back lane (2026-12-19, user: "the racers all overlap each other; parallax: the others not on my track, a little further,
+  // the colours slightly faded so I am in front"): a fainter copy of the track behind ours, scaled RC_BACK about the player's car and lifted,
+  // with the rivals on it a little smaller and paler; it scrolls slower, like a real far lane.
+  if (rc.ai.length) { c.save(); c.translate(p.x, p.y - RC_BACK_UP); c.scale(RC_BACK, RC_BACK); c.translate(-p.x, -p.y);
+    const span = (W / RC_BACK) * .7; let b0 = 0, b1 = P.length - 1; while (b0 < b1 && P[b0].x < p.x - span - 400) b0++; while (b1 > b0 && P[b1].x > p.x + span + 400) b1--;
+    const bs = (w, cl, a) => { c.globalAlpha = a; c.strokeStyle = cl; c.lineWidth = w; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); let pen = false;
+      for (let j = b0; j <= b1; j++) { const q = P[j]; if (q.air) { pen = false; continue; } if (pen) c.lineTo(q.x, q.y); else { c.moveTo(q.x, q.y); pen = true; } } c.stroke(); };
+    const bc = trk.col || ['#c4520e', '#ff8c1a', '#ffd27a'];
+    bs(30, '#ffffff', .55); bs(22, bc[1] === 'rainbow' ? '#d8b8ff' : bc[1], .38); bs(5, '#ffffff', .6); c.globalAlpha = 1;
+    rc.ai.forEach((o, j) => { rcDrawCar(c, o, .72, T, .9); const q = Racers.pos(trk, o), ny = q.y - 112 - j * 34; c.globalAlpha = .9; c.font = '800 26px Arial,Helvetica,sans-serif'; c.textAlign = 'center'; c.lineWidth = 7; c.strokeStyle = '#ffffffd0'; c.strokeText(o.name, q.x, ny); c.fillStyle = '#4a3a6a'; c.fillText(o.name, q.x, ny); c.globalAlpha = 1; });
+    c.restore(); }
   // the track: dark edge, orange body, light top, broken where the cars fly
   const stroke = (w, col) => { c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); let pen = false;
     for (let j = i0; j <= i1; j++) { const q = P[j]; if (q.air) { pen = false; continue; } const x = q.x - Math.sin(q.a), y = q.y + Math.cos(q.a); if (pen) c.lineTo(x, y); else { c.moveTo(x, y); pen = true; } } c.stroke(); };
@@ -363,7 +392,6 @@ function rcView(c, [vx, vy, vw, vh], i, now, dt) {
   if (sp) for (const j of trk.stars) { if (car.got.has(j)) continue; const q = P[j]; if (q.x < cx - 100 || q.x > cx + W + 100) continue; const nx = Math.sin(q.a), ny = -Math.cos(q.a), bob = Math.sin(T * 3 + j) * 5, cw = sp.naturalWidth / 4, ch = sp.naturalHeight / 2;
     c.drawImage(sp, 3 * cw, 0, cw, ch, q.x + nx * 70 - 26, q.y + ny * 70 - 26 + bob, 52, 52); }
   // the other car (faint) and this car
-  rc.ai.forEach(o => { rcDrawCar(c, o, 1, T, .82); const q = Racers.pos(trk, o); c.save(); c.font = '900 26px Arial,sans-serif'; c.textAlign = 'center'; c.lineWidth = 6; c.strokeStyle = '#fff'; c.strokeText(o.name, q.x, q.y - 120); c.fillStyle = '#5a3a8a'; c.fillText(o.name, q.x, q.y - 120); c.restore(); });
   rc.cars.forEach((o, j) => { if (j !== i) rcDrawCar(c, o, .45, T); }); rcDrawCar(c, car, 1, T);
   // effects of this view
   rcFx = rcFx.filter(f => (f.t += (dt || .016) / rc.cars.length) < (f.k === 'word' ? 1 : .6));
@@ -380,19 +408,27 @@ function rcDrawCar(c, car, alpha, T, scale = 1) {
   c.save(); c.globalAlpha = alpha; c.translate(p.x, p.y); c.rotate(p.a); c.translate(0, -10 + bump);
   // Boost flame from the exhaust (2026-12-18, user: "when I press Boost, boost fire behind it"): grows with the throttle, bigger and
   // bluer on a boost pad, flickers; drawn with gradients and 'lighter' (no ctx.filter on the iPad).
-  const fire = Math.max(car.th || 0, car.push > 0 || car.turbo > 0 ? 1.4 : 0) * (car.fin ? 0 : 1);
-  if (fire > .03) rcFlame(c, -w * .45, -h * .2, fire * (car.turbo > 0 ? 1.3 : 1), car.push > 0 || car.turbo > 0, T, alpha);
+  const fire = Math.max(car.th || 0, (car.rev || 0) * .55, car.push > 0 || car.turbo > 0 ? 1.4 : 0) * (car.fin ? 0 : 1);
+  const [pu, pv] = RC_PIPE[car.n] || RC_PIPE[0], px = -w / 2 + pu * w, py = -h + pv * h, tip = px - w * (car.n === 5 ? .01 : .045);
+  if (car.n !== 5) { const g = c.createLinearGradient(0, py - h * .045, 0, py + h * .045); g.addColorStop(0, '#f4f6fa'); g.addColorStop(.5, '#9aa6b8'); g.addColorStop(1, '#5a6476');
+    c.fillStyle = g; c.beginPath(); c.roundRect ? c.roundRect(tip, py - h * .04, w * .1, h * .08, h * .03) : c.rect(tip, py - h * .04, w * .1, h * .08); c.fill();
+    c.fillStyle = '#3a4250'; c.beginPath(); c.ellipse(tip + 1, py, w * .012, h * .034, 0, 0, 7); c.fill(); }
+  if (fire > .03) rcFlame(c, tip, py, fire * (car.turbo > 0 ? 1.3 : 1), car.push > 0 || car.turbo > 0, T, alpha, w / 150);
   if (car.v > 900 && alpha === 1) { c.globalAlpha = .5; c.strokeStyle = '#ffffff'; c.lineWidth = 4; for (let j = 0; j < 4; j++) { c.beginPath(); c.moveTo(-w * .55 - j * 8, -18 - j * 14); c.lineTo(-w * .55 - 60 - j * 20, -18 - j * 14); c.stroke(); } c.globalAlpha = alpha; }
   const pc = car.paint && car.paint !== 'classic' ? rcPaintCanvas(car.n, car.paint) : null;
   if (pc) c.drawImage(pc, -w / 2, -h, w, h); else c.drawImage(img, (car.n % 4) * cw, (car.n >> 2) * ch, cw, ch, -w / 2, -h, w, h);
   c.restore();
 }
-function rcFlame(c, x, y, f, pad, T, alpha) {
-  const L = (40 + 56 * Math.min(1.4, f)) * (1 + .12 * Math.sin(T * 47) + .08 * Math.sin(T * 83)), R = 9 + 6 * Math.min(1.4, f);
-  c.save(); c.translate(x, y);
-  const layers = pad ? [['#2a6aff', 1, .85], ['#7fd4ff', .72, .9], ['#ffffff', .4, 1]] : [['#ff3a10', 1, .9], ['#ff9a1a', .74, .95], ['#fff1a0', .42, 1]];
-  for (const [col, s, a] of layers) { const l = L * s, r = R * (.5 + s * .5), g = c.createLinearGradient(0, 0, -l, 0); g.addColorStop(0, col); g.addColorStop(1, col + '00');
-    c.globalAlpha = a * alpha; c.fillStyle = g; c.beginPath(); c.moveTo(4, -r); c.quadraticCurveTo(-l * .5, -r * 1.1, -l, Math.sin(T * 31) * r * .3); c.quadraticCurveTo(-l * .5, r * 1.1, 4, r); c.closePath(); c.fill(); }
+function rcFlame(c, x, y, f, pad, T, alpha, sc = 1) {
+  const L = (34 + 60 * Math.min(1.4, f)) * (1 + .12 * Math.sin(T * 47) + .08 * Math.sin(T * 83)), R = 6 + 5 * Math.min(1.4, f);
+  c.save(); c.translate(x, y); c.scale(sc, sc);
+  // hot glow right at the pipe's mouth, so the flame clearly comes out of it
+  const gl = c.createRadialGradient(0, 0, 0, 0, 0, R * 2.2); gl.addColorStop(0, pad ? '#e8f6ffee' : '#fff6c8ee'); gl.addColorStop(.5, pad ? '#7fc8ff88' : '#ffae3a88'); gl.addColorStop(1, '#ff7a0000');
+  c.globalAlpha = alpha; c.fillStyle = gl; c.beginPath(); c.arc(0, 0, R * 2.2, 0, 7); c.fill();
+  const layers = pad ? [['#ff3ad0', 1, .8], ['#ffa0ee', .72, .9], ['#ffffff', .4, 1]] : [['#ff3a10', 1, .9], ['#ff9a1a', .74, .95], ['#fff1a0', .42, 1]];
+  // a cone that starts at the pipe's width and opens a little, then tapers to a flickering tip
+  for (const [col, s, a] of layers) { const l = L * s, r = R * (.55 + s * .45), g = c.createLinearGradient(0, 0, -l, 0); g.addColorStop(0, col); g.addColorStop(.6, col + 'cc'); g.addColorStop(1, col + '00');
+    c.globalAlpha = a * alpha; c.fillStyle = g; c.beginPath(); c.moveTo(1, -r * .7); c.quadraticCurveTo(-l * .35, -r * 1.35, -l, Math.sin(T * 31 + s * 3) * r * .35); c.quadraticCurveTo(-l * .35, r * 1.35, 1, r * .7); c.closePath(); c.fill(); }
   // a few sparks flying back
   c.globalAlpha = .8 * alpha; c.fillStyle = pad ? '#cfefff' : '#ffd36a';
   for (let j = 0; j < 4; j++) { const q = (T * 3.3 + j * .25) % 1; c.beginPath(); c.arc(-L * (.5 + q * .9), Math.sin(j * 7.3 + T * 9) * R, 2.6 * (1 - q), 0, 7); c.fill(); }

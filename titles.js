@@ -12,7 +12,7 @@ const Titles = {
   list: [
     { id: 'meadow', cat: 'celeb', name: 'Meadow Champion', look: 'flame', motif: '🌼', how: '1st place in a Burrow Blitz daily ranking', stats: { attack: 300, defense: 100, health: 6000, penetration: 100 } },
     { id: 'sweetheart', cat: 'romance', name: 'Blossom Sweetheart', look: 'rose', motif: '💗', how: '1st place in a Blossom Vow daily ranking', stats: { attack: 300, defense: 100, health: 6000, penetration: 100 } },
-    { id: 'lagoon', cat: 'celeb', name: 'Lagoon Star', look: 'tide', motif: '🐚', how: '1st place in a Lagoon Gala event', stats: { attack: 350, defense: 120, health: 7000, penetration: 120 } },
+    { id: 'lagoon', cat: 'celeb', name: 'Lagoon Star', look: 'tide', motif: '🐚', how: '1st place in a Pet Merge event', stats: { attack: 350, defense: 120, health: 7000, penetration: 120 } },
     { id: 'arcade', cat: 'celeb', name: 'Arcade Legend', look: 'flame', motif: '🎯', how: '1st place in a featured mini game turn', stats: { attack: 350, defense: 120, health: 7000, penetration: 120 } },
     { id: 'siege', cat: 'rank', name: 'Siege Breaker', look: 'gold', motif: '🏰', how: '1st place in a Pet Siege week', stats: { attack: 400, defense: 150, health: 8000, penetration: 150 } },
     { id: 'duel', cat: 'rank', name: 'Star Duel Champion', look: 'star', motif: '⚔️', how: '1st place in a Star Duel season', stats: { attack: 600, defense: 200, health: 12000, penetration: 200 } },
