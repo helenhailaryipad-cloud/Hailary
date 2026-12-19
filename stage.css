@@ -22950,3 +22950,21 @@ body[data-screen=wingAtelier] #stage>#main{inset:0!important;width:100%;height:1
 #modal.gc-pop .gc-gem p{font-size:14px!important}
 #modal.gc-pop .gc-note{font-size:12.5px!important}
 #modal.gc-pop .gc-foot{font-size:15px!important;padding:12px 18px!important}
+
+/* Pop-ups narrow and vertical, numbers next to their names (2026-12-19, user: "make pop-ups vertical, not stretched: with ATK far left and
+   its number far right you hunt for it; ATK and its value together, ARP together, every button in view"). Every dialog is a column of at most
+   500 px (the few that need room keep theirs: the Cloud War city map, companion gear Synthesize, Settings, welcome windows), and stat rows put
+   the value right after a fixed-width name instead of at the far edge. */
+#stage #modal.bw-pop:not(.den-pop):not(:has(.cloud-city)):not(.cu-sypop):not(.set-pop):not(.lp-pop){width:min(94vw,500px)!important;max-width:500px!important}
+#stage #modal.gear-modal[open]{width:min(94vw,500px)!important}
+#modal .hs-pop,#stage #modal.hs-pop{max-width:460px!important}
+#stage .hero-attribute-grid .hero-attribute{justify-content:flex-start!important;gap:12px!important}
+#stage .hero-attribute-grid .hero-attribute>span{flex:0 0 190px;display:flex;align-items:center;gap:6px;text-align:left}
+#stage .hero-attribute-grid .hero-attribute>b{text-align:left}
+#stage ul.wg-stats li{justify-content:flex-start!important;gap:12px}
+#stage ul.wg-stats li>span{flex:0 0 auto;min-width:96px}
+#stage #modal .gear-stat-line{justify-content:flex-start!important;gap:12px!important}
+#stage #modal .gear-stat-line>span{flex:0 0 170px;display:flex;align-items:center;gap:6px}
+#stage #modal.ap-modal{width:min(94vw,500px)!important;max-width:500px!important}
+#stage #modal .ap-coll>div{justify-content:flex-start;gap:8px}
+#stage #modal .ap-coll>div>span{min-width:98px}
