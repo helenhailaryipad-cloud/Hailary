@@ -183,8 +183,8 @@ function partyGiftTile(id, n) {
 function partyGifts(give) { if (typeof bagArtVars === 'function') bagArtVars(); return Object.entries(give || {}).map(([k, n]) => partyGiftTile(k, n)).join(''); }
 // State with the clock applied; pays the final result of a finished event week once.
 function partyState() {
-  const { v, due } = Party.roll(S.party, Date.now());
-  if (due && due.give) { partyPay(due.give, v); if (WonderGear.socialNote) WonderGear.socialNote(S, `Lagoon Gala ended: rank ${due.rank}, rewards sent to the bag.`); toast('Lagoon Gala rewards: rank ' + due.rank); if (due.rank === 1 && typeof titleGrant === 'function') titleGrant('lagoon'); }
+  const old = S.party?.period, { v, due } = Party.roll(S.party, Date.now());
+  if (due && due.give) { partyPay(due.give, v); if (typeof ARCADE !== 'undefined' && Number.isFinite(old)) { const pet = ARCADE.pet(old), n = ARCADE.shardsFor(due.rank); WonderGear.addPetShards(S, pet, n); } if (WonderGear.socialNote) WonderGear.socialNote(S, `Lagoon Gala ended: rank ${due.rank}, rewards sent to the bag.`); toast('Lagoon Gala rewards: rank ' + due.rank); if (due.rank === 1 && typeof titleGrant === 'function') titleGrant('lagoon'); }
   S.party = v; return v;
 }
 function partyPay(give, v = S.party) {
