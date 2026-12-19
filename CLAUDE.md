@@ -5678,3 +5678,12 @@ competition: a few days one game, then another, like the gachas; first place giv
   play" starts with what the games give (two rewarded runs a day, the event ranking and its pet, kids games just for fun). Placeholders.
 - Gear Crafting result card (`craftPreview`, CSS "Gear Crafting result card, bolder"; user photo of the reference's T19 card): the name alone
   (no "T15 ·" or tier number), a rich head in the quality colour with white text, Gear Power, a gold Gear Level, the quality on a pill, larger rows.
+
+## Pop-ups narrow, numbers beside their names (2026-12-19)
+User: "make pop-ups vertical, not stretched: ATK far left and its number far right, you hunt for it; ATK and its value together, every button in
+view". CSS "Pop-ups narrow and vertical" at the end of `stage.css`: every `bw-pop` dialog that is not already a compact `den-pop` is at most 500 px
+wide (Cloud War city map, companion gear Synthesize, Settings and the welcome windows keep their width); hero All attributes, the gear item dialog
+(`.gear-stat-line`), Apparel Records' collection and the rooms' `ul.wg-stats` put the value right after a fixed-width name. A crawl of ~40 pop-ups
+on 26 screens found no other stretched rows (the rest are 430 px `den-pop`). New pop-ups: `popup()`, rows as name + value side by side, never
+`justify-content:space-between` across the card.
+Reference note (user): there only the one who ends a marriage waits 8 days before a new one; the other may remarry at once. Ours has no wait.
