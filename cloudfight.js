@@ -10,6 +10,13 @@ const CLOUD_DEF_NAME={boss:'Sunwing Warlord',elite1:'Duskwing Lancer',elite2:'Am
 const CLOUD_DEF_COL={Boss:'#f2b733',Elite:'#a77cf0',Guard:'#5aa6ee'};
 const CLOUD_DEF_BOX={guard1:[330,330],guard2:[380,300],elite1:[380,360],elite2:[370,360],boss:[440,380]};
 const CLOUD_DEF_F={Guard:.8,Elite:1,Boss:1.2};// strength of the defender against an on-curve hero (WonderScale.foe)
+// Open windows and the daily reward limits (gear-data.js cloudWin / cloudKill), as the player reads them.
+const cloudLocal=ms=>new Date(ms).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+const cloudHms=ms=>{const n=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(n/3600),m=Math.floor(n%3600/60);return h?h+'h '+String(m).padStart(2,'0')+'m':m+'m '+String(n%60).padStart(2,'0')+'s'};
+function cloudWinLabel(){const w=WonderGear.cloudWin(),now=Date.now();return w.open?'Open · closes in '+cloudHms(w.end-now):'Closed · opens at '+cloudLocal(w.next)+' (in '+cloudHms(w.next-now)+')'}
+function cloudWinTimes(){const d=Math.floor(Date.now()/864e5)*864e5;return WonderGear.cloudWindows.map(([h,m])=>cloudLocal(d+h*36e5)+'–'+cloudLocal(d+h*36e5+m*6e4)).join(' · ')}
+const CLOUD_ROLE_WORD={Boss:'golden bosses',Elite:'purple elites',Guard:'blue guards'};
+function cloudRewardLine(role){const n=WonderGear.cloudState(S).rk[role]||0,cap=WonderGear.cloudRewardCap[role];return `Rewards today <b class="${n>=cap?'cw-capped':''}">${n}/${cap}</b> ${CLOUD_ROLE_WORD[role]}`}
 function cloudDefId(slot){const role=cloudPortalSlots[slot]?.[0]||'Guard',k=cloudPortalSlots.slice(0,slot).filter(x=>x[0]===role).length,l=CLOUD_DEF[role];return l[k%l.length]}
 function cloudDefArt(slot){return 'cloud-def-'+cloudDefId(slot)}
 function cloudDefName(slot){const id=cloudDefId(slot),n=cloudPortalSlots.slice(0,slot).filter((_,s)=>cloudDefId(s)===id).length;return CLOUD_DEF_NAME[id]+(n?' '+['','II','III','IV'][n]:'')}
@@ -32,7 +39,8 @@ function cloudCrawl(index,slot){
  if(cloudDamage(index,slot)>=lim){toast('Defeated · returns in '+cloudClock());return}
  if(game?.running&&!game.ended&&game.mode!=='cloud'){toast('Finish or leave your current adventure first.');return}
  let frac=Math.max(.05,1-cloudDamage(index,slot)/lim),secs=cloudFightSecs(role)*frac;
- const b=cloudBattle;
+ const b=cloudBattle,resume=b&&!b.done&&b.index===index&&b.slot===slot;
+ if(!resume&&!WonderGear.cloudWin().open){toast('Cloud War is closed now. It opens at '+cloudLocal(WonderGear.cloudWin().next)+'.');return}
  if(b&&!b.done&&b.index===index&&b.slot===slot){const now=Date.now();if(now>b.start){frac=Math.max(.03,cloudFightHp(b,now));secs=Math.max(4,(b.start+b.dur-now)/1000)}cloudFightStop(false)}
  else if(b&&!b.done)cloudFightStop(true);
  else if(b)cloudFightStop(false);
@@ -50,23 +58,24 @@ function cloudCrawlLeave(){const g=game,idx=g?.cloudRun?.index;if(g?.mode==='clo
 function cloudBackToCity(index){resultClose?.();openScreen('cloudWar');if(index!=null&&typeof cloudTerritory==='function')setTimeout(()=>{if(screen==='cloudWar')cloudTerritory(index)},60)}
 // Victory or defeat in the hall.
 function endCloudCrawl(g,won){const r=g.cloudRun,{index,slot,role}=r,lim=cloudEnemyHealth[role],hits=(S.cloudWarHits??={})[index]??=Array(10).fill(0);
- let gain=0,loot=null;
- if(won){if(!(hits[slot]>=lim)){hits[slot]=lim;gain=WonderGear.cloudGain(S,cloudCarnageCost[role]);if(typeof cloudModeKill==='function')cloudModeKill();if(typeof trailTick==='function')trailTick('cloudkill');loot=gain?cloudLootRoll(role):{};for(const [id,n] of Object.entries(loot))WonderGear.bagAdd(S,id,n);if(!Object.keys(loot).length)loot=null}}
+ let gain=0,loot=null,capped=false;
+ if(won){if(!(hits[slot]>=lim)){hits[slot]=lim;const k=WonderGear.cloudKill(S,role,cloudCarnageCost[role]);gain=k.gain;capped=k.capped;if(typeof cloudModeKill==='function')cloudModeKill();if(typeof trailTick==='function')trailTick('cloudkill');loot=gain?cloudLootRoll(role):{};for(const [id,n] of Object.entries(loot))WonderGear.bagAdd(S,id,n);if(!Object.keys(loot).length)loot=null}}
  else hits[slot]=Math.max(hits[slot]||0,Math.min(lim-1,Math.floor(lim*(1-g.enemy.hp/g.enemy.maxhp))));
- save();battleHUD();g.cloudRes={gain,loot};
+ save();battleHUD();g.cloudRes={gain,loot,capped};
  if(won){g.particles=[];if(g.crawl)g.crawl.shots=[];g.prize={loot:null};g.victoryAt=typeof performance!=='undefined'?performance.now():Date.now();setTimeout(()=>{if(game===g)cloudCrawlResult(g,true)},DUNGEON_WIN_SHOW)}
  else cloudCrawlResult(g,false)}
-function cloudCrawlResult(g,won){const r=g.cloudRun,{index,slot,role}=r,res=g.cloudRes||{},next=won?cloudNextTarget(index):-1;
+function cloudCrawlResult(g,won){const r=g.cloudRun,{index,slot,role}=r,res=g.cloudRes||{},next=-1;
  const tile=(icon,n,name,i)=>`<span class="wr-prize" style="--d:${.9+i*.12}s">${icon}<b>${n}</b><small>${name}</small></span>`;
  const tiles=[tile(`<img src="${artPath(cloudDefArt(slot))}" alt="">`,won?'+'+cloudEnemyScore[role]:'—','Territory',0)];
  if(won)tiles.push(tile(uiIcon('attack'),res.gain?'−'+res.gain:'0','Carnage',1));
  Object.entries(res.loot||{}).forEach(([id,n],i)=>{const it=WonderGear.bagItemById?.[id];tiles.push(tile(typeof bagIcon==='function'?bagIcon(id):'',n,it?.name||id,i+2))});
- const body=(won?(res.gain?'':'<p class="wr-note">No Carnage Points left today: the defender falls without rewards.</p>'):`<p class="wr-note">${esc(cloudDefName(slot))} keeps ${Math.round(g.enemy.hp/g.enemy.maxhp*100)}% health. The damage stays.</p>`)+'<div class="bag-gains dg-wrprizes">'+tiles.join('')+'</div>';
- const buttons=won?[...(next>=0?[['Next · '+esc(cloudDefName(next)),'gold',`cloudCrawl(${index},${next})`]]:[]),['City','violet',`cloudBackToCity(${index})`]]
+ const body=(won?(res.capped?`<p class="wr-note">Daily reward limit: ${WonderGear.cloudRewardCap[role]}/${WonderGear.cloudRewardCap[role]} ${CLOUD_ROLE_WORD[role]}. The defeat still counts for your faction.</p>`:res.gain?'':'<p class="wr-note">No Carnage Points left today: the defender falls without rewards.</p>'):`<p class="wr-note">${esc(cloudDefName(slot))} keeps ${Math.round(g.enemy.hp/g.enemy.maxhp*100)}% health. The damage stays.</p>`)+'<div class="bag-gains dg-wrprizes">'+tiles.join('')+'</div>';
+ const buttons=won?[['City','gold',`cloudBackToCity(${index})`]]
   :[['Try again','gold',`cloudCrawl(${index},${slot})`],['City','violet',`cloudBackToCity(${index})`]];
  resultShow({title:won?'Victory!':'Retreat',kicker:'CLOUD WAR · '+(cloudTerritories()[index]?.name||''),stars:won?3:0,body,buttons,win:won})}
-// The list at the bottom right: the city's ten defenders; tap a standing one to fight it next.
+// The list at the bottom right: the city's ten defenders, information only (user: "every boss a separate fight, in any order,
+// no Next"): another defender is chosen in the city window.
 function cloudCrawlList(g){const box=$('#crawlList');if(!box)return;const r=g.cloudRun,i=r.index;
  const rows=cloudPortalSlots.map(([role],slot)=>{const down=cloudDamage(i,slot)>=cloudEnemyHealth[role],now=slot===r.slot;
-  return `<button class="cl-row role-${role.toLowerCase()} ${now?'now':''} ${down?'down':''}" ${now||down?'disabled':''} onclick="cloudCrawl(${i},${slot})">${denPlain}<img src="${artPath(cloudDefArt(slot))}" alt=""><b>${esc(cloudDefName(slot))}</b><em>${now?'Fighting':down?'Defeated':role==='Boss'?'Golden Boss':role}</em></button>`}).join('');
+  return `<div class="cl-row role-${role.toLowerCase()} ${now?'now':''} ${down?'down':''}"><img src="${artPath(cloudDefArt(slot))}" alt=""><b>${esc(cloudDefName(slot))}</b><em>${now?'Fighting':down?'Defeated':role==='Boss'?'Golden Boss':role}</em></div>`}).join('');
  const html=`<b class="cl-head">${esc(cloudTerritories()[i]?.name||'City')}</b>${rows}`;if(box._clh!==html){box._clh=html;box.innerHTML=html;box.classList?.add("cloud-list")}}

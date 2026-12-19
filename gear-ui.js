@@ -2169,7 +2169,7 @@ const cloudVeiled=i=>!cloudReachable(i);
 const cloudHeld=f=>cloudTerritories().filter((_,i)=>cloudOwner(i)===f).length;
 let cloudSeenOpen=null;// cities seen unveiled on the last map render (null until the first render)
 const cloudAlive=index=>cloudPortalSlots.filter(([role],slot)=>cloudDamage(index,slot)<cloudEnemyHealth[role]).length;
-const cloudClock=()=>{const n=Math.max(0,Math.ceil((WonderGear.cloudRoundEnds(Date.now())-Date.now())/1000));return String(Math.floor(n/3600)).padStart(2,'0')+':'+String(Math.floor(n%3600/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')};
+const cloudClock=()=>{const n=Math.max(0,Math.ceil((WonderGear.cloudWin().next-Date.now())/1000));return String(Math.floor(n/3600)).padStart(2,'0')+':'+String(Math.floor(n%3600/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')};// defenders return when the next window opens
 const cloudTokenIcon=()=>artImage('hud-cloud','Cloud Tokens','cloud-token');
 // A new round brings every defender back; territories taken in the old round stay with their faction.
 // A new war (another UTC week, or another number of factions) starts every city afresh.
@@ -2226,7 +2226,7 @@ function cloudShopShow(){
 function cloudBuy(id){const r=WonderGear;if(!r.buyCloud(S,id)){const w=r.cloudShop.find(x=>x.id===id);toast(w&&r.wareLeft(S,'cloud',w)<1?'Sold out this week.':'Not enough Cloud Tokens.');return}save();cloudShopShow();toast(r.bagItemById[id].name+' sent to the bag')}
 function cloudStatusShow(){
  const rows=cloudActive().map((f,i)=>{let held=0,pts=0;for(let t=0;t<WonderGear.cloudRules.territories;t++){if(cloudOwner(t)===i)held++;pts+=cloudFactionScores(t)[i]||0}return {f,i,held,pts}}).sort((a,b)=>b.held-a.held||b.pts-a.pts);
- popup('<h2>Faction Battle Status</h2><p>Round ends in <b>'+cloudClock()+'</b>. A territory goes to the first faction with 80 points in it this round, and stays with it after the round.</p><div class="cloud-table"><div><b>Faction</b><b>Territories</b><b>Points this round</b></div>'+rows.map(x=>'<div class="'+(x.i===cloudMine?'me':'')+'"><span style="color:'+x.f[3]+'">'+x.f[0]+(x.i===cloudMine?' (you)':'')+'</span><b>'+x.held+'</b><b>'+x.pts+'</b></div>').join('')+'</div>');
+ popup('<h2>Faction Battle Status</h2><p>Defenders return in <b>'+cloudClock()+'</b> (the next Cloud War window). A territory goes to the first faction with 80 points in it this round, and stays with it after the round.</p><div class="cloud-table"><div><b>Faction</b><b>Territories</b><b>Points this round</b></div>'+rows.map(x=>'<div class="'+(x.i===cloudMine?'me':'')+'"><span style="color:'+x.f[3]+'">'+x.f[0]+(x.i===cloudMine?' (you)':'')+'</span><b>'+x.held+'</b><b>'+x.pts+'</b></div>').join('')+'</div>');
 }
 const cloudRivals=[['Nyra',1],['Kael',2],['Pip',3],['Vesper',0],['Briar',2],['Orin',3],['Lumi',1],['Thane',0],['Sable',2]];
 function cloudRankShow(){
@@ -2238,7 +2238,7 @@ function cloudRankShow(){
 // Refreshes the clock and the counters at the top of the map without drawing the board again.
 function cloudHud(){
  const v=WonderGear.cloudState(S),clock=document.querySelector('[data-round]'),pts=document.querySelector('[data-carnage]'),dot=document.querySelector('.cloud-dot');
- if(clock)clock.textContent=cloudClock();if(pts)pts.textContent=cloudCarnageLeft()+' / '+WonderGear.cloudRules.carnageCap;if(dot)dot.hidden=!cloudClaimable();
+ if(clock)clock.textContent=cloudWinLabel();if(pts)pts.textContent=cloudCarnageLeft()+' / '+WonderGear.cloudRules.carnageCap;if(dot)dot.hidden=!cloudClaimable();
 }
 function cloudBotTarget(faction){
  const hit=index=>{if(S.cloudPatrol?.by?.[index]!==undefined&&S.cloudPatrol.by[index]!==faction&&cloudFactionScores(index).some(n=>n>0))return null;
@@ -2275,7 +2275,7 @@ function startCloudPatrol(){
   if(screen!=='cloudWar'){clearInterval(cloudBotTimer);return;}
   if(cloudRoundCheck()&&!cloudPlayerDuel){cityCloudWar();return}
   cloudHud();
-  if(document.hidden||Date.now()-S.cloudPatrol.last<6500)return;
+  if(document.hidden||Date.now()-S.cloudPatrol.last<6500||!WonderGear.cloudWin().open)return;
   let moved=false;
   for(let faction=0;faction<cloudCount;faction++){
    const target=cloudBotTarget(faction);
@@ -2386,7 +2386,7 @@ function cloudFightStop(keep){
 function cloudFightSettle(){
  const b=cloudBattle,{index,slot,role}=b,limit=cloudEnemyHealth[role],hits=(S.cloudWarHits??={})[index]??=Array(10).fill(0);
  let gain=0,loot=null;
- if(!(hits[slot]>=limit)){hits[slot]=limit;gain=WonderGear.cloudGain(S,cloudCarnageCost[role]);if(typeof cloudModeKill==='function')cloudModeKill();if(typeof trailTick==='function')trailTick('cloudkill');loot=gain?cloudLootRoll(role):{};for(const [id,n] of Object.entries(loot))WonderGear.bagAdd(S,id,n);if(!Object.keys(loot).length)loot=null;save()}
+ if(!(hits[slot]>=limit)){hits[slot]=limit;gain=WonderGear.cloudKill(S,role,cloudCarnageCost[role]).gain;if(typeof cloudModeKill==='function')cloudModeKill();if(typeof trailTick==='function')trailTick('cloudkill');loot=gain?cloudLootRoll(role):{};for(const [id,n] of Object.entries(loot))WonderGear.bagAdd(S,id,n);if(!Object.keys(loot).length)loot=null;save()}
  b.done=true;b.result={gain,loot};b.doneAt=Date.now();
  const next=cloudNextTarget(index),watching=document.querySelector('.cloud-encounter canvas');
  if(!watching)toast('⚔ '+cloudBossName(slot)+' defeated · +'+cloudEnemyScore[role]+' territory points'+(gain?' · −'+gain+' Carnage':' · no Carnage left, no rewards'));
@@ -2498,6 +2498,7 @@ function cloudChoose(index,slot){
  cloudPick={index,slot};cloudTerritory(index);
 }
 function cloudGo(index){
+ if(!WonderGear.cloudWin().open){toast('Cloud War is closed now. It opens at '+cloudLocal(WonderGear.cloudWin().next)+'.');return}
  if(cloudVeiled(index)){toast('Hidden in clouds: hold a city joined to it by a road first.');return}
  const slot=cloudPick?.index===index?cloudPick.slot:cloudNextTarget(index);
  if(slot<0){toast('Every defender here is defeated. They return in '+cloudClock()+'.');return}
@@ -2527,8 +2528,8 @@ function cloudPortalPreview(place,index){
   ${index>=24?(mine?'<p class="cloud-foreign open">A sanctum of light: 80 points take it for '+cloudFactions[cloudMine][0]+'. It pays the richest ownership reward.</p>':'<p class="cloud-foreign">A sanctum of light. Hold your Holy City ('+cloudSectorNames[cloudMine][0]+') to open it.</p>'):home?'':mine?'<p class="cloud-foreign open">A city of '+place.owner+'. A road from your cities reaches it: 80 points take it for '+cloudFactions[cloudMine][0]+'.</p>':'<p class="cloud-foreign">A city of '+place.owner+'. Hold a city joined to it by a road to open it.</p>'}
   <div class="portal-defenders" data-terrain="${place.rank}">${defenders}</div>
   <div class="city-points"><b>Current points:</b>${rows.map(([f,i,n],k)=>`<span style="color:${f[3]}">${k+1}. ${f[0]}: ${n}</span>`).join('')}<small>80 points open the city</small></div>
-  <div class="city-kill"><h3>Killing Rewards${pick>=0?' · '+cloudBossName(pick):''}</h3><p>Territory <b>+${cloudEnemyScore[role]}</b> · Carnage <b>−${cloudCarnageCost[role]}</b> (${cloudCarnageLeft()} left) · Possible rewards:</p><div class="bag-gains">${cloudLootView(role)}</div></div>
-  <div class="den-actions">${cloudChestReady(index)?`<button class="den-gold city-own" onclick="cloudOwnClaim(${index})">${denPlain}Ownership Reward</button>`:''}<button class="den-gold city-go" onclick="cloudGo(${index})" ${mine&&pick>=0?'':'disabled'}>${denPlain}Go</button></div></section>`;
+  <div class="city-kill"><h3>Killing Rewards${pick>=0?' · '+cloudBossName(pick):''}</h3><p>Territory <b>+${cloudEnemyScore[role]}</b> · Carnage <b>−${cloudCarnageCost[role]}</b> (${cloudCarnageLeft()} left) · ${cloudRewardLine(role)} · Possible rewards:</p><div class="bag-gains">${cloudLootView(role)}</div></div>
+  <div class="den-actions">${cloudChestReady(index)?`<button class="den-gold city-own" onclick="cloudOwnClaim(${index})">${denPlain}Ownership Reward</button>`:''}${WonderGear.cloudWin().open?`<button class="den-gold city-go" onclick="cloudGo(${index})" ${mine&&pick>=0?'':'disabled'}>${denPlain}Go</button>`:`<button class="den-gold city-go" disabled>${denPlain}Opens at ${cloudLocal(WonderGear.cloudWin().next)}</button>`}</div></section>`;
 }
 function cloudTerritory(index){
  if(cloudRoundCheck())cityCloudWar();
@@ -2539,7 +2540,7 @@ function cloudTerritory(index){
 }
 function cloudBrief(){
  const n=cloudCount,m=cloudModeNow(),open=cloudModesOpen(),next=open[(open.indexOf(m)+1)%open.length];
- const body='<h2>'+m.name+'</h2><p>'+m.brief+' A new war starts every Monday (00:00 UTC); next week: '+next.name+'.'+(m.s?' The sanctums open for a faction that holds its own Holy City.':'')+'</p><p>Each faction has six cities: its Holy City, two fortresses and three islands. A city opens for the faction when it scores 80 points there by defeating defenders. When both cities at the ends of a road are open, the road lights up; open all six and the whole network shines.</p><p>Dashed roads lead into other factions\' lands. From any city your faction holds you can push along a road into the next one: a gold dashed road marks where you can go now, and 80 points take the city for your faction. Every faction can do the same; a city taken this way stays yours for the next rounds of the war.</p><p>Daily Carnage Point allowance: 1200. Weekly shop allowance: 80 additional points.</p>';
+ const body='<h2>'+m.name+'</h2><p>'+m.brief+' A new war starts every Monday (00:00 UTC); next week: '+next.name+'.'+(m.s?' The sanctums open for a faction that holds its own Holy City.':'')+'</p><p><b>Open four times a day</b> (your time): '+cloudWinTimes()+'. Come to any of them; nobody needs all four. The defenders return when a window opens.</p><p><b>Rewards a day:</b> '+['Boss','Elite','Guard'].map(r=>WonderGear.cloudRewardCap[r]+' '+CLOUD_ROLE_WORD[r]).join(', ')+'. Fight any defender in any order, as often as you like: past the limit a defeat still gives your faction its territory points, but no Carnage, tokens or drops.</p><p>Each faction has six cities: its Holy City, two fortresses and three islands. A city opens for the faction when it scores 80 points there by defeating defenders. When both cities at the ends of a road are open, the road lights up; open all six and the whole network shines.</p><p>Dashed roads lead into other factions\' lands. From any city your faction holds you can push along a road into the next one: a gold dashed road marks where you can go now, and 80 points take the city for your faction. Every faction can do the same; a city taken this way stays yours for the next rounds of the war.</p><p>Daily Carnage Point allowance: 1200. Weekly shop allowance: 80 additional points.</p>';
  if($('#modal').open)$('#modalBody').innerHTML=body;else popup(body);$('#modal').classList.add('bw-pop','cw-brief');
 }
 function cloudFourBoard(nodes){
@@ -2631,7 +2632,7 @@ function cityCloudWar(){
  const markers=nodes.map((p,i)=>`<button class="cloud-place" data-rank="${p.rank}" aria-label="${p.owner}: ${p.name}, ${p.rank}" title="${p.name} · ${p.rank}" style="left:${p.x}%;top:${p.y}%;--banner:${p.color}" onclick="cloudTerritory(${i})"><span class="map-token" aria-hidden="true">${symbols[p.rank]}</span></button>`).join('');
  cloudRoundCheck();
  const cv=WonderGear.cloudState(S);
- $('#main').innerHTML='<section class="cloud-war"><div class="cloud-heading"><strong>Cloud War</strong>'+'<span class="cloud-round">'+cloudModeNow().name+' · This round ends in <b data-round>'+cloudClock()+'</b></span>'+(typeof cloudModesFloat==='function'?cloudModesFloat():'')+'</div><div class="cloud-field map-4" data-n="'+cloudCount+'"><div class="cloud-map-plane">'+cloudFourBoard(nodes)+'</div></div>'+(true?'<div class="cloud-carnage">'+artImage('hud-rush','')+'<span>Carnage Points<b data-carnage>'+cloudCarnageLeft()+' / '+WonderGear.cloudRules.carnageCap+'</b><button class="cloud-plus" onclick="cloudFlaskShow()" aria-label="Buy Carnage Points">'+denPlain+'+</button></span><span class="cloud-open">'+cloudFactions[cloudMine][0]+' cities open <b>'+cloudOpen(cloudMine)+' / 6</b>'+(cloudHeld(cloudMine)>cloudOpen(cloudMine)?' · <b>+'+(cloudHeld(cloudMine)-cloudOpen(cloudMine))+'</b> taken':'')+'</span></div>':'')+'<div class="cloud-actions"><button data-back aria-label="Back to city" onclick="go(\'home\')">‹</button>'+(true?[[0,'Cloud Shop','cloudShopShow()'],[1,'Faction Status','cloudStatusShow()'],[2,'Point Rewards','cloudPointsShow()'],[3,'Rankings','cloudRankShow()']].map(([icon,name,act])=>'<button class="cloud-tool" onclick="'+act+'">'+denPlain+cloudToolIcon(icon)+name+(name==='Point Rewards'?'<i class="cloud-dot"'+(cloudClaimable()?'':' hidden')+'></i>':'')+'</button>').join(''):'')+(typeof cloudHuntTool==='function'?cloudHuntTool():'')+'<button class="cloud-tool" onclick="cloudBrief(2)">'+denPlain+cloudToolIcon(4)+'Guide</button></div></section>';
+ $('#main').innerHTML='<section class="cloud-war"><div class="cloud-heading"><strong>Cloud War</strong>'+'<span class="cloud-round">'+cloudModeNow().name+' · <b data-round>'+cloudWinLabel()+'</b></span>'+(typeof cloudModesFloat==='function'?cloudModesFloat():'')+'</div><div class="cloud-field map-4" data-n="'+cloudCount+'"><div class="cloud-map-plane">'+cloudFourBoard(nodes)+'</div></div>'+(true?'<div class="cloud-carnage">'+artImage('hud-rush','')+'<span>Carnage Points<b data-carnage>'+cloudCarnageLeft()+' / '+WonderGear.cloudRules.carnageCap+'</b><button class="cloud-plus" onclick="cloudFlaskShow()" aria-label="Buy Carnage Points">'+denPlain+'+</button></span><span class="cloud-open">'+cloudFactions[cloudMine][0]+' cities open <b>'+cloudOpen(cloudMine)+' / 6</b>'+(cloudHeld(cloudMine)>cloudOpen(cloudMine)?' · <b>+'+(cloudHeld(cloudMine)-cloudOpen(cloudMine))+'</b> taken':'')+'</span></div>':'')+'<div class="cloud-actions"><button data-back aria-label="Back to city" onclick="go(\'home\')">‹</button>'+(true?[[0,'Cloud Shop','cloudShopShow()'],[1,'Faction Status','cloudStatusShow()'],[2,'Point Rewards','cloudPointsShow()'],[3,'Rankings','cloudRankShow()']].map(([icon,name,act])=>'<button class="cloud-tool" onclick="'+act+'">'+denPlain+cloudToolIcon(icon)+name+(name==='Point Rewards'?'<i class="cloud-dot"'+(cloudClaimable()?'':' hidden')+'></i>':'')+'</button>').join(''):'')+(typeof cloudHuntTool==='function'?cloudHuntTool():'')+'<button class="cloud-tool" onclick="cloudBrief(2)">'+denPlain+cloudToolIcon(4)+'Guide</button></div></section>';
  {
   cloudPlayerDuel=null;
   startCloudPatrol();if(typeof cloudHuntWatch==='function')cloudHuntWatch();
