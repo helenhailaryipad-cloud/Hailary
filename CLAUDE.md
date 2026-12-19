@@ -5833,3 +5833,16 @@ her chance most, with where it is raised).
   `Pvp.sim` vs `Pvp.ai(defender power)`, ev health on a 1000 scale). Blow numbers (MISS / CRIT / ⛨) over the fighters, and a Battle report in
   every result (shared `pvpReport(me, them, st, name, build, cls)` in pvp.js; Brawl / Totem War: against who defeated her, else the top rival).
   The sim bot passes her stat fighter too. Pet Siege stays pets vs pets (it already counts each pet's ATK; hero stats do not belong there).
+
+## Pet stats (2026-12-19)
+User: "pet characteristics". `src/petstats.js` (rules `PetStats`, loaded before siege.js; in the chat build's bundle-events): every pet has a role
+(`roleOf`: d0 Guardian, d1 Striker, d2 Mystic, d3 Swift, familiars by number, all four roles among them) and a stat sheet (`of(s, id)` / `build(id, atk,
+{stars, evo, badge, level})`): ATK = `petAttack`, HP 2.4 x ATK x role, DEF .45 x ATK x role, Crit / Crit DMG / Crit RES / Accuracy / Dodge / Block / DMG
+Bonus / Speed from role + rarity + stars + evolution + badge (+3% HP / DEF a badge rank). Striker crits, Guardian thick and draws `taunt` 55% of enemy blows,
+Swift fast and dodgy, Mystic element power and accuracy. `fight(A, B, seed, hp)` = five against five on speed clocks with `Pvp.hit` (skill every 4th
+blow), targets the weakest enemy unless a Guardian draws the blow; `report` (3 lines + a tip).
+Pet Siege is played by it (`Siege.attack`: her team vs `Siege.foeTeam` = the defender's five pets with ATK cp x `foeAtk` .8 / 5, `PetStats.ai`; defender
+pets start at its health left; damage % = share of their pool, a win breaks it; shares by damage dealt; old ATK-sum formula only without pvp.js, as in
+test-siege.mjs). Formation: role tags on pets, "Expected: ~n% damage / break the arena" (`Siege.expect`, 12 seeded fights) and a Pet stats pop-up
+(`siegeStatsPop`); the battle replays every real blow (lunge, MISS / CRIT / ⛨ numbers, health bars, KO greys out, DMG Stats); the result card is light
+with a Battle report. Pets room Gallery shows role, HP, DEF, Crit, Speed (`petStatsLine`). Even teams ~94% break, 1.4x ~44% damage, 2.2x ~11%. Placeholders.

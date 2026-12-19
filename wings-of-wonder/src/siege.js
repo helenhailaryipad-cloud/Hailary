@@ -15,7 +15,7 @@ const Siege = {
   spots: [[50, 23], [20, 43], [79, 43], [20, 69], [79, 69]],
   names: ['Kylan', 'Miraj', 'Zenko', 'Quill', 'Ravel', 'Orsa', 'Tamsin', 'Brann', 'Ysolde', 'Corin', 'Faela', 'Gideon', 'Halle', 'Ivo', 'Juno',
     'Lorne', 'Maeve', 'Nim', 'Osric', 'Perra', 'Rook', 'Sable', 'Tiber', 'Ulla', 'Varek'],
-  hpPerCp: 8, dmgPerAtk: 6,
+  hpPerCp: 8, dmgPerAtk: 6, foeAtk: .8,
   pointRewards: [{ at: 50, give: { chest1: 1, shardbag: 1 } }, { at: 100, give: { chest1: 1, shardbag: 1 } }, { at: 200, give: { chest1: 3, shardbag: 2 } },
     { at: 300, give: { chest2: 2, gembox: 1, shardbag: 2 } }, { at: 400, give: { chest2: 2, gembox: 1, shardbag: 2 } },
     { at: 600, give: { chest3: 1, gembox: 3, shardbag: 3 } }, { at: 800, give: { chest3: 1, petegg: 1, gembox: 5, shardbag: 4 } }],
@@ -70,14 +70,32 @@ const Siege = {
     if (d.hp <= 0) return { ok: false, err: 'broken' };
     if (!team.length || team.length > this.teamSize || new Set(team.map(p => p.id)).size !== team.length) return { ok: false, err: 'team' };
     if (team.some(p => v.used.includes(p.id))) return { ok: false, err: 'used' };
-    const pool = d.cp * this.hpPerCp, hits = team.map(p => Math.max(1, p.atk) * this.dmgPerAtk * (.88 + rng() * .24)), total = hits.reduce((a, b) => a + b, 0);
-    const dmg = Math.min(d.hp, Math.round(total / pool * 100)), broke = dmg >= d.hp, pts = dmg + (broke ? this.breakBonus : 0);
+    let hits, total, dmg, fight = null, A = null, B = null;
+    if (globalThis.PetStats && globalThis.Pvp) {
+      // Pet stats (petstats.js): five against five, blow by blow; the defender's pets start at its health left.
+      A = team.map(p => p.f || PetStats.build(p.id, p.atk)); B = this.foeTeam(v, d);
+      fight = PetStats.fight(A, B, Math.floor(rng() * 1e9), [1, d.hp / 100]);
+      hits = fight.dealt[0].map(x => Math.max(0, x)); total = hits.reduce((a, b) => a + b, 0);
+      dmg = fight.win ? d.hp : Math.min(d.hp, Math.round(fight.share * 100));
+    } else {
+      const pool = d.cp * this.hpPerCp; hits = team.map(p => Math.max(1, p.atk) * this.dmgPerAtk * (.88 + rng() * .24)); total = hits.reduce((a, b) => a + b, 0);
+      dmg = Math.min(d.hp, Math.round(total / pool * 100));
+    }
+    const broke = dmg >= d.hp, pts = dmg + (broke ? this.breakBonus : 0);
     v.hp[d.key] = d.hp - dmg; v.tries[d.key] = d.tries + 1; v.points += pts; v.used.push(...team.map(p => p.id));
     v.today.attacks++; v.today.pts += pts; if (broke) v.today.breaks++;
-    const shares = hits.map(h => Math.round(h / total * 100));
+    const shares = hits.map(h => total > 0 ? Math.round(h / total * 100) : 0);
     v.report.unshift({ t: now, c, slot, name: d.name, dmg, pts, broke }); v.report = v.report.slice(0, 20);
-    return { ok: true, d, dmg, broke, pts, shares, hpBefore: d.hp, hpAfter: d.hp - dmg };
+    return { ok: true, d, dmg, broke, pts, shares, hpBefore: d.hp, hpAfter: d.hp - dmg, fight, A, B };
   },
+  // Average share of the defender's health this team would take (formation preview).
+  expect(v, c, slot, A, n = 12) {
+    if (!globalThis.PetStats || !A.length) return 0; const d = this.defender(v, c, slot), B = this.foeTeam(v, d); let t = 0;
+    for (let k = 0; k < n; k++) { const f = PetStats.fight(A, B, 911 + k * 37, [1, d.hp / 100]); t += f.win ? d.hp : Math.min(d.hp, f.share * 100); }
+    return Math.round(t / n);
+  },
+  // The defender's five pets as stat sheets (fixed for the week): together their ATK is about the defender's CP.
+  foeTeam(v, d) { return d.pets.map((id, i) => PetStats.ai(id, d.cp * this.foeAtk / this.teamSize, v.period * 97 + d.c * 13 + d.slot * 5 + i)); },
   claimPoint(v, i) { const r = this.pointRewards[i]; if (!r || v.claimed.includes(i) || v.points < r.at) return null; v.claimed.push(i); return r.give; },
   questDone(v, q) { return q.id === 'attack' ? v.today.attacks >= q.need : q.id === 'break' ? v.today.breaks >= q.need : v.today.pts >= q.need; },
   questProgress(v, q) { return Math.min(q.need, q.id === 'attack' ? v.today.attacks : q.id === 'break' ? v.today.breaks : v.today.pts); },
@@ -164,43 +182,66 @@ function siegeForm(c, s) {
   document.querySelector('#modal')?.close?.(); siegeTarget = [c, s]; const v = S.siege, d = Siege.defender(v, c, s), own = sgOwned();
   siegeTeam = siegeTeam.filter(id => own.includes(id) && !v.used.includes(id)).slice(0, Siege.teamSize);
   const power = siegeTeam.reduce((a, id) => a + sgAtk(id), 0), slots = Array.from({ length: Siege.teamSize }, (_, i) => siegeTeam[i]);
+  const ps = typeof PetStats !== 'undefined', exp = ps && siegeTeam.length ? Siege.expect(v, c, s, siegeTeam.map(id => PetStats.of(S, id))) : 0, foes = ps ? Siege.foeTeam(v, d) : [];
   $('#main').innerHTML = `<section class="sg-room sg-form" style="--sgbg:url('${artPath('comp-siege-hall')}')">
    <div class="sg-cmp"><span>⚔ ${fmt(power)} <small>your team</small></span><span>${fmt(d.cp)} ⚔ <small>${d.name} · AI</small></span></div>
-   <div class="sg-enemy">${d.pets.map(id => `<img src="${sgPet(id)}" alt="">`).join('')}</div>
-   <div class="sg-board">${slots.map((id, i) => `<button class="sg-slot ${id ? 'full' : ''}" onclick="${id ? `siegePick('${id}')` : ''}">${denPlain}${id ? `<img src="${sgPet(id)}" alt=""><b>${fmt(sgAtk(id))}</b>` : `<i>${i + 1}</i>`}</button>`).join('')}</div>
+   <div class="sg-enemy">${d.pets.map((id, i) => `<span><img src="${sgPet(id)}" alt="">${foes[i] ? sgRoleTag(foes[i].role) : ''}</span>`).join('')}</div>
+   ${ps && siegeTeam.length ? `<div class="sg-exp ${exp >= d.hp ? 'ok' : exp >= 30 ? 'mid' : 'low'}">Expected: <b>${exp >= d.hp ? 'break the arena' : '~' + exp + '% damage'}</b> <button onclick="siegeStatsPop()">${denPlain}Pet stats</button></div>` : ''}
+   <div class="sg-board">${slots.map((id, i) => `<button class="sg-slot ${id ? 'full' : ''}" onclick="${id ? `siegePick('${id}')` : ''}">${denPlain}${id ? `<img src="${sgPet(id)}" alt=""><b>${fmt(sgAtk(id))}</b>${ps ? sgRoleTag(PetStats.roleOf(id).id) : ''}` : `<i>${i + 1}</i>`}</button>`).join('')}</div>
    <p class="sg-note">Each pet can only be deployed in one attack per day.</p>
    <div class="sg-roster"><div class="sg-rtop"><b>Offense Formation</b><button onclick="siegeQuick()">${denPlain}Quick deploy</button></div><div class="sg-rgrid">${own.map(id => { const used = v.used.includes(id), on = siegeTeam.includes(id);
-      return `<button class="sg-tile r-${sgRar(id)} ${used ? 'used' : ''} ${on ? 'on' : ''}" ${used ? 'disabled' : ''} onclick="siegePick('${id}')">${denPlain}<img src="${sgPet(id)}" alt=""><b>${fmt(sgAtk(id))}</b>${on ? '<em>✓</em>' : used ? '<em class="z">Zz</em>' : ''}</button>`; }).join('')}</div></div>
+      return `<button class="sg-tile r-${sgRar(id)} ${used ? 'used' : ''} ${on ? 'on' : ''}" ${used ? 'disabled' : ''} onclick="siegePick('${id}')">${denPlain}<img src="${sgPet(id)}" alt=""><b>${fmt(sgAtk(id))}</b>${ps ? sgRoleTag(PetStats.roleOf(id).id) : ''}${on ? '<em>✓</em>' : used ? '<em class="z">Zz</em>' : ''}</button>`; }).join('')}</div></div>
    <div class="sg-go"><button data-back aria-label="Back" onclick="siegeOpen(${c})">‹</button><button class="sg-gobtn" ${siegeTeam.length ? '' : 'disabled'} onclick="siegeGo()">${denPlain}Go challenge</button></div></section>`;
 }
 function siegePick(id) { const i = siegeTeam.indexOf(id); if (i >= 0) siegeTeam.splice(i, 1); else if (siegeTeam.length < Siege.teamSize) siegeTeam.push(id); else return toast('Five pets at most'); siegeForm(...siegeTarget); }
 function siegeQuick() { const v = S.siege; siegeTeam = sgOwned().filter(id => !v.used.includes(id)).slice(0, Siege.teamSize); siegeForm(...siegeTarget); }
 // The fight: both lineups on the arena floor, lunges and damage numbers for a few seconds, then the result card.
+function sgRoleTag(r) { const R = typeof PetStats !== 'undefined' ? PetStats.role(r) : null; return R ? `<u class="sg-role r-${R.id}" title="${R.line}">${R.name}</u>` : ''; }
+// Stat sheets of her team beside the defender's pets.
+function siegeStatsPop() {
+  if (typeof PetStats === 'undefined') return; const [c, s] = siegeTarget, v = S.siege, d = Siege.defender(v, c, s), A = siegeTeam.map(id => PetStats.of(S, id)), B = Siege.foeTeam(v, d);
+  const row = (f, img) => `<div class="sg-psr"><img src="${img}" alt="">${sgRoleTag(f.role)}<span>ATK <b>${fmt(Math.round(f.atk))}</b></span><span>HP <b>${fmt(Math.round(f.hp))}</b></span><span>DEF <b>${fmt(Math.round(f.def))}</b></span><span>Crit <b>${Math.round(f.crit)}%</b></span><span>Spd <b>${Math.round(f.speed)}</b></span></div>`;
+  popup(`<div class="sg-pop"><h2>Pet stats</h2><h3 class="sg-psh">Your team</h3>${A.map((f, i) => row(f, sgPet(siegeTeam[i]))).join('')}<h3 class="sg-psh">${esc(d.name)} · AI</h3>${B.map((f, i) => row(f, sgPet(d.pets[i]))).join('')}
+   <p class="sg-note">Strikers crit, Guardians draw blows and block, Swift pets act often and dodge, Mystics hit with element power and never miss. Pet levels, stars, rebirth, evolution and badges raise these stats.</p></div>`);
+}
+// The fight: both lineups on the arena floor; every blow of the real fight (petstats.js) plays out, then the result card.
 function siegeGo() {
-  const [c, s] = siegeTarget, v = S.siege, team = siegeTeam.map(id => ({ id, atk: sgAtk(id) })), res = Siege.attack(v, c, s, team);
+  const [c, s] = siegeTarget, v = S.siege, ps = typeof PetStats !== 'undefined';
+  const team = siegeTeam.map(id => ({ id, atk: sgAtk(id), f: ps ? PetStats.of(S, id) : null })), res = Siege.attack(v, c, s, team);
   if (!res.ok) return toast({ used: 'A pet already attacked today', broken: 'This arena is already broken', team: 'Pick up to five pets' }[res.err] || 'Cannot attack');
   if (typeof trailTick === 'function') trailTick('siege');
   save(); siegeTeam = []; screenChangedAt = Date.now();
-  const mine = team.map((p, i) => `<div class="sg-f me f${i}"><img src="${sgPet(p.id)}" alt=""><span class="sg-hp"><i style="width:100%"></i></span></div>`).join('');
-  const foe = res.d.pets.map((id, i) => `<div class="sg-f foe f${i}"><img src="${sgPet(id)}" alt=""><span class="sg-hp"><i id="sgFoe${i}" style="width:${res.hpBefore}%"></i></span></div>`).join('');
+  const mine = team.map((p, i) => `<div class="sg-f me f${i}" id="sgM${i}"><img src="${sgPet(p.id)}" alt=""><span class="sg-hp"><i id="sgMh${i}" style="width:100%"></i></span></div>`).join('');
+  const foe = res.d.pets.map((id, i) => `<div class="sg-f foe f${i}" id="sgE${i}"><img src="${sgPet(id)}" alt=""><span class="sg-hp"><i id="sgFoe${i}" style="width:${res.hpBefore}%"></i></span></div>`).join('');
   $('#main').innerHTML = `<section class="sg-room sg-battle" style="--sgbg:url('${artPath('comp-siege-hall')}')"><div class="sg-count">Battle Ending Countdown: <b id="sgCount">00:59</b></div>
    <div class="sg-field" id="sgField">${foe}${mine}</div><div class="sg-dmg"><b>DMG Stats</b>${team.map((p, i) => `<div><img src="${sgPet(p.id)}" alt=""><span id="sgD${i}">0</span><i><u id="sgB${i}"></u></i></div>`).join('')}</div>
    <button class="sg-skip" onclick="siegeResult()">${denPlain}Skip</button></section>`;
-  const total = res.d.cp * Siege.hpPerCp * res.dmg / 100, dur = 5200, t0 = Date.now(); let lastHit = 0;
-  siegeFight = { res, team, timer: setInterval(() => {
-    const k = Math.min(1, (Date.now() - t0) / dur), cnt = $('#sgCount'); if (!cnt) return clearInterval(siegeFight.timer);
-    cnt.textContent = '00:' + String(Math.max(0, Math.round(59 * (1 - k)))).padStart(2, '0');
-    for (let i = 0; i < 5; i++) { const b = $('#sgFoe' + i); if (b) b.style.width = Math.max(0, res.hpBefore - res.dmg * k) + '%'; }
-    team.forEach((p, i) => { const sh = res.shares[i] / 100; const dv = $('#sgD' + i); if (dv) dv.textContent = fmt(Math.round(total * sh * k)); const bb = $('#sgB' + i); if (bb) bb.style.width = (res.shares[i] * k) + '%'; });
-    if (Date.now() - lastHit > 380) { lastHit = Date.now(); const all = document.querySelectorAll('.sg-f.me'), foes = document.querySelectorAll('.sg-f.foe'), a = all[Math.floor(Math.random() * all.length)], f = foes[Math.floor(Math.random() * foes.length)];
-      if (a && f) { a.classList.remove('hit'); void a.offsetWidth; a.classList.add('hit'); f.insertAdjacentHTML('beforeend', `<em class="sg-num">-${fmt(Math.round(total / 14 * (.6 + Math.random() * .8)))}</em>`); setTimeout(() => f.querySelector('.sg-num')?.remove(), 700); } }
-    if (k >= 1) { clearInterval(siegeFight.timer); setTimeout(siegeResult, 400); }
-  }, 60) };
+  const acts = res.fight ? res.fight.acts : [], step = acts.length ? Math.max(140, Math.min(320, 8500 / acts.length)) : 0, dealt = team.map(() => 0), tot = Math.max(1, res.fight ? res.fight.dealt[0].reduce((a, b) => a + b, 0) : 1);
+  let k = 0;
+  const pop = (el, cls, txt) => { if (!el) return; el.insertAdjacentHTML('beforeend', `<em class="sg-num ${cls}">${txt}</em>`); const e = el.lastElementChild; setTimeout(() => e?.remove(), 720); };
+  siegeFight = { res, team, timer: acts.length ? setInterval(() => {
+    const cnt = $('#sgCount'); if (!cnt) return clearInterval(siegeFight?.timer);
+    if (k >= acts.length) { clearInterval(siegeFight.timer); setTimeout(siegeResult, 600); return; }
+    const x = acts[k++], at = $((x.s ? '#sgE' : '#sgM') + x.i), tg = $((x.s ? '#sgM' : '#sgE') + x.j);
+    cnt.textContent = '00:' + String(Math.max(0, Math.round(59 * (1 - k / acts.length)))).padStart(2, '0');
+    if (at) { at.classList.remove('hit', 'skill'); void at.offsetWidth; at.classList.add('hit'); if (x.skill) at.classList.add('skill'); }
+    pop(tg, x.miss ? 'miss' : x.crit ? 'crit' : x.block ? 'blk' : '', x.miss ? 'MISS' : (x.crit ? 'CRIT ' : '') + '-' + fmt(x.dmg) + (x.block ? ' ⛨' : ''));
+    const bar = $((x.s ? '#sgMh' : '#sgFoe') + x.j); if (bar) bar.style.width = Math.max(0, x.hp * 100) + '%';
+    if (x.ko && tg) tg.classList.add('ko');
+    if (!x.s) { dealt[x.i] += x.got || 0; const dv = $('#sgD' + x.i); if (dv) dv.textContent = fmt(Math.round(dealt[x.i])); const bb = $('#sgB' + x.i); if (bb) bb.style.width = Math.round(dealt[x.i] / tot * 100) + '%'; }
+  }, step) : 0 };
+  if (!acts.length) setTimeout(siegeResult, 900);
 }
 function siegeResult() {
   if (!siegeFight) return; clearInterval(siegeFight.timer); const { res, team } = siegeFight; siegeFight = null; if (screen !== 'siege') return;
+  let rep = '';
+  if (res.fight && typeof PetStats !== 'undefined') {
+    res.A.forEach((f, i) => { f.name = sgItem(team[i].id)?.name || f.name; });
+    const r = PetStats.report(res.A, res.B, res.fight);
+    rep = `<div class="sg-rep"><b>Battle report</b>${r.lines.map(l => `<p class="${l.ok ? 'ok' : 'bad'}">${l.ok ? '▲' : '▼'} ${esc(l.t)}</p>`).join('')}<p class="tip">💡 ${esc(r.tip)}</p></div>`;
+  }
   popup(`<div class="sg-pop sg-win"><h2 class="sg-victory">${res.broke ? 'VICTORY' : 'BATTLE OVER'}</h2><p class="sg-line">Deal <b>${res.dmg}%</b> damage and gain <b>${res.dmg}</b> points</p>${res.broke ? `<p class="sg-line">Break the arena and gain <b>${Siege.breakBonus}</b> points</p>` : ''}
-   <div class="sg-statrow">${team.map((p, i) => `<span><img src="${sgPet(p.id)}" alt=""><i><u style="width:${res.shares[i]}%"></u></i><b>${res.shares[i]}%</b></span>`).join('')}</div>
+   <div class="sg-statrow">${team.map((p, i) => `<span><img src="${sgPet(p.id)}" alt=""><i><u style="width:${res.shares[i]}%"></u></i><b>${res.shares[i]}%</b></span>`).join('')}</div>${rep}
    <button class="primary" onclick="document.querySelector('#modal').close();siegeOpen(${res.d.c})">${denPlain}Confirm</button></div>`);
 }
 function siegeRules() {

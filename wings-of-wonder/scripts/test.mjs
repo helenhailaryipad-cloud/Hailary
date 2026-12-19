@@ -21,6 +21,7 @@ vm.runInContext(fs.readFileSync('src/wardrobe-engine.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/party.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/burrow.js','utf8'),context);vm.runInContext(fs.readFileSync('src/family.js','utf8'),context);vm.runInContext(fs.readFileSync('src/blocks.js','utf8'),context);vm.runInContext(fs.readFileSync('src/petal.js','utf8'),context);vm.runInContext(fs.readFileSync('src/glide.js','utf8'),context);vm.runInContext(fs.readFileSync('src/bakery.js','utf8'),context);vm.runInContext(fs.readFileSync('src/racers.js','utf8'),context);vm.runInContext(fs.readFileSync('src/swarm.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/talents.js','utf8'),context);vm.runInContext(fs.readFileSync('src/skills.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/petstats.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/siege.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/vow.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/rites.js','utf8'),context);
@@ -28,7 +29,6 @@ vm.runInContext(fs.readFileSync('src/wishwell.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/checkin.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/titles.js','utf8'),context);vm.runInContext(fs.readFileSync('src/forge.js','utf8'),context);vm.runInContext(fs.readFileSync('src/gems.js','utf8'),context);vm.runInContext(fs.readFileSync('src/patron.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/challenge.js','utf8'),context);
-
 vm.runInContext(fs.readFileSync('src/trail.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/heroes.js','utf8'),context);vm.runInContext(fs.readFileSync('src/tutorial.js','utf8'),context);vm.runInContext(fs.readFileSync('src/guide.js','utf8'),context);vm.runInContext(fs.readFileSync('src/settings.js','utf8'),context);vm.runInContext(fs.readFileSync('src/testlog.js','utf8'),context);vm.runInContext(fs.readFileSync('src/bots.js','utf8'),context);vm.runInContext(fs.readFileSync('src/audio.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/app.js','utf8'),context);
@@ -2631,6 +2631,17 @@ vm.runInContext(`
  S.vow={...S.vow,buff:Vow.day(Date.now())};if(Vow.buffOn(S.vow)!==Vow.expBuff)throw Error('Vow EXP buff');home();if(!$('#main').innerHTML.includes('Blossom Vow'))throw Error('Vow home icon');
  if(valid({...S,vow:{...S.vow,pts:-1}}))throw Error('Invalid vow save accepted');}
 `,context);
+vm.runInContext(`{S=defaults();const f=PetStats.build('d0',300),g=PetStats.build('d1',300);if(!(PetStats.of(S,'d0').atk>0))throw Error('Pet stats of a pet');if(f.role!=='guardian'||g.role!=='striker'||!(f.hp>g.hp)||!(g.crit>f.crit))throw Error('Pet roles');
+ const roles=new Set(WonderGear.familiars.map(p=>PetStats.roleOf(p.id).id));if(roles.size!==4)throw Error('All four pet roles');
+ const A=['d0','d5','d17','d26','d33'].map(id=>PetStats.build(id,300,{stars:3,evo:1,badge:3,level:40}));let weak=0,strong=0;
+ for(let k=0;k<40;k++){const B=Siege.foeTeam({period:k},{c:0,slot:0,cp:1500*.6,pets:['d4','d12','d22','d31','d40']}),C=Siege.foeTeam({period:k},{c:0,slot:0,cp:1500*2.2,pets:['d4','d12','d22','d31','d40']});
+  if(PetStats.fight(A,B,k+1).win)weak++;if(PetStats.fight(A,C,k+1).win)strong++;}
+ if(weak<36||strong>2)throw Error('Pet fight follows strength '+weak+' '+strong);
+ const r=PetStats.fight(A,Siege.foeTeam({period:3},{c:1,slot:2,cp:1500,pets:['d4','d12','d22','d31','d40']}),5);if(!r.acts.length||r.acts.some(x=>!(x.hp>=0&&x.hp<=1)))throw Error('Pet fight acts');
+ if(JSON.stringify(PetStats.fight(A,Siege.foeTeam({period:3},{c:1,slot:2,cp:1500,pets:['d4','d12','d22','d31','d40']}),5).acts)!==JSON.stringify(r.acts))throw Error('Seeded pet fight');
+ const rep=PetStats.report(A,Siege.foeTeam({period:3},{c:1,slot:2,cp:1500,pets:['d4','d12','d22','d31','d40']}),r);if(rep.lines.length<3||!rep.tip)throw Error('Pet report');
+ go('cityPet');petPage='Gallery';go('cityPet');}`,context);
+console.log('PASS: Pet stats: four roles, team fight follows strength, seeded, report.');
 console.log('PASS: Pet Siege: map, city hall, lineup, formation, attack, result, rules, report, rewards, quests, rankings, validation.');
 console.log('PASS: Blossom Vow: page, partner search and one partner, send oath, intimacy and Love Lock, tabs, packs, goals, dungeon drop, day settle by mail, EXP buff, home icon, validation.');
 

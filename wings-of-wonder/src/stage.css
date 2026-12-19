@@ -23346,3 +23346,32 @@ html body #stage #main .city-hud.rx-tight .city-extra .city-time,html body #stag
 .tw-f .sb-pop.on{opacity:1;animation:sb-pop .6s ease-out}
 .tw-f .sb-pop.crit{color:#ffd23a}.tw-f .sb-pop.hurt{color:#ff6a5a}.tw-f .sb-pop.miss{color:#dfe8ff}
 #modal .tw-rep{margin-top:10px}
+/* Pet stats (2026-12-19): role tags, Pet Siege played blow by blow, stats in the Pets room */
+.sg-role{display:inline-block;padding:1px 6px;border-radius:9px;font:800 10px/1.4 Arial,sans-serif;text-decoration:none;color:#fff;letter-spacing:.02em;white-space:nowrap}
+.sg-role.r-striker{background:#d9573f}.sg-role.r-guardian{background:#4a7fc4}.sg-role.r-swift{background:#2fa56c}.sg-role.r-mystic{background:#9a5ccf}
+.sg-tile{position:relative}.sg-tile .sg-role,.sg-slot .sg-role{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);font-size:9px}
+.sg-enemy span{position:relative;display:grid;justify-items:center}.sg-enemy .sg-role{margin-top:-6px}
+.sg-exp{display:flex;align-items:center;justify-content:center;gap:10px;margin:4px auto;padding:6px 12px;border-radius:14px;background:#fff8e6ee;border:1.5px solid #e6c46a;color:#4a3412;font:700 min(3.4cqw,15px)/1.2 Arial,sans-serif;width:fit-content}
+.sg-exp.ok b{color:#2c8a3a}.sg-exp.mid b{color:#b07812}.sg-exp.low b{color:#c2402e}
+#stage #main .sg-exp button{min-height:0;padding:4px 10px;border:1.5px solid #c9a24a;border-radius:12px;background:#fffdf5;color:#5a3a10;font:800 12px/1 Arial,sans-serif;box-shadow:none}
+.sg-f.foe.hit{animation:sglungeD .35s ease-out}@keyframes sglungeD{40%{transform:translateY(14%) scale(1.06)}}
+.sg-f.skill img{filter:drop-shadow(0 0 10px #ffe27a) drop-shadow(0 5px 5px #0007)}
+.sg-f.ko{opacity:.35;filter:grayscale(1);transition:opacity .4s,filter .4s}
+.sg-num.crit{color:#ffb21c;font-size:min(4.8cqw,24px)}.sg-num.miss{color:#e8eef6}.sg-num.blk{color:#9cc6ff}
+#modal .sg-psh{margin:8px 0 4px;font:800 14px/1.2 Arial,sans-serif;color:#5a3a10}
+#modal .sg-psr{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:4px 6px;margin:3px 0;border-radius:10px;background:#fffaf0;border:1px solid #ead9b0;font:600 12px/1.2 Arial,sans-serif;color:#4a3412}
+#modal .sg-psr img{width:30px;height:30px;object-fit:contain}#modal .sg-psr span b{color:#2a1a06}
+#modal .sg-rep{margin:8px 0;padding:8px 10px;border-radius:12px;background:#fffaf0;border:1px solid #ead9b0;text-align:left;font:600 13px/1.35 Arial,sans-serif;color:#4a3412}
+#modal .sg-rep>b{display:block;margin-bottom:3px;color:#5a3a10}#modal .sg-rep p{margin:2px 0}#modal .sg-rep .ok{color:#2c7a36}#modal .sg-rep .bad{color:#b23a2a}#modal .sg-rep .tip{color:#6a4a12}
+.den-pstats{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:4px 0 0}.den-pstats span{padding:2px 7px;border-radius:9px;background:#fffaf0;border:1px solid #ead9b0;font:700 11px/1.4 Arial,sans-serif;color:#4a3412}.den-pstats span b{color:#2a1a06}
+.den-pstats .sg-role{font-size:11px}.den-pstats em{flex-basis:100%;font:600 11px/1.3 Arial,sans-serif;color:#6a5030;font-style:normal}
+/* Pet Siege result light (visual rule), report text readable, stat rows on one line */
+#modal .sg-win{background:linear-gradient(#fff7e2,#fffdf6);margin:0;padding:6px 4px}
+#modal .sg-win .sg-victory{color:#c27a12!important;text-shadow:0 1px 0 #fff,0 2px 6px #f3c86a88}
+#modal .sg-win .sg-line{background:#fff1cf;color:#4a3412!important;border:1px solid #ecd59c}#modal .sg-win .sg-line b{color:#2c8a3a!important}
+#modal .sg-win .sg-statrow b{color:#4a3412!important}#modal .sg-win .sg-statrow img{background:#fff4dc}
+#modal .sg-win .sg-rep p{font:600 13px/1.35 Arial,sans-serif!important;margin:2px 0!important}#modal .sg-win .sg-rep>b{font:800 13px/1.3 Arial,sans-serif}
+#modal .sg-psr{display:grid;grid-template-columns:30px 70px repeat(5,auto);justify-content:start;flex-wrap:nowrap;gap:4px 7px;font-size:11.5px;white-space:nowrap}
+#modal .sg-psr .sg-role{justify-self:start}
+.sg-tile .sg-role{bottom:auto;top:2px;left:4px;transform:none}
+#modal .sg-psr{grid-template-columns:26px 64px repeat(5,auto);gap:4px 5px;font-size:11px;padding:4px 5px}#modal .sg-psr img{width:26px;height:26px}
