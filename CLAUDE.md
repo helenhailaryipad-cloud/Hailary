@@ -5722,3 +5722,20 @@ weeks, weak players drift away; servers later merge): Spender / Big spender bots
 weeks (e^(-days/20)); half of the Big spenders stop after 7-35 days, 30% of Spenders after 14-40, a quarter of Visitors / Casuals after 3-20 (`quit`:
 their power stays, Hall line "· inactive"). Power uses the unrounded level so it never dips (test steps every 6 h over 200 days). Picture: top bot x7 a
 full-day free player on day 1, x4.6 on day 30, x3.6 on day 60; a full-day free hero stays around No.8-10.
+
+## Cloud War fights in a hall (2026-12-19)
+User: "add fights to Cloud War like in the dungeons: she goes in and hits the boss automatically, comes out, taps the next one; more
+visual than marks that shrink; five per faction, the same everywhere, only the golden boss, the purple and the blue ones differ".
+`src/cloudfight.js` (UI only): Go in a city window (`cloudGo` -> `cloudStrike` -> `cloudCrawl(index, slot)`) opens the dungeon crawl
+engine (`startBattle('cloud', index, run)`, one hall: `game.stage` 2, `game.cloudRun {index, slot, role, frac, secs}`): the sky-citadel
+hall `cloud-hall-tall` (a blue-grey veil instead of the light one, no door), Reina walks to the defender, skills, Auto, pets. The fight
+still lasts `cloudFightSecs(role)`: `autoFloor` -> `cloudFloor` keeps the defender's health on the fight clock (manual too), so a strong
+hero never wins in one blow and a weak one fights longer; blows x min(1, 15 / secs). Defenders `WonderScale.foe(server level, CLOUD_DEF_F
+Guard .8 / Elite 1 / Boss 1.2, secs)`. Five painted defenders (image model, guard1 as style reference; `art-source/cloud/defenders/`,
+`scripts/build-cloud-defenders.py` -> `cloud-def-<id>`, `cloud-hall-tall`; chat preview: STORE): blue guards Cloudguard Sentinel /
+Galehound, purple elites Duskwing Lancer / Amethyst Colossus, gold boss Sunwing Warlord (`CLOUD_DEF`, `cloudDefId(slot)` in turn by role,
+`cloudDefName` with II / III; `cloudBossName` = it); city window portraits use them. The Boss List card lists the city's ten defenders
+(`cloudCrawlList`, tap a standing one = fight it). Win (`endCloudCrawl`): hits, Carnage, loot, mode goal, trailTick as before, the crawl
+victory burst, then `resultShow` (Territory, Carnage, loot tiles; "Next · <defender>" / City). Retreat keeps the damage (Try again /
+City). The back button (`cloudCrawlLeave`) hands the fight to the old background clock (`cloudCrawlHand` -> `cloudBattle`); the pill's
+tap comes back into the hall with the health and time left. The old canvas view `cloudBattleView` is no longer opened.

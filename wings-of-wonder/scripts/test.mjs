@@ -48,6 +48,7 @@ vm.runInContext(fs.readFileSync('src/pact.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/tierup.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/cloudhunt.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/cloudmodes.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/cloudfight.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/petevo.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/wingup.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/wingroom.js','utf8'),context);
@@ -2584,14 +2585,21 @@ vm.runInContext(`
 `,context);
 console.log('PASS: Wayfarer Quests: tasks, Silver / Gold / Diamond free tabs, claims, spending and wheel counters, chest track, vouchers, Daily button.');
 vm.runInContext(`
-{S=defaults();go('cloudWar');const idx=cloudMine*6+1;cloudStrike(idx,0);if(!cloudBattle||cloudBattle.index!==idx||!$('#main').innerHTML.includes('data-exit'))throw Error('Cloud fight view');
- const role0=cloudPortalSlots[0][0];if(Math.abs(cloudBattle.dur-CLOUD_FIGHT[role0]*1000)>1)throw Error('A full fight lasts CLOUD_FIGHT[role]');
- go('home');cloudPill();if(!cloudBattle||cloudBattle.done)throw Error('The fight keeps running on other screens');
- cloudBattle.start-=cloudBattle.dur+10;cloudFightTick();if(!cloudBattle.done||cloudDamage(idx,0)<cloudEnemyHealth[role0]||!(WonderGear.cloudState(S).carnage>0))throw Error('Fight settles in the background');
- cloudBattle.doneAt-=CLOUD_LOOT_MS+10;cloudFightTick();if(cloudBattle)throw Error('No auto next: the fight ends after the win, she picks the next defender');
- go('cloudWar');cloudStrike(idx,1);const b=cloudBattle;b.start=Date.now()-b.dur/2;cloudFightStop(true);if(cloudBattle||!(cloudDamage(idx,b.slot)>0))throw Error('Stop keeps the damage');if(!valid(S))throw Error('valid after cloud fights');}
+{S=defaults();go('cloudWar');const idx=cloudMine*6+1;cloudStrike(idx,0);
+ if(game?.mode!=='cloud'||screen!=='dungeon'||!$('#main').innerHTML.includes('CLOUD WAR'))throw Error('Cloud War fight opens a hall');
+ if(game.enemy.name!==cloudDefName(0)||!cloudDefArt(0).startsWith('cloud-def-'))throw Error('Painted defender');
+ const names=new Set(cloudPortalSlots.map((_,i)=>cloudDefName(i)));if(names.size!==10)throw Error('Ten defender names');
+ const role0=cloudPortalSlots[0][0];if(Math.abs(game.cloudRun.secs-cloudFightSecs(role0))>.01)throw Error('A full fight lasts cloudFightSecs');
+ battleDamage(1e15);if(game.ended||game.enemy.hp<game.enemy.maxhp*.9)throw Error('The defender cannot fall faster than the fight clock');
+ cloudCrawlLeave();if(!cloudBattle||cloudBattle.done||cloudBattle.index!==idx||screen!=='cloudWar')throw Error('Leaving hands the fight to the background');
+ go('home');cloudPill();cloudBattle.start-=cloudBattle.dur+10;cloudFightTick();if(!cloudBattle.done||cloudDamage(idx,0)<cloudEnemyHealth[role0]||!(WonderGear.cloudState(S).carnage>0))throw Error('Fight settles in the background');
+ cloudBattle.doneAt-=CLOUD_LOOT_MS+10;cloudFightTick();if(cloudBattle)throw Error('No auto next');
+ go('cloudWar');cloudStrike(idx,1);const c0=WonderGear.cloudState(S).carnage;game.crawl.engagedAt=game.crawl.roomTime-999;battleDamage(1e15);
+ if(!game.ended||!game.won||cloudDamage(idx,1)<cloudEnemyHealth[cloudPortalSlots[1][0]]||!(WonderGear.cloudState(S).carnage>c0))throw Error('Winning in the hall');
+ go('cloudWar');cloudStrike(idx,2);game.enemy.hp=Math.round(game.enemy.maxhp*.4);endBattle(false);if(!(cloudDamage(idx,2)>0)||cloudDamage(idx,2)>=cloudEnemyHealth[cloudPortalSlots[2][0]])throw Error('A lost fight keeps the damage');
+ if(!valid(S))throw Error('valid after cloud fights');resultClose();game=null;}
 `,context);
-console.log('PASS: Cloud War timed fights: view, background settle, pill, auto next, stop keeps damage.');
+console.log('PASS: Cloud War fights in a hall: painted defenders, fight clock, leave to background, win, retreat keeps damage.');
 
 vm.runInContext(`
 {S=defaults();go('siege');let h=$('#main').innerHTML;if(!h.includes('Dragon Keep')||!S.siege||!valid(S))throw Error('Pet Siege map');

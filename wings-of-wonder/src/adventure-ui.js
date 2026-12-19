@@ -105,7 +105,7 @@ function spinBossWheel() {
     setTimeout(reveal, 3100);
   }
 }
-function drawDungeonCreature(c,g){if(g.enemy.boss){drawMajesticBoss(c,g);return;}const row=Math.max(0,DUNGEONS.findIndex(d=>d.id===g.source))%3;if(!drawMotionSprite(c,'enemy-motion',row,520,290,260,230,g.clock))drawArtSprite(c,['guard-forest','guard-astral','guard-ember'][row],520,290,235,215);}
+function drawDungeonCreature(c,g){if(g.mode==='cloud'){drawCloudDefender(c,g);return}if(g.enemy.boss){drawMajesticBoss(c,g);return;}const row=Math.max(0,DUNGEONS.findIndex(d=>d.id===g.source))%3;if(!drawMotionSprite(c,'enemy-motion',row,520,290,260,230,g.clock))drawArtSprite(c,['guard-forest','guard-astral','guard-ember'][row],520,290,235,215);}
 // Boss energy chip and shop (rules in WonderAdventure: 300 free a day, 20 per guardian, 10 for 60 prisms, a Secret
 // Shop deal on some days).
 function energyChip(){const A=WonderAdventure,ex=S.adventure?.energyExtra||0;return `<span class="en-chip">${uiIcon('exp')}<b>${A.energyFree(S)}</b>/${A.energyCap(S)}${ex?` <i>+${ex}</i>`:''}<button class="en-plus" onclick="energyShop()" aria-label="Get energy">${denPlain}+</button></span>`}

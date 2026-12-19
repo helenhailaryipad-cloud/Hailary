@@ -2336,7 +2336,7 @@ function cloudArenaFloor(ctx,heroA=1,foeA=1){
 let cloudMapOffset=[0,0],cloudAutoNext=false,cloudHallTab='Boss';
 const cloudRideMs=1900;
 // The hall of a city: who is left, who is back by the round's end, which faction beat whom; tap a row to fight it.
-function cloudBossName(slot){const art=cloudPortalSlots[slot][3],same=cloudPortalSlots.slice(0,slot).filter(x=>x[3]===art).length;return (WonderGear.tierGuardians.find(g=>g.id==='guardian-t'+art)?.name||'Defender')+(same?' II':'')}
+function cloudBossName(slot){return cloudDefName(slot)}
 const cloudNextTarget=index=>cloudPortalSlots.findIndex(([role],slot)=>cloudDamage(index,slot)<cloudEnemyHealth[role]);
 function cloudHallPick(index,slot){if(cloudBattle&&!cloudBattle.done&&cloudBattle.index===index&&cloudBattle.slot===slot)return;if(cloudDamage(index,slot)>=cloudEnemyHealth[cloudPortalSlots[slot][0]]){toast('Defeated · returns in '+cloudClock());return}cloudRide(index,slot)}
 // Pathfinding: Reina rides across the hall on her mount to the chosen defender, then fights it (Boss List tap and
@@ -2409,7 +2409,7 @@ function cloudPill(){
  const stage=document.getElementById('stage')||document.body;let pill=document.getElementById('cloudPill');
  const b=cloudBattle,showing=!!document.querySelector('.cloud-encounter canvas');
  if(!b||showing){pill?.remove();return}
- if(!pill){pill=document.createElement('button');pill.id='cloudPill';pill.className='cloud-pill';pill.onclick=()=>{if(screen!=='cloudWar')go('cloudWar');setTimeout(cloudBattleView,60)};stage.append(pill)}
+ if(!pill){pill=document.createElement('button');pill.id='cloudPill';pill.className='cloud-pill';pill.onclick=()=>{const b=cloudBattle;if(b&&!b.done)cloudCrawl(b.index,b.slot);else go('cloudWar')};stage.append(pill)}
  const now=Date.now(),txt=b.done?'Victory · '+cloudBossName(b.slot):now<b.start?'Pathfinding · '+cloudBossName(b.slot):cloudBossName(b.slot)+' · '+Math.round(cloudFightHp(b,now)*100)+'% HP';
  pill.innerHTML=`<img src="${reinaLookPath(false)}" alt=""><span><b>⚔ Cloud War</b><small>${txt}</small></span><i>Watch</i>`;
 }
@@ -2417,9 +2417,7 @@ function cloudStrike(index,slot){
  const defender=cloudPortalSlots[slot],place=cloudTerritories()[index];
  if(screen!=='cloudWar'||!defender||!place||(Math.floor(index/6)!==cloudMine&&cloudVeiled(index)))return;
  if(cloudDamage(index,slot)>=cloudEnemyHealth[defender[0]])return;
- const field=$('.cloud-field.map-4');if(field)cloudMapOffset=[field.scrollLeft,field.scrollTop];
- if(!cloudBattle||cloudBattle.index!==index||cloudBattle.slot!==slot||cloudBattle.done){if(cloudBattle)cloudFightStop(true);cloudFightStart(index,slot)}
- cloudBattleView();
+ cloudCrawl(index,slot);// the fight happens in a hall now (cloudfight.js)
 }
 // The battle view draws the running fight: Reina's volleys, her three pets' bolts, the defender's orbs, damage numbers.
 function cloudBattleView(){
@@ -2522,7 +2520,7 @@ function cloudPortalPreview(place,index){
  if(cloudPick?.index!==index||cloudDamage(index,cloudPick.slot)>=cloudEnemyHealth[cloudPortalSlots[cloudPick.slot][0]])cloudPick=mine&&cloudNextTarget(index)>=0?{index,slot:cloudNextTarget(index)}:null;
  const pick=cloudPick?.slot??-1;
  const defenders=cloudPortalSlots.map(([role,,,art],slot)=>{const lim=cloudEnemyHealth[role],left=lim-cloudDamage(index,slot),down=left<=0;
-  return `<button class="portal-defender portal-strike ${slot===pick?'picked':''} ${down?'down':''}" aria-label="${cloudBossName(slot)}, ${role}${down?', defeated':''}" style="left:${pads[slot][0]}%;top:${pads[slot][1]}%" data-role="${role}" onclick="cloudChoose(${index},${slot})">${denPlain}<small>${slot===pick?'Target':role==='Boss'?'Boss':role}</small>${artImage('guardian-t'+art,role)}${slot===pick?`<i class="city-target"><img src="${artPath('reina-avatar')}" alt="Reina"></i>`:''}${down?`<em class="portal-clock">${cloudClock()}</em>`:`<i class="portal-hp"><u style="width:${left/lim*100}%"></u></i>`}</button>`}).join('');
+  return `<button class="portal-defender portal-strike ${slot===pick?'picked':''} ${down?'down':''}" aria-label="${cloudBossName(slot)}, ${role}${down?', defeated':''}" style="left:${pads[slot][0]}%;top:${pads[slot][1]}%" data-role="${role}" onclick="cloudChoose(${index},${slot})">${denPlain}<small>${slot===pick?'Target':role==='Boss'?'Boss':role}</small>${artImage(cloudDefArt(slot),role)}${slot===pick?`<i class="city-target"><img src="${artPath('reina-avatar')}" alt="Reina"></i>`:''}${down?`<em class="portal-clock">${cloudClock()}</em>`:`<i class="portal-hp"><u style="width:${left/lim*100}%"></u></i>`}</button>`}).join('');
  const rows=cloudFactions.map((f,i)=>[f,i,scores[i]||0]).filter(([,i,n])=>n>0||i===sector||i===cloudMine).sort((a,b)=>b[2]-a[2]);
  const role=pick>=0?cloudPortalSlots[pick][0]:'Boss';
  return `<section class="cloud-portal-preview cloud-city"><h2>${place.name}</h2><p class="city-owner">Ownership: <b style="color:${owner>=0?cloudFactions[owner][3]:'#fff'}">${owner>=0?cloudFactions[owner][0]:'None'}</b> · ${place.rank==='Capital'?'Holy City':place.rank}</p>

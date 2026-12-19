@@ -23034,3 +23034,21 @@ body[data-screen=testJournal] #main{padding:0!important;height:100dvh;overflow:h
 img.rk-botface{object-fit:cover;object-position:50% 6%;border-radius:50%;background:radial-gradient(circle,#fff,#e6eef8);display:block;flex:none}
 .rk-row img.rk-botface{width:46px;height:46px}
 .ranking-row img.rk-botface{width:42px;height:42px}
+/* ==== Cloud War fight in a hall (2026-12-19, user: "fights in Cloud War like in the dungeons"): the city's ten defenders in the
+   Boss List card at the bottom right, compact rows (face, name, rank), the one being fought gold, defeated ones grey. ==== */
+html body[data-screen=dungeon] #stage #main .crawl-list.cloud-list{width:min(230px,40%);max-height:min(36%,380px);overflow-y:auto;overscroll-behavior:contain}
+html body[data-screen=dungeon] #stage #main .crawl-list.cloud-list .cl-row{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:6px;width:100%;margin-top:3px;padding:3px 6px;border-radius:9px;background:#ffffffb0;border:1px solid #ecdcb4;cursor:pointer;font:800 12px/1.2 Arial,sans-serif;color:#4a3010}
+html body[data-screen=dungeon] #stage #main .crawl-list.cloud-list .cl-row::before,html body[data-screen=dungeon] #stage #main .crawl-list.cloud-list .cl-row::after{display:none}
+html body[data-screen=dungeon] #stage #main .crawl-list.cloud-list .cl-row svg{display:none}
+html body[data-screen=dungeon] #stage #main .crawl-list.cloud-list .cl-row img{flex:0 0 auto;width:30px;height:30px;object-fit:contain;border-radius:50%;background:radial-gradient(#ffffff,#dbe8f8);border:1.5px solid #9cc4ef}
+html body[data-screen=dungeon] #stage #main .crawl-list.cloud-list .cl-row.role-elite img{border-color:#b897f2;background:radial-gradient(#ffffff,#ebe0fb)}
+html body[data-screen=dungeon] #stage #main .crawl-list.cloud-list .cl-row.role-boss img{border-color:#e9b84a;background:radial-gradient(#ffffff,#fbeec8)}
+html body[data-screen=dungeon] #stage #main .crawl-list.cloud-list .cl-row b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body[data-screen=dungeon] #stage #main .crawl-list.cloud-list .cl-row em{flex:0 0 auto;font:800 10.5px/1 Arial,sans-serif;font-style:normal;color:#3d78c0}
+html body[data-screen=dungeon] #stage #main .crawl-list.cloud-list .cl-row.role-elite em{color:#7d4fd0}
+html body[data-screen=dungeon] #stage #main .crawl-list.cloud-list .cl-row.role-boss em{color:#b07a10}
+html body[data-screen=dungeon] #stage #main .crawl-list.cloud-list .cl-row.now{background:linear-gradient(#fff6cf,#f6dc8a);border-color:#e2bf6e;cursor:default}
+html body[data-screen=dungeon] #stage #main .crawl-list.cloud-list .cl-row.now em{color:#7a4a10}
+html body[data-screen=dungeon] #stage #main .crawl-list.cloud-list .cl-row.down{opacity:.5;filter:grayscale(.8);cursor:default}
+html body[data-screen=dungeon] #stage #main .crawl-list.cloud-list .cl-row.down em{color:#8a7a5a}
+@media (max-height:760px){html body[data-screen=dungeon] #stage #main .crawl-list.cloud-list{max-height:30%;width:min(200px,36%)}html body[data-screen=dungeon] #stage #main .crawl-list.cloud-list .cl-row img{width:24px;height:24px}}
