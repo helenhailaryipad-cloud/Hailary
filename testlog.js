@@ -138,6 +138,7 @@ function tjKnobs() {
   if (typeof Rites === 'undefined') return '';
   const row = (name, key, opts, f) => `<div class="tj-knob"><span>${name}</span><div>${opts.map(o => `<button class="${Rites[key] === o ? 'on' : ''}" onclick="tjSetKnob('${key}',${o})">${denPlain}${f(o)}</button>`).join('')}</div></div>`;
   return row('Wings that are not your strongest pair count', 'collShare', [.1, .25, .5, 1], o => Math.round(o * 100) + '%') + row('Celestial Gift every', 'catchDays', [180, 90, 30, 7], o => o + ' days')
+    + (typeof SkyRally !== 'undefined' ? `<div class="tj-knob"><span>Sky Rally: AI fighters who come</span><div>${[-1, 0, 1, 2, 5].map(o => `<button class="${(SkyRally.cap ?? -1) === o ? 'on' : ''}" onclick="tjSetKnob('rally',${o})">${denPlain}${o < 0 ? 'All' : o}</button>`).join('')}</div></div>` : '')
     + `<p class="tj-none">Celestial Essence: MR wings ${Rites.essRate.set}, grand ${Rites.essRate.grand}, ultra ${Rites.essRate.ultra} a repeat. Saves keep copies, so changing a knob never loses progress.</p>`;
 }
-function tjSetKnob(key, n) { const t = tjTune(); t[key] = n; try { localStorage.setItem('wow-tune', JSON.stringify(t)); } catch (e) { } Rites.tune(t); showTestJournal(); }
+function tjSetKnob(key, n) { const t = tjTune(); t[key] = n; try { localStorage.setItem('wow-tune', JSON.stringify(t)); } catch (e) { } if (key === 'rally') { if (n < 0) delete t.rally; try { localStorage.setItem('wow-tune', JSON.stringify(t)); } catch (e) { } if (typeof ryTune === 'function') ryTune(); } Rites.tune(t); showTestJournal(); }

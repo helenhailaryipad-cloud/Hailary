@@ -13,6 +13,7 @@ const Guide = {
       { name: 'Resource Realms', pic: 'realm-hub', wide: 1, u: 'realms', go: "go('realms')", text: 'Eight boss realms, each paying one resource: gold, crystals, gems, essence and more. Free entries every day.' },
       { name: 'Gear halls', pic: 'realm-solo', wide: 1, u: 'hall-solo', go: "rlPick('solo');realmFrom='dungeons';go('realms')", text: 'Solo Sanctum, Moonless Deep and more: bosses that drop gear and materials of your tier. A new hall opens every hundred levels.' },
       { name: 'Sky Arena', pic: 'hud-rank', go: "go('cityGameplay');playSection=3;cityGameplay()", text: 'Challenge other adventurers for points. Ranking rewards every day at 22:00 UTC, Honor for the Honor Shop.' },
+      { name: 'Sky Rally', pic: 'rally-boss', u: 'rally', go: "go('skyRally')", text: 'A shared boss at 07:30, 14:00 and 17:30 server time (UTC). Every faction fights it together; your contribution counts damage, healing and support. One reward a day, Help Points for the other wins.' },
       { name: 'Cloud War', pic: 'hud-cloud', u: 'cloud', go: "go('cloudWar')", text: 'Factions fight for the sky islands. Beat defenders, take cities and open their ownership chests. A new round every hour.' },
       { name: 'Rank Advance', pic: 'forge-advSigil', go: "advanceOpen('home')", text: 'Each rank needs a level, boss kills and Ascent Sigils. Every rank raises all your stats and opens new systems.' }
     ] },
