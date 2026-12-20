@@ -6055,6 +6055,7 @@ any price"): REPLACES the runs 1 / 10 / 100 below. The three colours are three d
   (who owns which number, AI marked), Globe chat announces every Crimson / Prismatic copy ("X unveiled ... No. 3 / 10!", `Editions.news` through
   `chatFeed`; home chat strip and dungeon info bar print sys lines without a speaker), Hall of Wonders rows carry the owner's best number
   (`Editions.badges`, `.rk-ed`).
+- The "Limited" icon also shows when the left column is folded (`short` in home(); user could not find it).
 - Never sold for gold: wings in `EDITION_LOOKS` (premiumNote opens the shop), mounts / elves `ed:true` (mount note, companion room button "Limited
   Editions"). Wings are for the archer's wardrobe (painted classes keep their painted wings; the card says so); mount and elf work for every class.
 - Payment NOT connected: test purchases (`wowTestPay`) via `edPay`, counted by `cuPaid`. "Wear it" in the result puts the look on.
