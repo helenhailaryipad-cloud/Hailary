@@ -956,7 +956,7 @@ function citySocial(){
 // The strip on the home screen: the latest two World lines; tap it for the chat, the bubble for friends and mail.
 function homeChat(){
  if(WonderGear.socialTick(S))save();socialArtVars();const due=socialDue(),n=due.mail+due.notes+due.requests;
- const lines=WonderGear.chatFeed(S,'Globe',Date.now(),2).map(c=>`<div><small>Globe</small> ${c.from==='me'?esc(S.name):esc(folk(c.from).name)}: ${esc(c.text)}</div>`).join('');
+ const lines=WonderGear.chatFeed(S,'Globe',Date.now(),2).map(c=>`<div><small>Globe</small> ${c.kind==='sys'?'✦ '+esc(c.text):(c.from==='me'?esc(S.name):esc(folk(c.from)?.name||'Adventurer'))+': '+esc(c.text)}</div>`).join('');
  return `<div class="city-chat" role="button" tabindex="0" onclick="chatSheetOpen()">${lines}<button class="city-social" aria-label="Friends and mail" onclick="event.stopPropagation();socialOpen(${due.mail?"'Mail'":due.notes?"'Notes'":"'Friends'"})">${denPlain}${socIcon(6)}${n?'<i class="soc-dot">'+n+'</i>':''}</button></div>`;
 }
 
@@ -1607,7 +1607,7 @@ function companionIcon(key,id){
  if(key==='footprint')return artPath('comp-step-'+id);
  return artPath('comp-icon-'+key+'-'+id);
 }
-function companionChoices(key){return key==='mount'?mounts.map(m=>({id:m.id,name:m.name,cost:m.cost,rite:m.rite,season:m.season})):WonderGear.companionSkins[key]||[];}
+function companionChoices(key){return key==='mount'?mounts.map(m=>({id:m.id,name:m.name,cost:m.cost,rite:m.rite,season:m.season,ed:m.ed})):WonderGear.companionSkins[key]||[];}
 function companionOwns(key,id){return key==='mount'?ownsMount(id):WonderGear.ownsCompanionSkin(S,key,id);}
 function companionWorn(key){return key==='mount'?(currentMount()?.id||''):(()=>{const v=WonderGear.companionState(S,key);return v.equipped?WonderGear.companionSkin(S,key).id:''})();}
 function companionPicked(key){
