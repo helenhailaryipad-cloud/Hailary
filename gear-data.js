@@ -496,13 +496,15 @@ function gearBonusTotals(save){const eq=state(save),out={gem:0,star:0,enhance:0}
 function gearBonusRowStats(kind,n){const k=gearBonusKinds[kind],o={};if(n>0)for(const [key,v] of Object.entries(k.per))o[key]=v*n;return o}
 function gearBonusRow(save,kind){const k=gearBonusKinds[kind];return Math.min(k.rows,Math.floor(gearBonusTotals(save)[kind]/k.step))}
 function gearBonus(save){const out={};for(const kind of Object.keys(gearBonusKinds))for(const [key,n] of Object.entries(gearBonusRowStats(kind,gearBonusRow(save,kind))))out[key]=(out[key]||0)+n;return out}
+// Talents / companion skills for power (WonderScale.cp counts them; pvp.js procsOf). Elf Sparkstrike as a share of her ATK.
+function statProcs(save,atk){const P=globalThis.Pvp;if(!P?.procsOf||!save)return null;let pr;try{pr=P.procsOf(save)}catch(e){return null}if(pr.sparkAtk){pr.spark=pr.sparkAtk/Math.max(1,atk);delete pr.sparkAtk}return pr}
 function stats(save,extra){const b=bonuses(save);
  for(const [key,n] of Object.entries(gearBonus(save)))b[key]=(b[key]||0)+n;
  const look=save.reinaFashion?.equipped||0;
  if((look&1)||save.atelier?.hair)b.health=(b.health||0)+fashionTraits.hair;
  if(look&2)b.defense=(b.defense||0)+fashionTraits.clothing;
  if((look&4)||save.atelier?.weapon)b.attack=(b.attack||0)+fashionTraits.weapon;
- if(/^(?:w[0-3]|fashion-wing-(?:[1-9]|1\d|2\d|3[0-9]|4[0-6]))$/.test(save.reinaFashion?.wingSkin))b.shieldHealth=(b.shieldHealth||0)+fashionTraits.wings;
+ if(/^(?:w[0-3]|fashion-wing-(?:[1-9]|1\d|2\d|3[0-9]|4[0-7]))$/.test(save.reinaFashion?.wingSkin))b.shieldHealth=(b.shieldHealth||0)+fashionTraits.wings;
  const bowBonus=['roseguard','starfall','lilyveil','emberleaf'].reduce((total,id)=>{
    const rank=save.fashionBows?.[id];
    return Number.isSafeInteger(rank)&&rank>0 ? total+rank*20 : total;
@@ -550,7 +552,7 @@ function stats(save,extra){const b=bonuses(save);
  const cards=globalThis.MoonwaterFish.totals(save.fishCards);
  const lv=globalThis.WonderProgress.level(save.xp),d=petTeamAttack(save)*PET_LEND,w=[40,120,180,240][Number(save.wings[1])];const fin=1+(b.finalPercent||0)/100,attack=Math.round(((85+lv*7+d+(b.attack||0))*(1+(b.attackPercent||0)/100)+(cards.attack||0)+bowBonus)*fin),defense=Math.round(((52+lv*4+w+(b.defense||0))*(1+(b.defensePercent||0)/100)+(cards.defense||0))*fin),health=Math.round(((900+lv*75+(b.health||0))*(1+(b.healthPercent||0)/100)+(cards.health||0))*fin),crit=round(Math.min(75,8+(b.crit||0))),speed=100+(b.speed||0),penetration=round((b.penetration||0)*(1+(b.penetrationPercent||0)/100)),damageBonus=round(b.damageBonus||0),damageReduction=round(Math.min(50,b.damageReduction||0)),block=round(Math.min(40,b.block||0)),expBonus=round(b.expBonus||0);const accuracy=round(100+(b.accuracy||0)),dodge=round(Math.min(30,b.dodge||0)),critDamage=round(165+(b.critDamage||0)),critResistance=round(Math.min(30,b.critResistance||0)),shieldHealth=Math.round(((b.shieldHealth||0)+health*(b.shieldConv||0)/100)*(1+(b.shieldHealthPercent||0)/100))+(cards.shieldHealth||0),elementalAttack=Math.round((b.elementalAttack||0)*(1+(b.elementalAttackPercent||0)/100))+(cards.elementalAttack||0),elementalDefense=Math.round((b.elementalDefense||0)*(1+(b.elementalDefensePercent||0)/100))+(cards.elementalDefense||0),armor=round(100-10000/(100+defense*.35)),attackInterval=round(100/speed),healing=Math.round(health*.25);
 const advanced={accuracy,dodge,critDamage,critResistance,shieldHealth,elementalAttack,elementalDefense,armor,attackInterval,healing};
-return {attack,defense,health,crit,speed,penetration,damageBonus,damageReduction,block,expBonus,...advanced,level:lv,power:Math.floor(globalThis.WonderScale.cp({atk:attack,hp:health,def:defense,pen:penetration,crit,cdmg:critDamage,cres:critResistance,acc:accuracy,dodge,dmgB:damageBonus,dmgR:damageReduction,block,shield:shieldHealth,eatk:elementalAttack,edef:elementalDefense,speed})*globalThis.WonderScale.mul)}}
+return {attack,defense,health,crit,speed,penetration,damageBonus,damageReduction,block,expBonus,...advanced,level:lv,power:Math.floor(globalThis.WonderScale.cp({pr:statProcs(save,attack),atk:attack,hp:health,def:defense,pen:penetration,crit,cdmg:critDamage,cres:critResistance,acc:accuracy,dodge,dmgB:damageBonus,dmgR:damageReduction,block,shield:shieldHealth,eatk:elementalAttack,edef:elementalDefense,speed})*globalThis.WonderScale.mul)}}
 // Enhance cap rises with the piece's tier (economy pass 2026-12-12: gold piled up because every piece stopped at +20):
 // T1 +20, every tier +`enhancePerTier` 10 (T31 +320). Cost per level: gold 150 + 100 x level, crystals 3 + level / 2 (was 2 + level / 4),
 // so enhancing is the endless gold and crystal sink. Placeholders.
@@ -1226,8 +1228,8 @@ function warStep(g,rng=Math.random){
   if(g.stat)f.cd=Math.max(0,f.cd-dt);
   if(foes.length){
    const o=foes.sort((a,b)=>a.hp/a.maxhp-b.hp/b.maxhp)[0];let hit;
-   if(g.stat){if(f.cd>0)continue;f.cd+=warGap*g.vs/Math.max(20,f.F.speed);const P=globalThis.Pvp,h=P.hit(f.F,o.F,rng,++f.n%P.skillEvery===0);hit=h.miss?0:Math.max(1,Math.round(h.dmg*f.form));
-    const st=f.st;if(h.miss)st.misses++;else{st.hits++;st.dealt+=hit;st.big=Math.max(st.big,hit);if(h.crit)st.crits++;if(h.skill)st.skills++}if(h.block)o.st.blocked++;o.pop={t:g.time,dmg:hit,miss:h.miss,crit:h.crit,block:h.block,me:f.hero}}
+   if(g.stat){if(f.cd>0)continue;f.cd+=warGap*g.vs/Math.max(20,f.F.speed);const P=globalThis.Pvp,sk=++f.n%P.skillEvery===0,h=P.meleeHit?P.meleeHit(f,o,g.time,warGap,rng,sk):P.hit(f.F,o.F,rng,sk);hit=h.total??(h.miss?0:Math.max(1,Math.round(h.dmg*f.form)));
+    const st=f.st;if(h.miss)st.misses++;else{st.hits++;st.big=Math.max(st.big,h.dmg);if(h.crit)st.crits++;if(sk)st.skills++}st.dealt+=hit;if(h.block)o.st.blocked++;if(h.stun)o.cd=Math.max(0,o.cd)+h.stun;if(h.back){f.hp=Math.max(1,f.hp-h.back);o.st.dealt+=h.back}o.pop={t:g.time,dmg:hit,miss:h.miss&&!h.extra,crit:h.crit,block:h.block,me:f.hero,procs:h.procs}}
    else hit=Math.round(f.atk*dt*(.8+rng()*.4));
    o.hp-=hit;if(!o.hurtBy.includes(f.id))o.hurtBy.push(f.id);
    if(o.hp<=0){o.hp=0;o.dead=warRules.respawn;o.by=f.id;f.kills++;f.pending.kills++;
