@@ -3078,6 +3078,16 @@ vm.runInContext(`{const E=Editions,D=864e5,c=E.col('drake'),s=defaults();s.srv=D
  if(!WonderGear.chatFeed(s,'Globe',st+2*D+6e4,24).some(x=>x.edition))throw Error('in the Globe chat');
  if(E.free(s,c,st+2*D)>6)throw Error('free count');const S0=S;S=s;screen='editions';showEditions();edInfo('drake','wings','prism');if(!document.querySelector('.ed-reg'))throw Error('owner pop-up');S=S0}`,context);
 console.log('PASS: Limited Editions: every look one of a kind per server at 99 / 599 / 999, bots take them on a seeded schedule unless she is first, retired after 30 days, same stats, Globe news');
+vm.runInContext(`{const s=defaults();const S0=S;S=s;
+ if(Topup.couponCost(999.99)!==99999||Topup.couponPacks.length!==6)throw Error('100 coupons = 1 EUR, six packs');
+ const p0=s.scales||0,c=Topup.couponBuy(s,'c6');if(s.coupons!==10499||s.scales!==p0+648)throw Error('pack + rebate');if((s.patron?.xp||0)!==0)throw Error('buying coupons counts for nothing');
+ for(let i=0;i<9;i++)Topup.couponBuy(s,'c6');const before=s.coupons;s.srv=Date.UTC(2026,11,1);
+ const real=Date.now;Date.now=()=>Editions.col('drake').from+864e5;try{couponPay(999.99,"edPay('drake','wings','prism')")}finally{Date.now=real}
+ if(s.coupons!==before-99999||!Editions.mine(s,Editions.col('drake'),'wings','prism'))throw Error('a 999.99 look paid with coupons');if((s.patron?.xp||0)<149999)throw Error('paying with coupons counts like money');
+ const left=s.coupons;couponPay(999.99,"edPay('drake','mount','prism')");if(s.coupons!==left)throw Error('not enough: nothing taken');
+ Date.now=()=>Editions.col('drake').from+864e5;try{couponPay(99.99,"edPay('drake','wings','prism')")}finally{Date.now=real}if(s.coupons!==left||cpPending)throw Error('a failed purchase keeps the coupons');
+ if(!valid(s))throw Error('valid');S=S0}`,context);
+console.log('PASS: Bazaar Coupons: 100 = 1 EUR in six packs with rebate prisms, pay any real-money offer at its euro price, count like money when spent, nothing when bought, kept when a purchase fails');
 vm.runInContext(`{const A=Atelier,D=864e5;
  for(let w=0;w<20;w++){const t=A.anchor+w*7*D+D,f=A.featured(t),busy=A.busy(t);if(!A.pool.includes(f)||busy.has(Rites.wingRite(f).id))throw Error('featured wing not of a running rite '+w);if(busy.size!==2)throw Error('two rites a week')}
  const seen=new Set();for(let w=0;w<40;w++)seen.add(A.featured(A.anchor+w*7*D+D));if(seen.size!==A.pool.length)throw Error('every pool wing comes round '+seen.size);

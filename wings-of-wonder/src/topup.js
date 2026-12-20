@@ -259,6 +259,18 @@ Object.assign(Topup, {
       && map(f.rc, 9, 9) && map(f.ru, 9, 9) && (f.rl === undefined || Array.isArray(f.rl) && f.rl.length <= 10 && f.rl.every(r => Array.isArray(r) && r.length === 3 && r.every(v => typeof v === 'number' && v >= 0 && v < 1e7)));
   };
 }
+// Bazaar Coupons (back 2026-12-20, user photos of the reference's Universal Ticket Top-up: "can be used to purchase premium
+// content"; first built and removed 2026-11-27). A prepaid balance bought for real money in packs (100 coupons = EUR 1, a few rebate
+// prisms on top). Coupons pay for any real-money offer at its euro price (Limited Editions, Elite Sale, Holiday Shop, Wing Atelier,
+// Mythic Pets, starter packs, prism packs): a EUR 999.99 look is 99,999 coupons, bought ten packs at a time if a store caps one
+// purchase. Paying with coupons counts like cash (Top-up Fest, SVIP, Grace) through `cuPaid`; buying coupons itself counts for
+// nothing. Per hero, never traded, never expire. Save `S.coupons` (already validated). Payment for the packs is NOT connected yet:
+// test mode buys them free (`couponBuyPay`).
+Topup.couponPacks = [
+  { id: 'c1', n: 549, eur: 5.49, rebate: 30 }, { id: 'c2', n: 1099, eur: 10.99, rebate: 68 }, { id: 'c3', n: 2099, eur: 20.99, rebate: 128 },
+  { id: 'c4', n: 3199, eur: 31.99, rebate: 198 }, { id: 'c5', n: 5499, eur: 54.99, rebate: 328 }, { id: 'c6', n: 10499, eur: 104.99, rebate: 648 }];
+Topup.couponCost = eur => Math.round(eur * 100);
+Topup.couponBuy = (s, id) => { const c = Topup.couponPacks.find(x => x.id === id); if (!c) return null; s.coupons = Math.min(1e9, (s.coupons || 0) + c.n); s.scales = (s.scales || 0) + c.rebate; return c; };
 globalThis.Topup = Topup;
 
 // TOPUP_UI
@@ -280,8 +292,8 @@ function tpTiles(c) {
 }
 function showTopup() {
   clearInterval(topupTimer); bagArtVars();
-  if (!['fest', 'cache', 'weekly', 'stone', 'prisms'].includes(topupTab)) topupTab = 'prisms';
-  const tabs = [['fest', 'Top-up Fest', 'quests'], ['cache', 'Triple Treat', 'gift'], ['weekly', 'Weekly Packs', 'chest'], ['stone', 'Stone Pack', 'craft'], ['prisms', 'Prisms', 'prism']];
+  if (!['fest', 'cache', 'weekly', 'stone', 'prisms', 'coupons'].includes(topupTab)) topupTab = 'prisms';
+  const tabs = [['fest', 'Top-up Fest', 'quests'], ['cache', 'Triple Treat', 'gift'], ['weekly', 'Weekly Packs', 'chest'], ['stone', 'Stone Pack', 'craft'], ['prisms', 'Prisms', 'prism'], ['coupons', 'Coupons', 'coupon']];
   let body = '';
   if (topupTab === 'prisms') body = `<div class="tp-grid">${Topup.prismPacks.map((p, i) => { const first = !Topup.state(S).first.includes(p.id);
     return `<button class="tp-card" onclick="topupAsk('${p.id}')">${denPlain}${first ? '<i class="tp-x2">First buy ×2</i>' : ''}<b class="tp-amt">${prismIcon()}${fmt(p.prisms)}</b><img class="tp-pile" src="${artPath('topup-pile-' + (i + 1))}" alt=""><small class="tp-gift">Gift: ${pearlIcon()} × ${fmt(p.prisms * Topup.pearlsPerPrism)}</small><span class="tp-price">${euro(p.eur)}</span></button>`; }).join('')}</div>`;
@@ -307,14 +319,15 @@ function showTopup() {
     body = `<div class="tp-fsub">${[['s', 'Single Top-up'], ['m', 'Multi-Day'], ['d', 'Daily Top-up'], ['mega', 'MegaPack'], ['fortune', 'Fortune'], ['double', 'Double Fortune'], ['meow', 'Top-up Meow'], ['kitten', 'Lucky Kitten'], ['wheel', 'Lucky Roulette']].map(([k, n]) => `<button class="${k === festTab ? 'on' : ''}" onclick="festTab='${k}';showTopup()">${denPlain}${n}</button>`).join('')}</div>
      <p class="tp-note">Rewards on top of every prism pack · ${festTab === 'd' ? 'resets' : 'ends'} in <b>${tpClock(ends)}</b>. Real-money payments are not connected yet, so progress stays at ${euro(0)} for now.</p><div class="tp-flist">${list}</div>`;
   }
+  if (topupTab === 'coupons') body = `<p class="tp-note">Coupons pay for any real-money offer at its euro price · you have <b>${fmt(S.coupons || 0)}</b></p><div class="tp-grid cp-grid">${Topup.couponPacks.map((c, i) => `<button class="tp-card cp-card" onclick="couponBuyAsk('${c.id}')">${denPlain}<b class="tp-amt">${cpArt(0, 'cp-ic')}${fmt(c.n)}</b>${cpArt(i, 'tp-pile cp-pile')}<i class="cp-reb">Rebate ${prismIcon()}${c.rebate}</i><span class="tp-price">${euro(c.eur)}</span></button>`).join('')}</div>${couponRulesHtml()}`;
   if (topupTab === 'prisms' && typeof Grace !== 'undefined') body += `<button class="tp-grace" onclick="graceOpen('topup')">${denPlain}<img src="${artPath('grace-seal')}" alt=""><span><b>Every top-up brings Grace Sigils</b><small>A thank-you for each purchase: raise the seven emblems of Starlight Grace</small></span>${Grace.due(S) ? '<i class="gr-dot"></i>' : ''}<em>›</em></button>`;
   if (topupTab === 'prisms') body += `<div class="tp-swap"><h3>Spend Moon Pearls</h3><p>Swap pearls for tickets of the running rite, ${Rites.rite(Rites.period()).name}: ${pearlIcon()} ${fmt(Topup.pearlTicket)} = 1 ticket.</p><div class="tp-swaprow">${[1, 10, 50].map(n => `<button class="tp-buy" ${(S.pearls || 0) < n * Topup.pearlTicket ? 'disabled' : ''} onclick="topupSwap(${n})">${denPlain}${pearlIcon()}${fmt(n * Topup.pearlTicket)} → ${n}</button>`).join('')}</div></div>`;
   $('#main').innerHTML = `<section class="tp-room" data-tab="${topupTab}">
    <div class="tp-top"><button data-back aria-label="Back" onclick="go('home')">‹</button><div class="tp-ribbon">Prism Bazaar</div>
-    <span class="tp-chip">${uiIcon('gold') + fmt(S.gold)}</span><span class="tp-chip">${pearlIcon()}${fmt(S.pearls || 0)}</span><span class="tp-chip">${prismIcon()}${fmt(S.scales || 0)}</span></div>
-   <div class="tp-banner" style="--tpb:url('${artPath('topup-banner')}')"><h1>${topupTab === 'prisms' ? 'Prism Top-up' : topupTab === 'stone' ? 'Stone Pack' : topupTab === 'weekly' ? 'Weekly Packs' : topupTab === 'fest' ? 'Top-up Fest' : 'Triple Treat'}</h1></div>
+    <span class="tp-chip">${uiIcon('gold') + fmt(S.gold)}</span><span class="tp-chip">${pearlIcon()}${fmt(S.pearls || 0)}</span><span class="tp-chip">${prismIcon()}${fmt(S.scales || 0)}</span>${couponChip()}</div>
+   <div class="tp-banner" style="--tpb:url('${artPath('topup-banner')}')"><h1>${topupTab === 'prisms' ? 'Prism Top-up' : topupTab === 'stone' ? 'Stone Pack' : topupTab === 'weekly' ? 'Weekly Packs' : topupTab === 'fest' ? 'Top-up Fest' : topupTab === 'coupons' ? 'Coupon Top-up' : 'Triple Treat'}</h1></div>
    <div class="tp-body">${body}</div>
-   <div class="tp-nav">${tabs.map(([id, name, icon]) => `<button class="${id === topupTab ? 'on' : ''}" onclick="topupTab='${id}';showTopup()">${denPlain}${id === 'cache' ? '<i class="tp-badge">2×</i>' : ''}${uiIcon(icon)}<span>${name}</span></button>`).join('')}</div>
+   <div class="tp-nav">${tabs.map(([id, name, icon]) => `<button class="${id === topupTab ? 'on' : ''}" onclick="topupTab='${id}';showTopup()">${denPlain}${id === 'cache' ? '<i class="tp-badge">2×</i>' : ''}${icon === 'coupon' ? cpArt(0, 'gpt-icon cp-navic') : uiIcon(icon)}<span>${name}</span></button>`).join('')}</div>
   </section>`;
   { const row = document.querySelector('.tp-fsub'), on = row?.querySelector?.('.on'); if (row && on) row.scrollLeft = on.offsetLeft - row.clientWidth / 2 + on.offsetWidth / 2; }
   topupTimer = setInterval(() => { if (screen !== 'topup' && screen !== 'festTop') return clearInterval(topupTimer); document.querySelectorAll('[data-tpclock]').forEach(e => e.textContent = tpLeftClock()); }, 30000);
@@ -326,12 +339,14 @@ function topupAsk(id) {
    ${id === 'all' ? `<p>Plus the Grand Rebate:</p><div class="tp-ctiles">${tpTiles({ items: Topup.grandRebate.items })}</div>` : ''}
    ${typeof Grace !== 'undefined' ? `<p class="tp-grace-line"><img src="${artPath('grace-seal')}" alt="">Thank-you gift: ${esc(Grace.promise(p.eur))} for Starlight Grace</p>` : ''}
    <p class="tp-small">Price ${euro(p.eur)}. Real-money payments are not connected in this prototype yet, so nothing is charged and nothing is given.</p>
+   ${(id === 'all' ? Topup.allLeft(S) : Topup.left(S, id) > 0) ? couponLine(p.eur, `topupTestPay('${id}')`) : ''}
    ${(typeof wowTestPay === 'function' && wowTestPay()) && (id === 'all' ? Topup.allLeft(S) : Topup.left(S, id) > 0) ? `<button class="tp-buy" onclick="topupTestPay('${id}')">${denPlain}Test purchase</button>` : ''}</div>`);
   $('#modal').classList.add('bw-pop');
 }
 // test purchase (payment NOT connected): pays the pack like a real top-up (fest, SVIP, Grace)
 function topupTestPay(id) {
   const r = Topup.grant(S, id); if (!r) { toast('Sold out'); return; }
+  cpSettle();
   $('#modal')?.close?.(); save(); wallet(); if (screen === 'topup') showTopup();
   const got = (r.got || []).filter(g => g.name).map(g => g.name);
   toast('Bought' + (r.prisms ? ' · +' + fmt(r.prisms) + ' prisms' : '') + (got.length ? ' · ' + got.join(', ') : ''));
@@ -373,7 +388,7 @@ function firstAuto() {
   if (now - firstStore('wow-first-pop') < FIRST_POP_MIN * 6e4) return; firstStore('wow-first-pop', now);
   setTimeout(() => { if (screen === 'home' && !$('#modal')?.open) firstPackShow(); }, 1200);
 }
-function firstAsk() { const P = Topup.starters[Topup.firstStage(S)]; if (!P) return; popup(`<div class="tp-pop"><h2>Starter Pack</h2><p>${P.pet ? 'A 5-star pet' : P.mount ? 'A mount and its upgrades' : 'An elf and its upgrades'}, Pink gear, ${P.prisms} prisms, ${fmt(P.pearls)} Moon Pearls and ${P.orbs} Star Orbs, once.</p><p class="tp-small">Price ${euro(P.eur)}. Real-money payments are not connected in this prototype yet, so nothing is charged and nothing is given.</p></div>`); $('#modal').classList.add('bw-pop'); }
+function firstAsk() { const P = Topup.starters[Topup.firstStage(S)]; if (!P) return; popup(`<div class="tp-pop"><h2>Starter Pack</h2><p>${P.pet ? 'A 5-star pet' : P.mount ? 'A mount and its upgrades' : 'An elf and its upgrades'}, Pink gear, ${P.prisms} prisms, ${fmt(P.pearls)} Moon Pearls and ${P.orbs} Star Orbs, once.</p><p class="tp-small">Price ${euro(P.eur)}. Real-money payments are not connected in this prototype yet, so nothing is charged and nothing is given.</p>${couponLine(P.eur, 'firstPay()')}</div>`); $('#modal').classList.add('bw-pop'); }
 function firstPay() { const k = Topup.firstStage(S), got = Topup.firstGrant(S); if (!got) return; if (typeof cuPaid === 'function') cuPaid(Topup.starters[k].eur); save(); wallet(); $('#modal')?.close?.(); render(); firstPackShow(); }
 function stonePackAsk(week) { const P = Topup.stonePack; popup(`<div class="tp-pop"><h2>Stone Pack</h2><p>${P.mats.synthesis} Synthesis Stones and crafting materials for the week, all at once.</p><p class="tp-small">Price ${euro(P.eur)}. Real-money payments are not connected in this prototype yet, so nothing is charged and nothing is given.</p></div>`); $('#modal').classList.add('bw-pop'); }
 function stonePackPay(week) { const got = Topup.stoneGrant(S, week); if (!got) return; if (typeof cuPaid === 'function') cuPaid(Topup.stonePack.eur); save(); wallet(); showTopup(); }
@@ -510,3 +525,25 @@ function loginBulkAsk() {
   popup(`<div class="tp-pop"><h2>Weekly Packs · all</h2><p>${rest.map(([w, n]) => euro(w.eur) + ' ×' + n).join(', ')}: every weekly pack left this week at once.</p><p class="tp-small">Price ${euro(sum)}. Real-money payments are not connected in this prototype yet, so nothing is charged and nothing is given.</p>${(typeof wowTestPay === 'function' && wowTestPay()) && rest.length ? `<button class="tp-buy" onclick="loginBulkPay()">${denPlain}Test purchase</button>` : ''}</div>`);
   $('#modal').classList.add('bw-pop');
 }
+
+// COUPONS_UI ---------------------------------------------------------------------------------------------------------
+let cpPending = null;   // set while a purchase is paid with coupons; `cuPaid` (or a prism pack's own grant) settles it
+function cpArt(i, cls = '') { return `<span class="cp-art ${cls}" style="background-image:url('${artPath('topup-coupons')}');--cx:${i % 3};--cy:${Math.floor(i / 3)}" aria-hidden="true"></span>`; }
+function couponChip() { return `<span class="tp-chip cp-chip" onclick="topupTab='coupons';go('topup')">${cpArt(0, 'cp-ic')}${fmt(S.coupons || 0)}</span>`; }
+// The line under a real-money price: pay with coupons when the balance covers it, else how many are missing.
+function couponLine(eur, call) {
+  const need = Topup.couponCost(eur), have = S.coupons || 0;
+  return have >= need ? `<button class="tp-buy cp-pay" onclick="couponPay(${eur},&quot;${call.replace(/"/g, '&quot;')}&quot;)">${denPlain}${cpArt(0, 'cp-ic')}Pay ${fmt(need)} coupons</button>`
+    : `<p class="cp-short">${cpArt(0, 'cp-ic')}or ${fmt(need)} coupons · you have ${fmt(have)} · <a href="#" onclick="document.querySelector('#modal')?.close?.();topupTab='coupons';go('topup');return false">Get coupons</a></p>`;
+}
+function couponPay(eur, call) {
+  const need = Topup.couponCost(eur); if ((S.coupons || 0) < need) return toast('Not enough coupons');
+  cpPending = need; try { new Function(call)(); } finally { if (cpPending) cpPending = null; }
+}
+function cpSettle() { if (!cpPending) return; S.coupons = Math.max(0, (S.coupons || 0) - cpPending); cpPending = null; }
+function couponRulesHtml() { return `<div class="cp-rules"><h3>Coupons</h3><ol><li>Coupons pay for any real-money offer in the game at its euro price: 100 coupons = €1.</li><li>When you have enough coupons, the offer shows "Pay with coupons".</li><li>Paying with coupons counts like money: Top-up Fest, SVIP points and Starlight Grace.</li><li>Buying coupons counts for nothing by itself and is not a top-up event.</li><li>Coupons belong to this hero and cannot be traded or passed on.</li><li>Coupons never expire.</li></ol></div>`; }
+function couponBuyAsk(id) {
+  const c = Topup.couponPacks.find(x => x.id === id), i = Topup.couponPacks.indexOf(c);
+  popup(`<div class="tp-pop cp-pop"><h2>${fmt(c.n)} coupons</h2>${cpArt(i, 'cp-big')}<p>Plus a rebate of ${prismIcon()} ${c.rebate} prisms.</p><p class="tp-small">Price ${euro(c.eur)}. Real-money payments are not connected in this prototype yet.</p>${typeof wowTestPay === 'function' && wowTestPay() ? `<button class="tp-buy" onclick="couponBuyPay('${id}')">${denPlain}Test purchase</button>` : ''}</div>`);
+}
+function couponBuyPay(id) { const c = Topup.couponBuy(S, id); if (!c) return; save(); if (typeof wallet === 'function') wallet(); document.querySelector('#modal')?.close?.(); if (screen === 'topup') showTopup(); toast('+' + fmt(c.n) + ' coupons · +' + c.rebate + ' prisms'); }

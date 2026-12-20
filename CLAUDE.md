@@ -6062,3 +6062,14 @@ any price"): REPLACES the runs 1 / 10 / 100 below. The three colours are three d
   empty-drake-<run>`, `icons/mount-drake-<run>` -> `comp-elf-ed<run>`, `mount-icon-drake-<run>`, `edition-banner` (`build-editions-art.py`),
   `fashion-wing-48..50` (`build-rites-art.py wings 48 49 50`, `WING_FLAP` .5 / .48 / .51), riding (`build-mounted.py mounts drake-*`,
   `build-male-ride.py`: `male-mounts-4`). Chat preview: all in STORE. Next collections: add a row to `collections` with its art. Placeholders.
+
+## Bazaar Coupons back (2026-12-20)
+User (photos of the reference's Universal Ticket Top-up again, for the 999 EUR Limited Editions: "62,000 prisms nobody wants to see"):
+Prism Bazaar has a sixth tab Coupons (`Topup.couponPacks`: 549 / 1,099 / 2,099 / 3,199 / 5,499 / 10,499 coupons for 5.49 ... 104.99 EUR,
+rebate 30 ... 648 prisms; 100 coupons = 1 EUR, `couponCost`). Coupons pay for any real-money offer at its euro price: `couponLine(eur, call)`
+under the price (Limited Editions, Elite Sale, Holiday Shop, Wing Atelier, Mythic Pets, starter pack, prism packs) shows "Pay N coupons" when
+the balance covers it, else "or N coupons · you have M · Get coupons". `couponPay` sets `cpPending` and runs the offer's own grant; `cuPaid`
+(or `topupTestPay`) takes the coupons only when the grant succeeded, so a failed purchase keeps them. Spending counts like money (Top-up Fest,
+SVIP, Grace); buying coupons counts for nothing. Per hero, never traded, never expire; save `S.coupons` (validated since 2026-11-27). Wallet chip
+in the Bazaar top bar. Art (image model) `art-source/topup/coupons/c1..6.webp` -> atlas `topup-coupons` 3 x 2 of 384 (`build-topup-art.py`,
+`cpArt(i, cls)`). Payment for the packs is NOT connected (test mode buys them free). Placeholders.

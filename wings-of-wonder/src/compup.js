@@ -916,7 +916,7 @@ function cuOffers(tab = cuOfferTab) {
   popup(`<div class="cu-offers">${body}<div class="cu-otabs"><button aria-pressed="${tab === 'priv'}" onclick="cuOffers('priv')">${denPlain}Companion Privilege${C.offersDue(S) ? '<i class="cu-dot"></i>' : ''}</button><button aria-pressed="${tab === 'packs'}" onclick="cuOffers('packs')">${denPlain}Gear Packs</button></div></div>`);
   document.querySelector('#modal')?.classList.add('bw-pop', 'cu-opop');
 }
-function cuPaid(eur) { const n = Date.now(); globalThis.Topup?.festRecord?.(S, eur, n, 0); globalThis.Patron?.addEur?.(S, eur); globalThis.Grace?.thank?.(S, eur); }
+function cuPaid(eur) { if (typeof cpSettle === 'function') cpSettle(); const n = Date.now(); globalThis.Topup?.festRecord?.(S, eur, n, 0); globalThis.Patron?.addEur?.(S, eur); globalThis.Grace?.thank?.(S, eur); }
 function cuPrivPay() {
   if (!cuDebug()) { toast('Payment is not connected yet'); return; }
   if (CompUp.privGrant(S)) { cuPaid(CompUp.priv.eur); if (typeof titleGrant === 'function') titleGrant('wildcrown'); save(); toast('Companion Privilege activated'); cityCompanion(); } cuOffers('priv');
