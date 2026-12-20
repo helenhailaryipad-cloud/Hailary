@@ -5881,3 +5881,17 @@ the unequipped collection; check the Crit RES cap; simulate EUR 0 / 30 / 200 / 3
   month, EUR 30 710, 200 1080, 300 1210, 400 1330). Star Rites wings, All Stats %, 12 / 36 months: today's rule (all count) free +70 / +135,
   EUR 400 +125 / +210; collShare .25: free +41 / +71, EUR 400 +64 / +106; .1: +31 / +58 vs +52 / +81. Wing Atelier not in it. Placeholders.
 - Next (user's other chat): a real server with saved progress is the separate first-priority task.
+
+## CP audit (2026-12-20, report only, nothing changed)
+Task from the user's other chat: does power (CP) match real combat value? `scripts/audit-cp.js` (run through `sim-economy.mjs --premium=<save> --eval=`):
+two copies of a Lv. 882 save, one system upgraded at a time, 2000 PvP fights each (both sides, real `Pvp.sim`), a PvE model from world.js
+formulas, stat probes, CP gaps 0 / 5 / 10 / 15 / 30% built by three real routes, Pet Siege with `PetStats.fight`. Found: percent stats are
+fixed small weights in CP (crit 10, speed 1, block 15, crit DMG 8 per point, x40) so at high level they are ~0.03% of CP while they decide
+fights: Speed +30 = CP +0% but 62% wins / +26% damage; gear +20 enhance on every piece = CP +0.56% but 70% wins / +33% PvE damage (enhance
+raises Speed by `grow`, 662 -> 817); Crit DMG +20 and Block +5 = CP 0, 52%. Element ATK undervalued (~8x per CP point vs ATK), ATK a little
+overvalued vs HP (equal CP: defence route beats offence 52.5%). PvE ignores Armor Pierce above 350 (`min(.35, pen/1000)`), Block, Element
+ATK outside skills, Accuracy above enemy dodge; pets' own bolts are ~0.02% of dungeon damage (they matter through `PET_LEND`, 14% of ATK).
+A pet star: CP +0.03-0.2%, no visible PvP effect; in Pet Siege +1 star ~ +4% team ATK (cannot beat a 10% lead). CP gaps: +5% wins 57-59%,
++10% 63-67%, +15% 69-75%, +30% 82-92%; form luck +-30% is not the main cause (+-8% gives +10% -> 69%). Talent / companion / skill-bar /
+Mythic pet procs work only in dungeons, not in PvP. Recommended (awaiting the user): CP from the combat formulas (offence x survival vs a
+reference foe of the level, caps applied), speed growth softened, one damage formula for PvE and PvP, room cards from a stats diff.
