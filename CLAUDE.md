@@ -6013,8 +6013,8 @@ rewarded runs `runTake('dash')` 2 a UTC day (`runGames`), not in the ARCADE rota
 ## Polish pass (2026-12-20)
 User: "polish many small details". Swept every screen and ~200 pop-ups at 820 x 1180 and 1180 x 820 (text clipped, NaN / stray decimals,
 pop-ups off screen, page errors) and looked at them. Fixed:
-- Dungeon / Cloud War hit numbers no longer pile up: at most `DMG_LIVE` 5 on screen (the oldest fades at once), each in its own row of a stack
-  over the enemy (`DMG_ROW` 44 px, left / right in turn, rise only 16 px; world.js `battleDamage`, dungeon-crawl.js `crawlNumber`). Damage taken
+- Dungeon / Cloud War hit numbers no longer pile up: at most `DMG_LIVE` 4 on screen (the oldest fades at once), each in its own row of a stack
+  over the enemy (`DMG_ROW` 50 px, left / right in turn, rise only 16 px, pop 1.2; world.js `battleDamage`, dungeon-crawl.js `crawlNumber`). Damage taken
   / heals show with thousands separators.
 - Every pop-up closes with its cross only: the extra round "back to menu" icon under `modal()` cards is hidden (CSS "Every pop-up closes with its
   cross"); the gear item card got its cross back (it had only that icon).

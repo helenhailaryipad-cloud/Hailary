@@ -428,7 +428,7 @@ drawCrawlHud(c,g,color);}
 // Kinds: '' plain hit, 'crit' (gold, "Crit" in front), 'burst' skills, 'pet' pets and the Elf (lilac), 'ult' Pet's Ultimate.
 const CRAWL_NUM={'':[38,'#ffffff','#ffe7a6','#4a2a08'],crit:[54,'#fff3a0','#ff9a1e','#6a2400'],burst:[46,'#fff6c8','#ffc23e','#5a3208'],pet:[34,'#f2e6ff','#b98cff','#34185e'],ult:[62,'#fff4c0','#ff6a2a','#5a1400']};
 function crawlNumber(c,p){
- const st=CRAWL_NUM[p.kind]||CRAWL_NUM[''],age=1.15-p.life,moving=motionAllowed(),pop=moving&&age<.14?1.45-age/.14*.45:1;
+ const st=CRAWL_NUM[p.kind]||CRAWL_NUM[''],age=1.15-p.life,moving=motionAllowed(),pop=moving&&age<.14?(p.row!=null?1.2-age/.14*.2:1.45-age/.14*.45):1;
  const y=p.y-(moving?(p.row!=null?16:52)*Math.min(1,age/1.15)*(2-Math.min(1,age/1.15)):0);
  c.save();c.globalAlpha=Math.max(0,Math.min(1,p.life*3.2));c.translate(p.x,y);c.scale(pop,pop);c.textAlign='center';c.textBaseline='alphabetic';c.lineJoin='round';
  const size=st[0];let x0=0;
