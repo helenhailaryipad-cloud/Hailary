@@ -129,5 +129,15 @@ function showTestJournal() {
       <div class="tj-card"><h3>Day by day</h3>${rows ? `<table class="tj-tab"><thead><tr><th>Day</th><th>Lv</th><th>Power</th><th>Growth</th><th>Paid</th><th>Pulls</th><th>Hall</th><th>Arena</th></tr></thead><tbody>${rows}</tbody></table>` : '<p class="tj-none">The first day closes at 00:00 UTC.</p>'}</div>
       <div class="tj-card"><h3>Star Rites</h3>${rites}</div>
       <div class="tj-card"><h3>Purchases</h3>${buys}</div>
+      <div class="tj-card"><h3>Balance knobs <small>this device only</small></h3>${tjKnobs()}</div>
     </div></section>`;
 }
+// Balance knobs (2026-12-20): Star Rites wing numbers to try on a test device, kept in localStorage `wow-tune` (read by Rites.tune at load).
+function tjTune() { try { return JSON.parse(localStorage.getItem('wow-tune') || '{}') || {}; } catch (e) { return {}; } }
+function tjKnobs() {
+  if (typeof Rites === 'undefined') return '';
+  const row = (name, key, opts, f) => `<div class="tj-knob"><span>${name}</span><div>${opts.map(o => `<button class="${Rites[key] === o ? 'on' : ''}" onclick="tjSetKnob('${key}',${o})">${denPlain}${f(o)}</button>`).join('')}</div></div>`;
+  return row('Wings that are not your strongest pair count', 'collShare', [.1, .25, .5, 1], o => Math.round(o * 100) + '%') + row('Celestial Gift every', 'catchDays', [180, 90, 30, 7], o => o + ' days')
+    + `<p class="tj-none">Celestial Essence: MR wings ${Rites.essRate.set}, grand ${Rites.essRate.grand}, ultra ${Rites.essRate.ultra} a repeat. Saves keep copies, so changing a knob never loses progress.</p>`;
+}
+function tjSetKnob(key, n) { const t = tjTune(); t[key] = n; try { localStorage.setItem('wow-tune', JSON.stringify(t)); } catch (e) { } Rites.tune(t); showTestJournal(); }

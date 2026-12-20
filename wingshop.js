@@ -47,7 +47,9 @@ const Atelier = {
     s.scales = (s.scales || 0) + this.prisms;
     return { id, first, packs: v.t[id], prisms: this.prisms, eur: this.eur };
   },
-  bonus(s) {
+  // the extra packs are part of the pair's multiplier in Rites.wingList (strongest pair in full, the rest at Rites.collShare)
+  bonus(s) { return {}; },
+  bonusOld(s) {
     const out = {}; for (const id of Object.keys(s.watl?.t || {})) { const x = this.extra(s, id); if (!x) continue; for (const [k, n] of Object.entries(this.base(id))) out[k] = (out[k] || 0) + n * x; }
     return out;
   },
