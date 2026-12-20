@@ -360,7 +360,7 @@ function crawlInfo(g){
  const el=$('#crawlInfo');if(!el||typeof S==='undefined')return;const now=Date.now();if(now-(g.infoAt||0)<CRAWL_INFO_MS&&el.childElementCount)return;g.infoAt=now;
  let task='';try{if(typeof MustDo!=='undefined'){const id=g.mode==='exp'?'exp':'dungeon',r=MustDo.list(S,typeof level==='function'?level():1,now).find(x=>x.id===id),pts=MustDo.points(S,typeof level==='function'?level():1,now),top=MustDo.track[MustDo.track.length-1][0];
   if(r)task=`<div class="ci-task"><b>Daily</b><span>${esc(r.name)} <em class="${r.done?'ok':''}">${r.n}/${r.times}</em></span><span>Activity <em>${pts}/${top}</em></span></div>`}}catch{}
- let chat='';try{if(typeof WonderGear!=='undefined'&&WonderGear.chatFeed){const lines=WonderGear.chatFeed(S,'Globe',now,2).map(c=>`<div><small>Globe</small> <b>${c.from==='me'?esc(S.name):esc(typeof folk==='function'?folk(c.from).name:c.from)}:</b> ${esc(c.text)}</div>`).join('');
+ let chat='';try{if(typeof WonderGear!=='undefined'&&WonderGear.chatFeed){const lines=WonderGear.chatFeed(S,'Globe',now,2).map(c=>`<div><small>Globe</small> ${c.kind==='sys'?'✦ '+esc(c.text):`<b>${c.from==='me'?esc(S.name):esc(typeof folk==='function'?(folk(c.from)?.name||'Adventurer'):c.from)}:</b> `+esc(c.text)}</div>`).join('');
   const due=typeof socialDue==='function'?socialDue():{mail:0,notes:0,requests:0},n=(due.mail||0)+(due.notes||0)+(due.requests||0);
   chat=`<div class="ci-chat" role="button" tabindex="0" onclick="chatSheetOpen()">${lines}${n?`<i class="ci-dot">${n}</i>`:''}</div>`}}catch{}
  paintGameHTML('#crawlInfo',task+chat);

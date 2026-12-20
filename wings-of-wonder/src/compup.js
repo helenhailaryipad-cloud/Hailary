@@ -735,6 +735,7 @@ function companionUseButton(key, pick) {
   const owned = companionOwns(key, pick.id), inUse = companionWorn(key) === pick.id;
   if (inUse) return `<button onclick="companionAction('remove')">${key === 'mount' ? 'Dismount' : 'Take off'}</button>`;
   if (!owned && pick.rite) return '';
+  if (!owned && pick.ed) return `<button onclick="editionsOpen('cityCompanion')">Limited Editions</button>`;
   if (!owned && pick.season) return `<button onclick="seasonOpen('cityCompanion')">Holiday Shop</button>`;
   return `<button onclick="companionAction('use')" ${!owned && S.gold < pick.cost ? 'disabled' : ''}>${owned ? (key === 'mount' ? 'Ride' : 'Wear') : 'Buy · ' + fmt(pick.cost)}</button>`;
 }

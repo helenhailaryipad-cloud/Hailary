@@ -65,7 +65,7 @@ vm.runInContext(fs.readFileSync('src/lumenvine.js','utf8'),context);vm.runInCont
 vm.runInContext(fs.readFileSync('src/starmask.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/moonbloom.js','utf8'),context);vm.runInContext(fs.readFileSync('src/rainbow.js','utf8'),context);vm.runInContext(fs.readFileSync('src/atlas.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/skyship.js','utf8'),context);
-vm.runInContext(fs.readFileSync('src/rankrush.js','utf8'),context);vm.runInContext(fs.readFileSync('src/hunthall.js','utf8'),context);vm.runInContext(fs.readFileSync('src/mrpets.js','utf8'),context);vm.runInContext(fs.readFileSync('src/season.js','utf8'),context);vm.runInContext(fs.readFileSync('src/wingshop.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/rankrush.js','utf8'),context);vm.runInContext(fs.readFileSync('src/hunthall.js','utf8'),context);vm.runInContext(fs.readFileSync('src/mrpets.js','utf8'),context);vm.runInContext(fs.readFileSync('src/season.js','utf8'),context);vm.runInContext(fs.readFileSync('src/editions.js','utf8'),context);vm.runInContext(fs.readFileSync('src/wingshop.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/relics.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/album.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/mind.js','utf8'),context);vm.runInContext(fs.readFileSync('src/glyphs.js','utf8'),context);vm.runInContext(fs.readFileSync('src/advance.js','utf8'),context);vm.runInContext(fs.readFileSync('src/unlocks.js','utf8'),context);
@@ -665,7 +665,7 @@ for(const n of vm.runInContext("styleSets.Weapons.names.map((name,i)=>name&&i+1!
 assert.equal(vm.runInContext("WonderGear.stats({...defaults(),reinaFashion:{wingSkin:'fashion-wing-20'}}).shieldHealth-WonderGear.stats(defaults()).shieldHealth",context),vm.runInContext('WonderGear.fashionTraits.wings',context),'New wings give no bonus');
 vm.runInContext(`{
  S=defaults();S.gold=5000;screen='fashion';fashionCategory='Mounts';
- if(mounts.length!==34||chosenMount().id!=='silver-tabby')throw Error('Mount catalog');
+ if(mounts.length!==37||chosenMount().id!=='silver-tabby')throw Error('Mount catalog');
  mountPreview='hoard-wyrm';const g0=S.gold;rideFashionMount();if(ownsMount('hoard-wyrm')||S.gold!==g0)throw Error('Star Rites mount sold for gold');
  mountPreview='moon-unicorn';if(ownsMount('moon-unicorn'))throw Error('Unbought mount owned');
  const gold=S.gold;rideFashionMount();rideFashionMount();
@@ -680,8 +680,8 @@ vm.runInContext(`{
 for(const m of vm.runInContext('mounts.slice(1).map(m=>m.id)',context))for(const f of ['fit-control-ride-','mount-icon-'])assert(fs.existsSync('src/assets/generated/'+f+m+'.webp'),'Missing mount art '+f+m);
 vm.runInContext(`{
  S=defaults();S.gold=2000;const G=WonderGear,count=Object.fromEntries(Object.entries(G.companionSkins).map(([k,l])=>[k,l.length]));
-if(count.elf!==35||G.useCompanionSkin(S,'elf','hoardgold')||S.gold!==2000)throw Error('Star Rites elf sold');
- if(count.elf!==35||count.cloak!==25||count.back!==12||count.footprint!==17||count.tail!==10)throw Error('Companion catalog');
+if(count.elf!==38||G.useCompanionSkin(S,'elf','hoardgold')||S.gold!==2000)throw Error('Star Rites elf sold');
+ if(count.elf!==38||count.cloak!==25||count.back!==12||count.footprint!==17||count.tail!==10)throw Error('Companion catalog');
  if(wardrobeExtrasTag()!=='')throw Error('Fresh save wears an accessory');
  if(!G.useCompanionSkin(S,'cloak','moonveil')||S.gold!==2000)throw Error('First appearance is free');
  if(!G.useCompanionSkin(S,'cloak','royal')||S.gold!==1400||!G.useCompanionSkin(S,'cloak','royal')||S.gold!==1400)throw Error('Appearance bought once');
@@ -3061,6 +3061,23 @@ if(!Z.grant(s,'hdharlequin',F)||!Z.owns(s,'hdharlequin'))throw Error('an item of
 const p=Z.weekly(Z.current(F),F);if(!p||!p.ids.every(id=>Z.items[id]))throw Error('valentine pack');Z.grant(s,'rose-fawn',F);if(!s.mountsOwned.includes('rose-fawn'))throw Error('fawn');
 if(!Z.grant(s,'fashion-wing-46',F)||!s.reinaFashion.wingSkins.includes('fashion-wing-46'))throw Error('carnival wings');if(!valid(s))throw Error('valid');screen='season';const S0=S;S=s;showSeason();S=S0;Z.tab=''}`,context);
 console.log('PASS: Holiday Shop: Lunar New Year, Carnival and Valentine run together with a tab each, items of any running holiday, none in mid January');
+vm.runInContext(`{const E=Editions,D=864e5,c=E.col('drake'),s=defaults();s.srv=Date.UTC(2026,11,1);const st=E.start(s,c);
+ if(st!==c.from||E.ends(s,c)!==c.from+30*D)throw Error('window: from the collection start on an older server');
+ const p1=JSON.stringify(E.plan(s,c,'wings','crimson'));E._plan={};if(JSON.stringify(E.plan(s,c,'wings','crimson'))!==p1)throw Error('the plan is seeded');
+ const pr=E.plan(s,c,'mount','prism');if(pr.length!==1||pr[0].at<st+2*D||pr[0].at>st+6*D||!pr[0].bot)throw Error('the 1 of 1 goes to a big spender in days 2-6');
+ if(E.why(s,c,'mount','prism',st+D)!==''||E.why(s,c,'mount','prism',st+7*D)!=='Sold out')throw Error('1 of 1 free on day 1, gone on day 7');
+ const t1=st+12*D,n0=E.sold(s,c,'wings','onyx',t1),g=E.grant(s,'drake','wings','onyx',t1);if(!g||g.no!==n0+1||g.run!==100)throw Error('her number is the next free one');
+ if(E.mine(s,c,'wings','onyx')[1]!==n0+1||!s.reinaFashion.wingSkins.includes('fashion-wing-48')||E.grant(s,'drake','wings','onyx',t1))throw Error('owned once, wings in the wardrobe');
+ const o=E.owners(s,c,'wings','onyx',st+29*D);if(o.length>100||o.filter(x=>x.me).length!==1||o.find(x=>x.me).no!==n0+1||o.some((x,i)=>x.no!==i+1))throw Error('registry: numbers in order, hers kept');
+ const t0=st+D;if(!E.grant(s,'drake','mount','prism',t0)||!s.mountsOwned.includes('drake-prism'))throw Error('she takes the 1 of 1 first');const op=E.owners(s,c,'mount','prism',st+20*D);if(op.length!==1||!op[0].me)throw Error('the big spender never gets it then');
+ if(E.why(s,c,'elf','crimson',st+31*D)!=='Retired'||E.grant(s,'drake','elf','crimson',st+31*D))throw Error('retired after 30 days');
+ if(!E.grant(s,'drake','elf','crimson',st+3*D)||!s.companionSkins.includes('elf:edcrimson'))throw Error('elf owned');
+ const b=E.bonus(s);if(b.attack!==60+50+40||b.health!==500+800+600)throw Error('same small stats whatever the run '+JSON.stringify(b));
+ const st2=WonderGear.stats(s);if(!valid(s))throw Error('valid');const bad=JSON.parse(JSON.stringify(s));bad.ed.o['drake.wings.prism']=[1,2];if(valid(bad))throw Error('number over the run');
+ if(!E.news(s,st+29*D).some(n=>n.text.includes('Prismatic No. 1 / 1')))throw Error('Globe announces the 1 of 1');
+ if(!WonderGear.chatFeed(s,'Globe',st+3*D,24).some(x=>x.edition))throw Error('in the Globe chat');
+ if(E.owned(s)[0].run!==1)throw Error('rarest first');const S0=S;S=s;screen='editions';showEditions();edInfo('drake','wings','prism');if(!document.querySelector('.ed-reg'))throw Error('registry pop-up');S=S0}`,context);
+console.log('PASS: Limited Editions: numbered runs 1 / 10 / 100 per server, bots buy on a seeded schedule, her number is the next free one, sold out / retired, same stats, Globe news');
 vm.runInContext(`{const A=Atelier,D=864e5;
  for(let w=0;w<20;w++){const t=A.anchor+w*7*D+D,f=A.featured(t),busy=A.busy(t);if(!A.pool.includes(f)||busy.has(Rites.wingRite(f).id))throw Error('featured wing not of a running rite '+w);if(busy.size!==2)throw Error('two rites a week')}
  const seen=new Set();for(let w=0;w<40;w++)seen.add(A.featured(A.anchor+w*7*D+D));if(seen.size!==A.pool.length)throw Error('every pool wing comes round '+seen.size);

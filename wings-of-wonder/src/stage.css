@@ -23531,3 +23531,61 @@ html body #stage #main .wg-stage:has(.rr-hint:not(.off)) .wg-side{top:min(24.5cq
 /* Every pop-up closes with its cross; no second "back to menu" icon under the card */
 html body #stage #modal .dialog-menu-exit,html body #stage #modal .return-to-menu{display:none!important}
 #main .satchel-foot span.bag-over{color:#c0392b!important;font-weight:900}
+
+/* Limited Editions (2026-12-20): a light luxury room; Onyx = black and gold, Crimson Regalia = red and gold, Prismatic = pearl with a rainbow rim */
+body[data-screen=editions] #stage>header,body[data-screen=editions] #nav,body[data-screen=editions] .return-to-menu{display:none!important}
+body[data-screen=editions] #main{position:absolute;inset:0;overflow-y:auto;padding:0}
+.ed-room{min-height:100%;padding:12px 14px 40px;background:linear-gradient(#fbf6ea,#f3ead6 40%,#fffaf0);color:#3a2a14;font-family:Arial,sans-serif}
+.ed-top{display:flex;align-items:center;gap:12px;padding-left:70px;min-height:60px}
+.ed-top h2{margin:0;font:900 clamp(22px,4cqw,34px)/1.1 Georgia,serif;color:#6b4a12;letter-spacing:.02em}
+#main .ed-q{margin-left:auto;width:42px;height:42px;border-radius:50%;border:2px solid #d9b45a;background:#fffaf0;font:900 20px Arial;color:#6b4a12;padding:0}
+.ed-banner{position:relative;margin:8px 0 12px;border-radius:16px;overflow:hidden;border:2px solid #d9b45a;box-shadow:0 6px 18px #6b4a1226}
+.ed-banner img{display:block;width:100%;aspect-ratio:3/1;object-fit:cover}
+.ed-banner>div{position:absolute;left:0;right:0;bottom:0;padding:10px 14px;background:linear-gradient(transparent,#fffaf0f2 45%);display:flex;flex-direction:column;gap:2px}
+.ed-banner b{font:900 clamp(18px,3.2cqw,26px)/1.1 Georgia,serif;color:#5a3a08}.ed-banner span{font:800 14px Arial;color:#8a5a10}.ed-banner small{font:700 13px Arial;color:#5a4a30}
+.ed-mine{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.ed-chip{padding:4px 10px;border-radius:999px;background:#fff;border:1.5px solid #d9b45a;font:700 13px Arial;color:#4a3410}.ed-chip b{color:#8a5a10}
+.ed-item{margin:10px 0 16px}.ed-item h3{margin:0 0 8px;font:900 19px Georgia,serif;color:#5a3a08}.ed-item h3 small{font:700 13px Arial;color:#8a7a5a}
+.ed-tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#main .ed-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 6px 10px;border-radius:16px;border:2px solid var(--er,#c9a24a);background:var(--eb,#fffaf0);color:#3a2a14;min-height:0;box-shadow:0 4px 12px #4a2a0a1c;text-align:center}
+#main .ed-card::before{display:none}
+.ed-card.t-onyx{--er:#b8913a;--eb:linear-gradient(#fdf8ec,#f1e6cc)}
+.ed-card.t-crimson{--er:#c0392b;--eb:linear-gradient(#fff4ef,#f9dccf)}
+.ed-card.t-prism{--er:#b9a3ff;--eb:linear-gradient(135deg,#fff 0%,#eef6ff 30%,#fdf0ff 60%,#f0fff6 100%);box-shadow:0 0 0 2px #ffd6f7 inset,0 6px 16px #8a6aff33}
+.ed-card.mine{outline:3px solid #2e9a5a;outline-offset:1px}.ed-card.off{opacity:.72}
+.ed-frame{position:relative;width:100%;aspect-ratio:1/1;display:grid;place-items:center;border-radius:12px;background:radial-gradient(circle at 50% 55%,#fff 0%,#fff0 70%)}
+.ed-frame img{max-width:94%;max-height:94%;object-fit:contain}
+.ed-one{position:absolute;top:4px;right:4px;padding:2px 7px;border-radius:999px;background:linear-gradient(90deg,#ff8ad8,#9ab8ff,#8affc8);color:#2a1a4a;font:900 11px Arial;font-style:normal}
+.ed-card strong{font:900 15px Georgia,serif;color:#4a2a08}.ed-card small{font:700 12px Arial;color:#7a6a4a}
+.ed-bar{width:86%;height:6px;border-radius:3px;background:#e9dfc8;overflow:hidden}.ed-bar i{display:block;height:100%;background:linear-gradient(90deg,#e0b44a,#c0392b)}
+.ed-card em{font:800 12px Arial;font-style:normal;color:#6a5a3a}
+.ed-price{margin-top:3px;padding:5px 14px;border-radius:999px;background:linear-gradient(#fff3c4,#f3d27a);border:1.5px solid #c9a24a;font:900 15px Arial;color:#4a2a08}
+.ed-yours{margin-top:3px;padding:5px 10px;border-radius:999px;background:#e6f6ea;border:1.5px solid #2e9a5a;font:900 13px Arial;color:#1e6a3a}
+.ed-gone{margin-top:3px;padding:5px 10px;border-radius:999px;background:#eee8dc;font:800 13px Arial;color:#7a6a5a}
+.ed-note,.ed-closed{font:700 13px/1.4 Arial;color:#6a5a3a;text-align:center;margin:12px 6px}
+#modal.ed-mpop{width:min(460px,94vw)}
+.ed-pop h2{margin:0;text-align:center;font:900 22px Georgia,serif;color:#5a3a08}.ed-sub{margin:2px 0 8px;text-align:center;font:800 13px Arial;color:#8a5a10}
+.ed-big{display:grid;place-items:center;height:min(240px,30vh);border-radius:14px;background:radial-gradient(circle,#fff,#f6eedc 75%)}.ed-pop.t-prism .ed-big{background:radial-gradient(circle,#fff,#f0ecff 60%,#ffeefa)}.ed-pop.t-crimson .ed-big{background:radial-gradient(circle,#fff,#fbe4da 75%)}
+.ed-big img{max-width:92%;max-height:92%;object-fit:contain}
+.ed-stats{text-align:center;font:800 14px Arial;color:#2e7a3a;margin:8px 0}
+.ed-warn{text-align:center;font:700 12px Arial;color:#a0522d;margin:4px 0}
+.ed-own{text-align:center;font:800 16px Arial;color:#1e6a3a;margin:6px 0}.ed-own.off{color:#7a6a5a}
+#modal .ed-buy{display:block;margin:6px auto 2px;min-width:230px}.ed-next{display:block;text-align:center;font:700 12px Arial;color:#6a5a3a}
+.ed-pop h3{margin:12px 0 6px;font:900 16px Georgia,serif;color:#5a3a08}.ed-pop h3 small{font:700 12px Arial;color:#8a7a5a}
+.ed-reg{list-style:none;margin:0;padding:0;max-height:26vh;overflow:auto;border-radius:10px;border:1px solid #e4d6b4;background:#fffdf7}
+.ed-reg li{display:flex;align-items:center;gap:10px;padding:6px 10px;border-bottom:1px solid #f0e6cf;font:700 14px Arial;color:#3a2a14}.ed-reg li b{min-width:92px;color:#8a5a10}.ed-reg li span{flex:1}.ed-reg li small{font:800 10px Arial;color:#8a8a8a}.ed-reg li i{font-style:normal;font:700 12px Arial;color:#8a7a5a}
+.ed-reg li.me{background:#fff4d6}.ed-reg li.more{justify-content:center;color:#8a7a5a}
+.ed-rules{margin:8px 0 0;padding-left:18px;font:700 14px/1.45 Arial;color:#3a2a14}.ed-rules li{margin:4px 0}
+.ed-won{display:flex;flex-direction:column;align-items:center;gap:6px}.ed-won img{max-width:220px;max-height:170px;object-fit:contain}.ed-won b{padding:4px 14px;border-radius:999px;background:linear-gradient(#fff3c4,#f3d27a);border:1.5px solid #c9a24a;font:900 16px Arial;color:#4a2a08}
+/* home: her number under the name, like an engraved plate */
+#stage .city-id .ed-tag{display:block;margin:2px auto 0;padding:1px 9px;border-radius:999px;border:1.5px solid #e3c06a;background:linear-gradient(#2a2016,#4a3618);color:#ffe7a0;font:900 11px/1.4 Arial;letter-spacing:.04em;min-height:0;width:auto;box-shadow:0 2px 6px #0004}
+#stage .city-id .ed-tag::before{display:none}
+#stage .city-id .ed-tag.t-crimson{background:linear-gradient(#6a1414,#a02a1a)}
+#stage .city-id .ed-tag.t-prism{background:linear-gradient(90deg,#ff9adf,#a8c4ff,#9affd4);color:#2a1a4a;border-color:#fff}
+body[data-screen=editions] #main{top:0!important;margin:0!important;height:100%!important;max-height:none!important}
+.rk-room .rk-ed{display:inline-block;margin-left:5px;padding:0 7px;border-radius:999px;background:linear-gradient(#2a2016,#4a3618);color:#ffe7a0;font:900 10px/1.6 Arial;font-style:normal;vertical-align:2px}
+.rk-room .rk-ed.t-crimson{background:linear-gradient(#6a1414,#a02a1a)}.rk-room .rk-ed.t-prism{background:linear-gradient(90deg,#ff9adf,#a8c4ff,#9affd4);color:#2a1a4a}
+body[data-screen=editions] #stage #main{left:0!important;right:0!important;width:100%!important;padding:0!important}body[data-screen=editions] .ed-room{margin:0!important}
+body[data-screen=editions] #main::before,body[data-screen=editions] #main::after{display:none!important}
+html body[data-screen=editions] #stage #main{display:block!important;overflow-y:auto!important;gap:0!important}
+body[data-screen=editions] .ed-room{translate:none!important}

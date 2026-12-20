@@ -6031,3 +6031,29 @@ pop-ups off screen, page errors) and looked at them. Fixed:
 - The beginner-tips sprite is Flick now (an AI adventurer in the chat is also called Pip).
 - Elder Glyphs: the Willpower pill sits under the Smelt / Quick Equip / Skills row (it covered them); Forge slot rail drops "Ascendant N" from names;
   Titans strip names a little smaller so they fit.
+
+## Limited Editions (2026-12-20)
+User: "like Ferrari: a limited run, not stronger than the rest, the point is that nobody else has it; sold, priced for whales (not 13 EUR),
+different prices; players must SEE it". `src/editions.js` (rules `Editions`, UI below `EDITIONS_UI`, CSS "Limited Editions" `.ed-*`), screen
+`editions`, opener `editionsOpen(from)`, home left icon "Limited" (`cityIcon` 'edition': the Prismatic dragon, "n of 10 left"; "!" until the page is
+seen, `S.ed.seen`).
+- A monthly collection (`collections`, 30 days `days` from `from` or the server's opening if later): first = Sovereign Drake Collection (from
+  2026-12-20): Sovereign Drake Wings (`fashion-wing-48/49/50`), Sovereign Drake mount (`drake-onyx/crimson/prism`), Drakeling Herald elf
+  (`edonyx/edcrimson/edprism`). Each item in three runs per server (`tiers`): Prismatic 1 of 1 (pearl-platinum, rainbow light), Crimson Regalia 10
+  (red and gold, embers), Onyx 100 (black and gold). Prices: wings / mount 299.99 / 99.99 / 39.99 EUR, elf 149.99 / 59.99 / 24.99 (`eur`).
+- Same stats for every copy of an item whatever the run (`stats`: wings ATK 60 HP 500 DEF 20, mount ATK 50 HP 800, elf ATK 40 HP 600; `bonus` in
+  `stats()`): prestige, not power.
+- No real players yet: the server's bots and other adventurers buy on a schedule seeded by server + item + run (`plan`): the 1 of 1 goes to a big
+  spender bot in days 2-6, Crimson 7-9 of 10 and Onyx 55-80 of 100 over the month (early copies faster). Her purchase takes the next free number
+  (`grant`: `S.ed.o["drake.<item>.<run>"] = [at, no]`), bots after her shift; a sold-out run never returns; when the collection ends it is "Retired".
+- Seen by others: number tag under her name on home (`editionTag()`: "1 of 1" / "No. 2 / 10", rarest copy), the Registry in each item's pop-up
+  (who owns which number, AI marked), Globe chat announces every Crimson / Prismatic copy ("X unveiled ... No. 3 / 10!", `Editions.news` through
+  `chatFeed`; home chat strip and dungeon info bar print sys lines without a speaker), Hall of Wonders rows carry the owner's best number
+  (`Editions.badges`, `.rk-ed`).
+- Never sold for gold: wings in `EDITION_LOOKS` (premiumNote opens the shop), mounts / elves `ed:true` (mount note, companion room button "Limited
+  Editions"). Wings are for the archer's wardrobe (painted classes keep their painted wings; the card says so); mount and elf work for every class.
+- Payment NOT connected: test purchases (`wowTestPay`) via `edPay`, counted by `cuPaid`. "Wear it" in the result puts the look on.
+- Art (image model): `art-source/editions/{elf-<run>,banner}.webp`, `wings/wing-48..50`, `mounted/ride-drake-<run>`, `fitting-control/male/ride/
+  empty-drake-<run>`, `icons/mount-drake-<run>` -> `comp-elf-ed<run>`, `mount-icon-drake-<run>`, `edition-banner` (`build-editions-art.py`),
+  `fashion-wing-48..50` (`build-rites-art.py wings 48 49 50`, `WING_FLAP` .5 / .48 / .51), riding (`build-mounted.py mounts drake-*`,
+  `build-male-ride.py`: `male-mounts-4`). Chat preview: all in STORE. Next collections: add a row to `collections` with its art. Placeholders.

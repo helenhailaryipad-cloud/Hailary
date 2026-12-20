@@ -92,6 +92,6 @@ at.update(atlas([r for r in riders if r[0].startswith('jn')], PREFIX + '-riders'
 write_at(PREFIX, at)
 if not HERO:
     # Star Rites mounts go last so the places of the older mounts stay the same.
-    LAST = ['hoard-wyrm', 'ember-salamander', 'moon-swan', 'crescent-lynx', 'star-whale', 'meteor-hound', 'petal-qilin', 'bloom-capy', 'frostbell-reindeer', 'frostpaw-bear', 'fortune-lion', 'rose-fawn', 'aurora-owl']
+    LAST = ['hoard-wyrm', 'ember-salamander', 'moon-swan', 'crescent-lynx', 'star-whale', 'meteor-hound', 'petal-qilin', 'bloom-capy', 'frostbell-reindeer', 'frostpaw-bear', 'fortune-lion', 'rose-fawn', 'aurora-owl', 'drake-onyx', 'drake-crimson', 'drake-prism']
     mounts = sorted(((f.stem[11:], f) for f in CACHE.glob('male-mount-*.png')), key=lambda m: (m[0] in LAST, LAST.index(m[0]) if m[0] in LAST else 0, m[0]))
     write_at('mounts', atlas(mounts, 'male-mounts'))
