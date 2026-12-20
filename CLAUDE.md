@@ -6055,6 +6055,13 @@ any price"): REPLACES the runs 1 / 10 / 100 below. The three colours are three d
   (who owns which number, AI marked), Globe chat announces every Crimson / Prismatic copy ("X unveiled ... No. 3 / 10!", `Editions.news` through
   `chatFeed`; home chat strip and dungeon info bar print sys lines without a speaker), Hall of Wonders rows carry the owner's best number
   (`Editions.badges`, `.rk-ed`).
+- Sold in SHARDS (same day, user: "999 in one payment may not go through; sell it in shards, 129.99 each"): REPLACES the prices above.
+  One shard = `shardEur` 129.99 EUR; wings / mount need 10 / 6 / 1 shards (Prismatic / Crimson / Onyx), the elf 5 / 3 / 1 (`items[].shards`).
+  The first shard RESERVES the look for her until the collection ends (`S.ed.p["drake.<item>.<colour>"] = [firstAt, shards]`); the last
+  makes it hers (`S.ed.o`). Bots reserve a few days before they own (`plan` `res`: Prismatic 2-5 days, Crimson 1-3, Onyx at once): card /
+  pop-up "Reserved by X (AI)"; a look she reserved first is never taken by a bot (`botRes`). Shards of a look not completed by the end become
+  prisms (`settle`, `shardPrisms` 8,000 each, on the Limited page and home). Bazaar Coupons (a prepaid balance, built for the 999 price the
+  same day) were reverted: shards make them unnecessary; their art stays in `art-source/topup/coupons/`.
 - The "Limited" icon also shows when the left column is folded (`short` in home(); user could not find it).
 - Never sold for gold: wings in `EDITION_LOOKS` (premiumNote opens the shop), mounts / elves `ed:true` (mount note, companion room button "Limited
   Editions"). Wings are for the archer's wardrobe (painted classes keep their painted wings; the card says so); mount and elf work for every class.
@@ -6063,14 +6070,3 @@ any price"): REPLACES the runs 1 / 10 / 100 below. The three colours are three d
   empty-drake-<run>`, `icons/mount-drake-<run>` -> `comp-elf-ed<run>`, `mount-icon-drake-<run>`, `edition-banner` (`build-editions-art.py`),
   `fashion-wing-48..50` (`build-rites-art.py wings 48 49 50`, `WING_FLAP` .5 / .48 / .51), riding (`build-mounted.py mounts drake-*`,
   `build-male-ride.py`: `male-mounts-4`). Chat preview: all in STORE. Next collections: add a row to `collections` with its art. Placeholders.
-
-## Bazaar Coupons back (2026-12-20)
-User (photos of the reference's Universal Ticket Top-up again, for the 999 EUR Limited Editions: "62,000 prisms nobody wants to see"):
-Prism Bazaar has a sixth tab Coupons (`Topup.couponPacks`: 549 / 1,099 / 2,099 / 3,199 / 5,499 / 10,499 coupons for 5.49 ... 104.99 EUR,
-rebate 30 ... 648 prisms; 100 coupons = 1 EUR, `couponCost`). Coupons pay for any real-money offer at its euro price: `couponLine(eur, call)`
-under the price (Limited Editions, Elite Sale, Holiday Shop, Wing Atelier, Mythic Pets, starter pack, prism packs) shows "Pay N coupons" when
-the balance covers it, else "or N coupons · you have M · Get coupons". `couponPay` sets `cpPending` and runs the offer's own grant; `cuPaid`
-(or `topupTestPay`) takes the coupons only when the grant succeeded, so a failed purchase keeps them. Spending counts like money (Top-up Fest,
-SVIP, Grace); buying coupons counts for nothing. Per hero, never traded, never expire; save `S.coupons` (validated since 2026-11-27). Wallet chip
-in the Bazaar top bar. Art (image model) `art-source/topup/coupons/c1..6.webp` -> atlas `topup-coupons` 3 x 2 of 384 (`build-topup-art.py`,
-`cpArt(i, cls)`). Payment for the packs is NOT connected (test mode buys them free). Placeholders.

@@ -111,7 +111,7 @@ function showMrPets() {
 }
 function mrAsk(id, n) {
   const M = MrPets, p = M.byId(id), k = M.packs.find(x => x.n === n);
-  popup(`<div class="mr-ask"><h2>${esc(p.name)} · Pack ${n}</h2><img src="${artPath('familiar-' + id.slice(1) + (n >= 2 ? 'u' : ''))}" alt=""><p>${esc(k.text)}</p><p class="mr-price"><b>${mrFmtEur(k.eur)}</b></p><p class="mr-off">Payment is not connected yet.</p>${typeof couponLine === 'function' ? couponLine(k.eur, `mrPay('${id}',${n})`) : ''}${mrDebug() ? `<button class="mr-buy" onclick="mrPay('${id}',${n})">${denPlain}Test purchase</button>` : ''}</div>`);
+  popup(`<div class="mr-ask"><h2>${esc(p.name)} · Pack ${n}</h2><img src="${artPath('familiar-' + id.slice(1) + (n >= 2 ? 'u' : ''))}" alt=""><p>${esc(k.text)}</p><p class="mr-price"><b>${mrFmtEur(k.eur)}</b></p><p class="mr-off">Payment is not connected yet.</p>${mrDebug() ? `<button class="mr-buy" onclick="mrPay('${id}',${n})">${denPlain}Test purchase</button>` : ''}</div>`);
   $('#modal').classList.add('bw-pop', 'mr-pop');
 }
 function mrPay(id, n) {

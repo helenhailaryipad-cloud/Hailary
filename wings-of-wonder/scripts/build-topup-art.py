@@ -22,9 +22,3 @@ for k in ('bubble', 'frame', 'mount'): save(trimmed(SRC / f'cache-{k}.webp', 512
 save(Image.open(SRC / 'banner.webp').convert('RGB').resize((1536, 1024), Image.LANCZOS), 'topup-banner', 92)
 # Top-up Fest lottery cats (2026-12-06, image model, original): Top-up Meow (lilac prism cat) and Lucky Kitten (ginger kitten)
 for k in ('meow', 'kitten'): save(trimmed(SRC / f'cat-{k}.webp', 1024), f'topup-cat-{k}')
-# Bazaar Coupons (2026-12-20): six coupon pictures (art-source/topup/coupons/c1..6.webp, image model) -> atlas topup-coupons 3 x 2 of 384
-CP = Image.new('RGBA', (1152, 768), (0, 0, 0, 0))
-for i in range(6):
-    im = Image.open(SRC / 'coupons' / f'c{i + 1}.webp').convert('RGBA'); im = im.crop(im.getchannel('A').point(lambda v: 255 if v > 20 else 0).getbbox())
-    im.thumbnail((360, 360), Image.LANCZOS); CP.paste(im, ((i % 3) * 384 + (384 - im.width) // 2, (i // 3) * 384 + (384 - im.height) // 2), im)
-save(CP, 'topup-coupons')
