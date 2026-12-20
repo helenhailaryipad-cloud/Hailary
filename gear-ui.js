@@ -2737,7 +2737,7 @@ function eliteAsk(piece){
   <p>The same ${R.prisms} prisms as a plain ${eliteEuro(R.eur)} top-up, with an exclusive Supreme Set piece as the bonus. Every further copy raises that piece one tier. Only during this set's Elite Sale.</p>
   ${typeof Grace!=='undefined'?`<p class="tp-grace-line"><img src="${artPath('grace-seal')}" alt="">Thank-you gift: ${esc(Grace.promise(R.eur))} for Starlight Grace</p>`:''}
   <p class="tp-small">Price ${eliteEuro(R.eur)} (was ${eliteEuro(R.oldEur)}). Counts for the Top-up Fest and SVIP. Real-money payments are not connected in this prototype yet, so nothing is charged and nothing is given.</p>
-  ${typeof couponLine==='function'?couponLine(R.eur,`elitePay('${piece}')`):''}${dbg?`<button class="tp-buy" onclick="elitePay('${piece}')">${denPlain}Test purchase</button>`:''}</div>`);
+  ${dbg?`<button class="tp-buy" onclick="elitePay('${piece}')">${denPlain}Test purchase</button>`:''}</div>`);
  $('#modal').classList.add('bw-pop');
 }
 function elitePay(piece){
