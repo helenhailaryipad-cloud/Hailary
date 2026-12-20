@@ -158,7 +158,7 @@ attackInterval:'Seconds between automatic arrows before ally effects.',
 healing:'Maximum HP restored by Healing Bloom, equal to 25% of maximum health.',
 expBonus:'Percentage bonus applied to earned Adventure EXP.'
 };
-function heroStatValue(key,st){const pk=eqRules().percentKeys.has(key);return key==='attackInterval'?st[key].toFixed(2)+'s':(Number.isInteger(st[key])||!pk?fmt(Math.round(st[key])):st[key].toFixed(2).replace(/0+$/,'').replace(/\.$/,''))+(eqRules().percentKeys.has(key)?'%':'')}
+function heroStatValue(key,st){const pk=eqRules().percentKeys.has(key);return key==='attackInterval'?st[key].toFixed(2)+'s':(Number.isInteger(st[key])||!pk?fmt(Math.round(st[key])):st[key].toFixed(Math.abs(st[key])>=100?0:Math.abs(st[key])>=10?1:2).replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,''))+(eqRules().percentKeys.has(key)?'%':'')}
 function heroAttributesMarkup(group='basic',st=stats()){
 return `<div class="hero-attribute-tabs" role="tablist" aria-label="Hero attributes">${[['basic','Basic Attributes'],['advanced','Advanced Stats']].map(([id,label])=>`<button role="tab" aria-selected="${id===group}" onclick="showHeroStatTab('${id}')">${label}</button>`).join('')}</div><div class="hero-attribute-grid" role="tabpanel" aria-label="${group==='basic'?'Basic Attributes':'Advanced Stats'}">${HERO_STAT_GROUPS[group].map(key=>`<button class="hero-attribute" onclick="explainHeroStat('${key}')"><span>${statIcon(key,'stat-art')}${eqRules().labels[key]}</span><b>${heroStatValue(key,st)}</b></button>`).join('')}</div><div class="hero-stat-explanation" id="heroStatExplanation" aria-live="polite">Tap an attribute to see how it works.</div>`;
 }
@@ -228,7 +228,7 @@ function xpPotHome(){const v=WonderProgress.potState(S);if(!(v.ms>0))return '';c
 function reinaCharacter(records=false){
  const st=stats(),progress=WonderProgress,cap=level()===progress.maxLevel;
  const xpp=progress.into(S.xp),xp=xpp.cur,xpNeed=xpp.need;
- const rows=[['ATK','attack'],['HP','health'],['ARP','penetration'],['DEF','defense'],['Accuracy','accuracy'],['Dodge','dodge'],['Crit','crit'],['RSL','critResistance'],['Shield HP','shieldHealth'],['Crit DMG','critDamage']];
+ const rows=[['ATK','attack'],['HP','health'],['ARP','penetration'],['DEF','defense'],['Accuracy','accuracy'],['Dodge','dodge'],['Crit','crit'],['Crit RES','critResistance'],['Shield HP','shieldHealth'],['Crit DMG','critDamage']];
  const attributes=rows.map(([label,key])=>`<div>${statIcon(key,'stat-art')}<span>${label}</span><b>${heroStatValue(key,st)}</b></div>`).join('');
  const history=[['Dungeon victories',S.dungeonWins],['Sparring victories',S.sparWins],['Castle Defense victories',S.defenseWins],['Best Dragon Merge score',S.mergeBest]];
  $('#main').innerHTML=`<section class="reina-sheet"><header><strong>Character</strong><h1>Lv. ${level()} &nbsp;${esc(S.name)}</h1></header>
@@ -358,7 +358,7 @@ function cityBag(){
  <div class="satchel-actions${typeof Grace!=='undefined'?' gr6':''}"><button class="bag-slottile bst-w" aria-label="Equipped wings" onclick="chooseSectionPage('wings')">${artImage(S.wings,'')}</button>${typeof Grace!=='undefined'?graceTile():''}${[['gem','Gem','gem'],['star','Star','star'],['equipment','Enhance','enhance']].map(([i,n,k])=>`<button class="gb-btn" onclick="gearBonusPop('${k}')">${uiIcon(i)}${n}<em>Lv. ${eqRules().gearBonusRow(S,k)}</em></button>`).join('')}<button class="bag-slottile bst-p" aria-label="Equipped pet" onclick="selectedPetId=S.dragon;chooseSectionPage('collection')">${dragonSVG(pet)}</button></div>
  <div class="satchel-tabs">${bagTabs.map(t=>`<button aria-pressed="${t===cityBagFilter}" onclick="cityBagFilter='${t}';cityBag()">${denPlain}${t}</button>`).join('')}</div>
  <div class="satchel-scroll"><div class="satchel-grid">${bagPad(things.map(t=>t.gear?equipmentCell(t.gear):bagTile(t,"bagOpen('"+t.key+"')")))}</div></div>
- <div class="satchel-foot"><span>Capacity: ${petTab?things.length+'/'+bagPetCapacity:r.bagUsed(S)+'/'+r.bagCapacity}</span><button onclick="cityBagPick('Convert')">Convert</button><button onclick="go('cityDevour')">Devour</button><button onclick="bagSortOpen()">Sort</button></div>
+ <div class="satchel-foot">${(()=>{const u=petTab?things.length:r.bagUsed(S),c=petTab?bagPetCapacity:r.bagCapacity;return `<span class="${u>c?'bag-over':''}">Capacity: ${u}/${c}${u>c?' · full, Devour spares':''}</span>`})()}<button onclick="cityBagPick('Convert')">Convert</button><button onclick="go('cityDevour')">Devour</button><button onclick="bagSortOpen()">Sort</button></div>
  ${satchelNav('Bag')}</section>`;
 }
 // ---- Bag gear bonuses: Gem / Star / Enhance windows (summed over the WORN pieces; rules gearBonus* in gear-data.js) -----
@@ -395,7 +395,7 @@ function cityVault(){
  <div class="vault-hint">${picked?`<span><b>${esc(picked[1].name)}</b></span><button onclick="vaultShift()">${picked[0]==='v'?'Withdraw':'Deposit'}</button>`:'<span>Double tap the item to deposit or withdraw</span>'}<button onclick="vaultOrder=vaultOrder==='slot'?'power':'slot';cityVault()">Warehouse Sort</button></div>
  <div class="satchel-tabs">${vaultTabs.map(t=>`<button aria-pressed="${t===vaultTab}" onclick="vaultTab='${t}';cityVault()">${denPlain}${t}</button>`).join('')}</div>
  <div class="satchel-scroll"><div class="satchel-grid">${bagPad(mine.map(tile('b')))}</div></div>
- <div class="satchel-foot"><span>Capacity: ${r.bagUsed(S)}/${r.bagCapacity}</span><button onclick="bagSortOpen(cityVault)">Sort</button></div>
+ <div class="satchel-foot"><span class="${r.bagUsed(S)>r.bagCapacity?'bag-over':''}">Capacity: ${r.bagUsed(S)}/${r.bagCapacity}</span><button onclick="bagSortOpen(cityVault)">Sort</button></div>
  ${satchelNav('Warehouse')}</section>`;
 }
 // ---- Devour: spare equipment feeds the Glimmer Maw ------------------------------------------------------------------
@@ -463,7 +463,7 @@ function craftPreview(slot){
  ${Object.keys(d.perfect).length?`<h3>Perfect Stat</h3><div class="gc-rows gc-perf">${rows(d.perfect,true)}</div>`:''}
  <h3>Gem Stat</h3><div class="gc-rows gc-gem"><p>◇ <span>Empty socket (${gemKey})</span></p><p>◇ <span>Empty socket (${gemKey})</span></p><p>◇ <span>Empty socket (${gemKey})</span></p></div>
  <p class="gc-note">Made from ${from.name} pieces (Gear Power ${fmt(gearCP(before))}). It keeps the highest enhancement and gems of the pieces you put in.</p>
- <div class="gc-foot"><span>${esc(S.name||'Reina')}</span><b>${t.tier} Tier ${pieces}</b></div></div>`);
+ <div class="gc-foot"><span>${esc(heroNm())}</span><b>T${t.tier} ${pieces}</b></div></div>`);
  $('#modal')?.classList.add('gc-pop');
 }
 const craftPool=()=>WonderGear.craftInputs(S,craftGroup,craftTier,craftRank,craftRoute);
@@ -967,7 +967,7 @@ function guildArtVars(){const root=document.documentElement;if(!root?.style?.set
 const gldIcon=n=>'<i class="gld-ico" style="background-position:'+(n%4)/3*100+'% '+Math.floor(n/4)*100+'%"></i>';
 const gldCrest=c=>'<i class="gld-ico gld-crest" style="background-position:0% 0%;filter:hue-rotate('+[0,110,210,300][c]+'deg)"></i>';
 const guildBossArt='guardian-t21';
-const gldPower=n=>n>=1e6?(n/1e6).toFixed(1).replace(/\.0$/,'')+'M':n>=1e4?Math.round(n/1e3)+'K':fmt(n);
+const gldPower=n=>n>=1e12?(n/1e12).toFixed(2).replace(/\.?0+$/,'')+'T':n>=1e9?(n/1e9).toFixed(2).replace(/\.?0+$/,'')+'B':n>=1e6?(n/1e6).toFixed(1).replace(/\.0$/,'')+'M':n>=1e4?Math.round(n/1e3)+'K':fmt(n);
 function guildGo(page,tab){guildPage=page;if(tab)guildTab=tab;if(screen==='cityGuild')cityGuild();else go('cityGuild')}
 function guildJoinPick(id){if(WonderGear.guildJoin(S,id)){WonderGear.socialNote(S,'Joined the guild '+S.guild.name+'.');save();guildPage='Info';guildTab='Info';cityGuild()}}
 // Guild pop-ups are light cards (bw-pop sk-pop + gld-pop, CSS "Guild rooms, light look").
@@ -1827,7 +1827,7 @@ function cityForge(){
    panel='<h3>Basic Bonus</h3><div class="smith-summary">'+rows(details.base)+'</div><h3>Enhancement Bonus</h3><div class="smith-summary">'+(rows(details.enhancement)||'0')+'</div><h3>Set Bonus</h3>';
   }
  }
- const rail=pieces.map(x=>'<button aria-pressed="'+(e===x)+'" onclick="smithUid='+x.uid+';cityForge()"><small>'+r.catalog[x.template].name+'</small>'+tile(x)+'<small>+'+x.enhance+'</small></button>').join('');
+ const rail=pieces.map(x=>'<button aria-pressed="'+(e===x)+'" onclick="smithUid='+x.uid+';cityForge()"><small>'+esc(r.catalog[x.template].name.replace(/ Ascendant \d+/,''))+'</small>'+tile(x)+'<small>+'+x.enhance+'</small></button>').join('');
  const icons=['hud-forge','hud-gems','hud-gear','hud-reinforce','hud-rank'];
  const old=$('.smith-rail')?.scrollLeft||0;
  $('#main').innerHTML='<section class="spirit-room companion-room smith-room" data-forge="'+page+'"><div class="satchel-top"><strong>Forge</strong>'+[['gold',S.gold],['pearl',S.pearls||0],['prism',S.scales]].map(([i,n])=>'<span>'+uiIcon(i)+fmt(n)+'</span>').join('')+'</div><div class="smith-scene"><div class="smith-rune"></div>'+scene+(e?tile(e):'No equipment')+'</div><div class="smith-panel">'+panel+'</div><div><button class="spirit-gold" disabled>'+action+'</button></div><div class="smith-rail">'+rail+'</div><div class="companion-modes">'+smithPages[page].map(m=>'<button aria-pressed="'+(m===sub)+'" onclick="smithTab(\''+page+'\',\''+m+'\')">'+m+'</button>').join('')+'</div><div class="spirit-nav"><button data-back aria-label="Back to city" onclick="go(\'home\')">‹</button>'+Object.keys(smithPages).map((p,i)=>'<button aria-pressed="'+(p===page)+'" onclick="smithTab(\''+p+'\')">'+artImage(icons[i],'')+p+'</button>').join('')+'</div></section>';

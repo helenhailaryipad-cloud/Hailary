@@ -202,7 +202,7 @@ function rrHint(id, from) {
   if (i < 0) return '';
   if (!mine) return `<button class="rr-hint off" onclick="rankRushOpen('rank','${from}')">${denPlain}<small>Ranking Rush</small><b>${esc(RankRush.themes[i].name)}: ${RR_DAYS[i]}</b></button>`;
   const r = RankRush.rank(S), ahead = r.rank > 1 ? r.field[r.rank - 2] : null, unit = RankRush.unitOf(th);
-  return `<button class="rr-hint" onclick="rankRushOpen('rank','${from}')">${denPlain}<small>Current Ranking: ${r.n ? r.rank : '—'}</small>${ahead ? `<b>No.${r.rank - 1}</b><em>Use <u>${fmt(ahead.n - r.n + 1)}</u> more <i>${esc(unit)}</i></em>` : r.n ? '<b>No.1</b><em>You lead today!</em>' : `<b>Join today</b><em>Use <i>${esc(unit)}</i></em>`}</button>`;
+  return `<button class="rr-hint" onclick="rankRushOpen('rank','${from}')">${denPlain}<small>Ranking Rush · now ${r.n ? 'No.' + r.rank : '—'}</small>${ahead ? `<em>Use <u>${fmt(ahead.n - r.n + 1)}</u> more <i>${esc(unit)}</i> for <b>No.${r.rank - 1}</b></em>` : r.n ? '<em><b>No.1</b> · you lead today!</em>' : `<em>Use <i>${esc(unit)}</i> to join</em>`}</button>`;
 }
 function rrTabTag(id) { return typeof RankRush !== 'undefined' && RankRush.theme().id === id ? '<i class="rr-tabtag">Ranking Rush</i>' : ''; }
 function rankRushHome() {

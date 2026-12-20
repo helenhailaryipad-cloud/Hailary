@@ -21,6 +21,7 @@ function valid(s){return s&&s.version===1&&(s.xpc===undefined||s.xpc===2||s.xpc=
 function retireLeaflightBow(s){const a=s.atelier,w=a?.weapon;if(w&&w!==11)return s;if(a)delete a.weapon;const f=s.reinaFashion??={owned:0,equipped:0};f.owned|=4;f.equipped|=4;return s}
 // Wishes retired (2026-12-14, user: "remove wishes, move everything to Moon Pearls"): saved wishes become pearls once, 5 : 1.
 const WISH_PEARL=5;function wishesToPearls(s){if(s.tickets>0){s.pearls=(s.pearls||0)+Math.round(s.tickets/WISH_PEARL);s.tickets=0}return s}
+function heroNm(){const n=(typeof S!=='undefined'&&S&&S.name)||'Reina';return /^[A-Z]{2,}$/.test(n)?n[0]+n.slice(1).toLowerCase():n}
 function normalizeAdventure(s){WonderProgress.migrate(s);wishesToPearls(s);if(/^(reyna|reina)$/i.test(s.name))s.name='REINA';globalThis.WonderGear.repairLoadout(s);return retireLeaflightBow(s)}
 // repairSave (2026-12-15, iPad check): one optional field that fails its check (a shop key the validator did not expect) used to throw the WHOLE save away on reload. Now every field that passes is kept, the rest fall back to the defaults, and the original is kept under KEY+'-broken'.
 function repairSave(v){try{if(!v||typeof v!=='object'||Array.isArray(v))return null;if(valid(v))return v;let c=defaults();const keys=Object.keys(v),left=[...keys];for(let pass=0;pass<3&&left.length;pass++)for(const k of [...left]){const t={...c,[k]:v[k]};let ok=false;try{ok=valid(t)}catch{}if(ok){c=t;left.splice(left.indexOf(k),1)}}return left.length*2<keys.length&&valid(c)?c:null}catch{return null}}
@@ -1596,7 +1597,7 @@ function homeMenu(kind,btn){
 }
 // Elite Sale as a plain promo icon beside Blossom Vow (user 2026-12-07: the big card was "colourful like a newspaper"):
 // painted icon + caption + time-left chip like Blossom Vow; opens the sale on its first tab.
-function eliteLeftLabel(){try{const ms=Math.max(0,WonderGear.supremeSale().end-Date.now()),d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5);return d?d+' d '+h+' h':h+' h '+Math.floor(ms%36e5/6e4)+' m'}catch{return ''}}
+function eliteLeftLabel(){try{const ms=Math.max(0,WonderGear.supremeSale().end-Date.now()),d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5);return d?d+'d '+h+'h':h+'h '+Math.floor(ms%36e5/6e4)+'m'}catch{return ''}}
 // Home captions stay one short line (2026-12-18, one look for every home icon); the full name stays in aria-label.
 const HOME_SHORT={'Holiday Shop':'Holiday','Top-up Fest':'Fest','Treasure Hunt':'Treasure','Blossom Vow':'Vow','Elite Sale':'Elite Sale','Isle Expedition':'Expedition','Mythic Pets':'Mythic','Sky Sprint':'Sprint'};
 function homeCap(l){return HOME_SHORT[l]||l}
@@ -1995,3 +1996,7 @@ function quickPlus(){document.querySelectorAll('#main button.wg-fe, #main button
 (function(){const typing=t=>t&&t.closest&&t.closest('input,textarea,[contenteditable=""],[contenteditable=true]');
  document.addEventListener('selectstart',e=>{if(!typing(e.target))e.preventDefault()});
  document.addEventListener('contextmenu',e=>{if(!typing(e.target))e.preventDefault()})})();
+
+// Fixed corner buttons follow the game's own left edge when the iPad is turned sideways (the stage is centred there).
+function stageLeftVar(){const st=document.getElementById('stage');if(st)document.documentElement.style.setProperty('--stl',Math.max(0,Math.round(st.getBoundingClientRect().left))+'px')}
+if(typeof window!=='undefined'&&typeof MutationObserver!=='undefined'){addEventListener('resize',stageLeftVar);new MutationObserver(()=>requestAnimationFrame(stageLeftVar)).observe(document.body,{attributes:true,attributeFilter:['data-screen']});setTimeout(stageLeftVar,300)}

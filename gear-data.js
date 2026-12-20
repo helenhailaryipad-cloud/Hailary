@@ -1426,6 +1426,7 @@ function mailRead(s,id){const v=socialState(s),m=v.mail.find(m=>m.id===id);if(!m
 function chatFeed(s,channel,now=Date.now(),count=24){
  channel=chatOld[channel]||channel;
  const v=socialState(s,now),out=[],slot=Math.floor(now/socialRules.chatEvery),pool=socialFolk.filter(f=>!v.blocked.includes(f.id));
+ const salt=hashOf(channel)>>>0,pick=(k,len,x)=>{const P=[7,11,13,17,19,23].find(p=>len%p)||1;return ((k%len)*P+salt+x)%len};// a line or speaker never repeats in the next few slots
  const mix=k=>{const h=Math.imul(hashOf(channel+k),2654435761)>>>0;return [h,Math.imul(h^(h>>>15),2246822519)>>>0]};
  if(channel==='System'){
   out.push({ch:'System',from:'sys',kind:'sys',text:'Welcome to Sky Garden! Everyone in this chat is an AI adventurer.',t:0});
@@ -1435,19 +1436,19 @@ function chatFeed(s,channel,now=Date.now(),count=24){
   const squad=squadOf(s);
   for(let k=slot-count+1;k<=slot;k++){
    const [h,g]=mix(k),t=k*socialRules.chatEvery;
-   if(channel==='Squad'){if(!squad.length||h%2)continue;out.push({ch:channel,kind:'chat',from:squad[g%squad.length],text:chatLines[(h>>>7)%chatLines.length],t});continue}
-   const f=pool[g%pool.length];
+   if(channel==='Squad'){if(!squad.length||h%2)continue;out.push({ch:channel,kind:'chat',from:squad[g%squad.length],text:chatLines[pick(k,chatLines.length,0)],t});continue}
+   const f=pool[pick(k,pool.length,3)];
    if(channel==='Guild'){
-    if(h%3===0)out.push({ch:channel,kind:'chat',from:f.id,text:guildLines[(h>>>7)%guildLines.length],t});
+    if(h%3===0)out.push({ch:channel,kind:'chat',from:f.id,text:guildLines[pick(k,guildLines.length,0)],t});
     else{const roll=1+(h>>>5)%99,top=h%3===1;out.push({ch:channel,kind:'roll',from:f.id,roll,text:top?'rolled highest this round! Bonus: T'+(1+(g>>>4)%8)+'·'+slots[(g>>>9)%slots.length].name+' ('+gearRanks[2+(g>>>13)%3].name+')':'rolled '+roll+' this round',t})}
    }else if(channel==='X-server'){
     const q=quizBook[Math.floor(k/24)%quizBook.length];
     if(k%24===0)out.push({ch:channel,kind:'quiz',from:'sys',text:q.q,t});
     else if(k%24<4)out.push({ch:channel,kind:'chat',from:f.id,srv:10+g%90,fac:g%4,text:(h%4?q.a:quizBook[(h>>>3)%quizBook.length].a),t});
     else if(k%24===4)out.push({ch:channel,kind:'quiz',from:'sys',text:'The riddle has come to an end. The answer was: '+q.a+'. Thanks for playing, adventurers!',t});
-    else out.push({ch:channel,kind:'chat',from:f.id,srv:10+g%90,fac:g%4,text:chatLines[(h>>>7)%chatLines.length],t});
-   }else if(channel==='Faction')out.push({ch:channel,kind:'chat',from:f.id,text:factionLines[(h>>>7)%factionLines.length],t});
-   else out.push({ch:channel,kind:'chat',from:f.id,text:chatLines[(h>>>7)%chatLines.length],t});
+    else out.push({ch:channel,kind:'chat',from:f.id,srv:10+g%90,fac:g%4,text:chatLines[pick(k,chatLines.length,0)],t});
+   }else if(channel==='Faction')out.push({ch:channel,kind:'chat',from:f.id,text:factionLines[pick(k,factionLines.length,0)],t});
+   else out.push({ch:channel,kind:'chat',from:f.id,text:chatLines[pick(k,chatLines.length,0)],t});
   }
  }
  for(const c of v.chat)if(c.ch===channel)out.push({kind:'chat',...c});
