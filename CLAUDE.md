@@ -6009,3 +6009,25 @@ rewarded runs `runTake('dash')` 2 a UTC day (`runGames`), not in the ARCADE rota
   Costume `jnaurora` (EUR 9.99), Aurora Snow Owl mount `aurora-owl` (14.99), Ice Lantern Wings `fashion-wing-47` (12.99, SR, branching ice with
   hanging lanterns, `WING_FLAP` .57, `WING_FX` snow), two weekly packs. Same pipeline as the Jan-Feb costumes; the `jn` group pairs from 500
   (`<art>-fights-500`, `<art>-riders-500`). Carnival Plume Wings 46 are SR in `WingUp.rarity` too (were read as UR). Placeholders.
+
+## Polish pass (2026-12-20)
+User: "polish many small details". Swept every screen and ~200 pop-ups at 820 x 1180 and 1180 x 820 (text clipped, NaN / stray decimals,
+pop-ups off screen, page errors) and looked at them. Fixed:
+- Dungeon / Cloud War hit numbers no longer pile up: at most `DMG_LIVE` 5 on screen (the oldest fades at once), each in its own row of a stack
+  over the enemy (`DMG_ROW` 44 px, left / right in turn, rise only 16 px; world.js `battleDamage`, dungeon-crawl.js `crawlNumber`). Damage taken
+  / heals show with thousands separators.
+- Every pop-up closes with its cross only: the extra round "back to menu" icon under `modal()` cards is hidden (CSS "Every pop-up closes with its
+  cross"); the gear item card got its cross back (it had only that icon).
+- Landscape: the fixed top-left back icon follows the game's left edge (`--stl` set by `stageLeftVar` in app.js on resize / screen change).
+- Ranking Rush hint in the rooms is two compact lines ("Ranking Rush · now No.N", "Use N more <material> for No.M") and the side buttons start
+  under it (it covered Aegis' Shown / Transform disc on Shield day).
+- Material dungeon "Number of purchases" below SVIP 4 says when extra attempts open instead of "Spend 0 prisms to buy 0"; the stepper stops at
+  what can be bought.
+- Texts: hero name instead of "REINA" in the EXP Forest, battle log and HUD (`heroNm()`: an all-caps name reads "Reina"); Cloud War lock card /
+  Guide no longer say "every hour"; Character page "RSL" (a reference word) is "Crit RES", percents show 313% / 17.5% / 1.55%; guild power in B / T
+  (was 9249.5M); home time lines all "1h 58m" / "3d 1h" (Vow and Elite Sale had "1 h 58 m"); Bag capacity over the limit turns red with "full,
+  Devour spares".
+- Chat feed never repeats a line or a speaker in the next slots (`pick` in `chatFeed`; the same tip came twice in a row).
+- The beginner-tips sprite is Flick now (an AI adventurer in the chat is also called Pip).
+- Elder Glyphs: the Willpower pill sits under the Smelt / Quick Equip / Skills row (it covered them); Forge slot rail drops "Ascendant N" from names;
+  Titans strip names a little smaller so they fit.

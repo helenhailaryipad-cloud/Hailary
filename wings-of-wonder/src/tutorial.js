@@ -1,15 +1,15 @@
 'use strict';
-// Beginner tips (2026-12-14, user: "yes, the first hints"). Pip, a little lantern sprite (art comp-elf-firefly), walks a new hero through
+// Beginner tips (2026-12-14, user: "yes, the first hints"). Flick (was Pip until 2026-12-20: an AI adventurer has that name), a little lantern sprite (art comp-elf-firefly), walks a new hero through
 // the first minutes: first guardian, the pet, the Upgrade Hall, the free Star Rites pull, the Daily tasks, then a starter gift.
 // The layer never blocks taps: a glowing ring and a hand point at the button, a bubble says what to do, "Skip tips" ends it.
 // Optional save S.tut {s: step, b: baseline numbers of the step} or {d: 1} when finished / skipped. Placeholders.
 const Tutorial = {
-  guide: 'comp-elf-firefly', name: 'Pip',
+  guide: 'comp-elf-firefly', name: 'Flick',
   gift: { gold: 2000, prisms: 100, bag: [['chest1', 2], ['petTreat', 10]] },
   // Each step: screens -> [selector to point at, text]; done(s, b) ends it; ok = the bubble has a "Got it" button that ends it.
   steps: [
     { id: 'hunt', done: (s, b) => (s.dungeonWins || 0) > b.w, at: {
-      home: ['.city-jobs button[onclick*="dungeons"]', 'Hello, {name}! I am Pip. Guardians threaten the sky isles. Tap Hunting to face your first one.'],
+      home: ['.city-jobs button[onclick*="dungeons"]', 'Hello, {name}! I am Flick. Guardians threaten the sky isles. Tap Hunting to face your first one.'],
       dungeons: ['.rl-go', 'The Try-out guardian is free once a day. Tap Proceed Now.'],
       dungeon: ['#skillAuto:not(.on):not([aria-pressed="true"])', 'Tap Auto: you fight by yourself and use your skills in turn.', 'Watch the fight! Beat the guardian and walk through the golden door.'] } },
     { id: 'back', done: (s, b, scr) => scr === 'home', at: {
@@ -87,7 +87,7 @@ function tutSkip() { Tutorial.skip(S); save(); tutHide(); }
 function tutEnd() {
   if (S.tut?.d) return; Tutorial.finish(S); save();
   const g = Tutorial.gift;
-  resultShow({ title: 'Ready to fly!', kicker: 'Pip\'s starter gift', stars: 3, win: true, body: `<p class="tut-end">You know the way now. Grow stronger every day, and the sky isles are yours!</p><div class="wr-prizes tut-prizes">${[tutPrize('gold', g.gold), tutPrize('prisms', g.prisms), ...g.bag.map(([id, n]) => tutPrize(id, n))].join('')}</div>`, buttons: [['Thank you, Pip!', 'gold', '']] });
+  resultShow({ title: 'Ready to fly!', kicker: 'Flick\'s starter gift', stars: 3, win: true, body: `<p class="tut-end">You know the way now. Grow stronger every day, and the sky isles are yours!</p><div class="wr-prizes tut-prizes">${[tutPrize('gold', g.gold), tutPrize('prisms', g.prisms), ...g.bag.map(([id, n]) => tutPrize(id, n))].join('')}</div>`, buttons: [['Thank you, Pip!', 'gold', '']] });
 }
 function tutPrize(id, n) { try { if (id === 'gold') return `<span class="wr-prize">${uiIcon('gold')}<b>${fmt(n)}</b><small>Gold</small></span>`; if (id === 'prisms') return `<span class="wr-prize">${artImage('ui-prism', 'Prisms')}<b>${fmt(n)}</b><small>Prisms</small></span>`; const it = WonderGear.bagItems.find(i => i.id === id); return `<span class="wr-prize">${bagIcon(id)}<b>×${n}</b><small>${esc(it?.name || id)}</small></span>`; } catch { return ''; } }
 function tutRestart() { Tutorial.restart(S); save(); tutKey = ''; go('home'); }

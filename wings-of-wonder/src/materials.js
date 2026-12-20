@@ -251,9 +251,10 @@ function matBuyPop(id = matPick) {
   const lv = typeof Patron !== 'undefined' ? Patron.level(S) : 0;
   let nx = -1; if (typeof Patron !== 'undefined') for (let k = lv + 1; k < Patron.perks.matBuy.v.length; k++) if (Math.min(MatDun.buyMax, MatDun.buyBase + Patron.perks.matBuy.v[k]) > max) { nx = k; break; }
   const crown = (n, txt, cls) => `<div class="mb-lv ${cls}"><span>👑<b>SVIP ${n}</b></span><small>${txt}</small></div>`;
-  popup(`<div class="md-pop mb-pop"><h2>Number of purchases</h2><p>Spend <b>${fmt(matBuyN * MatDun.buyPrice)}</b> prisms to buy <b>${matBuyN}</b> ${esc(d.name)} attempt${matBuyN === 1 ? '' : 's'}?</p>
+  const head = max ? (room ? `Spend <b>${fmt(matBuyN * MatDun.buyPrice)}</b> prisms to buy <b>${matBuyN}</b> ${esc(d.name)} attempt${matBuyN === 1 ? '' : 's'}?` : `All of today's extra ${esc(d.name)} attempts are bought. More at 00:00 UTC.`) : `Extra ${esc(d.name)} attempts can be bought from <b>SVIP ${nx > 0 ? nx : 4}</b>. Today you still have the free ones.`;
+  popup(`<div class="md-pop mb-pop"><h2>Number of purchases</h2><p>${head}</p>
     <div class="mb-row">${crown(lv, `Can buy <b>${b}/${max}</b> a day`, 'now')}${nx > 0 ? `<i>➜</i>${crown(nx, `Can buy <b>${Math.min(MatDun.buyMax, MatDun.buyBase + Patron.perks.matBuy.v[nx])}</b> a day`, 'next')}` : ''}</div>
-    <div class="mb-step"><button onclick="matBuyN=Math.max(1,matBuyN-1);matBuyPop(matBuyId)">${denPlain}−</button><b>${matBuyN}</b><button onclick="matBuyN++;matBuyPop(matBuyId)">${denPlain}+</button></div>
+    ${room ? `<div class="mb-step"><button ${matBuyN <= 1 ? 'disabled' : ''} onclick="matBuyN=Math.max(1,matBuyN-1);matBuyPop(matBuyId)">${denPlain}−</button><b>${matBuyN}</b><button ${matBuyN >= room ? 'disabled' : ''} onclick="matBuyN++;matBuyPop(matBuyId)">${denPlain}+</button></div>` : ''}
     <div class="den-actions"><button class="den-gold" onclick="$('#modal').close();go('patron')">${denPlain}Upgrade SVIP</button><button class="den-gold" ${!room || (S.scales || 0) < matBuyN * MatDun.buyPrice ? 'disabled' : ''} onclick="matBuy()">${denPlain}Buy Now</button></div></div>`);
 }
 function matBuy() { let n = 0; for (let k = 0; k < matBuyN; k++) if (MatDun.buy(S, matBuyId)) n++; if (!n) return toast('Not enough prisms or no purchases left today'); save(); $('#modal').close(); toast('+' + n + ' attempt' + (n === 1 ? '' : 's')); render(); }

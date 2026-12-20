@@ -113,7 +113,7 @@ function petSupport(g,dt){
  // Mount skills Hearthmane / Verdant Stride: a heal every CompUp.mountEvery seconds while the hero fights.
  if(typeof CompUp!=='undefined'&&typeof S!=='undefined'&&a.engaged&&!a.exitReady&&g.hp>0&&g.hp<g.maxhp&&(CompUp.mountOn(S,0)||CompUp.mountOn(S,1))){
   a.mountCd=(a.mountCd??CompUp.mountEvery)-dt;
-  if(a.mountCd<=0){a.mountCd=CompUp.mountEvery;const h=Math.min(g.maxhp-g.hp,CompUp.mountHeal(S,g.maxhp));if(h>0){g.hp+=h;if(!g.auto)g.particles.push({text:'+'+h,x:a.hero.x,y:a.hero.y-110,color:'#9dff8a',life:1})}}}
+  if(a.mountCd<=0){a.mountCd=CompUp.mountEvery;const h=Math.min(g.maxhp-g.hp,CompUp.mountHeal(S,g.maxhp));if(h>0){g.hp+=h;if(!g.auto)g.particles.push({text:'+'+fmt(Math.round(h)),x:a.hero.x,y:a.hero.y-110,color:'#9dff8a',life:1})}}}
  if(a.exitReady||!a.engaged||g.enemy.hp<=0||g.transition>0){g.poison=null;return false}
  if(g.poison){if(g.clock>=g.poison.until)g.poison=null;else{g.poison.acc+=dt;if(g.poison.acc>=1){g.poison.acc-=1;
   g.particles.push({text:'POISON',x:a.enemy.x+30,y:a.enemy.y-120,color:'#b98cff',life:.8});battleDamage(Math.max(1,Math.round(g.enemy.maxhp*WonderGear.talentNums.poisonShare)));if(g.ended||a.exitReady||g.transition>0)return true}}}
@@ -124,7 +124,7 @@ function petSupport(g,dt){
    if(a.petShots)a.petShots.push({x:a.hero.x+26,y:a.hero.y-96,tx:a.enemy.x,ty:a.enemy.y-(g.enemy.boss?110:70),life:.3,max:.3,color:'#9be8ff',sz:.8});
    battleDamage(Math.max(1,Math.round(g.elfAtk*CompUp.sparkShare)),false,'pet');if(g.ended||a.exitReady||g.transition>0)return true}}
  const pets=crawlPets(g);
- if(pets.length&&!a.petsHailed){a.petsHailed=true;battleLog(pets.map(p=>item(p.id).name).join(', ')+(pets.length>1?' fight':' fights')+' beside REINA.');}
+ if(pets.length&&!a.petsHailed){a.petsHailed=true;battleLog(pets.map(p=>item(p.id).name).join(', ')+(pets.length>1?' fight':' fights')+' beside '+heroNm()+'.');}
  // Pet's Ultimate (user 2026-12-11, photo of the reference's fight with the pet's "Blazing Inferno" banner): every
  // PET_ULT_EVERY seconds of fighting the lead pet unleashes its ultimate for PET_ULT_MUL of its bolt; a banner with the pet
  // and the skill's name sweeps across the hall (drawPetUlt). Placeholders.
@@ -429,7 +429,7 @@ drawCrawlHud(c,g,color);}
 const CRAWL_NUM={'':[38,'#ffffff','#ffe7a6','#4a2a08'],crit:[54,'#fff3a0','#ff9a1e','#6a2400'],burst:[46,'#fff6c8','#ffc23e','#5a3208'],pet:[34,'#f2e6ff','#b98cff','#34185e'],ult:[62,'#fff4c0','#ff6a2a','#5a1400']};
 function crawlNumber(c,p){
  const st=CRAWL_NUM[p.kind]||CRAWL_NUM[''],age=1.15-p.life,moving=motionAllowed(),pop=moving&&age<.14?1.45-age/.14*.45:1;
- const y=p.y-(moving?52*Math.min(1,age/1.15)*(2-Math.min(1,age/1.15)):0);
+ const y=p.y-(moving?(p.row!=null?16:52)*Math.min(1,age/1.15)*(2-Math.min(1,age/1.15)):0);
  c.save();c.globalAlpha=Math.max(0,Math.min(1,p.life*3.2));c.translate(p.x,y);c.scale(pop,pop);c.textAlign='center';c.textBaseline='alphabetic';c.lineJoin='round';
  const size=st[0];let x0=0;
  if(p.kind==='crit'){c.font='900 '+Math.round(size*.5)+'px WonderDisplay,Arial Black,sans-serif';const cw=c.measureText('Crit').width;c.font='900 '+size+'px WonderDisplay,Arial Black,sans-serif';const nw=c.measureText(p.text).width;x0=(cw+6)/2;

@@ -166,7 +166,7 @@ function vwTile(k, n) {
 }
 function vwTiles(give) { if (typeof bagArtVars === 'function') bagArtVars(); return Object.entries(give || {}).map(([k, n]) => vwTile(k, n)).join(''); }
 function vwClock(ms) { const s = Math.max(0, Math.floor(ms / 1000)); return String(Math.floor(s / 3600)).padStart(2, '0') + ':' + String(Math.floor(s % 3600 / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
-function vowLeftLabel(now = Date.now()) { const s = Math.max(0, Vow.ends(Vow.period(now)) - now) / 1000, d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600); return d ? d + ' d ' + h + ' h' : h + ' h ' + Math.floor(s % 3600 / 60) + ' m'; }
+function vowLeftLabel(now = Date.now()) { const s = Math.max(0, Vow.ends(Vow.period(now)) - now) / 1000, d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600); return d ? d + 'd ' + h + 'h' : h + 'h ' + Math.floor(s % 3600 / 60) + 'm'; }
 function vowCountText(now = Date.now()) { const d = Vow.day(now); return Vow.closed(now) ? 'Ranking closed · new day in ' + vwClock((d + 1) * 864e5 - now) : 'Ranking closes in ' + vwClock(Vow.closeAt(d) - now); }
 // State with the clock applied; a closed day's ranking reward is mailed once (event items go straight to S.vow).
 function vowState() {

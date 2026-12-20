@@ -5760,7 +5760,7 @@ body[data-screen=collection] #stage .collection-grid .art > .raised-wing-pair { 
 
 /* The section picker sits above the item. Only its parchment and the card receive taps. */
 #stage #modal.gear-modal[open]{overflow:visible;border:0;background:transparent;box-shadow:none;padding:0}
-#stage #modal.gear-modal > .dialog-dismiss{display:none}
+/* gear item dialog keeps its close cross (2026-12-20) */
 #stage #modal.gear-modal .sheet-card{display:block;overflow:hidden;background:#34463e;border:1px solid #cab37c;border-radius:12px;box-shadow:0 8px 30px #18231d55}
 #stage #modal.gear-modal .gear-detail-header{padding-inline-end:12px}
 #stage #modal.gear-modal .sheet-menu{
@@ -19405,7 +19405,7 @@ html body[data-playing] #stage #main .game-action-dock #gameHelp{display:none!im
 
 /* Back always top left (2026-12-11, user: "yes, and one size"): rooms that kept their back icon in the bottom bar now pin it to the
    top-left corner of the screen; the bar closes the gap. */
-html body:is([data-screen=blessings],[data-screen=burrow],[data-screen=character],[data-screen=cityBag],[data-screen=cityCompanion],[data-screen=cityContest],[data-screen=cityCraft],[data-screen=cityDevour],[data-screen=cityExplore],[data-screen=cityForge],[data-screen=cityGameplay],[data-screen=cityGuild],[data-screen=cityPet],[data-screen=citySkin],[data-screen=citySocial],[data-screen=citySummon],[data-screen=citySupreme],[data-screen=cityVault],[data-screen=cloudWar],[data-screen=eliteSale],[data-screen=heroes],[data-screen=jungle],[data-screen=pairs],[data-screen=rites],[data-screen=siege],[data-screen=vow],[data-screen=wishwell]) #stage #main button[data-back][data-back][data-back][data-back]{position:fixed!important;top:10px!important;left:10px!important;right:auto!important;bottom:auto!important;z-index:60!important;transform:none!important}
+html body:is([data-screen=blessings],[data-screen=burrow],[data-screen=character],[data-screen=cityBag],[data-screen=cityCompanion],[data-screen=cityContest],[data-screen=cityCraft],[data-screen=cityDevour],[data-screen=cityExplore],[data-screen=cityForge],[data-screen=cityGameplay],[data-screen=cityGuild],[data-screen=cityPet],[data-screen=citySkin],[data-screen=citySocial],[data-screen=citySummon],[data-screen=citySupreme],[data-screen=cityVault],[data-screen=cloudWar],[data-screen=eliteSale],[data-screen=heroes],[data-screen=jungle],[data-screen=pairs],[data-screen=rites],[data-screen=siege],[data-screen=vow],[data-screen=wishwell]) #stage #main button[data-back][data-back][data-back][data-back]{position:fixed!important;top:10px!important;left:calc(var(--stl,0px) + 10px)!important;right:auto!important;bottom:auto!important;z-index:60!important;transform:none!important}
 /* Gameplay's bottom bar blurred its backdrop, which pinned the fixed back button inside the bar. */
 body[data-screen=cityGameplay] #stage .spirit-nav:has(>button[data-back]){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 /* ... and what sat in that corner moves right / down to make room for it. */
@@ -20509,7 +20509,7 @@ body[data-screen=album] #stage>#main{inset:0!important;width:100%;height:100%;pa
 #main .al-room button.al-tab.fish{background:linear-gradient(90deg,#7fc4e6,#4f93cf)}
 .al-tab .al-dot{top:-4px;right:-4px}
 .al-bottom{display:flex;align-items:center;gap:3cqw;padding:1.2cqh 3cqw 2.2cqh}
-body[data-screen=album] .al-room>[data-back]{position:fixed!important;left:10px!important;top:10px!important;z-index:5}
+body[data-screen=album] .al-room>[data-back]{position:fixed!important;left:calc(var(--stl,0px) + 10px)!important;top:10px!important;z-index:5}
 .al-ribbon{left:calc(66px - 2.4cqw)!important}
 #main .al-room button.al-bb{margin:0 0 0 auto;padding:0;border:none;background:none;box-shadow:none;display:flex;flex-direction:column;align-items:center;color:#5a3a1a;font:800 min(2.2cqw,15px) Arial}
 #main .al-room button.al-bb+button.al-bb{margin-left:0}
@@ -22119,7 +22119,7 @@ html body #stage #main .city-hud .city-extra em.fish-shut{color:#f0e6c8!importan
 html body #stage #main .city-hud .city-extra{grid-auto-rows:calc(var(--hglyph) + var(--hcap) * 2.2 + 6px)!important}
 html body #stage #main .city-hud .city-extra .city-icon{display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start}
 /* Elder Isles like the reference's Fallen God Wars (2026-12-18): Willpower, tier chips, a 4-wave fight with a timer and "Obtain" lines */
-.gl-willtop{position:absolute;left:50%;top:2%;transform:translateX(-50%);z-index:3;padding:3px 12px;border-radius:999px;background:#fffdf6e6;border:1.5px solid #e2bf6e;font:800 13px/1.2 Arial,sans-serif;color:#5a3a10;white-space:nowrap}
+.gl-willtop{position:absolute;left:50%;top:calc(2% + 50px);transform:translateX(-50%);z-index:3;padding:3px 12px;border-radius:999px;background:#fffdf6e6;border:1.5px solid #e2bf6e;font:800 13px/1.2 Arial,sans-serif;color:#5a3a10;white-space:nowrap}
 .gl-willtop b{color:#2e7a3a}
 .gl-tchips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0 6px}
 #stage .gl-tchips .gl-tchip{position:relative;display:flex;flex-direction:column;align-items:center;min-width:46px;min-height:0;padding:4px 10px;border-radius:12px;border:1.5px solid #e2bf6e;background:#fffdf6;color:#5a3a10;font:800 14px/1.1 Arial,sans-serif;text-shadow:none;box-shadow:none;width:auto;height:auto}
@@ -23520,3 +23520,14 @@ body .ry-acts button:disabled{background:#eee9dd;border-color:#d3c9b3;color:#8c8
 body[data-screen=dash] #stage{width:min(100%,86dvh)!important;max-width:none!important}
 body[data-screen=dash] #stage>:is(header,nav,footer),body[data-screen=dash] .return-to-menu{display:none!important}
 body[data-screen=dash] #stage>#main{inset:0!important;width:100%;height:100%;padding:0!important;display:block;overflow:hidden}
+
+/* Polish pass (2026-12-20): long names fit their tiles */
+body[data-screen=cityForge] .smith-rail button small:first-child{font-size:.88em!important;letter-spacing:-.01em}
+.ti-card small{font-size:min(2.05cqw,1.36cqh)!important;letter-spacing:-.02em;padding:1px 3px}
+/* Ranking Rush hint in the rooms: two compact lines, the side buttons start under it */
+html body #stage #main .rr-hint:not(.off){width:min(34cqw,23cqh);padding:.35em .45em .45em;border-radius:10px;font-size:min(2.5cqw,1.75cqh)}
+#main .rr-hint:not(.off) em b{font:900 1em Arial;color:#7a2a18!important}
+html body #stage #main .wg-stage:has(.rr-hint:not(.off)) .wg-side{top:min(24.5cqw,16.8cqh)!important}
+/* Every pop-up closes with its cross; no second "back to menu" icon under the card */
+html body #stage #modal .dialog-menu-exit,html body #stage #modal .return-to-menu{display:none!important}
+#main .satchel-foot span.bag-over{color:#c0392b!important;font-weight:900}
