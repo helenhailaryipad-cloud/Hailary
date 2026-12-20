@@ -5997,3 +5997,15 @@ rewarded runs `runTake('dash')` 2 a UTC day (`runGames`), not in the ARCADE rota
 - Optional save `S.dash {best, runs, bg, bs}` (`Dash.valid`). Art (image model) `scripts/art-source/dash/` -> `dash-sky`, `dash-far/-mid/-near`
   (seamless sideways by image quilting), `dash-front` (pre-blurred 2 x 2), `dash-items`, `dash-up|down-<amethyst|aqua|rose>`, `dash-cover` by
   `scripts/build-dash-art.py`; chat preview: `dash-*` in STORE, dash.js in bundle-events after glide.js. Placeholders.
+
+## Small fixes after Starwing Dash (2026-12-20)
+- Talents / companion skills in Storm Brawl and Totem War: `Pvp.meleeHit(f, o, t, gap, r, skill, boost)` (pvp.js) = one stat blow with the same
+  procs as `Pvp.sim` on the mode's real clock (one even blow = `secPer` PvP seconds; per-fighter `ps` state): Sparkstrike, heals, Fury, Riptide,
+  Thornlash, stun (delays the foe's next blow), Tail Whip, Thorns. `Brawl.blowOf` and `warStep` use it; the hero's fighter now gets her save
+  (`Pvp.from(stats(), S.name, S)`); blow pops show the effect word. Storm Brawl test: a 1.15x hero places 5.4 with procs vs 6.6 without.
+- Power counts them: `cpProc(f.pr)` (progression-data.js) multiplies damage a second / effective health in `cpParts`; `stats()` passes
+  `statProcs(save, attack)`. Lv. 882 save: +16% power. `WonderScale.power(L)` x `procMul(L)` (aiProcs of that level), so needs and bots keep pace.
+- Holiday Shop between New Year and Lunar New Year: Ice Lantern Festival (`icefest`, 8-21 Jan): Ice Lantern Costume `jnicelan`, Aurora Skater
+  Costume `jnaurora` (EUR 9.99), Aurora Snow Owl mount `aurora-owl` (14.99), Ice Lantern Wings `fashion-wing-47` (12.99, SR, branching ice with
+  hanging lanterns, `WING_FLAP` .57, `WING_FX` snow), two weekly packs. Same pipeline as the Jan-Feb costumes; the `jn` group pairs from 500
+  (`<art>-fights-500`, `<art>-riders-500`). Carnival Plume Wings 46 are SR in `WingUp.rarity` too (were read as UR). Placeholders.

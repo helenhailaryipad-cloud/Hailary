@@ -146,8 +146,8 @@ for old in OUT.glob(f'{PREFIX}-fight-*.webp'): old.unlink()
 for old in OUT.glob(f'{PREFIX}-fights-*.webp'): old.unlink()
 # Supreme looks pair up in their own files from number 100 (full size, asset store); the others stay as they were.
 # Star Pact looks (2026-12-15) pair up from number 200 the same way.
-# Holiday Shop looks (`xm...`, 2026-12-16, season.js) from number 300; the Jan-Feb holidays (`hd...`, 2026-12-20) from 400.
-for group, first in (([d for d in sorted(SHEETS) if not d.startswith(('sup', 'pact', 'xm', 'hd'))], 0), ([d for d in sorted(SHEETS) if d.startswith('sup')], 100), ([d for d in sorted(SHEETS) if d.startswith('pact')], 200), ([d for d in sorted(SHEETS) if d.startswith('xm')], 300), ([d for d in sorted(SHEETS) if d.startswith('hd')], 400)):
+# Holiday Shop looks (`xm...`, 2026-12-16, season.js) from number 300; the Jan-Feb holidays (`hd...`, 2026-12-20) from 400, the Ice Lantern Festival (`jn...`) from 500.
+for group, first in (([d for d in sorted(SHEETS) if not d.startswith(('sup', 'pact', 'xm', 'hd', 'jn'))], 0), ([d for d in sorted(SHEETS) if d.startswith('sup')], 100), ([d for d in sorted(SHEETS) if d.startswith('pact')], 200), ([d for d in sorted(SHEETS) if d.startswith('xm')], 300), ([d for d in sorted(SHEETS) if d.startswith('hd')], 400), ([d for d in sorted(SHEETS) if d.startswith('jn')], 500)):
     for n in range(0, len(group), 2):
         pair = group[n:n + 2]; W = SHEETS[pair[0]].width; num = first + n // 2
         atlas = Image.new('RGBA', (W * len(pair), SHEETS[pair[0]].height))

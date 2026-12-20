@@ -10,6 +10,9 @@ const Season = {
     { id: 'xmas', name: 'Winter Wonder Fair', sub: 'Christmas & New Year', from: [12, 15], to: [1, 7], hue: '#d64545', hue2: '#2f8a57',
       items: ['xmsnow', 'xmtree', 'xmpenguin', 'xmelf', 'xmfairy', 'xmangel', 'frostbell-reindeer', 'frostpaw-bear', 'fashion-wing-40', 'fashion-wing-41'],
       weekly: [['xmsnow', 'fashion-wing-40'], ['xmangel', 'fashion-wing-41'], ['xmpenguin', 'frostpaw-bear'], ['xmtree', 'frostbell-reindeer'], ['xmelf', 'xmfairy']] },
+    // Between New Year and Lunar New Year (2026-12-20, user: "no empty shop from 8 to 21 January").
+    { id: 'icefest', name: 'Ice Lantern Festival', sub: 'Winter festival', from: [1, 8], to: [1, 21], hue: '#3a9fd0', hue2: '#9b7be0',
+      items: ['jnicelan', 'jnaurora', 'aurora-owl', 'fashion-wing-47'], weekly: [['jnicelan', 'fashion-wing-47'], ['jnaurora', 'aurora-owl']] },
     // Jan-Feb holidays overlap (2026-12-20): the shop shows a tab per running holiday (`tab`).
     { id: 'lunar', name: 'Lantern Year Festival', sub: 'Lunar New Year', from: [1, 22], to: [2, 15], hue: '#d23a2c', hue2: '#d9a521',
       items: ['hdqipao', 'hdlion', 'fortune-lion'], weekly: [['hdqipao', 'fortune-lion'], ['hdlion', 'fortune-lion'], ['hdqipao', 'hdlion']] },
@@ -36,6 +39,10 @@ const Season = {
     'fashion-wing-41': { kind: 'wings', name: 'Angel Feather Wings', eur: 12.99, art: 'fashion-wing-41' },
     'frostbell-reindeer': { kind: 'mount', name: 'Frostbell Reindeer', eur: 14.99, art: 'mount-icon-frostbell-reindeer' },
     'fashion-wing-40': { kind: 'wings', name: 'Snowflake Wings', eur: 12.99, art: 'fashion-wing-40' },
+    jnicelan: { kind: 'dress', name: 'Ice Lantern Costume', eur: 9.99, art: 'fit-icon-jnicelan' },
+    jnaurora: { kind: 'dress', name: 'Aurora Skater Costume', eur: 9.99, art: 'fit-icon-jnaurora' },
+    'aurora-owl': { kind: 'mount', name: 'Aurora Snow Owl', eur: 14.99, art: 'mount-icon-aurora-owl' },
+    'fashion-wing-47': { kind: 'wings', name: 'Ice Lantern Wings', eur: 12.99, art: 'fashion-wing-47' },
     hdqipao: { kind: 'dress', name: 'Lantern Qipao Costume', eur: 9.99, art: 'fit-icon-hdqipao' },
     hdlion: { kind: 'dress', name: 'Lion Dance Costume', eur: 9.99, art: 'fit-icon-hdlion' },
     'fortune-lion': { kind: 'mount', name: 'Fortune Lion', eur: 14.99, art: 'mount-icon-fortune-lion' },

@@ -83,14 +83,15 @@ def write_at(key, at):
     H.write_text(t)
 riders = sorted((f.stem[len(PREFIX) + 6:], f) for f in CACHE.glob(PREFIX + '-ride-*.png'))
 # Supreme looks' riders (`sup<set>`) go into their own atlases from number 100 (chat asset store).
-at = atlas([r for r in riders if not r[0].startswith(('sup', 'pact', 'xm', 'hd'))], PREFIX + '-riders')
+at = atlas([r for r in riders if not r[0].startswith(('sup', 'pact', 'xm', 'hd', 'jn'))], PREFIX + '-riders')
 at.update(atlas([r for r in riders if r[0].startswith('sup')], PREFIX + '-riders', 100, False))
 at.update(atlas([r for r in riders if r[0].startswith('pact')], PREFIX + '-riders', 200, False))   # Star Pact looks (2026-12-15)
 at.update(atlas([r for r in riders if r[0].startswith('xm')], PREFIX + '-riders', 300, False))   # Holiday Shop looks (2026-12-16)
 at.update(atlas([r for r in riders if r[0].startswith('hd')], PREFIX + '-riders', 400, False))   # Jan-Feb holidays (2026-12-20)
+at.update(atlas([r for r in riders if r[0].startswith('jn')], PREFIX + '-riders', 500, False))   # Ice Lantern Festival (2026-12-20)
 write_at(PREFIX, at)
 if not HERO:
     # Star Rites mounts go last so the places of the older mounts stay the same.
-    LAST = ['hoard-wyrm', 'ember-salamander', 'moon-swan', 'crescent-lynx', 'star-whale', 'meteor-hound', 'petal-qilin', 'bloom-capy', 'frostbell-reindeer', 'frostpaw-bear', 'fortune-lion', 'rose-fawn']
+    LAST = ['hoard-wyrm', 'ember-salamander', 'moon-swan', 'crescent-lynx', 'star-whale', 'meteor-hound', 'petal-qilin', 'bloom-capy', 'frostbell-reindeer', 'frostpaw-bear', 'fortune-lion', 'rose-fawn', 'aurora-owl']
     mounts = sorted(((f.stem[11:], f) for f in CACHE.glob('male-mount-*.png')), key=lambda m: (m[0] in LAST, LAST.index(m[0]) if m[0] in LAST else 0, m[0]))
     write_at('mounts', atlas(mounts, 'male-mounts'))

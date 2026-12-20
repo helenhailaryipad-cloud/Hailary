@@ -229,7 +229,7 @@ vm.runInContext(`{const C=Challenge,s=defaults(),t0=Date.UTC(2026,10,27,8);s.exp
  if(!valid(JSON.parse(JSON.stringify(s))))throw Error('Save with challenge rejected');}`,context);
 vm.runInContext(`
 S=defaults();S.gold=500000;openScreen('fashion');
-if(reinaDresses.length!==84)throw Error('Clothing catalog');
+if(reinaDresses.length!==86)throw Error('Clothing catalog');
 for(const dress of reinaDresses){
   clothingPreview=dress.id;
   if(!reinaLookPath(false,2,dress.id).includes('#registered-'))throw Error('Old body renderer remains');
@@ -584,7 +584,7 @@ console.log('PASS: 100 collectable species, legacy catches, exact duplicate stat
 
 vm.runInContext(`
 S=defaults();S.gold=500000;openScreen('fashion');
-if(fittingDresses.length!==86||fittingHairs.length!==26)throw Error('Registered wardrobe incomplete');
+if(fittingDresses.length!==88||fittingHairs.length!==26)throw Error('Registered wardrobe incomplete');
 for(const {id,outfit,gold} of reinaDresses){
  changeFashionTab('Dresses');clothingPreview=id;
  if(!registeredFashionRoom().includes(outfit==='Moonlit Ballerina'?'Amethyst Lace':outfit))throw Error('Missing garment choice');
@@ -665,7 +665,7 @@ for(const n of vm.runInContext("styleSets.Weapons.names.map((name,i)=>name&&i+1!
 assert.equal(vm.runInContext("WonderGear.stats({...defaults(),reinaFashion:{wingSkin:'fashion-wing-20'}}).shieldHealth-WonderGear.stats(defaults()).shieldHealth",context),vm.runInContext('WonderGear.fashionTraits.wings',context),'New wings give no bonus');
 vm.runInContext(`{
  S=defaults();S.gold=5000;screen='fashion';fashionCategory='Mounts';
- if(mounts.length!==33||chosenMount().id!=='silver-tabby')throw Error('Mount catalog');
+ if(mounts.length!==34||chosenMount().id!=='silver-tabby')throw Error('Mount catalog');
  mountPreview='hoard-wyrm';const g0=S.gold;rideFashionMount();if(ownsMount('hoard-wyrm')||S.gold!==g0)throw Error('Star Rites mount sold for gold');
  mountPreview='moon-unicorn';if(ownsMount('moon-unicorn'))throw Error('Unbought mount owned');
  const gold=S.gold;rideFashionMount();rideFashionMount();
@@ -3053,7 +3053,9 @@ if(apparelCatalog(s).some(x=>x.key==='d:xmsnow'))throw Error('not in Apparel');i
 screen='season';showSeason();S=S0;const t=defaults();t.season={own:['nope'],b:[]};if(valid(t))throw Error('unknown item')}`,context);
 console.log('PASS: Holiday Shop: Christmas window across the new year, items for euros once, pack of the week cheaper and weekly, small stats, mount / wings / costumes owned, never for gold');
 vm.runInContext(`{const Z=Season,s=defaults(),F=Date.UTC(2027,1,10,12),G=Date.UTC(2027,0,25,12),Q=Date.UTC(2027,0,12,12);
-if(Z.open(F).map(e=>e.id).join()!=='lunar,carnival,valentine')throw Error('three holidays at once: '+Z.open(F).map(e=>e.id));if(Z.open(G).map(e=>e.id).join()!=='lunar'||Z.open(Q).length)throw Error('lunar starts on 22 Jan, nothing in mid January');
+if(Z.open(F).map(e=>e.id).join()!=='lunar,carnival,valentine')throw Error('three holidays at once: '+Z.open(F).map(e=>e.id));if(Z.open(G).map(e=>e.id).join()!=='lunar'||Z.open(Q).map(e=>e.id).join()!=='icefest')throw Error('lunar starts on 22 Jan, the Ice Lantern Festival in mid January');
+for(const d of [7,8,21,22]){const o=Z.open(Date.UTC(2027,0,d,12)).map(e=>e.id).join();if(o!==({7:'xmas',8:'icefest',21:'icefest',22:'lunar'})[d])throw Error('January '+d+': '+o)}
+{const t=defaults();for(const id of ['jnicelan','jnaurora','aurora-owl','fashion-wing-47'])if(!Z.grant(t,id,Q)||!Z.owns(t,id))throw Error('icefest '+id);if(!t.mountsOwned.includes('aurora-owl')||!t.reinaFashion.wingSkins.includes('fashion-wing-47')||!valid(t))throw Error('icefest owned');if(Z.grant(defaults(),'jnicelan',G))throw Error('icefest closed after 21 Jan')}
 Z.tab='';if(Z.current(F).id!=='lunar')throw Error('first tab');Z.tab='valentine';if(Z.current(F).id!=='valentine')throw Error('tab');
 if(!Z.grant(s,'hdharlequin',F)||!Z.owns(s,'hdharlequin'))throw Error('an item of another running holiday can be bought');if(Z.grant(s,'hdcupid',G))throw Error('valentine closed in January');
 const p=Z.weekly(Z.current(F),F);if(!p||!p.ids.every(id=>Z.items[id]))throw Error('valentine pack');Z.grant(s,'rose-fawn',F);if(!s.mountsOwned.includes('rose-fawn'))throw Error('fawn');
