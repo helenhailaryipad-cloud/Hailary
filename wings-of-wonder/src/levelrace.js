@@ -75,7 +75,7 @@ const LevelRace = {
   ready(v) { return this.miles.map((m, k) => k).filter(k => !v.got.includes(k) && v.top >= this.miles[k][0]); },
   claim(s, k, now = Date.now()) {
     const v = this.state(s, now), m = this.miles[k];
-    if (!m || v.got.includes(k) || v.top < m[0]) return null;
+    if (!m || v.done || v.got.includes(k) || v.top < m[0]) return null;   // a hero past Lv. 300 at the start never raced
     v.got.push(k); this.pay(s, m[1]); return m[1];
   },
   pay(s, g) {
@@ -130,8 +130,8 @@ function showLevelRace() {
   const rank = LevelRace.rankOf(v, Math.min(now, end)), list = LevelRace.board(v, Math.min(now, end)), i = list.findIndex(x => x.you), ahead = i > 0 ? list[i - 1] : null;
   const pct = Math.min(100, v.top / G * 100), lvNow = LevelRace.level(S);
   const rows = LevelRace.miles.map(([lv, g], k) => {
-    const got = v.got.includes(k), ok = v.top >= lv;
-    const btn = got ? `<span class="lr-done">Claimed ✓</span>` : ok ? `<button class="lr-claim" onclick="lrClaim(${k})">${denPlain}Claim</button>` : `<span class="lr-need">Lv. ${lv}</span>`;
+    const got = v.got.includes(k), ok = !v.done && v.top >= lv;
+    const btn = got ? `<span class="lr-done">Claimed ✓</span>` : ok ? `<button class="lr-claim" onclick="lrClaim(${k})">${denPlain}Claim</button>` : `<span class="lr-need">${v.done ? '—' : 'Lv. ' + lv}</span>`;
     return `<div class="lr-row${ok && !got ? ' ready' : ''}${got ? ' got' : ''}"><span class="lr-flag"><b>${lv}</b><small>Lv.</small></span><div class="lr-gains">${lrGains(g)}</div>${btn}</div>`;
   }).join('');
   const status = v.done ? 'Your hero was already past Lv. ' + G + ' when the race began.' : !live ? 'The race is over: No.' + rank + '.'

@@ -6028,8 +6028,10 @@ pop-ups off screen, page errors) and looked at them. Fixed:
   (was 9249.5M); home time lines all "1h 58m" / "3d 1h" (Vow and Elite Sale had "1 h 58 m"); Bag capacity over the limit turns red with "full,
   Devour spares".
 - Chat feed never repeats a line or a speaker in the next slots (`pick` in `chatFeed`; the same tip came twice in a row).
+- Skyward Sprint: a hero already past Lv. 300 when the race began (`done`) can no longer claim its milestones (they showed Claim).
 - The beginner-tips sprite is Flick now (an AI adventurer in the chat is also called Pip).
-- Elder Glyphs: the Willpower pill sits under the Smelt / Quick Equip / Skills row (it covered them); Forge slot rail drops "Ascendant N" from names;
+- Elder Glyphs: the Willpower pill sits under the Smelt / Quick Equip / Skills row (it covered them); Forge slot rail drops "Ascendant N" from names
+  (and "Spirit Ring" reads "Ring");
   Titans strip names a little smaller so they fit.
 
 ## Limited Editions (2026-12-20)
