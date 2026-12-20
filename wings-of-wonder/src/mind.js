@@ -287,7 +287,7 @@ function showMind() {
     .map(([k, n]) => `<button class="${mindTab === k ? 'on' : ''}" onclick="mindTab='${k}';showMind()">${denPlain}${n}</button>`).join('');
   $('#main').innerHTML = `<section class="mi-room">
     <div class="mi-top"><button class="mi-back" data-back aria-label="Back" onclick="mindBack()">‹</button><h2>Mind</h2>
-      <span class="mi-pow">⚔ ${fmt(Mind.total(S))}</span><div class="mi-wallet">${mindItemTile(Mind.items.essence)}<span class="mi-cost">${mindPearl()}<small><b>${fmt(S.pearls || 0)}</b></small></span></div></div>
+      <span class="mi-pow">⚔ ${fmt(wgCP(Mind.bonus(S)))}</span><div class="mi-wallet">${mindItemTile(Mind.items.essence)}<span class="mi-cost">${mindPearl()}<small><b>${fmt(S.pearls || 0)}</b></small></span></div></div>
     <div class="mi-stage" style="--mi-bg:url('${artPath('mind-bg')}')">${discs}
       ${open ? '' : `<div class="mi-lock"><b>Opens at hero Lv. ${Mind.openLv}</b><small>You are Lv. ${lv}. A new mind tier every ${Mind.tierStep} levels after that.</small></div>`}
       <div class="mi-side"><button onclick="mindStatsPop()">${denPlain}Stat Overview</button><button onclick="mindSetsPop()">${denPlain}Sets</button><button onclick="mindGetPop()">${denPlain}Acquisition</button></div>
@@ -299,7 +299,7 @@ function showMind() {
 }
 function mindHead(i, p, slot) {
   return `<div class="mi-head">${p ? mindTile(p, `onclick="mindCard(-1,${i})"`) : `<span class="mi-tile empty">${mindIcon(null, i)}</span>`}
-    <div><b>${esc(slot.name)}</b><small>Slot ${i + 1} · ${i < 6 ? 'Dawnmind' : 'Reverie'} set</small>${p ? mindQual(p.q) + `<small>T${p.t} · Power ${fmt(Mind.power(p, Mind.enh(S, i), Mind.temper(S, i)))}</small>` : '<small>Nothing worn</small>'}</div></div>`;
+    <div><b>${esc(slot.name)}</b><small>Slot ${i + 1} · ${i < 6 ? 'Dawnmind' : 'Reverie'} set</small>${p ? mindQual(p.q) + `<small>T${p.t} · Power ${fmt(wgCP(Mind.flat(Mind.pieceStats(p, Mind.enh(S, i), Mind.temper(S, i)))))}</small>` : '<small>Nothing worn</small>'}</div></div>`;
 }
 function mindBody(i, p, slot, open) {
   if (mindTab === 'bag') {
@@ -348,10 +348,10 @@ function mindCard(u, slot) {
   if (!p) return;
   const e = worn ? Mind.enh(S, slot) : Mind.enh(S, p.s), t = worn ? Mind.temper(S, slot) : Mind.temper(S, p.s), st = Mind.pieceStats(p, e, t), sl = Mind.slots[p.s];
   const w = Mind.worn(S, p.s), why = worn ? '' : Mind.equipWhy(S, u);
-  mindPop(`<div class="mi-card" style="--qc:${Mind.quals[p.q].col}"><div class="mi-chead">${mindTile(p)}<div><b>${esc(sl.name)}</b>${mindQual(p.q)}<small>Tier ${p.t} · Mind Slot ${p.s + 1} · Power ${fmt(Mind.power(p, e, t))}</small></div></div>
+  mindPop(`<div class="mi-card" style="--qc:${Mind.quals[p.q].col}"><div class="mi-chead">${mindTile(p)}<div><b>${esc(sl.name)}</b>${mindQual(p.q)}<small>Tier ${p.t} · Mind Slot ${p.s + 1} · Power ${fmt(wgCP(Mind.flat(Mind.pieceStats(p, e, t))))}</small></div></div>
     <h4>Base Stats</h4><ul class="mi-stats">${mindRows(st.base)}</ul><h4>Perfect Stat</h4><ul class="mi-stats pf">${mindRows(st.perfect)}</ul>
     <p class="mi-note">Slot enhance +${e} and Tempering ${t} are counted (they belong to the slot).</p>
-    ${worn ? '' : `${w ? `<p class="mi-note">Worn now: ${Mind.quals[w.q].name} T${w.t} · Power ${fmt(Mind.power(w, e, t))}</p>` : ''}<div class="mi-acts"><button class="mi-gold" ${why ? 'disabled' : ''} onclick="mindEquip(${u})">${denPlain}Equip</button><button class="mi-lilac" onclick="mindSmeltOne(${u})">${denPlain}Smelt · +${Mind.smeltValue(p)}</button></div>${why ? `<p class="mi-why">${why}</p>` : ''}`}</div>`);
+    ${worn ? '' : `${w ? `<p class="mi-note">Worn now: ${Mind.quals[w.q].name} T${w.t} · Power ${fmt(wgCP(Mind.flat(Mind.pieceStats(w, e, t))))}</p>` : ''}<div class="mi-acts"><button class="mi-gold" ${why ? 'disabled' : ''} onclick="mindEquip(${u})">${denPlain}Equip</button><button class="mi-lilac" onclick="mindSmeltOne(${u})">${denPlain}Smelt · +${Mind.smeltValue(p)}</button></div>${why ? `<p class="mi-why">${why}</p>` : ''}`}</div>`);
 }
 function mindEquip(u) { if (Mind.equip(S, u)) { save(); modal(); mindSel = Mind.worn(S, mindSel)?.u === u ? mindSel : Mind.slots.findIndex((_, k) => Mind.worn(S, k)?.u === u); showMind(); toast('Equipped'); } }
 function mindQuick() { const n = Mind.quick(S); save(); showMind(); toast(n ? n + ' pieces equipped' : 'Nothing better in the bag'); }
@@ -378,7 +378,7 @@ function mindSynGo() {
 }
 function mindStatsPop() {
   const b = Mind.bonus(S);
-  mindPop(`<div class="mi-card"><h3>Stat Overview</h3><p class="mi-note">Power ${fmt(Mind.total(S))} from worn pieces${Mind.open(S) ? '' : ' (counts from hero Lv. ' + Mind.openLv + ')'}.</p><ul class="mi-stats">${mindRows(b) || '<li><span>Nothing yet</span></li>'}</ul></div>`);
+  mindPop(`<div class="mi-card"><h3>Stat Overview</h3><p class="mi-note">Power ${fmt(wgCP(Mind.bonus(S)))} from worn pieces${Mind.open(S) ? '' : ' (counts from hero Lv. ' + Mind.openLv + ')'}.</p><ul class="mi-stats">${mindRows(b) || '<li><span>Nothing yet</span></li>'}</ul></div>`);
 }
 function mindSetsPop(q = 0) {
   const qs = Mind.quals.map((Q, k) => `<button class="${k === q ? 'on' : ''}" style="--qc:${Q.col}" onclick="mindSetsPop(${k})">${denPlain}${Q.name}</button>`).join('');

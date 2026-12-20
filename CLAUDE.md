@@ -5945,3 +5945,32 @@ Owner: "a shared server PvE boss three times a day so players of every faction c
 - Checked in the browser (820 x 1180): solo (0 bots: fall at hp 0, back after 8 s, contribution kept), group (8 bots, won together, contribution 153/60
   with support, main reward), repeat the same day (+13 Help Points, no second reward; Exchange shows the frame / bubble art); bots alone finish an
   appearance in 1.5-7 min (sometimes not without her), 5-13 of 40 come, 0-7 gather; rules tests in test.mjs (late joiner never raises health, flew away, daily reset, Exchange).
+
+## Room power by the combat formulas; talents and companions in PvP (2026-12-20)
+User: "first and second point" (after the CP audit: room cards still used additive weights; talents / companion skills worked only in dungeons).
+- `wgCP(o)` (wingroom.js) = her power minus her power with those stats taken away (`WonderGear.stats(S, negated)`), cached per power: every room
+  card, Mind / Elder Glyphs / titles / Rank Advance / companion gear / gear item cards (`gearCP(detail)` in gear-ui.js, tierup) show what the plate
+  really gains (Lv. 882 save: Wings room 61.1M, was shown 10.3M). The old weights stay as `wgCPFixed` (outside the game) and in the rules'
+  own `power()` functions, which still sort / auto-equip pieces.
+- PvP (`Pvp.sim`): a fighter may carry `pr` (`Pvp.from(st, name, save)` -> `procsOf(save)`): Star Talents stun / lash / stunned / regen, Elf
+  Sparkstrike (share of the hero's normal blow every PvP second), Mount heal every 10 s, Valiant Thorns, Riptide Cloak, Fury Trail, Tail Whip, with
+  the dungeon cooldowns on a PvP clock (`secPer` 1.6: a blow ~1.6 s, a duel ~15 s; stun immunity 4 s). AI adventurers get the same by their level
+  (`aiProcs`: talents from Lv. 400 to a full tree at ~880, companions by level). Sky Arena, Star Duel and Guild War use it (Storm Brawl / Totem War
+  keep plain blows). Sky Arena shows the effects over the fighters (`.ar-proc`, `pvpProcWord`), Star Duel in its blow line; the Battle report has a
+  "Talents & companions" line. Lv. 882 save vs equal AI: 47% (a hero missing Riptide / Tail Whip loses a little to AI who have them).
+  Power (CP) still does not count procs.
+
+## Holiday Shop for January-February (2026-12-20)
+User: "point 2" (the Christmas shop ends on 7 Jan, then nothing). Three holidays with items, all overlapping in February, so the shop has a tab per
+running holiday (`Season.open(now)`, `Season.tab`, `current` = chosen tab or the first, `eventOf(id)`: an item of any running holiday can be bought):
+- Lantern Year Festival (Lunar New Year, 22 Jan - 15 Feb): Lantern Qipao Costume `hdqipao`, Lion Dance Costume `hdlion`, mount Fortune Lion `fortune-lion`.
+- Masquerade Carnival (1-20 Feb): Harlequin Costume `hdharlequin`, Venetian Masquerade Costume `hdvenice`, Carnival Plume Wings `fashion-wing-46` (SR,
+  separate standing plumes, `WING_FLAP` .54, `WING_FX` star).
+- Sweetheart Days (Valentine, 7-16 Feb): Cupid Costume `hdcupid`, Rose Bouquet Costume `hdrose`, mount Rosepetal Fawn `rose-fawn`.
+Costumes EUR 9.99, mounts 14.99, wings 12.99, packs of the week per holiday (payment NOT connected; test purchases as before). Same pipeline as the
+Christmas costumes: Reina = painted on base-v2 (`painted/hd*.png`, PAINTED in build-fitting-v2.py), mounted (`mounted/dress-hd*`, build-mounted.py
+DRESSES) and shooting (`shoot/dress-hd*`, build-shoot.py); every painted class has all six (`heroes.js` season looks, fight sheets `<art>-fights-400+`,
+riders `<art>-riders-400+`: build-male.py / build-male-ride.py group `hd` from 400). Mounts: `mounted/ride-<id>`, empty `male/ride/empty-<id>`, card
+`icons/mount-<id>`. Banners / home icons `season/<id>-banner|icon` (build-season-art.py). Fashion cards: FX_CARD_IDS + render-fashion-cards.
+Art: image model through `<scratchpad>/gen.py` + `hjobs.py` (job lists by stage: looks, poses, mounts, empty, extras; edits of the class's free look,
+its fight frames and its rider; session scratch, not in the repo). Nothing between 8 and 21 January. Placeholders.

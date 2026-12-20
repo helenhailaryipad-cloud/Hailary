@@ -46,7 +46,7 @@ function tierUpView(){
   const next=c?r.detail({...e,template:t.slot+'-t'+(t.tier+1)}):null;
   work=`<div class="tu-card" style="--q:${q.color}">${help}<div class="tu-head"><h2>${esc(t.name)}</h2><small>${q.name}${worn.has(e.uid)?' · <u>Worn</u>':''}</small></div>
   <div class="tu-pair">${tierUpFace(e,t.tier)}<i class="tu-arrow">➜</i>${next?tierUpFace(e,t.tier+1):'<span class="tu-max">Max tier</span>'}</div>
-  ${next?`<p class="tu-power">Gear Power <b>${fmt(now.power)}</b> → <b class="tu-up">${fmt(next.power)}</b> <small>+${fmt(next.power-now.power)}</small></p>
+  ${next?`<p class="tu-power">Gear Power <b>${fmt(gearCP(now))}</b> → <b class="tu-up">${fmt(gearCP(next))}</b> <small>+${fmt(next.power-now.power)}</small></p>
   <div class="tu-stats">${tierUpStats(now,next,why?3:4)}</div>
   ${why?'':`<p class="tu-keep">Keeps its quality, +${e.enhance} and ${e.gems} ${e.gems===1?'gem':'gems'} · T${t.tier+1} needs Lv. ${r.requiredLevel(t.tier+1)}</p>`}
   <div class="tu-costs">${tierUpCostTiles(e)}</div>`:''}

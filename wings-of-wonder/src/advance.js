@@ -210,7 +210,7 @@ function advStatsPop() {
   const rows = Object.entries(st).map(([k, v]) => `<li><span>${advLabel(k)}</span><b>${advVal(k, v)}</b></li>`).join('');
   const t = Advance.titleStats(r);
   popup(`<div class="av-pop"><h3>Rank Advance Stats</h3><ul class="av-grid">${rows}</ul>
-    <p class="av-cp">⚔ ${fmt(Advance.cp(st))}</p>
+    <p class="av-cp">⚔ ${fmt(wgCP(st))}</p>
     ${r ? `<h4>Rank title · ${esc(Advance.titles[r - 1])}</h4><ul class="av-grid">${Object.entries(t).map(([k, v]) => `<li><span>${advLabel(k)}</span><b>+${advVal(k, v)}</b></li>`).join('')}</ul><p class="av-note">Only the title of your highest rank counts.</p>` : '<p class="av-note">Advance to R1 for your first rank title.</p>'}</div>`);
   $('#modal').classList.add('bw-pop', 'av-mpop');
 }

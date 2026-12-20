@@ -10,9 +10,13 @@ const Season = {
     { id: 'xmas', name: 'Winter Wonder Fair', sub: 'Christmas & New Year', from: [12, 15], to: [1, 7], hue: '#d64545', hue2: '#2f8a57',
       items: ['xmsnow', 'xmtree', 'xmpenguin', 'xmelf', 'xmfairy', 'xmangel', 'frostbell-reindeer', 'frostpaw-bear', 'fashion-wing-40', 'fashion-wing-41'],
       weekly: [['xmsnow', 'fashion-wing-40'], ['xmangel', 'fashion-wing-41'], ['xmpenguin', 'frostpaw-bear'], ['xmtree', 'frostbell-reindeer'], ['xmelf', 'xmfairy']] },
-    { id: 'lunar', name: 'Lantern Year Festival', sub: 'Lunar New Year', from: [2, 1], to: [2, 15], items: [] },
-    { id: 'carnival', name: 'Masquerade Carnival', sub: 'Carnival', from: [2, 1], to: [2, 20], items: [] },
-    { id: 'valentine', name: 'Sweetheart Days', sub: "Valentine's Day", from: [2, 7], to: [2, 16], items: [] },
+    // Jan-Feb holidays overlap (2026-12-20): the shop shows a tab per running holiday (`tab`).
+    { id: 'lunar', name: 'Lantern Year Festival', sub: 'Lunar New Year', from: [1, 22], to: [2, 15], hue: '#d23a2c', hue2: '#d9a521',
+      items: ['hdqipao', 'hdlion', 'fortune-lion'], weekly: [['hdqipao', 'fortune-lion'], ['hdlion', 'fortune-lion'], ['hdqipao', 'hdlion']] },
+    { id: 'carnival', name: 'Masquerade Carnival', sub: 'Carnival', from: [2, 1], to: [2, 20], hue: '#6a3fb5', hue2: '#1fa39a',
+      items: ['hdharlequin', 'hdvenice', 'fashion-wing-46'], weekly: [['hdvenice', 'fashion-wing-46'], ['hdharlequin', 'fashion-wing-46'], ['hdharlequin', 'hdvenice']] },
+    { id: 'valentine', name: 'Sweetheart Days', sub: "Valentine's Day", from: [2, 7], to: [2, 16], hue: '#e0477a', hue2: '#f29bb5',
+      items: ['hdcupid', 'hdrose', 'rose-fawn'], weekly: [['hdcupid', 'rose-fawn'], ['hdrose', 'rose-fawn']] },
     { id: 'clover', name: 'Clover Week', sub: "St. Patrick's Day", from: [3, 12], to: [3, 19], items: [] },
     { id: 'easter', name: 'Egg Hunt Fair', sub: 'Easter', from: [3, 20], to: [4, 5], items: [] },
     { id: 'sakura', name: 'Blossom Season', sub: 'Spring', from: [4, 6], to: [4, 30], items: [] },
@@ -31,14 +35,26 @@ const Season = {
     'frostpaw-bear': { kind: 'mount', name: 'Frostpaw Polar Bear', eur: 14.99, art: 'mount-icon-frostpaw-bear' },
     'fashion-wing-41': { kind: 'wings', name: 'Angel Feather Wings', eur: 12.99, art: 'fashion-wing-41' },
     'frostbell-reindeer': { kind: 'mount', name: 'Frostbell Reindeer', eur: 14.99, art: 'mount-icon-frostbell-reindeer' },
-    'fashion-wing-40': { kind: 'wings', name: 'Snowflake Wings', eur: 12.99, art: 'fashion-wing-40' }
+    'fashion-wing-40': { kind: 'wings', name: 'Snowflake Wings', eur: 12.99, art: 'fashion-wing-40' },
+    hdqipao: { kind: 'dress', name: 'Lantern Qipao Costume', eur: 9.99, art: 'fit-icon-hdqipao' },
+    hdlion: { kind: 'dress', name: 'Lion Dance Costume', eur: 9.99, art: 'fit-icon-hdlion' },
+    'fortune-lion': { kind: 'mount', name: 'Fortune Lion', eur: 14.99, art: 'mount-icon-fortune-lion' },
+    hdharlequin: { kind: 'dress', name: 'Harlequin Costume', eur: 9.99, art: 'fit-icon-hdharlequin' },
+    hdvenice: { kind: 'dress', name: 'Venetian Masquerade Costume', eur: 9.99, art: 'fit-icon-hdvenice' },
+    'fashion-wing-46': { kind: 'wings', name: 'Carnival Plume Wings', eur: 12.99, art: 'fashion-wing-46' },
+    hdcupid: { kind: 'dress', name: 'Cupid Costume', eur: 9.99, art: 'fit-icon-hdcupid' },
+    hdrose: { kind: 'dress', name: 'Rose Bouquet Costume', eur: 9.99, art: 'fit-icon-hdrose' },
+    'rose-fawn': { kind: 'mount', name: 'Rosepetal Fawn', eur: 14.99, art: 'mount-icon-rose-fawn' }
   },
   packOff: .25,   // the pack of the week costs this much less than its two items
   itemStats: { dress: { attack: 40, health: 600, defense: 20 }, mount: { attack: 50, health: 800 }, wings: { attack: 60, health: 500, defense: 20 } },
   md(now) { const d = new Date(now); return [d.getUTCMonth() + 1, d.getUTCDate()]; },
   inWin(e, now) { const [m, d] = this.md(now), v = m * 100 + d, a = e.from[0] * 100 + e.from[1], b = e.to[0] * 100 + e.to[1]; return a <= b ? v >= a && v <= b : v >= a || v <= b; },
   active(now = Date.now()) { return this.events.filter(e => this.inWin(e, now)); },
-  current(now = Date.now()) { return this.active(now).find(e => e.items.length) || null; },
+  tab: '',   // the holiday tab chosen in the shop when several run at once
+  open(now = Date.now()) { return this.active(now).filter(e => e.items.length); },
+  current(now = Date.now()) { const o = this.open(now); return o.find(e => e.id === this.tab) || o[0] || null; },
+  eventOf(id, now = Date.now()) { return this.open(now).find(e => e.items.includes(id)) || null; },
   // the window's first day (UTC midnight) and its end
   start(e, now = Date.now()) { const y = new Date(now).getUTCFullYear(), [m] = this.md(now), sy = e.from[0] > e.to[0] && m <= e.to[0] ? y - 1 : y; return Date.UTC(sy, e.from[0] - 1, e.from[1]); },
   ends(e, now = Date.now()) { const s = new Date(this.start(e, now)), ey = e.from[0] > e.to[0] ? s.getUTCFullYear() + 1 : s.getUTCFullYear(); return Date.UTC(ey, e.to[0] - 1, e.to[1] + 1); },
@@ -51,7 +67,7 @@ const Season = {
   why(s, what, now = Date.now()) {
     const e = this.current(now); if (!e) return 'The shop is closed';
     if (what === 'pack') { const p = this.weekly(e, now); if (!p) return 'No pack this week'; if ((s.season?.b || []).includes(p.key)) return 'Bought'; if (p.ids.every(id => this.owns(s, id))) return 'Owned'; return ''; }
-    if (!e.items.includes(what)) return 'Not on sale now'; return this.owns(s, what) ? 'Owned' : '';
+    if (!this.eventOf(what, now)) return 'Not on sale now'; return this.owns(s, what) ? 'Owned' : '';
   },
   price(s, what, now = Date.now()) { const e = this.current(now); return what === 'pack' ? this.weekly(e, now)?.eur : this.items[what]?.eur; },
   give(s, id) {
@@ -66,7 +82,7 @@ const Season = {
     this.give(s, what); return { eur, ids: [what] };
   },
   bonus(s) { const out = {}; for (const id of s.season?.own || []) { const it = this.items[id]; if (!it) continue; for (const [k, n] of Object.entries(this.itemStats[it.kind] || {})) out[k] = (out[k] || 0) + n; } return out; },
-  due(s, now = Date.now()) { const e = this.current(now); return !!e && e.items.some(id => !this.owns(s, id)); },
+  due(s, now = Date.now()) { return this.open(now).some(e => e.items.some(id => !this.owns(s, id))); },
   valid(v) {
     if (v === undefined) return true; if (!v || typeof v !== 'object' || !Array.isArray(v.own) || !Array.isArray(v.b)) return false;
     return v.own.length <= 400 && new Set(v.own).size === v.own.length && v.own.every(id => !!this.items[id]) && v.b.length <= 400 && v.b.every(k => typeof k === 'string' && /^[a-z]+:\d{4}:\d{1,2}$/.test(k));
@@ -92,11 +108,12 @@ function showSeason() {
     const next = S2.events.filter(x => x.items.length).map(x => x.name + ' · ' + x.sub).join(', ');
     $('#main').innerHTML = `<section class="ss-room"><div class="ss-top"><button class="ss-back" data-back onclick="ssBack()" aria-label="Back">‹</button><h2>Holiday Shop</h2></div><p class="ss-closed">The Holiday Shop opens for every holiday. Coming: ${esc(next)}.</p>${ssCalendar()}</section>`; return;
   }
-  const pack = S2.weekly(e, now), pw = S2.why(S, 'pack', now);
+  const pack = S2.weekly(e, now), pw = S2.why(S, 'pack', now), open = S2.open(now);
+  const tabs = open.length > 1 ? `<div class="ss-tabs">${open.map(x => `<button class="${x.id === e.id ? 'on' : ''}" style="--h1:${x.hue}" onclick="Season.tab='${x.id}';showSeason()">${denPlain}${esc(x.sub)}</button>`).join('')}</div>` : '';
   const card = id => { const it = S2.items[id], w = S2.why(S, id, now); return `<div class="ss-item${w === 'Owned' ? ' got' : ''}"><span class="ss-art k-${it.kind}">${ssPic(id)}</span><b>${esc(it.name)}</b><small>${ssKind(it.kind)}${it.hair && !(typeof heroPainted === 'function' && heroPainted()) ? ' + matching hair' : ''} · ${ssStats(it.kind)}</small><button ${w ? 'disabled' : ''} onclick="ssAsk('${id}')">${denPlain}${w === 'Owned' ? 'Owned ✓' : w || ssEur(it.eur)}</button></div>`; };
   $('#main').innerHTML = `<section class="ss-room" style="--h1:${e.hue};--h2:${e.hue2}">
    <div class="ss-top"><button class="ss-back" data-back onclick="ssBack()" aria-label="Back">‹</button><h2>${esc(e.name)}</h2><span class="ss-time">Ends in ${ssLeft(S2.ends(e, now))}</span></div>
-   <div class="ss-banner"><img src="${artPath('season-' + e.id)}" alt=""><p>${esc(e.sub)} · buy it and wear it at once. Every item is yours for good.</p></div>
+   ${tabs}<div class="ss-banner"><img src="${artPath('season-' + e.id)}" alt=""><p>${esc(e.sub)} · buy it and wear it at once. Every item is yours for good.</p></div>
    ${pack ? `<div class="ss-pack"><h3>Pack of the week <small>changes in ${ssLeft(S2.weekEnds(e, now))}</small></h3><div class="ss-prow">${pack.ids.map(id => `<span class="ss-art k-${S2.items[id].kind}">${ssPic(id)}</span>`).join('<i>+</i>')}</div><p>${pack.ids.map(id => esc(S2.items[id].name)).join(' + ')}</p><div class="ss-pbuy"><s>${ssEur(pack.full)}</s><button ${pw ? 'disabled' : ''} onclick="ssAsk('pack')">${denPlain}${pw ? pw + ' ✓' : ssEur(pack.eur)}</button></div></div>` : ''}
    <div class="ss-grid">${e.items.map(card).join('')}</div>
    <p class="ss-note">Holiday items are never in Star Rites. Their stats are small; the joy is big. The shop comes back next year.</p>
