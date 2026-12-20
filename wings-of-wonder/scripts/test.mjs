@@ -3223,6 +3223,15 @@ if(D.reward(1000).items[0]!=='chest2'||D.starsOf(500)!==2||D.points({gates:3,sta
 s.dash={best:120,runs:2,bg:9,bs:30};if(!valid(s))throw Error('dash save');s.dash={best:-1,runs:0,bg:0,bs:0};if(valid(s))throw Error('bad dash save');
 if(!runGames().includes('dash')||!MINI_GAMES.some(x=>x[0]==='dash')||typeof showDash!=='function')throw Error('dash wired');}`,context);
 console.log('PASS Starwing Dash: waits for a tap, wide gaps first then faster / narrower / closer, crystal outline and meadow end the flight, stars and prism stars, endless, save and wiring');
+vm.runInContext(`{const D=Dash;
+ const h=D.create(7,'hearts');D.beat(h);h.y=D.ground+20;let ev=D.step(h,.016);if(h.hearts!==2||h.over||!h.hurt||!ev.some(e=>e.e==='hurt'))throw Error('three hearts: a bump costs one');
+ for(let i=0;i<3;i++){h.hurt=0;h.y=D.ground+20;D.step(h,.016)}if(!h.over||h.hearts!==0)throw Error('the last heart ends the flight');
+ const k=D.create(7,'kid');D.beat(k);k.y=D.ground+20;D.step(k,.016);if(k.over||k.hearts!==1)throw Error('kid: bumps cost nothing');if(D.gap(0,k)!==D.gap(0)+D.kidGap||D.speed(k)>=D.speed(D.create(7)))throw Error('kid: wider and slower');
+ k.t=D.kidSecs;ev=D.step(k,.016);if(!k.over||!ev.some(e=>e.e==='landed'))throw Error('kid flight lands after a minute');
+ const c=D.create(7);D.beat(c);c.y=D.ground+20;D.step(c,.016);if(!c.over)throw Error('classic: one bump ends it');
+ if(MINI_GAMES.some(x=>x[0]==='glide')||!arcadeGames().includes('dash')||arcadeGames().includes('glide')||!arcadeValid({slot:1,game:'glide',best:5,at:1}))throw Error('one flying game: Skyward Glide merged into Starwing Dash');
+ if(!Family.games.includes('dash')||FAM_START.dash!=='dashDuo')throw Error('family play for Starwing Dash')}`,context);
+console.log('PASS: Starwing Dash modes: classic (one bump), three hearts, kid mode (no loss, lands after a minute); Skyward Glide merged in, rotation and family play on Starwing Dash');
 vm.runInContext(`{let seed=11;const rng=()=>{seed=(Math.imul(seed,1103515245)+12345)>>>0;return seed/4294967296};
 // Kid mode: simple pieces only and the board never fills up; Play together: turns alternate, points go to the one who placed
 const B=Blocks;let g=B.create(rng,{kid:true}),n=0,fresh=0;while(n<1500){let done=false;for(let i=0;i<3&&!done;i++){const p=g.tray[i];if(!p)continue;if(!B.kidOk(p.s))throw Error('kid piece');for(let q=0;q<81&&!done;q++)if(B.fits(g,p.s,q/9|0,q%9)){if(B.place(g,i,q/9|0,q%9,rng).fresh)fresh++;done=true}}if(!done||g.over)throw Error('kid blocks ended');n++}if(!fresh)throw Error('fresh garden');

@@ -15,20 +15,24 @@ const Dash = {
   shift0: 220, shiftStep: 3, shiftMax: 340,          // how far the next opening may move up or down
   ph: 840, colours: ['amethyst', 'aqua', 'rose'],    // drawn pillar height (sprites are 1300 px tall)
   prismEvery: 7, fasterEvery: 10,
+  // Modes (2026-12-20, user: "Skyward Glide and Starwing Dash are the same game; make them one, easier or harder as a setting"):
+  // classic = one bump ends the flight; hearts = three hearts, a bump costs one and gives a short safe time; kid = slower sky,
+  // wider gaps, bumps cost nothing, the flight lands by itself after `kidSecs` (Family kid mode, no rewards).
+  hearts: 3, hurtSecs: 1.4, kidSpeed0: 170, kidSpeedMax: 300, kidGap: 90, kidSecs: 60,
   stars: [150, 450, 1000],
   points(g) { return g.gates * 10 + g.stars * 5; },
   starsOf(p) { return this.stars.filter(s => p >= s).length; },
   reward(p) { return { gold: Math.min(1500, Math.round(80 + p * 1.6)), xp: Math.min(150, Math.round(10 + p / 6)), items: p >= 1000 ? ['chest2'] : p >= 450 ? ['chest1'] : [] }; },
-  create(seed = 1) { return { t: 0, y: 430, vy: 0, dist: 0, v: this.speed0, gates: 0, stars: 0, prisms: 0, beats: 0, started: false, over: false, seed, things: [], nextX: 0, lastMid: 430, spawned: 0, beatAt: -9 }; },
+  create(seed = 1, mode = 'classic') { return { mode, kid: mode === 'kid', hearts: mode === 'hearts' ? this.hearts : 1, hurt: 0, t: 0, y: 430, vy: 0, dist: 0, v: this.speed0, gates: 0, stars: 0, prisms: 0, beats: 0, started: false, over: false, seed, things: [], nextX: 0, lastMid: 430, spawned: 0, beatAt: -9 }; },
   rand(g) { g.seed = (Math.imul(g.seed ^ (g.seed >>> 15), 2246822519) + 0x9e3779b9) >>> 0; return (g.seed >>> 8) / 16777216; },
-  speed(g) { return Math.min(this.speedMax, this.speed0 + this.speedStep * g.gates); },
-  gap(n) { return Math.max(this.gapMin, this.gap0 - this.gapStep * n); },
+  speed(g) { return g.kid ? Math.min(this.kidSpeedMax, this.kidSpeed0 + this.speedStep * .6 * g.gates) : Math.min(this.speedMax, this.speed0 + this.speedStep * g.gates); },
+  gap(n, g) { return Math.max(this.gapMin, this.gap0 - this.gapStep * n) + (g?.kid ? this.kidGap : 0); },
   space(n) { return Math.max(this.spaceMin, this.space0 - this.spaceStep * n); },
   beat(g) { if (g.over) return; if (!g.started) { g.started = true; g.nextX = (g.w || 600) + 140; } g.vy = this.flap; g.beats++; g.beatAt = g.t; },
   // the pillar's width in field px and its outline (slices of [x0, x1] fractions, top to bottom)
   shape(kind, c) { const m = DASH_META[kind + '-' + c]; if (!m) return { w: 200, s: null }; const k = this.ph / m.h; return { w: m.w * k, s: m.s }; },
   spawn(g, x) {
-    const n = g.spawned, gap = this.gap(n), lo = this.ceil + 40 + gap / 2, hi = this.ground - 50 - gap / 2, sh = Math.min(this.shiftMax, this.shift0 + this.shiftStep * n);
+    const n = g.spawned, gap = this.gap(n, g), lo = this.ceil + 40 + gap / 2, hi = this.ground - 50 - gap / 2, sh = Math.min(this.shiftMax, this.shift0 + this.shiftStep * n);
     const mid = Math.max(lo, Math.min(hi, g.lastMid + (this.rand(g) * 2 - 1) * sh));
     const cu = this.colours[Math.floor(this.rand(g) * 3)], cd = this.colours[Math.floor(this.rand(g) * 3)];
     const prev = g.things.filter(t => t.k === 'gate').pop();
@@ -60,7 +64,8 @@ const Dash = {
   // one step of dt seconds; events [{e: 'gate'|'star'|'prism'|'faster'|'crash', x, y}]
   step(g, dt) {
     const ev = []; if (g.over) return ev;
-    g.t += dt;
+    g.t += dt; if (g.hurt > 0) g.hurt = Math.max(0, g.hurt - dt);
+    if (g.kid && g.started && g.t >= this.kidSecs) { g.over = true; ev.push({ e: 'landed', x: this.heroX, y: g.y }); return ev; }
     if (!g.started) { g.y = 430 + Math.sin(g.t * 3) * 10; return ev; }
     g.v += (this.speed(g) - g.v) * Math.min(1, dt * 2.5);
     g.vy = Math.min(this.maxFall, g.vy + this.gravity * dt); g.y += g.vy * dt;
@@ -71,14 +76,19 @@ const Dash = {
       t.x -= mv; if (t.gone) continue;
       if (t.k === 'gate') {
         if (!t.passed && t.x < this.heroX - 40) { t.passed = true; g.gates++; ev.push({ e: 'gate', x: this.heroX, y: g.y }); if (g.gates % this.fasterEvery === 0 && g.v < this.speedMax - 1) ev.push({ e: 'faster', x: this.heroX, y: g.y }); }
-        if (!g.over && this.hitGate(g, t)) { g.over = true; ev.push({ e: 'crash', x: this.heroX, y: g.y }); }
+        if (!g.over && !g.hurt && this.hitGate(g, t)) this.bump(g, ev);
       } else if (Math.hypot(this.heroX - t.x, g.y - t.y) < this.r + (t.k === 'prism' ? 40 : 30)) {
         t.gone = true; if (t.k === 'prism') { g.prisms++; g.stars += 5; } else g.stars++; ev.push({ e: t.k, x: t.x, y: t.y });
       }
     }
-    if (!g.over && g.y + this.r * .7 > this.ground) { g.y = this.ground - this.r * .7; g.over = true; ev.push({ e: 'crash', x: this.heroX, y: g.y }); }
+    if (!g.over && g.y + this.r * .7 > this.ground) { g.y = this.ground - this.r * .7; if (g.hurt) g.vy = this.flap * .8; else this.bump(g, ev); }
     g.things = g.things.filter(t => t.x > -400);
     return ev;
+  },
+  // a bump: kid = nothing lost, hearts = one heart and a short safe time (bounced up), last heart / classic = the end
+  bump(g, ev) {
+    if (g.kid || g.hearts > 1) { if (!g.kid) g.hearts--; g.hurt = this.hurtSecs; g.vy = this.flap * .8; ev.push({ e: g.kid ? 'oops' : 'hurt', x: this.heroX, y: g.y }); return; }
+    g.hearts = 0; g.over = true; ev.push({ e: 'crash', x: this.heroX, y: g.y });
   },
   // a simple pilot for tests: beats when it sinks below the next opening's middle
   pilot(g) {
@@ -93,25 +103,36 @@ if (typeof module !== 'undefined') module.exports = { Dash };
 let wdDt = 0, wdG = null, wdRaf = 0, wdFx = [], wdLast = 0, wdFront = [], wdMotes = null, wdShake = 0, wdFlash = 0;
 function dashState() { if (!S.dash) S.dash = { best: 0, runs: 0, bg: 0, bs: 0 }; return S.dash; }
 function wdItem(n, cls = '') { return `<i class="wd-ic ${cls}" style="--wx:${n};--wd-it:url('${artPath('dash-items')}')"></i>`; }
+let wdMode = 'classic', wdTurn = 0;   // wdMode classic / hearts / kid / duo
+const WD_MODES = [['classic', 'Classic', 'One bump ends the flight'], ['hearts', 'Three hearts', 'A bump costs a heart']];
+function wdPick() { try { const m = localStorage.getItem('wow-dash-mode'); return m === 'hearts' ? 'hearts' : 'classic'; } catch { return 'classic'; } }
+function dashMode(m) { try { localStorage.setItem('wow-dash-mode', m); } catch {} showDash(); }
 function showDash() {
-  const st = dashState(), left = typeof runsLeft === 'function' ? runsLeft('dash') : 2;
+  const st = dashState(), left = typeof runsLeft === 'function' ? runsLeft('dash') : 2, kid = typeof Family !== 'undefined' && Family.kid('dash'), pick = wdPick();
   $('#main').innerHTML = `<section class="wd-room wd-lobby" style="--wd-bg:url('${artPath('dash-sky')}')">
     <button class="wd-back" data-back onclick="go('games')" aria-label="Back to Mini Games">‹</button>
     <div class="wd-card"><img class="wd-cover" src="${artPath('dash-cover')}" alt="">
       <h1>Starwing Dash</h1><p class="wd-line">Tap to beat your wings. Fly between the crystal rocks and catch the stars. How far can you go?</p>
       <div class="wd-tips"><span><b class="wd-tap">👆</b>Tap = fly up</span><span>${wdItem(0)}Stars</span><span>${wdItem(1)}Prism star +5</span></div>
+      ${kid ? '' : `<div class="wd-modes">${WD_MODES.map(([id, name, sub]) => `<button class="${pick === id ? 'on' : ''}" onclick="dashMode('${id}')" aria-pressed="${pick === id}">${denPlain}<b>${id === 'hearts' ? '<i class="wd-mh">❤❤❤</i> ' : ''}${name}</b><small>${sub}</small></button>`).join('')}</div>`}
       <p class="wd-stats"><span>Best <b>${fmt(st.best)}</b></span><span>Rocks <b>${st.bg}</b></span><span>Rewarded runs <b>${left}/2</b></span></p>
-      <button class="wd-gold" onclick="dashStart()">${denPlain}${left ? 'Fly!' : 'Practice flight'}</button></div>
+      <button class="wd-gold" onclick="dashStart('${kid ? 'kid' : pick}')">${denPlain}${kid ? '🧸 Fly!' : left ? 'Fly!' : 'Practice flight'}</button></div>
+    ${typeof familyBar === 'function' ? familyBar('dash') : ''}
   </section>`;
 }
-function dashStart() {
+function dashDuo() { if (typeof famEnsure === 'function') famEnsure('dash'); wdTurn = 0; dashStart('duo'); }
+function dashStart(mode) {
   if (typeof resultClose === 'function') resultClose();
-  wdG = Dash.create((Date.now() ^ 0x2545f491) >>> 0); wdFx = []; wdFront = []; wdShake = 0; wdFlash = 0; wdLast = performance.now();
+  wdMode = mode === 'duo' && !(typeof famDuo !== 'undefined' && famDuo) ? 'classic' : (mode || wdPick());
+  const kid = wdMode === 'kid' || (wdMode === 'duo' && famDuo.kids[wdTurn]), rule = kid ? 'kid' : wdMode === 'hearts' ? 'hearts' : 'classic';
+  wdG = Dash.create((Date.now() ^ 0x2545f491) >>> 0, rule); wdFx = []; wdFront = []; wdShake = 0; wdFlash = 0; wdLast = performance.now();
   screenChangedAt = Date.now();
   $('#main').innerHTML = `<section class="wd-room wd-play">
-    <div class="wd-top"><button class="wd-back" data-back onclick="dashQuit()" aria-label="Back">‹</button><span class="wd-score" id="wdScore">0</span><span class="wd-stars" id="wdStars">${wdItem(0)}<b>0</b></span></div>
-    <div class="wd-field"><canvas id="wdCanvas"></canvas><p class="wd-start" id="wdStart">Tap to fly!</p></div>
+    <div class="wd-top"><button class="wd-back" data-back onclick="dashQuit()" aria-label="Back">‹</button><span class="wd-score" id="wdScore">0</span><span class="wd-stars" id="wdStars">${wdItem(0)}<b>0</b></span><span class="wd-hearts" id="wdHearts"></span></div>
+    ${wdMode === 'duo' ? `<div class="wd-duo" id="wdDuo">${familyScoreBar(wdTurn, famDuo.scores)}</div>` : ''}
+    <div class="wd-field"><canvas id="wdCanvas"></canvas><p class="wd-start" id="wdStart">${wdMode === 'duo' ? familyEsc(famDuo.names[wdTurn]) + ', tap to fly!' : 'Tap to fly!'}</p></div>
   </section>`;
+  wdHearts();
   ['dash-sky', 'dash-far', 'dash-mid', 'dash-near', 'dash-front', 'dash-items', ...Dash.colours.flatMap(c => ['dash-up-' + c, 'dash-down-' + c])].forEach(artBitmap);
   if (typeof heroPainted === 'function' && heroPainted()) artBitmap(heroArt('look')); else if (typeof registeredCombatBitmap === 'function') registeredCombatBitmap(true);
   const wid = typeof fashionWing === 'function' ? fashionWing()?.id : ''; if (wid) artBitmap(wid);
@@ -119,6 +140,11 @@ function dashStart() {
   cv.addEventListener('pointerdown', e => { e.preventDefault(); wdTap(); });
   document.addEventListener('keydown', wdKey);
   cancelAnimationFrame(wdRaf); wdRaf = requestAnimationFrame(wdFrame);
+}
+// hearts left (three-hearts mode) or the kid flight's clock
+function wdHearts() {
+  const h = $('#wdHearts'), g = wdG; if (!h || !g) return;
+  h.innerHTML = g.kid ? `<b class="wd-kid">🧸 ${Math.max(0, Math.ceil(Dash.kidSecs - (g.started ? g.t : 0)))}s</b>` : g.mode === 'hearts' ? Array.from({ length: Dash.hearts }, (_, i) => `<i class="${i < g.hearts ? 'on' : ''}">❤</i>`).join('') : '';
 }
 function wdKey(e) { if (!wdG) { document.removeEventListener('keydown', wdKey); return; } if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); wdTap(); } }
 function wdTap() {
@@ -129,7 +155,7 @@ function wdTap() {
 function dashQuit() {
   if (wdG && wdG.started && !wdG.over) { const g = wdG; g.paused = true;
     popup(`<div class="ps-pop"><h2>Leave the flight?</h2><p class="ps-pnote">This flight ends without a reward.</p><div class="ps-acts"><button class="ps-lilac" onclick="$('#modal').close();wdG&&(wdG.paused=false)">${denPlain}Keep flying</button><button class="ps-gold" onclick="$('#modal').close();dashStop();go('dash')">${denPlain}Leave</button></div></div>`); $('#modal')?.classList?.add('bw-pop', 'ps-mpop'); return; }
-  dashStop(); go('dash');
+  dashStop(); if (typeof famDuo !== 'undefined') famDuo = null; go('dash');
 }
 function dashStop() { cancelAnimationFrame(wdRaf); wdRaf = 0; wdG = null; document.removeEventListener('keydown', wdKey); }
 function wdPop(el) { if (!el) return; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
@@ -155,10 +181,12 @@ function wdFrame(now) {
     }
     else if (e.e === 'faster') { wdFx.push({ k: 'word', x: (g.w || 600) / 2, y: 230, t: 0, life: 1.3, text: 'Faster!', col: '#fff3b0', size: 64, fixed: 1 }); if (typeof wowSfx === 'function') wowSfx('levelup'); }
     else if (e.e === 'crash') wdCrash(g, e);
+    else if (e.e === 'hurt' || e.e === 'oops') { if (typeof wowSfx === 'function') wowSfx('hurt'); wdShake = .25; wdFx.push({ k: 'ring', x: e.x, y: e.y, t: 0, life: .4, r0: 16, r1: 120, col: e.e === 'oops' ? '#bfe8ff' : '#ffb3c7', w: 8 }, { k: 'word', x: e.x + 40, y: e.y - 60, t: 0, life: .9, text: e.e === 'oops' ? 'Oops!' : '−1 ❤', col: e.e === 'oops' ? '#ffffff' : '#ffd0da', size: 50 }); wdBurst(e.x, e.y, 12, { cols: ['#fff', '#ffd0e0', '#bfe8ff'], size: 8, sp: 280, life: .6 }); wdPop($('#wdHearts')); }
+    else if (e.e === 'landed') { wdFx.push({ k: 'word', x: (g.w || 600) / 2, y: 260, t: 0, life: 1.4, text: 'Well flown!', col: '#fff3b0', size: 64, fixed: 1 }); if (typeof wowSfx === 'function') wowSfx('win'); }
   }
-  if (ev.length) wdHud(g);
+  if (ev.length) { wdHud(g); wdHearts(); } else if (g.kid && (now | 0) % 20 === 0) wdHearts();
   wdDraw(cv, g, now, dt);
-  if (g.over && !g.ended) { g.ended = true; setTimeout(() => dashEnd(g), 1300); }
+  if (g.over && !g.ended) { g.ended = true; setTimeout(() => dashEnd(g), g.kid ? 900 : 1300); }
   wdRaf = requestAnimationFrame(wdFrame);
 }
 function wdCrash(g, e) {
@@ -250,6 +278,7 @@ function wdFrontDraw(c, g, W, H, dt) {
 function wdHero(c, g, T) {
   const x = Dash.heroX, y = g.y, since = g.t - g.beatAt, p = Math.min(1, since / .32), popped = g.over && g.popAt != null;
   if (popped) { g.popT = (g.popT || 0) + (wdDt || 0); if (g.popT > .22) return; }
+  if (g.hurt > 0 && Math.floor(g.hurt * 12) % 2) return;   // blinks while safe after a bump
   // sparkle trail behind her while she flies
   if (g.started && !g.over && Math.random() < .5) wdFx.push({ k: 'p', x: x - 30, y: y + 10 + (Math.random() - .5) * 40, vx: -120 - Math.random() * 60, vy: (Math.random() - .5) * 30, t: 0, life: .6, size: 2.5 + Math.random() * 3, col: Math.random() < .5 ? '#fff6c8' : '#ffd6f0', g: 0 });
   const tilt = g.started ? Math.max(-.42, Math.min(.6, g.vy / 1000)) * .75 : Math.sin(T * 2) * .05;
@@ -279,9 +308,16 @@ function wdHero(c, g, T) {
 }
 function dashEnd(g) {
   if (wdG !== g) return;
+  if (wdMode === 'duo' && typeof famDuo !== 'undefined' && famDuo) { const score = Dash.points(g); famDuo.scores[wdTurn] = score; dashStop();
+    if (wdTurn === 0) { const nx = familyEsc(famDuo.names[1]);
+      popup(`<div class="fam-pop fam-pass"><h2>Pass the iPad to ${nx}!</h2><p class="fam-sub">${familyEsc(famDuo.names[0])} flew <b>${fmt(score)}</b> points. Now it is ${nx}'s turn.</p><div class="fam-acts"><button class="fam-go" onclick="$('#modal').close();wdTurn=1;dashStart('duo')">${denPlain}${nx}, fly!</button></div></div>`);
+      $('#modal')?.classList?.add('bw-pop', 'fam-mpop'); return; }
+    familyEnd(famDuo.scores, `${g.gates} rocks · ${g.stars} stars`); return; }
+  if (g.kid) { dashStop(); familyKidEnd('dash', Dash.points(g), `${g.gates} rocks · ${g.stars} stars`, "dashStart('kid')"); return; }
   const st = dashState(), pts = Dash.points(g), best = pts > st.best, paid = typeof runTake === 'function' ? runTake('dash') : true;
   st.runs++; if (best) st.best = pts; st.bg = Math.max(st.bg, g.gates); st.bs = Math.max(st.bs, g.stars);
   if (typeof trailTick === 'function') trailTick('dash');
+  if (pts > 0 && typeof arcadeScore === 'function') arcadeScore('dash', pts);
   dashStop(); bagArtVars?.();
   const prize = Dash.reward(pts), tiles = [], tile = (icon, v, name, hue, i) => `<span class="wr-prize" style="--rarity:${hue};--d:${1.2 + i * .15}s">${icon}<b>${v}</b><small>${name}</small></span>`;
   if (paid) { for (const id of prize.items) WonderGear.bagAdd(S, id, 1); const got = gain(prize.gold, 0, prize.xp);
@@ -289,5 +325,5 @@ function dashEnd(g) {
   else save();
   resultShow({ win: true, title: best ? 'New Best!' : 'Great flight!', kicker: `${g.gates} rocks · ${g.stars} stars`, stars: Dash.starsOf(pts), score: pts,
     body: paid ? `<div class="wr-prizes">${tiles.join('')}</div>` : (typeof PRACTICE_NOTE === 'string' ? PRACTICE_NOTE : ''),
-    buttons: [['Fly again', 'gold', 'dashStart()'], ['Lobby', 'violet', "go('dash')"]] });
+    buttons: [['Fly again', 'gold', `dashStart('${wdMode}')`], ['Lobby', 'violet', "go('dash')"]] });
 }

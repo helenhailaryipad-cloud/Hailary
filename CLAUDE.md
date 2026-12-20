@@ -6070,3 +6070,12 @@ any price"): REPLACES the runs 1 / 10 / 100 below. The three colours are three d
   empty-drake-<run>`, `icons/mount-drake-<run>` -> `comp-elf-ed<run>`, `mount-icon-drake-<run>`, `edition-banner` (`build-editions-art.py`),
   `fashion-wing-48..50` (`build-rites-art.py wings 48 49 50`, `WING_FLAP` .5 / .48 / .51), riding (`build-mounted.py mounts drake-*`,
   `build-male-ride.py`: `male-mounts-4`). Chat preview: all in STORE. Next collections: add a row to `collections` with its art. Placeholders.
+
+## Skyward Glide merged into Starwing Dash (2026-12-20)
+User: "Skyward Glide and Starwing Dash came out as the same game with the same icon; make them one, easier or harder as a setting".
+Mini Games has one flying game, Starwing Dash. Its lobby has two modes (`WD_MODES`, kept in localStorage `wow-dash-mode`): Classic (one bump
+ends the flight) and Three hearts (`Dash.hearts` 3: a bump costs a heart, `hurtSecs` 1.4 s safe and blinking, bounced up; HUD hearts
+`wdHearts`), plus the family row: Kid mode (`Dash.create(seed,'kid')`: slower `kidSpeed0` 170 ... 300, gaps +`kidGap` 90, bumps cost nothing
+"Oops!", lands after `kidSecs` 60, `familyKidEnd`) and Play together (each flies once, `dashDuo`, family score). `Dash.bump` decides. The
+mini-game rotation (`arcadeGames`) and the games sub-tab run Starwing Dash instead of Skyward Glide (`ARCADE.field.dash` [300, 1500] points;
+saved arcade slots of 'glide' still validate). Skyward Glide's code stays (an old saved `glide` screen opens `dash`); its tile is gone.
