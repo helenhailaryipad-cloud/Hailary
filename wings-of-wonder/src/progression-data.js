@@ -66,12 +66,12 @@ return {bigNeed,showXp,fmtBig,bar,maxLevel,xpPerLevel,xpPerLevelAt,xpCap,xpAt,ne
 })();
 /* Power scale (2026-12-16, user: "the game is built on power growing all the time; bosses and every difficulty must follow one
    order of numbers, so a player can neither fail to hurt a boss nor kill it in one blow"). One table of what a full-day free
-   player has at each hero level (365-day sim 2026-12-16 with growing level gains, full profile: [level, ATK, HP, DEF, ELEM DEF, raw power]); every opponent and
+   player has at each hero level (365-day sim, full profile; rebuilt 2026-12-20 with the combat-formula power and linear Speed from enhancement: [level, ATK, HP, DEF, ELEM DEF, raw power]); every opponent and
    power requirement is a share of it, so the order of numbers is one constant. `mul` 40 = shown power is 40x the stat formula
    (the reference's scale: ~100M after a month, billions later); stats themselves are unchanged. Placeholders. */
 globalThis.WonderScale=(()=>{
 const mul=40;
-const T=[[1,92,975,56,10,1200],[53,2460,22000,950,170,25800],[169,10360,66200,2680,910,94600],[234,22240,136300,4870,2290,204200],[309,57200,290500,9910,4400,504900],[351,85290,452900,14170,6460,763000],[395,124000,688300,20810,8080,1130000],[437,163000,940700,27450,9760,1490000],[491,220000,1330000,38540,11790,2050000],[567,336000,2120000,61950,15440,3300000],[646,654000,4290000,120000,21790,6870000],[717,873000,6240000,179000,27110,9950000],[775,1073000,8590000,249000,32940,12870000],[827,1370000,12380000,338000,42290,17550000],[868,1654000,15950000,445000,51860,22490000],[907,1997000,20310000,595000,62470,28390000],[968,2718000,29470000,867000,89970,40770000],[1017,3454000,40960000,1204000,132000,56420000],[1091,5422000,71910000,2032000,235000,98090000],[1159,8485000,111600000,3069000,368000,155850000],[1226,12309000,156940000,4205000,505000,225010000]];
+const T=[[1,92,975,56,10,2732],[53,2460,22000,950,170,31580],[169,12550,80020,3266,1012,162800],[234,26620,144500,5314,2348,293800],[309,57880,304800,10030,4684,594500],[351,83660,465800,14010,6911,849100],[395,126100,735500,21800,7901,1354000],[437,165600,1015000,29860,9320,1911000],[491,222900,1453000,42610,11730,2634000],[567,344500,2391000,78200,15810,4467000],[646,560900,4219000,134900,22950,7841000],[717,830400,6460000,202100,28780,11240000],[775,1063000,9518000,305600,34890,15000000],[827,1315000,12740000,485900,51120,20350000],[868,1704000,17400000,692800,63900,26830000],[907,2282000,23870000,953600,72930,35510000],[968,3255000,38160000,1481000,123200,60180000],[1017,4564000,54160000,1991000,185400,96510000],[1091,7097000,98550000,2659000,306400,163400000],[1159,11200000,153400000,3978000,465400,255800000],[1226,18260000,239800000,5963000,628800,386000000]];
 const COL={atk:1,hp:2,def:3,edf:4,raw:5};
 function at(L,key){const c=COL[key];L=Math.max(1,Math.min(1500,+L||1));let i=1;while(i<T.length-1&&T[i][0]<L)i++;const a=T[i-1],b=T[i];const k=Math.log(b[c]/a[c])/(b[0]-a[0]);return a[c]*Math.exp(k*(L-a[0]))}
 const power=L=>at(L,'raw')*mul;
@@ -82,12 +82,38 @@ const power=L=>at(L,'raw')*mul;
 // gives that part back. Placeholders, measured in the dungeon halls.
 const dps=10,blow=.1,DPS=[[1,10],[567,10],[827,22],[1018,44],[1223,140]];
 function dpsAt(L){L=Math.max(1,+L||1);let i=1;while(i<DPS.length-1&&DPS[i][0]<L)i++;const a=DPS[i-1],b=DPS[i];if(L>=b[0])return b[1];return a[1]*Math.pow(b[1]/a[1],(L-a[0])/(b[0]-a[0]))}
-function foe(L,f=1,secs=12){const A=at(L,'atk'),H=at(L,'hp'),D=at(L,'def'),E=at(L,'edf');return {hp:Math.max(50,Math.round(dpsAt(L)*A*secs*f)),attack:Math.max(5,Math.round(blow*H*(100+D*.35)/100*f)),special:(100+E*.35)/100,power:Math.round(power(L)*f)}}
+// One blow formula for dungeons and PvP (2026-12-20): a foe has DEF = CP_RHO of the curve ATK and ELEM DEF 3% of it (`armour`); her
+// blows are cut by them as in pvp.js. HPK = foe health factor that keeps fight lengths where they were measured with the old blows
+// (her ATK x up to 1.35 for Armor Piercing, no DEF) and the old quadratic Speed from enhancement (from the 365-day sim 2026-12-20).
+const HPK=[[1,0.771],[53,0.771],[169,0.781],[234,0.856],[309,0.761],[351,0.748],[395,0.646],[437,0.58],[491,0.53],[567,0.431],[646,0.364],[717,0.357],[775,0.368],[827,0.372],[868,0.389],[907,0.396],[968,0.305],[1017,0.24],[1091,0.222],[1159,0.203],[1226,0.193]];
+function hpK(L){L=Math.max(1,+L||1);let i=1;while(i<HPK.length-1&&HPK[i][0]<L)i++;const a=HPK[i-1],b=HPK[i]||a;if(L<=a[0])return a[1];if(L>=b[0])return b[1];return a[1]+(b[1]-a[1])*(L-a[0])/(b[0]-a[0])}
+const armour=L=>{const A=at(L,'atk');return {def:.25*A,edef:.03*A}};
+function foe(L,f=1,secs=12){const A=at(L,'atk'),H=at(L,'hp'),D=at(L,'def'),E=at(L,'edf');return {hp:Math.max(50,Math.round(dpsAt(L)*A*secs*f*hpK(L))),...armour(L),attack:Math.max(5,Math.round(blow*H*(100+D*.35)/100*f)),special:(100+E*.35)/100,power:Math.round(power(L)*f)}}
 // Level gains grow with the level, like the reference's Aegis (T95: ATK +111 -> +114 a level): the n-th level adds
 // 1 + G x n of its base flat stats (G .015: a room / companion at Lv. 300 gives about 3.3x, at Lv. 800 7x the old linear sum).
 // Percent stats (dodge, crit, ...) stay linear. Placeholders.
 const G=.015,FLAT=new Set(['attack','health','defense','penetration','elementalAttack','elementalDefense','shieldHealth']);
 const grow=n=>n>0?n+G*n*(n+1)/2:0;
 function lvAdd(out,per,lv){for(const [k,n] of Object.entries(per||{}))out[k]=(out[k]||0)+n*(FLAT.has(k)?grow(lv):lv);return out}
-return {mul,T,at,power,foe,dps,dpsAt,DPS,blow,G,FLAT,grow,lvAdd};
+// Power from the combat formulas (CP audit 2026-12-20, user: "power must show the real use of an upgrade"): power =
+// CP_C x sqrt(damage a second x effective health), both measured against a fixed reference opponent (no level in it, so power never
+// dips on a level-up): its DEF is CP_RHO of her ATK, its blow CP_KAPPA of her HP, accuracy 100, dodge 10, Crit RES 20, crit 30 x1.5,
+// ELEM ATK 5% of its blow, ELEM DEF 3% of her ATK, pierce 20%. The same blow rules as the fights (pvp.js, world.js): DEF against ATK,
+// Armor Piercing, ELEM ATK against ELEM DEF, crits, Speed, Dodge, Block, DMG Bonus / Reduction, Shield. Linear in the flat stats.
+// Shown on the old scale: CP_C x that ^ CP_G (CP_G .79 keeps the order of numbers of the old additive formula on the level curve,
+// a little above it, so nobody's power dropped with the change).
+// `f` = a fighter {atk,hp,def,pen,crit,cdmg,cres,acc,dodge,dmgB,dmgR,block,shield,eatk,edef,speed}. Placeholders.
+const CP_C=27,CP_G=.79,CP_RHO=.25,CP_KAPPA=.1;
+const cl=(n,a,b)=>Math.max(a,Math.min(b,n));
+function cpParts(f){const atk=Math.max(1,f.atk||0),hp=Math.max(1,f.hp||0),rd=CP_RHO*atk,pc=Math.min(.75,.9*(f.pen||0)/rd),d=rd*(1-pc);
+ const blowO=atk*(1-d/(d+.5*atk))+3*Math.max(0,(f.eatk||0)-.015*atk);
+ const dps=blowO*Math.max(1,f.speed||100)/100*cl(((f.acc||100)-10)/100,.05,1)*(1+cl((f.crit||0)-20,0,95)/100*Math.max(0,(f.cdmg||150)/100-1))*Math.max(.2,1+(f.dmgB||0)/100);
+ const A=CP_KAPPA*hp,D=(f.def||0)*.8,blowI=A*(1-D/(D+.5*A))+3*Math.max(0,.05*A-.5*(f.edef||0));
+ const inc=Math.max(1e-9,blowI*Math.max(.2,1-(f.dmgR||0)/100)*(1-cl(f.dodge||0,0,95)/100)*(1+cl(30-(f.critResistance??f.cres??0),0,30)/100*.5)*(1-Math.min(.6,(f.block||0)/100)*.5));
+ return {dps,ehp:(hp+(f.shield||0))*A/inc}}
+function cpRaw(f){const p=cpParts(f);return Math.sqrt(p.dps*p.ehp)}
+const cp=f=>CP_C*Math.pow(cpRaw(f),CP_G);
+// The factor on the flat stats that gives power P (fighters are linear in them).
+const cpScale=(f,P)=>Math.pow(Math.max(0,P)/CP_C,1/CP_G)/Math.max(1e-9,cpRaw(f));
+return {mul,T,at,power,foe,dps,dpsAt,DPS,blow,G,FLAT,grow,lvAdd,cp,cpRaw,cpParts,cpScale,CP_C,CP_G,CP_RHO,CP_KAPPA,HPK,hpK,armour};
 })();

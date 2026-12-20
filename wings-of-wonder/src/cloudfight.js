@@ -26,7 +26,7 @@ function cloudDungeon(run){const place=cloudTerritories()[run.index],name=cloudD
 function cloudEnemy(g){const r=g.cloudRun,L=WonderProgress.server(S).level||level(),secs=Math.max(8,r.secs),st=WonderScale.foe(L,CLOUD_DEF_F[r.role],secs);
  const maxhp=Math.max(50,Math.round(st.hp)),hp=Math.max(1,Math.round(maxhp*r.frac));
  // blows weaker over a long fight, so a 60 s fight hurts about as much as a 15 s dungeon hall
- g.enemy={name:cloudDefName(r.slot),maxhp,hp,attack:Math.round(st.attack*Math.min(1,15/secs)*(r.role==='Boss'?1.15:r.role==='Elite'?1:.85)),special:st.special,color:CLOUD_DEF_COL[r.role],boss:r.role==='Boss',accuracy:100,dodge:0,crit:5,critResistance:0};
+ g.enemy={name:cloudDefName(r.slot),maxhp,hp,attack:Math.round(st.attack*Math.min(1,15/secs)*(r.role==='Boss'?1.15:r.role==='Elite'?1:.85)),special:st.special,def:st.def,edef:st.edef,color:CLOUD_DEF_COL[r.role],boss:r.role==='Boss',accuracy:100,dodge:0,crit:5,critResistance:0};
  g.enemyCD=1.8;g.telegraph=0;g.specialCD=4.5;g.attackCD=.5;battleLog(g.enemy.name+' bars the way.')}
 // The least health the defender may have now: it falls along the fight clock from where it started (manual and Auto).
 function cloudFloor(g){const r=g.cloudRun,a=g.crawl;if(!r||!a||!g.enemy)return 0;const t=a.roomTime-(a.engagedAt??a.roomTime);return Math.max(0,r.frac*(1-t/r.secs))*g.enemy.maxhp}

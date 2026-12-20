@@ -290,7 +290,7 @@ function simSpend() {
 function simSnap(d) {
   const m = WonderGear.state(S).materials;
   const st = WonderGear.stats(S);
-  return { d, lv: simLv(), pw: simPower(), atk: st.attack, hp: st.health, def: st.defense, ele: st.elementalAttack, edf: st.elementalDefense, shd: st.shieldHealth, eur: Math.round(SIM_EUR), gold: S.gold, prisms: S.scales || 0, pearls: S.pearls || 0, wishes: S.tickets, stone: m.stone, shard: m.shard, gem: m.gem, ess: m.essence, syn: m.synthesis, ...SIM.day };
+  return { d, lv: simLv(), pw: simPower(), atk: st.attack, hp: st.health, def: st.defense, ele: st.elementalAttack, edf: st.elementalDefense, shd: st.shieldHealth, f: typeof Pvp !== 'undefined' ? Pvp.from(st) : null, ench: (() => { const q = S.equipment; if (!q) return null; const o = {}; for (const [k, u] of Object.entries(q.equipped)) { const it = q.items.find(i => i.uid === u); if (it) o[k] = it.enhance; } return o; })(), eur: Math.round(SIM_EUR), gold: S.gold, prisms: S.scales || 0, pearls: S.pearls || 0, wishes: S.tickets, stone: m.stone, shard: m.shard, gem: m.gem, ess: m.essence, syn: m.synthesis, ...SIM.day };
 }
 // A visitor (economy check 2026-12-16): comes every other day for a few minutes, two guardians, one EXP Forest run,
 // a couple of material dungeons, the mail, the wheel, a few gacha pulls with what tickets there are; buys nothing.

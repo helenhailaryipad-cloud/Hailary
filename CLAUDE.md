@@ -5895,3 +5895,21 @@ A pet star: CP +0.03-0.2%, no visible PvP effect; in Pet Siege +1 star ~ +4% tea
 +10% 63-67%, +15% 69-75%, +30% 82-92%; form luck +-30% is not the main cause (+-8% gives +10% -> 69%). Talent / companion / skill-bar /
 Mythic pet procs work only in dungeons, not in PvP. Recommended (awaiting the user): CP from the combat formulas (offence x survival vs a
 reference foe of the level, caps applied), speed growth softened, one damage formula for PvE and PvP, room cards from a stats diff.
+
+## Power from the combat formulas (2026-12-20, CP audit points 1-3, user: "Да, давай попробуем")
+- Power (`stats().power`, `Pvp.power`) = `WonderScale.cp(f)` (progression-data.js): CP_C 27 x sqrt(damage a second x effective health)^CP_G .79,
+  both against a fixed reference foe (its DEF .25 of her ATK, its blow .1 of her HP, accuracy 100, dodge 10, Crit RES 20, crit 30 x1.5, ELEM ATK 5%
+  of its blow, ELEM DEF 3% of her ATK, pierce 20%). Every stat counts the way the fights count it: ATK against DEF, Armor Piercing, ELEM ATK
+  against ELEM DEF, Crit Rate / DMG, Speed, Accuracy (useless past 110), Dodge, Block, Shield, DMG Bonus / Reduction; caps apply. Linear in the
+  flat stats (`cpScale` gives the factor for a target power: `Pvp.scaleTo`); `Pvp.tip` measures each stat's worth with it (Speed, ELEM ATK added).
+  No level in the reference, so power never dips on a level-up. CP_C / CP_G fitted so the level curve keeps its order of numbers (a little above).
+- Speed from enhancement is linear now: `detail()` grows only FLAT enhance keys with `WonderScale.grow` (boots Speed 3 a level, Accuracy,
+  Crit DMG, Crit RES, Dodge, Crit as well). A Lv. 882 hero: Speed 662 -> 457.
+- One blow formula: dungeon / Cloud War / spar foes have DEF / ELEM DEF (`WonderScale.armour(L)` .25 / .03 of the curve ATK, in `foe()`); her
+  normal hits and skills are cut by them after her Armor Piercing (`heroMitK`, `heroElem` in world.js; `battleDamage` no longer adds the old
+  pierce bonus); PvP DMG Bonus / Reduction multiply as in the dungeons (`Pvp.hit`). Foe health x `WonderScale.hpK(L)` (table HPK) keeps fight
+  lengths where they were (lower blows and Speed). `WonderScale.T` rebuilt from a 365-day full sim with the new rules (sim rows now carry `f` =
+  the fighter and `ench` = worn enhance); `Pvp.ai` percent stats follow it (Speed 100 + .5L + 1.2 past Lv. 900, Crit DMG faster past 900).
+- Audit after (`scripts/audit-cp.js`, Lv. 882 save): gear +20 enhance CP +6.7% (was +0.56%) for 65% wins; Speed +30 CP +2.5% (was 0); CP +5% / 10% /
+  15% / 30% win 60 / 69-70 / 77-81 / 90-97% whatever the route; equal CP by different routes 49-50%. Placeholders. Room cards (wgCP etc.) still use
+  their own additive weights (next: a stats diff).
