@@ -105,7 +105,8 @@ const Glyphs = {
     return Math.round(((o.attack || 0) * 5 + (o.defense || 0) * 4 + (o.health || 0) / 3 + (o.penetration || 0) * 3 + ((o.elementalAttack || 0) + (o.elementalDefense || 0)) * 3
       + [...this.pct].reduce((n, k) => n + (o[k] || 0), 0) * 400) * (globalThis.WonderScale?.mul || 1));
   },
-  piecePower(s, p, i) { return this.power(this.pieceStats(p, i === undefined ? 0 : this.enh(s, i), this.peek(s).es?.[p.k] || 0)); },
+  pieceSt(s, p, i) { return this.pieceStats(p, i === undefined ? 0 : this.enh(s, i), this.peek(s).es?.[p.k] || 0); },
+  piecePower(s, p, i) { return this.power(this.pieceSt(s, p, i)); },
   rank(p) { return p.q * 5 + p.st; },
   // the worn set: all four slots one kind -> {k, lv} (lv 0 = not strong enough yet)
   set(s) {
@@ -313,7 +314,7 @@ function glPop(html) { popup(html); $('#modal')?.classList?.add('bw-pop', 'gl-mp
 function showGlyphs() {
   const open = Glyphs.open(S), v = Glyphs.peek(S);
   const top = `<div class="gl-top"><button class="gl-back" data-back aria-label="Back" onclick="glyphsBack()">‹</button><h2>Elder Glyphs</h2>
-    <span class="gl-pow">Resolve <b>${fmt(Glyphs.total(S))}</b></span><span class="gl-pill" onclick="bagOpen('i:glShard')">${bagIcon('glShard')}<b>${fmt(Glyphs.dustHave(S))}</b><small>dust</small></span></div>`;
+    <span class="gl-pow">Resolve <b>${fmt(wgCP(Glyphs.bonus(S)))}</b></span><span class="gl-pill" onclick="bagOpen('i:glShard')">${bagIcon('glShard')}<b>${fmt(Glyphs.dustHave(S))}</b><small>dust</small></span></div>`;
   const tabs = [['altar', 'Altar'], ['ess', 'Essence'], ['isles', 'Elder Isles'], ['oak', 'Wishing Oak']]
     .map(([k, n]) => `<button class="${glTab === k ? 'on' : ''}" onclick="glTab='${k}';showGlyphs()">${denPlain}${n}${k === 'isles' && open && Glyphs.isleLeft(S) > 0 ? '<i class="gl-dot"></i>' : ''}${k === 'ess' && open && Glyphs.kinds.some(x => !Glyphs.essWhy(S, x.id)) ? '<i class="gl-dot"></i>' : ''}</button>`).join('');
   const lock = open ? '' : `<div class="gl-lock"><b>Opens at hero Lv. ${Glyphs.openLv}</b><small>You are Lv. ${Glyphs.lv(S)}. Look around: glyphs, essences, the isles and the Wishing Oak.</small></div>`;
@@ -343,7 +344,7 @@ function glCard(u) {
   const adv = Glyphs.advWhy(S, p), enh = slot >= 0 ? Glyphs.enhWhy(S, slot) : '';
   const next = slot >= 0 && !enh ? Glyphs.pieceStats(p, e + 1, es) : null;
   const btn = (t, f, why) => `<button class="gl-btn${why ? ' off' : ''}" ${why ? `onclick="toast('${esc(why).replace(/'/g, '&#39;')}')"` : `onclick="${f}"`}>${denPlain}${t}</button>`;
-  glPop(`<div class="gl-card" style="--qc:${Q.col}"><div class="gl-chead">${glTile(p)}<span><b>${K.name} ${Glyphs.slots[p.s].name}</b><small>${Glyphs.grades[K.g].name} · ${Q.name} ${glStars(p.st)} · T${p.t}</small><small>Glyph power ${fmt(Glyphs.piecePower(S, p, slot >= 0 ? slot : undefined))}</small></span></div>
+  glPop(`<div class="gl-card" style="--qc:${Q.col}"><div class="gl-chead">${glTile(p)}<span><b>${K.name} ${Glyphs.slots[p.s].name}</b><small>${Glyphs.grades[K.g].name} · ${Q.name} ${glStars(p.st)} · T${p.t}</small><small>Glyph power ${fmt(wgCP(Glyphs.pieceSt(S, p, slot >= 0 ? slot : undefined)))}</small></span></div>
     <ul class="gl-rows">${glRows(st, next)}</ul>${es ? `<p class="gl-note">${K.name} Essence Lv. ${es}: +${es * Glyphs.essPieceBonus}% to this glyph.</p>` : ''}
     <p class="gl-note">Set skill: <b>${K.skill[0]}</b> · ${(WonderGear.labels[K.skill[1]] || K.skill[1])} +${K.skill[2]}% a level (four ${K.name} glyphs, Purple 4★ or better).</p>
     <div class="gl-acts">${slot >= 0 ? btn('Enhance · ' + fmt(Glyphs.enhCost(S, slot)) + ' dust', `glEnh(${slot})`, enh) + btn('Take off', `glOff(${slot})`, '') : btn(worn ? 'Swap in' : 'Equip', `glEquip(${p.u})`, p.t > Glyphs.tier(S) ? 'Needs glyph tier T' + p.t + '.' : Glyphs.open(S) ? '' : 'Opens at hero Lv. ' + Glyphs.openLv + '.')}
@@ -372,7 +373,7 @@ function glSkillsPop() {
   glPop(`<div class="gl-card"><h3>Glyph skills · ${(v.use || []).length}/${cap} in use</h3><p class="gl-note small">A skill is learned for good the first time its set reaches a level; its level rises with the weakest glyph of the set (Purple 4★ = Lv. 1, Red 5★ = Lv. 12). ${cap < Glyphs.useMore ? 'A third skill opens once three skills reach Lv. ' + Glyphs.moreAt + '.' : 'Three skills can be in use.'}</p><div class="gl-skills">${rows}</div></div>`);
 }
 function glUse(k) { if (!Glyphs.toggleUse(S, k)) return toast('All skill slots are in use'); save(); showGlyphs(); glSkillsPop(); }
-function glStatsPop() { const b = Glyphs.bonus(S); glPop(`<div class="gl-card"><h3>Elder Glyphs stats</h3><ul class="gl-rows">${Object.keys(b).length ? glRows(b) : '<li><span>Nothing yet</span></li>'}</ul><p class="gl-note">Resolve ${fmt(Glyphs.total(S))}: glyphs on the altar, skills in use and every Will Essence.</p></div>`); }
+function glStatsPop() { const b = Glyphs.bonus(S); glPop(`<div class="gl-card"><h3>Elder Glyphs stats</h3><ul class="gl-rows">${Object.keys(b).length ? glRows(b) : '<li><span>Nothing yet</span></li>'}</ul><p class="gl-note">Resolve ${fmt(wgCP(Glyphs.bonus(S)))}: glyphs on the altar, skills in use and every Will Essence.</p></div>`); }
 function glEssView() {
   const v = Glyphs.peek(S), k = glEssK, K = Glyphs.kind(k), n = v.es?.[k] || 0, why = Glyphs.essWhy(S, k), item = Glyphs.essItem(k);
   const grades = Glyphs.grades.map((g, i) => `<button class="${K.g === i ? 'on' : ''}" onclick="glEssK='${Glyphs.kinds.find(x => x.g === i).id}';showGlyphs()">${denPlain}${g.name}</button>`).join('');
@@ -486,7 +487,7 @@ function glBasketPop() {
 }
 function glBasketCard(u) {
   const p = (Glyphs.peek(S).tw || []).find(x => x.u === u); if (!p) return; const K = Glyphs.kind(p.k), Q = Glyphs.quals[p.q];
-  glPop(`<div class="gl-card" style="--qc:${Q.col}"><div class="gl-chead">${glTile(p)}<span><b>${K.name} ${Glyphs.slots[p.s].name}</b><small>${Glyphs.grades[K.g].name} · ${Q.name} ${glStars(p.st)} · T${p.t}</small><small>Glyph power ${fmt(Glyphs.piecePower(S, p))}</small></span></div>
+  glPop(`<div class="gl-card" style="--qc:${Q.col}"><div class="gl-chead">${glTile(p)}<span><b>${K.name} ${Glyphs.slots[p.s].name}</b><small>${Glyphs.grades[K.g].name} · ${Q.name} ${glStars(p.st)} · T${p.t}</small><small>Glyph power ${fmt(wgCP(Glyphs.pieceSt(S, p)))}</small></span></div>
     <ul class="gl-rows">${glRows(Glyphs.pieceStats(p, 0, Glyphs.peek(S).es?.[p.k] || 0))}</ul><p class="gl-note small">In the Oak Basket: withdraw it to equip, advance or tier it up.</p>
     <div class="gl-acts"><button class="gl-btn" onclick="glBasketPop()">${denPlain}Back</button></div></div>`);
 }

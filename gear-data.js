@@ -502,7 +502,7 @@ function stats(save,extra){const b=bonuses(save);
  if((look&1)||save.atelier?.hair)b.health=(b.health||0)+fashionTraits.hair;
  if(look&2)b.defense=(b.defense||0)+fashionTraits.clothing;
  if((look&4)||save.atelier?.weapon)b.attack=(b.attack||0)+fashionTraits.weapon;
- if(/^(?:w[0-3]|fashion-wing-(?:[1-9]|1\d|2\d|3[0-9]|4[0-5]))$/.test(save.reinaFashion?.wingSkin))b.shieldHealth=(b.shieldHealth||0)+fashionTraits.wings;
+ if(/^(?:w[0-3]|fashion-wing-(?:[1-9]|1\d|2\d|3[0-9]|4[0-6]))$/.test(save.reinaFashion?.wingSkin))b.shieldHealth=(b.shieldHealth||0)+fashionTraits.wings;
  const bowBonus=['roseguard','starfall','lilyveil','emberleaf'].reduce((total,id)=>{
    const rank=save.fashionBows?.[id];
    return Number.isSafeInteger(rank)&&rank>0 ? total+rank*20 : total;
@@ -1705,7 +1705,7 @@ function duelSim(me,op,rng=Math.random){
 }
 // PvP by stats (2026-12-19): Star Duel fights are played from her real stats against a stat sheet of the rival's build (Pvp.duel);
 // Inspiration adds DMG Reduction, Duelist's Art adds ATK. duelSim stays as the fallback without pvp.js.
-function duelFight(s,me,op,rng){if(typeof Pvp==='undefined')return duelSim(me,op,rng);const A=Pvp.scaleTo(Pvp.from(stats(s),s.name),me.power);A.atk*=me.boost||1;A.dmgR=Math.min(80,A.dmgR+(me.red||0)*100);const B=Pvp.ai(op.power,hashOf('duelfoe:'+(op.name||'')),op.name);const f=Pvp.duel(A,B,Math.floor(rng()*1e9),me.hp);f.me=A;f.them=B;f.build=Pvp.build(hashOf('duelfoe:'+(op.name||'')));return f}
+function duelFight(s,me,op,rng){if(typeof Pvp==='undefined')return duelSim(me,op,rng);const A=Pvp.scaleTo(Pvp.from(stats(s),s.name,s),me.power);A.atk*=me.boost||1;A.dmgR=Math.min(80,A.dmgR+(me.red||0)*100);const B=Pvp.ai(op.power,hashOf('duelfoe:'+(op.name||'')),op.name);const f=Pvp.duel(A,B,Math.floor(rng()*1e9),me.hp);f.me=A;f.them=B;f.build=Pvp.build(hashOf('duelfoe:'+(op.name||'')));return f}
 const duelRed=v=>v.insp*duelRules.inspStep/100;
 const duelBoost=s=>1+guardTalents(s).duelist*talentNums.duelist;
 function duelInspire(s,count=1,now=Date.now()){

@@ -23473,3 +23473,15 @@ body .ry-acts button:disabled{background:#eee9dd;border-color:#d3c9b3;color:#8c8
 #stage #modal .ry-deco{width:44px;height:44px;display:flex;align-items:center;justify-content:center;overflow:visible}
 #stage #modal .ry-deco>*{width:44px!important;height:44px!important;max-width:none}
 #stage #modal .ry-deco .pb{width:58px!important;height:36px!important;font-size:10px}
+
+/* PvP: talent and companion effects fly over the fighters in Sky Arena (2026-12-20) */
+.ar-proc{position:absolute;z-index:7;transform:translate(-50%,0);font:800 min(3.6cqw,2.4cqh)/1 Arial,sans-serif;letter-spacing:.04em;color:#fff;-webkit-text-stroke:1.5px #34507a;paint-order:stroke;white-space:nowrap;pointer-events:none;animation:ar-proc 1.3s ease-out forwards}
+.ar-proc.spark{-webkit-text-stroke-color:#167a8f;color:#dffbff}.ar-proc.heal{-webkit-text-stroke-color:#1d7a45;color:#d8ffe6}
+.ar-proc.lash{-webkit-text-stroke-color:#3f7a1d;color:#eaffd2}.ar-proc.stun{-webkit-text-stroke-color:#8a6a10;color:#fff6c0}
+.ar-proc.fury{-webkit-text-stroke-color:#a3480e;color:#ffe2c4}.ar-proc.tide{-webkit-text-stroke-color:#2a5aa3;color:#dcecff}.ar-proc.whip{-webkit-text-stroke-color:#8a5418;color:#ffe9cf}
+@keyframes ar-proc{0%{opacity:0;transform:translate(-50%,10px) scale(.7)}15%{opacity:1;transform:translate(-50%,0) scale(1.06)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-26px) scale(1)}}
+
+/* Holiday Shop tabs when several holidays run at once (2026-12-20) */
+.ss-room .ss-tabs{display:flex;gap:8px;margin:2px 12px 8px;flex-wrap:wrap}
+.ss-room .ss-tabs button{flex:1 1 0;min-width:0;padding:9px 8px;border-radius:999px;border:1.5px solid #e3cf9a;background:#fffaf0;color:#6b4a1c;font:800 14px/1.1 Arial,sans-serif;text-shadow:none;box-shadow:none;white-space:nowrap}
+.ss-room .ss-tabs button.on{background:var(--h1);border-color:var(--h1);color:#fff}

@@ -118,7 +118,7 @@ const Ladder = {
   // PvP by stats (2026-12-19): her fighter = her real stats (scaled to `power` when a caller passes another number), the rival's
   // = a stat sheet of its build at its power (Pvp.ai); the fight is played blow by blow (Pvp.sim), seeded.
   hasPvp() { return typeof Pvp !== 'undefined' && typeof WonderGear !== 'undefined'; },
-  meF(s, power) { const f = Pvp.from(WonderGear.stats(s), s.name || ''); return power ? Pvp.scaleTo(f, power) : f; },
+  meF(s, power) { const f = Pvp.from(WonderGear.stats(s), s.name || '', s); return power ? Pvp.scaleTo(f, power) : f; },
   foeF(foe) { return Pvp.ai(foe.power, foe.i * 131 + 7, foe.name); },
   buildOf(foe) { return Pvp.build(foe.i * 131 + 7); },
   oddsCache: {},
@@ -281,6 +281,8 @@ function ladderBattle(room, res, power) {
       if (!ov.isConnected) return;
       bars[0].style.width = Math.round(x.hp[0] * 100) + '%'; bars[1].style.width = Math.round(x.hp[1] * 100) + '%';
       const tgt = sides[b], [px, py] = center(tgt.querySelector('img')), ox = px + (r() - .5) * 60;
+      (x.procs || []).forEach((pc, q) => { const w = pvpProcWord(pc), on = w.side ? b : a, [qx, qy] = center(sides[on].querySelector('img')); fx('ar-proc ' + w.cls, qx, qy - 170 - q * 34, w.text, 1300); });
+      if (!x.miss && !x.dmg) return;
       if (x.miss) { fx('ar-num2 miss', ox, py - 40, 'MISS', 1000); return; }
       tgt.classList.remove('hit'); void tgt.offsetWidth; tgt.classList.add('hit');
       fx('ar-boom' + (skill ? ' big' : '') + (a ? ' foe' : ' me'), px, py, '', 700);

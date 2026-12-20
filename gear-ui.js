@@ -70,7 +70,7 @@ function openEquipment(uid, view='summary', page=0){
   <div class="detail-item-icon slot-${template.slot}">${gearArt(template)}<span>T${template.tier}</span></div>
   <div class="gear-heading"><h2>${template.name}${item.enhance?' +'+item.enhance:''}</h2>
   <p>${worn?'Equipped · ':''}${quality.name} · T${template.tier}</p>
-  <p class="item-power">Power <strong>${fmt(detail.power)}</strong></p></div></div>`;
+  <p class="item-power">Power <strong>${fmt(gearCP(detail))}</strong></p></div></div>`;
  const actions=worn?'':`<div class="sheet-actions"><button ${allowed?'':'disabled'} onclick="equipmentAction(${uid},'equip','${stamp}')">${allowed?'Equip item':'Requires Lv. '+rules.requiredLevel(template.tier)}</button>
  <button onclick="confirmSalvage(${uid})">Salvage</button></div>`;
  if(view==='summary'){
@@ -115,6 +115,9 @@ gearDialog.addEventListener('cancel',event=>{
 });
 function refreshEquipmentSurface(){if(screen==='cityBag')cityBag();else if(screen==='cityVault')cityVault();else if(screen==='cityDevour')cityDevour();else if(['inventory','forge','warehouse'].includes(screen))gearWorkspace();else if(screen==='bag')bag();else if(screen==='home')home();wallet()}
 function equipmentAction(uid,action,expected){if(gearActionLock)return;if(action==='star'){$('#modal').close();go('cityCraft');return}const eq=eqRules().state(S),entry=eq.items.find(i=>i.uid===uid);if(!entry||equipmentStamp(entry)!==expected){toast('This item changed. Open it again.');return}gearActionLock=true;try{const result=eqRules().perform(S,uid,action);if(!result.ok){toast(result.error);return}save();refreshEquipmentSurface();$('#modal').close();openEquipment(uid);toast(action==='equip'?'Item equipped':action==='craft'?'Next tier crafted. All upgrades kept.':'Equipment improved')}finally{setTimeout(()=>gearActionLock=false,220)}}
+// Gear Power on cards (2026-12-20): the piece's stats through the hero's combat-formula power (wgCP), like the plate. detail().power stays
+// the quick sort / auto-equip score.
+function gearCP(d){try{return typeof wgCP==='function'&&d&&d.total?wgCP(d.total):d?.power||0}catch(e){return d?.power||0}}
 function autoEquipBest(){const r=eqRules(),eq=r.state(S),changed=new Set();for(let pass=0;pass<3;pass++){let improved=false;for(const slot of r.slots){let bestUid=eq.equipped[slot.id],bestPower=r.stats({...S,equipment:eq}).power;for(const candidate of eq.items.filter(i=>!i.stored&&r.catalog[i.template].tier<=r.unlockedTier(S)&&r.catalog[i.template].slot===slot.id)){const cur=eq.items.find(e=>e.uid===eq.equipped[slot.id]),sw=r.enhanceSwap(cur,candidate),items=sw?eq.items.map(e=>e===candidate?{...e,enhance:sw[0]}:e===cur?{...e,enhance:sw[1]}:e):eq.items;const power=r.stats({...S,equipment:{...eq,items,equipped:{...eq.equipped,[slot.id]:candidate.uid}}}).power;if(power>bestPower){bestPower=power;bestUid=candidate.uid}}if(bestUid!==eq.equipped[slot.id]){r.enhanceMove(eq.items.find(e=>e.uid===eq.equipped[slot.id]),eq.items.find(e=>e.uid===bestUid));eq.equipped[slot.id]=bestUid;changed.add(slot.id);improved=true}}if(!improved)break}if(changed.size){S.equipment=eq;save();bag();toast(changed.size+' equipment slots improved')}else {const locked=eq.items.filter(i=>!i.stored&&r.catalog[i.template].tier>r.unlockedTier(S)).map(i=>r.catalog[i.template].tier);toast(locked.length?'Best available gear equipped. T'+Math.min(...locked)+' requires Lv. '+r.requiredLevel(Math.min(...locked))+'.':'Your strongest items are already equipped')}}
 function confirmSalvage(uid){const r=eqRules(),eq=r.state(S),entry=eq.items.find(i=>i.uid===uid);if(!entry||r.equipped(eq,uid))return;const t=r.catalog[entry.template];modal(`<p class="eyebrow">SALVAGE SPARE EQUIPMENT</p><h2>${t.name}</h2><p>This spare item will become ${3+t.grade*3+entry.enhance} enhancement crystals and ${50*(t.grade+1)} gold. Socketed gems and ${entry.stars} star shards are recovered.</p><p class="rules">This item will be removed. Equipped items are protected.</p><button onclick="openEquipment(${uid})">Keep item</button> <button class="primary" onclick="salvageEquipment(${uid})">Salvage this item</button>`)}
 function salvageEquipment(uid){if(gearActionLock)return;gearActionLock=true;try{const result=eqRules().salvage(S,uid);if(!result.ok){toast(result.error);return}save();$('#modal').close();refreshEquipmentSurface();toast('Spare equipment salvaged')}finally{setTimeout(()=>gearActionLock=false,220)}}
@@ -455,11 +458,11 @@ function craftPreview(slot){
  const base={};for(const sec of [d.base,d.star])for(const [k,n]of Object.entries(sec))base[k]=Math.round((base[k]||0)+n);
  const rows=(o,star)=>Object.entries(o).filter(([,n])=>n).map(([k,n])=>`<p>${star?'<i>★</i>':''}<span>${lab(k)}</span><b>${val(k,n)}</b></p>`).join('');
  const gemKey=t.offense?'ATK / ARP':'HP / DEF',pieces=r.slots.find(x=>x.id===slot)?.name||slot;
- popup(`<div class="gc-card" style="--q:${q.color}"><div class="gc-head"><span class="loom-face q-${q.id}" style="--rarity:${q.color}">${gearArt(t)}<b>T${t.tier}</b>${starPips(q.stars)}</span><div><h2>${esc(t.name.replace(/\s+\d+\s+/,' '))}</h2><p>Gear Power: <b>${fmt(d.power)}</b></p><p>Gear Level <b>${Math.max(1,r.requiredLevel(t.tier))}</b></p><p class="gc-q">${q.name}</p></div></div>
+ popup(`<div class="gc-card" style="--q:${q.color}"><div class="gc-head"><span class="loom-face q-${q.id}" style="--rarity:${q.color}">${gearArt(t)}<b>T${t.tier}</b>${starPips(q.stars)}</span><div><h2>${esc(t.name.replace(/\s+\d+\s+/,' '))}</h2><p>Gear Power: <b>${fmt(gearCP(d))}</b></p><p>Gear Level <b>${Math.max(1,r.requiredLevel(t.tier))}</b></p><p class="gc-q">${q.name}</p></div></div>
  <h3>Base Stats</h3><div class="gc-rows">${rows(base)}</div>
  ${Object.keys(d.perfect).length?`<h3>Perfect Stat</h3><div class="gc-rows gc-perf">${rows(d.perfect,true)}</div>`:''}
  <h3>Gem Stat</h3><div class="gc-rows gc-gem"><p>◇ <span>Empty socket (${gemKey})</span></p><p>◇ <span>Empty socket (${gemKey})</span></p><p>◇ <span>Empty socket (${gemKey})</span></p></div>
- <p class="gc-note">Made from ${from.name} pieces (Gear Power ${fmt(before.power)}). It keeps the highest enhancement and gems of the pieces you put in.</p>
+ <p class="gc-note">Made from ${from.name} pieces (Gear Power ${fmt(gearCP(before))}). It keeps the highest enhancement and gems of the pieces you put in.</p>
  <div class="gc-foot"><span>${esc(S.name||'Reina')}</span><b>${t.tier} Tier ${pieces}</b></div></div>`);
  $('#modal')?.classList.add('gc-pop');
 }
@@ -546,7 +549,7 @@ function cityCraft(){
  <div class="loom-body"><aside>${r.gearRanks.map((q,n)=>r.craftRecipe(n)?`<button aria-pressed="${craftRank===n}" onclick="craftFilter(${n},null,craftGroup)">${denPlain}${q.name}${craftDotAny(n)?craftDotI:''}</button>${craftRank===n?tiers.map(t=>`<button class="loom-tier" aria-pressed="${t===craftTier}" onclick="craftFilter(craftRank,${t},craftGroup)">${denPlain}T${t} Gear${craftDot(craftRank,t,craftGroup)?craftDotI:''}</button>`).join(''):''}`:'').join('')}</aside>
  <div class="loom-work"><button class="maw-help" aria-label="How crafting works" onclick="craftInfo()">${denPlain}?</button>
  <button class="loom-orbit" aria-label="${rank.name} · ${esc(target.name)}" title="${rank.name} · ${esc(target.name)}" onclick="craftPreview(craftSlot)">${denPlain}${face(target,rank)}</button>
- ${(()=>{const d=r.detail({uid:0,template:craftSlot+'-t'+craftTier,enhance:0,gems:0,stars:rank.stars,rank:craftRank}),b={};for(const sec of [d.base,d.star])for(const [k,n]of Object.entries(sec||{}))b[k]=Math.round((b[k]||0)+n);const st=Object.entries(b).filter(([,n])=>n).slice(0,3).map(([k,n])=>`<span>${r.labels[k]||k} <b>+${fmt(n)}${r.percentKeys.has(k)?'%':''}</b></span>`).join('');return `<div class="loom-info" style="--q:${rank.color}"><strong>T${target.tier} ${esc(target.name)}</strong><em>${rank.name} · Power <b>${fmt(d.power)}</b></em><div>${st}</div></div>`})()}
+ ${(()=>{const d=r.detail({uid:0,template:craftSlot+'-t'+craftTier,enhance:0,gems:0,stars:rank.stars,rank:craftRank}),b={};for(const sec of [d.base,d.star])for(const [k,n]of Object.entries(sec||{}))b[k]=Math.round((b[k]||0)+n);const st=Object.entries(b).filter(([,n])=>n).slice(0,3).map(([k,n])=>`<span>${r.labels[k]||k} <b>+${fmt(n)}${r.percentKeys.has(k)?'%':''}</b></span>`).join('');return `<div class="loom-info" style="--q:${rank.color}"><strong>T${target.tier} ${esc(target.name)}</strong><em>${rank.name} · Power <b>${fmt(gearCP(d))}</b></em><div>${st}</div></div>`})()}
  ${chance>0?`<b class="loom-rate">Success rate: ${Math.round(chance*100)}%</b>`:`<b class="loom-rate low">At least ${least} ${least===1?'piece':'pieces'}</b>`}
  ${(()=>{const c=recipe.up?(()=>{const e=cores.find(x=>x.uid===craftCore);return e?'<span class="loom-in loom-core">'+equipmentCell(e,{act:'craftCorePick()',pressed:true})+(r.equipped(eq,e.uid)?'<i class="loom-worn">Equipped</i>':'')+'</span>':`<button class="loom-plus loom-core" aria-label="Choose a piece to tier up" onclick="craftCorePick()">${denPlain}+</button>`})():'';return c||stuff?`<div class="loom-row">${c}${stuff}</div>`:''})()}
  <div class="loom-row">${places}</div>
@@ -1146,7 +1149,7 @@ function duelShow(f,title,after){
  let i=0;const step=()=>{const box=document.getElementById('duelOut');if(!box)return;const h=f.hits[i++];
   if(!h){box.innerHTML=(f.win?'<b class="win">Victory!</b>':'<b class="loss">Defeat</b>')+(after||'')+(f.st&&f.me&&typeof Pvp!=='undefined'?duelReport(f):'');document.getElementById('duelSkip')?.remove();return}
   const a=document.getElementById('duelA'),b=document.getElementById('duelB'),pop=document.getElementById('duelPop');if(a)a.style.width=h.a*100+'%';if(b)b.style.width=h.b*100+'%';
-  if(pop){pop.textContent=h.miss?'MISS':(h.crit?'CRIT -':'-')+fmt(h.dmg);pop.className='duel-pop '+(h.mine?'at-foe':'at-me');void pop.offsetWidth;pop.classList.add('go')}if(!window.duelSkipNow)setTimeout(step,380);else step()};
+  if(pop){pop.textContent=(h.miss?'MISS':h.dmg?(h.crit?'CRIT -':'-')+fmt(h.dmg):'')+(h.procs||[]).map(pc=>' · '+pvpProcWord(pc).text).join('');pop.className='duel-pop '+(h.mine?'at-foe':'at-me');void pop.offsetWidth;pop.classList.add('go')}if(!window.duelSkipNow)setTimeout(step,380);else step()};
  window.duelSkipNow=false;setTimeout(step,450);
 }
 function duelReport(f){const lines=Pvp.report(f.me,f.them,{st:f.st}),tip=Pvp.tip(f.me,f.them),b=f.build||Pvp.builds[4];return `<div class="ar-rep duel-rep"><h4>Battle report</h4><p class="ar-rep-foe">${esc(f.foe.name)}: <b>${b.name}</b> · ${b.line}</p><ul>${lines.map(l=>`<li class="${l.ok?'ok':'bad'}">${l.ok?'▲':'▼'} ${esc(l.t)}</li>`).join('')}</ul>${tip.best?`<p class="ar-rep-tip">Best upgrade against such rivals: <b>${tip.best.name}</b> <span class="w">(${esc(tip.best.where)})</span></p>`:''}</div>`}
@@ -1808,7 +1811,7 @@ function cityForge(){
   smithUid=e.uid;
   const t=r.catalog[e.template];
   if(page==='Forge'){
-   scene='<strong>Score '+fmt(details.power)+'</strong>';
+   scene='<strong>Score '+fmt(gearCP(details))+'</strong>';
    panel='<h3>'+ (sub==='Identify'?'Tier-up conditions':sub)+'</h3><p>T'+t.tier+' · '+t.name+'</p><h3>Tier '+t.tier+' Stats</h3><div class="smith-bars">'+Object.entries(details.total).map(([k,n])=>'<div>'+ (r.labels[k]||k)+' <b>'+fmtCompanion(n)+'</b><hr></div>').join('')+'</div>';action=sub==='Identify'?'Free':sub;
   }else if(page==='Gem'){
    scene=Array.from({length:6},(_,i)=>'<div class="smith-socket s'+i+'">'+(i<e.gems?artImage('crystal','Gem'):'◇')+'<small>'+(i<e.gems?'Sky Gem':'Empty')+'</small></div>').join('');

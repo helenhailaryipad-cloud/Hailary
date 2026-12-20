@@ -103,14 +103,14 @@ function showTitles() {
     const tot = Titles.total(S);
     const src = Titles.cats.map(([c, label]) => { const all = Titles.list.filter(t => t.cat === c), got = all.filter(t => v.got[t.id]).length; return `<li><span>◆ ${label}</span><b>${got}/${all.length}</b></li>`; }).join('');
     main = `<div class="tt-main s-overview"><div class="tt-hero"><img src="${reinaWorldLookPath()}" alt="Reina"></div>
-      <p class="tt-cp">⚔ ${fmt(Titles.cp({ stats: tot }))}</p><ul class="tt-stats">${titleStatRows(tot, true)}</ul>
+      <p class="tt-cp">⚔ ${fmt(wgCP(tot))}</p><ul class="tt-stats">${titleStatRows(tot, true)}</ul>
       <div class="tt-anec"><h3>📜 Source of Title</h3><ul class="tt-src">${src}</ul></div></div>`;
   } else {
     const st = Titles.status(S, pick.id);
     const action = st === 'locked' ? '<p class="tt-state off">Not obtained yet</p>' : st === 'ready' ? `<button class="tt-btn" onclick="titleActivate('${pick.id}')">${denPlain}Activate</button><p class="tt-state">Activatable</p>`
       : st === 'active' ? `<button class="tt-btn" onclick="titleWear('${pick.id}')">${denPlain}Equip</button><p class="tt-state">Forever</p>` : `<button class="tt-btn alt" onclick="titleWear('')">${denPlain}Unequip</button><p class="tt-state">Equipped · Forever</p>`;
     main = `<div class="tt-main s-${st}">${titlePlate(pick, 'big')}<div class="tt-hero"><img src="${reinaWorldLookPath()}" alt="Reina"></div>
-      <p class="tt-cp">⚔ ${fmt(Titles.cp(pick))}</p><ul class="tt-stats">${titleStatRows(pick.stats)}</ul>
+      <p class="tt-cp">⚔ ${fmt(wgCP(pick.stats))}</p><ul class="tt-stats">${titleStatRows(pick.stats)}</ul>
       <div class="tt-anec"><h3>📜 Title Anecdote</h3><p>${esc(pick.how)}</p></div>${action}</div>`;
   }
   $('#main').innerHTML = `<section class="tt-room">

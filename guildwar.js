@@ -308,7 +308,7 @@ function gwFort(i) {
 }
 function gwAttack(i) {
   gwStop();
-  const v = gwState(), f = GuildWar.forts[i], o = v.own[i], st = stats(), r = GuildWar.attack(S, i, st.power, Math.random, Date.now(), typeof Pvp === 'object' ? Pvp.from(st, S.name) : null);
+  const v = gwState(), f = GuildWar.forts[i], o = v.own[i], st = stats(), r = GuildWar.attack(S, i, st.power, Math.random, Date.now(), typeof Pvp === 'object' ? Pvp.from(st, S.name, S) : null);
   if (!r) { toast(GuildWar.left(v) < 1 ? 'No attacks left today.' : 'No road leads there yet.'); return; }
   if (typeof trailTick === 'function') trailTick('guildwar');
   save(); $('#modal').close?.();
