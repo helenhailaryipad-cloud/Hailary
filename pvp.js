@@ -27,26 +27,12 @@ const Pvp = {
       cres: st.critResistance || 0, acc: st.accuracy || 100, dodge: st.dodge || 0, dmgB: st.damageBonus || 0, dmgR: st.damageReduction || 0, block: st.block || 0,
       shield: st.shieldHealth || 0, eatk: st.elementalAttack || 0, edef: st.elementalDefense || 0, speed: st.speed || 100, level: st.level || 1 };
   },
-  // Same formula as stats().power, split into the part that scales with the flat stats and the rest.
-  parts(f) {
-    const flat = f.atk * 5 * (1 + f.dmgB / 100) + (f.def * 4 + f.hp / 3) * (1 + f.dmgR / 100) + f.pen * 3 + f.shield / 3 + f.eatk * 3 + f.edef * 3;
-    const pct = f.crit * 10 + f.speed + f.block * 15 + (f.acc - 100) * 12 + f.dodge * 18 + (f.cdmg - 165) * 8 + f.cres * 15;
-    return { flat, pct };
-  },
+  // Power = WonderScale.cp (the combat formulas, same as stats().power). Fighters are linear in their flat stats.
+  power(f) { const W = globalThis.WonderScale; return Math.floor(W.cp(f) * W.mul); },
   mul() { return globalThis.WonderScale?.mul || 1; },
-  power(f) { const p = this.parts(f); return Math.floor((p.flat + p.pct) * this.mul()); },
   scaleTo(f, P) {
-    const p = this.parts(f), want = P / this.mul();
-    // A power below what the percent stats alone are worth (a very weak hero): shrink everything evenly.
-    if (want < p.pct * 1.5 && p.pct + p.flat > 0) {
-      const u = want / (p.pct + p.flat);
-      for (const key of this.flat) f[key] *= u;
-      f.crit *= u; f.block *= u; f.dodge *= u; f.cres *= u; f.speed = Math.max(1, f.speed * u);
-      f.acc = 100 + (f.acc - 100) * u; f.cdmg = 165 + (f.cdmg - 165) * u;
-      return f;
-    }
-    const k = Math.max(1e-6, (want - p.pct) / Math.max(1, p.flat));
-    if (Math.abs(k - 1) > .005) for (const key of this.flat) f[key] *= k;
+    const k = globalThis.WonderScale.cpScale(f, P / this.mul());
+    if (Number.isFinite(k) && Math.abs(k - 1) > .005) for (const key of this.flat) f[key] *= k;
     return f;
   },
   levelOf(P) {
@@ -60,8 +46,10 @@ const Pvp = {
     const W = globalThis.WonderScale, L = this.levelOf(P), r = this.rng(seed * 7 + 3), b = this.build(seed);
     const at = k => W ? W.at(L, k) : ({ atk: 90, hp: 1000, def: 55, edf: 10 })[k];
     const f = { name: name || '', level: L, atk: at('atk'), hp: at('hp'), def: at('def'), edef: at('edf') };
-    Object.assign(f, { pen: f.def * .27, eatk: f.atk * .05, shield: f.hp * .015, crit: Math.min(75, 8 + L * .09), cdmg: 165 + L * .18, cres: Math.min(30, L * .045),
-      acc: 100 + L * .18, dodge: Math.min(30, L * .045), dmgB: L * .05, dmgR: Math.min(50, L * .04), block: Math.min(40, L * .022), speed: 100 + L * .55 });
+    // percent stats of a full-day player at that level (365-day sim 2026-12-20; Speed, Crit DMG and Shield climb faster past Lv. 900)
+    const late = Math.max(0, L - 900);
+    Object.assign(f, { pen: f.def * .33, eatk: f.atk * .045, shield: f.hp * (.015 + late * .001), crit: Math.min(75, 8 + L * .12), cdmg: 165 + L * .18 + late * .8, cres: Math.min(30, L * .06),
+      acc: 100 + L * .18, dodge: Math.min(30, L * .045), dmgB: L * .05, dmgR: Math.min(50, L * .04), block: Math.min(40, L * .022), speed: 100 + L * .5 + late * 1.2 });
     for (const [k, m] of Object.entries(b.m)) f[k] *= m;
     for (const [k, d] of Object.entries(b.d)) f[k] += d;
     for (const [k, c] of Object.entries(this.caps)) f[k] = Math.min(c, f[k]);
@@ -75,7 +63,7 @@ const Pvp = {
     if (r() >= this.clamp((a.acc - d.dodge) / 100, 0, 1)) { out.miss = true; r(); r(); r(); return out; }
     const pen = Math.min(this.penMax, a.pen / Math.max(1, d.def) * this.penK), def = d.def * (1 - pen), mit = def / (def + Math.max(1, a.atk) * this.defK);
     let dmg = a.atk * (1 - mit) + this.elemK * Math.max(0, a.eatk - d.edef * this.elemDef);
-    dmg *= Math.max(.2, 1 + a.dmgB / 100 - d.dmgR / 100);
+    dmg *= Math.max(0, 1 + a.dmgB / 100) * (1 - Math.min(50, d.dmgR) / 100); // as in the dungeons (world.js) and WonderScale.cp
     if (r() < this.clamp((a.crit - d.cres) / 100, 0, this.critMax)) { out.crit = true; dmg *= Math.max(1, a.cdmg / 100); }
     if (r() < this.clamp(d.block / 100, 0, .6)) { out.block = true; dmg *= this.blockCut; }
     if (skill) dmg *= this.skillMul;
@@ -115,10 +103,10 @@ const Pvp = {
   // Average damage of a normal blow (no crit, no block) and the share DEF / DMG Reduction take off it.
   blow(a, d) {
     const pen = Math.min(this.penMax, a.pen / Math.max(1, d.def) * this.penK), def = d.def * (1 - pen), mit = def / (def + Math.max(1, a.atk) * this.defK);
-    const raw = a.atk + this.elemK * a.eatk, got = (a.atk * (1 - mit) + this.elemK * Math.max(0, a.eatk - d.edef * this.elemDef)) * Math.max(.2, 1 + a.dmgB / 100 - d.dmgR / 100);
+    const raw = a.atk + this.elemK * a.eatk, got = (a.atk * (1 - mit) + this.elemK * Math.max(0, a.eatk - d.edef * this.elemDef)) * Math.max(0, 1 + a.dmgB / 100) * (1 - Math.min(50, d.dmgR) / 100);
     return { dmg: got, cut: this.clamp(1 - got / Math.max(1, raw * (1 + a.dmgB / 100)), 0, 1), pen };
   },
-  // Stats a player can raise, with what they cost in power (the stats() weights) and where they are raised.
+  // Stats a player can raise and where they are raised (`w` is no longer used: the tip measures each stat's worth with WonderScale.cp).
   raise: [
     { k: 'atk', name: 'ATK', w: 5, where: 'gear enhance, Soulforge, pets' },
     { k: 'hp', name: 'HP', w: 1 / 3, where: 'Radiance, Wings room, companions' },
@@ -128,15 +116,19 @@ const Pvp = {
     { k: 'cdmg', name: 'Crit DMG', w: 8, where: 'Star Talents, Astral Grimoire' },
     { k: 'cres', name: 'Crit RES', w: 15, where: 'Radiance, Wings room' },
     { k: 'dodge', name: 'Dodge', w: 18, where: 'Wings room, Footprint' },
-    { k: 'acc', name: 'Accuracy', w: 12, where: 'Hallowed Weapon, Pet Aura' }
+    { k: 'acc', name: 'Accuracy', w: 12, where: 'Hallowed Weapon, Pet Aura' },
+    { k: 'speed', name: 'Speed', w: 1, where: 'boots enhance, Footprint' },
+    { k: 'eatk', name: 'ELEM. ATK', w: 3, where: 'necklace and amulet enhance, Cloak' }
   ],
   capOf(k) { return k === 'acc' ? Infinity : this.caps[k] ?? Infinity; },
   // Which stat, for the same amount of power (6% of hers), raises her chance against this foe the most.
   tip(A, B, seed = 7) {
-    const base = this.odds(A, B, seed, 24), dP = this.power(A) * .06 / this.mul(), out = [];
+    const base = this.odds(A, B, seed, 24), dP = globalThis.WonderScale.cp(A) * .06, out = [];
     for (const x of this.raise) {
       if (A[x.k] >= this.capOf(x.k)) continue;
-      const C = { ...A }; C[x.k] = Math.min(this.capOf(x.k), C[x.k] + dP / x.w);
+      const E = { ...A }, eps = Math.max(1e-3, Math.abs(A[x.k]) * 1e-4); E[x.k] += eps;
+      const per = (globalThis.WonderScale.cp(E) - globalThis.WonderScale.cp(A)) / eps; if (!(per > 0)) continue; // worth nothing more (past what counts)
+      const C = { ...A }; C[x.k] = Math.min(this.capOf(x.k), C[x.k] + dP / per);
       if (C[x.k] - A[x.k] < 1e-6) continue;
       out.push({ ...x, gain: this.odds(C, B, seed, 24) - base, add: C[x.k] - A[x.k] });
     }
