@@ -7,7 +7,7 @@
 // Settings in localStorage `wow-family` {kid{game:bool}, names[2], kids[2], series{"a|b":[w1,w2]}}; never in the save.
 const Family = {
   key: 'wow-family',
-  games: ['blocks', 'petal', 'glide', 'racers'],
+  games: ['blocks', 'petal', 'glide', 'dash', 'racers'],
   read() { try { const v = JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem(this.key)) || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch { return {}; } },
   write(v) { try { localStorage.setItem(this.key, JSON.stringify(v)); } catch {} },
   clean(s) { return String(s ?? '').replace(/[<>&"'`\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14); },
@@ -27,10 +27,10 @@ if (typeof module !== 'undefined') module.exports = { Family };
 
 // FAMILY_UI
 let famGame = '', famDuo = null;   // famDuo: {game, names, kids, scores[2]} while a two-player round runs
-const FAM_START = { blocks: 'blocksDuo', petal: 'petalDuo', glide: 'glideDuo', racers: 'racersDuo' };
-const FAM_LOBBY = { blocks: 'showBlocks', petal: 'showPetal', glide: 'showGlide', racers: 'showRacers' };
+const FAM_START = { blocks: 'blocksDuo', petal: 'petalDuo', glide: 'glideDuo', dash: 'dashDuo', racers: 'racersDuo' };
+const FAM_LOBBY = { blocks: 'showBlocks', petal: 'showPetal', glide: 'showGlide', dash: 'showDash', racers: 'showRacers' };
 function famCall(name) { if (typeof window[name] === 'function') window[name](); }
-const FAM_KID_TXT = { blocks: 'simple pieces, the board never fills up', petal: 'no move limit, quick hints', glide: 'slower sky, bumps cost no hearts, a one-minute flight' };
+const FAM_KID_TXT = { blocks: 'simple pieces, the board never fills up', petal: 'no move limit, quick hints', glide: 'slower sky, bumps cost no hearts, a one-minute flight', dash: 'slower sky, wide gaps, bumps cost nothing, a one-minute flight' };
 // Lobby row: Kid mode switch + Play together.
 function familyBar(game) {
   const on = Family.kid(game);
@@ -41,9 +41,9 @@ function familyKid(game) { Family.setKid(game, !Family.kid(game)); famCall(FAM_L
 function familyEsc(s) { return Family.clean(s); }
 function familyDuoPop(game) {
   famGame = game; const n = Family.names(), k = Family.kids(), s = Family.series(n);
-  popup(`<div class="fam-pop"><h2>Play together</h2><p class="fam-sub">Take turns on one iPad. ${game === 'racers' ? 'Two cars side by side: each player holds their own Boost button. First home wins!' : game === 'glide' ? 'Each flies once; the longer flight wins.' : game === 'petal' ? `${Petal.duoMoves} swaps each on one board; most points win.` : `${Blocks.duoPieces} pieces each on one board; most points win.`}</p>
-    ${[0, 1].map(i => `<label class="fam-row p${i}"><span class="fam-dot">${i + 1}</span><input id="famName${i}" maxlength="14" value="${familyEsc(n[i])}" placeholder="Player ${i + 1}" autocomplete="off">${game === 'glide' ? `<button class="fam-tick ${k[i] ? 'on' : ''}" onclick="this.classList.toggle('on');return false" title="Easy flight for a child">${denPlain}🧸 Kid</button>` : ''}</label>`).join('')}
-    ${game !== 'glide' && Family.kid(game) ? '<p class="fam-note">🧸 Kid mode is on for this game.</p>' : ''}
+  popup(`<div class="fam-pop"><h2>Play together</h2><p class="fam-sub">Take turns on one iPad. ${game === 'racers' ? 'Two cars side by side: each player holds their own Boost button. First home wins!' : (game === 'glide' || game === 'dash') ? 'Each flies once; the longer flight wins.' : game === 'petal' ? `${Petal.duoMoves} swaps each on one board; most points win.` : `${Blocks.duoPieces} pieces each on one board; most points win.`}</p>
+    ${[0, 1].map(i => `<label class="fam-row p${i}"><span class="fam-dot">${i + 1}</span><input id="famName${i}" maxlength="14" value="${familyEsc(n[i])}" placeholder="Player ${i + 1}" autocomplete="off">${game === 'glide' || game === 'dash' ? `<button class="fam-tick ${k[i] ? 'on' : ''}" onclick="this.classList.toggle('on');return false" title="Easy flight for a child">${denPlain}🧸 Kid</button>` : ''}</label>`).join('')}
+    ${game !== 'glide' && game !== 'dash' && Family.kid(game) ? '<p class="fam-note">🧸 Kid mode is on for this game.</p>' : ''}
     <p class="fam-series">Family score <b>${familyEsc(n[0])} ${s[0]} : ${s[1]} ${familyEsc(n[1])}</b>${s[0] + s[1] ? ` <button class="fam-reset" onclick="familyReset()">${denPlain}Reset</button>` : ''}</p>
     <div class="fam-acts"><button class="fam-go" onclick="familyDuoGo()">${denPlain}Start</button></div></div>`);
   $('#modal')?.classList?.add('bw-pop', 'fam-mpop');
@@ -65,7 +65,7 @@ function famEnsure(game) { if (!famDuo || famDuo.game !== game) famDuo = { game,
 // Two pills over the board: names, points, whose turn it is.
 function familyScoreBar(turn, scores, extra = '') {
   const d = famDuo; if (!d) return '';
-  return `<div class="fam-score">${[0, 1].map(i => `<span class="fam-p p${i} ${turn === i ? 'turn' : ''}"><small>${turn === i ? 'Your turn' : '&nbsp;'}</small><b class="fam-n">${familyEsc(d.names[i])}${d.kids[i] && d.game === 'glide' ? ' 🧸' : ''}</b><b class="fam-v">${fmt(Math.round(scores[i] || 0))}</b></span>`).join('<i class="fam-vs">vs</i>')}${extra}</div>`;
+  return `<div class="fam-score">${[0, 1].map(i => `<span class="fam-p p${i} ${turn === i ? 'turn' : ''}"><small>${turn === i ? 'Your turn' : '&nbsp;'}</small><b class="fam-n">${familyEsc(d.names[i])}${d.kids[i] && (d.game === 'glide' || d.game === 'dash') ? ' 🧸' : ''}</b><b class="fam-v">${fmt(Math.round(scores[i] || 0))}</b></span>`).join('<i class="fam-vs">vs</i>')}${extra}</div>`;
 }
 // A short banner when the turn passes.
 function familyTurnFlash(turn) {
