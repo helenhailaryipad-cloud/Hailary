@@ -157,7 +157,7 @@ function showEditions() {
     const w = Editions.why(S, c, it.id, T.id, now), mine = Editions.mine(S, c, it.id, T.id), sold = Editions.sold(S, c, it.id, T.id, now);
     const need = Editions.need(c, it.id, T.id), part = Editions.part(S, c, it.id, T.id), bot = Editions.botRes(S, c, it.id, T.id, now), have = part ? part[1] : 0;
     const btn = mine ? `<b class="ed-yours">Yours · 1 of 1</b>` : w ? `<b class="ed-gone">${w}</b>` : `<b class="ed-price">${edEur(Editions.shardEur)}${need > 1 ? ' <small>× ' + need + ' shards</small>' : ''}</b>`;
-    const line = mine ? 'Yours' : part ? `Reserved for you · ${have}/${need} shards` : bot ? (sold ? 'Owned by ' : 'Reserved by ') + esc(bot.name) : w === 'Retired' ? 'Never sold' : 'Still free';
+    const line = mine ? 'Yours' : part ? `Reserved for you · ${have}/${need} shards` : bot ? (sold ? 'Owned by ' : 'Reserved by ') + esc(bot.name) : w === 'Retired' ? 'Never sold' : 'Still available';
     return `<button class="ed-card t-${T.id}${mine ? ' mine' : ''}${w && !mine ? ' off' : ''}" onclick="edInfo('${c.id}','${it.id}','${T.id}')">${denPlain}
       <span class="ed-frame">${edPic(c, it.id, T.id)}${T.run === 1 ? '<i class="ed-one">1 of 1</i>' : ''}</span>
       <strong>${esc(T.name)}</strong><small>${esc(T.label)}</small>
