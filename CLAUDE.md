@@ -6037,6 +6037,11 @@ User: "like Ferrari: a limited run, not stronger than the rest, the point is tha
 different prices; players must SEE it". `src/editions.js` (rules `Editions`, UI below `EDITIONS_UI`, CSS "Limited Editions" `.ed-*`), screen
 `editions`, opener `editionsOpen(from)`, home left icon "Limited" (`cityIcon` 'edition': the Prismatic dragon, "n of 10 left"; "!" until the page is
 seen, `S.ed.seen`).
+- ONE copy per server (same day, user: "few people on a server, 2-3 copies and everyone has one; different wallets: 99, 599, 999, whales pay
+any price"): REPLACES the runs 1 / 10 / 100 below. The three colours are three different one-of-a-kind looks: Onyx 99.99 (wings, mount, elf),
+  Crimson Regalia 599.99 (elf 299.99), Prismatic 999.99 (elf 599.99). Bots take each on a seeded schedule (`tiers[].odds`, `spread`, `who`:
+  Prismatic a big spender in days 3-10, Crimson 85% in days 4-18, Onyx 75% in days 5-25); home icon "n of 9 free" (`Editions.free`), cards
+  say "Owned by X" / "Still free". Store price caps per purchase are to be checked when payment is connected.
 - A monthly collection (`collections`, 30 days `days` from `from` or the server's opening if later): first = Sovereign Drake Collection (from
   2026-12-20): Sovereign Drake Wings (`fashion-wing-48/49/50`), Sovereign Drake mount (`drake-onyx/crimson/prism`), Drakeling Herald elf
   (`edonyx/edcrimson/edprism`). Each item in three runs per server (`tiers`): Prismatic 1 of 1 (pearl-platinum, rainbow light), Crimson Regalia 10
