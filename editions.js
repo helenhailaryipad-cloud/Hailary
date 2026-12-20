@@ -1,26 +1,28 @@
 'use strict';
-// Limited Editions (2026-12-20, user: "like Ferrari: a limited run of 10; not stronger, the same as the others, the point is that nobody
-// else has it; players must SEE it; sold for money, priced for whales, different prices but not cheap"). A monthly collection of
-// numbered looks in three print runs per server: Prismatic 1 of 1, Crimson Regalia 10, Onyx 100. Every copy carries its number
-// ("No. 4 / 10"), the Registry shows who owns which number, the home name tag shows hers, the Globe chat announces every Crimson /
-// Prismatic copy. A sold-out run never comes back; when the collection ends, what is left is retired.
-// Stats are the same for every copy of an item, whatever its run (small, like a Holiday Shop item): prestige, not power.
-// There are no other real players yet: the server's AI adventurers (bots.js) and other adventurers buy copies on a schedule seeded by
-// the server, so the counter "7 / 10 sold" moves through the month and the 1 of 1 goes to a big spender a few days in.
+// Limited Editions (2026-12-20, user: "like Ferrari: a limited run; not stronger, the same as the others, the point is that nobody
+// else has it; players must SEE it; sold for money, priced for whales, different prices"; then: "few people on a server, so ONE copy;
+// different wallets: 99, 599, 999"). A monthly collection of looks that each exist ONCE per server. The three colours (Onyx, Crimson
+// Regalia, Prismatic) are three different one-of-a-kind looks at three prices. The owner shows in the item's pop-up, the Hall of
+// Wonders and the Globe chat; "1 of 1" sits under her name on home. Taken = never sold again; when the collection ends the rest retires.
+// Stats are the same as any other look of the kind (small, like a Holiday Shop item): prestige, not power.
+// No other real players yet: the server's AI adventurers (bots.js) take looks on a schedule seeded by the server (`plan`), so the
+// Prismatic one goes to a big spender a few days in unless she is faster.
 const Editions = {
   days: 30,
   collections: [
     { id: 'drake', name: 'Sovereign Drake Collection', from: Date.UTC(2026, 11, 20), hue: '#c79a2e',
       items: [
-        { id: 'wings', kind: 'wings', name: 'Sovereign Drake Wings', looks: { prism: 'fashion-wing-50', crimson: 'fashion-wing-49', onyx: 'fashion-wing-48' }, eur: { prism: 299.99, crimson: 99.99, onyx: 39.99 } },
-        { id: 'mount', kind: 'mount', name: 'Sovereign Drake', looks: { prism: 'drake-prism', crimson: 'drake-crimson', onyx: 'drake-onyx' }, eur: { prism: 299.99, crimson: 99.99, onyx: 39.99 } },
-        { id: 'elf', kind: 'elf', name: 'Drakeling Herald', looks: { prism: 'edprism', crimson: 'edcrimson', onyx: 'edonyx' }, eur: { prism: 149.99, crimson: 59.99, onyx: 24.99 } }
+        { id: 'wings', kind: 'wings', name: 'Sovereign Drake Wings', looks: { prism: 'fashion-wing-50', crimson: 'fashion-wing-49', onyx: 'fashion-wing-48' }, eur: { prism: 999.99, crimson: 599.99, onyx: 99.99 } },
+        { id: 'mount', kind: 'mount', name: 'Sovereign Drake', looks: { prism: 'drake-prism', crimson: 'drake-crimson', onyx: 'drake-onyx' }, eur: { prism: 999.99, crimson: 599.99, onyx: 99.99 } },
+        { id: 'elf', kind: 'elf', name: 'Drakeling Herald', looks: { prism: 'edprism', crimson: 'edcrimson', onyx: 'edonyx' }, eur: { prism: 599.99, crimson: 299.99, onyx: 99.99 } }
       ] }
   ],
+  // Every edition is ONE copy per server (user 2026-12-20: "few people on a server; 2-3 copies and everyone has one, no point").
+  // The three colours are three different one-of-a-kind looks at three prices, for different wallets.
   tiers: [
-    { id: 'prism', name: 'Prismatic', run: 1, label: 'One of a kind', bots: [1, 1], spread: [2, 6], pow: 1 },
-    { id: 'crimson', name: 'Crimson Regalia', run: 10, label: 'Legendary edition', bots: [7, 9], spread: [0, 30], pow: 1.8 },
-    { id: 'onyx', name: 'Onyx', run: 100, label: "Collector's edition", bots: [55, 80], spread: [0, 30], pow: 1.4 }
+    { id: 'prism', name: 'Prismatic', run: 1, label: 'One of a kind · grand', odds: 1, spread: [3, 10], who: 'whale' },
+    { id: 'crimson', name: 'Crimson Regalia', run: 1, label: 'One of a kind · royal', odds: .85, spread: [4, 18], who: 'rich' },
+    { id: 'onyx', name: 'Onyx', run: 1, label: 'One of a kind · noble', odds: .75, spread: [5, 25], who: 'pay' }
   ],
   // the same for every copy of an item, whatever its run
   stats: { wings: { attack: 60, health: 500, defense: 20 }, mount: { attack: 50, health: 800 }, elf: { attack: 40, health: 600 } },
@@ -40,17 +42,12 @@ const Editions = {
   plan(s, c, it, t) {
     const T = this.tier(t), seed = this.hash((s?.srv || 1) + ':' + this.key(c, it, t)), cache = this._plan || (this._plan = {});
     const ck = seed + ':' + this.start(s, c); if (cache[ck]) return cache[ck];
-    const r = this.rnd(seed), n = T.bots[0] + Math.floor(r() * (T.bots[1] - T.bots[0] + 1)), st = this.start(s, c), out = [];
+    const r = this.rnd(seed), st = this.start(s, c), out = [];
     let bots = []; try { bots = Bots.list(s); } catch { }
-    const rich = bots.filter(b => b.prof === 'whale'), pay = bots.filter(b => b.prof === 'pay'), rest = bots.filter(b => b.prof !== 'whale' && b.prof !== 'pay');
-    const order = t === 'prism' ? rich : t === 'crimson' ? [...rich, ...pay, ...rest.filter(b => b.prof === 'full')] : [...rich, ...pay, ...rest];
-    for (let k = 0; k < n; k++) {
-      const d = t === 'prism' ? T.spread[0] + r() * (T.spread[1] - T.spread[0]) : T.spread[1] * Math.pow((k + .3 + r() * .6) / n, T.pow);
-      let name, bot = null; const b = order[k];
-      if (b && (t !== 'onyx' || k < order.length)) { name = b.name; bot = b.id; } else { const all = [...(Bots.women || []), ...(Bots.men || [])]; name = (all[Math.floor(r() * all.length)] || 'Adventurer') + ' ' + this.epithets[Math.floor(r() * this.epithets.length)]; }
-      out.push({ at: st + Math.round(d * 864e5), name, bot });
-    }
-    out.sort((a, b) => a.at - b.at); cache[ck] = out; return out;
+    const pool = bots.filter(b => T.who === 'whale' ? b.prof === 'whale' : T.who === 'rich' ? (b.prof === 'whale' || b.prof === 'pay') : b.prof === 'pay' || b.prof === 'full');
+    if (r() < T.odds) { const b = pool[Math.floor(r() * pool.length)], d = T.spread[0] + r() * (T.spread[1] - T.spread[0]);
+      out.push({ at: st + Math.round(d * 864e5), name: b ? b.name : (Bots.women || ['Lyra'])[0] + ' ' + this.epithets[Math.floor(r() * this.epithets.length)], bot: b ? b.id : null }); }
+    cache[ck] = out; return out;
   },
   nice(n) { n = n || 'Reina'; return /^[A-Z]{2,}$/.test(n) ? n[0] + n.slice(1).toLowerCase() : n; },
   raw(s) { const v = s.ed || (s.ed = { o: {} }); v.o ??= {}; return v; },
@@ -98,7 +95,7 @@ const Editions = {
   // Globe chat: every Crimson / Prismatic copy announced when it is bought (bots and hers)
   news(s, now = Date.now(), since = 0) {
     const out = [];
-    for (const c of this.collections) { if (now < this.start(s, c)) continue; for (const it of c.items) for (const t of ['prism', 'crimson']) for (const o of this.owners(s, c, it.id, t, now)) if (o.at >= since) out.push({ t: o.at, text: `${o.me ? this.nice(s.name) : o.name} unveiled ${it.name} · ${this.tier(t).name} No. ${o.no} / ${this.tier(t).run}!` }); }
+    for (const c of this.collections) { if (now < this.start(s, c)) continue; for (const it of c.items) for (const t of this.tiers.map(x => x.id)) for (const o of this.owners(s, c, it.id, t, now)) if (o.at >= since) out.push({ t: o.at, text: `${o.me ? this.nice(s.name) : o.name} unveiled ${it.name} · ${this.tier(t).name} No. ${o.no} / ${this.tier(t).run}!` }); }
     return out.sort((a, b) => a.t - b.t);
   },
   // the rarest numbered copy of each owner now (bot id or 'me') for the Hall of Wonders: {id: 'No. 2 / 10'}
@@ -107,6 +104,7 @@ const Editions = {
     for (const c of this.collections) { if (now < this.start(s, c)) continue; for (const it of c.items) for (const T of this.tiers) for (const o of this.owners(s, c, it.id, T.id, now)) { const id = o.me ? 'me' : o.bot; if (!id) continue; if (!best[id] || best[id].run > T.run) best[id] = { run: T.run, t: T.id, text: T.run === 1 ? '1 of 1' : 'No. ' + o.no + ' / ' + T.run }; } }
     return best;
   },
+  free(s, c, now = Date.now()) { let n = 0; for (const it of c.items) for (const T of this.tiers) if (!this.why(s, c, it.id, T.id, now)) n++; return n; },
   due(s, now = Date.now()) { const c = this.current(now); return !!c && this.open(s, c, now) && !s?.ed?.seen; },
   valid(v) {
     if (v === undefined) return true; if (!v || typeof v !== 'object' || !v.o || typeof v.o !== 'object') return false;
@@ -141,30 +139,30 @@ function showEditions() {
     return `<button class="ed-card t-${T.id}${mine ? ' mine' : ''}${w && !mine ? ' off' : ''}" onclick="edInfo('${c.id}','${it.id}','${T.id}')">${denPlain}
       <span class="ed-frame">${edPic(c, it.id, T.id)}${T.run === 1 ? '<i class="ed-one">1 of 1</i>' : ''}</span>
       <strong>${esc(T.name)}</strong><small>${esc(T.label)}</small>
-      <span class="ed-bar"><i style="width:${Math.round(sold / T.run * 100)}%"></i></span><em>${T.run === 1 ? (sold ? 'Owned' : 'Still free') : sold + ' / ' + T.run + ' sold'}</em>${btn}</button>`;
+      <em>${mine ? 'Yours' : sold ? 'Owned by ' + esc(Editions.owners(S, c, it.id, T.id, now)[0].name) : w === 'Retired' ? 'Never sold' : 'Still free'}</em>${btn}</button>`;
   };
   const rows = c.items.map(it => `<div class="ed-item"><h3>${esc(it.name)} <small>${{ wings: 'Wings', mount: 'Mount', elf: 'Elf' }[it.kind]}${it.kind === 'wings' && edPainted() ? ' · worn by the Skyarcher' : ''}</small></h3><div class="ed-tiers">${Editions.tiers.map(T => card(it, T)).join('')}</div></div>`).join('');
   const mine = Editions.owned(S);
   $('#main').innerHTML = `<section class="ed-room" style="--edh:${c.hue}">
     <div class="ed-top"><button data-back onclick="edBack()" aria-label="Back">‹</button><h2>Limited Editions</h2><button class="ed-q" onclick="edRules()">${denPlain}?</button></div>
-    <div class="ed-banner"><img src="${artPath('edition-banner')}" alt=""><div><b>${esc(c.name)}</b><span>${open ? 'On sale · ends in ' + edLeft(en) : now < st ? 'Opens in ' + edLeft(st) : 'Retired · never sold again'}</span><small>Numbered on this server. A sold-out run never returns.</small></div></div>
+    <div class="ed-banner"><img src="${artPath('edition-banner')}" alt=""><div><b>${esc(c.name)}</b><span>${open ? 'On sale · ends in ' + edLeft(en) : now < st ? 'Opens in ' + edLeft(st) : 'Retired · never sold again'}</span><small>Every look exists once on this server. When it is taken, nobody else can ever have it.</small></div></div>
     ${mine.length ? `<div class="ed-mine">${mine.map(x => `<span class="ed-chip t-${x.t.id}">${esc(x.it.name)} · ${esc(x.t.name)} <b>${edNo(x.no, x.run)}</b></span>`).join('')}</div>` : ''}
     ${rows}
-    <p class="ed-note">Every copy of an item has the same stats; only the colour, the light and the number differ. The number is engraved for good and shows under your name.</p>
+    <p class="ed-note">Limited looks have the same stats as any other look of their kind. Being the only one is the point; "1 of 1" shows under your name.</p>
   </section>`;
 }
 function edInfo(ci, it, t) {
   const c = Editions.col(ci), I = Editions.item(c, it), T = Editions.tier(t), now = Date.now(), w = Editions.why(S, c, it, t, now), mine = Editions.mine(S, c, it, t);
   const own = Editions.owners(S, c, it, t, now), next = own.length + 1;
   const stats = Object.entries(Editions.stats[I.kind]).map(([k, n]) => `${WonderGear.labels?.[k] || k} +${fmt(n)}`).join(' · ');
-  const reg = own.length ? own.slice(0, 30).map(o => `<li class="${o.me ? 'me' : ''}"><b>${edNo(o.no, T.run)}</b><span>${esc(o.name)}${o.me ? '' : ' <small>AI</small>'}</span><i>${new Date(o.at).toISOString().slice(5, 10).replace('-', '.')}</i></li>`).join('') + (own.length > 30 ? `<li class="more">… and ${own.length - 30} more</li>` : '') : '<li class="more">No owner yet: the first number is free.</li>';
+  const reg = own.length ? own.slice(0, 30).map(o => `<li class="${o.me ? 'me' : ''}"><b>${edNo(o.no, T.run)}</b><span>${esc(o.name)}${o.me ? '' : ' <small>AI</small>'}</span><i>${new Date(o.at).toISOString().slice(5, 10).replace('-', '.')}</i></li>`).join('') + (own.length > 30 ? `<li class="more">… and ${own.length - 30} more</li>` : '') : '<li class="more">No owner yet: it can be yours.</li>';
   const paint = it === 'wings' && edPainted() ? '<p class="ed-warn">Wings are worn in the Skyarcher\'s wardrobe; your class keeps its own painted wings.</p>' : '';
   const act = mine ? `<p class="ed-own">Yours · <b>${edNo(mine[1], T.run)}</b></p>` : w ? `<p class="ed-own off">${w}</p>`
-    : (typeof wowTestPay === 'function' && wowTestPay()) ? `<button class="den-gold ed-buy" onclick="edPay('${ci}','${it}','${t}')">${denPlain}Test purchase · ${edEur(I.eur[t])}</button><small class="ed-next">Your number would be ${edNo(next, T.run)}</small>`
-    : `<button class="den-gold ed-buy" disabled>${denPlain}${edEur(I.eur[t])}</button><small class="ed-next">Payment is not connected yet. Next number: ${edNo(next, T.run)}</small>`;
+    : (typeof wowTestPay === 'function' && wowTestPay()) ? `<button class="den-gold ed-buy" onclick="edPay('${ci}','${it}','${t}')">${denPlain}Test purchase · ${edEur(I.eur[t])}</button><small class="ed-next">The only one on this server</small>`
+    : `<button class="den-gold ed-buy" disabled>${denPlain}${edEur(I.eur[t])}</button><small class="ed-next">Payment is not connected yet.</small>`;
   popup(`<div class="ed-pop t-${t}"><h2>${esc(I.name)}</h2><p class="ed-sub">${esc(T.name)} · ${esc(T.label)}${T.run > 1 ? ' · ' + T.run + ' copies on this server' : ''}</p>
     <div class="ed-big">${edPic(c, it, t)}</div><p class="ed-stats">${stats}</p>${paint}${act}
-    <h3>Registry <small>${own.length} / ${T.run}</small></h3><ul class="ed-reg">${reg}</ul></div>`);
+    <h3>Owner</h3><ul class="ed-reg">${reg}</ul></div>`);
   $('#modal').classList.add('ed-mpop');
 }
 function edPay(ci, it, t) {
@@ -187,11 +185,11 @@ function edWear(ci, it, t) {
 }
 function edRules() {
   popup(`<div class="ed-pop"><h2>Limited Editions</h2><ul class="ed-rules">
-    <li>Every month a new collection of numbered looks. Each look comes in three runs on this server: Prismatic 1 of 1, Crimson Regalia 10 copies, Onyx 100 copies.</li>
-    <li>Your copy gets the next free number for good. Lower numbers are bought earlier.</li>
-    <li>A sold-out run never comes back. When the collection ends, what is left is retired.</li>
-    <li>Every copy of an item has the same stats. The colour, the light and the number are what make it yours.</li>
-    <li>The Registry shows who owns which number. New Crimson and Prismatic owners are announced in the Globe chat.</li></ul></div>`);
+    <li>Every month a new collection. Each look exists ONCE on this server: one owner, for good.</li>
+    <li>The colours are different looks at different prices: Onyx, Crimson Regalia and the grand Prismatic.</li>
+    <li>When a look is taken, it is never sold again. When the collection ends, whatever is left is retired.</li>
+    <li>A limited look has the same stats as any other look of its kind. Being the only one is the point.</li>
+    <li>The owner's name is in the Registry, the Hall of Wonders and the Globe chat, and "1 of 1" shows under the name.</ul></div>`);
 }
 // the home name tag: her rarest numbered copy
 function editionTag() {
