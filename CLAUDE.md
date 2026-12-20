@@ -5857,3 +5857,27 @@ Swift dashes forward with two afterimages and fires a streak, Mystic floats on a
 Guardian hops and stomps (a ring on the floor) and lobs a heavy orb high (`PET_ARC`, `petShotPos`, `drawPetShot`, motion in `drawCrawlPet`).
 Where it lands (spread over the enemy) a coloured explosion: ring, sparks, crit / ultimate rays (`petFxAdd` / `drawPetFx`, at most
 `PET_FX_MAX` 48). Drawn without 'lighter' (the bright hall floor turned it white). Off when motion is off. Render only.
+
+## Celestial Essence and the wing collection (2026-12-20)
+User's test plan (task text from her other chat: "embed the proposed mechanics into Star Rites; compare 10 / 25 / 100% of the stats of
+the unequipped collection; check the Crit RES cap; simulate EUR 0 / 30 / 200 / 300 / 400 a month at 1 ... 36 months"). In `Rites` (rites.js):
+- A repeat of owned Star Rites wings (Moonwell MR set wings, rite grand / SP wings, the three ultras) gives Celestial Essence (`v.ce`;
+  `essRate` set 10 / grand 25 / ultra 50 = one copy of that kind) instead of a copy of itself; essence buys copies of ANY owned Star Rites
+  wings (`essBuy`, a copy costs the target's rate; `essToStar`). Rite Seals and the Friendship Warehouse still give a copy (`r.copy`).
+  Wing Ascension extras of a repeat (levels, quills) unchanged.
+- The strongest pair counts in full, every other pair at `collShare` .25 (`wingList` sorts by finalPercent-weighted score x multiplier,
+  `mainWing`); Wing Atelier extra packs are part of a pair's multiplier (`Atelier.bonus` returns {}; old code `bonusOld`). Not "the worn
+  pair": painted classes cannot wear fashion wings, and fashion stays free.
+- Celestial Gift: days played (`v.ad {d, n, u}`, counted in `state` on each new UTC day); every `catchDays` 180 she picks one Star Rites
+  wing pair she lacks (`giftPool`: rite grand + set wings, never ultras or the legacy Dragonfire Crest; `gift`).
+- UI: altar Luck row "✧ Essence n" (red dot `riteEssDue`: a gift to pick, or essence for the next star of the main pair) opens `riteEssence()`
+  (gift picker, owned pairs strongest first with stars, copy bar, +1 copy / next star); result cards "+25 essence"; prize cards explain it
+  (`riteWingRule`). CSS "Celestial Essence" `.ce-*`.
+- Balance knobs on a test device: Test journal "Balance knobs" (collShare 10 / 25 / 50 / 100%, gift every 180 / 90 / 30 / 7 days),
+  localStorage `wow-tune`, applied by `Rites.tune` at load; saves keep copies, so a knob never loses progress.
+- Crit RES: `stats()` already caps it at 30 (and Crit Rate at 75); a Lv. 882 sim hero sits at 30 without wings, so wing Crit RES cannot
+  break PvP (crit chance never falls below 45% against a capped attacker).
+- Simulation `node scripts/sim-rites-wings.mjs [runs]` (real odds, 3.5-day rites, Rite Seals, pull-900 guarantee, packs; free 520 pulls a
+  month, EUR 30 710, 200 1080, 300 1210, 400 1330). Star Rites wings, All Stats %, 12 / 36 months: today's rule (all count) free +70 / +135,
+  EUR 400 +125 / +210; collShare .25: free +41 / +71, EUR 400 +64 / +106; .1: +31 / +58 vs +52 / +81. Wing Atelier not in it. Placeholders.
+- Next (user's other chat): a real server with saved progress is the separate first-priority task.

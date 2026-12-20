@@ -23375,3 +23375,41 @@ html body #stage #main .city-hud.rx-tight .city-extra .city-time,html body #stag
 #modal .sg-psr .sg-role{justify-self:start}
 .sg-tile .sg-role{bottom:auto;top:2px;left:4px;transform:none}
 #modal .sg-psr{grid-template-columns:26px 64px repeat(5,auto);gap:4px 5px;font-size:11px;padding:4px 5px}#modal .sg-psr img{width:26px;height:26px}
+
+/* Celestial Essence (2026-12-20): repeats of Star Rites wings become essence for copies of any owned pair; the strongest pair counts in full. */
+.ra-luck .ra-ess{min-width:0}
+#modal .ce-pop h2 em{font-style:normal;color:#8a5a12;font-size:.8em;margin-left:6px}
+#modal .ce-pop>p{margin:4px 0 8px;font-size:13px;line-height:1.35;color:#3e2d16}
+#modal .ce-gift{background:linear-gradient(180deg,#fff6d8,#fdecc0);border:1px solid #e2c06c;border-radius:12px;padding:8px 10px;margin-bottom:8px}
+#modal .ce-gift b{display:block;color:#6b4710;font:800 15px Arial,sans-serif}
+#modal .ce-gift span{display:block;font-size:12.5px;color:#4a3618;margin:2px 0 6px}
+#modal .ce-gpick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#modal .ce-gpick button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px;border-radius:10px;border:1px solid #e2c06c;background:#fffdf6;color:#3e2d16;min-height:0}
+#modal .ce-gpick img{width:100%;aspect-ratio:1;object-fit:contain}
+#modal .ce-gpick small{font:700 10.5px Arial,sans-serif;line-height:1.15;text-align:center}
+#modal .ce-next{font-size:12.5px;color:#5b4a2c;margin:0 0 8px}
+#modal .ce-list{display:flex;flex-direction:column;gap:6px;max-height:48vh;overflow-y:auto}
+#modal .ce-row{display:grid;grid-template-columns:64px 1fr auto;gap:8px;align-items:center;padding:6px 8px;border-radius:12px;background:#fffdf6;border:1px solid #ead9b0}
+#modal .ce-row.main{background:linear-gradient(180deg,#fff7dc,#fff0c8);border-color:#d9ad48;box-shadow:0 0 0 1px #f2d488 inset}
+#modal .ce-row>img{width:64px;height:64px;object-fit:contain}
+#modal .ce-mid{min-width:0;display:flex;flex-direction:column;gap:2px}
+#modal .ce-mid b{font:800 14px Arial,sans-serif;color:#3a2710;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#modal .ce-mid .wg-stars{justify-content:flex-start;gap:1px;font-size:14px;height:16px;position:static;line-height:1}
+#modal .ce-mid .wg-stars i img{width:14px;height:14px;display:block}
+#modal .ce-mid .wg-stars i{width:14px;height:14px;flex:none;display:block}
+#modal .ce-mid small{font:700 11.5px Arial,sans-serif;color:#7a5a20}
+#modal .ce-row:not(.main) .ce-mid small{color:#6e6a78}
+#modal .ce-bar{position:relative;display:block;height:14px;border-radius:7px;background:#efe6d0;overflow:hidden;font-style:normal}
+#modal .ce-bar s{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#b98cf2,#e6c05a);border-radius:7px}
+#modal .ce-bar em{position:relative;display:block;text-align:center;font:700 10.5px/14px Arial,sans-serif;color:#33240c;font-style:normal}
+#modal .ce-top{font:800 11.5px Arial,sans-serif;color:#2f7a3c;font-style:normal}
+#modal .ce-btns{display:flex;flex-direction:column;gap:4px}
+#modal .ce-btns button{display:flex;flex-direction:column;align-items:center;min-width:74px;min-height:0;padding:4px 8px;border-radius:10px;border:1px solid #d6b057;background:linear-gradient(180deg,#fff3c4,#f6dd8e);color:#4a300a;font:800 12px Arial,sans-serif;text-shadow:none}
+#modal .ce-btns button em{font-style:normal;font-size:11px;color:#6b4a14}
+#modal .ce-btns button:disabled{opacity:.5}
+#modal .ce-none{font-size:13px;color:#5b4a2c}
+.tj-knob{display:flex;flex-direction:column;gap:4px;margin:6px 0}
+.tj-knob>span{font:700 13px Arial,sans-serif;color:#3e2d16}
+.tj-knob>div{display:flex;gap:6px;flex-wrap:wrap}
+.tj-knob button{min-height:0;padding:6px 12px;border-radius:999px;border:1px solid #d6b057;background:#fffdf6;color:#4a300a;font:800 13px Arial,sans-serif;text-shadow:none}
+.tj-knob button.on{background:linear-gradient(180deg,#fff3c4,#f6dd8e)}

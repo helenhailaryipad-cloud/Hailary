@@ -17,9 +17,10 @@ assert.ok(worst<R.luckMax,'luck guarantee, longest dry run '+worst);
 const g={scales:0};R.state(g,T0);g.rites.t.moon=1e8;const never=()=>.999;const kinds=new Set();for(let i=0;i<R.grandAt-1;i++)for(const r of R.pull(g,1,never,T0).results)if(!r.gift)kinds.add(r.kind);
 assert.ok(!(g.reinaFashion?.wingSkins||[]).includes('fashion-wing-28')&&!kinds.has('aura')&&kinds.has('orb'));
 R.pull(g,1,never,T0);assert.ok(g.reinaFashion.wingSkins.includes('fashion-wing-28')&&g.rites.ev.grand&&R.grandProgress(g,T0)===100);
-// A repeat is a copy toward the next star (weak repeats), stardust after the top star.
-const rw=R.give(g,g.rites,{kind:'wings',id:'fashion-wing-28',name:'x',rarity:'legend'});assert.equal(rw.tier,2);for(let i=0;i<R.copiesFor(R.wingTiers);i++)R.give(g,g.rites,{kind:'wings',id:'fashion-wing-28',name:'x',rarity:'legend'});
-const d0=g.rites.dust;R.give(g,g.rites,{kind:'wings',id:'fashion-wing-28',name:'x',rarity:'legend'});assert.equal(g.rites.dust-d0,R.dust.wings);
+// A repeat of Star Rites wings gives Celestial Essence; a copy (Rite Seals) goes toward the next star, stardust after the top star.
+const rw=R.give(g,g.rites,{kind:'wings',id:'fashion-wing-28',name:'x',rarity:'legend'});assert.equal(rw.ess,25);assert.equal(R.wingTier(g,'fashion-wing-28'),1);
+const rc=R.give(g,g.rites,{kind:'wings',id:'fashion-wing-28',name:'x',rarity:'legend',copy:true});assert.equal(rc.tier,2);for(let i=0;i<R.copiesFor(R.wingTiers);i++)R.give(g,g.rites,{kind:'wings',id:'fashion-wing-28',name:'x',rarity:'legend',copy:true});
+const d0=g.rites.dust;R.give(g,g.rites,{kind:'wings',id:'fashion-wing-28',name:'x',rarity:'legend',copy:true});assert.equal(g.rites.dust-d0,R.dust.wings);
 // No automatic next-rite tickets here (they are Wishwell goals); Moonwell returns its own tickets at 80 ... 585 (reference MagicRite).
 assert.ok(!g.rites.t.ember);assert.ok(g.rites.ev.got.includes(80)&&g.rites.ev.got.includes(585)&&!g.rites.ev.got.includes(120));assert.ok(R.orbCount(g)>=1);
 {const mw={scales:0};R.state(mw,T0);mw.rites.t.moon=80*50;for(let i=0;i<8;i++)R.pull(mw,10,never,T0);assert.equal(mw.rites.t.moon,800);}
@@ -117,7 +118,7 @@ console.log('PASS Rites Dragon Hoard prize table');
  for(let i=0;i<1000;i++)for(const x of R.pull(q,10,rng,T0).results){if(x.kind==='wings'&&ids.has(x.id))n++;if(x.kind==='skin')sk++;}
  assert.ok(n>=15&&n<=50,'moon wing set in 10000 pulls: '+n);assert.ok(n>sk,'wings more than skins '+n+'/'+sk);
  for(const id of ids)assert.ok(q.reinaFashion.wingSkins.includes(id));assert.ok(R.valid(q.rites));
- assert.ok(Object.keys(q.rites.wc||{}).some(k=>ids.has(k)));assert.equal(R.valid({...q.rites,wc:{'fashion-wing-33':R.copiesFor(R.wingTiers)}}),false);
+ assert.ok((q.rites.ce||0)>0,'repeats become Celestial Essence');assert.equal(R.valid({...q.rites,wc:{'fashion-wing-33':R.copiesFor(R.wingTiers)}}),false);
  const z={};R.state(z,T0);R.give(z,z.rites,{kind:'wings',id:'fashion-wing-34',name:'x',rarity:'mythic'});assert.equal(R.bonus(z).attack,R.wingStatsOf('fashion-wing-34').attack);
  assert.equal(R.wingNameOf('fashion-wing-35'),'Lunar Lace');assert.equal(R.wingRite('fashion-wing-36').id,'moon');
  const T2=R.anchor+2*R.eventDays*day+1000,o={scales:0};R.state(o,T2);o.rites.t.star=1e8;for(let i=0;i<500;i++)for(const x of R.pull(o,10,rng,T2).results)assert.ok(!(x.kind==='wings'&&ids.has(x.id)));}

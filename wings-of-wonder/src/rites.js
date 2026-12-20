@@ -183,7 +183,7 @@ const Rites = {
     const k = this.skinOf(id), r = kind === 'skin' || (kind === 'grand' && k) ? this.skinPrize(k)
       : kind === 'grand' || kind === 'wing' ? { kind: 'wings', id, name: it.name, rarity: kind === 'grand' ? 'legend' : 'mythic' }
       : kind === 'aura' ? { kind: 'aura', id, name: it.name, rarity: 'mythic' } : { kind: 'orb', id, name: it.name, rarity: 'epic' };
-    const got = this.give(s, v, r); got.seal = true; return got;
+    r.copy = true; const got = this.give(s, v, r); got.seal = true; return got;
   },
   scaleShop: [{ kind: 'pet', price: 30000, limit: 1 }, { id: 'dragonPearl', n: 1, price: 2000, limit: 2 }, { id: 'relicDust', n: 10, price: 2300, limit: 5 },
     { id: 'relicChest', n: 1, price: 1950, limit: 5 }, { id: 'ascendShard', n: 5, price: 6000, limit: 5 }, { id: 'mythPlume', n: 1, price: 15000, limit: 5 },
@@ -290,7 +290,46 @@ const Rites = {
     v.wc ??= {}; const t = 1 + (v.wc[r.id] || 0);
     if (1 + t <= this.copiesFor(max)) { v.wc[r.id] = t; this.copyNote(r, 1 + t, max); } else { v.dust += dust; r.dust = dust; }
   },
+  // Celestial Essence and the wing collection (2026-12-20, user's test plan "embed the proposed mechanics into Star Rites"): a repeat of
+  // owned Star Rites wings gives Celestial Essence (`essRate`: MR set wings 10, grand / SP wings 25, ultra 50 = one copy of that kind),
+  // spent on copies of ANY owned Star Rites wings (`essBuy`; a copy costs the target's rate). Rite Seals and the Friendship Warehouse
+  // still give a copy straight away. The strongest pair counts in full, every other pair at `collShare` (`wingList`, read by `bonus`;
+  // Wing Atelier packs are part of a pair's multiplier). Every `catchDays` days played she may pick one Star Rites wing pair she lacks
+  // (set or grand wings, never the ultras; `gift`). Balance knobs can be overridden on a test device (`tune`, localStorage `wow-tune`).
+  collShare: .25, essRate: { set: 10, grand: 25, ultra: 50 }, catchDays: 180,
+  tuneKeys: ['collShare', 'catchDays'],
+  tune(o) { for (const k of this.tuneKeys) if (typeof o?.[k] === 'number' && o[k] > 0) this[k] = o[k]; if (o?.essRate) for (const k of ['set', 'grand', 'ultra']) if (o.essRate[k] > 0) this.essRate[k] = o.essRate[k]; },
+  wingKind(id) { return this.isUltra(id) ? 'ultra' : this.wingSet().some(w => w.id === id) ? 'set' : 'grand'; },
+  essRateOf(id) { return this.essRate[this.wingKind(id)]; },
+  wingBase(id) { return this.isUltra(id) ? this.ultraById(id).stats : this.wingStatsOf(id); },
+  wingMax(id) { return this.isUltra(id) ? this.ultraTiers : this.wingTiers; },
+  allWingIds() { return [...this.riteWingIds(), ...this.ultras().map(u => u.id)]; },
+  // owned Star Rites wings, strongest first: mul = stars (first copy 1, +dupStep a star) + Wing Atelier extra packs
+  wingList(s) {
+    const A = globalThis.Atelier, score = (st, m) => m * ((st.finalPercent || 0) * 3 + (st.attackPercent || 0) + (st.healthPercent || 0) + (st.defensePercent || 0) + (st.attack || 0) / 1000);
+    return this.allWingIds().map(id => { const t = this.wingTier(s, id); if (!t) return null; const mul = this.starMul(t) + (A ? A.extra(s, id) : 0), st = this.wingBase(id); return { id, t, mul, st, sc: score(st, mul) }; })
+      .filter(Boolean).sort((a, b) => b.sc - a.sc).map((w, i) => ({ ...w, share: i ? this.collShare : 1, main: !i }));
+  },
+  mainWing(s) { return this.wingList(s)[0]?.id || ''; },
+  essence(s) { return s.rites?.ce || 0; },
+  // copies a wing still takes before its top star
+  essRoom(s, id) { if (!this.wingTier(s, id)) return 0; return this.copiesFor(this.wingMax(id)) - 1 - (s.rites?.wc?.[id] || 0); },
+  essToStar(s, id) { const t = this.wingTier(s, id), max = this.wingMax(id); if (!t || t >= max) return 0; return this.copiesFor(t + 1) - 1 - (s.rites?.wc?.[id] || 0); },
+  essBuy(s, id, n = 1) {
+    const v = s.rites; if (!v || !this.allWingIds().includes(id)) return null; n = Math.min(n, this.essRoom(s, id)); if (n < 1) return null;
+    const cost = n * this.essRateOf(id); if ((v.ce || 0) < cost) return null;
+    v.ce -= cost; v.wc ??= {}; v.wc[id] = (v.wc[id] || 0) + n; return { id, n, cost, tier: this.wingTier(s, id) };
+  },
+  // days played (a new UTC day seen by `state`) and the catch-up picks they give
+  giftLeft(s) { const a = s.rites?.ad; return a ? Math.max(0, Math.floor(a.n / this.catchDays) - (a.u || 0)) : 0; },
+  giftNext(s) { const a = s.rites?.ad || { n: 0 }; return this.catchDays - a.n % this.catchDays; },
+  giftPool(s) { const own = s.reinaFashion?.wingSkins || []; return this.riteWingIds().filter(id => !own.includes(id) && !this.legacyWings[id]); },
+  gift(s, id) {
+    if (!this.giftLeft(s) || !this.giftPool(s).includes(id)) return null; s.rites.ad.u = (s.rites.ad.u || 0) + 1;
+    s.reinaFashion ??= { owned: 0, equipped: 0 }; s.reinaFashion.wingSkins = [...(s.reinaFashion.wingSkins || []), id]; return { id };
+  },
   copyNote(r, copies, max) { const p = this.starProg(copies, max); r.tier = p.star; if (p.need) r.next = p.have + '/' + p.need; },
+  wingEss(v, r) { const n = this.essRateOf(r.id); v.ce = (v.ce || 0) + n; r.ess = n; },
   dupWing(s, r, d) {
     const W = globalThis.WingUp, max = W ? W.maxLv : 50; s.wingup ??= { lv: {}, st: {} }; s.wingup.lv ??= {}; s.wingup.st ??= {};
     const cur = s.wingup.lv[r.id] || 0, up = Math.min(d.lv, max - cur), plume = (d.lv - up) * this.dup.plumePerLv;
@@ -358,6 +397,7 @@ const Rites = {
     if (!v) { v = s.rites = { t: {}, auras: {}, aura: '', orbs: {}, dust: 0, ev: null }; v.t[this.rite(p).id] = this.welcome; }
     // The finished event's pull count stays in `prev` for the Wishwell (goals left unclaimed, coins; src/wishwell.js).
     if (v.ev && v.ev.period !== p && v.ev.pulls > 0) { v.prev = { period: v.ev.period, pulls: v.ev.pulls }; if (v.ev.pulls >= this.favMin && !v.ev.nw) v.fav = p; }
+    const dn = Math.floor(now / 864e5); v.ad ??= { d: 0, n: 0, u: 0 }; if (v.ad.d !== dn) { v.ad.d = dn; v.ad.n++; }
     if (!v.ev || v.ev.period !== p) v.ev = { period: p, pulls: 0, luck: 0, got: [], picks: 0, grand: false, packs: [], free: '' };
     return v;
   },
@@ -423,10 +463,10 @@ const Rites = {
   give(s, v, r) {
     if (r.kind === 'ultra') {
       s.reinaFashion ??= { owned: 0, equipped: 0 }; const own = s.reinaFashion.wingSkins || [];
-      if (own.includes(r.id)) { this.wingCopy(s, v, r, this.ultraTiers, this.dust.ultra); this.dupWing(s, r, this.dup.ultra); } else { s.reinaFashion.wingSkins = [...own, r.id]; r.tier = 1; }
+      if (own.includes(r.id)) { if (r.copy) this.wingCopy(s, v, r, this.ultraTiers, this.dust.ultra); else this.wingEss(v, r); this.dupWing(s, r, this.dup.ultra); } else { s.reinaFashion.wingSkins = [...own, r.id]; r.tier = 1; }
     } else if (r.kind === 'wings') {
       s.reinaFashion ??= { owned: 0, equipped: 0 }; const own = s.reinaFashion.wingSkins || [];
-      if (own.includes(r.id)) { this.wingCopy(s, v, r, this.wingTiers, this.dust.wings); this.dupWing(s, r, this.dup.wings); }
+      if (own.includes(r.id)) { if (r.copy) this.wingCopy(s, v, r, this.wingTiers, this.dust.wings); else this.wingEss(v, r); this.dupWing(s, r, this.dup.wings); }
       else { s.reinaFashion.wingSkins = [...own, r.id]; r.tier = 1; r.isNew = true; }
     } else if (r.kind === 'pet') {
       // a new pet joins her; a repeat gives a whole set of its shards (stars in the Pets room)
@@ -648,9 +688,8 @@ const Rites = {
     const v = s.rites; if (!v) return out;
     for (const id of Object.keys(this.auras)) { const t = this.auraTier(s, id); if (t) add(this.auraStats, this.starMul(t)); }
     const n = this.orbCount(s); for (const id of Object.keys(v.orbs || {})) add(this.orbStats, this.starMul(this.orbTier(s, id)));
-    for (const id of this.riteWingIds()) { const t = this.wingTier(s, id); if (t) add(this.wingStatsOf(id), this.starMul(t)); }
+    for (const w of this.wingList(s)) add(w.st, w.mul * w.share);
     for (const [k, b] of this.orbSets) if (n >= k) add(b);
-    for (const u of this.ultras()) { const t = this.wingTier(s, u.id); if (t) add(u.stats, this.starMul(t)); }
     for (const k of this.allSkins) { const t = this.skinTier(s, k.id); if (t) add(this.skinStatsOf(k), this.starMul(t)); }
     for (const [k, n] of Object.entries(v.hs || {})) if (this.hoardStats[k]) add(this.hoardStats[k], n);
     return out;
@@ -662,6 +701,8 @@ const Rites = {
     if (!Object.entries(v.t).every(([k, n]) => this.list.some(r => r.id === k) && int(n))) return false;
     if (!Object.entries(v.auras).every(([k, n]) => Object.hasOwn(this.auras, k) && int(n) && n >= 1 && n <= this.copiesFor(this.auraTiers))) return false;
     if (!Object.entries(v.orbs).every(([k, n]) => this.orbs.some(o => o[0] === k) && int(n) && n >= 1)) return false;
+    if (v.ce !== undefined && !int(v.ce)) return false;
+    if (v.ad !== undefined && !(obj(v.ad) && int(v.ad.d) && int(v.ad.n) && int(v.ad.u || 0) && (v.ad.u || 0) <= v.ad.n)) return false;
     if (v.wc !== undefined && !(obj(v.wc) && Object.entries(v.wc).every(([k, n]) => (this.riteWingIds().includes(k) || this.isUltra(k)) && Number.isInteger(n) && n >= 1 && n < this.copiesFor(this.isUltra(k) ? this.ultraTiers : this.wingTiers)))) return false;
     if (v.aura && !v.auras[v.aura]) return false;
     if (!(v.ps === undefined || int(v.ps)) || !(v.fav === undefined || Number.isSafeInteger(v.fav)) || !(v.ln === undefined || v.ln === 0 || v.ln === 1)) return false;
@@ -676,6 +717,7 @@ const Rites = {
       && int(e.picks) && typeof e.grand === 'boolean' && Array.isArray(e.packs) && e.packs.every(i => Number.isInteger(i) && i >= 0 && i < this.packsOld) && (e.more === undefined || int(e.more)) && (e.nw === undefined || int(e.nw)) && (e.sx === undefined || obj(e.sx) && Object.entries(e.sx).every(([k, n]) => this.scaleShop[k] && Number.isInteger(n) && n >= 1 && n <= this.scaleShop[k].limit)) && (e.cash === undefined || Array.isArray(e.cash) && e.cash.every(i => Number.isInteger(i) && i >= 0 && i < this.cashPacks.length)) && typeof e.free === 'string' && (e.fp === undefined || int(e.fp));
   }
 };
+try { if (globalThis.localStorage) Rites.tune(JSON.parse(localStorage.getItem('wow-tune') || 'null')); } catch (e) { }
 
 // RITES_UI ------------------------------------------------------------------------------------------------------
 let ritesTimer = 0, ritesBusy = false;
@@ -776,7 +818,7 @@ function showRites() {
    <div class="ra-head"><h1><small>STAR RITES</small>${rite.name}</h1><button class="ra-rec" onclick="riteRecord()">${denPlain}${uiIcon('book')}<span>Record</span></button></div>
    <div class="ra-show">${rite.pet ? prize(bagIcon('dragonPearl'), 'Dragon Pearl', 'side l pearl', 'pearl') + prize(riteWingArt(rite, ''), rite.wingName + ' Wings', 'mid grand', 'wings') : prize(riteAuraArt(rite.id, ''), Rites.auras[rite.id], 'side l aura', 'aura') + prize(riteWingArt(rite, ''), rite.wingName + ' Wings', 'mid grand', Rites.wingsOf(rite).length ? 'wingsplus' : 'wings')}${prize(riteSkinArt(sk0.id, ''), Rites.skinsName[rite.id], 'side r skins', 'skins')}</div>
    ${rite.extra === 'jackpot' ? riteJackRow(v, rite) : rite.claim ? riteAccRow(v, rite) : ''}<div class="ra-tiers">${Rites.tiers.map(tierRow).join('')}</div>
-   <div class="ra-luck"><span>${bagIcon('chest3')}</span><b>Luck</b><i><s style="width:${ev.luck / Rites.luckMax * 100}%"></s><em>${ev.luck}/${Rites.luckMax}</em></i>${picks > 0 ? `<button class="ra-pick" onclick="ritePick()">${denPlain}✨ ${picks}</button>` : ''}<button class="ra-seal${riteSealDue() ? ' due' : ''}" onclick="riteSeals()">${denPlain}✦ Seals ${fmt(v.ps || 0)}</button></div>
+   <div class="ra-luck"><span>${bagIcon('chest3')}</span><b>Luck</b><i><s style="width:${ev.luck / Rites.luckMax * 100}%"></s><em>${ev.luck}/${Rites.luckMax}</em></i>${picks > 0 ? `<button class="ra-pick" onclick="ritePick()">${denPlain}✨ ${picks}</button>` : ''}<button class="ra-seal${riteSealDue() ? ' due' : ''}" onclick="riteSeals()">${denPlain}✦ Seals ${fmt(v.ps || 0)}</button><button class="ra-seal ra-ess${riteEssDue() ? ' due' : ''}" onclick="riteEssence()">${denPlain}✧ Essence ${fmt(v.ce || 0)}</button></div>
    <div class="ra-btns">
     <div><small>${free ? 'Free today' : fp ? '🎁 free pull · ' + fp + ' left' : riteTicket(rite) + Rites.cost + ' or ' + uiIcon('prism') + Rites.cost}</small><button class="ra-pull one" onclick="ritePull(1${free ? ',true' : ''})">${denPlain}${free || fp ? 'Free Pull' : 'Pull ×1'}</button></div>
     <div><small>${fp >= 10 ? '🎁 10 free pulls · ' + fp + ' left' : riteTicket(rite) + (Rites.cost * 10) + ' or ' + uiIcon('prism') + (Rites.cost * 10)}</small><button class="ra-pull ten" onclick="ritePull(10)">${denPlain}Pull ×10</button></div>
@@ -824,7 +866,7 @@ function riteInfo(kind, rid) {
    <div class="ri-head"><span class="ri-ico">${it.art}</span><div><b>${t ? t + '-star ' : ''}${it.name}</b><small>Type: <em>${it.type}</em></small></div></div>
    <div class="ri-body">${stars}<p class="ri-act">Activated CP <b>⚔ ${fmt(riteCP(it.stats) * now)}</b></p>
    <h4>◆ ${t ? 'Stats now' : 'Activation Stats'}${up ? ' <small>▲ next star</small>' : ''}</h4><div class="ri-sts">${st}</div>${t ? `<p class="ri-own">✓ Owned · ${t}/${it.max} stars${t >= it.max ? ' · repeats now give stardust' : ` · next star: copies ${pg.have}/${pg.need}`}</p>` : ''}
-   <p class="ri-note">${it.note}</p>${(kind === 'ultra' || kind === 'wings' || ws) ? `<button class="ri-try" onclick="wingTryOn('${kind === 'ultra' ? U.id : ws ? ws.id : rite.wings}')">${denPlain}Try on at home</button>` : ''}<p class="ri-rule">Repeats are copies: each star (up to ${it.max}) needs ${Rites.copyNeed[0]}-${Rites.copyNeed[Rites.copyNeed.length - 1]} copies and adds ${Math.round(d * 100)}% of the first copy's stats: <em>+${fmt(riteCP(it.stats) * d)} CP</em>.</p></div></div>`);
+   <p class="ri-note">${it.note}</p>${(kind === 'ultra' || kind === 'wings' || ws) ? `<button class="ri-try" onclick="wingTryOn('${kind === 'ultra' ? U.id : ws ? ws.id : rite.wings}')">${denPlain}Try on at home</button>` : ''}<p class="ri-rule">${(kind === 'ultra' || kind === 'wings' || ws) ? riteWingRule(kind === 'ultra' ? U.id : ws ? ws.id : rite.wings, it.max) : `Repeats are copies: each star (up to ${it.max}) needs ${Rites.copyNeed[0]}-${Rites.copyNeed[Rites.copyNeed.length - 1]} copies and adds ${Math.round(d * 100)}% of the first copy's stats: <em>+${fmt(riteCP(it.stats) * d)} CP</em>.`}</p></div></div>`);
 }
 function riteAuto(on) { const v = Rites.state(S); v.auto = !!on; save(); toast(on ? 'Missing tickets will be bought with prisms' : 'Auto-purchase off'); }
 function riteTier(tid) {
@@ -846,6 +888,31 @@ function riteSeals() {
 function riteSealBuy(kind, id) {
   const r = Rites.sealBuy(S, kind, id); if (!r) return toast('Not enough seals'); save(); $('#modal').close(); showRites();
   riteShow({ results: [r], paid: [], rite: Rites.rite(Rites.period()), value: Rites.value(r), pick: true, seal: true });
+}
+// Celestial Essence (2026-12-20): repeats of Star Rites wings, spent on copies of any owned Star Rites wings; the strongest pair counts in full.
+function riteWingName(id) { return Rites.isUltra(id) ? Rites.ultraById(id).name : Rites.wingNameOf(id); }
+function riteWingRule(id, max) {
+  const own = Rites.wingTier(S, id), main = Rites.mainWing(S) === id, share = Math.round(Rites.collShare * 100);
+  return `A repeat gives ✦ ${Rites.essRateOf(id)} Celestial Essence; essence buys copies of any of your Star Rites wings. Each star (up to ${max}) adds ${Math.round(Rites.dupStep * 100)}% of the first copy's stats. ${own ? (main ? '<em>Your strongest pair: counts in full.</em>' : `<em>Counts at ${share}%; only your strongest pair counts in full.</em>`) : `Your strongest pair counts in full, every other pair at ${share}%.`}`;
+}
+function riteEssDue() {
+  const v = S.rites; if (!v) return false; if (Rites.giftLeft(S) && Rites.giftPool(S).length) return true;
+  const m = Rites.mainWing(S), n = m ? Rites.essToStar(S, m) : 0; return n > 0 && (v.ce || 0) >= n * Rites.essRateOf(m);
+}
+function riteEssence() {
+  const v = Rites.state(S), ce = v.ce || 0, list = Rites.wingList(S), share = Math.round(Rites.collShare * 100), pool = Rites.giftPool(S);
+  const gift = Rites.giftLeft(S) && pool.length ? `<div class="ce-gift"><b>Celestial Gift</b><span>Choose one Star Rites wing pair you do not have yet.</span><div class="ce-gpick">${pool.map(id => `<button onclick="riteGift('${id}')">${denPlain}<img src="${artPath(id)}" alt=""><small>${esc(riteWingName(id))}</small></button>`).join('')}</div></div>`
+    : `<p class="ce-next">Celestial Gift: a wing pair of your choice in ${Rites.giftNext(S)} days played.</p>`;
+  const rows = list.length ? list.map(w => {
+    const max = Rites.wingMax(w.id), pg = Rites.starProg(1 + (v.wc?.[w.id] || 0), max), rate = Rites.essRateOf(w.id), k = Rites.essToStar(S, w.id);
+    return `<div class="ce-row${w.main ? ' main' : ''}"><img src="${artPath(w.id)}" alt=""><div class="ce-mid"><b>${esc(riteWingName(w.id))}</b>${pipRow(w.t, max)}<small>${w.main ? 'Strongest pair · counts in full' : 'Counts at ' + share + '%'}</small>${pg.need ? `<i class="ce-bar"><s style="width:${pg.have / pg.need * 100}%"></s><em>${pg.have}/${pg.need} copies to ${w.t + 1}★</em></i>` : '<i class="ce-top">Top star</i>'}</div>${pg.need ? `<div class="ce-btns"><button ${ce < rate ? 'disabled' : ''} onclick="riteEssBuy('${w.id}',1)">${denPlain}+1 copy<em>✧ ${rate}</em></button><button ${ce < k * rate ? 'disabled' : ''} onclick="riteEssBuy('${w.id}',${k})">${denPlain}${w.t + 1}★<em>✧ ${k * rate}</em></button></div>` : ''}</div>`;
+  }).join('') : '<p class="ce-none">Win a pair of Star Rites wings first.</p>';
+  popup(`<div class="rt-pop ce-pop"><h2>Celestial Essence <em>✧ ${fmt(ce)}</em></h2><p>A repeat of Star Rites wings you own gives essence: MR wings ${Rites.essRate.set}, grand wings ${Rites.essRate.grand}, ultra ${Rites.essRate.ultra}. Spend it on copies of any of your Star Rites wings. Your strongest pair counts in full, every other pair at ${share}%.</p>${gift}<div class="ce-list">${rows}</div></div>`);
+}
+function riteEssBuy(id, n) { const r = Rites.essBuy(S, id, n); if (!r) return toast('Not enough essence'); save(); riteEssence(); }
+function riteGift(id) {
+  const r = Rites.gift(S, id); if (!r) return; save(); $('#modal').close(); showRites();
+  resultShow({ title: 'Celestial Gift', kicker: 'Star Rites', win: true, body: `<div class="atl-res"><img src="${artPath(id)}" alt=""></div><p>${esc(riteWingName(id))} Wings are yours.</p>`, buttons: [['Confirm', 'gold', 'resultClose()']] });
 }
 function riteTake(tid, i) { const r = Rites.tierTake(S, tid, i); if (!r) return toast('Not available'); save(); $('#modal').close(); showRites(); riteShow({ results: [r], paid: [], rite: Rites.rite(Rites.period()), value: Rites.value(r), pick: true }); }
 // Record (user photo of the reference's "Lottery record": Server Record / Personal Record tabs, inside the gacha only).
@@ -913,7 +980,7 @@ function riteExchange(n, count) { $('#modal').close(); if (!Rites.exchange(S, n)
 function riteCard(r, i) {
   const art = r.kind === 'wings' ? `<img src="${artPath(r.id)}" alt="">` : r.kind === 'pet' || r.kind === 'shards' ? `<img class="rt-petart" src="${ritePetSrc(r.id)}" alt="">` : r.kind === 'aura' ? `<img src="${artPath('comp-rites-aura-' + r.id)}" alt="">` : r.kind === 'skin' ? riteSkinArt(r.id, '') : r.kind === 'orb' ? riteOrbIcon(r.id) : (typeof bagIcon === 'function' ? bagIcon(r.id) : '');
   const name = (r.kind === 'item' ? riteItemName(r.id) : r.kind === 'wings' ? r.name + ' Wings' : r.name) + ((r.kind === 'item' || r.kind === 'shards') && r.n > 1 ? ' ×' + r.n : '');
-  return `<div class="rt-card r-${r.rarity}${r.isNew && r.kind !== 'item' || r.gift ? ' rt-isnew' : ''}" style="--d:${.12 + i * .11}s">${r.isNew ? '<em class="rt-newtag">NEW</em>' : ''}<span class="rt-cart">${art}</span><b>${name}</b><small>${RITE_RAR[r.rarity]}${r.tier > 1 ? ' · ' + r.tier + '★' : ''}${r.next ? ' · ' + r.next + ' to next ★' : ''}${r.dust ? ' · +' + r.dust + ' dust' : ''}${r.kind === 'pet' ? (r.isNew ? ' · New pet!' : ' · +' + r.shards + ' shards') : ''}${r.kind === 'skin' ? (r.isNew ? ' · New ' + (r.sk === 'mount' ? 'mount' : r.sk) + '!' : '') : ''}</small>${r.dup ? `<small class="rt-dup">Repeat: ${r.dup.lv ? 'wing Lv.' + r.dup.to + ' (+' + r.dup.lv + ')' : 'max level'} · +${r.dup.quill} Quills${r.dup.plume ? ' · +' + r.dup.plume + ' Plumes' : ''}</small>` : ''}</div>`;
+  return `<div class="rt-card r-${r.rarity}${r.isNew && r.kind !== 'item' || r.gift ? ' rt-isnew' : ''}" style="--d:${.12 + i * .11}s">${r.isNew ? '<em class="rt-newtag">NEW</em>' : ''}<span class="rt-cart">${art}</span><b>${name}</b><small>${RITE_RAR[r.rarity]}${r.tier > 1 ? ' · ' + r.tier + '★' : ''}${r.next ? ' · ' + r.next + ' to next ★' : ''}${r.dust ? ' · +' + r.dust + ' dust' : ''}${r.ess ? ' · +' + r.ess + ' essence' : ''}${r.kind === 'pet' ? (r.isNew ? ' · New pet!' : ' · +' + r.shards + ' shards') : ''}${r.kind === 'skin' ? (r.isNew ? ' · New ' + (r.sk === 'mount' ? 'mount' : r.sk) + '!' : '') : ''}</small>${r.dup ? `<small class="rt-dup">Repeat: ${r.dup.lv ? 'wing Lv.' + r.dup.to + ' (+' + r.dup.lv + ')' : 'max level'} · +${r.dup.quill} Quills${r.dup.plume ? ' · +' + r.dup.plume + ' Plumes' : ''}</small>` : ''}</div>`;
 }
 function riteShow(res) {
   if (typeof bagArtVars === 'function') bagArtVars();
@@ -983,7 +1050,7 @@ function riteMore() {
    <div class="rt-packs">${Rites.packs.map((p, i) => `<button ${v.ev.packs.includes(i) ? 'disabled' : ''} onclick="riteBuyPack(${i})">${denPlain}${riteTicket(rite)}<b>${fmt(Rites.packTickets)}</b><small>${v.ev.packs.includes(i) ? 'Bought' : uiIcon('prism') + p}</small>${p < Rites.packTickets ? `<em>-${Math.round((1 - p / Rites.packTickets) * 100)}%</em>` : ''}</button>`).join('')}<button onclick="riteBuyPack(${Rites.packs.length})">${denPlain}${riteTicket(rite)}<b>${fmt(Rites.packTickets)}</b><small>${uiIcon('prism') + Rites.packMore} · no limit</small></button></div>
    <div class="rt-vbar">${riteVoucherIcon()}<span><b>${fmt(Rites.vouchers(S))} Starlit Vouchers</b><small>Universal: swap 1:1 for ${rite.ticket}s</small></span><button ${Rites.vouchers(S) ? '' : 'disabled'} onclick="riteRedeem()">${denPlain}Swap all</button></div>
    <div class="rt-row"><button onclick="riteExchangeOnly(${Rites.cost})">${denPlain}${uiIcon('prism')}${Rites.cost} → ${riteTicket(rite)}${Rites.cost}</button><button onclick="riteExchangeOnly(${Rites.cost * 10})">${denPlain}${uiIcon('prism')}${Rites.cost * 10} → ${riteTicket(rite)}${Rites.cost * 10}</button></div>
-   <h3>Dust Shop · ${riteIcon(15)} ${fmt(v.dust)} stardust</h3><p class="rt-small">Repeats are copies toward stars: a star needs 1-5 copies and adds 20% of the first copy's stats (wings up to ${Rites.wingTiers}★, golden wings ${Rites.ultraTiers}★, auras ${Rites.auraTiers}★, orbs ${Rites.orbTiers}★); repeat wings also give +${Rites.dup.wings.lv} Ascension levels and ${Rites.dup.wings.quill} Starlight Quills. Past the top tier a repeat turns into stardust: wings ${Rites.dust.wings}, an aura ${Rites.dust.aura}, an orb ${Rites.dust.orb}.</p>
+   <h3>Dust Shop · ${riteIcon(15)} ${fmt(v.dust)} stardust</h3><p class="rt-small">Repeats are copies toward stars: a star needs 1-5 copies and adds ${Math.round(Rites.dupStep * 100)}% of the first copy's stats; a repeat of Star Rites wings gives Celestial Essence instead (copies of any of your Star Rites wings) (wings up to ${Rites.wingTiers}★, golden wings ${Rites.ultraTiers}★, auras ${Rites.auraTiers}★, orbs ${Rites.orbTiers}★); repeat wings also give +${Rites.dup.wings.lv} Ascension levels and ${Rites.dup.wings.quill} Starlight Quills. Past the top tier a repeat turns into stardust: wings ${Rites.dust.wings}, an aura ${Rites.dust.aura}, an orb ${Rites.dust.orb}.</p>
    <div class="rt-row"><button ${v.dust < Rites.dust.pull ? 'disabled' : ''} onclick="riteDust('pull')">${denPlain}${riteIcon(15)}${Rites.dust.pull} → ${riteTicket(rite)}${Rites.cost}</button><button ${v.dust < Rites.dust.orbBuy ? 'disabled' : ''} onclick="riteDustOrb()">${denPlain}${riteIcon(15)}${Rites.dust.orbBuy} → an orb you choose</button></div></div>`);
 }
 function riteVoucherIcon(cls = '') { return `<img class="rt-vico ${cls}" src="${artPath('comp-rites-voucher')}" alt="Starlit Voucher">`; }
