@@ -157,16 +157,17 @@ function edInfo(ci, it, t) {
   const stats = Object.entries(Editions.stats[I.kind]).map(([k, n]) => `${WonderGear.labels?.[k] || k} +${fmt(n)}`).join(' · ');
   const reg = own.length ? own.slice(0, 30).map(o => `<li class="${o.me ? 'me' : ''}"><b>${edNo(o.no, T.run)}</b><span>${esc(o.name)}${o.me ? '' : ' <small>AI</small>'}</span><i>${new Date(o.at).toISOString().slice(5, 10).replace('-', '.')}</i></li>`).join('') + (own.length > 30 ? `<li class="more">… and ${own.length - 30} more</li>` : '') : '<li class="more">No owner yet: it can be yours.</li>';
   const paint = it === 'wings' && edPainted() ? '<p class="ed-warn">Wings are worn in the Skyarcher\'s wardrobe; your class keeps its own painted wings.</p>' : '';
+  const cp = mine || w || typeof couponLine !== 'function' ? '' : couponLine(I.eur[t], `edPay('${ci}','${it}','${t}')`);
   const act = mine ? `<p class="ed-own">Yours · <b>${edNo(mine[1], T.run)}</b></p>` : w ? `<p class="ed-own off">${w}</p>`
     : (typeof wowTestPay === 'function' && wowTestPay()) ? `<button class="den-gold ed-buy" onclick="edPay('${ci}','${it}','${t}')">${denPlain}Test purchase · ${edEur(I.eur[t])}</button><small class="ed-next">The only one on this server</small>`
     : `<button class="den-gold ed-buy" disabled>${denPlain}${edEur(I.eur[t])}</button><small class="ed-next">Payment is not connected yet.</small>`;
   popup(`<div class="ed-pop t-${t}"><h2>${esc(I.name)}</h2><p class="ed-sub">${esc(T.name)} · ${esc(T.label)}${T.run > 1 ? ' · ' + T.run + ' copies on this server' : ''}</p>
-    <div class="ed-big">${edPic(c, it, t)}</div><p class="ed-stats">${stats}</p>${paint}${act}
+    <div class="ed-big">${edPic(c, it, t)}</div><p class="ed-stats">${stats}</p>${paint}${act}${cp}
     <h3>Owner</h3><ul class="ed-reg">${reg}</ul></div>`);
   $('#modal').classList.add('ed-mpop');
 }
 function edPay(ci, it, t) {
-  if (!(typeof wowTestPay === 'function' && wowTestPay())) return;
+  if (!(typeof wowTestPay === 'function' && wowTestPay()) && !(typeof cpPending !== 'undefined' && cpPending)) return;
   const r = Editions.grant(S, ci, it, t); if (!r) return;
   if (typeof cuPaid === 'function') cuPaid(r.eur);
   save(); document.querySelector('#modal')?.close?.(); showEditions();

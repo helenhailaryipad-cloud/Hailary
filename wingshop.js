@@ -98,7 +98,7 @@ function atlAsk(id) {
    <p>${own ? 'Adds the wings\' base stats once more.' : 'Opens the wings for good; every next pack makes them stronger.'} The same ${A.prisms} prisms as a plain ${atlEur(A.eur)} top-up, with the wings as the bonus.</p>
    ${typeof Grace !== 'undefined' ? `<p class="tp-grace-line"><img src="${artPath('grace-seal')}" alt="">Thank-you gift: ${esc(Grace.promise(A.eur))} for Starlight Grace</p>` : ''}
    <p class="tp-small">Price ${atlEur(A.eur)} (was ${atlEur(A.oldEur)}). Counts for the Top-up Fest and SVIP. Real-money payments are not connected in this prototype yet, so nothing is charged and nothing is given.</p>
-   ${atlDebug() ? `<button class="tp-buy" onclick="atlPay('${id}')">${denPlain}Test purchase</button>` : ''}</div>`);
+   ${typeof couponLine === 'function' ? couponLine(A.eur, `atlPay('${id}')`) : ''}${atlDebug() ? `<button class="tp-buy" onclick="atlPay('${id}')">${denPlain}Test purchase</button>` : ''}</div>`);
 }
 function atlPay(id) {
   const r = Atelier.grant(S, id); if (!r) return; if (typeof cuPaid === 'function') cuPaid(r.eur);
