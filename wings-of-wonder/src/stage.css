@@ -23483,5 +23483,6 @@ body .ry-acts button:disabled{background:#eee9dd;border-color:#d3c9b3;color:#8c8
 
 /* Holiday Shop tabs when several holidays run at once (2026-12-20) */
 .ss-room .ss-tabs{display:flex;gap:8px;margin:2px 12px 8px;flex-wrap:wrap}
-.ss-room .ss-tabs button{flex:1 1 0;min-width:0;padding:9px 8px;border-radius:999px;border:1.5px solid #e3cf9a;background:#fffaf0;color:#6b4a1c;font:800 14px/1.1 Arial,sans-serif;text-shadow:none;box-shadow:none;white-space:nowrap}
-.ss-room .ss-tabs button.on{background:var(--h1);border-color:var(--h1);color:#fff}
+#main .ss-room .ss-tabs button,body .ss-room .ss-tabs button{background-image:none;flex:1 1 0;min-width:0;padding:9px 8px;border-radius:999px;border:1.5px solid #e3cf9a;background:#fffaf0;color:#6b4a1c;font:800 14px/1.1 Arial,sans-serif;text-shadow:none;box-shadow:none;white-space:nowrap}
+#main .ss-room .ss-tabs button.on,body .ss-room .ss-tabs button.on{background:var(--h1);background-image:none;border-color:var(--h1);color:#fff}
+#main .ss-room .ss-tabs button::before,#main .ss-room .ss-tabs button::after{display:none}
