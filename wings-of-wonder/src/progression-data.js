@@ -74,7 +74,11 @@ const mul=40;
 const T=[[1,92,975,56,10,2732],[53,2460,22000,950,170,31580],[169,12550,80020,3266,1012,162800],[234,26620,144500,5314,2348,293800],[309,57880,304800,10030,4684,594500],[351,83660,465800,14010,6911,849100],[395,126100,735500,21800,7901,1354000],[437,165600,1015000,29860,9320,1911000],[491,222900,1453000,42610,11730,2634000],[567,344500,2391000,78200,15810,4467000],[646,560900,4219000,134900,22950,7841000],[717,830400,6460000,202100,28780,11240000],[775,1063000,9518000,305600,34890,15000000],[827,1315000,12740000,485900,51120,20350000],[868,1704000,17400000,692800,63900,26830000],[907,2282000,23870000,953600,72930,35510000],[968,3255000,38160000,1481000,123200,60180000],[1017,4564000,54160000,1991000,185400,96510000],[1091,7097000,98550000,2659000,306400,163400000],[1159,11200000,153400000,3978000,465400,255800000],[1226,18260000,239800000,5963000,628800,386000000]];
 const COL={atk:1,hp:2,def:3,edf:4,raw:5};
 function at(L,key){const c=COL[key];L=Math.max(1,Math.min(1500,+L||1));let i=1;while(i<T.length-1&&T[i][0]<L)i++;const a=T[i-1],b=T[i];const k=Math.log(b[c]/a[c])/(b[0]-a[0]);return a[c]*Math.exp(k*(L-a[0]))}
-const power=L=>at(L,'raw')*mul;
+// x what talents / companion skills of an on-curve player at that level add (pvp.js aiProcs, cpProc below), so needs and the server's
+// bots follow the power players see. Cached per level.
+const procMulC={};
+const procMul=L=>{const k=Math.round(L);if(procMulC[k])return procMulC[k];const P=globalThis.Pvp;if(!P?.aiProcs)return 1;const q=cpProc(P.aiProcs(k));return (procMulC[k]=Math.pow(q.d*q.h,CP_G/2))};
+const power=L=>at(L,'raw')*mul*procMul(L);
 // Opponent stats for a fight at level L, `f` = how strong against an on-curve hero (1 = equal). Hero damage a second is about
 // dpsAt(L) x her ATK (arrows, skills, pets, elf, bonuses; measured in the halls with sim saves: x10 to Lv. 567, ~x22 at Lv. 827,
 // ~x44 at Lv. 1018, ~x140 at Lv. 1223, because pets and companions grow faster than her ATK), so `secs` seconds at f 1 need hp = dps x ATK x secs x f; a normal
@@ -110,7 +114,13 @@ function cpParts(f){const atk=Math.max(1,f.atk||0),hp=Math.max(1,f.hp||0),rd=CP_
  const dps=blowO*Math.max(1,f.speed||100)/100*cl(((f.acc||100)-10)/100,.05,1)*(1+cl((f.crit||0)-20,0,95)/100*Math.max(0,(f.cdmg||150)/100-1))*Math.max(.2,1+(f.dmgB||0)/100);
  const A=CP_KAPPA*hp,D=(f.def||0)*.8,blowI=A*(1-D/(D+.5*A))+3*Math.max(0,.05*A-.5*(f.edef||0));
  const inc=Math.max(1e-9,blowI*Math.max(.2,1-(f.dmgR||0)/100)*(1-cl(f.dodge||0,0,95)/100)*(1+cl(30-(f.critResistance??f.cres??0),0,30)/100*.5)*(1-Math.min(.6,(f.block||0)/100)*.5));
- return {dps,ehp:(hp+(f.shield||0))*A/inc}}
+ const pk=cpProc(f.pr);return {dps:dps*pk.d,ehp:(hp+(f.shield||0))*A/inc*pk.h}}
+// Talents and companion skills (f.pr from Pvp.procsOf / aiProcs, 2026-12-20): the share of damage / survival they add in a ~15 s PvP
+// duel (pvp.js procCd), so power counts them as the fights do. A full set adds about 15-20% of power (Lv. 882 save: +16%). Placeholders.
+function cpProc(pr){if(!pr)return {d:1,h:1};const P=n=>Math.max(0,n||0)/100;
+ const d=1+(pr.spark||0)/1.6+P(pr.lash)*.6+P(pr.stun)*P(pr.stunned)*.5+(pr.fury?.02:0)+(pr.thorns?.015:0);
+ const h=1+Math.min(.3,((pr.heal||0)+P(pr.regen))*1.5)+Math.min(.2,P(pr.stun)*.5)+(pr.tide?.03:0)+(pr.whip?.025:0);
+ return {d,h}}
 function cpRaw(f){const p=cpParts(f);return Math.sqrt(p.dps*p.ehp)}
 const cp=f=>CP_C*Math.pow(cpRaw(f),CP_G);
 // The factor on the flat stats that gives power P (fighters are linear in them).

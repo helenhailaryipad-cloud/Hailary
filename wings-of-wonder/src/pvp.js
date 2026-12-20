@@ -151,6 +151,33 @@ const Pvp = {
     const f = [pool[0] / pool0[0], pool[1] / pool0[1]], win = f[1] <= 0 ? f[0] > 0 : f[0] > 0 && f[0] > f[1];
     return { win, hp: f, acts, st, first, timeout: f[0] > 0 && f[1] > 0 };
   },
+  // Talents / companions in the many-fighter modes (Storm Brawl, Totem War; 2026-12-20). Real fight time `t` (s) is turned into PvP
+  // seconds by `gap` (one even blow = `secPer` PvP seconds). `f` / `o` carry F (stat fighter), hp, maxhp, cd, form, st, ps (proc state).
+  // Returns {dmg, back, procs, stun} for one blow of f on o; the caller applies dmg to o, back to f, stun (seconds) to o.cd.
+  meleeHit(f, o, t, gap, r, skill, boost = 1) {
+    const sec = t * this.secPer / gap, pa = f.F.pr || {}, pd = o.F.pr || {}, procs = [], C = this.procCd;
+    const P = f.ps || (f.ps = { spark: sec, tick: sec, furyUntil: -1, furyReady: 0, tideUntil: -1, tideReady: 0, whipReady: 0, stunUntil: -1, stunFree: 0 });
+    const Q = o.ps || (o.ps = { spark: sec, tick: sec, furyUntil: -1, furyReady: 0, tideUntil: -1, tideReady: 0, whipReady: 0, stunUntil: -1, stunFree: 0 });
+    let extra = 0, heal = 0, stun = 0, back = 0;
+    if (pa.spark) { const n = Math.floor(sec - P.spark); if (n > 0) { P.spark += n; const e = Math.max(1, Math.round(this.blow(f.F, o.F).dmg * pa.spark * n * (f.form || 1))); extra += e; f.st && (f.st.spark = (f.st.spark || 0) + e); procs.push({ k: 'spark', n: e }); } }
+    if (pa.heal || pa.regen) { const n = Math.floor((sec - P.tick) / 10); if (n > 0) { P.tick += n * 10; heal = f.maxhp * ((pa.heal || 0) + (pa.regen || 0) / 100) * n; const was = f.hp; f.hp = Math.min(f.maxhp, f.hp + heal); const got = Math.round(f.hp - was); if (got > 0) { f.st && (f.st.healed = (f.st.healed || 0) + got); procs.push({ k: 'heal', n: got }); } } }
+    if (pa.fury && sec >= P.furyReady && r() < C.fury[0]) { P.furyUntil = sec + C.fury[2]; P.furyReady = sec + C.fury[3]; procs.push({ k: 'fury' }); }
+    const tideOn = pd.tide && sec < Q.tideUntil;
+    const h = this.hit(f.F, o.F, r, skill, { crit: sec < P.furyUntil ? C.fury[1] : 0, cut: tideOn ? C.tide[1] : 0 });
+    let dmg = h.miss ? 0 : Math.max(1, Math.round(h.dmg * (f.form || 1) * boost));
+    if (!h.miss) {
+      if (pa.stunned && sec < Q.stunUntil) dmg += Math.round(dmg * pa.stunned / 100);
+      if (pa.lash && r() < pa.lash / 100) { dmg += Math.round(dmg * .6); procs.push({ k: 'lash' }); }
+      if (pa.stun && sec >= Q.stunFree && r() < pa.stun / 100) { stun = gap * 1.6 / this.secPer; Q.stunUntil = sec + 1; Q.stunFree = sec + C.stunImmune; procs.push({ k: 'stun' }); }
+      if (pd.tide && !tideOn && sec >= Q.tideReady && r() < C.tide[0]) { Q.tideUntil = sec + C.tide[2]; Q.tideReady = sec + C.tide[3]; procs.push({ k: 'tide', d: 1 }); }
+      if (pd.whip && sec >= Q.whipReady && r() < C.whip[0]) { Q.whipReady = sec + C.whip[2]; f.cd = (f.cd || 0) + C.whip[1] * gap / this.secPer; procs.push({ k: 'whip', d: 1 }); }
+      const left = o.hp - dmg - extra;
+      if (pd.thorns && left > 0 && left < o.maxhp * C.thorns[0]) { back = Math.round(dmg * C.thorns[1]); procs.push({ k: 'thorns', d: 1, n: back }); }
+    }
+    if (f.st) f.st.procs = (f.st.procs || 0) + procs.filter(x => !x.d).length;
+    if (o.st) o.st.procs = (o.st.procs || 0) + procs.filter(x => x.d).length;
+    return { ...h, dmg, extra, total: dmg + extra, back, stun, procs };
+  },
   odds(A, B, seed = 1, n = 30, hp) { let w = 0; for (let k = 0; k < n; k++) if (this.sim(A, B, seed + k * 101, hp).win) w++; return w / n; },
   // Average damage of a normal blow (no crit, no block) and the share DEF / DMG Reduction take off it.
   blow(a, d) {

@@ -723,7 +723,7 @@ function warPick(n){warFaction=n;cityContest()}
 function warStop(){if(warTimer){clearInterval(warTimer);warTimer=0}}
 function contestEnter(){
  const r=WonderGear;warStop();warPaid=r.warStart(S);if(warPaid)save();
- warGame=r.warNew(warFaction,Math.random,typeof Pvp==='object'?Pvp.from(stats(),S.name):null);contestPage='Fight';cityContest();
+ warGame=r.warNew(warFaction,Math.random,typeof Pvp==='object'?Pvp.from(stats(),S.name,S):null);contestPage='Fight';cityContest();
  warTimer=setInterval(warTick,warFast?250:500);
 }
 function warSpeed(){warFast=!warFast;if(warTimer){clearInterval(warTimer);warTimer=setInterval(warTick,warFast?250:500)}warPaint()}
@@ -766,7 +766,7 @@ function warPaint(){
  const r=WonderGear,g=warGame;if(!g||typeof document.querySelectorAll!=='function')return;
  const q=sel=>document.querySelector(sel),hero=r.warHero(g),w=r.warRules;
  document.querySelectorAll('.tw-f').forEach((el,i)=>{const f=g.fighters[i];el.style.left=f.x+'%';el.style.top=f.y+'%';el.classList.toggle('down',f.dead>0);el.style.setProperty('--hp',Math.round(f.hp/f.maxhp*100)+'%');
-  const pop=el.querySelector('.tw-pop'),pp=f.pop,show=pp&&g.time-pp.t<.6&&(f.hero||pp.me);if(pop){pop.className='sb-pop tw-pop'+(show?' on'+(pp.crit?' crit':'')+(pp.miss?' miss':'')+(f.hero?' hurt':''):'');pop.textContent=show?(pp.miss?'MISS':(pp.crit?'CRIT ':'')+'-'+Pvp.short(pp.dmg)+(pp.block?' ⛨':'')):''}});
+  const pop=el.querySelector('.tw-pop'),pp=f.pop,show=pp&&g.time-pp.t<.6&&(f.hero||pp.me);if(pop){pop.className='sb-pop tw-pop'+(show?' on'+(pp.crit?' crit':'')+(pp.miss?' miss':'')+(f.hero?' hurt':''):'');pop.textContent=show?(pp.miss?'MISS':(pp.crit?'CRIT ':'')+'-'+Pvp.short(pp.dmg)+(pp.block?' ⛨':'')+(pp.procs?.length&&typeof pvpProcWord==='function'?' · '+pvpProcWord(pp.procs[0]).text:'')):''}});
  document.querySelectorAll('.tw-totem').forEach((el,i)=>{const t=g.totems[i];el.style.setProperty('--tone',r.warFactions[t.owner].color);el.style.setProperty('--hp',Math.round(t.hp/w.totemHp*100)+'%');el.dataset.owner=t.owner;el.classList.toggle('aim',hero.order===i);el.querySelector('.war-ico').style.backgroundPosition=t.owner/3*100+'% 0%'});
  document.querySelectorAll('.tw-score b').forEach((el,i)=>el.textContent=g.scores[i]);
  const set=(sel,text)=>{const el=q(sel);if(el)el.textContent=text};

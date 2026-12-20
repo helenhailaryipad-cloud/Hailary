@@ -73,11 +73,15 @@ const Brawl = {
   gap: 6.5,   // seconds between blows at Speed 100 (stat mode)
   // One stat blow of f on o (stat mode); returns the damage.
   blowOf(g, f, o, rng) {
-    const P = globalThis.Pvp, h = P.hit(f.F, o.F, rng, ++f.n % P.skillEvery === 0), st = f.st;
-    let dmg = h.miss ? 0 : Math.max(1, Math.round(h.dmg * f.form * (f.boost > g.time ? 1 + this.surgeBoost : 1)));
-    if (h.miss) st.misses++; else { st.hits++; st.dealt += dmg; st.big = Math.max(st.big, dmg); if (h.crit) st.crits++; if (h.skill) st.skills++; }
+    const P = globalThis.Pvp, st = f.st, skill = ++f.n % P.skillEvery === 0;
+    const h = P.meleeHit ? P.meleeHit(f, o, g.time, this.gap, rng, skill, f.boost > g.time ? 1 + this.surgeBoost : 1) : P.hit(f.F, o.F, rng, skill);
+    const dmg = h.total ?? (h.miss ? 0 : Math.max(1, Math.round(h.dmg * f.form * (f.boost > g.time ? 1 + this.surgeBoost : 1))));
+    if (h.miss) st.misses++; else { st.hits++; st.big = Math.max(st.big, h.dmg); if (h.crit) st.crits++; if (skill) st.skills++; }
+    st.dealt += dmg;
     if (h.block) o.st.blocked++;
-    o.pop = { t: g.time, dmg, miss: h.miss, crit: h.crit, block: h.block, me: f.hero };
+    if (h.stun) o.cd = Math.max(0, o.cd) + h.stun;
+    if (h.back) { f.hp = Math.max(1, f.hp - h.back); o.st.dealt += h.back; }
+    o.pop = { t: g.time, dmg, miss: h.miss && !h.extra, crit: h.crit, block: h.block, me: f.hero, procs: h.procs };
     return dmg;
   },
   hero(g) { return g.fighters[0]; },
@@ -301,7 +305,7 @@ function brawlRules() {
 }
 function brawlEnter() {
   brawlStop(); warStop(); brawlPaid = Brawl.start(S); if (typeof trailTick === 'function') trailTick('contest'); save();
-  brawlGame = Brawl.fresh(Math.random, typeof Pvp === 'object' ? Pvp.from(stats(), S.name) : null); contestPage = 'BrawlFight'; brawlRoom();
+  brawlGame = Brawl.fresh(Math.random, typeof Pvp === 'object' ? Pvp.from(stats(), S.name, S) : null); contestPage = 'BrawlFight'; brawlRoom();
   brawlTimer = setInterval(brawlTick, brawlFast ? 250 : 500);
 }
 function brawlSpeed() { brawlFast = !brawlFast; if (brawlTimer) { clearInterval(brawlTimer); brawlTimer = setInterval(brawlTick, brawlFast ? 250 : 500); } brawlPaint(); }
@@ -332,7 +336,7 @@ function brawlPaint() {
     const f = g.fighters[i]; el.style.left = sbX(f.x) + '%'; el.style.top = sbY(f.y) + '%'; el.style.zIndex = (f.hero ? 120 : 10) + Math.round(f.y);
     el.style.setProperty('--hp', Math.round(f.hp / f.maxhp * 100) + '%');
     const pop = el.querySelector('.sb-pop'), pp = f.pop, show = pp && g.time - pp.t < .6 && (f.hero || pp.me);
-    if (pop) { pop.className = 'sb-pop' + (show ? ' on' + (pp.crit ? ' crit' : '') + (pp.miss ? ' miss' : '') + (f.hero ? ' hurt' : '') : ''); pop.textContent = show ? (pp.miss ? 'MISS' : (pp.crit ? 'CRIT ' : '') + '-' + Pvp.short(pp.dmg) + (pp.block ? ' ⛨' : '')) : ''; }
+    if (pop) { pop.className = 'sb-pop' + (show ? ' on' + (pp.crit ? ' crit' : '') + (pp.miss ? ' miss' : '') + (f.hero ? ' hurt' : '') : ''); pop.textContent = show ? (pp.miss ? 'MISS' : (pp.crit ? 'CRIT ' : '') + '-' + Pvp.short(pp.dmg) + (pp.block ? ' ⛨' : '') + (pp.procs?.length && typeof pvpProcWord === 'function' ? ' · ' + pvpProcWord(pp.procs[0]).text : '')) : ''; }
     el.classList.toggle('down', f.dead); el.classList.toggle('aim', g.order === i); el.classList.toggle('struck', !f.dead && g.time - f.hit < .6); el.classList.toggle('boosted', f.boost > g.time);
   });
   const ring = q('.sb-ring'); if (ring) { ring.style.width = R * 2 * SB_FLOOR.rx + '%'; ring.style.height = R * 2 * SB_FLOOR.ry + '%'; ring.style.left = SB_FLOOR.x + '%'; ring.style.top = SB_FLOOR.y + '%'; }
