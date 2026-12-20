@@ -1,5 +1,7 @@
 # Hailary
 
+Replies in Russian: Claude writes about himself in masculine forms ("сделал", "обновил артефакт"; user 2026-12-20).
+
 This repo hosts continued development of **Wings of Wonder** (iPad-portrait fantasy browser RPG, hero REINA).
 Read `docs/WINGS-OF-WONDER-HANDOVER.md` before any game work.
 
@@ -5974,3 +5976,24 @@ riders `<art>-riders-400+`: build-male.py / build-male-ride.py group `hd` from 4
 `icons/mount-<id>`. Banners / home icons `season/<id>-banner|icon` (build-season-art.py). Fashion cards: FX_CARD_IDS + render-fashion-cards.
 Art: image model through `<scratchpad>/gen.py` + `hjobs.py` (job lists by stage: looks, poses, mounts, empty, extras; edits of the class's free look,
 its fight frames and its rider; session scratch, not in the repo). Nothing between 8 and 21 January. Placeholders.
+
+## Starwing Dash (2026-12-20)
+User: "like Flappy Bird with our character flying on wings; not pipes but magical crystal rocks; wide gaps first so it is easy for kids, then
+faster and faster as you pass; stars between the crystals to collect; a parallax background in several layers with out-of-focus trees or rocks
+passing in front (pseudo 2.5D); endless until you lose; the character animated; pop, pop, pop when you collect a star and when you crash".
+`src/dash.js` (rules `Dash`, pure; UI below `DASH_UI`; CSS "Starwing Dash" `.wd-*`), screen `dash`, Mini Games tile "Easy · endless flight",
+rewarded runs `runTake('dash')` 2 a UTC day (`runGames`), not in the ARCADE rotation. Skyward Glide (3 hearts, shields) stays as it is.
+- One tap = one wing beat (gravity 1650, beat -545). Crystal pillars rise from the meadow and hang from floating islands; every pillar passed:
+  speed +5 (215 -> 520 px/s), gap -4 (345 -> 205), spacing -7 (580 -> 360), the next opening may move further (220 -> 340). A crystal (by the
+  painted outline: `DASH_META` = 40 slices of each pillar's opaque width, written by the builder) or the meadow ends the flight. Gold stars
+  on a curve between pillars (+1), a prism star in every 7th gap (+5); "Faster!" every 10 pillars. Points = pillars x 10 + stars x 5.
+  A naive test pilot passes ~28-45 pillars.
+- Picture: sky, far mountains (soft), hills, pillars, meadow, the hero, then blurred foreground objects (blossom tree, boulder, ferns, vines;
+  half see-through while over the hero), each layer slower the farther it is; drifting light motes at two depths. The hero is the worn look
+  without wings + her Fashion wings, each half swinging about the root (`WING_FLAP`) with a fast downstroke on a tap, squash, tilt by speed,
+  sparkle trail. Pops: star = swell and fade + ring + flash + star burst + "+1" with a springy scale + HUD bounce; prism = rainbow burst "+5";
+  crash = white flash, two shock rings, feathers / shards / stars burst, "POP!", shake, the hero swells and vanishes; result window after 1.3 s.
+  Sounds `flap`, `pass`, `star`, `prism`, `pop` in audio.js.
+- Optional save `S.dash {best, runs, bg, bs}` (`Dash.valid`). Art (image model) `scripts/art-source/dash/` -> `dash-sky`, `dash-far/-mid/-near`
+  (seamless sideways by image quilting), `dash-front` (pre-blurred 2 x 2), `dash-items`, `dash-up|down-<amethyst|aqua|rose>`, `dash-cover` by
+  `scripts/build-dash-art.py`; chat preview: `dash-*` in STORE, dash.js in bundle-events after glide.js. Placeholders.

@@ -23486,3 +23486,37 @@ body .ry-acts button:disabled{background:#eee9dd;border-color:#d3c9b3;color:#8c8
 #main .ss-room .ss-tabs button,body .ss-room .ss-tabs button{background-image:none;flex:1 1 0;min-width:0;padding:9px 8px;border-radius:999px;border:1.5px solid #e3cf9a;background:#fffaf0;color:#6b4a1c;font:800 14px/1.1 Arial,sans-serif;text-shadow:none;box-shadow:none;white-space:nowrap}
 #main .ss-room .ss-tabs button.on,body .ss-room .ss-tabs button.on{background:var(--h1);background-image:none;border-color:var(--h1);color:#fff}
 #main .ss-room .ss-tabs button::before,#main .ss-room .ss-tabs button::after{display:none}
+
+/* Starwing Dash (2026-12-20): endless wing flight between crystal rocks; lobby card, HUD over a full-screen canvas */
+#stage #main .wd-room{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;container-type:size;color:#3a2a4a;font-family:Arial,Helvetica,sans-serif;background:var(--wd-bg,#f6d9c0) center/cover no-repeat}
+#stage #main .wd-room.wd-play{background:#f6d9c0}
+#stage #main .wd-room :is(p,span,small,h1,b){text-shadow:none}
+#stage #main .wd-back{position:absolute;left:10px;top:10px;z-index:5}
+#stage #main .wd-card{width:min(90%,560px);box-sizing:border-box;padding:16px;border-radius:24px;text-align:center;background:#fffdf6ee;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #e9cf8a,0 8px 22px #8a5a3a40}
+#stage #main .wd-cover{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:16px;display:block}
+#stage #main .wd-card h1{margin:12px 0 4px;font:900 clamp(28px,5.4cqw,46px) Georgia,serif;color:#5a3a8a}
+#stage #main .wd-line{margin:0 0 10px;font-size:clamp(15px,2.3cqw,18px);line-height:1.4;color:#3a2a4a}
+#stage #main .wd-tips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
+#stage #main .wd-tips span{display:flex;align-items:center;gap:5px;padding:4px 12px 4px 6px;border-radius:999px;background:#fff3dc;font-size:14px;font-weight:700;color:#5a3a2a}
+#stage #main .wd-tap{font-size:20px;line-height:1}
+#stage #main .wd-ic{display:inline-block;width:30px;height:30px;flex:none;background:var(--wd-it) calc(var(--wx)*100%/3) 0 / 400% 100% no-repeat}
+#stage #main .wd-stats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 0 12px}
+#stage #main .wd-stats span{padding:6px 12px;border-radius:14px;background:#f6efff;font-size:14px;color:#6a5a7a}
+#stage #main .wd-stats b{color:#4a2e6a;font-size:18px}
+#stage #main .wd-gold{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-width:220px;min-height:54px;padding:0 34px;border-radius:999px;font:800 clamp(18px,2.6cqw,22px) Arial,Helvetica,sans-serif;background:linear-gradient(#fff6c8,#f4d77a);color:#4a2e0a;box-shadow:inset 0 1px 0 #fffbe8,0 0 0 1.5px #d9b45a,0 3px 8px #6a4a1a33}
+#stage #main .wd-gold svg{display:none}
+#stage #main .wd-gold:active{transform:scale(.97)}
+#stage #main .wd-top{position:absolute;left:0;right:0;top:0;z-index:4;display:flex;gap:12px;align-items:center;justify-content:center;padding:14px 80px 0;min-height:76px;box-sizing:border-box;pointer-events:none}
+#stage #main .wd-top>*{pointer-events:auto}
+#stage #main .wd-score{min-width:74px;text-align:center;font:900 54px/1 "Arial Rounded MT Bold",Arial,sans-serif;color:#fff;-webkit-text-stroke:5px #6a3a8a;paint-order:stroke;pointer-events:none}
+#stage #main .wd-stars{position:absolute;right:14px;top:16px;display:flex;align-items:center;gap:6px;padding:4px 14px 4px 6px;border-radius:999px;background:#fffdf6ee;box-shadow:0 0 0 2px #e9cf8a;pointer-events:none}
+#stage #main .wd-stars .wd-ic{width:34px;height:34px}
+#stage #main .wd-stars b{font:900 24px Arial,sans-serif;color:#6a3a1a}
+#stage #main :is(.wd-score,.wd-stars).pop{animation:wd-pop .32s cubic-bezier(.3,1.8,.5,1)}
+@keyframes wd-pop{0%{scale:1}35%{scale:1.38}100%{scale:1}}
+#stage #main .wd-field{position:absolute;inset:0}
+#stage #main .wd-field canvas{width:100%;height:100%;display:block;touch-action:none}
+#stage #main .wd-start{position:absolute;left:50%;top:64%;transform:translateX(-50%);margin:0;padding:10px 28px;border-radius:999px;background:#fffdf6ee;box-shadow:0 0 0 2px #e9cf8a;font:900 26px Arial,sans-serif;color:#5a3a8a;pointer-events:none}
+body[data-screen=dash] #stage{width:min(100%,86dvh)!important;max-width:none!important}
+body[data-screen=dash] #stage>:is(header,nav,footer),body[data-screen=dash] .return-to-menu{display:none!important}
+body[data-screen=dash] #stage>#main{inset:0!important;width:100%;height:100%;padding:0!important;display:block;overflow:hidden}

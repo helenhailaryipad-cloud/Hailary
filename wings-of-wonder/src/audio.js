@@ -64,6 +64,11 @@ const WowAudio = {
     levelup() { this.notes([523, 659, 784, 1047, 1319], .08, { vol: .09, type: 'triangle', dur: .3 }); this.notes([2093, 2637, 3136], .05, { vol: .035, at: .42, dur: .4 }); },
     win() { this.notes([523, 659, 784], .11, { vol: .1, type: 'triangle', dur: .22 }); this.tone(1047, .7, { vol: .1, type: 'triangle', at: .33, a: .02 }); this.tone(523, .7, { vol: .06, at: .33, a: .02 }); this.notes([2093, 2637], .06, { vol: .03, at: .45, dur: .5 }); },
     pour() { this.noise(.5, { f: 900, fTo: 300, q: .8, vol: .05 }); this.tone(520, .08, { vol: .04, type: 'triangle', to: 780, at: .35 }); },
+    flap() { this.noise(.12, { f: 700, fTo: 1600, q: .7, vol: .05 }); },
+    pass() { this.tone(1320, .06, { vol: .045, type: 'triangle', to: 1760 }); },
+    star() { this.tone(1568, .05, { vol: .08, type: 'triangle', to: 2349 }); this.tone(3136, .12, { vol: .04, type: 'triangle', at: .04 }); },
+    prism() { this.notes([1319, 1760, 2093, 2637], .045, { vol: .07, type: 'triangle', dur: .18 }); },
+    pop() { this.noise(.16, { f: 1200, fTo: 300, q: .9, vol: .2 }); this.tone(520, .14, { vol: .14, to: 140 }); this.tone(1800, .08, { vol: .05, type: 'triangle', to: 900, at: .02 }); },
     lose() { this.notes([392, 330, 262], .2, { vol: .08, dur: .4 }); this.tone(196, .8, { vol: .05, at: .6, a: .05 }); },
   },
   // ---- music: one theme per place (2026-12-16, user: "on fishing another tune starts at once, the dungeons have battle music, it
@@ -87,7 +92,7 @@ const WowAudio = {
   place: {
     battle: ['dungeon', 'cloudWar', 'cityContest', 'isleArena', 'siege', 'realms', 'cityHunting', 'titans'],
     nature: ['fishing', 'cards', 'garden', 'gathering', 'treasure', 'worldMap', 'cityExplore'],
-    play: ['games', 'bakery', 'racers', 'pairs', 'cascade', 'merge', 'jungle', 'burrow', 'blocks', 'petal', 'glide', 'party', 'defense', 'defenseLobby', 'vale'],
+    play: ['games', 'bakery', 'racers', 'pairs', 'cascade', 'merge', 'jungle', 'burrow', 'blocks', 'petal', 'glide', 'dash', 'party', 'defense', 'defenseLobby', 'vale'],
     magic: ['rites', 'citySummon', 'wishwell', 'topup', 'festTop', 'shop', 'eliteSale', 'wingAtelier', 'citySupreme', 'patron', 'huntHall', 'bossWheel', 'fashion', 'pact', 'vow', 'titles', 'grace'],
   },
   restful: { calm: 1, nature: 1, magic: 1 }, playS: 150, restS: 90,
