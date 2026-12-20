@@ -5913,3 +5913,35 @@ reference foe of the level, caps applied), speed growth softened, one damage for
 - Audit after (`scripts/audit-cp.js`, Lv. 882 save): gear +20 enhance CP +6.7% (was +0.56%) for 65% wins; Speed +30 CP +2.5% (was 0); CP +5% / 10% /
   15% / 30% win 60 / 69-70 / 77-81 / 90-97% whatever the route; equal CP by different routes 49-50%. Placeholders. Room cards (wgCP etc.) still use
   their own additive weights (next: a stats diff).
+
+## Sky Rally: shared server boss (2026-12-20)
+Owner: "a shared server PvE boss three times a day so players of every faction cooperate; one main reward a day; Help Points for the other two".
+`src/skyrally.js` (rules `SkyRally`, UI below `SKYRALLY_UI`, CSS "Sky Rally" `.ry-*`), screen `skyRally`, home event icon "Sky Rally" (`left-rally`, time line
+"Live" / next local time, "!" = `SkyRally.due`), Level road Lv. 30 (`rally`), Daily Must-Do row (1 = 10 activity, `trailTick('rally')` on a win), Guide card (Battle).
+- Aurora Leviathan (image model, `art-source/rally/{boss,icon}.png` -> `rally-boss`, `left-rally` by `scripts/build-rally-art.py`; chat preview: STORE).
+- Server time = UTC, appearances 07:30 / 14:00 / 17:30 (`times`; between the Cloud War windows 00/05/11/19 and before the 20:00 Gathering): `rallyS` 5 min
+  gathering, then up to `fightS` 20 min before it flies away. Health is fixed at the RISE: one on-curve hero-second (`unit` = WonderScale dpsAt x ATK x hpK at the
+  server level) x `T1` 120 x (fighters gathered)^`nExp` .85; fighters who come later never raise it, so each helper makes the fight shorter.
+- Fought with the crawl engine, kind `wboss` (world.js / dungeon-crawl.js / adventure-ui.js / gameShell hooks, `rallyTick` before each battle step): shared pool
+  (`g.enemy.hp` = hp0 - bots' damage - hers), no PvP, the boss strikes back at `bossAtk` .45 of a f-1 foe, its attention shared out (guards x2.5, `rallyTarget`
+  in a wrapper of `enemyStrike`), AI menders heal her, her Rally Cry (allies +20% for 8 s, 20 s cd) and Mend (Healing Bloom: 25% + allies +10% for 6 s) add real damage
+  to the pool; Auto uses them. A fall: back in the fight free after `respawnS` 8 s, contribution kept (`rallyEnd` revives instead of ending). Back = leave, the
+  contribution stays; re-entry while it is up.
+- Contribution points: active fighting 0.5 a second (only while she is hitting) + damage / unit + healing (25% heal = 5 + 2) + blows taken (/maxhp x 10) + support
+  damage / unit; `need` 60 (about 1-2 minutes for any active hero). Success = the boss fell (with anyone) and she had 60. First success of the UTC day: main reward
+  (`main`: 40,000 gold, 2,000 Moon Pearls, 2 Ascension Shards, 2 Awakening Crystals, 10 Relic Dust, Moon Chest; never scaled by fighters, last blow or place).
+  Later successes: Help Points `helpPts` 10-15, at most 30 a day, balance up to 300. Settled once, lazily (`settle`; a boss that falls after she left still pays).
+- Rally Exchange (Help Points, weekly limits, Monday): Wing Plume x5 20, Pet Treat x10 15, Spirit Dust x20 20, Ascension Shard 30, Awakening Crystal x2 30, Relic Dust x10 25,
+  Moon Pearls 1,500 25, Fox Forest avatar frame 60, Fox Forest chat bubble 60 (~210 points a week at most, ~510 to buy everything: an extra, not a duty).
+- LOCAL SIMULATION (no shared server state exists): the other fighters are the server's bots (bots.js), each appearance seeded by server + appearance id
+  (`roster`: attend odds by profile, arrival in the gathering (45%; they stay 5-12 min after the rise) or up to 10 min later (stay 1.5-6 min), role striker / guard / mender, damage
+  = unit x .5 x (power / curve power)^1.27 (a real hero deals about half a unit),
+  falls and returns, menders save falls); `sim` = their cumulative damage second by second; the fight is the same whenever it is looked at. `deadAt` finds when
+  it fell (bots alone before her first entry, then with her total from her last leave). Test journal knob "Sky Rally: AI fighters who come" All / 0 / 1 / 2 / 5
+  (`wow-tune.rally`, `SkyRally.cap`) for solo / small-group tests. Optional save `S.rally {mday, pts, hd, h{appId: rec}, wk, tot}` (`SkyRally.valid`).
+- For a real shared fight a game server must own: the appearance clock, the boss pool and its rise health (fighters gathered), the fighter list with live positions,
+  contributions per player (damage, heal, guard, support) reported by clients and checked, one main-reward claim per account a day, Help Point balances and the
+  Exchange limits; clients would stream their damage every second and get the pool and fighter list back (WebSocket). Placeholders.
+- Checked in the browser (820 x 1180): solo (0 bots: fall at hp 0, back after 8 s, contribution kept), group (8 bots, won together, contribution 153/60
+  with support, main reward), repeat the same day (+13 Help Points, no second reward; Exchange shows the frame / bubble art); bots alone finish an
+  appearance in 1.5-7 min (sometimes not without her), 5-13 of 40 come, 0-7 gather; rules tests in test.mjs (late joiner never raises health, flew away, daily reset, Exchange).

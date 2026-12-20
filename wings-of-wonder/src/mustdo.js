@@ -15,6 +15,7 @@ const MustDo = {
     ['challenge', 'Challenge stages', 'EXP', 3, 20, 'challenge-bg-blossom', "go('cityExplore')"],
     ['carnage', 'Cloud War', 'Gear', 600, 30, 'cloud-war-citadel', "go('cloudWar')"],
     ['cloudhunt', 'Cloud Hunt', 'Gear', 3, 20, 'chunt-icon', "go('cloudWar')"],
+    ['rally', 'Sky Rally', 'Material', 1, 10, 'rally-boss', "go('skyRally')"],
     ['wheel', 'Boss Roulette', 'Gear', 3, 20, 'realm-gem', 'openBossWheel()'],
     ['tomb', 'Tomb Searching', 'Material', 2, 10, 'titan-tomb2', "titanOpen('tomb','mustdo')"],
     ['arcade', 'Featured mini game', 'Fun', 2, 20, 'comp-minigames-icon', "go('games')"],
@@ -100,7 +101,7 @@ const MustDo = {
     challenge: { gold: 1500, items: { exp1: 6 } }, carnage: { items: { chest1: 3, chest2: 1 } },
     wheel: { gold: 700, items: { wish: 2 } }, arcade: { gold: 800, items: { gold1: 2 } },
     contest: { gold: 1000, items: { gearbox: 1 } }, siege: { gold: 600, items: { sealbag: 1 } },
-    pull: { items: { wish: 1 } }, summon: { items: { wish: 1 } }, guildsign: { gold: 500 }, guildwar: { gold: 900, items: { chest1: 2 } }, cloudhunt: { items: { chest1: 2 } }, tomb: { gold: 600, items: { titanKey: 1 } }, flower: { gold: 300 }, allyhelp: { gold: 600, items: { helpBadge: 4 } }
+    pull: { items: { wish: 1 } }, summon: { items: { wish: 1 } }, guildsign: { gold: 500 }, rally: { gold: 1000 }, guildwar: { gold: 900, items: { chest1: 2 } }, cloudhunt: { items: { chest1: 2 } }, tomb: { gold: 600, items: { titanKey: 1 } }, flower: { gold: 300 }, allyhelp: { gold: 600, items: { helpBadge: 4 } }
   },
   give(id) {
     if (id.startsWith('md-')) {

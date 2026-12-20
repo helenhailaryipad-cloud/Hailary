@@ -23413,3 +23413,63 @@ html body #stage #main .city-hud.rx-tight .city-extra .city-time,html body #stag
 .tj-knob>div{display:flex;gap:6px;flex-wrap:wrap}
 .tj-knob button{min-height:0;padding:6px 12px;border-radius:999px;border:1px solid #d6b057;background:#fffdf6;color:#4a300a;font:800 13px Arial,sans-serif;text-shadow:none}
 .tj-knob button.on{background:linear-gradient(180deg,#fff3c4,#f6dd8e)}
+/* Sky Rally (2026-12-20): the shared server boss, light room and the in-hall panel */
+body[data-screen=skyRally] #stage{width:min(100%,86dvh)!important;max-width:none!important}
+body[data-screen=skyRally] #stage>:is(header,nav,footer),body[data-screen=skyRally] .return-to-menu{display:none!important}
+body[data-screen=skyRally] #stage>#main{inset:0!important;width:100%;height:100%;padding:0!important;display:block;overflow-y:auto}
+.ry-room{min-height:100%;box-sizing:border-box;padding:14px 16px 28px;background:linear-gradient(180deg,#bfe3fb 0%,#e8f1fb 38%,#fbf6ea 100%);font-family:Arial,sans-serif;color:#3b2a14;display:flex;flex-direction:column;gap:12px}
+.ry-top{display:flex;align-items:center;gap:12px}
+.ry-top h1{flex:1;margin:0;text-align:center;font:italic 800 clamp(24px,5cqw,34px) Georgia,serif;color:#5a3a10}
+.ry-q{width:42px;height:42px;border-radius:50%;border:2px solid #d6b25e;background:#fff8e4;color:#7a5418;font:800 20px Arial;padding:0;box-shadow:none}
+.ry-time{margin:0;text-align:center;font-size:14px;color:#4c5d74}
+.ry-stage{position:relative;background:rgba(255,255,255,.72);border:2px solid #e2c47a;border-radius:20px;padding:10px 14px 16px;text-align:center}
+.ry-boss{width:min(100%,520px);height:auto;max-height:34dvh;object-fit:contain;display:block;margin:0 auto}
+.ry-stage h2{margin:2px 0 0;font:800 22px Georgia,serif;color:#3f5fa0}
+.ry-all{margin:2px 0 8px;font-size:13px;font-weight:700;color:#3d8f7c}
+.ry-state{margin:6px 0;font-size:16px;font-weight:700}
+.ry-note{margin:6px 0 0;font-size:13px;color:#5d6676}
+.ry-bar{height:16px;border-radius:9px;background:#dfe6f0;border:1.5px solid #b9c7da;overflow:hidden;margin:4px auto;max-width:440px}
+.ry-bar i{display:block;height:100%;background:linear-gradient(90deg,#8a6cf0,#5ec4e8)}
+body .ry-go{margin-top:8px;min-width:220px;min-height:48px;border-radius:24px;border:2px solid #c9a24a;background:linear-gradient(180deg,#fff3c2,#f2d988);color:#4a2e08;font:800 17px Arial;text-shadow:none;box-shadow:none}
+.ry-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ry-chip{background:#fffaf0;border:1.5px solid #e3d3ae;border-radius:14px;padding:8px 6px;text-align:center;display:flex;flex-direction:column;gap:2px}
+.ry-chip b{font-size:18px;color:#3f5fa0}.ry-chip small{font-size:11px;color:#77808e}.ry-chip em{font-style:normal;font-size:12px;font-weight:700;color:#6b5a3a}
+.ry-chip.ok{border-color:#7cc790;background:#f0fbf1}.ry-chip.ok em{color:#2f8a4a}
+.ry-chip.live{border-color:#7fb6f0;background:#eef6ff}.ry-chip.live em{color:#2b6fc0}
+.ry-chip.no em{color:#a4553a}
+.ry-card{background:#fffaf0;border:2px solid #e2c47a;border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.ry-sub{margin:0;font-size:14px;font-weight:700}.ry-got{margin:0;font-size:15px;font-weight:800;color:#2f8a4a}
+.ry-tiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.ry-tile{width:74px;min-height:82px;box-sizing:border-box;padding:6px 4px;border-radius:12px;background:#fff;border:1.5px solid #e2c47a;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.ry-tile :is(img,svg,i,.gpt-icon){width:38px!important;height:38px!important}
+.ry-tile b{font-size:14px;color:#2f7a3a}.ry-tile small{font-size:10px;color:#6b5a3a;line-height:1.1}
+.ry-help{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ry-help span{font-size:15px}.ry-help b{font-size:19px;color:#3f5fa0}.ry-help small{flex:1;font-size:12px;color:#6b7280}
+body .ry-help button,body .ry-ware button{min-height:40px;padding:0 16px;border-radius:20px;border:1.5px solid #b59ae6;background:#f1eaff;color:#4a2a7a;font:800 15px Arial;text-shadow:none;box-shadow:none}
+.ry-shop h2{margin:0 0 4px}
+.ry-ware{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid #eadfc4}
+.ry-ware>:first-child{width:40px;height:40px;flex:none}
+.ry-ware span{flex:1;display:flex;flex-direction:column}.ry-ware span b{font-size:14px}.ry-ware span small{font-size:12px;color:#7a7a7a}
+.ry-ware.off{opacity:.6}.ry-deco{font-size:26px;text-align:center}
+.ry-rules{padding-left:20px;line-height:1.4;font-size:14px}
+.ry-panel{display:flex;flex-direction:column;gap:6px;font-family:Arial,sans-serif;color:#3b2a14}
+.ry-me{margin:0;font-size:13px;font-weight:700}.ry-me b{color:#2f7a3a;font-size:15px}
+.ry-acts{display:flex;gap:6px}
+body .ry-acts button{flex:1;min-height:34px;padding:0 6px;border-radius:16px;border:1.5px solid #c9a24a;background:#fff3c2;color:#4a2e08;font:800 12px Arial;text-shadow:none;box-shadow:none}
+body .ry-acts button:disabled{background:#eee9dd;border-color:#d3c9b3;color:#8c8270}
+.ry-fl{display:flex;flex-direction:column;gap:2px}.ry-fl small{font-size:11px;color:#7a7a7a}
+.ry-f{display:flex;align-items:center;gap:5px;font-size:12px}.ry-f i{width:9px;height:9px;border-radius:50%;flex:none}
+.ry-f b{flex:1;overflow:hidden;white-space:nowrap}.ry-f em{font-style:normal;font-size:11px;color:#6b5a3a}.ry-f.dn{opacity:.5}
+#stage .ry-room :is(p,span,small,b,em,h2){text-shadow:none}
+#stage .ry-room .ry-time,#stage .ry-room .ry-note{color:#4c5d74}
+#stage .ry-room .ry-time b{color:#2b5fa8}
+#stage .ry-room .ry-state,#stage .ry-room .ry-sub,#stage .ry-room .ry-help span{color:#3b2a14}
+#stage .ry-room .ry-state b,#stage .ry-room .ry-note b{color:#2b5fa8}
+#stage .ry-tile .bag-ico{width:38px;height:38px}
+#stage #modal .ry-shop :is(p,b,small,span){text-shadow:none}
+#stage .crawl-list .ry-panel,#stage .crawl-list .ry-panel :is(p,b,em,small,span){color:#3b2a14;text-shadow:none}
+#stage .crawl-list .ry-me b{color:#2f7a3a}
+#stage .crawl-list .ry-f em{color:#6b5a3a}
+#stage #modal .ry-deco{width:44px;height:44px;display:flex;align-items:center;justify-content:center;overflow:visible}
+#stage #modal .ry-deco>*{width:44px!important;height:44px!important;max-width:none}
+#stage #modal .ry-deco .pb{width:58px!important;height:36px!important;font-size:10px}

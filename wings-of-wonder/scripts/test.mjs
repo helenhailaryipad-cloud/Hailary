@@ -30,7 +30,7 @@ vm.runInContext(fs.readFileSync('src/checkin.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/titles.js','utf8'),context);vm.runInContext(fs.readFileSync('src/forge.js','utf8'),context);vm.runInContext(fs.readFileSync('src/gems.js','utf8'),context);vm.runInContext(fs.readFileSync('src/patron.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/challenge.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/trail.js','utf8'),context);
-vm.runInContext(fs.readFileSync('src/heroes.js','utf8'),context);vm.runInContext(fs.readFileSync('src/tutorial.js','utf8'),context);vm.runInContext(fs.readFileSync('src/guide.js','utf8'),context);vm.runInContext(fs.readFileSync('src/settings.js','utf8'),context);vm.runInContext(fs.readFileSync('src/testlog.js','utf8'),context);vm.runInContext(fs.readFileSync('src/bots.js','utf8'),context);vm.runInContext(fs.readFileSync('src/audio.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/heroes.js','utf8'),context);vm.runInContext(fs.readFileSync('src/tutorial.js','utf8'),context);vm.runInContext(fs.readFileSync('src/guide.js','utf8'),context);vm.runInContext(fs.readFileSync('src/settings.js','utf8'),context);vm.runInContext(fs.readFileSync('src/testlog.js','utf8'),context);vm.runInContext(fs.readFileSync('src/bots.js','utf8'),context);vm.runInContext(fs.readFileSync('src/skyrally.js','utf8'),context);vm.runInContext(fs.readFileSync('src/audio.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/app.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/garden.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/realms.js','utf8'),context);
@@ -3411,3 +3411,50 @@ vm.runInContext(`{
  const c={...s};delete c.srv;const j=JSON.stringify(c);Bots.rows(c);if(JSON.stringify(c)!==j)throw Error('Bots never write into the save');
 }`,context);
 console.log('PASS: Server population: 40 seeded bots with profiles, late joiners, power never falls, spread, a free hero is not first, save untouched.');
+vm.runInContext(`{
+ const R=SkyRally,s=defaults();s.xp=WonderProgress.xpAt(120);const t0=Date.UTC(2026,11,10,12);s.srv=t0;const day=R.day(Date.UTC(2026,11,25)),A=R.apps(day*864e5+1);
+ if(A.map(a=>new Date(a.start).toISOString().slice(11,16)).join()!=='07:30,14:00,17:30')throw Error('Three appearances at fixed server times');
+ if(R.live(A[1].start+5e3)?.id!==A[1].id||R.next(A[0].end+1)?.id!==A[1].id||R.next(A[2].end)?.day!==day+1)throw Error('live / next');
+ // solo (no AI fighters): health = one hero x T1, her damage brings it down
+ R.cap=0;const a=A[0],U=R.unit(R.lv(s,a)),solo=R.hp0(s,a);if(Math.abs(solo-Math.round(U*R.T1))>1)throw Error('Solo health = one hero x T1');
+ R.enter(s,a,a.rise+2e3);const r=R.rec(s,a);r.h=solo*.5;r.c=40;R.leave(s,a,a.rise+80e3);
+ if(R.deadAt(s,a)!==null||R.phase(s,a,a.rise+90e3)!=='fight')throw Error('Half the health: still up');
+ if(R.settle(s,a.rise+90e3).length)throw Error('Nothing settles while it is up');
+ // she fell and came back: the contribution stays, she finishes it
+ R.enter(s,a,a.rise+95e3);r.h=solo;r.c=70;r.k=150;R.leave(s,a,a.rise+150e3);
+ const g0=s.gold,p0=s.pearls||0;let out=R.settle(s,a.rise+151e3);if(out.length!==1||out[0].kind!=='main'||s.gold-g0!==R.main.gold||(s.pearls||0)-p0!==R.main.pearls||!R.mainDone(s,a.rise+151e3))throw Error('First win of the day pays the main reward');
+ if(R.settle(s,a.rise+200e3).length||s.gold-g0!==R.main.gold)throw Error('Paid exactly once');
+ // a too small contribution gets nothing
+ const b=A[1];R.enter(s,b,b.rise);const rb=R.rec(s,b);rb.h=R.hp0(s,b);rb.c=20;rb.k=100;R.leave(s,b,b.rise+100e3);out=R.settle(s,b.rise+101e3);if(out[0].kind!=='low'||R.read(s).pts)throw Error('Just being there is not enough');
+ // second win the same day: Help Points, the main reward is not paid again
+ rb.s=undefined;rb.c=130;out=R.settle(s,b.rise+102e3);if(out[0].kind!=='help'||out[0].p!==R.helpPts(130)||R.read(s).pts!==out[0].p||s.gold-g0!==R.main.gold)throw Error('Help Points for the other appearances');
+ // the boss flies away when nobody finishes it
+ const c=A[2];R.enter(s,c,c.rise);R.rec(s,c).c=90;R.rec(s,c).h=10;R.leave(s,c,c.rise+60e3);out=R.settle(s,c.end+1);if(out[0].kind!=='gone')throw Error('Flew away: no reward');
+ // daily reset: the next day pays the main reward again; help capped at the day's limit
+ const n=R.apps((day+1)*864e5+1);for(const x of n){R.enter(s,x,x.rise);const q=R.rec(s,x);q.h=R.hp0(s,x);q.c=200;q.k=60;R.leave(s,x,x.rise+60e3)}
+ out=R.settle(s,n[2].end+1);if(out.filter(x=>x.kind==='main').length!==1||out.filter(x=>x.kind==='help').reduce((t,x)=>t+x.p,0)!==R.help.day)throw Error('Daily reset and the daily Help Point limit');
+ if(Object.keys(R.read(s).h).some(id=>Math.floor(+id/3)<day))throw Error('Old records are dropped');
+ // with AI fighters: gathered fighters set the health at the rise, later ones do not raise it; a helper makes it shorter
+ R.cap=null;const s2=defaults();s2.xp=WonderProgress.xpAt(300);s2.srv=t0;const d2=R.apps((day+3)*864e5+1);
+ const z=d2.find(x=>R.sim(s2,x).n0>=2&&R.roster(s2,x).some(b=>b.arr>30));if(!z)throw Error('Some appearances have gathered fighters and late ones');
+ const before=R.hp0(s2,z);R.enter(s2,z,z.rise+40e3);if(R.hp0(s2,z)!==before)throw Error('A late arrival never raises the health');
+ const n0=R.sim(s2,z).n0;if(Math.abs(before-Math.round(R.unit(R.lv(s2,z))*R.T1*Math.pow(n0,R.nExp)))>1)throw Error('Health x fighters^nExp');
+ if(!(before/n0<R.unit(R.lv(s2,z))*R.T1))throw Error('Each fighter needs less than alone');
+ const zz=d2.find(x=>x.id!==z.id);const h1=R.hp0(s2,zz);R.join(s2,zz,zz.start+10e3);const nn=R.sim(s2,zz).n0;if(Math.abs(R.hp0(s2,zz)-Math.round(R.unit(R.lv(s2,zz))*R.T1*Math.pow(nn+1,R.nExp)))>1||!(R.hp0(s2,zz)>h1))throw Error('Joining the rally counts her in');
+ const {cum}=R.sim(s2,z);if(!(cum[R.fightS+1]>0))throw Error('AI fighters deal damage');
+ // bots alone may finish it before she enters: then she cannot join any more
+ const s3=defaults();s3.xp=WonderProgress.xpAt(300);s3.srv=t0;const w=d2.find(x=>{const k=R.sim(s3,x).cum;return k[R.fightS+1]>=R.hp0(s3,x)});
+ if(w){const d=R.deadAt(s3,w);if(!(d>w.rise&&d<w.end)||R.phase(s3,w,d+1e3)!=='down')throw Error('Bots can win without her')}
+ // the same fight whoever looks: the roster is seeded
+ if(JSON.stringify(R.roster(s2,z))!==JSON.stringify(R.roster({...s2},z)))throw Error('Seeded roster');
+ // Rally Exchange
+ const s4=defaults();s4.rally={mday:0,pts:200,hd:[0,0],wk:[0,{}],tot:{main:0,help:0,wins:0},h:{}};const tr=WonderGear.bagCount(s4,'petTreat');
+ if(!R.buy(s4,'treat')||WonderGear.bagCount(s4,'petTreat')!==tr+10||R.read(s4).pts!==185)throw Error('Buy with Help Points');
+ R.buy(s4,'treat');R.buy(s4,'treat');if(R.buy(s4,'treat')||R.buyWhy(s4,'treat')!=='Sold out this week.')throw Error('Weekly limit');
+ if(!R.buy(s4,'frame')||!(WonderGear.supremeState(s4).frames.foxwood>=1))throw Error('Cosmetic frame');
+ s4.rally.pts=10;if(R.buy(s4,'bubble'))throw Error('Not enough points');
+ for(const x of [s,s2,s4])if(!R.valid(x.rally))throw Error('valid save');if(R.valid({pts:-1}))throw Error('invalid rejected');
+ if(!valid(s4))throw Error('whole save valid');
+ R.cap=null;
+}`,context);
+console.log('PASS: Sky Rally: three server times, solo and shared health, late joiners never raise it, fall keeps the contribution, main reward once a day, Help Points with a daily limit, flew away, daily reset, Rally Exchange, valid save.');
