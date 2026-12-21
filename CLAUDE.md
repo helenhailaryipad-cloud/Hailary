@@ -6179,3 +6179,6 @@ New hero name field (2026-12-21, user circled a pale pill inside the name plate 
 `appearance:none` with no background, border, radius, shadow or min-height (CSS "New hero name: no native text-field box").
 New hero name centred on the plate's band (2026-12-21, user: "not in the centre inside the wings"): the input covers exactly the band measured on
 `hud-nameplate-n` (x 145-870, y 136-218 of 1024 x 333: left 14.2%, right 15%, top 40.8%, height 24.6%), text centred (CSS "New hero name centred").
+Castle Defense heroes inside their plates (2026-12-21, user screenshot: Lv. 5 hedgehog / pig covered two neighbours, "the pictures are too big"):
+`tdHeroH` also caps a hero by width: drawn width (height x `TD_WR` per type, measured on the widest frames of its art) at most `TD_SPILL` 1.75 x
+its plate's width. Lv. 5 Zapquill / Thumpwick ~40% smaller, the rest unchanged.
