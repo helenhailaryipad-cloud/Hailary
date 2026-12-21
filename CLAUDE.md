@@ -6147,3 +6147,5 @@ at the heroine's head"): the server pill (with ⇆) opens "Choose a server" (`ti
 own; `titleServers` reads each parked save's `srv`), name, New / Smooth, hero and level; choosing one (`htSrvPick`) makes its hero the one Start opens;
 "New server" creates a new hero. Start has a static yellow glow (drop-shadows, no animation). The loading bar sits at the bottom of the screen (bottom 5%).
 Never name a global `titleSel` (titles.js owns it).
+New hero, same polish (same day, user circled the white name box): the name field is a warm ivory pill with a thin gold rim on a soft cloud, a small
+"NAME" label, the name in Georgia, a round gold dice; the class line smaller (CSS "New hero, same polish").

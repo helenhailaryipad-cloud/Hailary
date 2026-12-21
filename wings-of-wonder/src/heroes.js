@@ -168,7 +168,7 @@ function showHeroNew() {
   $('#main').innerHTML = `<section class="hs-room hn"><img class="hs-bg" src="${artPath('title-select')}" alt="">
     <div class="hn-classes">${Heroes.classes.map(c => `<button class="hn-cls ${c.id === cls.id ? 'on' : ''}" onclick="heroNewClass='${c.id}';heroNewName='';showHeroNew()">${denPlain}<i>${c.icon}</i><small>${c.name}</small></button>`).join('')}</div>
     <div class="hs-stage"><img class="hs-fig" src="${artPath(cls.fig)}" alt=""><div class="hs-info"><b>${cls.name}</b><small>${cls.weapon} · ${esc(cls.text)}</small></div></div>
-    <div class="hn-name"><input id="heroName" maxlength="14" value="${esc(heroNewName)}" oninput="heroNewName=this.value" aria-label="Hero name"><button class="hn-dice" onclick="heroNewName=heroDice();showHeroNew()" aria-label="Random name">${denPlain}🎲</button></div>
+    <div class="hn-name"><span class="hn-lab">Name</span><input id="heroName" maxlength="14" value="${esc(heroNewName)}" oninput="heroNewName=this.value" aria-label="Hero name"><button class="hn-dice" onclick="heroNewName=heroDice();showHeroNew()" aria-label="Random name">${denPlain}🎲</button></div>
     <div class="hs-bar"><button class="hs-back" data-back aria-label="Back to the heroes" onclick="go('heroes')">‹</button><button class="hs-go" onclick="heroCreateGo()">${denPlain}Start</button></div></section>`;
 }
 function heroDice(first) { const n = Heroes.cls(heroNewClass).sex === 'm' ? Heroes.menNames : Heroes.names, i = first ? (heroRoster().slots.filter(Boolean).length * 5) % n.length : Math.floor(Math.random() * n.length); return n[i]; }
