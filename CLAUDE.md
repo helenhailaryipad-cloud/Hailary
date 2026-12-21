@@ -6216,3 +6216,8 @@ under the Rush card". `homeHideLocked()` (unlocks.js, called in `home()` before 
 locked Level-road system (same matcher as the padlock chips, `unlockOfBtn`); the left grid's columns are recounted. `unlockPreview()` draws a card
 "Coming next" (picture, name, Lv.) under the Ranking Rush card or in its place (`.city-preview`, placed by `homeRightFit`); a tap opens the Level road.
 Padlock chips stay everywhere else (Upgrade Hall, Gameplay, Guide). Isle Expedition is on the Level road now at Lv. 22 (`isle`). Not with `WOW_NO_GATE`.
+Home events and shops by level too (same day, user: "do not scare a new player with every system; it is more interesting to open something
+new"): `Unlocks.list` entries with `late` (home icons, also lock cards / padlocks elsewhere): Holiday Shop Lv. 10, Summon / Wishwell 12, Elite Sale /
+Mythic Pets 15, Top-up Fest / Limited Editions 20, Pet Siege 28, Blossom Vow 32, Treasure Hunt 35. Open from Lv. 1: Top-up, Starter, Shop, Blessings,
+Star Rites, Sprint. Older saves: once (`S.unl.v` 1, validated) every `late` system the save already used stays open and those already reached are
+marked seen (no flood of "New system!"). A new hero sees six left icons at Lv. 2.
