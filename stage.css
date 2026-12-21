@@ -23789,3 +23789,11 @@ html body #stage #main .city-hud .city-left-events.cols3.lf-s2 .city-icon{height
 #stage .ht-srv.add{border-style:dashed}
 .ht-srvnote{font:600 12px/1.3 Arial,sans-serif;color:#7a6440;margin:8px 0 0}
 #stage #main .ht-room .ht-start{filter:saturate(1.35) brightness(1.1) contrast(1.06) drop-shadow(0 0 8px #fff3a0) drop-shadow(0 0 18px #ffd84aee) drop-shadow(0 0 34px #ffc83aaa)}
+/* New hero, same polish (2026-12-21, user circled the white name box): the name field is a warm ivory pill with a thin gold rim on its own soft
+   cloud (no plain white box), the name in Georgia, a small "Name" label, a round gold dice; the class line smaller. */
+.hs-room.hn .hn-name{isolation:isolate;padding:5px 6px 5px 14px;gap:6px;border-radius:999px;background:linear-gradient(#fffaf0,#fbefcf);border:1.5px solid #d4a640;box-shadow:0 0 0 4px #fff6d888,0 4px 12px #3a2a1433}
+.hs-room.hn .hn-name::before{content:'';position:absolute;inset:-60% -18%;z-index:-1;pointer-events:none;filter:blur(5px);background:radial-gradient(closest-side,#fffffff0 0%,#fffdf6c8 45%,#fff8ea00 100%)}
+.hs-room.hn .hn-lab{font:800 min(2.6cqw,1.7cqh)/1 Arial,sans-serif;color:#9a7430;text-transform:uppercase;letter-spacing:.5px}
+.hs-room.hn .hn-name input{font:700 min(5cqw,3.2cqh)/1.2 Georgia,serif;color:#4a2e08;width:min(36cqw,24cqh)}
+#stage #main .hs-room.hn .hn-dice{border-radius:50%;border:1.5px solid #c99a32;background:linear-gradient(#fff3c4,#f3d77e);box-shadow:none;outline:none;font-size:min(5cqw,3.2cqh)}
+.hs-room.hn .hs-info small{font-size:min(2.7cqw,1.75cqh);max-width:min(78cqw,52cqh);display:block;margin:0 auto}
