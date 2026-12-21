@@ -15,9 +15,15 @@ const NextTask = {
   // a row is usable when its level and its screen are open
   usable(s, r) {
     if (r.lock) return false;
+    // Guardian Hunt only when a guardian can really be entered now (a Lv. 2 hero after the Try-out had nothing to fight)
+    if (r.id === 'dungeon' && typeof DUNGEONS !== 'undefined' && typeof WonderAdventure !== 'undefined' && !this.guardianReady(s)) return false;
     if (typeof Unlocks === 'undefined' || globalThis.WOW_NO_GATE) return true;
     const m = /go\('([A-Za-z]+)'\)/.exec(r.go || ''); if (!m) return true;
     return !Unlocks.why(s, m[1]);
+  },
+  guardianReady(s) {
+    const A = WonderAdventure, lv = typeof level === 'function' ? level() : 1, left = A.energyLeft ? A.energyLeft(s) : 99;
+    return DUNGEONS.some(d => lv >= d.recommended && (globalThis.WonderGear?.bossTryout(d.id) ? !A.tryoutDone(s, d.tier) : left >= A.bossEnergy(d.tier)));
   },
   // {kind, text, sub, art, go, n, of}
   pick(s, lv, now = Date.now(), extra = {}) {

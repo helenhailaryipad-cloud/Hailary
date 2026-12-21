@@ -134,7 +134,7 @@ function ggFig(id) {
   const c = Gathering.crowd(S), same = c.ids.filter(x => sex(x) === sex(id)), k = same.indexOf(id);
   return 'arena-fig-' + list[((k < 0 ? Gathering.hash(id) : k) + Gathering.hash(c.key)) % list.length];
 }
-function ggName(id) { return id === 'me' ? esc(S.name) : esc(folk(id)?.name || id) + ' <small>AI</small>'; }
+function ggName(id) { return id === 'me' ? esc(heroNm()) : esc(folk(id)?.name || id) + ' <small>AI</small>'; }
 function ggClock(ms) { const t = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0'); }
 function ggLocal(t) { return new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }
 function ggStop() { if (ggTimer) { clearInterval(ggTimer); ggTimer = 0; } }

@@ -6262,3 +6262,14 @@ All rules pop-ups converted the same day (user: "go through all rules and shorte
 `howPic(id)` in app.js (CSS "Short picture rules" `.hw-*`): every "?" / how-to window (~50: mini games, events, contests, guild, Star Rites, Titans,
 rooms, Album study, Ranking Rush strategy, Cloud War brief, Star Duel tabs) is 3-4 picture steps, a bold 2-4 word head and one line each, optional
 chips, one foot line. Titans Smelt rules are a pop-up with "Back to Smelt". New rules windows: use howPop, never paragraphs.
+
+## First hour of a new hero (2026-12-21)
+Walked a brand-new hero (guest, title, hero select, the beginner tips, EXP Forest, guardians, levels 2-60) at 820 x 1180. Fixed:
+- A new save starts with Reina's lavender braid (hair 11, `defaults()` atelier), like the title painting (was short auburn hair 1).
+- The first guardian of a new hero (tips running, no win yet) is short: health x`FIRST_FIGHT_HP` .35, auto hall `AUTO_FIRST_MIN` 7 s (~22 s; was ~1.5 min).
+- After the Try-out the next-task line sent a Lv. 2 hero to Guardian Hunt with nothing to fight: `NextTask.guardianReady` skips the row until a
+  guardian can be entered (Lv. 2 now goes to the EXP Forest, which lifts her to ~Lv. 9). T1 guardians at Lv. 1 / 3 / 5 / 12 / 25 (`T1_LV`, was ... 30 / 45).
+- The starter pack pops up by itself only from Lv. `FIRST_POP_LV` 10 (it opened right after the tips). Shops and paid offers (Holiday Shop, Elite Sale,
+  Mythic Pets, Top-up Fest, Limited Editions: `Unlocks.quiet`) appear without a "New system!" card.
+- No "Overlord's Aura" over a hero without a title; all-caps REINA shows as "Reina" everywhere (`heroNm()` instead of `S.name` in ~50 texts).
+- The EXP dungeon is called EXP Forest everywhere (it was Starlight Sanctuary on its own screens); one-line note there; "Thank you, Flick!"; a 404 at load.

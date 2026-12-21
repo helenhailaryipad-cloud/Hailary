@@ -182,7 +182,7 @@ function gqGains(r) {
     + Object.entries(r.items || {}).map(([id, n]) => bagGain({ kind: 'item', id, n })).join('');
 }
 function gqLeft(t) { const s = Math.max(0, Math.floor(t / 1000)), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60); return d ? d + 'd ' + h + 'h' : h + 'h ' + m + 'm'; }
-function gqName(id) { return id === 'me' ? esc(S.name) : esc(folk(id)?.name || id) + ' <small>AI</small>'; }
+function gqName(id) { return id === 'me' ? esc(heroNm()) : esc(folk(id)?.name || id) + ' <small>AI</small>'; }
 function gqFace(id) { return id === 'me' ? portrait('reina') : folkFace(id); }
 function showGuildQuests() {
   if (typeof guildArtVars === 'function') guildArtVars(); if (typeof bagArtVars === 'function') bagArtVars();

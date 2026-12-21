@@ -814,7 +814,7 @@ function tiShrine() {
    <div class="ti-stage">
     <div class="ti-side l">${tool(0, 'Preview', 'tiPreview()')}${tool(1, 'Enhance', 'tiEnhance()', free.concat(Titans.placed(S, t.id)).some(p => Titans.canLevel(S, p)))}${tool(2, 'Synthesize', "tiGo('synth')")}</div>
     <div class="ti-mid"><div class="ti-name"><b>${esc(t.name)}</b><small>${t.gold ? 'Elder Titan' : 'Titan'} · No. ${t.i + 1}</small></div>${tiTablet(t)}
-     <p class="ti-need">${on ? meets ? '<b class="ok">Assisting ' + esc(S.name) + '</b> · ' : '<b class="low">Mix broken: complete it or Restore</b> · ' : meets ? '<b class="ok">Ready to summon</b> · ' : 'Place at least '}${tiNeedLine(t)}</p></div>
+     <p class="ti-need">${on ? meets ? '<b class="ok">Assisting ' + esc(heroNm()) + '</b> · ' : '<b class="low">Mix broken: complete it or Restore</b> · ' : meets ? '<b class="ok">Ready to summon</b> · ' : 'Place at least '}${tiNeedLine(t)}</p></div>
     <div class="ti-side r">${tool(3, 'Smelt', 'tiSmeltPop()')}${tool(4, 'Restore', `tiRestoreAsk('${t.id}')`, false, !on)}${tool(5, 'Quick Unequip', `tiClearAsk('${t.id}')`, false, !Titans.placed(S, t.id).length)}
      <button class="ti-tool sum${on ? ' off' : ''}" onclick="${on ? `tiCancel('${t.id}')` : `tiSummon('${t.id}')`}">${denPlain}${tiTool(6)}<span>${on ? 'Cancel Summon' : 'Summon'}</span>${!on && !why ? '<i class="ti-dot"></i>' : ''}</button>
      <button class="ti-slots" onclick="tiSlotPop()">${denPlain}Summoned <b>${v.on.length}/${Titans.slots(S)}</b>${Titans.slots(S) < Titans.slotLv.length ? '<i class="ti-plus">+</i>' : ''}${Titans.canUnlock(S, lv) ? '<i class="ti-dot"></i>' : ''}</button></div>
@@ -866,8 +866,8 @@ function tiUnlock() { if (!Titans.unlock(S, tiLv())) { toast(Titans.unlockWhy(S,
 function tiSummon(tid) {
   const why = Titans.summonWhy(S, tid, tiLv()); if (why) { toast(why); return; }
   Titans.summon(S, tid, tiLv()); save(); showTitans(); const t = Titans.get(tid);
-  resultShow({ title: 'Titan Awakened!', kicker: esc(t.name) + ' now assists ' + esc(S.name), win: true,
-    body: `<div class="ti-won${t.gold ? ' gold' : ''}"><img src="${artPath('titan-' + tid)}" alt=""></div><p class="ti-wonp">Its stats, its rune stones and its passives count for ${esc(S.name)} while it is summoned.</p>`, buttons: [['Confirm', 'gold', '']] });
+  resultShow({ title: 'Titan Awakened!', kicker: esc(t.name) + ' now assists ' + esc(heroNm()), win: true,
+    body: `<div class="ti-won${t.gold ? ' gold' : ''}"><img src="${artPath('titan-' + tid)}" alt=""></div><p class="ti-wonp">Its stats, its rune stones and its passives count for ${esc(heroNm())} while it is summoned.</p>`, buttons: [['Confirm', 'gold', '']] });
 }
 function tiCancel(tid) { Titans.cancel(S, tid); save(); showTitans(); toast('Summon cancelled'); }
 function tiPop(html) { popup(`<div class="ti-pop">${html}</div>`); $('#modal').classList.add('bw-pop', 'ti-modal'); }
@@ -894,7 +894,7 @@ function tiCard(id) {
   const btn = (label, act, cls = '') => `<button class="ti-btn ${cls}" onclick="$('#modal').close();${act}">${denPlain}${label}</button>`;
   tiPop(`<div class="ti-ch" style="--qc:${Q.col}">${tiIco(p.k, p.q, 'big')}<div><b>${esc(Titans.name(p))}</b><small>${Q.name} · T${p.t} · Lv.${p.l}</small><small>Rune Power ${tiN(Titans.power(p))}</small></div></div>
    <h4>Base Stats</h4><p class="ti-l">${Object.entries(base).map(([k, n]) => `${tiLabel(k)} <b>+${tiVal(k, n)}</b>`).join('')}</p>
-   <h4>Perfect Stat</h4>${pf.length ? pf.map(l => `<p class="ti-l">${l.to === 'all' ? `All assisting titans' ${tiLabel(l.stat)}` : esc(S.name) + "'s " + tiLabel(l.stat)} <b>+${tiN(l.v)}${l.to === 'all' || TI_PCT.has(l.stat) ? '%' : ''}</b></p>`).join('') : '<p class="ti-l off">From Orange quality on</p>'}
+   <h4>Perfect Stat</h4>${pf.length ? pf.map(l => `<p class="ti-l">${l.to === 'all' ? `All assisting titans' ${tiLabel(l.stat)}` : esc(heroNm()) + "'s " + tiLabel(l.stat)} <b>+${tiN(l.v)}${l.to === 'all' || TI_PCT.has(l.stat) ? '%' : ''}</b></p>`).join('') : '<p class="ti-l off">From Orange quality on</p>'}
    <div class="ti-cardrow">${tiMini(p)}<p class="ti-foot">T${p.t} ${K.name} Rune Stone · ${Titans.shape(p.s).length} cells${at ? '<br>On ' + esc(Titans.get(at.tid).name.split(',')[0]) + "'s tablet" : ''}</p></div>
    <div class="ti-acts">${at ? btn('Remove', `tiRemove(${id})`) : btn('Place', `tiPick=${id};tiRot=0;tiPage='shrine';showTitans()`, 'gold')}${btn('Enhance', `tiEnhance(${id})`)}${at ? '' : btn('Smelt', `tiSmeltOne(${id})`)}</div>`);
 }
@@ -994,7 +994,7 @@ function tiSynCard(k) {
   const p = { i: 0, k, q, t, l: 1, x: 0, s: forms[0] }, base = Titans.stat(p), pf = Titans.perfectOf(p);
   tiPop(`<div class="ti-ch" style="--qc:${Q.col}">${tiIco(k, q, 'big')}<div><b>${esc(Titans.name(p))}</b><small>${Q.name} · T${t} · Lv.1</small><small>Rune Power ${tiN(Titans.power(p))}</small></div></div>
    <h4>Base Stats</h4><p class="ti-l">${Object.entries(base).map(([a, n]) => `${tiLabel(a)} <b>+${tiVal(a, n)}</b>`).join('')}</p>
-   <h4>Perfect Stat</h4>${pf.length ? pf.map(l => `<p class="ti-l">${l.to === 'all' ? `All assisting titans' ${tiLabel(l.stat)}` : esc(S.name) + "'s " + tiLabel(l.stat)} <b>+${tiN(l.v)}${l.to === 'all' || TI_PCT.has(l.stat) ? '%' : ''}</b></p>`).join('') : '<p class="ti-l off">From Orange quality on</p>'}
+   <h4>Perfect Stat</h4>${pf.length ? pf.map(l => `<p class="ti-l">${l.to === 'all' ? `All assisting titans' ${tiLabel(l.stat)}` : esc(heroNm()) + "'s " + tiLabel(l.stat)} <b>+${tiN(l.v)}${l.to === 'all' || TI_PCT.has(l.stat) ? '%' : ''}</b></p>`).join('') : '<p class="ti-l off">From Orange quality on</p>'}
    <h4>Rune Form${forms.length > 1 ? ` <small>one of ${forms.length}, drawn when it is made</small>` : ''}</h4><div class="ti-cardrow c">${forms.slice(0, 4).map(s => tiMini({ ...p, s })).join('')}</div>
    <p class="ti-foot">Synthesis · T${t} ${K.name} Rune Stone</p>`);
 }

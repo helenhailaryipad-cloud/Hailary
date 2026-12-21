@@ -185,7 +185,7 @@ const gaPrism = () => `<img class="ga-prism" src="${artPath('ui-prism')}" alt="p
 function gaStop() { if (gaTimer) { clearInterval(gaTimer); gaTimer = 0; } }
 function gaPop(html) { popup(`<div class="gw-pc ga-pc">${html}</div>`); $('#modal').classList.add('bw-pop', 'sk-pop'); }
 function gaLeft(t) { const s = Math.max(0, Math.floor(t / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return h ? h + 'h ' + String(m).padStart(2, '0') + 'm' : m + 'm ' + String(x).padStart(2, '0') + 's'; }
-function gaWho(id) { return id === 'me' ? `<b class="ga-you">${esc(S.name)}</b>` : id ? `${esc(GuildAuction.folkName(id))} <small class="gw-ai">AI</small>` : '<i class="ga-none">No bids yet</i>'; }
+function gaWho(id) { return id === 'me' ? `<b class="ga-you">${esc(heroNm())}</b>` : id ? `${esc(GuildAuction.folkName(id))} <small class="gw-ai">AI</small>` : '<i class="ga-none">No bids yet</i>'; }
 const gaSrc = l => l.src === 'w' ? 'Guild War' : 'Guild Beast';
 function gaTile(l) { const i = GuildAuction.item(l.item); return `<span class="ga-tile" style="--rarity:${bagHue(i.rarity)}">${bagIcon(l.item)}<b>×${l.n}</b></span>`; }
 function gaGo(tab) { gaTab = tab; guildAuctionRoom(); }

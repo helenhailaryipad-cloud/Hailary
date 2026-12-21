@@ -142,7 +142,7 @@ function showLevelRace() {
       <div class="lr-title"><b>Skyward Sprint</b><small>Race to Lv. ${G}</small></div>
       <span class="lr-time">${live ? '⏳ <b>' + lrClock(end - now) + '</b>' : '<b>Ended</b>'}</span></div>
     <div class="lr-me"><img class="lr-face" src="${lrFace()}" alt="">
-      <div class="lr-mid"><div class="lr-line"><b>${esc(S.name)}</b><span>Lv. ${Math.min(lvNow, 1500)}</span></div>
+      <div class="lr-mid"><div class="lr-line"><b>${esc(heroNm())}</b><span>Lv. ${Math.min(lvNow, 1500)}</span></div>
         <div class="lr-bar"><i style="width:${pct}%"></i>${[100, 200].map(x => `<em style="left:${x / G * 100}%"></em>`).join('')}</div>
         <small>${status}</small></div>
       <div class="lr-rank"><small>Rank</small><b>${rank}</b></div></div>
@@ -160,7 +160,7 @@ function lrClaim(k) {
 }
 function lrRanking() {
   const v = S.lrace, now = Math.min(Date.now(), LevelRace.ends(v)), list = LevelRace.board(v, now);
-  const row = (x, n) => `<div class="lr-rk${x.you ? ' you' : ''}"><span class="n">${n}</span><b>${x.you ? esc(S.name) : esc(x.name)}${x.ai ? ' <i class="lr-ai">AI</i>' : ''}</b><span>${x.fin ? 'Finished' : 'Lv. ' + x.lv}</span></div>`;
+  const row = (x, n) => `<div class="lr-rk${x.you ? ' you' : ''}"><span class="n">${n}</span><b>${x.you ? esc(heroNm()) : esc(x.name)}${x.ai ? ' <i class="lr-ai">AI</i>' : ''}</b><span>${x.fin ? 'Finished' : 'Lv. ' + x.lv}</span></div>`;
   const me = list.findIndex(x => x.you);
   lrPop(`<h2>Racers</h2><p class="lr-sub">Finishers by time, then by level. Racers marked AI are simulated.</p><div class="lr-rks">${list.map((x, k) => x.you ? '' : row(x, k + 1)).join('')}</div><div class="lr-pin">${row(list[me], me + 1)}</div>`);
   setTimeout(() => { const r = document.querySelectorAll('.lr-rks .lr-rk')[Math.max(0, me - 3)]; r?.scrollIntoView?.({ block: 'start' }); }, 60);

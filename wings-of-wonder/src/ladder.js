@@ -244,7 +244,7 @@ function ladderSkillName(src) { const m = { male: 'Sky Cleave', mage: 'Starfall'
 function ladderBattle(room, res, power) {
   const mine = typeof heroPainted === 'function' && heroPainted() ? ladderSkillName(heroPainted().art) : 'Celestial Arrow', theirs = ladderSkillName(Ladder.fig(res.foe.fig).src);
   const ov = document.createElement('div'); ov.className = 'ar-duel ar-duel2';
-  ov.innerHTML = `<div class="ar-side me"><span class="ar-plat"></span><img src="${reinaWorldLookPath()}" alt=""><div class="ar-hud"><b>${esc(S.name)}</b><i><em></em></i><small>⚔ ${fmt(power)}</small></div></div><div class="ar-vs">VS</div>
+  ov.innerHTML = `<div class="ar-side me"><span class="ar-plat"></span><img src="${reinaWorldLookPath()}" alt=""><div class="ar-hud"><b>${esc(heroNm())}</b><i><em></em></i><small>⚔ ${fmt(power)}</small></div></div><div class="ar-vs">VS</div>
     <div class="ar-side foe"><span class="ar-plat"></span>${ladderFig(res.foe)}<div class="ar-hud"><b>${esc(res.foe.name)} <em>AI</em></b><i><em></em></i><small>⚔ ${fmt(res.foe.power)}</small></div></div>
     <div class="ar-banner">FIGHT!</div><button class="ar-skip" onclick="ladderSkip()">${denPlain}Skip</button>`;
   room.appendChild(ov);

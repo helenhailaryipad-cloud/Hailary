@@ -140,7 +140,7 @@ function mirTeam() {
 function mirPick(id) { if (Mirage.pick(S, id, mirFolk())) { save(); $('#modal').close(); showMirage(); } }
 function mirAsk() {
   const m = Mirage.mate(S, mirFolk()); if (!m || Mirage.left(S) <= 0) return;
-  popup(`<div class="tm-pop tm-ask"><h3>Twin Mirage · Lv. ${level()}</h3><p class="tm-note">You enter when both of you agree.</p><div class="tm-pair"><span>${portrait('reina')}<b>${esc(S.name)}</b><i class="tm-ok">Accept</i></span><span id="tmMate">${folkFace(m.id)}<b>${esc(m.name)}</b><i class="tm-ok wait">…</i></span></div><div class="tm-bar"><u id="tmBar"></u></div><div class="tm-acts"><button class="tm-lilac" onclick="$('#modal').close()">${denPlain}Decline</button></div></div>`);
+  popup(`<div class="tm-pop tm-ask"><h3>Twin Mirage · Lv. ${level()}</h3><p class="tm-note">You enter when both of you agree.</p><div class="tm-pair"><span>${portrait('reina')}<b>${esc(heroNm())}</b><i class="tm-ok">Accept</i></span><span id="tmMate">${folkFace(m.id)}<b>${esc(m.name)}</b><i class="tm-ok wait">…</i></span></div><div class="tm-bar"><u id="tmBar"></u></div><div class="tm-acts"><button class="tm-lilac" onclick="$('#modal').close()">${denPlain}Decline</button></div></div>`);
   $('#modal')?.classList?.add('bw-pop', 'tm-mpop');
   const bar = document.getElementById('tmBar'); if (bar) requestAnimationFrame(() => { bar.style.width = '100%'; });
   setTimeout(() => { const t = document.querySelector('#tmMate .tm-ok'); if (t) { t.classList.remove('wait'); t.textContent = 'Accept'; } }, 900);
@@ -161,7 +161,7 @@ function mirFightView() {
     <div class="tm-top"><b class="tm-ribbon">Twin Mirage</b><span class="tm-pill">Auto battle</span></div>
     <div class="tm-quest"><b>Twin Mirage</b><small>Defeat the ${esc(p.boss.name)} together. Then pick a heart, a flower or a ring: the same pick doubles the rewards.</small></div>
     <div class="tm-hpw"><b>${esc(p.boss.name)} · Lv. ${level() + 3}</b><i><u id="tmFoe"></u></i></div>
-    <div class="tm-arena"><img class="tm-me" src="${mirHeroPic()}" alt=""><img class="tm-he" src="${mirMateFig(p.mate)}" alt=""><span class="tm-tag a">${esc(S.name)}</span><span class="tm-tag b">${esc(m?.name || '')} <small>AI</small></span>
+    <div class="tm-arena"><img class="tm-me" src="${mirHeroPic()}" alt=""><img class="tm-he" src="${mirMateFig(p.mate)}" alt=""><span class="tm-tag a">${esc(heroNm())}</span><span class="tm-tag b">${esc(m?.name || '')} <small>AI</small></span>
       <img class="tm-foe" id="tmFoeImg" src="${artPath(p.boss.art)}" alt="" draggable="false"><div class="tm-pops" id="tmPops"></div></div></section>`;
   mirStop(); mirTimer = setInterval(mirTick, 60);
 }

@@ -164,7 +164,7 @@ return `<div class="hero-attribute-tabs" role="tablist" aria-label="Hero attribu
 }
 function showHeroStatTab(group){if(!Object.hasOwn(HERO_STAT_GROUPS,group))return;const panel=$('#heroAttributes');if(panel)panel.innerHTML=heroAttributesMarkup(group)}
 function explainHeroStat(key){if(!Object.hasOwn(HERO_STAT_HELP,key))return;$('#heroStatExplanation').innerHTML=`<strong>${eqRules().labels[key]}</strong><span>${HERO_STAT_HELP[key]}</span>`}
-function openHeroStats(){const st=stats();modal(`<div class="hero-stats-dialog"><p class="eyebrow">YOUR COMPLETE ATTRIBUTES</p><h2>${esc(S.name)} · Level ${level()}</h2><div class="hero-stats-power">${statIcon('power')}<span>Combat Power</span><b>${fmt(st.power)}</b></div><div id="heroAttributes">${heroAttributesMarkup('basic',st)}</div><p class="rules">Your equipped gear, enhancements, stars and gems contribute to these totals.</p></div>`);$('#modal').classList.add('bw-pop','hs-pop')}
+function openHeroStats(){const st=stats();modal(`<div class="hero-stats-dialog"><p class="eyebrow">YOUR COMPLETE ATTRIBUTES</p><h2>${esc(heroNm())} · Level ${level()}</h2><div class="hero-stats-power">${statIcon('power')}<span>Combat Power</span><b>${fmt(st.power)}</b></div><div id="heroAttributes">${heroAttributesMarkup('basic',st)}</div><p class="rules">Your equipped gear, enhancements, stars and gems contribute to these totals.</p></div>`);$('#modal').classList.add('bw-pop','hs-pop')}
 
 function equipmentRewardHtml(reward){if(!reward)return '';return eqRules().materialDefs.filter(m=>reward[m.id]>0).map(m=>`<span class="reward">${equipmentIcon(m.icon)}${reward[m.id]} ${m.name.toLowerCase()}${reward[m.id]>1?'s':''}</span>`).join('')}
 function bossLootPreview(id){const r=eqRules(),t=r.bossLootTables[id];if(!t)return '';const drops=r.bossDropsOf(id).map(([n,p])=>[r.gearRanks[n],p]);return `<div class="boss-loot-preview"><strong>Guaranteed boss loot</strong><p>${r.bossDropCount} equipment pieces · ${r.bossGearLabel(S)} · T${r.bossGearTier(S)} wearable at Lv. ${Math.max(1,r.requiredLevel(r.bossGearTier(S)))}</p><p>${drops.map(([q,p])=>`<b style="color:${q.color}">${q.name} ${+(p*100).toFixed(1)}%</b>`).join(' · ')}</p><small>${t.slots.map(id=>r.slots.find(s=>s.id===id).name).join(' · ')}</small><small>Orange (2★) pieces make a 2-Star Red in Gear Crafting · Blue, Purple and 1-Star Orange feed the Glimmer Maw</small><small>${t.stone} crystals · ${t.shard} star shards · ${t.gem} ${t.gem===1?'gem':'gems'} · ${t.essence} forge essence</small></div>`;}
@@ -187,7 +187,7 @@ function bossDropMarkup(reward){
 }
 function characterSheet(){
  const st=stats();
- $('#main').innerHTML=`<section class="character-folio"><div class="folio-portrait"><img src="${reinaLookPath(false)}" alt="REINA"><h1>${esc(S.name)}</h1><strong>Level ${level()} · ${fmt(st.power)} Power</strong></div><div id="heroAttributes">${heroAttributesMarkup('basic',st)}</div></section>`;
+ $('#main').innerHTML=`<section class="character-folio"><div class="folio-portrait"><img src="${reinaLookPath(false)}" alt="REINA"><h1>${esc(heroNm())}</h1><strong>Level ${level()} · ${fmt(st.power)} Power</strong></div><div id="heroAttributes">${heroAttributesMarkup('basic',st)}</div></section>`;
 }
 let forgeUid=null,forgeMode='tier',forgeDonors=[];
 function setForgeMode(mode){forgeMode='tier';forgeDonors=[];gearWorkspace()}
@@ -231,7 +231,7 @@ function reinaCharacter(records=false){
  const rows=[['ATK','attack'],['HP','health'],['ARP','penetration'],['DEF','defense'],['Accuracy','accuracy'],['Dodge','dodge'],['Crit','crit'],['Crit RES','critResistance'],['Shield HP','shieldHealth'],['Crit DMG','critDamage']];
  const attributes=rows.map(([label,key])=>`<div>${statIcon(key,'stat-art')}<span>${label}</span><b>${heroStatValue(key,st)}</b></div>`).join('');
  const history=[['Dungeon victories',S.dungeonWins],['Sparring victories',S.sparWins],['Castle Defense victories',S.defenseWins],['Best Dragon Merge score',S.mergeBest]];
- $('#main').innerHTML=`<section class="reina-sheet"><header><strong>Character</strong><h1>Lv. ${level()} &nbsp;${esc(S.name)}</h1></header>
+ $('#main').innerHTML=`<section class="reina-sheet"><header><strong>Character</strong><h1>Lv. ${level()} &nbsp;${esc(heroNm())}</h1></header>
  <div class="reina-display"><div class="reina-plinth"></div><div class="reina-sheet-wings">${artImage(S.wings,'')}</div><img class="reina-figure" src="${reinaLookPath(false)}" alt="Reina"><div class="reina-familiar">${dragonSVG(item(S.dragon))}</div>
  <aside><button onclick="go('fashion')">${uiIcon('equipment')}Fashion</button><button onclick="settingsOpen()">${uiIcon('settings')}Settings</button></aside></div>
  <button class="reina-power" aria-label="Combat power and all attributes" onclick="openHeroStats()">${statIcon('power')}${fmt(st.power)}</button>
@@ -353,7 +353,7 @@ function cityBag(){
  const r=eqRules(),eq=r.state(S),pet=item(S.dragon);bagArtVars();petArtVars();
  const rails=start=>r.slots.slice(start,start+5).map(slot=>loadoutCell(eq,slot)).join('');
  const things=bagThings(cityBagFilter,'bag',true,cityBagOrder),petTab=cityBagFilter==='Pet';
- $('#main').innerHTML=`<section class="satchel"><div class="satchel-top"><strong>Bag</strong>${satchelWallet()}</div><h1>Lv. ${level()} &nbsp;${esc(S.name)}</h1>
+ $('#main').innerHTML=`<section class="satchel"><div class="satchel-top"><strong>Bag</strong>${satchelWallet()}</div><h1>Lv. ${level()} &nbsp;${esc(heroNm())}</h1>
  <div class="satchel-stage"><div class="satchel-rail">${rails(0)}</div><div class="satchel-model"><div class="satchel-wings">${artImage(S.wings,'')}</div><img src="${reinaLookPath(false)}" alt="Reina"></div><div class="satchel-rail">${rails(5)}</div></div>
  <div class="satchel-actions${typeof Grace!=='undefined'?' gr6':''}"><button class="bag-slottile bst-w" aria-label="Equipped wings" onclick="chooseSectionPage('wings')">${artImage(S.wings,'')}</button>${typeof Grace!=='undefined'?graceTile():''}${[['gem','Gem','gem'],['star','Star','star'],['equipment','Enhance','enhance']].map(([i,n,k])=>`<button class="gb-btn" onclick="gearBonusPop('${k}')">${uiIcon(i)}${n}<em>Lv. ${eqRules().gearBonusRow(S,k)}</em></button>`).join('')}<button class="bag-slottile bst-p" aria-label="Equipped pet" onclick="selectedPetId=S.dragon;chooseSectionPage('collection')">${dragonSVG(pet)}</button></div>
  <div class="satchel-tabs">${bagTabs.map(t=>`<button aria-pressed="${t===cityBagFilter}" onclick="cityBagFilter='${t}';cityBag()">${denPlain}${t}</button>`).join('')}</div>
@@ -856,7 +856,7 @@ function chatLine(c){
  const me=c.from==='me',time=new Date(c.t).toISOString().slice(11,16),f=me?null:folk(c.from);
  const tag=c.srv?`<span class="srv">[S-${c.srv}]</span> `:'',fac=c.fac!==undefined?` <span class="fac" style="color:${cloudFactions[c.fac][3]}">[${cloudFactions[c.fac][0]}]</span>`:'';
  const bub=me&&S.supreme?.bubble?bubbleAt(S.supreme.bubble):'';if(bub)bubbleVars();
- return `<div class="chat-line ${me?'me':''} ${bub?'pb-line':''}" ${bub?'style="--bp:'+bub+'"':''}>${me?'':`<button class="chat-face" aria-label="Mention ${esc(f.name)}" onclick="chatMention('${f.name}')">${denPlain}${folkFace(c.from)}</button>`}<div><b>${me?esc(S.name):tag+esc(f.name)+' <small>AI</small>'+fac}<em>${time}</em></b><p>${chatPending.has(c.t)?'<i class="chat-typing">typing…</i>':esc(c.text)}</p></div></div>`;
+ return `<div class="chat-line ${me?'me':''} ${bub?'pb-line':''}" ${bub?'style="--bp:'+bub+'"':''}>${me?'':`<button class="chat-face" aria-label="Mention ${esc(f.name)}" onclick="chatMention('${f.name}')">${denPlain}${folkFace(c.from)}</button>`}<div><b>${me?esc(heroNm()):tag+esc(f.name)+' <small>AI</small>'+fac}<em>${time}</em></b><p>${chatPending.has(c.t)?'<i class="chat-typing">typing…</i>':esc(c.text)}</p></div></div>`;
 }
 const chatTarget=()=>chatChannel==='Squad'&&chatWith?'p:'+chatWith:chatChannel;
 function chatSheet(room){
@@ -955,7 +955,7 @@ function citySocial(){
 // The strip on the home screen: the latest two World lines; tap it for the chat, the bubble for friends and mail.
 function homeChat(){
  if(WonderGear.socialTick(S))save();socialArtVars();const due=socialDue(),n=due.mail+due.notes+due.requests;
- const lines=WonderGear.chatFeed(S,'Globe',Date.now(),2).map(c=>`<div><small>Globe</small> ${c.kind==='sys'?'✦ '+esc(c.text):(c.from==='me'?esc(S.name):esc(folk(c.from)?.name||'Adventurer'))+': '+esc(c.text)}</div>`).join('');
+ const lines=WonderGear.chatFeed(S,'Globe',Date.now(),2).map(c=>`<div><small>Globe</small> ${c.kind==='sys'?'✦ '+esc(c.text):(c.from==='me'?esc(heroNm()):esc(folk(c.from)?.name||'Adventurer'))+': '+esc(c.text)}</div>`).join('');
  return `<div class="city-chat" role="button" tabindex="0" onclick="chatSheetOpen()">${lines}<button class="city-social" aria-label="Friends and mail" onclick="event.stopPropagation();socialOpen(${due.mail?"'Mail'":due.notes?"'Notes'":"'Friends'"})">${denPlain}${socIcon(6)}${n?'<i class="soc-dot">'+n+'</i>':''}</button></div>`;
 }
 
@@ -1003,8 +1003,8 @@ function guildBoxNow(i){const items=WonderGear.guildBoxClaim(S,i);if(!items){con
 function guildEnvOpen(id){
  const r=WonderGear,e=r.guildEnvelopes(S).find(x=>x.id===id);if(!e)return;
  if(!e.claimed&&!e.own){const got=r.guildEnvClaim(S,id);if(got){save();cityGuild();e.takers.push({id:'me',amount:got.amount});e.claimed=true;e.best=[...e.takers].sort((a,b)=>b.amount-a.amount)[0].id}}
- const unit=e.kind==='gold'?uiIcon('gold'):e.kind==='pearls'||e.kind==='wishes'?uiIcon('pearl'):gldIcon(3),who=t=>t.id==='me'?esc(S.name):folk(t.id).name+' <small>AI</small>';
- const sender=e.from==='me'?esc(S.name):folk(e.from).name+' <small>AI</small>';
+ const unit=e.kind==='gold'?uiIcon('gold'):e.kind==='pearls'||e.kind==='wishes'?uiIcon('pearl'):gldIcon(3),who=t=>t.id==='me'?esc(heroNm()):folk(t.id).name+' <small>AI</small>';
+ const sender=e.from==='me'?esc(heroNm()):folk(e.from).name+' <small>AI</small>';
  gldPop(`<div class="gld-env-pop"><div class="gld-env big"><i></i></div><h2>${sender}</h2><p>“${esc(e.note)}”</p>${e.claimed&&!e.own?`<p class="gld-env-got">You received <b>${unit} ${e.takers.find(t=>t.id==='me').amount}</b> ${e.kind}</p>`:''}
  <h3>Check Others' Luck · ${e.takers.length}/${e.shares}</h3><div class="gld-board">${e.takers.map(t=>`<div class="${t.id==='me'?'me':''}"><b>${t.id===e.best?'★':''}</b><span>${who(t)}</span><em>${unit} ${t.amount}</em></div>`).join('')}</div></div>`);
 }
@@ -1049,7 +1049,7 @@ function cityGuild(){
  if(guildPage==='Warehouse'&&typeof guildVaultRoom==='function')return guildVaultRoom();
  if(!['Info','Academy','Beast','Shop'].includes(guildPage))guildPage='Info';
  if(!['Info','Member','Ranking','Envelope'].includes(guildTab))guildTab='Info';
- const vacIn=r.guildClaimIn(S),vac=vacIn!==null,leader=g.role===0?esc(S.name):vac?'No active Guild Master':folk(g.members[0]).name+' <small>AI</small>',cap=r.guildCap(g.lv);
+ const vacIn=r.guildClaimIn(S),vac=vacIn!==null,leader=g.role===0?esc(heroNm()):vac?'No active Guild Master':folk(g.members[0]).name+' <small>AI</small>',cap=r.guildCap(g.lv);
  let body='',tabs='';
  if(guildPage==='Info'){
   tabs=`<div class="gld-tabs">${[['Info','Info'],['Member','Member'],['Ranking','Ranking'],['Envelope','Red Envelope']].map(([k,n])=>`<button ${k===guildTab?'aria-current="page"':''} onclick="guildGo('Info','${k}')">${denPlain}${n}${k==='Envelope'&&r.guildEnvelopes(S).some(e=>!e.claimed&&!e.own)?'<i class="gld-dot"></i>':''}</button>`).join('')}</div>`;
@@ -1070,14 +1070,14 @@ function cityGuild(){
   }else if(guildTab==='Member'){
    const today=id=>[...(g.id+id+g.day)].reduce((h,c)=>(h*31+c.charCodeAt(0))%997,7)%120;
    const rows=[{id:'me',role:g.role},...g.members.map((id,i)=>({id,role:g.role===0||vac&&g.id==='own'?(i===0?1:2):(i===0?0:i===1?1:2)}))].map(m=>m.id==='me'
-    ?`<div class="gld-row me">${portrait('reina')}<div><b>${esc(S.name)}</b><small>Lv. ${level()} · ${r.guildRoles[m.role]} · Power ${gldPower(stats().power)} · Online</small></div><em>${g.contrib}</em></div>`
+    ?`<div class="gld-row me">${portrait('reina')}<div><b>${esc(heroNm())}</b><small>Lv. ${level()} · ${r.guildRoles[m.role]} · Power ${gldPower(stats().power)} · Online</small></div><em>${g.contrib}</em></div>`
     :`<div class="gld-row">${folkFace(m.id)}<div><b>${folk(m.id).name} <small>AI</small></b><small>Lv. ${folkLevel(m.id)} · ${r.guildRoles[m.role]} · Power ${gldPower(r.guildFolkPower(m.id,g.lv))} · ${m.role===0&&vac?'Away '+(r.guildList.find(t=>t.id===g.id)?.away||R.awayDays)+'+ days':folkStatus(m.id).text}</small></div><em>${today(m.id)}</em></div>`).join('');
    body=`<div class="gld-card"><h2>Members <small>${g.members.length+1}/${cap}</small></h2><p class="gld-cols"><span>Member</span><span>Contribution today</span></p>${rows}</div>`;
   }else if(guildTab==='Ranking'){
    body=`<div class="gld-card"><h2>Guild Ranking <small>by Guild Power</small></h2>${r.guildRanking(S).map(x=>`<div class="gld-row gld-rank ${x.mine?'me':''}"><b class="gld-no">${x.rank}</b>${gldCrest(x.crest)}<div><b>${esc(x.name)}${x.mine?'':' <small>AI</small>'}</b><small>Lv. ${x.lv} · ${x.members} members</small></div><em>${gldPower(x.power)}</em></div>`).join('')}</div>`;
   }else{
    const envs=r.guildEnvelopes(S);
-   body=`<div class="gld-card gld-envs"><h2>Red Envelope<button class="gi-rec" onclick="guildEnvRecords()">${denPlain}Surprise Bag Records</button></h2><div class="gld-env-grid">${envs.map(e=>{const from=e.from==='me'?esc(S.name):folk(e.from).name;
+   body=`<div class="gld-card gld-envs"><h2>Red Envelope<button class="gi-rec" onclick="guildEnvRecords()">${denPlain}Surprise Bag Records</button></h2><div class="gld-env-grid">${envs.map(e=>{const from=e.from==='me'?esc(heroNm()):folk(e.from).name;
     return `<button class="gld-envc ${e.claimed?'claimed':''}" onclick="guildEnvOpen('${e.id}')">${denPlain}<div class="gld-env"><i></i></div><b>${from}${e.from==='me'?'':' <small>AI</small>'}</b><small>“${esc(e.note)}”</small><em>${e.own?'Sent by you':e.claimed?'Claimed · Check Others\' Luck':'Open · '+e.left+' left'}</em></button>`}).join('')}</div>
     <button class="den-gold gld-found" onclick="guildEnvSendAsk()">${denPlain}${gldIcon(3)}Send Surprise Bag</button></div>`;
   }
@@ -1086,7 +1086,7 @@ function cityGuild(){
   body=`<div class="gld-card gld-acad"><h2>Guild Academy <small>Cap Lv. ${acCap} at guild Lv. ${g.lv}</small></h2><div class="gld-acgrid">${r.guildAcademy.map(x=>`<button class="${x.key===a.key?'on':''}" onclick="guildPick='${x.key}';cityGuild()">${denPlain}${statIcon(x.key,'gld-stat')}<b>${x.name}</b><small>Lv.${g.academy[x.key]||0}</small></button>`).join('')}</div></div>
   <div class="gld-acdetail">${statIcon(a.key,'gld-stat')}<div><b>${a.name} Lv.${lv}</b><small>Basic ${a.name} ${guildAcademyValue(a,lv)}</small><small>${top?'Raise the guild level to study further':'Next Level: '+guildAcademyValue(a,lv+1)}</small></div><div class="gld-accost"><span>${gldIcon(1)}<b class="${g.contrib>=cost?'':'low'}">${gldPower(g.contrib)}</b>/${gldPower(cost)}</span><button class="den-gold" ${!top&&g.contrib>=cost?'':'disabled'} onclick="guildLearnNow()">${denPlain}Upgrade</button></div></div>`;
  }else if(guildPage==='Beast'){
-  const b=r.guildBoss(S),name=m=>m.id==='me'?esc(S.name):folk(m.id).name+' <small>AI</small>',red=r.gearRanks[3];
+  const b=r.guildBoss(S),name=m=>m.id==='me'?esc(heroNm()):folk(m.id).name+' <small>AI</small>',red=r.gearRanks[3];
   const drop=['bow','armor','crown','necklace','boots'].map(slot=>`<span class="gld-drop" style="--rarity:${red.color}">${gearArt({slot,tier:b.tier})}<small>T${b.tier}</small></span>`).join('');
   const reserve=b.reserved?`<button class="den-gold" disabled>${denPlain}Booked ✓</button>`:`<button class="den-gold" ${g.role===0&&g.fund>=R.reserveFund?'':'disabled'} onclick="guildReserveNow()">${denPlain}Reservation Open · ${R.reserveFund} fund</button>`;
   body=`<div class="gld-card gld-bossroom"><h2>T${b.tier} Guild Beast<button class="gi-rec" onclick="guildBeastRules()">${denPlain}?</button></h2><div class="gld-boss-art">${artImage(guildBossArt,'Guild Beast')}</div>
@@ -1107,7 +1107,7 @@ function cityGuild(){
 // ---- Star Duel (rules: WonderGear.duel*). Sky Contest -> Star Duel; contestPage 'Duel', tab in duelTab. -------------
 let duelTab='Qualification',duelInfoTab='Qualification';
 const duelDate=(t)=>new Date(t).toISOString().slice(5,10);
-const duelWho=(pk,k)=>{const p=pk.players[k];return p.me?esc(S.name):esc(p.name)+' <small>AI</small>'};
+const duelWho=(pk,k)=>{const p=pk.players[k];return p.me?esc(heroNm()):esc(p.name)+' <small>AI</small>'};
 function duelGo(tab){duelTab=tab;contestPage='Duel';if(screen==='cityContest')cityContest();else go('cityContest')}
 function duelWindow(v){const R=WonderGear.duelRules,d=n=>duelDate(v.start+n*864e5);
  return v.stage==='qual'?'Qualification: '+d(0)+' – '+d(R.qualDays-1):v.stage==='group'?'Group stage: '+d(R.groupDay)+' (all day)':v.stage==='peak'?'Peak Game: '+d(R.peakDay)+' · a round every '+R.peakHours+' h':'Next season: '+d(R.period)}
@@ -1131,19 +1131,19 @@ function duelInspireNow(n){if(WonderGear.duelInspire(S,n)){save();duelInspirePop
 function duelRankPop(){
  const r=WonderGear,v=r.duelState(S),q=r.duelQualRank(S),me=Math.round(stats().power);
  const row=(no,name,pts,pow,mine)=>`<div class="duel-rk ${mine?'me':''}"><b class="duel-no n${Math.min(no,4)}">${no||'–'}</b><span>${name}</span><em>Points: <i>${pts}</i></em><small>⚔ ${gldPower(pow)}</small></div>`;
- popup(`<h2>Qualification Rankings</h2><div class="duel-rks">${q.top.slice(0,20).map((a,i)=>row(i+1,esc(a.name)+' <small>AI</small>',a.now,Math.round(me*a.pow),false)).join('')}</div>${row(q.rank,esc(S.name),v.pts,me,true)}<p class="duel-note">Adventurers who fought and rank in the top <b>${r.duelRules.promote}</b> enter the group stage.</p>`);
+ popup(`<h2>Qualification Rankings</h2><div class="duel-rks">${q.top.slice(0,20).map((a,i)=>row(i+1,esc(a.name)+' <small>AI</small>',a.now,Math.round(me*a.pow),false)).join('')}</div>${row(q.rank,esc(heroNm()),v.pts,me,true)}<p class="duel-note">Adventurers who fought and rank in the top <b>${r.duelRules.promote}</b> enter the group stage.</p>`);
 }
 function duelRewardsPop(){bagArtVars();let from=1;popup('<h2>Ranking Rewards</h2><div class="war-ranks duel-rw">'+WonderGear.duelRanks.map(x=>{const label=x.to>1e6?x.label:x.label;from=x.to+1;return '<div><b>'+label+'</b>'+warPrizes(x.items)+'</div>'}).join('')+'</div><p>Sent by mail when the Peak Game ends.</p>')}
 function duelPick(k){
  const r=WonderGear,R=r.duelRules,pk=r.duelPeak(S),p=pk.players[k],v=r.duelState(S),rd=pk.rounds.find(x=>!x.revealed),m=rd?.matches.find(x=>x.a===k||x.b===k);
  const canBet=v.stage==='peak'&&m&&!m.mine&&!Object.hasOwn(v.bets,rd.k),canGuess=v.day<=R.peakDay&&v.guess===undefined&&!pk.rounds[0]?.revealed;
- popup(`<h2>${p.me?esc(S.name):esc(p.name)+' <small>AI</small>'}</h2><p>Power ⚔ ${gldPower(p.power)}</p><div class="den-actions">${canBet?`<button class="den-gold" onclick="duelBetNow(${rd.k},${k})">${denPlain}Bet ${fmt(R.betStake)} gold · round ${rd.k+1}</button>`:''}${canGuess?`<button class="duel-blue" onclick="duelGuessNow(${k})">${denPlain}Guess as champion</button>`:''}</div>${canBet||canGuess?'':'<p>No bet or guess open for this player now.</p>'}`);
+ popup(`<h2>${p.me?esc(heroNm()):esc(p.name)+' <small>AI</small>'}</h2><p>Power ⚔ ${gldPower(p.power)}</p><div class="den-actions">${canBet?`<button class="den-gold" onclick="duelBetNow(${rd.k},${k})">${denPlain}Bet ${fmt(R.betStake)} gold · round ${rd.k+1}</button>`:''}${canGuess?`<button class="duel-blue" onclick="duelGuessNow(${k})">${denPlain}Guess as champion</button>`:''}</div>${canBet||canGuess?'':'<p>No bet or guess open for this player now.</p>'}`);
 }
 function duelBetNow(round,k){if(WonderGear.duelBet(S,round,k)){save();$('#modal').close();cityContest();toast('Bet placed.')}else toast('Not enough gold, or this round is closed.')}
 function duelGuessNow(k){if(WonderGear.duelGuess(S,k)){save();$('#modal').close();cityContest();toast('Champion guess saved.')}}
 // The fight window: both fighters, HP bars and the blows one by one, then the result.
 function duelShow(f,title,after){
- const me=esc(S.name),foe=esc(f.foe.name)+' <small>AI</small>';
+ const me=esc(heroNm()),foe=esc(f.foe.name)+' <small>AI</small>';
  popup(`<h2>${title}</h2><div class="duel-fight"><div class="duel-side me"><img src="${reinaLookPath(false)}" alt=""><b>${me}</b><i class="gld-bar"><u id="duelA" style="width:${(f.hits[0]?.mine===false?1:1)*100}%"></u></i></div><span class="duel-vs">VS</span><div class="duel-side"><img class="duel-foefig" src="${artPath('arena-fig-'+(1+[...String(f.foe.name)].reduce((h,c)=>(h*31+c.charCodeAt(0))%9973,7)%8))}" alt=""><b>${foe}</b><small>⚔ ${gldPower(f.foe.power)}</small><i class="gld-bar boss"><u id="duelB" style="width:100%"></u></i></div><b class="duel-pop" id="duelPop"></b></div><p class="duel-out" id="duelOut">Fighting…</p><button class="duel-skip" id="duelSkip" onclick="window.duelSkipNow=true;this.remove()">${denPlain}Skip</button>`);
  let i=0;const step=()=>{const box=document.getElementById('duelOut');if(!box)return;const h=f.hits[i++];
   if(!h){box.innerHTML=(f.win?'<b class="win">Victory!</b>':'<b class="loss">Defeat</b>')+(after||'')+(f.st&&f.me&&typeof Pvp!=='undefined'?duelReport(f):'');document.getElementById('duelSkip')?.remove();return}
@@ -1170,7 +1170,7 @@ function duelFace(pk,k,cls=''){
  const p=pk.players[k];if(p.me)return `<span class="duel-face me ${cls}"><img src="${reinaLookPath(false)}" alt=""></span>`;
  const h=[...p.name].reduce((a,c)=>(a*31+c.charCodeAt(0))%360,7);return `<span class="duel-face ${cls}" style="--hue:${h}"><i>${esc(p.name[0])}</i></span>`;
 }
-const duelShort=(pk,k)=>k===null||k===undefined?'This round':pk.players[k].me?esc(S.name):esc(pk.players[k].name.split(' ')[0])+' <small>AI</small>';
+const duelShort=(pk,k)=>k===null||k===undefined?'This round':pk.players[k].me?esc(heroNm()):esc(pk.players[k].name.split(' ')[0])+' <small>AI</small>';
 function duelCountdown(v){
  const R=WonderGear.duelRules,dayStart=v.start+R.peakDay*864e5,now=Date.now();
  if(v.day<R.peakDay)return ['Top 32 start countdown',dayStart];
@@ -1242,7 +1242,7 @@ function duelRoom(){
   const g=r.duelGroup(S);
   if(!g)panel=`<h3>Group Stage<button class="duel-q" onclick="duelInfo('Group')">${denPlain}?</button></h3><p class="duel-note">${v.stage==='qual'?'Opens on '+duelDate(v.start+R.groupDay*864e5)+' for the top '+R.promote+' of the qualification.':'Only the top '+R.promote+' of the qualification play here. Your rank: '+(q.rank||'—')+'.'}</p>`;
   else{canMatch=v.stage==='group'&&g.next!==null;matchNote=v.stage!=='group'?'Closed':g.next===null?'Done':'';
-   panel=`<h3>Your Group · Round ${Math.min(v.g.length+1,R.groupSize-1)}/${R.groupSize-1}<button class="duel-q" onclick="duelInfo('Group')">${denPlain}?</button></h3><div class="duel-table">${g.standing.map((m,i)=>`<div class="${m.me?'me':''} ${i<2?'up':''}"><b>${i+1}</b><span>${m.me?esc(S.name):esc(m.name)+' <small>AI</small>'}</span><em>${m.won}–${m.lost}</em><i>${m.pts}</i></div>`).join('')}</div>
+   panel=`<h3>Your Group · Round ${Math.min(v.g.length+1,R.groupSize-1)}/${R.groupSize-1}<button class="duel-q" onclick="duelInfo('Group')">${denPlain}?</button></h3><div class="duel-table">${g.standing.map((m,i)=>`<div class="${m.me?'me':''} ${i<2?'up':''}"><b>${i+1}</b><span>${m.me?esc(heroNm()):esc(m.name)+' <small>AI</small>'}</span><em>${m.won}–${m.lost}</em><i>${m.pts}</i></div>`).join('')}</div>
    <p class="duel-note">${g.next!==null?'Next: '+esc(g.members[g.next].name)+' AI':g.top2?'Top two: you enter the Peak Game!':'The group is over.'}</p>`}
  }
  const nav=`<div class="satchel-nav well-nav duel-nav"><button data-back aria-label="Back to Sky Contest" onclick="contestLeave()">‹</button>${[['Qualification',4],['Group',5],['Peak',6],['Ultimate',7]].map(([t,i])=>`<button ${t===duelTab?'aria-current="page"':''} onclick="duelGo('${t}')">${denPlain}${warIcon(i)}${t==='Peak'?'Peak Game':t==='Ultimate'?'Ultimate Showdown':t}</button>`).join('')}</div>`;
@@ -1257,7 +1257,7 @@ function duelRoom(){
  }
  $('#main').innerHTML=`<section class="satchel duel-room duel-t-${duelTab.toLowerCase()}" style="background-image:url('${artPath('comp-war-field')}')">
   <div class="duel-time">${duelWindow(v)}</div>
-  <div class="duel-hero"><small>Lv ${level()} ${esc(S.name)}</small><img src="${reinaLookPath(false)}" alt="Reina"><b>⚔ ${fmt(Math.round(st.power))}</b></div>
+  <div class="duel-hero"><small>Lv ${level()} ${esc(heroNm())}</small><img src="${reinaLookPath(false)}" alt="Reina"><b>⚔ ${fmt(Math.round(st.power))}</b></div>
   <div class="duel-panel">${panel}</div>
   <div class="duel-acts">${tool(warIcon(3),'Inspire '+v.insp+'/'+R.inspMax,'duelInspirePop()')}<button class="den-gold duel-match" ${canMatch?'':'disabled'} onclick="duelMatch()">${denPlain}${canMatch?'Match':matchNote||'Match'}</button>${tool(warIcon(7),'Rankings','duelRankPop()')}${tool(bagIcon('chest3'),'Rewards','duelRewardsPop()')}</div>
   ${nav}</section>`;
@@ -2243,7 +2243,7 @@ const cloudRivals=[['Nyra',1],['Kael',2],['Pip',3],['Vesper',0],['Briar',2],['Or
 function cloudRankShow(){
  const r=WonderGear,v=r.cloudState(S),now=new Date(),hours=now.getUTCHours()+now.getUTCMinutes()/60;
  const seed=n=>[...v.day+n].reduce((h,c)=>(h*31+c.charCodeAt(0))%997,7)/997;
- const list=cloudRivals.map(([n,f])=>({n,f,pts:Math.min(r.cloudRules.carnageCap,Math.round(r.cloudRules.carnageCap*(.35+.65*seed(n))*Math.min(1,hours/20)/10)*10)})).concat([{n:esc(S.name),f:cloudMine,pts:v.carnage,me:true}]).sort((a,b)=>b.pts-a.pts);
+ const list=cloudRivals.map(([n,f])=>({n,f,pts:Math.min(r.cloudRules.carnageCap,Math.round(r.cloudRules.carnageCap*(.35+.65*seed(n))*Math.min(1,hours/20)/10)*10)})).concat([{n:esc(heroNm()),f:cloudMine,pts:v.carnage,me:true}]).sort((a,b)=>b.pts-a.pts);
  popup('<h2>Carnage Rankings</h2><p>Carnage Points today. Rivals are simulated AI adventurers.</p><div class="cloud-table rank">'+list.map((x,i)=>'<div class="'+(x.me?'me':'')+'"><b>'+(i+1)+'</b><span style="color:'+cloudFactions[x.f][3]+'">'+x.n+(x.me?'':' <small>AI</small>')+'</span><b>'+x.pts+'</b></div>').join('')+'</div>');
 }
 // Refreshes the clock and the counters at the top of the map without drawing the board again.
@@ -2363,7 +2363,7 @@ function cloudHall(index,current){
  const mine=S.cloudWarHits?.[index]||[],bots=S.cloudPatrol?.hits?.[index]||[];
  const rows=cloudPortalSlots.map(([role],slot)=>{const lim=cloudEnemyHealth[role],down=cloudDamage(index,slot)>=lim,by=down?((mine[slot]||0)>=lim?cloudMine:sector):-1,now=slot===current;
   return `<button class="hall-row role-${role.toLowerCase()} ${now?'now':''}" onclick="cloudHallPick(${index},${slot})">${denPlain}<b>${cloudBossName(slot)}</b><em class="${down?'':'up'}">${now?'Fighting':down?cloudClock():'Refreshed'}</em><span style="color:${by>=0?cloudFactions[by][3]:'#9fb0d8'}">${by>=0?cloudFactions[by][0]:'None'}</span></button>`}).join('');
- const killers=[[esc(S.name),cloudMine,mine.filter((n,slot)=>n>=cloudEnemyHealth[cloudPortalSlots[slot][0]]).length],...(sector===cloudMine?cloudSquads[cloudMine].map((n,i)=>[n+' <small>AI</small>',cloudMine,bots.filter((h,slot)=>h>0&&slot%2===i).length]):[])].sort((a,b)=>b[2]-a[2]);
+ const killers=[[esc(heroNm()),cloudMine,mine.filter((n,slot)=>n>=cloudEnemyHealth[cloudPortalSlots[slot][0]]).length],...(sector===cloudMine?cloudSquads[cloudMine].map((n,i)=>[n+' <small>AI</small>',cloudMine,bots.filter((h,slot)=>h>0&&slot%2===i).length]):[])].sort((a,b)=>b[2]-a[2]);
  const dmg=killers.map(([n,f,k],i)=>`<div class="hall-row"><b>${i+1}. ${n}</b><em class="up">${k} defeated</em><span style="color:${cloudFactions[f][3]}">${cloudFactions[f][0]}</span></div>`).join('');
  return `<div class="cloud-hall"><div class="hall-info"><span>Carnage <b>${cloudCarnageLeft()}/${WonderGear.cloudRules.carnageCap}</b></span><span>Territory <b>${pts}</b> <i class="${owner===cloudMine?'ok':''}">${owner===cloudMine?'Occupied':'Not occupied'}</i></span><span>Holy Land <b style="color:${holy>=0?cloudFactions[holy][3]:'#5a6b88'}">${holy>=0?cloudFactions[holy][0]:'None'}</b></span></div>
   <div class="hall-tabs"><button aria-pressed="${cloudHallTab==='Boss'}" onclick="cloudHallTabs('Boss',${index},${current})">${denPlain}Boss List</button><button aria-pressed="${cloudHallTab==='Dmg'}" onclick="cloudHallTabs('Dmg',${index},${current})">${denPlain}DMG Rankings</button></div>
@@ -2900,7 +2900,7 @@ function showIsleShot(guild,target){
 }
 function renderIsleArena(){
  const r=isleRound;
- $('#main').innerHTML=`<section class="isle-arena"><div class="isle-heading"><small>Isle Expedition</small><h1>Totem Arena</h1><b id="isle-clock"></b></div><div class="isle-board"><div class="isle-field">${isleTotems.map((name,i)=>`<div class="isle-station"><button class="isle-totem" id="isle-totem-${i}" onclick="selectIsleTotem(${i})" ${r?'':'disabled'}>${artImage('explore-marker-'+[9,4,3][i],'')}<b>${name}</b><span id="isle-owner-${i}">Neutral</span><span class="isle-vital"><progress id="isle-hp-${i}" max="100" value="100" aria-label="${name} health"></progress><strong id="isle-percent-${i}" aria-hidden="true">100%</strong></span><em class="isle-hit" id="isle-hit-${i}"></em></button></div>`).join('')}${r?[reinaLookPath(false),artPath('party-mage-base'),artPath('party-rogue-base')].map((src,i)=>`<div class="isle-fighter" id="isle-actor-${i}">${i?dressedHero(i===1?'mage':'rogue',null,isleGuilds[i]):`<img src="${src}" alt="" draggable="false">`}<b>${i?isleGuilds[i]+' · Bot':'You · '+esc(S.name)}</b></div>`).join(''):''}</div></div><div class="isle-controls"><strong id="isle-status">You play as ${esc(S.name)} · Dawnwing</strong><p id="isle-hint">Hold two totems at the finish. The Oracle breaks a three-way tie. Hold all three for 15 seconds to win early.</p><button class="spirit-gold" hidden id="isle-strike" onclick="selectIsleTotem(isleRound.selected)">Strike</button><button class="spirit-gold" id="isle-start" onclick="startIsleRound()">Enter arena</button><button onclick="go('home')">Return to Menu</button></div></section>`;
+ $('#main').innerHTML=`<section class="isle-arena"><div class="isle-heading"><small>Isle Expedition</small><h1>Totem Arena</h1><b id="isle-clock"></b></div><div class="isle-board"><div class="isle-field">${isleTotems.map((name,i)=>`<div class="isle-station"><button class="isle-totem" id="isle-totem-${i}" onclick="selectIsleTotem(${i})" ${r?'':'disabled'}>${artImage('explore-marker-'+[9,4,3][i],'')}<b>${name}</b><span id="isle-owner-${i}">Neutral</span><span class="isle-vital"><progress id="isle-hp-${i}" max="100" value="100" aria-label="${name} health"></progress><strong id="isle-percent-${i}" aria-hidden="true">100%</strong></span><em class="isle-hit" id="isle-hit-${i}"></em></button></div>`).join('')}${r?[reinaLookPath(false),artPath('party-mage-base'),artPath('party-rogue-base')].map((src,i)=>`<div class="isle-fighter" id="isle-actor-${i}">${i?dressedHero(i===1?'mage':'rogue',null,isleGuilds[i]):`<img src="${src}" alt="" draggable="false">`}<b>${i?isleGuilds[i]+' · Bot':'You · '+esc(heroNm())}</b></div>`).join(''):''}</div></div><div class="isle-controls"><strong id="isle-status">You play as ${esc(heroNm())} · Dawnwing</strong><p id="isle-hint">Hold two totems at the finish. The Oracle breaks a three-way tie. Hold all three for 15 seconds to win early.</p><button class="spirit-gold" hidden id="isle-strike" onclick="selectIsleTotem(isleRound.selected)">Strike</button><button class="spirit-gold" id="isle-start" onclick="startIsleRound()">Enter arena</button></div></section>`;
  if(r){
   updateIsleArena();
   enableIsleDrag(r);

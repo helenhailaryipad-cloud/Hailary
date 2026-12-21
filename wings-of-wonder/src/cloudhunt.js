@@ -251,7 +251,7 @@ function cloudHuntRules() {
 }
 function cloudHuntLog() {
   const list = CloudHunt.log(S), t = x => new Date(x).toISOString().slice(11, 16);
-  chuntPop(`<div class="ch2-head">${chuntIcon()}<div><h2>Hunt Log</h2><p>The last ${CloudHunt.keepHours} hours (UTC)</p></div></div><div class="ch2-log">${list.length ? list.map(x => `<div class="${x.me ? 'me' : ''}${x.b.golden ? ' gold' : ''}"><b>${t(x.t)}</b><img src="${artPath('guardian-t' + x.b.art)}" alt=""><span>${x.me ? esc(S.name) : esc(x.who) + ' <small>AI</small>'} hunted <i>${esc(x.b.name)}</i> Lv. ${x.b.lv}</span>${x.me ? `<em>+${x.tok}</em>` : ''}</div>`).join('') : '<p class="ch2-empty">No hunts yet.</p>'}</div>
+  chuntPop(`<div class="ch2-head">${chuntIcon()}<div><h2>Hunt Log</h2><p>The last ${CloudHunt.keepHours} hours (UTC)</p></div></div><div class="ch2-log">${list.length ? list.map(x => `<div class="${x.me ? 'me' : ''}${x.b.golden ? ' gold' : ''}"><b>${t(x.t)}</b><img src="${artPath('guardian-t' + x.b.art)}" alt=""><span>${x.me ? esc(heroNm()) : esc(x.who) + ' <small>AI</small>'} hunted <i>${esc(x.b.name)}</i> Lv. ${x.b.lv}</span>${x.me ? `<em>+${x.tok}</em>` : ''}</div>`).join('') : '<p class="ch2-empty">No hunts yet.</p>'}</div>
   <div class="den-actions"><button class="ch2-soft" onclick="cloudHuntShow()">${denPlain}Back</button></div>`);
 }
 function cloudHuntGo(id) {
@@ -268,9 +268,9 @@ function chuntFightView() {
   const p = chuntPlay; if (!p) return;
   const b = p.r.b, gen = ++chuntGen, body = $('#main');
   body.innerHTML = `<section class="ch2-fight${b.golden ? ' gold' : ''}"><div class="ch2-top"><button data-back aria-label="Back to the map" onclick="cloudHuntSkip(true)">‹</button><h2>${esc(b.name)} <small>Lv. ${b.lv}</small></h2><span class="ch2-clock">⏱ <b data-ch2-clock></b></span></div>
-  <div class="ch2-field" style="background-image:url('${artPath('cloud-arena-' + (b.id % 10))}')"><canvas width="1280" height="840" aria-label="${esc(S.name)} hunting ${esc(b.name)}"></canvas>
+  <div class="ch2-field" style="background-image:url('${artPath('cloud-arena-' + (b.id % 10))}')"><canvas width="1280" height="840" aria-label="${esc(heroNm())} hunting ${esc(b.name)}"></canvas>
    <label class="ch2-hp"><i>${b.golden ? 'Golden beast' : 'Sky beast'}</i><progress max="1000" value="1000"></progress><b data-ch2-hp>100%</b></label></div>
-  <div class="ch2-bottom"><span>Auto-hunting · <b>${esc(S.name)}</b></span><button class="ch2-skip" onclick="cloudHuntSkip()">${denPlain}Skip ››</button></div>
+  <div class="ch2-bottom"><span>Auto-hunting · <b>${esc(heroNm())}</b></span><button class="ch2-skip" onclick="cloudHuntSkip()">${denPlain}Skip ››</button></div>
   <div class="ch2-info"><h3>Hunting for</h3><div class="bag-gains ch2-drops"><span class="bag-gain" style="--rarity:#9fd3ff">${cloudTokenIcon()}<b>×${p.r.tokens}</b></span>${chuntDrops(b)}</div><p>Drops are rolled once for this beast. Hunt Stamina left today: <b>${CloudHunt.left(S.chunt)}</b></p></div></section>`;
   if (typeof body.querySelector !== 'function') return;
   const canvas = body.querySelector('canvas'), ctx = canvas.getContext && canvas.getContext('2d'), bar = body.querySelector('progress'), num = body.querySelector('[data-ch2-hp]'), clock = body.querySelector('[data-ch2-clock]');
