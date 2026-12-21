@@ -23606,3 +23606,6 @@ body[data-screen=editions] .ed-room{translate:none!important}
 .wd-duo{position:relative;z-index:3}
 #main .wd-modes button b{display:block!important;color:#4a3410!important;opacity:1!important;visibility:visible!important}#main .wd-modes button small{display:block!important;color:#7a6a4a!important}
 .wd-modes .wd-mh{font-style:normal;color:#ff4f7a!important;letter-spacing:-2px}
+
+/* Home tools: Auto / Mount apart from the pet discs (2026-12-21, user: "they run onto the pet") */
+html body #stage #main .city-hud .city-skills{width:17%!important;column-gap:14%!important}
