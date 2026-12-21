@@ -114,7 +114,14 @@ function showMirage() {
   }
   $('#main').innerHTML = `<section class="tm-room" style="--tm-bg:url('${artPath('mirage-bg')}')">${top}<div class="tm-stage"></div>${tabs}${body}</section>`;
 }
-function mirRules() { rulesPop(`<h3>Twin Mirage</h3><p>Team up with a partner (AI, any adventurer: a friend, a guildmate, your Blossom Vow partner) and beat the mirage boss together.</p><p>1 free run a day (00:00 UTC), then one extra entry from each of you: yours for prisms, your partner's as a gift once you share 3 hearts (3 runs at most). Every run gives Mirage Shards, Heart Crystals, Red Roses and intimacy.</p><p>After the fight you both pick a heart, a flower or a ring. The same pick (Hearts in Tune) doubles the rewards. More hearts with your partner, and your Blossom Vow partner, make it likelier.</p><p>Mirage Shards raise Heart Sync: lasting ATK, HP, DEF and ATK / HP Bonus.</p>`); }
+function mirRules() {
+  const at = (id, c, r, n, w = 60, h = 60) => `<span style="display:block;width:${w}px;height:${h}px;background:url('${artPath(id)}') ${c > 1 ? (n % c) / (c - 1) * 100 : 0}% ${r > 1 ? Math.floor(n / c) / (r - 1) * 100 : 0}% / ${c * 100}% ${r * 100}% no-repeat"></span>`;
+  howPop('Twin Mirage', [
+    [howPic('mirage-bg', 'cover'), 'Team up', 'You and a partner beat the boss.'],
+    [at('comp-vow-icons', 4, 2, 0, 36, 36) + at('comp-vow-icons', 4, 2, 1, 36, 36), 'Pick the same', 'Same pick: double rewards.'],
+    [howPic('forge-mirShard'), 'Heart Sync', 'Shards give lasting ATK, HP and DEF.']],
+    `${Mirage.free} free run a day, then one extra from each of you.`);
+}
 function mirBuyPop() {
   const m = Mirage.mate(S, mirFolk()), h = m ? mirHearts(m.id) : 0, mine = Mirage.buyCost(S), his = m ? Mirage.mateCost(S, h) : null;
   popup(`<div class="tm-pop"><h3>More runs today</h3><p class="tm-note">One extra entry from each of you.</p><div class="tm-list">

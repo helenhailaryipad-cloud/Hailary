@@ -238,8 +238,9 @@ function gqBoard() {
 }
 function gqRules() {
   const G = GuildQuests;
-  popup(`<div class="gq-pop"><h2>Guild Quests</h2><p>1. ${G.quests.length} quests a UTC day, counted from what you already do. Claim each one for contribution, guild coins and guild fund.</p>
-  <p>2. Every finished quest adds activity points. Your points and your guildmates' (AI adventurers) fill the Guild Activity chests; open them once you have ${G.selfMin} points yourself.</p>
-  <p>3. The Guild Commission is a goal for the whole guild each week. When the week turns (Monday 00:00 UTC) the stage reached is paid to every member.</p>
-  <p>4. Quests and chests reset at 00:00 UTC.</p></div>`);
+  howPop('Guild Quests', [
+    [howPic('gquest-board', 'cover'), 'Daily quests', `${G.quests.length} a day, from what you already do.`],
+    [uiIcon('chest'), 'Activity chests', `Open them with ${G.selfMin} points of your own.`],
+    [uiIcon('laurel'), 'Weekly Commission', 'A whole-guild goal, paid every Monday.']],
+    'Quests and chests reset at 00:00 UTC.');
 }

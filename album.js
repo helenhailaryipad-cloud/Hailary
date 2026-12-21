@@ -273,7 +273,12 @@ function albumRes() {
   albumPop(`<h2>Resonance</h2><p>Every ${Album.resStep} card levels in the whole album add <b>All Stats +${Album.resPct}%</b>.</p><div class="al-resbar"><i style="width:${Math.min(100, (tot - r * Album.resStep) / Album.resStep * 100)}%"></i></div><p>Card levels <b>${tot}</b> · next at ${nx}</p><p>Now: <b>All Stats +${(r * Album.resPct).toFixed(2)}%</b></p>`);
 }
 function albumStudy() {
-  albumPop(`<h2>Study</h2><ul class="al-rules"><li>Cards come for deeds: every few deeds of a set give its next card (the bar under the cards), with a small lucky bonus now and then; a grey card names its source.</li><li>Colours by strength: Blue, Purple (x1.7), Red (x2 of Purple), Pink (the rarest, SVIP packs).</li><li>The first copy activates a card (Lv. 1); copies raise it (Ascend): 1 copy a level up to Lv. 10, then 2, from Lv. 20 3, up to Lv. ${Album.maxLv}.</li><li>Wonder Cards can replace the copies.</li><li>A set rises a tier when all nine cards reach the next level step (Lv. 3, 6, 9 ...).</li><li>Resonance counts every card level in the album.</li><li>A full set (all nine cards) gives a one-time Set Reward and ATK / HP Bonus +${Album.setPct}% for good; Collector pays milestones at 3, 7 and every regular set (titles Album Curator, Grand Collector, All Stats +${Album.grandPct}%).</li><li>Copies past what a card needs for Lv. ${Album.maxLv} trade for Wonder Cards (${Album.spareWild} each, pink ${Album.spareWildPink}).</li><li>Moonwater Fish: every catch counts and adds its stat.</li></ul>`);
+  howPop('Wonder Album', [
+    [howPic('album-adventurers-0'), 'Earn cards', 'Deeds of a set bring its next card.'],
+    [howPic('forge-wonderCard'), 'Ascend', 'Copies or Wonder Cards raise a card.'],
+    [uiIcon('gift'), 'Finish sets', `Nine cards: a gift and +${Album.setPct}% for good.`]],
+    'Spare copies trade for Wonder Cards in Collector.',
+    Album.rarName.map((n, i) => [n, i < 3 ? '×' + Album.rarMul[i] : 'rarest']));
 }
 
 // Collector: full-set rewards, album milestones (grand prize), spare copies -> Wonder Cards

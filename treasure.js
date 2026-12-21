@@ -460,14 +460,10 @@ function thRankPop() {
     <button class="th-ok" onclick="$('#modal').close()">${denPlain}Close</button></div>`);
 }
 function thRules() {
-  thPop(`<div class="th-pop"><div class="th-ph">${thIcon('start', 'big')}<div><h2>Treasure Hunt</h2><small>Sunstone Isle · ${Treasure.eventDays} days</small></div></div>
-    <ul class="th-rules"><li>Roll the Compass Die to move round the isle. ${Treasure.freeDaily} dice are free every day (00:00 UTC).</li>
-    <li>Every pass of the Harbor is a lap. Laps open Lap Rewards and rank you against the other explorers (AI).</li>
-    <li>${thIcon('gold')} gold · ${thIcon('item')} bag item · ${thIcon('prism')} prisms · ${thIcon('pearl')} Moon Pearls · ${thIcon('dice')} one more die.</li>
-    <li>${thIcon('dig')} Dig Site: pick 3 of 9 mounds; one may hide the Grand Chest. ${thIcon('shop')} the merchant sells three deals until your next roll.</li>
-    <li>${thIcon('storm')} Squall: blown back ${Treasure.stormBack} tiles, or the next roll is lost.</li>
-    <li>More dice: Wayfarer Quests claims (${Treasure.questMax} a day), Daily Must-Do chests at 120 and 300, or ${Treasure.buyPrice} prisms each. Dice you keep stay for the next hunt.</li>
-    <li>When the hunt ends, ranking rewards come by mail and a new hunt begins.</li></ul>
-    <button class="th-ok" onclick="$('#modal').close()">${denPlain}OK</button></div>`);
+  howPop('Treasure Hunt', [
+    [thIcon('dice', 'big'), 'Roll the die', `${Treasure.freeDaily} free dice a day. Move round the isle.`],
+    [thIcon('start', 'big'), 'Make laps', 'Each lap opens rewards and ranks you.'],
+    [thIcon('dig') + thIcon('storm') + thIcon('shop'), 'Watch the tiles', 'Dig chests, dodge squalls, shop deals.']],
+    `More dice: quests, Daily Must-Do chests or ${Treasure.buyPrice} prisms.`);
 }
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => { if (typeof screen !== 'undefined' && screen === 'treasure' && !thBusy) { thLayout(); thPlace(S.treasure?.pos || 0, false); } });

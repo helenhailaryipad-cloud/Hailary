@@ -165,9 +165,11 @@ function allyBadgeCard() {
 }
 function allyRules() {
   const A = AllyHelp;
-  allyPop(`<div class="ah-pc"><h2>Ally Help</h2><p>1. Every day ${A.requests} allies (AI adventurers) ask for help with a dungeon guardian. Helping costs no energy.</p>
-    <p>2. The first ${A.dailyPaid} helps of a UTC day are rewarded: a helper's share of gold right away, and after a win the ally sends a Thank-you Note with ${A.noteBadges} Help Badges (Social → Notes). A lost help still gives ${A.lossBadges} badge and a little gold. Later helps are practice.</p>
-    <p>3. Helping raises your intimacy with that ally.</p><p>4. Spend Help Badges in the Helper's Exchange. Its stock restocks every day at 00:00 UTC.</p></div>`);
+  howPop('Ally Help', [
+    [howPic('guardian-t9'), 'Allies ask', `${A.requests} requests a day. No energy needed.`],
+    [howPic('forge-helpBadge'), 'Win badges', `First ${A.dailyPaid} a day: gold + ${A.noteBadges} badges.`],
+    [howPic('help-shop', 'cover'), 'Spend them', "Helper's Exchange restocks every day."]],
+    'Helping also raises intimacy with that ally.');
 }
 function showAllyHelp() {
   bagArtVars?.();

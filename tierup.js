@@ -60,8 +60,12 @@ function tierUpView(){
  tierUpAt=screenChangedAt;
 }
 function tierUpHelp(){
- const R=WonderGear.tierUpRules;
- popup(`<h2>Tier-up</h2><p>An Orange (2★) or finer piece climbs to the next tier and stays the same piece: its quality, enhancement, gems and stars come along.</p><p>A T<i>n</i> piece takes ${R.shard>1?R.shard+' × ':''}<i>n</i> Ascension Shards, ${R.stone} × <i>n</i> enhancement crystals and ${fmt(R.gold)} × <i>n</i> gold. The new tier must be open for her level (one tier every 50 levels).</p><p>Ascension Shards: every dungeon guardian, the Contest Shop and the Arena's Honor Shop.</p>`);
+ const R=WonderGear.tierUpRules,sm=id=>`<img class="hw-img" style="max-width:40px;max-height:52px" src="${artPath(id)}" alt="">`;
+ howPop('Tier-up',[
+  [sm('gear-armor-t3')+'<i>→</i>'+sm('gear-armor-t4'),'Climb a tier','The same piece, one tier higher.'],
+  [uiIcon('enhance'),'Keeps everything','Quality, enhancement, gems and stars stay.'],
+  [howPic('forge-ascendShard'),'Pay with shards',`A T5 piece: ${R.shard*5} shards, ${R.stone*5} crystals, ${fmt(R.gold*5)} gold.`]],
+  'Orange (2★) or finer · a new tier opens every 50 levels.');
 }
 function tierUpCommit(){
  const r=WonderGear,res=r.tierUpGear(S,tierUpUid);if(!res.ok){toast(res.error);return}

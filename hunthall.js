@@ -145,7 +145,11 @@ function huntShop() {
 function hhBuy(i) { if (!HuntHall.buy(S, i)) return toast('Not enough Hunt Marks'); save(); huntShop(); showHuntHall(); huntShop(); }
 function hhRules() {
   const H = HuntHall;
-  huntPop(`<div class="hh-list"><h3>Hunt Hall</h3><p>• Gear Hunt takes Treasure Keys, Supreme Hunt takes Supreme Keys. A draw costs one key, or ${H.prism} prisms when keys run out; ×50 costs 45 keys or 900 prisms.</p><p>• Every draw adds ${H.luckStep} Luck. When Luck is full (${H.luckMax}) the next draw is the grand weapon, then Luck starts again.</p><p>• Gear Hunt: grand ${(H.pools.gear.odds.grand * 100).toFixed(1)}% (4-Star Dark Gold weapon, from T13 a 5-Star Relic), accessories ${H.pools.gear.odds.orb * 100}% (3-Star Red). Supreme Hunt: grand ${(H.pools.supreme.odds.grand * 100).toFixed(1)}% (5-Star Pink weapon, from T13 a Rainbow one: craft it into Divine Rainbow), armour ${H.pools.supreme.odds.orb * 100}% (4-Star Dark Gold). Equipment is of your open tier.</p><p>• Keys come from the Ranking Rush key packs (No.1 25, No.2-3 15, No.4-10 10, No.11-20 5) and the Hunt Mark Shop.</p></div>`);
+  howPop('Hunt Hall', [
+    [howPic('forge-huntKey'), 'Gear Hunt', 'Treasure Keys draw weapons and jewellery.'],
+    [howPic('forge-supremeKey'), 'Supreme Hunt', 'Supreme Keys draw armour and finer weapons.'],
+    [uiIcon('star'), 'Luck fills up', `At ${H.luckMax} the next draw is the grand weapon.`]],
+    `Keys come from Ranking Rush packs · ${H.prism} prisms a draw without one.`);
 }
 // key pack card buttons (gear-ui bagOpen)
 function huntPackTake(key) { const n = HuntHall.openPack(S, key, WonderGear.bagCount(S, 'keyPack')); if (!n) return; save(); $('#modal').close(); toast('+' + n + ' ' + WonderGear.bagItemById[key].name + (n > 1 ? 's' : '')); if (screen === 'huntHall') showHuntHall(); else if (screen === 'cityBag' && typeof cityBag === 'function') cityBag(); }

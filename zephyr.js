@@ -184,10 +184,10 @@ function zephyrHarmony() {
    ${Z.harmony(S) < Z.maxLv ? `<p>Tier ${t + 1} at harmony ${(t + 1) * Z.tierStep}: <b>${zphFx(nx)}</b></p><p class="wg-small">Raise ${Z.spirits[Z.weakest(S)].name} first: the weakest spirit sets the harmony.</p>` : ''}</div>`);
 }
 function zephyrRules() {
-  popup(`<div class="wg-pop zc-pop"><div class="wg-ph"><img class="zc-pimg" src="${artPath('zephyr-sylph')}" alt=""><div><b>Zephyr Choir</b><small>Five wind spirits</small></div></div>
-   <p>1. Feed a spirit Breeze Essence to raise it one level. Each level adds its own stats.</p>
-   <p>2. At Lv. 50 / 100 / 150 a spirit needs 1 / 2 / 3 Gale Crystals to break through.</p>
-   <p>3. Harmony is the lowest spirit level. Every 10 harmony gives ATK, HP and DEF Bonus to your hero.</p>
-   <p>4. Every spirit sings three songs at Lv. 20 / 60 / 120: lasting stats.</p>
-   <p>5. Gale Ridge (Gameplay, Material) gives essence and crystals, 2 free runs a day. On Saturday and Sunday (UTC) a storm doubles the essence.</p></div>`);
+  const song = i => `<span style="display:block;width:58px;height:58px;background:url('${artPath('zephyr-songs')}') ${i / 4 * 100}% 0/500% 100% no-repeat"></span>`;
+  howPop('Zephyr Choir', [
+    [howPic('forge-zphEssence'), 'Feed the spirits', 'Breeze Essence, one level a time.'],
+    [howPic('zephyr-fox'), 'Keep harmony', 'Raise them evenly: the lowest counts.'],
+    [song(1), 'Learn songs', `At Lv. ${Zephyr.songAt.join(' / ')}: lasting stats.`]],
+    'Storm weekends (Sat, Sun UTC): Gale Ridge pays double.');
 }

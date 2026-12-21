@@ -291,9 +291,9 @@ function gaClaim() {
 }
 function gaRules() {
   const G = GuildAuction;
-  gaPop(`<h2>Guild Auction</h2><p>1. When your guild defeats the Guild Beast (claim its reward) the treasury puts ${G.beastLots} rare finds up for auction; when a Guild War week you fought in ends, ${G.warLots[G.warLots.length - 1]}-${G.warLots[0]} more (more for a better place).</p>
-  <p>2. Each lot runs ${G.life / 36e5} hours. Bid in prisms: every bid is at least ${Math.round(G.step * 100)}% above the last one. The buy-out price (${G.buyMul}× the start) ends the lot at once.</p>
-  <p>3. Your AI guildmates bid too. If one outbids you, your prisms come back at once and the Guild Auctioneer sends you a letter.</p>
-  <p>4. When a lot closes, the highest bidder gets it; your lots go straight into the bag.</p>
-  <p>5. Every prism paid is shared equally among the members who took part. Claim your dividend once a UTC day.</p>`);
+  howPop('Guild Auction', [
+    [howPic('guardian-t21'), 'Lots from victories', 'Guild Beast and Guild War wins add lots.'],
+    [uiIcon('prism'), 'Bid in prisms', `+${Math.round(G.step * 100)}% a bid; ${G.buyMul}× the start buys it out.`],
+    [uiIcon('gift'), 'Everyone shares', 'Prisms paid are split among the members.']],
+    `Outbid? Your prisms come back · dividend once a day.`);
 }

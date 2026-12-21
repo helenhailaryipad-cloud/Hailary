@@ -153,11 +153,13 @@ function blocksNew() {
 function blocksDuo() { blkClean(); blkSel = -1; famEnsure('blocks'); blkMode = 'duo'; blkTemp = Blocks.create(Math.random, { duo: true, kid: Family.kid('blocks') }); blocksPlay(); }
 function blocksLeave() { blkClean(); blkSel = -1; showBlocks(); }
 function blocksHelp() {
-  popup(`<div class="bz-help"><h2>How to play</h2>
-    <p><b>1.</b> Press a piece in the tray and <b>drag</b> it onto the board. The board shows where it will land. Let go to place it.</p>
-    <p><b>2.</b> Or <b>tap</b> a piece, then tap the board where it should go.</p>
-    <p><b>3.</b> Fill a whole <b>row</b>, <b>column</b> or <b>3 × 3 square</b>: it blooms away and gives points. Several at once give more, and bursting again with the next piece builds a <b>streak</b>.</p>
-    <p><b>4.</b> When all three pieces are placed, three new ones come. A grey piece has <b>no room</b> anywhere. When no piece fits, the game ends.</p></div>`);
+  const at = (id, c, r, n, w = 60, h = 60) => `<span style="display:block;width:${w}px;height:${h}px;background:url('${artPath(id)}') ${c > 1 ? (n % c) / (c - 1) * 100 : 0}% ${r > 1 ? Math.floor(n / c) / (r - 1) * 100 : 0}% / ${c * 100}% ${r * 100}% no-repeat"></span>`;
+  const sq = `<span style="display:grid;grid-template-columns:repeat(2,26px);gap:2px">${at('blocks-tiles', 4, 2, 1, 26, 26).repeat(4)}</span>`;
+  howPop('How to play', [
+    [sq + '<i>↓</i>', 'Drag a piece', 'Or tap it, then tap the board.'],
+    [`<span style="display:flex;gap:2px">${[0, 2, 3, 5, 6].map(k => at('blocks-tiles', 4, 2, k, 16, 16)).join('')}</span>`, 'Fill a line', 'A row, column or 3 × 3 square blooms.'],
+    ['<b class="hw-big">✿ +20</b>', 'Burst again', 'Bursts one after another build a streak.']],
+    'No room for any piece: the game ends.');
 }
 // ---- game screen ----
 function blkTopHtml() {
