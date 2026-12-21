@@ -1500,7 +1500,9 @@ const cityArtVersion = document.querySelector('meta[name="wonder-release"]')?.co
 // Star Rites on the home screen (user: "the gacha must be shown on the main screen"): a big card with the running
 // rite's wings, its name, time left and a "Free pull" badge when today's free pull is unused.
 // Columns of the home left grid (2026-12-18, user: "even rows, no lonely icon below"): full rows where the count allows, never more than 4.
-function homeCols(n){if(n<=4)return Math.max(1,n);let st=null;try{st=document.querySelector('#stage')}catch{}const R=st&&st.clientWidth?(st.clientHeight/st.clientWidth>=1.3?5:4):5;for(const c of [3,4])if(n%c===0&&n/c<=R)return c;return Math.min(4,Math.ceil(n/R))}
+function homeCols(n){if(n<=4)return Math.max(1,n);let st=null;try{st=document.querySelector('#stage')}catch{}const tall=!st||!st.clientWidth||st.clientHeight/st.clientWidth>=1.3;
+ // Tall screens: three columns down the left side (2026-12-21, user: four columns ran onto the wings), up to 6 rows.
+ if(tall&&Math.ceil(n/3)<=6)return 3;const R=tall?5:4;for(const c of [3,4])if(n%c===0&&n/c<=R)return c;return Math.min(4,Math.ceil(n/R))}
 if(typeof window.addEventListener==='function')window.addEventListener('resize',()=>{const e=document.querySelector('.city-left-events');if(e)e.style.setProperty('--cols',homeCols(e.querySelectorAll('.city-top:not(.city-compact) .city-icon,.city-promos .city-icon').length))});
 function homeGacha(){if(typeof Rites==='undefined')return '';try{const r=Rites.rite(Rites.period());
  // Star Rites as a home icon like the others (2026-12-18, user: the square card was "limp, not noticeable"): painted altar left-rites and the red dot for a free pull (the time left is in the room).
