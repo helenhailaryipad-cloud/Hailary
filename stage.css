@@ -24059,3 +24059,12 @@ html body #modal ol li::marker{color:#a6782a;font-weight:900}
 #modal.hw-pop .hw-foot{margin:9px 0 0;text-align:center;color:#6a7a98;font:600 13px/1.3 Arial,sans-serif}
 #modal.hw-pop .dfr-pic{display:block;background-repeat:no-repeat}
 #modal.hw-pop .dfr-coin{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 38% 34%,#fff6c0,#f5c542 45%,#c8901e);border:2px solid #a8741a}
+/* Castle Defense Ranked result: the clear time big in the middle (2026-12-21). */
+#resultCard .td-clear{margin:2px 0 4px;text-align:center}
+#resultCard .td-clear small{display:block;color:#7a5aa8;font:800 12px/1.2 Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+#resultCard .td-clear b{display:block;color:#c8901e;font:900 54px/1.05 Georgia,serif;-webkit-text-stroke:1.5px #7a4a10;paint-order:stroke}
+/* gear chips of the defense result: light, like every prize tile */
+#resultCard .td-gear .reward,#resultCard .td-gear>*{background:#fffaf0!important;color:#4a3a1a!important;border:1.5px solid #e2c27a!important;box-shadow:none!important}
+#resultCard .td-gear *{color:#4a3a1a!important;text-shadow:none!important}
+/* Hero select: the hero stands on the middle of the stone circle, not on its front edge (2026-12-21, user). */
+.hs-room.hsel .hs-stage{left:8%!important;right:8%!important;top:10%!important;bottom:29.5%!important}

@@ -174,6 +174,9 @@ function showHeroes() {
     <div class="hs2-list">${list}</div>
     <div class="hs-stage">${fig}</div>
     <div class="hs-bar"><button class="hs-back" data-back aria-label="Back to the title" onclick="go(heroesBack||'title');heroesBack=''">‹</button><button class="hs-go" onclick="heroStart()">${denPlain}Play</button></div></section>`;
+  // The playing hero's face is cut from the worn look once it is ready (the old blond avatar showed until then): swap it in.
+  const faceFix = (n) => { if (screen !== 'heroes') return; const f = heroFaceShot(), rr = heroRoster(), im = document.querySelectorAll('.hs2-slot')[rr.active]?.querySelector('img'); if (f && im) im.src = f; else if (n > 0) setTimeout(() => faceFix(n - 1), 300); };
+  setTimeout(() => faceFix(12), 100);
   // Keep a picture of the playing hero for when another one is chosen.
   setTimeout(() => { if (screen !== 'heroes') return; const p = heroSnapshot(), f = heroFaceShot(), rr = heroRoster(); if (p || f) { rr.slots[rr.active] = { ...rr.slots[rr.active], pic: p || rr.slots[rr.active].pic || '', face: f || rr.slots[rr.active].face || '' }; heroRosterSave(rr); } }, 1500);
 }
