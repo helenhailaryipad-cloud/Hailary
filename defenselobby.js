@@ -96,7 +96,7 @@ const DefLobby = {
     if (id === 'tdRally') return g.hp >= g.hpMax ? 'Crystal is whole' : '';
     return '';
   },
-  recoverText() { return 'Chances come back at 00:00 (full), 12:00 and 18:00 local time · up to ' + this.maxChances + ' stored'; },
+  recoverText() { return 'Chances come back at 00:00 (full), 12:00 and 18:00 local time (up to ' + this.maxChances + ' stored)'; },
   practiceNote() { return '<p class="wr-practice">Practice run: no chances were left. Chances come back at 00:00, 12:00 and 18:00 (local time); a Grove Ticket adds one.</p>'; },
   record(s, score, now = Date.now()) {
     const v = this.state(s, now), n = Math.max(0, Math.floor(score || 0));

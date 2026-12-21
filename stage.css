@@ -24015,3 +24015,11 @@ html body #modal .sp-pop .sp-rock img{margin-bottom:30px}
   color:#4a2e08;font:800 14px Arial,sans-serif;text-shadow:none;box-shadow:none;transform:none}
 #stage>.herald .hd-go::before,#stage>.herald .hd-go::after{display:none}
 body:not([data-screen=home]) #stage>.herald{display:none}
+/* Rule lists in pop-ups read from the left (2026-12-21, user circled the ragged gaps in the Castle Defense rules: centred lines
+   left uneven holes between the number and the text). Every numbered / bulleted list in a pop-up is left-aligned, numbers in one column. */
+html body #modal ol,html body #modal ul:not([class]){text-align:left!important}
+html body #modal ol li,html body #modal ul:not([class]) li{text-align:left!important}
+html body #modal ol{padding-left:1.6em!important;margin:4px 0!important}
+html body #modal ol li{padding-left:.25em;margin:0 0 7px}
+html body #modal ol li::marker{color:#a6782a;font-weight:900}
+#modal.dfl-pop .dfl-rules{font:600 15px/1.4 Arial,sans-serif!important}
