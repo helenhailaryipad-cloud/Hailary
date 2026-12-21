@@ -23866,3 +23866,6 @@ html body[data-screen=defense] #stage #main .td-hc .td-lv small,.td-ghost .td-lv
 /* Castle Defense levels: just a bright digit (2026-12-21, user: "no frames, no Lv, only a bright digit"). */
 html body[data-screen=defense] #stage #main .td-hc .td-lv,.td-ghost .td-lv{right:4px;bottom:1px;padding:0;border:0;background:none;border-radius:0;
   font:900 20px/1 Arial,sans-serif;color:#fff3a8;-webkit-text-stroke:0;text-shadow:-1.5px 0 #3a2208,1.5px 0 #3a2208,0 -1.5px #3a2208,0 1.5px #3a2208,-1px -1px #3a2208,1px 1px #3a2208,-1px 1px #3a2208,1px -1px #3a2208}
+/* New hero name: no native text-field box on the iPad (2026-12-21, user circled a pale pill inside the name plate: Safari drew its own field). */
+html body .hs-room.hn .hn-name input#heroName{-webkit-appearance:none!important;appearance:none!important;background:transparent!important;border:0!important;
+  border-radius:0!important;box-shadow:none!important;outline:0!important;min-height:0!important;margin:0!important;padding:0!important;-webkit-tap-highlight-color:transparent;caret-color:#4a2350}
