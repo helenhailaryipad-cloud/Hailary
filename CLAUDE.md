@@ -6185,3 +6185,6 @@ its plate's width. Lv. 5 Zapquill / Thumpwick ~40% smaller, the rest unchanged.
 Castle Defense coin wallet (2026-12-21, user: "Refresh says 15, where is my purse?"): the coins of the run stand at the start of the dock's first
 row (`.td-wallet`, red when Refresh cannot be paid), the Refresh price and the wallet use one CSS coin (`.td-coin`, like the canvas `drawCoin`),
 and the field's top-right card shows the coins bigger (coin r 9, Arial 17px).
+Castle Defense coins cut (2026-12-21, user: "139 coins after the first wave, too much"): a kill pays `TD_KILL_COINS` 2 (was 12), a cleared wave
+`tdWaveCoins(w)` 10 + wave (was 55; the banner shows the number), Jingle 3 coins a strike x level (was 7). After wave 1 ~40 coins = two Refreshes.
+Balance bot still in its window. Placeholders.
