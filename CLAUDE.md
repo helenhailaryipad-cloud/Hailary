@@ -6188,3 +6188,8 @@ and the field's top-right card shows the coins bigger (coin r 9, Arial 17px).
 Castle Defense coins cut (2026-12-21, user: "139 coins after the first wave, too much"): a kill pays `TD_KILL_COINS` 2 (was 12), a cleared wave
 `tdWaveCoins(w)` 10 + wave (was 55; the banner shows the number), Jingle 3 coins a strike x level (was 7). After wave 1 ~40 coins = two Refreshes.
 Balance bot still in its window. Placeholders.
+Coins only for a cleared wave (same day, user: "money is given for passing the level, not for the killed enemies; the coin hero gives +4, +8, +16,
++24 by level, a bit more is fine, but not 139 at once"; the reference photos of 2026-12-09 are not in this session): REPLACES the cut above. Zombies pay
+nothing; a cleared wave pays `tdWaveCoins(w)` 12 + wave (Treasure Hunter +20% each) plus every Jingle goblin by level `TD_JINGLE` 6 / 12 / 20 / 30 / 45
+(Fat Purse +25% each), shown "+n" over each goblin; Jingle earns nothing during a wave. Start 15 coins, Refresh 15: after wave 1 ~34 coins with one
+Jingle. Rules card says so. Placeholders.

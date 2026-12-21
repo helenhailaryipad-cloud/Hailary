@@ -51,8 +51,11 @@ const TDW=600,TDH=900,TD_LOOP=[[63,150],[63,844],[536,844],[536,140]],TD_WAVES=2
 // makes it one level higher. Hand: TD_HAND cards + one Save slot; Refresh deals a new hand for TD_REFRESH coins; a cleared
 // wave refills the hand for free. The wave starts only with Activate. The field grows by cell cards (TD_PLOTS), free to place. A card dropped on a
 // different hero swaps them (the old hero goes back to the hand); a hero dragged onto the hand goes back too.
-const TD_COLS=5,TD_ROWS=8,TD_PITCH=70,TD_TILE=66,TD_GRID_CY=476,TD_HAND=3,TD_REFRESH=15,TD_START_COINS=15,TD_KILL_COINS=2;
-function tdWaveCoins(w){return 10+w;}// coins for a cleared wave (2026-12-21: wave 1 paid 139 coins with 12 a kill + 55)
+const TD_COLS=5,TD_ROWS=8,TD_PITCH=70,TD_TILE=66,TD_GRID_CY=476,TD_HAND=3,TD_REFRESH=15,TD_START_COINS=15,TD_JINGLE=[6,12,20,30,45];
+// Coins come only when a wave is cleared (2026-12-21, user: "money is given for passing the level, not for the killed enemies"):
+// a base that grows with the wave, plus every Jingle (coin goblin) by its level. Zombies pay no coins.
+function tdWaveCoins(w,g){return Math.round((12+w)*(1+.2*(g?tdPerk(g,'bounty'):0)));}
+function tdJingleCoins(t,g){return Math.round(TD_JINGLE[t.level-1]*(1+.25*tdPerk(g,'coin')));}
 // The field: a TD_ROWS x TD_COLS grid, a 3 x 3 block open at the start (rows TD_START_R.., cols TD_START_C..); more cells come
 // as cell cards ("plots"), free (the card was already paid by Refresh; user 2026-12-10), placed by hand next to the open field. Heroes stand only on open cells.
 const TD_START_R=3,TD_START_C=1,TD_PLOT_CHANCE=.12,TD_PLOT_FROM=3;
@@ -100,10 +103,10 @@ const TD_PERKS=[
  {id:'slow',rar:'b',name:'Deep Soak',icon:'wind',max:4,text:'Water slows longer and harder'},
  {id:'splash',rar:'b',name:'Bigger Blasts',icon:'burst',max:4,text:'Mortar blasts +25% wider, +10% damage'},
  {id:'chain',rar:'p',name:'Forked Bolt',icon:'crit',max:3,text:'Lightning jumps to one more zombie'},
- {id:'coin',rar:'c',name:'Fat Purse',icon:'gold',max:4,text:'Goblins earn +25% coins'},
+ {id:'coin',rar:'c',name:'Fat Purse',icon:'gold',max:4,text:'Goblins bring +25% coins after a wave'},
  {id:'drum',rar:'b',name:'Loud Drums',icon:'speed',max:3,text:'Drum boost +30%'},
  {id:'boss',rar:'p',name:'Giant Slayer',icon:'star',max:4,text:'+25% damage to bosses'},
- {id:'bounty',rar:'c',name:'Treasure Hunter',icon:'gold',max:5,text:'Zombies give +20% coins'},
+ {id:'bounty',rar:'c',name:'Treasure Hunter',icon:'gold',max:5,text:'Cleared waves give +20% coins'},
  {id:'xp',rar:'c',name:'Quick Learner',icon:'exp',max:4,text:'Skill levels come +20% sooner'},
  {id:'ward',rar:'c',name:'Gate Ward',icon:'shield',max:3,text:'Gate +2 health now'}];
 function tdPerk(g,id){return (g&&g.perks&&g.perks[id])||0;}
@@ -184,18 +187,18 @@ for(const e of g.enemies){e.hurt=Math.max(0,(e.hurt||0)-dt);e.kb=Math.max(0,(e.k
  if(e.p>=TD_LEN){e.hp=0;e.escaped=true;const dmg=e.boss?3:1;g.hp-=dmg;g.crystalFlash=.35;g.shake=Math.max(g.shake||0,.3);tdText(g,TD_CRYSTAL[0]-14,TD_CRYSTAL[1]+34,'−'+dmg+' gate','bad');tdFx(g,'fire',TD_CRYSTAL[0],TD_CRYSTAL[1]+10,110,.5);tdFx(g,'ring',TD_CRYSTAL[0],TD_CRYSTAL[1]+20,140,.6,{grow:2,alpha:.7});}}}g.crystalFlash=Math.max(0,(g.crystalFlash||0)-dt);
 // Hits settle on arrival, once per projectile, before choosing fresh targets.
 for(const shot of g.shots){shot.elapsed=(shot.elapsed||0)+dt;const target=g.enemies.find(e=>e.id===shot.target&&e.hp>0);if(target){shot.x2=target.x;shot.y2=tdAim(target);}if(shot.elapsed>=shot.duration)defenseHit(g,shot);}g.shots=g.shots.filter(s=>s.elapsed<s.duration);
-for(const e of g.enemies)if(e.hp<=0&&!e.escaped){const en=Math.round(TD_KILL_COINS*(1+.2*tdPerk(g,'bounty')));g.energy+=en;g.kills++;const pts=defensePoints(g,e);g.score=(g.score||0)+pts;defenseDeath(g,e);tdText(g,e.x,e.y-(e.h||44)-34,'+'+pts,'score');tdText(g,e.x+26,e.y-(e.h||44)-8,'+'+en,'energy');defenseGainXp(g,e.boss?30:4+Math.floor(g.wave/3));if(!g.targetAt&&g.score>=DEFENSE_TARGET)defenseTarget(g);}g.enemies=g.enemies.filter(e=>e.hp>0);
+for(const e of g.enemies)if(e.hp<=0&&!e.escaped){g.kills++;const pts=defensePoints(g,e);g.score=(g.score||0)+pts;defenseDeath(g,e);tdText(g,e.x,e.y-(e.h||44)-34,'+'+pts,'score');defenseGainXp(g,e.boss?30:4+Math.floor(g.wave/3));if(!g.targetAt&&g.score>=DEFENSE_TARGET)defenseTarget(g);}g.enemies=g.enemies.filter(e=>e.hp>0);
 const crit=defenseCrit(g),dmgK=g.damageBonus*(1+.12*tdPerk(g,'atk')),rateK=1+.1*tdPerk(g,'speed'),rangeK=1+.08*tdPerk(g,'range');tdDrumBuff(g);
 for(const t of g.towers){const cfg=TOWERS[t.type];t.cd-=dt*(t.rk||1)*rateK;if(t.cd>0)continue;
  if(cfg.act==='coin'||cfg.act==='drum'){if(!g.active||!g.enemies.length){t.cd=.3;continue;}t.cd=cfg.rate;t.shotAt=g.clock;const H=tdHeroH(t);
-  if(cfg.act==='coin'){const n=Math.round(cfg.coins*TD_STAR[t.level-1]*(1+.25*tdPerk(g,'coin')));g.energy+=n;g.coinsMade=(g.coinsMade||0)+n;tdText(g,t.x,t.y-H-4,'+'+n,'energy');tdBurst(g,t.x+8*(t.face||1),t.y-H*.6,8,['#ffe27a','#f2b230','#fff6c8'],{speed:110,life:.8,size:4,grav:420,lift:170,kind:'coin'});}
+  if(cfg.act==='coin'){tdBurst(g,t.x+8*(t.face||1),t.y-H*.6,8,['#ffe27a','#f2b230','#fff6c8'],{speed:110,life:.8,size:4,grav:420,lift:170,kind:'coin'});}
   else tdFx(g,'ring',t.x,t.y+18,130,.7,{grow:2.6,sq:.45,alpha:.7});
   continue;}
  const reach=cfg.range*rangeK;let target=null;for(const e of g.enemies){if(e.hp<=0||e.escaped||Math.hypot(e.x-t.x,e.y-t.y)>reach)continue;if(!target||e.p>target.p)target=e;}if(!target)continue;
  t.cd=cfg.rate;t.shotAt=g.clock;t.targetId=target.id;t.face=target.x<t.x?-1:1;const isCrit=Math.random()<crit.chance,damage=cfg.damage*TD_STAR[t.level-1]*dmgK*(target.boss?1+.25*tdPerk(g,'boss'):1)*(isCrit?crit.mult:1)*(cfg.shot==='shell'?1+.1*tdPerk(g,'splash'):1),m=tdMuzzle(t),x1=t.x+m[0],y1=t.y+16+m[1],ty=tdAim(target),dist=Math.hypot(target.x-x1,ty-y1);
  const fly=cfg.shot==='shell'?.75:cfg.shot==='zap'?.04:.12+dist/(cfg.shot==='water'?820:620);
  g.shots.push({x1,y1,x2:target.x,y2:ty,target:target.id,damage,crit:isCrit,kind:cfg.shot,level:t.level,tower:t.type,elapsed:0,windup:TD_ANIM,duration:TD_ANIM+fly});}
-if(g.hp<=0){g.hp=0;updateDefenseHUD();endDefense(false);return;}if(g.active&&g.left===0&&g.enemies.length===0){g.active=false;g.shots=[];g.cleared=g.wave;const wc=tdWaveCoins(g.wave);g.energy+=wc;defenseDeal(g);g.banner={text:'WAVE CLEARED · +'+wc+' COINS',life:2.2};tdFx(g,'spark',TDW/2,TDH/2,420,1.1,{grow:1.4});if(g.wave>=TD_WAVES){endDefense(true);return;}}updateDefenseHUD();}
+if(g.hp<=0){g.hp=0;updateDefenseHUD();endDefense(false);return;}if(g.active&&g.left===0&&g.enemies.length===0){g.active=false;g.shots=[];g.cleared=g.wave;let wc=tdWaveCoins(g.wave,g);for(const t of g.towers){if(TOWERS[t.type].act!=='coin')continue;const n=tdJingleCoins(t,g);wc+=n;g.coinsMade=(g.coinsMade||0)+n;tdText(g,t.x,t.y-tdHeroH(t)-4,'+'+n,'energy');tdBurst(g,t.x,t.y-tdHeroH(t)*.6,12,['#ffe27a','#f2b230','#fff6c8'],{speed:130,life:.9,size:4,grav:420,lift:190,kind:'coin'});}g.energy+=wc;defenseDeal(g);g.banner={text:'WAVE CLEARED · +'+wc+' COINS',life:2.2};tdFx(g,'spark',TDW/2,TDH/2,420,1.1,{grow:1.4});if(g.wave>=TD_WAVES){endDefense(true);return;}}updateDefenseHUD();}
 function tickDefenseFx(g,dt){
  for(const f of g.tfx||[]){if(f.delay>0)f.delay-=dt;else f.life-=dt;}g.tfx=(g.tfx||[]).filter(f=>f.life>0);
  for(const p of g.parts||[]){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=p.grav*dt;p.vx*=Math.exp(-1.8*dt);p.rot+=p.vr*dt;}g.parts=(g.parts||[]).filter(p=>p.life>0);
