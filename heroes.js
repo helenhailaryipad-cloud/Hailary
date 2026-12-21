@@ -96,15 +96,23 @@ function showTitle() {
   $('#main').innerHTML = `<section class="ht-room"><img class="ht-bg" src="${artPath('title-bg')}" alt=""><img class="ht-logo" src="assets/generated/logo-v2.webp" alt="Wings of Wonder">
     <div class="ht-bottom" id="htGo"><button class="ht-start" onclick="titleStart()">${denPlain}Start</button></div>
     <div class="ht-side"><button onclick="titleNotice()">${denPlain}<img src="${artPath('drawer-notice')}" alt=""><span>Notice</span></button><button onclick="heroPick=null;heroesBack='title';go('heroes')">${denPlain}<img src="${artPath('drawer-heroswap')}" alt=""><span>Heroes</span></button><button onclick="titleRepair()">${denPlain}<img src="${artPath('drawer-repair')}" alt=""><span>Repair</span></button></div>
-    <button class="ht-server" onclick="titleServer()">${denPlain}<i></i>${esc(titleServerName())} <em>${titleServerNew() ? '(New)' : '(Smooth)'}</em></button>
+    ${(() => { const o = titleServerNow(); return `<button class="ht-server" onclick="titleServer()">${denPlain}<i></i>${esc(titleServerName(o.srv))} <em>${titleServerNew(o.srv) ? '(New)' : '(Smooth)'}</em><b>⇆</b></button>`; })()}
     <div class="ht-load" id="htLoad" hidden><div class="ht-bar"><i id="htFill"></i></div><b id="htPct">Loading · 0%</b><small id="htTip"></small></div></section>`;
 }
 // Title side icons like the big games (2026-12-21, user photos of the reference's start: Notice / Switch accounts / Quick Repair at the right,
 // the server above Start). Each hero opens its own server (WonderProgress.server), named from its opening time.
-function titleServerName() { const t = (S && S.srv) || Date.now(); return 'Sky Isle S-' + (101 + Math.floor(t / 36e5) % 899); }
-function titleServerNew() { try { return WonderProgress.server(S).day < 7; } catch { return true; } }
-function titleServer() { let d = 0; try { d = WonderProgress.server(S).day; } catch { }
-  popup(`<h2>${esc(titleServerName())}</h2><p>Your server opened ${d < 1 ? 'today' : d + (d === 1 ? ' day' : ' days') + ' ago'}. Every hero you create opens a new server of its own, with its own rankings and AI adventurers.</p><p>Server time is UTC: the Schedule shows every event by it.</p>`); }
+function titleServerName(srv) { const t = srv || (S && S.srv) || Date.now(); return 'Sky Isle S-' + (101 + Math.floor(t / 36e5) % 899); }
+function titleServerNew(srv) { try { return WonderProgress.server(srv ? { ...S, srv } : S).day < 7; } catch { return true; } }
+// Server choice on the title (2026-12-21, user: "the first page: there you choose the server, then the hero"): every hero opened its own server,
+// so the list is the servers of the heroes on this device; choosing one makes its hero the one Start opens; "New server" creates a new hero there.
+let htSrvPick = null;
+function titleServers() { const r = heroRoster(), out = [];
+  r.slots.forEach((x, i) => { if (!x) return; let srv = 0; if (i === r.active) srv = S.srv || 0; else { try { srv = (JSON.parse(localStorage.getItem(Heroes.slotKey(i)) || 'null') || {}).srv || 0; } catch { } }
+    out.push({ i, x, srv }); }); return out; }
+function titleServerNow() { const L = titleServers(), r = heroRoster(), i = htSrvPick ?? r.active; return L.find(o => o.i === i) || L[0] || { i: r.active, srv: S.srv }; }
+function titleServer() { const L = titleServers(), cur = titleServerNow(), r = heroRoster(), free = r.slots.some(x => !x);
+  popup(`<h2>Choose a server</h2><div class="ht-srvs">${L.map(o => `<button class="ht-srv${o.i === cur.i ? ' on' : ''}" onclick="htSrvPick=${o.i};modal();showTitle()">${denPlain}<i class="${titleServerNew(o.srv) ? 'new' : ''}"></i><span><b>${esc(titleServerName(o.srv))}</b><small>${titleServerNew(o.srv) ? 'New' : 'Smooth'} · ${esc(heroNice(o.x.name))} Lv.${fmt(o.x.lv || 1)}</small></span><img src="${heroFace(o.x, o.i, r)}" alt=""></button>`).join('')}
+    ${free ? `<button class="ht-srv add" onclick="modal();heroNewName='';heroNewClass='archer';go('heroNew')">${denPlain}<i class="new"></i><span><b>New server</b><small>Start a new hero on a fresh server</small></span></button>` : ''}</div><p class="ht-srvnote">Server time is UTC. Each server has its own rankings and adventurers.</p>`); }
 const TITLE_NEWS = [['Schedule', 'Every event by server time: tap the clock at the top of the home screen.'], ['Starwing Dash', 'Fly between the crystals: Classic, Three hearts, Kid mode and Play together.'],
   ['Limited Editions', 'One of a kind wings, mounts and elves for each server.'], ['Sky Rally', 'A shared server boss three times a day.'], ['Holiday Shop', 'Winter, Lunar New Year, Carnival and Valentine costumes.']];
 function titleNotice() { popup(`<h2>Notice</h2><ul class="ht-news">${TITLE_NEWS.map(([t, x]) => `<li><b>${esc(t)}</b><span>${esc(x)}</span></li>`).join('')}</ul>`); }
@@ -125,7 +133,7 @@ function titleStart() {
   const show = () => { const f = Math.min(done / total, (Date.now() - t0) / TITLE_LOAD_MIN), pct = Math.round(Math.min(1, f) * 100), el = document.getElementById('htFill'), tx = document.getElementById('htPct');
     if (el) el.style.width = pct + '%'; if (tx) tx.textContent = 'Loading · ' + pct + '%'; return pct; };
   urls.forEach(u => { if (!u || String(u).startsWith('#')) { done++; return; } const im = new Image(); im.onload = im.onerror = () => { done++; }; im.src = u; });
-  const tick = () => { if (screen !== 'title') return; const pct = show(); if (pct >= 100 || Date.now() - t0 > TITLE_LOAD_MAX) { show(); setTimeout(() => { if (screen === 'title') { heroPick = null; heroesBack = 'title'; go('heroes'); } }, 250); return; } requestAnimationFrame(tick); };
+  const tick = () => { if (screen !== 'title') return; const pct = show(); if (pct >= 100 || Date.now() - t0 > TITLE_LOAD_MAX) { show(); setTimeout(() => { if (screen === 'title') { heroPick = htSrvPick; heroesBack = 'title'; go('heroes'); } }, 250); return; } requestAnimationFrame(tick); };
   requestAnimationFrame(tick);
 }
 // Character select: up to three heroes on the left, the chosen one large, Start game.
