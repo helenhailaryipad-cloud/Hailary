@@ -6121,3 +6121,6 @@ and a global 1px gold `outline` drew faint rectangles). CSS "Title screen, secon
 Third look (same day, user: "Reina's name sits in something white; study how the famous games lay out their entry; keep Start"): like the big games
 (logo, the art, one main button, small corner icons) the mist is gone and the hero switch is a corner icon at the top right (`.ht-corner`: face in a gold
 ring, name and level as crisp captions like the home icons); Start stays as and where it was.
+Fourth look (same day, user: "Start was beautiful, keep it; I like the white cloud; raise it, maybe under the tree"): the painted gold Start plate is back
+(its faint rectangle came from a global button `box-shadow`, now none), on a soft white cloud (`.ht-bottom::before`, radial, blurred), lifted to 58% into
+the valley under the great tree, right of Reina's bow and her dragonling (left 64%). The corner icon reads "Lv.N · Heroes".
