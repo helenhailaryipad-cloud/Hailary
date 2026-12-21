@@ -6149,3 +6149,8 @@ own; `titleServers` reads each parked save's `srv`), name, New / Smooth, hero an
 Never name a global `titleSel` (titles.js owns it).
 New hero, same polish (same day, user circled the white name box): the name field is a warm ivory pill with a thin gold rim on a soft cloud, a small
 "NAME" label, the name in Georgia, a round gold dice; the class line smaller (CSS "New hero, same polish").
+Game-style name plate (same day, user: "again a white sausage; polish in the style of the game"): the New hero name sits on the painted winged
+lilac-and-gold `hud-nameplate` (an `<img>` under the input, logo family), the dice a gold coin beside it. Hero select: the figure bigger (scale 1.12)
+and standing on the stone circle (stage left 14%, bottom 12.5%).
+Then (user drew an oval on a photo): the hero stands in the middle of the open glade, taller (stage left 20%, top 4%, scale 1.2; on stages wider than
+5:6 scale 1.05 so the wings are not cut).
