@@ -6112,3 +6112,9 @@ Left icons fit by measuring (same day, user still saw four columns on her screen
 tries three columns with big pictures, then normal (`lf-s1`), then small (`lf-s2`) ones, and keeps the first that stays clear of the pets and Garden;
 only if none fits does it use the old 3-4 column rule. Classes `cols3` / `lf-s1` / `lf-s2` (never plain `s2`: a global `.s2` rule sets left:15%).
 Three columns at 590 x 690, 768 x 950, 820 x 900 / 1000 / 1180, 1024 x 1366 and 1180 x 820.
+
+## Title screen, second look (2026-12-21)
+User: "Start sits on the dragonling, the name in a white frame is not pretty; the first impression decides whether people stay". The hero line and Start
+moved to the lower right over the clouds (`.ht-bottom` right 2%, bottom 3.5%) on a soft light mist (radial gradient, no box), so Reina and her green
+dragonling are free; the name is plain Georgia text by a gold-ringed face ("Reina", never all caps), Start is a clean pale-gold pill (the painted plate
+and a global 1px gold `outline` drew faint rectangles). CSS "Title screen, second look" at the end of `stage.css`.
