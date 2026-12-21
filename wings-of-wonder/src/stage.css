@@ -23611,8 +23611,8 @@ body[data-screen=editions] .ed-room{translate:none!important}
 html body #stage #main .city-hud .city-skills{width:17%!important;column-gap:14%!important}
 /* Home left icons: three columns on tall screens, bigger and brighter (2026-12-21, user: "pale, small, unclear; 3 columns, further down,
    four columns run onto the wings"). */
-html body #stage #main .city-hud .city-left-events[style*="--cols:3"]{--hglyph:min(6.6cqw,4.7cqh);row-gap:2px;justify-content:flex-start!important}
-html body #stage #main .city-hud .city-left-events[style*="--cols:3"] .city-icon{height:calc(var(--hglyph) + var(--hcap) * 2.05 + 4px)!important}
+html body #stage #main .city-hud .city-left-events.cols3{--hglyph:min(6.6cqw,4.7cqh);row-gap:2px;justify-content:flex-start!important}
+html body #stage #main .city-hud .city-left-events.cols3 .city-icon{height:calc(var(--hglyph) + var(--hcap) * 2.05 + 4px)!important}
 html body #stage #main .city-hud .city-left-events .city-icon .city-glyph img{filter:saturate(1.3) contrast(1.1) brightness(1.05) drop-shadow(0 1.5px 2px #2a1a4a66)}
 html body #stage #main .city-hud .city-extra .city-icon .city-glyph img{filter:saturate(1.3) contrast(1.1) brightness(1.05) drop-shadow(0 1.5px 2px #2a1a4a66)}
 /* Schedule (2026-12-21): every timed event by server time (UTC), weekday rotations, what runs now and next */
@@ -23687,3 +23687,7 @@ html body #stage #main .city-hud button.city-clock{position:absolute;left:50%;to
 html body #stage #main .city-hud button.city-clock img{width:26px;height:26px;object-fit:contain}
 html body #stage #main .city-hud button.city-clock b{font:800 15px/1 Arial,sans-serif;color:#2e5a8a}
 @media (max-width:640px){.sch-row{grid-template-columns:78px 40px 1fr auto;gap:6px}.sch-art{width:40px;height:40px}.sch-time b{font-size:14px}.sch-txt span{font-size:11px}}
+/* three columns on shorter screens: normal (s1) and smaller (s2) pictures before falling back to four columns */
+html body #stage #main .city-hud .city-left-events.cols3.lf-s1{--hglyph:min(5.9cqw,4.3cqh)}
+html body #stage #main .city-hud .city-left-events.cols3.lf-s2{--hglyph:min(5.2cqw,3.7cqh)}
+html body #stage #main .city-hud .city-left-events.cols3.lf-s2 .city-icon{height:calc(var(--hglyph) + var(--hcap) * 1.95 + 2px)!important}

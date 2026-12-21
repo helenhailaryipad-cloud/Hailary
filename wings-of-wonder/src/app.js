@@ -1503,7 +1503,19 @@ const cityArtVersion = document.querySelector('meta[name="wonder-release"]')?.co
 function homeCols(n){if(n<=4)return Math.max(1,n);let st=null;try{st=document.querySelector('#stage')}catch{}const tall=!st||!st.clientWidth||st.clientHeight/st.clientWidth>=1.3;
  // Tall screens: three columns down the left side (2026-12-21, user: four columns ran onto the wings), up to 6 rows.
  if(tall&&Math.ceil(n/3)<=6)return 3;const R=tall?5:4;for(const c of [3,4])if(n%c===0&&n/c<=R)return c;return Math.min(4,Math.ceil(n/R))}
-if(typeof window.addEventListener==='function')window.addEventListener('resize',()=>{const e=document.querySelector('.city-left-events');if(e)e.style.setProperty('--cols',homeCols(e.querySelectorAll('.city-top:not(.city-compact) .city-icon,.city-promos .city-icon').length))});
+if(typeof window.addEventListener==='function')window.addEventListener('resize',()=>homeLeftFit());
+// Left icons: three columns whenever they fit above the pets and Garden, else the old 3-4 column rule (2026-12-21, user saw four columns
+// on her iPad: the tall-stage ratio test missed a stage that is only a little taller than wide). Measured after every home render.
+function homeLeftFit(){try{
+ const e=document.querySelector('.city-left-events');if(!e)return;
+ const icons=[...e.querySelectorAll('.city-icon')].filter(x=>x.offsetParent),n=icons.length;if(n<=4)return;
+ const set=c=>{e.style.setProperty('--cols',c);e.classList.toggle('cols3',c===3)};
+ const pets=[...document.querySelectorAll('.city-pet')].map(p=>p.getBoundingClientRect()).filter(r=>r.width),g=document.querySelector('.city-garden'),gTop=g?g.getBoundingClientRect().top:1e9;
+ const hits=()=>icons.some(x=>{const r=x.getBoundingClientRect();if(!r.width)return false;if(r.bottom>gTop-4)return true;
+  return pets.some(p=>{const sx=p.width*.14,sy=p.height*.1;return r.left<p.right-sx&&r.right>p.left+sx&&r.bottom>p.top+sy&&r.top<p.bottom-sy})});
+ if(Math.ceil(n/3)<=7)for(const k of ['','lf-s1','lf-s2']){set(3);e.classList.remove('lf-s1','lf-s2');if(k)e.classList.add(k);if(!hits())return}
+ e.classList.remove('lf-s1','lf-s2');const c=homeCols(n);set(c===3?4:c);
+}catch{}}
 function homeGacha(){if(typeof Rites==='undefined')return '';try{const r=Rites.rite(Rites.period());
  // Star Rites as a home icon like the others (2026-12-18, user: the square card was "limp, not noticeable"): painted altar left-rites and the red dot for a free pull (the time left is in the room).
  return `<button class="city-icon city-rites" onclick="go('rites')" aria-label="Star Rites: ${esc(r.name)}"><span class="city-glyph"><img src="${artPath('left-rites')}" alt="">${cityDue('gacha')?'<i class="city-notice" aria-hidden="true">!</i>':''}</span><span class="city-caption">Star Rites</span></button>`}catch{return ''}}
@@ -1652,7 +1664,7 @@ function home(){
  $('#main').innerHTML=`<section class="city-hud" data-expanded="${cityExpanded}" style="${placeBgStyle()}"><button class="city-status pf2" onclick="go('profile')" aria-label="Profile: ${esc(S.name)}, level ${level()}, power ${fmt(st.power)}"><img class="pf2-face" src="${reinaFaceUrl()||artPath('reina-avatar')}" alt=""><img class="pf2-plate" src="${artPath('hud-profile')}" alt="">${S.supreme?.frame&&typeof frameArt==='function'?frameArt(S.supreme.frame,false,'pf-city'):''}<span class="pf2-band"><b>${esc(S.name)}</b><span class="${fmt(st.power).length>11?'pf2-long':''}"><i>⚔&#xFE0E;</i>${fmt(st.power)}</span></span><i class="pf2-xp"><u style="width:${Math.min(100,(p=>p.cur/p.need*100)(WonderProgress.into(S.xp)))}%"></u></i><i class="pf2-flame"></i><i class="pf2-shine"></i><span class="pf2-lv">${level()}</span></button>${xpPotHome()}
  ${typeof patronHome==='function'?patronHome():`<button class="city-rank" onclick="go('rankings')"><img src="${artPath('hud-rank')}" alt="">Rank</button>`}<div class="city-wallet"><span class="cw-free" title="Moon Pearls"><img src="${artPath('ui-pearl')}" alt="Moon Pearls">${fmt(S.pearls||0)}</span><button class="cw-paid" onclick="go('topup')" aria-label="Prisms, top up"><img src="${artPath('ui-prism')}" alt="Prisms">${fmt(S.scales)}<i>+</i></button></div>${typeof scheduleHome==='function'?scheduleHome():''}<button class="city-place" onclick="go('worldMap')"><img src="${artPath('place-map')}" alt="">${esc(placeNow().name)}</button>
  ${typeof rankRushHome==='function'&&rankRushHome()||`<button class="city-event" onclick="go('rankings')"><img src="${artPath('hud-event')}" alt=""><small>Hall of Wonders</small><strong>${esc(S.name)}</strong></button>`}
- <div class="city-left-events" style="--cols:${hCols}"><div class="city-top">${evH}</div><div class="city-top city-compact">${short.map(item=>cityIcon(item,'left-')).join('')}${homeGacha()}</div>
+ <div class="city-left-events${hCols===3?' cols3':''}" style="--cols:${hCols}"><div class="city-top">${evH}</div><div class="city-top city-compact">${short.map(item=>cityIcon(item,'left-')).join('')}${homeGacha()}</div>
  <button class="city-fold" aria-label="${cityExpanded?'Hide events':'Show events'}" aria-expanded="${cityExpanded}" aria-controls="city-promotions" onclick="foldCityMenu(this)"><span class="city-fold-disc" aria-hidden="true"></span></button>
  <div id="city-promotions" class="city-promos">${prH}</div></div>
  <div class="city-extra"><button class="city-icon" onclick="go('fishing')" aria-label="Fishing"><span class="city-glyph"><img class="city-fish" src="assets/generated/fishing-crowned-goldfish.webp" alt=""></span><span class="city-caption">Fishing</span>${fishBadge()}</button>${[['isle-skyship','Isle Expedition','isleArena'],['cloud-war-citadel','Cloud War','cloudWar']].map(item=>cityIcon(item)).join('')}${typeof gatherHomeIcon==='function'?gatherHomeIcon():''}</div>
@@ -1662,7 +1674,7 @@ function home(){
  <div class="city-quick">${cityTool('rewards','Rewards',"homeMenu('claim',this)")}${cityTool('upgrade','Upgrade',"go('powerHall')")}</div>
  <button class="city-garden" aria-label="Sky Garden" onclick="if(event.target.closest('.city-dish'))gardenTab='cook';go('garden')"><img src="${artPath('garden-icon')}" alt="">${homeTry(()=>Garden.due(S))?'<i class="city-notice" aria-hidden="true">!</i>':''}<small>Garden</small>${homeDishBuffs()}</button><button class="city-icon city-minigames corner" onclick="go('games')" aria-label="Mini Games"><span class="city-glyph"><img src="${artPath('comp-minigames-icon')}" alt=""></span><span class="city-caption">Mini Games</span></button><button class="city-reward" aria-label="Challenge" onclick="go('cityExplore')"><img src="${artPath('left-explore')}" alt=""><small>Challenge</small></button>${typeof homeNextTask==='function'?homeNextTask():`<button class="city-quest" onclick="go('quests')"><img src="${artPath('hud-quest')}" alt=""> Quest Board</button>`}
  ${homeChat()}${cityDrawerMarkup()}<div class="city-dock">${cityGroups[2].map(item=>cityIcon(item)).join('')}</div></section>`;
- rideWingsFit();homeRightFit();if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>homeRightFit());
+ rideWingsFit();homeLeftFit();homeRightFit();if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>{homeLeftFit();homeRightFit()});
 }
 // Right column never piles up (2026-12-19, user photo: the evening Gathering icon "Ball" hid under Daily in landscape): the
 // icons start under the Ranking Rush card and Daily ... start under the last icon; when that would run into the Auto / pet

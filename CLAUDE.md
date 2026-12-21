@@ -6108,3 +6108,7 @@ Mini game event every 2 days now (user: "every day something else, or every 2 da
 Mini games open all the time for now (same day, user: "Emilio loves to play them any time; later, for all servers, by time"): `MINI_ALWAYS` true
 (app.js) opens Pet Merge outside its turn too (the others were always open); the event game (ranking, prize pet) still changes every 2 days and the
 Schedule says so. For real servers set `MINI_ALWAYS` false (Pet Merge only on its turn; time-limit the others then).
+Left icons fit by measuring (same day, user still saw four columns on her screen): `homeLeftFit()` (app.js, after every home render and on resize)
+tries three columns with big pictures, then normal (`lf-s1`), then small (`lf-s2`) ones, and keeps the first that stays clear of the pets and Garden;
+only if none fits does it use the old 3-4 column rule. Classes `cols3` / `lf-s1` / `lf-s2` (never plain `s2`: a global `.s2` rule sets left:15%).
+Three columns at 590 x 690, 768 x 950, 820 x 900 / 1000 / 1180, 1024 x 1366 and 1180 x 820.
