@@ -23999,3 +23999,19 @@ html body #modal .sp-pop .sp-rock{width:124px;height:100px;
 html body #modal .sp-pop .sp-isl.fog .sp-rock{background:radial-gradient(58% 34% at 50% 62%,#ffffff 0,#eef2fa 55%,#fff0 74%),radial-gradient(40% 26% at 30% 58%,#fff 0,#fff0 70%),radial-gradient(40% 26% at 72% 58%,#fff 0,#fff0 70%)!important}
 html body #modal .sp-pop .sp-isl.on .sp-name{color:#8a5a10}
 html body #modal .sp-pop .sp-rock img{margin-bottom:30px}
+/* Herald: event reminder banner on the home screen (2026-12-21) */
+#stage>.herald{position:absolute;z-index:60;left:50%;top:calc(env(safe-area-inset-top,0px) + 9.5%);width:min(86%,440px);display:flex;align-items:center;gap:10px;
+  padding:7px 8px 7px 10px;border-radius:16px;border:1.5px solid #e2bf6e;background:linear-gradient(#fffdf6f2,#fff1d4f2);box-shadow:0 6px 18px #2a4a7a33;
+  font-family:Arial,sans-serif;color:#4a3410;transform:translate(-50%,-14px);opacity:0;transition:transform .45s cubic-bezier(.2,.9,.3,1.2),opacity .35s ease;pointer-events:none}
+#stage>.herald.in{transform:translate(-50%,0);opacity:1}
+#stage>.herald.out{transform:translate(-50%,-10px);opacity:0;transition:transform .4s ease,opacity .4s ease}
+#stage>.herald.live{border-color:#7fbf6c;background:linear-gradient(#fbfff4f2,#e6f6d8f2)}
+#stage>.herald img{flex:none;width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 2px 3px #2a4a7a33)}
+#stage>.herald .hd-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+#stage>.herald .hd-tx b{font-size:15px;font-weight:800;color:#3a2a10;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stage>.herald .hd-tx small{font-size:12px;font-weight:700;color:#7a5a2a;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#stage>.herald.live .hd-tx small{color:#2f7a3c}
+#stage>.herald .hd-go{pointer-events:auto;flex:none;min-height:0;min-width:56px;padding:7px 12px;border-radius:999px;border:1px solid #c79a3a;background:linear-gradient(#fff4c6,#f3d47e);
+  color:#4a2e08;font:800 14px Arial,sans-serif;text-shadow:none;box-shadow:none;transform:none}
+#stage>.herald .hd-go::before,#stage>.herald .hd-go::after{display:none}
+body:not([data-screen=home]) #stage>.herald{display:none}

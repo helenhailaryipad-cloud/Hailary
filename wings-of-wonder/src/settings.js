@@ -5,7 +5,7 @@
 // Autoplay (dungeon auto battle, auto devour). Settings belong to the DEVICE (localStorage `wow-settings`), not to the save.
 const WowSettings = {
   key: 'wow-settings',
-  defaults: { idle: 10, rumors: 0, glow: 1, motion: 1, fx: 1, fps: 60, music: 30, sound: 60 },
+  defaults: { idle: 10, rumors: 0, herald: 1, glow: 1, motion: 1, fx: 1, fps: 60, music: 30, sound: 60 },
   idles: [3, 10, 30, 0], // minutes without a touch before power saving; 0 = never
   presets: [
     ['saving', 'Power Saving', { glow: 0, motion: 0, fx: 0, fps: 30 }],
@@ -85,7 +85,7 @@ function setBody() {
     <h4 class="set-h">Sound</h4>${setVolRow('music', 'Music', 'A calm tune in the background')}${setVolRow('sound', 'Sound effects', 'Taps, hits, rewards, victories')}
     <h4 class="set-h">Power saving</h4><p class="set-note">Dims the screen when nobody touches it.</p>
     <div class="set-chips">${WowSettings.idles.map(m => `<button aria-pressed="${v.idle === m}" onclick="setPut('idle',${m})">${m ? 'After ' + m + 'm' : 'Never'}</button>`).join('')}</div>
-    <h4 class="set-h">Game settings</h4>${setRow('Hide chat strip', setSw(v.rumors === 1, `setPut('rumors',${v.rumors === 1 ? 0 : 1})`, 'Hide chat strip'), 'The chat lines on the home screen and under fights')}`;
+    <h4 class="set-h">Game settings</h4>${setRow('Hide chat strip', setSw(v.rumors === 1, `setPut('rumors',${v.rumors === 1 ? 0 : 1})`, 'Hide chat strip'), 'The chat lines on the home screen and under fights')}${setRow('Event reminders', setSw(v.herald !== 0, `setPut('herald',${v.herald !== 0 ? 0 : 1})`, 'Event reminders'), 'A small banner on the home screen when a timed event is about to start')}`;
 }
 function setDraw() {
   const tabs = [['basic', 'Basic'], ['visual', 'Visual quality'], ['auto', 'Autoplay']];

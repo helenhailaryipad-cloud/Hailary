@@ -6239,3 +6239,12 @@ open islands low and bright with three lanterns (its three steps: grey = to do, 
 ready, the hero's face on the lowest island ("You are here"); the next two locked ones show picture + level; farther ones are clouds with a "?" and a
 riddle line (`SP_TEASE`, picked by id) until they are 10 levels away. A tap on an open island opens its card: one-line story (first sentence of its
 text) and the three lantern rows with gift, Claim / Go. The home card reads "Sky Path". Rules (`Unlocks.steps`, `pay`, `claim`) unchanged.
+
+## Herald: event reminder banner (2026-12-21)
+User: "each event pops up on the main window for 5-10 seconds to remind that it is there / the next one comes; or a red dot?" (chose the banner).
+End of `src/schedule.js` (`heraldTick` every 10 s, `heraldDue`, CSS "Herald" `#stage>.herald`): on the HOME screen a slim light banner slides in under
+the power plate (picture, name, "Starts in 4m · ..." or "Live now · ...", Go) 5 minutes before a timed event (`HERALD_SOON`) and when it starts (up to
+`HERALD_LATE` 10 min in), once per window and phase, and leaves by itself after `HERALD_SHOW` 6.5 s; it never blocks taps, waits while a pop-up / the
+beginner tips / another screen is open, shows events one at a time. Events from `Schedule.today` (`HERALD_IDS`: Cloud War windows, Sky Rally, the evening
+Gathering, Forgotten Realm, Oath ceremony, Fishing hours) plus a new Star Rite (first 6 h of a period). Locked systems never herald. Seen keys per device
+(localStorage `wow-herald`), Settings -> Basic "Event reminders" (`WowSettings` `herald`). Red dots stay as they are.
