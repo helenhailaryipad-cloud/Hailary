@@ -23718,3 +23718,11 @@ html body #stage #main .city-hud .city-left-events.cols3.lf-s2 .city-icon{height
 .ht-room .ht-bottom{left:64%;width:min(52cqw,36cqh)}
 .ht-room .ht-bottom::before{background:radial-gradient(closest-side,#fffdf6f5 0%,#fffaf0d8 40%,#fff8ea80 66%,#fff8ea00 100%)}
 .ht-room .ht-bottom::before{left:-26%;right:-26%;top:-95%;bottom:-95%;background:radial-gradient(closest-side,#ffffff 0%,#fffdf6f0 34%,#fffaf0a0 62%,#fff8ea00 100%);filter:blur(4px)}
+/* Hero select, same polish as the title (2026-12-21): names in normal case, the name card is plain text on a soft white cloud (no white box),
+   no faint rectangles around Play or the hero cards (global button box-shadow / outline). */
+#stage #main .hs-room button{outline:none!important}
+#stage #main .hs-room .hs-go{box-shadow:none!important;border-radius:0}
+.hs-room .hs-info{position:relative;isolation:isolate;background:none;box-shadow:none;padding:6px 22px}
+.hs-room .hs-info::before{content:'';position:absolute;inset:-70% -30%;z-index:-1;pointer-events:none;filter:blur(4px);
+ background:radial-gradient(closest-side,#ffffff 0%,#fffdf6ee 36%,#fffaf09a 62%,#fff8ea00 100%)}
+.hs-room .hs-info b{font-weight:700;color:#a8521a}.hs-room .hs-info small{color:#3a3a5a;font-weight:800}

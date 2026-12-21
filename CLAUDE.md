@@ -6124,3 +6124,5 @@ ring, name and level as crisp captions like the home icons); Start stays as and 
 Fourth look (same day, user: "Start was beautiful, keep it; I like the white cloud; raise it, maybe under the tree"): the painted gold Start plate is back
 (its faint rectangle came from a global button `box-shadow`, now none), on a soft white cloud (`.ht-bottom::before`, radial, blurred), lifted to 58% into
 the valley under the great tree, right of Reina's bow and her dragonling (left 64%). The corner icon reads "Lv.N · Heroes".
+Hero select, same polish (same day, user screenshot): names in normal case (`heroNice` in heroes.js: all-caps REINA reads "Reina"), the name card under
+the figure is plain text on the same soft white cloud (no white box), no faint rectangles around Play or the hero cards (CSS "Hero select, same polish").
