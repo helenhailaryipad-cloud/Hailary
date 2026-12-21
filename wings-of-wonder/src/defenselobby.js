@@ -96,7 +96,7 @@ const DefLobby = {
     if (id === 'tdRally') return g.hp >= g.hpMax ? 'Crystal is whole' : '';
     return '';
   },
-  recoverText() { return 'Chances come back at 00:00 (full), 12:00 and 18:00 local time (up to ' + this.maxChances + ' stored)'; },
+  recoverText() { return this.maxChances + ' chances a day · back at 12:00 and 18:00'; },
   practiceNote() { return '<p class="wr-practice">Practice run: no chances were left. Chances come back at 00:00, 12:00 and 18:00 (local time); a Grove Ticket adds one.</p>'; },
   record(s, score, now = Date.now()) {
     const v = this.state(s, now), n = Math.max(0, Math.floor(score || 0));
@@ -189,13 +189,12 @@ function showDefenseLobby() {
       <button class="dfl-prembadge" onclick="dflGo('pass')">${denPlain}${DefLobby.readyPass(v).length ? '<i class="dfl-dot"></i>' : ''}${uiIcon('laurel')}<span>Premium</span></button></div>
     <div class="dfl-center">
       <h1 class="dfl-title">Guard the Grove</h1><small class="dfl-sub">Castle Defense · ${TD_WAVES} waves</small>
-      <div class="dfl-plate"><span>My Point: <b>${fmt(v.total)}</b></span><span>My Rank: <b>${rank || '—'}</b></span></div>
+      <div class="dfl-plate"><span>My points: <b>${fmt(v.total)}</b></span><span>My Rank: <b>${rank || '—'}</b></span></div>
       <div class="dfl-stats"><div><small>Best run</small><b>${fmt(v.best)}</b><em>points</em></div><div><small>Fastest clear</small><b>${best}</b><em>20 waves</em></div></div>
-      <div class="dfl-chances">Remaining chance(s): <b class="${c ? '' : 'none'}">${c}/${DefLobby.maxChances}</b><button onclick="dflTicketPop()" aria-label="Use a Grove Ticket">${denPlain}+${DefLobby.bagN(S, 'tdTicket') ? '<i class="dfl-dot"></i>' : ''}</button></div>
+      <div class="dfl-chances">Chances today: <b class="${c ? '' : 'none'}">${c}/${DefLobby.maxChances}</b><button onclick="dflTicketPop()" aria-label="Use a Grove Ticket">${denPlain}+${DefLobby.bagN(S, 'tdTicket') ? '<i class="dfl-dot"></i>' : ''}</button></div>
       <div class="dfl-modes">${Object.keys(TD_MODES).map(k => `<button class="${md === k ? 'on' : ''}" onclick="dflMode('${k}')">${denPlain}<b>${TD_MODES[k].name}</b></button>`).join('')}</div>
       <small class="dfl-modeline">${TD_MODES[md].line}</small>
       <button class="dfl-start" onclick="dflStart()">${denPlain}<b>Start</b>${md === 'kid' ? '<small>Kids mode</small>' : c ? '' : '<small>No chances left · practice run</small>'}</button>
-      <small class="dfl-recover">${DefLobby.recoverText()}</small>
       ${due ? '<button class="dfl-claim" onclick="dflClaimAll()">' + denPlain + 'Claim all rewards</button>' : ''}</div>`;
   $('#main').innerHTML = `<section class="dfl-room p-${dflPage}"><img class="dfl-bg" src="${artPath('td2-cover')}" alt="">${top}${body}${navHtml}</section>`;
 }
@@ -203,7 +202,13 @@ function dflGo(p) { dflPage = p; showDefenseLobby(); }
 function dflStart() { dflPage = 'home'; openScreen('defense'); }
 function dflMode(k) { try { localStorage.setItem('wow-def-mode', k); } catch (e) {} showDefenseLobby(); }
 function dflRules() {
-  dflPop(`<h2>Guard the Grove</h2><ol class="dfl-rules"><li>Zombies walk the road from the crypt to your gate. Pick hero cards between waves; each hero has one job (cannon, water that slows, coins, mortar, lightning, drum).</li><li>Three modes: Kids (easier, a leak never hurts the gate, just for fun), Normal (daily rewards) and Ranked (a little harder; clear all 20 waves as fast as you can: your clear time is your place in the ranking, and Start now calls the next wave early).</li><li>Coins come only when a wave is cleared (a little more every wave), and each Jingle goblin adds more by its level. Refresh deals a new hand for 15 coins.</li><li>Two equal heroes merge into one of the next level (up to Lv. 5; see the Gallery).</li><li>Every level of the run gives a skill: pick one of three.</li><li>${DefLobby.recoverText()}. A Grove Ticket adds a chance.</li><li>Cards (Recruit, Reshuffle, Insight, Rally) help during a run; each has a limit per run.</li><li>Rankings go by the fastest clear of all ${TD_WAVES} waves in Ranked mode. Single Run Rewards and Grove Gifts count the points of your runs this week.</li><li>The week resets on Monday 00:00 UTC. Unused cards stay in your bag.</li></ol>`);
+  const pic = (n, w = 64, h = 64) => `<span class="dfr-pic td2" style="width:${w}px;height:${h}px;${td2CardBg(n, w, h)}"></span>`;
+  dflPop(`<h2>How to play</h2><div class="dfr-steps">
+    <div class="dfr-step"><div class="dfr-art">${pic('slug-walk', 110, 70)}</div><p><b>Stop the zombies</b>They walk to your gate.</p></div>
+    <div class="dfr-step"><div class="dfr-art">${pic('dwarf-1-shoot', 48, 56)}<i>+</i>${pic('dwarf-1-shoot', 48, 56)}<i>=</i>${pic('dwarf-2-shoot', 56, 64)}</div><p><b>Merge heroes</b>Two alike make a stronger one.</p></div>
+    <div class="dfr-step"><div class="dfr-art">${pic('goblin-1-shoot')}<span class="dfr-coin"></span></div><p><b>Win coins</b>Every cleared wave pays. Buy new cards.</p></div></div>
+    <div class="dfr-modes"><span><b>Kids</b>just for fun</span><span><b>Normal</b>daily rewards</span><span><b>Ranked</b>fastest 20 waves wins</span></div>
+    <p class="dfr-foot">${DefLobby.recoverText()}</p>`);
 }
 function dflTicketPop() {
   const have = DefLobby.bagN(S, 'tdTicket'); dflQty = Math.max(1, Math.min(dflQty, have || 1));

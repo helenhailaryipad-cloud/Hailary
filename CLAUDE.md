@@ -6252,3 +6252,9 @@ Gathering, Forgotten Realm, Oath ceremony, Fishing hours) plus a new Star Rite (
 ## Rule lists left-aligned (2026-12-21)
 User circled ragged gaps in the Castle Defense rules: the lines of a numbered list were centred. Every `ol` and class-less `ul` in a pop-up
 reads from the left with the numbers in one gold column (CSS "Rule lists in pop-ups read from the left" at the end of `stage.css`).
+
+## Rules text: 2-3 short lines, with pictures (2026-12-21)
+User about the nine-point Castle Defense rules: "nobody will ever read this much text; 2-3 sentences, what the difference is, what the point is;
+check how text is written". RULE: a rules / how-to pop-up is a few picture steps with a bold 2-3 word head and one short line each (Castle Defense:
+Stop the zombies / Merge heroes / Win coins + mode chips + one foot line, `dflRules`, CSS `.dfr-*`). Long numbered lists are out. Lobby line
+"Chances today: n/2", no repeat line under Start, title smaller so the "?" does not cover it.
