@@ -6193,3 +6193,5 @@ Coins only for a cleared wave (same day, user: "money is given for passing the l
 nothing; a cleared wave pays `tdWaveCoins(w)` 12 + wave (Treasure Hunter +20% each) plus every Jingle goblin by level `TD_JINGLE` 6 / 12 / 20 / 30 / 45
 (Fat Purse +25% each), shown "+n" over each goblin; Jingle earns nothing during a wave. Start 15 coins, Refresh 15: after wave 1 ~34 coins with one
 Jingle. Rules card says so. Placeholders.
+Castle Defense a little harder (2026-12-21, user: "they kill too fast, raise the difficulty a little"): zombie health `defenseFoeHp(w)` =
+(46 + 22w) x 1.21^w (was 38 + 20w), about +20% on every wave. Test bots (16 seeds) reach wave 14-19, 1 of 16 wins (was 17-19, 2 of 16). Placeholders.

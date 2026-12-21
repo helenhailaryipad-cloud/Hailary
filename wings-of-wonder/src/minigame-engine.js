@@ -111,7 +111,7 @@ const TD_PERKS=[
  {id:'ward',rar:'c',name:'Gate Ward',icon:'shield',max:3,text:'Gate +2 health now'}];
 function tdPerk(g,id){return (g&&g.perks&&g.perks[id])||0;}
 function defenseXpNeed(l){return 22+10*l;}
-function defenseFoeHp(w){return Math.round((38+w*20)*Math.pow(1.21,w));}
+function defenseFoeHp(w){return Math.round((46+w*22)*Math.pow(1.21,w));}
 function defenseFoeCount(w){return 6+Math.floor(w*1.4);}
 function defenseCrit(g){return {chance:.05+.08*tdPerk(g,'crit'),mult:1.5+.2*tdPerk(g,'critdmg')};}
 function defenseGainXp(g,n){g.xp+=n*(1+.2*tdPerk(g,'xp'));while(g.xp>=defenseXpNeed(g.lvl)){g.xp-=defenseXpNeed(g.lvl);g.lvl++;g.perkDue=(g.perkDue||0)+1;}defenseNextPerk(g);}
