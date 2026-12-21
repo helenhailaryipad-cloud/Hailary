@@ -5,8 +5,8 @@
 // with a padlock chip and "Opens at Lv. N" instead of Go. Back in a room opened from here returns to the Guide (once).
 const Guide = {
   sections: [
-    { id: 'battle', name: 'Battle', pic: 'hud-combat', line: 'Fight bosses for gear and EXP.', cards: [
-      { name: 'Guardian Hunt', pic: 'hud-hunting', go: "go('dungeons')", text: 'Bosses that drop gear. Energy refills at 00:00.' },
+    { id: 'battle', name: 'Battle', pic: 'skill-normal', line: 'Fight bosses for gear and EXP.', cards: [
+      { name: 'Guardian Hunt', pic: 'guardian-t9', go: "go('dungeons')", text: 'Bosses that drop gear. Energy refills at 00:00.' },
       { name: 'Auto battle', pic: 'tool-auto', go: "go('dungeons')", text: 'Tap Auto: your hero fights by herself.' },
       { name: 'EXP Forest', pic: 'hud-quest', go: "go('expLobby')", text: 'The fastest EXP. Two entries a day.' },
       { name: 'Challenge', pic: 'hud-challenge', go: "go('cityExplore')", text: 'Clear stages; gold and EXP pile up offline.' },
@@ -14,7 +14,7 @@ const Guide = {
       { name: 'Gear halls', pic: 'realm-solo', wide: 1, u: 'hall-solo', go: "rlPick('solo');realmFrom='dungeons';go('realms')", text: 'Bosses that drop gear of your tier.' },
       { name: 'Sky Arena', pic: 'hud-rank', go: "go('cityGameplay');playSection=3;cityGameplay()", text: 'Duel other adventurers; rewards at 22:00.' },
       { name: 'Sky Rally', pic: 'rally-boss', u: 'rally', go: "go('skyRally')", text: 'A shared boss three times a day.' },
-      { name: 'Cloud War', pic: 'hud-cloud', u: 'cloud', go: "go('cloudWar')", text: 'Take sky cities with your faction.' },
+      { name: 'Cloud War', pic: 'cloud-def-boss', u: 'cloud', go: "go('cloudWar')", text: 'Take sky cities with your faction.' },
       { name: 'Rank Advance', pic: 'forge-advSigil', go: "advanceOpen('home')", text: 'Each rank raises every stat.' }
     ] },
     { id: 'gear', name: 'Gear', pic: 'hud-gear', line: 'Ten pieces of gear carry most of your power.', cards: [
@@ -43,7 +43,7 @@ const Guide = {
       { name: 'Rainbow Bridge', pic: 'forge-rbwShard', u: 'rainbow', go: "rainbowOpen('guide')", text: 'Light seven arches one by one.' },
       { name: 'Moonbloom Terrace', pic: 'forge-mbPrism', u: 'moonbloom', go: "moonbloomOpen('guide')", text: 'Grow star flowers for the Moon Vase.' },
       { name: 'Celestial Atlas', pic: 'forge-caLens', u: 'atlas', go: "atlasOpen('guide')", text: 'Light stars, wake constellation spirits.' },
-      { name: 'Starlit Loom', pic: 'sl-th-g5', u: 'loom', go: "loomOpen('guide')", text: "Threads of light on nine cells: one colour in a row, column or diagonal lights a line. Spin three into a better one; Weaver's Spire gives them." },
+      { name: 'Starlit Loom', pic: 'sl-th-g5', u: 'loom', go: "loomOpen('guide')", text: 'One colour in a line lights it up.' },
       { name: 'Zephyr Choir', pic: 'zephyr-fox', u: 'zephyr', go: "zephyrOpen('guide')", text: 'Raise five wind spirits evenly.' },
       { name: 'Spirit Gear', pic: 'hud-skin', go: "go('citySkin')", text: 'Seven rooms that grow with their materials.' },
       { name: 'Fashion', pic: 'hud-fashion', go: "go('fashion')", text: 'Gowns, hair, bows and wings.' }
@@ -58,11 +58,11 @@ const Guide = {
     { id: 'daily', name: 'Daily', pic: 'tool-rewards', line: 'Most rewards renew at 00:00 UTC.', cards: [
       { name: 'Twin Mirage', pic: 'forge-mirShard', u: 'mirage', go: "mirageOpen('run','guide')", text: 'A daily boss with a partner.' },
       { name: 'Friendship', pic: 'drawer-pact', u: 'pact', go: "pactOpen('pact','guide')", text: 'Become friends: outfits and a bonus.' },
-      { name: 'Daily Must-Do', pic: 'mustdo-bag-1', go: "go('mustdo')", text: "Today's list: each activity gives Activity points, with chests at 60 … 300. Missed days can be retrieved." },
+      { name: 'Daily Must-Do', pic: 'mustdo-bag-1', go: "go('mustdo')", text: 'Today\'s list; Activity opens chests.' },
       { name: 'Wayfarer Quests', pic: 'hud-bounty', go: "go('cityTrail')", text: 'Daily quests in three tiers.' },
       { name: 'Daily Blessings', pic: 'hud-benefits', go: "go('blessings')", text: 'Sign in every day for gifts.' },
       { name: 'Boss Roulette', pic: 'wheel-emerald', go: 'openBossWheel()', text: 'Bosses beaten today give spins.' },
-      { name: 'Ranking Rush', pic: 'hud-rush', u: 'rankRush', go: "go('rankRush')", text: "A daily upgrade race with a new theme each weekday. Spend that day's material to climb." },
+      { name: 'Ranking Rush', pic: 'hud-rush', u: 'rankRush', go: "go('rankRush')", text: 'A daily upgrade race, new theme each day.' },
       { name: 'Sky Garden', pic: 'garden-icon', u: 'garden', go: "go('garden')", text: 'Plant, farm, craft and cook.' },
       { name: 'Mini Games', pic: 'comp-minigames-icon', go: "go('games')", text: 'Two rewarded runs a day each.' },
       { name: 'Fishing', pic: 'cover-fishing', u: 'fishing', go: "go('fishing')", text: 'Cast, reel and collect fish cards.' },
@@ -71,7 +71,7 @@ const Guide = {
     { id: 'guild', name: 'Guild', pic: 'hud-clan', line: 'Guildmates make you stronger together.', cards: [
       { name: 'Guild', pic: 'hud-clan', u: 'guild', go: "go('cityGuild')", text: 'Join a guild: sign in and donate.' },
       { name: 'Academy', pic: 'drawer-clan', u: 'guild', go: "guildPage='Academy';go('cityGuild')", text: 'Contribution buys lasting stats.' },
-      { name: 'Guild Beast', pic: 'hud-siege', u: 'guild', go: "guildPage='Beast';go('cityGuild')", text: "Three attacks a day on the guild's beast. The reward follows your damage rank." },
+      { name: 'Guild Beast', pic: 'hud-siege', u: 'guild', go: "guildPage='Beast';go('cityGuild')", text: 'Three attacks a day; reward by damage.' },
       { name: 'Guild Quests', pic: 'gquest-board', wide: 1, u: 'guild', go: "go('guildQuests')", text: 'Daily quests and Activity chests.' },
       { name: 'Guild War', pic: 'gwar-keep', u: 'guild', go: "guildPage='War';go('cityGuild')", text: 'Take strongholds for a week.' },
       { name: 'Ally Help', pic: 'hud-ally1', go: "go('allyHelp')", text: 'Help friends; earn Help Badges.' }

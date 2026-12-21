@@ -203,9 +203,9 @@ for (const key of ASCENT.order) {
   const m = ASCENT.mul[key], up = o => { for (const k of ASCENT.flat) if (o[k]) o[k] = Math.round(o[k] * m); };
   up(c.perLv); for (const f of c.feeds) up(f.give); for (const l of c.looks) up(l.stats);
   c.items = {
-    [c.ess]: { id: c.ess, name: c.name + ' Essence', kind: c.name + ' Material', rarity: 'p', text: 'Raises the ' + c.name + '\'s Blessing Points by 10. Use it in the ' + c.name + ' room. ' + c.dun.name + ' (Gameplay, Material) gives it.' },
-    ...Object.fromEntries(c.feeds.map(f => [f.id, { id: f.id, name: f.name, kind: c.name + ' Material', rarity: f.pct ? 'r' : 'o', text: 'Use in the ' + c.name + ' room for good: ' + Object.entries(f.give).map(([k, n]) => (typeof WG_STAT !== 'undefined' && WG_STAT[k] || k) + ' +' + n).join(', ') + (f.pct ? ', ' + c.bonusName + ' +' + f.pct + '%. Limit: 1 per ten ' + c.name + ' levels.' : '. Limit: 10 per ' + c.name + ' level.') + ' ' + c.dun.name + ' gives it.' }])),
-    ...Object.fromEntries(c.looks.map(m => [m.item, { id: m.item, name: m.name, kind: c.name + ' Look · ' + m.rar, rarity: m.rar === 'SSR' ? 'o' : 'r', text: 'Activates the ' + m.rar + ' ' + c.thing + ' ' + m.name + ' in the ' + c.name + ' room (Morphing); one more copy lights a star (up to 20), each star adds its stats once more. ' + (m.rar === 'SSR' ? c.dun.name + ' and dungeon guardians.' : 'Only from Star Rites.') }]))
+    [c.ess]: { id: c.ess, name: c.name + ' Essence', kind: c.name + ' Material', rarity: 'p', text: '+10 Blessing Points for the ' + c.name + ' level. From ' + c.dun.name + ' (Material).' },
+    ...Object.fromEntries(c.feeds.map(f => [f.id, { id: f.id, name: f.name, kind: c.name + ' Material', rarity: f.pct ? 'r' : 'o', text: Object.entries(f.give).map(([k, n]) => (typeof WG_STAT !== 'undefined' && WG_STAT[k] || (typeof WonderGear !== 'undefined' && WonderGear.labels || {})[k] || k) + ' +' + n).join(', ') + (f.pct ? ', ' + c.bonusName + ' +' + f.pct + '% for good; limit 1 per 10 levels.' : ' for good; limit 10 a level.') + ' From ' + c.dun.name + '.' }])),
+    ...Object.fromEntries(c.looks.map(m => [m.item, { id: m.item, name: m.name, kind: c.name + ' Look · ' + m.rar, rarity: m.rar === 'SSR' ? 'o' : 'r', text: 'Unlocks this ' + m.rar + ' ' + c.thing + ' look; each copy adds a star (max 20). ' + (m.rar === 'SSR' ? c.dun.name + ' and guardians.' : 'Star Rites only.') }]))
   };
   Object.setPrototypeOf(c, AscentBase);
   c.screen = key + 'Room'; ASCENT.screens[c.screen] = key;

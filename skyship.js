@@ -44,8 +44,8 @@ const Skyship = {
     { id: 'whale', name: 'Moonwhale Shoal', r: 2, rank: 5, h: 8, give: { svSilk: 1, svTimber: 10 }, odds: { svSilk: .3 }, chart: { penetration: 1100 } },
     { id: 'dawn', name: 'Dawncrown Isle', r: 2, rank: 6, h: 8, give: { svTimber: 16, svSilk: 1, svShard: 5, pearls: 1500 }, odds: {}, chart: { defense: 1100 } }],
   items: {
-    svTimber: { name: 'Sky Timber', kind: 'Skyship Material', rarity: 'p', text: 'Pale magical planks that float on air. Raise a part of your skyship. Cloudreach Shipyard (Gameplay, Material) and voyages give it.' },
-    svSilk: { name: 'Cloud Silk', kind: 'Skyship Material', rarity: 'o', text: 'Thread spun from morning clouds. A ship part needs 3 / 6 / 9 to break through Lv. 50 / 100 / 150. Voyages and Cloudreach Shipyard give it.' },
+    svTimber: { name: 'Sky Timber', kind: 'Skyship Material', rarity: 'p', text: 'Raises a part of your skyship. From Cloudreach Shipyard and voyages.' },
+    svSilk: { name: 'Cloud Silk', kind: 'Skyship Material', rarity: 'o', text: 'A ship part needs 3 / 6 / 9 to break through Lv. 50 / 100 / 150. Voyages and Cloudreach Shipyard.' },
     svShard: { name: 'Compass Shard', kind: 'Skyship Material', rarity: 'p', text: 'A tailwind in a crystal: takes up to an hour off a voyage at sea. Some islands bring them back.' }
   },
   // Cloudreach Shipyard pays per run and difficulty 0-3 ([[chances]] roll once per sweep multiplier); timber is MatDun's `mat`

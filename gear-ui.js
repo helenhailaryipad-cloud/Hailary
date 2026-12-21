@@ -1785,19 +1785,18 @@ function citySkin(){
 }
 
 const smithPages={
- Forge:['Enhance','Upgrade','Identify','Advance'],
+ Forge:['Enhance'],
  Gem:['Embed','Synthesize','Gem Shop'],
  Set:['Aurora Set','Star Set','Moon Set','Sun Set'],
  Awaken:['Awaken','Gear Evolution','Enchant','Deify'],
- Exalt:['Exalt','Hallow']
 };
-let smithPage='Forge',smithMode='Identify',smithUid=null;
+let smithPage='Forge',smithMode='Enhance',smithUid=null;
 function smithTab(page,mode){
  smithPage=page;smithMode=mode||smithPages[page][0];cityForge();
 }
 function cityForge(){
  if(smithPage==='Gem'&&typeof Gems!=='undefined'&&typeof Forge!=='undefined'){gemsView();return}
- if(typeof Forge!=='undefined'){if(smithPage==='Set'){fgSet=Math.max(0,Forge.sets.findIndex(x=>x.name+' Set'===smithMode));forgeSetView();return}if(smithPage==='Awaken'){if(smithMode==='Awaken'){forgeAwakenView();return}if(smithMode==='Gear Evolution'){forgeEvoView();return}if(smithMode==='Enchant'){forgeEnchantView();return}if(smithMode==='Deify'){forgeDeifyView();return}}}
+ if(typeof Forge!=='undefined'){if(smithPage==='Forge'&&typeof forgeEnhanceView==='function'){forgeEnhanceView();return}if(smithPage==='Set'){fgSet=Math.max(0,Forge.sets.findIndex(x=>x.name+' Set'===smithMode));forgeSetView();return}if(smithPage==='Awaken'){if(smithMode==='Awaken'){forgeAwakenView();return}if(smithMode==='Gear Evolution'){forgeEvoView();return}if(smithMode==='Enchant'){forgeEnchantView();return}if(smithMode==='Deify'){forgeDeifyView();return}}}
  const r=eqRules(),eq=r.state(S),pieces=eq.items.filter(e=>!e.stored);
  const e=pieces.find(x=>x.uid===smithUid)||pieces.find(x=>x.uid===eq.equipped.bow)||pieces[0];
  const sub=smithMode,page=smithPage;

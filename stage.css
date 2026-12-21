@@ -24073,3 +24073,29 @@ html body #stage .sch-any .sch-card{grid-template-columns:44px 1fr!important;ali
 html body #stage .sch-any .sch-card img{grid-column:1!important;grid-row:1/3!important;width:44px!important;height:44px!important}
 html body #stage .sch-any .sch-card b{grid-column:2!important;grid-row:1!important;color:#3a2a10!important;text-shadow:none!important;align-self:end}
 html body #stage .sch-any .sch-card span{grid-column:2!important;grid-row:2!important;align-self:start;color:#6a5a40!important}
+
+/* Forge Enhance page (2026-12-21): replaces the dead v301 Forge page. */
+#stage .fg-room .fg-modes.one{display:none}
+#stage .fg-room .fg-enbar{position:relative;flex:none;width:min(70%,360px);height:16px;margin:4px auto 2px;border-radius:999px;background:#e3eefb;border:1.5px solid #b9d4f0;overflow:hidden}
+#stage .fg-room .fg-enbar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#8fd6ff,#4aa8f0)}
+#stage .fg-room .fg-enbar span{position:relative;display:block;text-align:center;font:800 11px/13px Arial,sans-serif;color:#1e3f6e}
+#stage .fg-room .fg-enrow{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;flex:none}
+#stage .fg-room .fg-enrow .fg-why{flex-basis:100%;margin:0}
+#stage #main .fg-room button.fg-all{flex:none;padding:9px 22px;border-radius:999px;border:1.5px solid #b9a6e6!important;background:linear-gradient(#ffffff,#ece4ff)!important;box-shadow:none!important;color:#4a2f7a!important;font:900 min(3.6cqw,15px)/1 Arial,sans-serif;min-height:0}
+/* Forge pages on tall screens: bigger piece, the slot rail sits right above the tabs (no hole under it). */
+#stage .fg-room>.fg-rail{margin-top:auto}
+#stage .fg-room .fg-modes.one+.fg-nav{margin-top:0}
+@media (max-aspect-ratio:3/4){#stage .fg-orbit{width:min(46cqw,26cqh)}#stage .fg-stone{width:min(14cqw,8cqh,76px)}#stage .fg-room .fg-name{font-size:min(5cqw,24px)}#stage .fg-room .fg-aw{font-size:16px}}
+#stage .fg-room>.fg-modes{margin-top:0}
+#stage .fg-awlv{white-space:nowrap}
+/* Wishwell goal rows: one ticket tile with the whole prize (was four identical tiles). */
+#stage .ww-row .ww-tname{display:flex;flex-direction:column;justify-content:center;margin-left:8px;font:800 14px/1.15 Arial,sans-serif;color:#5a3a10}
+#stage .ww-row .ww-tname small{font:700 11px Arial,sans-serif;color:#8a6a3a}
+html body[data-screen=wishwell] #stage #main .ww-nav{justify-content:center}
+/* Rows keep picture, text and button together (2026-12-21, user: "windows close to each other, not the picture left and the button far right"):
+   list rows are at most ~600 px wide and centred, so the button sits right after the text on a wide iPad. */
+#stage .gd2-card{width:100%;max-width:600px;align-self:center}
+#stage .gd2-head{width:100%;max-width:600px;align-self:center}
+#stage .sch-row{width:100%;max-width:620px;margin-inline:auto}
+#stage .ww-list>.ww-row{width:100%;max-width:540px;margin-inline:auto}
+#stage .tq-row{max-width:620px;margin-inline:auto}

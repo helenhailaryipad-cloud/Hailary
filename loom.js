@@ -167,7 +167,7 @@ const Loom = {
     return 'Spin better threads: every grade makes the lines stronger.';
   },
   items: {
-    slSpool: { id: 'slSpool', name: 'Stardust Spool', kind: 'Starlit Loom Material', rarity: 'p', text: 'Recolours a thread of light on the Starlit Loom (1 / 2 / 4 / 8 / 16 Spools for grade I ... V). Weaver\'s Spire gives them; threads that find the spool bag full turn into Spools.' }
+    slSpool: { id: 'slSpool', name: 'Stardust Spool', kind: 'Starlit Loom Material', rarity: 'p', text: 'Recolours a thread on the Starlit Loom (1 to 16 by grade). Weaver\'s Spire; overflow threads too.' }
   },
   valid(v) {
     if (v === undefined) return true;
@@ -185,7 +185,7 @@ if (typeof WonderGear !== 'undefined') {
   const reg = x => { if (!WonderGear.bagItemById[x.id]) { WonderGear.bagItems.push(x); WonderGear.bagItemById[x.id] = x; } };
   reg({ ...Loom.items.slSpool, mat: true, art: true, loom: true });
   // threads live in the loom's own spool bag; these entries only show them in dungeon results and drop lists (never in s.bag)
-  reg({ id: 'slThread', name: 'Threads of Light', kind: 'Starlit Loom Thread', rarity: 'p', img: 'sl-th-g3', loom: true, virt: true, text: 'Threads of light in five colours and five grades for the Starlit Loom. They go straight into the loom\'s spool bag.' });
+  reg({ id: 'slThread', name: 'Threads of Light', kind: 'Starlit Loom Thread', rarity: 'p', img: 'sl-th-g3', loom: true, virt: true, text: 'Threads of light in five colours and five grades. They go straight into the loom\'s spool bag.' });
   for (const c of Loom.colours) for (let g = 1; g <= 5; g++) reg({ id: 'slT' + c.k + g, name: c.name + ' Thread ' + Loom.grades[g - 1], kind: 'Starlit Loom Thread', rarity: 'bppor'[g - 1], img: 'sl-th-' + c.k + g, loom: true, virt: true, text: 'A thread of light for the Starlit Loom: it went straight into the loom\'s spool bag.' });
 }
 if (typeof MatDun !== 'undefined' && !MatDun.list.some(d => d.id === 'loom')) MatDun.list.push({ id: 'loom', mat: 'slSpool', name: "Weaver's Spire", short: "Weaver's Spire", what: 'Starlit Loom', open: [750, 800, 850, 900], mats: [1, 2, 2, 3], art: 'sl-spire', btn: ['Starlit Loom', "loomOpen('cityGameplay')"],

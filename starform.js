@@ -34,7 +34,7 @@ const StarForm = {
     frmStar: { id: 'frmStar', name: 'Starfall Draught', kind: 'Starform Material', rarity: 'o', text: 'Raises the Starform\'s Blessing Points by 3,000. Use it in the Starform room to level it up.' },
     frmVein: { id: 'frmVein', name: 'Greenvein Shard', kind: 'Starform Material', rarity: 'o', text: 'Use in the Starform room for good: HP +600. The higher the Starform level, the higher the usage limit.' },
     frmEmber: { id: 'frmEmber', name: 'Emberglow Crystal', kind: 'Starform Material', rarity: 'o', text: 'Use in the Starform room for good: ELEM. DEF +30. The higher the Starform level, the higher the usage limit.' },
-    frmSun: { id: 'frmSun', name: 'Sunheart Crystal', kind: 'Starform Material', rarity: 'r', text: 'Use in the Starform room for good: HP +1,200, ELEM. DEF +60, Starform Bonus +2%. The higher the Starform level, the higher the usage limit.' }
+    frmSun: { id: 'frmSun', name: 'Sunheart Crystal', kind: 'Starform Material', rarity: 'r', text: 'HP +1,200, ELEM. DEF +60, Starform Bonus +2% for good. Limit rises with the Starform level.' }
   },
   have(s, id) { return globalThis.WonderGear?.bagCount ? globalThis.WonderGear.bagCount(s, id) : (s.bag?.[id] || 0); },
   take(s, id, n) { if (globalThis.WonderGear?.bagTake) return globalThis.WonderGear.bagTake(s, id, n); s.bag[id] -= n; return true; },

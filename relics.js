@@ -166,7 +166,7 @@ function showRelics() {
     <div class="rc-scroll"><div class="rc-grid">${cards}</div>
       <h3>Collection bonus <small>${n} of ${Relics.list.length} owned</small></h3><div class="rc-sets">${sets}</div>
       <h3>All relics together</h3><div class="rc-total">${relicStatChips(Relics.bonus(S))}</div>
-      <p class="rc-note">Relic Dust: 2 from every dungeon guardian, Shadow Hunt caches, the Honor Shop and the Contest Shop. Relic Chests (a rare guardian drop) hold dust and sometimes a relic copy.</p></div>
+      <p class="rc-note">Relic Dust: guardians, Shadow Hunt, Honor and Contest Shops. Relic Chests may hold a copy.</p></div>
   </section>`;
 }
 function relicGo(id) {

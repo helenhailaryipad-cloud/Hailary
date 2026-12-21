@@ -73,7 +73,7 @@ const Mirage = {
   }
 };
 if (typeof WonderGear !== 'undefined' && !WonderGear.bagItemById.mirShard) {
-  const x = { id: 'mirShard', name: 'Mirage Shard', kind: 'Material', rarity: 'p', mat: true, art: true, mirage: true, text: 'Half of a crystal heart from the Twin Mirage. Raises Heart Sync, a lasting bonus to ATK, HP and DEF. Gameplay -> Team Dungeon -> Twin Mirage gives it every day.' };
+  const x = { id: 'mirShard', name: 'Mirage Shard', kind: 'Material', rarity: 'p', mat: true, art: true, mirage: true, text: 'Raises Heart Sync: lasting ATK, HP and DEF. From the Twin Mirage team dungeon every day.' };
   WonderGear.bagItems.push(x); WonderGear.bagItemById.mirShard = x;
 }
 
