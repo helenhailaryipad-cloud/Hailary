@@ -6233,3 +6233,9 @@ and a first step: a run in its own Material Dungeon (`Unlocks.dun` map, any star
 level it opens at (`pay`: gold 2000 + 60L / Moon Pearls 300 + 6L / prisms 20 + L/20), claimed by hand (`fpClaim`); Go jumps there. The card
 shows the first system with a step to claim ("n/3 done", "!"). Optional `S.unl.fp {id: bits}`, `vis []`; marker `v` 2: older saves start with
 every system they already reach fully claimed. Placeholders.
+Sky Path (same day, user: "our own way, not their list; improvise"): the pop-up is no longer a list with (n/3) rows. It is a vertical sky path
+(`unlockPreviewPop`, CSS "Sky Path" `.sp-*`): every system a floating island (cloud, grass, earth under its picture) zig-zagging up a dashed trail;
+open islands low and bright with three lanterns (its three steps: grey = to do, glowing = gift ready, pale gold = taken) and a red dot when a gift is
+ready, the hero's face on the lowest island ("You are here"); the next two locked ones show picture + level; farther ones are clouds with a "?" and a
+riddle line (`SP_TEASE`, picked by id) until they are 10 levels away. A tap on an open island opens its card: one-line story (first sentence of its
+text) and the three lantern rows with gift, Claim / Go. The home card reads "Sky Path". Rules (`Unlocks.steps`, `pay`, `claim`) unchanged.
