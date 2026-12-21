@@ -2571,7 +2571,7 @@ vm.runInContext(`
  if(S.arcade.best!==5000||S.arcade.game!=='cascade'||!valid(S))throw Error('Only the featured game counts');
  const gold0=S.gold,chest0=S.bag.chest1||0;S.arcade.slot--;arcadeState();if(S.arcade!==undefined||S.gold<=gold0)throw Error('Turn end pays rank rewards');
  if(valid({...S,arcade:{slot:1,game:'fishing',best:1,at:0}}))throw Error('Invalid arcade save accepted');
- ARCADE.slot=()=>1;go('party');if(!$('#main').innerHTML.includes('Opens again in'))throw Error('Pet Merge closed off its turn');
+ ARCADE.slot=()=>1;MINI_ALWAYS=false;go('party');if(!$('#main').innerHTML.includes('Opens again in'))throw Error('Pet Merge closed off its turn');MINI_ALWAYS=true;go('party');if($('#main').innerHTML.includes('Opens again in'))throw Error('MINI_ALWAYS keeps Pet Merge open');MINI_ALWAYS=false;go('party');
  go('games');let hub=$('#main').innerHTML;if(!hub.includes('Returns in')||!hub.includes('Jungle Trek')||!hub.includes('Up next'))throw Error('Hub shows the featured game and the closed Gala');
  arcadeRanks();
  // Castle Defense: points per kill, the clock stops at the target, the fastest time ranks (lower is better).

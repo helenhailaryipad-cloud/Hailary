@@ -1797,7 +1797,10 @@ const ARCADE={days:2,order:arcadeGames(),
  petName(id){return WonderGear.familiars.find(p=>p.id===id)?.name||'pet'},
  shardsFor(rank){return this.petShards.find(([to])=>rank<=to)[1]},
  valid(a){return arcadeValid(a)}};
-function arcadeOpen(id){return id!=='party'||ARCADE.game(ARCADE.slot())==='party'}
+// Every mini game open all the time for now (2026-12-21, user: "Emilio loves to play them any time; later, for all servers, by time"):
+// MINI_ALWAYS true opens Pet Merge outside its turn too. Set it false to open Pet Merge only on its event turn again.
+var MINI_ALWAYS=true;
+function arcadeOpen(id){return MINI_ALWAYS||id!=='party'||ARCADE.game(ARCADE.slot())==='party'}
 function arcadeShow(game,v){return ARCADE.low(game)?clockText(v):fmt(v)}
 // Settles a finished turn (rank rewards into the bag) and returns this turn's record, if any.
 function arcadeState(){const cur=ARCADE.slot();if(S.arcade&&S.arcade.slot===cur&&S.arcade.game!==ARCADE.game(cur))S.arcade=undefined;const a=S.arcade;if(S.party&&S.party.period!==Party.period()){partyState();save()}if(a&&a.slot!==cur){S.arcade=undefined;

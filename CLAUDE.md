@@ -6105,3 +6105,6 @@ clock pill at the top centre of home (`scheduleHome()`, `.city-clock`, ticks eve
 - This week: seven days from today: Ranking Rush theme, evening venue, Forgotten Realm, Elder Isle, Rainbow Bridge bloom, Gale Ridge storm.
 - Rotations: Star Rites (now, ends, next three), mini game event, Cloud War mode (this / next week), Elite Sale set, Featured Summon pet, Shadow Hunt boss, Sky Pass.
 Mini game event every 2 days now (user: "every day something else, or every 2 days"): `ARCADE.days` 2 and Pet Merge's `Party.eventDays` 2 (were 3).
+Mini games open all the time for now (same day, user: "Emilio loves to play them any time; later, for all servers, by time"): `MINI_ALWAYS` true
+(app.js) opens Pet Merge outside its turn too (the others were always open); the event game (ranking, prize pet) still changes every 2 days and the
+Schedule says so. For real servers set `MINI_ALWAYS` false (Pet Merge only on its turn; time-limit the others then).
