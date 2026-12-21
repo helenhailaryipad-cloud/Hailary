@@ -23883,3 +23883,12 @@ html body[data-screen=defense] #stage #main .td-wallet .td-coin{width:22px;heigh
 html body[data-screen=defense] #stage #main .td-wallet.low{color:#b8402a;border-color:#e08a76}
 html body[data-screen=defense] #main .controls .td-cost{background:#fff8e2!important;border-color:#d9b462!important;color:#5a3608!important;padding:2px 9px 2px 3px!important;font:900 15px/1.2 Arial,sans-serif!important}
 html body[data-screen=defense] #main .controls .td-cost.short{color:#b8402a!important;border-color:#e08a76!important}
+/* Castle Defense difficulty switch (2026-12-21): Kids / Normal / Ranked above Start. */
+#stage #main .dfl-modes{display:flex;gap:6px;padding:4px;border-radius:99px;background:#fffaf0e6;border:1.5px solid #e2c47a}
+#stage #main .dfl-modes button{position:static;min-width:0;min-height:0;margin:0;padding:min(1.6cqw,1.1cqh) min(4cqw,2.8cqh);border-radius:99px;border:0;background:transparent;box-shadow:none;color:#7a5422;text-shadow:none}
+#stage #main .dfl-modes button::before,#stage #main .dfl-modes button::after{display:none}
+#stage #main .dfl-modes button b{font:900 min(3.4cqw,2.3cqh)/1 Arial,sans-serif}
+#stage #main .dfl-modes button.on{background:linear-gradient(#ffeaa8,#f2c458);color:#5a3408;box-shadow:inset 0 0 0 1.5px #c8952e}
+#stage #main .dfl-modeline{font:800 min(2.8cqw,1.9cqh)/1.2 Arial,sans-serif;color:#5a3a12;background:#fffaf0cc;padding:3px 10px;border-radius:99px;text-shadow:none}
+#stage #main .dfl-room .dfl-modes button,#stage #main .dfl-room .dfl-modes button b{color:#7a5422!important;text-shadow:none!important;-webkit-text-stroke:0!important}
+#stage #main .dfl-room .dfl-modes button.on,#stage #main .dfl-room .dfl-modes button.on b{color:#5a3408!important}
