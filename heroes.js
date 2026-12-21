@@ -95,14 +95,26 @@ function showTitle() {
   // Only the big Start on the title (2026-12-21, user: "one beautiful Start, no hero here; then a loading bar; heroes on the next page").
   $('#main').innerHTML = `<section class="ht-room"><img class="ht-bg" src="${artPath('title-bg')}" alt=""><img class="ht-logo" src="assets/generated/logo-v2.webp" alt="Wings of Wonder">
     <div class="ht-bottom" id="htGo"><button class="ht-start" onclick="titleStart()">${denPlain}Start</button></div>
+    <div class="ht-side"><button onclick="titleNotice()">${denPlain}<img src="${artPath('drawer-notice')}" alt=""><span>Notice</span></button><button onclick="heroPick=null;heroesBack='title';go('heroes')">${denPlain}<img src="${artPath('drawer-heroswap')}" alt=""><span>Heroes</span></button><button onclick="titleRepair()">${denPlain}<img src="${artPath('drawer-repair')}" alt=""><span>Repair</span></button></div>
+    <button class="ht-server" onclick="titleServer()">${denPlain}<i></i>${esc(titleServerName())} <em>${titleServerNew() ? '(New)' : '(Smooth)'}</em></button>
     <div class="ht-load" id="htLoad" hidden><div class="ht-bar"><i id="htFill"></i></div><b id="htPct">Loading · 0%</b><small id="htTip"></small></div></section>`;
 }
+// Title side icons like the big games (2026-12-21, user photos of the reference's start: Notice / Switch accounts / Quick Repair at the right,
+// the server above Start). Each hero opens its own server (WonderProgress.server), named from its opening time.
+function titleServerName() { const t = (S && S.srv) || Date.now(); return 'Sky Isle S-' + (101 + Math.floor(t / 36e5) % 899); }
+function titleServerNew() { try { return WonderProgress.server(S).day < 7; } catch { return true; } }
+function titleServer() { let d = 0; try { d = WonderProgress.server(S).day; } catch { }
+  popup(`<h2>${esc(titleServerName())}</h2><p>Your server opened ${d < 1 ? 'today' : d + (d === 1 ? ' day' : ' days') + ' ago'}. Every hero you create opens a new server of its own, with its own rankings and AI adventurers.</p><p>Server time is UTC: the Schedule shows every event by it.</p>`); }
+const TITLE_NEWS = [['Schedule', 'Every event by server time: tap the clock at the top of the home screen.'], ['Starwing Dash', 'Fly between the crystals: Classic, Three hearts, Kid mode and Play together.'],
+  ['Limited Editions', 'One of a kind wings, mounts and elves for each server.'], ['Sky Rally', 'A shared server boss three times a day.'], ['Holiday Shop', 'Winter, Lunar New Year, Carnival and Valentine costumes.']];
+function titleNotice() { popup(`<h2>Notice</h2><ul class="ht-news">${TITLE_NEWS.map(([t, x]) => `<li><b>${esc(t)}</b><span>${esc(x)}</span></li>`).join('')}</ul>`); }
+function titleRepair() { popup(`<h2>Quick Repair</h2><p>Reloads the game and fetches every picture again. Your progress is saved first.</p><p><button class="ht-fix" onclick="try{save()}catch{};location.reload()">${denPlain}Repair now</button></p>`); }
 // Loading after Start: the pictures the next screens need are fetched and decoded while the bar fills (at least TITLE_LOAD_MIN, at most TITLE_LOAD_MAX).
 const TITLE_LOAD_MIN = 1400, TITLE_LOAD_MAX = 7000;
 const TITLE_TIPS = ['Tip: the Daily line on the home screen always shows your next step.', 'Tip: the clock at the top opens the Schedule by server time.', 'Tip: pets fight beside you in every dungeon.', 'Tip: Star Rites change every 3.5 days.', 'Tip: Garden crops grow while you are away.'];
 function titleStart() {
   const go1 = document.getElementById('htGo'), box = document.getElementById('htLoad'); if (!box || !box.hidden) return;
-  if (go1) go1.classList.add('gone'); box.hidden = false;
+  if (go1) go1.classList.add('gone'); document.querySelector('.ht-server')?.classList.add('gone'); box.hidden = false;
   const tip = document.getElementById('htTip'); if (tip) tip.textContent = TITLE_TIPS[Math.floor(Date.now() / 6e4) % TITLE_TIPS.length];
   const ids = ['title-select', 'hud-profile', 'ui-pearl', 'ui-prism', 'left-rites', 'left-elite', 'drawer-schedule', 'scene-dungeons', 'cloud-war-citadel', 'gather-icon'];
   const urls = ids.map(id => artPath(id));
