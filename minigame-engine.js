@@ -76,7 +76,11 @@ function tdCellAt(g,x,y){const c=Math.round((x-300)/TD_PITCH+(TD_COLS-1)/2),r=Ma
 // Footprint box and the feet / centre of a hero; the figure fits its box (a tall shape gets a taller figure).
 function tdBox(g,type,r,c){const [w,h]=tdShape(type),a=tdCellXY(g,r,c),b=tdCellXY(g,r+h-1,c+w-1),T=TD_TILE/2;return {x0:a.x-T,y0:a.y-T,x1:b.x+T,y1:b.y+T};}
 function tdSeat(g,t){const b=tdBox(g,t.type,t.row,t.col);t.box=b;t.x=(b.x0+b.x1)/2;t.y=b.y1-22-Math.max(0,(b.y1-b.y0-8-tdHeroH(t))/2);t.lane=t.row;t.cell=t.row*TD_COLS+t.col;}
-function tdHeroH(t){const b=t.box;if(!b)return 64;return Math.round(Math.min(b.y1-b.y0-6,(b.x1-b.x0)*(TD_FIT[t.type]||1.45))*(.92+.04*t.level));}
+// A hero never spreads far past its own plate (2026-12-21, user: "the pictures are too big", Lv.5 hedgehog / pig covered two neighbours):
+// TD_WR = drawn width per height of the hero's art (widest frames), TD_SPILL = how wide it may be against its plate.
+const TD_WR=[1.55,1.5,1.3,0,1.8,1.28],TD_SPILL=1.75;
+function tdHeroH(t){const b=t.box;if(!b)return 64;const bw=b.x1-b.x0;let H=Math.min(b.y1-b.y0-6,bw*(TD_FIT[t.type]||1.45))*(.92+.04*t.level);
+  const wr=TD_WR[t.type];if(wr)H=Math.min(H,bw*TD_SPILL/wr);return Math.round(H);}
 function tdMuzzle(t){const H=tdHeroH(t),m=TD_MUZZLE[t.type];return [m[0]*H*(t.face||1),m[1]*H];}
 function tdAim(e){return e.y-(e.fly?24:0)-(e.h||44)*.5;}
 function tdFoeType(g){const open=TD_FOES.filter(f=>g.wave>=f.from);let r=Math.random()*open.reduce((s,f)=>s+f.w,0);for(const f of open){r-=f.w;if(r<0)return f;}return open[0];}
