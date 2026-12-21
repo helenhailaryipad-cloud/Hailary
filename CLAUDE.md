@@ -6158,3 +6158,6 @@ Seventh look (same day, user: "Reina was beautiful, she is the main heroine, bri
 lonely; we do not copy the reference"): the painting with Reina and her dragonling again (`art-source/start/title.webp` = title-v1; the version without
 Reina kept as `title-noreina.webp`); Start bright and glowing, no cloud, in the valley under the tree (left 67%, top 46%) with the server line over it;
 the loading bar takes Start's place (clear of Reina's head). Side icons stay.
+Back to how she liked it (same day, user: "too bright, make it as it was, under the tree it was beautiful"): the painted Start without brightness filter
+or glow, on its soft white cloud, the logo without the extra filter (CSS "Title back to how the user liked it"). Account login (guest / Apple / Google /
+Facebook, user photo of the reference) needs the game server; not built yet.

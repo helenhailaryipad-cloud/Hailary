@@ -23826,3 +23826,8 @@ html body #stage #main .city-hud .city-left-events.lf-s1{--hglyph:min(5.9cqw,4.3
 html body #stage #main .city-hud .city-left-events.lf-s2{--hglyph:min(5.2cqw,3.7cqh)}
 html body #stage #main .city-hud .city-left-events.lf-s3{--hglyph:min(4.6cqw,3.2cqh);--hcap:clamp(9px,1.45cqw,13px)}
 html body #stage #main .city-hud .city-left-events:is(.lf-s2,.lf-s3) .city-icon{height:calc(var(--hglyph) + var(--hcap) * 1.95 + 2px)!important}
+/* Title back to how the user liked it (2026-12-21, user: "too bright; make it as it was, under the tree it was beautiful"): Reina's painting, the
+   painted Start with no brightness filter or glow, on its soft white cloud; the logo without the extra filter. */
+#stage #main .ht-room .ht-start{filter:drop-shadow(0 6px 10px #6a3a0a55)!important}
+.ht-room .ht-logo{filter:drop-shadow(0 6px 14px #1a3a6a66)!important}
+.ht-room .ht-bottom::before{content:''!important;display:block!important;position:absolute;left:-26%;right:-26%;top:-95%;bottom:-95%;z-index:-1;pointer-events:none;filter:blur(4px);background:radial-gradient(closest-side,#ffffff 0%,#fffdf6f0 34%,#fffaf0a0 62%,#fff8ea00 100%)}
