@@ -6142,3 +6142,8 @@ Side icons and server line (same day, user photos of the reference's start: Noti
 Start): three painted icons at the top right (image model, drawer-guide as style reference, `build-guide-art.py notice|heroswap|repair` ->
 `drawer-notice/heroswap/repair`): Notice (`titleNotice`, `TITLE_NEWS`: what's new), Heroes (hero select), Repair (`titleRepair`: save, reload);
 a server pill over Start (`titleServerName`: "Sky Isle S-<n>" from the save's opening time, "(New)" for 7 days, tap = `titleServer` card).
+Server choice and glow (same day, user: "the first page: you choose the server, then the hero; Start brighter with a yellow glow; the loading bar not
+at the heroine's head"): the server pill (with ⇆) opens "Choose a server" (`titleServer`): the servers of the heroes on this device (every hero opened its
+own; `titleServers` reads each parked save's `srv`), name, New / Smooth, hero and level; choosing one (`htSrvPick`) makes its hero the one Start opens;
+"New server" creates a new hero. Start has a static yellow glow (drop-shadows, no animation). The loading bar sits at the bottom of the screen (bottom 5%).
+Never name a global `titleSel` (titles.js owns it).
