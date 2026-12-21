@@ -30,7 +30,7 @@ vm.runInContext(fs.readFileSync('src/checkin.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/titles.js','utf8'),context);vm.runInContext(fs.readFileSync('src/forge.js','utf8'),context);vm.runInContext(fs.readFileSync('src/gems.js','utf8'),context);vm.runInContext(fs.readFileSync('src/patron.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/challenge.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/trail.js','utf8'),context);
-vm.runInContext(fs.readFileSync('src/heroes.js','utf8'),context);vm.runInContext(fs.readFileSync('src/tutorial.js','utf8'),context);vm.runInContext(fs.readFileSync('src/guide.js','utf8'),context);vm.runInContext(fs.readFileSync('src/settings.js','utf8'),context);vm.runInContext(fs.readFileSync('src/testlog.js','utf8'),context);vm.runInContext(fs.readFileSync('src/bots.js','utf8'),context);vm.runInContext(fs.readFileSync('src/skyrally.js','utf8'),context);vm.runInContext(fs.readFileSync('src/audio.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/heroes.js','utf8'),context);vm.runInContext(fs.readFileSync('src/tutorial.js','utf8'),context);vm.runInContext(fs.readFileSync('src/guide.js','utf8'),context);vm.runInContext(fs.readFileSync('src/settings.js','utf8'),context);vm.runInContext(fs.readFileSync('src/testlog.js','utf8'),context);vm.runInContext(fs.readFileSync('src/bots.js','utf8'),context);vm.runInContext(fs.readFileSync('src/skyrally.js','utf8'),context);vm.runInContext(fs.readFileSync('src/schedule.js','utf8'),context);vm.runInContext(fs.readFileSync('src/audio.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/app.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/garden.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/realms.js','utf8'),context);
@@ -2564,7 +2564,7 @@ vm.runInContext(`
  if(valid({...S,party:{...S.party,stamina:-1}}))throw Error('Invalid party save accepted');
  // Mini game rotation: three-day turns from Party.anchor, Lagoon Gala closed off its turn, rankings and rewards.
  ARCADE.slot=realSlot;const A=ARCADE,T=Party.anchor;
- if(A.game(A.slot(T+1))!=='party'||A.game(1)!=='jungle'||A.game(8)!=='party'||A.nextStart('party',T+1)!==A.start(8)||A.ends(0)-A.start(0)!==3*864e5)throw Error('Rotation order');
+ if(A.game(A.slot(T+1))!=='party'||A.game(1)!=='jungle'||A.game(8)!=='party'||A.nextStart('party',T+1)!==A.start(8)||A.ends(0)-A.start(0)!==A.days*864e5)throw Error('Rotation order');
  const pf=A.field(3,'pairs',A.ends(3));if(pf.length<30||pf.some((x,i)=>i&&x.score<pf[i-1].score)||A.rankOf(3,'pairs',60,0,A.ends(3))!==1||A.rankOf(3,'pairs',999,0,A.ends(3))!==pf.length+1)throw Error('Pairs ranking is by lowest time');
  const cf=A.field(2,'cascade',A.ends(2));if(cf.some((x,i)=>i&&x.score>cf[i-1].score)||A.rankOf(2,'cascade',1e6,0,A.ends(2))!==1)throw Error('Score ranking');
  ARCADE.slot=()=>2;S.arcade=undefined;arcadeScore('cascade',5000);arcadeScore('cascade',3000);arcadeScore('jungle',9000);
@@ -3510,3 +3510,18 @@ vm.runInContext(`{
  R.cap=null;
 }`,context);
 console.log('PASS: Sky Rally: three server times, solo and shared health, late joiners never raise it, fall keeps the contribution, main reward once a day, Help Points with a daily limit, flew away, daily reset, Rally Exchange, valid save.');
+vm.runInContext(`{
+ const SC=Schedule,T=Date.UTC(2026,11,22,12,30);
+ const rows=SC.today(T),cw=rows.filter(r=>r.name==='Cloud War'),ry=rows.filter(r=>r.name==='Sky Rally');
+ if(cw.length!==4||ry.length!==3)throw Error('Cloud War x4 and Sky Rally x3 a day: '+cw.length+'/'+ry.length);
+ if(!rows.some(r=>r.id==='realm'))throw Error('Forgotten Realm on a Tuesday');if(SC.today(Date.UTC(2026,11,21,12)).some(r=>r.id==='realm'))throw Error('no Forgotten Realm on Monday');
+ for(let i=1;i<rows.length;i++)if(rows[i].from<rows[i-1].from)throw Error('in time order');
+ const live=rows.find(r=>r.id==='tl-beast');if(SC.status(live,T).k!=='live')throw Error('12:30 is inside the Guild Beast Rally');
+ if(SC.status(cw[0],T).k!=='done'||SC.status(cw[3],T).k!=='soon')throw Error('status done / soon');
+ const wk=SC.week(T);if(wk.length!==7||!wk[0].items.length)throw Error('seven days');
+ const rot=SC.rotations(T);if(!rot.find(r=>r.id==='rites')||!rot.find(r=>r.id==='arcade'))throw Error('rotations');
+ const ar=rot.find(r=>r.id==='arcade');if(ar.next[0].at-ar.ends!==0||ARCADE.days!==2)throw Error('mini game event every 2 days');
+ if(SC.clock(T)!=='12:30'||SC.hm(1290)!=='21:30')throw Error('clock');
+ go('schedule');if(!document.querySelector('.sch-room'))throw Error('schedule screen');
+}`,context);
+console.log('PASS: Schedule: the day by server time (Cloud War x4, Sky Rally x3, bonus hours, Forgotten Realm on its days), week, rotations, mini games every 2 days.');

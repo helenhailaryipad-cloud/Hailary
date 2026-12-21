@@ -6092,3 +6092,16 @@ User: "the icons are pale and small; three columns going down instead of four, f
 the pictures are bigger (`--hglyph` min(6.6cqw, 4.7cqh)) and a short last row starts at the left, clear of the left pet. Every left and right
 column picture is brighter (saturate 1.3, contrast 1.1, brightness 1.05, a thin shadow). CSS "Home left icons: three columns" at the end of
 `stage.css`. Checked 820 x 1180, 1024 x 1366, 590 x 690.
+
+## Schedule (2026-12-21)
+User: "write the whole timetable by server time: when the Ball is, Cloud War, Fishing, the Guild Boss; Garden always; gachas change every 3-4 days".
+`src/schedule.js` (rules `Schedule`, UI below `SCHEDULE_UI`, CSS "Schedule" `.sch-*`), screen `schedule`, opener `scheduleOpen(from)`; home drawer
+"Schedule" (painted winged pocket clock `drawer-schedule`, image model, `art-source/schedule/icon.png`, `build-guide-art.py schedule`) and a small server
+clock pill at the top centre of home (`scheduleHome()`, `.city-clock`, ticks every 15 s). Read-only: every time comes from the system that owns it.
+- Today: the UTC day in order with server time, the viewer's local time, status (Live · left / in ... / Done today), Go (or the Level-road lock):
+  daily reset 00:00, Cloud War windows (`WonderGear.cloudWindows`), Sky Rally (`SkyRally.times`, 5 + 20 min), the evening Gathering (`Gathering`, tonight's
+  venue), the Must-Do bonus hours (`MustDo.timed`), Forgotten Realm on Tue / Thu / Sat, Blossom Vow close + ceremony, Sky Arena rewards 22:00, Fishing
+  hours when `FISH_ALWAYS` is off. "Any time": Garden, Guild Beast, Guardian Hunt, Material Dungeons, EXP Forest, Fishing, Mini Games.
+- This week: seven days from today: Ranking Rush theme, evening venue, Forgotten Realm, Elder Isle, Rainbow Bridge bloom, Gale Ridge storm.
+- Rotations: Star Rites (now, ends, next three), mini game event, Cloud War mode (this / next week), Elite Sale set, Featured Summon pet, Shadow Hunt boss, Sky Pass.
+Mini game event every 2 days now (user: "every day something else, or every 2 days"): `ARCADE.days` 2 and Pet Merge's `Party.eventDays` 2 (were 3).

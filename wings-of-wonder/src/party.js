@@ -13,7 +13,7 @@ const Party = {
   tiers: [['d47', 'Bubblewing'], ['d4', 'Leafcurl'], ['d5', 'Cinderpip'], ['d6', 'Shellkin'], ['d8', 'Plumwing'], ['d11', 'Sandfrill'],
     ['d15', 'Frostglass'], ['d22', 'Venomfrill'], ['d27', 'Bloomwing'], ['d36', 'Pearl Seraph'], ['d43', 'Starborn']],
   points(tier) { return 10 * tier; },           // making a tier-n pet: +10 x n (tier 2 = +20, as in the reference's gallery)
-  eventDays: 3, anchor: Date.UTC(2026, 10, 23),
+  eventDays: 2, anchor: Date.UTC(2026, 10, 23),
   staminaMax: 200, regenMs: 5 * 60e3, potionStamina: 5,
   itemIds: ['fire', 'cake', 'wand', 'potion'],
   items: { fire: { name: 'Party Fireworks', text: 'Clears every pet of the lowest tier on the board.' },
