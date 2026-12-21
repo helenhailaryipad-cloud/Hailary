@@ -93,12 +93,36 @@ function heroNice(n) { n = n || 'Reina'; return /^[A-Z]{2,}$/.test(n) ? n[0] + n
 // Title screen.
 function showTitle() {
   // Only the big Start on the title (2026-12-21, user: "one beautiful Start, no hero here; then a loading bar; heroes on the next page").
-  $('#main').innerHTML = `<section class="ht-room"><img class="ht-bg" src="${artPath('title-bg')}" alt=""><img class="ht-logo" src="assets/generated/logo-v2.webp" alt="Wings of Wonder">
+  const lg = !accountNow();
+  $('#main').innerHTML = `<section class="ht-room${lg ? ' login' : ''}"><img class="ht-bg" src="${artPath('title-bg')}" alt=""><img class="ht-logo" src="assets/generated/logo-v2.webp" alt="Wings of Wonder">
+    ${lg ? accountCard() : ''}
     <div class="ht-bottom" id="htGo"><button class="ht-start" onclick="titleStart()">${denPlain}Start</button></div>
     <div class="ht-side"><button onclick="titleNotice()">${denPlain}<img src="${artPath('drawer-notice')}" alt=""><span>Notice</span></button><button onclick="heroPick=null;heroesBack='title';go('heroes')">${denPlain}<img src="${artPath('drawer-heroswap')}" alt=""><span>Heroes</span></button><button onclick="titleRepair()">${denPlain}<img src="${artPath('drawer-repair')}" alt=""><span>Repair</span></button></div>
     ${(() => { const o = titleServerNow(); return `<button class="ht-server" onclick="titleServer()">${denPlain}<i></i>${esc(titleServerName(o.srv))} <em>${titleServerNew(o.srv) ? '(New)' : '(Smooth)'}</em><b>⇆</b></button>`; })()}
     <div class="ht-load" id="htLoad" hidden><div class="ht-bar"><i id="htFill"></i></div><b id="htPct">Loading · 0%</b><small id="htTip"></small></div></section>`;
 }
+// Account sign-in at game entry (2026-12-21, user photo of the reference's login: Guest / Apple / Facebook / Account login;
+// "accounts are switched when you enter the game"). Without a game server only the guest account works: the heroes stay in this browser.
+// Apple, Google and Facebook are shown with "Soon" and start working once the server is connected. Stored per device in localStorage
+// `wow-account` {k: 'guest', at}; Settings -> Basic -> Account switches it (the title shows this card again).
+const ACCOUNT_KEY = 'wow-account';
+const ACCOUNT_SVG = {
+  apple: '<svg viewBox="0 0 24 24"><path fill="#1d1d1f" d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.8 1.2 1.8 2.6 3.1 2.6 1.3-.1 1.7-.8 3.3-.8 1.5 0 1.9.8 3.3.8s2.2-1.3 3-2.5c1-1.4 1.3-2.7 1.4-2.8-.1 0-2.4-.9-2.4-4.2zM13.9 5c.7-.8 1.2-2 1-3.1-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3 1.1.1 2.2-.6 2.9-1.4z"/></svg>',
+  google: '<svg viewBox="0 0 24 24"><path fill="#4285f4" d="M22.6 12.3c0-.8-.1-1.5-.2-2.2H12v4.2h5.9c-.3 1.4-1 2.5-2.2 3.3v2.7h3.6c2.1-1.9 3.3-4.8 3.3-8z"/><path fill="#34a853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8C3.9 20.6 7.7 23 12 23z"/><path fill="#fbbc05" d="M5.8 14.2c-.2-.7-.4-1.4-.4-2.2s.1-1.5.4-2.2V7H2.1C1.4 8.5 1 10.2 1 12s.4 3.5 1.1 5l3.7-2.8z"/><path fill="#ea4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2C17.5 2.1 15 1 12 1 7.7 1 3.9 3.4 2.1 7l3.7 2.8c.9-2.6 3.3-4.4 6.2-4.4z"/></svg>',
+  facebook: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#1877f2"/><path fill="#fff" d="M13.4 21v-6.9h2.3l.4-2.7h-2.7V9.7c0-.8.2-1.3 1.3-1.3h1.4V6c-.3 0-1.1-.1-2.1-.1-2.1 0-3.5 1.3-3.5 3.6v2H8.2v2.7h2.3V21h2.9z"/></svg>'
+};
+function accountNow() { if (typeof window !== 'undefined' && window.WOW_NO_GATE) return { k: 'guest' }; try { return JSON.parse(localStorage.getItem(ACCOUNT_KEY) || 'null'); } catch { return null; } }
+function accountCard() {
+  const soon = (k, t) => `<button class="ht-acc soon" onclick="accountSoon('${t}')">${denPlain}<i>${ACCOUNT_SVG[k]}</i><span>${t}</span><em>Soon</em></button>`;
+  return `<div class="ht-login" id="htLogin"><b class="ht-lt">Sign in</b>
+    <button class="ht-acc guest" onclick="accountGuest()">${denPlain}<i><img src="${artPath('drawer-heroswap')}" alt=""></i><span>Play as guest</span></button>
+    ${soon('apple', 'Apple')}${soon('google', 'Google')}${soon('facebook', 'Facebook')}
+    <small class="ht-lnote" id="htLnote">As a guest your heroes stay on this device.</small></div>`;
+}
+function accountGuest() { try { localStorage.setItem(ACCOUNT_KEY, JSON.stringify({ k: 'guest', at: Date.now() })); } catch { } showTitle(); }
+function accountSoon(t) { const n = document.getElementById('htLnote'); if (n) { n.textContent = `Sign in with ${t} comes with the game server. Play as guest for now.`; n.classList.add('hot'); } }
+function accountSwitch() { try { localStorage.removeItem(ACCOUNT_KEY); } catch { } try { document.querySelector('#modal')?.close(); } catch { } try { save(); } catch { } go('title'); }
+function accountLabel() { const a = accountNow(); return !a ? 'Not signed in' : a.k === 'guest' ? 'Guest (this device)' : a.k; }
 // Title side icons like the big games (2026-12-21, user photos of the reference's start: Notice / Switch accounts / Quick Repair at the right,
 // the server above Start). Each hero opens its own server (WonderProgress.server), named from its opening time.
 function titleServerName(srv) { const t = srv || (S && S.srv) || Date.now(); return 'Sky Isle S-' + (101 + Math.floor(t / 36e5) % 899); }

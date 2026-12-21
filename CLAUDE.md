@@ -6165,3 +6165,10 @@ Then (user photo of the one she wants): the side icons and the server line are h
 Then (user): Start, the loading bar and the server line a little lower, off the tree (top 52%; the server line shows again, side icons stay hidden);
 hero select: Reina standing on the stone circle at normal size (scale 1, stage top 16%, bottom 23%); the New hero name plate is a neutral copy
 `hud-nameplate-n` (lilac band and pink blossoms turned to warm parchment / cream, so it suits men too), no "Name" label.
+
+## Account sign-in at game entry (2026-12-21)
+User photo of the reference's login (Guest / Apple / Facebook / Account login): "accounts are switched when you enter the game". Before the title's
+Start, a light card "Sign in" in Start's place (`accountCard()` in heroes.js, CSS "Account sign-in at game entry" `.ht-login`): Play as guest (works,
+stored per device in localStorage `wow-account` {k:'guest', at}; heroes stay in this browser), Apple / Google / Facebook with a "Soon" tag (a tap
+says it comes with the game server). Settings -> Basic shows the Account and "Switch account" (`accountSwitch`: forgets it, opens the title).
+Tests skip it (`WOW_NO_GATE`). Real sign-in needs the game server (account storage, cross-device heroes).
