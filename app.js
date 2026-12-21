@@ -1513,8 +1513,11 @@ function homeLeftFit(){try{
  const pets=[...document.querySelectorAll('.city-pet')].map(p=>p.getBoundingClientRect()).filter(r=>r.width),g=document.querySelector('.city-garden'),gTop=g?g.getBoundingClientRect().top:1e9;
  const hits=()=>icons.some(x=>{const r=x.getBoundingClientRect();if(!r.width)return false;if(r.bottom>gTop-4)return true;
   return pets.some(p=>{const sx=p.width*.14,sy=p.height*.1;return r.left<p.right-sx&&r.right>p.left+sx&&r.bottom>p.top+sy&&r.top<p.bottom-sy})});
- if(Math.ceil(n/3)<=7)for(const k of ['','lf-s1','lf-s2']){set(3);e.classList.remove('lf-s1','lf-s2');if(k)e.classList.add(k);if(!hits())return}
- e.classList.remove('lf-s1','lf-s2');const c=homeCols(n);set(c===3?4:c);
+ // three columns first (big, normal, small, smallest pictures), then four; a short last row starts at the left (2026-12-21, user circled
+ // four columns with Wishwell alone on the pet)
+ const S4=['','lf-s1','lf-s2','lf-s3'],clr=()=>e.classList.remove(...S4.filter(Boolean));
+ for(const c of [3,4]){if(Math.ceil(n/c)>7)continue;for(const k of S4){set(c);clr();if(k)e.classList.add(k);if(!hits())return}}
+ set(4);clr();e.classList.add('lf-s3');
 }catch{}}
 function homeGacha(){if(typeof Rites==='undefined')return '';try{const r=Rites.rite(Rites.period());
  // Star Rites as a home icon like the others (2026-12-18, user: the square card was "limp, not noticeable"): painted altar left-rites and the red dot for a free pull (the time left is in the room).

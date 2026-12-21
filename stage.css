@@ -23797,3 +23797,64 @@ html body #stage #main .city-hud .city-left-events.cols3.lf-s2 .city-icon{height
 .hs-room.hn .hn-name input{font:700 min(5cqw,3.2cqh)/1.2 Georgia,serif;color:#4a2e08;width:min(36cqw,24cqh)}
 #stage #main .hs-room.hn .hn-dice{border-radius:50%;border:1.5px solid #c99a32;background:linear-gradient(#fff3c4,#f3d77e);box-shadow:none;outline:none;font-size:min(5cqw,3.2cqh)}
 .hs-room.hn .hs-info small{font-size:min(2.7cqw,1.75cqh);max-width:min(78cqw,52cqh);display:block;margin:0 auto}
+/* New hero name on the game's own painted plaque (2026-12-21, user: "again a white sausage; in the style of the game"): the winged lilac-and-gold
+   nameplate `hud-nameplate` (same family as the logo) carries the name; the dice is a small gold coin beside it. */
+.hs-room.hn .hn-name{width:min(66cqw,44cqh);aspect-ratio:1024/333;padding:0;gap:0;border:0;border-radius:0;background:none;box-shadow:none;display:block}
+.hs-room.hn .hn-name::before{content:none!important}
+.hs-room.hn .hn-plate{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 4px 10px #1a1a3a55)}
+.hs-room.hn .hn-name input{position:absolute;left:18%;right:18%;top:36%;height:32%;width:auto;padding:0;font:700 min(5.4cqw,3.5cqh)/1 Georgia,serif;color:#4a2350;text-align:center;background:none;border:0}
+.hs-room.hn .hn-lab{display:none}
+#stage #main .hs-room.hn .hn-dice{position:absolute;right:-12%;top:50%;transform:translateY(-50%);width:min(11cqw,7cqh);height:min(11cqw,7cqh)}
+/* Hero select: the figure bigger and centred on the stone circle */
+.hs-room.hsel .hs-stage{left:30%!important;right:0!important;top:8%!important;bottom:14%!important}
+.hs-room.hsel .hs-fig{max-height:96%;max-width:100%}
+.hs-room.hsel .hs-stage{left:14%!important;right:0!important;top:6%!important;bottom:12.5%!important}
+.hs-room.hsel .hs-fig{max-height:100%;scale:1.12;transform-origin:50% 100%}
+/* user drew it (photo): the hero in the middle of the open glade, taller */
+.hs-room.hsel .hs-stage{left:20%!important;top:4%!important;bottom:12%!important}
+.hs-room.hsel .hs-fig{scale:1.2}
+@container (max-aspect-ratio: 6/5){.hs-room.hsel .hs-fig{scale:1.05}.hs-room.hsel .hs-stage{top:7%!important}}
+/* Title, seventh look (2026-12-21, user: "Reina was beautiful, she is the main heroine, bring her back; Start under the tree was good; the dragonling alone
+   looks lonely"): the painting with Reina and her dragonling again; Start (bright, glowing, no cloud) in the valley under the tree; the server line over
+   it; the loading bar takes Start's place there (clear of Reina's head). */
+.ht-room .ht-bottom{left:67%!important;top:46%!important;width:min(50cqw,34cqh)!important}
+#stage #main .ht-room .ht-server{left:67%;top:calc(46% - min(7.5cqw,5cqh))}
+.ht-load{left:67%!important;top:46.5%!important;bottom:auto!important;width:min(54cqw,36cqh)!important}
+/* Left icons fit (2026-12-21): every column count gets the smaller steps, and a short last row always starts at the left (never on the pet) */
+html body #stage #main .city-hud .city-left-events{justify-content:flex-start!important}
+html body #stage #main .city-hud .city-left-events.lf-s1{--hglyph:min(5.9cqw,4.3cqh)}
+html body #stage #main .city-hud .city-left-events.lf-s2{--hglyph:min(5.2cqw,3.7cqh)}
+html body #stage #main .city-hud .city-left-events.lf-s3{--hglyph:min(4.6cqw,3.2cqh);--hcap:clamp(9px,1.45cqw,13px)}
+html body #stage #main .city-hud .city-left-events:is(.lf-s2,.lf-s3) .city-icon{height:calc(var(--hglyph) + var(--hcap) * 1.95 + 2px)!important}
+/* Title back to how the user liked it (2026-12-21, user: "too bright; make it as it was, under the tree it was beautiful"): Reina's painting, the
+   painted Start with no brightness filter or glow, on its soft white cloud; the logo without the extra filter. */
+#stage #main .ht-room .ht-start{filter:drop-shadow(0 6px 10px #6a3a0a55)!important}
+.ht-room .ht-logo{filter:drop-shadow(0 6px 14px #1a3a6a66)!important}
+.ht-room .ht-bottom::before{content:''!important;display:block!important;position:absolute;left:-26%;right:-26%;top:-95%;bottom:-95%;z-index:-1;pointer-events:none;filter:blur(4px);background:radial-gradient(closest-side,#ffffff 0%,#fffdf6f0 34%,#fffaf0a0 62%,#fff8ea00 100%)}
+/* Exactly the title she showed as the one she wants (2026-12-21 photo): no side icons, no server line; only the logo, Reina, her dragonling and Start */
+#stage #main .ht-room .ht-side,#stage #main .ht-room .ht-server{display:none!important}
+/* 2026-12-21 (user): Start, the loading bar and the server line a little lower, off the tree; the server line shows again (side icons stay hidden) */
+.ht-room .ht-bottom{top:52%!important}
+.ht-load{top:52.5%!important}
+#stage #main .ht-room .ht-server{display:flex!important;left:67%;top:calc(52% - min(7.5cqw,5cqh))}
+/* hero select (user): Reina standing on the stone circle, not so big */
+.hs-room.hsel .hs-stage{left:16%!important;top:16%!important;bottom:23%!important}
+.hs-room.hsel .hs-fig{scale:1!important;max-height:100%}
+/* Account sign-in at game entry (2026-12-21): a light card under the tree in Start's place; only the guest account works until the server. */
+.ht-room.login .ht-bottom,.ht-room.login .ht-server{display:none!important}
+.ht-login{position:absolute;left:67%;top:51%;transform:translate(-50%,-50%);width:min(54cqw,37cqh);z-index:4;display:flex;flex-direction:column;gap:min(1.7cqw,1.2cqh);
+  padding:min(3.4cqw,2.4cqh) min(3.6cqw,2.6cqh) min(2.6cqw,1.8cqh);border-radius:22px;background:linear-gradient(#fffdf6f2,#fff7e6eb);border:2px solid #e2c27a;box-shadow:0 10px 26px #3b2a1033}
+.ht-login .ht-lt{font:800 min(3.6cqw,2.5cqh)/1.1 Georgia,serif;color:#6a4a12;text-align:center;letter-spacing:.04em;margin-bottom:min(.6cqw,.4cqh)}
+.ht-login .ht-acc{all:unset;box-sizing:border-box;position:relative;display:flex;align-items:center;gap:min(2cqw,1.4cqh);cursor:pointer;width:100%;
+  min-height:min(8.4cqw,5.8cqh);padding:0 min(3cqw,2cqh);border-radius:999px;background:#fff;border:1.5px solid #e6d3a6;
+  font:800 min(2.9cqw,2cqh)/1 Arial,sans-serif;color:#3a2a12;text-shadow:none;box-shadow:none}
+.ht-login .ht-acc svg{display:none}
+.ht-login .ht-acc i svg{display:block;width:100%;height:100%}
+.ht-login .ht-acc i{flex:none;width:min(5.2cqw,3.6cqh);height:min(5.2cqw,3.6cqh);display:grid;place-items:center}
+.ht-login .ht-acc i img{width:100%;height:100%;object-fit:contain}
+.ht-login .ht-acc.guest{background:linear-gradient(#fff6c8,#f4dc8a);border-color:#c99a3a;color:#4a300a}
+.ht-login .ht-acc.soon{color:#7a6a52}
+.ht-login .ht-acc.soon i{opacity:.75}
+.ht-login .ht-acc em{margin-left:auto;font:800 min(2cqw,1.4cqh)/1 Arial,sans-serif;font-style:normal;color:#8a6a2a;background:#f6ecd2;border:1px solid #e2cf9e;border-radius:999px;padding:.35em .7em}
+.ht-login .ht-lnote{font:600 min(2.2cqw,1.55cqh)/1.3 Arial,sans-serif;color:#7a6440;text-align:center;margin-top:min(.4cqw,.3cqh)}
+.ht-login .ht-lnote.hot{color:#9a4a12}
