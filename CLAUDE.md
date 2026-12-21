@@ -6175,3 +6175,5 @@ Tests skip it (`WOW_NO_GATE`). Real sign-in needs the game server (account stora
 Castle Defense level tags (2026-12-21, user circled two "Lv." tags on the seam between heroes: whose are they?): `drawLevelPips` draws each tag
 at the bottom-right corner of the hero's own plate as JUST a bright digit (pale yellow, gold from Lv. 4, thin dark outline, Arial 900 26px), no pill,
 no "Lv" (user: "no frames, they hide the heroes; only a bright digit"); hand cards / dragged card the same (`.td-lv`, CSS "Castle Defense levels: just a bright digit").
+New hero name field (2026-12-21, user circled a pale pill inside the name plate on the iPad): Safari drew its native text field there; the input is
+`appearance:none` with no background, border, radius, shadow or min-height (CSS "New hero name: no native text-field box").
