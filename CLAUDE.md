@@ -6280,3 +6280,6 @@ Same day, round two (user: "I cleared Ranked, but how fast?"; "Reina stands on t
 - Hero select: the hero stands in the middle of the stone circle (`.hs-stage` 8% / 10% / 8% / 29.5%); the playing hero's face is swapped in once it
   is cut from the worn look (the blond avatar showed until then).
 - Guardians never drop rare items of a system the hero has not opened (`rareGate` in gear-data.js; the Guardian drops list hides them too).
+Round three (same day, "continue polishing"): swept 26 screens of a Lv. 18 hero at 820 x 1180 and 590 x 690 (no NaN / undefined / REINA, no errors).
+Schedule "Any time" cards: name and line beside the picture (the name was white, the line fell under the picture word by word); the Mini Games line
+is short. Guide: every card is one short line, section lines too (rule "2-3 short lines").
