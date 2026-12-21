@@ -142,3 +142,54 @@ function schTick() {
 // small server clock on the home screen (opens the schedule)
 function scheduleHome() { return `<button class="city-clock" onclick="scheduleOpen('home')" aria-label="Schedule, server time"><img src="${artPath('drawer-schedule')}" alt=""><b data-sch-clock>${Schedule.clock()}</b></button>`; }
 setInterval(() => { try { if (document.hidden) return; document.querySelectorAll('[data-sch-clock]').forEach(e => { e.textContent = Schedule.clock(); }); } catch { } }, 15e3);
+
+// Herald (2026-12-21, user: "each event pops up on the main window for 5-10 seconds to remind that it is there / the next one comes"):
+// a slim banner slides in under the power plate on the HOME screen 5 minutes before a timed event and when it starts, once per
+// window and phase, then leaves by itself after HERALD_SHOW ms; never blocks taps, waits while a pop-up, a fight, a game or the
+// beginner tips are on, shows events one at a time. Timed events come from Schedule.today (Cloud War, Sky Rally, the evening
+// Gathering, Forgotten Realm, the Oath ceremony, Fishing hours), plus a new Star Rite. Locked systems never herald. Seen keys per
+// device (localStorage `wow-herald`), off in Settings (`herald`). Red dots on the icons stay as they are.
+const HERALD_SHOW = 6500, HERALD_SOON = 5 * 6e4, HERALD_LATE = 10 * 6e4, HERALD_IDS = /^(cloud\d|rally\d|gather|realm|vowc|fish\d)$/;
+let heraldQ = [], heraldBusy = false, heraldTimer = 0;
+function heraldSeen() { try { return JSON.parse(localStorage.getItem('wow-herald') || '{}') || {}; } catch { return {}; } }
+function heraldMark(k) { const v = heraldSeen(), now = Date.now(); for (const key of Object.keys(v)) if (now - v[key] > 2 * 864e5) delete v[key]; v[k] = now; try { localStorage.setItem('wow-herald', JSON.stringify(v)); } catch { } }
+function heraldDue(now = Date.now()) {
+  const out = [], seen = heraldSeen();
+  for (const r of Schedule.today(now)) {
+    if (!HERALD_IDS.test(r.id) || (r.screen && schLock(r.screen))) continue;
+    const day = Schedule.dayStart(now);
+    if (now >= r.s - HERALD_SOON && now < r.s) { const k = r.id + '@' + day + ':soon'; if (!seen[k]) out.push({ k, art: r.art, name: r.name, line: 'Starts in ' + Schedule.left(r.s - now) + ' · ' + r.line, go: r.go }); }
+    else if (now >= r.s && now < Math.min(r.e, r.s + HERALD_LATE)) { const k = r.id + '@' + day + ':live'; if (!seen[k]) out.push({ k, art: r.art, name: r.name, line: 'Live now · ' + r.line, go: r.go, live: 1 }); }
+  }
+  if (typeof Rites !== 'undefined') try {
+    const p = Rites.period(now), st = Rites.ends(p) - Rites.eventDays * 864e5, k = 'rite@' + p;
+    if (now - st < 6 * 36e5 && !seen[k]) out.push({ k, art: 'left-rites', name: 'New Star Rite: ' + Rites.rite(p).name, line: 'New prizes on the altar · a free pull is waiting', go: "go('rites')", live: 1 });
+  } catch { }
+  return out;
+}
+function heraldCan() {
+  if (typeof S === 'undefined' || window.WOW_NO_GATE || document.hidden) return false;
+  if (typeof WowSettings !== 'undefined' && WowSettings.get().herald === 0) return false;
+  if (typeof screen === 'undefined' || screen !== 'home') return false;
+  const m = document.getElementById('modal'); if (m && m.open) return false;
+  if (typeof tutActive === 'function' && tutActive()) return false;
+  return true;
+}
+function heraldTick() {
+  if (heraldBusy || !heraldCan()) return;
+  for (const h of heraldDue()) if (!heraldQ.some(x => x.k === h.k)) heraldQ.push(h);
+  const h = heraldQ.shift(); if (!h) return;
+  heraldMark(h.k); heraldBusy = true;
+  const st = document.getElementById('stage') || document.body, el = document.createElement('div');
+  el.className = 'herald' + (h.live ? ' live' : '');
+  el.innerHTML = `<img src="${artPath(h.art)}" alt="" onerror="this.remove()"><span class="hd-tx"><b>${esc(h.name)}</b><small>${esc(h.line)}</small></span><button class="hd-go">Go</button>`;
+  el.querySelector('.hd-go').onclick = () => { heraldHide(el); schGo(h.go); };
+  st.appendChild(el); requestAnimationFrame(() => el.classList.add('in'));
+  clearTimeout(heraldTimer); heraldTimer = setTimeout(() => heraldHide(el), HERALD_SHOW);
+}
+function heraldHide(el) {
+  if (!el || !el.isConnected) { heraldBusy = false; return; }
+  el.classList.remove('in'); el.classList.add('out');
+  setTimeout(() => { el.remove(); heraldBusy = false; if (heraldQ.length) setTimeout(heraldTick, 600); }, 450);
+}
+if (typeof window !== 'undefined' && typeof document !== 'undefined') { setInterval(heraldTick, 10000); setTimeout(heraldTick, 4000); }
