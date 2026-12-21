@@ -203,12 +203,11 @@ function dflStart() { dflPage = 'home'; openScreen('defense'); }
 function dflMode(k) { try { localStorage.setItem('wow-def-mode', k); } catch (e) {} showDefenseLobby(); }
 function dflRules() {
   const pic = (n, w = 64, h = 64) => `<span class="dfr-pic td2" style="width:${w}px;height:${h}px;${td2CardBg(n, w, h)}"></span>`;
-  dflPop(`<h2>How to play</h2><div class="dfr-steps">
-    <div class="dfr-step"><div class="dfr-art">${pic('slug-walk', 110, 70)}</div><p><b>Stop the zombies</b>They walk to your gate.</p></div>
-    <div class="dfr-step"><div class="dfr-art">${pic('dwarf-1-shoot', 48, 56)}<i>+</i>${pic('dwarf-1-shoot', 48, 56)}<i>=</i>${pic('dwarf-2-shoot', 56, 64)}</div><p><b>Merge heroes</b>Two alike make a stronger one.</p></div>
-    <div class="dfr-step"><div class="dfr-art">${pic('goblin-1-shoot')}<span class="dfr-coin"></span></div><p><b>Win coins</b>Every cleared wave pays. Buy new cards.</p></div></div>
-    <div class="dfr-modes"><span><b>Kids</b>just for fun</span><span><b>Normal</b>daily rewards</span><span><b>Ranked</b>fastest 20 waves wins</span></div>
-    <p class="dfr-foot">${DefLobby.recoverText()}</p>`);
+  howPop('How to play', [
+    [pic('slug-walk', 92, 64), 'Stop the zombies', 'They walk to your gate.'],
+    [pic('dwarf-1-shoot', 28, 40) + '<i>+</i>' + pic('dwarf-1-shoot', 28, 40) + '<i>=</i>' + pic('dwarf-2-shoot', 34, 48), 'Merge heroes', 'Two alike make a stronger one.'],
+    [pic('goblin-1-shoot', 56, 60) + '<span class="dfr-coin"></span>', 'Win coins', 'Every cleared wave pays. Buy new cards.']],
+    DefLobby.recoverText(), [['Kids', 'just for fun'], ['Normal', 'daily rewards'], ['Ranked', 'fastest 20 waves wins']]);
 }
 function dflTicketPop() {
   const have = DefLobby.bagN(S, 'tdTicket'); dflQty = Math.max(1, Math.min(dflQty, have || 1));
