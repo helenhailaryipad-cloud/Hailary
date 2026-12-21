@@ -6209,3 +6209,10 @@ clear all waves (~13-15 min sim time), Ranked 8 of 16, Kids all. test.mjs balanc
 Dragon Merge big eggs smaller (2026-12-21, user: "Emilio and I only reach the 9th egg: two 9s never find room, the 7th / 8th are too big"): `EGGS` radii
 20 / 25 / 31 / 37 / 43 / 49 / 55 / 61 / 68 / 76 (were ... 46 / 55 / 65 / 77 / 90 / 106); two Rainbow crystals, a Starfire, a Dragon heart and an Aurora egg
 lie side by side in the nest. Placeholders.
+
+## Home hides locked systems, Function Preview (2026-12-21)
+User: "in the reference an icon of a system that opens at Lv. 40 is simply not visible until then; upcoming ones are in a preview on the right
+under the Rush card". `homeHideLocked()` (unlocks.js, called in `home()` before the fits) removes every home / drawer / dock button that leads to a
+locked Level-road system (same matcher as the padlock chips, `unlockOfBtn`); the left grid's columns are recounted. `unlockPreview()` draws a card
+"Coming next" (picture, name, Lv.) under the Ranking Rush card or in its place (`.city-preview`, placed by `homeRightFit`); a tap opens the Level road.
+Padlock chips stay everywhere else (Upgrade Hall, Gameplay, Guide). Isle Expedition is on the Level road now at Lv. 22 (`isle`). Not with `WOW_NO_GATE`.

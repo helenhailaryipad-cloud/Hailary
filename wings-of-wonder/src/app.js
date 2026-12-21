@@ -1667,6 +1667,7 @@ function home(){
  $('#main').innerHTML=`<section class="city-hud" data-expanded="${cityExpanded}" style="${placeBgStyle()}"><button class="city-status pf2" onclick="go('profile')" aria-label="Profile: ${esc(S.name)}, level ${level()}, power ${fmt(st.power)}"><img class="pf2-face" src="${reinaFaceUrl()||artPath('reina-avatar')}" alt=""><img class="pf2-plate" src="${artPath('hud-profile')}" alt="">${S.supreme?.frame&&typeof frameArt==='function'?frameArt(S.supreme.frame,false,'pf-city'):''}<span class="pf2-band"><b>${esc(S.name)}</b><span class="${fmt(st.power).length>11?'pf2-long':''}"><i>⚔&#xFE0E;</i>${fmt(st.power)}</span></span><i class="pf2-xp"><u style="width:${Math.min(100,(p=>p.cur/p.need*100)(WonderProgress.into(S.xp)))}%"></u></i><i class="pf2-flame"></i><i class="pf2-shine"></i><span class="pf2-lv">${level()}</span></button>${xpPotHome()}
  ${typeof patronHome==='function'?patronHome():`<button class="city-rank" onclick="go('rankings')"><img src="${artPath('hud-rank')}" alt="">Rank</button>`}<div class="city-wallet"><span class="cw-free" title="Moon Pearls"><img src="${artPath('ui-pearl')}" alt="Moon Pearls">${fmt(S.pearls||0)}</span><button class="cw-paid" onclick="go('topup')" aria-label="Prisms, top up"><img src="${artPath('ui-prism')}" alt="Prisms">${fmt(S.scales)}<i>+</i></button></div>${typeof scheduleHome==='function'?scheduleHome():''}<button class="city-place" onclick="go('worldMap')"><img src="${artPath('place-map')}" alt="">${esc(placeNow().name)}</button>
  ${typeof rankRushHome==='function'&&rankRushHome()||`<button class="city-event" onclick="go('rankings')"><img src="${artPath('hud-event')}" alt=""><small>Hall of Wonders</small><strong>${esc(S.name)}</strong></button>`}
+ ${typeof unlockPreview==='function'?unlockPreview():''}
  <div class="city-left-events${hCols===3?' cols3':''}" style="--cols:${hCols}"><div class="city-top">${evH}</div><div class="city-top city-compact">${short.map(item=>cityIcon(item,'left-')).join('')}${homeGacha()}</div>
  <button class="city-fold" aria-label="${cityExpanded?'Hide events':'Show events'}" aria-expanded="${cityExpanded}" aria-controls="city-promotions" onclick="foldCityMenu(this)"><span class="city-fold-disc" aria-hidden="true"></span></button>
  <div id="city-promotions" class="city-promos">${prH}</div></div>
@@ -1677,16 +1678,17 @@ function home(){
  <div class="city-quick">${cityTool('rewards','Rewards',"homeMenu('claim',this)")}${cityTool('upgrade','Upgrade',"go('powerHall')")}</div>
  <button class="city-garden" aria-label="Sky Garden" onclick="if(event.target.closest('.city-dish'))gardenTab='cook';go('garden')"><img src="${artPath('garden-icon')}" alt="">${homeTry(()=>Garden.due(S))?'<i class="city-notice" aria-hidden="true">!</i>':''}<small>Garden</small>${homeDishBuffs()}</button><button class="city-icon city-minigames corner" onclick="go('games')" aria-label="Mini Games"><span class="city-glyph"><img src="${artPath('comp-minigames-icon')}" alt=""></span><span class="city-caption">Mini Games</span></button><button class="city-reward" aria-label="Challenge" onclick="go('cityExplore')"><img src="${artPath('left-explore')}" alt=""><small>Challenge</small></button>${typeof homeNextTask==='function'?homeNextTask():`<button class="city-quest" onclick="go('quests')"><img src="${artPath('hud-quest')}" alt=""> Quest Board</button>`}
  ${homeChat()}${cityDrawerMarkup()}<div class="city-dock">${cityGroups[2].map(item=>cityIcon(item)).join('')}</div></section>`;
- rideWingsFit();homeLeftFit();homeRightFit();if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>{homeLeftFit();homeRightFit()});
+ if(typeof homeHideLocked==='function')homeHideLocked();rideWingsFit();homeLeftFit();homeRightFit();if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>{homeLeftFit();homeRightFit()});
 }
 // Right column never piles up (2026-12-19, user photo: the evening Gathering icon "Ball" hid under Daily in landscape): the
 // icons start under the Ranking Rush card and Daily ... start under the last icon; when that would run into the Auto / pet
 // tools the Rush card drops its picture (class rush-slim). Positions are measured, so every screen shape works.
 function homeRightFit(){
  const hud=document.querySelector('#main .city-hud');if(!hud?.querySelector||!hud.offsetHeight)return;
- const ex=hud.querySelector('.city-extra'),jobs=hud.querySelector('.city-jobs'),rush=hud.querySelector('.city-rush'),sk=hud.querySelector('.city-skills');if(!ex||!jobs)return;
+ const ex=hud.querySelector('.city-extra'),jobs=hud.querySelector('.city-jobs'),rush=hud.querySelector('.city-rush'),pv=hud.querySelector('.city-preview'),sk=hud.querySelector('.city-skills');if(!ex||!jobs)return;
  const fit=()=>{ex.style.removeProperty('top');jobs.style.removeProperty('top');const H=hud.getBoundingClientRect().top;
-  if(rush){const rb=rush.getBoundingClientRect().bottom-H+4;if(ex.getBoundingClientRect().top-H<rb)ex.style.setProperty('top',rb+'px','important')}
+  if(pv){pv.style.removeProperty('top');if(rush)pv.style.setProperty('top',(rush.getBoundingClientRect().bottom-H+4)+'px','important')}
+  const above=pv||rush;if(above){const rb=above.getBoundingClientRect().bottom-H+4;if(ex.getBoundingClientRect().top-H<rb)ex.style.setProperty('top',rb+'px','important')}
   const eb=ex.getBoundingClientRect().bottom-H+6;if(jobs.getBoundingClientRect().top-H<eb)jobs.style.setProperty('top',eb+'px','important');
   return !sk||jobs.getBoundingClientRect().bottom<=sk.getBoundingClientRect().top-6};
  hud.classList.remove('rush-slim','rx-tight');if(fit())return;hud.classList.add('rush-slim');if(fit())return;hud.classList.add('rx-tight');if(fit())return;

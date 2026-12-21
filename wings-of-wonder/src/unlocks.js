@@ -12,6 +12,7 @@ const Unlocks = {
     { id: 'contest', name: 'Sky Contest', lv: 25, screens: ['cityContest'], key: s => !!(s.contest || s.duel || s.brawl || s.hunt), text: 'Totem War, Star Duel, Storm Brawl and Shadow Hunt: medals for the Contest Shop.' },
     { id: 'realms', name: 'Resource Realms', lv: 30, screens: ['realms'], key: s => !!s.realms, text: 'Eight boss realms, each paying one resource.' },
     { id: 'huntHall', name: 'Gear Hunt', lv: 30, screens: ['huntHall'], key: s => !!s.hunt2, text: 'Treasure and Supreme Keys draw rare equipment.' },
+    { id: 'isle', name: 'Isle Expedition', lv: 22, screens: ['isleArena'], key: () => false, text: 'Sail to the totem isles and fight for the totems with other adventurers.' },
     { id: 'cloud', name: 'Cloud War', lv: 35, screens: ['cloudWar', 'cloudModes'], key: s => !!(s.cloud || s.cloudWarHits), text: 'Factions fight for the sky islands four times a day. Take cities and open their chests.' },
     { id: 'rankRush', name: 'Ranking Rush', lv: 40, screens: ['rankRush'], key: s => !!s.rrush, text: 'A daily upgrade race: a new theme every day of the week.' },
     { id: 'relics', name: 'Relics', lv: 45, screens: ['relics'], key: s => !!s.relics, text: 'Twelve magic artefacts with lasting stats.' },
@@ -139,12 +140,33 @@ function unlockNews() {
 }
 // padlock chips on every button whose action leads to a locked screen
 const UNLOCK_CALLS = { starmask: ['starmaskOpen'], starform: ['starRoomOpen'], moonbloom: ['moonbloomOpen'], skyship: ['skyshipOpen'], rainbow: ['rainbowOpen'], atlas: ['atlasOpen'], zephyr: ['zephyrOpen'], lumenvine: ['vineRoomOpen'], loom: ['loomOpen'], crown: ['crownRoomOpen'], heart: ['heartRoomOpen'], lantern: ['lanternRoomOpen'], tome: ['tomeRoomOpen'], zodiac: ['zodiacRoomOpen'], rankRush: ['rankRushOpen'], huntHall: ['huntHallOpen'], guild: ['guildGo'], relics: ['relicsOpen'], titans: ['titansOpenTomb', 'titanOpen'], wings: ['wingRoomOpen'], aura: ['auraRoomOpen'], rad: ['radRoomOpen'], soul: ['soulRoomOpen'], holy: ['holyRoomOpen'], aegis: ['aegisRoomOpen'], dragon: ['dragonRoomOpen'], mind: ['mindOpen'], glyphs: ['glyphsOpen'] };
+// the locked system a button leads to (by its onclick / data-go), or undefined
+function unlockOfBtn(b, locked) {
+  const on = (b.getAttribute('onclick') || '') + (b.dataset && b.dataset.go ? " go('" + b.dataset.go + "')" : '');
+  return locked.find(x => x.screens.some(sc => on.includes(`'${sc}'`) && /go\(|cityAction\(|openScreen\(/.test(on)) || (UNLOCK_CALLS[x.id] || []).some(f => on.includes(f + '(')));
+}
+// Home shows only what she can use (2026-12-21, user: "a system that opens at Lv. 40 is simply not visible until then"): icons of locked
+// systems are removed from the home screen and its drawer; the next one waits in the Function Preview card on the right (`unlockPreview`).
+function homeHideLocked() {
+  if (typeof Unlocks === 'undefined') return;
+  const hud = document.querySelector('#main .city-hud'); if (!hud) return;
+  const locked = Unlocks.list.filter(u => !Unlocks.open(S, u)); if (!locked.length) return;
+  for (const b of [...hud.querySelectorAll('[onclick]')]) { if (b.closest('.city-preview') || !unlockOfBtn(b, locked)) continue; b.remove(); }
+  const e = hud.querySelector('.city-left-events'); if (e && typeof homeCols === 'function') { const n = e.querySelectorAll('.city-promos .city-icon,.city-top:not(.city-compact) .city-icon').length; const c = homeCols(n); e.style.setProperty('--cols', c); e.classList.toggle('cols3', c === 3); }
+}
+// Function Preview: the next system on the Level road, its picture and level; a tap opens the road
+function unlockPreview() {
+  if (typeof Unlocks === 'undefined' || (typeof window !== 'undefined' && window.WOW_NO_GATE)) return '';
+  const nx = Unlocks.road().find(x => !Unlocks.open(S, x.u)); if (!nx) return '';
+  const art = unlockArt(nx.u);
+  return `<button class="city-preview" onclick="unlockRoad()" aria-label="Coming next: ${esc(nx.u.name)} at ${Unlocks.need(nx.u)}">${denPlain}<small class="cpv-k">Coming next</small>${art ? `<img src="${art}" alt="" onerror="this.remove()">` : '<i class="cpv-pad">🔒</i>'}<b>${esc(nx.u.name)}</b><span>${nx.u.rank ? 'R' + nx.u.rank + ' · Lv. ' + nx.at : 'Lv. ' + nx.at}</span></button>`;
+}
 function unlockChips() {
   if (typeof Unlocks === 'undefined' || typeof document.querySelectorAll !== 'function') return;
   const locked = Unlocks.list.filter(u => !Unlocks.open(S, u)); if (!locked.length) return;
   for (const b of document.querySelectorAll('#main [onclick], #modal [onclick]')) {
-    const on = (b.getAttribute('onclick') || '') + (b.dataset && b.dataset.go ? " go('" + b.dataset.go + "')" : ''); if (b.classList.contains('ul-btn')) continue;
-    const u = locked.find(x => x.screens.some(sc => on.includes(`'${sc}'`) && /go\(|cityAction\(|openScreen\(/.test(on)) || (UNLOCK_CALLS[x.id] || []).some(f => on.includes(f + '(')));
+    if (b.classList.contains('ul-btn')) continue;
+    const u = unlockOfBtn(b, locked);
     if (!u || b.querySelector(':scope>.ul-chip')) continue;
     b.classList.add('ul-locked');
     b.querySelectorAll(':scope>.city-notice,:scope>i:not(.ul-chip),:scope .city-glyph>.city-notice').forEach(x => x.remove());

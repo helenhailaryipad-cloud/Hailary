@@ -23892,3 +23892,13 @@ html body[data-screen=defense] #main .controls .td-cost.short{color:#b8402a!impo
 #stage #main .dfl-modeline{font:800 min(2.8cqw,1.9cqh)/1.2 Arial,sans-serif;color:#5a3a12;background:#fffaf0cc;padding:3px 10px;border-radius:99px;text-shadow:none}
 #stage #main .dfl-room .dfl-modes button,#stage #main .dfl-room .dfl-modes button b{color:#7a5422!important;text-shadow:none!important;-webkit-text-stroke:0!important}
 #stage #main .dfl-room .dfl-modes button.on,#stage #main .dfl-room .dfl-modes button.on b{color:#5a3408!important}
+/* Function Preview card (2026-12-21): the next system on the Level road, under the Ranking Rush card (or in its place); locked icons are hidden */
+html body #stage #main .city-hud .city-preview{position:absolute;right:1.6%;top:calc(3% + 66px);z-index:4;width:15.5%;display:flex;flex-direction:column;align-items:center;gap:1px;padding:.3em .15em .3em;border-radius:12px;border:1.5px solid #e2bf6e;background:linear-gradient(#fffdf4,#ffeccb);box-shadow:0 2px 8px #2a4a7a33;font-family:Arial,sans-serif;color:#4a3410;text-shadow:none;min-height:0;transform:none}
+html body #stage #main .city-hud .city-preview::before,html body #stage #main .city-hud .city-preview::after{display:none}
+html body #stage #main .city-hud .city-preview>svg{display:none}
+html body #stage #main .city-hud .city-preview .cpv-k{font-size:clamp(8px,1.2vw,11px);font-weight:800;color:#8a6a2a;text-transform:uppercase;letter-spacing:.04em}
+html body #stage #main .city-hud .city-preview img{width:auto;height:clamp(28px,4.8vw,52px);object-fit:contain;filter:grayscale(.15)}
+html body #stage #main .city-hud .city-preview .cpv-pad{font-style:normal;font-size:clamp(20px,3.4vw,34px)}
+html body #stage #main .city-hud .city-preview b{font-size:clamp(8px,1.3vw,12px);font-weight:800;line-height:1.1;color:#4a3410;text-align:center;white-space:normal;overflow-wrap:anywhere}
+html body #stage #main .city-hud .city-preview span{font-size:clamp(8px,1.3vw,12px);font-weight:800;color:#b2351e}
+html body #main .city-hud.rush-slim .city-preview img{display:none}
