@@ -23707,3 +23707,11 @@ html body #stage #main .city-hud .city-left-events.cols3.lf-s2 .city-icon{height
 #stage #main .ht-room .ht-start:active{transform:translateY(1px)}
 #stage #main .ht-room button{outline:none!important}
 .ht-room .ht-bottom{z-index:2;isolation:isolate}
+/* Title screen, third look (2026-12-21, user: "Reina's name sits in something white; study how the famous games lay out their entry; keep Start").
+   Like the big games (logo, the art, one main button, small corner icons): no mist, the hero switch is a corner icon at the top right (face in a
+   gold ring, name and level as crisp captions like the home icons), Start stays where it was. */
+.ht-room .ht-bottom::before{content:none!important;display:none!important}
+#stage #main .ht-room .ht-corner{position:absolute;right:2.5%;top:2.5%;z-index:3;display:flex;flex-direction:column;align-items:center;gap:2px;padding:0;border:0;background:none;box-shadow:none;width:auto;height:auto;min-height:0}
+.ht-room .ht-corner img{width:min(14cqw,8.2cqh);height:min(14cqw,8.2cqh);border-radius:50%;object-fit:cover;background:radial-gradient(#fff,#cfe4ff);border:3px solid #fff;box-shadow:0 0 0 2.5px #d9ad4a,0 4px 10px #1a3a6a55}
+#stage #main .ht-room .ht-corner b,#stage #main .ht-room .ht-corner small{font:800 min(3.4cqw,2.1cqh)/1.1 Arial,Helvetica,sans-serif;color:#fff;text-shadow:1px 0 0 #3b2454,-1px 0 0 #3b2454,0 1px 0 #3b2454,0 -1px 0 #3b2454}
+#stage #main .ht-room .ht-corner small{font-size:min(2.8cqw,1.75cqh);color:#ffe9a8}
