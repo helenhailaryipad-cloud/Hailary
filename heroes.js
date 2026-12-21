@@ -88,24 +88,26 @@ function heroCreate(slot, cls, name) {
   r.active = slot; r.slots[slot] = Heroes.summary(S); heroRosterSave(r); heroDbBind(); save();
   return true;
 }
+// A name in normal case: the default all-caps REINA reads "Reina" on the start screens.
+function heroNice(n) { n = n || 'Reina'; return /^[A-Z]{2,}$/.test(n) ? n[0] + n.slice(1).toLowerCase() : n; }
 // Title screen.
 function showTitle() {
   // One Start goes straight into the game with the hero last played (user 2026-12-18: "why press Start twice?"); the small chip above it changes hero.
   const r = heroRoster(), x = r.slots[r.active] || {}, n = r.slots.filter(Boolean).length;
   $('#main').innerHTML = `<section class="ht-room"><img class="ht-bg" src="${artPath('title-bg')}" alt=""><img class="ht-logo" src="assets/generated/logo-v2.webp" alt="Wings of Wonder">
-    <button class="ht-hero ht-corner" onclick="heroPick=null;go('heroes')" aria-label="Change hero">${denPlain}<img src="${heroFace(x, r.active, r)}" alt=""><b>${esc((n0 => /^[A-Z]{2,}$/.test(n0) ? n0[0] + n0.slice(1).toLowerCase() : n0)(x.name || S.name || 'Reina'))}</b><small>Lv.${fmt(x.lv || 1)} · Heroes</small></button>
+    <button class="ht-hero ht-corner" onclick="heroPick=null;go('heroes')" aria-label="Change hero">${denPlain}<img src="${heroFace(x, r.active, r)}" alt=""><b>${esc(heroNice(x.name || S.name))}</b><small>Lv.${fmt(x.lv || 1)} · Heroes</small></button>
     <div class="ht-bottom"><button class="ht-start" onclick="heroPick=heroRoster().active;heroStart()">${denPlain}Start</button></div></section>`;
 }
 // Character select: up to three heroes on the left, the chosen one large, Start game.
 function showHeroes() {
   const r = heroRoster(); if (heroPick === null || (!r.slots[heroPick] && heroPick !== -1)) heroPick = r.active;
-  const list = r.slots.map((x, i) => x ? `<button class="hs-slot ${i === heroPick ? 'on' : ''}" onclick="heroPick=${i};showHeroes()">${denPlain}<img src="${heroFace(x, i, r)}" alt=""><span><b>${esc(x.name)}</b><small>Lv.${fmt(x.lv)}</small></span></button>`
+  const list = r.slots.map((x, i) => x ? `<button class="hs-slot ${i === heroPick ? 'on' : ''}" onclick="heroPick=${i};showHeroes()">${denPlain}<img src="${heroFace(x, i, r)}" alt=""><span><b>${esc(heroNice(x.name))}</b><small>Lv.${fmt(x.lv)}</small></span></button>`
     : '').join('') + (r.slots.some(x => !x) ? `<button class="hs-add" onclick="heroNewName='';heroNewClass='archer';go('heroNew')">${denPlain}<i>+</i>New hero <small>${r.slots.filter(Boolean).length}/${r.slots.length}</small></button>` : '');
   const x = r.slots[heroPick], cls = Heroes.classes.find(c => c.id === x?.cls) || Heroes.classes[0];
   const fig = cls.id !== 'archer' ? `<img class="hs-fig" src="${artPath(x?.look && HERO_ART[cls.id] ? HERO_ART[cls.id].art + '-look-' + x.look : cls.fig)}" alt="">` : heroPick === r.active ? `<img class="hs-fig live" src="${reinaWorldLookPath()}" alt="">` : x?.pic ? `<img class="hs-fig" src="${x.pic}" alt="">` : `<img class="hs-fig" src="${artPath('title-archer')}" alt="">`;
   $('#main').innerHTML = `<section class="hs-room"><img class="hs-bg" src="${artPath('title-select')}" alt="">
     <div class="hs-list">${list}</div>
-    <div class="hs-stage">${fig}<div class="hs-info"><b>${esc(x?.name || '')}</b><small>${cls.name} · Lv.${fmt(x?.lv || 1)} · ⚔ ${fmt(x?.power || 0)}</small></div></div>
+    <div class="hs-stage">${fig}<div class="hs-info"><b>${esc(heroNice(x?.name))}</b><small>${cls.name} · Lv.${fmt(x?.lv || 1)} · ⚔ ${fmt(x?.power || 0)}</small></div></div>
     <div class="hs-bar"><button class="hs-back" data-back aria-label="Back to the title" onclick="go(heroesBack||'title');heroesBack=''">‹</button><button class="hs-go" onclick="heroStart()">${denPlain}Play</button></div></section>`;
   // Keep a picture of the playing hero for when another one is chosen.
   setTimeout(() => { if (screen !== 'heroes') return; const p = heroSnapshot(), f = heroFaceShot(), rr = heroRoster(); if (p || f) { rr.slots[rr.active] = { ...rr.slots[rr.active], pic: p || rr.slots[rr.active].pic || '', face: f || rr.slots[rr.active].face || '' }; heroRosterSave(rr); } }, 1500);
