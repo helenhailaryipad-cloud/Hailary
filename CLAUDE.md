@@ -6182,3 +6182,6 @@ New hero name centred on the plate's band (2026-12-21, user: "not in the centre 
 Castle Defense heroes inside their plates (2026-12-21, user screenshot: Lv. 5 hedgehog / pig covered two neighbours, "the pictures are too big"):
 `tdHeroH` also caps a hero by width: drawn width (height x `TD_WR` per type, measured on the widest frames of its art) at most `TD_SPILL` 1.75 x
 its plate's width. Lv. 5 Zapquill / Thumpwick ~40% smaller, the rest unchanged.
+Castle Defense coin wallet (2026-12-21, user: "Refresh says 15, where is my purse?"): the coins of the run stand at the start of the dock's first
+row (`.td-wallet`, red when Refresh cannot be paid), the Refresh price and the wallet use one CSS coin (`.td-coin`, like the canvas `drawCoin`),
+and the field's top-right card shows the coins bigger (coin r 9, Arial 17px).

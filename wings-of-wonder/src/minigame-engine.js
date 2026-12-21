@@ -305,7 +305,7 @@ function drawDefenseTop(c,g){c.save();c.lineJoin='round';
  c.font='700 12px WonderStory, Georgia, serif';const sub=g.perk?'Level up! Choose a skill':g.active?(g.left+g.enemies.length)+' zombies left':g.ended?'':g.towers.length?'Press Activate to start':'Place a hero';c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=3.5;c.strokeText(sub,TDW/2,60);c.fillStyle='#5a4420';c.fillText(sub,TDW/2,60);
  c.fillStyle='rgba(255,251,240,.9)';tdRound(c,TDW-128,8,120,52,12);c.fill();c.strokeStyle='rgba(206,170,96,.9)';c.lineWidth=1.6;c.stroke();
  for(let i=0;i<6;i++){const gx=TDW-117+i*18,gy=21,fill=i*2<g.hp;c.fillStyle=fill?(g.hp<=4?'#ff6a5a':'#5ec890'):'#d8ccb2';c.strokeStyle='#7a6448';c.lineWidth=1.2;c.beginPath();c.moveTo(gx,gy-6);c.lineTo(gx+5,gy);c.lineTo(gx,gy+6);c.lineTo(gx-5,gy);c.closePath();c.fill();c.stroke();}
- drawCoin(c,TDW-112,45,7);c.textAlign='left';c.font='900 14px WonderDisplay, Georgia, serif';c.fillStyle='#6a4416';c.fillText(fmt(g.energy),TDW-100,45);c.textAlign='right';c.fillStyle=g.hp<=4?'#c0402a':'#3a7a50';c.fillText(g.hp+'/'+g.hpMax,TDW-14,45);
+ drawCoin(c,TDW-110,45,9);c.textAlign='left';c.font='900 17px Arial, sans-serif';c.fillStyle='#6a4416';c.fillText(fmt(Math.floor(g.energy)),TDW-98,45);c.textAlign='right';c.fillStyle=g.hp<=4?'#c0402a':'#3a7a50';c.fillText(g.hp+'/'+g.hpMax,TDW-14,45);
  c.restore();}
 function drawDefense(){const c=$('#game').getContext('2d'),g=game;c.clearRect(0,0,TDW,TDH);c.save();if(g.shake>0&&motionAllowed()){const k=g.shake*14;c.translate((tdRand()-.5)*k,(tdRand()-.5)*k);}
  c.fillStyle='#e8eef4';c.fillRect(-20,-20,TDW+40,TDH+40);drawDefenseBoard(c);drawDefensePortal(c,g);drawDefenseCells(c,g);

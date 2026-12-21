@@ -23875,3 +23875,11 @@ html body .hs-room.hn .hn-name input#heroName{left:14.2%!important;right:15%!imp
   line-height:normal!important;text-align:center!important;text-indent:0!important;letter-spacing:0!important}
 /* Castle Defense level digit in one plain colour (2026-12-21, user: "one colour, not different ones"). */
 html body[data-screen=defense] #stage #main .td-hc .td-lv,.td-ghost .td-lv{color:#fff}
+/* Castle Defense coin wallet (2026-12-21, user: "where is my money? Refresh says 15, where is the purse"): coins of the run in the
+   dock's first row, the same coin as on the Refresh price and on the field's top-right card. */
+html body[data-screen=defense] #stage #main .td-coin{display:inline-block;flex:none;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 32%,#fff6c0 0 18%,#f2c232 55%,#b07a10);box-shadow:inset 0 0 0 1.5px #8a5a08,inset 0 0 0 4px #ffe9a0aa}
+html body[data-screen=defense] #stage #main .td-wallet{display:inline-flex;align-items:center;gap:5px;flex:none;padding:3px 11px 3px 5px;border-radius:16px;background:#fff8e2;border:1.5px solid #d9b462;font:900 17px/1 Arial,sans-serif;color:#5a3608;text-shadow:none}
+html body[data-screen=defense] #stage #main .td-wallet .td-coin{width:22px;height:22px}
+html body[data-screen=defense] #stage #main .td-wallet.low{color:#b8402a;border-color:#e08a76}
+html body[data-screen=defense] #main .controls .td-cost{background:#fff8e2!important;border-color:#d9b462!important;color:#5a3608!important;padding:2px 9px 2px 3px!important;font:900 15px/1.2 Arial,sans-serif!important}
+html body[data-screen=defense] #main .controls .td-cost.short{color:#b8402a!important;border-color:#e08a76!important}
