@@ -155,7 +155,7 @@ const gvContrib = () => gldIcon(1);
 function gvPop(html) { popup(`<div class="gw-pc ga-pc gv-pc">${html}</div>`); $('#modal').classList.add('bw-pop', 'sk-pop'); }
 function gvGo(tab) { gvTab = tab; guildVaultRoom(); }
 function gvFamPick(f) { gvFam = f; guildVaultRoom(); }
-function gvWho(id) { return id === 'me' ? `<b class="ga-you">${esc(S.name)}</b>` : `${esc(GuildVault.folkName(id))} <small class="gw-ai">AI</small>`; }
+function gvWho(id) { return id === 'me' ? `<b class="ga-you">${esc(heroNm())}</b>` : `${esc(GuildVault.folkName(id))} <small class="gw-ai">AI</small>`; }
 function gvAgo(t) { const m = Math.max(0, Math.floor((Date.now() - t) / 6e4)); return m < 1 ? 'just now' : m < 60 ? m + 'm ago' : m < 1440 ? Math.floor(m / 60) + 'h ago' : Math.floor(m / 1440) + 'd ago'; }
 function gvQ(r) { const q = WonderGear.gearRanks[r]; return `<b class="gv-q" style="--rarity:${q.color}">${q.name}</b>`; }
 function gvCell(entry, click, chip) { return `<div class="gv-cell">${equipmentCell(entry, { act: click })}<small>${chip}</small></div>`; }

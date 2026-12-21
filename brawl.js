@@ -286,7 +286,7 @@ function brawlRoom() {
   <div class="satchel-top"><strong>Storm Brawl</strong>${sumChip(warIcon(3), c.medals, 'Contest medals')}${sumChip(uiIcon('gold'), S.gold, 'Gold')}</div>
   <div class="sb-hero"><div class="sb-title"><h2>Storm Brawl</h2><p>Twelve fighters · everyone for themselves · the last one standing wins</p></div>
    <button class="maw-help" aria-label="Rules" onclick="brawlRules()">${denPlain}?</button>
-   <div class="sb-crowd">${[1, 2, 3, 4, 5, 6].map(n => `<img src="${artPath('arena-fig-' + n)}" alt="" style="--n:${n}">`).join('')}<img class="sb-me" src="${reinaWorldLookPath()}" alt="${esc(S.name)}" draggable="false"></div></div>
+   <div class="sb-crowd">${[1, 2, 3, 4, 5, 6].map(n => `<img src="${artPath('arena-fig-' + n)}" alt="" style="--n:${n}">`).join('')}<img class="sb-me" src="${reinaWorldLookPath()}" alt="${esc(heroNm())}" draggable="false"></div></div>
   <div class="sb-stats"><span><small>Rewarded today</small><b>${v.runs} / ${Brawl.daily}</b></span><span><small>Best points</small><b>${fmtN(v.best)}</b></span><span><small>Best place</small><b>${v.top ? 'No.' + v.top : '—'}</b></span><span><small>Wins · kills</small><b>${v.wins} · ${v.kills}</b></span></div>
   <div class="sb-prev"><span><small>No.1 wins</small>${sbPrizes(Brawl.ranks[0].medals, Brawl.ranks[0].items)}</span><button class="sb-rbtn" onclick="brawlRanks()">${denPlain}${warIcon(7)}Ranking<br>Rewards</button></div>
   <div class="sb-enter"><button class="tw-shop" onclick="contestGo('Shop')">${denPlain}${warIcon(3)}Contest<br>Shop</button><button class="den-gold" onclick="brawlEnter()">${denPlain}Enter${v.runs >= Brawl.daily ? '<small>practice</small>' : ''}</button></div>
@@ -322,7 +322,7 @@ function brawlFightView() {
   const g = brawlGame;
   $('#main').innerHTML = `<section class="satchel sb sb-fight"><div class="sb-top"><span class="sb-left">⚔ <b>12</b> left</span><span class="sb-clock"><b class="sb-time"></b><small class="sb-storm"></small></span></div>
   <div class="sb-field" style="background-image:url('${artPath('brawl-arena')}')"><i class="sb-ring"></i><i class="sb-surge" hidden>⚡</i>
-   ${g.fighters.map(f => `<button class="sb-f ${f.hero ? 'me' : ''}" aria-label="${f.hero ? esc(S.name) : esc(f.name) + ' (AI)'}" onpointerdown="brawlFocus(${f.i})">${denPlain}${sbFace(f)}<i class="sb-hp"></i><i class="sb-pop"></i><b>${f.hero ? esc(S.name) : esc(f.name)}${f.hero ? '' : '<small>AI</small>'}</b></button>`).join('')}</div>
+   ${g.fighters.map(f => `<button class="sb-f ${f.hero ? 'me' : ''}" aria-label="${f.hero ? esc(heroNm()) : esc(f.name) + ' (AI)'}" onpointerdown="brawlFocus(${f.i})">${denPlain}${sbFace(f)}<i class="sb-hp"></i><i class="sb-pop"></i><b>${f.hero ? esc(heroNm()) : esc(f.name)}${f.hero ? '' : '<small>AI</small>'}</b></button>`).join('')}</div>
   <div class="sb-panel"><div class="sb-mine"><span>Defeats <b class="sb-kills">0</b></span><span>Health <b class="sb-myhp"></b></span><span class="sb-boost" hidden>⚡ Storm Shard</span>
    <button class="tw-auto sb-auto" aria-pressed="true" onpointerdown="brawlFocus(-1)">${denPlain}Auto</button><button class="tw-fast sb-fast" aria-pressed="${brawlFast}" onclick="brawlSpeed()">${denPlain}×2</button></div>
    <p class="sb-log"></p><small>${brawlPaid ? 'Rewarded fight' : 'Practice fight'} · tap a rival to go after them</small></div>
@@ -353,7 +353,7 @@ function brawlFinish() {
   const g = brawlGame; if (!g) return;
   const res = Brawl.settle(S, g, brawlPaid); if (!res) return;
   save();
-  const rows = Brawl.standing(g).slice(0, 12).map(f => `<div class="${f.hero ? 'me' : ''}"><b>${f.place}</b><span>${f.hero ? esc(S.name) : esc(f.name) + ' <small>AI</small>'}</span><em>⚔ ${f.kills}</em></div>`).join('');
+  const rows = Brawl.standing(g).slice(0, 12).map(f => `<div class="${f.hero ? 'me' : ''}"><b>${f.place}</b><span>${f.hero ? esc(heroNm()) : esc(f.name) + ' <small>AI</small>'}</span><em>⚔ ${f.kills}</em></div>`).join('');
   resultShow({ title: res.place === 1 ? 'Last one standing!' : 'Place ' + res.place + ' of ' + Brawl.size, kicker: res.kills + ' defeats · ' + (brawlPaid ? 'rewarded fight' : 'practice fight'),
     stars: res.place === 1 ? 3 : res.place <= 3 ? 2 : res.place <= 6 ? 1 : 0, score: res.points, label: 'Points', win: res.place <= 3,
     body: (res.prize ? `<div class="bag-gains">${sbPrizes(res.prize.medals, res.prize.items)}</div>` : '<p>Practice fight: no rewards.</p>') + `<div class="war-board sb-board">${rows}</div>` + brawlReport(g),
@@ -424,7 +424,7 @@ function huntFightView() {
   const p = huntPlay;
   $('#main').innerHTML = `<section class="satchel sh sh-fight" style="--sh-bg:url('${artPath('hunt-lair')}');--tone:${p.b.col}">
   <div class="sh-ftop"><button class="sh-back" data-back aria-label="Leave the hunt" onclick="huntSkip();contestLeave()">‹</button><div class="sh-name"><h2>${esc(p.b.name)}</h2><span class="sh-lv">Lv. ${p.cur}</span></div><div class="sh-bar"><u></u><b></b></div><span class="sh-clock"></span></div>
-  <div class="sh-arena">${huntBossArt(p.b, 'fight')}<img class="sh-me" src="${reinaWorldLookPath()}" alt="${esc(S.name)}" draggable="false"><div class="sh-pops"></div><div class="sh-banner" hidden></div></div>
+  <div class="sh-arena">${huntBossArt(p.b, 'fight')}<img class="sh-me" src="${reinaWorldLookPath()}" alt="${esc(heroNm())}" draggable="false"><div class="sh-pops"></div><div class="sh-banner" hidden></div></div>
   <div class="sh-fbot"><span>Damage <b class="sh-total">0</b></span><button class="sh-skip" onclick="huntSkip()">${denPlain}Skip ››</button></div></section>`;
   huntPaint();
 }
@@ -467,7 +467,7 @@ function huntFinish() {
 }
 function huntBoard() {
   const v = huntState(), list = Hunt.board(v);
-  const row = (a, n) => `<div class="${a.me ? 'me' : ''}"><b>${n + 1}</b>${a.me ? portrait('reina') : `<img class="sb-fig" src="${artPath('arena-fig-' + a.fig)}" alt="">`}<span>${a.me ? esc(S.name) : esc(a.name) + ' <small>AI</small>'}</span><em>${fmtN(a.dmg)}</em></div>`;
+  const row = (a, n) => `<div class="${a.me ? 'me' : ''}"><b>${n + 1}</b>${a.me ? portrait('reina') : `<img class="sb-fig" src="${artPath('arena-fig-' + a.fig)}" alt="">`}<span>${a.me ? esc(heroNm()) : esc(a.name) + ' <small>AI</small>'}</span><em>${fmtN(a.dmg)}</em></div>`;
   const mine = list.findIndex(a => a.me);
   skPop(`<h2>Weekly Ranking</h2><p class="sh-note">${esc(Hunt.boss(v.week).name)} · damage this week · settled ${huntLeft(Hunt.weekEnds() - Date.now())} from now</p><div class="war-board sh-board">${list.map(row).join('')}</div><div class="war-board sh-mine">${row(list[mine], mine)}</div>
   <h3>Ranking rewards</h3>${Hunt.ranks.map((r, n) => { const from = n ? Hunt.ranks[n - 1].to + 1 : 1; return `<div class="sb-rank"><b>${from === r.to ? 'No.' + r.to : 'No.' + from + '–' + r.to}</b><span>${sbPrizes(r.medals, r.items)}</span></div>`; }).join('')}`);

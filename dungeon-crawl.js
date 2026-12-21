@@ -282,14 +282,15 @@ return false;}
 // Celestial Arrow when ready, and walks on through the door. A hall in auto mode lasts at least AUTO_HALL_MIN seconds
 // (the boss hall AUTO_BOSS_MIN): until then the guardian cannot drop below the share of its health the clock allows,
 // so a strong Reina still sees a real fight. A tap on the floor takes the wheel for AUTO_HOLD seconds.
-const AUTO_HEAL_AT=.45,AUTO_HALL_MIN=20,AUTO_BOSS_MIN=20,AUTO_HOLD=2.5,AUTO_KEY='wow-auto-fight';
+// The very first guardian of a new hero (beginner tips running, no win yet) takes AUTO_FIRST_MIN a hall, so the first fight is short.
+const AUTO_FIRST_MIN=7,AUTO_HEAL_AT=.45,AUTO_HALL_MIN=20,AUTO_BOSS_MIN=20,AUTO_HOLD=2.5,AUTO_KEY='wow-auto-fight';
 function autoFightOn(){try{return localStorage.getItem(AUTO_KEY)==='1'}catch{return false}}
 function autoFightToggle(){const g=game;if(!g?.crawl)return;g.auto=!g.auto;if(g.auto&&g.crawl.engaged&&g.enemy&&g.mode!=='cloud'&&g.mode!=='wboss')g.crawl.engagedAt=g.crawl.roomTime-(1-g.enemy.hp/g.enemy.maxhp)*(g.enemy.boss?AUTO_BOSS_MIN:AUTO_HALL_MIN);try{localStorage.setItem(AUTO_KEY,g.auto?'1':'0')}catch{}battleLog(g.auto?'Auto battle on: '+(S.name||'REINA')+' fights on '+(typeof heroWord==='function'?heroWord('own'):'her own')+'.':'Auto battle off: you are in control.');autoButton(g);battleHUD()}
 function autoButton(g){const b=$('#skillAuto');if(!b)return;b.setAttribute('aria-pressed',String(!!g.auto));b.closest?.('.crawl-actions')?.classList.toggle('is-auto',!!g.auto);paintGameHTML('#skillAuto',`<img class="auto-art" src="${artPath('tool-auto')}" alt=""><span class="auto-dot"></span><strong>Auto</strong><small>${g.auto?'On':'Off'}</small>`)}
 function autoFloor(g){   // the least health the guardian may have right now in auto mode
  if(g.mode==='cloud')return cloudFloor(g);
  if(g.mode==='wboss')return 0;
- if(!g.auto||!g.crawl||!g.enemy)return 0;const min=g.enemy.boss?AUTO_BOSS_MIN:AUTO_HALL_MIN,t=g.crawl.roomTime-(g.crawl.engagedAt??g.crawl.roomTime);
+ if(!g.auto||!g.crawl||!g.enemy)return 0;const min=(g.mode==='dungeon'&&!(S.dungeonWins>0)&&S.tut&&!S.tut.d)?AUTO_FIRST_MIN:g.enemy.boss?AUTO_BOSS_MIN:AUTO_HALL_MIN,t=g.crawl.roomTime-(g.crawl.engagedAt??g.crawl.roomTime);
  return Math.max(0,1-t/min)*g.enemy.maxhp;
 }
 function autoPilot(g,dt){
@@ -360,7 +361,7 @@ function crawlInfo(g){
  const el=$('#crawlInfo');if(!el||typeof S==='undefined')return;const now=Date.now();if(now-(g.infoAt||0)<CRAWL_INFO_MS&&el.childElementCount)return;g.infoAt=now;
  let task='';try{if(typeof MustDo!=='undefined'){const id=g.mode==='exp'?'exp':'dungeon',r=MustDo.list(S,typeof level==='function'?level():1,now).find(x=>x.id===id),pts=MustDo.points(S,typeof level==='function'?level():1,now),top=MustDo.track[MustDo.track.length-1][0];
   if(r)task=`<div class="ci-task"><b>Daily</b><span>${esc(r.name)} <em class="${r.done?'ok':''}">${r.n}/${r.times}</em></span><span>Activity <em>${pts}/${top}</em></span></div>`}}catch{}
- let chat='';try{if(typeof WonderGear!=='undefined'&&WonderGear.chatFeed){const lines=WonderGear.chatFeed(S,'Globe',now,2).map(c=>`<div><small>Globe</small> ${c.kind==='sys'?'✦ '+esc(c.text):`<b>${c.from==='me'?esc(S.name):esc(typeof folk==='function'?(folk(c.from)?.name||'Adventurer'):c.from)}:</b> `+esc(c.text)}</div>`).join('');
+ let chat='';try{if(typeof WonderGear!=='undefined'&&WonderGear.chatFeed){const lines=WonderGear.chatFeed(S,'Globe',now,2).map(c=>`<div><small>Globe</small> ${c.kind==='sys'?'✦ '+esc(c.text):`<b>${c.from==='me'?esc(heroNm()):esc(typeof folk==='function'?(folk(c.from)?.name||'Adventurer'):c.from)}:</b> `+esc(c.text)}</div>`).join('');
   const due=typeof socialDue==='function'?socialDue():{mail:0,notes:0,requests:0},n=(due.mail||0)+(due.notes||0)+(due.requests||0);
   chat=`<div class="ci-chat" role="button" tabindex="0" onclick="chatSheetOpen()">${lines}${n?`<i class="ci-dot">${n}</i>`:''}</div>`}}catch{}
  paintGameHTML('#crawlInfo',task+chat);

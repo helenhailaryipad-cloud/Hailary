@@ -368,8 +368,10 @@ function firstPackShow() {
   clearInterval(firstTimer); if (!done) firstTimer = setInterval(() => { const el = document.getElementById('fpClock'); if (!el || !$('#modal').open) { clearInterval(firstTimer); return; } el.textContent = firstClock(firstLeft()); }, 1000);
 }
 // pops the current starter pack up on the home screen now and then (only while one is left to buy)
+// The starter pack pops up by itself only from hero Lv. FIRST_POP_LV (not right after the beginner tips).
+const FIRST_POP_LV = 10;
 function firstAuto() {
-  if (typeof Topup === 'undefined' || !Topup.firstOpen(S) || $('#modal')?.open) return; const now = Date.now();
+  if (typeof Topup === 'undefined' || !Topup.firstOpen(S) || $('#modal')?.open || level() < FIRST_POP_LV) return; const now = Date.now();
   if (now - firstStore('wow-first-pop') < FIRST_POP_MIN * 6e4) return; firstStore('wow-first-pop', now);
   setTimeout(() => { if (screen === 'home' && !$('#modal')?.open) firstPackShow(); }, 1200);
 }

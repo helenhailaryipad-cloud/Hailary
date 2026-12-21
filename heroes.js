@@ -150,7 +150,7 @@ function titleStart() {
   const tip = document.getElementById('htTip'); if (tip) tip.textContent = TITLE_TIPS[Math.floor(Date.now() / 6e4) % TITLE_TIPS.length];
   const ids = ['title-select', 'hud-profile', 'ui-pearl', 'ui-prism', 'left-rites', 'left-elite', 'drawer-schedule', 'scene-dungeons', 'cloud-war-citadel', 'gather-icon'];
   const urls = ids.map(id => artPath(id));
-  try { const p = typeof placeNow === 'function' ? placeNow() : null; if (p) urls.push(artPath(p.art)); } catch { }
+  try { const p = typeof placeNow === 'function' ? placeNow() : null; if (p) urls.push(String(p.art).startsWith('assets/') ? p.art : artPath(p.art)); } catch { }
   try { urls.push(reinaWorldLookPath()); } catch { }
   try { WonderGear.petTeam(S).slice(0, 3).filter(Boolean).forEach(id => urls.push(artPath(petArtId(id)))); } catch { }
   const t0 = Date.now(); let done = 0; const total = urls.length;

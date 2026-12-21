@@ -321,8 +321,8 @@ function gwFightView() {
   const p = gwPlay, v = S.gwar, foe = p.r.foe;
   $('#main').innerHTML = `<section class="satchel gw gw-fight" style="--gw-map:url('${artPath('gwar-map')}')">
   <div class="gw-ftop"><button class="gw-back" data-back aria-label="Back to the war map" onclick="gwSkip()">‹</button><h2>${esc(p.f.name)}</h2><small>Defender ${foe.k + 1} of ${p.f.def} · ${p.o < 0 ? 'Sky Wardens' : gwName(v, p.o)}</small></div>
-  <div class="gw-bars"><div class="gw-hb me"><b>${esc(S.name)}</b><i><u></u></i><small>Power ${gwN(stats().power)}</small></div><span class="gw-vs">VS</span><div class="gw-hb foe"><b>${esc(foe.name)}${foe.warden ? '' : ' <small class="gw-ai">AI</small>'}</b><i><u></u></i><small>Power ${gwN(foe.power)}</small></div></div>
-  <div class="gw-arena"><img class="gw-bgkeep" src="${artPath('gwar-keep')}" alt=""><img class="gw-hero" src="${reinaWorldLookPath()}" alt="${esc(S.name)}" draggable="false"><img class="gw-foe ${foe.warden ? 'beast' : ''}" src="${artPath(foe.warden ? foe.art : 'arena-fig-' + foe.fig)}" alt="" draggable="false"><div class="gw-pops"></div></div>
+  <div class="gw-bars"><div class="gw-hb me"><b>${esc(heroNm())}</b><i><u></u></i><small>Power ${gwN(stats().power)}</small></div><span class="gw-vs">VS</span><div class="gw-hb foe"><b>${esc(foe.name)}${foe.warden ? '' : ' <small class="gw-ai">AI</small>'}</b><i><u></u></i><small>Power ${gwN(foe.power)}</small></div></div>
+  <div class="gw-arena"><img class="gw-bgkeep" src="${artPath('gwar-keep')}" alt=""><img class="gw-hero" src="${reinaWorldLookPath()}" alt="${esc(heroNm())}" draggable="false"><img class="gw-foe ${foe.warden ? 'beast' : ''}" src="${artPath(foe.warden ? foe.art : 'arena-fig-' + foe.fig)}" alt="" draggable="false"><div class="gw-pops"></div></div>
   <div class="gw-fbot"><span>${p.o < 0 ? 'Sky Wardens' : 'Guild defenders'} · auto battle</span><button class="gw-skip" onclick="gwSkip()">${denPlain}Skip ››</button></div></section>`;
   gwPaint();
 }
@@ -379,7 +379,7 @@ function gwRanking() {
 }
 function gwMeritBoard() {
   const v = gwState(), list = GuildWar.board(v), mine = list.findIndex(a => a.me);
-  const row = (a, n) => `<div class="${a.me ? 'me' : ''}"><b>${n + 1}</b>${a.me ? portrait('reina') : `<img class="sb-fig" src="${artPath('arena-fig-' + a.fig)}" alt="">`}<span><i>${a.me ? esc(S.name) : esc(a.name) + ' <small class="gw-ai">AI</small>'}</i><small class="gw-of" style="color:${GuildWar.cols[a.g]}">${esc(gwGuild(v, a.g).name)}</small></span><em>${gwN(a.merit)}</em></div>`;
+  const row = (a, n) => `<div class="${a.me ? 'me' : ''}"><b>${n + 1}</b>${a.me ? portrait('reina') : `<img class="sb-fig" src="${artPath('arena-fig-' + a.fig)}" alt="">`}<span><i>${a.me ? esc(heroNm()) : esc(a.name) + ' <small class="gw-ai">AI</small>'}</i><small class="gw-of" style="color:${GuildWar.cols[a.g]}">${esc(gwGuild(v, a.g).name)}</small></span><em>${gwN(a.merit)}</em></div>`;
   gwPop(`<h2>Merit Ranking</h2><p class="sh-note">Merit of every warrior this week</p><div class="war-board sh-board gw-merits">${list.map(row).join('')}</div><div class="war-board sh-mine gw-merits">${row(list[mine], mine)}</div>
   <h3>Merit rewards</h3>${GuildWar.meritRanks.map((r, n) => { const from = n ? GuildWar.meritRanks[n - 1].to + 1 : 1; return `<div class="sb-rank"><b>${from === r.to ? 'No.' + r.to : 'No.' + from + '–' + r.to}</b><span>${gwPrizes(0, r.items)}</span></div>`; }).join('')}`);
 }
@@ -392,7 +392,7 @@ function gwRewards() {
 }
 function gwReport() {
   const v = gwState(), F = GuildWar.forts, when = h => { const t = new Date(GuildWar.weekStart(v.week) + h * 36e5); return ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][(t.getUTCDay() + 6) % 7] + ' ' + String(t.getUTCHours()).padStart(2, '0') + ':00'; };
-  const news = v.news.map(x => `<div class="${x.g === 0 ? 'me' : ''}"><b>${when(x.h)}</b><span>${x.me ? esc(S.name) + ' took' : gwName(v, x.g) + ' took'} ${esc(F[x.f].name)}${x.from >= 0 ? ' from ' + esc(gwGuild(v, x.from).name) : ''}</span></div>`).join('');
+  const news = v.news.map(x => `<div class="${x.g === 0 ? 'me' : ''}"><b>${when(x.h)}</b><span>${x.me ? esc(heroNm()) + ' took' : gwName(v, x.g) + ' took'} ${esc(F[x.f].name)}${x.from >= 0 ? ' from ' + esc(gwGuild(v, x.from).name) : ''}</span></div>`).join('');
   const mine = v.log.map(x => `<div class="${x.w ? 'me' : ''}"><b>${new Date(x.t).toISOString().slice(5, 16).replace('T', ' ')}</b><span>${esc(F[x.f].name)} · ${x.c ? 'taken!' : x.w ? 'victory' : 'repelled'}</span><em>+${x.m}</em></div>`).join('');
   gwPop(`<h2>War Report</h2><h3>Strongholds that changed hands</h3>${news ? `<div class="war-board gw-news">${news}</div>` : '<p class="sh-note">All quiet so far.</p>'}
   <h3>Your fights</h3>${mine ? `<div class="war-board gw-news">${mine}</div>` : '<p class="sh-note">No attacks this week yet.</p>'}`);

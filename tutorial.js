@@ -17,7 +17,7 @@ const Tutorial = {
       dungeons: ['[data-back]', 'Now back home: tap the round back button.'] } },
     { id: 'pet', done: (s, b) => Tutorial.petLv(s) > b.pl, at: {
       home: ['.city-skills .home-pet:not(.empty)', 'This little dragon fights at your side. Tap it.'],
-      cityPet: ['button[onclick^="petFeed"]', 'Pet Treats make your pet stronger. Tap Feed.'] } },
+      cityPet: ['button[onclick^="petFeed"]', 'Pet Treats make your pet stronger. Tap Fast Feed.'] } },
     { id: 'hall', ok: 'powerHall', done: () => false, at: {
       cityPet: ['[data-back]', 'Well fed! Back home now.'],
       home: ['.city-quick .city-tool:last-child', 'Every way to grow stronger is in the Upgrade Hall. Tap Upgrade.'],
@@ -87,7 +87,7 @@ function tutSkip() { Tutorial.skip(S); save(); tutHide(); }
 function tutEnd() {
   if (S.tut?.d) return; Tutorial.finish(S); save();
   const g = Tutorial.gift;
-  resultShow({ title: 'Ready to fly!', kicker: 'Flick\'s starter gift', stars: 3, win: true, body: `<p class="tut-end">You know the way now. Grow stronger every day, and the sky isles are yours!</p><div class="wr-prizes tut-prizes">${[tutPrize('gold', g.gold), tutPrize('prisms', g.prisms), ...g.bag.map(([id, n]) => tutPrize(id, n))].join('')}</div>`, buttons: [['Thank you, Pip!', 'gold', '']] });
+  resultShow({ title: 'Ready to fly!', kicker: 'Flick\'s starter gift', stars: 3, win: true, body: `<p class="tut-end">You know the way now. Grow stronger every day, and the sky isles are yours!</p><div class="wr-prizes tut-prizes">${[tutPrize('gold', g.gold), tutPrize('prisms', g.prisms), ...g.bag.map(([id, n]) => tutPrize(id, n))].join('')}</div>`, buttons: [['Thank you, Flick!', 'gold', '']] });
 }
 function tutPrize(id, n) { try { if (id === 'gold') return `<span class="wr-prize">${uiIcon('gold')}<b>${fmt(n)}</b><small>Gold</small></span>`; if (id === 'prisms') return `<span class="wr-prize">${artImage('ui-prism', 'Prisms')}<b>${fmt(n)}</b><small>Prisms</small></span>`; const it = WonderGear.bagItems.find(i => i.id === id); return `<span class="wr-prize">${bagIcon(id)}<b>×${n}</b><small>${esc(it?.name || id)}</small></span>`; } catch { return ''; } }
 function tutRestart() { Tutorial.restart(S); save(); tutKey = ''; go('home'); }

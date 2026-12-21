@@ -114,7 +114,9 @@ const Unlocks = {
   why(s, screen) { const u = this.byScreen(screen); return u && !this.open(s, u) ? 'Opens at ' + this.need(u) : ''; },
   chip(u) { return u.rank ? 'R' + u.rank : 'Lv.' + u.lv; },
   // systems open now but not announced yet (marks nothing)
-  fresh(s) { const st = this.st(s); return this.list.filter(u => this.open(s, u) && !st.seen.includes(u.id)); },
+  // Shops and paid offers appear on the home screen quietly: no "New system!" card for them (`quiet`).
+  quiet: ['season', 'elite', 'mrPets', 'fest', 'editions'],
+  fresh(s) { const st = this.st(s); return this.list.filter(u => this.open(s, u) && !st.seen.includes(u.id) && !this.quiet.includes(u.id)); },
   see(s, id) { const st = this.st(s); if (!st.seen.includes(id)) st.seen.push(id); },
   // the whole road, sorted by the level each step needs
   road() { return this.list.map(u => ({ u, at: u.rank ? Math.max(u.lv || 0, this.rankLv(u.rank)) : u.lv })).sort((a, b) => a.at - b.at); },
