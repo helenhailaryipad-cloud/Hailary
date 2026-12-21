@@ -55,7 +55,19 @@ const Unlocks = {
     { id: 'dragon', name: 'Spirit Dragon', lv: 1000, screens: ['dragonRoom'], key: s => !!s.sdragon, text: 'A spirit dragon at your side: tiers, crystals and morphing.' },
     { id: 'talents', name: 'Star Talents', rank: 6, screens: ['citySkill'], key: s => Object.values(s.heroTalents || {}).some(v => v > 0), text: 'Four constellations of talents: a point for every level from Lv. 400.' },
     { id: 'mind', name: 'Mind', rank: 16, lv: 900, screens: ['mind'], key: s => !!(s.mind && (s.mind.eq || []).some(Boolean)), text: 'Nine mind pieces on the goddess, sets and tempering.' },
-    { id: 'glyphs', name: 'Elder Glyphs', lv: 950, screens: ['glyphs'], key: s => !!(s.glyph && (s.glyph.eq || []).some(Boolean)), text: 'Glyphs of ten kinds on a sky altar: set skills, Will Essence, the Elder Isle of the day and the Wishing Oak.' }
+    { id: 'glyphs', name: 'Elder Glyphs', lv: 950, screens: ['glyphs'], key: s => !!(s.glyph && (s.glyph.eq || []).some(Boolean)), text: 'Glyphs of ten kinds on a sky altar: set skills, Will Essence, the Elder Isle of the day and the Wishing Oak.' },
+    // home events and shops open by level too (2026-12-21, user: "do not scare a new player with every system at once"); `late`: an older save
+    // that already used one keeps it (checked once, `unl.v`)
+    { id: 'season', name: 'Holiday Shop', lv: 10, late: 1, screens: ['season'], act: "seasonOpen('home')", key: s => !!(s.season && (s.season.own || []).length), text: 'Holiday costumes, mounts and wings, a new shop for every holiday.' },
+    { id: 'summon', name: 'Summon', lv: 12, late: 1, screens: ['citySummon'], key: s => !!s.summon, text: 'Summon pets with Wish Tickets and Star Orbs; Spirit Marks buy the pet you want.' },
+    { id: 'wishwell', name: 'Wishwell', lv: 12, late: 1, screens: ['wishwell'], key: s => !!s.wishwell, text: 'Pulls in Star Rites fill the well: tickets for the next rite.' },
+    { id: 'elite', name: 'Elite Sale', lv: 15, late: 1, screens: ['eliteSale', 'sale'], key: s => !!(s.supreme && s.supreme.own && Object.keys(s.supreme.own).length), text: 'Supreme Sets: gowns, wings and bows sold piece by piece.' },
+    { id: 'mrPets', name: 'Mythic Pets', lv: 15, late: 1, screens: ['mrPets'], act: "mrPetsOpen('','home')", key: s => !!s.mrpet, text: 'Two mythic pets with their own skills, on sale a few days at a time.' },
+    { id: 'fest', name: 'Top-up Fest', lv: 20, late: 1, screens: ['festTop'], key: s => !!s.fest, text: 'Every top-up during the festival fills reward tracks and lottery draws.' },
+    { id: 'editions', name: 'Limited Editions', lv: 20, late: 1, screens: ['editions'], act: "editionsOpen('home')", key: s => !!(s.ed && (s.ed.o || s.ed.p)), text: 'One-of-a-kind wings, mounts and elves: only one copy on the server.' },
+    { id: 'siege', name: 'Pet Siege', lv: 28, late: 1, screens: ['siege'], key: s => !!s.siege, text: 'A week-long faction siege fought by your pets.' },
+    { id: 'vow', name: 'Blossom Vow', lv: 32, late: 1, screens: ['vow'], key: s => !!s.vow, text: 'A two-day event with a partner: gifts, Bond Points and a couple ranking.' },
+    { id: 'treasure', name: 'Treasure Hunt', lv: 35, late: 1, screens: ['treasure'], key: s => !!s.treasure, text: 'A board game on Sunstone Isle: roll dice, dig, earn lap rewards.' },
   ],
   rankLv(r) { return typeof Advance !== 'undefined' ? Advance.levels[r - 1] || 0 : 0; },
   lv(s) { return typeof WonderProgress !== 'undefined' ? WonderProgress.level(s.xp || 0) : 1; },
@@ -68,6 +80,17 @@ const Unlocks = {
       const old = this.list.filter(u => { try { return u.key(s); } catch { return false; } }).map(u => u.id);
       s.unl = { old, seen: [] };
       s.unl.seen = this.list.filter(u => this.reached(s, u) || old.includes(u.id)).map(u => u.id);
+      s.unl.v = 1;
+    }
+    if (!s.unl.v) {
+      // once for older saves: home events got levels; what the save already used stays open, what it already reaches is not news
+      const st = s.unl;
+      for (const u of this.list.filter(x => x.late)) {
+        let used = false; try { used = u.key(s); } catch { }
+        if (used && !st.old.includes(u.id)) st.old.push(u.id);
+        if ((used || this.reached(s, u)) && !st.seen.includes(u.id)) st.seen.push(u.id);
+      }
+      st.v = 1;
     }
     return s.unl;
   },
@@ -95,15 +118,16 @@ const Unlocks = {
     if (v === undefined) return true;
     if (!v || typeof v !== 'object' || Array.isArray(v)) return false;
     const ids = new Set(this.list.map(u => u.id));
-    for (const k of ['old', 'seen']) { const a = v[k]; if (!Array.isArray(a) || a.length > 64 || a.some(x => typeof x !== 'string' || !ids.has(x))) return false; }
-    return Object.keys(v).every(k => k === 'old' || k === 'seen');
+    for (const k of ['old', 'seen']) { const a = v[k]; if (!Array.isArray(a) || a.length > 96 || a.some(x => typeof x !== 'string' || !ids.has(x))) return false; }
+    if (v.v !== undefined && v.v !== 1) return false;
+    return Object.keys(v).every(k => k === 'old' || k === 'seen' || k === 'v');
   }
 };
 if (typeof window !== 'undefined') window.Unlocks = Unlocks;
 
 // UNLOCKS_UI
 function unlockArt(u) {
-  const a = { pact: 'drawer-pact', starmask: 'forge-mk11', starform: 'starform-bg', moonbloom: 'moonbloom-bg', skyship: 'skyship-ship', rainbow: 'rbw-arch-red', atlas: 'atlas-swan', zephyr: 'zephyr-sylph', lumenvine: 'lumenvine-bg', loom: 'sl-loom', crown: 'ascent-crown-phoenix', heart: 'ascent-heart-thunder', lantern: 'ascent-lantern-sunbird', tome: 'ascent-tome-ember', zodiac: 'ascent-zodiac-leo', 'hall-pet': 'realm-pet', 'hall-totem': 'realm-totem', 'hall-element': 'realm-element', 'hall-mirage': 'realm-mirage', 'hall-isle': 'realm-isle', 'hall-wyrm': 'realm-wyrm', 'hall-solo': 'realm-solo', 'hall-deep': 'realm-deep', 'hall-maze': 'realm-maze', 'hall-rune': 'realm-rune', 'hall-dawn': 'realm-dawn', fishing: 'assets/generated/fishing-crowned-goldfish.webp', garden: 'garden-icon', guild: 'hud-clan', companion: 'hud-companion', contest: 'comp-war-key', realms: 'realm-hub', huntHall: 'left-hunt', cloud: 'cloud-war-citadel', rankRush: 'rush-bg', relics: 'relic-sunscale', titans: 'titan-mossback', wings: 'fashion-wing-37', aura: 'petaura-starglint', rad: 'radiance-aurora', soul: 'soulforge-dawn', holy: 'holyweapon-grovewarden', aegis: 'aegis-hornwood', dragon: 'sdragon-amethyst', talents: 'talent-sky-off', mind: 'mind-bg' }[u.id];
+  const a = { pact: 'drawer-pact', starmask: 'forge-mk11', starform: 'starform-bg', moonbloom: 'moonbloom-bg', skyship: 'skyship-ship', rainbow: 'rbw-arch-red', atlas: 'atlas-swan', zephyr: 'zephyr-sylph', lumenvine: 'lumenvine-bg', loom: 'sl-loom', crown: 'ascent-crown-phoenix', heart: 'ascent-heart-thunder', lantern: 'ascent-lantern-sunbird', tome: 'ascent-tome-ember', zodiac: 'ascent-zodiac-leo', 'hall-pet': 'realm-pet', 'hall-totem': 'realm-totem', 'hall-element': 'realm-element', 'hall-mirage': 'realm-mirage', 'hall-isle': 'realm-isle', 'hall-wyrm': 'realm-wyrm', 'hall-solo': 'realm-solo', 'hall-deep': 'realm-deep', 'hall-maze': 'realm-maze', 'hall-rune': 'realm-rune', 'hall-dawn': 'realm-dawn', fishing: 'assets/generated/fishing-crowned-goldfish.webp', garden: 'garden-icon', guild: 'hud-clan', companion: 'hud-companion', contest: 'comp-war-key', realms: 'realm-hub', huntHall: 'left-hunt', cloud: 'cloud-war-citadel', rankRush: 'rush-bg', relics: 'relic-sunscale', titans: 'titan-mossback', wings: 'fashion-wing-37', aura: 'petaura-starglint', rad: 'radiance-aurora', soul: 'soulforge-dawn', holy: 'holyweapon-grovewarden', aegis: 'aegis-hornwood', dragon: 'sdragon-amethyst', talents: 'talent-sky-off', mind: 'mind-bg', season: 'left-xmas', summon: 'left-summon', wishwell: 'left-snow', elite: 'left-elite', mrPets: 'familiar-64u', fest: 'left-fest', editions: 'mount-icon-drake-prism', siege: 'left-siege', vow: 'left-vow', treasure: 'left-treasure' }[u.id];
   if (!a) return '';
   try { return a.includes('/') ? a : artPath(a); } catch { return ''; }
 }
@@ -139,7 +163,7 @@ function unlockNews() {
   $('#modal').classList.add('bw-pop', 'ul-mpop');
 }
 // padlock chips on every button whose action leads to a locked screen
-const UNLOCK_CALLS = { starmask: ['starmaskOpen'], starform: ['starRoomOpen'], moonbloom: ['moonbloomOpen'], skyship: ['skyshipOpen'], rainbow: ['rainbowOpen'], atlas: ['atlasOpen'], zephyr: ['zephyrOpen'], lumenvine: ['vineRoomOpen'], loom: ['loomOpen'], crown: ['crownRoomOpen'], heart: ['heartRoomOpen'], lantern: ['lanternRoomOpen'], tome: ['tomeRoomOpen'], zodiac: ['zodiacRoomOpen'], rankRush: ['rankRushOpen'], huntHall: ['huntHallOpen'], guild: ['guildGo'], relics: ['relicsOpen'], titans: ['titansOpenTomb', 'titanOpen'], wings: ['wingRoomOpen'], aura: ['auraRoomOpen'], rad: ['radRoomOpen'], soul: ['soulRoomOpen'], holy: ['holyRoomOpen'], aegis: ['aegisRoomOpen'], dragon: ['dragonRoomOpen'], mind: ['mindOpen'], glyphs: ['glyphsOpen'] };
+const UNLOCK_CALLS = { mrPets: ['mrPetsOpen'], season: ['seasonOpen'], editions: ['editionsOpen'], starmask: ['starmaskOpen'], starform: ['starRoomOpen'], moonbloom: ['moonbloomOpen'], skyship: ['skyshipOpen'], rainbow: ['rainbowOpen'], atlas: ['atlasOpen'], zephyr: ['zephyrOpen'], lumenvine: ['vineRoomOpen'], loom: ['loomOpen'], crown: ['crownRoomOpen'], heart: ['heartRoomOpen'], lantern: ['lanternRoomOpen'], tome: ['tomeRoomOpen'], zodiac: ['zodiacRoomOpen'], rankRush: ['rankRushOpen'], huntHall: ['huntHallOpen'], guild: ['guildGo'], relics: ['relicsOpen'], titans: ['titansOpenTomb', 'titanOpen'], wings: ['wingRoomOpen'], aura: ['auraRoomOpen'], rad: ['radRoomOpen'], soul: ['soulRoomOpen'], holy: ['holyRoomOpen'], aegis: ['aegisRoomOpen'], dragon: ['dragonRoomOpen'], mind: ['mindOpen'], glyphs: ['glyphsOpen'] };
 // the locked system a button leads to (by its onclick / data-go), or undefined
 function unlockOfBtn(b, locked) {
   const on = (b.getAttribute('onclick') || '') + (b.dataset && b.dataset.go ? " go('" + b.dataset.go + "')" : '');
