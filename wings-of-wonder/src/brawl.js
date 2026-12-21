@@ -297,11 +297,11 @@ function brawlRanks() {
 }
 function brawlRules() {
   const b = Brawl;
-  skPop(`<h2>Storm Brawl</h2><p>1. Twelve fighters, everyone for themselves. ${esc(S.name)} fights the other eleven AI adventurers; nobody comes back once defeated.</p>
-  <p>2. A storm ring closes at ${b.ring.slice(1).map(r => r[0] + ' s').join(', ')}. Outside it you lose ${Math.round(b.storm * 100)}% of your health a second.</p>
-  <p>3. Every ${b.surgeEvery} s a Storm Shard appears inside the ring: whoever takes it deals +${Math.round(b.surgeBoost * 100)}% damage for ${b.surgeTime} s. A defeat heals the winner by ${Math.round(b.steal * 100)}%.</p>
-  <p>4. Tap a rival to go after them; Auto lets ${esc(S.name)} choose. Points = ${b.kill} a defeat + points for your place.</p>
-  <p>5. The first ${b.daily} fights of a UTC day pay the ranking reward; later fights are practice.</p>`);
+  howPop('Storm Brawl', [
+    [howPic('brawl-arena', 'cover'), 'Last one standing', 'Twelve fighters, no second lives.'],
+    [uiIcon('wind'), 'Stay in the ring', `Outside the storm costs ${Math.round(b.storm * 100)}% health a second.`],
+    [uiIcon('burst'), 'Grab Storm Shards', `+${Math.round(b.surgeBoost * 100)}% damage for ${b.surgeTime} s.`]],
+    `${b.daily} rewarded fights a day, then practice.`);
 }
 function brawlEnter() {
   brawlStop(); warStop(); brawlPaid = Brawl.start(S); if (typeof trailTick === 'function') trailTick('contest'); save();
@@ -399,10 +399,11 @@ function huntRoom() {
 }
 function huntRules() {
   const h = Hunt;
-  skPop(`<h2>Shadow Hunt</h2><p>1. A new shadow rises every Monday 00:00 UTC. Every hunt is a ${h.length} s fight; your damage stays.</p>
-  <p>2. When a level falls, its Shadow Cache is yours at once and the next, tougher level rises (+${Math.round((h.grow - 1) * 100)}% health).</p>
-  <p>3. ${h.daily} hunts a UTC day, up to ${h.buyMax} more for ${h.buyPrice} prisms each.</p>
-  <p>4. Damage Rewards open as your damage of the week grows. The week's damage ranks you against ${h.field} AI hunters; the ranking reward arrives by mail when the week turns.</p>`);
+  howPop('Shadow Hunt', [
+    [howPic('hunt-lair', 'cover'), 'A shadow a week', `New every Monday. ${h.length} s hunts; damage stays.`],
+    [uiIcon('chest'), 'Each level pays', 'A Shadow Cache, then a tougher level.'],
+    [uiIcon('ranking'), 'Damage ranks you', `Against ${h.field} AI hunters; mailed weekly.`]],
+    `${h.daily} hunts a day, +${h.buyMax} for ${h.buyPrice} prisms each.`);
 }
 function huntBuyAsk() {
   const v = huntState();

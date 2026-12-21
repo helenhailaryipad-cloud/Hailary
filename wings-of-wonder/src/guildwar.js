@@ -399,8 +399,9 @@ function gwReport() {
 }
 function gwRules() {
   const G = GuildWar;
-  gwPop(`<h2>Guild War</h2><p>1. Every week (Monday 00:00 UTC) your guild and three AI guilds fight for the sky. Each guild has a Home Gate that can never be lost.</p>
-  <p>2. Attack a stronghold a road joins to one your guild holds. Every attack is an automatic fight against its next defender; when all of them have fallen, the stronghold is yours. Defenders regroup at 00:00 UTC.</p>
-  <p>3. ${G.daily} attacks a UTC day, up to ${G.buyMax} more for ${G.buyPrice} prisms each. Your AI guildmates and the AI guilds fight all week too: strongholds change hands.</p>
-  <p>4. Every hour each guild scores the war points of what it holds (Skyheart Citadel +4, strongholds +2, gates +1). The guild ranking and your merit ranking pay out when the week turns.</p>`);
+  howPop('Guild War', [
+    [howPic('gwar-map', 'cover'), 'Four guilds, one week', 'A new war every Monday 00:00 UTC.'],
+    [howPic('gwar-keep'), 'Take strongholds', 'Attack along roads; beat every defender.'],
+    [uiIcon('ranking'), 'Hold to score', 'Points every hour; rewards when the week ends.']],
+    `${G.daily} attacks a day, +${G.buyMax} for ${G.buyPrice} prisms each.`);
 }

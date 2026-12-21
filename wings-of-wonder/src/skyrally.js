@@ -208,13 +208,12 @@ function showSkyRally() {
 }
 function rallyJoin() { const a = SkyRally.live(); if (!a) return; if (Date.now() >= a.rise) { rallyFight(); return; } SkyRally.join(S, a); save(); showSkyRally(); }
 function rallyRules() {
-  const R = SkyRally; rulesPop(`<h2>Sky Rally</h2><ol class="ry-rules"><li>The ${R.boss} appears three times a day at ${R.times.map(([h, m]) => String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0')).join(', ')} server time (UTC). Every faction fights it together; there is no PvP.</li>
-  <li>For ${R.rallyS / 60} minutes fighters gather; its health is set when it rises by how many gathered. Fighters who come later never make it stronger. Then it stays up to ${R.fightS / 60} minutes.</li>
-  <li>Your contribution counts damage, active fighting time, healing, blows you take for the group and support (Rally Cry, Mending Bloom). ${R.need} points are needed; about two minutes of real fighting is enough even for a weak hero. Just entering gives nothing.</li>
-  <li>If you fall, your contribution stays. You are back in the fight for free after ${R.respawnS} seconds.</li>
-  <li>The main reward comes once a UTC day, for the first appearance you help win. It is the same for everyone: not the last blow, not a damage place, not the number of fighters.</li>
-  <li>Helping win the other two appearances pays Help Points (${R.help.base}-${R.help.max} each, up to ${R.help.day} a day) for the Rally Exchange. Skipping them costs nothing important.</li>
-  <li>Nothing here is sold: no paid entries, no paid boosts.</li></ol><p class="ry-note">Test build: the other fighters are your server's AI adventurers. A shared fight with real players needs the game server.</p>`);
+  const R = SkyRally;
+  howPop('Sky Rally', [
+    [howPic('rally-boss', 'cover'), 'Three times a day', `${R.times.map(([h, m]) => String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0')).join(', ')}: all factions together.`],
+    [uiIcon('attack'), 'Help win', `Fight about two minutes (${R.need} points).`],
+    [uiIcon('gift'), 'Main reward', 'Once a day. Later wins pay Help Points.']],
+    `Fall? Back in ${R.respawnS} s, points kept · other fighters are AI for now.`);
 }
 function rallyShop() {
   if (typeof bagArtVars === 'function') bagArtVars();

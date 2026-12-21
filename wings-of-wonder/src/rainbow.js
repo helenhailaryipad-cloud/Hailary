@@ -225,11 +225,10 @@ function rbwTrial() {
   } catch { done(); }
 }
 function rainbowRules() {
-  popup(`<div class="wg-pop rbw-pop"><div class="wg-ph"><img class="rbw-pimg" src="${artPath('forge-rbwShard')}" alt=""><div><b>Rainbow Bridge</b><small>Seven arches to the sky castle</small></div></div>
-   <p>1. Arches light in order: Ruby, Amber, Sunlit, Verdant, Skyglass, Twilight, Amethyst. A Light Trial needs enough power (shown on the arch).</p>
-   <p>2. Feed a lit arch Rainbow Shards to raise it one level, up to Lv. ${Rainbow.maxLv}. Every ${Rainbow.glowStep} levels it gains a glow (a percent bonus).</p>
-   <p>3. At Lv. ${Rainbow.gate} an arch needs ${Rainbow.gateCost} Prism Dew to break through.</p>
-   <p>4. Each day one arch blooms (Monday Ruby ... Sunday Amethyst): feeding it costs half.</p>
-   <p>5. All seven arches at Lv. ${Rainbow.gate}: Rainbow Walker, All Stats +${Rainbow.walker[0][1].finalPercent}%; all at Lv. ${Rainbow.maxLv}: +${Rainbow.walker[1][1].finalPercent}% more.</p>
-   <p>6. Prism Falls (Gameplay, Material) gives Rainbow Shards and sometimes Prism Dew, 2 free runs a day.</p></div>`);
+  const em = i => `<span style="display:block;width:60px;height:60px;background:url('${artPath('rbw-emblems')}') ${i / 6 * 100}% 0/700% 100% no-repeat"></span>`;
+  howPop('Rainbow Bridge', [
+    [howPic('rbw-arch-red'), 'Light the arches', 'In order, with a Light Trial.'],
+    [howPic('forge-rbwShard'), 'Feed shards', `Up to Lv. ${Rainbow.maxLv}, a glow every ${Rainbow.glowStep} levels.`],
+    [em(Rainbow.bloomOf()), 'Bloom of the day', 'One arch costs half today.']],
+    `Lv. ${Rainbow.gate} needs ${Rainbow.gateCost} Prism Dew · all seven at Lv. ${Rainbow.gate}: All Stats +${Rainbow.walker[0][1].finalPercent}%`);
 }

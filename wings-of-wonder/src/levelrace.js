@@ -169,5 +169,9 @@ function lrRewards() {
   lrPop(`<h2>Rank rewards</h2><p class="lr-sub">Paid once when the race ends: prisms at once, items by mail.</p>${LevelRace.ranks.map(t => `<div class="lr-tier"><b>${t.from === t.to ? 'No.' + t.from : 'No.' + t.from + '-' + t.to}</b><div class="lr-gains">${lrGains({ prisms: t.prisms, items: t.items })}</div></div>`).join('')}`);
 }
 function lrRules() {
-  lrPop(`<h2>Skyward Sprint</h2><ul class="lr-rules"><li>A new hero races to Lv. ${LevelRace.goal} for ${LevelRace.days} days.</li><li>Each milestone level pays a reward: claim it here.</li><li>Whoever reaches Lv. ${LevelRace.goal} first leads; the others rank by level.</li><li>The other racers are simulated adventurers (AI).</li><li>Rank rewards come when the race ends.</li></ul>`);
+  howPop('Skyward Sprint', [
+    [howPic('left-race'), `Race to Lv. ${LevelRace.goal}`, `${LevelRace.days} days from your hero's start.`],
+    [uiIcon('gift'), 'Claim milestones', 'Each milestone level pays a reward.'],
+    [uiIcon('ranking'), 'Rank rewards', 'Paid when the race ends.']],
+    'The other racers are AI.');
 }

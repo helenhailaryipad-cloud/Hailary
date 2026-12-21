@@ -243,11 +243,11 @@ function cloudHuntBuyAsk() {
 function cloudHuntBuy() { if (!CloudHunt.buy(S)) { toast('Not enough prisms.'); return; } save(); toast('+1 Hunt Stamina'); cloudHuntShow(); }
 function cloudHuntRules() {
   const c = CloudHunt;
-  chuntPop(`<div class="ch2-head">${chuntIcon()}<div><h2>Cloud Hunt</h2></div></div><p>1. Every hour ${c.perHour} sky beasts appear over the map, one every ${c.stagger / 6e4} minutes, and stay ${c.life / 6e4} minutes.</p>
-  <p>2. A hunt is a short automatic fight and spends 1 Hunt Stamina: ${c.daily} a UTC day, up to ${c.buyMax} more for ${c.buyPrice} prisms each.</p>
-  <p>3. Every beast pays Cloud Tokens and its drops once. A golden beast is rare and pays ×${c.goldTokens} tokens and a better chest.</p>
-  <p>4. Recommended power is set for the week; a beast above your power cannot be hunted yet.</p>
-  <p>5. AI hunters roam too: sometimes one gets a beast first. The Hunt Log shows who took what.</p>`);
+  howPop('Cloud Hunt', [
+    [howPic('chunt-icon'), 'Beasts roam the sky', `${c.perHour} an hour, each stays ${c.life / 6e4} min.`],
+    [howPic('chunt-stamina'), 'Hunt with stamina', `${c.daily} a day; only beasts within your power.`],
+    [uiIcon('gold'), 'Golden beasts', `Rare: ×${c.goldTokens} Cloud Tokens and a better chest.`]],
+    'AI hunters roam too and may get a beast first.');
 }
 function cloudHuntLog() {
   const list = CloudHunt.log(S), t = x => new Date(x).toISOString().slice(11, 16);

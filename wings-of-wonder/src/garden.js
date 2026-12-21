@@ -380,7 +380,12 @@ function gardenChest(i) {
   popup(`<div class="gd-pop"><h2>Harvest chests</h2>${Garden.chests.map((x, j) => `<div class="gd-friend"><span class="gd-ci">${bagIcon(x.id)}</span><span><b>${x.at} harvests</b><small>${WonderGear.bagItemById[x.id].name}</small></span><em>${v.got.includes(j) ? '✓' : Math.min(v.harvests, x.at) + '/' + x.at}</em></div>`).join('')}</div>`); $('#modal').classList.add('bw-pop');
 }
 function gardenRules() {
-  popup(`<div class="gd-pop"><h2>Sky Garden</h2><p>Tap an empty bed and plant a seed bought with gold. Wheat is planted once and grows again by itself every minute. Seeds grow on the real clock, even while you play elsewhere or are away.</p><p>Water a growing plant once to make it ripen 25% sooner (at least 10 minutes). You have ${Garden.waterDaily} waterings a day; they refill at 00:00 UTC.</p><p>Harvest gives gold, XP, crystals, gems and bag items, and raises your Garden level, which opens new seeds. Every few harvests a chest waits for you.</p><p>Water up to ${Garden.friendDaily} friends' gardens a day for a small gift.</p><p>Animals' goods go to the barn. Build workshops (Mill, Bakery, Dairy, Weaver, Kitchen) and turn crops and goods into products, three jobs in a row each. The Order Board asks for goods and pays gold and Garden EXP; every 5th order pays prisms. Anything can be sold in the barn.</p><p>Higher Garden levels open new crops (sugar beet, berries, apples, pumpkins) and new recipes in every workshop: bread, then buns, cake, berry tarts and cream puffs.</p><p>The Cookhouse turns crops and goods into dishes; cooking raises your Cooking level (lasting ATK and HP) and opens new dishes. Eat a dish for a timed buff (one of each kind; eating again refreshes it) or sell it.</p><p>Adopt garden pets in the Pets tab. Up to ${Garden.outMax} can be out in the garden, and each pet out gives its perk.</p></div>`); $('#modal').classList.add('bw-pop');
+  howPop('Sky Garden', [
+    [howPic('garden-wheat'), 'Plant and harvest', 'Seeds grow on the real clock.'],
+    [howPic('garden-hen'), 'Feed the farm', 'Animals bring eggs, milk and wool.'],
+    [howPic('garden-bakery'), 'Craft and sell', 'Workshops make goods for orders.'],
+    [howPic('garden-d-stew'), 'Cook dishes', 'Eat one for a timed buff.']],
+    `${Garden.waterDaily} waterings a day (25% sooner) · refill 00:00 UTC`);
 }
 
 // Farm view: pens on the painted terraces of a tall map that scrolls (user: "not all on one page, let it scroll").

@@ -210,12 +210,13 @@ function edWear(ci, it, t) {
   } catch { go('home'); }
 }
 function edRules() {
-  popup(`<div class="ed-pop"><h2>Limited Editions</h2><ul class="ed-rules">
-    <li>Every month a new collection. Each look exists ONCE on this server: one owner, for good.</li>
-    <li>Every look is sold in shards of €129.99: Onyx 1 shard, Crimson Regalia 6 (the elf 3), the grand Prismatic 10 (the elf 5). Your first shard reserves the look for you; all shards make it yours. Shards of a look not completed when the collection ends turn into prisms.</li>
-    <li>When a look is taken, it is never sold again. When the collection ends, whatever is left is retired.</li>
-    <li>A limited look has the same stats as any other look of its kind. Being the only one is the point.</li>
-    <li>The owner's name is in the Registry, the Hall of Wonders and the Globe chat, and "1 of 1" shows under the name.</ul></div>`);
+  const c = Editions.collections[0], w = c.items.find(x => x.kind === 'wings'), e = c.items.find(x => x.kind === 'elf');
+  howPop('Limited Editions', [
+    [howPic('comp-elf-edprism'), 'One of a kind', 'Each look exists once on this server.'],
+    [uiIcon('prism'), 'Sold in shards', `€${Editions.shardEur.toFixed(2)} each. The first reserves it.`],
+    [howPic('fashion-wing-50'), 'Same stats', 'Being the only one is the point.']],
+    'Unfinished shards turn into prisms when it ends.',
+    Editions.tiers.slice().reverse().map(t => [t.name, `${w.shards[t.id]} shard${w.shards[t.id] > 1 ? 's' : ''}${e.shards[t.id] !== w.shards[t.id] ? ' · elf ' + e.shards[t.id] : ''}`]));
 }
 // the home name tag: her rarest numbered copy
 function editionTag() {

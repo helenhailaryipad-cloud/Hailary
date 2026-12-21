@@ -187,7 +187,11 @@ function rrRanking() {
 }
 function rrStrategy() {
   const th = RankRush.theme(), unit = RankRush.unitOf(th);
-  rrPop(`<h3>Ranking Strategy</h3><ul class="rr-rules"><li>Every UTC day a different upgrade is ranked; today: <b>${th.name}</b>.</li><li>${th.count ? 'Every pet summon counts.' : `Every ${unit} used anywhere counts.`}</li><li>A bracket needs both the place and the minimum used; with less you get the next bracket you qualify for.</li><li>Rewards arrive by mail when the day ends (00:00 UTC).</li><li>Activeness tasks and the Diamond Pack give the day's material.</li><li>Rivals are AI adventurers.</li></ul>`);
+  howPop('Ranking Strategy', [
+    [howPic(th.art), "Today's upgrade", th.name.replace(' Ranking', '') + ': a new one every day.'],
+    [th.item ? bagIcon(th.item) : uiIcon('star'), 'Use to climb', th.count ? 'Every pet summon counts.' : 'Every ' + unit + ' used counts.'],
+    [uiIcon('gift'), 'Rewards by mail', 'Place and a minimum used decide.']],
+    'Results at 00:00 UTC · rivals are AI adventurers.');
 }
 function rrCalendar() {
   const d0 = RankRush.day(), rows = Array.from({ length: 7 }, (_, k) => { const d = d0 + k, th = RankRush.themeOf(d), dt = new Date(RankRush.anchor + d * RankRush.dayMs); return `<div class="rr-cal ${k ? '' : 'now'}"><p><b>${th.name}</b><small>${dt.getUTCMonth() + 1}-${dt.getUTCDate()}${k ? '' : ' · today'}</small></p><div class="rr-row">${rrItems(RankRush.reward(th, 0))}</div></div>`; }).join('');

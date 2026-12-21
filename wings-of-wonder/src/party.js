@@ -338,10 +338,13 @@ function partyTileTap(i) {
 function partyAskRestart() { popup(`<h2>New round?</h2><p class="pp-p">Your score of this round (${fmt(S.party.round.score)}) stays as a result. Points and item uses start again; stamina is kept.</p><div class="pp-row"><button class="primary" onclick="partyRestart()">${denPlain}New round</button><button onclick="document.querySelector('#modal').close()">${denPlain}Keep playing</button></div>`); }
 function partyRestart() { document.querySelector('#modal')?.close?.(); Party.restart(S.party); save(); partyBoard(); }
 function partyRules() {
-  popup(`<h2>Pet Merge · How to play</h2><ol class="pp-rules"><li>Swipe up, down, left or right: every pet on the board slides.</li><li>Each move costs 1 stamina. It recovers over time (+1 every 5 minutes) and refills to ${Party.staminaMax} at 00:00 UTC. Stamina Potions add more.</li>
-  <li>Two identical pets that meet merge into the next tier and give points (tier n: +${Party.points(1)} x n).</li><li>Party Fireworks, Party Cake and the Magic Wand make merging easier; each item has a limit per round.</li>
-  <li>When the board is full and nothing can move, it is a deadlock: use an item or start a new round.</li><li>A new round keeps the old score as a result. The ranking uses your best round score; whoever reached it first ranks higher on a tie.</li>
-  <li>All points of all rounds open the Point Rewards. Tier achievements pay once per event.</li><li>The event lasts ${Party.eventDays} days. Personal rewards are sent when it ends; event items are cleared then.</li><li>Everyone else on the ranking is an AI adventurer.</li></ol>`);
+  const at = (id, c, r, n, w = 60, h = 60) => `<span style="display:block;width:${w}px;height:${h}px;background:url('${artPath(id)}') ${c > 1 ? (n % c) / (c - 1) * 100 : 0}% ${r > 1 ? Math.floor(n / c) / (r - 1) * 100 : 0}% / ${c * 100}% ${r * 100}% no-repeat"></span>`;
+  const pet = (t, w = 44) => `<img class="hw-img" style="max-width:${w}px" src="${partyArt(t)}" alt="">`;
+  howPop('How to play', [
+    [pet(1) + '<i>➜</i>', 'Swipe', 'All pets slide. A move costs 1 stamina.'],
+    [pet(1, 24) + '<i>+</i>' + pet(1, 24) + '<i>=</i>' + pet(2, 32), 'Two alike merge', 'A bigger pet and more points.'],
+    [at('comp-party-items', 2, 2, 0) , 'Stuck?', 'Use an item or start a new round.']],
+    `Your best round ranks you · stamina +1 every ${Party.regenMs / 60e3} min.`);
 }
 function partyTrack() {
   const v = S.party, col = (row, c, i) => { const got = v.track[c].includes(i), open = Party.trackOpen(v, i), locked = c !== 'b' && !v.unlock[c];

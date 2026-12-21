@@ -158,8 +158,10 @@ function wellBuy(id) {
   save(); toast(r.tickets ? r.tickets + ' ' + r.rite.ticket + ' added' : r.orb ? r.orb + ' added to your orbs' : WonderGear.bagItemById[r.item].name + ' sent to the bag'); showWishwell();
 }
 function wellRules() {
-  popup(`<div class="ww-pop"><h2>Wishwell</h2><ol>
-    <li>Pull ${Wishwell.goals.map(m => m.at).join(', ')} times in the running Star Rite to earn tickets of the next rite (${Wishwell.goals.map(m => fmt(m.n)).join(' / ')}). Claim each goal, or tap the well to claim all.</li>
-    <li>Goals reached but not claimed before the rite ends wait in the well during the next rite.</li>
-    <li>Each pull also gives a Wish Coin. Daily tasks give more. Spend them in the Wish Market; its limits refresh with every rite.</li></ol></div>`);
+  const at = (id, c, r, n, w = 60, h = 60) => `<span style="display:block;width:${w}px;height:${h}px;background:url('${artPath(id)}') ${c > 1 ? (n % c) / (c - 1) * 100 : 0}% ${r > 1 ? Math.floor(n / c) / (r - 1) * 100 : 0}% / ${c * 100}% ${r * 100}% no-repeat"></span>`;
+  howPop('Wishwell', [
+    [at('comp-rites-icons', 4, 4, 0), 'Pull in Star Rites', 'Pull goals pay next rite\'s tickets.'],
+    [howPic('wishwell-bg', 'cover'), 'Claim at the well', 'Missed goals wait for the next rite.'],
+    [howPic('wishwell-coin'), 'Wish Coins', 'One a pull, for the Wish Market.']],
+    `Goals at ${Wishwell.goals.map(m => m.at).join(' / ')} pulls.`);
 }

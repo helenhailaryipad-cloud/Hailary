@@ -294,11 +294,11 @@ function mbFlowerPop(i) {
    <p class="mbl-small">${n ? (nx ? `Next star: ${nx[0]}/${nx[1]} blooms · adds ${per} again.` : 'Full bloom: all ten stars.') : `Comes from ${c.name.toLowerCase()} blooms: ${Moonbloom.seeds.filter(x => x.odds[f.c] >= 20).map(x => x.name).join(', ') || 'Golden and Prism Star Seeds'}.`}</p></div>`);
 }
 function mbRules() {
-  popup(`<div class="mbl-pop"><h3>Moonbloom Terrace</h3><ul class="mbl-rules">
-   <li>Plant Star Seeds in the beds. They grow on the real clock: Silver 2h, Azure 6h, Golden 12h, Prism 24h.</li>
-   <li>Tap a ripe bed to harvest a Moonbloom. Rarer seeds bring rarer colours and twin blooms.</li>
-   <li>The first bloom of a flower adds it to the Moon Vase with lasting stats; more blooms raise its stars (up to 10).</li>
-   <li>All three kinds of a colour light a set bonus; all twelve make you a Moon Vase Keeper.</li>
-   <li>Moon Dew makes a bed ripe sooner. Moonlit Grove (2 runs a day) gives seeds and dew.</li>
-   <li>More beds open at Lv. ${Moonbloom.BED_LV.slice(3).join(' / ')}.</li></ul></div>`);
+  const fl = i => `<span style="display:block;width:62px;height:62px;background:url('${artPath('moonbloom-flowers')}') ${(i % 4) / 3 * 100}% ${Math.floor(i / 4) / 2 * 100}%/400% 300% no-repeat"></span>`;
+  howPop('Moonbloom Terrace', [
+    [howPic('forge-mbSilver'), 'Plant Star Seeds', 'They grow on the real clock.'],
+    [fl(6), 'Harvest blooms', 'Each flower joins the Moon Vase.'],
+    [fl(0) + fl(9), 'Raise the stars', 'More blooms raise its stars to 10.']],
+    'Moon Dew ripens a bed sooner · Moonlit Grove gives seeds.',
+    Moonbloom.seeds.map(x => [x.name.split(' ')[0], x.h + 'h']));
 }

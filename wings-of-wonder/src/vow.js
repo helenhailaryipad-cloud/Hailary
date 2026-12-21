@@ -300,8 +300,12 @@ function vowBuyPop(id) {
 }
 function vowSoon(name) { popup(`<div class="vw-pop"><h2>${name}</h2><p class="vw-note">Coming soon.</p></div>`); }
 function vowRules() {
-  popup(`<div class="vw-pop"><h2>Blossom Vow</h2><ol class="vw-rules"><li>Bond with one AI friend for the event (${Vow.eventDays} days); you two are a team.</li><li>Only mutual gifts inside the team count, and they count double for both.</li>
-   <li>Points, Oath Goals and purchase limits reset every day at 00:00 UTC.</li><li>The ranking closes at 21:00 UTC; rewards come by mail. ${fmt(Vow.rankNeed)} points to be listed.</li><li>Everyone else here is an AI adventurer.</li></ol></div>`);
+  const at = (id, c, r, n, w = 60, h = 60) => `<span style="display:block;width:${w}px;height:${h}px;background:url('${artPath(id)}') ${c > 1 ? (n % c) / (c - 1) * 100 : 0}% ${r > 1 ? Math.floor(n / c) / (r - 1) * 100 : 0}% / ${c * 100}% ${r * 100}% no-repeat"></span>`;
+  howPop('Blossom Vow', [
+    [howPic('comp-vow-couple', 'cover'), 'Bond with one friend', `Your team for the ${Vow.eventDays}-day event.`],
+    [at('comp-vow-icons', 4, 2, 0), 'Gift each other', 'Gifts you both send count double.'],
+    [howPic('comp-vow-icon'), 'Climb the ranking', `Closes at ${Vow.closeHour}:00; rewards by mail.`]],
+    `${fmt(Vow.rankNeed)} points to be listed · new day at 00:00 server time.`);
 }
 function vowRewards() {
   const v = S.vow, rank = Vow.score(v) ? Vow.rankOf(Vow.score(v), v.day, Date.now()) : 0;

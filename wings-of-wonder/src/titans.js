@@ -947,7 +947,13 @@ function tiSmeltPop() {
 function tiSmTap(id) { const k = tiSmSel.indexOf(id); if (k >= 0) tiSmSel.splice(k, 1); else tiSmSel.push(id); tiSmeltPop(); }
 function tiSmFilter(q) { tiSmQ = q; tiSmSel = q < 0 ? [] : Titans.smeltUpTo(S, q); tiSmeltPop(); }
 function tiAutoSmelt(on) { Titans.setAuto(S, on ? Math.max(0, Math.min(Titans.autoMax, tiSmQ < 0 ? 1 : tiSmQ)) : null); save(); tiSmeltPop(); }
-function tiSmRules() { toast('Smelt turns bag stones into Rune Essence, the Enhancement EXP. Enhanced stones give all their EXP back. Automatic Smelt smelts new stones up to the chosen quality (Orange at most) as they drop.'); }
+function tiSmRules() {
+  howPop('Smelt', [
+    [tiIco(0, 2).replace('style="', 'style="display:inline-block;width:56px;height:56px;'), 'Smelt spare stones', 'They turn into Rune Essence.'],
+    [uiIcon('enhance'), 'Essence is EXP', 'Use it to enhance placed stones.'],
+    [uiIcon('refresh'), 'Automatic Smelt', `New stones up to ${Titans.quals[Titans.autoMax].name} smelt by themselves.`]],
+    `Enhanced stones give all their EXP back.<br><button class="den-gold" onclick="tiSmeltPop()">${denPlain}Back to Smelt</button>`);
+}
 function tiSmeltGo() { const n = tiSmSel.length, got = Titans.smelt(S, tiSmSel); if (!got) return; if (tiSmSel.includes(tiPick)) tiPick = 0; tiSmSel = []; save(); showTitans(); tiSmeltPop(); toast(n + ' stones smelted · +' + fmt(got) + ' Rune Essence'); }
 function tiSmeltOne(id) { tiSmSel = [id]; tiSmeltPop(); }
 // Synthesize: quality list (with tiers), target in a rune circle, ten places (the needed ones open), kinds grid
@@ -1116,15 +1122,11 @@ function tzPreview() {
   tiPop(`<h3>Chest Preview</h3>${[2, 3, 4].map(sec).join('')}<p class="ti-note c">Mossy Wing and Front Court chests hold White and Blue stones. Every chest can also give one quality lower.</p>`);
 }
 function tzRules() {
-  const ch = Titans.chambers;
-  tiPop(`<h3>Tomb Searching</h3><div class="tz-rules">
-   <p><b>1.</b> One chamber of the sunken temple is lit. A Seeker's Compass opens its chest: rune stones and Exploration EXP every time.</p>
-   <p><b>2.</b> Exploration EXP per chest: ${ch.map(x => `${x.name} ${x.exp}`).join(', ')}. EXP raises the Exploration Level.</p>
-   <p><b>3.</b> A higher Exploration Level lets more titans awaken (later titans need Lv. 2 ... 9) and raises the best quality a chest can give.</p>
-   <p><b>4.</b> After each chest the light moves to the next chamber, back to the previous one, or stays.</p>
-   <p><b>5.</b> While the Mossy Wing or the Front Court is lit, Exploring lights the Grand Hall at once for ${Titans.jumpPrice} prisms.</p>
-   <p><b>6.</b> An Ember Torch does the same for free and is always used first.</p>
-   <p><b>Open all</b> uses every compass in one go (with "Auto to Grand Hall" it jumps first whenever it can). ${Titans.freeDaily} chests a day are free (00:00 UTC).</p></div>`);
+  howPop('Tomb Searching', [
+    [howPic('forge-titanKey'), 'Open the lit chest', 'Rune stones and EXP for awakening titans.'],
+    [howPic('titan-tomb2', 'cover'), 'The light moves', 'Next chamber, back, or it stays.'],
+    [howPic('forge-titanTorch'), 'Jump to the Grand Hall', `A torch, or ${Titans.jumpPrice} prisms.`]],
+    `${Titans.freeDaily} free chests a day (00:00 UTC) · Open all uses every compass.`);
 }
 function tzItem(id) {
   const it = WonderGear.bagItemById[id], n = Titans.bag(S, id), free = id === 'titanKey' ? Titans.freeLeft(S) : 0;
@@ -1268,11 +1270,12 @@ function tiRankRewards(tier) {
    ${tiRkTier === 'fallen' ? `<p class="ti-l c">Final blow: the guild of the hunter who fells a Fallen Titan wins its Realm Chest (2 Sealed Rune Caskets, 2 Seeker's Compasses, 1 Ember Torch), sent to you if it is yours.</p>` : '<p class="ti-l c">Rune Wraiths are peaceful: everyone who hit one shares its drop.</p>'}
    ${l ? `<p class="ti-l c">Last result: <b>No.${l.rank}</b>${lb ? ' on ' + esc(lb.name) : ''} with ${tiShort(l.dmg)} damage.</p>` : ''}`);
 }
-function tiRealmRules() { tiPop(`<h3>Forgotten Realm</h3>
- <p class="ti-l">1. Guild members only. The bosses rise on Tuesday, Thursday and Saturday at 20:45 UTC; the realm closes at 21:25.</p>
- <p class="ti-l">2. A boss stands ${Titans.realmLife[0]}-${Titans.realmLife[1]} minutes under the hunters' blows. When it falls it comes back ${Titans.realmRespawn / 6e4} minutes later, as long as the window is open.</p>
- <p class="ti-l">3. ${Titans.realmEntries} energy a window: each challenge strikes the boss's current life and pays rune stones, Rune Essence and sometimes Ember Torches and Seeker's Compasses for Tomb Searching.</p>
- <p class="ti-l">4. Fallen Titans are tougher and pay better. The hunter who lands their final blow wins a Realm Chest for their guild.</p>
- <p class="ti-l">5. Rune Wraiths are peaceful (Peace): everyone who hit one shares its drop.</p>
- <p class="ti-l">6. Each life has its own damage ranking, paid once when that life ends. A Lucky Prize goes to one of the top five; higher places are likelier.</p>
- <p class="ti-l">7. Missed a whole window? The Retrieve Chest sells its smallest Rune Wraith reward once, until the next window opens.</p>`); }
+function tiRealmRules() {
+  const T = Titans, hm = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'), days = T.realmDays.map(d => ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d]).join(', ');
+  howPop('Forgotten Realm', [
+    [howPic('titan-bosshead-f1'), 'A guild hunt', `${days} ${hm(T.realmFrom)}-${hm(T.realmTo)} UTC.`],
+    [uiIcon('burst'), 'Strike its lives', `${T.realmEntries} energy a window; it returns in ${T.realmRespawn / 6e4} min.`],
+    [uiIcon('ranking'), 'Each life ranks', 'Paid when it ends; top five may win a Lucky Prize.']],
+    'Missed a window? Its Retrieve Chest sells once.',
+    [['Fallen Titans', 'tougher, Realm Chest'], ['Rune Wraiths', 'everyone shares']]);
+}

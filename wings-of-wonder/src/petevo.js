@@ -163,10 +163,9 @@ function petEvoGo() {
     buttons: [['Confirm', 'gold', '']] });
 }
 function petEvoHelp() {
-  popup('<div class="pe-pop"><h2>Pet Evolution</h2><p>Every pet evolves three times. Each stage raises its ATK and the power of its bolts in battle, and lights an aura in the stage colour.</p><div class="pe-rows">'
-    + PetEvo.stages.slice(1).map((x, i) => '<div style="--pe:' + x.col + '"><i>' + PE_ROMAN[i + 1] + '</i><span><b>' + x.name + '</b><small>Lv. ' + x.lv + ' · ★' + x.stars + (x.reb ? ' · Rebirth ' + x.reb : '') + '</small><small>ATK +' + Math.round((x.atk - 1) * 100) + '% · bolts +' + Math.round((x.bolt - 1) * 100) + '%</small></span></div>').join('')
-    + '</div><p>Spirit Embers: one from every dungeon guardian. Mythic Plumes: a rare guardian drop. Both are also in the Talent Shop (talent seals, weekly limits).</p></div>');
-  $('#modal').classList.add('bw-pop', 'sk-pop');
+  howPop('Pet Evolution', PetEvo.stages.slice(1).map((x, i) => [`<img class="hw-img" style="max-height:60px;filter:drop-shadow(0 0 5px ${x.col}) drop-shadow(0 0 ${6 + i * 5}px ${x.col})" src="${artPath('d1')}" alt="">`,
+    PE_ROMAN[i + 1] + ' · ' + x.name + ' · Lv. ' + x.lv, '★' + x.stars + (x.reb ? ', rebirth ' + x.reb : '') + ' · ATK +' + Math.round((x.atk - 1) * 100) + '%, bolts +' + Math.round((x.bolt - 1) * 100) + '%']),
+    'Spirit Embers and Mythic Plumes: guardians and the Talent Shop.');
 }
 function petEvoWares() {
   const st = WonderGear.talentState(S);

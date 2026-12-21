@@ -265,12 +265,9 @@ function catSpiritsHtml(lv) {
     ${rows}<p class="cat-all ${full ? 'on' : ''}">${full ? '✦ Keeper of the Atlas: ' : 'All six spirits awake: '}${catLine(A.ALL_SET)}</p></div>`;
 }
 function catRules() {
-  popup(`<div class="cat-pop"><h3>Celestial Atlas</h3><ul class="cat-rules">
-   <li>Six constellations open at Lv. ${Atlas.cons.map(x => x.lv).join(' / ')}.</li>
-   <li>The first star of each is free. Every other star can be lit only when a line joins it to a lit star: you choose the route.</li>
-   <li>Lighting costs Starglow Dust; each star lit in the atlas makes the next one cost ${Atlas.DUST_STEP} more. Bright stars give twice.</li>
-   <li>Light every star of a constellation to wake its spirit: a lasting percent bonus. All six make you Keeper of the Atlas.</li>
-   <li>An awake constellation rises in Brightness 1-10 with Starglass Lenses: stronger stars and spirit.</li>
-   <li>Every night a comet crosses one star you could light next: that star is free until the day ends (UTC).</li>
-   <li>Starwatch Observatory (Gameplay → Material, 2 runs a day) gives dust and sometimes a lens.</li></ul></div>`);
+  howPop('Celestial Atlas', [
+    [howPic('forge-caDust'), 'Light the stars', 'Each new star joins a lit one.'],
+    [`<span style="display:flex;border-radius:12px;background:radial-gradient(#34488e,#141c40)"><img class="hw-img" style="width:84px;height:62px;object-fit:contain" src="${artPath('atlas-swan')}" alt=""></span>`, 'Wake the spirit', 'All stars lit: a lasting bonus.'],
+    [uiIcon('star'), 'Comet star', 'One star a day is free.']],
+    'Lenses raise Brightness · Starwatch Observatory gives dust and lenses.');
 }

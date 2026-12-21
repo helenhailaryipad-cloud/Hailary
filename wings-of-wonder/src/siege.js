@@ -245,9 +245,11 @@ function siegeResult() {
    <button class="primary" onclick="document.querySelector('#modal').close();siegeOpen(${res.d.c})">${denPlain}Confirm</button></div>`);
 }
 function siegeRules() {
-  popup(`<div class="sg-pop"><h2>Pet Siege</h2><ol class="sg-rules"><li>${Siege.ally} (your faction) attacks the five cities of ${Siege.enemy} for ${Siege.eventDays} days.</li><li>Every city has a castellan and four guards (AI adventurers) with five pets each.</li>
-   <li>Pick up to five of your pets and challenge a defender. Each pet may attack once per day (resets at 00:00 UTC).</li><li>Points = the % of the defender's HP you take. Breaking a defender (0% HP) gives ${Siege.breakBonus} extra points. Defenders do not heal during the event.</li>
-   <li>Points open Point Rewards; daily Siege Quests pay more. Ranking rewards are sent to the bag when the event ends.</li><li>Everyone else in the event is an AI adventurer.</li></ol></div>`);
+  howPop('Pet Siege', [
+    [howPic('comp-siege-map', 'cover'), 'Take five cities', `Your faction attacks for ${Siege.eventDays} days.`],
+    [howPic('d1'), `Send ${Siege.teamSize} pets`, 'Each pet attacks once a day.'],
+    [uiIcon('ranking'), 'Score points', `Damage % is points; a break +${Siege.breakBonus}.`]],
+    'Rewards by points; ranking rewards when it ends.');
 }
 function siegeReport() {
   const r = S.siege.report;

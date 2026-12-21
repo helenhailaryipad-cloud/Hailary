@@ -364,11 +364,10 @@ function svIslePop(i) {
    <div class="ssv-pb"><button class="ssv-gold" ${why ? 'disabled' : ''} onclick="svSend(${k},${i})">${denPlain}Sail${k >= 0 ? ' · berth ' + (k + 1) : ''}</button></div>${why ? `<p class="ssv-why">${why}</p>` : ''}</div>`);
 }
 function svRules() {
-  popup(`<div class="ssv-pop"><h3>Skyship Voyage</h3><ul class="ssv-rules">
-   <li>Raise the five parts of your skyship with Sky Timber. Each level adds its own stats.</li>
-   <li>At Lv. 50 / 100 / 150 a part needs 3 / 6 / 9 Cloud Silk to break through.</li>
-   <li>Ship rank = the lowest part level ÷ 25: ATK, HP and DEF Bonus, more voyage loot and farther islands.</li>
-   <li>Send the crew to sky islands from the berths (2, a third at Lv. ${Skyship.BERTH_LV[2]}). Voyages run on the real clock: 2, 4 or 8 hours.</li>
-   <li>The first return from an island charts it: a lasting stat. A whole region charted gives a region bonus.</li>
-   <li>Compass Shards are a tailwind: up to an hour off a voyage. Cloudreach Shipyard (2 runs a day) gives Sky Timber and Cloud Silk.</li></ul></div>`);
+  const isle = i => `<span style="display:block;width:66px;height:66px;background:url('${artPath('skyship-isles')}') ${(i % 4) / 3 * 100}% ${Math.floor(i / 4) / 2 * 100}%/400% 300% no-repeat"></span>`;
+  howPop('Skyship Voyage', [
+    [howPic('forge-svTimber'), 'Build the ship', 'Five parts, each with its own stats.'],
+    [howPic('skyship-ship'), 'Send the crew', 'Voyages take 2, 4 or 8 hours.'],
+    [isle(1), 'Chart islands', 'First return: a lasting stat.']],
+    'Rank follows your weakest part · Compass Shards speed a voyage.');
 }

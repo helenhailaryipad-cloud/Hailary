@@ -538,7 +538,14 @@ function pcFamilyCard() {
   return `<div class="pc-family ${hero ? 'on' : ''}"><b>Hero Family</b><span>${hero ? `Your friend is your own hero: All Stats +${Pact.family(S) * Pact.familyPct}% (${Pact.familyPct}% for each of your ${Pact.family(S)} heroes), Friendship Coins, chest and anniversary gifts ×${Pact.heroMul}.`
     : `Make friends with one of your own heroes: All Stats +${Pact.familyPct}% for each hero you play (${n} now: +${n * Pact.familyPct}%), Friendship Coins, chest and anniversary gifts ×${Pact.heroMul}.`}</span></div>`;
 }
-function pcRules() { rulesPop(`<h3>Friendship</h3><p>A friendship of two adventurers, any two: two girls, two boys, a girl and a boy. Choose an AI friend you share ${Pact.needHearts} hearts with, or one of your own other heroes.</p><p>Hero Family: with one of your own heroes as your friend you get All Stats +${Pact.familyPct}% for each hero you play (up to 3) and double Friendship Coins, chest and anniversary gifts. A new friendship can start right after one ends.</p><p>The first rite seals the friendship. Each rite can be done once per friendship and gives a friendship outfit, Love Lock EXP and Friendship Coins; the rites with a ceremony also bring gifts.</p><p>Four friendship stages grow with the Love Lock and your days together: each raises the Together bonus (All Stats +1% ... +5%) while the friendship holds, stages 3 and 4 bring new outfits.</p><p>Every ${Pact.chestDays} days a friendship chest, every ${Pact.annDays} days an anniversary gift, a Lantern Festival once per friendship, and two Friendship Pups for your Sky Garden.</p><p>Ending the friendship keeps your outfits, titles and coins; the bonuses stop and the warehouse items come back by mail ("?" in the End card lists every rule).</p>`); }
+function pcRules() {
+  const at = (id, c, r, n, w = 60, h = 60) => `<span style="display:block;width:${w}px;height:${h}px;background:url('${artPath(id)}') ${c > 1 ? (n % c) / (c - 1) * 100 : 0}% ${r > 1 ? Math.floor(n / c) / (r - 1) * 100 : 0}% / ${c * 100}% ${r * 100}% no-repeat"></span>`;
+  howPop('Friendship', [
+    [howPic('pact-bg', 'cover'), 'Any two friends', `An AI friend (${Pact.needHearts} hearts) or your own hero.`],
+    [at('pact-icons', 3, 1, 0), 'Rites and stages', `Outfits, coins, All Stats up to +${Pact.fstages[Pact.fstages.length - 1].all}%.`],
+    [at('pact-icons', 3, 1, 1), 'Gifts', `A chest every ${Pact.chestDays} days, a gift every ${Pact.annDays}.`]],
+    `Your own hero as friend: +${Pact.familyPct}% per hero, double coins.`);
+}
 function pcSteps() {
   const st = [['Meet', 'Make friends and share hearts, or pick one of your own heroes.'], ['Choose a rite', 'Lantern Rite for Moon Pearls, Starlight or Moonlit Grand Rite for prisms.'], ['The ceremony', 'Lanterns rise and the friendship is sealed.'], ['Together', 'Friendship outfits, Love Lock stages, the friendship chest and the store.']];
   rulesPop(`<h3>How Friendship works</h3>${st.map(([a, b], i) => `<p><b>${i + 1}. ${a}</b><br>${b}</p>`).join('')}`);
@@ -588,7 +595,14 @@ function pcEndAsk() {
     <div class="pc-acts"><button class="pc-lilac" onclick="$('#modal').close()">${denPlain}Keep it</button><button class="pc-gold" onclick="pcEnd()">${denPlain}End the friendship</button><button class="pc-endhelp" onclick="pcEndRules()" aria-label="Rules">${denPlain}?</button></div></div>`);
   $('#modal')?.classList?.add('bw-pop', 'pc-mpop');
 }
-function pcEndRules() { rulesPop(`<h3>Ending a friendship</h3><ol class="pc-endrules">${Pact.endRules.map(t => `<li>${esc(t)}</li>`).join('')}</ol>`); }
+function pcEndRules() {
+  const at = (id, c, r, n, w = 60, h = 60) => `<span style="display:block;width:${w}px;height:${h}px;background:url('${artPath(id)}') ${c > 1 ? (n % c) / (c - 1) * 100 : 0}% ${r > 1 ? Math.floor(n / c) / (r - 1) * 100 : 0}% / ${c * 100}% ${r * 100}% no-repeat"></span>`;
+  howPop('Ending a friendship', [
+    [uiIcon('check'), 'You keep', 'Outfits, titles, coins and Love Lock.'],
+    [uiIcon('lock'), 'It stops', 'Bonuses, chests and gifts together.'],
+    [at('comp-social-icons', 4, 3, 3), 'Warehouse comes back', 'Its items reach you by mail.']],
+    'A new friendship can start at once.');
+}
 function pcEnd() {
   $('#modal').close(); const v = S.pact; if (!v?.p) return; const m = pcMate(v.p), name = pcName(m) || 'your friend';
   let w = null; if (Pact.isHero(v.p)) { const ro = heroRoster(), k = Pact.whKey(ro, S); w = Pact.whClean(ro.wh?.[k]); if (ro.wh) delete ro.wh[k]; ro.pend = { ...(ro.pend || {}), [+v.p.slice(4)]: Date.now() }; heroRosterSave(ro); } else w = Pact.whClean(v.wh);

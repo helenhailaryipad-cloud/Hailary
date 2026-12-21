@@ -176,12 +176,11 @@ function ggFigure(id, k, ven, hero) {
 }
 function ggRules() {
   const G = Gathering, lv = level(), sp = G.next();
-  popup(`<div class="gg-pop"><h2>Evening Gathering</h2><p>1. Once a day from <b>${ggLocal(sp.start)}</b> to <b>${ggLocal(sp.end)}</b> (your time; ${String(G.window[0]).padStart(2, '0')}:00 UTC) everyone meets at the Starlight Ball or Moonpool Springs; they take turns by day. Your guild comes along; without a guild, AI guests keep you company.</p>
-    <p>2. Stay on the venue screen: every ${G.tick} s you gain ${G.xpPerTick(lv)} hero EXP, +${Math.round(G.perMate * 100)}% for every guest present (AI adventurers come and go).</p>
-    <p>3. ${G.venues[0].cheer} / ${G.venues[1].cheer} once a minute for a little extra EXP.</p>
-    <p>4. A full half hour gives about ${fmt(G.full(lv, 3))} EXP at your level. Your time is kept if you step away; it does not run while the screen is closed.</p>
-    <p>5. After ${G.attendSecs / 60} minutes a Gathering Chest opens once a day: a little gold, Moon Pearls and Dew of Wisdom. It also counts for Wayfarer Quests and the Time Limited list.</p></div>`);
-  $('#modal')?.classList?.add('bw-pop', 'gg-mpop');
+  howPop('Evening Gathering', [
+    [howPic(G.venue(sp.start).id === 'pool' ? 'gather-pool' : 'gather-ball', 'cover'), 'Every evening', `${ggLocal(sp.start)}–${ggLocal(sp.end)}, your time.`],
+    [uiIcon('exp'), 'Stay and earn EXP', `+${G.xpPerTick(lv)} every ${G.tick} s, more with guests.`],
+    [uiIcon('chest'), 'Daily chest', `After ${G.attendSecs / 60} minutes there.`]],
+    `Tap ${G.venues[0].cheer} or ${G.venues[1].cheer} once a minute for a bit more.`);
 }
 function showGathering() {
   const now = Date.now(), ven = Gathering.venue(now), live = Gathering.live(now), g = S.guild;

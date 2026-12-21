@@ -302,14 +302,13 @@ function realmLog(id) {
   rlPop(`<h2>Killing Log</h2><p class="rl-sub">${Realms.get(id).name}</p><div class="rl-kl">${[...mine, ...ai].sort((a, b) => b.t - a.t).slice(0, 12).map(e => `<div><span>${e.txt}</span><small>${rlAgo(e.t)}</small></div>`).join('')}</div>`);
 }
 function realmRules() {
-  rlPop(`<h2>Resource Realms</h2><ul class="rl-rules">
-   <li>Gear halls open one after another by level: ${Realms.halls().map(r => r.name + ' Lv. ' + r.lv).join(', ')}. Their floors are gear tiers: a tier opens at its level, each boss at its own level, and drops gear of that tier.</li>
-   <li>Every resource realm gives one treasure. Each floor has four bosses; higher floors pay more.</li>
-   <li>Proceed Now spends an entry: Reina fights the chosen boss first, then focused ones, then the rest. Each defeat fills Rage by ${Realms.rage}; at 100 she leaves.</li>
-   <li>A defeated boss respawns after ${Realms.respawnMs / 6e4} minutes. Bosses above your power are skipped; a run that defeats nobody keeps its entry.</li>
-   <li>The first defeat of every boss pays double. Defeat all four once to open the next floor.</li>
-   <li>Merge spends several entries on one run for that many times the loot. Sweep repeats your best cleared floor without a fight.</li>
-   <li>${Realms.free} free entries per realm a day (00:00 UTC), up to ${Realms.buyMax} more for ${Realms.buyPrice} prisms each.</li><li>The last realm, ${Realms.list.find(r => r.paid).name}, has no free entries: entries cost ${fmt(Realms.list.find(r => r.paid).paid)} Moon Pearls, then each entry doubles, up to ${Realms.paidMax} a day (reset at 00:00 UTC).</li></ul>`);
+  const paid = Realms.list.find(r => r.paid);
+  howPop('Resource Realms', [
+    [howPic('realm-solo', 'cover'), 'Gear halls', 'Each tier opens by level and drops its gear.'],
+    [howPic('realm-gold', 'cover'), 'Resource realms', 'One treasure each; beat all four to climb.'],
+    [uiIcon('burst'), 'Proceed Now', `One entry fights until Rage reaches 100.`]],
+    `${Realms.free} free entries a realm a day (00:00 UTC) · ${paid ? paid.name + ' takes Moon Pearls' : ''}.`,
+    [['First defeat', 'pays ×2'], ['Merge', 'more entries, more loot'], ['Sweep', 'repeat best floor']]);
 }
 // Sky Pass tasks per gear hall (2026-12-18): 'gearhall' = any gear hall run, 'hall_<id>' = bosses defeated there (a run of the personal Solo Sanctum = 1)
 function rlHallTick(id, out) { const R = Realms.get(id); if (!R?.gear) return; trailTick('gearhall'); trailTick('hall_' + id, R.personal ? 1 : Math.max(1, out?.kills?.length || 0)); }

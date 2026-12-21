@@ -228,9 +228,10 @@ function gvDonate(uid) {
   save(); $('#modal').close(); guildVaultRoom(); toast('Donated · +' + gvN(r.give) + ' contribution');
 }
 function gvRules() {
-  const G = GuildVault, R = WonderGear;
-  gvPop(`<h2>Guild Warehouse</h2><p>1. Donate spare ${G.ranks.map(r => R.gearRanks[r].name).join(', ')} pieces you do not wear. Each gives guild contribution by quality and tier (T1: ${G.ranks.map(r => G.give[r]).join(' / ')}, +${Math.round(G.tierStep * 100)}% a tier).</p>
-  <p>2. Withdraw any piece for ${G.priceMul}× its donation value in contribution, up to ${G.withdrawDaily} a UTC day. It keeps its quality, tier, enhancement and gems.</p>
-  <p>3. Your AI guildmates deposit and take pieces through the day.</p>
-  <p>4. The warehouse holds ${G.capBase} + ${G.capStep} × guild level pieces. When you leave the guild, nothing of it goes with you.</p>`);
+  const G = GuildVault;
+  howPop('Guild Warehouse', [
+    [howPic('gear-armor-t3'), 'Donate spares', 'Pieces you do not wear earn contribution.'],
+    [uiIcon('download'), 'Withdraw any piece', `${G.priceMul}× its value, ${G.withdrawDaily} a day.`],
+    [uiIcon('equipment'), 'Shared by the guild', `${G.capBase} + ${G.capStep} pieces per guild level.`]],
+    'Leave the guild and the pieces stay behind.');
 }

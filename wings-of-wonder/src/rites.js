@@ -1089,14 +1089,12 @@ function riteSchedule() {
    <ol class="rt-steps">${[0, 1, 2, 3].map(k => { const r = Rites.rite(p + k); return `<li class="${k ? '' : 'due'}">${riteTicket(r)}<span><b>${r.name}</b> · ${riteGrandName(r)} · ${Rites.auras[r.id]}<br><small class="rt-own"><b>${Rites.focus[r.id]}</b> · ${(Rites.rareBy[r.id] || []).map(riteItemName).join(', ')}</small><br><small>${k ? 'Starts in ' + riteClock(Rites.ends(p + k - 1) - Date.now()) : 'Now · ends in ' + riteClock(Rites.ends(p) - Date.now())} · ${fmt(Rites.tickets(S, r.id))} ${r.ticket}s</small></span></li>`; }).join('')}</ol></div>`);
 }
 function riteRules() {
-  popup(`<div class="rt-pop"><h2>Star Rites</h2><ol class="rt-rules"><li>Four rites take turns, ${Rites.eventDays} days each. Each has its own ticket; tickets never expire.</li>
-   <li>A pull costs ${Rites.cost} tickets. Ten pulls cost ${Rites.cost * 10}; the odds are the same. One free pull a day.</li>
-   <li>Luck rises with every pull: a full luck bar turns the next small prize into a Wish Orb.</li>
-   <li>Each rite has its own grand prize, certain only at pull ${fmt(Rites.grandAt)} of the rite: exclusive wings, or in Dragon Hoard the Legendary pet Hoardflame Dragon (no wings drop there). Auras and the ultra prize are never guaranteed.</li>
-   <li>Dragon Hoard: every pull gives ${Rites.scalesPerPull} Dragon Scales for the Dragon Scale Exchange; Dragon Pearls drop now and then; light ${Rites.resNeed} of them on the stone dragon (Resonance) and choose the blessing you want. Scales, pearls and lit pearls are kept after the rite.</li>
-   <li>Pull goals on the Wishwell give tickets of the next rite (15, 30, 60, 135 and 240 pulls). Moonwell Rite returns its own tickets at 80, 160, 250, 385 and 585 pulls; Dragon Hoard at 120, 250 and on to 1,800 (Accumulative Rewards, claimed by hand). Starfall Vault returns nothing but lets you choose a prize at 360, 720 and 800 pulls. Celestial Bloom climbs Jackpot Levels: tickets back at Lv. 2, 3 and 5, 50 free pulls at Lv. 6 and Lv. 7, and every level raises the odds of its prizes by ${Math.round(Rites.jackStep * 100)}%.</li>
-   <li>Wings, auras and orbs give stats for good. Every repeat is a tier that adds the full stats again (like a Supreme Set piece); repeat wings also give +${Rites.dup.wings.lv} Ascension levels and ${Rites.dup.wings.quill} Starlight Quills. Past the top tier a repeat becomes stardust for the Dust Shop.</li>
-   <li>Tickets come from the free pull, rewards, the Rite Shop (prisms) and the welcome gift.</li></ol></div>`);
+  howPop('Star Rites', [
+    [howPic('fashion-wing-28'), 'Pull for prizes', `${Rites.cost} tickets a pull, one free a day.`],
+    [howPic('comp-rites-aura-moon'), 'Copies add stars', 'Wings, auras and orbs give stats for good.'],
+    [uiIcon('gift'), 'Grand prize', `Certain at pull ${fmt(Rites.grandAt)} of a rite.`]],
+    'Wishwell pull goals give tickets for the next rite.',
+    [['4 rites', 'take turns'], [`${Rites.eventDays} days`, 'each'], ['Tickets', 'never expire']]);
 }
 
 // Win feed UI (user: "the feed of other people's wins is very important"): a strip on the altar and a line on the home
@@ -1204,7 +1202,13 @@ function riteResonance() {
    ${riteNav('resonance', Rites.picksOpen(S))}</section>`;
   riteStop(); ritesTimer = setInterval(riteTick, 1000);
 }
-function riteResHelp() { popup(`<div class="rt-pop"><h2>Dragon Resonance</h2><ol class="rt-rules"><li>Every pull of Dragon Hoard gives ${Rites.scalesPerPull} Dragon Scales for the Dragon Scale Exchange.</li><li>Dragon Pearls drop from pulls (${Rites.pct(Rites.oddsOf(Rites.list.find(r => r.extra === 'dragon')).pearl)}), one comes at 300 pulls and the Exchange sells two a rite.</li><li>Light ${Rites.resNeed} pearls on the stone dragon, choose the blessing you want and resonate. You can change the target until you resonate.</li><li>Pearls in the bag, lit pearls and Dragon Scales are kept after the rite.</li></ol></div>`); }
+function riteResHelp() {
+  howPop('Dragon Resonance', [
+    [howPic('rite-dragon-scale'), 'Scales every pull', `${Rites.scalesPerPull} a pull for the Scale Exchange.`],
+    [howPic('forge-dragonPearl'), 'Collect pearls', 'They drop from pulls and the Exchange.'],
+    [howPic('rite-dragon-resonance', 'cover'), 'Light the dragon', `${Rites.resNeed} pearls, then pick a blessing.`]],
+    'Pearls and scales stay after the rite.');
+}
 function riteResPickPop() {
   const v = Rites.state(S);
   popup(`<div class="rt-pop"><h2>Resonance Target</h2><p>Choose the blessing the stone dragon grants.</p><div class="rt-pick">${Rites.resTargets.map((t, i) => { const r = riteResTarget(i); return `<button class="${v.dt === i ? 'on' : ''}" onclick="riteResPick(${i})">${denPlain}${r.art}<small>${esc(r.name)}</small></button>`; }).join('')}</div></div>`);

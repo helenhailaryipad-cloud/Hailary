@@ -387,7 +387,11 @@ function ladderRecord() {
   popup(`<div class="ar-pop"><h2>Challenge Record</h2>${rows ? `<ul class="ar-log">${rows}</ul>` : '<p>No fights yet.</p>'}</div>`);
 }
 function ladderRules() {
-  popup(`<div class="ar-pop"><h2>Sky Arena</h2><ul class="ar-rules"><li>Tap one of the three rivals, then Challenge. Power decides, with a little luck.</li><li>A win adds Arena Points (more against a stronger rival); when you lose, your points stay the same. The ranking goes by points.</li>
-    <li>Up to ${Ladder.max} challenges are stored; one comes back every ${Ladder.regenMs / 3600e3} hours. Buy up to ${Ladder.buyBase} more a day (SVIP 8: 4, SVIP 10: 5) for ${Ladder.buyPrice} prisms each.</li><li>Every fight pays Honor (${Ladder.honorWin} for a win, ${Ladder.honorLoss} for a loss). Spend it in the Honor Shop, restocked every day at 00:00 UTC.</li>
-    <li>Every duel is played blow by blow from both fighters' stats: ATK against DEF (Armor Piercing cuts DEF), Crit Rate against Crit RES, Accuracy against Dodge, Block, DMG Bonus against DMG Reduction, Speed. Each rival has a build (Striker, Guardian, Piercer, Swift, Balanced): Compare shows it and the stat that helps most.</li><li>The ranking is settled every day at 22:00 UTC: Honor and Moon Pearls by your place.</li><li>The other adventurers grow stronger as the server gets older: the top places need far more power than the middle.</li><li>Everyone else in the arena is an AI adventurer.</li></ul></div>`);
+  const L = Ladder;
+  howPop('Sky Arena', [
+    [howPic('arena-fig-2'), 'Pick a rival', 'Stats decide the duel. Compare shows the odds.'],
+    [uiIcon('ranking'), 'Win points', 'Climb the ranking; a loss costs nothing.'],
+    [howPic('arena-shop', 'cover'), 'Spend Honor', `${L.honorWin} a win, ${L.honorLoss} a loss, for the Honor Shop.`]],
+    `Rewards by place every day at ${L.settleHour}:00 UTC.`,
+    [['Challenges', `${L.max} stored, +1 every ${L.regenMs / 3600e3} h`], ['Buy more', `${L.buyBase} a day, ${L.buyPrice} prisms`]]);
 }

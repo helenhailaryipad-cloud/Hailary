@@ -6258,3 +6258,7 @@ User about the nine-point Castle Defense rules: "nobody will ever read this much
 check how text is written". RULE: a rules / how-to pop-up is a few picture steps with a bold 2-3 word head and one short line each (Castle Defense:
 Stop the zombies / Merge heroes / Win coins + mode chips + one foot line, `dflRules`, CSS `.dfr-*`). Long numbered lists are out. Lobby line
 "Chances today: n/2", no repeat line under Start, title smaller so the "?" does not cover it.
+All rules pop-ups converted the same day (user: "go through all rules and shorten them"): shared helper `howPop(title, steps, foot, modes)` /
+`howPic(id)` in app.js (CSS "Short picture rules" `.hw-*`): every "?" / how-to window (~50: mini games, events, contests, guild, Star Rites, Titans,
+rooms, Album study, Ranking Rush strategy, Cloud War brief, Star Duel tabs) is 3-4 picture steps, a bold 2-4 word head and one line each, optional
+chips, one foot line. Titans Smelt rules are a pop-up with "Back to Smelt". New rules windows: use howPop, never paragraphs.

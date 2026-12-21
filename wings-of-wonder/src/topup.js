@@ -412,7 +412,12 @@ function festSpin(t) {
   setTimeout(() => { showTopup(); resultShow({ title: 'Lucky Roulette', kicker: r.mult + '× rebate', win: true, body: `<div class="bag-gains">${tpTiles({ prisms: r.got })}</div><p class="wr-note">Top-up of ${fmt(r.base)} prisms × ${r.mult} = ${fmt(r.got)} prisms.</p>`, buttons: [['Confirm', 'gold', '']] }); }, w ? 2600 : 50);
 }
 function festWheelRules() {
-  popup(`<div class="tp-news"><h2>Lucky Roulette</h2><div class="tp-nlist"><p>1. A single top-up of a listed tier gives one spin of that tier (as many times as the tier allows). The spin returns that top-up's prisms × the multiplier as a bonus.</p><p>2. The ${euro(Topup.wheelTiers.find(t => t.best).eur)} tier is the luckiest: it lands 1.8× to 2.1×, mostly 2×. The other tiers land 1.1× to 1.7×, mostly 1.3×.</p><p>3. The bonus is rounded up to a whole prism. Spins left unused when the festival ends are lost.</p></div></div>`); $('#modal').classList.add('bw-pop');
+  const best = Topup.wheelTiers.find(t => t.best);
+  howPop('Lucky Roulette', [
+    [howPic('topup-pile-3'), 'Top up a tier', 'Each top-up of a listed tier: one spin.'],
+    [howPic('topup-pile-6'), 'Win a rebate', 'Its prisms come back × the spin.'],
+    [uiIcon('star'), `${euro(best.eur)} is best`, 'Up to 2.1×; other tiers up to 1.7×.']],
+    'Unused spins are lost when the festival ends.');
 }
 function festSkip() { try { return localStorage.getItem('wow-fest-skip') === '1'; } catch { return false; } }
 function festSkipSet(on) { try { localStorage.setItem('wow-fest-skip', on ? '1' : '0'); } catch { } }

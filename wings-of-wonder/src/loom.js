@@ -265,11 +265,12 @@ function loomCard(key) {
 }
 function loomRecolour(key, to) { if (!Loom.recolour(S, key, to)) return toast(Loom.recolourWhy(S, key, to)); slSel = to + key[1]; save(); $('#modal').close(); showLoomRoom(); }
 function loomHelp() {
-  const rows = Loom.colours.map(c => `<li><i class="sl-dot" style="background:${c.hex}"></i><b>${c.name}</b><span>${slFx(c.stat)} a thread · line ${slFx(c.line)}</span></li>`).join('');
-  popup(`<div class="sl-pop"><h3>Starlit Loom</h3><ul class="sl-rules"><li>Place threads of light on the nine cells: tap a thread, then a cell.</li>
-    <li>Three threads of one colour in a row, column or diagonal light that line. The weakest grade in the line sets its strength.</li>
-    <li>All nine cells set: <b>Woven</b> (${slFx(Loom.woven)}). Nine of one colour: <b>Radiant Tapestry</b> (${slFx(Loom.radiant)} more).</li>
-    <li>Spin three threads of one colour and grade into one of the next grade (I → V).</li>
-    <li>Stardust Spools recolour a thread. The spool bag holds ${Loom.cap}; more threads become Spools.</li>
-    <li>Weaver's Spire (Gameplay → Material) gives 3-5 threads a run, 2 free runs a day.</li></ul><ul class="sl-crows">${rows}</ul></div>`);
+  const th = (c, w = 30) => `<img class="hw-img" style="width:${w}px;height:62px;max-width:none;object-fit:cover" src="${artPath('sl-th-' + c)}" alt="">`;
+  howPop('Starlit Loom', [
+    [th('g3', 70), 'Place threads', 'Tap a thread, then a cell.'],
+    [th('r2') + th('r2') + th('r2'), 'Light a line', 'Three of one colour in a row.'],
+    [th('s1', 26) + '<i>×3→</i>' + th('s3', 26), 'Spin up', 'Three of a grade make the next.']],
+    'All nine of one colour: Radiant Tapestry.',
+    Loom.colours.map(c => [c.name, c.k === 'm' ? 'ELEM' : Object.keys(c.stat).map(slStat).join(' / ')]));
+  const m = $('#modal .hw-modes'); if (m) m.style.gridTemplateColumns = 'repeat(5,1fr)';
 }
