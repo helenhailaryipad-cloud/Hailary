@@ -6221,3 +6221,13 @@ new"): `Unlocks.list` entries with `late` (home icons, also lock cards / padlock
 Mythic Pets 15, Top-up Fest / Limited Editions 20, Pet Siege 28, Blossom Vow 32, Treasure Hunt 35. Open from Lv. 1: Top-up, Starter, Shop, Blessings,
 Star Rites, Sprint. Older saves: once (`S.unl.v` 1, validated) every `late` system the save already used stays open and those already reached are
 marked seen (no flood of "New system!"). A new hero sees six left icons at Lv. 2.
+
+## Coming Next quests (2026-12-21)
+User photos of the reference's Function Preview (a list of upcoming systems, each "(0/3)" with "Unlock after reaching Lv.X and Rn"; tapping one
+shows three tasks with rewards). The home "Coming next" card opens `unlockPreviewPop()` (unlocks.js, CSS "Coming Next pop-up" `.fp-*`): open systems
+with a step left first (red dot when a step can be claimed), then the next six locked ones ("Opens at Lv. N"). Every Level-road system has three
+steps (`Unlocks.steps`): Unlock (it opens), Open (she visited one of its screens: `Unlocks.visit` from `openScreen`; gear halls: an entry used),
+and a first step: a run in its own Material Dungeon (`Unlocks.dun` map, any star), a hall boss beaten, or using it (its `key`). Rewards by the
+level it opens at (`pay`: gold 2000 + 60L / Moon Pearls 300 + 6L / prisms 20 + L/20), claimed by hand (`fpClaim`); Go jumps there. The card
+shows the first system with a step to claim ("n/3 done", "!"). Optional `S.unl.fp {id: bits}`, `vis []`; marker `v` 2: older saves start with
+every system they already reach fully claimed. Placeholders.

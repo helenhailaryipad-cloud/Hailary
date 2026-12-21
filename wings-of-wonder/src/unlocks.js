@@ -80,7 +80,7 @@ const Unlocks = {
       const old = this.list.filter(u => { try { return u.key(s); } catch { return false; } }).map(u => u.id);
       s.unl = { old, seen: [] };
       s.unl.seen = this.list.filter(u => this.reached(s, u) || old.includes(u.id)).map(u => u.id);
-      s.unl.v = 1;
+      s.unl.v = this.lv(s) <= 3 && !old.length ? 2 : 1; // a brand-new hero keeps every Coming Next reward, an older save is marked done below
     }
     if (!s.unl.v) {
       // once for older saves: home events got levels; what the save already used stays open, what it already reaches is not news
@@ -91,6 +91,12 @@ const Unlocks = {
         if ((used || this.reached(s, u)) && !st.seen.includes(u.id)) st.seen.push(u.id);
       }
       st.v = 1;
+    }
+    if (s.unl.v === 1) {
+      // Coming Next quests (2026-12-21): systems an older save already reaches start with their three steps done and paid
+      const st = s.unl; st.fp = st.fp || {};
+      st.v = 2;
+      for (const u of this.list) if (this.reached(s, u) || st.old.includes(u.id)) st.fp[u.id] = 7;
     }
     return s.unl;
   },
@@ -114,13 +120,51 @@ const Unlocks = {
   road() { return this.list.map(u => ({ u, at: u.rank ? Math.max(u.lv || 0, this.rankLv(u.rank)) : u.lv })).sort((a, b) => a.at - b.at); },
   // unlocks that come with a rank (for the Advance room's "Next rank" column)
   ofRank(r) { return this.list.filter(u => u.rank === r); },
+  // Coming Next quests (2026-12-21, user photos of the reference's Function Preview: every new system has three small tasks with a
+  // reward each): 1 the system opens, 2 she opens it once, 3 her first real step in it (a run in its own dungeon, a hall boss, or using it)
+  dun: { wings: 'wing', soul: 'soul', holy: 'holy', aegis: 'aegis', dragon: 'dragon', aura: 'aura', rad: 'rad', relics: 'relic', starform: 'starform', starmask: 'starmask', lumenvine: 'lumenvine', zephyr: 'zephyr', loom: 'loom', moonbloom: 'moonbloom', skyship: 'skyship', atlas: 'atlas', rainbow: 'rainbow', crown: 'asc-crown', heart: 'asc-heart', lantern: 'asc-lantern', tome: 'asc-tome', zodiac: 'asc-zodiac' },
+  dunOf(u) { const id = this.dun[u.id]; if (!id || typeof MatDun === 'undefined') return null; return MatDun.list.find(d => d.id === id) || null; },
+  steps(s, u) {
+    const hall = u.id.startsWith('hall-') ? u.id.slice(5) : '', r = s.realms || {}, d = this.dunOf(u), name = u.name;
+    const st = this.st(s), open = this.open(s, u);
+    const visited = hall ? !!((r.used || {})[hall] || (r.beat || {})[hall]) : (st.vis || []).includes(u.id);
+    let third, label;
+    if (hall) { third = !!(r.beat && r.beat[hall] && Object.values(r.beat[hall]).some(Boolean)); label = 'Defeat 1 boss in ' + name; }
+    else if (d) { const sv = ((s.matdun || {}).stars || {})[d.id]; third = !!(sv && sv.some(x => x > 0)); label = 'Clear 1 run in ' + (d.name || d.short || name); }
+    else { let k = false; try { k = !!u.key(s); } catch { } third = k && visited; label = 'Take your first step in ' + name; }
+    return [
+      { t: 'Unlock ' + name, done: open },
+      { t: hall ? 'Enter ' + name : 'Open ' + name, done: open && visited },
+      { t: label, done: open && visited && third }
+    ];
+  },
+  // reward of a step, by the level the system opens at; placeholders
+  pay(u, i) { const L = u.rank ? Math.max(u.lv || 0, this.rankLv(u.rank)) : (u.lv || 1); return [{ gold: Math.round(2000 + 60 * L) }, { pearls: Math.round(300 + 6 * L) }, { prisms: Math.round(20 + L / 20) }][i]; },
+  got(s, u, i) { return !!(((this.st(s).fp || {})[u.id] || 0) & (1 << i)); },
+  claim(s, u, i) {
+    if (this.got(s, u, i) || !this.steps(s, u)[i].done) return null;
+    const st = this.st(s), r = this.pay(u, i); st.fp = st.fp || {}; st.fp[u.id] = (st.fp[u.id] || 0) | (1 << i);
+    if (r.gold) s.gold = (s.gold || 0) + r.gold; if (r.pearls) s.pearls = (s.pearls || 0) + r.pearls; if (r.prisms) s.scales = (s.scales || 0) + r.prisms;
+    return r;
+  },
+  claimable(s) { let n = 0; for (const u of this.list) if (this.open(s, u)) { const sp = this.steps(s, u); for (let i = 0; i < 3; i++) if (sp[i].done && !this.got(s, u, i)) n++; } return n; },
+  // the list: open systems with a step left (first), then the next locked ones by level
+  preview(s, n = 6) {
+    const lv = this.lv(s), road = this.road();
+    const active = road.filter(x => this.open(s, x.u) && [0, 1, 2].some(i => !this.got(s, x.u, i)));
+    const next = road.filter(x => !this.open(s, x.u)).slice(0, n);
+    return { active, next, lv };
+  },
+  visit(s, screen) { const u = this.byScreen(screen); if (!u || !this.open(s, u)) return; const st = this.st(s); st.vis = st.vis || []; if (!st.vis.includes(u.id)) st.vis.push(u.id); },
   valid(v) {
     if (v === undefined) return true;
     if (!v || typeof v !== 'object' || Array.isArray(v)) return false;
     const ids = new Set(this.list.map(u => u.id));
     for (const k of ['old', 'seen']) { const a = v[k]; if (!Array.isArray(a) || a.length > 96 || a.some(x => typeof x !== 'string' || !ids.has(x))) return false; }
-    if (v.v !== undefined && v.v !== 1) return false;
-    return Object.keys(v).every(k => k === 'old' || k === 'seen' || k === 'v');
+    if (v.v !== undefined && v.v !== 1 && v.v !== 2) return false;
+    if (v.vis !== undefined && (!Array.isArray(v.vis) || v.vis.length > 96 || v.vis.some(x => typeof x !== 'string' || !ids.has(x)))) return false;
+    if (v.fp !== undefined && (!v.fp || typeof v.fp !== 'object' || Array.isArray(v.fp) || Object.entries(v.fp).some(([k, n]) => !ids.has(k) || !Number.isInteger(n) || n < 0 || n > 7))) return false;
+    return Object.keys(v).every(k => ['old', 'seen', 'v', 'vis', 'fp'].includes(k));
   }
 };
 if (typeof window !== 'undefined') window.Unlocks = Unlocks;
@@ -178,12 +222,40 @@ function homeHideLocked() {
   for (const b of [...hud.querySelectorAll('[onclick]')]) { if (b.closest('.city-preview') || !unlockOfBtn(b, locked)) continue; b.remove(); }
   const e = hud.querySelector('.city-left-events'); if (e && typeof homeCols === 'function') { const n = e.querySelectorAll('.city-promos .city-icon,.city-top:not(.city-compact) .city-icon').length; const c = homeCols(n); e.style.setProperty('--cols', c); e.classList.toggle('cols3', c === 3); }
 }
-// Function Preview: the next system on the Level road, its picture and level; a tap opens the road
+// Coming Next card on home: the first open system with a step to claim, else the next one on the road; a tap opens the list
 function unlockPreview() {
   if (typeof Unlocks === 'undefined' || (typeof window !== 'undefined' && window.WOW_NO_GATE)) return '';
-  const nx = Unlocks.road().find(x => !Unlocks.open(S, x.u)); if (!nx) return '';
-  const art = unlockArt(nx.u);
-  return `<button class="city-preview" onclick="unlockRoad()" aria-label="Coming next: ${esc(nx.u.name)} at ${Unlocks.need(nx.u)}">${denPlain}<small class="cpv-k">Coming next</small>${art ? `<img src="${art}" alt="" onerror="this.remove()">` : '<i class="cpv-pad">🔒</i>'}<b>${esc(nx.u.name)}</b><span>${nx.u.rank ? 'R' + nx.u.rank + ' · Lv. ' + nx.at : 'Lv. ' + nx.at}</span></button>`;
+  const pv = Unlocks.preview(S, 1), cl = Unlocks.claimable(S), x = pv.active[0] || pv.next[0]; if (!x) return '';
+  const art = unlockArt(x.u), open = Unlocks.open(S, x.u), done = Unlocks.steps(S, x.u).filter(z => z.done).length;
+  return `<button class="city-preview" onclick="unlockPreviewPop()" aria-label="Coming next: ${esc(x.u.name)}">${denPlain}<small class="cpv-k">Coming next</small>${art ? `<img src="${art}" alt="" onerror="this.remove()">` : '<i class="cpv-pad">🔒</i>'}<b>${esc(x.u.name)}</b><span>${open ? done + '/3 done' : x.u.rank ? 'R' + x.u.rank + ' · Lv. ' + x.at : 'Lv. ' + x.at}</span>${cl ? '<i class="city-notice" aria-hidden="true">!</i>' : ''}</button>`;
+}
+let fpOpenId = '';
+function fpGo(id, i) {
+  const u = Unlocks.get(id); if (!u) return; $('#modal').close();
+  if (i === 2) { const d = Unlocks.dunOf(u); if (d && typeof matPick !== 'undefined') { try { matPick = d.id; playSection = 0; go('cityGameplay'); return } catch { } } }
+  if (u.act) { try { new Function(u.act)(); } catch { } return; }
+  if (u.screens[0]) go(u.screens[0]);
+}
+function fpClaim(id, i) {
+  const u = Unlocks.get(id), r = u && Unlocks.claim(S, u, i); if (!r) return; save();
+  toast('+' + fmt(r.gold || r.pearls || r.prisms) + (r.gold ? ' gold' : r.pearls ? ' Moon Pearls' : ' prisms'));
+  unlockPreviewPop(true); if (screen === 'home') home();
+}
+function fpReward(r) { return r.gold ? uiIcon('gold') + fmt(r.gold) : r.pearls ? uiIcon('pearl') + fmt(r.pearls) : uiIcon('prism') + fmt(r.prisms); }
+function unlockPreviewPop(keep) {
+  const pv = Unlocks.preview(S, 6), rows = [...pv.active, ...pv.next];
+  if (!keep || !fpOpenId) fpOpenId = (pv.active.find(x => Unlocks.steps(S, x.u).some((z, i) => z.done && !Unlocks.got(S, x.u, i))) || rows[0] || {}).u?.id || '';
+  const body = rows.map(({ u, at }) => {
+    const open = Unlocks.open(S, u), sp = Unlocks.steps(S, u), n = sp.filter(z => z.done).length, art = unlockArt(u), exp = fpOpenId === u.id;
+    const ready = open && sp.some((z, i) => z.done && !Unlocks.got(S, u, i));
+    const head = `<button class="fp-sys${open ? ' open' : ''}${exp ? ' exp' : ''}" onclick="fpOpenId=fpOpenId==='${u.id}'?'':'${u.id}';unlockPreviewPop(true)">${denPlain}<span class="fp-pic">${art ? `<img src="${art}" alt="" onerror="this.remove()">` : ''}</span><span class="fp-tx"><b>${esc(u.name)} <em>(${n}/3)</em></b><small>${open ? 'Open now' : 'Opens at ' + (u.rank ? 'R' + u.rank + ' · Lv. ' + at : 'Lv. ' + at)}</small></span>${ready ? '<i class="fp-dot"></i>' : ''}</button>`;
+    const steps = exp ? `<div class="fp-steps">${sp.map((z, i) => { const got = Unlocks.got(S, u, i); return `<div class="fp-step${got ? ' got' : ''}"><span class="fp-st">${esc(z.t)} <em>(${z.done ? 1 : 0}/1)</em></span><span class="fp-rw">${fpReward(Unlocks.pay(u, i))}</span>${got ? '<span class="fp-ok">✓</span>' : z.done ? `<button class="fp-claim" onclick="fpClaim('${u.id}',${i})">${denPlain}Claim</button>` : open && i ? `<button class="fp-go" onclick="fpGo('${u.id}',${i})">${denPlain}Go</button>` : '<span class="fp-wait">🔒</span>'}</div>`; }).join('')}</div>` : '';
+    return head + steps;
+  }).join('') || '<p class="ul-text">Every system is open and every step is done.</p>';
+  const sc = document.querySelector('.fp-list')?.scrollTop || 0;
+  popup(`<div class="ul-pop fp-pop"><h3>Coming Next</h3><p class="ul-text">New systems open as you grow. Each one has three small steps with a reward.</p><div class="fp-list">${body}</div><div class="ul-acts"><button class="ul-btn" onclick="unlockRoad()">${denPlain}Level road</button></div></div>`);
+  $('#modal').classList.add('bw-pop', 'ul-mpop');
+  if (keep) { const l = document.querySelector('.fp-list'); if (l) l.scrollTop = sc; }
 }
 function unlockChips() {
   if (typeof Unlocks === 'undefined' || typeof document.querySelectorAll !== 'function') return;
