@@ -6118,3 +6118,6 @@ User: "Start sits on the dragonling, the name in a white frame is not pretty; th
 moved to the lower right over the clouds (`.ht-bottom` right 2%, bottom 3.5%) on a soft light mist (radial gradient, no box), so Reina and her green
 dragonling are free; the name is plain Georgia text by a gold-ringed face ("Reina", never all caps), Start is a clean pale-gold pill (the painted plate
 and a global 1px gold `outline` drew faint rectangles). CSS "Title screen, second look" at the end of `stage.css`.
+Third look (same day, user: "Reina's name sits in something white; study how the famous games lay out their entry; keep Start"): like the big games
+(logo, the art, one main button, small corner icons) the mist is gone and the hero switch is a corner icon at the top right (`.ht-corner`: face in a gold
+ring, name and level as crisp captions like the home icons); Start stays as and where it was.
