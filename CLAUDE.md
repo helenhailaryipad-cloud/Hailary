@@ -6138,3 +6138,7 @@ loading bar follows).
 Sixth look (same day, user: "the main title of the game, not Reina's: you may play anyone; Start bright and crisp, no cloud; the logo bright"): a new
 title painting without Reina (image-model edit of the old one, kept as `art-source/start/title-v1.webp`; the green dragonling stays on the cliff;
 `build-start-art.py`), no cloud under Start or the loading bar, Start and the logo a little brighter by filter; Start centred under the tree (left 52%, top 47%).
+Side icons and server line (same day, user photos of the reference's start: Notice / Switch accounts / Quick Repair at the right, the server above
+Start): three painted icons at the top right (image model, drawer-guide as style reference, `build-guide-art.py notice|heroswap|repair` ->
+`drawer-notice/heroswap/repair`): Notice (`titleNotice`, `TITLE_NEWS`: what's new), Heroes (hero select), Repair (`titleRepair`: save, reload);
+a server pill over Start (`titleServerName`: "Sky Isle S-<n>" from the save's opening time, "(New)" for 7 days, tap = `titleServer` card).
