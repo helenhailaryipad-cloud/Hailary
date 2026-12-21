@@ -6161,3 +6161,4 @@ the loading bar takes Start's place (clear of Reina's head). Side icons stay.
 Back to how she liked it (same day, user: "too bright, make it as it was, under the tree it was beautiful"): the painted Start without brightness filter
 or glow, on its soft white cloud, the logo without the extra filter (CSS "Title back to how the user liked it"). Account login (guest / Apple / Google /
 Facebook, user photo of the reference) needs the game server; not built yet.
+Then (user photo of the one she wants): the side icons and the server line are hidden too; only the logo, Reina, her dragonling and Start.
