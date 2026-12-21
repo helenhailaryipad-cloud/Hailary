@@ -23756,3 +23756,12 @@ html body #stage #main .city-hud .city-left-events.cols3.lf-s2 .city-icon{height
 /* user drew it (photo): Start a little higher-right, in the open valley under the tree, right of centre */
 .ht-room .ht-bottom{left:67%;top:46%}
 .ht-load{left:67%;top:46.5%;width:min(54cqw,36cqh)}
+/* Title, sixth look (2026-12-21, user: "Start bright and crisp, no cloud; the logo bright; no Reina on the main title, you may play anyone"):
+   new title painting without Reina (the dragonling stays), no cloud under Start, Start and logo a little brighter. */
+.ht-room .ht-bottom::before,.ht-load::before{content:none!important;display:none!important}
+.ht-room .ht-bottom{left:52%;top:47%;width:min(56cqw,38cqh)}
+.ht-load{left:52%;top:48%}
+#stage #main .ht-room .ht-start{filter:saturate(1.28) brightness(1.07) contrast(1.06) drop-shadow(0 4px 8px #5a3a0a66)}
+.ht-room .ht-logo{filter:saturate(1.22) contrast(1.06) brightness(1.04) drop-shadow(0 6px 14px #1a3a6a55)}
+.ht-load b{color:#fff;text-shadow:0 1px 3px #3a2a14,0 0 6px #3a2a14aa}
+.ht-load small{color:#fffbe8;text-shadow:0 1px 3px #3a2a14,0 0 6px #3a2a14aa}
