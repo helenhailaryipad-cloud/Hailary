@@ -92,22 +92,43 @@ function heroCreate(slot, cls, name) {
 function heroNice(n) { n = n || 'Reina'; return /^[A-Z]{2,}$/.test(n) ? n[0] + n.slice(1).toLowerCase() : n; }
 // Title screen.
 function showTitle() {
-  // One Start goes straight into the game with the hero last played (user 2026-12-18: "why press Start twice?"); the small chip above it changes hero.
-  const r = heroRoster(), x = r.slots[r.active] || {}, n = r.slots.filter(Boolean).length;
+  // Only the big Start on the title (2026-12-21, user: "one beautiful Start, no hero here; then a loading bar; heroes on the next page").
   $('#main').innerHTML = `<section class="ht-room"><img class="ht-bg" src="${artPath('title-bg')}" alt=""><img class="ht-logo" src="assets/generated/logo-v2.webp" alt="Wings of Wonder">
-    <button class="ht-hero ht-corner" onclick="heroPick=null;go('heroes')" aria-label="Change hero">${denPlain}<img src="${heroFace(x, r.active, r)}" alt=""><b>${esc(heroNice(x.name || S.name))}</b><small>Lv.${fmt(x.lv || 1)} · Heroes</small></button>
-    <div class="ht-bottom"><button class="ht-start" onclick="heroPick=heroRoster().active;heroStart()">${denPlain}Start</button></div></section>`;
+    <div class="ht-bottom" id="htGo"><button class="ht-start" onclick="titleStart()">${denPlain}Start</button></div>
+    <div class="ht-load" id="htLoad" hidden><div class="ht-bar"><i id="htFill"></i></div><b id="htPct">Loading · 0%</b><small id="htTip"></small></div></section>`;
+}
+// Loading after Start: the pictures the next screens need are fetched and decoded while the bar fills (at least TITLE_LOAD_MIN, at most TITLE_LOAD_MAX).
+const TITLE_LOAD_MIN = 1400, TITLE_LOAD_MAX = 7000;
+const TITLE_TIPS = ['Tip: the Daily line on the home screen always shows your next step.', 'Tip: the clock at the top opens the Schedule by server time.', 'Tip: pets fight beside you in every dungeon.', 'Tip: Star Rites change every 3.5 days.', 'Tip: Garden crops grow while you are away.'];
+function titleStart() {
+  const go1 = document.getElementById('htGo'), box = document.getElementById('htLoad'); if (!box || !box.hidden) return;
+  if (go1) go1.classList.add('gone'); box.hidden = false;
+  const tip = document.getElementById('htTip'); if (tip) tip.textContent = TITLE_TIPS[Math.floor(Date.now() / 6e4) % TITLE_TIPS.length];
+  const ids = ['title-select', 'hud-profile', 'ui-pearl', 'ui-prism', 'left-rites', 'left-elite', 'drawer-schedule', 'scene-dungeons', 'cloud-war-citadel', 'gather-icon'];
+  const urls = ids.map(id => artPath(id));
+  try { const p = typeof placeNow === 'function' ? placeNow() : null; if (p) urls.push(artPath(p.art)); } catch { }
+  try { urls.push(reinaWorldLookPath()); } catch { }
+  try { WonderGear.petTeam(S).slice(0, 3).filter(Boolean).forEach(id => urls.push(artPath(petArtId(id)))); } catch { }
+  const t0 = Date.now(); let done = 0; const total = urls.length;
+  const show = () => { const f = Math.min(done / total, (Date.now() - t0) / TITLE_LOAD_MIN), pct = Math.round(Math.min(1, f) * 100), el = document.getElementById('htFill'), tx = document.getElementById('htPct');
+    if (el) el.style.width = pct + '%'; if (tx) tx.textContent = 'Loading · ' + pct + '%'; return pct; };
+  urls.forEach(u => { if (!u || String(u).startsWith('#')) { done++; return; } const im = new Image(); im.onload = im.onerror = () => { done++; }; im.src = u; });
+  const tick = () => { if (screen !== 'title') return; const pct = show(); if (pct >= 100 || Date.now() - t0 > TITLE_LOAD_MAX) { show(); setTimeout(() => { if (screen === 'title') { heroPick = null; heroesBack = 'title'; go('heroes'); } }, 250); return; } requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
 }
 // Character select: up to three heroes on the left, the chosen one large, Start game.
 function showHeroes() {
+  // Three hero places on a soft cloud (2026-12-21, user: "no white frames; where is the third; the name once is enough"): filled places show face, name,
+  // class, level and power; empty ones invite to create a hero. The figure stands alone, no second name card.
   const r = heroRoster(); if (heroPick === null || (!r.slots[heroPick] && heroPick !== -1)) heroPick = r.active;
-  const list = r.slots.map((x, i) => x ? `<button class="hs-slot ${i === heroPick ? 'on' : ''}" onclick="heroPick=${i};showHeroes()">${denPlain}<img src="${heroFace(x, i, r)}" alt=""><span><b>${esc(heroNice(x.name))}</b><small>Lv.${fmt(x.lv)}</small></span></button>`
-    : '').join('') + (r.slots.some(x => !x) ? `<button class="hs-add" onclick="heroNewName='';heroNewClass='archer';go('heroNew')">${denPlain}<i>+</i>New hero <small>${r.slots.filter(Boolean).length}/${r.slots.length}</small></button>` : '');
+  const list = r.slots.map((x, i) => { if (!x) return `<button class="hs2-slot empty" onclick="heroNewName='';heroNewClass='archer';go('heroNew')">${denPlain}<span class="hs2-face"><i>+</i></span><span class="hs2-t"><b>New hero</b><small>Empty place</small></span></button>`;
+    const c = Heroes.classes.find(k => k.id === x.cls) || Heroes.classes[0];
+    return `<button class="hs2-slot ${i === heroPick ? 'on' : ''}" onclick="heroPick=${i};showHeroes()">${denPlain}<span class="hs2-face"><img src="${heroFace(x, i, r)}" alt=""></span><span class="hs2-t"><b>${esc(heroNice(x.name))}</b><small>${esc(c.name)} · Lv.${fmt(x.lv || 1)}</small><em>⚔ ${fmt(x.power || 0)}</em></span></button>`; }).join('');
   const x = r.slots[heroPick], cls = Heroes.classes.find(c => c.id === x?.cls) || Heroes.classes[0];
   const fig = cls.id !== 'archer' ? `<img class="hs-fig" src="${artPath(x?.look && HERO_ART[cls.id] ? HERO_ART[cls.id].art + '-look-' + x.look : cls.fig)}" alt="">` : heroPick === r.active ? `<img class="hs-fig live" src="${reinaWorldLookPath()}" alt="">` : x?.pic ? `<img class="hs-fig" src="${x.pic}" alt="">` : `<img class="hs-fig" src="${artPath('title-archer')}" alt="">`;
-  $('#main').innerHTML = `<section class="hs-room"><img class="hs-bg" src="${artPath('title-select')}" alt="">
-    <div class="hs-list">${list}</div>
-    <div class="hs-stage">${fig}<div class="hs-info"><b>${esc(heroNice(x?.name))}</b><small>${cls.name} · Lv.${fmt(x?.lv || 1)} · ⚔ ${fmt(x?.power || 0)}</small></div></div>
+  $('#main').innerHTML = `<section class="hs-room hsel"><img class="hs-bg" src="${artPath('title-select')}" alt="">
+    <div class="hs2-list">${list}</div>
+    <div class="hs-stage">${fig}</div>
     <div class="hs-bar"><button class="hs-back" data-back aria-label="Back to the title" onclick="go(heroesBack||'title');heroesBack=''">‹</button><button class="hs-go" onclick="heroStart()">${denPlain}Play</button></div></section>`;
   // Keep a picture of the playing hero for when another one is chosen.
   setTimeout(() => { if (screen !== 'heroes') return; const p = heroSnapshot(), f = heroFaceShot(), rr = heroRoster(); if (p || f) { rr.slots[rr.active] = { ...rr.slots[rr.active], pic: p || rr.slots[rr.active].pic || '', face: f || rr.slots[rr.active].face || '' }; heroRosterSave(rr); } }, 1500);

@@ -6126,3 +6126,10 @@ Fourth look (same day, user: "Start was beautiful, keep it; I like the white clo
 the valley under the great tree, right of Reina's bow and her dragonling (left 64%). The corner icon reads "Lv.N · Heroes".
 Hero select, same polish (same day, user screenshot): names in normal case (`heroNice` in heroes.js: all-caps REINA reads "Reina"), the name card under
 the figure is plain text on the same soft white cloud (no white box), no faint rectangles around Play or the hero cards (CSS "Hero select, same polish").
+Fifth look (same day, user: "the hero twice is duplication: the title has only the beautiful Start, central under the tree where the road leads; then a
+loading bar; heroes on the next page, three places on a cloud, the name once"): the title has only the painted Start (left 55%, top 43.5%, on its white
+cloud at the foot of the great tree); a tap fades it and a loading bar fills on the same cloud (`titleStart`: preloads the next screens' pictures,
+at least `TITLE_LOAD_MIN` 1.4 s, at most `TITLE_LOAD_MAX` 7 s, a tip line `TITLE_TIPS`), then hero select opens (Back returns to the title).
+Hero select (`showHeroes`, classes `.hs2-*`): all three places on a soft white cloud top left: a filled one = face in a ring (gold glow when chosen),
+name, class · level, power; an empty one = dashed ring "+" "New hero · Empty place" (opens New hero). No name card under the figure, no "1/3" chip.
+Notes above that Start goes straight into the game with the hero last played are outdated.
