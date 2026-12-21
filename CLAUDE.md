@@ -6248,3 +6248,7 @@ the power plate (picture, name, "Starts in 4m · ..." or "Live now · ...", Go) 
 beginner tips / another screen is open, shows events one at a time. Events from `Schedule.today` (`HERALD_IDS`: Cloud War windows, Sky Rally, the evening
 Gathering, Forgotten Realm, Oath ceremony, Fishing hours) plus a new Star Rite (first 6 h of a period). Locked systems never herald. Seen keys per device
 (localStorage `wow-herald`), Settings -> Basic "Event reminders" (`WowSettings` `herald`). Red dots stay as they are.
+
+## Rule lists left-aligned (2026-12-21)
+User circled ragged gaps in the Castle Defense rules: the lines of a numbered list were centred. Every `ol` and class-less `ul` in a pop-up
+reads from the left with the numbers in one gold column (CSS "Rule lists in pop-ups read from the left" at the end of `stage.css`).
