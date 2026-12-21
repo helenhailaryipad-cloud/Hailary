@@ -506,7 +506,7 @@ for(let sd=1;sd<=8;sd++){let seed=sd*7919;Math.random=()=>((seed=(seed*1664525+1
 const bot=()=>{while(game.perk)defensePickPerk(game,0);defenseAutoPlace(game,20);while(game.energy>=TD_REFRESH+30&&game.towers.length<game.open.filter(Boolean).length){defenseRefresh(game);if(!defenseAutoPlace(game,20))break;}};
 for(let wave=1;wave<=TD_WAVES&&!game.ended;wave++){bot();nextWave();for(let tick=0;tick<120*200&&(game.active||game.perk)&&!game.ended;tick++){if(game.perk)bot();updateDefense(1/120);}}
 if(game.energy<0)throw Error('Negative energy');if(game.won)wins++;worst=Math.min(worst,game.cleared);}
-Math.random=randomBefore;if(wins<1||worst<10||wins>7)throw Error('Twenty-wave defense balance: '+wins+' wins of 8, worst run cleared '+worst);}
+Math.random=randomBefore;if(wins<4||worst<14)throw Error('Twenty-wave defense balance: '+wins+' wins of 8, worst run cleared '+worst);}
 `,context);
 console.log('PASS: TD six poses/size, projectile arrival and no orphan payouts, deterministic 20/30/60/120 FPS eggs, wall/stack bounds, paused physics and a twenty-wave defense victory.');
 
@@ -2576,11 +2576,11 @@ vm.runInContext(`
  arcadeRanks();
  // Castle Defense: points per kill, the clock stops at the target, the fastest time ranks (lower is better).
  if(A.game(5)!=='defense'||!A.low('defense'))throw Error('Castle Defense rotates and ranks by time');
- ARCADE.slot=()=>5;S.arcade=undefined;S.defenseBest=undefined;openScreen('defense');game.mode='normal';game.wave=3;game.clock=94;game.score=DEFENSE_TARGET-30;game.enemies=[{id:1,p:100,x:63,y:200,hp:0,maxhp:60,speed:0,slow:0,boss:false,hurt:0}];updateDefense(.1);if(!game.targetAt||S.defenseBest||S.arcade?.best)throw Error('Normal mode stays out of the ranking');
- openScreen('defense');game.mode='ranked';game.wave=3;game.clock=95;game.score=DEFENSE_TARGET-30;
- game.enemies=[{id:1,p:100,x:63,y:200,hp:0,maxhp:60,speed:0,slow:0,boss:false,hurt:0}];updateDefense(.1);
- if(game.score!==DEFENSE_TARGET||game.targetAt!==95.1||S.defenseBest!==95.1||S.arcade?.game!=='defense'||S.arcade.best!==95.1||!valid(S))throw Error('Castle Defense target time');
- if(!$('#hud').innerHTML.includes('1:35'))throw Error('Defense HUD time');endDefense(false);$('#modal').close();
+ ARCADE.slot=()=>5;S.arcade=undefined;S.defenseClear=undefined;openScreen('defense');game.mode='normal';game.wave=TD_WAVES;game.active=true;game.left=0;game.enemies=[];game.clock=640;updateDefense(.1);if(!game.won||S.defenseClear||S.arcade?.best)throw Error('Normal mode stays out of the ranking');
+ openScreen('defense');game.mode='ranked';game.wave=TD_WAVES-1;game.active=true;game.left=0;game.enemies=[];game.clock=600;updateDefense(.1);if(game.ended||S.defenseClear)throw Error('Ranked counts only a full clear');
+ openScreen('defense');game.mode='ranked';game.wave=TD_WAVES;game.active=true;game.left=0;game.enemies=[];game.clock=700;updateDefense(.1);
+ if(!game.won||S.defenseClear!==700.1||S.arcade?.game!=='defense'||S.arcade.best!==700.1||!valid(S))throw Error('Castle Defense clear time');
+ updateDefenseHUD();if(!$('#hud').innerHTML.includes('11:40'))throw Error('Defense HUD time');endDefense(false);$('#modal').close();
  if(valid({...S,defenseBest:-1}))throw Error('Invalid defense best accepted');
  ARCADE.slot=realSlot;}
 `,context);

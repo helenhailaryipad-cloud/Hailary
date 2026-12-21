@@ -6200,3 +6200,9 @@ Ranked over Start (`TD_MODES` in minigame-engine.js, `tdMode()`, localStorage `w
 a leak costs no gate ("Oops!"), no chance used, no rewards / records ("Well done!", "Kids mode · just for fun"). Normal: as before, daily rewards, pass points,
 but no ranking time. Ranked: health x1.12, speed x1.04, rewards + the only mode for `arcadeScore` / `S.defenseBest`. Test bots: Kids 16 of 16 win, Normal
 wave 14-19 (1 of 16 wins), Ranked wave 16-19. Placeholders.
+Castle Defense ranks by the time to clear all 20 waves (2026-12-21, user: "the ranking is by time: all 20 waves; the faster you clear Castle Defense, the
+higher the place"): REPLACES the "1,000 points, fastest time" rule (`DEFENSE_TARGET`, `defenseTarget`, `targetAt` are gone). Only a Ranked run that clears all
+`TD_WAVES` counts; its clock (waits between waves included, pauses not) is the result (`defenseClearRecord`, optional `S.defenseClear`; the old `S.defenseBest`
+of 1,000-point times is no longer read; an arcade best under 300 s is dropped). Stars: won under `DEFENSE_STARS` 780 / 960 s = 3 / 2, won = 1. AI field
+`ARCADE.field.defense` [1080, 660] s. Waves made passable: zombie health x`TD_HP_MUL` .75; Ranked x1.04 (speed x1). Naive test bots (16 seeds): Normal 12 of 16
+clear all waves (~13-15 min sim time), Ranked 8 of 16, Kids all. test.mjs balance window: at least 4 of 8 wins, worst run wave 14+. Placeholders.

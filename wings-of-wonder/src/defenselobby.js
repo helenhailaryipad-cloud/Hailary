@@ -176,7 +176,7 @@ let dflQty = 1, dflPause = false;
 function dflRank() { return typeof arcadeMine === 'function' && ARCADE.game(ARCADE.slot()) === 'defense' ? (arcadeMine().rank || 0) : 0; }
 function showDefenseLobby() {
   const now = Date.now(), v = DefLobby.state(S, now), due = DefLobby.due(S, now), c = v.c;
-  const best = S.defenseBest ? clockText(S.defenseBest) : '—', rank = dflRank();
+  const best = S.defenseClear ? clockText(S.defenseClear) : '—', rank = dflRank();
   const md = tdMode();
   const nav = [['Rewards', 'gift', "dflRewards('pts')", DefLobby.readyPts(v).length > 0], ['Rankings', 'ranking', 'dflRankings()', false],
     ['Gift Pack', 'chest', 'dflPacks()', false], ['Gallery', 'star', 'dflGallery()', false]];
@@ -190,7 +190,7 @@ function showDefenseLobby() {
     <div class="dfl-center">
       <h1 class="dfl-title">Guard the Grove</h1><small class="dfl-sub">Castle Defense · ${TD_WAVES} waves</small>
       <div class="dfl-plate"><span>My Point: <b>${fmt(v.total)}</b></span><span>My Rank: <b>${rank || '—'}</b></span></div>
-      <div class="dfl-stats"><div><small>Best run</small><b>${fmt(v.best)}</b><em>points</em></div><div><small>Fastest ${fmt(DEFENSE_TARGET)}</small><b>${best}</b><em>time</em></div></div>
+      <div class="dfl-stats"><div><small>Best run</small><b>${fmt(v.best)}</b><em>points</em></div><div><small>Fastest clear</small><b>${best}</b><em>20 waves</em></div></div>
       <div class="dfl-chances">Remaining chance(s): <b class="${c ? '' : 'none'}">${c}/${DefLobby.maxChances}</b><button onclick="dflTicketPop()" aria-label="Use a Grove Ticket">${denPlain}+${DefLobby.bagN(S, 'tdTicket') ? '<i class="dfl-dot"></i>' : ''}</button></div>
       <div class="dfl-modes">${Object.keys(TD_MODES).map(k => `<button class="${md === k ? 'on' : ''}" onclick="dflMode('${k}')">${denPlain}<b>${TD_MODES[k].name}</b></button>`).join('')}</div>
       <small class="dfl-modeline">${TD_MODES[md].line}</small>
@@ -203,7 +203,7 @@ function dflGo(p) { dflPage = p; showDefenseLobby(); }
 function dflStart() { dflPage = 'home'; openScreen('defense'); }
 function dflMode(k) { try { localStorage.setItem('wow-def-mode', k); } catch (e) {} showDefenseLobby(); }
 function dflRules() {
-  dflPop(`<h2>Guard the Grove</h2><ol class="dfl-rules"><li>Zombies walk the road from the crypt to your gate. Pick hero cards between waves; each hero has one job (cannon, water that slows, coins, mortar, lightning, drum).</li><li>Three modes: Kids (easier, a leak never hurts the gate, just for fun), Normal (daily rewards) and Ranked (a little harder; the only mode for the ranking and the best time).</li><li>Coins come only when a wave is cleared (a little more every wave), and each Jingle goblin adds more by its level. Refresh deals a new hand for 15 coins.</li><li>Two equal heroes merge into one of the next level (up to Lv. 5; see the Gallery).</li><li>Every level of the run gives a skill: pick one of three.</li><li>${DefLobby.recoverText()}. A Grove Ticket adds a chance.</li><li>Cards (Recruit, Reshuffle, Insight, Rally) help during a run; each has a limit per run.</li><li>Rankings go by the fastest time to ${fmt(DEFENSE_TARGET)} points. Single Run Rewards and Grove Gifts count the points of your runs this week.</li><li>The week resets on Monday 00:00 UTC. Unused cards stay in your bag.</li></ol>`);
+  dflPop(`<h2>Guard the Grove</h2><ol class="dfl-rules"><li>Zombies walk the road from the crypt to your gate. Pick hero cards between waves; each hero has one job (cannon, water that slows, coins, mortar, lightning, drum).</li><li>Three modes: Kids (easier, a leak never hurts the gate, just for fun), Normal (daily rewards) and Ranked (a little harder; clear all 20 waves as fast as you can: your clear time is your place in the ranking, and Start now calls the next wave early).</li><li>Coins come only when a wave is cleared (a little more every wave), and each Jingle goblin adds more by its level. Refresh deals a new hand for 15 coins.</li><li>Two equal heroes merge into one of the next level (up to Lv. 5; see the Gallery).</li><li>Every level of the run gives a skill: pick one of three.</li><li>${DefLobby.recoverText()}. A Grove Ticket adds a chance.</li><li>Cards (Recruit, Reshuffle, Insight, Rally) help during a run; each has a limit per run.</li><li>Rankings go by the fastest clear of all ${TD_WAVES} waves in Ranked mode. Single Run Rewards and Grove Gifts count the points of your runs this week.</li><li>The week resets on Monday 00:00 UTC. Unused cards stay in your bag.</li></ol>`);
 }
 function dflTicketPop() {
   const have = DefLobby.bagN(S, 'tdTicket'); dflQty = Math.max(1, Math.min(dflQty, have || 1));
@@ -326,7 +326,7 @@ function dflPtsClaim(k) {
 }
 function dflRankings() {
   if (ARCADE.game(ARCADE.slot()) === 'defense') { arcadeRanks(); return; }
-  dflPop(`<h2>Rankings</h2><p class="dfl-note">Castle Defense is not the featured game right now. Its ranking opens in ${dflClock(ARCADE.nextStart('defense') - Date.now())}. Your best time so far: <b>${S.defenseBest ? clockText(S.defenseBest) : '—'}</b>.</p><p class="dfl-note">Rankings are by the fastest time to ${fmt(DEFENSE_TARGET)} points. The other adventurers are simulated (AI).</p>`);
+  dflPop(`<h2>Rankings</h2><p class="dfl-note">Castle Defense is not the featured game right now. Its ranking opens in ${dflClock(ARCADE.nextStart('defense') - Date.now())}. Your fastest clear so far: <b>${S.defenseClear ? clockText(S.defenseClear) : '—'}</b>.</p><p class="dfl-note">Rankings are by the fastest time to clear all ${TD_WAVES} waves in Ranked mode. The other adventurers are simulated (AI).</p>`);
 }
 function dflGallery() {
   const rows = TOWERS.map((t, i) => [1, 2, 3, 4, 5].map(L => `<div class="dfl-gal"><span class="dfl-gname" style="color:${t.color}">Lv.${L} ${esc(t.name)}</span><span class="dfl-gpic td2" style="${td2CardBg(TD_HEROES[i] + '-' + L + '-shoot', 54, 54)}"></span><span class="dfl-gfx">${esc(TOWER_ROLES[i])}${t.damage ? ' · power ×' + TD_STAR[L - 1] : ''}</span></div>`).join('')).join('');

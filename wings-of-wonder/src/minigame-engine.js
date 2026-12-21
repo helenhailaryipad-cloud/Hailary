@@ -111,11 +111,13 @@ const TD_PERKS=[
  {id:'ward',rar:'c',name:'Gate Ward',icon:'shield',max:3,text:'Gate +2 health now'}];
 function tdPerk(g,id){return (g&&g.perks&&g.perks[id])||0;}
 function defenseXpNeed(l){return 22+10*l;}
-function defenseFoeHp(w){return Math.round((46+w*22)*Math.pow(1.21,w));}
+// TD_HP_MUL (2026-12-21, user: the ranking is the time to clear all 20 waves, so a good player must be able to clear them): naive test bots win ~2 of 3 in Normal.
+const TD_HP_MUL=.75;
+function defenseFoeHp(w){return Math.round((46+w*22)*Math.pow(1.21,w)*TD_HP_MUL);}
 // Difficulty (2026-12-21, user: "two or three levels: an easier one for children; the ranked one a little harder"). Kids: weaker,
 // slower zombies and a leak never hurts the gate (just for fun, no rewards or ranking); Normal: rewards; Ranked: a little tougher,
 // the only mode that counts for the ranking and the best time. Chosen in the lobby, kept per device.
-const TD_MODES={kid:{name:'Kids',hp:.5,spd:.85,line:'Easier · just for fun'},normal:{name:'Normal',hp:1,spd:1,line:'Daily rewards'},ranked:{name:'Ranked',hp:1.12,spd:1.04,line:'A little harder · rewards + ranking'}};
+const TD_MODES={kid:{name:'Kids',hp:.5,spd:.85,line:'Easier · just for fun'},normal:{name:'Normal',hp:1,spd:1,line:'Daily rewards'},ranked:{name:'Ranked',hp:1.04,spd:1,line:'Clear all 20 waves fast · ranking'}};
 function tdMode(){try{const m=localStorage.getItem('wow-def-mode');return TD_MODES[m]?m:'normal'}catch(e){return 'normal'}}
 function defenseFoeCount(w){return 6+Math.floor(w*1.4);}
 function defenseCrit(g){return {chance:.05+.08*tdPerk(g,'crit'),mult:1.5+.2*tdPerk(g,'critdmg')};}
@@ -192,7 +194,7 @@ for(const e of g.enemies){e.hurt=Math.max(0,(e.hurt||0)-dt);e.kb=Math.max(0,(e.k
  if(e.p>=TD_LEN){e.hp=0;e.escaped=true;const dmg=g.mode==='kid'?0:e.boss?3:1;g.hp-=dmg;g.crystalFlash=.35;g.shake=Math.max(g.shake||0,dmg?.3:.1);tdText(g,TD_CRYSTAL[0]-14,TD_CRYSTAL[1]+34,dmg?'−'+dmg+' gate':'Oops!','bad');tdFx(g,'fire',TD_CRYSTAL[0],TD_CRYSTAL[1]+10,110,.5);tdFx(g,'ring',TD_CRYSTAL[0],TD_CRYSTAL[1]+20,140,.6,{grow:2,alpha:.7});}}}g.crystalFlash=Math.max(0,(g.crystalFlash||0)-dt);
 // Hits settle on arrival, once per projectile, before choosing fresh targets.
 for(const shot of g.shots){shot.elapsed=(shot.elapsed||0)+dt;const target=g.enemies.find(e=>e.id===shot.target&&e.hp>0);if(target){shot.x2=target.x;shot.y2=tdAim(target);}if(shot.elapsed>=shot.duration)defenseHit(g,shot);}g.shots=g.shots.filter(s=>s.elapsed<s.duration);
-for(const e of g.enemies)if(e.hp<=0&&!e.escaped){g.kills++;const pts=defensePoints(g,e);g.score=(g.score||0)+pts;defenseDeath(g,e);tdText(g,e.x,e.y-(e.h||44)-34,'+'+pts,'score');defenseGainXp(g,e.boss?30:4+Math.floor(g.wave/3));if(!g.targetAt&&g.score>=DEFENSE_TARGET)defenseTarget(g);}g.enemies=g.enemies.filter(e=>e.hp>0);
+for(const e of g.enemies)if(e.hp<=0&&!e.escaped){g.kills++;const pts=defensePoints(g,e);g.score=(g.score||0)+pts;defenseDeath(g,e);tdText(g,e.x,e.y-(e.h||44)-34,'+'+pts,'score');defenseGainXp(g,e.boss?30:4+Math.floor(g.wave/3));}g.enemies=g.enemies.filter(e=>e.hp>0);
 const crit=defenseCrit(g),dmgK=g.damageBonus*(1+.12*tdPerk(g,'atk')),rateK=1+.1*tdPerk(g,'speed'),rangeK=1+.08*tdPerk(g,'range');tdDrumBuff(g);
 for(const t of g.towers){const cfg=TOWERS[t.type];t.cd-=dt*(t.rk||1)*rateK;if(t.cd>0)continue;
  if(cfg.act==='coin'||cfg.act==='drum'){if(!g.active||!g.enemies.length){t.cd=.3;continue;}t.cd=cfg.rate;t.shotAt=g.clock;const H=tdHeroH(t);
