@@ -21,7 +21,7 @@ function tdShapeMarks(type){const [w,h]=tdShape(type);return `<i class="td-shp" 
 function tdPlotMarks(k){const P=TD_PLOTS[k],w=1+Math.max(...P.cells.map(q=>q[1])),h=1+Math.max(...P.cells.map(q=>q[0]));let o='';for(let r=0;r<h;r++)for(let c=0;c<w;c++)o+=P.cells.some(q=>q[0]===r&&q[1]===c)?'<s></s>':'<s class="no"></s>';return `<i class="td-pshp" style="--w:${w}" aria-hidden="true">${o}</i>`;}
 function defenseHandCard(g,card,i){if(card&&card.plot!=null){const n=TD_PLOTS[card.plot].cells.length;return `<button class="td-hc plot" onclick="defenseCard(${i})" aria-pressed="${g.sel===i}" aria-label="${n} new field cell${n>1?'s':''}">${denPlain}${tdPlotMarks(card.plot)}</button>`;}
  if(!card)return `<button class="td-hc empty" onclick="defenseCard(${i})" aria-label="Save slot" ${g.sel>=0&&g.sel<TD_HAND?'':'disabled'}>${denPlain}</button>`;const t=TOWERS[card.type];
- return `<button class="td-hc" onclick="defenseCard(${i})" aria-pressed="${g.sel===i}" aria-label="${t.name} Lv.${card.level}" style="--td-col:${t.color}">${denPlain}<i class="td-fig" aria-hidden="true" style="${td2CardBg(TD_HEROES[card.type]+'-'+card.level+'-shoot',54,54)}"></i>${tdShapeMarks(card.type)}<b class="td-lv"><small>Lv</small>${card.level}</b></button>`;}
+ return `<button class="td-hc" onclick="defenseCard(${i})" aria-pressed="${g.sel===i}" aria-label="${t.name} Lv.${card.level}" style="--td-col:${t.color}">${denPlain}<i class="td-fig" aria-hidden="true" style="${td2CardBg(TD_HEROES[card.type]+'-'+card.level+'-shoot',54,54)}"></i>${tdShapeMarks(card.type)}<b class="td-lv">${card.level}</b></button>`;}
 function defensePanelHtml(g){
  if(g.ended)return '';
  if(g.perk)return `<p class="td-ph td-wait">Choose a skill on the field</p>`;

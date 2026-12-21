@@ -315,10 +315,8 @@ function drawDefense(){const c=$('#game').getContext('2d'),g=game;c.clearRect(0,
  if(g.ended){c.fillStyle='rgba(16,30,36,.55)';c.fillRect(0,0,TDW,TDH);}}
 // Level tag centred at the bottom of the hero's own plate, a pill in the hero's colour (2026-12-21, user circled corner tags that sat on the seam
 // with the next hero: unclear whose they were).
-function drawLevelPips(c,t){const b=t.box;if(!b)return;c.save();const x=(b.x0+b.x1)/2,y=b.y1-14,col=(TOWERS[t.type]&&TOWERS[t.type].color)||'#5a7a3a',a='Lv ',n=String(t.level);
-c.textBaseline='alphabetic';c.font='800 13px Arial, sans-serif';const wa=c.measureText(a).width;c.font='900 21px Arial, sans-serif';const wn=c.measureText(n).width,w=wa+wn+16,h=25;
-c.beginPath();c.roundRect?c.roundRect(x-w/2,y-h/2,w,h,h/2):c.rect(x-w/2,y-h/2,w,h);c.fillStyle='#ffffff';c.fill();c.lineWidth=3;c.strokeStyle=t.level>=4?'#e0a81e':col;c.stroke();
-const x0=x-(wa+wn)/2;c.textAlign='left';c.fillStyle='#4a3a28';c.font='800 13px Arial, sans-serif';c.fillText(a,x0,y+5);c.fillStyle='#1e1408';c.font='900 21px Arial, sans-serif';c.fillText(n,x0+wa,y+7.5);c.restore();}
+function drawLevelPips(c,t){const b=t.box;if(!b)return;c.save();const x=(b.x0+b.x1)/2,y=b.y1-6,n=String(t.level);
+c.font='900 26px Arial, sans-serif';c.textAlign='center';c.textBaseline='alphabetic';c.lineJoin='round';c.lineWidth=4;c.strokeStyle='#3a2208';c.strokeText(n,x,y);c.fillStyle=t.level>=4?'#ffcf33':'#fff3a8';c.fillText(n,x,y);c.restore();}
 const MERGE_STEP=1/120;
 // Nest walls follow the painted frame (2026-12-17, user: "the walls are a square, the picture is wider"): measured from the cut-out
 // well of battle-merge on the 720 x 520 canvas. Straight side walls NEST_L / NEST_R, a bowl-shaped floor NEST_FLOOR (polyline, the

@@ -6173,5 +6173,5 @@ stored per device in localStorage `wow-account` {k:'guest', at}; heroes stay in 
 says it comes with the game server). Settings -> Basic shows the Account and "Switch account" (`accountSwitch`: forgets it, opens the title).
 Tests skip it (`WOW_NO_GATE`). Real sign-in needs the game server (account storage, cross-device heroes).
 Castle Defense level tags (2026-12-21, user circled two "Lv." tags on the seam between heroes: whose are they?): `drawLevelPips` draws each tag
-centred at the bottom of the hero's own plate: a white pill with a big dark digit (Arial 900 21px, "Lv" small) and a rim in the hero's colour
-(`TOWERS[].color`, gold from Lv. 4); hand cards / dragged card the same (`.td-lv`, CSS "Castle Defense levels readable"). User: the level must read at a glance (merging is by level).
+centred at the bottom of the hero's own plate as JUST a bright digit (pale yellow, gold from Lv. 4, thin dark outline, Arial 900 26px), no pill,
+no "Lv" (user: "no frames, they hide the heroes; only a bright digit"); hand cards / dragged card the same (`.td-lv`, CSS "Castle Defense levels: just a bright digit").
