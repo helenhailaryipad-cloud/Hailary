@@ -6133,3 +6133,5 @@ at least `TITLE_LOAD_MIN` 1.4 s, at most `TITLE_LOAD_MAX` 7 s, a tip line `TITLE
 Hero select (`showHeroes`, classes `.hs2-*`): all three places on a soft white cloud top left: a filled one = face in a ring (gold glow when chosen),
 name, class · level, power; an empty one = dashed ring "+" "New hero · Empty place" (opens New hero). No name card under the figure, no "1/3" chip.
 Notes above that Start goes straight into the game with the hero last played are outdated.
+Then (same day, user drew it on a photo): Start a little higher-right, in the open valley under the tree right of centre (left 67%, top 46%; the
+loading bar follows).

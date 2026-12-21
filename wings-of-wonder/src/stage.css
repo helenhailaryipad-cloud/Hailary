@@ -23753,3 +23753,6 @@ html body #stage #main .city-hud .city-left-events.cols3.lf-s2 .city-icon{height
 #stage #main .hs-room.hsel .hs2-t small{font:800 min(2.8cqw,1.8cqh)/1.15 Arial,sans-serif;color:#5a4a30;text-shadow:none}
 #stage #main .hs-room.hsel .hs2-t em{font:800 min(2.7cqw,1.75cqh)/1.1 Arial,sans-serif;font-style:normal;color:#8a6420}
 #stage #main .hs-room.hsel .hs2-slot.empty .hs2-t b{color:#8a6420}
+/* user drew it (photo): Start a little higher-right, in the open valley under the tree, right of centre */
+.ht-room .ht-bottom{left:67%;top:46%}
+.ht-load{left:67%;top:46.5%;width:min(54cqw,36cqh)}
