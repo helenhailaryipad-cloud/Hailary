@@ -6135,3 +6135,6 @@ name, class · level, power; an empty one = dashed ring "+" "New hero · Empty p
 Notes above that Start goes straight into the game with the hero last played are outdated.
 Then (same day, user drew it on a photo): Start a little higher-right, in the open valley under the tree right of centre (left 67%, top 46%; the
 loading bar follows).
+Sixth look (same day, user: "the main title of the game, not Reina's: you may play anyone; Start bright and crisp, no cloud; the logo bright"): a new
+title painting without Reina (image-model edit of the old one, kept as `art-source/start/title-v1.webp`; the green dragonling stays on the cliff;
+`build-start-art.py`), no cloud under Start or the loading bar, Start and the logo a little brighter by filter; Start centred under the tree (left 52%, top 47%).
