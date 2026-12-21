@@ -181,7 +181,7 @@ function fgFrame(page, mode, body) {
   const icons = ['hud-forge', 'hud-gems', 'hud-gear', 'hud-reinforce', 'hud-rank'];
   const old = document.querySelector('.fg-rail')?.scrollLeft || 0;
   $('#main').innerHTML = `<section class="fg-room"><div class="fg-top"><button data-back aria-label="Back" onclick="go('home')">‹</button><b class="fg-title">Forge</b><span class="fg-chip">${uiIcon('gold')}${fmt(S.gold)}</span><span class="fg-chip">${uiIcon('prism')}${fmt(S.scales || 0)}</span></div>${body}
-   <div class="fg-modes">${smithPages[page].map(m => `<button class="${m === mode ? 'on' : ''}" onclick="smithTab('${page}','${m}')">${denPlain}${m}</button>`).join('')}</div>
+   <div class="fg-modes${smithPages[page].length < 2 ? ' one' : ''}">${smithPages[page].map(m => `<button class="${m === mode ? 'on' : ''}" onclick="smithTab('${page}','${m}')">${denPlain}${m}</button>`).join('')}</div>
    <div class="fg-nav">${Object.keys(smithPages).map((p, i) => `<button class="${p === page ? 'on' : ''}" onclick="smithTab('${p}')">${denPlain}${artImage(icons[i], '')}<span>${p}</span></button>`).join('')}</div></section>`;
   const rail = document.querySelector('.fg-rail'); if (rail) rail.scrollLeft = old;
 }
@@ -217,6 +217,46 @@ function forgeAwakenView() {
    <div class="fg-rail">${rail}</div>`);
 }
 function fgAwaken() { if (Forge.awaken(S, fgSlot)) { save(); toast('Awakening +' + Forge.awakened(S, fgSlot) + '.'); } forgeAwakenView(); }
+
+// ---- Enhance page (2026-12-21): the old v301 Forge page was a dead mock-up (its button never worked) ---------------
+// Enhancement belongs to the slot: the piece worn there takes it along when gear changes (enhanceSwap). Cap rises with the tier.
+function fgEnhPiece(slot) { const eq = WonderGear.state(S), uid = eq.equipped[slot]; return eq.items.find(x => x.uid === uid) || null; }
+function fgEnhWhy(e) {
+  if (!e) return 'Wear a piece in this slot';
+  const c = WonderGear.cost(e, 'enhance'); if (!c) return 'Max for T' + WonderGear.catalog[e.template].tier + ': Tier-up raises the cap';
+  const m = WonderGear.state(S).materials || {};
+  if ((S.gold || 0) < c.gold) return 'Not enough gold'; if ((m.stone || 0) < c.stone) return 'Not enough Enhancement Crystals';
+  return '';
+}
+function forgeEnhanceView() {
+  const r = WonderGear, e = fgEnhPiece(fgSlot), t = e ? r.catalog[e.template] : null, why = fgEnhWhy(e), cap = e ? r.enhanceCap(e) : 0;
+  const c = e ? r.cost(e, 'enhance') : null, m = r.state(S).materials || {}, lv = e ? e.enhance || 0 : 0;
+  const now = e ? r.detail(e).total : {}, next = e && c ? r.detail(Object.assign({}, e, { enhance: lv + 1 })).total : now;
+  const crystal = r.materialDefs.find(x => x.id === 'stone');
+  const stones = c ? `<span class="fg-stone">${equipmentIcon(crystal.icon)}<b class="${(m.stone || 0) < c.stone ? 'low' : ''}">${fmt(m.stone || 0)}/${c.stone}</b></span><span class="fg-stone">${uiIcon('gold')}<b class="${(S.gold || 0) < c.gold ? 'low' : ''}">${fmt(c.gold)}</b></span>` : '';
+  const pct = cap ? Math.round(lv / cap * 100) : 0;
+  const capNote = e && !c ? `<button class="fg-go" onclick="tierUpGo(${e.uid})">${denPlain}Tier-up</button><p class="fg-why">Enhancement is at the cap for T${t.tier}.</p>` : fgButton(why, 'Enhance', 'fgEnhance()');
+  const rail = fgRail(id => { const p = fgEnhPiece(id), w = fgEnhWhy(p); return p ? ['+' + (p.enhance || 0) + ' / ' + r.enhanceCap(p), w ? (w.startsWith('Max') ? 'bad' : '') : 'ok'] : ['Empty', 'bad']; }, 'forgeEnhanceView');
+  const any = r.slots.some(x => !fgEnhWhy(fgEnhPiece(x.id)));
+  fgFrame('Forge', 'Enhance', `${fgBig(e, t, `<span class="fg-awlv">Enhance <b>+${lv}</b></span>`)}
+   <div class="fg-enbar"><i style="width:${pct}%"></i><span>+${lv} / ${cap}</span></div>
+   <div class="fg-stones">${stones}</div>
+   <h3 class="fg-name">${t ? esc(t.name.replace(/ Ascendant \d+/, '')) : 'Empty slot'}</h3><div class="fg-aw">${e ? fgRows(now, next) : ''}</div>
+   <p class="fg-note">◆ Enhancement belongs to the slot: a new piece takes it along.</p>
+   <div class="fg-enrow">${capNote}${any ? `<button class="fg-all" onclick="fgEnhAll()">${denPlain}Enhance all</button>` : ''}</div>
+   <div class="fg-rail">${rail}</div>`);
+}
+function fgEnhance() { const e = fgEnhPiece(fgSlot); if (e && WonderGear.perform(S, e.uid, 'enhance').ok) save(); forgeEnhanceView(); }
+// Enhance all: raise the lowest worn piece first, again and again, while gold and crystals last.
+function fgEnhAll() {
+  let n = 0;
+  for (let k = 0; k < 2000; k++) {
+    const list = WonderGear.slots.map(x => fgEnhPiece(x.id)).filter(p => p && !fgEnhWhy(p)).sort((a, b) => (a.enhance || 0) - (b.enhance || 0));
+    if (!list.length || !WonderGear.perform(S, list[0].uid, 'enhance').ok) break; n++;
+  }
+  if (n) { save(); toast('+' + n + ' enhance levels'); }
+  forgeEnhanceView();
+}
 
 // ---- Gear Evolution, Enchant, Deify pages (2026-12-01) -------------------------------------------------------------
 const FG_ROMAN = ['0', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];

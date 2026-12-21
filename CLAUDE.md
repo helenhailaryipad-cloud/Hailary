@@ -6283,3 +6283,13 @@ Same day, round two (user: "I cleared Ranked, but how fast?"; "Reina stands on t
 Round three (same day, "continue polishing"): swept 26 screens of a Lv. 18 hero at 820 x 1180 and 590 x 690 (no NaN / undefined / REINA, no errors).
 Schedule "Any time" cards: name and line beside the picture (the name was white, the line fell under the picture word by word); the Mini Games line
 is short. Guide: every card is one short line, section lines too (rule "2-3 short lines").
+Round four (same day): the Forge's first page was a dead v301 mock-up (Enhance / Upgrade / Identify / Advance only changed a label, the button never worked).
+It is now Enhance (`forgeEnhanceView` in forge.js, CSS "Forge Enhance page"): the worn piece of the chosen slot, +lv / cap bar, crystal and gold cost,
+stats now -> next, Enhance (`fgEnhance`) and "Enhance all" (`fgEnhAll`: raises the lowest worn piece first while gold and crystals last); at the cap a
+Tier-up button (`tierUpGo`). The dead Exalt page is gone from the Forge bar; "Enhance Equipment" (Power Up, Upgrade Hall) opens it. Forge pages on tall
+screens: bigger piece, the slot rail sits right above the tabs. Wishwell goal rows show one ticket tile "×400 <ticket> for <next rite>" (were four
+identical "100" tiles), tabs centred. Guide: Battle / Guardian Hunt / Cloud War use painted art (skill-normal, guardian-t9, cloud-def-boss), the last
+long card texts cut to one line. Bag item descriptions (~190) cut to two short sentences: what it does · where it comes from.
+Rows keep picture, text and button together (same day, user: "windows close to each other: not the picture on the left and the entry / description far right";
+"all rules very short and clear"): list rows are at most ~600 px wide and centred (Guide cards and head, Schedule rows, Wishwell goal rows, Wayfarer
+rows; CSS "Rows keep picture, text and button together"), so on a wide iPad the button sits right after the text. New list rows: cap them the same way.

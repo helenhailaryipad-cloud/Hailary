@@ -32,8 +32,8 @@ const Zephyr = {
   hall: { zphCrystal: [[.15, .2, .28, .36]] },
   stormMul: 2, stormDays: [6, 0],
   items: {
-    zphEssence: { id: 'zphEssence', name: 'Breeze Essence', kind: 'Zephyr Choir Material', rarity: 'p', text: 'A flask of singing breeze. Raises a wind spirit of the Zephyr Choir. Gale Ridge (Gameplay, Material) gives it, double on storm weekends.' },
-    zphCrystal: { id: 'zphCrystal', name: 'Gale Crystal', kind: 'Zephyr Choir Material', rarity: 'o', text: 'A crystal with a whirlwind inside. A wind spirit needs 1 / 2 / 3 of them to break through Lv. 50 / 100 / 150. Gale Ridge sometimes gives one.' }
+    zphEssence: { id: 'zphEssence', name: 'Breeze Essence', kind: 'Zephyr Choir Material', rarity: 'p', text: 'Raises a wind spirit of the Zephyr Choir. From Gale Ridge, double on storm weekends.' },
+    zphCrystal: { id: 'zphCrystal', name: 'Gale Crystal', kind: 'Zephyr Choir Material', rarity: 'o', text: 'A wind spirit needs 1 / 2 / 3 to break through Lv. 50 / 100 / 150. Gale Ridge, sometimes.' }
   },
   have(s, id) { return globalThis.WonderGear?.bagCount ? globalThis.WonderGear.bagCount(s, id) : (s.bag?.[id] || 0); },
   take(s, id, n) { if (globalThis.WonderGear?.bagTake) return globalThis.WonderGear.bagTake(s, id, n); s.bag[id] -= n; return true; },

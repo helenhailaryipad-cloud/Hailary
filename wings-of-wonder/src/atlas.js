@@ -38,8 +38,8 @@ const Atlas = {
       text: 'A three-tailed fox who sits at the edge of the sky and counts the stars.',
       stars: [[60, 42], [60, 22], [52, 7, 1], [66, 63], [90, 60, 1], [62, 75], [34, 82], [12, 48], [35, 16]], links: [[0, 1], [1, 2], [0, 3], [3, 4], [3, 5], [5, 6], [6, 7], [7, 8]] }],
   items: {
-    caDust: { name: 'Starglow Dust', kind: 'Celestial Atlas Material', rarity: 'p', text: 'Dust of fallen starlight. Lights a star of the Celestial Atlas; each star lit makes the next one cost a little more. Starwatch Observatory gives it every day.' },
-    caLens: { name: 'Starglass Lens', kind: 'Celestial Atlas Material', rarity: 'o', text: 'A winged lens of starglass. Raises the Brightness of an awakened constellation (Brightness n needs n lenses). Starwatch Observatory sometimes gives one.' }
+    caDust: { name: 'Starglow Dust', kind: 'Celestial Atlas Material', rarity: 'p', text: 'Lights a star of the Celestial Atlas; each star costs a little more. From Starwatch Observatory.' },
+    caLens: { name: 'Starglass Lens', kind: 'Celestial Atlas Material', rarity: 'o', text: 'Raises an awakened constellation\'s Brightness (n needs n lenses). Starwatch Observatory, sometimes.' }
   },
   // Starwatch Observatory pays per run and difficulty 0-3 ([[chances]] roll once per sweep multiplier); the dust is MatDun's `mat`
   hall: { caLens: [[.12, .16, .22, .3]] },

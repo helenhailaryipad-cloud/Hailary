@@ -29,8 +29,8 @@ const Lumenvine = {
     vnBloom: { id: 'vnBloom', name: 'Blossom Nectar', kind: 'Wonder Bloom Material', rarity: 'p', text: 'Raises the Wonder Bloom\'s Growth Points by 600. Use it in the Wonder Bloom room to level it up.' },
     vnSun: { id: 'vnSun', name: 'Sunpetal Nectar', kind: 'Wonder Bloom Material', rarity: 'o', text: 'Raises the Wonder Bloom\'s Growth Points by 3,000. Use it in the Wonder Bloom room to level it up.' },
     vnThorn: { id: 'vnThorn', name: 'Dawn Bud', kind: 'Wonder Bloom Material', rarity: 'o', text: 'Use in the Wonder Bloom room for good: ARP +25. The higher the Wonder Bloom level, the higher the usage limit.' },
-    vnRose: { id: 'vnRose', name: 'Rose Bloom', kind: 'Wonder Bloom Material', rarity: 'o', text: 'Use in the Wonder Bloom room for good: DEF +25, HP +400. The higher the Wonder Bloom level, the higher the usage limit.' },
-    vnLight: { id: 'vnLight', name: 'Light Blossom', kind: 'Wonder Bloom Material', rarity: 'r', text: 'Use in the Wonder Bloom room for good: ATK +60, Accuracy +0.1%, Bloom Bonus +2%. The higher the Wonder Bloom level, the higher the usage limit.' }
+    vnRose: { id: 'vnRose', name: 'Rose Bloom', kind: 'Wonder Bloom Material', rarity: 'o', text: 'DEF +25, HP +400 for good (Wonder Bloom room). Limit rises with the Wonder Bloom level.' },
+    vnLight: { id: 'vnLight', name: 'Light Blossom', kind: 'Wonder Bloom Material', rarity: 'r', text: 'ATK +60, Accuracy +0.1%, Bloom Bonus +2% for good (Wonder Bloom). Limit rises with its level.' }
   },
   stage(lv) { let n = this.stages[0][1]; for (const [at, name] of this.stages) if (lv >= at) n = name; return n; },
   have(s, id) { return globalThis.WonderGear?.bagCount ? globalThis.WonderGear.bagCount(s, id) : (s.bag?.[id] || 0); },

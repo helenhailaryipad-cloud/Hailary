@@ -27,8 +27,8 @@ const Rainbow = {
   // Prism Falls pays per run and difficulty 0-3 ([[chances]] roll once per sweep multiplier); the shards are MatDun's `mat`
   hall: { rbwDew: [[.07, .1, .14, .18]] },
   items: {
-    rbwShard: { name: 'Rainbow Shard', kind: 'Rainbow Bridge Material', rarity: 'p', text: 'A shard of solid rainbow. Raises a lit arch of the Rainbow Bridge one level; the arch in bloom takes half. Prism Falls (Gameplay, Material) gives it every day.' },
-    rbwDew: { name: 'Prism Dew', kind: 'Rainbow Bridge Material', rarity: 'o', text: 'A drop of light from the Prism Falls. An arch of the Rainbow Bridge needs 2 of them to break through Lv. 50. Prism Falls sometimes gives one.' }
+    rbwShard: { name: 'Rainbow Shard', kind: 'Rainbow Bridge Material', rarity: 'p', text: 'Raises a lit Rainbow Bridge arch one level; the blooming arch takes half. From Prism Falls.' },
+    rbwDew: { name: 'Prism Dew', kind: 'Rainbow Bridge Material', rarity: 'o', text: 'An arch needs 2 to break through Lv. 50. Prism Falls sometimes gives one.' }
   },
   rng: Math.random,
   have(s, id) { return globalThis.WonderGear?.bagCount ? globalThis.WonderGear.bagCount(s, id) : (s.bag?.[id] || 0); },

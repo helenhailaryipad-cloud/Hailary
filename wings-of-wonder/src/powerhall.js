@@ -14,7 +14,7 @@ function hallTry(f) { try { return f(); } catch { return ''; } }
 function hallEntries() {
   const W = WonderGear, d = (n, f) => f, pets = () => hallTry(() => W.petTeam(S).filter(Boolean).length);
   const list = [
-    ['gear', 'Enhance Equipment', "go('forge')", 'hud-forge', () => cityDue('upgrade'), () => ''],
+    ['gear', 'Enhance Equipment', "forgeGo('Forge','Enhance')", 'hud-forge', () => cityDue('upgrade'), () => ''],
     ['gear', 'Gear Crafting', "go('cityCraft')", 'hud-gear', () => false, () => ''],
     ['gear', 'Gems', 'gemsOpen()', 'gem-Rb', () => false, () => ''],
     ['gear', 'Set Forge', "forgeGo('Set','Aurora Set')", 'forge-setAurora', d('Forge', () => W.slots.some(x => !Forge.setWhy(S, x.id, Forge.level(S, x.id) < 4 ? Forge.level(S, x.id) : 3))), () => ''],

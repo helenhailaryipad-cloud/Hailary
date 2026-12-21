@@ -43,9 +43,9 @@ const Moonbloom = {
   items: {
     mbSilver: { name: 'Silver Star Seed', kind: 'Moonbloom Seed', rarity: 'b', text: 'Plant it on the Moonbloom Terrace: it blooms in 2 hours, mostly into a silver flower for the Moon Vase.' },
     mbAzure: { name: 'Azure Star Seed', kind: 'Moonbloom Seed', rarity: 'p', text: 'Plant it on the Moonbloom Terrace: it blooms in 6 hours, mostly into an azure flower. Sometimes a twin bloom.' },
-    mbGolden: { name: 'Golden Star Seed', kind: 'Moonbloom Seed', rarity: 'o', text: 'Plant it on the Moonbloom Terrace: it blooms in 12 hours, mostly into a gold or rose flower. Often a twin bloom.' },
+    mbGolden: { name: 'Golden Star Seed', kind: 'Moonbloom Seed', rarity: 'o', text: 'Plant on the Moonbloom Terrace: blooms in 12 hours, mostly gold or rose, often a twin.' },
     mbPrism: { name: 'Prism Star Seed', kind: 'Moonbloom Seed', rarity: 'r', text: 'Plant it on the Moonbloom Terrace: it blooms in 24 hours into a flower of any colour, very often a twin bloom.' },
-    mbDew: { name: 'Moon Dew', kind: 'Moonbloom Material', rarity: 'p', text: 'Pour it on a growing bed of the Moonbloom Terrace: the bloom comes 30% of the time left sooner (at least 10 minutes).' }
+    mbDew: { name: 'Moon Dew', kind: 'Moonbloom Material', rarity: 'p', text: 'Pour on a growing bed: the bloom comes 30% of the time left sooner (at least 10 minutes).' }
   },
   // Moonlit Grove pays per run and difficulty 0-3 ([[chances]] roll once per sweep multiplier); Silver seeds are MatDun's `mat`
   hall: { mbDew: [1, 1, 2, 2], mbAzure: [[.2, .25, .3, .35]], mbGolden: [[.04, .06, .09, .12]], mbPrism: [[0, 0, .01, .02]] },

@@ -187,8 +187,8 @@ globalThis.Album = Album;
 // bag items: Wonder Card (universal, replaces a card's copies) and the nine pink Muse cards (use = activate / one copy)
 if (typeof WonderGear !== 'undefined') {
   const add = it => { if (!WonderGear.bagItemById[it.id]) { WonderGear.bagItems.push(it); WonderGear.bagItemById[it.id] = it; } };
-  add({ id: 'wonderCard', name: 'Wonder Card', kind: 'Gallery Item', rarity: 'o', mat: true, art: true, album: true, text: 'A universal card of the Wonder Album: it ascends any card in place of its copies (Cards in the home menu). From SVIP Exclusive Benefits packs (7+), the Daily Must-Do top chest and sometimes dungeon guardians.' });
-  Album.set('pk').cards.forEach((c, i) => add({ id: 'museCard' + i, name: c[1], kind: 'Gallery Item', rarity: 'r', img: c[0], album: true, give: { album: 'pk:' + i }, text: 'Pink card of the Wonder Album (Starlit Muses). Use: activates ' + c[1] + ' or adds one copy. Activation: ' + Object.entries(c[3] || {}).map(([k, n]) => ((WonderGear.labels || {})[k] || k) + ' +' + n + '%').concat(Object.entries(Album.stats('pk:' + i, 1)).map(([k, n]) => ((WonderGear.labels || {})[k] || k) + ' +' + n)).join(', ') + '.' }));
+  add({ id: 'wonderCard', name: 'Wonder Card', kind: 'Gallery Item', rarity: 'o', mat: true, art: true, album: true, text: 'Ascends any Wonder Album card in place of its copies. SVIP packs, Daily Must-Do chest, guardians.' });
+  Album.set('pk').cards.forEach((c, i) => add({ id: 'museCard' + i, name: c[1], kind: 'Gallery Item', rarity: 'r', img: c[0], album: true, give: { album: 'pk:' + i }, text: 'Pink Album card. Use to activate it or add a copy: ' + Object.entries(c[3] || {}).map(([k, n]) => ((WonderGear.labels || {})[k] || k) + ' +' + n + '%').concat(Object.entries(Album.stats('pk:' + i, 1)).map(([k, n]) => ((WonderGear.labels || {})[k] || k) + ' +' + n)).join(', ') + '.' }));
 }
 
 // ---------------------------------------------------------------------------------------------------- ALBUM_UI

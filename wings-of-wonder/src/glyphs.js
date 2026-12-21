@@ -286,9 +286,9 @@ const Glyphs = {
 // bag items: Skyshard (100 Glyph Dust) and one essence per kind (bag cards open the room)
 if (typeof WonderGear !== 'undefined') {
   const add = it => { if (!WonderGear.bagItemById[it.id]) { WonderGear.bagItems.push(it); WonderGear.bagItemById[it.id] = it; } };
-  add({ id: 'glShard', name: 'Skyshard', kind: 'Glyph Material', rarity: 'p', mat: true, art: true, glyph: true, text: 'Enhances Elder Glyphs: each Skyshard is 100 Glyph Dust (hero Lv. 950). From the Elder Isles and the Wishing Oak.' });
+  add({ id: 'glShard', name: 'Skyshard', kind: 'Glyph Material', rarity: 'p', mat: true, art: true, glyph: true, text: '100 Glyph Dust for enhancing Elder Glyphs. From the Elder Isles and the Wishing Oak.' });
   for (const k of Glyphs.kinds) add({ id: Glyphs.essItem(k.id), name: k.name + ' Essence', kind: 'Glyph Essence', rarity: k.g ? 'r' : 'o', mat: true, art: true, glyph: true,
-    text: 'Raises the Will Essence of ' + k.name + ' glyphs (Elder Glyphs): lasting stats and +' + Glyphs.essPieceBonus + '% to every ' + k.name + ' glyph a level.' });
+    text: 'Raises ' + k.name + ' Will Essence: lasting stats and +' + Glyphs.essPieceBonus + '% to each ' + k.name + ' glyph a level.' });
 }
 if (typeof module !== 'undefined') module.exports = Glyphs;
 
