@@ -23609,3 +23609,9 @@ body[data-screen=editions] .ed-room{translate:none!important}
 
 /* Home tools: Auto / Mount apart from the pet discs (2026-12-21, user: "they run onto the pet") */
 html body #stage #main .city-hud .city-skills{width:17%!important;column-gap:14%!important}
+/* Home left icons: three columns on tall screens, bigger and brighter (2026-12-21, user: "pale, small, unclear; 3 columns, further down,
+   four columns run onto the wings"). */
+html body #stage #main .city-hud .city-left-events[style*="--cols:3"]{--hglyph:min(6.6cqw,4.7cqh);row-gap:2px;justify-content:flex-start!important}
+html body #stage #main .city-hud .city-left-events[style*="--cols:3"] .city-icon{height:calc(var(--hglyph) + var(--hcap) * 2.05 + 4px)!important}
+html body #stage #main .city-hud .city-left-events .city-icon .city-glyph img{filter:saturate(1.3) contrast(1.1) brightness(1.05) drop-shadow(0 1.5px 2px #2a1a4a66)}
+html body #stage #main .city-hud .city-extra .city-icon .city-glyph img{filter:saturate(1.3) contrast(1.1) brightness(1.05) drop-shadow(0 1.5px 2px #2a1a4a66)}

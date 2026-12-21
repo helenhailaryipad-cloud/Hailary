@@ -6085,3 +6085,10 @@ saved arcade slots of 'glide' still validate). Skyward Glide's code stays (an ol
 ## Home tools apart from the pet discs (2026-12-21)
 User: "the icons run onto the pet". The bottom-right Auto / Mount discs touched the three pet discs beside them; `.city-skills` is 17% wide with a
 14% column gap (CSS "Home tools: Auto / Mount apart from the pet discs" at the end of `stage.css`), checked at 590 x 690, 820 x 1180, 1180 x 820.
+
+## Home left icons: three columns, brighter (2026-12-21)
+User: "the icons are pale and small; three columns going down instead of four, four run onto the wings". `homeCols(n)`: on a tall stage
+(height / width >= 1.3) the left block uses 3 columns whenever that is at most 6 rows (short stages keep 3-4 columns, 4 rows). With 3 columns
+the pictures are bigger (`--hglyph` min(6.6cqw, 4.7cqh)) and a short last row starts at the left, clear of the left pet. Every left and right
+column picture is brighter (saturate 1.3, contrast 1.1, brightness 1.05, a thin shadow). CSS "Home left icons: three columns" at the end of
+`stage.css`. Checked 820 x 1180, 1024 x 1366, 590 x 690.
