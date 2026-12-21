@@ -24099,3 +24099,7 @@ html body[data-screen=wishwell] #stage #main .ww-nav{justify-content:center}
 #stage .sch-row{width:100%;max-width:620px;margin-inline:auto}
 #stage .ww-list>.ww-row{width:100%;max-width:540px;margin-inline:auto}
 #stage .tq-row{max-width:620px;margin-inline:auto}
+/* Wishwell goal row: ticket, its name and Go / Claim side by side in the middle (user circled the gap between them). */
+html body #stage #main .ww-room .ww-list>.ww-row .ww-rbody{justify-content:center;gap:22px}
+html body #stage #main .ww-room .ww-list>.ww-row .ww-tiles{flex:none}
+html body #stage #main .ww-room .ww-list>.ww-row .ww-gocol{margin-left:0}
