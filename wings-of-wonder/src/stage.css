@@ -23814,3 +23814,9 @@ html body #stage #main .city-hud .city-left-events.cols3.lf-s2 .city-icon{height
 .hs-room.hsel .hs-stage{left:20%!important;top:4%!important;bottom:12%!important}
 .hs-room.hsel .hs-fig{scale:1.2}
 @container (max-aspect-ratio: 6/5){.hs-room.hsel .hs-fig{scale:1.05}.hs-room.hsel .hs-stage{top:7%!important}}
+/* Title, seventh look (2026-12-21, user: "Reina was beautiful, she is the main heroine, bring her back; Start under the tree was good; the dragonling alone
+   looks lonely"): the painting with Reina and her dragonling again; Start (bright, glowing, no cloud) in the valley under the tree; the server line over
+   it; the loading bar takes Start's place there (clear of Reina's head). */
+.ht-room .ht-bottom{left:67%!important;top:46%!important;width:min(50cqw,34cqh)!important}
+#stage #main .ht-room .ht-server{left:67%;top:calc(46% - min(7.5cqw,5cqh))}
+.ht-load{left:67%!important;top:46.5%!important;bottom:auto!important;width:min(54cqw,36cqh)!important}

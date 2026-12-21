@@ -6154,3 +6154,7 @@ lilac-and-gold `hud-nameplate` (an `<img>` under the input, logo family), the di
 and standing on the stone circle (stage left 14%, bottom 12.5%).
 Then (user drew an oval on a photo): the hero stands in the middle of the open glade, taller (stage left 20%, top 4%, scale 1.2; on stages wider than
 5:6 scale 1.05 so the wings are not cut).
+Seventh look (same day, user: "Reina was beautiful, she is the main heroine, bring her back; Start under the tree was good; the dragonling alone looks
+lonely; we do not copy the reference"): the painting with Reina and her dragonling again (`art-source/start/title.webp` = title-v1; the version without
+Reina kept as `title-noreina.webp`); Start bright and glowing, no cloud, in the valley under the tree (left 67%, top 46%) with the server line over it;
+the loading bar takes Start's place (clear of Reina's head). Side icons stay.
