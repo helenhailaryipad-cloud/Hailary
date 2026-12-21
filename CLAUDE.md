@@ -6273,3 +6273,10 @@ Walked a brand-new hero (guest, title, hero select, the beginner tips, EXP Fores
   Mythic Pets, Top-up Fest, Limited Editions: `Unlocks.quiet`) appear without a "New system!" card.
 - No "Overlord's Aura" over a hero without a title; all-caps REINA shows as "Reina" everywhere (`heroNm()` instead of `S.name` in ~50 texts).
 - The EXP dungeon is called EXP Forest everywhere (it was Starlight Sanctuary on its own screens); one-line note there; "Thank you, Flick!"; a 404 at load.
+Same day, round two (user: "I cleared Ranked, but how fast?"; "Reina stands on the edge of the pedestal"):
+- Castle Defense Ranked: the top-left plate shows the running clock and the best clear instead of points; a Ranked win shows "Clear time" big
+  (`.td-clear`, never `.wr-score`: resultShow counts that up as a number) with "new best" and the ranking place when Castle Defense is the event game.
+  The gear chips of the defense result are light.
+- Hero select: the hero stands in the middle of the stone circle (`.hs-stage` 8% / 10% / 8% / 29.5%); the playing hero's face is swapped in once it
+  is cut from the worn look (the blond avatar showed until then).
+- Guardians never drop rare items of a system the hero has not opened (`rareGate` in gear-data.js; the Guardian drops list hides them too).

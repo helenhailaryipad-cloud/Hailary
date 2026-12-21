@@ -309,8 +309,11 @@ function drawDefenseShots(c,g){
 // Top HUD like the reference: points plate left, wave ribbon centre, gate gems + coins right; no bar across the field.
 function drawDefenseTop(c,g){c.save();c.lineJoin='round';
  c.fillStyle='rgba(255,251,240,.9)';tdRound(c,8,8,170,52,12);c.fill();c.strokeStyle='rgba(206,170,96,.9)';c.lineWidth=1.6;c.stroke();
- c.textBaseline='middle';c.textAlign='left';c.font='700 12px WonderStory, Georgia, serif';c.fillStyle='#8a6a3a';c.fillText('Highest points',18,23);c.fillText('Current points',18,45);
- c.textAlign='right';c.font='900 14px WonderDisplay, Georgia, serif';c.fillStyle='#6a4416';c.fillText(fmt(Math.max(S.deflobby?.best||0,g.score||0)),170,23);c.fillStyle='#c0661a';c.fillText(fmt(g.score||0),170,45);
+ c.textBaseline='middle';c.textAlign='left';c.font='700 12px WonderStory, Georgia, serif';c.fillStyle='#8a6a3a';
+ // Ranked: the clear time is the result, so the plate shows the running clock and the best clear (2026-12-21, user: "I cleared Ranked, how fast?")
+ if(g.mode==='ranked'){c.fillText('Best clear',18,23);c.fillText('Time',18,45);c.textAlign='right';c.font='900 14px WonderDisplay, Georgia, serif';c.fillStyle='#6a4416';c.fillText(S.defenseClear?clockText(S.defenseClear):'—',170,23);c.font='900 17px WonderDisplay, Georgia, serif';c.fillStyle='#c0661a';c.fillText(clockText(g.clock||0),170,45);}
+ else{c.fillText('Highest points',18,23);c.fillText('Current points',18,45);
+ c.textAlign='right';c.font='900 14px WonderDisplay, Georgia, serif';c.fillStyle='#6a4416';c.fillText(fmt(Math.max(S.deflobby?.best||0,g.score||0)),170,23);c.fillStyle='#c0661a';c.fillText(fmt(g.score||0),170,45);}
  const w=190,x=(TDW-w)/2,rib=c.createLinearGradient(0,10,0,48);rib.addColorStop(0,'#fff2c8');rib.addColorStop(1,'#f0cf80');c.fillStyle=rib;c.beginPath();c.moveTo(x-12,12);c.lineTo(x+w+12,12);c.lineTo(x+w,30);c.lineTo(x+w+12,48);c.lineTo(x-12,48);c.lineTo(x,30);c.closePath();c.fill();c.strokeStyle='#b8873a';c.lineWidth=1.6;c.stroke();
  c.textAlign='center';c.font='900 20px WonderDisplay, Georgia, serif';c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=4;const title='Wave '+Math.max(1,g.wave)+'/'+TD_WAVES;c.strokeText(title,TDW/2,31);c.fillStyle='#6a3a10';c.fillText(title,TDW/2,31);
  c.font='700 12px WonderStory, Georgia, serif';const sub=g.perk?'Level up! Choose a skill':g.active?(g.left+g.enemies.length)+' zombies left':g.ended?'':g.towers.length?'Press Activate to start':'Place a hero';c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=3.5;c.strokeText(sub,TDW/2,60);c.fillStyle='#5a4420';c.fillText(sub,TDW/2,60);
