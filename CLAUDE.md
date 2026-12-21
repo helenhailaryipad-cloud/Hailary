@@ -12,6 +12,8 @@ Read `docs/WINGS-OF-WONDER-HANDOVER.md` before any game work.
 ## Reference photos are a rough guide (user, 2026-12-16)
 "Don't forget it is approximate: adapt it to our own game, do not copy 100%." Photos of the reference show the idea; take the mechanic,
 then make names, numbers, art, layout and details our own and fit them to Wings of Wonder's theme (wings, sky, garden, light).
+Improvise more (user, 2026-12-21): "if I do not know, improvise more yourself; not a copy where everything looks like theirs; our own, with our own
+deviations". When a reference shows a system, keep the idea but add our own twist (a different shape, a story, a surprise), not the same screen redrawn.
 
 ## No button shimmer (user, 2026-11-27)
 "What is this vibration ... the bottom icons flicker": the running light around every button (`button-edge-light`) and the
