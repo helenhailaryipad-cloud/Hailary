@@ -6081,3 +6081,7 @@ ends the flight) and Three hearts (`Dash.hearts` 3: a bump costs a heart, `hurtS
 "Oops!", lands after `kidSecs` 60, `familyKidEnd`) and Play together (each flies once, `dashDuo`, family score). `Dash.bump` decides. The
 mini-game rotation (`arcadeGames`) and the games sub-tab run Starwing Dash instead of Skyward Glide (`ARCADE.field.dash` [300, 1500] points;
 saved arcade slots of 'glide' still validate). Skyward Glide's code stays (an old saved `glide` screen opens `dash`); its tile is gone.
+
+## Home tools apart from the pet discs (2026-12-21)
+User: "the icons run onto the pet". The bottom-right Auto / Mount discs touched the three pet discs beside them; `.city-skills` is 17% wide with a
+14% column gap (CSS "Home tools: Auto / Mount apart from the pet discs" at the end of `stage.css`), checked at 590 x 690, 820 x 1180, 1180 x 820.
