@@ -23833,3 +23833,10 @@ html body #stage #main .city-hud .city-left-events:is(.lf-s2,.lf-s3) .city-icon{
 .ht-room .ht-bottom::before{content:''!important;display:block!important;position:absolute;left:-26%;right:-26%;top:-95%;bottom:-95%;z-index:-1;pointer-events:none;filter:blur(4px);background:radial-gradient(closest-side,#ffffff 0%,#fffdf6f0 34%,#fffaf0a0 62%,#fff8ea00 100%)}
 /* Exactly the title she showed as the one she wants (2026-12-21 photo): no side icons, no server line; only the logo, Reina, her dragonling and Start */
 #stage #main .ht-room .ht-side,#stage #main .ht-room .ht-server{display:none!important}
+/* 2026-12-21 (user): Start, the loading bar and the server line a little lower, off the tree; the server line shows again (side icons stay hidden) */
+.ht-room .ht-bottom{top:52%!important}
+.ht-load{top:52.5%!important}
+#stage #main .ht-room .ht-server{display:flex!important;left:67%;top:calc(52% - min(7.5cqw,5cqh))}
+/* hero select (user): Reina standing on the stone circle, not so big */
+.hs-room.hsel .hs-stage{left:16%!important;top:16%!important;bottom:23%!important}
+.hs-room.hsel .hs-fig{scale:1!important;max-height:100%}

@@ -6162,3 +6162,6 @@ Back to how she liked it (same day, user: "too bright, make it as it was, under 
 or glow, on its soft white cloud, the logo without the extra filter (CSS "Title back to how the user liked it"). Account login (guest / Apple / Google /
 Facebook, user photo of the reference) needs the game server; not built yet.
 Then (user photo of the one she wants): the side icons and the server line are hidden too; only the logo, Reina, her dragonling and Start.
+Then (user): Start, the loading bar and the server line a little lower, off the tree (top 52%; the server line shows again, side icons stay hidden);
+hero select: Reina standing on the stone circle at normal size (scale 1, stage top 16%, bottom 23%); the New hero name plate is a neutral copy
+`hud-nameplate-n` (lilac band and pink blossoms turned to warm parchment / cream, so it suits men too), no "Name" label.
