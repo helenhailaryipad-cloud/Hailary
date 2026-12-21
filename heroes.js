@@ -93,7 +93,7 @@ function showTitle() {
   // One Start goes straight into the game with the hero last played (user 2026-12-18: "why press Start twice?"); the small chip above it changes hero.
   const r = heroRoster(), x = r.slots[r.active] || {}, n = r.slots.filter(Boolean).length;
   $('#main').innerHTML = `<section class="ht-room"><img class="ht-bg" src="${artPath('title-bg')}" alt=""><img class="ht-logo" src="assets/generated/logo-v2.webp" alt="Wings of Wonder">
-    <div class="ht-bottom"><button class="ht-hero" onclick="heroPick=null;go('heroes')" aria-label="Change hero">${denPlain}<img src="${heroFace(x, r.active, r)}" alt=""><span><b>${esc(x.name || S.name || 'Reina')}</b><small>Lv.${fmt(x.lv || 1)} · ${n > 1 ? 'Change hero' : 'Heroes'} ›</small></span></button>
+    <div class="ht-bottom"><button class="ht-hero" onclick="heroPick=null;go('heroes')" aria-label="Change hero">${denPlain}<img src="${heroFace(x, r.active, r)}" alt=""><span><b>${esc((n0 => /^[A-Z]{2,}$/.test(n0) ? n0[0] + n0.slice(1).toLowerCase() : n0)(x.name || S.name || 'Reina'))}</b><small>Lv.${fmt(x.lv || 1)} · ${n > 1 ? 'Change hero' : 'Heroes'} ›</small></span></button>
     <button class="ht-start" onclick="heroPick=heroRoster().active;heroStart()">${denPlain}Start</button></div></section>`;
 }
 // Character select: up to three heroes on the left, the chosen one large, Start game.
