@@ -6206,3 +6206,6 @@ higher the place"): REPLACES the "1,000 points, fastest time" rule (`DEFENSE_TAR
 of 1,000-point times is no longer read; an arcade best under 300 s is dropped). Stars: won under `DEFENSE_STARS` 780 / 960 s = 3 / 2, won = 1. AI field
 `ARCADE.field.defense` [1080, 660] s. Waves made passable: zombie health x`TD_HP_MUL` .75; Ranked x1.04 (speed x1). Naive test bots (16 seeds): Normal 12 of 16
 clear all waves (~13-15 min sim time), Ranked 8 of 16, Kids all. test.mjs balance window: at least 4 of 8 wins, worst run wave 14+. Placeholders.
+Dragon Merge big eggs smaller (2026-12-21, user: "Emilio and I only reach the 9th egg: two 9s never find room, the 7th / 8th are too big"): `EGGS` radii
+20 / 25 / 31 / 37 / 43 / 49 / 55 / 61 / 68 / 76 (were ... 46 / 55 / 65 / 77 / 90 / 106); two Rainbow crystals, a Starfire, a Dragon heart and an Aurora egg
+lie side by side in the nest. Placeholders.
