@@ -23869,3 +23869,9 @@ html body[data-screen=defense] #stage #main .td-hc .td-lv,.td-ghost .td-lv{right
 /* New hero name: no native text-field box on the iPad (2026-12-21, user circled a pale pill inside the name plate: Safari drew its own field). */
 html body .hs-room.hn .hn-name input#heroName{-webkit-appearance:none!important;appearance:none!important;background:transparent!important;border:0!important;
   border-radius:0!important;box-shadow:none!important;outline:0!important;min-height:0!important;margin:0!important;padding:0!important;-webkit-tap-highlight-color:transparent;caret-color:#4a2350}
+/* New hero name centred on the plate's band (2026-12-21, user: "not in the centre inside the wings"). Band measured on hud-nameplate-n:
+   x 145-870, y 136-218 of 1024 x 333. */
+html body .hs-room.hn .hn-name input#heroName{left:14.2%!important;right:15%!important;top:40.8%!important;height:24.6%!important;bottom:auto!important;
+  line-height:normal!important;text-align:center!important;text-indent:0!important;letter-spacing:0!important}
+/* Castle Defense level digit in one plain colour (2026-12-21, user: "one colour, not different ones"). */
+html body[data-screen=defense] #stage #main .td-hc .td-lv,.td-ghost .td-lv{color:#fff}

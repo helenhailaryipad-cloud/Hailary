@@ -6173,7 +6173,9 @@ stored per device in localStorage `wow-account` {k:'guest', at}; heroes stay in 
 says it comes with the game server). Settings -> Basic shows the Account and "Switch account" (`accountSwitch`: forgets it, opens the title).
 Tests skip it (`WOW_NO_GATE`). Real sign-in needs the game server (account storage, cross-device heroes).
 Castle Defense level tags (2026-12-21, user circled two "Lv." tags on the seam between heroes: whose are they?): `drawLevelPips` draws each tag
-at the bottom-right corner of the hero's own plate as JUST a bright digit (pale yellow, gold from Lv. 4, thin dark outline, Arial 900 26px), no pill,
+at the bottom-right corner of the hero's own plate as JUST a digit in one plain colour (white, thin dark outline, Arial 900 26px; user: "one colour, not different ones"), no pill,
 no "Lv" (user: "no frames, they hide the heroes; only a bright digit"); hand cards / dragged card the same (`.td-lv`, CSS "Castle Defense levels: just a bright digit").
 New hero name field (2026-12-21, user circled a pale pill inside the name plate on the iPad): Safari drew its native text field there; the input is
 `appearance:none` with no background, border, radius, shadow or min-height (CSS "New hero name: no native text-field box").
+New hero name centred on the plate's band (2026-12-21, user: "not in the centre inside the wings"): the input covers exactly the band measured on
+`hud-nameplate-n` (x 145-870, y 136-218 of 1024 x 333: left 14.2%, right 15%, top 40.8%, height 24.6%), text centred (CSS "New hero name centred").
