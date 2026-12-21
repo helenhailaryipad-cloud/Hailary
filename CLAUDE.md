@@ -6293,3 +6293,4 @@ long card texts cut to one line. Bag item descriptions (~190) cut to two short s
 Rows keep picture, text and button together (same day, user: "windows close to each other: not the picture on the left and the entry / description far right";
 "all rules very short and clear"): list rows are at most ~600 px wide and centred (Guide cards and head, Schedule rows, Wishwell goal rows, Wayfarer
 rows; CSS "Rows keep picture, text and button together"), so on a wide iPad the button sits right after the text. New list rows: cap them the same way.
+Wishwell goal rows: ticket, name and Go / Claim stand side by side in the middle of the row (user circled the gap; CSS "Wishwell goal row").
