@@ -177,6 +177,7 @@ function dflRank() { return typeof arcadeMine === 'function' && ARCADE.game(ARCA
 function showDefenseLobby() {
   const now = Date.now(), v = DefLobby.state(S, now), due = DefLobby.due(S, now), c = v.c;
   const best = S.defenseBest ? clockText(S.defenseBest) : '—', rank = dflRank();
+  const md = tdMode();
   const nav = [['Rewards', 'gift', "dflRewards('pts')", DefLobby.readyPts(v).length > 0], ['Rankings', 'ranking', 'dflRankings()', false],
     ['Gift Pack', 'chest', 'dflPacks()', false], ['Gallery', 'star', 'dflGallery()', false]];
   const navHtml = `<div class="dfl-nav">${nav.map(([n, ic, act, dot]) => `<button onclick="${act}">${denPlain}${dot ? '<i class="dfl-dot"></i>' : ''}${uiIcon(ic)}<span>${n}</span></button>`).join('')}</div>`;
@@ -191,15 +192,18 @@ function showDefenseLobby() {
       <div class="dfl-plate"><span>My Point: <b>${fmt(v.total)}</b></span><span>My Rank: <b>${rank || '—'}</b></span></div>
       <div class="dfl-stats"><div><small>Best run</small><b>${fmt(v.best)}</b><em>points</em></div><div><small>Fastest ${fmt(DEFENSE_TARGET)}</small><b>${best}</b><em>time</em></div></div>
       <div class="dfl-chances">Remaining chance(s): <b class="${c ? '' : 'none'}">${c}/${DefLobby.maxChances}</b><button onclick="dflTicketPop()" aria-label="Use a Grove Ticket">${denPlain}+${DefLobby.bagN(S, 'tdTicket') ? '<i class="dfl-dot"></i>' : ''}</button></div>
-      <button class="dfl-start" onclick="dflStart()">${denPlain}<b>Start</b>${c ? '' : '<small>No chances left · practice run</small>'}</button>
+      <div class="dfl-modes">${Object.keys(TD_MODES).map(k => `<button class="${md === k ? 'on' : ''}" onclick="dflMode('${k}')">${denPlain}<b>${TD_MODES[k].name}</b></button>`).join('')}</div>
+      <small class="dfl-modeline">${TD_MODES[md].line}</small>
+      <button class="dfl-start" onclick="dflStart()">${denPlain}<b>Start</b>${md === 'kid' ? '<small>Kids mode</small>' : c ? '' : '<small>No chances left · practice run</small>'}</button>
       <small class="dfl-recover">${DefLobby.recoverText()}</small>
       ${due ? '<button class="dfl-claim" onclick="dflClaimAll()">' + denPlain + 'Claim all rewards</button>' : ''}</div>`;
   $('#main').innerHTML = `<section class="dfl-room p-${dflPage}"><img class="dfl-bg" src="${artPath('td2-cover')}" alt="">${top}${body}${navHtml}</section>`;
 }
 function dflGo(p) { dflPage = p; showDefenseLobby(); }
 function dflStart() { dflPage = 'home'; openScreen('defense'); }
+function dflMode(k) { try { localStorage.setItem('wow-def-mode', k); } catch (e) {} showDefenseLobby(); }
 function dflRules() {
-  dflPop(`<h2>Guard the Grove</h2><ol class="dfl-rules"><li>Zombies walk the road from the crypt to your gate. Pick hero cards between waves; each hero has one job (cannon, water that slows, coins, mortar, lightning, drum).</li><li>Coins come only when a wave is cleared (a little more every wave), and each Jingle goblin adds more by its level. Refresh deals a new hand for 15 coins.</li><li>Two equal heroes merge into one of the next level (up to Lv. 5; see the Gallery).</li><li>Every level of the run gives a skill: pick one of three.</li><li>${DefLobby.recoverText()}. A Grove Ticket adds a chance.</li><li>Cards (Recruit, Reshuffle, Insight, Rally) help during a run; each has a limit per run.</li><li>Rankings go by the fastest time to ${fmt(DEFENSE_TARGET)} points. Single Run Rewards and Grove Gifts count the points of your runs this week.</li><li>The week resets on Monday 00:00 UTC. Unused cards stay in your bag.</li></ol>`);
+  dflPop(`<h2>Guard the Grove</h2><ol class="dfl-rules"><li>Zombies walk the road from the crypt to your gate. Pick hero cards between waves; each hero has one job (cannon, water that slows, coins, mortar, lightning, drum).</li><li>Three modes: Kids (easier, a leak never hurts the gate, just for fun), Normal (daily rewards) and Ranked (a little harder; the only mode for the ranking and the best time).</li><li>Coins come only when a wave is cleared (a little more every wave), and each Jingle goblin adds more by its level. Refresh deals a new hand for 15 coins.</li><li>Two equal heroes merge into one of the next level (up to Lv. 5; see the Gallery).</li><li>Every level of the run gives a skill: pick one of three.</li><li>${DefLobby.recoverText()}. A Grove Ticket adds a chance.</li><li>Cards (Recruit, Reshuffle, Insight, Rally) help during a run; each has a limit per run.</li><li>Rankings go by the fastest time to ${fmt(DEFENSE_TARGET)} points. Single Run Rewards and Grove Gifts count the points of your runs this week.</li><li>The week resets on Monday 00:00 UTC. Unused cards stay in your bag.</li></ol>`);
 }
 function dflTicketPop() {
   const have = DefLobby.bagN(S, 'tdTicket'); dflQty = Math.max(1, Math.min(dflQty, have || 1));

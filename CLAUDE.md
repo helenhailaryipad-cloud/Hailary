@@ -6195,3 +6195,8 @@ nothing; a cleared wave pays `tdWaveCoins(w)` 12 + wave (Treasure Hunter +20% ea
 Jingle. Rules card says so. Placeholders.
 Castle Defense a little harder (2026-12-21, user: "they kill too fast, raise the difficulty a little"): zombie health `defenseFoeHp(w)` =
 (46 + 22w) x 1.21^w (was 38 + 20w), about +20% on every wave. Test bots (16 seeds) reach wave 14-19, 1 of 16 wins (was 17-19, 2 of 16). Placeholders.
+Castle Defense modes (2026-12-21, user: "two or three levels, easier for children; the ranked one a little harder"): the lobby has a switch Kids / Normal /
+Ranked over Start (`TD_MODES` in minigame-engine.js, `tdMode()`, localStorage `wow-def-mode`, `dflMode`, `game.mode`). Kids: zombie health x.5, speed x.85,
+a leak costs no gate ("Oops!"), no chance used, no rewards / records ("Well done!", "Kids mode · just for fun"). Normal: as before, daily rewards, pass points,
+but no ranking time. Ranked: health x1.12, speed x1.04, rewards + the only mode for `arcadeScore` / `S.defenseBest`. Test bots: Kids 16 of 16 win, Normal
+wave 14-19 (1 of 16 wins), Ranked wave 16-19. Placeholders.

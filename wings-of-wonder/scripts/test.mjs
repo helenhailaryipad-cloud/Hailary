@@ -2576,7 +2576,8 @@ vm.runInContext(`
  arcadeRanks();
  // Castle Defense: points per kill, the clock stops at the target, the fastest time ranks (lower is better).
  if(A.game(5)!=='defense'||!A.low('defense'))throw Error('Castle Defense rotates and ranks by time');
- ARCADE.slot=()=>5;S.arcade=undefined;S.defenseBest=undefined;openScreen('defense');game.wave=3;game.clock=95;game.score=DEFENSE_TARGET-30;
+ ARCADE.slot=()=>5;S.arcade=undefined;S.defenseBest=undefined;openScreen('defense');game.mode='normal';game.wave=3;game.clock=94;game.score=DEFENSE_TARGET-30;game.enemies=[{id:1,p:100,x:63,y:200,hp:0,maxhp:60,speed:0,slow:0,boss:false,hurt:0}];updateDefense(.1);if(!game.targetAt||S.defenseBest||S.arcade?.best)throw Error('Normal mode stays out of the ranking');
+ openScreen('defense');game.mode='ranked';game.wave=3;game.clock=95;game.score=DEFENSE_TARGET-30;
  game.enemies=[{id:1,p:100,x:63,y:200,hp:0,maxhp:60,speed:0,slow:0,boss:false,hurt:0}];updateDefense(.1);
  if(game.score!==DEFENSE_TARGET||game.targetAt!==95.1||S.defenseBest!==95.1||S.arcade?.game!=='defense'||S.arcade.best!==95.1||!valid(S))throw Error('Castle Defense target time');
  if(!$('#hud').innerHTML.includes('1:35'))throw Error('Defense HUD time');endDefense(false);$('#modal').close();
