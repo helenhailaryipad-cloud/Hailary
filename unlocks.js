@@ -227,7 +227,7 @@ function unlockPreview() {
   if (typeof Unlocks === 'undefined' || (typeof window !== 'undefined' && window.WOW_NO_GATE)) return '';
   const pv = Unlocks.preview(S, 1), cl = Unlocks.claimable(S), x = pv.active[0] || pv.next[0]; if (!x) return '';
   const art = unlockArt(x.u), open = Unlocks.open(S, x.u), done = Unlocks.steps(S, x.u).filter(z => z.done).length;
-  return `<button class="city-preview" onclick="unlockPreviewPop()" aria-label="Coming next: ${esc(x.u.name)}">${denPlain}<small class="cpv-k">Coming next</small>${art ? `<img src="${art}" alt="" onerror="this.remove()">` : '<i class="cpv-pad">🔒</i>'}<b>${esc(x.u.name)}</b><span>${open ? done + '/3 done' : x.u.rank ? 'R' + x.u.rank + ' · Lv. ' + x.at : 'Lv. ' + x.at}</span>${cl ? '<i class="city-notice" aria-hidden="true">!</i>' : ''}</button>`;
+  return `<button class="city-preview" onclick="unlockPreviewPop()" aria-label="Sky Path: ${esc(x.u.name)}">${denPlain}<small class="cpv-k">Sky Path</small>${art ? `<img src="${art}" alt="" onerror="this.remove()">` : '<i class="cpv-pad">🔒</i>'}<b>${esc(x.u.name)}</b><span>${open ? done + '/3 done' : x.u.rank ? 'R' + x.u.rank + ' · Lv. ' + x.at : 'Lv. ' + x.at}</span>${cl ? '<i class="city-notice" aria-hidden="true">!</i>' : ''}</button>`;
 }
 let fpOpenId = '';
 function fpGo(id, i) {
@@ -242,20 +242,37 @@ function fpClaim(id, i) {
   unlockPreviewPop(true); if (screen === 'home') home();
 }
 function fpReward(r) { return r.gold ? uiIcon('gold') + fmt(r.gold) : r.pearls ? uiIcon('pearl') + fmt(r.pearls) : uiIcon('prism') + fmt(r.prisms); }
+// Sky Path (2026-12-21, user: "our own way, not their list"): upcoming systems as floating islands climbing into the sky. Islands she
+// reached sit low and bright, the next two show their picture, the farther ones wait in the mist with a riddle. Each open island has
+// three lanterns (its three steps); a lit lantern holds a gift. The hero's face stands on the island she is at.
+const SP_TEASE = ['Something stirs behind the clouds…', 'A song is carried on the wind…', 'Wings rustle beyond the mist…', 'A distant light keeps blinking…',
+  'The old map has a torn corner here…', 'Footprints lead up into the haze…', 'A bell rings where no one lives…', 'Stars gather in a strange shape…'];
+function spTease(id) { let h = 0; for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0; return SP_TEASE[h % SP_TEASE.length]; }
+function spStory(u) { const t = String(u.text || ''); const m = t.match(/^[^.!?]*[.!?]/); return m ? m[0] : t; }
 function unlockPreviewPop(keep) {
-  const pv = Unlocks.preview(S, 6), rows = [...pv.active, ...pv.next];
-  if (!keep || !fpOpenId) fpOpenId = (pv.active.find(x => Unlocks.steps(S, x.u).some((z, i) => z.done && !Unlocks.got(S, x.u, i))) || rows[0] || {}).u?.id || '';
-  const body = rows.map(({ u, at }) => {
-    const open = Unlocks.open(S, u), sp = Unlocks.steps(S, u), n = sp.filter(z => z.done).length, art = unlockArt(u), exp = fpOpenId === u.id;
-    const ready = open && sp.some((z, i) => z.done && !Unlocks.got(S, u, i));
-    const head = `<button class="fp-sys${open ? ' open' : ''}${exp ? ' exp' : ''}" onclick="fpOpenId=fpOpenId==='${u.id}'?'':'${u.id}';unlockPreviewPop(true)">${denPlain}<span class="fp-pic">${art ? `<img src="${art}" alt="" onerror="this.remove()">` : ''}</span><span class="fp-tx"><b>${esc(u.name)} <em>(${n}/3)</em></b><small>${open ? 'Open now' : 'Opens at ' + (u.rank ? 'R' + u.rank + ' · Lv. ' + at : 'Lv. ' + at)}</small></span>${ready ? '<i class="fp-dot"></i>' : ''}</button>`;
-    const steps = exp ? `<div class="fp-steps">${sp.map((z, i) => { const got = Unlocks.got(S, u, i); return `<div class="fp-step${got ? ' got' : ''}"><span class="fp-st">${esc(z.t)} <em>(${z.done ? 1 : 0}/1)</em></span><span class="fp-rw">${fpReward(Unlocks.pay(u, i))}</span>${got ? '<span class="fp-ok">✓</span>' : z.done ? `<button class="fp-claim" onclick="fpClaim('${u.id}',${i})">${denPlain}Claim</button>` : open && i ? `<button class="fp-go" onclick="fpGo('${u.id}',${i})">${denPlain}Go</button>` : '<span class="fp-wait">🔒</span>'}</div>`; }).join('')}</div>` : '';
-    return head + steps;
-  }).join('') || '<p class="ul-text">Every system is open and every step is done.</p>';
-  const sc = document.querySelector('.fp-list')?.scrollTop || 0;
-  popup(`<div class="ul-pop fp-pop"><h3>Coming Next</h3><p class="ul-text">New systems open as you grow. Each one has three small steps with a reward.</p><div class="fp-list">${body}</div><div class="ul-acts"><button class="ul-btn" onclick="unlockRoad()">${denPlain}Level road</button></div></div>`);
-  $('#modal').classList.add('bw-pop', 'ul-mpop');
-  if (keep) { const l = document.querySelector('.fp-list'); if (l) l.scrollTop = sc; }
+  const pv = Unlocks.preview(S, 5), lv = pv.lv;
+  const act = pv.active.map(x => ({ ...x, st: 'open' }));
+  const next = pv.next.map((x, k) => ({ ...x, st: (k < 2 || x.at <= lv + 10) ? 'near' : 'fog' }));
+  const isl = [...act, ...next]; // bottom (here) to top (far)
+  if (!keep || !fpOpenId) fpOpenId = (act.find(x => Unlocks.steps(S, x.u).some((z, i) => z.done && !Unlocks.got(S, x.u, i))) || act[0] || next[0] || {}).u?.id || '';
+  const face = typeof reinaFaceUrl === 'function' ? reinaFaceUrl() : '';
+  const lantern = (u, i, z) => { const got = Unlocks.got(S, u, i); return `<i class="sp-lan${got ? ' got' : z.done ? ' lit' : ''}" aria-hidden="true"></i>`; };
+  const card = u => {
+    const sp = Unlocks.steps(S, u);
+    return `<div class="sp-card"><p class="sp-story">${esc(spStory(u))}</p>${sp.map((z, i) => { const got = Unlocks.got(S, u, i);
+      return `<div class="sp-step${got ? ' got' : ''}">${lantern(u, i, z)}<span class="sp-st">${esc(z.t)}</span><span class="sp-rw">${fpReward(Unlocks.pay(u, i))}</span>${got ? '<span class="sp-ok">✓</span>' : z.done ? `<button class="sp-btn gold" onclick="fpClaim('${u.id}',${i})">${denPlain}Claim</button>` : i ? `<button class="sp-btn" onclick="fpGo('${u.id}',${i})">${denPlain}Go</button>` : '<span class="sp-ok">·</span>'}</div>`; }).join('')}</div>`;
+  };
+  const rows = isl.map((x, k) => {
+    const u = x.u, side = k % 2 ? 'r' : 'l', art = unlockArt(u), here = k === 0 && x.st === 'open';
+    if (x.st === 'fog') return `<div class="sp-row ${side}"><div class="sp-isl fog"><span class="sp-rock"><b class="sp-q">?</b></span><span class="sp-name">${esc(spTease(u.id))}</span><small>Lv. ${x.at}</small></div></div>`;
+    const sp = x.st === 'open' ? Unlocks.steps(S, u) : null, ready = sp && sp.some((z, i) => z.done && !Unlocks.got(S, u, i)), on = fpOpenId === u.id;
+    return `<div class="sp-row ${side}"><button class="sp-isl ${x.st}${on ? ' on' : ''}" onclick="fpOpenId=fpOpenId==='${u.id}'?'':'${u.id}';unlockPreviewPop(true)">${denPlain}<span class="sp-rock">${art ? `<img src="${art}" alt="" onerror="this.remove()">` : ''}${here && face ? `<img class="sp-face" src="${face}" alt="">` : ''}${ready ? '<i class="sp-dot"></i>' : ''}</span><span class="sp-name">${esc(u.name)}</span>${sp ? `<span class="sp-lans">${sp.map((z, i) => lantern(u, i, z)).join('')}</span>` : `<small>${u.rank ? 'R' + u.rank + ' · ' : ''}Lv. ${x.at}</small>`}</button></div>${on && sp ? card(u) : ''}`;
+  }).reverse().join('');
+  const sc = document.querySelector('.sp-path');
+  const pos = sc ? sc.scrollTop : null;
+  popup(`<div class="sp-pop"><h3>Sky Path</h3><p class="sp-sub">Islands rise as you grow. Light the three lanterns of each island for its gifts.</p><div class="sp-path">${rows || '<p class="sp-sub">Every island is reached and every lantern lit.</p>'}<div class="sp-ground">You are here</div></div><div class="ul-acts"><button class="ul-btn" onclick="unlockRoad()">${denPlain}Level road</button></div></div>`);
+  $('#modal').classList.add('bw-pop', 'ul-mpop', 'sp-mpop');
+  const l = document.querySelector('.sp-path'); if (l) l.scrollTop = keep && pos != null ? pos : l.scrollHeight;
 }
 function unlockChips() {
   if (typeof Unlocks === 'undefined' || typeof document.querySelectorAll !== 'function') return;
