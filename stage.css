@@ -24348,3 +24348,20 @@ html body #stage #main .pmb .pp-cell{background:#47678c!important}
 /* Pet Merge items clear of the iPad's bottom edge (2026-12-22, user screenshot: the counters "1/3" under the item buttons were cut by the bottom strip
    of the chat pane): more room under the items row; the board shrinks a little to fit. */
 html body #stage #main .pp-play.pmb{padding-bottom:max(34px,calc(env(safe-area-inset-bottom) + 22px))!important}
+
+/* Mini games, calm colours (2026-12-22, user: "calm colours in the other mini games", after Pet Merge's quiet board: loud colours tire the eyes).
+   Same recipe as Pet Merge: while PLAYING the painted background is blurred, faded and under a soft veil; boards and sprites lose a little
+   saturation; bright orange / crimson buttons become muted. Lobbies keep their sharp paintings. */
+#stage #main :is(.ps-play,.bz-game){isolation:isolate;background:#c9d6e4!important}
+#stage #main :is(.ps-play,.bz-game)::before{content:'';position:absolute;inset:-14px;z-index:-1;pointer-events:none;
+  background:var(--bk-bg,var(--ps-bg)) center/cover no-repeat;filter:blur(7px) saturate(.55) brightness(.92)}
+#stage #main :is(.ps-play,.bz-game)::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(#e8eef6aa,#dfe7f0c4)}
+#stage #main .ps-play #ptCanvas{filter:saturate(.8) contrast(.97)}
+#stage #main .bz-game .bk-t{filter:saturate(.8)}
+#stage #main .bb-run.bb-room{isolation:isolate;background:#7a9a6e!important}
+#stage #main .bb-run.bb-room::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--bb-bg) center top/cover no-repeat;filter:saturate(.62) brightness(.95)}
+#stage #main :is(.wd-play #wdCanvas,.rc-play #rcCanvas,.sw2-play #swCanvas){filter:saturate(.8)}
+#stage #main #casCanvas,#stage #main #casNext{filter:saturate(.82)}
+#stage #main .rc-play .rc-pedal,#stage #main .rc-play:not(.duo) .rc-pedal.p0{background:radial-gradient(circle at 40% 30%,#f2c58e,#cf8a4c 55%,#9a5a2c)!important;box-shadow:0 0 0 3px #fff7e8,0 6px 14px #5a3a1a40!important}
+#stage #main .rc-play .rc-turbo{background:radial-gradient(circle at 40% 28%,#d9a3b9,#a9587a 52%,#6e3450) content-box,conic-gradient(#e6c77a var(--p,0%),#ead8df 0) border-box!important}
+#stage #main .rc-play .rc-turbo.full{box-shadow:0 0 0 3px #fffdf6,0 0 12px #e6c77aaa,0 6px 16px #4a0a2a40!important}
