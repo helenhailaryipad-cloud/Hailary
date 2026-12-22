@@ -179,13 +179,15 @@ const PARTY_SETS = {
   beasts: { name: 'Beasts', pets: ['Bluebird', 'Clover Bunny', 'Ruby Fox', 'Tiger Cub', 'Sunny Duck', 'Lilac Kitty', 'Rosy Piglet', 'Honey Bear', 'Night Panther', 'Snow Unicorn', 'Sky Gryphon'] },
   dragons: { name: 'Dragons', pets: ['Shell Drake', 'Leaf Lizard', 'Egg Drake', 'Flame Salamander', 'Sun Drake', 'Moon Serpent', 'Blossom Wyvern', 'Moss Turtle', 'Night Wyvern', 'Frost Dragon', 'Celestial Dragon'] },
   spirits: { name: 'Spirits', pets: ['Cloud Wisp', 'Leaf Sprite', 'Flame Spirit', 'Autumn Moth', 'Star Spirit', 'Moon Jelly', 'Petal Fawn', 'Rune Owl', 'Comet Whale', 'Snow Qilin', 'Rainbow Phoenix'] },
+  dinos: { name: 'Dinos', pets: ['Tiny Hatchling', 'Leafy Stego', 'Ruby Trike', 'Club Tail', 'Sunny Crest', 'Lilac Ptero', 'Dome Head', 'Long Neck', 'Star Sail', 'Frost Raptor', 'Rainbow Rex'] },
+  sea: { name: 'Sea', pets: ['Puffer', 'Sea Turtle', 'Red Crab', 'Clownfish', 'Seahorse', 'Octopus', 'Pink Dolphin', 'Sea Otter', 'Star Manta', 'Narwhal', 'Rainbow Whale'] },
 };
 function partySet() { let k = ''; try { k = localStorage.getItem('wow-pm-set') || ''; } catch {} return PARTY_SETS[k] ? k : 'beasts'; }
 function partyApplySet() { const pets = PARTY_SETS[partySet()].pets; Party.tiers.forEach((t, i) => { t[1] = pets[i]; }); }
 function partySetPick(k) { try { localStorage.setItem('wow-pm-set', k); } catch {} partyApplySet(); partyView === 'board' ? partyPlay() : showParty(); }
 function partySetRow() {
   const cur = partySet();
-  return `<div class="pmg-sets"><small>Your pets</small>${Object.entries(PARTY_SETS).map(([k, s]) => `<button class="${k === cur ? 'on' : ''}" onclick="partySetPick('${k}')">${denPlain}<img src="${artPath('party-' + k + '-3')}" alt=""><b>${s.name}</b></button>`).join('')}</div>`;
+  return `<div class="pmg-sets"><small>Your pets</small>${Object.entries(PARTY_SETS).map(([k, s]) => `<button class="${k === cur ? 'on' : ''}" onclick="partySetPick('${k}')">${denPlain}<img src="${artPath('party-' + k + '-11')}" alt=""><b>${s.name}</b></button>`).join('')}</div>`;
 }
 function partyArt(t) { return artPath('party-' + partySet() + '-' + t); }
 partyApplySet();
