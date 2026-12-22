@@ -6347,3 +6347,5 @@ Five sets, every player picks (same day, user: "some like animals, some dinosaur
 Dinos (hatchling, stegosaurus, triceratops, ankylosaurus, parasaurolophus, pterodactyl, dome head, brachiosaurus, star-sail spinosaurus, frost
 raptor, Rainbow Rex) and Sea (puffer, turtle, crab, clownfish, seahorse, octopus, dolphin, otter, star manta, narwhal, Rainbow Whale), same pipeline;
 lobby chips show each set's tier-11 pet in one row with "Your pets".
+Neighbour colours contrast (same day, user: "3 and 4, 6 and 7 look alike"): tier order is 1 blue, 2 green, 3 red, 4 yellow, 5 pink, 6 orange,
+7 purple, 8 brown, 9 night, 10 white, 11 gold (sources renamed; CSS "Pet Merge colours, more contrast between neighbours").

@@ -176,11 +176,11 @@ let partyView = 'lobby', partyTimer = 0, partyFx = null, partyWandArmed = false,
 // white, gold), painted by the image model (build-party-pets.py). The player picks the set in the lobby; the ids in
 // Party.tiers stay (saves, ranking), only the pictures and names change. Kept per device (localStorage wow-pm-set).
 const PARTY_SETS = {
-  beasts: { name: 'Beasts', pets: ['Bluebird', 'Clover Bunny', 'Ruby Fox', 'Tiger Cub', 'Sunny Duck', 'Lilac Kitty', 'Rosy Piglet', 'Honey Bear', 'Night Panther', 'Snow Unicorn', 'Sky Gryphon'] },
-  dragons: { name: 'Dragons', pets: ['Shell Drake', 'Leaf Lizard', 'Egg Drake', 'Flame Salamander', 'Sun Drake', 'Moon Serpent', 'Blossom Wyvern', 'Moss Turtle', 'Night Wyvern', 'Frost Dragon', 'Celestial Dragon'] },
-  spirits: { name: 'Spirits', pets: ['Cloud Wisp', 'Leaf Sprite', 'Flame Spirit', 'Autumn Moth', 'Star Spirit', 'Moon Jelly', 'Petal Fawn', 'Rune Owl', 'Comet Whale', 'Snow Qilin', 'Rainbow Phoenix'] },
-  dinos: { name: 'Dinos', pets: ['Tiny Hatchling', 'Leafy Stego', 'Ruby Trike', 'Club Tail', 'Sunny Crest', 'Lilac Ptero', 'Dome Head', 'Long Neck', 'Star Sail', 'Frost Raptor', 'Rainbow Rex'] },
-  sea: { name: 'Sea', pets: ['Puffer', 'Sea Turtle', 'Red Crab', 'Clownfish', 'Seahorse', 'Octopus', 'Pink Dolphin', 'Sea Otter', 'Star Manta', 'Narwhal', 'Rainbow Whale'] },
+  beasts: { name: 'Beasts', pets: ['Bluebird', 'Clover Bunny', 'Ruby Fox', 'Sunny Duck', 'Rosy Piglet', 'Tiger Cub', 'Lilac Kitty', 'Honey Bear', 'Night Panther', 'Snow Unicorn', 'Sky Gryphon'] },
+  dragons: { name: 'Dragons', pets: ['Shell Drake', 'Leaf Lizard', 'Egg Drake', 'Sun Drake', 'Blossom Wyvern', 'Flame Salamander', 'Moon Serpent', 'Moss Turtle', 'Night Wyvern', 'Frost Dragon', 'Celestial Dragon'] },
+  spirits: { name: 'Spirits', pets: ['Cloud Wisp', 'Leaf Sprite', 'Flame Spirit', 'Star Spirit', 'Petal Fawn', 'Autumn Moth', 'Moon Jelly', 'Rune Owl', 'Comet Whale', 'Snow Qilin', 'Rainbow Phoenix'] },
+  dinos: { name: 'Dinos', pets: ['Tiny Hatchling', 'Leafy Stego', 'Ruby Trike', 'Sunny Crest', 'Dome Head', 'Club Tail', 'Lilac Ptero', 'Long Neck', 'Star Sail', 'Frost Raptor', 'Rainbow Rex'] },
+  sea: { name: 'Sea', pets: ['Puffer', 'Sea Turtle', 'Red Crab', 'Seahorse', 'Pink Dolphin', 'Clownfish', 'Octopus', 'Sea Otter', 'Star Manta', 'Narwhal', 'Rainbow Whale'] },
 };
 function partySet() { let k = ''; try { k = localStorage.getItem('wow-pm-set') || ''; } catch {} return PARTY_SETS[k] ? k : 'beasts'; }
 function partyApplySet() { const pets = PARTY_SETS[partySet()].pets; Party.tiers.forEach((t, i) => { t[1] = pets[i]; }); }
