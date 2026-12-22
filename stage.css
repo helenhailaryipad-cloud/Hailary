@@ -24373,3 +24373,11 @@ html body #stage #main .pp-play.pmb{padding-bottom:max(34px,calc(env(safe-area-i
 #stage #main #casCanvas,#stage #main #casNext{filter:saturate(.92) contrast(1.05)}
 #stage #main .bb-run.bb-room::before{filter:saturate(.72) contrast(1.04)}
 html body #stage #main .pmb .pp-tile img{filter:contrast(1.06) drop-shadow(0 0 1px #fff) drop-shadow(0 2px 2px #0004)!important}
+
+/* Big boards in Petal Swap and Bloom Blocks (2026-12-22, user: "a big field in Petal Swap and Bloom Blocks", after Pet Merge's big board): the board
+   takes all the width the screen has (98cqw) or all the height left after the top strip, the goal / message line and the tray (rooms are size
+   containers), instead of a fixed 64cqh / 58cqh; thinner board frame; Bloom's tray a little lower so the board gets the room. */
+#stage #main .ps3.ps-play .ps-boardwrap{width:min(98cqw,calc(100cqh - 262px))!important;padding:5px!important;margin-top:8px!important}
+#stage #main .bz-game .bz-wrap{width:min(97cqw,calc(100cqh - 168px - min(18cqh,200px)))!important;margin-top:4px!important}
+#stage #main .bz-game .bz-board{padding:6px!important;gap:2px!important}
+#stage #main .bz-game .bz-tray{width:min(97cqw,calc(100cqh - 168px - min(18cqh,200px)))!important;height:min(18cqh,200px)!important;margin-top:4px!important}
