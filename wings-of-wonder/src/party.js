@@ -291,8 +291,20 @@ function showParty() {
    <div class="pp-bar"><button onclick="partyRewardsPop()">${denPlain}<i>🏅</i><small>Rewards</small></button><button onclick="partyRankPop()">${denPlain}<i>🏆</i><small>Rank</small></button>
     <button onclick="partyPacksPop()">${denPlain}<i>💎</i><small>Gift Pack</small></button><button onclick="partyAchPop()">${denPlain}<i>⭐</i><small>Achievements</small>${claim.ach ? '<em></em>' : ''}</button></div>
   </section>`;
-  partyStop(); partyTimer = setInterval(partyTick, 1000); partyTick();
+  partyStop(); partyTimer = setInterval(partyTick, 1000); partyTick(); pmgFit();
 }
+// The How to play card must never cover Play (owner photo on a 4:5 iPad window): measured after drawing, the card is
+// scaled down from its top until it ends PMG_GAP px above the button.
+const PMG_GAP = 10;
+function pmgFit() {
+  const c = document.querySelector('.pp-room .pmg-how'), b = document.querySelector('.pp-room .pmg-play'); if (!c || !b) return;
+  c.style.transform = ''; c.classList.remove('tight'); b.classList.remove('tight');
+  const over = () => c.getBoundingClientRect().bottom > b.getBoundingClientRect().top - PMG_GAP;
+  if (over()) { c.classList.add('tight'); b.classList.add('tight'); }
+  const r = c.getBoundingClientRect(), room = b.getBoundingClientRect().top - PMG_GAP - r.top;
+  if (r.height > room && room > 40) c.style.transform = `translateX(-50%) scale(${Math.max(.55, room / r.height).toFixed(3)})`;
+}
+if (typeof addEventListener === 'function') addEventListener('resize', () => { if (partyView === 'lobby') pmgFit(); });
 function partyClaimable(v) { return { track: Party.track.some((row, i) => Party.trackOpen(v, i) && (!v.track.b.includes(i) || (v.unlock.a && !v.track.a.includes(i)) || (v.unlock.h && !v.track.h.includes(i)))), ach: Object.keys(Party.achieve).some(t => v.reach >= +t && !v.ach.includes(+t)) }; }
 // Between its turns in the mini game rotation (ARCADE in app.js) Pet Merge is closed: when it opens again (time left and
 // the local day / hour) and what to play now instead.
@@ -309,7 +321,7 @@ function partyHow() {
   const p = t => `<img src="${partyArt(t)}" alt="${Party.tiers[t - 1][1]}">`;
   return `<div class="pmg-how"><b class="pmg-how-h">How to play</b><ol>
    <li><span class="pmg-pic pmg-s1">${p(1)}<i class="pmg-arrow">➜</i><img class="pmg-glove" src="${artPath('tut-hand')}" alt=""></span><b>Swipe</b><small>All pets slide</small></li>
-   <li><span class="pmg-pic pmg-s2">${p(1)}<i class="pmg-plus">+</i>${p(1)}</span><b>Two alike merge</b><small>${Party.tiers[0][1]} + ${Party.tiers[0][1]}</small></li>
+   <li><span class="pmg-pic pmg-s2">${p(1)}<i class="pmg-plus">+</i>${p(1)}</span><b>Two alike merge</b><small>Same pets join</small></li>
    <li><span class="pmg-pic pmg-s3">${p(2)}<i class="pmg-pts">+${Party.points(2)}</i></span><b>Bigger pet</b><small>More points</small></li></ol>${partySetRow()}${partyModeRow()}</div>`;
 }
 // Finger hint on the board (owner: "show the player with a little finger what to press"): a new player (fewer than

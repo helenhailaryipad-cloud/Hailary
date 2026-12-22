@@ -6358,3 +6358,6 @@ items as in Normal. Sim: a careful bot makes the 9th pet in ~55% of Hard rounds,
 Pet Merge tile shows its pets (2026-12-22, user: "in Mini Games Pet Merge is a picture of some beach; I keep looking for it and cannot find it"): the
 grid tile draws a little 2 x 2 board of the chosen pet set over the faded beach (two tier-1 pets with a "+", tier 2 and 3 below; `pmCover()` in app.js,
 CSS "Pet Merge tile shows its pets"); caption "Merge the pets".
+Pet Merge lobby never covers Play (2026-12-22, user photo on a 4:5 iPad window: How to play sat over Continue): `pmgFit()` (party.js, after the lobby
+draws and on resize) measures the card; if it reaches the button it turns `tight` (second lines hidden, pet sets as pictures in one row, Play a size
+smaller), then scales from its top if still needed (min .55). Step 2's line reads "Same pets join".
