@@ -24345,3 +24345,6 @@ html body #stage #main .pmb .pp-tile{border-width:2px!important;border-color:#ff
 html body #stage #main .pmb .pp-tile img,html body #stage #main .pmg-pic img,html body #stage #main .pmg-sets img,.pmc-t img{filter:drop-shadow(0 2px 2px #0004)!important}
 html body #stage #main .pmb .pmb-mid .pp-board{background:linear-gradient(#6f8fb8,#557599)!important;border-color:#b8cce4!important}
 html body #stage #main .pmb .pp-cell{background:#47678c!important}
+/* Pet Merge items clear of the iPad's bottom edge (2026-12-22, user screenshot: the counters "1/3" under the item buttons were cut by the bottom strip
+   of the chat pane): more room under the items row; the board shrinks a little to fit. */
+html body #stage #main .pp-play.pmb{padding-bottom:max(34px,calc(env(safe-area-inset-bottom) + 22px))!important}
