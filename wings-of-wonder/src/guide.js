@@ -98,9 +98,8 @@ function showGuide() {
   }).join('');
   $('#main').innerHTML = `<section class="gd2-room">
     <div class="gd2-top"><button class="gd2-back" data-back aria-label="Back" onclick="go('home')">‹</button><h2>Guide</h2><button class="gd2-road" onclick="unlockRoad()">${denPlain}Level road</button></div>
-    <div class="gd2-tabs">${tabs}</div>
-    <div class="gd2-head"><img src="${artPath(sec.pic)}" alt=""><div><b>${sec.name}</b><p>${sec.line}</p></div></div>
-    <div class="gd2-list">${cards}</div>
+    <div class="gd2-body"><div class="gd2-tabs">${tabs}</div>
+    <div class="gd2-list">${cards}</div></div>
   </section>`;
   const list = $('.gd2-list'); if (list) list.scrollTop = 0;
 }

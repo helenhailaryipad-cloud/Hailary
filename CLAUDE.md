@@ -6312,3 +6312,7 @@ is looked at once (`scrSeen`). 77 screens checked at 820 x 1180: nothing new is 
 Hero select: Reina stands a little right on the circle (`.hs-stage` left 21%, right -5%), the three hero places no longer cover her wing.
 Pet Merge board light and crisp (same day, user screenshot): timer and stamina are ivory pills, the hint is an ivory pill with dark text, Gallery /
 New round / Rules are light gold discs with crisp captions, the tier number on a pet is a small ivory badge (no blurry dark text shadows anywhere).
+Guide, second layout (same day, user drew the section tabs down the left side): the seven section tabs stand in a column left of the cards (icon 48 px,
+14 px label), the repeated section header card is gone; top bar, tabs and cards form one 640 px block in the middle (`.gd2-body`, CSS "Guide, second layout").
+Pet Merge: three new pet sets offered (A dragons, B animals, C spirits; calm colours 1 blue ... 11 gold, previews in session scratch /tmp/claude-0/pm/);
+waiting for the user's choice before replacing the art.
