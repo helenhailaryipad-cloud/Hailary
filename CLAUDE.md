@@ -6332,9 +6332,10 @@ Pet Merge board light and crisp (same day, user screenshot): timer and stamina a
 New round / Rules are light gold discs with crisp captions, the tier number on a pet is a small ivory badge (no blurry dark text shadows anywhere).
 Guide, second layout (same day, user drew the section tabs down the left side): the seven section tabs stand in a column left of the cards (icon 48 px,
 14 px label), the repeated section header card is gone; top bar, tabs and cards form one 640 px block in the middle (`.gd2-body`, CSS "Guide, second layout").
-Pet Merge pet sets (same day, user: "new pictures with no colours that clash; draw all three and we choose"): three sets of eleven pets of our own,
-every tier one colour that never repeats (blue, green, red, orange, yellow, purple, pink, brown, night, white, gold with rainbow wings): Animals (Bluebird ...
-Sky Gryphon), Dragons (Dew Drake ... Starlight Dragon), Birds (Blue Chick ... Phoenix). Image model sheets `scripts/art-source/party/pets-<set>.png` -> `party-<set>-<1..11>`
-(512 px) by `scripts/build-party-pets.py` (the 11 biggest shapes = pets, sparkles join the nearest). `PARTY_SETS` / `partySet()` / `partyArt(t)` in party.js; names
-replace `Party.tiers[i][1]` (ids stay for saves and the ranking); chosen in the lobby's How to play card ("Your pets" chips, `partySetPick`, localStorage `wow-pm-set`,
-default Animals). Tile backgrounds are soft tints of each tier's colour (CSS "Pet Merge pet sets"). The user picks the final set after trying them.
+Pet Merge pet sets (same day, user: "new pictures with no colours that clash; draw all three and we choose", then "in the style of OUR game, not a
+children's colouring book"): three sets of eleven pets painted like our familiars (glossy, gold filigree, gems; image model with familiar-5 / familiar-54
+as style reference, one picture a pet), every tier one colour that never repeats (blue, green, red, orange, yellow, purple, pink, brown, night, white,
+gold with rainbow wings): Beasts (Bluebird ... Sky Gryphon), Dragons (Dew Drake ... Starlight Dragon), Spirits (Sky Wisp ... Rainbow Phoenix). Sources
+`scripts/art-source/party/<set>/<1..11>.webp` -> `party-<set>-<n>` (512 px) by `scripts/build-party-pets.py`. `PARTY_SETS` / `partySet()` / `partyArt(t)` in
+party.js; names replace `Party.tiers[i][1]` (ids stay for saves and the ranking); chosen in the lobby's How to play card ("Your pets", `partySetPick`,
+localStorage `wow-pm-set`, default Beasts). Tile backgrounds are soft tints of each tier's colour (CSS "Pet Merge pet sets"). The user picks the final set.
