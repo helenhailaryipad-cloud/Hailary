@@ -24365,3 +24365,11 @@ html body #stage #main .pp-play.pmb{padding-bottom:max(34px,calc(env(safe-area-i
 #stage #main .rc-play .rc-pedal,#stage #main .rc-play:not(.duo) .rc-pedal.p0{background:radial-gradient(circle at 40% 30%,#f2c58e,#cf8a4c 55%,#9a5a2c)!important;box-shadow:0 0 0 3px #fff7e8,0 6px 14px #5a3a1a40!important}
 #stage #main .rc-play .rc-turbo{background:radial-gradient(circle at 40% 28%,#d9a3b9,#a9587a 52%,#6e3450) content-box,conic-gradient(#e6c77a var(--p,0%),#ead8df 0) border-box!important}
 #stage #main .rc-play .rc-turbo.full{box-shadow:0 0 0 3px #fffdf6,0 0 12px #e6c77aaa,0 6px 16px #4a0a2a40!important}
+/* Calm but clear (2026-12-22, user: "calm, but contrasty and visible, not eye-burning; high quality, sharp"): boards and sprites keep their
+   colour a little better and gain contrast, so shapes read clearly; the backgrounds stay soft. */
+#stage #main .ps-play #ptCanvas{filter:saturate(.92) contrast(1.06)}
+#stage #main .bz-game .bk-t{filter:saturate(.92) contrast(1.06)}
+#stage #main :is(.wd-play #wdCanvas,.rc-play #rcCanvas,.sw2-play #swCanvas){filter:saturate(.9) contrast(1.05)}
+#stage #main #casCanvas,#stage #main #casNext{filter:saturate(.92) contrast(1.05)}
+#stage #main .bb-run.bb-room::before{filter:saturate(.72) contrast(1.04)}
+html body #stage #main .pmb .pp-tile img{filter:contrast(1.06) drop-shadow(0 0 1px #fff) drop-shadow(0 2px 2px #0004)!important}

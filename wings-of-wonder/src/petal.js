@@ -329,6 +329,7 @@ function ptFrame(now) {
   const wrap = $('#ptWrap'); if (wrap) wrap.style.transform = Math.abs(ptBz) > .0008 ? `scale(${(1 + ptBz).toFixed(4)},${(1 + ptBz * 1.4).toFixed(4)})` : '';
   if (cv.width !== W) { cv.width = W; cv.height = W; }
   const c = cv.getContext('2d'), cs = W / N, img = artBitmap('petal-tiles'), ok = img && img.complete && img.naturalWidth; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, W);
+  c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
   ptShake *= .88; if (ptShake > .02) c.translate((Math.random() - .5) * cs * .08 * ptShake, (Math.random() - .5) * cs * .08 * ptShake);
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { c.fillStyle = (x + y) % 2 ? 'rgba(255,253,244,.78)' : 'rgba(238,248,232,.78)'; c.beginPath(); c.roundRect?.(x * cs + 2, y * cs + 2, cs - 4, cs - 4, cs * .2); c.fill(); }
   ptHand(!ptBusy && !g.won && !g.lost && now > ptHintAt ? Petal.hint(g) : null, now);

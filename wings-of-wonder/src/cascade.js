@@ -295,6 +295,7 @@ function cascadeDrawFx(c, g, fxImg, k, dt) {
 }
 function cascadeDraw(g, canvas, next, tiles, dt) {
   const c = canvas.getContext('2d'), s = g.state, k = g.cell * g.dpr, W = Cascade.cols * k, H = Cascade.rows * k;
+  c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
   c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, canvas.width, canvas.height);
   g.shake = Math.max(0, g.shake - dt); const sx = g.shake ? (Math.random() - .5) * k * .5 * g.shake : 0, sy = g.shake ? (Math.random() - .5) * k * .5 * g.shake : 0;
   c.translate(sx, sy);

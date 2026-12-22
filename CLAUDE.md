@@ -6383,3 +6383,6 @@ Mini games, calm colours (2026-12-22, user: "calm colours in the other mini game
 Bloom Blocks show their painting blurred, faded and under a soft veil (`::before` / `::after` behind an `isolation:isolate` room), Petal's board, Bloom
 tiles, Starwing Dash / Rainbow Racers / Skyling Rush / Crystal Cascade canvases saturate .8, Burrow Blitz's meadow saturate .62, Racers' Boost a muted
 copper and Turbo a dusty rose; Dragon Merge eggs `MERGE_EGG_VIVID` [1.12, 1.04] (was 1.45 / 1.12). Lobbies keep their sharp paintings.
+Calm but clear (same day, user: "calm, but contrasty and visible; very high quality, sharp, games are for children too"): boards / sprites saturate .9
+with contrast 1.05-1.06 (CSS "Calm but clear"), Pet Merge pets contrast 1.06; Petal Swap, Starwing Dash, Rainbow Racers and Crystal Cascade canvases
+draw with `imageSmoothingQuality = 'high'` (crisper downscaled sprites). All game canvases already render at the device pixel ratio (checked at 2x).
