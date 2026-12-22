@@ -24108,3 +24108,6 @@ html body #stage #main .ww-room .ww-list>.ww-row .ww-gocol{margin-left:0}
 html body #stage #modal.den-pop:not(.cu-sypop):not(:has(.cloud-city)):not(.set-pop):not(.lp-pop){width:min(370px,calc(100vw - 32px))!important;max-width:calc(100vw - 32px)!important}
 html body #stage #modal.bw-pop:not(.den-pop):not(:has(.cloud-city)):not(.cu-sypop):not(.set-pop):not(.lp-pop){width:min(94vw,420px)!important;max-width:420px!important}
 #stage #modal .sg-list{border:0!important;box-shadow:none!important;outline:0!important;background:transparent!important}
+/* Guide cards narrower still (user circled the gap between the text and Go): picture, text and Go fit in 470 px. */
+#stage .gd2-card,#stage .gd2-head{max-width:470px}
+#stage .gd2-card .gd2-txt{flex:1 1 auto;min-width:0}
