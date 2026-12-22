@@ -6294,3 +6294,7 @@ Rows keep picture, text and button together (same day, user: "windows close to e
 "all rules very short and clear"): list rows are at most ~600 px wide and centred (Guide cards and head, Schedule rows, Wishwell goal rows, Wayfarer
 rows; CSS "Rows keep picture, text and button together"), so on a wide iPad the button sits right after the text. New list rows: cap them the same way.
 Wishwell goal rows: ticket, name and Go / Claim stand side by side in the middle of the row (user circled the gap; CSS "Wishwell goal row").
+Narrower pop-ups (2026-12-22, user: "pop-ups narrower, things together, no huge gaps between the text on the left and what is on the right"): compact
+cards (`popup()`, `den-pop`) are at most 370 px wide (were 430), every other dialog 420 px (was 500); the wide ones keep theirs (Cloud War city map,
+companion gear Synthesize, Settings, welcome windows). CSS "Narrower pop-ups" at the end of `stage.css`. 235 pop-ups re-opened: nothing sticks out.
+Pet Siege ranking list without its dark frame.

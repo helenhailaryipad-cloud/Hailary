@@ -268,7 +268,7 @@ function siegeQuests() {
 }
 function siegeQuest(id) { const g = Siege.claimQuest(S.siege, id); if (!g) return; siegePay(g); save(); siegeQuests(); toast('Quest reward claimed'); }
 function siegeRanks() {
-  const v = S.siege, list = Siege.field(v.period).slice(); if (v.points) list.push({ name: S.name || 'Reina', points: v.points, me: true });
+  const v = S.siege, list = Siege.field(v.period).slice(); if (v.points) list.push({ name: heroNm(), points: v.points, me: true });
   list.sort((a, b) => b.points - a.points);
   popup(`<div class="sg-pop"><h2>Rankings</h2><div class="sg-list">${list.slice(0, 30).map((x, i) => `<div class="sg-rowr ${x.me ? 'me' : ''}"><b>${i + 1}</b><span>${x.me ? x.name : x.name + ' <small>AI</small>'}</span><em>${fmt(x.points)}</em></div>`).join('')}</div>
    <p class="sg-note">Your rank: <b>${Siege.rankOf(v.points, v.period) || 'None'}</b> · points ${fmt(v.points)}</p></div>`);
