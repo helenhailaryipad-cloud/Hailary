@@ -24111,3 +24111,15 @@ html body #stage #modal.bw-pop:not(.den-pop):not(:has(.cloud-city)):not(.cu-sypo
 /* Guide cards narrower still (user circled the gap between the text and Go): picture, text and Go fit in 470 px. */
 #stage .gd2-card,#stage .gd2-head{max-width:470px}
 #stage .gd2-card .gd2-txt{flex:1 1 auto;min-width:0}
+/* Guide as one narrow column (user: "no spaces; find it at once"): title with Level road beside it, the tabs and the cards all 520 px wide in the middle. */
+#stage .gd2-room>.gd2-top{width:100%;max-width:520px;align-self:center;justify-content:center;padding-left:16px;padding-right:16px}
+#stage .gd2-room>.gd2-top h2{flex:none;margin:0}
+#stage .gd2-room>.gd2-tabs{width:100%;max-width:520px;align-self:center;box-sizing:border-box}
+#stage .gd2-room>.gd2-list{width:100%;max-width:520px;align-self:center;box-sizing:border-box}
+#stage .gd2-card,#stage .gd2-head{max-width:none}
+#stage .gd2-room>.gd2-head{width:calc(100% - 32px);max-width:488px;align-self:center;box-sizing:border-box}
+#stage .gd2-room>.gd2-top{justify-content:flex-start}
+#stage .gd2-room>.gd2-top .gd2-road{margin-left:14px!important}
+#stage .gd2-room>.gd2-tabs{grid-template-columns:repeat(7,minmax(0,1fr))}
+#stage .gd2-room>.gd2-tabs .gd2-tab span{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:clip}
+#stage .gd2-room>.gd2-tabs .gd2-tab span{font-size:10px;letter-spacing:-.3px}#stage .gd2-room>.gd2-tabs{gap:4px;padding-left:10px;padding-right:10px}
