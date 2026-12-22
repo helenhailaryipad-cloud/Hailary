@@ -26,7 +26,7 @@ function drawAtlasIcon(c,name,x,y,size){const group=name in UTILITY_ICONS?'utili
 const MERGE_EGG_BODY=[[276,254,387],[770,259,401],[1275,257,406],[1787,262,403],[267,773,416],[771,774,410],[1270,763,425],[1782,777,452],[256,1289,460],[742,1285,431]],MERGE_EGG_FIT=1.05;
 // Eggs more vivid (2026-12-18, user: "the eggs are pale; less glow, more vibrant"): the atlas is boosted once in pixels (saturation, contrast),
 // no canvas filter (iPad Safari ignores it). MERGE_EGG_VIVID = [saturation, contrast].
-const MERGE_EGG_VIVID=[1.45,1.12];let mergeEggCache=null;
+const MERGE_EGG_VIVID=[1.12,1.04];let mergeEggCache=null;
 function mergeEggBitmap(img){if(mergeEggCache?.src===img.src)return mergeEggCache.cv;let cv=img;try{const w=img.naturalWidth,h=img.naturalHeight,k=document.createElement('canvas');k.width=w;k.height=h;const x=k.getContext('2d');x.drawImage(img,0,0);const d=x.getImageData(0,0,w,h),p=d.data,[sa,co]=MERGE_EGG_VIVID,cl=v=>v<0?0:v>255?255:v;for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;const r=p[i],g=p[i+1],b=p[i+2],l=.299*r+.587*g+.114*b;for(let j=0;j<3;j++){const v=l+(p[i+j]-l)*sa;p[i+j]=cl((v-128)*co+128)}}x.putImageData(d,0,0);cv=k}catch(e){cv=img}mergeEggCache={src:img.src,cv};return cv}
 function generatedEgg(c,x,y,r,k,glow){const raw=artBitmap('merge-eggs');if(!raw?.complete||!raw.naturalWidth)return false;const image=mergeEggBitmap(raw),u=raw.naturalWidth/2048,cell=512*u,[bx,by,bd]=MERGE_EGG_BODY[k]||[(k%4+.5)*512,(Math.floor(k/4)+.5)*512,400],s=r*2*MERGE_EGG_FIT/(bd*u),sx=(k%4)*cell,sy=Math.floor(k/4)*cell;
 c.save();

@@ -6379,3 +6379,7 @@ neon), a fainter halo behind the pet, pet pictures saturate 1.1 (CSS "Pet Merge 
 Pet Merge tiles quiet (same day, user again: "the screen is good, the colours too bright and loud, the eyes tire"): dusty low-saturation tile tones in the
 same order, no halo, pet pictures without a saturation boost, a softer blue board (CSS "Pet Merge tiles, quiet"). Calm colours over loud ones in game boards.
 Pet Merge items clear of the bottom (same day, user screenshot on the iPad: the item counters were cut by the chat pane bottom strip): room padding-bottom max(34px, safe area + 22px).
+Mini games, calm colours (2026-12-22, user: "calm colours in the other mini games"): CSS "Mini games, calm colours": while playing, Petal Swap and
+Bloom Blocks show their painting blurred, faded and under a soft veil (`::before` / `::after` behind an `isolation:isolate` room), Petal's board, Bloom
+tiles, Starwing Dash / Rainbow Racers / Skyling Rush / Crystal Cascade canvases saturate .8, Burrow Blitz's meadow saturate .62, Racers' Boost a muted
+copper and Turbo a dusty rose; Dragon Merge eggs `MERGE_EGG_VIVID` [1.12, 1.04] (was 1.45 / 1.12). Lobbies keep their sharp paintings.
