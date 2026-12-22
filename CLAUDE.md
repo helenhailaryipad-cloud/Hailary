@@ -6305,3 +6305,8 @@ not a newspaper"): Guide cards name 19 px / line 16 px / Go 18 px, pictures 74 p
 Every pop-up gets one minimum size (`popFont` in app.js, run by `popInk`): text below `POP_MIN` 14 px is raised to it, bold names / titles to
 `POP_MIN_B` 16, small / i to 13; counters inside item tiles (an ancestor with a picture under 96 px wide) keep their size. Compact pop-ups 400 px wide.
 235 pop-ups re-opened: nothing sticks out. Wishwell goal rows: 17 px names, 14 px lines.
+Screens too (same day, user: "tiny font, you need a magnifier; fewer words, bigger letters, like children's games; not everyone has a big iPad"):
+`screenFont()` (app.js, run by the #main MutationObserver with quickPlus) raises text in every room below `SCR_MIN` 14 px to it, bold to `SCR_MIN_B` 15,
+small / i to `SCR_MIN_S` 12; counters in item tiles keep their size; home, title, hero select and dungeon halls (`SCR_SKIP`) are left alone; each element
+is looked at once (`scrSeen`). 77 screens checked at 820 x 1180: nothing new is cut or off screen. RULE for new text: few words, at least 14 px.
+Hero select: Reina stands a little right on the circle (`.hs-stage` left 21%, right -5%), the three hero places no longer cover her wing.

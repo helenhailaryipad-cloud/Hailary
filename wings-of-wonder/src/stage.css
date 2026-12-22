@@ -24143,3 +24143,5 @@ html body #stage #modal.den-pop:not(.cu-sypop):not(:has(.cloud-city)):not(.set-p
 html body #stage #main .ww-room .ww-row>p{font-size:17px}
 html body #stage #main .ww-room .ww-row .ww-tname{font-size:17px}
 html body #stage #main .ww-room .ww-row .ww-tname small{font-size:14px}
+/* Hero select: Reina stands a little to the right on the circle, so the three hero places (top left) never cover her wing (user, 2026-12-22). */
+.hs-room.hsel .hs-stage{left:21%!important;right:-5%!important}
