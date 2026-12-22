@@ -6361,3 +6361,5 @@ CSS "Pet Merge tile shows its pets"); caption "Merge the pets".
 Pet Merge lobby never covers Play (2026-12-22, user photo on a 4:5 iPad window: How to play sat over Continue): `pmgFit()` (party.js, after the lobby
 draws and on resize) measures the card; if it reaches the button it turns `tight` (second lines hidden, pet sets as pictures in one row, Play a size
 smaller), then scales from its top if still needed (min .55). Step 2's line reads "Same pets join".
+Pet Merge pets brighter (2026-12-22, user photo of the board: "a bit pale, a little brighter and crisper"): pet pictures get saturate 1.3 / contrast 1.12 /
+brightness 1.04 with a thin light rim (board, lobby steps, set chips, the hub tile), tile colours one step deeper in the same order (CSS "Pet Merge pets brighter").
