@@ -6373,3 +6373,4 @@ Pet Merge calm board, tiles as buttons (2026-12-22, user photo of the reference'
 blend into each other, a button must be a button"): while playing the beach is blurred, faded and under a blue veil (`.pp-play.pmb::before/::after`), the board
 is a calm sea-blue well with dark sunk cells, every pet tile a raised button (white inner rim, a ring and a bottom lip in its own darker colour, pressed on tap),
 items as raised gold buttons. CSS "Pet Merge: calm background, tiles as real buttons".
+Liked (user 2026-12-22, after the calm board): "much better, higher quality, bigger screen". Keep this Pet Merge board look (big board, calm blurred background, raised button tiles).
