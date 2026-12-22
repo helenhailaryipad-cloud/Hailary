@@ -24301,3 +24301,22 @@ html body #stage #main .pp-tile.t11{--tc1:#fff1a8;--tc2:#e0a82a}
  .pmb-hud{order:3;flex-basis:100%}
  .pmb-chip{padding:4px 10px}.pmb-chip b{font-size:17px}
 }
+
+/* Pet Merge: calm background, tiles as real buttons (2026-12-22, owner with a photo of the reference's board: "the background is too
+   bright, you cannot concentrate; the buttons blend into each other, a button must look like a button"). The beach is blurred, faded
+   and veiled while playing; the board is a calm sea-blue well; every pet tile is a raised button with a white inner rim, a darker
+   coloured edge and a bottom lip, with clear gaps between tiles. */
+html body #stage #main .pp-play.pmb{background:none!important}
+html body #stage #main .pp-play.pmb::before{content:'';position:absolute;inset:-12px;z-index:0;background:var(--ppbg) 50% 50%/cover no-repeat;filter:blur(7px) saturate(.55) brightness(.8)}
+html body #stage #main .pp-play.pmb::after{content:'';position:absolute;inset:0;z-index:0;background:linear-gradient(#1d4a7ab3,#163a64cc);pointer-events:none}
+html body #stage #main .pp-play.pmb>*{position:relative;z-index:1}
+html body #stage #main .pmb .pmb-mid .pp-board{background:linear-gradient(#5d8fcc,#3f6fae)!important;border:3px solid #a9c8ee!important;
+ box-shadow:0 8px 24px #0a1e3a66,inset 0 2px 0 #ffffff55!important;gap:min(2.6cqw,2.6cqh)!important}
+html body #stage #main .pmb .pp-cell{background:#2f5b94!important;box-shadow:inset 0 3px 6px #0a1e3a66!important}
+html body #stage #main .pmb .pp-tile{border:3px solid #fff!important;
+ box-shadow:0 0 0 2px var(--tc2),0 5px 0 color-mix(in srgb,var(--tc2) 70%,#000),0 7px 10px #0a1e3a66!important;
+ transform:translateY(-3px)}
+html body #stage #main .pmb .pp-tile:active{transform:translateY(0);box-shadow:0 0 0 2px var(--tc2),0 2px 0 color-mix(in srgb,var(--tc2) 70%,#000)!important}
+html body #stage #main .pmb .pp-tile b{border-color:var(--tc2)!important}
+html body #stage #main .pmb .pp-hint{color:#fff!important}
+html body #stage #main .pmb .pp-item{background:linear-gradient(#fffdf6,#f1dfb2)!important;border:2px solid #d9b45a!important;box-shadow:0 4px 0 #b88624,0 6px 10px #0a1e3a55!important}
