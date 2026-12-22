@@ -25,6 +25,13 @@ painted icons of the same meaning (drawer-* / left-* / wing-menu-* / gem / citad
 the 19 unused were deleted, their build-time AVIF copies too, plus `left-discord` (a brand logo). Our own painted hud files stay: bag, broadcast,
 character, companion, forge, isle-skyship, nameplate(-n), pet, profile, skin, wing-chat. The rest of the v301 art (scenes, drawer / left icons,
 cloud islands, atlases, wings, bows, familiars ...) is painted art of our own style. Old copies remain only in git history.
+Every replacement painted fresh (same day, user: "build all these icons in so they are unique and only ours"): the 28 hud-* that borrowed
+other icons of ours are now each its own painting (image model, expforest as style reference; sources `scripts/art-source/ui/hud/<name>.webp`,
+`scripts/build-hud-icons.py` trims to 256 px q95): handshake (ally1), quest scroll (bounty), calendar (benefits), flag hill (challenge), chest,
+winged guild crest (clan), cloud-castle coin (cloud), bow + sword (combat), hourglass (daily), halo (dream), winged trophy (event), gown (fashion),
+star orb (gacha), breastplate (gear), gems, gift, scale target (hunting), winged pass, laurel medal (rank), anvil (reinforce), coin purse (reward),
+flaming winged bolt (rush), market stall (shop), castle tower (siege), wishing well (snow), rune egg (summon), crown on cushion (treasure), green
+arrow (upgrade); quest = expforest. No icon is a copy of another one now.
 
 ## No button shimmer (user, 2026-11-27)
 "What is this vibration ... the bottom icons flicker": the running light around every button (`button-edge-light`) and the
