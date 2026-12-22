@@ -331,6 +331,7 @@ function rcDraw(cv, now, dt) {
   const box = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1), pw = Math.round(box.width * dpr), ph = Math.round(box.height * dpr);
   if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
   const c = cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#bfe2ff'; c.fillRect(0, 0, pw, ph);
+  c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
   const views = rc.duo ? [[0, 0, pw, ph / 2], [0, ph / 2, pw, ph / 2]] : [[0, 0, pw, ph]];
   views.forEach((v, i) => rcView(c, v, i, now, dt));
   if (rc.duo) { c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#fffdf6'; c.fillRect(0, ph / 2 - 3 * dpr, pw, 6 * dpr); }

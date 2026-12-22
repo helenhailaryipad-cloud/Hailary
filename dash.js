@@ -209,6 +209,7 @@ function wdDraw(cv, g, now, dt) {
   const box = cv.getBoundingClientRect(), dpr = Math.min(2.5, window.devicePixelRatio || 1), H = Dash.H, W = g.w = Math.max(560, H * box.width / Math.max(1, box.height));
   const pw = Math.round(box.width * dpr), ph = Math.round(box.height * dpr); if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
   const c = cv.getContext('2d'), k = Math.max(pw / W, ph / H), oy = (ph - H * k) / 2, T = now / 1000;
+  c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
   wdShake = Math.max(0, wdShake - dt); const sx = wdShake ? Math.sin(now / 22) * 14 * wdShake : 0, sy = wdShake ? Math.cos(now / 31) * 10 * wdShake : 0;
   c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#f6d9c0'; c.fillRect(0, 0, pw, ph);
   c.setTransform(k, 0, 0, k, sx * k, oy + sy * k);
