@@ -24139,3 +24139,7 @@ html body #stage #modal.den-pop:not(.cu-sypop):not(:has(.cloud-city)):not(.set-p
 #stage .gd2-room>:is(.gd2-top,.gd2-tabs,.gd2-list){max-width:600px}
 #stage .gd2-room>.gd2-head{max-width:568px}
 #stage .gd2-room>.gd2-tabs .gd2-tab span{font-size:12.5px;letter-spacing:-.2px}
+/* Wishwell goal rows, bigger text like the Guide. */
+html body #stage #main .ww-room .ww-row>p{font-size:17px}
+html body #stage #main .ww-room .ww-row .ww-tname{font-size:17px}
+html body #stage #main .ww-room .ww-row .ww-tname small{font-size:14px}

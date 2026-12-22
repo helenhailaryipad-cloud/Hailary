@@ -6304,4 +6304,4 @@ Bigger, simpler text (2026-12-22, user photo of the reference's Home Chest: "big
 not a newspaper"): Guide cards name 19 px / line 16 px / Go 18 px, pictures 74 px, Guide column 600 px with 12.5 px tab labels; Schedule names 18 / lines 14.
 Every pop-up gets one minimum size (`popFont` in app.js, run by `popInk`): text below `POP_MIN` 14 px is raised to it, bold names / titles to
 `POP_MIN_B` 16, small / i to 13; counters inside item tiles (an ancestor with a picture under 96 px wide) keep their size. Compact pop-ups 400 px wide.
-235 pop-ups re-opened: nothing sticks out.
+235 pop-ups re-opened: nothing sticks out. Wishwell goal rows: 17 px names, 14 px lines.
