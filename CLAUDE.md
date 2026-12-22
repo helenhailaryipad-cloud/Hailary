@@ -6376,3 +6376,5 @@ items as raised gold buttons. CSS "Pet Merge: calm background, tiles as real but
 Liked (user 2026-12-22, after the calm board): "much better, higher quality, bigger screen". Keep this Pet Merge board look (big board, calm blurred background, raised button tiles).
 Pet Merge tiles softer (2026-12-22, user: "too orange, too bright, luminous colours, the eyes tire"): the same eleven colours in calmer, deeper tones (no
 neon), a fainter halo behind the pet, pet pictures saturate 1.1 (CSS "Pet Merge tiles, softer for the eyes"). New tiles / boards: muted jewel tones, never neon.
+Pet Merge tiles quiet (same day, user again: "the screen is good, the colours too bright and loud, the eyes tire"): dusty low-saturation tile tones in the
+same order, no halo, pet pictures without a saturation boost, a softer blue board (CSS "Pet Merge tiles, quiet"). Calm colours over loud ones in game boards.

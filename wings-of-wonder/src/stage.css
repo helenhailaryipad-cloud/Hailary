@@ -24331,3 +24331,17 @@ html body #stage #main .pp-tile.t7{--tc1:#ada0cf;--tc2:#6e5f9c}html body #stage 
 html body #stage #main .pp-tile.t9{--tc1:#7d86b4;--tc2:#414874}html body #stage #main .pp-tile.t10{--tc1:#e6e8ee;--tc2:#aab1c0}
 html body #stage #main .pp-tile.t11{--tc1:#e0cf98;--tc2:#a88f50}
 html body #stage #main .pmb .pp-tile img{filter:saturate(1.1) contrast(1.06) drop-shadow(0 0 1px #fff) drop-shadow(0 2px 2px #0005)!important}
+
+/* Pet Merge tiles, quiet (2026-12-22, user again: "the screen is good, the colours are too bright and loud, the eyes tire fast"): dusty, low-saturation
+   tones (still eleven different hues in the same order), no halo glare, pet pictures at their own colour (no saturation boost), a softer board. */
+html body #stage #main .pp-tile{background:linear-gradient(160deg,var(--tc1),var(--tc2))!important}
+html body #stage #main .pp-tile.t1{--tc1:#b4c6dc;--tc2:#7f97b6}html body #stage #main .pp-tile.t2{--tc1:#bcccb2;--tc2:#8aa07e}
+html body #stage #main .pp-tile.t3{--tc1:#d8b4ad;--tc2:#ab857e}html body #stage #main .pp-tile.t4{--tc1:#ddd3b0;--tc2:#b2a27a}
+html body #stage #main .pp-tile.t5{--tc1:#d8bccb;--tc2:#ad8a9c}html body #stage #main .pp-tile.t6{--tc1:#dcc4ad;--tc2:#b0937a}
+html body #stage #main .pp-tile.t7{--tc1:#c4bcd8;--tc2:#9389b0}html body #stage #main .pp-tile.t8{--tc1:#cbbaa8;--tc2:#9b8572}
+html body #stage #main .pp-tile.t9{--tc1:#a2a8c4;--tc2:#6c7296}html body #stage #main .pp-tile.t10{--tc1:#ecedf0;--tc2:#c0c5ce}
+html body #stage #main .pp-tile.t11{--tc1:#e2d8b6;--tc2:#b7a67a}
+html body #stage #main .pmb .pp-tile{border-width:2px!important;border-color:#ffffffcc!important}
+html body #stage #main .pmb .pp-tile img,html body #stage #main .pmg-pic img,html body #stage #main .pmg-sets img,.pmc-t img{filter:drop-shadow(0 2px 2px #0004)!important}
+html body #stage #main .pmb .pmb-mid .pp-board{background:linear-gradient(#6f8fb8,#557599)!important;border-color:#b8cce4!important}
+html body #stage #main .pmb .pp-cell{background:#47678c!important}
