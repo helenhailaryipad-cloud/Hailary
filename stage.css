@@ -24123,3 +24123,19 @@ html body #stage #modal.bw-pop:not(.den-pop):not(:has(.cloud-city)):not(.cu-sypo
 #stage .gd2-room>.gd2-tabs{grid-template-columns:repeat(7,minmax(0,1fr))}
 #stage .gd2-room>.gd2-tabs .gd2-tab span{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:clip}
 #stage .gd2-room>.gd2-tabs .gd2-tab span{font-size:10px;letter-spacing:-.3px}#stage .gd2-room>.gd2-tabs{gap:4px;padding-left:10px;padding-right:10px}
+/* Bigger, simpler text (2026-12-22, user photo of the reference's Home Chest: "bigger font, simplicity, visibility; everything clear, the same, consistent"):
+   list rows and pop-ups read at one larger size: names 19 px, lines 16 px, buttons 18 px. */
+#stage .gd2-pic{width:74px;height:74px}
+#stage .gd2-txt b{font-size:19px}
+#stage .gd2-txt p{font-size:16px;line-height:1.3}
+#stage #main .gd2-go{font-size:18px;padding:11px 20px;min-width:74px}
+#stage .gd2-head b{font-size:21px}#stage .gd2-head p{font-size:16px}
+#stage .sch-txt b{font-size:18px}#stage .sch-txt span{font-size:14px}
+#stage #modal.den-pop #modalBody{font-size:16px}
+#stage #modal.den-pop #modalBody>p{font-size:16px}
+#stage #modal.den-pop h2{font-size:24px}
+#stage #modal.bw-pop #modalBody{font-size:16px}
+html body #stage #modal.den-pop:not(.cu-sypop):not(:has(.cloud-city)):not(.set-pop):not(.lp-pop){width:min(400px,calc(100vw - 32px))!important}
+#stage .gd2-room>:is(.gd2-top,.gd2-tabs,.gd2-list){max-width:600px}
+#stage .gd2-room>.gd2-head{max-width:568px}
+#stage .gd2-room>.gd2-tabs .gd2-tab span{font-size:12.5px;letter-spacing:-.2px}
