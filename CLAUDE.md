@@ -6378,3 +6378,4 @@ Pet Merge tiles softer (2026-12-22, user: "too orange, too bright, luminous colo
 neon), a fainter halo behind the pet, pet pictures saturate 1.1 (CSS "Pet Merge tiles, softer for the eyes"). New tiles / boards: muted jewel tones, never neon.
 Pet Merge tiles quiet (same day, user again: "the screen is good, the colours too bright and loud, the eyes tire"): dusty low-saturation tile tones in the
 same order, no halo, pet pictures without a saturation boost, a softer blue board (CSS "Pet Merge tiles, quiet"). Calm colours over loud ones in game boards.
+Pet Merge items clear of the bottom (same day, user screenshot on the iPad: the item counters were cut by the chat pane bottom strip): room padding-bottom max(34px, safe area + 22px).
