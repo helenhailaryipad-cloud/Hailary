@@ -24415,3 +24415,24 @@ html body[data-screen=defense] #stage #main .game-layout{padding-top:6px!importa
 #stage #main .pairs-board{--cell:min(100cqw/(var(--cols) + .8),100cqh/(var(--rows) + .8),100cqw/4.2)!important}
 /* The 3-2-1 dial stayed over the tiles after the start: `.pairs-panel.pairs-gate{display:flex}` beat `.pairs-panel[hidden]`. */
 #stage #main .pairs-panel[hidden]{display:none!important}
+
+/* Closed test server (online.js, 2026-12-22): sign-in fields on the title, the save status pill (only while something is not
+   saved), the card when the hero was opened on another device. */
+#stage #main .ht-login.on-login{gap:9px}
+#stage #main .on-login input{width:min(260px,70vw);box-sizing:border-box;font:600 16px Arial,sans-serif;color:#3a2a14;background:#fffdf6;border:1px solid #d9bd78;border-radius:12px;padding:10px 12px;outline:none;-webkit-user-select:text;user-select:text}
+#stage #main .on-login input:focus{border-color:#b8902c;box-shadow:0 0 0 3px rgba(240,200,90,.35)}
+#stage #main .on-login .on-go{justify-content:center;background:linear-gradient(#fff3c4,#f1d27a);border:1px solid #c9a54a;color:#4a3410}
+#onPill{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translate(-50%,-140%);z-index:9998;font:700 13px Arial,sans-serif;padding:6px 14px;border-radius:999px;background:#fffdf3;color:#5a3a10;border:1px solid #e0c27a;box-shadow:0 3px 12px rgba(60,40,10,.18);transition:transform .25s;pointer-events:none;white-space:nowrap}
+#onPill.show{transform:translate(-50%,0)}
+#onPill.offline,#onPill.error{background:#fff1ec;color:#9a2a14;border-color:#eba48f}
+#onLock{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:rgba(240,234,220,.82);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+#onLock .on-lock{max-width:340px;margin:16px;padding:20px 22px;text-align:center;background:#fffdf6;border:2px solid #e3c47a;border-radius:18px;box-shadow:0 10px 30px rgba(60,40,10,.25);font:15px/1.4 Arial,sans-serif;color:#3a2a14}
+#onLock .on-lock b{display:block;font:700 18px Georgia,serif;margin-bottom:8px}
+#onLock .on-lock button{margin-top:12px;font:800 16px Arial,sans-serif;padding:10px 26px;border-radius:999px;background:linear-gradient(#fff3c4,#f1d27a);border:1px solid #c9a54a;color:#4a3410;text-shadow:none}
+#stage #main .ht-login.on-login{left:50%;top:56%;width:min(320px,86cqw);align-items:center}
+#stage #main .on-login input{width:100%}
+#stage #main .on-login .on-go{width:100%}
+#onLock .on-lock p{color:#4a3a20;margin:0}
+#onPill{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 74px);transform:translate(-50%,160%);z-index:100000}
+#onPill{opacity:0;visibility:hidden;transform:translate(-50%,12px);transition:opacity .25s,transform .25s,visibility .25s}
+#onPill.show{opacity:1;visibility:visible;transform:translate(-50%,0)}

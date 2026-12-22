@@ -6398,3 +6398,26 @@ Big fields in the other mini games (same day, user: "a big field in the other mi
   3-2-1 dial stayed over the tiles after the start (`.pairs-panel.pairs-gate{display:flex}` beat `[hidden]`).
 - Already full screen: Starwing Dash, Rainbow Racers, Skyling Rush, Burrow Blitz, Jungle Trek. Dragon Merge and Crownfall Vale are landscape boards that
   already take the full width.
+
+## Closed test server (2026-12-22)
+User: a real closed server for long testing with 2-3 independent accounts on different devices (task text from her other chat:
+invite-only login, server-side saves, one active session per character, idempotent retries, backups, shared world, 48 bots,
+shared boss pool, free / paid / extra accounts, test journal on the server, no transfers between her heroes, no balance changes;
+"never present a local simulation as finished multiplayer"). Guide in Russian: `wings-of-wonder/docs/SERVER.md`.
+- `server/server.mjs`: Node 22, no npm packages (node:http + node:sqlite). Serves `src/` (index.html gets `window.WOW_SERVER`) and the API:
+  invites (admin makes one-use links), accounts (scrypt passwords, bearer sessions, many at once), characters (3 slots, primary save in
+  `chars.json`, revision + one-time op id + lease: another device opening the hero stops the old window, a retried op is answered once,
+  a write on an old revision is refused 'stale'), last 30 revisions (`hist`, admin rollback = new revision), suspicious jumps flagged,
+  active time from pings, `/api/players` (summaries for the Hall of Wonders), `/api/rally` (Sky Rally pool: each fighter's running damage,
+  only raised; reply = others' damage, gathered count, first kill second). Backups VACUUM INTO `data/backups` every 6 h / at start / before
+  a migration (last 40); `server/restore.mjs` (integrity check, keeps the old file aside). Admin page `/admin` (ADMIN_KEY env, never in code).
+  Deploy: `render.yaml` (repo root, Render Blueprint, 1 GB disk) or `server/Dockerfile`. Not hosted yet: waits for the user's approval of a paid host.
+- `src/online.js` (loaded before heroes.js / app.js; does nothing without WOW_SERVER): account namespace for the local cache (`WOW_NS` prefixes
+  KEY, roster and slot keys; guest saves untouched), sign-in / invite card on the title (`onlineLoginCard`), boot (`onlineBoot`: state, roster
+  merge, open the active slot, adopt the newer copy), `onlineSave` from `save()` (0.7 s debounce, keepalive flush on hide, retry with the same op),
+  lock card on lease loss ("Play here"), status pill only while unsaved, Date.now follows the server clock, `onlineRules` (shared `srv`, account
+  mode -> S.test: paid = test purchases with no budget limit, free / extra = none; transfers off since S.test), `onlineMates` in rankings,
+  `onlineRally` + `SkyRally.oth(a)` in hp0 / left / deadAt / rallyTick. A new account (no server characters, `Online.fresh`) goes straight to
+  hero creation (slot 0). Bots: 48 online (`Bots.shares48`, 8 more names). Balance knobs, level tool and the journal's mode picker are off online.
+- Tests: `node scripts/test-server.mjs` (16 API checks, throwaway DB). Browser checks were done by hand with Playwright (scratch).
+- Honest limit: battles, gacha, rewards and purchases are still decided in the browser; the server orders, guards and keeps them.

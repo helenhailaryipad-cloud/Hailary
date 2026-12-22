@@ -20,13 +20,17 @@ const Bots = {
   women: ['Lyra', 'Seraphine', 'Elowen', 'Isolde', 'Mirabel', 'Calla', 'Nimue', 'Sylva', 'Aveline', 'Maelis', 'Juno', 'Niamh', 'Wren', 'Ilsa', 'Aurelia', 'Liora', 'Talia', 'Ondine', 'Briony', 'Celeste'],
   men: ['Arden', 'Kaelen', 'Thorne', 'Rowan', 'Darian', 'Corwin', 'Galen', 'Lorcan', 'Evander', 'Caspian', 'Aldric', 'Bram', 'Orrin', 'Fenwick', 'Tobin', 'Silas', 'Jaro', 'Emrys', 'Hale', 'Quill'],
   rnd(seed) { let x = (seed >>> 0) || 1; return () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; }; },
+  // On the closed test server (online.js) the population is 48: the same profiles, shares scaled (`shares48`), 8 more names.
+  shares48: { visit: 7, light: 12, half: 11, full: 10, pay: 6, whale: 2 },
+  moreNames: [['Maren', 'f'], ['Odessa', 'f'], ['Fia', 'f'], ['Rosalind', 'f'], ['Ivo', 'm'], ['Lucan', 'm'], ['Perrin', 'm'], ['Theo', 'm']],
+  big() { return !!globalThis.WOW_SERVER; },
   seedOf(s) { return Math.floor((s?.srv || 1) / 1000) % 2147483647; },
   // The 40 of this hero's server (cached per seed).
   list(s) {
-    const seed = this.seedOf(s); if (this._seed === seed && this._list) return this._list;
-    const r = this.rnd(seed * 7 + 3), names = [...this.women.map(n => [n, 'f']), ...this.men.map(n => [n, 'm'])];
+    const seed = this.seedOf(s) + (this.big() ? 1e9 : 0); if (this._seed === seed && this._list) return this._list;
+    const big = this.big(), r = this.rnd(seed * 7 + 3), names = [...this.women.map(n => [n, 'f']), ...this.men.map(n => [n, 'm']), ...(big ? this.moreNames : [])];
     for (let i = names.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [names[i], names[j]] = [names[j], names[i]]; }
-    const kinds = []; for (const p of this.profiles) for (let i = 0; i < p[2]; i++) kinds.push(p);
+    const kinds = []; for (const p of this.profiles) for (let i = 0; i < (big ? this.shares48[p[0]] : p[2]); i++) kinds.push(p);
     for (let i = kinds.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [kinds[i], kinds[j]] = [kinds[j], kinds[i]]; }
     const list = kinds.map((p, i) => {
       const [name, sex] = names[i], late = r() < .3 ? Math.floor(r() * 10) + 1 : 0, q = r();

@@ -84,22 +84,24 @@ const SkyRally = {
   },
   present(s, a, t) { const list = this.roster(s, a), menders = list.filter(b => b.role === 'mender' && this.here(b, t)).length; return list.filter(b => this.here(b, t)).map(b => ({ ...b, dn: this.down(b, t, menders) })); },
   rec(s, a) { return this.state(s).h[a.id]; },
-  hp0(s, a) { const r = this.rec(s, a), she = r && r.j ? 1 : 0, n = Math.max(1, this.sim(s, a).n0 + she); return Math.round(this.unit(this.lv(s, a)) * this.T1 * Math.pow(n, this.nExp)); },
+  // other real players on the closed test server (online.js): their damage on this appearance, how many gathered, the kill second
+  oth(a) { const o = typeof onlineRallyOf === 'function' ? onlineRallyOf(a.id) : null; return o || { h: 0, joined: 0, k: null }; },
+  hp0(s, a) { const r = this.rec(s, a), she = r && r.j ? 1 : 0, n = Math.max(1, this.sim(s, a).n0 + she + this.oth(a).joined); return Math.round(this.unit(this.lv(s, a)) * this.T1 * Math.pow(n, this.nExp)); },
   gathered(s, a, now = Date.now()) { const t = Math.min(0, (now - a.rise) / 1e3), r = this.rec(s, a); return this.roster(s, a).filter(b => b.arr <= t && b.arr + b.stay > t).length + (r && r.j ? 1 : 0); },
   sec(a, now) { return Math.max(0, Math.min(this.fightS, Math.floor((now - a.rise) / 1e3))); },
   // When the boss fell (ms), or null (still up / flew away). See the comment at the top: bots alone before her first entry,
   // then her total from her last leave on; a fall while she was in the hall is stored (`k`).
   deadAt(s, a) {
     const r = this.rec(s, a), { cum } = this.sim(s, a), hp = this.hp0(s, a), N = this.fightS;
-    if (r && r.k != null) return a.rise + r.k * 1e3;
+    const o = this.oth(a); if (r && r.k != null || o.k != null) return a.rise + Math.min(r?.k ?? Infinity, o.k ?? Infinity) * 1e3;
     const firstIn = r && r.e != null ? Math.max(0, r.e) : N + 1;
-    for (let t = 0; t <= Math.min(N, firstIn - 1); t++) if (cum[t + 1] >= hp) return a.rise + t * 1e3;
+    for (let t = 0; t <= Math.min(N, firstIn - 1); t++) if (cum[t + 1] + o.h >= hp) return a.rise + t * 1e3;
     if (!r || r.e == null) return null;
-    for (let t = Math.max(0, Math.ceil(r.lt ?? 0)); t <= N; t++) if (cum[t + 1] + (r.h || 0) >= hp) return a.rise + t * 1e3;
+    for (let t = Math.max(0, Math.ceil(r.lt ?? 0)); t <= N; t++) if (cum[t + 1] + (r.h || 0) + o.h >= hp) return a.rise + t * 1e3;
     return null;
   },
   phase(s, a, now = Date.now()) { if (now < a.start) return 'soon'; if (now < a.rise) return 'rally'; const d = this.deadAt(s, a); if (d != null && d <= now) return 'down'; return now < a.end ? 'fight' : 'gone'; },
-  left(s, a, now = Date.now()) { const { cum } = this.sim(s, a), r = this.rec(s, a); return Math.max(0, this.hp0(s, a) - cum[this.sec(a, now) + 1] - (r?.h || 0)); },
+  left(s, a, now = Date.now()) { const { cum } = this.sim(s, a), r = this.rec(s, a); return Math.max(0, this.hp0(s, a) - cum[this.sec(a, now) + 1] - (r?.h || 0) - this.oth(a).h); },
   // Save: S.rally {mday, pts, hd:[day, n], h:{appId: rec}, wk:[week, {ware: n}], tot:{main, help, wins}}
   state(s) { const v = s.rally ??= {}; v.h ??= {}; v.pts ??= 0; v.hd ??= [0, 0]; v.wk ??= [0, {}]; v.tot ??= { main: 0, help: 0, wins: 0 }; return v; },
   read(s) { return s.rally || { h: {}, pts: 0, hd: [0, 0], wk: [0, {}], tot: { main: 0, help: 0, wins: 0 } }; },
@@ -169,7 +171,7 @@ const ryLocal = ms => new Date(ms).toLocaleTimeString([], { hour: '2-digit', min
 const ryClock = ms => { const n = Math.max(0, Math.ceil(ms / 1e3)), h = Math.floor(n / 3600), m = Math.floor(n % 3600 / 60); return h ? h + 'h ' + String(m).padStart(2, '0') + 'm' : m + ':' + String(n % 60).padStart(2, '0'); };
 const ryFac = f => (typeof cloudFactions !== 'undefined' && cloudFactions[f]) || ['Faction', '', '', '#9ab'];
 let ryTimer = 0, ryTab = 'rally', ryNews = [];
-function ryTune() { try { const t = JSON.parse(localStorage.getItem('wow-tune') || '{}'); SkyRally.cap = Number.isInteger(t.rally) ? t.rally : null; } catch { } }
+function ryTune() { if (globalThis.WOW_SERVER) { SkyRally.cap = null; return; } try { const t = JSON.parse(localStorage.getItem('wow-tune') || '{}'); SkyRally.cap = Number.isInteger(t.rally) ? t.rally : null; } catch { } }
 ryTune();
 function rallySettle() { const out = SkyRally.settle(S); if (out.length) { ryNews.push(...out); for (const x of out) if ((x.kind === 'main' || x.kind === 'help') && typeof trailTick === 'function') trailTick('rally'); save(); } return out; }
 function rallyOpen(tab) { if (tab) ryTab = tab; go('skyRally'); }
@@ -206,7 +208,7 @@ function showSkyRally() {
   if (typeof bagArtVars === 'function') bagArtVars();
   if (ryNews.length) setTimeout(rallyNewsShow, 300);
 }
-function rallyJoin() { const a = SkyRally.live(); if (!a) return; if (Date.now() >= a.rise) { rallyFight(); return; } SkyRally.join(S, a); save(); showSkyRally(); }
+function rallyJoin() { const a = SkyRally.live(); if (!a) return; if (Date.now() >= a.rise) { rallyFight(); return; } const r = SkyRally.join(S, a); save(); if (typeof onlineRally === 'function') onlineRally(a, r, null); showSkyRally(); }
 function rallyRules() {
   const R = SkyRally;
   howPop('Sky Rally', [
@@ -266,8 +268,9 @@ function rallyTick(g, dt) {
   const here = R.present(S, a, t), menders = here.filter(b => b.role === 'mender' && !b.dn);
   if (alive && menders.length && now >= g.ryNext) { g.ryNext = now + R.menderEvery * 1e3 / menders.length; const m = menders[Math.floor(Math.random() * menders.length)], hl = Math.min(g.maxhp - g.hp, Math.round(g.maxhp * R.menderHeal)); if (hl > 0) { g.hp += hl; if (!g.auto) g.particles.push({ text: '+' + hl + ' ' + m.name, x: g.crawl ? g.crawl.hero.x : 205, y: g.crawl ? g.crawl.hero.y - 130 : 170, color: '#9ef0b0', life: 1.1 }); } }
   // the shared pool
-  g.enemy.hp = Math.max(0, R.hp0(S, a) - cum[t + 1] - r.h); g.ryHp = g.enemy.hp;
-  if (g.enemy.hp <= 0) { r.k = t; save(); endBattle(true); return true; }
+  if (typeof onlineRally === 'function') onlineRally(a, r);
+  g.enemy.hp = Math.max(0, R.hp0(S, a) - cum[t + 1] - r.h - R.oth(a).h); g.ryHp = g.enemy.hp;
+  if (g.enemy.hp <= 0) { r.k = Math.min(t, R.oth(a).k ?? t); if (typeof onlineRally === 'function') onlineRally(a, r, r.k); save(); endBattle(true); return true; }
   if (now >= a.end) { r.lt = R.fightS; save(); rallyEnd(g, false, 'gone'); return true; }
   if (Math.floor(g.clock) !== Math.floor(g.clock - dt)) save();
   if (!alive) { battleHUD(); return true; }

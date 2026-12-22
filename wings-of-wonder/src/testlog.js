@@ -65,7 +65,7 @@ const TestLog = {
     return [...m.entries()].filter(([, v]) => v[0] > 0).sort((a, b) => b[0] - a[0]).map(([p, [pulls, nw]]) => ({ p, pulls, nw, name: (typeof Rites !== 'undefined' && Rites.rite(p)?.name) || 'Rite ' + p }));
   },
   // Hall of Wonders place: the server's bots and her other test heroes on the same server.
-  hall(s, pw, now = Date.now()) { let n = typeof Bots !== 'undefined' ? Bots.rank(s, pw, now) : 1; try { if (s === S && s.test && typeof tjMates === 'function') n += tjMates().filter(m => m.power > pw).length; } catch { } return n; },
+  hall(s, pw, now = Date.now()) { let n = typeof Bots !== 'undefined' ? Bots.rank(s, pw, now) : 1; try { if (s === S && typeof Online !== 'undefined' && Online.on) n += onlineMates().filter(m => m.power > pw).length; else if (s === S && s.test && typeof tjMates === 'function') n += tjMates().filter(m => m.power > pw).length; } catch { } return n; },
   valid(test, log) {
     const okT = test === undefined || (!!test && typeof test === 'object' && (test.m === 'free' || test.m === 'paid') && Number.isFinite(test.b) && test.b >= 0 && test.b <= 1e6 && Number.isFinite(test.at) && test.at > 0);
     const okL = log === undefined || (!!log && typeof log === 'object' && Number.isInteger(log.d) && Array.isArray(log.r) && log.r.length <= this.rowMax && Array.isArray(log.p) && log.p.length <= this.buyMax && Array.isArray(log.a) && log.a.length === 6 && !!log.k && typeof log.k === 'object');
@@ -87,7 +87,7 @@ function tjMode(s) {
   const t = s.test; if (!t) return '<span class="tj-mode none">Not marked</span>';
   return t.m === 'free' ? '<span class="tj-mode free">Free hero</span>' : `<span class="tj-mode paid">Paid hero · ${tjEur(t.b)}</span>`;
 }
-function tjModePop() {
+function tjModePop() { if (globalThis.WOW_SERVER) { toast('On the test server the account decides: free, or test purchases.'); return; }
   const t = S.test;
   popup(`<div class="tj-pop"><h2>Test mark</h2><p>A free hero never gets test purchases. A paid hero buys for free (nothing is charged) until its test budget is used up. The level tool is off for marked heroes.</p>
     <button class="tj-pick${t?.m === 'free' ? ' on' : ''}" onclick="tjSet('free',0)">${denPlain}Free hero</button>
@@ -111,7 +111,7 @@ function tjHeroes() {
 }
 function showTestJournal() {
   const s = S, t = TestLog.log(s), pw = TestLog.power(s), lv = TestLog.level(s), day = TestLog.testDay(s), gain = pw - (t.p0 || 0);
-  const budget = s.test?.m === 'paid' ? `<div class="tj-bud"><div class="tj-bar"><i style="width:${Math.min(100, TestLog.spent(s) / Math.max(1, s.test.b) * 100)}%"></i></div><span>${tjEur(TestLog.spent(s))} of ${tjEur(s.test.b)} spent · ${tjEur(TestLog.left(s))} left</span></div>` : s.test?.m === 'free' ? '<p class="tj-note">No purchases for this hero. Everything comes from playing.</p>' : '<p class="tj-note">Mark this hero for the 30-day test: free, or paid with a test budget.</p>';
+  const budget = globalThis.WOW_SERVER && s.test ? `<p class="tj-note">${s.test.m === 'paid' ? `Test purchases on (nothing is charged) · ${tjEur(TestLog.spent(s))} logged` : 'No purchases for this hero. Everything comes from playing.'} · mode set by the server</p>` : s.test?.m === 'paid' ? `<div class="tj-bud"><div class="tj-bar"><i style="width:${Math.min(100, TestLog.spent(s) / Math.max(1, s.test.b) * 100)}%"></i></div><span>${tjEur(TestLog.spent(s))} of ${tjEur(s.test.b)} spent · ${tjEur(TestLog.left(s))} left</span></div>` : s.test?.m === 'free' ? '<p class="tj-note">No purchases for this hero. Everything comes from playing.</p>' : '<p class="tj-note">Mark this hero for the 30-day test: free, or paid with a test budget.</p>';
   const rows = (t.r || []).slice().reverse().slice(0, 60).map(r => { const n = r.d - TestLog.startDay(s) + 1, g = tjPct(r.pw, r.p0); return `<tr${[7, 14, 30].includes(n) ? ' class="mark"' : ''}><td>${n > 0 ? n : '·'}<small>${tjDate(r.d)}</small></td><td>${r.lv}</td><td>${tjBig(r.pw)}</td><td class="${g > 0 ? 'up' : 'flat'}">${g > 0 ? '+' : ''}${g.toFixed(1)}%</td><td>${r.c ? tjEur(r.c / 100) : '–'}</td><td>${r.k?.pull || 0}${r.rt ? `<small>${r.rt[2]} new</small>` : ''}</td><td>${r.hw ? '#' + r.hw : '–'}</td><td>${r.ar ? '#' + fmt(r.ar) : '–'}</td></tr>`; }).join('');
   const rites = TestLog.rites(s).map(x => `<div class="tj-rite${x.pulls >= 100 && !x.nw ? ' dry' : ''}"><b>${x.name}</b><span>${fmt(x.pulls)} pulls</span><em>${x.nw ? x.nw + ' new prize' + (x.nw > 1 ? 's' : '') : 'nothing new'}</em></div>`).join('') || '<p class="tj-none">No pulls yet.</p>';
   const buys = (t.p || []).slice().reverse().slice(0, 40).map(b => `<div class="tj-buy"><span>${new Date(b[0]).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span><b>${esc(b[2])}</b><em>${tjEur(b[1] / 100)}</em></div>`).join('') || '<p class="tj-none">No purchases yet.</p>';
@@ -129,11 +129,11 @@ function showTestJournal() {
       <div class="tj-card"><h3>Day by day</h3>${rows ? `<table class="tj-tab"><thead><tr><th>Day</th><th>Lv</th><th>Power</th><th>Growth</th><th>Paid</th><th>Pulls</th><th>Hall</th><th>Arena</th></tr></thead><tbody>${rows}</tbody></table>` : '<p class="tj-none">The first day closes at 00:00 UTC.</p>'}</div>
       <div class="tj-card"><h3>Star Rites</h3>${rites}</div>
       <div class="tj-card"><h3>Purchases</h3>${buys}</div>
-      <div class="tj-card"><h3>Balance knobs <small>this device only</small></h3>${tjKnobs()}</div>
+      ${globalThis.WOW_SERVER ? "" : `<div class="tj-card"><h3>Balance knobs <small>this device only</small></h3>${tjKnobs()}</div>`}
     </div></section>`;
 }
 // Balance knobs (2026-12-20): Star Rites wing numbers to try on a test device, kept in localStorage `wow-tune` (read by Rites.tune at load).
-function tjTune() { try { return JSON.parse(localStorage.getItem('wow-tune') || '{}') || {}; } catch (e) { return {}; } }
+function tjTune() { if (globalThis.WOW_SERVER) return {}; try { return JSON.parse(localStorage.getItem('wow-tune') || '{}') || {}; } catch (e) { return {}; } }
 function tjKnobs() {
   if (typeof Rites === 'undefined') return '';
   const row = (name, key, opts, f) => `<div class="tj-knob"><span>${name}</span><div>${opts.map(o => `<button class="${Rites[key] === o ? 'on' : ''}" onclick="tjSetKnob('${key}',${o})">${denPlain}${f(o)}</button>`).join('')}</div></div>`;

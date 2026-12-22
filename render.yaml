@@ -1,0 +1,22 @@
+# Wings of Wonder closed test server on Render (render.com): New > Blueprint > this repository.
+# One web service (Node 22) + a 1 GB persistent disk for the database and its backups.
+# ADMIN_KEY is typed in the Render dashboard (sync: false): it is never stored in the repository.
+services:
+  - type: web
+    name: wings-of-wonder
+    runtime: node
+    plan: starter
+    region: frankfurt
+    rootDir: wings-of-wonder
+    buildCommand: node --version
+    startCommand: node --no-warnings server/server.mjs --data /var/data
+    healthCheckPath: /api/world
+    disk:
+      name: wow-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: "22.23.0"
+      - key: ADMIN_KEY
+        sync: false

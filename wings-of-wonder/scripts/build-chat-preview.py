@@ -147,7 +147,7 @@ for page in ('fishing.html', 'fish-journal.html'):
 # (harmless for this code); a strict file at the head would have turned sloppy files strict. fish-catalog.js stays a
 # file of its own (fishing.html and fish-journal.html load it).
 BUNDLES = {
-  'bundle-core.js': ['art-meta.js', 'generated-art.js', 'progression-data.js', 'pvp.js'],
+  'bundle-core.js': ['art-meta.js', 'generated-art.js', 'online.js', 'progression-data.js', 'pvp.js'],
   'bundle-gear.js': ['gear-data.js', 'gear-ui.js', 'adventure-data.js', 'adventure-ui.js', 'boss-art.js', 'dungeon-crawl.js',
                      'exp-dungeon.js', 'world.js', 'arena.js', 'game-polish.js', 'minigame-engine.js'],
   'bundle-events.js': ['jungle.js', 'pairs.js', 'cascade.js', 'party.js', 'burrow.js', 'family.js', 'blocks.js', 'petal.js', 'glide.js', 'dash.js', 'bakery.js', 'racers.js', 'swarm.js', 'talents.js', 'skills.js', 'petstats.js', 'siege.js', 'vow.js', 'rites.js',

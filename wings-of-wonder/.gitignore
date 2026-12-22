@@ -6,3 +6,4 @@ outputs/
 
 src/intro3d.bundle.js
 scripts/.build-cache/
+server/data/

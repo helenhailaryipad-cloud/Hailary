@@ -1,0 +1,108 @@
+// Readiness checks of the closed test server (server/server.mjs), API level, on a throwaway database:
+// node scripts/test-server.mjs
+// three accounts at once · invites one use · isolation · one lease per hero (device switch) · idempotent retries · stale writes ·
+// restart keeps everything · backup + restore into a separate database · Sky Rally shared pool · journal + admin key.
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import { DatabaseSync } from 'node:sqlite';
+
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'wow-srv-')), PORT = 18000 + Math.floor(Math.random() * 1000), ADMIN = 'test-admin-key-' + Math.random();
+const base = `http://127.0.0.1:${PORT}`;
+let proc = null, pass = 0;
+const ok = (name) => { pass++; console.log('PASS', name); };
+async function start() {
+  proc = spawn(process.execPath, ['--no-warnings', path.join(ROOT, 'server/server.mjs'), '--port', String(PORT), '--data', DATA], { env: { ...process.env, ADMIN_KEY: ADMIN }, stdio: ['ignore', 'pipe', 'pipe'] });
+  proc.stderr.on('data', d => process.stderr.write(d));
+  for (let i = 0; i < 50; i++) { try { const r = await fetch(base + '/api/world'); if (r.ok) return; } catch { } await new Promise(r => setTimeout(r, 100)); }
+  throw new Error('server did not start');
+}
+async function stop() { if (!proc) return; const p = proc; proc = null; p.kill('SIGTERM'); await new Promise(r => p.on('exit', r)); }
+async function call(p, body, tok, extra = {}) {
+  const r = await fetch(base + '/api' + p, { method: body ? 'POST' : 'GET', headers: { 'content-type': 'application/json', ...(tok ? { authorization: 'Bearer ' + tok } : {}), ...extra }, body: body ? JSON.stringify(body) : undefined });
+  const j = await r.json().catch(() => ({})); return { code: r.status, ...j };
+}
+const admin = (p, body) => call('/admin/' + p, body, null, { 'x-admin-key': ADMIN });
+const saveOf = (name, gold, extra = {}) => JSON.stringify({ version: 1, name, gold, xp: 10, scales: 0, pearls: 0, ...extra });
+const op = () => 'op' + Math.random().toString(36).slice(2, 14);
+
+try {
+  await start();
+  // invites -> three accounts (free, paid, extra)
+  const inv = {}; for (const m of ['free', 'paid', 'extra']) inv[m] = (await admin('invite', { mode: m })).invite;
+  assert.equal((await call('/admin/overview', null, null, { 'x-admin-key': 'wrong' })).code, 403); ok('admin needs the admin key');
+  const A = await call('/redeem', { invite: inv.free, name: 'Helen Free', pass: 'password-1' });
+  const B = await call('/redeem', { invite: inv.paid, name: 'Helen Paid', pass: 'password-2' });
+  const C = await call('/redeem', { invite: inv.extra, name: 'Third', pass: 'password-3' });
+  assert.ok(A.token && B.token && C.token); assert.equal(B.acct.mode, 'paid');
+  assert.equal((await call('/redeem', { invite: inv.free, name: 'Again', pass: 'password-9' })).code, 403); ok('three accounts by invite; an invite works once');
+  assert.equal((await call('/login', { name: 'Helen Free', pass: 'nope-nope' })).code, 403);
+  const A2 = await call('/login', { name: 'helen free', pass: 'password-1', device: 'phone' }); assert.ok(A2.token);
+  assert.equal((await call('/state', null, A.token)).code, 200); assert.equal((await call('/state', null, A2.token)).code, 200); ok('one account signed in on two devices at once (no sign-out)');
+
+  // device 1 opens hero 0 of A, saves
+  const d1 = await call('/open', { slot: 0, device: 'iPad' }, A.token); assert.equal(d1.rev, 0); assert.equal(d1.json, null);
+  let s1 = await call('/save', { slot: 0, lease: d1.lease, base: 0, op: 'first-op-0001', json: saveOf('Reina', 100), sum: { name: 'Reina', lv: 3, power: 1000 } }, A.token); assert.equal(s1.rev, 1);
+  const again = await call('/save', { slot: 0, lease: d1.lease, base: 0, op: 'first-op-0001', json: saveOf('Reina', 100) }, A.token); assert.equal(again.rev, 1); assert.equal(again.repeat, true);
+  ok('a retried save (same op) is answered once, no second write');
+  assert.equal((await call('/save', { slot: 0, lease: d1.lease, base: 0, op: op(), json: saveOf('Reina', 999) }, A.token)).why, 'stale'); ok('a save based on an old revision is refused');
+  // device 2 (phone, other session of the same account) takes the hero: device 1 stops
+  const d2 = await call('/open', { slot: 0, device: 'phone' }, A2.token); assert.equal(d2.rev, 1); assert.equal(JSON.parse(d2.json).gold, 100);
+  const late = await call('/save', { slot: 0, lease: d1.lease, base: 1, op: op(), json: saveOf('Reina', 5) }, A.token); assert.equal(late.code, 409); assert.equal(late.why, 'lease');
+  assert.equal((await call('/ping', { slot: 0, lease: d1.lease }, A.token)).ok, false);
+  s1 = await call('/save', { slot: 0, lease: d2.lease, base: 1, op: op(), json: saveOf('Reina', 250), sum: { name: 'Reina', lv: 5, power: 2000 } }, A2.token); assert.equal(s1.rev, 2);
+  ok('switching device: the old window cannot overwrite newer progress');
+  // isolation: B cannot write or read A's hero (slots are per account)
+  const bo = await call('/open', { slot: 0 }, B.token); assert.equal(bo.json, null);
+  await call('/save', { slot: 0, lease: bo.lease, base: 0, op: op(), json: saveOf('Paid hero', 7), sum: { name: 'Paid hero', lv: 1, power: 10 } }, B.token);
+  const again2 = await call('/open', { slot: 0 }, A2.token); assert.equal(JSON.parse(again2.json).gold, 250);
+  assert.equal((await call('/state', null, 'forged-token')).code, 401);
+  ok('one account cannot reach another account\'s save');
+  // players list = summaries only
+  const pl = await call('/players', null, C.token); assert.ok(pl.players.length >= 2 && pl.players.every(p => p.json === undefined && p.name)); ok('rankings list: every character, summaries only');
+  // bad saves
+  assert.equal((await call('/save', { slot: 0, lease: again2.lease, base: 2, op: op(), json: '{"version":2}' }, A2.token)).code, 400);
+  assert.equal((await call('/save', { slot: 0, lease: again2.lease, base: 2, op: op(), json: saveOf('X', 1, { pad: 'x'.repeat(700000) }) }, A2.token)).code, 413); ok('broken or oversized saves are refused');
+  // suspicious jump flagged (not refused)
+  const fl = await call('/save', { slot: 0, lease: again2.lease, base: 2, op: op(), json: saveOf('Reina', 250, { scales: 50000 }) }, A2.token); assert.equal(fl.rev, 3);
+  assert.ok((await admin('overview')).flags.some(f => /prisms/.test(f.text))); ok('a suspicious jump is flagged for the admin');
+
+  // Sky Rally pool: two players' damage adds up; the first kill second wins
+  const ao = again2, cb = await call('/open', { slot: 0 }, C.token);
+  await call('/rally', { app: 900, slot: 0, lease: ao.lease, name: 'Reina', h: 1000, j: 1 }, A2.token);
+  let rr = await call('/rally', { app: 900, slot: 0, lease: cb.lease, name: 'Third', h: 400, j: 1 }, C.token);
+  assert.equal(rr.h, 1000); assert.equal(rr.joined, 1);
+  rr = await call('/rally', { app: 900, slot: 0, lease: ao.lease, name: 'Reina', h: 300, j: 1 }, A2.token); assert.equal(rr.h, 400);
+  rr = await call('/rally', { app: 900, slot: 0, lease: cb.lease, name: 'Third', h: 400, j: 1 }, C.token); assert.equal(rr.h, 1000, 'damage totals only rise');
+  await call('/rally', { app: 900, slot: 0, lease: cb.lease, h: 2000, k: 95 }, C.token); rr = await call('/rally', { app: 900, slot: 0, lease: ao.lease, h: 1500, k: 120 }, A2.token); assert.equal(rr.k, 95);
+  ok('Sky Rally: one health pool, each player\'s damage counted once, one kill time');
+
+  // journal + active time
+  await call('/save', { slot: 0, lease: cb.lease, base: 0, op: op(), json: saveOf('Third', 9), sum: { name: 'Third', lv: 1, power: 5 } }, C.token);
+  await call('/ping', { slot: 0, lease: ao.lease, active: true }, A2.token); await call('/ping', { slot: 0, lease: ao.lease, active: true }, A2.token);
+  const jr = await admin('journal'); assert.ok(jr.chars.length >= 3 && jr.chars[0].active.length); ok('journal: characters with day rows and active time');
+
+  // restart: everything is still there
+  await stop(); await start();
+  const after = await call('/open', { slot: 0 }, A2.token); assert.equal(after.rev, 3); assert.equal(JSON.parse(after.json).gold, 250);
+  assert.equal((await call('/state', null, B.token)).code, 200); ok('server restart keeps saves and sign-ins');
+
+  // backup and restore into a separate test database
+  const bk = (await admin('backup', {})).file; const bfile = path.join(DATA, 'backups', bk); assert.ok(fs.existsSync(bfile));
+  const target = path.join(DATA, 'restore-test.db');
+  const out = await new Promise((res, rej) => { const p = spawn(process.execPath, ['--no-warnings', path.join(ROOT, 'server/restore.mjs'), bfile, target], { stdio: ['ignore', 'pipe', 'pipe'] }); let o = ''; p.stdout.on('data', d => o += d); p.stderr.on('data', d => o += d); p.on('exit', c => c ? rej(new Error(o)) : res(o)); });
+  const t = new DatabaseSync(target, { readOnly: true }); const n = t.prepare('SELECT COUNT(*) n FROM accounts').get().n, row = t.prepare('SELECT rev, json FROM chars WHERE acct=? AND slot=0').get(A.acct.id); t.close();
+  assert.equal(n, 3); assert.equal(row.rev, 3); assert.equal(JSON.parse(row.json).gold, 250); assert.match(out, /Restored/);
+  ok('backup restored into a separate database: accounts and saves intact');
+  // rollback writes a NEW revision and drops the lease
+  const rb = await admin('rollback', { acct: A.acct.id, slot: 0, rev: 2 }); assert.equal(rb.rev, 4);
+  assert.equal((await call('/ping', { slot: 0, lease: after.lease }, A2.token)).ok, false);
+  const ro = await call('/open', { slot: 0 }, A2.token); assert.equal(JSON.parse(ro.json).gold, 250); assert.equal(ro.rev, 4); ok('admin rollback = a new revision; the playing device must reopen');
+  // game files are served with the server tag
+  const html = await (await fetch(base + '/')).text(); assert.match(html, /window\.WOW_SERVER=/); assert.match(html, /online\.js/);
+  assert.equal((await fetch(base + '/../server/data/wow.db')).status !== 200, true); ok('game page carries the server tag; nothing outside src is served');
+  console.log(`\n${pass} checks passed`);
+} finally { await stop(); fs.rmSync(DATA, { recursive: true, force: true }); }
