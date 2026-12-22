@@ -7,8 +7,8 @@
 // database document (`save`, `save-s1`, `save-s2`) and the roster one (`roster`). Rules first, UI below HEROES_UI.
 const Heroes = {
   max: 3,
-  rosterKey: 'wow-roster-v1',
-  slotKey(i) { return 'wow-save-v1-s' + i; },
+  rosterKey: (globalThis.WOW_NS || '') + 'wow-roster-v1',
+  slotKey(i) { return (globalThis.WOW_NS || '') + 'wow-save-v1-s' + i; },
   docName(i) { return i ? 'save-s' + i : 'save'; },
   // Hero classes. Only the Archer (Reina's look and bow fights) is built; more come with their own art.
   classes: [
@@ -72,15 +72,17 @@ async function heroSwitch(i) {
   try { localStorage.setItem(Heroes.slotKey(cur), json); } catch { toast('Device storage is full.'); return false; }
   r.slots[cur] = { ...r.slots[cur], ...Heroes.summary(S), pic: heroSnapshot() || r.slots[cur].pic || '', face: heroFaceShot() || r.slots[cur].face || '' };
   let next = null; try { next = JSON.parse(localStorage.getItem(Heroes.slotKey(i)) || 'null'); } catch { }
+  if (typeof Online !== 'undefined' && Online.on && Online.sess) { try { const o = await onlineSwitchTo(i); if (o?.json) next = JSON.parse(o.json); } catch { toast('The server cannot be reached. Try again in a moment.'); return false; } }
   if (heroDb) { try { const snap = await heroDb.db.doc('data/users/' + heroDb.id + '/' + Heroes.docName(i)).get(); if (snap.exists) { const d = JSON.parse(snap.data().json); const dr = repairSave(d); if (dr && (!next || (dr.updated || 0) > (next.updated || 0))) next = dr; } } catch { } }
   next = repairSave(next); if (!next) { toast('That character could not be loaded.'); return false; }
   S = normalizeAdventure(next); r.active = i; r.slots[i] = { ...r.slots[i], ...Heroes.summary(S) };
+  if (typeof onlineRules === 'function' && Online.on) onlineRules();
   heroRosterSave(r); heroDbBind(); if (typeof pcSyncEnd === 'function') pcSyncEnd(); save();
   return true;
 }
 function heroDbBind() { if (!heroDb) return; dbSaveRef = heroDb.db.doc('data/users/' + heroDb.id + '/' + Heroes.docName(heroRoster().active)); dbSaveLast = ''; }
-function heroCreate(slot, cls, name) {
-  const r = heroRoster(); if (r.slots[slot]) return false;
+function heroCreate(slot, cls, name, force) {
+  const r = heroRoster(); if (r.slots[slot] && !force) return false;
   save();
   try { localStorage.setItem(Heroes.slotKey(r.active), JSON.stringify(S)); } catch { }
   r.slots[r.active] = { ...r.slots[r.active], ...Heroes.summary(S), pic: heroSnapshot() || r.slots[r.active].pic || '', face: heroFaceShot() || r.slots[r.active].face || '' };
@@ -111,8 +113,9 @@ const ACCOUNT_SVG = {
   google: '<svg viewBox="0 0 24 24"><path fill="#4285f4" d="M22.6 12.3c0-.8-.1-1.5-.2-2.2H12v4.2h5.9c-.3 1.4-1 2.5-2.2 3.3v2.7h3.6c2.1-1.9 3.3-4.8 3.3-8z"/><path fill="#34a853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8C3.9 20.6 7.7 23 12 23z"/><path fill="#fbbc05" d="M5.8 14.2c-.2-.7-.4-1.4-.4-2.2s.1-1.5.4-2.2V7H2.1C1.4 8.5 1 10.2 1 12s.4 3.5 1.1 5l3.7-2.8z"/><path fill="#ea4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2C17.5 2.1 15 1 12 1 7.7 1 3.9 3.4 2.1 7l3.7 2.8c.9-2.6 3.3-4.4 6.2-4.4z"/></svg>',
   facebook: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#1877f2"/><path fill="#fff" d="M13.4 21v-6.9h2.3l.4-2.7h-2.7V9.7c0-.8.2-1.3 1.3-1.3h1.4V6c-.3 0-1.1-.1-2.1-.1-2.1 0-3.5 1.3-3.5 3.6v2H8.2v2.7h2.3V21h2.9z"/></svg>'
 };
-function accountNow() { if (typeof window !== 'undefined' && window.WOW_NO_GATE) return { k: 'guest' }; try { return JSON.parse(localStorage.getItem(ACCOUNT_KEY) || 'null'); } catch { return null; } }
+function accountNow() { if (typeof Online !== 'undefined' && Online.on) return Online.sess ? { k: Online.sess.acct.name } : null; if (typeof window !== 'undefined' && window.WOW_NO_GATE) return { k: 'guest' }; try { return JSON.parse(localStorage.getItem(ACCOUNT_KEY) || 'null'); } catch { return null; } }
 function accountCard() {
+  if (typeof Online !== 'undefined' && Online.on) return onlineLoginCard();
   const soon = (k, t) => `<button class="ht-acc soon" onclick="accountSoon('${t}')">${denPlain}<i>${ACCOUNT_SVG[k]}</i><span>${t}</span><em>Soon</em></button>`;
   return `<div class="ht-login" id="htLogin"><b class="ht-lt">Sign in</b>
     <button class="ht-acc guest" onclick="accountGuest()">${denPlain}<i><img src="${artPath('drawer-heroswap')}" alt=""></i><span>Play as guest</span></button>
@@ -121,8 +124,8 @@ function accountCard() {
 }
 function accountGuest() { try { localStorage.setItem(ACCOUNT_KEY, JSON.stringify({ k: 'guest', at: Date.now() })); } catch { } showTitle(); }
 function accountSoon(t) { const n = document.getElementById('htLnote'); if (n) { n.textContent = `Sign in with ${t} comes with the game server. Play as guest for now.`; n.classList.add('hot'); } }
-function accountSwitch() { try { localStorage.removeItem(ACCOUNT_KEY); } catch { } try { document.querySelector('#modal')?.close(); } catch { } try { save(); } catch { } go('title'); }
-function accountLabel() { const a = accountNow(); return !a ? 'Not signed in' : a.k === 'guest' ? 'Guest (this device)' : a.k; }
+function accountSwitch() { if (typeof Online !== 'undefined' && Online.on) { onlineSignOut(); return; } try { localStorage.removeItem(ACCOUNT_KEY); } catch { } try { document.querySelector('#modal')?.close(); } catch { } try { save(); } catch { } go('title'); }
+function accountLabel() { if (typeof Online !== 'undefined' && Online.on) return onlineLabel(); const a = accountNow(); return !a ? 'Not signed in' : a.k === 'guest' ? 'Guest (this device)' : a.k; }
 // Title side icons like the big games (2026-12-21, user photos of the reference's start: Notice / Switch accounts / Quick Repair at the right,
 // the server above Start). Each hero opens its own server (WonderProgress.server), named from its opening time.
 function titleServerName(srv) { const t = srv || (S && S.srv) || Date.now(); return 'Sky Isle S-' + (101 + Math.floor(t / 36e5) % 899); }
@@ -157,7 +160,7 @@ function titleStart() {
   const show = () => { const f = Math.min(done / total, (Date.now() - t0) / TITLE_LOAD_MIN), pct = Math.round(Math.min(1, f) * 100), el = document.getElementById('htFill'), tx = document.getElementById('htPct');
     if (el) el.style.width = pct + '%'; if (tx) tx.textContent = 'Loading · ' + pct + '%'; return pct; };
   urls.forEach(u => { if (!u || String(u).startsWith('#')) { done++; return; } const im = new Image(); im.onload = im.onerror = () => { done++; }; im.src = u; });
-  const tick = () => { if (screen !== 'title') return; const pct = show(); if (pct >= 100 || Date.now() - t0 > TITLE_LOAD_MAX) { show(); setTimeout(() => { if (screen === 'title') { heroPick = htSrvPick; heroesBack = 'title'; go('heroes'); } }, 250); return; } requestAnimationFrame(tick); };
+  const tick = () => { if (screen !== 'title') return; const pct = show(); if ((pct >= 100 || Date.now() - t0 > TITLE_LOAD_MAX) && (typeof Online === 'undefined' || !Online.on || Online.ready || Date.now() - t0 > 15000)) { show(); setTimeout(() => { if (screen === 'title') { heroPick = htSrvPick; heroesBack = 'title'; go(typeof Online !== 'undefined' && Online.fresh ? 'heroNew' : 'heroes'); } }, 250); return; } requestAnimationFrame(tick); };
   requestAnimationFrame(tick);
 }
 // Character select: up to three heroes on the left, the chosen one large, Start game.
@@ -188,7 +191,7 @@ async function heroStart() {
 }
 // New hero: class column, the class figure, name with a dice, Create.
 function showHeroNew() {
-  const r = heroRoster(), slot = r.slots.findIndex(x => !x);
+  const r = heroRoster(), fresh = typeof Online !== 'undefined' && Online.fresh, slot = fresh ? 0 : r.slots.findIndex(x => !x);
   if (slot < 0) { go('heroes'); return; }
   if (!heroNewName) heroNewName = heroDice(true);
   const cls = Heroes.classes.find(c => c.id === heroNewClass) || Heroes.classes[0];
@@ -199,11 +202,15 @@ function showHeroNew() {
     <div class="hs-bar"><button class="hs-back" data-back aria-label="Back to the heroes" onclick="go('heroes')">‹</button><button class="hs-go" onclick="heroCreateGo()">${denPlain}Start</button></div></section>`;
 }
 function heroDice(first) { const n = Heroes.cls(heroNewClass).sex === 'm' ? Heroes.menNames : Heroes.names, i = first ? (heroRoster().slots.filter(Boolean).length * 5) % n.length : Math.floor(Math.random() * n.length); return n[i]; }
-function heroCreateGo() {
+async function heroCreateGo() {
   const name = Heroes.cleanName($('#heroName')?.value || heroNewName);
   if (!name) return toast('Give your hero a name');
-  const r = heroRoster(), slot = r.slots.findIndex(x => !x); if (slot < 0) return;
-  if (!heroCreate(slot, heroNewClass, name)) return;
+  const r = heroRoster(), fresh = typeof Online !== 'undefined' && Online.fresh, slot = fresh ? 0 : r.slots.findIndex(x => !x); if (slot < 0) return;
+  const online = typeof Online !== 'undefined' && Online.on && Online.sess;
+  if (online && !fresh) { save(); await onlineSettle(); onlineDetach(); }
+  if (fresh) { Online.fresh = false; onlineDetach(); }
+  if (!heroCreate(slot, heroNewClass, name, fresh)) return;
+  if (online) { try { await onlineOpen(slot); } catch { toast('The server cannot be reached: the hero is kept here and saved when the connection is back.'); } }
   heroPick = slot; go('home');
 }
 // Called by initDbSave once the artifact database is there: bind the active slot's document and recover the roster.

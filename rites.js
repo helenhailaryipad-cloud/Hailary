@@ -717,7 +717,7 @@ const Rites = {
       && int(e.picks) && typeof e.grand === 'boolean' && Array.isArray(e.packs) && e.packs.every(i => Number.isInteger(i) && i >= 0 && i < this.packsOld) && (e.more === undefined || int(e.more)) && (e.nw === undefined || int(e.nw)) && (e.sx === undefined || obj(e.sx) && Object.entries(e.sx).every(([k, n]) => this.scaleShop[k] && Number.isInteger(n) && n >= 1 && n <= this.scaleShop[k].limit)) && (e.cash === undefined || Array.isArray(e.cash) && e.cash.every(i => Number.isInteger(i) && i >= 0 && i < this.cashPacks.length)) && typeof e.free === 'string' && (e.fp === undefined || int(e.fp));
   }
 };
-try { if (globalThis.localStorage) Rites.tune(JSON.parse(localStorage.getItem('wow-tune') || 'null')); } catch (e) { }
+try { if (globalThis.localStorage && !globalThis.WOW_SERVER) Rites.tune(JSON.parse(localStorage.getItem('wow-tune') || 'null')); } catch (e) { }
 
 // RITES_UI ------------------------------------------------------------------------------------------------------
 let ritesTimer = 0, ritesBusy = false;
