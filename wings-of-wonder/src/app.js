@@ -1659,7 +1659,7 @@ function cityTool(icon,label,action){
 }
 // Home nameplate (2026-12-10): one winged plaque, the worn title (or the supreme set title, or Overlord's Aura) over the name.
 function homeNameplate(){const t=S.titles?.worn&&typeof Titles!=='undefined'?Titles.byId(S.titles.worn):null,set=!t&&typeof supWornSet==='function'?supWornSet():null;
- const title=t?t.name:set?set.title:'Overlord’s Aura',act=t?"openTitles('home')":set?`supremePick='${set.id}';go('citySupreme')`:"typeof openTitles==='function'&&openTitles('home')";
+ const title=t?t.name:set?set.title:'Sky Wanderer',act=t?"openTitles('home')":set?`supremePick='${set.id}';go('citySupreme')`:"typeof openTitles==='function'&&openTitles('home')";
  const mark=t&&typeof titlePlate==='function'&&Titles.markOrder?.includes(t.id);
  return `<button class="city-np np2${set?' sup':''}${mark?' has-mark':''}"${set?` style="--sh:${set.hue}"`:''} onclick="${act}" aria-label="${esc(title)}: ${esc(heroNm())}">${denPlain}${mark?`<span class="np-mark">${titlePlate(t)}</span>`:t||set?`<span class="np-t">${esc(title)}</span>`:''}${S.guild?.name?`<i class="np-g">[${esc(S.guild.name)}]</i>`:''}<b class="np-n">${typeof Advance!=='undefined'&&Advance.rank(S)>0?`<i class="np-r">[R${Advance.rank(S)}]</i>`:''}${esc(/[a-z]/.test(S.name)?S.name:S.name.charAt(0)+S.name.slice(1).toLowerCase())}</b></button>`;}
 function home(){

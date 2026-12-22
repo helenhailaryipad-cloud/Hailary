@@ -15,6 +15,17 @@ then make names, numbers, art, layout and details our own and fit them to Wings 
 Improvise more (user, 2026-12-21): "if I do not know, improvise more yourself; not a copy where everything looks like theirs; our own, with our own
 deviations". When a reference shows a system, keep the idea but add our own twist (a different shape, a story, a surprise), not the same screen redrawn.
 
+## NO art from other games, ever (user, 2026-12-22, "very important")
+"I found EXP Forest: you took a full copy from that game. No copies, everything only our own. We redraw every icon and picture; we take only the idea.
+Better no picture at all than one taken from another game: they hold all the rights, it is theirs, it is forbidden." RULE: never put a picture, icon,
+logo, UI piece or text taken from another game (screenshots, crops, traces) into the project. Reference photos are for the idea only; every asset is
+painted fresh (image model with OUR art as style reference) or left out. Audit (same day): 48 old v301 `hud-*` icons were crops of the reference's
+screenshots (blurry discs, cut text such as "Est", "Ride", "Ava", a facebook badge, baked-in red "!"). The 29 still used were replaced by our own
+painted icons of the same meaning (drawer-* / left-* / wing-menu-* / gem / citadel art; EXP Forest got a new painting `art-source/ui/expforest.webp`),
+the 19 unused were deleted, their build-time AVIF copies too, plus `left-discord` (a brand logo). Our own painted hud files stay: bag, broadcast,
+character, companion, forge, isle-skyship, nameplate(-n), pet, profile, skin, wing-chat. The rest of the v301 art (scenes, drawer / left icons,
+cloud islands, atlases, wings, bows, familiars ...) is painted art of our own style. Old copies remain only in git history.
+
 ## No button shimmer (user, 2026-11-27)
 "What is this vibration ... the bottom icons flicker": the running light around every button (`button-edge-light`) and the
 sheen across it (`button-face-light`) read as shaking on the iPad. Both keyframes are redefined at the end of `stage.css`
