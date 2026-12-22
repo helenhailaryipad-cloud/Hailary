@@ -24181,3 +24181,11 @@ html body #stage #main .pp-tile.t11{--tc1:#fffaea;--tc2:#f0cd6a}
 #stage #main .pmg-sets b{font:800 15px/1.1 Arial,sans-serif;color:#5a3a10}
 .pmg-sets{align-items:center;margin:12px auto 0}
 .pmg-sets>small{font:800 14px/1 Arial,sans-serif;color:#8a6420;margin-right:2px}
+/* Five pet sets (2026-12-22): label on its own line, chips wrap if the card is narrow */
+.pmg-sets{flex-wrap:wrap;gap:8px;width:auto;max-width:100%}
+.pmg-sets>small{flex-basis:100%;text-align:center;margin:0 0 2px}
+#stage #main .pmg-sets button{padding:5px 9px 4px}
+#stage #main .pmg-sets img{width:42px;height:42px}
+.pmg-sets{margin-top:8px}.pmg-sets>small{flex-basis:auto;margin:0 2px 0 0}
+#stage #main .pmg-sets button{flex-direction:row;gap:4px;padding:3px 8px 3px 4px}
+#stage #main .pmg-sets img{width:34px;height:34px}

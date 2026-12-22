@@ -6343,3 +6343,7 @@ Repainted the same day (user: "draw them so they differ from each other"): every
 Beasts = furry / feathered animals without wings (except the gryphon), Dragons = scaly dragons of different types (shell serpent, leaf lizard, egg
 hatchling, salamander, sun ball, moon serpent, wyvern, moss turtle, night wyvern, frost dragon, celestial), Spirits = glowing translucent spirits
 (cloud wisp, leaf sprite, flame, moth, star, moon jelly, petal fawn, rune owl, comet whale, snow qilin, phoenix).
+Five sets, every player picks (same day, user: "some like animals, some dinosaurs, some sea creatures; launch them all, let each choose"): added
+Dinos (hatchling, stegosaurus, triceratops, ankylosaurus, parasaurolophus, pterodactyl, dome head, brachiosaurus, star-sail spinosaurus, frost
+raptor, Rainbow Rex) and Sea (puffer, turtle, crab, clownfish, seahorse, octopus, dolphin, otter, star manta, narwhal, Rainbow Whale), same pipeline;
+lobby chips show each set's tier-11 pet in one row with "Your pets".

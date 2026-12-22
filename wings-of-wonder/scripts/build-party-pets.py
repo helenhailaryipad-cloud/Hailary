@@ -9,7 +9,7 @@ R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(R, 'scripts/art-source/party')
 OUT = os.path.join(R, 'src/assets/generated')
 SIZE = 512
-for name in sys.argv[1:] or ['beasts', 'dragons', 'spirits']:
+for name in sys.argv[1:] or ['beasts', 'dragons', 'spirits', 'dinos', 'sea']:
     for k in range(1, 12):
         p = Image.open(os.path.join(SRC, name, f'{k}.webp')).convert('RGBA')
         a = p.getchannel('A').point(lambda v: 255 if v > 12 else 0)
