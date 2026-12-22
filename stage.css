@@ -24189,3 +24189,7 @@ html body #stage #main .pp-tile.t11{--tc1:#fffaea;--tc2:#f0cd6a}
 .pmg-sets{margin-top:8px}.pmg-sets>small{flex-basis:auto;margin:0 2px 0 0}
 #stage #main .pmg-sets button{flex-direction:row;gap:4px;padding:3px 8px 3px 4px}
 #stage #main .pmg-sets img{width:34px;height:34px}
+
+/* Pet Merge colours, more contrast between neighbours (2026-12-22, user: "3 and 4, 6 and 7 look alike"): 3 red, 4 yellow, 5 pink, 6 orange, 7 purple */
+html body #stage #main .pp-tile.t4{--tc1:#fffbe2;--tc2:#efd77a}html body #stage #main .pp-tile.t5{--tc1:#fff0f6;--tc2:#efa9c8}
+html body #stage #main .pp-tile.t6{--tc1:#fff4e6;--tc2:#f2b777}html body #stage #main .pp-tile.t7{--tc1:#f6efff;--tc2:#c3a8ea}
