@@ -369,19 +369,22 @@ function partyBoard(fx = null) {
   const items = Party.itemIds.map(id => `<button class="pp-item ${partyWandArmed && id === 'wand' ? 'armed' : ''}" onclick="partyItem('${id}')" aria-label="${Party.items[id].name}">${denPlain}${partyIcon(id, v.items[id] || 0)}<small>${r.used[id] || 0}/${Party.roundLimit[id]}</small></button>`).join('');
   const H = Party.modes.hard, goalT = kid ? Party.modes.kid.goal : H.goal, goalDone = kid ? r.won : r.goal;
   const goalPill = `<span class="pmg-goal ${goalDone ? 'done' : ''}">Goal<b><img src="${partyArt(goalT)}" alt="">${goalDone ? '✓' : ''}</b></span>`;
-  const hud = kid ? `<span>Moves<b>${fmt(r.moves || 0)}</b></span><span class="pmg-tophud">Top pet<b class="pmg-top">${r.top ? Party.tiers[r.top - 1][1] : '—'}</b></span>${goalPill}`
-    : hard ? `<span>Score<b>${fmt(r.score)}</b></span><span class="pmg-left ${r.left <= 20 ? 'low' : ''}">Moves left<b>${r.left}</b></span>${goalPill}<span class="pmg-stam ${v.stamina ? '' : 'pp-zero'}">Stamina<b>${v.stamina}<small>/${Party.staminaMax}</small></b></span>`
-    : `<span>Score<b>${fmt(r.score)}</b></span><span>Best<b>${fmt(v.best)}</b></span><span class="pmg-tophud">Top pet<b class="pmg-top">${r.top ? Party.tiers[r.top - 1][1] : '—'}</b></span><span class="pmg-stam ${v.stamina ? '' : 'pp-zero'}">Stamina<b>${v.stamina}<small>/${Party.staminaMax}</small></b></span>`;
+  // Big board (2026-12-22, owner: "the field is tiny, on a phone I cannot hit it; why all this at the top and bottom"): one slim top strip
+  // with the few numbers that matter and three small round tools; the board takes the rest; items in one small row under it.
+  const chip = (l, b, c = '') => `<span class="pmb-chip ${c}"><small>${l}</small><b>${b}</b></span>`;
+  const hud = kid ? chip('Moves', fmt(r.moves || 0)) + goalPill
+    : hard ? chip('Score', fmt(r.score)) + chip('Moves', r.left, r.left <= 20 ? 'low' : '') + goalPill + chip('⚡', v.stamina, v.stamina ? '' : 'pp-zero')
+    : chip('Score', fmt(r.score)) + chip('Best', fmt(v.best)) + chip('⚡', v.stamina, v.stamina ? '' : 'pp-zero');
   const dead = !r.over ? '' : hard && r.left <= 0 ? `<div class="pp-dead"><h2>Out of moves</h2><p>Score ${fmt(r.score)} is kept as a result.</p><button onclick="partyRestart()">${denPlain}New round</button></div>`
     : `<div class="pp-dead"><h2>Deadlock!</h2><p>No moves left. Use an item or start a new round (your score ${fmt(r.score)} is kept as a result).</p><button onclick="partyRestart()">${denPlain}New round</button></div>`;
-  $('#main').innerHTML = `<section class="pp-room pp-play" style="--ppbg:url('${artPath('comp-party-bg')}')">
-   <div class="pp-top"><button data-back aria-label="Back" onclick="showParty()">‹</button><span class="pp-time">${partyClock(Party.ends(v.period) - Date.now())}</span>${kid ? `<span class="pp-wallet pmg-modetag">🧸 Kids</span>` : `<span class="pp-wallet">${hard ? '<i class="pmg-hardtag">Hard</i>' : ''}${partyIcon('potion')}<b>${v.stamina}</b></span>`}</div>
-   <div class="pp-hud ${kid ? 'pmg-hud3' : ''}">${hud}</div>
-   <div class="pp-board ${kid ? 'pmg-b3' : ''}" id="ppBoard" style="--pn:${Party.dim(r.board)}">${cells}${dead}</div>
+  const msg = partyWandArmed ? 'Tap a pet to raise it one tier.' : fx?.fresh ? 'Fresh garden! The smallest pets made room.' : '';
+  $('#main').innerHTML = `<section class="pp-room pp-play pmb" style="--ppbg:url('${artPath('comp-party-bg')}')">
+   <div class="pmb-top"><button data-back aria-label="Back" onclick="showParty()">‹</button><div class="pmb-hud">${hud}</div>
+    <div class="pmb-tools"><button onclick="partyAskRestart()" aria-label="New round">${denPlain}↻</button><button onclick="partyGallery()" aria-label="Gallery">${denPlain}📖</button><button onclick="partyRules()" aria-label="Rules">${denPlain}?</button></div></div>
+   <div class="pmb-mid"><div class="pp-board ${kid ? 'pmg-b3' : ''}" id="ppBoard" style="--pn:${Party.dim(r.board)}">${cells}${dead}</div></div>
    ${fx?.points ? `<div class="pp-float">+${fx.points}</div>` : ''}
-   <p class="pp-hint" id="ppHint">${partyWandArmed ? 'Tap a pet to raise it one tier.' : fx?.fresh ? 'Fresh garden! The smallest pets made room.' : 'Swipe: all pets slide. Two alike merge into a bigger pet.'}</p>
+   <p class="pp-hint ${msg ? 'pmg-on' : ''}" id="ppHint">${msg}</p>
    ${kid ? '' : `<div class="pp-items">${items}</div>`}
-   <div class="pp-bar pp-gamebar"><button onclick="partyGallery()">${denPlain}<i>📖</i><small>Gallery</small></button><button onclick="partyAskRestart()">${denPlain}<i>↻</i><small>New round</small></button><button onclick="partyRules()">${denPlain}<i>?</i><small>Rules</small></button></div>
   </section>`;
   const b = $('#ppBoard'); if (b) { b.addEventListener('pointerdown', partyDown); b.addEventListener('pointerup', partyUp); b.addEventListener('pointercancel', () => partyTouch = null); }
   partyStop(); partyTimer = setInterval(partyTick, 1000); partyHintArm();
