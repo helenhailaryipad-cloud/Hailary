@@ -123,12 +123,11 @@ let cascadeKeep = null;
 function cascadePreload() { if (cascadeKeep || typeof Image !== 'function') return; cascadeKeep = CASCADE_ART.map(id => { const i = new Image(); i.decoding = 'async'; i.src = artPath(id); i.decode?.().catch(() => {}); return i; }); }
 function openCascade() { if (typeof screenChangedAt !== "undefined") screenChangedAt = Date.now(); cascadePreload(); cascadeArtVars();
   cascadeStop();
-  const stat = (id, label, val, n) => `<div class="cas-stat"><i class="cas-sico" style="--n:${n}"></i><small>${label}</small><b id="${id}">${val}</b></div>`;
-  $('#main').innerHTML = `<section class="cas-screen" style="--cover:url('${artPath('cascade-cover')}')"><div class="cas-motes"></div>
+  const chip = (id, label, val, n) => `<span class="cas-chip"><i class="cas-sico" style="--n:${n}"></i><em><small>${label}</small><b id="${id}">${val}</b></em></span>`;
+  $('#main').innerHTML = `<section class="cas-screen cas-big" style="--cover:url('${artPath('cascade-cover')}')"><div class="cas-motes"></div>
     <div class="cas-top"><button class="cas-back" data-back onclick="cascadeQuit()" aria-label="Back to the lobby">‹</button>
-      <h1>Crystal Cascade</h1><button class="cas-pause" id="casPause" onclick="cascadePause()" style="--bp:${casBp(5)}" aria-label="Pause">${denPlain}</button></div>
+      <div class="cas-chips">${chip('casScore', 'Score', 0, 0)}<span class="cas-chip lv"><i class="cas-sico" style="--n:1"></i><em><small>Level</small><b id="casLevel">1</b><i class="cas-lvbar"><u id="casLvBar"></u></i></em></span>${chip('casLines', 'Rows', 0, 2)}${chip('casBest', 'Best', fmt(S.cascadeBest || 0), 3)}</div><button class="cas-pause" id="casPause" onclick="cascadePause()" style="--bp:${casBp(5)}" aria-label="Pause">${denPlain}</button></div>
     <div class="cas-main">
-      <div class="cas-col">${stat('casScore', 'Score', 0, 0)}<div class="cas-stat"><i class="cas-sico" style="--n:1"></i><small>Level</small><b id="casLevel">1</b><i class="cas-lvbar"><u id="casLvBar"></u></i></div>${stat('casLines', 'Rows', 0, 2)}${stat('casBest', 'Best', fmt(S.cascadeBest || 0), 3)}</div>
       <div class="cas-well" id="casWell"><div class="cas-frame"><canvas id="casCanvas"></canvas></div><div class="cas-pops" id="casPops"></div></div>
       <div class="cas-col"><div class="cas-stat cas-nextbox"><small>Next</small><canvas id="casNext"></canvas></div>
         <div class="cas-stat"><small>Chests</small><div class="cas-chests">${Cascade.chests.map((c, i) => `<span id="casChest${i}"><i class="cas-chest c${i}"></i><b>${fmt(c.at)}</b></span>`).join('')}</div></div></div>

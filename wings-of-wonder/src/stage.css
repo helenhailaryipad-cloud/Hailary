@@ -24381,3 +24381,37 @@ html body #stage #main .pmb .pp-tile img{filter:contrast(1.06) drop-shadow(0 0 1
 #stage #main .bz-game .bz-wrap{width:min(97cqw,calc(100cqh - 168px - min(18cqh,200px)))!important;margin-top:4px!important}
 #stage #main .bz-game .bz-board{padding:6px!important;gap:2px!important}
 #stage #main .bz-game .bz-tray{width:min(97cqw,calc(100cqh - 168px - min(18cqh,200px)))!important;height:min(18cqh,200px)!important;margin-top:4px!important}
+
+/* Crystal Cascade big well (2026-12-22, user: "a big field in the other mini games"): like Pet Merge, Score / Level / Rows / Best are small chips in
+   the top strip in place of the title, the left stat column is gone and the well takes its room (`cas-big`, cascade.js); Next and Chests stay
+   in a slim right column. */
+#stage #main .cas-big .cas-top{grid-template-columns:auto 1fr auto!important;gap:8px!important;padding:10px 12px 6px!important}
+#stage #main .cas-chips{display:flex;justify-content:center;gap:clamp(5px,1.2cqw,12px);min-width:0}
+#stage #main .cas-chip{display:flex;align-items:center;gap:5px;min-width:0;padding:4px 10px 4px 5px;border-radius:999px;background:linear-gradient(#ffffffee,#f2ebffee);border:1.5px solid #cdb8f0;box-shadow:0 2px 6px #4a2a8a22}
+#stage #main .cas-chip .cas-sico{grid-row:auto;width:clamp(24px,3.4cqh,40px);flex:none;filter:none}
+#stage #main .cas-chip em{display:grid;font-style:normal;line-height:1;min-width:0}
+#stage #main .cas-chip small{font:800 11px/1 Arial,Helvetica,sans-serif!important;letter-spacing:.06em;text-transform:uppercase;color:#6a5a8a!important}
+#stage #main .cas-chip b{font:900 clamp(16px,2.6cqh,26px)/1.1 Georgia,serif!important;color:#5a2a9a!important;background:none!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important}
+#stage #main .cas-chip .cas-lvbar{display:block;width:100%;min-width:34px;height:5px;margin-top:2px;border-radius:3px;background:#e6dcf6;overflow:hidden}
+#stage #main .cas-chip .cas-lvbar u{display:block;height:100%;background:linear-gradient(90deg,#6ad8a8,#e8c25a)}
+#stage #main .cas-big .cas-main{grid-template-columns:minmax(0,1fr) clamp(78px,19cqw,190px)!important;gap:8px!important;padding:0 10px!important}
+#stage #main .cas-big .cas-well{width:100%!important;max-width:none!important;aspect-ratio:auto!important;height:100%!important}
+@container (max-width:520px){#stage #main .cas-chip small{display:none}#stage #main .cas-chip{padding:3px 8px 3px 3px}#stage #main .cas-chip .cas-sico{width:24px}#stage #main .cas-chip b{font-size:16px!important}}
+#stage #main .cas-big .cas-main{grid-template-rows:minmax(0,1fr)!important;overflow:hidden}
+#stage #main .cas-big .cas-well{min-height:0!important;overflow:hidden}
+#stage #main .cas-big .cas-nextbox canvas{max-height:24cqh;width:auto!important;max-width:100%}
+#stage #main .cas-big .cas-col{gap:8px;overflow:hidden}
+
+/* Castle Defense big field (2026-12-22): the title row came back with "Back always top left" (a second back button over the field; the dock
+   has its own); hidden again, so the field takes its height. */
+html body[data-playing][data-screen=defense] #stage #main>.topline{display:none!important}
+html body[data-screen=defense] #stage #main .game-layout{padding-top:6px!important}
+
+/* Harvest Pairs big board (2026-12-22): the painted banner is a slim strip (it took up to a quarter of the screen), the screen may be wider,
+   and the first small boards get big tiles (they were drawn at the 6 x 8 board's cell size). */
+#stage #main .pairs-screen{width:min(100%,74svh)!important;grid-template-rows:minmax(60px,11%) auto 1fr auto!important}
+#stage #main .pairs-screen .pairs-banner h1{font-size:clamp(1.3rem,4.2svh,2.4rem)!important}
+#stage #main .pairs-field{padding:1.5% 1.5% 9%!important}
+#stage #main .pairs-board{--cell:min(100cqw/(var(--cols) + .8),100cqh/(var(--rows) + .8),100cqw/4.2)!important}
+/* The 3-2-1 dial stayed over the tiles after the start: `.pairs-panel.pairs-gate{display:flex}` beat `.pairs-panel[hidden]`. */
+#stage #main .pairs-panel[hidden]{display:none!important}

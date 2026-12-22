@@ -6389,3 +6389,12 @@ draw with `imageSmoothingQuality = 'high'` (crisper downscaled sprites). All gam
 Big boards in Petal Swap and Bloom Blocks (2026-12-22, user: "a big field in Petal Swap and Bloom Blocks"): the board takes min(98cqw, room height minus the
 top strip / goals / tray) instead of a fixed 64cqh / 58cqh, thinner frame, Bloom's tray min(18cqh, 200px) (CSS "Big boards in Petal Swap and Bloom Blocks").
 820 x 1180: Petal 804 px (was 755), Bloom 795 (684); 693 x 871: 609 / 546 (557 / 505); phones were already full width (+15-19 px).
+Big fields in the other mini games (same day, user: "a big field in the other mini games"):
+- Crystal Cascade: Score / Level / Rows / Best are small chips in the top strip instead of the title, the left column is gone (`cas-big`, cascade.js);
+  the well is 260 x 520 on a phone (was 180 x 360) and 460 x 920 on the iPad (400 x 800). In landscape it fits now (it ran under the pad before).
+- Castle Defense: the title row with a second back button had come back ("Back always top left" re-showed `.topline`); hidden again, so the field is
+  371 px wide on a phone (331) and 639 on the iPad (599).
+- Harvest Pairs: slim banner (11% of the height), screen up to 74svh wide, the first small boards get big tiles (cell up to 100cqw / 4.2). Fixed: the
+  3-2-1 dial stayed over the tiles after the start (`.pairs-panel.pairs-gate{display:flex}` beat `[hidden]`).
+- Already full screen: Starwing Dash, Rainbow Racers, Skyling Rush, Burrow Blitz, Jungle Trek. Dragon Merge and Crownfall Vale are landscape boards that
+  already take the full width.
