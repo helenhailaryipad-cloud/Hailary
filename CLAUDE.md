@@ -6386,3 +6386,6 @@ copper and Turbo a dusty rose; Dragon Merge eggs `MERGE_EGG_VIVID` [1.12, 1.04] 
 Calm but clear (same day, user: "calm, but contrasty and visible; very high quality, sharp, games are for children too"): boards / sprites saturate .9
 with contrast 1.05-1.06 (CSS "Calm but clear"), Pet Merge pets contrast 1.06; Petal Swap, Starwing Dash, Rainbow Racers and Crystal Cascade canvases
 draw with `imageSmoothingQuality = 'high'` (crisper downscaled sprites). All game canvases already render at the device pixel ratio (checked at 2x).
+Big boards in Petal Swap and Bloom Blocks (2026-12-22, user: "a big field in Petal Swap and Bloom Blocks"): the board takes min(98cqw, room height minus the
+top strip / goals / tray) instead of a fixed 64cqh / 58cqh, thinner frame, Bloom's tray min(18cqh, 200px) (CSS "Big boards in Petal Swap and Bloom Blocks").
+820 x 1180: Petal 804 px (was 755), Bloom 795 (684); 693 x 871: 609 / 546 (557 / 505); phones were already full width (+15-19 px).
