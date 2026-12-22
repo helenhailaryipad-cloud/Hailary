@@ -6332,5 +6332,9 @@ Pet Merge board light and crisp (same day, user screenshot): timer and stamina a
 New round / Rules are light gold discs with crisp captions, the tier number on a pet is a small ivory badge (no blurry dark text shadows anywhere).
 Guide, second layout (same day, user drew the section tabs down the left side): the seven section tabs stand in a column left of the cards (icon 48 px,
 14 px label), the repeated section header card is gone; top bar, tabs and cards form one 640 px block in the middle (`.gd2-body`, CSS "Guide, second layout").
-Pet Merge: three new pet sets offered (A dragons, B animals, C spirits; calm colours 1 blue ... 11 gold, previews in session scratch /tmp/claude-0/pm/);
-waiting for the user's choice before replacing the art.
+Pet Merge pet sets (same day, user: "new pictures with no colours that clash; draw all three and we choose"): three sets of eleven pets of our own,
+every tier one colour that never repeats (blue, green, red, orange, yellow, purple, pink, brown, night, white, gold with rainbow wings): Animals (Bluebird ...
+Sky Gryphon), Dragons (Dew Drake ... Starlight Dragon), Birds (Blue Chick ... Phoenix). Image model sheets `scripts/art-source/party/pets-<set>.png` -> `party-<set>-<1..11>`
+(512 px) by `scripts/build-party-pets.py` (the 11 biggest shapes = pets, sparkles join the nearest). `PARTY_SETS` / `partySet()` / `partyArt(t)` in party.js; names
+replace `Party.tiers[i][1]` (ids stay for saves and the ranking); chosen in the lobby's How to play card ("Your pets" chips, `partySetPick`, localStorage `wow-pm-set`,
+default Animals). Tile backgrounds are soft tints of each tier's colour (CSS "Pet Merge pet sets"). The user picks the final set after trying them.

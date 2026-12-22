@@ -171,7 +171,24 @@ const Party = {
 
 // PARTY_UI
 let partyView = 'lobby', partyTimer = 0, partyFx = null, partyWandArmed = false, partyTouch = null;
-function partyArt(t) { const id = Party.tiers[t - 1][0]; return artPath('familiar-' + id.slice(1)); }
+// Pet sets (2026-12-22, owner: "new pictures, no colours that clash; several variants, we choose"): every set has eleven
+// pets of our own in eleven colours that never repeat (blue, green, red, orange, yellow, purple, pink, brown, night,
+// white, gold), painted by the image model (build-party-pets.py). The player picks the set in the lobby; the ids in
+// Party.tiers stay (saves, ranking), only the pictures and names change. Kept per device (localStorage wow-pm-set).
+const PARTY_SETS = {
+  animals: { name: 'Animals', pets: ['Bluebird', 'Clover Bunny', 'Ember Fox', 'Tiger Cub', 'Sunny Duck', 'Lilac Kitty', 'Rosy Piglet', 'Cocoa Bear', 'Night Cat', 'Moon Unicorn', 'Sky Gryphon'] },
+  dragons: { name: 'Dragons', pets: ['Dew Drake', 'Leaf Drake', 'Flame Drake', 'Ember Drake', 'Sun Drake', 'Dream Drake', 'Blossom Drake', 'Oak Drake', 'Night Drake', 'Frost Drake', 'Starlight Dragon'] },
+  birds: { name: 'Birds', pets: ['Blue Chick', 'Parrot', 'Cardinal', 'Robin', 'Canary', 'Lilac Finch', 'Flamingo', 'Wise Owl', 'Star Raven', 'Swan', 'Phoenix'] },
+};
+function partySet() { let k = ''; try { k = localStorage.getItem('wow-pm-set') || ''; } catch {} return PARTY_SETS[k] ? k : 'animals'; }
+function partyApplySet() { const pets = PARTY_SETS[partySet()].pets; Party.tiers.forEach((t, i) => { t[1] = pets[i]; }); }
+function partySetPick(k) { try { localStorage.setItem('wow-pm-set', k); } catch {} partyApplySet(); partyView === 'board' ? partyPlay() : showParty(); }
+function partySetRow() {
+  const cur = partySet();
+  return `<div class="pmg-sets"><small>Your pets</small>${Object.entries(PARTY_SETS).map(([k, s]) => `<button class="${k === cur ? 'on' : ''}" onclick="partySetPick('${k}')">${denPlain}<img src="${artPath('party-' + k + '-3')}" alt=""><b>${s.name}</b></button>`).join('')}</div>`;
+}
+function partyArt(t) { return artPath('party-' + partySet() + '-' + t); }
+partyApplySet();
 function partyIconPos(id) { const n = Party.itemIds.indexOf(id); return (n % 2) * 100 + '% ' + Math.floor(n / 2) * 100 + '%'; }
 function partyIcon(id, n) { return `<i class="pp-ico" style="background-image:url('${artPath('comp-party-items')}');background-position:${partyIconPos(id)}"></i>${n !== undefined ? `<b>${fmt(n)}</b>` : ''}`; }
 function partyGiftTile(id, n) {
@@ -243,7 +260,7 @@ function partyHow() {
   return `<div class="pmg-how"><b class="pmg-how-h">How to play</b><ol>
    <li><span class="pmg-pic pmg-s1">${p(1)}<i class="pmg-arrow">➜</i><img class="pmg-glove" src="${artPath('tut-hand')}" alt=""></span><b>Swipe</b><small>All pets slide</small></li>
    <li><span class="pmg-pic pmg-s2">${p(1)}<i class="pmg-plus">+</i>${p(1)}</span><b>Two alike merge</b><small>${Party.tiers[0][1]} + ${Party.tiers[0][1]}</small></li>
-   <li><span class="pmg-pic pmg-s3">${p(2)}<i class="pmg-pts">+${Party.points(2)}</i></span><b>Bigger pet</b><small>More points</small></li></ol></div>`;
+   <li><span class="pmg-pic pmg-s3">${p(2)}<i class="pmg-pts">+${Party.points(2)}</i></span><b>Bigger pet</b><small>More points</small></li></ol>${partySetRow()}</div>`;
 }
 // Finger hint on the board (owner: "show the player with a little finger what to press"): a new player (fewer than
 // PARTY_HINT_NEW moves on this device) sees a glove swipe across the board in a direction that merges two pets, with
