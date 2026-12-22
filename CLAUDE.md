@@ -6339,3 +6339,7 @@ gold with rainbow wings): Beasts (Bluebird ... Sky Gryphon), Dragons (Dew Drake 
 `scripts/art-source/party/<set>/<1..11>.webp` -> `party-<set>-<n>` (512 px) by `scripts/build-party-pets.py`. `PARTY_SETS` / `partySet()` / `partyArt(t)` in
 party.js; names replace `Party.tiers[i][1]` (ids stay for saves and the ranking); chosen in the lobby's How to play card ("Your pets", `partySetPick`,
 localStorage `wow-pm-set`, default Beasts). Tile backgrounds are soft tints of each tier's colour (CSS "Pet Merge pet sets"). The user picks the final set.
+Repainted the same day (user: "draw them so they differ from each other"): every pet has its own silhouette and pose, and the sets differ in kind:
+Beasts = furry / feathered animals without wings (except the gryphon), Dragons = scaly dragons of different types (shell serpent, leaf lizard, egg
+hatchling, salamander, sun ball, moon serpent, wyvern, moss turtle, night wyvern, frost dragon, celestial), Spirits = glowing translucent spirits
+(cloud wisp, leaf sprite, flame, moth, star, moon jelly, petal fawn, rune owl, comet whale, snow qilin, phoenix).

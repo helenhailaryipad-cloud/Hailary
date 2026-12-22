@@ -176,10 +176,10 @@ let partyView = 'lobby', partyTimer = 0, partyFx = null, partyWandArmed = false,
 // white, gold), painted by the image model (build-party-pets.py). The player picks the set in the lobby; the ids in
 // Party.tiers stay (saves, ranking), only the pictures and names change. Kept per device (localStorage wow-pm-set).
 const PARTY_SETS = {
-  beasts: { name: 'Beasts', pets: ['Bluebird', 'Clover Bunny', 'Ruby Fox', 'Tiger Cub', 'Sunny Duck', 'Lilac Kitty', 'Rosy Piglet', 'Cocoa Bear', 'Night Panther', 'Snow Unicorn', 'Sky Gryphon'] },
-  dragons: { name: 'Dragons', pets: ['Dew Drake', 'Leaf Drake', 'Flame Drake', 'Ember Drake', 'Sun Drake', 'Dream Drake', 'Blossom Drake', 'Oak Drake', 'Night Drake', 'Frost Drake', 'Starlight Dragon'] },
-  spirits: { name: 'Spirits', pets: ['Sky Wisp', 'Leaf Sprite', 'Flame Fox', 'Autumn Moth', 'Sunbeam Cat', 'Moon Jelly', 'Petal Fawn', 'Rune Owl', 'Comet Wolf', 'Snow Kirin', 'Rainbow Phoenix'] },
-}
+  beasts: { name: 'Beasts', pets: ['Bluebird', 'Clover Bunny', 'Ruby Fox', 'Tiger Cub', 'Sunny Duck', 'Lilac Kitty', 'Rosy Piglet', 'Honey Bear', 'Night Panther', 'Snow Unicorn', 'Sky Gryphon'] },
+  dragons: { name: 'Dragons', pets: ['Shell Drake', 'Leaf Lizard', 'Egg Drake', 'Flame Salamander', 'Sun Drake', 'Moon Serpent', 'Blossom Wyvern', 'Moss Turtle', 'Night Wyvern', 'Frost Dragon', 'Celestial Dragon'] },
+  spirits: { name: 'Spirits', pets: ['Cloud Wisp', 'Leaf Sprite', 'Flame Spirit', 'Autumn Moth', 'Star Spirit', 'Moon Jelly', 'Petal Fawn', 'Rune Owl', 'Comet Whale', 'Snow Qilin', 'Rainbow Phoenix'] },
+};
 function partySet() { let k = ''; try { k = localStorage.getItem('wow-pm-set') || ''; } catch {} return PARTY_SETS[k] ? k : 'beasts'; }
 function partyApplySet() { const pets = PARTY_SETS[partySet()].pets; Party.tiers.forEach((t, i) => { t[1] = pets[i]; }); }
 function partySetPick(k) { try { localStorage.setItem('wow-pm-set', k); } catch {} partyApplySet(); partyView === 'board' ? partyPlay() : showParty(); }
