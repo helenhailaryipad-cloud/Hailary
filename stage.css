@@ -24163,3 +24163,21 @@ html body #stage #main .pp-play .pp-tile b{text-shadow:none!important;-webkit-te
 #stage .gd2-body>.gd2-tabs .gd2-tab span{font-size:14px!important;letter-spacing:0!important;white-space:normal!important;line-height:1.1}
 #stage .gd2-body>.gd2-list{flex:1;min-width:0;max-width:none;padding:4px 0 22px!important;align-self:stretch}
 #stage .gd2-body .gd2-card{max-width:none}
+
+/* Pet Merge pet sets (2026-12-22): every tier its own soft colour that matches its pet (blue, green, red, orange, yellow,
+   purple, pink, brown, night, white, gold), never two alike; set chips on the lobby. */
+html body #stage #main .pp-tile.t1{--tc1:#eaf6ff;--tc2:#9cc8ee}html body #stage #main .pp-tile.t2{--tc1:#effbe6;--tc2:#a7d68d}
+html body #stage #main .pp-tile.t3{--tc1:#fff0ec;--tc2:#eea08f}html body #stage #main .pp-tile.t4{--tc1:#fff4e6;--tc2:#f2b777}
+html body #stage #main .pp-tile.t5{--tc1:#fffbe2;--tc2:#efd77a}html body #stage #main .pp-tile.t6{--tc1:#f6efff;--tc2:#c3a8ea}
+html body #stage #main .pp-tile.t7{--tc1:#fff0f6;--tc2:#efa9c8}html body #stage #main .pp-tile.t8{--tc1:#f7efe6;--tc2:#c9a481}
+html body #stage #main .pp-tile.t9{--tc1:#e8ebf8;--tc2:#8c95c8}html body #stage #main .pp-tile.t10{--tc1:#ffffff;--tc2:#d7dde8}
+html body #stage #main .pp-tile.t11{--tc1:#fffaea;--tc2:#f0cd6a}
+.pmg-sets{position:relative;z-index:3;display:flex;justify-content:center;gap:10px;margin:0 auto 8px;width:max-content;max-width:94%}
+#stage #main .pmg-sets button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;width:auto;min-height:0;padding:6px 12px 5px;
+ border-radius:14px;border:2px solid #e6cf8f;background:#fffdf6ee;box-shadow:0 2px 6px #0002;color:#5a3a10;font:800 15px/1.1 Arial,sans-serif;text-shadow:none}
+#stage #main .pmg-sets button::before{display:none}
+#stage #main .pmg-sets button.on{border-color:#d4a43a;background:#fff1c2;box-shadow:0 0 0 2px #f6d77a,0 2px 6px #0002}
+#stage #main .pmg-sets img{width:46px;height:46px;object-fit:contain}
+#stage #main .pmg-sets b{font:800 15px/1.1 Arial,sans-serif;color:#5a3a10}
+.pmg-sets{align-items:center;margin:12px auto 0}
+.pmg-sets>small{font:800 14px/1 Arial,sans-serif;color:#8a6420;margin-right:2px}
