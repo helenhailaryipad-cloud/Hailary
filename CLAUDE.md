@@ -6363,3 +6363,9 @@ draws and on resize) measures the card; if it reaches the button it turns `tight
 smaller), then scales from its top if still needed (min .55). Step 2's line reads "Same pets join".
 Pet Merge pets brighter (2026-12-22, user photo of the board: "a bit pale, a little brighter and crisper"): pet pictures get saturate 1.3 / contrast 1.12 /
 brightness 1.04 with a thin light rim (board, lobby steps, set chips, the hub tile), tile colours one step deeper in the same order (CSS "Pet Merge pets brighter").
+Pet Merge big board and rich colours (2026-12-22, user: "few colours: blue, yellow, green, mostly red; more contrast" and "the field is tiny, on a phone
+I cannot hit it; why the score and all this at the top and bottom; make a big field"): the board screen is one slim top strip (back, small chips Score / Best /
+⚡ stamina, Hard: Score / Moves / Goal / ⚡, Kids: Moves / Goal, three small round tools New round / Gallery / Rules; under 560 px the chips drop to a second line),
+the board fills the rest (`.pmb-mid`, a size container: width min(99cqw, 99cqh)), the items one small row under it; the hint line shows only for the wand,
+"Fresh garden" or the new-player glove. Tiles are saturated colours of their own (blue, green, red, yellow, pink, orange, purple, brown, navy, silver, gold)
+with a light halo behind the pet. CSS "Pet Merge big board" / "Pet Merge tiles in rich, clearly different colours".
