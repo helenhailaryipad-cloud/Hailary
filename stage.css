@@ -24193,3 +24193,39 @@ html body #stage #main .pp-tile.t11{--tc1:#fffaea;--tc2:#f0cd6a}
 /* Pet Merge colours, more contrast between neighbours (2026-12-22, user: "3 and 4, 6 and 7 look alike"): 3 red, 4 yellow, 5 pink, 6 orange, 7 purple */
 html body #stage #main .pp-tile.t4{--tc1:#fffbe2;--tc2:#efd77a}html body #stage #main .pp-tile.t5{--tc1:#fff0f6;--tc2:#efa9c8}
 html body #stage #main .pp-tile.t6{--tc1:#fff4e6;--tc2:#f2b777}html body #stage #main .pp-tile.t7{--tc1:#f6efff;--tc2:#c3a8ea}
+
+/* Pet Merge levels (2026-12-22): Kids 3x3 / Normal / Hard chips in the How-to-play card, goal pill on the board. */
+#stage #main .pp-board{grid-template-columns:repeat(var(--pn,4),1fr);grid-template-rows:repeat(var(--pn,4),1fr)}
+.pmg-modes{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:min(1.4cqh,10px)}
+#stage #main .pmg-modes .dfl-modes button{padding:min(1.3cqh,9px) min(4cqw,22px)}
+#stage #main .pmg-modes .dfl-modes button b{font:900 min(3.4cqw,2.3cqh,17px)/1 Arial,sans-serif;color:#7a5422}
+#stage #main .pmg-modes .dfl-modes button.on b{color:#5a3408}
+.pmg-modeline{font:700 min(3cqw,2cqh,15px)/1.25 Arial,sans-serif;color:#6a4618;text-shadow:none;max-width:95%}
+.pmg-goal b{display:flex;align-items:center;justify-content:center;gap:2px}
+.pmg-goal img{width:min(7cqw,4.6cqh,40px);height:min(7cqw,4.6cqh,40px);object-fit:contain;filter:grayscale(.6) opacity(.75)}
+.pmg-goal.done img{filter:none}
+.pmg-goal.done b{color:#2e8a3a!important}
+.pmg-left.low b{color:#c8382c!important}
+.pmg-hardtag{font:900 12px/1 Arial,sans-serif;font-style:normal;color:#fff;background:#c8572c;border-radius:99px;padding:3px 7px;margin-right:6px}
+.pmg-modetag{font:900 15px/1 Arial,sans-serif;color:#5a3408}
+.pmg-winpet{width:120px;height:120px;object-fit:contain}
+/* the level row makes the card taller: start it closer under the passes, Play a little lower */
+@container (max-aspect-ratio:4/5){
+ .pmg-how{top:calc(9cqh + 22cqw + var(--ppi) + 4cqh)}
+ #stage #main .pp-room .pp-start.pmg-play{bottom:calc(2.2cqh + var(--ppi) + 5.5cqh)!important}
+}
+.pmg-how{top:calc(9cqh + 22cqw + var(--ppi) + 3cqh)}
+.pmg-how .pmg-sets{margin-top:min(1cqh,8px)}
+/* short screens (590 x 690, landscape): a compact card so Play stays in view */
+@container (min-aspect-ratio:4/5){
+ .pmg-how{padding:min(1.4cqh,10px) min(3cqw,18px) min(1.6cqh,12px)}
+ .pmg-how-h{margin-bottom:min(.8cqh,6px)}
+ .pmg-pic{height:min(9cqh,64px)}
+ .pmg-how li>small{display:none}
+ .pmg-how li+li::before{top:calc(min(9cqh,64px) / 2 - .6em)}
+ .pmg-sets small,.pmg-sets button b{display:none}
+ #stage #main .pmg-sets button{padding:3px 6px}
+ .pmg-modes{gap:3px;margin-top:min(.8cqh,6px)}
+ #stage #main .pmg-modes .dfl-modes button{padding:min(1cqh,7px) min(3.4cqw,18px)}
+}
+@container (min-aspect-ratio:4/5){ .pmg-modeline{font-size:13px} .pmg-how .pmg-sets{margin-top:2px} .pmg-pic{height:min(8cqh,56px)} .pmg-how li+li::before{top:calc(min(8cqh,56px) / 2 - .6em)} .pmg-how{top:calc(9cqh + 22cqw + var(--ppi) + 1.5cqh)} }
