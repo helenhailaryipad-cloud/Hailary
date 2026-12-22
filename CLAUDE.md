@@ -6310,3 +6310,5 @@ Screens too (same day, user: "tiny font, you need a magnifier; fewer words, bigg
 small / i to `SCR_MIN_S` 12; counters in item tiles keep their size; home, title, hero select and dungeon halls (`SCR_SKIP`) are left alone; each element
 is looked at once (`scrSeen`). 77 screens checked at 820 x 1180: nothing new is cut or off screen. RULE for new text: few words, at least 14 px.
 Hero select: Reina stands a little right on the circle (`.hs-stage` left 21%, right -5%), the three hero places no longer cover her wing.
+Pet Merge board light and crisp (same day, user screenshot): timer and stamina are ivory pills, the hint is an ivory pill with dark text, Gallery /
+New round / Rules are light gold discs with crisp captions, the tier number on a pet is a small ivory badge (no blurry dark text shadows anywhere).
