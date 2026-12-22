@@ -6369,3 +6369,7 @@ I cannot hit it; why the score and all this at the top and bottom; make a big fi
 the board fills the rest (`.pmb-mid`, a size container: width min(99cqw, 99cqh)), the items one small row under it; the hint line shows only for the wand,
 "Fresh garden" or the new-player glove. Tiles are saturated colours of their own (blue, green, red, yellow, pink, orange, purple, brown, navy, silver, gold)
 with a light halo behind the pet. CSS "Pet Merge big board" / "Pet Merge tiles in rich, clearly different colours".
+Pet Merge calm board, tiles as buttons (2026-12-22, user photo of the reference's board: "the background is too bright, you cannot concentrate; the buttons
+blend into each other, a button must be a button"): while playing the beach is blurred, faded and under a blue veil (`.pp-play.pmb::before/::after`), the board
+is a calm sea-blue well with dark sunk cells, every pet tile a raised button (white inner rim, a ring and a bottom lip in its own darker colour, pressed on tap),
+items as raised gold buttons. CSS "Pet Merge: calm background, tiles as real buttons".
