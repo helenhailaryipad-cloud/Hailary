@@ -24237,3 +24237,14 @@ html body #stage #main .pp-tile.t6{--tc1:#fff4e6;--tc2:#f2b777}html body #stage 
 .pmc-t{display:flex;align-items:center;justify-content:center;border-radius:16%;box-shadow:inset 0 0 0 1.5px #fffc}
 .pmc-t img{width:92%;height:92%;object-fit:contain}
 .pmc-plus{position:absolute;left:50%;top:27%;transform:translate(-50%,-50%);width:22%;aspect-ratio:1;border-radius:50%;background:#fff;color:#c8572c;font:900 clamp(12px,2.4cqw,20px)/1 Arial,sans-serif;font-style:normal;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px #0005}
+.pmg-how{transform-origin:50% 0}
+/* Pet Merge lobby, tight: the card drops its second lines and shows the pet sets as pictures in one row; Play is a size smaller. */
+.pmg-how.tight{padding-top:10px;padding-bottom:10px}
+.pmg-how.tight .pmg-how-h{margin-bottom:6px}
+.pmg-how.tight li>small{display:none}
+.pmg-how.tight .pmg-sets{flex-wrap:nowrap;margin-top:6px}
+.pmg-how.tight .pmg-sets>small{flex-basis:auto;margin:0 2px 0 0}
+#stage #main .pmg-how.tight .pmg-sets button{padding:3px 5px}
+#stage #main .pmg-how.tight .pmg-sets button b{display:none}
+#stage #main .pmg-how.tight .pmg-sets img{width:38px;height:38px}
+#stage #main .pp-room .pp-start.pmg-play.tight{font-size:min(6cqw,3.6cqh,30px)!important}
