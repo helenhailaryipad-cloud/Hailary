@@ -24103,3 +24103,8 @@ html body[data-screen=wishwell] #stage #main .ww-nav{justify-content:center}
 html body #stage #main .ww-room .ww-list>.ww-row .ww-rbody{justify-content:center;gap:22px}
 html body #stage #main .ww-room .ww-list>.ww-row .ww-tiles{flex:none}
 html body #stage #main .ww-room .ww-list>.ww-row .ww-gocol{margin-left:0}
+/* Narrower pop-ups (2026-12-22, user: "pop-ups must be narrower, things together, no huge gaps between the text on the left and what is on the right").
+   Compact cards 370 px, the rest 420 px (the few wide ones keep their width). */
+html body #stage #modal.den-pop:not(.cu-sypop):not(:has(.cloud-city)):not(.set-pop):not(.lp-pop){width:min(370px,calc(100vw - 32px))!important;max-width:calc(100vw - 32px)!important}
+html body #stage #modal.bw-pop:not(.den-pop):not(:has(.cloud-city)):not(.cu-sypop):not(.set-pop):not(.lp-pop){width:min(94vw,420px)!important;max-width:420px!important}
+#stage #modal .sg-list{border:0!important;box-shadow:none!important;outline:0!important;background:transparent!important}
