@@ -6297,4 +6297,4 @@ Wishwell goal rows: ticket, name and Go / Claim stand side by side in the middle
 Narrower pop-ups (2026-12-22, user: "pop-ups narrower, things together, no huge gaps between the text on the left and what is on the right"): compact
 cards (`popup()`, `den-pop`) are at most 370 px wide (were 430), every other dialog 420 px (was 500); the wide ones keep theirs (Cloud War city map,
 companion gear Synthesize, Settings, welcome windows). CSS "Narrower pop-ups" at the end of `stage.css`. 235 pop-ups re-opened: nothing sticks out.
-Pet Siege ranking list without its dark frame.
+Pet Siege ranking list without its dark frame. Guide cards 470 px (user circled the gap between text and Go again): Go sits right after the text.
