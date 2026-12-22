@@ -50,3 +50,11 @@ assert.ok(P.valid(next.v));assert.ok(!P.valid({...next.v,round:{...next.v.round,
 const b=P.roll(undefined,T0,rng).v;b.stamina=5000;let moves=0;for(let i=0;i<4000&&!b.round.over;i++){for(const dir of ['down','left','right','up'])if(P.swipe(b,dir,T0,rng).ok){moves++;break}}
 assert.ok(b.round.over&&moves>50&&b.round.top>=6&&P.valid(b),'bot reaches tier '+b.round.top+' in '+moves+' moves, score '+b.round.score);
 console.log('PASS Party: slides and merges, deadlock, stamina and daily refill, items and round limits, new round, Tide Treasures and unlocks, packs, achievements, AI ranking, event end, bot game (top tier '+b.round.top+', score '+b.round.score+')');
+// Levels: Kids 3x3 never lost, Hard counts moves (x2 points, goal bonus) in its own round.
+{const k=P.newRound(rng,'kid');assert.equal(k.board.length,9);let won=false;for(let i=0;i<3000;i++){const r=P.kidSwipe(k,['left','up','right','down'][i%4],rng);if(r.won)won=true;assert.ok(P.canMove(k.board)||k.board.some(t=>!t))}
+ assert.ok(won&&k.top>=P.modes.kid.goal,'kids reach the goal');
+ const h=P.roll(undefined,T0,rng).v;h.stamina=5000;const n0=h.round.board.join();let n=0;while(!h.hr||!h.hr.over){for(const d of ['down','left','right','up'])if(P.swipe(h,d,T0,rng,true).ok){n++;break}if(n>400)break}
+ assert.ok(h.hr.over&&h.hr.left<P.modes.hard.moves&&n<=P.modes.hard.moves&&h.round.board.join()===n0,'hard round apart, ends by moves '+n);
+ assert.ok(P.valid(h)&&h.best>=h.hr.score&&!P.valid({...h,hr:{...h.hr,left:-1}}));
+ assert.equal(P.swipe(h,'left',T0,rng,true).ok,false);P.restart(h,rng,true);assert.equal(h.hr.left,P.modes.hard.moves);
+ console.log('PASS Party levels: kids 3x3 goal and never lost, hard round with move limit apart from the normal round');}

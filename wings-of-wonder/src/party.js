@@ -52,9 +52,14 @@ const Party = {
   day(t) { return Math.floor(t / 864e5); },
 
   // ---- board ----
-  empty() { return Array(this.size * this.size).fill(0); },
-  lines(dir) {
-    const n = this.size, out = [];
+  // Three levels (owner 2026-12-22): Kids = a 3 x 3 board, no stamina, goal the 5th pet, never lost (a stuck board
+  // clears its smallest pets), no rewards; Normal = the event round as before; Hard = its own round (S.party.hr) with
+  // `moves` moves, points x`mul` (they count for the best score and Point Rewards), +`bonus` for making the `goal` pet.
+  modes: { kid: { size: 3, goal: 5 }, normal: {}, hard: { moves: 300, mul: 2, goal: 9, bonus: 2000 } },
+  empty(n = this.size) { return Array(n * n).fill(0); },
+  dim(board) { return Math.round(Math.sqrt(board.length)); },
+  lines(dir, n = this.size) {
+    const out = [];
     for (let a = 0; a < n; a++) {
       const line = [];
       for (let b = 0; b < n; b++) {
@@ -68,7 +73,7 @@ const Party = {
   // Slide toward dir; returns the new board, whether anything moved, merges [{at, tier}] and points.
   slide(board, dir) {
     const next = board.slice(), merges = []; let moved = false, points = 0;
-    for (const line of this.lines(dir)) {
+    for (const line of this.lines(dir, this.dim(board))) {
       const vals = line.map(i => board[i]).filter(Boolean), res = [];
       for (let k = 0; k < vals.length; k++) {
         if (k + 1 < vals.length && vals[k] === vals[k + 1] && vals[k] < this.maxTier) {
@@ -84,7 +89,22 @@ const Party = {
     const free = board.map((v, i) => v ? -1 : i).filter(i => i >= 0); if (!free.length) return -1;
     const at = free[Math.floor(rng() * free.length)]; board[at] = rng() < .1 ? 2 : 1; return at;
   },
-  newRound(rng = Math.random) { const board = this.empty(); this.spawn(board, rng); this.spawn(board, rng); return { board, score: 0, top: Math.max(...board), used: {}, over: false }; },
+  newRound(rng = Math.random, mode = 'normal') {
+    const m = this.modes[mode] || {}, board = this.empty(m.size || this.size); this.spawn(board, rng); this.spawn(board, rng);
+    const r = { board, score: 0, top: Math.max(...board), used: {}, over: false };
+    if (mode === 'hard') { r.left = m.moves; r.goal = 0; } if (mode === 'kid') { r.won = false; r.moves = 0; }
+    return r;
+  },
+  // Kids round: free moves, never lost. Returns {ok, merges, points, spawned, won (goal just made), fresh (board cleared)}.
+  kidSwipe(r, dir, rng = Math.random) {
+    const s = this.slide(r.board, dir); if (!s.moved) return { ok: false, err: 'still' };
+    r.board = s.board; r.score += s.points; r.moves++;
+    for (const m of s.merges) r.top = Math.max(r.top, m.tier);
+    const won = !r.won && r.top >= this.modes.kid.goal; if (won) r.won = true;
+    const spawned = this.spawn(r.board, rng); let fresh = false;
+    if (!this.canMove(r.board)) { const low = Math.min(...r.board.filter(Boolean)); r.board = r.board.map(t => t === low ? 0 : t); fresh = true; }
+    return { ok: true, merges: s.merges, points: s.points, spawned, won, fresh };
+  },
 
   // ---- save state (S.party, optional) ----
   fresh(now = Date.now(), rng = Math.random) {
@@ -108,20 +128,24 @@ const Party = {
   },
   nextStamina(v, now = Date.now()) { return v.stamina >= this.staminaMax ? 0 : Math.max(0, v.stamAt + this.regenMs - now); },
   // One swipe. Returns {ok, err, merges, points, spawned, over}.
-  swipe(v, dir, now = Date.now(), rng = Math.random) {
-    const r = v.round; if (r.over) return { ok: false, err: 'deadlock' };
+  swipe(v, dir, now = Date.now(), rng = Math.random, hard = false) {
+    const r = hard ? this.hardRound(v, rng) : v.round; if (r.over) return { ok: false, err: hard && r.left <= 0 ? 'moves' : 'deadlock' };
     if (v.stamina < 1) return { ok: false, err: 'stamina' };
     const s = this.slide(r.board, dir); if (!s.moved) return { ok: false, err: 'still' };
     if (v.stamina >= this.staminaMax) v.stamAt = now;
-    v.stamina--; r.board = s.board; r.score += s.points; v.total += s.points;
+    const H = this.modes.hard; let pts = hard ? s.points * H.mul : s.points, goal = false;
+    v.stamina--; r.board = s.board;
     for (const m of s.merges) r.top = Math.max(r.top, m.tier);
+    if (hard) { r.left--; if (!r.goal && r.top >= H.goal) { r.goal = 1; pts += H.bonus; goal = true; } }
+    r.score += pts; v.total += pts;
     v.reach = Math.max(v.reach, r.top);
     if (r.score > v.best) { v.best = r.score; v.bestAt = now; }
-    const spawned = this.spawn(r.board, rng); r.over = !this.canMove(r.board);
-    return { ok: true, merges: s.merges, points: s.points, spawned, over: r.over };
+    const spawned = this.spawn(r.board, rng); r.over = !this.canMove(r.board) || (hard && r.left <= 0);
+    return { ok: true, merges: s.merges, points: pts, spawned, over: r.over, goal };
   },
-  useItem(v, id, arg) {
-    const r = v.round, lim = this.roundLimit[id];
+  hardRound(v, rng = Math.random) { if (!v.hr) v.hr = this.newRound(rng, 'hard'); return v.hr; },
+  useItem(v, id, arg, hard = false) {
+    const r = hard ? this.hardRound(v) : v.round, lim = this.roundLimit[id];
     if (!this.itemIds.includes(id) || (v.items[id] || 0) < 1) return { ok: false, err: 'none' };
     if ((r.used[id] || 0) >= lim) return { ok: false, err: 'limit' };
     if (id === 'potion') v.stamina += this.potionStamina;
@@ -129,10 +153,10 @@ const Party = {
     else if (id === 'cake') { if (!r.board.includes(1)) return { ok: false, err: 'nothing' }; r.board = r.board.map(t => t === 1 ? 2 : t); r.top = Math.max(r.top, 2); }
     else if (id === 'wand') { const t = r.board[arg]; if (!Number.isInteger(arg) || !t || t >= this.maxTier) return { ok: false, err: 'pick' }; r.board[arg] = t + 1; r.top = Math.max(r.top, t + 1); }
     v.items[id]--; r.used[id] = (r.used[id] || 0) + 1; v.reach = Math.max(v.reach, r.top);
-    if (id !== 'potion') r.over = !this.canMove(r.board);
+    if (id !== 'potion') r.over = !this.canMove(r.board) || (hard && r.left <= 0);
     return { ok: true };
   },
-  restart(v, rng = Math.random) { v.round = this.newRound(rng); },
+  restart(v, rng = Math.random, hard = false) { if (hard) v.hr = this.newRound(rng, 'hard'); else v.round = this.newRound(rng); },
   // ---- rewards ----
   trackOpen(v, row) { return v.total >= this.track[row].at; },
   trackClaim(v, col, row) {
@@ -157,7 +181,9 @@ const Party = {
   rankOf(best, bestAt, period, now = Date.now()) { if (!best) return 0; return 1 + this.field(period, now).filter(x => x.score > best || (x.score === best && x.at <= bestAt)).length; },
   rankTier(rank, best) { return this.ranks.find(t => rank >= t.from && rank <= t.to && best >= t.min) || null; },
   valid(v) {
-    const int = (n, max = 1e9) => Number.isInteger(n) && n >= 0 && n <= max, obj = o => !!o && typeof o === 'object' && !Array.isArray(o), r = v && v.round;
+    const int = (n, max = 1e9) => Number.isInteger(n) && n >= 0 && n <= max, obj = o => !!o && typeof o === 'object' && !Array.isArray(o), r = v && v.round, h = v && v.hr;
+    const hardOk = h === undefined || (obj(h) && Array.isArray(h.board) && h.board.length === this.size * this.size && h.board.every(t => int(t, this.maxTier)) && int(h.score) && int(h.top, this.maxTier)
+      && typeof h.over === 'boolean' && int(h.left, this.modes.hard.moves) && (h.goal === 0 || h.goal === 1) && obj(h.used) && Object.entries(h.used).every(([k, n]) => this.itemIds.includes(k) && int(n, 1e3)));
     return obj(v) && Number.isInteger(v.period) && int(v.stamina, 1e5) && Number.isFinite(v.stamAt) && int(v.best) && Number.isFinite(v.bestAt) && int(v.total, 1e10) && int(v.reach, this.maxTier)
       && obj(v.items) && Object.entries(v.items).every(([k, n]) => this.itemIds.includes(k) && int(n, 1e5))
       && obj(r) && Array.isArray(r.board) && r.board.length === this.size * this.size && r.board.every(t => int(t, this.maxTier)) && int(r.score) && int(r.top, this.maxTier) && typeof r.over === 'boolean'
@@ -165,7 +191,7 @@ const Party = {
       && obj(v.track) && ['b', 'a', 'h'].every(c => Array.isArray(v.track[c]) && v.track[c].every(i => int(i, this.track.length - 1)) && new Set(v.track[c]).size === v.track[c].length)
       && obj(v.unlock) && typeof v.unlock.a === 'boolean' && typeof v.unlock.h === 'boolean'
       && obj(v.packs) && Object.entries(v.packs).every(([k, n]) => this.packs.some(p => p.id === k) && int(n, 99))
-      && Array.isArray(v.ach) && v.ach.every(t => Object.hasOwn(this.achieve, t)) && new Set(v.ach).size === v.ach.length;
+      && Array.isArray(v.ach) && v.ach.every(t => Object.hasOwn(this.achieve, t)) && new Set(v.ach).size === v.ach.length && hardOk;
   }
 };
 
@@ -190,6 +216,28 @@ function partySetRow() {
   return `<div class="pmg-sets"><small>Your pets</small>${Object.entries(PARTY_SETS).map(([k, s]) => `<button class="${k === cur ? 'on' : ''}" onclick="partySetPick('${k}')">${denPlain}<img src="${artPath('party-' + k + '-11')}" alt=""><b>${s.name}</b></button>`).join('')}</div>`;
 }
 function partyArt(t) { return artPath('party-' + partySet() + '-' + t); }
+// Levels: Kids / Normal / Hard (rules in Party.modes). The choice is per device (localStorage wow-pm-mode); the Kids
+// round lives on this device only (wow-pm-kid), the Hard round in S.party.hr, the Normal round in S.party.round.
+const PARTY_MODES = { kid: 'Kids', normal: 'Normal', hard: 'Hard' };
+let partyKidR = null;
+function partyMode() { let k = ''; try { k = localStorage.getItem('wow-pm-mode') || ''; } catch {} return PARTY_MODES[k] ? k : 'normal'; }
+function partyModePick(k) { try { localStorage.setItem('wow-pm-mode', k); } catch {} partyHintOff(); partyView === 'board' ? partyPlay() : showParty(); }
+function partyKidLoad() {
+  if (partyKidR) return partyKidR;
+  try { const r = JSON.parse(localStorage.getItem('wow-pm-kid') || 'null'); if (r && Array.isArray(r.board) && r.board.length === 9 && r.board.every(t => Number.isInteger(t) && t >= 0 && t <= Party.maxTier)) partyKidR = r; } catch {}
+  return partyKidR || (partyKidR = Party.newRound(Math.random, 'kid'));
+}
+function partyKidSave() { try { localStorage.setItem('wow-pm-kid', JSON.stringify(partyKidR)); } catch {} }
+function partyCur(m = partyMode()) { return m === 'kid' ? partyKidLoad() : m === 'hard' ? Party.hardRound(S.party) : S.party.round; }
+function partyModeLine(m) {
+  const H = Party.modes.hard, pet = t => Party.tiers[t - 1][1];
+  return m === 'kid' ? `3×3 board · make a ${pet(Party.modes.kid.goal)} · no stamina, never lost`
+    : m === 'hard' ? `${H.moves} moves · points ×${H.mul} · make a ${pet(H.goal)} for +${fmt(H.bonus)}` : 'Play as long as you can · your best round ranks you';
+}
+function partyModeRow() {
+  const m = partyMode();
+  return `<div class="pmg-modes"><div class="dfl-modes">${Object.keys(PARTY_MODES).map(k => `<button class="${m === k ? 'on' : ''}" onclick="partyModePick('${k}')">${denPlain}<b>${PARTY_MODES[k]}</b></button>`).join('')}</div><small class="pmg-modeline">${partyModeLine(m)}</small></div>`;
+}
 partyApplySet();
 function partyIconPos(id) { const n = Party.itemIds.indexOf(id); return (n % 2) * 100 + '% ' + Math.floor(n / 2) * 100 + '%'; }
 function partyIcon(id, n) { return `<i class="pp-ico" style="background-image:url('${artPath('comp-party-items')}');background-position:${partyIconPos(id)}"></i>${n !== undefined ? `<b>${fmt(n)}</b>` : ''}`; }
@@ -239,7 +287,7 @@ function showParty() {
    <button class="pp-side pp-gifts" onclick="partyTrack()">${denPlain}<i>🎁</i><small>Point Rewards</small>${claim.track ? '<em></em>' : ''}</button>
    <div class="pp-passes"><button class="a ${v.unlock.a ? 'on' : ''}" onclick="partyUnlock('a')">${denPlain}<img src="${partyArt(10)}" alt=""><span>Plus<br>Pass</span>${v.unlock.a ? '<b>✓</b>' : ''}</button><button class="h ${v.unlock.h ? 'on' : ''}" onclick="partyUnlock('h')">${denPlain}<img src="${partyArt(11)}" alt=""><span>Premium<br>Pass</span>${v.unlock.h ? '<b>✓</b>' : ''}</button></div>
    ${partyHow()}
-   <button class="pp-start pmg-play" onclick="partyPlay()">${denPlain}<i>▶</i>${v.round.score || v.round.board.filter(Boolean).length > 2 ? 'Continue' : 'Play'}</button>
+   <button class="pp-start pmg-play" onclick="partyPlay()">${denPlain}<i>▶</i>${(r => r.score || r.board.filter(Boolean).length > 2)(partyCur()) ? 'Continue' : 'Play'}</button>
    <div class="pp-bar"><button onclick="partyRewardsPop()">${denPlain}<i>🏅</i><small>Rewards</small></button><button onclick="partyRankPop()">${denPlain}<i>🏆</i><small>Rank</small></button>
     <button onclick="partyPacksPop()">${denPlain}<i>💎</i><small>Gift Pack</small></button><button onclick="partyAchPop()">${denPlain}<i>⭐</i><small>Achievements</small>${claim.ach ? '<em></em>' : ''}</button></div>
   </section>`;
@@ -262,7 +310,7 @@ function partyHow() {
   return `<div class="pmg-how"><b class="pmg-how-h">How to play</b><ol>
    <li><span class="pmg-pic pmg-s1">${p(1)}<i class="pmg-arrow">➜</i><img class="pmg-glove" src="${artPath('tut-hand')}" alt=""></span><b>Swipe</b><small>All pets slide</small></li>
    <li><span class="pmg-pic pmg-s2">${p(1)}<i class="pmg-plus">+</i>${p(1)}</span><b>Two alike merge</b><small>${Party.tiers[0][1]} + ${Party.tiers[0][1]}</small></li>
-   <li><span class="pmg-pic pmg-s3">${p(2)}<i class="pmg-pts">+${Party.points(2)}</i></span><b>Bigger pet</b><small>More points</small></li></ol>${partySetRow()}</div>`;
+   <li><span class="pmg-pic pmg-s3">${p(2)}<i class="pmg-pts">+${Party.points(2)}</i></span><b>Bigger pet</b><small>More points</small></li></ol>${partySetRow()}${partyModeRow()}</div>`;
 }
 // Finger hint on the board (owner: "show the player with a little finger what to press"): a new player (fewer than
 // PARTY_HINT_NEW moves on this device) sees a glove swipe across the board in a direction that merges two pets, with
@@ -278,41 +326,49 @@ function partyHintDir(board) {
   for (const d of ['left', 'right', 'up', 'down']) {
     const s = Party.slide(board, d); if (!s.moved) continue; if (s.merges.length) return { d, m: s.merges[0], at: s.merges[0].at };
     // no pair yet: point at a pet that really slides (an empty cell in front of it)
-    if (!any) for (const line of Party.lines(d)) { const k = line.findIndex((i, n) => n > 0 && board[i] && line.slice(0, n).some(j => !board[j])); if (k > 0) { any = { d, m: null, at: line[k] }; break; } }
+    if (!any) for (const line of Party.lines(d, Party.dim(board))) { const k = line.findIndex((i, n) => n > 0 && board[i] && line.slice(0, n).some(j => !board[j])); if (k > 0) { any = { d, m: null, at: line[k] }; break; } }
   }
   return any;
 }
 function partyHintOff() { clearTimeout(partyHintT); if (typeof document === 'undefined' || !document.querySelectorAll) return; document.querySelectorAll('.pmg-finger,.pmg-trail').forEach(e => e.remove()); document.querySelectorAll('.pmg-pair').forEach(e => e.classList.remove('pmg-pair')); const h = document.querySelector('#ppHint'); if (h) h.classList.remove('pmg-on'); }
 function partyHintArm(wait) {
-  partyHintOff(); const v = S.party; if (!v || v.round.over || partyWandArmed) return;
+  partyHintOff(); const v = S.party; if (!v || partyCur().over || partyWandArmed) return;
   const n = partyMoves(); if (n >= PARTY_HINT_UNTIL) return;
   partyHintT = setTimeout(partyHintShow, wait ?? (n < PARTY_HINT_NEW ? 700 : PARTY_HINT_IDLE));
 }
 function partyHintShow() {
   if (screen !== 'party' || partyView !== 'board') return;
   if (document.querySelector('#modal[open]')) return partyHintArm(3000);
-  const b = document.querySelector?.('#ppBoard'), v = S.party; if (!b || !b.insertAdjacentHTML || !v || v.round.over || partyWandArmed || !v.stamina) return;
-  const h = partyHintDir(v.round.board); if (!h) return;
-  const N = Party.size, c = k => (k + .5) / N * 100, at = h.at, row = Math.floor(at / N), col = at % N;
+  const b = document.querySelector?.('#ppBoard'), v = S.party, R = partyCur(); if (!b || !b.insertAdjacentHTML || !v || R.over || partyWandArmed || (!v.stamina && partyMode() !== 'kid')) return;
+  const h = partyHintDir(R.board); if (!h) return;
+  const N = Party.dim(R.board), c = k => (k + .5) / N * 100, at = h.at, row = Math.floor(at / N), col = at % N;
   const horiz = h.d === 'left' || h.d === 'right', a = 84, z = 16;
   const [x0, y0, x1, y1] = horiz ? (h.d === 'left' ? [a, c(row), z, c(row)] : [z, c(row), a, c(row)]) : (h.d === 'up' ? [c(col), a, c(col), z] : [c(col), z, c(col), a]);
-  if (h.m) Party.lines(h.d).find(l => l.includes(h.m.at)).filter(i => v.round.board[i] === h.m.tier - 1).forEach(i => b.children[i]?.querySelector('.pp-tile')?.classList.add('pmg-pair'));
+  if (h.m) Party.lines(h.d, N).find(l => l.includes(h.m.at)).filter(i => R.board[i] === h.m.tier - 1).forEach(i => b.children[i]?.querySelector('.pp-tile')?.classList.add('pmg-pair'));
   const pos = `--x0:${x0}%;--y0:${y0}%;--x1:${x1}%;--y1:${y1}%`;
   b.insertAdjacentHTML('beforeend', `<i class="pmg-trail ${horiz ? 'h' : 'v'}" style="${pos}"></i><img class="pmg-finger" style="${pos}" src="${artPath('tut-hand')}" alt="">`);
   const t = document.querySelector('#ppHint'); if (t) { t.textContent = 'Swipe to slide all pets — two alike merge!'; t.classList.add('pmg-on'); }
 }
 function partyPlay() { if (typeof arcadeOpen === 'function' && !arcadeOpen('party')) return partyClosed(); screenChangedAt = Date.now(); partyView = 'board'; partyMark('board'); partyBoard(); }
 function partyBoard(fx = null) {
-  const v = S.party, r = v.round, merged = new Set((fx?.merges || []).map(m => m.at));
+  const v = S.party, md = partyMode(), r = partyCur(md), merged = new Set((fx?.merges || []).map(m => m.at)), kid = md === 'kid', hard = md === 'hard';
+  if (kid) partyWandArmed = false;
   const cells = r.board.map((t, i) => `<div class="pp-cell">${t ? `<button class="pp-tile t${t} ${merged.has(i) ? 'pop' : ''} ${fx?.spawned === i ? 'new' : ''} ${partyWandArmed ? 'pick' : ''}" onclick="partyTileTap(${i})" aria-label="${Party.tiers[t - 1][1]}">${denPlain}<img src="${partyArt(t)}" alt=""><b>${t}</b></button>` : ''}</div>`).join('');
   const items = Party.itemIds.map(id => `<button class="pp-item ${partyWandArmed && id === 'wand' ? 'armed' : ''}" onclick="partyItem('${id}')" aria-label="${Party.items[id].name}">${denPlain}${partyIcon(id, v.items[id] || 0)}<small>${r.used[id] || 0}/${Party.roundLimit[id]}</small></button>`).join('');
+  const H = Party.modes.hard, goalT = kid ? Party.modes.kid.goal : H.goal, goalDone = kid ? r.won : r.goal;
+  const goalPill = `<span class="pmg-goal ${goalDone ? 'done' : ''}">Goal<b><img src="${partyArt(goalT)}" alt="">${goalDone ? '✓' : ''}</b></span>`;
+  const hud = kid ? `<span>Moves<b>${fmt(r.moves || 0)}</b></span><span class="pmg-tophud">Top pet<b class="pmg-top">${r.top ? Party.tiers[r.top - 1][1] : '—'}</b></span>${goalPill}`
+    : hard ? `<span>Score<b>${fmt(r.score)}</b></span><span class="pmg-left ${r.left <= 20 ? 'low' : ''}">Moves left<b>${r.left}</b></span>${goalPill}<span class="pmg-stam ${v.stamina ? '' : 'pp-zero'}">Stamina<b>${v.stamina}<small>/${Party.staminaMax}</small></b></span>`
+    : `<span>Score<b>${fmt(r.score)}</b></span><span>Best<b>${fmt(v.best)}</b></span><span class="pmg-tophud">Top pet<b class="pmg-top">${r.top ? Party.tiers[r.top - 1][1] : '—'}</b></span><span class="pmg-stam ${v.stamina ? '' : 'pp-zero'}">Stamina<b>${v.stamina}<small>/${Party.staminaMax}</small></b></span>`;
+  const dead = !r.over ? '' : hard && r.left <= 0 ? `<div class="pp-dead"><h2>Out of moves</h2><p>Score ${fmt(r.score)} is kept as a result.</p><button onclick="partyRestart()">${denPlain}New round</button></div>`
+    : `<div class="pp-dead"><h2>Deadlock!</h2><p>No moves left. Use an item or start a new round (your score ${fmt(r.score)} is kept as a result).</p><button onclick="partyRestart()">${denPlain}New round</button></div>`;
   $('#main').innerHTML = `<section class="pp-room pp-play" style="--ppbg:url('${artPath('comp-party-bg')}')">
-   <div class="pp-top"><button data-back aria-label="Back" onclick="showParty()">‹</button><span class="pp-time">${partyClock(Party.ends(v.period) - Date.now())}</span><span class="pp-wallet">${partyIcon('potion')}<b>${v.stamina}</b></span></div>
-   <div class="pp-hud"><span>Score<b>${fmt(r.score)}</b></span><span>Best<b>${fmt(v.best)}</b></span><span class="pmg-tophud">Top pet<b class="pmg-top">${r.top ? Party.tiers[r.top - 1][1] : '—'}</b></span><span class="pmg-stam ${v.stamina ? '' : 'pp-zero'}">Stamina<b>${v.stamina}<small>/${Party.staminaMax}</small></b></span></div>
-   <div class="pp-board" id="ppBoard">${cells}${r.over ? `<div class="pp-dead"><h2>Deadlock!</h2><p>No moves left. Use an item or start a new round (your score ${fmt(r.score)} is kept as a result).</p><button onclick="partyRestart()">${denPlain}New round</button></div>` : ''}</div>
+   <div class="pp-top"><button data-back aria-label="Back" onclick="showParty()">‹</button><span class="pp-time">${partyClock(Party.ends(v.period) - Date.now())}</span>${kid ? `<span class="pp-wallet pmg-modetag">🧸 Kids</span>` : `<span class="pp-wallet">${hard ? '<i class="pmg-hardtag">Hard</i>' : ''}${partyIcon('potion')}<b>${v.stamina}</b></span>`}</div>
+   <div class="pp-hud ${kid ? 'pmg-hud3' : ''}">${hud}</div>
+   <div class="pp-board ${kid ? 'pmg-b3' : ''}" id="ppBoard" style="--pn:${Party.dim(r.board)}">${cells}${dead}</div>
    ${fx?.points ? `<div class="pp-float">+${fx.points}</div>` : ''}
-   <p class="pp-hint" id="ppHint">${partyWandArmed ? 'Tap a pet to raise it one tier.' : 'Swipe: all pets slide. Two alike merge into a bigger pet.'}</p>
-   <div class="pp-items">${items}</div>
+   <p class="pp-hint" id="ppHint">${partyWandArmed ? 'Tap a pet to raise it one tier.' : fx?.fresh ? 'Fresh garden! The smallest pets made room.' : 'Swipe: all pets slide. Two alike merge into a bigger pet.'}</p>
+   ${kid ? '' : `<div class="pp-items">${items}</div>`}
    <div class="pp-bar pp-gamebar"><button onclick="partyGallery()">${denPlain}<i>📖</i><small>Gallery</small></button><button onclick="partyAskRestart()">${denPlain}<i>↻</i><small>New round</small></button><button onclick="partyRules()">${denPlain}<i>?</i><small>Rules</small></button></div>
   </section>`;
   const b = $('#ppBoard'); if (b) { b.addEventListener('pointerdown', partyDown); b.addEventListener('pointerup', partyUp); b.addEventListener('pointercancel', () => partyTouch = null); }
@@ -326,15 +382,37 @@ function partyUp(e) {
 }
 function partyMove(dir) {
   if (screen !== 'party' || partyView !== 'board') return;
-  const v = S.party, res = Party.swipe(v, dir);
+  const v = S.party, md = partyMode();
+  if (md === 'kid') {
+    const r = partyKidLoad(), res = Party.kidSwipe(r, dir); if (!res.ok) return partyHintArm();
+    partyMoveCount(); partyKidSave(); partyBoard(res);
+    if (res.won) setTimeout(partyKidWin, 700);
+    return;
+  }
+  const hard = md === 'hard', res = Party.swipe(v, dir, Date.now(), Math.random, hard);
   if (!res.ok) { if (res.err === 'stamina') partyNoStamina(); else partyHintArm(); return; }
   partyMoveCount(); save(); partyBoard(res);
-  const top = res.merges.reduce((m, x) => Math.max(m, x.tier), 0);
-  if (top >= 6 && top === v.round.top && res.merges.some(m => m.tier === top)) toast(Party.tiers[top - 1][1] + ' joined the party!');
+  const r = partyCur(md), top = res.merges.reduce((m, x) => Math.max(m, x.tier), 0);
+  if (res.goal) toast('Goal! ' + Party.tiers[Party.modes.hard.goal - 1][1] + ' · +' + fmt(Party.modes.hard.bonus));
+  else if (top >= 6 && top === r.top && res.merges.some(m => m.tier === top)) toast(Party.tiers[top - 1][1] + ' joined the party!');
+  if (hard && r.over && r.left <= 0) setTimeout(partyHardEnd, 800);
 }
 // Out of stamina: say so plainly and offer the potion (if the round limit allows) or the wait.
+// Kids made the goal pet: a happy end, then the board stays to keep playing.
+function partyKidWin() {
+  if (screen !== 'party') return; const t = Party.modes.kid.goal;
+  resultShow({ win: true, title: 'Well done!', kicker: '🧸 Kids · you made a ' + Party.tiers[t - 1][1], stars: 3,
+    body: `<p class="wr-line"><img class="pmg-winpet" src="${partyArt(t)}" alt=""></p><p class="wr-line">Just for fun · no rewards</p>`,
+    buttons: [['Keep playing', 'gold', 'partyBoard()'], ['New round', 'violet', 'partyRestart()']] });
+}
+// Hard round out of moves: the result (it already counts for the best score and Point Rewards).
+function partyHardEnd() {
+  if (screen !== 'party') return; const r = S.party.hr, v = S.party; if (!r) return;
+  resultShow({ win: !!r.goal, title: r.goal ? 'Goal reached!' : 'Out of moves', kicker: 'Hard · ' + (r.top ? 'top pet ' + Party.tiers[r.top - 1][1] : ''), stars: r.goal ? (r.score >= v.best ? 3 : 2) : 1,
+    score: r.score, body: `<p class="wr-line">Best round ${fmt(v.best)}</p>`, buttons: [['New round', 'gold', 'partyRestart()'], ['Lobby', 'violet', 'showParty()']] });
+}
 function partyNoStamina() {
-  const v = S.party, have = v.items.potion || 0, used = v.round.used.potion || 0, lim = Party.roundLimit.potion, next = Party.nextStamina(v);
+  const v = S.party, have = v.items.potion || 0, used = partyCur().used.potion || 0, lim = Party.roundLimit.potion, next = Party.nextStamina(v);
   const can = have > 0 && used < lim, midnight = Math.ceil((Math.floor(Date.now() / 864e5) + 1) * 864e5 - Date.now());
   popup(`<h2>Out of stamina</h2><p class="pp-p">Every move costs 1 stamina. You have 0.</p><ul class="pp-rules"><li>+1 stamina in ${Math.max(1, Math.ceil(next / 60000))} min (one every 5 minutes)</li><li>Full ${Party.staminaMax} at 00:00 UTC, in ${partyClock(midnight)}</li><li>Stamina Potion: +${Party.potionStamina} (you have ${have}, used ${used}/${lim} this round)</li></ul>
    <div class="pp-row">${can ? `<button class="primary" onclick="document.querySelector('#modal').close();partyItem('potion')">${denPlain}Drink a potion (+${Party.potionStamina})</button>` : ''}<button onclick="document.querySelector('#modal').close()">${denPlain}Wait</button></div>${have ? '' : '<p class="pp-p">More potions: Point Rewards and Gift Packs.</p>'}`);
@@ -344,18 +422,22 @@ if (typeof document !== 'undefined' && document.addEventListener) document.addEv
 function partyItem(id) {
   const v = S.party;
   if (id === 'wand') { if ((v.items.wand || 0) < 1) return toast('No Magic Wand'); partyWandArmed = !partyWandArmed; return partyBoard(); }
-  const res = Party.useItem(v, id);
+  const res = Party.useItem(v, id, undefined, partyMode() === 'hard');
   if (!res.ok) return toast({ none: 'None left: Point Rewards and Gift Packs give more', limit: 'Limit for this round reached', empty: 'The board is empty', nothing: 'No tier 1 pets on the board' }[res.err] || 'Cannot use now');
   save(); partyBoard(); toast(Party.items[id].name + ' used');
 }
 function partyTileTap(i) {
   if (!partyWandArmed) return;
-  const res = Party.useItem(S.party, 'wand', i); partyWandArmed = false;
+  const res = Party.useItem(S.party, 'wand', i, partyMode() === 'hard'); partyWandArmed = false;
   if (!res.ok) { partyBoard(); return toast(res.err === 'limit' ? 'Limit for this round reached' : 'This pet cannot rise'); }
-  save(); partyBoard({ merges: [{ at: i, tier: S.party.round.board[i] }] });
+  save(); partyBoard({ merges: [{ at: i, tier: partyCur().board[i] }] });
 }
-function partyAskRestart() { popup(`<h2>New round?</h2><p class="pp-p">Your score of this round (${fmt(S.party.round.score)}) stays as a result. Points and item uses start again; stamina is kept.</p><div class="pp-row"><button class="primary" onclick="partyRestart()">${denPlain}New round</button><button onclick="document.querySelector('#modal').close()">${denPlain}Keep playing</button></div>`); }
-function partyRestart() { document.querySelector('#modal')?.close?.(); Party.restart(S.party); save(); partyBoard(); }
+function partyAskRestart() { if (partyMode() === 'kid') return partyRestart(); popup(`<h2>New round?</h2><p class="pp-p">Your score of this round (${fmt(partyCur().score)}) stays as a result. Points and item uses start again; stamina is kept.</p><div class="pp-row"><button class="primary" onclick="partyRestart()">${denPlain}New round</button><button onclick="document.querySelector('#modal').close()">${denPlain}Keep playing</button></div>`); }
+function partyRestart() {
+  document.querySelector('#modal')?.close?.(); const md = partyMode();
+  if (md === 'kid') { partyKidR = Party.newRound(Math.random, 'kid'); partyKidSave(); } else { Party.restart(S.party, Math.random, md === 'hard'); save(); }
+  partyBoard();
+}
 function partyRules() {
   const at = (id, c, r, n, w = 60, h = 60) => `<span style="display:block;width:${w}px;height:${h}px;background:url('${artPath(id)}') ${c > 1 ? (n % c) / (c - 1) * 100 : 0}% ${r > 1 ? Math.floor(n / c) / (r - 1) * 100 : 0}% / ${c * 100}% ${r * 100}% no-repeat"></span>`;
   const pet = (t, w = 44) => `<img class="hw-img" style="max-width:${w}px" src="${partyArt(t)}" alt="">`;
@@ -363,7 +445,8 @@ function partyRules() {
     [pet(1) + '<i>➜</i>', 'Swipe', 'All pets slide. A move costs 1 stamina.'],
     [pet(1, 24) + '<i>+</i>' + pet(1, 24) + '<i>=</i>' + pet(2, 32), 'Two alike merge', 'A bigger pet and more points.'],
     [at('comp-party-items', 2, 2, 0) , 'Stuck?', 'Use an item or start a new round.']],
-    `Your best round ranks you · stamina +1 every ${Party.regenMs / 60e3} min.`);
+    `Your best round ranks you · stamina +1 every ${Party.regenMs / 60e3} min.`,
+    Object.keys(PARTY_MODES).map(k => [PARTY_MODES[k], partyModeLine(k)]));
 }
 function partyTrack() {
   const v = S.party, col = (row, c, i) => { const got = v.track[c].includes(i), open = Party.trackOpen(v, i), locked = c !== 'b' && !v.unlock[c];

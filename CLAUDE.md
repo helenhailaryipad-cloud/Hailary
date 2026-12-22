@@ -6349,3 +6349,9 @@ raptor, Rainbow Rex) and Sea (puffer, turtle, crab, clownfish, seahorse, octopus
 lobby chips show each set's tier-11 pet in one row with "Your pets".
 Neighbour colours contrast (same day, user: "3 and 4, 6 and 7 look alike"): tier order is 1 blue, 2 green, 3 red, 4 yellow, 5 pink, 6 orange,
 7 purple, 8 brown, 9 night, 10 white, 11 gold (sources renamed; CSS "Pet Merge colours, more contrast between neighbours").
+Pet Merge levels (2026-12-22, user: "yes, the difficulty levels"): chips Kids / Normal / Hard in the lobby's How to play card (`partyMode`, localStorage
+`wow-pm-mode`, `partyModeRow`; rules pop-up lists them). Kids = a 3 x 3 board (`Party.modes.kid`, `kidSwipe`): no stamina, goal the 5th pet ("Well done!",
+`partyKidWin`, then Keep playing), never lost (a stuck board clears its smallest pets, "Fresh garden!"), no rewards; its round lives per device
+(`wow-pm-kid`). Normal = the event round as before. Hard = its own round `S.party.hr` (optional, validated; `hardRound`, `swipe(..., hard)`): 300 moves,
+points x2 (count for the best score and Point Rewards), +2,000 for making the 9th pet (goal pill), "Out of moves" result (`partyHardEnd`); stamina and
+items as in Normal. Sim: a careful bot makes the 9th pet in ~55% of Hard rounds, random swipes never. Short screens get a compact card. Placeholders.
