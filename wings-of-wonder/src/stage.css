@@ -24229,3 +24229,11 @@ html body #stage #main .pp-tile.t6{--tc1:#fff4e6;--tc2:#f2b777}html body #stage 
  #stage #main .pmg-modes .dfl-modes button{padding:min(1cqh,7px) min(3.4cqw,18px)}
 }
 @container (min-aspect-ratio:4/5){ .pmg-modeline{font-size:13px} .pmg-how .pmg-sets{margin-top:2px} .pmg-pic{height:min(8cqh,56px)} .pmg-how li+li::before{top:calc(min(8cqh,56px) / 2 - .6em)} .pmg-how{top:calc(9cqh + 22cqw + var(--ppi) + 1.5cqh)} }
+
+/* Pet Merge tile shows its pets (2026-12-22, owner: "a picture of some beach; I keep looking for the game and cannot find it"). */
+.pmc{position:relative;display:block;width:100%;height:100%}
+.pmc>img{width:100%;height:100%;object-fit:cover;filter:saturate(.75) brightness(1.05)}
+.pmc-board{position:absolute;inset:9% 16%;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:5%;padding:5%;border-radius:12%;background:linear-gradient(#f9e2a8f0,#e9c27af0);box-shadow:inset 0 0 0 2px #fff9,0 3px 8px #0004}
+.pmc-t{display:flex;align-items:center;justify-content:center;border-radius:16%;box-shadow:inset 0 0 0 1.5px #fffc}
+.pmc-t img{width:92%;height:92%;object-fit:contain}
+.pmc-plus{position:absolute;left:50%;top:27%;transform:translate(-50%,-50%);width:22%;aspect-ratio:1;border-radius:50%;background:#fff;color:#c8572c;font:900 clamp(12px,2.4cqw,20px)/1 Arial,sans-serif;font-style:normal;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px #0005}

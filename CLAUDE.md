@@ -6355,3 +6355,6 @@ Pet Merge levels (2026-12-22, user: "yes, the difficulty levels"): chips Kids / 
 (`wow-pm-kid`). Normal = the event round as before. Hard = its own round `S.party.hr` (optional, validated; `hardRound`, `swipe(..., hard)`): 300 moves,
 points x2 (count for the best score and Point Rewards), +2,000 for making the 9th pet (goal pill), "Out of moves" result (`partyHardEnd`); stamina and
 items as in Normal. Sim: a careful bot makes the 9th pet in ~55% of Hard rounds, random swipes never. Short screens get a compact card. Placeholders.
+Pet Merge tile shows its pets (2026-12-22, user: "in Mini Games Pet Merge is a picture of some beach; I keep looking for it and cannot find it"): the
+grid tile draws a little 2 x 2 board of the chosen pet set over the faded beach (two tier-1 pets with a "+", tier 2 and 3 below; `pmCover()` in app.js,
+CSS "Pet Merge tile shows its pets"); caption "Merge the pets".
