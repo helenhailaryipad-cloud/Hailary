@@ -24320,3 +24320,14 @@ html body #stage #main .pmb .pp-tile:active{transform:translateY(0);box-shadow:0
 html body #stage #main .pmb .pp-tile b{border-color:var(--tc2)!important}
 html body #stage #main .pmb .pp-hint{color:#fff!important}
 html body #stage #main .pmb .pp-item{background:linear-gradient(#fffdf6,#f1dfb2)!important;border:2px solid #d9b45a!important;box-shadow:0 4px 0 #b88624,0 6px 10px #0a1e3a55!important}
+
+/* Pet Merge tiles, softer for the eyes (2026-12-22, user: "too orange, too bright, luminous colours, the eyes tire"): the same eleven colours in
+   calmer, deeper tones (less saturation, no neon), a fainter halo behind the pet. Order unchanged. */
+html body #stage #main .pp-tile{background:radial-gradient(circle at 50% 42%,#ffffff66 0 28%,transparent 60%),linear-gradient(160deg,var(--tc1),var(--tc2))!important}
+html body #stage #main .pp-tile.t1{--tc1:#8fb3dc;--tc2:#4e76a8}html body #stage #main .pp-tile.t2{--tc1:#9ec08c;--tc2:#5a8550}
+html body #stage #main .pp-tile.t3{--tc1:#d6968a;--tc2:#a0574f}html body #stage #main .pp-tile.t4{--tc1:#dccb8e;--tc2:#a88f4c}
+html body #stage #main .pp-tile.t5{--tc1:#d6a2bd;--tc2:#9e6283}html body #stage #main .pp-tile.t6{--tc1:#d8ad86;--tc2:#a1714a}
+html body #stage #main .pp-tile.t7{--tc1:#ada0cf;--tc2:#6e5f9c}html body #stage #main .pp-tile.t8{--tc1:#bfa183;--tc2:#7d624a}
+html body #stage #main .pp-tile.t9{--tc1:#7d86b4;--tc2:#414874}html body #stage #main .pp-tile.t10{--tc1:#e6e8ee;--tc2:#aab1c0}
+html body #stage #main .pp-tile.t11{--tc1:#e0cf98;--tc2:#a88f50}
+html body #stage #main .pmb .pp-tile img{filter:saturate(1.1) contrast(1.06) drop-shadow(0 0 1px #fff) drop-shadow(0 2px 2px #0005)!important}

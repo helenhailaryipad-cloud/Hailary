@@ -6374,3 +6374,5 @@ blend into each other, a button must be a button"): while playing the beach is b
 is a calm sea-blue well with dark sunk cells, every pet tile a raised button (white inner rim, a ring and a bottom lip in its own darker colour, pressed on tap),
 items as raised gold buttons. CSS "Pet Merge: calm background, tiles as real buttons".
 Liked (user 2026-12-22, after the calm board): "much better, higher quality, bigger screen". Keep this Pet Merge board look (big board, calm blurred background, raised button tiles).
+Pet Merge tiles softer (2026-12-22, user: "too orange, too bright, luminous colours, the eyes tire"): the same eleven colours in calmer, deeper tones (no
+neon), a fainter halo behind the pet, pet pictures saturate 1.1 (CSS "Pet Merge tiles, softer for the eyes"). New tiles / boards: muted jewel tones, never neon.
