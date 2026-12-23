@@ -3,7 +3,7 @@ const elements=new Map();function el(key){if(!elements.has(key))elements.set(key
 const context={console,Math,Date,JSON,Number,String,Array,Object,Set,Blob,URL,Promise,document:{body:{dataset:{},classList:{add(){},remove(){},contains(){return false}}},querySelector:el,addEventListener(){},createElement:()=>({click(){}})},localStorage:{getItem(){return null},setItem(){}},window:{scrollTo(){}},fetch:async()=>({ok:false}),setTimeout:()=>0,clearTimeout(){},setInterval:()=>0,clearInterval(){},requestAnimationFrame:()=>1,cancelAnimationFrame(){}};context.window.WOW_NO_GATE=true;vm.createContext(context);
 vm.runInContext(fs.readFileSync('src/art-meta.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/generated-art.js','utf8'),context);
-vm.runInContext(fs.readFileSync('src/progression-data.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/profanity.js','utf8'),context);vm.runInContext(fs.readFileSync('src/progression-data.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/pvp.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/fish-catalog.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/gear-data.js','utf8'),context);
@@ -3526,3 +3526,12 @@ vm.runInContext(`{
  go('schedule');if(!document.querySelector('.sch-room'))throw Error('schedule screen');
 }`,context);
 console.log('PASS: Schedule: the day by server time (Cloud War x4, Sky Rally x3, bonus hours, Forgotten Realm on its days), week, rotations, mini games every 2 days.');
+// Rude-word filter: names, chat, guild texts; tricks undone, ordinary words pass.
+vm.runInContext(`{
+ const P=Profanity,bad=['Хуй','х*й','х у й','xyй','nu3da','п.и.з.д.а','pizda','бл*ть','сУкА','$uka','f**k','FuUuCk','sh1t','3,14здец','ёб твою','долбоёб','asshole','Иди нахуй'];
+ const ok=['Reina','REINA','R.E.I.N.A.','Mila.07','Себастьян','Amanda','Аманда','Мандарин','Нигерия','Chui','Tebaldo','тихую ночь','плохую погоду','страхуемся','спидран','употреблять','ослаблять','колебаться','хлебать','спорный','debate','Thorny','Mini Games','Arena Herald','Gown','I like her hat','Hello friends'];
+ const m=bad.filter(x=>!P.bad(x)),f=ok.filter(x=>P.bad(x));if(m.length||f.length)throw Error('filter: missed '+m+' / wrong '+f);
+ if(!Heroes.rudeName('Сука')||Heroes.rudeName('Lyra'))throw Error('hero names use the filter');
+ if(Heroes.cleanName('$Mila$ ★')!=='Mila'||Heroes.cleanName('R.E,I-N_A')!=='R.E,I-N_A')throw Error('name characters');
+}`,context);
+console.log('PASS: Rude-word filter: Russian / English roots with lookalikes, translit, digits, stars and split letters; ordinary words pass; hero names letters, digits, dots, commas.');

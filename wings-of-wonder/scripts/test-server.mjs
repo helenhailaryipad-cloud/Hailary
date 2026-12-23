@@ -34,6 +34,7 @@ try {
   // invites -> three accounts (free, paid, extra)
   const inv = {}; for (const m of ['free', 'paid', 'extra']) inv[m] = (await admin('invite', { mode: m })).invite;
   assert.equal((await call('/admin/overview', null, null, { 'x-admin-key': 'wrong' })).code, 403); ok('admin needs the admin key');
+  assert.equal((await call('/redeem', { invite: inv.free, name: 'Pizda', pass: 'password-1' })).code, 400); ok('a rude account name is refused (the invite stays unused)');
   const A = await call('/redeem', { invite: inv.free, name: 'Helen Free', pass: 'password-1' });
   const B = await call('/redeem', { invite: inv.paid, name: 'Helen Paid', pass: 'password-2' });
   const C = await call('/redeem', { invite: inv.extra, name: 'Third', pass: 'password-3' });

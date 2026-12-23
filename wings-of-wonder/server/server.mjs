@@ -20,12 +20,15 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
+import vm from 'node:vm';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : process.env[k.toUpperCase()] ?? d; };
 const PORT = Number(arg('port', 8080));
 const DATA = path.resolve(arg('data', path.join(HERE, 'data')));
 const SRC = path.resolve(arg('src', path.join(HERE, '..', 'src')));
+// the game's own rude-word filter (src/profanity.js), also for account names
+const PROF = (() => { try { const box = {}; vm.runInNewContext(fs.readFileSync(path.join(SRC, 'profanity.js'), 'utf8'), box); return box.Profanity || null; } catch { return null; } })();
 const ADMIN_KEY = process.env.ADMIN_KEY || '';            // set on the host, never in the code
 const ORIGINS = (process.env.ALLOW_ORIGIN || '').split(',').map(s => s.trim()).filter(Boolean);
 const BACKUP_EVERY = Number(process.env.BACKUP_HOURS || 6) * 36e5, BACKUP_KEEP = Number(process.env.BACKUP_KEEP || 40);
@@ -128,6 +131,7 @@ const routes = {
   'POST /api/redeem': (req, b) => {
     const code = String(b.invite || '').trim(), name = String(b.name || '').trim(), pass = String(b.pass || '');
     if (!/^[\p{L}\p{N} _-]+$/u.test(name) || name.length < LIMITS.nameMin || name.length > LIMITS.nameMax) fail(400, `Name: ${LIMITS.nameMin}-${LIMITS.nameMax} letters or digits`);
+    if (PROF && PROF.bad(name)) fail(400, 'This name is not allowed');
     if (pass.length < LIMITS.passMin) fail(400, `Password: at least ${LIMITS.passMin} characters`);
     return tx(() => {
       const inv = db.prepare('SELECT * FROM invites WHERE code=?').get(sha(code));

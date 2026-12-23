@@ -49,6 +49,7 @@ function familyDuoPop(game) {
   $('#modal')?.classList?.add('bw-pop', 'fam-mpop');
 }
 function familyReadPop() {
+  if (typeof Profanity !== 'undefined' && [0, 1].some(i => Profanity.bad($('#famName' + i)?.value))) return toast('This name is not allowed. Choose another one.');
   const names = [0, 1].map(i => Family.clean($('#famName' + i)?.value) || 'Player ' + (i + 1));
   if (names[0].toLowerCase() === names[1].toLowerCase()) names[1] += ' 2';
   const kids = [0, 1].map(i => !!$(`.fam-row.p${i} .fam-tick.on`));

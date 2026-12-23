@@ -6446,3 +6446,16 @@ REINA; the 2026-12-23 polish pass had turned all-caps into "Reina"). Then (same 
 capitals, small letters are fine"): `Heroes.cleanName` keeps only letters (any alphabet, any case), digits, spaces, `. , - _`, 14 characters;
 `Heroes.rudeName` refuses rude words (Russian / English roots `rudeRu` / `rudeEn`, latin lookalikes and digits read both ways, separators ignored;
 short roots `rudeStart` only at a word start so names like Chui / Shuyler pass) with "This name is not allowed". New hero and the Journal's rename use both. Account login names on the server stay letters / digits.
+
+## Rude-word filter (2026-12-23)
+User: "rude words, especially Russian mat, with symbols and signs: never allow them". `src/profanity.js` (`Profanity.bad(text)`, loaded before
+online.js; also read by the game server for account names) checks our own root lists (studied against the public LDNOOBW ru / en lists, not copied):
+`ru` anywhere, `ruStart` at a word start, `ruWord` whole word; `en` / `enStart` / `enWord` the same for English, slurs and translit mat
+(pizda, blyad, nahuy); `tlRoots` for transliterated latin (only roots that never hide in English words). Before matching: NFKC, lower case, accents
+and invisible characters removed (й -> и, ё -> е), "3,14" / π -> пи, words split on separators, runs of 1-2 letter pieces joined (х у й, f.u.c.k),
+latin / greek / digit lookalikes read as cyrillic (xyй, nu3da, $uka) and cyrillic / leet as latin (sh1t), transliteration, stretched letters folded,
+`* % # ?` = hidden letters (х*й, f**k: first and last letters real, at least half real). Guards against ordinary words: "еб" roots right after a
+consonant (колебаться, хлебать, Тебальдо), "бля" after a consonant or е (употреблять, ослаблять), "ху" after "ра" (страхуемся), хую only at a word
+start (тихую, плохую), no joining of whole sentences (Mini Games, Arena Herald). Used by: new hero and the Journal's rename (raw and cleaned), chat,
+guild name / announcement / speaker, Blossom Vow notes, family player names, new accounts (client and `/api/redeem`). Refusal: "This name is not
+allowed" / "Rude words are not allowed". New free-text inputs: check them with `Profanity.bad`. Tests: test.mjs block + test-server.mjs (17).

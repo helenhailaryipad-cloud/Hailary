@@ -369,6 +369,7 @@ function vowItem(k) {
 function vowSend() {
   const to = vowSel.to, msg = document.querySelector('#vwMsg')?.value ?? vowSel.msg;
   if (!to) return toast('Please select a player to send');
+  if (typeof Profanity !== 'undefined' && Profanity.bad(msg)) return toast(Profanity.msg);
   const r = Vow.send(S.vow, to, vowSel.gift, vowSel.n, msg);
   if (!r.ok) return toast({ few: 'Not enough ' + Vow.gifts[vowSel.gift].name + 's · buy more in Bond Gift', count: 'Choose how many', who: 'Please select a player to send' }[r.err] || 'Cannot send');
   if (WonderGear.socialGiftHearts) WonderGear.socialGiftHearts(S, to, r.intim);
