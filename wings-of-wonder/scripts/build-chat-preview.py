@@ -168,7 +168,7 @@ for out_name, names in BUNDLES.items():
     assert tags in body, 'index.html script order changed: update BUNDLES (' + out_name + ')'
     body = body.replace(tags, f'<script src="{out_name}"></script>')
 body = re.sub(r'</body>|</html>', '', body)
-page_html = '<title>Wings of Wonder</title>\n<meta name="theme-color" content="#172d36">\n<link rel="stylesheet" href="stage.css">\n<script>window.WOW_LEVEL_TOOL=true;window.WOW_TEST_PAY=true</script>\n' + body
+page_html = '<title>Wings of Wonder</title>\n<meta name="theme-color" content="#172d36">\n<script>window.WOW_LEVEL_TOOL=true;window.WOW_TEST_PAY=true</script>\n' + body
 
 names = sorted(str(p.relative_to(files)) for p in files.rglob('*') if p.is_file())
 now = {n: hashlib.md5((files/n).read_bytes()).hexdigest() for n in names}

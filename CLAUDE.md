@@ -6522,4 +6522,11 @@ Final (user: "keep those beautiful clouds at the bottom, only the emblem itself 
 sunset clouds whole, the logo a little below the middle (image model). It is also the App Store file. Icon links carry `?v=N`: raise N when the icon changes. Icon 1 is no longer used.
 Size in between (same day, user: "number 2 is amazing, but the letters between 1 and 2; the sky is amazing, I love it"): `scripts/compose-app-icon.py [width .90] [centre y .515]` puts the logo of
 `7-logo-clouds.png` on the clean sky `appicon/sky.png` and writes `app-store-1024.png`; then run `build-app-icon.py`. Liked: this sunset-cloud sky; reuse it for start / store pictures.
-APPROVED (user 2026-12-23: "number 2 now is perfect"): this icon is final, do not change it without her asking. Loading screen with this sky + logo: offered, not agreed yet.
+APPROVED (user 2026-12-23: "number 2 now is perfect"): this icon is final, do not change it without her asking.
+
+## Loading screen (2026-12-23)
+User: "make a loading screen with this sky" (the app icon's sunset sky). `#boot` in `src/index.html`: the FIRST thing in the body with its own small inline style, before
+`stage.css` (2.6 MB, now linked in the body right after it) and all scripts, so the sky shows at once instead of an empty page. Sky `boot-sky` (portrait) / `boot-sky-wide`
+(landscape) = the icon's sky continued by the image model, `boot-emblem` = the icon's emblem without its sky (`art-source/start/boot-*.png`, `scripts/build-boot-art.py`), a thin
+pale-gold bar and "Loading"; nothing pulses. It fades into the first screen when that is drawn and its pictures are in: at least 1.6 s on the title, no minimum when a reload
+resumes a room, at most 7 s after the game is up, 45 s in all. Not under `WOW_NO_GATE`. The title screen itself is unchanged.
