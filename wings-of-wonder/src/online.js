@@ -225,3 +225,8 @@ async function onlineRally(a, rec, kill) {
     Object.assign(o, { h: r.h || 0, joined: r.joined || 0, k: r.k, others: r.others || [] }); } catch { }
 }
 function onlineRallyOf(id) { return Online.on ? Online.rally[id] || null : null; }
+// A chat report goes to the server for the admin (only when signed in to the test server; otherwise it stays on this device).
+async function onlineReport(who, reason, text) {
+  if (!Online.on || !Online.sess) return false;
+  try { await onReq('/report', { slot: Online.slot ?? 0, who: String(who).slice(0, 40), reason, text: String(text || '').slice(0, 200), from: S.name }); return true; } catch { return false; }
+}

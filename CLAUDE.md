@@ -6471,3 +6471,9 @@ User: "the chat especially must be checked; people split words with spaces; rule
 - The filter also joins two neighbouring pieces when one is short (пиз да, е бать, bit ch) for the longer roots.
 - Every other player's line has a "⋯": Hide this message (optional `S.social.hide` keys "from:t") or Block player (the Friends blacklist, whose lines
   never show). Live AI replies that trip the filter keep the stock line. Real reports need the game server's chat (not built: chat is AI only now).
+Report and stars (same day, user: "Report, and then the player is blocked; also block without a report; Russian players swear every word: filter it
+or put stars"): the "⋯" card is Report / Block player / Hide this message. Report asks why (`CHAT_REASONS`: rude words, insults or bullying, spam,
+scam or asks for contacts, something else), blocks the player at once (Friends blacklist), hides the line and, when signed in to the test server,
+sends it there (`onlineReport` -> `POST /api/report`, table `reports` = schema migration 2, at most 30 a day per account; the admin page lists them with
+a "Checked" button, `/api/admin/report-done`). Offline the toast says reports reach the team on the online server. Other players' lines show rude
+words as ★★★ (`Profanity.mask`: single words, short-piece pairs, runs of split letters); her own rude lines are still refused and counted.

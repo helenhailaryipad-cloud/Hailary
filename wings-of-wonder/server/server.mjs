@@ -54,7 +54,9 @@ const MIGRATIONS = [
    CREATE TABLE flags (id INTEGER PRIMARY KEY, acct INTEGER, slot INTEGER, at INTEGER NOT NULL, text TEXT NOT NULL);
    CREATE TABLE active (acct INTEGER NOT NULL, slot INTEGER NOT NULL, day INTEGER NOT NULL, ms INTEGER NOT NULL DEFAULT 0, last INTEGER, PRIMARY KEY (acct, slot, day));
    CREATE TABLE rally (app INTEGER NOT NULL, acct INTEGER NOT NULL, slot INTEGER NOT NULL, name TEXT, h REAL NOT NULL DEFAULT 0, j INTEGER NOT NULL DEFAULT 0, k INTEGER, at INTEGER NOT NULL, PRIMARY KEY (app, acct, slot));
-   CREATE TABLE notes (id INTEGER PRIMARY KEY, at INTEGER NOT NULL, ver TEXT, text TEXT NOT NULL);`
+   CREATE TABLE notes (id INTEGER PRIMARY KEY, at INTEGER NOT NULL, ver TEXT, text TEXT NOT NULL);`,
+  // 2: player reports from the chat (who, why, the line); the admin page lists them
+  `CREATE TABLE reports (id INTEGER PRIMARY KEY, at INTEGER NOT NULL, acct INTEGER, slot INTEGER, reporter TEXT, who TEXT NOT NULL, reason TEXT NOT NULL, text TEXT DEFAULT '', done INTEGER NOT NULL DEFAULT 0);`
 ];
 function migrate() {
   const have = Number(metaGet('schema') || 0);
@@ -222,6 +224,15 @@ const routes = {
     const ks = all.map(r => r.k).filter(x => x != null);
     return { others: others.map(r => ({ name: r.name, h: r.h, j: r.j, live: now() - r.at < 15e3 })), h: others.reduce((n, r) => n + r.h, 0), joined: others.filter(r => r.j).length, k: ks.length ? Math.min(...ks) : null };
   },
+  // A report from the chat: kept for the admin (at most 30 a day per account); the client blocks the player at once.
+  'POST /api/report': (req, b) => {
+    const a = auth(req), slot = slotOf(b.slot), reasons = ['rude', 'harass', 'spam', 'scam', 'other'];
+    const reason = reasons.includes(b.reason) ? b.reason : 'other', who = String(b.who || '').slice(0, 40), text = String(b.text || '').slice(0, 200);
+    if (!who) fail(400, 'Who is reported?');
+    if (db.prepare('SELECT COUNT(*) n FROM reports WHERE acct=? AND at>?').get(a.id, now() - 864e5).n >= 30) fail(429, 'Too many reports today');
+    db.prepare('INSERT INTO reports (at, acct, slot, reporter, who, reason, text) VALUES (?,?,?,?,?,?,?)').run(now(), a.id, slot, String(b.from || a.name).slice(0, 40), who, reason, text);
+    return { ok: true };
+  },
   // ---------------------------------------------------------------------------------------------------------- admin (test management, separate from game accounts)
   'GET /api/admin/overview': req => {
     adminOk(req);
@@ -231,7 +242,8 @@ const routes = {
     const flags = db.prepare('SELECT * FROM flags ORDER BY id DESC LIMIT 50').all();
     const backups = fs.readdirSync(path.join(DATA, 'backups')).filter(f => f.endsWith('.db')).sort().reverse().map(f => ({ f, size: fs.statSync(path.join(DATA, 'backups', f)).size }));
     const notes = db.prepare('SELECT * FROM notes ORDER BY id DESC LIMIT 50').all();
-    return { now: now(), srv: Number(metaGet('srv')), build: BUILD, schema: Number(metaGet('schema')), accts, invites, chars, flags, backups, notes };
+    const reports = db.prepare('SELECT r.*, a.name AS account FROM reports r LEFT JOIN accounts a ON a.id=r.acct ORDER BY r.id DESC LIMIT 100').all();
+    return { now: now(), srv: Number(metaGet('srv')), build: BUILD, schema: Number(metaGet('schema')), accts, invites, chars, flags, backups, notes, reports };
   },
   'POST /api/admin/invite': (req, b) => {
     adminOk(req); const mode = MODES.includes(b.mode) ? b.mode : 'free', code = rid(9);
@@ -241,6 +253,7 @@ const routes = {
   'POST /api/admin/mode': (req, b) => { adminOk(req); if (!MODES.includes(b.mode)) fail(400, 'Bad mode'); db.prepare('UPDATE accounts SET mode=? WHERE id=?').run(b.mode, Number(b.acct)); return { ok: true }; },
   'POST /api/admin/password': (req, b) => { adminOk(req); const p = String(b.pass || ''); if (p.length < LIMITS.passMin) fail(400, 'Password too short'); db.prepare('UPDATE accounts SET pass=? WHERE id=?').run(hashPass(p), Number(b.acct)); db.prepare('DELETE FROM sessions WHERE acct=?').run(Number(b.acct)); return { ok: true }; },
   'POST /api/admin/backup': req => { adminOk(req); return { file: backup('manual') }; },
+  'POST /api/admin/report-done': (req, b) => { adminOk(req); db.prepare('UPDATE reports SET done=1 WHERE id=?').run(Number(b.id) || 0); return { ok: true }; },
   'POST /api/admin/note': (req, b) => { adminOk(req); db.prepare('INSERT INTO notes (at, ver, text) VALUES (?,?,?)').run(now(), BUILD, String(b.text || '').slice(0, 500)); return { ok: true }; },
   // test journal: per character the day rows its save carries + active minutes the server counted
   'GET /api/admin/journal': req => {

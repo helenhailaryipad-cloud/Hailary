@@ -102,6 +102,11 @@ try {
   const rb = await admin('rollback', { acct: A.acct.id, slot: 0, rev: 2 }); assert.equal(rb.rev, 4);
   assert.equal((await call('/ping', { slot: 0, lease: after.lease }, A2.token)).ok, false);
   const ro = await call('/open', { slot: 0 }, A2.token); assert.equal(JSON.parse(ro.json).gold, 250); assert.equal(ro.rev, 4); ok('admin rollback = a new revision; the playing device must reopen');
+  // chat reports reach the admin; the admin marks them checked
+  assert.equal((await call('/report', { slot: 0, who: 'Kael', reason: 'rude', text: 'bad line' })).code, 401);
+  assert.equal((await call('/report', { slot: 0, who: 'Kael', reason: 'rude', text: 'bad line', from: 'Reina' }, A2.token)).ok, true);
+  const ov = await admin('overview'); assert.equal(ov.reports.length, 1); assert.equal(ov.reports[0].who, 'Kael'); assert.equal(ov.reports[0].reason, 'rude');
+  await admin('report-done', { id: ov.reports[0].id }); assert.equal((await admin('overview')).reports[0].done, 1); ok('a chat report reaches the admin page and can be marked checked');
   // game files are served with the server tag
   const html = await (await fetch(base + '/')).text(); assert.match(html, /window\.WOW_SERVER=/); assert.match(html, /online\.js/);
   assert.equal((await fetch(base + '/../server/data/wow.db')).status !== 200, true); ok('game page carries the server tag; nothing outside src is served');

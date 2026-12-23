@@ -30,12 +30,14 @@ $('#out').innerHTML=`<h2>Invites</h2><div class="card row"><select id="imode"><o
 <h2>Characters</h2><div class="card"><table>${ch}</table><div id="hist"></div></div>
 <h2>Test journal (days 7 / 14 / 30)</h2><div class="card"><table><tr><th>Hero</th><th>Mode</th><th>Level</th><th>Power</th><th>Day 7</th><th>Day 14</th><th>Day 30</th><th>Active</th><th>Spent</th><th>Logged</th></tr>${jr}</table></div>${days}
 <h2>Balance and version notes</h2><div class="card row"><input id="note" size="60" placeholder="What changed (balance, version)"><button onclick="note()">Add</button></div><div class="card">${o.notes.map(n=>`<div>${dt(n.at)} · build ${esc(n.ver)} · ${esc(n.text)}</div>`).join('')||'<span class="mut">none</span>'}</div>
+<h2>Player reports</h2><div class="card">${(o.reports||[]).map(r=>`<div class="${r.done?'mut':''}">${dt(r.at)} · <b>${esc(r.account||'')}</b> (${esc(r.reporter||'')}) reported <b>${esc(r.who)}</b> · ${esc(r.reason)}${r.text?' · “'+esc(r.text)+'”':''} ${r.done?'· checked':`<button onclick="repDone(${r.id})">Checked</button>`}</div>`).join('')||'<span class="mut">none</span>'}</div>
 <h2>Flags (suspicious jumps)</h2><div class="card">${o.flags.map(f=>`<div>${dt(f.at)} · ${f.acct}:${f.slot} · ${esc(f.text)}</div>`).join('')||'<span class="mut">none</span>'}</div>
 <h2>Backups</h2><div class="card"><button onclick="bk()">Back up now</button> <span class="mut">Automatic every 6 h, the last 40 kept.</span>${o.backups.slice(0,12).map(b=>`<div class="mut">${esc(b.f)} · ${(b.size/1e6).toFixed(2)} MB</div>`).join('')}</div>`}catch(e){$('#st').innerHTML='<span class="bad">'+esc(e.message)+'</span>'}}
 async function invite(){const r=await api('invite',{mode:$('#imode').value,note:$('#inote').value});const link=location.origin+'/?invite='+r.invite;$('#inv').innerHTML='<code>'+esc(link)+'</code> <span class="mut">(one use; open it on the player\'s device)</span>';load()}
 async function setMode(a,m){await api('mode',{acct:a,mode:m});load()}
 async function newPass(a){const v=window.prompt('New password (at least 8 characters)');if(v)await api('password',{acct:a,pass:v});load()}
 async function bk(){await api('backup',{});load()}
+async function repDone(id){await api('report-done',{id});load()}
 async function note(){await api('note',{text:$('#note').value});load()}
 async function hist(a,s){const r=await api('history?acct='+a+'&slot='+s);$('#hist').innerHTML='<p><b>Revisions '+a+':'+s+'</b></p>'+r.revs.map(x=>`<div>rev ${x.rev} · ${dt(x.at)} · ${esc(x.ver)} · ${(x.size/1e3).toFixed(0)} KB <button onclick="rb(${a},${s},${x.rev})">Roll back to this</button></div>`).join('')}
 async function rb(a,s,r){if(window.confirm('Roll back '+a+':'+s+' to revision '+r+'? (written as a new revision; nothing is deleted)')){await api('rollback',{acct:a,slot:s,rev:r});load()}}

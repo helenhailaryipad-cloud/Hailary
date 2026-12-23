@@ -3544,6 +3544,7 @@ vm.runInContext(`{
  if(r.paused!==R.chatMuteRules.baseMs||R.chatMuteLeft(s,T+3000)<=0)throw Error('three strikes pause');
  const t2=T+2000+r.paused+1;R.chatStrike(s,t2);R.chatStrike(s,t2+1);r=R.chatStrike(s,t2+2);if(r.paused!==2*R.chatMuteRules.baseMs)throw Error('longer the second time');
  R.chatRulesOk(s);const feed=R.chatFeed(s,'Globe',T),c=feed[feed.length-1];R.chatHide(s,c.from+':'+c.t);if(R.chatFeed(s,'Globe',T).some(x=>x.t===c.t&&x.from===c.from))throw Error('hidden message');
+ if(Profanity.mask('ну ты сука, иди н@хуй')!=='ну ты ★★★★, иди ★★★★★'||Profanity.mask('х у й тебе').includes('у й')||Profanity.mask('тихую ночь')!=='тихую ночь')throw Error('stars in others lines');
  if(!valid(JSON.parse(JSON.stringify(s))))throw Error('save stays valid');
 }`,context);
-console.log('PASS: Chat manners: rules agreed once, rude lines refused and counted (3 = pause, longer each time), contacts / links refused, hide a message, save valid.');
+console.log('PASS: Chat manners: others\' rude words shown as stars, rules agreed once, rude lines refused and counted (3 = pause, longer each time), contacts / links refused, hide a message, save valid.');

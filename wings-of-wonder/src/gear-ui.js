@@ -856,7 +856,7 @@ function chatLine(c){
  const me=c.from==='me',time=new Date(c.t).toISOString().slice(11,16),f=me?null:folk(c.from);
  const tag=c.srv?`<span class="srv">[S-${c.srv}]</span> `:'',fac=c.fac!==undefined?` <span class="fac" style="color:${cloudFactions[c.fac][3]}">[${cloudFactions[c.fac][0]}]</span>`:'';
  const bub=me&&S.supreme?.bubble?bubbleAt(S.supreme.bubble):'';if(bub)bubbleVars();
- return `<div class="chat-line ${me?'me':''} ${bub?'pb-line':''}" ${bub?'style="--bp:'+bub+'"':''}>${me?'':`<button class="chat-face" aria-label="Mention ${esc(f.name)}" onclick="chatMention('${f.name}')">${denPlain}${folkFace(c.from)}</button>`}<div><b>${me?esc(heroNm()):tag+esc(f.name)+' <small>AI</small>'+fac}<em>${time}</em>${me?'':`<button class="chat-more" aria-label="Hide or block" onclick="chatMsgMenu('${c.from}',${c.t})">${denPlain}⋯</button>`}</b><p>${chatPending.has(c.t)?'<i class="chat-typing">typing…</i>':esc(c.text)}</p></div></div>`;
+ return `<div class="chat-line ${me?'me':''} ${bub?'pb-line':''}" ${bub?'style="--bp:'+bub+'"':''}>${me?'':`<button class="chat-face" aria-label="Mention ${esc(f.name)}" onclick="chatMention('${f.name}')">${denPlain}${folkFace(c.from)}</button>`}<div><b>${me?esc(heroNm()):tag+esc(f.name)+' <small>AI</small>'+fac}<em>${time}</em>${me?'':`<button class="chat-more" aria-label="Hide or block" onclick="chatMsgMenu('${c.from}',${c.t})">${denPlain}⋯</button>`}</b><p>${chatPending.has(c.t)?'<i class="chat-typing">typing…</i>':esc(!me&&typeof Profanity!=='undefined'?Profanity.mask(c.text):c.text)}</p></div></div>`;
 }
 const chatTarget=()=>chatChannel==='Squad'&&chatWith?'p:'+chatWith:chatChannel;
 function chatSheet(room){
@@ -902,10 +902,16 @@ function chatMention(name){chatInsert('@'+name+' ')}
 let chatRulesAsked=false;
 function chatMins(ms){const m=Math.ceil(ms/60000);return m>=60?Math.floor(m/60)+'h '+(m%60)+'m':m+' min'}
 function chatRulesShow(first){socialArtVars();
- howPop('Chat rules',[[socIcon(1),'Be kind','Friendly words only. No insults, no bullying.'],[socIcon(6),'No rude words','The filter stops them. Three in a row pause your chat.'],[socIcon(3),'Stay safe','No phone numbers, e-mails, links or passwords.'],[socIcon(8),'Hide or block','Tap ⋯ on a message to hide it or block the player.']],'Breaking the rules pauses your chat: 10 min, then longer each time.');
+ howPop('Chat rules',[[socIcon(1),'Be kind','Friendly words only. No insults, no bullying.'],[socIcon(6),'No rude words','The filter stops them. Three in a row pause your chat.'],[socIcon(3),'Stay safe','No phone numbers, e-mails, links or passwords.'],[socIcon(8),'Report or block','Tap ⋯ on a message: report, block or hide.']],'Breaking the rules pauses your chat: 10 min, then longer each time.');
  if(first)document.querySelector('#modal .hw-steps')?.insertAdjacentHTML('afterend',`<div class="den-actions"><button class="den-gold" onclick="WonderGear.chatRulesOk(S);save();$('#modal').close()">${denPlain}I agree</button></div>`);
 }
-function chatMsgMenu(id,t){const f=folk(id);popup(`<h2>${esc(f.name)} <small>AI</small></h2><div class="den-actions"><button class="den-gold" onclick="WonderGear.chatHide(S,'${id}:${t}');save();$('#modal').close();chatRefresh()">${denPlain}Hide this message</button><button onclick="WonderGear.friendBlock(S,'${id}',true);save();$('#modal').close();chatRefresh();toast('${esc(f.name).replace(/'/g,'')} is blocked: you will not see their messages.')">${denPlain}Block player</button></div><p>Blocked players are in Friends · Blacklist.</p>`)}
+function chatMsgMenu(id,t){const f=folk(id);popup(`<h2>${esc(f.name)} <small>AI</small></h2><div class="den-actions cm-acts"><button class="den-gold" onclick="chatReportPick('${id}',${t})">${denPlain}Report</button><button onclick="WonderGear.friendBlock(S,'${id}',true);save();$('#modal').close();chatRefresh();toast('${esc(f.name).replace(/'/g,'')} is blocked: you will not see their messages.')">${denPlain}Block player</button><button onclick="WonderGear.chatHide(S,'${id}:${t}');save();$('#modal').close();chatRefresh()">${denPlain}Hide this message</button></div><p>Report = the team gets it and the player is blocked for you at once. Blocked players are in Friends · Blacklist.</p>`)}
+const CHAT_REASONS=[['rude','Rude words'],['harass','Insults or bullying'],['spam','Spam or ads'],['scam','Scam or asks for contacts'],['other','Something else']];
+function chatReportPick(id,t){const f=folk(id);popup(`<h2>Report ${esc(f.name)}</h2><div class="soc-list cm-why">${CHAT_REASONS.map(([k,n])=>`<button class="cm-r" onclick="chatReport('${id}',${t},'${k}')">${denPlain}${n}</button>`).join('')}</div>`)}
+async function chatReport(id,t,reason){const f=folk(id),line=WonderGear.chatFeed(S,chatTarget()).find(c=>c.from===id&&c.t===t);
+ WonderGear.friendBlock(S,id,true);WonderGear.chatHide(S,id+':'+t);save();$('#modal').close();chatRefresh();
+ const sent=typeof onlineReport==='function'&&await onlineReport(f.name,reason,line?.text||'');
+ toast(sent?'Report sent to the team. '+f.name+' is blocked.':f.name+' is blocked. Reports reach the team on the online test server.')}
 function chatSend(){
  const box=document.getElementById('chatText'),text=box?.value||'';
  const left=WonderGear.chatMuteLeft(S);if(left){toast('Chat is paused for '+chatMins(left)+' for rude words.');return}
