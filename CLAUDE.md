@@ -6506,3 +6506,9 @@ id + name) count as one group; only reporters with a clean record count (`fairRe
 reports get verdict 'auto' ("auto warning" on the admin page); the admin's Undo (`/api/admin/auto-undo`) lowers the step, ends the block and marks
 them dismissed (they count against their reporters). Everything else waits for the admin. Friends between real players do not exist yet (friend
 lists are AI); add them to the grouping when they do. Chat rules foot names it. Only works on the online server. Tests: test-server.mjs (27 checks).
+
+## App icon (2026-12-23)
+User: "we need an icon for the game, very important how it looks on iOS". Four candidates (image model, OUR Reina / title dragonling / logo as references; 1024 x 1024,
+opaque, no text, no rounded corners: iOS cuts them itself) in `scripts/art-source/appicon/`: 1 Reina + dragonling with wings (recommended), 2 Reina close, 3 dragonling,
+4 winged emerald emblem. Modest collar on purpose (children play). NOT chosen yet and not in the game; after the choice: `apple-touch-icon` 180 px, web manifest
+192 / 512, favicon, and the 1024 px App Store file.
