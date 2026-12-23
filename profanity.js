@@ -99,6 +99,17 @@ const Profanity = {
     }
     return false;
   },
+  // other players' lines: rude words shown as ★★★ (pieces split by spaces, and pairs, are starred together)
+  mask(text) {
+    const src = String(text || ''), parts = [], re = /[\p{L}\p{N}*%#?@$]+/gu;
+    let m; while ((m = re.exec(src))) parts.push({ i: m.index, w: m[0], bad: false });
+    for (const p of parts) if (this.bad(p.w)) p.bad = true;
+    for (let i = 0; i + 1 < parts.length; i++) if (!parts[i].bad && !parts[i + 1].bad && Math.min(Array.from(parts[i].w).length, Array.from(parts[i + 1].w).length) <= 3 && this.bad(parts[i].w + ' ' + parts[i + 1].w)) parts[i].bad = parts[i + 1].bad = true;
+    for (let i = 0; i < parts.length; i++) { let j = i; while (j < parts.length && Array.from(parts[j].w).length <= 2) j++; if (j - i >= 2 && this.bad(parts.slice(i, j).map(p => p.w).join(' '))) for (let k = i; k < j; k++) parts[k].bad = true; }
+    let out = '', at = 0;
+    for (const p of parts) if (p.bad) { out += src.slice(at, p.i) + '★'.repeat(Math.min(6, Math.max(3, Array.from(p.w).length))); at = p.i + p.w.length; }
+    return out + src.slice(at);
+  },
   msg: 'Rude words are not allowed. Please write it another way.',
   // contacts and links in chat: e-mail, web or messenger links, phone numbers (keeps children safe, stops scams)
   contact(text) {
