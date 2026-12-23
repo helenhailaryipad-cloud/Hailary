@@ -58,6 +58,7 @@ async function onlineSign(isNew) {
   const name = document.getElementById('onName')?.value.trim(), pass = document.getElementById('onPass')?.value || '', note = document.getElementById('htLnote');
   const say = t => { if (note) { note.textContent = t; note.classList.add('hot'); } };
   if (!name || !pass) return say('Enter the account name and the password.');
+  if (isNew && typeof Profanity !== 'undefined' && Profanity.bad(name)) return say('This name is not allowed. Choose another one.');
   say(isNew ? 'Creating…' : 'Signing in…');
   try {
     const invite = isNew ? sessionStorage.getItem('wow-invite') : '';

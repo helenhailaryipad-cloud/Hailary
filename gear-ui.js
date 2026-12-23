@@ -898,6 +898,7 @@ function chatInsert(text){const box=document.getElementById('chatText');if(!box)
 function chatMention(name){chatInsert('@'+name+' ')}
 function chatSend(){
  const box=document.getElementById('chatText'),text=box?.value||'';
+ if(typeof Profanity!=='undefined'&&Profanity.bad(text)){toast(Profanity.msg);return}
  const r=WonderGear.chatSay(S,chatTarget(),text);if(!r){toast(chatChannel==='System'?'Nobody can write in System.':'Write something first.');return}
  if(typeof trailTick==='function')trailTick('chat');if(box)box.value='';chatEmoji=false;save();chatRefresh();chatAsk(r);
 }
@@ -976,6 +977,7 @@ function guildFound(){
 }
 function guildFoundNow(){
  const name=document.getElementById('guildName')?.value||'';
+ if(typeof Profanity!=='undefined'&&Profanity.bad(name)){toast('This guild name is not allowed. Choose another one.');return}
  if(!WonderGear.guildCreate(S,name,guildCrestPick)){toast(S.gold<WonderGear.guildRules.createGold?'Not enough gold.':'Name: 3–16 letters or numbers.');return}
  WonderGear.socialNote(S,'Founded the guild '+S.guild.name+'.');save();$('#modal').close();guildPage='Info';guildTab='Info';cityGuild();toast('Guild founded!');
 }
@@ -998,7 +1000,7 @@ function guildEditPop(kind){
  const g=WonderGear.guildState(S),R=WonderGear.guildRules,max=kind==='note'?R.noteMax:R.speakerMax;
  gldPop(`<h2>${kind==='note'?'Guild Announcement':'Edit Speaker'}</h2><p>${kind==='note'?'Every member sees it on the Info page.':'The line members see when someone signs in.'}</p><textarea id="guildText" maxlength="${max}" class="gld-name" rows="3">${esc(g[kind])}</textarea><div class="den-actions"><button class="den-gold" onclick="guildEditNow('${kind}')">${denPlain}Save</button></div>`);
 }
-function guildEditNow(kind){const t=document.getElementById('guildText')?.value||'';if((kind==='note'?WonderGear.guildNote:WonderGear.guildSpeaker)(S,t)){save();$('#modal').close();cityGuild()}else toast('Write a few words first.')}
+function guildEditNow(kind){const t=document.getElementById('guildText')?.value||'';if(typeof Profanity!=='undefined'&&Profanity.bad(t)){toast(Profanity.msg);return}if((kind==='note'?WonderGear.guildNote:WonderGear.guildSpeaker)(S,t)){save();$('#modal').close();cityGuild()}else toast('Write a few words first.')}
 function guildBoxNow(i){const items=WonderGear.guildBoxClaim(S,i);if(!items){const b=WonderGear.guildActivity(S).boxes[i];toast(b.claimed?'Already opened today.':'Needs '+b.at+' sign-in activity.');return}save();cityGuild();bagArtVars();gldPop('<h2>Sign-in Chest</h2><div class="bag-gains">'+cloudItems(items)+'</div>')}
 function guildEnvOpen(id){
  const r=WonderGear,e=r.guildEnvelopes(S).find(x=>x.id===id);if(!e)return;
