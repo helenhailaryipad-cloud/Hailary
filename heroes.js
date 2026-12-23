@@ -97,6 +97,7 @@ function heroNice(n) { return n || 'Reina'; }
 // Title screen.
 function showTitle() {
   // Only the big Start on the title (2026-12-21, user: "one beautiful Start, no hero here; then a loading bar; heroes on the next page").
+  if (!termsOk()) { $('#main').innerHTML = `<section class="ht-room login terms"><img class="ht-bg" src="${artPath('title-bg')}" alt=""><img class="ht-logo" src="assets/generated/logo-v2.webp" alt="Wings of Wonder">${termsCard()}</section>`; return; }
   const lg = !accountNow();
   $('#main').innerHTML = `<section class="ht-room${lg ? ' login' : ''}"><img class="ht-bg" src="${artPath('title-bg')}" alt=""><img class="ht-logo" src="assets/generated/logo-v2.webp" alt="Wings of Wonder">
     ${lg ? accountCard() : ''}
@@ -105,6 +106,39 @@ function showTitle() {
     ${(() => { const o = titleServerNow(); return `<button class="ht-server" onclick="titleServer()">${denPlain}<i></i>${esc(titleServerName(o.srv))} <em>${titleServerNew(o.srv) ? '(New)' : '(Smooth)'}</em><b>⇆</b></button>`; })()}
     <div class="ht-load" id="htLoad" hidden><div class="ht-bar"><i id="htFill"></i></div><b id="htPct">Loading · 0%</b><small id="htTip"></small></div></section>`;
 }
+// Rules and privacy at the first start (2026-12-23, user: "at the very start a policy: rules, be polite, protected data; look how it is done").
+// Like the big games: one short card before sign-in (four lines + Accept) with links to the three pages; accepted once per device
+// (localStorage `wow-terms` = version), a new version asks again. Online accounts send the version they accepted (server keeps it).
+// Settings -> Basic -> "Rules & privacy" opens the pages again. Texts are a plain-language draft for the closed test.
+const TERMS_VER = 1, TERMS_KEY = 'wow-terms', TERMS_DATE = '23 December 2026';
+function termsOk() { if (typeof window !== 'undefined' && window.WOW_NO_GATE) return true; try { return Number(localStorage.getItem(TERMS_KEY)) >= TERMS_VER; } catch { return true; } }
+function termsAccept() { try { localStorage.setItem(TERMS_KEY, String(TERMS_VER)); } catch { } showTitle(); }
+const TERMS_ROWS = [['drawer-pact', 'Be kind', 'Friendly words only. No insults, bullying or rude words.'], ['drawer-guide', 'Play fair', 'No cheats, bots, or selling and sharing accounts.'],
+  ['drawer-notice', 'Stay safe', 'Never share passwords, phone numbers or addresses. Under 13? Play with a parent.'], ['drawer-heroswap', 'Your data', 'We keep your heroes and chat only to run the game. We never sell it.']];
+function termsCard() {
+  return `<div class="ht-login tm-card"><b class="ht-lt">Welcome, adventurer!</b>
+    <div class="tm-rows">${TERMS_ROWS.map(([a, h, t]) => `<div class="tm-row"><img src="${artPath(a)}" alt=""><p><b>${h}</b>${t}</p></div>`).join('')}</div>
+    <div class="tm-links"><button onclick="termsPage('rules')">${denPlain}Community rules</button><button onclick="termsPage('terms')">${denPlain}Terms of Use</button><button onclick="termsPage('privacy')">${denPlain}Privacy</button></div>
+    <small class="tm-note">By tapping Accept you agree to the Terms of Use and the Privacy Policy.</small>
+    <button class="tm-ok" onclick="termsAccept()">${denPlain}Accept</button></div>`;
+}
+const TERMS_PAGES = {
+  rules: ['Community rules', [['Be kind', 'Friendly words only. No insults, bullying, threats or hate.'], ['No rude words', 'The filter stops them. Trying again and again pauses your chat.'],
+    ['Stay safe', 'Never share passwords, phone numbers, addresses or photos. The team never asks for your password.'], ['Play fair', 'No cheats, bots, using bugs on purpose, selling or sharing accounts.'],
+    ['Reports', 'Tap ⋯ on a message to report it. A person checks every report before any warning.'], ['Warnings', 'Chat closes for 1 day, 3 days, a week, then for good. You can still read it.'],
+    ['False reports', 'Reporting someone who did nothing wrong, again and again, breaks the rules too.']]],
+  terms: ['Terms of Use', [['The game', 'Wings of Wonder is a free game in a closed test. Things may change or reset while we test.'], ['Your account', 'Keep your password secret. One person per account.'],
+    ['Game items', 'Gold, Moon Pearls, prisms and items are game content, not money. They cannot be sold or traded for real money.'], ['Purchases', 'Real payments are not connected in this test.'],
+    ['Behaviour', 'Follow the Community rules. Chat can be paused and accounts closed for breaking them.'], ['Age', 'Players under 13 play with a parent\'s permission.'],
+    ['Changes', 'When these terms change, the game shows the new version first.']]],
+  privacy: ['Privacy Policy', [['What we keep', 'Account name, password (stored scrambled, nobody can read it), your heroes and saves, chat lines, reports and play time.'],
+    ['Why', 'To run the game, keep your progress safe, show rankings and keep the chat safe.'], ['What we never do', 'No selling of data, no ad tracking, no contacts, photos or location.'],
+    ['As a guest', 'Everything stays in this browser on this device.'], ['Your choice', 'Ask the team to delete your account and data at any time.'],
+    ['Children', 'We keep only what the game needs. A parent can ask what is stored.']]]
+};
+function termsPage(k) { const [t, rows] = TERMS_PAGES[k] || TERMS_PAGES.rules;
+  popup(`<h2>${t}</h2><div class="tm-page">${rows.map(([h, x]) => `<p><b>${h}</b>${x}</p>`).join('')}</div><small class="tm-date">Closed test version · ${TERMS_DATE}</small>
+    <div class="tm-tabs">${Object.entries(TERMS_PAGES).filter(([q]) => q !== k).map(([q, [n]]) => `<button onclick="termsPage('${q}')">${denPlain}${n}</button>`).join('')}</div>`); }
 // Account sign-in at game entry (2026-12-21, user photo of the reference's login: Guest / Apple / Facebook / Account login;
 // "accounts are switched when you enter the game"). Without a game server only the guest account works: the heroes stay in this browser.
 // Apple, Google and Facebook are shown with "Soon" and start working once the server is connected. Stored per device in localStorage
