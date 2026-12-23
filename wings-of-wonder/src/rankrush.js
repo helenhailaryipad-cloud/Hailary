@@ -147,11 +147,11 @@ function rrBack() { go(['aegisRoom', 'wingRoom', 'soulRoom', 'holyRoom', 'cityCo
 function rrIco(id, n) { return `<button class="rr-it" onclick="bagOpen('i:${id}')">${denPlain}${bagIcon(id)}${n > 1 ? `<b>${fmt(n)}</b>` : ''}</button>`; }
 function rrItems(it) { return Object.entries(it || {}).map(([id, n]) => rrIco(id, n)).join(''); }
 function rrClock(ms) { const t = Math.max(0, Math.floor(ms / 1000)); return [Math.floor(t / 3600), Math.floor(t % 3600 / 60), t % 60].map(x => String(x).padStart(2, '0')).join(':'); }
-function rrState() { if (typeof RankRush === 'undefined' || !S) return; const had = RankRush.data(S), was = had && had.d !== RankRush.day() && had.n && !had.paid; RankRush.state(S); if (was) { save(); const l = S.rrush.last; toast(l && l.b >= 0 ? 'Ranking Rush: No.' + l.rank + ' · rewards in the mail' : 'Ranking Rush closed: no bracket reached'); } }
+function rrState() { if (typeof RankRush === 'undefined' || !S) return; const had = RankRush.data(S), was = had && had.d !== RankRush.day() && had.n && !had.paid; RankRush.state(S); if (was) { save(); const l = S.rrush.last; toast(l && l.b >= 0 ? 'Ranking Rush: No.' + l.rank + ' · rewards in the mail' : 'Ranking Rush ended · no prize this time'); } }
 function showRankRush() {
   if (typeof bagArtVars === 'function') bagArtVars();
   rrState();
-  const th = RankRush.theme(), r = RankRush.rank(S), unit = RankRush.unitOf(th), lead = r.rank === 1 && r.n ? { name: S.name || 'You', n: r.n } : r.field[0];
+  const th = RankRush.theme(), r = RankRush.rank(S), unit = RankRush.unitOf(th), lead = r.rank === 1 && r.n ? { name: heroNm(), n: r.n } : r.field[0];
   const top = `<div class="rr-top"><button class="rr-back" data-back onclick="rrBack()" aria-label="Back">‹</button><span class="rr-wal"><img src="${artPath('ui-pearl')}" alt="">${fmt(S.pearls || 0)}</span></div>`;
   const nav = `<div class="rr-nav">${[['rank', th.name.replace(' Ranking', '') + ' Ranking', RankRush.used(S) < RankRush.min(th, 3)], ['pack', 'Diamond Pack', false], ['task', 'Activeness', RankRush.due(S)]].map(([k, l, dot]) => `<button class="${rrTab === k ? 'on' : ''}" onclick="rrTab='${k}';showRankRush()">${denPlain}${l}${dot ? '<i class="wg-dot"></i>' : ''}</button>`).join('')}</div>`;
   let body = '';
@@ -179,7 +179,7 @@ function rrClaimAll() { const sum = {}; RankRush.tasks.forEach((_, i) => { const
 function rrPop(html) { popup(`<div class="rr-pop">${html}</div>`); $('#modal').classList.add('bw-pop', 'rr-mpop'); }
 function rrFace() { try { return typeof reinaFaceUrl === 'function' && reinaFaceUrl() || artPath('reina-avatar'); } catch { return artPath('reina-avatar'); } }
 function rrRanking() {
-  const th = RankRush.theme(), r = RankRush.rank(S), me = { name: S.name || 'You', n: r.n, me: true }, list = r.field.map(x => ({ ...x }));
+  const th = RankRush.theme(), r = RankRush.rank(S), me = { name: heroNm(), n: r.n, me: true }, list = r.field.map(x => ({ ...x }));
   list.splice(r.rank - 1, 0, me); const face = x => `<img src="${x.me ? rrFace() : artPath('arena-fig-' + x.fig)}" alt="">`;
   const pod = [1, 0, 2].map(i => list[i] ? `<div class="rr-pod p${i + 1}">${face(list[i])}<i>${i + 1}</i><b>${list[i].name}${list[i].me ? '' : ' <small>AI</small>'}</b><span>Used: ${fmt(list[i].n)}</span></div>` : '').join('');
   const rows = list.slice(3, 20).map((x, k) => `<li class="${x.me ? 'me' : ''}"><i>${k + 4}</i>${face(x)}<span>${x.name}${x.me ? '' : ' <small>AI</small>'}${x.push ? ' <em class="rr-push">⚡ last push</em>' : ''}</span><b>Used: ${fmt(x.n)}</b></li>`).join('');
@@ -210,7 +210,7 @@ function rrHint(id, from) {
 }
 function rrTabTag(id) { return typeof RankRush !== 'undefined' && RankRush.theme().id === id ? '<i class="rr-tabtag">Ranking Rush</i>' : ''; }
 function rankRushHome() {
-  if (typeof RankRush === 'undefined' || !S) return ''; const th = RankRush.theme(), r = RankRush.rank(S), lead = r.rank === 1 && r.n ? S.name || 'You' : r.field[0].name;
+  if (typeof RankRush === 'undefined' || !S) return ''; const th = RankRush.theme(), r = RankRush.rank(S), lead = r.rank === 1 && r.n ? heroNm() : r.field[0].name;
   return `<button class="city-rush" onclick="rankRushOpen('rank','home')" aria-label="Ranking Rush"><img src="${artPath(th.art)}" alt=""><b>${th.name.replace(' Ranking', '').replace('Hallowed Weapon', 'Hallowed')}<br>No.1</b><span>${lead}</span><i data-rr-home>${rrClock(RankRush.ends() - Date.now())}</i>${RankRush.due(S) ? '<em class="city-notice">!</em>' : ''}</button>`;
 }
 if (typeof setInterval === 'function' && typeof document !== 'undefined') setInterval(() => { const el = document.querySelector('[data-rr-home]'); if (el) el.textContent = rrClock(RankRush.ends() - Date.now()); }, 1000);

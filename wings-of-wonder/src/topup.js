@@ -436,7 +436,7 @@ function festNews(tab = festNewsTab) {
   const f = Topup.festFill(Topup.festState(S)), names = ['Mawi', 'Orrin', 'Sela', 'Brisk', 'Lumi', 'Tavi', 'Corin', 'Fen', 'Juno', 'Wren'], base = [60, 300, 680, 1280, 1980], seed = Topup.festPeriod() * 97 + Math.floor(Date.now() / 36e5);
   const line = (who, ai, b, m, g) => `<p><b>${who}</b>${ai ? ' <i>AI</i>' : ''}: a ${fmt(b)}-prism top-up spun a lucky <em>${m}×</em> and came back as <b>${fmt(g)}</b> prisms!</p>`;
   const ai = Array.from({ length: 10 }, (_, i) => { const k = (seed * 31 + i * 17) % 997, b = base[k % 5], t = Topup.wheelTiers.findIndex(x => (Topup.prismPacks.find(p => p.eur === x.eur) || {}).prisms === b), odds = Topup.wheelOddsOf(t); let r = (k * 7919 % 100) / 100 * odds.reduce((a, c) => a + c, 0), j = 0; while (r >= odds[j] && j < 7) { r -= odds[j]; j++; } const m = Topup.wheel[j]; return line(names[k % names.length], true, b, m, Math.ceil(b * m - 1e-9)); }).join('');
-  const mine = f.rl.map(([b, m, g]) => line(esc(S.name || 'Reina'), false, b, m, g)).join('') || '<p class="tp-nonews">No spins yet. A single top-up of a tier gives a spin.</p>';
+  const mine = f.rl.map(([b, m, g]) => line(esc(heroNm()), false, b, m, g)).join('') || '<p class="tp-nonews">No spins yet. A single top-up of a tier gives a spin.</p>';
   popup(`<div class="tp-news"><h2>Lucky Star</h2><div class="tp-nlist">${tab === 'server' ? ai : mine}</div><div class="tp-ntabs"><button class="${tab === 'server' ? 'on' : ''}" onclick="festNews('server')">${denPlain}Server-wide News</button><button class="${tab === 'mine' ? 'on' : ''}" onclick="festNews('mine')">${denPlain}My News</button></div></div>`); $('#modal').classList.add('bw-pop');
 }
 

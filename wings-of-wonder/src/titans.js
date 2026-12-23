@@ -874,7 +874,7 @@ function tiPop(html) { popup(`<div class="ti-pop">${html}</div>`); $('#modal').c
 function tiPasCard(tid, j) {
   const t = Titans.get(tid), lv = Titans.pasLv(S, tid);
   const [name, ic, text] = j === 0 ? ["Titan's Chorus", t.gold ? 10 : 0, `All stats of every assisting titan +${tiN(Titans.pasVal(t.chorus, lv))}% (their rune stones included)`]
-    : (([k, val, nm]) => [nm, Titans.pas[k].icon, `${S.name}'s ${Titans.pas[k].label} +${tiN(Titans.pasVal(val, lv))}${Titans.pas[k].pct ? '%' : ''}`])(t.pas[j - 1]);
+    : (([k, val, nm]) => [nm, Titans.pas[k].icon, `${heroNm()}'s ${Titans.pas[k].label} +${tiN(Titans.pasVal(val, lv))}${Titans.pas[k].pct ? '%' : ''}`])(t.pas[j - 1]);
   tiPop(`<div class="ti-pc">${tiPas(ic, 'big')}<div><b>${esc(name)}</b><em>Passive · Lv.${lv}</em></div></div><h4>Skill Description</h4><p class="ti-l">${esc(text)}</p>
    <h4>Activation</h4><p class="ti-l">Summon ${esc(t.name.split(',')[0])} to receive it. Lv. rises with the levels of its rune stones (Lv. 5 max, +${Titans.pasLvStep * 100}% a level).</p>`);
 }

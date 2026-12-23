@@ -155,7 +155,7 @@ const Vow = {
 // VOW_UI
 let vowTab = 'main', vowTimer = 0, vowSel = { gift: 'rose', n: 1, to: '', msg: '' }, vowFind = 'Friends', vowVenue = null;
 const vwFolk = () => (typeof WonderGear !== 'undefined' ? WonderGear.socialById : {}) || {};
-function vwName(id) { return id === 'me' ? (S.name || 'Reina') : vwFolk()[id]?.name || id; }
+function vwName(id) { return id === 'me' ? heroNm() : vwFolk()[id]?.name || id; }
 function vwFace(id) { return typeof folkFace === 'function' ? folkFace(id) : ''; }
 function vwIco(k, cls = '') { const n = Vow.icons.indexOf(k); return `<i class="vw-ico ${cls}" style="background-position:${(n % 4) / 3 * 100}% ${Math.floor(n / 4) * 100}%"></i>`; }
 function vwNav(n) { return `<i class="vw-nico" style="background-position:${(n % 3) / 2 * 100}% ${Math.floor(n / 3) * 100}%"></i>`; }
@@ -216,7 +216,7 @@ function vowSubTabs() {
 }
 function vowListScroll(el) { el.parentElement?.classList.toggle('end', el.scrollTop + el.clientHeight >= el.scrollHeight - 4); }
 function vowMain(v) {
-  const me = Vow.score(v), mine = v.partner ? { me: true, names: [S.name || 'Reina', vwName(v.partner)], score: me } : null, rows = Vow.board(v.day, Date.now(), mine);
+  const me = Vow.score(v), mine = v.partner ? { me: true, names: [heroNm(), vwName(v.partner)], score: me } : null, rows = Vow.board(v.day, Date.now(), mine);
   const list = rows.map(r => { const c = r.couple, badge = r.no <= 3 ? `<i class="vw-badge" style="background-position:${(r.no - 1) * 50}% 0"><b>${r.no}</b></i>` : `<i class="vw-no">No.${r.no}</i>`;
     return `<div class="vw-row ${c?.me ? 'me' : ''} ${r.no <= 3 ? 'top' : ''}">${badge}<div><b>${c ? esc(c.names[0]) + ' <u>♥</u> ' + esc(c.names[1]) + (c.ai ? ' <small>AI</small>' : '') : 'Vacant'}</b><span>${c ? fmt(c.score) + ' pts' : 'Reach ' + fmt(r.need) + ' Points to get ranked'}</span></div></div>`; }).join('');
   const body = `<div class="vw-stage"><img class="vw-hero" src="${reinaLookPath(false)}" alt="Reina">${v.partner ? `<span class="vw-pair">${vwFace(v.partner)}<b>${esc(vwName(v.partner))} <small>AI</small></b></span>` : ''}</div>
@@ -259,7 +259,7 @@ function vowWitness(v) {
   $('#main').innerHTML = vowChrome('Oath Witness', 'A sincere oath, witnessed by all', body);
 }
 function vpHead(t) { return `<div class="vp-head"><h2>${t}</h2><span class="vp-petal l"></span><span class="vp-petal r"></span></div>`; }
-function vpPair(v, sub) { const p = v.partner; return `<div class="vp-pair"><span class="vp-face me">${portrait('reina')}</span><i>♥</i><span class="vp-face">${p ? vwFace(p) : '<b class="vp-q">?</b>'}</span><p><b>${p ? esc(S.name || 'Reina') + ' &amp; ' + esc(vwName(p)) : 'No partner yet'}</b><small>${sub}</small></p></div>`; }
+function vpPair(v, sub) { const p = v.partner; return `<div class="vp-pair"><span class="vp-face me">${portrait('reina')}</span><i>♥</i><span class="vp-face">${p ? vwFace(p) : '<b class="vp-q">?</b>'}</span><p><b>${p ? esc(heroNm()) + ' &amp; ' + esc(vwName(p)) : 'No partner yet'}</b><small>${sub}</small></p></div>`; }
 function vowBondPop() {
   const v = vowState(), p = v.partner, lk = Vow.lockLevel(v.lock), now = Vow.lockBonus(lk.lv), next = Vow.lockBonus(Math.min(Vow.lockMax, lk.lv + 1));
   popup(`<div class="vp vp-bond">${vpHead('Partner Bond')}${vpPair(v, p ? 'Bond this event: ' + fmt(v.bond) + ' intimacy · team ' + fmt(Vow.score(v)) + ' pts' : 'One partner per event')}
@@ -332,7 +332,7 @@ function vowFindPop(tab = vowFind) {
   const empty = tab === 'Guild' && !g ? 'Join a guild to meet its members.' : tab === 'Cross-Server' ? 'Nobody from other realms yet — everyone in Sky Garden is an AI adventurer.' : 'No one here yet. Try another tab.';
   const list = ids.length ? ids.map(id => `<div class="vp-card ${v.partner === id ? 'is' : ''}"><span class="vp-face">${vwFace(id)}</span><div class="vp-info"><b>${esc(vwName(id))}<small>AI</small><em>Lv. ${lv(id)}</em></b><span class="vp-hearts">${vowHearts(id)}</span><span class="vp-tag">${VOW_TAGS[id] || 'Brave adventurer'}</span></div>${v.partner === id ? '<span class="vp-bonded">♥ Bonded</span>' : `<button class="vp-invite" ${v.partner ? 'disabled' : ''} onclick="vowInvite('${id}')">${denPlain}Invite</button>`}</div>`).join('')
     : `<p class="vp-empty">${empty}</p>`;
-  const head = v.partner ? `<div class="vp-pair"><span class="vp-face me">${portrait('reina')}</span><i>♥</i><span class="vp-face">${vwFace(v.partner)}</span><p><b>${esc(S.name || 'Reina')} &amp; ${esc(vwName(v.partner))}</b><small>Your vow for this event</small></p></div>`
+  const head = v.partner ? `<div class="vp-pair"><span class="vp-face me">${portrait('reina')}</span><i>♥</i><span class="vp-face">${vwFace(v.partner)}</span><p><b>${esc(heroNm())} &amp; ${esc(vwName(v.partner))}</b><small>Your vow for this event</small></p></div>`
     : `<p class="vp-lead">Choose a ${vowMate()} to share your vow with in this event. Mutual gifts count double!</p>`;
   popup(`<div class="vp vp-find"><div class="vp-head"><h2>Searching Partner</h2><span class="vp-petal l"></span><span class="vp-petal r"></span></div>${head}
    <div class="vp-tabs">${['Friends', 'Nearby', 'Guild', 'Cross-Server'].map(t => `<button class="${t === tab ? 'on' : ''}" onclick="vowFindPop('${t}')">${denPlain}${t}</button>`).join('')}</div>

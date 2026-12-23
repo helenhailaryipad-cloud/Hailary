@@ -236,7 +236,7 @@ function allyHelpGo(k) {
 }
 function allyFightView() {
   const p = allyPlay, r = p.out.ally;
-  const team = [['me', S.name], [r.id, r.name], [r.mate, folk(r.mate)?.name || '']];
+  const team = [['me', heroNm()], [r.id, r.name], [r.mate, folk(r.mate)?.name || '']];
   $('#main').innerHTML = `<section class="ah-room ah-fight" style="--ah-bg:url('${artPath(r.d.art || r.d.id)}')">
     <div class="ah-top"><button class="ah-back" data-back aria-label="Back to the board" onclick="allySkip()">‹</button><h2>${esc(r.d.name)}</h2><span class="ah-pill">Helping ${esc(r.name)} <small>AI</small></span></div>
     <div class="ah-bars"><div class="ah-hb me"><b>Team <small>3/3</small></b><i><u id="ahTeam"></u></i></div><span class="ah-vs">VS</span><div class="ah-hb foe"><b>T${r.d.tier} ${esc(r.d.boss)}</b><i><u id="ahFoe"></u></i></div></div>

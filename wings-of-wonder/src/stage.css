@@ -24436,3 +24436,77 @@ html body[data-screen=defense] #stage #main .game-layout{padding-top:6px!importa
 #onPill{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 74px);transform:translate(-50%,160%);z-index:100000}
 #onPill{opacity:0;visibility:hidden;transform:translate(-50%,12px);transition:opacity .25s,transform .25s,visibility .25s}
 #onPill.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
+
+/* Polish 2026-12-23 (user: "bigger font, readable text"): Upgrade Hall cards bigger on wide stages, Mini Games hub wider on the iPad */
+@media (min-width:640px){
+ .ph-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+ .ph-pic{width:96px;height:96px}
+ .ph-card b{font-size:17px}
+ .ph-card small{font-size:14px}
+ body[data-screen=games] #stage #main>.mg-hub{width:min(720px,100%)!important}
+}
+/* A bottom bar left holding only the back button (pinned top left) draws nothing (Totem War / Sky Contest pages showed an empty ivory strip) */
+#main .satchel-nav:not(:has(> :not([data-back]))){background:none!important;border:0!important;box-shadow:none!important;pointer-events:none}
+#main .satchel-nav:not(:has(> :not([data-back]))) [data-back]{pointer-events:auto}
+#stage #main .cat-room .cat-tabs button{height:auto!important;max-height:none!important;overflow:visible}
+.cat-tabs span{line-height:1.25!important;overflow:visible!important}
+/* Companion room on a phone: stats on top, the upgrade block under them (the two columns squeezed the stat names into two lines) */
+@media (max-width:560px){
+ #main .comp-room{grid-template-columns:minmax(0,1fr)!important}
+ #main .comp-room .comp-panel{grid-template-columns:minmax(0,1fr)!important;width:auto!important;max-width:100%}
+ #main .comp-room .comp-stats>div{grid-template-columns:1fr auto auto!important}
+}
+/* Wonder Album on a phone: the card keeps only its name (one line); "Obtain" is said in the card panel below */
+@media (max-width:560px){
+ .al-card .al-obt{display:none!important}
+ .al-card .al-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px!important}
+}
+html body #stage #main .satchel-top>strong{min-width:0!important;flex:0 1 auto!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Starform / Wonder Bloom / Starmask power on the ivory plate: dark ink (pale gold on ivory could hardly be read) */
+html body #stage #main .fm-room .fm-stage .wg-cp,html body #stage #main .fm-room .wg-cp{color:#7a3e10!important;-webkit-text-fill-color:#7a3e10!important;text-shadow:none!important}
+html body #stage #main .sm-room [class*=cp]:not(.sm-cpanel){text-shadow:none}
+/* Warehouse on a phone: the room never grows wider than the screen (the hint line pushed it to 448 px and hid Devour and a grid column) */
+#main section.satchel.vault{grid-template-columns:minmax(0,1fr)}
+#main .vault-hint{flex-wrap:wrap;min-width:0}
+@media (max-width:560px){html body #stage #main .spirit-room>nav.spirit-nav button:not([data-back]),html body[data-screen=cityGameplay] #stage #main .spirit-nav button:not([data-back]){white-space:normal!important;line-height:1.05;text-align:center}}
+/* the room title beside the pinned back button takes real room (margin), so on a phone it shrinks instead of running under the wallet */
+html body:is([data-screen=cityBag],[data-screen=cityContest],[data-screen=cityCraft],[data-screen=cityDevour],[data-screen=cityForge],[data-screen=cityGameplay],[data-screen=cityGuild],[data-screen=citySkin],[data-screen=citySocial],[data-screen=citySummon],[data-screen=cityVault],[data-screen=cityExplore]) #stage #main .satchel-top>strong{translate:none;margin-left:72px!important}
+@media (max-width:480px){html body:is([data-screen=cityBag],[data-screen=cityCraft],[data-screen=cityVault],[data-screen=cityDevour]) #stage #main .satchel-top>strong{display:none}
+ html body:is([data-screen=cityBag],[data-screen=cityCraft],[data-screen=cityVault],[data-screen=cityDevour]) #stage #main .satchel-top{justify-content:flex-end}}
+/* Cloud War tools: the back button lives top left now, so the six tools share the whole bottom line (on a phone their captions ran into each other) */
+html body #stage #main .cloud-war .cloud-actions{padding-left:2%!important;padding-right:2%;justify-content:space-between}
+html body #stage #main .cloud-war .cloud-actions button.cloud-tool{flex:1 1 0;width:auto!important;max-width:84px;line-height:1.05}
+/* Home captions one step bigger (2026-12-23, user: "bigger, readable text") */
+html body #stage #main .city-hud{--hcap:clamp(11px,1.85cqw,16px)}
+@media (max-width:700px){html body #stage #main .city-hud{--hcap:clamp(9px,1.7cqw,13.5px)}}
+@media (max-width:500px){html body #stage #main .city-hud button.city-clock{display:none}}
+/* Upgrade rooms on a phone: stats and the upgrade block share the width (the upgrade column ran past the panel's right edge) */
+@media (max-width:560px){
+ html body #stage #main .wg-room .wg-row2{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)!important;gap:6px}
+ html body #stage #main .wg-room .wg-stats li{grid-template-columns:minmax(0,1fr) auto auto!important;column-gap:4px}
+}
+/* Guide on a phone: a narrower tab column, a smaller picture and Go, so each card's text has room (it ran one word a line) */
+@media (max-width:560px){
+ #stage .gd2-body>.gd2-tabs{width:72px}
+ #stage .gd2-body>.gd2-tabs .gd2-tab{min-height:70px;padding:4px 2px}
+ #stage .gd2-body>.gd2-tabs .gd2-tab img{width:36px!important;height:36px!important}
+ #stage .gd2-body>.gd2-tabs .gd2-tab span{font-size:12px!important}
+ #stage .gd2-pic{width:46px;height:46px}
+ #stage #main .gd2-go{font-size:15px;padding:8px 10px;min-width:0}
+ #stage .gd2-card{gap:8px;padding:8px}
+}
+/* Titles never hide under the pinned back button (phone) */
+html body #stage #main .gl-top>h2,html body #stage #main .rc-top>h2{margin-left:78px!important}
+html body #stage #main .gq-banner>h2{padding-left:58px!important}
+@media (max-width:560px){html body #stage #main .pairs-lobby>h1{padding-left:56px;padding-right:8px;font-size:min(9cqw,40px)!important}
+ html body #stage #main .rl-v2 .rl-title,html body[data-screen=dungeons] #stage #main .rl-dg .rl-name{padding-left:52px}}
+@media (max-width:560px){html body #stage #main .rl-v2 .rl-head{padding-left:66px;padding-right:56px}html body #stage #main .rl-v2 .rl-head h2{font-size:min(5.4cqw,22px)!important}}
+/* One readable toast everywhere: 16 px on one or two lines, never a tall narrow box */
+html body #toast.toast{font:700 16px/1.3 Arial,sans-serif!important;width:max-content!important;max-width:min(90vw,520px)!important;min-width:0!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;text-align:center;padding:10px 18px!important}
+/* Phone: Zephyr storm note wraps inside the stage, Treasure Hunt tools and the Wing Atelier price stay on screen */
+@media (max-width:560px){
+ html body #stage #main .zc-storm{white-space:normal!important;left:1.5cqh;right:1.5cqh;text-align:center;font-size:13px!important}
+ html body #stage #main .th-tools{gap:4px}html body #stage #main .th-tools button{min-width:0!important;padding-left:4px!important;padding-right:4px!important}
+ html body #stage #main .atl-buy{flex-wrap:wrap;justify-content:flex-end;min-width:0}html body #stage #main .atl-buy>button{min-width:0!important;padding-left:14px!important;padding-right:14px!important}
+}
+@media (max-width:560px){html body #stage #main .th-bar{padding-right:8px!important;gap:6px}html body #stage #main .th-bar>button{min-width:0!important;padding-left:12px!important;padding-right:12px!important}}

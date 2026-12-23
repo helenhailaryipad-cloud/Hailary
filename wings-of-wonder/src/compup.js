@@ -609,7 +609,7 @@ function cuUpgradeBody(key) {
   const c = CompUp.comp(S, key), v = CompUp.state(S), mat = WonderGear.companionMat[key], have = WonderGear.bagCount(S, mat), need = CompUp.need(c.level), x = v.x[key] || 0;
   const now = CompUp.slot(S, key), nx = c.level < CompUp.lvMax ? cuPreview(key, t => { t.companions = { ...(t.companions || {}), [key]: { ...CompUp.comp(t, key), level: c.level + 1 } }; }) : null;
   const why = CompUp.upgradeWhy(S, key), gold = !have && c.level < CompUp.goldUnder;
-  const charms = CompUp.charmsOf(key).map((ch, i) => `<button class="cu-charm" onclick="cuCharmCard('${key}',${i})">${denPlain}${bagIcon(ch.id)}<b>${fmt(CompUp.used(S, key, i))}/${fmt(CompUp.limit(S, key, i))}</b>${!CompUp.charmWhy(S, key, i) ? '<i class="cu-dot"></i>' : ''}</button>`).join('');
+  const charms = CompUp.charmsOf(key).map((ch, i) => `<button class="cu-charm" onclick="cuCharmCard('${key}',${i})">${denPlain}${bagIcon(ch.id)}<b>${cuShort(CompUp.used(S, key, i))}/${cuShort(CompUp.limit(S, key, i))}</b>${!CompUp.charmWhy(S, key, i) ? '<i class="cu-dot"></i>' : ''}</button>`).join('');
   const skills = CompUp.skills[key].map((sk, i) => { const n = CompUp.skillLv(c.level, i, key); return `<button class="cu-skill${n ? '' : ' off'}" onclick="cuSkillCard('${key}',${i})" aria-label="${esc(sk[0])}">${denPlain}${cuSkillArt(key, i)}${CompUp.fixed(key) ? (n ? '' : `<b>Lv.${CompUp.skillAtOf(key, i)}</b>`) : n ? `<b>Lv.${n}</b>` : `<b>Lv.${CompUp.skillAt[i]}</b>`}</button>`; }).join('');
   return { strip: `<div class="cu-charms cu-skillrow"><div class="cu-sks">${skills}</div><div class="cu-chs">${charms}</div></div>`,
     stats: cuRows(now.stats, nx && nx.stats) + `<div><b>${WonderGear.companionTypes[key].name} Stats</b><span>${cuNum(now.pct)}%</span><em></em></div>`,
@@ -975,3 +975,4 @@ function cuPrivRibbon() {
   const on = CompUp.privOn(S);
   return `<button class="cu-privbon${on ? ' on' : ''}" onclick="cuOffers('priv')">${denPlain}<span>Privilege Bonus<b>${CompUp.privPct}%</b></span><i>${on ? '✓' : 'Go<br>Now'}</i></button>`;
 }
+function cuShort(n) { n = +n || 0; return n >= 1e4 ? Math.round(n / 1e3) + 'K' : n >= 1e3 ? (Math.floor(n / 100) / 10) + 'K' : String(n); }

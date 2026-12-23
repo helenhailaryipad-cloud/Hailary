@@ -722,7 +722,7 @@ function warPick(n){warFaction=n;cityContest()}
 function warStop(){if(warTimer){clearInterval(warTimer);warTimer=0}}
 function contestEnter(){
  const r=WonderGear;warStop();warPaid=r.warStart(S);if(warPaid)save();
- warGame=r.warNew(warFaction,Math.random,typeof Pvp==='object'?Pvp.from(stats(),S.name,S):null);contestPage='Fight';cityContest();
+ warGame=r.warNew(warFaction,Math.random,typeof Pvp==='object'?Pvp.from(stats(),heroNm(),S):null);contestPage='Fight';cityContest();
  warTimer=setInterval(warTick,warFast?250:500);
 }
 function warSpeed(){warFast=!warFast;if(warTimer){clearInterval(warTimer);warTimer=setInterval(warTick,warFast?250:500)}warPaint()}
@@ -795,7 +795,7 @@ function cityContest(){
  if(contestPage==='Fight'){
   const g=warGame;
   $('#main').innerHTML=`<section class="satchel tw tw-fight"><div class="tw-top">${r.warFactions.map((f,i)=>`<span class="tw-score ${i===g.faction?'mine':''}" style="--tone:${f.color}">${warIcon(4+i)}<b>0</b></span>`).join('')}<span class="tw-clock"><b class="tw-time"></b><small class="tw-next"></small></span></div>
-  <div class="tw-field" style="background-image:url('${artPath('comp-war-field')}')">${g.totems.map((t,i)=>`<button class="tw-totem" aria-label="${r.warFactions[i].name} totem" style="left:${t.x}%;top:${t.y}%" onpointerdown="warSend(${i})">${denPlain}<b class="tw-ring"></b>${warIcon(t.owner)}<i class="tw-hp"></i></button>`).join('')}${g.fighters.map(f=>`<span class="tw-f ${f.hero?'tw-me':''}" style="left:${f.x}%;top:${f.y}%;--tone:${r.warFactions[f.faction].color}">${portrait(['reina','nyra','kael','pip','vesper','briar','orin'][f.face])}<i class="tw-hp"></i><i class="sb-pop tw-pop"></i>${f.hero?'<b>'+esc(S.name||'Reina')+'</b>':''}</span>`).join('')}</div>
+  <div class="tw-field" style="background-image:url('${artPath('comp-war-field')}')">${g.totems.map((t,i)=>`<button class="tw-totem" aria-label="${r.warFactions[i].name} totem" style="left:${t.x}%;top:${t.y}%" onpointerdown="warSend(${i})">${denPlain}<b class="tw-ring"></b>${warIcon(t.owner)}<i class="tw-hp"></i></button>`).join('')}${g.fighters.map(f=>`<span class="tw-f ${f.hero?'tw-me':''}" style="left:${f.x}%;top:${f.y}%;--tone:${r.warFactions[f.faction].color}">${portrait(['reina','nyra','kael','pip','vesper','briar','orin'][f.face])}<i class="tw-hp"></i><i class="sb-pop tw-pop"></i>${f.hero?'<b>'+esc(heroNm())+'</b>':''}</span>`).join('')}</div>
   <div class="tw-panel"><div class="tw-mine">${warIcon(4+g.faction)}<b>0</b><small>${warPaid?'your points':'practice'}</small><button class="tw-auto" aria-pressed="true" onpointerdown="warSend(-1)">${denPlain}Auto</button><button class="tw-fast" aria-pressed="${warFast}" onclick="warSpeed()">${denPlain}×2</button><button class="tw-skip" onclick="warSkip()">${denPlain}Skip</button></div>
   <p class="tw-quest"></p><i class="tw-bar"><u></u></i></div>
   <div class="satchel-nav well-nav"><button data-back aria-label="Leave the fight" onclick="contestLeave()">‹</button></div></section>`;
@@ -2492,7 +2492,7 @@ function cloudBattleView(){
   for(let i=nums.length-1;i>=0;i--){const n=nums[i],a=(t-n.at)/.9;if(a>=1){nums.splice(i,1);continue}ctx.save();ctx.globalAlpha=1-a;ctx.font=`900 ${n.word?18:n.big?30:n.pet||n.spark||n.heal?16:20}px Georgia`;ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle=n.foe?'#5a1040':'#3a1a00';ctx.fillStyle=n.word||(n.foe?'#ffb0e0':n.heal?'#b6ffbf':n.spark?'#9be8ff':n.pet?'#bff4ff':n.big?'#ffe27a':'#fff4d0');const txt=typeof n.n==='number'?fmt(n.n):n.n;ctx.strokeText(txt,n.x,n.y-40*a);ctx.fillText(txt,n.x,n.y-40*a);ctx.restore()}
   number.textContent=Math.ceil(hp*100)+'%';bar.value=Math.round(hp*1000);
   const left=Math.max(0,Math.ceil((c.start+c.dur-wall)/1000));clock.textContent=riding?'riding…':c.done?'won':Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+' left';
-  status.textContent=riding?'Pathfinding to '+cloudBossName(slot):c.done?'Victory!':(S.name||'Reina')+' · '+Math.max(40,100-Math.round(cloudFightP(c,wall)*35))+'% HP · auto-fighting';
+  status.textContent=riding?'Pathfinding to '+cloudBossName(slot):c.done?'Victory!':heroNm()+' · '+Math.max(40,100-Math.round(cloudFightP(c,wall)*35))+'% HP · auto-fighting';
   const cd=Math.ceil((c.burstAt-wall)/1000);burst.disabled=riding||c.done||cd>0;burst.lastChild.textContent=cd>0?'Celestial Arrow · '+cd+'s':'Celestial Arrow';
   if(c.done&&!shownDone){shownDone=true;const {gain,loot}=c.result;bagArtVars();canvas.parentElement.insertAdjacentHTML('beforeend',`<div class="cloud-floating-loot" role="status">${loot?'<div class="bag-gains">'+cloudItems(loot)+'</div>':''}<strong>+${cloudEnemyScore[role]} territory points · ${gain?'−'+gain+' Carnage Points':'no Carnage Points left today: no rewards'}</strong></div>`);const hall=body.querySelector('.cloud-hall');if(hall)hall.outerHTML=cloudHall(index,-1)}
   requestAnimationFrame(frame);

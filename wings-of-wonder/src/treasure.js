@@ -455,7 +455,7 @@ function thRankPop() {
   const rows = list.slice(0, 30).map((x, i) => `<li><span class="th-rk">${i + 1}</span><b>${esc(x.name)} <i class="th-ai">AI</i></b><em>${x.laps} laps</em></li>`).join('');
   const tiers = Treasure.ranks.map(t => `<div class="th-tier${rank >= t.from && rank <= t.to ? ' on' : ''}"><b>No.${t.from}${t.to > t.from ? '–' + t.to : ''}</b><div class="bag-gains">${thGains({ items: t.give })}</div></div>`).join('');
   thPop(`<div class="th-pop th-wide"><div class="th-ph">${thIcon('grand', 'big')}<div><h2>Explorers' Ranking</h2><small>Most laps this event · ends in ${thClock(Treasure.ends(v.period) - now)}</small></div></div>
-    <ol class="th-list">${rows}</ol><div class="th-me"><span class="th-rk">${rank || '–'}</span><b>${esc(S.name || 'You')}</b><em>${v.laps} laps</em></div>
+    <ol class="th-list">${rows}</ol><div class="th-me"><span class="th-rk">${rank || '–'}</span><b>${esc(heroNm())}</b><em>${v.laps} laps</em></div>
     <h3 class="th-h3">Ranking rewards (by mail when the event ends)</h3><div class="th-tiers">${tiers}</div>
     <button class="th-ok" onclick="$('#modal').close()">${denPlain}Close</button></div>`);
 }

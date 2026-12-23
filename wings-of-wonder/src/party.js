@@ -498,13 +498,13 @@ function partyPacksPop() {
 function partyBuyPack(id) { const give = Party.buyPack(S.party, S, id); if (!give) return toast('Not enough prisms or sold out'); partyPay(give); save(); wallet(); partyPacksPop(); toast('Pack bought'); }
 function partyRankPop() {
   const v = S.party, list = Party.field(v.period).map(x => ({ ...x, me: false }));
-  if (v.best) list.push({ name: S.name || 'Reina', score: v.best, at: v.bestAt, me: true });
+  if (v.best) list.push({ name: heroNm(), score: v.best, at: v.bestAt, me: true });
   list.sort((a, b) => b.score - a.score || a.at - b.at);
-  const row = (x, i) => `<div class="pp-rk ${x.me ? 'me' : ''}"><b>${i + 1}</b><span>${x.me ? (S.name || 'Reina') : x.name + ' <small>AI</small>'}</span><em>${fmt(x.score)}</em></div>`;
-  const pod = [1, 0, 2].map(i => list[i] ? `<div class="pp-pod p${i + 1}"><i>${i + 1}</i><b>${list[i].me ? (S.name || 'Reina') : list[i].name}</b><small>${list[i].me ? '' : 'AI · '}${fmt(list[i].score)}</small></div>` : `<div class="pp-pod p${i + 1}"><i>${i + 1}</i><b>Vacant</b></div>`).join('');
+  const row = (x, i) => `<div class="pp-rk ${x.me ? 'me' : ''}"><b>${i + 1}</b><span>${x.me ? heroNm() : x.name + ' <small>AI</small>'}</span><em>${fmt(x.score)}</em></div>`;
+  const pod = [1, 0, 2].map(i => list[i] ? `<div class="pp-pod p${i + 1}"><i>${i + 1}</i><b>${list[i].me ? heroNm() : list[i].name}</b><small>${list[i].me ? '' : 'AI · '}${fmt(list[i].score)}</small></div>` : `<div class="pp-pod p${i + 1}"><i>${i + 1}</i><b>Vacant</b></div>`).join('');
   const myRank = Party.rankOf(v.best, v.bestAt, v.period);
   popup(`<h2>Rankings</h2><div class="pp-podium">${pod}</div><div class="pp-rlist">${list.slice(3, 30).map((x, i) => row(x, i + 3)).join('') || '<p class="pp-p">No one on the leaderboard yet</p>'}</div>
-   <div class="pp-mine"><b>${myRank || 'None'}</b><span>${S.name || 'Reina'}</span><em>Point: ${fmt(v.best)}</em></div>`);
+   <div class="pp-mine"><b>${myRank || 'None'}</b><span>${heroNm()}</span><em>Point: ${fmt(v.best)}</em></div>`);
 }
 function partyRewardsPop() {
   const v = S.party, rank = Party.rankOf(v.best, v.bestAt, v.period);

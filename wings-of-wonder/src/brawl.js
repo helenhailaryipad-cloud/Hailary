@@ -305,7 +305,7 @@ function brawlRules() {
 }
 function brawlEnter() {
   brawlStop(); warStop(); brawlPaid = Brawl.start(S); if (typeof trailTick === 'function') trailTick('contest'); save();
-  brawlGame = Brawl.fresh(Math.random, typeof Pvp === 'object' ? Pvp.from(stats(), S.name, S) : null); contestPage = 'BrawlFight'; brawlRoom();
+  brawlGame = Brawl.fresh(Math.random, typeof Pvp === 'object' ? Pvp.from(stats(),heroNm(),S) : null); contestPage = 'BrawlFight'; brawlRoom();
   brawlTimer = setInterval(brawlTick, brawlFast ? 250 : 500);
 }
 function brawlSpeed() { brawlFast = !brawlFast; if (brawlTimer) { clearInterval(brawlTimer); brawlTimer = setInterval(brawlTick, brawlFast ? 250 : 500); } brawlPaint(); }

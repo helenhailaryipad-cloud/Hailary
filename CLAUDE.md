@@ -6421,3 +6421,21 @@ shared boss pool, free / paid / extra accounts, test journal on the server, no t
   hero creation (slot 0). Bots: 48 online (`Bots.shares48`, 8 more names). Balance knobs, level tool and the journal's mode picker are off online.
 - Tests: `node scripts/test-server.mjs` (16 API checks, throwaway DB). Browser checks were done by hand with Playwright (scratch).
 - Honest limit: battles, gacha, rewards and purchases are still decided in the browser; the server orders, guards and keeps them.
+
+## Polish pass: bigger text, phone layouts (2026-12-23)
+User: "look through every page, no bugs, bigger font, readable text; very important". Swept all ~114 screens at 820 x 1180 and 390 x 844
+(errors, NaN / REINA, clipped text, small fonts, overlapping buttons) and ~410 pop-ups at 820 x 1180, and looked at every screenshot.
+- Text size: `screenFont` / `popFont` (app.js) minimums depend on the stage width (`scrMins`): stage >= 640 px (iPad, computer) 16 / bold 17 /
+  small 14 px, pop-ups 16 / 17; narrower (phone) 14 / 15 / 12, pop-ups 15 / 16. Raised sizes are set with `!important` (inline sizes lost to the
+  stylesheet's `!important` rules, so many labels stayed 12 px). `scrFit` then steps any raised or nowrap label that no longer fits its box back
+  down just enough (raised: never below its own size; nowrap: at most to 72%, min 10 px), two passes. Home captions `--hcap` clamp(11px, 1.85cqw, 16px).
+- Names: every list / card shows the hero as `heroNm()` / `heroNice()` ("Reina", never "REINA"): Hall of Wonders, Journal, Test journal, rankings
+  of Pet Merge, Ranking Rush, Aegis, Treasure Hunt, Realms log, Vow, Arena, Titans, Settings. Ranking Rush toast "Ranking Rush ended · no prize this time".
+- Fixed: Totem War / Sky Contest pages drew an empty ivory bar (a bottom bar holding only the pinned back button draws nothing now); Celestial
+  Atlas tab labels cut; Starform / Wonder Bloom / Starmask power pale gold on ivory (dark ink now); one toast look (16 px, one or two lines);
+  Upgrade Hall cards bigger and Mini Games hub 720 px wide on the iPad; companion charm counters short ("1.7K/1.7K").
+- Phone (<= 560 px): companion stats above the upgrade block; Wonder Album cards show only the name; upgrade-room stats and upgrade block share
+  the width (the upgrade column ran off the panel); Guide tab column 72 px so card text has room; Gameplay / room bottom-bar labels wrap; Cloud War
+  tools share the bottom line; Warehouse no longer wider than the screen; Bag-bar room titles hidden (the bar names the room); titles of Elder
+  Glyphs, Relics, Guild Quests, Harvest Pairs, gear halls moved clear of the back button; home server clock hidden under 500 px; Zephyr storm note,
+  Treasure Hunt tools, Wing Atelier price stay on screen.

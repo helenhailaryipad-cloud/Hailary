@@ -79,7 +79,7 @@ function setBody() {
   }
   const face = typeof reinaFaceUrl === 'function' ? reinaFaceUrl() : '', pid = WowSettings.playerId(S);
   return `<div class="set-id"><span class="set-face">${face ? `<img src="${face}" alt="">` : ''}</span><div class="set-card">
-    <div><small>Hero name</small><b>${esc(S.name || 'Reina')}</b></div><div><small>Player ID</small><b>${pid}</b><button class="set-copy" aria-label="Copy Player ID" onclick="setCopyId()">⧉</button></div>
+    <div><small>Hero name</small><b>${esc(heroNm())}</b></div><div><small>Player ID</small><b>${pid}</b><button class="set-copy" aria-label="Copy Player ID" onclick="setCopyId()">⧉</button></div>
     <div><small>Account</small><b>${esc(typeof accountLabel==='function'?accountLabel():'Guest')}</b></div>
     <div class="set-btns"><button class="set-gold" onclick="accountSwitch()">Switch account</button><button class="set-gold" onclick="document.querySelector('#modal').close();heroesBack='character';go('heroes')">Switch Heroes</button><button class="set-gold" onclick="document.querySelector('#modal').close();go('settings')">Save &amp; Journal</button><button class="set-gold" onclick="testJournalOpen('character')">Test journal</button></div></div></div>
     <h4 class="set-h">Sound</h4>${setVolRow('music', 'Music', 'A calm tune in the background')}${setVolRow('sound', 'Sound effects', 'Taps, hits, rewards, victories')}

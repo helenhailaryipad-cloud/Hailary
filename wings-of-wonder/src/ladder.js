@@ -306,7 +306,7 @@ function ladderResult(res) {
   const lost = res.win ? Math.max(1, Math.round(res.gain * 1.5)) : 0, face = (typeof reinaFaceUrl === 'function' && reinaFaceUrl()) || artPath('reina-avatar');
   const side = (img, name, pts, d) => `<div class="ar-vsd">${img}<b>${esc(name)}</b><small>👑 ${fmt(pts)} <em class="${d > 0 ? 'up' : d < 0 ? 'down' : ''}">${d > 0 ? '▲ ' + d : d < 0 ? '▼ ' + -d : ''}</em></small></div>`;
   resultShow({ win: res.win, title: res.win ? 'Victory!' : 'Defeat', kicker: res.win ? 'Success' : 'Your points stay the same', stars: null,
-    body: `<div class="ar-vsc"><h4>Duel</h4><div class="ar-vsrow">${side(`<img class="ar-vsf" src="${face}" alt="">`, S.name, res.pts, res.gain)}<i class="ar-vsx">VS</i>${side(ladderFig(res.foe, 'ar-vsf fig'), res.foe.name + ' (AI)', Math.max(0, res.foe.pts - lost), -lost)}</div></div>
+    body: `<div class="ar-vsc"><h4>Duel</h4><div class="ar-vsrow">${side(`<img class="ar-vsf" src="${face}" alt="">`, heroNm(), res.pts, res.gain)}<i class="ar-vsx">VS</i>${side(ladderFig(res.foe, 'ar-vsf fig'), res.foe.name + ' (AI)', Math.max(0, res.foe.pts - lost), -lost)}</div></div>
       <div class="bag-gains"><span class="bag-gain" style="--rarity:#8a6ad0">${uiIcon('exp')}<b>+${typeof xpFmt === 'function' ? xpFmt(res.xp) : fmt(res.xp)}</b><small>EXP</small></span><span class="bag-gain" style="--rarity:#e0a030">${ladderHonor()}<b>+${res.honor}</b><small>Honor</small></span></div>
       ${res.sim ? ladderReport(res) : ''}<p class="ar-exit">Auto exit in <b id="arExitN">${res.sim ? LADDER_EXIT_REPORT : LADDER_EXIT}</b>s</p>`,
     buttons: res.sim ? [['Exit', 'gold', 'ladderExit()'], ['Upgrade', 'violet', "ladderExit();go('powerHall')"]] : [['Exit', 'gold', 'ladderExit()']] });

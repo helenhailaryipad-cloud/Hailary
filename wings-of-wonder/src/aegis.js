@@ -359,7 +359,7 @@ function agSkills(id) {
 function agBsUp(id) { if (!AegisRoom.bsUp(S, id)) return toast(AegisRoom.bsWhy(S, id)); save(); agSkills(id); showAegisRoom(); toast(AegisRoom.bskill(id).name + ' Lv.' + AegisRoom.bsLv(S, id)); }
 // Ranking Rush badge and card
 function agRush() {
-  const r = AegisRoom.rushRank(S), me = { name: S.name || 'You', n: r.n, me: true };
+  const r = AegisRoom.rushRank(S), me = { name: heroNm(), n: r.n, me: true };
   const list = [...r.field.map(x => ({ ...x }))]; list.splice(r.rank - 1, 0, me);
   const rows = list.slice(0, 21).map((x, i) => `<li class="${x.me ? 'me' : ''}"><i>${i + 1}</i><span>${x.name}${x.me ? '' : ' <small>AI</small>'}</span><b>${fmt(x.n)}</b></li>`).join('');
   const d = AegisRoom.day(Date.now()), pay = AegisRoom.rushPay.map(([top], k) => { const from = k ? AegisRoom.rushPay[k - 1][0] + 1 : 1; return `<p class="wg-small">No.${from}${top > from ? '-' + top : ''}: ${Object.entries(AegisRoom.rushReward(from, d)).map(([id, n]) => WonderGear.bagItemById[id].name + ' ×' + n).join(', ')}</p>`; }).join('');
