@@ -6485,3 +6485,16 @@ step)" on a report whose hero belongs to a real account (`acctOfHero` by hero na
 the chat input, Shortcut and Coordinate are closed ("Chat closed · 3 days left"), a card shows once per new step with the ladder (`chatBanShow`).
 Rules card foot names the ladder. The short automatic pause for her own filtered rude lines (10 min, longer each time) stays apart from it.
 Only works on the online server (offline nobody can report her).
+Fair review of reports (same day, user: "players may gang up and report someone who did nothing; check whether he really swore or bullied, or was
+just put on an outcasts list"): nothing is automatic, a person decides. Server: one report per reporter and player a day counts (`dup`); every report
+gets the filter's own look at the line (`rude`, `contact`); migration 4 adds `reports.verdict` (warned / dismissed / checked). Admin page per report:
+the line, "rude words found" / "no rude words in this line", how many different players reported that hero this week (a clean line with several
+reports is marked "maybe a pile-on"), the reporter's record (reports, how many had no violation; "often reports without reason" from 3 and half),
+buttons Warn (next step) / No violation / Checked, and a guide line. The line is what the reporter's game sent: once the shared chat runs on the
+server, its own copy of the line must be shown instead (a changed client could send a false line). Rules page: false reports break the rules too.
+Rules and privacy at the first start (same day, user: "at the very beginning a policy: rules, protected data, be polite; look how it is done"):
+before sign-in the title shows one light card "Welcome, adventurer!" (Be kind, Play fair, Stay safe, Your data), links Community rules / Terms of Use /
+Privacy (`termsPage`, short headed lines, our own plain-language draft for the closed test), "By tapping Accept you agree ...", Accept (`termsCard`,
+`termsAccept` in heroes.js; localStorage `wow-terms` = `TERMS_VER` 1, a higher version asks again). Online accounts must send the accepted version to
+create an account (`/api/redeem` refuses without it; `accounts.terms`, `terms_at`, shown on the admin page; login raises it). Settings -> Basic ->
+"Rules & privacy". Before a public release a lawyer must check the Terms and Privacy texts (store rules, GDPR, children's data).

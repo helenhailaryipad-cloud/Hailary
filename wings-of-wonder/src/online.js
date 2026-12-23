@@ -62,7 +62,7 @@ async function onlineSign(isNew) {
   say(isNew ? 'Creating…' : 'Signing in…');
   try {
     const invite = isNew ? sessionStorage.getItem('wow-invite') : '';
-    const r = await onReq(isNew ? '/redeem' : '/login', { name, pass, invite, device: onDevice() });
+    const r = await onReq(isNew ? '/redeem' : '/login', { name, pass, invite, device: onDevice(), terms: typeof TERMS_VER !== 'undefined' ? TERMS_VER : 0 });
     try { sessionStorage.removeItem('wow-invite'); } catch { }
     localStorage.setItem(Online.sessKey, JSON.stringify({ token: r.token, acct: r.acct }));
     localStorage.setItem('wow-account', JSON.stringify({ k: r.acct.name, at: Date.now() }));

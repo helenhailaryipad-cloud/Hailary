@@ -59,7 +59,13 @@ const MIGRATIONS = [
   `CREATE TABLE reports (id INTEGER PRIMARY KEY, at INTEGER NOT NULL, acct INTEGER, slot INTEGER, reporter TEXT, who TEXT NOT NULL, reason TEXT NOT NULL, text TEXT DEFAULT '', done INTEGER NOT NULL DEFAULT 0);`,
   // 3: chat warnings from checked reports: level 1 = 1 day, 2 = 3 days, 3 = a week, 4 = closed for good (chat_until -1)
   `ALTER TABLE accounts ADD COLUMN chat_lvl INTEGER NOT NULL DEFAULT 0;
-   ALTER TABLE accounts ADD COLUMN chat_until INTEGER NOT NULL DEFAULT 0;`
+   ALTER TABLE accounts ADD COLUMN chat_until INTEGER NOT NULL DEFAULT 0;`,
+  // 4: the rules version each account accepted; a fair look at every report (did the line really break a rule, the admin's verdict)
+  `ALTER TABLE accounts ADD COLUMN terms INTEGER NOT NULL DEFAULT 0;
+   ALTER TABLE accounts ADD COLUMN terms_at INTEGER NOT NULL DEFAULT 0;
+   ALTER TABLE reports ADD COLUMN rude INTEGER NOT NULL DEFAULT 0;
+   ALTER TABLE reports ADD COLUMN contact INTEGER NOT NULL DEFAULT 0;
+   ALTER TABLE reports ADD COLUMN verdict TEXT NOT NULL DEFAULT '';`
 ];
 function migrate() {
   const have = Number(metaGet('schema') || 0);
@@ -155,12 +161,14 @@ const routes = {
     if (!/^[\p{L}\p{N} _-]+$/u.test(name) || name.length < LIMITS.nameMin || name.length > LIMITS.nameMax) fail(400, `Name: ${LIMITS.nameMin}-${LIMITS.nameMax} letters or digits`);
     if (PROF && PROF.bad(name)) fail(400, 'This name is not allowed');
     if (pass.length < LIMITS.passMin) fail(400, `Password: at least ${LIMITS.passMin} characters`);
+    if (!(Number(b.terms) >= 1)) fail(400, 'Accept the Community rules, Terms of Use and Privacy Policy first');
     return tx(() => {
       const inv = db.prepare('SELECT * FROM invites WHERE code=?').get(sha(code));
       if (!inv || inv.used_by) fail(403, 'This invite is not valid or was already used');
       if (db.prepare('SELECT 1 FROM accounts WHERE name=?').get(name)) fail(409, 'This name is taken');
       const id = Number(db.prepare('INSERT INTO accounts (name, pass, mode, created, note) VALUES (?,?,?,?,?)').run(name, hashPass(pass), inv.mode, now(), inv.note || '').lastInsertRowid);
       db.prepare('UPDATE invites SET used_by=?, used_at=? WHERE code=?').run(id, now(), sha(code));
+      db.prepare('UPDATE accounts SET terms=?, terms_at=? WHERE id=?').run(Math.min(99, Number(b.terms) || 0), now(), id);
       const tok = rid(); db.prepare('INSERT INTO sessions (tok, acct, created, seen, device) VALUES (?,?,?,?,?)').run(sha(tok), id, now(), now(), String(b.device || '').slice(0, 60));
       return { token: tok, acct: { id, name, mode: inv.mode } };
     });
@@ -168,6 +176,7 @@ const routes = {
   'POST /api/login': (req, b) => {
     const a = db.prepare('SELECT * FROM accounts WHERE name=?').get(String(b.name || '').trim());
     if (!a || !checkPass(String(b.pass || ''), a.pass)) fail(403, 'Wrong name or password');
+    if (Number(b.terms) > (a.terms || 0)) db.prepare('UPDATE accounts SET terms=?, terms_at=? WHERE id=?').run(Math.min(99, Number(b.terms)), now(), a.id);
     const tok = rid(); db.prepare('INSERT INTO sessions (tok, acct, created, seen, device) VALUES (?,?,?,?,?)').run(sha(tok), a.id, now(), now(), String(b.device || '').slice(0, 60));
     return { token: tok, acct: { id: a.id, name: a.name, mode: a.mode } };
   },
@@ -250,19 +259,28 @@ const routes = {
     const reason = reasons.includes(b.reason) ? b.reason : 'other', who = String(b.who || '').slice(0, 40), text = String(b.text || '').slice(0, 200);
     if (!who) fail(400, 'Who is reported?');
     if (db.prepare('SELECT COUNT(*) n FROM reports WHERE acct=? AND at>?').get(a.id, now() - 864e5).n >= 30) fail(429, 'Too many reports today');
-    db.prepare('INSERT INTO reports (at, acct, slot, reporter, who, reason, text) VALUES (?,?,?,?,?,?,?)').run(now(), a.id, slot, String(b.from || a.name).slice(0, 40), who, reason, text);
+    // one report per reporter and player a day: a pile of reports from one account counts once
+    if (db.prepare('SELECT 1 FROM reports WHERE acct=? AND who=? AND at>?').get(a.id, who, now() - 864e5)) return { ok: true, dup: true };
+    // the filter's own look at the line: did it really carry rude words or contacts (shown to the admin beside the report)
+    const rude = PROF && PROF.bad(text) ? 1 : 0, contact = PROF && PROF.contact(text) ? 1 : 0;
+    db.prepare('INSERT INTO reports (at, acct, slot, reporter, who, reason, text, rude, contact) VALUES (?,?,?,?,?,?,?,?,?)').run(now(), a.id, slot, String(b.from || a.name).slice(0, 40), who, reason, text, rude, contact);
     return { ok: true };
   },
   // ---------------------------------------------------------------------------------------------------------- admin (test management, separate from game accounts)
   'GET /api/admin/overview': req => {
     adminOk(req);
-    const accts = db.prepare('SELECT id, name, mode, created, note, chat_lvl, chat_until FROM accounts ORDER BY id').all();
+    const accts = db.prepare('SELECT id, name, mode, created, note, chat_lvl, chat_until, terms, terms_at FROM accounts ORDER BY id').all();
     const invites = db.prepare('SELECT mode, created, used_by, used_at, note FROM invites ORDER BY created DESC LIMIT 30').all();
     const chars = db.prepare('SELECT acct, slot, rev, updated, summary, device, ver FROM chars ORDER BY acct, slot').all().map(r => ({ ...r, summary: summaryOf(r) }));
     const flags = db.prepare('SELECT * FROM flags ORDER BY id DESC LIMIT 50').all();
     const backups = fs.readdirSync(path.join(DATA, 'backups')).filter(f => f.endsWith('.db')).sort().reverse().map(f => ({ f, size: fs.statSync(path.join(DATA, 'backups', f)).size }));
     const notes = db.prepare('SELECT * FROM notes ORDER BY id DESC LIMIT 50').all();
-    const reports = db.prepare('SELECT r.*, a.name AS account FROM reports r LEFT JOIN accounts a ON a.id=r.acct ORDER BY r.id DESC LIMIT 100').all().map(r => ({ ...r, target: acctOfHero(r.who) }));
+    const weekAgo = now() - 7 * 864e5;
+    const reports = db.prepare('SELECT r.*, a.name AS account FROM reports r LEFT JOIN accounts a ON a.id=r.acct ORDER BY r.done, r.id DESC LIMIT 100').all().map(r => ({ ...r, target: acctOfHero(r.who),
+      // how many different accounts reported this player this week (many at once with a clean line = maybe a pile-on)
+      by: db.prepare('SELECT COUNT(DISTINCT acct) n FROM reports WHERE who=? AND at>?').get(r.who, weekAgo).n,
+      // the reporter's record: all their reports and how many the admin found had no violation
+      rep: db.prepare("SELECT COUNT(*) n, SUM(verdict='dismissed') d FROM reports WHERE acct=?").get(r.acct) }));
     return { now: now(), srv: Number(metaGet('srv')), build: BUILD, schema: Number(metaGet('schema')), accts, invites, chars, flags, backups, notes, reports };
   },
   'POST /api/admin/invite': (req, b) => {
@@ -273,11 +291,11 @@ const routes = {
   'POST /api/admin/mode': (req, b) => { adminOk(req); if (!MODES.includes(b.mode)) fail(400, 'Bad mode'); db.prepare('UPDATE accounts SET mode=? WHERE id=?').run(b.mode, Number(b.acct)); return { ok: true }; },
   'POST /api/admin/password': (req, b) => { adminOk(req); const p = String(b.pass || ''); if (p.length < LIMITS.passMin) fail(400, 'Password too short'); db.prepare('UPDATE accounts SET pass=? WHERE id=?').run(hashPass(p), Number(b.acct)); db.prepare('DELETE FROM sessions WHERE acct=?').run(Number(b.acct)); return { ok: true }; },
   'POST /api/admin/backup': req => { adminOk(req); return { file: backup('manual') }; },
-  'POST /api/admin/report-done': (req, b) => { adminOk(req); db.prepare('UPDATE reports SET done=1 WHERE id=?').run(Number(b.id) || 0); return { ok: true }; },
+  'POST /api/admin/report-done': (req, b) => { adminOk(req); db.prepare('UPDATE reports SET done=1, verdict=? WHERE id=?').run(b.verdict === 'dismissed' ? 'dismissed' : 'checked', Number(b.id) || 0); return { ok: true }; },
   // next chat warning for a reported player (by report or by account); marks the report checked
   'POST /api/admin/chat-warn': (req, b) => {
     adminOk(req); let acct = Number(b.acct) || 0;
-    if (b.report) { const r = db.prepare('SELECT * FROM reports WHERE id=?').get(Number(b.report)); if (!r) fail(404, 'No such report'); acct = acctOfHero(r.who); if (!acct) fail(404, 'No player account has that hero (an AI adventurer)'); db.prepare('UPDATE reports SET done=1 WHERE id=?').run(r.id); }
+    if (b.report) { const r = db.prepare('SELECT * FROM reports WHERE id=?').get(Number(b.report)); if (!r) fail(404, 'No such report'); acct = acctOfHero(r.who); if (!acct) fail(404, 'No player account has that hero (an AI adventurer)'); db.prepare("UPDATE reports SET done=1, verdict='warned' WHERE id=?").run(r.id); }
     return chatWarn(acct);
   },
   // end the current chat block early (level kept), or forgive (level back to 0)

@@ -34,12 +34,13 @@ try {
   // invites -> three accounts (free, paid, extra)
   const inv = {}; for (const m of ['free', 'paid', 'extra']) inv[m] = (await admin('invite', { mode: m })).invite;
   assert.equal((await call('/admin/overview', null, null, { 'x-admin-key': 'wrong' })).code, 403); ok('admin needs the admin key');
-  assert.equal((await call('/redeem', { invite: inv.free, name: 'Pizda', pass: 'password-1' })).code, 400); ok('a rude account name is refused (the invite stays unused)');
-  const A = await call('/redeem', { invite: inv.free, name: 'Helen Free', pass: 'password-1' });
-  const B = await call('/redeem', { invite: inv.paid, name: 'Helen Paid', pass: 'password-2' });
-  const C = await call('/redeem', { invite: inv.extra, name: 'Third', pass: 'password-3' });
+  assert.equal((await call('/redeem', { invite: inv.free, name: 'Pizda', pass: 'password-1', terms: 1 })).code, 400); ok('a rude account name is refused (the invite stays unused)');
+  assert.equal((await call('/redeem', { invite: inv.free, name: 'Helen Free', pass: 'password-1' })).code, 400); ok('an account needs the rules accepted first');
+  const A = await call('/redeem', { invite: inv.free, name: 'Helen Free', pass: 'password-1', terms: 1 });
+  const B = await call('/redeem', { invite: inv.paid, name: 'Helen Paid', pass: 'password-2', terms: 1 });
+  const C = await call('/redeem', { invite: inv.extra, name: 'Third', pass: 'password-3', terms: 1 });
   assert.ok(A.token && B.token && C.token); assert.equal(B.acct.mode, 'paid');
-  assert.equal((await call('/redeem', { invite: inv.free, name: 'Again', pass: 'password-9' })).code, 403); ok('three accounts by invite; an invite works once');
+  assert.equal((await call('/redeem', { invite: inv.free, name: 'Again', pass: 'password-9', terms: 1 })).code, 403); ok('three accounts by invite; an invite works once');
   assert.equal((await call('/login', { name: 'Helen Free', pass: 'nope-nope' })).code, 403);
   const A2 = await call('/login', { name: 'helen free', pass: 'password-1', device: 'phone' }); assert.ok(A2.token);
   assert.equal((await call('/state', null, A.token)).code, 200); assert.equal((await call('/state', null, A2.token)).code, 200); ok('one account signed in on two devices at once (no sign-out)');
@@ -120,6 +121,15 @@ try {
   await admin('chat-lift', { acct: rep.target }); bs = await call('/state', null, B.token); assert.equal(bs.acct.chat.until, 0); assert.equal(bs.acct.chat.lvl, 4);
   await admin('chat-lift', { acct: rep.target, forgive: true }); assert.equal((await call('/state', null, B.token)).acct.chat.lvl, 0);
   ok('chat warnings: 1 day, 3 days, a week, then for good; AI cannot be warned; lift and forgive');
+  // fair review: a second report from the same reporter the same day counts once; the filter marks clean and rude lines; No violation counts against the reporter
+  assert.equal((await call('/report', { slot: 0, who: 'Paid hero', reason: 'rude', text: 'hello there' }, A2.token)).dup, true);
+  assert.equal((await call('/report', { slot: 0, who: 'Third', reason: 'rude', text: 'ты сука' }, A2.token)).ok, true);
+  assert.equal((await call('/report', { slot: 0, who: 'Third', reason: 'rude', text: 'have a nice day' }, B.token)).ok, true);
+  let o4 = await admin('overview'); const tr = o4.reports.filter(r => r.who === 'Third'), rd = tr.find(r => r.rude), cl = tr.find(r => !r.rude);
+  assert.ok(rd && cl); assert.equal(rd.by, 2); assert.equal((o4.accts.find(a => a.name === 'Helen Free') || {}).terms, 1);
+  await admin('report-done', { id: cl.id, verdict: 'dismissed' }); o4 = await admin('overview');
+  const cl2 = o4.reports.find(r => r.id === cl.id); assert.equal(cl2.verdict, 'dismissed'); assert.equal(cl2.rep.d, 1);
+  ok('fair review: one report per reporter a day, rude / clean lines marked, No violation counts against the reporter, rules version kept');
   // game files are served with the server tag
   const html = await (await fetch(base + '/')).text(); assert.match(html, /window\.WOW_SERVER=/); assert.match(html, /online\.js/);
   assert.equal((await fetch(base + '/../server/data/wow.db')).status !== 200, true); ok('game page carries the server tag; nothing outside src is served');
