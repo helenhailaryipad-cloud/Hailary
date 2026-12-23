@@ -6510,5 +6510,7 @@ lists are AI); add them to the grouping when they do. Chat rules foot names it. 
 ## App icon (2026-12-23)
 User: "we need an icon for the game, very important how it looks on iOS". Four candidates (image model, OUR Reina / title dragonling / logo as references; 1024 x 1024,
 opaque, no text, no rounded corners: iOS cuts them itself) in `scripts/art-source/appicon/`: 1 Reina + dragonling with wings (recommended), 2 Reina close, 3 dragonling,
-4 winged emerald emblem. Modest collar on purpose (children play). NOT chosen yet and not in the game; after the choice: `apple-touch-icon` 180 px, web manifest
-192 / 512, favicon, and the 1024 px App Store file.
+4 winged emerald emblem. Modest collar on purpose (children play). CHOSEN the same day: 1 (user: "the first is best, though I like them all, the 4th is beautiful too").
+`scripts/build-app-icon.py` -> `src/assets/icon/app-{512,192,180,32}.png`; `src/index.html` links the favicon, `apple-touch-icon` and `manifest.webmanifest` (standalone: opens
+full screen from the Home Screen). The App Store file is the 1024 px source `appicon/1-friends.png` itself. The chat preview leaves these files out (the artifact has its own icon).
+iOS keeps a Home Screen app's storage apart from Safari's: a guest hero made in Safari is not there; accounts on the game server will solve it. The emblem (4) is free for later use.

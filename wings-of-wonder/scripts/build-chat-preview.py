@@ -50,7 +50,7 @@ lazy = {}
 tracked = subprocess.run(['git', 'ls-files', 'src'], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split('\n')
 for f in filter(None, tracked):
     rel = f[4:]
-    if rel == 'server.js' or 'intro3d' in rel or rel.endswith('.glb') or UNUSED.match(rel) or UNUSED_MORE.match(rel) or rel == 'index.html': continue   # .glb is not a served type
+    if rel == 'server.js' or 'intro3d' in rel or rel.endswith('.glb') or UNUSED.match(rel) or UNUSED_MORE.match(rel) or rel == 'index.html' or rel.startswith('assets/icon/') or rel.endswith('.webmanifest'): continue   # .glb is not a served type
     data = (SRC/rel).read_bytes()
     # Lazy art (2026-12-14, iPad reloads under memory pressure): the PACKS families used to be ~105 MB of data URIs in
     # pack-*.js that every start loaded at once. They live in the asset store now, one file each, so a picture is fetched
