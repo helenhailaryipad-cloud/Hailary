@@ -6515,5 +6515,7 @@ opaque, no text, no rounded corners: iOS cuts them itself) in `scripts/art-sourc
 full screen from the Home Screen). The App Store file is the 1024 px source `appicon/1-friends.png` itself. The chat preview leaves these files out (the artifact has its own icon).
 iOS keeps a Home Screen app's storage apart from Safari's: a guest hero made in Safari is not there; accounts on the game server will solve it. The emblem (4) is free for later use.
 Emblem icons (same day, user: "try an icon made from the emblem, our Wings of Wonder emblem is very beautiful"): four more candidates painted from `logo-v2`: `5-logo-w-dusk` (the logo's
-golden W with wings, star and emerald on a dusk sky, recommended), `6-logo-w-emerald` (the same on emerald green), `7-logo-full` (all three words), `8-emblem-dawn` (no letters). NOT chosen
-yet: the game still has icon 1 (Reina and the dragonling); to switch, change the source file in `build-app-icon.py`.
+golden W with wings, star and emerald on a dusk sky, recommended), `6-logo-w-emerald` (the same on emerald green), `7-logo-full` (all three words), `8-emblem-dawn` (no letters). CHOSEN and
+in the game: 7, the full logo (user: "I like number 3 where Wings of Wonder is written: if you play a male hero, why would the icon be Reina and the dragon? It is clear at once").
+`build-app-icon.py` builds from it; the browser tab (32 px) shows the golden W (5), Android's round mask gets the logo smaller on its own sky (`app-mask-512`). The App Store file is
+`appicon/7-logo-full.png` (1024). Icon links carry `?v=N`: raise N when the icon changes. Icon 1 is no longer used.
