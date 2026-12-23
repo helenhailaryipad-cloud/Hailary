@@ -116,6 +116,37 @@ function acctOfHero(name) {
   for (const r of db.prepare('SELECT acct, summary FROM chars WHERE rev>0').all()) if (summaryOf(r).name === name) return r.acct;
   return null;
 }
+// Automatic chat warning (free rules, no AI): a player is warned only when at least AUTO_NEED independent players report the same hero
+// within a day. Independent = different accounts AND not in the same guild (reporters whose heroes share a guild count as one, so a guild
+// cannot pile on someone); only reporters with a clean record count (not 'often reports without reason'); reason 'other' never counts.
+// At most one automatic step a day per player and none while a block is running. Everything else waits for the admin.
+const AUTO_NEED = 3, AUTO_REASONS = ['rude', 'harass', 'spam', 'scam'];
+function guildsOf(acct) {
+  const out = new Set();
+  for (const r of db.prepare('SELECT json FROM chars WHERE acct=? AND rev>0').all(acct)) {
+    try { const g = JSON.parse(r.json || '{}').guild; if (g && (g.id || g.name)) out.add(String(g.id || '') + '|' + String(g.name || '').toLowerCase()); } catch { }
+  }
+  return out;
+}
+function fairReporter(acct) { const r = db.prepare("SELECT COUNT(*) n, SUM(verdict='dismissed') d FROM reports WHERE acct=?").get(acct); const d = r.d || 0; return !(d >= 3 && d * 2 >= r.n); }
+function autoReview(who) {
+  const target = acctOfHero(who); if (!target) return null;
+  const ban = chatBan(target); if (ban.until) return null;
+  const since = now() - 864e5;
+  if (db.prepare("SELECT 1 FROM reports WHERE who=? AND verdict='auto' AND at>?").get(who, since)) return null;
+  const rows = db.prepare('SELECT id, acct, reason FROM reports WHERE who=? AND at>? AND done=0').all(who, since)
+    .filter(r => r.acct && r.acct !== target && AUTO_REASONS.includes(r.reason) && fairReporter(r.acct));
+  // group reporters: one group per account, merged when their heroes share a guild
+  const groups = [];
+  for (const acct of [...new Set(rows.map(r => r.acct))]) {
+    const gs = guildsOf(acct), hit = groups.find(g => [...gs].some(x => g.guilds.has(x)));
+    if (hit) { hit.accts.add(acct); gs.forEach(x => hit.guilds.add(x)); } else groups.push({ accts: new Set([acct]), guilds: gs });
+  }
+  if (groups.length < AUTO_NEED) return null;
+  const w = chatWarn(target);
+  const ids = rows.map(r => r.id); db.prepare(`UPDATE reports SET done=1, verdict='auto' WHERE id IN (${ids.map(() => '?').join(',')})`).run(...ids);
+  return w;
+}
 const tx = fn => { db.exec('BEGIN IMMEDIATE'); try { const r = fn(); db.exec('COMMIT'); return r; } catch (e) { try { db.exec('ROLLBACK'); } catch { } throw e; } };
 class Http extends Error { constructor(code, msg, extra) { super(msg); this.code = code; this.extra = extra; } }
 const fail = (code, msg, extra) => { throw new Http(code, msg, extra); };
@@ -264,7 +295,8 @@ const routes = {
     // the filter's own look at the line: did it really carry rude words or contacts (shown to the admin beside the report)
     const rude = PROF && PROF.bad(text) ? 1 : 0, contact = PROF && PROF.contact(text) ? 1 : 0;
     db.prepare('INSERT INTO reports (at, acct, slot, reporter, who, reason, text, rude, contact) VALUES (?,?,?,?,?,?,?,?,?)').run(now(), a.id, slot, String(b.from || a.name).slice(0, 40), who, reason, text, rude, contact);
-    return { ok: true };
+    const auto = autoReview(who);
+    return { ok: true, ...(auto ? { auto: true } : {}) };
   },
   // ---------------------------------------------------------------------------------------------------------- admin (test management, separate from game accounts)
   'GET /api/admin/overview': req => {
@@ -297,6 +329,14 @@ const routes = {
     adminOk(req); let acct = Number(b.acct) || 0;
     if (b.report) { const r = db.prepare('SELECT * FROM reports WHERE id=?').get(Number(b.report)); if (!r) fail(404, 'No such report'); acct = acctOfHero(r.who); if (!acct) fail(404, 'No player account has that hero (an AI adventurer)'); db.prepare("UPDATE reports SET done=1, verdict='warned' WHERE id=?").run(r.id); }
     return chatWarn(acct);
+  },
+  // undo an automatic warning the admin finds wrong: the step goes back, the block ends, those reports count against their reporters
+  'POST /api/admin/auto-undo': (req, b) => {
+    adminOk(req); const r = db.prepare('SELECT * FROM reports WHERE id=?').get(Number(b.report)); if (!r || r.verdict !== 'auto') fail(404, 'No automatic warning there');
+    const acct = acctOfHero(r.who);
+    if (acct) db.prepare('UPDATE accounts SET chat_lvl=MAX(0, chat_lvl-1), chat_until=0 WHERE id=?').run(acct);
+    db.prepare("UPDATE reports SET verdict='dismissed' WHERE who=? AND verdict='auto' AND at>? AND at<?").run(r.who, r.at - 864e5, r.at + 864e5);
+    return { ok: true };
   },
   // end the current chat block early (level kept), or forgive (level back to 0)
   'POST /api/admin/chat-lift': (req, b) => { adminOk(req); db.prepare(b.forgive ? 'UPDATE accounts SET chat_lvl=0, chat_until=0 WHERE id=?' : 'UPDATE accounts SET chat_until=0 WHERE id=?').run(Number(b.acct)); return { ok: true }; },

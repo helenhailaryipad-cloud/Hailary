@@ -6498,3 +6498,11 @@ Privacy (`termsPage`, short headed lines, our own plain-language draft for the c
 `termsAccept` in heroes.js; localStorage `wow-terms` = `TERMS_VER` 1, a higher version asks again). Online accounts must send the accepted version to
 create an account (`/api/redeem` refuses without it; `accounts.terms`, `terms_at`, shown on the admin page; login raises it). Settings -> Basic ->
 "Rules & privacy". Before a public release a lawyer must check the Terms and Privacy texts (store rules, GDPR, children's data).
+Automatic moderation by rules (2026-12-23, user: "who checks the reports? do it as you advise": free rules now, an AI moderator later, it is paid
+and needs her approval): `autoReview(who)` in server.mjs after every new report. The next chat step comes by itself only when at least `AUTO_NEED` 3
+INDEPENDENT players report the same hero within a day: different accounts, and reporters whose heroes share a guild (`guildsOf`: the saves' guild
+id + name) count as one group; only reporters with a clean record count (`fairReporter`: not 3+ dismissed reports that are half or more); reason
+"something else" never counts (`AUTO_REASONS` rude / harass / spam / scam); at most one automatic step a day and none while a block runs. Those
+reports get verdict 'auto' ("auto warning" on the admin page); the admin's Undo (`/api/admin/auto-undo`) lowers the step, ends the block and marks
+them dismissed (they count against their reporters). Everything else waits for the admin. Friends between real players do not exist yet (friend
+lists are AI); add them to the grouping when they do. Chat rules foot names it. Only works on the online server. Tests: test-server.mjs (27 checks).

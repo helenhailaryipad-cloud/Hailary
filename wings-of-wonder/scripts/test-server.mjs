@@ -130,6 +130,31 @@ try {
   await admin('report-done', { id: cl.id, verdict: 'dismissed' }); o4 = await admin('overview');
   const cl2 = o4.reports.find(r => r.id === cl.id); assert.equal(cl2.verdict, 'dismissed'); assert.equal(cl2.rep.d, 1);
   ok('fair review: one report per reporter a day, rude / clean lines marked, No violation counts against the reporter, rules version kept');
+  // automatic warning (free rules): 3 independent players a day -> next step by itself; one guild counts once; unfair reporters and 'other' do not count
+  const mk = async (name, hero, guild) => {
+    const code = (await admin('invite', { mode: 'extra' })).invite, acc = await call('/redeem', { invite: code, name, pass: 'password-x1', terms: 1 });
+    const o = await call('/open', { slot: 0, device: 'pc' }, acc.token);
+    await call('/save', { slot: 0, lease: o.lease, base: 0, op: op(), json: saveOf(hero, 1, guild ? { guild: { id: guild, name: guild } } : {}), sum: { name: hero, lv: 2, power: 10 } }, acc.token);
+    return acc;
+  };
+  const T = await mk('Target acc', 'Mirabel'), R1 = await mk('Rep one', 'Ash', 'dawn'), R2 = await mk('Rep two', 'Birch', 'dawn'), R3 = await mk('Rep three', 'Cedar'), R4 = await mk('Rep four', 'Dune'), R5 = await mk('Rep five', 'Elm');
+  const rpt = (acc, reason = 'harass', who = 'Mirabel') => call('/report', { slot: 0, who, reason, text: 'you are useless, leave' }, acc.token);
+  assert.equal((await rpt(R1)).auto, undefined); assert.equal((await rpt(R2)).auto, undefined); assert.equal((await rpt(R3)).auto, undefined);
+  assert.equal((await call('/state', null, T.token)).acct.chat.lvl, 0); ok('two reporters of one guild + one other = 2 groups: no automatic warning');
+  assert.equal((await rpt(R5, 'other')).auto, undefined); ok("a report for 'something else' never counts toward an automatic warning");
+  // an unfair reporter (3 of 3 reports found without reason) does not count
+  const U = await mk('Rep unfair', 'Fern');
+  for (const w of ['Ash', 'Birch', 'Cedar']) { await rpt(U, 'rude', w); const id = (await admin('overview')).reports.find(r => r.who === w && r.account === 'Rep unfair').id; await admin('report-done', { id, verdict: 'dismissed' }); }
+  assert.equal((await rpt(U)).auto, undefined); ok('a reporter who often reports without reason does not count');
+  const a4 = await rpt(R4); assert.equal(a4.auto, true);
+  let ts = await call('/state', null, T.token); assert.equal(ts.acct.chat.lvl, 1); assert.ok(ts.acct.chat.until > Date.now());
+  let ovA = await admin('overview'); assert.ok(ovA.reports.filter(r => r.who === 'Mirabel' && r.verdict === 'auto').length >= 3);
+  ok('3 independent players in a day: the next chat step comes by itself (1 day)');
+  const R6 = await mk('Rep six', 'Gale'); assert.equal((await rpt(R6)).auto, undefined); assert.equal((await call('/state', null, T.token)).acct.chat.lvl, 1);
+  ok('no second automatic step while the block runs (one a day)');
+  await admin('auto-undo', { report: ovA.reports.find(r => r.verdict === 'auto').id });
+  ts = await call('/state', null, T.token); assert.equal(ts.acct.chat.lvl, 0); assert.equal(ts.acct.chat.until, 0);
+  assert.ok((await admin('overview')).reports.filter(r => r.who === 'Mirabel' && r.verdict === 'dismissed').length >= 3); ok('admin Undo: the step goes back, the reports count against their reporters');
   // game files are served with the server tag
   const html = await (await fetch(base + '/')).text(); assert.match(html, /window\.WOW_SERVER=/); assert.match(html, /online\.js/);
   assert.equal((await fetch(base + '/../server/data/wow.db')).status !== 200, true); ok('game page carries the server tag; nothing outside src is served');
