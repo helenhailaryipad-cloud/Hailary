@@ -6439,3 +6439,9 @@ User: "look through every page, no bugs, bigger font, readable text; very import
   tools share the bottom line; Warehouse no longer wider than the screen; Bag-bar room titles hidden (the bar names the room); titles of Elder
   Glyphs, Relics, Guild Quests, Harvest Pairs, gear halls moved clear of the back button; home server clock hidden under 500 px; Zephyr storm note,
   Treasure Hunt tools, Wing Atelier price stay on screen.
+
+## Hero names as the player types them (2026-12-23)
+User: "if someone likes capitals, flourishes, even digits, dots: let them". `heroNm()` / `heroNice()` show `S.name` exactly as typed (REINA stays
+REINA; the 2026-12-23 polish pass had turned all-caps into "Reina"). `Heroes.cleanName` keeps letters, digits, dots and any symbol or emoji
+(★, ღ ...), drops only control / invisible characters and `< > " ' \` \\` (they would break HTML / onclick strings), folds spaces, 14 characters
+(code points). The Journal's rename uses it too. Account login names on the server stay letters / digits.

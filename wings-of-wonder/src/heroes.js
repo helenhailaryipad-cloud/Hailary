@@ -22,7 +22,7 @@ const Heroes = {
   menNames: ['Arden', 'Kaelen', 'Thorne', 'Rowan', 'Darian', 'Corwin', 'Galen', 'Lorcan', 'Evander', 'Caspian', 'Aldric', 'Bram'],
   cls(id) { return this.classes.find(c => c.id === id) || this.classes[0]; },
   names: ['Lyra', 'Seraphine', 'Elowen', 'Isolde', 'Mirabel', 'Calla', 'Nimue', 'Sylva', 'Aveline', 'Maelis', 'Juno', 'Niamh', 'Wren', 'Ilsa', 'Aurelia', 'Liora'],
-  cleanName(n) { return String(n || '').replace(/[^\p{L}\p{N} _-]/gu, '').trim().slice(0, 14); },
+  cleanName(n) { return Array.from(String(n || '').replace(/[\p{C}<>"'`\\]/gu, '').replace(/\s+/g, ' ').trim()).slice(0, 14).join('').trim(); },
   summary(s) {
     let power = 0; try { power = WonderGear.stats(s).power; } catch { }
     return { name: s.name || 'REINA', cls: s.hero?.cls || 'archer', lv: WonderProgress.level(s.xp || 0), power, updated: s.updated || 0, ...(s.hero?.look ? { look: s.hero.look } : {}) };
@@ -91,7 +91,7 @@ function heroCreate(slot, cls, name, force) {
   return true;
 }
 // A name in normal case: the default all-caps REINA reads "Reina" on the start screens.
-function heroNice(n) { n = n || 'Reina'; return /^[A-Z]{2,}$/.test(n) ? n[0] + n.slice(1).toLowerCase() : n; }
+function heroNice(n) { return n || 'Reina'; }
 // Title screen.
 function showTitle() {
   // Only the big Start on the title (2026-12-21, user: "one beautiful Start, no hero here; then a loading bar; heroes on the next page").
