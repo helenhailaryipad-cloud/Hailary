@@ -6518,4 +6518,5 @@ Emblem icons (same day, user: "try an icon made from the emblem, our Wings of Wo
 golden W with wings, star and emerald on a dusk sky, recommended), `6-logo-w-emerald` (the same on emerald green), `7-logo-full` (all three words), `8-emblem-dawn` (no letters). CHOSEN and
 in the game: 7, the full logo (user: "I like number 3 where Wings of Wonder is written: if you play a male hero, why would the icon be Reina and the dragon? It is clear at once").
 `build-app-icon.py` builds from it; the browser tab (32 px) shows the golden W (5), Android's round mask gets the logo smaller on a wider painted sky (`7-logo-round` -> `app-mask-512`).
-The logo is moved down by `DOWN` 26 px so it sits in the middle (user: "a tiny bit lower"). The App Store file is `appicon/app-store-1024.png` (written by the build). Icon links carry `?v=N`: raise N when the icon changes. Icon 1 is no longer used.
+Final (user: "keep those beautiful clouds at the bottom, only the emblem itself a little lower"): `app-store-1024.png` = the round version's sky with its golden
+sunset clouds whole, the logo a little below the middle (image model). It is also the App Store file. Icon links carry `?v=N`: raise N when the icon changes. Icon 1 is no longer used.
