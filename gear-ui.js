@@ -856,7 +856,7 @@ function chatLine(c){
  const me=c.from==='me',time=new Date(c.t).toISOString().slice(11,16),f=me?null:folk(c.from);
  const tag=c.srv?`<span class="srv">[S-${c.srv}]</span> `:'',fac=c.fac!==undefined?` <span class="fac" style="color:${cloudFactions[c.fac][3]}">[${cloudFactions[c.fac][0]}]</span>`:'';
  const bub=me&&S.supreme?.bubble?bubbleAt(S.supreme.bubble):'';if(bub)bubbleVars();
- return `<div class="chat-line ${me?'me':''} ${bub?'pb-line':''}" ${bub?'style="--bp:'+bub+'"':''}>${me?'':`<button class="chat-face" aria-label="Mention ${esc(f.name)}" onclick="chatMention('${f.name}')">${denPlain}${folkFace(c.from)}</button>`}<div><b>${me?esc(heroNm()):tag+esc(f.name)+' <small>AI</small>'+fac}<em>${time}</em></b><p>${chatPending.has(c.t)?'<i class="chat-typing">typing…</i>':esc(c.text)}</p></div></div>`;
+ return `<div class="chat-line ${me?'me':''} ${bub?'pb-line':''}" ${bub?'style="--bp:'+bub+'"':''}>${me?'':`<button class="chat-face" aria-label="Mention ${esc(f.name)}" onclick="chatMention('${f.name}')">${denPlain}${folkFace(c.from)}</button>`}<div><b>${me?esc(heroNm()):tag+esc(f.name)+' <small>AI</small>'+fac}<em>${time}</em>${me?'':`<button class="chat-more" aria-label="Hide or block" onclick="chatMsgMenu('${c.from}',${c.t})">${denPlain}⋯</button>`}</b><p>${chatPending.has(c.t)?'<i class="chat-typing">typing…</i>':esc(c.text)}</p></div></div>`;
 }
 const chatTarget=()=>chatChannel==='Squad'&&chatWith?'p:'+chatWith:chatChannel;
 function chatSheet(room){
@@ -864,12 +864,14 @@ function chatSheet(room){
  const feed=r.chatFeed(S,ch).map(chatLine).join(''),sys=chatChannel==='System';
  const top=chatChannel==='X-server'?`<label class="chat-block"><button class="soc-check" aria-pressed="${v.xblock}" onclick="WonderGear.chatBlockX(S,${!v.xblock});save();chatRefresh()">${denPlain}</button>Block all messages in cross-server channel</label>`
   :chatChannel==='Squad'?`<div class="chat-squad"><button aria-pressed="${!chatWith}" onclick="chatWith=null;chatRefresh()">${denPlain}${socIcon(7)}<b>Team</b></button>${members.map(id=>`<button aria-pressed="${id===chatWith}" onclick="chatWith='${id}';chatRefresh()">${denPlain}${folkFace(id)}<b>${folk(id).name}</b><small>Lv${folkLevel(id)}</small></button>`).join('')}</div>`:'';
+ if(!v.rules&&!chatRulesAsked){chatRulesAsked=true;let n=0;const tryShow=()=>{if(WonderGear.socialState(S).rules||!document.querySelector('.chat-sheet')||++n>200){chatRulesAsked=false;return}if($('#modal').open){setTimeout(tryShow,500);return}chatRulesShow(true)};setTimeout(tryShow,150)}
+ const mute=WonderGear.chatMuteLeft(S),off=sys||mute>0,ph=sys?'System messages only':mute?'Chat paused · '+chatMins(mute)+' left':'Press the avatar or input @ to notify…';
  return `<div class="chat-sheet ${room?'in-room':'over'}">${room?'':`<button class="chat-fold" aria-label="Close chat" onclick="chatSheetClose()">${denPlain}⌄</button>`}
   <div class="chat-side">${r.chatChannels.map(c=>`<button aria-pressed="${c===chatChannel}" onclick="chatChannel='${c}';chatWith=null;chatEmoji=false;chatRefresh()">${denPlain}${c}</button>`).join('')}
-   <span></span><button class="chat-tool" onclick="chatQuick('📍 I am at Sky Garden · Lv. '+level())">${denPlain}${uiIcon('travel')}Coordinate</button><button class="chat-tool" onclick="chatShortcutsShow()">${denPlain}${socIcon(6)}Shortcut</button><button class="chat-tool" onclick="chatSheetClose();go('cityBag')">${denPlain}${uiIcon('equipment')}Bag</button></div>
+   <span></span><button class="chat-tool" onclick="chatQuick('📍 I am at Sky Garden · Lv. '+level())">${denPlain}${uiIcon('travel')}Coordinate</button><button class="chat-tool" onclick="chatShortcutsShow()">${denPlain}${socIcon(6)}Shortcut</button><button class="chat-tool" onclick="chatSheetClose();go('cityBag')">${denPlain}${uiIcon('equipment')}Bag</button><button class="chat-tool" onclick="chatRulesShow()">${denPlain}${socIcon(8)}Rules</button></div>
   <div class="chat-main">${top}<div class="chat-feed">${feed||`<p class="soc-empty">${v.xblock&&chatChannel==='X-server'?'Cross-server messages are blocked.':'No messages yet. Say hello!'}</p>`}</div>
    ${chatEmoji?`<div class="chat-emoji">${chatEmojis.map(e=>`<button onclick="chatInsert('${e}')">${denPlain}${e}</button>`).join('')}</div>`:''}
-   <div class="chat-input"><input id="chatText" maxlength="80" ${sys?'disabled':''} placeholder="${sys?'System messages only':'Press the avatar or input @ to notify…'}" onkeydown="if(event.key==='Enter')chatSend()"><button class="chat-smile" aria-label="Emoji" onclick="chatEmoji=!chatEmoji;chatRefresh()" ${sys?'disabled':''}>${denPlain}☺</button><button class="den-gold" onclick="chatSend()" ${sys?'disabled':''}>${denPlain}Send</button></div>${chatLiveOn()&&!sys?`<small class="chat-live">✦ Live AI replies today: ${WonderGear.chatLiveLeft(S)}/${WonderGear.socialRules.liveDaily}</small>`:''}</div></div>`;
+   <div class="chat-input"><input id="chatText" maxlength="80" ${off?'disabled':''} placeholder="${ph}" onkeydown="if(event.key==='Enter')chatSend()"><button class="chat-smile" aria-label="Emoji" onclick="chatEmoji=!chatEmoji;chatRefresh()" ${off?'disabled':''}>${denPlain}☺</button><button class="den-gold" onclick="chatSend()" ${off?'disabled':''}>${denPlain}Send</button></div>${chatLiveOn()&&!sys?`<small class="chat-live">✦ Live AI replies today: ${WonderGear.chatLiveLeft(S)}/${WonderGear.socialRules.liveDaily}</small>`:''}</div></div>`;
 }
 function chatRefresh(){
  const el=document.querySelector('.chat-sheet');if(!el){chatStop();return}
@@ -896,9 +898,19 @@ function chatSheetOpen(){
 function chatSheetClose(){document.querySelector('.chat-sheet.over')?.remove();chatStop();chatEmoji=false}
 function chatInsert(text){const box=document.getElementById('chatText');if(!box)return;box.value=(box.value+text).slice(0,80);box.focus?.()}
 function chatMention(name){chatInsert('@'+name+' ')}
+// Chat manners: rules once, a pause for repeated rude words, hide a message, block a player.
+let chatRulesAsked=false;
+function chatMins(ms){const m=Math.ceil(ms/60000);return m>=60?Math.floor(m/60)+'h '+(m%60)+'m':m+' min'}
+function chatRulesShow(first){socialArtVars();
+ howPop('Chat rules',[[socIcon(1),'Be kind','Friendly words only. No insults, no bullying.'],[socIcon(6),'No rude words','The filter stops them. Three in a row pause your chat.'],[socIcon(3),'Stay safe','No phone numbers, e-mails, links or passwords.'],[socIcon(8),'Hide or block','Tap ⋯ on a message to hide it or block the player.']],'Breaking the rules pauses your chat: 10 min, then longer each time.');
+ if(first)document.querySelector('#modal .hw-steps')?.insertAdjacentHTML('afterend',`<div class="den-actions"><button class="den-gold" onclick="WonderGear.chatRulesOk(S);save();$('#modal').close()">${denPlain}I agree</button></div>`);
+}
+function chatMsgMenu(id,t){const f=folk(id);popup(`<h2>${esc(f.name)} <small>AI</small></h2><div class="den-actions"><button class="den-gold" onclick="WonderGear.chatHide(S,'${id}:${t}');save();$('#modal').close();chatRefresh()">${denPlain}Hide this message</button><button onclick="WonderGear.friendBlock(S,'${id}',true);save();$('#modal').close();chatRefresh();toast('${esc(f.name).replace(/'/g,'')} is blocked: you will not see their messages.')">${denPlain}Block player</button></div><p>Blocked players are in Friends · Blacklist.</p>`)}
 function chatSend(){
  const box=document.getElementById('chatText'),text=box?.value||'';
- if(typeof Profanity!=='undefined'&&Profanity.bad(text)){toast(Profanity.msg);return}
+ const left=WonderGear.chatMuteLeft(S);if(left){toast('Chat is paused for '+chatMins(left)+' for rude words.');return}
+ if(typeof Profanity!=='undefined'&&Profanity.bad(text)){const r=WonderGear.chatStrike(S);save();if(box)box.value='';if(r.paused){chatRefresh();toast('Too many rude messages: chat is paused for '+chatMins(r.paused)+'.')}else toast('Not sent: rude words are not allowed.'+(r.left===1?' One more and chat pauses.':''));return}
+ if(typeof Profanity!=='undefined'&&Profanity.contact(text)){toast(Profanity.contactMsg);return}
  const r=WonderGear.chatSay(S,chatTarget(),text);if(!r){toast(chatChannel==='System'?'Nobody can write in System.':'Write something first.');return}
  if(typeof trailTick==='function')trailTick('chat');if(box)box.value='';chatEmoji=false;save();chatRefresh();chatAsk(r);
 }

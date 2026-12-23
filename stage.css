@@ -24510,3 +24510,10 @@ html body #toast.toast{font:700 16px/1.3 Arial,sans-serif!important;width:max-co
  html body #stage #main .atl-buy{flex-wrap:wrap;justify-content:flex-end;min-width:0}html body #stage #main .atl-buy>button{min-width:0!important;padding-left:14px!important;padding-right:14px!important}
 }
 @media (max-width:560px){html body #stage #main .th-bar{padding-right:8px!important;gap:6px}html body #stage #main .th-bar>button{min-width:0!important;padding-left:12px!important;padding-right:12px!important}}
+/* Chat manners: rules card, the message menu button */
+.chat-line b .chat-more{all:unset;box-sizing:border-box;margin-left:6px;padding:0 7px;border-radius:9px;font:800 15px/1.2 Arial,sans-serif;color:#8a6a3a;cursor:pointer;vertical-align:middle}
+.chat-line b .chat-more:active{background:#f3e5c4}
+#modal.hw-pop .hw-art .soc-ico{width:46px;height:46px}
+.chat-input input:disabled::placeholder{color:#b0463a;font-weight:700}
+.chat-line b .chat-more svg,.chat-line b .chat-more::before,.chat-line b .chat-more::after{display:none!important}
+.chat-line b .chat-more{background:transparent!important;box-shadow:none!important;border:0!important;color:#8a6a3a!important;width:auto!important;height:auto!important;min-width:0!important}
