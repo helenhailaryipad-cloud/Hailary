@@ -6522,3 +6522,4 @@ Final (user: "keep those beautiful clouds at the bottom, only the emblem itself 
 sunset clouds whole, the logo a little below the middle (image model). It is also the App Store file. Icon links carry `?v=N`: raise N when the icon changes. Icon 1 is no longer used.
 Size in between (same day, user: "number 2 is amazing, but the letters between 1 and 2; the sky is amazing, I love it"): `scripts/compose-app-icon.py [width .90] [centre y .515]` puts the logo of
 `7-logo-clouds.png` on the clean sky `appicon/sky.png` and writes `app-store-1024.png`; then run `build-app-icon.py`. Liked: this sunset-cloud sky; reuse it for start / store pictures.
+APPROVED (user 2026-12-23: "number 2 now is perfect"): this icon is final, do not change it without her asking. Loading screen with this sky + logo: offered, not agreed yet.
