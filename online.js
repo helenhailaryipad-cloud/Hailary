@@ -82,7 +82,7 @@ async function onlineBoot() {
   if (!Online.sess) { Online.ready = true; return; }
   try {
     const st = await onReq('/state');
-    Online.acct = st.acct; Online.world = st.world; Online.off = Math.abs(st.world.now - Online.realNow()) > 1500 ? st.world.now - Online.realNow() : 0;
+    Online.acct = st.acct; Online.chat = st.acct?.chat || null; Online.world = st.world; Online.off = Math.abs(st.world.now - Online.realNow()) > 1500 ? st.world.now - Online.realNow() : 0;
     Online.fresh = !(st.chars || []).some(c => c.rev > 0);   // a new account: the first step is creating its hero
     onlineRosterMerge(st.chars);
     await onlineOpen(heroRoster().active);
@@ -172,6 +172,7 @@ async function onlinePing() {
   try {
     const r = await onReq('/ping', { slot: Online.slot, lease: Online.lease, active: document.visibilityState === 'visible' && !document.getElementById('wowIdle') });
     if (r.now) Online.off = Math.abs(r.now - Online.realNow()) > 1500 ? r.now - Online.realNow() : 0;
+    if (r.chat) Online.chat = r.chat;
     if (!r.ok) onlineLock(r.device); else if (Online.state === 'offline') { onlineState(Online.dirty ? 'saving' : 'ok'); onlineFlush(); }
   } catch (e) { if (!e.code) onlineState('offline'); }
 }
@@ -226,6 +227,12 @@ async function onlineRally(a, rec, kill) {
 }
 function onlineRallyOf(id) { return Online.on ? Online.rally[id] || null : null; }
 // A chat report goes to the server for the admin (only when signed in to the test server; otherwise it stays on this device).
+// A chat block from checked reports (warning 1 = 1 day, 2 = 3 days, 3 = a week, 4 = for good): null, or {lvl, left ms (Infinity)}.
+function onlineChatBan() {
+  const c = Online.on && Online.chat; if (!c || !c.until) return null;
+  if (c.until === -1) return { lvl: c.lvl, left: Infinity };
+  const left = c.until - Date.now(); return left > 0 ? { lvl: c.lvl, left } : null;
+}
 async function onlineReport(who, reason, text) {
   if (!Online.on || !Online.sess) return false;
   try { await onReq('/report', { slot: Online.slot ?? 0, who: String(who).slice(0, 40), reason, text: String(text || '').slice(0, 200), from: S.name }); return true; } catch { return false; }

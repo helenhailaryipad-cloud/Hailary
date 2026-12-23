@@ -865,7 +865,8 @@ function chatSheet(room){
  const top=chatChannel==='X-server'?`<label class="chat-block"><button class="soc-check" aria-pressed="${v.xblock}" onclick="WonderGear.chatBlockX(S,${!v.xblock});save();chatRefresh()">${denPlain}</button>Block all messages in cross-server channel</label>`
   :chatChannel==='Squad'?`<div class="chat-squad"><button aria-pressed="${!chatWith}" onclick="chatWith=null;chatRefresh()">${denPlain}${socIcon(7)}<b>Team</b></button>${members.map(id=>`<button aria-pressed="${id===chatWith}" onclick="chatWith='${id}';chatRefresh()">${denPlain}${folkFace(id)}<b>${folk(id).name}</b><small>Lv${folkLevel(id)}</small></button>`).join('')}</div>`:'';
  if(!v.rules&&!chatRulesAsked){chatRulesAsked=true;let n=0;const tryShow=()=>{if(WonderGear.socialState(S).rules||!document.querySelector('.chat-sheet')||++n>200){chatRulesAsked=false;return}if($('#modal').open){setTimeout(tryShow,500);return}chatRulesShow(true)};setTimeout(tryShow,150)}
- const mute=WonderGear.chatMuteLeft(S),off=sys||mute>0,ph=sys?'System messages only':mute?'Chat paused · '+chatMins(mute)+' left':'Press the avatar or input @ to notify…';
+ const ban=chatBanNow();if(ban)chatBanNotice(ban);
+ const mute=WonderGear.chatMuteLeft(S),off=sys||mute>0||!!ban,ph=sys?'System messages only':ban?chatBanLine(ban):mute?'Chat paused · '+chatMins(mute)+' left':'Press the avatar or input @ to notify…';
  return `<div class="chat-sheet ${room?'in-room':'over'}">${room?'':`<button class="chat-fold" aria-label="Close chat" onclick="chatSheetClose()">${denPlain}⌄</button>`}
   <div class="chat-side">${r.chatChannels.map(c=>`<button aria-pressed="${c===chatChannel}" onclick="chatChannel='${c}';chatWith=null;chatEmoji=false;chatRefresh()">${denPlain}${c}</button>`).join('')}
    <span></span><button class="chat-tool" onclick="chatQuick('📍 I am at Sky Garden · Lv. '+level())">${denPlain}${uiIcon('travel')}Coordinate</button><button class="chat-tool" onclick="chatShortcutsShow()">${denPlain}${socIcon(6)}Shortcut</button><button class="chat-tool" onclick="chatSheetClose();go('cityBag')">${denPlain}${uiIcon('equipment')}Bag</button><button class="chat-tool" onclick="chatRulesShow()">${denPlain}${socIcon(8)}Rules</button></div>
@@ -901,8 +902,18 @@ function chatMention(name){chatInsert('@'+name+' ')}
 // Chat manners: rules once, a pause for repeated rude words, hide a message, block a player.
 let chatRulesAsked=false;
 function chatMins(ms){const m=Math.ceil(ms/60000);return m>=60?Math.floor(m/60)+'h '+(m%60)+'m':m+' min'}
+// Chat block from checked reports (online server): warning 1 = 1 day, 2 = 3 days, 3 = a week, then closed for good. She reads, never writes.
+const CHAT_BAN_STEPS=['1 day','3 days','1 week','For good'];
+function chatBanNow(){return typeof onlineChatBan==='function'?onlineChatBan():null}
+function chatBanLeft(b){if(b.left===Infinity)return 'for good';const h=Math.ceil(b.left/36e5),d=Math.floor(h/24);return d?(h%24?d+'d '+(h%24)+'h':d+(d>1?' days':' day')):chatMins(b.left)}
+function chatBanLine(b){return b.left===Infinity?'Chat closed for good':'Chat closed · '+chatBanLeft(b)+' left'}
+function chatBanToast(b){toast(b.left===Infinity?'Your chat is closed for good. You can still read it.':'Your chat is closed for '+chatBanLeft(b)+'. You can still read it.')}
+function chatBanNotice(b){const k=(globalThis.WOW_NS||'')+'wow-chat-ban-seen';if(String(localStorage.getItem(k))===String(b.lvl))return;localStorage.setItem(k,b.lvl);setTimeout(()=>{if($('#modal').open)return;chatBanShow(b)},200)}
+function chatBanShow(b){b=b||chatBanNow();if(!b)return;socialArtVars();const forever=b.left===Infinity;
+ howPop(forever?'Chat closed for good':'Chat closed: warning '+Math.min(b.lvl,3)+' of 3',[[socIcon(6),'Reported and checked','The team found rude words or insults in your messages.'],[socIcon(5),'Read only',forever?'You can read the chat, but never write again.':'You can read the chat, but cannot write anywhere for '+chatBanLeft(b)+'.'],[socIcon(1),'Be kind',forever?'Everything else in the game stays open.':'Next warning: '+CHAT_BAN_STEPS[Math.min(b.lvl,3)].toLowerCase()+'.']],'',CHAT_BAN_STEPS.map((t,i)=>[['1st','2nd','3rd','Then'][i],t]));
+ $('#modal').classList.add('cb-pop');document.querySelectorAll('#modal .hw-modes span').forEach((e,i)=>e.classList.toggle('on',i===Math.min(b.lvl,4)-1))}
 function chatRulesShow(first){socialArtVars();
- howPop('Chat rules',[[socIcon(1),'Be kind','Friendly words only. No insults, no bullying.'],[socIcon(6),'No rude words','The filter stops them. Three in a row pause your chat.'],[socIcon(3),'Stay safe','No phone numbers, e-mails, links or passwords.'],[socIcon(8),'Report or block','Tap ⋯ on a message: report, block or hide.']],'Breaking the rules pauses your chat: 10 min, then longer each time.');
+ howPop('Chat rules',[[socIcon(1),'Be kind','Friendly words only. No insults, no bullying.'],[socIcon(6),'No rude words','The filter stops them. Three in a row pause your chat.'],[socIcon(3),'Stay safe','No phone numbers, e-mails, links or passwords.'],[socIcon(8),'Report or block','Tap ⋯ on a message: report, block or hide.']],'A checked report closes your chat: 1 day, 3 days, a week, then for good. You can still read it.');
  if(first)document.querySelector('#modal .hw-steps')?.insertAdjacentHTML('afterend',`<div class="den-actions"><button class="den-gold" onclick="WonderGear.chatRulesOk(S);save();$('#modal').close()">${denPlain}I agree</button></div>`);
 }
 function chatMsgMenu(id,t){const f=folk(id);popup(`<h2>${esc(f.name)} <small>AI</small></h2><div class="den-actions cm-acts"><button class="den-gold" onclick="chatReportPick('${id}',${t})">${denPlain}Report</button><button onclick="WonderGear.friendBlock(S,'${id}',true);save();$('#modal').close();chatRefresh();toast('${esc(f.name).replace(/'/g,'')} is blocked: you will not see their messages.')">${denPlain}Block player</button><button onclick="WonderGear.chatHide(S,'${id}:${t}');save();$('#modal').close();chatRefresh()">${denPlain}Hide this message</button></div><p>Report = the team gets it and the player is blocked for you at once. Blocked players are in Friends · Blacklist.</p>`)}
@@ -914,13 +925,14 @@ async function chatReport(id,t,reason){const f=folk(id),line=WonderGear.chatFeed
  toast(sent?'Report sent to the team. '+f.name+' is blocked.':f.name+' is blocked. Reports reach the team on the online test server.')}
 function chatSend(){
  const box=document.getElementById('chatText'),text=box?.value||'';
+ const ban=chatBanNow();if(ban){chatBanToast(ban);return}
  const left=WonderGear.chatMuteLeft(S);if(left){toast('Chat is paused for '+chatMins(left)+' for rude words.');return}
  if(typeof Profanity!=='undefined'&&Profanity.bad(text)){const r=WonderGear.chatStrike(S);save();if(box)box.value='';if(r.paused){chatRefresh();toast('Too many rude messages: chat is paused for '+chatMins(r.paused)+'.')}else toast('Not sent: rude words are not allowed.'+(r.left===1?' One more and chat pauses.':''));return}
  if(typeof Profanity!=='undefined'&&Profanity.contact(text)){toast(Profanity.contactMsg);return}
  const r=WonderGear.chatSay(S,chatTarget(),text);if(!r){toast(chatChannel==='System'?'Nobody can write in System.':'Write something first.');return}
  if(typeof trailTick==='function')trailTick('chat');if(box)box.value='';chatEmoji=false;save();chatRefresh();chatAsk(r);
 }
-function chatQuick(text){const r=WonderGear.chatSay(S,chatTarget(),text);if(r){save();if($('#modal').open)$('#modal').close();chatRefresh();chatAsk(r)}else toast('Nobody can write in System.')}
+function chatQuick(text){const ban=chatBanNow();if(ban){chatBanToast(ban);return}const r=WonderGear.chatSay(S,chatTarget(),text);if(r){save();if($('#modal').open)$('#modal').close();chatRefresh();chatAsk(r)}else toast('Nobody can write in System.')}
 function chatShortcutsShow(){popup('<h2>Shortcut</h2><div class="soc-list">'+chatShortcuts.map(t=>`<button class="soc-row" onclick="chatQuick('${t.replace(/'/g,"\\'")}')">${denPlain}${socIcon(6)}<b>${t}</b></button>`).join('')+'</div>')}
 function friendChat(id){chatChannel='Squad';chatWith=id;socialOpen('Chat')}
 function friendFlower(id){if(WonderGear.sendFlower(S,id)){save();citySocial();toast('Flowers sent to '+folk(id).name)}else toast('Already sent today, or no flowers left.')}
