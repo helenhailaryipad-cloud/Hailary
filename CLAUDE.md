@@ -6442,6 +6442,7 @@ User: "look through every page, no bugs, bigger font, readable text; very import
 
 ## Hero names as the player types them (2026-12-23)
 User: "if someone likes capitals, flourishes, even digits, dots: let them". `heroNm()` / `heroNice()` show `S.name` exactly as typed (REINA stays
-REINA; the 2026-12-23 polish pass had turned all-caps into "Reina"). `Heroes.cleanName` keeps letters, digits, dots and any symbol or emoji
-(★, ღ ...), drops only control / invisible characters and `< > " ' \` \\` (they would break HTML / onclick strings), folds spaces, 14 characters
-(code points). The Journal's rename uses it too. Account login names on the server stay letters / digits.
+REINA; the 2026-12-23 polish pass had turned all-caps into "Reina"). Then (same day, user: "no rude words, no $ and such; dots, commas,
+capitals, small letters are fine"): `Heroes.cleanName` keeps only letters (any alphabet, any case), digits, spaces, `. , - _`, 14 characters;
+`Heroes.rudeName` refuses rude words (Russian / English roots `rudeRu` / `rudeEn`, latin lookalikes and digits read both ways, separators ignored;
+short roots `rudeStart` only at a word start so names like Chui / Shuyler pass) with "This name is not allowed". New hero and the Journal's rename use both. Account login names on the server stay letters / digits.

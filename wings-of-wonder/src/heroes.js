@@ -22,7 +22,18 @@ const Heroes = {
   menNames: ['Arden', 'Kaelen', 'Thorne', 'Rowan', 'Darian', 'Corwin', 'Galen', 'Lorcan', 'Evander', 'Caspian', 'Aldric', 'Bram'],
   cls(id) { return this.classes.find(c => c.id === id) || this.classes[0]; },
   names: ['Lyra', 'Seraphine', 'Elowen', 'Isolde', 'Mirabel', 'Calla', 'Nimue', 'Sylva', 'Aveline', 'Maelis', 'Juno', 'Niamh', 'Wren', 'Ilsa', 'Aurelia', 'Liora'],
-  cleanName(n) { return Array.from(String(n || '').replace(/[\p{C}<>"'`\\]/gu, '').replace(/\s+/g, ' ').trim()).slice(0, 14).join('').trim(); },
+  // Hero names: letters (any case, any alphabet), digits, spaces, dots, commas, hyphens. No $, symbols or rude words.
+  cleanName(n) { return Array.from(String(n || '').replace(/[^\p{L}\p{M}\p{N} .,_-]/gu, '').replace(/\s+/g, ' ').trim()).slice(0, 14).join('').trim(); },
+  rudeRu: ['хуй', 'хуе', 'хуя', 'хую', 'хуи', 'пизд', 'ебан', 'ебат', 'ебал', 'ебуч', 'ебло', 'ебну', 'заеб', 'уеба', 'выеб', 'проеб', 'наеб', 'долбоеб', 'бля', 'сука', 'суки', 'сучк', 'мудак', 'мудил', 'пидор', 'пидар', 'педик', 'гандон', 'гондон', 'шлюх', 'залуп', 'дроч', 'манда', 'мразь', 'гавн', 'говн', 'жопа', 'дерьм', 'срак', 'сран', 'секс', 'порн'],
+  rudeEn: ['fuck', 'fuk', 'shit', 'bitch', 'cunt', 'dick', 'pussy', 'whore', 'slut', 'nigg', 'fag', 'rape', 'porn', 'asshole', 'bastard', 'nazi', 'hitler', 'penis', 'vagina', 'boob', 'tits', 'cock', 'wank', 'twat', 'sex', 'khuy', 'xuy', 'pizd', 'pisd', 'blyad', 'ebat', 'eban', 'pidor', 'pidar', 'mudak', 'gandon', 'zalup', 'govno', 'zhopa', 'huesos', 'dolboeb'],
+  rudeStart: ['huy', 'hui', 'huj', 'huya', 'xuy', 'xui', 'blya', 'suka', 'ebal', 'eblo'],
+  rudeName(n) {
+    const base = String(n || '').toLowerCase().replace(/ё/g, 'е').replace(/[\s.,_-]+/g, '');
+    const ru = base.replace(/[aeopcxykmtbhu0134@]/g, c => ({ a: 'а', e: 'е', o: 'о', p: 'р', c: 'с', x: 'х', y: 'у', u: 'у', k: 'к', m: 'м', t: 'т', b: 'б', h: 'х', 0: 'о', 1: 'и', 3: 'з', 4: 'ч', '@': 'а' })[c]);
+    const en = base.replace(/[аеорсхукмтвн0134@$]/g, c => ({ 'а': 'a', 'е': 'e', 'о': 'o', 'р': 'p', 'с': 'c', 'х': 'x', 'у': 'y', 'к': 'k', 'м': 'm', 'т': 't', 'в': 'b', 'н': 'h', 0: 'o', 1: 'i', 3: 'e', 4: 'a', '@': 'a', $: 's' })[c]), en2 = en.replace(/(.)\1+/g, '$1');
+    if (this.rudeRu.some(w => ru.includes(w)) || this.rudeEn.some(w => en.includes(w) || en2.includes(w))) return true;
+    return String(n || '').toLowerCase().split(/[\s.,_-]+/).some(w => w && this.rudeStart.some(r => w.startsWith(r)));
+  },
   summary(s) {
     let power = 0; try { power = WonderGear.stats(s).power; } catch { }
     return { name: s.name || 'REINA', cls: s.hero?.cls || 'archer', lv: WonderProgress.level(s.xp || 0), power, updated: s.updated || 0, ...(s.hero?.look ? { look: s.hero.look } : {}) };
@@ -205,6 +216,7 @@ function heroDice(first) { const n = Heroes.cls(heroNewClass).sex === 'm' ? Hero
 async function heroCreateGo() {
   const name = Heroes.cleanName($('#heroName')?.value || heroNewName);
   if (!name) return toast('Give your hero a name');
+  if (Heroes.rudeName(name)) return toast('This name is not allowed. Choose another one.');
   const r = heroRoster(), fresh = typeof Online !== 'undefined' && Online.fresh, slot = fresh ? 0 : r.slots.findIndex(x => !x); if (slot < 0) return;
   const online = typeof Online !== 'undefined' && Online.on && Online.sess;
   if (online && !fresh) { save(); await onlineSettle(); onlineDetach(); }
