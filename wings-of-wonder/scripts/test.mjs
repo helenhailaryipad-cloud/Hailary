@@ -3535,3 +3535,15 @@ vm.runInContext(`{
  if(Heroes.cleanName('$Mila$ ★')!=='Mila'||Heroes.cleanName('R.E,I-N_A')!=='R.E,I-N_A')throw Error('name characters');
 }`,context);
 console.log('PASS: Rude-word filter: Russian / English roots with lookalikes, translit, digits, stars and split letters; ordinary words pass; hero names letters, digits, dots, commas.');
+// Chat manners: rude lines refused and counted, three pause the chat (longer each time), contacts refused, hide a message.
+vm.runInContext(`{
+ const s=defaults();normalizeAdventure(s);const R=WonderGear,T=Date.UTC(2026,11,23,12);
+ if(!Profanity.bad('пиз да')||!Profanity.bad('е бать')||Profanity.bad('Мы пойдём в дан жон'))throw Error('split words');
+ if(!Profanity.contact('мой тел 8 912 345 67 89')||!Profanity.contact('t.me/abc')||!Profanity.contact('a@b.ru')||Profanity.contact('I am Lv 30 with 10 000 gold'))throw Error('contacts');
+ let r=R.chatStrike(s,T);if(r.paused||r.left!==2)throw Error('first strike');R.chatStrike(s,T+1000);r=R.chatStrike(s,T+2000);
+ if(r.paused!==R.chatMuteRules.baseMs||R.chatMuteLeft(s,T+3000)<=0)throw Error('three strikes pause');
+ const t2=T+2000+r.paused+1;R.chatStrike(s,t2);R.chatStrike(s,t2+1);r=R.chatStrike(s,t2+2);if(r.paused!==2*R.chatMuteRules.baseMs)throw Error('longer the second time');
+ R.chatRulesOk(s);const feed=R.chatFeed(s,'Globe',T),c=feed[feed.length-1];R.chatHide(s,c.from+':'+c.t);if(R.chatFeed(s,'Globe',T).some(x=>x.t===c.t&&x.from===c.from))throw Error('hidden message');
+ if(!valid(JSON.parse(JSON.stringify(s))))throw Error('save stays valid');
+}`,context);
+console.log('PASS: Chat manners: rules agreed once, rude lines refused and counted (3 = pause, longer each time), contacts / links refused, hide a message, save valid.');

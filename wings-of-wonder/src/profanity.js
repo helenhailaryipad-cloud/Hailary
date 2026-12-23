@@ -10,7 +10,7 @@ const Profanity = {
     'заеб', 'наеб', 'уеба', 'уебо', 'уебк', 'уебищ', 'выеб', 'проеб', 'поеба', 'поебе', 'съеб', 'сьеб', 'отъеб', 'разъеб', 'доеба', 'объеб', 'долбоеб', 'остоеб',
     'бляд', 'сукин', 'мудак', 'мудил', 'мудоз', 'мудох', 'пидор', 'пидар', 'педераст', 'гандон', 'гондон', 'шлюх', 'залуп', 'дроч',
     'мандавош', 'мразь', 'говн', 'гавн', 'дерьм', 'жопа', 'жопу', 'жопе', 'жопой', 'жополиз', 'срака', 'сраку', 'засран', 'обосра', 'обоссан', 'обосса', 'зассан',
-    'сиськ', 'малофь', 'малафь', 'шалав', 'ублюд', 'секс', 'минет', 'отсос', 'пососи', 'хуесос', 'ниггер', 'выбляд', 'нахер', 'похер', 'охерен', 'хуйн'],
+    'сиськ', 'малофь', 'малафь', 'шалав', 'ублюд', 'секс', 'минет', 'отсос', 'пососи', 'хуесос', 'ниггер', 'выбляд', 'нахер', 'похер', 'охерен', 'хуин'],
   // only at the start of a word
   ruStart: ['хую', 'блят', 'сучк', 'сучар', 'сучий', 'сучья', 'курва', 'курвы', 'падла', 'падло', 'перд', 'бзде', 'трахн', 'трахат', 'траха', 'писюн', 'письк', 'срать', 'срал', 'порн'],
   // only the whole word
@@ -82,7 +82,15 @@ const Profanity = {
     const s = this.base(text);
     if (!s.trim()) return false;
     if (/ёб|🖕/.test(String(text).toLowerCase())) return true;
-    for (const w of this.words(s)) {
+    const ws = this.words(s);
+    // two neighbouring pieces where one is short (пиз да, е бать, bit ch): only the longer roots, so normal phrases pass
+    for (let i = 0; i + 1 < ws.length; i++) {
+      if (Math.min(Array.from(ws[i]).length, Array.from(ws[i + 1]).length) > 3) continue;
+      const f = this.forms(ws[i] + ws[i + 1]);
+      if (this.hit(f.ru, this.ruPair || (this.ruPair = this.ru.filter(r => r.length >= 4)), [], [])) return true;
+      if (this.hit(f.en, this.enPair || (this.enPair = this.en.filter(r => r.length >= 5)), [], [])) return true;
+    }
+    for (const w of ws) {
       const f = this.forms(w);
       if (this.hit(f.ru, this.ru, this.ruStart, this.ruWord)) return true;
       // transliterated latin (pizda, blyad): only roots that never hide in English words (gown, hue, her)
@@ -91,7 +99,17 @@ const Profanity = {
     }
     return false;
   },
-  msg: 'Rude words are not allowed. Please write it another way.'
+  msg: 'Rude words are not allowed. Please write it another way.',
+  // contacts and links in chat: e-mail, web or messenger links, phone numbers (keeps children safe, stops scams)
+  contact(text) {
+    const s = String(text || '').normalize('NFKC').toLowerCase();
+    if (/[\w.+-]+@[\w-]+\.[a-zа-я]{2,}/.test(s)) return true;
+    if (/(https?:\/\/|www\.|t\.me\/|wa\.me\/|vk\.com|discord\.gg)/.test(s)) return true;
+    if (/\b[\w-]+\.(com|ru|net|org|io|me|gg|ly|xyz|app|info|su|рф|tk|link|site|online|shop)\b/.test(s)) return true;
+    if (/(telegram|whatsapp|viber|discord|instagram|snapchat|tiktok|телеграм|телега|ватсап|вацап|вайбер|дискорд|инстаграм|инста|тикток)/.test(s)) return true;
+    return /(\+?\d[\s().-]*){7,}/.test(s);
+  },
+  contactMsg: 'For your safety, phone numbers, e-mails and links are not allowed in chat.'
 };
 if (typeof globalThis !== 'undefined') globalThis.Profanity = Profanity;
 if (typeof module !== 'undefined') module.exports = Profanity;

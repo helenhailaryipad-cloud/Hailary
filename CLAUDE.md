@@ -6459,3 +6459,15 @@ consonant (колебаться, хлебать, Тебальдо), "бля" aft
 start (тихую, плохую), no joining of whole sentences (Mini Games, Arena Herald). Used by: new hero and the Journal's rename (raw and cleaned), chat,
 guild name / announcement / speaker, Blossom Vow notes, family player names, new accounts (client and `/api/redeem`). Refusal: "This name is not
 allowed" / "Rude words are not allowed". New free-text inputs: check them with `Profanity.bad`. Tests: test.mjs block + test-server.mjs (17).
+
+## Chat manners (2026-12-23)
+User: "the chat especially must be checked; people split words with spaces; rules up front; a way to block". As big online games do:
+- Chat rules (`chatRulesShow` in gear-ui.js, `howPop`): shown the first time the chat opens (waits for other pop-ups), "I agree" stores optional
+  `S.social.rules`; a "Rules" tool in the chat's side column opens them again. Four steps: be kind, no rude words, no contacts / links, hide or block.
+- A rude line is refused and counted (`WonderGear.chatStrike`): 3 within 10 min pause her chat for 10 min x 2^level (20, 40 ... at most 24 h);
+  the level drops by one every 3 days without a pause (`chatMuteRules`, optional `S.social.mute {s, u, l, d}`). The input then reads "Chat paused · N
+  min left" and is disabled.
+- Phone numbers (7+ digits), e-mails, web / messenger links and messenger names are refused (`Profanity.contact`, no strike): children's safety.
+- The filter also joins two neighbouring pieces when one is short (пиз да, е бать, bit ch) for the longer roots.
+- Every other player's line has a "⋯": Hide this message (optional `S.social.hide` keys "from:t") or Block player (the Friends blacklist, whose lines
+  never show). Live AI replies that trip the filter keep the stock line. Real reports need the game server's chat (not built: chat is AI only now).
