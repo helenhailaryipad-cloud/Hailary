@@ -56,7 +56,10 @@ const MIGRATIONS = [
    CREATE TABLE rally (app INTEGER NOT NULL, acct INTEGER NOT NULL, slot INTEGER NOT NULL, name TEXT, h REAL NOT NULL DEFAULT 0, j INTEGER NOT NULL DEFAULT 0, k INTEGER, at INTEGER NOT NULL, PRIMARY KEY (app, acct, slot));
    CREATE TABLE notes (id INTEGER PRIMARY KEY, at INTEGER NOT NULL, ver TEXT, text TEXT NOT NULL);`,
   // 2: player reports from the chat (who, why, the line); the admin page lists them
-  `CREATE TABLE reports (id INTEGER PRIMARY KEY, at INTEGER NOT NULL, acct INTEGER, slot INTEGER, reporter TEXT, who TEXT NOT NULL, reason TEXT NOT NULL, text TEXT DEFAULT '', done INTEGER NOT NULL DEFAULT 0);`
+  `CREATE TABLE reports (id INTEGER PRIMARY KEY, at INTEGER NOT NULL, acct INTEGER, slot INTEGER, reporter TEXT, who TEXT NOT NULL, reason TEXT NOT NULL, text TEXT DEFAULT '', done INTEGER NOT NULL DEFAULT 0);`,
+  // 3: chat warnings from checked reports: level 1 = 1 day, 2 = 3 days, 3 = a week, 4 = closed for good (chat_until -1)
+  `ALTER TABLE accounts ADD COLUMN chat_lvl INTEGER NOT NULL DEFAULT 0;
+   ALTER TABLE accounts ADD COLUMN chat_until INTEGER NOT NULL DEFAULT 0;`
 ];
 function migrate() {
   const have = Number(metaGet('schema') || 0);
@@ -90,6 +93,23 @@ const rid = (n = 24) => crypto.randomBytes(n).toString('base64url');
 function hashPass(p, salt = rid(16)) { return salt + ':' + crypto.scryptSync(p, salt, 32).toString('hex'); }
 function checkPass(p, stored) { const [salt, h] = String(stored).split(':'); const a = Buffer.from(crypto.scryptSync(p, salt, 32).toString('hex')), b = Buffer.from(h || ''); return a.length === b.length && crypto.timingSafeEqual(a, b); }
 const MODES = ['free', 'paid', 'extra'];
+// Chat warnings (checked reports): the player still reads the chat but cannot write anywhere (Globe, guild, private) until it ends.
+const CHAT_BAN_DAYS = [1, 3, 7], CHAT_BAN_MAX = CHAT_BAN_DAYS.length + 1;
+function chatBan(acct) {
+  const a = db.prepare('SELECT chat_lvl, chat_until FROM accounts WHERE id=?').get(acct); if (!a) return { lvl: 0, until: 0 };
+  return { lvl: a.chat_lvl, until: a.chat_until === -1 || a.chat_until > now() ? a.chat_until : 0 };
+}
+function chatWarn(acct) {
+  const a = db.prepare('SELECT chat_lvl FROM accounts WHERE id=?').get(acct); if (!a) fail(404, 'No such account');
+  const lvl = Math.min(CHAT_BAN_MAX, a.chat_lvl + 1), until = lvl > CHAT_BAN_DAYS.length ? -1 : now() + CHAT_BAN_DAYS[lvl - 1] * 864e5;
+  db.prepare('UPDATE accounts SET chat_lvl=?, chat_until=? WHERE id=?').run(lvl, until, acct);
+  return { lvl, until };
+}
+// the account behind a reported hero name (null for an AI adventurer)
+function acctOfHero(name) {
+  for (const r of db.prepare('SELECT acct, summary FROM chars WHERE rev>0').all()) if (summaryOf(r).name === name) return r.acct;
+  return null;
+}
 const tx = fn => { db.exec('BEGIN IMMEDIATE'); try { const r = fn(); db.exec('COMMIT'); return r; } catch (e) { try { db.exec('ROLLBACK'); } catch { } throw e; } };
 class Http extends Error { constructor(code, msg, extra) { super(msg); this.code = code; this.extra = extra; } }
 const fail = (code, msg, extra) => { throw new Http(code, msg, extra); };
@@ -156,7 +176,7 @@ const routes = {
   'GET /api/state': req => {
     const a = auth(req);
     const chars = db.prepare('SELECT slot, rev, updated, summary, device, lease_at FROM chars WHERE acct=? ORDER BY slot').all(a.id).map(r => ({ slot: r.slot, rev: r.rev, updated: r.updated, sum: summaryOf(r) }));
-    return { acct: a, chars, world: routes['GET /api/world']() };
+    return { acct: { ...a, chat: chatBan(a.id) }, chars, world: routes['GET /api/world']() };
   },
   // open a character on this device: a new lease (the previous device stops), and its save
   'POST /api/open': (req, b) => {
@@ -199,7 +219,7 @@ const routes = {
       if (row) db.prepare('UPDATE active SET ms=ms+?, last=? WHERE acct=? AND slot=? AND day=?').run(add, t, a.id, slot, d);
       else db.prepare('INSERT INTO active (acct, slot, day, ms, last) VALUES (?,?,?,0,?)').run(a.id, slot, d, t);
     }
-    return { ok: true, now: now() };
+    return { ok: true, now: now(), chat: chatBan(a.id) };
   },
   // every character on the server (all accounts), for the rankings: summaries only, never saves
   'GET /api/players': req => {
@@ -236,13 +256,13 @@ const routes = {
   // ---------------------------------------------------------------------------------------------------------- admin (test management, separate from game accounts)
   'GET /api/admin/overview': req => {
     adminOk(req);
-    const accts = db.prepare('SELECT id, name, mode, created, note FROM accounts ORDER BY id').all();
+    const accts = db.prepare('SELECT id, name, mode, created, note, chat_lvl, chat_until FROM accounts ORDER BY id').all();
     const invites = db.prepare('SELECT mode, created, used_by, used_at, note FROM invites ORDER BY created DESC LIMIT 30').all();
     const chars = db.prepare('SELECT acct, slot, rev, updated, summary, device, ver FROM chars ORDER BY acct, slot').all().map(r => ({ ...r, summary: summaryOf(r) }));
     const flags = db.prepare('SELECT * FROM flags ORDER BY id DESC LIMIT 50').all();
     const backups = fs.readdirSync(path.join(DATA, 'backups')).filter(f => f.endsWith('.db')).sort().reverse().map(f => ({ f, size: fs.statSync(path.join(DATA, 'backups', f)).size }));
     const notes = db.prepare('SELECT * FROM notes ORDER BY id DESC LIMIT 50').all();
-    const reports = db.prepare('SELECT r.*, a.name AS account FROM reports r LEFT JOIN accounts a ON a.id=r.acct ORDER BY r.id DESC LIMIT 100').all();
+    const reports = db.prepare('SELECT r.*, a.name AS account FROM reports r LEFT JOIN accounts a ON a.id=r.acct ORDER BY r.id DESC LIMIT 100').all().map(r => ({ ...r, target: acctOfHero(r.who) }));
     return { now: now(), srv: Number(metaGet('srv')), build: BUILD, schema: Number(metaGet('schema')), accts, invites, chars, flags, backups, notes, reports };
   },
   'POST /api/admin/invite': (req, b) => {
@@ -254,6 +274,14 @@ const routes = {
   'POST /api/admin/password': (req, b) => { adminOk(req); const p = String(b.pass || ''); if (p.length < LIMITS.passMin) fail(400, 'Password too short'); db.prepare('UPDATE accounts SET pass=? WHERE id=?').run(hashPass(p), Number(b.acct)); db.prepare('DELETE FROM sessions WHERE acct=?').run(Number(b.acct)); return { ok: true }; },
   'POST /api/admin/backup': req => { adminOk(req); return { file: backup('manual') }; },
   'POST /api/admin/report-done': (req, b) => { adminOk(req); db.prepare('UPDATE reports SET done=1 WHERE id=?').run(Number(b.id) || 0); return { ok: true }; },
+  // next chat warning for a reported player (by report or by account); marks the report checked
+  'POST /api/admin/chat-warn': (req, b) => {
+    adminOk(req); let acct = Number(b.acct) || 0;
+    if (b.report) { const r = db.prepare('SELECT * FROM reports WHERE id=?').get(Number(b.report)); if (!r) fail(404, 'No such report'); acct = acctOfHero(r.who); if (!acct) fail(404, 'No player account has that hero (an AI adventurer)'); db.prepare('UPDATE reports SET done=1 WHERE id=?').run(r.id); }
+    return chatWarn(acct);
+  },
+  // end the current chat block early (level kept), or forgive (level back to 0)
+  'POST /api/admin/chat-lift': (req, b) => { adminOk(req); db.prepare(b.forgive ? 'UPDATE accounts SET chat_lvl=0, chat_until=0 WHERE id=?' : 'UPDATE accounts SET chat_until=0 WHERE id=?').run(Number(b.acct)); return { ok: true }; },
   'POST /api/admin/note': (req, b) => { adminOk(req); db.prepare('INSERT INTO notes (at, ver, text) VALUES (?,?,?)').run(now(), BUILD, String(b.text || '').slice(0, 500)); return { ok: true }; },
   // test journal: per character the day rows its save carries + active minutes the server counted
   'GET /api/admin/journal': req => {

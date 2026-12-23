@@ -6477,3 +6477,11 @@ scam or asks for contacts, something else), blocks the player at once (Friends b
 sends it there (`onlineReport` -> `POST /api/report`, table `reports` = schema migration 2, at most 30 a day per account; the admin page lists them with
 a "Checked" button, `/api/admin/report-done`). Offline the toast says reports reach the team on the online server. Other players' lines show rude
 words as ★★★ (`Profanity.mask`: single words, short-piece pairs, runs of split letters); her own rude lines are still refused and counted.
+Chat warnings from reports (same day, user: "first warning a day, second 3 days, third a week, then blocked for good; he sees the chat but cannot
+write, not in private either"): a report the admin confirms gives the reported player's ACCOUNT the next step: 1 day, 3 days, 1 week, then closed
+for good (`CHAT_BAN_DAYS`, `chatWarn` in server.mjs; schema migration 3 = `accounts.chat_lvl`, `chat_until`, -1 = for good). Admin page: "Warn (next
+step)" on a report whose hero belongs to a real account (`acctOfHero` by hero name; AI adventurers cannot be warned), and per account Warn / Lift
+(ends the current block, level kept) / Forgive (level 0). The block reaches the game in `/api/state` and every ping (`Online.chat`, `onlineChatBan`):
+the chat input, Shortcut and Coordinate are closed ("Chat closed · 3 days left"), a card shows once per new step with the ladder (`chatBanShow`).
+Rules card foot names the ladder. The short automatic pause for her own filtered rude lines (10 min, longer each time) stays apart from it.
+Only works on the online server (offline nobody can report her).

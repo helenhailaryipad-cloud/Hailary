@@ -107,6 +107,19 @@ try {
   assert.equal((await call('/report', { slot: 0, who: 'Kael', reason: 'rude', text: 'bad line', from: 'Reina' }, A2.token)).ok, true);
   const ov = await admin('overview'); assert.equal(ov.reports.length, 1); assert.equal(ov.reports[0].who, 'Kael'); assert.equal(ov.reports[0].reason, 'rude');
   await admin('report-done', { id: ov.reports[0].id }); assert.equal((await admin('overview')).reports[0].done, 1); ok('a chat report reaches the admin page and can be marked checked');
+  // chat warnings: a report on a real player's hero -> 1 day, 3 days, a week, then for good; an AI adventurer cannot be warned
+  assert.equal((await call('/report', { slot: 0, who: 'Paid hero', reason: 'harass', text: 'x' }, A2.token)).ok, true);
+  const rep = (await admin('overview')).reports.find(r => r.who === 'Paid hero'); assert.ok(rep.target);
+  assert.equal((await admin('chat-warn', { report: (await admin('overview')).reports.find(r => r.who === 'Kael').id })).code, 404);
+  const w1 = await admin('chat-warn', { report: rep.id }); assert.equal(w1.lvl, 1); assert.ok(Math.abs(w1.until - Date.now() - 864e5) < 6e4);
+  let bs = await call('/state', null, B.token); assert.equal(bs.acct.chat.lvl, 1); assert.ok(bs.acct.chat.until > Date.now());
+  assert.ok(Math.abs((await admin('chat-warn', { acct: rep.target })).until - Date.now() - 3 * 864e5) < 6e4);
+  assert.ok(Math.abs((await admin('chat-warn', { acct: rep.target })).until - Date.now() - 7 * 864e5) < 6e4);
+  assert.equal((await admin('chat-warn', { acct: rep.target })).until, -1); assert.equal((await admin('chat-warn', { acct: rep.target })).lvl, 4);
+  assert.equal((await call('/state', null, B.token)).acct.chat.until, -1);
+  await admin('chat-lift', { acct: rep.target }); bs = await call('/state', null, B.token); assert.equal(bs.acct.chat.until, 0); assert.equal(bs.acct.chat.lvl, 4);
+  await admin('chat-lift', { acct: rep.target, forgive: true }); assert.equal((await call('/state', null, B.token)).acct.chat.lvl, 0);
+  ok('chat warnings: 1 day, 3 days, a week, then for good; AI cannot be warned; lift and forgive');
   // game files are served with the server tag
   const html = await (await fetch(base + '/')).text(); assert.match(html, /window\.WOW_SERVER=/); assert.match(html, /online\.js/);
   assert.equal((await fetch(base + '/../server/data/wow.db')).status !== 200, true); ok('game page carries the server tag; nothing outside src is served');
