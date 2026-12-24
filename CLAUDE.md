@@ -6626,3 +6626,12 @@ second pass" at the end of `stage.css`.
   card. Raid results show every item in a grid; the flying "Obtain" lines stay above the card.
 - Same day, iPad (portrait and landscape) pass: counts on small item pictures are one ivory chip in every pop-up (13 px, never two lines; `popFont` leaves corner counts alone), few prize tiles stand in
   the middle, Hero attributes always one column (the second was cut off in landscape), Cloud War Point Rewards rows read goal | chest | progress, the Dew of Wisdom icon fills its tile (`build-bag-icons.py`).
+
+## Home captions on the phone, pop-ups on a lying iPad (2026-12-24)
+User: "windows lying down and the captions on the phone". On a phone the home captions were 6-9 px, the wallet and "Gameplay" ran off the edge.
+- CSS "Home on a phone" at the end of `stage.css` (`max-width:560px`): dock over the whole bottom line (`--dkh`), chat above it (`--cth`), Garden / Challenge / Mini Games above the dock, next task beside them,
+  every caption at least 11 px (`--hcap`; time lines 10), left icons three columns over 47% of the width, Daily ... as picture over caption, bigger power plate, wallet inside the screen. Short phones
+  (`max-height:720 / 655px`) get lower rows so "Ball" never hides under Daily. The home drawer is full width there.
+- Every size: the drawer button is captioned "More", the drawer's "!" sits on its icon, the Ranking Rush card's text is 11-15 px, "8/9 left" for Limited.
+- The rest of the pop-ups at 1180 x 820 (192 windows, all screens now looked at): Weekly Calendar in one row a day, short Pet Merge achievements ("Make Ruby Fox · 0/1"), wide Start in Play together, shorter Rite
+  rotation, Killing Log, World Map line, Dust Shop head, race reward tiles.
