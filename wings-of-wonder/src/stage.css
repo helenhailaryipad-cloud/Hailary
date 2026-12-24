@@ -24611,3 +24611,7 @@ html body #modal .nb-acts .nb-block{flex-basis:100%;max-width:130px;min-height:3
 .city-hud .city-hero.up::after{opacity:0!important;animation:none!important}
 .city-hud .strl-shade{position:absolute;z-index:0;pointer-events:none;border-radius:50%;background:radial-gradient(closest-side,#24304ab8,#24304a70 45%,#24304a00)}
 .city-hud::before{inset:-5%;translate:var(--camx,0) var(--camy,0)}
+/* Painted run and flight (src/live.js mvDraw): same brightness as the standing figure; a little dust under her steps */
+.city-hud .city-hero .mv-cv{position:absolute;pointer-events:none;max-width:none;max-height:none;opacity:0;filter:brightness(1.05) saturate(1.1) contrast(1.05)}
+.city-hud .mv-puff{position:absolute;z-index:0;pointer-events:none;border-radius:50%;background:radial-gradient(closest-side,#fffaf0d9,#f3e6cc80 60%,#f3e6cc00);animation:mv-puff .5s ease-out both}
+@keyframes mv-puff{from{scale:.4;opacity:.9}to{scale:1.7 1.4;translate:0 -30%;opacity:0}}

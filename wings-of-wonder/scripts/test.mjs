@@ -3583,4 +3583,6 @@ vm.runInContext(`{
  const a=F.fresh(),b=F.fresh();for(let i=0;i<60;i++)F.step(a,go,1/60);for(let i=0;i<20;i++)F.step(b,go,1/20);if(Math.abs(a.leg-b.leg)>.03||Math.abs(a.hair-b.hair)>.03)throw Error('the same at 60 and 20 pictures a second');
  F.step(s,go,30);if(!Object.values(s).every(Number.isFinite))throw Error('a long pause breaks nothing');for(const v of [F.wing(s).l,F.wing(s).r])if(!v.every(Number.isFinite)||v[1]<.5||v[1]>1.3)throw Error('wings');
 }`,context);
+for(const [look,m] of Object.entries(JSON.parse(vm.runInContext('JSON.stringify(MOVE_META)',context))))for(const k of ['run','fly']){const f='src/assets/generated/move-'+look+'-'+k+'.webp';if(!fs.existsSync(f)||m[k][4].length!==16||m[k][2]>=m[k][0]||m[k][3]>=m[k][1])throw Error('movement sheet '+f)}
+if(!vm.runInContext('Object.values(MOVE_LOOKS).every(x=>MOVE_META[x])',context))throw Error('a look without its sheets');
 console.log('PASS: Living figure: hair and legs lag and settle, the same at any frame rate, a pause breaks nothing.');

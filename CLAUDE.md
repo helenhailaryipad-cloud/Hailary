@@ -6568,3 +6568,12 @@ User about the first stroll (hops, mirrored card): "honestly not great, like som
 - `src/stroll.js`: she FLIES (slow start and stop, lean 15 deg), up into the sky too (`g.floor` = far edge of the circle, `Stroll.ground`); let go in the sky she hovers 1.1 s and
   glides down; a tap on her = one soar. Shadow on the ground `strollShade`, the background shifts a little like a camera (`--camx / --camy`). Only a mount turns round, in one
   bound; pets glide, never mirrored. RULE: no hopping and no page-turn flips for painted figures; bend them instead.
+
+## Painted run and flight (2026-12-24)
+User about the bending figure: "as if she were cut out of wood or cardboard, and you just drag her about; more animation". Looks with their own ANIMATION SHEETS really move:
+16 painted frames of running on the ground, 16 of flying in the sky (`mvDraw` in `src/live.js`, `MOVE_LOOKS` dress/hair -> look, `MOVE_META` written by the build), the wings she
+wears beat at her back, dust under her steps, the bow is put away on the way; standing still = the living figure. Mirrored when she goes left (a side view may be mirrored).
+- Sources (image model, reference = the composed look without wings and bow, 2880 x 1920, 4 x 2 frames, flat light grey): `art-source/move/<look>-run`, `-run-mid` (the frames
+  halfway between, made from the run sheet), `-fly`. `python3 scripts/build-move.py <look>` cuts them out, aligns them on the face, adds flight in-betweens by optical flow
+  (needs opencv-python-headless). Chat preview: `move-*` in STORE.
+- PROTOTYPE: only the starting look `grove` + hair 11. Other dresses / hairs / classes / mounts still use the bending figure; the whole wardrobe needs three sheets a look: ask the user first.
