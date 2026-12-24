@@ -24548,3 +24548,44 @@ html body #toast.toast{font:700 16px/1.3 Arial,sans-serif!important;width:max-co
 .ht-room.terms .tm-card{top:auto;bottom:4%;transform:translateX(-50%);max-height:72%;overflow-y:auto;text-align:left}
 .tm-row p,.tm-row b{text-align:left}
 @media (max-width:560px){.ht-room.terms .tm-card{bottom:2%;max-height:82%;gap:8px;padding:14px 14px 14px}.tm-rows{gap:6px}.tm-row{padding:6px 10px;gap:10px}.tm-row img{width:36px;height:36px}.tm-row p{font-size:14px}.tm-row b{font-size:15px}.ht-room.terms .tm-card .ht-lt{font-size:20px}}
+
+/* Neighbors on the home screen (2026-12-24): other players of the same place, behind her hero, smaller and a little paler */
+.city-hud>.city-nb{position:absolute;inset:0;z-index:0;pointer-events:none}
+html body #stage #main .city-nb .nb-one{position:absolute;display:block;margin:0;padding:0;min-width:0;min-height:0;border:0;border-radius:0;background:none;box-shadow:none;outline:0;transform:none;filter:none;pointer-events:auto;cursor:pointer;overflow:visible;transition:none}
+html body #stage #main .city-nb .nb-one::before,html body #stage #main .city-nb .nb-one::after{content:none}
+html body #stage #main .city-nb .nb-one.ground::before{content:"";position:absolute;left:calc(var(--fx) - 30%);width:60%;bottom:-2%;height:6%;border-radius:50%;background:radial-gradient(closest-side,#2a3a4a55,transparent)}
+.city-nb .nb-fig{position:absolute;inset:0;display:block;transform-origin:var(--fx) 100%;filter:saturate(.86) contrast(.93) brightness(1.05);animation:nb-sway 6.2s ease-in-out var(--dl) infinite}
+.city-nb .sky .nb-fig{filter:saturate(.7) contrast(.84) brightness(1.08);opacity:.94;animation:nb-float 6.8s ease-in-out var(--dl) infinite}
+.city-nb .nb-fig img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
+.city-nb .nb-wing{transform-origin:var(--fx) var(--wy);animation:nb-wing 3.8s ease-in-out var(--dl) infinite}
+.city-nb .sky .nb-wing{animation-duration:2.4s}
+/* a little cloud under everyone who stands in the sky */
+.city-nb .nb-cloud{position:absolute;left:calc(var(--fx) - 42%);width:84%;bottom:-13%;height:25%;opacity:.9;
+ background:radial-gradient(closest-side,#fff 30%,#fff0) 6% 78%/44% 60%,radial-gradient(closest-side,#fff 30%,#fff0) 40% 40%/40% 76%,radial-gradient(closest-side,#fff 30%,#fff0) 66% 62%/42% 72%,radial-gradient(closest-side,#fff 25%,#fff0) 100% 84%/38% 50%,radial-gradient(closest-side,#dfeafa 20%,#dfeafa00) 50% 100%/96% 46%;background-repeat:no-repeat}
+.city-nb .nb-name{position:absolute;left:var(--fx);top:var(--nt);transform:translate(-50%,-100%);display:flex;align-items:center;gap:.3em;white-space:nowrap;font:700 clamp(11px,1.8cqw,15px)/1.35 -apple-system,'Segoe UI',Arial,sans-serif;color:#f4f8ff;text-shadow:1px 0 0 #2b3a55,-1px 0 0 #2b3a55,0 1px 0 #2b3a55,0 -1px 0 #2b3a55}
+.city-nb .nb-name i{font-style:normal;font-size:.72em;color:#cfe0f5}
+.city-nb .nb-one.in{animation:nb-in .9s ease-out both}
+.city-nb .nb-one.hop .nb-fig{animation:nb-hop .5s ease-in-out 3}
+.city-hud .nb-say{position:absolute;z-index:6;max-width:min(230px,56cqw);padding:7px 12px;border-radius:14px;background:#fffdf4;border:1px solid #e2c987;color:#4a3420;font:700 clamp(13px,1.9cqw,16px)/1.25 -apple-system,'Segoe UI',Arial,sans-serif;box-shadow:0 3px 10px #2a3a5a2e;pointer-events:none;animation:nb-in .3s ease-out both;transition:opacity .4s}
+.city-hud .nb-say::after{content:"";position:absolute;left:calc(var(--tip,50%) - 6px);bottom:-6px;width:10px;height:10px;background:#fffdf4;border:solid #e2c987;border-width:0 1px 1px 0;transform:rotate(45deg)}
+.city-hud .nb-say.out{opacity:0}
+@keyframes nb-sway{0%,100%{transform:rotate(-.6deg) scaleY(1)}50%{transform:rotate(.6deg) scaleY(1.012)}}
+@keyframes nb-float{0%,100%{transform:translateY(3%) rotate(-.8deg)}50%{transform:translateY(-3%) rotate(.8deg)}}
+@keyframes nb-wing{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.88) scaleY(1.02)}}
+@keyframes nb-in{from{opacity:0}to{opacity:1}}
+@keyframes nb-hop{0%,100%{transform:none}50%{transform:translateY(-5%)}}
+@media (prefers-reduced-motion:reduce){.city-nb .nb-fig,.city-nb .nb-wing{animation:none!important}}
+html.fx-still .city-nb :is(.nb-fig,.nb-wing){animation:none!important}
+#modal .nb-card{text-align:center}
+#modal .nb-pic{position:relative;height:210px;margin:2px auto 6px;border-radius:14px;background:linear-gradient(#dcecfb,#fdf6e6)}
+#modal .nb-pic img{position:absolute;inset:8px 0 4px;width:100%;height:calc(100% - 12px);object-fit:contain;object-position:50% 100%}
+#modal .nb-card h2{margin:4px 0 0}#modal .nb-card h2 small{font-size:.55em;color:#8a7350}
+html body #modal .nb-card p.nb-lv{margin:2px 0 0;font:700 17px/1.35 -apple-system,'Segoe UI',Arial,sans-serif}html body #modal .nb-card p.nb-lv.pw{margin-bottom:8px;color:#a8741a}
+#modal .nb-wear{list-style:none;margin:0 auto 10px;padding:0}
+#modal .nb-wear li{display:flex;gap:.6em;justify-content:center;padding:2px 0}
+#modal .nb-wear span{color:#8a7350}
+#modal .nb-acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+html body #modal .nb-acts button{font:800 16px/1.1 -apple-system,'Segoe UI',Arial,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:6px 14px;width:auto}
+#modal .nb-acts .soc-ico,#modal .nb-acts button>i{flex:none;width:26px;height:26px}
+html body #modal .nb-acts .nb-block{flex-basis:100%;max-width:130px;min-height:36px;font-size:15px;color:#7a6a58}
+.soc-card .nb-face{flex:none;width:clamp(54px,12cqw,100px);height:clamp(54px,12cqw,100px);border-radius:50%;object-fit:cover;object-position:50% 4%;background:#e6f1fc;border:2px solid #e2c987}
