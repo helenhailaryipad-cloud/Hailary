@@ -24718,3 +24718,165 @@ html body #stage #main .cu-room .cu-skillrow .cu-charm .qf-plus{bottom:auto;top:
 @media (max-width:560px){#stage .rl-dg .rl-place{display:none}#stage .ch-benefit>small{display:none}}
 /* A lost round is not a black screen */
 html body .wr-end.lose{background:#5a5a86a6!important}
+
+/* Forge, second layout (2026-12-24): the worn pieces in two columns, the chosen one with its costs and button between them, one
+   stats card below; nothing scrolls sideways and nothing is empty. --ft = tile, sized by width and height together. */
+#stage .fg2{--ft:min(15cqw,6.9cqh,104px);gap:min(1.1cqh,12px)!important;padding-bottom:0}
+#stage .fg2 .fg-top{flex:none;min-height:60px;gap:6px}
+#stage .fg2 .fg-title{font:800 min(5.4cqw,28px)/1 Georgia,serif}
+#stage .fg2 .fg-stage{flex:none;width:min(100%,760px);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:min(1.6cqw,14px);align-items:stretch}
+#stage .fg2 .fg-side{display:flex;flex-direction:column;justify-content:space-between;gap:min(.9cqh,10px)}
+html body #stage #main .fg2 .fg-side button.fg-card{flex:none;width:calc(var(--ft) + 14px);padding:4px 3px 5px;gap:2px;margin:0;border-radius:14px}
+#stage .fg2 .fg-card .fg-tile{width:var(--ft);order:0}
+#stage .fg2 .fg-card small{font:700 min(3.1cqw,15px)/1.15 Arial,sans-serif;white-space:nowrap}
+#stage .fg2 .fg-card small:is(.ok,.warn,.bad){white-space:nowrap}
+#stage .fg2 .fg-card small:last-child{font-weight:800}
+#stage .fg2 .fg-mid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(1.3cqh,14px);min-width:0;padding:4px 0}
+#stage .fg2 .fg-orbit{width:min(46cqw,28cqh,390px);flex:none}
+#stage .fg2 .fg-big b{font-size:min(3.6cqw,20px);right:7px;top:6px}
+#stage .fg2 .fg-awlv{font-size:min(4cqw,19px);padding:5px 18px}
+#stage .fg2 .fg-stones{gap:min(4cqw,26px);flex:none}
+#stage .fg-cost{display:grid;justify-items:center;gap:4px}
+#stage .fg2 .fg-stone{width:min(13cqw,6.6cqh,76px)}
+#stage .fg-cost>b{font:800 min(3.8cqw,17px)/1 Arial,sans-serif;color:#2e8a3a;white-space:nowrap}
+#stage .fg-cost>b.low{color:#c8402a}
+#stage .fg-cost>b i{font-style:normal;color:#5a6a82}
+#stage .fg2 .fg-enbar{width:min(100%,320px);height:22px;margin:0}
+#stage .fg2 .fg-enbar span{font:800 14px/19px Arial,sans-serif}
+#stage #main .fg2 .fg-mid :is(button.fg-go,button.fg-all){width:min(100%,250px);padding:0 12px;min-height:min(5.4cqh,50px);margin:0}
+#stage #main .fg2 .fg-mid button.fg-go{font-size:min(4.6cqw,20px)}
+#stage #main .fg2 .fg-mid button.fg-all{font-size:min(4cqw,17px);min-height:min(4.8cqh,44px)}
+#stage #main .fg2 .fg-mid button.fg-all:disabled{opacity:1;background:#eef2f8!important;border-color:#d3dbe8!important;color:#8590a5!important}
+#stage .fg2 .fg-why{margin:0;font-size:min(3.6cqw,16px);text-align:center}
+#stage .fg2 .fg-pips{flex-wrap:wrap;gap:5px;margin:0}#stage .fg2 .fg-divine{margin:0;gap:8px;font-size:min(6cqw,28px)}
+#stage .fg2 .fg-need{margin:0;flex-wrap:wrap}#stage .fg2 .fg-need span{font-size:min(3.4cqw,15px)}
+#stage .fg2 .fg-body{flex:1 1 auto;min-height:0;width:min(100%,760px);display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:min(1.1cqh,12px);overflow-y:auto;scrollbar-width:none}
+#stage .fg2 .fg-body::-webkit-scrollbar{display:none}
+#stage .fg2.flat .fg-body{justify-content:flex-start}
+#stage .fg2 .fg-name{font-size:min(5.2cqw,25px)}
+#stage .fg2 .fg-name small{font-size:min(3.6cqw,15px);white-space:nowrap}
+html body #stage #main .fg2 .fg-aw{width:min(100%,470px);box-sizing:border-box;padding:min(1.1cqh,12px) min(4cqw,22px);font-size:min(4cqw,18px);background:#ffffffd0;border-radius:16px}
+html body #stage #main .fg2 .fg-aw:not(.gm-stats) p{font:700 min(4cqw,18px)/1.5 Arial,sans-serif;margin:0;grid-template-columns:1fr 5em 1.5em 5em}
+html body #stage #main .fg2 .fg-aw.gm-stats{display:grid;width:min(100%,560px);grid-template-columns:1fr 1fr;column-gap:min(5cqw,34px)}
+html body #stage #main .fg2 .fg-aw.gm-stats p{display:flex!important;justify-content:space-between;font:700 min(3.7cqw,17px)/1.5 Arial,sans-serif;margin:0}
+html body #stage #main .fg2 .fg-aw.gm-stats p b{text-align:right}
+#stage .fg2 .fg-note{font-size:min(3.6cqw,16px);color:#5a7090;font-weight:600}
+#stage .fg2 .fg-cols{gap:min(1.6cqw,12px)}
+#stage .fg2 .fg-col{padding:min(1.2cqh,12px) min(2cqw,14px)}
+#stage .fg2 .fg-col h4{font-size:min(3.8cqw,17px);margin-bottom:6px}
+#stage .fg2 .fg-col p{font-size:min(3.2cqw,15.5px);margin:0;line-height:1.5}
+@container (max-width:560px){#stage .fg2{--ft:min(14cqw,5.5cqh)}#stage .fg2 .fg-note{display:none}#stage .fg2 .fg-col p{line-height:1.4}#stage .fg2 .fg-col{padding:6px 7px}#stage .fg2 .fg-orbit{width:min(40cqw,20cqh)}#stage .fg2 .fg-mid{gap:8px}#stage .fg2 .fg-line{padding:4px 8px}#stage .fg2 .fg-lines{gap:4px}#stage .fg2 .fg-top{min-height:62px}#stage .fg2 .fg-top{padding-left:70px!important}#stage .fg2 .fg-chip{padding:4px 7px;font-size:12px}#stage .fg2 .fg-title{font-size:18px}}
+html body[data-screen=cityForge] #stage #main .fg2 .fg-lines{width:min(100%,560px);align-self:center;margin:0}
+#stage .fg2 .fg-line b,#stage .fg2 .fg-line em{font:800 min(4cqw,18px)/1.2 Arial,sans-serif}
+html body #stage #main .fg2 button.fg-lock{font:800 min(3.6cqw,15px)/1 Arial,sans-serif;height:34px}
+#stage .fg2>.fg-modes{margin-top:0;width:min(100%,760px)}
+#stage #main .fg2 .fg-modes button{min-height:42px;font-size:min(3.4cqw,16px)}
+html body #stage #main .fg2 .gm-orbit{width:min(54cqw,32cqh,430px);margin-top:0}
+@container (max-width:560px){html body #stage #main .fg2 .gm-orbit{width:50cqw}#stage .fg2:has(.gm-orbit){--ft:min(12.5cqw,5.5cqh)}}
+#stage .fg2 .gm-tabs button{font-size:min(3.4cqw,15px)}#stage .fg2 .gm-tabs .gm-ico{width:min(12cqw,64px)}
+#stage .fg2 .gm-synlist{flex:0 1 auto;gap:8px}
+html body #stage #main .fg2 .gm-syn{grid-template-columns:min(11cqw,58px) 3em 1.2em min(11cqw,58px) minmax(0,1fr) auto auto;padding:7px 12px}
+html body #stage #main .fg2 :is(.gm-syn span,.gm-syn span small){font-size:min(3.3cqw,15px)}
+#stage .fg2 .gm-ware{padding:12px 6px 10px;gap:6px}#stage .fg2 .gm-ware .gm-ico{width:min(15cqw,84px)}
+#stage .fg2 .gm-ware>b{font-size:min(3.3cqw,16px)}
+#stage .fg2 .fg-side .fg-tile i{left:0;right:0;top:auto;bottom:2px;text-align:center}
+html body #stage #main .fg2 .gm-orbit>button.gm-sock.sig>small{left:112%;top:112%;bottom:auto;translate:-50% -50%;rotate:-45deg;transform:none}
+#stage .fg2 .gm-orbit .gm-sock>small{font-size:min(3.2cqw,14px)}
+@container (max-width:560px),(max-height:900px){#stage .fg2 .fg-card small:not(:last-child){display:none}#stage .fg2 .fg-orbit{width:min(40cqw,19cqh)}#stage .fg2 .fg-mid{gap:8px}#stage .fg2 .fg-note{display:none}#stage .fg2 .fg-top{min-height:62px}#stage .fg2 .fg-lines{gap:4px}#stage .fg2 .fg-line{padding:3px 8px}}
+@container (max-height:900px) and (min-width:561px){#stage .fg2{--ft:min(9cqw,5cqh);gap:6px!important}html body #stage #main .fg2 .gm-orbit{width:30cqh}#stage .fg2 .fg-stone{width:46px}#stage #main .fg2 .fg-modes button{min-height:34px}}
+#stage .fg2 .gm-shop{grid-template-columns:repeat(4,minmax(0,1fr));gap:min(1.6cqw,12px)}
+#stage .fg2 .gm-ware.lock{opacity:1}
+#stage .fg2 .gm-ware:has(.gm-sv){padding-top:34px}
+#stage .fg2 .gm-ware :is(.gm-sv,.gm-off40){top:6px;font:800 min(3cqw,13px)/1.3 Arial,sans-serif}
+@container (max-width:560px){html body #stage .fg2 .gm-ware:has(.gm-sv){padding-top:60px}#stage .fg2 .gm-ware .gm-sv{left:50%;translate:-50% 0;white-space:nowrap}#stage .fg2 .gm-ware .gm-off40{top:30px;right:auto;left:50%;translate:-50% 0}html body #stage #main .fg2 .gm-syn{grid-template-columns:34px 2.2em 1em 34px minmax(0,1fr) auto auto;padding:6px 8px;gap:5px}html body #stage #main .fg2 .gm-syn>b{font-size:14px}html body #stage #main .fg2 .gm-syn button{padding:6px 8px}}
+
+/* Titles as one gallery (2026-12-24): figure + the chosen title on top, category chips, every painted title in a grid. */
+html body[data-screen=titles] #stage #main .tt2{display:flex;flex-direction:column;align-items:center;gap:min(1.2cqh,12px)}
+html body[data-screen=titles] #stage #main .tt2 .tt-head{width:100%;box-sizing:border-box;min-height:64px;padding:8px 14px 0 12px}
+html body[data-screen=titles] #stage #main .tt2 .tt-head h1{text-align:left;font:800 min(6cqw,30px)/1 Georgia,serif}
+html body[data-screen=titles] #stage #main .tt2 .tt-count{font:800 min(3.8cqw,17px)/1 Arial,sans-serif;color:#4a6a92;white-space:nowrap}
+.tt2-stage{flex:none;width:min(100%,760px);height:36cqh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:min(2cqw,16px);padding:0 min(3cqw,16px);box-sizing:border-box}
+.tt2-fig{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center}
+.tt2-fig::after{content:'';position:absolute;left:14%;right:14%;bottom:0;height:9%;border-radius:50%;background:radial-gradient(closest-side,#e9c46a66,transparent);z-index:0}
+.tt2-fig>img{position:relative;z-index:1;flex:1 1 0;min-height:0;max-width:100%;object-fit:contain}
+html body #stage #main .tt2-fig .tt-mark.big{position:relative;z-index:2;font-size:min(3.6cqw,2.5cqh,25px);margin:0 0 -3%;flex:none;filter:drop-shadow(0 2px 4px #5a3a1055)}
+.tt2-info{align-self:center;display:flex;flex-direction:column;align-items:center;gap:min(1.1cqh,11px);padding:min(1.6cqh,18px) min(2.4cqw,18px);border-radius:18px;background:#fffdf6d9;border:1.5px solid #e8cf8f;min-width:0}
+html body[data-screen=titles] #stage #main .tt2-info h2{margin:0;font:800 min(5cqw,24px)/1.15 Georgia,serif;color:#7a4a12;text-align:center;text-shadow:none}
+html body[data-screen=titles] #stage #main .tt2 .tt-cp{font:900 min(5cqw,23px)/1 Georgia,serif;letter-spacing:0;text-shadow:none}
+html body[data-screen=titles] #stage #main .tt2 .tt-stats{width:min(100%,230px);padding:0}
+html body[data-screen=titles] #stage #main .tt2 .tt-stats li{font:700 min(3.9cqw,17px)/1.4 Arial,sans-serif}
+.tt2-how{margin:0;font:700 min(3.8cqw,16px)/1.3 Arial,sans-serif;color:#2f6f9a;text-align:center;text-wrap:balance}
+.tt2-tot{margin:0;padding-top:min(.9cqh,9px);border-top:1px solid #ecd9a8;width:100%;font:600 min(3.4cqw,15px)/1.35 Arial,sans-serif;color:#6a5a40;text-align:center}
+.tt2-tot b{display:block;color:#a0560a;white-space:nowrap}
+.tt2-chips{flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:min(1.4cqw,8px);width:min(100%,760px);padding:0 min(3cqw,16px);box-sizing:border-box}
+html body[data-screen=titles] #stage #main .tt2-chips button{position:relative;display:grid;gap:3px;justify-items:center;margin:0;padding:8px 2px;min-width:0;min-height:0;border-radius:14px;border:1.5px solid #d8e2ee;background:#ffffffc8;color:#4a5a72;box-shadow:none;transform:none}
+html body[data-screen=titles] #stage #main .tt2-chips button.on{background:linear-gradient(#fff8dc,#ffe9a8);border-color:#e2b24a;color:#6b3f0c}
+.tt2-chips b{font:800 min(3.4cqw,16px)/1.1 Arial,sans-serif}.tt2-chips small{font:700 min(3.2cqw,14px)/1 Arial,sans-serif;opacity:.85}
+.tt2-chips em{position:absolute;right:5px;top:5px;width:11px;height:11px;border-radius:50%;background:#f0463c;border:1.5px solid #fff}
+.tt2-grid{flex:1 1 0;min-height:0;width:min(100%,760px);box-sizing:border-box;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:max-content;align-content:start;gap:min(1.8cqw,12px);padding:2px min(3cqw,16px) 24px}
+.tt2-grid::-webkit-scrollbar{display:none}
+html body[data-screen=titles] #stage #main .tt2-grid button.tt2-card{position:relative;display:grid;justify-items:center;gap:4px;margin:0;padding:10px 6px 9px;min-width:0;min-height:0;border-radius:16px;border:1.5px solid #dde6f0;background:linear-gradient(#ffffffe6,#f1f7fee6);color:#4a5a72;box-shadow:0 2px 6px #2a4a7a14;transform:none}
+html body[data-screen=titles] #stage #main .tt2-grid button.tt2-card:is(.s-active,.s-worn,.s-ready){border-color:#e8cf8f;background:linear-gradient(#fffef8,#fff3d2)}
+html body[data-screen=titles] #stage #main .tt2-grid button.tt2-card.on{box-shadow:0 0 0 2.5px #e2a93a,0 3px 10px #8a5a1230}
+html body[data-screen=titles] #stage #main .tt2 :is(.tt2-chips,.tt2-grid) button::before,html body[data-screen=titles] #stage #main .tt2 :is(.tt2-chips,.tt2-grid) button::after,html body[data-screen=titles] #stage #main .tt2 :is(.tt2-chips,.tt2-grid) button>svg:first-child{display:none}
+html body #stage #main .tt2-card .tt-mark{width:94%;font-size:16px;filter:drop-shadow(0 1px 2px #5a3a1040)}
+.tt2-card b{font:800 min(3.4cqw,15.5px)/1.15 Arial,sans-serif;text-align:center}
+.tt2-card.s-locked b{color:#5a6a82}.tt2-card:not(.s-locked) b{color:#6b3f0c}
+.tt2-card i{position:absolute;right:6px;top:6px;padding:3px 8px;border-radius:999px;font:800 min(3cqw,13px)/1.1 Arial,sans-serif;font-style:normal;background:#e6f6e2;color:#2f7d38}
+.tt2-card i.worn{background:#ffe08a;color:#6b3f0c}.tt2-card i.new{background:#f0463c;color:#fff}
+@container (max-width:560px){.tt2-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.tt2-stage{grid-template-columns:minmax(0,.85fr) minmax(0,1fr)}}
+html body[data-screen=titles] #stage #main .tt2 .tt-cnav{width:100%;margin-top:auto}
+html body[data-screen=titles] #stage #main .tt2 .tt2-chips button :is(b,small){color:#4a5a72;text-shadow:none}
+html body[data-screen=titles] #stage #main .tt2 .tt2-chips button.on :is(b,small){color:#6b3f0c}
+html body[data-screen=titles] #stage #main .tt2:has(.tt-cnav) .tt-head .tt-back{visibility:visible}
+html body[data-screen=titles] #stage #main .tt2 .tt-cnav{display:grid;grid-template-columns:1fr 1fr}
+html body[data-screen=titles] #stage #main .tt2 button.tt-btn{width:min(100%,210px);height:auto;min-height:44px;padding:0 14px;border:1.5px solid #e2b24a;border-radius:999px;background:linear-gradient(#fffbe6,#ffe9a6 55%,#fbd978);color:#5a2f06;font:800 min(4.4cqw,18px)/1 Arial,sans-serif;text-shadow:none;box-shadow:0 2px 5px #8a5a1230}
+html body[data-screen=titles] #stage #main .tt2 button.tt-btn.alt{border-color:#c3b2ea;background:linear-gradient(#fff,#ece4ff);color:#4a2f7a}
+@container (max-height:900px) and (min-width:561px){.tt2-stage{height:38cqh}.tt2-tot{display:none}.tt2-info{padding:8px 14px}}
+
+/* Totem Arena, second look (2026-12-24): the field fills the screen, a light under each totem in the colour of its owner, score chips and
+   the clock on top, three picture steps in the lobby, one big button. */
+html body[data-screen=isleArena] #stage #main .ia2{padding:0 min(3cqw,16px) max(14px,env(safe-area-inset-bottom));gap:6px;font-family:Arial,sans-serif;background:linear-gradient(#ffffff26,transparent 30%),url(assets/generated/battle-castle.webp) center/cover}
+html body[data-screen=isleArena] #stage #main .ia2 .isle-heading{position:relative;min-height:74px;display:flex;align-items:center;justify-content:center;gap:12px;padding-left:66px;text-shadow:none}
+html body[data-screen=isleArena] #stage #main .ia2 .isle-heading [data-back]{position:absolute;left:0;top:8px;margin:0}
+html body[data-screen=isleArena] #stage #main .ia2 .isle-heading h1{margin:0 66px 0 0;font:800 min(7.4cqw,40px)/1 Georgia,serif;color:#5a3408;text-shadow:0 0 8px #fff,0 0 3px #fff}
+.isle-score{display:flex;gap:min(1.6cqw,10px);min-width:0}
+.isle-score span{display:grid;justify-items:center;gap:4px;padding:7px min(2.4cqw,16px);border-radius:14px;background:#fffdf6f0;border:2px solid var(--gc);min-width:0}
+.isle-score b{font:800 min(3.5cqw,17px)/1 Arial,sans-serif;color:#3a3020}
+.isle-score i{display:flex;gap:5px}.isle-score u{width:12px;height:12px;border-radius:50%;background:#e3dccb;box-shadow:inset 0 0 0 1.5px #c9bfa8}.isle-score u.on{background:var(--gc);box-shadow:inset 0 0 0 1.5px #fff,0 0 0 1px var(--gc)}
+html body[data-screen=isleArena] #stage #main .ia2 #isle-clock{font:900 min(6cqw,30px)/1 Arial,sans-serif;font-variant-numeric:tabular-nums;color:#5a3408;padding:9px 13px;border-radius:14px;background:#fffdf6f0;text-shadow:none}
+.ia2 .isle-board .isle-field{width:min(100cqw,110cqh);height:min(100cqh,122cqw)}
+.ia2 .isle-field::before{display:none}
+.ia2 .isle-station::before{content:'';position:absolute;left:-6%;right:-6%;top:30%;height:46%;border-radius:50%;background:radial-gradient(closest-side,var(--gc,#fff),transparent);opacity:.75;pointer-events:none}
+html body[data-screen=isleArena] #stage #main .ia2 .isle-station .isle-totem{position:static!important;gap:4px;font:800 min(4cqw,19px)/1.1 Arial,sans-serif}
+html body[data-screen=isleArena] #stage #main .ia2 .isle-station .isle-totem img{height:min(17cqh,27cqw);width:100%;filter:none;opacity:1}
+html body[data-screen=isleArena] #stage #main .ia2 .isle-totem :is(b,span:not(.isle-vital)){padding:3px 10px;border-radius:999px;white-space:nowrap;opacity:1}
+html body[data-screen=isleArena] #stage #main .ia2 .isle-totem>span:not(.isle-vital){font:700 min(3.4cqw,16px)/1.1 Arial,sans-serif;border:2px solid var(--gc,#fff);padding:2px 10px}
+html body[data-screen=isleArena] #stage #main .ia2 .isle-totem .isle-vital{height:22px;max-width:150px}
+html body[data-screen=isleArena] #stage #main .ia2 .isle-vital strong{font:800 14px/18px Arial,sans-serif}
+html body[data-screen=isleArena] #stage #main .ia2 .isle-hit{font:900 min(6cqw,28px)/1 Arial,sans-serif;color:#fff;-webkit-text-stroke:4px #7a3a08;paint-order:stroke;text-shadow:none;z-index:4}
+html body[data-screen=isleArena] #stage #main .ia2 .isle-totem:disabled{opacity:1;filter:none}
+html body[data-screen=isleArena] #stage #main .ia2 .isle-field .isle-fighter{width:25%;height:28%}
+html body[data-screen=isleArena] #stage #main .ia2 .isle-field .isle-fighter b{font:800 min(3.4cqw,16px)/1 Arial,sans-serif;padding:5px 11px}
+html body[data-screen=isleArena] #stage #main .ia2 .isle-controls{justify-self:center;width:min(100%,620px);box-sizing:border-box;padding:14px 16px;border-radius:20px;margin:0}
+html body[data-screen=isleArena] #stage #main .ia2 .isle-controls>strong{display:block;font:800 min(4.6cqw,21px)/1.2 Arial,sans-serif}
+html body[data-screen=isleArena] #stage #main .ia2 .isle-controls p{font:600 min(3.8cqw,16px)/1.3 Arial,sans-serif;margin:6px 0 10px}
+html body[data-screen=isleArena] #stage #main .ia2 .isle-controls button.spirit-gold{width:min(100%,300px);min-height:54px;margin:0;border:1.5px solid #e2b24a;border-radius:999px;background:linear-gradient(#fffbe6,#ffe9a6 55%,#fbd978);color:#5a2f06;font:800 min(5cqw,21px)/1 Arial,sans-serif;box-shadow:0 2px 6px #8a5a1240}
+.isle-how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:min(2cqw,12px);margin-top:10px}
+.isle-how div{display:grid;justify-items:center;align-content:start;gap:3px}
+.isle-how i{width:min(15cqw,70px);aspect-ratio:1;display:grid;place-items:center}.isle-how i img{width:100%;height:100%;object-fit:contain}
+html body[data-screen=isleArena] #stage #main .isle-how b{font:800 min(3.8cqw,17px)/1.15 Arial,sans-serif;color:#7a4a12}
+html body[data-screen=isleArena] #stage #main .isle-how span{font:600 min(3.4cqw,15px)/1.25 Arial,sans-serif;color:#4a5a7a}
+@container (max-width:560px){.isle-score span{padding:6px 7px}}
+html body[data-screen=isleArena] #stage #main .ia2 .isle-hit{top:-6%}
+@container (max-width:560px){html body[data-screen=isleArena] #stage #main .ia2 #isle-clock{position:absolute;right:0;top:76px}html body[data-screen=isleArena] #stage #main .ia2 .isle-heading{padding-left:64px}}
+@container (max-height:900px) and (min-width:561px){.isle-how span{display:none!important}.isle-how i{width:44px}#stage .fg2 .fg-name:has(+:is(.fg-cols,.fg-lines)){display:none}#stage .fg2 .fg-col h4{margin-bottom:2px}#stage .fg2 .fg-col p{line-height:1.3}}
+html body[data-screen=titles] #stage #main .tt2 .tt-cnav button{font:800 min(4cqw,17px)/1.1 Arial,sans-serif;padding:5px 4px;display:grid;justify-items:center;align-content:center;gap:2px}
+html body[data-screen=titles] #stage #main .tt2 .tt-cnav .gpt-icon{width:28px;height:28px;margin:0}
+.ia2 .isle-station::before{z-index:-1}
+.ia2 .isle-station:nth-child(2){left:29%}.ia2 .isle-station:nth-child(3){left:71%}
+html body[data-screen=titles] #stage #main .tt2 .tt-cnav button{font-size:min(4cqw,17px)!important}
+#stage .fg2 .gm-ware:has(.gm-sv){padding-top:34px!important}
+@container (max-width:560px){#stage .fg2 .gm-ware:has(.gm-sv){padding-top:58px!important}#stage .fg2 .gm-ware>b{overflow-wrap:anywhere;font-size:12px!important}}
+html body[data-screen=titles] #stage #main .tt2 .tt-cnav button{margin:0!important;font-size:min(4cqw,17px)!important}
+@container (max-width:560px){#stage .fg2 .gm-ware{padding-left:1px!important;padding-right:1px!important}#stage .fg2 .gm-ware>b{letter-spacing:-.3px}}

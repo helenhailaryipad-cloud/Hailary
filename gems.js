@@ -107,7 +107,7 @@ globalThis.Gems = Gems;
 let gmKind = 'R';
 function gemIcon(code, cls = '') { const p = WonderGear.gemParse(code); return p ? `<span class="gm-ico ${cls}"><img src="${artPath('gem-' + p.g.k + (p.lv >= 4 ? 'b' : 'a'))}" alt=""><em>${p.lv}</em></span>` : ''; }
 function gemCurIco(cur) { return `<img class="gm-cur-ico" src="${artPath(cur === 'pearls' ? 'ui-pearl' : 'ui-prism')}" alt="">`; }
-function gemStatText(code) { const r = WonderGear; return Object.entries(r.gemStats(code)).map(([k, v]) => `${r.labels[k] || k} +${r.percentKeys.has(k) ? v + '%' : fmt(v)}`).join(' · '); }
+function gemStatText(code) { const r = WonderGear; return Object.entries(r.gemStats(code)).map(([k, v]) => `${k === 'penetration' ? 'ARP' : r.labels[k] || k} +${r.percentKeys.has(k) ? v + '%' : fmt(v)}`).join(' · '); }
 function gemsView() {
   if (typeof bagArtVars === 'function') bagArtVars();
   Gems.state(S);
@@ -121,12 +121,11 @@ function gemsView() {
   const sum = {};
   for (const c of sk) if (c) for (const [k, v] of Object.entries(r.gemStats(c))) sum[k] = (sum[k] || 0) + v;
   const stats = Object.entries(sum).map(([k, v]) => `<p><span>${r.labels[k] || k}</span><b class="up">+${r.percentKeys.has(k) ? Math.round(v * 100) / 100 + '%' : fmt(Math.round(v))}</b></p>`).join('') || '<p class="gm-none">No gems in this piece yet. Tap a socket.</p>';
-  const rail = r.slots.map(x => { const p = Forge.piece(S, x.id), n = p ? Gems.sockets(p).filter(Boolean).length : 0, due = p && Gems.sockets(p).some((c, i) => { const b = Gems.options(S, p, i)[0]; return b && (!c || Number(b.slice(1)) > Number(c.slice(1))); }); return fgTile(S, x.id, [p ? n + '/6 socketed' + (due ? ' ●' : '') : 'Empty', due ? 'warn' : n ? 'ok' : ''], `fgSlot='${x.id}';gemsView()`); }).join('');
-  fgFrame('Gem', 'Embed', `<div class="gm-orbit">${Array.from({ length: r.gemRules.sockets }, (_, i) => socket(i)).join('')}<span class="fg-big" style="--q:${piece ? r.gearRanks[r.gearRank(piece)].color : '#9ab'}">${t ? gearArt(t) + '<b>T' + t.tier + '</b>' : '<em>Empty</em>'}</span></div>
-   <h3 class="fg-name">${t ? esc(t.name) : 'No piece worn'}</h3><div class="fg-aw gm-stats">${stats}</div>
-   <p class="fg-note">◆ 4 gem sockets (round) and 2 sigil sockets (diamond). Gems stay with the piece.</p>
-   <div class="gm-btns"><button class="fg-go" onclick="gemQuick(false)">${denPlain}Quick Embed</button><button class="fg-go gm-alt" onclick="gemQuick(true)">${denPlain}Embed all gear</button></div>
-   <div class="fg-rail">${rail}</div>`);
+  const rail = r.slots.map(x => { const p = Forge.piece(S, x.id), n = p ? Gems.sockets(p).filter(Boolean).length : 0, due = p && Gems.sockets(p).some((c, i) => { const b = Gems.options(S, p, i)[0]; return b && (!c || Number(b.slice(1)) > Number(c.slice(1))); }); return fgTile(S, x.id, [p ? n + '/6' + (due ? ' ●' : '') : 'Empty', due ? 'warn' : n ? 'ok' : ''], `fgSlot='${x.id}';gemsView()`); });
+  fgFrame('Gem', 'Embed', `<h3 class="fg-name">${t ? esc(t.name.replace(/ Ascendant \d+/, '')) : 'No piece worn'}</h3><div class="fg-aw gm-stats">${stats}</div>
+   <p class="fg-note">Round = gems, diamond = sigils. They stay with the piece.</p>`,
+    `<div class="gm-orbit">${Array.from({ length: r.gemRules.sockets }, (_, i) => socket(i)).join('')}<span class="fg-big" style="--q:${piece ? r.gearRanks[r.gearRank(piece)].color : '#9ab'}">${t ? gearArt(t) + '<b>T' + t.tier + '</b>' : '<em>Empty</em>'}</span></div>`, rail,
+    `<button class="fg-go" onclick="gemQuick(false)">${denPlain}Quick Embed</button><button class="fg-all" onclick="gemQuick(true)">${denPlain}Embed all gear</button>`);
 }
 function gemQuick(all) {
   const piece = Forge.piece(S, fgSlot), n = all ? Gems.quickAll(S) : piece ? Gems.quick(S, piece.uid) : 0;
@@ -154,7 +153,7 @@ function gemsSynthView() {
     return `<div class="gm-syn ${why ? '' : 'ok'}">${gemIcon(g.k + lv)}<b class="${have < 3 ? 'low' : ''}">${have}/3</b><i>➜</i>${gemIcon(g.k + (lv + 1))}<span><small>${gemStatText(g.k + (lv + 1))}</small><small>${uiIcon('gold')}${fmt(Gems.synthCost(lv))}</small></span>${why ? `<button class="off" disabled>${denPlain}${why}</button>` : `<button onclick="gemSynth('${g.k}',${lv},1)">${denPlain}×1</button>${can > 1 ? `<button onclick="gemSynth('${g.k}',${lv},${can})">${denPlain}×${can}</button>` : ''}`}</div>`;
   }).join('');
   fgFrame('Gem', 'Synthesize', `<div class="gm-tabs">${tabs}</div><div class="gm-synlist">${rows}</div>
-   <p class="fg-note">◆ Three gems of one level make one of the next level. Each level has its own price in gold.</p>
+   <p class="fg-note">Three gems of one level make one of the next.</p>
    <button class="fg-go" onclick="gemSynthAll()">${denPlain}Synthesize all ${esc(g.name)}</button>`);
 }
 function gemSynth(k, lv, n) { const m = Gems.synth(S, k, lv, n); if (m) { save(); resultShow({ title: 'Synthesized!', body: `<div class="bag-gains">${bagGain({ kind: 'item', id: 'gem' + k + (lv + 1), n: m })}</div>`, buttons: [['Confirm', 'gold', '']], win: true }); } gemsView(); }
@@ -168,9 +167,8 @@ function gemsShopView() {
     const why = Gems.buyWhy(S, w.id), left = Gems.left(S, w.id), it = r.bagItemById[w.item];
     return `<button class="gm-ware ${why && why !== 'Sold out' && !why.startsWith('Not enough') ? 'lock' : ''}" onclick="gemWare('${w.id}')">${denPlain}${w.svip ? `<em class="gm-sv">SVIP ${w.svip}</em>` : ''}${w.old ? `<em class="gm-off40">-${Math.round((1 - w.price / w.old) * 100)}%</em>` : ''}<b>${esc(it.name)}</b>${gemIcon(w.item.slice(3))}<small>Limited: ${left}/${w.limit}</small><span class="gm-price">${gemCurIco(w.cur)}${fmt(w.price)}</span></button>`;
   };
-  fgFrame('Gem', 'Gem Shop', `<div class="gm-wallet"><span>${gemCurIco('pearls')}${fmt(S.pearls || 0)} Moon Pearls</span><span>${gemCurIco('prisms')}${fmt(S.scales || 0)} prisms</span></div>
-   <h3 class="fg-name">Daily · Moon Pearls</h3><div class="gm-shop">${Gems.shop.filter(w => w.per === 'day').map(card).join('')}</div>
-   <h3 class="fg-name">Weekly · prisms <small>(restock Monday 00:00 UTC)</small></h3><div class="gm-shop">${Gems.shop.filter(w => w.per === 'week').map(card).join('')}</div>`);
+  fgFrame('Gem', 'Gem Shop', `<h3 class="fg-name">Daily · Moon Pearls</h3><div class="gm-shop">${Gems.shop.filter(w => w.per === 'day').map(card).join('')}</div>
+   <h3 class="fg-name">Weekly · prisms <small>new on Monday</small></h3><div class="gm-shop">${Gems.shop.filter(w => w.per === 'week').map(card).join('')}</div>`);
 }
 function gemWare(id) {
   const r = WonderGear, w = Gems.ware(id), it = r.bagItemById[w.item], why = Gems.buyWhy(S, id);
