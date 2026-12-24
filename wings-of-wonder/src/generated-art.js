@@ -17,10 +17,28 @@ function statIcon(key,cls=''){return uiIcon(({accuracy:'accuracy',dodge:'wind',c
 
 function allyArt(id,cls=''){const names={nyra:'Nyra Moonveil',kael:'Kael Emberstride',pip:'Pip Copperwing',vesper:'Vesper Ash',briar:'Briar Foxglove',orin:'Orin Starforge'};return artImage(id,names[id]||'AI adventurer',cls);}
 function artBitmap(id){if(typeof Image==='undefined')return null;if(!ART_IMAGE_CACHE.has(id)){const image=new Image();image.onload=()=>{if(typeof game!=='undefined'&&game&&document.querySelector('#game')){if(game.kind==='battle')drawBattle();else if(game.kind==='defense')drawDefense();else if(game.kind==='merge')drawMerge();}};image.src=artPath(id);ART_IMAGE_CACHE.set(id,image);}return ART_IMAGE_CACHE.get(id);}
-function drawArtSprite(c,id,x,floor,width,height){const image=artBitmap(id);if(!image?.complete||!image.naturalWidth)return false;const rect=globalThis.WonderArtMeta?.[id]?.bounds||[0,0,image.naturalWidth,image.naturalHeight],scale=Math.min(width/rect[2],height/rect[3]),w=rect[2]*scale,h=rect[3]*scale;c.drawImage(image,...rect,x-w/2,floor-h,w,h);return true;}
+function drawArtSprite(c,id,x,floor,width,height){const image=artBitmap(id);if(!image?.complete||!image.naturalWidth)return false;const rect=globalThis.WonderArtMeta?.[id]?.bounds||[0,0,image.naturalWidth,image.naturalHeight],scale=Math.min(width/rect[2],height/rect[3]),w=rect[2]*scale,h=rect[3]*scale;softImage(c,image,...rect,x-w/2,floor-h,w,h);return true;}
 function drawArtScene(c,id,w=720,h=520,alpha=1){const image=artBitmap(id);if(!image?.complete||!image.naturalWidth)return false;c.save();c.globalAlpha=alpha;const scale=Math.max(w/image.naturalWidth,h/image.naturalHeight),sw=w/scale,sh=h/scale;c.drawImage(image,(image.naturalWidth-sw)/2,(image.naturalHeight-sh)/2,sw,sh,0,0,w,h);c.restore();return true;}
 function drawAtlasIcon(c,name,x,y,size){const group=name in UTILITY_ICONS?'utility-icons':name in STAT_ICONS?'stat-icons':'ui-icons',n=group==='utility-icons'?UTILITY_ICONS[name]:group==='stat-icons'?STAT_ICONS[name]:ART_ICON_INDEX[name]??5,image=artBitmap(group);if(!image?.complete||!image.naturalWidth)return false;const w=image.naturalWidth/4,h=image.naturalHeight/4;c.drawImage(image,(n%4)*w,Math.floor(n/4)*h,w,h,x-size/2,y-size/2,size,size);return true;}
 
+// Light without blurring on every frame (2026-12-24, user: "it lags"): a canvas shadow is blurred again at every draw, and iPad Safari pays
+// for each one (a fight had ~55 a frame). softRim paints the blurred light of a picture ONCE, small, and lays that under it; softImage =
+// c.drawImage for a figure whose caller has set shadowColor / shadowBlur. bakeDraw keeps any drawing with shadows as a picture.
+const SOFT_RIMS=typeof WeakMap!=='undefined'?new WeakMap():null,BAKED=new Map();
+const canvasScale=c=>{const m=c.getTransform?.();return m?Math.hypot(m.a,m.b)||1:1};
+function softRim(c,im,sx,sy,sw,sh,dx,dy,dw,dh,color,blur,alpha=1){
+ if(!SOFT_RIMS||typeof document==='undefined'||!(dw>0)||!(dh>0))return;const s=Math.max(.2,Math.round(canvasScale(c)*5)/5),q=Math.min(s,s*4/blur),W=Math.round(dw*q),H=Math.round(dh*q);if(W<2||H<2)return;
+ let map=SOFT_RIMS.get(im);if(!map)SOFT_RIMS.set(im,map=new Map());const key=[sx|0,sy|0,sw|0,W,H,color,blur].join();let r=map.get(key);
+ if(!r){if(map.size>40)map.clear();const b=blur*q/s,pad=Math.ceil(b*1.6)+2,cv=document.createElement('canvas');cv.width=W+pad*2;cv.height=H+pad*2;const x=cv.getContext('2d');if(!x?.drawImage)return;
+  x.shadowColor=color;x.shadowBlur=b;x.drawImage(im,sx,sy,sw,sh,pad,pad,W,H);x.shadowColor='transparent';x.globalCompositeOperation='source-in';x.fillStyle=color;x.fillRect(0,0,cv.width,cv.height);r={cv,pad:pad/W};map.set(key,r)}
+ const px=r.pad*dw,py=r.pad*W/H*dh;c.save();c.shadowColor='transparent';c.globalAlpha*=alpha;c.drawImage(r.cv,dx-px,dy-py,dw+px*2,dh+py*2);c.restore()}
+function softImage(c,im,...a){
+ if(!(c.shadowBlur>0)||a.length!==8&&a.length!==4){c.drawImage(im,...a);return}
+ const b=a.length===8?a:[0,0,im.naturalWidth||im.width,im.naturalHeight||im.height,...a];softRim(c,im,...b,c.shadowColor,c.shadowBlur);c.save();c.shadowColor='transparent';c.drawImage(im,...a);c.restore()}
+function bakeDraw(c,key,x,y,w,h,paint){
+ const s=Math.min(4,Math.ceil(canvasScale(c)*4)/4),k=key+'@'+s;let cv=BAKED.get(k);
+ if(!cv){if(typeof document==='undefined'||!c.getTransform){paint(c);return}if(BAKED.size>60)BAKED.clear();cv=document.createElement('canvas');cv.width=Math.ceil(w*s);cv.height=Math.ceil(h*s);const p=cv.getContext('2d');p.scale(s,s);p.translate(-x,-y);paint(p);BAKED.set(k,cv)}
+ c.drawImage(cv,x,y,w,h)}
 // Dragon Merge eggs: each egg's shell (alpha > 128) in the 2048 x 1536 atlas: centre x, centre y, equal-area diameter.
 // The physics circle is r, so the shell is drawn MERGE_EGG_FIT x 2r wide: eggs touch where their circles touch (no gap).
 const MERGE_EGG_BODY=[[276,254,387],[770,259,401],[1275,257,406],[1787,262,403],[267,773,416],[771,774,410],[1270,763,425],[1782,777,452],[256,1289,460],[742,1285,431]],MERGE_EGG_FIT=1.05;
@@ -31,8 +49,8 @@ function mergeEggBitmap(img){if(mergeEggCache?.src===img.src)return mergeEggCach
 function generatedEgg(c,x,y,r,k,glow){const raw=artBitmap('merge-eggs');if(!raw?.complete||!raw.naturalWidth)return false;const image=mergeEggBitmap(raw),u=raw.naturalWidth/2048,cell=512*u,[bx,by,bd]=MERGE_EGG_BODY[k]||[(k%4+.5)*512,(Math.floor(k/4)+.5)*512,400],s=r*2*MERGE_EGG_FIT/(bd*u),sx=(k%4)*cell,sy=Math.floor(k/4)*cell;
 c.save();
 c.globalCompositeOperation='source-over';
-if(glow){c.shadowColor=glow[0];c.shadowBlur=glow[1]}else c.shadowBlur=0;
-c.drawImage(image,sx,sy,cell,cell,x-(bx*u-sx)*s,y-(by*u-sy)*s,cell*s,cell*s);
+if(glow){c.shadowColor=glow[0];c.shadowBlur=Math.max(2,Math.round(glow[1]/3)*3)}else c.shadowBlur=0;
+softImage(c,image,sx,sy,cell,cell,x-(bx*u-sx)*s,y-(by*u-sy)*s,cell*s,cell*s);
 c.restore();return true;}
 function actionArtName(text){const t=text.toLowerCase();for(const [pattern,name]of [[/rank|hall of wonder/,'ranking'],[/setting/,'settings'],[/resume|start|next hall/,'play'],[/pause/,'pause'],[/finish|close|leave/,'close'],[/back|return(?!ed)|hero$/,'back'],[/enhance|upgrade/,'enhance'],[/star/,'star'],[/gem/,'gem'],[/craft/,'craft'],[/import|restore/,'download'],[/export|sync|save/,'upload'],[/gift|chest/,'gift'],[/sort|refresh/,'refresh'],[/approach/,'walk'],[/celestial|burst|arrow/,'burst'],[/healing|heal|bloom/,'heal'],[/windstep|breeze|dodge/,'wind'],[/castle|tower|wave|defen/,'castle'],[/merge|egg|dragon/,'dragon'],[/dungeon|boss|adventure|spar/,'dungeons'],[/wish|summon/,'wishes'],[/enhance|crystal|material/,'crystals'],[/equip|craft|salvage|armor/,'equipment'],[/exp|level|star|sanctuary/,'exp'],[/party|ally|invite|realm/,'party'],[/quest|journal|save|sync|restore|export|import/,'quests'],[/gold|claim|gift|bounty/,'gold']])if(pattern.test(t))return name;return 'more';}
 function decorateArt(){if(typeof document==='undefined')return;for(const root of [document.querySelector('#main'),document.querySelector('#modalBody')])for(const cell of root?.querySelectorAll?.('.reward,.portal-rewards>span,.milestone>span:last-child,.quest-progress>strong')||[]){if(cell.querySelector('.gpt-icon,.equipment-art,img'))continue;cell.insertAdjacentHTML('afterbegin',uiIcon(actionArtName(cell.textContent),'inline-art'));}for(const root of [document.querySelector('#main'),document.querySelector('#modalBody')])for(const button of root?.querySelectorAll?.('button')||[]){if(button.querySelector('img,svg,.gpt-icon,.equipment-art')||button.matches('.equipment-cell,.sheet-menu button,#gearSectionButton'))continue;const label=button.textContent.trim();if(label.length<2)continue;button.insertAdjacentHTML('afterbegin',uiIcon(actionArtName(label),'action-art-icon'));}}

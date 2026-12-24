@@ -20,7 +20,7 @@ function rankings(quiet=false){if(!quiet)clearInterval(rankingTimer);const unit=
  if(!quiet){rankingTimer=setInterval(refreshRankings,5000);loadRankingPlayers()}}
 async function loadRankingPlayers(){try{const r=await fetch('/api/leaderboard');if(r.ok){const body=await r.json();rankingEntries=body.entries||[];if(screen==='rankings')refreshRankings();}}catch{} }
 const ART_FX={arrow:0,impact:1,heal:2,wind:3,fire:4,claw:5,victory:6,wheel:7};
-function drawRasterFX(c,name,x,y,width,height=width,angle=0){const im=artBitmap('combat-fx');if(!im?.complete||!im.naturalWidth)return false;const n=ART_FX[name]??0,w=im.naturalWidth/4,h=im.naturalHeight/2;c.save();c.translate(x,y);c.rotate(angle);c.globalCompositeOperation='lighter';c.shadowColor='#ffe2aa';c.shadowBlur=16;c.drawImage(im,(n%4)*w,Math.floor(n/4)*h,w,h,-width/2,-height/2,width,height);c.restore();return true;}
+function drawRasterFX(c,name,x,y,width,height=width,angle=0){const im=artBitmap('combat-fx');if(!im?.complete||!im.naturalWidth)return false;const n=ART_FX[name]??0,w=im.naturalWidth/4,h=im.naturalHeight/2;c.save();c.translate(x,y);c.rotate(angle);c.globalCompositeOperation='lighter';c.shadowColor='#ffe2aa';c.shadowBlur=16;softImage(c,im,(n%4)*w,Math.floor(n/4)*h,w,h,-width/2,-height/2,width,height);c.restore();return true;}
 function reinaFrame(g){const h=g.crawl?.hero,moving=!!h&&Math.hypot(h.tx-h.x,h.ty-h.y)>2,age=(g.clock||0)-(g.heroShotAt??-100);const shooting=!(h?.dodgeUntil>g.clock)&&age>=0&&age<.6,walking=moving&&!shooting;return {moving:walking,shooting,id:walking?'reina-walk':'reina-shoot',frame:walking?Math.floor((g.clock||0)*9)%6:Math.min(5,Math.floor(Math.max(0,age)/.1))};}
 function reinaSpriteBox(rect,width,height,referenceHeight=rect[3]){const scale=Math.min(height,width*1.6)/referenceHeight;return {w:rect[2]*scale,h:rect[3]*scale};}
 // Pixels above the crown in each shooting frame belong to the raised bow.
@@ -93,18 +93,18 @@ function drawReina(c,g,x,floor,width,height){if(typeof heroSaber==='function'&&h
   // the arrow is gone for a moment. Outside a fight she stands as painted, the bow lowered.
   const age=(g.clock||0)-(g.heroShotAt??-100),fight=age>=0&&age<REINA_AIM_HOLD,shoot=fight&&typeof registeredShootBitmap==='function'?registeredShootBitmap():null;
   if(shoot){const im=shoot.image,sw=im.width/2,sh=im.height/2,sside=(sw-500)/2,stop=sh-800,ox=-w/2,oy=-h-40*v,P=([fx,fy])=>[ox+fx*u,oy+fy*v];
-   if(shoot.glow){c.save();c.globalAlpha=.6+.4*Math.sin((g.clock||0)*2.6);c.drawImage(shoot.glow,ox-sside*u,oy-stop*v,sw*u,sh*v);c.restore()}   // the bow glows, pulsing
+   if(shoot.glow){c.save();c.shadowBlur=0;c.globalAlpha=.6+.4*Math.sin((g.clock||0)*2.6);c.drawImage(shoot.glow,ox-sside*u,oy-stop*v,sw*u,sh*v);c.restore()}   // the bow glows, pulsing
    if(shoot.glow&&shoot.box){const [bx,by,bw,bh]=shoot.box,X=ox-sside*u,Y=oy-stop*v,W=sw*u,H=sh*v,T=g.clock||0;   // sparks rising off the bow
-    c.save();c.globalCompositeOperation='lighter';for(let i=0;i<REINA_SPARKS;i++){const life=1.6+(i%4)*.3,p=((T+i*.37)/life)%1,fx=bx+bw*(.15+.7*((i*.37)%1)),fy=by+bh*((i*.618)%1),x=X+fx*W+p*6,y=Y+fy*H-p*34,r=(i%3?1.6:2.6)*(1-p*.5);
+    c.save();c.shadowBlur=0;c.globalCompositeOperation='lighter';for(let i=0;i<REINA_SPARKS;i++){const life=1.6+(i%4)*.3,p=((T+i*.37)/life)%1,fx=bx+bw*(.15+.7*((i*.37)%1)),fy=by+bh*((i*.618)%1),x=X+fx*W+p*6,y=Y+fy*H-p*34,r=(i%3?1.6:2.6)*(1-p*.5);
      const gr=c.createRadialGradient(x,y,0,x,y,r*3);gr.addColorStop(0,'#ffffff');gr.addColorStop(.35,shoot.color||'#bfe8ff');gr.addColorStop(1,'#0000');c.globalAlpha=Math.sin(Math.PI*p);c.fillStyle=gr;c.beginPath();c.arc(x,y,r*3,0,7);c.fill()}c.restore()}
-   c.drawImage(im,ox-sside*u,oy-stop*v,sw*u,sh*v);
+   softImage(c,im,ox-sside*u,oy-stop*v,sw*u,sh*v);c.shadowBlur=0;
    const geo=shoot.geom,[t0,t1]=geo.tips.map(P),hand=P(geo.hand),grip=P([geo.gx,geo.gy]),snap=age<REINA_SNAP,shake=snap?Math.sin(age*120)*(1-age/REINA_SNAP)*3*u:0;
    const nock=snap?[(t0[0]+t1[0])/2+shake,(t0[1]+t1[1])/2]:hand;
    // The release: a flash at the bow and a short light burst along the line of flight.
    if(age<REINA_FLASH){const k=age/REINA_FLASH,fl=c.createRadialGradient(grip[0]+8*u,grip[1],0,grip[0]+8*u,grip[1],34*u*(.6+k));fl.addColorStop(0,'#ffffff');fl.addColorStop(.3,'#fff3b0cc');fl.addColorStop(1,'#ffd36a00');
     c.save();c.globalCompositeOperation='lighter';c.globalAlpha=1-k;c.fillStyle=fl;c.beginPath();c.arc(grip[0]+8*u,grip[1],40*u,0,7);c.fill();c.restore()}
-   c.save();c.lineCap='round';c.strokeStyle='#f3ead2';c.lineWidth=Math.max(1,1.6*u);c.shadowColor='#0006';c.shadowBlur=1.5*u;
-   c.beginPath();c.moveTo(...t0);c.lineTo(...nock);c.lineTo(...t1);c.stroke();c.shadowBlur=0;
+   c.save();c.lineCap='round';c.strokeStyle='#f3ead2';c.lineWidth=Math.max(1,1.6*u);
+   c.beginPath();c.moveTo(...t0);c.lineTo(...nock);c.lineTo(...t1);c.stroke();
    if(age>REINA_RELOAD){const dx=grip[0]-hand[0],dy=grip[1]-hand[1],len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len,tip=[hand[0]+ux*(len+30*u),hand[1]+uy*(len+30*u)];
     c.strokeStyle='#c9a25a';c.lineWidth=Math.max(1.2,2.2*u);c.beginPath();c.moveTo(hand[0]-ux*6*u,hand[1]-uy*6*u);c.lineTo(...tip);c.stroke();
     c.fillStyle='#e9f6ff';c.beginPath();c.moveTo(tip[0]+ux*11*u,tip[1]+uy*11*u);c.lineTo(tip[0]-uy*4*u,tip[1]+ux*4*u);c.lineTo(tip[0]+uy*4*u,tip[1]-ux*4*u);c.closePath();c.fill();
@@ -114,7 +114,7 @@ function drawReina(c,g,x,floor,width,height){if(typeof heroSaber==='function'&&h
     c.strokeStyle='#bfefff';c.lineWidth=Math.max(1,1.2*u);c.globalAlpha=.35*charge;c.beginPath();c.moveTo(...hand);c.lineTo(...tip);c.stroke();c.restore();
     c.fillStyle='#7fd3a8';for(const k of [-1,1]){c.beginPath();c.moveTo(hand[0]+ux*2*u,hand[1]+uy*2*u);c.lineTo(hand[0]+ux*14*u-uy*k*5*u,hand[1]+uy*14*u+ux*k*5*u);c.lineTo(hand[0]+ux*18*u,hand[1]+uy*18*u);c.closePath();c.fill()}}
    c.restore();c.restore();return true}
-  c.drawImage(registered,-w/2-side*u,-h-(top+40)*v,iw*u,ih*v);c.restore();return true;
+  softImage(c,registered,-w/2-side*u,-h-(top+40)*v,iw*u,ih*v);c.restore();return true;
  }
  if(costume!=='reina'){
   const lift=motionAllowed()&&pose.moving?Math.abs(Math.sin(g.clock*9))*3:0;
@@ -127,13 +127,15 @@ function drawReina(c,g,x,floor,width,height){if(typeof heroSaber==='function'&&h
   if(aim&&bounds&&image?.complete&&image.naturalWidth){const scale=Math.min(width/bounds[2],height/bounds[3]);drawAimedRanger(c,image,bounds,bounds[2]*scale,bounds[3]*scale);c.restore();return true;}
   const drawn=drawArtSprite(c,costume,0,0,width,height);c.restore();if(drawn)return true;
  }
- if(!motionAllowed()||(!pose.moving&&!pose.shooting)){if(!g.spriteIdle&&!g.crawl)return drawArtSprite(c,'reina',x,floor,width,height);pose.id='reina-shoot';pose.frame=0;}if(g.crawl&&!pose.moving&&motionAllowed())pose.frame=3;const im=artBitmap(pose.id),m=globalThis.WonderArtMeta?.[pose.id],rect=m?.frames?.[pose.frame];if(!im?.complete||!im.naturalWidth||!rect)return drawArtSprite(c,'reina',x,floor,width,height);const box=g.crawl?dungeonReinaBox(pose,rect,width,height):reinaSpriteBox(rect,width,height,m.maxFrameHeight);c.save();c.translate(x,floor);if(aim)c.scale(aim.facing,1);else if(pose.moving&&g.crawl.hero.tx<x)c.scale(-1,1);if(aim)drawAimedRanger(c,im,rect,box.w,box.h);else c.drawImage(im,...rect,-box.w/2,-box.h,box.w,box.h);c.restore();return true;}
-function drawMotionSprite(c,id,row,x,floor,width,height,clock=0,cols=4,rows=3){const im=artBitmap(id);if(!im?.complete||!im.naturalWidth)return false;const frame=motionAllowed()?Math.floor(clock*7)%cols:0,sw=im.naturalWidth/cols,sh=im.naturalHeight/rows,scale=Math.min(width/sw,height/sh),w=sw*scale,h=sh*scale;c.drawImage(im,frame*sw,row*sh,sw,sh,x-w/2,floor-h,w,h);return true;}
+ if(!motionAllowed()||(!pose.moving&&!pose.shooting)){if(!g.spriteIdle&&!g.crawl)return drawArtSprite(c,'reina',x,floor,width,height);pose.id='reina-shoot';pose.frame=0;}if(g.crawl&&!pose.moving&&motionAllowed())pose.frame=3;const im=artBitmap(pose.id),m=globalThis.WonderArtMeta?.[pose.id],rect=m?.frames?.[pose.frame];if(!im?.complete||!im.naturalWidth||!rect)return drawArtSprite(c,'reina',x,floor,width,height);const box=g.crawl?dungeonReinaBox(pose,rect,width,height):reinaSpriteBox(rect,width,height,m.maxFrameHeight);c.save();c.translate(x,floor);if(aim)c.scale(aim.facing,1);else if(pose.moving&&g.crawl.hero.tx<x)c.scale(-1,1);if(aim)drawAimedRanger(c,im,rect,box.w,box.h);else softImage(c,im,...rect,-box.w/2,-box.h,box.w,box.h);c.restore();return true;}
+function drawMotionSprite(c,id,row,x,floor,width,height,clock=0,cols=4,rows=3){const im=artBitmap(id);if(!im?.complete||!im.naturalWidth)return false;const frame=motionAllowed()?Math.floor(clock*7)%cols:0,sw=im.naturalWidth/cols,sh=im.naturalHeight/rows,scale=Math.min(width/sw,height/sh),w=sw*scale,h=sh*scale;softImage(c,im,frame*sw,row*sh,sw,sh,x-w/2,floor-h,w,h);return true;}
 function drawGoldenArrow(c,x,y,width,angle){if(typeof heroSaber==='function'&&heroSaber()){const b=heroPainted().bolt;return b==='orb'?drawMagicOrb(c,x,y,width*1.25,angle):b==='dagger'?drawDaggerBolt(c,x,y,width*1.25,angle):b==='spirit'?drawSpiritBolt(c,x,y,width*1.25,angle):b==='hammer'?drawHammerWave(c,x,y,width*1.25,angle):drawSwordWave(c,x,y,width*1.25,angle)}
  c.save();
  c.translate(x,y);
  c.rotate(angle);
  c.scale(width/70,width/70);
+ c.globalCompositeOperation='lighter';
+ bakeDraw(c,'gold-arrow',-62,-16,104,32,c=>{
  c.globalCompositeOperation='lighter';
  c.shadowColor='#ffc746';
  c.shadowBlur=6;
@@ -150,7 +152,7 @@ function drawGoldenArrow(c,x,y,width,angle){if(typeof heroSaber==='function'&&he
  c.fillStyle='#ffcb53';
  for(const side of [-1,1]){
   c.beginPath();c.moveTo(-14,0);c.lineTo(-22,side*5);c.lineTo(-29,side*5);c.lineTo(-24,0);c.closePath();c.fill();
- }
+ }});
  c.restore();
  return true;
 }
@@ -167,9 +169,9 @@ function drawManaFireball(c,x,y,width,height,clock,angle) {
   c.globalCompositeOperation='lighter';
   c.shadowColor='#ff813f';
   c.shadowBlur=7;
-  c.drawImage(image,(frame%2)*cell,Math.floor(frame/2)*cell,cell,cell,-size*.79,-size*.52,size,size);
+  softImage(c,image,(frame%2)*cell,Math.floor(frame/2)*cell,cell,cell,-size*.79,-size*.52,size,size);
   if(moving) {
-    c.shadowColor='#ab75ff';
+    c.shadowBlur=0;
     for(let i=0;i<6;i++) {
       const phase=(clock*1.8+i/6)%1;
       const drift=Math.sin(i*2.4+phase*4)*phase*size*.13;

@@ -471,7 +471,7 @@ function saberDraw(c, g, x, floor, width, height) {
     if (im?.complete && im.naturalWidth) {
       const H = h * 1.02, W = H * im.naturalWidth / im.naturalHeight, lift = moving && motionAllowed() ? Math.abs(Math.sin((g.clock || 0) * 9)) * 3 : 0;
       if (moving && g.crawl.hero.tx < g.crawl.hero.x) c.scale(-1, 1);
-      c.drawImage(im, -W / 2, -H - lift, W, H);
+      softImage(c, im, -W / 2, -H - lift, W, H);
     }
     c.restore(); return true;
   }
@@ -479,7 +479,7 @@ function saberDraw(c, g, x, floor, width, height) {
   const k = h * SABER_BODY / body, lunge = f === 2 ? Math.sin(Math.min(1, (age - WIND) / (STRIKE - WIND)) * Math.PI) * 14 * scale : 0;
   c.scale(facing, 1);
   const sx = sheet.naturalHeight / 3072;   // stored smaller than the 1536 x 1024 rows the meta is measured in; two looks a file
-  c.drawImage(sheet, 1536 * sx * at[1], 1024 * f * sx, 1536 * sx, 1024 * sx, -fx * k + lunge, -gy * k, 1536 * k, 1024 * k);
+  softImage(c, sheet, 1536 * sx * at[1], 1024 * f * sx, 1536 * sx, 1024 * sx, -fx * k + lunge, -gy * k, 1536 * k, 1024 * k);
   if (f === 2 && motionAllowed() && (P.bolt === 'orb' || P.bolt === 'spirit')) {   // the cast: a burst of light at the crystal, in the look's colour
     const p = (age - WIND) / (STRIKE - WIND), col = saberLook().col || '#b98cff', cx = h * .42, cy = -h * .56, r = h * (.08 + .14 * p);
     c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 1 - p * .8;

@@ -33,7 +33,7 @@ function drawPetAnim(c,id,x,floor,w,h,t,atk){
  const rot=still?0:Math.sin(t/PET_SWAY_S*Math.PI*2+.8)*PET_SWAY_DEG*Math.PI/180;
  const size=Math.min(w,h),k=size/PET_ANIM_SQ,cell=im.naturalHeight,S=PET_ANIM_CELL*k,dx=-size/2-PET_ANIM_PAD*k,dy=-size-PET_ANIM_PAD*k;
  c.save();c.translate(x,floor);c.rotate(rot);c.scale(sx,sy);
- if(a>0){c.shadowColor='rgba(255,246,200,'+(.85*a).toFixed(3)+')';c.shadowBlur=PET_STRIKE_GLOW*a}
+ if(a>0)softRim(c,im,0,0,cell,cell,dx,dy,S,S,'rgba(255,246,200,.85)',PET_STRIKE_GLOW,a);
  c.drawImage(im,0,0,cell,cell,dx,dy,S,S);
  c.restore();return true;
 }
@@ -286,7 +286,7 @@ return false;}
 const AUTO_FIRST_MIN=7,AUTO_HEAL_AT=.45,AUTO_HALL_MIN=20,AUTO_BOSS_MIN=20,AUTO_HOLD=2.5,AUTO_KEY='wow-auto-fight';
 function autoFightOn(){try{return localStorage.getItem(AUTO_KEY)==='1'}catch{return false}}
 function autoFightToggle(){const g=game;if(!g?.crawl)return;g.auto=!g.auto;if(g.auto&&g.crawl.engaged&&g.enemy&&g.mode!=='cloud'&&g.mode!=='wboss')g.crawl.engagedAt=g.crawl.roomTime-(1-g.enemy.hp/g.enemy.maxhp)*(g.enemy.boss?AUTO_BOSS_MIN:AUTO_HALL_MIN);try{localStorage.setItem(AUTO_KEY,g.auto?'1':'0')}catch{}battleLog(g.auto?'Auto battle on: '+(S.name||'REINA')+' fights on '+(typeof heroWord==='function'?heroWord('own'):'her own')+'.':'Auto battle off: you are in control.');autoButton(g);battleHUD()}
-function autoButton(g){const b=$('#skillAuto');if(!b)return;b.setAttribute('aria-pressed',String(!!g.auto));b.closest?.('.crawl-actions')?.classList.toggle('is-auto',!!g.auto);paintGameHTML('#skillAuto',`<img class="auto-art" src="${artPath('tool-auto')}" alt=""><span class="auto-dot"></span><strong>Auto</strong><small>${g.auto?'On':'Off'}</small>`)}
+function autoButton(g){const b=$('#skillAuto');if(!b)return;hudAttr(b,'aria-pressed',String(!!g.auto));const ca=b.closest?.('.crawl-actions');if(ca)hudCls(ca,'is-auto',!!g.auto);paintGameHTML('#skillAuto',`<img class="auto-art" src="${artPath('tool-auto')}" alt=""><span class="auto-dot"></span><strong>Auto</strong><small>${g.auto?'On':'Off'}</small>`)}
 function autoFloor(g){   // the least health the guardian may have right now in auto mode
  if(g.mode==='cloud')return cloudFloor(g);
  if(g.mode==='wboss')return 0;
@@ -345,8 +345,8 @@ function crawlHUD(g){const a=g.crawl;if(!a)return;const buttons=$('#crawlCombatB
  const warning=(g.telegraph>0||a.shots.some(p=>p.strike?.special))&&!a.exitReady&&!g.ended;
  const cue=g.ended?(g.won?'Boss defeated':'Retreat'):a.exitReady?'Hall cleared':warning&&g.evade<=0?(g.dodgeCD>0?'Incoming strike! Move aside':'Incoming strike! Tap Dodge'):dodged?'Dodged!':g.evade>0?'Evading':g.auto?'Auto battle · '+(S.name||'REINA')+' fights on '+(typeof heroWord==='function'?heroWord('own'):'her own'):a.engaged?'Tap the enemy to attack':'Tap the floor to move';
  const cueEl=$('#crawlCue');if(cueEl&&cueEl.textContent!==cue)cueEl.textContent=cue;
- const dodge=$('#skillDodge');if(dodge?.dataset)dodge.dataset.warning=String(warning);
-crawlList(g);crawlInfo(g);const route=$('#dungeonRoute');if(route)paintGameHTML('#dungeonRoute',CRAWL_ROOMS.map((label,i)=>`<span class="${i===g.stage?'current':i<g.stage?'cleared':''}">${i<g.stage?uiIcon('check'):i+1} ${label}</span>`).join('<b>›</b>'));const objective=$('#dungeonObjective');if(objective)objective.textContent=g.ended?(g.won?'Boss defeated! Your treasure is ready.':'Retreat, upgrade and try again.'):a.exitReady?'Hall cleared! Tap the glowing arrow on the right.':g.stage===2?'Final boss: '+g.enemy.name+' · Dodge the incoming strike!':a.engaged?'Defeat the guardian to open the next hall.':'Explore the hall. Tap the floor to guide REINA.';}
+ const dodge=$('#skillDodge');if(dodge?.dataset&&dodge.dataset.warning!==String(warning))dodge.dataset.warning=String(warning);
+crawlList(g);crawlInfo(g);const route=$('#dungeonRoute');if(route)paintGameHTML('#dungeonRoute',CRAWL_ROOMS.map((label,i)=>`<span class="${i===g.stage?'current':i<g.stage?'cleared':''}">${i<g.stage?uiIcon('check'):i+1} ${label}</span>`).join('<b>›</b>'));const objective=$('#dungeonObjective');if(objective)hudText(objective,g.ended?(g.won?'Boss defeated! Your treasure is ready.':'Retreat, upgrade and try again.'):a.exitReady?'Hall cleared! Tap the glowing arrow on the right.':g.stage===2?'Final boss: '+g.enemy.name+' · Dodge the incoming strike!':a.engaged?'Defeat the guardian to open the next hall.':'Explore the hall. Tap the floor to guide REINA.');}
 // Boss List beside the skill wheel (the reference's fight shows its bosses and the energy): the three halls of this run
 // with their guardians (Defeated / Fighting / Hall n) and, in Guardian Hunt, the energy chip.
 function crawlList(g){if(!$('#crawlList'))return;if(g.mode==='cloud'){cloudCrawlList(g);return}if(g.mode==='wboss'){rallyList(g);return}const rows=CRAWL_ROOMS.map((label,i)=>{const done=i<g.stage||i===g.stage&&(g.enemy.hp<=0||g.crawl.exitReady),st=done?'done':i===g.stage?'now':'next',name=g.dungeon?.enemy?.[i]||label;
@@ -462,7 +462,7 @@ function drawPetUlt(c,g,LH,OY){
 }
 // Light hall HUD (QA 2026-12-03, visual rule): two ivory glass cards with a gold rim float on the painting (no dark band):
 // the hero card (face, level, HP, shield) and the hall card (room, guardian, boss bar).
-function crawlCard(c,x,y,w,h,r){c.save();c.shadowColor='#2a4a7a40';c.shadowBlur=10;c.shadowOffsetY=2;c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h);const f=c.createLinearGradient(0,y,0,y+h);f.addColorStop(0,'#fffdf6f2');f.addColorStop(1,'#f8ecd2f0');c.fillStyle=f;c.fill();c.restore();c.save();c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h);c.strokeStyle='#e2bf6e';c.lineWidth=2;c.stroke();c.restore()}
+function crawlCard(C,X,Y,w,h,r){bakeDraw(C,'card'+[w,h,r],X-14,Y-14,w+28,h+30,c=>{const x=X,y=Y;c.save();c.shadowColor='#2a4a7a40';c.shadowBlur=10;c.shadowOffsetY=2;c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h);const f=c.createLinearGradient(0,y,0,y+h);f.addColorStop(0,'#fffdf6f2');f.addColorStop(1,'#f8ecd2f0');c.fillStyle=f;c.fill();c.restore();c.save();c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h);c.strokeStyle='#e2bf6e';c.lineWidth=2;c.stroke();c.restore()})}
 function crawlBar(c,x,y,w,h,k,fill){c.save();c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,h/2);else c.rect(x,y,w,h);c.fillStyle='#ece2cc';c.fill();c.strokeStyle='#d9b768';c.lineWidth=1.5;c.stroke();c.clip();c.fillStyle=fill;c.fillRect(x,y,w*Math.max(0,Math.min(1,k)),h);c.restore()}
 function drawCrawlHud(c,g,color){const heroHealth=Math.max(0,Math.min(1,g.hp/g.maxhp));crawlCard(c,10,8,222,62,14);c.textAlign='left';(typeof heroSaber==='function'&&heroSaber()&&saberHudFace(c,40,31,46))||drawAtlasIcon(c,'hero',40,31,46);c.fillStyle='#7a4a12';c.font='bold 13px WonderStory';c.textAlign='center';c.fillText('Lv. '+level(),40,63);c.textAlign='left';c.fillStyle='#4a3010';c.font='bold 16px WonderStory';c.fillText('HP '+Math.ceil(Math.max(0,g.hp)).toLocaleString('en-US')+' / '+g.maxhp.toLocaleString('en-US'),71,31,151);crawlBar(c,71,40,150,13,heroHealth,heroHealth>.5?'#4cc46e':heroHealth>.25?'#f0a832':'#e5485e');if(g.maxshield>0)crawlBar(c,71,57,150,6,g.shield/g.maxshield,'#46b8e0');
  // Foe card mirrors hers at the right edge (user 2026-12-13 circled the centred hall card): name, HP bar, hall, foe's face.

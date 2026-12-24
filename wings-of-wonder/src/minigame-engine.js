@@ -2,7 +2,7 @@
 'use strict';
 function miniEvent(g,x,y,text,color='#fff0bc'){if(!motionAllowed())return;g.miniFX=g.miniFX||[];g.miniFX.push({x,y,text,color,life:.85});if(g.miniFX.length>28)g.miniFX.shift();}
 function tickMiniFX(g,dt){tickImpacts(g,dt);g.miniFX=(g.miniFX||[]).filter(p=>(p.life-=dt)>0);if(g.banner)g.banner.life=Math.max(0,g.banner.life-dt);}
-function drawMiniFX(c,g){paintImpacts(c,g);if(!motionAllowed())return;c.save();c.textAlign='center';c.font='bold 19px WonderStory';for(const p of g.miniFX||[]){c.globalAlpha=Math.min(1,p.life*3);c.lineWidth=4;c.strokeStyle='#26362c';c.fillStyle=p.color;const y=p.y-35-(.85-p.life)*32;c.strokeText(p.text,p.x,y);c.fillText(p.text,p.x,y);}c.restore();}
+function drawMiniFX(c,g){paintImpacts(c,g);if(!motionAllowed())return;c.save();c.textAlign='center';c.font='bold 19px WonderStory';for(const p of g.miniFX||[]){c.globalAlpha=Math.min(1,p.life*3);c.lineWidth=4;c.strokeStyle='#26362c';c.fillStyle=p.color;const y=p.y-35-(.85-p.life)*32,hw=(c.measureText?.(p.text)?.width||0)/2+8,LW=+(c.canvas?.dataset?.w||720),x=hw*2<LW?Math.max(hw,Math.min(LW-hw,p.x)):p.x;c.strokeText(p.text,x,y);c.fillText(p.text,x,y);}c.restore();}
 // ---- Castle Defense ("Guard the Grove") ----------------------------------------------------------------------
 // Second roster (2026-12-09, user: "no Reina, no mages / frost, no game pets; simple heroes that differ at a glance,
 // levels 1-5; funny-grim zombies; a calm board"). Six heroes, each ONE colour and ONE job: Grumbeard (red dwarf, cannon,
@@ -389,7 +389,7 @@ function drawEggGlow(c,b,t){const col=EGGS[b.k].c,phase=(b.x*.013+b.k*1.7),p=.5+
 function mergeRgba(hex,a){const n=parseInt(hex.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},${Math.max(0,Math.min(1,a)).toFixed(3)})`}
 function drawEggShine(c,b,t){c.save();c.globalCompositeOperation='lighter';
  // a little star glint travelling over each egg every few seconds
- const cyc=(t*.32+b.k*.21+b.x*.002)%1;if(cyc<.18){const f=cyc/.18,a=Math.sin(f*Math.PI),gx=b.x-b.r*.42+f*b.r*.3,gy=b.y-b.r*.5+f*b.r*.12,L=b.r*.32*a;c.shadowBlur=8;c.strokeStyle=`rgba(255,255,255,${.9*a})`;c.lineWidth=1.6;c.beginPath();c.moveTo(gx-L,gy);c.lineTo(gx+L,gy);c.moveTo(gx,gy-L);c.lineTo(gx,gy+L);c.stroke();c.fillStyle=`rgba(255,255,255,${a})`;c.beginPath();c.arc(gx,gy,2+b.r*.03,0,Math.PI*2);c.fill()}
+ const cyc=(t*.32+b.k*.21+b.x*.002)%1;if(cyc<.18){const f=cyc/.18,a=Math.sin(f*Math.PI),gx=b.x-b.r*.42+f*b.r*.3,gy=b.y-b.r*.5+f*b.r*.12,L=b.r*.32*a;c.strokeStyle=`rgba(255,255,255,${.9*a})`;c.lineWidth=1.6;c.beginPath();c.moveTo(gx-L,gy);c.lineTo(gx+L,gy);c.moveTo(gx,gy-L);c.lineTo(gx,gy+L);c.stroke();c.fillStyle=`rgba(255,255,255,${a})`;c.beginPath();c.arc(gx,gy,2+b.r*.03,0,Math.PI*2);c.fill()}
  c.restore()}
 function drawMergeBoard(c){const img=mergeBoardBitmap();if(!img){drawArtScene(c,'battle-merge',720,520,1);return}const W=img.width,H=img.height,sc=Math.max(720/W,520/H),sw=720/sc,sh=520/sc;c.drawImage(img,(W-sw)/2,(H-sh)/2,sw,sh,0,0,720,520)}
 // Merge effects: a flash and two shock rings, turning light rays, sparks with trails, shards of the two old eggs.
@@ -398,7 +398,7 @@ function drawMergeBurst(c,b){
  if(t<.45){const a=1-t/.45,rays=b.big?12:8;c.save();c.translate(b.x,b.y);c.rotate(t*2.4);c.globalAlpha=a*.55;
   for(let i=0;i<rays;i++){c.rotate(Math.PI*2/rays);const g=c.createLinearGradient(0,0,0,-R*(2.2+t*5));g.addColorStop(0,'#fff');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.beginPath();c.moveTo(-R*.14,0);c.lineTo(0,-R*(2.2+t*5));c.lineTo(R*.14,0);c.fill();}c.restore();}
  if(t<.35){const a=1-t/.35,rad=R*(1+t*4.5),g=c.createRadialGradient(b.x,b.y,0,b.x,b.y,rad);g.addColorStop(0,`rgba(255,255,255,${a})`);g.addColorStop(.35,col+'cc');g.addColorStop(1,'rgba(255,255,255,0)');c.globalAlpha=a;c.fillStyle=g;c.beginPath();c.arc(b.x,b.y,rad,0,Math.PI*2);c.fill();}
- for(const [d,w] of [[0,10],[.12,6]]){const tt=t-d;if(tt<0||tt>.55)continue;const a=1-tt/.55;c.globalAlpha=a;c.strokeStyle=d?'#fff':col;c.lineWidth=w*a+1;c.shadowColor=col;c.shadowBlur=18;c.beginPath();c.arc(b.x,b.y,R*(1.05+tt*5.2),0,Math.PI*2);c.stroke();}
+ for(const [d,w] of [[0,10],[.12,6]]){const tt=t-d;if(tt<0||tt>.55)continue;const a=1-tt/.55;c.globalAlpha=a;c.strokeStyle=d?'#fff':col;c.beginPath();c.arc(b.x,b.y,R*(1.05+tt*5.2),0,Math.PI*2);c.globalAlpha=a*.3;c.lineWidth=w*a+13;c.strokeStyle=col;c.stroke();c.globalAlpha=a;c.lineWidth=w*a+1;c.strokeStyle=d?'#fff':col;c.stroke();}
  c.restore();
 }
 // Painted pops (user: "when eggs merge, a bigger pop; when they fall, a pop too"): sprites of the cascade-fx sheet
@@ -412,7 +412,7 @@ function drawMergePaint(c,g,dt){const img=MERGE_FX;if(!g.pfx?.length||!img?.comp
 function drawMergeFx(c,g){
  for(const b of g.bursts||[])drawMergeBurst(c,b);
  c.save();
- for(const b of g.bursts||[]){const t=b.t,sc=t<.18?.3+t/.18*1.1:t<.3?1.4-(t-.18)/.12*.4:1,a=t>.8?1-(t-.8)/.3:1;c.save();c.globalAlpha=Math.max(0,a);c.translate(b.x,b.y-b.r-18-t*40);c.scale(sc,sc);c.textAlign='center';c.font='900 34px WonderStory';c.lineWidth=7;c.strokeStyle='#3a1a00';c.strokeText(b.text,0,0);const tg=c.createLinearGradient(0,-26,0,4);tg.addColorStop(0,'#fff8d0');tg.addColorStop(1,'#ffc23a');c.fillStyle=tg;c.fillText(b.text,0,0);if(b.chain){c.font='900 20px WonderStory';c.lineWidth=5;c.strokeText(b.chain,0,24);c.fillStyle='#8affd0';c.fillText(b.chain,0,24);}c.restore();}
+ for(const b of g.bursts||[]){const t=b.t,sc=t<.18?.3+t/.18*1.1:t<.3?1.4-(t-.18)/.12*.4:1,a=t>.8?1-(t-.8)/.3:1;c.save();c.globalAlpha=Math.max(0,a);c.translate(Math.max(80,Math.min(640,b.x)),b.y-b.r-18-t*40);c.scale(sc,sc);c.textAlign='center';c.font='900 34px WonderStory';c.lineWidth=7;c.strokeStyle='#3a1a00';c.strokeText(b.text,0,0);const tg=c.createLinearGradient(0,-26,0,4);tg.addColorStop(0,'#fff8d0');tg.addColorStop(1,'#ffc23a');c.fillStyle=tg;c.fillText(b.text,0,0);if(b.chain){c.font='900 20px WonderStory';c.lineWidth=5;c.strokeText(b.chain,0,24);c.fillStyle='#8affd0';c.fillText(b.chain,0,24);}c.restore();}
  for(const p of g.fx||[]){const a=Math.max(0,Math.min(1,p.life/(p.max||.65)));
   if(p.shard!==undefined){c.save();c.globalAlpha=a;c.translate(p.x,p.y);c.rotate(p.rot);c.beginPath();c.moveTo(0,-p.size);c.lineTo(p.size*.8,p.size*.6);c.lineTo(-p.size*.7,p.size*.5);c.closePath();c.clip();drawEgg(c,0,0,p.size*1.2,p.shard);c.restore();continue;}
   c.globalCompositeOperation='lighter';c.globalAlpha=a;

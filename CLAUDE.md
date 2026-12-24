@@ -6577,3 +6577,18 @@ if I make two characters, one paid, one free, how can one see the other?"
 - Her OTHER heroes of this account that nobody plays stroll there by themselves (gold name; card "Play as ..."); a hero open on another device is led from that device. One device leads one hero at
   a time. A roster made on another device fills empty places here (`heroDbInit`). Nothing of this is saved.
 - ALWAYS republish the chat preview with capabilities sample, db, user, assets, room.
+
+## Speed pass over every screen; EXP Forest lobby; back buttons (2026-12-24)
+User: "continue, everything polished". Measured all 114 screens at rest and the fights (software drawing here; a real iPad cannot be tested):
+- 35 endless animations of the old world background (sun rays, fog, 18 motes, 14 sparkles; `effects.js`) ran on EVERY screen, hidden behind the rooms: gone, only the still
+  garden picture is left. The invisible button light (`button-edge-light` / `button-face-light`) is `paused` (it ticked on every button, 56 in Gear Crafting).
+- `paintGameHTML` compares with what it wrote (`__wonderPaint`), never with `innerHTML` (screenFont changes that, so HUDs were rebuilt every frame). Battle HUD writes only
+  changes (`hudOff`, `hudCls`, `hudAttr`, `hudText` in world.js). RULE: nothing in a frame loop may write an unchanged class, attribute or text.
+- Canvas shadows: RULE: never `shadowBlur` in a frame loop. `softImage` / `softRim` (a picture's light painted once, small) and `bakeDraw` (any drawing with shadows kept as a
+  picture) in generated-art.js. Same scene drawn here: dungeon 288 -> 14 ms, Cloud War hall 316 -> 14, Dragon Merge 51 -> 15.
+- `gameQStep` (app.js): a fight slower than 24 ms a picture draws a step coarser; if that does not help it goes back and stays.
+- Cloud War map: nothing moves by itself any more (no SVG `repeatCount="indefinite"`): one drifting puff made the whole blurred board repaint every frame.
+- Damage numbers: with no free row the most faded number gives up its row (numbers lay on each other); Dragon Merge captions stay inside the picture.
+EXP Forest lobby rebuilt (`expLobby`, CSS "EXP Forest lobby" `.xf-*`): painting, "+N EXP" of this run, three party places with the multiplier, six ally cards, one Enter button.
+Mini Games hub: with 14 games the centred column pushed its title and BACK button above the screen; it starts at the top now, five tiles a row (three on a phone).
+Back icon pinned top left in seven more rooms; Advance shows Stats again (Road covered it); the Ranking Rush hint no longer covers Shown / Transform; feed counters are readable.
