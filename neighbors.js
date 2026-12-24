@@ -1,12 +1,12 @@
 'use strict';
 // Neighbors on the home screen (2026-12-24, user: "if other heroes are near, are they seen, and can they see you? ... he won the
 // wings: that is not only for himself but to show off, so that somebody sees it too"). Up to four other players who are in the
-// same place of the World Map stand, ride or hover BEHIND her hero: smaller, a little paler, swaying gently, name above the
+// same place of the World Map fly in the sky BEHIND her hero, in slow loops of their own (drawn by src/live.js), name above the
 // head. LIVE players of the game server come first (online.js), the server's AI adventurers (bots.js, always labelled AI) fill
 // the free spots, so a full and an empty server look equally alive. A tap opens a small card; new wings / outfits / mounts of
 // hers are noticed once. Settings -> Basic "Other players" hides them all. Rules `Neighbors` (pure), UI below NEIGHBORS_UI.
 const Neighbors = {
-  spots: 4,                 // two on the ground, two in the sky
+  spots: 4,                 // all of them up in the sky (2026-12-24, user: "all the other players or bots should fly in the sky somewhere")
   slotMs: 9 * 60e3,         // how long one person stays in a spot (the four change at different moments)
   stayMs: 2 * 3600e3,       // how long an AI adventurer stays in a place
   flowersDay: 5, friendsMax: 20, blockMax: 60, seenMax: 400,
@@ -84,18 +84,16 @@ const Neighbors = {
     for (const p of open) { x -= this.placeWeight[p.id] || 1; if (x < 0) return p.id; } return open[0].id;
   },
   people(s, place, places, now = Date.now(), live = []) {
-    const out = [], need = { sky: 2, ground: 2 }, take = p => { const k = p.sky && need.sky ? 'sky' : !p.sky && need.ground ? 'ground' : ''; if (!k) return false; need[k]--; out.push(p); return true; };
-    for (const p of live) if (!this.isBlocked(s, p.id) && out.length < this.spots) { p.sky = this.sky(p.look); if (!take(p)) { p.sky = !p.sky && this.sky(p.look); need[p.sky ? 'sky' : 'ground']--; out.push(p); } }
+    const out = [];
+    for (const p of live) if (!this.isBlocked(s, p.id) && out.length < this.spots) { p.sky = this.sky(p.look); out.push(p); }
     let rows = Bots.rows(s, now).filter(x => !x.v.gone && !this.isBlocked(s, x.b.id)); const P = places.find(x => x.id === place) || places[0];
     const reach = rows.filter(x => x.v.level >= P.lv); if (reach.length >= this.spots) rows = reach;   // nobody stands in a place they cannot enter yet (while enough can)
     const here = rows.filter(x => this.placeOf(s, x.b, x.v.level, now, places) === place), rest = rows.filter(x => !here.includes(x)).sort((a, b) => this.hash(place + a.b.id) - this.hash(place + b.b.id));
     const mk = x => { const look = this.botLook(s, x.b, x.v.level, now); return { id: x.b.id, name: x.b.name, sex: x.b.sex, ai: true, level: x.v.level, power: x.v.power, look, sky: this.sky(look) }; };
-    const pool = here.map(mk); for (const kind of ['sky', 'ground']) { const n = () => pool.filter(p => (p.sky ? 'sky' : 'ground') === kind).length; for (const x of rest) { if (n() >= 4) break; if (pool.some(p => p.id === x.b.id)) continue; const p = mk(x); if ((p.sky ? 'sky' : 'ground') === kind) pool.push(p); } }
-    const dup = p => out.some(o => o.id === p.id || (o.look.l && o.look.c === p.look.c && o.look.l === p.look.l) || (o.look.d && o.look.d === p.look.d) || (o.look.g && !o.look.m && o.look.g === p.look.g));
-    for (const kind of ['sky', 'ground']) {
-      const list = pool.filter(p => (p.sky ? 'sky' : 'ground') === kind).sort((a, b) => this.hash(a.id + place) - this.hash(b.id + place)), total = need[kind];
-      for (let i = 0; i < total && list.length; i++) { const part = list.filter((_, j) => j % total === i), from = part.length ? part : list, at = Math.floor(now / this.slotMs + i * .5 + (kind === 'sky' ? .25 : 0)); for (let j = 0; j < from.length + list.length; j++) { const p = j < from.length ? from[(at + j) % from.length] : list[j - from.length]; if (!dup(p)) { take(p); break; } } }
-    }
+    // whoever has wings or a flying mount first; the others get a little cloud (`sky` false)
+    const pool = [...here, ...rest].map(mk), list = [...pool.filter(p => p.sky), ...pool.filter(p => !p.sky)].slice(0, Math.max(14, this.spots * 3)).sort((a, b) => this.hash(a.id + place) - this.hash(b.id + place)), total = this.spots - out.length;
+    const dup = p => out.some(o => o.id === p.id || (o.look.l && o.look.c === p.look.c && o.look.l === p.look.l) || (o.look.d && o.look.d === p.look.d) || (o.look.g && !o.look.m && o.look.g === p.look.g) || (o.look.m && o.look.m === p.look.m));
+    for (let i = 0; i < total && list.length; i++) { const part = list.filter((_, j) => j % total === i), from = part.length ? part : list, at = Math.floor(now / this.slotMs + i * .37); for (let j = 0; j < from.length + list.length; j++) { const p = j < from.length ? from[(at + j) % from.length] : list[j - from.length]; if (!dup(p)) { out.push(p); break; } } }
     return out;
   },
   // --- her new things: which worn piece was never shown before (marks them shown). First look ever = all known, no fuss.
@@ -115,7 +113,7 @@ const Neighbors = {
 if (typeof globalThis !== 'undefined') globalThis.Neighbors = Neighbors;
 
 // ================================================================================================ NEIGHBORS_UI
-const nbShots = new Map(), nbSeen = new Set();
+const nbShots = new Map();
 let nbTimer = null, nbNow = [], nbBusy = false, nbLast = '';
 function nbOn() { try { return WowSettings.get().others !== 0; } catch { return true; } }
 function nbLive() {
@@ -148,75 +146,29 @@ async function nbShot(l) {
   const cut = cv => { const c = document.createElement('canvas'); c.width = Math.round((R - L) * k); c.height = Math.round((B - T) * k); const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(cv, L, T, R - L, B - T, 0, 0, c.width, c.height); return c.toDataURL('image/webp', .9); };
   return { body: cut(body), wing: wing ? cut(wing) : '', ar: (R - L) / (B - T), tall: (B - T) / (b[3] - b[1]) * grow, foot: (b[4] - L) / (R - L), top: (b[1] - T) / (B - T), root: wing ? (w[1] + (w[3] - w[1]) * .55 - T) / (B - T) : .4 };
 }
-// Free places around her, measured from what is really on the screen: never on an icon, a caption, a button or her name; only a
-// little behind her figure. Ground: far on the meadow, sized by the perspective of her own feet. Sky: small and high.
-function nbPlace(hud, people) {
-  const H = hud.getBoundingClientRect(), hero = hud.querySelector('.city-hero'); if (!hero || !H.width) return [];
-  const rel = r => [r.left - H.left, r.top - H.top, r.right - H.left, r.bottom - H.top], ui = [];
-  for (const e of hud.querySelectorAll('button,.city-wallet,.city-caption,.city-time,.fish-open,.city-id>*,.city-rush,.city-preview,.city-chat,.city-xppot,.city-dock,.city-quick,.city-dish,.wing-try')) { if (e.closest('.city-nb')) continue; const r = e.getBoundingClientRect(); if (r.width > 1 && r.height > 1 && getComputedStyle(e).visibility !== 'hidden') { const q = rel(r); ui.push(e.closest('.city-id') ? [q[0] - 18, q[1] - 10, q[2] + 18, q[3] + 6] : q); } }
-  const h = rel(hero.getBoundingClientRect()), hw = h[2] - h[0], hh = h[3] - h[1], ride = hero.classList.contains('riding'), body = hh * .92, feet = h[3] - hh * .02, eye = feet - body * .55;
-  const part = (a, b, c, d) => [h[0] + hw * a, h[1] + hh * b, h[0] + hw * c, h[1] + hh * d];
-  const mine = ride ? [part(.1, .05, .92, 1), part(.12, -.3, .72, .2)] : [part(.2, -.13, .78, .24), part(.28, .02, .64, 1), part(.55, .38, .94, .78)];
-  const pets = [...hud.querySelectorAll('.city-pet')].map(e => rel(e.getBoundingClientRect())), done = [], area = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
-  const lab = Math.max(11, Math.min(15, H.width * .018)) * 1.35;
-  const small = H.width < 500, got = { sky: 0, ground: 0 };   // a phone shows one in the sky and one on the ground
-  return people.map(p => {
-    const kind = p.sky ? 'sky' : 'ground'; if (small && got[kind]) return null;
-    const s = p.shot, rows = p.sky ? [.8, .7, .6].map(z => ({ z, ys: null })) : [.14, .2, .26, .32].map(d => ({ d })); let best = null;
-    const test = (L, T, w, ht, score) => {
-      const fig = [L + w * .1, T + ht * .03, L + w * .9, T + ht], cx = L + w * s.foot, name = Math.max(30, p.name.length * lab * .44 + (p.ai ? lab : 0)), tag = [cx - name / 2, T + ht * Math.min(s.top, .2) - lab, cx + name / 2, T + ht * Math.min(s.top, .2)];
-      if (Math.min(fig[0], tag[0]) < 3 || Math.max(fig[2], tag[2]) > H.width - 3) return; for (const u of ui) if (area(fig, u) > 0 || area(tag, u) > 0) return;
-      const size = (fig[2] - fig[0]) * (fig[3] - fig[1]), over = mine.reduce((n, m) => Math.max(n, area(fig, m) / size), 0), tagOver = mine.reduce((n, m) => Math.max(n, area(tag, m)), 0), pet = pets.reduce((n, m) => n + area(fig, m) / size, 0);
-      if (over > (p.sky ? .1 : .3) || tagOver > 0 || pet > .4) return; for (const d of done) if (area(fig, d.fig) / size > .12 || area(tag, d.tag) > 0 || area(tag, d.fig) > 0 || area(fig, d.tag) > 0) return;
-      const near = done.reduce((n, d) => Math.min(n, Math.hypot(d.cx - cx, d.fig[3] - fig[3]) / H.width), .6);
-      score += -over * 1.6 - pet * .7 + near * .8; if (!best || score > best.score) best = { score, L, T, w, h: ht, fig, tag, cx };
-    };
-    for (const row of rows) {
-      if (p.sky) { const bh = body * .42 * row.z, ht = bh * s.tall, w = ht * s.ar; for (let T = Math.max(20, h[1] - hh * .55); T + ht < feet - body * .42; T += H.height * .02) for (let L = 0; L + w < H.width; L += H.width * .025) test(L, T, w, ht, row.z * .9 - Math.abs(T + ht / 2 - (h[1] + hh * .1)) / H.height); }
-      else { const y = feet - body * row.d, bh = body * (y - eye) / (feet - eye), ht = bh * s.tall, w = ht * s.ar; for (let L = 0; L + w < H.width; L += H.width * .015) test(L, y - ht, w, ht, bh / body); }
-    }
-    if (best) { done.push(best); got[kind]++; } return best;
-  });
-}
-function nbFigure(p, spot, fresh) {
-  const s = p.shot, st = `left:${spot.L.toFixed(1)}px;top:${spot.T.toFixed(1)}px;width:${spot.w.toFixed(1)}px;height:${spot.h.toFixed(1)}px;--fx:${(s.foot * 100).toFixed(1)}%;--wy:${(s.root * 100).toFixed(1)}%;--nt:${(Math.min(s.top, .2) * 100).toFixed(1)}%;--dl:-${(Neighbors.hash(p.id) % 50) / 10}s`;
-  return `<button class="nb-one ${p.sky ? 'sky' : 'ground'}${fresh ? ' in' : ''}" data-nb="${p.id}" style="${st}" onclick="nbCard('${p.id}')" aria-label="${esc(p.name)}, ${p.ai ? 'AI adventurer' : 'player'}, level ${p.level}"><span class="nb-fig">${p.sky ? '<i class="nb-cloud"></i>' : ''}${s.wing ? `<img class="nb-wing" src="${s.wing}" alt="" draggable="false">` : ''}<img class="nb-body" src="${s.body}" alt="" draggable="false"></span><span class="nb-name">${esc(p.name)}${p.ai ? '<i>AI</i>' : ''}</span></button>`;
-}
-function nbDraw() {
-  if (screen !== 'home') return; const hud = document.querySelector('#main .city-hud'); if (!hud?.querySelectorAll || !hud.offsetHeight) return;
-  let box = hud.querySelector('.city-nb'); if (!box) { box = document.createElement('div'); box.className = 'city-nb'; hud.insertBefore(box, hud.firstChild); }
-  const ready = nbNow.map(p => ({ ...p, shot: nbShots.get(nbLookKey(p.look)) })).filter(p => p.shot).sort((a, b) => a.sky - b.sky), hero = hud.querySelector('.city-hero'), keep = [hero, ...hud.querySelectorAll('.city-pet,.city-id')].filter(Boolean).map(e => [e, e.style.translate, e.style.scale, e.style.rotate]); for (const [e] of keep) e.style.translate = e.style.scale = e.style.rotate = 'none'; const spots = nbPlace(hud, ready); for (const [e, t, s, r] of keep) { e.style.translate = t; e.style.scale = s; e.style.rotate = r; } const html = ready.map((p, i) => spots[i] ? nbFigure(p, spots[i], !nbSeen.has(p.id)) : '').join('');
-  if (box.dataset.k !== html.replace(/ in"/g, '"')) { box.innerHTML = html; box.dataset.k = html.replace(/ in"/g, '"'); }
-  nbSeen.clear(); ready.forEach((p, i) => { if (spots[i]) nbSeen.add(p.id); });
-}
 // Called by home() after its own fits, again when a picture is ready, on resize and every 20 s while home is open.
 async function nbHome() {
-  if (typeof document === 'undefined' || typeof document.createElement !== 'function' || typeof Bots === 'undefined' || typeof PLACES === 'undefined') return;
+  if (typeof sceneOn !== 'function' || !sceneOn() || typeof Bots === 'undefined' || typeof PLACES === 'undefined') return;
   const hud = document.querySelector('#main .city-hud'); if (!hud?.querySelectorAll || !hud.offsetHeight) return;
   if (!nbTimer) nbTimer = setInterval(() => { if (screen === 'home' && !document.hidden) nbHome(); }, 20e3);
-  if (!nbOn()) { nbNow = []; hud.querySelector('.city-nb')?.remove(); return; }
-  nbNow = Neighbors.people(S, placeNow().id, PLACES, Date.now(), nbLive()); nbDraw(); nbNoticeSoon();
+  if (!nbOn()) { nbNow = []; return; }
+  nbNow = Neighbors.people(S, placeNow().id, PLACES, Date.now(), nbLive()); nbNoticeSoon();
   if (nbBusy) return; nbBusy = true;
   try {
     await new Promise(r => setTimeout(r, nbShots.size ? 60 : 900));
-    for (const p of [...nbNow]) { const k = nbLookKey(p.look); if (nbShots.has(k)) continue; if (screen !== 'home' || document.hidden) break; try { nbShots.set(k, await nbShot(p.look)); while (nbShots.size > 10) nbShots.delete(nbShots.keys().next().value); } catch { } nbDraw(); }
+    for (const p of [...nbNow]) { const k = nbLookKey(p.look); if (nbShots.has(k)) continue; if (screen !== 'home' || document.hidden) break; try { nbShots.set(k, await nbShot(p.look)); while (nbShots.size > 12) nbShots.delete(nbShots.keys().next().value); } catch { } }
   } finally { nbBusy = false; }
   nbNoticeSoon();
 }
 // A bubble over a neighbour's head (never blocks a tap).
-function nbSay(id, text, ms = 4200) {
-  const el = document.querySelector(`.city-nb [data-nb="${id}"]`), hud = el?.closest('.city-hud'); if (!el) return false; hud.querySelectorAll('.nb-say').forEach(e => e.remove());
-  const b = document.createElement('div'), H = hud.getBoundingClientRect(), r = el.querySelector('.nb-name').getBoundingClientRect(); b.className = 'nb-say'; b.textContent = text; hud.appendChild(b);
-  const w = b.offsetWidth, L = Math.max(6, Math.min(H.width - w - 6, r.left - H.left + r.width / 2 - w / 2)); b.style.left = L + 'px'; b.style.top = Math.max(4, r.top - H.top - b.offsetHeight - 7) + 'px'; b.style.setProperty('--tip', (r.left - H.left + r.width / 2 - L) + 'px');
-  el.classList.add('hop'); setTimeout(() => { b.classList.add('out'); el.classList.remove('hop'); setTimeout(() => b.remove(), 400); }, ms); return true;
-}
+function nbSay(id, text, ms = 4200) { return sceneSay(id, text, ms); }
 function nbLookName(k) { const [t, id] = [k[0], k.slice(2)]; if (t === 'g') return fashionWings.find(w => w.id === id)?.name || 'wings'; if (t === 'm') return mounts.find(m => m.id === id)?.name || 'mount'; if (t === 'd') return fittingDresses.find(d => d[0] === id)?.[1] || 'outfit'; const [c, l] = id.split('-'); return HERO_ART[c]?.looks.find(x => x.id === l)?.name || 'outfit'; }
 function nbRare(k) { const id = k.slice(2); return PREMIUM_LOOKS.has(id) || EDITION_LOOKS.has(id) || !!RITE_WINGS[id] || /^l:[a-z]+-sup/.test(k) || ['UR', 'MR', 'SP'].includes(mounts.find(m => m.id === id)?.rarity) || /^drake-/.test(id); }
 let nbNoticeT = null;
 function nbNoticeSoon() { clearTimeout(nbNoticeT); nbNoticeT = setTimeout(nbNotice, 1600); }
 function nbNotice() {
   if (screen !== 'home' || document.hidden || document.querySelector('#modal')?.open || (typeof tutActive === 'function' && tutActive())) return;
-  const who = [...document.querySelectorAll('.city-nb .nb-one')].map(e => e.dataset.nb); if (!who.length) return;
+  const who = [...sc.flyers].filter(([, f]) => f.a > .9).sort((a, b) => a[1].i - b[1].i).map(([id]) => id); if (!who.length) return;
   const first = !S.nbr?.seen, k = Neighbors.news(S, Neighbors.mine(S)); if (first || k) save(); if (!k) return;
   const rare = nbRare(k), t = k[0] === 'l' ? 'd' : k[0], n = nbLookName(k), seed = Neighbors.hash(k), one = Neighbors.lines[t], big = Neighbors.lines.rare;
   nbSay(who[0], rare ? big[seed % 2].replace('{n}', n) : one[seed % one.length]);
@@ -247,4 +199,3 @@ function nbFriendRows(tab) {
 }
 function nbRowFlower(id) { if (Neighbors.flower(S, id)) { if (typeof trailTick === 'function') trailTick('flower'); save(); citySocial(); } }
 function nbUnblock(id) { Neighbors.block(S, id, '', false); save(); citySocial(); }
-if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') { let t = null; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { if (screen === 'home') nbDraw(); }, 200); }); }

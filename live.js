@@ -1,171 +1,231 @@
 'use strict';
-// Living figure on the home screen (2026-12-24, user about the first stroll: "like some children's pop-up book"): the hero is still the same painting (any outfit,
-// class or mount), but it is drawn by the graphics chip on a soft net that bends every frame, so nothing moves as one stiff piece of card: she breathes,
-// shifts her weight, tilts her head, turns her body with depth (the middle of the figure moves more than its edges), her braid, cloak and skirt lag
-// behind and swing out, in flight her legs trail and draw up, a mount's legs run and its back waves. No mirroring, no hopping.
-// Rules (springs, the shader's inputs) in LiveFig; the canvas lies exactly where the pictures were; without WebGL the pictures simply stay.
+// The home scene (2026-12-24, third look; user: "it feels like low FPS, a huge delay; the legs are wobbly and squeezed, hers and the cat's; let me zoom with two
+// fingers; make Reina smaller so the others are seen; all the others fly in the sky"). Everything that lives behind the icons (the painting, the other players, the
+// pets, the hero, her wings, names, joystick) is ONE WebGL canvas under the icons: a movement writes nothing into the page. (Before, every step made the browser
+// recalculate the styles of the whole home screen, ~40-90 ms a picture.) src/stroll.js owns where she is and the camera; this file draws.
+// Standing she is the living figure (breath, head, hair, cloth; legs are NEVER bent or shortened). Moving, looks with painted sheets run and fly (MOVE_*, build-move.py).
+// Without WebGL home() draws the old still pictures.
 const LiveFig = {
-  pad: [.3, .14, .3, .16],                 // room around the picture for what swings out (left, top, right, bottom; shares of the box)
-  nx: 40, ny: 56,                          // the net
-  fresh: () => ({ t: 0, leg: 0, legV: 0, hair: 0, hairV: 0, yaw: 0, yawV: 0, lift: 0, liftV: 0, air: 0, run: 0, flap: 0, turn: 0 }),
+  nx: 32, ny: 44,
+  fresh: () => ({ t: 0, hair: 0, hairV: 0, yaw: 0, yawV: 0, flap: 0 }),
   // One spring step: x is pulled to `to` (k = stiffness, c = damping); a soft one overshoots a little and settles.
   spring(o, x, to, k, c, dt) { const v = x + 'V'; o[v] += ((to - o[x]) * k - o[v] * c) * dt; o[x] += o[v] * dt; },
-  // s = state, m = what she does now: vx, vy in shares of full speed, air 0..1 (how high off the ground), go 0..1 (under way), ride, dir (which way a mount faces)
+  // m: vx = speed in shares of full speed, up 0..1 = in the air
   step(s, m, dt) {
-    for (let left = Math.min(dt, .1); left > 1e-5; left -= 1 / 90) {
-      const h = Math.min(left, 1 / 90); s.t += h;
-      this.spring(s, 'leg', -m.vx, 46, 8, h); this.spring(s, 'hair', -m.vx, 24, 4.6, h); this.spring(s, 'yaw', m.vx, 60, 12, h); this.spring(s, 'lift', -m.vy, 30, 6, h);
-      s.air += (m.air - s.air) * (1 - Math.exp(-h * 6)); s.run += h * (2.2 + 7.6 * m.go) * (m.ride ? 1 : 0); s.flap += h * (1.5 + 5.4 * Math.max(m.go, m.air * .75));
-    }
+    for (let left = Math.min(dt, .1); left > 1e-5; left -= 1 / 90) { const h = Math.min(left, 1 / 90); s.t += h; this.spring(s, 'hair', -m.vx, 24, 4.6, h); this.spring(s, 'yaw', m.vx, 60, 12, h); s.flap += h * (1.5 + 6.5 * m.up); }
     return s;
   },
-  // Wings: how far each half is turned and narrowed (deg, scale). Idle: a slow opening; under way deep strokes; the far wing looks narrower in a turn.
-  wing(s) { const d = Math.max(s.air, 0), b = .5 - .5 * Math.cos(s.flap), down = Math.pow(b, 1 + d * .5), a = 5 + 13 * d, n = .1 + .16 * d, y = Math.max(-1, Math.min(1, s.yaw)); return { l: [a * down - 4 * d, (1 - n * down) * (1 - .2 * y)], r: [-(a * down - 4 * d), (1 - n * down) * (1 + .2 * y)] }; }
+  // Other players in the sky: a slow loop of their own, never leaving their part of it. i of n, seed 0..1, time in s, sky = [left, top, right, bottom].
+  fly(i, n, seed, t, sky) {
+    const w = sky[2] - sky[0], h = sky[3] - sky[1], a = (.10 + .05 * seed) * (i % 2 ? -1 : 1), p = seed * 6.283, cw = w / Math.max(1, n), cx = sky[0] + cw * (i + .5), row = [0, .92, .14, 1][i % 4], cy = sky[1] + h * row;
+    const ax = cw * .34, ay = h * .05; return { x: cx + Math.sin(a * t + p) * ax, y: cy + Math.sin(a * 1.7 * t + p * 1.3) * ay + Math.sin(t * 1.3 + p) * 3, v: Math.cos(a * t + p) * Math.sign(a) };
+  }
 };
 if (typeof globalThis !== 'undefined') globalThis.LiveFig = LiveFig;
 
-// ================================================================================================ LIVE_UI
-const LFG_VS = `
-attribute vec2 p;               // 0..1 over the picture
-uniform vec4 img;               // picture in canvas px: x, y, w, h
-uniform vec2 cv;                // canvas px
-uniform vec3 fig;               // figure in the picture: axis x, top y, height (all as shares of the picture's height)
-uniform vec4 m;                 // time, legs lag, hair lag, turn
-uniform vec4 n;                 // air, lift, run phase, going
-uniform vec3 kind;              // soft layer 1 / main 0, ride 1, amount of cloth wind
-uniform vec2 rigid;             // >=0: the layer hangs on this point (a bow in her hand), as x, v of the figure
-varying vec2 uv;
-vec2 bend(vec2 q, float soft){  // q.x from the axis, q.y 0 = head .. 1 = feet, in body heights
-  float t=m.x, air=n.x; vec2 o=vec2(0.);
-  float br=sin(t*1.75); o.x+=q.x*exp(-pow((q.y-.27)/.10,2.))*.035*br; o.y-=.0055*(.5+.5*br)*(1.-smoothstep(.25,.9,q.y));
-  float free=mix(1.-smoothstep(.62,.98,q.y),1.,air);                       // on the ground the feet stay where they are
-  float mid=sin(3.14159*clamp(q.y,0.,1.)); o.x+=.0085*sin(t*.85)*mid*(1.-air*.5)+.006*sin(t*.85+1.4)*(1.-smoothstep(0.,.4,q.y));
-  // head: a small tilt of its own about the neck, into the turn
-  float hw=(1.-smoothstep(.135,.215,q.y))*(1.-smoothstep(.13,.3,abs(q.x))); float ha=.028*sin(t*.62)+.012*sin(t*1.37)+m.w*.07; vec2 hr=q-vec2(0.,.185); o+=hw*vec2(-hr.y*ha,hr.x*ha);
-  // depth: a turn moves the middle of the figure more than its edges and narrows it a little
-  float rr=clamp(q.x/.17,-1.,1.), dep=sqrt(1.-rr*rr); o.x+=m.w*dep*.034*(1.-.45*smoothstep(.5,1.,q.y)); o.x-=q.x*abs(m.w)*.07;
-  // legs in the air: trail behind, draw up, one more than the other
-  float l=clamp((q.y-.47)/.53,0.,1.), ll=l*l*(3.-2.*l); o.x+=m.y*(.16*ll+.09*l)*air-air*ll*q.x*.5; o.y-=air*(.045*ll+n.y*.05*ll);
-  float side=smoothstep(-.035,.035,q.x); float kn=air*(.050+.026*sin(t*2.3)); o.y-=kn*ll*side; o.x+=air*.018*sin(t*2.3+.6)*ll*(side*2.-1.);
-  // cloth and hair: a breeze that runs down them, and the lag of every start and stop
-  float out_=smoothstep(.06,.24,abs(q.x))*smoothstep(.02,.3,q.y), hem=smoothstep(.44,.60,q.y)*(1.-smoothstep(.60,.74,q.y));
-  float w=max(soft*smoothstep(.10,.62,q.y), kind.z*max(out_*.35,hem*.55))*free;
-  float wave=sin(t*2.1-q.y*7.5+q.x*5.)+.5*sin(t*3.4-q.y*12.+1.); o.x+=w*(.0085+.008*air)*wave; o.y+=w*.004*sin(t*2.6+q.x*14.);
-  o.x+=(m.z-m.y*.5*air)*w*(.05+.05*soft)*(.4+q.y); o.y-=w*soft*(n.y*.05+abs(m.z)*.03);
-  return o;
+// 16 painted frames of running and of flying per look, of galloping per mount (scripts/build-move.py writes these tables).
+const MOVE_META = {"grove":{"run":[530,689,364,683,[0,1,4,3,2,2,-13,-12,-4,-4,2,2,2,2,-14,-14],89],"fly":[542,642,380,129,[0,-7,-14,-23,-31,-43,-54,-55,-55,-52,-49,-44,-39,-35,-31,-16],129]}};
+const MOVE_STEEDS = {"silver-tabby":{"run":[610,422,308,416,0.44,[440,560],[[3.0,224.7],[2.6,226.1],[2.8,218.4],[2.2,220.4],[1.5,209.2],[1.9,210.0],[2.8,203.8],[1.6,203.0],[-1.2,200.0],[-2.5,198.9],[-2.2,169.1],[-0.6,168.2],[1.9,189.4],[2.7,191.2],[3.1,208.9],[3.7,209.3]]]}};
+const MOVE_LOOKS = { 'grove/11': 'grove' };
+
+// ================================================================================================ SCENE_UI
+const SC_VS = `
+attribute vec2 p; uniform vec4 img, uvr, m, n; uniform vec3 A, B, cam, pr; uniform vec2 res; uniform float kind; varying vec2 uv, sp;
+vec2 bend(vec2 q, float soft){  // q.x from the axis, q.y 0 = head .. 1 = feet, in body heights. The legs (below .6) keep their shape: only a breath above them.
+  float t=m.x, up=1.-smoothstep(.40,.62,q.y); vec2 o=vec2(0.); float br=sin(t*1.75);
+  o.x+=q.x*exp(-pow((q.y-.27)/.10,2.))*.03*br; o.y-=.005*(.5+.5*br)*up; o.x+=.0055*sin(t*.85)*up*(1.-q.y);
+  float hw=(1.-smoothstep(.135,.215,q.y))*(1.-smoothstep(.13,.3,abs(q.x))), ha=.026*sin(t*.62)+.011*sin(t*1.37)+m.z*.06; vec2 hr=q-vec2(0.,.185); o+=hw*vec2(-hr.y*ha,hr.x*ha);
+  float rr=clamp(q.x/.17,-1.,1.); o.x+=m.z*sqrt(1.-rr*rr)*.022*up;
+  float side=smoothstep(.09,.24,abs(q.x))*smoothstep(.02,.3,q.y)*(1.-smoothstep(.60,.80,q.y)), hem=smoothstep(.44,.56,q.y)*(1.-smoothstep(.56,.68,q.y))*.35, w=max(soft*smoothstep(.10,.62,q.y), max(side*.3,hem)*m.w);
+  float wave=sin(t*2.1-q.y*7.5+q.x*5.)+.5*sin(t*3.4-q.y*12.+1.); o.x+=w*.0085*wave+m.y*w*(.05+.05*soft)*(.4+q.y); o.y+=w*.004*sin(t*2.6+q.x*14.)-w*soft*abs(m.y)*.03; return o;
 }
-vec2 ridden(vec2 q){            // a mount with its rider: legs run one after another, the back waves, the rider follows a moment later
-  float t=m.x, go=n.w, ph=n.z; vec2 o=vec2(0.); float idle=1.-go;
-  float leg=smoothstep(.70,1.,q.y), back=1.-smoothstep(.62,.9,q.y);
-  float a=ph+(q.x>0.?0.:2.6)+q.x*2.2; float step=smoothstep(-.02,.02,q.x-.19)+smoothstep(-.02,.02,-q.x-.24); a+=step*.9;
-  o.x+=go*leg*leg*.105*sin(a); o.y-=go*leg*(.012+.060*max(0.,cos(a)));
-  o.y+=go*.022*sin(ph+q.x*3.2)*(1.-.4*leg); o.x+=go*.010*sin(ph+1.2)*back;
-  float rid=(1.-smoothstep(.30,.62,q.y))*(1.-smoothstep(.10,.34,abs(q.x))); o.y+=go*rid*.012*sin(ph-1.1); o.x+=rid*(-m.w*.0+m.y*.02+.004*sin(t*.9));
-  float head=smoothstep(.12,.36,q.x)*(1.-smoothstep(.5,.8,q.y)); o.y+=head*(.009*sin(t*1.3)*idle+.018*go*sin(ph+.9)); o.x+=head*.006*sin(t*.8);
-  float tail=smoothstep(.20,.46,-q.x)*(1.-smoothstep(.45,.8,q.y)); o.x+=tail*(.020*sin(t*1.5-q.y*5.)+.02*go*sin(ph*.5-q.y*5.)); o.y+=tail*.014*sin(t*1.2+q.x*6.);
-  float br=sin(t*1.6); o.y-=.006*(.5+.5*br)*back; o.x+=q.x*.008*br*back*(1.-go);
-  return o;
+vec2 ridden(vec2 q){            // a standing mount: it breathes, turns its head, the tail sways; its legs stand still
+  float t=m.x, back=1.-smoothstep(.55,.78,q.y); vec2 o=vec2(0.); float br=sin(t*1.6); o.y-=.005*(.5+.5*br)*back;
+  float head=smoothstep(.14,.36,q.x)*back; o.y+=head*.007*sin(t*1.1); o.x+=head*.005*sin(t*.8);
+  float tail=smoothstep(.22,.46,-q.x)*back; o.x+=tail*.018*sin(t*1.4-q.y*5.); o.y+=tail*.012*sin(t*1.1+q.x*6.); return o;
+}
+vec2 wing(vec2 q){              // both wings in one picture: every part turns about the root, more toward the tips, so there is no cut
+  vec2 r=q-pr.xy; float s=r.x<0.?-1.:1., d=abs(r.x), k=smoothstep(0.,.20,d), a=s*(n.x*k+n.y*smoothstep(.15,.8,d)); r.x*=mix(1.,s<0.?n.z:n.w,k); float c=cos(a), e=sin(a); return pr.xy+vec2(r.x*c-r.y*e,r.x*e+r.y*c);
 }
 void main(){
-  vec2 q=vec2(p.x*img.z/img.w-fig.x,p.y-fig.y)/fig.z; vec2 o=kind.y>.5?ridden(q):bend(rigid.y>=0.?rigid:q,kind.x);
-  vec2 c=img.xy+vec2(p.x*img.z,p.y*img.w)+o*fig.z*img.w; uv=p; gl_Position=vec4(c.x/cv.x*2.-1.,1.-c.y/cv.y*2.,0.,1.);
+  vec2 q=img.xy+p*img.zw; if(kind>.5&&kind<1.5) q+=bend(q,pr.x); else if(kind>1.5&&kind<2.5) q+=bend(pr.xy,0.); else if(kind>2.5&&kind<3.5) q+=ridden(q); else if(kind>3.5&&kind<4.5) q=wing(q);
+  vec2 w=vec2(dot(A.xy,q)+A.z,dot(B.xy,q)+B.z), s=w*cam.x+cam.yz; uv=uvr.xy+p*uvr.zw; sp=p; gl_Position=vec4(s.x/res.x*2.-1.,1.-s.y/res.y*2.,0.,1.);
 }`;
-const LFG_FS = `precision mediump float; varying vec2 uv; uniform sampler2D tx;
-void main(){ vec4 c=texture2D(tx,uv,-.6); if(c.a<.004) discard; gl_FragColor=c; }`;
-let lfgGl = null, lfgCv = null, lfgLoc = null, lfgBad = false, lfgSet = null, lfgWant = '', lfgS = LiveFig.fresh(), lfgRaf = 0, lfgLast = 0, lfgBox = null;
-function lfgInit() {
-  if (lfgGl || lfgBad) return !!lfgGl; try {
-    const cv = document.createElement('canvas'); cv.className = 'lfg-cv'; cv.setAttribute('aria-hidden', 'true');
-    const gl = cv.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: true, powerPreference: 'low-power' }); if (!gl) { lfgBad = true; return false; }
+const SC_FS = `precision highp float; varying vec2 uv, sp; uniform sampler2D tx; uniform vec4 grade; uniform vec4 tint; uniform vec4 fx; uniform vec3 sweep;
+void main(){                    // grade: saturation, contrast, brightness, hue; tint: rgb + alpha; fx: blur (mip), additive, flat colour, veil
+  vec4 c=texture2D(tx,uv,fx.x); if(c.a<.004) discard; vec3 g=c.rgb/c.a;
+  if(grade.w!=0.){ float a=grade.w, cs=cos(a), sn=sin(a); vec3 k=vec3(.57735); g=g*cs+cross(k,g)*sn+k*dot(k,g)*(1.-cs); }
+  g=mix(vec3(dot(g,vec3(.299,.587,.114))),g,grade.x); g=((g-.5)*grade.y+.5)*grade.z;
+  if(sweep.x>0.){ float d=fract(sp.x*.8+sp.y*.55-sweep.y)-.5; g+=sweep.x*(vec3(1.)*exp(-d*d*900.)+vec3(1.,.6,.9)*.5*exp(-(d+.05)*(d+.05)*700.)+vec3(.6,.95,1.)*.5*exp(-(d-.05)*(d-.05)*700.)); }
+  if(fx.w>0.) g=mix(g,vec3(.106,.18,.353),.36*(1.-smoothstep(0.,.42,sp.y))*fx.w);
+  g=mix(clamp(g,0.,1.),vec3(1.),fx.z)*tint.rgb; float a=c.a*tint.a; gl_FragColor=vec4(g*a,a*(1.-fx.y));
+}`;
+const sc = { gl: null, cv: null, L: null, bad: false, tex: new Map(), W: 0, H: 0, q: 1, raf: 0, last: 0, t: 0, fig: null, want: '', s: LiveFig.fresh(), r: 0, kind: 'run', f: 0, hold: 0, flap: 0, puffs: [], flyers: new Map(), say: null, hits: [], elfs: null, drew: 0 };
+const SC_ID = [1, 0, 0, 0, 1, 0];                                                     // 2 x 3 matrices as [a, b, x, c, d, y]
+const scMul = (P, Q) => [P[0] * Q[0] + P[1] * Q[3], P[0] * Q[1] + P[1] * Q[4], P[0] * Q[2] + P[1] * Q[5] + P[2], P[3] * Q[0] + P[4] * Q[3], P[3] * Q[1] + P[4] * Q[4], P[3] * Q[2] + P[4] * Q[5] + P[5]];
+const scAt = (x, y, sx = 1, sy = sx, turn = 0) => { const c = Math.cos(turn), s = Math.sin(turn); return [c * sx, -s * sy, x, s * sx, c * sy, y]; };
+function sceneOn() { return !sc.bad && typeof document !== 'undefined' && typeof document.createElement === 'function' && typeof requestAnimationFrame === 'function' && scInit(); }
+function scInit() {
+  if (sc.gl) return true; if (sc.bad) return false; try {
+    const cv = document.createElement('canvas'), gl = cv.getContext?.('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' }); if (!gl) { sc.bad = true; return false; } cv.className = 'sc-cv'; cv.setAttribute('aria-hidden', 'true');
     const sh = (k, src) => { const s = gl.createShader(k); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s)); return s; };
-    const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, LFG_VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, LFG_FS)); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw Error('link'); gl.useProgram(pr);
-    const X = LiveFig.nx, Y = LiveFig.ny, v = [], ix = []; for (let j = 0; j <= Y; j++) for (let i = 0; i <= X; i++) v.push(i / X, j / Y); for (let j = 0; j < Y; j++) for (let i = 0; i < X; i++) { const a = j * (X + 1) + i, b = a + X + 1; ix.push(a, b, a + 1, a + 1, b, b + 1); }
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(ix), gl.STATIC_DRAW);
-    const p = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(p); gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.clearColor(0, 0, 0, 0);
-    lfgLoc = {}; for (const u of ['img', 'cv', 'fig', 'm', 'n', 'kind', 'rigid', 'tx']) lfgLoc[u] = gl.getUniformLocation(pr, u); lfgLoc.n_ = ix.length;
-    cv.addEventListener('webglcontextlost', ev => { ev.preventDefault(); lfgDrop(); lfgGl = null; lfgCv = null; });
-    lfgGl = gl; lfgCv = cv; return true;
-  } catch (e) { console.warn('Living figure off:', e.message); lfgBad = true; return false; }
+    const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, SC_VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, SC_FS)); gl.bindAttribLocation(pr, 0, 'p'); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw Error('link'); gl.useProgram(pr);
+    const grid = (X, Y) => { const v = [], ix = []; for (let j = 0; j <= Y; j++) for (let i = 0; i <= X; i++) v.push(i / X, j / Y); for (let j = 0; j < Y; j++) for (let i = 0; i < X; i++) { const a = j * (X + 1) + i, b = a + X + 1; ix.push(a, b, a + 1, a + 1, b, b + 1); }
+      const o = gl.createVertexArray(); gl.bindVertexArray(o); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(ix), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); return [o, ix.length]; };
+    const L = {}; for (const u of ['img', 'uvr', 'm', 'n', 'A', 'B', 'cam', 'pr', 'res', 'kind', 'grade', 'tint', 'fx', 'sweep']) L[u] = gl.getUniformLocation(pr, u); L.quad = grid(1, 1); L.mesh = grid(LiveFig.nx, LiveFig.ny);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.clearColor(.81, .88, .92, 1);
+    cv.addEventListener('webglcontextlost', ev => { ev.preventDefault(); cv.remove(); sc.gl = sc.cv = sc.fig = null; sc.want = ''; sc.tex.clear(); if (typeof screen !== 'undefined' && screen === 'home') setTimeout(() => { if (screen === 'home') home(); }, 300); });
+    Object.assign(sc, { gl, cv, L }); return true;
+  } catch (e) { console.warn('Home scene off:', e.message); sc.bad = true; return false; }
 }
-// Back to the plain pictures (another look is being prepared, no WebGL, animations off).
-function lfgDrop() { if (lfgSet && lfgGl) for (const l of lfgSet.layers) lfgGl.deleteTexture(l.tex); lfgSet = null; lfgWant = ''; lfgCv?.remove(); document.querySelectorAll?.('.city-hero.lfg,.city-wings.lfg').forEach(e => { e.classList.remove('lfg'); }); }
-function lfgTex(src) { const gl = lfgGl, t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; }
-// Where the figure is in its picture: the body's axis (the head's middle), the top of the head and the feet; read from the opaque pixels of the middle columns.
-function lfgFigure(im, w, h, ride) {
+// ---- textures. scTex('id') = a picture of the game by its id (null until it is there); scMade(key, w, h, draw) = one we draw ourselves (names, clouds, light).
+function scUp(src, w, h, mip = true) { const gl = sc.gl, t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); if (mip) gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return { t, w, h, used: sc.t }; }
+function scTex(id, src = '', mip = true) {
+  const key = src ? 'src:' + id : id, e = sc.tex.get(key); if (e) { e.used = sc.t; return e.t ? e : null; } const slot = { t: null, used: sc.t }; sc.tex.set(key, slot); const im = new Image(), gl = sc.gl; im.decoding = 'async'; im.src = src || artPath(id);
+  (im.decode ? im.decode() : new Promise((a, b) => { im.onload = a; im.onerror = b; })).then(() => { if (sc.gl !== gl || sc.tex.get(key) !== slot) return; Object.assign(slot, scUp(im, im.naturalWidth, im.naturalHeight, mip)); }).catch(() => { }); return null;
+}
+function scMade(key, w, h, draw) { let e = sc.tex.get(key); if (!e) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); e = scUp(c, w, h); sc.tex.set(key, e); } e.used = sc.t; return e; }
+function scSweepTex(all) { const gl = sc.gl; for (const [k, e] of sc.tex) if (e.t && (all || sc.t - e.used > 25)) { gl.deleteTexture(e.t); sc.tex.delete(k); } }
+const scDot = () => scMade('_dot', 128, 128, (x) => { const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, '#fff'); g.addColorStop(.45, '#ffffff8c'); g.addColorStop(1, '#fff0'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); });
+const scRing = () => scMade('_ring', 256, 256, (x) => { x.strokeStyle = '#ffffffd0'; x.lineWidth = 9; x.beginPath(); x.arc(128, 128, 118, 0, 7); x.stroke(); });
+const scCloud = () => scMade('_cloud', 320, 120, (x) => { for (const [a, b, r] of [[70, 74, 44], [125, 56, 54], [190, 60, 52], [250, 76, 42], [160, 84, 60]]) { const g = x.createRadialGradient(a, b, 0, a, b, r); g.addColorStop(0, '#fffffff2'); g.addColorStop(.6, '#ffffffa8'); g.addColorStop(1, '#fff0'); x.fillStyle = g; x.fillRect(0, 0, 320, 120); } });
+// ---- one picture. M = matrix; o: uv, a (alpha), g (saturation, contrast, brightness, hue), c (colour), blur, add, flat, veil, kind + pr + n (bending), sweep
+function scPic(T, M, x, y, w, h, o = {}) {
+  if (!T) return; const gl = sc.gl, L = sc.L; gl.uniform4f(L.img, x, y, w, h); gl.uniform4f(L.uvr, ...(o.uv || [0, 0, 1, 1])); gl.uniform3f(L.A, M[0], M[1], M[2]); gl.uniform3f(L.B, M[3], M[4], M[5]); gl.uniform1f(L.kind, o.kind || 0); if (o.pr) gl.uniform3f(L.pr, ...o.pr); if (o.n) gl.uniform4f(L.n, ...o.n);
+  gl.uniform4f(L.grade, ...(o.g || [1, 1, 1, 0])); const c = o.c || [1, 1, 1]; gl.uniform4f(L.tint, c[0], c[1], c[2], o.a ?? 1); gl.uniform4f(L.fx, o.blur ?? -.5, o.add || 0, o.flat || 0, o.veil || 0); gl.uniform3f(L.sweep, ...(o.sweep || [0, 0, 0]));
+  gl.bindTexture(gl.TEXTURE_2D, T.t); const [v, n] = o.kind ? L.mesh : L.quad; gl.bindVertexArray(v); gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_SHORT, 0);
+}
+const scHex = h => { const n = parseInt(String(h).replace('#', '').slice(0, 6).padEnd(6, 'f'), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
+const scGlow = (x, y, w, h, col, a, add = 1) => scPic(scDot(), SC_ID, x - w / 2, y - h / 2, w, h, { c: col, a, add, flat: 1 });
+// ---- her look as layers in one frame (the wardrobe's own compositor), prepared once per look and shrunk to what the screen can show
+function scFigure(im, w, h, ride) {
   const n = 200, k = n / h, W = Math.max(1, Math.round(w * k)), c = document.createElement('canvas'); c.width = W; c.height = n; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, W, n); const d = x.getImageData(0, 0, W, n).data, op = (i, j) => d[(j * W + i) * 4 + 3] > 90;
   const l = Math.floor(W * (ride ? .1 : .4)), r = Math.ceil(W * (ride ? .9 : .6)); let top = 0, bot = n - 1; const row = j => { for (let i = l; i < r; i++) if (op(i, j)) return true; return false; };
   while (top < n - 1 && !row(top)) top++; while (bot > top && !row(bot)) bot--; let sx = 0, m = 0; for (let j = top; j < top + (bot - top) * (ride ? 1 : .16); j++) for (let i = Math.floor(W * (ride ? 0 : .3)); i < W * (ride ? 1 : .7); i++) if (op(i, j)) { sx += i; m++; }
   return [(m ? sx / m : W / 2) / n, top / n, Math.max(.2, (bot - top) / n)];
 }
-// The worn look as layers. Reina's hair, braid, cloak and tail behind her are a layer of their own, so they swing deeper than she does.
-async function lfgLayers(hero) {
-  if (hero.classList.contains('riding')) { const im = hero.querySelector(':scope>img:not(.rite-aura)'); if (!im?.complete || !im.naturalWidth || !/^(data|blob):/.test(im.src)) return null; const w = im.naturalWidth, h = im.naturalHeight; return { w, h, ride: true, fig: lfgFigure(im, w, h, true), layers: [{ im, kind: 0 }] }; }
-  const e = typeof heroLiveLayers === 'function' ? heroLiveLayers() : null;
-  if (e) {
-    const { dress, hair } = registeredLook(), weapon = S.atelier?.weapon || ((S.reinaFashion?.equipped & 4) ? 12 : 13), wings = fashionWing()?.id || '', tag = wardrobeExtrasTag();
-    const soft = ['cloakBack', 'backItem', 'tailBack', 'hairBack', 'garmentBack'], top = ['gripFingers', 'hairFront', 'accessoriesFront'], core = WonderWardrobe.slots.filter(s => !['wingsBack', 'weaponBack', 'weapon', ...soft, ...top].includes(s));
-    const [a, b, c, bw, st] = await Promise.all([soft, core, top, ['weapon'], ['weaponBack']].map(o => composeWardrobeCanvas(dress, hair, weapon, wings, tag, o)));
-    const fig = lfgFigure(b, b.width, b.height), grip = lfgGrip(b.width / 2 - 500, b.height / 2 - 800, b.height / 2, fig);
-    return { w: b.width, h: b.height, fig, grip, layers: [{ im: a, kind: 1 }, { im: st, kind: 0, rigid: grip }, { im: b, kind: 0 }, { im: bw, kind: 0, rigid: grip }, { im: c, kind: 0 }] };
+function scShrink(im, w, h, k) { const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k); const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, c.width, c.height); return c; }
+function scLookKey() { const mt = currentMount(); if (typeof heroPainted === 'function' && heroPainted()) return 'p:' + reinaWorldLookPath() + '|' + (mt?.id || ''); const L = registeredLook(); return ['w', L.dress, L.hair, mt ? '' : S.atelier?.weapon, S.reinaFashion?.equipped, fashionWing()?.id, wardrobeExtrasTag(), mt?.id || ''].join('/'); }
+async function scBuild() {
+  const mt = currentMount(), painted = typeof heroPainted === 'function' && heroPainted(), K = .72, up = (im, w, h, k = K) => { const c = scShrink(im, w, h, k); return scUp(c, c.width, c.height); };
+  if (mt) {
+    let still, rider = []; const has = MOVE_STEEDS[mt.id];
+    if (painted) { const A = RIDE_AT.mounts?.[mt.id], R = RIDE_AT[HERO_ART[S.hero.cls].art]?.[saberLook().id]; if (!A || !R) return null; still = document.createElement('canvas'); still.width = 1024; still.height = 980; const x = still.getContext('2d'); const cell = async ([n], c, id) => { const im = await styleImage(artPath(id)); return [im, 1024 * (c % 4), 936 * (c >> 2)]; };
+      const a = await cell(A, A[1], 'male-mounts-' + A[0]), b = await cell(R, R[1], HERO_ART[S.hero.cls].art + '-riders-' + R[0]); for (const [im, u, v] of [a, b]) x.drawImage(im, u, v, 1024, 936, 0, 44, 1024, 936); if (has) { const c = document.createElement('canvas'); c.width = 1024; c.height = 980; c.getContext('2d').drawImage(b[0], b[1], b[2], 1024, 936, 0, 44, 1024, 936); rider = [c]; } }
+    else { const L = registeredLook(); still = await composeMountedCanvas(L.dress, L.hair, mt.id); if (has) { const [base, cloth, locks] = await Promise.all(['fit-control-mount-rider', 'fit-control-mount-' + L.dress, 'fit-control-mounthair-' + L.hair].map(id => styleImage(artPath(id)))), c = document.createElement('canvas'); c.width = 1024; c.height = 980; const x = c.getContext('2d'), tall = locks.naturalHeight * 1024 / locks.naturalWidth > 950, hy = tall ? 0 : 44, hh = tall ? 980 : 936, part = (y0, y1) => { x.save(); x.beginPath(); x.rect(0, y0, 1024, y1 - y0); x.clip(); x.drawImage(locks, 0, hy, 1024, hh); x.restore(); }, behind = L.hair === 11 || wardrobeBackHairs.has(L.hair); x.drawImage(base, 0, 44, 1024, 936); if (behind) part(182, 980); x.drawImage(cloth, 0, 44, 1024, 936); if (behind) part(0, 184); else x.drawImage(locks, 0, hy, 1024, hh); rider = [c]; } }
+    const f = scFigure(still, 1024, 980, true); return { ride: mt.id, w: 1024, h: 980, fig: f, body: up(still, 1024, 980, .9), rider: rider[0] ? up(rider[0], 1024, 980, .9) : null };
   }
-  const im = hero.querySelector('.hero-live.painted .hl-body'); if (!im?.complete || !im.naturalWidth || /svg/.test(im.src)) return null;
-  return { w: im.naturalWidth, h: im.naturalHeight, fig: lfgFigure(im, im.naturalWidth, im.naturalHeight), layers: [{ im, kind: 0 }] };
+  if (painted) { const im = await styleImage(reinaWorldLookPath()), w = im.naturalWidth, h = im.naturalHeight; return { painted: true, w, h, fig: scFigure(im, w, h), body: up(im, w, h, Math.min(1, 1150 / h)), col: scHex(saberLook()?.col || '#ffd36a') }; }
+  const { dress, hair } = registeredLook(), weapon = S.atelier?.weapon || ((S.reinaFashion?.equipped & 4) ? 12 : 13), wid = fashionWing()?.id || '', tag = wardrobeExtrasTag(), fire = wingFire(wid);
+  const soft = ['cloakBack', 'backItem', 'tailBack', 'hairBack', 'garmentBack'], top = ['gripFingers', 'hairFront', 'accessoriesFront'], core = WonderWardrobe.slots.filter(s => !['wingsBack', 'weaponBack', 'weapon', ...soft, ...top].includes(s)), C = (only, w = wid) => composeWardrobeCanvas(dress, hair, weapon, w, tag, only);
+  const a = await C(soft), b = await C(core), c = await C(top), bow = await C(['weapon']), str = await C(['weaponBack']), wg = wid ? await C(['wingsBack']) : null, wf = fire ? await C(['wingsBack'], fire) : null, w = b.width, h = b.height, fig = scFigure(b, w, h), one = bowGlow(bow), arc = document.createElement('canvas'); arc.width = w; arc.height = h; for (const c2 of [str, bow]) arc.getContext('2d').drawImage(c2, 0, 0);
+  const wb = wg ? nbBox(wg) : null; return { w, h, fig, wid, soft: up(a, w, h), body: up(b, w, h), top: up(c, w, h), bow: up(arc, w, h), glow: scHex2(one.glowColor), wing: wg ? up(wg, w, h) : null, fire: wf ? up(wf, w, h) : null, fx: supWingFxKind(wid), fxn: Math.min(14, wingFxN(wid)), rb: !!wingRainbow(wid),
+    grip: [((w / 2 - 500) / 2 + 396) / (h / 2) - fig[0], ((h / 2 - 800) + 377) / (h / 2) - fig[1]].map(v => v / fig[2]), root: wb ? [((wb[0] + wb[2]) / 2 / h - fig[0]) / fig[2], ((wb[1] + (wb[3] - wb[1]) * (wingFlap(wid) || .58)) / h - fig[1]) / fig[2]] : null };
 }
-// Her fist on the bow (frame 500 x 800) as a point of the figure: the bow hangs on it and never bends.
-function lfgGrip(px, py, H, fig) { const g = [396, 377]; return [((px / 2 + g[0]) / H - fig[0]) / fig[2], ((py + g[1]) / H - fig[1]) / fig[2]]; }
-function lfgOn() { return typeof document !== 'undefined' && motionAllowed() && !(typeof strollStill === 'function' && strollStill()); }
-function lfgKey(hero) { if (hero.classList.contains('riding')) return 'r:' + (hero.querySelector(':scope>img:not(.rite-aura)')?.src.length || 0) + reinaLookPath(true); const e = typeof heroLiveLayers === 'function' ? heroLiveLayers() : null; const L = e ? registeredLook() : null; return e ? 'w:' + [L.dress, L.hair, S.atelier?.weapon, S.reinaFashion?.equipped, fashionWing()?.id, wardrobeExtrasTag()].join('/') : 'p:' + (hero.querySelector('.hl-body')?.src || ''); }
-// Put the canvas where the pictures are (home() draws the page anew each time; the canvas itself is kept).
-function lfgAttach(hud) {
-  const hero = hud.querySelector('.city-hero'); if (!hero || !lfgOn()) { if (lfgSet) lfgDrop(); return false; } if (!lfgInit()) return false;
-  const key = lfgKey(hero); if (key !== lfgWant) { if (lfgSet) lfgDrop(); lfgWant = key; const mine = key; lfgLayers(hero).then(L => { if (!L) { if (lfgWant === mine) lfgWant = ''; return; } if (lfgWant !== mine || !lfgGl) return; for (const l of L.layers) { l.tex = lfgTex(l.im); l.im = null; } lfgSet = L; }).catch(e => { console.warn('Living figure:', e.message); }); }
-  if (!lfgSet) return false; const live = lfgSet.ride ? null : hero.querySelector('.hero-live'); if (!lfgSet.ride && !live) return false;
-  const host = live || hero; if (lfgCv.parentElement !== host) { if (live) { const b = live.querySelector('.hl-body'); live.insertBefore(lfgCv, b); } else hero.appendChild(lfgCv); lfgBox = null; }
-  if (!hero.classList.contains('lfg')) { hero.classList.add('lfg'); hud.querySelector('.city-wings.riding')?.classList.add('lfg'); }
-  if (!lfgBox) { const w = host.clientWidth || host.offsetWidth, h = host.clientHeight || host.offsetHeight, [a, b, c, d] = LiveFig.pad, q = Math.min(2, window.devicePixelRatio || 1) * (live ? 1.125 : 1); if (!w || !h) return false; lfgBox = { w, h, q, x: a * w, y: b * h }; const W = w * (1 + a + c), H = h * (1 + b + d); lfgCv.width = Math.round(W * q); lfgCv.height = Math.round(H * q); Object.assign(lfgCv.style, { left: -a * w + 'px', top: -b * h + 'px', width: W + 'px', height: H + 'px' }); }
-  return true;
+function scHex2(col) { const m = /hsl\((\d+)/.exec(col || ''); if (!m) return scHex(col || '#ffd36a'); const h = m[1] / 60, x = 1 - Math.abs(h % 2 - 1), v = [[1, x, 0], [x, 1, 0], [0, 1, x], [0, x, 1], [x, 0, 1], [1, 0, x]][Math.floor(h) % 6]; return v.map(a => .15 + a * .85); }
+function scFigDrop(f) { if (f && sc.gl) for (const k of ['soft', 'body', 'top', 'bow', 'wing', 'fire', 'rider']) if (f[k]) sc.gl.deleteTexture(f[k].t); }
+function scLook() { const key = scLookKey(); if (key === sc.want) return; sc.want = key; const gl = sc.gl; scBuild().then(f => { if (sc.want !== key || sc.gl !== gl) { if (sc.gl === gl) scFigDrop(f); return; } if (!f) { sc.want = ''; return; } f.key = key; scFigDrop(sc.fig); sc.fig = f; }).catch(e => { console.warn('Home scene look:', e.message); }); }
+// ---- drawing
+const SC_HERO = [1.12, 1.06, 1.05, 0];
+function scWingsBack(f, M, wid, hue, a) {   // standing: the composed wings, bent as one picture; idle slow, in the air deep strokes
+  const s = sc.s, up = strollP.air, b = .5 - .5 * Math.cos(s.flap), amp = -(.05 + .20 * up) * b + .05 * up, nar = 1 - (.07 + .12 * up) * b, y = Math.max(-1, Math.min(1, s.yaw)) * .14, box = [-f.fig[0] / f.fig[2], -f.fig[1] / f.fig[2], f.w / f.h / f.fig[2], 1 / f.fig[2]], o = { kind: 4, pr: [f.root[0], f.root[1], 0], n: [amp, amp * .7, nar * (1 - y), nar * (1 + y)] }, sweep = [.35, sc.t * .16, 0];
+  scPic(f.wing, M, ...box, { ...o, blur: 3.6, add: 1, a: .30 * a, g: [1.3, 1, 1.1, hue] }); const cy = f.fire ? .5 - .5 * Math.cos(sc.t * .628) : 0, hot = f.fire ? Math.max(0, Math.min(1, (cy - .3) / .4)) : 0; scPic(f.wing, M, ...box, { ...o, g: [1.12, 1.06, 1.05, hue], sweep, a: a * (hot > .98 ? 0 : 1) }); if (hot > 0) scPic(f.fire, M, ...box, { ...o, g: SC_HERO, sweep, a: a * hot });
 }
-function lfgDraw(m) {
-  const gl = lfgGl, L = lfgSet, B = lfgBox, u = lfgLoc, s = lfgS; if (!gl || !L || !B) return; const k = Math.min(B.w / L.w, B.h / L.h), iw = L.w * k, ih = L.h * k;
-  gl.viewport(0, 0, lfgCv.width, lfgCv.height); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform4f(u.img, (B.x + (B.w - iw) / 2) * B.q, (B.y + B.h - ih) * B.q, iw * B.q, ih * B.q); gl.uniform2f(u.cv, lfgCv.width, lfgCv.height); gl.uniform3f(u.fig, ...L.fig);
-  gl.uniform4f(u.m, s.t, s.leg, s.hair, s.yaw); gl.uniform4f(u.n, s.air, s.lift, s.run, m.go);
-  for (const l of L.layers) { gl.uniform3f(u.kind, l.kind, L.ride ? 1 : 0, L.grip ? .6 : .8); gl.uniform2f(u.rigid, ...(l.rigid || [0, -1])); gl.bindTexture(gl.TEXTURE_2D, l.tex); gl.drawElements(gl.TRIANGLES, u.n_, gl.UNSIGNED_SHORT, 0); }
+function scParts(kind, n, cx, cy, w, h, seed = 0) {   // the wings' own particles: they rise (embers, stars) or sink (snow, feathers) round the wings
+  const k = SUPFX_KINDS.indexOf(kind), T = k >= 0 && scTex('supfx-parts'); if (!T) return; const N = SUPFX_KINDS.length, sink = /snow|feather|crystal/.test(kind);
+  for (let i = 0; i < n; i++) { const u = (i * .618034 + .07) % 1, d = 3 + i % 5 * .6, p = (sc.t / d + i * .37 + seed) % 1, side = i % 2, x = cx + (side ? .12 + u * .42 : -.54 + u * .42) * w + Math.sin(sc.t * 1.3 + i) * w * .015, y = cy + ((i * .381966 + .13) % 1 - .5) * h + (sink ? p - .5 : .5 - p) * h * .5, z = w * (.045 + (i * 7 % 5) * .008), a = Math.sin(p * Math.PI); scPic(T, scAt(x, y, 1, 1, i + (sink ? sc.t * .6 : 0)), -z / 2, -z / 2, z, z, { uv: [k / N, 0, 1 / N, 1], a: a * .9 }); }
 }
-// ---- Painted movement (2026-12-24, user: "as if she were cut out of wood or cardboard ... more animation"): looks that have their own animation sheets really
-// RUN on the ground (16 painted frames) and FLY in the sky (16 frames), with the wings she wears beating at her back; standing still she is the living figure above.
-// Sheets: scripts/build-move.py; a look = dress + hair (MOVE_LOOKS). Looks without sheets fly with the bending figure alone.
-const MOVE_META = {"grove":{"run":[530,689,364,683,[0,1,4,3,2,2,-13,-12,-4,-4,2,2,2,2,-14,-14],89],"fly":[542,642,380,129,[0,-7,-14,-23,-31,-43,-54,-55,-55,-52,-49,-44,-39,-35,-31,-16],129]}};
-const MOVE_LOOKS = { 'grove/11': 'grove' };
-let mvCv = null, mvS = { r: 0, k: 'run', f: 0, flap: 0, hold: 0 };
-const mvPics = new Map();
-function mvPic(id) { if (!mvPics.has(id)) { const im = new Image(); mvPics.set(id, im); im.src = artPath(id); } const im = mvPics.get(id); return im.complete && im.naturalWidth ? im : null; }
-// The sheets of the look she wears now, or '' (a mount, a painted class, another dress).
-function mvLook() { if (typeof registeredLook !== 'function' || (typeof heroSaber === 'function' && heroSaber()) || currentMount()) return ''; const L = registeredLook(), k = MOVE_LOOKS[L.dress + '/' + L.hair]; return k && MOVE_META[k] ? k : ''; }
-function mvReady() { const k = mvLook(); return k && mvPic('move-' + k + '-run') && mvPic('move-' + k + '-fly') ? k : ''; }
-function mvDraw(hud, dt) {
-  const hero = hud.querySelector('.city-hero'), look = mvReady(), p = strollP, g = strollGeo, live = hero?.querySelector('.hero-live'); if (!live || !g) return;
-  const sky = p.y < g.floor - g.body * .04 || p.jump >= 0, sp = Stroll.speed * g.W, v = Math.min(1.1, Math.hypot(p.vx, p.vy) / sp), led = p.stick || p.target; mvS.hold = v > .14 ? .32 : led ? Math.max(0, mvS.hold - dt) : 0; const want = look && (p.jump >= 0 || mvS.hold > 0) ? 1 : 0;   // a turn on the spot does not stop her run
-  mvS.r += Stroll.clamp(want - mvS.r, -dt * 13, dt * 13); if (!look || mvS.r <= 0) { mvS.r = 0; if (mvCv?.isConnected) { mvCv.style.opacity = '0'; live.style.opacity = ''; } return; }
-  if (want) mvS.k = sky ? 'fly' : 'run'; const kind = mvS.k, [cw, ch, fx, base, dys, fy] = MOVE_META[look][kind], im = mvPic('move-' + look + '-' + kind), size = (lfgSet?.fig ? lfgSet.fig[2] : .78) * hero.offsetHeight * 1.125, k = size / 690, q = Math.min(2, window.devicePixelRatio || 1);
-  if (!mvCv) { mvCv = document.createElement('canvas'); mvCv.className = 'mv-cv'; mvCv.setAttribute('aria-hidden', 'true'); } if (mvCv.parentElement !== hero) hero.appendChild(mvCv);
-  const W = Math.round(size * 2.1), H = Math.round(size * 1.75), cx = W / 2, gy = H * .9; if (mvCv.width !== Math.round(W * q) || mvCv.height !== Math.round(H * q)) { mvCv.width = Math.round(W * q); mvCv.height = Math.round(H * q); Object.assign(mvCv.style, { width: W + 'px', height: H + 'px', left: hero.offsetWidth / 2 - cx + 'px', top: hero.offsetHeight * .985 - gy + 'px' }); }
-  const was = mvS.f; mvS.f = (mvS.f + dt * (kind === 'run' ? 11 + 11 * v : 13)) % 16; const i = Math.floor(mvS.f); mvS.flap += dt * (kind === 'fly' ? 9 + 4 * v : 5);
-  if (kind === 'run' && mvS.r > .6 && [1, 9].some(n => was < n && mvS.f >= n)) mvPuff(hud, g.cx + p.x - p.dir * size * .1, g.feet + p.y, size);
-  const c = mvCv.getContext('2d'); c.setTransform(q, 0, 0, q, 0, 0); c.clearRect(0, 0, W, H); c.imageSmoothingQuality = 'high'; c.translate(cx, gy); c.scale(p.dir < 0 ? -1 : 1, 1);
-  // the figure: her body's middle over the middle, feet on the ground (run) or the body a little above it (fly)
-  const ox = -(fx - (kind === 'run' ? 118 : 170)) * k, oy = kind === 'run' ? -base * k : -(fy + 520) * k, dy = dys[i] * k, wid = fashionWing()?.id, wi = wid && mvPic(wid);
-  if (wi) { const root = [ox + (fx - (kind === 'run' ? 92 : 104)) * k, oy + (fy + (kind === 'run' ? 132 : 128)) * k + dy], s = size * .98 / Math.max(wi.naturalWidth, wi.naturalHeight * 1.2), b = Math.sin(mvS.flap), fly = kind === 'fly', hw = wi.naturalWidth / 2, ry = (wingFlap(wid) || .58) * wi.naturalHeight;
-    const wing = (turn, sx, x, y) => { c.save(); c.translate(root[0] + x, root[1] + y); c.rotate(turn); c.scale(s * sx, s); c.drawImage(wi, 0, 0, hw + 2, wi.naturalHeight, -hw, -ry, hw + 2, wi.naturalHeight); c.restore(); };
-    wing((fly ? .50 : .34) + b * (fly ? .34 : .09), fly ? .74 : .66, size * .035, -size * .012); wing((fly ? .16 : .04) + b * (fly ? .42 : .12), fly ? .92 - .1 * b : .84, 0, 0); }
-  c.drawImage(im, cw * (i % 4), ch * (i >> 2), cw, ch, ox, oy, cw * k, ch * k);
-  mvCv.style.opacity = String(Math.min(1, mvS.r * 2.2)); live.style.opacity = String(Math.min(1, 2.2 - mvS.r * 2.2));
+function scHeroStand(f, x, y, H, lean, a) {
+  const s = sc.s, M = scMul(scAt(x, y - H * .45, 1, 1, lean), [H, 0, 0, 0, H, -H * .55]), box = [-f.fig[0] / f.fig[2], -f.fig[1] / f.fig[2], f.w / f.h / f.fig[2], 1 / f.fig[2]], hue = f.rb ? sc.t * .7 % 6.283 : 0, m = sc.gl;
+  m.uniform4f(sc.L.m, s.t, s.hair, s.yaw, f.painted ? .8 : .5); if (f.painted) { scGlow(x, y - H * .55, H * 1.1, H * 1.25, f.col, .22 * a); scPic(f.body, M, ...box, { kind: 1, pr: [0, 0, 0], g: SC_HERO, a }); scSparks(x, y, H, f.col, a); return; }
+  if (f.wing) { scWingsBack(f, M, f.wid, hue, a); if (f.fx && a > .9) scParts(f.fx, f.fxn, x, y - H * .78, H * 1.25, H * .95); }
+  scPic(f.soft, M, ...box, { kind: 1, pr: [1, 0, 0], g: SC_HERO, a }); scPic(f.body, M, ...box, { kind: 1, pr: [0, 0, 0], g: SC_HERO, a }); const hang = { kind: 2, pr: [f.grip[0], f.grip[1], 0] }, pulse = .30 + .12 * Math.sin(sc.t * 2.6);
+  scPic(f.bow, M, ...box, { ...hang, blur: 3.4, add: 1, flat: 1, c: f.glow, a: pulse * a }); scPic(f.bow, M, ...box, { ...hang, g: SC_HERO, a, sweep: [.5, sc.t * .28, 0] }); scPic(f.top, M, ...box, { kind: 1, pr: [0, 0, 0], g: SC_HERO, a }); if (a > .9) scSparks(x + H * .1, y, H, f.glow, a);
 }
-function mvPuff(hud, x, y, size) { if (hud.querySelectorAll('.mv-puff').length > 5) return; const e = document.createElement('i'); e.className = 'mv-puff'; const w = size * .13; Object.assign(e.style, { left: x - w / 2 + 'px', top: y - w * .34 + 'px', width: w + 'px', height: w * .42 + 'px' }); hud.appendChild(e); setTimeout(() => e.remove(), 520); }
-function lfgTick(now) {
-  lfgRaf = 0; const hud = typeof strollHud === 'function' ? strollHud() : null; if (!hud || document.hidden) return; lfgRaf = requestAnimationFrame(lfgTick); if (document.getElementById('wowIdle')) return;
-  const p = strollP, g = strollGeo, busy = p.go > .01 || p.air > .01 || !!strollRaf, dt = (now - lfgLast) / 1000; if (dt < (busy && window.WOW_FPS !== 30 ? .012 : .030)) return; lfgLast = now;
-  if (!lfgAttach(hud)) { if (lfgOn()) mvDraw(hud, Math.min(dt, .06)); return; } const sp = Stroll.speed * (g?.W || 800), c = v => Math.max(-1.2, Math.min(1.2, v)), m = { vx: c(p.vx / sp), vy: c(p.vy / sp), air: Math.min(1, p.air), go: p.go, ride: !!lfgSet.ride };
-  LiveFig.step(lfgS, m, dt); mvDraw(hud, Math.min(dt, .06)); if (mvS.r < 1) lfgDraw(m); const w = LiveFig.wing(lfgS), hero = lfgSet.ride ? hud.querySelector('.city-wings.riding') : hud.querySelector('.city-hero'); if (hero) { const st = hero.style; st.setProperty('--wl', w.l[0].toFixed(2) + 'deg'); st.setProperty('--wls', w.l[1].toFixed(3)); st.setProperty('--wr', w.r[0].toFixed(2) + 'deg'); st.setProperty('--wrs', w.r[1].toFixed(3)); }
+function scSparks(x, y, H, col, a) { for (let i = 0; i < 7; i++) { const p = (sc.t / (2.2 + i % 4 * .35) + i * .43) % 1, u = (i * .618) % 1 - .5, z = H * (.018 + (i % 3 ? 0 : .012)), r = Math.sin(p * Math.PI) * a; scGlow(x + u * H * .6, y - H * (.35 + .25 * ((i * .37) % 1)) - p * H * .22, z * 2, z * 2, col.map(v => .4 + v * .6), r); } }
+function scHalfWing(T, root, s, turn, sx, a, hue) { const w = T.w / 2, ry = (wingFlap(sc.fig.wid || fashionWing()?.id) || .58) * T.h; scPic(T, scMul(root, scAt(0, 0, s * sx, s, turn)), -w, -ry, w, T.h, { uv: [0, 0, .5, 1], g: [1.12, 1.06, 1.05, hue], a }); }
+function scHeroMove(look, kind, x, y, H, dir, a) {   // painted run / flight, facing the way she goes, the wings she wears at her back
+  const [cw, ch, fx, base, dys, fy] = MOVE_META[look][kind], T = scTex('move-' + look + '-' + kind, '', false), k = H / 690, i = Math.floor(sc.f) % 16, run = kind === 'run', ox = -(fx - (run ? 118 : 170)) * k, oy = run ? -base * k : -(fy + 520) * k, dy = dys[i] * k, M = scAt(x, y, dir, 1), wid = fashionWing()?.id, W = wid && scTex(wid), hue = wingRainbow(wid) ? sc.t * .7 % 6.283 : 0, G = scMul(M, [1, 0, 0, 0, 1, 0]);
+  if (W) { const s = H * .98 / Math.max(W.w, W.h * 1.2), b = Math.sin(sc.flap), R = [ox + (fx - (run ? 92 : 104)) * k, oy + (fy + (run ? 132 : 128)) * k + dy], at = (dx, d) => scMul(G, scAt(R[0] + dx, R[1] + d)); scHalfWing(W, at(H * .035, -H * .012), s, (run ? .34 : .50) + b * (run ? .09 : .34), run ? .66 : .74, a, hue); scHalfWing(W, at(0, 0), s, (run ? .04 : .16) + b * (run ? .12 : .42), run ? .84 : .92 - .1 * b, a, hue); if (wingFire(wid)) { const F = scTex(wingFire(wid)), cy = Math.max(0, Math.min(1, (.2 - .5 * Math.cos(sc.t * .628)) / .4)); if (F && cy > 0) { scHalfWing(F, at(0, 0), s, (run ? .04 : .16) + b * (run ? .12 : .42), run ? .84 : .92 - .1 * b, a * cy, 0); } } }
+  scPic(T, G, ox, oy, cw * k, ch * k, { uv: [i % 4 / 4, (i >> 2) / 4, 1 / 4, 1 / 4], g: SC_HERO, a, blur: 0 });
 }
-function lfgStart() { lfgBox = null; if (typeof requestAnimationFrame !== 'function' || typeof document.createElement !== 'function') return; if (!lfgRaf) { lfgLast = 0; lfgRaf = requestAnimationFrame(lfgTick); } }
-if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') { window.addEventListener('resize', () => { lfgBox = null; }); document.addEventListener?.('visibilitychange', () => { if (!document.hidden && screen === 'home') lfgStart(); }); }
+function scRideWings(M, a, up) { const wid = fashionWing()?.id, W = wid && !sc.fig.painted && !(typeof heroPainted === 'function' && heroPainted()) && scTex(wid); if (!W) return; const F = RIDE_WING_FIT[/^w[0-3]$/.test(wid) ? 'starter' : 'wing'], h = F[2] * 980, w = h * W.w / W.h, x = F[0] * 1024 - w / 2, y = F[1] * 980, ry = y + (wingFlap(wid) || .58) * h, b = .5 - .5 * Math.cos(sc.s.flap), amp = -(.05 + .18 * up) * b + .04 * up, nar = 1 - (.07 + .10 * up) * b, H = h;
+  scPic(W, scMul(M, [H, 0, 0, 0, H, 0]), x / H, y / H, w / H, h / H, { kind: 4, pr: [(x + w / 2) / H, ry / H, 0], n: [amp, amp * .7, nar, nar], g: [1.12, 1.06, 1.05, wingRainbow(wid) ? sc.t * .7 % 6.283 : 0], a, sweep: [.3, sc.t * .16, 0] }); const F2 = wingFire(wid) && scTex(wingFire(wid)), cy = Math.max(0, Math.min(1, (.2 - .5 * Math.cos(sc.t * .628)) / .4)); if (F2 && cy > 0) scPic(F2, scMul(M, [H, 0, 0, 0, H, 0]), x / H, y / H, w / H, h / H, { kind: 4, pr: [(x + w / 2) / H, ry / H, 0], n: [amp, amp * .7, nar, nar], g: SC_HERO, a: a * cy }); }
+function scMount(f, x, y, H, dir, go, up) {   // H = height of the standing picture's figure (rider + mount). The gallop is drawn so that the rider keeps her size.
+  const K = H / (f.fig[2] * 980), P = scMul(scAt(x, y, dir, 1), [K, 0, -f.fig[0] * 980 * K, 0, K, -(f.fig[1] + f.fig[2]) * 980 * K]), st = MOVE_STEEDS[f.ride]?.run, T = st && scTex('move-' + f.ride + '-run', '', false), v = sc.r;
+  if (T && f.rider && v > .5) { const [cw, ch, sx, base, scl, seat, fr] = st, k = K / scl, i = Math.floor(sc.f) % 16, j = (i + 1) % 16, e = sc.f % 1, tl = fr[i][0] * (1 - e) + fr[j][0] * e, sy = fr[i][1], at = -(sx - (f.fig[0] * 980 - seat[0]) * -scl) * k, G = scMul(scAt(x, y, dir, 1), [k, 0, at, 0, k, -base * k]), an = tl * Math.PI / 180, R = scMul(G, scMul(scAt(sx, sy, scl, scl, an), [1, 0, -seat[0], 0, 1, -(seat[1] - 0)]));
+    scRideWings(R, 1, .55); scPic(T, G, 0, 0, cw, ch, { uv: [i % 4 / 4, (i >> 2) / 4, 1 / 4, 1 / 4], g: SC_HERO, blur: 0 }); scPic(f.rider, R, 0, 0, 1024, 980, { g: SC_HERO }); return; }
+  const rock = go * Math.sin(sc.t * 9) * .035, Q = scMul(P, scMul(scAt(f.fig[0] * 980, 700, 1, 1, rock), [1, 0, -f.fig[0] * 980, 0, 1, -700 - go * Math.abs(Math.sin(sc.t * 9)) * 26])); scRideWings(Q, 1, up);
+  sc.gl.uniform4f(sc.L.m, sc.s.t, 0, 0, 0); const h = f.fig[2] * 980; scPic(f.body, scMul(Q, [h, 0, f.fig[0] * 980, 0, h, f.fig[1] * 980]), -f.fig[0] * 980 / h, -f.fig[1] * 980 / h, 1024 / h, 980 / h, { kind: 3, g: SC_HERO });
+}
+const SC_RAR = { c: '#dfe6f0', r: '#7fb6ff', e: '#c79bff', s: '#ffd76a', l: '#ffab5e' };
+function scPet(p, a, B) {   // a = {x, y, dir, go}: breathing and swaying about its feet, gliding when it follows her
+  const art = petArtId(p.id), T = scTex('pet-anim-' + art) || (!PET_ANIM_IDS.has(art) && scTex(p.pic, p.pic)), z = B * (p.big || .44) * Stroll.scaleAt(a.y, strollGeo.H), t = sc.t + p.slot * 1.9, fl = a.go * z * (.12 + .04 * Math.sin(t * 6)), x = strollGeo.x0 + a.x, y = strollGeo.y0 + a.y, col = scHex(p.col); if (!T) return;
+  scShade(x, y, z * .62, .5 - a.go * .15); scGlow(x, y - z * .42, z * 1.25, z * 1.2, col, .16 + .05 * Math.sin(t * 1.7)); if (p.aura) { const A = scTex(p.aura, p.aura), w = z * 1.2; if (A) scPic(A, scMul(scAt(x, y - z * .02, 1, .34), scAt(0, 0, 1, 1, sc.t * .1)), -w / 2, -w / 2, w, w, { a: .9 }); }
+  const anim = PET_ANIM_IDS.has(art), C = PET_ANIM_CELL, k = z / PET_ANIM_SQ, br = Math.sin(t / PET_BREATH_S * 6.283), M = scMul(scAt(x, y - fl, a.dir * (1 - PET_BREATH_X * br), 1 + PET_BREATH_Y * br, 0), scAt(0, 0, 1, 1, Math.sin(t / PET_SWAY_S * 6.283) * PET_SWAY_DEG * Math.PI / 180 + a.go * .10));
+  if (anim) scPic(T, M, -C / 2 * k, -(PET_ANIM_PAD + PET_ANIM_SQ) * k, C * k, C * k, { uv: [0, 0, 1 / 3, 1], g: [1.08, 1.05, 1.03, 0] }); else scPic(T, M, -z / 2, -z, z, z * T.h / T.w, { g: [1.08, 1.05, 1.03, 0] });
+  for (let i = 0; i < p.sp; i++) { const q = (t / 2.6 + i * .37) % 1; scGlow(x + ((i * .618) % 1 - .5) * z, y - z * (.1 + q * .9), z * .05, z * .05, col.map(v => .5 + v / 2), Math.sin(q * Math.PI)); }
+}
+function scShade(x, y, w, a) { scPic(scDot(), SC_ID, x - w / 2, y - w * .13, w, w * .25, { c: [.10, .14, .22], flat: 1, a: a * .85 }); }
+// names: small canvases, drawn once per text
+function scLabel(key, lines) {   // lines: [{t, c (fill), o (outline), f (px), b (bold), i}] or {mark}
+  return scMade('txt:' + key, 640, 40 + lines.reduce((n, l) => n + l.f * 1.25, 0) | 0, (x, w) => { x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.lineJoin = 'round'; let y = 14; for (const l of lines) { y += l.f; x.font = `800 ${l.f}px -apple-system,'Segoe UI',Arial,sans-serif`; if (l.pill) { const q = x.measureText(l.t).width + 44; x.fillStyle = l.pill; x.strokeStyle = '#e2c987'; x.lineWidth = 3; x.beginPath(); x.roundRect(w / 2 - q / 2, y - l.f - 6, q, l.f + 22, 20); x.fill(); x.stroke(); } if (l.o) { x.strokeStyle = l.o; x.lineWidth = l.f * .17; x.strokeText(l.t, w / 2, y); } x.fillStyle = l.c; x.fillText(l.t, w / 2, y); y += l.f * .25; } });
+}
+function scText(T, x, y, px, a = 1) { const z = strollCam.z, k = px / 40 / Math.pow(z, .55); scPic(T, SC_ID, x - T.w * k / 2, y - T.h * k, T.w * k, T.h * k, { a }); return [x - T.w * k * .3, y - T.h * k, x + T.w * k * .3, y]; }
+function scHeroName(x, y, px) {
+  const t = S.titles?.worn && typeof Titles !== 'undefined' ? Titles.byId(S.titles.worn) : null, set = !t && typeof supWornSet === 'function' ? supWornSet() : null, rk = typeof Advance !== 'undefined' ? Advance.rank(S) : 0, g = S.guild?.name, nm = (rk > 0 ? `[R${rk}] ` : '') + heroNm(), ed = typeof Editions !== 'undefined' ? Editions.owned(S)[0] : null, mark = t && Titles.markOrder?.includes(t.id), lines = [];
+  if ((t || set) && !mark) lines.push({ t: t ? t.name : set.title, c: '#ffe7a8', o: '#4a2f5a', f: 32 }); if (g) lines.push({ t: `[${g}]`, c: '#a9dcff', o: '#23405f', f: 32 }); lines.push({ t: nm, c: '#c9f5a8', o: '#274a22', f: 40 }); if (ed) lines.push({ t: ed.run === 1 ? '1 of 1' : `No. ${ed.no} / ${ed.run}`, c: '#7a4a12', f: 26, pill: '#fff3cf' });
+  let T = scLabel(lines.map(l => l.t).join('|'), lines), r = scText(T, x, y, px); if (mark) { const M = scTex('title-marks'), i = Titles.markOrder.indexOf(t.id), w = px * 6.4 / Math.pow(strollCam.z, .55), h = w * .6; if (M) { scPic(M, SC_ID, x - w / 2, r[1] - h + px * .3, w, h, { uv: [i % 4 / 4, Math.floor(i / 4) / Titles.markRows, 1 / 4, 1 / Titles.markRows] }); r = [x - w / 2, r[1] - h, x + w / 2, y]; } }
+  sc.hits.push({ box: r, act: () => { if (set) { supremePick = set.id; go('citySupreme'); } else if (typeof openTitles === 'function') openTitles('home'); } });
+}
+// the other players: all of them in the sky, in slow loops of their own; whoever has neither wings nor a flying mount sits on a little cloud
+function scFlyers(B) {
+  const g = strollGeo, list = typeof nbNow !== 'undefined' ? nbNow : [], sky = [g.left, g.H * .12 + B * .70, g.right, g.y0 - B * 1.32], small = g.W < 500, max = small ? 3 : 4, seen = new Set(), draw = [];
+  list.slice(0, max).forEach((p, i) => { const k = nbLookKey(p.look), shot = nbShots.get(k); seen.add(p.id); if (!shot) return; const seed = Neighbors.frac('fly' + p.id), at = LiveFig.fly(i, Math.min(max, list.length), seed, sc.t0 + sc.t, sky), f = sc.flyers.get(p.id) || { a: 0, face: 1 }; f.a = Math.min(1, f.a + sc.dt * 1.2); f.i = i; const go = f.x === undefined ? 1 : 1 - Math.exp(-sc.dt * 1.4); f.x = (f.x ?? at.x) + (at.x - (f.x ?? at.x)) * go; f.y = (f.y ?? at.y) + (at.y - (f.y ?? at.y)) * go; at.x = f.x; at.y = f.y; if (Math.abs(at.v) > .12) f.dir = at.v < 0 ? -1 : 1; sc.flyers.set(p.id, f); draw.push({ p, shot, k, at, f, seed }); });
+  for (const id of sc.flyers.keys()) if (!seen.has(id)) sc.flyers.delete(id);
+  for (const { p, shot, k, at, f, seed } of draw.sort((a, b) => a.at.y - b.at.y)) {
+    const body = scTex(k + '#b', shot.body), wing = shot.wing ? scTex(k + '#w', shot.wing) : null; if (!body || shot.wing && !wing) { f.a = 0; continue; } const h = B * (.52 + .12 * seed) * shot.tall, w = h * shot.ar, ride = !!p.look.m, dir = ride ? f.dir || 1 : 1, tilt = (ride ? .03 : .07) * at.v + Math.sin(sc.t * .9 + seed * 9) * .015, gr = [.94, .98, 1.05, 0], M = scMul(scAt(at.x, at.y, dir, 1, tilt), scAt(0, 0)), x0 = -w * shot.foot;
+    if (!p.sky) scPic(scCloud(), SC_ID, at.x - w * .62, at.y - h * .10, w * 1.24, h * .30, { a: .95 * f.a });
+    if (wing) { const r = [x0 + w * shot.foot, -h + h * shot.root], b = .5 - .5 * Math.cos(sc.t * 3.1 + seed * 20), amp = -.24 * b + .05; scPic(wing, scMul(M, [h, 0, 0, 0, h, 0]), x0 / h, -1, w / h, 1, { kind: 4, pr: [r[0] / h, r[1] / h, 0], n: [amp, amp * .6, 1 - .16 * b, 1 - .16 * b], g: gr, a: f.a }); }
+    scPic(body, M, x0, -h, w, h, { g: gr, a: f.a }); if (!p.sky) scPic(scCloud(), SC_ID, at.x - w * .5, at.y - h * .03, w, h * .16, { a: .8 * f.a });
+    const px = small ? 11 : 14, top = at.y - h * (1 - Math.min(shot.top, .2)) - 3, nm = scLabel('nb' + p.id + p.name, [{ t: p.name + (p.ai ? '  AI' : ''), c: '#f4f8ff', o: '#2b3a55', f: 38 }]); scText(nm, at.x, top, px, f.a);
+    sc.hits.push({ box: [at.x - w * .4, at.y - h, at.x + w * .4, at.y], act: () => nbCard(p.id) }); if (sc.say?.id === p.id) { if (sc.t > sc.say.until) sc.say = null; else scText(scLabel('say' + sc.say.text, [{ t: sc.say.text, c: '#4a3420', f: 34, pill: '#fffdf4' }]), Math.max(g.left, Math.min(g.right, at.x)), top < g.H * .19 ? at.y + px * 2.6 : top - px * 1.7, px * 1.1); }
+  }
+}
+function scPets() { const key = JSON.stringify([WonderGear.petTeam(S).slice(0, 3), S.petEvo?.st, S.paura?.look, S.paura?.hide]); if (sc.petsKey === key) return sc.pets; sc.petsKey = key; return sc.pets = WonderGear.petTeam(S).slice(0, 3).map((id, slot) => { if (!id) return null; const it = item(id), rk = HOME_PET_RAR[it.rarity] || 'r', evo = typeof PetEvo !== 'undefined' ? PetEvo.stage(S, id) : 0, au = typeof AuraRoom !== 'undefined' && S.paura && !AuraRoom.data(S).hide ? paArt(AuraRoom.look(S)) : ''; return { id, slot, pic: it.portrait || artPath(id), col: evo ? PetEvo.stages[evo].col : SC_RAR[rk], sp: HOME_PET_SPARKS[rk] || 3, aura: au }; }).filter(Boolean); }
+function scDraw(dt) {
+  const gl = sc.gl, g = strollGeo, p = strollP, cam = strollCam, q = sc.q, f = sc.fig, B = g.B; sc.hits = []; gl.viewport(0, 0, sc.cv.width, sc.cv.height); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform2f(sc.L.res, g.W, g.H); gl.uniform3f(sc.L.cam, cam.z, g.W / 2 - cam.x * cam.z, g.H / 2 - cam.y * cam.z);
+  const pl = placeNow(), bg = pl.id === 'garden' ? scTex('_garden', 'assets/sunny-garden.webp') : scTex(pl.art); if (bg) { sc.bg = bg; } const b = bg || (sc.bg?.t && [...sc.tex.values()].includes(sc.bg) ? sc.bg : null); if (b) { const k = Math.max(g.W / b.w, g.H / b.h) * 1.01, w = b.w * k, h = b.h * k; scPic(b, SC_ID, (g.W - w) / 2, (g.H - h) / 2, w, h, { g: [.74, .93, 1.03, 0], blur: .3, veil: 1 }); }
+  scFlyers(B); if (!f) return; const moving = Math.max(p.go, p.air), k = Stroll.scaleAt(Stroll.ground(p.y, g), g.H), H = B * k, x = g.x0 + p.x, gy = g.y0 + Stroll.ground(p.y, g), high = gy - (g.y0 + p.y), up = p.up * k, y = g.y0 + p.y - up;
+  // under her feet: shadow, light, the aura and the radiance she wears, footsteps while she stands
+  const ride = !!f.ride, far = Math.min(1, (high + up) / B / 1.1); const pf = () => { sc.puffs = sc.puffs.filter(e => sc.t - e.t < .5); for (const e of sc.puffs) { const v = (sc.t - e.t) / .5, z = e.z * (.5 + v); scPic(scDot(), SC_ID, e.x - z / 2, e.y - z * .3 - v * 5, z, z * .5, { c: [1, .97, .9], flat: 1, a: .7 * (1 - v) }); } }; pf(); scShade(x, gy, H * (ride ? 1.15 : .5) * (1 - far * .35), .8 - far * .4); if (!ride) scGlow(x, gy, H * .7, H * .16, [1, .95, .72], .35 * (1 - moving));
+  if (!ride && !moving) { const st = WonderGear.companionState(S, 'footprint'), T = st.equipped && !st.hidden && scTex('comp-step-' + WonderGear.companionSkin(S, 'footprint').id + '-mark'); if (T) for (const [a, c, z] of [[.17, -.01, .16], [-.02, -.07, .13], [-.03, -.13, .10], [-.10, -.13, .09], [-.16, -.16, .07], [.20, -.10, .085]]) scPic(T, SC_ID, x + (a - z / 2 - .02) * H, gy + (c - z * .3) * H + H * .04, z * H, z * H * T.h / T.w, { a: .92 }); }
+  if (!ride && S.radiance && typeof RadRoom !== 'undefined' && !RadRoom.data(S).hide) { const u = rxArt(RadRoom.look(S)), T = scTex(u, u), w = H * 1.05; if (T) scPic(T, scMul(scAt(x, gy, 1, .34), scAt(0, 0, 1, 1, sc.t * .06)), -w / 2, -w / 2, w, w, { a: .92 }); } if (!ride && S.rites?.aura) { const T = scTex('comp-rites-aura-' + S.rites.aura), w = H * 1.0; if (T) scPic(T, SC_ID, x - w / 2, gy - w * T.h / T.w + H * .04, w, w * T.h / T.w, { add: 1, a: .75 + .15 * Math.sin(sc.t * 2) }); }
+  const set = !ride && typeof supWornSet === 'function' ? supWornSet() : null; if (set) { const col = scHex(set.hue); scGlow(x, y - H * .5, H * 1.3, H * 1.5, col, .34); scSparks(x, y, H * 1.1, col, 1); }
+  const hero = () => {
+    const look = mvLook(), run = sc.r; if (ride) { scMount(f, x, y, H * 1.2, p.face, p.go, p.air); return; } const lean = (look ? .12 : 1) * p.lean;
+    if (run < 1) scHeroStand(f, x, y, H, lean, Math.min(1, 2.2 - run * 2.2)); if (run > 0 && look) scHeroMove(look, sc.kind, x, y, H, p.dir, Math.min(1, run * 2.2));
+  };
+  const all = scPets().map(e => ({ y: (p.pets[e.slot] || {}).y ?? 0, d: () => p.pets[e.slot] && scPet(e, p.pets[e.slot], B) })); all.push({ y: Stroll.ground(p.y, g) - (high > B * .1 ? -99 : 0), d: hero }); all.sort((a, b) => a.y - b.y).forEach(e => e.d());
+  const es = WonderGear.companionState(S, 'elf'); if (es.equipped && !es.hidden) { const u = companionIcon('elf', WonderGear.companionSkin(S, 'elf').id), T = scTex(u, u), z = H * .27; if (T) scPic(T, scAt(p.ex + g.x0 - H * (ride ? .52 : .40), p.ey + g.y0 - up - H * (ride ? 1.12 : .78) + Math.sin(sc.t * 2.2) * H * .02, 1, 1, Math.sin(sc.t * 1.1) * .06), -z / 2, -z / 2, z, z * T.h / T.w); }
+  { const wn = fashionWing()?.id; if (wn && !f.painted) { scTex(wn); if (wingFire(wn)) scTex(wingFire(wn)); } }
+  scHeroName(x, y - H * (ride ? 1.40 : 1.36), g.W < 500 ? 13 : 16);
+  if (p.mark && sc.t - p.mark[2] < .7) { const v = (sc.t - p.mark[2]) / .7, z = B * (.12 + .3 * v); scPic(scRing(), SC_ID, p.mark[0] - z / 2, p.mark[1] - z * .18, z, z * .36, { a: 1 - v, c: [1, .95, .75] }); }
+  const j = strollPress?.on && strollPress; if (j) { gl.uniform3f(sc.L.cam, 1, 0, 0); scPic(scDot(), SC_ID, j.x - 62, j.y - 62, 124, 124, { a: .34, flat: 1 }); scPic(scRing(), SC_ID, j.x - 52, j.y - 52, 104, 104, { a: .9 }); scPic(scDot(), SC_ID, j.x + j.dx - 34, j.y + j.dy - 34, 68, 68, { c: [1, .95, .78], a: 1 }); scPic(scDot(), SC_ID, j.x + j.dx - 26, j.y + j.dy - 26, 52, 52, { c: [1, .97, .86], a: 1 }); }
+}
+// The sheets of the look she wears now, or '' (a painted class, another dress).
+function mvLook() { if (sc.fig?.ride || typeof registeredLook !== 'function' || (typeof heroPainted === 'function' && heroPainted())) return ''; const L = registeredLook(), k = MOVE_LOOKS[L.dress + '/' + L.hair]; if (!k || !MOVE_META[k]) return ''; const a = scTex('move-' + k + '-run', '', false), b = scTex('move-' + k + '-fly', '', false); return a && b ? k : ''; }
+function scStep(dt) {
+  const p = strollP, g = strollGeo, v = Math.min(1.15, Math.hypot(p.vx, p.vy) / g.sp), led = p.stick || p.target, ride = sc.fig?.ride, can = ride ? !!(MOVE_STEEDS[ride] && sc.fig.rider) : !!mvLook(); sc.hold = v > .12 ? .3 : led ? Math.max(0, sc.hold - dt) : 0; const want = can && (p.jump >= 0 && !ride || sc.hold > 0) ? 1 : 0;
+  sc.r = Math.max(0, Math.min(1, sc.r + Math.max(-dt * 13, Math.min(dt * 13, want - sc.r)))); if (want && !ride) sc.kind = p.y < g.floor - g.B * .06 || p.jump >= 0 ? 'fly' : 'run'; const was = sc.f; sc.f = (sc.f + dt * (ride ? 12 + 12 * v : sc.kind === 'run' ? 12 + 12 * v : 13)) % 16; sc.flap += dt * (sc.kind === 'fly' ? 9 + 4 * v : 5);
+  if (sc.r > .6 && p.y >= g.floor - 1 && [1, 9].some(n => was < n && sc.f >= n)) sc.puffs.push({ x: g.x0 + p.x - p.dir * g.B * .12, y: g.y0 + p.y, z: g.B * .16, t: sc.t }); LiveFig.step(sc.s, { vx: Math.max(-1.2, Math.min(1.2, p.vx / g.sp)), up: Math.max(p.air, .8 * p.go) }, dt);
+}
+function scTick(now) {
+  sc.raf = 0; const hud = strollHud(); if (!hud || !sc.gl || sc.cv.parentElement !== hud || document.hidden) return; sc.raf = requestAnimationFrame(scTick); const ms = now - sc.last, busy = strollBusy(); if (ms < (busy ? (window.WOW_FPS === 30 ? 30 : 7) : 30)) return; if (document.getElementById('wowIdle')) return;
+  const dt = Math.min(.05, Math.max(.001, ms / 1000)); sc.last = now; sc.dt = dt; if (!strollStill() && motionAllowed()) sc.t += dt; if (!scSize(hud)) return; scLook(); strollStep(dt); scStep(dt); scDraw(dt); sc.drew++; if (sc.drew % 600 === 0) scSweepTex();
+}
+function scSize(hud) { const W = hud.clientWidth, H = hud.clientHeight; if (!W || !H) return false; if (sc.W !== W || sc.H !== H || !strollGeo) { const q = Math.min(2, window.devicePixelRatio || 1); sc.W = W; sc.H = H; sc.q = q; sc.cv.width = Math.round(W * q); sc.cv.height = Math.round(H * q); strollGeo = strollMeasure(hud); } return true; }
+// home() has just drawn the page: the canvas goes in as its first child at once, so nothing flickers.
+function sceneHome(hud) { if (!hud?.insertBefore || !sceneOn()) return; hud.insertBefore(sc.cv, hud.firstChild); hud.classList.add('sc'); strollGeo = null; sc.t0 ??= Date.now() / 1000 % 1e5; if (!sc.raf) { sc.last = performance.now() - 30; scTick(performance.now()); } }
+function sceneSay(id, text, ms) { if (!sc.flyers.has(id)) return false; sc.say = { id, text, until: sc.t + ms / 1000 }; return true; }
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') { document.addEventListener?.('visibilitychange', () => { if (!document.hidden && screen === 'home' && sc.cv?.isConnected && !sc.raf) { sc.last = performance.now(); sc.raf = requestAnimationFrame(scTick); } }); let off = 0; if (typeof setInterval === 'function') setInterval(() => { if (screen === 'home' || !sc.gl) { off = 0; return; } if (++off === 8) { scSweepTex(true); sc.bg = null; } }, 5000); }

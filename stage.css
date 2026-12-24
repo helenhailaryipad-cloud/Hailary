@@ -24550,32 +24550,13 @@ html body #toast.toast{font:700 16px/1.3 Arial,sans-serif!important;width:max-co
 @media (max-width:560px){.ht-room.terms .tm-card{bottom:2%;max-height:82%;gap:8px;padding:14px 14px 14px}.tm-rows{gap:6px}.tm-row{padding:6px 10px;gap:10px}.tm-row img{width:36px;height:36px}.tm-row p{font-size:14px}.tm-row b{font-size:15px}.ht-room.terms .tm-card .ht-lt{font-size:20px}}
 
 /* Neighbors on the home screen (2026-12-24): other players of the same place, behind her hero, smaller and a little paler */
-.city-hud>.city-nb{position:absolute;inset:0;z-index:0;pointer-events:none}
-html body #stage #main .city-nb .nb-one{position:absolute;display:block;margin:0;padding:0;min-width:0;min-height:0;border:0;border-radius:0;background:none;box-shadow:none;outline:0;transform:none;filter:none;pointer-events:auto;cursor:pointer;overflow:visible;transition:none}
-html body #stage #main .city-nb .nb-one::before,html body #stage #main .city-nb .nb-one::after{content:none}
-html body #stage #main .city-nb .nb-one.ground::before{content:"";position:absolute;left:calc(var(--fx) - 30%);width:60%;bottom:-2%;height:6%;border-radius:50%;background:radial-gradient(closest-side,#2a3a4a55,transparent)}
-.city-nb .nb-fig{position:absolute;inset:0;display:block;transform-origin:var(--fx) 100%;filter:saturate(.86) contrast(.93) brightness(1.05);animation:nb-sway 6.2s ease-in-out var(--dl) infinite}
-.city-nb .sky .nb-fig{filter:saturate(.7) contrast(.84) brightness(1.08);opacity:.94;animation:nb-float 6.8s ease-in-out var(--dl) infinite}
-.city-nb .nb-fig img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
-.city-nb .nb-wing{transform-origin:var(--fx) var(--wy);animation:nb-wing 3.8s ease-in-out var(--dl) infinite}
-.city-nb .sky .nb-wing{animation-duration:2.4s}
 /* a little cloud under everyone who stands in the sky */
-.city-nb .nb-cloud{position:absolute;left:calc(var(--fx) - 42%);width:84%;bottom:-13%;height:25%;opacity:.9;
  background:radial-gradient(closest-side,#fff 30%,#fff0) 6% 78%/44% 60%,radial-gradient(closest-side,#fff 30%,#fff0) 40% 40%/40% 76%,radial-gradient(closest-side,#fff 30%,#fff0) 66% 62%/42% 72%,radial-gradient(closest-side,#fff 25%,#fff0) 100% 84%/38% 50%,radial-gradient(closest-side,#dfeafa 20%,#dfeafa00) 50% 100%/96% 46%;background-repeat:no-repeat}
-.city-nb .nb-name{position:absolute;left:var(--fx);top:var(--nt);transform:translate(-50%,-100%);display:flex;align-items:center;gap:.3em;white-space:nowrap;font:700 clamp(11px,1.8cqw,15px)/1.35 -apple-system,'Segoe UI',Arial,sans-serif;color:#f4f8ff;text-shadow:1px 0 0 #2b3a55,-1px 0 0 #2b3a55,0 1px 0 #2b3a55,0 -1px 0 #2b3a55}
-.city-nb .nb-name i{font-style:normal;font-size:.72em;color:#cfe0f5}
-.city-nb .nb-one.in{animation:nb-in .9s ease-out both}
-.city-nb .nb-one.hop .nb-fig{animation:nb-hop .5s ease-in-out 3}
-.city-hud .nb-say{position:absolute;z-index:6;max-width:min(230px,56cqw);padding:7px 12px;border-radius:14px;background:#fffdf4;border:1px solid #e2c987;color:#4a3420;font:700 clamp(13px,1.9cqw,16px)/1.25 -apple-system,'Segoe UI',Arial,sans-serif;box-shadow:0 3px 10px #2a3a5a2e;pointer-events:none;animation:nb-in .3s ease-out both;transition:opacity .4s}
-.city-hud .nb-say::after{content:"";position:absolute;left:calc(var(--tip,50%) - 6px);bottom:-6px;width:10px;height:10px;background:#fffdf4;border:solid #e2c987;border-width:0 1px 1px 0;transform:rotate(45deg)}
-.city-hud .nb-say.out{opacity:0}
 @keyframes nb-sway{0%,100%{transform:rotate(-.6deg) scaleY(1)}50%{transform:rotate(.6deg) scaleY(1.012)}}
 @keyframes nb-float{0%,100%{transform:translateY(3%) rotate(-.8deg)}50%{transform:translateY(-3%) rotate(.8deg)}}
 @keyframes nb-wing{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.88) scaleY(1.02)}}
 @keyframes nb-in{from{opacity:0}to{opacity:1}}
 @keyframes nb-hop{0%,100%{transform:none}50%{transform:translateY(-5%)}}
-@media (prefers-reduced-motion:reduce){.city-nb .nb-fig,.city-nb .nb-wing{animation:none!important}}
-html.fx-still .city-nb :is(.nb-fig,.nb-wing){animation:none!important}
 #modal .nb-card{text-align:center}
 #modal .nb-pic{position:relative;height:210px;margin:2px auto 6px;border-radius:14px;background:linear-gradient(#dcecfb,#fdf6e6)}
 #modal .nb-pic img{position:absolute;inset:8px 0 4px;width:100%;height:calc(100% - 12px);object-fit:contain;object-position:50% 100%}
@@ -24590,28 +24571,11 @@ html body #modal .nb-acts button{font:800 16px/1.1 -apple-system,'Segoe UI',Aria
 html body #modal .nb-acts .nb-block{flex-basis:100%;max-width:130px;min-height:36px;font-size:15px;color:#7a6a58}
 .soc-card .nb-face{flex:none;width:clamp(54px,12cqw,100px);height:clamp(54px,12cqw,100px);border-radius:50%;object-fit:cover;object-position:50% 4%;background:#e6f1fc;border:2px solid #e2c987}
 
-/* Stroll on the home screen (2026-12-24): joystick under the finger, a ring where she goes, her shadow stays on the ground */
-.city-hud{touch-action:manipulation}
-.city-hud .strl-stick{position:absolute;z-index:7;width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#ffffff2e,#ffffff5c);border:2px solid #ffffffb8;box-shadow:0 0 0 1px #c9a55a55;animation:nb-in .15s ease-out both}
-.city-hud .strl-stick>i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:radial-gradient(circle at 40% 34%,#fffdf4,#f3dfa6);border:1px solid #d6b768}
-.city-hud .strl-mark{position:absolute;z-index:0;width:70px;height:26px;margin:-13px 0 0 -35px;border-radius:50%;border:3px solid #fff3c4;pointer-events:none;animation:strl-mark .7s ease-out both}
-@keyframes strl-mark{from{scale:.3;opacity:1}to{scale:1.15;opacity:0}}
-.city-hud .city-hero:not(.riding)::after{translate:0 var(--strl,0px)}
-
-/* Living figure (2026-12-24, src/live.js; user about the first stroll: "like some children's pop-up book"): the canvas stands where the pictures were; her
-   wings are driven by the same springs; no white paper rim round the figure, a soft shadow on the ground instead; the scene shifts like a camera. */
-.city-hud .city-hero .lfg-cv{position:absolute;pointer-events:none;max-width:none;max-height:none}
-.city-hud .city-hero.lfg :is(.hl-body,.hl-bow){visibility:hidden}
-.city-hud .city-hero.lfg.riding>img:not(.rite-aura){visibility:hidden}
-.city-hud .city-hero.lfg .hero-live{animation:none!important}
-.city-hud .city-hero.lfg:not(:has(>.city-supaura)) .hero-live,.city-hud .city-hero.lfg.riding:not(:has(>.city-supaura))>.lfg-cv{filter:brightness(1.05) saturate(1.12) contrast(1.06)}
-.city-hud .city-hero.lfg.riding{animation:none!important}.city-hud .city-wings.riding.lfg{animation:none!important}
-.city-hud .lfg .wf-l{animation:none!important;rotate:var(--wl,0deg);scale:var(--wls,1) 1}
-.city-hud .lfg .wf-r{animation:none!important;rotate:var(--wr,0deg);scale:var(--wrs,1) 1}
-.city-hud .city-hero.up::after{opacity:0!important;animation:none!important}
-.city-hud .strl-shade{position:absolute;z-index:0;pointer-events:none;border-radius:50%;background:radial-gradient(closest-side,#24304ab8,#24304a70 45%,#24304a00)}
-.city-hud::before{inset:-5%;translate:var(--camx,0) var(--camy,0)}
-/* Painted run and flight (src/live.js mvDraw): same brightness as the standing figure; a little dust under her steps */
-.city-hud .city-hero .mv-cv{position:absolute;pointer-events:none;max-width:none;max-height:none;opacity:0;filter:brightness(1.05) saturate(1.1) contrast(1.05)}
-.city-hud .mv-puff{position:absolute;z-index:0;pointer-events:none;border-radius:50%;background:radial-gradient(closest-side,#fffaf0d9,#f3e6cc80 60%,#f3e6cc00);animation:mv-puff .5s ease-out both}
-@keyframes mv-puff{from{scale:.4;opacity:.9}to{scale:1.7 1.4;translate:0 -30%;opacity:0}}
+/* The home scene (2026-12-24, src/live.js + src/stroll.js): the place, the players, the pets and the hero are one canvas under the icons. */
+.city-hud.sc{touch-action:none}
+.city-hud.sc>.sc-cv{position:absolute;inset:0;width:100%;height:100%;z-index:0;display:block}
+.city-hud.sc::before{content:none!important;display:none!important}
+html body[data-screen=home] #stage #main>.city-hud>button.sc-zoom{position:absolute!important;z-index:6;right:calc(17% + 14px);bottom:27%;width:44px;height:44px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;background:#fffdf4e6;border:1px solid #d8bd7a;color:#6a4a1a;box-shadow:0 2px 6px #2a3a5a26}
+.sc-zoom b{font:800 22px/1 Arial,sans-serif}
+/* The old page-wide mist, rays and sparkles lie behind the scene: off on home (they made the page recalculate its styles every picture). */
+body[data-screen=home]:has(.city-hud.sc) :is(.world-atmosphere,.ambient-sparkles){display:none!important}
