@@ -6546,3 +6546,14 @@ User: "if other heroes are near, are they seen, and can they see you? ... he won
 - Her new wings / outfit / mount are noticed ONCE by a neighbour in a small bubble; showpieces by two, with the name ("Wow, the Aurelian Sunwings!"). Never while a pop-up or the tips are open.
 - Settings -> Basic "Other players" hides them. Optional save `S.nbr {f, b, fl, h, seen}` (`Neighbors.valid`). The online summary sends her place and look (`pl`, `ap`; the server's `cleanLook` keeps short
   plain ids only, `Neighbors.clean` checks them against the game's lists). Placeholders.
+
+## Stroll on the home screen (2026-12-24)
+User: "so that she can be moved about, like in the dungeon, with a joystick she becomes more alive; it need not be a big space, but that movement of life is very important". `src/stroll.js`
+(rules `Stroll`, UI below `STROLL_UI`, CSS `.strl-*`; `strollHome()` runs at the end of `home()`'s frame). Press the free ground: a tap sends her there (a ring marks the spot), a held /
+dragged finger shows a joystick under it, a tap on her = a jump. Buttons, neighbours, chat work as before.
+- She is one painting (no walking legs): with wings she lifts off a little, leans and beats her wings faster, on a mount she gallops in hops, without wings she goes in springy steps; she
+  turns to where she goes and grows toward the viewer (`scaleAt`). Pets run after her, name / fairy / footsteps / riding wings go along. Only `translate` / `scale` / `rotate` are written, so all
+  other animations go on. The area is measured between the icon columns and above the round buttons (`strollMeasure`); she passes behind icons, never over them.
+- 13 s without a touch: a short stroll of her own, then back to her place (not while a pop-up, bubble or the tips are open, nor with Living animations off). One-time hint toast
+  (`wow-stroll-hint`). No save fields. Neighbours are placed around her usual place wherever she is.
+- Not built: walking in other rooms / the Cloud War map; neighbours do not walk; real leg steps would need painted walk frames for every outfit.

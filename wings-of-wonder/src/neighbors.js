@@ -185,7 +185,7 @@ function nbFigure(p, spot, fresh) {
 function nbDraw() {
   if (screen !== 'home') return; const hud = document.querySelector('#main .city-hud'); if (!hud?.querySelectorAll || !hud.offsetHeight) return;
   let box = hud.querySelector('.city-nb'); if (!box) { box = document.createElement('div'); box.className = 'city-nb'; hud.insertBefore(box, hud.firstChild); }
-  const ready = nbNow.map(p => ({ ...p, shot: nbShots.get(nbLookKey(p.look)) })).filter(p => p.shot).sort((a, b) => a.sky - b.sky), spots = nbPlace(hud, ready), html = ready.map((p, i) => spots[i] ? nbFigure(p, spots[i], !nbSeen.has(p.id)) : '').join('');
+  const ready = nbNow.map(p => ({ ...p, shot: nbShots.get(nbLookKey(p.look)) })).filter(p => p.shot).sort((a, b) => a.sky - b.sky), hero = hud.querySelector('.city-hero'), keep = [hero, ...hud.querySelectorAll('.city-pet,.city-id')].filter(Boolean).map(e => [e, e.style.translate, e.style.scale, e.style.rotate]); for (const [e] of keep) e.style.translate = e.style.scale = e.style.rotate = 'none'; const spots = nbPlace(hud, ready); for (const [e, t, s, r] of keep) { e.style.translate = t; e.style.scale = s; e.style.rotate = r; } const html = ready.map((p, i) => spots[i] ? nbFigure(p, spots[i], !nbSeen.has(p.id)) : '').join('');
   if (box.dataset.k !== html.replace(/ in"/g, '"')) { box.innerHTML = html; box.dataset.k = html.replace(/ in"/g, '"'); }
   nbSeen.clear(); ready.forEach((p, i) => { if (spots[i]) nbSeen.add(p.id); });
 }

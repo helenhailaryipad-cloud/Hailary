@@ -24589,3 +24589,11 @@ html body #modal .nb-acts button{font:800 16px/1.1 -apple-system,'Segoe UI',Aria
 #modal .nb-acts .soc-ico,#modal .nb-acts button>i{flex:none;width:26px;height:26px}
 html body #modal .nb-acts .nb-block{flex-basis:100%;max-width:130px;min-height:36px;font-size:15px;color:#7a6a58}
 .soc-card .nb-face{flex:none;width:clamp(54px,12cqw,100px);height:clamp(54px,12cqw,100px);border-radius:50%;object-fit:cover;object-position:50% 4%;background:#e6f1fc;border:2px solid #e2c987}
+
+/* Stroll on the home screen (2026-12-24): joystick under the finger, a ring where she goes, her shadow stays on the ground */
+.city-hud{touch-action:manipulation}
+.city-hud .strl-stick{position:absolute;z-index:7;width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#ffffff2e,#ffffff5c);border:2px solid #ffffffb8;box-shadow:0 0 0 1px #c9a55a55;animation:nb-in .15s ease-out both}
+.city-hud .strl-stick>i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:radial-gradient(circle at 40% 34%,#fffdf4,#f3dfa6);border:1px solid #d6b768}
+.city-hud .strl-mark{position:absolute;z-index:0;width:70px;height:26px;margin:-13px 0 0 -35px;border-radius:50%;border:3px solid #fff3c4;pointer-events:none;animation:strl-mark .7s ease-out both}
+@keyframes strl-mark{from{scale:.3;opacity:1}to{scale:1.15;opacity:0}}
+.city-hud .city-hero:not(.riding)::after{translate:0 var(--strl,0px)}
