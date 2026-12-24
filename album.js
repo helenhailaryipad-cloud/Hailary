@@ -208,7 +208,7 @@ function albumLabel(k) { return (WonderGear.labels && WonderGear.labels[k]) || k
 function albumWildIcon(cls = '') { return `<img class="al-wildimg ${cls}" src="${artPath('forge-wonderCard')}" alt="Wonder Card">`; }
 function albumCardHtml(id, small) {
   const c = Album.card(id), lv = Album.lv(S, id), own = lv > 0, dot = !small && Album.canAscend(S, id) && Album.copies(S, id) >= Album.copyCost(lv);
-  return `<button class="al-card al-${AL_RAR[c.rar]}${c.full ? ' full' : ''}${own ? '' : ' off'}${id === albumSel && !small ? ' on' : ''}${small ? ' sm' : ''}" onclick="albumPick('${id}')" aria-label="${esc(c.name)}">${alPlain()}<span class="al-art"><img src="${artPath(c.art)}" alt="" loading="lazy"></span>${own ? `<em class="al-lv">${lv}</em>` : `<em class="al-obt">Obtain: ${esc(c.set.hint || '')}</em>`}<b class="al-name">${esc(c.name)}</b>${dot ? '<i class="al-dot"></i>' : ''}</button>`;
+  return `<button class="al-card al-${AL_RAR[c.rar]}${c.full ? ' full' : ''}${own ? '' : ' off'}${id === albumSel && !small ? ' on' : ''}${small ? ' sm' : ''}" onclick="albumPick('${id}')" aria-label="${esc(c.name)}">${alPlain()}<span class="al-art"><img src="${artPath(c.art)}" alt="" loading="lazy"></span>${own ? `<em class="al-lv">${lv}</em>` : `<em class="al-obt">${esc(c.set.hint || '')}</em>`}<b class="al-name">${esc(c.name)}</b>${dot ? '<i class="al-dot"></i>' : ''}</button>`;
 }
 function albumTabsHtml() {
   return Album.tabs.map(t => { const own = t.id === 'fish' ? Object.keys(WonderFishAlbum.read() || {}).length : t.sets.reduce((a, x) => a + Album.owned(S, x), 0), all = t.id === 'fish' ? MoonwaterFish.species.length : t.sets.length * 9;
@@ -247,7 +247,7 @@ function showAlbumFish() {
   const list = F.species.slice(albumFishPage * 9, albumFishPage * 9 + 9);
   if (!list.some(f => f.id === albumFishSel)) albumFishSel = (list.find(f => rec[f.id]) || list[0]).id;
   const fish = F.byId.get(albumFishSel), r = rec[fish.id], caught = Object.keys(rec).length;
-  const cards = list.map((f, i) => { const rr = rec[f.id]; return `<button class="al-card full al-${AL_RAR[Math.floor(i / 3)]}${rr ? '' : ' off'}${f.id === albumFishSel ? ' on' : ''}" onclick="albumFishPick('${f.id}')" aria-label="${esc(f.name)}">${alPlain()}<span class="al-art"><img src="${F.artUrl(f)}" alt="" loading="lazy"></span>${rr ? `<em class="al-lv al-cnt">×${rr.count}</em>` : '<em class="al-obt">Obtain: Fishing</em>'}<b class="al-name">${esc(f.name)}</b></button>`; }).join('');
+  const cards = list.map((f, i) => { const rr = rec[f.id]; return `<button class="al-card full al-${AL_RAR[Math.floor(i / 3)]}${rr ? '' : ' off'}${f.id === albumFishSel ? ' on' : ''}" onclick="albumFishPick('${f.id}')" aria-label="${esc(f.name)}">${alPlain()}<span class="al-art"><img src="${F.artUrl(f)}" alt="" loading="lazy"></span>${rr ? `<em class="al-lv al-cnt">×${rr.count}</em>` : '<em class="al-obt">Fishing</em>'}<b class="al-name">${esc(f.name)}</b></button>`; }).join('');
   const b = fish.bonus;
   albumShell(`<div class="al-head"><strong>Moonwater Fish</strong><span>${caught}/${F.species.length} discovered</span><button class="al-q" onclick="albumFishOpen('')" aria-label="Fish Journal">${alPlain()}📖</button></div>
     <div class="al-grid">${cards}</div>
