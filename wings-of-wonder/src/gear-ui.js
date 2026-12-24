@@ -2855,6 +2855,10 @@ function citySupreme(){
 
 const isleGuilds=['Dawnwing','Moonveil','Embercrest'];
 const isleTotems=['Oracle Totem','West Spirit','East Spirit'];
+// Colours of the three guilds: the light under a totem shows at a glance who holds it.
+const isleHue=['#f0b52e','#8a5fe0','#f07a3c'],isleMarks=[9,4,3];
+// Two rewarded battles a UTC day (runTake('isle')); gold, hero EXP and Moon Pearls for a win, a third of the gold for a loss. Placeholders.
+const islePay={win:{gold:600,xp:40,pearls:60},loss:{gold:200,xp:15,pearls:20}};
 let isleRound=null;
 function leaveIsleArena(){
  if(isleRound)clearInterval(isleRound.timer);
@@ -2931,12 +2935,25 @@ function showIsleShot(guild,target){
  icon.animate?.([{filter:'brightness(1.8)'},{filter:'brightness(1)'}],{duration:220,delay:reduced?0:260});
 }
 function renderIsleArena(){
- const r=isleRound;
- $('#main').innerHTML=`<section class="isle-arena"><div class="isle-heading"><small>Isle Expedition</small><h1>Totem Arena</h1><b id="isle-clock"></b></div><div class="isle-board"><div class="isle-field">${isleTotems.map((name,i)=>`<div class="isle-station"><button class="isle-totem" id="isle-totem-${i}" onclick="selectIsleTotem(${i})" ${r?'':'disabled'}>${artImage('explore-marker-'+[9,4,3][i],'')}<b>${name}</b><span id="isle-owner-${i}">Neutral</span><span class="isle-vital"><progress id="isle-hp-${i}" max="100" value="100" aria-label="${name} health"></progress><strong id="isle-percent-${i}" aria-hidden="true">100%</strong></span><em class="isle-hit" id="isle-hit-${i}"></em></button></div>`).join('')}${r?[reinaLookPath(false),artPath('party-mage-base'),artPath('party-rogue-base')].map((src,i)=>`<div class="isle-fighter" id="isle-actor-${i}">${i?dressedHero(i===1?'mage':'rogue',null,isleGuilds[i]):`<img src="${src}" alt="" draggable="false">`}<b>${i?isleGuilds[i]+' · Bot':'You · '+esc(heroNm())}</b></div>`).join(''):''}</div></div><div class="isle-controls"><strong id="isle-status">You play as ${esc(heroNm())} · Dawnwing</strong><p id="isle-hint">Hold two totems at the finish. The Oracle breaks a three-way tie. Hold all three for 15 seconds to win early.</p><button class="spirit-gold" hidden id="isle-strike" onclick="selectIsleTotem(isleRound.selected)">Strike</button><button class="spirit-gold" id="isle-start" onclick="startIsleRound()">Enter arena</button></div></section>`;
+ const r=isleRound,left=runsLeft('isle');
+ const actors=[reinaLookPath(false),0,0].map((src,i)=>`<div class="isle-fighter" id="isle-actor-${i}"${r?'':` style="left:${isleApproaches[i][i][0]}%;top:${isleApproaches[i][i][1]}%"`}>${i?dressedHero(i===1?'mage':'rogue',null,isleGuilds[i]):`<img src="${src}" alt="" draggable="false">`}<b>${i?'AI':'You'}</b></div>`).join('');
+ const lobby=`<div class="isle-how">${[['Tap a totem','You strike it, or guard your own.'],['Hold two','at the end of 90 seconds.'],['Hold all three','for 15 s to win early.']].map(([h,t],i)=>`<div><i>${artImage('explore-marker-'+isleMarks[i],'')}</i><b>${h}</b><span>${t}</span></div>`).join('')}</div>`;
+ $('#main').innerHTML=`<section class="isle-arena ia2${r?' play':''}"><div class="isle-heading"><button data-back aria-label="Back" onclick="go('home')">‹</button>${r?`<div class="isle-score">${isleGuilds.map((g,i)=>`<span id="isle-side-${i}" style="--gc:${isleHue[i]}"><b>${i?g:'You'}</b><i>${'<u></u>'.repeat(3)}</i></span>`).join('')}</div><b id="isle-clock"></b>`:'<h1>Totem Arena</h1>'}</div><div class="isle-board"><div class="isle-field">${isleTotems.map((name,i)=>`<div class="isle-station" id="isle-station-${i}"><button class="isle-totem" id="isle-totem-${i}" onclick="selectIsleTotem(${i})" ${r?'':'disabled'}>${artImage('explore-marker-'+isleMarks[i],'')}<b>${name}</b><span id="isle-owner-${i}">Free</span><span class="isle-vital"><progress id="isle-hp-${i}" max="100" value="100" aria-label="${name} health"></progress><strong id="isle-percent-${i}" aria-hidden="true">100%</strong></span><em class="isle-hit" id="isle-hit-${i}"></em></button></div>`).join('')}${actors}</div></div><div class="isle-controls"><strong id="isle-status">${r?'':'Three guilds, three totems'}</strong>${r?'':lobby}<p id="isle-hint">${r?'':left?`Rewards today: ${left} of ${RUN_DAILY} left`:'Rewards are back at 00:00 UTC. You can still practise.'}</p><button class="spirit-gold" ${r?'':'hidden'} id="isle-strike" onclick="selectIsleTotem(isleRound.selected)">${denPlain}<span>Strike</span></button><button class="spirit-gold" id="isle-start" ${r?'hidden':''} onclick="startIsleRound()">${denPlain}Enter arena</button></div></section>`;
  if(r){
   updateIsleArena();
   enableIsleDrag(r);
  }
+}
+// The end of a battle: pays once, then the shared result window.
+function isleResult(r){
+ if(r.paid)return;r.paid=true;
+ const win=r.winner===0,mine=r.totems.filter(t=>t.owner===0).length,pay=runTake('isle')?islePay[win?'win':'loss']:null;
+ const got=pay?gain(pay.gold,pay.pearls,pay.xp):null;
+ const tile=(ic,n,name,hue,i)=>`<span class="wr-prize" style="--rarity:${hue};--d:${1+i*.15}s">${uiIcon(ic)}<b>${n}</b><small>${name}</small></span>`;
+ setTimeout(()=>{if(isleRound!==r||screen!=='isleArena')return;
+  resultShow({title:win?'Victory!':r.winner<0?'A draw':'Defeat',kicker:win?'Dawnwing holds the isle':r.winner<0?'Nobody holds the isle':isleGuilds[r.winner]+' holds the isle',stars:win?Math.max(1,mine):0,win,
+   body:pay?`<div class="wr-prizes">${tile('gold','+'+fmt(got.gold),'Gold','#f0b52e',0)}${tile('xp','+'+xpFmt(got.xp),'EXP','#8a7be0',1)}${tile('pearl','+'+got.pearls,'Moon Pearls','#7ab8e8',2)}</div>`:PRACTICE_NOTE,
+   buttons:[['Play again','gold','resultClose();startIsleRound()'],['Home','violet',"resultClose();go('home')"]]})},900);
 }
 function enableIsleDrag(round){
  const hero=$('#isle-actor-0'),field=hero.parentElement,targets=Array.from(field.querySelectorAll('.isle-totem'));
@@ -2977,9 +2994,9 @@ function enableIsleDrag(round){
 }
 // Three approaches per totem: Reina in front, rival guilds on opposite flanks.
 const isleApproaches=[
- [[50,40],[32,24],[68,24]],
- [[23,87],[9,62],[39,62]],
- [[77,87],[61,62],[91,62]]
+ [[50,47],[30,24],[70,24]],
+ [[29,90],[9,62],[46,50]],
+ [[71,90],[54,78],[91,62]]
 ];
 function updateIsleArena(){
  const r=isleRound,done=r.winner!==null;
@@ -2992,21 +3009,23 @@ function updateIsleArena(){
   actor.style.zIndex=String(Math.round(y));
  });
  $('#isle-strike').hidden=done;
- $('#isle-strike').textContent=(r.totems[r.selected].owner===0?'Guard ':'Strike ')+isleTotems[r.selected];
+ $('#isle-strike').lastElementChild.textContent=(r.totems[r.selected].owner===0?'Guard ':'Strike ')+isleTotems[r.selected];
  $('#isle-clock').textContent=Math.floor(r.time/60)+':'+String(r.time%60).padStart(2,'0');
  r.totems.forEach((t,i)=>{
   const button=$('#isle-totem-'+i);button.disabled=done;
   button.setAttribute('aria-pressed',String(!done&&r.selected===i));
-  $('#isle-owner-'+i).textContent=t.owner===0?'Yours · Dawnwing':isleGuilds[t.owner]||'Neutral';
+  $('#isle-owner-'+i).textContent=t.owner===0?'Yours':isleGuilds[t.owner]||'Free';
+  $('#isle-station-'+i).style.setProperty('--gc',isleHue[t.owner]||'#ffffff');
   const bar=$('#isle-hp-'+i);
   bar.value=t.hp;
   bar.dataset.health=t.hp<=30?'low':t.hp<=60?'worn':'full';
   $('#isle-percent-'+i).textContent=t.hp+'%';
  });
- $('#isle-status').textContent=done?(r.winner<0?'No victor':isleGuilds[r.winner]+' wins!'):(r.totems[r.selected].owner===0?'Reina guards ':'Reina attacks ')+isleTotems[r.selected];
- $('#isle-hint').textContent=done?'The battle has ended.':r.heldBy>=0?isleGuilds[r.heldBy]+' holds all three: '+r.held+' / 15 s':'Drag Reina onto a totem or tap it to strike or guard.';
+ $('#isle-status').textContent=done?(r.winner<0?'No victor':isleGuilds[r.winner]+' wins!'):r.heldBy>=0?isleGuilds[r.heldBy]+' holds all three: '+r.held+' / 15 s':(r.totems[r.selected].owner===0?'You guard the ':'You attack the ')+isleTotems[r.selected];
+ $('#isle-hint').textContent=done?'':'Tap a totem, or drag your hero onto it.';
+ isleGuilds.forEach((_,i)=>{const n=r.totems.filter(t=>t.owner===i).length;$('#isle-side-'+i).querySelectorAll('u').forEach((u,k)=>u.classList.toggle('on',k<n))});
  $('#isle-start').hidden=!done;
- if(done)$('#isle-start').textContent='Play again';
+ if(done)isleResult(r);
 }
 
 

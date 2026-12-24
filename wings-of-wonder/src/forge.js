@@ -171,50 +171,51 @@ globalThis.Forge = Forge;
 let fgSlot = 'bow', fgSet = 0;
 // go() resets the Forge to its first page, so open it first and then switch.
 function forgeGo(page, mode) { go('cityForge'); smithTab(page, mode); }
-const fgStatLine = (k, n) => `<p><span>${WonderGear.labels[k] || k}</span><b>${WonderGear.percentKeys.has(k) ? n + '%' : fmt(Math.round(n))}</b></p>`;
+const fgStatLine = (k, n) => `<p><span>${k === 'penetration' ? 'ARP' : (WonderGear.labels[k] || k).replace(' Bonus', '')}</span><b>${WonderGear.percentKeys.has(k) ? '+' + n + '%' : fmt(Math.round(n))}</b></p>`;
 function fgTile(s, slot, note, act) {
   const r = WonderGear, p = Forge.piece(s, slot), t = p ? r.catalog[p.template] : null, q = p ? r.gearRanks[r.gearRank(p)] : null;
-  const name = t ? 'T' + t.tier + '·' + (r.slots.find(x => x.id === slot)?.name || slot) : r.slots.find(x => x.id === slot)?.name || slot;
-  return `<button class="fg-card ${slot === fgSlot ? 'on' : ''}" onclick="${act}">${typeof denPlain === 'string' ? denPlain : ''}<small>${name}</small><span class="fg-tile" style="--q:${q ? q.color : '#9ab'}">${t ? gearArt(t) + '<b>T' + t.tier + '</b>' + (q.stars ? '<i>' + '★'.repeat(q.stars) + '</i>' : '') : '<em>Empty</em>'}</span><small class="${note[1] || ''}">${note[0]}</small></button>`;
+  const name = (r.slots.find(x => x.id === slot)?.name || slot).replace(/^\w+ Ring$/, 'Ring');
+  return `<button class="fg-card ${slot === fgSlot ? 'on' : ''}" aria-label="${name}" onclick="${act}">${typeof denPlain === 'string' ? denPlain : ''}<small>${name}</small><span class="fg-tile" style="--q:${q ? q.color : '#9ab'}">${t ? gearArt(t) + '<b>T' + t.tier + '</b>' + (q.stars ? '<i>' + '★'.repeat(q.stars) + '</i>' : '') : '<em>Empty</em>'}</span><small class="${note[1] || ''}">${note[0]}</small></button>`;
 }
-function fgFrame(page, mode, body) {
-  const icons = ['hud-forge', 'hud-gems', 'hud-gear', 'hud-reinforce', 'hud-rank'];
-  const old = document.querySelector('.fg-rail')?.scrollLeft || 0;
-  $('#main').innerHTML = `<section class="fg-room"><div class="fg-top"><button data-back aria-label="Back" onclick="go('home')">‹</button><b class="fg-title">Forge</b><span class="fg-chip">${uiIcon('gold')}${fmt(S.gold)}</span><span class="fg-chip">${uiIcon('prism')}${fmt(S.scales || 0)}</span></div>${body}
+// The room (2026-12-24): the worn pieces stand in two columns left and right of the anvil circle, everything that belongs to the
+// chosen piece (circle, costs, button) between them, its stats in one card under it. rail = array of ten tiles, or null (Synthesize, Shop).
+function fgFrame(page, mode, body, orbit = '', rail = null, act = '') {
+  const icons = ['hud-forge', 'hud-gems', 'hud-gear', 'hud-reinforce', 'hud-rank'], half = rail ? Math.ceil(rail.length / 2) : 0;
+  $('#main').innerHTML = `<section class="fg-room fg2${rail ? '' : ' flat'}"><div class="fg-top"><button data-back aria-label="Back" onclick="go('home')">‹</button><b class="fg-title">Forge</b><span class="fg-chip">${uiIcon('gold')}${fgBank(S.gold)}</span><span class="fg-chip">${uiIcon('pearl')}${fgBank(S.pearls || 0)}</span><span class="fg-chip">${uiIcon('prism')}${fgBank(S.scales || 0)}</span></div>
+   ${rail ? `<div class="fg-stage"><div class="fg-side">${rail.slice(0, half).join('')}</div><div class="fg-mid">${orbit}${act}</div><div class="fg-side">${rail.slice(half).join('')}</div></div>` : ''}
+   <div class="fg-body">${body}</div>
    <div class="fg-modes${smithPages[page].length < 2 ? ' one' : ''}">${smithPages[page].map(m => `<button class="${m === mode ? 'on' : ''}" onclick="smithTab('${page}','${m}')">${denPlain}${m}</button>`).join('')}</div>
    <div class="fg-nav">${Object.keys(smithPages).map((p, i) => `<button class="${p === page ? 'on' : ''}" onclick="smithTab('${p}')">${denPlain}${artImage(icons[i], '')}<span>${p}</span></button>`).join('')}</div></section>`;
-  const rail = document.querySelector('.fg-rail'); if (rail) rail.scrollLeft = old;
 }
-function fgStone(id, have, need) { return `<span class="fg-stone">${bagIcon(id)}<b class="${have < need ? 'low' : ''}">${fmt(have)}/${need}</b></span>`; }
+const fgShort = n => n < 10000 ? fmt(n) : n < 1e6 ? Math.floor(n / 1000) + 'K' : (Math.floor(n / 1e5) / 10) + 'M';
+const fgBank = n => n < 1e6 ? fmt(n) : fgShort(n);
+const fgCost = (pic, have, need) => `<span class="fg-cost"><span class="fg-stone">${pic}</span><b class="${have < need ? 'low' : ''}">${fgShort(have)}<i>/${fgShort(need)}</i></b></span>`;
+function fgStone(id, have, need) { return fgCost(bagIcon(id), have, need); }
 function forgeSetView() {
   if (typeof bagArtVars === 'function') bagArtVars();
   const r = WonderGear, i = fgSet, set = Forge.sets[i], piece = Forge.piece(S, fgSlot), t = piece ? r.catalog[piece.template] : null;
   const why = Forge.setWhy(S, fgSlot, i), forged = Forge.level(S, fgSlot) > i, count = Forge.count(S, i);
-  const stones = set.stones.map(([id, n]) => fgStone(id, r.bagCount(S, id), n)).join('') + '<span class="fg-stone lock">🔒</span>'.repeat(Math.max(0, 3 - set.stones.length));
-  const cols = [2, 4, 6].map(n => `<div class="fg-col ${count >= n ? 'act' : ''}"><h4>[${n} Pieces]</h4>${Object.entries(Forge.scaled(Forge.setBonus[n], set.scale)).map(([k, v]) => fgStatLine(k, v)).join('')}</div>`).join('');
-  const btn = forged ? `<button class="fg-go done" disabled>${denPlain}Forged</button>` : why ? `<button class="fg-go off" disabled>${denPlain}Unforgeable</button>` : `<button class="fg-go" onclick="fgForge()">${denPlain}Forge</button>`;
-  const rail = r.slots.map(x => { const w = Forge.setWhy(S, x.id, i); return fgTile(S, x.id, Forge.level(S, x.id) > i ? ['Forged', 'ok'] : w ? [w, w.startsWith('Not enough') ? 'warn' : 'bad'] : ['Can forge ' + set.name + ' Set', 'ok'], `fgSlot='${x.id}';forgeSetView()`); }).join('');
-  fgFrame('Set', set.name + ' Set', `<div class="fg-orbit"><span class="fg-big" style="--q:${piece ? r.gearRanks[r.gearRank(piece)].color : '#9ab'}">${t ? gearArt(t) + '<b>T' + t.tier + '</b>' : '<em>Empty</em>'}</span></div>
-   <div class="fg-stones">${stones}</div>
-   <h3 class="fg-name">[${set.name}] Emperor Set <small>(${count}/6)</small></h3>
-   <div class="fg-cols">${cols}</div>
-   ${btn}${why && !forged ? `<p class="fg-why">${why}</p>` : ''}
-   <p class="fg-note">◆ Changing or transferring gear keeps the set: it belongs to the slot, and no Set Stone is lost.</p>
-   <div class="fg-rail">${rail}</div>`);
+  const stones = set.stones.map(([id, n]) => fgStone(id, r.bagCount(S, id), n)).join('');
+  const cols = [2, 4, 6].map(n => `<div class="fg-col ${count >= n ? 'act' : ''}"><h4>${n} pieces${count >= n ? ' ✓' : ''}</h4>${Object.entries(Forge.scaled(Forge.setBonus[n], set.scale)).map(([k, v]) => fgStatLine(k, v)).join('')}</div>`).join('');
+  const rail = r.slots.map(x => { const w = Forge.setWhy(S, x.id, i); return fgTile(S, x.id, Forge.level(S, x.id) > i ? ['Forged', 'ok'] : w ? [fgWhyShort(w), w.startsWith('Not enough') ? 'warn' : 'bad'] : ['Ready', 'ok'], `fgSlot='${x.id}';forgeSetView()`); });
+  fgFrame('Set', set.name + ' Set', `<h3 class="fg-name">${set.name} Set <small>${Math.min(6, count)}/6 pieces</small></h3><div class="fg-cols">${cols}</div>
+   <p class="fg-note">The set stays with the slot when you change gear.</p>`,
+    fgBig(piece, t, `<span class="fg-awlv">${set.name} Set${forged ? ' <b>✓</b>' : ''}</span>`), rail,
+    `<div class="fg-stones">${forged ? '' : stones}</div>${forged ? `<button class="fg-go done" disabled>${denPlain}Forged</button>` : fgButton(why, 'Forge', 'fgForge()')}`);
 }
+// one or two words for a tile; the full reason stands under the button
+function fgWhyShort(w) { const t = /T(\d+)/.exec(w), f = /forge (\w+) Set/.exec(w); return w.startsWith('Not enough') ? 'No stones' : w.startsWith('Wear') ? 'Empty' : f ? f[1] + ' first' : t ? 'Needs T' + t[1] : 'Not yet'; }
 function fgForge() { if (Forge.forge(S, fgSlot, fgSet)) { save(); toast(Forge.sets[fgSet].name + ' Set forged on ' + (WonderGear.slots.find(x => x.id === fgSlot)?.name || fgSlot) + '.'); } forgeSetView(); }
 function forgeAwakenView() {
   if (typeof bagArtVars === 'function') bagArtVars();
   const r = WonderGear, piece = Forge.piece(S, fgSlot), t = piece ? r.catalog[piece.template] : null, lv = Forge.awakened(S, fgSlot), why = Forge.awakenWhy(S, fgSlot);
   const now = Forge.awakenStats(S, fgSlot, lv), next = Forge.awakenStats(S, fgSlot, lv + 1);
   const rows = Object.keys(next).map(k => `<p><span>${r.labels[k] || k}</span><b>${fmt(now[k] || 0)}</b><i>➜</i><b class="up">${fmt(next[k])}</b></p>`).join('');
-  const rail = r.slots.map(x => { const w = Forge.awakenWhy(S, x.id), a = Forge.awakened(S, x.id), cap = w.endsWith('to awaken') || w.startsWith('Wear'); return fgTile(S, x.id, cap ? [w, 'bad'] : ['Awakening +' + a, 'ok'], `fgSlot='${x.id}';forgeAwakenView()`); }).join('');
-  fgFrame('Awaken', 'Awaken', `<div class="fg-orbit aw"><span class="fg-big" style="--q:${piece ? r.gearRanks[r.gearRank(piece)].color : '#9ab'}">${t ? gearArt(t) + '<b>T' + t.tier + '</b>' : '<em>Empty</em>'}</span><span class="fg-awlv">Awakening <b>+${lv}</b></span></div>
-   <div class="fg-stones">${fgStone('awakenCore', r.bagCount(S, 'awakenCore'), Forge.awakenCost(lv))}</div>
-   <h3 class="fg-name">Awaken Stat</h3><div class="fg-aw">${rows}</div>
-   <p class="fg-note">◆ Changing gear keeps the Awaken level: it belongs to the slot. Cap: tier + 2 (at most ${Forge.awakenMax}).</p>
-   ${why ? `<button class="fg-go off" disabled>${denPlain}${why === 'Not enough Awakening Crystals' ? 'Awaken' : why}</button><p class="fg-why">${why}</p>` : `<button class="fg-go" onclick="fgAwaken()">${denPlain}Awaken</button>`}
-   <div class="fg-rail">${rail}</div>`);
+  const rail = r.slots.map(x => { const w = Forge.awakenWhy(S, x.id), a = Forge.awakened(S, x.id); return fgTile(S, x.id, ['+' + a, w ? '' : 'ok'], `fgSlot='${x.id}';forgeAwakenView()`); });
+  fgFrame('Awaken', 'Awaken', `<h3 class="fg-name">Awaken stats</h3><div class="fg-aw">${rows}</div>
+   <p class="fg-note">The level stays with the slot. Cap: gear tier + 2.</p>`,
+    fgBig(piece, t, `<span class="fg-awlv">Awakening <b>+${lv}</b></span>`), rail,
+    `<div class="fg-stones">${fgStone('awakenCore', r.bagCount(S, 'awakenCore'), Forge.awakenCost(lv))}</div>${fgButton(why, 'Awaken', 'fgAwaken()')}`);
 }
 function fgAwaken() { if (Forge.awaken(S, fgSlot)) { save(); toast('Awakening +' + Forge.awakened(S, fgSlot) + '.'); } forgeAwakenView(); }
 
@@ -233,18 +234,17 @@ function forgeEnhanceView() {
   const c = e ? r.cost(e, 'enhance') : null, m = r.state(S).materials || {}, lv = e ? e.enhance || 0 : 0;
   const now = e ? r.detail(e).total : {}, next = e && c ? r.detail(Object.assign({}, e, { enhance: lv + 1 })).total : now;
   const crystal = r.materialDefs.find(x => x.id === 'stone');
-  const stones = c ? `<span class="fg-stone">${equipmentIcon(crystal.icon)}<b class="${(m.stone || 0) < c.stone ? 'low' : ''}">${fmt(m.stone || 0)}/${c.stone}</b></span><span class="fg-stone">${uiIcon('gold')}<b class="${(S.gold || 0) < c.gold ? 'low' : ''}">${fmt(c.gold)}</b></span>` : '';
+  const costs = c ? fgCost(equipmentIcon(crystal.icon), m.stone || 0, c.stone) + fgCost(uiIcon('gold'), S.gold || 0, c.gold) : '';
   const pct = cap ? Math.round(lv / cap * 100) : 0;
-  const capNote = e && !c ? `<button class="fg-go" onclick="tierUpGo(${e.uid})">${denPlain}Tier-up</button><p class="fg-why">Enhancement is at the cap for T${t.tier}.</p>` : fgButton(why, 'Enhance', 'fgEnhance()');
-  const rail = fgRail(id => { const p = fgEnhPiece(id), w = fgEnhWhy(p); return p ? ['+' + (p.enhance || 0) + ' / ' + r.enhanceCap(p), w ? (w.startsWith('Max') ? 'bad' : '') : 'ok'] : ['Empty', 'bad']; }, 'forgeEnhanceView');
+  const btn = e && !c ? `<button class="fg-go" onclick="tierUpGo(${e.uid})">${denPlain}Tier-up</button><p class="fg-why">At the cap for T${t.tier}</p>` : fgButton(why, 'Enhance', 'fgEnhance()');
+  const rail = r.slots.map(x => { const p = fgEnhPiece(x.id), w = fgEnhWhy(p); return fgTile(S, x.id, p ? ['+' + (p.enhance || 0), w ? '' : 'ok'] : ['Empty', 'bad'], `fgSlot='${x.id}';forgeEnhanceView()`); });
   const any = r.slots.some(x => !fgEnhWhy(fgEnhPiece(x.id)));
-  fgFrame('Forge', 'Enhance', `${fgBig(e, t, `<span class="fg-awlv">Enhance <b>+${lv}</b></span>`)}
-   <div class="fg-enbar"><i style="width:${pct}%"></i><span>+${lv} / ${cap}</span></div>
-   <div class="fg-stones">${stones}</div>
-   <h3 class="fg-name">${t ? esc(t.name.replace(/ Ascendant \d+/, '')) : 'Empty slot'}</h3><div class="fg-aw">${e ? fgRows(now, next) : ''}</div>
-   <p class="fg-note">◆ Enhancement belongs to the slot: a new piece takes it along.</p>
-   <div class="fg-enrow">${capNote}${any ? `<button class="fg-all" onclick="fgEnhAll()">${denPlain}Enhance all</button>` : ''}</div>
-   <div class="fg-rail">${rail}</div>`);
+  // only what this level changes; percent lines that stay the same would be noise
+  const grow = Object.keys(next).filter(k => (next[k] || 0) !== (now[k] || 0)), pick = o => Object.fromEntries((grow.length ? grow : Object.keys(now)).map(k => [k, o[k] || 0]));
+  fgFrame('Forge', 'Enhance', `<h3 class="fg-name">${t ? esc(t.name.replace(/ Ascendant \d+/, '')) : 'Empty slot'}</h3><div class="fg-aw">${e ? fgRows(pick(now), pick(next)) : ''}</div>
+   <p class="fg-note">The level stays with the slot when you change gear.</p>`,
+    fgBig(e, t, `<span class="fg-awlv">Enhance <b>+${lv}</b></span>`), rail,
+    `<div class="fg-enbar"><i style="width:${pct}%"></i><span>+${lv} / ${cap}</span></div><div class="fg-stones">${costs}</div>${btn}<button class="fg-all" ${any ? '' : 'disabled'} onclick="fgEnhAll()">${denPlain}Enhance all</button>`);
 }
 function fgEnhance() { const e = fgEnhPiece(fgSlot); if (e && WonderGear.perform(S, e.uid, 'enhance').ok) save(); forgeEnhanceView(); }
 // Enhance all: raise the lowest worn piece first, again and again, while gold and crystals last.
@@ -272,19 +272,16 @@ function fgRows(now, next) {
 function fgButton(why, label, act) {
   return why ? `<button class="fg-go off" disabled>${denPlain}${label}</button><p class="fg-why">${why}</p>` : `<button class="fg-go" onclick="${act}">${denPlain}${label}</button>`;
 }
-function fgRail(note, view) { return WonderGear.slots.map(x => fgTile(S, x.id, note(x.id), `fgSlot='${x.id}';${view}()`)).join(''); }
+function fgRail(note, view) { return WonderGear.slots.map(x => fgTile(S, x.id, note(x.id), `fgSlot='${x.id}';${view}()`)); }
 function forgeEvoView() {
   if (typeof bagArtVars === 'function') bagArtVars();
   const r = WonderGear, piece = Forge.piece(S, fgSlot), t = piece ? r.catalog[piece.template] : null, st = Forge.evolved(S, fgSlot), why = Forge.evoWhy(S, fgSlot), c = Forge.evoCost(st);
   const max = st >= Forge.evoMax, rows = max ? fgRows(Forge.evoStats(S, fgSlot), Forge.evoStats(S, fgSlot)) : fgRows(Forge.evoStats(S, fgSlot), Forge.evoStats(S, fgSlot, st + 1));
   const pips = Array.from({ length: Forge.evoMax }, (_, i) => `<i class="${i < st ? 'on' : i < (t ? Forge.evoCap(t.tier) : 0) ? '' : 'lock'}"></i>`).join('');
-  fgFrame('Awaken', 'Gear Evolution', `${fgBig(piece, t, `<span class="fg-awlv">Evolution <b>${FG_ROMAN[st]}</b></span>`)}
-   <div class="fg-pips">${pips}</div>
-   <div class="fg-stones">${fgStone('evoOre', r.bagCount(S, 'evoOre'), c.ore)}<span class="fg-stone">${uiIcon('gold')}<b class="${(S.gold || 0) < c.gold ? 'low' : ''}">${fmt(c.gold)}</b></span></div>
-   <h3 class="fg-name">Evolution Stat <small>+${Math.round(Forge.evoShare * 100)}% of base stats per stage</small></h3><div class="fg-aw">${rows}</div>
-   <p class="fg-note">◆ The stage belongs to the slot and works with any piece worn there. Cap: half the piece's tier (at most ${Forge.evoMax}).</p>
-   ${fgButton(why, max ? 'Fully evolved' : 'Evolve', 'fgEvolve()')}
-   <div class="fg-rail">${fgRail(id => { const w = Forge.evoWhy(S, id); return w && !w.startsWith('Not enough') ? [w, 'bad'] : ['Evolution ' + FG_ROMAN[Forge.evolved(S, id)], 'ok']; }, 'forgeEvoView')}</div>`);
+  fgFrame('Awaken', 'Gear Evolution', `<h3 class="fg-name">Evolution stats <small>+${Math.round(Forge.evoShare * 100)}% of base a stage</small></h3><div class="fg-aw">${rows}</div>
+   <p class="fg-note">The stage stays with the slot. Cap: half the gear tier.</p>`,
+    fgBig(piece, t, `<span class="fg-awlv">Evolution <b>${FG_ROMAN[st]}</b></span>`), fgRail(id => { const w = Forge.evoWhy(S, id); return ['Stage ' + FG_ROMAN[Forge.evolved(S, id)], w ? '' : 'ok']; }, 'forgeEvoView'),
+    `<div class="fg-pips">${pips}</div><div class="fg-stones">${max ? '' : fgStone('evoOre', r.bagCount(S, 'evoOre'), c.ore) + fgCost(uiIcon('gold'), S.gold || 0, c.gold)}</div>${fgButton(why, max ? 'Fully evolved' : 'Evolve', 'fgEvolve()')}`);
 }
 function fgEvolve() { if (Forge.evolve(S, fgSlot)) { save(); toast('Evolution ' + FG_ROMAN[Forge.evolved(S, fgSlot)] + '!'); } forgeEvoView(); }
 function forgeEnchantView() {
@@ -293,12 +290,10 @@ function forgeEnchantView() {
   const v = (k, n) => r.percentKeys.has(k) ? n + '%' : '+' + fmt(n);
   const rows = Array.from({ length: Forge.enchantLines }, (_, i) => { const l = lines[i]; if (!l) return `<div class="fg-line empty"><span>Line ${i + 1}</span><em>Not enchanted yet</em></div>`;
     const g = Forge.grades[l[2]]; return `<div class="fg-line" style="--g:${g.color}"><span class="fg-grade">${g.name}</span><b>${r.labels[l[0]] || l[0]}</b><em>${v(l[0], l[1])}</em><button class="fg-lock ${l[3] ? 'on' : ''}" onclick="fgLock(${i})" aria-pressed="${l[3]}">${denPlain}${l[3] ? '🔒 Locked' : 'Lock'}</button></div>`; }).join('');
-  fgFrame('Awaken', 'Enchant', `${fgBig(piece, t, `<span class="fg-awlv">${lines.length ? 'Enchanted' : 'Enchant'}</span>`)}
-   <div class="fg-stones">${fgStone('enchantScroll', r.bagCount(S, 'enchantScroll'), cost)}</div>
-   <h3 class="fg-name">Enchant Lines <small>lock a line to keep it (+1 scroll each)</small></h3><div class="fg-lines">${rows}</div>
-   <p class="fg-note">◆ Lines belong to the slot and keep their values when the gear changes; new lines follow the tier of the piece worn.</p>
-   ${fgButton(why, lines.length ? 'Reroll' : 'Enchant', 'fgEnchant()')}
-   <div class="fg-rail">${fgRail(id => { const n = Forge.lines(S, id).length, best = Math.max(-1, ...Forge.lines(S, id).map(l => l[2])); return !Forge.tierOf(S, id) ? ['Wear a piece first', 'bad'] : n ? [Forge.grades[best].name + ' best', 'ok'] : ['Not enchanted', 'warn']; }, 'forgeEnchantView')}</div>`);
+  fgFrame('Awaken', 'Enchant', `<h3 class="fg-name">Enchant lines <small>lock = keep, +1 scroll</small></h3><div class="fg-lines">${rows}</div>
+   <p class="fg-note">Lines stay with the slot when you change gear.</p>`,
+    fgBig(piece, t, `<span class="fg-awlv">${lines.length ? 'Enchanted' : 'Enchant'}</span>`), fgRail(id => { const n = Forge.lines(S, id).length, best = Math.max(-1, ...Forge.lines(S, id).map(l => l[2])); return !Forge.tierOf(S, id) ? ['Empty', 'bad'] : n ? [Forge.grades[best].name, 'ok'] : ['None', '']; }, 'forgeEnchantView'),
+    `<div class="fg-stones">${fgStone('enchantScroll', r.bagCount(S, 'enchantScroll'), cost)}</div>${fgButton(why, lines.length ? 'Reroll' : 'Enchant', 'fgEnchant()')}`);
 }
 function fgEnchant() { const had = Forge.lines(S, fgSlot).length; if (Forge.enchant(S, fgSlot)) { save(); const best = Math.max(...Forge.lines(S, fgSlot).map(l => l[2])); toast((had ? 'Rerolled' : 'Enchanted') + (best >= 2 ? ' · ' + Forge.grades[best].name + ' line!' : '.')); } forgeEnchantView(); }
 function fgLock(i) { if (Forge.lock(S, fgSlot, i)) save(); forgeEnchantView(); }
@@ -307,12 +302,9 @@ function forgeDeifyView() {
   const r = WonderGear, piece = Forge.piece(S, fgSlot), t = piece ? r.catalog[piece.template] : null, st = Forge.deified(S, fgSlot), why = Forge.deifyWhy(S, fgSlot), max = st >= Forge.deifyMax;
   const need = max ? '' : `<div class="fg-need"><span class="${Forge.evolved(S, fgSlot) >= 2 * (st + 1) ? 'ok' : ''}">Evolution ${FG_ROMAN[2 * (st + 1)]}</span><span class="${Forge.awakened(S, fgSlot) >= 4 * (st + 1) ? 'ok' : ''}">Awakening +${4 * (st + 1)}</span></div>`;
   const stars = Array.from({ length: Forge.deifyMax }, (_, i) => `<i class="${i < st ? 'on' : ''}">✦</i>`).join('');
-  fgFrame('Awaken', 'Deify', `${fgBig(piece, t, `<span class="fg-awlv">Deify <b>${st}/${Forge.deifyMax}</b></span>`)}
-   <div class="fg-divine">${stars}</div>
-   <div class="fg-stones">${max ? '' : fgStone('divineSpark', r.bagCount(S, 'divineSpark'), Forge.deifyCost[st])}</div>${need}
-   <h3 class="fg-name">Divine Stat</h3><div class="fg-aw">${fgRows(Forge.deifyStats(S, fgSlot), Forge.deifyStats(S, fgSlot, max ? st : st + 1))}</div>
-   <p class="fg-note">◆ Each stage needs the slot evolved and awakened first. It belongs to the slot, like every Forge stage.</p>
-   ${fgButton(why, max ? 'Fully deified' : 'Deify', 'fgDeify()')}
-   <div class="fg-rail">${fgRail(id => { const w = Forge.deifyWhy(S, id), d = Forge.deified(S, id); return w && !w.startsWith('Not enough') && !w.startsWith('Fully') ? [w, 'bad'] : ['Deify ' + d + '/' + Forge.deifyMax, 'ok']; }, 'forgeDeifyView')}</div>`);
+  fgFrame('Awaken', 'Deify', `<h3 class="fg-name">Divine stats</h3><div class="fg-aw">${fgRows(Forge.deifyStats(S, fgSlot), Forge.deifyStats(S, fgSlot, max ? st : st + 1))}</div>
+   <p class="fg-note">Evolve and awaken the slot first. The stage stays with the slot.</p>`,
+    fgBig(piece, t, `<span class="fg-awlv">Deify <b>${st}/${Forge.deifyMax}</b></span>`), fgRail(id => { const w = Forge.deifyWhy(S, id); return [Forge.deified(S, id) + '/' + Forge.deifyMax, w ? '' : 'ok']; }, 'forgeDeifyView'),
+    `<div class="fg-divine">${stars}</div>${need}<div class="fg-stones">${max ? '' : fgStone('divineSpark', r.bagCount(S, 'divineSpark'), Forge.deifyCost[st])}</div>${fgButton(why, max ? 'Fully deified' : 'Deify', 'fgDeify()')}`);
 }
 function fgDeify() { if (Forge.deify(S, fgSlot)) { save(); toast('Deify ' + Forge.deified(S, fgSlot) + '/' + Forge.deifyMax + ' · divine power awakens!'); } forgeDeifyView(); }

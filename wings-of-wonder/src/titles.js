@@ -8,7 +8,7 @@
 // title arrives "Activatable" with a letter in the Mail; Activate turns its stats on for good; one is worn over Reina.
 // Rules are pure (node scripts/test-titles.mjs); the screen is below TITLES_UI. All numbers are placeholders.
 const Titles = {
-  cats: [['celeb', 'Celebrity Titles'], ['event', 'Event Titles'], ['romance', 'Romance Titles'], ['rank', 'Ranking Titles']],
+  cats: [['celeb', 'Fame'], ['event', 'Events'], ['romance', 'Friends'], ['rank', 'Ranks']],
   list: [
     { id: 'meadow', cat: 'celeb', name: 'Meadow Champion', look: 'flame', motif: '🌼', how: '1st place in a Burrow Blitz daily ranking', stats: { attack: 300, defense: 100, health: 6000, penetration: 100 } },
     { id: 'sweetheart', cat: 'romance', name: 'Blossom Sweetheart', look: 'rose', motif: '💗', how: '1st place in a Blossom Vow daily ranking', stats: { attack: 300, defense: 100, health: 6000, penetration: 100 } },
@@ -92,30 +92,29 @@ function titleStatRows(stats, all = false) {
 }
 function openTitles(from = 'home') { titleFrom = from; titleSel = ''; titleCat = ''; go('titles'); }
 function titleGo(id) { titleSel = id; showTitles(); }
-function titleCatGo(c) { titleCat = titleCat === c ? '' : c; titleSel = ''; showTitles(); }
+function titleCatGo(c) { titleCat = c; showTitles(); const g = document.querySelector('.tt2-grid'); if (g) g.scrollTop = 0; }
 function titleDue() { return typeof S !== 'undefined' && Titles.list.some(t => Titles.status(S, t.id) === 'ready'); }
+// One gallery (2026-12-24): the hero with the chosen title above, every title as its painted mark below; category chips count what she
+// has. Titles to activate come first, then owned, then the rest in full colour with how to earn them.
 function showTitles() {
   titlesCheck();
-  const v = Titles.state(S), pick = Titles.byId(titleSel), hasReady = c => Titles.list.some(t => t.cat === c && Titles.status(S, t.id) === 'ready');
-  const side = Titles.cats.map(([c, label]) => `<button class="tt-cat ${titleCat === c ? 'on' : ''}" onclick="titleCatGo('${c}')">${denPlain}<span>${label}</span><i>${titleCat === c ? '▴' : '▾'}</i>${hasReady(c) ? '<em></em>' : ''}</button>` + (titleCat === c ? Titles.list.filter(t => t.cat === c).map(t => { const s = Titles.status(S, t.id); return `<button class="tt-item s-${s} ${pick && t.id === pick.id ? 'on' : ''}" onclick="titleGo('${t.id}')">${denPlain}<span>${esc(t.name)}</span>${s === 'ready' ? '<em></em>' : s === 'worn' ? '<small>Equipped</small>' : ''}</button>`; }).join('') : '')).join('');
-  let main;
-  if (!pick) {
-    const tot = Titles.total(S);
-    const src = Titles.cats.map(([c, label]) => { const all = Titles.list.filter(t => t.cat === c), got = all.filter(t => v.got[t.id]).length; return `<li><span>◆ ${label}</span><b>${got}/${all.length}</b></li>`; }).join('');
-    main = `<div class="tt-main s-overview"><div class="tt-hero"><img src="${reinaWorldLookPath()}" alt="Reina"></div>
-      <p class="tt-cp">⚔ ${fmt(wgCP(tot))}</p><ul class="tt-stats">${titleStatRows(tot, true)}</ul>
-      <div class="tt-anec"><h3>📜 Source of Title</h3><ul class="tt-src">${src}</ul></div></div>`;
-  } else {
-    const st = Titles.status(S, pick.id);
-    const action = st === 'locked' ? '<p class="tt-state off">Not obtained yet</p>' : st === 'ready' ? `<button class="tt-btn" onclick="titleActivate('${pick.id}')">${denPlain}Activate</button><p class="tt-state">Activatable</p>`
-      : st === 'active' ? `<button class="tt-btn" onclick="titleWear('${pick.id}')">${denPlain}Equip</button><p class="tt-state">Forever</p>` : `<button class="tt-btn alt" onclick="titleWear('')">${denPlain}Unequip</button><p class="tt-state">Equipped · Forever</p>`;
-    main = `<div class="tt-main s-${st}">${titlePlate(pick, 'big')}<div class="tt-hero"><img src="${reinaWorldLookPath()}" alt="Reina"></div>
-      <p class="tt-cp">⚔ ${fmt(wgCP(pick.stats))}</p><ul class="tt-stats">${titleStatRows(pick.stats)}</ul>
-      <div class="tt-anec"><h3>📜 Title Anecdote</h3><p>${esc(pick.how)}</p></div>${action}</div>`;
-  }
-  $('#main').innerHTML = `<section class="tt-room">
-   <div class="tt-head"><button class="tt-back" data-back onclick="go('${titleFrom || 'home'}')" aria-label="Back">‹</button><h1>Title</h1><span class="tt-count">${v.on.length}/${Titles.list.length} activated</span></div>
-   <div class="tt-body"><div class="tt-side">${side}</div>${main}</div>${titleFrom === 'character' ? `<div class="reina-sheet-nav tt-cnav"><button data-back aria-label="Back to city" onclick="go('home')">‹</button><button aria-pressed="false" onclick="go('character')">${uiIcon('hero')}Character</button><button aria-pressed="true">${uiIcon('laurel')}Title</button></div>` : ''}</section>`;
+  const v = Titles.state(S), pick = Titles.byId(titleSel) || Titles.byId(v.worn), keep = document.querySelector('.tt2-grid')?.scrollTop || 0;
+  const st = t => Titles.status(S, t.id), order = { ready: 0, worn: 1, active: 2, locked: 3 };
+  const list = Titles.list.filter(t => !titleCat || t.cat === titleCat).map((t, i) => [t, i]).sort((a, b) => order[st(a[0])] - order[st(b[0])] || a[1] - b[1]).map(x => x[0]);
+  const chip = (c, label, all) => `<button class="${titleCat === c ? 'on' : ''}" onclick="titleCatGo('${c}')">${denPlain}<b>${label}</b><small>${all.filter(t => v.got[t.id] !== undefined).length}/${all.length}</small>${all.some(t => st(t) === 'ready') ? '<em></em>' : ''}</button>`;
+  const chips = chip('', 'All', Titles.list) + Titles.cats.map(([c, label]) => chip(c, label, Titles.list.filter(t => t.cat === c))).join('');
+  const tag = { ready: '<i class="new">Activate!</i>', worn: '<i class="worn">Worn</i>', active: '<i class="ok">✓</i>', locked: '' };
+  const cards = list.map(t => `<button class="tt2-card s-${st(t)} ${pick && t.id === pick.id ? 'on' : ''}" onclick="titleGo('${t.id}')" aria-label="${esc(t.name)}">${denPlain}${titlePlate(t)}<b>${esc(t.name)}</b>${tag[st(t)]}</button>`).join('');
+  const s = pick ? st(pick) : '', tot = Titles.total(S);
+  const act = !pick ? '' : s === 'locked' ? `<p class="tt2-how">${esc(pick.how)}</p>` : s === 'ready' ? `<button class="tt-btn" onclick="titleActivate('${pick.id}')">${denPlain}Activate</button>`
+    : s === 'active' ? `<button class="tt-btn" onclick="titleWear('${pick.id}')">${denPlain}Wear</button>` : `<button class="tt-btn alt" onclick="titleWear('')">${denPlain}Take off</button>`;
+  const info = pick ? `<h2>${esc(pick.name)}</h2><p class="tt-cp">⚔ ${s === 'locked' || s === 'ready' ? '+' : ''}${fmt(wgCP(pick.stats))}</p><ul class="tt-stats">${titleStatRows(pick.stats)}</ul>${act}`
+    : `<h2>All your titles</h2><p class="tt-cp">⚔ ${fmt(wgCP(tot))}</p><ul class="tt-stats">${titleStatRows(tot, true)}</ul><p class="tt2-how">Tap a title below.</p>`;
+  $('#main').innerHTML = `<section class="tt-room tt2">
+   <div class="tt-head"><button class="tt-back" data-back onclick="go('${!titleFrom || titleFrom === 'character' ? 'home' : titleFrom}')" aria-label="Back">‹</button><h1>Titles</h1><span class="tt-count">${v.on.length}/${Titles.list.length} active</span></div>
+   <div class="tt2-stage"><div class="tt2-fig">${pick ? titlePlate(pick, 'big') : ''}<img src="${reinaWorldLookPath()}" alt=""></div><div class="tt2-info">${info}<p class="tt2-tot">All active titles together <b>⚔ ${fmt(wgCP(tot))}</b></p></div></div>
+   <div class="tt2-chips">${chips}</div><div class="tt2-grid">${cards}</div>${titleFrom === 'character' ? `<div class="reina-sheet-nav tt-cnav"><button aria-pressed="false" onclick="go('character')">${uiIcon('hero')}Character</button><button aria-pressed="true">${uiIcon('laurel')}Title</button></div>` : ''}</section>`;
+  const g = document.querySelector('.tt2-grid'); if (g && keep) g.scrollTop = keep;
 }
 function titleActivate(id) { if (!Titles.activate(S, id)) return; save(); showTitles(); }
 function titleWear(id) { if (!Titles.wear(S, id)) return; save(); showTitles(); }

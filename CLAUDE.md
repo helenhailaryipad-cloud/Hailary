@@ -6599,3 +6599,15 @@ the Guild bounty pays every finished round at once; the Journal lost its second 
 the avatar for the worn look's face once it is cut. EXP Forest ends in the shared `resultShow` (EXP, level bar, Once more). Guardian Hunt: readable name pill, reward numbers
 on their own pills, side icon names on pills. Challenge: tool names on light pills, the map covers a tall phone (`--mw`). Wonder Album: the source of a card on a light pill
 (no "Obtain:"). Wayfarer Quests fills the screen. Companion "+" sits in the upper corner of the feeds.
+
+## Forge, Titles, Totem Arena rebuilt (2026-12-24)
+User: "Forge, Title and Totem Arena".
+- Forge (`fgFrame(page, mode, body, orbit, rail, act)`, CSS "Forge, second layout" `.fg2`): the ten worn pieces stand in two columns left and right (no
+  side-scrolling strip), the chosen piece with its costs and button between them, one stats card below that lists only what the next step changes.
+  Costs are `fgCost` (picture + have / need under it, 155K). Tile captions are one or two words; the full reason stands under the button. Wallet
+  shows pearls too. Short / narrow stages hide slot names and the note line.
+- Titles (`showTitles`, `.tt2`): one gallery: figure + chosen title + its stats and button on top, chips All / Fame / Events / Friends / Ranks with
+  counts, every title as its painted mark in a grid (ready first, then worn / active, then the rest in full colour with how to earn it). Back is top left.
+- Totem Arena (`renderIsleArena`, `isleResult`, `.ia2`): the field fills the screen, a light under each totem in its owner's colour, score chips with
+  three dots per guild and the clock on top, three picture steps in the lobby, `resultShow` at the end. It pays now: `runTake('isle')` 2 battles a UTC day
+  (`islePay` win 600 gold / 40 XP / 60 pearls, loss 200 / 15 / 20; placeholders); it gave nothing before.

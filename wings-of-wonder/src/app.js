@@ -1960,7 +1960,7 @@ function defenseClearRecord(g){g.clear=Math.round(g.clock*10)/10;const record=!S
 // Daily rewarded runs (2026-11-27, economy map): games without their own daily limit pay only RUN_DAILY runs a UTC
 // day each; later runs are practice (no gold, wishes, XP or materials). Optional save field S.runs {day, n{game:count}}.
 // Hoisted for validRuns(): valid() runs when the save loads, before these constants exist.
-function runGames(){return ['defense','merge','spar','vale','trek','blocks','glide','swarm','dash']}
+function runGames(){return ['defense','merge','spar','vale','trek','blocks','glide','swarm','dash','isle']}
 function runDailyMax(){return 2}
 const RUN_DAILY=runDailyMax(),RUN_GAMES=runGames();
 function runDay(now=Date.now()){const d=new Date(now).toISOString().slice(0,10);if(!S.runs||S.runs.day!==d)S.runs={day:d,n:{}};return S.runs}
