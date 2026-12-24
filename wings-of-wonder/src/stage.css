@@ -25163,3 +25163,165 @@ html body[data-screen=home] #stage #main .city-hud .city-drawer .city-notice{top
 @media (max-width:560px) and (max-height:655px){html body #stage #main .city-hud .city-jobs button{height:33px}html body #stage #main .city-hud .city-jobs img{height:18px}}
 @media (min-width:561px){html body[data-screen=home] #stage #main .city-hud .city-dock .city-more{padding-top:1.2cqh!important}}
 @media (max-width:560px){html body[data-screen=home] #stage #main .city-hud .city-drawer .city-glyph,html body[data-screen=home] #stage #main .city-hud .city-drawer .city-glyph img{height:40px;width:44px}html body[data-screen=home] #stage #main .city-hud .city-drawer .city-notice{top:3px!important;right:calc(50% - 26px)!important}}
+
+/* Rooms on a phone (2026-12-25): every one of the 114 screens looked at 390 x 844. The wallet numbers are short there (phoneWallets, app.js) */
+@media (max-width:560px){
+ /* top bars: everything inside the screen */
+ html body #stage #main :is(.wg-top,.cat-top,.ssv-top,.mbl-top,.pc-top,.tp-top,.ti-top,.tl-top,.gr-top,.rl-top,.gl-top){gap:5px!important}
+ html body #stage #main :is(.wg-ribbon,.cat-ribbon,.ssv-ribbon,.mbl-ribbon,.pc-ribbon,.tp-ribbon,.ti-ribbon,.rl-ribbon){min-width:0;flex:0 1 auto;font-size:16px!important;line-height:1.1!important;padding:6px 16px 6px 10px!important;white-space:normal}
+ html body #stage #main :is(.wg-wal,.rbw-wal,.cat-wal,.ssv-wal,.mbl-wal,.tp-chip,.pc-wal){flex:none;height:32px!important;min-height:0!important;align-self:center;padding:2px 9px 2px 3px!important;gap:3px;border-radius:999px!important}
+ html body #stage #main :is(.wg-wal,.rbw-wal,.cat-wal,.ssv-wal,.mbl-wal,.tp-chip,.pc-wal)>:is(img,.gpt-icon,i){width:24px!important;height:24px!important;flex:none}
+ html body #stage #main .wg-top .wg-wal:nth-of-type(1){margin-left:auto}
+ html body #stage #main button:is(.cat-help,.ssv-help,.mbl-help,.rbw-help,.pc-help,.wg-help,.ed-help,.ry-help){flex:none;width:34px!important;height:34px!important;min-width:0!important;min-height:0!important;align-self:center;padding:0!important;border-radius:50%!important}
+ html body #stage #main .tl-top .tl-wallet{margin-left:auto}
+ html body #stage #main .tl-top .tl-ribbon{padding:5px 14px 5px 10px}
+ html body #stage #main .gr-top{flex-wrap:nowrap}
+ html body #stage #main .gr-top .gr-ribbon{padding:4px 10px 4px 5px;font-size:15px}
+ html body #stage #main .gr-top :is(.gr-total,.gr-debug){font-size:12px!important;padding:4px 7px!important;white-space:nowrap}
+ html body #stage #main .comp-top{padding-left:76px!important;justify-content:flex-end;align-items:center;height:48px;gap:5px}
+ html body #stage #main .comp-top strong{margin-right:auto;position:static!important}
+ html body #stage #main .rl-top .rl-ribbon{display:none}
+ html body #stage #main .rl-top{justify-content:flex-end}
+ html body #stage #main .rl-top .rl-chip{height:32px;padding:2px 10px 2px 3px}html body #stage #main .rl-top .rl-chip>:is(.gpt-icon,img){width:24px!important;height:24px!important}
+ html body #stage #main .gl-top{padding-left:76px!important;padding-right:8px!important}html body #stage #main .gl-top h2{font-size:21px!important}
+ body:is([data-screen=cards],[data-screen=more]) #stage>header :is(.logo,.brand){visibility:hidden}
+ /* Album */
+ html body #stage #main .al-head{flex-wrap:wrap;gap:4px 8px;padding:6px 8px!important;position:relative}
+ html body #stage #main .al-head span{flex:1 1 100%;order:3;text-align:left;font-size:13px}
+ html body #stage #main .al-head button.al-q{width:30px;height:30px;min-width:0;min-height:0;margin-left:auto;font-size:16px}
+ html body #stage #main .al-card .al-name{white-space:normal!important;font-size:12px!important;line-height:1.02!important;padding:10px 2px 3px!important;background:linear-gradient(0deg,#000a,#0000)}
+ html body #stage #main .al-src button{min-width:84px;min-height:42px;border-radius:999px}
+ /* Guild: eight pages in two rows */
+ html body #stage #main .satchel-nav.gld-nav{display:grid!important;grid-template-columns:repeat(4,1fr);grid-auto-rows:46px;gap:2px 4px!important;height:auto!important;padding:4px 4px 6px!important}
+ html body #stage #main .satchel-nav.gld-nav button:not([data-back]){width:100%;height:46px;font-size:13px!important;letter-spacing:0;align-content:center}
+ html body #stage #main .satchel-nav.gld-nav :is(.gld-ico,img){width:25px!important;height:25px!important;object-fit:contain;margin:auto}
+ /* Titans */
+ html body #stage #main .ti-tool span{font-size:12px!important;padding:1px 3px;white-space:normal;line-height:1.05;max-width:66px;text-align:center}
+ html body #stage #main .ti-slots{font-size:11px!important;padding:3px 4px;white-space:nowrap}
+ /* Treasure Hunt */
+ html body #stage #main .th-tools span{font-size:12px!important}
+ html body #stage #main .th-dice small{font-size:12px!important;white-space:nowrap}
+ /* Skyward Sprint rewards */
+ html body #stage #main .lr-gains .bag-gain{width:66px!important}
+ html body #stage #main .lr-gains .bag-gain>*{max-width:100%}
+ /* Spirit gear tabs */
+ html body #stage #main .sk2-tab span{font-size:10.5px!important;letter-spacing:-.4px;overflow-wrap:normal!important}
+ /* Wonder Bloom / Starform buttons */
+ html body #stage #main .fm-btns{display:grid!important;grid-template-columns:1fr 1fr;gap:5px;width:100%}
+ html body #stage #main .fm-btns button{min-width:0!important;width:100%;padding:4px!important;font-size:14px!important}
+ /* Prism packs */
+ html body #stage #main .tp-card .tp-x2{position:static!important;justify-self:center;margin:0 0 3px;transform:none!important}
+ html body #stage #main .tp-card .tp-gift{font-size:12px!important;white-space:nowrap;padding:2px 6px}
+ /* Zephyr songs */
+ html body #stage #main .zc-songs{gap:2px}html body #stage #main .zc-sb{padding:2px!important;min-width:0}html body #stage #main .zc-sb small{font-size:11px!important}
+ /* World Map pins */
+ html body #stage #main .pl-map button.pl-pin{padding:3px 6px 4px;border-radius:9px}html body #stage #main .pl-map button.pl-pin b{font-size:12.5px!important}html body #stage #main .pl-map button.pl-pin span{font-size:11.5px!important}
+ html body #stage #main .pl-map button.pl-pin.here{padding-top:20px}
+ /* Vow bar */
+ html body #stage #main .vw-nav{grid-template-columns:repeat(5,1fr)!important}html body #stage #main .vw-nav small{font-size:12px!important;line-height:1.05}
+ html body #stage #main .vw-room .vw-nav small{font-size:12px!important}
+ html body #stage #main .vw-room .vw-top{padding-left:72px!important;gap:3px}
+ html body #stage #main .vw-room .vw-top :is(.vw-chip,.vw-wallet>span){font-size:13px!important;padding:3px 7px 3px 3px!important;gap:2px}
+ html body #stage #main .vw-room .vw-wallet{gap:3px}
+ html body[data-screen=cityCompanion] #stage #main .comp-top strong,html body #stage #main .pc-top .pc-ribbon{display:none!important}
+ html body #stage #main .pc-top .pc-wal:nth-of-type(1){margin-left:auto}
+ html body #stage #main .gl-top{justify-content:flex-start!important}html body #stage #main .gl-top h2{font-size:19px!important;margin:0 auto 0 0!important;white-space:nowrap}
+ html body #stage #main .gl-top :is(.gl-pow,.gl-pill){font-size:13px!important;padding:3px 7px!important;margin:0!important}html body #stage #main .gl-top .gl-pill small{display:none}
+ /* boss halls */
+ html body #stage #main .rl-head{margin-top:8px}
+ html body #stage #main .rl-rew{margin-top:14px}
+ html body #stage #main .rl-rew button.rl-rare{font-size:12px!important;white-space:nowrap;padding:4px 7px}
+ html body #stage #main .rl-sc{height:60px}
+ #stage #main .rl-sc .rl-red{right:4px;font-size:11px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:3px 5px}
+ #stage #main .rl-sc b{font-size:13.5px!important;right:26px;line-height:1.02}
+ /* Skyship berths */
+ html body #stage #main .ssv-berth.empty{flex-direction:column;justify-content:center;gap:1px;text-align:center}
+ html body #stage #main .ssv-berth.empty .ssv-bi{width:26px;height:26px;font-size:17px}
+ html body #stage #main .ssv-berth.empty .ssv-bt{align-items:center}html body #stage #main .ssv-berth.empty small{font-size:11.5px!important;white-space:nowrap}
+ html body #stage #main .ti-slots{flex-direction:column;width:62px;height:auto;align-items:center;gap:0;padding:3px 2px}
+ html body #stage #main .ti-tool span{font-size:11.5px!important;letter-spacing:-.2px}
+ /* Treasure Hunt */
+ html body #stage #main .th-top .th-title b{font-size:19px!important;line-height:1.05}html body #stage #main .th-top .th-title small{display:none}
+ html body #stage #main .th-top{gap:5px}html body #stage #main .th-top .th-wallet{gap:3px}
+ html body #stage #main .th-top :is(.th-time,.th-wallet span){font-size:13px!important;padding:3px 7px 3px 3px!important}html body #stage #main .th-top .th-q{width:32px;height:32px;flex:none}
+ html body #stage #main .th-bar{grid-template-columns:70px minmax(0,1fr) auto!important;gap:6px;padding-left:8px;padding-right:6px}
+ html body #stage #main .th-bar .th-roll{padding:0 6px;min-width:0}html body #stage #main .th-bar .th-roll .th-ico{width:32px;height:32px}
+ html body #stage #main .th-tools{gap:4px}html body #stage #main .th-tools button{width:47px;min-width:0;padding:3px 1px}
+ html body #stage #main .th-dice small{white-space:normal}
+ /* Guild: the two-row bar gets its own height */
+ html body #stage #main .satchel.gld.gld-tabbed,html body #stage #main .satchel.gld.gld-p-academy{grid-template-rows:47px minmax(0,1fr) auto 104px}
+ html body #stage #main .satchel.gld:not(.gld-tabbed):not(.gld-p-academy):not(.ga-room){grid-template-rows:47px minmax(0,1fr) 104px}
+ html body #stage #main .satchel.gld.ga-room{grid-template-rows:47px auto minmax(0,1fr) 104px}html body #stage #main .satchel.gld.ga-room.gv-room{grid-template-rows:47px auto auto minmax(0,1fr) 104px}
+ /* Star Rites altar */
+ html body #stage #main .ra-room .ra-orb{min-width:0}
+ html body #stage #main .ra-room .ra-orb em{font-size:10.5px!important;letter-spacing:0;padding:2px 7px;white-space:normal;max-width:112px;text-align:center;line-height:1.1;border-radius:10px}
+ html body #stage #main .ra-room .ra-orb.grand em{max-width:160px}
+ html body #stage #main .ra-room .ra-orb.side .ra-cp{font-size:11px!important;padding:1px 5px}
+ html body #stage #main .ra-room .ra-top{flex-wrap:wrap;gap:4px;padding-left:72px!important}
+ html body #stage #main .ra-room .ra-top .ra-time{font-size:13px!important;padding:3px 8px;white-space:nowrap;border-radius:999px}
+ html body #stage #main .ra-room .ra-top .rite-feed{display:none}
+ html body #stage #main .ra-room .ra-top .ra-help{width:32px;height:32px;min-width:0;min-height:0}
+ html body #stage #main .ra-room .ra-top .rt-wallet{gap:3px}html body #stage #main .ra-room .ra-top .rt-chip{padding:2px 6px 2px 3px}html body #stage #main .ra-room .ra-top .rt-chip b{font-size:12.5px!important}
+ /* Cloud War */
+ html body #stage #main .cloud-war .cloud-heading{left:76px;right:8px}html body #stage #main .cloud-war .cloud-round{font-size:13px!important;line-height:1.2;padding:4px 10px;text-align:center}html body #stage #main .cloud-war .cloud-round b{font-size:13px!important}
+ html body #stage #main .cwm-float{left:4px;top:70px}
+ html body #stage #main .cloud-war .cloud-carnage{bottom:82px;justify-content:space-between}
+ html body #stage #main .cloud-war .cloud-carnage>span{font-size:12px!important;align-items:center;line-height:1.1;gap:4px}html body #stage #main .cloud-war .cloud-carnage b{font-size:13.5px!important;white-space:nowrap}
+ html body #stage #main .cloud-war .cloud-actions button.cloud-tool{font-size:12.5px!important;line-height:1.05;align-content:start}
+ /* Pet Siege */
+ html body[data-screen=siege] #stage #main .sg-vs{top:10px}html body[data-screen=siege] #stage #main .sg-vs b{font-size:12.5px!important;white-space:nowrap;padding:5px 6px}
+ html body[data-screen=siege] #stage #main .sg-pts{top:38px;left:80px;padding:4px 8px}html body[data-screen=siege] #stage #main .sg-pts>span:first-child{margin-left:0}html body[data-screen=siege] #stage #main .sg-pts span{font-size:12px!important;white-space:nowrap}
+ html body[data-screen=siege] #stage #main .sg-stage{top:72px}
+ /* Gameplay banner, Summon, Schedule, Elite Sale, Dragon Merge */
+ html body[data-screen=cityGameplay] #stage #main .md-banner h2{font-size:21px;top:12%;max-width:66%;line-height:1}
+ html body[data-screen=cityGameplay] #stage #main .md-banner p{bottom:8%;font-size:13.5px!important;max-width:60%;line-height:1.15}
+ html body[data-screen=citySummon] #stage #main .satchel-top strong{display:none}html body[data-screen=citySummon] #stage #main .satchel-top{justify-content:flex-end}
+ .sch-row{grid-template-columns:66px 38px minmax(0,1fr) 74px!important}html body #stage #main .sch-time b{font-size:13.5px!important}html body #stage #main .sch-time small{font-size:11.5px!important}html body #stage #main .sch-st{font-size:12.5px!important;white-space:nowrap}
+ html body[data-screen=eliteSale] #stage #main .el-nav{height:78px;align-items:center}html body[data-screen=eliteSale] #stage #main .el-nav button:not([data-back]){font-size:12.5px!important;line-height:1.05;height:52px;padding:0 3px 2px}
+ body[data-screen=merge] #stage #main .topline{padding-left:70px}body[data-screen=merge] #stage #main .dungeon-back{position:fixed!important;left:10px;top:10px}
+ /* upgrade buttons side by side */
+ html body #stage #main .fm-pots~.wg-up{gap:5px}html body #stage #main .fm-pots~.wg-up button{min-width:0;flex:1 1 0;padding:6px 4px;font-size:14px!important;line-height:1.05}
+ /* Zephyr */
+ html body #stage #main .zc-body{grid-template-columns:minmax(0,1fr) 168px}html body #stage #main .zc-songs .zc-sb{width:54px}html body #stage #main .zc-song{width:42px;height:42px}
+ /* third group */
+ html body #stage #main .sch-row{grid-template-columns:80px 34px minmax(0,1fr) 70px!important;gap:6px;padding:7px 8px}html body #stage #main .sch-art{width:34px;height:34px}html body #stage #main .sch-time b{white-space:nowrap;letter-spacing:-.3px}
+ html body[data-screen=merge] #stage #main>.topline .dungeon-back{transform:none!important;margin:0!important;align-self:center!important;position:static!important;top:auto!important}
+ html body #stage #main .th-top .th-title b{font-size:16px!important}html body #stage #main .th-top :is(.th-time,.th-wallet span){font-size:12.5px!important;padding:3px 5px 3px 2px!important}html body #stage #main .th-top{gap:3px}html body #stage #main .th-top .th-back{margin-right:2px}
+ html body #stage #main .zc-body{grid-template-columns:minmax(0,1fr) 156px}html body #stage #main .zc-songs .zc-sb{width:50px}
+ html body #stage #main .fx-tabs{padding:0 4px!important}html body #stage #main .fx-tabs button{padding:3px 0 2px}html body #stage #main .fx-tabs span{font-size:11.5px!important;letter-spacing:-.4px;line-height:1.1;overflow:visible}
+ html body #stage #main .skp-title{font-size:26px;padding-left:66px}html body #stage #main .skp-head{padding-top:0}
+ html body #stage #main .rr-side{top:70px;gap:5px}html body #stage #main .rr-side button{padding:3px 2px;font-size:12px!important;line-height:1.05;height:auto}html body #stage #main .rr-side button i{font-size:19px;height:22px}
+ html body #stage #main .ww-top{padding-left:66px;gap:5px}html body #stage #main .ww-wallet{gap:3px}html body #stage #main .ww-wallet>span{padding:2px 5px 2px 2px;font-size:12.5px!important}html body #stage #main .ww-wallet>span *{font-size:12.5px!important}
+ html body #stage #main button:is(.ed-q,.ry-q){flex:none;width:36px!important;height:36px!important;min-width:0!important;min-height:0!important;align-self:center;border-radius:50%!important;padding:0!important}
+ html body #stage #main .gd2-tab span{letter-spacing:-.4px}
+ html body #stage #main .pp-passes button span{font-size:11.5px!important;line-height:1}
+ html body #stage #main .bk-title{padding-top:12px;font-size:25px}
+ html body #stage #main .rr-side{top:-58px}
+ html body #stage #main .ww-top .ww-help{width:28px;height:28px;min-width:0;min-height:0}html body #stage #main .ww-wallet>span{padding:2px 4px 2px 1px}
+ html body #stage #main .gd2-tab span{font-size:11px!important;overflow:visible!important}
+ html body #stage #main .sk2-head em{position:static!important}
+ html body #stage #main .satchel-nav:not(.gld-nav):not(.el-nav) button:not([data-back]){font-size:12.5px!important;letter-spacing:-.2px}
+ html body #stage #main .rl-bc b{white-space:normal!important;overflow:hidden;text-overflow:clip!important;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;font:800 11px/1.08 Arial,Helvetica,sans-serif!important;height:auto;max-width:100%;text-align:center}
+}
+/* Relics: the Rainbow Racers' name tag (.rc-name, absolute) had lifted the relic's name onto its stars */
+html body #stage #main .rc-panel .rc-info .rc-name{position:static!important;transform:none!important;left:auto!important;top:auto!important;justify-self:start;max-width:100%}
+/* Gear tiles (2026-12-25): the little black chips are ivory now ("no black frames"); on a phone a tile shows only its tier and its enhancement, so the piece itself can be seen */
+html body #stage #main .equipment-cell :is(.gear-tier,.gear-stars,.gear-enhance,.gear-gems){background:#fffdf4e8!important;color:#5a3a10!important;border:0!important;border-radius:5px;text-shadow:none!important;box-shadow:0 1px 2px #5a3a1040!important}
+html body #stage #main .equipment-cell .gear-enhance{color:#1f7a34!important}
+@media (max-width:560px){
+ html body #stage #main .equipment-cell :is(.gear-stars,.gear-gems,.worn-dot){display:none!important}
+ html body #stage #main .equipment-cell :is(.gear-tier,.gear-enhance){font-size:11px!important;min-width:0;min-height:0;height:14px;line-height:14px;padding:0 3px!important}
+ html body #stage #main .loom .satchel-stack{overflow:visible}html body #stage #main .loom .satchel-stack>b{font-size:11px!important;left:50%;right:auto;bottom:-6px;transform:translateX(-50%);white-space:nowrap;background:#fffdf4;border-radius:6px;padding:1px 4px;color:#3a2a10!important;text-shadow:none!important}
+ html body[data-screen=citySummon] #stage #main .satchel-nav button:not([data-back]){letter-spacing:-.4px;font-size:12px!important}
+ html body #stage #main .cu-room .cu-skillrow{padding-left:5px;padding-right:4px;gap:3px}
+ html body #stage #main .cu-room .cu-sks{gap:2px;flex:0 1 auto;min-width:0}html body #stage #main .cu-room .cu-sks .cu-skill{width:min(9.2cqw,37px);min-width:0;flex:0 1 auto}html body #stage #main .cu-room .cu-sks .cu-sk{width:100%;height:auto;aspect-ratio:1}
+ html body #stage #main .cu-room .cu-chs{padding-left:4px;gap:4px;flex:1 1 0;min-width:0}html body #stage #main .cu-room .cu-chs>button{flex:1 1 0;min-width:0;width:auto}
+ html body #stage #main .ss-room .ss-grid{grid-template-columns:repeat(2,minmax(0,1fr))}html body #stage #main .ss-room .ss-item{min-width:0}
+ body[data-screen=petal] #stage #main h1{font-size:22px!important}
+ /* companion stats in two columns: the companion itself gets the room */
+ html body #stage #main .cu-room .comp-stats{display:grid!important;grid-template-columns:1fr 1fr;gap:2px 10px;align-content:start}
+ html body #stage #main .cu-room .comp-stats>div{display:flex!important;align-items:baseline;gap:4px;padding:3px 4px!important;min-width:0}
+ html body #stage #main .cu-room .comp-stats :is(b,span,em){font:700 13px/1.25 Arial,Helvetica,sans-serif!important;white-space:nowrap}
+ html body #stage #main .cu-room .comp-stats b{margin-right:auto}html body #stage #main .cu-room .comp-stats em{font-size:11.5px!important;letter-spacing:-.3px}
+ html body #stage #main .ps3-head{flex-direction:column!important;align-items:center;width:100%!important;max-width:100%;left:0!important;right:0!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box;gap:5px}
+}

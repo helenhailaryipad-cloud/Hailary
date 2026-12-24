@@ -6635,3 +6635,12 @@ User: "windows lying down and the captions on the phone". On a phone the home ca
 - Every size: the drawer button is captioned "More", the drawer's "!" sits on its icon, the Ranking Rush card's text is 11-15 px, "8/9 left" for Limited.
 - The rest of the pop-ups at 1180 x 820 (192 windows, all screens now looked at): Weekly Calendar in one row a day, short Pet Merge achievements ("Make Ruby Fox · 0/1"), wide Start in Play together, shorter Rite
   rotation, Killing Log, World Map line, Dust Shop head, race reward tiles.
+
+## Rooms on a phone (2026-12-25)
+User: "next, the screens on the phone". All 114 screens looked at 390 x 844 (and probed at 360 x 740); CSS "Rooms on a phone" near the end of `stage.css` (`max-width:560px`).
+- Wallets: on a stage up to 560 px `phoneWallets` (app.js, run by `screenFont`) writes 9M / 900K in the top bars; ribbons, chips and "?" share one line inside the screen.
+- `scrEven` (every size): the labels of one bar share one size (Daily was 15 px beside Lucky Bags at 11). `SCR_OWN` = labels whose own CSS size is meant; add a selector there before sizing a label in CSS, else `screenFont`
+  overrides it with an inline `!important`.
+- Guild bar two rows of four; Titans side tools, Treasure Hunt bar, Skyward Sprint rewards, Skyship berths, Star Rites bubbles, Cloud War / Pet Siege heads, Album head and card names, boss names, prism packs, Schedule rows rebuilt.
+- Gear tiles (every size): the black chips are ivory; on a phone a tile shows only its tier and enhancement. The bag bar says "Crafting". Schedule lines are a few words each.
+- Relics: the name lay on its stars on every device (`.rc-name` clashed with Rainbow Racers' name tag). CSS class names are global too: grep before reusing a short prefix.
