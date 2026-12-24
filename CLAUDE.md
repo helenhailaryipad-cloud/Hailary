@@ -6592,3 +6592,10 @@ User: "continue, everything polished". Measured all 114 screens at rest and the 
 EXP Forest lobby rebuilt (`expLobby`, CSS "EXP Forest lobby" `.xf-*`): painting, "+N EXP" of this run, three party places with the multiplier, six ally cards, one Enter button.
 Mini Games hub: with 14 games the centred column pushed its title and BACK button above the screen; it starts at the top now, five tiles a row (three on a phone).
 Back icon pinned top left in seven more rooms; Advance shows Stats again (Road covered it); the Ranking Rush hint no longer covers Shown / Transform; feed counters are readable.
+
+## Old pages rebuilt, second polish round (2026-12-24)
+Quest Journal (`questBoard`, `questClaimAll`) and Journal (`settings`): one narrow light list `.qj-*` / `.jr-*` without the app header; claimable quests first, "Claim all";
+the Guild bounty pays every finished round at once; the Journal lost its second Hall list and the long cloud text (test tools stay). `faceWhenReady(sel, screen)` (app.js) swaps
+the avatar for the worn look's face once it is cut. EXP Forest ends in the shared `resultShow` (EXP, level bar, Once more). Guardian Hunt: readable name pill, reward numbers
+on their own pills, side icon names on pills. Challenge: tool names on light pills, the map covers a tall phone (`--mw`). Wonder Album: the source of a card on a light pill
+(no "Obtain:"). Wayfarer Quests fills the screen. Companion "+" sits in the upper corner of the feeds.
