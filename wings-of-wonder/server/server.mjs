@@ -157,7 +157,7 @@ function auth(req) {
   if (!tok) fail(401, 'Not signed in');
   const s = db.prepare('SELECT s.acct, a.name, a.mode FROM sessions s JOIN accounts a ON a.id=s.acct WHERE s.tok=?').get(sha(tok));
   if (!s) fail(401, 'Session ended');
-  db.prepare('UPDATE sessions SET seen=? WHERE tok=?').run(now(), sha(tok));
+  db.prepare('UPDATE sessions SET seen=? WHERE tok=? AND seen<?').run(now(), sha(tok), now() - 20e3);
   return { id: s.acct, name: s.name, mode: s.mode };
 }
 function adminOk(req) { if (!ADMIN_KEY) fail(403, 'Admin key is not set on the server'); const k = req.headers['x-admin-key'] || ''; const a = Buffer.from(sha(String(k))), b = Buffer.from(sha(ADMIN_KEY)); if (!crypto.timingSafeEqual(a, b)) fail(403, 'Wrong admin key'); }
@@ -170,6 +170,11 @@ function cleanLook(a) {
   if (!a || typeof a !== 'object') return null; const out = {};
   for (const k of ['c', 'd', 'h', 'w', 'g', 'l', 'm']) if (a[k] !== undefined && /^[a-z0-9-]{1,24}$/.test(String(a[k]))) out[k] = typeof a[k] === 'number' ? a[k] : String(a[k]);
   return out.c ? out : null;
+}
+const PLACE = new Map();
+function cleanPlace(s) {
+  if (!s || typeof s !== 'object' || s.v !== 1 || !/^[a-z]{1,12}$/.test(s.pl || '')) return null; const n = (x, a, b) => Number.isFinite(+x) ? Math.max(a, Math.min(b, +x)) : a > 0 ? a : 0, ap = cleanLook(s.ap); if (!ap) return null;
+  return { v: 1, h: n(s.h, 0, 8) | 0, n: String(s.n || '').slice(0, 24), l: Math.round(n(s.l, 1, 2000)), pw: Math.round(n(s.pw, 0, 1e16)), pl: s.pl, ap, d: s.d < 0 ? -1 : 1, j: n(s.j, 0, 1e6) | 0, s: Number.isInteger(s.s) ? Math.max(-1, Math.min(20, s.s)) : -1, t: n(s.t, 0, 1e15), u: n(s.u, -1, 1), w: n(s.w, -1, 1) };
 }
 function cleanSummary(s) {
   s = s && typeof s === 'object' ? s : {};
@@ -273,6 +278,12 @@ const routes = {
     const a = auth(req), t = now();
     return { players: db.prepare('SELECT c.acct, c.slot, c.summary, c.updated, c.lease_at, a.name AS account, (SELECT MAX(last) FROM active x WHERE x.acct=c.acct AND x.slot=c.slot) AS last FROM chars c JOIN accounts a ON a.id=c.acct WHERE c.rev>0').all()
       .map(r => ({ id: r.acct + ':' + r.slot, mine: r.acct === a.id, slot: r.slot, account: r.account, online: !!r.last && t - r.last < 90e3, updated: r.updated, ...summaryOf(r) })) };
+  },
+  // The home platform: where each hero is right now (kept in memory only, gone after 9 s of silence). The answer = everybody else there.
+  'POST /api/place': (req, b) => {
+    const a = auth(req), slot = slotOf(b.slot), t = now(); leaseOk(a.id, slot, b.lease); const st = cleanPlace(b.st), id = a.id + ':' + slot;
+    if (st) { st.n = String(summaryOf(charRow(a.id, slot)).name || 'Traveller').slice(0, 24); PLACE.set(id, { at: t, acct: a.id, st }); } for (const [k, v] of PLACE) if (t - v.at > 9000) PLACE.delete(k);
+    return { others: st ? [...PLACE].filter(([k, v]) => k !== id && v.st.pl === st.pl).slice(0, 12).map(([k, v]) => ({ id: k, mine: v.acct === a.id, st: v.st })) : [] };
   },
   // Sky Rally: one health pool per appearance. Each fighter reports its own running damage total (only ever raised); the reply
   // is everyone else's damage and how many gathered, so every device takes the same amount off the same boss.

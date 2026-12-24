@@ -116,10 +116,15 @@ if (typeof globalThis !== 'undefined') globalThis.Neighbors = Neighbors;
 const nbShots = new Map();
 let nbTimer = null, nbNow = [], nbBusy = false, nbLast = '';
 function nbOn() { try { return WowSettings.get().others !== 0; } catch { return true; } }
-function nbLive() {
+function nbLive() { return [];   // live players are on the platform now (place.js), AI adventurers in the sky
+}
+function nbLiveOld() {
   if (typeof Online === 'undefined' || !Online.on) return []; const here = placeNow().id;
   return onlineMates().filter(m => m.online && m.pl === here).map(m => ({ id: m.id, name: m.name, ai: false, level: m.level, power: m.power, look: Neighbors.clean(m.ap) })).filter(m => m.look);
 }
+// The scene needs the picture of somebody's look: made with the next round, soon.
+const nbNeed = new Map(); let nbNeedT = 0;
+function nbWant(l) { if (l) nbNeed.set(nbLookKey(l), l); if (nbNeedT || nbBusy) return; nbNeedT = setTimeout(() => { nbNeedT = 0; nbHome(); }, 400); }
 function nbLookKey(l) { return [l.c, l.d, l.h, l.w, l.g, l.l, l.m].map(x => x ?? '').join('|'); }
 // One small picture per look (at most ~560 px high): the figure, and the wings apart so they can beat. Pictures that were loaded only
 // for this are let go again: home must stay light on the iPad.
@@ -131,20 +136,21 @@ function nbBox(cv) {
   return [l * k, t * k, (r + 1) * k, (b + 1) * k, n ? sx / n * k : cv.width / 2];
 }
 async function nbShot(l) {
-  const before = new Set(styleSourceCache.keys()); let body, wing = null, grow = 1;
+  const before = new Set(styleSourceCache.keys()), gallop = l.m && MOVE_STEEDS[l.m], runs = !l.m && l.c === 'archer' && MOVE_LOOKS[l.d + '/' + l.h]; let body, wing = null, grow = 1, rider = null, held = null, fig = null;
   try {
-    if (l.m && l.c === 'archer') { body = await composeMountedCanvas(l.d, l.h, l.m); grow = 1.22; }
+    if (l.m && l.c === 'archer') { body = await composeMountedCanvas(l.d, l.h, l.m); grow = 1.22; if (gallop) { rider = await scRider(l.d, l.h); fig = scFigure(body, 1024, 980, true); } }
     else if (l.m && RIDE_AT.mounts?.[l.m] && RIDE_AT[HERO_ART[l.c].art]?.[l.l]) {
-      const art = HERO_ART[l.c].art, A = RIDE_AT.mounts[l.m], B = RIDE_AT[art][l.l]; body = document.createElement('canvas'); body.width = 1024; body.height = 936; grow = 1.22;
-      for (const [src, cell] of [['male-mounts-' + A[0], A[1]], [art + '-riders-' + B[0], B[1]]]) { const im = await styleImage(artPath(src)); body.getContext('2d').drawImage(im, 1024 * (cell % 4), 936 * (cell >> 2), 1024, 936, 0, 0, 1024, 936); }
+      const art = HERO_ART[l.c].art, A = RIDE_AT.mounts[l.m], B = RIDE_AT[art][l.l]; body = document.createElement('canvas'); body.width = 1024; body.height = 980; grow = 1.22; if (gallop) { rider = document.createElement('canvas'); rider.width = 1024; rider.height = 980; }
+      for (const [src, cell] of [['male-mounts-' + A[0], A[1]], [art + '-riders-' + B[0], B[1]]]) { const im = await styleImage(artPath(src)); body.getContext('2d').drawImage(im, 1024 * (cell % 4), 936 * (cell >> 2), 1024, 936, 0, 44, 1024, 936); if (rider && src.includes('riders')) rider.getContext('2d').drawImage(im, 1024 * (cell % 4), 936 * (cell >> 2), 1024, 936, 0, 44, 1024, 936); } if (gallop) fig = scFigure(body, 1024, 980, true);
     } else if (l.c === 'archer') {
       ensureWardrobeCatalog(); const rest = WonderWardrobe.slots.filter(x => x !== 'wingsBack');
       body = await composeWardrobeCanvas(l.d, l.h, l.w, l.g, '.', rest); wing = await composeWardrobeCanvas(l.d, l.h, l.w, l.g, '.', ['wingsBack']);
+      if (runs) { const w = body.width, h = body.height, core = await composeWardrobeCanvas(l.d, l.h, l.w, l.g, '.', rest.filter(x => !/^weapon|^cloak|^back|^tail/.test(x))), bow = await composeWardrobeCanvas(l.d, l.h, l.w, l.g, '.', ['weapon']), f = scFigure(core, w, h); held = { src: scShrink(bow, w, h, .5).toDataURL('image/webp', .9), fig: f, w, h, glow: scHex2(bowGlow(bow).glowColor), grip: [((w / 2 - 500) / 2 + 396) / (h / 2) - f[0], ((h / 2 - 800) + 377) / (h / 2) - f[1]].map(v => v / f[2]) }; }
     } else { const im = await styleImage(artPath(HERO_ART[l.c].art + '-look-' + l.l)); body = document.createElement('canvas'); body.width = im.naturalWidth; body.height = im.naturalHeight; body.getContext('2d').drawImage(im, 0, 0); grow = 1.06; }
   } finally { for (const k of [...styleSourceCache.keys()]) if (!before.has(k)) styleSourceCache.delete(k); }
   const b = nbBox(body), w = wing ? nbBox(wing) : b, L = Math.max(0, Math.min(b[0], w[0])), T = Math.max(0, Math.min(b[1], w[1])), R = Math.min(body.width, Math.max(b[2], w[2])), B = Math.min(body.height, Math.max(b[3], w[3])), k = Math.min(1, 500 / (b[3] - b[1]));
   const cut = cv => { const c = document.createElement('canvas'); c.width = Math.round((R - L) * k); c.height = Math.round((B - T) * k); const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(cv, L, T, R - L, B - T, 0, 0, c.width, c.height); return c.toDataURL('image/webp', .9); };
-  return { body: cut(body), wing: wing ? cut(wing) : '', ar: (R - L) / (B - T), tall: (B - T) / (b[3] - b[1]) * grow, foot: (b[4] - L) / (R - L), top: (b[1] - T) / (B - T), root: wing ? (w[1] + (w[3] - w[1]) * .55 - T) / (B - T) : .4 };
+  return { grow, fig, held, rider: rider ? scShrink(rider, 1024, 980, .6).toDataURL('image/webp', .9) : '', body: cut(body), wing: wing ? cut(wing) : '', ar: (R - L) / (B - T), tall: (B - T) / (b[3] - b[1]) * grow, foot: (b[4] - L) / (R - L), top: (b[1] - T) / (B - T), root: wing ? (w[1] + (w[3] - w[1]) * .55 - T) / (B - T) : .4 };
 }
 // Called by home() after its own fits, again when a picture is ready, on resize and every 20 s while home is open.
 async function nbHome() {
@@ -152,12 +158,12 @@ async function nbHome() {
   const hud = document.querySelector('#main .city-hud'); if (!hud?.querySelectorAll || !hud.offsetHeight) return;
   if (!nbTimer) nbTimer = setInterval(() => { if (screen === 'home' && !document.hidden) nbHome(); }, 20e3);
   if (!nbOn()) { nbNow = []; return; }
-  nbNow = Neighbors.people(S, placeNow().id, PLACES, Date.now(), nbLive()); nbNoticeSoon();
+  const crowd = [...nbNeed.values()]; nbNeed.clear(); nbNow = Neighbors.people(S, placeNow().id, PLACES, Date.now(), nbLive()); nbNoticeSoon();
   if (nbBusy) return; nbBusy = true;
   try {
     await new Promise(r => setTimeout(r, nbShots.size ? 60 : 900));
-    for (const p of [...nbNow]) { const k = nbLookKey(p.look); if (nbShots.has(k)) continue; if (screen !== 'home' || document.hidden) break; try { nbShots.set(k, await nbShot(p.look)); while (nbShots.size > 12) nbShots.delete(nbShots.keys().next().value); } catch { } }
-  } finally { nbBusy = false; }
+    for (const p of [...crowd.map(look => ({ look })), ...nbNow]) { const k = nbLookKey(p.look); if (nbShots.has(k)) continue; if (screen !== 'home' || document.hidden) break; try { nbShots.set(k, await nbShot(p.look)); while (nbShots.size > 12) nbShots.delete(nbShots.keys().next().value); } catch { } }
+  } finally { nbBusy = false; if (nbNeed.size) nbWant(); }
   nbNoticeSoon();
 }
 // A bubble over a neighbour's head (never blocks a tap).
@@ -175,7 +181,7 @@ function nbNotice() {
   if (rare && who[1]) setTimeout(() => { if (screen === 'home') nbSay(who[1], big[2 + seed % 2]); }, 4700);
 }
 // The card of a neighbour: who, level, power, what they wear, and what can be done.
-function nbPerson(id) { return nbNow.find(p => p.id === id) || null; }
+function nbPerson(id) { return nbNow.find(p => p.id === id) || tgPerson(id); }
 function nbWears(l) {
   const out = []; if (l.t) out.push(['Limited Edition', l.t]); out.push(['Outfit', l.c === 'archer' ? nbLookName('d:' + l.d) : nbLookName('l:' + l.c + '-' + l.l)]);
   if (l.m) out.push(['Mount', nbLookName('m:' + l.m)]); else if (l.g) out.push(['Wings', /^w\d/.test(l.g) ? fashionWing(l.g).name : nbLookName('g:' + l.g)]); return out;
@@ -183,13 +189,13 @@ function nbWears(l) {
 function nbCard(id) {
   const p = nbPerson(id); if (!p) return; const s = nbShots.get(nbLookKey(p.look)), fr = Neighbors.isFriend(S, id), no = Neighbors.flowerWhy(S, id), n = S.nbr?.h?.[id] || 0, cls = Heroes.classes.find?.(c => c.id === p.look.c)?.name || Heroes.classes[p.look.c]?.name || '';
   socialArtVars();
-  popup(`<div class="nb-card"><div class="nb-pic">${s ? `${s.wing ? `<img src="${s.wing}" alt="">` : ''}<img src="${s.body}" alt="">` : ''}</div><h2>${esc(p.name)} <small>${p.ai ? 'AI' : 'Player'}</small></h2><p class="nb-lv">Lv. ${p.level}${cls ? ' · ' + esc(cls) : ''}</p><p class="nb-lv pw">⚔&#xFE0E; ${fmt(p.power)}</p>
+  popup(`<div class="nb-card"><div class="nb-pic">${s ? `${s.wing ? `<img src="${s.wing}" alt="">` : ''}<img src="${s.body}" alt="">` : ''}</div><h2>${esc(p.name)} <small>${p.ai ? 'AI' : p.mine ? 'Your hero' : 'Player'}</small></h2>${p.ai ? '' : `<p class="nb-now">${p.from === 'own' ? 'Nobody plays now · strolls alone' : p.mine ? 'Plays now on your other device' : 'Plays now'}</p>`}<p class="nb-lv">Lv. ${p.level}${cls ? ' · ' + esc(cls) : ''}</p><p class="nb-lv pw">⚔&#xFE0E; ${fmt(p.power)}</p>
    <ul class="nb-wear">${nbWears(p.look).map(([a, b]) => `<li><span>${a}</span><b>${esc(b)}</b></li>`).join('')}</ul>
-   <div class="nb-acts">${p.ai ? `<button class="den-gold" ${no ? 'disabled' : ''} onclick="nbFlower('${id}')">${denPlain}${socIcon(0)}<span>${no || 'Give a flower'}${n ? ` · ${n}` : ''}</span></button><button onclick="nbFriend('${id}')">${denPlain}${socIcon(7)}<span>${fr ? 'Friends ✓' : 'Add friend'}</span></button>` : ''}<button class="nb-block" onclick="nbBlock('${id}')">${denPlain}<span>Block</span></button></div></div>`);
+   <div class="nb-acts">${p.ai ? `<button class="den-gold" ${no ? 'disabled' : ''} onclick="nbFlower('${id}')">${denPlain}${socIcon(0)}<span>${no || 'Give a flower'}${n ? ` · ${n}` : ''}</span></button><button onclick="nbFriend('${id}')">${denPlain}${socIcon(7)}<span>${fr ? 'Friends ✓' : 'Add friend'}</span></button>` : p.from === 'own' ? `<button class="den-gold" onclick="tgPlay(${p.slot})">${denPlain}<span>Play as ${esc(p.name)}</span></button>` : `<div class="nb-words">${Together.words.map((w, i) => `<button onclick="tgSay(${i})">${denPlain}${w}</button>`).join('')}</div>`}${p.mine ? '' : `<button class="nb-block" onclick="nbBlock('${id}')">${denPlain}<span>Block</span></button>`}</div></div>`);
 }
 function nbFlower(id) { const p = nbPerson(id); if (!p || !Neighbors.flower(S, id)) return; if (typeof trailTick === 'function') trailTick('flower'); save(); $('#modal').close(); nbSay(id, Neighbors.pick(Neighbors.thanks, id + Date.now())); }
 function nbFriend(id) { const p = nbPerson(id); if (!p) return; if (Neighbors.isFriend(S, id)) Neighbors.unfriend(S, id); else if (!Neighbors.befriend(S, id, p.name)) { toast('Your friends list is full'); return; } save(); nbCard(id); }
-function nbBlock(id) { const p = nbPerson(id); if (!p) return; Neighbors.block(S, id, p.name); save(); $('#modal').close(); toast(p.name + ' is blocked. Undo it in Friends · Blacklist.'); nbHome(); }
+function nbBlock(id) { const p = nbPerson(id); if (!p) return; Neighbors.block(S, p.who || id, p.name); if (p.from) tg.peers.delete(id); save(); $('#modal').close(); toast(p.name + ' is blocked. Undo it in Friends · Blacklist.'); nbHome(); }
 // Neighbours she befriended or blocked, as rows of the Friends page (gear-ui.js citySocial).
 function nbFriendRows(tab) {
   const list = tab === 'Blacklist' ? S.nbr?.b : tab === 'Friends' ? S.nbr?.f : null; if (!list?.length) return '';

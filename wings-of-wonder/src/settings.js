@@ -5,7 +5,7 @@
 // Autoplay (dungeon auto battle, auto devour). Settings belong to the DEVICE (localStorage `wow-settings`), not to the save.
 const WowSettings = {
   key: 'wow-settings',
-  defaults: { idle: 10, rumors: 0, herald: 1, others: 1, glow: 1, motion: 1, fx: 1, fps: 60, music: 30, sound: 60 },
+  defaults: { idle: 10, rumors: 0, herald: 1, others: 1, glow: 1, motion: 1, fx: 1, fps: 60, meter: 0, music: 30, sound: 60 },
   idles: [3, 10, 30, 0], // minutes without a touch before power saving; 0 = never
   presets: [
     ['saving', 'Power Saving', { glow: 0, motion: 0, fx: 0, fps: 30 }],
@@ -28,7 +28,7 @@ function wowSetApply() {
   const v = WowSettings.get(), h = typeof document !== 'undefined' && document.documentElement;
   if (!h || !h.classList) return;
   h.classList.toggle('fx-noglow', v.glow === 0); h.classList.toggle('fx-still', v.motion === 0 || setIdleOn); h.classList.toggle('no-rumors', v.rumors === 1);
-  window.WOW_FPS = v.fps === 30 ? 30 : 60;
+  window.WOW_FPS = v.fps === 30 ? 30 : 60; window.WOW_METER = v.meter === 1;
   clearInterval(setStillTimer); setStillTimer = 0;
   if (h.classList.contains('fx-still')) { const pause = () => document.querySelectorAll('svg').forEach(s => s.pauseAnimations && s.pauseAnimations()); pause(); setStillTimer = setInterval(pause, 1200); }
   else document.querySelectorAll('svg').forEach(s => s.unpauseAnimations && s.unpauseAnimations());
@@ -69,7 +69,7 @@ function setBody() {
     <h4 class="set-h">Effects</h4>
     ${setRow('Glow and sparkles', setSw(v.glow !== 0, `setPut('glow',${v.glow === 0 ? 1 : 0})`, 'Glow and sparkles'), 'Bow and wing shimmer, pet glow, sparks')}
     ${setRow('Living animations', setSw(v.motion !== 0, `setPut('motion',${v.motion === 0 ? 1 : 0})`, 'Living animations'), 'Breathing, swaying, flapping wings, pets moving')}
-    ${setRow('Battle effects', setSw(v.fx !== 0, `setPut('fx',${v.fx === 0 ? 1 : 0})`, 'Battle effects'), 'Skill flashes, bursts and shaking in fights')}
+    ${setRow('Battle effects', setSw(v.fx !== 0, `setPut('fx',${v.fx === 0 ? 1 : 0})`, 'Battle effects'), 'Skill flashes, bursts and shaking in fights')}${setRow('Show picture rate', setSw(v.meter === 1, `setPut('meter',${v.meter === 1 ? 0 : 1})`, 'Show picture rate'), 'Pictures a second at the bottom of the home screen')}
     <p class="set-note">Fewer effects keep the iPad cooler and help long sessions.</p>`;
   }
   if (setTab === 'auto') {

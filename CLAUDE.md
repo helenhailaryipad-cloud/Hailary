@@ -6562,3 +6562,18 @@ cannot see the others", "all the others should fly in the sky".
   right; run-mid = the frames halfway between, painted from the run sheet), `python3 scripts/build-move.py grove | tabby` (needs opencv-python-headless); the rider alone
   `fit-control-mount-rider` by `scripts/build-rider.py`. Done: the starting look `grove` + hair 11, Silver Tabby. Other looks glide standing; other mounts rock. More looks = three
   paid pictures each: ask the user first. Chat preview: `move-*` in STORE.
+
+## Players together on the platform; lag, bow (2026-12-24)
+User: "the bow disappears when she flies; everything lags and the whole interface jumps left and right; there must be players too, 3-5, each moving their own hero, not crossing;
+if I make two characters, one paid, one free, how can one see the other?"
+- Lag / jumps: `effects.js` wrote `--parallax-x/-y` on the root at EVERY finger move on every screen (removed; never write root variables on pointer events). The scene canvas now lies BEHIND
+  `.city-hud` (sibling in `#main`), which is one still compositing layer: over a moving canvas iPad Safari gives every icon its own layer. A lost WebGL context rebuilds only the canvas, not the
+  page; a changing window size is taken over once it rests (260 ms). The scene lowers its own resolution when pictures stay slower than 25 ms (`sc.qMax`). Settings -> Visual quality "Show picture
+  rate" draws "fps · x resolution · size changes / lost contexts" at the bottom of home: ask her for this line when it lags (a real iPad cannot be tested here).
+- Bow in the front hand while running / flying (`scHeld`, hand points per frame = 7th entry of `MOVE_META[look].run|fly`, measured on the frames).
+- `src/place.js` (`Together`, UI below `TOGETHER_UI`): live players stand, run and fly ON the platform (`scPerson` in live.js), AI adventurers stay in the sky (fewer when people are here). Each device sends its place
+  as shares of its own area, cleaned on arrival; two ways: the chat preview's live `room` capability (everybody with the page open) or the game server `POST /api/place` (memory only). Two on one
+  spot: the later one steps to a free place (`aside`), everybody a little smaller when it fills up (`crowd`). At most 6 live people. Tap = card with six ready phrases (`words`, no free text) and Block.
+- Her OTHER heroes of this account that nobody plays stroll there by themselves (gold name; card "Play as ..."); a hero open on another device is led from that device. One device leads one hero at
+  a time. A roster made on another device fills empty places here (`heroDbInit`). Nothing of this is saved.
+- ALWAYS republish the chat preview with capabilities sample, db, user, assets, room.

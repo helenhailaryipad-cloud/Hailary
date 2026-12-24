@@ -24573,9 +24573,15 @@ html body #modal .nb-acts .nb-block{flex-basis:100%;max-width:130px;min-height:3
 
 /* The home scene (2026-12-24, src/live.js + src/stroll.js): the place, the players, the pets and the hero are one canvas under the icons. */
 .city-hud.sc{touch-action:none}
-.city-hud.sc>.sc-cv{position:absolute;inset:0;width:100%;height:100%;z-index:0;display:block}
+#main>.sc-cv{position:absolute;z-index:0;display:block;pointer-events:none}
+html body #stage #main>.city-hud.sc{background:none!important;z-index:1;transform:translateZ(0)}
 .city-hud.sc::before{content:none!important;display:none!important}
 html body[data-screen=home] #stage #main>.city-hud>button.sc-zoom{position:absolute!important;z-index:6;right:calc(17% + 14px);bottom:27%;width:44px;height:44px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;background:#fffdf4e6;border:1px solid #d8bd7a;color:#6a4a1a;box-shadow:0 2px 6px #2a3a5a26}
 .sc-zoom b{font:800 22px/1 Arial,sans-serif}
 /* The old page-wide mist, rays and sparkles lie behind the scene: off on home (they made the page recalculate its styles every picture). */
 body[data-screen=home]:has(.city-hud.sc) :is(.world-atmosphere,.ambient-sparkles){display:none!important}
+
+/* Players together on the platform (2026-12-24): the card's short words and state line. */
+#modal .nb-card p.nb-now{margin:0 0 4px;color:#5b7a3c;font:700 15px Arial,sans-serif}
+.nb-card .nb-words{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+#modal .nb-card .nb-words button{margin:0;padding:10px 6px;min-height:44px;border:1px solid #e2c987;border-radius:14px;background:linear-gradient(#fffdf6,#f6ecd2);color:#4a3420;font:700 15px Arial,sans-serif;text-shadow:none;box-shadow:none}

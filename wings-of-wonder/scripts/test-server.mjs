@@ -75,6 +75,11 @@ try {
   // Sky Rally pool: two players' damage adds up; the first kill second wins
   const ao = again2, cb = await call('/open', { slot: 0 }, C.token);
   await call('/rally', { app: 900, slot: 0, lease: ao.lease, name: 'Reina', h: 1000, j: 1 }, A2.token);
+  { const st = (u, pl = 'garden') => ({ v: 1, h: 0, n: 'fake name', l: 3, pw: 5, pl, ap: { c: 'archer', d: 'jade', h: 5, x: '<b>' }, d: -1, j: 2, s: 1, t: 9, u, w: 0, evil: 1 });
+    let r = await call('/place', { slot: 0, lease: ao.lease, st: st(.5) }, A2.token); assert.deepEqual(r.others, []); r = await call('/place', { slot: 0, lease: cb.lease, st: st(9) }, C.token);
+    assert.equal(r.others.length, 1); const o = r.others[0]; assert.equal(o.st.u, .5); assert.equal(o.mine, false); assert.equal(o.st.evil, undefined); assert.equal(o.st.ap.x, undefined); assert.notEqual(o.st.n, 'fake name');
+    r = await call('/place', { slot: 0, lease: ao.lease, st: st(0) }, A2.token); assert.equal(r.others[0].st.u, 1); r = await call('/place', { slot: 0, lease: cb.lease, st: st(0, 'grove') }, C.token); assert.deepEqual(r.others, []);
+    assert.equal((await call('/place', { slot: 0, lease: 'nope', st: st(0) }, C.token)).code, 409); ok('home platform: two players see where the other one is, only in the same place, values cleaned'); }
   let rr = await call('/rally', { app: 900, slot: 0, lease: cb.lease, name: 'Third', h: 400, j: 1 }, C.token);
   assert.equal(rr.h, 1000); assert.equal(rr.joined, 1);
   rr = await call('/rally', { app: 900, slot: 0, lease: ao.lease, name: 'Reina', h: 300, j: 1 }, A2.token); assert.equal(rr.h, 400);

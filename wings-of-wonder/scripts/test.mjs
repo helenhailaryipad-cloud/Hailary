@@ -30,7 +30,7 @@ vm.runInContext(fs.readFileSync('src/checkin.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/titles.js','utf8'),context);vm.runInContext(fs.readFileSync('src/forge.js','utf8'),context);vm.runInContext(fs.readFileSync('src/gems.js','utf8'),context);vm.runInContext(fs.readFileSync('src/patron.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/challenge.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/trail.js','utf8'),context);
-vm.runInContext(fs.readFileSync('src/heroes.js','utf8'),context);vm.runInContext(fs.readFileSync('src/tutorial.js','utf8'),context);vm.runInContext(fs.readFileSync('src/guide.js','utf8'),context);vm.runInContext(fs.readFileSync('src/settings.js','utf8'),context);vm.runInContext(fs.readFileSync('src/testlog.js','utf8'),context);vm.runInContext(fs.readFileSync('src/bots.js','utf8'),context);vm.runInContext(fs.readFileSync('src/neighbors.js','utf8'),context);vm.runInContext(fs.readFileSync('src/stroll.js','utf8'),context);vm.runInContext(fs.readFileSync('src/live.js','utf8'),context);vm.runInContext(fs.readFileSync('src/skyrally.js','utf8'),context);vm.runInContext(fs.readFileSync('src/schedule.js','utf8'),context);vm.runInContext(fs.readFileSync('src/audio.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/heroes.js','utf8'),context);vm.runInContext(fs.readFileSync('src/tutorial.js','utf8'),context);vm.runInContext(fs.readFileSync('src/guide.js','utf8'),context);vm.runInContext(fs.readFileSync('src/settings.js','utf8'),context);vm.runInContext(fs.readFileSync('src/testlog.js','utf8'),context);vm.runInContext(fs.readFileSync('src/bots.js','utf8'),context);vm.runInContext(fs.readFileSync('src/neighbors.js','utf8'),context);vm.runInContext(fs.readFileSync('src/stroll.js','utf8'),context);vm.runInContext(fs.readFileSync('src/place.js','utf8'),context);vm.runInContext(fs.readFileSync('src/live.js','utf8'),context);vm.runInContext(fs.readFileSync('src/skyrally.js','utf8'),context);vm.runInContext(fs.readFileSync('src/schedule.js','utf8'),context);vm.runInContext(fs.readFileSync('src/audio.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/app.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/garden.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/realms.js','utf8'),context);
@@ -3583,7 +3583,16 @@ vm.runInContext(`{
  const sky=[250,300,690,470];for(let i=0;i<4;i++)for(let k=0;k<400;k++){const q=F.fly(i,4,(i*.37+.1)%1,k*2.3,sky);if(q.x<240||q.x>700||q.y<280||q.y>490)throw Error('the others stay in the sky '+JSON.stringify(q))}
 }`,context);
 {const J=k=>JSON.parse(vm.runInContext('JSON.stringify('+k+')',context)),there=f=>fs.existsSync('src/assets/generated/'+f+'.webp');
-for(const [look,m] of Object.entries(J('MOVE_META')))for(const k of ['run','fly'])if(!there('move-'+look+'-'+k)||m[k][4].length!==16||m[k][2]>=m[k][0]||m[k][3]>=m[k][1])throw Error('movement sheet '+look+' '+k);
+for(const [look,m] of Object.entries(J('MOVE_META')))for(const k of ['run','fly'])if(!there('move-'+look+'-'+k)||m[k][4].length!==16||m[k][6]?.length!==16||m[k][2]>=m[k][0]||m[k][3]>=m[k][1])throw Error('movement sheet '+look+' '+k);
 for(const [id,m] of Object.entries(J('MOVE_STEEDS')))if(!there('move-'+id+'-run')||m.run[6].length!==16||!vm.runInContext('mounts.some(x=>x.id==='+JSON.stringify(id)+')',context))throw Error('gallop sheet '+id);
 if(!there('fit-control-mount-rider')||!J('Object.values(MOVE_LOOKS).every(x=>MOVE_META[x])'))throw Error('a look without its sheets');}
+vm.runInContext(`{
+ const T=Together,g={l:-200,r:180,t:-370,b:120,floor:-53,B:200},look={c:'archer',d:'grove',h:11,w:13,g:'w0'},m=(o={})=>({v:1,h:0,n:'Mila',l:5,pw:9e5,pl:'garden',ap:look,d:1,j:0,s:-1,t:0,u:0,w:0,...o});
+ for(const [x,y] of [[-200,-370],[90,60],[0,-53],[180,120],[-40,-200]]){const [a,b]=T.unpack(T.pack({x,y},g),g);if(Math.abs(a-x)>.6||Math.abs(b-y)>.6)throw Error('the same place on every screen '+[x,y,a,b])}
+ if(T.clean(null)||T.clean({v:2})||T.clean(m({ap:{c:'nobody'}}))||T.clean(m({pl:'<b>'})))throw Error('a foreign message is refused');
+ const c=T.clean(m({n:'<b>fuck',u:99,w:-7,s:77,l:'x'}));if(c.name!=='Traveller'||c.u!==1||c.w!==-1||c.say!==-1||c.level!==1)throw Error('a message is cleaned '+JSON.stringify(c));
+ const at=[];for(let i=0;i<4;i++){const me={id:'p'+i,x:0,y:0},to=T.aside(me,at,g.B*T.crowd(4),g);if(to){me.x=to[0];me.y=to[1]}at.push(me)}
+ for(const a of at)for(const b of at)if(a!==b&&Math.hypot(a.x-b.x,(a.y-b.y)*2.3)<g.B*T.crowd(4)*.6*.78)throw Error('four players stand apart '+JSON.stringify(at));if(T.aside({id:'a',x:0,y:0},at,g.B,g))throw Error('the first one stays');
+}`,context);
+console.log('PASS: Together on the platform: same place on every screen, foreign messages cleaned, nobody stands on another.');
 console.log('PASS: Home scene: hair lags and settles, the same at any frame rate, the others stay in the sky, every animation sheet is there.');
