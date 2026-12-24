@@ -21,6 +21,8 @@ sheet = Image.open(SRC/'items.webp').convert('RGBA'); cw, ch = sheet.width//4, s
 atlas = Image.new('RGBA', (4*TILE, 4*TILE))
 for n in range(16):
     cut = clean(sheet.crop(((n % 4)*cw, (n//4)*ch, (n % 4+1)*cw, (n//4+1)*ch))); cut.thumbnail((TILE-13, TILE-13), Image.Resampling.LANCZOS)
+    if max(cut.size) < TILE*.7:  # a small painting (Dew of Wisdom) fills its tile like the others (2026-12-24)
+        k = (TILE-13)/max(cut.size); cut = cut.resize((round(cut.width*k), round(cut.height*k)), Image.Resampling.LANCZOS)
     atlas.alpha_composite(cut, ((n % 4)*TILE+(TILE-cut.width)//2, (n//4)*TILE+(TILE-cut.height)//2))
 atlas.save(OUT/'comp-bag-items.webp', quality=95, method=6); print('comp-bag-items', atlas.size, (OUT/'comp-bag-items.webp').stat().st_size)
 maw = clean(Image.open(SRC/'maw.webp'), 60); maw.thumbnail((1024, 1024), Image.Resampling.LANCZOS)

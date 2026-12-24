@@ -1031,9 +1031,9 @@ function riteSteps() {
 function riteAcc() {
   const v = Rites.state(S), rite = Rites.rite(v.ev.period), due = Rites.claimable(S);
   const row = m => { const got = v.ev.got.includes(m.at), ok = v.ev.pulls >= m.at;
-    return `<li class="${got ? 'done' : ok ? 'due' : ''}"><b>Accumulated<small class="${ok ? 'ok' : ''}">${fmt(v.ev.pulls)}/${fmt(m.at)}</small></b><span>${riteStepText(m, rite)}</span>${got ? '<i class="ra-acck">Claimed</i>' : ok ? `<button class="ra-accb" onclick="riteClaim(${m.at})">${denPlain}Claim<b class="ra-accd"></b></button>` : `<button class="ra-accb off" disabled>${denPlain}Claim</button>`}</li>`; };
+    return `<li class="${got ? 'done' : ok ? 'due' : ''}"><b>Pulls<small class="${ok ? 'ok' : ''}">${fmt(v.ev.pulls)}/${fmt(m.at)}</small></b><span>${riteStepText(m, rite)}</span>${got ? '<i class="ra-acck">Claimed</i>' : ok ? `<button class="ra-accb" onclick="riteClaim(${m.at})">${denPlain}Claim<b class="ra-accd"></b></button>` : `<button class="ra-accb off" disabled>${denPlain}Claim</button>`}</li>`; };
   popup(`<div class="rt-pop ra-accpop"><h2>Accumulative Rewards</h2><p>Pulls in ${rite.name} so far: <b>${fmt(v.ev.pulls)}</b>. Claim each reward when you reach it, before the rite ends.</p>
-   <ol class="rt-steps ra-accl">${Rites.milestones(rite).map(row).join('')}<li class="${v.ev.grand ? 'done' : ''}"><b>Accumulated<small class="${v.ev.pulls >= Rites.grandAt ? 'ok' : ''}">${fmt(v.ev.pulls)}/${fmt(Rites.grandAt)}</small></b><span>${riteGrandName(rite)}, certain (if it did not drop earlier)</span><i class="${v.ev.grand ? 'ra-acck' : ''}">${v.ev.grand ? 'Owned' : 'Auto'}</i></li></ol>
+   <ol class="rt-steps ra-accl">${Rites.milestones(rite).map(row).join('')}<li class="${v.ev.grand ? 'done' : ''}"><b>Pulls<small class="${v.ev.pulls >= Rites.grandAt ? 'ok' : ''}">${fmt(v.ev.pulls)}/${fmt(Rites.grandAt)}</small></b><span>${riteGrandName(rite)}, certain (if it did not drop earlier)</span><i class="${v.ev.grand ? 'ra-acck' : ''}">${v.ev.grand ? 'Owned' : 'Auto'}</i></li></ol>
    ${due.length > 1 ? `<button class="primary" onclick="riteClaim()">${denPlain}Claim all (${due.length})</button>` : ''}<button onclick="go('wishwell')">${denPlain}Wishwell goals</button></div>`);
 }
 function ritePick() {

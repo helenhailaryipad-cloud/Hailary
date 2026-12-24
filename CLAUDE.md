@@ -6611,3 +6611,18 @@ User: "Forge, Title and Totem Arena".
 - Totem Arena (`renderIsleArena`, `isleResult`, `.ia2`): the field fills the screen, a light under each totem in its owner's colour, score chips with
   three dots per guild and the clock on top, three picture steps in the lobby, `resultShow` at the end. It pays now: `runTake('isle')` 2 battles a UTC day
   (`islePay` win 600 gold / 40 XP / 60 pearls, loss 200 / 15 / 20; placeholders); it gave nothing before.
+
+## Pop-ups on the phone, second pass (2026-12-24)
+User: "всплывающие окна на телефоне". All ~300 pop-ups opened at 390 x 844 and looked at (then the shared ones at 820 x 1180); CSS block "Pop-ups on a phone,
+second pass" at the end of `stage.css`.
+- Cause of the huge texts: an old `dialog p{font-size:24px}`; paragraphs in dialogs are 17 px (phone 16) now, every dialog uses Arial. New pop-ups need no own paragraph size.
+- `popClear` (app.js, from `popInk`): the first lines of a card get room on the right where they would run under the cross; h2 has 34 px on both sides when centred.
+- Classed lists (`ol` of rankings, records, rewards) use the whole width; no black focus frame around scrolled lists (inputs: gold).
+- Were cut off and fit now: Settings (also on the iPad), Clear Battle Pass (Free / Pass under the chapter), Cloud Shop (3 a row), Devour Gear (whole tiles), Convert (pictures were
+  12 px), partner list of Friendship, companion Synthesize and Offers, acquisition buttons of a material (wrap), Star Rites rates / record / collection, gear bonus rows, pet picker.
+- One look: blue heads (Shield Skills, Ranking Rush, Notice, Burrow Blitz), the red Elite Sale band, the magenta Blossom Vow head, the navy Pet Merge passes and the brown "Undone" buttons
+  ("Not yet" now) are light. Guardian info is always the light card (`inspectBoss` calls `huntPopLight`).
+- Missing pictures fixed: "New system!" cards of Isle Expedition, Sky Rally, Twin Mirage, Elder Glyphs, Relics, Titans, Hallowed Weapon, Aegis (`unlockArt`), Wish Ticket in the Boss Roulette
+  card. Raid results show every item in a grid; the flying "Obtain" lines stay above the card.
+- Same day, iPad (portrait and landscape) pass: counts on small item pictures are one ivory chip in every pop-up (13 px, never two lines; `popFont` leaves corner counts alone), few prize tiles stand in
+  the middle, Hero attributes always one column (the second was cut off in landscape), Cloud War Point Rewards rows read goal | chest | progress, the Dew of Wisdom icon fills its tile (`build-bag-icons.py`).

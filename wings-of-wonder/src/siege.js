@@ -258,13 +258,13 @@ function siegeReport() {
 function siegePoints() {
   const v = S.siege;
   popup(`<div class="sg-pop"><h2>Point Rewards</h2><div class="sg-list">${Siege.pointRewards.map((r, i) => { const got = v.claimed.includes(i), ok = v.points >= r.at;
-    return `<div class="sg-prow"><span class="sg-need">Point<b class="${ok ? 'ok' : ''}">${fmt(Math.min(v.points, r.at))}/${fmt(r.at)}</b></span><div class="pp-gl">${siegeGifts(r.give)}</div><button class="${got ? 'got' : ok ? 'ready' : 'undone'}" ${got || !ok ? 'disabled' : ''} onclick="siegeClaim(${i})">${denPlain}${got ? 'Claimed' : ok ? 'Claim' : 'Undone'}</button></div>`; }).join('')}</div></div>`);
+    return `<div class="sg-prow"><span class="sg-need">Point<b class="${ok ? 'ok' : ''}">${fmt(Math.min(v.points, r.at))}/${fmt(r.at)}</b></span><div class="pp-gl">${siegeGifts(r.give)}</div><button class="${got ? 'got' : ok ? 'ready' : 'undone'}" ${got || !ok ? 'disabled' : ''} onclick="siegeClaim(${i})">${denPlain}${got ? 'Claimed' : ok ? 'Claim' : 'Not yet'}</button></div>`; }).join('')}</div></div>`);
 }
 function siegeClaim(i) { const g = Siege.claimPoint(S.siege, i); if (!g) return; siegePay(g); save(); siegePoints(); toast('Reward claimed'); }
 function siegeQuests() {
   const v = S.siege;
   popup(`<div class="sg-pop"><h2>Siege Quest</h2><div class="sg-list">${Siege.quests.map(q => { const got = v.qdone.includes(q.id), ok = Siege.questDone(v, q);
-    return `<div class="sg-qrow"><b>${q.text} (${Siege.questProgress(v, q)}/${q.need})</b><div class="pp-gl">${siegeGifts(q.give)}</div><button class="${got ? 'got' : ok ? 'ready' : 'undone'}" ${got || !ok ? 'disabled' : ''} onclick="siegeQuest('${q.id}')">${denPlain}${got ? 'Claimed' : ok ? 'Claim' : 'Undone'}</button></div>`; }).join('')}</div><p class="sg-note">Quests reset at 00:00 UTC.</p></div>`);
+    return `<div class="sg-qrow"><b>${q.text} (${Siege.questProgress(v, q)}/${q.need})</b><div class="pp-gl">${siegeGifts(q.give)}</div><button class="${got ? 'got' : ok ? 'ready' : 'undone'}" ${got || !ok ? 'disabled' : ''} onclick="siegeQuest('${q.id}')">${denPlain}${got ? 'Claimed' : ok ? 'Claim' : 'Not yet'}</button></div>`; }).join('')}</div><p class="sg-note">Quests reset at 00:00 UTC.</p></div>`);
 }
 function siegeQuest(id) { const g = Siege.claimQuest(S.siege, id); if (!g) return; siegePay(g); save(); siegeQuests(); toast('Quest reward claimed'); }
 function siegeRanks() {

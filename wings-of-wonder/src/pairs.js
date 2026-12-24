@@ -132,7 +132,7 @@ function showPairs() {
 function preloadPairsArt() { for (let n = 1; n <= Pairs.kinds; n++) { const image = new Image(); image.src = artPath('pairs-tile-' + n); image.decode?.().catch(() => {}); } }
 function pairsRanking() {
   const rows = Pairs.ranking(ADVENTURERS.map(a => a.name), S.pairsBest);
-  modal(`<p class="eyebrow">HARVEST PAIRS</p><h2>Today's best times</h2><ol class="pairs-ranking">${rows.map(r => `<li${r.you ? ' class="you"' : ''}><span>${esc(r.you ? S.name : r.name)}${r.ai ? ' <small>AI</small>' : ''}</span><b>${Pairs.clock(r.seconds)}</b></li>`).join('')}</ol><p><small>Rivals marked AI are simulated adventurers, not other players. Their times change each day.${S.pairsBest ? '' : ' Finish a run to enter the board.'}</small></p>`);
+  modal(`<h2>Today's best times</h2><ol class="pairs-ranking">${rows.map(r => `<li${r.you ? ' class="you"' : ''}><span>${esc(r.you ? S.name : r.name)}${r.ai ? ' <small>AI</small>' : ''}</span><b>${Pairs.clock(r.seconds)}</b></li>`).join('')}</ol><p><small>AI rivals; new times every day.${S.pairsBest ? '' : ' Finish a run to enter the board.'}</small></p>`);
 }
 function openPairsBoard() { if (typeof screenChangedAt !== "undefined") screenChangedAt = Date.now();
   if (game?.running) return;
