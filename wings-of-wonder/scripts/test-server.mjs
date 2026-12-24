@@ -59,12 +59,12 @@ try {
   ok('switching device: the old window cannot overwrite newer progress');
   // isolation: B cannot write or read A's hero (slots are per account)
   const bo = await call('/open', { slot: 0 }, B.token); assert.equal(bo.json, null);
-  await call('/save', { slot: 0, lease: bo.lease, base: 0, op: op(), json: saveOf('Paid hero', 7), sum: { name: 'Paid hero', lv: 1, power: 10 } }, B.token);
+  await call('/save', { slot: 0, lease: bo.lease, base: 0, op: op(), json: saveOf('Paid hero', 7), sum: { name: 'Paid hero', lv: 1, power: 10, pl: 'grove', ap: { c: 'archer', d: 'jade', h: 5, g: 'fashion-wing-32', x: '<b>' } } }, B.token);
   const again2 = await call('/open', { slot: 0 }, A2.token); assert.equal(JSON.parse(again2.json).gold, 250);
   assert.equal((await call('/state', null, 'forged-token')).code, 401);
   ok('one account cannot reach another account\'s save');
   // players list = summaries only
-  const pl = await call('/players', null, C.token); assert.ok(pl.players.length >= 2 && pl.players.every(p => p.json === undefined && p.name)); ok('rankings list: every character, summaries only');
+  const pl = await call('/players', null, C.token); assert.ok(pl.players.length >= 2 && pl.players.every(p => p.json === undefined && p.name)); { const h = pl.players.find(p => p.name === 'Paid hero'); assert.equal(h.pl, 'grove'); assert.deepEqual(h.ap, { c: 'archer', d: 'jade', h: 5, g: 'fashion-wing-32' }); ok('home neighbours: place and look travel in the summary, unknown fields dropped'); } ok('rankings list: every character, summaries only');
   // bad saves
   assert.equal((await call('/save', { slot: 0, lease: again2.lease, base: 2, op: op(), json: '{"version":2}' }, A2.token)).code, 400);
   assert.equal((await call('/save', { slot: 0, lease: again2.lease, base: 2, op: op(), json: saveOf('X', 1, { pad: 'x'.repeat(700000) }) }, A2.token)).code, 413); ok('broken or oversized saves are refused');

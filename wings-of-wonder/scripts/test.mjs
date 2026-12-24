@@ -30,7 +30,7 @@ vm.runInContext(fs.readFileSync('src/checkin.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/titles.js','utf8'),context);vm.runInContext(fs.readFileSync('src/forge.js','utf8'),context);vm.runInContext(fs.readFileSync('src/gems.js','utf8'),context);vm.runInContext(fs.readFileSync('src/patron.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/challenge.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/trail.js','utf8'),context);
-vm.runInContext(fs.readFileSync('src/heroes.js','utf8'),context);vm.runInContext(fs.readFileSync('src/tutorial.js','utf8'),context);vm.runInContext(fs.readFileSync('src/guide.js','utf8'),context);vm.runInContext(fs.readFileSync('src/settings.js','utf8'),context);vm.runInContext(fs.readFileSync('src/testlog.js','utf8'),context);vm.runInContext(fs.readFileSync('src/bots.js','utf8'),context);vm.runInContext(fs.readFileSync('src/skyrally.js','utf8'),context);vm.runInContext(fs.readFileSync('src/schedule.js','utf8'),context);vm.runInContext(fs.readFileSync('src/audio.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/heroes.js','utf8'),context);vm.runInContext(fs.readFileSync('src/tutorial.js','utf8'),context);vm.runInContext(fs.readFileSync('src/guide.js','utf8'),context);vm.runInContext(fs.readFileSync('src/settings.js','utf8'),context);vm.runInContext(fs.readFileSync('src/testlog.js','utf8'),context);vm.runInContext(fs.readFileSync('src/bots.js','utf8'),context);vm.runInContext(fs.readFileSync('src/neighbors.js','utf8'),context);vm.runInContext(fs.readFileSync('src/skyrally.js','utf8'),context);vm.runInContext(fs.readFileSync('src/schedule.js','utf8'),context);vm.runInContext(fs.readFileSync('src/audio.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/app.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/garden.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/realms.js','utf8'),context);
@@ -3548,3 +3548,20 @@ vm.runInContext(`{
  if(!valid(JSON.parse(JSON.stringify(s))))throw Error('save stays valid');
 }`,context);
 console.log('PASS: Chat manners: others\' rude words shown as stars, rules agreed once, rude lines refused and counted (3 = pause, longer each time), contacts / links refused, hide a message, save valid.');
+
+vm.runInContext(`{
+ const N=Neighbors,T=Date.UTC(2026,11,24,12),s={srv:T-20*864e5,name:'Reina'},P=[{id:'garden',lv:1},{id:'grove',lv:15},{id:'fortress',lv:40},{id:'bay',lv:125},{id:'spire',lv:250}];
+ for(const pl of P)for(let k=0;k<12;k++){const now=T+k*1e6,a=N.people(s,pl.id,P,now);
+  if(a.length!==4||a.filter(p=>p.sky).length!==2||new Set(a.map(p=>p.id)).size!==4||!a.every(p=>p.ai&&p.level>=pl.lv&&p.power>0&&N.clean(p.look)))throw Error('four AI people in '+pl.id+' '+JSON.stringify(a.map(p=>[p.name,p.level,p.look])));
+  if(JSON.stringify(a)!==JSON.stringify(N.people(s,pl.id,P,now)))throw Error('same people when asked twice');}
+ if(N.people(s,'garden',P,T).map(p=>p.id).join()===N.people(s,'garden',P,T+3600e3).map(p=>p.id).join())throw Error('people come and go');
+ const live=[1,2].map(i=>({id:'p7:'+i,name:'Live'+i,ai:false,level:50,power:9,look:{c:'archer',d:'grove',h:i,w:14,g:'fashion-wing-32'}})),mix=N.people(s,'garden',P,T,live);
+ if(mix.length!==4||mix[0].ai||mix[1].ai||!mix[2].ai)throw Error('live players come first, bots fill up');
+ const id=N.people(s,'garden',P,T)[0].id;N.block(s,id,'X');if(N.people(s,'garden',P,T).some(p=>p.id===id)||N.befriend(s,id,'X'))throw Error('blocked');N.block(s,id,'X',false);
+ if(!N.befriend(s,id,'X')||!N.isFriend(s,id)||!N.flower(s,id,T)||N.flower(s,id,T)||!N.flower(s,id,T+864e5))throw Error('friend and one flower a day');
+ const l={c:'archer',d:'grove',g:'w0'};if(N.news(s,l)!==null||N.news(s,l)!==null||N.news(s,{...l,g:'fashion-wing-32'})!=='g:fashion-wing-32'||N.news(s,{...l,g:'fashion-wing-32'})!==null||N.news(s,l)!==null)throw Error('a new thing is noticed once');
+ if(!N.valid(s.nbr)||!N.valid(undefined)||N.valid({f:[['<b>','x']]})||N.valid({seen:'x'}))throw Error('save');
+ if(N.clean({c:'nobody'})||N.clean(null)||N.clean({c:'archer',d:'<img>',h:'x',g:'evil'}).g!=='w0')throw Error('looks from the network are checked');
+ const m=N.mine(S);if(!m.c||!N.clean(m))throw Error('her own look is sent');
+}`,context);
+console.log('PASS: Neighbors on home: four people of the place (two in the sky, two on the ground), live players first and AI fill up, block / friend / a flower a day, new things noticed once, network looks checked.');

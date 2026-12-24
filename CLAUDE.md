@@ -6530,3 +6530,19 @@ User: "make a loading screen with this sky" (the app icon's sunset sky). `#boot`
 (landscape) = the icon's sky continued by the image model, `boot-emblem` = the icon's emblem without its sky (`art-source/start/boot-*.png`, `scripts/build-boot-art.py`), a thin
 pale-gold bar and "Loading"; nothing pulses. It fades into the first screen when that is drawn and its pictures are in: at least 1.6 s on the title, no minimum when a reload
 resumes a room, at most 7 s after the game is up, 45 s in all. Not under `WOW_NO_GATE`. The title screen itself is unchanged.
+
+## Neighbors on the home screen (2026-12-24)
+User: "if other heroes are near, are they seen, and can they see you? ... he won the wings: that is not only for himself but to show off, so that somebody sees it"; chose
+"with bots for now". `src/neighbors.js` (rules `Neighbors`, UI below `NEIGHBORS_UI`, CSS "Neighbors on the home screen" `.nb-*`; called by `home()` as `nbHome()` after its fits).
+- Up to four people (`people`) of the same World Map place stand BEHIND her hero (`.city-nb`, z-index 0): two in the sky (winged archers, flying mounts; a little cloud under
+  them), two on the ground (sized by the perspective of her own feet), smaller and paler, gentle sway / wing beat (off with `fx-still` / reduced motion), name + "AI" above. The number
+  does not depend on how full the server is: LIVE players first (`nbLive` from `onlineMates`: online, same place), AI adventurers of bots.js fill up; one spot changes about every
+  9 min (`slotMs`), an AI stays ~2 h in a place it can enter (`placeOf`).
+- `nbPlace` measures every button, caption, pill and her name and puts a person only where nothing is covered (a phone shows 1 + 1; whoever does not fit is not drawn, usually 3 of 4 on the iPad).
+- Looks (`botLook`, new every week): all six classes, ordinary looks for casual bots, showpieces for spenders, holiday costumes while a holiday runs, the Limited Edition wings / mount an AI owns.
+  `nbShot` composes a small picture (figure and wings apart), keeps ten, lets the big source pictures go again (iPad memory).
+- Tap = small card (level, power, what they wear, Give a flower 1 a day per person / 5 a day, Add friend, Block); friends and blocked ones are rows in Friends / Blacklist (`nbFriendRows`). Live players
+  have only Block: friendship and flowers between real players need server work first.
+- Her new wings / outfit / mount are noticed ONCE by a neighbour in a small bubble; showpieces by two, with the name ("Wow, the Aurelian Sunwings!"). Never while a pop-up or the tips are open.
+- Settings -> Basic "Other players" hides them. Optional save `S.nbr {f, b, fl, h, seen}` (`Neighbors.valid`). The online summary sends her place and look (`pl`, `ap`; the server's `cleanLook` keeps short
+  plain ids only, `Neighbors.clean` checks them against the game's lists). Placeholders.

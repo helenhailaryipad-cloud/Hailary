@@ -134,7 +134,8 @@ function onlineRules() {
 }
 function onlineSummary() {
   let sum = {}; try { sum = Heroes.summary(S); } catch { }
-  return { ...sum, clears: S.dungeonWins || 0, defenses: S.defenseWins || 0, merge: S.mergeBest || 0 };
+  let ap; try { ap = Neighbors.mine(S); } catch { }   /* where she is and what she wears: other players see her on their home screen (neighbors.js) */
+  return { ...sum, pl: S.place || 'garden', ap, clears: S.dungeonWins || 0, defenses: S.defenseWins || 0, merge: S.mergeBest || 0 };
 }
 
 // ------------------------------------------------------------------------------------------------- saving
@@ -215,7 +216,7 @@ addEventListener('offline', () => onlineState('offline'));
 // Other players' characters for the Hall of Wonders (summaries only; never another account's save).
 function onlineMates() {
   if (Date.now() - (Online.plAt || 0) > 15e3) { Online.plAt = Date.now(); onlinePlayers(); }
-  return (Online.players || []).filter(p => !(p.mine && p.slot === Online.slot)).map(p => ({ id: 'p' + p.id, name: p.name, level: p.lv || 1, power: p.power || 0, clears: p.clears || 0, defenses: p.defenses || 0, merge: p.merge || 0, face: '', mine: p.mine, online: p.online, account: p.account }));
+  return (Online.players || []).filter(p => !(p.mine && p.slot === Online.slot)).map(p => ({ id: 'p' + p.id, name: p.name, level: p.lv || 1, power: p.power || 0, clears: p.clears || 0, defenses: p.defenses || 0, merge: p.merge || 0, pl: p.pl || 'garden', ap: p.ap, face: '', mine: p.mine, online: p.online, account: p.account }));
 }
 // Sky Rally: report her running damage on this appearance; keep everyone else's for the pool.
 async function onlineRally(a, rec, kill) {

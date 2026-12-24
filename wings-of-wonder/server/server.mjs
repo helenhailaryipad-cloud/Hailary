@@ -165,10 +165,17 @@ const slotOf = v => { const n = Number(v); if (!Number.isInteger(n) || n < 0 || 
 const charRow = (acct, slot) => db.prepare('SELECT * FROM chars WHERE acct=? AND slot=?').get(acct, slot);
 const summaryOf = r => { try { return JSON.parse(r.summary || '{}'); } catch { return {}; } };
 function leaseOk(acct, slot, lease) { const r = charRow(acct, slot); if (!r || !lease || r.lease !== lease) fail(409, 'This hero is open on another device', { why: 'lease', device: r?.device || '' }); return r; }
+// The look other players see on their home screen: short plain ids only (the game checks them against its own lists).
+function cleanLook(a) {
+  if (!a || typeof a !== 'object') return null; const out = {};
+  for (const k of ['c', 'd', 'h', 'w', 'g', 'l', 'm']) if (a[k] !== undefined && /^[a-z0-9-]{1,24}$/.test(String(a[k]))) out[k] = typeof a[k] === 'number' ? a[k] : String(a[k]);
+  return out.c ? out : null;
+}
 function cleanSummary(s) {
   s = s && typeof s === 'object' ? s : {};
   const num = (x, max) => Number.isFinite(+x) ? Math.max(0, Math.min(max, Math.round(+x))) : 0;
-  return { name: String(s.name || '').slice(0, 24), cls: String(s.cls || 'archer').slice(0, 12), lv: num(s.lv, 2000), power: num(s.power, 1e16), look: s.look ? String(s.look).slice(0, 24) : undefined, clears: num(s.clears, 1e9), defenses: num(s.defenses, 1e9), merge: num(s.merge, 1e9) };
+  return { name: String(s.name || '').slice(0, 24), cls: String(s.cls || 'archer').slice(0, 12), lv: num(s.lv, 2000), power: num(s.power, 1e16), look: s.look ? String(s.look).slice(0, 24) : undefined, clears: num(s.clears, 1e9), defenses: num(s.defenses, 1e9), merge: num(s.merge, 1e9),
+    ...(/^[a-z]{1,12}$/.test(s.pl || '') ? { pl: s.pl } : {}), ...(cleanLook(s.ap) ? { ap: cleanLook(s.ap) } : {}) };
 }
 // A save is a JSON object of the game's save format. Checked here: shape, size, version. Suspicious jumps are only flagged.
 function checkSave(json, prev) {
