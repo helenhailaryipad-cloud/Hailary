@@ -1,6 +1,6 @@
 'use strict';
 let pendingRetreat=null;
-function paintGameHTML(selector,html){const node=$(selector);if(node&&node.innerHTML!==html){node.innerHTML=html;node.__wonderPaint=html;}}
+function paintGameHTML(selector,html){const node=$(selector);if(node&&node.__wonderPaint!==html){node.innerHTML=html;node.__wonderPaint=html;}} // compared with what we wrote, never with innerHTML: the browser and screenFont change that, so the HUD was rebuilt on every frame
 // Like paintGameHTML, but compares with the last string it painted (the browser rewrites innerHTML, so a plain compare repaints every frame and eats taps).
 function paintOnce(selector,html){const node=$(selector);if(node&&node.__tdPaint!==html){node.innerHTML=html;node.__tdPaint=html;}}
 function metric(icon,label,value){return `<span class="hud-metric">${uiIcon(icon)}<span><small>${label}</small><b>${value}</b></span></span>`;}
@@ -43,7 +43,7 @@ function updateDefenseControls(){const g=game;if(!g||g.kind!=='defense')return;
 function updateMergeControls(){const g=game;if(!g||g.kind!=='merge')return;const drop=$('#dropEgg'),breeze=$('#mergeBreeze');if(drop){drop.disabled=g.ended||gamePaused||g.cooldown>0;paintGameHTML('#dropEgg',uiIcon('dragon')+(g.cooldown>0?'Ready in '+g.cooldown.toFixed(1)+'s':'Drop egg'));}if(breeze){breeze.disabled=g.ended||gamePaused||g.nudged;paintGameHTML('#mergeBreeze',uiIcon('wind')+(g.nudged?'Breeze used':'Breeze · 1 left'));}const reward=mergeReward(g);paintGameHTML('#finishBtn',uiIcon('gold')+'Collect · '+fmt(reward.gold));const highest=Math.max(0,...g.balls.map(b=>b.k));paintGameHTML('#eggJourney',EGGS.map((egg,k)=>`<span class="evolution-egg ${k<=highest?'discovered':''}" title="${egg.name}"><span class="generated-egg-preview" style="--egg-col:${k%4};--egg-row:${Math.floor(k/4)}"></span><small>${k+1}</small></span>`).join(''));}
 function addImpact(g,x,y,color='#ffe0a0',kind='impact'){if(!motionAllowed())return;g.hitFX=g.hitFX||[];g.hitFX.push({x,y,color,kind,life:.4});if(g.hitFX.length>16)g.hitFX.splice(0,g.hitFX.length-16);}
 function tickImpacts(g,dt){if(g.hitFX)g.hitFX=g.hitFX.filter(p=>(p.life-=dt)>0);}
-function paintImpacts(c,g){if(!motionAllowed())return;c.save();c.globalCompositeOperation='screen';for(const p of g.hitFX||[]){c.globalAlpha=Math.min(1,p.life*4);const size=40+(1-p.life/.4)*55;c.shadowColor=p.color;c.shadowBlur=14;drawRasterFX(c,p.kind,p.x,p.y,size);
+function paintImpacts(c,g){if(!motionAllowed())return;c.save();c.globalCompositeOperation='screen';for(const p of g.hitFX||[]){c.globalAlpha=Math.min(1,p.life*4);const size=Math.round((40+(1-p.life/.4)*55)/6)*6;c.shadowBlur=0;drawRasterFX(c,p.kind,p.x,p.y,size);
     if(p.kind==='impact'){
       const progress=1-p.life/.4;
       c.fillStyle=p.color;

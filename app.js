@@ -1867,25 +1867,31 @@ function miniGameRules(){const p=WonderGear.familiars.find(x=>x.id===ARCADE.pet(
 
 function gameShell(title,sub,controls,arenaActions=''){document.body.dataset.playing=screen;const inDungeon=screen==='dungeon'&&sub.startsWith('DUNGEON'),inSpar=sub.startsWith('FRIENDLY'),inCloud=sub.startsWith('CLOUD WAR'),inRally=sub.startsWith('SKY RALLY');$('#main').innerHTML=`<div class="topline"><button class="dungeon-back" data-back aria-label="${inRally?'Sky Rally · your contribution stays':inCloud?'City · the fight goes on':inDungeon?'Other dungeons':inSpar?'Home':'Mini Games'}" onclick="${inRally?'rallyLeave()':inCloud?'cloudCrawlLeave()':`go('${inDungeon?'dungeons':inSpar?'home':'games'}')`}">‹</button><div><p class="eyebrow">${sub}</p><h1>${title}</h1></div></div><div class="game-layout"><div><div class="game-hud" id="hud"></div><div class="canvas-wrap"><canvas id="game" width="720" height="520" aria-label="${title} touch game"></canvas>${arenaActions}</div></div><aside class="panel game-action-dock"><div class="controls">${controls}</div><p class="rules" id="gameHelp" hidden></p><div class="row game-panel-actions"><button class="help-btn" onclick="showGameHelp()">${uiIcon('quests')}Help</button><button id="pauseBtn" onclick="togglePause()">${uiIcon('pause')}Pause</button><button id="finishBtn" onclick="requestFinish()">${uiIcon('close')}Finish</button></div></aside></div>`}
 function showGameHelp(){if(game&&!game.ended){gamePaused=true;$('#pauseBtn').innerHTML=uiIcon('play')+'Resume'}rulesPop('<h2>How to play</h2><p>'+esc($('#gameHelp').textContent)+'</p><p>Close this window and tap Resume to continue.</p>')}
-function togglePause(){if(!game||game.ended)return;gamePaused=!gamePaused;$('#pauseBtn').innerHTML=uiIcon(gamePaused?'play':'pause')+(gamePaused?'Resume':'Pause')}
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&game&&!game.ended){gamePaused=true;const pb=$('#pauseBtn');if(pb)pb.innerHTML=uiIcon('play')+'Resume'}if(document.hidden&&cloudReady)syncCloud()});
+function togglePause(){if(!game||game.ended)return;gamePaused=!gamePaused;paintGameHTML('#pauseBtn',uiIcon(gamePaused?'play':'pause')+(gamePaused?'Resume':'Pause'))}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&game&&!game.ended){gamePaused=true;paintGameHTML('#pauseBtn',uiIcon('play')+'Resume')}if(document.hidden&&cloudReady)syncCloud()});
 function finishEarly(){if(!game||game.ended)return;if(screen==='vale')endVale(false);else if(screen==='defense')endDefense(false);else if(game.kind==='battle')endBattle(false);else endMerge(false)}
 function motionAllowed(){return !(typeof window.matchMedia==='function'&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)&&!(typeof wowFx==='function'&&!wowFx())}
+// Keeps a fight smooth on a slower iPad (2026-12-24): when pictures take longer than GAME_SLOW_MS on average, the canvas draws a step coarser
+// (never below the logical size); when that does not help (power saving runs at 30 anyway), it goes back and stays. For this visit only.
+const GAME_SLOW_MS=24,GAME_Q_FRAMES=50;let gameQ={max:3,lock:false};
+function gameQStep(st,ms,scale){if(gameQ.lock||window.WOW_FPS===30)return false;st.n++;st.sum+=ms;if(st.n<GAME_Q_FRAMES)return false;const avg=st.sum/st.n;st.n=0;st.sum=0;
+ if(st.was){const was=st.was;st.was=null;if(avg>was.avg*.9){gameQ.max=was.max;gameQ.lock=true;return true}}
+ if(avg<=GAME_SLOW_MS||scale<=1.05)return false;st.was={avg,max:gameQ.max};gameQ.max=Math.max(1,scale*.78);return true}
 function gameLoop(update,draw){
- const canvas=$('#game');
+ const canvas=$('#game');let scaleNow=1;const qs={n:0,sum:0,was:null};
  function fitCanvas(){
   const box=canvas.getBoundingClientRect();
   // full-screen dungeon halls: 720 wide and as tall as the box (crawlView in dungeon-crawl.js)
   if(canvas.dataset?.fit==='crawl'&&box.width>0&&box.height>0)canvas.dataset.h=String(Math.round(Math.max(520,Math.min(1500,720*box.height/box.width))));
   const LW=+canvas.dataset.w||720,LH=+canvas.dataset.h||520;
-  const scale=Math.min(3,Math.max(1,box.width*(window.devicePixelRatio||1)/LW));
+  const scale=scaleNow=Math.min(gameQ.max,Math.max(1,box.width*(window.devicePixelRatio||1)/LW));
   const w=Math.round(LW*scale),h=Math.round(LH*scale);
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
   const ctx=canvas.getContext('2d');ctx.setTransform(w/LW,0,0,h/LH,0,0);
   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
  }
  if(canvas.getContext){fitCanvas();if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(fitCanvas);observer.observe(canvas);canvas._resize=observer;}}
- let prev=0;const frame=t=>{if(!game)return;if(window.WOW_FPS===30&&prev&&t-prev<30){loop=requestAnimationFrame(frame);return}const dt=prev?Math.min((t-prev)/1000,game.kind==='merge'||game.kind==='defense'?.1:.035):0;prev=t;if(!gamePaused&&!game.ended)update(dt);if(!game)return;draw();if(gamePaused){const cv=$('#game'),c=cv.getContext('2d'),LW=+cv.dataset.w||720,LH=+cv.dataset.h||520;c.fillStyle='#eef6fcc4';c.fillRect(0,0,LW,LH);c.fillStyle='#5a3a10';c.font='32px WonderDisplay';c.textAlign='center';c.fillText('Adventure paused',LW/2,LH/2-5);c.fillStyle='#6a5a40';c.font='16px WonderStory';c.fillText('Tap Resume to continue',LW/2,LH/2+30)}loop=requestAnimationFrame(frame)};loop=requestAnimationFrame(frame)}
+ let prev=0;const frame=t=>{if(!game)return;if(window.WOW_FPS===30&&prev&&t-prev<30){loop=requestAnimationFrame(frame);return}if(prev&&t-prev<200&&!gamePaused&&canvas.getContext&&gameQStep(qs,t-prev,scaleNow))fitCanvas();const dt=prev?Math.min((t-prev)/1000,game.kind==='merge'||game.kind==='defense'?.1:.035):0;prev=t;if(!gamePaused&&!game.ended)update(dt);if(!game)return;draw();if(gamePaused){const cv=$('#game'),c=cv.getContext('2d'),LW=+cv.dataset.w||720,LH=+cv.dataset.h||520;c.fillStyle='#eef6fcc4';c.fillRect(0,0,LW,LH);c.fillStyle='#5a3a10';c.font='32px WonderDisplay';c.textAlign='center';c.fillText('Adventure paused',LW/2,LH/2-5);c.fillStyle='#6a5a40';c.font='16px WonderStory';c.fillText('Tap Resume to continue',LW/2,LH/2+30)}loop=requestAnimationFrame(frame)};loop=requestAnimationFrame(frame)}
 const sceneImage=typeof Image!=='undefined'?new Image():null,unitImage=typeof Image!=='undefined'?new Image():null,petImage=typeof Image!=='undefined'?new Image():null;if(sceneImage){sceneImage.src='assets/sunny-garden.webp';unitImage.src='assets/ranger-cartoon.webp';petImage.src='assets/dragon-cartoon.webp'}
 // Castle Defense heroes (2026-12-09, second roster): one colour and one job each; art td2-<hero>-<level>-shoot.
 // damage per hit at level 1, rate = s between attacks, range in canvas px; act coin / drum = no shot (coins / drum boost);

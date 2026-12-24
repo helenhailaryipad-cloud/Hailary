@@ -5063,7 +5063,7 @@ body[data-screen=games] #stage .portal-game-info > button { min-height: 43px; ma
   -webkit-mask-composite: xor;
   mask-composite: exclude;
   pointer-events: none;
-  animation: button-edge-light 2.8s linear infinite;
+  animation: button-edge-light 2.8s linear infinite paused;
 }
 #stage button:not(:disabled,.equipment-cell,.material-cell,.material-summary,.storage-slot,.boss-gate-portrait,.hero-attribute,.party-member)::after {
   content: '';
@@ -5077,7 +5077,7 @@ body[data-screen=games] #stage .portal-game-info > button { min-height: 43px; ma
   background-repeat: no-repeat;
   mix-blend-mode: screen;
   pointer-events: none;
-  animation: button-face-light 2.8s ease-in-out infinite;
+  animation: button-face-light 2.8s ease-in-out infinite paused;
 }
 @keyframes button-edge-light { to { --button-light-angle: 360deg; } }
 @keyframes button-face-light { 0% { background-position: 150% 0; opacity: 0; } 14% { opacity:.8; } 82% { background-position: -50% 0; opacity:.8; } 95%,100% { background-position:-50% 0; opacity:0; } }
@@ -5264,7 +5264,7 @@ body[data-screen=bag] #stage .doll-slot .gear-illustration { width:85%; height:8
 body[data-screen=bag] #stage .doll-slot .worn-dot { display:none; }
 body[data-screen=bag] #stage .doll-actions { left:calc(min(18%,84px) + 3px); right:calc(min(18%,84px) + 3px); }
 @media(prefers-reduced-motion:no-preference){
-  #stage button.equipment-cell::after { content:''; position:absolute; inset:0; pointer-events:none; border-radius:inherit; background:linear-gradient(115deg,transparent 44%,#fff4c552 50%,transparent 56%) 0 0/300% 100% no-repeat; animation:button-face-light 2.8s ease-in-out infinite; z-index:3; }
+  #stage button.equipment-cell::after { content:''; position:absolute; inset:0; pointer-events:none; border-radius:inherit; background:linear-gradient(115deg,transparent 44%,#fff4c552 50%,transparent 56%) 0 0/300% 100% no-repeat; animation:button-face-light 2.8s ease-in-out infinite paused; z-index:3; }
 }
 
 body[data-screen=home]:not([data-playing]) #stage #main { top:env(safe-area-inset-top,0px); }
@@ -11023,8 +11023,8 @@ html body #stage .city-hud .pf2 .pf2-xp u{display:block;height:100%;border-radiu
 html body #stage .city-hud .pf2 .pf2-lv{left:18.6%;top:83.4%;font:900 clamp(9px,2cqw,18px)/1 Georgia,serif;color:#fff;text-shadow:0 1px 2px #000,0 0 6px #6aa8ff}
 html body #stage .city-hud .pf2 .pf2-flame{position:absolute;left:40%;top:12%;width:58%;height:30%;border-radius:50%;background:radial-gradient(ellipse at 70% 60%,#ffb24a88,#ff6a1a33 45%,transparent 70%);mix-blend-mode:screen;pointer-events:none;animation:pf2-flame 1.6s ease-in-out infinite alternate}
 @keyframes pf2-flame{from{opacity:.45;transform:scaleY(.9)}to{opacity:1;transform:scaleY(1.08) translateY(-4%)}}
-html body #stage .city-hud .pf2 .pf2-shine{position:absolute;left:34%;top:39%;width:58%;height:29%;border-radius:40px;overflow:hidden;pointer-events:none}
-html body #stage .city-hud .pf2 .pf2-shine::after{content:'';position:absolute;top:0;bottom:0;left:-30%;width:22%;background:linear-gradient(100deg,transparent,#ffffff55,transparent);animation:pf2-shine 4.5s ease-in-out infinite}
+html body #stage .city-hud .pf2 .pf2-shine{display:none;position:absolute;left:34%;top:39%;width:58%;height:29%;border-radius:40px;overflow:hidden;pointer-events:none}
+html body #stage .city-hud .pf2 .pf2-shine::after{content:'';position:absolute;top:0;bottom:0;left:-30%;width:22%;background:linear-gradient(100deg,transparent,#ffffff55,transparent);}
 @keyframes pf2-shine{0%,55%{left:-30%}100%{left:120%}}
 html body #stage .city-hud button.city-status.pf2{width:33%;top:.3%}
 html body #stage .city-hud .city-rank{left:34.5%}
@@ -19521,7 +19521,7 @@ html body[data-playing=merge] #stage .egg-journey .evolution-egg{min-width:0;dis
 html body[data-playing=merge] #stage #eggJourney .generated-egg-preview{width:clamp(26px,5.2vmin,52px)!important}
 /* Gathering for everyone (2026-12-12): home icon glows while the pool / ball is open; Gathering Chest button. */
 #stage .city-hud .city-extra .gg-home .city-glyph img{filter:drop-shadow(0 2px 3px rgba(40,30,60,.25))}
-#stage .city-hud .city-extra .gg-home.live .city-glyph::before{content:"";position:absolute;inset:-8%;border-radius:50%;background:radial-gradient(circle,rgba(120,235,255,.75),rgba(120,235,255,0) 68%);animation:gg-home-glow 2.6s ease-in-out infinite;pointer-events:none;z-index:-1}
+#stage .city-hud .city-extra .gg-home.live .city-glyph::before{content:"";position:absolute;inset:-8%;border-radius:50%;background:radial-gradient(circle,rgba(120,235,255,.75),rgba(120,235,255,0) 68%);pointer-events:none;z-index:-1}
 #stage .city-hud .city-extra .gg-home .city-glyph{position:relative;isolation:isolate}
 @keyframes gg-home-glow{0%,100%{opacity:.45}50%{opacity:1}}
 @media (prefers-reduced-motion:reduce){#stage .city-hud .city-extra .gg-home.live .city-glyph::before{animation:none;opacity:.8}}
@@ -19730,7 +19730,7 @@ html body[data-playing] #stage #main .crawl-actions #skillBurst .skill-art-icon{
 html body[data-playing] #stage #main .crawl-actions #skillVolley .skill-art-icon{animation-delay:1.2s}
 html body[data-playing] #stage #main .crawl-actions #skillRain .skill-art-icon{animation-delay:1.6s}
 html body[data-playing] #stage #main .crawl-actions :is(#skillFalcon,#skillThorn,#skillComet) .skill-art-icon{animation-delay:2s}
-@keyframes skill-press{0%,62%,100%{transform:scale(1);filter:brightness(1) drop-shadow(0 3px 5px #3a2a1055)}70%{transform:scale(.86) translateY(2px);filter:brightness(.82) drop-shadow(0 1px 1px #3a2a1066)}80%{transform:scale(1.05);filter:brightness(1.12) drop-shadow(0 4px 8px #ffd34a88)}88%{transform:scale(1)}}
+@keyframes skill-press{0%,62%,100%{transform:scale(1)}70%{transform:scale(.86) translateY(2px)}80%{transform:scale(1.05)}88%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){html body[data-playing] #stage #main .crawl-actions :is(.skill-chip,.skill-main) .skill-art-icon{animation:none}}
 /* Attack button answers every tap: a gold ring bursts from it (world.js adds .fired) */
 html body[data-playing] #stage #main .crawl-actions button.skill-main::after{content:''!important;display:block!important;position:absolute!important;inset:4%!important;border-radius:50%!important;pointer-events:none;opacity:0;background:none!important;border:0!important}
@@ -24585,3 +24585,78 @@ body[data-screen=home]:has(.city-hud.sc) :is(.world-atmosphere,.ambient-sparkles
 #modal .nb-card p.nb-now{margin:0 0 4px;color:#5b7a3c;font:700 15px Arial,sans-serif}
 .nb-card .nb-words{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
 #modal .nb-card .nb-words button{margin:0;padding:10px 6px;min-height:44px;border:1px solid #e2c987;border-radius:14px;background:linear-gradient(#fffdf6,#f6ecd2);color:#4a3420;font:700 15px Arial,sans-serif;text-shadow:none;box-shadow:none}
+
+/* EXP Forest lobby (2026-12-24): one full screen, the painting on top, big faces, one button */
+body[data-screen=expLobby] #stage{width:min(100%,86dvh)!important;max-width:none!important}
+body[data-screen=expLobby] #stage>:is(header,nav,footer),body[data-screen=expLobby] .return-to-menu{display:none!important}
+html body[data-screen=expLobby] #stage>#main{inset:0!important;width:100%!important;height:100%!important;display:block!important;padding:0!important;overflow:hidden;background:linear-gradient(#dcecff,#f4efff 45%,#fff7ea)}
+.xf-room{position:absolute;inset:0;container-type:size;display:flex;flex-direction:column;gap:min(1.4cqh,14px);padding:min(1.2cqh,12px) min(3cqw,22px) max(16px,env(safe-area-inset-bottom));box-sizing:border-box;font-family:Arial,sans-serif;color:#4a3410}
+.xf-top{display:flex;align-items:center;gap:12px;min-height:60px;padding-left:66px}
+#main .xf-top h1{flex:1;margin:0;font:900 clamp(24px,4.4cqw,36px)/1.1 Georgia,serif;color:#5a3a78;text-shadow:none;text-align:left}
+.xf-left{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:99px;background:#fffdf6;border:1.5px solid #e2c47a;font-weight:800;font-size:17px;color:#2f7a3a;white-space:nowrap}
+.xf-left.none{color:#a0462a}
+.xf-pic{position:relative;flex:1 1 30cqh;min-height:20cqh;border-radius:20px;background:center 35%/cover;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #e2c47a,0 6px 18px #6a4a9a33}
+.xf-gain{position:absolute;left:50%;bottom:min(2cqh,16px);translate:-50% 0;display:flex;flex-direction:column;align-items:center;padding:8px 26px;border-radius:18px;background:#fffdf6ee;border:1.5px solid #e2c47a;white-space:nowrap}
+#main .xf-gain small{font:700 15px Arial;color:#6a5a8a}#main .xf-gain b{font:900 clamp(24px,5cqw,40px)/1.1 Arial;color:#b85a10}
+.xf-party{display:grid;grid-template-columns:repeat(3,1fr) .7fr;gap:min(2cqw,14px);max-width:640px;width:100%;margin:0 auto}
+html body #stage #main .xf-slot{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:0;margin:0;padding:min(1cqh,10px) 4px;border-radius:16px;background:#ffffff80;border:1.5px dashed #c9b6e4;color:#4a3410;box-shadow:none;font:inherit}
+html body #stage #main .xf-slot.on{background:#fffdf6;border:1.5px solid #e2c47a}
+#main .xf-slot b,#main .xf-ally b{font:800 17px/1.15 Arial;color:#4a3410;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#main .xf-slot small,#main .xf-ally small{font:700 14px/1.15 Arial;color:#6a5a8a;white-space:nowrap}
+.xf-face{display:block;width:min(8.5cqh,13cqw,84px);height:min(8.5cqh,13cqw,84px);border-radius:50%;box-shadow:0 0 0 2px #fff,0 0 0 4px #e2bf6e;margin:3px;overflow:hidden;background:radial-gradient(circle at 50% 35%,#fff,#e6f0fb)}
+html body #stage #main .xf-face .portrait-badge{display:block;width:100%;height:100%;border:0;border-radius:50%;box-shadow:none;margin:0}
+.xf-face.empty{display:grid;place-items:center;font:700 34px/1 Arial;color:#a98fd0;background:#fff;box-shadow:0 0 0 2px #d9cbee}
+.xf-mul{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:16px;background:linear-gradient(#e9dcff,#d6c4f6)}
+#main .xf-mul b{font:900 clamp(24px,4.6cqw,36px)/1 Arial;color:#5a35a0}#main .xf-mul small{font:800 15px Arial;color:#5a35a0}
+#main .xf-room h2{margin:0;text-align:center;font:800 19px Arial;color:#5a3a78;text-shadow:none}
+.xf-allies{display:grid;grid-template-columns:repeat(3,1fr);gap:min(1.4cqh,12px) min(2cqw,14px);max-width:640px;width:100%;margin:0 auto}
+html body #stage #main button.xf-ally{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;min-height:0;height:auto;margin:0;padding:min(1cqh,10px) 4px;border-radius:16px;background:#fffdf6;border:1.5px solid #e6d6ae;box-shadow:0 2px 6px #8a6a1a22;text-shadow:none}
+html body #stage #main button.xf-ally.on{background:linear-gradient(#fff6cf,#fbe3a0);border-color:#e0a93a}
+#main .xf-ally>i{position:absolute;right:8px;top:8px;width:26px;height:26px;border-radius:50%;background:#3f9a4f;color:#fff;font:900 16px/26px Arial;text-align:center}
+html body #stage #main button.xf-go{align-self:center;width:min(100%,420px);min-height:min(7.4cqh,64px);margin:0;border-radius:99px;background:linear-gradient(#fff3bf,#f3cf6c);border:2px solid #d9a93f;box-shadow:0 3px 0 #c9983a;color:#5a3408;font:900 clamp(20px,3.6cqw,26px)/1 Arial;text-shadow:none}
+html body #stage #main button.xf-go:disabled{background:#ece6da;border-color:#cfc4ae;box-shadow:none;color:#8a7a60}
+.xf-room button::before,.xf-room button:not([data-back])::after{display:none!important}
+.xf-room button>svg{display:none}
+@media (max-width:560px){#main .xf-slot b,#main .xf-ally b{font-size:15px}#main .xf-slot small,#main .xf-ally small{font-size:12px}.xf-room{gap:9px}}
+/* Advance: Stats stands above Road (its place was overruled, so Road covered it) */
+html body #stage #main .av-room button.av-statsbtn:not(.av-roadbtn){bottom:calc(5% + min(13cqw,8.4cqh))}
+#main .av-stage>.av-rw{bottom:calc(7% + 2*min(13cqw,8.4cqh))}
+/* Crownfall Vale: the dock is as tall as its buttons */
+html body[data-screen=vale] #stage #main .game-action-dock{align-self:start!important;justify-content:flex-start!important}
+html body[data-screen=vale] #stage #main .game-action-dock .controls{flex:none!important}
+/* Room of the day hint never lies on the Shown / Transform disc */
+html body #stage #main .wg-stage .rr-hint{top:min(10cqw,6.8cqh)}
+html body #stage #main .wg-stage:has(.rr-hint) .wg-side{top:min(21.5cqw,14.7cqh)!important}
+@media (max-width:560px){html body #stage #main .wg-stage .rr-hint.off{width:31cqw;font-size:11px;padding:.4em .3em .6em}html body #stage #main .wg-stage .rr-hint.off small{display:none}html body #stage #main .wg-stage:has(.rr-hint) .wg-side{top:26cqw!important}}
+/* Feed tile counters: dark digits on a small ivory pill (pale lilac on a dark picture could not be read) */
+html body #stage #main .wg-fe small{left:50%;right:auto;bottom:-3px;translate:-50% 0;padding:1px 5px;border-radius:99px;background:#fffdf6ee;color:#5a3a12;text-shadow:none;line-height:1.15;white-space:nowrap;z-index:1}
+/* Wing Atelier: back in the corner, every number right after its name */
+#main .atl-top{position:relative}#main .atl-top [data-back]{position:absolute!important;left:0;top:0;margin:0}
+#main .atl-stats{grid-template-columns:max-content max-content;justify-content:start;gap:6px 40px}
+#main .atl-stats li{display:grid;grid-template-columns:130px auto;gap:8px;font-size:16px}#main .atl-stats span{flex:none}
+@media (max-width:560px){#main .atl-stats{gap:5px 16px}#main .atl-stats li{grid-template-columns:auto auto}}
+/* Six more rooms whose back icon stood away from the corner (2026-12-24) */
+html body:is([data-screen=expLobby],[data-screen=cityTrail],[data-screen=editions],[data-screen=shipRoom],[data-screen=skyPass],[data-screen=testJournal],[data-screen=huntHall],[data-screen=wingAtelier],[data-screen=games]) #stage #main button[data-back][data-back][data-back][data-back]{position:fixed!important;top:10px!important;left:calc(var(--stl,0px) + 10px)!important;right:auto!important;bottom:auto!important;margin:0!important;z-index:60!important;transform:none!important}
+.xf-face>img{display:block;width:100%;height:100%;object-fit:cover}
+/* Mini Games hub (2026-12-24): with fourteen games the centred column grew past the screen, so the title and the BACK button were above the top edge.
+   It starts at the top now, scrolls if it must, and has five tiles a row on the iPad (three on a phone). */
+body[data-screen=games] #stage #main>.mg-hub{justify-content:flex-start!important;height:100%!important;flex:1 1 auto!important;overflow-y:auto;scrollbar-width:none;padding-bottom:max(22px,env(safe-area-inset-bottom))!important}
+body[data-screen=games] #stage #main .mg-hub>*{flex:none}
+body[data-screen=games] #stage #main .mg-head{min-height:62px;padding-left:66px}
+@media (min-width:641px){body[data-screen=games] #stage #main>.mg-hub{width:min(790px,100%)!important}body[data-screen=games] #stage #main .mg-grid>.mg-tile{width:calc((100% - 41px)/5)!important}}
+@media (max-width:640px){body[data-screen=games] #stage #main .mg-grid>.mg-tile{width:calc((100% - 21px)/3)!important}}
+/* Gear Hunt: no strip of sky above the hall; the wallet makes room for the back icon */
+body[data-screen=huntHall] #stage>#main{inset:0!important;width:100%!important;height:100%!important}
+#main .hh-room{height:100%}#main .hh-top{min-height:62px;padding-left:76px}
+/* Upgrade rooms on a phone: five skills and three feeds fit their row, round and whole */
+@media (max-width:560px){
+ html body #stage #main .wg-skills{gap:3px}html body #stage #main .wg-skills>*{width:9.6cqw!important;height:9.6cqw!important;min-width:0;flex:none}
+ html body #stage #main .wg-feathers{gap:7px}html body #stage #main .wg-fe{width:11.4cqw!important;height:11.4cqw!important}
+ html body #stage #main .wg-fe small{left:-2px;translate:0;font-size:9.5px!important;padding:1px 3px}
+ html body #stage #main .wg-fe .qf-plus{width:20px;height:20px;right:-6px;top:-6px;bottom:auto;font-size:15px}
+}
+@media (max-width:560px){
+ html body #stage #main .wg-skills>*{min-height:0!important}
+ body[data-screen=games] #stage #main .mg-event{aspect-ratio:auto!important;height:auto!important;min-height:210px!important}
+ body[data-screen=games] #stage #main .mg-event .mg-prize small{display:none}
+}

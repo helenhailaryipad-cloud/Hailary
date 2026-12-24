@@ -215,7 +215,7 @@ function startVale(){
  gameLoop(dt=>{
   const result=advanceVale(g,dt);
   const k=g.keeps[g.selected],btn=$('#valeUpgrade'),cost=k?.tier===1?8:16;
-  btn.disabled=!k||k.tier===3||k.n<=cost;btn.classList.toggle('idle',!k);
+  const off=!k||k.tier===3||k.n<=cost;if(btn.disabled!==off)btn.disabled=off;btn.classList.toggle('idle',!k);
   paintGameHTML('#valeUpgrade',!k?'Choose your building to upgrade':k.tier===3?'Fully upgraded':'Upgrade · '+cost+' troops');
   paintGameHTML('#valeStatus',k?VALE_ROLES[k.type]+' · Tier '+k.tier+' / 3 · '+({castle:'Large garrison',village:'Fast recruitment',tower:'Fires on passing enemies'}[k.type]):'Drag to march · tap yours to upgrade');
   paintGameHTML('#hud','<strong>Lv. '+(stage+1)+' · '+VALE_MAPS[stage].name+'</strong><strong>Jade '+g.keeps.filter(k=>k.side===1).length+' · Ruby '+g.keeps.filter(k=>k.side===2).length+'</strong>');
