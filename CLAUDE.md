@@ -6557,3 +6557,14 @@ dragged finger shows a joystick under it, a tap on her = a jump. Buttons, neighb
 - 13 s without a touch: a short stroll of her own, then back to her place (not while a pop-up, bubble or the tips are open, nor with Living animations off). One-time hint toast
   (`wow-stroll-hint`). No save fields. Neighbours are placed around her usual place wherever she is.
 - Not built: walking in other rooms / the Cloud War map; neighbours do not walk; real leg steps would need painted walk frames for every outfit.
+
+## Living figure, she flies (2026-12-24)
+User about the first stroll (hops, mirrored card): "honestly not great, like some children's pop-up book; let us try it differently". REPLACES the hop / mirror parts above.
+- `src/live.js` (rules `LiveFig`, UI below `LIVE_UI`, CSS "Living figure" `.lfg*`): on home the hero (any outfit, class, mount) is drawn by WebGL on a 40 x 56 net that bends
+  every frame over the pictures' place (`lfgAttach`; the `<img>`s stay hidden under it and come back without WebGL, on context loss, with Living animations off / reduced motion).
+  Vertex shader `bend`: breathing, weight shift, head tilt, depth in a turn, legs that trail and draw up in the air, cloth / hair breeze and lag; `ridden`: a mount's legs, back, tail,
+  head, rider. Springs `LiveFig.step`. Reina's back hair, cloak and tail are a softer layer of their own (`lfgLayers`), the bow hangs rigid on her fist (`rigid`). Wings (DOM halves)
+  follow `LiveFig.wing` through `--wl / --wls / --wr / --wrs`. 30 pictures a second at rest, 60 on the way. No white paper rim on the hero any more.
+- `src/stroll.js`: she FLIES (slow start and stop, lean 15 deg), up into the sky too (`g.floor` = far edge of the circle, `Stroll.ground`); let go in the sky she hovers 1.1 s and
+  glides down; a tap on her = one soar. Shadow on the ground `strollShade`, the background shifts a little like a camera (`--camx / --camy`). Only a mount turns round, in one
+  bound; pets glide, never mirrored. RULE: no hopping and no page-turn flips for painted figures; bend them instead.

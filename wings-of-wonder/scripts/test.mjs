@@ -30,7 +30,7 @@ vm.runInContext(fs.readFileSync('src/checkin.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/titles.js','utf8'),context);vm.runInContext(fs.readFileSync('src/forge.js','utf8'),context);vm.runInContext(fs.readFileSync('src/gems.js','utf8'),context);vm.runInContext(fs.readFileSync('src/patron.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/challenge.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/trail.js','utf8'),context);
-vm.runInContext(fs.readFileSync('src/heroes.js','utf8'),context);vm.runInContext(fs.readFileSync('src/tutorial.js','utf8'),context);vm.runInContext(fs.readFileSync('src/guide.js','utf8'),context);vm.runInContext(fs.readFileSync('src/settings.js','utf8'),context);vm.runInContext(fs.readFileSync('src/testlog.js','utf8'),context);vm.runInContext(fs.readFileSync('src/bots.js','utf8'),context);vm.runInContext(fs.readFileSync('src/neighbors.js','utf8'),context);vm.runInContext(fs.readFileSync('src/stroll.js','utf8'),context);vm.runInContext(fs.readFileSync('src/skyrally.js','utf8'),context);vm.runInContext(fs.readFileSync('src/schedule.js','utf8'),context);vm.runInContext(fs.readFileSync('src/audio.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/heroes.js','utf8'),context);vm.runInContext(fs.readFileSync('src/tutorial.js','utf8'),context);vm.runInContext(fs.readFileSync('src/guide.js','utf8'),context);vm.runInContext(fs.readFileSync('src/settings.js','utf8'),context);vm.runInContext(fs.readFileSync('src/testlog.js','utf8'),context);vm.runInContext(fs.readFileSync('src/bots.js','utf8'),context);vm.runInContext(fs.readFileSync('src/neighbors.js','utf8'),context);vm.runInContext(fs.readFileSync('src/stroll.js','utf8'),context);vm.runInContext(fs.readFileSync('src/live.js','utf8'),context);vm.runInContext(fs.readFileSync('src/skyrally.js','utf8'),context);vm.runInContext(fs.readFileSync('src/schedule.js','utf8'),context);vm.runInContext(fs.readFileSync('src/audio.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/app.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/garden.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/realms.js','utf8'),context);
@@ -3567,10 +3567,20 @@ vm.runInContext(`{
 console.log('PASS: Neighbors on home: four people of the place (two in the sky, two on the ground), live players first and AI fill up, block / friend / a flower a day, new things noticed once, network looks checked.');
 
 vm.runInContext(`{
- const T=Stroll,a={l:-100,r:150,t:-30,b:90},mk=()=>({x:0,y:0,vx:0,vy:0,dir:1,go:0});let p=mk();
+ const T=Stroll,a={l:-100,r:150,t:-30,b:90,floor:-10},mk=()=>({x:0,y:0,vx:0,vy:0,dir:1,go:0});let p=mk();
  for(let i=0;i<240;i++)T.step(p,1,1,1/60,800,a);if(p.x!==150||p.y!==90||p.dir!==1||p.go!==0)throw Error('she stops at the edge of the area '+JSON.stringify(p));
  p=mk();for(let i=0;i<10;i++)T.step(p,-1,0,1/60,800,a);if(p.dir!==-1||p.x>=0||p.go<=0)throw Error('turns and goes left');
  p=mk();let n=0;for(;n<600;n++){const w=T.toward(p,-80,40,800);if(!w[0]&&!w[1])break;T.step(p,w[0],w[1],1/60,800,a)}if(n>=600||Math.hypot(p.x+80,p.y-40)>9)throw Error('arrives where she was sent '+n+JSON.stringify(p));
  if(!(T.scaleAt(90,370)>1&&T.scaleAt(-30,370)<1))throw Error('nearer is bigger');
+ if(T.ground(-200,a)!==-10||T.ground(40,a)!==40)throw Error('in the sky her shadow stays at the far edge of the circle');
 }`,context);
 console.log('PASS: Stroll on home: goes where she is sent, turns, stays inside her area, nearer is bigger.');
+
+vm.runInContext(`{
+ const F=LiveFig,go={vx:1,vy:0,air:1,go:1,ride:false},no={vx:0,vy:0,air:0,go:0,ride:false};let s=F.fresh();
+ for(let i=0;i<90;i++)F.step(s,go,1/60);if(!(s.leg<-.8&&s.hair<-.7&&s.yaw>.8&&s.air>.95))throw Error('legs and hair trail, she turns into the flight '+JSON.stringify(s));
+ let over=0;for(let i=0;i<240;i++){F.step(s,no,1/60);over=Math.max(over,s.hair)}if(!(over>.05)||Math.abs(s.hair)>.02||Math.abs(s.leg)>.02||s.air>.01)throw Error('hair swings past and settles '+over+JSON.stringify(s));
+ const a=F.fresh(),b=F.fresh();for(let i=0;i<60;i++)F.step(a,go,1/60);for(let i=0;i<20;i++)F.step(b,go,1/20);if(Math.abs(a.leg-b.leg)>.03||Math.abs(a.hair-b.hair)>.03)throw Error('the same at 60 and 20 pictures a second');
+ F.step(s,go,30);if(!Object.values(s).every(Number.isFinite))throw Error('a long pause breaks nothing');for(const v of [F.wing(s).l,F.wing(s).r])if(!v.every(Number.isFinite)||v[1]<.5||v[1]>1.3)throw Error('wings');
+}`,context);
+console.log('PASS: Living figure: hair and legs lag and settle, the same at any frame rate, a pause breaks nothing.');
