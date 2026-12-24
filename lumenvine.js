@@ -163,7 +163,7 @@ function vineCrystal(id) {
   const f = Lumenvine.crystal(id), it = WonderGear.bagItemById[id], have = Lumenvine.have(S, id), left = Lumenvine.crystalLeft(S, id), why = Lumenvine.crystalWhy(S, id), lv = Lumenvine.level(S);
   const gv = Object.entries(f.give).map(([k, n]) => `${vineStat(k)} +${vineVal(k, n)}`).join(', ') + (f.pct ? `, Bloom Bonus +${f.pct}%` : '');
   popup(`<div class="wg-pop"><div class="wg-ph r-${it.rarity}">${bagIcon(id)}<div><b>${f.name}</b><small>In use ${fmt(Lumenvine.used(S, id))}/${fmt(Lumenvine.cap(f, lv))}</small></div></div>
-   <p>After use, for good: <b>${gv}</b>. Reach Lumenvine Lv.${Lumenvine.nextCapLv(lv)} to raise the limit.</p><p class="wg-small">In the bag: ${fmt(have)} · Blossom Grove (Gameplay, Material) gives them.</p>
+   <p>After use, for good: <b>${gv}</b>. Reach Wonder Bloom Lv.${Lumenvine.nextCapLv(lv)} to raise the limit.</p><p class="wg-small">In the bag: ${fmt(have)} · Blossom Grove (Gameplay, Material) gives them.</p>
    <div class="wg-pb">${[1, 10].map(n => `<button class="wg-gold" ${why ? 'disabled' : ''} onclick="vineFeed('${id}',${n})">${denPlain}Use ${n}</button>`).join('')}<button class="wg-gold" ${why ? 'disabled' : ''} onclick="vineFeed('${id}',${Math.max(1, Math.min(have, left))})">${denPlain}Use all</button></div>${why ? `<p class="wg-why">${why}</p>` : ''}</div>`);
   $('#modal').classList.add('bw-pop');
 }

@@ -68,7 +68,7 @@ function openEquipment(uid, view='summary', page=0){
   <button aria-label="Next" ${page===pages-1?'disabled':''} onclick="openEquipment(${uid},'${view}',${page+1})">›</button></div>`:'';
  const heading=`<div class="gear-detail-header" data-tier="${template.tier}" data-stars="${item.stars}" style="--rarity:${quality.color}">
   <div class="detail-item-icon slot-${template.slot}">${gearArt(template)}<span>T${template.tier}</span></div>
-  <div class="gear-heading"><h2>${template.name}${item.enhance?' +'+item.enhance:''}</h2>
+  <div class="gear-heading"><h2>${template.name.replace(/ Ascendant \d+/,"")}${item.enhance?' +'+item.enhance:''}</h2>
   <p>${worn?'Equipped · ':''}${quality.name} · T${template.tier}</p>
   <p class="item-power">Power <strong>${fmt(gearCP(detail))}</strong></p></div></div>`;
  const actions=worn?'':`<div class="sheet-actions"><button ${allowed?'':'disabled'} onclick="equipmentAction(${uid},'equip','${stamp}')">${allowed?'Equip item':'Requires Lv. '+rules.requiredLevel(template.tier)}</button>
@@ -160,11 +160,11 @@ expBonus:'Percentage bonus applied to earned Adventure EXP.'
 };
 function heroStatValue(key,st){const pk=eqRules().percentKeys.has(key);return key==='attackInterval'?st[key].toFixed(2)+'s':(Number.isInteger(st[key])||!pk?fmt(Math.round(st[key])):st[key].toFixed(Math.abs(st[key])>=100?0:Math.abs(st[key])>=10?1:2).replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,''))+(eqRules().percentKeys.has(key)?'%':'')}
 function heroAttributesMarkup(group='basic',st=stats()){
-return `<div class="hero-attribute-tabs" role="tablist" aria-label="Hero attributes">${[['basic','Basic Attributes'],['advanced','Advanced Stats']].map(([id,label])=>`<button role="tab" aria-selected="${id===group}" onclick="showHeroStatTab('${id}')">${label}</button>`).join('')}</div><div class="hero-attribute-grid" role="tabpanel" aria-label="${group==='basic'?'Basic Attributes':'Advanced Stats'}">${HERO_STAT_GROUPS[group].map(key=>`<button class="hero-attribute" onclick="explainHeroStat('${key}')"><span>${statIcon(key,'stat-art')}${eqRules().labels[key]}</span><b>${heroStatValue(key,st)}</b></button>`).join('')}</div><div class="hero-stat-explanation" id="heroStatExplanation" aria-live="polite">Tap an attribute to see how it works.</div>`;
+return `<div class="hero-attribute-tabs" role="tablist" aria-label="Hero attributes">${[['basic','Basic'],['advanced','Advanced']].map(([id,label])=>`<button role="tab" aria-selected="${id===group}" onclick="showHeroStatTab('${id}')">${label}</button>`).join('')}</div><div class="hero-attribute-grid" role="tabpanel" aria-label="${group==='basic'?'Basic Attributes':'Advanced Stats'}">${HERO_STAT_GROUPS[group].map(key=>`<button class="hero-attribute" onclick="explainHeroStat('${key}')"><span>${statIcon(key,'stat-art')}${eqRules().labels[key]}</span><b>${heroStatValue(key,st)}</b></button>`).join('')}</div><div class="hero-stat-explanation" id="heroStatExplanation" aria-live="polite">Tap an attribute to see how it works.</div>`;
 }
 function showHeroStatTab(group){if(!Object.hasOwn(HERO_STAT_GROUPS,group))return;const panel=$('#heroAttributes');if(panel)panel.innerHTML=heroAttributesMarkup(group)}
 function explainHeroStat(key){if(!Object.hasOwn(HERO_STAT_HELP,key))return;$('#heroStatExplanation').innerHTML=`<strong>${eqRules().labels[key]}</strong><span>${HERO_STAT_HELP[key]}</span>`}
-function openHeroStats(){const st=stats();modal(`<div class="hero-stats-dialog"><p class="eyebrow">YOUR COMPLETE ATTRIBUTES</p><h2>${esc(heroNm())} · Level ${level()}</h2><div class="hero-stats-power">${statIcon('power')}<span>Combat Power</span><b>${fmt(st.power)}</b></div><div id="heroAttributes">${heroAttributesMarkup('basic',st)}</div><p class="rules">Your equipped gear, enhancements, stars and gems contribute to these totals.</p></div>`);$('#modal').classList.add('bw-pop','hs-pop')}
+function openHeroStats(){const st=stats();modal(`<div class="hero-stats-dialog"><p class="eyebrow">YOUR COMPLETE ATTRIBUTES</p><h2>${esc(heroNm())} · Level ${level()}</h2><div class="hero-stats-power">${statIcon('power')}<span>Power</span><b>${fmt(st.power)}</b></div><div id="heroAttributes">${heroAttributesMarkup('basic',st)}</div><p class="rules">Your equipped gear, enhancements, stars and gems contribute to these totals.</p></div>`);$('#modal').classList.add('bw-pop','hs-pop')}
 
 function equipmentRewardHtml(reward){if(!reward)return '';return eqRules().materialDefs.filter(m=>reward[m.id]>0).map(m=>`<span class="reward">${equipmentIcon(m.icon)}${reward[m.id]} ${m.name.toLowerCase()}${reward[m.id]>1?'s':''}</span>`).join('')}
 function bossLootPreview(id){const r=eqRules(),t=r.bossLootTables[id];if(!t)return '';const drops=r.bossDropsOf(id).map(([n,p])=>[r.gearRanks[n],p]);return `<div class="boss-loot-preview"><strong>Guaranteed boss loot</strong><p>${r.bossDropCount} equipment pieces · ${r.bossGearLabel(S)} · T${r.bossGearTier(S)} wearable at Lv. ${Math.max(1,r.requiredLevel(r.bossGearTier(S)))}</p><p>${drops.map(([q,p])=>`<b style="color:${q.color}">${q.name} ${+(p*100).toFixed(1)}%</b>`).join(' · ')}</p><small>${t.slots.map(id=>r.slots.find(s=>s.id===id).name).join(' · ')}</small><small>Orange (2★) pieces make a 2-Star Red in Gear Crafting · Blue, Purple and 1-Star Orange feed the Glimmer Maw</small><small>${t.stone} crystals · ${t.shard} star shards · ${t.gem} ${t.gem===1?'gem':'gems'} · ${t.essence} forge essence</small></div>`;}
@@ -248,7 +248,7 @@ function cityBagPick(mode){
   const action=spares?`confirmSalvage(${e.uid})`:`openEquipment(${e.uid},'upgrades',${mode==='Gem'?2:mode==='Star'?1:0})`;
   return `<button aria-label="${r.catalog[e.template].name}" onclick="${action}">${gearArt(r.catalog[e.template])}</button>`;
  };
- modal(`<h2>${mode}</h2><p>${spares?'Select spare gear to convert into materials.':'Choose equipped gear.'}</p><div class="satchel-choice">${choices.map(pick).join('')||'No eligible equipment.'}</div>`);
+ modal(`<h2>${mode}</h2><p>${spares?'Tap spare gear to turn it into materials.':'Choose equipped gear.'}</p><div class="satchel-choice">${choices.map(pick).join('')||'No eligible equipment.'}</div>`);
 }
 // ---- Bag contents: stacks, materials and pet items next to the equipment -------------------------------------------
 function bagArtVars(){const root=document.documentElement;if(!root?.style?.setProperty||root.style.getPropertyValue('--bag-items'))return;root.style.setProperty('--bag-items','url("'+artPath('comp-bag-items')+'")')}
@@ -364,7 +364,7 @@ function cityBag(){
 // ---- Bag gear bonuses: Gem / Star / Enhance windows (summed over the WORN pieces; rules gearBonus* in gear-data.js) -----
 function gearBonusPop(kind){
  const r=WonderGear,k=r.gearBonusKinds[kind],have=r.gearBonusTotals(S)[kind],at=r.gearBonusRow(S,kind),max=k.step*k.rows;
- const line=o=>Object.entries(o).map(([key,n])=>`<span>${r.labels[key]||key} <b>+${n.toLocaleString('en')}</b></span>`).join('');
+ const line=o=>Object.entries(o).map(([key,n])=>`<span>${({penetration:'ARP',elementalAttack:'ELEM. ATK',elementalDefense:'ELEM. DEF'})[key]||r.labels[key]||key} <b>+${n.toLocaleString('en')}</b></span>`).join('');
  const rows=Array.from({length:k.rows},(_,i)=>{const n=i+1,need=n*k.step,cls=n<=at?(n===at?'gb-now':'gb-done'):(n===at+1?'gb-next':'');
   return `<div class="gb-row ${cls}"><div class="gb-need"><b>Lv. ${n}</b><small>Total ${need}</small></div><div class="gb-stats">${line(r.gearBonusRowStats(kind,n))}</div><i>${n<=at?'✓':n===at+1?(need-have)+' more':''}</i></div>`}).join('');
  const mode=kind==='gem'?'Gem':kind==='star'?'Star':'Enhance';

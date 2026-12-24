@@ -737,7 +737,7 @@ let tiPage = 'shrine', tiTab = 'bag', tiSel = 'tortoise', tiPick = 0, tiRot = 0,
 const tiLv = () => globalThis.WonderProgress.level(S.xp);
 const tiPow = () => stats().power;
 const tiN = v => typeof fmt === 'function' ? (Math.abs(v) >= 100 || Number.isInteger(v) ? fmt(v) : (+v).toFixed(2).replace(/0$/, '').replace(/\.0$/, '')) : String(v);
-const tiShort = v => v >= 1e6 ? +(v / 1e6).toFixed(1) + 'M' : v >= 1e4 ? +(v / 1e3).toFixed(1) + 'K' : tiN(v);
+const tiShort = v => v >= 1e9 ? +(v / 1e9).toFixed(1) + 'B' : v >= 1e6 ? +(v / 1e6).toFixed(1) + 'M' : v >= 1e4 ? +(v / 1e3).toFixed(1) + 'K' : tiN(v);
 const TI_PCT = new Set(['accuracy', 'dodge', 'crit', 'critResistance', 'damageBonus', 'damageReduction', 'attackPercent', 'healthPercent', 'defensePercent']);
 function tiLabel(k) { return ({ penetration: 'ARP', accuracy: 'Hit', elementalAttack: 'Elem ATK', elementalDefense: 'Elem DEF', attackPercent: 'ATK Bonus', healthPercent: 'HP Bonus', defensePercent: 'DEF Bonus' })[k] || (WonderGear.labels && WonderGear.labels[k]) || k; }
 function tiVal(k, v) { return TI_PCT.has(k) ? tiN(v) + '%' : tiN(v); }

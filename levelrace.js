@@ -163,7 +163,7 @@ function lrRanking() {
   const row = (x, n) => `<div class="lr-rk${x.you ? ' you' : ''}"><span class="n">${n}</span><b>${x.you ? esc(heroNm()) : esc(x.name)}${x.ai ? ' <i class="lr-ai">AI</i>' : ''}</b><span>${x.fin ? 'Finished' : 'Lv. ' + x.lv}</span></div>`;
   const me = list.findIndex(x => x.you);
   lrPop(`<h2>Racers</h2><p class="lr-sub">Finishers by time, then by level. Racers marked AI are simulated.</p><div class="lr-rks">${list.map((x, k) => x.you ? '' : row(x, k + 1)).join('')}</div><div class="lr-pin">${row(list[me], me + 1)}</div>`);
-  setTimeout(() => { const r = document.querySelectorAll('.lr-rks .lr-rk')[Math.max(0, me - 3)]; r?.scrollIntoView?.({ block: 'start' }); }, 60);
+  if (me > 9) setTimeout(() => { const r = document.querySelectorAll('.lr-rks .lr-rk')[me - 4]; r?.scrollIntoView?.({ block: 'start' }); }, 60);
 }
 function lrRewards() {
   lrPop(`<h2>Rank rewards</h2><p class="lr-sub">Paid once when the race ends: prisms at once, items by mail.</p>${LevelRace.ranks.map(t => `<div class="lr-tier"><b>${t.from === t.to ? 'No.' + t.from : 'No.' + t.from + '-' + t.to}</b><div class="lr-gains">${lrGains({ prisms: t.prisms, items: t.items })}</div></div>`).join('')}`);

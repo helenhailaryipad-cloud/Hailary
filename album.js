@@ -265,7 +265,7 @@ function albumPop(html) { popup(`<div class="al-pop">${html}</div>`); $('#modal'
 function albumWildInfo() { albumPop(`<h2>${albumWildIcon('big')} Wonder Cards</h2><p>A universal card: it can ascend any card of the album in place of its copies.</p><p>You have <b>${Album.wild(S)}</b>.</p><p class="al-note">From: SVIP Exclusive Benefits packs (SVIP 7-15, 50 each), the Daily Must-Do 300 Activeness chest (${Album.wildMust}) and sometimes dungeon guardians.</p>`); }
 function albumSetInfo() {
   const x = Album.set(albumSet), t = Album.tier(S, albumSet);
-  const rows = Array.from({ length: Album.tierMax }, (_, k) => `<li class="${k < t ? 'got' : ''}"><span>T${k + 1}</span><small>all nine cards Lv. ${(k + 1) * Album.tierStep}</small><b>ATK +${((k + 1) * Album.tierPct).toFixed(1)}% · HP +${((k + 1) * Album.tierPct).toFixed(1)}%</b></li>`).join('');
+  const rows = Array.from({ length: Album.tierMax }, (_, k) => `<li class="${k < t ? 'got' : ''}"><span>T${k + 1}</span><small>Cards Lv. ${(k + 1) * Album.tierStep}</small><b>ATK +${((k + 1) * Album.tierPct).toFixed(1)}% · HP +${((k + 1) * Album.tierPct).toFixed(1)}%</b></li>`).join('');
   albumPop(`<h2>${x.name}</h2><p class="al-note">${esc(x.src)}</p><ul class="al-tiers">${rows}</ul>`);
 }
 function albumRes() {

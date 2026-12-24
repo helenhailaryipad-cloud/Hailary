@@ -243,7 +243,7 @@ function partyIconPos(id) { const n = Party.itemIds.indexOf(id); return (n % 2) 
 function partyIcon(id, n) { return `<i class="pp-ico" style="background-image:url('${artPath('comp-party-items')}');background-position:${partyIconPos(id)}"></i>${n !== undefined ? `<b>${fmt(n)}</b>` : ''}`; }
 function partyGiftTile(id, n) {
   if (Party.itemIds.includes(id)) return `<span class="pp-gift">${partyIcon(id, n)}</span>`;
-  if (id === 'gold') return `<span class="pp-gift gold">${uiIcon('gold')}<b>${fmt(n)}</b></span>`;
+  if (id === 'gold') return `<span class="pp-gift gold">${uiIcon('gold')}<b>${n >= 1000 ? fmt(Math.round(n / 100) / 10) + 'K' : fmt(n)}</b></span>`;
   const it = WonderGear.bagItemById[id];
   return `<span class="pp-gift" title="${it ? it.name : id}">${typeof bagIcon === 'function' ? bagIcon(id) : ''}<b>${fmt(n)}</b><small>${it ? it.name : id}</small></span>`;
 }
@@ -493,7 +493,7 @@ function partyUnlockBuy(c) {
 }
 function partyPacksPop() {
   const v = S.party;
-  popup(`<h2>Gift Pack</h2><div class="pp-packs">${Party.packs.map(p => { const n = v.packs[p.id] || 0; return `<div class="pp-pack"><div><b>${p.name}</b><small>Event purchase limit: ${n}/${p.limit}</small></div><div class="pp-gl">${partyGifts(p.give)}</div><button class="primary" ${n >= p.limit ? 'disabled' : ''} onclick="partyBuyPack('${p.id}')">${denPlain}${n >= p.limit ? 'Sold out' : uiIcon('prism') + ' ' + p.price}</button></div>`; }).join('')}</div><p class="pp-p">Packs cost prisms (real-money payment is not built).</p>`);
+  popup(`<h2>Gift Pack</h2><div class="pp-packs">${Party.packs.map(p => { const n = v.packs[p.id] || 0; return `<div class="pp-pack"><div><b>${p.name}</b><small>Event purchase limit: ${n}/${p.limit}</small></div><div class="pp-gl">${partyGifts(p.give)}</div><button class="primary" ${n >= p.limit ? 'disabled' : ''} onclick="partyBuyPack('${p.id}')">${denPlain}${n >= p.limit ? 'Sold out' : uiIcon('prism') + ' ' + p.price}</button></div>`; }).join('')}</div><p class="pp-p">Prices are in prisms.</p>`);
 }
 function partyBuyPack(id) { const give = Party.buyPack(S.party, S, id); if (!give) return toast('Not enough prisms or sold out'); partyPay(give); save(); wallet(); partyPacksPop(); toast('Pack bought'); }
 function partyRankPop() {
@@ -504,7 +504,7 @@ function partyRankPop() {
   const pod = [1, 0, 2].map(i => list[i] ? `<div class="pp-pod p${i + 1}"><i>${i + 1}</i><b>${list[i].me ? heroNm() : list[i].name}</b><small>${list[i].me ? '' : 'AI · '}${fmt(list[i].score)}</small></div>` : `<div class="pp-pod p${i + 1}"><i>${i + 1}</i><b>Vacant</b></div>`).join('');
   const myRank = Party.rankOf(v.best, v.bestAt, v.period);
   popup(`<h2>Rankings</h2><div class="pp-podium">${pod}</div><div class="pp-rlist">${list.slice(3, 30).map((x, i) => row(x, i + 3)).join('') || '<p class="pp-p">No one on the leaderboard yet</p>'}</div>
-   <div class="pp-mine"><b>${myRank || 'None'}</b><span>${heroNm()}</span><em>Point: ${fmt(v.best)}</em></div>`);
+   <div class="pp-mine"><b>${myRank || '—'}</b><span>${heroNm()}</span><em>Point: ${fmt(v.best)}</em></div>`);
 }
 function partyRewardsPop() {
   const v = S.party, rank = Party.rankOf(v.best, v.bestAt, v.period);
@@ -516,7 +516,7 @@ function partyAchPop(tab = partyAchTab) {
   partyAchTab = tab; const v = S.party;
   const ach = Object.entries(Party.achieve).map(([t, give]) => { t = +t; const done = v.reach >= t, got = v.ach.includes(t);
     return `<div class="pp-ach"><span class="pp-achpet"><img src="${partyArt(t)}" alt=""><b>${t}</b></span><div><small>${Party.tiers[t - 1][1]} made once in a single round (${done ? 1 : 0}/1)</small><div class="pp-gl">${partyGifts(give)}</div></div>
-     <button class="${got ? 'got' : done ? 'ready' : 'undone'}" ${got || !done ? 'disabled' : ''} onclick="partyAchClaim(${t})">${denPlain}${got ? 'Claimed' : done ? 'Claim' : 'Undone'}</button></div>`; }).join('');
+     <button class="${got ? 'got' : done ? 'ready' : 'undone'}" ${got || !done ? 'disabled' : ''} onclick="partyAchClaim(${t})">${denPlain}${got ? 'Claimed' : done ? 'Claim' : 'Not yet'}</button></div>`; }).join('');
   const gal = Party.tiers.slice(0, -1).map((x, i) => `<div class="pp-gal"><span class="pp-achpet"><img src="${partyArt(i + 1)}" alt=""><b>${i + 1}</b></span><i>+</i><span class="pp-achpet"><img src="${partyArt(i + 1)}" alt=""><b>${i + 1}</b></span><i>➜</i><span class="pp-achpet"><img src="${partyArt(i + 2)}" alt=""><b>${i + 2}</b></span><em>Point +${Party.points(i + 2)}<small>${Party.tiers[i + 1][1]}</small></em></div>`).join('');
   popup(`<h2>${tab === 'ach' ? 'Achievements' : 'Gallery'}</h2><div class="pp-achlist">${tab === 'ach' ? ach : gal}</div>
    <div class="pp-tabs"><button aria-pressed="${tab === 'ach'}" onclick="partyAchPop('ach')">${denPlain}Achievements</button><button aria-pressed="${tab === 'gal'}" onclick="partyAchPop('gal')">${denPlain}Gallery</button></div>`);
