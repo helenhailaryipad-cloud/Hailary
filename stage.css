@@ -24597,3 +24597,17 @@ html body #modal .nb-acts .nb-block{flex-basis:100%;max-width:130px;min-height:3
 .city-hud .strl-mark{position:absolute;z-index:0;width:70px;height:26px;margin:-13px 0 0 -35px;border-radius:50%;border:3px solid #fff3c4;pointer-events:none;animation:strl-mark .7s ease-out both}
 @keyframes strl-mark{from{scale:.3;opacity:1}to{scale:1.15;opacity:0}}
 .city-hud .city-hero:not(.riding)::after{translate:0 var(--strl,0px)}
+
+/* Living figure (2026-12-24, src/live.js; user about the first stroll: "like some children's pop-up book"): the canvas stands where the pictures were; her
+   wings are driven by the same springs; no white paper rim round the figure, a soft shadow on the ground instead; the scene shifts like a camera. */
+.city-hud .city-hero .lfg-cv{position:absolute;pointer-events:none;max-width:none;max-height:none}
+.city-hud .city-hero.lfg :is(.hl-body,.hl-bow){visibility:hidden}
+.city-hud .city-hero.lfg.riding>img:not(.rite-aura){visibility:hidden}
+.city-hud .city-hero.lfg .hero-live{animation:none!important}
+.city-hud .city-hero.lfg:not(:has(>.city-supaura)) .hero-live,.city-hud .city-hero.lfg.riding:not(:has(>.city-supaura))>.lfg-cv{filter:brightness(1.05) saturate(1.12) contrast(1.06)}
+.city-hud .city-hero.lfg.riding{animation:none!important}.city-hud .city-wings.riding.lfg{animation:none!important}
+.city-hud .lfg .wf-l{animation:none!important;rotate:var(--wl,0deg);scale:var(--wls,1) 1}
+.city-hud .lfg .wf-r{animation:none!important;rotate:var(--wr,0deg);scale:var(--wrs,1) 1}
+.city-hud .city-hero.up::after{opacity:0!important;animation:none!important}
+.city-hud .strl-shade{position:absolute;z-index:0;pointer-events:none;border-radius:50%;background:radial-gradient(closest-side,#24304ab8,#24304a70 45%,#24304a00)}
+.city-hud::before{inset:-5%;translate:var(--camx,0) var(--camy,0)}
