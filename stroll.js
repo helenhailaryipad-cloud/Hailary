@@ -49,6 +49,7 @@ function strollPaint() {
   if (rest || !g) { set(q.hero); q.hero.classList.remove('up'); if (!q.hero.classList.contains('riding')) q.hero.style.transformOrigin = ''; set(q.wings); set(q.id); set(q.elf); set(q.steps); if (q.steps) q.steps.style.opacity = ''; for (const e of q.pets) set(e); strollShade(hud, g); hud.style.setProperty('--camx', '0px'); hud.style.setProperty('--camy', '0px'); return; }
   const gy = Stroll.ground(p.y, g), k = Stroll.scaleAt(gy, g.body), still = strollStill(), sp = Stroll.speed * g.W, vx = Stroll.clamp(p.vx / sp, -1, 1), vy = Stroll.clamp(p.vy / sp, -1, 1);
   let up = 0, lean = 0; if (!still) { up = g.body * (p.air * (g.ride ? .02 : .075) + p.air * Math.sin(p.t * 2.4) * (g.ride ? .004 : .010)); lean = vx * (g.ride ? 2.5 : 15) + (g.ride ? vy * 5 * p.face : 0); }
+  const run = typeof mvReady === 'function' && !!mvReady(); if (run && !still) { const low = Stroll.clamp((g.floor - p.y) / (g.body * .1), 0, 1); up *= low; lean *= p.go > .3 ? .25 : low; }   // painted run: her feet are on the ground, the frames do the leaning
   if (p.jump >= 0) up += Math.sin(Math.min(1, p.jump) * Math.PI) ** 1.4 * g.body * (g.ride ? .13 : .24);
   if (g.ride) up += (1 - Math.abs(p.face)) * g.body * .035;
   up *= k; const f = (p.face < 0 ? -1 : 1) * (.84 + .16 * Math.abs(p.face)), pos = `${p.x.toFixed(1)}px ${(p.y - up).toFixed(1)}px`, sc = `${(k * f).toFixed(4)} ${k.toFixed(4)}`, ro = lean.toFixed(2) + 'deg';

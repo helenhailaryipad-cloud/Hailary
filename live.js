@@ -131,11 +131,41 @@ function lfgDraw(m) {
   gl.uniform4f(u.m, s.t, s.leg, s.hair, s.yaw); gl.uniform4f(u.n, s.air, s.lift, s.run, m.go);
   for (const l of L.layers) { gl.uniform3f(u.kind, l.kind, L.ride ? 1 : 0, L.grip ? .6 : .8); gl.uniform2f(u.rigid, ...(l.rigid || [0, -1])); gl.bindTexture(gl.TEXTURE_2D, l.tex); gl.drawElements(gl.TRIANGLES, u.n_, gl.UNSIGNED_SHORT, 0); }
 }
+// ---- Painted movement (2026-12-24, user: "as if she were cut out of wood or cardboard ... more animation"): looks that have their own animation sheets really
+// RUN on the ground (16 painted frames) and FLY in the sky (16 frames), with the wings she wears beating at her back; standing still she is the living figure above.
+// Sheets: scripts/build-move.py; a look = dress + hair (MOVE_LOOKS). Looks without sheets fly with the bending figure alone.
+const MOVE_META = {"grove":{"run":[530,689,364,683,[0,1,4,3,2,2,-13,-12,-4,-4,2,2,2,2,-14,-14],89],"fly":[542,642,380,129,[0,-7,-14,-23,-31,-43,-54,-55,-55,-52,-49,-44,-39,-35,-31,-16],129]}};
+const MOVE_LOOKS = { 'grove/11': 'grove' };
+let mvCv = null, mvS = { r: 0, k: 'run', f: 0, flap: 0, hold: 0 };
+const mvPics = new Map();
+function mvPic(id) { if (!mvPics.has(id)) { const im = new Image(); mvPics.set(id, im); im.src = artPath(id); } const im = mvPics.get(id); return im.complete && im.naturalWidth ? im : null; }
+// The sheets of the look she wears now, or '' (a mount, a painted class, another dress).
+function mvLook() { if (typeof registeredLook !== 'function' || (typeof heroSaber === 'function' && heroSaber()) || currentMount()) return ''; const L = registeredLook(), k = MOVE_LOOKS[L.dress + '/' + L.hair]; return k && MOVE_META[k] ? k : ''; }
+function mvReady() { const k = mvLook(); return k && mvPic('move-' + k + '-run') && mvPic('move-' + k + '-fly') ? k : ''; }
+function mvDraw(hud, dt) {
+  const hero = hud.querySelector('.city-hero'), look = mvReady(), p = strollP, g = strollGeo, live = hero?.querySelector('.hero-live'); if (!live || !g) return;
+  const sky = p.y < g.floor - g.body * .04 || p.jump >= 0, sp = Stroll.speed * g.W, v = Math.min(1.1, Math.hypot(p.vx, p.vy) / sp), led = p.stick || p.target; mvS.hold = v > .14 ? .32 : led ? Math.max(0, mvS.hold - dt) : 0; const want = look && (p.jump >= 0 || mvS.hold > 0) ? 1 : 0;   // a turn on the spot does not stop her run
+  mvS.r += Stroll.clamp(want - mvS.r, -dt * 13, dt * 13); if (!look || mvS.r <= 0) { mvS.r = 0; if (mvCv?.isConnected) { mvCv.style.opacity = '0'; live.style.opacity = ''; } return; }
+  if (want) mvS.k = sky ? 'fly' : 'run'; const kind = mvS.k, [cw, ch, fx, base, dys, fy] = MOVE_META[look][kind], im = mvPic('move-' + look + '-' + kind), size = (lfgSet?.fig ? lfgSet.fig[2] : .78) * hero.offsetHeight * 1.125, k = size / 690, q = Math.min(2, window.devicePixelRatio || 1);
+  if (!mvCv) { mvCv = document.createElement('canvas'); mvCv.className = 'mv-cv'; mvCv.setAttribute('aria-hidden', 'true'); } if (mvCv.parentElement !== hero) hero.appendChild(mvCv);
+  const W = Math.round(size * 2.1), H = Math.round(size * 1.75), cx = W / 2, gy = H * .9; if (mvCv.width !== Math.round(W * q) || mvCv.height !== Math.round(H * q)) { mvCv.width = Math.round(W * q); mvCv.height = Math.round(H * q); Object.assign(mvCv.style, { width: W + 'px', height: H + 'px', left: hero.offsetWidth / 2 - cx + 'px', top: hero.offsetHeight * .985 - gy + 'px' }); }
+  const was = mvS.f; mvS.f = (mvS.f + dt * (kind === 'run' ? 11 + 11 * v : 13)) % 16; const i = Math.floor(mvS.f); mvS.flap += dt * (kind === 'fly' ? 9 + 4 * v : 5);
+  if (kind === 'run' && mvS.r > .6 && [1, 9].some(n => was < n && mvS.f >= n)) mvPuff(hud, g.cx + p.x - p.dir * size * .1, g.feet + p.y, size);
+  const c = mvCv.getContext('2d'); c.setTransform(q, 0, 0, q, 0, 0); c.clearRect(0, 0, W, H); c.imageSmoothingQuality = 'high'; c.translate(cx, gy); c.scale(p.dir < 0 ? -1 : 1, 1);
+  // the figure: her body's middle over the middle, feet on the ground (run) or the body a little above it (fly)
+  const ox = -(fx - (kind === 'run' ? 118 : 170)) * k, oy = kind === 'run' ? -base * k : -(fy + 520) * k, dy = dys[i] * k, wid = fashionWing()?.id, wi = wid && mvPic(wid);
+  if (wi) { const root = [ox + (fx - (kind === 'run' ? 92 : 104)) * k, oy + (fy + (kind === 'run' ? 132 : 128)) * k + dy], s = size * .98 / Math.max(wi.naturalWidth, wi.naturalHeight * 1.2), b = Math.sin(mvS.flap), fly = kind === 'fly', hw = wi.naturalWidth / 2, ry = (wingFlap(wid) || .58) * wi.naturalHeight;
+    const wing = (turn, sx, x, y) => { c.save(); c.translate(root[0] + x, root[1] + y); c.rotate(turn); c.scale(s * sx, s); c.drawImage(wi, 0, 0, hw + 2, wi.naturalHeight, -hw, -ry, hw + 2, wi.naturalHeight); c.restore(); };
+    wing((fly ? .50 : .34) + b * (fly ? .34 : .09), fly ? .74 : .66, size * .035, -size * .012); wing((fly ? .16 : .04) + b * (fly ? .42 : .12), fly ? .92 - .1 * b : .84, 0, 0); }
+  c.drawImage(im, cw * (i % 4), ch * (i >> 2), cw, ch, ox, oy, cw * k, ch * k);
+  mvCv.style.opacity = String(Math.min(1, mvS.r * 2.2)); live.style.opacity = String(Math.min(1, 2.2 - mvS.r * 2.2));
+}
+function mvPuff(hud, x, y, size) { if (hud.querySelectorAll('.mv-puff').length > 5) return; const e = document.createElement('i'); e.className = 'mv-puff'; const w = size * .13; Object.assign(e.style, { left: x - w / 2 + 'px', top: y - w * .34 + 'px', width: w + 'px', height: w * .42 + 'px' }); hud.appendChild(e); setTimeout(() => e.remove(), 520); }
 function lfgTick(now) {
   lfgRaf = 0; const hud = typeof strollHud === 'function' ? strollHud() : null; if (!hud || document.hidden) return; lfgRaf = requestAnimationFrame(lfgTick); if (document.getElementById('wowIdle')) return;
   const p = strollP, g = strollGeo, busy = p.go > .01 || p.air > .01 || !!strollRaf, dt = (now - lfgLast) / 1000; if (dt < (busy && window.WOW_FPS !== 30 ? .012 : .030)) return; lfgLast = now;
-  if (!lfgAttach(hud)) return; const sp = Stroll.speed * (g?.W || 800), c = v => Math.max(-1.2, Math.min(1.2, v)), m = { vx: c(p.vx / sp), vy: c(p.vy / sp), air: Math.min(1, p.air), go: p.go, ride: !!lfgSet.ride };
-  LiveFig.step(lfgS, m, dt); lfgDraw(m); const w = LiveFig.wing(lfgS), hero = lfgSet.ride ? hud.querySelector('.city-wings.riding') : hud.querySelector('.city-hero'); if (hero) { const st = hero.style; st.setProperty('--wl', w.l[0].toFixed(2) + 'deg'); st.setProperty('--wls', w.l[1].toFixed(3)); st.setProperty('--wr', w.r[0].toFixed(2) + 'deg'); st.setProperty('--wrs', w.r[1].toFixed(3)); }
+  if (!lfgAttach(hud)) { if (lfgOn()) mvDraw(hud, Math.min(dt, .06)); return; } const sp = Stroll.speed * (g?.W || 800), c = v => Math.max(-1.2, Math.min(1.2, v)), m = { vx: c(p.vx / sp), vy: c(p.vy / sp), air: Math.min(1, p.air), go: p.go, ride: !!lfgSet.ride };
+  LiveFig.step(lfgS, m, dt); mvDraw(hud, Math.min(dt, .06)); if (mvS.r < 1) lfgDraw(m); const w = LiveFig.wing(lfgS), hero = lfgSet.ride ? hud.querySelector('.city-wings.riding') : hud.querySelector('.city-hero'); if (hero) { const st = hero.style; st.setProperty('--wl', w.l[0].toFixed(2) + 'deg'); st.setProperty('--wls', w.l[1].toFixed(3)); st.setProperty('--wr', w.r[0].toFixed(2) + 'deg'); st.setProperty('--wrs', w.r[1].toFixed(3)); }
 }
 function lfgStart() { lfgBox = null; if (typeof requestAnimationFrame !== 'function' || typeof document.createElement !== 'function') return; if (!lfgRaf) { lfgLast = 0; lfgRaf = requestAnimationFrame(lfgTick); } }
 if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') { window.addEventListener('resize', () => { lfgBox = null; }); document.addEventListener?.('visibilitychange', () => { if (!document.hidden && screen === 'home') lfgStart(); }); }
