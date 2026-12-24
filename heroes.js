@@ -256,6 +256,7 @@ async function heroDbInit(db, id) {
   try {
     let local = null; try { local = JSON.parse(localStorage.getItem(Heroes.rosterKey) || 'null'); } catch { }
     if (!Heroes.validRoster(local)) { const snap = await db.doc('data/users/' + id + '/roster').get(); if (snap.exists) { const r = JSON.parse(snap.data().json); if (Heroes.validRoster(r)) try { localStorage.setItem(Heroes.rosterKey, JSON.stringify(r)); } catch { } } }
+    else { const snap = await db.doc('data/users/' + id + '/roster').get(), r = snap.exists ? JSON.parse(snap.data().json) : null; if (Heroes.validRoster(r)) { let n = 0; r.slots.forEach((s, i) => { if (s && !local.slots[i]) { local.slots[i] = s; n++; } }); if (n) localStorage.setItem(Heroes.rosterKey, JSON.stringify(local)); } }   // heroes made on her other device
   } catch { }
   return db.doc('data/users/' + id + '/' + Heroes.docName(heroRoster().active));
 }
