@@ -484,7 +484,7 @@ function partyUnlock(c) {
    <span class="pp-value">Value ${uiIcon('prism')} ${fmt(Party.value[c])}</span><h2>${name}</h2>
    <div class="pp-offer-box"><small>All available rewards after purchase</small><div class="pp-gl pp-scroll">${partyGifts(Party.colGifts(v, c, false))}</div>
     <small>Current level rewards after purchase</small><div class="pp-gl pp-scroll">${Object.keys(open).length ? partyGifts(open) : '<p class="pp-p">Reach 1 point first</p>'}</div></div>
-   <p class="pp-refund">Returned immediately after purchase ${uiIcon('prism')} <b>${Party.refund[c]}</b></p>
+   <p class="pp-refund">You get back at once <span>${uiIcon('prism')}<b>${Party.refund[c]}</b></span></p>
    <button class="primary pp-buy" onclick="partyUnlockBuy('${c}')">${denPlain}${uiIcon('prism')} ${fmt(Party.unlock[c])}</button></div>`);
 }
 function partyUnlockBuy(c) {
@@ -515,7 +515,7 @@ let partyAchTab = 'ach';
 function partyAchPop(tab = partyAchTab) {
   partyAchTab = tab; const v = S.party;
   const ach = Object.entries(Party.achieve).map(([t, give]) => { t = +t; const done = v.reach >= t, got = v.ach.includes(t);
-    return `<div class="pp-ach"><span class="pp-achpet"><img src="${partyArt(t)}" alt=""><b>${t}</b></span><div><small>${Party.tiers[t - 1][1]} made once in a single round (${done ? 1 : 0}/1)</small><div class="pp-gl">${partyGifts(give)}</div></div>
+    return `<div class="pp-ach"><span class="pp-achpet"><img src="${partyArt(t)}" alt=""><b>${t}</b></span><div><small>Make ${Party.tiers[t - 1][1]} · ${done ? 1 : 0}/1</small><div class="pp-gl">${partyGifts(give)}</div></div>
      <button class="${got ? 'got' : done ? 'ready' : 'undone'}" ${got || !done ? 'disabled' : ''} onclick="partyAchClaim(${t})">${denPlain}${got ? 'Claimed' : done ? 'Claim' : 'Not yet'}</button></div>`; }).join('');
   const gal = Party.tiers.slice(0, -1).map((x, i) => `<div class="pp-gal"><span class="pp-achpet"><img src="${partyArt(i + 1)}" alt=""><b>${i + 1}</b></span><i>+</i><span class="pp-achpet"><img src="${partyArt(i + 1)}" alt=""><b>${i + 1}</b></span><i>➜</i><span class="pp-achpet"><img src="${partyArt(i + 2)}" alt=""><b>${i + 2}</b></span><em>Point +${Party.points(i + 2)}<small>${Party.tiers[i + 1][1]}</small></em></div>`).join('');
   popup(`<h2>${tab === 'ach' ? 'Achievements' : 'Gallery'}</h2><div class="pp-achlist">${tab === 'ach' ? ach : gal}</div>

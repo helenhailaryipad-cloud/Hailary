@@ -1112,7 +1112,7 @@ function tzResult(r) {
 function tzChamber(i) {
   const x = Titans.chambers[i], c = Titans.tc(S), q = Titans.quals[Titans.tombTop(S, i)], capped = Titans.tombTop(S, i) < x.top;
   tiPop(`<h3>${x.name}</h3><p class="tz-txt">${i === c.a ? '<b class="tz-ok">Lit now</b>: the next chest opens here.' : 'Not lit now. The light moves after every chest.'}</p>
-   <p class="tz-txt">A chest: <b>${x.n}</b> rune stone${x.n > 1 ? 's' : ''}, up to <b class="tz-q" style="--qc:${q.col}">${q.name}</b>, <b>${x.exp}</b> Exploration EXP, <b>${x.dust}</b> Titan Dust.</p>
+   <p class="tz-txt">A chest: <b>${x.n}</b> rune stone${x.n > 1 ? 's' : ''}, up to <b class="tz-q" style="--qc:${q.col}">${q.name}</b></p><p class="tz-txt"><b>+${x.exp}</b> Exploration EXP · <b>+${x.dust}</b> Titan Dust</p>
    ${capped ? `<p class="tz-txt">${Titans.quals[x.top].name} stones here from Exploration Lv. ${[3, 5][x.top - 3] || ''}.</p>` : ''}`);
 }
 function tzPreview() {
@@ -1144,7 +1144,7 @@ function tiGain(p) { return `<span class="ti-gain${p.sm ? ' smelted' : ''}" styl
 function tiTick(n, key = 'titans') { try { if (typeof trailTick === 'function') trailTick(key, n); } catch { } }
 function tiShopPop() {
   const v = Titans.data(S), ic = w => w.q !== undefined ? tiIco(0, w.q) : w.ch ? tiItem(1) : w.rs ? tiItem(2) : w.torch ? tiItem(5) : tiItem(3);
-  tiPop(`<h3>Dust Shop</h3><p class="ti-have">${tiItem(0)} Titan Dust <b>${tiN(v.dust)}</b> · restocks 00:00 UTC</p><div class="ti-rows">${Titans.shop.filter(w => !w.off).map(w => { const left = Titans.shopLeft(S, w.id);
+  tiPop(`<h3>Dust Shop</h3><p class="ti-have">${tiItem(0)}<span>Titan Dust <b>${tiN(v.dust)}</b> · restocks 00:00 UTC</span></p><div class="ti-rows">${Titans.shop.filter(w => !w.off).map(w => { const left = Titans.shopLeft(S, w.id);
     return `<div class="ti-rrow">${ic(w)}<span><b>${w.name}</b><small>${w.q !== undefined ? 'random kind and shape · ' : ''}${left}/${w.day} left today</small></span><button class="ti-btn" ${left > 0 && v.dust >= w.dust ? '' : 'disabled'} onclick="tiBuy('${w.id}')">${denPlain}${w.dust} dust</button></div>`; }).join('')}</div>`);
 }
 function tiBuy(id) { const r = Titans.shopBuy(S, id); if (!r) { toast('Not now'); return; } save(); tiShopPop(); toast(r.p ? Titans.name(r.p) + ' added' : 'Bought'); }

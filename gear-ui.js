@@ -3069,4 +3069,4 @@ function placeGo(id){const p=PLACES.find(x=>x.id===id);if(!p||!placeOpen(p))retu
 function showWorldMap(){const cur=placeNow();
  $('#main').innerHTML=`<section class="pl-room"><div class="pl-top"><button data-back aria-label="Back" onclick="go('home')">‹</button><h2>World Map</h2></div>
  <div class="pl-mapbox"><div class="pl-map"><img src="${artPath('place-map')}" alt="">${PLACES.map(p=>{const open=placeOpen(p);return `<button class="pl-pin${p.id===cur.id?' here':''}${open?'':' lock'}" style="left:${p.x}%;top:${p.y}%" onclick="placeTap('${p.id}')">${denPlain}${p.id===cur.id?`<img class="pl-face" src="${reinaFaceUrl()||artPath('reina-avatar')}" alt="">`:''}<b>${p.name}</b><span>${open?'Lv. '+p.lv:'🔒 Lv. '+p.lv}</span></button>`}).join('')}</div></div>
- <p class="pl-lead">Where you stand changes only the look of your home screen. Pick a place that is quiet, or one whose colours are easier on the eyes.</p></section>`}
+ <p class="pl-lead">A place changes only the look of your home screen.</p></section>`}
