@@ -10,18 +10,18 @@ const Schedule = {
   today(now = Date.now()) {
     const d0 = this.dayStart(now), wd = new Date(d0).getUTCDay(), out = [];
     const add = (from, to, o) => out.push({ from, to, s: d0 + from * 6e4, e: d0 + to * 6e4, ...o });
-    add(0, 1, { id: 'reset', name: 'Daily reset', line: 'Quests, boss energy, dungeon attempts, Daily Must-Do and shop limits renew', art: 'mustdo-banner', go: "go('mustdo')", screen: 'mustdo', mark: true });
+    add(0, 1, { id: 'reset', name: 'Daily reset', line: 'Tasks, energy and attempts renew', art: 'mustdo-banner', go: "go('mustdo')", screen: 'mustdo', mark: true });
     const win = globalThis.WonderGear?.cloudWindows || [[0, 90], [5, 90], [11, 90], [19, 90]];
-    win.forEach(([h, m], i) => add(h * 60, h * 60 + m, { id: 'cloud' + i, name: 'Cloud War', line: 'Defenders return · fight for your faction\'s cities', art: 'cloud-war-citadel', go: "go('cloudWar')", screen: 'cloudWar' }));
-    if (typeof SkyRally !== 'undefined') SkyRally.times.forEach(([h, m], i) => { const f = h * 60 + m; add(f, f + Math.round((SkyRally.rallyS + SkyRally.fightS) / 60), { id: 'rally' + i, name: 'Sky Rally', line: 'Shared server boss · gather 5 min, then up to 20 min', art: 'left-rally', go: "go('skyRally')", screen: 'skyRally' }); });
-    if (typeof Gathering !== 'undefined') { const [a, b] = Gathering.window, v = Gathering.venue(now); add(a * 60, b * 60, { id: 'gather', name: v.name, line: 'Sit with friends for EXP and a Gathering Chest · tonight: ' + v.name, art: 'gather-icon', go: "go('gathering')", screen: 'gathering' }); }
+    win.forEach(([h, m], i) => add(h * 60, h * 60 + m, { id: 'cloud' + i, name: 'Cloud War', line: 'Fight for your cities', art: 'cloud-war-citadel', go: "go('cloudWar')", screen: 'cloudWar' }));
+    if (typeof SkyRally !== 'undefined') SkyRally.times.forEach(([h, m], i) => { const f = h * 60 + m; add(f, f + Math.round((SkyRally.rallyS + SkyRally.fightS) / 60), { id: 'rally' + i, name: 'Sky Rally', line: 'One boss for the whole server', art: 'left-rally', go: "go('skyRally')", screen: 'skyRally' }); });
+    if (typeof Gathering !== 'undefined') { const [a, b] = Gathering.window, v = Gathering.venue(now); add(a * 60, b * 60, { id: 'gather', name: v.name, line: 'Sit with friends: EXP and a chest', art: 'gather-icon', go: "go('gathering')", screen: 'gathering' }); }
     if (typeof MustDo !== 'undefined') for (const t of MustDo.timed) if (t.id !== 'gather') add(t.from * 60, t.to * 60, { id: 'tl-' + t.id, name: t.name, line: t.bonus, art: t.art, go: t.go, bonus: true });
-    if (typeof Titans !== 'undefined' && Titans.realmDays.includes(wd)) add(Titans.realmFrom, Titans.realmTo, { id: 'realm', name: 'Forgotten Realm', line: 'Fallen Titans rise (Tue · Thu · Sat) · 2 entries', art: 'titan-boss-f1', go: "titanOpen('realm','schedule')", screen: 'titans' });
+    if (typeof Titans !== 'undefined' && Titans.realmDays.includes(wd)) add(Titans.realmFrom, Titans.realmTo, { id: 'realm', name: 'Forgotten Realm', line: 'Fallen Titans rise · 2 entries', art: 'titan-boss-f1', go: "titanOpen('realm','schedule')", screen: 'titans' });
     if (typeof Vow !== 'undefined') {
-      add(Vow.closeHour * 60, Vow.closeHour * 60 + 1, { id: 'vow', name: 'Blossom Vow ranking closes', line: 'The day\'s couple ranking freezes and pays', art: 'left-vow', go: "go('vow')", screen: 'vow', mark: true });
-      add(Vow.ceremony[0], Vow.ceremony[1], { id: 'vowc', name: 'Oath Witness ceremony', line: 'Double bouquets in the venue (24 instead of 12)', art: 'left-vow', go: "go('vow')", screen: 'vow' });
+      add(Vow.closeHour * 60, Vow.closeHour * 60 + 1, { id: 'vow', name: 'Blossom Vow ranking closes', line: 'The day\'s ranking pays', art: 'left-vow', go: "go('vow')", screen: 'vow', mark: true });
+      add(Vow.ceremony[0], Vow.ceremony[1], { id: 'vowc', name: 'Oath Witness ceremony', line: 'Twice the bouquets', art: 'left-vow', go: "go('vow')", screen: 'vow' });
     }
-    if (typeof Ladder !== 'undefined') add(Ladder.settleHour * 60, Ladder.settleHour * 60 + 1, { id: 'arena', name: 'Sky Arena rewards', line: 'Your place in the Arena ranking pays Honor and Moon Pearls', art: 'arena-bg', go: "go('cityGameplay');playSection=3;cityGameplay()", screen: 'cityGameplay', mark: true });
+    if (typeof Ladder !== 'undefined') add(Ladder.settleHour * 60, Ladder.settleHour * 60 + 1, { id: 'arena', name: 'Sky Arena rewards', line: 'Your Arena place pays', art: 'arena-bg', go: "go('cityGameplay');playSection=3;cityGameplay()", screen: 'cityGameplay', mark: true });
     if (typeof FISH_ALWAYS !== 'undefined' && !FISH_ALWAYS && typeof FISH_TIMES !== 'undefined') FISH_TIMES.forEach(([a, b], i) => add(a * 60, b * 60, { id: 'fish' + i, name: 'Fishing', line: 'The lake is open for an hour', art: 'cover-fishing', go: "go('fishing')", screen: 'fishing' }));
     return out.sort((a, b) => a.from - b.from || a.to - b.to);
   },
@@ -30,7 +30,7 @@ const Schedule = {
     const fishAll = typeof FISH_ALWAYS === 'undefined' || FISH_ALWAYS;
     return [
       ['Sky Garden', 'Plant, harvest, farm, cook', 'garden-sunpetal', "go('garden')", 'garden'],
-      ['Guild Beast', '3 challenges a day · hits count double 12:00-14:00', 'guardian-t21', "guildGo('Beast')", 'cityGuild'],
+      ['Guild Beast', '3 challenges a day', 'guardian-t21', "guildGo('Beast')", 'cityGuild'],
       ['Guardian Hunt', 'Boss energy renews at 00:00', 'scene-dungeons', "go('dungeons')", 'dungeons'],
       ['Material Dungeons', '2 free attempts each a day', 'realm-gold', "go('cityGameplay');playSection=0;cityGameplay()", 'cityGameplay'],
       ['EXP Forest', '2 free entries a day', 'forge-zphEssence', "go('expLobby')", 'expLobby'],

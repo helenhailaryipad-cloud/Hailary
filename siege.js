@@ -146,11 +146,11 @@ function siegePay(give) { for (const [k, n] of Object.entries(give || {})) { if 
 function siegeGifts(give) { return typeof partyGifts === 'function' ? partyGifts(give) : ''; }
 function sgClock(ms) { const s = Math.max(0, Math.floor(ms / 1000)), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60); return (d ? d + 'd ' : '') + String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
 function siegeStop() { clearInterval(siegeTimer); siegeTimer = 0; clearInterval(siegeFight?.timer); }
-function siegeTick() { if (screen !== 'siege') return siegeStop(); const t = document.querySelector('.sg-clock'); if (t && S.siege) t.textContent = 'Attack: ' + sgClock(Siege.ends(S.siege.period) - Date.now()); }
+function siegeTick() { if (screen !== 'siege') return siegeStop(); const t = document.querySelector('.sg-clock'); if (t && S.siege) t.textContent = '⏳ ' + sgClock(Siege.ends(S.siege.period) - Date.now()); }
 function siegeHead(v) {
   const ally = v.points + Siege.allyAi(v.period, Date.now());
   return `<div class="sg-vs"><b class="a">${Siege.ally} (Ally)</b><i>VS</i><b class="e">${Siege.enemy} (Enemy)</b></div>
-   <div class="sg-pts"><span>Points: ${fmt(ally)}</span><span class="sg-clock">Attack: ${sgClock(Siege.ends(v.period) - Date.now())}</span><span>Points: 0</span></div>`;
+   <div class="sg-pts"><span>Points: ${fmt(ally)}</span><span class="sg-clock">⏳ ${sgClock(Siege.ends(v.period) - Date.now())}</span><span>Points: 0</span></div>`;
 }
 function siegeBar(back) {
   const v = S.siege, q = Siege.quests.some(x => Siege.questDone(v, x) && !v.qdone.includes(x.id)), p = Siege.pointRewards.some((r, i) => v.points >= r.at && !v.claimed.includes(i));
