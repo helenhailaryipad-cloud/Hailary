@@ -3552,7 +3552,7 @@ console.log('PASS: Chat manners: others\' rude words shown as stars, rules agree
 vm.runInContext(`{
  const N=Neighbors,T=Date.UTC(2026,11,24,12),s={srv:T-20*864e5,name:'Reina'},P=[{id:'garden',lv:1},{id:'grove',lv:15},{id:'fortress',lv:40},{id:'bay',lv:125},{id:'spire',lv:250}];
  for(const pl of P)for(let k=0;k<12;k++){const now=T+k*1e6,a=N.people(s,pl.id,P,now);
-  if(a.length!==4||a.filter(p=>p.sky).length!==2||new Set(a.map(p=>p.id)).size!==4||!a.every(p=>p.ai&&p.level>=pl.lv&&p.power>0&&N.clean(p.look)))throw Error('four AI people in '+pl.id+' '+JSON.stringify(a.map(p=>[p.name,p.level,p.look])));
+  if(a.length!==4||!a.some(p=>p.sky)||new Set(a.map(p=>p.id)).size!==4||!a.every(p=>p.ai&&p.level>=pl.lv&&p.power>0&&N.clean(p.look)))throw Error('four AI people in '+pl.id+' '+JSON.stringify(a.map(p=>[p.name,p.level,p.look])));
   if(JSON.stringify(a)!==JSON.stringify(N.people(s,pl.id,P,now)))throw Error('same people when asked twice');}
  if(N.people(s,'garden',P,T).map(p=>p.id).join()===N.people(s,'garden',P,T+3600e3).map(p=>p.id).join())throw Error('people come and go');
  const live=[1,2].map(i=>({id:'p7:'+i,name:'Live'+i,ai:false,level:50,power:9,look:{c:'archer',d:'grove',h:i,w:14,g:'fashion-wing-32'}})),mix=N.people(s,'garden',P,T,live);
@@ -3564,25 +3564,26 @@ vm.runInContext(`{
  if(N.clean({c:'nobody'})||N.clean(null)||N.clean({c:'archer',d:'<img>',h:'x',g:'evil'}).g!=='w0')throw Error('looks from the network are checked');
  const m=N.mine(S);if(!m.c||!N.clean(m))throw Error('her own look is sent');
 }`,context);
-console.log('PASS: Neighbors on home: four people of the place (two in the sky, two on the ground), live players first and AI fill up, block / friend / a flower a day, new things noticed once, network looks checked.');
+console.log('PASS: Neighbors on home: four people of the place, live players first and AI fill up, block / friend / a flower a day, new things noticed once, network looks checked.');
 
 vm.runInContext(`{
- const T=Stroll,a={l:-100,r:150,t:-30,b:90,floor:-10},mk=()=>({x:0,y:0,vx:0,vy:0,dir:1,go:0});let p=mk();
- for(let i=0;i<240;i++)T.step(p,1,1,1/60,800,a);if(p.x!==150||p.y!==90||p.dir!==1||p.go!==0)throw Error('she stops at the edge of the area '+JSON.stringify(p));
- p=mk();for(let i=0;i<10;i++)T.step(p,-1,0,1/60,800,a);if(p.dir!==-1||p.x>=0||p.go<=0)throw Error('turns and goes left');
- p=mk();let n=0;for(;n<600;n++){const w=T.toward(p,-80,40,800);if(!w[0]&&!w[1])break;T.step(p,w[0],w[1],1/60,800,a)}if(n>=600||Math.hypot(p.x+80,p.y-40)>9)throw Error('arrives where she was sent '+n+JSON.stringify(p));
- if(!(T.scaleAt(90,370)>1&&T.scaleAt(-30,370)<1))throw Error('nearer is bigger');
- if(T.ground(-200,a)!==-10||T.ground(40,a)!==40)throw Error('in the sky her shadow stays at the far edge of the circle');
+ const T=Stroll,g={l:-100,r:150,t:-300,b:90,floor:-10,sp:320},mk=()=>({x:0,y:0,vx:0,vy:0,dir:1,go:0});let p=mk();
+ for(let i=0;i<240;i++)T.step(p,1,1,1/60,g);if(p.x!==150||p.y!==90||p.dir!==1||p.go!==0)throw Error('she stops at the edge of the area '+JSON.stringify(p));
+ p=mk();for(let i=0;i<6;i++)T.step(p,-1,0,1/60,g);if(p.dir!==-1||p.vx>-.6*g.sp)throw Error('she answers the finger within a tenth of a second '+p.vx);
+ p=mk();let n=0;for(;n<600;n++){const w=T.toward(p,-80,40,g);if(!w[0]&&!w[1])break;T.step(p,w[0],w[1],1/60,g)}if(n>=600||Math.hypot(p.x+80,p.y-40)>9)throw Error('arrives where she was sent '+n+JSON.stringify(p));
+ if(!(T.scaleAt(90,1180)>1&&T.scaleAt(-30,1180)<1)||T.ground(-200,g)!==-10||T.ground(40,g)!==40)throw Error('nearer is bigger, the shadow stays on the ground');
+ for(const c of [{z:9,x:-50,y:9e3},{z:.2,x:0,y:0}]){T.view(c,820,1180);if(c.z<1||c.z>T.zoomMax||c.x<410/c.z-.01||c.x>820-410/c.z+.01||c.y<590/c.z-.01||c.y>1180-590/c.z+.01)throw Error('the view stays inside the painting '+JSON.stringify(c))}
 }`,context);
-console.log('PASS: Stroll on home: goes where she is sent, turns, stays inside her area, nearer is bigger.');
+console.log('PASS: Stroll on home: answers at once, goes where she is sent, stays inside her area, zoom never shows past the painting.');
 
 vm.runInContext(`{
- const F=LiveFig,go={vx:1,vy:0,air:1,go:1,ride:false},no={vx:0,vy:0,air:0,go:0,ride:false};let s=F.fresh();
- for(let i=0;i<90;i++)F.step(s,go,1/60);if(!(s.leg<-.8&&s.hair<-.7&&s.yaw>.8&&s.air>.95))throw Error('legs and hair trail, she turns into the flight '+JSON.stringify(s));
- let over=0;for(let i=0;i<240;i++){F.step(s,no,1/60);over=Math.max(over,s.hair)}if(!(over>.05)||Math.abs(s.hair)>.02||Math.abs(s.leg)>.02||s.air>.01)throw Error('hair swings past and settles '+over+JSON.stringify(s));
- const a=F.fresh(),b=F.fresh();for(let i=0;i<60;i++)F.step(a,go,1/60);for(let i=0;i<20;i++)F.step(b,go,1/20);if(Math.abs(a.leg-b.leg)>.03||Math.abs(a.hair-b.hair)>.03)throw Error('the same at 60 and 20 pictures a second');
- F.step(s,go,30);if(!Object.values(s).every(Number.isFinite))throw Error('a long pause breaks nothing');for(const v of [F.wing(s).l,F.wing(s).r])if(!v.every(Number.isFinite)||v[1]<.5||v[1]>1.3)throw Error('wings');
+ const F=LiveFig,go={vx:1,up:1},no={vx:0,up:0};let s=F.fresh();for(let i=0;i<90;i++)F.step(s,go,1/60);if(!(s.hair<-.7&&s.yaw>.8))throw Error('hair trails, she turns '+JSON.stringify(s));
+ let over=0;for(let i=0;i<240;i++){F.step(s,no,1/60);over=Math.max(over,s.hair)}if(!(over>.05)||Math.abs(s.hair)>.02)throw Error('hair swings past and settles '+over);
+ const a=F.fresh(),b=F.fresh();for(let i=0;i<60;i++)F.step(a,go,1/60);for(let i=0;i<20;i++)F.step(b,go,1/20);if(Math.abs(a.hair-b.hair)>.03)throw Error('the same at 60 and 20 pictures a second');F.step(s,go,30);if(!Object.values(s).every(Number.isFinite))throw Error('a long pause breaks nothing');
+ const sky=[250,300,690,470];for(let i=0;i<4;i++)for(let k=0;k<400;k++){const q=F.fly(i,4,(i*.37+.1)%1,k*2.3,sky);if(q.x<240||q.x>700||q.y<280||q.y>490)throw Error('the others stay in the sky '+JSON.stringify(q))}
 }`,context);
-for(const [look,m] of Object.entries(JSON.parse(vm.runInContext('JSON.stringify(MOVE_META)',context))))for(const k of ['run','fly']){const f='src/assets/generated/move-'+look+'-'+k+'.webp';if(!fs.existsSync(f)||m[k][4].length!==16||m[k][2]>=m[k][0]||m[k][3]>=m[k][1])throw Error('movement sheet '+f)}
-if(!vm.runInContext('Object.values(MOVE_LOOKS).every(x=>MOVE_META[x])',context))throw Error('a look without its sheets');
-console.log('PASS: Living figure: hair and legs lag and settle, the same at any frame rate, a pause breaks nothing.');
+{const J=k=>JSON.parse(vm.runInContext('JSON.stringify('+k+')',context)),there=f=>fs.existsSync('src/assets/generated/'+f+'.webp');
+for(const [look,m] of Object.entries(J('MOVE_META')))for(const k of ['run','fly'])if(!there('move-'+look+'-'+k)||m[k][4].length!==16||m[k][2]>=m[k][0]||m[k][3]>=m[k][1])throw Error('movement sheet '+look+' '+k);
+for(const [id,m] of Object.entries(J('MOVE_STEEDS')))if(!there('move-'+id+'-run')||m.run[6].length!==16||!vm.runInContext('mounts.some(x=>x.id==='+JSON.stringify(id)+')',context))throw Error('gallop sheet '+id);
+if(!there('fit-control-mount-rider')||!J('Object.values(MOVE_LOOKS).every(x=>MOVE_META[x])'))throw Error('a look without its sheets');}
+console.log('PASS: Home scene: hair lags and settles, the same at any frame rate, the others stay in the sky, every animation sheet is there.');

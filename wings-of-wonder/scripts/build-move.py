@@ -28,6 +28,31 @@ def cells(path):
     return out
 
 
+def cells_wide(path):
+    """A mount fills its cell to the edge and beyond: every connected bit goes to the cell holding its middle."""
+    a = d2.matte(np.array(Image.open(path).convert('RGB')), pocket=120).astype(np.float32); a[..., :3] *= a[..., 3:] / 255; P = 120; lab, n = d2.nd.label(a[..., 3] > 25, structure=np.ones((3, 3)))
+    size = d2.nd.sum(np.ones_like(lab), lab, range(1, n + 1)); mid = d2.nd.center_of_mass(np.ones_like(lab), lab, range(1, n + 1)); big = np.pad(a, ((P, P), (P, P), (0, 0))); bl = np.pad(lab, P); out = []
+    for i in range(8):
+        x, y = CW * (i % 4), CH * (i // 4); mine = [k + 1 for k in range(n) if size[k] > 60 and x <= mid[k][1] < x + CW and y <= mid[k][0] < y + CH]; c = big[y:y + CH + 2 * P, x:x + CW + 2 * P].copy(); m = np.isin(bl[y:y + CH + 2 * P, x:x + CW + 2 * P], mine)
+        c[~cv2.dilate(m.astype(np.uint8), np.ones((3, 3))).astype(bool)] = 0; out.append(c)
+    return out
+
+
+def mount(name):
+    """A mount's run: 16 frames + how the saddle of the standing picture (1024 x 936, male/ride/empty-<mount>) lies in each frame: [a, b, x, y] = the picture is scaled
+    and turned by (a, b; -b, a) and moved to x, y (pixels of the atlas cell), so any rider painted on the standing mount sits in the running saddle."""
+    fr = [x for p in zip(cells_wide(SRC / f'{name}-run.png'), cells_wide(SRC / f'{name}-run-mid.png')) for x in p]
+    im = Image.open(f'scripts/art-source/fitting-control/male/ride/empty-{MOUNTS[name]}.webp').convert('RGBA'); print(im.size); b = np.array(im).astype(np.float32); b[..., :3] *= b[..., 3:] / 255
+    sift = cv2.SIFT_create(4000, contrastThreshold=.01); gb = gray(b); mask = np.zeros(gb.shape, np.uint8); x0, y0, x1, y1 = SADDLE[name]; mask[y0:y1, x0:x1] = 255; kb, db = sift.detectAndCompute(gb, mask); at = []
+    for i, c in enumerate(fr):
+        kf, df = sift.detectAndCompute(gray(c), None); ms = [m for m, o in cv2.BFMatcher().knnMatch(db, df, k=2) if m.distance < .8 * o.distance]
+        A, ok = cv2.estimateAffinePartial2D(np.float32([kb[m.queryIdx].pt for m in ms]), np.float32([kf[m.trainIdx].pt for m in ms]), ransacReprojThreshold=9); s = np.hypot(A[0, 0], A[1, 0]); print(name, i, len(ms), int(ok.sum()), 'scale %.3f turn %.1f at %.0f %.0f' % (s, np.degrees(np.arctan2(A[1, 0], A[0, 0])), A[0, 2], A[1, 2])); at.append(A)
+    return fr, at
+
+
+MOUNTS, SADDLE, SEAT, KM = {'tabby': 'silver-tabby'}, {'tabby': (180, 330, 760, 800)}, {'tabby': (440, 560)}, .8
+
+
 def gray(c): return cv2.cvtColor(np.clip(c[..., :3] + (255 - c[..., 3:]) * .5, 0, 255).astype(np.uint8), cv2.COLOR_RGB2GRAY)
 
 
@@ -60,4 +85,16 @@ def build(look):
     s = JS.read_text(); m = re.search(r'const MOVE_META = (\{.*?\});', s); old = json.loads(m[1]); old[look] = meta; JS.write_text(s[:m.start(1)] + json.dumps(old, separators=(',', ':')) + s[m.end(1):])
 
 
-for look in sys.argv[1:] or ['grove']: build(look)
+def build_mount(name):
+    """Cut the common box, scale by KM, and store per frame [turn (deg), x, y] of the seat (SEAT in the standing picture, 1024 x 1024) + one scale; the turn is smoothed over the loop."""
+    fr, at = mount(name); sx, sy = SEAT[name]; sc = float(np.median([np.hypot(A[0, 0], A[1, 0]) for A in at])); turn = [np.degrees(np.arctan2(A[1, 0], A[0, 0])) for A in at]; pt = [A @ np.float32([sx, sy, 1]) for A in at]
+    turn = [(turn[i - 1] + 2 * turn[i] + turn[(i + 1) % 16]) / 4 for i in range(16)]; X = float(np.mean([p[0] for p in pt])); fr = [cv2.warpAffine(c, np.float32([[1, 0, X - q[0]], [0, 1, 0]]), (c.shape[1], c.shape[0])) for c, q in zip(fr, pt)]   # the seat stays on one line sideways
+    al = np.max([c[..., 3] for c in fr], 0) > 20; ys, xs = np.where(al); x0, x1, y0, y1 = xs.min() - 6, xs.max() + 7, ys.min() - 6, ys.max() + 7; x0 = max(x0, 0); y0 = max(y0, 0); w, h = round((x1 - x0) * KM), round((y1 - y0) * KM); sheet = np.zeros((h * 4, w * 4, 4), np.float32)
+    for i, c in enumerate(fr): q = cv2.resize(c[y0:y1, x0:x1], (w, h), interpolation=cv2.INTER_LINEAR); sheet[h * (i // 4):h * (i // 4 + 1), w * (i % 4):w * (i % 4 + 1)] = q
+    k = np.maximum(sheet[..., 3:], 1) / 255; sheet[..., :3] = np.where(sheet[..., 3:] > 0, sheet[..., :3] / k, 0); Image.fromarray(sheet.clip(0, 255).astype(np.uint8)).save(OUT / f'move-{MOUNTS[name]}-run.webp', quality=95, method=6)
+    meta = {'run': [w, h, round((X - x0) * KM), round((ys.max() - y0) * KM), round(sc * KM, 4), [sx, sy], [[round(float(a), 1), round(float((q[1] - y0) * KM), 1)] for a, q in zip(turn, pt)]]}; print(meta)
+    s = JS.read_text(); m = re.search(r'const MOVE_STEEDS = (\{.*?\});', s); old = json.loads(m[1]); old[MOUNTS[name]] = meta; JS.write_text(s[:m.start(1)] + json.dumps(old, separators=(',', ':')) + s[m.end(1):])
+
+
+if __name__ == '__main__':
+    for look in sys.argv[1:] or ['grove']: (build_mount if look in MOUNTS else build)(look)

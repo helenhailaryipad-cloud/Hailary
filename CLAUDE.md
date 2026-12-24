@@ -6534,11 +6534,9 @@ resumes a room, at most 7 s after the game is up, 45 s in all. Not under `WOW_NO
 ## Neighbors on the home screen (2026-12-24)
 User: "if other heroes are near, are they seen, and can they see you? ... he won the wings: that is not only for himself but to show off, so that somebody sees it"; chose
 "with bots for now". `src/neighbors.js` (rules `Neighbors`, UI below `NEIGHBORS_UI`, CSS "Neighbors on the home screen" `.nb-*`; called by `home()` as `nbHome()` after its fits).
-- Up to four people (`people`) of the same World Map place stand BEHIND her hero (`.city-nb`, z-index 0): two in the sky (winged archers, flying mounts; a little cloud under
-  them), two on the ground (sized by the perspective of her own feet), smaller and paler, gentle sway / wing beat (off with `fx-still` / reduced motion), name + "AI" above. The number
-  does not depend on how full the server is: LIVE players first (`nbLive` from `onlineMates`: online, same place), AI adventurers of bots.js fill up; one spot changes about every
-  9 min (`slotMs`), an AI stays ~2 h in a place it can enter (`placeOf`).
-- `nbPlace` measures every button, caption, pill and her name and puts a person only where nothing is covered (a phone shows 1 + 1; whoever does not fit is not drawn, usually 3 of 4 on the iPad).
+- Up to four people (`people`) of the same World Map place, ALL in the sky (user, same day: "all the other players or bots should fly in the sky somewhere"): slow loops of their own
+  (`LiveFig.fly`), smaller than her, name + "AI" above; whoever has neither wings nor a flying mount sits on a little cloud. LIVE players first (`nbLive` from `onlineMates`), AI
+  adventurers fill up; one changes about every 9 min (`slotMs`). A phone shows three.
 - Looks (`botLook`, new every week): all six classes, ordinary looks for casual bots, showpieces for spenders, holiday costumes while a holiday runs, the Limited Edition wings / mount an AI owns.
   `nbShot` composes a small picture (figure and wings apart), keeps ten, lets the big source pictures go again (iPad memory).
 - Tap = small card (level, power, what they wear, Give a flower 1 a day per person / 5 a day, Add friend, Block); friends and blocked ones are rows in Friends / Blacklist (`nbFriendRows`). Live players
@@ -6547,33 +6545,20 @@ User: "if other heroes are near, are they seen, and can they see you? ... he won
 - Settings -> Basic "Other players" hides them. Optional save `S.nbr {f, b, fl, h, seen}` (`Neighbors.valid`). The online summary sends her place and look (`pl`, `ap`; the server's `cleanLook` keeps short
   plain ids only, `Neighbors.clean` checks them against the game's lists). Placeholders.
 
-## Stroll on the home screen (2026-12-24)
-User: "so that she can be moved about, like in the dungeon, with a joystick she becomes more alive; it need not be a big space, but that movement of life is very important". `src/stroll.js`
-(rules `Stroll`, UI below `STROLL_UI`, CSS `.strl-*`; `strollHome()` runs at the end of `home()`'s frame). Press the free ground: a tap sends her there (a ring marks the spot), a held /
-dragged finger shows a joystick under it, a tap on her = a jump. Buttons, neighbours, chat work as before.
-- She is one painting (no walking legs): with wings she lifts off a little, leans and beats her wings faster, on a mount she gallops in hops, without wings she goes in springy steps; she
-  turns to where she goes and grows toward the viewer (`scaleAt`). Pets run after her, name / fairy / footsteps / riding wings go along. Only `translate` / `scale` / `rotate` are written, so all
-  other animations go on. The area is measured between the icon columns and above the round buttons (`strollMeasure`); she passes behind icons, never over them.
-- 13 s without a touch: a short stroll of her own, then back to her place (not while a pop-up, bubble or the tips are open, nor with Living animations off). One-time hint toast
-  (`wow-stroll-hint`). No save fields. Neighbours are placed around her usual place wherever she is.
-- Not built: walking in other rooms / the Cloud War map; neighbours do not walk; real leg steps would need painted walk frames for every outfit.
-
-## Living figure, she flies (2026-12-24)
-User about the first stroll (hops, mirrored card): "honestly not great, like some children's pop-up book; let us try it differently". REPLACES the hop / mirror parts above.
-- `src/live.js` (rules `LiveFig`, UI below `LIVE_UI`, CSS "Living figure" `.lfg*`): on home the hero (any outfit, class, mount) is drawn by WebGL on a 40 x 56 net that bends
-  every frame over the pictures' place (`lfgAttach`; the `<img>`s stay hidden under it and come back without WebGL, on context loss, with Living animations off / reduced motion).
-  Vertex shader `bend`: breathing, weight shift, head tilt, depth in a turn, legs that trail and draw up in the air, cloth / hair breeze and lag; `ridden`: a mount's legs, back, tail,
-  head, rider. Springs `LiveFig.step`. Reina's back hair, cloak and tail are a softer layer of their own (`lfgLayers`), the bow hangs rigid on her fist (`rigid`). Wings (DOM halves)
-  follow `LiveFig.wing` through `--wl / --wls / --wr / --wrs`. 30 pictures a second at rest, 60 on the way. No white paper rim on the hero any more.
-- `src/stroll.js`: she FLIES (slow start and stop, lean 15 deg), up into the sky too (`g.floor` = far edge of the circle, `Stroll.ground`); let go in the sky she hovers 1.1 s and
-  glides down; a tap on her = one soar. Shadow on the ground `strollShade`, the background shifts a little like a camera (`--camx / --camy`). Only a mount turns round, in one
-  bound; pets glide, never mirrored. RULE: no hopping and no page-turn flips for painted figures; bend them instead.
-
-## Painted run and flight (2026-12-24)
-User about the bending figure: "as if she were cut out of wood or cardboard, and you just drag her about; more animation". Looks with their own ANIMATION SHEETS really move:
-16 painted frames of running on the ground, 16 of flying in the sky (`mvDraw` in `src/live.js`, `MOVE_LOOKS` dress/hair -> look, `MOVE_META` written by the build), the wings she
-wears beat at her back, dust under her steps, the bow is put away on the way; standing still = the living figure. Mirrored when she goes left (a side view may be mirrored).
-- Sources (image model, reference = the composed look without wings and bow, 2880 x 1920, 4 x 2 frames, flat light grey): `art-source/move/<look>-run`, `-run-mid` (the frames
-  halfway between, made from the run sheet), `-fly`. `python3 scripts/build-move.py <look>` cuts them out, aligns them on the face, adds flight in-betweens by optical flow
-  (needs opencv-python-headless). Chat preview: `move-*` in STORE.
-- PROTOTYPE: only the starting look `grove` + hair 11. Other dresses / hairs / classes / mounts still use the bending figure; the whole wardrobe needs three sheets a look: ask the user first.
+## The home scene: run, fly, zoom (2026-12-24)
+User, step by step: she wants to lead the hero about on home; hops and mirrored cards were "like a children's pop-up book"; one bending picture was "cut out of wood or cardboard";
+then "it feels like low FPS with a huge delay", "I don't like how wobbly the legs are, they're squeezed, hers and the cat's", "add zoom with two fingers", "make Reina smaller, you
+cannot see the others", "all the others should fly in the sky".
+- MEASURED cause of the lag: any style write on home (above all a CSS variable on `.city-hud`) made the browser recalculate the whole 2.6 MB stylesheet, 40-90 ms a picture. RULE: per
+  frame nothing on home may touch the DOM (no style, class or variable writes, no endless CSS animations).
+- `src/live.js` draws the whole place on ONE WebGL canvas under the icons (`sc`, `scDraw`): painting, other players, shadows, aura / radiance / footsteps, pets, hero, wings (one mesh turned
+  about the root), particles, names, joystick. `home()` skips the old DOM hero / pets when `sceneOn()`; without WebGL the old still pictures remain. Textures: `scTex(id)`, `scMade(key)`;
+  look layers `scBuild` (rebuilt when `scLookKey` changes). 30 pictures a second at rest, 60 on the way; other screens for 40 s = textures dropped; context loss = home drawn again.
+- `src/stroll.js`: one finger = tap / joystick / tap on her = soar / tap on a player = card; two fingers = zoom 1-2.6x (`strollCam`, kept in localStorage `wow-zoom`), a round button brings the
+  whole picture back; mouse wheel on a computer. She reaches full speed in ~0.2 s (`Stroll.step` 11).
+- Sizes: hero 20% of the screen height (`strollMeasure` B), was 30%.
+- PAINTED MOVEMENT, never bent legs (RULE): looks with sheets run (16 frames) and fly (16 frames), mounts with sheets gallop (16 frames) with ANY rider in the saddle
+  (`MOVE_LOOKS`, `MOVE_META`, `MOVE_STEEDS`). Sources `art-source/move/<look>-{run,run-mid,fly}.png`, `<mount>-{run,run-mid}.png` (image model, 2880 x 1920, 4 x 2 frames on flat light grey, facing
+  right; run-mid = the frames halfway between, painted from the run sheet), `python3 scripts/build-move.py grove | tabby` (needs opencv-python-headless); the rider alone
+  `fit-control-mount-rider` by `scripts/build-rider.py`. Done: the starting look `grove` + hair 11, Silver Tabby. Other looks glide standing; other mounts rock. More looks = three
+  paid pictures each: ask the user first. Chat preview: `move-*` in STORE.
