@@ -3686,6 +3686,10 @@ console.log('PASS: Upright fields on a phone: the nest has the same room and hol
   // the green number is honest: as many levels as pressing the button really gives
   {const sel=petFocus;petFocus=S.dragon;S.gold=1e6;W.bagAdd(S,'petTreat',60);const n=Marks.count('petFeed()'),was=W.petLevel(S,petFocus);let k=0;while(W.trainPet(S,petFocus))k++;
    if(!(n>0)||n!==Math.min(99,k)||W.petLevel(S,petFocus)-was!==k)throw Error('Promised '+n+' levels, got '+k);if(Marks.count('petFeed()')!==0)throw Error('Nothing left, no number');petFocus=sel;}
+  // attempts of the day are marked too, from home to the dungeon's own tab, and go quiet once they are used
+  if(kind("go('cityGameplay')")!=='get'||kind("playSection=2;cityGameplay()")!=='get')throw Error('EXP Forest entries wait');
+  while(WonderProgress.entries(S).left>0)if(!WonderProgress.consume(S))break;
+  {const m=Marks.isOpen;Marks.isOpen=id=>id!=='mirage'&&m.call(Marks,id);const k=kind("playSection=2;cityGameplay()");Marks.isOpen=m;if(k)throw Error('Used entries are quiet');}
   W.bagAdd(S,'awakenCore',50);Marks.errors={};Marks.stale();const before=JSON.stringify(S);
   const ask=Marks.look();Marks.rules.forEach(([k,p],i)=>{if(typeof p==='string')ask(i)});for(const i of W.bagItems)Marks.kindOf("bagOpen('i:"+i.id+"')",ask);
   if(JSON.stringify(S)!==before)throw Error('Looking for marks changed the save');

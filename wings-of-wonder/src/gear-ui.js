@@ -1956,6 +1956,11 @@ const playSections=['Material','Challenge','Team Dungeon','Arena','Sky Contest']
 const playMaterials=['Mount Dungeon','Wings','Soulforge','Elf Dungeon'];
 const mountTiers=[['Hard',300],['Elite',330],['Nightmare',360],['Hell',380]];
 let playSection=0,playMaterial=0,playTier=3;
+// Gameplay -> Challenge: the chapter map and the mini games (it held one lone Mini Games button)
+function challengeCards(){
+ const n=S.exploreCleared||0,card=(art,name,line,js)=>`<button class="td2-card" style="--td2:url('${artPath(art)}')" onclick="${js}">${denPlain}<span><b>${name}</b><small>${line}</small></span></button>`,g=typeof ARCADE!=='undefined'&&MINI_GAMES.find(x=>x[0]===ARCADE.game(ARCADE.slot()));
+ return `<div class="td2-list">${card('challenge-bg-'+(typeof Challenge!=='undefined'?Challenge.themes[Math.floor(n/9)%Challenge.themes.length].id:'blossom'),'Chapter map','Next stage '+(Math.floor(n/9)+1)+'-'+(n%9+1),"go('cityExplore')")}${card('comp-minigames-icon','Mini Games',g?'Event now: '+esc(g[2]):'Play and win',"go('games')")}</div>`;
+}
 function cityGameplay(){
  const name=playSections[playSection],material=playMaterials[playMaterial];
  const mount=playSection===0 && playMaterial===0;
@@ -1968,7 +1973,7 @@ function cityGameplay(){
  const dest=destinations[playSection];
  if(playSection===0&&matPick!=='realms'&&typeof matDunRoom==='function'){$('#main').innerHTML=`<section class="companion-room spirit-room gp-room md-on">${matDunRoom(`<nav class="spirit-nav"><button data-back aria-label="Back to city" onclick="go('home')">‹</button>${nav(playSections,playSection,'playSection')}</nav>`)}</section>`;return}
  if(playSection===3&&typeof ladderRoom==='function'){$('#main').innerHTML=`<section class="companion-room spirit-room gp-room md-on ar-on">${ladderRoom(`<nav class="spirit-nav"><button data-back aria-label="Back to city" onclick="go('home')">‹</button>${nav(playSections,playSection,'playSection')}</nav>`)}</section>`;return}
- const scene=playSection===0?`<div class="md-strip in-realms">${matStrip('realms',level(),1)}</div>`+realmsList():playSection===4?contestList():playSection===2&&typeof teamDungeonList==='function'?teamDungeonList():`<div class="gp-empty">${artImage(['hud-pet','hud-combat','hud-gear','hud-combat','hud-rank'][playSection],'')}${dest?`<button class="spirit-gold" onclick="go('${dest[1]}')">${dest[0]}</button>`:''}</div>`;
+ const scene=playSection===0?`<div class="md-strip in-realms">${matStrip('realms',level(),1)}</div>`+realmsList():playSection===1?challengeCards():playSection===4?contestList():playSection===2&&typeof teamDungeonList==='function'?teamDungeonList():`<div class="gp-empty">${artImage(['hud-pet','hud-combat','hud-gear','hud-combat','hud-rank'][playSection],'')}${dest?`<button class="spirit-gold" onclick="go('${dest[1]}')">${dest[0]}</button>`:''}</div>`;
  $('#main').innerHTML=`<section class="companion-room spirit-room gp-room"><div class="satchel-top"><strong>${name}</strong>${[['gold',S.gold],['pearl',S.pearls||0],['prism',S.scales]].map(([id,n])=>'<span>'+uiIcon(id)+fmt(n)+'</span>').join('')}</div><div class="gp-banner"><h2>${title}</h2>${playSection===0?'<small>Eight daily dungeons, each gives its own treasure</small>':''}</div><div class="gp-content">${scene}</div><div class="companion-modes"></div><nav class="spirit-nav"><button data-back aria-label="Back to city" onclick="go('home')">‹</button>${nav(playSections,playSection,'playSection')}</nav></section>`;
 }
 

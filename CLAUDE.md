@@ -6777,3 +6777,9 @@ User (about her photo): "a message, something to take, attention: all one sign; 
 messages included (`.soc-dot` numbers in chat / friends / mail are the sign now), and the LAST button of the way shows a green pill instead (`.gn`, `markGreen` in marks.js): "+3" = the materials are enough for
 three upgrades, a bare "+" = something can go in but not a whole level yet, or no count exists. The number comes from `Marks.count(onclick)`: `Marks.steps[fn]` = [level now, one step] played on a throwaway
 copy (max 99), so it is what pressing really gives (checked button by button). "Equip best" and the Upgrade Hall's Ready count are green too. A new upgrade button: add it to `actUp` and `steps`.
+
+## Attempts of the day are marked (2026-12-25)
+User photo of the reference's Gameplay page (every tab with attempts left carries the sign). `Marks.today(k)` (material / challenge / team / arena / contest / hunt / realms / cloud / arcade) = something that still pays
+today; marked: home Gameplay, Hunting, Cloud War (window open and a rewarded defender left), Isle Expedition, Mini Games (the event game's two runs), every Gameplay tab, each Material dungeon, each hall card.
+No "!" is drawn anywhere any more (Material strip, Dragon Resonance, the hunt hall's red number badges are the sign too). Gameplay -> Challenge held one lone Mini Games button: it has two cards now, Chapter map and
+Mini Games (`challengeCards`). Gameplay pages were wider than a phone (cut at the right).
