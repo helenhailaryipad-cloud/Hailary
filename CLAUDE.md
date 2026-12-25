@@ -6800,3 +6800,9 @@ The last button carries it too (same day, user: "wherever something is to be don
 Proceed Now, Dungeon Raid, Enter (EXP Forest, Totem War, Brawl), Hunt, Challenge (Arena), Match, Help, Team Challenge, Holding / Level gifts, guild sign-in, its chests, Red Envelope, Guild Beast strikes, strongholds she can attack, Gift All,
 Cloud Hunt and the Sweep line of the upgrade rooms (room tabs, Skin dock and Upgrade Hall follow: `Marks.sweep`) have it. Home Guild = `Marks.guild()` (everything inside), chat bubble = flowers too, profile plate = Character.
 Check: a script presses every UNMARKED button on a throwaway save; a gain of power, wallet or bag without a cost = a missing dot. Things that cost prisms or pearls are never marked.
+
+## The mark is a small flame with a white heart (2026-12-26)
+The red dots looked like "a child's rash" to the user. Shown as pictures and refused: "!" (white rim, gold rim, no rim), a plus, white wings on a red disc (reads as the letter V), a big flame
+(covers the icons). Chosen: a SMALL red flame with a white heart, no rim, "from afar like a dot with something inside; never bulky", everywhere the dots were (the rules of marks.js are unchanged; notes above that say "dot" mean it).
+18 px, 14 on a phone (`.mk` in stage.css, `MARK_D`), sitting outside the picture's upper right corner. Picture `art-source/ui/mark-flame.png`, written into stage.css as `--mk` by `scripts/build-mark.py`.
+`markSpot` measures the words of a button: the mark never covers a letter. Never make it bigger, never let it move or glow.
