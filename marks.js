@@ -158,6 +158,36 @@ const Marks = {
     const memo = this.memo, copy = this.copy, where = screen;
     return (i, arg) => { const k = where + i + ':' + (arg ?? ''); if (!memo.has(k)) { let v = false; const real = S; try { S = copy; v = !!Marks.rules[i][2](arg); } catch (e) { Marks.errors[Marks.rules[i][1]] = e.message; } finally { S = real; } memo.set(k, v); } return memo.get(k); };
   },
+  // How many upgrades the materials in hand are enough for: [what it counts, one step], played on a throwaway copy of the save. The last button of the
+  // way shows this number in green instead of the sign (sign = look here, green = this many upgrades are waiting).
+  steps: {
+    wingUpgrade: [s => WingRoom.level(s), s => WingRoom.upgrade(s)], sfUpgrade: [s => SoulRoom.level(s), s => SoulRoom.upgrade(s)], hwUpgrade: [s => HolyRoom.level(s), s => HolyRoom.upgrade(s)], agUpgrade: [s => AegisRoom.level(s), s => AegisRoom.upgrade(s)],
+    sdUpgrade: [s => DragonRoom.level(s), s => DragonRoom.upgrade(s)], paUpgrade: [s => AuraRoom.level(s), s => AuraRoom.upgrade(s)], rxUpgrade: [s => RadRoom.level(s), s => RadRoom.upgrade(s)], ascUpgrade: [s => ASCENT.get(ascKey).level(s), s => ASCENT.get(ascKey).upgrade(s)],
+    cuUpgrade: [s => CompUp.comp(s, companionKey).level, s => CompUp.upgrade(s, companionKey, 1)], cuTier: [s => CompUp.comp(s, companionKey).tier, s => CompUp.tierUp(s, companionKey)], cuBackUp: [s => CompUp.backTier(s, companionPicked('back').id), s => CompUp.backUp(s, companionPicked('back'))],
+    starImprove: [s => StarForm.level(s), s => StarForm.improve(s, false).n], vineImprove: [s => Lumenvine.level(s), s => Lumenvine.improve(s, false).n], smkEnhance: [s => Starmask.level(s, smkCur().id), s => Starmask.enhance(s, smkCur().id, false).n],
+    zephyrStep: [s => Zephyr.level(s, zephyrSel), s => Zephyr.step(s, zephyrSel)], rbwStep: [s => Rainbow.level(s, rbwSel), s => Rainbow.step(s, rbwSel)], svStep: [s => Skyship.level(s, svSel), s => Skyship.step(s, svSel)],
+    fgEnhance: [s => Marks.gearLv(s), s => WonderGear.perform(s, WonderGear.state(s).equipped[fgSlot], 'enhance').ok], fgAwaken: [s => Forge.awakened(s, fgSlot), s => Forge.awaken(s, fgSlot)], fgEvolve: [s => Forge.evolved(s, fgSlot), s => Forge.evolve(s, fgSlot)], fgDeify: [s => Forge.deified(s, fgSlot), s => Forge.deify(s, fgSlot)],
+    fgEnhAll: [s => Marks.worn(s).reduce((n, e) => n + (e.enhance || 0), 0), s => { const e = Marks.worn(s).filter(e => !fgEnhWhy(e)).sort((a, b) => (a.enhance || 0) - (b.enhance || 0))[0]; return !!e && WonderGear.perform(s, e.uid, 'enhance').ok; }],
+    petFeed: [s => WonderGear.petLevel(s, petFocus), s => WonderGear.trainPet(s, petFocus)], starPet: [s => petFocus === 'd1' ? s.emberStars || 0 : s.petStars?.[petFocus] || 0, s => Marks.starStep(s, petFocus)],
+    forgePetBadge: [s => WonderGear.badgeRank(s, petFocus), s => { if (!Marks.badge(petFocus)) return 0; WonderGear.bagTake(s, 'badgeOre', WonderGear.badgeCost(s, petFocus)); return (s.petBadges ??= {})[petFocus] = WonderGear.badgeRank(s, petFocus) + 1; }],
+    talentLearn: [s => WonderGear.talentIds(s, talentSlotPick).length, s => WonderGear.talentIds(s, talentSlotPick).length < WonderGear.talentState(s).slots[talentSlotPick].open && WonderGear.learnTalent(s, talentSlotPick)],
+    petGearUp: [s => WonderGear.petGearLevels(s, WonderGear.petTeam(s).indexOf(petFocus))[gearPick], s => WonderGear.upgradePetGear(s, WonderGear.petTeam(s).indexOf(petFocus), gearPick)], gemQuick: null, gemSynthAll: null,
+    guildLearnNow: [s => WonderGear.guildState(s).academy[guildPick] || 0, s => WonderGear.guildLearn(s, guildPick)], glEnh: [(s, i) => Glyphs.enh(s, +i), (s, i) => Glyphs.enhance(s, +i)], mindEnh: [(s, i) => Mind.enh(s, +i), (s, i) => Mind.enhance(s, +i, 1)],
+    albumAscend: [s => Album.lv(s, albumSel), s => Album.ascend(s, albumSel)], mirUp: [s => Mirage.level(s), s => Mirage.up(s, false)],
+  },
+  worn(s) { const e = WonderGear.state(s), on = new Set(Object.values(e.equipped)); return e.items.filter(x => on.has(x.uid)); },
+  starStep(s, id) {   // the first four pets pay stars with general shards, the Ember Drake with its own
+    if (id === 'd1') return WonderGear.evolveEmber(s); if (!/^d[023]$/.test(id)) return WonderGear.starFamiliar(s, id);
+    const n = s.petStars?.[id] || 0, eq = WonderGear.state(s), c = 10 * (n + 1); if (n >= 6 || (eq.materials.shard || 0) < c) return false; eq.materials.shard -= c; s.equipment = eq; (s.petStars ??= {})[id] = n + 1; return true;
+  },
+  gearLv(s) { const e = WonderGear.state(s), u = e.equipped[fgSlot]; return e.items.find(x => x.uid === u)?.enhance || 0; },
+  countMax: 99,
+  count(on) {   // 0 = nothing to count or not enough for a whole level yet
+    const m = /^(\w+)\((?:'?(\w*)'?)/.exec(on), f = m && this.steps[m[1]]; if (!f) return 0;
+    const real = S, copy = JSON.parse(JSON.stringify(S)); let n = 0;
+    try { S = copy; const from = +f[0](copy, m[2]) || 0; for (let k = 0; k < 400 && n < this.countMax; k++) { if (!f[1](copy, m[2])) break; n = (+f[0](copy, m[2]) || 0) - from; } } catch (e) { this.errors['count ' + m[1]] = e.message; } finally { S = real; }
+    return Math.max(0, Math.min(this.countMax, n));
+  },
   // the kind of mark this onclick deserves now: 'get', 'up' or ''
   kindOf(on, ask = this.look()) {
     let kind = '';
@@ -174,6 +204,12 @@ globalThis.Marks = Marks;
 // MARKS_UI
 const MARK_OLD = '.city-notice,.wg-dot,.cu-dot,.pe-dot,.ti-dot,.al-dot,.sk2-dot,.gld-dot,.mu-dot,.gl-dot,.ph-dot,.wu-dot,.fx-dot,i.rc-dot,.sy-dot,.sky-dot,.gm-dot,.gr-dot,.soc-dot,.reina-dot,.pc-dot,.gs-dot';
 const MARK_SKIP = ['dungeon', 'title', 'heroes', 'heroNew'];
+// the green number on the last button: "+3" = three upgrades with what she has; "+" = something can go in, not a whole level yet
+function markGreen(b, on) {
+  const n = Marks.count(on), t = '+' + (n || ''), old = b.querySelector(':scope>.gn'); if (old?.textContent === t) return; old?.remove();
+  const cs = getComputedStyle(b); if (cs.position === 'static') b.style.position = 'relative';
+  b.insertAdjacentHTML('beforeend', `<i class="gn${cs.overflowX === 'visible' && cs.clipPath === 'none' ? '' : ' in'}" aria-hidden="true">${t}</i>`);
+}
 function marksPass() {
   if (typeof S === 'undefined' || !S || typeof document.querySelectorAll !== 'function' || MARK_SKIP.includes(screen)) return;
   // the essence is saved for its Ranking Rush day: the room's Upgrade button stays quiet too
@@ -190,6 +226,7 @@ function marksPass() {
       else if (Marks.actUp.test(on)) kind = /\b(off|pale|locked)\b/.test(b.className) ? '' : 'up';
       else kind = Marks.kindOf(on, ask);
     }
+    if (kind === 'up' && (Marks.actUp.test(on) || /^\w+/.exec(on)?.[0] in Marks.steps)) { own?.remove(); markGreen(b, on); continue; } b.querySelector(':scope>.gn')?.remove();
     if (own) { if (kind && own.classList.contains('mk-' + kind)) continue; own.remove(); }
     if (!kind) continue;
     const at = b.querySelector(':scope>.city-glyph') || b, cs = getComputedStyle(at);

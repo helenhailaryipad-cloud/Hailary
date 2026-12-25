@@ -25846,8 +25846,8 @@ html body #stage#stage#stage .city-hud .city-jobs .job-dot{top:-7px!important;ri
 html body #stage #main .city-hud.rx-two .city-extra{grid-template-columns:1fr 1fr!important;width:21%!important}
 #stage .city-hud .city-tool>.mk,#stage .city-hud .city-tool>.mk.in{top:-3px;right:-5px}
 html body #stage#stage#stage .city-hud .city-notice{top:-9px!important;right:-10px!important}
-html body #stage#stage#stage :is(.wg-dot,.cu-dot,.pe-dot,.sk2-dot,.gl-dot,.ph-dot,.wu-dot,i.rc-dot,.fx-dot,.sy-dot,.gm-dot,.gr-dot,.mi-dot,.loom-dot,.city-notice,.al-dot,.gld-dot,.mu-dot,.sky-dot,.reina-dot,.pc-dot,.gs-dot,.ti-dot,.tz-dot,.tm-dot,.skp-dot,.dfl-dot,.cloud-dot,.tp-dot,.gw-dot,.ga-dot,.gq-dot,.sh-dot,.job-dot,.feat-dot,.th-dot,.sp-dot,.sw2-dot,.ssv-dot){width:28px!important;height:24px!important;min-width:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:var(--mk) center/contain no-repeat!important;color:transparent!important;font-size:0!important;text-shadow:none!important;padding:0!important;animation:none!important}
-@media (max-width:560px){.mk{width:24px;height:20px;top:-5px;right:-6px}html body #stage#stage#stage :is(.wg-dot,.cu-dot,.pe-dot,.sk2-dot,.gl-dot,.ph-dot,.wu-dot,i.rc-dot,.fx-dot,.sy-dot,.gm-dot,.gr-dot,.mi-dot,.loom-dot,.city-notice,.al-dot,.gld-dot,.mu-dot,.sky-dot,.reina-dot,.pc-dot,.gs-dot,.ti-dot,.tz-dot,.tm-dot,.skp-dot,.dfl-dot,.cloud-dot,.tp-dot,.gw-dot,.ga-dot,.gq-dot,.sh-dot,.job-dot,.feat-dot,.th-dot,.sp-dot,.sw2-dot,.ssv-dot){width:24px!important;height:20px!important}}
+html body #stage#stage#stage :is(.wg-dot,.cu-dot,.pe-dot,.sk2-dot,.gl-dot,.ph-dot,.wu-dot,i.rc-dot,.fx-dot,.sy-dot,.gm-dot,.gr-dot,.mi-dot,.loom-dot,.city-notice,.al-dot,.gld-dot,.mu-dot,.sky-dot,.reina-dot,.pc-dot,.gs-dot,.ti-dot,.tz-dot,.tm-dot,.skp-dot,.dfl-dot,.cloud-dot,.tp-dot,.gw-dot,.ga-dot,.gq-dot,.sh-dot,.soc-dot,.job-dot,.feat-dot,.th-dot,.sp-dot,.sw2-dot,.ssv-dot){width:28px!important;height:24px!important;min-width:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:var(--mk) center/contain no-repeat!important;color:transparent!important;font-size:0!important;text-shadow:none!important;padding:0!important;animation:none!important}
+@media (max-width:560px){.mk{width:24px;height:20px;top:-5px;right:-6px}html body #stage#stage#stage :is(.wg-dot,.cu-dot,.pe-dot,.sk2-dot,.gl-dot,.ph-dot,.wu-dot,i.rc-dot,.fx-dot,.sy-dot,.gm-dot,.gr-dot,.mi-dot,.loom-dot,.city-notice,.al-dot,.gld-dot,.mu-dot,.sky-dot,.reina-dot,.pc-dot,.gs-dot,.ti-dot,.tz-dot,.tm-dot,.skp-dot,.dfl-dot,.cloud-dot,.tp-dot,.gw-dot,.ga-dot,.gq-dot,.sh-dot,.soc-dot,.job-dot,.feat-dot,.th-dot,.sp-dot,.sw2-dot,.ssv-dot){width:24px!important;height:20px!important}}
 html body #stage#stage#stage :is(.wg-fe,.cu-charm):has(.qf-plus) :is(.wg-dot,.cu-dot,.mk){display:none!important}
 
 /* How many can be used now on the feed tiles, and "Save for Rush" under a room's essence (2026-12-25) */
@@ -25861,3 +25861,14 @@ html body #stage#stage #main .rk-keep.now{border-color:#efb0a4;background:#fff1e
 html body #stage#stage #main .comp-stage .rr-hint{top:38px!important}
 html body #stage#stage#stage .comp-modes button .cu-dot{top:-9px!important;right:-5px!important}
 @media (max-width:560px){html body #stage#stage #main .rk-keep{white-space:normal;max-width:100%;font-size:13px!important;text-align:left}html body #stage#stage #main .comp-stage .rr-hint{top:44px!important}}
+
+/* Green = how many upgrades are waiting (2026-12-25): on the last button of the way, on "Equip best", on the Upgrade Hall's Ready tab */
+.gn{position:absolute;z-index:6;top:-9px;right:-7px;min-width:24px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:11px;border:2px solid #fff;background:linear-gradient(#58c263,#2f8f3e);color:#fff;font:800 14px/18px Arial,sans-serif!important;font-style:normal;text-align:center;text-shadow:none;letter-spacing:0;pointer-events:none;box-shadow:0 1px 3px #0003}
+html body #stage#stage .gn.in{position:static;display:inline-block;margin:0 0 0 8px;vertical-align:middle}
+html body #stage#stage .bag-best i,html body #stage#stage .ph-tabs em{background:linear-gradient(#58c263,#2f8f3e)!important;color:#fff!important}
+html body #stage#stage#stage .mk{background:var(--mk) center/contain no-repeat!important;clip-path:none!important;border:0!important;box-shadow:none!important;padding:0!important;min-width:0!important;min-height:0!important;font-size:12px!important;width:28px!important;height:24px!important}
+html body #stage#stage #main .den .den-gold:has(>.gn.in){padding-left:1.5em;padding-right:1.5em;white-space:nowrap}
+html body #stage#stage#stage .ph-tabs .ph-dot{top:-9px!important;right:-5px!important}
+@media (max-width:560px){html body #stage#stage#stage .mk{width:24px!important;height:20px!important}}
+@media (max-width:560px){html body #stage#stage #main .den .den-gold:has(>.gn.in){padding-left:1em;padding-right:1em}html body #stage#stage #main .den .den-gold>.gn.in{margin-left:5px;padding:0 5px}}
+@media (max-width:560px){html body #stage#stage #main .den[data-page=Talent] .den-gold:has(>.gn.in){padding-left:.7em;padding-right:.6em}}
