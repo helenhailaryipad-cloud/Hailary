@@ -303,23 +303,24 @@ globalThis.Marks = Marks;
 // MARKS_UI
 const MARK_OLD = '.ah-dot,.al-dot,.ap-dot,.av-dot,.city-notice,.cloud-dot,.cu-dot,.dfl-dot,.dr-dot,.feat-dot,.fp-dot,.fx-dot,.ga-dot,.gl-dot,.gld-dot,.gm-dot,.gq-dot,.gr-dot,.gs-dot,.gw-dot,.job-dot,.loom-dot,.mi-dot,.mu-dot,.pc-dot,.pe-dot,.ph-dot,.ra-accd,.reina-dot,.rl-badge,.sh-dot,.sk2-dot,.skp-dot,.sky-dot,.sl-red,.soc-dot,.sp-dot,.ssv-dot,.sw2-dot,.sy-dot,.th-dot,.ti-dot,.tm-dot,.tp-dot,.tz-dot,.wg-dot,.wu-dot,i.rc-dot,.sg-bar em:empty,.rt-side button em:empty,.vw-nav em:empty,.vw-big em:empty,.tl-sky em:empty,.tl-branches em:empty,.tl-pages em:empty,.ww-nav em:empty,.bl-nav em:empty,.ra-nav em:empty,.tt-side button em:empty,.ch-tool em:empty,.hm-row i:empty,.gd-tabs i:empty,.ra-accgo i:empty,.mbl-bar em:empty,.cat-tabs em:empty,.cat-bar em:empty,.ssv-bar em:empty,.tt2-chips em:empty,.td-cardbtn i:empty,.tq-tabs button em';
 const MARK_SKIP = ['dungeon', 'title', 'heroes', 'heroNew'];
-// where the dot stands: at the upper right corner of the button's picture, else in the button's own corner, never on its words
-let MARK_D = 13;   // 11 on a phone (stage.css)
+// where the mark stands: at the upper right corner of the button's picture, else in the button's own corner, never on its words
+let MARK_D = 18;   // 14 on a phone (stage.css)
 function markSpot(b, k, W, H, cs, at) {
   if (b.matches('.gw-sword')) { const r = b.getBoundingClientRect(); return [(r.right - at.left) / k - MARK_D * .8, (r.top - at.top) / k - 1]; }
   const q = b.getBoundingClientRect(), free = cs.overflowX === 'visible' && cs.overflowY === 'visible' && cs.clipPath === 'none';
-  for (const p of b.querySelectorAll('img,.city-glyph')) {
+  for (const p of b.querySelectorAll('img,.city-glyph,.soc-ico')) {
     const r = p.getBoundingClientRect(), w = r.width / k, h = r.height / k, cx = (r.left + w * k / 2 - q.left) / k;
     if (w < 20 || h < 20 || w > W * .97 && W > 90 || Math.abs(cx - W / 2) > Math.max(10, W * .22)) continue;
-    const x = cx + Math.min(w, h * 1.15) / 2 - MARK_D * .7, y = (r.top - q.top) / k - 1;
-    return free ? [x, Math.max(-4, y)] : [Math.min(x, W - MARK_D - 2), Math.max(2, y)];
+    const x = cx + Math.min(w, h * 1.15) / 2 - MARK_D * .5, y = (r.top - q.top) / k - MARK_D * .3;
+    return free ? [x, Math.max(-MARK_D * .4, y)] : [Math.min(x, W - MARK_D - 1), Math.max(1, y)];
   }
-  if (cs.clipPath !== 'none') return [W - MARK_D - 16, 4];   // a cut plate has no corner
-  let x = W - MARK_D - 4, y = 3; const t = document.createTreeWalker(b, 4); let n;
-  while ((n = t.nextNode())) {   // words under the corner: the dot moves up onto the edge
-    if (!n.data.trim()) continue; const g = document.createRange(); g.selectNodeContents(n);
-    if ([...g.getClientRects()].some(r => (r.right - q.left) / k > x - 1 && (r.top - q.top) / k < y + MARK_D - 2)) { x = W - MARK_D + (free ? 3 : -1); y = free ? -5 : 1; break; }
-  }
+  const cut = cs.clipPath !== 'none', words = [];   // a cut plate has no corner
+  const t = document.createTreeWalker(b, 4); let n;
+  while ((n = t.nextNode())) { if (!n.data.trim()) continue; const g = document.createRange(); g.selectNodeContents(n); words.push(...g.getClientRects()); }
+  const hits = (x, y) => words.some(r => (r.right - q.left) / k > x - 1 && (r.left - q.left) / k < x + MARK_D && (r.top - q.top) / k < y + MARK_D - 3);
+  let x = W - MARK_D - (cut ? 16 : 4), y = cut ? 4 : 3;
+  // words under the corner: the mark moves up and out onto the edge
+  if (hits(x, y)) { x = cut ? W - MARK_D - 5 : free ? W - MARK_D * .6 : W - MARK_D + 1; y = free ? -MARK_D * .4 : 0; }
   return [x, y];
 }
 function markPlace(b, kind) {
@@ -359,7 +360,7 @@ function marksPass() {
   // "More" carries a mark while anything inside the drawer does
   const more = document.getElementById('city-drawer-toggle'), box = document.getElementById('city-drawer');
   if (more && box) { const l = put.filter(([b]) => box.contains(b)), k = l.some(([, x]) => x === 'get') ? 'get' : l.some(([, x]) => x) ? 'up' : ''; put.push([more, k]); }
-  MARK_D = innerWidth <= 560 ? 11 : 13;
+  MARK_D = innerWidth <= 560 ? 14 : 18;
   for (const [b, k] of put) markPlace(b, k);
 }
 if (typeof addEventListener === 'function') addEventListener('resize', () => marksSoon());
