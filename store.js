@@ -236,7 +236,7 @@ function showStore() {
       <h3 class="gs-head">Wares for gold</h3><div class="gs-grid">${wares.filter(w => w.cur === 'gold').map(storeWareTile).join('')}</div>
       <h3 class="gs-head">Prism corner</h3><div class="gs-grid two">${wares.filter(w => w.cur === 'prisms').map(storeWareTile).join('')}</div>`;
   } else if (storeTab === 'mats') {
-    body = `<p class="gs-note">Every material, every day, for prisms. ${Store.matMax} of each a day; the 3rd buy and later cost more. New day at 00:00 UTC.</p>
+    body = `<p class="gs-note">${Store.matMax} of each a day. From the 3rd one the price grows.</p>
       <h3 class="gs-head">EXP Potions · no limit</h3><div class="gs-grid">${Store.potions.map((w, i) => storePotTile(i)).join('')}</div>
       <h3 class="gs-head">Materials</h3><div class="gs-grid">${Store.matList().map(m => storeMatTile(Store.matWare(S, m.i))).join('')}</div>`;
   } else {

@@ -110,7 +110,7 @@ function showCascade() { if (typeof screenChangedAt !== "undefined") screenChang
       <div class="cas-how">${[[0, 'Move'], [1, 'Turn'], [2, 'Drop']].map(([n, t]) => `<span><i class="cas-hico" style="--bp:${casBp(n)}"></i>${t}</span>`).join('')}<span><i class="cas-hrow">${[0, 1, 2, 3].map(cascadeTile).join('')}</i>Fill a row</span></div>
       <p class="cas-runs">Rewarded runs today <b>${left} / ${Cascade.dailyRuns}</b> · Best <b>${fmt(S.cascadeBest || 0)}</b></p>
       <div class="cas-chestrow">${Cascade.chests.map((c, i) => `<span><i class="cas-chest c${i}"></i><small>${fmt(c.at)}</small></span>`).join('')}</div>
-      <button class="cas-play" onclick="openCascade()">${denPlain}Play</button></div>
+      ${S.casRun ? `<div class="cas-two"><button class="cas-play" onclick="openCascade(true)">${denPlain}Continue<small>${fmt(S.casRun.s)} points</small></button><button class="cas-play alt" onclick="openCascade()">${denPlain}New game</button></div>` : `<button class="cas-play" onclick="openCascade()">${denPlain}Play</button>`}</div>
     <button class="cas-back" data-back onclick="go('games')" aria-label="Back to Mini Games">‹</button></section>`;
 }
 function cascadeStop() { if (cascadeLoop) cancelAnimationFrame(cascadeLoop); cascadeLoop = 0; if (game?.cascade) game.running = false; document.removeEventListener('keydown', cascadeKey); }
@@ -121,7 +121,14 @@ function cascadeArtVars() { const r = document.documentElement; if (!r?.style?.s
 const CASCADE_ART = ['cascade-pad', 'cascade-stats', 'cascade-tiles', 'cascade-chests', 'cascade-cover', 'cascade-fx', 'ui-btn-gold', 'ui-btn-violet', 'ui-result-ribbon', 'ui-result-burst'];
 let cascadeKeep = null;
 function cascadePreload() { if (cascadeKeep || typeof Image !== 'function') return; cascadeKeep = CASCADE_ART.map(id => { const i = new Image(); i.decoding = 'async'; i.src = artPath(id); i.decode?.().catch(() => {}); return i; }); }
-function openCascade() { if (typeof screenChangedAt !== "undefined") screenChangedAt = Date.now(); cascadePreload(); cascadeArtVars();
+// The run is kept (2026-12-25): a reload or a closed iPad never loses it; the lobby offers Continue. Written at most every 6 s, and when the page hides.
+let cascadeKeptAt = 0;
+function cascadeKeep2(now = false) { const g = game; if (!g?.cascade || g.done || g.state.over || !g.state.score) return; if (!now && Date.now() - cascadeKeptAt < 6000) return; cascadeKeptAt = Date.now(); S.casRun = cascadePack(g.state); save(); }
+function cascadePack(s) { return { g: s.grid.map(r => r.map(c => c < 0 ? '.' : c).join('')).join(''), p: s.piece.kind, q: s.queue.slice(0, 20), s: s.score, l: s.lines, v: s.level, c: s.combo, o: s.opened }; }
+function cascadeUnpack(v) { const s = Cascade.create(); s.grid = Array.from({ length: Cascade.rows }, (_, y) => [...v.g.slice(y * Cascade.cols, (y + 1) * Cascade.cols)].map(c => c === '.' ? -1 : +c)); s.queue = [v.p, ...v.q]; Object.assign(s, { score: v.s, lines: v.l, level: v.v, combo: v.c, opened: v.o, events: [], over: false }); Cascade.spawn(s); return s; }
+if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('visibilitychange', () => { if (document.hidden) cascadeKeep2(true); });
+if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('pagehide', () => cascadeKeep2(true));
+function openCascade(cont = false) { if (!cont) delete S.casRun; if (typeof screenChangedAt !== "undefined") screenChangedAt = Date.now(); cascadePreload(); cascadeArtVars();
   cascadeStop();
   const chip = (id, label, val, n) => `<span class="cas-chip"><i class="cas-sico" style="--n:${n}"></i><em><small>${label}</small><b id="${id}">${val}</b></em></span>`;
   $('#main').innerHTML = `<section class="cas-screen cas-big" style="--cover:url('${artPath('cascade-cover')}')"><div class="cas-motes"></div>
@@ -170,7 +177,7 @@ function cascadePop(text, cls = '') {
 const CASCADE_HOLD_WAIT = 220, CASCADE_HOLD_MS = 38, CASCADE_SWEEP = 3.2, CASCADE_REPEAT_WAIT = 160, CASCADE_REPEAT_MS = 50;
 const CASCADE_HUES = ['#ff5a4a', '#4fa8ff', '#4fd87a', '#b77aff', '#ffcf3a', '#3fe0d8', '#ff8ac8'];
 // React to what the rules report: shards and rings for bursts, pop-ups, chests.
-function cascadeEvents(g) {
+function cascadeEvents(g) { if (!g.paused) cascadeKeep2();
   const s = g.state;
   for (const e of s.events.splice(0)) {
     if (e.type === 'burst') {
@@ -198,7 +205,7 @@ function cascadeEvents(g) {
   }
 }
 function startCascade() {
-  const g = game = { cascade: true, running: true, state: Cascade.create(), shards: [], sparks: [], rings: [], flashRows: [], beams: [], motes: [], fx: [], rays: null, whiteout: 0, shake: 0, countdown: 2.4, turnFx: 0 };
+  const g = game = { cascade: true, running: true, state: S.casRun && casRunOk(S.casRun) ? cascadeUnpack(S.casRun) : Cascade.create(), shards: [], sparks: [], rings: [], flashRows: [], beams: [], motes: [], fx: [], rays: null, whiteout: 0, shake: 0, countdown: 2.4, turnFx: 0 };
   const canvas = $('#casCanvas'), next = $('#casNext'), well = $('#casWell'), frameBox = well, tiles = new Image(); tiles.src = artPath('cascade-tiles'); g.fxImg = new Image(); g.fxImg.src = artPath('cascade-fx');
   const fit = () => {
     const box = well.getBoundingClientRect(), cell = Math.floor(Math.min((box.width - 18) / Cascade.cols, (box.height - 18) / Cascade.rows)), dpr = Math.min(2.5, devicePixelRatio || 1);
@@ -368,7 +375,7 @@ function cascadeDraw(g, canvas, next, tiles, dt) {
   if (g.paused) { c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = 'rgba(10,6,30,.6)'; c.fillRect(0, 0, canvas.width, canvas.height); }
 }
 function cascadeFinish(g, quit = false) {
-  if (g.done) return; g.done = true; g.running = false; cascadeStop();
+  if (g.done) return; g.done = true; delete S.casRun; g.running = false; cascadeStop();
   const s = g.state, record = s.score > (S.cascadeBest || 0), paid = Cascade.runsLeft(S) > 0 && s.score > 0;
   if (record) S.cascadeBest = s.score;
   if (typeof arcadeScore === 'function') arcadeScore('cascade', s.score);

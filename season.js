@@ -105,7 +105,7 @@ function ssBack() { go(ssFrom && ssFrom !== 'season' ? ssFrom : 'home'); }
 function ssEur(n) { return '€' + n.toFixed(2); }
 function ssLeft(t) { const ms = Math.max(0, t - Date.now()), d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5); return d ? d + 'd ' + h + 'h' : h + 'h ' + Math.floor(ms % 36e5 / 6e4) + 'm'; }
 function ssSrc(id) { const it = Season.items[id]; return it.kind === 'dress' ? (typeof heroPainted === 'function' && heroPainted() ? artPath(heroArt('look', id)) : artPath('fit-icon-' + id)) : artPath(it.art); }
-// The picture inside an .ss-art box: Reina's dress card from the Fashion card atlas (fxDressArt), else the class look / item.
+// The picture inside an .hol-art box: Reina's dress card from the Fashion card atlas (fxDressArt), else the class look / item.
 function ssPic(id) { const it = Season.items[id]; return it.kind === 'dress' && !(typeof heroPainted === 'function' && heroPainted()) && typeof fxDressArt === 'function' ? fxDressArt(`previewRegisteredDress('${id}')`, ssSrc(id)) : `<img src="${ssSrc(id)}" alt="">`; }
 function ssKind(k) { return { dress: 'Costume', mount: 'Mount', wings: 'Wings' }[k] || k; }
 function ssStats(k) { return Object.entries(Season.itemStats[k] || {}).map(([s, n]) => (WonderGear.labels?.[s] || s) + ' +' + fmt(n)).join(' · '); }
@@ -113,28 +113,28 @@ function showSeason() {
   const S2 = Season, e = S2.current(), now = Date.now();
   if (!e) {
     const next = S2.events.filter(x => x.items.length).map(x => x.name + ' · ' + x.sub).join(', ');
-    $('#main').innerHTML = `<section class="ss-room"><div class="ss-top"><button class="ss-back" data-back onclick="ssBack()" aria-label="Back">‹</button><h2>Holiday Shop</h2></div><p class="ss-closed">The Holiday Shop opens for every holiday. Coming: ${esc(next)}.</p>${ssCalendar()}</section>`; return;
+    $('#main').innerHTML = `<section class="hol-room"><div class="hol-top"><button class="hol-back" data-back onclick="ssBack()" aria-label="Back">‹</button><h2>Holiday Shop</h2></div><p class="hol-closed">The Holiday Shop opens for every holiday. Coming: ${esc(next)}.</p>${ssCalendar()}</section>`; return;
   }
   const pack = S2.weekly(e, now), pw = S2.why(S, 'pack', now), open = S2.open(now);
-  const tabs = open.length > 1 ? `<div class="ss-tabs">${open.map(x => `<button class="${x.id === e.id ? 'on' : ''}" style="--h1:${x.hue}" onclick="Season.tab='${x.id}';showSeason()">${denPlain}${esc(x.sub)}</button>`).join('')}</div>` : '';
-  const card = id => { const it = S2.items[id], w = S2.why(S, id, now); return `<div class="ss-item${w === 'Owned' ? ' got' : ''}"><span class="ss-art k-${it.kind}">${ssPic(id)}</span><b>${esc(it.name)}</b><small>${ssKind(it.kind)}${it.hair && !(typeof heroPainted === 'function' && heroPainted()) ? ' + matching hair' : ''} · ${ssStats(it.kind)}</small><button ${w ? 'disabled' : ''} onclick="ssAsk('${id}')">${denPlain}${w === 'Owned' ? 'Owned ✓' : w || ssEur(it.eur)}</button></div>`; };
-  $('#main').innerHTML = `<section class="ss-room" style="--h1:${e.hue};--h2:${e.hue2}">
-   <div class="ss-top"><button class="ss-back" data-back onclick="ssBack()" aria-label="Back">‹</button><h2>${esc(e.name)}</h2><span class="ss-time">Ends in ${ssLeft(S2.ends(e, now))}</span></div>
-   ${tabs}<div class="ss-banner"><img src="${artPath('season-' + e.id)}" alt=""><p>${esc(e.sub)} · buy it and wear it at once. Every item is yours for good.</p></div>
-   ${pack ? `<div class="ss-pack"><h3>Pack of the week <small>changes in ${ssLeft(S2.weekEnds(e, now))}</small></h3><div class="ss-prow">${pack.ids.map(id => `<span class="ss-art k-${S2.items[id].kind}">${ssPic(id)}</span>`).join('<i>+</i>')}</div><p>${pack.ids.map(id => esc(S2.items[id].name)).join(' + ')}</p><div class="ss-pbuy"><s>${ssEur(pack.full)}</s><button ${pw ? 'disabled' : ''} onclick="ssAsk('pack')">${denPlain}${pw ? pw + ' ✓' : ssEur(pack.eur)}</button></div></div>` : ''}
-   <div class="ss-grid">${e.items.map(card).join('')}</div>
-   <p class="ss-note">Holiday items are never in Star Rites. Their stats are small; the joy is big. The shop comes back next year.</p>
+  const tabs = open.length > 1 ? `<div class="hol-tabs">${open.map(x => `<button class="${x.id === e.id ? 'on' : ''}" style="--h1:${x.hue}" onclick="Season.tab='${x.id}';showSeason()">${denPlain}${esc(x.sub)}</button>`).join('')}</div>` : '';
+  const card = id => { const it = S2.items[id], w = S2.why(S, id, now); return `<div class="hol-item${w === 'Owned' ? ' got' : ''}"><span class="hol-art k-${it.kind}">${ssPic(id)}</span><b>${esc(it.name)}</b><small>${ssKind(it.kind)}${it.hair && !(typeof heroPainted === 'function' && heroPainted()) ? ' + matching hair' : ''} · ${ssStats(it.kind)}</small><button ${w ? 'disabled' : ''} onclick="ssAsk('${id}')">${denPlain}${w === 'Owned' ? 'Owned ✓' : w || ssEur(it.eur)}</button></div>`; };
+  $('#main').innerHTML = `<section class="hol-room" style="--h1:${e.hue};--h2:${e.hue2}">
+   <div class="hol-top"><button class="hol-back" data-back onclick="ssBack()" aria-label="Back">‹</button><h2>${esc(e.name)}</h2><span class="hol-time">Ends in ${ssLeft(S2.ends(e, now))}</span></div>
+   ${tabs}<div class="hol-banner"><img src="${artPath('season-' + e.id)}" alt=""><p>${esc(e.sub)} · buy it and wear it at once. Every item is yours for good.</p></div>
+   ${pack ? `<div class="hol-pack"><h3>Pack of the week <small>changes in ${ssLeft(S2.weekEnds(e, now))}</small></h3><div class="hol-prow">${pack.ids.map(id => `<span class="hol-art k-${S2.items[id].kind}">${ssPic(id)}</span>`).join('<i>+</i>')}</div><p>${pack.ids.map(id => esc(S2.items[id].name)).join(' + ')}</p><div class="hol-pbuy"><s>${ssEur(pack.full)}</s><button ${pw ? 'disabled' : ''} onclick="ssAsk('pack')">${denPlain}${pw ? pw + ' ✓' : ssEur(pack.eur)}</button></div></div>` : ''}
+   <div class="hol-grid">${e.items.map(card).join('')}</div>
+   <p class="hol-note">Holiday items are never in Star Rites. Their stats are small; the joy is big. The shop comes back next year.</p>
    ${ssCalendar()}
   </section>`;
 }
-function ssCalendar() { const mn = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], d = ([m, x]) => x + ' ' + mn[m - 1]; return `<details class="ss-cal"><summary>Holiday calendar</summary><ul>${Season.events.map(x => `<li class="${Season.inWin(x, Date.now()) ? 'on' : ''}"><b>${esc(x.sub)}</b><span>${d(x.from)} – ${d(x.to)}</span><em>${x.items.length ? esc(x.name) : 'coming'}</em></li>`).join('')}</ul></details>`; }
+function ssCalendar() { const mn = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], d = ([m, x]) => x + ' ' + mn[m - 1]; return `<details class="hol-cal"><summary>Holiday calendar</summary><ul>${Season.events.map(x => `<li class="${Season.inWin(x, Date.now()) ? 'on' : ''}"><b>${esc(x.sub)}</b><span>${d(x.from)} – ${d(x.to)}</span><em>${x.items.length ? esc(x.name) : 'coming'}</em></li>`).join('')}</ul></details>`; }
 function ssAsk(what) {
   const S2 = Season, e = S2.current(); if (!e) return; const eur = S2.price(S, what), ids = what === 'pack' ? S2.weekly(e).ids : [what];
-  popup(`<div class="ss-ask"><h2>${what === 'pack' ? 'Pack of the week' : esc(S2.items[what].name)}</h2><div class="ss-prow">${ids.map(id => `<span class="ss-art k-${S2.items[id].kind}">${ssPic(id)}</span>`).join('')}</div><p>${ids.map(id => esc(S2.items[id].name) + ' (' + ssKind(S2.items[id].kind) + ')').join(' + ')}</p><p class="ss-price"><b>${ssEur(eur)}</b></p><p class="ss-off">Payment is not connected yet.</p>${ssDebug() ? `<button class="ss-buy" onclick="ssPay('${what}')">${denPlain}Test purchase</button>` : ''}</div>`);
-  $('#modal').classList.add('bw-pop', 'ss-pop');
+  popup(`<div class="hol-ask"><h2>${what === 'pack' ? 'Pack of the week' : esc(S2.items[what].name)}</h2><div class="hol-prow">${ids.map(id => `<span class="hol-art k-${S2.items[id].kind}">${ssPic(id)}</span>`).join('')}</div><p>${ids.map(id => esc(S2.items[id].name) + ' (' + ssKind(S2.items[id].kind) + ')').join(' + ')}</p><p class="hol-price"><b>${ssEur(eur)}</b></p><p class="hol-off">Payment is not connected yet.</p>${ssDebug() ? `<button class="hol-buy" onclick="ssPay('${what}')">${denPlain}Test purchase</button>` : ''}</div>`);
+  $('#modal').classList.add('bw-pop', 'hol-pop');
 }
 function ssPay(what) {
   const r = Season.grant(S, what); if (!r) return; if (typeof cuPaid === 'function') cuPaid(r.eur);
   save(); document.querySelector('#modal')?.close?.(); showSeason();
-  if (typeof resultShow === 'function') resultShow({ title: 'Yours!', kicker: Season.current()?.name || 'Holiday Shop', win: true, body: `<div class="ss-prow">${r.ids.map(id => `<span class="ss-art k-${Season.items[id].kind}">${ssPic(id)}</span>`).join('')}</div><p>${r.ids.map(id => esc(Season.items[id].name)).join(' + ')} · wear it in Fashion.</p>`, buttons: [['Fashion', 'violet', "resultClose();go('fashion')"], ['Confirm', 'gold', 'resultClose()']] });
+  if (typeof resultShow === 'function') resultShow({ title: 'Yours!', kicker: Season.current()?.name || 'Holiday Shop', win: true, body: `<div class="hol-prow">${r.ids.map(id => `<span class="hol-art k-${Season.items[id].kind}">${ssPic(id)}</span>`).join('')}</div><p>${r.ids.map(id => esc(Season.items[id].name)).join(' + ')} · wear it in Fashion.</p>`, buttons: [['Fashion', 'violet', "resultClose();go('fashion')"], ['Confirm', 'gold', 'resultClose()']] });
 }
