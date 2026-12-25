@@ -26,7 +26,7 @@ function hallEntries() {
     ['gear', 'Set Forge', "forgeGo('Set','Aurora Set')", 'forge-setAurora', d('Forge', () => W.slots.some(x => !Forge.setWhy(S, x.id, Forge.level(S, x.id) < 4 ? Forge.level(S, x.id) : 3))), () => ''],
     ['gear', 'Awaken', "forgeGo('Awaken','Awaken')", 'forge-awakenCore', d('Forge', () => W.slots.some(x => !Forge.awakenWhy(S, x.id))), () => ''],
     ['gear', 'Gear Evolution', "forgeGo('Awaken','Gear Evolution')", 'forge-evoOre', d('Forge', () => W.slots.some(x => !Forge.evoWhy(S, x.id))), () => ''],
-    ['gear', 'Enchant', "forgeGo('Awaken','Enchant')", 'forge-enchantScroll', () => false, () => ''],
+    ['gear', 'Enchant', "forgeGo('Awaken','Enchant')", 'forge-enchantScroll', () => W.slots.some(x => !Forge.lines(S, x.id).length && !Forge.enchantWhy(S, x.id)), () => ''],
     ['gear', 'Deify', "forgeGo('Awaken','Deify')", 'forge-divineSpark', d('Forge', () => W.slots.some(x => !Forge.deifyWhy(S, x.id))), () => ''],
     ['gear', 'Tier-up', 'tierUpGo()', 'forge-ascendShard', () => W.tierUpList(S).some(e => W.equipped(W.state(S), e.uid) && !W.tierUpWhy(S, e.uid)), () => ''],
     ['gear', 'Devour', "go('cityDevour')", 'comp-bag-maw', () => W.devourable(S).length > 0, () => ''],

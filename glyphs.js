@@ -266,10 +266,12 @@ const Glyphs = {
     const out = []; for (let i = 0; i < n; i++) out.push(this.oakPrize(s, o, rng)); return out;
   },
   // red dot: a skill slot free with a learned skill, a better bag glyph for a slot, an essence ready, isle runs left
+  // a worn glyph can be enhanced, advanced or raised a tier now
+  wornDue(s) { return !!s.glyph && [0, 1, 2, 3].some(i => { const p = this.worn(s, i); return p && (!this.enhWhy(s, i) || !this.advWhy(s, p) || !this.tuWhy(s, p)); }); },
   due(s, now = Date.now()) {
     if (!this.open(s) || !s.glyph) return this.open(s) && this.isleLeft(s, now) > 0;
     const v = this.peek(s);
-    return this.isleLeft(s, now) > 0 || ((v.tw || []).length > 0 && (v.bag || []).length < this.bagMax) || this.kinds.some(k => !this.essWhy(s, k.id)) || (v.use.length < this.useCap(s) && Object.keys(v.sk).some(k => !v.use.includes(k)))
+    return this.isleLeft(s, now) > 0 || this.wornDue(s) || ((v.tw || []).length > 0 && (v.bag || []).length < this.bagMax) || this.kinds.some(k => !this.essWhy(s, k.id)) || (v.use.length < this.useCap(s) && Object.keys(v.sk).some(k => !v.use.includes(k)))
       || [0, 1, 2, 3].some(i => v.bag.some(p => p.s === i && p.t <= this.tier(s) && this.better(s, p, this.worn(s, i))));
   },
   valid(v) {
@@ -316,7 +318,7 @@ function showGlyphs() {
   const top = `<div class="gl-top"><button class="gl-back" data-back aria-label="Back" onclick="glyphsBack()">‹</button><h2>Elder Glyphs</h2>
     <span class="gl-pow">⚔ <b>${fmt(wgCP(Glyphs.bonus(S)))}</b></span><span class="gl-pill" onclick="bagOpen('i:glShard')">${bagIcon('glShard')}<b>${fmt(Glyphs.dustHave(S))}</b><small>dust</small></span></div>`;
   const tabs = [['altar', 'Altar'], ['ess', 'Essence'], ['isles', 'Elder Isles'], ['oak', 'Wishing Oak']]
-    .map(([k, n]) => `<button class="${glTab === k ? 'on' : ''}" onclick="glTab='${k}';showGlyphs()">${denPlain}${n}${k === 'isles' && open && Glyphs.isleLeft(S) > 0 ? '<i class="gl-dot"></i>' : ''}${k === 'ess' && open && Glyphs.kinds.some(x => !Glyphs.essWhy(S, x.id)) ? '<i class="gl-dot"></i>' : ''}</button>`).join('');
+    .map(([k, n]) => `<button class="${glTab === k ? 'on' : ''}" onclick="glTab='${k}';showGlyphs()">${denPlain}${n}${k === 'altar' && open && Glyphs.wornDue(S) ? '<i class="gl-dot"></i>' : ''}${k === 'isles' && open && Glyphs.isleLeft(S) > 0 ? '<i class="gl-dot"></i>' : ''}${k === 'ess' && open && Glyphs.kinds.some(x => !Glyphs.essWhy(S, x.id)) ? '<i class="gl-dot"></i>' : ''}</button>`).join('');
   const lock = open ? '' : `<div class="gl-lock"><b>Opens at hero Lv. ${Glyphs.openLv}</b><small>You are Lv. ${Glyphs.lv(S)}. Look around: glyphs, essences, the isles and the Wishing Oak.</small></div>`;
   const body = glTab === 'ess' ? glEssView() : glTab === 'isles' ? glIslesView() : glTab === 'oak' ? glOakView() : glAltarView();
   $('#main').innerHTML = `<section class="gl-room gl-${glTab}">${top}${lock}${body}<div class="gl-tabs">${tabs}</div></section>`;
