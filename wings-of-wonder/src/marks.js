@@ -109,7 +109,7 @@ const Marks = {
   // what still pays today
   today(k) {
     const row = id => { const r = MustDo.list(S, level()).find(x => x.id === id); return !!r && !r.lock && !r.done; };
-    if (k === 'material') return MatDun.due(S, level(), Date.now());
+    if (k === 'material') return MatDun.due(S, level(), Date.now()) || Marks.today('realms');
     if (k === 'challenge') { const d = Challenge.due(S); return d.idle || d.pass || d.obj || d.task || Marks.today('arcade'); }
     if (k === 'team') return WonderProgress.entries(S).left > 0 || Marks.isOpen('mirage') && Mirage.due(S);
     if (k === 'arena') return Ladder.state(S, Date.now()).att > 0;
