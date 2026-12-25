@@ -1,6 +1,6 @@
 'use strict';
 // The home scene (2026-12-24, third look; user: "it feels like low FPS, a huge delay; the legs are wobbly and squeezed, hers and the cat's; let me zoom with two
-// fingers; make Reina smaller so the others are seen; all the others fly in the sky"). Everything that lives behind the icons (the painting, the other players, the
+// fingers; make Reina smaller so the others are seen"; since 2026-12-25 the others stand on floating islands). Everything that lives behind the icons (the painting, the other players, the
 // pets, the hero, her wings, names, joystick) is ONE WebGL canvas under the icons: a movement writes nothing into the page. (Before, every step made the browser
 // recalculate the styles of the whole home screen, ~40-90 ms a picture.) src/stroll.js owns where she is and the camera; this file draws.
 // Standing she is the living figure (breath, head, hair, cloth; legs are NEVER bent or shortened). Moving, looks with painted sheets run and fly (MOVE_*, build-move.py).
@@ -15,10 +15,17 @@ const LiveFig = {
     for (let left = Math.min(dt, .1); left > 1e-5; left -= 1 / 90) { const h = Math.min(left, 1 / 90); s.t += h; this.spring(s, 'hair', -m.vx, 24, 4.6, h); this.spring(s, 'yaw', m.vx, 60, 12, h); s.flap += h * (1.5 + 6.5 * m.up); }
     return s;
   },
-  // Other players in the sky: a slow loop of their own, never leaving their part of it. i of n, seed 0..1, time in s, sky = [left, top, right, bottom].
-  fly(i, n, seed, t, sky) {
-    const w = sky[2] - sky[0], h = sky[3] - sky[1], a = (.10 + .05 * seed) * (i % 2 ? -1 : 1), p = seed * 6.283, cw = w / Math.max(1, n), cx = sky[0] + cw * (i + .5), row = [0, .92, .14, 1][i % 4], cy = sky[1] + h * row;
-    const ax = cw * .34, ay = h * .05; return { x: cx + Math.sin(a * t + p) * ax, y: cy + Math.sin(a * 1.7 * t + p * 1.3) * ay + Math.sin(t * 1.3 + p) * 3, v: Math.cos(a * t + p) * Math.sign(a) };
+  // Where the floating islands of the other players hang: [x, y of the feet, size]. A wide sky = two far ones in the middle, two near ones at the sides (her wings and
+  // name stay free between them); a narrow one = a zig-zag of up to three. g = {left, right, y0, B}.
+  isles(n, g) {
+    const w = g.right - g.left, at = (u, k, s) => [g.left + w * u, g.y0 - g.B * k, s]; if (w > g.B * 1.45) return [at(.17, 1.27, .56), at(.83, 1.31, .56), at(.30, 2.08, .45), at(.70, 2.16, .45)].slice(0, n);
+    return [at(.77, 1.80, .41), at(.20, 1.44, .41), at(.27, 2.18, .38)].slice(0, n);
+  },
+  // Whoever has wings (or a flying mount) now and then takes off, flies one slow round over the island and lands again; one at a time. Returns [sideways, up, 0..1 in the air, speed -1..1].
+  roundS: 17, flyS: 9,
+  round(i, n, t) {
+    const slot = Math.floor(t / this.roundS), s = t - slot * this.roundS - 3; if (((slot % n) + n) % n !== i || s < 0 || s > this.flyS) return [0, 0, 0, 0];
+    const u = s / this.flyS, e = u * u * (3 - 2 * u), a = e * Math.PI * 2, d = slot % 2 ? -1 : 1, v = 6 * u * (1 - u) / 1.5; return [d * Math.sin(a) * .62, (1 - Math.cos(a)) * .30, Math.min(1, Math.sin(u * Math.PI) * 2.2), d * Math.cos(a) * v];
   }
 };
 if (typeof globalThis !== 'undefined') globalThis.LiveFig = LiveFig;
@@ -88,7 +95,6 @@ function scMade(key, w, h, draw) { let e = sc.tex.get(key); if (!e) { const c = 
 function scSweepTex(all) { const gl = sc.gl; for (const [k, e] of sc.tex) if (e.t && (all || sc.t - e.used > 25)) { gl.deleteTexture(e.t); sc.tex.delete(k); } }
 const scDot = () => scMade('_dot', 128, 128, (x) => { const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, '#fff'); g.addColorStop(.45, '#ffffff8c'); g.addColorStop(1, '#fff0'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); });
 const scRing = () => scMade('_ring', 256, 256, (x) => { x.strokeStyle = '#ffffffd0'; x.lineWidth = 9; x.beginPath(); x.arc(128, 128, 118, 0, 7); x.stroke(); });
-const scCloud = () => scMade('_cloud', 320, 120, (x) => { for (const [a, b, r] of [[70, 74, 44], [125, 56, 54], [190, 60, 52], [250, 76, 42], [160, 84, 60]]) { const g = x.createRadialGradient(a, b, 0, a, b, r); g.addColorStop(0, '#fffffff2'); g.addColorStop(.6, '#ffffffa8'); g.addColorStop(1, '#fff0'); x.fillStyle = g; x.fillRect(0, 0, 320, 120); } });
 // ---- one picture. M = matrix; o: uv, a (alpha), g (saturation, contrast, brightness, hue), c (colour), blur, add, flat, veil, kind + pr + n (bending), sweep
 function scPic(T, M, x, y, w, h, o = {}) {
   if (!T) return; const gl = sc.gl, L = sc.L; gl.uniform4f(L.img, x, y, w, h); gl.uniform4f(L.uvr, ...(o.uv || [0, 0, 1, 1])); gl.uniform3f(L.A, M[0], M[1], M[2]); gl.uniform3f(L.B, M[3], M[4], M[5]); gl.uniform1f(L.kind, o.kind || 0); if (o.pr) gl.uniform3f(L.pr, ...o.pr); if (o.n) gl.uniform4f(L.n, ...o.n);
@@ -185,18 +191,22 @@ function scHeroName(x, y, px) {
   let T = scLabel(lines.map(l => l.t).join('|'), lines), r = scText(T, x, y, px); if (mark) { const M = scTex('title-marks'), i = Titles.markOrder.indexOf(t.id), w = px * 6.4 / Math.pow(strollCam.z, .55), h = w * .6; if (M) { scPic(M, SC_ID, x - w / 2, r[1] - h + px * .3, w, h, { uv: [i % 4 / 4, Math.floor(i / 4) / Titles.markRows, 1 / 4, 1 / Titles.markRows] }); r = [x - w / 2, r[1] - h, x + w / 2, y]; } }
   sc.hits.push({ box: r, act: () => { if (set) { supremePick = set.id; go('citySupreme'); } else if (typeof openTitles === 'function') openTitles('home'); } });
 }
-// the other players: all of them in the sky, in slow loops of their own; whoever has neither wings nor a flying mount sits on a little cloud
-function scFlyers(B) {
-  const g = strollGeo, list = typeof nbNow !== 'undefined' ? nbNow : [], sky = [g.left, g.H * .12 + B * .70, g.right, g.y0 - B * 1.32], small = g.W < 500, max = Math.max(1, (small ? 3 : 4) - tg.peers.size), seen = new Set(), draw = [];
-  list.slice(0, max).forEach((p, i) => { const k = nbLookKey(p.look), shot = nbShots.get(k); seen.add(p.id); if (!shot) return; const seed = Neighbors.frac('fly' + p.id), at = LiveFig.fly(i, Math.min(max, list.length), seed, sc.t0 + sc.t, sky), f = sc.flyers.get(p.id) || { a: 0, face: 1 }; f.a = Math.min(1, f.a + sc.dt * 1.2); f.i = i; const go = f.x === undefined ? 1 : 1 - Math.exp(-sc.dt * 1.4); f.x = (f.x ?? at.x) + (at.x - (f.x ?? at.x)) * go; f.y = (f.y ?? at.y) + (at.y - (f.y ?? at.y)) * go; at.x = f.x; at.y = f.y; if (Math.abs(at.v) > .12) f.dir = at.v < 0 ? -1 : 1; sc.flyers.set(p.id, f); draw.push({ p, shot, k, at, f, seed }); });
+// the other players: each stands on a floating island of this place (2026-12-25, user: "she stands on a pedestal and all the others just hang in the clouds")
+const SC_ISLE = { garden: [0, 5], grove: [1], fortress: [2], bay: [3], spire: [4] };   // cells of place-isles (3 x 2, build-isles.py): the rosette at 50% / 43.4%
+function scFlyers() {
+  const g = strollGeo, B = g.B0 || g.B, list = typeof nbNow !== 'undefined' ? nbNow : [], small = g.right - g.left < B * 1.45, max = Math.max(1, (small ? 3 : 4) - tg.peers.size), n = Math.min(max, list.length), T = scTex('place-isles'), cells = SC_ISLE[placeNow().id] || [0], time = sc.t0 + sc.t, seen = new Set(), draw = [];
+  LiveFig.isles(n, { left: g.left, right: g.right, y0: g.y0, B }).forEach(([x, y, size], i) => { const p = list[i], k = nbLookKey(p.look), shot = nbShots.get(k); seen.add(p.id); if (!shot || !T) return; const seed = Neighbors.frac('fly' + p.id), f = sc.flyers.get(p.id) || { a: 0, flap: seed * 20, dir: i % 2 ? -1 : 1 }; f.a = Math.min(1, f.a + sc.dt * 1.2); f.i = i; sc.flyers.set(p.id, f); draw.push({ p, i, shot, k, x, y: y + Math.sin(sc.t * .7 + seed * 9) * B * .012, h: B * size * (p.look.m ? .9 : 1), f, seed, r: p.sky ? LiveFig.round(i, n, time) : [0, 0, 0, 0] }); });
   for (const id of sc.flyers.keys()) if (!seen.has(id)) sc.flyers.delete(id);
-  for (const { p, shot, k, at, f, seed } of draw.sort((a, b) => a.at.y - b.at.y)) {
-    const body = scTex(k + '#b', shot.body), wing = shot.wing ? scTex(k + '#w', shot.wing) : null; if (!body || shot.wing && !wing) { f.a = 0; continue; } const h = B * (.52 + .12 * seed) * shot.tall, w = h * shot.ar, ride = !!p.look.m, dir = ride ? f.dir || 1 : 1, tilt = (ride ? .03 : .07) * at.v + Math.sin(sc.t * .9 + seed * 9) * .015, gr = [.94, .98, 1.05, 0], M = scMul(scAt(at.x, at.y, dir, 1, tilt), scAt(0, 0)), x0 = -w * shot.foot;
-    if (!p.sky) scPic(scCloud(), SC_ID, at.x - w * .62, at.y - h * .10, w * 1.24, h * .30, { a: .95 * f.a });
-    if (wing) { const r = [x0 + w * shot.foot, -h + h * shot.root], b = .5 - .5 * Math.cos(sc.t * 3.1 + seed * 20), amp = -.24 * b + .05; scPic(wing, scMul(M, [h, 0, 0, 0, h, 0]), x0 / h, -1, w / h, 1, { kind: 4, pr: [r[0] / h, r[1] / h, 0], n: [amp, amp * .6, 1 - .16 * b, 1 - .16 * b], g: gr, a: f.a }); }
-    scPic(body, M, x0, -h, w, h, { g: gr, a: f.a }); if (!p.sky) scPic(scCloud(), SC_ID, at.x - w * .5, at.y - h * .03, w, h * .16, { a: .8 * f.a });
-    const px = small ? 11 : 14, top = at.y - h * (1 - Math.min(shot.top, .2)) - 3, nm = scLabel('nb' + p.id + p.name, [{ t: p.name + (p.ai ? '  AI' : ''), c: '#f4f8ff', o: '#2b3a55', f: 38 }]); scText(nm, at.x, top, px, f.a);
-    sc.hits.push({ box: [at.x - w * .4, at.y - h, at.x + w * .4, at.y], act: () => nbCard(p.id) }); if (sc.say?.id === p.id) { if (sc.t > sc.say.until) sc.say = null; else scText(scLabel('say' + sc.say.text, [{ t: sc.say.text, c: '#4a3420', f: 34, pill: '#fffdf4' }]), Math.max(g.left, Math.min(g.right, at.x)), top < g.H * .19 ? at.y + px * 2.6 : top - px * 1.7, px * 1.1); }
+  for (const { p, i, shot, k, x, y, h: H, f, seed, r } of draw.sort((a, b) => a.y - b.y)) {
+    const body = scTex(k + '#b', shot.body), wing = shot.wing ? scTex(k + '#w', shot.wing) : null; if (!body || shot.wing && !wing) { f.a = 0; continue; }
+    const ride = !!p.look.m, iw = H * (ride ? 1.70 : 1.46), ih = iw * .728, cell = cells[i % cells.length], flip = cells.length < 2 && i % 2 ? -1 : 1; scPic(T, scAt(x, y, flip, 1), -iw / 2, -ih * .434, iw, ih, { uv: [cell % 3 / 3, (cell / 3 | 0) / 2, 1 / 3, 1 / 2], g: [.92, .98, 1.03, 0], a: f.a });
+    const rise = Math.max(H * .3, Math.min(H * .9, y - H * shot.tall - g.H * .125)) / .6, px = Math.max(g.left + H * .2, Math.min(g.right - H * .2, x + r[0] * H));   // never up behind the clock or out under the icons
+    scShade(px, y, H * (ride ? .95 : .46), (.75 - .5 * r[2]) * f.a); f.flap += sc.dt * (1.5 + 3.6 * r[2]); if (ride && Math.abs(r[3]) > .15) f.dir = r[3] < 0 ? -1 : 1;
+    const py = y - r[1] * rise - Math.sin(sc.t * 2) * r[2] * H * .01, h = H * shot.tall, w = h * shot.ar, foot = 1 - Math.min(shot.top, .5), bh = h * foot, M = scAt(px, py, ride ? f.dir : 1, 1, (ride ? .05 : .10) * r[3]), gr = [.98, 1, 1.05, 0], x0 = -w * shot.foot;
+    if (wing) { const b = .5 - .5 * Math.cos(f.flap), amp = -(.07 + .20 * r[2]) * b; scPic(wing, scMul(M, [h, 0, 0, 0, h, 0]), x0 / h, -1, w / h, 1, { kind: 4, pr: [0, shot.root - 1, 0], n: [amp, amp * .6, 1 - .12 * b, 1 - .12 * b], g: gr, a: f.a }); }
+    sc.gl.uniform4f(sc.L.m, sc.t + seed * 40, 0, 0, .6); scPic(body, scMul(M, [bh, 0, 0, 0, bh, -bh]), x0 / bh, -shot.top / foot, w / bh, h / bh, { kind: ride ? 3 : 1, pr: [0, 0, 0], g: gr, a: f.a });
+    const fs = small ? 11 : 14, top = py - h * (1 - Math.min(shot.top, .2)) - 3; scText(scLabel('nb' + p.id + p.name, [{ t: p.name + (p.ai ? '  AI' : ''), c: '#f4f8ff', o: '#2b3a55', f: 38 }]), px, top, fs, f.a);
+    sc.hits.push({ box: [px - w * .4, py - h, px + w * .4, py + ih * .3], act: () => nbCard(p.id) }); if (sc.say?.id === p.id) { if (sc.t > sc.say.until) sc.say = null; else scText(scLabel('say' + sc.say.text, [{ t: sc.say.text, c: '#4a3420', f: 34, pill: '#fffdf4' }]), Math.max(g.left, Math.min(g.right, px)), top < g.H * .19 ? py + fs * 2.6 : top - fs * 1.7, fs * 1.1); }
   }
 }
 // Another player (or another hero of hers) on the platform: runs, flies and gallops like she does; looks without sheets glide.
@@ -214,7 +224,7 @@ function scPets() { if (sc.pets && sc.drew % 40) return sc.pets; const key = JSO
 function scDraw(dt) {
   const gl = sc.gl, g = strollGeo, p = strollP, cam = strollCam, q = sc.q, f = sc.fig, B = g.B; sc.hits = []; gl.viewport(0, 0, sc.cv.width, sc.cv.height); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform2f(sc.L.res, g.W, g.H); gl.uniform3f(sc.L.cam, cam.z, g.W / 2 - cam.x * cam.z, g.H / 2 - cam.y * cam.z);
   const pl = placeNow(), bg = pl.id === 'garden' ? scTex('_garden', 'assets/sunny-garden.webp') : scTex(pl.art); if (bg) { sc.bg = bg; } const b = bg || (sc.bg?.t && [...sc.tex.values()].includes(sc.bg) ? sc.bg : null); if (b) { const k = Math.max(g.W / b.w, g.H / b.h) * 1.01, w = b.w * k, h = b.h * k; scPic(b, SC_ID, (g.W - w) / 2, (g.H - h) / 2, w, h, { g: [.74, .93, 1.03, 0], blur: .3, veil: 1 }); }
-  scFlyers(B); if (!f) return; const moving = Math.max(p.go, p.air), k = Stroll.scaleAt(Stroll.ground(p.y, g), g.H), H = B * k, x = g.x0 + p.x, gy = g.y0 + Stroll.ground(p.y, g), high = gy - (g.y0 + p.y), up = p.up * k, y = g.y0 + p.y - up;
+  scFlyers(); if (!f) return; const moving = Math.max(p.go, p.air), k = Stroll.scaleAt(Stroll.ground(p.y, g), g.H), H = B * k, x = g.x0 + p.x, gy = g.y0 + Stroll.ground(p.y, g), high = gy - (g.y0 + p.y), up = p.up * k, y = g.y0 + p.y - up;
   // under her feet: shadow, light, the aura and the radiance she wears, footsteps while she stands
   const ride = !!f.ride, far = Math.min(1, (high + up) / B / 1.1); const pf = () => { sc.puffs = sc.puffs.filter(e => sc.t - e.t < .5); for (const e of sc.puffs) { const v = (sc.t - e.t) / .5, z = e.z * (.5 + v); scPic(scDot(), SC_ID, e.x - z / 2, e.y - z * .3 - v * 5, z, z * .5, { c: [1, .97, .9], flat: 1, a: .7 * (1 - v) }); } }; pf(); scShade(x, gy, H * (ride ? 1.15 : .5) * (1 - far * .35), .8 - far * .4); if (!ride) scGlow(x, gy, H * .7, H * .16, [1, .95, .72], .35 * (1 - moving));
   if (!ride && !moving) { const st = WonderGear.companionState(S, 'footprint'), T = st.equipped && !st.hidden && scTex('comp-step-' + WonderGear.companionSkin(S, 'footprint').id + '-mark'); if (T) for (const [a, c, z] of [[.17, -.01, .16], [-.02, -.07, .13], [-.03, -.13, .10], [-.10, -.13, .09], [-.16, -.16, .07], [.20, -.10, .085]]) scPic(T, SC_ID, x + (a - z / 2 - .02) * H, gy + (c - z * .3) * H + H * .04, z * H, z * H * T.h / T.w, { a: .92 }); }
@@ -227,8 +237,8 @@ function scDraw(dt) {
   const all = scPets().map(e => ({ y: (p.pets[e.slot] || {}).y ?? 0, d: () => p.pets[e.slot] && scPet(e, p.pets[e.slot], B) })); all.push({ y: Stroll.ground(p.y, g) - (high > B * .1 ? -99 : 0), d: hero }); for (const e of tgList()) if (e.x !== undefined) all.push({ y: Stroll.ground(e.y, g) - (e.y < g.floor - B * .1 ? 99 : 0), d: () => scPerson(e, B) }); all.sort((a, b) => a.y - b.y).forEach(e => e.d());
   const es = WonderGear.companionState(S, 'elf'); if (es.equipped && !es.hidden) { const u = companionIcon('elf', WonderGear.companionSkin(S, 'elf').id), T = scTex(u, u), z = H * .27; if (T) scPic(T, scAt(p.ex + g.x0 - H * (ride ? .52 : .40), p.ey + g.y0 - up - H * (ride ? 1.12 : .78) + Math.sin(sc.t * 2.2) * H * .02, 1, 1, Math.sin(sc.t * 1.1) * .06), -z / 2, -z / 2, z, z * T.h / T.w); }
   { const wn = fashionWing()?.id; if (wn && !f.painted) { scTex(wn); if (wingFire(wn)) scTex(wingFire(wn)); } }
-  scHeroName(x, y - H * (ride ? 1.40 : 1.36), g.W < 500 ? 13 : 16);
-  if (tg.sayText && sc.t < tg.sayTo) scSayAt(tg.sayText, x, y - H * (ride ? 1.62 : 1.6), g.W < 500 ? 13 : 16);
+  scHeroName(x, y - H * (ride ? 1.40 : 1.26), g.W < 500 ? 13 : 16);
+  if (tg.sayText && sc.t < tg.sayTo) scSayAt(tg.sayText, x, y - H * (ride ? 1.62 : 1.5), g.W < 500 ? 13 : 16);
   if (p.mark && sc.t - p.mark[2] < .7) { const v = (sc.t - p.mark[2]) / .7, z = B * (.12 + .3 * v); scPic(scRing(), SC_ID, p.mark[0] - z / 2, p.mark[1] - z * .18, z, z * .36, { a: 1 - v, c: [1, .95, .75] }); }
   if (window.WOW_METER) { if (!(sc.drew % 30)) sc.meter = `${Math.round(1000 / sc.ms)} fps · x${sc.q.toFixed(1)} · ${sc.sizes}/${sc.lost}`; if (sc.meter) { gl.uniform3f(sc.L.cam, 1, 0, 0); const z = cam.z; strollCam.z = 1; scText(scLabel('m' + sc.meter, [{ t: sc.meter, c: '#fff', o: '#1b2e4a', f: 34 }]), g.W / 2, g.H * .985, 15); strollCam.z = z; } }
   const j = strollPress?.on && strollPress; if (j) { gl.uniform3f(sc.L.cam, 1, 0, 0); scPic(scDot(), SC_ID, j.x - 62, j.y - 62, 124, 124, { a: .34, flat: 1 }); scPic(scRing(), SC_ID, j.x - 52, j.y - 52, 104, 104, { a: .9 }); scPic(scDot(), SC_ID, j.x + j.dx - 34, j.y + j.dy - 34, 68, 68, { c: [1, .95, .78], a: 1 }); scPic(scDot(), SC_ID, j.x + j.dx - 26, j.y + j.dy - 26, 52, 52, { c: [1, .97, .86], a: 1 }); }

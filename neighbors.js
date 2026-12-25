@@ -1,12 +1,12 @@
 'use strict';
 // Neighbors on the home screen (2026-12-24, user: "if other heroes are near, are they seen, and can they see you? ... he won the
 // wings: that is not only for himself but to show off, so that somebody sees it too"). Up to four other players who are in the
-// same place of the World Map fly in the sky BEHIND her hero, in slow loops of their own (drawn by src/live.js), name above the
+// same place of the World Map stand on small floating islands BEHIND her hero and now and then fly a round (drawn by src/live.js), name above the
 // head. LIVE players of the game server come first (online.js), the server's AI adventurers (bots.js, always labelled AI) fill
 // the free spots, so a full and an empty server look equally alive. A tap opens a small card; new wings / outfits / mounts of
 // hers are noticed once. Settings -> Basic "Other players" hides them all. Rules `Neighbors` (pure), UI below NEIGHBORS_UI.
 const Neighbors = {
-  spots: 4,                 // all of them up in the sky (2026-12-24, user: "all the other players or bots should fly in the sky somewhere")
+  spots: 4,                 // each on a floating island of the place (2026-12-25, user: "she stands on a pedestal, the others just hang in the clouds")
   slotMs: 9 * 60e3,         // how long one person stays in a spot (the four change at different moments)
   stayMs: 2 * 3600e3,       // how long an AI adventurer stays in a place
   flowersDay: 5, friendsMax: 20, blockMax: 60, seenMax: 400,
@@ -90,7 +90,7 @@ const Neighbors = {
     const reach = rows.filter(x => x.v.level >= P.lv); if (reach.length >= this.spots) rows = reach;   // nobody stands in a place they cannot enter yet (while enough can)
     const here = rows.filter(x => this.placeOf(s, x.b, x.v.level, now, places) === place), rest = rows.filter(x => !here.includes(x)).sort((a, b) => this.hash(place + a.b.id) - this.hash(place + b.b.id));
     const mk = x => { const look = this.botLook(s, x.b, x.v.level, now); return { id: x.b.id, name: x.b.name, sex: x.b.sex, ai: true, level: x.v.level, power: x.v.power, look, sky: this.sky(look) }; };
-    // whoever has wings or a flying mount first; the others get a little cloud (`sky` false)
+    // whoever has wings or a flying mount first: they can take off from their island (`sky`)
     const pool = [...here, ...rest].map(mk), list = [...pool.filter(p => p.sky), ...pool.filter(p => !p.sky)].slice(0, Math.max(14, this.spots * 3)).sort((a, b) => this.hash(a.id + place) - this.hash(b.id + place)), total = this.spots - out.length;
     const dup = p => out.some(o => o.id === p.id || (o.look.l && o.look.c === p.look.c && o.look.l === p.look.l) || (o.look.d && o.look.d === p.look.d) || (o.look.g && !o.look.m && o.look.g === p.look.g) || (o.look.m && o.look.m === p.look.m));
     for (let i = 0; i < total && list.length; i++) { const part = list.filter((_, j) => j % total === i), from = part.length ? part : list, at = Math.floor(now / this.slotMs + i * .37); for (let j = 0; j < from.length + list.length; j++) { const p = j < from.length ? from[(at + j) % from.length] : list[j - from.length]; if (!dup(p)) { out.push(p); break; } } }
