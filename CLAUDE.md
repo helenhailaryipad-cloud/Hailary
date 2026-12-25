@@ -6771,3 +6771,9 @@ User photo of the reference's Elf page (a number with an arrow on every charm, a
 (`rushKeepRow` in rankrush.js): while on, the attention marks for that essence stay quiet until its day (`rushHave(s, id)` = 0 while held; used by the rooms' `due`, CompUp and Marks); nothing is
 locked, the button still works. On the day itself a line says "Rush day: use it!". Off by default. Optional save `S.rkeep {itemId: 1}` (`RankRush.keepValid`). The Ranking Rush hint no longer covers
 the companion's name.
+
+## One sign = look here, green number = how many upgrades (2026-12-25)
+User (about her photo): "a message, something to take, attention: all one sign; the upgrade itself is green with how many you have; but do not copy". So: the winged ruby stands for everything that calls,
+messages included (`.soc-dot` numbers in chat / friends / mail are the sign now), and the LAST button of the way shows a green pill instead (`.gn`, `markGreen` in marks.js): "+3" = the materials are enough for
+three upgrades, a bare "+" = something can go in but not a whole level yet, or no count exists. The number comes from `Marks.count(onclick)`: `Marks.steps[fn]` = [level now, one step] played on a throwaway
+copy (max 99), so it is what pressing really gives (checked button by button). "Equip best" and the Upgrade Hall's Ready count are green too. A new upgrade button: add it to `actUp` and `steps`.

@@ -3683,6 +3683,9 @@ console.log('PASS: Upright fields on a phone: the nest has the same room and hol
    if(rushHave(S,id)!==0||kind("bagOpen('i:matElf')")||kind("cityAction('cityCompanion','Companion')")||!RankRush.keepValid(S.rkeep)||RankRush.keepValid({nope:1}))throw Error('A saved material stays quiet');
    RankRush.daysTo=()=>0;if(rushHave(S,id)!==2||kind("bagOpen('i:matElf')")!=='up')throw Error('On its day it is marked');
    RankRush.keep(S,id,false);RankRush.daysTo=keepD;if(S.rkeep!==undefined)throw Error('No leftovers');}
+  // the green number is honest: as many levels as pressing the button really gives
+  {const sel=petFocus;petFocus=S.dragon;S.gold=1e6;W.bagAdd(S,'petTreat',60);const n=Marks.count('petFeed()'),was=W.petLevel(S,petFocus);let k=0;while(W.trainPet(S,petFocus))k++;
+   if(!(n>0)||n!==Math.min(99,k)||W.petLevel(S,petFocus)-was!==k)throw Error('Promised '+n+' levels, got '+k);if(Marks.count('petFeed()')!==0)throw Error('Nothing left, no number');petFocus=sel;}
   W.bagAdd(S,'awakenCore',50);Marks.errors={};Marks.stale();const before=JSON.stringify(S);
   const ask=Marks.look();Marks.rules.forEach(([k,p],i)=>{if(typeof p==='string')ask(i)});for(const i of W.bagItems)Marks.kindOf("bagOpen('i:"+i.id+"')",ask);
   if(JSON.stringify(S)!==before)throw Error('Looking for marks changed the save');
