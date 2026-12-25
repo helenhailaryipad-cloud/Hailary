@@ -1,7 +1,7 @@
 'use strict';
 // Neighbors on the home screen (2026-12-24, user: "if other heroes are near, are they seen, and can they see you? ... he won the
 // wings: that is not only for himself but to show off, so that somebody sees it too"). Up to four other players who are in the
-// same place of the World Map stand on small floating islands BEHIND her hero and now and then fly a round (drawn by src/live.js), name above the
+// same place of the World Map stand on small floating islands BEHIND her hero (drawn by src/live.js), name above the
 // head. LIVE players of the game server come first (online.js), the server's AI adventurers (bots.js, always labelled AI) fill
 // the free spots, so a full and an empty server look equally alive. A tap opens a small card; new wings / outfits / mounts of
 // hers are noticed once. Settings -> Basic "Other players" hides them all. Rules `Neighbors` (pure), UI below NEIGHBORS_UI.
@@ -90,7 +90,7 @@ const Neighbors = {
     const reach = rows.filter(x => x.v.level >= P.lv); if (reach.length >= this.spots) rows = reach;   // nobody stands in a place they cannot enter yet (while enough can)
     const here = rows.filter(x => this.placeOf(s, x.b, x.v.level, now, places) === place), rest = rows.filter(x => !here.includes(x)).sort((a, b) => this.hash(place + a.b.id) - this.hash(place + b.b.id));
     const mk = x => { const look = this.botLook(s, x.b, x.v.level, now); return { id: x.b.id, name: x.b.name, sex: x.b.sex, ai: true, level: x.v.level, power: x.v.power, look, sky: this.sky(look) }; };
-    // whoever has wings or a flying mount first: they can take off from their island (`sky`)
+    // whoever has wings or a flying mount first (`sky`)
     const pool = [...here, ...rest].map(mk), list = [...pool.filter(p => p.sky), ...pool.filter(p => !p.sky)].slice(0, Math.max(14, this.spots * 3)).sort((a, b) => this.hash(a.id + place) - this.hash(b.id + place)), total = this.spots - out.length;
     const dup = p => out.some(o => o.id === p.id || (o.look.l && o.look.c === p.look.c && o.look.l === p.look.l) || (o.look.d && o.look.d === p.look.d) || (o.look.g && !o.look.m && o.look.g === p.look.g) || (o.look.m && o.look.m === p.look.m));
     for (let i = 0; i < total && list.length; i++) { const part = list.filter((_, j) => j % total === i), from = part.length ? part : list, at = Math.floor(now / this.slotMs + i * .37); for (let j = 0; j < from.length + list.length; j++) { const p = j < from.length ? from[(at + j) % from.length] : list[j - from.length]; if (!dup(p)) { out.push(p); break; } } }
@@ -132,8 +132,9 @@ function nbBox(cv) {
   const k = 6, w = Math.max(1, Math.round(cv.width / k)), h = Math.max(1, Math.round(cv.height / k)), c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(cv, 0, 0, w, h);
   const d = x.getImageData(0, 0, w, h).data; let l = w, t = h, r = -1, b = -1; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (d[(j * w + i) * 4 + 3] > 40) { if (i < l) l = i; if (i > r) r = i; if (j < t) t = j; if (j > b) b = j; }
   if (r < 0) return [0, 0, cv.width, cv.height, .5];
-  let sx = 0, n = 0; for (let j = Math.max(t, b - Math.ceil((b - t) * .06)); j <= b; j++) for (let i = l; i <= r; i++) if (d[(j * w + i) * 4 + 3] > 40) { sx += i; n++; }
-  return [l * k, t * k, (r + 1) * k, (b + 1) * k, n ? sx / n * k : cv.width / 2];
+  // where the figure stands: the middle between its outermost feet (an average leans to the side with the bigger paw or the hem)
+  let fl = w, fr = -1; for (let j = Math.max(t, b - Math.ceil((b - t) * .07)); j <= b; j++) for (let i = l; i <= r; i++) if (d[(j * w + i) * 4 + 3] > 90) { if (i < fl) fl = i; if (i > fr) fr = i; }
+  return [l * k, t * k, (r + 1) * k, (b + 1) * k, fr < 0 ? cv.width / 2 : (fl + fr + 1) / 2 * k];
 }
 async function nbShot(l) {
   const before = new Set(styleSourceCache.keys()), gallop = l.m && MOVE_STEEDS[l.m], runs = !l.m && l.c === 'archer' && MOVE_LOOKS[l.d + '/' + l.h]; let body, wing = null, grow = 1, rider = null, held = null, fig = null;
@@ -174,7 +175,7 @@ let nbNoticeT = null;
 function nbNoticeSoon() { clearTimeout(nbNoticeT); nbNoticeT = setTimeout(nbNotice, 1600); }
 function nbNotice() {
   if (screen !== 'home' || document.hidden || document.querySelector('#modal')?.open || (typeof tutActive === 'function' && tutActive())) return;
-  const who = [...sc.flyers].filter(([, f]) => f.a > .9).sort((a, b) => a[1].i - b[1].i).map(([id]) => id); if (!who.length) return;
+  const who = [...sc.flyers].filter(([id, f]) => f.a > .9 && nbNow.some(p => p.id === id)).sort((a, b) => a[1].i - b[1].i).map(([id]) => id); if (!who.length) return;
   const first = !S.nbr?.seen, k = Neighbors.news(S, Neighbors.mine(S)); if (first || k) save(); if (!k) return;
   const rare = nbRare(k), t = k[0] === 'l' ? 'd' : k[0], n = nbLookName(k), seed = Neighbors.hash(k), one = Neighbors.lines[t], big = Neighbors.lines.rare;
   nbSay(who[0], rare ? big[seed % 2].replace('{n}', n) : one[seed % one.length]);
