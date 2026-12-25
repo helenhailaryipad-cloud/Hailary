@@ -196,11 +196,14 @@ function startPairs() {
     const seconds = Math.round(g.time * 10) / 10, record = !S.pairsBest || seconds < S.pairsBest, paid = Pairs.runsLeft(S) > 0;
     if (record) S.pairsBest = seconds;
     if (typeof arcadeScore === 'function') arcadeScore('pairs', seconds);
-    let prizeLine = 'Practice run · rewards return tomorrow';
-    if (paid) { Pairs.useRun(S); const prize = Pairs.reward(seconds), got = gain(prize.gold, 0, prize.xp); prizeLine = `${uiIcon('gold')}${prize.gold} gold · ${uiIcon('exp')}${got.xp} XP`; } else save();
-    panel.hidden = false; panel.className = 'pairs-panel pairs-done';
-    setTimeout(() => pairsConfetti(panel), 250);
-    panel.innerHTML = `<i class="pairs-rays"></i><small>${record ? 'NEW BEST TIME' : 'HARVEST COMPLETE'}</small><h2>${Pairs.clock(seconds)}</h2><p>Best time · ${Pairs.clock(S.pairsBest)}${g.hints ? ' · Hints used · ' + g.hints : ''}</p><p class="pairs-prize">${prizeLine}</p><button class="primary" onclick="startPairs()">Play again</button><button onclick="go('pairs')">Back to lobby</button>`;
+    let prize = null, got = null;
+    if (paid) { Pairs.useRun(S); prize = Pairs.reward(seconds); got = gain(prize.gold, 0, prize.xp); } else save();
+    const tile = (icon, n, name, hue) => `<span class="wr-prize" style="--rarity:${hue}">${icon}<b>${n}</b><small>${name}</small></span>`;
+    // The shared result window (2026-12-25): the old panel was the only ending with its own look.
+    setTimeout(() => { if (game !== g || !board.isConnected) return; resultShow({
+      win: true, title: 'All Harvested!', kicker: record ? 'New best time' : 'Best ' + Pairs.clock(S.pairsBest), stars: seconds <= Pairs.bonusSeconds ? 3 : seconds <= Pairs.bonusSeconds * 1.5 ? 2 : 1,
+      body: `<p class="pairs-clear"><small>Your time</small><b>${Pairs.clock(seconds)}</b></p>` + (prize ? `<div class="wr-prizes">${tile(uiIcon('gold'), '+' + fmt(prize.gold), 'Gold', '#ffcf5a')}${tile(uiIcon('exp'), '+' + (typeof xpFmt === 'function' ? xpFmt(got.xp) : got.xp), 'XP', '#8fd0ff')}</div>` : typeof PRACTICE_NOTE === 'string' ? PRACTICE_NOTE : ''),
+      buttons: [['Play again', 'gold', 'startPairs()'], ['Lobby', 'violet', "openScreen('pairs')"]] }); }, 700);
   }
   // Short notes sit in the top bar, never over the tiles.
   function flash(text) { const note = $('#pairsPenalty'); note.textContent = text; note.hidden = false; clearTimeout(note.timer); note.timer = setTimeout(() => { note.hidden = true; }, 1100); }

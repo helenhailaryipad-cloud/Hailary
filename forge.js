@@ -190,7 +190,7 @@ function fgFrame(page, mode, body, orbit = '', rail = null, act = '') {
 const fgShort = n => n < 10000 ? fmt(n) : n < 1e6 ? Math.floor(n / 1000) + 'K' : (Math.floor(n / 1e5) / 10) + 'M';
 const fgBank = n => n < 1e6 ? fmt(n) : fgShort(n);
 const fgCost = (pic, have, need) => `<span class="fg-cost"><span class="fg-stone">${pic}</span><b class="${have < need ? 'low' : ''}">${fgShort(have)}<i>/${fgShort(need)}</i></b></span>`;
-function fgStone(id, have, need) { return fgCost(bagIcon(id), have, need); }
+function fgStone(id, have, need) { return `<span class="fg-tap" role="button" onclick="bagOpen('i:${id}')">${fgCost(bagIcon(id), have, need)}</span>`; }
 function forgeSetView() {
   if (typeof bagArtVars === 'function') bagArtVars();
   const r = WonderGear, i = fgSet, set = Forge.sets[i], piece = Forge.piece(S, fgSlot), t = piece ? r.catalog[piece.template] : null;
@@ -204,7 +204,7 @@ function forgeSetView() {
     `<div class="fg-stones">${forged ? '' : stones}</div>${forged ? `<button class="fg-go done" disabled>${denPlain}Forged</button>` : fgButton(why, 'Forge', 'fgForge()')}`);
 }
 // one or two words for a tile; the full reason stands under the button
-function fgWhyShort(w) { const t = /T(\d+)/.exec(w), f = /forge (\w+) Set/.exec(w); return w.startsWith('Not enough') ? 'No stones' : w.startsWith('Wear') ? 'Empty' : f ? f[1] + ' first' : t ? 'Needs T' + t[1] : 'Not yet'; }
+function fgWhyShort(w) { const t = /T(\d+)/.exec(w), f = /forge (\w+) Set/.exec(w); return w.startsWith('Not enough') ? 'No stones' : w.startsWith('Wear') ? 'Empty' : f ? f[1] + ' first' : t && !/Orange/.test(w) ? 'Needs T' + t[1] : /Orange/.test(w) ? 'T' + t[1] + ' 2★' : 'Not yet'; }
 function fgForge() { if (Forge.forge(S, fgSlot, fgSet)) { save(); toast(Forge.sets[fgSet].name + ' Set forged on ' + (WonderGear.slots.find(x => x.id === fgSlot)?.name || fgSlot) + '.'); } forgeSetView(); }
 function forgeAwakenView() {
   if (typeof bagArtVars === 'function') bagArtVars();
@@ -269,8 +269,10 @@ function fgRows(now, next) {
   const v = (k, n) => r.percentKeys.has(k) ? (Math.round(n * 100) / 100) + '%' : fmt(Math.round(n || 0));
   return keys.map(k => `<p><span>${r.labels[k] || k}</span><b>${v(k, now[k] || 0)}</b><i>➜</i><b class="up">${v(k, next[k] || 0)}</b></p>`).join('');
 }
+// which item a "Not enough ..." reason is about
+function fgMiss(w) { return /set stones/.test(w) ? Forge.sets[fgSet].stones.find(([id, n]) => WonderGear.bagCount(S, id) < n)?.[0] : /Awakening Crystals/.test(w) ? 'awakenCore' : /Evolution Ore/.test(w) ? 'evoOre' : /Enchant Scrolls/.test(w) ? 'enchantScroll' : /Divine Sparks/.test(w) ? 'divineSpark' : /Enhancement/.test(w) ? 'stone' : /gold/.test(w) ? 'gold' : ''; }
 function fgButton(why, label, act) {
-  return why ? `<button class="fg-go off" disabled>${denPlain}${label}</button><p class="fg-why">${why}</p>` : `<button class="fg-go" onclick="${act}">${denPlain}${label}</button>`;
+  return why ? `<button class="fg-go off" disabled>${denPlain}${label}</button>${whyGet(why, fgMiss(why), 'fg-why')}` : `<button class="fg-go" onclick="${act}">${denPlain}${label}</button>`;
 }
 function fgRail(note, view) { return WonderGear.slots.map(x => fgTile(S, x.id, note(x.id), `fgSlot='${x.id}';${view}()`)); }
 function forgeEvoView() {

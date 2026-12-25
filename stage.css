@@ -25663,3 +25663,55 @@ html body[data-screen=cityPet] #stage #main .den-top:has(.den-chips>span:nth-chi
 .ss-banner .ra-time{left:auto;right:3cqw;top:calc(max(8px,1.2cqh) + 40px);background:#fffdf6f0!important;color:#5a3a10!important;border:1px solid #e2c47a;border-radius:99px;padding:3px 10px}.ss-banner .ra-time b{color:#2f7a3a!important}
 #stage #main .ss-banner .rt-wallet>*{background:#fffdf6f0!important;border:1px solid #e2c47a;color:#3a2a14!important;text-shadow:none!important}
 #stage #main .ss-banner .rt-wallet>* :is(b,i,span){color:#3a2a14!important;text-shadow:none!important}
+/* Shops, second round (2026-12-25): discount tags over the tile, one size of numbers, light Wish Market, bigger pictures in the Friendship store. */
+#stage .pt-ware .pt-off{z-index:3;left:-3px;top:-4px}
+#stage #main .pt-ware .tp-tile>b{font:900 14px/1 Arial,sans-serif!important}
+#stage #main .ww-wico{background:linear-gradient(#fffdf6,#f3e8ff);box-shadow:inset 0 0 0 2px #d9c2ee}
+#stage #main .ww-wico b{color:#4a2a6a!important;text-shadow:none!important;background:#fffdf6;border-radius:8px;padding:1px 4px}
+#stage #main .ww-board.shop .ww-head{color:#5a3a10;text-shadow:none}
+#stage #main .pc-ware .pc-tile{width:min(17cqw,11cqh,92px);height:min(17cqw,11cqh,92px);border-radius:14px}
+#stage #main .pc-ware .pc-tile b{font:900 15px/1 Arial,sans-serif!important;right:4px;bottom:3px}
+#stage #main .pc-ware .pc-tile em{font:900 13px/1 Arial,sans-serif!important;left:5px;top:4px}
+.pairs-clear{display:grid;justify-items:center;gap:4px;margin:0 0 10px!important}.pairs-clear small{font:700 14px Arial,sans-serif;color:#7a6aa8}.pairs-clear b{font:900 44px/1 Georgia,serif;color:#a8701a}
+@media (max-width:560px){
+.wr-body .trek-wrprizes{flex-wrap:wrap}
+#stage #main .pt-p-shop .pt-banner{height:26cqh;min-height:0}
+}
+@media (max-width:560px){#stage #main .gs-top h2{font-size:5.4cqw;-webkit-text-stroke-width:1.5px}#stage #main .gs-wallet{gap:3px}#stage #main .gs-wallet>span{padding-right:7px}html body[data-screen=cityContest] #stage #main .well-mart .satchel-top>strong{display:none}}
+/* Where to get it (2026-12-25): the short reason under a grey button, "Get more" beside it, and the sources in every item card. */
+#stage :is(.wg-why,.fg-why,.cu-why,.rc-why,.av-why).get{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px 10px;margin:6px 0 0;text-align:center;font:700 15px/1.2 Arial,sans-serif;color:#b8452e}
+html body #stage #main button.get-more{position:static;display:inline-flex;align-items:center;justify-content:center;width:auto;min-width:0;height:auto;min-height:38px;margin:0;padding:6px 16px;border:1.5px solid #d9b45a;border-radius:99px;background:linear-gradient(#fff6cf,#f4d98a);box-shadow:0 2px 4px #7a5a1a2e;color:#5a3a0e;font:800 15px/1 Arial,sans-serif;text-shadow:none;letter-spacing:0;white-space:nowrap}
+html body #stage #main button.get-more::before,html body #stage #main button.get-more::after{display:none}
+.get-row{margin:12px 0 2px;padding-top:10px;border-top:1px solid #ead9b4;text-align:center}
+.get-row>small{display:block;margin:0 0 8px;font:800 15px/1.1 Arial,sans-serif;color:#8a5a12}
+.get-row>div{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+html body #modal button.get-src{position:static;display:inline-flex;align-items:center;gap:6px;width:auto;min-width:0;height:auto;min-height:40px;margin:0;padding:7px 14px;border:1.5px solid #a9c6ea;border-radius:12px;background:linear-gradient(#fbfdff,#dfebfa);box-shadow:0 2px 4px #3a5a8a22;color:#234a7c;font:800 15px/1.1 Arial,sans-serif;text-shadow:none;letter-spacing:0;transform:none}
+html body #modal button.get-src::before,html body #modal button.get-src::after{display:none}
+html body #modal button.get-src:disabled{background:#eef0f4;border-color:#d3d8e2;color:#7a8294;opacity:1}
+html body #modal button.get-src em{font:700 13px/1 Arial,sans-serif;font-style:normal;color:#9a6a3a}
+.fg-tap{cursor:pointer}
+/* Upgrade rooms, small repairs after the button sweep (2026-12-25). */
+.den-item .get-row{padding-bottom:12px}
+html body #stage #main .cu-room button.get-more,html body #stage #main section button.get-more{border-color:#d9b45a!important;background:linear-gradient(#fff6cf,#f4d98a)!important;color:#5a3a0e!important}
+#stage #main .fx-room .fx-stats em.up{color:#9dffa8!important}#stage #main .fx-room .fx-stats em.down{color:#ffb0a8!important}
+#stage #main .wg-fe .qf-plus{top:-8px;right:-8px;bottom:auto}
+.tu-cost b{white-space:nowrap}
+#stage #main .tl-room .tl-rule{right:max(22cqw,96px);left:max(8cqw,30px)}
+@media (max-width:560px){
+#stage #main .wg-skb small{font-size:10px!important;letter-spacing:-.4px;padding:0 2px}
+#stage #main button.tu-cost{width:auto;min-width:19cqw;padding:4px 5px 3px}
+.tu-costs{gap:5px}
+.tu-head h2{margin:0 1.9em;font-size:15px;line-height:1.15;white-space:normal}
+#stage #main .mbl-room .mbl-bar button{padding:4px 5px;gap:3px;font-size:14px}.mbl-bar img,.mbl-bar .mbl-fl.mini{width:28px;height:28px}.mbl-bar em{right:3px;top:3px}
+html body #stage #main .gr-top{padding-right:8px}
+}
+@media (max-width:560px){html body[data-screen=cityContest] #stage #main .well-mart .satchel-top{justify-content:flex-end}html body[data-screen=cityContest] #stage #main .well-mart .satchel-top>*{margin-left:auto}}
+@media (max-width:560px){
+#stage #main .den[data-page=Gallery] .den-stage .den-side{left:0;right:0;width:auto;grid-template-columns:72px 72px;justify-content:space-between;row-gap:4px;pointer-events:none}#stage #main .den[data-page=Gallery] .den-stage .den-side button{pointer-events:auto}
+#stage #main .den[data-page=Gallery] .den-stage .den-side button{font-size:12px!important;width:64px}
+#stage #main .den[data-page=Gallery] .den-stage .den-side button i{transform:scale(.8);margin-bottom:-4px}
+#stage #main .den[data-page=Gallery] .den-stage .den-main{max-width:52%}
+#stage #main .den .den-head small{font-size:14px!important}
+#stage #main .tu-cost b{font-size:12px!important}
+}
+#stage #main .av-track *{white-space:nowrap!important}

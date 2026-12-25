@@ -143,7 +143,7 @@ function skillGo(p) { skillPage = p; starPick = null; citySkill(); }
 function starGo(b) { starBranch = b; starPick = null; citySkill(); }
 function starOverview() {
   const pos = { off: 'top', uni: 'left', def: 'right', mas: 'bottom' };
-  return `<div class="tl-over"><p class="tl-rule">Gain 1 talent point per level after Lv.${Talents.fromLevel}. Your level: ${Talents.heroLevel(S)}.</p>
+  return `<div class="tl-over"><p class="tl-rule">1 point a level after Lv. ${Talents.fromLevel} · you are Lv. ${Talents.heroLevel(S)}</p>
     ${Talents.branches.map(b => { const n = Talents.list.filter(t => t.branch === b.id).length; return `<button class="tl-sky ${pos[b.id]}" onclick="starGo('${b.id}')">${denPlain}<i class="tl-skyart" style="background-image:var(--tl-${b.id})"></i><b>${b.name}${starDot(b.id) ? '<em></em>' : ''}</b><small>★ ${Talents.learnedCount(S, b.id)}/${n} · ${Talents.spent(S, b.id)} pts</small></button>`; }).join('')}</div>`;
 }
 function starTree(br) {

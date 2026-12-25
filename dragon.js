@@ -43,7 +43,7 @@ const DragonRoom = {
   stepBy: { SP: { attackPercent: .15, healthPercent: .15, damageBonus: .15 } },
   step(id, k) { return this.stepBy[this.getLook(id).rar]?.[k] ?? this.starStep; },
   ascNeed: { UR: [1, 1, 2, 2, 3, 3, 4, 4, 5, 5], SP: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
-  from: { UR: 'Dragon\'s Lair (Gameplay, Material) and dungeon guardians', SP: 'Star Rites Dragon Hoard (Jadecrown: Dragon Scale Exchange; Nightfire: the rite\'s draws)' },
+  from: { UR: 'Dragon\'s Lair and dungeon guardians', SP: 'Star Rites Dragon Hoard (Jadecrown: Dragon Scale Exchange; Nightfire: the rite\'s draws)' },
   fromOf(m) { return m.id === 'jade' ? 'Dragon Hoard\'s Dragon Scale Exchange (one a rite)' : m.id === 'night' ? 'Star Rites: Dragon Hoard' : this.from[m.rar]; },
   // Dragon's Lair pays per run and difficulty 0-3 (`dungeonPay`)
   hall: { sdVirid: [2, 3, 4, 6], sdOcean: [2, 3, 4, 6], sdAmethyst: [[.04, .06, .09, .13]], sdDawn: [[.04, .06, .09, .13]] },
@@ -82,7 +82,7 @@ const DragonRoom = {
     for (const m of this.looks) { const st = this.stars(s, m.id); if (st) add(this.lookStats(m.id, st)); }
     return out;
   },
-  upgradeWhy(s) { if (this.level(s) >= this.maxLv) return 'Highest level reached.'; if (this.have(s, this.ess) < 1) return 'No Dragon Ascension Stone. Dragon\'s Lair (Gameplay, Material) gives it.'; return ''; },
+  upgradeWhy(s) { if (this.level(s) >= this.maxLv) return 'Highest level reached.'; if (this.have(s, this.ess) < 1) return 'No Dragon Ascension Stone.'; return ''; },
   upgrade(s) {
     if (this.upgradeWhy(s)) return 0;
     const v = this.state(s), lv0 = v.lv; let spent = 0;
@@ -100,7 +100,7 @@ const DragonRoom = {
     const k = Math.min(n, this.have(s, id), this.soulLeft(s, id)); if (k < 1) return 0;
     this.take(s, id, k); const v = this.state(s); v.f[id] = (v.f[id] || 0) + k; return k;
   },
-  ascWhy(s, id) { const m = this.getLook(id); if (!m) return 'Unknown dragon.'; const st = this.stars(s, m.id); if (st >= this.starMax) return 'All stars lit.'; const n = this.need2(m.id, st); if (this.have(s, m.item) < n) return 'Need ' + n + (n > 1 ? ' copies' : ' copy') + ': ' + this.fromOf(m) + '.'; return ''; },
+  ascWhy(s, id) { const m = this.getLook(id); if (!m) return 'Unknown dragon.'; const st = this.stars(s, m.id); if (st >= this.starMax) return 'All stars lit.'; const n = this.need2(m.id, st); if (this.have(s, m.item) < n) return 'Need ' + n + (n > 1 ? ' copies.' : ' copy.'); return ''; },
   ascend(s, id) {
     if (this.ascWhy(s, id)) return false;
     const m = this.getLook(id), st = this.stars(s, m.id), v = this.state(s);
@@ -174,7 +174,7 @@ function sdUpPanel(lv, v) {
    <div class="wg-row2"><ul class="wg-stats">${rows}<li class="wg-pc"><span>Dragon Bonus</span><b>+${+p0.toFixed(2)}%</b>${p1 > p0 ? `<em>▲ ${+(p1 - p0).toFixed(2)}%</em>` : ''}</li></ul>
     <div class="wg-lv"><p><b>${sdTS(lv)}</b><span>${lv >= DragonRoom.maxLv ? 'MAX' : fmt(pts) + '/' + fmt(need)}</span></p><i class="wg-bar"><s style="width:${lv >= DragonRoom.maxLv ? 100 : pts / need * 100}%"></s></i>
      <div class="wg-up"><button class="wg-ess" onclick="bagOpen('i:${DragonRoom.ess}')">${denPlain}${bagIcon(DragonRoom.ess)}<b>${fmt(ess)}</b></button><button class="wg-gold" ${why ? 'disabled' : ''} onclick="sdUpgrade()">${denPlain}Upgrade</button></div>
-     ${why ? `<p class="wg-why">${why}</p>` : `<p class="wg-why ok">Each Dragon Ascension Stone: +${DragonRoom.essPts} Blessing Points</p>`}</div></div></div>`;
+     ${why ? whyGet(why, DragonRoom.ess) : `<p class="wg-why ok">Each Dragon Ascension Stone: +${DragonRoom.essPts} Blessing Points</p>`}</div></div></div>`;
 }
 function sdMorphPanel() {
   const tabs = `<div class="wg-rar">${['UR', 'SP'].map(r => `<button class="${sdRar === r ? 'on' : ''}" onclick="sdRar='${r}';sdSel='';showDragonRoom()">${denPlain}${r}${DragonRoom.looks.some(x => x.rar === r && !DragonRoom.ascWhy(S, x.id)) ? '<i class="wg-dot"></i>' : ''}</button>`).join('')}</div>`;
@@ -187,7 +187,7 @@ function sdMorphPanel() {
    <div class="wg-row2"><ul class="wg-stats ${Object.keys(m.stats).length > 4 ? 'sd-many' : ''}">${rows}</ul>
     <div class="wg-lv"><p><b>${st ? st + ' / ' + DragonRoom.starMax + ' ' + pipImg(pipKind(st)) : 'Not activated'}</b></p>
      <div class="wg-up"><button class="wg-ess" onclick="bagOpen('i:${m.item}')">${denPlain}${bagIcon(m.item)}<b class="${have < need ? 'low' : ''}">${fmt(have)}/${need || '—'}</b></button><button class="wg-gold" ${why ? 'disabled' : ''} onclick="sdAscend('${m.id}')">${denPlain}${st ? 'Ascend' : 'Activate'}</button></div>
-     ${m.rar === 'SP' && why && !why.startsWith('All') ? `<button class="sd-go" onclick="sdGet('${m.id}')">${denPlain}${m.id === 'jade' ? 'Get it: Dragon Scale Exchange ›' : 'Get it: Star Rites · Dragon Hoard ›'}</button>` : `<p class="wg-why ${why ? '' : 'ok'}">${why || (st ? 'Each star adds its stats once more' : 'Activates it for good: its full stats')}</p>`}</div></div></div>`;
+     ${m.rar === 'SP' && why && !why.startsWith('All') ? `<button class="sd-go" onclick="sdGet('${m.id}')">${denPlain}${m.id === 'jade' ? 'Get it: Dragon Scale Exchange ›' : 'Get it: Star Rites · Dragon Hoard ›'}</button>` : (why ? whyGet(why, m.item) : `<p class="wg-why ok">${(st ? 'Each star adds its stats once more' : 'Activates it for good: its full stats')}</p>`)}</div></div></div>`;
 }
 function sdGet(id) { const hoard = typeof Rites !== 'undefined' && Rites.rite(Rites.period()).extra === 'dragon'; go('rites'); if (id === 'jade' && hoard && typeof riteScaleShop === 'function') riteScaleShop(); else if (!hoard) toast('Dragon Hoard is not running now: see Rotation for when it returns'); }
 function sdUpgrade() { const lv0 = DragonRoom.level(S), n = DragonRoom.upgrade(S); if (!n) return toast(DragonRoom.upgradeWhy(S) || 'Nothing to do'); save(); showDragonRoom(); toast(DragonRoom.level(S) > lv0 ? 'Spirit Dragon ' + sdTS(DragonRoom.level(S)) + '!' : '+' + n * DragonRoom.essPts + ' Blessing Points'); }
@@ -201,7 +201,7 @@ function sdSoul(id) {
   const f = DragonRoom.soul(id), it = WonderGear.bagItemById[id], have = DragonRoom.have(S, id), left = DragonRoom.soulLeft(S, id), why = DragonRoom.soulWhy(S, id);
   const gv = Object.entries(f.give).map(([k, n]) => `${sdStat(k)} +${sdVal(k, n)}`).join(', ') + (f.pct ? `, Dragon Bonus +${f.pct}%` : '');
   popup(`<div class="wg-pop"><div class="wg-ph r-${it.rarity}">${bagIcon(id)}<div><b>${f.name}</b><small>In use ${fmt(DragonRoom.used(S, id))}/${fmt(f.cap(DragonRoom.level(S)))}</small></div></div>
-   <p>Each one, for good: <b>${gv}</b>. The higher the dragon's tier, the higher the limit.</p><p class="wg-small">In the bag: ${fmt(have)} · Dragon's Lair (Gameplay, Material) gives them.</p>
+   <p>Each one, for good: <b>${gv}</b>. The higher the dragon's tier, the higher the limit.</p><p class="wg-small">In the bag: ${fmt(have)}</p>${getRow(id)}
    <div class="wg-pb">${[1, 10].map(n => `<button class="wg-gold" ${why ? 'disabled' : ''} onclick="sdFeed('${id}',${n})">${denPlain}Use ${n}</button>`).join('')}<button class="wg-gold" ${why ? 'disabled' : ''} onclick="sdFeed('${id}',${Math.max(1, Math.min(have, left))})">${denPlain}Use all</button></div>${why ? `<p class="wg-why">${why}</p>` : ''}</div>`);
   $('#modal').classList.add('bw-pop');
 }

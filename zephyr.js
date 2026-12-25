@@ -55,7 +55,7 @@ const Zephyr = {
     const lv = this.level(s, i), g = this.gate(s, i);
     if (lv >= this.maxLv) return 'Highest level reached.';
     if (g) return this.have(s, 'zphCrystal') < g ? 'Breakthrough needs ' + g + ' Gale Crystal' + (g > 1 ? 's' : '') + ' (Gale Ridge).' : '';
-    return this.have(s, 'zphEssence') < this.need(lv) ? 'Not enough Breeze Essence. Gale Ridge (Gameplay, Material) gives it.' : '';
+    return this.have(s, 'zphEssence') < this.need(lv) ? 'Not enough Breeze Essence.' : '';
   },
   // one level (or the breakthrough in front of it)
   step(s, i) {
@@ -156,7 +156,7 @@ function showZephyrRoom() {
   const cap = Z.cap(Z.breaks(S, sel));
   const panel = `<div class="zc-panel"><div class="zc-head"><div><b>${sp.name} · ${sp.title}</b><small>Lv. ${lv} / ${cap}${cap < Z.maxLv ? ' · breakthrough at ' + cap : ''} · raises ${sp.kind}</small></div></div>
     <div class="zc-body"><ul class="wg-stats zc-stats">${rows}</ul><div class="zc-songs">${songs}</div></div>
-    ${cost}${why && lv < Z.maxLv ? `<p class="wg-why">${why}</p>` : g ? `<p class="wg-why ok">Breakthrough: ${g} Gale Crystal${g > 1 ? 's' : ''} opens Lv. ${Z.cap(Z.breaks(S, sel) + 1)}</p>` : ''}
+    ${cost}${why && lv < Z.maxLv ? whyGet(why, g ? 'zphCrystal' : 'zphEssence') : g ? `<p class="wg-why ok">Breakthrough: ${g} Gale Crystal${g > 1 ? 's' : ''} opens Lv. ${Z.cap(Z.breaks(S, sel) + 1)}</p>` : ''}
     <div class="zc-acts"><button class="wg-gold zc-even" ${Z.due(S) ? '' : 'disabled'} onclick="zephyrEven()">${denPlain}Level up all evenly</button><button class="zc-ridge" onclick="skinDunGo('zephyr')">${denPlain}<img src="${artPath('zephyr-ridge')}" alt=""><span>Gale Ridge</span></button></div></div>`;
   const dun = typeof skinDunBar === 'function' ? skinDunBar('zephyr') : '';
   $('#main').innerHTML = `<section class="zc-room">${top}${stage}${panel}${dun}</section>`;

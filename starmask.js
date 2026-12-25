@@ -95,7 +95,7 @@ const Starmask = {
   cultStats(l, g = 4) { return this.lvl({ g, i: 3, kind: 1 }, l); },
   cultWhy(s, g = 4) {
     const c = this.cultData(s, g); if (c.l >= this.cult.max) return 'Highest cultivation level reached.';
-    const n = this.cultNeed(c.l, g), it = this.cultItem(g); if (this.have(s, it) < n) return 'Need ' + n + ' × ' + this.items[it].name + ' (you have ' + this.have(s, it) + '). Masquerade Hall gives them.';
+    const n = this.cultNeed(c.l, g), it = this.cultItem(g); if (this.have(s, it) < n) return 'Need ' + n + ' × ' + this.items[it].name + '.';
     return '';
   },
   cultUp(s, rng, g = 4) {
@@ -116,7 +116,7 @@ const Starmask = {
   },
   flipWhy(s, g = 4) {
     const c = this.cultData(s, g); if (!c.s.some(x => x)) return 'No slot is open yet: it opens at cultivation Lv. ' + this.cult.slotAt[0] + '.';
-    if (this.have(s, this.cult.flip) < 1) return 'Need 1 Duality Crystal (you have ' + this.have(s, this.cult.flip) + '). Masquerade Hall (hard floors) gives them.';
+    if (this.have(s, this.cult.flip) < 1) return 'Need 1 Duality Crystal.';
     return '';
   },
   // spends a crystal and shows what every open slot would become; applied or dropped afterwards
@@ -131,7 +131,7 @@ const Starmask = {
   tierWhy(s, id) {
     const m = this.mask(id); if (!m) return 'Unknown mask.'; const t = this.tier(s, id);
     if (t >= this.tierMax) return 'Highest tier reached.';
-    if (this.have(s, id) < this.copiesNeed(s, id)) return 'Need ' + this.copiesNeed(s, id) + ' × ' + m.name + ' (you have ' + this.have(s, id) + '). Masquerade Hall (Gameplay, Material) gives them.';
+    if (this.have(s, id) < this.copiesNeed(s, id)) return 'Need ' + this.copiesNeed(s, id) + ' × ' + m.name + '.';
     return '';
   },
   tierUp(s, id) {
@@ -144,7 +144,7 @@ const Starmask = {
     const m = this.mask(id); if (!m) return 'Unknown mask.'; const e = this.entry(s, id);
     if (!e) return 'Activate the mask first.';
     if (e.l >= this.cap(e.t)) return 'Level cap reached: tier the mask up to raise it (Lv.' + this.cap(e.t + 1) + ' at T' + (e.t + 1) + ').';
-    if (this.have(s, this.grade(m.g).stone) < 1) return 'No ' + this.grade(m.g).name + ' Soul Stones. Masquerade Hall (Gameplay, Material) and guardians give them.';
+    if (this.have(s, this.grade(m.g).stone) < 1) return 'No ' + this.grade(m.g).name + ' Soul Stones.';
     return '';
   },
   // one stone: its points go into the bar, the level rises while the bar is full
@@ -264,7 +264,7 @@ function showStarmask() {
   const modes = `<div class="sm-modes"><button class="${up ? 'on' : ''}" onclick="smkModeGo('up')">${denPlain}Enhance</button><button class="${up ? '' : 'on'}" onclick="smkModeGo('tier')">${denPlain}Tier-up</button></div>`;
   const body = `<div class="wg-panel sm-panel"><div class="sm-tabs">${tabs}</div><div class="sm-strip">${cards}</div>${modes}
    <div class="wg-row2"><ul class="wg-stats">${rows}</ul><div class="wg-lv">${head}<div class="sm-act">${tile}<div class="sm-btns">${action}</div></div>
-    ${why ? `<p class="wg-why">${why}</p>` : `<p class="wg-why ok">${up ? 'A ' + gr.name + ' Soul Stone gives ' + gr.pts + ' points' : 'Activation stats are added once more'}</p>`}</div></div></div>`;
+    ${why ? whyGet(why, up ? gr.stone : m.id) : `<p class="wg-why ok">${up ? 'A ' + gr.name + ' Soul Stone gives ' + gr.pts + ' points' : 'Activation stats are added once more'}</p>`}</div></div></div>`;
   const bar = `<div class="wg-rooms fm-bar"><button onclick="starRoomOpen('starmask')">${denPlain}Starform</button><button onclick="vineRoomOpen('starmask')">${denPlain}Wonder Bloom</button><button class="on">${denPlain}Starmask</button><button onclick="mindOpen('starmask')">${denPlain}Mind</button></div>`;
   $('#main').innerHTML = `<section class="wg-room sf-room fm-room sm-room">${top}${stage}${body}${bar}</section>`;
 }
@@ -282,7 +282,7 @@ function smkTier() {
 function smkItem(id) {
   const it = WonderGear.bagItemById[id], have = Starmask.have(S, id), isStone = id.startsWith('mkStone');
   popup(`<div class="wg-pop"><div class="wg-ph r-${it.rarity}">${bagIcon(id)}<div><b>${it.name}</b><small>Usage level: unlimited</small></div></div><p>${it.text}</p>
-   <p class="wg-small">In the bag: ${fmt(have)} · Masquerade Hall (Gameplay, Material) ${isStone ? 'and dungeon guardians give them.' : 'gives them.'}</p></div>`);
+   <p class="wg-small">In the bag: ${fmt(have)}</p>${getRow(id)}</div>`);
   $('#modal').classList.add('bw-pop');
 }
 function smkBasic() {

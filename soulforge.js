@@ -52,7 +52,7 @@ const SoulRoom = {
   stepBy: { MR: { health: .2, penetration: .275, defense: .275, damageBonus: .1333, attackPercent: .1333, healthPercent: .1333, penetrationPercent: .1333, elementalAttackPercent: .1333, elementalDefensePercent: .1333 } },
   step(id, k) { return this.stepBy[this.getLook(id).rar]?.[k] ?? this.starStep; },
   ascNeed: { SSR: [1, 1, 2, 2, 3, 4, 6, 8, 10, 10], UR: [1, 1, 1, 2, 2, 2, 3, 3, 4, 4], MR: [1, 1, 1, 2, 2, 2, 3, 3, 4, 4] },
-  from: { SSR: 'dungeon guardians and Soulforge Hall (Gameplay, Material)', UR: 'Star Rites: Moonwell Rite and Starfall Vault', MR: 'Star Rites (each rite has its own MR relics)' },
+  from: { SSR: 'dungeon guardians and Soulforge Hall', UR: 'Star Rites: Moonwell Rite and Starfall Vault', MR: 'Star Rites (each rite has its own MR relics)' },
   // Soulforge Hall pays per run and difficulty 0-3 (`dungeonPay`)
   hall: { soulKnight: [2, 3, 4, 6], soulShade: [2, 3, 4, 6], soulHoly: [[.2, .3, .45, .6]], sfKey: [[.06, .09, .13, .18]], sfTome: [[.03, .05, .08, .12]] },
 
@@ -87,7 +87,7 @@ const SoulRoom = {
     for (const m of this.looks) { const st = this.stars(s, m.id); if (st) add(this.lookStats(m.id, st)); }
     return out;
   },
-  upgradeWhy(s) { if (this.level(s) >= this.maxLv) return 'Highest level reached.'; if (this.have(s, this.ess) < 1) return 'No Soulforge Essence. Soulforge Hall (Gameplay, Material) gives it.'; return ''; },
+  upgradeWhy(s) { if (this.level(s) >= this.maxLv) return 'Highest level reached.'; if (this.have(s, this.ess) < 1) return 'No Soulforge Essence.'; return ''; },
   upgrade(s) {
     if (this.upgradeWhy(s)) return 0;
     const v = this.state(s), lv0 = v.lv; let spent = 0;
@@ -105,7 +105,7 @@ const SoulRoom = {
     const k = Math.min(n, this.have(s, id), this.soulLeft(s, id)); if (k < 1) return 0;
     this.take(s, id, k); const v = this.state(s); v.f[id] = (v.f[id] || 0) + k; return k;
   },
-  ascWhy(s, id) { const m = this.getLook(id); if (!m) return 'Unknown relic.'; const st = this.stars(s, m.id); if (st >= this.starMax) return 'All stars lit.'; const n = this.need2(m.id, st); if (this.have(s, m.item) < n) return 'Need ' + n + (n > 1 ? ' copies' : ' copy') + ': ' + this.from[m.rar] + '.'; return ''; },
+  ascWhy(s, id) { const m = this.getLook(id); if (!m) return 'Unknown relic.'; const st = this.stars(s, m.id); if (st >= this.starMax) return 'All stars lit.'; const n = this.need2(m.id, st); if (this.have(s, m.item) < n) return 'Need ' + n + (n > 1 ? ' copies.' : ' copy.'); return ''; },
   ascend(s, id) {
     if (this.ascWhy(s, id)) return false;
     const m = this.getLook(id), st = this.stars(s, m.id), v = this.state(s);
@@ -180,7 +180,7 @@ function sfUpPanel(lv, v) {
    <div class="wg-row2"><ul class="wg-stats">${rows}${SoulRoom.pct(S) ? `<li class="wg-pc"><span>Soulforge Stats</span><b>+${+SoulRoom.pct(S).toFixed(1)}%</b></li>` : ''}</ul>
     <div class="wg-lv"><p><b>Lv.${lv}</b><span>${lv >= SoulRoom.maxLv ? 'MAX' : fmt(pts) + '/' + fmt(need)}</span></p><i class="wg-bar"><s style="width:${lv >= SoulRoom.maxLv ? 100 : pts / need * 100}%"></s></i>
      <div class="wg-up"><button class="wg-ess" onclick="bagOpen('i:${SoulRoom.ess}')">${denPlain}${bagIcon(SoulRoom.ess)}<b>${fmt(ess)}</b></button><button class="wg-gold" ${why ? 'disabled' : ''} onclick="sfUpgrade()">${denPlain}Upgrade</button></div>
-     ${why ? `<p class="wg-why">${why}</p>` : `<p class="wg-why ok">Each Soulforge Essence: +${SoulRoom.essPts} Blessing Points</p>`}</div></div></div>`;
+     ${why ? whyGet(why, SoulRoom.ess) : `<p class="wg-why ok">Each Soulforge Essence: +${SoulRoom.essPts} Blessing Points</p>`}</div></div></div>`;
 }
 function sfMorphPanel() {
   const tabs = `<div class="wg-rar">${['SSR', 'UR', 'MR'].map(r => `<button class="${sfRar === r ? 'on' : ''}" onclick="sfRar='${r}';sfSel='';showSoulRoom()">${denPlain}${r}${SoulRoom.looks.some(x => x.rar === r && !SoulRoom.ascWhy(S, x.id)) ? '<i class="wg-dot"></i>' : ''}</button>`).join('')}</div>`;
@@ -194,7 +194,7 @@ function sfMorphPanel() {
    <div class="wg-row2"><ul class="wg-stats">${rows}</ul>
     <div class="wg-lv"><p><b>${st ? st + ' / ' + SoulRoom.starMax + ' ' + pipImg(pipKind(st)) : 'Not activated'}</b></p>
      <div class="wg-up"><button class="wg-ess" onclick="bagOpen('i:${m.item}')">${denPlain}${bagIcon(m.item)}<b class="${have < need ? 'low' : ''}">${fmt(have)}/${need || '—'}</b></button><button class="wg-gold" ${why ? 'disabled' : ''} onclick="sfAscend('${m.id}')">${denPlain}${st ? 'Ascend' : 'Activate'}</button></div>
-     <p class="wg-why ${why ? '' : 'ok'}">${why || (st ? 'Each star adds more of its stats' : 'Activates it for good: its full stats')}</p></div></div></div>`;
+     ${why ? whyGet(why, m.item) : `<p class="wg-why ok">${(st ? 'Each star adds more of its stats' : 'Activates it for good: its full stats')}</p>`}</div></div></div>`;
 }
 function sfUpgrade() { const lv0 = SoulRoom.level(S), n = SoulRoom.upgrade(S); if (!n) return toast(SoulRoom.upgradeWhy(S) || 'Nothing to do'); save(); showSoulRoom(); toast(SoulRoom.level(S) > lv0 ? 'Soulforge Lv.' + SoulRoom.level(S) + '!' : '+' + n * SoulRoom.essPts + ' Blessing Points'); }
 function sfAscend(id) {
@@ -207,7 +207,7 @@ function sfSoul(id) {
   const f = SoulRoom.soul(id), it = WonderGear.bagItemById[id], have = SoulRoom.have(S, id), left = SoulRoom.soulLeft(S, id), why = SoulRoom.soulWhy(S, id);
   const gv = Object.entries(f.give).map(([k, n]) => `${WG_STAT[k] || k} +${wgVal(k, n)}`).join(', ') + (f.pct ? `, Soulforge Stats +${f.pct}%` : '');
   popup(`<div class="wg-pop"><div class="wg-ph r-${it.rarity}">${bagIcon(id)}<div><b>${f.name}</b><small>In use ${fmt(SoulRoom.used(S, id))}/${fmt(f.cap(SoulRoom.level(S)))}</small></div></div>
-   <p>Each one, for good: <b>${gv}</b>. The higher the Soulforge level, the higher the limit.</p><p class="wg-small">In the bag: ${fmt(have)} · Soulforge Hall (Gameplay, Material) gives them.</p>
+   <p>Each one, for good: <b>${gv}</b>. The higher the Soulforge level, the higher the limit.</p><p class="wg-small">In the bag: ${fmt(have)}</p>${getRow(id)}
    <div class="wg-pb">${[1, 10].map(n => `<button class="wg-gold" ${why ? 'disabled' : ''} onclick="sfFeed('${id}',${n})">${denPlain}Use ${n}</button>`).join('')}<button class="wg-gold" ${why ? 'disabled' : ''} onclick="sfFeed('${id}',${Math.max(1, Math.min(have, left))})">${denPlain}Use all</button></div>${why ? `<p class="wg-why">${why}</p>` : ''}</div>`);
   $('#modal').classList.add('bw-pop');
 }

@@ -146,7 +146,7 @@ function showRelics() {
   const tile = (icon, have, need, name) => `<span class="rc-tile${have < need ? ' low' : ''}" title="${esc(name)}">${icon}<small><b>${short(have)}</b>/${short(need)}</small></span>`;
   const act = c ? `<div class="rc-act"><div class="rc-cost">${tile(bagIcon(Relics.dust), dust, c.dust, 'Relic Dust')}${c.gold ? tile(uiIcon('gold'), S.gold || 0, c.gold, 'Gold') : ''}</div>
       <button class="rc-gold" ${why ? 'disabled' : ''} onclick="relicGo('${r.id}')">${denPlain}${own ? 'Star-up ★' + (st + 1) : 'Unlock'}</button></div>
-      ${why ? `<p class="rc-why">${why}</p>` : `<p class="rc-why ok">${own ? 'Lights star ' + (st + 1) + ': +' + Relics.starPct * (st + 1) + '% of its stats' : 'Unlocks it for good: its stats count from now on'}</p>`}`
+      ${why ? whyGet(why, /gold/.test(why) ? 'gold' : Relics.dust, 'rc-why') : `<p class="rc-why ok">${own ? 'Lights star ' + (st + 1) + ': +' + Relics.starPct * (st + 1) + '% of its stats' : 'Unlocks it for good: its stats count from now on'}</p>`}`
     : '<p class="rc-why ok">All five stars lit · a copy now turns into ' + Relics.copyDust + ' Relic Dust</p>';
   const cards = Relics.list.map(x => {
     const s2 = Relics.star(S, x.id);

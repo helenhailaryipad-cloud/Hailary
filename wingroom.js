@@ -65,7 +65,7 @@ const WingRoom = {
     return out;
   },
   // Upgrade: spends Wing Plumes until the next level (or as many as there are). Returns plumes spent.
-  upgradeWhy(s) { if (this.level(s) >= this.maxLv) return 'Highest level reached.'; if (this.have(s, this.ess) < 1) return 'No Wing Plumes. Skyplume Spire (Gameplay, Material) gives them.'; return ''; },
+  upgradeWhy(s) { if (this.level(s) >= this.maxLv) return 'Highest level reached.'; if (this.have(s, this.ess) < 1) return 'No Wing Plumes.'; return ''; },
   upgrade(s) {
     if (this.upgradeWhy(s)) return 0;
     const v = this.state(s), lv0 = v.lv; let spent = 0;
@@ -84,7 +84,7 @@ const WingRoom = {
     this.take(s, id, k); const v = this.state(s); v.f[id] = (v.f[id] || 0) + k; return k;
   },
   // Morphing: activate / ascend with copies
-  ascWhy(s, id) { const m = this.getMorph(id); if (!m) return 'Unknown wings.'; const st = this.stars(s, m.id); if (st >= this.starMax) return 'All stars lit.'; if (this.have(s, m.item) < this.ascNeed[st]) return 'Need ' + this.ascNeed[st] + ' copies: they drop from dungeon guardians and Skyplume Spire.'; return ''; },
+  ascWhy(s, id) { const m = this.getMorph(id); if (!m) return 'Unknown wings.'; const st = this.stars(s, m.id); if (st >= this.starMax) return 'All stars lit.'; if (this.have(s, m.item) < this.ascNeed[st]) return 'Need ' + this.ascNeed[st] + ' copies.'; return ''; },
   ascend(s, id) {
     if (this.ascWhy(s, id)) return false;
     const m = this.getMorph(id), st = this.stars(s, m.id), v = this.state(s);
@@ -175,7 +175,7 @@ function wgUpPanel(lv, v) {
    <div class="wg-row2"><ul class="wg-stats">${rows}${WingRoom.pct(S) ? `<li class="wg-pc"><span>Wings Stats</span><b>+${+WingRoom.pct(S).toFixed(1)}%</b></li>` : ''}</ul>
     <div class="wg-lv"><p><b>Lv.${lv}</b><span>${lv >= WingRoom.maxLv ? 'MAX' : fmt(pts) + '/' + fmt(need)}</span></p><i class="wg-bar"><s style="width:${lv >= WingRoom.maxLv ? 100 : pts / need * 100}%"></s></i>
      <div class="wg-up"><button class="wg-ess" onclick="bagOpen('i:${WingRoom.ess}')">${denPlain}${bagIcon(WingRoom.ess)}<b>${fmt(ess)}</b></button><button class="wg-gold" ${why ? 'disabled' : ''} onclick="wingUpgrade()">${denPlain}Upgrade</button></div>
-     ${why ? `<p class="wg-why">${why}</p>` : `<p class="wg-why ok">Each Wing Plume: +${WingRoom.essPts} Blessing Points</p>`}</div></div></div>`;
+     ${why ? whyGet(why, WingRoom.ess) : `<p class="wg-why ok">Each Wing Plume: +${WingRoom.essPts} Blessing Points</p>`}</div></div></div>`;
 }
 // MR = the Star Rites wings (rite grand wings, Moonwell's set, old Dragon Hoard wings, golden ultra): stars = copies won.
 function wgMRList() {
@@ -213,7 +213,7 @@ function wgMorphPanel() {
    <div class="wg-row2"><ul class="wg-stats">${rows}</ul>
     <div class="wg-lv"><p><b>${st ? st + ' / ' + WingRoom.starMax + ' ' + pipImg(pipKind(st)) : 'Not activated'}</b></p>
      <div class="wg-up"><button class="wg-ess" onclick="bagOpen('i:${m.item}')">${denPlain}${bagIcon(m.item)}<b class="${have < need ? 'low' : ''}">${fmt(have)}/${need || '—'}</b></button><button class="wg-gold" ${why ? 'disabled' : ''} onclick="wingAscend('${m.id}')">${denPlain}${st ? 'Ascend' : 'Activate'}</button></div>
-     <p class="wg-why ${why ? '' : 'ok'}">${why || (st ? 'Next star adds the full stats again' : 'Activates the wings for good (Fashion too)')}</p></div></div></div>`;
+     ${why ? whyGet(why, m.item) : `<p class="wg-why ok">${(st ? 'Next star adds the full stats again' : 'Activates the wings for good (Fashion too)')}</p>`}</div></div></div>`;
 }
 function wingUpgrade() { const lv0 = WingRoom.level(S), n = WingRoom.upgrade(S); if (!n) return toast(WingRoom.upgradeWhy(S) || 'Nothing to do'); save(); showWingRoom(); toast(WingRoom.level(S) > lv0 ? 'Wings Lv.' + WingRoom.level(S) + '!' : '+' + n * WingRoom.essPts + ' Blessing Points'); }
 function wingAscend(id) {
@@ -226,7 +226,7 @@ function wingFeather(id) {
   const f = WingRoom.feather(id), it = WonderGear.bagItemById[id], have = WingRoom.have(S, id), left = WingRoom.featherLeft(S, id), why = WingRoom.featherWhy(S, id);
   const gv = Object.entries(f.give).map(([k, n]) => `${WG_STAT[k]} +${wgVal(k, n)}`).join(', ') + (f.pct ? `, Wings Stats +${f.pct}%` : '');
   popup(`<div class="wg-pop"><div class="wg-ph r-${it.rarity}">${bagIcon(id)}<div><b>${f.name}</b><small>In use ${fmt(WingRoom.used(S, id))}/${fmt(f.cap(WingRoom.level(S)))}</small></div></div>
-   <p>Each one, for good: <b>${gv}</b>. The higher the wings level, the higher the limit.</p><p class="wg-small">In the bag: ${fmt(have)} · Skyplume Spire (Gameplay, Material) gives them.</p>
+   <p>Each one, for good: <b>${gv}</b>. The higher the wings level, the higher the limit.</p><p class="wg-small">In the bag: ${fmt(have)}</p>${getRow(id)}
    <div class="wg-pb">${[1, 10].map(n => `<button class="wg-gold" ${why ? 'disabled' : ''} onclick="wingFeed('${id}',${n})">${denPlain}Use ${n}</button>`).join('')}<button class="wg-gold" ${why ? 'disabled' : ''} onclick="wingFeed('${id}',${Math.max(1, Math.min(have, left))})">${denPlain}Use all</button></div>${why ? `<p class="wg-why">${why}</p>` : ''}</div>`);
   $('#modal').classList.add('bw-pop');
 }

@@ -45,7 +45,7 @@ const RadRoom = {
   stepBy: {},   // every star the whole activation again, like the photos (6-star Azure = 6 x, Radiance Bonus 30%)
   step(id, k) { return this.stepBy[this.getLook(id).rar]?.[k] ?? this.starStep; },
   ascNeed: { SSR: Array(20).fill(1), UR: Array(20).fill(1), MR: Array(20).fill(1) },   // every star 1 copy (all photos: 0/1)
-  from: { SSR: 'Radiant Spire (Gameplay, Material) and dungeon guardians', UR: 'Star Rites', MR: 'Star Rites' },
+  from: { SSR: 'Radiant Spire and dungeon guardians', UR: 'Star Rites', MR: 'Star Rites' },
   fromOf(m) { return this.from[m.rar]; },
   // Radiant Spire pays per run and difficulty 0-3 (`dungeonPay`)
   hall: { rxFallen: [3, 5, 7, 10], rxWaken: [3, 5, 7, 10], rxLotus: [[.05, .08, .12, .16]], rxAzure: [[.05, .08, .12, .16]] },
@@ -84,7 +84,7 @@ const RadRoom = {
     for (const m of this.looks) { const st = this.stars(s, m.id); if (st) add(this.lookStats(m.id, st)); }
     return out;
   },
-  upgradeWhy(s) { if (this.level(s) >= this.maxLv) return 'Highest level reached.'; if (this.have(s, this.ess) < 1) return 'No Luminous Essence. Radiant Spire (Gameplay, Material) gives it.'; return ''; },
+  upgradeWhy(s) { if (this.level(s) >= this.maxLv) return 'Highest level reached.'; if (this.have(s, this.ess) < 1) return 'No Luminous Essence.'; return ''; },
   upgrade(s) {
     if (this.upgradeWhy(s)) return 0;
     const v = this.state(s), lv0 = v.lv; let spent = 0;
@@ -102,7 +102,7 @@ const RadRoom = {
     const k = Math.min(n, this.have(s, id), this.soulLeft(s, id)); if (k < 1) return 0;
     this.take(s, id, k); const v = this.state(s); v.f[id] = (v.f[id] || 0) + k; return k;
   },
-  ascWhy(s, id) { const m = this.getLook(id); if (!m) return 'Unknown radiance.'; const st = this.stars(s, m.id); if (st >= this.starMax) return 'All stars lit.'; const n = this.need2(m.id, st); if (this.have(s, m.item) < n) return 'Need ' + n + (n > 1 ? ' copies' : ' copy') + ': ' + this.fromOf(m) + '.'; return ''; },
+  ascWhy(s, id) { const m = this.getLook(id); if (!m) return 'Unknown radiance.'; const st = this.stars(s, m.id); if (st >= this.starMax) return 'All stars lit.'; const n = this.need2(m.id, st); if (this.have(s, m.item) < n) return 'Need ' + n + (n > 1 ? ' copies.' : ' copy.'); return ''; },
   ascend(s, id) {
     if (this.ascWhy(s, id)) return false;
     const m = this.getLook(id), st = this.stars(s, m.id), v = this.state(s);
@@ -166,7 +166,7 @@ function showRadRoom() {
   const stage = `<div class="wg-stage sf-stage rx-stage"><h2>${title}</h2>${starRow}<b class="wg-cp">⚔ ${fmt(m ? wgCP(RadRoom.lookStats(m.id, Math.max(1, st))) : all)}</b>
     <label class="rx-hide"><input type="checkbox" ${v.hide ? 'checked' : ''} onchange="rxHide(this.checked)"><span>Hide</span></label>
     <div class="rx-show"><img class="rx-ring" src="${rxArt(shown)}" alt=""><img class="rx-hero" src="${rxHeroSrc()}" alt=""></div>
-    <div class="wg-side">${owns ? `<button class="wg-tf ${worn ? 'on' : ''}" onclick="rxWear('${shown}')">${denPlain}<span>${worn ? 'Used' : 'Transform'}</span></button>` : ''}<button class="wg-priv ${RadRoom.privOn(S) ? 'on' : ''}" onclick="${RadRoom.privOn(S) ? '' : "typeof cuOffers==='function'&&cuOffers('priv')"}">${denPlain}<small>Privilege Bonus</small><b>${RadRoom.privPct}%</b><em>${RadRoom.privOn(S) ? 'Active' : 'Go Now'}</em></button></div></div>`;
+    <div class="wg-side">${owns ? `<button class="wg-tf ${worn ? 'on' : ''}" onclick="rxWear('${shown}')">${denPlain}<span>${worn ? 'Shown' : 'Transform'}</span></button>` : ''}<button class="wg-priv ${RadRoom.privOn(S) ? 'on' : ''}" onclick="${RadRoom.privOn(S) ? '' : "typeof cuOffers==='function'&&cuOffers('priv')"}">${denPlain}<small>Privilege Bonus</small><b>${RadRoom.privPct}%</b><em>${RadRoom.privOn(S) ? 'Active' : 'Go Now'}</em></button></div></div>`;
   const body = rxTab === 'morph' ? rxMorphPanel() : rxUpPanel(lv, v);
   $('#main').innerHTML = `<section class="wg-room sf-room rx-room">${top}${stage}${body}
    <div class="wg-tabs"><button class="${rxTab === 'up' ? 'on' : ''}" onclick="rxTab='up';showRadRoom()">${denPlain}Upgrade${RadRoom.level(S) < RadRoom.maxLv && RadRoom.have(S, RadRoom.ess) || RadRoom.souls.some(f => !RadRoom.soulWhy(S, f.id)) ? '<i class="wg-dot"></i>' : ''}</button><button class="${rxTab === 'morph' ? 'on' : ''}" onclick="rxTab='morph';showRadRoom()">${denPlain}Morphing${RadRoom.looks.some(x => !RadRoom.ascWhy(S, x.id)) ? '<i class="wg-dot"></i>' : ''}</button></div>${sfSwitch('radiance')}</section>`;
@@ -181,7 +181,7 @@ function rxUpPanel(lv, v) {
    <div class="wg-row2"><ul class="wg-stats rx-many">${rows}${p0 ? `<li class="wg-pc"><span>Radiance Bonus</span><b>+${+p0.toFixed(2)}%</b></li>` : ''}</ul>
     <div class="wg-lv"><p><b>Lv.${lv}</b><span>${lv >= RadRoom.maxLv ? 'MAX' : fmt(pts) + '/' + fmt(need)}</span></p><i class="wg-bar"><s style="width:${lv >= RadRoom.maxLv ? 100 : pts / need * 100}%"></s></i>
      <div class="wg-up"><button class="wg-ess" onclick="bagOpen('i:${RadRoom.ess}')">${denPlain}${bagIcon(RadRoom.ess)}<b>${fmt(ess)}</b></button><button class="wg-gold" ${why ? 'disabled' : ''} onclick="rxUpgrade()">${denPlain}Upgrade</button></div>
-     ${why ? `<p class="wg-why">${why}</p>` : `<p class="wg-why ok">Each Luminous Essence: +${RadRoom.essPts} Blessing Points</p>`}</div></div></div>`;
+     ${why ? whyGet(why, RadRoom.ess) : `<p class="wg-why ok">Each Luminous Essence: +${RadRoom.essPts} Blessing Points</p>`}</div></div></div>`;
 }
 function rxMorphPanel() {
   const tabs = `<div class="wg-rar">${['SSR', 'UR', 'MR'].map(r => `<button class="${rxRar === r ? 'on' : ''}" onclick="rxRar='${r}';rxSel='';showRadRoom()">${denPlain}${r}${RadRoom.looks.some(x => x.rar === r && !RadRoom.ascWhy(S, x.id)) ? '<i class="wg-dot"></i>' : ''}</button>`).join('')}</div>`;
@@ -194,7 +194,7 @@ function rxMorphPanel() {
    <div class="wg-row2"><ul class="wg-stats ${Object.keys(m.stats).length > 5 ? 'sd-many' : ''}">${rows}</ul>
     <div class="wg-lv"><p><b>${st ? st + ' / ' + RadRoom.starMax + ' ' + pipImg(pipKind(st)) : 'Not activated'}</b></p>
      <div class="wg-up"><button class="wg-ess" onclick="bagOpen('i:${m.item}')">${denPlain}${bagIcon(m.item)}<b class="${have < need ? 'low' : ''}">${fmt(have)}/${need || '—'}</b></button><button class="wg-gold" ${why ? 'disabled' : ''} onclick="rxAscend('${m.id}')">${denPlain}${st ? 'Ascend' : 'Activate'}</button></div>
-     ${m.rar !== 'SSR' && why && !why.startsWith('All') ? `<button class="sd-go" onclick="go('rites')">${denPlain}Get it: Star Rites ›</button>` : `<p class="wg-why ${why ? '' : 'ok'}">${why || (st ? 'Each star adds its stats once more' : 'Activates it for good: its full stats')}</p>`}</div></div></div>`;
+     ${m.rar !== 'SSR' && why && !why.startsWith('All') ? `<button class="sd-go" onclick="go('rites')">${denPlain}Get it: Star Rites ›</button>` : (why ? whyGet(why, m.item) : `<p class="wg-why ok">${(st ? 'Each star adds its stats once more' : 'Activates it for good: its full stats')}</p>`)}</div></div></div>`;
 }
 function rxHide(on) { RadRoom.state(S).hide = !!on; save(); toast(on ? 'Radiance hidden on the home screen' : 'Radiance shown under your hero'); }
 function rxUpgrade() { const lv0 = RadRoom.level(S), n = RadRoom.upgrade(S); if (!n) return toast(RadRoom.upgradeWhy(S) || 'Nothing to do'); save(); showRadRoom(); toast(RadRoom.level(S) > lv0 ? 'Radiance Lv.' + RadRoom.level(S) + '!' : '+' + n * RadRoom.essPts + ' Blessing Points'); }
@@ -208,7 +208,7 @@ function rxSoul(id) {
   const f = RadRoom.soul(id), it = WonderGear.bagItemById[id], have = RadRoom.have(S, id), left = RadRoom.soulLeft(S, id), why = RadRoom.soulWhy(S, id);
   const gv = Object.entries(f.give).map(([k, n]) => `${rxStat(k)} +${rxVal(k, n)}`).join(', ') + (f.pct ? `, Radiance Bonus +${f.pct}%` : '');
   popup(`<div class="wg-pop"><div class="wg-ph r-${it.rarity}">${bagIcon(id)}<div><b>${f.name}</b><small>In use ${fmt(RadRoom.used(S, id))}/${fmt(f.cap(RadRoom.level(S)))}</small></div></div>
-   <p>After use, for good: <b>${gv}</b>. The higher the Radiance level, the higher the limit.</p><p class="wg-small">In the bag: ${fmt(have)} · Radiant Spire (Gameplay, Material) gives them.</p>
+   <p>After use, for good: <b>${gv}</b>. The higher the Radiance level, the higher the limit.</p><p class="wg-small">In the bag: ${fmt(have)}</p>${getRow(id)}
    <div class="wg-pb">${[1, 10].map(n => `<button class="wg-gold" ${why ? 'disabled' : ''} onclick="rxFeed('${id}',${n})">${denPlain}Use ${n}</button>`).join('')}<button class="wg-gold" ${why ? 'disabled' : ''} onclick="rxFeed('${id}',${Math.max(1, Math.min(have, left))})">${denPlain}Use all</button></div>${why ? `<p class="wg-why">${why}</p>` : ''}</div>`);
   $('#modal').classList.add('bw-pop');
 }

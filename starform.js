@@ -62,7 +62,7 @@ const StarForm = {
     return out;
   },
   points(s) { return this.potions.reduce((a, p) => a + this.have(s, p.id) * p.pts, 0); },
-  upgradeWhy(s) { if (this.level(s) >= this.maxLv) return 'Highest level reached.'; if (this.potions.every(p => this.have(s, p.id) < 1)) return 'No draughts. Genesis Spire (Gameplay, Material) and dungeon guardians give them.'; return ''; },
+  upgradeWhy(s) { if (this.level(s) >= this.maxLv) return 'Highest level reached.'; if (this.potions.every(p => this.have(s, p.id) < 1)) return 'No draughts.'; return ''; },
   // use one draught: its points go into the bar, levels rise while the bar is full
   drink(s, id) {
     const p = this.potion(id), v = this.state(s); if (!p || v.lv >= this.maxLv || this.have(s, id) < 1) return 0;
@@ -143,7 +143,7 @@ function showStarRoom() {
     <div class="wg-lv"><p><b>Lv.${lv}</b><span>${lv >= StarForm.maxLv ? 'MAX' : fmt(pts) + '/' + fmt(need)}</span></p><i class="wg-bar"><s style="width:${lv >= StarForm.maxLv ? 100 : pts / need * 100}%"></s></i>
      <div class="fm-pots">${pots}</div>
      <div class="wg-up"><button class="wg-gold fm-imp" ${why ? 'disabled' : ''} onclick="starImprove(false)">${denPlain}Improve</button><button class="wg-gold" ${why ? 'disabled' : ''} onclick="starImprove(true)">${denPlain}Auto Enhance</button></div>
-     ${why ? `<p class="wg-why">${why}</p>` : `<p class="wg-why ok">Draughts give ${StarForm.potions.map(p => p.pts).join(' / ')} Blessing Points</p>`}</div></div></div>`;
+     ${why ? whyGet(why, StarForm.potions[0].id) : `<p class="wg-why ok">Draughts give ${StarForm.potions.map(p => p.pts).join(' / ')} Blessing Points</p>`}</div></div></div>`;
   const bar = `<div class="wg-rooms fm-bar"><button class="on">${denPlain}Starform</button><button onclick="vineRoomOpen('starRoom')">${denPlain}Wonder Bloom</button><button onclick="starmaskOpen('starRoom')">${denPlain}Starmask</button><button onclick="mindOpen('starRoom')">${denPlain}Mind</button></div>`;
   $('#main').innerHTML = `<section class="wg-room sf-room fm-room">${top}${stage}${body}${bar}</section>`;
 }
@@ -154,7 +154,7 @@ function starImprove(all) {
 function starPotion(id) {
   const p = StarForm.potion(id), it = WonderGear.bagItemById[id], have = StarForm.have(S, id), why = StarForm.level(S) >= StarForm.maxLv ? 'Highest level reached.' : have < 1 ? 'No ' + p.name + ' in the bag.' : '';
   popup(`<div class="wg-pop"><div class="wg-ph r-${it.rarity}">${bagIcon(id)}<div><b>${p.name}</b><small>Usage level: unlimited</small></div></div>
-   <p>Raises the Starform's Blessing Points by <b>${fmt(p.pts)}</b>. Use it here to level the Starform up.</p><p class="wg-small">In the bag: ${fmt(have)} · Genesis Spire (Gameplay, Material) gives them.</p>
+   <p>Raises the Starform's Blessing Points by <b>${fmt(p.pts)}</b>. Use it here to level the Starform up.</p><p class="wg-small">In the bag: ${fmt(have)}</p>${getRow(id)}
    <div class="wg-pb">${[1, 10].map(n => `<button class="wg-gold" ${why ? 'disabled' : ''} onclick="starDrink('${id}',${n})">${denPlain}Use ${n}</button>`).join('')}<button class="wg-gold" ${why ? 'disabled' : ''} onclick="starDrink('${id}',${Math.max(1, have)})">${denPlain}Use all</button></div>${why ? `<p class="wg-why">${why}</p>` : ''}</div>`);
   $('#modal').classList.add('bw-pop');
 }
@@ -166,7 +166,7 @@ function starCrystal(id) {
   const f = StarForm.crystal(id), it = WonderGear.bagItemById[id], have = StarForm.have(S, id), left = StarForm.crystalLeft(S, id), why = StarForm.crystalWhy(S, id), lv = StarForm.level(S);
   const gv = Object.entries(f.give).map(([k, n]) => `${starStat(k)} +${starVal(k, n)}`).join(', ') + (f.pct ? `, Starform Bonus +${f.pct}%` : '');
   popup(`<div class="wg-pop"><div class="wg-ph r-${it.rarity}">${bagIcon(id)}<div><b>${f.name}</b><small>In use ${fmt(StarForm.used(S, id))}/${fmt(StarForm.cap(f, lv))}</small></div></div>
-   <p>After use, for good: <b>${gv}</b>. Reach Starform Lv.${StarForm.nextCapLv(lv)} to raise the limit.</p><p class="wg-small">In the bag: ${fmt(have)} · Genesis Spire (Gameplay, Material) gives them.</p>
+   <p>After use, for good: <b>${gv}</b>. Reach Starform Lv.${StarForm.nextCapLv(lv)} to raise the limit.</p><p class="wg-small">In the bag: ${fmt(have)}</p>${getRow(id)}
    <div class="wg-pb">${[1, 10].map(n => `<button class="wg-gold" ${why ? 'disabled' : ''} onclick="starFeed('${id}',${n})">${denPlain}Use ${n}</button>`).join('')}<button class="wg-gold" ${why ? 'disabled' : ''} onclick="starFeed('${id}',${Math.max(1, Math.min(have, left))})">${denPlain}Use all</button></div>${why ? `<p class="wg-why">${why}</p>` : ''}</div>`);
   $('#modal').classList.add('bw-pop');
 }

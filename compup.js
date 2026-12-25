@@ -616,7 +616,7 @@ function cuUpgradeBody(key) {
     action: `<small>Lv. ${c.level} / ${CompUp.lvMax}</small><div class="cu-bar"><i style="width:${Math.min(100, x / need * 100)}%"></i><span>${x}/${need}</span></div>
       <div class="cu-act"><button class="cu-ess" onclick="bagOpen('i:${mat}')">${denPlain}${bagIcon(mat)}<b>${fmt(have)}</b></button>
       <span class="cu-btns"><button class="spirit-gold" onclick="cuUpgrade(1)" ${why ? 'disabled' : ''}>Upgrade</button></span></div>
-      <small class="cu-why">${why || (gold ? fmt(100 * c.level) + ' gold (no essence)' : 'Each ' + esc(WonderGear.bagItemById[mat].name) + ' +' + CompUp.essPts + ' points')}${!have && c.level >= CompUp.goldUnder ? ` · <a class="comp-matgo" onclick="playSection=0;matPick='${key}';go('cityGameplay')">Get more</a>` : ''}</small>` };
+      ${why ? whyGet(why, /gold/.test(why) ? 'gold' : mat, 'cu-why') : `<small class="cu-why">${gold ? fmt(100 * c.level) + ' gold (no essence)' : 'Each ' + esc(WonderGear.bagItemById[mat].name) + ' +' + CompUp.essPts + ' points'}</small>`}` };
 }
 // Back Accessory: the look's own tier (three essences) and its Special Skill.
 let cuBackGroup = 'Exquisite';
@@ -642,7 +642,7 @@ function cuBackTierBody(pick) {
   return { stats: cuRows(Object.fromEntries(keys.map(k => [k, now[k] || 0])), nx && Object.fromEntries(keys.map(k => [k, nx[k] || 0]))),
     action: `<div class="cu-sks cu-tsks">${tsk}</div><small>T${t} / T${C.back.max} · ${rar}</small><div class="cu-bar"><i style="width:${Math.min(100, pts / need * 100)}%"></i><span>${fmt(pts)}/${fmt(need)}</span></div>
       <div class="cu-act cu-bess">${ess}</div><span class="cu-btns"><button class="spirit-gold" onclick="cuBackUp()" ${why ? 'disabled' : ''}>Tier up</button></span>
-      <small class="cu-why">${own ? why || C.back.ess.map(([id, v]) => '+' + v).join(' / ') + ' points' : 'Activate it in Morphing'}${!C.backEssPts(S) && own ? ` · <a class="comp-matgo" onclick="playSection=0;matPick='back';go('cityGameplay')">Get more</a>` : ''}</small>` };
+      ${own && why ? whyGet(why, C.back.ess[0][0], 'cu-why') : `<small class="cu-why">${own ? C.back.ess.map(([id, v]) => '+' + v).join(' / ') + ' points' : 'Activate it in Morphing'}</small>`}` };
 }
 function cuBackTierCard(id, i) {
   const C = CompUp, skin = (WonderGear.companionSkins.back || []).find(x => x.id === id); if (!skin) return;
@@ -702,7 +702,7 @@ function cuTierBody(key) {
     stats: cuRows(now.stats, nx && nx.stats) + `<div><b>${WonderGear.companionTypes[key].name} Stats</b><span>${cuNum(now.pct)}%</span><em>${nx ? '↑ ' + CompUp.tierPct + '%' : ''}</em></div>`,
     action: `<small>T${c.tier} / T${CompUp.tierMax}${c.tier < CompUp.tierMax ? ' · needs Lv. ' + CompUp.tierLv(c.tier) : ''}</small><div class="cu-bar"><i style="width:${Math.min(100, x / need * 100)}%"></i><span>${x}/${need}</span></div>
       <div class="cu-act"><button class="cu-ess" onclick="bagOpen('i:compStone')">${denPlain}${bagIcon('compStone')}<b>${fmt(have)}</b></button><span class="cu-btns"><button class="spirit-gold" onclick="cuTier()" ${why ? 'disabled' : ''}>Tier-up</button></span></div>
-      <small class="cu-why">${why || 'Each Spirit Tierstone +' + CompUp.stonePts + ' points'}</small>` };
+      ${why ? whyGet(why, 'compStone', 'cu-why') : `<small class="cu-why">Each Spirit Tierstone +${CompUp.stonePts} points</small>`}` };
 }
 function cuMorphBody(key, pick) {
   const rite = !!pick.rite, owns = companionOwns(key, pick.id), rar = rite ? (Rites.skinOf?.(pick.id)?.rar || 'ur').toUpperCase() : CompUp.rarOf(pick);
