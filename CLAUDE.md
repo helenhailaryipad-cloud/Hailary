@@ -6737,3 +6737,16 @@ from qualification to the season's end. The guild and ~65 event pages were also 
 - THE LINE THAT VANISHED: `NextTask.usable` only understood `go(..)`; after the easy tasks it chose "Search the Titan tomb" (Lv. 650), and `homeHideLocked` then removed the whole next-task line, every day, for
   every hero below 650. It now asks `unlockOfCall` (unlocks.js) about any opener, home never hides `.nt-line`, and test.mjs walks the day at ten levels.
 - Daily Must-Do: a chest that is ready says "Open"; rows of locked systems stand last. No pack offers before Lv. 10. Toasts on home stand high, not over the next-task line.
+
+## New hero from Lv. 30 to Lv. 100 (2026-12-25)
+Same walker (`walk2.js`: waits for scenes, moves the clock to the next day when nothing is left). Found and fixed:
+- Dead ends of the next-task line: Twin Mirage (Lv. 200) was offered every day (`mirageOpen` was unknown to `UNLOCK_CALLS`), and "Raid Resource Realms" always landed in Gold Vault whose free entries were
+  spent. RULE: a new opener function of a Level-road screen goes into `UNLOCK_CALLS` (test.mjs scans the sources and fails otherwise). `realmsToday()` picks a realm with free entries; the "entries are used"
+  card offers one too.
+- The Upgrade Hall never showed Pet Feeding, Pet Gear, Companions, Gems, Gear Crafting, Evolution, Deify, Tier-up and the Academy as ready (their `due` was `() => false`), so a Lv. 100 hero still had a Lv. 1 pet.
+  All have a real check now. The next-task line also says "Feed your pet" (lead pet under .2 x level) and "N upgrades are ready" (4 or more, at most every 20 minutes). Fast Feed raises up to ten levels a tap.
+- Ranking Rush opens at Lv. 40, but its themes on four days need Lv. 100-800 rooms: until such a room opens, that day is an Elf / Pet Feeding / Footprint / Satchel race (`early`, `instead`; the day keeps its theme in
+  `S.rrush.th`). `RankRush.theme(now, s)`; Schedule and calendar show the same.
+- The next-task line only names what can be done NOW (`NextTask.doable`: attempts left, a stage within her power, an open war, free realm entries); its looks at other systems work on copies of the save.
+  Gear halls: "Not yet" offers the highest lower tier that is ready.
+- Must-Do, Timed, Missed and Wayfarer lists: rows of locked systems last and without a red dot (`MustDo.shut`); better gear is suggested only from +2% power.

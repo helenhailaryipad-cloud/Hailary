@@ -739,7 +739,7 @@ vm.runInContext(`{
  S.petSpares={d0:1};if(valid(S))throw Error('Invalid spare copies accepted');S.petSpares={[commons[0]]:0};if(valid(S))throw Error('Zero spare copies accepted');
  S=defaults();S.gold=5000;openScreen('cityPet');
  for(const page of ['Formation','Gallery','Assist','Badge','Synthesize']){petTab(page);const html=$('#main').innerHTML;if(!html.includes('den-top')||html.includes('<svg class="dragon-'))throw Error('Pets page '+page+' did not render with painted pets');}
- petTab('Formation');const before=r.petLevel(S,'d0');petFeed();if(r.petLevel(S,'d0')!==before+1||S.gold!==4900)throw Error('Fast Feed raises the level for gold');
+ petTab('Formation');const before=r.petLevel(S,'d0');petFeed();if(!(r.petLevel(S,'d0')>before&&r.petLevel(S,'d0')<=before+10)||!(S.gold<=4900))throw Error('Fast Feed raises the level for gold');S.gold=4900;
  if(item('d0').title!=='GROVE DRAGONLING'||item('d0').name!=='Willow')throw Error('Pet titles match their paintings; names are unchanged');
 }`,context);
 console.log('PASS: pets: assist pages by level, spare copies, six-copy synthesis, validation, rebuilt Pets pages, Fast Feed.');
@@ -3307,6 +3307,13 @@ vm.runInContext(`{const s=defaults();s.xp=WonderProgress.xpAt(120);const t=NextT
  for(const r of MustDo.list(s,120))fake[r.id]=999;MustDo.state(s).got=MustDo.track.map((x,k)=>k);
  if(NextTask.pick(s,120,Date.now()).kind!=='done'||NextTask.pick(s,120,Date.now(),{claim:'Mail',claimGo:"socialOpen('Mail')"}).kind!=='claim')throw Error('next task end');MustDo.count=oc;
  if(typeof homeNextTask!=='function'||!/nt-line/.test(homeNextTask()))throw Error('next task ui');}`,context);
+// Every opener function that goes to a Level-road screen must be known to UNLOCK_CALLS, or a locked system looks open (Twin Mirage, Friendship)
+{const files=fs.readdirSync('src').filter(f=>f.endsWith('.js')),all=files.map(f=>fs.readFileSync('src/'+f,'utf8')).join('\n'),skip=new Set(['cityAction','homePowers','testCloudMap','goldInfo','rallyLeave','cloudHuntBack']);
+ const [screens,calls]=vm.runInContext('[Object.fromEntries(Unlocks.list.flatMap(u=>u.screens.map(s=>[s,u.id]))),UNLOCK_CALLS]',context),miss=[];
+ for(const m of all.matchAll(/function (\w+)\([^)]*\) *\{/g)){const body=all.slice(m.index+m[0].length,m.index+m[0].length+260).split('\nfunction')[0].split('\n}')[0];
+  for(const g of body.matchAll(/\bgo\('(\w+)'\)/g))if(screens[g[1]]&&!skip.has(m[1])&&!(calls[screens[g[1]]]||[]).includes(m[1]))miss.push(m[1]+' -> '+g[1])}
+ if(miss.length)throw Error('Openers missing in UNLOCK_CALLS: '+miss.join(', '));
+ console.log('PASS: Every opener of a Level-road screen is known to the lock check');}
 // 2026-12-25: a new hero's next-task line never leads into a system that is still locked, at any level, whatever is already done today
 vm.runInContext(`{const was=window.WOW_NO_GATE,oc=MustDo.count,now=Date.now();window.WOW_NO_GATE=false;globalThis.WOW_NO_GATE=false;let seen=0;
  for(const lv of [1,5,12,20,29,45,80,150,400,700]){const s=defaults();delete s.unl;s.xp=WonderProgress.xpAt(lv);const fake={};MustDo.count=(a,id,n)=>fake[id]??oc.call(MustDo,a,id,n);MustDo.state(s,now).got=MustDo.track.map((x,k)=>k);

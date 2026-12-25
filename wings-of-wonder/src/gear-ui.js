@@ -119,15 +119,15 @@ function equipmentAction(uid,action,expected){if(gearActionLock)return;if(action
 // the quick sort / auto-equip score.
 function gearCP(d){try{return typeof wgCP==='function'&&d&&d.total?wgCP(d.total):d?.power||0}catch(e){return d?.power||0}}
 // How many slots have a spare piece that would make her stronger (cached: asked on every home and Bag render).
-let gearBetterKey='',gearBetterN=0,bestFrom=0;
+let gearBetterKey='',gearBetterN=0,gearBetterGain=0,bestFrom=0;   // gain = the summed share of her power
 function gearBetter(){
  const r=eqRules(),eq=r.state(S),open=r.unlockedTier(S),key=[eq.items.length,eq.items.at(-1)?.uid,open,Object.values(eq.equipped).join('.'),eq.items.filter(e=>e.stored).length].join('|');
  if(key===gearBetterKey)return gearBetterN;
- let n=0;const base=r.stats(S).power;
+ let n=0,gain=0;const base=r.stats(S).power;
  for(const slot of r.slots){const cur=eq.items.find(e=>e.uid===eq.equipped[slot.id]),with_=e=>{const sw=r.enhanceSwap(cur,e);return sw?{...e,enhance:sw[0]}:e};
   const best=eq.items.filter(e=>!e.stored&&e!==cur&&r.catalog[e.template].slot===slot.id&&r.catalog[e.template].tier<=open).map(e=>[r.detail(with_(e)).power,e]).sort((a,b)=>b[0]-a[0])[0];if(!best)continue;
-  const e=best[1],items=eq.items.map(x=>x===e?with_(e):x);if(r.stats({...S,equipment:{...eq,items,equipped:{...eq.equipped,[slot.id]:e.uid}}}).power>base)n++}
- gearBetterKey=key;return gearBetterN=n}
+  const e=best[1],items=eq.items.map(x=>x===e?with_(e):x);const p=r.stats({...S,equipment:{...eq,items,equipped:{...eq.equipped,[slot.id]:e.uid}}}).power;if(p>base){n++;gain+=p/base-1}}
+ gearBetterKey=key;gearBetterGain=gain;return gearBetterN=n}
 function autoEquipBest(){const r=eqRules(),eq=r.state(S),changed=new Set();for(let pass=0;pass<3;pass++){let improved=false;for(const slot of r.slots){let bestUid=eq.equipped[slot.id],bestPower=r.stats({...S,equipment:eq}).power;for(const candidate of eq.items.filter(i=>!i.stored&&r.catalog[i.template].tier<=r.unlockedTier(S)&&r.catalog[i.template].slot===slot.id)){const cur=eq.items.find(e=>e.uid===eq.equipped[slot.id]),sw=r.enhanceSwap(cur,candidate),items=sw?eq.items.map(e=>e===candidate?{...e,enhance:sw[0]}:e===cur?{...e,enhance:sw[1]}:e):eq.items;const power=r.stats({...S,equipment:{...eq,items,equipped:{...eq.equipped,[slot.id]:candidate.uid}}}).power;if(power>bestPower){bestPower=power;bestUid=candidate.uid}}if(bestUid!==eq.equipped[slot.id]){r.enhanceMove(eq.items.find(e=>e.uid===eq.equipped[slot.id]),eq.items.find(e=>e.uid===bestUid));eq.equipped[slot.id]=bestUid;changed.add(slot.id);improved=true}}if(!improved)break}if(changed.size){S.equipment=eq;gearBetterKey='';save();if(screen==='cityBag')cityBag();else bag();toast(changed.size+(changed.size>1?' better pieces on':' better piece on')+(bestFrom?' · ⚔ +'+fmt(Math.max(0,Math.round(stats().power)-bestFrom)):''))}else {const locked=eq.items.filter(i=>!i.stored&&r.catalog[i.template].tier>r.unlockedTier(S)).map(i=>r.catalog[i.template].tier);toast(locked.length?'Best available gear equipped. T'+Math.min(...locked)+' requires Lv. '+r.requiredLevel(Math.min(...locked))+'.':'Your strongest items are already equipped')}}
 function confirmSalvage(uid){const r=eqRules(),eq=r.state(S),entry=eq.items.find(i=>i.uid===uid);if(!entry||r.equipped(eq,uid))return;const t=r.catalog[entry.template];modal(`<p class="eyebrow">SALVAGE SPARE EQUIPMENT</p><h2>${t.name}</h2><p>This spare item will become ${3+t.grade*3+entry.enhance} enhancement crystals and ${50*(t.grade+1)} gold. Socketed gems and ${entry.stars} star shards are recovered.</p><p class="rules">This item will be removed. Equipped items are protected.</p><button onclick="openEquipment(${uid})">Keep item</button> <button class="primary" onclick="salvageEquipment(${uid})">Salvage this item</button>`)}
 function salvageEquipment(uid){if(gearActionLock)return;gearActionLock=true;try{const result=eqRules().salvage(S,uid);if(!result.ok){toast(result.error);return}save();$('#modal').close();refreshEquipmentSurface();toast('Spare equipment salvaged')}finally{setTimeout(()=>gearActionLock=false,220)}}
@@ -440,11 +440,17 @@ function devourToggle(uid){devourPicks=devourPicks.includes(uid)?devourPicks.fil
 const devourFood=()=>WonderGear.devourable(S).filter(e=>WonderGear.gearFood(WonderGear.gearRank(e))).map(e=>e.uid);
 // Devour Gear pop-up (user photo 2026-11-27): tier filter, every spare piece, food ticked at first, total EXP, Start.
 let devourTier=0,devourSel=null;
+// Spare pieces that are safe to feed: food quality of an open tier, and of a tier still closed all but the best one per slot
+function devourSafe(){
+ const r=WonderGear,open=r.unlockedTier(S),food=r.devourable(S).filter(e=>r.gearFood(r.gearRank(e))),keep=new Map(),t=e=>r.catalog[e.template];
+ for(const e of food.filter(e=>t(e).tier>open)){const k=t(e).slot,o=keep.get(k);if(!o||t(e).tier>t(o).tier||t(e).tier===t(o).tier&&r.gearOrder(r.gearRank(e))>r.gearOrder(r.gearRank(o)))keep.set(k,e)}
+ const kept=new Set([...keep.values()].map(e=>e.uid));return food.filter(e=>!kept.has(e.uid));
+}
 function devourPop(tier){
  const r=WonderGear;if(tier!==undefined){devourTier=+tier;devourSel=null}
  const all=r.devourable(S),tiers=[...new Set(all.map(e=>r.catalog[e.template].tier))].sort((a,b)=>b-a);if(!tiers.includes(devourTier))devourTier=0;
  const list=all.filter(e=>!devourTier||r.catalog[e.template].tier===devourTier).sort((a,b)=>r.catalog[b.template].tier-r.catalog[a.template].tier||r.gearOrder(r.gearRank(b))-r.gearOrder(r.gearRank(a))||a.uid-b.uid);
- if(devourSel===null)devourSel=list.filter(e=>r.gearFood(r.gearRank(e))&&r.catalog[e.template].tier<=r.unlockedTier(S)).map(e=>e.uid);   // pieces to grow into stay unticked
+ if(devourSel===null){const safe=new Set(devourSafe().map(e=>e.uid));devourSel=list.filter(e=>safe.has(e.uid)).map(e=>e.uid)}   // the best piece to grow into stays
  devourSel=devourSel.filter(id=>list.some(e=>e.uid===id));
  const exp=list.filter(e=>devourSel.includes(e.uid)).reduce((n,e)=>n+r.devourWorth(e),0);
  popup(`<div class="dv-card"><h2>Devour Gear</h2><div class="dv-top"><select aria-label="Tier" onchange="devourPop(this.value)"><option value="0">Any tier</option>${tiers.map(t=>`<option value="${t}" ${t===devourTier?'selected':''}>T${t}</option>`).join('')}</select><small>Ticked pieces are safe to feed. Orange ★2 is for crafting.</small></div>`
@@ -1488,7 +1494,9 @@ function synthRun(batch){
  save();cityPet();synthShow(results);
 }
 function petFeed(){
- if(WonderGear.trainPet(S,petFocus)){save();cityPet()}
+ // one tap feeds up to ten levels, while treats and gold last
+ const from=WonderGear.petLevel(S,petFocus);let n=0;while(n<10&&WonderGear.trainPet(S,petFocus))n++;
+ if(n){save();cityPet();toast('Lv. '+from+' → '+(from+n))}
 }
 function petUnlock(){
  const p=item(petFocus);

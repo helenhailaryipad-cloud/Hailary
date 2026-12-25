@@ -216,6 +216,9 @@ function rlPick(id) {
   realmFloor = Realms.get(id)?.gear ? Math.max(1, Math.min(Realms.gearTiers, WonderGear.bossTier ? WonderGear.bossTier(S) : 1)) : Math.min(Realms.floors, (Realms.state(S).best[id] || 0) + 1);
   const order = Realms.order(S, id, realmFloor, -1); realmBoss = order.length ? order[0] : 0;
 }
+// From the day's list: the realm she had open while it still has free entries, else the next one that has (never a spent one)
+function realmsFree() { return Realms.list.filter(r => !r.gear && !r.paid && Realms.hallOpen(S, r.id) && Realms.left(S, r.id) > 0); }
+function realmsToday() { const free = realmsFree(); if (free.length && !free.some(r => r.id === realmPick)) rlPick(free[0].id); go('realms'); }
 function rlStrip(on) {
   // the Forgotten Realm (Ancient Titans, three evenings a week) stands among the halls at the Titans' level
   const frLv = typeof Unlocks !== 'undefined' ? (Unlocks.get?.('titans')?.lv || 200) : 200, frOpen = typeof Unlocks === 'undefined' || !Unlocks.why?.(S, 'titans');
@@ -276,11 +279,12 @@ function realmFocus(id) { Realms.toggleFocus(S, id, realmFloor, realmBoss); save
 function realmMergeStep(d) { realmMerge = Math.max(1, Math.min(Realms.left(S, realmPick), realmMerge + d)); showRealm(realmPick); }
 function rlPop(html) { popup(`<div class="gd-pop rl-pop">${html}</div>`); $('#modal').classList.add('bw-pop'); }
 function realmNotice(id) {
-  const R = Realms.get(id), v = Realms.state(S), max = Realms.maxBuy(id, S), can = max - (v.bought[id] || 0), left = Realms.left(S, id), p = Realms.price(S, id);
+  const R = Realms.get(id), v = Realms.state(S), max = Realms.maxBuy(id, S), can = max - (v.bought[id] || 0), left = Realms.left(S, id), p = Realms.price(S, id), free = realmsFree().find(r => r.id !== id);
   const cur = R.paid ? `<img src="${artPath('ui-pearl')}" alt="">` : `<img src="${artPath('ui-prism')}" alt="">`, curName = R.paid ? 'Moon Pearls' : 'prisms';
   rlPop(`<h2>Notice</h2><div class="rl-key" style="--art:url('${rlArt(id)}')"><b>${R.name}</b></div>
    <p>${left ? `You have <b>${left}</b> ${left === 1 ? 'entry' : 'entries'} left today.` : 'Today’s free entries are used.'}</p>
-   ${R.paid ? `<p>The last realm has no free entries. Each entry today costs twice the one before: ${Array.from({ length: Realms.paidMax }, (_, i) => fmt(R.paid * 2 ** i)).join(' → ')} Moon Pearls, at most ${Realms.paidMax} a day.</p>` : ''}
+   ${R.paid ? `<p>No free entries here: each one today costs twice the one before.</p>` : ''}
+   ${!left && free ? `<button class="gd-big" onclick="$('#modal').close();rlPick('${free.id}');showRealm('${free.id}')">${denPlain}${free.name} · ${Realms.left(S, free.id)} free</button>` : ''}
    ${can > 0 ? `<p>${R.paid ? 'Next' : 'One more'} entry costs <b class="ok">${fmt(p)}</b> ${curName} (${can} of ${max} left today).</p><button class="gd-big" onclick="realmBuyGo('${id}')">${denPlain}Confirm · ${cur} ${fmt(p)}</button>` : '<p>No more entries can be bought today. New entries at 00:00 UTC.</p>'}`);
 }
 function realmBuy(id) { realmNotice(id); }
@@ -313,13 +317,19 @@ function realmRules() {
 // Sky Pass tasks per gear hall (2026-12-18): 'gearhall' = any gear hall run, 'hall_<id>' = bosses defeated there (a run of the personal Solo Sanctum = 1)
 function rlHallTick(id, out) { const R = Realms.get(id); if (!R?.gear) return; trailTick('gearhall'); trailTick('hall_' + id, R.personal ? 1 : Math.max(1, out?.kills?.length || 0)); }
 function realmSweep(id) { const out = Realms.sweep(S, id, realmMerge); if (!out) return; if (typeof trailTick === 'function') { trailTick('realm'); rlHallTick(id, out); } save(); wallet(); realmMerge = 1; showRealm(id); resultShow({ title: 'Swept!', kicker: Realms.get(id).name + ' · ' + rlF(id, out.floor) + (out.merge > 1 ? ' · Merge ×' + out.merge : ''), win: true, body: `<div class="bag-gains">${rlGains(out.reward)}</div>`, buttons: [['Collect', 'gold', '']] }); }
+// The highest tier or floor under this one with a boss that is awake and can be beaten now, as a button
+function rlLower(id, f, power) {
+  for (let g = f - 1; g > 0; g--) if (Realms.open(S, id, g) && Realms.order(S, id, g, -1).some(b => Realms.ready(S, id, g, b, power)))
+    return `<button class="gd-big" onclick="$('#modal').close();realmFloor=${g};realmBoss=${Realms.order(S, id, g, -1).find(b => Realms.ready(S, id, g, b, power))};showRealm('${id}')">${denPlain}${rlF(id, g)} is ready</button>`;
+  return '';
+}
 function realmGo(id) {
   const f = realmFloor, power = stats().power;
   if (Realms.left(S, id) < 1) return realmNotice(id);
   const out = Realms.run(S, id, f, realmBoss, power, realmMerge); if (!out) return showRealm(id);
   if (!out.win) {
-    if (!out.ready) return rlPop(`<h2>All bosses are resting</h2><p>Every boss on ${rlF(id, f)} was defeated a moment ago. Come back when a timer runs out, or pick another floor.</p>`);
-    if (Realms.get(id).gear) return rlPop(`<h2>Not yet</h2><p>This boss of T${f} needs <b>Lv. ${Math.min(...out.strong.map(b => Realms.gearLv(f, b)))}</b>; you are Lv. ${Realms.heroLv(S)}. Your entry is kept.</p>`);
+    if (!out.ready) return rlPop(`<h2>All bosses are resting</h2><p>Every boss on ${rlF(id, f)} was defeated a moment ago. They are back in ten minutes.</p>${rlLower(id, f, power)}`);
+    if (Realms.get(id).gear) return rlPop(`<h2>Not yet</h2><p>This boss of T${f} needs <b>Lv. ${Math.min(...out.strong.map(b => Realms.gearLv(f, b)))}</b>; you are Lv. ${Realms.heroLv(S)}. Your entry is kept.</p>${rlLower(id, f, power)}`);
     return rlPop(`<h2>Too strong for now</h2><p>The ready bosses on ${f}F need power <b>${fmt(Math.min(...out.strong.map(b => Realms.need(id, f, b))))}</b>; you have ${fmt(power)}. Your entry is kept.</p><button class="gd-big" onclick="$('#modal').close();go('cityForge')">${denPlain}Power Up</button>`);
   }
   if (typeof trailTick === 'function') { trailTick('realm'); rlHallTick(id, out); }

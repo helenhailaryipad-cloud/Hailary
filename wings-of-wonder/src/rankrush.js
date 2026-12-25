@@ -23,6 +23,14 @@ const RankRush = {
     { id: 'bow', name: 'Hallowed Weapon Ranking', item: 'hwEssence', art: 'holyweapon-verdant', open: "holyRoomOpen('up')", k: 1, task: 7, pp: 2000, top: ['hwVerdant', 2], second: ['hwLily', 1], mats: [['hwSeraph', [3, 2, 1, 1]], ['hwSilver', [4, 3, 2, 1]], ['hwEssence', [25, 15, 10, 5]]] },
     { id: 'mount', name: 'Mount Ranking', item: 'matMount', art: 'forge-fruitDrake', open: "companionKeyNext='mount';go('cityCompanion')", k: 1, task: 7, pp: 1600, top: ['fruitDrake', 6], second: ['fruitDrake', 3], mats: [['fruitWind', [4, 3, 2, 1]], ['fruitDusk', [4, 3, 2, 1]], ['matMount', [25, 15, 10, 5]]] },
     { id: 'shield', name: 'Shield Ranking', item: 'agEssence', art: 'aegis-sunlion', open: "aegisRoomOpen('up')", k: 1, task: 7, pp: 2000, top: ['agSunlion', 1], second: ['agAbyss', 1], mats: [['agDual', [2, 1, 1, 0]], ['agTome1', [3, 2, 1, 1]], ['agEssence', [25, 15, 10, 5]]] }],
+  // Before a room of the week has opened (Soulforge Lv. 500, Wings 100, Hallowed Weapon 700, Aegis 800) its day belongs to one of these
+  // (2026-12-25: the event opens at Lv. 40, and four days of seven were a race a new hero could not enter). The day keeps its theme (`v.th`).
+  early: [
+    { id: 'elf', name: 'Elf Ranking', item: 'matElf', art: 'comp-elf-bluebell', open: "companionKeyNext='elf';go('cityCompanion')", k: 1, task: 7, pp: 1600, top: ['charmSun', 6], second: ['charmSun', 3], mats: [['charmDust', [4, 3, 2, 1]], ['charmMist', [4, 3, 2, 1]], ['matElf', [25, 15, 10, 5]]] },
+    { id: 'pet', name: 'Pet Feeding Ranking', item: 'petTreat', art: 'familiar-15', open: "petOpen('Formation')", k: 1, task: 7, pp: 1600, top: ['rebirthStone', 3], second: ['rebirthStone', 1], mats: [['badgeOre', [6, 4, 3, 2]], ['spiritEmber', [4, 3, 2, 1]], ['petTreat', [25, 15, 10, 5]]] },
+    { id: 'footprint', name: 'Footprint Ranking', item: 'matFootprint', art: 'comp-step-aurora', open: "companionKeyNext='footprint';go('cityCompanion')", k: 1, task: 7, pp: 1600, top: ['clawSun', 6], second: ['clawSun', 3], mats: [['clawTide', [4, 3, 2, 1]], ['clawDune', [4, 3, 2, 1]], ['matFootprint', [25, 15, 10, 5]]] },
+    { id: 'back', name: 'Satchel Ranking', item: 'matBack', art: 'comp-icon-back-satchel', open: "companionKeyNext='back';go('cityCompanion')", k: 1, task: 7, pp: 1600, top: ['backEssAdv', 3], second: ['backEssAdv', 1], mats: [['backEssFine', [4, 3, 2, 1]], ['matBack', [25, 15, 10, 5]]] }],
+  instead: { soul: ['soul', 'elf'], wings: ['wings', 'pet'], bow: ['holy', 'footprint'], shield: ['aegis', 'back'] },   // theme: [Level-road id, early theme]
   // brackets: [last place, minimum used at k = 1]
   tiers: [[1, 180], [3, 150], [10, 100], [20, 60]],
   tasks: [['expdun', 2, 'Clear the EXP Forest 2 times', 'expLobby'], ['carnage', 300, 'Earn 300 Carnage Points in Cloud War', 'cloudWar'], ['dungeon', 3, 'Defeat 3 dungeon guardians', 'dungeons'],
@@ -32,8 +40,13 @@ const RankRush = {
   packs: [60, 70, 80, 85, 90], packN: 10,
   keyPacks: [25, 15, 10, 5],   // Hunt Key Selectable Packs by bracket (user: "the number of key chests differs for first and later places")
   day(now = Date.now()) { return Math.max(0, Math.floor((now - this.anchor) / this.dayMs)); },
-  theme(now = Date.now()) { return this.themes[this.day(now) % 7]; },
-  themeOf(d) { return this.themes[d % 7]; },
+  byId(id) { return this.themes.find(t => t.id === id) || this.early.find(t => t.id === id); },
+  // the theme of day d for this save: the one the day began with, else the week's, else its early stand-in while the room is locked
+  themeOf(d, s = typeof S !== 'undefined' ? S : null) {
+    const v = this.data(s), th = this.themes[d % 7], x = this.instead[th.id]; if (v && v.d === d) return this.byId(v.th) || th;
+    return x && s && typeof Unlocks !== 'undefined' && !globalThis.WOW_NO_GATE && !Unlocks.open(s, x[0]) ? this.byId(x[1]) : th;
+  },
+  theme(now = Date.now(), s = undefined) { return this.themeOf(this.day(now), s); },
   ends(now = Date.now()) { return this.anchor + (this.day(now) + 1) * this.dayMs; },
   min(th, i) { return Math.round(this.tiers[i][1] * th.k); },
   unitOf(th) { return th.unit || globalThis.WonderGear?.bagItemById?.[th.item]?.name || th.item; },
@@ -42,18 +55,18 @@ const RankRush = {
   state(s, now = Date.now()) {
     const d = this.day(now); let v = this.data(s);
     if (v && v.d !== d) { this.settle(s, v); v = null; }
-    if (!v) v = s.rrush = { d, n: 0, tk: {}, got: [], pk: {}, ...(s.rrush?.last ? { last: s.rrush.last } : {}) };
+    if (!v) { const th = this.themeOf(d, s).id; v = s.rrush = { d, n: 0, tk: {}, got: [], pk: {}, ...(s.rrush?.last ? { last: s.rrush.last } : {}), ...(th === this.themes[d % 7].id ? {} : { th }) }; }
     return v;
   },
   used(s, now = Date.now()) { const v = this.data(s); return v && v.d === this.day(now) ? v.n : 0; },
-  spend(s, id, n, now = Date.now()) { const th = this.theme(now); if (!th.item || th.item !== id || !(n > 0)) return; this.state(s, now).n += n; },
+  spend(s, id, n, now = Date.now()) { const th = this.theme(now, s); if (!th.item || th.item !== id || !(n > 0)) return; this.state(s, now).n += n; },
   tick(s, key, n = 1, now = Date.now()) {
-    if (!(n > 0)) return; const v = this.state(s, now), th = this.theme(now);
+    if (!(n > 0)) return; const v = this.state(s, now), th = this.theme(now, s);
     if (this.tasks.some(t => t[0] === key)) v.tk[key] = (v.tk[key] || 0) + n;
     if (th.count === key) v.n += n;
   },
   // AI totals: seeded per day, reached through the day
-  aiTotal(d, i) { let x = (d * 7919 + i * 104729 + 13) % 2147483647; for (let k = 0; k < 4; k++) x = (x * 48271) % 2147483647; return Math.round(this.themeOf(d).k * (30 + (x / 2147483647) ** 1.3 * 190)); },
+  aiTotal(d, i) { let x = (d * 7919 + i * 104729 + 13) % 2147483647; for (let k = 0; k < 4; k++) x = (x * 48271) % 2147483647; return Math.round(this.themes[d % 7].k * (30 + (x / 2147483647) ** 1.3 * 190)); },
   // Last-minute pushes (2026-12-12, user: "more interesting to the very last second"): every day `snipeN` AI keep a reserve
   // (`snipeRes` 15-35% of their total) and look at the board at `snipeAt` moments in the last `snipeMin` minutes. At a moment, if
   // she is ahead of them by less than the reserve, they spend just enough to pass her (+2%). What they saw is kept in `v.sn`
@@ -97,7 +110,7 @@ const RankRush = {
   reward(th, i) { if (i < 0) return null; const it = {}, add = (id, n) => { if (n > 0) it[id] = (it[id] || 0) + n; }; add(...(i === 0 ? th.top : th.second)); for (const [id, ns] of th.mats) add(id, ns[i]); add('keyPack', this.keyPacks[i]); return it; },
   settle(s, v) {
     if (!v || !v.n || v.paid) return null;
-    const th = this.themeOf(v.d), rank = this.finals(v.d, v).filter(x => x > v.n).length + 1, b = this.bracket(th, rank, v.n), items = this.reward(th, b);
+    const th = this.byId(v.th) || this.themes[v.d % 7], rank = this.finals(v.d, v).filter(x => x > v.n).length + 1, b = this.bracket(th, rank, v.n), items = this.reward(th, b);
     v.paid = 1; s.rrush.last = { d: v.d, rank, n: v.n, b };
     if (items && globalThis.WonderGear?.mailGift) globalThis.WonderGear.mailGift(s, { title: th.name + ': No.' + rank, from: 'Rush Herald', text: 'The day\'s ' + th.name + ' is over: you used ' + v.n + ' ' + this.unitOf(th) + ' and finished No.' + rank + '.', items });
     return { rank, b, items };
@@ -110,16 +123,16 @@ const RankRush = {
   taskGive(th, i) { const n = (this.tasks[i][0] === 'topup' ? this.topupMul : 1) * th.task; return [th.give || th.item, n]; },
   taskReady(s, i, now = Date.now()) { const v = this.data(s), got = v && v.d === this.day(now) ? v.got : []; return !got.includes(i) && this.taskDone(s, i, now) >= this.tasks[i][1]; },
   claim(s, i, now = Date.now()) {
-    if (!this.taskReady(s, i, now)) return null; const v = this.state(s, now), [id, n] = this.taskGive(this.theme(now), i);
+    if (!this.taskReady(s, i, now)) return null; const v = this.state(s, now), [id, n] = this.taskGive(this.theme(now, s), i);
     v.got.push(i); globalThis.WonderGear.bagAdd(s, id, n); return { [id]: n };
   },
   // Diamond Pack (Moon Pearls)
   packMax(s) { return 2 + Math.floor((typeof Patron !== 'undefined' ? Patron.level(s) : 0) / 2); },
   packLeft(s, i, now = Date.now()) { const v = this.data(s); return this.packMax(s) - (v && v.d === this.day(now) ? v.pk[i] || 0 : 0); },
   packPrice(th, i) { return Math.round(th.pp * (1 - this.packs[i] / 100)); },
-  packWhy(s, i, now = Date.now()) { if (this.packLeft(s, i, now) < 1) return 'Sold out today: a higher SVIP level allows more.'; if ((s.pearls || 0) < this.packPrice(this.theme(now), i)) return 'Not enough Moon Pearls.'; return ''; },
+  packWhy(s, i, now = Date.now()) { if (this.packLeft(s, i, now) < 1) return 'Sold out today: a higher SVIP level allows more.'; if ((s.pearls || 0) < this.packPrice(this.theme(now, s), i)) return 'Not enough Moon Pearls.'; return ''; },
   buy(s, i, now = Date.now()) {
-    if (this.packWhy(s, i, now)) return null; const th = this.theme(now), v = this.state(s, now), id = th.give || th.item;
+    if (this.packWhy(s, i, now)) return null; const th = this.theme(now, s), v = this.state(s, now), id = th.give || th.item;
     s.pearls -= this.packPrice(th, i); v.pk[i] = (v.pk[i] || 0) + 1; globalThis.WonderGear.bagAdd(s, id, this.packN); return { [id]: this.packN };
   },
   due(s, now = Date.now()) { return !!s && this.tasks.some((_, i) => this.taskReady(s, i, now)); },
@@ -132,6 +145,7 @@ const RankRush = {
     if (!v.pk || typeof v.pk !== 'object' || !Object.entries(v.pk).every(([k, n]) => /^[0-4]$/.test(k) && int(n) && n <= 99)) return false;
     if (v.sn !== undefined && (!v.sn || typeof v.sn !== 'object' || Array.isArray(v.sn) || !Object.entries(v.sn).every(([k, n]) => /^[0-9]\.[0-9]$/.test(k) && int(n)))) return false;
     if (v.paid !== undefined && v.paid !== 1) return false;
+    if (v.th !== undefined && !this.early.some(t => t.id === v.th)) return false;
     if (v.last !== undefined && (!v.last || typeof v.last !== 'object' || !int(v.last.d) || !int(v.last.rank) || !int(v.last.n) || !Number.isInteger(v.last.b) || v.last.b < -1 || v.last.b > 3)) return false;
     return true;
   },
@@ -203,7 +217,7 @@ function rrCalendar() {
 const RR_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 function rrHint(id, from) {
   if (typeof RankRush === 'undefined' || !S) return ''; const th = RankRush.theme(), mine = th.id === id, i = RankRush.themes.findIndex(x => x.id === id);
-  if (i < 0) return '';
+  if (i < 0 && !mine) return '';
   if (!mine) return `<button class="rr-hint off" onclick="rankRushOpen('rank','${from}')">${denPlain}<small>Ranking Rush</small><b>${esc(RankRush.themes[i].name)}: ${RR_DAYS[i]}</b></button>`;
   const r = RankRush.rank(S), ahead = r.rank > 1 ? r.field[r.rank - 2] : null, unit = RankRush.unitOf(th);
   return `<button class="rr-hint" onclick="rankRushOpen('rank','${from}')">${denPlain}<small>Ranking Rush${r.n && r.rank <= 20 ? ' · No.' + r.rank : ''}</small>${ahead ? `<em><u>${fmt(ahead.n - r.n + 1)}</u><span class="rr-lg"> ${esc(unit)}</span> more: <b>No.${r.rank - 1}</b></em>` : r.n ? '<em><b>No.1</b> · you lead today!</em>' : `<em>Use <i>${esc(unit)}</i> to join</em>`}</button>`;

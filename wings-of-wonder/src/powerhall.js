@@ -11,24 +11,30 @@ const HALL_SCREENS = ['cityForge', 'cityCraft', 'cityDevour', 'cityPet', 'cityCo
   'holyRoom', 'aegisRoom', 'auraRoom', 'radRoom', 'dragonRoom', 'starRoom', 'moonRoom', 'shipRoom', 'bridgeRoom', 'atlasRoom', 'zephyrRoom', 'vineRoom', 'loomRoom', 'starmask', 'mind', 'glyphs', 'advance', 'relics', 'grace', 'titans'];
 function hallLv(v, pre = 'Lv. ') { return v ? pre + v : ''; }
 function hallTry(f) { try { return f(); } catch { return ''; } }
+// A pet of the team that can take `n` more levels right now
+function hallPetFeed(n) {
+  const W = WonderGear;
+  return W.petTeam(S).slice(0, 3).some(id => { if (!id) return false; const c = W.petFeedCost(S, id); return W.petLevel(S, id) < W.petCapOf(S, id) && S.gold >= c.gold * n && W.bagCount(S, 'petTreat') >= c.treats * n; });
+}
+let hallSeenAt = 0;
 function hallEntries() {
   const W = WonderGear, d = (n, f) => f, pets = () => hallTry(() => W.petTeam(S).filter(Boolean).length);
   const list = [
     ['gear', 'Enhance Equipment', "forgeGo('Forge','Enhance')", 'hud-forge', () => cityDue('upgrade'), () => ''],
-    ['gear', 'Gear Crafting', "go('cityCraft')", 'hud-gear', () => false, () => ''],
-    ['gear', 'Gems', 'gemsOpen()', 'gem-Rb', () => false, () => ''],
+    ['gear', 'Gear Crafting', "go('cityCraft')", 'hud-gear', () => craftDotAny(3), () => ''],
+    ['gear', 'Gems', 'gemsOpen()', 'gem-Rb', d('Gems', () => Gems.anyBetter(S)), () => ''],
     ['gear', 'Set Forge', "forgeGo('Set','Aurora Set')", 'forge-setAurora', d('Forge', () => W.slots.some(x => !Forge.setWhy(S, x.id, Forge.level(S, x.id) < 4 ? Forge.level(S, x.id) : 3))), () => ''],
     ['gear', 'Awaken', "forgeGo('Awaken','Awaken')", 'forge-awakenCore', d('Forge', () => W.slots.some(x => !Forge.awakenWhy(S, x.id))), () => ''],
-    ['gear', 'Gear Evolution', "forgeGo('Awaken','Gear Evolution')", 'forge-evoOre', () => false, () => ''],
+    ['gear', 'Gear Evolution', "forgeGo('Awaken','Gear Evolution')", 'forge-evoOre', d('Forge', () => W.slots.some(x => !Forge.evoWhy(S, x.id))), () => ''],
     ['gear', 'Enchant', "forgeGo('Awaken','Enchant')", 'forge-enchantScroll', () => false, () => ''],
-    ['gear', 'Deify', "forgeGo('Awaken','Deify')", 'forge-divineSpark', () => false, () => ''],
-    ['gear', 'Tier-up', 'tierUpGo()', 'forge-ascendShard', () => false, () => ''],
+    ['gear', 'Deify', "forgeGo('Awaken','Deify')", 'forge-divineSpark', d('Forge', () => W.slots.some(x => !Forge.deifyWhy(S, x.id))), () => ''],
+    ['gear', 'Tier-up', 'tierUpGo()', 'forge-ascendShard', () => W.tierUpList(S).some(e => W.equipped(W.state(S), e.uid) && !W.tierUpWhy(S, e.uid)), () => ''],
     ['gear', 'Devour', "go('cityDevour')", 'comp-bag-maw', () => W.devourable(S).length > 0, () => ''],
-    ['pets', 'Pet Feeding', "petMode='Feeding';go('cityPet')", 'forge-petTreat', () => false, () => pets() ? pets() + ' / 3 out' : ''],
-    ['pets', 'Pet Gear', "petMode='Gear';go('cityPet')", 'forge-badgeOre', () => false, () => ''],
+    ['pets', 'Pet Feeding', "petMode='Feeding';go('cityPet')", 'forge-petTreat', () => hallPetFeed(1), () => pets() ? pets() + ' / 3 out' : ''],
+    ['pets', 'Pet Gear', "petMode='Gear';go('cityPet')", 'forge-badgeOre', () => W.petTeam(S).slice(0, 3).some((id, k) => id && W.petGearLevels(S, k).some(n => { const c = W.petGearCost(n); return c && S.gold >= c.gold && (S.materials?.shard || W.state(S).materials?.shard || 0) >= c.shard; })), () => ''],
     ['pets', 'Pet Evolution', "petOpen('Evolve',PetEvo.first(S))", 'forge-spiritEmber', d('PetEvo', () => PetEvo.due(S)), () => ''],
     ['pets', 'Pet Aura', "auraRoomOpen('up','home')", 'petaura-dew', d('AuraRoom', () => AuraRoom.due(S)), () => hallLv(S.paura?.lv)],
-    ['looks', 'Companions', "go('cityCompanion')", 'hud-companion', () => false, () => ''],
+    ['looks', 'Companions', "companionKeyNext=CompUp.keys.find(k=>CompUp.due(S,k))||'';go('cityCompanion')", 'hud-companion', d('CompUp', () => CompUp.due(S)), () => ''],
     ['looks', 'Wings', "wingRoomOpen('up','home')", 'fashion-wing-37', d('WingRoom', () => WingRoom.due(S)), () => hallLv(S.wingroom?.lv)],
     ['looks', 'Wing Ascension', 'wingUpOpen()', 'forge-wingQuill', d('WingUp', () => WingUp.due(S)), () => ''],
     ['looks', 'Titles', "openTitles('home')", 'hud-treasure', () => hallTry(() => titleDue()), () => ''],
@@ -56,7 +62,7 @@ function hallEntries() {
     ['growth', 'Ancient Titans', "titanOpen('shrine','home')", 'titan-lion', d('Titans', () => Titans.due(S, WonderProgress.level(S.xp))), () => ''],
     ['growth', 'Relics', "relicsOpen('home')", 'relic-embercrown', d('Relics', () => Relics.due(S)), () => { const n = Object.keys(S.relics?.own || {}).length; return n ? n + ' / 12' : ''; }],
     ['growth', 'Starlight Grace', "graceOpen('home')", 'grace-seal', d('Grace', () => Grace.due(S)), () => ''],
-    ['growth', 'Guild Academy', "guildPage='Academy';go('cityGuild')", 'hud-clan', () => false, () => '']
+    ['growth', 'Guild Academy', "guildPage='Academy';go('cityGuild')", 'hud-clan', () => { const g = W.guildState(S); return !!g && W.guildAcademy.some(a => (g.academy[a.key] || 0) < W.guildAcademyCap(g.lv) && g.contrib >= W.guildAcademyCost(g.academy[a.key] || 0)); }, () => '']
   ];
   return list.map(([tab, name, act, pic, due, sub]) => ({ tab, name, act, pic, due: !!hallTry(due), sub: hallTry(sub) }));
 }
@@ -68,7 +74,7 @@ function hallCard(e) {
   return `<button class="ph-card${e.due ? ' due' : ''}" onclick="${e.act.replace(/"/g, '&quot;')}">${denPlain}<span class="ph-pic"><img src="${artPath(e.pic)}" alt=""></span><b>${e.name}</b>${e.sub ? `<small>${e.sub}</small>` : ''}${e.due ? '<i class="ph-dot"></i>' : ''}</button>`;
 }
 function showPowerHall() {
-  hallOn = true;
+  hallOn = true; hallSeenAt = Date.now();
   const all = hallEntries(), open = all.filter(e => !hallLocked(e)), ready = open.filter(e => e.due);
   if (hallTab === 'ready' && !ready.length) hallTab = 'gear';
   const rows = hallTab === 'ready' ? ready : all.filter(e => e.tab === hallTab).sort((a, b) => hallLocked(a) - hallLocked(b));
