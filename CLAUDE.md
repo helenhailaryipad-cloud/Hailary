@@ -6644,3 +6644,10 @@ User: "next, the screens on the phone". All 114 screens looked at 390 x 844 (and
 - Guild bar two rows of four; Titans side tools, Treasure Hunt bar, Skyward Sprint rewards, Skyship berths, Star Rites bubbles, Cloud War / Pet Siege heads, Album head and card names, boss names, prism packs, Schedule rows rebuilt.
 - Gear tiles (every size): the black chips are ivory; on a phone a tile shows only its tier and enhancement. The bag bar says "Crafting". Schedule lines are a few words each.
 - Relics: the name lay on its stars on every device (`.rc-name` clashed with Rainbow Racers' name tag). CSS class names are global too: grep before reusing a short prefix.
+
+## Other players stand on floating islands (2026-12-25)
+User: "on the home screen Reina stands on a pedestal and all the others just appear in the clouds; put them on the platform or make pedestals, think of something better". Every AI neighbour now stands
+on a small floating island of the place (`place-isles`, 3 x 2 cells of 500 x 364, the rosette at 50% / 43.4%; image model with our five places as reference, `art-source/places/isles.png`,
+`scripts/build-isles.py`; `SC_ISLE` in live.js: garden two versions, grove, fortress, bay, spire). `LiveFig.isles`: iPad two near islands at the sides (her wings and name stay free) and two far ones, phone a
+zig-zag of three. Whoever has wings or a flying mount takes off in turn, one at a time, flies one slow round and lands (`LiveFig.round`, 9 of every 17 s); the others breathe and stand. The little clouds are gone.
+Live players and her own other heroes stay on the big platform. Her name sits closer to her head.
