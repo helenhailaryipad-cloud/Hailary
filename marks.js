@@ -109,7 +109,7 @@ const Marks = {
   // what still pays today
   today(k) {
     const row = id => { const r = MustDo.list(S, level()).find(x => x.id === id); return !!r && !r.lock && !r.done; };
-    if (k === 'material') return MatDun.due(S, level(), Date.now());
+    if (k === 'material') return MatDun.due(S, level(), Date.now()) || Marks.today('realms');
     if (k === 'challenge') { const d = Challenge.due(S); return d.idle || d.pass || d.obj || d.task || Marks.today('arcade'); }
     if (k === 'team') return WonderProgress.entries(S).left > 0 || Marks.isOpen('mirage') && Mirage.due(S);
     if (k === 'arena') return Ladder.state(S, Date.now()).att > 0;
@@ -245,42 +245,65 @@ const Marks = {
 globalThis.Marks = Marks;
 
 // MARKS_UI
-const MARK_OLD = '.city-notice,.wg-dot,.cu-dot,.pe-dot,.ti-dot,.al-dot,.sk2-dot,.gld-dot,.mu-dot,.gl-dot,.ph-dot,.wu-dot,.fx-dot,i.rc-dot,.sy-dot,.sky-dot,.gm-dot,.gr-dot,.soc-dot,.reina-dot,.pc-dot,.gs-dot,.tm-dot,.rl-badge,.dr-dot,.ah-dot,.ap-dot,.av-dot,.sl-red,.fp-dot,.ra-accd,.sg-bar em,.vw-nav em,.vw-big em,.tl-sky em,.tl-branches em,.tl-pages em,.ww-nav em,.bl-nav em,.ch-tool em,.mbl-bar em,.cat-tabs em,.cat-bar em,.ssv-bar em,.tt2-chips em,.gd-tabs i:empty,.hm-row i:empty,.ra-accgo i:empty';
+const MARK_OLD = '.ah-dot,.al-dot,.ap-dot,.av-dot,.city-notice,.cloud-dot,.cu-dot,.dfl-dot,.dr-dot,.feat-dot,.fp-dot,.fx-dot,.ga-dot,.gl-dot,.gld-dot,.gm-dot,.gq-dot,.gr-dot,.gs-dot,.gw-dot,.job-dot,.loom-dot,.mi-dot,.mu-dot,.pc-dot,.pe-dot,.ph-dot,.ra-accd,.reina-dot,.rl-badge,.sh-dot,.sk2-dot,.skp-dot,.sky-dot,.sl-red,.soc-dot,.sp-dot,.ssv-dot,.sw2-dot,.sy-dot,.th-dot,.ti-dot,.tm-dot,.tp-dot,.tz-dot,.wg-dot,.wu-dot,i.rc-dot,.sg-bar em:empty,.rt-side button em:empty,.vw-nav em:empty,.vw-big em:empty,.tl-sky em:empty,.tl-branches em:empty,.tl-pages em:empty,.ww-nav em:empty,.bl-nav em:empty,.ra-nav em:empty,.tt-side button em:empty,.ch-tool em:empty,.hm-row i:empty,.gd-tabs i:empty,.ra-accgo i:empty,.mbl-bar em:empty,.cat-tabs em:empty,.cat-bar em:empty,.ssv-bar em:empty,.tt2-chips em:empty,.td-cardbtn i:empty,.tq-tabs button em';
 const MARK_SKIP = ['dungeon', 'title', 'heroes', 'heroNew'];
-// the green number on the last button: "+3" = three upgrades with what she has; "+" = something can go in, not a whole level yet
-function markGreen(b, on) {
-  const n = Marks.count(on), t = '+' + (n || ''), old = b.querySelector(':scope>.gn'); if (old?.textContent === t) return; old?.remove();
+// where the dot stands: at the upper right corner of the button's picture, else in the button's own corner, never on its words
+let MARK_D = 13;   // 11 on a phone (stage.css)
+function markSpot(b, k, W, H, cs) {
+  const q = b.getBoundingClientRect(), free = cs.overflowX === 'visible' && cs.overflowY === 'visible' && cs.clipPath === 'none';
+  for (const p of b.querySelectorAll('img,.city-glyph')) {
+    const r = p.getBoundingClientRect(), w = r.width / k, h = r.height / k, cx = (r.left + w * k / 2 - q.left) / k;
+    if (w < 20 || h < 20 || w > W * .97 && W > 90 || Math.abs(cx - W / 2) > Math.max(10, W * .22)) continue;
+    const x = cx + Math.min(w, h * 1.15) / 2 - MARK_D * .7, y = (r.top - q.top) / k - 1;
+    return free ? [x, Math.max(-4, y)] : [Math.min(x, W - MARK_D - 2), Math.max(2, y)];
+  }
+  if (cs.clipPath !== 'none') return [W - MARK_D - 16, 4];   // a cut plate has no corner
+  let x = W - MARK_D - 4, y = 3; const t = document.createTreeWalker(b, 4); let n;
+  while ((n = t.nextNode())) {   // words under the corner: the dot moves up onto the edge
+    if (!n.data.trim()) continue; const g = document.createRange(); g.selectNodeContents(n);
+    if ([...g.getClientRects()].some(r => (r.right - q.left) / k > x - 1 && (r.top - q.top) / k < y + MARK_D - 2)) { x = W - MARK_D + (free ? 3 : -1); y = free ? -5 : 1; break; }
+  }
+  return [x, y];
+}
+function markPlace(b, kind) {
+  let m = b.querySelector(':scope>.mk'); if (!kind) { m?.remove(); return; }
+  if (m && !m.classList.contains('mk-' + kind)) { m.remove(); m = null; }
   const cs = getComputedStyle(b); if (cs.position === 'static') b.style.position = 'relative';
-  b.insertAdjacentHTML('beforeend', `<i class="gn${cs.overflowX === 'visible' && cs.clipPath === 'none' ? '' : ' in'}" aria-hidden="true">${t}</i>`);
+  const q = b.getBoundingClientRect(); if (!q.width) return;
+  const k = q.width / (b.offsetWidth || q.width), W = q.width / k, H = q.height / k, st0 = document.getElementById('stage')?.getBoundingClientRect();
+  let [x, y] = b.matches('.wg-fe,.cu-charm') ? [-4, -5] : b.matches('.gd-bed') ? [W * .78, H * .34] : markSpot(b, k, W, H, cs);   // a feed tile has its count in the right corner
+  if (st0) x = Math.min(x, (st0.right - q.left) / k - MARK_D - 1);
+  const st = `left:${Math.round(x - (parseFloat(cs.borderLeftWidth) || 0))}px;top:${Math.round(y - (parseFloat(cs.borderTopWidth) || 0))}px`;
+  if (!m) { b.insertAdjacentHTML('beforeend', `<i class="mk mk-${kind}" aria-hidden="true"></i>`); m = b.lastElementChild; }
+  if (m.dataset.at !== st) { m.dataset.at = st; m.style.cssText = st; }
 }
 function marksPass() {
   if (typeof S === 'undefined' || !S || typeof document.querySelectorAll !== 'function' || MARK_SKIP.includes(screen)) return;
   // the essence is saved for its Ranking Rush day: the room's Upgrade button stays quiet too
   const held = [...document.querySelectorAll('#main .wg-ess, #main .cu-ess')].some(b => RankRush.held(S, /'i:(\w+)'/.exec(b.getAttribute('onclick') || '')?.[1]));
-  const ask = Marks.look(), GO = /^\s*(Go|Go ›|Go & Upgrade|Power Up)\s*$/, stageRight = (document.getElementById('stage') || document.body).getBoundingClientRect().right;
+  const ask = Marks.look(), GO = /^\s*(Go|Go ›|Go & Upgrade|Power Up)\s*$/, put = [];
   for (const b of document.querySelectorAll('#main button, #main .mg-event, #modal[open] button')) {
-    const on = (b.getAttribute('onclick') || '') + (b.dataset.go ? `'${b.dataset.go}'` : ''), own = b.querySelector(':scope>.mk,:scope>.city-glyph>.mk');
+    const on = (b.getAttribute('onclick') || '') + (b.dataset.go ? `'${b.dataset.go}'` : '');
     const plain = !on || b.hasAttribute('data-back') || b.classList.contains('nt-line') || b.classList.contains('ul-locked') || b.disabled || GO.test(b.textContent) || b.matches('.mu-go,.rr-hint,.gd2-go,.mu-chest:not(.ready),.mu-tlstep:not(.ready),.chat-tool,.ww-orb:not(.due)');
     let kind = '';
-    if (!plain && !b.querySelector(MARK_OLD)) {
+    if (!plain) {
       if (b.classList.contains('mg-event')) kind = Marks.today('arcade') ? 'get' : '';
       else if (b.classList.contains('home-pet') && b.classList.contains('empty')) kind = Marks.spare() ? 'up' : '';
       else if (Marks.actGet.test(on)) kind = /\b(done|off|pale|claimed|got|locked)\b/.test(b.className) ? '' : 'get';
+      else if (b.matches('.bag-best')) kind = 'up';
+      else if (b.matches('.wg-fe,.cu-charm')) kind = b.querySelector('.qf-plus.n:not(.full)') ? 'up' : '';
       else if (held && /^(\w+Upgrade|cuBackUp)\(/.test(on)) kind = '';
       else if (Marks.actUp.test(on)) kind = /\b(off|pale|locked)\b/.test(b.className) ? '' : 'up';
-      else kind = Marks.kindOf(on, ask);
+      else kind = b.querySelector(MARK_OLD) || b.matches('.ra-seal.due') ? 'get' : Marks.kindOf(on, ask);
     }
-    if (kind === 'up' && (Marks.actUp.test(on) || /^\w+/.exec(on)?.[0] in Marks.steps)) { own?.remove(); markGreen(b, on); continue; } b.querySelector(':scope>.gn')?.remove();
-    if (own) { if (kind && own.classList.contains('mk-' + kind)) continue; own.remove(); }
-    if (!kind) continue;
-    const at = b.querySelector(':scope>.city-glyph') || b, cs = getComputedStyle(at);
-    if (cs.position === 'static') at.style.position = 'relative';
-    at.insertAdjacentHTML('beforeend', `<i class="mk mk-${kind}${cs.overflowX === 'visible' && cs.clipPath === 'none' ? '' : ' in'}" aria-hidden="true"></i>`);
-    const m = at.lastElementChild; if (m.getBoundingClientRect().right > stageRight + 1) m.classList.add('in');
+    if (kind || b.querySelector(':scope>.mk')) put.push([b, kind]);
   }
   // "More" carries a mark while anything inside the drawer does
   const more = document.getElementById('city-drawer-toggle'), box = document.getElementById('city-drawer');
-  if (more && box) { const get = box.querySelector('.mk-get,.city-notice'), up = box.querySelector('.mk-up'), k = get ? 'get' : up ? 'up' : '', own = more.querySelector(':scope>.mk'); if (own && !own.classList.contains('mk-' + k)) own.remove(); if (k && !more.querySelector(':scope>.mk')) more.insertAdjacentHTML('beforeend', `<i class="mk mk-${k}" aria-hidden="true"></i>`); }
+  if (more && box) { const l = put.filter(([b]) => box.contains(b)), k = l.some(([, x]) => x === 'get') ? 'get' : l.some(([, x]) => x) ? 'up' : ''; put.push([more, k]); }
+  MARK_D = innerWidth <= 560 ? 11 : 13;
+  for (const [b, k] of put) markPlace(b, k);
 }
+if (typeof addEventListener === 'function') addEventListener('resize', () => marksSoon());
 let markTimer = 0;
 function marksSoon() { if (!markTimer) markTimer = setTimeout(() => { markTimer = 0; marksPass(); }, 90); }
