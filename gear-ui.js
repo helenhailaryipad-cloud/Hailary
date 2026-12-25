@@ -1113,7 +1113,7 @@ function cityGuild(){
  const r=WonderGear,g=r.guildState(S),R=r.guildRules;guildArtVars();bagArtVars();
  const wallet=g?sumChip(gldIcon(5),g.coins,'Guild coins')+sumChip(gldIcon(1),g.contrib,'Contribution'):sumChip(uiIcon('gold'),S.gold,'Gold');
  if(!g){
-  const rows=r.guildList.map(t=>{const lv=r.guildLevel(t.exp).lv;return `<div class="gld-row">${gldCrest(t.crest)}<div><b>${t.name}</b><small>Lv. ${lv} · ${t.members.length+1}/${r.guildCap(lv)} members · AI guild${t.away?' · <b style="color:#b06a00">Guild Master away: the seat is free</b>':''}</small></div><button class="den-gold" onclick="guildJoinPick('${t.id}')">${denPlain}Join</button></div>`}).join('');
+  const rows=r.guildList.map(t=>{const lv=r.guildLevel(t.exp).lv;return `<div class="gld-row">${gldCrest(t.crest)}<div><b>${t.name}</b><small>Lv. ${lv} · ${t.members.length+1}/${r.guildCap(lv)} members · AI guild${t.away?'<br><b style="color:#b06a00">Guild Master away: the seat is free</b>':''}</small></div><button class="den-gold" onclick="guildJoinPick('${t.id}')">${denPlain}Join</button></div>`}).join('');
   $('#main').innerHTML=`<section class="satchel gld gld-p-join" style="background-image:url('${artPath('comp-guild-hall')}')"><div class="satchel-top"><strong>Guild</strong>${wallet}</div>
   <div class="gld-card"><h2>Join a Guild</h2><p>Guild members sign in, donate, study at the Academy and fight the Guild Beast together. Everyone else here is an AI adventurer.</p>${rows}<button class="den-gold gld-found" onclick="guildFound()">${denPlain}${gldCrest(guildCrestPick)}Found a Guild</button></div>
   <div class="satchel-nav well-nav gld-nav"><button data-back aria-label="Back to city" onclick="go('home')">‹</button></div></section>`;
