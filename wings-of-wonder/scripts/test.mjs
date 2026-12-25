@@ -3695,6 +3695,9 @@ console.log('PASS: Upright fields on a phone: the nest has the same room and hol
   {const now=Date.now(),chk=(on,f,n)=>{if(!kind(on))throw Error('Marked while waiting: '+n);f();if(kind(on))throw Error('Clean when done: '+n)};
    chk("ladderGo()",()=>{Ladder.state(S,now);S.arena.att=0;S.arena.at=now},'arena');
    chk("realmGo('gold')",()=>{const v=Realms.state(S);v.used.gold=99;S.realms=v},'realm entries');
+   chk("realmSweep('gem')",()=>{const v=Realms.state(S);v.used.gem=99;S.realms=v},'realm sweep');
+   chk("gardenFriends()",()=>{for(const f of [...W.socialState(S).friends])Garden.friendWater(S,f)},'friends gardens');
+   {const v=Rites.state(S),r=Rites.rite(v.ev.period).id;v.t[r]=Rites.cost*10;chk("ritePull(10)",()=>{v.t[r]=Rites.cost*9},'ten pulls in tickets');chk("ritePull(1)",()=>{v.t[r]=Rites.cost-1},'one pull in tickets');}
    chk("friendGiftAll()",()=>W.giftAll(S),'flowers');if(kind("socialOpen('Friends')")&&!socialDue().requests)throw Error('Friends are clean after the flowers');
    S.xp=WonderProgress.xpAt(60);const L=Blessings.levelGifts.filter(r=>r[0]<=60).length;if(!L||!Marks.actGet.test('blessLevel(20)'))throw Error('Level gifts are marked');
    if(Marks.guild()||Marks.beast()||Marks.guildWar())throw Error('No guild, no guild dots');}
@@ -3706,3 +3709,11 @@ console.log('PASS: Upright fields on a phone: the nest has the same room and hol
  }`,context);
 }
 console.log('PASS: Marks: chests, treats and materials are marked from the dock to the button, an empty bag is not, looking changes nothing.');
+{
+ vm.runInContext(`{
+  const g={mode:'dungeon',crawl:{roomTime:10}};if(foeTire(g)!==1)throw Error('A fresh guardian is not tired');
+  g.crawl.roomTime=FOE_TIRE_AT+10;if(Math.abs(foeTire(g)-2)>1e-9)throw Error('Ten seconds later it takes twice the damage');
+  g.mode='cloud';if(foeTire(g)!==1)throw Error('Cloud War keeps its own clock');g.mode='exp';if(foeTire(g)<=1)throw Error('EXP Forest foes tire too');
+ }`,context);
+}
+console.log('PASS: Guardians tire after a while, so no hall drags on; Cloud War keeps its clock.');

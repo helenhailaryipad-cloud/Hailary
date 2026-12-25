@@ -25863,3 +25863,12 @@ html body[data-screen=cityGameplay] #stage#stage #main .gp-room>.spirit-nav{grid
 
 html body #stage#stage#stage :is(.vw-nav em,.vw-big em,.ch-tool em):empty{right:8%!important;top:-4px!important}
 
+/* Small leftovers (2026-12-25): Star Rites tags on one line (upright and lying iPad), Limited Editions text under its picture on a phone, Learn and Prophecy apart */
+@media (min-width:561px){html body #stage #main .ra-room .ra-orb em{white-space:nowrap;font-size:min(12.5px,2.2cqw)!important;letter-spacing:.02em}}
+@media (max-width:560px){
+ .ed-banner>div{position:static;background:#fffaf0;padding:8px 12px 10px}
+ .ed-banner img{aspect-ratio:3.4/1;object-position:center 30%}
+ html body[data-screen=cityPet] #stage #main .den .den-learn{grid-template-columns:auto auto auto;justify-content:space-between;gap:10px}
+ html body[data-screen=cityPet] #stage #main .den .den-learn .den-gold{min-width:0;width:auto;padding-inline:22px}
+ html body[data-screen=cityPet] #stage #main .den .den-modes button{font-size:14px!important}
+}

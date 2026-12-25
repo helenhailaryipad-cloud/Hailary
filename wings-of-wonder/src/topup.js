@@ -270,10 +270,12 @@ const pearlIcon = (cls = '') => `<img class="pearl-ico ${cls}" src="${artPath('u
 const prismIcon = (cls = '') => `<img class="prism-ico ${cls}" src="${artPath('ui-prism')}" alt="">`;
 const euro = n => '€' + n.toFixed(2);
 function tpLeftClock() { const ms = Math.max(0, Topup.weekEnds() - Date.now()), d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4); return d + 'd ' + String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0'); }
+// small tiles: 128,000 reads 128K
+const tpShort = n => n >= 1e4 ? Math.round(n / 1e3) + 'K' : fmt(n);
 function tpTiles(c) {
   let h = '';
   if (c.prisms) h += `<span class="tp-tile">${prismIcon()}<b>${fmt(c.prisms)}</b></span>`;
-  if (c.pearls) h += `<span class="tp-tile">${pearlIcon()}<b>${fmt(c.pearls)}</b></span>`;
+  if (c.pearls) h += `<span class="tp-tile">${pearlIcon()}<b>${tpShort(c.pearls)}</b></span>`;
   if (c.rite && typeof riteTicket === 'function') h += `<span class="tp-tile">${riteTicket(Rites.rite(Rites.period()))}<b>${fmt(c.rite)}</b></span>`;
   for (const [i, n] of Object.entries(c.items || {})) h += `<span class="tp-tile">${bagIcon(i)}<b>${n}</b></span>`;
   return h;

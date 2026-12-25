@@ -1572,7 +1572,7 @@ function cityPet(){
    }else
   body='<div class="den-stage">'+flank.map((q,i)=>art(q,'den-flank den-flank-'+i)).join('')+'<span class="den-glow"></span>'+art(p,'den-main')+'<h2 class="den-name"><em class="den-'+key+'">'+tag+'</em>'+esc(p.name)+'</h2></div>'
    +'<div class="den-skills"><div><span class="den-orb">'+art(p,'')+'<u>'+rank+'</u></span><small>Deploy</small><b class="den-tag o">Team ATK +'+fmt(atk+rank*5)+'</b><b class="den-tag v">Badge Lv.'+rank+' · +'+rank*5+'</b></div>'
-   +'<div><span class="den-orb den-aura den-'+key+'">✦</span><small>Aura</small><b class="den-tag o">'+kind+'</b><b class="den-tag v">Stars '+stars+'/6 · +'+stars*30+'</b></div></div>'
+   +'<div><span class="den-orb den-aura den-'+key+'">✦</span><small>Aura</small><b class="den-tag o">'+kind+'</b><b class="den-tag v">Stars '+stars+'/6'+(stars?' · +'+stars*30:'')+'</b></div></div>'
    +'<div class="den-level"><span>Lv. '+lv+'</span></div>'
    +'<div class="den-exp"><small>LEVEL</small><span><i style="width:'+lv/cap*100+'%"></i><b>'+lv+' / '+cap+'</b></span>'+(reb?'<em class="den-reborn">✦ Rebirth '+reb+' · ATK +'+Math.round(reb*rules.petRebirthAtk*100)+'%</em>':'')+'</div>'
    +'<div class="den-stats"><span>ATK : <b>'+fmt(atk)+'</b>'+(lv<cap?up(12):'')+'</span><span>BADGE : <b>+'+rank*5+'</b>'+(rank<20?up(5):'')+'</span><span>STARS : <b>+'+stars*30+'</b>'+(stars<6?up(30):'')+'</span><span>TEAM : <b>'+fmt(teamAtk)+'</b></span></div>'

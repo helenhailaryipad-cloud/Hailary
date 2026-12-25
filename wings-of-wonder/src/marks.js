@@ -23,7 +23,10 @@ const Marks = {
     // --- the button at the end of a "get" way ---
     ['get', /summonDo\('(\w+',\d+)\)/, a => { const [k, n] = a.split("',"), W = WonderGear; return (k === 'basic' ? W.bagCount(S, 'wish') : W.summonState(S).orbs || 0) >= +n; }],
     ['get', 'spinBossWheel(', () => { const a = WonderAdventure.wheelToday(S); return a.pending > 0 && a.wheelOpen.length < WonderAdventure.wheel.length; }],
-    ['get', "go('garden')", () => Marks.beds().length > 0],
+    ['get', "go('garden')", () => Marks.beds().length > 0 || Marks.friendBeds() > 0],
+    ['get', 'gardenFriends()', () => Marks.friendBeds() > 0],
+    ['get', /^gardenTab='(beds)'/, () => Marks.beds().length > 0 || Marks.friendBeds() > 0],
+    ['get', /^gardenFriendWater\(/, () => Marks.friendBeds() > 0],
     ['get', /^gardenTap\((\d)\)/, i => Garden.ripe(Garden.state(S).plots[i], Date.now())],
     ['get', /^gardenSeeds\((\d)\)/, i => Marks.beds().includes(+i)],
     ['get', "cityAction('vow'", () => { const v = S.vow; return !v || v.period !== Vow.period() || !v.partner || Vow.goals.some((g, i) => Vow.score(v) >= g.at && !v.goal.includes(i)); }],
@@ -31,6 +34,9 @@ const Marks = {
     ['get', /^huntDraw\((\d)\)/, i => WonderGear.bagCount(S, HuntHall.pools[huntTab].key) >= HuntHall.draws[i][1]],
     ['get', /huntTab='(gear|supreme)'/, k => WonderGear.bagCount(S, HuntHall.pools[k].key) > 0],
     ['get', 'ritePull(1,true)', () => Rites.freeReady(S)],
+    // tickets of the running rite already in hand (2026-12-25): they can be used right now
+    ['get', /^ritePull\((\d+)\)/, n => Marks.tickets(+n)],
+    ['get', "go('rites')", () => Marks.tickets(1)],
     ['get', 'startIsleRound(', () => runsLeft('isle') > 0],
     ['get', /^titleGo\('([\w-]+)'\)/, id => Titles.status(S, id) === 'ready'],
     ['get', "'pact'", () => Pact.due(S)],
@@ -56,6 +62,7 @@ const Marks = {
     // the last button of the way carries the dot too (user, 2026-12-25: "wherever something is to be done, even a little")
     ['get', "launchBattle('dungeon'", () => Marks.today('hunt')],
     ['get', /^realmGo\('(\w+)'\)/, id => Realms.left(S, id) > 0],
+    ['get', /^realmSweep\('(\w+)'\)/, id => Realms.left(S, id) > 0],
     ['get', /^matRaid\(/, () => MatDun.left(S, matPick) > 0],
     ['get', 'startExpDungeon(', () => WonderProgress.entries(S).left > 0],
     ['get', 'mirAsk(', () => Mirage.left(S) > 0],
@@ -109,6 +116,7 @@ const Marks = {
     ['up', "smithTab('Awaken','Enchant')", () => Marks.slots(x => !Forge.lines(S, x).length && !Forge.enchantWhy(S, x))],
     ['up', /fgSlot='(\w+)';forgeEnchantView/, x => !Forge.lines(S, x).length && !Forge.enchantWhy(S, x)],
     ['up', "smithTab('Awaken','Deify')", () => Marks.slots(x => !Forge.deifyWhy(S, x))],
+    ['up', /^gemPut\((\d,'\w+')\)/, a => { const i = +a[0], c = a.slice(3, -1), e = Forge.piece(S, fgSlot), was = Gems.sockets(e)[i]; return Gems.options(S, e, i)[0] === c && +c.slice(1) > (was ? +was.slice(1) : 0); }],
     ['up', 'gemQuick(true', () => Gems.anyBetter(S)],
     ['up', 'gemQuick(false', () => Gems.anyBetter(S, Forge.piece(S, fgSlot)?.uid)],
     ['up', 'petGearUp(', () => Marks.petGearHere()],
@@ -138,6 +146,9 @@ const Marks = {
   actUp: /^(\w+(Upgrade|Ascend|Improve|Feed)|cuCharmUse|mbPlantAll|mbPlant|svSend|tiTier|tiUnlock|cuEnhGo|glEnh|glEssUp|glAdv|glTierUp|agBreak|agBsUp|albumAscend|apparelActivate|advActivate|cuTier|cuBackUp|cuBsUp|cuEnh|cuGearEnh|devourGo|fgEnhance|fgEnhAll|fgAwaken|fgEvolve|fgDeify|fgForge|forgePetBadge|graceUp|guildLearnNow|guildUpNow|loomSpinAll|catLight|mindEnh|mindTemper|mindAdv|mirUp|mrUp|petEvoGo|petFeed|petRebirthGo|starPet|talentLearn|rbwStep|rbwTrial|relicGo|smkEnhance|smkTier|smkCultUp|svStep|tiEnh|tierUpCommit|wingUpGo|wingUpStar|zephyrStep|zephyrEven)\(/,
   actGet: /^(\w+(Claim|ClaimAll|ClaimNow)|blessLevel|claimQuest|claimContract|albumClaimSet|albumClaimMile|bossStep|chIdleTake|chObjTake|chPassTake|chTaskTake|cuPrivClaim|festClaimGo|galaTake|featTake|gardenCollect|gardenCollectAll|gardenShopCollect|ggChestOpen|guildClaimBoss|guildClaimNow|loginIdleTake|mailTake|mbHarvestAll|mindOpenChests|pcExCollect|questClaimAll|rrClaimAll|skpClaimRows|skpClaimTasks|storeGift|svCollectAll|titleActivate|tzOpenAll)\(/,
   // empty open beds she can plant something in
+  // friends' gardens still to water today; pulls paid by tickets or free pulls in hand
+  friendBeds() { const v = Garden.state(S), f = v.today.friends; return Marks.isOpen('garden') ? Math.min(Garden.friendDaily - f.length, (WonderGear.socialState(S).friends || []).filter(id => !f.includes(id)).length) : 0; },
+  tickets(n) { const v = Rites.state(S); return (v.ev.fp || 0) >= n || (v.t[Rites.rite(v.ev.period).id] || 0) >= n * Rites.cost; },
   beds() { const v = Garden.state(S), can = Garden.seeds.some((x, i) => Garden.unlocked(S, i) && S.gold >= x.price); return can ? v.plots.map((p, i) => !p && i < v.open ? i : -1).filter(i => i >= 0) : []; },
   casts() { let q = null; try { q = JSON.parse(localStorage.getItem('moonwater-daily-casts') || 'null'); } catch { /* no storage */ } return q?.day === new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Lisbon' }) ? Math.max(0, 10 - (q.used || 0)) : 10; },   // fishing.html keeps the ten free casts per device, by the Lisbon day
   // what still pays today
@@ -331,7 +342,7 @@ function markPlace(b, kind) {
   const k = q.width / (b.offsetWidth || q.width), W = q.width / k, H = q.height / k, st0 = document.getElementById('stage')?.getBoundingClientRect();
   let [x, y] = b.matches('.wg-fe,.cu-charm') ? [-4, -5] : b.matches('.gd-bed') ? [W * .78, H * .34]
     : b.matches('.city-status') ? [W * .29, H * .1] : markSpot(b.querySelector('.gw-sword') || b, k, W, H, cs, q);   // the hero's portrait; the sword over a stronghold   // a feed tile has its count in the right corner
-  if (st0) x = Math.min(x, (st0.right - q.left) / k - MARK_D - 1);
+  if (st0 && q.right <= st0.right + 8) x = Math.min(x, (st0.right - q.left) / k - MARK_D - 1);
   const st = `left:${Math.round(x - (parseFloat(cs.borderLeftWidth) || 0))}px;top:${Math.round(y - (parseFloat(cs.borderTopWidth) || 0))}px`;
   if (!m) { b.insertAdjacentHTML('beforeend', `<i class="mk mk-${kind}" aria-hidden="true"></i>`); m = b.lastElementChild; }
   if (m.dataset.at !== st) { m.dataset.at = st; m.style.cssText = st; }

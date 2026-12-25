@@ -6806,3 +6806,12 @@ The red dots looked like "a child's rash" to the user. Shown as pictures and ref
 (covers the icons). Chosen: a SMALL red flame with a white heart, no rim, "from afar like a dot with something inside; never bulky", everywhere the dots were (the rules of marks.js are unchanged; notes above that say "dot" mean it).
 18 px, 14 on a phone (`.mk` in stage.css, `MARK_D`), sitting outside the picture's upper right corner. Picture `art-source/ui/mark-flame.png`, written into stage.css as `--mk` by `scripts/build-mark.py`.
 `markSpot` measures the words of a button: the mark never covers a letter. Never make it bigger, never let it move or glow.
+
+## Marks completed, real fight lengths, small leftovers (2026-12-26)
+User: "for now I like it; check everywhere and put it wherever attention is needed; I will see while playing whether it is handy". Every pop-up and ~160 screens were pressed by a script (`pop.js`: opens each window,
+presses every unmarked button, a gain without a cost = a missing flame). Added: friends' gardens (home Garden -> tab -> Friends' gardens -> Water), Realms Sweep, the best gem in a socket's window, Star Rites pulls whose tickets are already in
+hand (`Marks.tickets`). Fixed: in sideways-scrolling strips the flames of hidden tabs piled up at the screen's edge (`markPlace` clamps only a button that is itself on the stage).
+Real Auto fights measured without help (`updateBattle` driven on a virtual clock, heroes of the sim bot and of the next-task walker, Lv. 25-882): strong heroes ~67 s a dungeon (20 s a hall, as she wanted), but a casual Lv. 104 hero needed
+3 minutes and 86 s in the last hall, and a casual Lv. 58 hero lost two of three EXP Forest runs. Now a guardian tires (`foeTire`, world.js): after `FOE_TIRE_AT` 25 s in a hall it takes +10% more damage every second (its blows stay the same,
+so a hero too weak to survive still loses): every hall stays under a minute; EXP Forest foes stand at `EXP_FOE_F` .5 of her level (was .8): never lost in the test. Placeholders.
+Leftovers: Star Rites tags on one line, Limited Editions text under its picture on a phone, pack counts as 128K, Learn / Prophecy apart, "Stars 0/6".
