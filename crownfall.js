@@ -17,7 +17,7 @@ const VALE_FIRST_MARGIN=8;
 // On a phone held upright (2026-12-25) the map stands on its end: 520 x 720 instead of 720 x 520, your side below, the ruby side above,
 // drawn about 40% bigger. The same sites, turned (valeTurn); the painting shows its left meadow (VALE_UP_X = left edge in it).
 const VALE_UP={W:520,H:720},VALE_UP_X=30;
-function valeUpright(){return typeof window!=='undefined'&&window.innerWidth<=560&&window.innerHeight>window.innerWidth}
+function valeUpright(){return typeof fieldUpright==='function'&&fieldUpright(VALE_UP.H)}
 function valeTurn(x,y){return [70+(y-125)*1.2,Math.round(622-(x-85)*.8)]}
 function createVale(stage=0,up=false){
  const level=VALE_MAPS[stage],keeps=level.sites.map(([x0,y0,side,n,type])=>{const [x,y]=up?valeTurn(x0,y0):[x0,y0];return [x,y,side,n,type]}).map(([x,y,side,n,type])=>({x,y,side,n,type,tier:1,recruit:0,pulse:0,hit:0,reload:0}));
@@ -191,7 +191,7 @@ function endVale(won){
  const buttons=[];if(won&&g.stage+1<VALE_MAPS.length)buttons.push(['Next level','gold','replayVale('+(g.stage+1)+')']);
  buttons.push(['Replay',won&&buttons.length?'violet':'gold','replayVale('+g.stage+')'],['Mini Games','violet',"openScreen('games')"]);
  resultShow({win:won,title:won?'Victory!':'Defeat',kicker:'Level '+(g.stage+1)+' · '+VALE_MAPS[g.stage].name,stars,
-  body:(won?artImage('vale-crown','Victory crown','wr-crown'):'')+`<p class="wr-line">Time ${Math.floor(t/60)}:${String(t%60).padStart(2,'0')} · Buildings held ${held} / ${g.keeps.length}${won?' · ★★★ under '+VALE_STARS[0]+' s':''}</p>`+
+  body:(won?artImage('vale-crown','Victory crown','wr-crown'):'')+`<p class="wr-line">Time ${Math.floor(t/60)}:${String(t%60).padStart(2,'0')} · Buildings held ${held} / ${g.keeps.length}${won?'<br>★★★ under '+VALE_STARS[0]+'&nbsp;s':''}</p>`+
    (won&&!paid?PRACTICE_NOTE:won?`<div class="wr-prizes">${tile(uiIcon('gold'),'+450','Gold','#ffcf5a',0)}${tile(uiIcon('pearl'),'+17','Moon Pearls','#8fc4ef',1)}${tile(uiIcon('exp'),'+'+xpFmt(xp),'XP','#8fd0ff',2)}</div>`:'<p class="wr-practice">The ruby army holds the vale. Try another route!</p>'),
   buttons});
 }

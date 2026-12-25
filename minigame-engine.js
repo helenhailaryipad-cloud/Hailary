@@ -355,7 +355,10 @@ const NEST_WIDE={W:720,H:520,L:30,R:690,DL:48,DR:672,FLOOR:[[30,345],[50,372],[7
 const NEST_K=520/720,NEST_TALL_CUT=[118,340],NEST_TALL_H=Math.round(520*NEST_K+2*(NEST_TALL_CUT[1]-NEST_TALL_CUT[0])*520/540*NEST_K);
 const NEST_TALL={W:520,H:NEST_TALL_H,L:30*NEST_K,R:520-30*NEST_K,DL:48*NEST_K,DR:520-48*NEST_K,FLOOR:NEST_WIDE.FLOOR.map(([x,y])=>[x*NEST_K,NEST_TALL_H-(520-y)*NEST_K])};
 let NEST=NEST_WIDE;
-function nestPick(){NEST=typeof window!=='undefined'&&window.innerWidth<=560&&window.innerHeight>window.innerWidth?NEST_TALL:NEST_WIDE;return NEST}
+// An upright screen gets the tall field: every phone, and an iPad where the tall field is drawn at least as big as the wide one (2026-12-25). `room` = what the title and buttons need.
+const FIELD_ROOM=220;
+function fieldUpright(ratio){if(typeof window==='undefined')return false;const w=window.innerWidth,h=window.innerHeight;return w<=560?h>w:(h-FIELD_ROOM)/ratio>w/720}
+function nestPick(){NEST=fieldUpright(NEST_TALL_H)?NEST_TALL:NEST_WIDE;return NEST}
 function nestDropX(x,r){return Math.max(NEST.DL+r,Math.min(NEST.DR-r,x))}
 function nestHit(x,y,r){if(x-r<NEST.L||x+r>NEST.R)return true;for(let i=1;i<NEST.FLOOR.length;i++){const [ax,ay]=NEST.FLOOR[i-1],[bx,by]=NEST.FLOOR[i],dx=bx-ax,dy=by-ay,u=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy)));if(Math.hypot(x-ax-u*dx,y-ay-u*dy)<r)return true}return false}
 function nestFloorY(x,r){let lo=60,hi=NEST.H+20;if(nestHit(x,lo,r))return lo;for(let i=0;i<22;i++){const m=(lo+hi)/2;if(nestHit(x,m,r))hi=m;else lo=m}return lo}
