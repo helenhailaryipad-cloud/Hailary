@@ -6654,3 +6654,8 @@ Live players and her own other heroes stay on the big platform. Her name sits cl
 Dock and tools (same day, user photo from the iPad at Lv. 14: captions fell below the bottom bar, buttons packed to the left, the pet discs lay on each other; Chromium did not show the fallen captions): the home
 dock is a flex row, its open buttons (5-7) share the whole width, picture and caption are absolutely placed inside each button (never rely on how a browser centres a `<button>`'s content: Safari differs);
 Auto / Mount and the three pet discs have rows of their own with a 6 px gap. CSS "Bottom dock, fixed places" at the end of `stage.css`.
+Nobody leaves the island (same day, user: "some stand in the centre of the islands, others at the side: one sees at once that it is a bug"): the rounds over the islands (`LiveFig.round`) are gone; everyone
+stands exactly on the rosette, only the wings beat. Foot line = the middle between the outermost feet (`nbBox`), all looks and mounts checked. Do not bring back figures hovering beside their island.
+More players than islands (same day, user asked): `Together.seat` (place.js): beside her on the platform 3 others (phone 2; her own heroes first, then whoever came first, nobody loses a place), the next
+ones each on an island (4, phone 3; live names light blue, AI white), AI adventurers only on islands left over. Beyond that the islands change people every 40 s and a pill "+n more here" opens the list of
+everyone in the place (`tgCrowd`, tap = card). Up to 40 players per place (`Together.max`, server `/api/place` slice 40). Dock captions share one line (`--dcap`).

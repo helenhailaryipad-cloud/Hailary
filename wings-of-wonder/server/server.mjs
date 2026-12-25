@@ -283,7 +283,7 @@ const routes = {
   'POST /api/place': (req, b) => {
     const a = auth(req), slot = slotOf(b.slot), t = now(); leaseOk(a.id, slot, b.lease); const st = cleanPlace(b.st), id = a.id + ':' + slot;
     if (st) { st.n = String(summaryOf(charRow(a.id, slot)).name || 'Traveller').slice(0, 24); PLACE.set(id, { at: t, acct: a.id, st }); } for (const [k, v] of PLACE) if (t - v.at > 9000) PLACE.delete(k);
-    return { others: st ? [...PLACE].filter(([k, v]) => k !== id && v.st.pl === st.pl).slice(0, 12).map(([k, v]) => ({ id: k, mine: v.acct === a.id, st: v.st })) : [] };
+    return { others: st ? [...PLACE].filter(([k, v]) => k !== id && v.st.pl === st.pl).slice(0, 40).map(([k, v]) => ({ id: k, mine: v.acct === a.id, st: v.st })) : [] };
   },
   // Sky Rally: one health pool per appearance. Each fighter reports its own running damage total (only ever raised); the reply
   // is everyone else's damage and how many gathered, so every device takes the same amount off the same boss.
