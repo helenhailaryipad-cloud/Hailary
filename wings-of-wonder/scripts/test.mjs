@@ -77,7 +77,7 @@ vm.runInContext(fs.readFileSync('src/powerhall.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/treasure.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/levelrace.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/defenselobby.js','utf8'),context);
-vm.runInContext(fs.readFileSync('src/mustdo.js','utf8'),context);vm.runInContext(fs.readFileSync('src/achieve.js','utf8'),context);vm.runInContext(fs.readFileSync('src/nexttask.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/mustdo.js','utf8'),context);vm.runInContext(fs.readFileSync('src/achieve.js','utf8'),context);vm.runInContext(fs.readFileSync('src/nexttask.js','utf8'),context);vm.runInContext(fs.readFileSync('src/marks.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/topup.js','utf8'),context);vm.runInContext(fs.readFileSync('src/skypass.js','utf8'),context);
 vm.runInContext(`{const s=defaults(),r=WonderGear;const v=Titans.data(s),rs=v.rs;r.bagAdd(s,'rosePouch',2);const out=r.useBagItem(s,'rosePouch',2);if(!out.ok||Titans.data(s).rs!==rs+40||!out.gains.some(g=>g.kind==='rose'&&g.n===40))throw Error('Rose Shard Bundle');
  if(!Rites.rareOf(Rites.list[2]).includes('rosePouch')||Rites.rareOf(Rites.list[0]).includes('rosePouch')||Titans.shopBuy&&Titans.shopBuy(s,'shard')||Titans.realmLoot.fallen.rs||Titans.realmLoot.wraith.rs)throw Error('Rose Shards only from Star Rites');console.log('PASS Rose Shards only from Star Rites')}`,context);
@@ -3664,3 +3664,22 @@ vm.runInContext(`{
  for(let s=0;s<VALE_MAPS.length;s++){const w=createVale(s),g=createVale(s,true);if(g.W!==520||w.W!==720||g.keeps.length!==w.keeps.length)throw Error('sizes');g.keeps.forEach((a,i)=>{if(a.x<45||a.x>475||a.y<140||a.y>690||a.n!==w.keeps[i].n)throw Error('a building inside the field '+[s,i,a.x,a.y]);g.keeps.forEach((b,j)=>{if(j>i&&Math.abs(a.x-b.x)<70&&Math.abs(a.y-b.y)<85)throw Error('buildings stand apart '+[s,i,j])})});const mine=Math.min(...g.keeps.filter(k=>k.side===1).map(k=>k.y)),foe=Math.max(...g.keeps.filter(k=>k.side===2).map(k=>k.y));if(!(mine>foe))throw Error('yours below, theirs above '+s)}
 }`,vc)}
 console.log('PASS: Upright fields on a phone: the nest has the same room and holds the eggs, Vale buildings stand apart, your side below.');
+
+// Marks (src/marks.js): whatever can be taken or upgraded is marked, nothing else is; every rule runs; looking never changes the save.
+{
+ vm.runInContext(`{
+  const keep=S,ks=screen;S=JSON.parse(JSON.stringify(defaults()));screen='cityBag';const W=WonderGear;W.state(S);S.gold=1e6;
+  const kind=on=>{Marks.stale();return Marks.kindOf(on)},gone=id=>{const n=W.bagCount(S,id);if(n)W.bagTake(S,id,n)};
+  for(const i of W.bagItems)gone(i.id);
+  if(kind("cityBagFilter='Common';cityBag()"))throw Error('An empty bag has no mark');
+  W.bagAdd(S,'chest1',2);if(kind("cityBagFilter='Common';cityBag()")!=='get'||kind("bagSortOpen()")!=='get')throw Error('A chest to open is marked');
+  if(Marks.feed(S.dragon))throw Error('No treats, no mark');W.bagAdd(S,'petTreat',50);
+  if(!Marks.feed(S.dragon)||kind("cityAction('cityPet','Pet')")!=='up'||kind("petMode='Feeding';cityPet()")!=='up')throw Error('Treats and gold mark the pet all the way');
+  W.bagAdd(S,'awakenCore',50);Marks.errors={};Marks.stale();const before=JSON.stringify(S);
+  const ask=Marks.look();Marks.rules.forEach(([k,p],i)=>{if(typeof p==='string')ask(i)});for(const i of W.bagItems)Marks.kindOf("bagOpen('i:"+i.id+"')",ask);
+  if(JSON.stringify(S)!==before)throw Error('Looking for marks changed the save');
+  const bad=Object.entries(Marks.errors).filter(([,m])=>!/document|querySelector|\\$/.test(m));if(bad.length)throw Error('Mark rules fail: '+JSON.stringify(bad));
+  S=keep;screen=ks;Marks.stale();
+ }`,context);
+}
+console.log('PASS: Marks: chests, treats and materials are marked from the dock to the button, an empty bag is not, looking changes nothing.');

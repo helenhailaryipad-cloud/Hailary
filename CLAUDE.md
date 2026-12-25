@@ -6750,3 +6750,14 @@ Same walker (`walk2.js`: waits for scenes, moves the clock to the next day when 
 - The next-task line only names what can be done NOW (`NextTask.doable`: attempts left, a stage within her power, an open war, free realm entries); its looks at other systems work on copies of the save.
   Gear halls: "Not yet" offers the highest lower tier that is ready.
 - Must-Do, Timed, Missed and Wayfarer lists: rows of locked systems last and without a red dot (`MustDo.shut`); better gear is suggested only from +2% power.
+
+## Marks: whatever can be taken or upgraded is marked (2026-12-25)
+User: "the game runs on auto, nobody remembers what was received and which materials are there; if something can be upgraded or taken, always mark it; the mark can be
+our own, more interesting". `src/marks.js` (`Marks`, UI below `MARKS_UI`, CSS "Marks" at the end of `stage.css`): one still winged jewel, inline SVG: ruby "!" (`mk-get`) = take / open it,
+emerald arrow (`mk-up`) = an upgrade can be done now. All old dots of the rooms (`.wg-dot`, `.cu-dot`, `.city-notice` ...) are drawn as the same jewel.
+- `marksPass` runs after every redraw (the #main observer, `popInk` for pop-ups) and reads each button's onclick: `Marks.rules` [kind, what the onclick contains, due()] marks the whole way: dock -> tab -> tile;
+  `actUp` / `actGet` = the action buttons themselves (rooms disable them when nothing can be done, so an enabled one is ready). New system: add a rule; a new always-enabled action button must NOT go into `actUp`, give it a rule.
+- Rules look at a COPY of the save (`look()`): state() functions fill in fields, and that must not happen by looking. On home the answers are kept until `save()` or 30 s. Never pulses. Locked systems are not marked.
+- Must-Do's Go buttons and chests not reached yet carry no mark. Drawer: Synthesize and Titles had the marks of Summon and Treasure Hunt.
+- Checked by pressing every marked button until the mark was gone (Lv. 104 and Lv. 882 saves).
+Same day: the four right home icons stand two by two when a lying iPad has no room (`rx-two`; Moonpool lay under Daily).
