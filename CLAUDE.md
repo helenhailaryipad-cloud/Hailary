@@ -6783,3 +6783,9 @@ User photo of the reference's Gameplay page (every tab with attempts left carrie
 today; marked: home Gameplay, Hunting, Cloud War (window open and a rewarded defender left), Isle Expedition, Mini Games (the event game's two runs), every Gameplay tab, each Material dungeon, each hall card.
 No "!" is drawn anywhere any more (Material strip, Dragon Resonance, the hunt hall's red number badges are the sign too). Gameplay -> Challenge held one lone Mini Games button: it has two cards now, Chapter map and
 Mini Games (`challengeCards`). Gameplay pages were wider than a phone (cut at the right).
+
+## Outside and inside agree (2026-12-25)
+User photo of the reference's More drawer full of marks. Every home icon, dock button and drawer item was opened by a script and compared: a mark outside means a marked thing inside, and the other way round
+(scratch `inout.js`). Added: drawer Gallery (stars, evolution), Assist (an empty place), Synthesize (gems, pet copies, companion gear, runes), empty garden beds, Blossom Vow without a partner, Summon / Star Rites /
+Treasure Hunt / Gear Hunt / Isle / Boss Roulette buttons themselves. Holiday Shop and Limited no longer call: an advert is not something to do. A plain "Go" button never carries the sign. All the small red dots
+under other names (`.ch-tool em`, `.ww-nav em`, `.vw-nav em`, `.bw-spin.due` ...) are the same sign (last block of "Marks" in stage.css). A new dot: use `<i class="mk">`, never a class of its own.

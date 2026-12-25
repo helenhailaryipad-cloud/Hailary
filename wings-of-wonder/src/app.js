@@ -1539,10 +1539,8 @@ function cityDue(icon){try{switch(icon){
  case 'gacha':return Rites.freeReady(S)||Rites.picksOpen(S)>0;
  case 'fest':return Topup.festDue(S);
  case 'bag':return typeof gearBetter==='function'&&gearBetter()>0;
- case 'rush':return typeof RankRush!=='undefined'&&RankRush.due(S);
+ case 'rush':return typeof RankRush!=='undefined'&&(RankRush.due(S)||RankRush.canUse(S));
  case 'hunt':return typeof HuntHall!=='undefined'&&HuntHall.due(S);
- case 'season':return typeof Season!=='undefined'&&Season.due(S);
- case 'edition':return typeof Editions!=='undefined'&&Editions.due(S);
  case 'skypass':return typeof SkyPass!=='undefined'&&SkyPass.due(S);
  case 'rally':return typeof SkyRally!=='undefined'&&SkyRally.due(S);
  case 'shop':return typeof Store!=='undefined'&&Store.due(S);

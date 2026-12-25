@@ -3086,10 +3086,10 @@ function synthHubRows(){
  const spares=Object.values(S.petSpares||{}).reduce((a,n)=>a+(Number.isInteger(n)?n:0),0);
  let comp=false;try{comp=typeof CompUp!=='undefined'&&CompUp.synthOptions(S).some(o=>o.n>=3)}catch{}
  return [
-  ['forge-gemR1','Gems','Three gems of one level make one of the next level.',false,"gmKind=gmKind||'R';forgeGo('Gem','Synthesize')"],
+  ['forge-gemR1','Gems','Three gems of one level make one of the next level.',typeof Marks!=='undefined'&&Marks.gemSynth(),"gmKind=gmKind||'R';forgeGo('Gem','Synthesize')"],
   ['forge-petTreat','Pet copies','Six spare copies of one rarity make a random pet of the next.',spares>=6,"petOpen('Synthesize')"],
   ['forge-compStone','Companion gear','Three pieces of one tier and quality make one of the next quality.',comp,"companionKeyNext='mount';go('cityCompanion');setTimeout(()=>{try{cuSynthPop('mount')}catch(e){}},80)"],
-  ['forge-titanKey','Titan runes','Stones of one quality merge into a finer rune.',false,"titanOpen('synth','home')"]
+  ['forge-titanKey','Titan runes','Stones of one quality merge into a finer rune.',typeof Titans!=='undefined'&&typeof tiSynDue==='function'&&tiSynDue(),"titanOpen('synth','home')"]
  ];
 }
 function citySynth(){

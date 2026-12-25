@@ -746,6 +746,7 @@ const tiIco = (k, q, cls = '') => `<i class="ti-ico ${cls}" style="background-im
 const tiPas = (n, cls = '') => `<i class="ti-pas ${cls}" style="background-image:url('${artPath('titan-passives')}');background-position:${(n % 4) / 3 * 100}% ${Math.floor(n / 4) / 2 * 100}%"></i>`;
 const tiTool = n => `<i class="ti-tl" style="background-image:url('${artPath('titan-tools')}');background-position:${(n % 4) / 3 * 100}% ${Math.floor(n / 4) * 100}%"></i>`;
 const tiItem = n => `<i class="ti-it" style="background-image:url('${artPath('titan-items')}');background-position:${(n % 3) / 2 * 100}% ${Math.floor(n / 3) * 100}%"></i>`;
+function tiSynDue() { return !!S.titans && Array.from({ length: 11 }, (_, i) => i + 1).some(q => [1, 2, 3].some(t => Titans.synthCount(S, q, t) > 0)); }
 function tiShapeSvg(s, r = 0, col = '#8a6bd6') {
   const c = Titans.shape(s, r), w = Math.max(...c.map(p => p[0])) + 1, h = Math.max(...c.map(p => p[1])) + 1, u = 10, m = Math.max(w, h);
   return `<svg class="ti-shp" viewBox="0 0 ${m * u} ${m * u}" aria-hidden="true">${c.map(([x, y]) => `<rect x="${x * u + (m - w) * u / 2 + .8}" y="${y * u + (m - h) * u / 2 + .8}" width="${u - 1.6}" height="${u - 1.6}" rx="2" fill="${col}"/>`).join('')}</svg>`;

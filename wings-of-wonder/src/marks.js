@@ -9,15 +9,30 @@ const Marks = {
   // [kind, what the onclick contains (string, or RegExp with one group passed to due), due()]
   rules: [
     // --- home dock and drawer ---
-    ['get', "'cityBag'", () => Marks.openable() > 0 || Marks.better()],
+    ['get', "'cityBag'", () => Marks.anyOpen() || Marks.better() || Marks.materials().some(id => Marks.itemUp(id))],
     ['up', "'cityPet'", () => Marks.pets()],
     ['up', "'cityCompanion'", () => CompUp.due(S)],
     ['up', "'citySkin'", () => SKIN_ROOMS.some(q => Marks.isOpen(q.unl) && q.R().due(S))],
     ['up', "'cityForge'", () => Marks.forge()],
-    ['get', "'character'", () => titleDue()],
+    ['get', "'character'", () => titleDue() || Marks.fashion()],
     ['up', "'fashion'", () => Marks.fashion()],
     ['up', "'citySynth'", () => Marks.synth()],
     ['up', "'citySkill'", () => Talents.left(S) > 0],
+    ['up', "'petGallery'", () => Marks.owned().some(id => Marks.star(id)) || PetEvo.due(S)],
+    ['up', "'petAssist'", () => Marks.assist()],
+    // --- the button at the end of a "get" way ---
+    ['get', /summonDo\('(\w+',\d+)\)/, a => { const [k, n] = a.split("',"), W = WonderGear; return (k === 'basic' ? W.bagCount(S, 'wish') : W.summonState(S).orbs || 0) >= +n; }],
+    ['get', 'spinBossWheel(', () => { const a = WonderAdventure.wheelToday(S); return a.pending > 0 && a.wheelOpen.length < WonderAdventure.wheel.length; }],
+    ['get', "go('garden')", () => Marks.beds().length > 0],
+    ['get', /^gardenTap\((\d)\)/, i => Garden.ripe(Garden.state(S).plots[i], Date.now())],
+    ['get', /^gardenSeeds\((\d)\)/, i => Marks.beds().includes(+i)],
+    ['get', "cityAction('vow'", () => { const v = S.vow; return !v || v.period !== Vow.period() || !v.partner || Vow.goals.some((g, i) => Vow.score(v) >= g.at && !v.goal.includes(i)); }],
+    ['get', /^(thRoll|thDigPop)\(/, () => Treasure.due(S)],
+    ['get', /^huntDraw\((\d)\)/, i => WonderGear.bagCount(S, HuntHall.pools[huntTab].key) >= HuntHall.draws[i][1]],
+    ['get', /huntTab='(gear|supreme)'/, k => WonderGear.bagCount(S, HuntHall.pools[k].key) > 0],
+    ['get', 'ritePull(1,true)', () => Rites.freeReady(S)],
+    ['get', 'startIsleRound(', () => runsLeft('isle') > 0],
+    ['get', /^titleGo\('([\w-]+)'\)/, id => Titles.status(S, id) === 'ready'],
     ['get', "'pact'", () => Pact.due(S)],
     ['get', "'album'", () => Album.due(S)],
     ['get', "'titles'", () => titleDue()],
@@ -41,7 +56,7 @@ const Marks = {
     ['get', 'bagSortOpen(', () => Marks.openable() > 0],
     ['up', "'cityCraft'", () => craftDotAny(3)],
     ['up', "'cityDevour'", () => devourSafe().length > 0],
-    ['get', "cityBagFilter='Common'", () => Marks.openable() > 0],
+    ['get', "cityBagFilter='Common'", () => Marks.anyOpen()],
     ['up', "cityBagFilter='Materials'", () => Marks.materials().some(id => Marks.itemUp(id))],
     ['up', "cityBagFilter='Pet'", () => WonderGear.bagItems.some(i => i.pet && (Marks.canOpen(i.id) || Marks.itemUp(i.id)))],
     ['get', /bagOpen\('i:(\w+)'\)/, id => Marks.inBag() && Marks.canOpen(id)],
@@ -87,7 +102,9 @@ const Marks = {
   ],
   // The last step: the button that does it. Rooms disable it when it cannot be done, so an enabled one is ready.
   actUp: /^(\w+(Upgrade|Ascend|Improve|Feed)|cuCharmUse|mbPlantAll|mbPlant|svSend|tiTier|tiUnlock|cuEnhGo|glEnh|glEssUp|glAdv|glTierUp|agBreak|agBsUp|albumAscend|apparelActivate|advActivate|cuTier|cuBackUp|cuBsUp|cuEnh|cuGearEnh|devourGo|fgEnhance|fgEnhAll|fgAwaken|fgEvolve|fgDeify|fgForge|forgePetBadge|graceUp|guildLearnNow|guildUpNow|loomSpinAll|catLight|mindEnh|mindTemper|mindAdv|mirUp|mrUp|petEvoGo|petFeed|petRebirthGo|starPet|talentLearn|rbwStep|rbwTrial|relicGo|smkEnhance|smkTier|smkCultUp|svStep|tiEnh|tierUpCommit|wingUpGo|wingUpStar|zephyrStep|zephyrEven)\(/,
-  actGet: /^(\w+(Claim|ClaimAll|ClaimNow)|albumClaimSet|albumClaimMile|chIdleTake|chObjTake|chPassTake|chTaskTake|cuPrivClaim|festClaimGo|galaTake|featTake|gardenCollect|gardenCollectAll|gardenShopCollect|ggChestOpen|guildClaimBoss|guildClaimNow|loginIdleTake|mailTake|mbHarvestAll|mindOpenChests|pcExCollect|questClaimAll|rrClaimAll|skpClaimRows|skpClaimTasks|storeGift|svCollectAll|titleActivate|tzOpenAll)\(/,
+  actGet: /^(\w+(Claim|ClaimAll|ClaimNow)|albumClaimSet|albumClaimMile|bossStep|chIdleTake|chObjTake|chPassTake|chTaskTake|cuPrivClaim|festClaimGo|galaTake|featTake|gardenCollect|gardenCollectAll|gardenShopCollect|ggChestOpen|guildClaimBoss|guildClaimNow|loginIdleTake|mailTake|mbHarvestAll|mindOpenChests|pcExCollect|questClaimAll|rrClaimAll|skpClaimRows|skpClaimTasks|storeGift|svCollectAll|titleActivate|tzOpenAll)\(/,
+  // empty open beds she can plant something in
+  beds() { const v = Garden.state(S), can = Garden.seeds.some((x, i) => Garden.unlocked(S, i) && S.gold >= x.price); return can ? v.plots.map((p, i) => !p && i < v.open ? i : -1).filter(i => i >= 0) : []; },
   casts() { let q = null; try { q = JSON.parse(localStorage.getItem('moonwater-daily-casts') || 'null'); } catch { /* no storage */ } return q?.day === new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Lisbon' }) ? Math.max(0, 10 - (q.used || 0)) : 10; },   // fishing.html keeps the ten free casts per device, by the Lisbon day
   // what still pays today
   today(k) {
@@ -110,6 +127,7 @@ const Marks = {
   inBag() { return screen === 'cityBag' && !$('#modal').open; },
   kinds: ['Chest', 'Treasure', 'Bundle', 'Experience', 'Selectable Chest'], ids: ['sealbag', 'petegg'],
   canOpen(id) { const i = WonderGear.bagItemById[id]; return !!i && WonderGear.bagCount(S, id) > 0 && (Marks.kinds.includes(i.kind) || Marks.ids.includes(id)); },
+  anyOpen() { return WonderGear.bagItems.some(i => !i.pet && Marks.canOpen(i.id)); },
   openable() { return WonderGear.bagItems.filter(i => (BAG_OPEN_KINDS.includes(i.kind) || BAG_OPEN_IDS.includes(i.id)) && WonderGear.bagCount(S, i.id) > 0).reduce((n, i) => n + WonderGear.bagCount(S, i.id), 0); },
   better() { return gearBetter() > 0; },
   materials() { return WonderGear.bagItems.filter(i => i.mat && WonderGear.bagCount(S, i.id) > 0).map(i => i.id); },
@@ -155,7 +173,8 @@ const Marks = {
   star(id) {
     const W = WonderGear, p = item(id); if (!W.familiarById?.[id] && !/^d(\d\d?)$/.test(id)) return false;
     if (!S.owned.includes(id)) return W.petShards(S, id) >= W.petShardNeed;
-    if (/^d[0-3]$/.test(id) || p?.rarity === 'Mythic') return false;
+    if (p?.rarity === 'Mythic') return false; if (id === 'd1') return (S.emberStars || 0) < 6 && (S.emberShards || 0) >= W.emberCost(S);
+    if (/^d[023]$/.test(id)) { const n = S.petStars?.[id] || 0; return n < 6 && (W.state(S).materials?.shard || 0) >= 10 * (n + 1); }
     const c = W.petStarCost(S, id); return c !== null && W.petStarFund(S, id) >= c;
   },
   badge(id) { const W = WonderGear; return S.owned.includes(id) && W.badgeRank(S, id) < 20 && W.bagCount(S, 'badgeOre') >= W.badgeCost(S, id); },
@@ -169,8 +188,8 @@ const Marks = {
   gemSynth(one) { return (one ? [one] : ['R', 'S', 'W', 'G']).some(k => Array.from({ length: WonderGear.gemRules.maxLv - 1 }, (_, i) => i + 1).some(lv => !Gems.synthWhy(S, k, lv))); },
   awaken() { return Marks.slots(x => !Forge.awakenWhy(S, x) || !Forge.evoWhy(S, x) || !Forge.deifyWhy(S, x) || !Forge.lines(S, x).length && !Forge.enchantWhy(S, x)); },
   forge() { return cityDue('upgrade') || Gems.anyBetter(S) || Marks.gemSynth() || Marks.awaken() || Marks.slots(x => !Forge.setWhy(S, x, Math.min(3, Forge.level(S, x)))); },
-  fashion() { return Marks.isOpen('relics') && Relics.due(S) || Marks.isOpen('wings') && WingUp.due(S); },
-  synth() { return Marks.gemSynth(); },
+  fashion() { return Apparel.due(S) || Marks.isOpen('relics') && Relics.due(S) || Marks.isOpen('wings') && WingUp.due(S); },
+  synth() { return synthHubRows().some(r => r[3]); },
   academy() { const W = WonderGear, g = W.guildState(S); return !!g && W.guildAcademy.some(a => (g.academy[a.key] || 0) < W.guildAcademyCap(g.lv) && g.contrib >= W.guildAcademyCost(g.academy[a.key] || 0)); },
   // On home the answers are kept until the save changes (`save()` calls `stale`) or for half a minute: home redraws its clocks every second and asking
   // every system each time cost ~50 ms on a late save.
@@ -226,7 +245,7 @@ const Marks = {
 globalThis.Marks = Marks;
 
 // MARKS_UI
-const MARK_OLD = '.city-notice,.wg-dot,.cu-dot,.pe-dot,.ti-dot,.al-dot,.sk2-dot,.gld-dot,.mu-dot,.gl-dot,.ph-dot,.wu-dot,.fx-dot,i.rc-dot,.sy-dot,.sky-dot,.gm-dot,.gr-dot,.soc-dot,.reina-dot,.pc-dot,.gs-dot,.tm-dot,.rl-badge,.dr-dot';
+const MARK_OLD = '.city-notice,.wg-dot,.cu-dot,.pe-dot,.ti-dot,.al-dot,.sk2-dot,.gld-dot,.mu-dot,.gl-dot,.ph-dot,.wu-dot,.fx-dot,i.rc-dot,.sy-dot,.sky-dot,.gm-dot,.gr-dot,.soc-dot,.reina-dot,.pc-dot,.gs-dot,.tm-dot,.rl-badge,.dr-dot,.ah-dot,.ap-dot,.av-dot,.sl-red,.fp-dot,.ra-accd,.sg-bar em,.vw-nav em,.vw-big em,.tl-sky em,.tl-branches em,.tl-pages em,.ww-nav em,.bl-nav em,.ch-tool em,.mbl-bar em,.cat-tabs em,.cat-bar em,.ssv-bar em,.tt2-chips em,.gd-tabs i:empty,.hm-row i:empty,.ra-accgo i:empty';
 const MARK_SKIP = ['dungeon', 'title', 'heroes', 'heroNew'];
 // the green number on the last button: "+3" = three upgrades with what she has; "+" = something can go in, not a whole level yet
 function markGreen(b, on) {
@@ -238,13 +257,14 @@ function marksPass() {
   if (typeof S === 'undefined' || !S || typeof document.querySelectorAll !== 'function' || MARK_SKIP.includes(screen)) return;
   // the essence is saved for its Ranking Rush day: the room's Upgrade button stays quiet too
   const held = [...document.querySelectorAll('#main .wg-ess, #main .cu-ess')].some(b => RankRush.held(S, /'i:(\w+)'/.exec(b.getAttribute('onclick') || '')?.[1]));
-  const ask = Marks.look(), stageRight = (document.getElementById('stage') || document.body).getBoundingClientRect().right;
-  for (const b of document.querySelectorAll('#main button, #modal[open] button')) {
+  const ask = Marks.look(), GO = /^\s*(Go|Go ›|Go & Upgrade|Power Up)\s*$/, stageRight = (document.getElementById('stage') || document.body).getBoundingClientRect().right;
+  for (const b of document.querySelectorAll('#main button, #main .mg-event, #modal[open] button')) {
     const on = (b.getAttribute('onclick') || '') + (b.dataset.go ? `'${b.dataset.go}'` : ''), own = b.querySelector(':scope>.mk,:scope>.city-glyph>.mk');
-    const plain = !on || b.hasAttribute('data-back') || b.classList.contains('nt-line') || b.classList.contains('ul-locked') || b.disabled || b.matches('.mu-go,.rr-hint,.gd2-go,.mu-chest:not(.ready),.mu-tlstep:not(.ready),.chat-tool,.ww-orb:not(.due)');
+    const plain = !on || b.hasAttribute('data-back') || b.classList.contains('nt-line') || b.classList.contains('ul-locked') || b.disabled || GO.test(b.textContent) || b.matches('.mu-go,.rr-hint,.gd2-go,.mu-chest:not(.ready),.mu-tlstep:not(.ready),.chat-tool,.ww-orb:not(.due)');
     let kind = '';
     if (!plain && !b.querySelector(MARK_OLD)) {
-      if (b.classList.contains('home-pet') && b.classList.contains('empty')) kind = Marks.spare() ? 'up' : '';
+      if (b.classList.contains('mg-event')) kind = Marks.today('arcade') ? 'get' : '';
+      else if (b.classList.contains('home-pet') && b.classList.contains('empty')) kind = Marks.spare() ? 'up' : '';
       else if (Marks.actGet.test(on)) kind = /\b(done|off|pale|claimed|got|locked)\b/.test(b.className) ? '' : 'get';
       else if (held && /^(\w+Upgrade|cuBackUp)\(/.test(on)) kind = '';
       else if (Marks.actUp.test(on)) kind = /\b(off|pale|locked)\b/.test(b.className) ? '' : 'up';
