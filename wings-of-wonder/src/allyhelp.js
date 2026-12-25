@@ -191,7 +191,7 @@ function showAllyHelp() {
     const cards = AllyHelp.list(S, Date.now(), c.lv, c.tier).map(r => {
       const pct = Math.round(r.chance * 100), tone = pct >= 70 ? 'ok' : pct >= 45 ? 'mid' : 'low';
       return `<div class="ah-card ${r.done ? 'done' : ''}"><span class="ah-who">${allyFace(r.id)}<i class="ah-ai">AI</i></span>
-        <div class="ah-txt"><b>${esc(r.name)}${r.guild ? ' <small class="ah-gtag">Guild</small>' : ''}</b><small>needs help with</small><strong>T${r.d.tier} ${esc(r.d.boss)}</strong><em>Recommended Lv. ${r.d.recommended} · <u class="${tone}">win ${pct}%</u></em></div>
+        <div class="ah-txt"><b>${esc(r.name)}${r.guild ? ' <small class="ah-gtag">Guild</small>' : ''}</b><small>needs help with</small><strong>T${r.d.tier} ${esc(r.d.boss)}</strong><em>Lv. ${r.d.recommended} · <u class="${tone}">win ${pct}%</u></em></div>
         <span class="ah-boss"><img src="${artPath(r.d.art || r.d.id)}" alt=""></span>
         ${r.done ? '<i class="ah-stamp">Helped</i>' : `<button class="ah-gold" onclick="allyHelpGo(${r.k})">${denPlain}Help</button>`}</div>`;
     }).join('');

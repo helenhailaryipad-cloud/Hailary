@@ -6714,3 +6714,12 @@ a new upgrade room uses `whyGet` and never a sentence like "X (Gameplay, Materia
 Also: Harvest Pairs ends in the shared `resultShow`; Jungle Trek's prizes wrap on a phone; Contest / Mark / SVIP / Wish Market / Friendship stores
 bought from and cleaned (discount tags, picture sizes, light tiles); Tier-up shows the real power gain; Pets Gallery no longer says the star
 bonus twice.
+
+## Guild, events, and the lying iPad (2026-12-25)
+Every guild page, event and upgrade room was opened with a script that taps every kind of button (session scratch `sw.js`), a second one that finds texts cut by their own
+box (`clip.js`, 163 screens) and looked at on a phone, an upright and a lying iPad. Fixed: Guild Quests' "Attack in the Guild War" Go led nowhere (`GQ_GO.guildwar`); AI rival
+guilds stood at 0.3M power beside 9B (now on `WonderScale`, so the Guild War has real opponents); Guild Shop / Academy say what is missing (Academy: Donate). Ranking Rush hint
+is two short lines; Star Rites tiers read "500 more pulls: pick a prize".
+A LYING iPad (`min-aspect-ratio:11/9`, `max-height:950px`, `min-width:900px`; CSS "A lying iPad, wide rooms"): the upgrade rooms (`.wg-room`), companions, Pets (Formation,
+Gallery, Badge, Evolve), Wonder Album and Upgrade Hall use a stage up to 146dvh wide with the figure on the left and the panel on the right. Before, the pet had vanished from
+Formation and the elf / relics were a few pixels high. RULE: look at a new room at 1180 x 760 too; a new upgrade room built as `.wg-room` gets the layout for free.

@@ -1183,7 +1183,7 @@ function tiRealm() {
     <div class="lr-top"><img class="lr-face" src="${artPath('titan-bosshead-' + B.id)}" alt="">
      <div class="lr-meta"><p class="lr-name"><b>Lv.${B.lv}</b> ${esc(tiBossShort(B))} <i class="lr-tier ${B.tier}">${tiTierName(B)}</i></p>
       <div class="lr-hp"><i data-ti-bar="${B.id}" style="width:${hp}%"></i><span data-ti-hp="${B.id}">${hp}%</span></div>
-      <p class="lr-need">Recommended Power: <b class="${pw >= need ? 'ok' : 'low'}">${fmt(need)}</b></p></div></div>
+      <p class="lr-need">Power needed: <b class="${pw >= need ? 'ok' : 'low'}">${Pvp.short(need)}</b></p></div></div>
     ${st.st === 'dead' ? `<p class="lr-fell">${st.pre ? `Rising · <b data-ti-until="${st.back}">${tiRealmClock(st.back - now)}</b>` : st.back ? `Fallen · returns in <b data-ti-until="${st.back}">${tiRealmClock(st.back - now)}</b>` : 'Fallen · rests till the next window'}</p>` : ''}
     <div class="rl-side lr-side">${side(`<img src="${artPath('forge-titanSeal')}" alt="">`, 'Retrieve Chest', 'tiRetrievePop()', retr)}${side(uiIcon('gift'), 'Ranking Rewards', 'tiRankRewards()')}${side(uiIcon('ranking'), 'DMG Leaderboard', 'tiRankPop()')}${side(uiIcon('quests'), 'Boss Stats', `tiBossStats('${B.id}')`)}${side(uiIcon('equipment'), 'Loot Records', 'tiLootPop()')}</div>
     <aside class="rl-rew lr-rew"><h3>Rewards</h3><div class="lr-rlist">${rew}</div></aside></div>

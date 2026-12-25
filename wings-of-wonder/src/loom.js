@@ -227,11 +227,11 @@ function showLoomRoom() {
   const m = Loom.lineMul[Loom.minGrade(cells) - 1];
   const pats = `<div class="sl-pat"><p class="sl-ph"><span>Lines lit</span><b>${lit.length}/8</b></p><ul class="sl-list">${litRows || '<li class="none"><span>No line yet: three threads of one colour in a row, column or diagonal.</span></li>'}
      <li class="${woven ? 'ok' : 'off'}"><i class="sl-dot w"></i><span>Woven · all nine cells</span><b>${woven ? slFx(Loom.woven, m) : (cells.filter(Boolean).length + '/9')}</b></li>
-     <li class="${radiant ? 'ok' : 'off'}"><i class="sl-dot r"></i><span>Radiant · nine of one colour</span><b>${radiant ? slFx(Loom.radiant, m) : slFx(Loom.radiant)}</b></li></ul>
+     <li class="${radiant ? 'ok' : 'off'}"><i class="sl-dot r"></i><span>Radiant · one colour</span><b>${radiant ? slFx(Loom.radiant, m) : slFx(Loom.radiant)}</b></li></ul>
      <p class="sl-hint">✦ ${esc(Loom.hint(S))}</p></div>`;
   const sp = sel ? Loom.parse(sel) : null;
   const selBar = sp ? `<div class="sl-sel">${slThreadImg(sel)}<span><b>${Loom.name(sel)}</b><small>${slFx(sp.c.stat, Loom.gradeMul[sp.g - 1])} · Tap a cell to place it</small></span><button class="sl-mini" onclick="loomCard('${sel}')">${denPlain}Details</button></div>`
-    : `<div class="sl-sel none"><span><b>Tap a thread, then a cell</b> <small>· tap a thread on the loom to take it off</small></span></div>`;
+    : `<div class="sl-sel none"><span><b>Tap a thread, then a cell</b></span></div>`;
   const list = Loom.threads(S, slFilter);
   const chips = `<button class="sl-chip${slFilter ? '' : ' on'}" onclick="slFilter='';showLoomRoom()">${denPlain}All</button>` + Loom.colours.map(c => `<button class="sl-chip${slFilter === c.k ? ' on' : ''}" onclick="slFilter='${c.k}';showLoomRoom()">${denPlain}<i class="sl-dot" style="background:${c.hex}"></i>${c.name}</button>`).join('');
   const tiles = list.map(t => `<button class="sl-tile${t.key === sel ? ' sel' : ''} g${t.g}" onclick="loomPick('${t.key}')" aria-label="${Loom.name(t.key)}">${denPlain}${slThreadImg(t.key)}<i class="sl-gr">${Loom.grades[t.g - 1]}</i><b>×${t.n}</b>${!Loom.spinWhy(S, t.key) ? '<em class="sl-up">▲</em>' : ''}</button>`).join('');

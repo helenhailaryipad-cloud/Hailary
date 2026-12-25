@@ -25715,3 +25715,99 @@ html body #stage #main .gr-top{padding-right:8px}
 #stage #main .tu-cost b{font-size:12px!important}
 }
 #stage #main .av-track *{white-space:nowrap!important}
+@media (max-width:560px){
+html body #stage #main .wg-stage .rr-hint:not(.off){width:auto;max-width:36cqw;font-size:11px;padding:5px 9px 6px}#main .rr-hint .rr-lg{display:none}
+html body #stage #main .wg-stage:has(.rr-hint:not(.off)) .wg-side{top:min(27cqw,18.4cqh)!important}
+html body #stage #main .wg-room .sf-mp .wg-row2,html body #stage #main .wg-room .sd-mp .wg-row2{grid-template-columns:1.35fr 1fr}
+html body #stage #main .wg-room .wg-stats li>span{min-width:0}
+#stage .lr-hall .rl-side.lr-side{top:74px}
+#stage .lr-hall .lr-need{white-space:nowrap}
+}
+/* Events on a phone, second round (2026-12-25). */
+#stage #main :is(.hh-luck,.feat-spark)>i{height:20px}
+#stage #main .hh-luck b,#stage #main .feat-spark>i em{font:800 14px/1 Arial,sans-serif!important}
+@media (max-width:560px){
+#stage #main .vw-off{width:42px;left:-2px;font-size:10px!important;line-height:1}#stage #main .vw-off b{font-size:12px!important}
+html body #stage #main .ra-room .ra-tier>p span{white-space:nowrap;font-size:13px!important}
+html body #stage #main .ra-room .ra-orb em{display:none}
+html body #stage #main .ra-room .ra-orb.grand em{display:block;font-size:11px!important}
+}
+@media (max-width:560px){
+#stage #main .ww-tile.tk b{font-size:12px!important;letter-spacing:-.4px}
+#stage #main .den-stars{letter-spacing:-.6px}
+#stage #main .den-card b{letter-spacing:-.3px}
+#stage #main .ah-txt strong{white-space:normal;font-size:14px!important;line-height:1.1}
+}
+/* A lying iPad: rooms that ran out of height (2026-12-25). The pet itself had vanished from the Pets room. */
+@media (min-aspect-ratio:9/10) and (max-height:900px){
+#stage #main .den[data-page=Formation] .den-stage{min-height:200px}
+#stage #main .den[data-page=Formation] .den-skills{display:none}
+#stage #main .den[data-page=Formation] .den-lineup>div{width:13cqw}
+#stage #main .cas-lobby h1{font-size:min(9cqw,54px)}#stage #main .cas-lobby h1+p{font-size:20px;margin:0}
+}
+#stage #main .tz-bar{height:20px}#stage #main .tz-bar span{line-height:20px;font-size:13px!important}
+#stage .lr-hall .lr-hp{height:19px}#stage #main .lr-hall .lr-hp span{font-size:13px!important}
+#stage #main .bl-lv .tile b,#stage #main .bl-lv b{letter-spacing:-.4px}
+html body #stage #main .ra-room .ra-top .rite-feed .rf-txt{display:block;white-space:nowrap;text-overflow:ellipsis;-webkit-line-clamp:none}
+html body #stage #main .ra-room .ra-top .rite-feed .rf-txt b+small{display:none}
+#stage #main .vw-off b{font-size:12px!important}
+@media (max-width:560px){html body #stage #main .rl-dg .rl-rew button.rl-rare{display:none}
+html body[data-screen=schedule] #stage #main .sch-room{padding-left:0}}
+/* A lying iPad, wide rooms (2026-12-25): the figure stands on the left, what raises it on the right; the empty sides of the screen are used. */
+@media (min-aspect-ratio:11/9) and (max-height:950px) and (min-width:900px){
+body #stage:has(#main>:is(.wg-room,.comp-room,.den:is([data-page=Formation],[data-page=Gallery],[data-page=Badge],[data-page=Evolve]),.al-room,.ph-room)){width:min(96vw,146dvh)!important;max-width:none!important}
+html body #stage #main>.wg-room{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto auto;column-gap:10px}
+.wg-room>:is(.wg-top,.sd2-bar,.wg-rooms){grid-column:1/-1}
+html body #stage #main .wg-room>.wg-stage{grid-column:1;grid-row:2/span 2;height:auto!important;min-height:0;align-self:stretch}
+html body #stage #main .wg-room>.wg-panel{grid-column:2;grid-row:2;margin:0 14px 0 0!important;min-height:0;max-height:none;overflow-y:auto;align-self:stretch;justify-content:flex-start}
+.wg-room>.wg-tabs{grid-column:2;grid-row:3}
+.wg-room:not(:has(.wg-tabs))>.wg-panel{grid-row:2/span 2}
+html body #stage #main .wg-room .wg-row2{align-content:start}
+html body #stage #main>.comp-room{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)!important;grid-template-rows:auto auto minmax(0,1fr) auto auto!important;column-gap:10px}
+.comp-room>:is(.comp-top,.comp-nav){grid-column:1/-1}
+html body #stage #main .comp-room>.comp-stage{grid-column:1;grid-row:2/span 3;height:auto!important;min-height:0}
+.comp-room>:is(.cu-charms,.cu-skillrow,.comp-looks){grid-column:2;grid-row:2}
+html body #stage #main .comp-room>.comp-panel{grid-column:2;grid-row:3;min-height:0;overflow-y:auto;margin-right:12px}
+.comp-room>.comp-modes{grid-column:2;grid-row:4}
+html body #stage #main .den:is([data-page=Formation],[data-page=Gallery],[data-page=Badge],[data-page=Evolve])>.den-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-rows:auto;column-gap:22px;row-gap:0;align-content:start}
+.den:is([data-page=Formation],[data-page=Gallery],[data-page=Badge],[data-page=Evolve])>.den-body>*{grid-column:2;margin-top:0;margin-bottom:9px}
+html body #stage #main .den>.den-body>.den-stage{grid-column:1;grid-row:1/span 12;height:100%;min-height:380px;margin:0}
+.den>.den-body>.den-strip,.den>.den-body>.den-filter{grid-column:1/-1!important}
+#stage #main .den[data-page=Formation] .den-lineup>div{width:8.6cqw}
+.al-room .al-page{display:grid!important;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto;column-gap:14px}
+.al-room .al-page>:is(.al-ribbon,.al-head){grid-column:1/-1}
+.al-room .al-page>.al-grid{grid-column:1;grid-row:3/span 3;height:100%}
+.al-room .al-page>:is(.al-next,.al-panel,.al-pages){grid-column:2}
+#stage #main .ph-grid{grid-template-columns:repeat(6,1fr)}
+}
+#stage #main .ph-card{min-height:116px}
+@media (min-aspect-ratio:9/10) and (max-height:900px){html body #stage #main .soc-nav button{height:60px;grid-template-rows:34px 18px;align-content:center}html body #stage #main .soc-nav button>:first-child{max-height:34px;width:auto}}
+@media (min-aspect-ratio:11/9) and (max-height:950px) and (min-width:900px){
+html body #stage #main .wg-room ul.wg-stats:is(.sd-many,.pa-many,.rx-many){display:flex!important}
+html body #stage #main>.wg-room .wg-row2{grid-template-columns:1.1fr 1fr!important}
+.ph-room{width:min(96vw,146dvh)!important}
+.comp-room>.comp-nav{grid-row:5}.comp-room>.comp-modes{grid-row:4}
+.comp-room>.cu-rars{grid-column:2;grid-row:2}
+html body #stage #main .comp-room>.comp-cards{grid-column:1/-1;grid-row:5;margin:0 12px}.comp-room:has(>.comp-cards)>.comp-nav{grid-row:6}
+html body #stage #main .comp-room:has(>.comp-cards){grid-template-rows:auto auto minmax(0,1fr) auto minmax(0,24dvh) auto!important}
+html body #stage #main .comp-room>.cu-eq{grid-column:1;grid-row:2/span 3}
+html body #stage #main .comp-room>.cu-bag{grid-column:2;grid-row:2/span 2;min-width:0;margin-right:12px}
+.comp-room>.cu-bag>*{min-width:0;max-width:100%}
+html body #stage #main .comp-room>.cu-bag{grid-template-columns:minmax(0,1fr)}
+html body[data-screen=cityPet] #stage #main .den .den-ribbon{font-size:24px}
+html body[data-screen=cityPet] #stage #main .den:is([data-page=Formation],[data-page=Gallery],[data-page=Badge],[data-page=Evolve]) .den-power{font-size:25px;position:static;transform:none;margin:0 0 0 14px;align-self:center}
+#stage #main .den[data-page=Formation] .den-rec{font-size:15px;transform:scale(.72);transform-origin:100% 0;margin-bottom:-40px}
+html body[data-screen=cityPet] #stage #main .den .den-head h2,html body[data-screen=cityPet] #stage #main .den .den-name{font-size:25px!important}
+html body[data-screen=cityPet] #stage #main .den .den-rarity{font-size:19px!important}
+html body[data-screen=cityPet] #stage #main .den .den-top{min-height:66px}
+html body[data-screen=cityPet] #stage #main .den>.spirit-nav button:not([data-back]){font-size:16px}
+html body[data-screen=cityPet] #stage #main .den .den-gear{width:84px;height:84px}
+html body[data-screen=cityPet] #stage #main .den[data-page=Gallery] .den-stage .den-side{grid-template-columns:auto;top:6px;right:0;row-gap:10px}#stage #main .den[data-page=Gallery] .den-stage .den-main{max-width:72%}
+html body[data-screen=cityPet] #stage #main .den .den-strip .den-card{width:112px;height:150px;flex:none}
+html body #stage #main .den>.den-body>.den-stage{min-height:min(52dvh,400px);height:auto}
+}
+@media (min-aspect-ratio:11/9) and (max-height:950px) and (min-width:900px){html body #stage #main .comp-room .comp-stats>div{grid-template-columns:1.2fr 1fr .8fr;column-gap:8px}}
+@media (min-aspect-ratio:11/9) and (max-height:950px) and (min-width:900px){#stage #main .den[data-page=Formation] .den-skills{display:none}
+html body #stage #main .comp-room .comp-stats>div>:first-child{white-space:nowrap;font-size:14px!important}}
+#stage #main .vw-photo img{object-position:50% 12%}
+@media (min-width:561px) and (max-aspect-ratio:9/10){#stage #main .den[data-page=Formation] .den-lineup>div{width:15cqw}}

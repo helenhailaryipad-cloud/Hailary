@@ -236,7 +236,7 @@ function vowGoal(v) {
 function vowClaimGoal(i) { const g = Vow.claimGoal(S.vow, i); if (!g) return; vowPay(g); save(); showVow(); toast('Oath Goal reward claimed'); }
 function vowCeremony(v) {
   const rows = Vow.packs.map((p, i) => { const left = Vow.left(v, p.id);
-    return `<div class="vw-card"><h3>Pack ${i + 1} · ${p.name} <small>(${left} left today)</small></h3><div class="vw-cbody"><i class="vw-off"><b>${Vow.off(p)}%</b>off!</i><div class="vw-tiles">${vwTiles(p.give)}</div>
+    return `<div class="vw-card"><h3>Pack ${i + 1} · ${p.name} <small>(${left} left today)</small></h3><div class="vw-cbody"><i class="vw-off"><b>-${Vow.off(p)}%</b></i><div class="vw-tiles">${vwTiles(p.give)}</div>
      <button class="vw-price" ${left ? '' : 'disabled'} onclick="vowBuy('${p.id}')">${denPlain}${left ? `<span><img src="${artPath('ui-prism')}" alt="">${fmt(p.price)}</span><s>${fmt(p.was)}</s>` : 'Sold out'}</button></div></div>`; }).join('');
   $('#main').innerHTML = vowChrome('Oath Ceremony', 'Blessings of the blossom shrine', `<img class="vw-shrine" src="${artPath('comp-vow-shrine')}" alt=""><div class="vw-cards">${rows}</div>`);
 }
