@@ -176,7 +176,7 @@ function matDunRoom(tabs) {
   }).join('');
   const l = MatDun.lootOf(d.id, matDiff), three = MatDun.stars(S, d.id, matDiff) >= 3, left = MatDun.left(S, d.id), open = MatDun.unlocked(d.id, matDiff, lv);
   const tile = (icon, n, name) => `<span class="md-loot" title="${esc(name)}">${icon}<b>${fmt(n)}</b></span>`;
-  const loot = (typeof d.show === 'function' ? d.show(matDiff) : '') + tile(bagIcon(d.mat), l.mat, WonderGear.bagItemById[d.mat].name) + tile(uiIcon('gold'), l.gold, 'Gold') + tile(bagIcon('exp1'), l.exp1, 'Dew of Wisdom')
+  const loot = (typeof d.show === 'function' ? d.show(matDiff) : '') + tile(bagIcon(d.mat), l.mat, WonderGear.bagItemById[d.mat].name) + tile(uiIcon('gold'), l.gold, 'Gold') + (l.exp1 ? tile(bagIcon('exp1'), l.exp1, 'Dew of Wisdom') : '')
     + (d.extra ? `<span class="md-loot" title="${esc(WonderGear.bagItemById[d.extra[0]].name)}: ${Math.round(d.extra[1][matDiff] * 100)}% a run">${bagIcon(d.extra[0])}<b>${Math.round(d.extra[1][matDiff] * 100)}%</b></span>` : '')
     + (typeof CompUp !== 'undefined' && CompUp.keys.includes(d.comp) ? CompUp.charmsOf(d.comp).slice(0, 2).map(c => tile(bagIcon(c.id), CompUp.dungeon.charms[matDiff], c.name)).join('')
       + `<span class="md-loot" title="Spirit Tierstone: ${Math.round(CompUp.dungeon.stone[matDiff] * 100)}% a run">${bagIcon('compStone')}<b>${Math.round(CompUp.dungeon.stone[matDiff] * 100)}%</b></span>` + `<span class="md-loot" title="One companion gear piece a run">${cuGearArt(d.comp, 0)}<b>×1</b></span>` : '');
@@ -209,7 +209,7 @@ function matStrip(cur, lv, realms) {
 function matShow(title, res, d) {
   const g = WonderGear, item = g.bagItemById[res.mat];
   resultShow({ win: true, title, kicker: d.name + ' · ' + MatDun.diffs[matDiff], stars: res.stars,
-    body: `<div class="bag-gains">${bagGain({ kind: 'item', id: res.mat, n: res.n })}${bagGain({ kind: 'gold', n: res.gold })}${bagGain({ kind: 'item', id: 'exp1', n: res.exp1 })}${res.extra ? bagGain({ kind: 'item', id: res.extra.id, n: res.extra.n }) : ''}${Object.entries(res.more || {}).map(([id, n]) => bagGain({ kind: 'item', id, n })).join('')}${typeof cuTile === 'function' ? (res.gear || []).map(p => cuTile(p)).join('') : ''}</div>${res.mul > 1 ? `<p>${res.mul}× sweep</p>` : ''}<p>${esc(item.name)} upgrades your ${d.what}.</p>`,
+    body: `<div class="bag-gains">${bagGain({ kind: 'item', id: res.mat, n: res.n })}${bagGain({ kind: 'gold', n: res.gold })}${res.exp1 ? bagGain({ kind: 'item', id: 'exp1', n: res.exp1 }) : ''}${res.extra ? bagGain({ kind: 'item', id: res.extra.id, n: res.extra.n }) : ''}${Object.entries(res.more || {}).map(([id, n]) => bagGain({ kind: 'item', id, n })).join('')}${typeof cuTile === 'function' ? (res.gear || []).map(p => cuTile(p)).join('') : ''}</div>${res.mul > 1 ? `<p>${res.mul}× sweep</p>` : ''}<p>${esc(item.name)} upgrades your ${d.what}.</p>`,
     buttons: [d.btn ? [d.btn[0], 'violet', 'resultClose();' + d.btn[1]] : d.comp === 'wings' ? ['Ascend', 'violet', 'resultClose();wingUpOpen()'] : ['Companion', 'violet', `resultClose();companionKeyNext='${d.comp}';go('cityCompanion')`], ['OK', 'gold', 'resultClose();cityGameplay()']] });
 }
 function matRaid() {
