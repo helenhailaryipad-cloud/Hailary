@@ -245,42 +245,56 @@ const Marks = {
 globalThis.Marks = Marks;
 
 // MARKS_UI
-const MARK_OLD = '.city-notice,.wg-dot,.cu-dot,.pe-dot,.ti-dot,.al-dot,.sk2-dot,.gld-dot,.mu-dot,.gl-dot,.ph-dot,.wu-dot,.fx-dot,i.rc-dot,.sy-dot,.sky-dot,.gm-dot,.gr-dot,.soc-dot,.reina-dot,.pc-dot,.gs-dot,.tm-dot,.rl-badge,.dr-dot,.ah-dot,.ap-dot,.av-dot,.sl-red,.fp-dot,.ra-accd,.sg-bar em,.vw-nav em,.vw-big em,.tl-sky em,.tl-branches em,.tl-pages em,.ww-nav em,.bl-nav em,.ch-tool em,.mbl-bar em,.cat-tabs em,.cat-bar em,.ssv-bar em,.tt2-chips em,.gd-tabs i:empty,.hm-row i:empty,.ra-accgo i:empty';
+const MARK_OLD = '.ah-dot,.al-dot,.ap-dot,.av-dot,.city-notice,.cloud-dot,.cu-dot,.dfl-dot,.dr-dot,.feat-dot,.fp-dot,.fx-dot,.ga-dot,.gl-dot,.gld-dot,.gm-dot,.gq-dot,.gr-dot,.gs-dot,.gw-dot,.job-dot,.loom-dot,.mi-dot,.mu-dot,.pc-dot,.pe-dot,.ph-dot,.ra-accd,.reina-dot,.rl-badge,.sh-dot,.sk2-dot,.skp-dot,.sky-dot,.sl-red,.soc-dot,.sp-dot,.ssv-dot,.sw2-dot,.sy-dot,.th-dot,.ti-dot,.tm-dot,.tp-dot,.tz-dot,.wg-dot,.wu-dot,i.rc-dot,.sg-bar em:empty,.rt-side button em:empty,.vw-nav em:empty,.vw-big em:empty,.tl-sky em:empty,.tl-branches em:empty,.tl-pages em:empty,.ww-nav em:empty,.bl-nav em:empty,.ra-nav em:empty,.tt-side button em:empty,.ch-tool em:empty,.hm-row i:empty,.gd-tabs i:empty,.ra-accgo i:empty,.mbl-bar em:empty,.cat-tabs em:empty,.cat-bar em:empty,.ssv-bar em:empty,.tt2-chips em:empty,.td-cardbtn i:empty,.tq-tabs button em';
 const MARK_SKIP = ['dungeon', 'title', 'heroes', 'heroNew'];
-// the green number on the last button: "+3" = three upgrades with what she has; "+" = something can go in, not a whole level yet
-function markGreen(b, on) {
-  const n = Marks.count(on), t = '+' + (n || ''), old = b.querySelector(':scope>.gn'); if (old?.textContent === t) return; old?.remove();
+// the name the line goes under: the biggest words on the button (the first ones when several are as big); times, counters and lock chips are not names
+function markLabel(b) {
+  const w = document.createTreeWalker(b, 4); let t, best = null, size = 0;
+  while ((t = w.nextNode())) {
+    if (!/[a-z]{2}/i.test(t.data) || t.parentElement.closest('.city-time,.ul-chip,.qf-plus,.gn')) continue;
+    const f = parseFloat(getComputedStyle(t.parentElement).fontSize) || 0; if (f <= size + .5) continue;
+    const r = document.createRange(); r.selectNodeContents(t); const l = [...r.getClientRects()].filter(x => x.width > 2 && x.height > 2); if (!l.length) continue;
+    const low = Math.max(...l.map(x => x.bottom)), row = l.filter(x => x.bottom > low - 4); best = { left: Math.min(...row.map(x => x.left)), right: Math.max(...row.map(x => x.right)), bottom: low, h: row[0].height, f }; size = f;
+  }
+  return best;
+}
+function markPlace(b, kind) {
+  let m = b.querySelector(':scope>.mk'); if (!kind) { m?.remove(); return; }
+  if (m && !m.classList.contains('mk-' + kind)) { m.remove(); m = null; }
   const cs = getComputedStyle(b); if (cs.position === 'static') b.style.position = 'relative';
-  b.insertAdjacentHTML('beforeend', `<i class="gn${cs.overflowX === 'visible' && cs.clipPath === 'none' ? '' : ' in'}" aria-hidden="true">${t}</i>`);
+  const q = b.getBoundingClientRect(); if (!q.width) return;
+  const k = q.width / (b.offsetWidth || q.width), W = q.width / k, H = q.height / k, l = b.matches('.city-preview,.city-rush') ? null : markLabel(b), bl = parseFloat(cs.borderLeftWidth) || 0, bt = parseFloat(cs.borderTopWidth) || 0;
+  let x, w, y;
+  if (l) { w = Math.max(24, (l.right - l.left) / k); x = (l.left + l.right - 2 * q.left) / 2 / k - w / 2; y = (l.bottom - q.top) / k - Math.max(0, (l.h / k - l.f * 1.12) / 2); }
+  else { w = Math.max(20, W * .46); x = (W - w) / 2; y = H - 4; }
+  if (cs.overflowY !== 'visible' || cs.clipPath !== 'none') { y = Math.min(y, H - 7); x = Math.max(2, x); w = Math.min(w, W - x - 2); }
+  const st = `left:${Math.round(x - bl)}px;top:${Math.round(y - bt)}px;width:${Math.round(w)}px`;
+  if (!m) { b.insertAdjacentHTML('beforeend', `<i class="mk mk-${kind}" aria-hidden="true"></i>`); m = b.lastElementChild; }
+  if (m.dataset.at !== st) { m.dataset.at = st; m.style.cssText = st; }
 }
 function marksPass() {
   if (typeof S === 'undefined' || !S || typeof document.querySelectorAll !== 'function' || MARK_SKIP.includes(screen)) return;
   // the essence is saved for its Ranking Rush day: the room's Upgrade button stays quiet too
-  const held = [...document.querySelectorAll('#main .wg-ess, #main .cu-ess')].some(b => RankRush.held(S, /'i:(\w+)'/.exec(b.getAttribute('onclick') || '')?.[1]));
-  const ask = Marks.look(), GO = /^\s*(Go|Go ›|Go & Upgrade|Power Up)\s*$/, stageRight = (document.getElementById('stage') || document.body).getBoundingClientRect().right;
+  const ask = Marks.look(), GO = /^\s*(Go|Go ›|Go & Upgrade|Power Up)\s*$/, put = [];
   for (const b of document.querySelectorAll('#main button, #main .mg-event, #modal[open] button')) {
-    const on = (b.getAttribute('onclick') || '') + (b.dataset.go ? `'${b.dataset.go}'` : ''), own = b.querySelector(':scope>.mk,:scope>.city-glyph>.mk');
-    const plain = !on || b.hasAttribute('data-back') || b.classList.contains('nt-line') || b.classList.contains('ul-locked') || b.disabled || GO.test(b.textContent) || b.matches('.mu-go,.rr-hint,.gd2-go,.mu-chest:not(.ready),.mu-tlstep:not(.ready),.chat-tool,.ww-orb:not(.due)');
+    const on = (b.getAttribute('onclick') || '') + (b.dataset.go ? `'${b.dataset.go}'` : '');
+    // the feed tiles and the Upgrade buttons stay clean: the tile shows how many she has, the line stands on the tab that leads here
+    const plain = !on || b.hasAttribute('data-back') || b.classList.contains('nt-line') || b.classList.contains('ul-locked') || b.disabled || GO.test(b.textContent) || b.matches('.wg-fe,.cu-charm,.mu-go,.rr-hint,.gd2-go,.mu-chest:not(.ready),.mu-tlstep:not(.ready),.chat-tool,.ww-orb:not(.due)');
     let kind = '';
-    if (!plain && !b.querySelector(MARK_OLD)) {
+    if (!plain) {
       if (b.classList.contains('mg-event')) kind = Marks.today('arcade') ? 'get' : '';
       else if (b.classList.contains('home-pet') && b.classList.contains('empty')) kind = Marks.spare() ? 'up' : '';
       else if (Marks.actGet.test(on)) kind = /\b(done|off|pale|claimed|got|locked)\b/.test(b.className) ? '' : 'get';
-      else if (held && /^(\w+Upgrade|cuBackUp)\(/.test(on)) kind = '';
-      else if (Marks.actUp.test(on)) kind = /\b(off|pale|locked)\b/.test(b.className) ? '' : 'up';
-      else kind = Marks.kindOf(on, ask);
+      else if (Marks.actUp.test(on) || /^\w+/.exec(on)?.[0] in Marks.steps) kind = '';
+      else kind = b.querySelector(MARK_OLD) || b.matches('.ra-seal.due') ? 'get' : Marks.kindOf(on, ask);
     }
-    if (kind === 'up' && (Marks.actUp.test(on) || /^\w+/.exec(on)?.[0] in Marks.steps)) { own?.remove(); markGreen(b, on); continue; } b.querySelector(':scope>.gn')?.remove();
-    if (own) { if (kind && own.classList.contains('mk-' + kind)) continue; own.remove(); }
-    if (!kind) continue;
-    const at = b.querySelector(':scope>.city-glyph') || b, cs = getComputedStyle(at);
-    if (cs.position === 'static') at.style.position = 'relative';
-    at.insertAdjacentHTML('beforeend', `<i class="mk mk-${kind}${cs.overflowX === 'visible' && cs.clipPath === 'none' ? '' : ' in'}" aria-hidden="true"></i>`);
-    const m = at.lastElementChild; if (m.getBoundingClientRect().right > stageRight + 1) m.classList.add('in');
+    if (kind || b.querySelector(':scope>.mk')) put.push([b, kind]);
   }
   // "More" carries a mark while anything inside the drawer does
   const more = document.getElementById('city-drawer-toggle'), box = document.getElementById('city-drawer');
-  if (more && box) { const get = box.querySelector('.mk-get,.city-notice'), up = box.querySelector('.mk-up'), k = get ? 'get' : up ? 'up' : '', own = more.querySelector(':scope>.mk'); if (own && !own.classList.contains('mk-' + k)) own.remove(); if (k && !more.querySelector(':scope>.mk')) more.insertAdjacentHTML('beforeend', `<i class="mk mk-${k}" aria-hidden="true"></i>`); }
+  if (more && box) { const l = put.filter(([b]) => box.contains(b)), k = l.some(([, x]) => x === 'get') ? 'get' : l.some(([, x]) => x) ? 'up' : ''; put.push([more, k]); }
+  for (const [b, k] of put) markPlace(b, k);
 }
+if (typeof addEventListener === 'function') addEventListener('resize', () => marksSoon());
 let markTimer = 0;
 function marksSoon() { if (!markTimer) markTimer = setTimeout(() => { markTimer = 0; marksPass(); }, 90); }

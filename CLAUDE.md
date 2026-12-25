@@ -6789,3 +6789,9 @@ User photo of the reference's More drawer full of marks. Every home icon, dock b
 (scratch `inout.js`). Added: drawer Gallery (stars, evolution), Assist (an empty place), Synthesize (gems, pet copies, companion gear, runes), empty garden beds, Blossom Vow without a partner, Summon / Star Rites /
 Treasure Hunt / Gear Hunt / Isle / Boss Roulette buttons themselves. Holiday Shop and Limited no longer call: an advert is not something to do. A plain "Go" button never carries the sign. All the small red dots
 under other names (`.ch-tool em`, `.ww-nav em`, `.vw-nav em`, `.bw-spin.due` ...) are the same sign (last block of "Marks" in stage.css). A new dot: use `<i class="mk">`, never a class of its own.
+
+## One plain sign: a red line under the name (2026-12-25, waits for the user's yes before release)
+User: the winged ruby is too complex and too big, it covers the icons ("like cockroaches all over the field"); one colour, simple, small; "do not launch things without thinking and checking". RULE: a new sign or look
+for the whole game is shown as a picture first and goes into the game only after her yes. Studied with her photos of the reference: red = something is still to be done here (take, upgrade, message, attempts of the day left); done = no mark.
+Ours: `.mk` is a thin red line under the button's name (`markLabel` / `markPlace` in marks.js put it under the biggest words, else at the bottom edge). The rooms' old dots stay in the markup (`MARK_OLD`) and are never drawn.
+Green is only the gain of a stat. The green pills on buttons are gone; Upgrade buttons and feed tiles stay clean, a feed tile shows how many she has (tap = use all). Notes above about the ruby and green numbers are outdated.
