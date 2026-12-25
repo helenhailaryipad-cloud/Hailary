@@ -28,7 +28,7 @@ const Trail = {
     ['guildwar', 'Attack in Guild War', 'cityGuild'],
     ['cloudhunt', 'Hunt sky beasts in Cloud War', 'cloudWar'],
     ['allyhelp', 'Help allies clear dungeons', 'allyHelp'],
-    ['gather', 'Stay 5 minutes at the Guild Gathering', 'gathering']
+    ['gather', 'Stay 5 minutes at the evening Gathering', 'gathering']
   ],
   goals: {
     s: { dungeon: 2, wheel: 1, expdun: 1, arcade: 1, fish: 3, carnage: 300, guildsign: 1, guildhit: 1, flower: 3, chat: 1, contest: 1, siege: 1, summon: 5, pull: 10, goldspend: 5000, allyhelp: 1 },
@@ -203,8 +203,8 @@ function cityTrail() {
   const rows = Trail.list(tier.id).map(([key, text, dest]) => {
     const target = Trail.goal(tier.id, key), n = Math.min(target, v.c[key] || 0), done = n >= target, got = v.got[tier.id].includes(key);
     const btn = got ? `<button class="tq-btn got" disabled>${denPlain}Claimed</button>` : done ? `<button class="tq-btn claim" onclick="trailClaim('${key}')">${denPlain}Claim</button>` : `<button class="tq-btn go" onclick="go('${dest}')">${denPlain}Go</button>`;
-    return { got, done, html: `<article class="tq-row ${got ? 'got' : done ? 'done' : ''}"><h3>${text} <em class="${done ? '' : 'no'}">(${fmt(n)}/${fmt(target)})</em></h3><div class="tq-gifts">${trailGive(tier.give)}</div>${btn}</article>` };
-  }).sort((a, b) => (a.got - b.got) || (b.done - a.done)).map(r => r.html).join('');
+    return { got, done, shut: typeof MustDo !== 'undefined' && MustDo.shut(S, { go: `go('${dest}')` }), html: `<article class="tq-row ${got ? 'got' : done ? 'done' : ''}"><h3>${text} <em class="${done ? '' : 'no'}">(${fmt(n)}/${fmt(target)})</em></h3><div class="tq-gifts">${trailGive(tier.give)}</div>${btn}</article>` };
+  }).sort((a, b) => (a.got - b.got) || (a.shut - b.shut) || (b.done - a.done)).map(r => r.html).join('');
   const body = trailPage === 'shop' ? trailShopPage() : null;
   $('#main').innerHTML = `<section class="tq-room tq-${tier.id} ${body ? 'tq-on-shop' : ''}" style="--tqbg:url('${artPath('comp-trail-banner')}')">
    <div class="tq-top"><button data-back aria-label="Back" onclick="go('home')">‹</button><span class="tq-wallet">${uiIcon('gold')}<b>${fmt(S.gold)}</b></span><span class="tq-wallet">${uiIcon('prism')}<b>${fmt(S.scales || 0)}</b></span></div>

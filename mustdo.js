@@ -11,7 +11,7 @@ const MustDo = {
     ['arena', 'Sky Arena', 'Honor', 5, 20, 'arena-bg', "go('cityGameplay');playSection=3;cityGameplay()"],
     ['dungeon', 'Guardian Hunt', 'Gear', 15, 40, 'guardian-t15', "go('dungeons')"],
     ['exp', 'EXP Forest', 'EXP', 2, 20, 'challenge-training', "go('expLobby')"],
-    ['realms', 'Resource Realms', 'Material', 6, 30, 'realm-hub', "go('realms')"],
+    ['realms', 'Resource Realms', 'Material', 6, 30, 'realm-hub', "realmsToday()"],
     ['challenge', 'Challenge stages', 'EXP', 3, 20, 'challenge-bg-blossom', "go('cityExplore')"],
     ['carnage', 'Cloud War', 'Gear', 600, 30, 'cloud-war-citadel', "go('cloudWar')"],
     ['cloudhunt', 'Cloud Hunt', 'Gear', 3, 20, 'chunt-icon', "go('cloudWar')"],
@@ -130,10 +130,12 @@ const MustDo = {
     v.wk.pts = Math.min(1e7, (v.wk.pts || 0) + pts);
   },
   // One card per row with something left to bring back: days, times missed, share of a day (`part`), rewards, costs.
+  // does this row or window lead into a system that is still locked on the Level road?
+  shut(s, r) { return !!r.lock || typeof unlockOfCall === 'function' && !globalThis.WOW_NO_GATE && !!unlockOfCall(r.go || '', Unlocks.list.filter(u => !Unlocks.open(s, u))); },
   misses(s, lv, now) {
     const v = this.state(s, now), out = [];
     for (const r of this.specs(lv)) {
-      if (r.lock) continue;
+      if (this.shut(s, r)) continue;
       let times = 0, days = 0;
       for (const e of v.miss || []) if (e.m[r.id] && !e.r.includes(r.id)) { times += e.m[r.id]; days++; }
       if (!times) continue;
@@ -218,7 +220,7 @@ const MustDo = {
     { id: 'harvest', name: 'Twilight Harvest', from: 18, to: 19, kind: 'harvest', mul: 1.25, keys: ['harvest'], bonus: 'Sky Garden harvests +25%', art: 'garden-sunpetal', go: "go('garden')" },
     { id: 'duel', name: 'Sky Duel Hour', from: 19, to: 20, kind: 'honor', mul: 1.5, keys: ['arena'], bonus: 'Sky Arena wins +50% Honor', art: 'arena-bg', go: "go('cityGameplay');playSection=3;cityGameplay()" },
     // Guild Gathering (gathering.js) half hour: sitting there 5 minutes joins; all hero EXP +10% in gain() meanwhile
-    { id: 'gather', name: 'Guild Gathering', from: globalThis.Gathering?.window?.[0] ?? 20, to: globalThis.Gathering?.window?.[1] ?? 20.5, kind: 'xp', mul: 1.1, keys: ['gather'], bonus: 'Sit with your guild at the Ball or the Springs for EXP · all hero EXP +10%', art: 'gather-ball', go: "go('gathering')" },
+    { id: 'gather', name: 'Evening Gathering', from: globalThis.Gathering?.window?.[0] ?? 20, to: globalThis.Gathering?.window?.[1] ?? 20.5, kind: 'xp', mul: 1.1, keys: ['gather'], bonus: 'Sit at the Ball or the Springs · all hero EXP +10%', art: 'gather-ball', go: "go('gathering')" },
     { id: 'golden', name: 'Golden Hour', from: 20, to: 21, kind: 'gold', mul: 1.5, keys: ['dungeon', 'realm'], bonus: 'Guardian Hunt and Resource Realm gold ×1.5', art: 'realm-gold', go: "go('dungeons')" },
     { id: 'surge', name: 'Cloud Surge', from: 21, to: 22, kind: 'tokens', mul: 1.5, keys: ['carnage'], bonus: 'Cloud War defenders give +50% Cloud Tokens', art: 'cloud-war-citadel', go: "go('cloudWar')" },
     // fishing: species are drawn with random() ** (1.7 / mul), so 1.36 turns the usual 1.7 into 1.25 (rarer fish)
@@ -256,7 +258,7 @@ const MustDo = {
   },
   timedDue(s, now = Date.now()) {
     const t = this.tl(s, now);
-    return this.timed.some(w => this.timedLive(w, now) && !t.joined.includes(w.id)) || this.timedTrack.some((tr, k) => t.joined.length >= tr[0] && !t.got.includes(k));
+    return this.timed.some(w => this.timedLive(w, now) && !t.joined.includes(w.id) && !this.shut(s, w)) || this.timedTrack.some((tr, k) => t.joined.length >= tr[0] && !t.got.includes(k));
   },
 
   valid(v) {
@@ -294,8 +296,7 @@ function showMustDo() {
   if (mustTab === 'timed') { const y = $('.mu-room .mu-tlist')?.scrollTop || 0; $('#main').innerHTML = `<section class="mu-room">${mustTimed(back, wallet)}${nav}</section>`; const l = $('.mu-room .mu-tlist'); if (l) l.scrollTop = y; mustTimedStart(); return; }
   const chests = MustDo.track.map(([need], k) => { const got = v.got.includes(k), ready = !got && pts >= need;
     return `<button class="mu-chest ${got ? 'got' : ready ? 'ready' : ''}" style="left:${need / top * 100}%" onclick="mustClaim(${k})">${denPlain}${bagIcon(k < 2 ? 'chest1' : k < 4 ? 'chest2' : 'chest3')}<small>${ready && !got ? 'Open' : need}</small></button>`; }).join('');
-  const shut = r => r.lock || (typeof NextTask !== 'undefined' && !r.done && !NextTask.usable(S, r) && r.id !== 'dungeon') ? 1 : 0;
-  const cards = MustDo.list(S, lv).sort((a, b) => shut(a) - shut(b)).map(r => `<div class="mu-card ${r.done ? 'done' : ''} ${r.lock ? 'lock' : ''}">
+  const cards = MustDo.list(S, lv).sort((a, b) => MustDo.shut(S, a) - MustDo.shut(S, b)).map(r => `<div class="mu-card ${r.done ? 'done' : ''} ${r.lock ? 'lock' : ''}">
       <span class="mu-pic">${r.mat ? `<span class="mu-matpic">${bagIcon(r.mat)}</span>` : `<img src="${artPath(r.art)}" alt="">`}<em class="t-${r.tag.toLowerCase()}">${r.tag}</em></span>
       <div class="mu-txt"><b>${esc(r.name)}</b><span>Times <i>${fmt(r.n)}/${fmt(r.times)}</i></span><span>Activity <i>${r.pts}/${r.act}</i></span></div>
       ${r.lock ? `<span class="mu-lock">Lv. ${r.lock}</span>` : r.done ? '<span class="mu-stamp">Completed</span>' : `<button class="mu-go" onclick="${r.go}">${denPlain}Go</button>`}</div>`).join('');
@@ -420,7 +421,7 @@ function mustTimed(back, wallet) {
   const steps = MustDo.timedTrack.map(([need], k) => { const got = t.got.includes(k), ready = !got && n >= need;
     return `<button class="mu-tlstep ${got ? 'got' : ready ? 'ready' : ''}" onclick="mustTimedClaim(${k})">${denPlain}${bagIcon(k < 2 ? 'chest1' : k < 3 ? 'chest2' : 'chest3')}<small>${got ? 'Claimed ✓' : ready ? 'Claim!' : `Join ${need}`}</small></button>`; }).join('');
   const order = { live: 0, soon: 1, ended: 2 };   // live first, then today's later ones, then those already over
-  const cards = MustDo.timed.map(w => [w, MustDo.timedStatus(S, w, now)]).sort((a, b) => order[a[1].st] - order[b[1].st]).map(([w, st]) => {
+  const cards = MustDo.timed.map(w => [w, MustDo.timedStatus(S, w, now)]).sort((a, b) => MustDo.shut(S, a[0]) - MustDo.shut(S, b[0]) || order[a[1].st] - order[b[1].st]).map(([w, st]) => {
     const sp = MustDo.timedSpan(w, now), tx = mustTimedText(st);
     const right = st.st === 'ended' ? `<span class="mu-tlnext">Tomorrow</span>` : `<button class="mu-go" onclick="${w.go}">${denPlain}Go</button>`;
     return `<div class="mu-card mu-tl ${tx.cls}" data-tlc="${w.id}"><span class="mu-pic"><img src="${artPath(w.art)}" alt=""></span>
@@ -429,7 +430,7 @@ function mustTimed(back, wallet) {
   }).join('');
   return `<div class="mu-banner sw"><img src="${artPath('mustdo-banner')}" alt="">${back}<div class="mu-wallet">${wallet}</div><h2>Time Limited</h2><p>Bonus hours every day · do the activity while it is live to join</p></div>
     <div class="mu-tltrack"><span class="mu-act"><span class="mu-actin"><b>${n}/${MustDo.timed.length}</b><small>Joined</small></span></span><div class="mu-tlsteps">${steps}</div></div>
-    <div class="mu-list mu-tlist">${cards}<p class="mu-tlnote">Bonuses apply only while a window is live. Joined windows reset at 00:00 UTC.</p></div>`;
+    <div class="mu-list mu-tlist">${cards}<p class="mu-tlnote">New windows at 00:00 UTC.</p></div>`;
 }
 function mustTimedTick() {
   if (typeof screen === 'undefined' || screen !== 'mustdo' || mustTab !== 'timed' || !$('.mu-tlist')) return mustTimedStop();

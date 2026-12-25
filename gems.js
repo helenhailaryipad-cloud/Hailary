@@ -61,6 +61,12 @@ const Gems = {
     }
     return n;
   },
+  // does any worn piece have a better gem waiting in the bag? (nothing is changed)
+  anyBetter(s) {
+    const eq = WonderGear.state(s);
+    return Object.values(eq.equipped).some(uid => { const { e } = Gems.find(s, uid); if (!e) return false; const now = Gems.sockets(e);
+      return Array.from({ length: WonderGear.gemRules.sockets }, (_, i) => i).some(i => { const best = Gems.options(s, e, i)[0]; return best && (!now[i] || Number(best.slice(1)) > Number(now[i].slice(1))); }); });
+  },
   quickAll(s) { const eq = WonderGear.state(s); let n = 0; for (const uid of Object.values(eq.equipped)) if (uid) n += Gems.quick(s, uid); return n; },
   synthCost(lv) { return WonderGear.gemRules.synthGold[lv] || 0; },
   synthWhy(s, k, lv) {
