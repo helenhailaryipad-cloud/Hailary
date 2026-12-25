@@ -212,7 +212,10 @@ function unlockNews() {
 const UNLOCK_CALLS = { mrPets: ['mrPetsOpen'], season: ['seasonOpen'], editions: ['editionsOpen'], starmask: ['starmaskOpen'], starform: ['starRoomOpen'], moonbloom: ['moonbloomOpen'], skyship: ['skyshipOpen'], rainbow: ['rainbowOpen'], atlas: ['atlasOpen'], zephyr: ['zephyrOpen'], lumenvine: ['vineRoomOpen'], loom: ['loomOpen'], crown: ['crownRoomOpen'], heart: ['heartRoomOpen'], lantern: ['lanternRoomOpen'], tome: ['tomeRoomOpen'], zodiac: ['zodiacRoomOpen'], rankRush: ['rankRushOpen'], huntHall: ['huntHallOpen'], guild: ['guildGo'], relics: ['relicsOpen'], titans: ['titansOpenTomb', 'titanOpen'], wings: ['wingRoomOpen'], aura: ['auraRoomOpen'], rad: ['radRoomOpen'], soul: ['soulRoomOpen'], holy: ['holyRoomOpen'], aegis: ['aegisRoomOpen'], dragon: ['dragonRoomOpen'], mind: ['mindOpen'], glyphs: ['glyphsOpen'] };
 // the locked system a button leads to (by its onclick / data-go), or undefined
 function unlockOfBtn(b, locked) {
-  const on = (b.getAttribute('onclick') || '') + (b.dataset && b.dataset.go ? " go('" + b.dataset.go + "')" : '');
+  return unlockOfCall((b.getAttribute('onclick') || '') + (b.dataset && b.dataset.go ? " go('" + b.dataset.go + "')" : ''), locked);
+}
+// The locked system a call string leads to (undefined = open)
+function unlockOfCall(on, locked) {
   return locked.find(x => x.screens.some(sc => on.includes(`'${sc}'`) && /go\(|cityAction\(|openScreen\(/.test(on)) || (UNLOCK_CALLS[x.id] || []).some(f => on.includes(f + '(')));
 }
 // Home shows only what she can use (2026-12-21, user: "a system that opens at Lv. 40 is simply not visible until then"): icons of locked
@@ -221,7 +224,7 @@ function homeHideLocked() {
   if (typeof Unlocks === 'undefined') return;
   const hud = document.querySelector('#main .city-hud'); if (!hud) return;
   const locked = Unlocks.list.filter(u => !Unlocks.open(S, u)); if (!locked.length) return;
-  for (const b of [...hud.querySelectorAll('[onclick]')]) { if (b.closest('.city-preview') || !unlockOfBtn(b, locked)) continue; b.remove(); }
+  for (const b of [...hud.querySelectorAll('[onclick]')]) { if (b.closest('.city-preview,.nt-line') || !unlockOfBtn(b, locked)) continue; b.remove(); }
   const e = hud.querySelector('.city-left-events'); if (e && typeof homeCols === 'function') { const n = e.querySelectorAll('.city-promos .city-icon,.city-top:not(.city-compact) .city-icon').length; const c = homeCols(n); e.style.setProperty('--cols', c); e.classList.toggle('cols3', c === 3); }
 }
 // Coming Next card on home: the first open system with a step to claim, else the next one on the road; a tap opens the list

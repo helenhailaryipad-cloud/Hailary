@@ -1204,7 +1204,7 @@ function tiChallenge() {
   const B = Titans.realmBossOf(tiBoss), r = Titans.challenge(S, tiBoss, tiPow());
   if (!r) { toast(Titans.realmWhy(S, tiBoss)); return; }
   tiTick(1); save(); showTitans(); const rank = Titans.ranking(S, tiPow(), Date.now(), B.id).find(x => x.me)?.rank || '-';
-  resultShow({ title: 'Challenge Over', kicker: esc(B.name), win: true, score: r.dmg, label: 'Damage', body: `<p class="ti-wonp">Damage ranking of this life of ${esc(tiBossShort(B))}: <b>No. ${rank}</b> · settled when it falls</p><div class="ti-gains">${r.got.map(tiGain).join('')}<span class="ti-gain">${tiItem(1)}<small>+${fmt(r.ch)} essence</small></span>${r.rs ? `<span class="ti-gain">${tiItem(2)}<small>+${r.rs} Rose Shards</small></span>` : ''}${r.card ? `<span class="ti-gain"><img src="${artPath('forge-titanCard')}" alt=""><small>Titan Summon Card</small></span>` : ''}${r.key ? `<span class="ti-gain"><img src="${artPath('forge-titanKey')}" alt=""><small>Seeker's Compass</small></span>` : ''}${r.torch ? `<span class="ti-gain"><img src="${artPath('forge-titanTorch')}" alt=""><small>Ember Torch</small></span>` : ''}</div>`, buttons: [['Confirm', 'gold', '']] });
+  resultShow({ title: 'Challenge Over', kicker: esc(B.name), win: true, score: r.dmg, label: 'Damage', body: `<p class="ti-wonp">Your place now: <b>No. ${rank}</b><br>Prizes come by mail when it falls</p><div class="ti-gains">${r.got.map(tiGain).join('')}<span class="ti-gain">${tiItem(1)}<small>+${fmt(r.ch)} essence</small></span>${r.rs ? `<span class="ti-gain">${tiItem(2)}<small>+${r.rs} Rose Shards</small></span>` : ''}${r.card ? `<span class="ti-gain"><img src="${artPath('forge-titanCard')}" alt=""><small>Titan Summon Card</small></span>` : ''}${r.key ? `<span class="ti-gain"><img src="${artPath('forge-titanKey')}" alt=""><small>Seeker's Compass</small></span>` : ''}${r.torch ? `<span class="ti-gain"><img src="${artPath('forge-titanTorch')}" alt=""><small>Ember Torch</small></span>` : ''}</div>`, buttons: [['Confirm', 'gold', '']] });
 }
 // DMG Leaderboard: the chosen boss's current (or last) life, AI labelled, her row pinned at the bottom
 function tiRankPop() {
@@ -1263,11 +1263,11 @@ function tiRankRewards(tier) {
   if (tier) tiRkTier = tier; const l = Titans.data(S).frl, lb = l && l.b ? Titans.realmBossOf(l.b) : null, me = l && (!lb || lb.tier === tiRkTier) ? Titans.realmRank(l.rank) : null, Lk = Titans.realmLucky;
   const tab = t => `<button class="${tiRkTier === t ? 'on' : ''}" onclick="tiRankRewards('${t}')">${denPlain}${Titans.realmTiers[t].name}</button>`;
   tiPop(`<h3>Ranking Rewards</h3><div class="lr-tabs">${tab('fallen')}${tab('wraith')}</div>
-   <p class="ti-note">Every life of a boss has its own damage ranking, settled once when that life ends, if you hit it. Stones and dust go straight to the shrine; the rest comes by mail from the ${Titans.realmFromName}.</p>
+   <p class="ti-note">Hit a boss before it falls: your damage place pays these prizes by mail.</p>
    <div class="ti-rows ti-rk">${Titans.realmRanks.map(b => `<div class="ti-rrow${me === b ? ' me' : ''}"><b class="ti-no">${b.label}</b><span class="ti-rgs">${tiRankGive(Titans.realmPay(b, tiRkTier))}</span></div>`).join('')}
     <div class="ti-rrow lr-lucky"><b class="ti-no">Lucky Prize</b><span class="ti-rgs">${tiRankGive({ q: 3, n: 0, dust: Lk.dust, key: 0, torch: Lk.torch, card: 0, seal: Lk.seal })}</span></div></div>
-   <p class="ti-l c">Lucky Prize: drawn among No.1-No.5 of each life; the higher the place, the better the odds (${Lk.w.join(' / ')}).</p>
-   ${tiRkTier === 'fallen' ? `<p class="ti-l c">Final blow: the guild of the hunter who fells a Fallen Titan wins its Realm Chest (2 Sealed Rune Caskets, 2 Seeker's Compasses, 1 Ember Torch), sent to you if it is yours.</p>` : '<p class="ti-l c">Rune Wraiths are peaceful: everyone who hit one shares its drop.</p>'}
+   <p class="ti-l c">Lucky Prize: one of the top 5 wins it.</p>
+   ${tiRkTier === 'fallen' ? `<p class="ti-l c">Final blow: the hunter's whole guild gets a Realm Chest.</p>` : '<p class="ti-l c">Rune Wraiths are peaceful: everyone who hit one shares its drop.</p>'}
    ${l ? `<p class="ti-l c">Last result: <b>No.${l.rank}</b>${lb ? ' on ' + esc(lb.name) : ''} with ${tiShort(l.dmg)} damage.</p>` : ''}`);
 }
 function tiRealmRules() {

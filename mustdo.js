@@ -293,8 +293,9 @@ function showMustDo() {
   if (mustTab === 'bags') { $('#main').innerHTML = `<section class="mu-room">${mustBags(back, wallet)}${nav}</section>`; return; }
   if (mustTab === 'timed') { const y = $('.mu-room .mu-tlist')?.scrollTop || 0; $('#main').innerHTML = `<section class="mu-room">${mustTimed(back, wallet)}${nav}</section>`; const l = $('.mu-room .mu-tlist'); if (l) l.scrollTop = y; mustTimedStart(); return; }
   const chests = MustDo.track.map(([need], k) => { const got = v.got.includes(k), ready = !got && pts >= need;
-    return `<button class="mu-chest ${got ? 'got' : ready ? 'ready' : ''}" style="left:${need / top * 100}%" onclick="mustClaim(${k})">${denPlain}${bagIcon(k < 2 ? 'chest1' : k < 4 ? 'chest2' : 'chest3')}<small>${need}</small></button>`; }).join('');
-  const cards = MustDo.list(S, lv).map(r => `<div class="mu-card ${r.done ? 'done' : ''} ${r.lock ? 'lock' : ''}">
+    return `<button class="mu-chest ${got ? 'got' : ready ? 'ready' : ''}" style="left:${need / top * 100}%" onclick="mustClaim(${k})">${denPlain}${bagIcon(k < 2 ? 'chest1' : k < 4 ? 'chest2' : 'chest3')}<small>${ready && !got ? 'Open' : need}</small></button>`; }).join('');
+  const shut = r => r.lock || (typeof NextTask !== 'undefined' && !r.done && !NextTask.usable(S, r) && r.id !== 'dungeon') ? 1 : 0;
+  const cards = MustDo.list(S, lv).sort((a, b) => shut(a) - shut(b)).map(r => `<div class="mu-card ${r.done ? 'done' : ''} ${r.lock ? 'lock' : ''}">
       <span class="mu-pic">${r.mat ? `<span class="mu-matpic">${bagIcon(r.mat)}</span>` : `<img src="${artPath(r.art)}" alt="">`}<em class="t-${r.tag.toLowerCase()}">${r.tag}</em></span>
       <div class="mu-txt"><b>${esc(r.name)}</b><span>Times <i>${fmt(r.n)}/${fmt(r.times)}</i></span><span>Activity <i>${r.pts}/${r.act}</i></span></div>
       ${r.lock ? `<span class="mu-lock">Lv. ${r.lock}</span>` : r.done ? '<span class="mu-stamp">Completed</span>' : `<button class="mu-go" onclick="${r.go}">${denPlain}Go</button>`}</div>`).join('');

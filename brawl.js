@@ -467,7 +467,7 @@ function huntFinish() {
 }
 function huntBoard() {
   const v = huntState(), list = Hunt.board(v);
-  const row = (a, n) => `<div class="${a.me ? 'me' : ''}"><b>${n + 1}</b>${a.me ? portrait('reina') : `<img class="sb-fig" src="${artPath('arena-fig-' + a.fig)}" alt="">`}<span>${a.me ? esc(heroNm()) : esc(a.name) + ' <small>AI</small>'}</span><em>${fmtN(a.dmg)}</em></div>`;
+  const row = (a, n) => `<div class="${a.me ? 'me' : ''}"><b>${n + 1}</b>${a.me ? portrait('reina') : `<img class="sb-fig" src="${artPath('arena-fig-' + a.fig)}" alt="">`}<span>${a.me ? esc(heroNm()) : esc(a.name) + ' <small>AI</small>'}</span><em>${typeof Pvp !== 'undefined' ? Pvp.short(a.dmg) : fmtN(a.dmg)}</em></div>`;
   const mine = list.findIndex(a => a.me);
   skPop(`<h2>Weekly Ranking</h2><p class="sh-note">${esc(Hunt.boss(v.week).name)} · damage this week · settled ${huntLeft(Hunt.weekEnds() - Date.now())} from now</p><div class="war-board sh-board">${list.map(row).join('')}</div><div class="war-board sh-mine">${row(list[mine], mine)}</div>
   <h3>Ranking rewards</h3>${Hunt.ranks.map((r, n) => { const from = n ? Hunt.ranks[n - 1].to + 1 : 1; return `<div class="sb-rank"><b>${from === r.to ? 'No.' + r.to : 'No.' + from + '–' + r.to}</b><span>${sbPrizes(r.medals, r.items)}</span></div>`; }).join('')}`);

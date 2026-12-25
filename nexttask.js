@@ -18,8 +18,9 @@ const NextTask = {
     // Guardian Hunt only when a guardian can really be entered now (a Lv. 2 hero after the Try-out had nothing to fight)
     if (r.id === 'dungeon' && typeof DUNGEONS !== 'undefined' && typeof WonderAdventure !== 'undefined' && !this.guardianReady(s)) return false;
     if (typeof Unlocks === 'undefined' || globalThis.WOW_NO_GATE) return true;
-    const m = /go\('([A-Za-z]+)'\)/.exec(r.go || ''); if (!m) return true;
-    return !Unlocks.why(s, m[1]);
+    const m = /go\('([A-Za-z]+)'\)/.exec(r.go || ''); if (m && Unlocks.why(s, m[1])) return false;
+    // any other opener too (`titanOpen(...)`: the line sent a Lv. 29 hero to the Titan tomb of Lv. 650, and home then hid the whole line)
+    return typeof unlockOfCall !== 'function' || !unlockOfCall(r.go || '', Unlocks.list.filter(u => !Unlocks.open(s, u)));
   },
   guardianReady(s) {
     const A = WonderAdventure, lv = typeof level === 'function' ? level() : 1, left = A.energyLeft ? A.energyLeft(s) : 99;
@@ -31,6 +32,7 @@ const NextTask = {
       const rows = MustDo.list(s, lv, now).filter(r => this.usable(s, r));
       const ready = MustDo.track.findIndex((t, k) => !MustDo.state(s, now).got.includes(k) && MustDo.points(s, lv, now) >= t[0]);
       if (ready >= 0) return { kind: 'chest', text: 'Open your Activity chest', sub: MustDo.points(s, lv, now) + ' activity', art: 'mustdo-bag-' + Math.min(4, ready + 1), go: "mustTab='daily';go('mustdo')" };
+      if (extra.gear) return extra.gear;
       const todo = rows.filter(r => !r.done).sort((a, b) => this.rank(a.id) - this.rank(b.id))[0];
       if (todo) return { kind: 'task', text: this.verb[todo.id] || 'Raid the ' + todo.name, sub: todo.id.startsWith('md-') ? 'Material Dungeon' : todo.name, art: todo.art || (todo.mat ? 'forge-' + todo.mat : 'hud-quest'), go: todo.go, n: todo.n, of: todo.times };
     }
@@ -42,12 +44,27 @@ const NextTask = {
 globalThis.NextTask = NextTask;
 
 // NEXTTASK_UI
+// Gear before the next fight: better pieces lying in the bag, then worn gear far behind her level that she can afford to enhance.
+const GEAR_LAG = .6, GEAR_STEPS = 10, GEAR_FULL = 70;   // the bag holds 80 pieces; past that a drop turns into a crystal
+function gearStep() {
+  const better = typeof gearBetter === 'function' ? gearBetter() : 0;
+  if (better) return { kind: 'power', text: 'Put on better gear', sub: better + (better > 1 ? ' stronger pieces' : ' stronger piece') + ' in your bag', art: 'hud-bag', go: "cityBagFilter='Common';go('cityBag')" };
+  const eq = WonderGear.state(S).items;
+  if (eq.length >= GEAR_FULL && typeof devourFood === 'function' && devourFood().length >= 20) return { kind: 'power', text: 'Feed your spare gear', sub: 'Your gear bag is nearly full', art: 'comp-bag-maw', go: "go('cityDevour');devourPop(0)" };
+  if (typeof fgEnhPiece !== 'function' || typeof forgeGo !== 'function') return null;
+  const r = WonderGear, low = r.slots.map(x => fgEnhPiece(x.id)).filter(p => p && !fgEnhWhy(p)).sort((a, b) => (a.enhance || 0) - (b.enhance || 0))[0];
+  if (!low) return null;
+  const c = r.cost(low, 'enhance'), m = r.state(S).materials || {};
+  if ((low.enhance || 0) >= Math.min(r.enhanceCap(low) - 5, level() * GEAR_LAG) || (S.gold || 0) < c.gold * GEAR_STEPS || (m.stone || 0) < c.stone * GEAR_STEPS) return null;
+  return { kind: 'power', text: 'Enhance your gear', sub: 'Stronger in one tap', art: 'hud-forge', go: "forgeGo('Forge','Enhance')" };
+}
 function nextTaskNow() {
   try {
-    const claims = typeof homeClaims === 'function' ? homeClaims() : [];
+    const shut = typeof unlockOfCall === 'function' && !globalThis.WOW_NO_GATE ? Unlocks.list.filter(u => !Unlocks.open(S, u)) : [];
+    const claims = (typeof homeClaims === 'function' ? homeClaims() : []).filter(c => !shut.length || !unlockOfCall(String(c[1] || ''), shut));
     let power = null;
     if (typeof hallEntries === 'function') { const e = hallEntries().filter(x => x.due && !(typeof hallLocked === 'function' && hallLocked(x)))[0]; if (e) power = e; }
-    return NextTask.pick(S, level(), Date.now(), { claim: claims[0]?.[0], claimGo: claims[0]?.[1], power: power?.name, powerGo: power?.act, powerArt: power?.pic });
+    return NextTask.pick(S, level(), Date.now(), { gear: gearStep(), claim: claims[0]?.[0], claimGo: claims[0]?.[1], power: power?.name, powerGo: power?.act, powerArt: power?.pic });
   } catch (e) { return { kind: 'done', text: 'Daily Must-Do', sub: '', art: 'hud-quest', go: "go('mustdo')" }; }
 }
 function homeNextTask() {

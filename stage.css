@@ -10555,7 +10555,7 @@ html body #stage #main .cloud-war .cloud-carnage{bottom:calc(min(11cqw,62px) + 1
  #stage #modal .cloud-city .city-go{padding:5px 36px!important;font-size:16px!important}}
 /* City window, light look (user: "try not to put everything into black frames"): sky-blue card like the reference,
    no dark inner boxes; text dark navy, accents gold. */
-#stage #modal[open]:has(.cloud-city){background:linear-gradient(#bfe6ff,#7cc0f0 55%,#5aa5e0)!important;border:3px solid #fff6d8!important;box-shadow:0 0 0 2px #e9c46f,0 10px 30px #0006!important;color:#13305a}
+#stage #modal[open]:has(.cloud-city){background:linear-gradient(#f4fbff,#dcefff 55%,#c6e3fb)!important;border:3px solid #fff6d8!important;box-shadow:0 0 0 2px #e9c46f,0 10px 30px #0006!important;color:#13305a}
 #modal .cloud-city h2{color:#fff!important;text-shadow:0 2px 0 #2a6ab0,0 0 8px #1a4a8a}
 #modal .cloud-city .city-owner,#modal .cloud-city .city-points,#modal .cloud-city .city-points b,#modal .cloud-city .city-points small{color:#13305a!important;text-shadow:none}
 #modal .cloud-city .city-points span{text-shadow:0 0 3px #fff}
@@ -14955,47 +14955,39 @@ html body[data-screen=cityContest] #stage #main .duel-room .duel-champ h3{color:
 html body[data-screen=cityContest] #stage #main .duel-room .duel-champ p b{color:#2f8a3a}
 html body[data-screen=cityContest] #stage #main .duel-room .duel-champ .duel-semis{color:#5a5a7a}
 /* pop-ups of the room (popup() = #modal.den-pop; Brawl / Hunt use .bw-pop, the shop item card .den-item is light already) */
-html body[data-screen=cityContest] #stage #modal.den-pop:not(.bw-pop):not(:has(.den-item)){background:linear-gradient(#fffdf6,#f6eedb);border:2px solid #e2c47a;box-shadow:0 14px 50px #1d3a5a55;color:#3a3020}
-html body[data-screen=cityContest] #stage #modal.den-pop:not(.bw-pop):not(:has(.den-item))::backdrop{background:#2a4a6a55}
-html body[data-screen=cityContest] #stage #modal.den-pop:not(.bw-pop):not(:has(.den-item)) h2{color:#8a4a0e;text-shadow:0 1px 0 #fff}
-html body[data-screen=cityContest] #stage #modal.den-pop:not(.bw-pop):not(:has(.den-item)) #modalBody :is(p,li,span,em,label,h3,strong){text-shadow:none}
-html body[data-screen=cityContest] #stage #modal.den-pop:not(.bw-pop):not(:has(.den-item)) #modalBody p{color:#4a4030}
-html body[data-screen=cityContest] #stage #modal.den-pop:not(.bw-pop) :is(.war-ranks,.duel-rw)>div{background:#fffaf0;box-shadow:inset 0 0 0 1px #f0e0b0;color:#3a3020}
-html body[data-screen=cityContest] #stage #modal.den-pop:not(.bw-pop) :is(.war-ranks,.duel-rw)>div>b{color:#a0560a}
-html body[data-screen=cityContest] #stage #modal.den-pop:not(.bw-pop) .war-board{background:#ffffffb0;border:1px solid #ecd9a6;border-radius:8px;padding:3px}
-html body[data-screen=cityContest] #stage #modal.den-pop:not(.bw-pop) .war-board>div{background:#fffaf0;color:#3a3020}
-html body[data-screen=cityContest] #stage #modal.den-pop:not(.bw-pop) .war-board>div :is(span,b,small){color:#3a3020;text-shadow:none}
-html body[data-screen=cityContest] #stage #modal.den-pop:not(.bw-pop) .war-board:focus{outline:1px solid #ecd9a6}
-html body[data-screen=cityContest] #stage #modal.den-pop:not(.bw-pop) .war-board>div.me{background:#fff1c4;outline-color:#e2b04a}
-html body[data-screen=cityContest] #stage #modal.den-pop:not(.bw-pop) .war-board em{color:#a0560a}
-html body[data-screen=cityContest] #stage #modal.den-pop:not(.bw-pop) .duel-sched b{color:#2f8a3a}
-html body[data-screen=cityContest] #stage #modal.den-pop:not(.bw-pop) .duel-infotabs button{border-color:#9cc8f0;background:linear-gradient(#f4fbff,#d8ecff);color:#2a4a7a;text-shadow:none}
-html body[data-screen=cityContest] #stage #modal.den-pop:not(.bw-pop) .duel-infotabs button[aria-current]{background:linear-gradient(#fff6d8,#f3d68c);border-color:#d6a94a;color:#6b3f0c}
-html body[data-screen=cityContest] #stage #modal.den-pop:not(.bw-pop) .duel-insp b{color:#2f8a3a}
-html body[data-screen=cityContest] #stage #modal.den-pop:not(.bw-pop) .duel-auto{color:#4a4030}
-html body[data-screen=cityContest] #stage #modal.den-pop:not(.bw-pop) .duel-rks{background:#ffffffb0;border:1px solid #ecd9a6;border-radius:10px;padding:4px}
-html body[data-screen=cityContest] #stage #modal.den-pop:not(.bw-pop) .duel-rk{background:#fffaf0;box-shadow:inset 0 0 0 1px #f0e0b0;color:#3a3020}
-html body[data-screen=cityContest] #stage #modal.den-pop:not(.bw-pop) .duel-rk.me{background:#fff1c4;outline-color:#e2b04a}
-html body[data-screen=cityContest] #stage #modal.den-pop:not(.bw-pop) .duel-rk em{color:#5a5a7a}
-html body[data-screen=cityContest] #stage #modal.den-pop:not(.bw-pop) .duel-rk em i{color:#2f8a3a}
-html body[data-screen=cityContest] #stage #modal.den-pop:not(.bw-pop) .duel-rk>small{color:#c0503a}
-html body[data-screen=cityContest] #stage #modal.den-pop:not(.bw-pop) .gld-board>div{background:#fffaf0;box-shadow:inset 0 0 0 1px #f0e0b0;color:#3a3020}
-html body[data-screen=cityContest] #stage #modal.den-pop:not(.bw-pop) .gld-board>div.me{background:#e2f5da}
-html body[data-screen=cityContest] #stage #modal.den-pop:not(.bw-pop) .gld-board b{color:#a0560a}
-html body[data-screen=cityContest] #stage #modal.den-pop:not(.bw-pop) .gld-board em{color:#c0503a}
-html body[data-screen=cityContest] #stage #modal.den-pop:not(.bw-pop) .duel-champs button{background:#fffaf0;border:1px solid #ecd9a6;color:#3a3020;text-shadow:none}
-html body[data-screen=cityContest] #stage #modal.den-pop:not(.bw-pop) .duel-side b{color:#3a3020}
-html body[data-screen=cityContest] #stage #modal.den-pop:not(.bw-pop) .duel-fight .gld-bar{background:#efe4c8;border-color:#e2c47a}
-html body[data-screen=cityContest] #stage #modal.den-pop:not(.bw-pop) .duel-out .win{color:#2f8a3a}
-html body[data-screen=cityContest] #stage #modal.den-pop:not(.bw-pop) .duel-out .loss{color:#c0403a}
-html body[data-screen=cityContest] #stage #modal.den-pop:not(.bw-pop) #modalBody :is(p,li) b{color:#a0560a}
-html body[data-screen=cityContest] #stage #modal.den-pop:not(.bw-pop) .duel-insp b{color:#2f8a3a}
-html body[data-screen=cityContest] #stage #modal.den-pop:not(.bw-pop) .duel-info :is(li,span){color:#4a4030}
-html body[data-screen=cityContest] #stage #modal.den-pop:not(.bw-pop) .duel-info .duel-sched b{color:#2f8a3a}
-html body[data-screen=cityContest] #stage #modal.den-pop:not(.bw-pop) :is(.duel-rk,.gld-board>div,.duel-champs button) :is(span,b,small){color:#3a3020}
-html body[data-screen=cityContest] #stage #modal.den-pop:not(.bw-pop) .duel-rk .duel-no{color:#fff}
-html body[data-screen=cityContest] #stage #modal.den-pop:not(.bw-pop) :is(.duel-rks,.war-board,.gld-board):focus,html body[data-screen=cityContest] #stage #modal.den-pop:not(.bw-pop) #modalBody :focus:not(button){outline:1px solid #ecd9a6}
-html body[data-screen=cityContest] #stage #modal.den-pop:not(.bw-pop) .duel-fight .duel-vs{position:static;transform:none;width:auto;aspect-ratio:auto;background:none;border:0;box-shadow:none;font:900 italic 26px/1 Georgia,serif;color:#e08a1a;text-shadow:0 1px 0 #fff}
+html body[data-screen=cityContest] #stage #modal.den-pop.bw-pop :is(.war-ranks,.duel-rw)>div{background:#fffaf0;box-shadow:inset 0 0 0 1px #f0e0b0;color:#3a3020}
+html body[data-screen=cityContest] #stage #modal.den-pop.bw-pop :is(.war-ranks,.duel-rw)>div>b{color:#a0560a}
+html body[data-screen=cityContest] #stage #modal.den-pop.bw-pop .war-board{background:#ffffffb0;border:1px solid #ecd9a6;border-radius:8px;padding:3px}
+html body[data-screen=cityContest] #stage #modal.den-pop.bw-pop .war-board>div{background:#fffaf0;color:#3a3020}
+html body[data-screen=cityContest] #stage #modal.den-pop.bw-pop .war-board>div :is(span,b,small){color:#3a3020;text-shadow:none}
+html body[data-screen=cityContest] #stage #modal.den-pop.bw-pop .war-board:focus{outline:1px solid #ecd9a6}
+html body[data-screen=cityContest] #stage #modal.den-pop.bw-pop .war-board>div.me{background:#fff1c4;outline-color:#e2b04a}
+html body[data-screen=cityContest] #stage #modal.den-pop.bw-pop .war-board em{color:#a0560a}
+html body[data-screen=cityContest] #stage #modal.den-pop.bw-pop .duel-sched b{color:#2f8a3a}
+html body[data-screen=cityContest] #stage #modal.den-pop.bw-pop .duel-infotabs button{border-color:#9cc8f0;background:linear-gradient(#f4fbff,#d8ecff);color:#2a4a7a;text-shadow:none}
+html body[data-screen=cityContest] #stage #modal.den-pop.bw-pop .duel-infotabs button[aria-current]{background:linear-gradient(#fff6d8,#f3d68c);border-color:#d6a94a;color:#6b3f0c}
+html body[data-screen=cityContest] #stage #modal.den-pop.bw-pop .duel-insp b{color:#2f8a3a}
+html body[data-screen=cityContest] #stage #modal.den-pop.bw-pop .duel-auto{color:#4a4030}
+html body[data-screen=cityContest] #stage #modal.den-pop.bw-pop .duel-rks{background:#ffffffb0;border:1px solid #ecd9a6;border-radius:10px;padding:4px}
+html body[data-screen=cityContest] #stage #modal.den-pop.bw-pop .duel-rk{background:#fffaf0;box-shadow:inset 0 0 0 1px #f0e0b0;color:#3a3020}
+html body[data-screen=cityContest] #stage #modal.den-pop.bw-pop .duel-rk.me{background:#fff1c4;outline-color:#e2b04a}
+html body[data-screen=cityContest] #stage #modal.den-pop.bw-pop .duel-rk em{color:#5a5a7a}
+html body[data-screen=cityContest] #stage #modal.den-pop.bw-pop .duel-rk em i{color:#2f8a3a}
+html body[data-screen=cityContest] #stage #modal.den-pop.bw-pop .duel-rk>small{color:#c0503a}
+html body[data-screen=cityContest] #stage #modal.den-pop.bw-pop .gld-board>div{background:#fffaf0;box-shadow:inset 0 0 0 1px #f0e0b0;color:#3a3020}
+html body[data-screen=cityContest] #stage #modal.den-pop.bw-pop .gld-board>div.me{background:#e2f5da}
+html body[data-screen=cityContest] #stage #modal.den-pop.bw-pop .gld-board b{color:#a0560a}
+html body[data-screen=cityContest] #stage #modal.den-pop.bw-pop .gld-board em{color:#c0503a}
+html body[data-screen=cityContest] #stage #modal.den-pop.bw-pop .duel-champs button{background:#fffaf0;border:1px solid #ecd9a6;color:#3a3020;text-shadow:none}
+html body[data-screen=cityContest] #stage #modal.den-pop.bw-pop .duel-out .win{color:#2f8a3a}
+html body[data-screen=cityContest] #stage #modal.den-pop.bw-pop .duel-out .loss{color:#c0403a}
+html body[data-screen=cityContest] #stage #modal.den-pop.bw-pop #modalBody :is(p,li) b{color:#a0560a}
+html body[data-screen=cityContest] #stage #modal.den-pop.bw-pop .duel-insp b{color:#2f8a3a}
+html body[data-screen=cityContest] #stage #modal.den-pop.bw-pop .duel-info :is(li,span){color:#4a4030}
+html body[data-screen=cityContest] #stage #modal.den-pop.bw-pop .duel-info .duel-sched b{color:#2f8a3a}
+html body[data-screen=cityContest] #stage #modal.den-pop.bw-pop :is(.duel-rk,.gld-board>div,.duel-champs button) :is(span,b,small){color:#3a3020}
+html body[data-screen=cityContest] #stage #modal.den-pop.bw-pop .duel-rk .duel-no{color:#fff}
+html body[data-screen=cityContest] #stage #modal.den-pop.bw-pop :is(.duel-rks,.war-board,.gld-board):focus,html body[data-screen=cityContest] #stage #modal.den-pop.bw-pop #modalBody :focus:not(button){outline:1px solid #ecd9a6}
 html body[data-screen=cityContest] #stage #main .duel-room .duel-panel p{color:#4a4030}
 html body[data-screen=cityContest] #stage #main .duel-room .duel-panel :is(p,span) small{color:#7a6a8a}
 html body[data-screen=cityContest] #stage #main .duel-room .duel-ghead b{color:#7a4a0e}
@@ -15423,11 +15415,6 @@ html body[data-screen=wishwell] #stage #main :is(.ww-shop,.ww-tasks,.ww-market)>
    ivory card with dark text in the rooms whose own blocks never lit it: Wishwell (rules), Pet Siege (Siege Quest, Reward
    Preview, Point Rewards, Rankings, Report, lineups), Wayfarer Quests (Wayfarer Coins, Obtain) and Gear Crafting's
    Tier-up help. Primary buttons gold, the others ivory; siege tabs light (chosen one gold). */
-html body:is([data-screen=wishwell],[data-screen=siege],[data-screen=cityTrail],[data-screen=cityCraft]) #stage #modal.den-pop:not(.bw-pop):not(.gc-pop):not(.dv-pop){background:linear-gradient(180deg,#fffdf6,#f6ecd6)!important;border:2px solid #e2c27a!important;box-shadow:0 14px 40px #1a2a5540!important;color:#3a3020}
-html body:is([data-screen=wishwell],[data-screen=siege],[data-screen=cityTrail],[data-screen=cityCraft]) #stage #modal.den-pop:not(.bw-pop):not(.gc-pop):not(.dv-pop) #modalBody :is(h1,h2,h3){color:#7a4a12!important;text-shadow:none!important}
-html body:is([data-screen=wishwell],[data-screen=siege],[data-screen=cityTrail],[data-screen=cityCraft]) #stage #modal.den-pop:not(.bw-pop):not(.gc-pop):not(.dv-pop) #modalBody :is(p,li,ol,ul,small,label,i:not(.rt-ico):not(.bag-ico):not(.sg-badge)){color:#3a3020;text-shadow:none}
-html body:is([data-screen=wishwell],[data-screen=siege],[data-screen=cityTrail],[data-screen=cityCraft]) #stage #modal.den-pop:not(.bw-pop):not(.gc-pop):not(.dv-pop) #modalBody :is(p,li) b{color:#a0560a;text-shadow:none}
-html body:is([data-screen=wishwell],[data-screen=siege],[data-screen=cityTrail],[data-screen=cityCraft]) #stage #modal.den-pop:not(.bw-pop):not(.gc-pop):not(.dv-pop) #modalBody button.primary{background:linear-gradient(#fff3a8,#f5c242)!important;border:2px solid #fff!important;color:#5a2a06!important;text-shadow:none!important;box-shadow:0 2px 0 #c9901a,0 3px 6px #8a6a1a33!important}
 html body[data-screen=siege] #stage #modal.den-pop .sg-note{color:#6a5a40!important;text-shadow:none!important}
 html body[data-screen=siege] #stage #modal.den-pop .sg-qrow{box-shadow:0 0 0 1.5px #ead29a!important}
 html body[data-screen=siege] #stage #modal.den-pop :is(.sg-ptabs,.sg-tabs) button:not(.on){background:linear-gradient(#ffffff,#fbf1dc)!important;box-shadow:inset 0 0 0 1.5px #e2c47a!important;color:#6b4a1a!important;text-shadow:none!important}
@@ -25811,3 +25798,25 @@ html body #stage #main .den>.den-body>.den-stage{min-height:min(52dvh,400px);hei
 html body #stage #main .comp-room .comp-stats>div>:first-child{white-space:nowrap;font-size:14px!important}}
 #stage #main .vw-photo img{object-position:50% 12%}
 @media (min-width:561px) and (max-aspect-ratio:9/10){#stage #main .den[data-page=Formation] .den-lineup>div{width:15cqw}}
+
+/* Timed events round (2026-12-25): Star Duel */
+@media (max-width:560px){#stage #main .duel-t-group .duel-table{gap:2px}#stage #main .duel-t-group .duel-table>div{padding-block:2px;min-height:0}}
+html body[data-screen=cityContest] #stage #main .duel-room .duel-ghead{justify-self:center;padding:4px 16px;border-radius:14px;background:#fffdf6e0;text-shadow:none}
+#stage #main .duel-room .duel-champ .duel-semis{line-height:1.5}
+#stage #modal.den-pop .duel-blue{border:1px solid #d6a94a;background:linear-gradient(#fffaf0,#f6e6b8);color:#5a3a10}
+@media (max-width:560px){#stage #main .duel-room .duel-time{margin-left:44px;margin-top:10px;font-size:13px}
+#stage #main .duel-room .duel-acts{grid-template-columns:58px minmax(0,1fr) 58px 58px;gap:4px;margin:6px 6px}#stage #main .duel-room .duel-acts .duel-match{min-width:0;width:100%;padding-inline:6px}}
+html body:is([data-screen=dungeons],[data-screen=realms],[data-screen=cityGameplay],[data-screen=cityForge],[data-screen=cityCompanion],[data-screen=mustdo]) #stage #toast.toast{top:16%!important;bottom:auto!important}
+html body #stage #modal.den-pop .war-board.sh-board{max-height:34vh;overflow:auto;width:100%}
+html body #stage #modal.den-pop .war-board.sh-mine{width:100%}
+@media (min-aspect-ratio:9/10){body[data-screen=siege] #stage:has(#main>.sg-map){width:min(100%,64dvh)!important}}
+html body[data-screen=mustdo] #stage #main .mu-chest.ready:not(.got) small{background:linear-gradient(#ffeaa0,#f2c04a)!important;color:#5a3308!important;box-shadow:0 0 0 1.5px #fff,0 2px 5px #7a4a0e55;padding:3px 12px}
+html body[data-screen=mustdo] #stage #main .mu-chest:not(.ready):not(.got) :is(img,svg,.bag-ico){opacity:.75}
+
+/* Bag: better gear waiting */
+#stage #main .satchel-model{position:relative}
+html body #stage #main .satchel-model .bag-best{position:absolute;left:50%;bottom:2%;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 18px;border:1px solid #c99a3a;border-radius:24px;background:linear-gradient(#fff6cf,#f3cf72);color:#4a2c0a;font:800 17px/1 Arial,sans-serif!important;white-space:nowrap;text-shadow:none;box-shadow:0 0 0 2px #fff,0 4px 10px #4a2c0a40}
+.bag-best i{display:grid;place-items:center;min-width:22px;height:22px;border-radius:11px;background:#d8343a;color:#fff;font:800 14px/1 Arial,sans-serif}
+@media (max-width:560px){#stage #main .cu-room .cu-sks .cu-skill .cu-sk{width:100%!important;min-width:0!important;max-width:100%!important}#stage #main .cu-room .cu-sks .cu-skill{grid-template-columns:100%!important;justify-items:center}#stage #main .cu-room .cu-sks .cu-skill b{font-size:10.5px!important;letter-spacing:-.02em;white-space:nowrap}}
+html body[data-screen=home] #stage #toast.toast{top:27%!important;bottom:auto!important}
+@media (max-width:560px){#stage #main .ar-tag .ar-pw~*,#stage #main .ar-tag>*{max-width:31vw}}
