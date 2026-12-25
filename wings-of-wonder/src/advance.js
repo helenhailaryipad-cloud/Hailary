@@ -295,7 +295,7 @@ function showAdvance() {
     card = `<div class="av-card"><h3>Complete <em>(${nDone}/4)</em></h3>${rows.map((x, i) => {
       const on = c & (1 << i), ok = x.have >= x.need;
       const btn = on ? '<span class="av-stamp">Completed</span>' : ok ? `<button class="av-btn" onclick="advActivate(${i})">${denPlain}Activate</button>` : `<button class="av-btn alt" onclick="advGo('${x.go}')">${denPlain}Go</button>`;
-      return `<div class="av-row"><i class="av-ri">${['⬆', '🐾', '☠', '⚔'][i]}<small>${x.name}</small></i><p>${esc(x.text)} <em class="${ok ? 'ok' : 'no'}">(${fmt(Math.min(x.have, x.need))}/${fmt(x.need)})</em></p>${btn}</div>`;
+      return `<div class="av-row"><i class="av-ri">${['⬆', '🐾', '☠', '⚔'][i]}<small>${x.name}</small></i><p>${esc(x.text)} <em class="${ok ? 'ok' : 'no'}">(${advShort(Math.min(x.have, x.need))}/${advShort(x.need)})</em></p>${btn}</div>`;
     }).join('')}</div>`;
   } else if (ph === 2) {
     const m = v.m | 0, now = Advance.classStats(S), gain = Advance.markStats(nx, Advance.marks - m), c = Advance.markCost(nx);
@@ -304,7 +304,7 @@ function showAdvance() {
       <div class="av-marks">${Array.from({ length: Advance.marks }, (_, i) => `<i class="${i < m ? 'on' : ''}"></i>`).join('')}</div>
       <ul class="av-grid">${Object.entries(now).map(([k, val]) => `<li><span>${advLabel(k)}</span><b>${advVal(k, val)}</b><em>▲ ${advVal(k, gain[k])}</em></li>`).join('')}</ul>
       <p class="av-cost">Each mark: <span onclick="bagOpen('i:${Advance.sigil}')">${bagIcon(Advance.sigil)} ${fmt(Advance.have(S, Advance.sigil))}/${c.sigil}</span> <span>🪙 ${fmt(c.gold)}</span></p>
-      <button class="av-btn big" ${why ? 'disabled' : ''} onclick="advQuick()">${denPlain}Quick Activate</button>${why ? `<p class="av-why">${esc(why)}</p>` : ''}</div>`;
+      <button class="av-btn big" ${why ? 'disabled' : ''} onclick="advQuick()">${denPlain}Quick Activate</button>${why ? whyGet(why, /gold/.test(why) ? 'gold' : Advance.sigil, 'av-why') : ''}</div>`;
   } else {
     const cp = Advance.bossCp(nx), best = v.best | 0;
     card = `<div class="av-card av-trial"><h3>Trial Challenge</h3><div class="av-tl">
@@ -340,3 +340,4 @@ function advanceHome() {
   let face = artPath('reina-avatar'); try { face = reinaFaceUrl() || face; } catch {}
   return `<button class="city-adv" onclick="advanceOpen('home')">${denPlain}<img src="${face}" alt=""><span><b>${esc(task)}</b><small>R${nx} · Phase ${ph}/3</small></span>${advDue() ? '<i class="av-dot"></i>' : ''}</button>`;
 }
+function advShort(n) { return n >= 1e7 && typeof bagNum === 'function' ? bagNum(n) : fmt(n); }

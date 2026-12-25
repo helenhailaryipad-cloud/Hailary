@@ -126,7 +126,7 @@ function showWishwell() {
     body = `<div class="ww-claim"><p>Claim countdown <b data-ww-clock>${riteClock(Rites.ends(p) - Date.now())}</b></p><p class="ww-big">${riteTicket(next)}<b>×${fmt(due - left)}</b>${left ? ` ${riteTicket(rite)}<b>×${fmt(left)}</b>` : ''}</p>${due ? `<button class="ww-gold" onclick="wellClaim()">${denPlain}Claim all</button>` : ''}</div>
       <div class="ww-board"><div class="ww-list">${rows}</div><p class="ww-foot">Current round ${round}/4 · time remaining <b data-ww-clock>${riteClock(Rites.ends(p) - Date.now())}</b></p></div>`;
   } else if (wellTab === 'shop') {
-    body = `<div class="ww-board shop"><p class="ww-head">Wish Market · ${wellCoin()}${fmt(v.coins)} · limits reset with every rite</p><div class="ww-grid">${Wishwell.wares.map(w => {
+    body = `<div class="ww-board shop"><p class="ww-head">New stock with every rite</p><div class="ww-grid">${Wishwell.wares.map(w => {
       const left = Wishwell.left(S, w), ico = w.kind === 'next' ? riteTicket(next) : w.kind === 'cur' ? riteTicket(rite) : w.kind === 'orb' ? riteIcon(4) : bagIcon(w.id);
       const name = w.kind === 'next' ? next.ticket : w.kind === 'cur' ? rite.ticket : w.name;
       return `<button class="ww-ware ${left < 1 ? 'out' : ''}" onclick="wellBuy('${w.id}')">${denPlain}<span class="ww-wico">${ico}${w.n > 1 ? `<b>×${w.n}</b>` : ''}</span><strong>${name}</strong><small>Left ${left}/${w.limit}</small><em>${wellCoin()}${w.price}</em>${left < 1 ? '<i class="ww-sold">Sold out</i>' : ''}</button>`;

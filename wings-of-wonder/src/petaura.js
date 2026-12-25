@@ -43,7 +43,7 @@ const AuraRoom = {
   stepBy: {},   // every star the whole activation again, like the photos (6-star = 6 x)
   step(id, k) { return this.stepBy[this.getLook(id).rar]?.[k] ?? this.starStep; },
   ascNeed: { SSR: [1, 1, 1, 2, 2, 2, 4, 4, 6, 6], UR: [1, 1, 2, 2, 3, 3, 4, 4, 5, 5] },
-  from: { SSR: 'Aura Sanctum (Gameplay, Material) and dungeon guardians', UR: 'Star Rites (every rite)' },
+  from: { SSR: 'Aura Sanctum and dungeon guardians', UR: 'Star Rites (every rite)' },
   fromOf(m) { return this.from[m.rar]; },
   // Aura Sanctum pays per run and difficulty 0-3 (`dungeonPay`)
   hall: { paOcean: [3, 5, 7, 10], paMeteor: [3, 5, 7, 10], paStarglint: [[.05, .08, .12, .16]], paRosebloom: [[.05, .08, .12, .16]] },
@@ -82,7 +82,7 @@ const AuraRoom = {
     for (const m of this.looks) { const st = this.stars(s, m.id); if (st) add(this.lookStats(m.id, st)); }
     return out;
   },
-  upgradeWhy(s) { if (this.level(s) >= this.maxLv) return 'Highest level reached.'; if (this.have(s, this.ess) < 1) return 'No Aura Essence. Aura Sanctum (Gameplay, Material) gives it.'; return ''; },
+  upgradeWhy(s) { if (this.level(s) >= this.maxLv) return 'Highest level reached.'; if (this.have(s, this.ess) < 1) return 'No Aura Essence.'; return ''; },
   upgrade(s) {
     if (this.upgradeWhy(s)) return 0;
     const v = this.state(s), lv0 = v.lv; let spent = 0;
@@ -100,7 +100,7 @@ const AuraRoom = {
     const k = Math.min(n, this.have(s, id), this.soulLeft(s, id)); if (k < 1) return 0;
     this.take(s, id, k); const v = this.state(s); v.f[id] = (v.f[id] || 0) + k; return k;
   },
-  ascWhy(s, id) { const m = this.getLook(id); if (!m) return 'Unknown aura.'; const st = this.stars(s, m.id); if (st >= this.starMax) return 'All stars lit.'; const n = this.need2(m.id, st); if (this.have(s, m.item) < n) return 'Need ' + n + (n > 1 ? ' copies' : ' copy') + ': ' + this.fromOf(m) + '.'; return ''; },
+  ascWhy(s, id) { const m = this.getLook(id); if (!m) return 'Unknown aura.'; const st = this.stars(s, m.id); if (st >= this.starMax) return 'All stars lit.'; const n = this.need2(m.id, st); if (this.have(s, m.item) < n) return 'Need ' + n + (n > 1 ? ' copies.' : ' copy.'); return ''; },
   ascend(s, id) {
     if (this.ascWhy(s, id)) return false;
     const m = this.getLook(id), st = this.stars(s, m.id), v = this.state(s);
@@ -164,7 +164,7 @@ function showAuraRoom() {
   const stage = `<div class="wg-stage sf-stage pa-stage"><h2>${title}</h2>${starRow}<b class="wg-cp">⚔ ${fmt(m ? wgCP(AuraRoom.lookStats(m.id, Math.max(1, st))) : all)}</b>
     <label class="pa-hide"><input type="checkbox" ${v.hide ? 'checked' : ''} onchange="paHide(this.checked)"><span>Hide</span></label>
     <div class="pa-show"><img class="pa-ring" src="${paArt(shown)}" alt=""><img class="pa-pet" src="${paPetSrc()}" alt=""></div>
-    <div class="wg-side">${owns ? `<button class="wg-tf ${worn ? 'on' : ''}" onclick="paWear('${shown}')">${denPlain}<span>${worn ? 'Used' : 'Transform'}</span></button>` : ''}<button class="wg-priv ${AuraRoom.privOn(S) ? 'on' : ''}" onclick="${AuraRoom.privOn(S) ? '' : "typeof cuOffers==='function'&&cuOffers('priv')"}">${denPlain}<small>Privilege Bonus</small><b>${AuraRoom.privPct}%</b><em>${AuraRoom.privOn(S) ? 'Active' : 'Go Now'}</em></button></div></div>`;
+    <div class="wg-side">${owns ? `<button class="wg-tf ${worn ? 'on' : ''}" onclick="paWear('${shown}')">${denPlain}<span>${worn ? 'Shown' : 'Transform'}</span></button>` : ''}<button class="wg-priv ${AuraRoom.privOn(S) ? 'on' : ''}" onclick="${AuraRoom.privOn(S) ? '' : "typeof cuOffers==='function'&&cuOffers('priv')"}">${denPlain}<small>Privilege Bonus</small><b>${AuraRoom.privPct}%</b><em>${AuraRoom.privOn(S) ? 'Active' : 'Go Now'}</em></button></div></div>`;
   const body = paTab === 'morph' ? paMorphPanel() : paUpPanel(lv, v);
   $('#main').innerHTML = `<section class="wg-room sf-room pa-room">${top}${stage}${body}
    <div class="wg-tabs"><button class="${paTab === 'up' ? 'on' : ''}" onclick="paTab='up';showAuraRoom()">${denPlain}Upgrade${AuraRoom.level(S) < AuraRoom.maxLv && AuraRoom.have(S, AuraRoom.ess) || AuraRoom.souls.some(f => !AuraRoom.soulWhy(S, f.id)) ? '<i class="wg-dot"></i>' : ''}</button><button class="${paTab === 'morph' ? 'on' : ''}" onclick="paTab='morph';showAuraRoom()">${denPlain}Morphing${AuraRoom.looks.some(x => !AuraRoom.ascWhy(S, x.id)) ? '<i class="wg-dot"></i>' : ''}</button></div>${sfSwitch('aura')}</section>`;
@@ -179,7 +179,7 @@ function paUpPanel(lv, v) {
    <div class="wg-row2"><ul class="wg-stats pa-many">${rows}${p0 ? `<li class="wg-pc"><span>Aura Bonus</span><b>+${+p0.toFixed(2)}%</b></li>` : ''}</ul>
     <div class="wg-lv"><p><b>Lv.${lv}</b><span>${lv >= AuraRoom.maxLv ? 'MAX' : fmt(pts) + '/' + fmt(need)}</span></p><i class="wg-bar"><s style="width:${lv >= AuraRoom.maxLv ? 100 : pts / need * 100}%"></s></i>
      <div class="wg-up"><button class="wg-ess" onclick="bagOpen('i:${AuraRoom.ess}')">${denPlain}${bagIcon(AuraRoom.ess)}<b>${fmt(ess)}</b></button><button class="wg-gold" ${why ? 'disabled' : ''} onclick="paUpgrade()">${denPlain}Upgrade</button></div>
-     ${why ? `<p class="wg-why">${why}</p>` : `<p class="wg-why ok">Each Aura Essence: +${AuraRoom.essPts} Blessing Points</p>`}</div></div></div>`;
+     ${why ? whyGet(why, AuraRoom.ess) : `<p class="wg-why ok">Each Aura Essence: +${AuraRoom.essPts} Blessing Points</p>`}</div></div></div>`;
 }
 function paMorphPanel() {
   const tabs = `<div class="wg-rar">${['SSR', 'UR'].map(r => `<button class="${paRar === r ? 'on' : ''}" onclick="paRar='${r}';paSel='';showAuraRoom()">${denPlain}${r}${AuraRoom.looks.some(x => x.rar === r && !AuraRoom.ascWhy(S, x.id)) ? '<i class="wg-dot"></i>' : ''}</button>`).join('')}</div>`;
@@ -192,7 +192,7 @@ function paMorphPanel() {
    <div class="wg-row2"><ul class="wg-stats ${Object.keys(m.stats).length > 5 ? 'sd-many' : ''}">${rows}</ul>
     <div class="wg-lv"><p><b>${st ? st + ' / ' + AuraRoom.starMax + ' ' + pipImg(pipKind(st)) : 'Not activated'}</b></p>
      <div class="wg-up"><button class="wg-ess" onclick="bagOpen('i:${m.item}')">${denPlain}${bagIcon(m.item)}<b class="${have < need ? 'low' : ''}">${fmt(have)}/${need || '—'}</b></button><button class="wg-gold" ${why ? 'disabled' : ''} onclick="paAscend('${m.id}')">${denPlain}${st ? 'Ascend' : 'Activate'}</button></div>
-     ${m.rar === 'UR' && why && !why.startsWith('All') ? `<button class="sd-go" onclick="go('rites')">${denPlain}Get it: Star Rites ›</button>` : `<p class="wg-why ${why ? '' : 'ok'}">${why || (st ? 'Each star adds its stats once more' : 'Activates it for good: its full stats')}</p>`}</div></div></div>`;
+     ${m.rar === 'UR' && why && !why.startsWith('All') ? `<button class="sd-go" onclick="go('rites')">${denPlain}Get it: Star Rites ›</button>` : (why ? whyGet(why, m.item) : `<p class="wg-why ok">${(st ? 'Each star adds its stats once more' : 'Activates it for good: its full stats')}</p>`)}</div></div></div>`;
 }
 function paHide(on) { AuraRoom.state(S).hide = !!on; save(); toast(on ? 'Aura hidden on the home screen' : 'Aura shown under your pets'); }
 function paUpgrade() { const lv0 = AuraRoom.level(S), n = AuraRoom.upgrade(S); if (!n) return toast(AuraRoom.upgradeWhy(S) || 'Nothing to do'); save(); showAuraRoom(); toast(AuraRoom.level(S) > lv0 ? 'Pet Aura Lv.' + AuraRoom.level(S) + '!' : '+' + n * AuraRoom.essPts + ' Blessing Points'); }
@@ -206,7 +206,7 @@ function paSoul(id) {
   const f = AuraRoom.soul(id), it = WonderGear.bagItemById[id], have = AuraRoom.have(S, id), left = AuraRoom.soulLeft(S, id), why = AuraRoom.soulWhy(S, id);
   const gv = Object.entries(f.give).map(([k, n]) => `${paStat(k)} +${paVal(k, n)}`).join(', ') + (f.pct ? `, Aura Bonus +${f.pct}%` : '');
   popup(`<div class="wg-pop"><div class="wg-ph r-${it.rarity}">${bagIcon(id)}<div><b>${f.name}</b><small>In use ${fmt(AuraRoom.used(S, id))}/${fmt(f.cap(AuraRoom.level(S)))}</small></div></div>
-   <p>After use, for good: <b>${gv}</b>. The higher the Pet Aura level, the higher the limit.</p><p class="wg-small">In the bag: ${fmt(have)} · Aura Sanctum (Gameplay, Material) gives them.</p>
+   <p>After use, for good: <b>${gv}</b>. The higher the Pet Aura level, the higher the limit.</p><p class="wg-small">In the bag: ${fmt(have)}</p>${getRow(id)}
    <div class="wg-pb">${[1, 10].map(n => `<button class="wg-gold" ${why ? 'disabled' : ''} onclick="paFeed('${id}',${n})">${denPlain}Use ${n}</button>`).join('')}<button class="wg-gold" ${why ? 'disabled' : ''} onclick="paFeed('${id}',${Math.max(1, Math.min(have, left))})">${denPlain}Use all</button></div>${why ? `<p class="wg-why">${why}</p>` : ''}</div>`);
   $('#modal').classList.add('bw-pop');
 }

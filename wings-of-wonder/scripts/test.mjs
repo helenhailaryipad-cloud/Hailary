@@ -3596,6 +3596,14 @@ vm.runInContext(`{ // long runs are never lost to a reload: Castle Defense after
  S.casRun=v;document.removeEventListener??=()=>{};showCascade();if(!$('#main').innerHTML.includes('Continue'))throw Error('cascade lobby offers Continue');game=null;S=keep;
  console.log('PASS: Kept runs: Castle Defense after a cleared wave and Crystal Cascade come back as they were, bad saves are refused.');
 }`,context);
+vm.runInContext(`{ // a missing material always says where it comes from (2026-12-25)
+ for(const id of [WingRoom,SoulRoom,HolyRoom,AegisRoom,AuraRoom,RadRoom,DragonRoom].map(r=>r.ess).concat('zphEssence','mkStone1','awakenCore','evoOre','enchantScroll','divineSpark','petTreat','badgeOre','rebirthStone','ascendShard','relicDust','advSigil',...Object.values(WonderGear.companionMat))){
+  const l=itemSources(id);if(!l.length||l.length>4)throw Error('no source for '+id+' '+l.length);
+  if(!/get-more/.test(whyGet('No '+id+'.',id)))throw Error('no Get more for '+id)}
+ if(/get-more/.test(whyGet('Highest level reached.','petTreat')))throw Error('a finished level needs no Get more');
+ if(!itemSources('gemR1').some(x=>x[0]==='Gem Shop'))throw Error('gem shop');
+ console.log('PASS: Where to get it: every upgrade material names its sources and the grey button leads there.');
+}`,context);
 vm.runInContext(`{ // Dragon Merge to the very end (user 2026-12-25: "two 9s, and it threw me out"): the last pair joins when it looks touching, the finale pays, the nest is kept, Collect asks first
  const keep=S;S=defaults();
  for(const nest of [NEST_WIDE,NEST_TALL])for(const gap of [0,3,6]){openScreen('merge');NEST=nest;const y=nestFloorY(NEST.W/2,68)-.5,dx=68+gap/2,mk=(x,k,yy=y)=>({x,y:yy,r:EGGS[k].r,k,vx:0,vy:0,age:3});

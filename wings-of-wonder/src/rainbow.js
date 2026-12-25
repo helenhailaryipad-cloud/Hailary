@@ -51,7 +51,7 @@ const Rainbow = {
     const lv = this.level(s, i);
     if (lv >= this.maxLv) return 'Highest level reached.';
     if (this.gateDue(s, i)) return this.have(s, 'rbwDew') < this.gateCost ? 'Breakthrough needs ' + this.gateCost + ' Prism Dew (Prism Falls).' : '';
-    return this.have(s, 'rbwShard') < this.cost(s, i, now) ? 'Not enough Rainbow Shards. Prism Falls (Gameplay, Material) gives them.' : '';
+    return this.have(s, 'rbwShard') < this.cost(s, i, now) ? 'Not enough Rainbow Shards.' : '';
   },
   // one level (or the breakthrough in front of it)
   step(s, i, now = Date.now()) {
@@ -197,7 +197,7 @@ function rbwPanel(sel, o, bl, pw, now) {
   const act = lv >= R.maxLv ? '<p class="rbw-max">MAX</p>' : gate
     ? `<div class="rbw-cost"><span class="rbw-tile2${dew < R.gateCost ? ' short' : ''}">${bagIcon('rbwDew')}<b>${fmt(dew)}/${R.gateCost}</b></span><button class="wg-gold rbw-go" ${why ? 'disabled' : ''} onclick="rbwStep()">${denPlain}Breakthrough</button></div>`
     : `<div class="rbw-cost"><span class="rbw-tile2${sh < cost ? ' short' : ''}">${bagIcon('rbwShard')}<b>${fmt(sh)}/${cost}</b>${bloom ? '<s>½</s>' : ''}</span><button class="wg-gold rbw-go" ${why ? 'disabled' : ''} onclick="rbwStep()">${denPlain}Feed</button><button class="wg-gold rbw-go v" ${why ? 'disabled' : ''} onclick="rbwMax()">${denPlain}Feed max</button></div>`;
-  const whyTxt = why && lv < R.maxLv ? `<p class="wg-why">${why}</p>` : gate ? `<p class="wg-why ok">Breakthrough: ${R.gateCost} Prism Dew opens Lv. ${R.gate + 1}-${R.maxLv}</p>` : `<p class="wg-why ok">Next glow at Lv. ${Math.min(R.maxLv, (g + 1) * R.glowStep)}: ${rbwLine(a.glow)}${bloom ? '' : ' · blooms on ' + R.days[sel]}</p>`;
+  const whyTxt = why && lv < R.maxLv ? whyGet(why, gate ? 'rbwDew' : 'rbwShard') : gate ? `<p class="wg-why ok">Breakthrough: ${R.gateCost} Prism Dew opens Lv. ${R.gate + 1}-${R.maxLv}</p>` : `<p class="wg-why ok">Next glow at Lv. ${Math.min(R.maxLv, (g + 1) * R.glowStep)}: ${rbwLine(a.glow)}${bloom ? '' : ' · blooms on ' + R.days[sel]}</p>`;
   return `<div class="rbw-panel">${head}<div class="rbw-body"><ul class="wg-stats rbw-stats">${rows}</ul><div class="rbw-glow"><small>Glow</small><span>${pips}</span></div></div>${act}${whyTxt}<p class="rbw-walk${walk >= R.gate ? ' on' : ''}">${wTxt}</p></div>`;
 }
 function rbwPick(i) { rbwSel = i; showBridgeRoom(); }

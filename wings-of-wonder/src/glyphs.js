@@ -314,7 +314,7 @@ function glPop(html) { popup(html); $('#modal')?.classList?.add('bw-pop', 'gl-mp
 function showGlyphs() {
   const open = Glyphs.open(S), v = Glyphs.peek(S);
   const top = `<div class="gl-top"><button class="gl-back" data-back aria-label="Back" onclick="glyphsBack()">‹</button><h2>Elder Glyphs</h2>
-    <span class="gl-pow">Resolve <b>${fmt(wgCP(Glyphs.bonus(S)))}</b></span><span class="gl-pill" onclick="bagOpen('i:glShard')">${bagIcon('glShard')}<b>${fmt(Glyphs.dustHave(S))}</b><small>dust</small></span></div>`;
+    <span class="gl-pow">⚔ <b>${fmt(wgCP(Glyphs.bonus(S)))}</b></span><span class="gl-pill" onclick="bagOpen('i:glShard')">${bagIcon('glShard')}<b>${fmt(Glyphs.dustHave(S))}</b><small>dust</small></span></div>`;
   const tabs = [['altar', 'Altar'], ['ess', 'Essence'], ['isles', 'Elder Isles'], ['oak', 'Wishing Oak']]
     .map(([k, n]) => `<button class="${glTab === k ? 'on' : ''}" onclick="glTab='${k}';showGlyphs()">${denPlain}${n}${k === 'isles' && open && Glyphs.isleLeft(S) > 0 ? '<i class="gl-dot"></i>' : ''}${k === 'ess' && open && Glyphs.kinds.some(x => !Glyphs.essWhy(S, x.id)) ? '<i class="gl-dot"></i>' : ''}</button>`).join('');
   const lock = open ? '' : `<div class="gl-lock"><b>Opens at hero Lv. ${Glyphs.openLv}</b><small>You are Lv. ${Glyphs.lv(S)}. Look around: glyphs, essences, the isles and the Wishing Oak.</small></div>`;
@@ -326,7 +326,7 @@ function glAltarView() {
   const slots = Glyphs.slots.map((sl, i) => { const p = Glyphs.worn(S, i), [x, y] = GL_SPOTS[i];
     return `<div class="gl-spot" style="left:${x}%;top:${y}%">${p ? glTile(p, `onclick="glCard(${p.u})"`) : `<button class="gl-tile empty" onclick="glKind='';glGrade=0;toast('Tap a ${sl.name} glyph in the bag')">${denPlain}${glSlotArt(i)}</button>`}<span class="gl-sname">${sl.name}${p ? ' +' + Glyphs.enh(S, i) : ''}</span></div>`; }).join('');
   const centre = st ? `<div class="gl-core">${glEmblem(st.k, 'gl-coreem')}<b>${Glyphs.kind(st.k).skill[0]}</b><small>${st.lv ? 'Lv. ' + st.lv + ' / 12' : 'Needs Purple 4★ on all four'}</small></div>`
-    : `<div class="gl-core empty"><b>Glyph set</b><small>Four glyphs of one kind, Purple 4★ or better, light its skill</small></div>`;
+    : Glyphs.lv(S) < Glyphs.openLv ? '' : `<div class="gl-core empty"><b>Glyph set</b><small>Four glyphs of one kind, Purple 4★ or better, light its skill</small></div>`;
   const grades = Glyphs.grades.map((g, i) => `<button class="${glGrade === i ? 'on' : ''}" onclick="glGrade=${i};glKind='';showGlyphs()">${denPlain}${g.name}</button>`).join('');
   const kinds = Glyphs.kinds.filter(k => k.g === glGrade).map(k => { const n = (v.bag || []).filter(p => p.k === k.id).length;
     return `<button class="gl-kind ${glKind === k.id ? 'on' : ''}" onclick="glKind=glKind==='${k.id}'?'':'${k.id}';showGlyphs()">${denPlain}${glEmblem(k.id)}<small>${k.name} ${n}</small></button>`; }).join('');

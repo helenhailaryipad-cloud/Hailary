@@ -55,7 +55,7 @@ const HolyRoom = {
   stepBy: { SSR: { damageBonus: .2, attackPercent: .2 }, UR: { damageBonus: .15, attackPercent: .15 }, MR: { attackPercent: .133, finalPercent: .2 } },
   step(id, k) { return this.stepBy[this.getLook(id).rar]?.[k] ?? this.starStep; },
   ascNeed: { SSR: [1, 1, 2, 2, 3, 4, 6, 8, 10, 10, 11, 11, 12, 12, 13, 13, 14, 14, 15, 15], UR: [1, 2, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 6, 7, 7, 7, 8, 8, 8, 9], MR: [1, 1, 1, 2, 2, 2, 3, 3, 4, 4, 5, 5, 5, 6, 6, 6, 7, 7, 7, 8] },
-  from: { SSR: 'dungeon guardians and Hallowed Grove (Gameplay, Material)', UR: 'Star Rites (each rite its own weapon)', MR: 'Star Rites (any rite, rare)' },
+  from: { SSR: 'dungeon guardians and Hallowed Grove', UR: 'Star Rites (each rite its own weapon)', MR: 'Star Rites (any rite, rare)' },
   // Hallowed Grove pays per run and difficulty 0-3 (`dungeonPay`)
   hall: { hwSilver: [2, 3, 4, 6], hwMoon: [2, 3, 4, 6], hwVerdant: [[.06, .09, .13, .18]], hwLily: [[.03, .05, .08, .12]], hwTide: [[.04, .06, .09, .13]], hwSunpetal: [[.04, .06, .09, .13]] },
   have(s, id) { return globalThis.WonderGear?.bagCount ? globalThis.WonderGear.bagCount(s, id) : (s.bag?.[id] || 0); },
@@ -89,7 +89,7 @@ const HolyRoom = {
     for (const m of this.looks) { const st = this.stars(s, m.id); if (st) add(this.lookStats(m.id, st)); }
     return out;
   },
-  upgradeWhy(s) { if (this.level(s) >= this.maxLv) return 'Highest level reached.'; if (this.have(s, this.ess) < 1) return 'No Hallowed Essence. Hallowed Grove (Gameplay, Material) gives it.'; return ''; },
+  upgradeWhy(s) { if (this.level(s) >= this.maxLv) return 'Highest level reached.'; if (this.have(s, this.ess) < 1) return 'No Hallowed Essence.'; return ''; },
   upgrade(s) {
     if (this.upgradeWhy(s)) return 0;
     const v = this.state(s), lv0 = v.lv; let spent = 0;
@@ -107,7 +107,7 @@ const HolyRoom = {
     const k = Math.min(n, this.have(s, id), this.soulLeft(s, id)); if (k < 1) return 0;
     this.take(s, id, k); const v = this.state(s); v.f[id] = (v.f[id] || 0) + k; return k;
   },
-  ascWhy(s, id) { const m = this.getLook(id); if (!m) return 'Unknown weapon.'; const st = this.stars(s, m.id); if (st >= this.starMax) return 'All stars lit.'; const n = this.need2(m.id, st); if (this.have(s, m.item) < n) return 'Need ' + n + (n > 1 ? ' copies' : ' copy') + ': ' + this.from[m.rar] + '.'; return ''; },
+  ascWhy(s, id) { const m = this.getLook(id); if (!m) return 'Unknown weapon.'; const st = this.stars(s, m.id); if (st >= this.starMax) return 'All stars lit.'; const n = this.need2(m.id, st); if (this.have(s, m.item) < n) return 'Need ' + n + (n > 1 ? ' copies.' : ' copy.'); return ''; },
   ascend(s, id) {
     if (this.ascWhy(s, id)) return false;
     const m = this.getLook(id), st = this.stars(s, m.id), v = this.state(s);
@@ -177,7 +177,7 @@ function hwUpPanel(lv, v) {
    <div class="wg-row2"><ul class="wg-stats">${rows}${HolyRoom.pct(S) ? `<li class="wg-pc"><span>Hallowed Stats</span><b>+${+HolyRoom.pct(S).toFixed(1)}%</b></li>` : ''}</ul>
     <div class="wg-lv"><p><b>Lv.${lv}</b><span>${lv >= HolyRoom.maxLv ? 'MAX' : fmt(pts) + '/' + fmt(need)}</span></p><i class="wg-bar"><s style="width:${lv >= HolyRoom.maxLv ? 100 : pts / need * 100}%"></s></i>
      <div class="wg-up"><button class="wg-ess" onclick="bagOpen('i:${HolyRoom.ess}')">${denPlain}${bagIcon(HolyRoom.ess)}<b>${fmt(ess)}</b></button><button class="wg-gold" ${why ? 'disabled' : ''} onclick="hwUpgrade()">${denPlain}Upgrade</button></div>
-     ${why ? `<p class="wg-why">${why}</p>` : `<p class="wg-why ok">Each Hallowed Essence: +${HolyRoom.essPts} Blessing Points</p>`}</div></div></div>`;
+     ${why ? whyGet(why, HolyRoom.ess) : `<p class="wg-why ok">Each Hallowed Essence: +${HolyRoom.essPts} Blessing Points</p>`}</div></div></div>`;
 }
 function hwMorphPanel() {
   const tabs = `<div class="wg-rar">${['SSR', 'UR', 'MR'].map(r => `<button class="${hwRar === r ? 'on' : ''}" onclick="hwRar='${r}';hwSel='';showHolyRoom()">${denPlain}${r}${HolyRoom.looks.some(x => x.rar === r && !HolyRoom.ascWhy(S, x.id)) ? '<i class="wg-dot"></i>' : ''}</button>`).join('')}</div>`;
@@ -191,7 +191,7 @@ function hwMorphPanel() {
    <div class="wg-row2"><ul class="wg-stats">${rows}</ul>
     <div class="wg-lv"><p><b>${st ? st + ' / ' + HolyRoom.starMax + ' ' + pipImg(pipKind(st)) : 'Not activated'}</b></p>
      <div class="wg-up"><button class="wg-ess" onclick="bagOpen('i:${m.item}')">${denPlain}${bagIcon(m.item)}<b class="${have < need ? 'low' : ''}">${fmt(have)}/${need || '—'}</b></button><button class="wg-gold" ${why ? 'disabled' : ''} onclick="hwAscend('${m.id}')">${denPlain}${st ? 'Ascend' : 'Activate'}</button></div>
-     <p class="wg-why ${why ? '' : 'ok'}">${why || (st ? 'Each star adds more of its stats' : 'Activates it for good: its full stats')}</p></div></div></div>`;
+     ${why ? whyGet(why, m.item) : `<p class="wg-why ok">${(st ? 'Each star adds more of its stats' : 'Activates it for good: its full stats')}</p>`}</div></div></div>`;
 }
 function hwUpgrade() { const lv0 = HolyRoom.level(S), n = HolyRoom.upgrade(S); if (!n) return toast(HolyRoom.upgradeWhy(S) || 'Nothing to do'); save(); showHolyRoom(); toast(HolyRoom.level(S) > lv0 ? 'Hallowed Weapon Lv.' + HolyRoom.level(S) + '!' : '+' + n * HolyRoom.essPts + ' Blessing Points'); }
 function hwAscend(id) {
@@ -204,7 +204,7 @@ function hwSoul(id) {
   const f = HolyRoom.soul(id), it = WonderGear.bagItemById[id], have = HolyRoom.have(S, id), left = HolyRoom.soulLeft(S, id), why = HolyRoom.soulWhy(S, id);
   const gv = Object.entries(f.give).map(([k, n]) => `${WG_STAT[k] || k} +${wgVal(k, n)}`).join(', ') + (f.pct ? `, Hallowed Stats +${f.pct}%` : '');
   popup(`<div class="wg-pop"><div class="wg-ph r-${it.rarity}">${bagIcon(id)}<div><b>${f.name}</b><small>In use ${fmt(HolyRoom.used(S, id))}/${fmt(f.cap(HolyRoom.level(S)))}</small></div></div>
-   <p>Each one, for good: <b>${gv}</b>. The higher the Hallowed Weapon level, the higher the limit.</p><p class="wg-small">In the bag: ${fmt(have)} · Hallowed Grove (Gameplay, Material) gives them.</p>
+   <p>Each one, for good: <b>${gv}</b>. The higher the Hallowed Weapon level, the higher the limit.</p><p class="wg-small">In the bag: ${fmt(have)}</p>${getRow(id)}
    <div class="wg-pb">${[1, 10].map(n => `<button class="wg-gold" ${why ? 'disabled' : ''} onclick="hwFeed('${id}',${n})">${denPlain}Use ${n}</button>`).join('')}<button class="wg-gold" ${why ? 'disabled' : ''} onclick="hwFeed('${id}',${Math.max(1, Math.min(have, left))})">${denPlain}Use all</button></div>${why ? `<p class="wg-why">${why}</p>` : ''}</div>`);
   $('#modal').classList.add('bw-pop');
 }

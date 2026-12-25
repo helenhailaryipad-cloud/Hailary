@@ -134,7 +134,7 @@ if (typeof module !== 'undefined') module.exports = { Store };
 // Light full-screen room: top bar (Back home, title, gold / prisms), the painted banner with the red panda shopkeeper,
 // tabs Market / All Shops. Market: gift row, refresh row, eight ware cards; a tap opens the item card (Buy there).
 let storeTab = 'market', storeRet = '';
-const STORE_SHORT = v => v >= 1e6 ? +(v / 1e6).toFixed(1) + 'M' : v >= 1e4 ? Math.round(v / 1000) + 'k' : fmt(v);
+const STORE_SHORT = v => v >= 1e6 ? +(v / 1e6).toFixed(1) + 'M' : v >= 1e4 ? Math.round(v / 1000) + 'K' : fmt(v);
 function storeTry(f, d = false) { try { return f(); } catch { return d; } }
 // Every shop of the game: [id, name, where, currency icon, balance, red dot, open, screen it opens on]
 function storeShops() {

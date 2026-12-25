@@ -50,7 +50,7 @@ const AscentBase = {
     return out;
   },
   essName() { return this.items[this.ess].name; },
-  upgradeWhy(s) { if (this.level(s) >= this.maxLv) return 'Highest level reached.'; if (this.have(s, this.ess) < 1) return 'No ' + this.essName() + '. ' + this.dun.name + ' (Gameplay, Material) gives it.'; return ''; },
+  upgradeWhy(s) { if (this.level(s) >= this.maxLv) return 'Highest level reached.'; if (this.have(s, this.ess) < 1) return 'No ' + this.essName() + '.'; return ''; },
   upgrade(s) {
     if (this.upgradeWhy(s)) return 0;
     const v = this.state(s), lv0 = v.lv; let spent = 0;
@@ -68,8 +68,8 @@ const AscentBase = {
     const k = Math.min(n, this.have(s, id), this.feedLeft(s, id)); if (k < 1) return 0;
     this.take(s, id, k); const v = this.state(s); v.f[id] = (v.f[id] || 0) + k; return k;
   },
-  fromOf(m) { return m.rar === 'SSR' ? this.dun.name + ' (Gameplay, Material) and dungeon guardians' : 'Star Rites'; },
-  ascWhy(s, id) { const m = this.getLook(id); if (!m) return 'Unknown look.'; const st = this.stars(s, m.id); if (st >= this.starMax) return 'All stars lit.'; if (this.have(s, m.item) < 1) return 'Need 1 copy: ' + this.fromOf(m) + '.'; return ''; },
+  fromOf(m) { return m.rar === 'SSR' ? this.dun.name + ' and dungeon guardians' : 'Star Rites'; },
+  ascWhy(s, id) { const m = this.getLook(id); if (!m) return 'Unknown look.'; const st = this.stars(s, m.id); if (st >= this.starMax) return 'All stars lit.'; if (this.have(s, m.item) < 1) return 'Need 1 copy.'; return ''; },
   ascend(s, id) {
     if (this.ascWhy(s, id)) return false;
     const m = this.getLook(id), st = this.stars(s, m.id), v = this.state(s);
@@ -274,7 +274,7 @@ function ascUpPanel(c, lv, v) {
    <div class="wg-row2"><ul class="wg-stats">${rows}${p0 ? `<li class="wg-pc"><span>${c.bonusName}</span><b>+${+p0.toFixed(2)}%</b></li>` : ''}</ul>
     <div class="wg-lv"><p><b>Lv.${lv}</b><span>${lv >= c.maxLv ? 'MAX' : fmt(pts) + '/' + fmt(need)}</span></p><i class="wg-bar"><s style="width:${lv >= c.maxLv ? 100 : pts / need * 100}%"></s></i>
      <div class="wg-up"><button class="wg-ess" onclick="bagOpen('i:${c.ess}')">${denPlain}${bagIcon(c.ess)}<b>${fmt(ess)}</b></button><button class="wg-gold" ${why ? 'disabled' : ''} onclick="ascUpgrade()">${denPlain}Upgrade</button></div>
-     ${why ? `<p class="wg-why">${why}</p>` : `<p class="wg-why ok">Each ${c.essName()}: +${c.essPts} Blessing Points</p>`}</div></div></div>`;
+     ${why ? whyGet(why, c.ess) : `<p class="wg-why ok">Each ${c.essName()}: +${c.essPts} Blessing Points</p>`}</div></div></div>`;
 }
 function ascMorphPanel(c) {
   const tabs = `<div class="wg-rar">${['SSR', 'UR', 'MR'].map(r => `<button class="${ascRar === r ? 'on' : ''}" onclick="ascRar='${r}';ascSel='';showAscent()">${denPlain}${r}${c.looks.some(x => x.rar === r && !c.ascWhy(S, x.id)) ? '<i class="wg-dot"></i>' : ''}</button>`).join('')}</div>`;
@@ -286,7 +286,7 @@ function ascMorphPanel(c) {
    <div class="wg-row2"><ul class="wg-stats ${Object.keys(m.stats).length > 5 ? 'sd-many' : ''}">${rows}</ul>
     <div class="wg-lv"><p><b>${st ? st + ' / ' + c.starMax + ' ' + pipImg(pipKind(st)) : 'Not activated'}</b></p>
      <div class="wg-up"><button class="wg-ess" onclick="bagOpen('i:${m.item}')">${denPlain}${bagIcon(m.item)}<b class="${have < need ? 'low' : ''}">${fmt(have)}/${need || '—'}</b></button><button class="wg-gold" ${why ? 'disabled' : ''} onclick="ascAscend('${m.id}')">${denPlain}${st ? 'Ascend' : 'Activate'}</button></div>
-     ${m.rar !== 'SSR' && why && !why.startsWith('All') ? `<button class="sd-go" onclick="go('rites')">${denPlain}Get it: Star Rites ›</button>` : `<p class="wg-why ${why ? '' : 'ok'}">${why || (st ? 'Each star adds its stats once more' : 'Activates it for good: its full stats')}</p>`}</div></div></div>`;
+     ${m.rar !== 'SSR' && why && !why.startsWith('All') ? `<button class="sd-go" onclick="go('rites')">${denPlain}Get it: Star Rites ›</button>` : (why ? whyGet(why, m.item) : `<p class="wg-why ok">${(st ? 'Each star adds its stats once more' : 'Activates it for good: its full stats')}</p>`)}</div></div></div>`;
 }
 function ascUpgrade() { const c = ASCENT.get(ascKey), lv0 = c.level(S), n = c.upgrade(S); if (!n) return toast(c.upgradeWhy(S) || 'Nothing to do'); save(); showAscent(); toast(c.level(S) > lv0 ? c.name + ' Lv.' + c.level(S) + '!' : '+' + n * c.essPts + ' Blessing Points'); }
 function ascAscend(id) {
@@ -299,7 +299,7 @@ function ascFeedPop(id) {
   const c = ASCENT.get(ascKey), f = c.feed(id), it = WonderGear.bagItemById[id], have = c.have(S, id), left = c.feedLeft(S, id), why = c.feedWhy(S, id);
   const gv = Object.entries(f.give).map(([k, n]) => `${ascStat(c, k)} +${ascVal(k, n)}`).join(', ') + (f.pct ? `, ${c.bonusName} +${f.pct}%` : '');
   popup(`<div class="wg-pop"><div class="wg-ph r-${it.rarity}">${bagIcon(id)}<div><b>${f.name}</b><small>In use ${fmt(c.used(S, id))}/${fmt(c.cap(f, c.level(S)))}</small></div></div>
-   <p>After use, for good: <b>${gv}</b>. The higher the ${c.name} level, the higher the limit.</p><p class="wg-small">In the bag: ${fmt(have)} · ${c.dun.name} (Gameplay, Material) gives them.</p>
+   <p>After use, for good: <b>${gv}</b>. The higher the ${c.name} level, the higher the limit.</p><p class="wg-small">In the bag: ${fmt(have)}</p>${getRow(id)}
    <div class="wg-pb">${[1, 10].map(n => `<button class="wg-gold" ${why ? 'disabled' : ''} onclick="ascFeed('${id}',${n})">${denPlain}Use ${n}</button>`).join('')}<button class="wg-gold" ${why ? 'disabled' : ''} onclick="ascFeed('${id}',${Math.max(1, Math.min(have, left))})">${denPlain}Use all</button></div>${why ? `<p class="wg-why">${why}</p>` : ''}</div>`);
   $('#modal').classList.add('bw-pop');
 }

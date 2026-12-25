@@ -6703,3 +6703,14 @@ User: both nests stay as they are (Emilio tries both), but "it must reach the 10
 - CSS class prefixes clashed again: Holiday Shop's `.ss-*` painted the Secret Shop's banner white (the raccoon was gone since 2026-12-16) and the terms card's `.tm-*` sat on Twin Mirage's. They are `.hol-*` and `.trm-*` now.
   `python3 scripts/css-clash.py` lists class names used by several files and styled in far apart places: run it after adding a new prefix.
 - Every shop was opened and bought from on a phone; fixed wallets, badges and counts that lay on names.
+
+## Where to get it: every grey upgrade button leads on (2026-12-25)
+The upgrade rooms were swept with a rich and an empty save (every kind of button tapped). A missing material used to leave a grey button and a
+long sentence. Now `whyGet(why, id, cls)` (gear-ui.js) writes the short reason ("No Wing Plumes.") with a gold "Get more" that opens the item card,
+and EVERY item card lists "Where to get it" (`itemSources(id)`, `getRow(id)`): up to four places read from their own drop / shop lists (Material
+Dungeons, gear halls, `WonderGear.bossItemIds()`, General Store, Star Rites, the shops; doors without a list in `ITEM_FROM`), a tap goes there, a
+place not open yet shows its level. Pets: the button itself becomes Get treats / ore / stones / shards. Forge cost tiles open their card. RULE:
+a new upgrade room uses `whyGet` and never a sentence like "X (Gameplay, Material) gives it".
+Also: Harvest Pairs ends in the shared `resultShow`; Jungle Trek's prizes wrap on a phone; Contest / Mark / SVIP / Wish Market / Friendship stores
+bought from and cleaned (discount tags, picture sizes, light tiles); Tier-up shows the real power gain; Pets Gallery no longer says the star
+bonus twice.

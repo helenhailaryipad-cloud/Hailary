@@ -30,7 +30,7 @@ function tierUpStats(now,next,most=99){
 }
 function tierUpCostTiles(e){
  const r=WonderGear,c=r.tierUpCost(e);if(!c)return '';const eq=r.state(S),stone=r.materialDefs.find(m=>m.id==='stone'),have=[r.bagCount(S,'ascendShard'),eq.materials.stone,S.gold||0];
- const tile=(icon,n,need,name,act)=>`<button class="tu-cost" aria-label="${name}, ${n} of ${need}" onclick="${act}">${denPlain}<span class="tu-ci">${icon}</span><b class="${n<need?'low':''}">${name==='Gold'?(need>=1e4?bagNum(need):fmt(need)):bagNum(n)+'/'+bagNum(need)}</b><small>${name}</small></button>`;
+ const tile=(icon,n,need,name,act)=>`<button class="tu-cost" aria-label="${name}, ${n} of ${need}" onclick="${act}">${denPlain}<span class="tu-ci">${icon}</span><b class="${n<need?'low':''}">${name==='Gold'?(need>=1e4?bagNum(need):fmt(need)):(n>=1e4?Math.floor(n/1000)+'K':n)+'/'+bagNum(need)}</b><small>${name}</small></button>`;
  return tile(bagIcon('ascendShard'),have[0],c.ascendShard,'Shards','tierUpShardInfo()')+tile(equipmentIcon(stone.icon),have[1],c.stone,'Crystals',"materialInfo('stone')")+tile(uiIcon('gold'),have[2],c.gold,'Gold',"toast('Gold: dungeons, chests and the Coin Coffer.')");
 }
 function tierUpShardInfo(){const i=WonderGear.bagItemById.ascendShard;bagCard(bagIcon(i.id),bagHue(i.rarity),i.name,i.kind,WonderGear.bagCount(S,i.id),i.text)}
@@ -44,9 +44,9 @@ function tierUpView(){
  else{
   const t=r.catalog[e.template],q=r.gearRanks[r.gearRank(e)],c=r.tierUpCost(e),why=r.tierUpWhy(S,e.uid),now=r.detail(e);
   const next=c?r.detail({...e,template:t.slot+'-t'+(t.tier+1)}):null;
-  work=`<div class="tu-card" style="--q:${q.color}">${help}<div class="tu-head"><h2>${esc(t.name)}</h2><small>${q.name}${worn.has(e.uid)?' · <u>Worn</u>':''}</small></div>
+  work=`<div class="tu-card" style="--q:${q.color}">${help}<div class="tu-head"><h2>${esc(t.name.replace(/ Ascendant \d+/,''))}</h2><small>${q.name}${worn.has(e.uid)?' · <u>Worn</u>':''}</small></div>
   <div class="tu-pair">${tierUpFace(e,t.tier)}<i class="tu-arrow">➜</i>${next?tierUpFace(e,t.tier+1):'<span class="tu-max">Max tier</span>'}</div>
-  ${next?`<p class="tu-power">Gear Power <b>${fmt(gearCP(now))}</b> → <b class="tu-up">${fmt(gearCP(next))}</b> <small>+${fmt(next.power-now.power)}</small></p>
+  ${next?`<p class="tu-power">Gear Power <b>${fmt(gearCP(now))}</b> → <b class="tu-up">${fmt(gearCP(next))}</b> <small>+${fmt(Math.max(0,gearCP(next)-gearCP(now)))}</small></p>
   <div class="tu-stats">${tierUpStats(now,next,why?3:4)}</div>
   ${why?'':`<p class="tu-keep">Keeps its quality, +${e.enhance} and ${e.gems} ${e.gems===1?'gem':'gems'} · T${t.tier+1} needs Lv. ${r.requiredLevel(t.tier+1)}</p>`}
   <div class="tu-costs">${tierUpCostTiles(e)}</div>`:''}

@@ -59,7 +59,7 @@ const Lumenvine = {
     return out;
   },
   points(s) { return this.potions.reduce((a, p) => a + this.have(s, p.id) * p.pts, 0); },
-  upgradeWhy(s) { if (this.level(s) >= this.maxLv) return 'Highest level reached.'; if (this.potions.every(p => this.have(s, p.id) < 1)) return 'No nectars. Blossom Grove (Gameplay, Material) and dungeon guardians give them.'; return ''; },
+  upgradeWhy(s) { if (this.level(s) >= this.maxLv) return 'Highest level reached.'; if (this.potions.every(p => this.have(s, p.id) < 1)) return 'No nectars.'; return ''; },
   // use one draught: its points go into the bar, levels rise while the bar is full
   drink(s, id) {
     const p = this.potion(id), v = this.state(s); if (!p || v.lv >= this.maxLv || this.have(s, id) < 1) return 0;
@@ -140,7 +140,7 @@ function showVineRoom() {
     <div class="wg-lv"><p><b>Lv.${lv}</b><span>${lv >= Lumenvine.maxLv ? 'MAX' : fmt(pts) + '/' + fmt(need)}</span></p><i class="wg-bar"><s style="width:${lv >= Lumenvine.maxLv ? 100 : pts / need * 100}%"></s></i>
      <div class="fm-pots">${pots}</div>
      <div class="wg-up"><button class="wg-gold fm-imp" ${why ? 'disabled' : ''} onclick="vineImprove(false)">${denPlain}Improve</button><button class="wg-gold" ${why ? 'disabled' : ''} onclick="vineImprove(true)">${denPlain}Auto Enhance</button></div>
-     ${why ? `<p class="wg-why">${why}</p>` : `<p class="wg-why ok">Nectars give ${Lumenvine.potions.map(p => p.pts).join(' / ')} Growth Points</p>`}</div></div></div>`;
+     ${why ? whyGet(why, Lumenvine.potions[0].id) : `<p class="wg-why ok">Nectars give ${Lumenvine.potions.map(p => p.pts).join(' / ')} Growth Points</p>`}</div></div></div>`;
   const bar = `<div class="wg-rooms fm-bar"><button onclick="starRoomOpen('vineRoom')">${denPlain}Starform</button><button class="on">${denPlain}Wonder Bloom</button><button onclick="starmaskOpen('vineRoom')">${denPlain}Starmask</button><button onclick="mindOpen('vineRoom')">${denPlain}Mind</button></div>`;
   $('#main').innerHTML = `<section class="wg-room sf-room fm-room vn-room">${top}${stage}${body}${bar}</section>`;
 }
@@ -151,7 +151,7 @@ function vineImprove(all) {
 function vinePotion(id) {
   const p = Lumenvine.potion(id), it = WonderGear.bagItemById[id], have = Lumenvine.have(S, id), why = Lumenvine.level(S) >= Lumenvine.maxLv ? 'Highest level reached.' : have < 1 ? 'No ' + p.name + ' in the bag.' : '';
   popup(`<div class="wg-pop"><div class="wg-ph r-${it.rarity}">${bagIcon(id)}<div><b>${p.name}</b><small>Usage level: unlimited</small></div></div>
-   <p>Raises the Wonder Bloom's Growth Points by <b>${fmt(p.pts)}</b>. Use it here to level the Wonder Bloom up.</p><p class="wg-small">In the bag: ${fmt(have)} · Blossom Grove (Gameplay, Material) gives them.</p>
+   <p>Raises the Wonder Bloom's Growth Points by <b>${fmt(p.pts)}</b>. Use it here to level the Wonder Bloom up.</p><p class="wg-small">In the bag: ${fmt(have)}</p>${getRow(id)}
    <div class="wg-pb">${[1, 10].map(n => `<button class="wg-gold" ${why ? 'disabled' : ''} onclick="vineDrink('${id}',${n})">${denPlain}Use ${n}</button>`).join('')}<button class="wg-gold" ${why ? 'disabled' : ''} onclick="vineDrink('${id}',${Math.max(1, have)})">${denPlain}Use all</button></div>${why ? `<p class="wg-why">${why}</p>` : ''}</div>`);
   $('#modal').classList.add('bw-pop');
 }
@@ -163,7 +163,7 @@ function vineCrystal(id) {
   const f = Lumenvine.crystal(id), it = WonderGear.bagItemById[id], have = Lumenvine.have(S, id), left = Lumenvine.crystalLeft(S, id), why = Lumenvine.crystalWhy(S, id), lv = Lumenvine.level(S);
   const gv = Object.entries(f.give).map(([k, n]) => `${vineStat(k)} +${vineVal(k, n)}`).join(', ') + (f.pct ? `, Bloom Bonus +${f.pct}%` : '');
   popup(`<div class="wg-pop"><div class="wg-ph r-${it.rarity}">${bagIcon(id)}<div><b>${f.name}</b><small>In use ${fmt(Lumenvine.used(S, id))}/${fmt(Lumenvine.cap(f, lv))}</small></div></div>
-   <p>After use, for good: <b>${gv}</b>. Reach Wonder Bloom Lv.${Lumenvine.nextCapLv(lv)} to raise the limit.</p><p class="wg-small">In the bag: ${fmt(have)} · Blossom Grove (Gameplay, Material) gives them.</p>
+   <p>After use, for good: <b>${gv}</b>. Reach Wonder Bloom Lv.${Lumenvine.nextCapLv(lv)} to raise the limit.</p><p class="wg-small">In the bag: ${fmt(have)}</p>${getRow(id)}
    <div class="wg-pb">${[1, 10].map(n => `<button class="wg-gold" ${why ? 'disabled' : ''} onclick="vineFeed('${id}',${n})">${denPlain}Use ${n}</button>`).join('')}<button class="wg-gold" ${why ? 'disabled' : ''} onclick="vineFeed('${id}',${Math.max(1, Math.min(have, left))})">${denPlain}Use all</button></div>${why ? `<p class="wg-why">${why}</p>` : ''}</div>`);
   $('#modal').classList.add('bw-pop');
 }
