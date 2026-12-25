@@ -202,7 +202,7 @@ function matTabs() {
 }
 function matStrip(cur, lv, realms) {
   const cells = matTabs().map(x => { const open = x.open[0] <= lv || !!window.WOW_NO_GATE;
-    return `<button class="${x.id === cur ? 'on' : ''}${open ? '' : ' lk'}" onclick="matPick='${x.id}';matDiff=0;cityGameplay()">${denPlain}<span>${MAT_TAB_NAME[x.id] || x.short || x.name.replace(' Dungeon', '')}</span>${open ? (MatDun.left(S, x.id) > 0 ? '<em>!</em>' : '') : `<small>🔒Lv.${x.open[0]}</small>`}</button>`; }).join('');
+    return `<button class="${x.id === cur ? 'on' : ''}${open ? '' : ' lk'}" onclick="matPick='${x.id}';matDiff=0;cityGameplay()">${denPlain}<span>${MAT_TAB_NAME[x.id] || x.short || x.name.replace(' Dungeon', '')}</span>${open ? '' : `<small>🔒Lv.${x.open[0]}</small>`}</button>`; }).join('');
   setTimeout(() => { const st = document.querySelector('.md-strip'), b = st && st.querySelector('.on'); if (b) st.scrollLeft = b.offsetLeft - (st.clientWidth - b.offsetWidth) / 2; }, 0);
   return cells + `<button class="${realms ? 'on' : ''}" onclick="matPick='realms';cityGameplay()">${denPlain}<span>Realms</span></button>`;
 }
