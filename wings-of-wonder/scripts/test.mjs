@@ -3691,6 +3691,13 @@ console.log('PASS: Upright fields on a phone: the nest has the same room and hol
   WonderProgress.consume(S);if(WonderProgress.entries(S).left>0&&kind("playSection=2;cityGameplay()")!=='get')throw Error('One entry used, one left: the dot stays');
   while(WonderProgress.entries(S).left>0)if(!WonderProgress.consume(S))break;
   {const m=Marks.isOpen;Marks.isOpen=id=>id!=='mirage'&&m.call(Marks,id);const k=kind("playSection=2;cityGameplay()");Marks.isOpen=m;if(k)throw Error('Used entries are quiet');}
+  // the last button carries the dot too, and loses it when the work is done
+  {const now=Date.now(),chk=(on,f,n)=>{if(!kind(on))throw Error('Marked while waiting: '+n);f();if(kind(on))throw Error('Clean when done: '+n)};
+   chk("ladderGo()",()=>{Ladder.state(S,now);S.arena.att=0;S.arena.at=now},'arena');
+   chk("realmGo('gold')",()=>{const v=Realms.state(S);v.used.gold=99;S.realms=v},'realm entries');
+   chk("friendGiftAll()",()=>W.giftAll(S),'flowers');if(kind("socialOpen('Friends')")&&!socialDue().requests)throw Error('Friends are clean after the flowers');
+   S.xp=WonderProgress.xpAt(60);const L=Blessings.levelGifts.filter(r=>r[0]<=60).length;if(!L||!Marks.actGet.test('blessLevel(20)'))throw Error('Level gifts are marked');
+   if(Marks.guild()||Marks.beast()||Marks.guildWar())throw Error('No guild, no guild dots');}
   W.bagAdd(S,'awakenCore',50);Marks.errors={};Marks.stale();const before=JSON.stringify(S);
   const ask=Marks.look();Marks.rules.forEach(([k,p],i)=>{if(typeof p==='string')ask(i)});for(const i of W.bagItems)Marks.kindOf("bagOpen('i:"+i.id+"')",ask);
   if(JSON.stringify(S)!==before)throw Error('Looking for marks changed the save');

@@ -12,9 +12,9 @@ const Marks = {
     ['get', "'cityBag'", () => Marks.anyOpen() || Marks.better() || Marks.materials().some(id => Marks.itemUp(id))],
     ['up', "'cityPet'", () => Marks.pets()],
     ['up', "'cityCompanion'", () => CompUp.due(S)],
-    ['up', "'citySkin'", () => SKIN_ROOMS.some(q => Marks.isOpen(q.unl) && q.R().due(S))],
+    ['up', "'citySkin'", () => SKIN_ROOMS.some(q => Marks.isOpen(q.unl) && (q.R().due(S) || Marks.sweep(q.k)))],
     ['up', "'cityForge'", () => Marks.forge()],
-    ['get', "'character'", () => titleDue() || Marks.fashion()],
+    ['get', /'(character|profile)'/, () => titleDue() || Marks.fashion()],
     ['up', "'fashion'", () => Marks.fashion()],
     ['up', "'citySynth'", () => Marks.synth()],
     ['up', "'citySkill'", () => Talents.left(S) > 0],
@@ -38,7 +38,8 @@ const Marks = {
     ['get', "'titles'", () => titleDue()],
     ['get', 'openTitles(', () => titleDue()],
     ['up', "'relics'", () => Relics.due(S)],
-    ['up', "'powerHall'", () => hallEntries().some(e => e.due && !hallLocked(e))],
+    ['up', "'powerHall'", () => hallEntries().some(e => !hallLocked(e) && (e.due || Marks.sweepOf(e.act)))],
+    ['up', /hallTab='(\w+)'/, t => hallEntries().some(e => !hallLocked(e) && (e.tab === t || t === 'ready') && (e.due || t !== 'ready' && Marks.sweepOf(e.act)))],
     ['get', "'cityTrail'", () => Trail.ready(S) > 0],
     ['get', "'cityExplore'", () => { const d = Challenge.due(S); return d.idle || d.pass || d.obj || d.task; }],
     // --- attempts of the day: a fight, a run or an entry that still pays today ---
@@ -52,6 +53,28 @@ const Marks = {
     ['get', "cityAction('isleArena'", () => runsLeft('isle') > 0],
     ['get', /^go\('(games)'\)/, () => Marks.today('arcade')],
     ['get', 'openBossWheel(', () => Marks.wheel()],
+    // the last button of the way carries the dot too (user, 2026-12-25: "wherever something is to be done, even a little")
+    ['get', "launchBattle('dungeon'", () => Marks.today('hunt')],
+    ['get', /^realmGo\('(\w+)'\)/, id => Realms.left(S, id) > 0],
+    ['get', /^matRaid\(/, () => MatDun.left(S, matPick) > 0],
+    ['get', 'startExpDungeon(', () => WonderProgress.entries(S).left > 0],
+    ['get', 'mirAsk(', () => Mirage.left(S) > 0],
+    ['get', 'ladderGo(', () => Marks.today('arena')],
+    ['get', 'contestEnter(', () => contestDue(true)],
+    ['get', 'brawlEnter(', () => contestDue('Brawl')],
+    ['get', 'huntGo(', () => contestDue('Hunt')],
+    ['get', /^duelGo\('(\w+)'\)/, t => screen === 'cityGameplay' ? !!Marks.duel() : Marks.duel() === t],
+    ['get', 'duelMatch(', () => !!Marks.duel()],
+    ['get', /^allyHelpGo\((\d+)\)/, k => AllyHelp.due(S) && S.allyhelp?.done?.indexOf(+k) === -1 && [...Array(+k).keys()].every(i => S.allyhelp.done.includes(i))],
+    ['get', /^cloudGo\(/, () => Marks.war()],
+    ['get', 'cloudHuntShow(', () => Marks.beasts()],
+    ['get', 'rallyJoin(', () => SkyRally.due(S)],
+    ['get', /^skinDunSweep\('(\w+)'\)/, k => Marks.sweep(k)],
+    ['get', /^skinDunGo\('([\w-]+)'\)/, id => MatDun.left(S, id) > 0],
+    ['get', /^(\w+Open)\(/, f => Marks.sweep(Marks.sweepRoom[f])],
+    // --- friends: flowers to give and to receive ---
+    ['get', 'friendGiftAll(', () => Marks.flowers()],
+    ['get', "socialOpen('Friends')", () => Marks.flowers() || socialDue().requests > 0],
     // --- bag ---
     ['get', 'bagSortOpen(', () => Marks.openable() > 0],
     ['up', "'cityCraft'", () => craftDotAny(3)],
@@ -96,13 +119,24 @@ const Marks = {
     ['up', /fgSlot='(\w+)';forgeDeifyView/, x => !Forge.deifyWhy(S, x)],
     ['up', /^gearPick=(\d)/, n => Marks.petGearHere(+n)],
     // --- guild ---
-    ['get', "guildGo('Info')", () => { const g = WonderGear.guildState(S); return !!g && !g.signed; }],
+    ['get', "'cityGuild'", () => Marks.guild()],
+    ['get', "guildGo('Info','Envelope')", () => Marks.envelopes()],
+    ['get', "guildGo('Info','Info')", () => Marks.guildHome()],
+    ['get', "guildGo('Info')", () => Marks.guildHome() || Marks.envelopes()],
+    ['get', "guildGo('War')", () => Marks.guildWar()],
+    ['get', /^guildBoxNow\((\d)\)/, i => { const b = WonderGear.guildActivity(S)?.boxes[i]; return !!b && b.ready && !b.claimed; }],
+    ['get', /^gqBox\((\d)\)/, i => { const b = GuildQuests.activity(S)?.boxes[i]; return !!b && b.ready && !b.claimed; }],
+    ['get', 'guildSignNow(', () => { const g = WonderGear.guildState(S); return !!g && !g.signed; }],
+    ['get', /^blessMilestone\((\d+)\)/, at => { const v = Blessings.state(S); return v.n >= +at && !v.got.includes(+at); }],
+    ['get', 'guildStrike(', () => Marks.beast()],
+    ['get', /^gwFort\((\d)\)/, i => GuildWar.canAttack(GuildWar.state(S), +i)],
+    ['get', /^gwAttack\((\d)\)/, i => GuildWar.canAttack(GuildWar.state(S), +i)],
     ['up', "guildGo('Academy')", () => Marks.academy()],
-    ['get', "guildGo('Beast')", () => { const b = WonderGear.guildBoss(S); return !!b && b.dead && !b.done && WonderGear.guildState(S).dmg > 0; }],
+    ['get', "guildGo('Beast')", () => Marks.beast()],
   ],
   // The last step: the button that does it. Rooms disable it when it cannot be done, so an enabled one is ready.
   actUp: /^(\w+(Upgrade|Ascend|Improve|Feed)|cuCharmUse|mbPlantAll|mbPlant|svSend|tiTier|tiUnlock|cuEnhGo|glEnh|glEssUp|glAdv|glTierUp|agBreak|agBsUp|albumAscend|apparelActivate|advActivate|cuTier|cuBackUp|cuBsUp|cuEnh|cuGearEnh|devourGo|fgEnhance|fgEnhAll|fgAwaken|fgEvolve|fgDeify|fgForge|forgePetBadge|graceUp|guildLearnNow|guildUpNow|loomSpinAll|catLight|mindEnh|mindTemper|mindAdv|mirUp|mrUp|petEvoGo|petFeed|petRebirthGo|starPet|talentLearn|rbwStep|rbwTrial|relicGo|smkEnhance|smkTier|smkCultUp|svStep|tiEnh|tierUpCommit|wingUpGo|wingUpStar|zephyrStep|zephyrEven)\(/,
-  actGet: /^(\w+(Claim|ClaimAll|ClaimNow)|albumClaimSet|albumClaimMile|bossStep|chIdleTake|chObjTake|chPassTake|chTaskTake|cuPrivClaim|festClaimGo|galaTake|featTake|gardenCollect|gardenCollectAll|gardenShopCollect|ggChestOpen|guildClaimBoss|guildClaimNow|loginIdleTake|mailTake|mbHarvestAll|mindOpenChests|pcExCollect|questClaimAll|rrClaimAll|skpClaimRows|skpClaimTasks|storeGift|svCollectAll|titleActivate|tzOpenAll)\(/,
+  actGet: /^(\w+(Claim|ClaimAll|ClaimNow)|blessLevel|claimQuest|claimContract|albumClaimSet|albumClaimMile|bossStep|chIdleTake|chObjTake|chPassTake|chTaskTake|cuPrivClaim|festClaimGo|galaTake|featTake|gardenCollect|gardenCollectAll|gardenShopCollect|ggChestOpen|guildClaimBoss|guildClaimNow|loginIdleTake|mailTake|mbHarvestAll|mindOpenChests|pcExCollect|questClaimAll|rrClaimAll|skpClaimRows|skpClaimTasks|storeGift|svCollectAll|titleActivate|tzOpenAll)\(/,
   // empty open beds she can plant something in
   beds() { const v = Garden.state(S), can = Garden.seeds.some((x, i) => Garden.unlocked(S, i) && S.gold >= x.price); return can ? v.plots.map((p, i) => !p && i < v.open ? i : -1).filter(i => i >= 0) : []; },
   casts() { let q = null; try { q = JSON.parse(localStorage.getItem('moonwater-daily-casts') || 'null'); } catch { /* no storage */ } return q?.day === new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Lisbon' }) ? Math.max(0, 10 - (q.used || 0)) : 10; },   // fishing.html keeps the ten free casts per device, by the Lisbon day
@@ -113,13 +147,35 @@ const Marks = {
     if (k === 'challenge') { const d = Challenge.due(S); return d.idle || d.pass || d.obj || d.task || Marks.today('arcade'); }
     if (k === 'team') return WonderProgress.entries(S).left > 0 || Marks.isOpen('mirage') && Mirage.due(S);
     if (k === 'arena') return Ladder.state(S, Date.now()).att > 0;
-    if (k === 'contest') return Marks.isOpen('contest') && (contestDue(true) || contestDue('Brawl') || contestDue('Hunt'));
+    if (k === 'contest') return Marks.isOpen('contest') && (contestDue(true) || contestDue('Brawl') || contestDue('Hunt') || !!Marks.duel());
     if (k === 'hunt') return NextTask.guardianReady(S);
     if (k === 'realms') return Marks.isOpen('realms') && Realms.list.some(x => !x.gear && !x.paid && Realms.left(S, x.id) > 0);
-    if (k === 'cloud') { const v = WonderGear.cloudState(S), cap = WonderGear.cloudRewardCap; return WonderGear.cloudWin().open && Object.keys(cap).some(r => (v.rk?.[r] || 0) < cap[r]); }
+    if (k === 'cloud') return Marks.war() || Marks.beasts();
     if (k === 'arcade') return row('arcade');
     return false;
   },
+  // Cloud War: the window is open and a defender still pays; a sky beast she can hunt
+  war() { const v = WonderGear.cloudState(S), cap = WonderGear.cloudRewardCap; return WonderGear.cloudWin().open && Object.keys(cap).some(r => (v.rk?.[r] || 0) < cap[r]); },
+  beasts() { const p = WonderGear.stats(S).power, v = CloudHunt.roll(S, p); return CloudHunt.left(v) > 0 && CloudHunt.onMap(S).some(b => p >= CloudHunt.need(b, v.base)); },
+  // Star Duel: the page where a match can be fought now, tried on a throwaway copy
+  duel() {
+    const W = WonderGear, real = S;
+    for (const [t, f] of [['Qualification', 'duelQualFight'], ['Group', 'duelGroupFight'], ['Peak', 'duelPeakFight']]) {
+      try { S = JSON.parse(JSON.stringify(real)); const r = W[f](S); if (r && !r.tired) return t; } catch { /* not open */ } finally { S = real; }
+    }
+    return '';
+  },
+  // the daily dungeon of an upgrade room still has attempts (the Sweep line in the room)
+  sweepRoom: { wingRoomOpen: 'wings', soulRoomOpen: 'soul', holyRoomOpen: 'holy', auraRoomOpen: 'aura', radRoomOpen: 'radiance', aegisRoomOpen: 'aegis', dragonRoomOpen: 'dragon', zephyrOpen: 'zephyr', atlasOpen: 'atlas', rainbowOpen: 'rainbow' },
+  sweep(k) { const d = k && MatDun.get(SKIN_DUN[k]); return !!d && d.open[0] <= level() && MatDun.left(S, d.id) > 0; },
+  sweepOf(on) { return Marks.sweep(Marks.sweepRoom[/^(\w+)\(/.exec(on)?.[1]]); },
+  // guild
+  guildHome() { const g = WonderGear.guildState(S); return !!g && (!g.signed || WonderGear.guildActivity(S).boxes.some(b => b.ready && !b.claimed) || Gathering.due(S) || AllyHelp.due(S)); },
+  envelopes() { return !!WonderGear.guildState(S) && WonderGear.guildEnvelopes(S).some(e => !e.claimed && !e.own); },
+  beast() { const g = WonderGear.guildState(S), b = WonderGear.guildBoss(S); return !!b && b.reserved && (b.dead ? !b.done && g.dmg > 0 : b.hits < WonderGear.guildRules.bossHits); },
+  guildWar() { if (!WonderGear.guildState(S)) return false; const v = GuildWar.state(S); return !!v && (GuildWar.left(v) > 0 || GuildWar.due(S)); },
+  guild() { return !!WonderGear.guildState(S) && (Marks.guildHome() || Marks.envelopes() || Marks.beast() || Marks.guildWar() || Marks.academy() || GuildAuction.due(S) || GuildQuests.due(S)); },
+  flowers() { const W = WonderGear, v = W.socialState(S), n = W.socialRules.giftsPerDay; return v.sent.length < n && v.friends.some(id => !v.sent.includes(id)) || Math.min(n, v.friends.length) > v.got; },
   wheel() { const A = WonderAdventure, a = A.wheelToday(S), k = A.bossKills(S); return a.pending > 0 && a.wheelOpen.length < A.wheel.length || A.WHEEL_STEPS.some((n, i) => k >= n && !a.wheelGot.includes(i) && (!A.stepOpen || A.stepOpen(S, i))); },
   isOpen(id) { return typeof Unlocks === 'undefined' || globalThis.WOW_NO_GATE || Unlocks.open(S, id); },
   slots(f) { return WonderGear.slots.some(x => f(x.id)); },
@@ -249,7 +305,8 @@ const MARK_OLD = '.ah-dot,.al-dot,.ap-dot,.av-dot,.city-notice,.cloud-dot,.cu-do
 const MARK_SKIP = ['dungeon', 'title', 'heroes', 'heroNew'];
 // where the dot stands: at the upper right corner of the button's picture, else in the button's own corner, never on its words
 let MARK_D = 13;   // 11 on a phone (stage.css)
-function markSpot(b, k, W, H, cs) {
+function markSpot(b, k, W, H, cs, at) {
+  if (b.matches('.gw-sword')) { const r = b.getBoundingClientRect(); return [(r.right - at.left) / k - MARK_D * .8, (r.top - at.top) / k - 1]; }
   const q = b.getBoundingClientRect(), free = cs.overflowX === 'visible' && cs.overflowY === 'visible' && cs.clipPath === 'none';
   for (const p of b.querySelectorAll('img,.city-glyph')) {
     const r = p.getBoundingClientRect(), w = r.width / k, h = r.height / k, cx = (r.left + w * k / 2 - q.left) / k;
@@ -271,7 +328,8 @@ function markPlace(b, kind) {
   const cs = getComputedStyle(b); if (cs.position === 'static') b.style.position = 'relative';
   const q = b.getBoundingClientRect(); if (!q.width) return;
   const k = q.width / (b.offsetWidth || q.width), W = q.width / k, H = q.height / k, st0 = document.getElementById('stage')?.getBoundingClientRect();
-  let [x, y] = b.matches('.wg-fe,.cu-charm') ? [-4, -5] : b.matches('.gd-bed') ? [W * .78, H * .34] : markSpot(b, k, W, H, cs);   // a feed tile has its count in the right corner
+  let [x, y] = b.matches('.wg-fe,.cu-charm') ? [-4, -5] : b.matches('.gd-bed') ? [W * .78, H * .34]
+    : b.matches('.city-status') ? [W * .29, H * .1] : markSpot(b.querySelector('.gw-sword') || b, k, W, H, cs, q);   // the hero's portrait; the sword over a stronghold   // a feed tile has its count in the right corner
   if (st0) x = Math.min(x, (st0.right - q.left) / k - MARK_D - 1);
   const st = `left:${Math.round(x - (parseFloat(cs.borderLeftWidth) || 0))}px;top:${Math.round(y - (parseFloat(cs.borderTopWidth) || 0))}px`;
   if (!m) { b.insertAdjacentHTML('beforeend', `<i class="mk mk-${kind}" aria-hidden="true"></i>`); m = b.lastElementChild; }
