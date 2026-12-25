@@ -531,8 +531,17 @@ const CompUp = {
   },
   due(s, key) {
     const keys = key ? [key] : this.keys;
-    return keys.some(k => !this.upgradeWhy(s, k) && WonderGear.bagCount(s, WonderGear.companionMat[k]) > 0 || !this.tierWhy(s, k) || this.charmsOf(k).some((_, i) => !this.charmWhy(s, k, i)));
+    return keys.some(k => (k === 'back' ? this.backDue(s) || this.backSkillDue(s) : !this.upgradeWhy(s, k) && WonderGear.bagCount(s, WonderGear.companionMat[k]) > 0 || !this.tierWhy(s, k) || this.charmsOf(k).some((_, i) => !this.charmWhy(s, k, i)))
+      || this.gearDue(s, k) || this.lookDue(s, k));
   },
+  // Equip: a better spare piece, or Advance / Sublime / Enhance possible on a worn one
+  gearDue(s, key) {
+    if (!s.compup) return false; const w = this.worn(s, key);
+    return w.some(p => p && (!this.advanceWhy(s, p.u) || !this.sublimeWhy(s, p.u) || !this.enhanceWhy(s, p.u))) || this.spareBetter(s, key);
+  },
+  spareBetter(s, key) { if (!s.compup) return false; const w = this.worn(s, key); return this.state(s).bag.some(p => p.k === key && (!w[p.i] || this.score(p) > this.score(w[p.i]))); },
+  // Morphing: a copy item of an MR look in the bag that can still light a star
+  lookDue(s, key) { return (WonderGear.companionSkins[key] || []).some(x => x.mr && x.item && WonderGear.bagCount(s, x.item) > 0 && (!(s.companionSkins || []).includes(key + ':' + x.id) || this.stars(s, key, x.id) < this.starMax)); },
   valid(v) {
     if (v === undefined) return true;
     const obj = x => x && typeof x === 'object' && !Array.isArray(x), int = (n, a, b) => Number.isInteger(n) && n >= a && n <= b;

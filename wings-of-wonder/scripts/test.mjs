@@ -3675,6 +3675,9 @@ console.log('PASS: Upright fields on a phone: the nest has the same room and hol
   W.bagAdd(S,'chest1',2);if(kind("cityBagFilter='Common';cityBag()")!=='get'||kind("bagSortOpen()")!=='get')throw Error('A chest to open is marked');
   if(Marks.feed(S.dragon))throw Error('No treats, no mark');W.bagAdd(S,'petTreat',50);
   if(!Marks.feed(S.dragon)||kind("cityAction('cityPet','Pet')")!=='up'||kind("petMode='Feeding';cityPet()")!=='up')throw Error('Treats and gold mark the pet all the way');
+  // even one or two of a material are enough, when they are enough for a step; a third thing waiting in the same system hides nothing
+  gone('petTreat');W.bagAdd(S,'matElf',2);if(kind("bagOpen('i:matElf')")!=='up'||kind("cityAction('cityCompanion','Companion')")!=='up')throw Error('Two Fairy Dew are marked');
+  W.bagAdd(S,'compStone',1);if(kind("bagOpen('i:matElf')")!=='up')throw Error('Two materials of one system are both marked');
   W.bagAdd(S,'awakenCore',50);Marks.errors={};Marks.stale();const before=JSON.stringify(S);
   const ask=Marks.look();Marks.rules.forEach(([k,p],i)=>{if(typeof p==='string')ask(i)});for(const i of W.bagItems)Marks.kindOf("bagOpen('i:"+i.id+"')",ask);
   if(JSON.stringify(S)!==before)throw Error('Looking for marks changed the save');

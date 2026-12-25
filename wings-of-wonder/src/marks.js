@@ -1,7 +1,7 @@
 // Marks (2026-12-25, user: "the game runs on auto, nobody remembers what was received and what is needed: whenever something can be upgraded
-// or taken, always mark it"). One mark for the whole game, two kinds, both a small winged jewel from the logo:
-//   get = ruby with "!"   : something waits to be taken or opened
-//   up  = emerald with "↑": materials are there, an upgrade can be done now
+// or taken, always mark it"). One sign for everything (user, same day: "one sign of attention;
+// came in, nothing marked, fine; marked = something can be done, even with two materials"; no exclamation mark): a winged ruby from
+// our logo with a white sparkle. The rules still say which kind it is (get = take / open, up = upgrade).
 // The mark stands on the whole way: home dock or icon -> room -> tab -> the thing itself. `marksPass` runs after every redraw and looks at each
 // button's onclick, so any button anywhere that leads to something ready carries the mark. New system: add a row to `Marks.rules`.
 const Marks = {
@@ -31,9 +31,10 @@ const Marks = {
     // --- bag ---
     ['get', 'bagSortOpen(', () => Marks.openable() > 0],
     ['up', "'cityCraft'", () => craftDotAny(3)],
-    ['up', "'cityDevour'", () => devourSafe().length >= 20],
+    ['up', "'cityDevour'", () => devourSafe().length > 0],
     ['get', "cityBagFilter='Common'", () => Marks.openable() > 0],
     ['up', "cityBagFilter='Materials'", () => Marks.materials().some(id => Marks.itemUp(id))],
+    ['up', "cityBagFilter='Pet'", () => WonderGear.bagItems.some(i => i.pet && (Marks.canOpen(i.id) || Marks.itemUp(i.id)))],
     ['get', /bagOpen\('i:(\w+)'\)/, id => Marks.inBag() && Marks.canOpen(id)],
     ['up', /bagOpen\('i:(\w+)'\)/, id => Marks.inBag() && Marks.itemUp(id)],
     ['up', "gearBonusPop('gem')", () => Gems.anyBetter(S)],
@@ -50,12 +51,16 @@ const Marks = {
     ['up', "petTab('Badge')", () => Marks.owned().some(id => Marks.badge(id))],
     ['up', "petTab('Assist')", () => Marks.assist()],
     ['up', /homePetPick='(\w+)'/, id => Marks.feed(id) || Marks.star(id) || Marks.badge(id)],
+    ['get', 'cuFast(', () => CompUp.spareBetter(S, companionKey)],
+    ['up', /^glCard\((\d+)\)/, u => { const i = [0, 1, 2, 3].findIndex(i => Glyphs.worn(S, i)?.u === +u), p = i >= 0 && Glyphs.worn(S, i); return !!p && (!Glyphs.enhWhy(S, i) || !Glyphs.advWhy(S, p) || !Glyphs.tuWhy(S, p)); }],
     // --- forge ---
     ['up', /smithTab\('(\w+)'\)/, p => ({ Forge: () => cityDue('upgrade'), Gem: () => Gems.anyBetter(S) || Marks.gemSynth(), Set: () => Marks.slots(x => !Forge.setWhy(S, x, Math.min(3, Forge.level(S, x)))), Awaken: () => Marks.awaken() })[p]?.()],
     ['up', "smithTab('Gem','Embed')", () => Gems.anyBetter(S)],
     ['up', "smithTab('Gem','Synthesize')", () => Marks.gemSynth()],
     ['up', "smithTab('Awaken','Awaken')", () => Marks.slots(x => !Forge.awakenWhy(S, x))],
     ['up', "smithTab('Awaken','Gear Evolution')", () => Marks.slots(x => !Forge.evoWhy(S, x))],
+    ['up', "smithTab('Awaken','Enchant')", () => Marks.slots(x => !Forge.lines(S, x).length && !Forge.enchantWhy(S, x))],
+    ['up', /fgSlot='(\w+)';forgeEnchantView/, x => !Forge.lines(S, x).length && !Forge.enchantWhy(S, x)],
     ['up', "smithTab('Awaken','Deify')", () => Marks.slots(x => !Forge.deifyWhy(S, x))],
     ['up', 'gemQuick(true', () => Gems.anyBetter(S)],
     ['up', 'gemQuick(false', () => Gems.anyBetter(S, Forge.piece(S, fgSlot)?.uid)],
@@ -72,7 +77,7 @@ const Marks = {
     ['get', "guildGo('Beast')", () => { const b = WonderGear.guildBoss(S); return !!b && b.dead && !b.done && WonderGear.guildState(S).dmg > 0; }],
   ],
   // The last step: the button that does it. Rooms disable it when it cannot be done, so an enabled one is ready.
-  actUp: /^(\w+(Upgrade|Ascend|Improve)|agBreak|agBsUp|albumAscend|apparelActivate|advActivate|cuTier|cuBackUp|cuBsUp|cuEnh|cuGearEnh|devourGo|fgEnhance|fgEnhAll|fgAwaken|fgEvolve|fgDeify|fgForge|forgePetBadge|graceUp|guildLearnNow|guildUpNow|loomSpinAll|catLight|mindEnh|mindTemper|mindAdv|mirUp|mrUp|petEvoGo|petFeed|petRebirthGo|starPet|talentLearn|rbwStep|rbwTrial|relicGo|smkEnhance|smkTier|smkCultUp|svStep|tiEnh|tierUpCommit|wingUpGo|wingUpStar|zephyrStep|zephyrEven)\(/,
+  actUp: /^(\w+(Upgrade|Ascend|Improve|Feed)|cuCharmUse|mbPlantAll|mbPlant|svSend|tiTier|tiUnlock|cuEnhGo|glEnh|glEssUp|glAdv|glTierUp|agBreak|agBsUp|albumAscend|apparelActivate|advActivate|cuTier|cuBackUp|cuBsUp|cuEnh|cuGearEnh|devourGo|fgEnhance|fgEnhAll|fgAwaken|fgEvolve|fgDeify|fgForge|forgePetBadge|graceUp|guildLearnNow|guildUpNow|loomSpinAll|catLight|mindEnh|mindTemper|mindAdv|mirUp|mrUp|petEvoGo|petFeed|petRebirthGo|starPet|talentLearn|rbwStep|rbwTrial|relicGo|smkEnhance|smkTier|smkCultUp|svStep|tiEnh|tierUpCommit|wingUpGo|wingUpStar|zephyrStep|zephyrEven)\(/,
   actGet: /^(\w+(Claim|ClaimAll|ClaimNow)|albumClaimSet|albumClaimMile|chIdleTake|chObjTake|chPassTake|chTaskTake|cuPrivClaim|festClaimGo|galaTake|featTake|gardenCollect|gardenCollectAll|gardenShopCollect|ggChestOpen|guildClaimBoss|guildClaimNow|loginIdleTake|mailTake|mbHarvestAll|mindOpenChests|pcExCollect|questClaimAll|rrClaimAll|skpClaimRows|skpClaimTasks|storeGift|svCollectAll|titleActivate|tzOpenAll)\(/,
   wheel() { const A = WonderAdventure, a = A.wheelToday(S), k = A.bossKills(S); return a.pending > 0 && a.wheelOpen.length < A.wheel.length || A.WHEEL_STEPS.some((n, i) => k >= n && !a.wheelGot.includes(i) && (!A.stepOpen || A.stepOpen(S, i))); },
   isOpen(id) { return typeof Unlocks === 'undefined' || globalThis.WOW_NO_GATE || Unlocks.open(S, id); },
@@ -82,26 +87,41 @@ const Marks = {
   kinds: ['Chest', 'Treasure', 'Bundle', 'Experience', 'Selectable Chest'], ids: ['sealbag', 'petegg'],
   canOpen(id) { const i = WonderGear.bagItemById[id]; return !!i && WonderGear.bagCount(S, id) > 0 && (Marks.kinds.includes(i.kind) || Marks.ids.includes(id)); },
   openable() { return WonderGear.bagItems.filter(i => (BAG_OPEN_KINDS.includes(i.kind) || BAG_OPEN_IDS.includes(i.id)) && WonderGear.bagCount(S, i.id) > 0).reduce((n, i) => n + WonderGear.bagCount(S, i.id), 0); },
-  better() { return gearBetter() > 0 && gearBetterGain >= GEAR_GAIN; },
+  better() { return gearBetter() > 0; },
   materials() { return WonderGear.bagItems.filter(i => i.mat && WonderGear.bagCount(S, i.id) > 0).map(i => i.id); },
-  // a material is marked while the system it belongs to can use something now
-  byFlag: { wroom: ['wings', () => WingRoom.due(S)], wing: ['wings', () => WingUp.due(S)], sroom: ['soul', () => SoulRoom.due(S)], hroom: ['holy', () => HolyRoom.due(S)], aroom: ['aegis', () => AegisRoom.due(S)], droom: ['dragon', () => DragonRoom.due(S)],
-    aura: ['aura', () => AuraRoom.due(S)], rad: ['rad', () => RadRoom.due(S)], relic: ['relics', () => Relics.due(S)], adv: [null, () => advDue()], mind: ['mind', () => Mind.due(S)], zph: ['zephyr', () => Zephyr.due(S)], glyph: ['glyphs', () => Glyphs.due(S)] },
-  byId: { petTreat: () => Marks.team().some(id => Marks.feed(id)), badgeOre: () => Marks.owned().some(id => Marks.badge(id)), spiritEmber: () => PetEvo.due(S), awakenCore: () => Marks.slots(x => !Forge.awakenWhy(S, x)), evoOre: () => Marks.slots(x => !Forge.evoWhy(S, x)),
-    divineSpark: () => Marks.slots(x => !Forge.deifyWhy(S, x)), rebirthStone: () => Marks.team().some(id => Marks.rebirth(id)) },
-  itemUp(id) {
-    const i = WonderGear.bagItemById[id]; if (!i || !i.mat || !WonderGear.bagCount(S, id)) return false;
-    if (Marks.byId[id]) return Marks.byId[id]();
-    if (i.gem) return Gems.anyBetter(S) || !Gems.synthWhy(S, id[3], +id.slice(4));
-    if (/^set(Aurora|Star|Moon|Sun)$/.test(id)) return Marks.slots(x => !Forge.setWhy(S, x, ['setAurora', 'setStar', 'setMoon', 'setSun'].indexOf(id)));
-    if (i.comp) return Marks.compItem(id, i.comp);
-    for (const [k, [u, f]] of Object.entries(Marks.byFlag)) if (i[k]) return (!u || Marks.isOpen(u)) && !!f();
-    return false;
+  // Which system uses an item: by the item's flag, [Level road id, due()]. `itemUp` asks that system twice, with and without the item, so an
+  // item is marked exactly when IT makes something possible now, even if there are only one or two of them.
+  byFlag: { wroom: ['wings', s => WingRoom.due(s)], wing: ['wings', s => WingUp.due(s)], sroom: ['soul', s => SoulRoom.due(s)], hroom: ['bow', s => HolyRoom.due(s)], aroom: ['aegis', s => AegisRoom.due(s)], droom: ['dragon', s => DragonRoom.due(s)],
+    aura: ['aura', s => AuraRoom.due(s)], rad: ['rad', s => RadRoom.due(s)], relic: ['relics', s => Relics.due(s)], adv: [null, () => advDue()], mind: ['mind', s => Mind.due(s)], zph: ['zephyr', s => Zephyr.due(s)], glyph: ['glyphs', s => Glyphs.due(s)],
+    asc: [null, s => ASCENT.all().some(c => Marks.isOpen(c.id) && c.due(s))], frm: ['starform', s => StarForm.due(s)], vin: ['lumenvine', s => Lumenvine.due(s)], msk: ['starmask', s => Starmask.due(s)], moonb: ['moonbloom', s => (Moonbloom.seeds.some(x => Moonbloom.have(s, x.id) > 0) && Array.from({ length: Moonbloom.beds(level()) }, (_, i) => i).some(i => !Moonbloom.bed(s, i)) ? 1 : 0) + ([0, 1, 2, 3, 4, 5].some(i => !Moonbloom.dewWhy(s, i)) ? 1 : 0)], sship: ['skyship', s => Skyship.parts.filter((_, i) => !Skyship.stepWhy(s, i)).length + (WonderGear.bagCount(s, 'svShard') > 0 && [0, 1, 2].some(k => !Skyship.windWhy(s, k)) ? 1 : 0)],
+    catl: ['atlas', s => Atlas.cons.filter((x, c) => Atlas.open(c, level()) && (Atlas.reachable(s, c).some(i => !(Atlas.comet(s)?.c === c && Atlas.comet(s)?.i === i) && WonderGear.bagCount(s, 'caDust') > 0 && !Atlas.lightWhy(s, c, i, Date.now(), level())) || !Atlas.brightWhy(s, c, level()))).length], rbw: ['rainbow', s => Rainbow.due(s, rbwPower())], loom: ['loom', s => Loom.threads(s).some(t => Loom.colours.some(c => !Loom.recolourWhy(s, t.k + t.g, c.k)))], album: [null, s => Album.sets.reduce((a, x) => a + x.cards.filter((c, i) => !Album.ascendWhy(s, x.id + ':' + i)).length, 0)], hunt: ['hunt', s => HuntHall.due(s)],
+    titan: ['titans', s => Titans.compasses(s) + (Titans.canUnlock(s, level()) ? 1 : 0)], mirage: ['mirage', s => Mirage.canUp(s)], help: [null, s => AllyHelp.shopDue(s)], sweep: [null, s => WonderGear.bagCount(s, 'superTicket') > 0 && MatDun.superPlan(s, level()).length > 0],
+    comp: ['companion', s => Marks.compCount(s)] },
+  compCount(s) {
+    const C = CompUp, mats = WonderGear.companionMat; let n = 0;
+    for (const k of C.keys) {
+      if (k === 'back') n += (C.backDue(s) ? 1 : 0) + (C.backSkillDue(s) ? 1 : 0);
+      else n += (WonderGear.bagCount(s, mats[k]) > 0 && !C.upgradeWhy(s, k) ? 1 : 0) + (C.tierWhy(s, k) ? 0 : 1) + C.charmsOf(k).filter((_, i) => !C.charmWhy(s, k, i)).length;
+      n += C.lookDue(s, k) ? 1 : 0;
+      if (s.compup) for (const p of C.worn(s, k)) if (p) n += ['advanceWhy', 'sublimeWhy', 'enhanceWhy'].filter(f => !C[f](s, p.u)).length;
+    }
+    return n;
   },
-  compItem(id, key) {
-    if (id === WonderGear.companionMat[key]) return !CompUp.upgradeWhy(S, key);
-    const at = CompUp.charmsOf(key).findIndex(c => c.id === id); if (at >= 0) return !CompUp.charmWhy(S, key, at);
-    return id === 'compStone' && CompUp.keys.some(k => !CompUp.tierWhy(S, k));
+  forgeDue(s) { return Marks.slots(x => !Forge.awakenWhy(s, x) || !Forge.evoWhy(s, x) || !Forge.deifyWhy(s, x) || !Forge.setWhy(s, x, Math.min(3, Forge.level(s, x))) || !Forge.lines(s, x).length && !Forge.enchantWhy(s, x)); },
+  tierUp(s) { const W = WonderGear; return W.tierUpList(s).some(e => W.equipped(W.state(s), e.uid) && !W.tierUpWhy(s, e.uid)); },
+  ofItem(i) {
+    if (i.gem) return [null, s => Gems.anyBetter(s) || Marks.gemSynth()];
+    if (i.pet) return [null, () => Marks.team().some(id => Marks.feed(id)) || Marks.owned().some(id => Marks.badge(id)) || PetEvo.due(S)];
+    if (/^set(Aurora|Star|Moon|Sun)$/.test(i.id) || ['awakenCore', 'evoOre', 'divineSpark', 'enchantScroll'].includes(i.id)) return [null, s => Marks.forgeDue(s)];
+    if (i.id === 'ascendShard') return [null, s => Marks.tierUp(s)];
+    for (const k in Marks.byFlag) if (i[k]) return Marks.byFlag[k];
+    return null;
+  },
+  itemUp(id) {   // runs on the copy of the save (`look`), so its bag may be swapped for a moment
+    const i = WonderGear.bagItemById[id], n = WonderGear.bagCount(S, id); if (!i || !i.mat || !n) return false;
+    const sys = Marks.ofItem(i); if (!sys || sys[0] && !Marks.isOpen(sys[0])) return false;
+    const bag = S.bag, ask = b => { S.bag = b; try { return +sys[1](S) || 0; } catch { return 0; } }, rest = { ...bag }; delete rest[id];
+    try { return ask({ [id]: n }) > ask({}) || ask({ ...bag }) > ask(rest); } finally { S.bag = bag; }
   },
   // pets
   team() { return WonderGear.petTeam(S).slice(0, 3).filter(Boolean); },
@@ -123,7 +143,7 @@ const Marks = {
   pets() { return Marks.team().some(id => Marks.feed(id)) || Marks.petGear() || [0, 1, 2].some(k => Marks.talent(k)) || Marks.owned().some(id => Marks.star(id) || Marks.badge(id)) || PetEvo.due(S) || Marks.assist(); },
   // forge
   gemSynth(one) { return (one ? [one] : ['R', 'S', 'W', 'G']).some(k => Array.from({ length: WonderGear.gemRules.maxLv - 1 }, (_, i) => i + 1).some(lv => !Gems.synthWhy(S, k, lv))); },
-  awaken() { return Marks.slots(x => !Forge.awakenWhy(S, x) || !Forge.evoWhy(S, x) || !Forge.deifyWhy(S, x)); },
+  awaken() { return Marks.slots(x => !Forge.awakenWhy(S, x) || !Forge.evoWhy(S, x) || !Forge.deifyWhy(S, x) || !Forge.lines(S, x).length && !Forge.enchantWhy(S, x)); },
   forge() { return cityDue('upgrade') || Gems.anyBetter(S) || Marks.gemSynth() || Marks.awaken() || Marks.slots(x => !Forge.setWhy(S, x, Math.min(3, Forge.level(S, x)))); },
   fashion() { return Marks.isOpen('relics') && Relics.due(S) || Marks.isOpen('wings') && WingUp.due(S); },
   synth() { return Marks.gemSynth(); },

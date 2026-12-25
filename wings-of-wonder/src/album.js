@@ -151,7 +151,7 @@ const Album = {
     return g;
   },
   collectorDue(s) { return this.sets.some(x => this.setClaimable(s, x.id)) || this.miles.some((m, i) => this.mileClaimable(s, i)) || this.spareTotal(s).n > 0; },
-  setDue(s, sid) { const x = this.set(sid); return !!x && (this.setClaimable(s, sid) || x.cards.some((c, i) => this.canAscend(s, sid + ':' + i) && this.copies(s, sid + ':' + i) >= this.copyCost(this.lv(s, sid + ':' + i)))); },
+  setDue(s, sid) { const x = this.set(sid); return !!x && (this.setClaimable(s, sid) || x.cards.some((c, i) => this.canAscend(s, sid + ':' + i))); },
   tabDue(s, tid) { const t = this.tabs.find(t => t.id === tid); return !!t && t.sets.some(x => this.setDue(s, x)); },
   due(s) { return this.sets.some(x => this.setDue(s, x.id)) || this.collectorDue(s); },
   // set tier: lowest card level / tierStep
@@ -207,7 +207,7 @@ function albumPick(id) { albumSel = id; showAlbum(); }
 function albumLabel(k) { return (WonderGear.labels && WonderGear.labels[k]) || k; }
 function albumWildIcon(cls = '') { return `<img class="al-wildimg ${cls}" src="${artPath('forge-wonderCard')}" alt="Wonder Card">`; }
 function albumCardHtml(id, small) {
-  const c = Album.card(id), lv = Album.lv(S, id), own = lv > 0, dot = !small && Album.canAscend(S, id) && Album.copies(S, id) >= Album.copyCost(lv);
+  const c = Album.card(id), lv = Album.lv(S, id), own = lv > 0, dot = !small && Album.canAscend(S, id);
   return `<button class="al-card al-${AL_RAR[c.rar]}${c.full ? ' full' : ''}${own ? '' : ' off'}${id === albumSel && !small ? ' on' : ''}${small ? ' sm' : ''}" onclick="albumPick('${id}')" aria-label="${esc(c.name)}">${alPlain()}<span class="al-art"><img src="${artPath(c.art)}" alt="" loading="lazy"></span>${own ? `<em class="al-lv">${lv}</em>` : `<em class="al-obt">${esc(c.set.hint || '')}</em>`}<b class="al-name">${esc(c.name)}</b>${dot ? '<i class="al-dot"></i>' : ''}</button>`;
 }
 function albumTabsHtml() {

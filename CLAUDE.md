@@ -6753,8 +6753,11 @@ Same walker (`walk2.js`: waits for scenes, moves the clock to the next day when 
 
 ## Marks: whatever can be taken or upgraded is marked (2026-12-25)
 User: "the game runs on auto, nobody remembers what was received and which materials are there; if something can be upgraded or taken, always mark it; the mark can be
-our own, more interesting". `src/marks.js` (`Marks`, UI below `MARKS_UI`, CSS "Marks" at the end of `stage.css`): one still winged jewel, inline SVG: ruby "!" (`mk-get`) = take / open it,
-emerald arrow (`mk-up`) = an upgrade can be done now. All old dots of the rooms (`.wg-dot`, `.cu-dot`, `.city-notice` ...) are drawn as the same jewel.
+our own, more interesting". `src/marks.js` (`Marks`, UI below `MARKS_UI`, CSS "Marks" at the end of `stage.css`).
+ONE sign for everything (user, same day: "one sign of attention: came in, nothing marked, fine; marked = something can be done, even with two materials"; no exclamation mark, that is the
+reference's): a still winged ruby from our logo with a white sparkle (`--mk`, inline SVG). All old dots of the rooms (`.wg-dot`, `.cu-dot`, `.city-notice` ...) are drawn as it. A white feather on
+a red disc was tried: small it reads as "no entry". `mk-get` / `mk-up` only say the kind in the code.
+- Exact, no thresholds: better gear by any amount, one spare piece to devour, one essence. `Marks.itemUp(id)` asks the item's system (`byFlag`, counts) with and without the item, so a material is marked only when IT helps now.
 - `marksPass` runs after every redraw (the #main observer, `popInk` for pop-ups) and reads each button's onclick: `Marks.rules` [kind, what the onclick contains, due()] marks the whole way: dock -> tab -> tile;
   `actUp` / `actGet` = the action buttons themselves (rooms disable them when nothing can be done, so an enabled one is ready). New system: add a rule; a new always-enabled action button must NOT go into `actUp`, give it a rule.
 - Rules look at a COPY of the save (`look()`): state() functions fill in fields, and that must not happen by looking. On home the answers are kept until `save()` or 30 s. Never pulses. Locked systems are not marked.
