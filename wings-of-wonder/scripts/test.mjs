@@ -3597,5 +3597,12 @@ vm.runInContext(`{
  const at=[];for(let i=0;i<4;i++){const me={id:'p'+i,x:0,y:0},to=T.aside(me,at,g.B*T.crowd(4),g);if(to){me.x=to[0];me.y=to[1]}at.push(me)}
  for(const a of at)for(const b of at)if(a!==b&&Math.hypot(a.x-b.x,(a.y-b.y)*2.3)<g.B*T.crowd(4)*.6*.78)throw Error('four players stand apart '+JSON.stringify(at));if(T.aside({id:'a',x:0,y:0},at,g.B,g))throw Error('the first one stays');
 }`,context);
+vm.runInContext(`{
+ const was=[S.xp,S.place,screen,window.WOW_NO_GATE];window.WOW_NO_GATE=false;const hide=homeHideLocked;homeHideLocked=()=>{};S.xp=WonderProgress.xpAt(16);delete S.place;go('home');
+ for(const p of PLACES.filter(p=>!placeOpen(p))){placeTap(p.id);if(!$('#modalBody').innerHTML.includes('Look around'))throw Error('a locked place can be looked at '+p.id);placeLook(p.id);if(placeNow().id!==p.id||S.place)throw Error('the look is not saved '+p.id);if(!placePeekPill().includes('Opens at Lv. '+p.lv))throw Error('the way back');placeGo(p.id);if(S.place)throw Error('nobody moves into a locked place')}
+ placeLook('bay');go('cityBag');go('home');if(placeNow().id!=='garden')throw Error('the look ends when she leaves home');placeLook('bay');placeBack();if(placeNow().id!=='garden')throw Error('back');
+ [S.xp,S.place,screen,window.WOW_NO_GATE]=was;homeHideLocked=hide;if(was[1]===undefined)delete S.place;go('home');
+}`,context);
+console.log('PASS: World Map: a locked place can be looked at, nothing is saved, the look ends with Back or on leaving home.');
 console.log('PASS: Together on the platform: same place on every screen, foreign messages cleaned, nobody stands on another.');
 console.log('PASS: Home scene: hair lags and settles, the same at any frame rate, the others stand on islands, a crowd is shared out, every animation sheet is there.');

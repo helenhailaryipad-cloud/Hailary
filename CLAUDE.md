@@ -6659,3 +6659,5 @@ stands exactly on the rosette, only the wings beat. Foot line = the middle betwe
 More players than islands (same day, user asked): `Together.seat` (place.js): beside her on the platform 3 others (phone 2; her own heroes first, then whoever came first, nobody loses a place), the next
 ones each on an island (4, phone 3; live names light blue, AI white), AI adventurers only on islands left over. Beyond that the islands change people every 40 s and a pill "+n more here" opens the list of
 everyone in the place (`tgCrowd`, tap = card). Up to 40 players per place (`Together.max`, server `/api/place` slice 40). Dock captions share one line (`--dcap`).
+Look at a locked place (same day, user at Lv. 14: "I cannot see all the maps, only Lv. 1 and Lv. 15"): on the World Map a locked place opens a card with its picture and "Look around": home shows it as a visit
+(`placePeek`, `placeLook`, `placeBack` in gear-ui.js; never saved; a line with Map / Back stands in the place of the next task) until Back or until she leaves home. Moving in still needs the level.
