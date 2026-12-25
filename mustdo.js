@@ -321,7 +321,7 @@ function mustSweep(back, wallet) {
   const rows = MatDun.list.slice().sort((a, b) => (b.mat === rushMat) - (a.mat === rushMat) || ord(a) - ord(b)).map(d => {
     const best = MatDun.best(S, d.id, lv), left = MatDun.left(S, d.id), v = MatDun.state(S), p = plan.rows.find(r => r.id === d.id), l = MatDun.lootOf(d.id, Math.max(0, best));
     const locked = lv < d.open[0], rush = rushMat === d.mat;
-    return `<div class="mu-sw ${p ? 'ok' : ''} ${rush ? 'rush' : ''}"><div class="mu-swh"><b>${esc(d.name)}${best >= 0 ? ' (' + MatDun.diffs[best] + ')' : locked ? '' : ' (' + MatDun.diffs[d.open.filter(x => lv >= x).length - 1] + ')'}</b>${rush ? `<em class="mu-rushtag" onclick="rankRushOpen('rank','mustdo')">Rush today</em>` : ''}<span class="mu-swa">Challenge Attempts: <i class="${left > 0 ? '' : 'no'}">${Math.max(0, left)}/${MatDun.free}</i>${locked ? '' : `<button onclick="matBuyPop('${d.id}')">${denPlain}+</button>`}</span></div>
+    return `<div class="mu-sw ${p ? 'ok' : ''} ${rush ? 'rush' : ''}"><div class="mu-swh"><b>${esc(d.name)}${best >= 0 ? ' (' + MatDun.diffs[best] + ')' : locked ? '' : ' (' + MatDun.diffs[d.open.filter(x => lv >= x).length - 1] + ')'}</b>${rush ? `<em class="mu-rushtag" onclick="rankRushOpen('rank','mustdo')">Rush today</em>` : ''}<span class="mu-swa">Attempts: <i class="${left > 0 ? '' : 'no'}">${Math.max(0, left)}/${MatDun.free}</i>${locked ? '' : `<button onclick="matBuyPop('${d.id}')">${denPlain}+</button>`}</span></div>
       <div class="mu-swb"><span class="mu-drops">${MatDun.drops(d.id, Math.max(0, best)).map(([id, n, c]) => `<button class="mu-dr" onclick="bagOpen('i:${id}')">${denPlain}${bagIcon(id)}${n ? `<b>${fmt(n)}</b>` : `<small>${Math.round(c * 100)}%</small>`}</button>`).join('')}</span>
       ${p ? `<span class="mu-ready">Ready<b>×${p.runs}</b>${p.doubles ? `<small>${p.doubles} × Double Raid</small>` : ''}</span>` : `<span class="mu-not">${locked ? 'Unlocks at Lv. ' + d.open[0] : best < 0 ? 'Sweep not available' : 'No attempts left'}</span>`}</div></div>`;
   }).join('');
@@ -331,7 +331,7 @@ function mustSweep(back, wallet) {
     <div class="mu-swfoot"><div>${box('buy', 'Auto-purchase', o.buy)}${box('dbl', 'Double Raid', o.dbl)}</div>
       <div class="mu-cost">${plan.prisms ? `<span>${uiIcon('prism')}${fmt(plan.prisms)}</span>` : ''}${plan.pearls ? `<span>${typeof pearlIcon === 'function' ? pearlIcon() : ''}${fmt(plan.pearls)}</span>` : ''}${!plan.prisms && !plan.pearls ? '<span>Free</span>' : ''}
       <button class="mu-sweep" ${plan.runs ? '' : 'disabled'} onclick="mustSweepGo()">${denPlain}Auto Sweep${plan.runs ? ' ×' + plan.runs : ''}</button></div>
-      <p>A new difficulty can be swept after you clear it with 3 stars. Auto-purchase buys the extra attempts of the day (${MatDun.buyPrice} prisms each), Double Raid makes each sweep ×3 for ${fmt(MatDun.doublePrice)} Moon Pearls.</p></div>`;
+      <p>3 stars open the sweep. Auto-purchase: ${MatDun.buyPrice} prisms an attempt. Double Raid: ×3 for ${fmt(MatDun.doublePrice)} Moon Pearls.</p></div>`;
 }
 function mustSuperGo() {
   const all = MatDun.superUse(S, level());

@@ -803,7 +803,7 @@ function showRites() {
   const tierRow = t => {
     const open = Rites.tierOpen(S, t.id), more = t.every - ev.pulls % t.every, pct = (ev.pulls % t.every) / t.every * 100;
     const chest = { legend: 'chest3', rare: 'chest2', ord: 'chest1' }[t.id];
-    return `<div class="ra-tier t-${t.id}"><p><b>${t.name}</b><span>${open > 0 ? `<em>${open} selection reward${open > 1 ? 's' : ''} ready!</em>` : `Pull <em>${more}</em> more times for a selection reward`}</span></p>
+    return `<div class="ra-tier t-${t.id}"><p><b>${t.name}</b><span>${open > 0 ? `<em>${open > 1 ? open + ' prizes' : 'A prize'} to pick!</em>` : `<em>${more}</em> more pulls: pick a prize`}</span></p>
       <div class="ra-row"><div class="ra-items">${t.items.map((it, i) => { const left = Rites.tierLeft(S, t.id, i); return `<button class="ra-it ${left < 1 ? 'out' : ''}" onclick="riteTier('${t.id}')">${denPlain}<span class="ra-ico">${riteTierArt(t.id, i)}${it[2] > 1 ? `<b>${it[2]}</b>` : ''}</span><small>${left}/${it[3]}</small></button>`; }).join('')}</div>
       <button class="ra-chest ${open > 0 ? 'ready' : ''}" style="--p:${open > 0 ? 100 : pct}" onclick="riteTier('${t.id}')" aria-label="${t.name} selection reward">${denPlain}${bagIcon(chest)}<small class="ra-left">${open > 0 ? 'Ready!' : more}</small></button></div></div>`;
   };

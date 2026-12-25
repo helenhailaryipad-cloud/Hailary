@@ -1588,7 +1588,7 @@ function guildPower(s,now=Date.now()){const g=guildState(s,now);if(!g)return 0;r
 function guildRanking(s,now=Date.now()){
  const g=guildState(s,now),mine=g?.id;
  const rows=[...guildList.map(t=>({id:t.id,name:t.name,crest:t.crest,lv:guildLevel(t.exp).lv,members:t.members.length+1,power:t.members.reduce((n,id)=>n+guildFolkPower(id,guildLevel(t.exp).lv),0)+30000})),
-  ...guildRivals.map(t=>({...t,members:8+hashOf(t.id)%12,power:t.lv*42000+hashOf('gp'+t.id)%60000}))].filter(x=>x.id!==mine);
+  ...guildRivals.map(t=>{const members=8+hashOf(t.id)%12;/* on the same power scale as every other guild (they stood at 0.3M beside 9B) */return {...t,members,power:Math.round(members*guildFolkPower('gp'+t.id,t.lv)*(.35+hashOf('gq'+t.id)%26/100))}})].filter(x=>x.id!==mine);
  if(g)rows.push({id:g.id,name:g.name,crest:g.crest,lv:g.lv,members:g.members.length+1,power:guildPower(s,now),mine:true});
  return rows.sort((a,b)=>b.power-a.power).map((x,i)=>({...x,rank:i+1}));
 }

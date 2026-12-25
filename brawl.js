@@ -390,7 +390,7 @@ function huntRoom() {
    <div class="sh-side"><button onclick="huntBoard()">${denPlain}${warIcon(7)}<span>Ranking</span></button><button onclick="huntMiles()">${denPlain}${warIcon(3)}<span>Damage<br>Rewards</span>${due ? '<i class="sh-dot"></i>' : ''}</button><button onclick="huntLog()">${denPlain}<b>☰</b><span>Hunt<br>Record</span></button></div>
    ${huntBossArt(b)}
    <div class="sh-name"><h2>${esc(b.name)}</h2><span>Lv. ${v.lv}</span></div>
-   <div class="sh-bar"><u style="width:${Math.max(0, 100 - v.hp / need * 100)}%"></u><b>${fmtN(need - v.hp)} / ${fmtN(need)}</b></div></div>
+   <div class="sh-bar"><u style="width:${Math.max(0, 100 - v.hp / need * 100)}%"></u><b>${Pvp.short(need - v.hp)} / ${Pvp.short(need)}</b></div></div>
   <div class="sh-stats"><span><small>Your damage</small><b>${fmtN(v.dmg)}</b></span><span><small>Best hunt</small><b>${fmtN(v.best)}</b></span><span><small>Place</small><b>No.${rank}</b></span></div>
   <div class="sh-cache"><small>Each fallen level pays a Shadow Cache:</small>${sbPrizes(Hunt.cache(v.lv).medals, Hunt.cache(v.lv).items)}</div>
   <div class="sh-go"><span class="sh-left">Hunts left <b>${left} / ${Hunt.daily + v.bought}</b><button class="sh-plus" aria-label="Buy a hunt" onclick="huntBuyAsk()">${denPlain}+</button></span>
@@ -432,7 +432,7 @@ function huntPaint() {
   const p = huntPlay; if (!p || typeof document.querySelector !== 'function') return;
   const need = Hunt.levelHp(p.base, p.cur), q = s => document.querySelector(s), u = q('.sh-fight .sh-bar u'), b = q('.sh-fight .sh-bar b');
   if (u) u.style.width = Math.max(0, 100 - p.hp / need * 100) + '%';
-  if (b) b.textContent = fmtN(Math.max(0, need - p.hp)) + ' / ' + fmtN(need);
+  if (b) b.textContent = Pvp.short(Math.max(0, need - p.hp)) + ' / ' + Pvp.short(need);
   const lv = q('.sh-lv'); if (lv) lv.textContent = 'Lv. ' + p.cur;
   const t = q('.sh-total'); if (t) t.textContent = fmtN(p.r.hits.slice(0, p.shown).reduce((a, h) => a + h.dmg, 0));
   const c = q('.sh-clock'); if (c) c.textContent = Math.max(0, Math.ceil(Hunt.length - (Date.now() - p.at) / 1000)) + ' s';

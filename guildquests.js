@@ -167,7 +167,7 @@ let gqTab = 'daily';
 // Small round pictures for the quests: a guild icon or a crop of existing art.
 const GQ_ART = { guildsign: ['ico', 1], donate: ['ico', 2], guildhit: ['ico', 4], dungeon: ['art', 'guardian-t15'], contest: ['art', 'comp-war-field'],
   carnage: ['art', 'cloud-war-citadel'], summon: ['art', 'comp-summon-glade'], pull: ['art', 'comp-rites-bg-moon'] };
-const GQ_GO = { guildsign: "guildGo('Info','Info')", donate: "guildGo('Info','Info')", guildhit: "guildGo('Beast')", dungeon: "go('dungeons')",
+const GQ_GO = { guildwar: "guildGo('War')", guildsign: "guildGo('Info','Info')", donate: "guildGo('Info','Info')", guildhit: "guildGo('Beast')", dungeon: "go('dungeons')",
   contest: "go('cityContest')", carnage: "go('cloudWar')", summon: "go('citySummon')", pull: "go('rites')" };
 const GQ_COMM_ART = { dungeon: 'guardian-t15', carnage: 'cloud-war-citadel', pull: 'comp-rites-bg-moon', summon: 'comp-summon-glade' };
 function gqPic(id) { const a = GQ_ART[id] || ['ico', 0]; return a[0] === 'ico' ? `<span class="gq-pic ico">${gldIcon(a[1])}</span>` : `<span class="gq-pic"><img src="${artPath(a[1])}" alt=""></span>`; }
