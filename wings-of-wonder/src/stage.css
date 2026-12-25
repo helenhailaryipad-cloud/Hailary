@@ -25511,6 +25511,7 @@ html body[data-screen=cityContest] #stage #main .duel-room .duel-nav{left:0!impo
 html body[data-screen=siege] #stage #main .sg-title{left:50%!important;right:auto!important;transform:translateX(-50%)}
 html body[data-screen=defense] #stage #main .td-xp .td-cardbtn svg{display:none!important}
 html body[data-screen=jungle] #stage #main #trekBest{display:none}
+}
 /* Dragon Merge and Crownfall Vale stand on their end: a field ~40% bigger (NEST_TALL, VALE_UP) */
 html body[data-screen=merge] #stage #main.nest-up,html body[data-screen=vale] #stage #main.vale-up{display:flex!important;flex-direction:column!important;gap:4px!important;padding:max(6px,env(safe-area-inset-top)) 8px max(6px,env(safe-area-inset-bottom))!important;box-sizing:border-box;overflow:hidden!important}
 html body[data-playing] #stage #main:is(.nest-up,.vale-up) .game-layout{flex:1 1 auto!important;min-height:0!important;display:flex!important;flex-direction:column!important;gap:6px!important;height:auto!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
@@ -25532,7 +25533,6 @@ html body[data-playing] #stage #main.nest-up .egg-journey small{font:800 12px/1 
 html body[data-playing] #stage #main.nest-up .egg-journey{padding:2px 0!important;min-height:0!important;height:auto!important}
 html body[data-playing] #stage #main.nest-up .next-egg-card{padding:0 4px!important;min-height:34px!important;height:34px!important}
 html body[data-playing] #stage #main.nest-up .game-action-dock button{min-height:44px!important;height:44px!important;font:800 15px/1.1 Arial,sans-serif!important}
-}
 html body[data-playing][data-screen=dungeon] #stage #main .crawl-actions #skillAuto strong{color:#fffaf0!important;text-shadow:0 0 2px #123a12,0 1px 2px #123a12,0 0 4px #123a12!important}
 @media (max-width:560px){html body[data-screen=dungeon] #stage #main .crawl-list,html body[data-screen=dungeon] #stage #main .crawl-list.cloud-list{width:min(166px,calc(100vw - 226px))}}
 /* a short phone (browser bars open, small models) */
@@ -25556,3 +25556,27 @@ html body[data-screen=cityContest] #stage #main :is(.tw-fight .tw-top,.sb-fight 
 html body[data-screen=cityContest] #stage #main .sh-fight .sh-ftop{padding-left:80px!important;box-sizing:border-box}
 /* Dragon Merge: the back icon was lifted half out of the screen on the iPad */
 html body[data-playing=merge][data-screen=merge] #stage #main>.topline .dungeon-back{transform:none!important;top:auto!important;left:auto!important}
+/* The tall field on an upright iPad (2026-12-25): a flatter dock, so the field is as big as it can be */
+@media (min-width:561px){
+html body[data-playing] #stage #main:is(.nest-up,.vale-up){gap:8px!important;padding-left:12px!important;padding-right:12px!important}
+html body[data-playing] #stage #main:is(.nest-up,.vale-up) .game-layout,html body[data-playing] #stage #main:is(.nest-up,.vale-up) .game-layout>div:first-child{gap:10px!important}
+html body[data-playing] #stage #main:is(.nest-up,.vale-up) .canvas-wrap{padding:4px!important}
+html body[data-playing] #stage #main.nest-up .game-action-dock{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px!important;align-items:center;padding:8px 12px!important}
+html body[data-playing] #stage #main.nest-up .game-action-dock :is(.controls,.game-panel-actions){display:contents!important}
+html body[data-playing] #stage #main.nest-up .game-action-dock .next-egg-card{grid-column:span 4;width:auto!important;margin:0!important;border:0!important}
+html body[data-playing] #stage #main.nest-up .game-action-dock .egg-journey{grid-column:span 8;margin:0!important;border:0!important}
+html body[data-playing] #stage #main.nest-up .egg-journey small{font-size:14px!important}
+html body[data-playing] #stage #main.nest-up .game-action-dock button{width:100%!important;min-width:0!important;margin:0!important;padding:0 6px!important;height:50px!important;font-size:16px!important;grid-column:span 2!important;white-space:nowrap!important}
+html body[data-playing] #stage #main.nest-up .game-action-dock .game-panel-actions button:last-of-type{grid-column:span 3!important}
+html body[data-playing] #stage #main.nest-up .next-egg-card .eyebrow{white-space:nowrap;font-size:13px!important;letter-spacing:.04em!important}
+html body[data-playing] #stage #main.nest-up #nextEgg,html body[data-playing] #stage #main.nest-up #nextEgg *{font:800 16px/1.1 Arial,sans-serif!important;white-space:nowrap}
+html body[data-playing] #stage #main.nest-up .game-action-dock .controls button{grid-column:span 4!important}
+html body[data-playing] #stage #main.nest-up .game-action-dock .controls button+button{grid-column:span 3!important}
+html body[data-playing] #stage #main.vale-up #hud{padding:9px 16px!important}
+html body[data-playing] #stage #main.vale-up #hud strong{font-size:18px!important}
+html body[data-playing] #stage #main.vale-up .game-action-dock{grid-template-columns:minmax(0,1fr) 150px;gap:10px!important;padding:8px 14px!important}
+html body[data-playing] #stage #main.vale-up .game-action-dock #valeStatus{font-size:17px!important}
+html body[data-playing] #stage #main.vale-up .game-action-dock :is(#valeUpgrade,#pauseBtn){font-size:17px!important;height:50px!important}
+}
+html body[data-playing][data-screen=vale] #stage #main:not(.vale-up) #valeStatus{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+@media (max-width:560px){html body[data-playing] #stage #main.nest-up .game-action-dock .controls button+button .gpt-icon{display:none!important}html body[data-playing] #stage #main.nest-up .game-action-dock .controls button+button{white-space:nowrap!important;padding:0 4px!important}}

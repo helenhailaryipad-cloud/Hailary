@@ -6672,3 +6672,6 @@ CSS "Fights and mini games on a phone" near the end of `stage.css`; `(max-height
 - Rainbow Racers shows a shorter, bigger piece of track upright; Bloom Blocks tray pieces are sized by the biggest of the three; Skyling Rush steps, Bakery step track, Pairs lobby, Guild War map (one screen wide), Pet Siege pedestals rebuilt.
 - Every size: Twin Mirage / Ally Help fights put the foe back and high, the team in front (nobody covers anybody); Pet Siege, Cascade pause card, Storm Brawl / Shadow Hunt wallets are light; Pet Siege roster tiles are whole; Jungle Trek's
   Rank / Gap / Gold are dark on their ivory plate; skill names on the hall wheel are light with a dark edge; back icons of halls and Dragon Merge sit in the corner.
+- Tall field on an upright iPad too (same day, user: "yes, the tall field on the iPad as well"): `fieldUpright(ratio)` (minigame-engine.js) decides for Dragon Merge and Crownfall Vale: every upright phone, and a wider screen where the tall
+  field is drawn at least as big as the wide one (`FIELD_ROOM` 220 px for title and buttons). The `.nest-up` / `.vale-up` CSS is no longer inside the phone media query; from 561 px a flat dock (Dragon Merge: next egg + journey in one line, four
+  buttons in the next). Eggs ~15%, buildings ~20% bigger at 820 x 1180. Landscape and nearly square windows keep the wide field.

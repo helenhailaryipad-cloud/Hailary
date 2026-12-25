@@ -3610,6 +3610,7 @@ vm.runInContext(`{
  // upright fields on a phone: Dragon Merge (NEST_TALL) and Crownfall Vale (VALE_UP)
  const area=n=>{let a=0;for(let x=n.L;x<n.R;x+=2){let i=1;while(i<n.FLOOR.length-1&&n.FLOOR[i][0]<x)i++;const [ax,ay]=n.FLOOR[i-1],[bx,by]=n.FLOOR[i];a+=2*(ay+(by-ay)*(x-ax)/(bx-ax)-60)}return a},k=area(NEST_TALL)/area(NEST_WIDE);if(!(k>.85&&k<1.15))throw Error('the upright nest has about the same room '+k);
  NEST=NEST_TALL;for(const e of EGGS){const x=nestDropX(9999,e.r),y=nestFloorY(NEST.W/2,e.r);if(x+e.r>NEST.R||nestDropX(-9,e.r)-e.r<NEST.L||y<NEST.H/2||y>NEST.H)throw Error('eggs land inside '+[e.name,x,y]);const b={x:9999,y:9999,r:e.r,vx:9,vy:9};constrainEgg(b);if(b.x+b.r>NEST.R+.01)throw Error('walls hold')}NEST=NEST_WIDE;
+ {const ow=window.innerWidth,oh=window.innerHeight;for(const [w,h,want] of [[390,844,1],[375,640,1],[820,1180,1],[1024,1366,1],[744,1133,1],[1180,820,0],[1366,1024,0],[844,390,0],[590,690,0]]){window.innerWidth=w;window.innerHeight=h;if(+(nestPick()===NEST_TALL)!==want||+fieldUpright(720)!==want)throw Error('which screens get the tall field '+[w,h])}window.innerWidth=ow;window.innerHeight=oh;NEST=NEST_WIDE}
  if(crawlHudK()!==1)throw Error('HUD cards keep their size on a wide screen');
 }`,context);
 {const vc=vm.createContext({console,Math});vm.runInContext(fs.readFileSync('src/crownfall.js','utf8')+`
