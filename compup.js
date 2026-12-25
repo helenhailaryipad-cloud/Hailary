@@ -169,7 +169,7 @@ const CompUp = {
     for (const x of this.ownedSkins(s, 'back')) { add(this.backTierStats(x, this.backTier(s, x.id))); add(this.backTierSkFx(s, x)); this.backSkills(x).forEach((key, i) => add(this.backSkillFx(x, key, this.backSkillLv(s, x.id, i)))); }
     return o;
   },
-  backDue(s) { return this.backEssPts(s) > 0 && this.ownedSkins(s, 'back').some(x => this.backTier(s, x.id) < this.back.max); },
+  backDue(s) { return this.back.ess.some(([id]) => rushHave(s, id) > 0) && this.ownedSkins(s, 'back').some(x => this.backTier(s, x.id) < this.back.max); },
   backSkillDue(s) { return this.ownedSkins(s, 'back').some(x => this.backSkills(x).some((k, i) => !this.backSkillWhy(s, x, i))); },
   starMax: 10,
   rarOf(skin) { return skin.mr ? 'MR' : skin.rite ? null : skin.season ? 'SR' : skin.cost >= 1000 ? 'SSR' : 'SR'; },   // Star Rites skins count through Rites
@@ -531,7 +531,7 @@ const CompUp = {
   },
   due(s, key) {
     const keys = key ? [key] : this.keys;
-    return keys.some(k => (k === 'back' ? this.backDue(s) || this.backSkillDue(s) : !this.upgradeWhy(s, k) && WonderGear.bagCount(s, WonderGear.companionMat[k]) > 0 || !this.tierWhy(s, k) || this.charmsOf(k).some((_, i) => !this.charmWhy(s, k, i)))
+    return keys.some(k => (k === 'back' ? this.backDue(s) || this.backSkillDue(s) : !this.upgradeWhy(s, k) && rushHave(s, WonderGear.companionMat[k]) > 0 || !this.tierWhy(s, k) || this.charmsOf(k).some((_, i) => !this.charmWhy(s, k, i)))
       || this.gearDue(s, k) || this.lookDue(s, k));
   },
   // Equip: a better spare piece, or Advance / Sublime / Enhance possible on a worn one
