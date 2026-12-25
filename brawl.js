@@ -353,8 +353,8 @@ function brawlFinish() {
   const g = brawlGame; if (!g) return;
   const res = Brawl.settle(S, g, brawlPaid); if (!res) return;
   save();
-  const rows = Brawl.standing(g).slice(0, 12).map(f => `<div class="${f.hero ? 'me' : ''}"><b>${f.place}</b><span>${f.hero ? esc(heroNm()) : esc(f.name) + ' <small>AI</small>'}</span><em>⚔ ${f.kills}</em></div>`).join('');
-  resultShow({ title: res.place === 1 ? 'Last one standing!' : 'Place ' + res.place + ' of ' + Brawl.size, kicker: res.kills + ' defeats · ' + (brawlPaid ? 'rewarded fight' : 'practice fight'),
+  const rows = Brawl.standing(g).filter(f => f.place <= 3 || f.hero).map(f => `<div class="${f.hero ? 'me' : ''}"><b>${f.place}</b><span>${f.hero ? esc(heroNm()) : esc(f.name) + ' <small>AI</small>'}</span><em>⚔ ${f.kills}</em></div>`).join('');
+  resultShow({ title: res.place === 1 ? 'Last one standing!' : 'Place ' + res.place + ' of ' + Brawl.size, kicker: res.kills + (res.kills === 1 ? ' defeat · ' : ' defeats · ') + (brawlPaid ? 'rewarded fight' : 'practice fight'),
     stars: res.place === 1 ? 3 : res.place <= 3 ? 2 : res.place <= 6 ? 1 : 0, score: res.points, label: 'Points', win: res.place <= 3,
     body: (res.prize ? `<div class="bag-gains">${sbPrizes(res.prize.medals, res.prize.items)}</div>` : '<p>Practice fight: no rewards.</p>') + `<div class="war-board sb-board">${rows}</div>` + brawlReport(g),
     buttons: [['Fight again', 'gold', 'brawlEnter()'], ['Storm Brawl', 'violet', "brawlGame=null;contestGo('Brawl')"]] });

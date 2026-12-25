@@ -747,7 +747,7 @@ function warTick(){
 function warFinish(){
  const r=WonderGear,g=warGame,result=r.warSettle(S,g,warPaid);if(!result)return;
  save();warPaint();bagArtVars();
- const st=r.warStanding(g),rows=st.list.map((f,i)=>'<div class="'+(f.hero?'me':'')+'"><b>'+(i+1)+'</b>'+warIcon(4+f.faction)+'<span>'+esc(f.name)+(f.hero?'':' <small>AI</small>')+'</span><em>'+f.points+'</em></div>').join('');
+ const st=r.warStanding(g),rows=st.list.map((f,i)=>i>2&&!f.hero?'':'<div class="'+(f.hero?'me':'')+'"><b>'+(i+1)+'</b>'+warIcon(4+f.faction)+'<span>'+esc(f.name)+(f.hero?'':' <small>AI</small>')+'</span><em>'+f.points+'</em></div>').join('');
  const best=g.scores.indexOf(Math.max(...g.scores));
  popup('<div class="war-result"><h2>'+(result.rank===1?'First place!':'Rank '+result.rank+' of '+st.list.length)+'</h2><p>'+result.points+' points · '+r.warFactions[best].name+' leads with '+g.scores[best]+'</p>'
   +(result.prize?'<div class="bag-gains"><span class="bag-gain" style="--rarity:#ffd86b">'+warIcon(3)+'<b>×'+result.prize.medals+'</b><small>Contest medals</small></span>'+warPrizes(result.prize.items)+'</div>':'<p>Practice fight: no rewards.</p>')

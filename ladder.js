@@ -205,7 +205,7 @@ function ladderRoom(tabs) {
   const figs = rivals.map((f, k) => {
     const c = Ladder.odds(S, f, power), tone = c >= .7 ? 'easy' : c >= .4 ? 'even' : 'hard';
     return `<button class="ar-fig ${spots[k]} ${k === ladderPick ? 'on' : ''}" onclick="ladderPick=${k};cityGameplay()" aria-label="${esc(f.name)}">${denPlain}
-      <span class="ar-tag"><b>${esc(f.name)} <em>AI</em></b><span class="ar-crown">👑 ${fmt(f.pts)}</span><span class="ar-pw ${tone}"><i>${{ easy: 'Easy', even: 'Even', hard: 'Tough' }[tone]}</i>⚔ ${fmt(f.power)}</span>${Ladder.hasPvp() ? `<span class="ar-build">${Ladder.buildOf(f).name} · win ${Math.round(c * 100)}%</span>` : ''}</span>
+      <span class="ar-tag"><b>${esc(f.name)} <em>AI</em></b><span class="ar-crown">👑 ${fmt(f.pts)}</span><span class="ar-pw ${tone}"><i>${{ easy: 'Easy', even: 'Even', hard: 'Tough' }[tone]}</i>⚔ ${($('#stage')?.clientWidth||900)<=560?WonderProgress.fmtBig(f.power):fmt(f.power)}</span>${Ladder.hasPvp() ? `<span class="ar-build">${Ladder.buildOf(f).name} · win ${Math.round(c * 100)}%</span>` : ''}</span>
       <span class="ar-ring"></span>${ladderFig(f, 'ar-body')}</button>`;
   }).join('');
   const ms = Ladder.restoreIn(S);
@@ -243,7 +243,7 @@ const LADDER_TURN = 640, LADDER_SKILL = 1000;
 function ladderSkillName(src) { const m = { male: 'Sky Cleave', mage: 'Starfall', rogue: 'Phantom Rush', summ: 'Spirit Stampede', pal: 'Dawnbreaker' }; return m[String(src).split('-')[0]] || 'Tempest Strike'; }
 function ladderBattle(room, res, power) {
   const mine = typeof heroPainted === 'function' && heroPainted() ? ladderSkillName(heroPainted().art) : 'Celestial Arrow', theirs = ladderSkillName(Ladder.fig(res.foe.fig).src);
-  const ov = document.createElement('div'); ov.className = 'ar-duel ar-duel2';
+  const ov = document.createElement('div'); ov.className = 'ar-duel ar-duel2'; ov.style?.setProperty?.('--abg', `url('${artPath('arena-bg')}')`);
   ov.innerHTML = `<div class="ar-side me"><span class="ar-plat"></span><img src="${reinaWorldLookPath()}" alt=""><div class="ar-hud"><b>${esc(heroNm())}</b><i><em></em></i><small>⚔ ${fmt(power)}</small></div></div><div class="ar-vs">VS</div>
     <div class="ar-side foe"><span class="ar-plat"></span>${ladderFig(res.foe)}<div class="ar-hud"><b>${esc(res.foe.name)} <em>AI</em></b><i><em></em></i><small>⚔ ${fmt(res.foe.power)}</small></div></div>
     <div class="ar-banner">FIGHT!</div><button class="ar-skip" onclick="ladderSkip()">${denPlain}Skip</button>`;
@@ -273,7 +273,7 @@ function ladderBattle(room, res, power) {
   const turn = t => {
     if (!ov.isConnected) return;
     if (t >= n) return ladderKO();
-    const x = acts[t], a = x.a, b = 1 - a, skill = x.skill, img = sides[a].querySelector('img');
+    ov.classList.add('going'); const x = acts[t], a = x.a, b = 1 - a, skill = x.skill, img = sides[a].querySelector('img');
     img.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${a ? -7 : 7}%) scale(1.04)` }, { transform: 'translateX(0)' }], { duration: 380, easing: 'ease-out' });
     if (skill) { banner(a ? theirs + '!' : mine + '!', a ? 'foe' : 'me'); ov.classList.remove('flash'); void ov.offsetWidth; ov.classList.add('flash'); }
     const shots = skill ? 3 : 1; for (let q = 0; q < shots; q++) shot(a, 120 + q * 110, skill);
