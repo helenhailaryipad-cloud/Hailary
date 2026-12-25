@@ -150,7 +150,7 @@ function petSupport(g,dt){
   let bolt=WonderGear.petBolt(S,p.slot,p.id,ctx),pc=false;if(p.st){const b=PetStats.bolt(p.st,bolt);bolt=b.dmg;pc=b.crit}
   petFire(g,p,{life:.36,color:item(p.id).color,sz:typeof PetEvo!=='undefined'?PetEvo.size(S,p.id):1,crit:!!(ctx.crit||pc)});
   battleDamage(bolt,false,ctx.crit||pc?'crit':'pet');p.fired=true;p.charged=false;
-  if(ctx.stun&&g.enemy.hp>0&&(typeof stunFoe!=='function'||stunFoe(g,WonderGear.talentNums.stun))){g.particles.push({text:'STUNNED',x:a.enemy.x-30,y:a.enemy.y-150,color:'#fff3a0',life:1});battleLog('Stunning Bash stuns '+g.enemy.name+'.')}
+  if(ctx.stun&&g.enemy.hp>0&&(typeof stunFoe!=='function'||stunFoe(g,WonderGear.talentNums.stun))){g.particles.push({text:'STUNNED',x:a.enemy.x+60,y:a.enemy.y+4,color:'#fff3a0',life:1});battleLog('Stunning Bash stuns '+g.enemy.name+'.')}
   if(ctx.poison&&g.enemy.hp>0){g.poison={until:g.clock+WonderGear.talentNums.poisonSecs,acc:0};battleLog('Toxic Blade poisons '+g.enemy.name+'.')}
   if(g.ended||a.exitReady||g.transition>0)return true;
  }
@@ -235,7 +235,7 @@ function beginCrawlDodge(g){
  hero.dodgeUntil=g.clock+.22;
 }
 function walkDungeon(){const g=game;if(!g?.crawl||g.ended||gamePaused)return;if(g.crawl.exitReady)moveRanger(639,316);else moveRanger(Math.max(100,g.crawl.enemy.x-(g.enemy.boss ? BOSS_STANDOFF : 195)),g.crawl.enemy.y);}
-function bindCrawlInput(canvas){canvas.tabIndex=0;canvas.setAttribute('aria-label','Dungeon room. Tap the floor to move, tap an enemy to attack. Arrow keys move, E follows the path.');let pointer=null;const point=e=>{const r=canvas.getBoundingClientRect(),v=crawlView();return {x:(e.clientX-r.left)*720/r.width,y:(e.clientY-r.top)*v.LH/r.height-v.OY};};canvas.addEventListener('pointerdown',e=>{if(game?.kind!=='battle'||!game.crawl||game.ended||gamePaused||pointer!==null)return;pointer=e.pointerId;canvas.setPointerCapture?.(pointer);const p=point(e),a=game.crawl;if(a.exitReady&&Math.hypot(p.x-649,p.y-316)<43){walkDungeon();return;}game.autoHold=AUTO_HOLD;if(!a.exitReady&&hitsDungeonEnemy(game,p.x,p.y)){walkDungeon();battleSkill('burst');}else moveRanger(p.x,p.y);});canvas.addEventListener('pointermove',e=>{if(e.pointerId===pointer&&game?.crawl){const p=point(e);moveRanger(p.x,p.y);}});for(const event of ['pointerup','pointercancel'])canvas.addEventListener(event,()=>{pointer=null;});canvas.addEventListener('keydown',e=>{const g=game;if(!g?.crawl||g.ended||gamePaused)return;const delta={ArrowLeft:[-75,0],ArrowRight:[75,0],ArrowUp:[0,-55],ArrowDown:[0,55],a:[-75,0],d:[75,0],w:[0,-55],s:[0,55]}[e.key];if(delta){e.preventDefault();moveRanger(g.crawl.hero.x+delta[0],g.crawl.hero.y+delta[1]);}else if(e.key.toLowerCase()==='e'){e.preventDefault();walkDungeon();}});}
+function bindCrawlInput(canvas){canvas.tabIndex=0;canvas.setAttribute('aria-label','Dungeon room. Tap the floor to move, tap an enemy to attack. Arrow keys move, E follows the path.');let pointer=null;const point=e=>{const r=canvas.getBoundingClientRect(),v=crawlView();return {x:(e.clientX-r.left)*v.LW/r.width-v.OX,y:(e.clientY-r.top)*v.LH/r.height-v.OY};};canvas.addEventListener('pointerdown',e=>{if(game?.kind!=='battle'||!game.crawl||game.ended||gamePaused||pointer!==null)return;pointer=e.pointerId;canvas.setPointerCapture?.(pointer);const p=point(e),a=game.crawl;if(a.exitReady&&Math.hypot(p.x-649,p.y-316)<43){walkDungeon();return;}game.autoHold=AUTO_HOLD;if(!a.exitReady&&hitsDungeonEnemy(game,p.x,p.y)){walkDungeon();battleSkill('burst');}else moveRanger(p.x,p.y);});canvas.addEventListener('pointermove',e=>{if(e.pointerId===pointer&&game?.crawl){const p=point(e);moveRanger(p.x,p.y);}});for(const event of ['pointerup','pointercancel'])canvas.addEventListener(event,()=>{pointer=null;});canvas.addEventListener('keydown',e=>{const g=game;if(!g?.crawl||g.ended||gamePaused)return;const delta={ArrowLeft:[-75,0],ArrowRight:[75,0],ArrowUp:[0,-55],ArrowDown:[0,55],a:[-75,0],d:[75,0],w:[0,-55],s:[0,55]}[e.key];if(delta){e.preventDefault();moveRanger(g.crawl.hero.x+delta[0],g.crawl.hero.y+delta[1]);}else if(e.key.toLowerCase()==='e'){e.preventDefault();walkDungeon();}});}
 function crawlShot(g,enemy=false,burst=false,strike=null){
  const a=g.crawl;
  if(!enemy)g.heroShotAt=g.clock;
@@ -373,16 +373,16 @@ function crawlSpot(c,x,y,r,rgb){c.save();c.globalCompositeOperation='lighter';co
 // Full-screen halls (user 2026-12-11, photo of the reference's fight: "Бой"): the canvas is 720 wide and as tall as the
 // screen (canvas.dataset.fit 'crawl', see gameLoop); a tall painting of the hall fills it and the 720 x 520 floor of the
 // fight is drawn CRAWL_FLOOR of the way down (OY). The HUD cards stay at the top, the skill wheel and the Boss List below.
-const CRAWL_FLOOR=.5;
-function crawlView(){const cv=typeof document!=='undefined'?document.querySelector('#game'):null,LH=Math.max(520,+cv?.dataset?.h||520);return {LH,OY:LH>580?Math.round(Math.max(0,Math.min(LH-560,LH*CRAWL_FLOOR-345))):0}}
-function drawCrawl(c,g){const a=g.crawl,h=a.hero,e=a.enemy,index=Math.max(0,DUNGEONS.findIndex(d=>d.id===g.source)),color=g.dungeon.color,{LH,OY}=crawlView(); c.clearRect(0,0,720,LH);const bg=c.createLinearGradient(0,0,0,LH);bg.addColorStop(0,['#416b74','#626783','#925c68'][index%3]);bg.addColorStop(1,'#233e59');c.fillStyle=bg;c.fillRect(0,0,720,LH);
-if(!(LH>600&&drawArtScene(c,g.mode==='cloud'||g.mode==='wboss'?'cloud-hall-tall':'battle-hall-tall',720,LH,1)))drawArtScene(c,'battle-dungeon',720,LH,1);
-c.save();c.translate(0,OY);
+const CRAWL_FLOOR=.5,CRAWL_MIN_H=760;// LW = logical width (720 upright, more in a wide window), OX = where the 720-wide floor starts
+function crawlView(){const cv=typeof document!=='undefined'?document.querySelector('#game'):null,LH=Math.max(520,+cv?.dataset?.h||520),LW=Math.max(720,+cv?.dataset?.w||720);return {LW,OX:Math.round((LW-720)/2),LH,OY:LH>580?Math.round(Math.max(0,Math.min(LH-560,LH*CRAWL_FLOOR-345))):0}}
+function drawCrawl(c,g){const a=g.crawl,h=a.hero,e=a.enemy,index=Math.max(0,DUNGEONS.findIndex(d=>d.id===g.source)),color=g.dungeon.color,{LW,OX,LH,OY}=crawlView(); c.clearRect(0,0,LW,LH);const bg=c.createLinearGradient(0,0,0,LH);bg.addColorStop(0,['#416b74','#626783','#925c68'][index%3]);bg.addColorStop(1,'#233e59');c.fillStyle=bg;c.fillRect(0,0,LW,LH);
+if(!(LH>600&&drawArtScene(c,g.mode==='cloud'||g.mode==='wboss'?'cloud-hall-tall':'battle-hall-tall',LW,LH,1)))drawArtScene(c,'battle-dungeon',LW,LH,1);
+c.save();c.translate(OX,OY);
 // Soften the painted scenery before drawing the combatants and effects.
 // (user: "Reina and the bosses blend into the background"): a light veil over the busy painting, a little darker at the
 // edges, so the figures stand out; canvas filters are not used (iPad Safari ignores them).
-c.fillStyle=g.mode==='wboss'?'rgba(120,90,190,.16)':g.mode==='cloud'?'rgba(48,78,128,.22)':'rgba(240,236,226,.24)';c.fillRect(0,(LH>600?0:77)-OY,720,LH>600?LH:375);
-{const v=c.createRadialGradient(360,330,120,360,330,LH>600?620:470);v.addColorStop(0,'rgba(20,30,40,0)');v.addColorStop(1,'rgba(20,30,40,.30)');c.fillStyle=v;c.fillRect(0,(LH>600?0:77)-OY,720,LH>600?LH:375)}
+c.fillStyle=g.mode==='wboss'?'rgba(120,90,190,.16)':g.mode==='cloud'?'rgba(48,78,128,.22)':'rgba(240,236,226,.24)';c.fillRect(-OX,(LH>600?0:77)-OY,LW,LH>600?LH:375);
+{const v=c.createRadialGradient(360,330,120,360,330,LH>600?Math.max(620,LW*.6):470);v.addColorStop(0,'rgba(20,30,40,0)');v.addColorStop(1,'rgba(20,30,40,.30)');c.fillStyle=v;c.fillRect(-OX,(LH>600?0:77)-OY,LW,LH>600?LH:375)}
 // End doorway opens only after the guardian is defeated.
 c.save();
 if(a.exitReady){
@@ -401,7 +401,7 @@ crawlSpot(c,h.x,h.y+6,70,'150,235,255');
 c.save();
 c.shadowColor='rgba(255,252,240,.95)';
 c.shadowBlur=CRAWL_RIM;
-drawReina(c,g,h.x,h.y+5,135,180);
+const ryLeft=typeof rallyDownLeft==='function'?rallyDownLeft(g):0;if(ryLeft>0)drawRallyDown(c,g,h,ryLeft);else drawReina(c,g,h.x,h.y+5,135,180);
 c.restore();
 for(const p of crew)if(p.y>h.y)drawCrawlPet(c,g,p);
 for(const shot of motionAllowed()?a.petShots:[]){if(shot.role!==undefined){drawPetShot(c,g,shot);continue}const t=1-shot.life/shot.max,x=shot.x+(shot.tx-shot.x)*t,y=shot.y+(shot.ty-shot.y)*t-Math.sin(t*Math.PI)*20;c.save();c.globalCompositeOperation='lighter';for(const [r0,alpha] of [[20,.55],[11,1]]){const r=r0*(shot.sz||1),glow=c.createRadialGradient(x,y,0,x,y,r);glow.addColorStop(0,'#ffffff');glow.addColorStop(.4,shot.color);glow.addColorStop(1,'rgba(255,255,255,0)');c.globalAlpha=alpha;c.fillStyle=glow;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();}c.restore();}
@@ -423,8 +423,8 @@ for(const p of g.particles){
  }
  c.globalAlpha=Math.min(1,p.life);c.fillStyle=p.color;c.font='bold 24px WonderStory';c.strokeStyle='#24445c';c.lineWidth=3;c.strokeText(p.text,p.x,p.y);c.fillText(p.text,p.x,p.y);}c.globalAlpha=1;
 c.restore();
-drawPetUlt(c,g,LH,OY);
-drawCrawlHud(c,g,color);}
+c.save();c.translate(OX,0);drawPetUlt(c,g,LH,OY);c.restore();
+drawCrawlHud(c,g,color,LW);}
 // Hit numbers (user 2026-12-11, the reference's fight): big, chunky, outlined; a short pop-in, then they rise and fade.
 // Kinds: '' plain hit, 'crit' (gold, "Crit" in front), 'burst' skills, 'pet' pets and the Elf (lilac), 'ult' Pet's Ultimate.
 const CRAWL_NUM={'':[38,'#ffffff','#ffe7a6','#4a2a08'],crit:[54,'#fff3a0','#ff9a1e','#6a2400'],burst:[46,'#fff6c8','#ffc23e','#5a3208'],pet:[34,'#f2e6ff','#b98cff','#34185e'],ult:[62,'#fff4c0','#ff6a2a','#5a1400']};
@@ -465,10 +465,10 @@ function drawPetUlt(c,g,LH,OY){
 function crawlCard(C,X,Y,w,h,r){bakeDraw(C,'card'+[w,h,r],X-14,Y-14,w+28,h+30,c=>{const x=X,y=Y;c.save();c.shadowColor='#2a4a7a40';c.shadowBlur=10;c.shadowOffsetY=2;c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h);const f=c.createLinearGradient(0,y,0,y+h);f.addColorStop(0,'#fffdf6f2');f.addColorStop(1,'#f8ecd2f0');c.fillStyle=f;c.fill();c.restore();c.save();c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h);c.strokeStyle='#e2bf6e';c.lineWidth=2;c.stroke();c.restore()})}
 function crawlBar(c,x,y,w,h,k,fill){c.save();c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,h/2);else c.rect(x,y,w,h);c.fillStyle='#ece2cc';c.fill();c.strokeStyle='#d9b768';c.lineWidth=1.5;c.stroke();c.clip();c.fillStyle=fill;c.fillRect(x,y,w*Math.max(0,Math.min(1,k)),h);c.restore()}
 // On a narrow screen (phone) both cards are drawn crawlHudK() times bigger and the health is short (14.4M), else nobody can read them.
-function crawlHudK(){const cv=typeof document!=='undefined'?document.querySelector('#game'):null,w=+cv?.dataset?.cw||720;return Math.max(1,Math.min(1.58,620/w))}
-function drawCrawlHud(c,g,color){const K=crawlHudK(),big=K>1.15&&typeof WonderProgress!=='undefined',num=n=>big?WonderProgress.fmtBig(n):Math.ceil(n).toLocaleString('en-US'),heroHealth=Math.max(0,Math.min(1,g.hp/g.maxhp));c.save();c.translate(10*(1-K),8*(1-K));c.scale(K,K);crawlCard(c,10,8,222,62,14);c.textAlign='left';(typeof heroSaber==='function'&&heroSaber()&&saberHudFace(c,40,31,46))||drawAtlasIcon(c,'hero',40,31,46);c.fillStyle='#7a4a12';c.font='bold 13px WonderStory';c.textAlign='center';c.fillText('Lv. '+level(),40,63);c.textAlign='left';c.fillStyle='#4a3010';c.font='bold '+(big?17:16)+'px WonderStory';c.fillText('HP '+num(Math.max(0,g.hp))+' / '+num(g.maxhp),71,31,151);crawlBar(c,71,40,150,13,heroHealth,heroHealth>.5?'#4cc46e':heroHealth>.25?'#f0a832':'#e5485e');if(g.maxshield>0)crawlBar(c,71,57,150,6,g.shield/g.maxshield,'#46b8e0');c.restore();
+function crawlHudK(){const cv=typeof document!=='undefined'?document.querySelector('#game'):null,w=(+cv?.dataset?.cw||720)*720/Math.max(720,+cv?.dataset?.w||720);return Math.max(1,Math.min(1.58,620/w))}
+function drawCrawlHud(c,g,color,LW=720){const K=crawlHudK(),big=K>1.15&&typeof WonderProgress!=='undefined',num=n=>big?WonderProgress.fmtBig(n):Math.ceil(n).toLocaleString('en-US'),heroHealth=Math.max(0,Math.min(1,g.hp/g.maxhp));c.save();c.translate(10*(1-K),8*(1-K));c.scale(K,K);crawlCard(c,10,8,222,62,14);c.textAlign='left';(typeof heroSaber==='function'&&heroSaber()&&saberHudFace(c,40,31,46))||drawAtlasIcon(c,'hero',40,31,46);c.fillStyle='#7a4a12';c.font='bold 13px WonderStory';c.textAlign='center';c.fillText('Lv. '+level(),40,63);c.textAlign='left';c.fillStyle='#4a3010';c.font='bold '+(big?17:16)+'px WonderStory';c.fillText('HP '+num(Math.max(0,g.hp))+' / '+num(g.maxhp),71,31,151);crawlBar(c,71,40,150,13,heroHealth,heroHealth>.5?'#4cc46e':heroHealth>.25?'#f0a832':'#e5485e');if(g.maxshield>0)crawlBar(c,71,57,150,6,g.shield/g.maxshield,'#46b8e0');c.restore();
  // Foe card mirrors hers at the right edge (user 2026-12-13 circled the centred hall card): name, HP bar, hall, foe's face.
- c.save();c.translate(710*(1-K),8*(1-K));c.scale(K,K);const fw=222,fx=720-10-fw,tx=720-71,boss=g.enemy.boss,foe=(boss&&!big?'BOSS · ':'')+g.enemy.name;crawlCard(c,fx,8,fw,62,14);crawlFoeFace(c,g,720-40,38,50);
+ c.save();c.translate(LW-720+710*(1-K),8*(1-K));c.scale(K,K);const fw=222,fx=720-10-fw,tx=720-71,boss=g.enemy.boss,foe=(boss&&!big?'BOSS · ':'')+g.enemy.name;crawlCard(c,fx,8,fw,62,14);crawlFoeFace(c,g,720-40,38,50);
  c.textAlign='right';c.fillStyle=boss?'#a3302a':'#4a3010';c.font='bold 16px WonderStory';c.fillText(foe,tx,31,151);
  crawlBar(c,tx-150,40,150,13,g.enemy.hp/g.enemy.maxhp,boss?'#e5485e':'#f08a3c');c.fillStyle='#8a5a14';c.font='bold '+(big?14:12)+'px WonderStory';c.fillText('HP '+num(Math.max(0,g.enemy.hp))+' / '+num(g.enemy.maxhp),tx,66,150);c.textAlign='left';c.restore()}
 // The foe's head and shoulders in a round frame (its own animated sprite, still, clipped).
@@ -484,7 +484,7 @@ function drawSkillFlash(c,g){
   c.save();c.globalCompositeOperation='screen';
   const o=k==='dodgeCD'?a.hero:a.enemy,ox=o.x,oy=o.y-(k==='dodgeCD'?70:(g.enemy.boss?110:75));
   const glow=c.createRadialGradient(ox,oy,0,ox,oy,420);glow.addColorStop(0,'rgba('+col+','+(.55*fade).toFixed(3)+')');glow.addColorStop(1,'rgba('+col+',0)');
-  c.fillStyle=glow;c.fillRect(0,-1500,720,3500);
+  c.fillStyle=glow;c.fillRect(-1200,-1500,3200,3500);
   c.strokeStyle='rgba('+col+','+(.9*fade).toFixed(3)+')';c.lineWidth=6*fade+1;c.beginPath();c.arc(ox,oy,30+160*f,0,Math.PI*2);c.stroke();
   if(k!=='dodgeCD'){c.lineWidth=3;for(let i=0;i<10;i++){const r=i/10*Math.PI*2+at*3,r1=40+70*f,r2=r1+90*fade;c.strokeStyle='rgba(255,255,255,'+(.8*fade).toFixed(3)+')';c.beginPath();c.moveTo(ox+Math.cos(r)*r1,oy+Math.sin(r)*r1);c.lineTo(ox+Math.cos(r)*r2,oy+Math.sin(r)*r2);c.stroke()}}
   c.restore();

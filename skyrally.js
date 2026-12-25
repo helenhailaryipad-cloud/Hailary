@@ -185,9 +185,9 @@ function showSkyRally() {
   let stage;
   if (a && ph === 'rally') stage = `<p class="ry-state">The Leviathan rises in <b data-ry="rise">${ryClock(a.rise - now)}</b> · <span data-ry="n">${R.gathered(S, a, now)}</span> gathered</p>
     <button class="ry-go" onclick="rallyJoin()">${denPlain}${rec?.j ? 'Joined · enter when it rises' : 'Join the rally'}</button>
-    <p class="ry-note">Fighters who gather now set its health when it rises. Later helpers never make it stronger.</p>`;
+    <p class="ry-note">Join now or later: every helper makes the fight shorter.</p>`;
   else if (a && ph === 'fight') { const hp = R.hp0(S, a), lf = R.left(S, a, now); stage = `<div class="ry-bar"><i style="width:${(100 * lf / hp).toFixed(1)}%"></i></div>
-    <p class="ry-state"><b>${Math.ceil(100 * lf / hp)}%</b> health · <span data-ry="n">${R.present(S, a, R.sec(a, now)).length + 1}</span> fighters · flies away in <b data-ry="end">${ryClock(a.end - now)}</b></p>
+    <p class="ry-state"><b>${Math.ceil(100 * lf / hp)}%</b> health · <span data-ry="n">${R.present(S, a, R.sec(a, now)).length + 1}</span> fighters · <b data-ry="end">${ryClock(a.end - now)}</b> left</p>
     <button class="ry-go" onclick="rallyFight()">${denPlain}${rec?.e != null ? 'Back into the fight' : 'Join the fight'}</button>`; }
   else if (a && ph === 'down') stage = `<p class="ry-state">The Leviathan has fallen at ${ryUtc(R.deadAt(S, a))} server time.</p><p class="ry-note">Next appearance at <b>${ryUtc(nx.start)}</b> server time (${ryLocal(nx.start)} your time) · in <b data-ry="next">${ryClock(nx.start - now)}</b></p>`;
   else stage = `<p class="ry-state">Next appearance at <b>${ryUtc(nx.start)}</b> server time</p><p class="ry-note">${ryLocal(nx.start)} your time · in <b data-ry="next">${ryClock(nx.start - now)}</b></p>`;
@@ -195,10 +195,10 @@ function showSkyRally() {
     const r = R.rec(S, x), p = R.phase(S, x, now), st = r?.s === 'main' ? ['ok', 'Main reward ✓'] : r?.s === 'help' ? ['ok', '+' + r.p + ' Help Points'] : r?.s === 'low' ? ['no', 'Too little contribution'] : r?.s === 'gone' ? ['no', 'It flew away'] : p === 'rally' || p === 'fight' ? ['live', 'Live now'] : p === 'soon' ? ['', 'Upcoming'] : ['', p === 'down' ? 'Fallen' : 'Over'];
     return `<div class="ry-chip ${st[0]}"><b>${ryUtc(x.start)}</b><small>${ryLocal(x.start)} yours</small><em>${st[1]}</em></div>`;
   }).join('');
-  const main = done ? `<p class="ry-got">Today's reward received ✓ · help in the other appearances for Help Points</p>` : `<p class="ry-sub">Today's reward · once a day, for the first appearance you help win</p><div class="ry-tiles">${rallyRewardTiles(R.main)}</div>`;
-  const help = `<div class="ry-help"><span><b>${fmt(v.pts)}</b> Help Points</span><small>Today ${R.helpToday(S, now)}/${R.help.day} · balance up to ${R.help.cap}</small><button onclick="rallyShop()">${denPlain}Rally Exchange</button></div>`;
+  const main = done ? `<p class="ry-got">Today's reward received ✓ · more wins pay Help Points</p>` : `<p class="ry-sub">Today's reward · once a day</p><div class="ry-tiles">${rallyRewardTiles(R.main)}</div>`;
+  const help = `<div class="ry-help"><span><b>${fmt(v.pts)}</b> Help Points</span><small>Today ${R.helpToday(S, now)}/${R.help.day}</small><button onclick="rallyShop()">${denPlain}Rally Exchange</button></div>`;
   $('#main').innerHTML = `<section class="ry-room"><div class="ry-top"><button data-back aria-label="Home" onclick="go('home')">‹</button><h1>Sky Rally</h1><button class="ry-q" onclick="rallyRules()">${denPlain}?</button></div>
-   <p class="ry-time">Server time (UTC) <b data-ry="clock">${ryUtc(now)}</b> · appearances ${R.times.map(([h, m]) => String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0')).join(' · ')}</p>
+   <p class="ry-time">Server time <b data-ry="clock">${ryUtc(now)}</b></p>
    <div class="ry-stage"><img class="ry-boss" src="${artPath('rally-boss')}" alt=""><h2>${R.boss}</h2><p class="ry-all">All factions fight together · no PvP</p>${stage}</div>
    <div class="ry-chips">${chips}</div><div class="ry-card">${main}${help}</div></section>`;
   clearInterval(ryTimer); ryTimer = setInterval(() => { if (screen !== 'skyRally') { clearInterval(ryTimer); return; } const n = Date.now(), b = R.live(n);
@@ -224,7 +224,7 @@ function rallyShop() {
     const name = kind === 'item' ? G.bagItemById?.[item]?.name || item : kind === 'pearls' ? 'Moon Pearls' : (G.decoKinds[kind].list.find(x => x.id === item)?.name || item) + (kind === 'frame' ? ' Avatar Frame' : ' Chat Bubble');
     const ico = kind === 'item' ? (typeof bagIcon === 'function' ? bagIcon(item) : '') : kind === 'pearls' ? uiIcon('pearl') : `<span class="ry-deco">${kind === 'frame' ? (typeof frameArt === 'function' ? frameArt(item, true) : '') : (typeof bubbleArt === 'function' ? bubbleArt(item, '') : '')}</span>`;
     return `<div class="ry-ware ${why ? 'off' : ''}">${ico}<span><b>${esc(name)}${n > 1 ? ' ×' + fmt(n) : ''}</b><small>${left} left this week</small></span><button ${why ? 'disabled' : ''} onclick="rallyBuy('${id}')" title="${esc(why)}">${denPlain}${cost}</button></div>`; }).join('');
-  popup(`<div class="ry-shop"><h2>Rally Exchange</h2><p class="ry-note"><b>${fmt(v.pts)}</b> Help Points · limits reset on Monday 00:00 UTC</p>${rows}</div>`);
+  popup(`<div class="ry-shop"><h2>Rally Exchange</h2><p class="ry-note"><b>${fmt(v.pts)}</b> Help Points · new stock on Monday</p>${rows}</div>`);
 }
 function rallyBuy(id) { const w = SkyRally.buy(S, id); if (!w) { toast(SkyRally.buyWhy(S, id)); return; } save(); rallyShop(); if (screen === 'skyRally') showSkyRally(); }
 function rallyNewsShow() {
@@ -273,7 +273,11 @@ function rallyTick(g, dt) {
   if (g.enemy.hp <= 0) { r.k = Math.min(t, R.oth(a).k ?? t); if (typeof onlineRally === 'function') onlineRally(a, r, r.k); save(); endBattle(true); return true; }
   if (now >= a.end) { r.lt = R.fightS; save(); rallyEnd(g, false, 'gone'); return true; }
   if (Math.floor(g.clock) !== Math.floor(g.clock - dt)) save();
-  if (!alive) { battleHUD(); return true; }
+  if (!alive) { // she is down: the picture goes on (numbers fade, shots land, allies fight), only her own part waits
+    g.clock += dt; tickImpacts(g, dt); g.flash = Math.max(0, g.flash - dt); g.effects = (g.effects || []).filter(e => (e.life -= dt) > 0); g.particles = g.particles.filter(p => (p.life -= dt) > 0); for (const p of g.particles) p.y -= dt * 30;
+    if (g.crawl) { g.crawl.shots = []; g.crawl.danger = null; g.telegraph = 0; g.crawl.petShots = (g.crawl.petShots || []).filter(p => (p.life -= dt) > 0); g.crawl.petFx = (g.crawl.petFx || []).filter(p => (p.life -= dt) > 0); }
+    battleHUD(); return true;
+  }
   if (g.auto) { if (g.hp < g.maxhp * .55 && g.healCD <= 0) rallyHeal(); if (now >= g.ryCryCD && here.length) rallyCry(); }
   return false;
 }
@@ -293,12 +297,13 @@ function rallyEnd(g, won, why) {
   g.ended = true; g.running = false; R.leave(S, a); if (won) { const r = R.rec0(S, a); const hit = Math.max(0, g.ryHp - g.enemy.hp); if (hit > 0) { r.h += hit; r.c += hit / g.ryU; } if (r.k == null) r.k = R.sec(a, Date.now()); }
   const out = rallySettle(); save(); const mine = out.find(x => x.a.id === a.id); ryNews = ryNews.filter(x => x !== mine);
   const r = R.rec(S, a), c = Math.floor(r?.c || 0);
-  const lines = `<p class="wr-note">Your contribution <b>${c}</b> / ${R.need} · damage ${fmt(Math.round((r?.h || 0) - (r?.sup || 0)))} · support ${fmt(Math.round(r?.sup || 0))} · healing ${fmt(Math.round(r?.heal || 0))} · blows taken ${fmt(Math.round(r?.guard || 0))}</p>`;
+  const big = n => WonderProgress.fmtBig(Math.round(n)), did = [['Damage', (r?.h || 0) - (r?.sup || 0)], ['Support', r?.sup || 0], ['Healing', r?.heal || 0], ['Blows taken', r?.guard || 0]].filter(x => x[1] >= 1);
+  const lines = `<p class="wr-note ry-mine">Your contribution <b>${c}</b> / ${R.need}${c >= R.need ? ' ✓' : ''}</p>${did.length ? `<div class="ry-did">${did.map(([k, n]) => `<span><b>${big(n)}</b><small>${k}</small></span>`).join('')}</div>` : ''}`;
   let body = lines, title = won ? 'Leviathan defeated!' : why === 'gone' ? 'It flew away' : 'You left the fight';
   if (mine?.kind === 'main') body += `<p class="wr-note">Today's reward</p><div class="ry-tiles">${rallyRewardTiles(mine.pay)}</div>`;
   else if (mine?.kind === 'help') body += `<p class="wr-note">+${mine.p} Help Points${mine.p < R.helpPts(r.c) ? ' (daily limit reached)' : ''}</p>`;
-  else if (mine?.kind === 'low') body += `<p class="wr-note">Not enough contribution for a reward this time.</p>`;
-  else if (!won && why !== 'gone') body += `<p class="wr-note">Your contribution stays. Come back while it is still up: it counts when the Leviathan falls.</p>`;
+  else if (mine?.kind === 'low') body += `<p class="wr-note">Too little contribution for a reward this time.</p>`;
+  else if (!won && why !== 'gone') body += `<p class="wr-note">Your points stay. Come back before it falls!</p>`;
   if (won) { g.particles = []; if (g.crawl) g.crawl.shots = []; g.victoryAt = typeof performance !== 'undefined' ? performance.now() : Date.now(); }
   setTimeout(() => resultShow({ title, kicker: 'SKY RALLY', stars: won && c >= R.need ? 3 : won ? 1 : 0, body, win: won, buttons: [['Sky Rally', 'gold', "resultClose();go('skyRally')"], ['Home', 'violet', "resultClose();go('home')"]] }), won ? DUNGEON_WIN_SHOW : 0);
 }
@@ -306,26 +311,36 @@ function rallyLeave() { const g = game; if (g?.mode === 'wboss' && !g.ended) { g
 // The panel at the bottom right: who is fighting (any faction) and her two support actions.
 function rallyList(g) {
   const box = $('#crawlList'); if (!box || !g.ryA) return; const R = SkyRally, now = Date.now(), t = R.sec(g.ryA, now), here = R.present(S, g.ryA, t), r = R.rec(S, g.ryA);
-  const down = now < g.ryDown, cry = Math.max(0, Math.ceil((g.ryCryCD - now) / 1e3)), heal = Math.ceil(g.healCD || 0);
-  const rows = here.slice(0, 6).map(b => `<div class="ry-f ${b.dn ? 'dn' : ''}"><i style="background:${ryFac(b.fac)[3]}"></i><b>${esc(b.name)}</b><em>${RY_ROLE[b.role][1]} ${b.dn ? 'down' : RY_ROLE[b.role][0]}</em></div>`).join('');
-  const html = `<div class="ry-panel"><p class="ry-me">${down ? 'You fell · back in ' + Math.ceil((g.ryDown - now) / 1e3) + ' s' : 'Contribution <b>' + Math.floor(r?.c || 0) + '</b>/' + R.need}</p>
-   <div class="ry-acts"><button onclick="rallyCry()" ${cry || down ? 'disabled' : ''}>${denPlain}Rally Cry${cry ? ' ' + cry : ''}</button><button onclick="rallyHeal()" ${heal || down ? 'disabled' : ''}>${denPlain}Mend${heal ? ' ' + heal : ''}</button></div>
-   <div class="ry-fl">${rows}${here.length > 6 ? `<small>+${here.length - 6} more</small>` : ''}${here.length ? '' : '<small>No one else here yet</small>'}</div></div>`;
-  if (box.dataset.ry !== html) { box.dataset.ry = html; box.innerHTML = html; }
+  const down = now < g.ryDown, cry = Math.max(0, Math.ceil((g.ryCryCD - now) / 1e3)), heal = Math.ceil(g.healCD || 0), c = Math.floor(r?.c || 0);
+  if (!box.querySelector('.ry-panel')) box.innerHTML = `<div class="ry-panel"><p class="ry-me"></p><div class="ry-acts"><button onclick="rallyCry()">${denPlain}<span></span></button><button onclick="rallyHeal()">${denPlain}<span></span></button></div><div class="ry-fl"></div><p class="ry-left"></p></div>`;
+  const put = (e, html) => { if (e && e.__ry !== html) { e.__ry = html; e.innerHTML = html; } }, [b1, b2] = box.querySelectorAll('.ry-acts button');
+  put(box.querySelector('.ry-me'), down ? 'Back in ' + Math.ceil((g.ryDown - now) / 1e3) + ' s' : `Contribution <b>${c}</b>${c >= R.need ? ' ✓' : '/' + R.need}`);
+  put(b1.querySelector('span'), cry ? 'Rally ' + cry + 's' : 'Rally Cry'); put(b2.querySelector('span'), heal ? 'Mend ' + heal + 's' : 'Mend');
+  if (b1.disabled !== !!(cry || down)) b1.disabled = !!(cry || down); if (b2.disabled !== !!(heal || down)) b2.disabled = !!(heal || down);
+  put(box.querySelector('.ry-fl'), here.slice(0, 5).map(b => `<div class="ry-f ${b.dn ? 'dn' : ''}"><i style="background:${ryFac(b.fac)[3]}"></i><b>${esc(b.name)}</b><em>${RY_ROLE[b.role][1]} ${b.dn ? 'down' : RY_ROLE[b.role][0]}</em></div>`).join('') + (here.length > 5 ? `<small>+${here.length - 5} more</small>` : '') + (here.length ? '' : '<small>No one else here yet</small>'));
+  put(box.querySelector('.ry-left'), 'Flies away in <b>' + ryClock(g.ryA.end - now) + '</b>');
 }
 // The boss (inside the crawl's creature transform) and up to five allies on the floor around it (any faction).
 function drawRallyAllies(c, g, e) {
   if (!g.ryA) return; const t = motionAllowed() ? g.clock || 0 : 0;
-  const here = SkyRally.present(S, g.ryA, SkyRally.sec(g.ryA, Date.now())).slice(0, 5), spots = [[-150, 165], [80, 175], [-300, 155], [160, 125], [-70, -195]];
+  const here = SkyRally.present(S, g.ryA, SkyRally.sec(g.ryA, Date.now())).slice(0, 5), spots = [[-135, 165], [45, 185], [-250, 145], [160, 130], [-70, -195]], K = crawlHudK(), fs = Math.round(15 * K);
   here.forEach((b, i) => {
     const x = e.x + spots[i][0], y = e.y + spots[i][1] + Math.sin(t * 3 + i) * 2; c.save(); c.globalAlpha = b.dn ? .35 : 1;
     crawlSpot(c, x, y + 2, 34, b.role === 'mender' ? '130,230,150' : b.role === 'guard' ? '120,170,255' : '255,210,140');
     drawArtSprite(c, 'arena-fig-' + b.fig, x, y, 78, 116); c.globalAlpha = 1;
-    if (!b.dn && Math.floor(t * 1.4 + i * .7) % 2 === 0) { c.strokeStyle = b.role === 'mender' ? 'rgba(110,210,130,.8)' : 'rgba(255,214,110,.85)'; c.lineWidth = 3; c.beginPath(); c.moveTo(x + 16, y - 70); c.lineTo(e.x - 20, e.y - 70 + Math.sin(t * 5 + i) * 26); c.stroke(); }
-    c.font = 'bold 13px WonderStory'; c.textAlign = 'center'; c.lineWidth = 4; c.strokeStyle = 'rgba(255,255,255,.95)'; c.strokeText(b.name, x, y + 16); c.fillStyle = '#3b2a14'; c.fillText(b.name, x, y + 16);
-    c.fillStyle = ryFac(b.fac)[3]; c.beginPath(); c.arc(x - c.measureText(b.name).width / 2 - 8, y + 12, 5, 0, 7); c.fill();
+    // a small light flies from each ally: fighters at the boss, menders to the hero
+    if (!b.dn && t) { const q = (t * .9 + i * .37) % 1; if (q < .55) { const k = q / .55, m = b.role === 'mender', h = g.crawl.hero, x0 = x + 14, y0 = y - 70, x1 = m ? h.x : e.x - 10 + i * 12, y1 = m ? h.y - 70 : e.y - 90 + i * 14, col = m ? '#8ee6a4' : '#ffd66e'; for (let n = 2; n >= 0; n--) { const u = Math.max(0, k - n * .07); petGlowDot(c, x0 + (x1 - x0) * u, y0 + (y1 - y0) * u - Math.sin(u * Math.PI) * 26, 13 - n * 3, col, .9 - n * .28); } } }
+    c.globalAlpha = 1; c.font = '800 ' + fs + 'px Arial'; c.textAlign = 'center'; c.lineWidth = 5; c.lineJoin = 'round'; c.strokeStyle = 'rgba(255,255,255,.95)'; const ny = y + fs + 2; c.strokeText(b.name, x, ny); c.fillStyle = b.dn ? '#8a7f6c' : '#3b2a14'; c.fillText(b.name, x, ny);
+    c.fillStyle = ryFac(b.fac)[3]; c.beginPath(); c.arc(x - c.measureText(b.name).width / 2 - 9, ny - fs * .34, fs * .32, 0, 7); c.fill();
     c.restore();
   });
+}
+// She fell: a pale figure on the floor and a clear count until she is back (drawn by drawCrawl instead of the standing hero).
+function rallyDownLeft(g) { return g?.mode === 'wboss' && !g.ended ? Math.max(0, (g.ryDown - Date.now()) / 1e3) : 0; }
+function drawRallyDown(c, g, h, left) {
+  c.save(); c.globalAlpha = .4; drawReina(c, { ...g, spriteIdle: true }, h.x, h.y + 5, 135, 180); c.restore();
+  const K = crawlHudK(), w = 150 * K, x = Math.max(w / 2 + 8, h.x), y = h.y - 78; c.save(); c.beginPath(); c.roundRect ? c.roundRect(x - w / 2, y - 22 * K, w, 44 * K, 22 * K) : c.rect(x - w / 2, y - 22 * K, w, 44 * K);
+  c.fillStyle = '#fffaf0f2'; c.fill(); c.strokeStyle = '#e2bf6e'; c.lineWidth = 2; c.stroke(); c.font = '800 ' + Math.round(20 * K) + 'px Arial'; c.textAlign = 'center'; c.fillStyle = '#5a3a10'; c.fillText('Back in ' + Math.ceil(left) + ' s', x, y + 7 * K); c.restore();
 }
 function drawRallyBoss(c, g) {
   const t = motionAllowed() ? g.clock || 0 : 0;
