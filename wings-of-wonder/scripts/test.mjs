@@ -3585,11 +3585,23 @@ vm.runInContext(`{
  for(const sm of [true,false])for(const n of [0,1,3,5,8,30]){const L=[...P(n),mine],s=Together.seat(L,sm,0),cap=Together.floor[sm?0:1],isl=Together.islands[sm?0:1];if(!s.near.includes(mine)||s.near.length!==Math.min(cap,n+1)||s.isles.length!==Math.min(isl,Math.max(0,n+1-cap))||s.more!==Math.max(0,n+1-cap-isl)||s.isles.some(e=>s.near.includes(e)))throw Error('seats '+[sm,n,s.near.length,s.isles.length,s.more])}
  {const L=P(20),met=new Set();for(let k=0;k<20;k++)for(const e of Together.seat(L,false,k*Together.turnMs).isles)met.add(e.id);if(met.size!==17)throw Error('everyone gets an island in turn '+met.size);const a=Together.seat(L,false,0).near;for(const e of L)e.far=!a.includes(e);if(Together.seat([{id:'q',from:'live',at:0,mine:false},...L],false,0).near.some(e=>e.id==='q'))throw Error('nobody loses the place on the platform')}
 }`,context);
+vm.runInContext(fs.readFileSync('src/cascade.js','utf8'),context);
+vm.runInContext(`{ // long runs are never lost to a reload: Castle Defense after each cleared wave, Crystal Cascade
+ const keep=S;S=defaults();openScreen('defense');const g=game;defenseAutoPlace(g);g.wave=g.cleared=6;g.energy=41;g.clock=222.5;g.score=777;g.perks={atk:2};g.hp=9;defenseKeep(g);if(!S.defRun||!valid(S)||S.defRun.w!==6)throw Error('defense kept');
+ const towers=g.towers.map(t=>[t.type,t.level,t.row,t.col]).join('|');S=JSON.parse(JSON.stringify(S));g.ended=true;showDefenseLobby();if(!$('#main').innerHTML.includes('Continue')||!$('#main').innerHTML.includes('Wave 7'))throw Error('lobby offers Continue');dflStart(true);
+ if(game===g||game.wave!==6||game.energy!==41||game.hp!==9||game.score!==777||game.clock!==222.5||game.perks.atk!==2||game.towers.map(t=>[t.type,t.level,t.row,t.col]).join('|')!==towers||!game.towers.every(t=>Number.isFinite(t.x+t.y)))throw Error('defense restored');
+ for(let i=0;i<30;i++)updateDefense(1/30);endDefense(false);if(S.defRun)throw Error('kept run cleared');resultClose();openScreen('defense');if(game.wave!==0)throw Error('a new run starts at wave 0');game.ended=true;
+ S.defRun={m:'normal',w:25};if(valid(S))throw Error('bad defense run rejected');delete S.defRun;
+ const c=Cascade.create(()=>.4);for(let i=0;i<9;i++)Cascade.hard(c);c.score=1234;const v=cascadePack(c),d=cascadeUnpack(v);if(!casRunOk(v)||d.score!==1234||JSON.stringify(d.grid)!==JSON.stringify(c.grid)||d.piece.kind!==c.piece.kind||d.queue[0]!==c.queue[0]||d.opened!==c.opened)throw Error('cascade kept');if(casRunOk({...v,g:'x'}))throw Error('bad cascade rejected');
+ S.casRun=v;document.removeEventListener??=()=>{};showCascade();if(!$('#main').innerHTML.includes('Continue'))throw Error('cascade lobby offers Continue');game=null;S=keep;
+ console.log('PASS: Kept runs: Castle Defense after a cleared wave and Crystal Cascade come back as they were, bad saves are refused.');
+}`,context);
 vm.runInContext(`{ // Dragon Merge to the very end (user 2026-12-25: "two 9s, and it threw me out"): the last pair joins when it looks touching, the finale pays, the nest is kept, Collect asks first
  const keep=S;S=defaults();
  for(const nest of [NEST_WIDE,NEST_TALL])for(const gap of [0,3,6]){openScreen('merge');NEST=nest;const y=nestFloorY(NEST.W/2,68)-.5,dx=68+gap/2,mk=(x,k,yy=y)=>({x,y:yy,r:EGGS[k].r,k,vx:0,vy:0,age:3});
   game.balls=[mk(NEST.W/2-dx,8),mk(NEST.W/2+dx,8),mk(NEST.L+60,1,y-200),mk(NEST.R-60,2,y-200)];game.overflow=1.9;game.score=9000;const g=game;let n=0;updateMerge(1/60);if(!g.finale)throw Error('two 9s must join at gap '+gap);requestFinish();if(g.ended)throw Error('Collect during the finale');
   while(!g.ended&&n++<400)updateMerge(1/60);if(!g.won||g.balls.length!==1||g.balls[0].k!==9)throw Error('finale');resultClose()}
+ for(const nest of [NEST_WIDE,NEST_TALL]){openScreen('merge');NEST=nest;const g=game,mk=(x,k,y)=>({x,y,r:EGGS[k].r,k,vx:0,vy:0,age:3});g.balls=[mk(NEST.L+70,8,300),mk(NEST.W/2,7,300),mk(NEST.W/2-20,6,180),mk(NEST.R-70,8,300)];g.score=9000;let n=0;while(!g.ended&&n++<1500)updateMerge(1/60);if(!g.won)throw Error('two 9s at opposite ends must find each other');resultClose()}
  openScreen('merge');game.dropX=300;mergeDrop();for(let i=0;i<90;i++)updateMerge(1/60);mergeKeep(true);if(!S.mergeRun||!valid(S)||!valid(JSON.parse(JSON.stringify(S))))throw Error('nest kept');
  {const g=game;g.score=40;requestFinish();if(g.ended)throw Error('Collect must ask')}
  game.ended=true;gamePaused=false;const kept=JSON.stringify(S.mergeRun.b);openScreen('merge');if(game.balls.length!==JSON.parse(kept).length||game.drops!==1)throw Error('nest restored');gamePaused=false;endMerge(false);if(S.mergeRun)throw Error('kept nest cleared');resultClose();

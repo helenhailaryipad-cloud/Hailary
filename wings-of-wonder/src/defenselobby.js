@@ -194,12 +194,12 @@ function showDefenseLobby() {
       <div class="dfl-chances">Chances today: <b class="${c ? '' : 'none'}">${c}/${DefLobby.maxChances}</b><button onclick="dflTicketPop()" aria-label="Use a Grove Ticket">${denPlain}+${DefLobby.bagN(S, 'tdTicket') ? '<i class="dfl-dot"></i>' : ''}</button></div>
       <div class="dfl-modes">${Object.keys(TD_MODES).map(k => `<button class="${md === k ? 'on' : ''}" onclick="dflMode('${k}')">${denPlain}<b>${TD_MODES[k].name}</b></button>`).join('')}</div>
       <small class="dfl-modeline">${TD_MODES[md].line}</small>
-      <button class="dfl-start" onclick="dflStart()">${denPlain}<b>Start</b>${md === 'kid' ? '<small>Kids mode</small>' : c ? '' : '<small>No chances left · practice run</small>'}</button>
+      ${S.defRun ? `<button class="dfl-start dfl-cont" onclick="dflStart(true)">${denPlain}<b>Continue</b><small>Wave ${S.defRun.w + 1} · ${TD_MODES[S.defRun.m].name}</small></button>` : ''}<button class="dfl-start ${S.defRun ? 'dfl-new' : ''}" onclick="dflStart()">${denPlain}<b>${S.defRun ? 'New run' : 'Start'}</b>${md === 'kid' ? '<small>Kids mode</small>' : c ? '' : '<small>No chances left · practice run</small>'}</button>
       ${due ? '<button class="dfl-claim" onclick="dflClaimAll()">' + denPlain + 'Claim all rewards</button>' : ''}</div>`;
   $('#main').innerHTML = `<section class="dfl-room p-${dflPage}"><img class="dfl-bg" src="${artPath('td2-cover')}" alt="">${top}${body}${navHtml}</section>`;
 }
 function dflGo(p) { dflPage = p; showDefenseLobby(); }
-function dflStart() { dflPage = 'home'; openScreen('defense'); }
+function dflStart(cont = false) { dflPage = 'home'; defResume = !!cont; if (cont && S.defRun) { try { localStorage.setItem('wow-def-mode', S.defRun.m); } catch (e) {} } openScreen('defense'); }
 function dflMode(k) { try { localStorage.setItem('wow-def-mode', k); } catch (e) {} showDefenseLobby(); }
 function dflRules() {
   const pic = (n, w = 64, h = 64) => `<span class="dfr-pic td2" style="width:${w}px;height:${h}px;${td2CardBg(n, w, h)}"></span>`;

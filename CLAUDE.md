@@ -6693,3 +6693,13 @@ looked touching while a small gap was left, "nest full" gave 2 seconds, and the 
 - Measured with a careless bot (about half or more of the drops at random): upright nest 37 of 37 wins, lying nest 20 of 34: UPRIGHT IS EASIER (twins roll together, big eggs are not stuck at opposite ends). User asked whether to even it out: open.
 - Sky Arena battle has its own arena painting (the room showed through), VS leaves when the first blow falls, softer white flash, rivals' power short on a phone. Storm Brawl / Totem War use the whole height (the empty bottom bar row is gone),
   bigger fighters on a phone; results list the top three and her row. Guild War numbers stay on the screen. Every room title without its own style is the gold ribbon now (was a blue block).
+
+## Two 9s always meet, long runs are kept, shops looked at (2026-12-25)
+User: both nests stay as they are (Emilio tries both), but "it must reach the 10th, it must not fall out at the 9th".
+- Two 9s that lie apart for `MERGE_CALL_S` 1.6 s rise on a thread of light, glide through the others and join (`mergeCall`, `drawMergeCall`); the nest cannot fill up meanwhile. Before: a lying nest lost 4 of 16 bot runs with two 9s inside; now 43 of 43
+  runs in both nests reach the dragon.
+- A reload never loses a long run: Castle Defense is kept after every cleared wave (`S.defRun`, `defenseKeep`, `defRunOk`; lobby "Continue · Wave N" / "New run"; hidden in the middle of a wave = that wave again, the clock runs on), Crystal Cascade
+  (`S.casRun`, `cascadeKeep2`, `casRunOk`; Continue / New game). Short games (1-2 min) are not kept.
+- CSS class prefixes clashed again: Holiday Shop's `.ss-*` painted the Secret Shop's banner white (the raccoon was gone since 2026-12-16) and the terms card's `.tm-*` sat on Twin Mirage's. They are `.hol-*` and `.trm-*` now.
+  `python3 scripts/css-clash.py` lists class names used by several files and styled in far apart places: run it after adding a new prefix.
+- Every shop was opened and bought from on a phone; fixed wallets, badges and counts that lay on names.
