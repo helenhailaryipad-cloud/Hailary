@@ -6651,3 +6651,6 @@ on a small floating island of the place (`place-isles`, 3 x 2 cells of 500 x 364
 `scripts/build-isles.py`; `SC_ISLE` in live.js: garden two versions, grove, fortress, bay, spire). `LiveFig.isles`: iPad two near islands at the sides (her wings and name stay free) and two far ones, phone a
 zig-zag of three. Whoever has wings or a flying mount takes off in turn, one at a time, flies one slow round and lands (`LiveFig.round`, 9 of every 17 s); the others breathe and stand. The little clouds are gone.
 Live players and her own other heroes stay on the big platform. Her name sits closer to her head.
+Dock and tools (same day, user photo from the iPad at Lv. 14: captions fell below the bottom bar, buttons packed to the left, the pet discs lay on each other; Chromium did not show the fallen captions): the home
+dock is a flex row, its open buttons (5-7) share the whole width, picture and caption are absolutely placed inside each button (never rely on how a browser centres a `<button>`'s content: Safari differs);
+Auto / Mount and the three pet discs have rows of their own with a 6 px gap. CSS "Bottom dock, fixed places" at the end of `stage.css`.
