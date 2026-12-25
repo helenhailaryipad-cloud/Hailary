@@ -6675,3 +6675,11 @@ CSS "Fights and mini games on a phone" near the end of `stage.css`; `(max-height
 - Tall field on an upright iPad too (same day, user: "yes, the tall field on the iPad as well"): `fieldUpright(ratio)` (minigame-engine.js) decides for Dragon Merge and Crownfall Vale: every upright phone, and a wider screen where the tall
   field is drawn at least as big as the wide one (`FIELD_ROOM` 220 px for title and buttons). The `.nest-up` / `.vale-up` CSS is no longer inside the phone media query; from 561 px a flat dock (Dragon Merge: next egg + journey in one line, four
   buttons in the next). Eggs ~15%, buildings ~20% bigger at 820 x 1180. Landscape and nearly square windows keep the wide field.
+
+## Sky Rally fight looked at; halls on a lying iPad (2026-12-25)
+User: "check the Sky Rally boss fight". Played with a shifted clock (`Date` replaced before the page loads) at 390 x 844, 375 x 640, 844 x 390, 820 x 1180, 1180 x 820: gathering, fight, fall, return, win, Exchange.
+- Every hall (dungeons, Cloud War, Sky Rally) on a wide window shows MORE of the hall, not a bigger piece: at least `CRAWL_MIN_H` 760 logical units high, `crawlView()` gives `LW` (logical width, 720 upright) and `OX` (where the
+  720-wide floor starts). Draw backgrounds over `LW`, figures inside the floor translate. The skill layer spans the hall: on a lying iPad Auto lay under the chat bar and could not be tapped. A lying phone: no chat bar, small wheel.
+- Hit flashes are spread over the foe's body, at most four, weaker (they added up to a white disc). STUNNED / THORNLASH stand under the foe, not behind the numbers.
+- Sky Rally: the panel's buttons are never rebuilt (`put` writes only changed pieces; a rebuilt button lost her tap), "Flies away in", ✓ once the 60 points are there. A fallen hero is pale with "Back in N s" and the fight goes on
+  around her. Allies send small lights (menders to the hero), names sized by `crawlHudK()`. Result = short figures. Reward tiles three a row (iPad six). The home hint toast disappears when leaving home.
