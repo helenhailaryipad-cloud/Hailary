@@ -6661,3 +6661,14 @@ ones each on an island (4, phone 3; live names light blue, AI white), AI adventu
 everyone in the place (`tgCrowd`, tap = card). Up to 40 players per place (`Together.max`, server `/api/place` slice 40). Dock captions share one line (`--dcap`).
 Look at a locked place (same day, user at Lv. 14: "I cannot see all the maps, only Lv. 1 and Lv. 15"): on the World Map a locked place opens a card with its picture and "Look around": home shows it as a visit
 (`placePeek`, `placeLook`, `placeBack` in gear-ui.js; never saved; a line with Map / Back stands in the place of the next task) until Back or until she leaves home. Moving in still needs the level.
+
+## Fights and mini games on a phone (2026-12-25)
+User: "go on: the fights and the mini games on the phone". Every fight and mini game was played and looked at 390 x 844 and 375 x 640 (scenarios: a script that starts each one), then 820 x 1180 and 1180 x 820.
+CSS "Fights and mini games on a phone" near the end of `stage.css`; `(max-height:740px)` = a phone with its browser bars open.
+- Canvas games know their CSS width: `canvas.dataset.cw` (gameLoop's fitCanvas). Dungeon / Cloud War HUD cards are drawn `crawlHudK()` times bigger on a narrow screen, health short (14.4M); Castle Defense has a small set of top plates
+  (`drawDefenseTopSmall`). RULE: text drawn on a canvas must be sized from `cw`, never only from the logical 720 units.
+- Dragon Merge and Crownfall Vale stand on their end on an upright phone, everything ~40% bigger: `NEST` = `NEST_TALL` (520 x 684, same room for eggs, the painted frame with longer pillars: `drawMergeBoardTall`) or
+  `NEST_WIDE`, picked in `startMerge` (`nestPick`); Vale 520 x 720 (`VALE_UP`, `valeTurn`: your side below, ruby above, `g.W / g.H`). iPad and landscape keep 720 x 520.
+- Rainbow Racers shows a shorter, bigger piece of track upright; Bloom Blocks tray pieces are sized by the biggest of the three; Skyling Rush steps, Bakery step track, Pairs lobby, Guild War map (one screen wide), Pet Siege pedestals rebuilt.
+- Every size: Twin Mirage / Ally Help fights put the foe back and high, the team in front (nobody covers anybody); Pet Siege, Cascade pause card, Storm Brawl / Shadow Hunt wallets are light; Pet Siege roster tiles are whole; Jungle Trek's
+  Rank / Gap / Gold are dark on their ivory plate; skill names on the hall wheel are light with a dark edge; back icons of halls and Dragon Merge sit in the corner.

@@ -355,7 +355,7 @@ function realmRunView(id, f, out) {
     const hit = () => {
       if (!live()) return;
       const p = Math.min(1, (Date.now() - t0) / dur); if (hp) hp.style.width = (100 - p * 100) + '%';
-      if (nums && Math.random() < .55) { const n = document.createElement('b'); n.textContent = fmt(Math.round(power * (.4 + Math.random() * .8))); n.style.left = 52 + Math.random() * 30 + '%'; n.style.top = 22 + Math.random() * 30 + '%'; nums.append(n); setTimeout(() => n.remove(), 900); foe?.classList.remove('hit'); void foe?.offsetWidth; foe?.classList.add('hit'); }
+      if (nums && Math.random() < .55) { const n = document.createElement('b'); n.textContent = fmt(Math.round(power * (.4 + Math.random() * .8))); n.style.left = (window.innerWidth <= 560 ? 40 + Math.random() * 18 : 52 + Math.random() * 30) + '%'; n.style.top = 22 + Math.random() * 30 + '%'; nums.append(n); setTimeout(() => n.remove(), 900); foe?.classList.remove('hit'); void foe?.offsetWidth; foe?.classList.add('hit'); }
       if (p < 1) return setTimeout(hit, 140);
       foe?.classList.add('gone'); rage = Math.min(100, rage + Realms.rage); const rg = $('#rlRage'), rb = $('#rlRageBar'); if (rg) rg.textContent = rage; if (rb) rb.style.width = rage + '%';
       if (row) { const em = row.querySelector('em'); em.className = 'wait'; em.textContent = rlClock(Realms.respawnMs); row.classList.add('done'); }

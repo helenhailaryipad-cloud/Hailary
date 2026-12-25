@@ -14,13 +14,18 @@ const VALE_MAPS=[
 ];
 let valeReplay=null;
 const VALE_FIRST_MARGIN=8;
-function createVale(stage=0){
- const level=VALE_MAPS[stage],keeps=level.sites.map(([x,y,side,n,type])=>({x,y,side,n,type,tier:1,recruit:0,pulse:0,hit:0,reload:0}));
+// On a phone held upright (2026-12-25) the map stands on its end: 520 x 720 instead of 720 x 520, your side below, the ruby side above,
+// drawn about 40% bigger. The same sites, turned (valeTurn); the painting shows its left meadow (VALE_UP_X = left edge in it).
+const VALE_UP={W:520,H:720},VALE_UP_X=30;
+function valeUpright(){return typeof window!=='undefined'&&window.innerWidth<=560&&window.innerHeight>window.innerWidth}
+function valeTurn(x,y){return [70+(y-125)*1.2,Math.round(622-(x-85)*.8)]}
+function createVale(stage=0,up=false){
+ const level=VALE_MAPS[stage],keeps=level.sites.map(([x0,y0,side,n,type])=>{const [x,y]=up?valeTurn(x0,y0):[x0,y0];return [x,y,side,n,type]}).map(([x,y,side,n,type])=>({x,y,side,n,type,tier:1,recruit:0,pulse:0,hit:0,reload:0}));
  // No first-move win (user: "I attacked once and won in a second"): the strongest enemy keep always holds more than
  // half of the largest player garrison (an order sends half) plus VALE_FIRST_MARGIN.
  const mine=Math.max(...keeps.filter(k=>k.side===1).map(k=>k.n)),foe=keeps.filter(k=>k.side===2).sort((a,b)=>b.n-a.n)[0];
  if(foe)foe.n=Math.max(foe.n,Math.ceil(mine/2)+VALE_FIRST_MARGIN);
- return {kind:'vale',stage,running:true,ended:false,clock:0,keeps,units:[],shots:[],chips:[],selected:-1,aim:null,aiDelay:level.grace};
+ return {kind:'vale',W:up?VALE_UP.W:720,H:up?VALE_UP.H:520,stage,running:true,ended:false,clock:0,keeps,units:[],shots:[],chips:[],selected:-1,aim:null,aiDelay:level.grace};
 }
 function upgradeVale(g,index,side){
  const k=g.keeps[index];if(g.ended||!k||k.side!==side||k.tier>=3)return false;
@@ -142,7 +147,7 @@ function advanceVale(g,dt){
 }
 function drawVale(){
  const g=game,c=$('#game').getContext('2d');
- c.fillStyle='#819d61';c.fillRect(0,0,720,520);drawArtScene(c,'crownfall-vale',720,520,1);
+ c.fillStyle='#819d61';c.fillRect(0,0,g.W,g.H);if(g.W===720)drawArtScene(c,'crownfall-vale',720,520,1);else{const im=artBitmap('crownfall-vale');if(im?.complete&&im.naturalWidth){const k=im.naturalHeight/g.H;c.drawImage(im,VALE_UP_X*k,0,g.W*k,im.naturalHeight,0,0,g.W,g.H)}}
  const origin=g.keeps[g.selected];
  if(origin&&g.aim){c.save();c.strokeStyle='#ffdf88';c.lineWidth=4;c.setLineDash([9,7]);c.lineDashOffset=-g.clock*18;c.beginPath();c.moveTo(origin.x,origin.y);c.lineTo(g.aim.x,g.aim.y);c.stroke();c.restore();}
  for(const u of g.units){
@@ -194,9 +199,9 @@ function replayVale(stage){valeReplay=stage;$('#modal').close?.();openScreen('va
 function startVale(){
  const stage=valeReplay??S.valeChapter??0;valeReplay=null;
  gameShell('Crownfall Vale','Level '+(stage+1)+' · '+VALE_MAPS[stage].name,'<p id="valeStatus" aria-live="polite"></p><button id="valeUpgrade" class="idle" disabled onclick="playerUpgradeVale()">Choose your building to upgrade</button>');
- game=createVale(stage);$('#gameHelp').textContent=VALE_HELP;
+ const up=valeUpright();game=createVale(stage,up);if(up){const cv=$('#game');cv.dataset.w=VALE_UP.W;cv.dataset.h=VALE_UP.H;$('#main').classList?.add?.('vale-up')}else $('#main').classList?.remove?.('vale-up');$('#gameHelp').textContent=VALE_HELP;
  const canvas=$('#game'),g=game;let pointer=null;
- const point=e=>{const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*720/r.width,y:(e.clientY-r.top)*520/r.height};};
+ const point=e=>{const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*g.W/r.width,y:(e.clientY-r.top)*g.H/r.height};};
  const hit=p=>g.keeps.findIndex(k=>Math.abs(k.x-p.x)<=49&&p.y>=k.y-89&&p.y<=k.y+31);
  const active=()=>!gamePaused&&!g.ended&&game===g;
  canvas.addEventListener('pointerdown',e=>{

@@ -259,7 +259,7 @@ function allyTick() {
     const e = p.ev[p.shown++]; if (e.me) p.foe = e.foe; else p.team = e.team;
     if (pops && typeof document.createElement === 'function') {
       const n = document.createElement('i'); n.className = 'ah-num' + (e.me ? '' : ' hurt') + (e.crit ? ' crit' : ''); n.textContent = (e.crit ? 'Crit ' : '') + '-' + fmt(e.dmg);
-      n.style.left = (e.me ? 60 + Math.random() * 25 : 8 + Math.random() * 30) + '%'; n.style.top = (16 + Math.random() * 34) + '%'; pops.appendChild(n); setTimeout(() => n.remove(), 1000);
+      n.style.left = (e.me ? (window.innerWidth <= 560 ? 34 + Math.random() * 28 : 48 + Math.random() * 24) : 8 + Math.random() * 30) + '%'; n.style.top = (16 + Math.random() * 34) + '%'; pops.appendChild(n); setTimeout(() => n.remove(), 1000);
     }
     const el = e.me ? document.getElementById?.('ahFoeImg') : document.querySelector?.('.ah-team');
     if (el?.classList) { el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); }

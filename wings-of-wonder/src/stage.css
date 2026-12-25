@@ -25357,3 +25357,202 @@ html body[data-screen=home] #stage #main .city-hud .city-try.place small{color:#
 html body[data-screen=home] #stage #main .city-hud .city-try.place button{padding:0 18px;height:40px;min-height:40px;font:800 15px/1 Arial,sans-serif;white-space:nowrap}
 html body[data-screen=home] #stage #main .city-hud .city-try.place button svg{display:none!important}
 @media (max-width:560px){html body[data-screen=home] #stage #main .city-hud .city-try.place{left:70px;right:80px;top:auto;bottom:calc(var(--dkh) + var(--cth) + 8px);transform:none;padding:3px 5px 3px 14px;gap:5px}html body[data-screen=home] #stage #main .city-hud .city-try.place span{flex:1;margin:0;min-width:0;white-space:normal}html body[data-screen=home] #stage #main .city-hud .city-try.place b{font-size:13px}html body[data-screen=home] #stage #main .city-hud .city-try.place small{font-size:12px}html body[data-screen=home] #stage #main .city-hud .city-try.place button{padding:0 9px;height:34px;min-height:34px;font-size:13px}}
+
+/* ============ Fights and mini games on a phone (2026-12-25, user: "go on: the fights and the mini games on the phone") ============ */
+/* every size: the back icon of a fight stands in the corner like everywhere (its row was indented) */
+html body[data-screen=dungeon]:has(.crawl-actions) #stage #main>.topline{padding-left:6px!important;align-items:center!important}
+/* every size: what was white on a light card or dark on a light screen */
+html body[data-screen=jungle] #stage #main .jungle-field .trek-rank{color:#4a3a20!important;-webkit-text-fill-color:currentColor;text-shadow:none!important;border-top-color:#e2c47a}
+html body[data-screen=jungle] #stage #main .jungle-field .trek-rank b{color:#2e7a3a!important;text-shadow:none!important}
+html body[data-screen=jungle] #stage #main .jungle-field .trek-rank b.gold{color:#a0560a!important}
+html body #stage #main .pmb .pp-hint{color:#4a3010!important}
+html body[data-screen=party] #stage #main .pp-item small,html body[data-screen=party] #stage #main .pp-item em{text-shadow:none!important}
+html body[data-screen=cascade] #stage #main .cas-menu{background:#f4effccc!important}
+html body[data-screen=cascade] #stage #main .cas-menu .cas-menucard{background:linear-gradient(170deg,#fffdf8,#f6effc)!important;box-shadow:0 0 0 2px #fff,0 0 0 4px #d9c27a,0 14px 30px #2a1a5a44!important}
+html body[data-screen=cascade] #stage #main .cas-menucard h2{color:#5a3a8a!important;text-shadow:none!important}
+html body[data-screen=cascade] #stage #main .cas-menucard p{color:#5a4a7a!important;text-shadow:none!important}
+html body[data-screen=cityContest] #stage #main .satchel:is(.sb,.sh) .satchel-top>span{background:#fffdf6f0;border:1px solid #e2c47a;color:#5a4020;text-shadow:none;box-shadow:0 1px 3px #0b163a1a}
+html body[data-screen=cityContest] #stage #main .satchel:is(.sb,.sh) .satchel-top>span b{color:#5a4020;text-shadow:none}
+html body[data-screen=cityGuild] #stage #main .satchel.gw .satchel-top>span{background:#fffdf6f0;border:1px solid #e2c47a;color:#3a3020;text-shadow:none}
+/* Pet Siege: light plates, nothing under the back icon, whole pet tiles (they were pressed into each other) */
+html body[data-screen=siege] #stage #main .sg-room .sg-nm{background:#fffdf6ee!important;color:#4a3010!important;text-shadow:none!important;box-shadow:0 0 0 1.5px #e2c47a}
+html body[data-screen=siege] #stage #main .sg-room .sg-nm u{color:#2f6ab0!important}html body[data-screen=siege] #stage #main .sg-room .sg-ped.boss .sg-nm u{color:#b0600a!important}
+html body[data-screen=siege] #stage #main .sg-room .sg-nm small{color:#7a6a9a!important}
+html body[data-screen=siege] #stage #main .sg-form{background:linear-gradient(#f2f7ffb0,#f6efe0c8),var(--sgbg) 50% 50%/cover!important}
+html body[data-screen=siege] #stage #main .sg-form .sg-cmp{padding-left:72px;min-height:60px;align-items:center;color:#a0560a;text-shadow:none}
+html body[data-screen=siege] #stage #main .sg-form .sg-cmp small{color:#4a5a7a;text-shadow:none}
+html body[data-screen=siege] #stage #main .sg-form .sg-note{color:#4a3a20!important;text-shadow:none!important}
+html body[data-screen=siege] #stage #main .sg-form .sg-roster{background:#fffdf6e6;border:1.5px solid #e2c47a;border-radius:16px;padding:8px}
+html body[data-screen=siege] #stage #main .sg-form .sg-rtop{color:#5a3a10}
+html body[data-screen=siege] #stage #main .sg-form .sg-rtop button{background:linear-gradient(#fffdf4,#f7e3ae)!important;color:#5a3a10!important;border:1.5px solid #d9b45a!important;padding:7px 14px!important;font:800 14px/1 Arial,sans-serif!important}
+html body[data-screen=siege] #stage #main .sg-form .sg-rgrid{grid-template-columns:repeat(auto-fill,minmax(76px,1fr));grid-auto-rows:86px;gap:7px;padding:3px}
+html body[data-screen=siege] #stage #main .sg-form .sg-rgrid .sg-tile{height:86px!important;aspect-ratio:auto!important;border-radius:12px;padding:14px 4px 16px!important;box-sizing:border-box}
+html body[data-screen=siege] #stage #main .sg-form .sg-rgrid .sg-tile img{width:100%;height:100%}
+html body[data-screen=siege] #stage #main .sg-form .sg-rgrid .sg-tile b{left:0;right:0;bottom:0;padding:2px 0;background:#fffdf6e6;color:#5a3a10!important;font:800 12px/1.1 Arial,sans-serif!important;text-shadow:none!important}
+html body[data-screen=siege] #stage #main .sg-form .sg-rgrid .sg-tile .sg-role{top:3px;left:50%;transform:translateX(-50%);font-size:11px;line-height:1.25}
+html body[data-screen=siege] #stage #main .sg-form .sg-rgrid .sg-tile em{font-size:30px;background:#ffffff66;color:#2e9a3a}
+html body[data-screen=siege] #stage #main .sg-form .sg-slot b{font:800 12px/1 Arial,sans-serif;bottom:2px}
+html body[data-screen=siege] #stage #main .sg-form .sg-slot .sg-role{bottom:auto;top:2px;font-size:11px;line-height:1.25}
+html body[data-screen=siege] #stage #main .sg-battle{background:linear-gradient(#ffffff30,#ffffff18),var(--sgbg) 50% 70%/cover!important}
+html body[data-screen=siege] #stage #main .sg-battle :is(.sg-count,.sg-dmg){background:#fffdf6ee!important;color:#4a3010!important;border:1.5px solid #e2c47a;box-shadow:0 2px 8px #4a3a1a33}
+html body[data-screen=siege] #stage #main .sg-battle .sg-count{white-space:nowrap;padding:.5em 1.1em}html body[data-screen=siege] #stage #main .sg-battle .sg-count b{color:#2e7a3a!important}
+html body[data-screen=siege] #stage #main .sg-battle .sg-dmg{gap:6px;padding:8px 10px;border-radius:14px}
+html body[data-screen=siege] #stage #main .sg-battle .sg-dmg>b{color:#8a4a10!important}html body[data-screen=siege] #stage #main .sg-battle .sg-dmg img{background:#e8eefa}html body[data-screen=siege] #stage #main .sg-battle .sg-dmg i{background:#e6dcc4}
+html body[data-screen=siege] #stage #main .sg-battle .sg-skip{background:linear-gradient(#fffdf4,#f7e3ae)!important;color:#5a3a10!important;border:1.5px solid #d9b45a!important;font:800 15px/1 Arial,sans-serif!important;padding:11px 20px!important;box-shadow:0 2px 6px #4a3a1a33!important}
+html body[data-screen=siege] #stage #main .sg-battle .sg-f .sg-hp{background:#fffdf6;box-shadow:0 0 0 1px #c9a45a}
+
+/* Fights told as a scene (Twin Mirage, Ally Help) (the game is an upright column on every screen): the foe stands back and high, the team in front of it, nobody covers anybody */
+#stage #main .tm-fight .tm-foe{right:2%;bottom:auto;top:3%;width:58%;max-height:48%;object-position:100% 100%}
+#stage #main .tm-fight .tm-me{left:3%;bottom:7%;height:46%;width:47%;object-position:50% 100%}
+#stage #main .tm-fight .tm-he{left:50%;bottom:7%;height:43%;width:47%;object-position:50% 100%}
+#stage #main .tm-fight .tm-tag.a{left:26%;transform:translateX(-50%)}#stage #main .tm-fight .tm-tag.b{left:73%;transform:translateX(-50%)}
+#stage #main .ah-fight .ah-foe{right:2%;bottom:auto;top:2%;width:64%;max-height:50%;object-position:100% 100%}
+#stage #main .ah-fight .ah-team{left:3%;width:94%;bottom:3%;height:46%}
+#stage #main .ah-fight .ah-mem.m0{left:26%;width:48%;height:100%}
+#stage #main .ah-fight .ah-mem.m1{left:2%;top:auto;bottom:4%}#stage #main .ah-fight .ah-mem.m2{left:auto;right:2%;top:auto;bottom:4%}
+@media (max-width:560px){
+/* halls */
+html body[data-screen=dungeon]:has(.crawl-actions) #stage #main>.topline h1{font-size:19px!important;line-height:1.15!important;padding-right:8px!important}
+html body[data-screen=dungeon] #stage #main .crawl-list{width:min(186px,46%);padding:6px 7px 7px}
+html body[data-screen=dungeon] #stage #main .crawl-list .cl-row{padding:4px 6px}
+html body[data-screen=dungeon] #stage #main .crawl-list .cl-row b,html body[data-screen=dungeon] #stage #main .crawl-list.cloud-list .cl-row b{white-space:normal;font-size:13px!important;line-height:1.12!important;overflow:visible}
+html body[data-screen=dungeon] #stage #main .crawl-list .cl-row span u{display:none}
+html body[data-screen=dungeon] #stage #main .crawl-list .cl-row span{font-size:12px!important}
+html body[data-screen=dungeon] #stage #main .crawl-list.cloud-list{width:min(176px,44%);max-height:33%}
+html body[data-screen=dungeon] #stage #main .crawl-list.cloud-list .cl-row:not(.now,.down) em{display:none}
+html body[data-screen=dungeon] #stage #main .crawl-list .cl-en{font-size:13px}html body[data-screen=dungeon] #stage #main .crawl-list .cl-en>span:first-child{display:none}
+html body[data-screen=dungeon] #stage #main .crawl-list .cl-en{justify-content:center}
+html body[data-screen=dungeon] #stage #main .crawl-list .cl-en .en-plus{width:28px;height:28px}
+/* realm run */
+#stage .rl-run .rl-blist{width:min(56cqw,230px)!important}#stage .rl-run .rl-blist .rl-row{gap:6px}#stage .rl-run .rl-blist .rl-row b{white-space:normal!important;overflow:visible!important;font-size:13px!important;line-height:1.12!important;text-align:left}
+#stage .rl-run .rl-obtain{top:290px!important}
+/* contests */
+html body[data-screen=cityContest] #stage #main :is(.tw-fight .tw-top,.sb-fight .sb-top){padding:12px 12px 8px 78px!important;min-height:66px;box-sizing:border-box;gap:6px}
+html body[data-screen=cityContest] #stage #main .sb-lobby .satchel-top strong,html body[data-screen=cityContest] #stage #main .sh-lobby .satchel-top strong{display:none}
+html body[data-screen=cityContest] #stage #main .sb-f:not(.me)>b{display:none}
+html body[data-screen=cityContest] #stage #main .sh-fight h2{font-size:19px}
+html body[data-screen=cityContest] #stage #main .duel-room .duel-nav button:not([data-back]){font-size:12px!important;line-height:1.05!important;white-space:normal!important}
+html body[data-screen=cityContest] #stage #main .duel-room .duel-tool small{display:block;background:#fffdf6e6;border-radius:8px;padding:1px 4px;margin:0 -4px}
+/* guild war: one screen wide */
+#stage #main .satchel.gw{grid-template-columns:minmax(0,1fr)}
+#stage #main .satchel.gw .gw-side{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:0 8px}
+#stage #main .satchel.gw .gw-side button{flex-direction:column;gap:2px;padding:4px 2px;border-radius:12px;text-align:center;font-size:12px;min-width:0}
+#stage #main .satchel.gw .gw-panel{column-gap:8px}
+#stage #main .satchel.gw .gw-hold{padding:5px 8px 5px 5px;min-width:0}#stage #main .satchel.gw .gw-hold small{white-space:nowrap}
+#stage #main .satchel.gw .gw-fort .gw-tag{max-width:none;padding:2px 7px 2px 3px}#stage #main .satchel.gw .gw-fort .gw-tag span{font-size:12px!important}
+#stage #main .satchel.gw .gw-fort .gw-tag .gld-crest{display:none}#stage #main .satchel.gw .gw-fort .gw-tag{padding:3px 8px}
+/* pet siege: all five pedestals inside the screen */
+html body[data-screen=siege] #stage #main .sg-hall .sg-ped{left:clamp(17cqw,calc(50% + (var(--x) - 50) * .62cqh),83cqw)}
+html body[data-screen=siege] #stage #main .sg-hall .sg-nm{font-size:13px;padding:2px 7px}
+html body[data-screen=siege] #stage #main .sg-title{left:0!important;right:0!important;text-align:center!important;top:74px!important}
+html body[data-screen=siege] #stage #main .sg-stage{background:#fffdf6e6;border-radius:99px;padding:3px 12px;left:50%!important;right:auto!important;transform:translateX(-50%);white-space:nowrap;top:76px!important}
+html body[data-screen=siege] #stage #main .sg-battle .sg-dmg{width:44cqw}
+/* titans tomb */
+#stage #main .tz .tz-cnt em{position:static!important;margin-left:4px;font-size:13px!important}
+#stage #main .tz .tz-cnt{white-space:nowrap}
+/* cloud war map */
+html body #stage #main .cloud-war .cloud-heading .cloud-round{white-space:nowrap}
+/* Pairs, Blocks, Bakery, Racers, Skyling Rush, Castle Defense, Jungle Trek */
+html body[data-screen=pairs] #stage #main .pairs-lobby .pairs-runs{font:800 14px/1.2 Arial,sans-serif!important;white-space:nowrap;padding:6px 14px!important;bottom:auto!important;top:77.6%!important}
+html body[data-screen=pairs] #stage #main .pairs-lobby .pairs-rules{bottom:auto!important;top:55%!important}
+html body[data-screen=pairs] #stage #main .pairs-lobby .pairs-go{bottom:auto!important;top:84%!important}
+html body[data-screen=pairs] #stage #main .pairs-lobby .pairs-rank{bottom:auto!important;top:83.4%!important}
+html body #stage #main .bz-game{justify-content:flex-start}
+html body #stage #main .bz-game .bz-top{padding:10px 60px 0 76px!important;min-height:72px}
+html body #stage #main .bz-game .bz-topin{gap:6px;flex-wrap:nowrap}html body #stage #main .bz-game .bz-score{min-width:76px;padding:4px 10px}
+html body #stage #main .bz-game .bz-streak{white-space:nowrap}
+html body #stage #main .bz-game .bz-tray{height:min(230px,calc(100cqh - 97cqw - 150px))!important;min-height:112px}
+html body #stage #main .ck-play .ck-top{padding:10px 6px 0 74px!important;min-height:66px}
+html body #stage #main .ck-play .ck-track{gap:0;padding:4px 5px;width:100%;justify-content:space-between;box-sizing:border-box}
+html body #stage #main .ck-play .ck-track span{width:auto;min-width:0;flex:1}html body #stage #main .ck-play .ck-track span:not(.cur) small{display:none}
+html body #stage #main .ck-play .ck-track span:not(.cur){align-content:center}
+html body #stage #main .ck-play .ck-track .cur small{font-size:12px}
+#stage #main .rc-hint{bottom:150px!important;font-size:18px!important;padding:8px 18px;white-space:nowrap}
+#stage #main .rc-play .rc-prog{left:78px;right:auto;width:calc(100% - 110px);top:62px}
+#stage #main .sw2-how li{display:grid!important;grid-template-columns:96px 1fr;grid-template-rows:auto 1fr;column-gap:12px;row-gap:2px;align-items:start}
+#stage #main .sw2-how li .sw2-pic{width:96px;grid-row:1/3;align-self:center}
+#stage #main .sw2-how li>b{align-self:end;min-width:0;width:auto;text-align:left}#stage #main .sw2-how li>small{font-size:14px;line-height:1.25;text-align:left}
+#stage #main .dfl-side{top:78px}
+#stage #main .dfl-chances button{width:34px!important;height:34px!important;min-width:0!important;min-height:0!important;padding:0!important;display:grid;place-items:center;font-size:20px!important;line-height:1!important}
+#stage #main .dfl-round{display:grid;place-items:center;padding:0!important;line-height:1!important}
+html body[data-screen=defense] #stage #main .td-xp .td-cardbtn{display:grid!important;place-items:center!important;line-height:1!important;max-width:74px}
+html body[data-screen=defense] #stage #main .td-savetag{top:-9px;right:50%;transform:translateX(50%);font:800 12px/1.3 Arial,sans-serif;padding:0 7px}
+html body[data-screen=jungle] #stage #main .jungle-screen{background:linear-gradient(#dff0ffd0,#dff0ff40 20%,#e6f2dc60 80%,#e6f2dce0),url(assets/generated/trek-bg.webp) center/cover;padding-top:66px;box-sizing:border-box;align-items:start}
+html body[data-screen=jungle] #stage #main .jungle-field{box-shadow:none!important}
+html body[data-screen=jungle] #stage #main .jungle-field .tl-rewards,html body[data-screen=jungle] #stage #main .jungle-field .trek-card small{color:#6a4a1a!important}
+}
+/* second part: what the first look at the screens left over */
+html body[data-screen=cityContest] #stage #main .duel-room .duel-q{transform:none;border-radius:50%;width:34px;height:34px;font:900 17px/1 Arial,sans-serif;display:grid;place-items:center}
+html body[data-screen=cityContest] #stage #main .duel-room .duel-match:disabled{background:#eef0f4!important;color:#6a7080!important;opacity:1!important;border:1.5px solid #c8ccd6!important}
+html body[data-screen=party] #stage #main .pmb .pp-item small{color:#5a3a10!important}
+html body[data-screen=siege] #stage #main .sg-form .sg-rtop b{color:#5a3a10!important;text-shadow:none!important}
+html body[data-screen=siege] #stage #main .sg-form .sg-slot{padding:14px 3px 15px!important}
+html body[data-screen=siege] #stage #main .sg-form .sg-slot b{left:0;right:0;bottom:0;padding:2px 0;background:#fffdf6e6;border-radius:0 0 8px 8px;text-align:center;color:#5a3a10!important}
+html body[data-screen=siege] #stage #main .sg-form .sg-rgrid .sg-tile:is(.on,:disabled){opacity:1!important}
+html body[data-screen=siege] #stage #main .sg-title{color:#5a3410!important;background:#fffdf6e6;border-radius:99px;padding:5px 18px!important;width:max-content;font-size:20px!important}
+#stage #main .ah-fight .ah-hb.me small{color:#2e7a3a!important}
+html body[data-playing][data-screen=dungeon] #stage #main .crawl-actions :is(.skill-chip,button.auto-toggle,button.skill-main) strong{color:#fffaf0!important;text-shadow:0 0 2px #2a1a08,0 1px 2px #2a1a08,0 0 4px #2a1a08!important;-webkit-text-fill-color:currentColor}
+@media (max-width:560px){
+html body[data-screen=dungeon] #stage #main .crawl-list,html body[data-screen=dungeon] #stage #main .crawl-list.cloud-list{width:min(166px,42.5%)}
+#stage #main .ah-fight .ah-top h2{display:none}#stage #main .ah-fight .ah-top .ah-pill{margin-left:auto}
+#stage #main .ah-fight .ah-mem.m0{left:18%;width:64%}
+#stage #main .tm-fight .tm-me{left:-3%;width:56%;height:50%}
+#stage #main .tm-fight .tm-tag.b small{font-size:13px}
+#stage .rl-run .rl-obtain{top:352px!important}
+html body[data-screen=cityContest] #stage #main :is(.sb-lobby,.sh-lobby) .satchel-top{justify-content:flex-end!important;padding-right:10px!important}
+html body[data-screen=cityContest] #stage #main :is(.sb-lobby,.sh-lobby) .maw-help{background:#fffdf6!important;color:#7a4a12!important;border:1.5px solid #e2c47a!important;text-shadow:none!important;opacity:1}
+html body[data-screen=cityContest] #stage #main .sb-lobby .sb-stats small{white-space:nowrap;letter-spacing:-.2px;font-size:12px!important}
+html body[data-screen=cityContest] #stage #main .duel-room .duel-part .bag-gain{width:60px!important;height:auto!important}
+html body[data-screen=cityContest] #stage #main .duel-room .duel-nav{left:0!important;right:0!important;width:100%!important;margin:0 -8px;padding:0 8px;box-sizing:content-box}
+#stage #main .satchel.gw.gw-room{grid-template-rows:52px auto minmax(0,1fr) auto auto auto!important}
+#stage #main .satchel.gw .gw-panel{grid-template-columns:auto 1fr;row-gap:6px}
+#stage #main .satchel.gw .gw-hold{grid-column:1/-1;justify-self:stretch;justify-content:center;padding:3px 10px}#stage #main .satchel.gw .gw-hold span{display:flex;align-items:center;gap:8px}
+#stage #main .satchel.gw .gw-hint{display:none}
+html body[data-screen=siege] #stage #main .sg-title{left:50%!important;right:auto!important;transform:translateX(-50%)}
+html body[data-screen=defense] #stage #main .td-xp .td-cardbtn svg{display:none!important}
+html body[data-screen=jungle] #stage #main #trekBest{display:none}
+/* Dragon Merge and Crownfall Vale stand on their end: a field ~40% bigger (NEST_TALL, VALE_UP) */
+html body[data-screen=merge] #stage #main.nest-up,html body[data-screen=vale] #stage #main.vale-up{display:flex!important;flex-direction:column!important;gap:4px!important;padding:max(6px,env(safe-area-inset-top)) 8px max(6px,env(safe-area-inset-bottom))!important;box-sizing:border-box;overflow:hidden!important}
+html body[data-playing] #stage #main:is(.nest-up,.vale-up) .game-layout{flex:1 1 auto!important;min-height:0!important;display:flex!important;flex-direction:column!important;gap:6px!important;height:auto!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
+html body[data-playing] #stage #main:is(.nest-up,.vale-up) .game-layout>div:first-child{flex:1 1 auto!important;min-height:0!important;height:auto!important;display:flex!important;flex-direction:column!important;gap:6px!important;width:100%!important}
+html body[data-playing] #stage #main:is(.nest-up,.vale-up) .canvas-wrap{flex:1 1 auto!important;min-height:0!important;height:auto!important;width:100%!important;max-width:none!important;aspect-ratio:auto!important;display:grid!important;place-items:center!important;container-type:size;margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;overflow:visible!important}
+html body[data-playing] #stage #main.nest-up .canvas-wrap #game{width:min(100cqw,calc(100cqh * 520 / 684))!important;height:auto!important;aspect-ratio:520/684!important;max-width:none!important;max-height:none!important;min-width:0!important;min-height:0!important;border-radius:18px;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #e2c47a}
+html body[data-playing] #stage #main.vale-up .canvas-wrap #game{width:min(100cqw,calc(100cqh * 520 / 720))!important;height:auto!important;aspect-ratio:520/720!important;max-width:none!important;max-height:none!important;min-width:0!important;min-height:0!important;border-radius:18px;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #e2c47a}
+html body[data-playing] #stage #main:is(.nest-up,.vale-up) .game-action-dock{flex:none!important;height:auto!important;max-height:none!important;width:100%!important;padding:6px 10px!important;gap:6px!important;box-sizing:border-box;align-self:auto!important}
+html body[data-playing] #stage #main.vale-up #hud{min-height:0!important;padding:6px 10px!important;gap:10px!important;justify-content:space-between!important;flex-wrap:nowrap!important}
+html body[data-playing] #stage #main.vale-up #hud strong{font:800 15px/1.2 Arial,sans-serif!important;white-space:nowrap;padding:0!important}
+html body[data-playing] #stage #main.vale-up .game-action-dock{display:grid!important;grid-template-columns:minmax(0,1fr) 108px;align-items:end}
+html body[data-playing] #stage #main.vale-up .game-action-dock .controls{gap:4px!important;padding:0!important}
+html body[data-playing] #stage #main.vale-up .game-action-dock #valeStatus{font:700 14px/1.25 Arial,sans-serif!important;padding:2px 0!important;min-height:0!important;white-space:normal!important}
+html body[data-playing] #stage #main.vale-up .game-action-dock :is(#valeUpgrade,#pauseBtn){min-height:46px!important;height:46px!important;width:100%!important;min-width:0!important;margin:0!important;padding:0 8px!important;font:800 15px/1.1 Arial,sans-serif!important;border-radius:14px!important}
+html body[data-playing] #stage #main:is(.nest-up,.vale-up) .game-panel-actions{margin:0!important;padding:0!important;border:0!important}
+html body[data-playing] #stage #main.nest-up #hud{margin:0!important}
+html body[data-playing] #stage #main.nest-up .topline{min-height:60px!important;margin:0!important}
+html body[data-playing] #stage #main.nest-up .egg-journey small{font:800 12px/1 Arial,sans-serif!important;color:#6a5030}
+html body[data-playing] #stage #main.nest-up .egg-journey{padding:2px 0!important;min-height:0!important;height:auto!important}
+html body[data-playing] #stage #main.nest-up .next-egg-card{padding:0 4px!important;min-height:34px!important;height:34px!important}
+html body[data-playing] #stage #main.nest-up .game-action-dock button{min-height:44px!important;height:44px!important;font:800 15px/1.1 Arial,sans-serif!important}
+}
+html body[data-playing][data-screen=dungeon] #stage #main .crawl-actions #skillAuto strong{color:#fffaf0!important;text-shadow:0 0 2px #123a12,0 1px 2px #123a12,0 0 4px #123a12!important}
+@media (max-width:560px){html body[data-screen=dungeon] #stage #main .crawl-list,html body[data-screen=dungeon] #stage #main .crawl-list.cloud-list{width:min(166px,calc(100vw - 226px))}}
+/* a short phone (browser bars open, small models) */
+@media (max-width:560px) and (max-height:740px){
+html body[data-playing] #stage #main.nest-up .egg-journey{display:none!important}
+html body[data-playing] #stage #main.nest-up .game-action-dock{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px!important}
+html body[data-playing] #stage #main.nest-up .game-action-dock :is(.controls,.game-panel-actions){display:contents!important}
+html body[data-playing] #stage #main.nest-up .game-action-dock .next-egg-card{grid-column:1/-1;width:auto!important;margin:0!important}
+html body[data-playing] #stage #main.nest-up .game-action-dock button{width:100%!important;min-width:0!important;margin:0!important;padding:0 3px!important;font-size:13px!important;grid-column:auto!important;white-space:normal!important}
+html body[data-playing] #stage #main.nest-up .game-action-dock button .gpt-icon{display:none!important}
+html body[data-playing] #stage #main.nest-up #hud .gpt-icon{width:24px;height:24px}
+html body[data-screen=pairs] #stage #main .pairs-lobby .pairs-rules{top:48.5%!important}html body[data-screen=pairs] #stage #main .pairs-lobby .pairs-runs{top:77.5%!important}
+#stage #main .satchel.gw .gw-board{left:0!important;right:0!important;width:100%!important;max-width:none!important;transform:none!important;height:100%!important;top:0!important;aspect-ratio:auto!important}
+#stage #main .satchel.gw .gw-side button :is(.war-ico,.gld-ico,.gw-disc){display:none}
+#stage #main .satchel.gw .gw-side button{padding:5px 2px}
+#stage #main .satchel.gw .gw-fort{width:15%}#stage #main .satchel.gw .gw-fort.gate{width:12%}#stage #main .satchel.gw .gw-fort.heart{width:18%}
+#stage #main .satchel.gw .gw-fort .gw-val{display:none}
+#stage .rl-run .rl-me{height:33cqh!important}
+}
+html body[data-screen=cityContest] #stage #main :is(.tw-fight .tw-top,.sb-fight .sb-top){padding-left:82px!important;min-height:72px;box-sizing:border-box}
+html body[data-screen=cityContest] #stage #main .sh-fight .sh-ftop{padding-left:80px!important;box-sizing:border-box}
+/* Dragon Merge: the back icon was lifted half out of the screen on the iPad */
+html body[data-playing=merge][data-screen=merge] #stage #main>.topline .dungeon-back{transform:none!important;top:auto!important;left:auto!important}

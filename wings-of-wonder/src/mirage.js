@@ -170,7 +170,7 @@ function mirTick() {
   const due = Math.floor((Date.now() - p.at) / MIR_BEAT), pops = document.getElementById('tmPops');
   while (p.shown < Math.min(due, p.ev.length)) {
     const e = p.ev[p.shown++]; if (e.me) p.foe = e.foe;
-    if (pops) { const n = document.createElement('i'); n.className = 'tm-num' + (e.me ? (e.who === 'mate' ? ' mate' : '') : ' hurt') + (e.crit ? ' crit' : ''); n.textContent = (e.crit ? 'Crit ' : '') + '-' + fmt(e.dmg); n.style.left = (e.me ? 58 + Math.random() * 28 : 10 + Math.random() * 30) + '%'; n.style.top = (14 + Math.random() * 36) + '%'; pops.appendChild(n); setTimeout(() => n.remove(), 1000); }
+    if (pops) { const n = document.createElement('i'); n.className = 'tm-num' + (e.me ? (e.who === 'mate' ? ' mate' : '') : ' hurt') + (e.crit ? ' crit' : ''); n.textContent = (e.crit ? 'Crit ' : '') + '-' + fmt(e.dmg); n.style.left = (e.me ? (window.innerWidth <= 560 ? 34 + Math.random() * 28 : 48 + Math.random() * 24) : 10 + Math.random() * 30) + '%'; n.style.top = (14 + Math.random() * 36) + '%'; pops.appendChild(n); setTimeout(() => n.remove(), 1000); }
     const el = e.me ? document.getElementById('tmFoeImg') : document.querySelector('.tm-me'); if (el?.classList) { el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); }
   }
   const f = document.getElementById('tmFoe'); if (f) f.style.width = p.foe + '%';

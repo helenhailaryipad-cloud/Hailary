@@ -3606,3 +3606,14 @@ vm.runInContext(`{
 console.log('PASS: World Map: a locked place can be looked at, nothing is saved, the look ends with Back or on leaving home.');
 console.log('PASS: Together on the platform: same place on every screen, foreign messages cleaned, nobody stands on another.');
 console.log('PASS: Home scene: hair lags and settles, the same at any frame rate, the others stand on islands, a crowd is shared out, every animation sheet is there.');
+vm.runInContext(`{
+ // upright fields on a phone: Dragon Merge (NEST_TALL) and Crownfall Vale (VALE_UP)
+ const area=n=>{let a=0;for(let x=n.L;x<n.R;x+=2){let i=1;while(i<n.FLOOR.length-1&&n.FLOOR[i][0]<x)i++;const [ax,ay]=n.FLOOR[i-1],[bx,by]=n.FLOOR[i];a+=2*(ay+(by-ay)*(x-ax)/(bx-ax)-60)}return a},k=area(NEST_TALL)/area(NEST_WIDE);if(!(k>.85&&k<1.15))throw Error('the upright nest has about the same room '+k);
+ NEST=NEST_TALL;for(const e of EGGS){const x=nestDropX(9999,e.r),y=nestFloorY(NEST.W/2,e.r);if(x+e.r>NEST.R||nestDropX(-9,e.r)-e.r<NEST.L||y<NEST.H/2||y>NEST.H)throw Error('eggs land inside '+[e.name,x,y]);const b={x:9999,y:9999,r:e.r,vx:9,vy:9};constrainEgg(b);if(b.x+b.r>NEST.R+.01)throw Error('walls hold')}NEST=NEST_WIDE;
+ if(crawlHudK()!==1)throw Error('HUD cards keep their size on a wide screen');
+}`,context);
+{const vc=vm.createContext({console,Math});vm.runInContext(fs.readFileSync('src/crownfall.js','utf8')+`
+{
+ for(let s=0;s<VALE_MAPS.length;s++){const w=createVale(s),g=createVale(s,true);if(g.W!==520||w.W!==720||g.keeps.length!==w.keeps.length)throw Error('sizes');g.keeps.forEach((a,i)=>{if(a.x<45||a.x>475||a.y<140||a.y>690||a.n!==w.keeps[i].n)throw Error('a building inside the field '+[s,i,a.x,a.y]);g.keeps.forEach((b,j)=>{if(j>i&&Math.abs(a.x-b.x)<70&&Math.abs(a.y-b.y)<85)throw Error('buildings stand apart '+[s,i,j])})});const mine=Math.min(...g.keeps.filter(k=>k.side===1).map(k=>k.y)),foe=Math.max(...g.keeps.filter(k=>k.side===2).map(k=>k.y));if(!(mine>foe))throw Error('yours below, theirs above '+s)}
+}`,vc)}
+console.log('PASS: Upright fields on a phone: the nest has the same room and holds the eggs, Vale buildings stand apart, your side below.');

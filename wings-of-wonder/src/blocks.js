@@ -191,7 +191,9 @@ function blocksPlay() {
 function blkSize() {
   const b = $('#bkBoard'), tr = $('#bkTray'); if (!b || !tr) return;
   const cell = b.clientWidth / 9.6, sl = tr.querySelector('.bz-slot'), sw = sl ? sl.clientWidth : tr.clientWidth / 3, sh = sl ? sl.clientHeight : tr.clientHeight;
-  tr.style.setProperty('--s', Math.floor(Math.min(cell * .66, (sw - 12) / 5.2, (sh - 12) / 5.2)) + 'px');
+  // the biggest of the three pieces decides, so small pieces are not drawn tiny (2026-12-25, phone)
+  const big = blkRun().tray.reduce((m, p) => p ? Math.max(m, ...Blocks.shapes[p.s].c.map(([r, c]) => Math.max(r, c) + 1)) : m, 3) + .4;
+  tr.style.setProperty('--s', Math.floor(Math.min(cell * .8, (sw - 12) / big, (sh - 12) / big)) + 'px');
 }
 window.addEventListener?.('resize', () => { if (screen === 'blocks' && $('#bkBoard')) { if (blkDrag) blkClean(); blkSize(); } });
 function blkCells() { return $('#bkBoard').children; }
