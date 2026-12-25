@@ -247,45 +247,53 @@ globalThis.Marks = Marks;
 // MARKS_UI
 const MARK_OLD = '.ah-dot,.al-dot,.ap-dot,.av-dot,.city-notice,.cloud-dot,.cu-dot,.dfl-dot,.dr-dot,.feat-dot,.fp-dot,.fx-dot,.ga-dot,.gl-dot,.gld-dot,.gm-dot,.gq-dot,.gr-dot,.gs-dot,.gw-dot,.job-dot,.loom-dot,.mi-dot,.mu-dot,.pc-dot,.pe-dot,.ph-dot,.ra-accd,.reina-dot,.rl-badge,.sh-dot,.sk2-dot,.skp-dot,.sky-dot,.sl-red,.soc-dot,.sp-dot,.ssv-dot,.sw2-dot,.sy-dot,.th-dot,.ti-dot,.tm-dot,.tp-dot,.tz-dot,.wg-dot,.wu-dot,i.rc-dot,.sg-bar em:empty,.rt-side button em:empty,.vw-nav em:empty,.vw-big em:empty,.tl-sky em:empty,.tl-branches em:empty,.tl-pages em:empty,.ww-nav em:empty,.bl-nav em:empty,.ra-nav em:empty,.tt-side button em:empty,.ch-tool em:empty,.hm-row i:empty,.gd-tabs i:empty,.ra-accgo i:empty,.mbl-bar em:empty,.cat-tabs em:empty,.cat-bar em:empty,.ssv-bar em:empty,.tt2-chips em:empty,.td-cardbtn i:empty,.tq-tabs button em';
 const MARK_SKIP = ['dungeon', 'title', 'heroes', 'heroNew'];
-// the name the line goes under: the biggest words on the button (the first ones when several are as big); times, counters and lock chips are not names
-function markLabel(b) {
-  const w = document.createTreeWalker(b, 4); let t, best = null, size = 0;
-  while ((t = w.nextNode())) {
-    if (!/[a-z]{2}/i.test(t.data) || t.parentElement.closest('.city-time,.ul-chip,.qf-plus,.gn')) continue;
-    const f = parseFloat(getComputedStyle(t.parentElement).fontSize) || 0; if (f <= size + .5) continue;
-    const r = document.createRange(); r.selectNodeContents(t); const l = [...r.getClientRects()].filter(x => x.width > 2 && x.height > 2); if (!l.length) continue;
-    const low = Math.max(...l.map(x => x.bottom)), row = l.filter(x => x.bottom > low - 4); best = { left: Math.min(...row.map(x => x.left)), right: Math.max(...row.map(x => x.right)), bottom: low, h: row[0].height, f }; size = f;
+// where the dot stands: at the upper right corner of the button's picture, else in the button's own corner, never on its words
+let MARK_D = 13;   // 11 on a phone (stage.css)
+function markSpot(b, k, W, H, cs) {
+  const q = b.getBoundingClientRect(), free = cs.overflowX === 'visible' && cs.overflowY === 'visible' && cs.clipPath === 'none';
+  for (const p of b.querySelectorAll('img,.city-glyph')) {
+    const r = p.getBoundingClientRect(), w = r.width / k, h = r.height / k, cx = (r.left + w * k / 2 - q.left) / k;
+    if (w < 20 || h < 20 || w > W * .97 && W > 90 || Math.abs(cx - W / 2) > Math.max(10, W * .22)) continue;
+    const x = cx + Math.min(w, h * 1.15) / 2 - MARK_D * .7, y = (r.top - q.top) / k - 1;
+    return free ? [x, Math.max(-4, y)] : [Math.min(x, W - MARK_D - 2), Math.max(2, y)];
   }
-  return best;
+  if (cs.clipPath !== 'none') return [W - MARK_D - 16, 4];   // a cut plate has no corner
+  let x = W - MARK_D - 4, y = 3; const t = document.createTreeWalker(b, 4); let n;
+  while ((n = t.nextNode())) {   // words under the corner: the dot moves up onto the edge
+    if (!n.data.trim()) continue; const g = document.createRange(); g.selectNodeContents(n);
+    if ([...g.getClientRects()].some(r => (r.right - q.left) / k > x - 1 && (r.top - q.top) / k < y + MARK_D - 2)) { x = W - MARK_D + (free ? 3 : -1); y = free ? -5 : 1; break; }
+  }
+  return [x, y];
 }
 function markPlace(b, kind) {
   let m = b.querySelector(':scope>.mk'); if (!kind) { m?.remove(); return; }
   if (m && !m.classList.contains('mk-' + kind)) { m.remove(); m = null; }
   const cs = getComputedStyle(b); if (cs.position === 'static') b.style.position = 'relative';
   const q = b.getBoundingClientRect(); if (!q.width) return;
-  const k = q.width / (b.offsetWidth || q.width), W = q.width / k, H = q.height / k, l = b.matches('.city-preview,.city-rush') ? null : markLabel(b), bl = parseFloat(cs.borderLeftWidth) || 0, bt = parseFloat(cs.borderTopWidth) || 0;
-  let x, w, y;
-  if (l) { w = Math.max(24, (l.right - l.left) / k); x = (l.left + l.right - 2 * q.left) / 2 / k - w / 2; y = (l.bottom - q.top) / k - Math.max(0, (l.h / k - l.f * 1.12) / 2); }
-  else { w = Math.max(20, W * .46); x = (W - w) / 2; y = H - 4; }
-  if (cs.overflowY !== 'visible' || cs.clipPath !== 'none') { y = Math.min(y, H - 7); x = Math.max(2, x); w = Math.min(w, W - x - 2); }
-  const st = `left:${Math.round(x - bl)}px;top:${Math.round(y - bt)}px;width:${Math.round(w)}px`;
+  const k = q.width / (b.offsetWidth || q.width), W = q.width / k, H = q.height / k, st0 = document.getElementById('stage')?.getBoundingClientRect();
+  let [x, y] = b.matches('.wg-fe,.cu-charm') ? [-4, -5] : b.matches('.gd-bed') ? [W * .78, H * .34] : markSpot(b, k, W, H, cs);   // a feed tile has its count in the right corner
+  if (st0) x = Math.min(x, (st0.right - q.left) / k - MARK_D - 1);
+  const st = `left:${Math.round(x - (parseFloat(cs.borderLeftWidth) || 0))}px;top:${Math.round(y - (parseFloat(cs.borderTopWidth) || 0))}px`;
   if (!m) { b.insertAdjacentHTML('beforeend', `<i class="mk mk-${kind}" aria-hidden="true"></i>`); m = b.lastElementChild; }
   if (m.dataset.at !== st) { m.dataset.at = st; m.style.cssText = st; }
 }
 function marksPass() {
   if (typeof S === 'undefined' || !S || typeof document.querySelectorAll !== 'function' || MARK_SKIP.includes(screen)) return;
   // the essence is saved for its Ranking Rush day: the room's Upgrade button stays quiet too
+  const held = [...document.querySelectorAll('#main .wg-ess, #main .cu-ess')].some(b => RankRush.held(S, /'i:(\w+)'/.exec(b.getAttribute('onclick') || '')?.[1]));
   const ask = Marks.look(), GO = /^\s*(Go|Go ›|Go & Upgrade|Power Up)\s*$/, put = [];
   for (const b of document.querySelectorAll('#main button, #main .mg-event, #modal[open] button')) {
     const on = (b.getAttribute('onclick') || '') + (b.dataset.go ? `'${b.dataset.go}'` : '');
-    // the feed tiles and the Upgrade buttons stay clean: the tile shows how many she has, the line stands on the tab that leads here
-    const plain = !on || b.hasAttribute('data-back') || b.classList.contains('nt-line') || b.classList.contains('ul-locked') || b.disabled || GO.test(b.textContent) || b.matches('.wg-fe,.cu-charm,.mu-go,.rr-hint,.gd2-go,.mu-chest:not(.ready),.mu-tlstep:not(.ready),.chat-tool,.ww-orb:not(.due)');
+    const plain = !on || b.hasAttribute('data-back') || b.classList.contains('nt-line') || b.classList.contains('ul-locked') || b.disabled || GO.test(b.textContent) || b.matches('.mu-go,.rr-hint,.gd2-go,.mu-chest:not(.ready),.mu-tlstep:not(.ready),.chat-tool,.ww-orb:not(.due)');
     let kind = '';
     if (!plain) {
       if (b.classList.contains('mg-event')) kind = Marks.today('arcade') ? 'get' : '';
       else if (b.classList.contains('home-pet') && b.classList.contains('empty')) kind = Marks.spare() ? 'up' : '';
       else if (Marks.actGet.test(on)) kind = /\b(done|off|pale|claimed|got|locked)\b/.test(b.className) ? '' : 'get';
-      else if (Marks.actUp.test(on) || /^\w+/.exec(on)?.[0] in Marks.steps) kind = '';
+      else if (b.matches('.bag-best')) kind = 'up';
+      else if (b.matches('.wg-fe,.cu-charm')) kind = b.querySelector('.qf-plus.n:not(.full)') ? 'up' : '';
+      else if (held && /^(\w+Upgrade|cuBackUp)\(/.test(on)) kind = '';
+      else if (Marks.actUp.test(on)) kind = /\b(off|pale|locked)\b/.test(b.className) ? '' : 'up';
       else kind = b.querySelector(MARK_OLD) || b.matches('.ra-seal.due') ? 'get' : Marks.kindOf(on, ask);
     }
     if (kind || b.querySelector(':scope>.mk')) put.push([b, kind]);
@@ -293,6 +301,7 @@ function marksPass() {
   // "More" carries a mark while anything inside the drawer does
   const more = document.getElementById('city-drawer-toggle'), box = document.getElementById('city-drawer');
   if (more && box) { const l = put.filter(([b]) => box.contains(b)), k = l.some(([, x]) => x === 'get') ? 'get' : l.some(([, x]) => x) ? 'up' : ''; put.push([more, k]); }
+  MARK_D = innerWidth <= 560 ? 11 : 13;
   for (const [b, k] of put) markPlace(b, k);
 }
 if (typeof addEventListener === 'function') addEventListener('resize', () => marksSoon());

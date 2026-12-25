@@ -3688,6 +3688,7 @@ console.log('PASS: Upright fields on a phone: the nest has the same room and hol
    if(!(n>0)||n!==Math.min(99,k)||W.petLevel(S,petFocus)-was!==k)throw Error('Promised '+n+' levels, got '+k);if(Marks.count('petFeed()')!==0)throw Error('Nothing left, no number');petFocus=sel;}
   // attempts of the day are marked too, from home to the dungeon's own tab, and go quiet once they are used
   if(kind("go('cityGameplay')")!=='get'||kind("playSection=2;cityGameplay()")!=='get')throw Error('EXP Forest entries wait');
+  WonderProgress.consume(S);if(WonderProgress.entries(S).left>0&&kind("playSection=2;cityGameplay()")!=='get')throw Error('One entry used, one left: the dot stays');
   while(WonderProgress.entries(S).left>0)if(!WonderProgress.consume(S))break;
   {const m=Marks.isOpen;Marks.isOpen=id=>id!=='mirage'&&m.call(Marks,id);const k=kind("playSection=2;cityGameplay()");Marks.isOpen=m;if(k)throw Error('Used entries are quiet');}
   W.bagAdd(S,'awakenCore',50);Marks.errors={};Marks.stale();const before=JSON.stringify(S);

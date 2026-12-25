@@ -6790,8 +6790,9 @@ User photo of the reference's More drawer full of marks. Every home icon, dock b
 Treasure Hunt / Gear Hunt / Isle / Boss Roulette buttons themselves. Holiday Shop and Limited no longer call: an advert is not something to do. A plain "Go" button never carries the sign. All the small red dots
 under other names (`.ch-tool em`, `.ww-nav em`, `.vw-nav em`, `.bw-spin.due` ...) are the same sign (last block of "Marks" in stage.css). A new dot: use `<i class="mk">`, never a class of its own.
 
-## One plain sign: a red line under the name (2026-12-25, waits for the user's yes before release)
-User: the winged ruby is too complex and too big, it covers the icons ("like cockroaches all over the field"); one colour, simple, small; "do not launch things without thinking and checking". RULE: a new sign or look
-for the whole game is shown as a picture first and goes into the game only after her yes. Studied with her photos of the reference: red = something is still to be done here (take, upgrade, message, attempts of the day left); done = no mark.
-Ours: `.mk` is a thin red line under the button's name (`markLabel` / `markPlace` in marks.js put it under the biggest words, else at the bottom edge). The rooms' old dots stay in the markup (`MARK_OLD`) and are never drawn.
-Green is only the gain of a stat. The green pills on buttons are gone; Upgrade buttons and feed tiles stay clean, a feed tile shows how many she has (tap = use all). Notes above about the ruby and green numbers are outdated.
+## One plain sign: a small red dot (2026-12-25)
+User: the winged ruby was too complex and too big, it covered the icons ("like cockroaches all over the field"); ten simple signs were shown as pictures; a red line under the names was refused ("underlining is a health bar"),
+chosen was number 5, dots, ONE colour for everything. RULE: a new sign or look for the whole game is shown as a picture first and goes in only after her choice.
+Red dot = something is still to be done here: look at, take, upgrade, a message, attempts of the day left. It stays until ALL of it is done (1 of 4 runs used = still there), then it is gone, on the thing, its tab and the home icon.
+`.mk` (13 px, 11 on a phone; stage.css "Marks"), placed by `markSpot` / `markPlace` (marks.js): upper right corner of the button's picture, else the button's corner, never on its words. The rooms' old dots stay in the markup (`MARK_OLD`)
+and are never drawn. Green is only the gain of a stat: no green pills or pluses; a feed tile shows how many she has (tap the number = use all). Notes above about the ruby and the green numbers are outdated.
