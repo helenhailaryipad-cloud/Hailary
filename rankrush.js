@@ -141,6 +141,8 @@ const RankRush = {
     if (this.packWhy(s, i, now)) return null; const th = this.theme(now, s), v = this.state(s, now), id = th.give || th.item;
     s.pearls -= this.packPrice(th, i); v.pk[i] = (v.pk[i] || 0) + 1; globalThis.WonderGear.bagAdd(s, id, this.packN); return { [id]: this.packN };
   },
+  // today's material lies in the bag: every piece used counts (marks, 2026-12-25)
+  canUse(s, now = Date.now()) { const th = this.theme(now, s); return !!th.item && globalThis.WonderGear.bagCount(s, th.item) > 0; },
   due(s, now = Date.now()) { return !!s && this.tasks.some((_, i) => this.taskReady(s, i, now)); },
   valid(v) {
     if (v === undefined) return true;
@@ -173,7 +175,7 @@ function showRankRush() {
   rrState();
   const th = RankRush.theme(), r = RankRush.rank(S), unit = RankRush.unitOf(th), lead = r.rank === 1 && r.n ? { name: heroNm(), n: r.n } : r.field[0];
   const top = `<div class="rr-top"><button class="rr-back" data-back onclick="rrBack()" aria-label="Back">‹</button><span class="rr-wal"><img src="${artPath('ui-pearl')}" alt="">${fmt(S.pearls || 0)}</span></div>`;
-  const nav = `<div class="rr-nav">${[['rank', th.name.replace(' Ranking', '') + ' Ranking', RankRush.used(S) < RankRush.min(th, 3)], ['pack', 'Diamond Pack', false], ['task', 'Activeness', RankRush.due(S)]].map(([k, l, dot]) => `<button class="${rrTab === k ? 'on' : ''}" onclick="rrTab='${k}';showRankRush()">${denPlain}${l}${dot ? '<i class="wg-dot"></i>' : ''}</button>`).join('')}</div>`;
+  const nav = `<div class="rr-nav">${[['rank', th.name.replace(' Ranking', '') + ' Ranking', RankRush.canUse(S)], ['pack', 'Diamond Pack', false], ['task', 'Activeness', RankRush.due(S)]].map(([k, l, dot]) => `<button class="${rrTab === k ? 'on' : ''}" onclick="rrTab='${k}';showRankRush()">${denPlain}${l}${dot ? '<i class="wg-dot"></i>' : ''}</button>`).join('')}</div>`;
   let body = '';
   if (rrTab === 'pack') {
     const max = RankRush.packMax(S), used = RankRush.packs.reduce((a, _, i) => a + max - RankRush.packLeft(S, i), 0), id = th.give || th.item;

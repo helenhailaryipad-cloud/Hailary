@@ -70,7 +70,7 @@ const HuntHall = {
     if (!['huntKey', 'supremeKey'].includes(key)) return 0; n = Math.min(n || 0, WonderGear.bagCount(s, 'keyPack')); if (!(n > 0)) return 0;
     WonderGear.bagTake(s, 'keyPack', n); WonderGear.bagAdd(s, key, n); return n;
   },
-  due(s) { return ['gear', 'supreme'].some(p => WonderGear.bagCount(s, this.pools[p].key) > 0) || WonderGear.bagCount(s, 'keyPack') > 0; },
+  due(s) { return ['gear', 'supreme'].some(p => WonderGear.bagCount(s, this.pools[p].key) > 0); },
   valid(v) {
     if (v === undefined) return true;
     if (!v || typeof v !== 'object' || Array.isArray(v)) return false;
