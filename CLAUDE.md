@@ -6764,3 +6764,10 @@ a red disc was tried: small it reads as "no entry". `mk-get` / `mk-up` only say 
 - Must-Do's Go buttons and chests not reached yet carry no mark. Drawer: Synthesize and Titles had the marks of Summon and Treasure Hunt.
 - Checked by pressing every marked button until the mark was gone (Lv. 104 and Lv. 882 saves).
 Same day: the four right home icons stand two by two when a lying iPad has no room (`rx-two`; Moonpool lay under Daily).
+
+## How many now, and Save for Rush (2026-12-25)
+User photo of the reference's Elf page (a number with an arrow on every charm, a tick "Ranking Prompt Only"). Our way: the green "+" of a feed tile shows how many can be used right now ("+5",
+`quickLeft` / `quickPlus` in app.js: the smaller of bag and limit). Under a room's level essence that has a Ranking Rush day (`RankRush.daysTo`) stands a switch "Save for Rush · Thu"
+(`rushKeepRow` in rankrush.js): while on, the attention marks for that essence stay quiet until its day (`rushHave(s, id)` = 0 while held; used by the rooms' `due`, CompUp and Marks); nothing is
+locked, the button still works. On the day itself a line says "Rush day: use it!". Off by default. Optional save `S.rkeep {itemId: 1}` (`RankRush.keepValid`). The Ranking Rush hint no longer covers
+the companion's name.

@@ -101,7 +101,7 @@ const Marks = {
     const C = CompUp, mats = WonderGear.companionMat; let n = 0;
     for (const k of C.keys) {
       if (k === 'back') n += (C.backDue(s) ? 1 : 0) + (C.backSkillDue(s) ? 1 : 0);
-      else n += (WonderGear.bagCount(s, mats[k]) > 0 && !C.upgradeWhy(s, k) ? 1 : 0) + (C.tierWhy(s, k) ? 0 : 1) + C.charmsOf(k).filter((_, i) => !C.charmWhy(s, k, i)).length;
+      else n += (rushHave(s, mats[k]) > 0 && !C.upgradeWhy(s, k) ? 1 : 0) + (C.tierWhy(s, k) ? 0 : 1) + C.charmsOf(k).filter((_, i) => !C.charmWhy(s, k, i)).length;
       n += C.lookDue(s, k) ? 1 : 0;
       if (s.compup) for (const p of C.worn(s, k)) if (p) n += ['advanceWhy', 'sublimeWhy', 'enhanceWhy'].filter(f => !C[f](s, p.u)).length;
     }
@@ -176,14 +176,17 @@ const MARK_OLD = '.city-notice,.wg-dot,.cu-dot,.pe-dot,.ti-dot,.al-dot,.sk2-dot,
 const MARK_SKIP = ['dungeon', 'title', 'heroes', 'heroNew'];
 function marksPass() {
   if (typeof S === 'undefined' || !S || typeof document.querySelectorAll !== 'function' || MARK_SKIP.includes(screen)) return;
+  // the essence is saved for its Ranking Rush day: the room's Upgrade button stays quiet too
+  const held = [...document.querySelectorAll('#main .wg-ess, #main .cu-ess')].some(b => RankRush.held(S, /'i:(\w+)'/.exec(b.getAttribute('onclick') || '')?.[1]));
   const ask = Marks.look(), stageRight = (document.getElementById('stage') || document.body).getBoundingClientRect().right;
   for (const b of document.querySelectorAll('#main button, #modal[open] button')) {
     const on = (b.getAttribute('onclick') || '') + (b.dataset.go ? `'${b.dataset.go}'` : ''), own = b.querySelector(':scope>.mk,:scope>.city-glyph>.mk');
-    const plain = !on || b.hasAttribute('data-back') || b.classList.contains('nt-line') || b.classList.contains('ul-locked') || b.disabled || b.matches('.mu-go,.gd2-go,.mu-chest:not(.ready),.mu-tlstep:not(.ready),.chat-tool,.ww-orb:not(.due)');
+    const plain = !on || b.hasAttribute('data-back') || b.classList.contains('nt-line') || b.classList.contains('ul-locked') || b.disabled || b.matches('.mu-go,.rr-hint,.gd2-go,.mu-chest:not(.ready),.mu-tlstep:not(.ready),.chat-tool,.ww-orb:not(.due)');
     let kind = '';
     if (!plain && !b.querySelector(MARK_OLD)) {
       if (b.classList.contains('home-pet') && b.classList.contains('empty')) kind = Marks.spare() ? 'up' : '';
       else if (Marks.actGet.test(on)) kind = /\b(done|off|pale|claimed|got|locked)\b/.test(b.className) ? '' : 'get';
+      else if (held && /^(\w+Upgrade|cuBackUp)\(/.test(on)) kind = '';
       else if (Marks.actUp.test(on)) kind = /\b(off|pale|locked)\b/.test(b.className) ? '' : 'up';
       else kind = Marks.kindOf(on, ask);
     }

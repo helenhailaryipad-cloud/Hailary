@@ -3678,6 +3678,11 @@ console.log('PASS: Upright fields on a phone: the nest has the same room and hol
   // even one or two of a material are enough, when they are enough for a step; a third thing waiting in the same system hides nothing
   gone('petTreat');W.bagAdd(S,'matElf',2);if(kind("bagOpen('i:matElf')")!=='up'||kind("cityAction('cityCompanion','Companion')")!=='up')throw Error('Two Fairy Dew are marked');
   W.bagAdd(S,'compStone',1);if(kind("bagOpen('i:matElf')")!=='up')throw Error('Two materials of one system are both marked');
+  // Save for Rush: the marks stay quiet until the material's own day, everything else keeps its mark, on the day it is marked again
+  {const id='matElf',keepD=RankRush.daysTo,base=S.compup;gone('compStone');RankRush.keep(S,id,true);RankRush.daysTo=()=>3;
+   if(rushHave(S,id)!==0||kind("bagOpen('i:matElf')")||kind("cityAction('cityCompanion','Companion')")||!RankRush.keepValid(S.rkeep)||RankRush.keepValid({nope:1}))throw Error('A saved material stays quiet');
+   RankRush.daysTo=()=>0;if(rushHave(S,id)!==2||kind("bagOpen('i:matElf')")!=='up')throw Error('On its day it is marked');
+   RankRush.keep(S,id,false);RankRush.daysTo=keepD;if(S.rkeep!==undefined)throw Error('No leftovers');}
   W.bagAdd(S,'awakenCore',50);Marks.errors={};Marks.stale();const before=JSON.stringify(S);
   const ask=Marks.look();Marks.rules.forEach(([k,p],i)=>{if(typeof p==='string')ask(i)});for(const i of W.bagItems)Marks.kindOf("bagOpen('i:"+i.id+"')",ask);
   if(JSON.stringify(S)!==before)throw Error('Looking for marks changed the save');

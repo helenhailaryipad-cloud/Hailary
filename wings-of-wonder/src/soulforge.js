@@ -115,7 +115,7 @@ const SoulRoom = {
   wear(s, id) { if (id !== this.basic.id && !this.stars(s, id)) return false; this.state(s).look = id; return true; },
   due(s) {
     if (!s) return false;
-    if (this.level(s) < this.maxLv && this.have(s, this.ess) > 0) return true;
+    if (this.level(s) < this.maxLv && rushHave(s, this.ess) > 0) return true;
     if (this.souls.some(f => !this.soulWhy(s, f.id))) return true;
     return this.looks.some(m => !this.ascWhy(s, m.id));
   },
@@ -168,7 +168,7 @@ function showSoulRoom() {
     <div class="wg-side">${owns ? `<button class="wg-tf ${worn ? 'on' : ''}" onclick="sfWear('${shown}')">${denPlain}<span>${worn ? 'Shown' : 'Transform'}</span></button>` : ''}<button class="wg-priv ${SoulRoom.privOn(S) ? 'on' : ''}" onclick="${SoulRoom.privOn(S) ? '' : "typeof cuOffers==='function'&&cuOffers('priv')"}">${denPlain}<small>Privilege Bonus</small><b>${SoulRoom.privPct}%</b><em>${SoulRoom.privOn(S) ? 'Active' : 'Go Now'}</em></button></div></div>`;
   const body = sfTab === 'morph' ? sfMorphPanel() : sfUpPanel(lv, v);
   $('#main').innerHTML = `<section class="wg-room sf-room">${top}${stage}${body}
-   <div class="wg-tabs"><button class="${sfTab === 'up' ? 'on' : ''}" onclick="sfTab='up';showSoulRoom()">${denPlain}Upgrade${SoulRoom.level(S) < SoulRoom.maxLv && SoulRoom.have(S, SoulRoom.ess) || SoulRoom.souls.some(f => !SoulRoom.soulWhy(S, f.id)) ? '<i class="wg-dot"></i>' : ''}</button><button class="${sfTab === 'morph' ? 'on' : ''}" onclick="sfTab='morph';showSoulRoom()">${denPlain}Morphing${SoulRoom.looks.some(x => !SoulRoom.ascWhy(S, x.id)) ? '<i class="wg-dot"></i>' : ''}</button></div>${sfSwitch('soul')}</section>`;
+   <div class="wg-tabs"><button class="${sfTab === 'up' ? 'on' : ''}" onclick="sfTab='up';showSoulRoom()">${denPlain}Upgrade${SoulRoom.level(S) < SoulRoom.maxLv && rushHave(S, SoulRoom.ess) || SoulRoom.souls.some(f => !SoulRoom.soulWhy(S, f.id)) ? '<i class="wg-dot"></i>' : ''}</button><button class="${sfTab === 'morph' ? 'on' : ''}" onclick="sfTab='morph';showSoulRoom()">${denPlain}Morphing${SoulRoom.looks.some(x => !SoulRoom.ascWhy(S, x.id)) ? '<i class="wg-dot"></i>' : ''}</button></div>${sfSwitch('soul')}</section>`;
 }
 function sfUpPanel(lv, v) {
   const now = SoulRoom.growth(S, lv), next = lv < SoulRoom.maxLv ? SoulRoom.growth(S, lv + 1) : null, need = SoulRoom.need(lv), pts = v.pts || 0;

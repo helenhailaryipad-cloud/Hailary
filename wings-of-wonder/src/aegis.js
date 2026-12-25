@@ -169,7 +169,7 @@ const AegisRoom = {
   wear(s, id) { if (id !== this.basic.id && !this.stars(s, id)) return false; this.state(s).look = id; return true; },
   due(s) {
     if (!s) return false;
-    if (this.gate(s) ? !this.breakWhy(s) : this.level(s) < this.maxLv && this.have(s, this.ess) > 0) return true;
+    if (this.gate(s) ? !this.breakWhy(s) : this.level(s) < this.maxLv && rushHave(s, this.ess) > 0) return true;
     if (this.souls.some(f => !this.soulWhy(s, f.id))) return true;
     return this.looks.some(m => !this.ascWhy(s, m.id)) || this.bskills.some(k => !this.bsWhy(s, k.id));
   },
@@ -250,7 +250,7 @@ function showAegisRoom() {
     <button class="ag-skill" onclick="agSkills()">${denPlain}${agBsIcon(0)}<span>Skill</span>${AegisRoom.bskills.some(k => !AegisRoom.bsWhy(S, k.id)) ? '<i class="wg-dot"></i>' : ''}</button><div class="wg-side">${owns ? `<button class="wg-tf ${worn ? 'on' : ''}" onclick="agWear('${shown}')">${denPlain}<span>${worn ? 'Shown' : 'Transform'}</span></button>` : ''}<button class="wg-priv ${AegisRoom.privOn(S) ? 'on' : ''}" onclick="${AegisRoom.privOn(S) ? '' : "typeof cuOffers==='function'&&cuOffers('priv')"}">${denPlain}<small>Privilege Bonus</small><b>${AegisRoom.privPct}%</b><em>${AegisRoom.privOn(S) ? 'Active' : 'Go Now'}</em></button></div></div>`;
   const body = agTab === 'morph' ? agMorphPanel() : agUpPanel(lv, v);
   $('#main').innerHTML = `<section class="wg-room sf-room ag-room">${top}${stage}${body}
-   <div class="wg-tabs"><button class="${agTab === 'up' ? 'on' : ''}" onclick="agTab='up';showAegisRoom()">${denPlain}Upgrade${AegisRoom.level(S) < AegisRoom.maxLv && AegisRoom.have(S, AegisRoom.ess) || AegisRoom.souls.some(f => !AegisRoom.soulWhy(S, f.id)) ? '<i class="wg-dot"></i>' : ''}</button><button class="${agTab === 'morph' ? 'on' : ''}" onclick="agTab='morph';showAegisRoom()">${denPlain}Morphing${AegisRoom.looks.some(x => !AegisRoom.ascWhy(S, x.id)) ? '<i class="wg-dot"></i>' : ''}</button></div>${sfSwitch('aegis')}</section>`;
+   <div class="wg-tabs"><button class="${agTab === 'up' ? 'on' : ''}" onclick="agTab='up';showAegisRoom()">${denPlain}Upgrade${AegisRoom.level(S) < AegisRoom.maxLv && rushHave(S, AegisRoom.ess) || AegisRoom.souls.some(f => !AegisRoom.soulWhy(S, f.id)) ? '<i class="wg-dot"></i>' : ''}</button><button class="${agTab === 'morph' ? 'on' : ''}" onclick="agTab='morph';showAegisRoom()">${denPlain}Morphing${AegisRoom.looks.some(x => !AegisRoom.ascWhy(S, x.id)) ? '<i class="wg-dot"></i>' : ''}</button></div>${sfSwitch('aegis')}</section>`;
 }
 // next level's stats without the breakthrough that the gate still asks for (the row shows what one level gives)
 function agNextLv(lv) { const n = AegisRoom.growth(S, lv + 1); if (AegisRoom.gate(S, lv)) { const m = 1 + AegisRoom.pct(S) / 100; for (const [k, x] of Object.entries(AegisRoom.breakGive)) if (n[k] != null) n[k] -= x * m * (k === 'shieldHealth' ? 1 + AegisRoom.shieldPct(S) / 100 : 1); } return n; }

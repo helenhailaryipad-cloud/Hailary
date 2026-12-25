@@ -47,6 +47,12 @@ const RankRush = {
     return x && s && typeof Unlocks !== 'undefined' && !globalThis.WOW_NO_GATE && !Unlocks.open(s, x[0]) ? this.byId(x[1]) : th;
   },
   theme(now = Date.now(), s = undefined) { return this.themeOf(this.day(now), s); },
+  // Save for Rush (2026-12-25): a room's level essence can be put aside until the day it counts. `s.rkeep {itemId: 1}` (optional). Nothing is locked,
+  // only the attention marks stay quiet until that day. daysTo: 0 = today is its day, 1 ... 6 = in n days, -1 = no day of this week is its own.
+  daysTo(s, id, now = Date.now()) { const d = this.day(now); for (let i = 0; i < 7; i++) if ((i ? this.themeOf(d + i, s) : this.theme(now, s))?.item === id) return i; return -1; },
+  held(s, id, now = Date.now()) { return !!s?.rkeep?.[id] && this.daysTo(s, id, now) > 0; },
+  keep(s, id, on) { const k = { ...(s.rkeep || {}) }; if (on) k[id] = 1; else delete k[id]; if (Object.keys(k).length) s.rkeep = k; else delete s.rkeep; },
+  keepValid(k) { return k === undefined || !!k && typeof k === 'object' && !Array.isArray(k) && Object.entries(k).every(([id, n]) => n === 1 && [...this.themes, ...this.early].some(t => t.item === id)); },
   ends(now = Date.now()) { return this.anchor + (this.day(now) + 1) * this.dayMs; },
   min(th, i) { return Math.round(this.tiers[i][1] * th.k); },
   unitOf(th) { return th.unit || globalThis.WonderGear?.bagItemById?.[th.item]?.name || th.item; },
@@ -228,3 +234,17 @@ function rankRushHome() {
   return `<button class="city-rush" onclick="rankRushOpen('rank','home')" aria-label="Ranking Rush"><img src="${artPath(th.art)}" alt=""><b>${th.name.replace(' Ranking', '').replace('Hallowed Weapon', 'Hallowed')}<br>No.1</b><span>${lead}</span><i data-rr-home>${rrClock(RankRush.ends() - Date.now())}</i>${RankRush.due(S) ? '<em class="city-notice">!</em>' : ''}</button>`;
 }
 if (typeof setInterval === 'function' && typeof document !== 'undefined') setInterval(() => { const el = document.querySelector('[data-rr-home]'); if (el) el.textContent = rrClock(RankRush.ends() - Date.now()); }, 1000);
+
+// The switch under a room's essence: "Save for Rush · Thu"; on the day itself a line says to use everything.
+function rushKeepRow() {
+  if (typeof S === 'undefined' || !S || typeof document.querySelectorAll !== 'function' || typeof Unlocks !== 'undefined' && !globalThis.WOW_NO_GATE && !Unlocks.open(S, 'rush')) return;
+  if (document.querySelector('#main .rk-keep')) return;
+  for (const b of document.querySelectorAll('#main .wg-ess, #main .cu-ess')) {
+    const id = /bagOpen\('i:(\w+)'\)/.exec(b.getAttribute('onclick') || '')?.[1], d = id ? RankRush.daysTo(S, id) : -1; if (d < 0) continue;
+    const at = b.closest('.wg-up, .cu-act'); if (!at) continue; const on = !!S.rkeep?.[id];
+    at.insertAdjacentHTML('afterend', d ? `<button class="rk-keep${on ? ' on' : ''}" aria-pressed="${on}" onclick="rushKeepSet('${id}',${!on})">${denPlain}<i></i><span>Save for Rush · ${RR_DAYS[(RankRush.day() + d) % 7]}</span></button>`
+      : '<span class="rk-keep now">Rush day: use it!</span>');
+    return;
+  }
+}
+function rushKeepSet(id, on) { RankRush.keep(S, id, on); save(); render(); }
