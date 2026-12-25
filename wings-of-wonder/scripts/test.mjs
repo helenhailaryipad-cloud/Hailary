@@ -3307,6 +3307,14 @@ vm.runInContext(`{const s=defaults();s.xp=WonderProgress.xpAt(120);const t=NextT
  for(const r of MustDo.list(s,120))fake[r.id]=999;MustDo.state(s).got=MustDo.track.map((x,k)=>k);
  if(NextTask.pick(s,120,Date.now()).kind!=='done'||NextTask.pick(s,120,Date.now(),{claim:'Mail',claimGo:"socialOpen('Mail')"}).kind!=='claim')throw Error('next task end');MustDo.count=oc;
  if(typeof homeNextTask!=='function'||!/nt-line/.test(homeNextTask()))throw Error('next task ui');}`,context);
+// 2026-12-25: a new hero's next-task line never leads into a system that is still locked, at any level, whatever is already done today
+vm.runInContext(`{const was=window.WOW_NO_GATE,oc=MustDo.count,now=Date.now();window.WOW_NO_GATE=false;globalThis.WOW_NO_GATE=false;let seen=0;
+ for(const lv of [1,5,12,20,29,45,80,150,400,700]){const s=defaults();delete s.unl;s.xp=WonderProgress.xpAt(lv);const fake={};MustDo.count=(a,id,n)=>fake[id]??oc.call(MustDo,a,id,n);MustDo.state(s,now).got=MustDo.track.map((x,k)=>k);
+  const locked=Unlocks.list.filter(u=>!Unlocks.open(s,u));
+  for(let k=0;k<60;k++){const t=NextTask.pick(s,lv,now);if(t.kind!=='task')break;seen++;const bad=unlockOfCall(t.go,locked);if(bad)throw Error('Lv.'+lv+' next task '+t.text+' leads into locked '+bad.name);
+   const r=MustDo.list(s,lv,now).find(x=>!x.done&&x.go===t.go&&NextTask.usable(s,x));if(!r)throw Error('row of '+t.text);fake[r.id]=999;if(r.id.startsWith('md-'))break}}
+ MustDo.count=oc;window.WOW_NO_GATE=was;globalThis.WOW_NO_GATE=was;if(seen<30)throw Error('too few tasks '+seen)}`,context);
+console.log('PASS: Next task line: at every level it only leads into systems that are open');
 vm.runInContext(`{const W=Swarm,l1=W.level(4),l2=W.level(4);if(JSON.stringify(l1)!==JSON.stringify(l2)||l1.def<5||!l1.items.some(i=>i.k==='gate'))throw Error('level from its number');
  if(W.gateApply(10,{op:'+',v:5})!==15||W.gateApply(10,{op:'x',v:3})!==30||W.gateApply(10,{op:'-',v:15})!==0||W.gateApply(11,{op:'/',v:2})!==5||W.gateApply(900,{op:'x',v:3})!==W.countMax)throw Error('gate math');
  const sv=W.state({});const g=W.create(1,sv,3);if(g.count!==10||g.bodies.length!==10)throw Error('start crowd');g.started=true;

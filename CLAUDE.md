@@ -6723,3 +6723,17 @@ is two short lines; Star Rites tiers read "500 more pulls: pick a prize".
 A LYING iPad (`min-aspect-ratio:11/9`, `max-height:950px`, `min-width:900px`; CSS "A lying iPad, wide rooms"): the upgrade rooms (`.wg-room`), companions, Pets (Formation,
 Gallery, Badge, Evolve), Wonder Album and Upgrade Hall use a stage up to 146dvh wide with the figure on the left and the panel on the right. Before, the pet had vanished from
 Formation and the elf / relics were a few pixels high. RULE: look at a new room at 1180 x 760 too; a new upgrade room built as `.wg-room` gets the layout for free.
+
+## Timed events, and a new hero followed to Lv. 30 (2026-12-25)
+Everything that opens by the clock was entered with a shifted clock (scratch `flow.js`: steps + `__at(iso)`): Cloud War, Gathering, Forgotten Realm, Oath ceremony + parade, Star Duel
+from qualification to the season's end. The guild and ~65 event pages were also swept with an empty wallet. A new hero then followed the home next-task line by itself (scratch `walk.js`).
+- `:not(.bw-pop)` rules had been dead since every dialog got `bw-pop` (2026-12-18): Star Duel, Totem War and record lists were grey and unreadable. They are `.bw-pop` now. Never write `:not(.bw-pop)`.
+- Cloud War and Sky Rally fights always start on Auto (without it she stood there and was beaten); switching Auto off there does not change the dungeon setting.
+- Guardian Hunt never opens on a Try-out already beaten today and moves on when a harder guardian has opened (`lobbyFresh`).
+- THE GEAR GAP: "Equip best" lived only on the unreachable v301 page, so a new hero wore starting gear with 80 better pieces in the bag. The Bag has "Equip best n" on the figure (`gearBetter`, cached),
+  a red dot on the dock, and the next-task line leads there first (`gearStep` in nexttask.js): put on better gear, feed spare gear (bag nearly full), enhance (lowest piece under .6 x level and ten
+  steps affordable), then the day's tasks. Two taps took a Lv. 20 hero from 602K to 948K power.
+- Leaving the Sky Arena in the middle of a battle left Challenge dead until a reload (`ladderBusy`); `ladderRoom` clears it. Every other timed scene was left half-way too (scratch `leave.js`): fine.
+- THE LINE THAT VANISHED: `NextTask.usable` only understood `go(..)`; after the easy tasks it chose "Search the Titan tomb" (Lv. 650), and `homeHideLocked` then removed the whole next-task line, every day, for
+  every hero below 650. It now asks `unlockOfCall` (unlocks.js) about any opener, home never hides `.nt-line`, and test.mjs walks the day at ten levels.
+- Daily Must-Do: a chest that is ready says "Open"; rows of locked systems stand last. No pack offers before Lv. 10. Toasts on home stand high, not over the next-task line.

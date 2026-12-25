@@ -118,7 +118,17 @@ function equipmentAction(uid,action,expected){if(gearActionLock)return;if(action
 // Gear Power on cards (2026-12-20): the piece's stats through the hero's combat-formula power (wgCP), like the plate. detail().power stays
 // the quick sort / auto-equip score.
 function gearCP(d){try{return typeof wgCP==='function'&&d&&d.total?wgCP(d.total):d?.power||0}catch(e){return d?.power||0}}
-function autoEquipBest(){const r=eqRules(),eq=r.state(S),changed=new Set();for(let pass=0;pass<3;pass++){let improved=false;for(const slot of r.slots){let bestUid=eq.equipped[slot.id],bestPower=r.stats({...S,equipment:eq}).power;for(const candidate of eq.items.filter(i=>!i.stored&&r.catalog[i.template].tier<=r.unlockedTier(S)&&r.catalog[i.template].slot===slot.id)){const cur=eq.items.find(e=>e.uid===eq.equipped[slot.id]),sw=r.enhanceSwap(cur,candidate),items=sw?eq.items.map(e=>e===candidate?{...e,enhance:sw[0]}:e===cur?{...e,enhance:sw[1]}:e):eq.items;const power=r.stats({...S,equipment:{...eq,items,equipped:{...eq.equipped,[slot.id]:candidate.uid}}}).power;if(power>bestPower){bestPower=power;bestUid=candidate.uid}}if(bestUid!==eq.equipped[slot.id]){r.enhanceMove(eq.items.find(e=>e.uid===eq.equipped[slot.id]),eq.items.find(e=>e.uid===bestUid));eq.equipped[slot.id]=bestUid;changed.add(slot.id);improved=true}}if(!improved)break}if(changed.size){S.equipment=eq;save();bag();toast(changed.size+' equipment slots improved')}else {const locked=eq.items.filter(i=>!i.stored&&r.catalog[i.template].tier>r.unlockedTier(S)).map(i=>r.catalog[i.template].tier);toast(locked.length?'Best available gear equipped. T'+Math.min(...locked)+' requires Lv. '+r.requiredLevel(Math.min(...locked))+'.':'Your strongest items are already equipped')}}
+// How many slots have a spare piece that would make her stronger (cached: asked on every home and Bag render).
+let gearBetterKey='',gearBetterN=0,bestFrom=0;
+function gearBetter(){
+ const r=eqRules(),eq=r.state(S),open=r.unlockedTier(S),key=[eq.items.length,eq.items.at(-1)?.uid,open,Object.values(eq.equipped).join('.'),eq.items.filter(e=>e.stored).length].join('|');
+ if(key===gearBetterKey)return gearBetterN;
+ let n=0;const base=r.stats(S).power;
+ for(const slot of r.slots){const cur=eq.items.find(e=>e.uid===eq.equipped[slot.id]),with_=e=>{const sw=r.enhanceSwap(cur,e);return sw?{...e,enhance:sw[0]}:e};
+  const best=eq.items.filter(e=>!e.stored&&e!==cur&&r.catalog[e.template].slot===slot.id&&r.catalog[e.template].tier<=open).map(e=>[r.detail(with_(e)).power,e]).sort((a,b)=>b[0]-a[0])[0];if(!best)continue;
+  const e=best[1],items=eq.items.map(x=>x===e?with_(e):x);if(r.stats({...S,equipment:{...eq,items,equipped:{...eq.equipped,[slot.id]:e.uid}}}).power>base)n++}
+ gearBetterKey=key;return gearBetterN=n}
+function autoEquipBest(){const r=eqRules(),eq=r.state(S),changed=new Set();for(let pass=0;pass<3;pass++){let improved=false;for(const slot of r.slots){let bestUid=eq.equipped[slot.id],bestPower=r.stats({...S,equipment:eq}).power;for(const candidate of eq.items.filter(i=>!i.stored&&r.catalog[i.template].tier<=r.unlockedTier(S)&&r.catalog[i.template].slot===slot.id)){const cur=eq.items.find(e=>e.uid===eq.equipped[slot.id]),sw=r.enhanceSwap(cur,candidate),items=sw?eq.items.map(e=>e===candidate?{...e,enhance:sw[0]}:e===cur?{...e,enhance:sw[1]}:e):eq.items;const power=r.stats({...S,equipment:{...eq,items,equipped:{...eq.equipped,[slot.id]:candidate.uid}}}).power;if(power>bestPower){bestPower=power;bestUid=candidate.uid}}if(bestUid!==eq.equipped[slot.id]){r.enhanceMove(eq.items.find(e=>e.uid===eq.equipped[slot.id]),eq.items.find(e=>e.uid===bestUid));eq.equipped[slot.id]=bestUid;changed.add(slot.id);improved=true}}if(!improved)break}if(changed.size){S.equipment=eq;gearBetterKey='';save();if(screen==='cityBag')cityBag();else bag();toast(changed.size+(changed.size>1?' better pieces on':' better piece on')+(bestFrom?' · ⚔ +'+fmt(Math.max(0,Math.round(stats().power)-bestFrom)):''))}else {const locked=eq.items.filter(i=>!i.stored&&r.catalog[i.template].tier>r.unlockedTier(S)).map(i=>r.catalog[i.template].tier);toast(locked.length?'Best available gear equipped. T'+Math.min(...locked)+' requires Lv. '+r.requiredLevel(Math.min(...locked))+'.':'Your strongest items are already equipped')}}
 function confirmSalvage(uid){const r=eqRules(),eq=r.state(S),entry=eq.items.find(i=>i.uid===uid);if(!entry||r.equipped(eq,uid))return;const t=r.catalog[entry.template];modal(`<p class="eyebrow">SALVAGE SPARE EQUIPMENT</p><h2>${t.name}</h2><p>This spare item will become ${3+t.grade*3+entry.enhance} enhancement crystals and ${50*(t.grade+1)} gold. Socketed gems and ${entry.stars} star shards are recovered.</p><p class="rules">This item will be removed. Equipped items are protected.</p><button onclick="openEquipment(${uid})">Keep item</button> <button class="primary" onclick="salvageEquipment(${uid})">Salvage this item</button>`)}
 function salvageEquipment(uid){if(gearActionLock)return;gearActionLock=true;try{const result=eqRules().salvage(S,uid);if(!result.ok){toast(result.error);return}save();$('#modal').close();refreshEquipmentSurface();toast('Spare equipment salvaged')}finally{setTimeout(()=>gearActionLock=false,220)}}
 function equipmentGift(){const r=eqRules(),eq=r.state(S);S.equipment=eq;eq.materials.stone+=100;eq.materials.shard+=30;eq.materials.gem+=6;eq.materials.essence+=20;r.addDrop(S,3);save();bag();toast('Test chest: crystals, shards, gems, essence and one Epic item')}
@@ -380,7 +390,7 @@ function cityBag(){
  const rails=start=>r.slots.slice(start,start+5).map(slot=>loadoutCell(eq,slot)).join('');
  const things=bagThings(cityBagFilter,'bag',true,cityBagOrder),petTab=cityBagFilter==='Pet';
  $('#main').innerHTML=`<section class="satchel"><div class="satchel-top"><strong>Bag</strong>${satchelWallet()}</div><h1>Lv. ${level()} &nbsp;${esc(heroNm())}</h1>
- <div class="satchel-stage"><div class="satchel-rail">${rails(0)}</div><div class="satchel-model"><div class="satchel-wings">${artImage(S.wings,'')}</div><img src="${reinaLookPath(false)}" alt="Reina"></div><div class="satchel-rail">${rails(5)}</div></div>
+ <div class="satchel-stage"><div class="satchel-rail">${rails(0)}</div><div class="satchel-model"><div class="satchel-wings">${artImage(S.wings,'')}</div><img src="${reinaLookPath(false)}" alt="Reina">${gearBetter()?`<button class="bag-best" onclick="bestFrom=Math.round(stats().power);autoEquipBest();bestFrom=0">${denPlain}Equip best<i>${gearBetter()}</i></button>`:''}</div><div class="satchel-rail">${rails(5)}</div></div>
  <div class="satchel-actions${typeof Grace!=='undefined'?' gr6':''}"><button class="bag-slottile bst-w" aria-label="Equipped wings" onclick="chooseSectionPage('wings')">${artImage(S.wings,'')}</button>${typeof Grace!=='undefined'?graceTile():''}${[['gem','Gem','gem'],['star','Star','star'],['equipment','Enhance','enhance']].map(([i,n,k])=>`<button class="gb-btn" onclick="gearBonusPop('${k}')">${uiIcon(i)}${n}<em>Lv. ${eqRules().gearBonusRow(S,k)}</em></button>`).join('')}<button class="bag-slottile bst-p" aria-label="Equipped pet" onclick="selectedPetId=S.dragon;chooseSectionPage('collection')">${dragonSVG(pet)}</button></div>
  <div class="satchel-tabs">${bagTabs.map(t=>`<button aria-pressed="${t===cityBagFilter}" onclick="cityBagFilter='${t}';cityBag()">${denPlain}${t}</button>`).join('')}</div>
  <div class="satchel-scroll"><div class="satchel-grid">${bagPad(things.map(t=>t.gear?equipmentCell(t.gear):bagTile(t,"bagOpen('"+t.key+"')")))}</div></div>
@@ -434,9 +444,10 @@ function devourPop(tier){
  const r=WonderGear;if(tier!==undefined){devourTier=+tier;devourSel=null}
  const all=r.devourable(S),tiers=[...new Set(all.map(e=>r.catalog[e.template].tier))].sort((a,b)=>b-a);if(!tiers.includes(devourTier))devourTier=0;
  const list=all.filter(e=>!devourTier||r.catalog[e.template].tier===devourTier).sort((a,b)=>r.catalog[b.template].tier-r.catalog[a.template].tier||r.gearOrder(r.gearRank(b))-r.gearOrder(r.gearRank(a))||a.uid-b.uid);
- if(devourSel===null)devourSel=list.filter(e=>r.gearFood(r.gearRank(e))).map(e=>e.uid);devourSel=devourSel.filter(id=>list.some(e=>e.uid===id));
+ if(devourSel===null)devourSel=list.filter(e=>r.gearFood(r.gearRank(e))&&r.catalog[e.template].tier<=r.unlockedTier(S)).map(e=>e.uid);   // pieces to grow into stay unticked
+ devourSel=devourSel.filter(id=>list.some(e=>e.uid===id));
  const exp=list.filter(e=>devourSel.includes(e.uid)).reduce((n,e)=>n+r.devourWorth(e),0);
- popup(`<div class="dv-card"><h2>Devour Gear</h2><div class="dv-top"><select aria-label="Tier" onchange="devourPop(this.value)"><option value="0">Any tier</option>${tiers.map(t=>`<option value="${t}" ${t===devourTier?'selected':''}>T${t}</option>`).join('')}</select><small>Ticked: Blue, Purple and 1-Star Orange. Orange (2★) and finer are crafting stock; Relic and above cannot be devoured.</small></div>`
+ popup(`<div class="dv-card"><h2>Devour Gear</h2><div class="dv-top"><select aria-label="Tier" onchange="devourPop(this.value)"><option value="0">Any tier</option>${tiers.map(t=>`<option value="${t}" ${t===devourTier?'selected':''}>T${t}</option>`).join('')}</select><small>Ticked pieces are safe to feed. Orange ★2 is for crafting.</small></div>`
   +(list.length?`<div class="dv-grid">${list.map(e=>equipmentCell(e,{act:'devourTick('+e.uid+')',pressed:devourSel.includes(e.uid)})).join('')}</div>`:'<p class="dv-none">No spare equipment of this tier.</p>')
   +`<p class="dv-exp">Devour EXP: <b>${fmt(exp)}</b> · ${devourSel.length} chosen</p><button class="dv-go" onclick="devourGo()" ${devourSel.length?'':'disabled'}>${denPlain}Start to Devour</button></div>`);
  $('#modal')?.classList.add('dv-pop');
@@ -460,7 +471,7 @@ function cityDevour(){
  $('#main').innerHTML=`<section class="satchel maw-room"><div class="satchel-top"><strong>Devour</strong>${satchelWallet()}</div>
  <div class="maw-stage"><button class="maw-help" aria-label="How Devour works" onclick="devourInfo()">${denPlain}?</button><img class="maw-pic" src="${artPath('comp-bag-maw')}" alt="Glimmer Maw"><div class="maw-info"><h2>Glimmer Maw <b>Lv. ${st.level}${after>st.level?' → '+after:''}</b></h2><div class="maw-bar"><i style="width:${st.need?Math.min(100,st.into/st.need*100):100}%"></i>${gain&&st.need?`<u style="width:${Math.min(100,(st.into+gain)/st.need*100)}%"></u>`:''}<span>${st.need?fmt(st.into)+(gain?' + '+fmt(gain):'')+' / '+fmt(st.need):'Highest level'}</span></div><div class="maw-stats">${stat('attack','ATK',bonus.attack,r.devourStep.attack)}${stat('health','HP',bonus.health,r.devourStep.health)}${stat('defense','DEF',bonus.defense,r.devourStep.defense)}<span>${uiIcon('attack')}Stats Bonus <b>+${bonus.attackPercent||0}%</b>${after>st.level?`<em>+${Math.round(r.devourPct*(after-st.level)*100)/100}%</em>`:''}</span></div><button class="maw-auto" aria-pressed="${!!S.autoDevour}" onclick="devourAuto()">${denPlain}<i></i>Auto devour</button></div></div>
  <div class="satchel-scroll">${spare.length?`<div class="satchel-grid">${bagPad(spare.map(e=>equipmentCell(e,{act:'devourToggle('+e.uid+')',pressed:devourPicks.includes(e.uid)})),16)}</div>`:'<p class="maw-none">No spare equipment in the bag. Dungeon guardians and chests drop more.</p>'}</div>
- <div class="satchel-foot"><span>Chosen: ${devourPicks.length} · +${fmt(gain)} Maw EXP</span><button onclick="devourPop(0)" ${spare.length?'':'disabled'}>Devour Gear</button><button onclick="devourFeed()" ${devourPicks.length?'':'disabled'}>Devour</button></div>
+ <div class="satchel-foot"><span>Chosen: ${devourPicks.length} · +${fmt(gain)} Maw EXP</span><button onclick="devourPop(0)" ${spare.length?'':'disabled'}>${denPlain}Choose</button><button onclick="devourFeed()" ${devourPicks.length?'':'disabled'}>${denPlain}Devour</button></div>
  ${satchelNav('Devour')}</section>`;
 }
 
@@ -1181,9 +1192,9 @@ function duelInfo(tab){
 }
 function duelInspirePop(){
  const r=WonderGear,R=r.duelRules,v=r.duelState(S);
- popup(`<h2>Inspiration</h2><div class="duel-insp"><p>Each inspiration gives Reina <b>${R.inspStep}%</b> DMG Reduction for this season.</p><p>Current DMG Reduction: <b>${v.insp*R.inspStep}%</b> (Cap: ${R.inspMax*R.inspStep}%)</p><p>Prism Inspiration: <b>${R.inspCost}</b> ${uiIcon('prism')} / time</p>
- <label class="duel-auto"><button class="soc-check" aria-pressed="${v.auto}" onclick="WonderGear.duelAuto(S,${!v.auto});save();duelInspirePop()">${denPlain}</button>Auto maximize inspirations for the season</label></div>
- <div class="den-actions"><button class="duel-blue" ${v.insp<R.inspMax?'':'disabled'} onclick="duelInspireNow(${R.inspMax})">${denPlain}Quick Inspiration</button><button class="den-gold" ${v.insp<R.inspMax?'':'disabled'} onclick="duelInspireNow(1)">${denPlain}Inspire ${v.insp}/${R.inspMax}</button></div>`);
+ popup(`<h2>Inspiration</h2><div class="duel-insp"><p>Each one: <b>${R.inspStep}%</b> less damage taken this season.</p><p>Now <b>${v.insp*R.inspStep}%</b> of ${R.inspMax*R.inspStep}% · ${uiIcon('prism')} <b>${R.inspCost}</b> each</p>
+ <label class="duel-auto"><button class="soc-check" aria-pressed="${v.auto}" onclick="WonderGear.duelAuto(S,${!v.auto});save();duelInspirePop()">${denPlain}</button>Always buy all of them</label></div>
+ <div class="den-actions"><button class="duel-blue" ${v.insp<R.inspMax?'':'disabled'} onclick="duelInspireNow(${R.inspMax})">${denPlain}Buy all</button><button class="den-gold" ${v.insp<R.inspMax?'':'disabled'} onclick="duelInspireNow(1)">${denPlain}Inspire ${v.insp}/${R.inspMax}</button></div>`);
 }
 function duelInspireNow(n){if(WonderGear.duelInspire(S,n)){save();duelInspirePop();cityContest()}else toast('Not enough prisms, or the cap is reached.')}
 function duelRankPop(){
@@ -1271,7 +1282,7 @@ function duelBigTabs(pk,v,R){
  if(duelTab==='Peak'){
   const mine=pk.inn?0:-1;if(duelPeakGroup===null)duelPeakGroup=mine>=0?0:0;const g=duelPeakGroup;
   const canMatch=v.stage==='peak'&&pk.myRound>=0&&pk.myRound<3;
-  return {main:`<div class="duel-ghead"><b>Group ${g+1}</b><small>${pk.inn?pk.meAlive?'You fight in Group 1 · HP '+v.php+'%':'You are out of the Peak Game':'Tap a player to bet or guess the champion'}</small></div>${duelBoard(pk,g)}`,
+  return {main:`<div class="duel-ghead"><b>Group ${g+1}</b><small>${pk.inn?pk.meAlive?'You fight in Group 1 · HP '+v.php+'%':'You are out of the Peak Game':'Tap a player to bet'}</small></div>${duelBoard(pk,g)}`,
    bar:`<div class="duel-gtabs">${[0,1,2,3].map(i=>`<button ${i===g?'aria-current="page"':''} onclick="duelPeakGroup=${i};cityContest()">${denPlain}Group ${i+1}</button>`).join('')}</div>`,canMatch};
  }
  const semis=pk.rounds[3],fin=pk.rounds[4],w=m=>m?.win??null;
@@ -1282,7 +1293,7 @@ function duelBigTabs(pk,v,R){
  return {main:`<div class="duel-ult">${fig(finalists[0],'l')}${fig(finalists[1],'r')}
   <div class="duel-band"><span>${duelFace(pk,finalists[0])}<b>${finalists[0]===null?'Undetermined':duelWho(pk,finalists[0])}</b></span><i>VS</i><span><b>${finalists[1]===null?'Undetermined':duelWho(pk,finalists[1])}</b>${duelFace(pk,finalists[1])}</span></div></div>`,
   bar:`<div class="duel-panel duel-champ"><h3>Champ Betting<button class="duel-q" onclick="duelInfo('Peak')">${denPlain}?</button></h3><p>Successful guess wins: ${uiIcon('gold')} <b>${fmt(R.guessPay)}</b></p><p>Your bet is on: <b>${v.guess===undefined?'—':duelWho(pk,v.guess)}</b></p>
-  ${semis?`<p class="duel-semis">Semi-finals: ${semis.matches.map(m=>duelWho(pk,m.a)+' vs '+duelWho(pk,m.b)+(m.win!==null?' → '+duelWho(pk,m.win):'')).join(' · ')}</p>`:'<p class="duel-semis">The four group winners of the Peak Game meet here: semi-finals, then the final.</p>'}</div>`,canMatch,champBtn:true};
+  ${semis?`<p class="duel-semis">${semis.matches.map(m=>[m.a,m.b].map(k=>m.win===k?'<b>'+duelWho(pk,k)+' ✓</b>':duelWho(pk,k)).join(' vs ')).join('<br>')}</p>`:'<p class="duel-semis">The four group winners of the Peak Game meet here: semi-finals, then the final.</p>'}</div>`,canMatch,champBtn:true};
 }
 function duelRoom(){
  const r=WonderGear,R=r.duelRules;warArtVars();bagArtVars();
@@ -1293,7 +1304,7 @@ function duelRoom(){
  if(duelTab==='Qualification'){
   canMatch=v.stage==='qual'&&v.n<R.matches&&v.hp>0;matchNote=v.stage!=='qual'?'Closed':v.n>=R.matches?'Done':v.hp<=0?'Rest':'';
   panel=`<h3>Qualification <small>Top ${R.promote} go on</small><button class="duel-q" onclick="duelInfo('Qualification')">${denPlain}?</button></h3>
-  <div class="duel-stats"><span>Current Ranking:</span><b>${q.rank||'—'}</b><span>Remaining attempts:</span><b>${R.matches-v.n}</b><span>Match Points:</span><b>${v.pts}</b><span>Win Rate:</span><b>${v.n?Math.round(v.w/v.n*100):0}%</b></div>
+  <div class="duel-stats"><span>Your place:</span><b>${q.rank||'—'}</b><span>Fights left:</span><b>${R.matches-v.n}</b><span>Match Points:</span><b>${v.pts}</b><span>Win Rate:</span><b>${v.n?Math.round(v.w/v.n*100):0}%</b></div>
   <i class="gld-bar duel-hp"><u style="width:${v.hp}%"></u><em>HP today ${v.hp}%</em></i>
   <div class="duel-part"><span>Participation Rewards</span>${Object.entries(r.duelPart).map(([id,n])=>`<span class="bag-gain" style="--rarity:${bagHue(r.bagItemById[id].rarity)}">${bagIcon(id)}<b>×${n}</b></span>`).join('')}</div>`;
  }else if(duelTab==='Group'){
@@ -1310,7 +1321,7 @@ function duelRoom(){
   $('#main').innerHTML=`<section class="satchel duel-room duel-big duel-t-${duelTab.toLowerCase()}" style="background-image:url('${artPath('comp-war-field')}')">
   <div class="duel-time duel-count" data-to="${to}">${label}: <b></b><button class="duel-q" onclick="duelInfo('Peak')">${denPlain}?</button></div>
   ${big.main}${big.bar}
-  <div class="duel-acts">${tool(warIcon(3),'Inspire '+v.insp+'/'+R.inspMax,'duelInspirePop()')}${big.champBtn?`<button class="den-gold duel-match" onclick="duelChampPop()">${denPlain}Champ Betting</button>`:`<button class="den-gold duel-match" ${big.canMatch?'':'disabled'} onclick="duelMatch()">${denPlain}${big.canMatch?'Match':pk.inn?pk.meAlive?'Wait':'Out':'Watch'}</button>`}${big.champBtn&&big.canMatch?`<button class="den-gold duel-match" onclick="duelMatch()">${denPlain}Match</button>`:tool(bagIcon('chest3'),'Rewards','duelRewardsPop()')}${tool(warIcon(7),'Record','duelRecordPop()')}</div>
+  <div class="duel-acts">${tool(warIcon(3),'Inspire '+v.insp+'/'+R.inspMax,'duelInspirePop()')}${big.champBtn?`<button class="den-gold duel-match" ${v.day<=R.peakDay&&!pk.rounds[3]?.revealed?'':'disabled'} onclick="duelChampPop()">${denPlain}${v.day<=R.peakDay&&!pk.rounds[3]?.revealed?'Champ Betting':'Bets closed'}</button>`:`<button class="den-gold duel-match" ${big.canMatch?'':'disabled'} onclick="duelMatch()">${denPlain}${big.canMatch?'Match':pk.inn?pk.meAlive?'Wait':'Out':'Watch'}</button>`}${big.champBtn&&big.canMatch?`<button class="den-gold duel-match" onclick="duelMatch()">${denPlain}Match</button>`:tool(bagIcon('chest3'),'Rewards','duelRewardsPop()')}${tool(warIcon(7),'Record','duelRecordPop()')}</div>
   ${nav}</section>`;duelClockOn();return;
  }
  $('#main').innerHTML=`<section class="satchel duel-room duel-t-${duelTab.toLowerCase()}" style="background-image:url('${artPath('comp-war-field')}')">

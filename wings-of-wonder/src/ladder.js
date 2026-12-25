@@ -198,6 +198,7 @@ function ladderTick() {
   el.textContent = ms ? ladderClockText(ms) : 'Challenges full';
 }
 function ladderRoom(tabs) {
+  if (ladderBusy && !$('.ar-duel')) { clearTimeout(ladderTimer); ladderBusy = false; ladderPending = null; }   // she left in the middle of a battle: without this Challenge stayed dead
   if (ladderPage === 'shop') return ladderShopPage(tabs);
   const v = ladderState(), power = stats().power, me = Ladder.rankOf(v.pts), rivals = Ladder.rivals(S);
   if (!rivals[ladderPick]) { let best = 0; rivals.forEach((f, k) => { if (Ladder.odds(S, f, power) > Ladder.odds(S, rivals[best], power)) best = k; }); ladderPick = best; }  // new rivals: the best chance is chosen first
@@ -226,7 +227,7 @@ function ladderRoom(tabs) {
 }
 // The duel: both fighters, health bars that drain with hits for about three seconds, then the result window.
 function ladderGo() {
-  if (ladderBusy) return;
+  if (ladderBusy && $('.ar-duel')) return;   // left in the middle of a battle: that battle is over, a new one may start
   const v = ladderState(); if (v.att < 1) return ladderBuyPop();
   const f = Ladder.rivals(S)[ladderPick]; if (!f) return;
   const power = stats().power, show = Ladder.showFight(S, f, power), lv = WonderProgress.level(S.xp || 0), res = Ladder.fight(S, f.i, power); if (!res) return;

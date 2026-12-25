@@ -458,7 +458,7 @@ function loginPopsStart() {
 // whoever enters must pay; we need not copy that): the day picks among the offers still on sale (Triple Treat, Weekly Packs, Stone Pack).
 function loginOffer(now = Date.now()) {
   const day = Math.floor(now / 864e5); let seen = 0; try { seen = +localStorage.getItem('wow-login-offer') || 0; } catch (e) {}
-  if (seen === day) return [];
+  if (seen === day || WonderProgress.level(S.xp) < FIRST_POP_LV) return [];   // no offers in the first levels
   const all = ['cache', 'weekly', 'stone'].filter(k => k === 'cache' ? !Topup.allBought(S) : k === 'weekly' ? Topup.weekly.some(w => Topup.left(S, w.id)) : !Topup.stoneWeeks(S).find(x => x.ago === 0)?.bought);
   if (!all.length) return [];
   try { localStorage.setItem('wow-login-offer', String(day)); } catch (e) {}
