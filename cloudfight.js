@@ -13,7 +13,7 @@ const CLOUD_DEF_F={Guard:.8,Elite:1,Boss:1.2};// strength of the defender agains
 // Open windows and the daily reward limits (gear-data.js cloudWin / cloudKill), as the player reads them.
 const cloudLocal=ms=>new Date(ms).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
 const cloudHms=ms=>{const n=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(n/3600),m=Math.floor(n%3600/60);return h?h+'h '+String(m).padStart(2,'0')+'m':m+'m '+String(n%60).padStart(2,'0')+'s'};
-function cloudWinLabel(){const w=WonderGear.cloudWin(),now=Date.now();return w.open?'Open · closes in '+cloudHms(w.end-now):'Closed · opens at '+cloudLocal(w.next)+' (in '+cloudHms(w.next-now)+')'}
+function cloudWinLabel(){const w=WonderGear.cloudWin(),now=Date.now();if(window.innerWidth<=560)return w.open?'closes in '+cloudHms(w.end-now):'opens '+cloudLocal(w.next);return w.open?'Open · closes in '+cloudHms(w.end-now):'Closed · opens at '+cloudLocal(w.next)+' (in '+cloudHms(w.next-now)+')'}
 function cloudWinTimes(){const d=Math.floor(Date.now()/864e5)*864e5;return WonderGear.cloudWindows.map(([h,m])=>cloudLocal(d+h*36e5)+'–'+cloudLocal(d+h*36e5+m*6e4)).join(' · ')}
 const CLOUD_ROLE_WORD={Boss:'golden bosses',Elite:'purple elites',Guard:'blue guards'};
 function cloudRewardLine(role){const n=WonderGear.cloudState(S).rk[role]||0,cap=WonderGear.cloudRewardCap[role];return `Rewards today <b class="${n>=cap?'cw-capped':''}">${n}/${cap}</b> ${CLOUD_ROLE_WORD[role]}`}

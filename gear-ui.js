@@ -1266,7 +1266,7 @@ function duelRoom(){
  let panel='',canMatch=false,matchNote='';
  if(duelTab==='Qualification'){
   canMatch=v.stage==='qual'&&v.n<R.matches&&v.hp>0;matchNote=v.stage!=='qual'?'Closed':v.n>=R.matches?'Done':v.hp<=0?'Rest':'';
-  panel=`<h3>Current Ranking: ${q.rank?'No.'+q.rank:'—'} <small>(Top ${R.promote} can be promoted)</small><button class="duel-q" onclick="duelInfo('Qualification')">${denPlain}?</button></h3>
+  panel=`<h3>Qualification <small>Top ${R.promote} go on</small><button class="duel-q" onclick="duelInfo('Qualification')">${denPlain}?</button></h3>
   <div class="duel-stats"><span>Current Ranking:</span><b>${q.rank||'—'}</b><span>Remaining attempts:</span><b>${R.matches-v.n}</b><span>Match Points:</span><b>${v.pts}</b><span>Win Rate:</span><b>${v.n?Math.round(v.w/v.n*100):0}%</b></div>
   <i class="gld-bar duel-hp"><u style="width:${v.hp}%"></u><em>HP today ${v.hp}%</em></i>
   <div class="duel-part"><span>Participation Rewards</span>${Object.entries(r.duelPart).map(([id,n])=>`<span class="bag-gain" style="--rarity:${bagHue(r.bagItemById[id].rarity)}">${bagIcon(id)}<b>×${n}</b></span>`).join('')}</div>`;

@@ -337,7 +337,7 @@ function rcDraw(cv, now, dt) {
   if (rc.duo) { c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#fffdf6'; c.fillRect(0, ph / 2 - 3 * dpr, pw, 6 * dpr); }
 }
 function rcView(c, [vx, vy, vw, vh], i, now, dt) {
-  const trk = rc.trk, car = rc.cars[i], p = Racers.pos(trk, car), k = vw / RC_VIEW, W = RC_VIEW, H = vh / k, T = now / 1000;
+  const trk = rc.trk, car = rc.cars[i], p = Racers.pos(trk, car), W = RC_VIEW * (vw < vh * .8 ? .72 : 1) /* a phone held upright sees a shorter, bigger piece of the track */, k = vw / W, H = vh / k, T = now / 1000;
   const tx = p.x - W * .3, ty = p.y - H * .58;
   car.cam = car.cam ? { x: car.cam.x + (tx - car.cam.x) * Math.min(1, dt * 6), y: car.cam.y + (ty - car.cam.y) * Math.min(1, dt * 3) } : { x: tx, y: ty };
   const cx = car.cam.x, cy = car.cam.y;

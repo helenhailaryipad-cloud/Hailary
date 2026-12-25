@@ -350,7 +350,7 @@ crawlList(g);crawlInfo(g);const route=$('#dungeonRoute');if(route)paintGameHTML(
 // Boss List beside the skill wheel (the reference's fight shows its bosses and the energy): the three halls of this run
 // with their guardians (Defeated / Fighting / Hall n) and, in Guardian Hunt, the energy chip.
 function crawlList(g){if(!$('#crawlList'))return;if(g.mode==='cloud'){cloudCrawlList(g);return}if(g.mode==='wboss'){rallyList(g);return}const rows=CRAWL_ROOMS.map((label,i)=>{const done=i<g.stage||i===g.stage&&(g.enemy.hp<=0||g.crawl.exitReady),st=done?'done':i===g.stage?'now':'next',name=g.dungeon?.enemy?.[i]||label;
- return `<div class="cl-row ${st}"><b>${i===2?'Boss · ':''}${name}</b><span>${st==='done'?'Defeated':st==='now'?'Fighting':'Hall '+(i+1)}</span></div>`}).join('');
+ return `<div class="cl-row ${st}"><b>${i===2?'Boss · ':''}${name}</b><span>${st==='done'?'Defeated':st==='now'?'Fighting':'<u>Hall </u>'+(i+1)}</span></div>`}).join('');
  const en=g.mode==='dungeon'&&typeof energyChip==='function'&&typeof S!=='undefined'&&S.adventure?`<div class="cl-en"><span>Energy</span>${energyChip()}</div>`:'';
  paintGameHTML('#crawlList',`<div class="cl-head">Boss List</div>${rows}${en}`)}
 // Info under the fight (user 2026-12-11: "besides the fight we have no chat and no information"): the day's task for this
@@ -445,7 +445,7 @@ function crawlNumber(c,p){
 function drawPetUlt(c,g,LH,OY){
  const u=g.ult;if(!u)return;const t=g.clock-u.at;if(t<0||t>PET_ULT_S)return;
  const ease=x=>1-Math.pow(1-Math.max(0,Math.min(1,x)),3),slide=motionAllowed()?(1-ease(t/.3))*760:0,fade=t>PET_ULT_S-.35?(PET_ULT_S-t)/.35:1;
- const cy=Math.max(PET_ULT_Y,OY+55),rgb=petEvoRgba(u.col,1).slice(5,-3);
+ const cy=Math.max(PET_ULT_Y,8+62*crawlHudK()+60,OY+55),rgb=petEvoRgba(u.col,1).slice(5,-3);
  c.save();c.globalAlpha=Math.max(0,fade);c.translate(slide,0);
  // ribbon
  c.beginPath();c.moveTo(70,cy-30);c.lineTo(690,cy-40);c.lineTo(690,cy+36);c.lineTo(40,cy+30);c.closePath();
@@ -464,11 +464,13 @@ function drawPetUlt(c,g,LH,OY){
 // the hero card (face, level, HP, shield) and the hall card (room, guardian, boss bar).
 function crawlCard(C,X,Y,w,h,r){bakeDraw(C,'card'+[w,h,r],X-14,Y-14,w+28,h+30,c=>{const x=X,y=Y;c.save();c.shadowColor='#2a4a7a40';c.shadowBlur=10;c.shadowOffsetY=2;c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h);const f=c.createLinearGradient(0,y,0,y+h);f.addColorStop(0,'#fffdf6f2');f.addColorStop(1,'#f8ecd2f0');c.fillStyle=f;c.fill();c.restore();c.save();c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h);c.strokeStyle='#e2bf6e';c.lineWidth=2;c.stroke();c.restore()})}
 function crawlBar(c,x,y,w,h,k,fill){c.save();c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,h/2);else c.rect(x,y,w,h);c.fillStyle='#ece2cc';c.fill();c.strokeStyle='#d9b768';c.lineWidth=1.5;c.stroke();c.clip();c.fillStyle=fill;c.fillRect(x,y,w*Math.max(0,Math.min(1,k)),h);c.restore()}
-function drawCrawlHud(c,g,color){const heroHealth=Math.max(0,Math.min(1,g.hp/g.maxhp));crawlCard(c,10,8,222,62,14);c.textAlign='left';(typeof heroSaber==='function'&&heroSaber()&&saberHudFace(c,40,31,46))||drawAtlasIcon(c,'hero',40,31,46);c.fillStyle='#7a4a12';c.font='bold 13px WonderStory';c.textAlign='center';c.fillText('Lv. '+level(),40,63);c.textAlign='left';c.fillStyle='#4a3010';c.font='bold 16px WonderStory';c.fillText('HP '+Math.ceil(Math.max(0,g.hp)).toLocaleString('en-US')+' / '+g.maxhp.toLocaleString('en-US'),71,31,151);crawlBar(c,71,40,150,13,heroHealth,heroHealth>.5?'#4cc46e':heroHealth>.25?'#f0a832':'#e5485e');if(g.maxshield>0)crawlBar(c,71,57,150,6,g.shield/g.maxshield,'#46b8e0');
+// On a narrow screen (phone) both cards are drawn crawlHudK() times bigger and the health is short (14.4M), else nobody can read them.
+function crawlHudK(){const cv=typeof document!=='undefined'?document.querySelector('#game'):null,w=+cv?.dataset?.cw||720;return Math.max(1,Math.min(1.58,620/w))}
+function drawCrawlHud(c,g,color){const K=crawlHudK(),big=K>1.15&&typeof WonderProgress!=='undefined',num=n=>big?WonderProgress.fmtBig(n):Math.ceil(n).toLocaleString('en-US'),heroHealth=Math.max(0,Math.min(1,g.hp/g.maxhp));c.save();c.translate(10*(1-K),8*(1-K));c.scale(K,K);crawlCard(c,10,8,222,62,14);c.textAlign='left';(typeof heroSaber==='function'&&heroSaber()&&saberHudFace(c,40,31,46))||drawAtlasIcon(c,'hero',40,31,46);c.fillStyle='#7a4a12';c.font='bold 13px WonderStory';c.textAlign='center';c.fillText('Lv. '+level(),40,63);c.textAlign='left';c.fillStyle='#4a3010';c.font='bold '+(big?17:16)+'px WonderStory';c.fillText('HP '+num(Math.max(0,g.hp))+' / '+num(g.maxhp),71,31,151);crawlBar(c,71,40,150,13,heroHealth,heroHealth>.5?'#4cc46e':heroHealth>.25?'#f0a832':'#e5485e');if(g.maxshield>0)crawlBar(c,71,57,150,6,g.shield/g.maxshield,'#46b8e0');c.restore();
  // Foe card mirrors hers at the right edge (user 2026-12-13 circled the centred hall card): name, HP bar, hall, foe's face.
- const fw=222,fx=720-10-fw,tx=720-71,boss=g.enemy.boss,foe=(boss?'BOSS · ':'')+g.enemy.name;crawlCard(c,fx,8,fw,62,14);crawlFoeFace(c,g,720-40,38,50);
+ c.save();c.translate(710*(1-K),8*(1-K));c.scale(K,K);const fw=222,fx=720-10-fw,tx=720-71,boss=g.enemy.boss,foe=(boss&&!big?'BOSS · ':'')+g.enemy.name;crawlCard(c,fx,8,fw,62,14);crawlFoeFace(c,g,720-40,38,50);
  c.textAlign='right';c.fillStyle=boss?'#a3302a':'#4a3010';c.font='bold 16px WonderStory';c.fillText(foe,tx,31,151);
- crawlBar(c,tx-150,40,150,13,g.enemy.hp/g.enemy.maxhp,boss?'#e5485e':'#f08a3c');c.fillStyle='#8a5a14';c.font='bold 12px WonderStory';c.fillText('HP '+Math.ceil(Math.max(0,g.enemy.hp)).toLocaleString('en-US')+' / '+g.enemy.maxhp.toLocaleString('en-US'),tx,66,150);c.textAlign='left'}
+ crawlBar(c,tx-150,40,150,13,g.enemy.hp/g.enemy.maxhp,boss?'#e5485e':'#f08a3c');c.fillStyle='#8a5a14';c.font='bold '+(big?14:12)+'px WonderStory';c.fillText('HP '+num(Math.max(0,g.enemy.hp))+' / '+num(g.enemy.maxhp),tx,66,150);c.textAlign='left';c.restore()}
 // The foe's head and shoulders in a round frame (its own animated sprite, still, clipped).
 function crawlFoeFace(c,g,x,y,size){const boss=g.enemy.boss,k=size*(boss?1.5/285:1.9/230);c.save();c.beginPath();c.arc(x,y,size/2,0,Math.PI*2);c.closePath();c.fillStyle='#f3e6c8';c.fill();c.clip();c.translate(x,y);c.scale(k,k);c.translate(-520,-(boss?215:222));try{drawDungeonCreature(c,{...g,clock:0,flash:0})}catch(e){}c.restore();c.save();c.beginPath();c.arc(x,y,size/2,0,Math.PI*2);c.lineWidth=2.5;c.strokeStyle=boss?'#e5485e':'#e8c46a';c.stroke();c.restore()}
 

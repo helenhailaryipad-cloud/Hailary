@@ -447,7 +447,7 @@ function huntTick() {
     while (p.hp >= Hunt.levelHp(p.base, p.cur)) { p.hp -= Hunt.levelHp(p.base, p.cur); huntBanner('Lv. ' + p.cur + ' has fallen!'); p.cur++; }
     if (pops) {
       const n = document.createElement('i'); n.className = 'sh-pop' + (h.crit ? ' crit' : ''); n.textContent = (h.crit ? 'Crit ' : '') + fmtN(h.dmg);
-      n.style.left = (38 + Math.random() * 30) + '%'; n.style.top = (22 + Math.random() * 26) + '%'; pops.appendChild(n); setTimeout(() => n.remove(), 1100);
+      n.style.left = (window.innerWidth <= 560 ? 26 + Math.random() * 26 : 38 + Math.random() * 30) + '%'; n.style.top = (22 + Math.random() * 26) + '%'; pops.appendChild(n); setTimeout(() => n.remove(), 1100);
     }
     const boss = document.querySelector('.sh-boss.fight'); if (boss) { boss.classList.remove('hit'); void boss.offsetWidth; boss.classList.add('hit'); }
     const me = document.querySelector('.sh-me'); if (me) { me.classList.remove('shot'); void me.offsetWidth; me.classList.add('shot'); }
