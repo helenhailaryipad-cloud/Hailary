@@ -6683,3 +6683,13 @@ User: "check the Sky Rally boss fight". Played with a shifted clock (`Date` repl
 - Hit flashes are spread over the foe's body, at most four, weaker (they added up to a white disc). STUNNED / THORNLASH stand under the foe, not behind the numbers.
 - Sky Rally: the panel's buttons are never rebuilt (`put` writes only changed pieces; a rebuilt button lost her tap), "Flies away in", ✓ once the 60 points are there. A fallen hero is pale with "Back in N s" and the fight goes on
   around her. Allies send small lights (menders to the hero), names sized by `crawlHudK()`. Result = short figures. Reward tiles three a row (iPad six). The home hint toast disappears when leaving home.
+
+## Dragon Merge to the very end; fights with other players on a phone (2026-12-25)
+User: "I had two 9s, but it threw me out or they do not join by themselves; everything must work to the end, with the win". Found: Collect ended the run at once without asking (also during the ending), a page reload lost the nest, twins
+looked touching while a small gap was left, "nest full" gave 2 seconds, and the result's second button opened the Castle Defense lobby.
+- Twins join as soon as they LOOK touching (`MERGE_EGG_FIT` x the radii); nest full = red line + 3 s (`MERGE_FULL_S`). Finale 4.2 s (`MERGE_FINALE_S`, `stepMergeFinale`, `drawMergeFinale`): the other eggs burst one after another, the dragon
+  egg floats to the middle and grows, "Celestial Dragon!", then the result; nothing can end it as a loss any more (`endMerge`: a finale is always a win).
+- The nest is kept: optional save `S.mergeRun` (`mergeKeep` every 6 s at most, on hiding the page and on leaving; `mergeRunOk`); coming back asks Continue / New game. Collect asks first (`mergeCollectAsk`).
+- Measured with a careless bot (about half or more of the drops at random): upright nest 37 of 37 wins, lying nest 20 of 34: UPRIGHT IS EASIER (twins roll together, big eggs are not stuck at opposite ends). User asked whether to even it out: open.
+- Sky Arena battle has its own arena painting (the room showed through), VS leaves when the first blow falls, softer white flash, rivals' power short on a phone. Storm Brawl / Totem War use the whole height (the empty bottom bar row is gone),
+  bigger fighters on a phone; results list the top three and her row. Guild War numbers stay on the screen. Every room title without its own style is the gold ribbon now (was a blue block).

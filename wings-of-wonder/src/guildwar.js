@@ -339,7 +339,7 @@ function gwTick() {
     const e = p.r.res.ev[p.shown++]; p.hp[e.me ? 1 : 0] = e.hp;
     if (pops) {
       const n = document.createElement('i'); n.className = 'gw-pop' + (e.me ? '' : ' hurt') + (e.crit ? ' crit' : '') + (e.miss ? ' miss' : ''); n.textContent = e.miss ? 'MISS' : (e.crit ? 'Crit ' : '') + '-' + gwN(e.dmg) + (e.block ? ' ⛨' : '');
-      n.style.left = (e.me ? 56 + Math.random() * 22 : 10 + Math.random() * 22) + '%'; n.style.top = (18 + Math.random() * 30) + '%'; pops.appendChild(n); setTimeout(() => n.remove(), 1000);
+      n.style.left = (e.me ? 66 + Math.random() * 8 : 24 + Math.random() * 10) + '%'; n.style.top = (18 + Math.random() * 30) + '%'; pops.appendChild(n); setTimeout(() => n.remove(), 1000);
     }
     const hit = document.querySelector(e.me ? '.gw-foe' : '.gw-hero'), act = document.querySelector(e.me ? '.gw-hero' : '.gw-foe');
     for (const [el, c] of [[hit, 'hit'], [act, 'act']]) if (el) { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); }

@@ -3585,6 +3585,17 @@ vm.runInContext(`{
  for(const sm of [true,false])for(const n of [0,1,3,5,8,30]){const L=[...P(n),mine],s=Together.seat(L,sm,0),cap=Together.floor[sm?0:1],isl=Together.islands[sm?0:1];if(!s.near.includes(mine)||s.near.length!==Math.min(cap,n+1)||s.isles.length!==Math.min(isl,Math.max(0,n+1-cap))||s.more!==Math.max(0,n+1-cap-isl)||s.isles.some(e=>s.near.includes(e)))throw Error('seats '+[sm,n,s.near.length,s.isles.length,s.more])}
  {const L=P(20),met=new Set();for(let k=0;k<20;k++)for(const e of Together.seat(L,false,k*Together.turnMs).isles)met.add(e.id);if(met.size!==17)throw Error('everyone gets an island in turn '+met.size);const a=Together.seat(L,false,0).near;for(const e of L)e.far=!a.includes(e);if(Together.seat([{id:'q',from:'live',at:0,mine:false},...L],false,0).near.some(e=>e.id==='q'))throw Error('nobody loses the place on the platform')}
 }`,context);
+vm.runInContext(`{ // Dragon Merge to the very end (user 2026-12-25: "two 9s, and it threw me out"): the last pair joins when it looks touching, the finale pays, the nest is kept, Collect asks first
+ const keep=S;S=defaults();
+ for(const nest of [NEST_WIDE,NEST_TALL])for(const gap of [0,3,6]){openScreen('merge');NEST=nest;const y=nestFloorY(NEST.W/2,68)-.5,dx=68+gap/2,mk=(x,k,yy=y)=>({x,y:yy,r:EGGS[k].r,k,vx:0,vy:0,age:3});
+  game.balls=[mk(NEST.W/2-dx,8),mk(NEST.W/2+dx,8),mk(NEST.L+60,1,y-200),mk(NEST.R-60,2,y-200)];game.overflow=1.9;game.score=9000;const g=game;let n=0;updateMerge(1/60);if(!g.finale)throw Error('two 9s must join at gap '+gap);requestFinish();if(g.ended)throw Error('Collect during the finale');
+  while(!g.ended&&n++<400)updateMerge(1/60);if(!g.won||g.balls.length!==1||g.balls[0].k!==9)throw Error('finale');resultClose()}
+ openScreen('merge');game.dropX=300;mergeDrop();for(let i=0;i<90;i++)updateMerge(1/60);mergeKeep(true);if(!S.mergeRun||!valid(S)||!valid(JSON.parse(JSON.stringify(S))))throw Error('nest kept');
+ {const g=game;g.score=40;requestFinish();if(g.ended)throw Error('Collect must ask')}
+ game.ended=true;gamePaused=false;const kept=JSON.stringify(S.mergeRun.b);openScreen('merge');if(game.balls.length!==JSON.parse(kept).length||game.drops!==1)throw Error('nest restored');gamePaused=false;endMerge(false);if(S.mergeRun)throw Error('kept nest cleared');resultClose();
+ S.mergeRun={b:[[.5,.5,12]],s:1,n:0,q:0,t:0,d:0,c:1};if(valid(S))throw Error('bad nest rejected');delete S.mergeRun;NEST=NEST_WIDE;game=null;S=keep;
+ console.log('PASS: Dragon Merge to the end: 9 + 9 joins in both nests, the finale always wins, the nest is kept and restored, Collect asks.');
+}`,context);
 {const J=k=>JSON.parse(vm.runInContext('JSON.stringify('+k+')',context)),there=f=>fs.existsSync('src/assets/generated/'+f+'.webp');
 for(const [look,m] of Object.entries(J('MOVE_META')))for(const k of ['run','fly'])if(!there('move-'+look+'-'+k)||m[k][4].length!==16||m[k][6]?.length!==16||m[k][2]>=m[k][0]||m[k][3]>=m[k][1])throw Error('movement sheet '+look+' '+k);
 for(const [id,m] of Object.entries(J('MOVE_STEEDS')))if(!there('move-'+id+'-run')||m.run[6].length!==16||!vm.runInContext('mounts.some(x=>x.id==='+JSON.stringify(id)+')',context))throw Error('gallop sheet '+id);
