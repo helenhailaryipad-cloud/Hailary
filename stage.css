@@ -25345,3 +25345,15 @@ html body[data-screen=home] #stage #main .city-hud .city-dock>.city-icon>.city-g
 html body[data-screen=home] #stage #main .city-hud .city-dock>.city-more>img{top:8px!important;bottom:auto!important;height:calc(100% - var(--dcap) - 20px)!important}
 html body #stage #modal.den-pop .tg-crowd .soc-row{display:grid!important;grid-template-columns:minmax(0,170px) minmax(0,150px)!important;justify-content:center;align-content:center;gap:12px;align-items:center;min-height:44px;padding:0 12px!important}
 html body #stage #modal.den-pop .tg-crowd .soc-row :is(b,span){grid-area:auto!important;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* A look at a place that is not open yet (2026-12-25): the picture in the card, on home a line in the place of the next task */
+#modal .pl-ask .pl-shot{display:block;width:min(100%,300px);height:min(44vh,300px);margin:0 auto 10px;object-fit:cover;object-position:50% 45%;border-radius:14px;border:2px solid #e6c67a}
+html body #stage #main .pl-map button.pl-pin.lock{filter:none;opacity:1;border-color:#c9bd9c;background:linear-gradient(#fdfaf2,#ece5d2)}
+html body[data-screen=home] #stage #main .city-hud:has(.city-try.place) .city-quest{visibility:hidden}
+html body[data-screen=home] #stage #main .city-hud .city-try.place{top:80%;padding:6px 8px 6px 22px;gap:10px;font:600 15px/1.15 Arial,sans-serif;background:#fffaebf5}
+html body[data-screen=home] #stage #main .city-hud .city-try.place span{display:grid;gap:2px;margin-right:12px;text-align:left}
+html body[data-screen=home] #stage #main .city-hud .city-try.place b{color:#5a3410;font:800 17px/1.15 Arial,sans-serif}
+html body[data-screen=home] #stage #main .city-hud .city-try.place small{color:#6a5230;font:600 14px/1.15 Arial,sans-serif}
+html body[data-screen=home] #stage #main .city-hud .city-try.place button{padding:0 18px;height:40px;min-height:40px;font:800 15px/1 Arial,sans-serif;white-space:nowrap}
+html body[data-screen=home] #stage #main .city-hud .city-try.place button svg{display:none!important}
+@media (max-width:560px){html body[data-screen=home] #stage #main .city-hud .city-try.place{left:70px;right:80px;top:auto;bottom:calc(var(--dkh) + var(--cth) + 8px);transform:none;padding:3px 5px 3px 14px;gap:5px}html body[data-screen=home] #stage #main .city-hud .city-try.place span{flex:1;margin:0;min-width:0;white-space:normal}html body[data-screen=home] #stage #main .city-hud .city-try.place b{font-size:13px}html body[data-screen=home] #stage #main .city-hud .city-try.place small{font-size:12px}html body[data-screen=home] #stage #main .city-hud .city-try.place button{padding:0 9px;height:34px;min-height:34px;font-size:13px}}

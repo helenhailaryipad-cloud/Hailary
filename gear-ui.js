@@ -3058,15 +3058,21 @@ const PLACES=[
  {id:'fortress',name:'Amberwatch Fortress',lv:40,x:68,y:19,art:'place-fortress',note:'Autumn ramparts in the evening light.'},
  {id:'bay',name:'Lantern Bay',lv:125,x:78,y:50,art:'place-bay',note:'A calm moonlit cove with hanging lanterns.'},
  {id:'spire',name:'Pharos Spire',lv:250,x:48,y:68,art:'place-spire',note:'A quiet marble terrace above the clouds.'}];
-function placeNow(){return PLACES.find(p=>p.id===S.place)||PLACES[0]}
+// A look at a place that is not open yet (2026-12-25, user: "I cannot see all the maps, only Lv. 1 and Lv. 15"): the home screen shows it until she goes back or leaves home; nothing is saved.
+let placePeek='';
+function placePeekId(){return placePeek&&screen==='home'?placePeek:''}
+function placeNow(){const id=placePeekId()||S.place;return PLACES.find(p=>p.id===id)||PLACES[0]}
+function placeLook(id){if(!PLACES.some(p=>p.id===id))return;try{$('#modal').close()}catch{}go('home');placePeek=id;home()}
+function placeBack(){placePeek='';home()}
+function placePeekPill(){const p=placePeekId()&&placeNow();return p?`<div class="city-try place"><span><b>${esc(p.name)}</b><small>Opens at Lv. ${p.lv}</small></span><button onclick="go('worldMap')">${denPlain}Map</button><button onclick="placeBack()">${denPlain}Back</button></div>`:''}
 function placeOpen(p){return window.WOW_NO_GATE||level()>=p.lv}
 function placeBgStyle(){const p=placeNow();if(p.id==='garden')return '';return `--home-bg:url('${artPath(p.art)}')`}
 function placeTap(id){const p=PLACES.find(x=>x.id===id);if(!p)return;
- if(!placeOpen(p)){toast(p.name+' opens at Lv. '+p.lv);return}
+ if(!placeOpen(p)){popup(`<div class="pl-ask"><h3>${esc(p.name)}</h3><img class="pl-shot" src="${artPath(p.art)}" alt=""><p>Opens at <b>Lv. ${p.lv}</b></p><small>${p.note}</small><div class="pl-btns"><button class="pl-no" onclick="$('#modal').close()">${denPlain}Cancel</button><button class="pl-yes" onclick="placeLook('${p.id}')">${denPlain}Look around</button></div></div>`);$('#modal').classList.add('bw-pop');return}
  if(p.id===placeNow().id){toast('You are already in '+p.name);return}
  popup(`<div class="pl-ask"><h3>Notice</h3><p>Go to <b>${esc(p.name)}</b>?</p><small>${p.note} It changes only the look of your home screen.</small><div class="pl-btns"><button class="pl-no" onclick="$('#modal').close()">${denPlain}Cancel</button><button class="pl-yes" onclick="placeGo('${p.id}')">${denPlain}Confirm</button></div></div>`);$('#modal').classList.add('bw-pop')}
 function placeGo(id){const p=PLACES.find(x=>x.id===id);if(!p||!placeOpen(p))return;S.place=id;save();$('#modal').close();go('home')}
 function showWorldMap(){const cur=placeNow();
  $('#main').innerHTML=`<section class="pl-room"><div class="pl-top"><button data-back aria-label="Back" onclick="go('home')">‹</button><h2>World Map</h2></div>
  <div class="pl-mapbox"><div class="pl-map"><img src="${artPath('place-map')}" alt="">${PLACES.map(p=>{const open=placeOpen(p);return `<button class="pl-pin${p.id===cur.id?' here':''}${open?'':' lock'}" style="left:${p.x}%;top:${p.y}%" onclick="placeTap('${p.id}')">${denPlain}${p.id===cur.id?`<img class="pl-face" src="${reinaFaceUrl()||artPath('reina-avatar')}" alt="">`:''}<b>${p.name}</b><span>${open?'Lv. '+p.lv:'🔒 Lv. '+p.lv}</span></button>`}).join('')}</div></div>
- <p class="pl-lead">A place changes only the look of your home screen.</p></section>`}
+ <p class="pl-lead">Tap a place to go there. Locked ones can be visited for a look.</p></section>`}
