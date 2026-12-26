@@ -7019,7 +7019,8 @@ User photo of home with her face circled twice (plate top left and the dock's ri
 User the same day: "no such duplicates". RULE: before a new button goes on home, check that no other visible one opens the same thing. Gone too: the next-task line "N upgrades are ready" (Upgrade carries the flame), Schedule in More (the clock opens it;
 on a phone, where there is no clock, it stays in More). Still two doors on purpose: the wallet's "+" and Top-up.
 
-## The worn title is small, big only once (2026-12-26)
-User: "very beautiful, but very big; it hangs over her like a cap". Over her name on home the painted title is about as wide as the name (`scHeroName`, live.js: 3.5-4.6 x the letter size by the length of the name / guild line, was 6.4). When she has just put a title on
-(`titleShown`, set by `titleWear` / `titleActivate`), it opens big with light and sparks once on home for about three seconds and folds into its place (`scTitleBig`; not with animations off). The big pictures stay in the Titles room.
+## Titles are only activated, nothing hangs over her (2026-12-26)
+User: "very beautiful, like a fairy tale, but they take the whole centre and distract from all characters, even from Reina; made small they are lost, one cannot read them. Let her simply activate a title, but not add it over her name: name and guild
+is enough". So: Activate = the stats for good, no Wear / Take off any more; the paintings live big in the Titles room. Over her on home stand only guild, name and a Limited Edition number (`scHeroName`); the Supreme Set's title is not drawn there either.
+`S.titles.worn` still validates in old saves and is not read. Everything above about a worn title, title marks on home or the nameplate is outdated. RULE: do not put anything new over her head.
 No AI neighbour with her own name stands on the islands (user photo: her hero Wren beside "Wren AI").
