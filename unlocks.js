@@ -216,7 +216,7 @@ function unlockOfBtn(b, locked) {
   return unlockOfCall((b.getAttribute('onclick') || '') + (b.dataset && b.dataset.go ? " go('" + b.dataset.go + "')" : ''), locked);
 }
 // The locked system a call string leads to (undefined = open)
-function unlockOfCall(on, locked) {
+function unlockOfCall(on, locked = globalThis.WOW_NO_GATE ? [] : Unlocks.list.filter(u => !Unlocks.open(S, u))) {
   return locked.find(x => x.screens.some(sc => on.includes(`'${sc}'`) && /go\(|cityAction\(|openScreen\(/.test(on)) || (UNLOCK_CALLS[x.id] || []).some(f => on.includes(f + '(')));
 }
 // Home shows only what she can use (2026-12-21, user: "a system that opens at Lv. 40 is simply not visible until then"): icons of locked

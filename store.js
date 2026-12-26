@@ -167,7 +167,7 @@ function storeShops() {
     { id: 'helper', name: "Helper's Exchange", where: 'Ally Help', cur: 'Help Badges', ico: () => allyBadgeIcon(), bal: () => AllyHelp.badges(S),
       dot: () => AllyHelp.shopDue(S), open: () => allyHelpOpen('shop', 'shop'), screen: 'allyHelp' },
     { id: 'furniture', name: 'Furniture', where: 'The Yard', cur: 'Gold, pearls, prisms', ico: () => `<img src="${artPath('yard-f-armchair')}" alt="" style="width:100%;height:100%;object-fit:contain">`, bal: () => S.gold || 0,
-      note: () => typeof unlockOfCall === 'function' && unlockOfCall("yardOpen('shop')") ? 'Opens at Lv. 20' : '', dot: () => false, open: () => { yardOpen('shop'); if (screen === 'yard') ydShop('sea'); }, screen: 'yard' },
+      note: () => typeof unlockOfCall === 'function' && unlockOfCall("yardOpen('shop')") ? 'Opens at Lv. 20' : '', dot: () => false, open: () => { yardOpen('shop'); if (screen === 'yard') ydShop(); }, screen: 'yard' },
     { id: 'bazaar', name: 'Prism Bazaar', where: 'Top-up', cur: 'Moon Pearls', ico: () => typeof pearlIcon === 'function' ? pearlIcon() : uiIcon('prism'), bal: () => S.pearls || 0,
       dot: () => !!Topup.festDue?.(S), open: () => { topupTab = 'prisms'; go('topup'); }, screen: 'topup' }
   ];

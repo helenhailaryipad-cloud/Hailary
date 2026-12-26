@@ -127,9 +127,15 @@ function showSeason() {
    ${pack ? `<div class="hol-pack"><h3>Pack of the week <small>changes in ${ssLeft(S2.weekEnds(e, now))}</small></h3><div class="hol-prow">${pack.ids.map(id => `<span class="hol-art k-${S2.items[id].kind}">${ssPic(id)}</span>`).join('<i>+</i>')}</div><p>${pack.ids.map(id => esc(S2.items[id].name)).join(' + ')}</p><div class="hol-pbuy"><s>${ssEur(pack.full)}</s><button ${pw ? 'disabled' : ''} onclick="ssAsk('pack')">${denPlain}${pw ? pw + ' ✓' : ssEur(pack.eur)}</button></div></div>` : ''}
    <div class="hol-grid">${e.items.map(card).join('')}</div>
    <p class="hol-note">Holiday items are never in Star Rites. Their stats are small; the joy is big. The shop comes back next year.</p>`}
-   ${ssCalendar()}
+   ${ssFurniture(e)}${ssCalendar()}
   </section>`;
 }
+// the holiday's furniture for her home in the Yard (Yard.sets with `hol`)
+function ssFurniture(e) {
+  const k = typeof Yard === 'undefined' ? '' : Object.keys(Yard.sets).find(x => Yard.sets[x].hol === e.id); if (!k || typeof unlockOfCall === 'function' && unlockOfCall("yardOpen('shop')")) return '';
+  return `<button class="hol-furn" onclick="ssFurnGo('${k}')">${denPlain}${['a', 'b', 'e'].map(x => `<img src="${artPath('yard-f-' + k + x)}" alt="">`).join('')}<span><b>${esc(Yard.sets[k].name)} furniture</b><small>For your home in the Yard</small></span><i>›</i></button>`;
+}
+function ssFurnGo(k) { yardOpen('season'); if (screen === 'yard') ydShop(k); }
 function ssCalendar() { const mn = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], d = ([m, x]) => x + ' ' + mn[m - 1]; return `<details class="hol-cal"><summary>Holiday calendar</summary><ul>${Season.events.map(x => `<li class="${Season.inWin(x, Date.now()) ? 'on' : ''}"><b>${esc(x.sub)}</b><span>${d(x.from)} – ${d(x.to)}</span><em>${x.items.length ? esc(x.name) : 'coming'}</em></li>`).join('')}</ul></details>`; }
 function ssAsk(what) {
   const S2 = Season, e = S2.current(); if (!e) return; const eur = S2.price(S, what), ids = what === 'pack' ? S2.weekly(e).ids : [what];
