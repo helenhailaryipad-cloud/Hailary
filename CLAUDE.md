@@ -7067,3 +7067,6 @@ spoiled it. All players as if in fog. First consult me, then do." RULE: a visibl
 - Undone the same day: the five home paintings, discs. Players on the islands appear at once, solid (they faded in and were caught half transparent). Kept: the round font `WonderRound` (Nunito 800, OFL) with a soft shadow, one-word captions (Rally, Pass, Siege, Elite),
   dock captions apart, fewer flames on home (while Upgrade carries one, Pet, Companion, Skin, Fashion, Forge, the pet discs and the portrait stay quiet; the Bag calls only for chests to open).
 - "Why must they be round? I like square ones. Why do the same as they do? Make it original, beautiful, clean and clear": icons brighter, on SQUARE tiles of our own, never the reference's round discs.
+- PARKED (user, same evening): fourteen square looks were shown as pictures (`docs/home-icons/`), none taken: "not it, we have to think; leave this topic for now". What she said on the way: cards with the name inside "look like nothing"; pearl squares melt into the
+  background; light ground makes any icon unreadable; five tile colours are unclear and motley; lilac square and cream petal "more or less, but something is off"; dark translucent squares, bigger: also no. The game keeps its old icons without tiles. Do not bring it up or
+  change it without her.
