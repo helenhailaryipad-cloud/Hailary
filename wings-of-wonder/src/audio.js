@@ -45,6 +45,11 @@ const WowAudio = {
     s.connect(f); f.connect(g); g.connect(this.fx); s.start(t); s.stop(t + dur + .02);
   },
   notes(list, step, o = {}) { list.forEach((f, i) => this.tone(f, o.dur || step * 1.6, Object.assign({}, o, { at: (o.at || 0) + i * step }))); },
+  // one key of the piano at home (midi number); the background music waits while she plays (ydTuneStop brings it back)
+  piano(m, vol) {
+    if (!this.ctx || this.ctx.state !== 'running' || !this.vol('sound')) return; const f = 440 * 2 ** ((m - 69) / 12);
+    try { this.mus.gain.setTargetAtTime(0, this.ctx.currentTime, .25); this.tone(f, 1.5, { vol, type: 'triangle' }); this.tone(f * 2, .7, { vol: vol * .28 }); this.tone(f * 4, .16, { vol: vol * .1 }); } catch { /* audio is never worth a crash */ }
+  },
   // ---- effects ----
   sfx(name) {
     if (!this.ctx || this.ctx.state !== 'running' || !this.vol('sound')) return;

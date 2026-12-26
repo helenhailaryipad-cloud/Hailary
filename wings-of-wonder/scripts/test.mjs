@@ -3956,3 +3956,12 @@ vm.runInContext(`{
  for(const bad of [{rm:'star'},{rs:['mud']},{rs:['moss','moss']},{c:7},{own:{seaa:9}}])if(Y.valid({...v,...bad}))throw Error('Bad '+JSON.stringify(bad));
  S.xp=WonderProgress.xpAt(60);yardOpen('home');for(let k=0;k<4;k++){ydVisitHome(k);if(!$('#main').innerHTML.includes('home</div>'))throw Error('Visit view')}ydShop('sea');for(const k of [...Object.keys(Y.sets),'rooms']){ydSet=k;showYard();if(!$('#main').innerHTML.includes('Furniture'))throw Error('Shop view')}ydShopBack();if(ydView!=='v3')throw Error('Back to the visit');ydVisitBack();if(ydView)throw Error('Back');S=defaults();
 }`,context);console.log('PASS Furniture shop, rooms and the neighbours at home');
+vm.runInContext(`{
+ // sitting, sleeping, playing at home: every seat is a real piece on the floor, its picture stays inside a sensible size, nothing goes into the save
+ const Y=Yard,go0=setTimeout;S=defaults();for(const id in Y.seats){const f=Y.furn[id],[p,x,y]=Y.seats[id];if(!f||f.wall||f.rug||!Y.poseW[p]||x<20||x>80||y<60||y>108||Y.seatW(id)>90||Y.seatW(id)<25)throw Error('Seat '+id)}
+ if(YD_TUNE.right.length!==48||YD_TUNE.left.length!==8)throw Error('Tune');
+ const v=Y.state(S,Date.now(),['nyra','kael','pip','vesper']);v.own.rosec=v.own.bed=1;Y.place(S,'rosec',400,700);Y.place(S,'bed',700,650);screen='yard';ydEnter();const kept=JSON.stringify(S.yard),f=S.yard.f[0];
+ if(!ydCanRest('rosec')||ydCanRest('lamp'))throw Error('Can rest');ydRest=f;ydW.in.in=1;showYard();if(!$('#main').innerHTML.includes('yard-r-play')||JSON.stringify(S.yard)!==kept||!valid(S))throw Error('At the piano');
+ Y.away(S,0);showYard();if(ydRest||ydW.in.in||ydTuneT||$('#main').innerHTML.includes('yard-r-'))throw Error('Piece gone, she stands');ydRest=S.yard.f[0];ydW.in.in=1;ydLeave();if(ydRest||ydW.in.in)throw Error('Leaving');
+ S.hero={cls:'saber'};if(ydCanRest('bed'))throw Error('Only Reina has these pictures');S=defaults();
+}`,context);console.log('PASS She sits, sleeps and plays the piano at home');

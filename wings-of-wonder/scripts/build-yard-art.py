@@ -8,10 +8,16 @@ from scipy import ndimage
 HERE = Path(__file__).parent; SRC = HERE / 'art-source/yard'; OUT = HERE.parent / 'src/assets/generated'
 import sys
 ONLY = sys.argv[1:]   # sheet names to rebuild; none = all
-def cells(name, cols, rows, ids, pre, clean=0):
+def cells(name, cols, rows, ids, pre, clean=0, nook=''):
     if ONLY and name not in ONLY: return
     im = np.array(Image.open(SRC / f'{name}.png').convert('RGBA')); a = im[..., 3].astype(float)
     if clean: a = np.clip((a - clean) / (max(225, clean + 26) - clean), 0, 1) * 255   # the model's white haze round the pieces
+    if nook:   # the haze that stayed between leaves and in the wickerwork of these pieces (letters): whitish and not quite solid, while painted whites are solid
+        c = im[..., :3].astype(int); raw = im[..., 3]; h0, w0 = raw.shape; low = c.min(2); sat = c.max(2) - low; hz = (low > 178) & (sat < 52) & (raw < 244) & (raw > 0)
+        hl, hn = ndimage.label(hz); hz = ndimage.sum(hz, hl, range(hn + 1))[hl] > 14; hz = hz | ndimage.binary_dilation(hz) & (low > 150) & (sat < 70)
+        for i in range(cols * rows):
+            if chr(97 + i) not in nook: hz[i // cols * h0 // rows:(i // cols + 1) * h0 // rows, i % cols * w0 // cols:(i % cols + 1) * w0 // cols] = False
+        a[hz] = 0
     a[a < 20] = 0; im[..., 3] = a; im[a < 1] = 0
     lab, n = ndimage.label(ndimage.binary_dilation(a > 40, iterations=3)); H, W = lab.shape; own = np.full(n + 1, -1)
     for k, (cy, cx) in enumerate(ndimage.center_of_mass(lab > 0, lab, range(1, n + 1)), 1): own[k] = int(cy / H * rows) * cols + int(cx / W * cols)
@@ -28,4 +34,9 @@ cells('builds', 3, 2, ['fountain', 'tree', 'table', 'swing', 'pavilion', 'arch']
 cells('furn1', 4, 3, ['bed', 'wardrobe', 'books', 'tea', 'armchair', 'lamp', 'rug', 'plant', 'harp', 'mirror', 'basket', 'aquarium'], 'f')
 cells('furn2', 4, 3, ['clock', 'painting', 'shelf', 'garland', 'shell', 'boat', 'lantern', 'mushroom', 'toys', 'bath', 'bench', 'icon'], 'f')
 # the shop's sets (user: "draw many pictures, all of it for sale"); the ids are read by Yard.sets in yard.js: <set letters><1-12> in reading order
-for s, clean in (('sea', 214), ('amber', 60), ('wood', 212), ('star', 60), ('rose', 60), ('flora', 150)): cells('set-' + s, 4, 3, [f'{s}{chr(97 + i)}' for i in range(12)], 'f', clean)
+for s, clean, nook in (('sea', 214, 'abdghj'), ('amber', 60, ''), ('wood', 212, 'abcdefghijkl'), ('star', 60, ''), ('rose', 60, ''), ('flora', 150, '')): cells('set-' + s, 4, 3, [f'{s}{chr(97 + i)}' for i in range(12)], 'f', clean, nook)
+# the heroine at home: sitting, asleep, at the piano (cut to her own shape; the numbers of Yard.seats in yard.js count on this)
+for x in ('sit', 'lie', 'play'):
+    if ONLY and 'rest' not in ONLY: break
+    im = np.array(Image.open(SRC / f'rest-{x}.png').convert('RGBA')); a = im[..., 3].astype(float); a = np.clip((a - 40) / 185, 0, 1) * 255
+    lab, n = ndimage.label(a > 40); a[lab != 1 + np.argmax(ndimage.sum(a > 40, lab, range(1, n + 1)))] = 0; im[..., 3] = a; p = Image.fromarray(im); p = p.crop(p.getchannel('A').getbbox()); p.save(OUT / f'yard-r-{x}.webp', quality=95, method=6); print('rest', x, p.size)

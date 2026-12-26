@@ -6938,3 +6938,11 @@ User: "in other games one adds furniture to the house; looking into the neighbou
 - A neighbour's door card -> Come in: `Yard.lives(who, house, now)` furnishes an AI home (set and plan by house, flowers and one NEW piece every week, the same all week); a tap on any piece opens its buy card. Her own other hero's home is that
   hero's real room from the parked save. Kind words once a day to the one home she likes best (+1 heart; the flame sits on one house, another every day).
 - Art (image model, 12 pictures): `art-source/yard/{room-*,set-*}.png` -> `yard-room-<id>`, `yard-f-<set><a-l>` by `build-yard-art.py [sheets]` (the model's white haze is cut per sheet: `clean`). A new set: one 4 x 3 sheet + a row in `sets`. Placeholders.
+
+## She sits, sleeps and plays the piano at home (2026-12-26)
+User: "sit on the sofa, lie in bed, play the piano" (three paid pictures, agreed). At home a tap on a seat, a bed or the piano: she walks there and takes the place (`ydSeatGo`, `ydRest` = the placed piece itself, never saved); a tap on the floor,
+"Get up" or leaving = she stands. Her picture stands INSIDE the piece (`ydRestArt`), so it moves, turns and grows with it. A drag needs 7 px, below that it is a tap.
+- `Yard.seats` {piece: [pose sit | lie | play, x, y of her lower middle in % of the piece, scale]}: a new sofa / bed = one row. While she rests the guest steps aside (`ydFree`, `ydAside`).
+- The piano plays our own small waltz (`YD_TUNE`, `WowAudio.piano`, volume of the sound effects; the music waits).
+- Art: `art-source/yard/rest-{sit,lie,play}.png` -> `yard-r-*` (`build-yard-art.py rest`): Reina in a green home dress, whatever she wears outside. The five painted classes have no such pictures (three paid ones each), they only walk.
+- `build-yard-art.py`: `nook` = pieces whose white haze between leaves and wickerwork is cut out too (Seaside partly, Forest all).

@@ -26226,3 +26226,14 @@ html body #stage #main .yd-page.in .yd-fig.host{width:24%;height:24%}html body #
 html body #stage #main .yd-shop .den-gold:disabled{background:#f3efe6;border:1.5px solid #ddd3bd;opacity:1;filter:none}html body #stage #main .yd-shop .den-gold:disabled .yd-price{color:#7b7162}
 html body #stage #main .yd-page .yd-proj small{line-height:1.25!important}
 .yd-goods{grid-auto-rows:max-content}
+
+/* At home: she sits, sleeps, plays the piano (the picture stands inside the piece of furniture) */
+.yd-f img.yd-rest{position:absolute;height:auto;max-width:none;transform:translateX(-50%);pointer-events:none;filter:none}.yd-f img.yd-rest.fl{transform:translateX(-50%) scaleX(-1)}
+.yd-rest.lie{transform-origin:50% 100%;animation:yd-breath 4.2s ease-in-out infinite alternate}.yd-rest.sit{animation:yd-breath 4.8s ease-in-out infinite alternate;transform-origin:50% 100%}
+.yd-rest.play{transform-origin:50% 100%;animation:yd-sway 1.74s ease-in-out infinite alternate}
+@keyframes yd-breath{from{scale:1 1}to{scale:1 1.012}}@keyframes yd-sway{from{rotate:-.8deg}to{rotate:.8deg}}
+.yd-air{position:absolute;width:0;height:0;pointer-events:none}.yd-air i{position:absolute;left:0;bottom:0;font:italic 800 20px/1 Georgia,serif;color:#fffdf6;text-shadow:0 0 2px #7a4a9a,0 0 2px #7a4a9a,0 0 2px #7a4a9a;opacity:0;animation:yd-air 3.6s ease-out infinite}
+.yd-air i:nth-child(2){animation-delay:1.2s;font-size:24px}.yd-air i:nth-child(3){animation-delay:2.4s;font-size:28px}
+@keyframes yd-air{0%{opacity:0;translate:0 0}18%{opacity:1}70%{opacity:.9}100%{opacity:0;translate:26px -64px}}
+@media (prefers-reduced-motion:reduce){.yd-rest,.yd-air i{animation:none!important}}html.fx-still .yd-rest,html.fx-still .yd-air i{animation:none!important}
+html body #stage #main .yd-page .yd-guest{pointer-events:none}.yd-guest .hit{position:absolute;left:30%;right:30%;top:0;bottom:0;pointer-events:auto;cursor:pointer}.yd-guest.met .hit{display:none}
