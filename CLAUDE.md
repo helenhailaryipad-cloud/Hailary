@@ -6975,3 +6975,8 @@ User photos from her iPad (13 inch, 2752 x 2064, page about 1376 x 946 lying): b
 - `.ico-bar` = one bottom bar of picture buttons (equal cells, one-line caption on an ivory pill). Pet Merge's lobby (`.pl3`) is one column of rows, nothing is placed by hand.
 - Same day, second round (user: "red dots are still there ... all icons lined up"): every bottom bar measured by a script and put on one line (Cloud War = `.ico-bar`, its map now ends above the bar; Blossom Vow, Guild, Sky Garden, Daily, Fashion). Second sheet of icons: swords, renew,
   sprout, hen, hammer, pot, paw, gown, orb, engine, wheel, rocket, spring, wrench, friends, bowl, jug, cupcake, spoons, horn. No red round thing is drawn anywhere but the flame: counts are small ivory numbers. Captions of bars are ONE word where possible.
+
+## The home dock is our own (2026-12-26)
+User: "the order of the icons at the very bottom is the same as in the other game; it should not be". `homeDock()` (app.js): two open golden wings (`dock-tip`, `dock-band`) and in the middle a ring (`dock-ring`) with the hero's real face, caption "Hero" (opens Character).
+Left wing Pet, Companion, Skin; right wing Bag, Forge, More; one line, height `--wdh`. Art `art-source/ui/dock-wing.png`, `scripts/build-dock.py`; CSS block "The home dock". Pet Siege's bar has its own order too: Quests, Points, Rewards, Ranking, Report, Rules.
+RULE: never keep the reference's order or grouping of buttons either; first comes what the player does, last the rules.

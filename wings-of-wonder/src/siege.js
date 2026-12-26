@@ -156,8 +156,7 @@ function siegeHead(v) {
 }
 function siegeBar(back) {
   const v = S.siege, q = Siege.quests.some(x => Siege.questDone(v, x) && !v.qdone.includes(x.id)), p = Siege.pointRewards.some((r, i) => v.points >= r.at && !v.claimed.includes(i));
-  return `<button data-back aria-label="Back" onclick="${back}">‹</button><div class="sg-bar ico-bar">${[[wico('scroll'), 'Rules', 'siegeRules()'], [wico('report'), 'Report', 'siegeReport()'], [wico('gift'), 'Rewards', 'siegePreview()'],
-    [wico('quest'), 'Quests', 'siegeQuests()', q], [wico('purse'), 'Points', 'siegePoints()', p], [wico('cup'), 'Ranking', 'siegeRanks()']].map(([i, t, f, dot]) => `<button onclick="${f}">${denPlain}<i>${i}</i><small>${t}</small>${dot ? '<em></em>' : ''}</button>`).join('')}</div>`;
+  return `<button data-back aria-label="Back" onclick="${back}">‹</button><div class="sg-bar ico-bar">${[[wico('quest'), 'Quests', 'siegeQuests()', q], [wico('purse'), 'Points', 'siegePoints()', p], [wico('gift'), 'Rewards', 'siegePreview()'], [wico('cup'), 'Ranking', 'siegeRanks()'], [wico('report'), 'Report', 'siegeReport()'], [wico('scroll'), 'Rules', 'siegeRules()']].map(([i, t, f, dot]) => `<button onclick="${f}">${denPlain}<i>${i}</i><small>${t}</small>${dot ? '<em></em>' : ''}</button>`).join('')}</div>`;
 }
 function showSiege() {
   const v = siegeState(); save(); siegeCity = -1; siegeStop();
