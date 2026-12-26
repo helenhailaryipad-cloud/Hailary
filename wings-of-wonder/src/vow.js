@@ -338,7 +338,10 @@ function vowFindPop(tab = vowFind) {
    <div class="vp-tabs">${['Friends', 'Nearby', 'Guild', 'Cross-Server'].map(t => `<button class="${t === tab ? 'on' : ''}" onclick="vowFindPop('${t}')">${denPlain}${t}</button>`).join('')}</div>
    <div class="vp-list">${list}</div></div>`);
 }
-function vowInvite(id) { if (S.vow.partner || vwFolk()[id]?.sex !== vowPartnerSex()) return; toast('Invitation sent to ' + vwName(id) + '…'); setTimeout(() => vowAccept(id), 1200); }
+function vowInvite(id, ok) {
+  if (S.vow.partner || vwFolk()[id]?.sex !== vowPartnerSex()) return; const c = Vow.transferCost;
+  if (!ok) return sureAsk('Vow with ' + esc(vwName(id)) + '?', [['know', `One partner for this event. It ends in ${vowLeftLabel()}.`], ['know', `Changing later: once, for ${fmt(c.crystal)} heart crystals or ${fmt(c.prism ?? c.prisms)} prisms.`]], 'Invite', () => vowInvite(id, true), { back: () => vowFindPop() });
+  toast('Invitation sent to ' + vwName(id) + '…'); setTimeout(() => vowAccept(id), 1200); }
 function vowAccept(id) {
   if (!Vow.bond(S.vow, id)) return; if (WonderGear.socialNote) WonderGear.socialNote(S, vwName(id) + ' accepted your Blossom Vow.');
   save(); if (screen === 'vow') { document.querySelector('#modal')?.close?.(); showVow(); } toast(vwName(id) + ' (AI) accepted! You are a team now.');

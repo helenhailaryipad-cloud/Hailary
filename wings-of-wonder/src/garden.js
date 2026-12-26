@@ -488,7 +488,9 @@ function gdCook(v, now) {
   const pan = `<div class="gd-pantry"><p class="gd-ohead">Pantry · eat a dish for a buff, or sell it</p>${pantry.length ? pantry.map(d => `<div class="gd-dish"><img src="${gdGood(d.out)}" alt=""><span><b>${Garden.goods[d.out].name} ×${Garden.have(S, d.out)}</b><small>${d.buff.text} · ${d.buff.h} h · sells for ${Garden.goods[d.out].sell}</small></span><button class="gd-mini2 gd-eat" onclick="gardenEat('${d.out}')">${denPlain}Eat</button><button class="gd-mini2" onclick="gardenSellDish('${d.out}')">${denPlain}Sell</button></div>`).join('') : '<p class="gd-empty">No dishes yet: cook one in the Cookhouse.</p>'}</div>`;
   return `${gdStoreStrip(v)}<div class="gd-workscroll">${lvl}${gdShopCard(w, v, now, L)}${pan}</div>`;
 }
-function gardenEat(id) {
+function gardenEat(id, ok) {
+  const run = Garden.activeBuffs(S).find(b => b.dish.out === id), barn = !!document.querySelector('#modal .gd-pop');
+  if (run && !ok && run.left > 6e5) return sureAsk('Eat another one now?', [['know', `Still working for ${sureTime(run.left)}. The time starts again at ${run.dish.buff.h} h, it does not add up.`]], 'Eat', () => { gardenEat(id, true); if (barn) gardenBarn(); }, { back: barn ? gardenBarn : null });
   const d = Garden.eat(S, id); if (!d) { toast('No ' + Garden.goods[id].name + ' in the barn'); return; }
   const inBarn = !!document.querySelector('#modal .gd-pop'); save(); wallet(); showGarden(); if (inBarn) gardenBarn();
 }

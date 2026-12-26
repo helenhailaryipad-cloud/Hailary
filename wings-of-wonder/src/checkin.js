@@ -104,7 +104,7 @@ function showBlessings() {
   } else {
     const marked = Blessings.days.slice(0, Blessings.length(v.cycle)).map((d, i) => d[2] ? blessTile(d[0], d[1], i < v.n ? 'dim' : '', `<small class="bl-dn">Day ${i + 1}</small>`) : '').join('');
     body = `<div class="bl-sheet pass"><h2>Blessing Pass</h2><p>Doubles every day marked <i class="bl-x2 on">Pass ×2</i> for the whole month, including the marked days you have already claimed.</p><div class="bl-passgrid">${marked}</div>
-      ${v.pass ? '<p class="bl-active">Active until the end of ' + Blessings.monthName(v.cycle) + '</p>' : `<button class="bl-buy" onclick="blessPass()">${denPlain}${uiIcon('prism')}${Blessings.passPrice}</button>`}</div>`;
+      ${v.pass ? '<p class="bl-active">Active until the end of ' + Blessings.monthName(v.cycle) + '</p>' : blessPassLeft(v) + `<button class="bl-buy" onclick="blessPass()">${denPlain}${uiIcon('prism')}${Blessings.passPrice}</button>`}</div>`;
   }
   $('#main').innerHTML = `<section class="bl-room" style="--bl-banner:url('${artPath('blessings-banner')}')">
     <div class="bl-head"><h1><span>Daily Blessings</span></h1></div>
@@ -137,4 +137,10 @@ function blessMilestone(at) {
   blessPay(r.give); save(); const [k, n] = Object.entries(r.give)[0]; toast(at + ' days: ' + fmt(n) + ' ' + blessName(k)); showBlessings();
 }
 function blessLevel(lv) { const r = Blessings.levelGiftClaim(S, lv); if (!r) return; blessPay(r.give); save(); wallet?.(); const sc = document.querySelector('.bl-sheet')?.scrollTop || 0; showBlessings(); const sh = document.querySelector('.bl-sheet'); if (sh) sh.scrollTop = sc; }
+// how much of the pass this month still gives (bought late, most marked days can no longer be reached)
+function blessPassLeft(v, now = Date.now()) {
+  const d = new Date(now), last = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate(), days = last - d.getUTCDate() + (v.last === Blessings.day(now) ? 0 : 1), len = Blessings.length(v.cycle);
+  const all = Blessings.days.slice(0, len).map((x, i) => x[2] ? i : -1).filter(i => i >= 0), can = all.filter(i => i < v.n + days).length;
+  return `<p class="bl-active">Works until ${last} ${Blessings.monthName(v.cycle)}. You can still get ${can} of ${all.length} doubled days.</p>`;
+}
 function blessPass() { const r = Blessings.buyPass(S); if (!r.ok) { toast(r.why); return; } blessPay(r.give); save(); toast('Blessing Pass active'); showBlessings(); }

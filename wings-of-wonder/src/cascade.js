@@ -110,7 +110,7 @@ function showCascade() { if (typeof screenChangedAt !== "undefined") screenChang
       <div class="cas-how">${[[0, 'Move'], [1, 'Turn'], [2, 'Drop']].map(([n, t]) => `<span><i class="cas-hico" style="--bp:${casBp(n)}"></i>${t}</span>`).join('')}<span><i class="cas-hrow">${[0, 1, 2, 3].map(cascadeTile).join('')}</i>Fill a row</span></div>
       <p class="cas-runs">Rewarded runs today <b>${left} / ${Cascade.dailyRuns}</b> · Best <b>${fmt(S.cascadeBest || 0)}</b></p>
       <div class="cas-chestrow">${Cascade.chests.map((c, i) => `<span><i class="cas-chest c${i}"></i><small>${fmt(c.at)}</small></span>`).join('')}</div>
-      ${S.casRun ? `<div class="cas-two"><button class="cas-play" onclick="openCascade(true)">${denPlain}Continue<small>${fmt(S.casRun.s)} points</small></button><button class="cas-play alt" onclick="openCascade()">${denPlain}New game</button></div>` : `<button class="cas-play" onclick="openCascade()">${denPlain}Play</button>`}</div>
+      ${S.casRun ? `<div class="cas-two"><button class="cas-play" onclick="openCascade(true)">${denPlain}Continue<small>${fmt(S.casRun.s)} points</small></button><button class="cas-play alt" onclick="cascadeNewAsk()">${denPlain}New game</button></div>` : `<button class="cas-play" onclick="openCascade()">${denPlain}Play</button>`}</div>
     <button class="cas-back" data-back onclick="go('games')" aria-label="Back to Mini Games">‹</button></section>`;
 }
 function cascadeStop() { if (cascadeLoop) cancelAnimationFrame(cascadeLoop); cascadeLoop = 0; if (game?.cascade) game.running = false; document.removeEventListener('keydown', cascadeKey); }
@@ -128,6 +128,7 @@ function cascadePack(s) { return { g: s.grid.map(r => r.map(c => c < 0 ? '.' : c
 function cascadeUnpack(v) { const s = Cascade.create(); s.grid = Array.from({ length: Cascade.rows }, (_, y) => [...v.g.slice(y * Cascade.cols, (y + 1) * Cascade.cols)].map(c => c === '.' ? -1 : +c)); s.queue = [v.p, ...v.q]; Object.assign(s, { score: v.s, lines: v.l, level: v.v, combo: v.c, opened: v.o, events: [], over: false }); Cascade.spawn(s); return s; }
 if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('visibilitychange', () => { if (document.hidden) cascadeKeep2(true); });
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('pagehide', () => cascadeKeep2(true));
+function cascadeNewAsk() { sureAsk('Start a new game?', [['lose', `Your open game with ${fmt(S.casRun?.s || 0)} points. It pays nothing.`]], 'New game', () => openCascade(), { no: 'Keep it' }); }
 function openCascade(cont = false) { if (!cont) delete S.casRun; if (typeof screenChangedAt !== "undefined") screenChangedAt = Date.now(); cascadePreload(); cascadeArtVars();
   cascadeStop();
   const chip = (id, label, val, n) => `<span class="cas-chip"><i class="cas-sico" style="--n:${n}"></i><em><small>${label}</small><b id="${id}">${val}</b></em></span>`;

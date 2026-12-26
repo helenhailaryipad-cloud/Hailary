@@ -142,9 +142,10 @@ function showBlocks() {
       <p class="bz-howf">No timer. The game ends when no piece fits on the board.</p></div>
     <div class="bz-stats"><span>Best<b>${fmt(st.best)}</b></span><span>Rewarded games today<b>${left}/${RUN_DAILY}</b></span></div>
     ${typeof familyBar === 'function' ? familyBar('blocks') : ''}
-    <div class="bk-acts">${kid ? `<button class="bk-gold" onclick="blocksNew()">${denPlain}🧸 Play</button>` : st.run && !st.run.over ? `<button class="bk-gold" onclick="blocksPlay()">${denPlain}Continue · ${fmt(st.run.score)}</button><button class="bk-lilac" onclick="blocksNew()">${denPlain}New game</button>` : `<button class="bk-gold" onclick="blocksNew()">${denPlain}${left ? 'Play' : 'Practice'}</button>`}</div>
+    <div class="bk-acts">${kid ? `<button class="bk-gold" onclick="blocksNew()">${denPlain}🧸 Play</button>` : st.run && !st.run.over ? `<button class="bk-gold" onclick="blocksPlay()">${denPlain}Continue · ${fmt(st.run.score)}</button><button class="bk-lilac" onclick="blocksNewAsk()">${denPlain}New game</button>` : `<button class="bk-gold" onclick="blocksNew()">${denPlain}${left ? 'Play' : 'Practice'}</button>`}</div>
   </section>`;
 }
+function blocksNewAsk() { sureAsk('Start a new game?', [['lose', `Your open game with ${fmt(blocksState().run?.score || 0)} points. It pays nothing.`]], 'New game', blocksNew, { no: 'Keep it' }); }
 function blocksNew() {
   blkClean(); blkSel = -1;
   if (typeof Family !== 'undefined' && Family.kid('blocks')) { blkMode = 'kid'; blkTemp = Blocks.create(Math.random, { kid: true }); blocksPlay(); return; }

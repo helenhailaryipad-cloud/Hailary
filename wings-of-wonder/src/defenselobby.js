@@ -199,7 +199,9 @@ function showDefenseLobby() {
   $('#main').innerHTML = `<section class="dfl-room p-${dflPage}"><img class="dfl-bg" src="${artPath('td2-cover')}" alt="">${top}${body}${navHtml}</section>`;
 }
 function dflGo(p) { dflPage = p; showDefenseLobby(); }
-function dflStart(cont = false) { dflPage = 'home'; defResume = !!cont; if (cont && S.defRun) { try { localStorage.setItem('wow-def-mode', S.defRun.m); } catch (e) {} } openScreen('defense'); }
+function dflStart(cont = false, ok = false) {
+  if (!cont && S.defRun && !ok) { const kid = tdMode() === 'kid', c = DefLobby.state(S).c; return sureAsk('Start a new run?', [['lose', `Your open run at wave ${S.defRun.w + 1}. It pays nothing.`], kid ? null : ['know', c ? `A new run takes a chance of today (${c} left).` : 'No chances left today: a new run is practice.']], 'New run', () => dflStart(false, true), { no: 'Keep it' }); }
+  dflPage = 'home'; defResume = !!cont; if (cont && S.defRun) { try { localStorage.setItem('wow-def-mode', S.defRun.m); } catch (e) {} } openScreen('defense'); }
 function dflMode(k) { try { localStorage.setItem('wow-def-mode', k); } catch (e) {} showDefenseLobby(); }
 function dflRules() {
   const pic = (n, w = 64, h = 64) => `<span class="dfr-pic td2" style="width:${w}px;height:${h}px;${td2CardBg(n, w, h)}"></span>`;
@@ -293,8 +295,9 @@ function dflBuyAsk(id) {
   const all = DefLobby.merge(rows.map(r => r[id])), now = DefLobby.merge(rows.filter(r => v.total >= r.at).map(r => r[id]));
   dflPop(`<h2>${p.name} Grove Gifts</h2><p class="dfl-val">Value ${dflPrism()} <b>${fmt(p.value)}</b></p>
     <h3>All rewards this week</h3><div class="dfl-gains">${dflGains(all)}</div>
-    <h3>Rewards for your points now</h3><div class="dfl-gains">${dflGains(now)}</div>
+    <h3>Rewards for your points now</h3><div class="dfl-gains">${dflGains(now) || '<small>Nothing yet: play for points first.</small>'}</div>
     <p class="dfl-ret">Returned at once after purchase ${dflPrism()} <b>${p.back}</b></p>
+    <p class="dfl-ret">Only for this week: it ends in ${dflClock(DefLobby.ends(Date.now()) - Date.now())}.</p>
     <button class="dfl-price" onclick="dflBuy('${id}')">${denPlain}${euro(p.eur)}</button>
     <p class="dfl-small">Real-money payments are not connected in this prototype yet, so nothing is charged and nothing is given.</p>`);
 }

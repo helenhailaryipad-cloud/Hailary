@@ -6865,3 +6865,10 @@ The sim bot now smelts companion spares, raises Back Accessory tiers and buys in
 About moving things from a hero she stops playing: "you invest the dailies, the sweeps, that is money too; it is all your own work. He decided to leave and give everything: is that bad? Instead of just quitting and forgetting it. It is somebody's work."
 So: Give everything between own heroes stays free and without waiting. For real players later: a leaving player may give things away; protect against abuse with clear limits shown BEFORE the tap (for example a new shared warehouse opens after some days), never with
 a silent block or a surprise cooldown. Not built, decide together with her when the server opens to people.
+
+## Before a step that cannot be undone the game says what comes next (2026-12-26)
+User after two weeks lost to an unwritten marriage cooldown of the reference: "they did not write one word before it; you get it as a surprise". RULE: every step that ends, burns or fixes something says BEFORE the tap what is lost (with the power it costs), what stays and
+whether there is any waiting. Use `sureAsk(title, [['lose' | 'keep' | 'know', text]], yes, fn, {no, back})` (app.js, CSS `.sure-*`); `powerWithout({part})` = the power gone without a part of the save. Cheap everyday taps get no question.
+- Asked now: leave / disband a guild, end a friendship (the price stands on the card, not behind "?"), Blossom Vow partner, test mark (30 days without exchange; was a surprise), another EXP potion strength while one runs, eating a dish that still works, crafting under
+  100%, smelting a Red or enhanced companion piece, glyphs up to Orange, rerolling Epic / Legend enchant lines, forgetting a pet talent, New game / New run over a kept one.
+- Said in place: Star Rites pull count starts at 0 again in every rite (Rewards, rules, prize card); Sky Pass and Grove Gifts end date; Blessing Pass "works until ..., you can still get n of m days"; Limited Editions shards become prisms; pet talents with full cells; "The class stays for good".

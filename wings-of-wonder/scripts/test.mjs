@@ -3795,3 +3795,21 @@ vm.runInContext(`{ // Full bags never swallow a better piece; pets keep growing 
  for(let k=0;k<20;k++)PetEvo.buy(p,'rebirthStone',now);if(G.bagCount(p,'rebirthStone')!==7||PetEvo.left(p,'rebirthStone',now+7*864e5)!==7)throw Error('Seven a week');
  console.log('PASS: Full bags keep the better piece; the Talent Shop sells Pet Treats and Rebirth Stones for seals.');
 }`,context);
+vm.runInContext(`{ // Before a step that cannot be undone the game says what is gone, kept and next (2026-12-26)
+ const keep=S,oldPop=popup;let html='';popup=h=>{html=String(h)};
+ try{
+  S=defaults();S.xp=WonderProgress.xpAt(300);S.guild=undefined;delete S.guild;
+  const id=WonderGear.guildList[0].id;WonderGear.guildJoin(S,id);S.guild.academy=[5,5,5,0,0,0,0,0,0,0,0,0];
+  guildLeaveAsk();if(!html.includes('You lose')||!html.includes('No waiting')||!html.includes('Academy'))throw Error('Leaving a guild names the price');if(!S.guild)throw Error('Asking changes nothing');
+  sureGo();if(S.guild)throw Error('Yes leaves');
+  S.bag={...(S.bag||{}),expPot2:1,expPot3:1};S.xpPot={m:2,ms:36e5,at:Date.now()};html='';bagUse('expPot3',1);
+  if(!html.includes('2x potion')||S.bag.expPot3!==1||S.xpPot.m!==2)throw Error('Another potion strength asks first');
+  html='';bagUse('expPot2',1);if(html.includes('You lose')||S.xpPot.ms<7e6)throw Error('The same strength adds up without a question');
+  delete S.test;html='';tjSet('free',0);if(S.test||!html.includes('cannot exchange'))throw Error('The test mark names its 30 days');sureGo();if(S.test?.m!=='free')throw Error('Mark');
+  html='';tjSet('paid',50);if(S.test.m!=='paid')throw Error('A marked hero changes freely');
+  S.pact={p:Object.keys(vwFolk())[0],at:Date.now()-864e6,done:['lantern']};const rows=pcEndRows().map(r=>r[1]).join(' ');
+  if(!rows.includes('99,999')||!rows.includes('friendship chest')||!rows.includes('No waiting'))throw Error('Ending a friendship names the price');
+  if(sureRows([['lose',''],null,['know','x']])!=='<dl><div class="sure-know"><dt>Good to know</dt><dd>x</dd></div></dl>')throw Error('Empty rows are left out');
+ }finally{popup=oldPop;S=keep}
+ console.log('PASS: Every step that cannot be undone says what is lost, kept and next before it.');
+}`,context);

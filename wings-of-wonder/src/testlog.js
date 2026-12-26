@@ -102,7 +102,9 @@ function tjMates() {
   r.slots.forEach((x, i) => { if (!x || i === r.active) return; let h = null; try { h = JSON.parse(localStorage.getItem(Heroes.slotKey(i)) || 'null'); } catch { } if (!h || !h.test || h.srv !== S.srv) return; out.push({ id: 'hero' + i, name: h.name || x.name, level: TestLog.level(h), power: TestLog.power(h), face: x.face || '' }); });
   return out;
 }
-function tjSet(m, b) { if (!S.test) tjJoin(); TestLog.set(S, m, b); save(); document.querySelector('#modal')?.close?.(); showTestJournal(); }
+function tjSet(m, b, ok) {
+  if (!S.test && !ok) return sureAsk('Mark this hero for the test?', [['know', `Your heroes cannot exchange things or be friends until ${sureDay(Date.now() + Pact.testDays * 864e5)}.`], ['know', 'The mark stays. You can only change free / paid.']], 'Mark it', () => tjSet(m, b, true), { back: tjModePop });
+  if (!S.test) tjJoin(); TestLog.set(S, m, b); save(); document.querySelector('#modal')?.close?.(); showTestJournal(); }
 function tjHeroes() {
   // Every hero on this device: the active one is S, the others are parked saves.
   let r = null; try { r = typeof heroRoster === 'function' ? heroRoster() : null; } catch { }

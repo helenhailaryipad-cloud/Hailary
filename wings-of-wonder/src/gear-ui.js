@@ -377,7 +377,9 @@ function bagSortOpen(redraw=cityBag){
  save();refreshEquipmentSurface();redraw();
  popup('<h2>Opened '+opened+' chest'+(opened>1?'s':'')+'</h2><div class="bag-gains">'+[...merged.values()].filter(g=>!(g.kind==='item'&&(BAG_OPEN_IDS.includes(g.id)||BAG_OPEN_KINDS.includes(r.bagItemById[g.id]?.kind)))).concat(gear).map(bagGain).join('')+'</div>');$('#modal').classList.add('bw-pop','bag-recv');
 }
-function bagUse(id,count){
+function bagUse(id,count,ok){
+ const pot=WonderGear.bagItemById[id]?.give?.expPot,run=pot&&WonderProgress.potState(S);
+ if(pot&&!ok&&run.ms>0&&run.m!==pot){sureAsk('Use the '+pot+'x potion now?',[['lose',`Your ${run.m}x potion: ${sureTime(run.ms)} of it is left.`],['know','Only one strength works at a time. The same strength adds up.']],'Use '+pot+'x',()=>bagUse(id,count,true));return}
  const r=WonderGear,result=r.useBagItem(S,id,count);
  if(!result.ok){toast(result.error);return}
  if(r.bagItemById[id]?.give?.expPot){save();$('#modal').close();refreshEquipmentSurface();if(screen==='home')render();toast(xpPotLabel());return}
@@ -531,7 +533,9 @@ function craftShow(entries){
  const r=WonderGear,e=entries[0],t=r.catalog[e.template];
  popup('<h2>Crafted</h2><div class="loom-pick">'+entries.slice(0,12).map(x=>equipmentCell(x,{act:"$('#modal').close();openEquipment("+x.uid+")"})).join('')+'</div><p>'+(entries.length>1?entries.length+' × ':'')+r.gearRanks[r.gearRank(e)].name+' · '+t.name+'</p><p>Tap the piece to compare or equip it.</p>');
 }
-function craftCommit(){
+function craftCommit(ok){
+ const chance=WonderGear.craftChance(craftRank,craftInputs.length,craftTier,craftRoute);
+ if(!ok&&chance>0&&chance<1){const n=craftInputs.length;sureAsk('Try with '+Math.round(chance*100)+'%?',[['lose',`If it fails: ${n===1?'the piece':'all '+n+' pieces'} and the materials.`],['know','Fill every place and it always works.']],'Try it',()=>craftCommit(true));return}
  const r=WonderGear,result=r.craftGear(S,craftSlot,craftTier,craftRank,craftInputs,Math.random,{route:craftRoute,core:craftCore});
  if(!result.ok){toast(result.error);return}
  if(result.success)r.socialNote(S,'Crafted '+r.gearRanks[craftRank].name+' '+r.catalog[result.entry.template].name+'.');
@@ -1056,8 +1060,10 @@ function guildFoundNow(){
  WonderGear.socialNote(S,'Founded the guild '+S.guild.name+'.');save();$('#modal').close();guildPage='Info';guildTab='Info';cityGuild();toast('Guild founded!');
 }
 function guildLeaveAsk(){const g=S.guild,own=g.id==='own'&&g.role===0,name=esc(g.name);
- gldPop(own?`<h2>Disband ${name}?</h2><p>Your guild is gone for good: its level, fund, Academy levels and coins. Its members go their own way. You can found a new guild any time.</p><div class="den-actions"><button onclick="$('#modal').close()">${denPlain}Keep it</button><button class="den-gold" onclick="guildLeaveNow(1)">${denPlain}Disband</button></div>`
-  :`<h2>Leave ${name}?</h2><p>Guild coins, contribution and Academy levels stay with the guild.${g.role===0?' The Guild Master seat passes to '+folk(g.members[0]).name+' (AI).':''}</p><div class="den-actions"><button onclick="$('#modal').close()">${denPlain}Stay</button><button class="den-gold" onclick="guildLeaveNow(0)">${denPlain}Leave</button></div>`)}
+ const lost=powerWithout({guild:undefined}),war=S.gwar?.merit||0;
+ sureAsk(own?'Disband '+name+'?':'Leave '+name+'?',[['lose',`Academy levels, guild coins (${fmt(g.coins||0)}) and contribution (${fmt(g.contrib||0)}).${surePower(lost)}`],
+  own&&['lose','The whole guild for good: its level, fund and warehouse.'],['lose',(own?'':'Gear you gave to the Guild Warehouse stays there. ')+(war?`This week's Guild War merit (${fmt(war)}).`:'')],
+  ['keep','Everything on your hero. Prisms from open auction bids come back.'],['know','No waiting: you can join another guild at once.'+(!own&&g.role===0?' '+folk(g.members[0]).name+' (AI) becomes Guild Master.':'')]],own?'Disband':'Leave',()=>guildLeaveNow(own?1:0),{no:own?'Keep it':'Stay'})}
 function guildLeaveNow(dis){const name=S.guild.name;WonderGear.guildLeave(S);WonderGear.socialNote(S,(dis?'Disbanded the guild ':'Left the guild ')+name+'.');save();$('#modal').close();cityGuild()}
 const gldClock=ms=>{const t=Math.ceil(ms/1000);return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
 function guildClaimNow(){if(WonderGear.guildClaimLead(S)){WonderGear.socialNote(S,'Became Guild Master of '+S.guild.name+'.');save();cityGuild();toast('You are the Guild Master now.')}}
@@ -1412,7 +1418,7 @@ function talentKeep(yes){
  cityPet();
 }
 function talentLock(){if(WonderGear.lockTalent(S,talentSlotPick,talentCell)){save();cityPet()}}
-function talentForget(){if(WonderGear.forgetTalent(S,talentSlotPick,talentCell)){save();talentCell=-1;cityPet()}}
+function talentForget(ok){const id=WonderGear.talentState(S).slots[talentSlotPick]?.cells[talentCell];if(!id)return;if(!ok){sureAsk('Forget '+talentOf(id).name+'?',[['lose','This talent. Its seals do not come back.'],['know','The cell is free for a new one.']],'Forget',()=>talentForget(true));return}if(WonderGear.forgetTalent(S,talentSlotPick,talentCell)){save();talentCell=-1;cityPet()}}
 function talentRow(t,extra=''){return '<div class="den-trow">'+talentIcon(t.id)+'<div><b>'+t.name+'</b><small>'+talentKind(t)+' · passive'+(t.top?' · scroll only':'')+'</small><p>'+t.text+'</p></div>'+extra+'</div>'}
 function talentGuide(){const r=WonderGear;if(typeof petArtVars==='function')petArtVars();popup('<h2>Pet talents</h2><p>Learn adds a random talent; a locked one stays (each lock +50% cost).</p><div class="den-tlist">'+r.petTalents.map(t=>talentRow(t)).join('')+'<div class="den-trow">'+denIcon('misc',2,4,1)+'<div><b>'+r.talentSupreme.name+'</b><small>Supreme</small><p>'+r.talentSupreme.text+'</p></div></div></div>')}
 function talentLogShow(){popup('<h2>Learning log</h2>'+(talentLog.length?'<div class="den-tlist">'+talentLog.slice(0,20).map(x=>'<p>'+esc(x)+'</p>').join('')+'</div>':'<p>Nothing learned yet in this visit.</p>'))}
@@ -1617,7 +1623,7 @@ function cityPet(){
     panel='<div class="den-trow">'+misc(2)+'<div><b>'+rules.talentSupreme.name+'</b><small>Supreme · '+(filled>=rules.talentSupremeAt?'awake':'asleep')+'</small><p>'+rules.talentSupreme.text+'</p></div></div><div class="den-exp"><small>TALENTS</small><span><i style="width:'+Math.min(100,filled/rules.talentSupremeAt*100)+'%"></i><b>'+filled+' / '+rules.talentSupremeAt+'</b></span></div>';
    }else if(talentCell>=0){const t=talentOf(v.cells[talentCell]),locked=v.locks.includes(talentCell);
     panel=talentRow(t)+(locked?'<p class="den-hint">Locked: Learn will not overwrite it. Each lock makes Learn 50% dearer.</p>':'')+'<div class="den-actions"><button class="den-plain" onclick="talentLock()">'+denPlain+(locked?'🔓 Unlock':'🔒 Lock')+'</button><button class="den-plain" onclick="talentForget()">'+denPlain+'Forget</button></div>';
-   }else panel='<p class="den-hint">'+(filled?'Tap a talent to read it, lock it or forget it.':'No talent yet. Tap Learn to inscribe a random one.')+'</p>'+(v.target?'<p class="den-hint">Learn target: <b>'+talentOf(v.target).name+'</b></p>':'');
+   }else panel='<p class="den-hint">'+(filled?'Tap a talent to read it, lock it or forget it.':'No talent yet. Tap Learn to inscribe a random one.')+'</p>'+(filled&&!v.cells.some((id,n)=>n<v.open&&!id)?'<p class="den-hint"><b>All cells are full: Learn replaces a random unlocked talent.</b></p>':'')+(v.target?'<p class="den-hint">Learn target: <b>'+talentOf(v.target).name+'</b></p>':'');
    body='<div class="den-hexes">'+Array.from({length:rules.talentCells},(_,n)=>cell(n)).join('')+'</div>'
     +'<div class="den-rounds"><span>'+round('✎','Log','talentLogShow()')+round('❖','Guide','talentGuide()')+'</span><span>'+round('◎','Learn Target','talentTargetPick()')+round('⌂','Shop',"petTab('TalentShop')")+'</span></div>'
     +'<div class="den-modes den-two">'+['Common','Supreme'].map(x=>'<button aria-pressed="'+(x===talentTab&&!talentPending)+'" onclick="talentTab=\''+x+'\';cityPet()">'+denPlain+x+(x==='Common'?' Talents':' Talent')+'</button>').join('')+'</div>'

@@ -69,6 +69,19 @@ function rulesPop(html){popup(html);$('#modal').classList.add('bw-pop','sk-pop')
 // Short picture rules (user 2026-12-21: "nobody reads that much text; 2-3 sentences, what the point is"). steps = [[picture html, head 2-4 words,
 // one short line], ...] (3, at most 4); modes = optional [[name, few words], ...] chips; foot = one short line. howPic(art id) = a picture of an art id.
 function howPic(id,cls=''){return `<img class="hw-img ${cls}" src="${artPath(id)}" alt="">`}
+// Before a step that cannot be undone the game says what is gone, what stays and what comes next (user, 2026-12-26, after two weeks lost to a rule
+// another game never mentioned). rows = [['lose' | 'keep' | 'know', text]]; empty texts are left out. `fn` runs on yes, `back` (or just closing) on no.
+let sureFn=null,sureBack=null;
+const SURE_LAB={lose:'You lose',keep:'You keep',know:'Good to know'};
+const sureRows=rows=>`<dl>${Object.keys(SURE_LAB).map(k=>[k,rows.filter(r=>r&&r[0]===k&&r[1].trim())]).filter(x=>x[1].length).map(([k,l])=>`<div class="sure-${k}"><dt>${SURE_LAB[k]}</dt>${l.map(r=>`<dd>${r[1]}</dd>`).join('')}</div>`).join('')}</dl>`;
+const surePower=n=>n>0?` Power −${WonderProgress.fmtBig(n)}.`:'';
+function sureAsk(title,rows,yes,fn,o={}){sureFn=fn;sureBack=o.back||null;popup(`<div class="sure-pop"><h2>${title}</h2>${sureRows(rows)}<div class="sure-acts"><button onclick="sureNo()">${denPlain}${o.no||'Not now'}</button><button class="sure-yes" onclick="sureGo()">${denPlain}${yes}</button></div></div>`)}
+function sureGo(){const f=sureFn;sureFn=sureBack=null;$('#modal').close();f?.()}
+function sureNo(){const b=sureBack;sureFn=sureBack=null;$('#modal').close();b?.()}
+// how much shown power a hero loses with these parts of the save gone
+function powerWithout(part){try{return Math.max(0,WonderGear.stats(S).power-WonderGear.stats({...S,...part}).power)}catch(e){return 0}}
+const sureTime=ms=>{const m=Math.max(0,Math.floor(ms/6e4)),d=Math.floor(m/1440),h=Math.floor(m%1440/60);return d?d+'d '+h+'h':h?h+'h '+String(m%60).padStart(2,'0')+'m':m+'m'};
+const sureDay=t=>new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'long',timeZone:'UTC'});
 function howPop(title,steps,foot='',modes=null){popup(`<h2 class="hw-t">${title}</h2><div class="hw-steps">${steps.map(([p,h,l])=>`<div class="hw-step"><div class="hw-art">${p||''}</div><p><b>${h}</b>${l||''}</p></div>`).join('')}</div>${modes&&modes.length?`<div class="hw-modes">${modes.map(([b,t])=>`<span><b>${b}</b>${t||''}</span>`).join('')}</div>`:''}${foot?`<p class="hw-foot">${foot}</p>`:''}`);$('#modal').classList.add('bw-pop','hw-pop')}
 // Result window of the mini games (Crystal Cascade, Crownfall Vale): painted ribbon, light burst, stars, a score that
 // counts up, prize tiles and painted buttons. o = {title, kicker, score, label, stars (0-3, null = none), win, body, buttons:[[label,'gold'|'violet',js]]}.
@@ -2013,7 +2026,7 @@ function mergeKeep(now=false){const g=game;if(!g||g.kind!=='merge'||g.ended||!g.
 function mergePack(g){return {b:g.balls.slice(0,120).map(b=>[Math.round((b.x-NEST.L)/(NEST.R-NEST.L)*1e4)/1e4,Math.round(b.y/NEST.H*1e4)/1e4,b.k]),s:g.score,n:g.next,q:g.queued,t:g.top||0,d:g.nudged?1:0,c:g.drops||0}}
 function mergeRunOk(v){const n=(x,m)=>Number.isInteger(x)&&x>=0&&x<=m;return v===undefined||!!v&&typeof v==='object'&&Array.isArray(v.b)&&v.b.length<=120&&v.b.every(b=>Array.isArray(b)&&b.length===3&&b[0]>=-.2&&b[0]<=1.2&&b[1]>=-.2&&b[1]<=1.2&&n(b[2],9))&&n(v.s,1e9)&&n(v.n,9)&&n(v.q,9)&&n(v.t,9)&&n(v.d,1)&&n(v.c,1e6)}
 function mergeUnpack(g,v){g.balls=v.b.map(([x,y,k])=>{const b={x:NEST.L+x*(NEST.R-NEST.L),y:y*NEST.H,r:EGGS[k].r,k,vx:0,vy:0,age:0,angle:0,spin:0,squash:0};constrainEgg(b);return b});g.score=v.s;g.next=v.n;g.queued=v.q;g.top=v.t;g.nudged=!!v.d;g.drops=v.c;g.lastMergeAt=-100;mergeHUD()}
-function mergeAskContinue(){const g=game,v=S.mergeRun;gamePaused=true;const best=EGGS[Math.max(0,...v.b.map(b=>b[2]))].name;popup(`<div class="leave-pop"><span class="leave-ico">${uiIcon('dragon')}</span><h2>Your nest is waiting</h2><p>${fmt(v.s)} points · best egg: ${best}</p><div class="leave-actions"><button class="leave-stay" onclick="$('#modal').close()">${denPlain}${uiIcon('play')}Continue</button><button class="leave-go" onclick="mergeFresh()">${denPlain}New game</button></div></div>`);$('#modal').classList.add('leave-modal');$('#modal').addEventListener('close',()=>{if(game===g&&!g.ended)gamePaused=false},{once:true})}
+function mergeAskContinue(){const g=game,v=S.mergeRun;gamePaused=true;const best=EGGS[Math.max(0,...v.b.map(b=>b[2]))].name;popup(`<div class="leave-pop"><span class="leave-ico">${uiIcon('dragon')}</span><h2>Your nest is waiting</h2><p>${fmt(v.s)} points · best egg: ${best}<br>A new game gives this nest up.</p><div class="leave-actions"><button class="leave-stay" onclick="$('#modal').close()">${denPlain}${uiIcon('play')}Continue</button><button class="leave-go" onclick="mergeFresh()">${denPlain}New game</button></div></div>`);$('#modal').classList.add('leave-modal');$('#modal').addEventListener('close',()=>{if(game===g&&!g.ended)gamePaused=false},{once:true})}
 function mergeFresh(){delete S.mergeRun;save();if(game?.kind==='merge')game.ended=true;$('#modal').close();gamePaused=false;openScreen('merge')}
 if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('visibilitychange',()=>{if(document.hidden)mergeKeep(true)});
 if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('pagehide',()=>mergeKeep(true));
