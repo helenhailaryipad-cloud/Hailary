@@ -522,6 +522,9 @@ const Titans = {
     return v.fr;
   },
   realmLen() { return (this.realmTo - this.realmFrom) * 6e4; },
+  // Her own effort sets the least she gets (2026-12-26): one challenge on a life = the No.4-5 prize, both = the No.2-3 prize, however many others hit it.
+  realmFloor: [5, 3],
+  realmPrize(rank, times = 1) { return this.realmRank(Math.min(rank, this.realmFloor[Math.max(0, Math.min(this.realmFloor.length, times) - 1)])); },
   realmRank(rank) { return this.realmRanks.find(b => rank <= b.top) || this.realmRanks[this.realmRanks.length - 1]; },
   realmBossOf(bid) { return this.bosses.find(b => b.id === bid) || null; },
   // the reward of bracket `b` for a boss of `tier`
@@ -572,7 +575,7 @@ const Titans = {
     const dmg = Math.round(power * (24 + rng() * 12) / (b.tier === 'fallen' ? 1.4 : 1)), pw = Math.max(1, Math.round(power));
     if (!Array.isArray(f.hits)) f.hits = f.dmg > 0 ? [[(f.log[f.log.length - 1] || ['w1'])[0], 0, f.dmg, f.pw || pw]] : [];   // a save from before the lives
     if (!f.pw) f.pw = pw; f.used++; f.dmg += dmg; f.log = f.log.concat([[bid, dmg]]).slice(-6); f.paid = f.paid || [];
-    const h = f.hits.find(x => x[0] === bid && x[1] === st.life); if (h) h[2] += dmg; else f.hits.push([bid, st.life, dmg, pw]);
+    const h = f.hits.find(x => x[0] === bid && x[1] === st.life); if (h) { h[2] += dmg; h[4] = (h[4] || 1) + 1; } else f.hits.push([bid, st.life, dmg, pw, 1]);
     const got = [], n = b.tier === 'fallen' ? 1 : 1 + (rng() < .5 ? 1 : 0);
     for (let k = 0; k < n; k++) { let x = rng(), q = L.odds[L.odds.length - 1][0]; for (const [qq, p] of L.odds) { if (x < p) { q = qq; break; } x -= p; } const p = this.add(s, Math.floor(rng() * 8), q, 1, rng); got.push(p); }
     v.ch += L.ch; v.rs += L.rs;
@@ -615,11 +618,11 @@ const Titans = {
       return (v.frd = { w: f.w, rank, dmg: f.dmg, items });
     }
     f.paid = f.paid || []; const out = [];
-    for (const [bid, k, dmg, pw] of f.hits) {
+    for (const [bid, k, dmg, pw, times] of f.hits) {
       const id = bid + '.' + k, L = this.realmLives(f.w, bid)[k], b = this.realmBossOf(bid);
       if (f.paid.includes(id) || !L || !b || now < L.e) continue;
       f.paid.push(id);
-      const list = this.lifeList(f.w, bid, k, pw, dmg), me = list.find(x => x.me), br = this.realmRank(me.rank), P = this.realmPay(br, b.tier);
+      const list = this.lifeList(f.w, bid, k, pw, dmg), me = list.find(x => x.me), br = this.realmPrize(me.rank, times || 1), P = this.realmPay(br, b.tier);
       const rng = this.rngOf('frp' + f.w + id);
       for (let j = 0; j < P.n; j++) this.add(s, Math.floor(rng() * 8), P.q, 1, rng);
       v.dust += P.dust;
@@ -714,7 +717,7 @@ const Titans = {
     const bidOk = b => this.bosses.some(x => x.id === b), rk = this.realmRanks[this.realmRanks.length - 1].top;
     const itemsOk = o => o && typeof o === 'object' && !Array.isArray(o) && Object.entries(o).every(([k, n]) => ['titanKey', 'titanTorch', 'titanCard', 'titanSeal'].includes(k) && int(n, 99));
     if (v.fr !== undefined && (!v.fr || !int(v.fr.w, 1e15) || !int(v.fr.used, this.realmEntries) || !int(v.fr.dmg) || !Array.isArray(v.fr.log) || v.fr.log.length > 6 || (v.fr.pw !== undefined && !int(v.fr.pw, 1e15))
-      || (v.fr.hits !== undefined && (!Array.isArray(v.fr.hits) || v.fr.hits.length > 12 || !v.fr.hits.every(h => Array.isArray(h) && h.length === 4 && bidOk(h[0]) && int(h[1], 9) && int(h[2]) && int(h[3], 1e15))))
+      || (v.fr.hits !== undefined && (!Array.isArray(v.fr.hits) || v.fr.hits.length > 12 || !v.fr.hits.every(h => Array.isArray(h) && (h.length === 4 || h.length === 5 && int(h[4], 9)) && bidOk(h[0]) && int(h[1], 9) && int(h[2]) && int(h[3], 1e15))))
       || (v.fr.paid !== undefined && (!Array.isArray(v.fr.paid) || v.fr.paid.length > 12 || !v.fr.paid.every(x => typeof x === 'string' && /^[fw][1-3]\.\d$/.test(x)))))) return false;
     if (v.frl !== undefined && (!v.frl || typeof v.frl !== 'object' || !int(v.frl.w, 1e15) || !int(v.frl.rank, rk) || v.frl.rank < 1 || !int(v.frl.dmg) || !int(v.frl.q, this.quals.length - 1) || !int(v.frl.n, 9) || !int(v.frl.dust, 1e6)
       || (v.frl.b !== undefined && !bidOk(v.frl.b)) || (v.frl.k !== undefined && !int(v.frl.k, 9)))) return false;
@@ -1264,7 +1267,7 @@ function tiRankRewards(tier) {
   if (tier) tiRkTier = tier; const l = Titans.data(S).frl, lb = l && l.b ? Titans.realmBossOf(l.b) : null, me = l && (!lb || lb.tier === tiRkTier) ? Titans.realmRank(l.rank) : null, Lk = Titans.realmLucky;
   const tab = t => `<button class="${tiRkTier === t ? 'on' : ''}" onclick="tiRankRewards('${t}')">${denPlain}${Titans.realmTiers[t].name}</button>`;
   tiPop(`<h3>Ranking Rewards</h3><div class="lr-tabs">${tab('fallen')}${tab('wraith')}</div>
-   <p class="ti-note">Hit a boss before it falls: your damage place pays these prizes by mail.</p>
+   <p class="ti-note">One challenge brings at least the No.4-5 prize, both on one boss at least No.2-3. More hunters never lower it.</p>
    <div class="ti-rows ti-rk">${Titans.realmRanks.map(b => `<div class="ti-rrow${me === b ? ' me' : ''}"><b class="ti-no">${b.label}</b><span class="ti-rgs">${tiRankGive(Titans.realmPay(b, tiRkTier))}</span></div>`).join('')}
     <div class="ti-rrow lr-lucky"><b class="ti-no">Lucky Prize</b><span class="ti-rgs">${tiRankGive({ q: 3, n: 0, dust: Lk.dust, key: 0, torch: Lk.torch, card: 0, seal: Lk.seal })}</span></div></div>
    <p class="ti-l c">Lucky Prize: one of the top 5 wins it.</p>
@@ -1276,7 +1279,7 @@ function tiRealmRules() {
   howPop('Forgotten Realm', [
     [howPic('titan-bosshead-f1'), 'A guild hunt', `${days} ${hm(T.realmFrom)}-${hm(T.realmTo)} UTC.`],
     [uiIcon('burst'), 'Strike its lives', `${T.realmEntries} energy a window; it returns in ${T.realmRespawn / 6e4} min.`],
-    [uiIcon('ranking'), 'Each life ranks', 'Paid when it ends; top five may win a Lucky Prize.']],
+    [uiIcon('ranking'), 'Your effort counts', 'One challenge: at least the No.4-5 prize, both: No.2-3.']],
     'Missed a window? Its Retrieve Chest sells once.',
     [['Fallen Titans', 'tougher, Realm Chest'], ['Rune Wraiths', 'everyone shares']]);
 }

@@ -31,8 +31,9 @@ const GuildWar = {
   holdBase: 30, holdPer: 20,             // Holding Reward: guild coins = base + per x war points held now
   heroEdge: 1.05, critOdds: .15, critMul: 1.8, rounds: 20,
   guildRanks: [{ coins: 400, items: { chest3: 1, wish: 2 } }, { coins: 260, items: { chest2: 2 } }, { coins: 180, items: { chest2: 1 } }, { coins: 120, items: { chest1: 2 } }],
-  meritRanks: [{ to: 1, items: { chest3: 1, divineSpark: 1 } }, { to: 3, items: { chest2: 2, wish: 1 } }, { to: 10, items: { chest2: 1 } },
-    { to: 20, items: { chest1: 2 } }, { to: 31, items: { chest1: 1 } }],
+  // Merit goals (2026-12-26, user: rewards for what she did, not for a place taken from somebody): the highest goal reached pays when the week turns.
+  meritGoals: [{ at: 1500, items: { chest3: 1, divineSpark: 1 } }, { at: 1000, items: { chest2: 2, wish: 1 } }, { at: 500, items: { chest2: 1 } },
+    { at: 200, items: { chest1: 2 } }, { at: 1, items: { chest1: 1 } }],
   field: 30, logMax: 12, newsMax: 10,
   wardens: [{ name: 'Cloud Warden', art: 'guardian-t7' }, { name: 'Gale Sentinel', art: 'guardian-t9' }, { name: 'Mossback Guard', art: 'guardian-t8' },
     { name: 'Storm Watcher', art: 'guardian-t10' }, { name: 'Sky Warden Captain', art: 'guardian-t12' }],
@@ -111,13 +112,13 @@ const GuildWar = {
   },
   guildOrder(v) { return [0, 1, 2, 3].sort((a, b) => v.score[b] - v.score[a] || a - b); },
   settle(s, v, now = Date.now()) {
-    const grank = this.guildOrder(v).indexOf(0) + 1, mrank = this.meritRank(v, v.merit, 1), gp = this.guildRanks[grank - 1], mp = this.meritRanks.find(r => mrank <= r.to);
+    const grank = this.guildOrder(v).indexOf(0) + 1, mrank = this.meritRank(v, v.merit, 1), gp = this.guildRanks[grank - 1], mp = this.meritGoals.find(r => v.merit >= r.at);
     const items = { ...gp.items };
     if (mp) for (const [id, n] of Object.entries(mp.items)) items[id] = (items[id] || 0) + n;
     if (s.guild) s.guild.coins = (s.guild.coins || 0) + gp.coins;
     const due = { week: v.week, grank, mrank, merit: v.merit, coins: gp.coins, items, score: v.score[0] };
     if (typeof WonderGear !== 'undefined' && WonderGear.mailGift) WonderGear.mailGift(s, { title: 'Guild War: guild No.' + grank, from: 'War Herald',
-      text: 'The Guild War of the week is over. Your guild finished No.' + grank + ' with ' + v.score[0] + ' war points; your merit ' + v.merit + ' ranks No.' + mrank + '. ' + gp.coins + ' guild coins went straight to your guild pouch.', items });
+      text: 'The Guild War of the week is over. Your guild finished No.' + grank + ' with ' + v.score[0] + ' war points; you earned ' + v.merit + ' merit' + (mp ? ' and reached the goal of ' + mp.at : '') + '. ' + gp.coins + ' guild coins went straight to your guild pouch.', items });
     if (typeof GuildAuction !== 'undefined') GuildAuction.fromWar(s, v.week, grank, now);
     return due;
   },
@@ -382,15 +383,15 @@ function gwRanking() {
 function gwMeritBoard() {
   const v = gwState(), list = GuildWar.board(v), mine = list.findIndex(a => a.me);
   const row = (a, n) => `<div class="${a.me ? 'me' : ''}"><b>${n + 1}</b>${a.me ? portrait('reina') : `<img class="sb-fig" src="${artPath('arena-fig-' + a.fig)}" alt="">`}<span><i>${a.me ? esc(heroNm()) : esc(a.name) + ' <small class="gw-ai">AI</small>'}</i><small class="gw-of" style="color:${GuildWar.cols[a.g]}">${esc(gwGuild(v, a.g).name)}</small></span><em>${gwN(a.merit)}</em></div>`;
-  gwPop(`<h2>Merit Ranking</h2><p class="sh-note">Merit of every warrior this week</p><div class="war-board sh-board gw-merits">${list.map(row).join('')}</div><div class="war-board sh-mine gw-merits">${row(list[mine], mine)}</div>
-  <h3>Merit rewards</h3>${GuildWar.meritRanks.map((r, n) => { const from = n ? GuildWar.meritRanks[n - 1].to + 1 : 1; return `<div class="sb-rank"><b>${from === r.to ? 'No.' + r.to : 'No.' + from + '–' + r.to}</b><span>${gwPrizes(0, r.items)}</span></div>`; }).join('')}`);
+  gwPop(`<h2>Your merit: ${gwN(v.merit)}</h2><p class="sh-note">Your own merit counts, not your place.</p>${GuildWar.meritGoals.map(r => `<div class="sb-rank"><b>${v.merit >= r.at ? '✓ ' : ''}${gwN(r.at)}</b><span>${gwPrizes(0, r.items)}</span></div>`).join('')}
+  <p class="sh-note">Paid by mail when the week turns.</p><h3>Warriors this week</h3><div class="war-board sh-board gw-merits">${list.map(row).join('')}</div><div class="war-board sh-mine gw-merits">${row(list[mine], mine)}</div>`);
 }
 function gwRewards() {
   const v = gwState(), G = GuildWar, h = G.holdReward(v);
   gwPop(`<h2>War Rewards</h2><h3>Every fight</h3><p>A victory: ${gwMerit(G.winMerit)} + ${G.valMerit} × the stronghold's points and ${G.winCoins} guild coins. A defeat: ${G.lossMerit} merit.</p>
   <h3>Taking a stronghold</h3><p>${G.capMerit} merit, ${G.capCoins} guild coins and ${G.capContrib} contribution for every war point it is worth.</p>
   <h3>Holding Reward · once a UTC day</h3><p>${G.holdBase} guild coins + ${G.holdPer} for every war point your guild holds; an Oak Chest, or a Moon Chest while it holds Skyheart Citadel.</p><div class="bag-gains">${gwPrizes(h.coins, h.items)}</div>
-  <h3>When the week turns</h3><p>The guild ranking and your merit ranking are paid by mail (guild coins go straight to your guild).</p>`);
+  <h3>When the week turns</h3><p>The guild ranking and your merit goal are paid by mail (guild coins go straight to your guild).</p>`);
 }
 function gwReport() {
   const v = gwState(), F = GuildWar.forts, when = h => { const t = new Date(GuildWar.weekStart(v.week) + h * 36e5); return ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][(t.getUTCDay() + 6) % 7] + ' ' + String(t.getUTCHours()).padStart(2, '0') + ':00'; };
