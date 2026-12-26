@@ -41,7 +41,7 @@ if (typeof module !== 'undefined') module.exports = { Bakery };
 // ingredient atlases are now cut by shape (build-kids-art.py grouped()), so every picture is whole and centred. Every step is a staged
 // scene with its own motion; all effects live in a layer inside the room (never on document.body), so nothing can stay over another screen.
 let bkr = null;
-const CK_STEPS = [['Flavour', '🍓'], ['Mix', '🥣'], ['Stir', '🥄'], ['Pour', '🫗'], ['Bake', '🔥'], ['Decorate', '🍒'], ['Eat', '😋']];
+const CK_STEPS = [['Flavour', 'cake'], ['Mix', 'bowl'], ['Stir', 'pot'], ['Pour', 'jug'], ['Bake', 'lantern'], ['Decorate', 'cupcake'], ['Eat', 'spoons']];
 const CK_BOWL = { cx: .5, cy: .457, rx: .305, ry: .17 };      // batter ellipse in a bake-bowls cell (measured)
 const CK_CAKE = { x0: .22, x1: .78, y0: .13, y1: .62 };       // where toppings may go on a cake cell
 const CK_OVEN = { x0: .285, x1: .72, y0: .42, y1: .76 };      // the oven window in its cell
@@ -70,7 +70,7 @@ function showBakery() {
     <button class="ck-back" data-back onclick="go('games')" aria-label="Back to Mini Games">‹</button>
     <div class="ck-lcard"><img class="ck-cover" src="${artPath('bake-cover')}" alt=""><h1>Cloud Bakery</h1>
       <p>Mix, bake, decorate and eat your own cake!</p>
-      <div class="ck-lsteps">${CK_STEPS.slice(1).map(([t, e]) => `<span><i>${e}</i>${t}</span>`).join('<b>›</b>')}</div>
+      <div class="ck-lsteps">${CK_STEPS.slice(1).map(([t, e]) => `<span><i>${wico(e)}</i>${t}</span>`).join('<b>›</b>')}</div>
       <p class="ck-pick">Which cake shall we bake?</p>
       <div class="ck-flavs">${Bakery.flavours.map((f, i) => `<button class="ck-flav f${i}" onclick="bakeryStart(${i})">${denPlain}${ckA('bake-cakes', f.cake)}<b>${f.name}</b></button>`).join('')}</div>
       ${n ? `<p class="ck-cnt">${wico('cake')} Cakes baked: <b>${n}</b></p>` : ''}</div>
@@ -86,7 +86,7 @@ function ckTitle() {
 }
 function ckDraw() {
   const st = bkr.stage, f = Bakery.flavours[bkr.f], k = Bakery.stage.indexOf(st);
-  const track = CK_STEPS.map(([t, e], i) => `<span class="${i < k ? 'done' : i === k ? 'cur' : ''}"><i>${i < k ? '✓' : e}</i><small>${t}</small></span>`).join('');
+  const track = CK_STEPS.map(([t, e], i) => `<span class="${i < k ? 'done' : i === k ? 'cur' : ''}"><i>${i < k ? '✓' : wico(e)}</i><small>${t}</small></span>`).join('');
   let stage = '', dock = '';
   if (st === 'add') {
     stage = `<div class="ck-bowl add" id="ckBowl" onclick="ckBowlTap()"><i class="ck-spot"></i><i class="ck-shadow"></i>${ckA('bake-bowls', 0, 'ly')}${ckA('bake-bowls', 1, 'ly mix', `opacity:${Math.min(1, bkr.added / 5)}`)}${bkr.added >= 6 ? '' : ''}<b class="ck-badge" id="ckCnt">${bkr.added} / 6</b></div>`;
@@ -94,21 +94,21 @@ function ckDraw() {
   } else if (st === 'stir') {
     stage = `<div class="ck-bowl stir" id="ckBowl" onpointerdown="ckStirDown(event)"><i class="ck-spot"></i><i class="ck-shadow"></i>${ckA('bake-bowls', 0, 'ly')}${ckA('bake-bowls', 1, 'ly mix', `opacity:${1 - bkr.stir}`)}${ckA('bake-bowls', f.bowl, 'ly bat', `opacity:${bkr.stir}`)}
       <i class="ck-swirl" style="--c:${f.c};--rot:0deg;opacity:${.25 + .5 * bkr.stir}"></i><i class="ck-guide ${bkr.stir > .12 ? 'off' : ''}"></i>${ckA('bake-cakes', 6, 'ck-spoon', `left:${bkr.sx ?? 62}%;top:${bkr.sy ?? 44}%`)}</div>`;
-    dock = `<div class="ck-bar"><i class="ck-barf" id="ckBar" style="width:${bkr.stir * 100}%"></i><b>🥄 Stir <span id="ckPct">${Math.round(bkr.stir * 100)}%</span></b><em>${wico('star')}</em></div><p class="ck-hint">Move your finger round inside the bowl</p>`;
+    dock = `<div class="ck-bar"><i class="ck-barf" id="ckBar" style="width:${bkr.stir * 100}%"></i><b>${wico('bowl')} Stir <span id="ckPct">${Math.round(bkr.stir * 100)}%</span></b><em>${wico('star')}</em></div><p class="ck-hint">Move your finger round inside the bowl</p>`;
   } else if (st === 'pour') {
     stage = `<div class="ck-pour"><div class="ck-bowl pour" id="ckBowl" onclick="ckPour()"><i class="ck-shadow"></i>${ckA('bake-bowls', f.bowl, 'ly')}</div>
       <div class="ck-tin" id="ckTin" onclick="ckPour()"><i class="ck-shadow"></i>${ckA('bake-bowls', f.tin, 'ly empty')}${ckA('bake-bowls', f.tin, 'ly fill')}</div></div>`;
-    dock = `<button class="ck-gold" onclick="ckPour()">${denPlain}🫗 Pour!</button>`;
+    dock = `<button class="ck-gold" onclick="ckPour()">${denPlain}${wico('jug')} Pour!</button>`;
   } else if (st === 'bake') {
     stage = `<div class="ck-oven ${bkr.baking ? 'hot' : ''}" id="ckOven"><i class="ck-shadow"></i>${ckA('bake-cakes', 4, 'ly')}${ckA('bake-cakes', 5, 'ly glow')}<i class="ck-heat"><b></b><b></b><b></b></i></div>`;
-    dock = bkr.baking ? `<div class="ck-bar bake"><i class="ck-barf" id="ckBar" style="width:0%"></i><b>🔥 Baking…</b><em>${wico('bell')}</em></div>` : `<button class="ck-tinbtn" id="ckTinBtn" onclick="ckBake()">${denPlain}${ckA('bake-bowls', f.tin)}<b>👆 Tap to bake</b></button>`;
+    dock = bkr.baking ? `<div class="ck-bar bake"><i class="ck-barf" id="ckBar" style="width:0%"></i><b>${wico('lantern')} Baking…</b><em>${wico('bell')}</em></div>` : `<button class="ck-tinbtn" id="ckTinBtn" onclick="ckBake()">${denPlain}${ckA('bake-bowls', f.tin)}<b>👆 Tap to bake</b></button>`;
   } else if (st === 'decorate') {
     stage = `<div class="ck-cake" id="ckCake" onpointerdown="ckCakeDown(event)"><i class="ck-spot"></i>${ckA('bake-cakes', f.cake, 'ly')}<div class="ck-tops" id="ckTops">${bkr.tops.map(ckTopHtml).join('')}</div></div>`;
     dock = `<div class="ck-pal">${CK_TOPS.map((t, i) => `<button class="ck-tp ${i === bkr.top ? 'on' : ''}" onpointerdown="ckTopDown(event,${i})" aria-label="${t.n}">${denPlain}${ckA('bake-tops', i)}<small>${t.n}</small></button>`).join('')}</div>
-      <div class="ck-acts"><button class="ck-lilac" id="ckUndo" onclick="ckUndo()" ${bkr.tops.length ? '' : 'disabled'}>${denPlain}↩ Undo</button><button class="ck-lilac" id="ckClear" onclick="ckClear()" ${bkr.tops.length ? '' : 'disabled'}>${denPlain}✕ Clear</button><button class="ck-gold" id="ckReady" onclick="ckEat()" ${bkr.tops.length ? '' : 'disabled'}>${denPlain}Ready! 😋</button></div>`;
+      <div class="ck-acts"><button class="ck-lilac" id="ckUndo" onclick="ckUndo()" ${bkr.tops.length ? '' : 'disabled'}>${denPlain}↩ Undo</button><button class="ck-lilac" id="ckClear" onclick="ckClear()" ${bkr.tops.length ? '' : 'disabled'}>${denPlain}✕ Clear</button><button class="ck-gold" id="ckReady" onclick="ckEat()" ${bkr.tops.length ? '' : 'disabled'}>${denPlain}Ready! ${wico('spoons')}</button></div>`;
   } else if (st === 'eat') {
     stage = `<div class="ck-eat" id="ckEatBox"><canvas id="ckPlate"></canvas><canvas id="ckEat"></canvas></div>`;
-    dock = `<div class="ck-bar tummy"><i class="ck-barf" id="ckBar" style="width:0%"></i><b>😋 Tummy <span id="ckPct">0%</span></b><em>🍽️</em></div>`;
+    dock = `<div class="ck-bar tummy"><i class="ck-barf" id="ckBar" style="width:0%"></i><b>${wico('spoons')} Tummy <span id="ckPct">0%</span></b><em>${wico('cake')}</em></div>`;
   }
   $('#main').innerHTML = `<section class="ck-room ck-play s-${st}" id="ckRoom" style="--ck-bg:url('${artPath('bake-bg')}')">
     <div class="ck-top"><button class="ck-back" data-back onclick="ckQuit()" aria-label="Back">‹</button><div class="ck-track">${track}</div></div>

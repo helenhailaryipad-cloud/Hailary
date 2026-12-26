@@ -400,7 +400,7 @@ function festMore(f) {
      <div class="tp-catstage"><img class="tp-catart" src="${artPath('topup-cat-' + festTab)}" alt=""><p class="tp-catsay">${meow ? 'A Lucky Paw each time your <b>festival top-up total</b> reaches the next amount!' : 'A Lucky Paw each time a <b>single top-up</b> reaches the next amount!'}</p></div>
      <div class="tp-catbox"><p class="tp-catlbl">Prisms left in the pool</p><div class="tp-catnum">${String(pool).padStart(4, '0').split('').map(d => `<b>${d}</b>`).join('')}</div></div>
      <div class="tp-catleft"><span><b>${max - used}</b> draws left to empty the pool</span><button onclick="festChances('${festTab}')">${denPlain}Obtain Chances</button></div>
-     <button class="tp-catdraw ${have > 0 && pool > 0 ? 'on' : ''}" ${have > 0 && pool > 0 ? '' : 'disabled'} onclick="festPaw('${festTab}')">${denPlain}🐾 ${have}/${Math.max(1, have)} Draw</button>
+     <button class="tp-catdraw ${have > 0 && pool > 0 ? 'on' : ''}" ${have > 0 && pool > 0 ? '' : 'disabled'} onclick="festPaw('${festTab}')">${denPlain}${wico('paw')} ${have}/${Math.max(1, have)} Draw</button>
      <p class="tp-catrule">A paw draws a random share of the prism pool; the last of ${max} draws takes all that is left.</p></div>`; }
   if (festTab === 'wheel') { const spins = T.wheelTiers.map((t, i) => [t, i, (f.rc[i] || 0) - (f.ru[i] || 0), t.n - (f.rc[i] || 0)]);
     return `<div class="tp-wheelbox"><div class="tp-wheel" id="tpWheel">${T.wheel.map((m, i) => `<i style="--a:${i * 45 + 22.5}deg">${m}</i>`).join('')}<span class="tp-whub">${prismIcon()}</span></div><span class="tp-wptr">▼</span>

@@ -59,10 +59,10 @@ const Racers = {
   // Garage (2026-12-18, user: "upgrades for the cars with stars or points: faster wheels and so on; different paints from a plain one").
   // Every car has its own levels 0-5; the stars collected in races are the garage's money (localStorage wow-racers.bank).
   ups: [
-    { id: 'engine', name: 'Turbo Engine', ico: '⚙️', text: 'Higher top speed', fx: 'vMax', per: .06 },
-    { id: 'wheels', name: 'Sticky Wheels', ico: '🛞', text: 'Speeds up faster', fx: 'gas', per: .12 },
-    { id: 'boost', name: 'Rocket Boost', ico: '🔥', text: 'Boost pads push harder', fx: 'boostV', per: .06 },
-    { id: 'spring', name: 'Super Springs', ico: '🌀', text: 'Jumps fly higher', fx: 'jump', per: .06 }
+    { id: 'engine', name: 'Turbo Engine', ico: 'engine', text: 'Higher top speed', fx: 'vMax', per: .06 },
+    { id: 'wheels', name: 'Sticky Wheels', ico: 'wheel', text: 'Speeds up faster', fx: 'gas', per: .12 },
+    { id: 'boost', name: 'Rocket Boost', ico: 'rocket', text: 'Boost pads push harder', fx: 'boostV', per: .06 },
+    { id: 'spring', name: 'Super Springs', ico: 'spring', text: 'Jumps fly higher', fx: 'jump', per: .06 }
   ],
   upMax: 5, upCost: [120, 240, 420, 660, 960],   // x6 since races got 6x longer (2026-12-18)
   paints: [
@@ -189,11 +189,11 @@ function showRacers() {
     <h1 class="rc-title">Rainbow Racers</h1>
     <div class="rc-card"><p class="rc-h">Choose your car <span class="rc-bank">${wico('star')} ${b.bank | 0}</span></p>
       <div class="rc-cars">${Racers.cars.map((n, i) => `<button class="rc-pick ${i === car ? 'on' : ''}" onclick="rcPickCar(${i})">${denPlain}${rcCarImg(i)}<small>${n}</small></button>`).join('')}</div>
-      <button class="rc-garbtn" onclick="rcGarage()">${denPlain}🔧 <b>Garage</b><small>Upgrades and paint for ${Racers.cars[car]}</small></button>
+      <button class="rc-garbtn" onclick="rcGarage()">${denPlain}${wico('wrench')} <b>Garage</b><small>Upgrades and paint for ${Racers.cars[car]}</small></button>
       <p class="rc-h">Choose a track <small class="rc-note">a new track every race</small></p>
       <div class="rc-tracks">${Racers.tracks.map((t, i) => `<button class="rc-trk t${i} ${i === tr ? 'on' : ''}" onclick="rcPickTrack(${i})">${denPlain}<i class="rc-sw" style="${rcSwatch(t)}"></i><b>${t.name}</b><small>${t.tag}</small></button>`).join('')}</div>
       <button class="rc-gold" onclick="racersStart()">${denPlain}${wico('flag')} Race!</button></div>
-    ${typeof familyBar === 'function' ? `<div class="fam-bar"><button class="fam-duo" onclick="familyDuoPop('racers')">${denPlain}<i>👫</i><span><b>Play together</b><small>Two cars side by side, one iPad</small></span></button></div>` : ''}
+    ${typeof familyBar === 'function' ? `<div class="fam-bar"><button class="fam-duo" onclick="familyDuoPop('racers')">${denPlain}<i>${wico('friends')}</i><span><b>Play together</b><small>Two cars side by side, one iPad</small></span></button></div>` : ''}
   </section>`;
 }
 function rcSwatch(t) { const [e, b, top] = t.col; return b === 'rainbow' ? 'background:linear-gradient(90deg,#ff5a5a,#ffb23a,#ffe94a,#5ad46a,#4aa8ff,#a86aff);box-shadow:0 0 0 3px #fff' : `background:linear-gradient(${top},${b} 40%,${e})`; }
@@ -231,7 +231,7 @@ function rcGarage() {
     <h1 class="rc-title">Garage</h1>
     <div class="rc-card"><div class="rc-ghead"><div class="rc-gbig">${rcCarImg(n)}</div><div><b class="rc-gname">${Racers.cars[n]}</b><span class="rc-bank big">${wico('star')} ${bank}</span><small class="rc-note">Collect stars in races to upgrade</small></div></div>
       <div class="rc-ups">${Racers.ups.map((x, i) => { const lv = u.lv[i], max = lv >= Racers.upMax, cost = Racers.upCost[lv];
-        return `<div class="rc-up"><i>${x.ico}</i><span><b>${x.name}</b><small>${x.text}</small><em>${Array.from({ length: Racers.upMax }, (_, j) => `<i class="${j < lv ? 'on' : ''}"></i>`).join('')}</em></span>
+        return `<div class="rc-up"><i>${wico(x.ico)}</i><span><b>${x.name}</b><small>${x.text}</small><em>${Array.from({ length: Racers.upMax }, (_, j) => `<i class="${j < lv ? 'on' : ''}"></i>`).join('')}</em></span>
           <button class="rc-buy" ${max || bank < cost ? 'disabled' : ''} onclick="rcBuyUp('${x.id}')">${denPlain}${max ? 'Max' : wico('star') + ' ' + cost}</button></div>`; }).join('')}</div>
       <p class="rc-h">Paint</p>
       <div class="rc-paints">${Racers.paints.map(p => { const own = !p.cost || u.own.includes(p.id), on = u.paint === p.id;

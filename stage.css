@@ -26269,13 +26269,13 @@ html body:not([data-playing]) #stage{height:100%!important}
 @media (min-aspect-ratio:9/10){html body #stage #main .city-hud{--hlift:max(4px,env(safe-area-inset-bottom))}}
 
 /* Our own small icons instead of emoji: wico() in generated-art.js */
-w-i{display:inline-block;flex:none;width:1.35em;height:1.35em;vertical-align:-.32em;background:var(--wico) 0 0/500% 400% no-repeat}
+w-i{display:inline-block;flex:none;width:1.35em;height:1.35em;vertical-align:-.32em;background:var(--wico) 0 0/500% 800% no-repeat}
 
 /* One bar of picture buttons at the bottom: equal cells, one line of caption each (Pet Siege, Pet Merge) */
 html body[data-screen] #stage#stage #main .ico-bar{position:absolute;left:0!important;right:0!important;bottom:0!important;width:auto!important;margin:0!important;display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-items:end;gap:0!important;padding:0 min(2cqw,18px) max(min(1.6cqh,16px),env(safe-area-inset-bottom));box-sizing:border-box;z-index:5;--ib:min(15cqw,9cqh,82px)}
 html body[data-screen] #stage#stage #main .ico-bar button{position:relative;display:flex!important;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;width:100%!important;min-width:0;min-height:0;margin:0;padding:0!important;border:0!important;outline:0!important;background:none!important;box-shadow:none!important}
 html body[data-screen] #stage#stage #main .ico-bar button>svg{display:none}
-html body[data-screen] #stage#stage #main .ico-bar button>i{display:block!important;width:var(--ib)!important;height:var(--ib)!important;border-radius:0!important;background:none!important;box-shadow:none!important;font-size:0!important;filter:drop-shadow(0 2px 2px #3a2a1055)}
+html body[data-screen] #stage#stage #main .ico-bar button>i:not(.cloud-dot,.ch2-count){display:block!important;width:var(--ib)!important;height:var(--ib)!important;border-radius:0!important;background:none!important;box-shadow:none!important;font-size:0!important;filter:drop-shadow(0 2px 2px #3a2a1055)}
 .ico-bar button>i>w-i{display:block;width:100%;height:100%}
 html body[data-screen] #stage#stage #main .ico-bar button>small{display:block;max-width:98%;box-sizing:border-box;padding:3px 9px!important;border-radius:99px;background:#fffdf6f2!important;box-shadow:0 0 0 1px #e2c47a;color:#4a3210!important;font:800 clamp(12px,2.7cqw,17px)/1.15 Arial,sans-serif!important;text-shadow:none!important;white-space:nowrap}
 @container (max-width:430px){html body[data-screen] #stage#stage #main .ico-bar button>small{padding:2px 5px!important;font-size:12px!important}}
@@ -26306,3 +26306,24 @@ html body:is([data-screen=powerHall],[data-screen=guide],[data-screen=testJourna
 html body #stage #main :is(.ph-room,.gd2-room,.tj-room,.sch-room){position:absolute!important;inset:0!important;height:auto!important;max-height:none!important}
 /* captions of the bottom bars keep a little air under them */
 html body #stage#stage #main :is(.satchel-nav,.spirit-nav,.comp-nav,.reina-sheet-nav){padding-bottom:6px!important;box-sizing:border-box}
+
+/* Every bottom bar in one line (2026-12-26, owner: "all icons lined up"): Cloud War, Blossom Vow, Guild, Sky Garden, Daily, Fashion */
+.cl-bar .cloud-ti,.cl-bar .ch2-ico{display:block!important;width:100%!important;height:100%!important;margin:0!important;object-fit:contain}
+html body #stage#stage #main .cloud-war .cloud-carnage{bottom:calc(min(15cqw,9cqh,82px) + 26px + max(min(1.6cqh,16px),env(safe-area-inset-bottom)) + 10px)!important}
+html body #stage#stage #main .vw-nav{grid-template-columns:repeat(5,minmax(0,1fr))!important;align-items:end;padding:0 min(2cqw,18px) max(8px,env(safe-area-inset-bottom))!important}
+html body #stage#stage #main .vw-room .vw-nav button:not([data-back]){gap:3px}html body #stage#stage #main .vw-room .vw-nav button.on .vw-nico{transform:none}
+html body #stage#stage #main .vw-room .vw-nav small{min-height:0!important;font-size:clamp(13px,2.5cqw,17px)!important;line-height:1.15!important;white-space:nowrap}
+html body #stage#stage #main .satchel-nav.gld-nav button:not([data-back])>:is(.gld-ico,img.gld-ico){display:grid!important;place-items:center;width:min(7cqw,48px)!important;height:min(7cqw,48px)!important;margin:0 auto!important;object-fit:contain;aspect-ratio:auto}
+.gld-nav .gld-ico>w-i{width:100%;height:100%}
+html body #stage#stage #main .satchel-nav.gld-nav button:not([data-back]){align-content:center;line-height:1.15}
+#stage #main .gd-tabs .gd-te>w-i,.mu-nav5 button>i>w-i,.fx-nav b>w-i{display:block;width:1.5em;height:1.5em;margin:0 auto}
+html body #stage#stage #main .mu-nav.mu-nav5 button{justify-content:center;line-height:1.15}html body #stage#stage #main .mu-nav.mu-nav5 button>span{line-height:1.2}
+/* how many of an item: a small ivory number, not a red alarm */
+html body[data-screen=party] #stage#stage #main .pmb .pp-item>b{background:#fffdf6!important;color:#4a3210!important;box-shadow:0 0 0 1.5px #d9b45a!important;text-shadow:none!important}
+.pe-req li.no>i{background:#d9cdb8!important;color:#6b4a1c!important}
+/* Cloud War: the map ends above the bar, no city hides under the buttons */
+#stage .cloud-war .map-4 .cloud-map-plane{margin-bottom:calc(min(15cqw,9cqh,82px) + 118px)}
+html body #stage#stage .cloud-war .cloud-field.map-4{background:linear-gradient(#cdbfe6,#f6dccb)!important}
+html body[data-screen] #stage#stage #main .cl-bar{padding-top:16px!important;background:linear-gradient(#fff6ea00,#fff6eae6 38%)!important}
+.cl-bar .ch2-count{position:absolute!important;left:12%;right:auto;top:2px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#fffdf6;box-shadow:0 0 0 1.5px #d9b45a;color:#4a3210;font:800 13px/18px Arial,sans-serif;font-style:normal;text-align:center}
+

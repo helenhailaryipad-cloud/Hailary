@@ -131,7 +131,7 @@ function chuntStaminaIcon() { return `<img class="ch2-sta" src="${artPath('chunt
 // Tool bar entry of the Cloud War map (cityCloudWar).
 function cloudHuntTool() {
   const n = CloudHunt.onMap(S).length;
-  return `<button class="cloud-tool ch2-tool" onclick="cloudHuntShow()">${denPlain}${chuntIcon('cloud-ti')}Cloud Hunt${n ? `<i class="ch2-count">${n}</i>` : ''}</button>`;
+  return `<button class="cloud-tool ch2-tool" onclick="cloudHuntShow()">${denPlain}<i>${chuntIcon()}</i><small>Hunt</small>${n ? `<i class="ch2-count">${n}</i>` : ''}</button>`;
 }
 // Beasts drawn on the four-faction board (cloudFourBoard, viewBox 600 x 800). The layer is always there (even with no
 // beast) so `cloudHuntLive` can patch it in place.
