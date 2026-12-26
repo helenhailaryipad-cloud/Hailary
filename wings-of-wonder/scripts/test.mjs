@@ -3961,12 +3961,17 @@ vm.runInContext(`{
  for(const bad of [{f:{x:1},d:{},x:0,on:{}},{f:{},d:{rose:-1},x:0,on:{}},{f:{},d:{},x:0,on:{grove:['mud',0]}}])if(Dyes.valid(bad))throw Error('Bad dyes');S=defaults();
 }`,context);console.log('PASS The Walk, dyes and coloured gowns');
 vm.runInContext(`{
- const t=Date.UTC(2027,0,15,12),D=864e5,Y=Yard,F=['nyra','kael','pip','vesper'],ok=()=>Y.valid(S.yard)&&valid(S);S=defaults();S.gold=1e5;S.pearls=5000;S.scales=100;const v=Y.state(S,t,F);
+ const t=Date.UTC(2027,0,15,12),D=864e5,Y=Yard,F=['nyra','kael','pip','vesper'],ok=()=>Y.valid(S.yard)&&valid(S);S=defaults();S.gold=1e6;S.pearls=5000;S.scales=100;const v=Y.state(S,t,F);
  // six sets of twelve, all of them painted and priced; a piece, a whole set for less, a room
- for(const k in Y.sets){const l=Y.setIds(k);if(l.length!==12||l.some(id=>!Y.furn[id]||!(Y.furn[id].cost>0)||Y.where?.(id)===''))throw Error('Set '+k)}
- if(!Y.buy(S,'seaa',t)||S.gold!==91000||v.own.seaa!==1||Y.buy(S,'stara',t)||S.scales!==100||Y.buyWhy(S,v,'stara')!=='40 more prisms'||!Y.buy(S,'floraa',t)||!ok())throw Error('Buy');
+ for(const k in Y.sets){const l=Y.setIds(k);if(l.length!==12||l.some(id=>!Y.furn[id]||!(Y.furn[id].cost>0||Y.furn[id].pay==='eur'&&Y.packOf(id))||Y.where?.(id)===''))throw Error('Set '+k)}
+ if(!Y.buy(S,'seaa',t)||S.gold!==1e6-Y.furn.seaa.cost||v.own.seaa!==1||Y.buy(S,'stara',t)||S.scales!==100||Y.buyWhy(S,v,'stara')!=='40 more prisms'||!Y.buy(S,'floraa',t)||!ok())throw Error('Buy');
  const p=Y.setPrice(v,'sea'),full=Y.setMissing(v,'sea').reduce((a,id)=>a+Y.furn[id].cost,0),g=S.gold;if(p!==Math.ceil(full*.8)||Y.setBuy(S,'sea',t)?.length!==11||S.gold!==g-p||Y.setBuy(S,'sea',t)||Y.setMissing(v,'sea').length||!ok())throw Error('Whole set');
- S.gold=1e6;Y.buy(S,'seaa',t);Y.buy(S,'seaa',t);const h=S.gold;if(Y.buy(S,'seaa',t)||S.gold!==h||v.own.seaa!==3||Y.buy(S,'armchair',t)||Y.buy(S,'nope',t))throw Error('Three at most');
+
+ // only in packs: no other way in, each once, all twelve bring the room; the deal of the week gives the table with the bed, three tables at most
+ if(Y.buy(S,'swana',t)||Y.setBuy(S,'swan',t)||Y.roomBuy(S,'swan',t)||!Y.buyWhy(S,v,'swana').includes('Swan Bedroom')||Y.packEur(v,'all')!==12.99)throw Error('Only in packs');
+ {const g1=[S.gold,S.pearls,S.scales].join();if(Y.packGrant(S,'music',t).ids.length!==4||Y.packGrant(S,'music',t)||Y.packGrant(S,'all',t)||Y.packGrant(S,'nope',t)||Y.packGrant(S,'sleep',t).room||Y.packGrant(S,'hearth',t).room!=='swan'||!Y.hasRoom(v,'swan')||[S.gold,S.pearls,S.scales].join()!==g1||!ok())throw Error('Packs')}
+ for(let w=0;w<5;w++){const T=t+w*7*D,d=Y.deal(T),x=JSON.parse(JSON.stringify(S));x.gold=x.pearls=x.scales=1e7;const a=x.yard.own[d.gift]||0;if(!Y.furn[d.buy].name.toLowerCase().includes('bed')||!/table|trolley/i.test(Y.furn[d.gift].name)||d.buy!==Y.deal(T+36e5).buy)throw Error('Deal '+d.buy);if((x.yard.own[d.buy]||0)<3&&(Y.buy(x,d.buy,T)!==(a<3?d.gift:true)||(x.yard.own[d.gift]||0)!==Math.min(3,a+1)))throw Error('Deal gift '+d.gift)}
+ S.gold=1e6;Y.buy(S,'seaa',t);Y.buy(S,'seaa',t);const h=S.gold;if(Y.buy(S,'seaa',t)||S.gold!==h||v.own.seaa!==3||v.own.seac>3||Y.buy(S,'armchair',t)||Y.buy(S,'nope',t))throw Error('Three at most');
  if(!Y.place(S,'seaj',500,900,t)||v.f.at(-1)[2]>450||!Y.place(S,'seaa',500,900,t)||!ok())throw Error('Place');
  if(Y.roomSet(S,'moss',t)||Y.roomOf(v)!=='home'||!Y.roomBuy(S,'moss',t)||Y.roomBuy(S,'moss',t)||Y.roomOf(v)!=='moss'||!Y.roomSet(S,'home',t)||!Y.roomSet(S,'moss',t)||Y.roomBuy(S,'star',t)||!ok())throw Error('Rooms');
  // how the neighbours live: all of it can be bought, the same all week, something new next week, everybody differently

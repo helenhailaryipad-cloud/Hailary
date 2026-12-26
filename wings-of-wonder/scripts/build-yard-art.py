@@ -2,7 +2,7 @@
 """The Yard of five houses (2026-12-26, the owner chose painting 3 "evening, with the pond"): art-source/yard/ -> yard-bg, yard-room (1024 x 1536),
 yard-b-<build> (things built together), yard-f-<furniture>, drawer-yard. Every cell is cut to its own shape; prints width / height of each."""
 from pathlib import Path
-from PIL import Image
+from PIL import Image, ImageEnhance
 import numpy as np
 from scipy import ndimage
 HERE = Path(__file__).parent; SRC = HERE / 'art-source/yard'; OUT = HERE.parent / 'src/assets/generated'
@@ -31,14 +31,15 @@ def cells(name, cols, rows, ids, pre, clean=0, nook='', soft=0):
             s = max(p.size); q = Image.new('RGBA', (s, s)); q.paste(p, ((s - p.width) // 2, (s - p.height) // 2)); q.resize((256, 256), Image.LANCZOS).save(OUT / 'drawer-yard.webp', quality=95, method=6); continue
         p.save(OUT / f'yard-{pre}-{x}.webp', quality=95, method=4); print(x, p.size, end='  ')
     print()
-for a, b in [('yard-v3-evening', 'yard-bg'), ('room', 'yard-room')] + [(f'room-{x}', f'yard-room-{x}') for x in ('shell', 'lamp', 'pier', 'moss', 'star', 'rose')]:
-    if not ONLY or a in ONLY: Image.open(SRC / f'{a}.png').convert('RGB').save(OUT / f'{b}.webp', quality=94, method=6)
+for a, b in [('yard-v3-evening', 'yard-bg'), ('room', 'yard-room')] + [(f'room-{x}', f'yard-room-{x}') for x in ('shell', 'lamp', 'pier', 'moss', 'star', 'rose', 'swan')]:
+    if not ONLY or a in ONLY: (ImageEnhance.Color(Image.open(SRC / f'{a}.png').convert('RGB')).enhance(.8).resize((1440, 2160), Image.LANCZOS) if a == 'room-swan' else Image.open(SRC / f'{a}.png').convert('RGB')).save(OUT / f'{b}.webp', quality=94, method=6)
 cells('builds', 3, 2, ['fountain', 'tree', 'table', 'swing', 'pavilion', 'arch'], 'b')
 # the first eight sheets, repainted at 2880 x 1920 (`-hd`, 2026-12-26, "repaint the old furniture just as crisp"; the first small ones stay beside them)
 cells('furn1-hd', 4, 3, ['bed', 'wardrobe', 'books', 'tea', 'armchair', 'lamp', 'rug', 'plant', 'harp', 'mirror', 'basket', 'aquarium'], 'f', 30, soft=.12)
 cells('furn2-hd', 4, 3, ['clock', 'painting', 'shelf', 'garland', 'shell', 'boat', 'lantern', 'mushroom', 'toys', 'bath', 'bench', ''], 'f', 30, soft=.12)
 # the shop's sets (user: "draw many pictures, all of it for sale"); the ids are read by Yard.sets in yard.js: <set letters><a-l> in reading order
 for s in ('sea', 'amber', 'wood', 'star', 'rose', 'flora'): cells(f'set-{s}-hd', 4, 3, [f'{s}{chr(97 + i)}' for i in range(12)], 'f', 30, soft=.12)
+cells('set-swan', 4, 3, [f'swan{chr(97 + i)}' for i in range(12)], 'f', 30, soft=.06)   # the set of the packs
 for s in ('xmas', 'lunar', 'heart', 'frost', 'ice', 'mask', 'luck', 'egg', 'petal', 'sunny', 'maple', 'hallow'): cells('set-' + s, 4, 3, [f'{s}{chr(97 + i)}' for i in range(12)], 'f', 30)   # holiday furniture, painted at 2880 x 1920
 # the heroine at home: sitting, asleep, at the piano (cut to her own shape; the numbers of Yard.seats in yard.js count on this)
 for x in ('sit', 'lie', 'play'):

@@ -7040,3 +7040,11 @@ Garden, Home (gifts, project, furniture), quiz, Gathering, Ally Help + badge sho
 - Another own hero who gives everything away adds about a quarter of power, a second one hardly more: no limit needed for own heroes.
 - Fixed: prisms of the Order Board had no daily end (turn it over, deliver, again): `orderPrisms` 2 a UTC day (`today.p`). Orders pay by hero level (`orderPay`, `orderGrow` 100): 3-6% of the day's gold instead of nothing.
   Friend swaps and the friend's daily gifts went piece for piece although an Ascension Shard is worth twenty Pet Treats: they go by worth now (`Pact.exCost`, from the General Store's Materials prices; offers {n, m}).
+
+## Furniture: within reach, but one has to put something in (2026-12-26)
+User: "what is cheap everybody buys at once and loses interest; prices one can reach for; for nothing it has no meaning. One can earn on beauty too, some packs, not as dear as the gacha. When buying a bed, the table is a gift (I am joking)."
+- `Yard.priceMul`: gold x8, pearls x2 on the lists (rooms 250,000 gold / 40,000 pearls / 480 prisms). Measured with a fifth of the income put aside (`--beauty=.2`): about two pieces a day, 14 after a week, everything for gold after about a month
+  (28 / 35 days, the light player longer); a year of holiday sets = a year of saved pearls. It costs 10-18% of power, her choice. Starter pieces made from garden goods stay cheap.
+- Her joke is real: the deal of the week (`Yard.deals`, Monday): buy the bed, that set's table is a gift.
+- Swan Palace (`sets.swan`, `pay: 'eur'`): only in three packs of four pieces, EUR 5.49 each, all three 12.99, each once; with all twelve the Swan Hall (a room) is a gift. Beauty only. Payment NOT connected (`ydPackAsk`; test purchase `ydPackPay` -> `cuPaid`).
+  Neighbours own a piece of it now and then, so it is seen. RULE: furniture never gives power; something for money always has its own look, never a dearer copy of what gold buys. A new pack set: one 4 x 3 sheet + room, a row in `sets`, `packs`.

@@ -1,7 +1,7 @@
 // The peaceful half of the day for the economy bot (2026-12-26): Sky Garden, the yard and its furniture, the walk, quiz, evening gathering, mentor, Ally Help,
 // guild feast / deeds / castle, holiday fairs. Runs after simDaily (see sim-bot.js); `--nolife` leaves it out, `--spin=<minutes>` = a player who does nothing
 // but turn the Order Board for that long every day (finds taps without a limit).
-var SIM_LIFE = true, SIM_SPIN = 0;
+var SIM_LIFE = true, SIM_SPIN = 0, SIM_BEAUTY = .2;
 var SIM_VISITS = { visit: 1, light: 2, half: 4, full: 8 };   // garden visits in the 11 hours after noon
 var lifeOpen = id => !Unlocks.list.some(x => x.id === id) || Unlocks.open(S, id);
 function lifeWorth(need) { return Object.entries(need).reduce((a, [k, n]) => a + Garden.goods[k].sell * n, 0); }
@@ -34,9 +34,12 @@ function lifeYard(t) {
   if (!lifeOpen('yard')) return; const Y = Yard;
   simTry('y:gifts', () => { const v = Y.state(S, t, typeof ydFolk === 'function' ? ydFolk() : null); for (let k = 0; k < 4; k++) { Y.visit(S, k, t); Y.askGive(S, k, t); while (Y.heartReady(v, k) && Y.heartTake(S, k, t)); } Y.praise(S, v.d % 4, t);
     for (const g of Object.keys(Y.build(v.p)?.need || {})) Y.bring(S, g, t); Y.finish(S, t); Y.basketTake(S, t); Y.greet(S, t); if (Y.canSwap(S, v)) Y.swap(S, t); for (const [i, id] of Object.keys(v.own).entries()) if (v.f.length < 14 && Y.spare(v, id) > 0) Y.place(S, id, 150 + i * 60, 700, t); });
-  // furniture: whole sets when they cost at most a share of the purse (beauty comes after growth)
-  simTry('y:furniture', () => { const v = Y.state(S, t); for (const k of Object.keys(Y.sets)) { const p = Y.setPrice(v, k), pay = Y.sets[k].pay; if (p > 0 && Y.onSale(k, t) && pay !== 'prisms' && p <= Y.money(S, pay) * (SIM.mode === 'full' ? .25 : .1) && Y.setBuy(S, k, t)) (SIM.sets = SIM.sets || []).push([k, Math.round((t - Date.UTC(2026, 11, 14)) / 864e5) + 1]); }
-    for (const [id, m] of Object.entries(Y.rooms)) if (m.pay && m.pay !== 'prisms' && !Y.hasRoom(v, id) && m.cost <= Y.money(S, m.pay) * .1) Y.roomBuy(S, id, t); });
+  // furniture: a fifth of what the day brought is put aside (`--beauty=<share>`), and the cheapest piece she lacks is bought from it
+  simTry('y:furniture', () => { const v = Y.state(S, t), F = SIM.fund ??= { gold: 0, pearls: 0 }, day = Math.round((t - Date.UTC(2026, 11, 14)) / 864e5) + 1;
+    for (const pay of ['gold', 'pearls']) { const inc = Math.floor(Math.max(0, (S[pay] || 0) - (SIM.left?.[pay] || 0)) * SIM_BEAUTY); S[pay] -= inc; F[pay] += inc;
+      const list = [...Object.keys(Y.sets).filter(k => Y.sets[k].pay === pay && Y.onSale(k, t)).flatMap(k => Y.setMissing(v, k)).map(id => [Y.furn[id].cost, id]), ...Object.entries(Y.rooms).filter(([id, m]) => m.pay === pay && !Y.hasRoom(v, id)).map(([id, m]) => [m.cost, '#' + id])].sort((a, b) => a[0] - b[0]);
+      for (const [c, id] of list) { if (F[pay] < c) break; S[pay] += c; if (id[0] === '#' ? Y.roomBuy(S, id.slice(1), t) : Y.buy(S, id, t)) { F[pay] -= c; (SIM.sets = SIM.sets || []).push(day); } else S[pay] -= c; }
+      if (!list.length && pay === 'gold' && !SIM.goldDone) SIM.goldDone = day; } });
 }
 function lifeEvening(t0) {   // 20:00 UTC: the ball or the pool (full: all of it, half: ten minutes, light: five)
   simTry('gathering', () => { const day = Math.floor(t0 / 864e5) * 864e5, secs = SIM.mode === 'full' ? 1800 : SIM.mode === 'half' ? 600 : 300, lv = simLv(); let xp = 0;
