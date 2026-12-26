@@ -1464,6 +1464,10 @@ function buyFashionBow(id){
   save();home();fashionSale();
 }
 let cityExpanded=true;
+// The dock is our own (2026-12-26, owner: "the icons at the very bottom stand as in the other game, not like that"): two open wings and the hero's portrait ring in the middle. Left wing = who is with her, right wing = what she has.
+// Locked systems leave their wing (homeHideLocked); the ring stays in the middle.
+function homeDock(){const g=cityGroups[2],put=l=>l.map(k=>cityIcon(g.find(i=>i[0]===k))).join(''),face=typeof reinaFaceUrl==='function'&&reinaFaceUrl()||'';if(typeof document!=='undefined'&&document.querySelector)setTimeout(()=>faceWhenReady('.wd-face','home'),60);
+ return `<div class="city-dock wdock" style="--wtip:url('${artPath('dock-tip')}');--wband:url('${artPath('dock-band')}')"><div class="wd-side l">${put(['pet','companion','skin'])}</div><button class="city-icon wd-hero" onclick="cityAction('character','Character')" aria-label="Character"><span class="city-glyph"><img class="wd-face"${face?` src="${face}"`:' style="visibility:hidden" onload="this.style.visibility=\'\'"'} alt=""><img class="wd-ring" src="${artPath('dock-ring')}" alt=""></span><span class="city-caption">Hero</span></button><div class="wd-side r">${put(['bag','forge','more'])}</div></div>`}
 const cityGroups=[
  [['top-up','Top-up','topup'],['first','First Top-up','firstPack'],['mrpet','Mythic Pets','mrPets'],['season','Holiday Shop','season'],['edition','Limited','editions'],['shop','Shop','shop'],['benefits','Blessings','blessings'],['summon','Summon','citySummon'],['hunt','Gear Hunt','huntHall'],['fest','Top-up Fest','festTop'],['treasure','Treasure Hunt','treasure'],['race','Sky Sprint','levelRace'],['skypass','Sky Pass','skyPass'],['rally','Sky Rally','skyRally']],
  // No duplicates (user 2026-12-07): Master of Gear opened the same Forge page as Reinforce; Rush Rank the same room as the Ranking
@@ -1704,7 +1708,7 @@ function home(){
  <div class="city-skills">${(()=>{const team=WonderGear.petTeam(S).slice(0,3);return [cityTool('auto','Auto battle','homeAutoToggle(this)'),homePetTool(team[0],0),cityTool('mount','Mount','toggleMount()'),homePetTool(team[1],1),'<i class="city-skill-gap"></i>',homePetTool(team[2],2)].join('')})()}</div>
  <div class="city-quick">${cityTool('rewards','Rewards',"homeMenu('claim',this)")}${cityTool('upgrade','Upgrade',"go('powerHall')")}</div>
  <button class="city-garden" aria-label="Sky Garden" onclick="if(event.target.closest('.city-dish'))gardenTab='cook';go('garden')"><img src="${artPath('garden-icon')}" alt="">${homeTry(()=>Garden.due(S))?'<i class="city-notice" aria-hidden="true">!</i>':''}<small>Garden</small>${homeDishBuffs()}</button><button class="city-icon city-minigames corner" onclick="go('games')" aria-label="Mini Games"><span class="city-glyph"><img src="${artPath('comp-minigames-icon')}" alt=""></span><span class="city-caption">Mini Games</span></button><button class="city-reward" aria-label="Challenge" onclick="go('cityExplore')"><img src="${artPath('left-explore')}" alt=""><small>Challenge</small></button>${typeof homeNextTask==='function'?homeNextTask():`<button class="city-quest" onclick="go('quests')"><img src="${artPath('hud-quest')}" alt=""> Quest Board</button>`}
- ${homeChat()}${cityDrawerMarkup()}<div class="city-dock">${cityGroups[2].map(item=>cityIcon(item)).join('')}</div></section>`;
+ ${homeChat()}${cityDrawerMarkup()}${homeDock()}</section>`;
  if(scene)sceneHome($('#main').querySelector('.city-hud'));if(typeof homeHideLocked==='function')homeHideLocked();rideWingsFit();homeLeftFit();homeRightFit();if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>{homeLeftFit();homeRightFit();strollGeo=null;if(typeof nbHome==='function')nbHome()});
 }
 // Right column never piles up (2026-12-19, user photo: the evening Gathering icon "Ball" hid under Daily in landscape): the
