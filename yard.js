@@ -36,6 +36,8 @@ const Yard = {
     amber: { name: 'Lantern Evening', pay: 'pearls', list: [['Crane daybed', 37, 4500, ''], ['Crane screen', 32, 4000, ''], ['Tea table', 35, 3500, ''], ['Tea cabinet', 28, 4500, ''], ['Lantern tower', 17, 2500, 'out'], ['Maple rug', 46, 2500, 'rug'], ['Maple tree', 24, 2500, 'out'], ['Koi bowl', 24, 3500, 'out'], ['Tea stove', 19, 3000, ''], ['Mountain scroll', 13, 2000, 'wall'], ['Blossom fan', 16, 2000, 'wall'], ['Wind chime', 10, 1500, 'wall']] },
     star: { name: 'Starry Sky', pay: 'prisms', list: [['Moon bed', 40, 140, ''], ['Cloud sofa', 36, 100, ''], ['Telescope', 23, 90, ''], ['Star books', 21, 50, ''], ['Star lamp', 19, 60, ''], ['Night rug', 46, 60, 'rug'], ['Planet table', 29, 110, ''], ['Evening wardrobe', 27, 100, ''], ['Crystal flower', 20, 70, 'out'], ['Star map', 17, 60, 'wall'], ['Moon mobile', 18, 60, 'wall'], ['Comet lamp', 21, 60, 'wall']] },
     rose: { name: 'Rose Salon', pay: 'prisms', list: [['Rose canopy bed', 39, 140, ''], ['Rose sofa', 36, 100, ''], ['White piano', 34, 150, ''], ['Tea trolley', 26, 80, ''], ['Rose candelabra', 18, 60, ''], ['Garland rug', 46, 60, 'rug'], ['Standing mirror', 20, 80, ''], ['Rose vase', 21, 60, 'out'], ['Porcelain cabinet', 27, 100, ''], ['Butterfly frame', 21, 60, 'wall'], ['Cake shelf', 20, 60, 'wall'], ['Rose garland', 27, 50, 'wall']] },
+    // sold only in packs for money (user: "people earn on beauty too, some packs; not as dear as the gacha"): `packs` below. Beauty only, like all furniture.
+    swan: { name: 'Swan Palace', pay: 'eur', list: [['Swan bed', 41, 0, ''], ['Swan sofa', 37, 0, ''], ['Swan-wing piano', 38, 0, ''], ['Swan fireplace', 34, 0, ''], ['Moonstone lily', 21, 0, ''], ['Feather wreath rug', 47, 0, 'rug'], ['Swan tea table', 30, 0, ''], ['Winged wardrobe', 28, 0, ''], ['Winged mirror', 24, 0, ''], ['Swan fountain', 30, 0, 'out'], ['Swan chandelier', 30, 0, 'wall'], ['Swan moon window', 24, 0, 'wall']] },
     // holiday furniture (user: "a Christmas tree, lanterns, little hearts"): sold only while its holiday (`hol`, an event of the Holiday Shop calendar) runs, hers for good
     xmas: { name: 'Christmas', pay: 'pearls', hol: 'xmas', list: [['Christmas tree', 34, 4500, ''], ['Sleigh bed', 40, 4500, ''], ['Rocking chair', 28, 3500, ''], ['Cocoa table', 34, 3500, ''], ['Snowman lamp', 24, 2500, 'out'], ['Snowflake rug', 46, 2500, 'rug'], ['Pile of gifts', 32, 3000, ''], ['Gingerbread house', 31, 4000, ''], ['Nutcracker clock', 20, 4000, ''], ['Fir wreath', 17, 2000, 'wall'], ['Stockings', 25, 2000, 'wall'], ['Snowy village', 21, 2000, 'wall']] },
     lunar: { name: 'Lantern Year', pay: 'pearls', hol: 'lunar', list: [['Moon-gate bed', 40, 4500, ''], ['Jade sofa', 38, 4000, ''], ['Kumquat tree', 28, 3500, 'out'], ['Dumpling table', 34, 3500, ''], ['Three lanterns', 19, 2500, 'out'], ['Plum rug', 46, 2500, 'rug'], ['Festive drum', 31, 3500, ''], ['Paper dragon', 36, 4500, ''], ['Red cabinet', 29, 3500, ''], ['Lantern string', 27, 2000, 'wall'], ['Crane fan', 23, 2000, 'wall'], ['Fireworks picture', 18, 2000, 'wall']] },
@@ -51,10 +53,10 @@ const Yard = {
     hallow: { name: 'Halloween', pay: 'pearls', hol: 'halloween', list: [['Pumpkin bed', 41, 4500, ''], ['Bat sofa', 37, 4000, ''], ['Owl tree', 28, 3500, 'out'], ['Cauldron table', 33, 3500, ''], ['Ghost lamp', 20, 3000, ''], ['Cobweb rug', 45, 2500, 'rug'], ['Merry pumpkins', 31, 3000, 'out'], ['Potion shelf', 26, 4000, ''], ['Broom stand', 27, 3000, ''], ['Bat garland', 26, 2000, 'wall'], ['Moon clock', 18, 2000, 'wall'], ['Moon castle', 21, 2000, 'wall']] }
   },
   // looks of the room itself: walls, window, floor
-  rooms: { home: { name: 'White cottage' }, shell: { name: 'Pearl shell', pay: 'gold', cost: 30000 }, pier: { name: 'Blue harbour', pay: 'gold', cost: 30000 }, moss: { name: 'Mossy roots', pay: 'gold', cost: 30000 }, lamp: { name: 'Lantern wood', pay: 'pearls', cost: 15000 }, star: { name: 'Star dome', pay: 'prisms', cost: 480 }, rose: { name: 'Rose garden', pay: 'prisms', cost: 480 } },
+  rooms: { home: { name: 'White cottage' }, shell: { name: 'Pearl shell', pay: 'gold', cost: 250000 }, pier: { name: 'Blue harbour', pay: 'gold', cost: 250000 }, moss: { name: 'Mossy roots', pay: 'gold', cost: 250000 }, lamp: { name: 'Lantern wood', pay: 'pearls', cost: 40000 }, star: { name: 'Star dome', pay: 'prisms', cost: 480 }, rose: { name: 'Rose garden', pay: 'prisms', cost: 480 }, swan: { name: 'Swan Hall', pay: 'eur' } },
   // Where she can sit, lie or play (user: "sit on the sofa, lie in bed, play the piano"): [pose, x, y of the picture's lower middle in % of the piece, scale]
   seats: { armchair: ['sit', 50, 103], bench: ['sit', 40, 104], mushroom: ['sit', 33, 103, .9], sead: ['sit', 64, 96, .84], woodd: ['sit', 47, 101], starb: ['sit', 50, 106], roseb: ['sit', 48, 106],
-    bed: ['lie', 50, 69], seaa: ['lie', 50, 79], wooda: ['lie', 50, 77, .92], ambera: ['lie', 50, 74, .92], stara: ['lie', 62, 78, .82], rosea: ['lie', 50, 73, .86], rosec: ['play', 64, 101],
+    bed: ['lie', 50, 69], seaa: ['lie', 50, 79], wooda: ['lie', 50, 77, .92], ambera: ['lie', 50, 74, .92], stara: ['lie', 62, 78, .82], rosea: ['lie', 50, 73, .86], rosec: ['play', 64, 101], swana: ['lie', 53, 63, .82], swanb: ['sit', 50, 105], swanc: ['play', 74, 100],
     xmasb: ['lie', 50, 74, .86], xmasc: ['sit', 48, 101], lunara: ['lie', 50, 82, .72], lunarb: ['sit', 50, 107], hearta: ['lie', 50, 74, .9], heartb: ['sit', 50, 105],
     frosta: ['lie', 50, 79], frostb: ['sit', 50, 101], icea: ['lie', 50, 74, .88], iceb: ['sit', 50, 105], maska: ['lie', 50, 76, .9], maskb: ['sit', 50, 104], lucka: ['lie', 50, 72, .88], luckb: ['sit', 50, 105], egga: ['lie', 50, 71, .84], eggb: ['sit', 50, 103],
     petala: ['lie', 50, 77, .9], petalb: ['sit', 50, 104], sunnya: ['lie', 50, 80, .76], sunnyb: ['sit', 50, 104], maplea: ['lie', 50, 72, .9], mapleb: ['sit', 47, 104], hallowa: ['lie', 50, 86, .76], hallowb: ['sit', 50, 104] },
@@ -62,6 +64,24 @@ const Yard = {
   // the painted classes have their own pictures (yard-r-<art>-<pose>): width / height of each, so everybody is as tall as Reina
   restAsp: { male: { sit: 0.527, play: 0.827 }, mage: { sit: 0.508, play: 0.693 }, rogue: { sit: 0.406, play: 0.702 }, summ: { sit: 0.483, play: 0.609 }, pal: { sit: 0.47, play: 0.784 } },
   seatW(id, art = '') { const [p, , , k = 1] = this.seats[id], r = p !== 'lie' && this.restAsp[art]; return (r ? r[p] * { sit: 28.4, play: 27 }[p] : this.poseW[p]) / this.furn[id].w * 100 * k; },
+  // Prices (user 2026-12-26: "within reach, but one has to put something in; what is cheap is bought at once and forgotten"): the lists above x `priceMul`. One piece = a day or
+  // two of putting a fifth of the day's income aside, a set = one to two weeks, everything for gold = about a month (half-day player); a year of holiday sets = a year of pearls.
+  priceMul: { gold: 8, pearls: 2, prisms: 1, eur: 1 },
+  // the deal of the week (Monday 00:00 UTC): buy the bed, the table is a gift
+  deals: [['sea', 'a', 'c'], ['star', 'a', 'g'], ['wood', 'a', 'c'], ['amber', 'a', 'c'], ['rose', 'a', 'd']],
+  deal(now = Date.now()) { const [k, a, b] = this.deals[Math.floor((this.day(now) + 3) / 7) % this.deals.length]; return { set: k, buy: k + a, gift: k + b }; },
+  dealGift(v, id, now = Date.now()) { const d = this.deal(now); return d.buy === id && (v.own[d.gift] || 0) < this.copies ? d.gift : ''; },
+  // three packs of four pieces, each once; with all twelve the Swan Hall is a gift. Real money: payment is NOT connected (test purchases only).
+  packs: [{ id: 'sleep', name: 'Swan Bedroom', ids: ['swana', 'swanh', 'swane', 'swanf'], eur: 5.49 }, { id: 'music', name: 'Swan Salon', ids: ['swanb', 'swanc', 'swank', 'swanl'], eur: 5.49 }, { id: 'hearth', name: 'Swan Fireside', ids: ['swand', 'swang', 'swani', 'swanj'], eur: 5.49 }],
+  packAll: 12.99, packRoom: 'swan',
+  packOf(id) { return this.packs.find(p => p.ids.includes(id)) || null; },
+  packOwn(v, id) { return this.packs.find(p => p.id === id).ids.every(x => v.own[x]); },
+  packLeft(v) { return this.packs.filter(p => !this.packOwn(v, p.id)); },
+  packEur(v, id) { return id === 'all' ? this.packLeft(v).length === this.packs.length ? this.packAll : 0 : this.packs.some(p => p.id === id) && !this.packOwn(v, id) ? this.packs.find(p => p.id === id).eur : 0; },
+  packGrant(s, id, now = Date.now()) {
+    const v = this.state(s, now), eur = this.packEur(v, id); if (!eur) return null; const ids = id === 'all' ? this.packs.flatMap(p => p.ids) : this.packs.find(p => p.id === id).ids;
+    for (const x of ids) v.own[x] = Math.max(1, v.own[x] || 0); let room = ''; if (!this.packLeft(v).length && !this.hasRoom(v, this.packRoom)) { (v.rs ??= []).push(room = this.packRoom); } return { eur, ids, room };
+  },
   setOff: .2,   // a whole set (what is missing of it) costs this much less
   purse: { gold: 'gold', pearls: 'pearls', prisms: 'scales' },
   start: { armchair: 1, lamp: 1, rug: 1 }, copies: 3, placeMax: 40, guestAt: 3,
@@ -71,23 +91,23 @@ const Yard = {
   onSale(k, now = Date.now()) { return !this.sets[k]?.hol || !!this.holiday(k, now); },
   holDay(k, now = Date.now()) { if (typeof Season === 'undefined') return 0; const e = Season.events.find(x => x.id === this.sets[k].hol), y = new Date(now).getUTCFullYear(), t = Date.UTC(y, e.from[0] - 1, e.from[1]); return t > now ? t : Date.UTC(y + 1, e.from[0] - 1, e.from[1]); },
   shopSets(v, now = Date.now()) { const l = Object.keys(this.sets), on = l.filter(k => this.holiday(k, now)); return [...on, ...l.filter(k => !this.sets[k].hol), ...l.filter(k => this.sets[k].hol && !on.includes(k) && this.setIds(k).some(id => v.own[id]))]; },
-  buyWhy(s, v, id, n = 1, now = Date.now()) { const f = this.furn[id]; if (!f?.pay) return 'Not for sale.'; if (!this.onSale(f.set, now)) return `Holiday furniture: for sale again on ${this.dayText(this.holDay(f.set, now))}.`; if ((v.own[id] || 0) + n > this.copies) return `You have ${this.copies} of them.`; const gap = f.cost * n - this.money(s, f.pay); return gap > 0 ? `${gap.toLocaleString('en-US')} more ${({ gold: 'gold', pearls: 'Moon Pearls', prisms: 'prisms' })[f.pay]}` : ''; },
-  buy(s, id, now = Date.now()) { const v = this.state(s, now), f = this.furn[id]; if (this.buyWhy(s, v, id, 1, now)) return false; s[this.purse[f.pay]] -= f.cost; v.own[id] = (v.own[id] || 0) + 1; return true; },
+  buyWhy(s, v, id, n = 1, now = Date.now()) { const f = this.furn[id]; if (!f?.pay) return 'Not for sale.'; if (f.pay === 'eur') return `Part of the pack “${this.packOf(id).name}”.`; if (!this.onSale(f.set, now)) return `Holiday furniture: for sale again on ${this.dayText(this.holDay(f.set, now))}.`; if ((v.own[id] || 0) + n > this.copies) return `You have ${this.copies} of them.`; const gap = f.cost * n - this.money(s, f.pay); return gap > 0 ? `${gap.toLocaleString('en-US')} more ${({ gold: 'gold', pearls: 'Moon Pearls', prisms: 'prisms' })[f.pay]}` : ''; },
+  buy(s, id, now = Date.now()) { const v = this.state(s, now), f = this.furn[id]; if (this.buyWhy(s, v, id, 1, now)) return false; const g = this.dealGift(v, id, now); s[this.purse[f.pay]] -= f.cost; v.own[id] = (v.own[id] || 0) + 1; if (g) v.own[g] = (v.own[g] || 0) + 1; return g || true; },
   dayText(t) { return typeof sureDay === 'function' ? sureDay(t) : new Date(t).toISOString().slice(0, 10); },
   setIds(k) { return this.sets[k].list.map((_, i) => k + 'abcdefghijkl'[i]); },
   setMissing(v, k) { return this.setIds(k).filter(id => !v.own[id]); },
   setPrice(v, k) { const l = this.setMissing(v, k); return Math.ceil(l.reduce((a, id) => a + this.furn[id].cost, 0) * (l.length > 1 ? 1 - this.setOff : 1)); },
-  setBuy(s, k, now = Date.now()) { const v = this.state(s, now), l = this.setMissing(v, k), p = this.setPrice(v, k), q = this.purse[this.sets[k].pay]; if (!l.length || !this.onSale(k, now) || (s[q] || 0) < p) return null; s[q] -= p; for (const id of l) v.own[id] = 1; return l; },
+  setBuy(s, k, now = Date.now()) { const v = this.state(s, now), l = this.setMissing(v, k), p = this.setPrice(v, k), q = this.purse[this.sets[k].pay]; if (!l.length || this.sets[k].pay === 'eur' || !this.onSale(k, now) || (s[q] || 0) < p) return null; s[q] -= p; for (const id of l) v.own[id] = 1; return l; },
   roomOf(v) { return v.rm && this.rooms[v.rm] ? v.rm : 'home'; },
   hasRoom(v, id) { return id === 'home' || (v.rs || []).includes(id); },
-  roomBuy(s, id, now = Date.now()) { const v = this.state(s, now), m = this.rooms[id]; if (!m || this.hasRoom(v, id) || this.money(s, m.pay) < m.cost) return false; s[this.purse[m.pay]] -= m.cost; (v.rs ??= []).push(id); v.rm = id; return true; },
+  roomBuy(s, id, now = Date.now()) { const v = this.state(s, now), m = this.rooms[id]; if (!m || m.pay === 'eur' || this.hasRoom(v, id) || this.money(s, m.pay) < m.cost) return false; s[this.purse[m.pay]] -= m.cost; (v.rs ??= []).push(id); v.rm = id; return true; },
   roomSet(s, id, now = Date.now()) { const v = this.state(s, now); if (!this.hasRoom(v, id)) return false; v.rm = id; return true; },
   // How an AI neighbour lives: the furniture of the house's own set in fixed good places, a few pieces from elsewhere, and every week something new bought (`fresh`).
   // [[id, x, y, flip]] like her own room. Seeded by the person and the week, so it stays the same all week.
   homeSet: ['rose', 'amber', 'sea', 'wood'],
   plan: { rose: 'aicbefg', amber: 'adcbefh', sea: 'abcdefg', wood: 'abcdefg' },   // bed, shelf, table, seat, lamp, rug, one more
   lives(who, k, now = Date.now()) {
-    const wk = Math.floor(this.day(now) / 7), h = q => this.hash('yl' + who + k + q), set = this.homeSet[k], other = ['wood', 'rose', 'star', 'amber', 'sea'].filter(x => x !== set), P = i => set + 'abcdefghijkl'[i], F = q => 'flora' + 'abcdefghij'[h(q) % 10], out = [], add = (id, x, y, f = 0) => out.push([id, ...this.at(id, x, y), f]);
+    const wk = Math.floor(this.day(now) / 7), h = q => this.hash('yl' + who + k + q), set = this.homeSet[k], other = ['wood', 'rose', 'swan', 'star', 'amber', 'sea'].filter(x => x !== set), P = i => set + 'abcdefghijkl'[i], F = q => 'flora' + 'abcdefghij'[h(q) % 10], out = [], add = (id, x, y, f = 0) => out.push([id, ...this.at(id, x, y), f]);
     const m = h('m') % 2, X = x => m ? 1000 - x : x, R = i => set + this.plan[set][i], w = h('w') % 3;
     add(R(5), 500, 780); add(R(0), X(215), 620, m); add(R(1), X(790), 545); add(R(2), 500, 740); add(R(3), X(845), 735, m); add(R(4), X(455), 540); add(P(9 + w), X(235), 345); add(P(9 + (w + 1) % 3), X(735), 335);
     add(R(6), X(150), 850); add(F('p' + wk), X(88), 715);
@@ -198,7 +218,7 @@ const Yard = {
       && Array.isArray(v.o) && v.o.length === 2 && v.o.every(x => x === '' || !!this.furn[x]?.out) && Object.keys(this.furn).every(id => this.spare(v, id) >= 0);
   }
 };
-for (const [k, x] of Object.entries(Yard.sets)) x.list.forEach(([name, w, cost, t], i) => { Yard.furn[k + 'abcdefghijkl'[i]] = { name, w, cost, pay: x.pay, set: k, ...(t ? { [t]: 1 } : {}) }; });
+for (const [k, x] of Object.entries(Yard.sets)) x.list.forEach(([name, w, cost, t], i) => { Yard.furn[k + 'abcdefghijkl'[i]] = { name, w, cost: cost * Yard.priceMul[x.pay], pay: x.pay, set: k, ...(t ? { [t]: 1 } : {}) }; });
 if (typeof globalThis !== 'undefined') globalThis.Yard = Yard;
 
 // YARD_UI -----------------------------------------------------------------------------------------------------------
@@ -457,18 +477,19 @@ function ydShopView(v) {
   $('#main').innerHTML = `<section class="yd-page dy yd-shop"><div class="dy-top"><button class="yd-back" data-back aria-label="Back" onclick="ydShopBack()">‹</button><div class="yd-rib">Furniture</div></div>
     <div class="yd-purse">${['gold', 'pearls', 'prisms'].map(p => ydPrice(p, Yard.money(S, p))).join('')}</div>
     <div class="yd-sets">${[...new Set([...Yard.shopSets(v), ...(rooms ? [] : [ydSet]), 'rooms'])].map(k => `<button class="${k === ydSet ? 'on' : ''}" onclick="ydSet='${k}';showYard()">${denPlain}<img src="${k === 'rooms' ? ydRoomArt('rose') : artPath('yard-f-' + k + 'a')}" alt=""><b>${k === 'rooms' ? 'Rooms' : Yard.sets[k].name}</b></button>`).join('')}</div>
-    ${rooms ? '' : `<div class="yd-whole"><div><b>${miss.length ? 'The whole set' : 'You have the whole set!'}</b><small>${12 - miss.length} / 12${!sale ? ` · for sale again on ${sureDay(Yard.holDay(ydSet))}` : (hol ? ` · until ${sureDay(Season.ends(hol) - 1)}` : '') + (miss.length > 1 ? ` · all together ${Yard.setOff * 100}% less` : '')}</small></div>${sale && miss.length > 1 ? `<button class="den-gold" ${Yard.money(S, X.pay) >= price ? '' : 'disabled'} onclick="ydSetBuy()">${denPlain}${ydPrice(X.pay, price)}</button>` : ''}</div>`}
-    <div class="yd-goods ${rooms ? 'rooms' : ''}">${rooms ? Object.entries(Yard.rooms).map(([id, m]) => { const own = Yard.hasRoom(v, id), on = Yard.roomOf(v) === id; return `<button class="yd-g ${on ? 'on' : ''}" onclick="ydRoomTap('${id}')">${denPlain}<img src="${ydRoomArt(id)}" alt="" loading="lazy"><b>${m.name}</b>${on ? '<u>Yours now</u>' : own ? '<u>Use</u>' : ydPrice(m.pay, m.cost)}</button>`; }).join('')
-      : Yard.setIds(ydSet).map(id => { const F = Yard.furn[id], n = v.own[id] || 0; return `<button class="yd-g" onclick="ydBuyCard('${id}')">${denPlain}<img src="${artPath('yard-f-' + id)}" alt="" loading="lazy"><b>${F.name}</b>${n ? `<u>You have ${n}</u>` : ydPrice(F.pay, F.cost)}</button>`; }).join('')}</div></section>`;
+    ${rooms || X.pay === 'eur' ? '' : ydDealLine(v)}${X?.pay === 'eur' ? ydPackHead(v) : rooms ? '' : `<div class="yd-whole"><div><b>${miss.length ? 'The whole set' : 'You have the whole set!'}</b><small>${12 - miss.length} / 12${!sale ? ` · for sale again on ${sureDay(Yard.holDay(ydSet))}` : (hol ? ` · until ${sureDay(Season.ends(hol) - 1)}` : '') + (miss.length > 1 ? ` · all together ${Yard.setOff * 100}% less` : '')}</small></div>${sale && miss.length > 1 ? `<button class="den-gold" ${Yard.money(S, X.pay) >= price ? '' : 'disabled'} onclick="ydSetBuy()">${denPlain}${ydPrice(X.pay, price)}</button>` : ''}</div>`}
+    <div class="yd-goods ${rooms ? 'rooms' : X.pay === 'eur' ? 'packs' : ''}">${rooms ? Object.entries(Yard.rooms).map(([id, m]) => { const own = Yard.hasRoom(v, id), on = Yard.roomOf(v) === id; return `<button class="yd-g ${on ? 'on' : ''}" onclick="ydRoomTap('${id}')">${denPlain}<img src="${ydRoomArt(id)}" alt="" loading="lazy"><b>${m.name}</b>${on ? '<u>Yours now</u>' : own ? '<u>Use</u>' : m.pay === 'eur' ? '<u>With the Swan Palace</u>' : ydPrice(m.pay, m.cost)}</button>`; }).join('')
+      : X.pay === 'eur' ? Yard.packs.map(p => ydPackCard(v, p)).join('') : Yard.setIds(ydSet).map(id => { const F = Yard.furn[id], n = v.own[id] || 0; return `<button class="yd-g" onclick="ydBuyCard('${id}')">${denPlain}<img src="${artPath('yard-f-' + id)}" alt="" loading="lazy"><b>${F.name}</b>${n ? `<u>You have ${n}</u>` : ydPrice(F.pay, F.cost)}</button>`; }).join('')}</div></section>`;
   const g = document.querySelector('.yd-goods'), s = document.querySelector('.yd-sets'); if (g && ydShopLast === ydSet) g.scrollTop = keep; if (s) s.scrollLeft = tabs; ydShopLast = ydSet;
 }
 let ydShopLast = '';
 function ydBuyCard(id) {
+  if (Yard.furn[id].pay === 'eur') return ydPackPiece(id); const gift = Yard.dealGift(ydState(), id);
   const v = ydState(), F = Yard.furn[id], why = Yard.buyWhy(S, v, id), n = v.own[id] || 0;
   popup(`<div class="yd-pop"><img class="big" src="${artPath('yard-f-' + id)}" alt=""><h2>${F.name}</h2><p>${Yard.sets[F.set].name}${F.wall ? ' · for the wall' : F.rug ? ' · for the floor' : F.out ? ' · for home or the pier' : ''}${n ? ` · you have ${n}` : ''}</p>${ydCanRest(id) ? `<p>${{ sit: 'You can sit here.', lie: 'You can sleep here.', play: 'You can play it.' }[Yard.seats[id][0]]}</p>` : ''}
-    <div class="den-actions"><button class="den-gold" ${why ? 'disabled' : ''} onclick="ydBuy('${id}')">${denPlain}<span>Buy</span> ${ydPrice(F.pay, F.cost)}</button></div>${why ? `<p class="yd-why">${why}</p>${F.pay === 'prisms' && n < Yard.copies ? `<button class="yd-link" onclick="$('#modal').close();go('topup')">${denPlain}Get prisms</button>` : ''}` : ''}${Yard.spare(v, id) > 0 ? `<button class="yd-link" onclick="ydPlaceNow('${id}')">${denPlain}Place it at home</button>` : ''}</div>`);
+    ${gift ? `<p class="yd-gift"><img src="${artPath('yard-f-' + gift)}" alt=""><span>This week the <b>${Yard.furn[gift].name}</b> is a gift with it.</span></p>` : ''}<div class="den-actions"><button class="den-gold" ${why ? 'disabled' : ''} onclick="ydBuy('${id}')">${denPlain}<span>Buy</span> ${ydPrice(F.pay, F.cost)}</button></div>${why ? `<p class="yd-why">${why}</p>${F.pay === 'prisms' && n < Yard.copies ? `<button class="yd-link" onclick="$('#modal').close();go('topup')">${denPlain}Get prisms</button>` : ''}` : ''}${Yard.spare(v, id) > 0 ? `<button class="yd-link" onclick="ydPlaceNow('${id}')">${denPlain}Place it at home</button>` : ''}</div>`);
 }
-function ydBuy(id) { if (!Yard.buy(S, id)) return; save(); showYard(); ydBuyCard(id); toast(Yard.furn[id].name + ' is yours!'); }
+function ydBuy(id) { const g = Yard.buy(S, id); if (!g) return; save(); showYard(); ydBuyCard(id); toast(Yard.furn[id].name + (g === true ? ' is yours!' : ' and ' + Yard.furn[g].name + ' are yours!')); }
 function ydPlaceNow(id) { $('#modal').close(); ydView = ''; ydShopFrom = ''; ydIn = true; ydTab = 'place'; ydPut(id); }
 function ydSetBuy() {
   const v = ydState(), X = Yard.sets[ydSet], l = Yard.setMissing(v, ydSet), p = Yard.setPrice(v, ydSet), full = l.reduce((a, id) => a + Yard.furn[id].cost, 0);
@@ -477,7 +498,26 @@ function ydSetBuy() {
 function ydSetGo() { const l = Yard.setBuy(S, ydSet); if (!l) return; save(); $('#modal').close(); showYard(); resultShow({ win: true, title: 'New furniture!', kicker: Yard.sets[ydSet].name, stars: null, body: `<div class="yd-pop"><div class="yd-mini">${l.map(id => `<img src="${artPath('yard-f-' + id)}" alt="">`).join('')}</div></div>`, buttons: [['Lovely', 'gold', '']] }); }
 function ydRoomTap(id) {
   const v = ydState(), m = Yard.rooms[id]; if (Yard.hasRoom(v, id)) { if (Yard.roomSet(S, id)) { save(); showYard(); toast(m.name + ': your home looks like this now.'); } return; }
-  const gap = m.cost - Yard.money(S, m.pay); popup(`<div class="yd-pop"><img class="room" src="${ydRoomArt(id)}" alt=""><h2>${m.name}</h2><p>New walls, window and floor. Your furniture stays where it is.</p><div class="den-actions"><button class="den-gold" ${gap > 0 ? 'disabled' : ''} onclick="ydRoomBuy('${id}')">${denPlain}<span>Buy</span> ${ydPrice(m.pay, m.cost)}</button></div>${gap > 0 ? `<p class="yd-why">${fmt(gap)} more ${({ gold: 'gold', pearls: 'Moon Pearls', prisms: 'prisms' })[m.pay]}</p>` : ''}</div>`);
+  if (m.pay === 'eur') { ydSet = 'swan'; return showYard(); } const gap = m.cost - Yard.money(S, m.pay); popup(`<div class="yd-pop"><img class="room" src="${ydRoomArt(id)}" alt=""><h2>${m.name}</h2><p>New walls, window and floor. Your furniture stays where it is.</p><div class="den-actions"><button class="den-gold" ${gap > 0 ? 'disabled' : ''} onclick="ydRoomBuy('${id}')">${denPlain}<span>Buy</span> ${ydPrice(m.pay, m.cost)}</button></div>${gap > 0 ? `<p class="yd-why">${fmt(gap)} more ${({ gold: 'gold', pearls: 'Moon Pearls', prisms: 'prisms' })[m.pay]}</p>` : ''}</div>`);
+}
+// the deal of the week and the packs for money
+const ydEur = n => '€' + n.toFixed(2);
+function ydDealLine(v) { const d = Yard.deal(), g = Yard.dealGift(v, d.buy); return g ? `<button class="yd-deal" onclick="ydSet='${d.set}';showYard();ydBuyCard('${d.buy}')">${denPlain}<img src="${artPath('yard-f-' + d.buy)}" alt=""><i>+</i><img src="${artPath('yard-f-' + g)}" alt=""><span><b>Buy the bed, the table is a gift</b><small>${Yard.furn[d.buy].name} + ${Yard.furn[g].name} · until Monday</small></span></button>` : ''; }
+function ydPackHead(v) { const n = Yard.packLeft(v).length, room = Yard.hasRoom(v, 'swan'); return `<div class="yd-whole"><div><b>${n ? 'All three packs' : 'The Swan Palace is yours!'}</b><small>${room ? 'The Swan Hall is in Rooms' : `All twelve pieces: the Swan Hall is a gift`}</small></div>${n === Yard.packs.length ? `<button class="den-gold" onclick="ydPackAsk('all')">${denPlain}<span class="yd-price">${ydEur(Yard.packAll)}</span></button>` : ''}</div>`; }
+function ydPackCard(v, p) { const own = Yard.packOwn(v, p.id); return `<div class="yd-pack ${own ? 'own' : ''}"><b>${p.name}</b><div>${p.ids.map(id => `<button onclick="ydPackPiece('${id}')" aria-label="${Yard.furn[id].name}">${denPlain}<img src="${artPath('yard-f-' + id)}" alt="" loading="lazy"></button>`).join('')}</div>${own ? '<u>Yours</u>' : `<button class="den-gold" onclick="ydPackAsk('${p.id}')">${denPlain}<span class="yd-price">${ydEur(p.eur)}</span></button>`}</div>`; }
+function ydPackPiece(id) {
+  const v = ydState(), F = Yard.furn[id], p = Yard.packOf(id), own = v.own[id];
+  popup(`<div class="yd-pop"><img class="big" src="${artPath('yard-f-' + id)}" alt=""><h2>${F.name}</h2><p>${p.name}${F.wall ? ' · for the wall' : F.rug ? ' · for the floor' : F.out ? ' · for home or the pier' : ''}</p>${ydCanRest(id) ? `<p>${{ sit: 'You can sit here.', lie: 'You can sleep here.', play: 'You can play it.' }[Yard.seats[id][0]]}</p>` : ''}
+    <div class="den-actions">${own ? Yard.spare(v, id) > 0 ? `<button class="den-gold" onclick="ydPlaceNow('${id}')">${denPlain}Place it at home</button>` : '' : `<button class="den-gold" onclick="ydPackAsk('${p.id}')">${denPlain}<span>See the pack</span></button>`}</div></div>`);
+}
+function ydPackAsk(id) {
+  const v = ydState(), eur = Yard.packEur(v, id); if (!eur) return; const all = id === 'all', ids = all ? Yard.packs.flatMap(p => p.ids) : Yard.packs.find(p => p.id === id).ids, room = all || Yard.packLeft(v).length === 1;
+  popup(`<div class="yd-pop"><h2>${all ? 'Swan Palace' : Yard.packs.find(p => p.id === id).name}</h2><div class="yd-mini">${ids.map(x => `<img src="${artPath('yard-f-' + x)}" alt="${Yard.furn[x].name}">`).join('')}</div>${room ? `<p class="yd-gift"><img src="${ydRoomArt('swan')}" alt=""><span>The <b>Swan Hall</b> is a gift with it.</span></p>` : ''}<p>Yours for good, bought once. Beauty only, no power.</p>
+    <p class="yd-eur">${all ? `<s>${ydEur(Yard.packs.reduce((a, p) => a + p.eur, 0))}</s> ` : ''}<b>${ydEur(eur)}</b></p><p class="yd-why">Payment is not connected yet.</p>${wowTestPay() ? `<div class="den-actions"><button class="den-gold" onclick="ydPackPay('${id}')">${denPlain}Test purchase</button></div>` : ''}</div>`);
+}
+function ydPackPay(id) {
+  if (!wowTestPay()) return; const r = Yard.packGrant(S, id); if (!r) return; if (typeof cuPaid === 'function') cuPaid(r.eur); save(); $('#modal').close(); showYard();
+  resultShow({ win: true, title: 'New furniture!', kicker: 'Swan Palace', stars: null, body: `<div class="yd-pop"><div class="yd-mini">${r.ids.map(x => `<img src="${artPath('yard-f-' + x)}" alt="">`).join('')}</div>${r.room ? `<p class="yd-gift"><img src="${ydRoomArt('swan')}" alt=""><span>And the <b>Swan Hall</b>: choose it in Rooms.</span></p>` : ''}</div>`, buttons: [['My house', 'violet', "resultClose();ydView='';ydShopFrom='';ydIn=true;ydTab='place';showYard()"], ['Lovely', 'gold', '']] });
 }
 function ydRoomBuy(id) { if (!Yard.roomBuy(S, id)) return; save(); $('#modal').close(); showYard(); toast(Yard.rooms[id].name + ' is yours!'); }
 // How somebody lives: her own other hero's real rooms (the parked save), an AI neighbour's by Yard.lives.

@@ -26488,3 +26488,17 @@ html body[data-screen=home] #stage#stage #main .city-hud .city-chat{overflow:vis
 
 /* Friend swaps: pictures and button stand together on a wide iPad */
 #stage#stage .pc-exoff{max-width:430px;margin-left:auto!important;margin-right:auto!important;width:100%;box-sizing:border-box}
+
+/* Furniture for money and the deal of the week */
+html body #stage #main .yd-deal{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:0;padding:6px 14px;border-radius:16px;background:linear-gradient(#fffefb,#eef3e2);border:1.5px solid #cfdcb0;outline:0;box-shadow:0 2px 5px rgba(120,90,40,.12)}
+.yd-deal img{height:46px;width:58px;object-fit:contain;flex:none}.yd-deal i{font:800 20px/1 Arial;color:#6d8a45}.yd-deal span{text-align:left;min-width:0}
+html body #stage #main .yd-deal b{display:block;font:800 16px/1.2 Arial;color:#3f5a24;text-shadow:none;white-space:normal}html body #stage #main .yd-deal small{display:block;font:600 14px/1.2 Arial;color:#6b7a4d;text-shadow:none;white-space:normal}
+.yd-goods.packs{grid-template-columns:1fr!important;justify-items:center;gap:12px}
+.yd-pack{width:100%;max-width:640px;box-sizing:border-box;padding:12px 14px 14px;border-radius:18px;background:linear-gradient(#fffefb,#f3f1ee);border:1.5px solid #d9c48e;display:grid;justify-items:center;gap:8px}
+.yd-pack>b{font:700 20px/1.1 Georgia,serif;color:#4a2f10}.yd-pack>div{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%}
+html body #stage #main .yd-pack>div button{min-width:0;min-height:0;width:auto;margin:0;padding:6px;border-radius:14px;border:1px solid #e6dcc4;outline:0;background:#fffdf8;box-shadow:none}
+.yd-pack>div img{width:100%;height:min(15cqh,150px);height:clamp(76px,13vh,150px);object-fit:contain;display:block}
+.yd-pack>u{text-decoration:none;font:800 16px/30px Arial;color:#3f7a35}html body #stage #main .yd-pack>.den-gold{margin:0;min-width:140px}
+.yd-gift{display:flex!important;align-items:center;justify-content:center;gap:10px;text-align:left}.yd-gift img{width:64px;height:54px;object-fit:contain;flex:none;border-radius:8px}
+.yd-eur{font-size:20px!important}.yd-eur s{opacity:.6}
+.yd-gift img[src*="yard-room"]{object-fit:cover;object-position:50% 28%}
