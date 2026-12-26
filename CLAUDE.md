@@ -6988,3 +6988,11 @@ User: "'The Yard' does not sound good, perhaps Home; bring it out to the main me
 - Right column: Fishing, More, Games, Cloud War. Moonpool stands with the events on the left. Expedition is in More (two rewarded battles EVERY day), Fashion left More for the dock (no duplicates); More has three full rows of four.
 - `Stroll.sizeAt(y, g)`: in the sky a figure grows smaller with the height, beside an island it is as big as whoever stands there (numbers follow `LiveFig.isles`: change both together). Live players the same.
 
+## The guild castle (2026-12-26)
+User chose painting 2 of three ("the beautiful castle, but the colour is pale: brighter, richer, closer to our game"); her son Eric likes the golden gates and the wall, "the whole guild is protected". Stage 3 of the plan: the guild is a place now.
+- `src/guildyard.js` (`GuildYard`, UI below `GUILDYARD_UI`, functions `gyp*`, CSS `.gyp`, on top of the Yard's `.yd-page`): `guildPage==='Castle'` is the guild's first page. Every page is a house in the courtyard (Hall, Feast, Store, Beast, Academy, Shop,
+  the gate = War, Fireside); Back of every guild page leads to the castle, the castle's Back home. By day `gyard-day`, from 19:00 to 7:00 of the player's own clock `gyard-eve` (the same layout, so all points fit both).
+- The members live there (the Yard's walkers `ydW`, keys `gm0` ..., ways `GYP_NODE` / `GYP_WAY`): stroll, go into Store / Stable / Tower, gather at the fire in the evening; a name shows only when somebody speaks or is tapped. She walks where the ground is tapped.
+- Six things are built together, one after another (bell, archery range, winged lion, balloon, carousel, skyship; ~3 months in all). Her deeds of the day load the cart by themselves (`deeds`, 20 a day, up to 60 wait), one tap brings it, every AI member
+  carries 12 a day. A finished one waits for "Unveil!"; gifts for it, a daily castle gift that grows, one tale by the fire a day (`tales`, 14, short and kind). No power; a missed day costs nothing. Optional save `S.gyard`; an AI guild starts with its bell.
+- Art: `art-source/guildyard/` by `scripts/build-guildyard-art.py`; chat preview: STORE. Liked colours of hers: saturated and bright like `v2-day` / `v2-sunset`, never pale or milky. Placeholders.

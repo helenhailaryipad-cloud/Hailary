@@ -186,7 +186,7 @@ function gqName(id) { return id === 'me' ? esc(heroNm()) : esc(folk(id)?.name ||
 function gqFace(id) { return id === 'me' ? portrait('reina') : folkFace(id); }
 function showGuildQuests() {
   if (typeof guildArtVars === 'function') guildArtVars(); if (typeof bagArtVars === 'function') bagArtVars();
-  const back = `<button class="gq-back" data-back aria-label="Back to the guild" onclick="guildGo('Info')">‹</button>`;
+  const back = `<button class="gq-back" data-back aria-label="Back to the guild" onclick="guildGo('Castle')">‹</button>`;
   const g = WonderGear.guildState(S);
   if (!g) {
     $('#main').innerHTML = `<section class="gq-room"><div class="gq-banner"><img src="${artPath('gquest-board')}" alt="">${back}<h2>Guild Quests</h2></div>

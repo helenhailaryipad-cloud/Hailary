@@ -1039,7 +1039,7 @@ function homeChat(){
 }
 
 // ---- Guild room (rules: WonderGear.guild*). Without a guild: a list of AI guilds to join and Found a Guild. --------
-let guildPage='Info',guildTab='Info',guildCrestPick=0,guildPick='attack';
+let guildPage='Castle',guildTab='Info',guildCrestPick=0,guildPick='attack';
 function guildArtVars(){const root=document.documentElement;if(!root?.style?.setProperty||root.style.getPropertyValue('--gld-icons'))return;root.style.setProperty('--gld-icons','url("'+artPath('comp-guild-icons')+'")')}
 // 0 crest, 1 check-in, 2 gold, 3 prisms, 4 boss, 5 guild coin, 6 blessings, 7 shop
 const gldIcon=n=>'<i class="gld-ico" style="background-position:'+(n%4)/3*100+'% '+Math.floor(n/4)*100+'%"></i>';
@@ -1047,7 +1047,7 @@ const gldCrest=c=>'<i class="gld-ico gld-crest" style="background-position:0% 0%
 const guildBossArt='guardian-t21';
 const gldPower=n=>n>=1e12?(n/1e12).toFixed(2).replace(/\.?0+$/,'')+'T':n>=1e9?(n/1e9).toFixed(2).replace(/\.?0+$/,'')+'B':n>=1e6?(n/1e6).toFixed(1).replace(/\.0$/,'')+'M':n>=1e4?Math.round(n/1e3)+'K':fmt(n);
 function guildGo(page,tab){guildPage=page;if(tab)guildTab=tab;if(screen==='cityGuild')cityGuild();else go('cityGuild')}
-function guildJoinPick(id){if(WonderGear.guildJoin(S,id)){WonderGear.socialNote(S,'Joined the guild '+S.guild.name+'.');save();guildPage='Info';guildTab='Info';cityGuild()}}
+function guildJoinPick(id){if(WonderGear.guildJoin(S,id)){WonderGear.socialNote(S,'Joined the guild '+S.guild.name+'.');save();guildPage='Castle';guildTab='Info';cityGuild()}}
 // Guild pop-ups are light cards (bw-pop sk-pop + gld-pop, CSS "Guild rooms, light look").
 function gldPop(html){popup(html);$('#modal').classList.add('bw-pop','sk-pop','gld-pop')}
 function guildFound(){
@@ -1057,12 +1057,12 @@ function guildFoundNow(){
  const name=document.getElementById('guildName')?.value||'';
  if(typeof Profanity!=='undefined'&&Profanity.bad(name)){toast('This guild name is not allowed. Choose another one.');return}
  if(!WonderGear.guildCreate(S,name,guildCrestPick)){toast(S.gold<WonderGear.guildRules.createGold?'Not enough gold.':'Name: 3–16 letters or numbers.');return}
- WonderGear.socialNote(S,'Founded the guild '+S.guild.name+'.');save();$('#modal').close();guildPage='Info';guildTab='Info';cityGuild();toast('Guild founded!');
+ WonderGear.socialNote(S,'Founded the guild '+S.guild.name+'.');save();$('#modal').close();guildPage='Castle';guildTab='Info';cityGuild();toast('Guild founded!');
 }
 function guildLeaveAsk(){const g=S.guild,own=g.id==='own'&&g.role===0,name=esc(g.name);
  const lost=powerWithout({guild:undefined}),war=S.gwar?.merit||0;
  sureAsk(own?'Disband '+name+'?':'Leave '+name+'?',[['lose',`Academy levels, guild coins (${fmt(g.coins||0)}) and contribution (${fmt(g.contrib||0)}).${surePower(lost)}`],
-  own&&['lose','The whole guild for good: its level, fund and warehouse.'],['lose',(own?'':'Gear you gave to the Guild Warehouse stays there. ')+(war?`This week's Guild War merit (${fmt(war)}).`:'')],
+  own?['lose','The whole guild for good: its level, fund, warehouse and what you built in the castle.']:['lose','The castle and what you built there stay with the guild.'],['lose',(own?'':'Gear you gave to the Guild Warehouse stays there. ')+(war?`This week's Guild War merit (${fmt(war)}).`:'')],
   ['keep','Everything on your hero. Prisms from open auction bids come back.'],['know','No waiting: you can join another guild at once.'+(!own&&g.role===0?' '+folk(g.members[0]).name+' (AI) becomes Guild Master.':'')]],own?'Disband':'Leave',()=>guildLeaveNow(own?1:0),{no:own?'Keep it':'Stay'})}
 function guildLeaveNow(dis){const name=S.guild.name;WonderGear.guildLeave(S);WonderGear.socialNote(S,(dis?'Disbanded the guild ':'Left the guild ')+name+'.');save();$('#modal').close();cityGuild()}
 const gldClock=ms=>{const t=Math.ceil(ms/1000);return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
@@ -1115,7 +1115,7 @@ function guildBuyNow(id){if(WonderGear.guildBuy(S,id)){save();cityGuild();toast(
 function guildLearnNow(){if(WonderGear.guildLearn(S,guildPick)){save();cityGuild()}else toast('Not enough contribution, or the guild level caps this stat.')}
 function guildAcademyValue(a,n){const v=Math.round(n*a.step*100)/100;return '+'+fmt(v)+(WonderGear.percentKeys.has(a.key)?'%':'')}
 // Bottom bar of the guild room; Guild War (guildwar.js) draws it too.
-function guildNav(){return `<div class="satchel-nav well-nav gld-nav"><button data-back aria-label="Back to city" onclick="go('home')">‹</button>${[['Info','Info',0],['Academy','Academy',6],['Beast','Guild Beast',4],['War','Guild War',-1],['Auction','Auction',-2],['Warehouse','Warehouse',-3],['Shop','Shop',7]].map(([p,n,i])=>`<button ${p===guildPage?'aria-current="page"':''} onclick="guildGo('${p}')">${denPlain}${i===-1?`<img class="gld-ico gw-navico" src="${artPath('gwar-keep')}" alt="">`:i===-2?`<span class="gld-ico ga-navico">${bagIcon('chest3')}</span>`:i===-3?`<span class="gld-ico ga-navico gv-navico">${bagIcon('gearbox')}</span>`:gldIcon(i)}${n}${p==='War'&&typeof GuildWar!=='undefined'&&GuildWar.due(S)||p==='Auction'&&typeof GuildAuction!=='undefined'&&GuildAuction.due(S)?'<i class="gld-dot gw-dot"></i>':''}</button>`).join('')}<button class="gld-quests" onclick="gqTab='daily';go('guildQuests')">${denPlain}<span class="gld-ico ga-navico">${wico('quest')}</span>Quests${typeof GuildQuests!=='undefined'&&GuildQuests.due(S)?'<i class="gld-dot"></i>':''}</button></div>`}
+function guildNav(){return `<div class="satchel-nav well-nav gld-nav"><button data-back aria-label="Back to the castle" onclick="guildGo('Castle')">‹</button>${[['Info','Info',0],['Academy','Academy',6],['Beast','Guild Beast',4],['War','Guild War',-1],['Auction','Auction',-2],['Warehouse','Warehouse',-3],['Shop','Shop',7]].map(([p,n,i])=>`<button ${p===guildPage?'aria-current="page"':''} onclick="guildGo('${p}')">${denPlain}${i===-1?`<img class="gld-ico gw-navico" src="${artPath('gwar-keep')}" alt="">`:i===-2?`<span class="gld-ico ga-navico">${bagIcon('chest3')}</span>`:i===-3?`<span class="gld-ico ga-navico gv-navico">${bagIcon('gearbox')}</span>`:gldIcon(i)}${n}${p==='War'&&typeof GuildWar!=='undefined'&&GuildWar.due(S)||p==='Auction'&&typeof GuildAuction!=='undefined'&&GuildAuction.due(S)?'<i class="gld-dot gw-dot"></i>':''}</button>`).join('')}<button class="gld-quests" onclick="gqTab='daily';go('guildQuests')">${denPlain}<span class="gld-ico ga-navico">${wico('quest')}</span>Quests${typeof GuildQuests!=='undefined'&&GuildQuests.due(S)?'<i class="gld-dot"></i>':''}</button></div>`}
 function cityGuild(){
  if(S.guild&&WonderGear.guildVisit(S))save();
  const r=WonderGear,g=r.guildState(S),R=r.guildRules;guildArtVars();bagArtVars();
@@ -1127,6 +1127,7 @@ function cityGuild(){
   <div class="satchel-nav well-nav gld-nav"><button data-back aria-label="Back to city" onclick="go('home')">‹</button></div></section>`;
   return;
  }
+ if(guildPage==='Castle'&&typeof showGuildYard==='function')return showGuildYard();
  if(guildPage==='War'&&typeof guildWarRoom==='function')return guildWarRoom();
  if(guildPage==='Auction'&&typeof guildAuctionRoom==='function')return guildAuctionRoom();
  if(guildPage==='Warehouse'&&typeof guildVaultRoom==='function')return guildVaultRoom();

@@ -44,7 +44,7 @@ vm.runInContext(fs.readFileSync('src/guildauction.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/guildvault.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/gathering.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/allyhelp.js','utf8'),context);
-for(const f of ['quiz','guildlife','mentor','fishswap','holiday','yard','forage','dye'])vm.runInContext(fs.readFileSync(`src/${f}.js`,'utf8'),context);
+for(const f of ['quiz','guildlife','mentor','fishswap','holiday','yard','guildyard','forage','dye'])vm.runInContext(fs.readFileSync(`src/${f}.js`,'utf8'),context);
 vm.runInContext(fs.readFileSync('src/mirage.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/pact.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/tierup.js','utf8'),context);
@@ -3903,6 +3903,24 @@ vm.runInContext(`{
  S=JSON.parse(T0);go('home');
 }`,context);
 console.log('PASS: Mentor and pupil, swapping fish, holiday fairs.');
+vm.runInContext(`{
+ // The guild castle (2026-12-26): the cart fills by deeds, six things are built together, nothing is lost on missed days, a gift and a tale a day.
+ const G=GuildYard,r=WonderGear,T0=JSON.stringify(S),day=864e5,t=Date.UTC(2026,11,26,12),ok=()=>valid(JSON.parse(JSON.stringify(S)));
+ S=defaults();if(G.state(S,t)||G.due(S,t)||G.tick(S,'dungeon',3,t)||S.gyard)throw Error('No guild, no castle');
+ r.guildJoin(S,'dawn',t);let v=G.state(S,t);if(v.b!==1||G.goal(S,v)!==600||G.theirs(S,v,t+day)!==60||!ok())throw Error('An old guild has its bell');
+ G.tick(S,'nothing',5,t);if(v.cart)throw Error('Only deeds count');G.tick(S,'dungeon',50,t);if(v.cart!==20||G.tick(S,'rally',1,t))throw Error('A day has its most');for(let i=1;i<9;i++)G.tick(S,'dungeon',99,t+i*day);if(v.cart!==60)throw Error('The cart waits, up to its size');
+ const c0=S.guild.contrib;if(G.bring(S,t)!==60||G.bring(S,t)||S.guild.contrib!==c0+120||G.sum(S,v,t)!==60||G.open(S,t))throw Error('Bring');
+ if(!G.full(S,v,t+30*day)||G.bring(S,t+30*day)||G.sum(S,v,t+300*day)!==600)throw Error('It waits for her');const p0=S.scales||0,o=G.open(S,t+30*day);if(o.build.id!=='range'||S.scales!==p0+30||v.b!==2||v.c||G.open(S,t+30*day)||G.sum(S,v,t+30*day))throw Error('Unveil once');
+ if(!G.takeGift(S,t)||G.takeGift(S,t)||!G.takeGift(S,t+day))throw Error('A gift a day');const a=G.tale(S,t);if(!G.hear(S,t)||G.hear(S,t)||G.tale(S,t).n!==a.n||G.tale(S,t+3*day).n!==a.n+1)throw Error('A tale a day, in order');
+ while(G.project(v)){v.at=0;G.open(S,t)}if(v.b!==6||G.canBring(S,t)||!ok())throw Error('All built');
+ for(const [x,y] of GYP_WAY)if(!GYP_NODE[x]||!GYP_NODE[y])throw Error('Way '+x+y);for(const x in GYP_NODE)if(gypPath('P',x).length<1||gypPath('P',x).at(-1)!==GYP_NODE[x])throw Error('Every place is reached: '+x);
+ screen='home';guildPage='Castle';go('cityGuild');let h=$('#main').innerHTML;if(!h.includes('gyp')||!h.includes("guildGo('Academy')")||!h.includes('Everything is built!')||h.includes('undefined'))throw Error('Castle page');gypTalePop();gypRules();
+ guildGo('Academy');if(!guildNav().includes("guildGo('Castle')"))throw Error('Every page leads back to the castle');
+ r.guildLeave(S);if(!S.gyard)throw Error('An AI guild keeps the castle');r.guildJoin(S,'star',t);if(G.state(S,t).b!==1)throw Error('Another guild, another castle');
+ if(G.valid({id:'x',at:1,b:9,c:0,cart:0,d:0,n:0})||!G.valid(undefined))throw Error('Validation');
+ guildPage='Castle';S=JSON.parse(T0);go('home');
+}`,context);
+console.log('PASS: The guild castle.');
 vm.runInContext(`{
  const t=Date.UTC(2027,0,15,12),D=864e5,F=['hero1','nyra','kael','pip','vesper','briar'],Y=Yard,ok=()=>Yard.valid(S.yard)&&valid(S);S=defaults();S.gold=1e5;
  if(Y.due(S,t)!==true||S.yard)throw Error('Looking must not write');const v=Y.state(S,t,F);if(v.r.join()!=='hero1,nyra,kael,pip'||!ok())throw Error('Residents');
