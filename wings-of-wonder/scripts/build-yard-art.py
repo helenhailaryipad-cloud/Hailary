@@ -8,7 +8,7 @@ from scipy import ndimage
 HERE = Path(__file__).parent; SRC = HERE / 'art-source/yard'; OUT = HERE.parent / 'src/assets/generated'
 import sys
 ONLY = sys.argv[1:]   # sheet names to rebuild; none = all
-def cells(name, cols, rows, ids, pre, clean=0, nook=''):
+def cells(name, cols, rows, ids, pre, clean=0, nook='', soft=0):
     if ONLY and name not in ONLY: return
     im = np.array(Image.open(SRC / f'{name}.png').convert('RGBA')); a = im[..., 3].astype(float)
     if clean: a = np.clip((a - clean) / (max(225, clean + 26) - clean), 0, 1) * 255   # the model's white haze round the pieces
@@ -18,11 +18,14 @@ def cells(name, cols, rows, ids, pre, clean=0, nook=''):
         for i in range(cols * rows):
             if chr(97 + i) not in nook: hz[i // cols * h0 // rows:(i // cols + 1) * h0 // rows, i % cols * w0 // cols:(i % cols + 1) * w0 // cols] = False
         a[hz] = 0
+    if soft:   # repainted sheets came back darker and louder than the holiday ones: calmer colours, lighter shadows (user: calm but clear)
+        c = im[..., :3].astype(float); g = c @ [.3, .59, .11]; c = g[..., None] + (c - g[..., None]) * (1 - soft); c += (255 - c) * soft * .75; im[..., :3] = np.clip(c, 0, 255)
     a[a < 20] = 0; im[..., 3] = a; im[a < 1] = 0
     lab, n = ndimage.label(ndimage.binary_dilation(a > 40, iterations=3)); H, W = lab.shape; own = np.full(n + 1, -1)
     for k, (cy, cx) in enumerate(ndimage.center_of_mass(lab > 0, lab, range(1, n + 1)), 1): own[k] = int(cy / H * rows) * cols + int(cx / W * cols)
     who = own[lab]
     for i, x in enumerate(ids):
+        if not x: continue
         c = im.copy(); c[who != i] = 0; p = Image.fromarray(c); p = p.crop(p.getchannel('A').getbbox())
         if x == 'icon':
             s = max(p.size); q = Image.new('RGBA', (s, s)); q.paste(p, ((s - p.width) // 2, (s - p.height) // 2)); q.resize((256, 256), Image.LANCZOS).save(OUT / 'drawer-yard.webp', quality=95, method=6); continue
@@ -31,10 +34,11 @@ def cells(name, cols, rows, ids, pre, clean=0, nook=''):
 for a, b in [('yard-v3-evening', 'yard-bg'), ('room', 'yard-room')] + [(f'room-{x}', f'yard-room-{x}') for x in ('shell', 'lamp', 'pier', 'moss', 'star', 'rose')]:
     if not ONLY or a in ONLY: Image.open(SRC / f'{a}.png').convert('RGB').save(OUT / f'{b}.webp', quality=94, method=6)
 cells('builds', 3, 2, ['fountain', 'tree', 'table', 'swing', 'pavilion', 'arch'], 'b')
-cells('furn1', 4, 3, ['bed', 'wardrobe', 'books', 'tea', 'armchair', 'lamp', 'rug', 'plant', 'harp', 'mirror', 'basket', 'aquarium'], 'f')
-cells('furn2', 4, 3, ['clock', 'painting', 'shelf', 'garland', 'shell', 'boat', 'lantern', 'mushroom', 'toys', 'bath', 'bench', 'icon'], 'f')
-# the shop's sets (user: "draw many pictures, all of it for sale"); the ids are read by Yard.sets in yard.js: <set letters><1-12> in reading order
-for s, clean, nook in (('sea', 214, 'abdghj'), ('amber', 60, ''), ('wood', 212, 'abcdefghijkl'), ('star', 60, ''), ('rose', 60, ''), ('flora', 150, '')): cells('set-' + s, 4, 3, [f'{s}{chr(97 + i)}' for i in range(12)], 'f', clean, nook)
+# the first eight sheets, repainted at 2880 x 1920 (`-hd`, 2026-12-26, "repaint the old furniture just as crisp"; the first small ones stay beside them)
+cells('furn1-hd', 4, 3, ['bed', 'wardrobe', 'books', 'tea', 'armchair', 'lamp', 'rug', 'plant', 'harp', 'mirror', 'basket', 'aquarium'], 'f', 30, soft=.12)
+cells('furn2-hd', 4, 3, ['clock', 'painting', 'shelf', 'garland', 'shell', 'boat', 'lantern', 'mushroom', 'toys', 'bath', 'bench', ''], 'f', 30, soft=.12)
+# the shop's sets (user: "draw many pictures, all of it for sale"); the ids are read by Yard.sets in yard.js: <set letters><a-l> in reading order
+for s in ('sea', 'amber', 'wood', 'star', 'rose', 'flora'): cells(f'set-{s}-hd', 4, 3, [f'{s}{chr(97 + i)}' for i in range(12)], 'f', 30, soft=.12)
 for s in ('xmas', 'lunar', 'heart', 'frost', 'ice', 'mask', 'luck', 'egg', 'petal', 'sunny', 'maple', 'hallow'): cells('set-' + s, 4, 3, [f'{s}{chr(97 + i)}' for i in range(12)], 'f', 30)   # holiday furniture, painted at 2880 x 1920
 # the heroine at home: sitting, asleep, at the piano (cut to her own shape; the numbers of Yard.seats in yard.js count on this)
 for x in ('sit', 'lie', 'play'):
