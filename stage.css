@@ -26237,3 +26237,11 @@ html body #stage #main .yd-page .yd-proj small{line-height:1.25!important}
 @keyframes yd-air{0%{opacity:0;translate:0 0}18%{opacity:1}70%{opacity:.9}100%{opacity:0;translate:26px -64px}}
 @media (prefers-reduced-motion:reduce){.yd-rest,.yd-air i{animation:none!important}}html.fx-still .yd-rest,html.fx-still .yd-air i{animation:none!important}
 html body #stage #main .yd-page .yd-guest{pointer-events:none}.yd-guest .hit{position:absolute;left:30%;right:30%;top:0;bottom:0;pointer-events:auto;cursor:pointer}.yd-guest.met .hit{display:none}
+
+/* One of her pets lives at home */
+html body #stage #main .yd-page.in .yd-fig.pet{width:17%;height:12%}.yd-fig.pet .hit{position:absolute;inset:6% 12% 0;pointer-events:auto;cursor:pointer}
+.yd-f img.yd-nest{position:absolute;width:64%;height:auto;bottom:33%;transform:translateX(-50%);animation:yd-breath 3.4s ease-in-out infinite alternate;transform-origin:50% 100%;filter:none!important}.yd-f img.yd-nest.fl{transform:translateX(-50%) scaleX(-1)}
+.yd-f img.yd-rim{position:absolute;inset:0;filter:none!important;clip-path:polygon(0 30%,8% 33%,15% 45%,24% 53%,36% 58%,46% 57%,50% 50%,62% 43%,75% 30%,86% 27%,100% 35%,100% 100%,0 100%)}
+@keyframes yd-hop{0%,100%{translate:0 0;scale:1 1}12%{scale:1.06 .92}50%{translate:0 -20%;scale:.97 1.04}88%{scale:1.05 .94}}
+.yd-love{position:absolute;top:-6px;z-index:2;font:800 34px/1 Arial;font-style:normal;color:#e0486e;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff;pointer-events:none;animation:yd-love 1.4s ease-out forwards}@keyframes yd-love{from{translate:-50% 0;opacity:1}65%{opacity:1}to{translate:-50% -52px;opacity:0}}
+@media (prefers-reduced-motion:reduce){.yd-nest{animation:none!important}}html.fx-still .yd-nest{animation:none!important}
