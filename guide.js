@@ -66,7 +66,7 @@ const Guide = {
       { name: 'Sky Garden', pic: 'garden-icon', u: 'garden', go: "go('garden')", text: 'Plant, farm, craft and cook.' },
       { name: 'Mini Games', pic: 'comp-minigames-icon', go: "go('games')", text: 'Two rewarded runs a day each.' },
       { name: 'Sky Quiz', pic: 'blessings-banner', go: "quizOpen()", text: 'Five new questions every day.' },
-      { name: 'Fishing', pic: 'cover-fishing', u: 'fishing', go: "go('fishing')", text: 'Cast, reel and collect fish cards.' },
+      { name: 'Fishing', pic: 'cover-fishing', u: 'fishing', go: "go('fishing')", text: 'Catch fish, collect cards, swap with friends.' },
       { name: 'Gathering', pic: 'gather-icon', go: "go('gathering')", text: 'Sit with friends at 20:00 for EXP.' }
     ] },
     { id: 'guild', name: 'Guild', pic: 'hud-clan', line: 'Guildmates make you stronger together.', cards: [
@@ -75,7 +75,7 @@ const Guide = {
       { name: 'Guild Beast', pic: 'hud-siege', u: 'guild', go: "guildPage='Beast';go('cityGuild')", text: 'Three attacks a day; reward by damage.' },
       { name: 'Guild Quests', pic: 'gquest-board', wide: 1, u: 'guild', go: "go('guildQuests')", text: 'Daily quests and Activity chests.' },
       { name: 'Guild War', pic: 'gwar-keep', u: 'guild', go: "guildPage='War';go('cityGuild')", text: 'Take strongholds for a week.' },
-      { name: 'Ally Help', pic: 'hud-ally1', go: "go('allyHelp')", text: 'Help friends; earn Help Badges.' },
+      { name: 'Ally Help', pic: 'hud-ally1', go: "go('allyHelp')", text: 'Help friends, teach a pupil of your own.' },
       { name: 'Guild Feast', pic: 'garden-d-feast', u: 'guild', go: "guildGo('Info');guildFeastPop()", text: 'Bring a dish; the whole guild grows stronger.' }
     ] }
   ],

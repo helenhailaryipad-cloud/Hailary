@@ -58,7 +58,7 @@ const Unlocks = {
     { id: 'glyphs', name: 'Elder Glyphs', lv: 950, screens: ['glyphs'], key: s => !!(s.glyph && (s.glyph.eq || []).some(Boolean)), text: 'Glyphs of ten kinds on a sky altar: set skills, Will Essence, the Elder Isle of the day and the Wishing Oak.' },
     // home events and shops open by level too (2026-12-21, user: "do not scare a new player with every system at once"); `late`: an older save
     // that already used one keeps it (checked once, `unl.v`)
-    { id: 'season', name: 'Holiday Shop', lv: 10, late: 1, screens: ['season'], act: "seasonOpen('home')", key: s => !!(s.season && (s.season.own || []).length), text: 'Holiday costumes, mounts and wings, a new shop for every holiday.' },
+    { id: 'season', name: 'Holiday Shop', lv: 10, late: 1, screens: ['season'], act: "seasonOpen('home')", key: s => !!(s.season && (s.season.own || []).length), text: 'A fair for every holiday: light it up, open presents, and find costumes in the shop.' },
     { id: 'summon', name: 'Summon', lv: 12, late: 1, screens: ['citySummon'], key: s => !!s.summon, text: 'Summon pets with Wish Tickets and Star Orbs; Spirit Marks buy the pet you want.' },
     { id: 'wishwell', name: 'Wishwell', lv: 12, late: 1, screens: ['wishwell'], key: s => !!s.wishwell, text: 'Pulls in Star Rites fill the well: tickets for the next rite.' },
     { id: 'elite', name: 'Elite Sale', lv: 15, late: 1, screens: ['eliteSale', 'sale'], key: s => !!(s.supreme && s.supreme.own && Object.keys(s.supreme.own).length), text: 'Supreme Sets: gowns, wings and bows sold piece by piece.' },

@@ -26031,3 +26031,65 @@ html body #stage #main .pcd .pc-acts button{flex:none;margin:0 auto;min-height:4
 #stage#stage #main .rl-line button.hpk-pill{background:linear-gradient(#fffdf6,#f9e9bd)!important;color:#5a3c10!important;border:1.5px solid #dcb95f!important;box-shadow:none!important;text-shadow:none!important}
 #stage#stage #main .gg-chest.ready{overflow:visible}
 #stage#stage #main .rl-line button.hpk-pill b{margin-left:7px}
+
+/* Mentor and pupil (Ally Help, third tab), 2026-12-26 */
+.mtr-card{padding:12px 14px;border-radius:16px;background:linear-gradient(110deg,#fffdf8,#eef5ff);box-shadow:0 0 0 1.5px #d8e2f0,0 2px 6px #2a4a7a1e;color:#33435e;font:600 16px/1.35 Arial,sans-serif;margin:0 auto 10px;max-width:640px}
+.mtr-card h3{margin:0;font:700 21px/1.15 Georgia,serif;color:#6a3a08}.mtr-card p{margin:4px 0 0}.mtr-card small{font:600 14px/1.25 Arial,sans-serif;color:#5a6a88}
+.mtr-pick{text-align:center}.mtr-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+#stage #main .mtr-three button,#stage #main .mtr-ways button{display:grid;justify-items:center;align-content:start;gap:4px;min-width:0;min-height:0;padding:10px 6px;border-radius:16px;border:1.5px solid #e3cf9a;background:linear-gradient(#fffef9,#fdf3d8);box-shadow:0 2px 0 #e2cf9a;color:#33435e;text-shadow:none;white-space:normal}
+#stage #main .mtr-three b,#stage #main .mtr-ways b{font:800 17px/1.15 Arial,sans-serif;color:#4a3414}#stage #main .mtr-three small,#stage #main .mtr-ways small{font:600 14px/1.25 Arial,sans-serif;color:#5a6a88}
+.mtr-face{flex:none;position:relative;display:block;width:54px;height:54px;border-radius:50%;overflow:hidden;background:radial-gradient(circle,#fff,#dfeaf8);box-shadow:0 0 0 2px #fff,0 0 0 3.5px #d9b25a}
+.mtr-face.big{width:min(96px,22cqw);height:min(96px,22cqw)}
+.mtr-face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 2%;transform:scale(1.75);transform-origin:50% 12%}.mtr-face.folk img,.mtr-face.folk>*{width:100%;height:100%;transform:none;object-position:50% 20%}
+.mtr-main{display:flex;gap:16px;align-items:flex-start}.mtr-body{flex:1;min-width:0;display:grid;gap:6px}.mtr-body p{margin:0}
+.mtr-dots{display:flex;flex-wrap:wrap;gap:5px}.mtr-dots i{width:14px;height:14px;border-radius:50%;background:#e8edf5;border:1.5px solid #cbd6e6}.mtr-dots i.on{background:linear-gradient(#fbe39c,#e2b452);border-color:#c9972e}
+.mtr-say{font-size:17px}.mtr-soft{color:#5a6a88;font-size:15px}
+.mtr-go{display:flex;gap:12px;align-items:center}.mtr-go .glf-bar{flex:1}
+.mtr-ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.mtr-ways img{width:46px;height:46px;object-fit:contain}
+#stage #main .mtr-link{justify-self:start;min-height:0;padding:7px 14px;border-radius:99px;border:1px solid #c9bfe2;background:linear-gradient(#fbf9ff,#ece5f8);color:#4a3a72;font:700 14px/1.2 Arial,sans-serif;text-shadow:none;box-shadow:none}
+.mtr-note{display:flex;align-items:center;gap:12px}.mtr-note p{flex:1;margin:0;font-size:15px}.mtr-note p b{display:block;font-size:17px;color:#4a3414}.mtr-ico{width:52px;height:52px;display:grid;place-items:center}.mtr-ico>*{max-width:100%;max-height:100%}
+.mtr-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}.mtr-row span:not(.mtr-face){display:grid;justify-items:center;gap:3px;width:78px;text-align:center}.mtr-row b{font:800 15px/1.1 Arial,sans-serif;color:#4a3414}
+.mtr-gradpic{display:grid;justify-items:center;padding:6px}
+@media (max-width:560px){.mtr-main{flex-direction:column;align-items:center;text-align:center}.mtr-body{width:100%}.mtr-dots{justify-content:center}#stage #main .mtr-link{justify-self:center}}
+/* Swapping fish, 2026-12-26 */
+.fsw-pop{display:grid;gap:9px;text-align:center}.fsw-pop h2,.fsw-pop p{margin:0}
+.fsw-row{display:grid;grid-template-columns:62px minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 10px;border-radius:16px;border:1px solid #cfe0ee;background:linear-gradient(110deg,#fffef9,#e9f5fb)}
+.fsw-who{display:grid;justify-items:center;gap:3px}.fsw-who>:not(b){width:46px;height:46px;border-radius:50%;object-fit:cover}html body #stage #modal .fsw-who b{font:800 14px/1.1 Arial,sans-serif;color:#33435e}html body #stage #modal .fsw-who small{font-size:12px!important}
+.fsw-pair{display:grid;grid-template-columns:1fr 16px 1fr;align-items:center;gap:4px}.fsw-pair>i{font:800 18px/1 Arial,sans-serif;font-style:normal;color:#8a6a2c}
+.fsw-fish{display:grid;justify-items:center;gap:2px;min-width:0}.fsw-fish img{width:62px;height:50px;object-fit:cover;border-radius:10px;border:1px solid #d9c48a}
+html body #stage #modal .fsw-fish b{font:700 14px/1.1 Arial,sans-serif;color:#33435e}html body #stage #modal .fsw-fish small{font:700 13px/1.1 Arial,sans-serif!important;color:#5a6a88}html body #stage #modal .fsw-fish.new small{color:#2f7d45}
+html body #stage #modal .fsw-row>button{min-height:42px;min-width:0;padding:6px 14px;font-size:16px}.fsw-row>u{text-decoration:none;font:800 14px/1.2 Arial,sans-serif;color:#2f7d45}
+.al-pr{flex-wrap:wrap}
+/* Holiday fair, 2026-12-26 */
+.fair-pic{position:relative;flex:none;width:min(100%,86cqh,760px);align-self:center;aspect-ratio:3/2;border-radius:18px;overflow:hidden;border:2px solid #f0dca8;isolation:isolate}
+.fair-pic.tap{cursor:pointer}.fair-pic>img{display:block;width:100%;height:100%;object-fit:cover}
+.fair-dusk{position:absolute;inset:0;background:linear-gradient(#101a44,#1e2350 60%,#2c2348)}
+.fair-light{position:absolute;width:15%;aspect-ratio:1;transform:translate(-50%,-50%);display:grid;place-items:center;pointer-events:none;background:radial-gradient(circle,var(--c) 0,color-mix(in srgb,var(--c) 45%,transparent) 26%,transparent 68%)}
+.fair-light svg{width:26%;height:26%;fill:#fffbe8;stroke:var(--c);stroke-width:1.5}
+.fair-light.new{animation:fair-on .6s ease-out}@keyframes fair-on{from{transform:translate(-50%,-50%) scale(.2);opacity:0}60%{transform:translate(-50%,-50%) scale(1.3)}}
+.fair-say{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 16px;min-height:48px}.fair-say p{margin:0;font:600 16px/1.3 Arial,sans-serif;color:#3a2a14;text-align:center}
+.fair-cols{display:flex;gap:8px}html body #stage #main .hol-room .fair-cols button{width:46px;min-width:0;height:46px;min-height:0;padding:0;border-radius:50%;border:2px solid #e3cf9a;background:#fffdf6;display:grid;place-items:center}html body #stage #main .hol-room .fair-cols button.on{border:3px solid #b5762a;background:#fff0c8}
+.fair-cols svg{width:28px;height:28px;fill:var(--c);stroke:#7a5a2c;stroke-width:1}
+.fair-gifts{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:min(100%,600px);align-self:center}
+.fair-line{position:absolute;left:6%;right:6%;bottom:8px;height:10px;border-radius:9px;background:#e8e2d2;overflow:hidden}.fair-line i{display:block;height:100%;background:linear-gradient(#f8dd92,#e0b553)}
+html body #stage #main .hol-room .fair-gifts button{position:relative;display:grid;justify-items:center;gap:4px;width:auto;min-width:0;min-height:0;padding:0;border:0;background:none;box-shadow:none}
+.fair-gifts span:not(.fair-line):not(.pb):not(.fair-bub){width:min(100%,72px);aspect-ratio:1;display:grid;place-items:center;border-radius:16px;background:#fffdf6;border:1.5px solid #e3cf9a;overflow:hidden}
+.fair-gifts button.ready>span{border:2.5px solid #d99a2a!important;background:#fff0c8!important}.fair-gifts button.got>span{opacity:.6}
+.fair-gifts span img,.fair-gifts span svg{max-width:84%;max-height:84%}
+html body #stage #main .fair-gifts b{position:relative;min-width:28px;padding:4px 7px;border-radius:99px;background:#fff;border:1.5px solid #dcb65c;font:800 14px/1 Arial,sans-serif;color:#6a4310}
+.fair-h{margin:4px 0 0;text-align:center;font:700 20px/1.1 Georgia,serif;color:var(--h1)}
+.fair-tasks{display:grid;gap:8px;width:min(100%,600px);align-self:center}.fair-tasks>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px;padding:9px 14px;border-radius:16px;background:#fffdf6;border:1px solid #eadcbc}
+html body #stage #main .fair-tasks b{font:800 17px/1.2 Arial,sans-serif;color:#3a2a14}.fair-tasks .glf-bar{grid-column:1}.fair-tasks :is(button,u){grid-column:2;grid-row:1/3}.fair-tasks u{text-decoration:none;font:800 24px/1 Arial,sans-serif;color:#2f8a57}.fair-tasks .done{background:#f3fff5;border-color:#a9d6ae}
+.fair-foot{margin:0;text-align:center;font:600 14px/1.35 Arial,sans-serif;color:#6a5040}
+.fair-album{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.fair-album figure{margin:0;text-align:center}.fair-album figcaption{font:700 14px/1.3 Arial,sans-serif;color:#5a3a14;margin-top:4px}
+.fair-big{display:grid;place-items:center;width:130px;height:130px;margin:6px auto}.fair-over{list-style:none;margin:6px 0 0;padding:0;font:700 16px/1.5 Arial,sans-serif}
+html body #stage #main .mtr-card p{color:#33435e;text-shadow:none;font-size:16px;line-height:1.35}html body #stage #main .mtr-card p.mtr-soft{color:#5a6a88;font-size:15px}html body #stage #main .mtr-card p b{color:#4a3414;text-shadow:none}html body #stage #main .mtr-card .mtr-say{font-size:17px}
+html body #stage #main .fair-say p,html body #stage #main .fair-say b{color:#3a2a14;text-shadow:none}
+.fair-gifts button>svg:first-child,.fair-cols button>svg:first-child{display:none}
+html body #stage #main .hol-room .fair-gifts button::before,html body #stage #main .hol-room .fair-gifts button::after,html body #stage #main .hol-room .fair-cols button::before,html body #stage #main .hol-room .fair-cols button::after{display:none}
+html body #stage #main .hol-room .fair-gifts button{border:0!important;outline:0!important;background:none!important;box-shadow:none!important}
+body[data-screen=season] #main>.hol-room{flex:none;height:auto;min-height:100%}
+html body #stage #modal .fsw-row>button{display:flex;align-items:center;justify-content:center}.fsw-row>button>svg{display:none}
+.fair-light{width:max(15%,64px)}
+.fair-bub{display:block;width:88%}.fair-bub .pb{width:100%;aspect-ratio:1.6;display:grid;place-items:center}.fair-big .fair-bub{width:100%}
+.fsw-row{grid-template-columns:62px minmax(0,1fr)}html body #stage #modal .fsw-row>button{grid-column:1/3;justify-self:center;min-width:130px}.fsw-row>u{grid-column:1/3}

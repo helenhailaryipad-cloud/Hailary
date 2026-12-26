@@ -70,7 +70,7 @@ body[data-phase=landed] .float-value{background:#684b1b;color:#fff9d9}
 .reina-angler{height:100%!important;bottom:-8%!important;max-height:none}
 /* Tall iPad portrait: a smaller Reina keeps her rod tip clear of the AI anglers. */
 @media(min-width:701px) and (orientation:portrait){.reina-angler{height:min(100%,50vw)!important;bottom:-2%!important}}
-@media(max-width:700px){header{padding:8px 12px 4px!important}h1{font-size:24px!important;margin:2px 0!important}#exitFishing,#basket{padding:6px 12px!important;font-size:14px!important;min-height:0!important}
+@media(max-width:700px){header{padding:8px 12px 4px!important}h1{font-size:24px!important;margin:2px 0!important}#exitFishing,#basket,#swapFish{padding:6px 12px!important;font-size:14px!important;min-height:0!important}
  #best,#dailyCasts{font-size:13px!important}#cup{font-size:13px!important;padding:6px 10px!important}
  .compass{height:clamp(120px,24svh,190px)!important}.controls button{min-height:50px!important}footer{padding-top:4px!important}
  .lagoon{min-height:200px!important}.folk{height:34%!important}}
@@ -170,7 +170,8 @@ body[data-lake=shut] #lakeTime{background:#fff6e6;border-color:#e2bf6e;color:#7a
 body[data-lake=shut] .lake-closed{display:block;position:absolute;z-index:6;left:50%;top:42%;transform:translate(-50%,-50%);width:min(86%,420px);padding:14px 18px;border-radius:16px;background:#fffdf6f2;border:2px solid #e2bf6e;box-shadow:0 6px 22px #0a2a4a40;color:#3a3020;text-align:center;font:15px/1.4 Georgia,serif}
 .lake-closed h2{margin:0 0 6px;font-size:20px;color:#5a2a06}.lake-closed p{margin:4px 0}.lake-closed .lc-next{font-size:16px;color:#7a4a0a}
 body[data-lake=shut] #cast{filter:grayscale(.85) brightness(1.05);opacity:.6}
-</style><main><header><div><button type="button" id="exitFishing">‹ Mini Games</button><h1>Moonwater Fishing</h1><span id="best"></span><span id="dailyCasts" style="display:block"></span><span id="lakeTime"></span></div><button id="basket">Fish cards</button></header><details id="cup"><summary id="cupTitle"></summary><ol id="ranks"></ol><p id="cupPrize">First prize · Moonwater Pearl</p></details><div class="lagoon" id="lagoon">
+.fish-btns{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+</style><main><header><div><button type="button" id="exitFishing">‹ Mini Games</button><h1>Moonwater Fishing</h1><span id="best"></span><span id="dailyCasts" style="display:block"></span><span id="lakeTime"></span></div><span class="fish-btns"><button id="basket">Fish cards</button><button id="swapFish">Swap fish</button></span></header><details id="cup"><summary id="cupTitle"></summary><ol id="ranks"></ol><p id="cupPrize">First prize · Moonwater Pearl</p></details><div class="lagoon" id="lagoon">
  <div class="lake-closed" id="lakeClosed"></div><div class="lake" id="lake"><i class="glint"></i><i class="glint g2"></i></div><div class="water"></div><div id="folkRow"></div><img class="reina-angler" id="reinaAngler" alt="Reina fishing" draggable="false"><svg class="line" id="lineSvg" aria-hidden="true"><path id="linePath" fill="none" stroke="#fff4cd" stroke-width="1.6"/></svg>
  <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M3 100 Q18 31 34 10" fill="none" stroke="#d9b36c" stroke-width="3" vector-effect="non-scaling-stroke"/><path d="M34 10 Q43 39 57 51" fill="none" stroke="#fff4cd" stroke-width="1.3" vector-effect="non-scaling-stroke"/></svg>
  <div class="float" id="float" role="progressbar" aria-label="Catch progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
@@ -432,7 +433,7 @@ function controls(){
  el('cast').hidden=showingCatch;
  el('left').hidden=el('right').hidden=!showingCatch;
  el('left').disabled=el('right').disabled=phase!=='reel';
- el('basket').disabled=phase!=='idle';
+ el('basket').disabled=el('swapFish').disabled=phase!=='idle';
  refreshQuota();
 }
 window.addEventListener('blur',stopArrow);
@@ -528,6 +529,7 @@ window.addEventListener('keydown',event=>{
  event.preventDefault();steer(event.key,keyDirections[event.key]);
 });
 window.addEventListener('keyup',event=>release(event.key));
+if(parent.fishSwapPop&&parent!==window)el('swapFish').onclick=()=>parent.fishSwapPop();else el('swapFish').hidden=true;
 el('basket').onclick=()=>album.open('');// opens the Fish Journal (the card book); the old pop-up pointed at a Cards tab that no longer exists
 dialog.addEventListener('close',()=>{
  if(phase==='landed'){phase='idle';controls()}
