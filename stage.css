@@ -26480,3 +26480,6 @@ html body #stage #main#main .md-strip button.on,html body #stage #main#main .md-
 html body #stage #main#main .md-strip button.on{background:linear-gradient(#fff3cf,#eccb7c)!important}html body #stage #main#main .md-strip button.on small{background:none!important}
 html body #modal#modal:has(.cloud-city){background:linear-gradient(#fffdf6,#fbf1dc)!important}
 html body[data-screen=jungle] #stage #main#main{background:var(--rm-terrace) 50% 0/cover no-repeat #e6d3bb!important}
+/* one round tool (Claim) stands in the middle above the next task; the Upgrade Hall is the middle of the wings */
+html body #stage#stage #main .city-hud .city-quick{grid-template-columns:1fr!important;justify-items:center;left:44%!important;width:12%!important}
+html body[data-screen=home] #stage#stage #main .city-hud .city-chat{overflow:visible!important}
