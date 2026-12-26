@@ -27,7 +27,45 @@ const Yard = {
     harp: { name: 'Feather harp', w: 22, gold: 6000, need: { yarn: 4 } },
     shell: { name: 'Pearl shell', w: 22, out: 1, house: 0 }, lantern: { name: 'Amber lantern', w: 20, out: 1, house: 1 }, boat: { name: 'Little sailboat', w: 22, house: 2 }, mushroom: { name: 'Mushroom stool', w: 22, out: 1, house: 3 }
   },
-  start: { armchair: 1, lamp: 1, rug: 1 }, copies: 3, placeMax: 30, guestAt: 3,
+  // The furniture shop (user: "I remember you could add furniture to the house; look into the neighbours' homes, which flowers and beds they buy; draw many pictures, all of it for
+  // sale"): six sets of twelve, each for one currency; pieces are `furn` too (id = set + letter a-l, joined below). [name, width, price, 'wall' | 'rug' | 'out' | '']
+  sets: {
+    sea: { name: 'Seaside', pay: 'gold', list: [['Scallop bed', 40, 9000, ''], ['Driftwood shelf', 27, 5000, ''], ['Coral table', 35, 5500, ''], ['Egg chair', 26, 6000, ''], ['Jellyfish lamp', 18, 4000, ''], ['Wave rug', 46, 3500, 'rug'], ['Pearl chest', 23, 4500, ''], ['Sea grass', 20, 2500, 'out'], ['Pearl dresser', 27, 6500, ''], ['Starfish clock', 15, 3000, 'wall'], ['Porthole view', 17, 3500, 'wall'], ['Shell garland', 25, 2500, 'wall']] },
+    wood: { name: 'Forest', pay: 'gold', list: [['Nest bed', 39, 9000, ''], ['Hollow-tree shelf', 29, 5500, ''], ['Stump table', 35, 5000, ''], ['Moss armchair', 28, 5500, ''], ['Acorn lamp', 21, 4000, ''], ['Leaf rug', 46, 3500, 'rug'], ['Firefly jar', 23, 4500, 'out'], ['Tall fern', 23, 2500, 'out'], ['Plant ladder', 26, 5000, ''], ['Owl clock', 16, 3500, 'wall'], ['Berry wreath', 17, 2500, 'wall'], ['Ivy lights', 24, 3000, 'wall']] },
+    flora: { name: 'Flowers', pay: 'gold', list: [['Tulips', 18, 1200, 'out'], ['Lavender', 18, 1200, 'out'], ['Orchid', 14, 1800, ''], ['Sunflowers', 18, 1200, 'out'], ['Lemon tree', 19, 2400, 'out'], ['Monstera', 23, 2000, ''], ['Cactus trio', 18, 1500, ''], ['Cherry bonsai', 21, 3000, 'out'], ['Hydrangeas', 19, 1500, 'out'], ['Lilies', 15, 1800, ''], ['Hanging fern', 14, 1500, 'wall'], ['Pansy box', 22, 1800, 'wall']] },
+    amber: { name: 'Lantern Evening', pay: 'pearls', list: [['Crane daybed', 37, 4500, ''], ['Crane screen', 32, 4000, ''], ['Tea table', 35, 3500, ''], ['Tea cabinet', 28, 4500, ''], ['Lantern tower', 17, 2500, 'out'], ['Maple rug', 46, 2500, 'rug'], ['Maple tree', 24, 2500, 'out'], ['Koi bowl', 24, 3500, 'out'], ['Tea stove', 19, 3000, ''], ['Mountain scroll', 13, 2000, 'wall'], ['Blossom fan', 16, 2000, 'wall'], ['Wind chime', 10, 1500, 'wall']] },
+    star: { name: 'Starry Sky', pay: 'prisms', list: [['Moon bed', 40, 140, ''], ['Cloud sofa', 36, 100, ''], ['Telescope', 23, 90, ''], ['Star books', 21, 50, ''], ['Star lamp', 19, 60, ''], ['Night rug', 46, 60, 'rug'], ['Planet table', 29, 110, ''], ['Evening wardrobe', 27, 100, ''], ['Crystal flower', 20, 70, 'out'], ['Star map', 17, 60, 'wall'], ['Moon mobile', 18, 60, 'wall'], ['Comet lamp', 21, 60, 'wall']] },
+    rose: { name: 'Rose Salon', pay: 'prisms', list: [['Rose canopy bed', 39, 140, ''], ['Rose sofa', 36, 100, ''], ['White piano', 34, 150, ''], ['Tea trolley', 26, 80, ''], ['Rose candelabra', 18, 60, ''], ['Garland rug', 46, 60, 'rug'], ['Standing mirror', 20, 80, ''], ['Rose vase', 21, 60, 'out'], ['Porcelain cabinet', 27, 100, ''], ['Butterfly frame', 21, 60, 'wall'], ['Cake shelf', 20, 60, 'wall'], ['Rose garland', 27, 50, 'wall']] }
+  },
+  // looks of the room itself: walls, window, floor
+  rooms: { home: { name: 'White cottage' }, shell: { name: 'Pearl shell', pay: 'gold', cost: 30000 }, pier: { name: 'Blue harbour', pay: 'gold', cost: 30000 }, moss: { name: 'Mossy roots', pay: 'gold', cost: 30000 }, lamp: { name: 'Lantern wood', pay: 'pearls', cost: 15000 }, star: { name: 'Star dome', pay: 'prisms', cost: 480 }, rose: { name: 'Rose garden', pay: 'prisms', cost: 480 } },
+  setOff: .2,   // a whole set (what is missing of it) costs this much less
+  purse: { gold: 'gold', pearls: 'pearls', prisms: 'scales' },
+  start: { armchair: 1, lamp: 1, rug: 1 }, copies: 3, placeMax: 40, guestAt: 3,
+  money(s, pay) { return s[this.purse[pay]] || 0; },
+  buyWhy(s, v, id, n = 1) { const f = this.furn[id]; if (!f?.pay) return 'Not for sale.'; if ((v.own[id] || 0) + n > this.copies) return `You have ${this.copies} of them.`; const gap = f.cost * n - this.money(s, f.pay); return gap > 0 ? `${gap.toLocaleString('en-US')} more ${({ gold: 'gold', pearls: 'Moon Pearls', prisms: 'prisms' })[f.pay]}` : ''; },
+  buy(s, id, now = Date.now()) { const v = this.state(s, now), f = this.furn[id]; if (this.buyWhy(s, v, id)) return false; s[this.purse[f.pay]] -= f.cost; v.own[id] = (v.own[id] || 0) + 1; return true; },
+  setIds(k) { return this.sets[k].list.map((_, i) => k + 'abcdefghijkl'[i]); },
+  setMissing(v, k) { return this.setIds(k).filter(id => !v.own[id]); },
+  setPrice(v, k) { const l = this.setMissing(v, k); return Math.ceil(l.reduce((a, id) => a + this.furn[id].cost, 0) * (l.length > 1 ? 1 - this.setOff : 1)); },
+  setBuy(s, k, now = Date.now()) { const v = this.state(s, now), l = this.setMissing(v, k), p = this.setPrice(v, k), q = this.purse[this.sets[k].pay]; if (!l.length || (s[q] || 0) < p) return null; s[q] -= p; for (const id of l) v.own[id] = 1; return l; },
+  roomOf(v) { return v.rm && this.rooms[v.rm] ? v.rm : 'home'; },
+  hasRoom(v, id) { return id === 'home' || (v.rs || []).includes(id); },
+  roomBuy(s, id, now = Date.now()) { const v = this.state(s, now), m = this.rooms[id]; if (!m || this.hasRoom(v, id) || this.money(s, m.pay) < m.cost) return false; s[this.purse[m.pay]] -= m.cost; (v.rs ??= []).push(id); v.rm = id; return true; },
+  roomSet(s, id, now = Date.now()) { const v = this.state(s, now); if (!this.hasRoom(v, id)) return false; v.rm = id; return true; },
+  // How an AI neighbour lives: the furniture of the house's own set in fixed good places, a few pieces from elsewhere, and every week something new bought (`fresh`).
+  // [[id, x, y, flip]] like her own room. Seeded by the person and the week, so it stays the same all week.
+  homeSet: ['rose', 'amber', 'sea', 'wood'],
+  plan: { rose: 'aicbefg', amber: 'adcbefh', sea: 'abcdefg', wood: 'abcdefg' },   // bed, shelf, table, seat, lamp, rug, one more
+  lives(who, k, now = Date.now()) {
+    const wk = Math.floor(this.day(now) / 7), h = q => this.hash('yl' + who + k + q), set = this.homeSet[k], other = ['wood', 'rose', 'star', 'amber', 'sea'].filter(x => x !== set), P = i => set + 'abcdefghijkl'[i], F = q => 'flora' + 'abcdefghij'[h(q) % 10], out = [], add = (id, x, y, f = 0) => out.push([id, ...this.at(id, x, y), f]);
+    const m = h('m') % 2, X = x => m ? 1000 - x : x, R = i => set + this.plan[set][i], w = h('w') % 3;
+    add(R(5), 500, 780); add(R(0), X(215), 620, m); add(R(1), X(790), 545); add(R(2), 500, 740); add(R(3), X(845), 735, m); add(R(4), X(455), 540); add(P(9 + w), X(235), 345); add(P(9 + (w + 1) % 3), X(735), 335);
+    add(R(6), X(150), 850); add(F('p' + wk), X(88), 715);
+    const o = other[(this.hash('yo' + wk) + k) % other.length], list = [6, 7, 8, 3].map(i => o + 'abcdefghijkl'[i]), fresh = list[h('f' + wk) % 4]; add(fresh, X(850), 860); return { list: out, fresh, room: this.houses[k].id };
+  },
+  praised(v) { return v.cd === v.d; },   // kind words once a day, to the one home she likes best today
+  praise(s, k, now = Date.now()) { const v = this.state(s, now); if (this.praised(v)) return false; v.cd = v.d; v.c = k; v.h[k] = Math.min(9999, v.h[k] + 1); return true; },
   hearts: [4, 12, 25, 45], heartGift: [null, { gold: 5000, pearls: 300 }, { prisms: 20, items: { chest2: 1 } }, { prisms: 40, items: { chest3: 1 } }],
   carry: 4, carryDays: 7,
   hash(str) { let h = 2166136261; for (const c of String(str)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } h ^= h >>> 15; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; return h >>> 0; },
@@ -97,7 +135,7 @@ const Yard = {
   placed(v, id) { return v.f.filter(x => x[0] === id).length + v.o.filter(x => x === id).length; },
   spare(v, id) { return (v.own[id] || 0) - this.placed(v, id); },
   makeWhy(s, v, id) {
-    const f = this.furn[id], G = this.G(); if (!f || f.house !== undefined) return f ? `A gift of the ${this.houses[f.house].name}: ${this.hearts[0]} hearts.` : 'No such thing.'; if ((v.own[id] || 0) >= this.copies) return `You have ${this.copies} of them.`;
+    const f = this.furn[id], G = this.G(); if (!f || !f.need) return f ? f.pay ? 'For sale in the shop.' : `A gift of the ${this.houses[f.house].name}: ${this.hearts[0]} hearts.` : 'No such thing.'; if ((v.own[id] || 0) >= this.copies) return `You have ${this.copies} of them.`;
     for (const [g, n] of Object.entries(f.need)) if (this.stock(s, g) < n) return `${G.goods[g].name}: ${this.stock(s, g)} / ${n}`; return s.gold < f.gold ? `Gold: ${f.gold - s.gold} more` : '';
   },
   make(s, id, now = Date.now()) { const v = this.state(s, now), f = this.furn[id]; if (this.makeWhy(s, v, id)) return false; for (const [g, n] of Object.entries(f.need)) Garden.take(s, g, n); s.gold -= f.gold; v.own[id] = (v.own[id] || 0) + 1; return true; },
@@ -116,19 +154,21 @@ const Yard = {
   canSwap(s, v) { const w = this.swapOf(v); return !!w && !w.done && this.stock(s, w.g) >= w.n; },
   swap(s, now = Date.now()) { const v = this.state(s, now), w = this.swapOf(v); if (!this.canSwap(s, v)) return null; Garden.take(s, w.g, w.n); Dyes.gain(s, w.dye); v.x = v.d; return w; },
   // --- what is left to do
-  doorDue(s, v, k) { return !this.visited(v, k) || k === 1 && this.canSwap(s, v) || this.canAsk(s, v, k) || this.heartReady(v, k); },
+  doorDue(s, v, k) { return !this.visited(v, k) || k === 1 && this.canSwap(s, v) || this.canAsk(s, v, k) || this.heartReady(v, k) || this.praiseDue(v, k); },
+  praiseDue(v, k) { return !this.praised(v) && k === v.d % 4; },   // any home will do; one of them carries the sign, another one every day
   projectDue(s, v) { return !this.open(v, v.p) && (this.full(v, v.p) || Object.keys(this.build(v.p).need).some(g => this.canBring(s, v, g) > 0)); },
-  due(s, now = Date.now()) { const v = this.look(s, now); return [0, 1, 2, 3].some(k => this.doorDue(s, v, k)) || this.projectDue(s, v) || !!this.basket(v) || this.guestDue(v) || (typeof Forage !== 'undefined' && Forage.left(s, now) > 0); },
+  due(s, now = Date.now()) { const v = this.look(s, now); return [0, 1, 2, 3].some(k => this.doorDue(s, v, k)) || this.projectDue(s, v) || !!this.basket(v) || this.guestDue(v) || !this.praised(v) || (typeof Forage !== 'undefined' && Forage.left(s, now) > 0); },
   valid(v) {
     if (v === undefined) return true; const int = (n, a, b) => Number.isSafeInteger(n) && n >= a && n <= b, obj = o => !!o && typeof o === 'object' && !Array.isArray(o), G = this.G(), good = g => G ? !!G.goods[g] : typeof g === 'string', four = (a, f) => Array.isArray(a) && a.length === 4 && a.every(f);
     const box = (o, need) => obj(o) && Object.entries(o).every(([g, n]) => g in need && int(n, 0, need[g]));
     return obj(v) && four(v.r, x => typeof x === 'string' && /^[a-z0-9]{0,16}$/.test(x)) && four(v.h, n => int(n, 0, 9999)) && four(v.hg, n => int(n, 0, this.hearts.length)) && obj(v.b)
-      && Object.entries(v.b).every(([id, p]) => { const b = this.build(id); return !!b && obj(p) && box(p.m, b.need) && box(p.n, b.need) && int(p.at, 0, 1e6); }) && !!this.build(v.p) && int(v.pd, 0, 1e6) && int(v.d, 0, 1e6) && int(v.v, 0, 15) && int(v.k, 0, 1) && int(v.g, 0, 1) && (v.x === undefined || int(v.x, 0, 1e6))
+      && Object.entries(v.b).every(([id, p]) => { const b = this.build(id); return !!b && obj(p) && box(p.m, b.need) && box(p.n, b.need) && int(p.at, 0, 1e6); }) && !!this.build(v.p) && int(v.pd, 0, 1e6) && int(v.d, 0, 1e6) && int(v.v, 0, 15) && int(v.k, 0, 1) && int(v.g, 0, 1) && (v.x === undefined || int(v.x, 0, 1e6)) && (v.c === undefined || int(v.c, 0, 3) && int(v.cd, 0, 1e6)) && (v.rs === undefined || Array.isArray(v.rs) && v.rs.length <= 9 && new Set(v.rs).size === v.rs.length && v.rs.every(x => x in this.rooms)) && (v.rm === undefined || this.hasRoom(v, v.rm))
       && Array.isArray(v.q) && v.q.length <= 4 && v.q.every(q => Array.isArray(q) && q.length === 4 && int(q[0], 0, 3) && good(q[1]) && int(q[2], 1, 99) && int(q[3], 0, 1))
       && obj(v.own) && Object.entries(v.own).every(([id, n]) => !!this.furn[id] && int(n, 0, 9)) && Array.isArray(v.f) && v.f.length <= this.placeMax && v.f.every(f => Array.isArray(f) && f.length === 4 && !!this.furn[f[0]] && int(f[1], 0, 1000) && int(f[2], 0, 1000) && int(f[3], 0, 1))
       && Array.isArray(v.o) && v.o.length === 2 && v.o.every(x => x === '' || !!this.furn[x]?.out) && Object.keys(this.furn).every(id => this.spare(v, id) >= 0);
   }
 };
+for (const [k, x] of Object.entries(Yard.sets)) x.list.forEach(([name, w, cost, t], i) => { Yard.furn[k + 'abcdefghijkl'[i]] = { name, w, cost, pay: x.pay, set: k, ...(t ? { [t]: 1 } : {}) }; });
 if (typeof globalThis !== 'undefined') globalThis.Yard = Yard;
 
 // YARD_UI -----------------------------------------------------------------------------------------------------------
@@ -149,7 +189,7 @@ function ydLeg(key) {
   w.to = p; w.t0 = Date.now(); w.ms = Math.max(120, Math.hypot(p[0] - w.x, (p[1] - w.y) * 1.2) * (w.pace || 3.2)); if (Math.abs(p[0] - w.x) > 4) w.left = p[0] < w.x ? 1 : 0; ydMoveEl(key); w.tm = setTimeout(() => { [w.x, w.y] = p; w.to = null; ydLeg(key); }, w.ms);
 }
 function ydMoveEl(key) { const w = ydW[key], el = document.querySelector?.(`[data-w="${key}"]`); if (!w || !el) return; const [x, y] = w.to || [w.x, w.y], ms = w.to ? Math.max(0, w.t0 + w.ms - Date.now()) : 0; el.style.transition = `left ${ms}ms linear,top ${ms}ms linear,opacity .5s`; el.style.left = x / 10.24 + '%'; el.style.top = y / 15.36 + '%'; el.style.zIndex = ydZ(y); el.classList.toggle('go', !!w.to); el.classList.toggle('left', !!w.left); el.classList.toggle('gone', !!w.in); }
-function ydZ(y) { return Math.round(ydIn && screen === 'yard' ? y / 1.536 : y / 4); }
+function ydZ(y) { return Math.round((ydIn || ydView) && screen === 'yard' ? y / 1.536 : y / 4); }
 function ydResume() { const l = Object.keys(ydW).filter(k => ydW[k].to); if (l.length) requestAnimationFrame(() => requestAnimationFrame(() => l.forEach(k => ydW[k].to && ydMoveEl(k)))); }
 function ydWalkFig(key, src, cls = '', extra = '') { const w = ydW[key], [x, y] = ydNow(w); return `<div class="yd-fig ${cls}${w.left ? ' left' : ''}${w.in ? ' gone' : ''}" data-w="${key}"${/^n\d/.test(key) ? ` onclick="ydHouse(${key[1]})"` : ''} style="${ydPct(x, y)};z-index:${ydZ(y)}"><img src="${src}" alt="" draggable="false">${extra}</div>`; }
 // a way over the lawn that goes round the pond (in steps of 30 degrees along its rim, the shorter side)
@@ -164,7 +204,7 @@ let ydLifeT = 0;
 function ydLifeStart() { if (!ydLifeT) ydLifeT = setInterval(ydLife, 1000); }
 function ydLife() {
   if (screen !== 'yard') { clearInterval(ydLifeT); ydLifeT = 0; return; } if (document.hidden || typeof motionAllowed === 'function' && !motionAllowed()) return; const now = Date.now(), v = S.yard, R = (a, b) => a + Math.random() * (b - a);
-  if (ydIn) { const w = ydW.g; if (w && document.querySelector('[data-w="g"]') && !w.to && now > w.next) ydSend('g', [[R(150, 880), R(860, 1230)]], () => { w.next = Date.now() + R(6e3, 13e3); }); return; }
+  if (ydView === 'shop') return; if (ydIn || ydView) { const w = ydW.g; if (w && document.querySelector('[data-w="g"]') && !w.to && now > w.next) ydSend('g', [ydView ? [Math.round(R(300, 640)), Math.round(R(1330, 1400))] : [Math.round(R(200, 820)), Math.round(R(1190, 1290))]], () => { w.next = Date.now() + R(6e3, 13e3); }); return; }
   for (let k = 0; k < 4; k++) {
     const w = ydW['n' + k], [step, door] = YD_DOOR[k], key = 'n' + k; if (!w || w.to || now < w.next) continue; const q = Yard.askOf(v, k), rest = (a, b) => () => { w.next = Date.now() + R(a, b); };
     if (w.in) { w.in = 0; [w.x, w.y] = door; ydMoveEl(key); w.next = now + 9e3; setTimeout(() => { if (!w.to && !w.in) ydSend(key, [step, YD_HOUSE[k].slice(6)], rest(5e3, 12e3)); }, 450); continue; }
@@ -174,7 +214,7 @@ function ydLife() {
     if (free.length) { const to = free[Math.floor(Math.random() * free.length)]; ydSend(key, ydWay([w.x, w.y], to), rest(6e3, 15e3)); } else w.next = now + 4e3;
   }
 }
-function yardOpen(from) { ydFrom = from || 'home'; ydIn = false; go('yard'); }
+function yardOpen(from) { ydFrom = from || 'home'; ydIn = false; ydView = ''; go('yard'); }
 function ydFolk() { const own = typeof pcHeroes === 'function' ? pcHeroes().map(h => h.id) : [], fr = WonderGear.socialState(S).friends || [], all = WonderGear.socialFolk.map(f => f.id); return [...new Set([...own, ...fr, ...all])]; }
 function ydWho(id) { return typeof pcMate === 'function' ? pcMate(id) : null; }
 function ydName(id) { const m = ydWho(id); return m ? esc(pcName(m)) : 'Neighbour'; }
@@ -186,7 +226,7 @@ function ydPct(x, y) { return `left:${(x / 10.24).toFixed(2)}%;top:${(y / 15.36)
 function ydState() { const had = JSON.stringify(S.yard || 0), v = Yard.state(S, Date.now(), ydFolk()); if (had !== JSON.stringify(v)) save(); return v; }
 function ydNeed(v, id) { return Object.entries(Yard.build(id).need).map(([g, n]) => { const can = Yard.canBring(S, v, g), miss = Yard.miss(v, id, g); return `<button class="yd-need ${miss ? '' : 'ok'}" ${can ? '' : 'disabled'} aria-label="Bring ${Garden.goods[g].name}" onclick="ydBring('${g}')">${denPlain}<img src="${gdGood(g)}" alt=""><b>${Yard.sum(v, id, g)}/${n}</b><small>${miss ? (can ? 'Bring ' + can : Garden.goods[g].name) : '✓'}</small></button>`; }).join(''); }
 function showYard() {
-  const v = ydState(); ydLifeStart(); if (ydIn) return ydHomeView(v); ydWalker('me', 512, 1090); YD_HOUSE.forEach((h, k) => ydWalker('n' + k, h[6], h[7])); const D = Yard.done(v), all = D === Yard.builds.length, b = Yard.build(v.p), full = !all && Yard.full(v, v.p), bk = Yard.basket(v);
+  const v = ydState(); ydLifeStart(); if (ydView === 'shop') return ydShopView(v); if (ydView) return ydVisitView(v, +ydView[1]); if (ydIn) return ydHomeView(v); ydWalker('me', 512, 1090); YD_HOUSE.forEach((h, k) => ydWalker('n' + k, h[6], h[7])); const D = Yard.done(v), all = D === Yard.builds.length, b = Yard.build(v.p), full = !all && Yard.full(v, v.p), bk = Yard.basket(v);
   const built = Yard.builds.filter(x => Yard.open(v, x.id)).map(x => { const [px, py, w] = YD_BUILD[x.id]; return `<img class="yd-b" style="${ydPct(px, py)};width:${w / 10.24}%;z-index:${x.id === 'arch' ? 262 : Math.round(py / 4)}" src="${artPath('yard-b-' + x.id)}" alt="${x.name}">`; }).join('');
   let site = ''; if (!all) { const [px, py, w] = YD_BUILD[b.id], k = Math.round(Yard.share(v, b.id) * 100); site = `<div class="yd-b yd-site" style="${ydPct(px, py)};width:${w / 10.24}%;z-index:${Math.round(py / 4)}"><img class="gh" src="${artPath('yard-b-' + b.id)}" alt=""><img class="up" style="clip-path:inset(${100 - k}% 0 0 0)" src="${artPath('yard-b-' + b.id)}" alt=""><b>${k}%</b></div>`; }
   const pier = YD_PIER.map(([x, y], i) => v.o[i] ? `<img class="yd-b" style="${ydPct(x, y)};width:${Yard.furn[v.o[i]].w * .5}%;z-index:${Math.round(y / 4)}" src="${artPath('yard-f-' + v.o[i])}" alt="">` : '').join('');
@@ -203,7 +243,7 @@ function showYard() {
 function ydGarden() { gardenTab = 'beds'; go('garden'); }
 function ydRules() {
   howPop('The Yard', [[howPic('yard-b-table'), 'Build together', 'Bring goods from your Sky Garden. Neighbours help every day.'], [howPic('yard-f-shell'), 'Knock on the doors', 'A small present a day. Hearts bring gifts.'],
-    [howPic('yard-f-armchair'), 'Make your home', 'Make furniture and move it with a finger.'], [howPic('yard-f-basket'), 'Evening basket', 'Once a day, bigger with every thing you built.']], 'Nothing breaks or spoils while you are away.');
+    [howPic('yard-f-armchair'), 'Make your home', 'Make or buy furniture and move it with a finger.'], [howPic('yard-f-stara'), 'Look into their homes', 'Tap anything you like there to have it too.'], [howPic('yard-f-basket'), 'Evening basket', 'Once a day, bigger with every thing you built.']], 'Nothing breaks or spoils while you are away.');
 }
 function ydBring(g) { const n = Yard.bring(S, g); if (!n) return; if (typeof trailTick === 'function') trailTick('yard'); save(); showYard(); }
 function ydPick(id) { const v = ydState(); if (Yard.open(v, id)) { const p = v.b[id], b = Yard.build(id); return popup(`<div class="yd-pop"><img class="big" src="${artPath('yard-b-' + id)}" alt=""><h2>${b.name}</h2><p>Built together. Finished on ${new Date(p.at * 864e5).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}.</p></div>`); } if (Yard.pick(S, id)) { save(); showYard(); } }
@@ -219,6 +259,7 @@ function ydDoor(k) {
     ${q ? `<div class="yd-line"><img src="${gdGood(q[1])}" alt=""><span><b>${q[3] ? 'Thank you!' : 'Could you spare this?'}</b><small>${Garden.goods[q[1]].name} ${q[3] ? '×' + q[2] : Yard.stock(S, q[1]) + ' / ' + q[2]} · ${fmt(Yard.askPay(q))} gold</small></span>${q[3] ? '<u>Given</u>' : `<button class="den-gold" ${Yard.canAsk(S, v, k) ? '' : 'disabled'} onclick="ydGive(${k})">${denPlain}Give</button>`}</div>` : ''}
     <div class="yd-line"><img src="${nx ? artPath('yard-f-basket') : artPath('yard-f-' + H.gift)}" alt=""><span><b>♥ ${v.h[k]}${nx < 4 ? ' / ' + (ready ? Yard.hearts[nx] : to) : ''}</b><small>${gift || 'Best neighbours!'}</small></span>${ready ? `<button class="den-gold" onclick="ydHeart(${k})">${denPlain}Open</button>` : ''}</div>
     ${k === 1 && Yard.swapOf(v) ? (w => `<div class="yd-line">${dyeJar(w.dye)}<span><b>${Dyes.list[w.dye].name} dye</b><small>for ${Garden.goods[w.g].name} ${w.done ? '×' + w.n : Yard.stock(S, w.g) + ' / ' + w.n}</small></span>${w.done ? '<u>Swapped</u>' : `<button class="den-gold" ${Yard.canSwap(S, v) ? '' : 'disabled'} onclick="ydSwap()">${denPlain}Swap</button>`}</div>`)(Yard.swapOf(v)) : ''}
+    <div class="den-actions"><button class="den-gold" onclick="ydVisitHome(${k})">${denPlain}Come in</button></div>
     <button class="yd-link" onclick="ydInvite(${k})">${denPlain}Invite someone else</button></div>`);
 }
 function ydVisit(k) { const r = Yard.visit(S, k); if (!r) return; if (typeof trailTick === 'function') trailTick('yard'); save(); showYard(); ydDoor(k); toast(`+${r.n} ${Garden.goods[r.g].name}` + (r.seed ? ` · and your ${Garden.seed(r.seed)?.name || 'bed'} is watered` : '')); }
@@ -234,23 +275,24 @@ function ydLawn(x, y) {
 }
 function ydSpot(e) { const r = $('#ydMap').getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 1024, (e.clientY - r.top) / r.height * 1536]; }
 function ydWalk(e) {
-  const [x, y] = ydSpot(e); if (ydIn) { ydSel = -1; ydMark(); return ydSend('in', [[Math.round(Math.max(90, Math.min(930, x))), Math.round(Math.max(790, Math.min(1310, y)))]]); }
+  const [x, y] = ydSpot(e); if (ydIn || ydView) { if (ydIn && !ydView) { ydSel = -1; ydMark(); } return ydSend('in', [[Math.round(Math.max(90, Math.min(930, x))), Math.round(Math.max(790, Math.min(ydView ? 1410 : 1310, y)))]]); }
   ydSend('me', ydWay(ydNow(ydW.me), ydLawn(x, y)));
 }
 // --- inside
-function ydEnter() { ydIn = true; ydSel = -1; ydTab = 'place'; showYard(); }
+function ydEnter() { ydIn = true; ydView = ''; ydSel = -1; ydTab = 'place'; showYard(); }
 function ydLeave() { ydIn = false; showYard(); }
 function ydSize(f, y) { return Yard.furn[f].wall ? Yard.furn[f].w : Yard.furn[f].w * (.74 + .5 * (y - 500) / 360); }
 function ydItem(f, i) { const F = Yard.furn[f[0]]; return `<div class="yd-f ${F.wall ? 'wall' : ''} ${i === ydSel ? 'on' : ''}" data-i="${i}" style="left:${f[1] / 10}%;top:${f[2] / 10}%;width:${ydSize(f[0], f[2]).toFixed(2)}%;z-index:${F.wall ? 1 : F.rug ? 2 : f[2]}" onpointerdown="ydGrab(event,${i})" onclick="event.stopPropagation()"><img ${f[3] ? 'class="fl"' : ''} src="${artPath('yard-f-' + f[0])}" alt="${F.name}" draggable="false"></div>`; }
 function ydHomeView(v) {
-  ydWalker('in', 610, 1190); ydWalker('g', 856, 1040); const g = Yard.guest(v), ids = Object.keys(Yard.furn), sp = ids.filter(id => Yard.spare(v, id) > 0), scroll = document.querySelector('.yd-tray')?.scrollLeft || 0;
-  $('#main').innerHTML = `<section class="yd-page in" style="--yd-bg:url('${artPath('yard-room')}')"><div class="yd-top"><button class="yd-back" data-back aria-label="Back" onclick="ydLeave()">‹</button><div class="yd-rib">My home</div><button class="yd-q" aria-label="Rules" onclick="ydRules()">${denPlain}?</button></div>
+  ydWalker('in', 610, 1190); ydWalker('g', 380, 1250); for (const [w, x, y] of [[ydW.in, 610, 1190], [ydW.g, 380, 1250]]) if (w.y > 1310 || w.path.at(-1)?.[1] > 1310) { clearTimeout(w.tm); Object.assign(w, { x, y, to: null, path: [] }); }   // back from a visit, where the floor is longer
+  const g = Yard.guest(v), ids = Object.keys(Yard.furn).filter(id => !Yard.furn[id].set), sp = Object.keys(Yard.furn).filter(id => Yard.spare(v, id) > 0), scroll = document.querySelector('.yd-tray')?.scrollLeft || 0;
+  $('#main').innerHTML = `<section class="yd-page in" style="--yd-bg:url('${ydRoomArt(Yard.roomOf(v))}')"><div class="yd-top"><button class="yd-back" data-back aria-label="Back" onclick="ydLeave()">‹</button><div class="yd-rib">My home</div><button class="yd-q" aria-label="Rules" onclick="ydRules()">${denPlain}?</button></div>
     <div class="yd-map" id="ydMap" onclick="ydWalk(event)">${v.f.map(ydItem).join('')}${g >= 0 ? `<button class="yd-guest" data-w="g" style="${ydPct(...ydNow(ydW.g))};z-index:${ydZ(ydNow(ydW.g)[1])}" onclick="event.stopPropagation();ydGreet()">${denPlain}<img src="${ydFig(v.r[g])}" alt=""><b>${ydName(v.r[g])} <small>${ydTag(v.r[g])}</small></b></button>` : ''}
       ${ydWalkFig('in', pcHeroFig(), 'me')}</div>
-    <div class="yd-panel"><div class="yd-tabs"><button class="${ydTab === 'place' ? 'on' : ''}" onclick="ydTab='place';showYard()">${denPlain}Place</button><button class="${ydTab === 'make' ? 'on' : ''}" onclick="ydTab='make';showYard()">${denPlain}Make</button><button class="${ydTab === 'pier' ? 'on' : ''}" onclick="ydTab='pier';showYard()">${denPlain}Pier</button></div>
+    <div class="yd-panel"><div class="yd-tabs"><button class="${ydTab === 'place' ? 'on' : ''}" onclick="ydTab='place';showYard()">${denPlain}Place</button><button class="${ydTab === 'make' ? 'on' : ''}" onclick="ydTab='make';showYard()">${denPlain}Make</button><button class="${ydTab === 'pier' ? 'on' : ''}" onclick="ydTab='pier';showYard()">${denPlain}Pier</button><button class="gold" onclick="ydShop()">${denPlain}Shop</button></div>
       <div class="yd-tray" id="ydTray">${ydTab === 'make' ? ids.map(id => { const F = Yard.furn[id], n = v.own[id] || 0; return `<button class="yd-t" onclick="ydMakeCard('${id}')">${denPlain}<img src="${artPath('yard-f-' + id)}" alt=""><b>${F.name}</b><small>${F.gold ? fmt(F.gold) + ' gold' : '♥ gift'}${n ? ' · have ' + n : ''}</small></button>`; }).join('')
       : ydTab === 'pier' ? [0, 1].map(i => `<div class="yd-pier"><b>${i ? 'Right side' : 'Left side'}</b>${v.o[i] ? `<button class="yd-t on" onclick="ydOut(${i},'')">${denPlain}<img src="${artPath('yard-f-' + v.o[i])}" alt=""><b>Take in</b></button>` : sp.filter(id => Yard.furn[id].out).map(id => `<button class="yd-t" onclick="ydOut(${i},'${id}')">${denPlain}<img src="${artPath('yard-f-' + id)}" alt=""><b>${Yard.furn[id].name}</b></button>`).join('') || '<p>Plant, bench, bird bath and neighbours’ gifts fit here.</p>'}</div>`).join('')
-      : sp.length ? sp.map(id => `<button class="yd-t" onclick="ydPut('${id}')">${denPlain}<img src="${artPath('yard-f-' + id)}" alt=""><b>${Yard.furn[id].name}</b><small>×${Yard.spare(v, id)}</small></button>`).join('') : `<p>Everything is in its place. Make something new?</p>`}</div>
+      : sp.length ? sp.map(id => `<button class="yd-t" onclick="ydPut('${id}')">${denPlain}<img src="${artPath('yard-f-' + id)}" alt=""><b>${Yard.furn[id].name}</b><small>×${Yard.spare(v, id)}</small></button>`).join('') : `<p>Everything is in its place. The shop has more.</p>`}</div>
       <div class="yd-acts" id="ydTools"></div></div></section>`;
   const t = $('#ydTray'); if (t && scroll) t.scrollLeft = scroll; ydMark(); ydResume();
 }
@@ -263,12 +305,13 @@ function ydFlip() { Yard.flip(S, ydSel); save(); showYard(); }
 function ydAway() { Yard.away(S, ydSel); ydSel = -1; save(); showYard(); }
 function ydOut(i, id) { if (Yard.outside(S, i, id)) { save(); showYard(); } }
 // the piece really under the finger: a tall lamp's empty corner must not take the tap meant for the chair behind it
-function ydUnder(e, i) {
+function ydUnder(e, i) { return ydUnderEl(e, null, i); }
+function ydUnderEl(e, all, i = -1) {
   try {
     const c = ydUnder.c ||= Object.assign(document.createElement('canvas'), { width: 1, height: 1 }), x = c.getContext('2d', { willReadFrequently: true });
     for (const el of document.elementsFromPoint(e.clientX, e.clientY)) {
       const im = el.classList?.contains('yd-f') && el.querySelector('img'); if (!im) continue; const r = im.getBoundingClientRect(); let u = (e.clientX - r.left) / r.width; const v = (e.clientY - r.top) / r.height; if (im.classList.contains('fl')) u = 1 - u;
-      x.clearRect(0, 0, 1, 1); x.drawImage(im, -u * im.naturalWidth, -v * im.naturalHeight); if (x.getImageData(0, 0, 1, 1).data[3] > 30) return +el.dataset.i;
+      x.clearRect(0, 0, 1, 1); x.drawImage(im, -u * im.naturalWidth, -v * im.naturalHeight); if (x.getImageData(0, 0, 1, 1).data[3] > 30) return all ? all.indexOf(el) : +el.dataset.i;
     }
   } catch { } return i;
 }
@@ -279,9 +322,63 @@ function ydGrab(e, i) {
   addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
 }
 function ydMakeCard(id) {
-  const v = ydState(), F = Yard.furn[id], why = Yard.makeWhy(S, v, id);
+  if (Yard.furn[id].pay) return ydBuyCard(id); const v = ydState(), F = Yard.furn[id], why = Yard.makeWhy(S, v, id);
   popup(`<div class="yd-pop"><img class="big" src="${artPath('yard-f-' + id)}" alt=""><h2>${F.name}</h2>${F.house !== undefined ? `<p>${why}</p>` : `<div class="yd-cost">${Object.entries(F.need).map(([g, n]) => `<span class="${Yard.stock(S, g) >= n ? '' : 'no'}"><img src="${gdGood(g)}" alt=""><b>${Yard.stock(S, g)}/${n}</b><small>${Garden.goods[g].name}</small></span>`).join('')}<span class="${S.gold >= F.gold ? '' : 'no'}">${uiIcon('gold')}<b>${fmt(F.gold)}</b><small>Gold</small></span></div>
     <div class="den-actions"><button class="den-gold" ${why ? 'disabled' : ''} onclick="ydMake('${id}')">${denPlain}Make</button></div>${why ? `<p class="yd-why">${why}</p><button class="yd-link" onclick="$('#modal').close();ydGarden()">${denPlain}To the Sky Garden</button>` : ''}`}</div>`);
 }
 function ydMake(id) { if (!Yard.make(S, id)) return; $('#modal').close(); ydTab = 'place'; ydPut(id); }
 function ydGreet() { const g = Yard.greet(S); if (!g) return toast(`${ydName(S.yard.r[Yard.guest(S.yard)])} is enjoying your home.`); save(); showYard(); toast(`“What a cosy home!” +${fmt(g.gold)} gold · ♥ +1`); }
+
+// --- the furniture shop, and a look into the neighbours' homes
+let ydView = '', ydSet = 'sea', ydShopFrom = '';
+function ydRoomArt(id) { return artPath(id === 'home' ? 'yard-room' : 'yard-room-' + id); }
+function ydCoin(pay) { return pay === 'prisms' ? uiIcon('prism') : pay === 'pearls' ? uiIcon('pearl') : uiIcon('gold'); }
+function ydPrice(pay, n) { return `<span class="yd-price">${ydCoin(pay)}${fmt(n)}</span>`; }
+function ydShop(set) { ydShopFrom = ydView; ydView = 'shop'; if (set) ydSet = set; showYard(); }
+function ydShopBack() { ydView = ydShopFrom; ydShopFrom = ''; if (!ydView) ydIn = true; showYard(); }
+function ydShopView(v) {
+  const keep = document.querySelector('.yd-goods')?.scrollTop || 0, tabs = document.querySelector('.yd-sets')?.scrollLeft || 0, rooms = ydSet === 'rooms', X = Yard.sets[ydSet], miss = rooms ? [] : Yard.setMissing(v, ydSet), price = rooms ? 0 : Yard.setPrice(v, ydSet);
+  $('#main').innerHTML = `<section class="yd-page dy yd-shop"><div class="dy-top"><button class="yd-back" data-back aria-label="Back" onclick="ydShopBack()">‹</button><div class="yd-rib">Furniture</div></div>
+    <div class="yd-purse">${['gold', 'pearls', 'prisms'].map(p => ydPrice(p, Yard.money(S, p))).join('')}</div>
+    <div class="yd-sets">${[...Object.keys(Yard.sets), 'rooms'].map(k => `<button class="${k === ydSet ? 'on' : ''}" onclick="ydSet='${k}';showYard()">${denPlain}<img src="${k === 'rooms' ? ydRoomArt('rose') : artPath('yard-f-' + k + 'a')}" alt=""><b>${k === 'rooms' ? 'Rooms' : Yard.sets[k].name}</b></button>`).join('')}</div>
+    ${rooms ? '' : `<div class="yd-whole"><div><b>${miss.length ? 'The whole set' : 'You have the whole set!'}</b><small>${12 - miss.length} / 12${miss.length > 1 ? ` · ${Yard.setOff * 100}% less for all that is missing` : ''}</small></div>${miss.length > 1 ? `<button class="den-gold" ${Yard.money(S, X.pay) >= price ? '' : 'disabled'} onclick="ydSetBuy()">${denPlain}${ydPrice(X.pay, price)}</button>` : ''}</div>`}
+    <div class="yd-goods ${rooms ? 'rooms' : ''}">${rooms ? Object.entries(Yard.rooms).map(([id, m]) => { const own = Yard.hasRoom(v, id), on = Yard.roomOf(v) === id; return `<button class="yd-g ${on ? 'on' : ''}" onclick="ydRoomTap('${id}')">${denPlain}<img src="${ydRoomArt(id)}" alt="" loading="lazy"><b>${m.name}</b>${on ? '<u>Yours now</u>' : own ? '<u>Use</u>' : ydPrice(m.pay, m.cost)}</button>`; }).join('')
+      : Yard.setIds(ydSet).map(id => { const F = Yard.furn[id], n = v.own[id] || 0; return `<button class="yd-g" onclick="ydBuyCard('${id}')">${denPlain}<img src="${artPath('yard-f-' + id)}" alt="" loading="lazy"><b>${F.name}</b>${n ? `<u>You have ${n}</u>` : ydPrice(F.pay, F.cost)}</button>`; }).join('')}</div></section>`;
+  const g = document.querySelector('.yd-goods'), s = document.querySelector('.yd-sets'); if (g && ydShopLast === ydSet) g.scrollTop = keep; if (s) s.scrollLeft = tabs; ydShopLast = ydSet;
+}
+let ydShopLast = '';
+function ydBuyCard(id) {
+  const v = ydState(), F = Yard.furn[id], why = Yard.buyWhy(S, v, id), n = v.own[id] || 0;
+  popup(`<div class="yd-pop"><img class="big" src="${artPath('yard-f-' + id)}" alt=""><h2>${F.name}</h2><p>${Yard.sets[F.set].name}${F.wall ? ' · for the wall' : F.rug ? ' · for the floor' : F.out ? ' · for home or the pier' : ''}${n ? ` · you have ${n}` : ''}</p>
+    <div class="den-actions"><button class="den-gold" ${why ? 'disabled' : ''} onclick="ydBuy('${id}')">${denPlain}<span>Buy</span> ${ydPrice(F.pay, F.cost)}</button></div>${why ? `<p class="yd-why">${why}</p>${F.pay === 'prisms' && n < Yard.copies ? `<button class="yd-link" onclick="$('#modal').close();go('topup')">${denPlain}Get prisms</button>` : ''}` : ''}${Yard.spare(v, id) > 0 ? `<button class="yd-link" onclick="ydPlaceNow('${id}')">${denPlain}Place it at home</button>` : ''}</div>`);
+}
+function ydBuy(id) { if (!Yard.buy(S, id)) return; save(); showYard(); ydBuyCard(id); toast(Yard.furn[id].name + ' is yours!'); }
+function ydPlaceNow(id) { $('#modal').close(); ydView = ''; ydShopFrom = ''; ydIn = true; ydTab = 'place'; ydPut(id); }
+function ydSetBuy() {
+  const v = ydState(), X = Yard.sets[ydSet], l = Yard.setMissing(v, ydSet), p = Yard.setPrice(v, ydSet), full = l.reduce((a, id) => a + Yard.furn[id].cost, 0);
+  popup(`<div class="yd-pop"><h2>${X.name}</h2><p>${l.length} pieces at once, ${Yard.setOff * 100}% less.</p><div class="yd-mini">${l.map(id => `<img src="${artPath('yard-f-' + id)}" alt="${Yard.furn[id].name}">`).join('')}</div><p><s>${fmt(full)}</s> ${ydPrice(X.pay, p)}</p><div class="den-actions"><button class="den-gold" onclick="ydSetGo()">${denPlain}Buy the set</button></div></div>`);
+}
+function ydSetGo() { const l = Yard.setBuy(S, ydSet); if (!l) return; save(); $('#modal').close(); showYard(); resultShow({ win: true, title: 'New furniture!', kicker: Yard.sets[ydSet].name, stars: null, body: `<div class="yd-pop"><div class="yd-mini">${l.map(id => `<img src="${artPath('yard-f-' + id)}" alt="">`).join('')}</div></div>`, buttons: [['Lovely', 'gold', '']] }); }
+function ydRoomTap(id) {
+  const v = ydState(), m = Yard.rooms[id]; if (Yard.hasRoom(v, id)) { if (Yard.roomSet(S, id)) { save(); showYard(); toast(m.name + ': your home looks like this now.'); } return; }
+  const gap = m.cost - Yard.money(S, m.pay); popup(`<div class="yd-pop"><img class="room" src="${ydRoomArt(id)}" alt=""><h2>${m.name}</h2><p>New walls, window and floor. Your furniture stays where it is.</p><div class="den-actions"><button class="den-gold" ${gap > 0 ? 'disabled' : ''} onclick="ydRoomBuy('${id}')">${denPlain}<span>Buy</span> ${ydPrice(m.pay, m.cost)}</button></div>${gap > 0 ? `<p class="yd-why">${fmt(gap)} more ${({ gold: 'gold', pearls: 'Moon Pearls', prisms: 'prisms' })[m.pay]}</p>` : ''}</div>`);
+}
+function ydRoomBuy(id) { if (!Yard.roomBuy(S, id)) return; save(); $('#modal').close(); showYard(); toast(Yard.rooms[id].name + ' is yours!'); }
+// How somebody lives: her own other hero's real rooms (the parked save), an AI neighbour's by Yard.lives.
+function ydLives(v, k) {
+  const who = v.r[k]; if (!/^hero/.test(who)) return Yard.lives(who, k); let y = null; try { y = JSON.parse(localStorage.getItem(Heroes.slotKey(+who.slice(4))) || 'null')?.yard; } catch { } return y && Yard.valid(y) ? { list: y.f, room: Yard.roomOf(y), real: 1 } : { list: [], room: 'home', real: 1 };
+}
+function ydVisitHome(k) { $('#modal').close?.(); ydView = 'v' + k; if (ydW.in) { clearTimeout(ydW.in.tm); Object.assign(ydW.in, { x: 610, y: 1390, to: null, path: [] }); } if (ydW.g) { clearTimeout(ydW.g.tm); Object.assign(ydW.g, { x: 400, y: 1350, to: null, path: [], next: Date.now() + 5e3 }); } showYard(); }
+function ydVisitBack() { ydView = ''; showYard(); }
+const YD_NEW = ['Look, this is new!', 'I bought it this week.', 'Do you like my new one?'];
+function ydVisitView(v, k) {
+  ydWalker('in', 610, 1390); ydWalker('g', 400, 1350); const who = v.r[k], L = ydLives(v, k), done = Yard.praised(v), F = L.fresh && Yard.furn[L.fresh];
+  $('#main').innerHTML = `<section class="yd-page in" style="--yd-bg:url('${ydRoomArt(L.room)}')"><div class="yd-top"><button class="yd-back" data-back aria-label="Back" onclick="ydVisitBack()">‹</button><div class="yd-rib">${ydName(who)}’s home</div></div>
+    <div class="yd-map" id="ydMap" onclick="ydWalk(event)">${L.list.map(f => { const X = Yard.furn[f[0]]; return `<button class="yd-f see ${X.wall ? 'wall' : ''}" style="left:${f[1] / 10}%;top:${f[2] / 10}%;width:${ydSize(f[0], f[2]).toFixed(2)}%;z-index:${X.wall ? 1 : X.rug ? 2 : f[2]}" aria-label="${X.name}" onclick="event.stopPropagation();ydLike(event,'${f[0]}')">${denPlain}<img ${f[3] ? 'class="fl"' : ''} src="${artPath('yard-f-' + f[0])}" alt="" draggable="false">${f[0] === L.fresh ? '<em>New</em>' : ''}</button>`; }).join('')}
+      ${ydWalkFig('g', ydFig(who), 'host', `<b class="wk-name">${ydName(who)} <small>${ydTag(who)}</small></b>`)}${ydWalkFig('in', pcHeroFig(), 'me')}</div>
+    <div class="yd-panel"><div class="yd-proj">${F ? `<img src="${artPath('yard-f-' + L.fresh)}" alt=""><div><b>“${YD_NEW[Yard.hash(who + v.d) % 3]}”</b><small>${F.name}. Tap a thing to buy it too.</small></div>` : `<div><b>${L.list.length ? 'Your other hero lives here.' : 'Still empty here.'}</b><small>${L.list.length ? 'Tap a thing to buy it too.' : 'Furnish it when you play this hero.'}</small></div>`}</div>
+      <div class="yd-acts"><button onclick="ydPraise(${k})" ${done ? 'disabled' : ''}>${denPlain}${done ? v.c === k ? '♥ Said today' : `♥ Said to ${ydName(v.r[v.c])}` : '♥ “So beautiful here!”'}</button><button onclick="ydShop('${L.fresh ? Yard.furn[L.fresh].set : 'sea'}')">${denPlain}<img src="${artPath('yard-f-armchair')}" alt="">Shop</button></div></div></section>`;
+  ydResume();
+}
+function ydLike(e, id) { const all = [...document.querySelectorAll('#ydMap .yd-f')], el = all[ydUnderEl(e, all)]; if (el) id = el.getAttribute('onclick').match(/'(\w+)'\)$/)[1]; ydMakeCard(id); }
+function ydPraise(k) { if (!Yard.praise(S, k)) return; save(); showYard(); toast(`${ydName(S.yard.r[k])} smiles. ♥ +1`); }
