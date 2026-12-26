@@ -86,7 +86,7 @@ const Neighbors = {
   people(s, place, places, now = Date.now(), live = []) {
     const out = [];
     for (const p of live) if (!this.isBlocked(s, p.id) && out.length < this.spots) { p.sky = this.sky(p.look); out.push(p); }
-    let rows = Bots.rows(s, now).filter(x => !x.v.gone && !this.isBlocked(s, x.b.id)); const P = places.find(x => x.id === place) || places[0];
+    let rows = Bots.rows(s, now).filter(x => !x.v.gone && !this.isBlocked(s, x.b.id) && x.b.name.toLowerCase() !== String(s.name || '').trim().toLowerCase()); const P = places.find(x => x.id === place) || places[0];
     const reach = rows.filter(x => x.v.level >= P.lv); if (reach.length >= this.spots) rows = reach;   // nobody stands in a place they cannot enter yet (while enough can)
     const here = rows.filter(x => this.placeOf(s, x.b, x.v.level, now, places) === place), rest = rows.filter(x => !here.includes(x)).sort((a, b) => this.hash(place + a.b.id) - this.hash(place + b.b.id));
     const mk = x => { const look = this.botLook(s, x.b, x.v.level, now); return { id: x.b.id, name: x.b.name, sex: x.b.sex, ai: true, level: x.v.level, power: x.v.power, look, sky: this.sky(look) }; };

@@ -7020,5 +7020,6 @@ User the same day: "no such duplicates". RULE: before a new button goes on home,
 on a phone, where there is no clock, it stays in More). Still two doors on purpose: the wallet's "+" and Top-up.
 
 ## The worn title is small, big only once (2026-12-26)
-User: "very beautiful, but very big; it hangs over her like a cap". Over her name on home the painted title is about as wide as the name (`scHeroName`, live.js: 4.6 x the letter size, was 6.4). When she has just put a title on
+User: "very beautiful, but very big; it hangs over her like a cap". Over her name on home the painted title is about as wide as the name (`scHeroName`, live.js: 3.5-4.6 x the letter size by the length of the name / guild line, was 6.4). When she has just put a title on
 (`titleShown`, set by `titleWear` / `titleActivate`), it opens big with light and sparks once on home for about three seconds and folds into its place (`scTitleBig`; not with animations off). The big pictures stay in the Titles room.
+No AI neighbour with her own name stands on the islands (user photo: her hero Wren beside "Wren AI").
