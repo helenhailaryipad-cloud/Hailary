@@ -1383,7 +1383,7 @@ vm.runInContext(`{
  S=defaults();go('shop');let h=$('#main').innerHTML;if(screen!=='shop'||!h.includes('gs-room')||!h.includes('data-back')||!h.includes('store-banner')||!h.includes('storeGift()'))throw Error('Store room');
  storeWare('g0');if(!$('#modalBody').innerHTML.includes('den-item'))throw Error('Item card');$('#modal').close();
  storeGo('mats');h=$('#main').innerHTML;if(!h.includes('storeMat(0)')||Store.matList().length<30)throw Error('Material Market lists every material');{const p0=S.scales;S.scales=1000;const b0=WonderGear.bagCount(S,'ascendShard'),r1=Store.matBuy(S,1),r2=Store.matBuy(S,1),r3=Store.matBuy(S,1);if(!r1.ok||WonderGear.bagCount(S,'ascendShard')!==b0+3||r3.price<=r1.price||S.scales!==1000-r1.price-r2.price-r3.price||!Store.valid(S.store))throw Error('Material Market buys for prisms, dearer after two');S.scales=p0;}
-storeGo('shops');h=$('#main').innerHTML;const ids=storeShops().map(x=>x.id);if(ids.length!==12||ids.some(id=>!h.includes("storeOpen('"+id+"')")))throw Error('Twelve shop cards');
+storeGo('shops');h=$('#main').innerHTML;const ids=storeShops().map(x=>x.id);if(ids.length!==13||ids.some(id=>!h.includes("storeOpen('"+id+"')")))throw Error('Twelve shop cards');
  storeOpen('helper');if(screen!=='allyHelp'||allyTab!=='shop'||!$('#main').innerHTML.includes('ah-grid'))throw Error('Helper Exchange opens');allyBack();if(screen!=='shop')throw Error('Helper Exchange returns to the Store');
  storeOpen('contest');if(screen!=='cityContest'||contestPage!=='Shop'||storeRet!=='cityContest')throw Error('Contest Shop opens and remembers the Store');
  storeOpen('trail');if(screen!=='cityTrail'||trailPage!=='shop')throw Error('Wayfarer Shop opens');go('home');if(storeRet)throw Error('Leaving another way forgets the Store');
@@ -3940,3 +3940,19 @@ vm.runInContext(`{
  const P=[...YD_SPOTS,...YD_HOUSE.map(h=>h.slice(6)),...YD_DOOR.map(d=>d[0])];for(const a of P)for(const b of P)if(a!==b){let q=a;for(const p of ydWay(a,b)){if(ydWet(q,p))throw Error('Into the pond '+a+' > '+b);q=p}}
  for(const bad of [{f:{x:1},d:{},x:0,on:{}},{f:{},d:{rose:-1},x:0,on:{}},{f:{},d:{},x:0,on:{grove:['mud',0]}}])if(Dyes.valid(bad))throw Error('Bad dyes');S=defaults();
 }`,context);console.log('PASS The Walk, dyes and coloured gowns');
+vm.runInContext(`{
+ const t=Date.UTC(2027,0,15,12),D=864e5,Y=Yard,F=['nyra','kael','pip','vesper'],ok=()=>Y.valid(S.yard)&&valid(S);S=defaults();S.gold=1e5;S.pearls=5000;S.scales=100;const v=Y.state(S,t,F);
+ // six sets of twelve, all of them painted and priced; a piece, a whole set for less, a room
+ for(const k in Y.sets){const l=Y.setIds(k);if(l.length!==12||l.some(id=>!Y.furn[id]||!(Y.furn[id].cost>0)||Y.where?.(id)===''))throw Error('Set '+k)}
+ if(!Y.buy(S,'seaa',t)||S.gold!==91000||v.own.seaa!==1||Y.buy(S,'stara',t)||S.scales!==100||Y.buyWhy(S,v,'stara')!=='40 more prisms'||!Y.buy(S,'floraa',t)||!ok())throw Error('Buy');
+ const p=Y.setPrice(v,'sea'),full=Y.setMissing(v,'sea').reduce((a,id)=>a+Y.furn[id].cost,0),g=S.gold;if(p!==Math.ceil(full*.8)||Y.setBuy(S,'sea',t)?.length!==11||S.gold!==g-p||Y.setBuy(S,'sea',t)||Y.setMissing(v,'sea').length||!ok())throw Error('Whole set');
+ S.gold=1e6;Y.buy(S,'seaa',t);Y.buy(S,'seaa',t);const h=S.gold;if(Y.buy(S,'seaa',t)||S.gold!==h||v.own.seaa!==3||Y.buy(S,'armchair',t)||Y.buy(S,'nope',t))throw Error('Three at most');
+ if(!Y.place(S,'seaj',500,900,t)||v.f.at(-1)[2]>450||!Y.place(S,'seaa',500,900,t)||!ok())throw Error('Place');
+ if(Y.roomSet(S,'moss',t)||Y.roomOf(v)!=='home'||!Y.roomBuy(S,'moss',t)||Y.roomBuy(S,'moss',t)||Y.roomOf(v)!=='moss'||!Y.roomSet(S,'home',t)||!Y.roomSet(S,'moss',t)||Y.roomBuy(S,'star',t)||!ok())throw Error('Rooms');
+ // how the neighbours live: all of it can be bought, the same all week, something new next week, everybody differently
+ for(let k=0;k<4;k++)for(const w of WonderGear.socialFolk.map(f=>f.id)){const a=Y.lives(w,k,t);if(a.list.some(f=>!Y.furn[f[0]]?.pay)||!Y.rooms[a.room]||JSON.stringify(a)!==JSON.stringify(Y.lives(w,k,t))||!a.list.some(f=>f[0]===a.fresh)||!Y.valid({...v,own:Object.fromEntries(a.list.map(f=>[f[0],3])),f:a.list}))throw Error('Lives '+w)}
+ if(new Set([0,1,2,3].map(k=>Y.lives('nyra',k,t).fresh)).size<3||[0,1,2,3].every(k=>Y.lives('nyra',k,t).fresh===Y.lives('nyra',k,t+7*D).fresh))throw Error('Something new');
+ const h0=v.h[2];if(!Y.praise(S,2,t)||Y.praise(S,1,t)||v.h[2]!==h0+1||[0,1,2,3].some(k=>Y.praiseDue(v,k))||!ok())throw Error('Praise');Y.state(S,t+D,F);if([0,1,2,3].filter(k=>Y.praiseDue(v,k)).length!==1||!Y.praise(S,1,t+D))throw Error('Praise next day');
+ for(const bad of [{rm:'star'},{rs:['mud']},{rs:['moss','moss']},{c:7},{own:{seaa:9}}])if(Y.valid({...v,...bad}))throw Error('Bad '+JSON.stringify(bad));
+ S.xp=WonderProgress.xpAt(60);yardOpen('home');for(let k=0;k<4;k++){ydVisitHome(k);if(!$('#main').innerHTML.includes('home</div>'))throw Error('Visit view')}ydShop('sea');for(const k of [...Object.keys(Y.sets),'rooms']){ydSet=k;showYard();if(!$('#main').innerHTML.includes('Furniture'))throw Error('Shop view')}ydShopBack();if(ydView!=='v3')throw Error('Back to the visit');ydVisitBack();if(ydView)throw Error('Back');S=defaults();
+}`,context);console.log('PASS Furniture shop, rooms and the neighbours at home');

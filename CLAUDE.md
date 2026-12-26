@@ -6929,3 +6929,12 @@ User, from a game she liked (only the thought): walk about and gather, limited l
 - A dyed gown is the id "<gown>_<dye>" for the compositor only (`dyeOn`, `dyedLook()`); the save keeps the plain id in `reinaLayers` and the colour in `S.dyes.on`. RULE: pictures of HER use `dyedLook()`, rules and comparisons `registeredLook()`.
   `Dyes.paint` colours pixels (~0.1 s a picture): the cloth turns, gold, skin, silver stay. A new gown needs its line in `DYE_TONES` (`scripts/dye_tones.py`; test.mjs fails without). Works standing, running sheet, riding, shooting, and for others who see her.
 - The five painted classes cannot be dyed yet: skin and clothes are one picture (masks needed). Saves `S.walk`, `S.dyes`. Placeholders.
+
+## Furniture shop, rooms, the neighbours at home (2026-12-26)
+User: "in other games one adds furniture to the house; looking into the neighbours' homes is interesting too: how they live, which flowers, beds and tables they buy. Draw many pictures, all of it for sale."
+- `Yard.sets` (yard.js): six sets of twelve pieces, each for ONE currency: Seaside, Forest, Flowers gold; Lantern Evening Moon Pearls; Starry Sky, Rose Salon prisms. Ids = set + letter a-l, they are ordinary `Yard.furn` entries (drag, turn, pier).
+  A whole set (what is missing of it) costs 20% less; three copies at most. `Yard.rooms`: seven looks of the room (walls, window, floor), bought once, changed freely; optional save `rs`, `rm`. NO power at all.
+- Doors to the shop: My home -> Shop, a neighbour's home, General Store -> All Shops. "Make" keeps the 23 pieces made from garden goods.
+- A neighbour's door card -> Come in: `Yard.lives(who, house, now)` furnishes an AI home (set and plan by house, flowers and one NEW piece every week, the same all week); a tap on any piece opens its buy card. Her own other hero's home is that
+  hero's real room from the parked save. Kind words once a day to the one home she likes best (+1 heart; the flame sits on one house, another every day).
+- Art (image model, 12 pictures): `art-source/yard/{room-*,set-*}.png` -> `yard-room-<id>`, `yard-f-<set><a-l>` by `build-yard-art.py [sheets]` (the model's white haze is cut per sheet: `clean`). A new set: one 4 x 3 sheet + a row in `sets`. Placeholders.
