@@ -23517,7 +23517,6 @@ html body #stage #main .rr-hint:not(.off){width:min(34cqw,23cqh);padding:.35em .
 html body #stage #main .wg-stage:has(.rr-hint:not(.off)) .wg-side{top:min(24.5cqw,16.8cqh)!important}
 /* Every pop-up closes with its cross; no second "back to menu" icon under the card */
 html body #stage #modal .dialog-menu-exit,html body #stage #modal .return-to-menu{display:none!important}
-#main .satchel-foot span.bag-over{color:#c0392b!important;font-weight:900}
 
 /* Limited Editions (2026-12-20): a light luxury room; Onyx = black and gold, Crimson Regalia = red and gold, Prismatic = pearl with a rainbow rim */
 body[data-screen=editions] #stage>header,body[data-screen=editions] #nav,body[data-screen=editions] .return-to-menu{display:none!important}
@@ -26502,3 +26501,7 @@ html body #stage #main .yd-pack>div button{min-width:0;min-height:0;width:auto;m
 .yd-gift{display:flex!important;align-items:center;justify-content:center;gap:10px;text-align:left}.yd-gift img{width:64px;height:54px;object-fit:contain;flex:none;border-radius:8px}
 .yd-eur{font-size:20px!important}.yd-eur s{opacity:.6}
 .yd-gift img[src*="yard-room"]{object-fit:cover;object-position:50% 28%}
+
+/* ---- Long bags: the marker behind the drawn tiles (moreTiles, gear-ui.js) */
+.more-tiles{display:block!important;grid-column:1/-1;width:100%!important;height:1px!important;min-height:0!important;aspect-ratio:auto!important;margin:0;padding:0;border:0;background:none}
+#stage #main .satchel-foot{justify-content:center}#stage #main .satchel-actions .gb-btn em{white-space:nowrap}

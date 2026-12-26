@@ -8,7 +8,7 @@
 // (a better piece keeps them). Optional save `S.mind {bag[{u,s,q,t}], eq[9], en[9], tp[9], uid, day, b{}}`
 // (`Mind.valid`), stats through `Mind.bonus` in `stats()`. All numbers are placeholders.
 const Mind = {
-  openLv: 900, tierStep: 50, tierMax: 13, bagMax: 60,
+  openLv: 900, tierStep: 50, tierMax: 13, bagMax: 300,
   // nine slots on the goddess: 1-6 = Dawnmind set, 7-9 = Reverie set; kind = which base / perfect lines it carries
   slots: [
     { id: 'omen', name: 'Omen Eye', kind: 'arp' },

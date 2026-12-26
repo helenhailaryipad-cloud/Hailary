@@ -60,13 +60,13 @@ globalThis.NextTask = NextTask;
 
 // NEXTTASK_UI
 // Gear before the next fight: better pieces lying in the bag, then worn gear far behind her level that she can afford to enhance.
-const GEAR_LAG = .6, GEAR_STEPS = 10, GEAR_FULL = 70, GEAR_GAIN = .02, PET_LAG = .2;   // the bag holds 80 pieces; past that a drop turns into a crystal
+const GEAR_LAG = .6, GEAR_STEPS = 10, GEAR_SPARE = 40, GEAR_GAIN = .02, PET_LAG = .2;
 // No "N upgrades are ready" line: the Upgrade button in the middle of the dock carries the flame (user 2026-12-26: no duplicates)
 function gearStep() {
   const better = typeof gearBetter === 'function' ? gearBetter() : 0;
   if (better && gearBetterGain >= GEAR_GAIN) return { kind: 'power', text: 'Put on better gear', sub: better + (better > 1 ? ' stronger pieces' : ' stronger piece') + ' in your bag', art: 'hud-bag', go: "cityBagFilter='Common';go('cityBag')" };
   const eq = WonderGear.state(S).items;
-  if (eq.length >= GEAR_FULL && typeof devourSafe === 'function' && devourSafe().length >= 20) return { kind: 'power', text: 'Feed your spare gear', sub: 'Your gear bag is nearly full', art: 'comp-bag-maw', go: "go('cityDevour');devourPop(0)" };
+  if (eq.length >= GEAR_SPARE && typeof devourSafe === 'function' && devourSafe().length >= GEAR_SPARE) return { kind: 'power', text: 'Feed your spare gear', sub: 'It makes you stronger', art: 'comp-bag-maw', go: "go('cityDevour');devourPop(0)" };
   const lead = WonderGear.petTeam(S).find(Boolean);
   if (lead && typeof hallPetFeed === 'function' && WonderGear.petLevel(S, lead) < level() * PET_LAG && hallPetFeed(5)) return { kind: 'power', text: 'Feed your pet', sub: 'It fights beside you', art: 'forge-petTreat', go: "petMode='Feeding';go('cityPet')" };
   if (typeof fgEnhPiece !== 'function' || typeof forgeGo !== 'function') return null;

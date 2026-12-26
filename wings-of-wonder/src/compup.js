@@ -198,7 +198,7 @@ const CompUp = {
   setTiers: [{ n: 2, gear: 17, give: { elementalAttack: 46, defensePercent: .9 } }, { n: 4, gear: 25.5, give: { elementalDefense: 68, healthPercent: .68 } }],
   get sets() { return this.setTiers.map(x => [x.n, x.gear]); },
   setName: 'Starlight Set',
-  bagMax: 120,
+  bagMax: 400,
   dropOdds: [[.7, .27, .03], [.55, .37, .08], [.42, .43, .15], [.3, .45, .25]],   // by difficulty: Purple / Orange / Red
   dungeon: { charms: [1, 2, 3, 4], stone: [.3, .45, .6, .8], sun: [.03, .05, .08, .12], gem: [.05, .1, .15, .25], fire: [0, .02, .05, .1] },
   rng: Math.random,
@@ -774,10 +774,10 @@ function cuEquipView(key) {
   const w = CompUp.worn(S, key), v = CompUp.state(S), names = CompUp.pieces[key], bag = v.bag.filter(p => p.k === key).sort((a, b) => CompUp.score(b) - CompUp.score(a));
   const slot = i => { const p = w[i]; return `<button class="cu-slot" onclick="${p ? `cuPiece(${p.u})` : `toast('No ${esc(names[i])} worn · Material Dungeons drop them')`}">${denPlain}${p ? cuTile(p) : `<span class="cu-tile empty">${cuGearArt(key, i)}<b>+</b></span>`}<small>${esc(names[i])}</small></button>`; };
   const set = CompUp.setCount(S, key), sp = CompUp.setPct(S, key);
-  const cells = bag.map(p => { const better = !w[p.i] || CompUp.score(p) > CompUp.score(w[p.i]); return `<button class="cu-cell" onclick="cuPiece(${p.u})">${denPlain}${cuTile(p, better ? '<i class="cu-up">▲</i>' : '')}</button>`; }).join('');
+  const cells = bag.map(p => { const better = !w[p.i] || CompUp.score(p) > CompUp.score(w[p.i]); return `<button class="cu-cell" onclick="cuPiece(${p.u})">${denPlain}${cuTile(p, better ? '<i class="cu-up">▲</i>' : '')}</button>`; });
   const empty = Math.max(0, 18 - bag.length);
   return `<div class="cu-eq"><div class="cu-col">${[0, 1, 2].map(slot).join('')}</div><div class="cu-mid">${companionStage(key, companionPicked(key))}<p class="cu-set">${CompUp.setName} ${set}/4${sp ? ' · gear +' + sp + '%' : ''}</p><div class="cu-ops">${['Advance', 'Sublime', 'Enhance'].map(t => `<button onclick="cuGearPop('${t}')">${denPlain}${bagIcon(t === 'Advance' ? 'compGearStone' : t === 'Sublime' ? 'compFire' : 'compDust')}<span>${t}</span>${cuOpDue(key, t) ? '<i class="cu-dot"></i>' : ''}</button>`).join('')}<button class="cu-offer-btn" onclick="cuOffers()">${denPlain}<i class="cu-offer-ico" style="--cp:url('${artPath('compup-priv')}')"></i><span>Offers</span>${CompUp.offersDue(S) ? '<i class="cu-dot"></i>' : ''}</button></div></div><div class="cu-col">${[3, 4, 5].map(slot).join('')}</div></div>
-    <div class="cu-bag"><p class="cu-baghead">${esc(WonderGear.companionTypes[key].name)} gear bag <b>${bag.length}/${CompUp.bagMax}</b></p>${bag.length ? `<div class="cu-grid">${cells}${'<span class="cu-cell nil"></span>'.repeat(empty)}</div>` : cuBagEmpty(key)}
+    <div class="cu-bag"><p class="cu-baghead">${esc(WonderGear.companionTypes[key].name)} gear bag <b>${bag.length}</b></p>${bag.length ? `<div class="cu-grid">${moreTiles(cells, 'cu' + key)}${'<span class="cu-cell nil"></span>'.repeat(empty)}</div>` : cuBagEmpty(key)}
     <div class="cu-tools"><button class="spirit-gold" onclick="cuSmeltPop()">Smelt</button><button class="spirit-gold" onclick="cuFast()">Fast Equip</button><button class="spirit-gold" onclick="cuDisPop()">Dismantle</button><button class="spirit-gold" onclick="cuSynthPop()">Synthesize</button><span>${bagIcon('compDust')}<b>${fmt(WonderGear.bagCount(S, 'compDust'))}</b></span></div>
     ${bag.length ? `<small class="cu-note">Orange and Red gear comes from the ${esc(WonderGear.companionTypes[key].name)}'s Material Dungeon; three of a quality make one of the next.</small>` : ''}</div>`;
 }
@@ -814,7 +814,7 @@ function cuSmeltPop() {
   const pick = list.filter(p => { const w = CompUp.worn(S, key)[p.i]; return w && CompUp.score(p) <= CompUp.score(w); });
   const dust = pick.reduce((a, p) => a + CompUp.smeltValue(p), 0);
   popup(`<div class="cu-smelt"><h2>Smelt</h2><div class="cu-qs">${['Purple', 'Orange'].map((n, q) => `<button aria-pressed="${q === cuSmeltQ}" onclick="cuSmeltQ=${q};cuSmeltPop()">${denPlain}${n} or below</button>`).join('')}</div>
-    <p>Pieces no better than the one worn in their place: <b>${pick.length}</b></p><div class="cu-grid">${pick.map(p => cuTile(p)).join('') || '<small>Nothing to smelt</small>'}</div>
+    <p>Pieces no better than the one worn in their place: <b>${pick.length}</b></p><div class="cu-grid">${moreTiles(pick.map(p => cuTile(p)), 'smelt' + key) || '<small>Nothing to smelt</small>'}</div>
     <p>Smelt to get ${bagIcon('compDust')} <b>${fmt(WonderGear.bagCount(S, 'compDust'))} + ${fmt(dust)}</b> Spirit Dust</p><div class="den-item-buy"><button class="spirit-gold" onclick="cuSmeltGo(${cuSmeltQ})" ${pick.length ? '' : 'disabled'}>${denPlain}Smelt</button></div></div>`);
   document.querySelector('#modal')?.classList.add('bw-pop', 'cu-pop');
 }

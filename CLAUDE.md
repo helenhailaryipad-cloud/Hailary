@@ -7053,3 +7053,10 @@ User: "what is cheap everybody buys at once and loses interest; prices one can r
 About The Sims: on disc everything could be bought with the money of the game ("then it all depends on you"); online there were two currencies, one nobody needed ("you had millions of it"), and houses, beds and all real things only for euros; she did
 not like that format any more. RULE: most furniture is always for gold, pearls or prisms that can be earned (now 18 of 19 sets), money sets are the exception with their own look; every new set for money comes together with a new one for earned
 currency; if gold or pearls ever pile up unused, give them something worth buying.
+
+## The bag is never limited (user, 2026-12-26)
+Photos from Tree of Savior as an example only: packs jumping out at login ("buy this, buy this"), red dots everywhere ("ours came out better anyway"), a to-do list top left, holiday content (good), the storage only in the town ("one has to run there every
+time; ours is handier"). "Place in the bag need not be limited, there is no point in it." RULE: no capacity is shown, and nobody should ever meet one. Items and materials have no limit at all; for single pieces only a technical ceiling remains, to keep the save
+small (cloud copy 250 KB): equipment 600 (`WonderGear.gearMax`, was 80, and stored pieces counted too, so the Warehouse gave no room), companion gear 400, rune stones 500, glyphs 300, mind pieces 300, loom threads 500, Friendship Warehouse 200 places.
+Past it the weakest food piece still feeds the Maw / is smelted, as before. Long bags are drawn in parts (`moreTiles(cells, key)`, gear-ui.js, 96 at a time while scrolling): use it for every grid of single pieces. The next-task line "Feed your spare gear"
+comes at 40 spare pieces because it makes her stronger, not because of room. Offers at login stay at ONE a day at most (`loginOffer`).
