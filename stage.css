@@ -26485,3 +26485,6 @@ html body #stage#stage #main .city-hud .city-quick{grid-template-columns:1fr!imp
 html body[data-screen=home] #stage#stage #main .city-hud .city-chat{overflow:visible!important}
 /* Schedule: the clock at the top opens it; in More it stands only on a phone, where there is no clock (no duplicates) */
 @media (min-width:501px){html body[data-screen=home] #stage#stage #main .city-hud .city-drawer .city-icon[data-go=schedule]{display:none!important}}
+
+/* Friend swaps: pictures and button stand together on a wide iPad */
+#stage#stage .pc-exoff{max-width:430px;margin-left:auto!important;margin-right:auto!important;width:100%;box-sizing:border-box}

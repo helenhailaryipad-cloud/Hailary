@@ -227,6 +227,9 @@ const Pact = {
   exDaily: 5, exTrades: 3, exPostMax: 60,
   exBlock: /^(museCard\d|expPot\w*|dreamStone|cloakDream|backSunwatch|backRose|superTicket|keyPack)$/,
   exPool: ['matMount', 'matElf', 'matCloak', 'matBack', 'matFootprint', 'matTail', 'wingPlume', 'petTreat', 'badgeOre', 'evoOre', 'enchantScroll', 'relicDust', 'setAurora', 'awakenCore', 'spiritEmber', 'compStone', 'ascendShard'],
+  // what one piece is worth in prisms (the Materials tab of the General Store): swaps and the friend's gifts go by worth, never piece for piece
+  exCost: { matMount: 3, matElf: 3, matCloak: 3, matBack: 3, matFootprint: 3, matTail: 3, wingPlume: 7, petTreat: 1.5, badgeOre: 5, evoOre: 10, enchantScroll: 15, relicDust: 4, setAurora: 10, awakenCore: 10, spiritEmber: 8, compStone: 12.5, ascendShard: 30 },
+  exWorth: [30, 45, 60], whWorth: 30,
   exRead(s, now = Date.now()) { const v = s.pact && s.pact.ex, d = this.day(now); return v && v.d === d ? v : { d, n: 0, t: [] }; },
   exOk(id) { return !!(globalThis.WonderGear && WonderGear.bagItemById[id]) && !this.exBlock.test(id); },
   exHave(s, id) { return globalThis.WonderGear ? WonderGear.bagCount(s, id) : 0; },
@@ -253,7 +256,7 @@ const Pact = {
     let h = this.day(now) * 2654435761 >>> 0; for (const c of s.pact.p) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
     const rnd = () => { h = (Math.imul(h ^ h >>> 15, 2246822507) + 0x9e3779b9) >>> 0; return h / 4294967296; };
     const out = [];
-    for (let i = 0; i < this.exTrades; i++) { const want = pool[Math.floor(rnd() * pool.length)]; let give = pool[Math.floor(rnd() * pool.length)]; if (give === want) give = pool[(pool.indexOf(want) + 1 + i) % pool.length]; const n = 5 + Math.floor(rnd() * 4) * 5; out.push({ i, want, give, n }); }
+    for (let i = 0; i < this.exTrades; i++) { const want = pool[Math.floor(rnd() * pool.length)]; let give = pool[Math.floor(rnd() * pool.length)]; if (give === want) give = pool[(pool.indexOf(want) + 1 + i) % pool.length]; const w = this.exWorth[Math.floor(rnd() * this.exWorth.length)], m = Math.max(1, Math.round(w / this.exCost[give])), n = Math.max(1, Math.round(m * this.exCost[give] / this.exCost[want])); out.push({ i, want, give, n, m }); }
     return out;
   },
   tradeWhy(s, i, now = Date.now()) {
@@ -264,7 +267,7 @@ const Pact = {
   trade(s, i, now = Date.now()) {
     const why = this.tradeWhy(s, i, now); if (why) return { ok: false, why };
     const o = this.offers(s, now)[i], ex = { ...this.exRead(s, now) }; ex.t = [...ex.t, i];
-    this.exTake(s, o.want, o.n); WonderGear.bagAdd(s, o.give, o.n); s.pact.ex = ex; return { ok: true, ...o };
+    this.exTake(s, o.want, o.n); WonderGear.bagAdd(s, o.give, o.m); s.pact.ex = ex; return { ok: true, ...o };
   },
   // Friendship Warehouse (2026-12-17, user photos of the reference's Couple Warehouse: a shared store of the pair, Store items
   // from the bag in General / Mount Gear tabs, Quick Withdraw). Both sides put things in and take them out, no daily limit, `whMax`
@@ -369,13 +372,13 @@ const Pact = {
   whKey(r, s) { const a = r.active, b = +s.pact.p.slice(4); return Math.min(a, b) + '-' + Math.max(a, b); },
   whSlots(w) { return Object.keys(w.it).length + w.g.length + (w.eq || []).length + Object.keys(w.cd || {}).length + Object.keys(w.rt || {}).length; },
   whLogAdd(w, who, what, n, out) { w.log.push({ who: String(who).slice(0, 20), what: String(what).slice(0, 40), n, out: !!out }); if (w.log.length > this.whLog) w.log.splice(0, w.log.length - this.whLog); },
-  // An AI friend's daily gift: whGift materials of the swap pool, 5-15 each, seeded by day and friend.
+  // An AI friend's daily gift: whGift materials of the swap pool, each worth `whWorth` prisms, seeded by day and friend.
   whAi(s, w, name, now = Date.now()) {
     const d = this.day(now); if (w.ad === d) return w; w.ad = d;
     let h = (d * 40503 + 7) >>> 0; for (const c of s.pact.p) h = Math.imul(h ^ c.charCodeAt(0), 2246822519) >>> 0;
     const rnd = () => { h = (Math.imul(h ^ h >>> 13, 3266489917) + 0x9e3779b9) >>> 0; return h / 4294967296; };
     const pool = this.exPool.filter(id => this.exOk(id));
-    for (let i = 0; i < this.whGift && pool.length; i++) { const id = pool[Math.floor(rnd() * pool.length)], n = 5 + Math.floor(rnd() * 3) * 5;
+    for (let i = 0; i < this.whGift && pool.length; i++) { const id = pool[Math.floor(rnd() * pool.length)], n = Math.max(1, Math.round(this.whWorth / this.exCost[id]));
       if (!w.it[id] && this.whSlots(w) >= this.whMax) break; w.it[id] = (w.it[id] || 0) + n; this.whLogAdd(w, name, WonderGear.bagItemById[id]?.name || id, n, false); }
     return w;
   },
@@ -531,7 +534,7 @@ function pcExchangeView() {
   if (!on) return `<div class="pc-panel pc-swap">${inbox}<p class="pc-head">Exchange</p><p class="pc-note">Friends share a warehouse. Make a friendship first.</p>${pcGiveCard()}</div>`;
   if (hero) return `<div class="pc-panel pc-swap">${inbox}${pcWhView()}${pcGiveCard()}</div>`;
   const offers = Pact.offers(S).map((o, i) => { const why = Pact.tradeWhy(S, i), done = ex.t.includes(i);
-    return `<div class="pc-exoff ${done ? 'done' : ''}"><span class="pc-extile">${bagIcon(o.want)}<b>${o.n}</b><small>${esc(pcExName(o.want))}</small></span><i>⇄</i><span class="pc-extile">${bagIcon(o.give)}<b>${o.n}</b><small>${esc(pcExName(o.give))}</small></span>
+    return `<div class="pc-exoff ${done ? 'done' : ''}"><span class="pc-extile">${bagIcon(o.want)}<b>${o.n}</b><small>${esc(pcExName(o.want))}</small></span><i>⇄</i><span class="pc-extile">${bagIcon(o.give)}<b>${o.m}</b><small>${esc(pcExName(o.give))}</small></span>
       ${done ? '<em>Done ✓</em>' : `<button class="pc-gold" ${why ? 'disabled' : ''} onclick="pcExTrade(${i})">${denPlain}Swap</button>`}<small class="pc-exhave">You have ${fmt(Pact.exHave(S, o.want))}</small></div>`; }).join('');
   return `<div class="pc-panel pc-swap">${inbox}${pcWhView()}<p class="pc-head">${esc(pcName(m))} offers swaps <small>new ones at 00:00 UTC</small></p>
     <p class="pc-note">${esc(pcName(m))} needs something you have and gives what you may need. Give the left one, get the right one.</p><div class="pc-exoffs">${offers}</div>${pcGiveCard()}</div>`;
