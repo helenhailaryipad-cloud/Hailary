@@ -161,7 +161,7 @@ function showSiege() {
   const v = siegeState(); save(); siegeCity = -1; siegeStop();
   const cities = Siege.cities.map((c, i) => { const left = Siege.cityLeft(v, i);
     return `<button class="sg-city ${left ? '' : 'fallen'}" style="left:${c.x}%;top:calc(50% + ${c.y - 50} * 1.5cqw)" onclick="siegeOpen(${i})">${denPlain}<b>${c.name}</b><em>${left ? 'Enemy' : 'Taken'}</em><span class="sg-seg">${[0, 1, 2, 3, 4].map(s => `<i class="${(v.hp[i + ':' + s] ?? 100) > 0 ? 'on' : ''}"></i>`).join('')}</span></button>`; }).join('');
-  $('#main').innerHTML = `<section class="sg-room sg-map" style="--sgbg:url('${artPath('comp-siege-map')}')">${siegeHead(v)}<p class="sg-stage">Your points: <b>${fmt(v.points)}</b> · pets rested today: ${v.used.length}</p>${cities}${siegeBar("go('home')")}</section>`;
+  $('#main').innerHTML = `<section class="sg-room sg-map" style="--sgbg:url('${artPath('comp-siege-map')}')">${siegeHead(v)}<p class="sg-stage">${Siege.cities.some((_, i) => Siege.cityLeft(v, i)) ? `Your points: <b>${fmt(v.points)}</b> · pets resting: ${v.used.length}` : '<b>All cities are yours!</b> Next siege soon.'}</p>${cities}${siegeBar("go('home')")}</section>`;
   siegeTimer = setInterval(siegeTick, 1000);
 }
 function siegeOpen(c) {

@@ -145,6 +145,10 @@ const Realms = {
     const all = [0, 1, 2, 3].filter(b => Realms.alive(s, id, f, b, now));
     return all.sort((a, b) => (b === pick) - (a === pick) || Realms.focused(s, id, f, b) - Realms.focused(s, id, f, a) || a - b);
   },
+  // Can an entry be used now? A cleared floor can always be swept; before that a boss of the next floor must be awake and within her power
+  // (a new hero saw every realm marked although only the first one could be beaten).
+  winnable(s, id, f, power, now = Date.now()) { return [0, 1, 2, 3].some(b => Realms.ready(s, id, f, b, power) && (Realms.get(id).personal || Realms.alive(s, id, f, b, now))); },
+  can(s, id, power, now = Date.now()) { const R = Realms.get(id); return Realms.hallOpen(s, id) && Realms.left(s, id, now) > 0 && (!!R.gear || (Realms.raw(s).best[id] || 0) > 0 || Realms.winnable(s, id, 1, power, now)); },
   run(s, id, f, pick, power, merge = 1, now = Date.now()) {
     const v = Realms.state(s, now), R = Realms.get(id);
     if (!R || !Realms.open(s, id, f) || !Number.isInteger(merge) || merge < 1 || merge > Realms.left(s, id, now)) return null;
@@ -214,10 +218,12 @@ function rlGains(r) { bagArtVars(); return rlLines(r).map(x => `<span class="bag
 function rlPick(id) {
   realmPick = id; realmMerge = 1;
   realmFloor = Realms.get(id)?.gear ? Math.max(1, Math.min(Realms.gearTiers, WonderGear.bossTier ? WonderGear.bossTier(S) : 1)) : Math.min(Realms.floors, (Realms.state(S).best[id] || 0) + 1);
+  // the next floor is still too strong: show the last cleared one, where Proceed Now works
+  if (!Realms.get(id)?.gear && realmFloor > 1 && !Realms.winnable(S, id, realmFloor, stats().power) && Realms.winnable(S, id, realmFloor - 1, stats().power)) realmFloor--;
   const order = Realms.order(S, id, realmFloor, -1); realmBoss = order.length ? order[0] : 0;
 }
 // From the day's list: the realm she had open while it still has free entries, else the next one that has (never a spent one)
-function realmsFree() { return Realms.list.filter(r => !r.gear && !r.paid && Realms.hallOpen(S, r.id) && Realms.left(S, r.id) > 0); }
+function realmsFree() { const p = stats().power; return Realms.list.filter(r => !r.gear && !r.paid && Realms.can(S, r.id, p)); }
 function realmsToday() { const free = realmsFree(); if (free.length && !free.some(r => r.id === realmPick)) rlPick(free[0].id); go('realms'); }
 function rlStrip(on) {
   // the Forgotten Realm (Ancient Titans, three evenings a week) stands among the halls at the Titans' level

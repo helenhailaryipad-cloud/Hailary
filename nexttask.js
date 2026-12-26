@@ -21,7 +21,8 @@ const NextTask = {
       if (r.id === 'challenge' && typeof Challenge !== 'undefined') return copy('challenge', c => Challenge.ready(c, WonderGear.stats(s).power, now));
       if (r.id === 'guildwar' && typeof GuildWar !== 'undefined' && s.gwar && s.gwar.week === GuildWar.week(now)) return copy('gwar', c => { const v = GuildWar.state(c, now); return GuildWar.left(v) > 0 && GuildWar.targets(v).length > 0; });
       if (r.id === 'carnage') return WonderGear.cloudWin(now).open;
-      if (r.id === 'realms' && typeof Realms !== 'undefined') return !s.realms || copy('realms', c => Realms.list.some(x => !x.gear && !x.paid && Realms.hallOpen(c, x.id) && Realms.left(c, x.id, now) > 0));
+      if (r.id === 'realms' && typeof Realms !== 'undefined') return !s.realms || copy('realms', c => Realms.list.some(x => !x.gear && !x.paid && Realms.can(c, x.id, WonderGear.stats(s).power, now)));
+      if (r.id === 'siege' && typeof Siege !== 'undefined' && s.siege && s.siege.period === Siege.period(now)) return Siege.cities.some((_, c) => Siege.cityLeft(s.siege, c) > 0);
       if (r.id === 'rally' && typeof SkyRally !== 'undefined') return !!SkyRally.live(now);
     } catch { /* a system not loaded: let the row stand */ }
     return true;
