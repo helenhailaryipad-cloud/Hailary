@@ -7011,3 +7011,4 @@ is painted very beautifully, so that is for the whole game." THE SAMPLE IS `yard
 - CSS "One style" at the end of `stage.css`: room names = one cream-gold ribbon, titles on a painting = one cream Georgia lettering with a plum edge, words that would lie on a painting stand on a small ivory plate, navy became dusk violet. Add new titles
   / loose words to those lists.
 - RULE for every new picture: give the image model `yard-bg` as the style reference (second image) and name the palette; compare it beside `yard-bg` before release. Kept as they were: title painting, app icon, start sky, `td2-board`, Dragon Merge sky.
+- The artifact's asset store is full (1 GB). When pictures are replaced: update the artifact with the new ones first, then delete the replaced assets (never one that `pack-store.js` still names), then upload the rest.
