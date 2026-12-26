@@ -6978,5 +6978,6 @@ User photos from her iPad (13 inch, 2752 x 2064, page about 1376 x 946 lying): b
 
 ## The home dock is our own (2026-12-26)
 User: "the order of the icons at the very bottom is the same as in the other game; it should not be". `homeDock()` (app.js): two open golden wings (`dock-tip`, `dock-band`) and in the middle a ring (`dock-ring`) with the hero's real face, caption "Hero" (opens Character).
-Left wing Pet, Companion, Skin; right wing Bag, Forge, More; one line, height `--wdh`. Art `art-source/ui/dock-wing.png`, `scripts/build-dock.py`; CSS block "The home dock". Pet Siege's bar has its own order too: Quests, Points, Rewards, Ranking, Report, Rules.
+Left wing Pet, Companion, Skin; right wing Bag, Expedition, Forge (user's drawing, same day: More and Expedition changed places); one line, height `--wdh`. Art `art-source/ui/dock-wing.png`, `scripts/build-dock.py`; CSS block "The home dock". Pet Siege's bar has its own order too: Quests, Points, Rewards, Ranking, Report, Rules.
+More stands in the right column under Fishing; its menu opens beside it (`drawerPlace`, four a row, a tap anywhere else closes it); the right column stays when the left icons are folded.
 RULE: never keep the reference's order or grouping of buttons either; first comes what the player does, last the rules.
