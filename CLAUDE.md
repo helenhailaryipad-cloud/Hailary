@@ -6860,3 +6860,8 @@ The sim bot now smelts companion spares, raises Back Accessory tiers and buys in
 
 ## No subscriptions (user, 2026-12-26)
 "I never take auto-renewals or paid subscriptions in games: either a one-time purchase or nothing; though some people like them." Every paid offer in the game is a one-time purchase; never add auto-renewing ones without her asking.
+
+## What a player earned stays worth something (user, 2026-12-26)
+About moving things from a hero she stops playing: "you invest the dailies, the sweeps, that is money too; it is all your own work. He decided to leave and give everything: is that bad? Instead of just quitting and forgetting it. It is somebody's work."
+So: Give everything between own heroes stays free and without waiting. For real players later: a leaving player may give things away; protect against abuse with clear limits shown BEFORE the tap (for example a new shared warehouse opens after some days), never with
+a silent block or a surprise cooldown. Not built, decide together with her when the server opens to people.
