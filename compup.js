@@ -803,7 +803,10 @@ function cuPiece(u) {
 function cuEquip(u) { if (CompUp.equip(S, u)) save(); document.querySelector('#modal')?.close?.(); cityCompanion(); }
 function cuUnequip(key, i) { if (CompUp.unequip(S, key, i)) save(); else toast('Gear bag is full'); document.querySelector('#modal')?.close?.(); cityCompanion(); }
 function cuEnh(u, n) { const k = CompUp.enhance(S, u, n); if (k) { save(); toast('+' + k); } cityCompanion(); cuPiece(u); }
-function cuSmeltOne(u) { const r = CompUp.smelt(S, [u]); save(); toast('Spirit Dust +' + r.dust); document.querySelector('#modal')?.close?.(); cityCompanion(); }
+function cuSmeltOne(u, ok) {
+  const p = CompUp.find(S, u)?.p; if (!p) return;
+  if (!ok && (p.q === 2 || p.e > 0)) return sureAsk('Smelt this piece?', [['lose', `The ${CompUp.quals[p.q].name} T${p.t} piece${p.e ? ' +' + p.e : ''}.`], ['keep', `${fmt(CompUp.smeltValue(p))} Spirit Dust${p.q === 2 ? ', its gems and firestones' : ''} come back.`]], 'Smelt', () => cuSmeltOne(u, true), { back: () => cuPiece(u) });
+  const r = CompUp.smelt(S, [u]); save(); toast('Spirit Dust +' + r.dust); document.querySelector('#modal')?.close?.(); cityCompanion(); }
 function cuFast() { const n = CompUp.fastEquip(S, companionKey); save(); toast(n ? n + ' piece' + (n > 1 ? 's' : '') + ' equipped' : 'Already wearing the best'); cityCompanion(); }
 let cuSmeltQ = 1;
 function cuSmeltPop() {

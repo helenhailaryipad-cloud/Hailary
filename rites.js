@@ -854,7 +854,7 @@ function riteInfo(kind, rid) {
     : sk ? { art: riteSkinArt(sk.id, ''), name: sk.name, type: (sk.kind === 'elf' ? 'Elf Skin' : sk.kind === 'cloak' ? 'Cloak Skin' : sk.kind === 'footprint' ? 'Footprint Skin' : 'Mount Skin') + ' · ' + sk.rar.toUpperCase(), rar: sk.rar.toUpperCase(), stats: Rites.skinStatsOf(sk), note: `Exclusive to ${(Rites.skinRite(sk.id) || {}).name}${sk.grand ? ': its rarest Hoard Skin (the grand prize until the SP wings came), also a Dragon Resonance blessing' : ''}. ${sk.kind === 'elf' ? 'Wear it in the Companion room (Elf).' : sk.kind === 'footprint' ? 'Wear it in the Companion room (Footprint). The Rare selection row of its rite offers it too.' : sk.kind === 'cloak' ? 'Wear it in the Companion room (Cloak).' : 'Ride it from Fashion → Mounts or the Companion room.'} Its stats count even when not worn.`, tier: Rites.skinTier(S, sk.id), max: Rites.skinTiers }
     : ws ? { art: `<img src="${artPath(ws.id)}" alt="">`, name: ws.name + ' Wings', type: 'Wings Skin · MR', rar: 'MR', stats: ws.stats, note: `Exclusive to ${wr.name}: one of its ${Rites.wingsOf(wr).length} MR wings (${Rites.pct(Rites.oddsOf(wr).wingset / Rites.wingsOf(wr).length)} a pull). Wear them in Fashion (Wings); Wing Ascension raises them too.`, tier: Rites.wingTier(S, ws.id), max: Rites.wingTiers }
     : kind === 'pet' || kind === 'pearl' ? null
-    : kind === 'wings' ? { art: riteWingArt(rite, ''), name: rite.wingName + ' Wings', type: 'Wings Skin · ' + Rites.grandRar(rite), rar: Rites.grandRar(rite), stats: Rites.wingStatsOf(rite.wings), note: `Exclusive to ${rite.name}: the grand prize of this rite, yours for sure by pull ${fmt(Rites.grandAt)}.`, tier: Rites.wingTier(S, rite.wings), max: Rites.wingTiers }
+    : kind === 'wings' ? { art: riteWingArt(rite, ''), name: rite.wingName + ' Wings', type: 'Wings Skin · ' + Rites.grandRar(rite), rar: Rites.grandRar(rite), stats: Rites.wingStatsOf(rite.wings), note: `Exclusive to ${rite.name}: the grand prize of this rite, yours for sure by pull ${fmt(Rites.grandAt)} of one rite (the count starts again with the next).`, tier: Rites.wingTier(S, rite.wings), max: Rites.wingTiers }
     : { art: riteAuraArt(rite.id, ''), name: Rites.auras[rite.id], type: 'Aura · Mythic', rar: 'MR', stats: Rites.auraStats, note: `Exclusive to ${rite.name}. The worn aura glows under your feet; every owned aura gives its stats.`, tier: Rites.auraTier(S, rite.id), max: Rites.auraTiers };
   if (!it) return riteInfoDragon(kind);
   // Stars like the reference's Morphing card: a star needs copyNeed copies and adds dupStep (20%) of the first copy's stats.
@@ -1025,7 +1025,7 @@ function riteSteps() {
   if (rite.claim) return riteAcc();
   popup(`<div class="rt-pop"><h2>Rewards · ${rite.name}</h2><p>${Rites.milestones(rite).length ? 'This rite\'s own rewards, paid automatically as you reach them.' : 'This rite has no pull rewards of its own.'} Tickets for <b>${Rites.rite(v.ev.period + 1).name}</b> (the next rite) are claimed on the Wishwell.</p>
    <ol class="rt-steps">${Rites.milestones(rite).map(m => `<li class="${v.ev.got.includes(m.at) ? 'done' : v.ev.pulls >= m.at ? 'due' : ''}"><b>${m.at}</b><span>${riteStepText(m, rite)}</span><i>${v.ev.got.includes(m.at) ? '✓' : fmt(Math.max(0, m.at - v.ev.pulls)) + ' to go'}</i></li>`).join('')}<li class="${v.ev.grand ? 'done' : ''}"><b>${fmt(Rites.grandAt)}</b><span>${riteGrandName(rite)}, certain (if ${rite.pet ? 'it did' : 'they did'} not drop earlier)</span><i>${v.ev.grand ? '✓' : fmt(Math.max(0, Rites.grandAt - v.ev.pulls)) + ' to go'}</i></li></ol>
-   ${Rites.picksOpen(S) > 0 ? `<button class="primary" onclick="ritePick()">${denPlain}Choose your prize</button>` : ''}<button class="primary" onclick="go('wishwell')">${denPlain}Wishwell goals</button></div>`);
+   <p class="rt-over">The pull count starts at 0 again in every rite. Tickets and Rite Seals stay.</p>${Rites.picksOpen(S) > 0 ? `<button class="primary" onclick="ritePick()">${denPlain}Choose your prize</button>` : ''}<button class="primary" onclick="go('wishwell')">${denPlain}Wishwell goals</button></div>`);
 }
 // Accumulative Rewards pop-up (user photos of the reference's dragon gacha): rows by total pulls, Claim / Claimed.
 function riteAcc() {
@@ -1034,7 +1034,7 @@ function riteAcc() {
     return `<li class="${got ? 'done' : ok ? 'due' : ''}"><b>Pulls<small class="${ok ? 'ok' : ''}">${fmt(v.ev.pulls)}/${fmt(m.at)}</small></b><span>${riteStepText(m, rite)}</span>${got ? '<i class="ra-acck">Claimed</i>' : ok ? `<button class="ra-accb" onclick="riteClaim(${m.at})">${denPlain}Claim<b class="ra-accd"></b></button>` : `<button class="ra-accb off" disabled>${denPlain}Claim</button>`}</li>`; };
   popup(`<div class="rt-pop ra-accpop"><h2>Accumulative Rewards</h2><p>Pulls in ${rite.name} so far: <b>${fmt(v.ev.pulls)}</b>. Claim each reward when you reach it, before the rite ends.</p>
    <ol class="rt-steps ra-accl">${Rites.milestones(rite).map(row).join('')}<li class="${v.ev.grand ? 'done' : ''}"><b>Pulls<small class="${v.ev.pulls >= Rites.grandAt ? 'ok' : ''}">${fmt(v.ev.pulls)}/${fmt(Rites.grandAt)}</small></b><span>${riteGrandName(rite)}, certain (if it did not drop earlier)</span><i class="${v.ev.grand ? 'ra-acck' : ''}">${v.ev.grand ? 'Owned' : 'Auto'}</i></li></ol>
-   ${due.length > 1 ? `<button class="primary" onclick="riteClaim()">${denPlain}Claim all (${due.length})</button>` : ''}<button onclick="go('wishwell')">${denPlain}Wishwell goals</button></div>`);
+   <p class="rt-over">The pull count starts at 0 again in every rite. Tickets and Rite Seals stay.</p>${due.length > 1 ? `<button class="primary" onclick="riteClaim()">${denPlain}Claim all (${due.length})</button>` : ''}<button onclick="go('wishwell')">${denPlain}Wishwell goals</button></div>`);
 }
 function ritePick() {
   const v = Rites.state(S), own = S.reinaFashion?.wingSkins || [];
@@ -1093,7 +1093,7 @@ function riteRules() {
     [howPic('fashion-wing-28'), 'Pull for prizes', `${Rites.cost} tickets a pull, one free a day.`],
     [howPic('comp-rites-aura-moon'), 'Copies add stars', 'Wings, auras and orbs give stats for good.'],
     [uiIcon('gift'), 'Grand prize', `Certain at pull ${fmt(Rites.grandAt)} of a rite.`]],
-    'Wishwell pull goals give tickets for the next rite.',
+    'The pull count starts at 0 again in every rite.',
     [['4 rites', 'take turns'], [`${Rites.eventDays} days`, 'each'], ['Tickets', 'never expire']]);
 }
 

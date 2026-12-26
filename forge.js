@@ -297,7 +297,10 @@ function forgeEnchantView() {
     fgBig(piece, t, `<span class="fg-awlv">${lines.length ? 'Enchanted' : 'Enchant'}</span>`), fgRail(id => { const n = Forge.lines(S, id).length, best = Math.max(-1, ...Forge.lines(S, id).map(l => l[2])); return !Forge.tierOf(S, id) ? ['Empty', 'bad'] : n ? [Forge.grades[best].name, 'ok'] : ['None', '']; }, 'forgeEnchantView'),
     `<div class="fg-stones">${fgStone('enchantScroll', r.bagCount(S, 'enchantScroll'), cost)}</div>${fgButton(why, lines.length ? 'Reroll' : 'Enchant', 'fgEnchant()')}`);
 }
-function fgEnchant() { const had = Forge.lines(S, fgSlot).length; if (Forge.enchant(S, fgSlot)) { save(); const best = Math.max(...Forge.lines(S, fgSlot).map(l => l[2])); toast((had ? 'Rerolled' : 'Enchanted') + (best >= 2 ? ' · ' + Forge.grades[best].name + ' line!' : '.')); } forgeEnchantView(); }
+function fgEnchant(ok) {
+  const good = Forge.lines(S, fgSlot).filter(l => l[2] >= 2 && !l[3]);
+  if (good.length && !ok) return sureAsk('Reroll these lines?', [['lose', good.map(l => `${Forge.grades[l[2]].name} ${WonderGear.labels[l[0]] || l[0]}`).join(', ') + '.'], ['know', 'A locked line stays (+1 scroll).']], 'Reroll', () => fgEnchant(true));
+  const had = Forge.lines(S, fgSlot).length; if (Forge.enchant(S, fgSlot)) { save(); const best = Math.max(...Forge.lines(S, fgSlot).map(l => l[2])); toast((had ? 'Rerolled' : 'Enchanted') + (best >= 2 ? ' · ' + Forge.grades[best].name + ' line!' : '.')); } forgeEnchantView(); }
 function fgLock(i) { if (Forge.lock(S, fgSlot, i)) save(); forgeEnchantView(); }
 function forgeDeifyView() {
   if (typeof bagArtVars === 'function') bagArtVars();

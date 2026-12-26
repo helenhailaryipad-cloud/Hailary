@@ -710,10 +710,16 @@ function pcFireworks(n, start = .5) {
     return `<i class="pc-fw" style="left:${x}%;top:${y}%;--d:${d}s;--c:${col}"><b class="pc-fwt"></b><b class="pc-fwf"></b><b class="pc-fwb" style="box-shadow:${sh}"></b></i>`; }).join('');
 }
 // End the friendship: a card with both faces and a cracked friendship star, the count of friendships ended, "?" = the rules.
+// what ending costs, said on the card itself and not behind the "?"
+function pcEndRows() {
+  const v = S.pact || {}, lost = powerWithout({ pact: { ...v, p: null } }), open = [Pact.chestReady(S) && 'the friendship chest', Pact.annDue(S) > 0 && 'the anniversary gift', v.done?.length && v.fest === undefined && 'the Lantern Festival'].filter(Boolean);
+  return [['lose', `Friendship and Together bonus.${surePower(lost)}`], ...(open.length ? [['lose', `Not opened yet: ${open.join(', ')}.`]] : []), ['keep', 'Outfits, titles, coins, Love Lock. Warehouse items come back.'],
+    ['know', `No waiting. A new friendship costs ${fmt(Pact.rites[0].cost.pearls)} Moon Pearls and starts at stage 1.`]];
+}
 function pcEndAsk() {
   const m = pcMate(S.pact?.p), me = typeof reinaFaceUrl === 'function' && reinaFaceUrl() ? `<img class="portrait" src="${reinaFaceUrl()}" alt="">` : portrait('reina');
   popup(`<div class="pc-pop pc-endpop"><h3>End the friendship?</h3><div class="pc-endpair"><span class="pc-endface">${me}</span><i class="pc-endline"></i><span class="pc-endstar" aria-hidden="true"><span>✦</span><span>✦</span></span><i class="pc-endline"></i><span class="pc-endface">${pcFace(m)}</span></div>
-    <p class="pc-endname">${esc(S.name === 'REINA' ? 'Reina' : S.name)} and ${esc(pcName(m))}</p><p class="pc-endcount">Friendships ended: <span class="pc-endn">${(S.pact?.e || 0)}</span></p>
+    <p class="pc-endname">${esc(heroNm())} and ${esc(pcName(m))}</p><div class="sure-pop">${sureRows(pcEndRows())}</div>
     <div class="pc-acts"><button class="pc-lilac" onclick="$('#modal').close()">${denPlain}Keep it</button><button class="pc-gold" onclick="pcEnd()">${denPlain}End the friendship</button><button class="pc-endhelp" onclick="pcEndRules()" aria-label="Rules">${denPlain}?</button></div></div>`);
   $('#modal')?.classList?.add('bw-pop', 'pc-mpop');
 }

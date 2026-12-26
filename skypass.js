@@ -341,7 +341,7 @@ function skpChestBuy() {
 }
 function skpGoldAsk() {
   const th = SkyPass.theme(), v = SkyPass.read(S), L = SkyPass.level(v), all = SkyPass.rows.flatMap(r => r.gold);
-  skpPop(`<h2>Gold Feather Pass</h2><p class="skp-note">Opens the gold column of this season: two rewards on every level, the season's SR ${skpPainted() ? 'frame and bubble' : 'gown and bow'}. Levels you already reached pay at once${L ? ' (' + L + ' now)' : ''}. A Skyhoard Chest pays twice.</p>
+  skpPop(`<h2>Gold Feather Pass</h2><p class="skp-note">Opens the gold column of this season: two rewards on every level, the season's SR ${skpPainted() ? 'frame and bubble' : 'gown and bow'}. Levels you already reached pay at once${L ? ' (' + L + ' now)' : ''}. A Skyhoard Chest pays twice.</p><p class="skp-note"><b>Only for this season: it ends in ${skpClock(SkyPass.ends() - Date.now())}.</b> Rewards not claimed by then are gone.</p>
     <div class="skp-gains">${all.map(r => skpTiles(r, th)).join('')}</div>
     <button class="skp-price" onclick="skpGoldBuy()">${denPlain}${euro(SkyPass.goldEur)}</button>
     <p class="skp-small">Real-money payments are not connected in this prototype yet, so nothing is charged and nothing is given.</p>`);

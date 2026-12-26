@@ -25914,3 +25914,19 @@ html body[data-screen=siege] #stage #main .sg-bar small{background:#fffdf6e6;bor
 #modal.pc-whm .pc-whpop .pc-whgrid{grid-template-columns:repeat(auto-fill,66px);grid-auto-rows:66px;justify-content:center;align-content:start;max-height:46dvh}
 #modal.pc-whm .pc-whpop .pc-whc{width:66px;height:66px;aspect-ratio:auto}
 #stage #main .pc-give .pc-note b{color:#4a2a6a!important;text-shadow:none!important}
+
+/* What a step costs, said before it (sureAsk, 2026-12-26) */
+#stage #modal .sure-pop{display:block;text-align:left}
+#stage #modal .sure-pop h2{text-align:center;margin:2px 34px 12px;font:700 21px/1.2 Georgia,serif;color:#7a4a12}
+#stage #modal .sure-pop dl{margin:0;display:grid;gap:8px}
+#stage #modal .sure-pop dl>div{padding:9px 12px;border-radius:12px;background:#fffdf6;border:1px solid #ead9ae}
+#stage #modal .sure-pop dt{margin:0 0 2px;font:800 14px/1.2 Arial,sans-serif;color:#7a5a1c}
+#stage #modal .sure-pop dd{margin:0;font:400 16px/1.35 Arial,sans-serif;color:#40352a}
+#stage #modal .sure-pop .sure-lose{background:#fdf1ec;border-color:#ecc9ba}#stage #modal .sure-pop .sure-lose dt{color:#a8412a}
+#stage #modal .sure-pop .sure-keep{background:#f2f8ec;border-color:#cfe0bb}#stage #modal .sure-pop .sure-keep dt{color:#4a7a2a}
+#stage #modal .sure-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+#stage #modal .sure-acts button{min-height:46px;margin:0;padding:6px 10px;border-radius:14px;border:1px solid #cdbfe0;background:linear-gradient(#f7f2fd,#e6dcf4);color:#4c3a6b;font:800 16px/1.1 Arial,sans-serif;text-shadow:none;box-shadow:none}
+#stage #modal .sure-acts .sure-yes{border-color:#c9a24a;background:linear-gradient(#fff6d6,#f1d68c);color:#5a3d10}
+#stage #modal .rt-pop .rt-over{margin:8px 0;font:400 15px/1.35 Arial,sans-serif;color:#5a4630}
+.hs-room.hn .hs-info .hn-stay{margin-top:4px;font-weight:700;color:#7a4a12}
+#stage #modal .sure-pop dd+dd{margin-top:5px}

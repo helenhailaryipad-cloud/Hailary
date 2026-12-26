@@ -366,7 +366,10 @@ function glSmeltPop() {
   glPop(`<div class="gl-card"><h3>Smelt</h3><p class="gl-note">Spare glyphs from the bag turn into Glyph Dust (worn glyphs stay). Dust enhances the altar's slots.</p>
     <div class="gl-smelt">${[0, 1, 2].map(q => `<button class="gl-btn${n(q) ? '' : ' off'}" onclick="glSmeltQ(${q})">${denPlain}${Glyphs.quals[q].name}${q ? ' or below' : ''} · ${n(q)}<small>+${fmt(d(q))} dust</small></button>`).join('')}</div></div>`);
 }
-function glSmeltQ(q) { const us = Glyphs.upTo(S, q); if (!us.length) return; const d = Glyphs.smelt(S, us); save(); $('#modal').close(); showGlyphs(); toast('+' + fmt(d) + ' Glyph Dust'); }
+function glSmeltQ(q, ok) {
+  const us = Glyphs.upTo(S, q); if (!us.length) return;
+  if (q === 2 && !ok) return sureAsk('Smelt ' + us.length + ' glyphs?', [['lose', 'Every spare glyph up to Orange, better ones than you wear too.'], ['keep', 'Worn glyphs and Red ones.']], 'Smelt', () => glSmeltQ(q, true), { back: glSmeltPop });
+  const d = Glyphs.smelt(S, us); save(); $('#modal').close(); showGlyphs(); toast('+' + fmt(d) + ' Glyph Dust'); }
 function glSkillsPop() {
   const v = Glyphs.peek(S), cap = Glyphs.useCap(S);
   const rows = Glyphs.kinds.map(k => { const lv = v.sk?.[k.id] || 0, on = (v.use || []).includes(k.id), fx = Glyphs.skillFx(k.id, lv), nx = Glyphs.skillFx(k.id, Math.min(12, lv + 1));
