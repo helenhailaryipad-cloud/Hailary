@@ -164,7 +164,8 @@ const Yard = {
   projectDue(s, v) { return !this.open(v, v.p) && (this.full(v, v.p) || Object.keys(this.build(v.p).need).some(g => this.canBring(s, v, g) > 0)); },
   due(s, now = Date.now()) { const v = this.look(s, now); return [0, 1, 2, 3].some(k => this.doorDue(s, v, k)) || this.projectDue(s, v) || !!this.basket(v) || this.guestDue(v) || !this.praised(v) || (typeof Forage !== 'undefined' && Forage.left(s, now) > 0); },
   valid(v) {
-    if (v === undefined) return true; const int = (n, a, b) => Number.isSafeInteger(n) && n >= a && n <= b, obj = o => !!o && typeof o === 'object' && !Array.isArray(o), G = this.G(), good = g => G ? !!G.goods[g] : typeof g === 'string', four = (a, f) => Array.isArray(a) && a.length === 4 && a.every(f);
+    if (v === undefined) return true; if (v?.pt !== undefined && !(typeof v.pt === 'string' && /^d\d{1,3}$/.test(v.pt))) return false;   // pt = the pet that lives at home (none = her lead pet)
+    const int = (n, a, b) => Number.isSafeInteger(n) && n >= a && n <= b, obj = o => !!o && typeof o === 'object' && !Array.isArray(o), G = this.G(), good = g => G ? !!G.goods[g] : typeof g === 'string', four = (a, f) => Array.isArray(a) && a.length === 4 && a.every(f);
     const box = (o, need) => obj(o) && Object.entries(o).every(([g, n]) => g in need && int(n, 0, need[g]));
     return obj(v) && four(v.r, x => typeof x === 'string' && /^[a-z0-9]{0,16}$/.test(x)) && four(v.h, n => int(n, 0, 9999)) && four(v.hg, n => int(n, 0, this.hearts.length)) && obj(v.b)
       && Object.entries(v.b).every(([id, p]) => { const b = this.build(id); return !!b && obj(p) && box(p.m, b.need) && box(p.n, b.need) && int(p.at, 0, 1e6); }) && !!this.build(v.p) && int(v.pd, 0, 1e6) && int(v.d, 0, 1e6) && int(v.v, 0, 15) && int(v.k, 0, 1) && int(v.g, 0, 1) && (v.x === undefined || int(v.x, 0, 1e6)) && (v.c === undefined || int(v.c, 0, 3) && int(v.cd, 0, 1e6)) && (v.rs === undefined || Array.isArray(v.rs) && v.rs.length <= 9 && new Set(v.rs).size === v.rs.length && v.rs.every(x => x in this.rooms)) && (v.rm === undefined || this.hasRoom(v, v.rm))
@@ -209,7 +210,7 @@ let ydLifeT = 0;
 function ydLifeStart() { if (!ydLifeT) ydLifeT = setInterval(ydLife, 1000); }
 function ydLife() {
   if (screen !== 'yard') { clearInterval(ydLifeT); ydLifeT = 0; return; } if (document.hidden || typeof motionAllowed === 'function' && !motionAllowed()) return; const now = Date.now(), v = S.yard, R = (a, b) => a + Math.random() * (b - a);
-  if (ydView === 'shop') return; if (ydIn || ydView) { const w = ydW.g; if (w && document.querySelector('[data-w="g"]') && !w.to && now > w.next) ydSend('g', [ydView ? [Math.round(R(300, 640)), Math.round(R(1330, 1400))] : [ydFree(Math.round(R(200, 820))), Math.round(R(1190, 1290))]], () => { w.next = Date.now() + R(6e3, 13e3); }); return; }
+  if (ydView === 'shop') return; if (ydIn && !ydView) ydPetLife(now, R); if (ydIn || ydView) { const w = ydW.g; if (w && document.querySelector('[data-w="g"]') && !w.to && now > w.next) ydSend('g', [ydView ? [Math.round(R(300, 640)), Math.round(R(1330, 1400))] : [ydClear(R), Math.round(R(1190, 1290))]], () => { w.next = Date.now() + R(6e3, 13e3); }); return; }
   for (let k = 0; k < 4; k++) {
     const w = ydW['n' + k], [step, door] = YD_DOOR[k], key = 'n' + k; if (!w || w.to || now < w.next) continue; const q = Yard.askOf(v, k), rest = (a, b) => () => { w.next = Date.now() + R(a, b); };
     if (w.in) { w.in = 0; [w.x, w.y] = door; ydMoveEl(key); w.next = now + 9e3; setTimeout(() => { if (!w.to && !w.in) ydSend(key, [step, YD_HOUSE[k].slice(6)], rest(5e3, 12e3)); }, 450); continue; }
@@ -284,10 +285,10 @@ function ydWalk(e) {
   ydSend('me', ydWay(ydNow(ydW.me), ydLawn(x, y)));
 }
 // --- inside
-function ydEnter() { ydGetUp(); ydIn = true; ydView = ''; ydSel = -1; ydTab = 'place'; showYard(); }
-function ydLeave() { ydGetUp(); ydIn = false; showYard(); }
+function ydEnter() { ydGetUp(); ydPetOut(); ydIn = true; ydView = ''; ydSel = -1; ydTab = 'place'; showYard(); }
+function ydLeave() { ydGetUp(); ydPetOut(); ydIn = false; showYard(); }
 function ydSize(f, y) { return Yard.furn[f].wall ? Yard.furn[f].w : Yard.furn[f].w * (.74 + .5 * (y - 500) / 360); }
-function ydItem(f, i) { const F = Yard.furn[f[0]]; return `<div class="yd-f ${F.wall ? 'wall' : ''} ${i === ydSel ? 'on' : ''}" data-i="${i}" style="left:${f[1] / 10}%;top:${f[2] / 10}%;width:${ydSize(f[0], f[2]).toFixed(2)}%;z-index:${F.wall ? 1 : F.rug ? 2 : f[2]}" onpointerdown="ydGrab(event,${i})" onclick="event.stopPropagation()"><img ${f[3] ? 'class="fl"' : ''} src="${artPath('yard-f-' + f[0])}" alt="${F.name}" draggable="false">${f === ydRest ? ydRestArt(f) : ''}</div>`; }
+function ydItem(f, i) { const F = Yard.furn[f[0]]; return `<div class="yd-f ${F.wall ? 'wall' : ''} ${i === ydSel ? 'on' : ''}" data-i="${i}" style="left:${f[1] / 10}%;top:${f[2] / 10}%;width:${ydSize(f[0], f[2]).toFixed(2)}%;z-index:${F.wall ? 1 : F.rug ? 2 : f[2]}" onpointerdown="ydGrab(event,${i})" onclick="event.stopPropagation()"><img ${f[3] ? 'class="fl"' : ''} src="${artPath('yard-f-' + f[0])}" alt="${F.name}" draggable="false">${f === ydRest ? ydRestArt(f) : ''}${f === ydNest ? ydNestArt(f) : ''}</div>`; }
 // --- sitting, lying, playing: a tap on a sofa, a bed or the piano; she walks there and takes the place. The picture lives inside the piece, so it moves, turns and grows with it.
 // Only Reina has these pictures (yard-r-*: her green home dress); the painted classes keep walking.
 let ydRest = null, ydTuneT = 0, ydTuneN = 0;
@@ -299,10 +300,39 @@ function ydRestArt(f) {
 function ydFront(f) { return [Math.round(Math.max(90, Math.min(930, f[1] * 1.024))), Math.round(Math.max(790, Math.min(1310, f[2] * 1.536 + 26)))]; }
 function ydSeatGo(f) {
   if (!f || !ydCanRest(f[0]) || f === ydRest) return; ydGetUp();
-  ydSend('in', [ydFront(f)], () => { if (screen !== 'yard' || !ydIn || ydView || !S.yard?.f.includes(f)) return; ydRest = f; ydW.in.in = 1; ydMoveEl('in'); document.querySelector(`#ydMap .yd-f[data-i="${S.yard.f.indexOf(f)}"]`)?.insertAdjacentHTML('beforeend', ydRestArt(f)); ydMark(); ydTune(); ydAside(); });
+  ydSend('in', [ydFront(f)], () => { if (screen !== 'yard' || !ydIn || ydView || !S.yard?.f.includes(f)) return; ydRest = f; ydW.in.in = 1; ydMoveEl('in'); document.querySelector(`#ydMap .yd-f[data-i="${S.yard.f.indexOf(f)}"]`)?.insertAdjacentHTML('beforeend', ydRestArt(f)); ydMark(); ydTune(); ydAside(); if (ydW.p && !ydNest) ydW.p.next = Date.now() + 1500; });
 }
+// --- one of her pets lives here: it strolls, plays at the toy chest, naps in the Pet basket, sits down beside her when she rests; a stroke = a hop and a heart. Beauty only.
+let ydNest = null, ydPetNo = 0;   // the basket it lies in (the placed piece itself, never saved)
+function ydPets() { return petOrder(ITEMS.filter(p => p.type === 'dragon' && S.owned.includes(p.id))); }
+function ydPetId(v) { const l = S.owned.filter(id => item(id)?.type === 'dragon'); return l.includes(v.pt) ? v.pt : l.includes(S.dragon) ? S.dragon : l[0] || ''; }
+function ydPetPic() { const p = item(ydPetId(S.yard)); return p ? petPicture(p) : ''; }
+// in the basket: the pet, then the front of the basket once more over it
+function ydNestArt(f) { const c = f[3] ? ' fl' : ''; return `<img class="yd-nest${c}" style="left:${f[3] ? 55 : 45}%" src="${ydPetPic()}" alt="" draggable="false"><img class="yd-rim${c}" src="${artPath('yard-f-basket')}" alt="" draggable="false">`; }
+function ydPetOut() { const f = ydNest, w = ydW.p; ydNest = null; if (!w) return; if (f) { [w.x, w.y] = ydPetBeside(f); w.next = Date.now() + 5e3; } if (w.in) { w.in = 0; ydMoveEl('p'); } document.querySelectorAll?.('#ydMap .yd-nest,#ydMap .yd-rim').forEach(x => x.remove()); }
+function ydPetGo(f, stay = 26e3) {   // to its basket and in
+  const w = ydW.p; if (!w || !f || f === ydNest) return; ydPetOut();
+  ydSend('p', [ydFront(f)], () => { if (screen !== 'yard' || !ydIn || ydView || !S.yard?.f.includes(f)) return; ydNest = f; w.in = 1; ydMoveEl('p'); w.next = Date.now() + stay; document.querySelector?.(`#ydMap .yd-f[data-i="${S.yard.f.indexOf(f)}"]`)?.insertAdjacentHTML('beforeend', ydNestArt(f)); });
+}
+function ydPetBeside(f) { const [x, y] = ydFront(f), a = x < 512 ? 190 : -190; return [Math.max(110, Math.min(915, x + a)), Math.min(1300, y + 24)]; }
+function ydPetLife(now, R) {
+  const w = ydW.p, v = S.yard; if (!w || !document.querySelector?.('[data-w="p"]') || w.to || now < w.next) return; const rest = (a, b) => () => { w.next = Date.now() + R(a, b); };
+  if (ydNest) return ydPetOut();
+  if (ydRest) { const to = ydPetBeside(ydRest); if (Math.hypot(to[0] - w.x, to[1] - w.y) > 60) return ydSend('p', [to], () => { w.left = to[0] > ydFront(ydRest || v.f[0] || ['', 500, 700])[0] ? 1 : 0; ydMoveEl('p'); w.next = Date.now() + 15e3; }); w.next = now + 15e3; return; }
+  const k = Math.random(), nest = v.f.find(f => f[0] === 'basket'), toys = v.f.find(f => f[0] === 'toys'); if (nest && k < .34) return ydPetGo(nest);
+  if (toys && k < .6) return ydSend('p', [[Math.max(110, Math.min(915, ydFront(toys)[0] + (toys[1] < 500 ? 130 : -130))), ydFront(toys)[1]]], () => { ydPetHop(4); w.next = Date.now() + R(9e3, 14e3); });
+  ydSend('p', [[Math.round(R(150, 880)), Math.round(R(960, 1300))]], rest(5e3, 12e3));
+}
+function ydPetHop(n) { const el = document.querySelector?.('[data-w="p"]>img'); if (!el || typeof motionAllowed === 'function' && !motionAllowed()) return; el.style.animation = 'none'; void el.offsetWidth; el.style.animation = `yd-hop .46s ease-in-out ${n}`; setTimeout(() => { el.style.animation = ''; }, 460 * n + 60); }
+function ydPetTap(e) {
+  e?.stopPropagation?.(); const w = ydW.p; if (!w) return; if (!w.to) w.next = Date.now() + 6e3; ydPetHop(2); if (typeof WowAudio !== 'undefined') WowAudio.sfx('star');
+  const el = document.querySelector('[data-w="p"]'); el?.insertAdjacentHTML?.('beforeend', `<i class="yd-love" style="left:${38 + ydPetNo++ % 3 * 14}%">♥</i>`); setTimeout(() => el?.querySelector?.('.yd-love')?.remove(), 1500);
+}
+function ydPetPick(id) { if (!S.owned.includes(id)) return; ydState().pt = id; ydPetOut(); save(); showYard(); ydPetTap(); }
 // nobody stands in front of her while she rests: the guest steps to the free side
 function ydFree(x) { const c = ydRest ? ydRest[1] * 1.024 : 0; return !ydRest || Math.abs(x - c) > 260 ? x : c < 512 ? Math.round(700 + (x % 9) * 14) : Math.round(210 + (x % 9) * 14); }
+// a free place for the guest: beside her and the pet, not on top of them
+function ydClear(R) { const at = k => { const w = ydW[k]; return !w || w.in ? -999 : (w.path.at(-1) || w.to || [w.x])[0]; }, me = at('in'), pet = at('p'); let x = 500; for (let i = 0; i < 14; i++) { x = ydFree(Math.round(R(190, 830))); if (Math.abs(x - me) > 210 && Math.abs(x - pet) > 150) break; } return x; }
 function ydAside() { const g = ydW.g; if (!g || !document.querySelector?.('[data-w="g"]')) return; const to = g.path.at(-1) || g.to || [g.x, g.y], x = ydFree(to[0]); if (x !== to[0]) ydSend('g', [[x, 1250]], () => { g.next = Date.now() + 12e3; }); }
 function ydGetUp() {
   const f = ydRest, w = ydW.in; ydRest = null; ydTuneStop(); if (!w) return; if (f) [w.x, w.y] = ydFront(f); if (w.in) { w.in = 0; ydMoveEl('in'); } document.querySelectorAll?.('#ydMap .yd-rest,#ydMap .yd-air').forEach(x => x.remove());
@@ -318,14 +348,16 @@ function ydTune() {
 }
 function ydTuneStop() { if (!ydTuneT) return; clearInterval(ydTuneT); ydTuneT = 0; if (typeof WowAudio !== 'undefined') WowAudio.apply(); }
 function ydHomeView(v) {
+  if (ydNest && !v.f.includes(ydNest)) ydPetOut(); ydWalker('p', 770, 1240);
   if (ydRest && (!v.f.includes(ydRest) || !ydCanRest(ydRest[0]))) ydGetUp();
   ydWalker('in', 610, 1190); ydWalker('g', 380, 1250); for (const [w, x, y] of [[ydW.in, 610, 1190], [ydW.g, 380, 1250]]) if (w.y > 1310 || w.path.at(-1)?.[1] > 1310) { clearTimeout(w.tm); Object.assign(w, { x, y, to: null, path: [] }); }   // back from a visit, where the floor is longer
   const g = Yard.guest(v), ids = Object.keys(Yard.furn).filter(id => !Yard.furn[id].set), sp = Object.keys(Yard.furn).filter(id => Yard.spare(v, id) > 0), scroll = document.querySelector('.yd-tray')?.scrollLeft || 0;
   $('#main').innerHTML = `<section class="yd-page in" style="--yd-bg:url('${ydRoomArt(Yard.roomOf(v))}')"><div class="yd-top"><button class="yd-back" data-back aria-label="Back" onclick="ydLeave()">‹</button><div class="yd-rib">My home</div><button class="yd-q" aria-label="Rules" onclick="ydRules()">${denPlain}?</button></div>
     <div class="yd-map" id="ydMap" onclick="ydWalk(event)">${v.f.map(ydItem).join('')}${g >= 0 ? `<button class="yd-guest${Yard.guestDue(v) ? '' : ' met'}" data-w="g" style="${ydPct(...ydNow(ydW.g))};z-index:${ydZ(ydNow(ydW.g)[1])}" onclick="event.stopPropagation();ydGreet()">${denPlain}<i class="hit"></i><img src="${ydFig(v.r[g])}" alt=""><b>${ydName(v.r[g])} <small>${ydTag(v.r[g])}</small></b></button>` : ''}
-      ${ydWalkFig('in', pcHeroFig(), 'me')}</div>
-    <div class="yd-panel"><div class="yd-tabs"><button class="${ydTab === 'place' ? 'on' : ''}" onclick="ydTab='place';showYard()">${denPlain}Place</button><button class="${ydTab === 'make' ? 'on' : ''}" onclick="ydTab='make';showYard()">${denPlain}Make</button><button class="${ydTab === 'pier' ? 'on' : ''}" onclick="ydTab='pier';showYard()">${denPlain}Pier</button><button class="gold" onclick="ydShop()">${denPlain}Shop</button></div>
+      ${ydPetId(v) ? ydWalkFig('p', ydPetPic(), 'pet', '<b class="hit" onclick="ydPetTap(event)"></b>') : ''}${ydWalkFig('in', pcHeroFig(), 'me')}</div>
+    <div class="yd-panel"><div class="yd-tabs"><button class="${ydTab === 'place' ? 'on' : ''}" onclick="ydTab='place';showYard()">${denPlain}Place</button><button class="${ydTab === 'make' ? 'on' : ''}" onclick="ydTab='make';showYard()">${denPlain}Make</button><button class="${ydTab === 'pier' ? 'on' : ''}" onclick="ydTab='pier';showYard()">${denPlain}Pier</button><button class="${ydTab === 'pet' ? 'on' : ''}" onclick="ydTab='pet';ydSel=-1;showYard()">${denPlain}Pet</button><button class="gold" onclick="ydShop()">${denPlain}Shop</button></div>
       <div class="yd-tray" id="ydTray">${ydTab === 'make' ? ids.map(id => { const F = Yard.furn[id], n = v.own[id] || 0; return `<button class="yd-t" onclick="ydMakeCard('${id}')">${denPlain}<img src="${artPath('yard-f-' + id)}" alt=""><b>${F.name}</b><small>${F.gold ? fmt(F.gold) + ' gold' : '♥ gift'}${n ? ' · have ' + n : ''}</small></button>`; }).join('')
+      : ydTab === 'pet' ? ydPets().map(p => `<button class="yd-t${p.id === ydPetId(v) ? ' on' : ''}" onclick="ydPetPick('${p.id}')">${denPlain}<img src="${petPicture(p)}" alt=""><b>${esc(p.name)}</b>${p.id === ydPetId(v) ? '<small>lives here</small>' : ''}</button>`).join('') || '<p>Your first pet will live here.</p>'
       : ydTab === 'pier' ? [0, 1].map(i => `<div class="yd-pier"><b>${i ? 'Right side' : 'Left side'}</b>${v.o[i] ? `<button class="yd-t on" onclick="ydOut(${i},'')">${denPlain}<img src="${artPath('yard-f-' + v.o[i])}" alt=""><b>Take in</b></button>` : sp.filter(id => Yard.furn[id].out).map(id => `<button class="yd-t" onclick="ydOut(${i},'${id}')">${denPlain}<img src="${artPath('yard-f-' + id)}" alt=""><b>${Yard.furn[id].name}</b></button>`).join('') || '<p>Plant, bench, bird bath and neighbours’ gifts fit here.</p>'}</div>`).join('')
       : sp.length ? sp.map(id => `<button class="yd-t" onclick="ydPut('${id}')">${denPlain}<img src="${artPath('yard-f-' + id)}" alt=""><b>${Yard.furn[id].name}</b><small>×${Yard.spare(v, id)}</small></button>`).join('') : `<p>Everything is in its place. The shop has more.</p>`}</div>
       <div class="yd-acts" id="ydTools"></div></div></section>`;
@@ -333,6 +365,7 @@ function ydHomeView(v) {
 }
 function ydMark() {
   if (!ydIn) return; const v = S.yard, f = v.f[ydSel], t = $('#ydTools'); document.querySelectorAll?.('#ydMap .yd-f').forEach(x => x.classList.toggle('on', +x.dataset.i === ydSel)); if (!t) return;
+  if (ydTab === 'pet' && !f) return void (t.innerHTML = `<p>${v.f.some(x => x[0] === 'basket') ? 'Tap the basket: your pet goes to nap.' : (v.own.basket || 0) ? 'Place the Pet basket, your pet will nap there.' : 'Make a Pet basket, your pet will nap there.'}</p>`);
   t.innerHTML = f ? `${ydCanRest(f[0]) ? f === ydRest ? `<button onclick="ydGetUp();ydMark()">${denPlain}Get up</button>` : `<button onclick="ydSeatGo(S.yard.f[ydSel])">${denPlain}${{ sit: 'Sit down', lie: 'Lie down', play: 'Play' }[Yard.seats[f[0]][0]]}</button>` : ''}<button onclick="ydFlip()">${denPlain}Turn</button><button onclick="ydAway()">${denPlain}Put away</button>` : `<p>${v.f.length < Yard.guestAt ? `Place ${Yard.guestAt - v.f.length} more and neighbours come to visit.` : v.f.some(x => ydCanRest(x[0])) ? 'Drag to move. Tap a seat, a bed or the piano to use it.' : 'Move things with your finger.'}</p>`;
 }
 function ydPut(id) { const w = Yard.furn[id].wall; if (!Yard.place(S, id, w ? 250 + Math.random() * 60 : 300 + Math.random() * 400, w ? 370 : 600 + Math.random() * 200)) return toast(`Room for ${Yard.placeMax} things. Put one away first.`); ydSel = S.yard.f.length - 1; save(); showYard(); }
@@ -353,7 +386,7 @@ function ydUnderEl(e, all, i = -1) {
 function ydGrab(e, i) {
   e.preventDefault(); e.stopPropagation(); if (ydDrag) return; i = ydUnder(e, i); const el = $(`#ydMap .yd-f[data-i="${i}"]`), f = S.yard.f[i], [x, y] = ydSpot(e), d = ydDrag = { id: e.pointerId, dx: f[1] - x / 1.024, dy: f[2] - y / 1.536, x0: e.clientX, y0: e.clientY, moved: false }; ydSel = i; ydMark();
   const mv = q => { if (q.pointerId !== d.id) return; if (!d.moved && Math.hypot(q.clientX - d.x0, q.clientY - d.y0) < 7) return; const [a, b] = ydSpot(q); d.moved = true; Yard.shift(S, i, a / 1.024 + d.dx, b / 1.536 + d.dy); el.style.left = f[1] / 10 + '%'; el.style.top = f[2] / 10 + '%'; el.style.width = ydSize(f[0], f[2]) + '%'; if (!Yard.furn[f[0]].wall && !Yard.furn[f[0]].rug) el.style.zIndex = f[2]; };
-  const up = q => { if (q.pointerId !== d.id) return; ydDrag = null; removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); if (d.moved) save(); else if (q.type === 'pointerup') ydSeatGo(f); };
+  const up = q => { if (q.pointerId !== d.id) return; ydDrag = null; removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); if (d.moved) save(); else if (q.type === 'pointerup') f[0] === 'basket' ? f === ydNest ? (ydPetOut(), ydPetTap()) : ydPetGo(f) : ydSeatGo(f); };
   addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
 }
 function ydMakeCard(id) {
@@ -403,7 +436,7 @@ function ydRoomBuy(id) { if (!Yard.roomBuy(S, id)) return; save(); $('#modal').c
 function ydLives(v, k) {
   const who = v.r[k]; if (!/^hero/.test(who)) return Yard.lives(who, k); let y = null; try { y = JSON.parse(localStorage.getItem(Heroes.slotKey(+who.slice(4))) || 'null')?.yard; } catch { } return y && Yard.valid(y) ? { list: y.f, room: Yard.roomOf(y), real: 1 } : { list: [], room: 'home', real: 1 };
 }
-function ydVisitHome(k) { ydGetUp(); $('#modal').close?.(); ydView = 'v' + k; if (ydW.in) { clearTimeout(ydW.in.tm); Object.assign(ydW.in, { x: 610, y: 1390, to: null, path: [] }); } if (ydW.g) { clearTimeout(ydW.g.tm); Object.assign(ydW.g, { x: 400, y: 1350, to: null, path: [], next: Date.now() + 5e3 }); } showYard(); }
+function ydVisitHome(k) { ydGetUp(); ydPetOut(); $('#modal').close?.(); ydView = 'v' + k; if (ydW.in) { clearTimeout(ydW.in.tm); Object.assign(ydW.in, { x: 610, y: 1390, to: null, path: [] }); } if (ydW.g) { clearTimeout(ydW.g.tm); Object.assign(ydW.g, { x: 400, y: 1350, to: null, path: [], next: Date.now() + 5e3 }); } showYard(); }
 function ydVisitBack() { ydView = ''; showYard(); }
 const YD_NEW = ['Look, this is new!', 'I bought it this week.', 'Do you like my new one?'];
 function ydVisitView(v, k) {

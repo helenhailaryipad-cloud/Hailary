@@ -6946,3 +6946,5 @@ User: "sit on the sofa, lie in bed, play the piano" (three paid pictures, agreed
 - The piano plays our own small waltz (`YD_TUNE`, `WowAudio.piano`, volume of the sound effects; the music waits).
 - Art: `art-source/yard/rest-{sit,lie,play}.png` -> `yard-r-*` (`build-yard-art.py rest`): Reina in a green home dress, whatever she wears outside. The five painted classes have no such pictures (three paid ones each), they only walk.
 - `build-yard-art.py`: `nook` = pieces whose white haze between leaves and wickerwork is cut out too (Seaside partly, Forest all).
+- A pet lives there too (same day, user: "yes, the pet at home"; no new pictures): tab Pet = which of her pets (optional `S.yard.pt`, else her lead pet). It strolls, plays at the Toy chest, naps in the Pet basket (`ydNest`; the front rim of the basket is
+  drawn once more over it, `.yd-rim`), sits down beside her when she rests; a tap = hop and heart; a tap on the basket sends it to nap or calls it out. No power, no duty, nothing to miss. The guest keeps clear of both (`ydClear`).

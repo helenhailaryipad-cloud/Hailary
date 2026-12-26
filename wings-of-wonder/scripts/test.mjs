@@ -3965,3 +3965,9 @@ vm.runInContext(`{
  Y.away(S,0);showYard();if(ydRest||ydW.in.in||ydTuneT||$('#main').innerHTML.includes('yard-r-'))throw Error('Piece gone, she stands');ydRest=S.yard.f[0];ydW.in.in=1;ydLeave();if(ydRest||ydW.in.in)throw Error('Leaving');
  S.hero={cls:'saber'};if(ydCanRest('bed'))throw Error('Only Reina has these pictures');S=defaults();
 }`,context);console.log('PASS She sits, sleeps and plays the piano at home');
+vm.runInContext(`{
+ // a pet lives at home: her lead pet unless she picks another one she owns; the basket keeps it, nothing but the choice is saved
+ S=defaults();const v=Yard.state(S,Date.now(),['nyra','kael','pip','vesper']);if(ydPetId(v)!==S.dragon)throw Error('Lead pet');S.owned.push('d21');screen='yard';ydEnter();ydPetPick('d21');if(S.yard.pt!=='d21'||ydPetId(S.yard)!=='d21'||!valid(S))throw Error('Pick');ydPetPick('d44');if(S.yard.pt!=='d21')throw Error('Not hers');
+ S.yard.own.basket=1;Yard.place(S,'basket',300,700);ydNest=S.yard.f.at(-1);ydW.p.in=1;ydTab='pet';showYard();const h=$('#main').innerHTML;if(!h.includes('yd-nest')||!h.includes('yd-rim')||!h.includes('lives here'))throw Error('In the basket');Yard.away(S,S.yard.f.length-1);showYard();if(ydNest||ydW.p.in)throw Error('Basket gone');
+ for(const pt of ['x','d',5,'d12345'])if(Yard.valid({...S.yard,pt}))throw Error('Bad pet '+pt);S.owned=S.owned.filter(x=>x!=='d21');if(ydPetId(S.yard)==='d21')throw Error('Pet not owned');ydTab='place';ydLeave();S=defaults();
+}`,context);console.log('PASS A pet lives at home');
