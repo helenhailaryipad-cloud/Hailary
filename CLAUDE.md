@@ -6978,6 +6978,13 @@ User photos from her iPad (13 inch, 2752 x 2064, page about 1376 x 946 lying): b
 
 ## The home dock is our own (2026-12-26)
 User: "the order of the icons at the very bottom is the same as in the other game; it should not be". `homeDock()` (app.js): two open golden wings (`dock-tip`, `dock-band`) and in the middle a ring (`dock-ring`) with the hero's real face, caption "Hero" (opens Character).
-Left wing Pet, Companion, Skin; right wing Bag, Expedition, Forge (user's drawing, same day: More and Expedition changed places); one line, height `--wdh`. Art `art-source/ui/dock-wing.png`, `scripts/build-dock.py`; CSS block "The home dock". Pet Siege's bar has its own order too: Quests, Points, Rewards, Ranking, Report, Rules.
+Left wing Pet, Companion, Skin; right wing Bag, Fashion, Forge; one line, height `--wdh`. Art `art-source/ui/dock-wing.png`, `scripts/build-dock.py`; CSS block "The home dock". Pet Siege's bar has its own order too: Quests, Points, Rewards, Ranking, Report, Rules.
 More stands in the right column under Fishing; its menu opens beside it (`drawerPlace`, four a row, a tap anywhere else closes it); the right column stays when the left icons are folded.
 RULE: never keep the reference's order or grouping of buttons either; first comes what the player does, last the rules.
+
+## Home on the main screen, games to the right, her size in the sky (2026-12-26)
+User: "'The Yard' does not sound good, perhaps Home; bring it out to the main menu, next to the farm; Expedition can go; the games to the right side" and "when Reina flies up to the islands she is three times bigger than the player who stands there".
+- The Yard is shown as "Home" everywhere (code ids `yard`, `Yard`, `yd` stay; her own house inside = "My house"). Bottom left column of home: Garden, Home, Challenge. Garden and Home lead to each other (`.gd-tohome`, the Garden button at Home).
+- Right column: Fishing, More, Games, Cloud War. Moonpool stands with the events on the left. Expedition is in More (two rewarded battles EVERY day), Fashion left More for the dock (no duplicates); More has three full rows of four.
+- `Stroll.sizeAt(y, g)`: in the sky a figure grows smaller with the height, beside an island it is as big as whoever stands there (numbers follow `LiveFig.isles`: change both together). Live players the same.
+

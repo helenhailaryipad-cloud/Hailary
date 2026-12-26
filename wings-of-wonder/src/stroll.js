@@ -18,6 +18,12 @@ const Stroll = {
   toward(p, tx, ty, g) { const dx = tx - p.x, dy = (ty - p.y) / .8, d = Math.hypot(dx, dy); if (d < g.sp * .02) return [0, 0]; const k = Math.min(1, d / (g.sp * .22)) / d; return [dx * k, dy * k]; },
   ground(y, g) { return Math.max(y, g.floor); },   // where her shadow is: above the far edge of the circle she is in the sky
   scaleAt(y, H) { return 1 + y / H * 2; },         // nearer = bigger (the perspective of the painted floor)
+  // Her size where she is (2026-12-26, owner: "at the islands she is three times bigger than the player who stands there"): on the ground the floor's perspective, in the sky she grows smaller with the height,
+  // so that beside an island she is as big as whoever stands on it (sizes and heights = LiveFig.isles). g = {left, right, floor, H, B}
+  sizeAt(y, g) {
+    const k = this.scaleAt(this.ground(y, g), g.H), h = (g.floor - y) / g.B; if (!(h > 0)) return k; const wide = g.right - g.left > g.B * 1.45, a = wide ? [1.05, .56, 1.87, .45] : [1.18, .41, 1.95, .38];
+    if (h >= a[0]) return a[1] + (a[3] - a[1]) * Math.min(1, (h - a[0]) / (a[2] - a[0])); const t = h / a[0], e = t * t * (3 - 2 * t); return k + (a[1] - k) * e;
+  },
   // The camera: never past the edge of the painting.
   view(c, W, H) { c.z = Math.max(1, Math.min(this.zoomMax, c.z)); const w = W / 2 / c.z, h = H / 2 / c.z; c.x = Math.max(w, Math.min(W - w, c.x)); c.y = Math.max(h, Math.min(H - h, c.y)); return c; },
   clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
@@ -76,7 +82,7 @@ function strollMove(ev) {
 function strollUp(ev, off) {
   if (!strollTouch.delete(ev.pointerId)) return; if (strollPinch) { if (strollTouch.size < 2) { strollPinch = null; strollTouch.clear(); strollZoomKeep(); } return; }
   const me = strollPress; if (!me || !off && ev.pointerId !== me.id) return; clearTimeout(me.hold); strollPress = null; if (!off) strollHint(true); strollP.stick = null; strollQuiet = Date.now(); if (me.on || off || ev.type === 'pointercancel') return;
-  const g = strollGeo, p = strollP; if (!g) return; const [x, y] = strollWorld(me.x, me.y), hit = q => x > q[0] && x < q[2] && y > q[1] && y < q[3], k = Stroll.scaleAt(Stroll.ground(p.y, g), g.H), hx = g.x0 + p.x, fy = g.y0 + p.y, H = g.B * k * (currentMount() ? 1.3 : 1);
+  const g = strollGeo, p = strollP; if (!g) return; const [x, y] = strollWorld(me.x, me.y), hit = q => x > q[0] && x < q[2] && y > q[1] && y < q[3], k = Stroll.sizeAt(p.y, g), hx = g.x0 + p.x, fy = g.y0 + p.y, H = g.B * k * (currentMount() ? 1.3 : 1);
   if (Math.abs(x - hx) < H * (currentMount() ? .4 : .2) && y < fy + 6 && y > fy - H * 1.02) { if (p.jump < 0) p.jump = 0; return; } const h = [...(sc.hits || [])].reverse().find(e => hit(e.box)); if (h) { h.act(); return; }
   p.self = false; p.target = [Stroll.clamp(x - g.x0, g.l, g.r), Stroll.clamp(y - g.y0, g.t, g.b)]; p.mark = [g.x0 + p.target[0], g.y0 + p.target[1], sc.t];
 }
