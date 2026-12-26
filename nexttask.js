@@ -60,13 +60,8 @@ globalThis.NextTask = NextTask;
 
 // NEXTTASK_UI
 // Gear before the next fight: better pieces lying in the bag, then worn gear far behind her level that she can afford to enhance.
-const GEAR_LAG = .6, GEAR_STEPS = 10, GEAR_FULL = 70, GEAR_GAIN = .02, PET_LAG = .2, HALL_MANY = 4, HALL_REST = 20 * 6e4;   // the bag holds 80 pieces; past that a drop turns into a crystal
-// Many upgrades waiting in the Upgrade Hall: one look there, then twenty minutes of peace
-function hallStep() {
-  if (typeof hallEntries !== 'function' || Date.now() - hallSeenAt < HALL_REST) return null;
-  const n = hallEntries().filter(x => x.due && !hallLocked(x)).length;
-  return n < HALL_MANY ? null : { kind: 'power', text: n + ' upgrades are ready', sub: 'Upgrade Hall', art: 'tool-upgrade', go: "hallTab='ready';go('powerHall')" };
-}
+const GEAR_LAG = .6, GEAR_STEPS = 10, GEAR_FULL = 70, GEAR_GAIN = .02, PET_LAG = .2;   // the bag holds 80 pieces; past that a drop turns into a crystal
+// No "N upgrades are ready" line: the Upgrade button in the middle of the dock carries the flame (user 2026-12-26: no duplicates)
 function gearStep() {
   const better = typeof gearBetter === 'function' ? gearBetter() : 0;
   if (better && gearBetterGain >= GEAR_GAIN) return { kind: 'power', text: 'Put on better gear', sub: better + (better > 1 ? ' stronger pieces' : ' stronger piece') + ' in your bag', art: 'hud-bag', go: "cityBagFilter='Common';go('cityBag')" };
@@ -76,9 +71,9 @@ function gearStep() {
   if (lead && typeof hallPetFeed === 'function' && WonderGear.petLevel(S, lead) < level() * PET_LAG && hallPetFeed(5)) return { kind: 'power', text: 'Feed your pet', sub: 'It fights beside you', art: 'forge-petTreat', go: "petMode='Feeding';go('cityPet')" };
   if (typeof fgEnhPiece !== 'function' || typeof forgeGo !== 'function') return null;
   const r = WonderGear, low = r.slots.map(x => fgEnhPiece(x.id)).filter(p => p && !fgEnhWhy(p)).sort((a, b) => (a.enhance || 0) - (b.enhance || 0))[0];
-  if (!low) return hallStep();
+  if (!low) return null;
   const c = r.cost(low, 'enhance'), m = r.state(S).materials || {};
-  if ((low.enhance || 0) >= Math.min(r.enhanceCap(low) - 5, level() * GEAR_LAG) || (S.gold || 0) < c.gold * GEAR_STEPS || (m.stone || 0) < c.stone * GEAR_STEPS) return hallStep();
+  if ((low.enhance || 0) >= Math.min(r.enhanceCap(low) - 5, level() * GEAR_LAG) || (S.gold || 0) < c.gold * GEAR_STEPS || (m.stone || 0) < c.stone * GEAR_STEPS) return null;
   return { kind: 'power', text: 'Enhance your gear', sub: 'Stronger in one tap', art: 'hud-forge', go: "forgeGo('Forge','Enhance')" };
 }
 function nextTaskNow() {

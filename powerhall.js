@@ -16,7 +16,6 @@ function hallPetFeed(n) {
   const W = WonderGear;
   return W.petTeam(S).slice(0, 3).some(id => { if (!id) return false; const c = W.petFeedCost(S, id); return W.petLevel(S, id) < W.petCapOf(S, id) && S.gold >= c.gold * n && W.bagCount(S, 'petTreat') >= c.treats * n; });
 }
-let hallSeenAt = 0;
 function hallEntries() {
   const W = WonderGear, d = (n, f) => f, pets = () => hallTry(() => W.petTeam(S).filter(Boolean).length);
   const list = [
@@ -74,7 +73,7 @@ function hallCard(e) {
   return `<button class="ph-card${e.due ? ' due' : ''}" onclick="${e.act.replace(/"/g, '&quot;')}">${denPlain}<span class="ph-pic"><img src="${artPath(e.pic)}" alt=""></span><b>${e.name}</b>${e.sub ? `<small>${e.sub}</small>` : ''}${e.due ? '<i class="ph-dot"></i>' : ''}</button>`;
 }
 function showPowerHall() {
-  hallOn = true; hallSeenAt = Date.now();
+  hallOn = true;
   const all = hallEntries(), open = all.filter(e => !hallLocked(e)), ready = open.filter(e => e.due);
   if (hallTab === 'ready' && !ready.length) hallTab = 'gear';
   const rows = hallTab === 'ready' ? ready : all.filter(e => e.tab === hallTab).sort((a, b) => hallLocked(a) - hallLocked(b));
