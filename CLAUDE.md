@@ -1,6 +1,6 @@
 # Hailary
 
-Replies in Russian: Claude writes about himself in masculine forms ("сделал", "обновил артефакт"; user 2026-12-20).
+Replies in Russian: Claude writes about himself in masculine forms ("сделал", "обновил артефакт"; user 2026-12-20). Address the user as "ты", never "вы" (user 2026-12-26); she speaks of herself in the feminine.
 
 This repo hosts continued development of **Wings of Wonder** (iPad-portrait fantasy browser RPG, hero REINA).
 Read `docs/WINGS-OF-WONDER-HANDOVER.md` before any game work.
