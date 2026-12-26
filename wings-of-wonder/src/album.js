@@ -252,7 +252,7 @@ function showAlbumFish() {
   albumShell(`<div class="al-head"><strong>Moonwater Fish</strong><span>${caught}/${F.species.length} discovered</span><button class="al-q" onclick="albumFishOpen('')" aria-label="Fish Journal">${alPlain()}📖</button></div>
     <div class="al-grid">${cards}</div>
     <div class="al-panel"><div class="al-pl"><p class="al-pn">${esc(fish.name)}</p><ul class="al-stats"><li><span>${esc(fish.water)}</span></li><li><span>${b.label} per catch</span><b>+${b.amount}</b></li><li><span>Caught</span><b>${r ? r.count : 0}</b>${r ? `<em>best ${r.kg} kg</em>` : ''}</li><li><span>${b.label} now</span><b>+${fmt((r ? r.count : 0) * b.amount)}</b></li></ul></div>
-    <div class="al-pr"><button class="al-asc" onclick="albumFishOpen('${fish.id}')">${alPlain()}Fish card</button><button class="al-asc al-go" onclick="go('fishing')">${alPlain()}Go fishing</button></div></div>
+    <div class="al-pr"><button class="al-asc" onclick="albumFishOpen('${fish.id}')">${alPlain()}Fish card</button><button class="al-asc" onclick="fishSwapPop()">${alPlain()}Swap fish</button><button class="al-asc al-go" onclick="go('fishing')">${alPlain()}Go fishing</button></div></div>
     <div class="al-pages al-pager"><button onclick="albumFishGo(-1)">${alPlain()}‹</button><span>Page ${albumFishPage + 1} / ${n}</span><button onclick="albumFishGo(1)">${alPlain()}›</button></div>`);
 }
 function albumNextLine(sid, id) {

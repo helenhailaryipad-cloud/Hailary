@@ -75,6 +75,8 @@ const Schedule = {
       out.push({ id: 'hunt', name: 'Shadow Hunt boss', every: 'a new boss every Monday', art: 'hunt-lair', go: "go('cityContest')", now: Hunt.boss(wk).name, ends: e, next: [{ name: Hunt.boss(wk + 1).name, at: e }] }); }
     if (typeof SkyPass !== 'undefined') { const op = SkyPass.open(now), e = SkyPass.ends(now);
       out.push({ id: 'pass', name: 'Sky Pass', every: 'with every second Star Rites', art: 'skypass-chest', go: "go('skyPass')", now: op ? 'Running' : 'Resting', ends: e, next: [{ name: op ? 'Resting' : 'Running', at: e }] }); }
+    if (typeof Holiday !== 'undefined' && typeof Season !== 'undefined') { const id = Holiday.running(now)[0], ev = id && Holiday.event(id);
+      if (ev) { const e = Season.ends(ev, now), nx = Holiday.running(e + 1e3)[0]; out.push({ id: 'fair', name: 'Holiday fair', every: 'three small tasks a day', art: ev.items.length ? 'left-' + id : 'left-xmas', go: "seasonOpen('schedule')", now: ev.name, ends: e, next: nx ? [{ name: Holiday.event(nx).name, at: e }] : [] }); } }
     return out;
   },
   // server time HH:MM from minutes or a timestamp

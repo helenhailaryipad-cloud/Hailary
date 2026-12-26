@@ -110,20 +110,23 @@ function ssPic(id) { const it = Season.items[id]; return it.kind === 'dress' && 
 function ssKind(k) { return { dress: 'Costume', mount: 'Mount', wings: 'Wings' }[k] || k; }
 function ssStats(k) { return Object.entries(Season.itemStats[k] || {}).map(([s, n]) => (WonderGear.labels?.[s] || s) + ' +' + fmt(n)).join(' · '); }
 function showSeason() {
-  const S2 = Season, e = S2.current(), now = Date.now();
+  const S2 = Season, now = Date.now(), H = typeof Holiday === 'undefined' ? null : Holiday, fairs = H ? H.running(now) : [], all = S2.active(now).filter(x => x.items.length || fairs.includes(x.id));
+  if (H) fairRoll();
+  const e = all.find(x => x.id === S2.tab) || all[0]; if (e) S2.tab = e.id;
   if (!e) {
-    const next = S2.events.filter(x => x.items.length).map(x => x.name + ' · ' + x.sub).join(', ');
-    $('#main').innerHTML = `<section class="hol-room"><div class="hol-top"><button class="hol-back" data-back onclick="ssBack()" aria-label="Back">‹</button><h2>Holiday Shop</h2></div><p class="hol-closed">The Holiday Shop opens for every holiday. Coming: ${esc(next)}.</p>${ssCalendar()}</section>`; return;
+    const day = x => { const t = S2.start(x, now); return t > now ? t : Date.UTC(new Date(now).getUTCFullYear() + 1, x.from[0] - 1, x.from[1]); }, nx = S2.events.filter(x => x.items.length || H?.kinds[x.id]).sort((a, b) => day(a) - day(b))[0];
+    $('#main').innerHTML = `<section class="hol-room"><div class="hol-top"><button class="hol-back" data-back onclick="ssBack()" aria-label="Back">‹</button><h2>Holiday Fair</h2></div><p class="hol-closed">The next fair is ${esc(nx.name)}: it opens on ${sureDay(day(nx))}.</p>${ssCalendar()}</section>`; return;
   }
-  const pack = S2.weekly(e, now), pw = S2.why(S, 'pack', now), open = S2.open(now);
+  const fair = fairs.includes(e.id) && (fairView === 'fair' || !e.items.length), pack = S2.weekly(e, now), pw = S2.why(S, 'pack', now), open = all;
   const tabs = open.length > 1 ? `<div class="hol-tabs">${open.map(x => `<button class="${x.id === e.id ? 'on' : ''}" style="--h1:${x.hue}" onclick="Season.tab='${x.id}';showSeason()">${denPlain}${esc(x.sub)}</button>`).join('')}</div>` : '';
   const card = id => { const it = S2.items[id], w = S2.why(S, id, now); return `<div class="hol-item${w === 'Owned' ? ' got' : ''}"><span class="hol-art k-${it.kind}">${ssPic(id)}</span><b>${esc(it.name)}</b><small>${ssKind(it.kind)}${it.hair && !(typeof heroPainted === 'function' && heroPainted()) ? ' + matching hair' : ''} · ${ssStats(it.kind)}</small><button ${w ? 'disabled' : ''} onclick="ssAsk('${id}')">${denPlain}${w === 'Owned' ? 'Owned ✓' : w || ssEur(it.eur)}</button></div>`; };
-  $('#main').innerHTML = `<section class="hol-room" style="--h1:${e.hue};--h2:${e.hue2}">
+  $('#main').innerHTML = `<section class="hol-room" style="--h1:${e.hue || '#b5762a'};--h2:${e.hue2 || '#4a9a6a'}">
    <div class="hol-top"><button class="hol-back" data-back onclick="ssBack()" aria-label="Back">‹</button><h2>${esc(e.name)}</h2><span class="hol-time">Ends in ${ssLeft(S2.ends(e, now))}</span></div>
-   ${tabs}<div class="hol-banner"><img src="${artPath('season-' + e.id)}" alt=""><p>${esc(e.sub)} · buy it and wear it at once. Every item is yours for good.</p></div>
+   ${tabs}${fairs.includes(e.id) && e.items.length ? `<div class="hol-tabs fair-tabs"><button class="${fair ? 'on' : ''}" style="--h1:${e.hue}" onclick="fairView='fair';showSeason()">${denPlain}The fair</button><button class="${fair ? '' : 'on'}" style="--h1:${e.hue}" onclick="fairView='shop';showSeason()">${denPlain}Shop</button></div>` : ''}
+   ${fair ? fairHtml(e.id) : `<div class="hol-banner"><img src="${artPath('season-' + e.id)}" alt=""><p>${esc(e.sub)} · buy it and wear it at once. Every item is yours for good.</p></div>
    ${pack ? `<div class="hol-pack"><h3>Pack of the week <small>changes in ${ssLeft(S2.weekEnds(e, now))}</small></h3><div class="hol-prow">${pack.ids.map(id => `<span class="hol-art k-${S2.items[id].kind}">${ssPic(id)}</span>`).join('<i>+</i>')}</div><p>${pack.ids.map(id => esc(S2.items[id].name)).join(' + ')}</p><div class="hol-pbuy"><s>${ssEur(pack.full)}</s><button ${pw ? 'disabled' : ''} onclick="ssAsk('pack')">${denPlain}${pw ? pw + ' ✓' : ssEur(pack.eur)}</button></div></div>` : ''}
    <div class="hol-grid">${e.items.map(card).join('')}</div>
-   <p class="hol-note">Holiday items are never in Star Rites. Their stats are small; the joy is big. The shop comes back next year.</p>
+   <p class="hol-note">Holiday items are never in Star Rites. Their stats are small; the joy is big. The shop comes back next year.</p>`}
    ${ssCalendar()}
   </section>`;
 }

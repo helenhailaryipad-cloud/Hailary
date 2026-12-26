@@ -6897,4 +6897,15 @@ User's list in four difficulty groups ("start with Clouds, guilds, unions, the p
   counters, four steps each, goals per head, every step pays guild coins + fund + a chest). `S.gfeast`, `S.gdeeds`. Buttons on Guild Info (`glfButtons`).
 - Guild Beast rises again: Calm, Fierce, Ancient (`guildBeastLevels`, share of the first health the whole guild must have dealt); every level reached pays everyone who struck (`g.bst` = extra levels paid today).
 - Hunter's Pick (`HunterPick`): every 20 guardians (sweeps too) she chooses one rare thing; never expires. `S.hpick`.
-Not built yet from the list: a lasting pupil / mentor pair, swapping fish, own quests for the holidays, professions beside the cook.
+Not built yet from the list: professions beside the cook.
+
+## Mentor and pupil, swapping fish, holiday fairs (2026-12-26)
+The last three medium items of the user's list. No new pictures. Placeholders.
+- `src/mentor.js` (`Mentor`, CSS `.mtr-*`): third tab of Ally Help (`allyTab='mentor'`, "My mentor" below hero Lv. 100, "My pupil" from 100). Once a UTC day the partner wants to do one thing (`asks`, counted by trailTick; only things that can
+  still be done at any hour, so no quiz), then she picks the lesson Courage / Kindness / Wisdom and is paid. A pupil (eight AI newcomers, arena-fig faces, three to choose from a week) graduates after 12 lessons as Ranger / Healer / Scholar by the
+  lessons given; the last six graduates send a parcel every Monday (up to four weeks wait). Leaving a pupil asks first (`sureAsk`). `S.mentor`.
+- `src/fishswap.js` (`FishSwap`, `.fsw-*`): three AI friends a day each want a fish she has twice and give one she lacks, one for one; her last fish of a kind stays. The day's offers are written into the save at the first look. Buttons at the lake
+  ("Swap fish" in fishing.html) and in the album's fish tab. `S.fswap`.
+- `src/holiday.js` (`Holiday`, `.fair-*`): every holiday of the Holiday Shop calendar has a fair: the season screen has two tabs, The fair | Shop. The holiday picture stands at dusk; three tasks a day (seven per holiday, own names) give a light each,
+  she picks a colour and taps the place, all three = a friend hangs one too; the picture grows bright. Presents at 3 / 7 / 12 / 18 / 24 lights (frame and bubble of the holiday's SR / SSR theme, items, prisms). Lights wait; after the holiday reached presents are
+  given by themselves (`fairRoll`) and the picture goes into the festival album. Holidays without shop items have a fair too (place paintings). A new holiday: `Season.events` + `Holiday.kinds` (theme, shape, colours, seven task names). `S.hol`.

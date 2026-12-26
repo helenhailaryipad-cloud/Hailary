@@ -186,9 +186,10 @@ function showAllyHelp() {
   if (allyPlay && !allyPlay.done) { allyFightView(); return; }
   allyStop();
   const c = AllyHelp.ctx(), v = AllyHelp.state(S, Date.now(), c.lv, c.tier), left = AllyHelp.paidLeft(S), badges = AllyHelp.badges(S);
-  const tabs = `<div class="ah-tabs">${[['board', 'Help Board', AllyHelp.due(S)], ['shop', "Helper's Exchange", AllyHelp.shopDue(S)]].map(([k, n, d]) => `<button class="${allyTab === k ? 'on' : ''}" onclick="allyTab='${k}';showAllyHelp()">${denPlain}${n}${d ? '<i class="ah-dot"></i>' : ''}</button>`).join('')}</div>`;
+  const tabs = `<div class="ah-tabs">${[['board', 'Help Board', AllyHelp.due(S)], ['mentor', mtrTabName(), Mentor.due(S, level())], ['shop', 'Exchange', AllyHelp.shopDue(S)]].map(([k, n, d]) => `<button class="${allyTab === k ? 'on' : ''}" onclick="allyTab='${k}';showAllyHelp()">${denPlain}${n}${d ? '<i class="ah-dot"></i>' : ''}</button>`).join('')}</div>`;
   let body = '';
-  if (allyTab === 'shop') {
+  if (allyTab === 'mentor') body = mtrView();
+  else if (allyTab === 'shop') {
     const wares = AllyHelp.wares(S).map(w => {
       const i = w.item === 'pet' ? null : WonderGear.bagItemById[w.item], p = w.pet ? WonderGear.familiars.find(x => x.id === w.pet) : null;
       const name = p ? p.name + ' Shard' : i.name, icon = p ? `<img class="ah-pet" src="${petPicture(p)}" alt="">` : bagIcon(w.item), hue = p ? bagHue('r') : bagHue(i.rarity), can = w.left > 0 && badges >= w.price && (!!p || w.item !== 'pet');
@@ -298,4 +299,4 @@ function allyFinish() {
 }
 function allyAutoStop() { if (allyAutoT) { clearInterval(allyAutoT); allyAutoT = 0; } }
 // the guild Info page button
-function allyHelpButton() { return `<button class="ah-gbtn" onclick="allyHelpOpen('board','cityGuild')">${denPlain}${allyBadgeIcon()}<b>Ally Help</b><small>${AllyHelp.paidLeft(S)}/${AllyHelp.dailyPaid} today${AllyHelp.newLeft(S) ? ' · ' + AllyHelp.newLeft(S) + ' newcomers' : ''}</small>${AllyHelp.due(S) ? '<i class="gld-dot"></i>' : ''}</button>`; }
+function allyHelpButton() { return `<button class="ah-gbtn" onclick="allyHelpOpen('board','cityGuild')">${denPlain}${allyBadgeIcon()}<b>Ally Help</b><small>${AllyHelp.paidLeft(S)}/${AllyHelp.dailyPaid} today${AllyHelp.newLeft(S) ? ' · ' + AllyHelp.newLeft(S) + ' newcomers' : ''}</small>${AllyHelp.due(S) || Mentor.due(S, level()) ? '<i class="gld-dot"></i>' : ''}</button>`; }

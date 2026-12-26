@@ -44,7 +44,7 @@ vm.runInContext(fs.readFileSync('src/guildauction.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/guildvault.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/gathering.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/allyhelp.js','utf8'),context);
-for(const f of ['quiz','guildlife'])vm.runInContext(fs.readFileSync(`src/${f}.js`,'utf8'),context);
+for(const f of ['quiz','guildlife','mentor','fishswap','holiday'])vm.runInContext(fs.readFileSync(`src/${f}.js`,'utf8'),context);
 vm.runInContext(fs.readFileSync('src/mirage.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/pact.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/tierup.js','utf8'),context);
@@ -1702,7 +1702,7 @@ vm.runInContext(`{
  if(!MustDo.rows.some(x=>x[0]==='allyhelp'))throw Error('Must-Do row');
  // the room
  const RS=resultShow;let shown=null;resultShow=o=>{shown=o};try{
-  S=defaults();go('home');allyHelpOpen('board');let h=$('#main').innerHTML;if(screen!=='allyHelp'||!h.includes('ah-room')||!h.includes('data-back')||!h.includes('allyHelpGo(0)')||!h.includes("Helper's Exchange"))throw Error('Help Board');
+  S=defaults();go('home');allyHelpOpen('board');let h=$('#main').innerHTML;if(screen!=='allyHelp'||!h.includes('ah-room')||!h.includes('data-back')||!h.includes('allyHelpGo(0)')||!h.includes("allyTab='shop'")||!h.includes("allyTab='mentor'"))throw Error('Help Board');
   allyHelpGo(0);h=$('#main').innerHTML;if(!h.includes('ah-fight')||!h.includes('ah-mem m2')||!h.includes('Team'))throw Error('Fight of three');
   allySkip();if(!shown||!/Victory|Defeat/.test(shown.title)||!shown.body.includes('Auto exit in'))throw Error('Result window');
   if(shown.win&&(shown.stars!==3||!shown.body.includes('Obtain')||!shown.body.includes('Items Obtained')))throw Error('Victory lists Obtain and Items Obtained');
@@ -3871,3 +3871,34 @@ vm.runInContext(`{
  S=JSON.parse(T0);go('home');
 }`,context);
 console.log("PASS: Together: daily and evening quiz, warm evenings, friends' tasks, Guild Beast in three levels, Guild Feast, Guild Deeds, Hunter's Pick.");
+vm.runInContext(`{
+ // Pupils, swapped fish and holiday fairs (2026-12-26).
+ const r=WonderGear,T0=JSON.stringify(S),day=864e5,d0=Date.UTC(2026,11,27),t=d0+12*36e5,ok=()=>valid(JSON.parse(JSON.stringify(S)));
+ // mentor below Lv. 100: one lesson a day after the day's task, her own graduation once
+ const M=Mentor;S=defaults();S.xp=WonderProgress.xpAt(40);if(M.lesson(S,0,40,t)||M.ask(S,40,t)||!M.due(S,40,t))throw Error('No partner yet');
+ const me=M.mentors(S)[0];if(M.choose(S,'tansy',40,t)||!M.choose(S,me,40,t))throw Error('Choose a mentor');let a=M.ask(S,40,t);if(M.lesson(S,0,40,t))throw Error('First the task');
+ M.tick(S,'nothing',5,40,t);M.tick(S,a.key,a.goal,40,t);const g0=S.gold;if(!M.ask(S,40,t).ready||!M.lesson(S,2,40,t)||S.gold!==g0+800||M.lesson(S,2,40,t)||M.ask(S,40,t+day).done||M.ask(S,40,t+day).n||!ok())throw Error('One lesson a day');
+ if(M.canGrad(S,99)||!M.graduate(S,100)||M.graduate(S,100)||M.partner(S,100))throw Error('Graduation at Lv. 100');
+ // a pupil: twelve lessons, missed days cost nothing, weekly parcels wait four weeks at most
+ const kid=M.candidates(S,t)[0];if(!M.choose(S,kid,120,t)||M.choose(S,M.candidates(S,t)[1],120,t))throw Error('One pupil');let x=null,z=S.scales||0;
+ for(let i=0;i<M.lessons;i++){const n=t+(1+i*3)*day;a=M.ask(S,120,n);M.tick(S,a.key,a.goal,120,n);x=M.lesson(S,i<7?1:0,120,n);if(!x||!!x.grad!==(i===M.lessons-1))throw Error('Lesson '+i)}
+ const end=t+(1+11*3)*day;if(x.grad.job!=='Healer'||S.scales!==z+30||S.mentor.p||M.parcel(S,end).from||M.parcel(S,end+7*day).items.petTreat!==6||M.parcel(S,end+90*day).items.petTreat!==24||!M.collect(S,end+7*day)||M.collect(S,end+7*day)||!ok())throw Error('Graduate and parcels');
+ S.xp=WonderProgress.xpAt(120);allyTab='mentor';go('allyHelp');if(!$('#main').innerHTML.includes('mtr-three'))throw Error('Pupil tab');allyTab='board';
+ // fish: one for one, the last one stays, the offers do not change during the day
+ const F=FishSwap,sp=MoonwaterFish.species;S=defaults();S.fishCards={};if(F.today(S,t,true).length||S.fswap||F.due(S,t))throw Error('Nothing to swap');
+ sp.slice(0,5).forEach((f,i)=>S.fishCards[f.id]={count:i?2:1,kg:f.min});const o=F.today(S,t,true),sum=()=>Object.values(S.fishCards).reduce((n,f)=>n+f.count,0),c0=sum();
+ if(o.length!==3||o.some(q=>q[1]===sp[0].id||S.fishCards[q[2]]))throw Error('Offers');for(let k=0;k<3;k++){const q=F.swap(S,k,t);if(!q||!q.isNew||F.swap(S,k,t)||S.fishCards[q.want].count!==1)throw Error('Swap once')}
+ if(sum()!==c0||F.due(S,t)||F.today(S,t)!==S.fswap.o||S.fswap.n!==3||!ok())throw Error('One for one');for(const f of sp){const R0={};MoonwaterFish.recordCatch(R0,f.id,Math.max(f.min,+(f.min+(f.max-f.min)*.3).toFixed(2)));if(!MoonwaterFish.valid(R0))throw Error('Weight '+f.id)}
+ // the fair: every holiday complete, three tasks a day, lights wait, presents once, the rest by itself after the holiday
+ const H=Holiday;for(const [id,k] of Object.entries(H.kinds))if(!H.event(id)||k.tasks.length!==H.keys.length||new Set(k.tasks).size!==7||k.cols.length!==4||!r.frameById[k.theme])throw Error('Fair '+id);
+ S=defaults();S.xp=WonderProgress.xpAt(60);if(H.running(t).join()!=='xmas'||H.running(Date.UTC(2027,1,10)).length!==3||H.running(Date.UTC(2027,4,15)).length)throw Error('Calendar');
+ for(let i=0;i<7;i++){for(const q of H.tasks(S,'xmas',t+i*day)){H.tick(S,q.key,q.goal,t+i*day);H.tick(S,q.key,q.goal,t+i*day)}}
+ let v=S.hol.e.xmas;if(v.w!==21||v.l.length!==7||!v.l.every(l=>l[3])||!H.due(S,t+7*day))throw Error('Lights '+JSON.stringify(v));
+ const tt=t+7*day;if(H.hang(S,'xmas',50,50,7,tt)||H.hang(S,'lunar',50,50,1,tt))throw Error('Hang only here');for(let i=0;i<21;i++)if(!H.hang(S,'xmas',(i*17)%100,(i*31)%100,i%4,tt))throw Error('Hang');if(H.hang(S,'xmas',5,5,1,tt)||H.bright(28)!==1)throw Error('No more lights');
+ if(!H.open(S,'xmas',0,tt)||H.open(S,'xmas',0,tt)||r.decoCopies(S,'frame','holly')!==1||!ok())throw Error('Frame');
+ const p0=S.pearls||0,over=Date.UTC(2027,0,8,1),out=H.roll(S,over);if(out.length!==1||out[0].got.length!==4||(S.pearls||0)!==p0+2000||r.decoCopies(S,'bubble','holly')!==1||H.roll(S,over).length||S.hol.al.length!==1||S.hol.e.xmas||!ok())throw Error('After the holiday '+JSON.stringify(out));
+ // across New Year it is one fair; next year a new one
+ if(H.year('xmas',Date.UTC(2026,11,30))!==H.year('xmas',Date.UTC(2027,0,5))||H.year('xmas',Date.UTC(2027,11,20))!==2027)throw Error('Year');
+ S=JSON.parse(T0);go('home');
+}`,context);
+console.log('PASS: Mentor and pupil, swapping fish, holiday fairs.');
