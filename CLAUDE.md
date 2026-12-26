@@ -7012,3 +7012,7 @@ is painted very beautifully, so that is for the whole game." THE SAMPLE IS `yard
   / loose words to those lists.
 - RULE for every new picture: give the image model `yard-bg` as the style reference (second image) and name the palette; compare it beside `yard-bg` before release. Kept as they were: title painting, app icon, start sky, `td2-board`, Dragon Merge sky.
 - The artifact's asset store is full (1 GB). When pictures are replaced: update the artifact with the new ones first, then delete the replaced assets (never one that `pack-store.js` still names), then upload the rest.
+
+## The middle of the home dock is Upgrade (2026-12-26)
+User photo of home with her face circled twice (plate top left and the dock's ring; both opened Character): one face only, in the plate top left. The ring holds our winged emerald (`dock-heart`, image model, `art-source/ui/dock-heart.png`,
+`build-dock.py`) and opens the Upgrade Hall ("Upgrade"); its small green tool above the next task line is gone (no duplicates), Claim stands alone in the middle there. Notes above that call the middle "Hero" are outdated.

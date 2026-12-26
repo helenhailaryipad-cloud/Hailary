@@ -388,6 +388,11 @@ function markPlace(b, kind) {
   let m = b.querySelector(':scope>.mk'); if (!kind) { m?.remove(); return; }
   if (m && !m.classList.contains('mk-' + kind)) { m.remove(); m = null; }
   const cs = getComputedStyle(b); if (cs.position === 'static') b.style.position = 'relative';
+  if (b.classList.contains('wd-hero')) {   // the round button in the middle of the dock has no width of its own: beside its ring
+    const g = b.querySelector('.city-glyph'), r = g ? g.offsetWidth / 2 : 0, st = `left:${Math.round(r * .68)}px;top:${g ? Math.round(g.offsetTop + 2) : 0}px`;
+    if (!m) { b.insertAdjacentHTML('beforeend', `<i class="mk mk-${kind}" aria-hidden="true"></i>`); m = b.lastElementChild; }
+    if (m.dataset.at !== st) { m.dataset.at = st; m.style.cssText = st; } return;
+  }
   const q = b.getBoundingClientRect(); if (!q.width) return;
   const k = q.width / (b.offsetWidth || q.width), W = q.width / k, H = q.height / k, st0 = document.getElementById('stage')?.getBoundingClientRect();
   let [x, y] = b.matches('.wg-fe,.cu-charm') ? [-4, -5] : b.matches('.gd-bed') ? [W * .78, H * .34]
