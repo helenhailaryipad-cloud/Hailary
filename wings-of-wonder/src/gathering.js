@@ -69,30 +69,54 @@ const Gathering = {
     return out;
   },
   present(s, now = Date.now()) { return this.live(now) ? this.mates(s, now).filter(m => now >= m.at && now < m.out) : []; },
-  rate(lv, mates) { return Math.round(this.xpPerTick(lv) * (1 + this.perMate * mates) * 100) / 100; },
+  // Warmth (2026-12-26, user: collective bonuses in the pool): everybody's stay, cheers and right quiz answers fill ONE gauge; each step raises the EXP of
+  // all until the end and opens a gift for everybody who stayed `attendSecs`. Goals are per head, so more people never make it harder.
+  warm: { steps: [300, 700, 1100], mul: [1, 1.1, 1.2, 1.3], cheer: 30, quiz: 40, ai: 1.3, gifts: [{ pearls: 60 }, { items: { exp1: 2 } }, { pearls: 100, items: { wish: 1 } }] },
+  warmth(s, now = Date.now()) {   // warmth per head tonight
+    const { start, end } = this.span(now), t = Math.min(now, end), W = this.warm, v = s.gather && s.gather.day === this.day(now) ? s.gather : null; if (t <= start) return 0;
+    const ai = this.mates(s, t).reduce((n, m) => n + Math.max(0, Math.min(t, m.out) - m.at) / 1000 * W.ai, 0), me = v ? v.secs + v.cheers * W.cheer + (v.q || 0) * W.quiz : 0;
+    return (ai + me) / (this.crowd(s).ids.length + 1);
+  },
+  warmStep(s, now = Date.now()) { const w = this.warmth(s, now); return this.warm.steps.filter(x => w >= x).length; },
+  giftReady(s, i, now = Date.now()) { const v = s.gather; return !!v && v.day === this.day(now) && v.secs >= this.attendSecs && !(v.wg || []).includes(i) && this.warmStep(s, now) > i; },
+  gift(s, i, now = Date.now()) { if (!this.giftReady(s, i, now)) return null; s.gather.wg = [...(s.gather.wg || []), i]; return this.warm.gifts[i]; },
+  // Evening quiz: a question every `every` s, open for `open` s, then `show` s with the answer. Everybody there answers; a right one = `ticks` ticks of EXP.
+  quiz: { every: 120, open: 45, show: 15, ticks: 3, ai: .65 },
+  quizAt(now = Date.now()) {
+    if (!this.live(now) || typeof Quiz === 'undefined') return null; const t = (now - this.span(now).start) / 1000, k = Math.floor(t / this.quiz.every), at = t - k * this.quiz.every;
+    return { k, phase: at < this.quiz.open ? 'ask' : at < this.quiz.open + this.quiz.show ? 'show' : 'rest', left: Math.ceil((at < this.quiz.open ? this.quiz.open : at < this.quiz.open + this.quiz.show ? this.quiz.open + this.quiz.show : this.quiz.every) - at), q: Quiz.evening(k, now) };
+  },
+  quizMine(s, k, now = Date.now()) { const v = s.gather; return v && v.day === this.day(now) ? (v.qa || {})[k] : undefined; },
+  quizAnswer(s, choice, now = Date.now(), lv = 1, mates = 0) {
+    const z = this.quizAt(now); if (!z || z.phase !== 'ask' || this.quizMine(s, z.k, now) !== undefined || !(choice >= 0 && choice < 3)) return null;
+    const step = this.warmStep(s, now), v = this.state(s, now), ok = choice === z.q.right; (v.qa ||= {})[z.k] = choice; if (!ok) return { ok, xp: 0 };
+    const xp = Math.round(this.quiz.ticks * this.rate(lv, mates, step)); v.q = (v.q || 0) + 1; v.xp = Math.min(1e9, v.xp + xp); return { ok, xp };
+  },
+  quizKnew(s, k, now = Date.now()) { const l = this.present(s, now); return { all: l.length, ok: l.filter(m => this.frac('gzq' + m.id + this.day(now) + k) < this.quiz.ai).length }; },
+  rate(lv, mates, step = 0) { return Math.round(this.xpPerTick(lv) * (1 + this.perMate * mates) * this.warm.mul[step] * 100) / 100; },
   // Adds `secs` seconds of sitting (only inside the window, never more than the window has run, never past its length).
   // Returns {xp, ticks, secs, attended}: xp = base EXP to award (the UI passes it to gain()).
   sit(s, secs, now = Date.now(), lv = 1, mates = 0) {
     if (!this.live(now) || !(secs > 0)) return { xp: 0, ticks: 0, secs: 0, attended: false };
-    const v = this.state(s, now), ran = Math.floor((now - this.span(now).start) / 1000) + 1, cap = Math.min(this.length(), ran);
+    const step = this.warmStep(s, now), v = this.state(s, now), ran = Math.floor((now - this.span(now).start) / 1000) + 1, cap = Math.min(this.length(), ran);
     const add = Math.max(0, Math.min(Math.floor(secs), cap - v.secs)); if (!add) return { xp: 0, ticks: 0, secs: 0, attended: false };
     const was = v.secs, ticks = Math.floor((was + add) / this.tick) - Math.floor(was / this.tick);
     v.secs = was + add;
-    const xp = Math.round(ticks * this.rate(lv, mates));
+    const xp = Math.round(ticks * this.rate(lv, mates, step));
     v.xp = Math.min(1e9, v.xp + xp);
     return { xp, ticks, secs: add, attended: was < this.attendSecs && v.secs >= this.attendSecs };
   },
   cheerLeft(s, now = Date.now()) { const v = this.state(s, now); return Math.max(0, v.last + this.cheerEvery * 1000 - now); },
   cheer(s, now = Date.now(), lv = 1, mates = 0) {
     if (!this.live(now) || this.cheerLeft(s, now) > 0) return null;
-    const v = this.state(s, now), xp = Math.round(this.cheerTicks * this.rate(lv, mates));
+    const step = this.warmStep(s, now), v = this.state(s, now), xp = Math.round(this.cheerTicks * this.rate(lv, mates, step));
     v.last = now; v.cheers = Math.min(1000, v.cheers + 1); v.xp = Math.min(1e9, v.xp + xp);
     return { xp };
   },
   // What a full window gives with n guildmates (for the rules card).
   full(lv, mates) { return Math.round(this.length() / this.tick * this.rate(lv, mates)); },
   due(s, now = Date.now()) {
-    if (this.chestReady(s, now)) return true;
+    if (this.chestReady(s, now) || this.warm.steps.some((x, i) => this.giftReady(s, i, now))) return true;
     if (!this.live(now)) return false;
     const v = s.gather; return !(v && v.day === this.day(now) && v.secs >= this.attendSecs);
   },
@@ -113,7 +137,8 @@ const Gathering = {
     if (v === undefined) return true;
     const int = (n, max) => Number.isSafeInteger(n) && n >= 0 && n <= max;
     return !!v && typeof v === 'object' && !Array.isArray(v) && typeof v.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v.day)
-      && int(v.secs, this.length()) && int(v.xp, 1e9) && int(v.cheers, 1000) && int(v.last, 1e15) && (v.chest === undefined || v.chest === 0 || v.chest === 1);
+      && int(v.secs, this.length()) && int(v.xp, 1e9) && int(v.cheers, 1000) && int(v.last, 1e15) && (v.chest === undefined || v.chest === 0 || v.chest === 1)
+      && (v.q === undefined || int(v.q, 15)) && (v.wg === undefined || Array.isArray(v.wg) && new Set(v.wg).size === v.wg.length && v.wg.every(i => int(i, 2))) && (v.qa === undefined || !!v.qa && typeof v.qa === 'object' && !Array.isArray(v.qa) && Object.entries(v.qa).every(([k, c]) => /^\d+$/.test(k) && +k < 15 && int(c, 2)));
   }
 };
 if (typeof globalThis !== 'undefined') globalThis.Gathering = Gathering;
@@ -179,7 +204,8 @@ function ggRules() {
   howPop('Evening Gathering', [
     [howPic(G.venue(sp.start).id === 'pool' ? 'gather-pool' : 'gather-ball', 'cover'), 'Every evening', `${ggLocal(sp.start)}–${ggLocal(sp.end)}, your time.`],
     [uiIcon('exp'), 'Stay and earn EXP', `+${G.xpPerTick(lv)} every ${G.tick} s, more with guests.`],
-    [uiIcon('chest'), 'Daily chest', `After ${G.attendSecs / 60} minutes there.`]],
+    [howPic('blessings-banner', 'cover'), 'Quiz every 2 minutes', 'Right answers warm everyone up.'],
+    [uiIcon('chest'), 'Gifts for all', `Stay ${G.attendSecs / 60} minutes: your chest and the shared gifts.`]],
     `Tap ${G.venues[0].cheer} or ${G.venues[1].cheer} once a minute for a bit more.`);
 }
 function showGathering() {
@@ -194,11 +220,12 @@ function showGathering() {
       <p class="gg-next">Next opening in <b id="ggWait">${ggClock(sp.start - now)}</b></p>
       ${today ? `<p class="gg-today">Today you stayed ${Math.round(v.secs / 60)} min and gained <b>${fmt(v.xp)}</b> EXP.</p>` : ''}
       ${v.secs >= Gathering.attendSecs ? `<div class="gg-act">${ggChestHtml(now)}</div>` : ''}
-      <button class="gg-gold" onclick="ggBack()">${denPlain}Back</button></div></section>`;
+      ${today && now >= Gathering.span(now).end ? ggWarmHtml(now) : ''}
+      <button class="gg-gold" onclick="quizOpen('gathering')">${denPlain}Sky Quiz${Quiz.left(S, now) ? ' · ' + Quiz.left(S, now) + ' questions' : ''}</button></div></section>`;
     ggShown = 'closed'; ggStart();
     return;
   }
-  const v = Gathering.state(S, now), here = Gathering.present(S, now), lv = level(), rate = Gathering.rate(lv, here.length);
+  const v = Gathering.state(S, now), here = Gathering.present(S, now), lv = level(), rate = Gathering.rate(lv, here.length, Gathering.warmStep(S, now));
   ggShown = here.map(m => m.id).join(',');
   const figs = here.map(m => ggFigure(m.id, m.spot, ven, false)).join('') + ggFigure('me', 0, ven, true);
   $('#main').innerHTML = `<section class="gg-room gg-v-${ven.id}" style="--gg-bg:url('${artPath(ven.art)}')">
@@ -207,11 +234,41 @@ function showGathering() {
     <div class="gg-panel">
       <div class="gg-stats"><span><small>EXP today</small><b id="ggXp">${xpFmt(v.xp)}</b></span><span><small>Stayed</small><b id="ggMin">${ggClock(v.secs * 1000)}</b><em>/ ${Gathering.length() / 60}:00</em></span>
         <span><small>${ggMates()}</small><b id="ggMates">${here.length}</b><em id="ggBonus">+${Math.round(here.length * Gathering.perMate * 100)}% EXP</em></span><span><small>Every ${Gathering.tick} s</small><b id="ggRate">+${xpFmt(rate)}</b><em>EXP</em></span></div>
-      <i class="gg-bar"><u id="ggBar" style="width:${(v.secs % Gathering.tick) / Gathering.tick * 100}%"></u></i>
-      <div class="gg-chat" id="ggChat">${ggChatHtml(now)}</div>
+      <div id="ggWarm">${ggWarmHtml(now)}</div>
+      <div class="gg-chat" id="ggChat">${ggMidHtml(now)}</div>
       <div class="gg-act">${ggChestHtml(now)}<button class="gg-gold" id="ggCheer" onclick="ggCheer()">${denPlain}<span>${ven.emote} ${ven.cheer}</span><small id="ggCd"></small></button></div>
     </div></section>`;
   ggPaintCheer(now); ggStart();
+}
+function ggWarmHtml(now) {
+  const W = Gathering.warm, w = Gathering.warmth(S, now), k = Gathering.warmStep(S, now), top = W.steps[W.steps.length - 1], got = S.gather?.day === Gathering.day(now) ? S.gather.wg || [] : [];
+  return `<div class="gg-warm"><b>Together<small>${k ? 'EXP +' + Math.round((W.mul[k] - 1) * 100) + '%' : 'EXP grows'}</small></b><div class="gg-wbar"><i style="width:${Math.min(100, Math.round(w / top * 100))}%"></i>${W.steps.map((x, i) => `<button class="${got.includes(i) ? 'got' : Gathering.giftReady(S, i, now) ? 'ready' : k > i ? 'on' : ''}" style="left:${x / top * 100}%" aria-label="Gift ${i + 1}" onclick="ggGift(${i})">${denPlain}${got.includes(i) ? '✓' : '🎁'}</button>`).join('')}</div></div>`;
+}
+function ggGift(i) {
+  const now = Date.now(), g = Gathering.gift(S, i, now);
+  if (!g) { const got = (S.gather?.wg || []).includes(i); return toast(got ? 'Taken' : Gathering.warmStep(S, now) > i ? `Stay ${Gathering.attendSecs / 60} minutes to take it` : 'Stay, cheer and answer the quiz: everyone fills this together'); }
+  S.pearls = (S.pearls || 0) + (g.pearls || 0); for (const [id, n] of Object.entries(g.items || {})) WonderGear.bagAdd(S, id, n); save(); bagArtVars?.();
+  resultShow({ win: true, title: 'Together!', kicker: esc(Gathering.venue(now).name), stars: null, body: `<div class="bag-gains">${mustGains(g)}</div>`, buttons: [['Collect', 'gold', '']] });
+  if (Gathering.live(now)) ggPaintWarm(now); else showGathering();
+}
+function ggPaintWarm(now) { const e = document.getElementById?.('ggWarm'), h = ggWarmHtml(now); if (e && e._h !== h) { e._h = h; e.innerHTML = h; } }
+// The middle of the panel: the quiz question while one is open, else the chat with the time to the next question.
+function ggMidHtml(now) {
+  const z = Gathering.quizAt(now); if (!z) return ggChatHtml(now);
+  const mine = Gathering.quizMine(S, z.k, now), shown = z.phase === 'show' || (z.phase === 'ask' && mine !== undefined);
+  if (z.phase === 'rest') return ggChatHtml(now) + '<p class="gg-qnext">Next question in <b data-ggq></b></p>';
+  const kn = Gathering.quizKnew(S, z.k, now);
+  return `<div class="gg-quiz"><b>${esc(z.q.q)}</b><div>${z.q.a.map((t, i) => `<button class="${shown ? i === z.q.right ? 'right' : i === mine ? 'wrong' : 'dim' : ''}" ${shown ? 'disabled' : ''} onclick="ggQuizPick(${i})">${denPlain}${esc(t)}</button>`).join('')}</div>
+    <small>${shown ? (mine === z.q.right ? 'Right! ' : '') + (kn.all ? `${kn.ok} of ${kn.all} here knew it` : '') : 'Everyone is thinking · <b data-ggq></b>'}</small></div>`;
+}
+function ggPaintMid(now) {
+  const e = document.getElementById?.('ggChat'), h = ggMidHtml(now); if (e && e._h !== h) { e._h = h; e.innerHTML = h; }
+  const c = e?.querySelector?.('[data-ggq]'), z = Gathering.quizAt(now), t = z ? ggClock(z.left * 1000) : ''; if (c && c.textContent !== t) c.textContent = t;
+}
+function ggQuizPick(i) {
+  const now = Date.now(), here = Gathering.present(S, now), r = Gathering.quizAnswer(S, i, now, level(), here.length); if (!r) return ggPaintMid(now);
+  if (r.ok) { Quiz.know(S, now); if (typeof trailTick === 'function') trailTick('quiz'); const got = gain(0, 0, r.xp).xp; ggFloat('Right!', [GG_HERO[0], GG_HERO[1] + 52], 'xp'); ggFloat('+' + fmt(got) + ' EXP', [GG_HERO[0] + 8, GG_HERO[1] + 44], 'xp'); }
+  save(); ggPaintMid(now); ggPaintWarm(now);
 }
 function ggChatHtml(now) {
   const lines = Gathering.chat(S, now, 3).map(c => ({ ...c, who: c.from })).concat(ggMine.filter(c => c.day === Gathering.day(now))).sort((a, b) => a.t - b.t).slice(-3);
@@ -219,7 +276,7 @@ function ggChatHtml(now) {
 }
 function ggPaintCheer(now) {
   const left = Gathering.cheerLeft(S, now), b = document.getElementById?.('ggCheer'), cd = document.getElementById?.('ggCd');
-  if (b) b.disabled = left > 0; if (cd) cd.textContent = left > 0 ? 'again in ' + Math.ceil(left / 1000) + ' s' : '+' + fmt(Math.round(Gathering.cheerTicks * Gathering.rate(level(), Gathering.present(S, now).length))) + ' EXP';
+  if (b) b.disabled = left > 0; if (cd) cd.textContent = left > 0 ? 'again in ' + Math.ceil(left / 1000) + ' s' : '+' + fmt(Math.round(Gathering.cheerTicks * Gathering.rate(level(), Gathering.present(S, now).length, Gathering.warmStep(S, now)))) + ' EXP';
 }
 function ggFloat(text, at, cls = '') {
   const fx = document.getElementById?.('ggFx'); if (!fx || typeof document.createElement !== 'function') return;
@@ -236,7 +293,7 @@ function ggCheer() {
   // a guildmate answers a moment later
   if (here.length) { const m = here[S.gather.cheers % here.length]; ggMine.push({ who: m.id, text: ven.cheer === 'Toast' ? 'Cheers! 🥂' : 'Hey! 💦 Splash back!', t: now + 1, day: Gathering.day(now) }); }
   const xpEl = document.getElementById?.('ggXp'); if (xpEl) xpEl.textContent = xpFmt(S.gather.xp);
-  const chat = document.getElementById?.('ggChat'); if (chat) chat.innerHTML = ggChatHtml(now);
+  ggPaintMid(now); ggPaintWarm(now);
   ggPaintCheer(now);
 }
 function ggTick() {
@@ -276,9 +333,8 @@ function ggTick() {
   }
   const v = Gathering.state(S, now), set = (id, t) => { const e = document.getElementById?.(id); if (e && e.textContent !== t) e.textContent = t; };
   set('ggLeft', ggClock(Gathering.span(now).end - now)); set('ggXp', xpFmt(v.xp)); set('ggMin', ggClock(v.secs * 1000)); set('ggMates', String(here.length));
-  set('ggBonus', '+' + Math.round(here.length * Gathering.perMate * 100) + '% EXP'); set('ggRate', '+' + xpFmt(Gathering.rate(level(), here.length)));
-  const bar = document.getElementById?.('ggBar'); if (bar) bar.style.width = (v.secs >= Gathering.length() ? 100 : (v.secs % Gathering.tick) / Gathering.tick * 100) + '%';
-  const chat = document.getElementById?.('ggChat'), html = ggChatHtml(now); if (chat && chat.innerHTML !== html) chat.innerHTML = html;
+  set('ggBonus', '+' + Math.round(here.length * Gathering.perMate * 100) + '% EXP'); set('ggRate', '+' + xpFmt(Gathering.rate(level(), here.length, Gathering.warmStep(S, now))));
+  ggPaintMid(now); if (now % 5000 < 1000) ggPaintWarm(now);
   ggPaintCheer(now);
   const cb = document.getElementById?.('ggChest'); if (cb && !v.chest && v.secs < Gathering.attendSecs) cb.outerHTML = ggChestHtml(now);
 }

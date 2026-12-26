@@ -6884,3 +6884,17 @@ Built (placeholders):
 - Guild Beast: one reward for everyone who struck (the former No.1 prize). Guild War: merit goals (`meritGoals`) instead of places. Forgotten Realm: `realmPrize` (one challenge at least the No.4-5 prize, both on one life No.2-3).
 - Ally Help: the last two requests bring a newcomer (easy guardian, from Lv. 40), paid on top of the five, +1 badge (`isNew`, `payK`).
 Still by place (contests): Sky Arena, Star Duel, Ranking Rush, Blossom Vow, Pet Siege, mini game event.
+
+## Doing things together (2026-12-26): the simple and medium half of her list
+User's list in four difficulty groups ("start with Clouds, guilds, unions, the pool; no global rebuild without agreement"); what exists / is missing per item: `wings-of-wonder/docs/PLAN-WORLD.md`. No new pictures were needed. Placeholders.
+- Sky Quiz (`src/quiz.js`, `Quiz`, screen `quiz`, CSS `.qz-*`): five questions a UTC day, no clock, a wrong answer shows the right one and costs nothing; the bank (120+) is walked in shuffled passes, so nothing repeats before all were asked.
+  New questions: append to `Quiz.bank` ([question, right, wrong, wrong], short, true, child-friendly; a changed length only reshuffles). Gifts for lifetime right answers (`miles`). Tile in Mini Games, Guide, Schedule. `S.quiz`.
+- Gathering: one shared gauge "Together" (`Gathering.warm`, `warmth`, per head: stay, cheers, right answers, AI guests included): three steps raise everybody's EXP 10 / 20 / 30% and open three gifts (`gift`, also after closing). A quiz question
+  every 2 minutes (`quizAt`, `quizAnswer`). The question block is repainted only when it changes (`ggPaintMid`), else taps are lost. `S.gather.q / qa / wg`.
+- Friendship: tab Together (`Pact.duo*`): three tasks a day, what both do counts (AI friend up to half; her own other hero really has to play, read from the parked save), each can be done alone. "Side by side" (`Pact.side`, `sideMul` in world.js):
+  gold and EXP +5 / 8 / 11 / 15% in guardian dungeons and the EXP Forest by friendship stage. `S.pact.du`.
+- Guild (`src/guildlife.js`, `GuildLife`, `.glf-*`): Guild Feast (three dishes a day from the Sky Garden + AI dishes; 3 / 6 / 9 dishes = Beast damage +10 / 20 / 30% for the whole guild; everybody may eat once a day), Guild Deeds (six shared
+  counters, four steps each, goals per head, every step pays guild coins + fund + a chest). `S.gfeast`, `S.gdeeds`. Buttons on Guild Info (`glfButtons`).
+- Guild Beast rises again: Calm, Fierce, Ancient (`guildBeastLevels`, share of the first health the whole guild must have dealt); every level reached pays everyone who struck (`g.bst` = extra levels paid today).
+- Hunter's Pick (`HunterPick`): every 20 guardians (sweeps too) she chooses one rare thing; never expires. `S.hpick`.
+Not built yet from the list: a lasting pupil / mentor pair, swapping fish, own quests for the holidays, professions beside the cook.

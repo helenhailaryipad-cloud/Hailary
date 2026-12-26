@@ -44,6 +44,7 @@ vm.runInContext(fs.readFileSync('src/guildauction.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/guildvault.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/gathering.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/allyhelp.js','utf8'),context);
+for(const f of ['quiz','guildlife'])vm.runInContext(fs.readFileSync(`src/${f}.js`,'utf8'),context);
 vm.runInContext(fs.readFileSync('src/mirage.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/pact.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/tierup.js','utf8'),context);
@@ -1637,7 +1638,7 @@ vm.runInContext(`{
  if(G.next(d0+21*36e5).start!==open+day||G.next(t).start!==open||G.next(d0+9*36e5).start!==open)throw Error('Next opening');
  if(G.venue(d0).id===G.venue(d0+day).id||G.venue(d0).id!==G.venue(d0+2*day).id)throw Error('Venues take turns by day');
  {const N=defaults(),gm=G.mates(N,t);if(!gm.length||!gm.every(x=>G.guests.includes(x.id))||!G.due(N,t)||!G.cheer(N,t,10,0)||!(G.sit(N,60,t,10,0).secs>0))throw Error('Open without a guild: AI guests');
-  delete N.gather;G.sit(N,301,t,1,0);if(!G.chestReady(N,t)||!G.due(N,d0+21*36e5))throw Error('Chest after five minutes');const ch=G.claimChest(N,t,10);if(!ch||!(ch.gold>0&&ch.pearls>0)||G.claimChest(N,t,10)||G.due(N,d0+21*36e5)||!G.valid(N.gather)||G.valid({...N.gather,chest:2}))throw Error('Chest once a day');}
+  delete N.gather;G.sit(N,301,t,1,0);if(!G.chestReady(N,t)||!G.due(N,d0+21*36e5))throw Error('Chest after five minutes');const ch=G.claimChest(N,t,10);if(!ch||!(ch.gold>0&&ch.pearls>0)||G.claimChest(N,t,10)||[0,1,2].map(i=>G.gift(N,i,d0+21*36e5)).filter(Boolean).length!==G.warmStep(N,d0+21*36e5)||G.due(N,d0+21*36e5)||!G.valid(N.gather)||G.valid({...N.gather,chest:2}))throw Error('Chest once a day');}
  r.guildJoin(S,r.guildList[0].id);
  if(!G.due(S,t)||G.due(S,d0+12*36e5))throw Error('Due only while live');
  const m=G.mates(S,t),m2=G.mates(JSON.parse(JSON.stringify(S)),t);
@@ -1645,12 +1646,12 @@ vm.runInContext(`{
  if(G.present(S,d0+12*36e5).length||G.chat(S,d0+12*36e5).length)throw Error('Nobody outside the window');
  if(G.sit(S,60,open-1e3,10,0).secs||G.sit(S,60,d0+21*36e5,10,0).secs||S.gather?.secs)throw Error('Nothing ticks outside the window');
  // at 20:10 at most 601 s have run: a long absence never pays more than the window had
- const a=G.sit(S,5000,t,100,3);if(a.secs!==601||S.gather.secs!==601||a.ticks!==60||a.xp!==Math.round(60*G.rate(100,3))||S.gather.xp!==a.xp)throw Error('Sit caps at the time the window has run '+JSON.stringify(a));
+ const ws=G.warmStep(S,t),a=G.sit(S,5000,t,100,3);if(a.secs!==601||S.gather.secs!==601||a.ticks!==60||a.xp!==Math.round(60*G.rate(100,3,ws))||S.gather.xp!==a.xp)throw Error('Sit caps at the time the window has run '+JSON.stringify(a));
  if(G.sit(S,10,t,100,3).secs)throw Error('Never more than has run');
  if(G.rate(100,0)!==G.xpPerTick(100)||!(G.rate(100,5)>G.rate(100,0)))throw Error('Guildmates raise the rate');
  delete S.gather;let x=G.sit(S,295,t,1,0);if(x.attended)throw Error('Not yet attended');x=G.sit(S,10,t,1,0);if(!x.attended||!G.chestReady(S,t))throw Error('Five minutes attended');if(G.sit(S,10,t,1,0).attended)throw Error('Attended once');
  G.sit(S,1e6,open+18e5-1,1,0);if(S.gather.secs!==G.length())throw Error('Day cap = the window');
- const c=G.cheer(S,t,10,2);if(!c||c.xp!==Math.round(G.cheerTicks*G.rate(10,2))||G.cheer(S,t+3e4,10,2)||!G.cheer(S,t+6e4,10,2)||S.gather.cheers!==2)throw Error('Cheer once a minute');
+ const cs=G.warmStep(S,t),c=G.cheer(S,t,10,2);if(!c||c.xp!==Math.round(G.cheerTicks*G.rate(10,2,cs))||G.cheer(S,t+3e4,10,2)||!G.cheer(S,t+6e4,10,2)||S.gather.cheers!==2)throw Error('Cheer once a minute');
  if(!G.valid(S.gather)||!valid(JSON.parse(JSON.stringify(S))))throw Error('Gathering save valid');
  for(const b of ['x',[],{...S.gather,secs:1801},{...S.gather,day:'x'},{...S.gather,xp:-1},{...S.gather,cheers:1.5},{...S.gather,last:'1'}])if(G.valid(b)||valid({...JSON.parse(JSON.stringify(S)),gather:b}))throw Error('Bad gathering save refused '+JSON.stringify(b));
  G.state(S,t+day);if(S.gather.secs||S.gather.xp||S.gather.cheers)throw Error('New day starts at 0');
@@ -2415,7 +2416,7 @@ vm.runInContext(`
  if(r.guildHit(S,()=>.5,late)!==null||r.guildBoss(S,late).hits!==R.bossHits||r.guildBossClaim(S,()=>.1,late))throw Error('Hit limit and early claim');
  const end=T0+day+11*36e5;S.guild.dmg=r.guildBossHp(S);b=r.guildBoss(S,end);
  const coins=r.guildState(S,end).coins,prize=r.guildBossClaim(S,()=>.1,end);
- if(!b.dead||!prize||r.guildState(S,end).coins!==coins+R.bossCoins||r.guildBossClaim(S,()=>.1,end)||prize.rank!==1||r.bagCount(S,'chest2')<1)throw Error('Beast reward');
+ if(!b.dead||!prize||r.guildState(S,end).coins!==coins+prize.coins||prize.coins<R.bossCoins||r.guildBossClaim(S,()=>.1,end)||prize.rank!==1||r.bagCount(S,'chest2')<1)throw Error('Beast reward '+JSON.stringify([b.level,b.dead,prize,r.guildState(S,end).coins-coins,r.bagCount(S,'chest2')]));
  if(!prize.gear||prize.gear.rank!==3||r.catalog[prize.gear.template].tier!==r.guildBeastTier(S)||!valid(S))throw Error('Divine Beast Drop');
  if(!r.guildState(S,end+day).reserved===false||r.guildState(S,end+day).hits)throw Error('Next day beast');
  // Red envelopes in an AI guild: claim a share once; send her own bag for prisms.
@@ -3837,3 +3838,36 @@ vm.runInContext(`{
  S=JSON.parse(T0);go('home');
 }`,context);
 console.log('PASS: Together, not against: join a beaten defender for an own reward, the faction goal, one Guild Beast reward, merit goals, newcomers.');
+vm.runInContext(`{
+ // Doing things together (2026-12-26): quiz, warm evenings, friends' tasks, the Beast in three levels, feast, deeds, Hunter's Pick.
+ const r=WonderGear,T0=JSON.stringify(S),day=864e5,d0=Date.UTC(2026,11,26),t=d0+12*36e5;
+ // quiz: a clean bank, nothing repeats before every question was asked, a wrong answer costs nothing
+ const Q=Quiz;if(Q.bank.length<100||Q.bank.some(b=>b.length!==4||new Set(b.slice(1)).size!==3||b.some(x=>!x||x.length>62))||new Set(Q.bank.map(b=>b[0])).size!==Q.bank.length)throw Error('Quiz bank');
+ const n=Q.bank.length,k0=Math.ceil(Q.dayNo(t)*5/n)*n;if(new Set(Array.from({length:n},(_,i)=>Q.pick(k0+i,11).id)).size!==n)throw Error('A question repeats');
+ S=defaults();const p0=S.pearls||0;for(let i=0;i<5;i++){const q=Q.ask(i,t);if(q.a[q.right]!==Q.bank[q.id][1])throw Error('Right option');const x=Q.answer(S,i<2?(q.right+1)%3:q.right,t);if(x.ok!==(i>1)||x.done!==(i===4))throw Error('Answer')}
+ if(Q.answer(S,0,t)||S.quiz.t!==3||S.pearls!==p0+3*20+60||Q.left(S,t)||Q.left(S,t+day)!==5||!valid(JSON.parse(JSON.stringify(S))))throw Error('Daily quiz');
+ S.quiz.t=30;const z=S.scales;if(Q.claimMile(S,0)!==20||Q.claimMile(S,0)||S.scales!==z+20||Q.claimMile(S,1))throw Error('Quiz gifts');
+ // warm evening: per head, never harder with more people; quiz answers once a slot
+ const G=Gathering,ev=d0+20*36e5;S=defaults();const w1=G.warmth(S,ev+6e5);if(G.warmStep(S,ev)!==0||!(w1>0)||!(G.warmth(S,ev+12e5)>w1))throw Error('Warmth grows');
+ const zq=G.quizAt(ev+121e3);if(zq.k!==1||zq.phase!=='ask'||G.quizAt(ev+170e3).phase!=='show'||G.quizAt(ev+200e3).phase!=='rest'||G.quizAt(t))throw Error('Quiz slots');
+ const a=G.quizAnswer(S,zq.q.right,ev+121e3,100,3);if(!a.ok||!(a.xp>0)||G.quizAnswer(S,0,ev+122e3,100,3)||S.gather.q!==1)throw Error('Evening answer once');
+ G.sit(S,1800,ev+18e5-1,100,3);S.gather.cheers=20;S.gather.q=10;if(G.warmStep(S,ev+18e5)<2||!G.gift(S,0,ev+19e5)||G.gift(S,0,ev+19e5)||!valid(JSON.parse(JSON.stringify(S))))throw Error('Shared gifts');
+ // friends: tasks can be done alone, the friend helps, all three pay once
+ const P=Pact;S=defaults();if(P.duoList(S,t).length||P.side(S,t))throw Error('No friendship, no tasks');
+ S.pact={p:'nyra',at:t-day,done:[0],chest:t,coin:0,own:{},wk:P.week(t),b:{},ann:0,n:1};const l=P.duoList(S,t);if(l.length!==3||l.some(x=>x.ready)||P.side(S,t)!==5)throw Error('Three tasks a day');
+ for(const x of l)P.duoTick(S,x.key,x.goal,t);if(!P.duoDue(S,t)||P.duoClaim(S,3,t))throw Error('Tasks ready');for(let i=0;i<3;i++)if(!P.duoClaim(S,i,t)||P.duoClaim(S,i,t))throw Error('Task once');
+ if(!P.duoClaim(S,3,t)||P.duoClaim(S,3,t)||S.pact.coin!==100||P.duo(S,t+day).g.length||!valid(JSON.parse(JSON.stringify(S))))throw Error('All three once');
+ pcTab='duo';go('pact');if(!$('#main').innerHTML.includes('pcd-row'))throw Error('Together page');pcTab='pact';
+ // guild: feast, three levels, deeds
+ const L=GuildLife;S=defaults();r.guildJoin(S,r.guildList[0].id,t);S.garden=S.garden||{};Garden.state(S,t);Garden.put(S,'bread',9);
+ const full=d0+21*36e5,ai=L.aiDishes(S,full).length;if(ai<S.guild.members.length||L.aiDishes(S,d0).length)throw Error('Dishes arrive through the day');
+ const c0=S.guild.contrib;for(let i=0;i<3;i++)if(!L.bring(S,'bread',full))throw Error('Bring');if(L.bring(S,'bread',full)||Garden.have(S,'bread')!==6||!(S.guild.contrib>c0)||L.table(S,full).length!==ai+3||!(L.mul(S,full)>1)||!L.eat(S,full)||L.eat(S,full))throw Error('Feast');
+ S.guild.day='';const g=r.guildState(S,full);g.dmg=r.guildBossHp(S)*3;S.guild=g;let b=r.guildBoss(S,full);if(!b.all||b.level!==3||!b.pays)throw Error('Three levels');
+ const win=r.guildBossClaim(S,()=>.1,full);if(win.levels.length!==2||win.coins!==280||!win.gear||r.guildBoss(S,full).pays||r.guildBossClaim(S,()=>.1,full))throw Error('Every level once '+JSON.stringify(win));
+ S.guild.day='';const g2=r.guildState(S,full+day);g2.dmg=r.guildBossHp(S)*1.05;g2.members=[];S.guild=g2;if(!r.guildBossClaim(S,()=>.1,full+day)||r.guildBossClaim(S,()=>.1,full+day))throw Error('Calm first');S.guild.dmg=Math.round(S.guild.dmg*1.4);const ex=r.guildBossClaim(S,()=>.1,full+day);if(!ex?.extra||ex.coins!==60||!valid(JSON.parse(JSON.stringify(S))))throw Error('Later level pays the rest '+JSON.stringify([ex,r.guildBoss(S,full+day).level,Object.keys(S).filter(k=>{const c=JSON.parse(JSON.stringify(S));delete c[k];return valid(c)})]));
+ L.tick(S,'dungeon',45,t);if(!L.deedList(S,t).find(x=>x.key==='dungeon').ready||!L.claimDeed(S,'dungeon',t)||L.claimDeed(S,'dungeon',t)||L.stars(S)!==1||!valid(JSON.parse(JSON.stringify(S))))throw Error('Deeds');
+ // Hunter's Pick: twenty guardians, her own choice
+ S=defaults();for(let i=0;i<20;i++)r.bossLoot(S,DUNGEONS[1].id);const m0=r.bagCount(S,'rebirthStone');if(HunterPick.ready(S)!==1||!HunterPick.take(S,'rebirthStone')||r.bagCount(S,'rebirthStone')!==m0+1||HunterPick.take(S,'rebirthStone')||!valid(JSON.parse(JSON.stringify(S))))throw Error("Hunter's Pick");
+ S=JSON.parse(T0);go('home');
+}`,context);
+console.log("PASS: Together: daily and evening quiz, warm evenings, friends' tasks, Guild Beast in three levels, Guild Feast, Guild Deeds, Hunter's Pick.");
