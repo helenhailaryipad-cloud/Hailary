@@ -8,6 +8,7 @@
 // All numbers are placeholders.
 const Ladder = {
   size: 2000, startPts: 1000,
+  easyPow: .8, easyAt: .85, tail: 1700, tailLow: .2, pickAt: .6,   // see `rivals`
   max: 5, regenMs: 2 * 3600e3,                 // stored challenges, one comes back every 2 h
   buyMax: 5, buyPrice: 20, buyBase: 3,         // extra challenges a UTC day (3, SVIP 8: 4, SVIP 10: 5), prisms each
   honorWin: 60, honorLoss: 20,
@@ -54,7 +55,7 @@ const Ladder = {
   ai(base, i) {
     const r = this.rng(i * 7919 + 17), k = (this.size - i) / (this.size - 1), fig = 1 + Math.floor(r() * this.figPool().length), list = this.fig(fig).male ? this.men : this.women;
     return { i, name: list[Math.floor(r() * list.length)] + (i % 3 ? '' : ' ' + 'ABCDEFGHJKLMNPRSTVW'[Math.floor(r() * 19)] + '.'),
-      pts: this.aiPts(i), power: Math.round(base * (.5 + 3.5 * k ** 3) * (.97 + r() * .06)), level: Math.max(1, Math.round(10 + 140 * k ** 2 + r() * 6)),
+      pts: this.aiPts(i), power: Math.round(base * (.5 + 3.5 * k ** 3) * (i > this.tail ? 1 - (1 - this.tailLow) * (i - this.tail) / (this.size - this.tail) : 1) * (.97 + r() * .06)), level: Math.max(1, Math.round(10 + 140 * k ** 2 + r() * 6)),
       fig, likes: Math.round(4 + 160 * k ** 3 + r() * 12), ai: true };
   },
   // Her place: one more than the AI with more points (AI with equal points stay ahead).
@@ -90,7 +91,29 @@ const Ladder = {
   bracket(rank) { return this.daily.find(b => rank <= b[0]); },
   restoreIn(s, now = Date.now()) { const v = this.state(s, now); return v.att >= this.max ? 0 : v.at + this.regenMs - now; },
   // Three rivals: two above her, one just below (at the top: the three below).
-  rivals(s, now) {
+  // Measured 2026-12-26: points never fall, so after about a month a casual player stood beside rivals she could not beat any more and
+  // lost every fight for good. So one of the three can always be beaten: when none is at most `easyAt` of her power, the one below
+  // her is looked for further down (`easyPow` x her power; the weakest places `tail`..`size` are people who hardly play). Such a win
+  // gives few points. A hero below even the weakest place meets that rival at `easyPow` of her power. The choice is kept (`v.ez`) until the rivals change, so growing in between never swaps the chosen rival.
+  myPower(s) { return typeof WonderGear !== 'undefined' && WonderGear.stats ? WonderGear.stats(s).power : 0; },
+  easyRival(s, v, me, out, power) {
+    const key = v.seed + ':' + me + ':' + v.base; if (v.ez && v.ez[0] === key) return v.ez;
+    const p = power || this.myPower(s), last = out[2]; let i = last, pw = 0;
+    if (p && out.every(j => this.ai(v.base, j).power > p * this.easyAt)) {
+      while (i < this.size && this.ai(v.base, i).power > p * this.easyPow) i++;
+      const names = out.slice(0, 2).map(j => this.ai(v.base, j).name.split(' ')[0]);
+      while (i < this.size && names.includes(this.ai(v.base, i).name.split(' ')[0])) i++;
+      if (this.ai(v.base, i).power > p * this.easyAt) pw = Math.max(1, Math.round(p * this.easyPow));
+    }
+    return (v.ez = pw ? [key, i, pw] : [key, i]);
+  },
+  // The rival chosen first: the highest one she beats with at least `pickAt`, else the best chance.
+  best(s, list, power) {
+    const o = list.map(f => this.odds(s, f, power)); let b = -1;
+    list.forEach((f, k) => { if (o[k] >= this.pickAt && (b < 0 || f.pts > list[b].pts)) b = k; });
+    return b < 0 ? o.indexOf(Math.max(...o)) : b;
+  },
+  rivals(s, now, power) {
     const v = this.state(s, now), me = this.rankOf(v.pts);
     if (me <= 1) return [1, 2, 3].map(i => this.ai(v.base, i));
     const gap = Math.max(1, Math.ceil(me * .025)), r = this.rng(v.seed * 31 + me), out = [];
@@ -101,7 +124,8 @@ const Ladder = {
       while (out.includes(i)) i = i > 1 ? i - 1 : i + 1;
       out.push(i);
     }
-    return out.map(i => this.ai(v.base, i));
+    const ez = this.easyRival(s, v, me, out, power); out[2] = ez[1];
+    return out.map((i, k) => k === 2 && ez[2] ? { ...this.ai(v.base, i), power: ez[2] } : this.ai(v.base, i));
   },
   refresh(s, now) { this.state(s, now).seed++; },
   // Every challenge is a battle (user, 2026-12-10: "if you challenge someone you need a battle"); Skip jumps to the result.
@@ -114,7 +138,7 @@ const Ladder = {
   },
   chance(power, foe) { return Math.max(.05, Math.min(.97, .5 + (power / foe - 1) * 1.5)); },
   // A lost fight keeps her points (as in the reference: "when you fail, the points remain the same").
-  gain(my, foe, win) { const d = foe - my; return win ? Math.max(5, Math.min(40, Math.round(20 + d / 20))) : 0; },
+  gain(my, foe, win) { const d = foe - my; return win ? Math.max(1, Math.min(40, Math.round(20 + d / 20))) : 0; },
   // PvP by stats (2026-12-19): her fighter = her real stats (scaled to `power` when a caller passes another number), the rival's
   // = a stat sheet of its build at its power (Pvp.ai); the fight is played blow by blow (Pvp.sim), seeded.
   hasPvp() { return typeof Pvp !== 'undefined' && typeof WonderGear !== 'undefined'; },
@@ -130,8 +154,8 @@ const Ladder = {
   },
   fight(s, i, power, now = Date.now()) {
     const { v } = this.roll(s, power, now);
-    if (v.att < 1 || !this.rivals(s, now).some(f => f.i === i)) return null;
-    const foe = this.ai(v.base, i), seed = v.seed * 977 + v.pts * 13 + i + v.log.length * 7;
+    const foe = v.att < 1 ? null : this.rivals(s, now, power).find(f => f.i === i); if (!foe) return null;
+    const seed = v.seed * 977 + v.pts * 13 + i + v.log.length * 7;
     let win, sim = null, me = null, them = null;
     if (this.hasPvp()) { me = this.meF(s, power); them = this.foeF(foe); sim = Pvp.sim(me, them, seed); win = sim.win; }
     else win = this.rng(seed)() < this.chance(power, foe.power);
@@ -169,6 +193,7 @@ const Ladder = {
     if (!opt(v.pts, 0, 1e7) || !opt(v.honor, 0, 1e12) || !opt(v.att, 0, this.max + this.buyMax) || !opt(v.bought, 0, this.buyMax) || !opt(v.seed, 0, 1e9) || !opt(v.base, 1, 1e12)) return false;
     if (!opt(v.rank, 1, this.size + 1) || !opt(v.best, 1, this.size + 1) || !opt(v.coins, 0, 1e9) || !opt(v.used, 0, 99)) return false;
     if (v.at !== undefined && !Number.isFinite(v.at)) return false;
+    if (v.ez !== undefined && !(Array.isArray(v.ez) && (v.ez.length === 2 || v.ez.length === 3 && int(v.ez[2], 1, 1e15)) && typeof v.ez[0] === 'string' && int(v.ez[1], 1, this.size))) return false;
     for (const k of ['day', 'bday', 'period']) if (v[k] !== undefined && typeof v[k] !== 'string') return false;
     if (v.log !== undefined && (!Array.isArray(v.log) || v.log.length > this.logMax)) return false;
     if (v.liked !== undefined && !(v.liked && typeof v.liked.day === 'string' && Array.isArray(v.liked.ids) && v.liked.ids.length <= this.likeMax && v.liked.ids.every(i => int(i, 1, this.size)))) return false;
@@ -200,13 +225,13 @@ function ladderTick() {
 function ladderRoom(tabs) {
   if (ladderBusy && !$('.ar-duel')) { clearTimeout(ladderTimer); ladderBusy = false; ladderPending = null; }   // she left in the middle of a battle: without this Challenge stayed dead
   if (ladderPage === 'shop') return ladderShopPage(tabs);
-  const v = ladderState(), power = stats().power, me = Ladder.rankOf(v.pts), rivals = Ladder.rivals(S);
-  if (!rivals[ladderPick]) { let best = 0; rivals.forEach((f, k) => { if (Ladder.odds(S, f, power) > Ladder.odds(S, rivals[best], power)) best = k; }); ladderPick = best; }  // new rivals: the best chance is chosen first
+  const v = ladderState(), power = stats().power, me = Ladder.rankOf(v.pts), rivals = Ladder.rivals(S, undefined, power);
+  if (!rivals[ladderPick]) ladderPick = Ladder.best(S, rivals, power);
   const spots = ['back', 'left', 'right'];
   const figs = rivals.map((f, k) => {
     const c = Ladder.odds(S, f, power), tone = c >= .7 ? 'easy' : c >= .4 ? 'even' : 'hard';
     return `<button class="ar-fig ${spots[k]} ${k === ladderPick ? 'on' : ''}" onclick="ladderPick=${k};cityGameplay()" aria-label="${esc(f.name)}">${denPlain}
-      <span class="ar-tag"><b>${esc(f.name)} <em>AI</em></b><span class="ar-crown">👑 ${fmt(f.pts)}</span><span class="ar-pw ${tone}"><i>${{ easy: 'Easy', even: 'Even', hard: 'Tough' }[tone]}</i>⚔ ${($('#stage')?.clientWidth||900)<=560?WonderProgress.fmtBig(f.power):fmt(f.power)}</span>${Ladder.hasPvp() ? `<span class="ar-build">${Ladder.buildOf(f).name} · win ${Math.round(c * 100)}%</span>` : ''}</span>
+      <span class="ar-tag"><b>${esc(f.name)} <em>AI</em></b><span class="ar-crown">👑 ${fmt(f.pts)}</span><span class="ar-pw ${tone}"><i>${{ easy: 'Easy', even: 'Even', hard: 'Tough' }[tone]}</i>⚔ ${($('#stage')?.clientWidth||900)<=560?WonderProgress.fmtBig(f.power):fmt(f.power)}</span>${Ladder.hasPvp() ? `<span class="ar-build">${($('#stage')?.clientWidth||900)<=560?'Win':Ladder.buildOf(f).name+' · win'} ${Math.round(c * 100)}%</span>` : ''}</span>
       <span class="ar-ring"></span>${ladderFig(f, 'ar-body')}</button>`;
   }).join('');
   const ms = Ladder.restoreIn(S);
@@ -390,7 +415,7 @@ function ladderRecord() {
 function ladderRules() {
   const L = Ladder;
   howPop('Sky Arena', [
-    [howPic('arena-fig-2'), 'Pick a rival', 'Stats decide the duel. Compare shows the odds.'],
+    [howPic('arena-fig-2'), 'Pick a rival', 'One of the three can always be beaten.'],
     [uiIcon('ranking'), 'Win points', 'Climb the ranking; a loss costs nothing.'],
     [howPic('arena-shop', 'cover'), 'Spend Honor', `${L.honorWin} a win, ${L.honorLoss} a loss, for the Honor Shop.`]],
     `Rewards by place every day at ${L.settleHour}:00 UTC.`,

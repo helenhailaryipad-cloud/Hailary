@@ -193,8 +193,10 @@ const GuildWar = {
     s.gwar = v;
     return { foe, res, win: res.win, cap, merit, coins, contrib, fell: cap ? f.def : v.fell[i], def: f.def };
   },
-  // Red dot on the Guild War tab: attacks left today or the day's Holding Reward waiting (read only, no roll).
-  due(s, now = Date.now()) { const v = s.guild && s.gwar && s.gwar.week === this.week(now) ? this.state(s, now) : null; return !!v && (this.left(v) > 0 || v.claim !== this.day(now)); },
+  // Strongholds she can attack now (none while her guild holds them all).
+  targets(v) { return this.contested().filter(i => this.reachable(v, 0, i)); },
+  // Red dot on the Guild War tab: attacks left today (with something to attack) or the day's Holding Reward waiting (read only, no roll).
+  due(s, now = Date.now()) { const v = s.guild && s.gwar && s.gwar.week === this.week(now) ? this.state(s, now) : null; return !!v && (this.left(v) > 0 && this.targets(v).length > 0 || v.claim !== this.day(now)); },
   holdReward(v) { const p = this.points(v, 0); return { coins: this.holdBase + this.holdPer * p, items: v.own[4] === 0 ? { chest2: 1 } : { chest1: 1 }, points: p }; },
   claimHold(s, now = Date.now()) {
     const v = this.state(s, now); if (!v || !s.guild || v.claim === this.day(now)) return null;
@@ -291,7 +293,7 @@ function guildWarRoom() {
   <div class="gw-panel"><span class="gw-att">Attacks <b>${left} / ${GuildWar.daily + v.bought}</b><button class="gw-plus" aria-label="Buy an attack" onclick="gwBuyAsk()">${denPlain}+</button></span>
    <span class="gw-mymerit">Merit ${gwMerit(v.merit)}</span>
    <button class="gw-hold ${claimed ? 'done' : ''}" onclick="gwHold()">${denPlain}${bagIcon(hold.items.chest2 ? 'chest2' : 'chest1')}<span><b>${claimed ? 'Claimed today' : 'Holding Reward'}</b><small>${gldIcon(5)} ${gwN(hold.coins)} · ${held} pts held</small></span>${claimed ? '' : '<i class="gw-dot"></i>'}</button>
-   <p class="gw-hint">${left > 0 ? 'Tap a stronghold with ⚔ to attack it.' : 'No attacks left today: they return at 00:00 UTC.'}</p></div>
+   <p class="gw-hint">${!GuildWar.targets(v).length ? 'Every stronghold is yours! Come back when one is lost.' : left > 0 ? 'Tap a stronghold with ⚔ to attack it.' : 'No attacks left today: they return at 00:00 UTC.'}</p></div>
   ${gwNav()}</section>`;
 }
 function gwFort(i) {

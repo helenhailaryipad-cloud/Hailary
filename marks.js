@@ -47,7 +47,8 @@ const Marks = {
     ['up', "'powerHall'", () => hallEntries().some(e => !hallLocked(e) && (e.due || Marks.sweepOf(e.act)))],
     ['up', /hallTab='(\w+)'/, t => hallEntries().some(e => !hallLocked(e) && (e.tab === t || t === 'ready') && (e.due || t !== 'ready' && Marks.sweepOf(e.act)))],
     ['get', "'cityTrail'", () => Trail.ready(S) > 0],
-    ['get', "'cityExplore'", () => { const d = Challenge.due(S); return d.idle || d.pass || d.obj || d.task; }],
+    ['get', "'cityExplore'", () => { const d = Challenge.due(S); return d.idle || d.pass || d.obj || d.task || Marks.stage(); }],
+    ['get', 'chExplore()', () => Marks.stage()],
     // --- attempts of the day: a fight, a run or an entry that still pays today ---
     ['get', /(?:^|[;{ ])go\('(dungeons)'\)/, () => Marks.wheel() || Marks.today('hunt') || Realms.halls().some(r => Realms.hallOpen(S, r.id) && Realms.left(S, r.id) > 0)],
     ['get', /^go\('(cityGameplay)'\)/, () => ['material', 'challenge', 'team', 'arena', 'contest'].some(k => Marks.today(k))],
@@ -155,7 +156,7 @@ const Marks = {
   today(k) {
     const row = id => { const r = MustDo.list(S, level()).find(x => x.id === id); return !!r && !r.lock && !r.done; };
     if (k === 'material') return MatDun.due(S, level(), Date.now()) || Marks.today('realms');
-    if (k === 'challenge') { const d = Challenge.due(S); return d.idle || d.pass || d.obj || d.task || Marks.today('arcade'); }
+    if (k === 'challenge') { const d = Challenge.due(S); return d.idle || d.pass || d.obj || d.task || Marks.stage() || Marks.today('arcade'); }
     if (k === 'team') return WonderProgress.entries(S).left > 0 || Marks.isOpen('mirage') && Mirage.due(S);
     if (k === 'arena') return Ladder.state(S, Date.now()).att > 0;
     if (k === 'contest') return Marks.isOpen('contest') && (contestDue(true) || contestDue('Brawl') || contestDue('Hunt') || !!Marks.duel());
@@ -184,7 +185,8 @@ const Marks = {
   guildHome() { const g = WonderGear.guildState(S); return !!g && (!g.signed || WonderGear.guildActivity(S).boxes.some(b => b.ready && !b.claimed) || Gathering.due(S) || AllyHelp.due(S)); },
   envelopes() { return !!WonderGear.guildState(S) && WonderGear.guildEnvelopes(S).some(e => !e.claimed && !e.own); },
   beast() { const g = WonderGear.guildState(S), b = WonderGear.guildBoss(S); return !!b && b.reserved && (b.dead ? !b.done && g.dmg > 0 : b.hits < WonderGear.guildRules.bossHits); },
-  guildWar() { if (!WonderGear.guildState(S)) return false; const v = GuildWar.state(S); return !!v && (GuildWar.left(v) > 0 || GuildWar.due(S)); },
+  guildWar() { if (!WonderGear.guildState(S)) return false; const v = GuildWar.state(S); return !!v && GuildWar.due(S); },
+  stage() { return Challenge.ready(S, WonderGear.stats(S).power); },
   guild() { return !!WonderGear.guildState(S) && (Marks.guildHome() || Marks.envelopes() || Marks.beast() || Marks.guildWar() || Marks.academy() || GuildAuction.due(S) || GuildQuests.due(S)); },
   flowers() { const W = WonderGear, v = W.socialState(S), n = W.socialRules.giftsPerDay; return v.sent.length < n && v.friends.some(id => !v.sent.includes(id)) || Math.min(n, v.friends.length) > v.got; },
   wheel() { const A = WonderAdventure, a = A.wheelToday(S), k = A.bossKills(S); return a.pending > 0 && a.wheelOpen.length < A.wheel.length || A.WHEEL_STEPS.some((n, i) => k >= n && !a.wheelGot.includes(i) && (!A.stepOpen || A.stepOpen(S, i))); },

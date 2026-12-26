@@ -25872,3 +25872,9 @@ html body #stage#stage#stage :is(.vw-nav em,.vw-big em,.ch-tool em):empty{right:
  html body[data-screen=cityPet] #stage #main .den .den-learn .den-gold{min-width:0;width:auto;padding-inline:22px}
  html body[data-screen=cityPet] #stage #main .den .den-modes button{font-size:14px!important}
 }
+
+/* Challenge fight and arena tags (2026-12-26): the stage boss stands back and high, the hero in front never covers it; a rival's tag stays on one line */
+#stage .ch-foe{top:17cqh;right:3%}
+#stage .ch-me{height:min(46cqh,560px);bottom:5cqh;left:3%}
+@media (max-width:560px){#stage #main .ar-tag .ar-pw{white-space:nowrap;padding:1px 6px 1px 1px;gap:3px}#stage #main .ar-tag .ar-pw i{padding:2px 5px;white-space:nowrap}#stage #main .ar-tag .ar-build{white-space:nowrap}}
+#stage #main .satchel.gw .gw-fort .gw-val{margin-top:.45em}
