@@ -7048,3 +7048,8 @@ User: "what is cheap everybody buys at once and loses interest; prices one can r
 - Her joke is real: the deal of the week (`Yard.deals`, Monday): buy the bed, that set's table is a gift.
 - Swan Palace (`sets.swan`, `pay: 'eur'`): only in three packs of four pieces, EUR 5.49 each, all three 12.99, each once; with all twelve the Swan Hall (a room) is a gift. Beauty only. Payment NOT connected (`ydPackAsk`; test purchase `ydPackPay` -> `cuPaid`).
   Neighbours own a piece of it now and then, so it is seen. RULE: furniture never gives power; something for money always has its own look, never a dearer copy of what gold buys. A new pack set: one 4 x 3 sheet + room, a row in `sets`, `packs`.
+
+## Earned money must stay worth something (user, 2026-12-26)
+About The Sims: on disc everything could be bought with the money of the game ("then it all depends on you"); online there were two currencies, one nobody needed ("you had millions of it"), and houses, beds and all real things only for euros; she did
+not like that format any more. RULE: most furniture is always for gold, pearls or prisms that can be earned (now 18 of 19 sets), money sets are the exception with their own look; every new set for money comes together with a new one for earned
+currency; if gold or pearls ever pile up unused, give them something worth buying.
