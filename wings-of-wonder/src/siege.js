@@ -15,6 +15,8 @@ const Siege = {
   spots: [[50, 23], [20, 43], [79, 43], [20, 69], [79, 69]],
   names: ['Kylan', 'Miraj', 'Zenko', 'Quill', 'Ravel', 'Orsa', 'Tamsin', 'Brann', 'Ysolde', 'Corin', 'Faela', 'Gideon', 'Halle', 'Ivo', 'Juno',
     'Lorne', 'Maeve', 'Nim', 'Osric', 'Perra', 'Rook', 'Sable', 'Tiber', 'Ulla', 'Varek'],
+  // Measured (2026-12-26): a player with two attacks a day was No.1 every week. The best AI now score close to what a full week can give (2,750).
+  aiTop: 2600, aiExp: 1.6, facLow: 3000, facTop: 2800,
   hpPerCp: 8, dmgPerAtk: 6, foeAtk: .8,
   pointRewards: [{ at: 50, give: { chest1: 1, shardbag: 1 } }, { at: 100, give: { chest1: 1, shardbag: 1 } }, { at: 200, give: { chest1: 3, shardbag: 2 } },
     { at: 300, give: { chest2: 2, gembox: 1, shardbag: 2 } }, { at: 400, give: { chest2: 2, gembox: 1, shardbag: 2 } },
@@ -103,13 +105,13 @@ const Siege = {
   // ---- simulated AI: faction totals and the personal ranking ----
   progress(p, now) { const start = this.ends(p) - this.eventDays * 864e5; return Math.min(1, Math.max(0, (now - start) / (this.eventDays * 864e5 * .8))); },
   allyAi(p, now) { return Math.round(3200 * Math.pow(this.progress(p, now), .8)); },
-  field(p, now = Date.now()) { const f = this.progress(p, now); return this.aiNames.map((name, i) => ({ name, ai: true, points: Math.round((80 + Math.pow(this.mix(p + 5, i), 1.8) * 1300) * Math.pow(f, .75)) })).filter(x => x.points > 0).sort((a, b) => b.points - a.points); },
+  field(p, now = Date.now()) { const f = this.progress(p, now); return this.aiNames.map((name, i) => ({ name, ai: true, points: Math.round((80 + Math.pow(this.mix(p + 5, i), this.aiExp) * this.aiTop) * Math.pow(f, .75)) })).filter(x => x.points > 0).sort((a, b) => b.points - a.points); },
   rankOf(points, p, now = Date.now()) { return points ? 1 + this.field(p, now).filter(x => x.points >= points).length : 0; },
   rankTier(rank) { return this.ranks.find(t => rank >= t.from && rank <= t.to) || null; },
   // ---- the four factions ----
   factionPoints(myPoints, p, now = Date.now()) {
     const f = Math.pow(this.progress(p, now), .8);
-    return this.factions.map((name, i) => ({ name, i, points: i === 0 ? myPoints + this.allyAi(p, now) : Math.round((2600 + this.mix(p * 11 + i, 4) * 1500) * f) }))
+    return this.factions.map((name, i) => ({ name, i, points: i === 0 ? myPoints + this.allyAi(p, now) : Math.round((this.facLow + this.mix(p * 11 + i, 4) * this.facTop) * f) }))
       .sort((a, b) => b.points - a.points || a.i - b.i).map((x, k) => ({ ...x, rank: k + 1 }));
   },
   factionRank(myPoints, p, now = Date.now()) { return this.factionPoints(myPoints, p, now).find(x => x.i === 0).rank; },

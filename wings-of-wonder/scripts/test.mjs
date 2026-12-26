@@ -136,7 +136,7 @@ vm.runInContext(`{const R=Realms,s=defaults(),t=Date.UTC(2026,10,27,10);
  R.toggleFocus(s,'gem',1,3);if(R.order(s,'gem',1,1,t2).join()!=='1,3,0,2'||!R.focused(s,'gem',1,3))throw Error('Realm focus order');
  const st=WonderGear.state(s).materials.stone;R.run(s,'crystal',1,0,1e15,1,t2);if(WonderGear.state(s).materials.stone!==st+62)throw Error('Crystal realm');
  {const w=defaults();w.pearls=1e6;if(R.left(w,'wish',t)!==0||R.price(w,'wish',t)!==2000||!R.buy(w,'wish',t)||w.pearls!==998000||R.price(w,'wish',t)!==4000||!R.buy(w,'wish',t)||R.price(w,'wish',t)!==8000||R.left(w,'wish',t)!==2||R.price(w,'wish',t+864e5)!==2000)throw Error('Last realm doubling gold price');}
- if(!R.valid(s.realms)||R.valid({...s.realms,best:{gold:11}})||R.valid({...s.realms,dead:{gold:{'x':1}}})||!valid(JSON.parse(JSON.stringify(s))))throw Error('Realm save');}`,context);
+ if(!R.valid(s.realms)||R.valid({...s.realms,best:{gold:31}})||!R.valid({...s.realms,best:{gold:30}})||R.valid({...s.realms,dead:{gold:{'x':1}}})||!valid(JSON.parse(JSON.stringify(s))))throw Error('Realm save');}`,context);
 
 
 vm.runInContext(`{const G=Garden,s=defaults(),t=Date.UTC(2026,10,27,8);s.gold=1000;
@@ -3747,6 +3747,14 @@ vm.runInContext(`{ // Pet Siege, Resource Realms and Star Duel never lead into a
  S=defaults();const now=A+D;if(Realms.can(S,'beast',1,now)||!Realms.can(S,'gold',Realms.need('gold',1,0),now))throw Error('Realm reach');
  S.realms={best:{beast:2}};if(!Realms.can(S,'beast',1,now))throw Error('A cleared floor can be swept');S.realms={};
  if(Realms.can(S,'gold',Realms.need('gold',1,0)-1,now))throw Error('Too weak');
+ // thirty floors: each one asks for more and never pays less; the next floor is opened only for a boss she has not beaten yet
+ for(const x of Realms.list.filter(x=>!x.gear)){if(Realms.floorsOf(x.id)!==30)throw Error('Thirty floors');for(let f=1;f<=30;f++){for(let b=1;b<4;b++)if(Realms.need(x.id,f,b)<=Realms.need(x.id,f,b-1))throw Error('Boss order '+x.id+f);
+  if(f>1){if(Realms.need(x.id,f,0)<=Realms.need(x.id,f-1,0))throw Error('Floors climb '+x.id+f);const o=x.reward(f-1),n=x.reward(f);for(const k in n)if(k==='items'?Object.keys(n.items).some(i=>n.items[i]<o.items[i]):n[k]<o[k]||!Number.isInteger(n[k]))throw Error('Floors never pay less '+x.id+f+k)}}}
+ S=defaults();S.realms={best:{gold:10}};if(!valid(S)||!Realms.open(S,'gold',11)||Realms.open(S,'gold',12))throw Error('A finished tenth floor opens the eleventh');
+ const p11=Realms.need('gold',11,1);if(!Realms.fresh(S,'gold',11,p11,now))throw Error('Floor 11 is worth an entry');Realms.run(S,'gold',11,0,p11,1,now);if(Realms.fresh(S,'gold',11,p11,now+36e5)||!valid(S))throw Error('Two stronger bosses left: sweep floor 10');
+ if(Realms.sweep(S,'gold',1,now+36e5)?.floor!==10)throw Error('Sweep the best floor');
+ // the siege ranking: two attacks a day are no first place any more, a full week still can be
+ {let top=0,mid=0;for(let p=0;p<20;p++){if(Siege.rankOf(2750,p,Siege.ends(p))===1)top++;if(Siege.rankOf(1450,p,Siege.ends(p))===1)mid++}if(top!==20||mid)throw Error('Siege field '+top+' '+mid)}
  // Pet Siege: one marked defender until the daily quests are done
  S=defaults();S.siege=Siege.fresh(Date.now(),500);const m=Marks.siege();if(!m.at||m.at.c===undefined)throw Error('Siege is marked');
  S.siege.today={attacks:1,breaks:1,pts:110};const m2=Marks.siege();if(m2.at||!m2.quest)throw Error('Quests done: only the claim is left');S.siege.qdone=['attack','break','points'];const m3=Marks.siege();if(m3.quest||m3.at||m3.point)throw Error('Clean');

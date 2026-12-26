@@ -6835,4 +6835,6 @@ are fine, the gear halls always have a boss she can beat. Changed:
 - Resource Realms: a new hero was sent to and saw flames on realms whose first boss was far too strong. `Realms.can` (cleared floor or a boss within her power) drives flames, `realmsToday` and the next-task line; opening a realm shows the
   last cleared floor while the next one is too strong.
 - Pet Siege had no flame at all: home icon -> ONE city -> ONE defender (the weakest standing) while a daily quest is open (`Marks.siege`). Map tags stand over the city names, health in the hall is readable.
-Noted, not changed (balance, the user decides): all seven free realms reach their last floor 10 within 6-19 days and then never grow again; in the Pet Siege even a light player is No.1 nearly every week. Placeholders.
+User's decision the same day ("add floors and make the Pet Siege rivals stronger"): the resource realms have THIRTY floors (ten were done in 6-19 days): 11-30 climb `lateStep` 45 hero levels each (`Realms.floorLv`, last ones Lv. 1000-1140) and pay half a step
+more each (`rlPay`, floor 30 = about twice floor 10); a daily player stands on floor ~17 after two weeks, ~24 after two months. `Realms.fresh` = a boss of that floor she has not beaten yet and can beat: only then the next floor is offered, else the best one.
+Pet Siege: AI scores up to 2,680 (`aiTop`, `aiExp`), the other factions 3,000-5,800 (`facLow`, `facTop`): two attacks a day end around place 10, every pet every day around 1-4. Defenders themselves are unchanged. Placeholders.

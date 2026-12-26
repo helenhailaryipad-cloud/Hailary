@@ -52,7 +52,7 @@ function simDaily(now, mode) {
       let guard = 0;
       while (Realms.left(S, R.id, now) > 0 && guard++ < 6) {
         const v = Realms.state(S, now), f = (v.best[R.id] || 0) + 1;
-        const r = f <= Realms.floorsOf(R.id) && Realms.open(S, R.id, f) ? Realms.run(S, R.id, f, -1, pw, 1, now) : null;
+        const r = f <= Realms.floorsOf(R.id) && Realms.fresh(S, R.id, f, pw, now) ? Realms.run(S, R.id, f, -1, pw, 1, now) : null;
         if (r && r.win) { trailTick('realm'); continue; }
         if (!Realms.sweep(S, R.id, 1, now)) break; trailTick('realm');
       }
