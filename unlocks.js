@@ -7,7 +7,7 @@ const Unlocks = {
   list: [
     { id: 'fishing', name: 'Fishing', lv: 1, screens: ['fishing'], key: s => !!s.fishTackle, text: 'Twice a day the lake opens: catch fish for the Daily Cup.' },
     { id: 'garden', name: 'Sky Garden', lv: 10, screens: ['garden'], key: s => !!s.garden, text: 'Grow crops, keep animals, cook dishes that raise your stats.' },
-    { id: 'yard', name: 'The Yard', lv: 20, screens: ['yard', 'walk', 'dyes'], key: s => !!s.yard, text: 'Five houses around a pond: build together, furnish your home, gather plants and dye your gowns.' },
+    { id: 'yard', name: 'Home', lv: 20, screens: ['yard', 'walk', 'dyes'], key: s => !!s.yard, text: 'Five houses around a pond: build together, furnish your home, gather plants and dye your gowns.' },
     { id: 'guild', name: 'Guild', lv: 100, screens: ['cityGuild', 'guildQuests'], key: s => !!s.guild, text: 'Join a guild: Academy stats, Guild Beast, quests, war and the evening Gathering.' },
     { id: 'companion', name: 'Companions', lv: 15, screens: ['cityCompanion'], key: s => !!s.compup, text: 'Elf, Mount, Cloak, Back, Footprint and Tail: levels, tiers, looks and gear.' },
     { id: 'contest', name: 'Sky Contest', lv: 25, screens: ['cityContest'], key: s => !!(s.contest || s.duel || s.brawl || s.hunt), text: 'Totem War, Star Duel, Storm Brawl and Shadow Hunt: medals for the Contest Shop.' },

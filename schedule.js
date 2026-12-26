@@ -30,7 +30,7 @@ const Schedule = {
     const fishAll = typeof FISH_ALWAYS === 'undefined' || FISH_ALWAYS;
     return [
       ['Sky Garden', 'Plant, harvest, farm, cook', 'garden-sunpetal', "go('garden')", 'garden'],
-      ['The Yard', 'Neighbours, presents, your home', 'drawer-yard', "yardOpen('schedule')", 'yard'],
+      ['Home', 'Neighbours, presents, your house', 'drawer-yard', "yardOpen('schedule')", 'yard'],
       ['The Walk', '20 finds a day, up to 40 wait', 'garden-moonbell', "walkOpen()", 'yard'],
       ['Guild Beast', '3 challenges a day', 'guardian-t21', "guildGo('Beast')", 'cityGuild'],
       ['Guardian Hunt', 'Boss energy renews at 00:00', 'scene-dungeons', "go('dungeons')", 'dungeons'],
