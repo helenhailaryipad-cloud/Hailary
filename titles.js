@@ -116,7 +116,7 @@ function showTitles() {
    <div class="tt2-chips">${chips}</div><div class="tt2-grid">${cards}</div>${titleFrom === 'character' ? `<div class="reina-sheet-nav tt-cnav"><button aria-pressed="false" onclick="go('character')">${uiIcon('hero')}Character</button><button aria-pressed="true">${uiIcon('laurel')}Title</button></div>` : ''}</section>`;
   const g = document.querySelector('.tt2-grid'); if (g && keep) g.scrollTop = keep;
 }
-function titleActivate(id) { if (!Titles.activate(S, id)) return; save(); showTitles(); }
-function titleWear(id) { if (!Titles.wear(S, id)) return; save(); showTitles(); }
+function titleActivate(id) { if (!Titles.activate(S, id)) return; if (typeof titleShown === 'string' && S.titles.worn === id) titleShown = id; save(); showTitles(); }
+function titleWear(id) { if (!Titles.wear(S, id)) return; if (typeof titleShown === 'string') titleShown = id || ''; save(); showTitles(); }
 // The worn title over Reina on the home screen (replaces the aura plate); tapping it opens the Titles.
 function titleHome() { const t = Titles.byId(S.titles?.worn); return t ? `<button class="city-title" onclick="openTitles('home')" aria-label="Title: ${esc(t.name)}">${denPlain}${titlePlate(t)}</button>` : ''; }
