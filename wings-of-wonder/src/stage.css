@@ -26392,3 +26392,4 @@ html body #stage #main .gyp .yd-proj .den-gold{min-width:112px;min-height:46px;f
 .gyp-me{position:absolute;left:50%;top:calc((1 - var(--gk,1))*100% - 20px);transition:top 1.6s linear;transform:translateX(-50%);padding:3px 10px;border-radius:999px;background:#ffe9a8;border:1.5px solid #c99632;font:800 14px/1.15 Arial;color:#4a2f10;white-space:nowrap}
 .yd-page.gyp::before{background:linear-gradient(#86a8ea,#b9cef6);filter:none;opacity:1}.yd-page.gyp.eve::before{background:linear-gradient(#8f87d9,#cbb9f0)}
 .gyp .yd-fig.me{z-index:440!important}
+.gyp-say.r{transform:translateX(-84%)}.gyp-say.l{transform:translateX(-16%)}

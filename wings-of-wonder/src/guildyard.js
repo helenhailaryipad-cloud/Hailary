@@ -103,7 +103,7 @@ function gypLife() {
 }
 // would the words of this one cover her?
 function gypHides(k) { const a = ydW[k], b = ydW.gme; if (!b) return false; return [[b.x, b.y], ydNow(b), ...(b.to ? [b.to] : [])].some(([x, y]) => Math.abs(a.x - x) < 230 && a.y - 300 < y && a.y - 130 > y - 250); }
-function gypBubble(key, text) { const el = document.querySelector?.(`[data-w="${key}"]`); if (!el?.insertAdjacentHTML) return; el.querySelector('.gyp-say')?.remove(); el.insertAdjacentHTML('beforeend', `<span class="gyp-say">${/^gm\d/.test(key) ? `<b>${esc(folk(S.guild.members[+key[2]]).name)} <small>AI</small></b>` : ''}${text}</span>`); setTimeout(() => el.querySelector('.gyp-say')?.remove(), 4200); }
+function gypBubble(key, text) { const el = document.querySelector?.(`[data-w="${key}"]`); if (!el?.insertAdjacentHTML) return; el.querySelector('.gyp-say')?.remove(); el.insertAdjacentHTML('beforeend', `<span class="gyp-say${ydW[key]?.x > 780 ? ' r' : ydW[key]?.x < 240 ? ' l' : ''}">${/^gm\d/.test(key) ? `<b>${esc(folk(S.guild.members[+key[2]]).name)} <small>AI</small></b>` : ''}${text}</span>`); setTimeout(() => el.querySelector('.gyp-say')?.remove(), 4200); }
 function gypWalk(e) { const [x, y] = ydSpot(e), k = gypNear(x, y); gypSend('gme', k); }
 function gypMember(i) { const id = S.guild.members[i]; if (!id) return; gypBubble('gm' + i, GYP_SAY[Math.floor(Math.random() * GYP_SAY.length)]); }
 function showGuildYard() {
