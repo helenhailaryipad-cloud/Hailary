@@ -202,7 +202,7 @@ function matTabs() {
 }
 function matStrip(cur, lv, realms) {
   const cells = matTabs().map(x => { const open = x.open[0] <= lv || !!window.WOW_NO_GATE;
-    return `<button class="${x.id === cur ? 'on' : ''}${open ? '' : ' lk'}" onclick="matPick='${x.id}';matDiff=0;cityGameplay()">${denPlain}<span>${MAT_TAB_NAME[x.id] || x.short || x.name.replace(' Dungeon', '')}</span>${open ? '' : `<small>🔒Lv.${x.open[0]}</small>`}</button>`; }).join('');
+    return `<button class="${x.id === cur ? 'on' : ''}${open ? '' : ' lk'}" onclick="matPick='${x.id}';matDiff=0;cityGameplay()">${denPlain}<span>${MAT_TAB_NAME[x.id] || x.short || x.name.replace(' Dungeon', '')}</span>${open ? '' : `<small>${wico('lock')}Lv.${x.open[0]}</small>`}</button>`; }).join('');
   setTimeout(() => { const st = document.querySelector('.md-strip'), b = st && st.querySelector('.on'); if (b) st.scrollLeft = b.offsetLeft - (st.clientWidth - b.offsetWidth) / 2; }, 0);
   return cells + `<button class="${realms ? 'on' : ''}" onclick="matPick='realms';cityGameplay()">${denPlain}<span>Realms</span></button>`;
 }
@@ -250,7 +250,7 @@ function matBuyPop(id = matPick) {
   matBuyN = Math.max(room ? 1 : 0, Math.min(matBuyN, room));
   const lv = typeof Patron !== 'undefined' ? Patron.level(S) : 0;
   let nx = -1; if (typeof Patron !== 'undefined') for (let k = lv + 1; k < Patron.perks.matBuy.v.length; k++) if (Math.min(MatDun.buyMax, MatDun.buyBase + Patron.perks.matBuy.v[k]) > max) { nx = k; break; }
-  const crown = (n, txt, cls) => `<div class="mb-lv ${cls}"><span>👑<b>SVIP ${n}</b></span><small>${txt}</small></div>`;
+  const crown = (n, txt, cls) => `<div class="mb-lv ${cls}"><span>${wico('crown')}<b>SVIP ${n}</b></span><small>${txt}</small></div>`;
   const head = max ? (room ? `Spend <b>${fmt(matBuyN * MatDun.buyPrice)}</b> prisms to buy <b>${matBuyN}</b> ${esc(d.name)} attempt${matBuyN === 1 ? '' : 's'}?` : `All of today's extra ${esc(d.name)} attempts are bought. More at 00:00 UTC.`) : `Extra ${esc(d.name)} attempts can be bought from <b>SVIP ${nx > 0 ? nx : 4}</b>. Today you still have the free ones.`;
   popup(`<div class="md-pop mb-pop"><h2>Number of purchases</h2><p>${head}</p>
     <div class="mb-row">${crown(lv, `Can buy <b>${b}/${max}</b> a day`, 'now')}${nx > 0 ? `<i>➜</i>${crown(nx, `Can buy <b>${Math.min(MatDun.buyMax, MatDun.buyBase + Patron.perks.matBuy.v[nx])}</b> a day`, 'next')}` : ''}</div>

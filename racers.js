@@ -187,12 +187,12 @@ function showRacers() {
   $('#main').innerHTML = `<section class="rc-room rc-lobby" style="--rc-bg:url('${artPath('glide-bg')}')">
     <button class="rc-back" data-back onclick="go('games')" aria-label="Back to Mini Games">‹</button>
     <h1 class="rc-title">Rainbow Racers</h1>
-    <div class="rc-card"><p class="rc-h">Choose your car <span class="rc-bank">⭐ ${b.bank | 0}</span></p>
+    <div class="rc-card"><p class="rc-h">Choose your car <span class="rc-bank">${wico('star')} ${b.bank | 0}</span></p>
       <div class="rc-cars">${Racers.cars.map((n, i) => `<button class="rc-pick ${i === car ? 'on' : ''}" onclick="rcPickCar(${i})">${denPlain}${rcCarImg(i)}<small>${n}</small></button>`).join('')}</div>
       <button class="rc-garbtn" onclick="rcGarage()">${denPlain}🔧 <b>Garage</b><small>Upgrades and paint for ${Racers.cars[car]}</small></button>
       <p class="rc-h">Choose a track <small class="rc-note">a new track every race</small></p>
       <div class="rc-tracks">${Racers.tracks.map((t, i) => `<button class="rc-trk t${i} ${i === tr ? 'on' : ''}" onclick="rcPickTrack(${i})">${denPlain}<i class="rc-sw" style="${rcSwatch(t)}"></i><b>${t.name}</b><small>${t.tag}</small></button>`).join('')}</div>
-      <button class="rc-gold" onclick="racersStart()">${denPlain}🏁 Race!</button></div>
+      <button class="rc-gold" onclick="racersStart()">${denPlain}${wico('flag')} Race!</button></div>
     ${typeof familyBar === 'function' ? `<div class="fam-bar"><button class="fam-duo" onclick="familyDuoPop('racers')">${denPlain}<i>👫</i><span><b>Play together</b><small>Two cars side by side, one iPad</small></span></button></div>` : ''}
   </section>`;
 }
@@ -229,13 +229,13 @@ function rcGarage() {
   $('#main').innerHTML = `<section class="rc-room rc-lobby rc-garage" style="--rc-bg:url('${artPath('glide-bg')}')">
     <button class="rc-back" data-back onclick="showRacers()" aria-label="Back">‹</button>
     <h1 class="rc-title">Garage</h1>
-    <div class="rc-card"><div class="rc-ghead"><div class="rc-gbig">${rcCarImg(n)}</div><div><b class="rc-gname">${Racers.cars[n]}</b><span class="rc-bank big">⭐ ${bank}</span><small class="rc-note">Collect stars in races to upgrade</small></div></div>
+    <div class="rc-card"><div class="rc-ghead"><div class="rc-gbig">${rcCarImg(n)}</div><div><b class="rc-gname">${Racers.cars[n]}</b><span class="rc-bank big">${wico('star')} ${bank}</span><small class="rc-note">Collect stars in races to upgrade</small></div></div>
       <div class="rc-ups">${Racers.ups.map((x, i) => { const lv = u.lv[i], max = lv >= Racers.upMax, cost = Racers.upCost[lv];
         return `<div class="rc-up"><i>${x.ico}</i><span><b>${x.name}</b><small>${x.text}</small><em>${Array.from({ length: Racers.upMax }, (_, j) => `<i class="${j < lv ? 'on' : ''}"></i>`).join('')}</em></span>
-          <button class="rc-buy" ${max || bank < cost ? 'disabled' : ''} onclick="rcBuyUp('${x.id}')">${denPlain}${max ? 'Max' : '⭐ ' + cost}</button></div>`; }).join('')}</div>
+          <button class="rc-buy" ${max || bank < cost ? 'disabled' : ''} onclick="rcBuyUp('${x.id}')">${denPlain}${max ? 'Max' : wico('star') + ' ' + cost}</button></div>`; }).join('')}</div>
       <p class="rc-h">Paint</p>
       <div class="rc-paints">${Racers.paints.map(p => { const own = !p.cost || u.own.includes(p.id), on = u.paint === p.id;
-        return `<button class="rc-paint ${on ? 'on' : ''} ${own ? '' : 'lock'}" ${!own && bank < p.cost ? 'disabled' : ''} onclick="rcBuyPaint('${p.id}')">${denPlain}${rcCarImg(n, p.id)}<small>${p.name}</small><em>${on ? '✓' : own ? '' : '⭐ ' + p.cost}</em></button>`; }).join('')}</div>
+        return `<button class="rc-paint ${on ? 'on' : ''} ${own ? '' : 'lock'}" ${!own && bank < p.cost ? 'disabled' : ''} onclick="rcBuyPaint('${p.id}')">${denPlain}${rcCarImg(n, p.id)}<small>${p.name}</small><em>${on ? '✓' : own ? '' : wico('star') + ' ' + p.cost}</em></button>`; }).join('')}</div>
     </div></section>`;
 }
 function rcBuyUp(k) { const n = Racers.best().car | 0; if (Racers.buyUp(n, k)) { if (typeof wowSfx === 'function') wowSfx('levelup'); rcGarage(); } }
@@ -249,7 +249,7 @@ function racersDuo() {
   $('#main').innerHTML = `<section class="rc-room rc-lobby" style="--rc-bg:url('${artPath('glide-bg')}')">
     <button class="rc-back" data-back onclick="famDuo=null;showRacers()" aria-label="Back">‹</button><h1 class="rc-title">Choose your cars</h1>
     <div class="rc-card">${[0, 1].map(p => `<p class="rc-h p${p}">${familyEsc(famDuo.names[p])}</p><div class="rc-cars rcmini">${Racers.cars.map((n, i) => `<button class="rc-pick p${p} ${i === c[p] ? 'on' : ''}" onclick="famDuo.cars[${p}]=${i};racersDuo()">${denPlain}${rcCarImg(i)}</button>`).join('')}</div>`).join('')}
-      <button class="rc-gold" onclick="racersStart(true)">${denPlain}🏁 Race!</button></div></section>`;
+      <button class="rc-gold" onclick="racersStart(true)">${denPlain}${wico('flag')} Race!</button></div></section>`;
 }
 function racersStart(duo = false) {
   if (typeof resultClose === 'function') resultClose();
@@ -263,13 +263,13 @@ function racersStart(duo = false) {
   const pedal = i => `<button class="rc-pedal p${i}" data-p="${i}">${denPlain}<svg class="rc-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3-1-3 0-6 1-9.5z" fill="#fff5d6"/><path d="M12 11c.6 2 2.4 3 2.4 5a2.4 2.4 0 0 1-4.8 0c0-1.2.8-2 1.4-2.6.2 1 .6 1.4 1 1.4-.4-1.6-.4-2.6 0-3.8z" fill="#ffb02e"/></svg><b>Boost</b><small class="rc-hold">hold</small>${rc.duo ? `<small>${familyEsc(famDuo.names[i])}</small>` : ''}</button>`;
   $('#main').innerHTML = `<section class="rc-room rc-play ${rc.duo ? 'duo' : ''}">
     <canvas id="rcCanvas"></canvas>
-    <div class="rc-hud"><button class="rc-back" data-back onclick="racersQuit()" aria-label="Back">‹</button>${rc.duo ? '' : `<span class="rc-pill rc-place" id="rcPlace">4th</span><span class="rc-pill" id="rcTime">0.0 s</span><span class="rc-pill" id="rcStars">⭐ 0</span>`}</div>
-    <div class="rc-prog" id="rcProg">${trk.cps.map(i => `<i class="rc-cp" style="left:${(i / trk.finish * 100).toFixed(1)}%"></i>`).join('')}<b class="rc-flag">🏁</b>${(rc.duo ? rc.cars : [...rc.ai, ...rc.cars]).map((c, j) => `<span class="rc-dot ${c.ai ? 'ai' : 'me p' + (rc.duo ? j : 0)}" data-d="${j}"></span>`).join('')}</div>
+    <div class="rc-hud"><button class="rc-back" data-back onclick="racersQuit()" aria-label="Back">‹</button>${rc.duo ? '' : `<span class="rc-pill rc-place" id="rcPlace">4th</span><span class="rc-pill" id="rcTime">0.0 s</span><span class="rc-pill" >${wico('star')} <b id="rcStars">0</b></span>`}</div>
+    <div class="rc-prog" id="rcProg">${trk.cps.map(i => `<i class="rc-cp" style="left:${(i / trk.finish * 100).toFixed(1)}%"></i>`).join('')}<b class="rc-flag">${wico('flag')}</b>${(rc.duo ? rc.cars : [...rc.ai, ...rc.cars]).map((c, j) => `<span class="rc-dot ${c.ai ? 'ai' : 'me p' + (rc.duo ? j : 0)}" data-d="${j}"></span>`).join('')}</div>
     <p class="rc-zone out" id="rcZone"><small>Zone 1</small><b>${trk.zones[0] || ''}</b></p>
     ${rc.duo ? `<span class="rc-name n0">${familyEsc(famDuo.names[0])}</span><span class="rc-name n1">${familyEsc(famDuo.names[1])}</span>` : ''}
     <p class="rc-hint" id="rcHint">${rc.duo ? 'Get ready · hold your Boost at GO!' : 'Get ready · hold Boost at GO!'}</p>
     <div class="rc-lights" id="rcLights" aria-hidden="true"><span class="rc-lamps"><i></i><i></i><i></i></span><b id="rcGo"></b></div>
-    <div class="rc-pedals">${rc.duo ? pedal(0) + pedal(1) : `<button class="rc-turbo" id="rcTurbo" disabled onclick="rcTurbo()">${denPlain}<i class="rc-tfill" id="rcTfill"></i><svg class="rc-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 3.5c3-1 5.5-1 6-.5s.5 3-.5 6l-6.5 6.5-5-5z" fill="#fff"/><circle cx="15.6" cy="8.4" r="1.7" fill="#c2185b"/><path d="M8.5 10.5 5 11l-2.5 3 4.5.5M13.5 15.5 13 19l-3 2.5-.5-4.5" fill="#ffd54a"/><path d="M7 14c-2 1-3 4-3 6 2 0 5-1 6-3z" fill="#ff8a1a"/></svg><b>Turbo</b><small id="rcTcount">⭐ 0/${Racers.turboStars}</small></button>` + pedal(0)}</div>
+    <div class="rc-pedals">${rc.duo ? pedal(0) + pedal(1) : `<button class="rc-turbo" id="rcTurbo" disabled onclick="rcTurbo()">${denPlain}<i class="rc-tfill" id="rcTfill"></i><svg class="rc-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 3.5c3-1 5.5-1 6-.5s.5 3-.5 6l-6.5 6.5-5-5z" fill="#fff"/><circle cx="15.6" cy="8.4" r="1.7" fill="#c2185b"/><path d="M8.5 10.5 5 11l-2.5 3 4.5.5M13.5 15.5 13 19l-3 2.5-.5-4.5" fill="#ffd54a"/><path d="M7 14c-2 1-3 4-3 6 2 0 5-1 6-3z" fill="#ff8a1a"/></svg><b>Turbo</b><small id="rcTcount">0/${Racers.turboStars}</small></button>` + pedal(0)}</div>
   </section>`;
   ['glide-bg', 'glide-sprites', 'race-cars'].forEach(artBitmap);
   // every finger counts on its own (two players hold at once); in a solo race a hold anywhere on the track drives too
@@ -309,9 +309,9 @@ function rcFrame(now) {
   rcLights(now); const wait = now < rc.goAt; rc.cars.forEach(c => { c.rev = Math.max(0, Math.min(1, (c.rev || 0) + (wait && c.hold ? 2.4 : -3) * dt)); });
   for (let k = 0; k < 4 && dt && !wait; k++) { rc.cars.forEach((c, i) => { for (const e of Racers.update(trk, c, dt / 4)) rcEvent(c, i, e); }); rc.ai.forEach(a => { Racers.rivalTick(trk, a, lead, dt / 4); Racers.update(trk, a, dt / 4); }); }
   rcDraw(cv, now, dt);
-  if (!rc.duo) { const t = $('#rcTime'), s = $('#rcStars'), c = rc.cars[0], pl = $('#rcPlace'), tb = $('#rcTurbo'); if (t) t.textContent = rcTime(c.fin || c.t); if (s) s.textContent = `⭐ ${c.got.size}`;
+  if (!rc.duo) { const t = $('#rcTime'), s = $('#rcStars'), c = rc.cars[0], pl = $('#rcPlace'), tb = $('#rcTurbo'); if (t) t.textContent = rcTime(c.fin || c.t); if (s && s.textContent !== String(c.got.size)) s.textContent = c.got.size;
     if (pl) { const n = Racers.place([c, ...rc.ai], c); pl.textContent = rcOrd(n); pl.dataset.n = n; }
-    if (tb) { const full = c.nitro >= 1 && !c.fin; tb.disabled = !full; tb.classList.toggle('full', full); tb.classList.toggle('run', c.turbo > 0); tb.style.setProperty('--p', ((c.turbo > 0 ? c.turbo / Racers.turboT : c.nitro) * 100).toFixed(1) + '%'); const tc = $('#rcTcount'); if (tc) tc.textContent = c.turbo > 0 ? 'GO!' : full ? 'Tap!' : `⭐ ${Math.round(c.nitro * Racers.turboStars)}/${Racers.turboStars}`; } }
+    if (tb) { const full = c.nitro >= 1 && !c.fin; tb.disabled = !full; tb.classList.toggle('full', full); tb.classList.toggle('run', c.turbo > 0); tb.style.setProperty('--p', ((c.turbo > 0 ? c.turbo / Racers.turboT : c.nitro) * 100).toFixed(1) + '%'); const tc = $('#rcTcount'); if (tc) tc.textContent = c.turbo > 0 ? 'GO!' : full ? 'Tap!' : `${Math.round(c.nitro * Racers.turboStars)}/${Racers.turboStars}`; } }
   const all = rc.duo ? rc.cars : [...rc.ai, ...rc.cars]; document.querySelectorAll('#rcProg .rc-dot').forEach(d => { const c = all[+d.dataset.d]; if (c) d.style.left = Math.min(100, c.s / Racers.step / trk.finish * 100).toFixed(2) + '%'; });
   if (!rc.over && rc.cars.every(c => c.fin) && rc.cars.every(c => c.done)) { rc.over = true; setTimeout(rcEnd, 400); }
   rcRaf = requestAnimationFrame(rcFrame);
@@ -444,6 +444,6 @@ function rcEnd() {
   if (bonus) Racers.saveBest({ bank: Math.min(99999, (Racers.best().bank | 0) + bonus) });
   racersStop();
   resultShow({ win: place <= 3, title: place === 1 ? 'You won!' : rcOrd(place) + ' place!', kicker: t.name, stars: Racers.placeStars(place),
-    body: `<div class="rc-res"><span>🏁 <b>${rcOrd(place)}</b></span><span>⏱ <b>${rcTime(time)}</b></span><span>⭐ <b>+${c.got.size + bonus}</b></span></div>`,
+    body: `<div class="rc-res"><span>${wico('flag')} <b>${rcOrd(place)}</b></span><span>${wico('time')} <b>${rcTime(time)}</b></span><span>${wico('star')} <b>+${c.got.size + bonus}</b></span></div>`,
     buttons: [['Race again', 'gold', 'racersStart()'], ['Garage', 'violet', "go('racers');rcGarage()"]] });
 }

@@ -291,7 +291,7 @@ function showTreasure() {
     <img class="th-map" src="${artPath('treasure-map')}" alt="">
     <div class="th-top"><button class="th-back" data-back aria-label="Back" onclick="go('home')">‹</button>
       <div class="th-title"><b>Treasure Hunt</b><small>Sunstone Isle</small></div>
-      <span class="th-time" title="Event ends">⏳ <b>${thClock(Treasure.ends(v.period) - now)}</b></span>
+      <span class="th-time" title="Event ends">${wico('time')} <b>${thClock(Treasure.ends(v.period) - now)}</b></span>
       <div class="th-wallet"><span>${thPrism()}${fmt(S.scales || 0)}</span><span>${typeof pearlIcon === 'function' ? pearlIcon() : ''}${fmt(S.pearls || 0)}</span></div><button class="th-q" onclick="thRules()" aria-label="Rules">${denPlain}?</button></div>
     <div class="th-board" id="thBoard"><svg class="th-trail" aria-hidden="true"><path class="a"/><path class="b"/></svg>${tiles}
       <div class="th-token" id="thToken"><img src="${thFaceSrc()}" alt=""><i></i></div>

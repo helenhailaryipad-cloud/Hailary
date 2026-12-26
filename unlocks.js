@@ -182,7 +182,7 @@ function unlockCard(screenId) {
   const u = Unlocks.byScreen(screenId); if (!u) return;
   const lv = Unlocks.lv(S), r = Unlocks.rank(S), art = unlockArt(u);
   const now = u.rank ? `You are R${r} · Lv. ${lv}` : `You are Lv. ${lv}`;
-  popup(`<div class="ul-pop"><div class="ul-lockart">${art ? `<img src="${art}" alt="" onerror="this.remove()">` : ''}<i class="ul-pad" aria-hidden="true">🔒</i></div>
+  popup(`<div class="ul-pop"><div class="ul-lockart">${art ? `<img src="${art}" alt="" onerror="this.remove()">` : ''}<i class="ul-pad" aria-hidden="true">${wico('lock')}</i></div>
     <h3>${esc(u.name)}</h3><p class="ul-need">Opens at ${Unlocks.need(u)}</p><p class="ul-text">${esc(u.text)}</p><p class="ul-now">${now}${u.rank ? ' · Rank up in Advance' : ''}</p>
     <div class="ul-acts">${u.rank ? `<button class="ul-btn gold" onclick="$('#modal').close();advanceOpen('home')">${denPlain}Advance</button>` : ''}<button class="ul-btn" onclick="unlockRoad()">${denPlain}Level road</button></div></div>`);
   $('#modal').classList.add('bw-pop', 'ul-mpop');
@@ -233,7 +233,7 @@ function unlockPreview() {
   if (typeof Unlocks === 'undefined' || (typeof window !== 'undefined' && window.WOW_NO_GATE)) return '';
   const pv = Unlocks.preview(S, 1), cl = Unlocks.claimable(S), x = pv.active[0] || pv.next[0]; if (!x) return '';
   const art = unlockArt(x.u), open = Unlocks.open(S, x.u), done = Unlocks.steps(S, x.u).filter(z => z.done).length;
-  return `<button class="city-preview" onclick="unlockPreviewPop()" aria-label="Sky Path: ${esc(x.u.name)}">${denPlain}<small class="cpv-k">Sky Path</small>${art ? `<img src="${art}" alt="" onerror="this.remove()">` : '<i class="cpv-pad">🔒</i>'}<b>${esc(x.u.name)}</b><span>${open ? done + '/3 done' : x.u.rank ? 'R' + x.u.rank + ' · Lv. ' + x.at : 'Lv. ' + x.at}</span>${cl ? '<i class="city-notice" aria-hidden="true">!</i>' : ''}</button>`;
+  return `<button class="city-preview" onclick="unlockPreviewPop()" aria-label="Sky Path: ${esc(x.u.name)}">${denPlain}<small class="cpv-k">Sky Path</small>${art ? `<img src="${art}" alt="" onerror="this.remove()">` : '<i class="cpv-pad">' + wico('lock') + '</i>'}<b>${esc(x.u.name)}</b><span>${open ? done + '/3 done' : x.u.rank ? 'R' + x.u.rank + ' · Lv. ' + x.at : 'Lv. ' + x.at}</span>${cl ? '<i class="city-notice" aria-hidden="true">!</i>' : ''}</button>`;
 }
 let fpOpenId = '';
 function fpGo(id, i) {
@@ -289,6 +289,6 @@ function unlockChips() {
     if (!u || b.querySelector(':scope>.ul-chip')) continue;
     b.classList.add('ul-locked');
     b.querySelectorAll(':scope>.city-notice,:scope>i:not(.ul-chip),:scope .city-glyph>.city-notice').forEach(x => x.remove());
-    b.insertAdjacentHTML('beforeend', `<i class="ul-chip" aria-hidden="true">🔒${Unlocks.chip(u)}</i>`);
+    b.insertAdjacentHTML('beforeend', `<i class="ul-chip" aria-hidden="true">${wico('lock')}${Unlocks.chip(u)}</i>`);
   }
 }

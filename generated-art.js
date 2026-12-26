@@ -9,6 +9,9 @@ function equippedRanger(){
  const armor=gear?.items.find(entry=>entry.uid===gear.equipped.armor);
  return ({'armor-t3':'reina-t3','armor-t4':'reina-t3','armor-t5':'reina-t5','armor-t6':'reina-t5','armor-t7':'reina-t5','armor-t8':'reina-t8'})['armor-t'+(armor?WonderGear.artTier(WonderGear.catalog[armor.template].tier):1)] || 'reina';
 }
+// Our own small painted icons instead of emoji (owner: "every icon is ours"): wico('gift') = <w-i>, one line high, coloured like the paintings; atlas ui-wico (build-wico.py, 5 x 4). Html only, never textContent.
+const WICO=['scroll','report','gift','quest','purse','cup','medal','casket','star','crown','calendar','book','time','lock','bear','shield','lantern','bell','cake','flag'];let wicoSet=false;
+function wico(id){const n=WICO.indexOf(id);if(n<0)return '';if(!wicoSet&&typeof document!=='undefined'&&document.documentElement?.style?.setProperty){wicoSet=true;document.documentElement.style.setProperty('--wico',`url("${artPath('ui-wico')}")`)}return `<w-i class="w-${id}" style="background-position:${n%5*25}% ${(n/5|0)*100/3}%"></w-i>`}
 function artPath(id){const revision=document.querySelector('meta[name="wonder-release"]')?.content||'fitting-v4';if(/^(?:fit-control-|fit-icon-|leaflight-|mount-icon-|comp-)/.test(id))return 'assets/generated/'+id+'.webp?v='+encodeURIComponent(revision);return id==='reina'?'assets/ranger-cartoon.webp':'assets/generated/'+(/^(?:look-(?:stand|ride)-[1-7]|parts-(?:stand|ride))$/.test(id)?'skin2-':'')+id+'.webp'+(/^(?:fashion-wing-\d+|look-ride-[2367]|parts-ride)$/.test(id)?'?v=wardrobe3':'');}
 function artImage(id,alt='',cls=''){return `<img class="generated-image ${cls}" src="${artPath(id)}" alt="${alt}" loading="lazy" decoding="async">`;}
 function sectionArtwork(id,alt){return `<div class="section-artwork">${artImage(id,alt)}</div>`;}

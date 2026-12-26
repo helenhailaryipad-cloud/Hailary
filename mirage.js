@@ -204,7 +204,7 @@ function mirFinish() {
 function teamDungeonList() {
   const lockM = typeof Unlocks !== 'undefined' && !Unlocks.open(S, 'mirage'), ul = typeof Unlocks !== 'undefined' ? Unlocks.list.find(u => u.id === 'mirage') : null;
   const exp = typeof WonderProgress !== 'undefined' && WonderProgress.entries ? WonderProgress.entries(S) : null;
-  const card = (art, name, line, js, dot, lock) => `<button class="td2-card${lock ? ' locked' : ''}" style="--td2:url('${artPath(art)}')" onclick="${js}">${denPlain}<span><b>${name}</b><small>${line}</small></span>${lock ? `<em class="td2-lock">🔒 Lv. ${lock}</em>` : dot ? '<i class="tm-dot"></i>' : ''}</button>`;
+  const card = (art, name, line, js, dot, lock) => `<button class="td2-card${lock ? ' locked' : ''}" style="--td2:url('${artPath(art)}')" onclick="${js}">${denPlain}<span><b>${name}</b><small>${line}</small></span>${lock ? `<em class="td2-lock">${wico('lock')} Lv. ${lock}</em>` : dot ? '<i class="tm-dot"></i>' : ''}</button>`;
   return `<div class="td2-list">${card('challenge-training', 'EXP Forest', exp ? `Solo adventure · ${exp.left} / ${exp.free + exp.bought} entries today` : 'Solo adventure for EXP', "go('expLobby')", exp && exp.left > 0, 0)}
     ${card('mirage-bg', 'Twin Mirage', `A team of two · ${Mirage.left(S)} run${Mirage.left(S) === 1 ? '' : 's'} left today`, "mirageOpen('run','cityGameplay')", !lockM && Mirage.due(S), lockM && ul ? ul.lv : 0)}</div>`;
 }

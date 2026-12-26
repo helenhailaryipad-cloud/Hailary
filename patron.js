@@ -149,7 +149,7 @@ function showPatron() {
         <p class="pt-lvl">SVIP ${view}${view === lv ? ' · your level' : view < lv ? ' · reached' : ''}</p><p class="pt-need">${view <= lv ? 'Reached' : 'Needs'} ${fmt(Patron.svipSteps[view - 1])} SVIP points${view > lv ? ` · ${fmt(Math.max(0, Patron.svipSteps[view - 1] - Patron.xp(S)))} to go` : ''}</p><h3>${Patron.svipNames[view - 1]}</h3><ul>${Patron.perkList(view).map(t => `<li class="${t.up ? 'up' : ''}">◆ ${t.text}${t.up ? '<em>NEW</em>' : ''}</li>`).join('')}</ul>
         <p class="pt-sub">SVIP ${view} Exclusive Benefits</p><div class="tp-ctiles pt-tiles">${ptTiles(pk)}</div>
         ${bought ? `<b class="pt-stamp">Bought</b>` : `<s>${prismIcon()} ${fmt(pk.was)}</s><button class="pt-buy" ${lv >= view && (S.scales || 0) >= pk.price ? '' : 'disabled'} onclick="patronPack(${view})">${denPlain}${prismIcon()} ${fmt(pk.price)}</button>${lv < view ? `<p class="pt-why">Reach SVIP ${view}</p>` : ''}`}
-        <button class="pt-daily ${Patron.dailyReady(S) ? 'on' : ''}" onclick="patronDaily()">${denPlain}<i>🎁</i><span>Daily Pack</span></button></div>`;
+        <button class="pt-daily ${Patron.dailyReady(S) ? 'on' : ''}" onclick="patronDaily()">${denPlain}<i>${wico('gift')}</i><span>Daily Pack</span></button></div>`;
     } else {
       const view = Math.min(10, Math.max(1, patronView || Math.max(1, vlv))), got = (p.vip || []).includes(view), st = Patron.vipStats(view), next = Patron.vipSteps[vlv];
       head = `<div class="pt-head"><div class="pt-emb vip"><img src="${artPath('patron-badge')}" alt=""><b>${vlv}</b><i>VIP</i></div></div>`;

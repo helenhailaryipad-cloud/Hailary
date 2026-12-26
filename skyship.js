@@ -218,7 +218,7 @@ function svHint(lv, now) {
 }
 function svBerthHtml(k, lv, now) {
   const K = Skyship, open = k < K.berths(lv), v = K.voy(S, k);
-  if (!open) return `<button class="ssv-berth lk" onclick="toast('The third berth opens at Lv. ${K.BERTH_LV[k]}.')">${denPlain}<span class="ssv-bi lock">🔒</span><span class="ssv-bt"><b>Berth ${k + 1}</b><small>Lv. ${K.BERTH_LV[k]}</small></span></button>`;
+  if (!open) return `<button class="ssv-berth lk" onclick="toast('The third berth opens at Lv. ${K.BERTH_LV[k]}.')">${denPlain}<span class="ssv-bi lock">${wico('lock')}</span><span class="ssv-bt"><b>Berth ${k + 1}</b><small>Lv. ${K.BERTH_LV[k]}</small></span></button>`;
   if (!v) return `<button class="ssv-berth empty" onclick="svSendPick(${k})">${denPlain}<span class="ssv-bi plus">+</span><span class="ssv-bt"><b>Berth ${k + 1}</b><small>Send the crew</small></span><i class="ssv-dot"></i></button>`;
   const x = K.islands[v.i], l = K.left(v, now);
   return `<button class="ssv-berth ${l <= 0 ? 'back' : 'sea'}" onclick="svBerthTap(${k})">${denPlain}${svIsle(v.i, 'ssv-bi')}<span class="ssv-bt"><b>${x.name}</b><small data-svt="${k}" class="${l <= 0 ? 'ok' : ''}">${l <= 0 ? 'Collect!' : svClock(l)}</small></span>${l <= 0 ? '<i class="ssv-dot"></i>' : ''}</button>`;
@@ -348,7 +348,7 @@ function svCollectAll() {
 function svChartHtml() {
   const K = Skyship, n = K.chartCount(S);
   const isles = K.islands.map((x, i) => { const [l, t] = SV_ISLES[i], open = K.islandOpen(S, i), ch = K.charted(S, i), sea = K.atSea(S, i);
-    const tag = !open ? `🔒 Rank ${x.rank}` : sea ? '⛵ At sea' : ch ? '✓ ' + x.name : x.name;
+    const tag = !open ? `${wico('lock')} Rank ${x.rank}` : sea ? '⛵ At sea' : ch ? '✓ ' + x.name : x.name;
     return `<button class="ssv-ci ${open ? '' : 'lk'} ${ch ? 'ch' : open ? 'nw' : ''}" style="left:${l}%;top:${t}%" onclick="svIslePop(${i})" aria-label="${x.name}">${denPlain}${svIsle(i)}<span class="ssv-ct">${tag}</span>${open && !ch && !sea ? '<i class="ssv-dot"></i>' : ''}</button>`; }).join('');
   const regs = K.regions.map((r, ri) => { const got = K.islands.filter((x, i) => x.r === ri && K.charted(S, i)).length, on = K.regionDone(S, ri);
     return `<li class="${on ? 'on' : ''}"><b>${r.name}</b><span>${got}/4 · ${on ? '✓ ' : ''}${svStatLine(r.bonus)}</span></li>`; }).join('');

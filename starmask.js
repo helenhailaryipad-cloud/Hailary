@@ -236,7 +236,7 @@ function showStarmask() {
     <div class="wg-side"><button class="wg-priv" onclick="smkBasic()">${denPlain}<small>Basic attributes</small></button></div>
     <button class="sm-side l" onclick="smkAttrs()">${denPlain}${smkCultIcon(0)}<small>Cultivation Attributes</small></button><button class="sm-side r" onclick="smkPageGo('cult')">${denPlain}${smkCultIcon(1)}<small>Cultivation${!Starmask.cultWhy(S, smkGrade) ? ' ●' : ''}</small></button></div>`;
   const tabs = Starmask.grades.map(g => `<button class="${g.id === smkGrade ? 'on' : ''}" onclick="smkGradeGo(${g.id})">${denPlain}${g.name}${Starmask.all.some(x => x.g === g.id && smkDue(x)) ? '<i class="wg-dot"></i>' : ''}</button>`).join('');
-  const cards = gr.names.map((nm, i) => { const x = Starmask.mask(Starmask.id(gr.id, i)), ex = Starmask.entry(S, x.id); return `<button class="sm-card ${i === smkSel ? 'on' : ''}" onclick="smkPick(${i})" aria-label="${nm}">${denPlain}${smkImg(gr.id, i)}${ex ? `<small>T${ex.t}</small>` : '<small class="off">🔒</small>'}${smkDue(x) ? '<i class="wg-dot"></i>' : ''}</button>`; }).join('');
+  const cards = gr.names.map((nm, i) => { const x = Starmask.mask(Starmask.id(gr.id, i)), ex = Starmask.entry(S, x.id); return `<button class="sm-card ${i === smkSel ? 'on' : ''}" onclick="smkPick(${i})" aria-label="${nm}">${denPlain}${smkImg(gr.id, i)}${ex ? `<small>T${ex.t}</small>` : '<small class="off">' + wico('lock') + '</small>'}${smkDue(x) ? '<i class="wg-dot"></i>' : ''}</button>`; }).join('');
   const kind = Object.keys(Starmask.kinds[m.kind]);
   let rows, head, tile, action, why;
   if (up) {

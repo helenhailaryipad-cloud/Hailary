@@ -190,7 +190,7 @@ function mbHint(lv, now) {
 function mbBedHtml(i, lv, now) {
   const [x, y, w] = MB_BEDS[i], open = i < Moonbloom.beds(lv), b = Moonbloom.bed(S, i), st = Moonbloom.stage(b, now), f = b ? Moonbloom.flower(b.f) : null;
   const pic = !b ? '' : st === 'ripe' ? `<i class="mbl-glow c-${Moonbloom.colours[f.c].id}"></i>${mbFlowerPic(b.f)}` : mbStagePic(f.c, st);
-  const tag = !open ? `🔒 Lv. ${Moonbloom.BED_LV[i]}` : !b ? '+ Plant' : st === 'ripe' ? 'Ripe!' : mbClock(Moonbloom.left(b, now));
+  const tag = !open ? `${wico('lock')} Lv. ${Moonbloom.BED_LV[i]}` : !b ? '+ Plant' : st === 'ripe' ? 'Ripe!' : mbClock(Moonbloom.left(b, now));
   return `<button class="mbl-bed ${open ? '' : 'lk'} ${b ? 'g-' + st : 'empty'}" style="left:${x}%;top:${y}%;--w:${w}" onclick="mbBedTap(${i})" aria-label="Bed ${i + 1}">${denPlain}<span class="mbl-plant">${pic}</span><span class="mbl-tag ${st === 'ripe' ? 'ok' : ''}" data-mbt="${i}">${tag}</span></button>`;
 }
 function showMoonRoom() {

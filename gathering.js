@@ -172,8 +172,8 @@ let ggFrom = 'home';
 function ggChestHtml(now = Date.now()) {
   const v = Gathering.state(S, now), need = Gathering.attendSecs;
   if (v.chest) return `<button class="gg-chest done" id="ggChest" disabled>${denPlain}<img src="${artPath('comp-bag-items')}" alt=""><span>Chest opened ✓</span></button>`;
-  if (v.secs >= need) return `<button class="gg-chest ready" id="ggChest" onclick="ggChestOpen()">${denPlain}<span>🎁 Open the chest</span></button>`;
-  return `<button class="gg-chest" id="ggChest" disabled>${denPlain}<span>🎁 Chest in ${ggClock((need - v.secs) * 1000)}</span><i style="width:${v.secs / need * 100}%"></i></button>`;
+  if (v.secs >= need) return `<button class="gg-chest ready" id="ggChest" onclick="ggChestOpen()">${denPlain}<span>${wico('gift')} Open the chest</span></button>`;
+  return `<button class="gg-chest" id="ggChest" disabled>${denPlain}<span>${wico('gift')} Chest in ${ggClock((need - v.secs) * 1000)}</span><i style="width:${v.secs / need * 100}%"></i></button>`;
 }
 function ggChestOpen() {
   const now = Date.now(), r = Gathering.claimChest(S, now, level()); if (!r) return;
@@ -242,7 +242,7 @@ function showGathering() {
 }
 function ggWarmHtml(now) {
   const W = Gathering.warm, w = Gathering.warmth(S, now), k = Gathering.warmStep(S, now), top = W.steps[W.steps.length - 1], got = S.gather?.day === Gathering.day(now) ? S.gather.wg || [] : [];
-  return `<div class="gg-warm"><b>Together<small>${k ? 'EXP +' + Math.round((W.mul[k] - 1) * 100) + '%' : 'EXP grows'}</small></b><div class="gg-wbar"><i style="width:${Math.min(100, Math.round(w / top * 100))}%"></i>${W.steps.map((x, i) => `<button class="${got.includes(i) ? 'got' : Gathering.giftReady(S, i, now) ? 'ready' : k > i ? 'on' : ''}" style="left:${x / top * 100}%" aria-label="Gift ${i + 1}" onclick="ggGift(${i})">${denPlain}${got.includes(i) ? '✓' : '🎁'}</button>`).join('')}</div></div>`;
+  return `<div class="gg-warm"><b>Together<small>${k ? 'EXP +' + Math.round((W.mul[k] - 1) * 100) + '%' : 'EXP grows'}</small></b><div class="gg-wbar"><i style="width:${Math.min(100, Math.round(w / top * 100))}%"></i>${W.steps.map((x, i) => `<button class="${got.includes(i) ? 'got' : Gathering.giftReady(S, i, now) ? 'ready' : k > i ? 'on' : ''}" style="left:${x / top * 100}%" aria-label="Gift ${i + 1}" onclick="ggGift(${i})">${denPlain}${got.includes(i) ? '✓' : wico('gift')}</button>`).join('')}</div></div>`;
 }
 function ggGift(i) {
   const now = Date.now(), g = Gathering.gift(S, i, now);

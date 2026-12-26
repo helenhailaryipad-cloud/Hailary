@@ -79,7 +79,7 @@ function showGlide() {
       <h1>Skyward Glide</h1><p class="gl-line">Tap anywhere to beat your wings. Fly between the crystal spires and the storm clouds.</p>
       <div class="gl-tips"><span>${glIcon(3)}Stars</span><span>${glIcon(6)}Rings</span><span>${glIcon(4)}Shield</span><span>${glIcon(5)}Heart</span></div>
       <p class="gl-stats"><span>Best <b>${fmt(Math.round(st.best))}</b></span><span>Rewarded runs <b>${left}/2</b></span></p>
-      <button class="gl-gold" onclick="glideStart('${kid ? 'kid' : 'solo'}')">${denPlain}${kid ? '🧸 Fly!' : left ? 'Fly!' : 'Practice flight'}</button></div>
+      <button class="gl-gold" onclick="glideStart('${kid ? 'kid' : 'solo'}')">${denPlain}${kid ? wico('bear') + ' Fly!' : left ? 'Fly!' : 'Practice flight'}</button></div>
     ${typeof familyBar === 'function' ? familyBar('glide') : ''}
   </section>`;
 }
@@ -104,7 +104,7 @@ function glideStart(mode = 'solo') {
 }
 function glKey(e) { if (!glG) { document.removeEventListener('keydown', glKey); return; } if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); glTap(); } }
 function glTap() { if (!glG || glG.over) return; Glide.beat(glG); const s = $('#glStart'); if (s) s.hidden = true; glFx.push({ k: 'puff', x: Glide.heroX - 30, y: glG.y + 20, t: 0 }); }
-function glHud() { if (!glG) return; const h = $('#glHearts'); if (h && glG.kid) { h.innerHTML = `<b class="gl-kid">🧸 ${Math.max(0, Math.ceil(Glide.kidSecs - glG.t))}s</b>`; return; } if (h) h.innerHTML = Array.from({ length: Glide.hearts }, (_, i) => `<i class="${i < glG.hearts ? 'on' : ''}">♥</i>`).join('') + (glG.shield ? glIcon(4) : ''); const s = $('#glScore'); if (s) s.textContent = fmt(Math.round(glG.score)); }
+function glHud() { if (!glG) return; const h = $('#glHearts'); if (h && glG.kid) { h.innerHTML = `<b class="gl-kid">${wico('bear')} ${Math.max(0, Math.ceil(Glide.kidSecs - glG.t))}s</b>`; return; } if (h) h.innerHTML = Array.from({ length: Glide.hearts }, (_, i) => `<i class="${i < glG.hearts ? 'on' : ''}">♥</i>`).join('') + (glG.shield ? glIcon(4) : ''); const s = $('#glScore'); if (s) s.textContent = fmt(Math.round(glG.score)); }
 function glideQuit() {
   if (glG && glG.started && !glG.over) { const g = glG; g.paused = true;
     popup(`<div class="ps-pop"><h2>Leave the flight?</h2><p class="ps-pnote">This flight ends without a reward.</p><div class="ps-acts"><button class="ps-lilac" onclick="$('#modal').close();glG&&(glG.paused=false)">${denPlain}Keep flying</button><button class="ps-gold" onclick="$('#modal').close();glideStop();go('glide')">${denPlain}Leave</button></div></div>`); $('#modal')?.classList?.add('bw-pop', 'ps-mpop'); return; }

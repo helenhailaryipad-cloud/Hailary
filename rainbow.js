@@ -175,7 +175,7 @@ function showBridgeRoom() {
     <span class="rbw-me" style="left:${me[0]}%;top:${me[1]}%"><img src="${rbwFace()}" alt=""></span></div>
     ${left}${right}<p class="rbw-bloom">${bloomTxt}</p><p class="rbw-hint">${hint.text}</p></div>`;
   const tiles = R.arches.map((x, i) => { const lit = i < o, due = lit ? !R.stepWhy(S, i, now) : i === o && R.trialReady(S, pw);
-    return `<button class="rbw-tile${lit ? '' : ' off'}${i === sel ? ' on' : ''}${i === bl ? ' bl' : ''}" style="--c:${x.col}" onclick="rbwPick(${i})" aria-label="${x.name}">${denPlain}${rbwEmblem(i, lit ? '' : 'dim')}<small>${lit ? 'Lv. ' + R.level(S, i) : i === o ? 'Trial' : '🔒'}</small>${i === bl ? '<u>✿</u>' : ''}${due ? '<i class="wg-dot"></i>' : ''}</button>`; }).join('');
+    return `<button class="rbw-tile${lit ? '' : ' off'}${i === sel ? ' on' : ''}${i === bl ? ' bl' : ''}" style="--c:${x.col}" onclick="rbwPick(${i})" aria-label="${x.name}">${denPlain}${rbwEmblem(i, lit ? '' : 'dim')}<small>${lit ? 'Lv. ' + R.level(S, i) : i === o ? 'Trial' : wico('lock')}</small>${i === bl ? '<u>✿</u>' : ''}${due ? '<i class="wg-dot"></i>' : ''}</button>`; }).join('');
   $('#main').innerHTML = `<section class="rbw-room" style="--rbw-bg:url('${artPath('rbw-bg')}')">${top}${stage}<div class="rbw-tiles">${tiles}</div>${rbwPanel(sel, o, bl, pw, now)}${typeof skinDunBar === 'function' ? skinDunBar('rainbow') : ''}</section>`;
   rbwFaceRetry();
 }

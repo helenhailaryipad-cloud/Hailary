@@ -593,7 +593,7 @@ function cuFormInfo(key, id, cls = '') {
 function cuFormView(key, tier) {
   const f = CompUp.formsOf(key); if (cuForm[key] == null || cuForm[key] >= f.length) cuForm[key] = CompUp.formAt(key, tier);
   const i = cuForm[key], [t, id] = f[i], open = tier >= t, fi = cuFormInfo(key, id, 'comp-figure cu-fbig' + (open ? '' : ' cu-fdim'));
-  return { title: `T${t} ${esc(fi.name)}${open ? '' : ' <small class="cu-flock">🔒 opens at T' + t + '</small>'}`,
+  return { title: `T${t} ${esc(fi.name)}${open ? '' : ' <small class="cu-flock">' + wico('lock') + ' opens at T' + t + '</small>'}`,
     stage: fi.art
       + (i > 0 ? `<button class="cu-farrow l" onclick="cuFormGo('${key}',-1)" aria-label="Previous form">${denPlain}‹</button>` : '')
       + (i < f.length - 1 ? `<button class="cu-farrow r" onclick="cuFormGo('${key}',1)" aria-label="Next form">${denPlain}›</button>` : '')
@@ -612,7 +612,7 @@ function cuFormPreview(key = 'mount', i = cuForm[key] ?? 0) {
   cuForm[key] = i; const f = CompUp.formsOf(key), tier = CompUp.comp(S, key).tier, [t, id] = f[i], open = tier >= t, fi = cuFormInfo(key, id, open ? '' : 'cu-fdim'), kn = WonderGear.companionTypes[key].name;
   const st = CompUp.slot(S, key), nx = tier < CompUp.tierMax ? CompUp.tierGive : null;
   popup(`<div class="cu-fpop"><h3>${esc(kn)} Preview</h3><p class="cu-ftitle">T${t} ${esc(fi.name)}</p>
-   <div class="cu-fstage">${fi.art}${open ? '' : `<span class="cu-flock">🔒 Reach T${t} to unlock</span>`}</div>
+   <div class="cu-fstage">${fi.art}${open ? '' : `<span class="cu-flock">${wico('lock')} Reach T${t} to unlock</span>`}</div>
    <div class="cu-fstat"><b>Stat Bonus</b>${cuRows(Object.fromEntries(['attack', 'health', 'penetration', 'defense'].map(k => [k, st.stats[k] || 0])), nx && Object.fromEntries(['attack', 'health', 'penetration', 'defense'].map(k => [k, (st.stats[k] || 0) + nx[k]])))}<div><b>${esc(kn)} Stats</b><span>${cuNum(st.pct)}%</span><em>${nx ? '↑ ' + CompUp.tierPct + '%' : ''}</em></div></div>
    <button class="cu-fbtn tf big ${fi.used ? 'on' : ''}" ${open && !fi.used ? `onclick="cuTransform('${key}','${id}')"` : 'disabled'}>${denPlain}✦<span>${fi.used ? fi.usedTxt : open ? 'Transform' : 'Opens at T' + t}</span></button>
    <div class="cu-fstrip">${f.map(([ft, fid], k) => { const x = cuFormInfo(key, fid); return `<button class="r-${CompUp.formRar(ft)} ${k === i ? 'on' : ''} ${tier >= ft ? '' : 'lock'}" onclick="cuFormPreview('${key}',${k})">${denPlain}<img src="${x.icon}" alt="">${x.used ? '<b class="cu-fuse">In use</b>' : ''}<i>T${ft}</i><span>${esc(x.name)}</span></button>`; }).join('')}</div></div>`);
@@ -835,7 +835,7 @@ function cuSynthPop(k = companionKey) {
       + (on ? (os.map(o => `<button class="cu-sy-o ${o.k === sy.k && o.t === sy.t && o.q === sy.q ? 'on' : ''}" style="--qc:${Q[o.q + 1].col}" onclick="cuSy={k:'${o.k}',t:${o.t},q:${o.q},slot:cuSy.slot,picks:[],open:'${o.k}'};cuSynthPop()">${denPlain}${Q[o.q + 1].name} T${o.t}${o.n >= need ? '<em class="cu-dot"></em>' : ''}</button>`).join('') || '<small class="cu-sy-none">No spare pieces</small>') : ''); }).join('');
   const out = { k: sy.k, i: sy.slot, t: sy.t, q: sy.q + 1, e: 0 }, base = CompUp.pieceBase(out), pf = CompUp.perfect(out) || {};
   const picked = sy.picks.map(u => ins.find(p => p.u === u)).filter(Boolean);
-  const place = j => j < picked.length ? `<button class="cu-sy-p" onclick="cuSy.picks.splice(${j},1);cuSynthPop()" aria-label="Remove">${denPlain}${cuTile(picked[j])}</button>` : j < need ? `<button class="cu-sy-p add" onclick="cuSyAdd()" aria-label="Add a piece">${denPlain}<b>+</b></button>` : '<span class="cu-sy-p lock">🔒</span>';
+  const place = j => j < picked.length ? `<button class="cu-sy-p" onclick="cuSy.picks.splice(${j},1);cuSynthPop()" aria-label="Remove">${denPlain}${cuTile(picked[j])}</button>` : j < need ? `<button class="cu-sy-p add" onclick="cuSyAdd()" aria-label="Add a piece">${denPlain}<b>+</b></button>` : '<span class="cu-sy-p lock">' + wico('lock') + '</span>';
   const slots = CompUp.pieces[sy.k].map((nm, i) => { const n = ins.filter(p => p.i === i).length;
     return `<button class="cu-sy-s ${i === sy.slot ? 'on' : ''}" onclick="cuSy.slot=${i};cuSynthPop()">${denPlain}${cuTile({ k: sy.k, i, t: sy.t, q: sy.q + 1, e: 0 })}<b class="${n ? '' : 'zero'}">${n}</b><small>${esc(nm)}</small></button>`; }).join('');
   const ok = picked.length >= need;

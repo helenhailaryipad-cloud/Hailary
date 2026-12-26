@@ -140,7 +140,7 @@ function showLevelRace() {
     <img class="lr-bg" src="${artPath('race-bg')}" alt="">
     <div class="lr-top"><button class="lr-back" data-back aria-label="Back" onclick="go('home')">‹</button>
       <div class="lr-title"><b>Skyward Sprint</b><small>Race to Lv. ${G}</small></div>
-      <span class="lr-time">${live ? '⏳ <b>' + lrClock(end - now) + '</b>' : '<b>Ended</b>'}</span></div>
+      <span class="lr-time">${live ? wico('time') + ' <b>' + lrClock(end - now) + '</b>' : '<b>Ended</b>'}</span></div>
     <div class="lr-me"><img class="lr-face" src="${lrFace()}" alt="">
       <div class="lr-mid"><div class="lr-line"><b>${esc(heroNm())}</b><span>Lv. ${Math.min(lvNow, 1500)}</span></div>
         <div class="lr-bar"><i style="width:${pct}%"></i>${[100, 200].map(x => `<em style="left:${x / G * 100}%"></em>`).join('')}</div>

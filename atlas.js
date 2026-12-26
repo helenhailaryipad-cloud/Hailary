@@ -206,7 +206,7 @@ function catSky(c, lv, now) {
     const cls = lit ? 'lit' : can ? (why ? 'can short' : 'can') : 'dim';
     return `<button class="cat-star ${cls}${st[2] ? ' big' : ''}${cm ? ' comet' : ''}" style="left:${st[0]}%;top:${st[1]}%" onclick="catStarTap(${c},${i})" aria-label="Star ${i + 1}">${denPlain}<i></i>${cm ? '<u class="cat-comet"></u><em>Free</em>' : i === 0 && !lit && open ? '<em>Free</em>' : ''}</button>`;
   }).join('');
-  return `<div class="cat-box${awake ? ' awake' : ''}${open ? '' : ' locked'}" style="--cc:${x.col}">${catFig(c, awake ? (catFade === c ? 'fade' : 'on') : '')}<svg class="cat-lines" viewBox="0 0 100 100" preserveAspectRatio="none">${lines}</svg>${stars}${open ? '' : `<span class="cat-lock">🔒 Lv. ${x.lv}</span>`}</div>`;
+  return `<div class="cat-box${awake ? ' awake' : ''}${open ? '' : ' locked'}" style="--cc:${x.col}">${catFig(c, awake ? (catFade === c ? 'fade' : 'on') : '')}<svg class="cat-lines" viewBox="0 0 100 100" preserveAspectRatio="none">${lines}</svg>${stars}${open ? '' : `<span class="cat-lock">${wico('lock')} Lv. ${x.lv}</span>`}</div>`;
 }
 function showAtlasRoom() {
   const A = Atlas, now = Date.now(), lv = catLv(); A.state(S, now, lv);
@@ -217,7 +217,7 @@ function showAtlasRoom() {
   let body;
   if (catTab === 'spirits') body = catSpiritsHtml(lv);
   else {
-    const tabs = `<div class="cat-tabs">${A.cons.map((q, j) => { const o = A.open(j, lv); return `<button class="${j === c ? 'on' : ''}${o ? '' : ' lk'}${A.awake(S, j) ? ' aw' : ''}" onclick="catSel=${j};showAtlasRoom()" aria-label="${q.name}">${denPlain}${catFig(j, 'mini')}<span>${o ? q.name.replace(/^(Dawn|Sky|Moon|Star|Winged) /, '') : '🔒 ' + q.lv}</span>${o && catStarDue(j, lv, now) ? '<em></em>' : ''}</button>`; }).join('')}</div>`;
+    const tabs = `<div class="cat-tabs">${A.cons.map((q, j) => { const o = A.open(j, lv); return `<button class="${j === c ? 'on' : ''}${o ? '' : ' lk'}${A.awake(S, j) ? ' aw' : ''}" onclick="catSel=${j};showAtlasRoom()" aria-label="${q.name}">${denPlain}${catFig(j, 'mini')}<span>${o ? q.name.replace(/^(Dawn|Sky|Moon|Star|Winged) /, '') : wico('lock') + ' ' + q.lv}</span>${o && catStarDue(j, lv, now) ? '<em></em>' : ''}</button>`; }).join('')}</div>`;
     const stage = `<div class="cat-stage" style="background-image:url('${artPath('atlas-bg')}')"><b class="cat-cp">⚔ ${fmt(all)}</b><span class="cat-cnt">✦ ${A.count(S, c)}/${A.size(c)}</span>${keeper ? '<span class="cat-keeper">✦ Keeper of the Atlas ✦</span>' : ''}${catSky(c, lv, now)}</div>`;
     const b = A.bright(S, c), aw = A.awake(S, c), bw = A.brightWhy(S, c, lv), need = A.lensNeed(b);
     const status = !A.open(c, lv) ? `Opens at Lv. ${x.lv}` : aw ? `✦ Spirit awake · Brightness ${b}/${A.BRIGHT_MAX}` : `${A.count(S, c)} of ${A.size(c)} stars lit`;

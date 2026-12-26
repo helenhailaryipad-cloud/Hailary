@@ -73,7 +73,7 @@ function showBakery() {
       <div class="ck-lsteps">${CK_STEPS.slice(1).map(([t, e]) => `<span><i>${e}</i>${t}</span>`).join('<b>›</b>')}</div>
       <p class="ck-pick">Which cake shall we bake?</p>
       <div class="ck-flavs">${Bakery.flavours.map((f, i) => `<button class="ck-flav f${i}" onclick="bakeryStart(${i})">${denPlain}${ckA('bake-cakes', f.cake)}<b>${f.name}</b></button>`).join('')}</div>
-      ${n ? `<p class="ck-cnt">🎂 Cakes baked: <b>${n}</b></p>` : ''}</div>
+      ${n ? `<p class="ck-cnt">${wico('cake')} Cakes baked: <b>${n}</b></p>` : ''}</div>
     <div class="ck-fx" id="ckFx"></div>
   </section>`;
 }
@@ -94,14 +94,14 @@ function ckDraw() {
   } else if (st === 'stir') {
     stage = `<div class="ck-bowl stir" id="ckBowl" onpointerdown="ckStirDown(event)"><i class="ck-spot"></i><i class="ck-shadow"></i>${ckA('bake-bowls', 0, 'ly')}${ckA('bake-bowls', 1, 'ly mix', `opacity:${1 - bkr.stir}`)}${ckA('bake-bowls', f.bowl, 'ly bat', `opacity:${bkr.stir}`)}
       <i class="ck-swirl" style="--c:${f.c};--rot:0deg;opacity:${.25 + .5 * bkr.stir}"></i><i class="ck-guide ${bkr.stir > .12 ? 'off' : ''}"></i>${ckA('bake-cakes', 6, 'ck-spoon', `left:${bkr.sx ?? 62}%;top:${bkr.sy ?? 44}%`)}</div>`;
-    dock = `<div class="ck-bar"><i class="ck-barf" id="ckBar" style="width:${bkr.stir * 100}%"></i><b>🥄 Stir <span id="ckPct">${Math.round(bkr.stir * 100)}%</span></b><em>⭐</em></div><p class="ck-hint">Move your finger round inside the bowl</p>`;
+    dock = `<div class="ck-bar"><i class="ck-barf" id="ckBar" style="width:${bkr.stir * 100}%"></i><b>🥄 Stir <span id="ckPct">${Math.round(bkr.stir * 100)}%</span></b><em>${wico('star')}</em></div><p class="ck-hint">Move your finger round inside the bowl</p>`;
   } else if (st === 'pour') {
     stage = `<div class="ck-pour"><div class="ck-bowl pour" id="ckBowl" onclick="ckPour()"><i class="ck-shadow"></i>${ckA('bake-bowls', f.bowl, 'ly')}</div>
       <div class="ck-tin" id="ckTin" onclick="ckPour()"><i class="ck-shadow"></i>${ckA('bake-bowls', f.tin, 'ly empty')}${ckA('bake-bowls', f.tin, 'ly fill')}</div></div>`;
     dock = `<button class="ck-gold" onclick="ckPour()">${denPlain}🫗 Pour!</button>`;
   } else if (st === 'bake') {
     stage = `<div class="ck-oven ${bkr.baking ? 'hot' : ''}" id="ckOven"><i class="ck-shadow"></i>${ckA('bake-cakes', 4, 'ly')}${ckA('bake-cakes', 5, 'ly glow')}<i class="ck-heat"><b></b><b></b><b></b></i></div>`;
-    dock = bkr.baking ? `<div class="ck-bar bake"><i class="ck-barf" id="ckBar" style="width:0%"></i><b>🔥 Baking…</b><em>🔔</em></div>` : `<button class="ck-tinbtn" id="ckTinBtn" onclick="ckBake()">${denPlain}${ckA('bake-bowls', f.tin)}<b>👆 Tap to bake</b></button>`;
+    dock = bkr.baking ? `<div class="ck-bar bake"><i class="ck-barf" id="ckBar" style="width:0%"></i><b>🔥 Baking…</b><em>${wico('bell')}</em></div>` : `<button class="ck-tinbtn" id="ckTinBtn" onclick="ckBake()">${denPlain}${ckA('bake-bowls', f.tin)}<b>👆 Tap to bake</b></button>`;
   } else if (st === 'decorate') {
     stage = `<div class="ck-cake" id="ckCake" onpointerdown="ckCakeDown(event)"><i class="ck-spot"></i>${ckA('bake-cakes', f.cake, 'ly')}<div class="ck-tops" id="ckTops">${bkr.tops.map(ckTopHtml).join('')}</div></div>`;
     dock = `<div class="ck-pal">${CK_TOPS.map((t, i) => `<button class="ck-tp ${i === bkr.top ? 'on' : ''}" onpointerdown="ckTopDown(event,${i})" aria-label="${t.n}">${denPlain}${ckA('bake-tops', i)}<small>${t.n}</small></button>`).join('')}</div>
@@ -241,7 +241,7 @@ async function ckBake() {
   await new Promise(res => { const tick = now => { if (bkr !== b0 || b0.stage !== 'bake' || !$('#ckBar')) return res(); const q = Math.min(1, (now - t0) / ms); $('#ckBar').style.width = q * 100 + '%'; if (q < 1) requestAnimationFrame(tick); else res(); }; requestAnimationFrame(tick); });
   if (bkr !== b0 || b0.stage !== 'bake' || !$('#ckOven')) return;
   ckSfx('coin'); ckSay('Ding! It\'s ready!'); const ov = $('#ckOven'); ov.classList.add('ding'); const R = ckRel(ov.getBoundingClientRect());
-  ckWord(R.x + R.w * .5, R.y + R.h * .05, '🔔 Ding!', '#e09a10', true); ckFxEl('ck-steam', R.x + R.w * .25, R.y - R.h * .12, `width:${R.w * .5}px;height:${R.w * .5}px`, ckA('bake-cakes', 7), 1600);
+  ckWord(R.x + R.w * .5, R.y + R.h * .05, wico('bell') + ' Ding!', '#e09a10', true); ckFxEl('ck-steam', R.x + R.w * .25, R.y - R.h * .12, `width:${R.w * .5}px;height:${R.w * .5}px`, ckA('bake-cakes', 7), 1600);
   await ckWait(900); if (bkr !== b0) return;
   // the cake floats out of the oven window to the middle
   const cake = ckFxEl('ck-ghost', R.x + R.w * .3, R.y + R.h * .45, `width:${R.w * .4}px;height:${R.w * .4}px`, ckA('bake-cakes', f.cake), 0);
@@ -331,7 +331,7 @@ function ckFinish() {
   card.innerHTML = `<div class="ck-endin"><i class="ck-rays"></i><h2>Yummy!</h2><p class="ck-endk">Cake no. ${n} · all eaten up!</p>
     <div class="ck-estars">${[0, 1, 2].map(i => `<span style="--d:${.35 + i * .28}s"><i class="ck-st"></i></span>`).join('')}</div>
     ${bkr.photo ? `<div class="ck-photo"><img src="${bkr.photo}" alt="Your cake"></div>` : ''}
-    <div class="ck-eacts"><button class="ck-gold" onclick="bkr=null;go('bakery')">${denPlain}🎂 Bake another</button><button class="ck-lilac" onclick="bkr=null;go('games')">${denPlain}Mini Games</button></div></div>`;
+    <div class="ck-eacts"><button class="ck-gold" onclick="bkr=null;go('bakery')">${denPlain}${wico('cake')} Bake another</button><button class="ck-lilac" onclick="bkr=null;go('games')">${denPlain}Mini Games</button></div></div>`;
   room.appendChild(card);
   [0, 1, 2].forEach(i => setTimeout(() => { if (!card.isConnected) return; ckSfx('coin'); const s = card.querySelectorAll('.ck-estars span')[i]; if (!s) return; const R = ckRel(s.getBoundingClientRect()); for (let j = 0; j < 10; j++) { const a = j / 10 * Math.PI * 2; ckFxEl('ck-p', R.x + R.w / 2, R.y + R.h / 2, `--c:${j % 2 ? '#ffd24a' : '#fff4b0'};--dx:${Math.cos(a) * 60}px;--dy:${Math.sin(a) * 60}px;--sz:8px;--dl:0s`, '', 900); } }, 450 + i * 280));
 }
