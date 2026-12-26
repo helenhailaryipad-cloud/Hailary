@@ -1661,7 +1661,7 @@ function homeMenu(kind,btn){
 // painted icon + caption + time-left chip like Blossom Vow; opens the sale on its first tab.
 function eliteLeftLabel(){try{const ms=Math.max(0,WonderGear.supremeSale().end-Date.now()),d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5);return d?d+'d '+h+'h':h+'h '+Math.floor(ms%36e5/6e4)+'m'}catch{return ''}}
 // Home captions stay one short line (2026-12-18, one look for every home icon); the full name stays in aria-label.
-const HOME_SHORT={'Holiday Shop':'Holiday','Top-up Fest':'Fest','Treasure Hunt':'Treasure','Blossom Vow':'Vow','Elite Sale':'Elite Sale','Isle Expedition':'Expedition','Mythic Pets':'Mythic','Sky Sprint':'Sprint'};
+const HOME_SHORT={'Holiday Shop':'Holiday','Top-up Fest':'Fest','Treasure Hunt':'Treasure','Blossom Vow':'Vow','Elite Sale':'Elite','Pet Siege':'Siege','Sky Pass':'Pass','Sky Rally':'Rally','Isle Expedition':'Expedition','Mythic Pets':'Mythic','Sky Sprint':'Sprint'};
 function homeCap(l){return HOME_SHORT[l]||l}
 function cityIcon([icon,label,target=''], artPrefix='hud-'){
  if(icon==='more')return '<button class="city-icon city-more" id="city-drawer-toggle" aria-label="More" aria-controls="city-drawer" aria-expanded="false" onclick="toggleCityDrawer()"><span class="city-glyph"><img class="city-four" src="'+artPath('drawer-more')+'" alt=""></span><span class="city-caption">More</span></button>';

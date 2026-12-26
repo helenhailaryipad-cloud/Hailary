@@ -15,6 +15,8 @@ SRC, GEN = ROOT/'scripts/art-source/onestyle', ROOT/'src/assets/generated'
 LONG = 2160                      # the long side of what is written
 SAT = (72, 112)                  # mean saturation (0-255) every picture is brought into
 OUT = {'sunny-garden': ROOT/'src/assets/sunny-garden.webp'}
+# the places of the home screen are painted quiet on purpose (icons and people stand on them): their colours stay as painted; a little more contrast
+CALM = {'home-garden': 1.0, 'place-grove': 1.12, 'place-fortress': 1.0, 'place-bay': 1.0, 'place-spire': 1.0}
 ASPECT = {'sunny-garden': 1672/941}
 
 def aspect(name, im):
@@ -45,7 +47,8 @@ def even(im, sat=SAT):
 def build(name):
     im = Image.open(SRC/(name + '.webp')).convert('RGB'); a = aspect(name, im)
     w, h = (LONG, round(LONG / a)) if a >= 1 else (round(LONG * a), LONG)
-    im = even(fresh(im.resize((w, h), Image.LANCZOS)))
+    im = im.resize((w, h), Image.LANCZOS)
+    im = ImageEnhance.Contrast(im).enhance(CALM[name]) if name in CALM else even(fresh(im))
     im.save(OUT.get(name, GEN/(name + '.webp')), quality=90, method=5)
     return f'{name} {w}x{h}'
 

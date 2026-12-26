@@ -402,6 +402,7 @@ function markPlace(b, kind) {
   if (!m) { b.insertAdjacentHTML('beforeend', `<i class="mk mk-${kind}" aria-hidden="true"></i>`); m = b.lastElementChild; }
   if (m.dataset.at !== st) { m.dataset.at = st; m.style.cssText = st; }
 }
+const markTry = f => { try { return f(); } catch { return false; } };
 function marksPass() {
   if (typeof S === 'undefined' || !S || typeof document.querySelectorAll !== 'function' || MARK_SKIP.includes(screen)) return;
   // the essence is saved for its Ranking Rush day: the room's Upgrade button stays quiet too
@@ -422,6 +423,14 @@ function marksPass() {
       else kind = b.querySelector(MARK_OLD) || b.matches('.ra-seal.due') ? 'get' : Marks.kindOf(on, ask);
     }
     if (kind || b.querySelector(':scope>.mk')) put.push([b, kind]);
+  }
+  // Home stays calm (user 2026-12-26: "very motley, a little calmer"): while Upgrade carries the flame, the other doors to the same upgrades (pet, companion,
+  // skin, fashion, forge, the pet discs, the portrait) stay quiet; the bag then calls only for chests to open. Inside every room nothing changes.
+  if (screen === 'home' && put.some(([b, k]) => k && b.classList.contains('wd-hero'))) for (const e of put) {
+    const b = e[0]; if (!e[1] || b.classList.contains('wd-hero')) continue; const on = b.getAttribute('onclick') || '';
+    if (on.includes("'bag'") || on.includes("'cityBag'")) { if (!markTry(() => Marks.anyOpen())) e[1] = ''; }
+    else if (b.closest('.city-dock') || b.classList.contains('home-pet')) e[1] = '';
+    else if (b.classList.contains('city-status') && !markTry(() => titleDue())) e[1] = '';
   }
   // "More" carries a mark while anything inside the drawer does
   const more = document.getElementById('city-drawer-toggle'), box = document.getElementById('city-drawer');

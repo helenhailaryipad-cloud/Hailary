@@ -23055,7 +23055,7 @@ html body #main .city-hud.rush-slim .city-rush img{display:none}
  /* second look (same day, user: "now the edges are lit and the whole game looks darker; the eye goes to the edges"): the garden
     behind is blurred and a little DIMMER and less colourful than the game, and the game casts a soft shadow onto it, so the game is the
     brightest thing and its sides fade into the blur; no light halo, nothing laid over the game. */
- body::after{content:"";position:fixed;inset:-48px;z-index:0;pointer-events:none;background:url(assets/sunny-garden.webp) center/cover;filter:blur(18px) saturate(.6) brightness(.86)}
+ body::after{content:"";position:fixed;inset:-48px;z-index:0;pointer-events:none;background:url(assets/sunny-garden.webp) center/cover;filter:blur(34px) saturate(.4) brightness(.9)}
  html body #stage{box-shadow:0 0 28px 6px #1a2a4a40,0 0 70px 20px #1a2a4a26}
  html body #stage #main .city-hud{--hlift:max(16px,env(safe-area-inset-bottom));height:calc(100% - var(--hlift))!important}
  html body #stage #main .city-hud::before{bottom:calc(-8px - var(--hlift))!important}
@@ -26505,3 +26505,9 @@ html body #stage #main .yd-pack>div button{min-width:0;min-height:0;width:auto;m
 /* ---- Long bags: the marker behind the drawn tiles (moreTiles, gear-ui.js) */
 .more-tiles{display:block!important;grid-column:1/-1;width:100%!important;height:1px!important;min-height:0!important;aspect-ratio:auto!important;margin:0;padding:0;border:0;background:none}
 #stage #main .satchel-foot{justify-content:center}#stage #main .satchel-actions .gb-btn em{white-space:nowrap}
+
+/* ---- Calm home (2026-12-26, user: "the main menu is very motley, a little calmer; beautiful, but the icons blend in and are hard to see"): the places are painted
+   quiet (home-garden, place-*: scripts/build-onestyle.py), the icons stand clear on them; captions of the left block never touch each other. */
+.city-hud{background:#8f9ccb!important}
+html body #stage #main .city-hud::before{background:var(--home-bg) center/cover!important;filter:none!important}
+html body #stage #main .city-hud :is(.city-left-events,.city-extra) .city-glyph img{filter:saturate(1.12) contrast(1.08) drop-shadow(0 0 1px #fffdf6) drop-shadow(0 2px 2px #2c1c4a80)!important}

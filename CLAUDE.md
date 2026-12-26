@@ -7060,3 +7060,10 @@ time; ours is handier"). "Place in the bag need not be limited, there is no poin
 small (cloud copy 250 KB): equipment 600 (`WonderGear.gearMax`, was 80, and stored pieces counted too, so the Warehouse gave no room), companion gear 400, rune stones 500, glyphs 300, mind pieces 300, loom threads 500, Friendship Warehouse 200 places.
 Past it the weakest food piece still feeds the Maw / is smelted, as before. Long bags are drawn in parts (`moreTiles(cells, key)`, gear-ui.js, 96 at a time while scrolling): use it for every grid of single pieces. The next-task line "Feed your spare gear"
 comes at 40 spare pieces because it makes her stronger, not because of room. Offers at login stay at ONE a day at most (`loginOffer`).
+
+## The home screen is calm (user, 2026-12-26)
+"The main menu is very motley, a little calmer; it is beautiful, but the icons blend in and are hard to see." A veil, blur or dusk edges only made it grey (tried and looked at): the PAINTING was the trouble (blossoms, cliffs, waterfalls right behind the icons). All five
+places are painted quiet now: big soft sky, pale far hills, the same platform in the same place (`home-garden`, `place-*`; sources in `art-source/onestyle`, `CALM` in `build-onestyle.py` leaves their colours alone; `sunny-garden` stays for the other screens).
+RULE for a scene that carries icons: medium tones, two or three close colours, nothing detailed behind the left and right columns; look at it with all icons on before release. A new place needs such a quiet painting too. Captions of the left block are one word
+where two would touch (Rally, Pass, Siege, Elite). Flames on home: while Upgrade carries one, Pet, Companion, Skin, Fashion, Forge, the pet discs and the portrait stay quiet (the same upgrades lie behind it), the Bag calls only for chests to open (`marksPass`);
+inside the rooms nothing changed.
