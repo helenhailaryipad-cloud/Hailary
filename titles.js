@@ -5,7 +5,7 @@
 // mark-<id>.webp -> atlas title-marks by scripts/build-title-art.py; user: "beautiful, in the style of our game, varied,
 // for some merit"). Celebrity = No.1 in a daily event, Ranking = No.1 in a weekly / season ranking (granted where those
 // rankings pay, titleGrant), Romance = Blossom Vow milestones, Event = achievements from the save (Titles.check). A new
-// title arrives "Activatable" with a letter in the Mail; Activate turns its stats on for good; one is worn over Reina.
+// title arrives "Activatable" with a letter in the Mail; Activate turns its stats on for good. Nothing is worn (user 2026-12-26): titles live in this room.
 // Rules are pure (node scripts/test-titles.mjs); the screen is below TITLES_UI. All numbers are placeholders.
 const Titles = {
   cats: [['celeb', 'Fame'], ['event', 'Events'], ['romance', 'Friends'], ['rank', 'Ranks']],
@@ -44,13 +44,12 @@ const Titles = {
   markRows: 7,
   byId(id) { return this.list.find(t => t.id === id); },
   state(s) { return s.titles || (s.titles = { got: {}, on: [], worn: '' }); },
-  status(s, id) { const v = s.titles; return !v?.got?.[id] ? 'locked' : v.on.includes(id) ? (v.worn === id ? 'worn' : 'active') : 'ready'; },
+  status(s, id) { const v = s.titles; return !v?.got?.[id] ? 'locked' : v.on.includes(id) ? 'active' : 'ready'; },
   // Grants a title (once). Returns the title when it is new.
   grant(s, id, now = Date.now()) { const t = this.byId(id), v = this.state(s); if (!t || v.got[id]) return null; v.got[id] = now; return t; },
   // Achievement titles whose milestone is met. Returns the newly granted ones.
   check(s, now = Date.now()) { return this.list.filter(t => t.check && !s.titles?.got?.[t.id] && t.check(s)).map(t => this.grant(s, t.id, now)).filter(Boolean); },
-  activate(s, id) { const v = this.state(s); if (!v.got[id] || v.on.includes(id)) return false; v.on.push(id); if (!v.worn) v.worn = id; return true; },
-  wear(s, id) { const v = this.state(s); if (id && !v.on.includes(id)) return false; v.worn = id || ''; return true; },
+  activate(s, id) { const v = this.state(s); if (!v.got[id] || v.on.includes(id)) return false; v.on.push(id); return true; },
   // Stats of every activated title (worn or not), added in WonderGear stats().
   total(s) { return this.bonus(s); },
   // every activated title also adds a small All Stats Bonus (economy pass 2026-12-15: flat title stats were ~0.4% of a day-180 player's power)
@@ -98,16 +97,16 @@ function titleDue() { return typeof S !== 'undefined' && Titles.list.some(t => T
 // has. Titles to activate come first, then owned, then the rest in full colour with how to earn them.
 function showTitles() {
   titlesCheck();
-  const v = Titles.state(S), pick = Titles.byId(titleSel) || Titles.byId(v.worn), keep = document.querySelector('.tt2-grid')?.scrollTop || 0;
-  const st = t => Titles.status(S, t.id), order = { ready: 0, worn: 1, active: 2, locked: 3 };
+  const v = Titles.state(S), pick = Titles.byId(titleSel), keep = document.querySelector('.tt2-grid')?.scrollTop || 0;
+  const st = t => Titles.status(S, t.id), order = { ready: 0, active: 1, locked: 2 };
   const list = Titles.list.filter(t => !titleCat || t.cat === titleCat).map((t, i) => [t, i]).sort((a, b) => order[st(a[0])] - order[st(b[0])] || a[1] - b[1]).map(x => x[0]);
   const chip = (c, label, all) => `<button class="${titleCat === c ? 'on' : ''}" onclick="titleCatGo('${c}')">${denPlain}<b>${label}</b><small>${all.filter(t => v.got[t.id] !== undefined).length}/${all.length}</small>${all.some(t => st(t) === 'ready') ? '<em></em>' : ''}</button>`;
   const chips = chip('', 'All', Titles.list) + Titles.cats.map(([c, label]) => chip(c, label, Titles.list.filter(t => t.cat === c))).join('');
-  const tag = { ready: '<i class="new">Activate!</i>', worn: '<i class="worn">Worn</i>', active: '<i class="ok">✓</i>', locked: '' };
+  const tag = { ready: '<i class="new">Activate!</i>', active: '<i class="ok">✓</i>', locked: '' };
   const cards = list.map(t => `<button class="tt2-card s-${st(t)} ${pick && t.id === pick.id ? 'on' : ''}" onclick="titleGo('${t.id}')" aria-label="${esc(t.name)}">${denPlain}${titlePlate(t)}<b>${esc(t.name)}</b>${tag[st(t)]}</button>`).join('');
   const s = pick ? st(pick) : '', tot = Titles.total(S);
   const act = !pick ? '' : s === 'locked' ? `<p class="tt2-how">${esc(pick.how)}</p>` : s === 'ready' ? `<button class="tt-btn" onclick="titleActivate('${pick.id}')">${denPlain}Activate</button>`
-    : s === 'active' ? `<button class="tt-btn" onclick="titleWear('${pick.id}')">${denPlain}Wear</button>` : `<button class="tt-btn alt" onclick="titleWear('')">${denPlain}Take off</button>`;
+    : '<p class="tt2-how">✓ Active for good</p>';
   const info = pick ? `<h2>${esc(pick.name)}</h2><p class="tt-cp">⚔ ${s === 'locked' || s === 'ready' ? '+' : ''}${fmt(wgCP(pick.stats))}</p><ul class="tt-stats">${titleStatRows(pick.stats)}</ul>${act}`
     : `<h2>All your titles</h2><p class="tt-cp">⚔ ${fmt(wgCP(tot))}</p><ul class="tt-stats">${titleStatRows(tot, true)}</ul><p class="tt2-how">Tap a title below.</p>`;
   $('#main').innerHTML = `<section class="tt-room tt2">
@@ -116,7 +115,4 @@ function showTitles() {
    <div class="tt2-chips">${chips}</div><div class="tt2-grid">${cards}</div>${titleFrom === 'character' ? `<div class="reina-sheet-nav tt-cnav"><button aria-pressed="false" onclick="go('character')">${uiIcon('hero')}Character</button><button aria-pressed="true">${uiIcon('laurel')}Title</button></div>` : ''}</section>`;
   const g = document.querySelector('.tt2-grid'); if (g && keep) g.scrollTop = keep;
 }
-function titleActivate(id) { if (!Titles.activate(S, id)) return; if (typeof titleShown === 'string' && S.titles.worn === id) titleShown = id; save(); showTitles(); }
-function titleWear(id) { if (!Titles.wear(S, id)) return; if (typeof titleShown === 'string') titleShown = id || ''; save(); showTitles(); }
-// The worn title over Reina on the home screen (replaces the aura plate); tapping it opens the Titles.
-function titleHome() { const t = Titles.byId(S.titles?.worn); return t ? `<button class="city-title" onclick="openTitles('home')" aria-label="Title: ${esc(t.name)}">${denPlain}${titlePlate(t)}</button>` : ''; }
+function titleActivate(id) { if (!Titles.activate(S, id)) return; save(); showTitles(); }

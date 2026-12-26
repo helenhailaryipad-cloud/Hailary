@@ -179,19 +179,11 @@ function scLabel(key, lines) {   // lines: [{t, c (fill), o (outline), f (px), b
   return scMade('txt:' + key, 640, 40 + lines.reduce((n, l) => n + l.f * 1.25, 0) | 0, (x, w) => { x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.lineJoin = 'round'; let y = 14; for (const l of lines) { y += l.f; x.font = `800 ${l.f}px -apple-system,'Segoe UI',Arial,sans-serif`; if (l.pill) { const q = x.measureText(l.t).width + 44; x.fillStyle = l.pill; x.strokeStyle = '#e2c987'; x.lineWidth = 3; x.beginPath(); x.roundRect(w / 2 - q / 2, y - l.f - 6, q, l.f + 22, 20); x.fill(); x.stroke(); } if (l.o) { x.strokeStyle = l.o; x.lineWidth = l.f * .17; x.strokeText(l.t, w / 2, y); } x.fillStyle = l.c; x.fillText(l.t, w / 2, y); y += l.f * .25; } });
 }
 function scText(T, x, y, px, a = 1) { const z = strollCam.z, k = px / 40 / Math.pow(z, .55); scPic(T, SC_ID, x - T.w * k / 2, y - T.h * k, T.w * k, T.h * k, { a }); return [x - T.w * k * .3, y - T.h * k, x + T.w * k * .3, y]; }
-// The title over her name is small, as wide as the name (user 2026-12-26: "beautiful, but it hangs over her like a cap"). Its full beauty shows once when she
-// has just put it on (titleShown, titles.js): it opens big with light for a moment and folds into its place. 0 = small, 1 = big.
-let titleShown = '';
-function scTitleBig() {
-  if (!titleShown) return 0; if (titleShown !== S.titles?.worn || !motionAllowed()) { titleShown = ''; sc.ttl = 0; return 0; }
-  if (!sc.ttl) sc.ttl = sc.t; const v = sc.t - sc.ttl, e = u => u * u * (3 - 2 * u);
-  if (v > 3.4) { titleShown = ''; sc.ttl = 0; return 0; } return v < .5 ? e(v / .5) : v < 2.7 ? 1 : 1 - e((v - 2.7) / .7);
-}
+// Over her: the guild, her name, a Limited Edition number. No title (user 2026-12-26: titles are only activated, they stay in the Titles room and do not hang over her).
 function scHeroName(x, y, px) {
-  const t = S.titles?.worn && typeof Titles !== 'undefined' ? Titles.byId(S.titles.worn) : null, set = !t && typeof supWornSet === 'function' ? supWornSet() : null, rk = typeof Advance !== 'undefined' ? Advance.rank(S) : 0, g = S.guild?.name, nm = (rk > 0 ? `[R${rk}] ` : '') + heroNm(), ed = typeof Editions !== 'undefined' ? Editions.owned(S)[0] : null, mark = t && Titles.markOrder?.includes(t.id), lines = [];
-  if ((t || set) && !mark) lines.push({ t: t ? t.name : set.title, c: '#ffe7a8', o: '#4a2f5a', f: 32 }); if (g) lines.push({ t: `[${g}]`, c: '#a9dcff', o: '#23405f', f: 32 }); lines.push({ t: nm, c: '#c9f5a8', o: '#274a22', f: 40 }); if (ed) lines.push({ t: ed.run === 1 ? '1 of 1' : `No. ${ed.no} / ${ed.run}`, c: '#7a4a12', f: 26, pill: '#fff3cf' });
-  let T = scLabel(lines.map(l => l.t).join('|'), lines), r = scText(T, x, y, px); if (mark) { const M = scTex('title-marks'), i = Titles.markOrder.indexOf(t.id), big = M ? scTitleBig() : 0, tk = Math.max(3.5, Math.min(4.6, Math.max(nm.length * .62, g ? (g.length + 2) * .46 : 0))), w = px * (tk + (10.6 - tk) * big) / Math.pow(strollCam.z, .55), h = w * .6; if (M) { if (big > .02) { const c = r[1] - h * .5; scGlow(x, c, w * 1.25, h * 1.7, [1, .93, .7], .55 * big); scSparks(x, r[1], w * .8, [1, .9, .6], big); } scPic(M, SC_ID, x - w / 2, r[1] - h + px * .3, w, h, { uv: [i % 4 / 4, Math.floor(i / 4) / Titles.markRows, 1 / 4, 1 / Titles.markRows] }); r = [x - w / 2, r[1] - h, x + w / 2, y]; } }
-  sc.hits.push({ box: r, act: () => { if (set) { supremePick = set.id; go('citySupreme'); } else if (typeof openTitles === 'function') openTitles('home'); } });
+  const rk = typeof Advance !== 'undefined' ? Advance.rank(S) : 0, g = S.guild?.name, ed = typeof Editions !== 'undefined' ? Editions.owned(S)[0] : null, lines = [];
+  if (g) lines.push({ t: `[${g}]`, c: '#a9dcff', o: '#23405f', f: 32 }); lines.push({ t: (rk > 0 ? `[R${rk}] ` : '') + heroNm(), c: '#c9f5a8', o: '#274a22', f: 40 }); if (ed) lines.push({ t: ed.run === 1 ? '1 of 1' : `No. ${ed.no} / ${ed.run}`, c: '#7a4a12', f: 26, pill: '#fff3cf' });
+  scText(scLabel(lines.map(l => l.t).join('|'), lines), x, y, px);
 }
 // the other players: each stands on a floating island of this place (2026-12-25, user: "she stands on a pedestal and all the others just hang in the clouds")
 const SC_ISLE = { garden: [0, 5], grove: [1], fortress: [2], bay: [3], spire: [4] };   // cells of place-isles (3 x 2, build-isles.py): the rosette at 50% / 43.4%

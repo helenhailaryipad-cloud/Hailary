@@ -2824,7 +2824,6 @@ function supWornSet(){try{const r=WonderGear,h=supPainted();
  return r.supremeSets.find(set=>r.supremeCount(S,set.id)===r.supremePieceIds.length&&(h?S.hero?.look==='sup'+set.id:registeredLook().dress===set.dress))||null}catch{return null}}
 function homeSupAura(){const set=supWornSet();if(!set||currentMount())return '';
  return `<i class="city-supaura" style="--sh:${set.hue};--sh2:${set.hue2}" aria-hidden="true"><i></i>${Array.from({length:10},(_,i)=>`<u style="--i:${i}"></u>`).join('')}</i>`}
-function homeSupTitle(){const set=supWornSet();return set?`<button class="city-suptitle" style="--sh:${set.hue};--sh2:${set.hue2}" onclick="supremePick='${set.id}';go('citySupreme')" aria-label="Supreme Set title: ${esc(set.title)}">${denPlain}<span>✦ ${esc(set.title)} ✦</span></button>`:''}
 // Home showcase of the set on sale (replaces the old Fashion Sale promo icon): the set's figure with wings, its name, the power
 // the full set would add, the price and the time left. Opens the Elite Sale.
 function homeElite(){try{const r=WonderGear,R=r.supremeRules,sale=r.supremeSale(),set=sale.set,ms=sale.end-Date.now(),d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5);
