@@ -58,6 +58,7 @@ const Guide = {
     { id: 'daily', name: 'Daily', pic: 'tool-rewards', line: 'Most rewards renew at 00:00 UTC.', cards: [
       { name: 'Twin Mirage', pic: 'forge-mirShard', u: 'mirage', go: "mirageOpen('run','guide')", text: 'A daily boss with a partner.' },
       { name: 'The Yard', pic: 'drawer-yard', u: 'yard', go: "yardOpen('guide')", text: 'Five houses, one yard: build, visit, furnish.' },
+      { name: 'Walk and dyes', pic: 'garden-moonbell', u: 'yard', go: "dyesOpen('guide')", text: 'Gather plants, make dyes, colour your gowns.' },
       { name: 'Friendship', pic: 'drawer-pact', u: 'pact', go: "pactOpen('pact','guide')", text: 'Become friends: outfits and a bonus.' },
       { name: 'Daily Must-Do', pic: 'mustdo-bag-1', go: "go('mustdo')", text: 'Today\'s list; Activity opens chests.' },
       { name: 'Wayfarer Quests', pic: 'hud-bounty', go: "go('cityTrail')", text: 'Daily quests in three tiers.' },

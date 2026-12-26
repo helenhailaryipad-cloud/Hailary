@@ -67,7 +67,7 @@ const Neighbors = {
   mine(s = S) {
     const out = {}; const m = typeof currentMount === 'function' ? currentMount()?.id : ''; if (m) out.m = m;
     if (typeof heroPainted === 'function' && heroPainted()) { out.c = s.hero?.cls || 'saber'; out.l = saberLook().id; return out; }
-    const L = registeredLook(); return Object.assign(out, { c: 'archer', d: L.dress, h: L.hair, w: s.atelier?.weapon || ((s.reinaFashion?.equipped & 4) ? 12 : 13), g: s.reinaFashion?.wingSkin || fashionWing(null)?.id || '' });
+    const L = dyedLook(); return Object.assign(out, { c: 'archer', d: L.dress, h: L.hair, w: s.atelier?.weapon || ((s.reinaFashion?.equipped & 4) ? 12 : 13), g: s.reinaFashion?.wingSkin || fashionWing(null)?.id || '' });
   },
   // A look that came over the network: only known ids, else null.
   clean(a) {
@@ -169,7 +169,7 @@ async function nbHome() {
 }
 // A bubble over a neighbour's head (never blocks a tap).
 function nbSay(id, text, ms = 4200) { return sceneSay(id, text, ms); }
-function nbLookName(k) { const [t, id] = [k[0], k.slice(2)]; if (t === 'g') return fashionWings.find(w => w.id === id)?.name || 'wings'; if (t === 'm') return mounts.find(m => m.id === id)?.name || 'mount'; if (t === 'd') return fittingDresses.find(d => d[0] === id)?.[1] || 'outfit'; const [c, l] = id.split('-'); return HERO_ART[c]?.looks.find(x => x.id === l)?.name || 'outfit'; }
+function nbLookName(k) { const [t, id] = [k[0], k.slice(2)]; if (t === 'g') return fashionWings.find(w => w.id === id)?.name || 'wings'; if (t === 'm') return mounts.find(m => m.id === id)?.name || 'mount'; if (t === 'd') { const [g, y] = Dyes.split(id); return (fittingDresses.find(d => d[0] === g)?.[1] || 'outfit') + (Dyes.list[y] ? ' in ' + Dyes.list[y].name : ''); } const [c, l] = id.split('-'); return HERO_ART[c]?.looks.find(x => x.id === l)?.name || 'outfit'; }
 function nbRare(k) { const id = k.slice(2); return PREMIUM_LOOKS.has(id) || EDITION_LOOKS.has(id) || !!RITE_WINGS[id] || /^l:[a-z]+-sup/.test(k) || ['UR', 'MR', 'SP'].includes(mounts.find(m => m.id === id)?.rarity) || /^drake-/.test(id); }
 let nbNoticeT = null;
 function nbNoticeSoon() { clearTimeout(nbNoticeT); nbNoticeT = setTimeout(nbNotice, 1600); }
