@@ -3974,10 +3974,13 @@ vm.runInContext(`{
 vm.runInContext(`{
  // holiday furniture: only while its holiday runs, hers for good; one guest a day comes, is greeted and goes home
  const Y=Yard,xm=Date.UTC(2026,11,26,12),jun=Date.UTC(2027,5,10);S=defaults();S.pearls=2e5;let v=Y.state(S,xm,['nyra','kael','pip','vesper']);
- if(!Y.holiday('xmas',xm)||Y.holiday('lunar',xm)||Y.shopSets(v,xm)[0]!=='xmas'||Y.shopSets(v,xm).includes('heart')||Y.shopSets(v,Date.UTC(2027,1,10)).slice(0,2).join()!=='lunar,heart')throw Error('Holiday sets '+Y.shopSets(v,xm));
+ if(!Y.holiday('xmas',xm)||Y.holiday('lunar',xm)||Y.shopSets(v,xm)[0]!=='xmas'||Y.shopSets(v,xm).includes('heart')||Y.shopSets(v,Date.UTC(2027,1,10)).slice(0,3).join()!=='lunar,heart,mask')throw Error('Holiday sets '+Y.shopSets(v,xm));
  if(!Y.buy(S,'xmasa',xm)||Y.buy(S,'lunara',xm)||Y.setBuy(S,'heart',xm)||!Y.buyWhy(S,v,'lunara',1,xm).includes('22 January'))throw Error('Buy '+Y.buyWhy(S,v,'lunara',1,xm));
  v=Y.state(S,jun);if(Y.buy(S,'xmasa',jun)||!Y.shopSets(v,jun).includes('xmas')||!Y.place(S,'xmasa',500,700,jun)||!valid(S)||!Y.buyWhy(S,v,'xmasb',1,jun).includes('15 December'))throw Error('After the holiday');
- for(let k=0;k<4;k++){const a=Y.lives('nyra',k,xm);if(!a.fresh.startsWith('xmas')||Y.lives('nyra',k,jun).fresh.startsWith('xmas'))throw Error('Neighbours keep the holiday too')}
+ for(let k=0;k<4;k++){const a=Y.lives('nyra',k,xm);if(!/^(xmas|frost)/.test(a.fresh)||Y.lives('nyra',k,jun).fresh.startsWith('xmas'))throw Error('Neighbours keep the holiday too')}
+ // every holiday of the calendar but the sale week has its set; every material of a recipe or a build says where it comes from
+ for(const e of Season.events)if(e.id!=='friday'&&!Object.values(Y.sets).some(x=>x.hol===e.id))throw Error('No furniture for '+e.id);for(const k in Y.sets)if(Y.sets[k].hol&&!Season.events.some(e=>e.id===Y.sets[k].hol))throw Error('Unknown holiday '+k);
+ for(const g of new Set([...Object.values(Y.furn),...Y.builds].flatMap(x=>Object.keys(x.need||{})))){const w=ydWhence(g);if(!w.length||w.some(x=>!x[1]||!x[2]||/undefined|NaN/.test(x.join())))throw Error('Where is '+g+' from: '+JSON.stringify(w))}
  if(!ssFurniture(Season.events.find(e=>e.id==='xmas')).includes('Christmas furniture')&&!unlockOfCall("yardOpen('shop')"))throw Error('On the fair');
  S=defaults();v=Y.state(S,Date.now(),['nyra','kael','pip','vesper']);v.own={armchair:1,lamp:1,rug:1};for(const id of ['armchair','lamp','rug'])Y.place(S,id,500,700);screen='yard';ydEnter();if(!ydGuestOn||!$('#main').innerHTML.includes('yd-guest'))throw Error('Guest comes');
  const g=S.gold;ydGreet();ydGreet();if(S.gold<=g||S.yard.g!==1)throw Error('Greeted once');ydGuestOn=0;ydGuestGone=true;showYard();if($('#main').innerHTML.includes('yd-guest'))throw Error('Guest gone');ydEnter();if($('#main').innerHTML.includes('yd-guest'))throw Error('Not twice a day');ydLeave();S=defaults();

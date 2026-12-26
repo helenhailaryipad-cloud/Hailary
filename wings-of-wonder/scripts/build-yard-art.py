@@ -35,7 +35,7 @@ cells('furn1', 4, 3, ['bed', 'wardrobe', 'books', 'tea', 'armchair', 'lamp', 'ru
 cells('furn2', 4, 3, ['clock', 'painting', 'shelf', 'garland', 'shell', 'boat', 'lantern', 'mushroom', 'toys', 'bath', 'bench', 'icon'], 'f')
 # the shop's sets (user: "draw many pictures, all of it for sale"); the ids are read by Yard.sets in yard.js: <set letters><1-12> in reading order
 for s, clean, nook in (('sea', 214, 'abdghj'), ('amber', 60, ''), ('wood', 212, 'abcdefghijkl'), ('star', 60, ''), ('rose', 60, ''), ('flora', 150, '')): cells('set-' + s, 4, 3, [f'{s}{chr(97 + i)}' for i in range(12)], 'f', clean, nook)
-for s in ('xmas', 'lunar', 'heart'): cells('set-' + s, 4, 3, [f'{s}{chr(97 + i)}' for i in range(12)], 'f', 30)   # holiday furniture, painted at 2880 x 1920
+for s in ('xmas', 'lunar', 'heart', 'frost', 'ice', 'mask', 'luck', 'egg', 'petal', 'sunny', 'maple', 'hallow'): cells('set-' + s, 4, 3, [f'{s}{chr(97 + i)}' for i in range(12)], 'f', 30)   # holiday furniture, painted at 2880 x 1920
 # the heroine at home: sitting, asleep, at the piano (cut to her own shape; the numbers of Yard.seats in yard.js count on this)
 for x in ('sit', 'lie', 'play'):
     if ONLY and 'rest' not in ONLY: break
