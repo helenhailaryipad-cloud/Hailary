@@ -7018,3 +7018,7 @@ User photo of home with her face circled twice (plate top left and the dock's ri
 `build-dock.py`) and opens the Upgrade Hall ("Upgrade"); its small green tool above the next task line is gone (no duplicates), Claim stands alone in the middle there. Notes above that call the middle "Hero" are outdated.
 User the same day: "no such duplicates". RULE: before a new button goes on home, check that no other visible one opens the same thing. Gone too: the next-task line "N upgrades are ready" (Upgrade carries the flame), Schedule in More (the clock opens it;
 on a phone, where there is no clock, it stays in More). Still two doors on purpose: the wallet's "+" and Top-up.
+
+## The worn title is small, big only once (2026-12-26)
+User: "very beautiful, but very big; it hangs over her like a cap". Over her name on home the painted title is about as wide as the name (`scHeroName`, live.js: 4.6 x the letter size, was 6.4). When she has just put a title on
+(`titleShown`, set by `titleWear` / `titleActivate`), it opens big with light and sparks once on home for about three seconds and folds into its place (`scTitleBig`; not with animations off). The big pictures stay in the Titles room.
