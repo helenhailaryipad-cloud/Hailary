@@ -26093,3 +26093,68 @@ html body #stage #modal .fsw-row>button{display:flex;align-items:center;justify-
 .fair-light{width:max(15%,64px)}
 .fair-bub{display:block;width:88%}.fair-bub .pb{width:100%;aspect-ratio:1.6;display:grid;place-items:center}.fair-big .fair-bub{width:100%}
 .fsw-row{grid-template-columns:62px minmax(0,1fr)}html body #stage #modal .fsw-row>button{grid-column:1/3;justify-self:center;min-width:130px}.fsw-row>u{grid-column:1/3}
+/* The Yard (2026-12-26): five houses around a pond at evening, and her home inside. The painting stands behind everything, blurred at the sides. */
+.yd-page{position:absolute;inset:0;overflow:hidden;container-type:size;background:#8f8fd6;font-family:Arial,sans-serif;color:#3b2a14;--mw:min(100cqw,calc((100cqh - 235px)/1.25))}
+.yd-page::before{content:'';position:absolute;inset:-30px;background:var(--yd-bg) center/cover;filter:blur(18px) saturate(.8);opacity:.9}
+.yd-page.in{background:#c99766;--mw:min(100cqw,calc((100cqh - 225px)/1.32))}
+.yd-top{position:absolute;left:0;right:0;top:0;height:72px;z-index:20;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.yd-top>*{pointer-events:auto}
+.yd-rib{padding:9px 24px;border-radius:999px;background:linear-gradient(#fffdf4,#f7e9c4);border:1.5px solid #dcb868;font:italic 800 22px/1 Georgia,serif;color:#5b3a12}
+html body #stage #main .yd-page .yd-q{position:absolute;right:12px;top:14px;width:44px;height:44px;min-height:0;padding:0;border-radius:50%;border:1.5px solid #dcb868;background:#fffaf0;color:#5b3a12;font:800 20px/1 Arial;box-shadow:none}
+.yd-map{position:absolute;left:50%;top:calc(60px - var(--mw)*.03);width:var(--mw);aspect-ratio:2/3;transform:translateX(-50%);background:var(--yd-bg) center/100% 100%;touch-action:manipulation;-webkit-mask:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent);mask:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)}
+@container (max-aspect-ratio:3/5){.yd-map{-webkit-mask:none;mask:none}}
+.yd-b,.yd-fig,.yd-guest{position:absolute;transform:translate(-50%,-100%);pointer-events:none}
+.yd-b img{display:block;width:100%}.yd-site .gh{opacity:.38;filter:grayscale(.6) brightness(1.25)}.yd-site .up{position:absolute;inset:0;height:100%}
+.yd-site b{position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);padding:3px 9px;border-radius:999px;background:#fffaf0;border:1px solid #dcb868;font:800 14px/1.1 Arial}
+.yd-fig{width:15%;height:10.2%;display:flex;align-items:flex-end;justify-content:center}
+.yd-fig::after{content:'';position:absolute;left:22%;right:22%;bottom:-2%;height:9%;border-radius:50%;background:radial-gradient(closest-side,rgba(40,50,40,.42),transparent);z-index:-1}
+.yd-fig>img{height:100%;width:100%;object-fit:contain;object-position:50% 100%}.yd-fig.me{height:11.5%;width:22%}.yd-fig.me.left>img{transform:scaleX(-1)}
+.yd-ask{position:absolute;left:62%;top:-22%;width:44%;aspect-ratio:1;border-radius:50% 50% 50% 8%;background:#fffdf6;border:1.5px solid #dcb868;display:grid;place-items:center}.yd-ask img{width:78%}
+.yd-tap{position:absolute;cursor:pointer;z-index:1}
+html body #stage #main .yd-page .yd-tag{position:absolute;z-index:600;transform:translate(-50%,-50%);width:auto;min-width:0;min-height:36px;padding:6px 14px;border-radius:999px;border:1.5px solid #dcb868;background:rgba(255,251,240,.95);color:#4a2f10;font:800 16px/1.1 Arial;white-space:nowrap;box-shadow:0 2px 6px rgba(60,40,90,.25);text-shadow:none}
+.yd-tag small{font:700 12px/1 Arial;color:#8a6a34}html body #stage #main .yd-page .yd-tag.mine{background:linear-gradient(#fff6cf,#f3d77e)}
+.yd-panel{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(100cqw,640px);box-sizing:border-box;z-index:30;padding:10px 14px max(14px,env(safe-area-inset-bottom));border-radius:20px 20px 0 0;background:linear-gradient(#fffdf6,#f6ecd6);border:1.5px solid #e3cf9a;border-bottom:0;display:grid;gap:8px}
+.yd-proj{display:flex;align-items:center;gap:12px}.yd-proj>img{width:54px;height:54px;object-fit:contain}.yd-proj>div{flex:1;min-width:0}.yd-proj b{display:block;font:800 18px/1.15 Arial}.yd-proj small{font:600 14px/1.2 Arial;color:#7a5f36}
+.yd-needs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+html body #stage #main .yd-page .yd-need{display:grid;grid-template-columns:38px 1fr;grid-template-rows:auto auto;column-gap:8px;align-items:center;text-align:left;min-height:52px;width:auto;min-width:0;padding:5px 8px;border-radius:14px;border:1.5px solid #dcb868;background:#fff8e2;color:#4a2f10;box-shadow:none;text-shadow:none}
+.yd-need img{grid-row:1/3;width:38px;height:38px;object-fit:contain}.yd-need b{font:800 15px/1.1 Arial}.yd-need small{font:700 13px/1.1 Arial;color:#7a5f36;}
+html body #stage #main .yd-page .yd-need:disabled{background:#f7f3ea;border-color:#e2d8c2;opacity:1}html body #stage #main .yd-page .yd-need.ok{background:#e9f5e2;border-color:#b5d3a0}
+.yd-row{display:flex;justify-content:center;gap:8px}
+html body #stage #main .yd-page .yd-pick{position:relative;width:48px;height:48px;min-width:0;min-height:0;padding:3px;border-radius:14px;border:1.5px solid #e2d8c2;background:#fffdf8;display:grid;place-items:center;box-shadow:none}
+.yd-pick img{width:40px;height:40px;object-fit:contain}html body #stage #main .yd-page .yd-pick.on{border:2.5px solid #d9a32e;background:#fff3cb}.yd-pick em{position:absolute;right:-4px;bottom:-4px;width:18px;height:18px;border-radius:50%;background:#5c9a4a;color:#fff;font:800 12px/18px Arial;text-align:center}
+.yd-acts{display:flex;gap:10px;justify-content:center;align-items:center;min-height:44px}.yd-acts p{margin:0;font:600 15px/1.2 Arial;color:#7a5f36;text-align:center}
+html body #stage #main .yd-page .yd-acts button{flex:1 1 0;max-width:260px;min-width:0;min-height:44px;padding:6px 10px;border-radius:999px;border:1.5px solid #dcb868;background:linear-gradient(#fffaf0,#f7e9c4);color:#4a2f10;font:800 15px/1.1 Arial;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:none;text-shadow:none}
+.yd-acts img{width:30px;height:30px;object-fit:contain}html body #stage #main .yd-page .yd-acts button:disabled{background:#f3efe6;border-color:#ddd3bd;color:#7b7162;opacity:1}
+.yd-page button::before,.yd-page button::after{display:none!important}
+/* inside */
+.yd-f{position:absolute;transform:translate(-50%,-100%);touch-action:none;cursor:grab}.yd-f.wall{transform:translate(-50%,-50%)}.yd-f img{display:block;width:100%;pointer-events:none}.yd-f img.fl{transform:scaleX(-1)}
+.yd-f.on img{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px #ffd76a)}
+.yd-page.in .yd-fig.me{height:25%;width:34%;pointer-events:none}
+html body #stage #main .yd-page .yd-guest{pointer-events:auto;width:24%;height:24%;min-width:0;min-height:0;padding:0;border:0;background:none;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.yd-guest img{height:100%;width:100%;object-fit:contain;object-position:50% 100%}.yd-guest b{position:absolute;top:-20px;padding:4px 10px;border-radius:999px;background:#fffaf0;border:1px solid #dcb868;font:800 14px/1.1 Arial;color:#4a2f10;white-space:nowrap}.yd-guest small{font:700 12px/1 Arial;color:#8a6a34}
+.yd-tabs{display:flex;gap:8px}html body #stage #main .yd-page .yd-tabs button{flex:1;min-height:38px;min-width:0;padding:6px;border-radius:999px;border:1.5px solid #e2d8c2;background:#fffdf8;color:#6b4a1c;font:800 15px/1 Arial;box-shadow:none;text-shadow:none}html body #stage #main .yd-page .yd-tabs button.on{background:linear-gradient(#fff6cf,#f3d77e);border-color:#d9a32e;color:#4a2f10}
+.yd-tray{display:flex;gap:8px;overflow-x:auto;min-height:104px;align-items:stretch;-webkit-overflow-scrolling:touch;scrollbar-width:none}.yd-tray::-webkit-scrollbar{display:none}.yd-tray>p,.yd-pier>p{margin:auto;font:600 15px/1.3 Arial;color:#7a5f36;text-align:center}
+html body #stage #main .yd-page .yd-t{flex:0 0 104px;width:104px;min-width:0;min-height:0;padding:6px 4px;border-radius:14px;border:1.5px solid #e3cf9a;background:#fffdf8;color:#4a2f10;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;box-shadow:none;text-shadow:none}
+.yd-t img{width:56px;height:50px;object-fit:contain}.yd-t b{font:800 14px/1.1 Arial;text-align:center}.yd-t small{font:700 12px/1.1 Arial;color:#8a6a34;text-align:center}
+.yd-pier{flex:1 0 auto;display:flex;gap:6px;align-items:stretch;max-width:100%}.yd-pier>b{writing-mode:vertical-rl;transform:rotate(180deg);font:800 13px/1 Arial;color:#8a6a34;text-align:center}.yd-pier>p{max-width:200px}
+/* pop-ups */
+.yd-pop{display:grid;gap:10px;justify-items:center;text-align:center}.yd-pop .big{width:150px;height:150px;object-fit:contain}.yd-pop h2{margin:0}.yd-pop h2 small{font:700 14px/1 Arial;color:#8a6a34}.yd-pop p{margin:0}
+.yd-who{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center;text-align:left;justify-self:stretch}.yd-who>img{width:96px;height:130px;object-fit:contain}.yd-say{font-style:italic;color:#7a5f36}
+.yd-line{justify-self:stretch;display:grid;grid-template-columns:46px 1fr auto;gap:10px;align-items:center;text-align:left;padding:8px 10px;border-radius:14px;background:#fff8e2;border:1px solid #e8d7a8}.yd-line img{width:46px;height:46px;object-fit:contain}.yd-line b{display:block;font:800 16px/1.15 Arial}.yd-line small{font:600 14px/1.2 Arial;color:#7a5f36}.yd-line u{text-decoration:none;font:700 14px/1 Arial;color:#5c8a4a}
+html body #stage #modal .yd-line button{width:auto;min-width:76px;min-height:42px;padding:6px 14px}
+html body #stage #modal .yd-link{width:auto;min-height:36px;padding:4px 14px;border:0;background:none;color:#7a5a1e;font:700 15px/1 Arial;text-decoration:underline;box-shadow:none}
+.yd-folk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;justify-self:stretch}html body #stage #modal .yd-folk button{display:grid;justify-items:center;gap:3px;min-width:0;width:auto;padding:8px 4px;border-radius:14px;border:1.5px solid #e3cf9a;background:#fffdf8;color:#4a2f10;box-shadow:none}html body #stage #modal .yd-folk button.on{background:#fff3cb;border-color:#d9a32e;opacity:1}
+.yd-folk .portrait-badge,.yd-folk .portrait{width:52px;height:52px;border-radius:50%;object-fit:cover}.yd-folk small{font:600 13px/1 Arial;color:#8a6a34}
+.yd-cost{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.yd-cost>span{display:grid;justify-items:center;min-width:76px;padding:6px 8px;border-radius:12px;background:#eef7e8;border:1px solid #bcd8aa}.yd-cost>span.no{background:#fdeeea;border-color:#e8bfb3}.yd-cost img{width:38px;height:38px;object-fit:contain}.yd-cost .gpt-icon{width:38px;height:38px}.yd-why{color:#a2452c}
+@media (max-width:560px){.yd-page{--mw:min(100cqw,calc((100cqh - 235px)/1.25))}html body #stage #main .yd-page .yd-tag{font-size:14px;padding:5px 10px;min-height:32px}.yd-rib{font-size:20px}.yd-fig{height:11.5%}.yd-fig.me{height:13%}}
+body[data-screen=yard] #stage{width:min(100%,86dvh)!important;max-width:none!important}
+body[data-screen=yard] #stage>:is(header,nav,footer),body[data-screen=yard] .return-to-menu{display:none!important}
+body[data-screen=yard] #stage>#main{inset:0!important;width:100%;height:100%;padding:0!important;display:block;overflow:hidden}
+.yd-page button>svg:first-child,.yd-pop button>svg:first-child{display:none!important}
+html body #stage #main .yd-page .yd-back{position:absolute!important;left:10px!important;top:8px!important;margin:0}
+html body #stage #main .yd-page :is(.yd-proj b,.yd-need b,.yd-t b,.yd-site b){color:#4a2f10;text-shadow:none}
+html body #stage #main .yd-page .yd-need{grid-template-columns:36px minmax(0,1fr);align-content:center}
+.yd-map{-webkit-mask:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent),linear-gradient(transparent,#000 5%);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent),linear-gradient(transparent,#000 5%);mask-composite:intersect}
+@container (max-aspect-ratio:3/5){.yd-map{-webkit-mask:linear-gradient(transparent,#000 5%);mask:linear-gradient(transparent,#000 5%)}}
+html body #stage #main .yd-page .yd-guest{outline:0!important;border:0!important}
+html body[data-screen=home] #stage .city-hud .city-drawer:has(>:nth-child(13)){grid-template-columns:repeat(7,minmax(0,1fr))}

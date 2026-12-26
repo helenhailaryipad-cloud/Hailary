@@ -44,7 +44,7 @@ vm.runInContext(fs.readFileSync('src/guildauction.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/guildvault.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/gathering.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/allyhelp.js','utf8'),context);
-for(const f of ['quiz','guildlife','mentor','fishswap','holiday'])vm.runInContext(fs.readFileSync(`src/${f}.js`,'utf8'),context);
+for(const f of ['quiz','guildlife','mentor','fishswap','holiday','yard'])vm.runInContext(fs.readFileSync(`src/${f}.js`,'utf8'),context);
 vm.runInContext(fs.readFileSync('src/mirage.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/pact.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/tierup.js','utf8'),context);
@@ -3902,3 +3902,20 @@ vm.runInContext(`{
  S=JSON.parse(T0);go('home');
 }`,context);
 console.log('PASS: Mentor and pupil, swapping fish, holiday fairs.');
+vm.runInContext(`{
+ const t=Date.UTC(2027,0,15,12),D=864e5,F=['hero1','nyra','kael','pip','vesper','briar'],Y=Yard,ok=()=>Yard.valid(S.yard)&&valid(S);S=defaults();S.gold=1e5;
+ if(Y.due(S,t)!==true||S.yard)throw Error('Looking must not write');const v=Y.state(S,t,F);if(v.r.join()!=='hero1,nyra,kael,pip'||!ok())throw Error('Residents');
+ Garden.state(S,t);S.garden.feed={wheat:99,carrot:99,potato:99,corn:99};for(const k of Object.keys(Garden.goods))if(!Garden.feeds.some(f=>f.id===k))S.garden.store[k]=99;
+ // the neighbours carry a little a day, never more than half, at most a week at once; nothing is lost by staying away
+ Y.state(S,t+3*D);if(Object.values(v.b.table.n).reduce((a,b)=>a+b,0)!==12)throw Error('Neighbours carry');Y.state(S,t+90*D);if(Object.values(v.b.table.n).reduce((a,b)=>a+b,0)!==29||Y.full(v,'table')||!ok())throw Error('At most half');
+ let day=t+90*D,sum=0;for(const b of Y.builds){if(v.p!==b.id)throw Error('Next project');const st=Garden.have(S,Object.keys(b.need)[0]);for(const g in b.need)sum+=Y.bring(S,g,day);if(!Y.full(v,b.id)||Garden.have(S,Object.keys(b.need)[0])>st)throw Error('Bring '+b.id);if(Y.bring(S,Object.keys(b.need)[0],day))throw Error('Not more than needed');const g0=S.gold;if(!Y.finish(S,day)||S.gold<=g0||!ok())throw Error('Finish');}
+ if(Y.done(v)!==6||Y.finish(S,day)||!Y.basketTake(S,day)||Y.basketTake(S,day)||Y.projectDue(S,v))throw Error('All built, one basket a day');
+ // doors: one present a day, two asks a day, hearts stay with the house
+ for(let d=1;d<=40;d++){day+=D;Y.state(S,day);for(const k in Garden.goods)if(Garden.have(S,k)<20)Garden.put(S,k,50);if(v.q.length!==2||v.q[0][1]===v.q[1][1])throw Error('Two different asks');for(let k=0;k<4;k++){const [g]=Y.present(v,k),a=Garden.have(S,g);if(!Y.visit(S,k,day)||Y.visit(S,k,day)||Garden.have(S,g)<=a)throw Error('Visit');if(Y.askOf(v,k)&&(!Y.askGive(S,k,day)||Y.askGive(S,k,day)))throw Error('Ask');}if(!ok())throw Error('Valid day');}
+ const h=v.h.join();if(!Y.move(S,0,'briar',F,day)||v.h.join()!==h||v.r[0]!=='briar')throw Error('Move in');if(!Y.move(S,0,'nyra',F,day)||v.r[1]!=='briar')throw Error('Swap');for(let k=0;k<4;k++){let n=0;while(Y.heartTake(S,k,day))n++;if(n!==4||v.own[Y.houses[k].gift]!==1)throw Error('Hearts');}
+ // furniture: made from goods, never placed twice, stays in the room
+ const w0=Garden.have(S,'wool');if(!Y.make(S,'bed',day)||Garden.have(S,'wool')!==w0-5||Y.make(S,'shell',day))throw Error('Make');if(!Y.place(S,'bed',-50,5000,day)||Y.place(S,'bed',1,1,day)||v.f[0].join()!=='bed,80,860,0')throw Error('Place');
+ Y.shift(S,0,400,10,day);Y.flip(S,0,day);if(v.f[0].join()!=='bed,400,500,1')throw Error('Move');Y.place(S,'rug',1,1,day);if(Y.guest(v)>=0)throw Error('No guest yet');Y.place(S,'lamp',1,1,day);if(!Y.greet(S,day)||Y.greet(S,day)||!Y.outside(S,0,'shell',day)||Y.outside(S,1,'bed',day)||Y.outside(S,1,'shell',day)||!ok())throw Error('Guest and pier');Y.away(S,0,day);if(Y.spare(v,'bed')!==1)throw Error('Put away');
+ for(const bad of [{...v,r:['<b>','','','']},{...v,f:[['bed',1,1,0],['bed',2,2,0]]},{...v,o:['bed','']},{...v,b:{table:{m:{wheat:31},n:{},at:0}}},{...v,own:{x:1}}])if(Yard.valid(JSON.parse(JSON.stringify(bad))))throw Error('Bad save');
+ const c=JSON.stringify(S.yard);Y.due(S,day+D);if(JSON.stringify(S.yard)!==c)throw Error('Marks only look');S=defaults();
+}`,context);console.log('PASS The Yard: built together, neighbours, a home of her own');

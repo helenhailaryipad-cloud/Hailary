@@ -6909,3 +6909,15 @@ The last three medium items of the user's list. No new pictures. Placeholders.
 - `src/holiday.js` (`Holiday`, `.fair-*`): every holiday of the Holiday Shop calendar has a fair: the season screen has two tabs, The fair | Shop. The holiday picture stands at dusk; three tasks a day (seven per holiday, own names) give a light each,
   she picks a colour and taps the place, all three = a friend hangs one too; the picture grows bright. Presents at 3 / 7 / 12 / 18 / 24 lights (frame and bubble of the holiday's SR / SSR theme, items, prisms). Lights wait; after the holiday reached presents are
   given by themselves (`fairRoll`) and the picture goes into the festival album. Holidays without shop items have a fair too (place paintings). A new holiday: `Season.events` + `Holiday.kinds` (theme, shape, colours, seven task names). `S.hol`.
+
+## The Yard: five houses around a pond (2026-12-26)
+Stage 2 of the plan. The user chose painting 3 of four ("the pond in the middle, very beautiful, original, more homely"; the big tree "not quite the style of our game"). `src/yard.js` (`Yard`, UI below `YARD_UI`,
+CSS `.yd-*`), screen `yard`, drawer "The Yard", Level road Lv. 20, Guide, Schedule. NO power at all. Placeholders.
+- Her house is the white one; the other four belong to her own other heroes first, then friends and other AI adventurers (`ydFolk`; "Invite someone else" / swap houses). Hearts belong to the HOUSE. Once a day a present at every door
+  (garden goods, and one of her growing beds is watered), two different houses a day ask for a small thing; heart steps 4 / 12 / 25 / 45, the first is that house's own piece of furniture.
+- Six things are built together, one project at a time, from Sky Garden goods: the neighbours carry 4 a day (up to a week at once, at most half of each kind); the painting shows the project growing from the ground. Evening basket once a
+  day, bigger with every finished thing.
+- My home: 23 pieces of furniture (made from goods + gold, up to 3 of each), dragged with a finger (`ydUnder` = the piece really under the finger, not an empty corner of a taller one); three placed = a neighbour visits daily. Two places on the pier.
+- Art (image model, five pictures): `art-source/yard/` -> `yard-bg`, `yard-room`, `yard-b-*`, `yard-f-*`, `drawer-yard` by `scripts/build-yard-art.py`; chat preview: STORE. Unused candidates yard-v1 / v2 / v4 stay in the sources.
+- Next (user's idea from another game, take only the thought; notes in PLAN-WORLD): gathering walks with a basket limit, an alchemist who makes dyes, a tailor who dyes clothes, swapping dye for food with neighbours. Recolouring a dress in code
+  was tried on three gowns and works; gold embroidery still shifts with the cloth in places; painted classes need their own check.
