@@ -274,10 +274,10 @@ const Pact = {
   // slots (one an item kind, one a gear piece). With one of her own heroes the warehouse lives in the roster (`r.wh["a-b"]`, both slots
   // see it); with an AI friend it is in the save (`S.pact.wh`) and the friend leaves `whGift` small gifts of materials there each day.
   // Paid showpieces never go in (`exBlock`). Companion gear: spare bag pieces (not worn), a new uid when taken out.
-  whMax: 50, whGift: 2, whLog: 20,
+  whMax: 200, whGift: 2, whLog: 20,
   whEmpty() { return { it: {}, g: [], eq: [], cd: {}, rt: {}, log: [] }; },
   whFull() { return `The warehouse is full (${this.whMax} places). Take something out first.`; },
-  gearMax: 80,
+  get gearMax() { return WonderGear.gearMax; },
   // Equipment (2026-12-26, user photo of the reference's Store items with bows and armour): spare pieces she does not wear; enhancement, stars and
   // gems stay on the piece, which gets a new uid where it is taken out.
   whEqSpare(s) { const G = WonderGear, e = G.state(s); return e.items.filter(x => !x.starter && !G.equipped(e, x.uid)); },

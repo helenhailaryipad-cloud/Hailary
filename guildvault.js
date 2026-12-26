@@ -17,7 +17,7 @@ const GuildVault = {
   aiRanks: [[1, .6], [2, .32], [3, .08]],// quality of an AI deposit
   seedDays: 4,                           // a new warehouse starts with the AI deposits of the last four days
   catchDays: 7,                          // at most this many days are played back after a long absence
-  logMax: 20, gearMax: 80,
+  logMax: 20,
   dayMs: 864e5,
   day(now = Date.now()) { return new Date(now).toISOString().slice(0, 10); },
   hash(str) { let h = 2166136261; for (const c of String(str)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; },
@@ -118,7 +118,7 @@ const GuildVault = {
     const x = v.items.find(i => i.id === id);
     if (!x) return 'This piece is gone.';
     if (v.took >= this.withdrawDaily) return 'You have withdrawn ' + this.withdrawDaily + ' pieces today. More after 00:00 UTC.';
-    if (this.gear().state(s).items.length >= this.gearMax) return 'Your equipment list is full.';
+    if (this.gear().state(s).items.length >= this.gear().gearMax) return 'Your equipment list is full.';
     if ((s.guild.contrib || 0) < this.price(x.tp, x.r)) return 'Not enough contribution.';
     return '';
   },

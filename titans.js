@@ -125,7 +125,7 @@ const Titans = {
   synthRed: 4,
   synth(q) { return q <= 0 ? null : q >= 6 ? { from: this.synthRed, n: 2, shard: 50, core: q - 1 } : { from: q - 1, n: q <= 5 ? 3 : 2, shard: q >= 5 ? 50 : 0 }; },
   places: 10,
-  bagMax: 240,
+  bagMax: 500,
   // Tomb Searching (user photos 2026-12-02): five chambers on the sunken temple map (titan-tomb2), lit one at a time.
   // A Seeker's Compass (bag item `titanKey`, id kept for saves) opens the chest of the lit chamber: `n` stones of up to
   // `top` quality (capped by the Exploration level, `tombCap`), Titan Dust, `exp` Exploration EXP. Then the light moves
@@ -808,7 +808,7 @@ function tiShrine() {
   const held = tiPick ? Titans.piece(S, tiPick) : null;
   const bag = `<div class="ti-held">${held ? `${tiIco(held.k, held.q, 'mid')}<span style="--qc:${Titans.quals[held.q].col}"><b>${esc(Titans.name(held))}</b><small>T${held.t} · Lv.${held.l} · tap a free cell</small></span>${tiShapeSvg(held.s, tiRot, Titans.quals[held.q].col)}<button class="ti-rot" onclick="tiRotate()" aria-label="Rotate">${denPlain}${tiTool(7)}<small>Rotate</small></button><button class="ti-sm" onclick="tiCard(${held.i})">${denPlain}Card</button>`
     : `<span class="ti-hint">Choose a rune stone, then tap the tablet · ${free.length} in the bag</span>`}</div>
-    <div class="ti-bag">${free.length ? free.map(p => tiTile(p)).join('') : '<p class="ti-empty">No free rune stones. Search the tomb or challenge the Forgotten Realm.</p>'}</div>`;
+    <div class="ti-bag">${free.length ? moreTiles(free.map(p => tiTile(p)), 'ti') : '<p class="ti-empty">No free rune stones. Search the tomb or challenge the Forgotten Realm.</p>'}</div>`;
   const view = Titans.view(S, t.id).filter(r => r.base || r.add);
   const plv = Titans.pasLv(S, t.id), pasList = [[t.gold ? 10 : 0, "Titan's Chorus"], ...t.pas.map(([k, , name]) => [Titans.pas[k].icon, name])];
   const stat = `<div class="ti-stat"><ul>${view.map(r => `<li><span>${tiLabel(r.k)}</span><b>${tiVal(r.k, r.base)}</b>${r.add ? `<em>+${tiVal(r.k, r.add)}</em>` : ''}</li>`).join('')}</ul>

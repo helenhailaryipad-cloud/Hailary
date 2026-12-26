@@ -250,7 +250,7 @@ function reinaCharacter(records=false){
 }
 
 let cityBagFilter='Common',cityBagOrder='slot',vaultSel='',vaultTab='Common',vaultOrder='slot',devourPicks=[];
-const bagUseMany=50,bagPetCapacity=100;
+const bagUseMany=50;
 function cityBagPick(mode){
  const r=eqRules(),eq=r.state(S),spares=mode==='Convert';
  const choices=eq.items.filter(e=>!e.stored&&(spares?!e.starter&&!r.equipped(eq,e.uid):r.equipped(eq,e.uid)));
@@ -295,7 +295,22 @@ function bagTile(t,click,pressed=null){
  return `<button class="satchel-stack bag-tile" style="--rarity:${t.hue}" aria-label="${esc(t.name)}, ${t.n}" ${pressed===null?'':'aria-pressed="'+pressed+'"'} onclick="${click}">${denPlain}${t.html}</button>`;
 }
 const BAG_COLS=8;   // tiles a row in Bag / Warehouse / Devour (user 2026-12-10: "icons smaller"; was 6)
-function bagPad(cells,least=24){while(cells.length<least||cells.length%BAG_COLS)cells.push('<span class="bag-empty"></span>');return cells.join('')}
+function bagPad(cells,least=24,key='bag'){while(cells.length<least||cells.length%BAG_COLS)cells.push('<span class="bag-empty"></span>');return moreTiles(cells,key)}
+// Long bags (user 2026-12-26: never limit the bag): the first `MORE_STEP` tiles are drawn, the next ones when she scrolls near the end; 600 tiles at once
+// took 2-3 seconds. How far a grid was unrolled is kept while she stays on the screen, so a redraw does not lose her place.
+const MORE_STEP=96,moreRest=new Map(),moreShown=new Map();let moreId=0,moreScreen=0;
+function moreTiles(cells,key){
+ if(moreScreen!==screenChangedAt){moreScreen=screenChangedAt;moreRest.clear();moreShown.clear()}
+ const n=Math.max(MORE_STEP,moreShown.get(key)||0);if(cells.length<=n)return cells.join('');
+ for(const [id,x] of moreRest)if(x.key===key)moreRest.delete(id);
+ moreRest.set(++moreId,{key,cells:cells.slice(n),n});return cells.slice(0,n).join('')+`<i class="more-tiles" data-more="${moreId}"></i>`;
+}
+function moreFill(box){
+ for(const e of box.querySelectorAll?.('.more-tiles')||[]){const x=moreRest.get(+e.dataset.more);if(!x){e.remove();continue}
+  if(e.getBoundingClientRect().top>box.getBoundingClientRect().bottom+500)continue;
+  e.insertAdjacentHTML('beforebegin',x.cells.splice(0,MORE_STEP).join(''));x.n+=MORE_STEP;moreShown.set(x.key,x.n);if(!x.cells.length){moreRest.delete(+e.dataset.more);e.remove()}}
+}
+if(typeof document.addEventListener==='function')document.addEventListener('scroll',e=>{if(moreRest.size&&e.target?.querySelector?.('.more-tiles'))moreFill(e.target)},{capture:true,passive:true});
 // Dismantle spare room look copies into the room's essence (2026-12-15, `Spares` in ascent.js)
 function bagSpareBtn(id){if(typeof Spares==='undefined')return '';const k=Spares.spare(S,id),e=k&&Spares.worth(id,k);if(!e)return '';const f=Spares.find(id),nm=WonderGear.bagItemById[f.r.ess]?.name||'essence';return '<button class="den-gold" onclick="bagSpareGo(\''+id+'\')">'+denPlain+'Dismantle ×'+k+' · +'+e+' '+esc(nm)+'</button>'}
 function bagSpareGo(id){const r=Spares.dismantle(S,id);if(!r)return;save();$('#modal').close();toast('+'+r.n+' '+(WonderGear.bagItemById[r.ess]?.name||'essence'));if(screen==='cityBag')render()}
@@ -391,13 +406,13 @@ const satchelWallet=()=>[['gold',S.gold],['pearl',S.pearls||0],['prism',S.scales
 function cityBag(){
  const r=eqRules(),eq=r.state(S),pet=item(S.dragon);bagArtVars();petArtVars();
  const rails=start=>r.slots.slice(start,start+5).map(slot=>loadoutCell(eq,slot)).join('');
- const things=bagThings(cityBagFilter,'bag',true,cityBagOrder),petTab=cityBagFilter==='Pet';
+ const things=bagThings(cityBagFilter,'bag',true,cityBagOrder);
  $('#main').innerHTML=`<section class="satchel"><div class="satchel-top"><strong>Bag</strong>${satchelWallet()}</div><h1>Lv. ${level()} &nbsp;${esc(heroNm())}</h1>
  <div class="satchel-stage"><div class="satchel-rail">${rails(0)}</div><div class="satchel-model"><div class="satchel-wings">${artImage(S.wings,'')}</div><img src="${reinaLookPath(false)}" alt="Reina">${gearBetter()?`<button class="bag-best" onclick="bestFrom=Math.round(stats().power);autoEquipBest();bestFrom=0">${denPlain}Equip best<i>${gearBetter()}</i></button>`:''}</div><div class="satchel-rail">${rails(5)}</div></div>
  <div class="satchel-actions${typeof Grace!=='undefined'?' gr6':''}"><button class="bag-slottile bst-w" aria-label="Equipped wings" onclick="chooseSectionPage('wings')">${artImage(S.wings,'')}</button>${typeof Grace!=='undefined'?graceTile():''}${[['gem','Gem','gem'],['star','Star','star'],['equipment','Enhance','enhance']].map(([i,n,k])=>`<button class="gb-btn" onclick="gearBonusPop('${k}')">${uiIcon(i)}${n}<em>Lv. ${eqRules().gearBonusRow(S,k)}</em></button>`).join('')}<button class="bag-slottile bst-p" aria-label="Equipped pet" onclick="selectedPetId=S.dragon;chooseSectionPage('collection')">${dragonSVG(pet)}</button></div>
  <div class="satchel-tabs">${bagTabs.map(t=>`<button aria-pressed="${t===cityBagFilter}" onclick="cityBagFilter='${t}';cityBag()">${denPlain}${t}</button>`).join('')}</div>
  <div class="satchel-scroll"><div class="satchel-grid">${bagPad(things.map(t=>t.gear?equipmentCell(t.gear):bagTile(t,"bagOpen('"+t.key+"')")))}</div></div>
- <div class="satchel-foot">${(()=>{const u=petTab?things.length:r.bagUsed(S),c=petTab?bagPetCapacity:r.bagCapacity;return `<span class="${u>c?'bag-over':''}">Capacity: ${u}/${c}${u>c?' · full, Devour spares':''}</span>`})()}<button onclick="cityBagPick('Convert')">Convert</button><button onclick="go('cityDevour')">Devour</button><button onclick="bagSortOpen()">Sort</button></div>
+ <div class="satchel-foot"><button onclick="cityBagPick('Convert')">Convert</button><button onclick="go('cityDevour')">Devour</button><button onclick="bagSortOpen()">Sort</button></div>
  ${satchelNav('Bag')}</section>`;
 }
 // ---- Bag gear bonuses: Gem / Star / Enhance windows (summed over the WORN pieces; rules gearBonus* in gear-data.js) -----
@@ -430,11 +445,11 @@ function cityVault(){
  const picked=[...stored.map(t=>['v',t]),...mine.map(t=>['b',t])].find(([side,t])=>side+'|'+t.key===vaultSel);
  if(!picked)vaultSel='';
  $('#main').innerHTML=`<section class="satchel vault"><div class="satchel-top"><strong>Warehouse</strong>${satchelWallet()}</div>
- <div class="satchel-scroll"><div class="satchel-grid">${bagPad(stored.map(tile('v')))}</div></div>
+ <div class="satchel-scroll"><div class="satchel-grid">${bagPad(stored.map(tile('v')),24,'vault')}</div></div>
  <div class="vault-hint">${picked?`<span><b>${esc(picked[1].name)}</b></span><button onclick="vaultShift()">${picked[0]==='v'?'Withdraw':'Deposit'}</button>`:'<span>Double tap the item to deposit or withdraw</span>'}<button onclick="vaultOrder=vaultOrder==='slot'?'power':'slot';cityVault()">Warehouse Sort</button></div>
  <div class="satchel-tabs">${vaultTabs.map(t=>`<button aria-pressed="${t===vaultTab}" onclick="vaultTab='${t}';cityVault()">${denPlain}${t}</button>`).join('')}</div>
  <div class="satchel-scroll"><div class="satchel-grid">${bagPad(mine.map(tile('b')))}</div></div>
- <div class="satchel-foot"><span class="${r.bagUsed(S)>r.bagCapacity?'bag-over':''}">Capacity: ${r.bagUsed(S)}/${r.bagCapacity}</span><button onclick="bagSortOpen(cityVault)">Sort</button></div>
+ <div class="satchel-foot"><button onclick="bagSortOpen(cityVault)">Sort</button></div>
  ${satchelNav('Warehouse')}</section>`;
 }
 // ---- Devour: spare equipment feeds the Glimmer Maw ------------------------------------------------------------------
@@ -457,7 +472,7 @@ function devourPop(tier){
  devourSel=devourSel.filter(id=>list.some(e=>e.uid===id));
  const exp=list.filter(e=>devourSel.includes(e.uid)).reduce((n,e)=>n+r.devourWorth(e),0);
  popup(`<div class="dv-card"><h2>Devour Gear</h2><div class="dv-top"><select aria-label="Tier" onchange="devourPop(this.value)"><option value="0">Any tier</option>${tiers.map(t=>`<option value="${t}" ${t===devourTier?'selected':''}>T${t}</option>`).join('')}</select><small>Ticked pieces are safe to feed. Orange ★2 is for crafting.</small></div>`
-  +(list.length?`<div class="dv-grid">${list.map(e=>equipmentCell(e,{act:'devourTick('+e.uid+')',pressed:devourSel.includes(e.uid)})).join('')}</div>`:'<p class="dv-none">No spare equipment of this tier.</p>')
+  +(list.length?`<div class="dv-grid">${moreTiles(list.map(e=>equipmentCell(e,{act:'devourTick('+e.uid+')',pressed:devourSel.includes(e.uid)})),'feed'+devourTier)}</div>`:'<p class="dv-none">No spare equipment of this tier.</p>')
   +`<p class="dv-exp">Devour EXP: <b>${fmt(exp)}</b> · ${devourSel.length} chosen</p><button class="dv-go" onclick="devourGo()" ${devourSel.length?'':'disabled'}>${denPlain}Start to Devour</button></div>`);
  $('#modal')?.classList.add('dv-pop');
 }

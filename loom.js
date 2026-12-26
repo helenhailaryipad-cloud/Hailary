@@ -11,7 +11,7 @@
 // Optional save `S.loom {b: {"g1": n, ...}, c: [9 thread keys or '']}` (`Loom.valid`). Thread key = colour letter + grade 1-5.
 // All numbers are placeholders (named constants below). UI below STARLIT_LOOM_UI; CSS prefix .sl- (.loom- belongs to Gear Crafting).
 const Loom = {
-  cap: 80, spinNeed: 3,
+  cap: 500, spinNeed: 3,
   colours: [
     { k: 'g', name: 'Dawn', hex: '#e7a536', stat: { attack: 300 }, line: { attackPercent: .25 } },
     { k: 's', name: 'Sky', hex: '#3fa6e8', stat: { defense: 380 }, line: { defensePercent: .6 } },
@@ -235,7 +235,7 @@ function showLoomRoom() {
   const list = Loom.threads(S, slFilter);
   const chips = `<button class="sl-chip${slFilter ? '' : ' on'}" onclick="slFilter='';showLoomRoom()">${denPlain}All</button>` + Loom.colours.map(c => `<button class="sl-chip${slFilter === c.k ? ' on' : ''}" onclick="slFilter='${c.k}';showLoomRoom()">${denPlain}<i class="sl-dot" style="background:${c.hex}"></i>${c.name}</button>`).join('');
   const tiles = list.map(t => `<button class="sl-tile${t.key === sel ? ' sel' : ''} g${t.g}" onclick="loomPick('${t.key}')" aria-label="${Loom.name(t.key)}">${denPlain}${slThreadImg(t.key)}<i class="sl-gr">${Loom.grades[t.g - 1]}</i><b>×${t.n}</b>${!Loom.spinWhy(S, t.key) ? '<em class="sl-up">▲</em>' : ''}</button>`).join('');
-  const bag = `<div class="sl-bag"><div class="sl-bh"><b>Spool bag <span>${Loom.bagTotal(S)}/${Loom.cap}</span></b><div class="sl-chips">${chips}</div></div>
+  const bag = `<div class="sl-bag"><div class="sl-bh"><b>Spool bag <span>${Loom.bagTotal(S)}</span></b><div class="sl-chips">${chips}</div></div>
     <div class="sl-grid">${tiles || `<p class="sl-empty">${slFilter ? 'No ' + Loom.colour(slFilter).name + ' threads.' : 'No threads yet. Weaver\'s Spire gives 3-5 a run.'}</p>`}</div></div>`;
   const d = typeof MatDun !== 'undefined' && MatDun.get('loom'), left = d ? Math.max(0, MatDun.left(S, 'loom')) : 0;
   const acts = `<div class="sl-acts"><button class="sl-btn" ${sel && !Loom.spinWhy(S, sel) ? '' : 'disabled'} onclick="loomSpin()">${denPlain}Spin</button><button class="sl-btn" ${Loom.canSpin(S) ? '' : 'disabled'} onclick="loomSpinAll()">${denPlain}Spin all</button>

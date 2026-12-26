@@ -10,7 +10,7 @@
 // 2 skills are in use (`use`), a third once three skills reached Lv. 6. Enhance belongs to the SLOT (Glyph Dust; Skyshards = 100 dust).
 // Optional save `S.glyph {bag[], eq[4], en[4], uid, dust, sk{}, use[], es{}, isl{d,n}, cl}` (`Glyphs.valid`). Placeholders.
 const Glyphs = {
-  openLv: 950, tierStep: 50, tierMax: 12, bagMax: 100, twMax: 200, tuDust: 400, useBase: 2, useMore: 3, moreAt: 6, moreNeed: 3, starMax: 5, essMax: 10, shardDust: 100,
+  openLv: 950, tierStep: 50, tierMax: 12, bagMax: 300, twMax: 200, tuDust: 400, useBase: 2, useMore: 3, moreAt: 6, moreNeed: 3, starMax: 5, essMax: 10, shardDust: 100,
   grades: [{ id: 'pri', name: 'Primordial', mul: 1 }, { id: 'demi', name: 'Demigod', mul: 1.5 }, { id: 'sup', name: 'Supreme', mul: 2.2 }],
   // kind: emblem cell in glyph-emblems (4 x 3), grade, colour, kind of essence stats, skill [name, stat, per level]
   kinds: [
@@ -333,11 +333,12 @@ function glAltarView() {
   const kinds = Glyphs.kinds.filter(k => k.g === glGrade).map(k => { const n = (v.bag || []).filter(p => p.k === k.id).length;
     return `<button class="gl-kind ${glKind === k.id ? 'on' : ''}" onclick="glKind=glKind==='${k.id}'?'':'${k.id}';showGlyphs()">${denPlain}${glEmblem(k.id)}<small>${k.name} ${n}</small></button>`; }).join('');
   const bag = (v.bag || []).filter(p => Glyphs.kind(p.k).g === glGrade && (!glKind || p.k === glKind)).sort((a, b) => b.q - a.q || b.st - a.st || b.t - a.t);
-  const cells = bag.map(p => glTile(p, `onclick="glCard(${p.u})"`, p.t > Glyphs.tier(S) ? 'dim' : '')).join('') || `<p class="gl-empty">No ${Glyphs.grades[glGrade].name} glyphs yet. ${glGrade ? 'They come only from the Wishing Oak.' : 'Run today\'s Elder Isle or wake the Wishing Oak.'}</p>`;
+  const tiles = bag.map(p => glTile(p, `onclick="glCard(${p.u})"`, p.t > Glyphs.tier(S) ? 'dim' : ''));
+  const cells = tiles.length ? moreTiles(tiles, 'gl' + glGrade + (glKind || '')) : `<p class="gl-empty">No ${Glyphs.grades[glGrade].name} glyphs yet. ${glGrade ? 'They come only from the Wishing Oak.' : 'Run today\'s Elder Isle or wake the Wishing Oak.'}</p>`;
   return `<div class="gl-stage" style="--gl-bg:url('${artPath('glyph-altar')}')"><span class="gl-willtop">Willpower <b>${fmt(Glyphs.will(S))}</b></span>${slots}${centre}
       <div class="gl-side"><button onclick="glSmeltPop()">${denPlain}Smelt</button><button onclick="glQuick()">${denPlain}Quick Equip</button><button onclick="glSkillsPop()">${denPlain}Skills <b>${use}/${cap}</b>${use < cap && Object.keys(v.sk || {}).some(k => !(v.use || []).includes(k)) ? '<i class="gl-dot"></i>' : ''}</button><button onclick="glStatsPop()">${denPlain}Stats</button></div>
       <span class="gl-tier">Glyph tier <b>T${Glyphs.tier(S)}</b></span></div>
-    <div class="gl-bagwrap"><div class="gl-grades">${grades}<span>${(v.bag || []).length}/${Glyphs.bagMax}</span></div><div class="gl-kinds">${kinds}</div><div class="gl-bag">${cells}</div></div>`;
+    <div class="gl-bagwrap"><div class="gl-grades">${grades}<span>${(v.bag || []).length}</span></div><div class="gl-kinds">${kinds}</div><div class="gl-bag">${cells}</div></div>`;
 }
 function glFindAny(u) { const v = Glyphs.peek(S); const i = (v.eq || []).findIndex(p => p && p.u === u); return i >= 0 ? { p: v.eq[i], slot: i } : { p: (v.bag || []).find(p => p.u === u), slot: -1 }; }
 function glCard(u) {
@@ -486,7 +487,7 @@ function glyphOrbDraw(id, n) {
 function glBasketPop() {
   const v = Glyphs.peek(S), tw = v.tw || [], room = Glyphs.bagMax - (v.bag || []).length;
   const cells = tw.map(p => glTile(p, `onclick="glBasketCard(${p.u})"`)).join('') + Array.from({ length: Math.max(0, 20 - tw.length) }, () => '<span class="gl-tile empty"></span>').join('');
-  glPop(`<div class="gl-card gl-basket"><h3>Oak Basket · ${tw.length}/${Glyphs.twMax}</h3><p class="gl-note small">Glyphs from the Wishing Oak wait here (and glyphs that find the bag full). Withdraw moves as many as the bag holds (${Math.max(0, room)} free).</p>
+  glPop(`<div class="gl-card gl-basket"><h3>Oak Basket · ${tw.length}/${Glyphs.twMax}</h3><p class="gl-note small">Glyphs from the Wishing Oak wait here. Withdraw moves them to the bag.</p>
     <div class="gl-twgrid">${cells}</div>
     <div class="gl-acts"><button class="gl-btn" onclick="glBasket('sort')">${denPlain}Organize</button><button class="gl-btn" onclick="glBasket('smelt')">${denPlain}Smelt Blue & Purple</button><button class="gl-btn gold${tw.length && room > 0 ? '' : ' off'}" onclick="glBasket('take')">${denPlain}Withdraw</button></div></div>`);
 }
