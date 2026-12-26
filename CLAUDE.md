@@ -7016,3 +7016,5 @@ is painted very beautifully, so that is for the whole game." THE SAMPLE IS `yard
 ## The middle of the home dock is Upgrade (2026-12-26)
 User photo of home with her face circled twice (plate top left and the dock's ring; both opened Character): one face only, in the plate top left. The ring holds our winged emerald (`dock-heart`, image model, `art-source/ui/dock-heart.png`,
 `build-dock.py`) and opens the Upgrade Hall ("Upgrade"); its small green tool above the next task line is gone (no duplicates), Claim stands alone in the middle there. Notes above that call the middle "Hero" are outdated.
+User the same day: "no such duplicates". RULE: before a new button goes on home, check that no other visible one opens the same thing. Gone too: the next-task line "N upgrades are ready" (Upgrade carries the flame), Schedule in More (the clock opens it;
+on a phone, where there is no clock, it stays in More). Still two doors on purpose: the wallet's "+" and Top-up.

@@ -26483,3 +26483,5 @@ html body[data-screen=jungle] #stage #main#main{background:var(--rm-terrace) 50%
 /* one round tool (Claim) stands in the middle above the next task; the Upgrade Hall is the middle of the wings */
 html body #stage#stage #main .city-hud .city-quick{grid-template-columns:1fr!important;justify-items:center;left:44%!important;width:12%!important}
 html body[data-screen=home] #stage#stage #main .city-hud .city-chat{overflow:visible!important}
+/* Schedule: the clock at the top opens it; in More it stands only on a phone, where there is no clock (no duplicates) */
+@media (min-width:501px){html body[data-screen=home] #stage#stage #main .city-hud .city-drawer .city-icon[data-go=schedule]{display:none!important}}
