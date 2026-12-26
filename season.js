@@ -132,8 +132,8 @@ function showSeason() {
 }
 // the holiday's furniture for her home in the Yard (Yard.sets with `hol`)
 function ssFurniture(e) {
-  const k = typeof Yard === 'undefined' ? '' : Object.keys(Yard.sets).find(x => Yard.sets[x].hol === e.id); if (!k || typeof unlockOfCall === 'function' && unlockOfCall("yardOpen('shop')")) return '';
-  return `<button class="hol-furn" onclick="ssFurnGo('${k}')">${denPlain}${['a', 'b', 'e'].map(x => `<img src="${artPath('yard-f-' + k + x)}" alt="">`).join('')}<span><b>${esc(Yard.sets[k].name)} furniture</b><small>For your home in the Yard</small></span><i>›</i></button>`;
+  if (typeof Yard === 'undefined' || typeof unlockOfCall === 'function' && unlockOfCall("yardOpen('shop')")) return '';
+  return Object.keys(Yard.sets).filter(x => Yard.sets[x].hol === e.id).map(k => `<button class="hol-furn" onclick="ssFurnGo('${k}')">${denPlain}${['a', 'c', 'g'].map(x => `<img src="${artPath('yard-f-' + k + x)}" alt="">`).join('')}<span><b>${esc(Yard.sets[k].name)} furniture</b><small>For your home in the Yard</small></span><i>›</i></button>`).join('');
 }
 function ssFurnGo(k) { yardOpen('season'); if (screen === 'yard') ydShop(k); }
 function ssCalendar() { const mn = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], d = ([m, x]) => x + ' ' + mn[m - 1]; return `<details class="hol-cal"><summary>Holiday calendar</summary><ul>${Season.events.map(x => `<li class="${Season.inWin(x, Date.now()) ? 'on' : ''}"><b>${esc(x.sub)}</b><span>${d(x.from)} – ${d(x.to)}</span><em>${x.items.length ? esc(x.name) : 'coming'}</em></li>`).join('')}</ul></details>`; }
