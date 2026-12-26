@@ -7024,3 +7024,7 @@ User: "very beautiful, like a fairy tale, but they take the whole centre and dis
 is enough". So: Activate = the stats for good, no Wear / Take off any more; the paintings live big in the Titles room. Over her on home stand only guild, name and a Limited Edition number (`scHeroName`); the Supreme Set's title is not drawn there either.
 `S.titles.worn` still validates in old saves and is not read. Everything above about a worn title, title marks on home or the nameplate is outdated. RULE: do not put anything new over her head.
 No AI neighbour with her own name stands on the islands (user photo: her hero Wren beside "Wren AI").
+
+## Read first, think, then do (user, 2026-12-26)
+"First read what I write, then do; otherwise you do it and redo it a million times. Think first, then do." RULE: before changing how something looks, look at it on the real screen and ask whether it is needed there at all (removing is often the answer,
+not making it smaller); decide on ONE solution, then release once. When the wish is open ("think how"), describe the idea in two sentences first instead of releasing a guess.
