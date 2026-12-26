@@ -59,7 +59,9 @@ const Yard = {
     frosta: ['lie', 50, 79], frostb: ['sit', 50, 101], icea: ['lie', 50, 74, .88], iceb: ['sit', 50, 105], maska: ['lie', 50, 76, .9], maskb: ['sit', 50, 104], lucka: ['lie', 50, 72, .88], luckb: ['sit', 50, 105], egga: ['lie', 50, 71, .84], eggb: ['sit', 50, 103],
     petala: ['lie', 50, 77, .9], petalb: ['sit', 50, 104], sunnya: ['lie', 50, 80, .76], sunnyb: ['sit', 50, 104], maplea: ['lie', 50, 72, .9], mapleb: ['sit', 47, 104], hallowa: ['lie', 50, 86, .76], hallowb: ['sit', 50, 104] },
   poseW: { sit: 11.6, lie: 28, play: 16.4 },   // width of the picture in the units of furn.w
-  seatW(id) { const [p, , , k = 1] = this.seats[id]; return this.poseW[p] / this.furn[id].w * 100 * k; },
+  // the painted classes have their own pictures (yard-r-<art>-<pose>): width / height of each, so everybody is as tall as Reina
+  restAsp: { male: { sit: 0.527, play: 0.827 }, mage: { sit: 0.508, play: 0.693 }, rogue: { sit: 0.406, play: 0.702 }, summ: { sit: 0.483, play: 0.609 }, pal: { sit: 0.47, play: 0.784 } },
+  seatW(id, art = '') { const [p, , , k = 1] = this.seats[id], r = p !== 'lie' && this.restAsp[art]; return (r ? r[p] * { sit: 28.4, play: 27 }[p] : this.poseW[p]) / this.furn[id].w * 100 * k; },
   setOff: .2,   // a whole set (what is missing of it) costs this much less
   purse: { gold: 'gold', pearls: 'pearls', prisms: 'scales' },
   start: { armchair: 1, lamp: 1, rug: 1 }, copies: 3, placeMax: 40, guestAt: 3,
@@ -252,7 +254,7 @@ const YD_LOOKS = { nyra: 4, kael: 5, pip: 3, vesper: 7, briar: 2, orin: 1, wren:
 function ydFig(id) { return /^hero/.test(id) ? pcFig(ydWho(id)) : artPath('arena-fig-' + (YD_LOOKS[id] || 3)); }
 function ydPct(x, y) { return `left:${(x / 10.24).toFixed(2)}%;top:${(y / 15.36).toFixed(2)}%`; }
 function ydState() { const had = JSON.stringify(S.yard || 0), v = Yard.state(S, Date.now(), ydFolk()); if (had !== JSON.stringify(v)) save(); return v; }
-function ydNeed(v, id) { return Object.entries(Yard.build(id).need).map(([g, n]) => { const can = Yard.canBring(S, v, g), miss = Yard.miss(v, id, g); return `<button class="yd-need ${miss ? '' : 'ok'}" ${can || miss ? '' : 'disabled'} aria-label="${can ? 'Bring' : 'Where to get'} ${Garden.goods[g].name}" onclick="${can ? 'ydBring' : 'ydSource'}('${g}')">${denPlain}<img src="${gdGood(g)}" alt=""><b>${Yard.sum(v, id, g)}/${n}</b><small>${miss ? (can ? 'Bring ' + can : Garden.goods[g].name) : '✓'}</small></button>`; }).join(''); }
+function ydNeed(v, id) { return Object.entries(Yard.build(id).need).map(([g, n]) => { const can = Yard.canBring(S, v, g), miss = Yard.miss(v, id, g); return `<button class="yd-need ${miss ? '' : 'ok'}" ${can || miss ? '' : 'disabled'} aria-label="${can ? 'Bring' : 'Where to get'} ${Garden.goods[g].name}" onclick="${can ? `ydBring('${g}')` : `ydSource('${g}','',${miss})`}">${denPlain}<img src="${gdGood(g)}" alt=""><b>${Yard.sum(v, id, g)}/${n}</b><small>${miss ? (can ? 'Bring ' + can : Garden.goods[g].name) : '✓'}</small></button>`; }).join(''); }
 function showYard() {
   const v = ydState(); ydLifeStart(); if (ydView === 'shop') return ydShopView(v); if (ydView) return ydVisitView(v, +ydView[1]); if (ydIn) return ydHomeView(v); ydWalker('me', 512, 1090); YD_HOUSE.forEach((h, k) => ydWalker('n' + k, h[6], h[7])); const D = Yard.done(v), all = D === Yard.builds.length, b = Yard.build(v.p), full = !all && Yard.full(v, v.p), bk = Yard.basket(v);
   const built = Yard.builds.filter(x => Yard.open(v, x.id)).map(x => { const [px, py, w] = YD_BUILD[x.id]; return `<img class="yd-b" style="${ydPct(px, py)};width:${w / 10.24}%;z-index:${x.id === 'arch' ? 262 : Math.round(py / 4)}" src="${artPath('yard-b-' + x.id)}" alt="${x.name}">`; }).join('');
@@ -275,11 +277,12 @@ function ydWhence(g) {
   const i = G.animals.findIndex(a => a.prod === g), a = G.animals[i]; if (a) { const mine = v.farm.filter(f => f.k === a.k).length, gap = i * G.perKind - v.farm.length, before = G.animals.slice(0, i).map(pl).join(' and ');
     out.push(['farm', gdArt(a.k), `Your ${pl(a)} give it`, mine ? `One every ${dur(a.min)} from each. You have ${mine}.` : gap > 0 ? `They come after the ${before}: ${gap} more to buy first.` : 'Buy the first one on the farm.', !!mine]); }
   for (const sh of G.shopsList) { const r = sh.recipes.find(x => x.out === g); if (r) out.push([sh.cook ? 'cook' : 'work', gdArt(sh.id), `The ${sh.name} makes it`, `From ${Object.entries(r.need).map(([x, n]) => n + ' ' + G.goods[x].name.toLowerCase()).join(', ')}, in ${dur(r.min)}.` + (lv < (r.lv || 1) ? ` From Garden Lv. ${r.lv} (you: ${lv}).` : ''), !!v.shops[sh.id] && lv >= (r.lv || 1)]); }
-  const k = Yard.houses.findIndex(h => h.goods.includes(g)); if (k >= 0) out.push(['', ydFig(ydState().r[k]), `${ydName(ydState().r[k])} at the ${Yard.houses[k].name}`, `Sometimes gives ${name.toLowerCase()} at the door, once a day.`, true]);
+  const k = typeof unlockOfCall === 'function' && unlockOfCall("yardOpen('garden')") ? -1 : Yard.houses.findIndex(h => h.goods.includes(g)); if (k >= 0) out.push(['', ydFig(ydState().r[k]), `${ydName(ydState().r[k])} at the ${Yard.houses[k].name}`, `Sometimes gives ${name.toLowerCase()} at the door, once a day.`, true]);
   return out;
 }
-function ydSource(g, back = '') {
-  popup(`<div class="yd-pop yd-src"><img class="big" src="${gdGood(g)}" alt=""><h2>${Garden.goods[g].name}</h2><p>You have ${fmt(Yard.stock(S, g))}. Where to get it:</p>${ydWhence(g).map(([tab, pic, t, x, ok]) => `<div class="yd-srow"><img src="${pic}" alt=""><span><b>${t}</b><small>${x}</small></span>${tab ? `<button onclick="$('#modal').close();ydGarden('${tab}')">${denPlain}Go</button>` : ''}</div>`).join('')}${back ? `<button class="yd-link" onclick="ydMakeCard('${back}')">${denPlain}Back to ${Yard.furn[back].name}</button>` : ''}</div>`);
+function ydSource(g, back = '', n = back ? Yard.furn[back].need[g] : 0) {   // Go is only an offer: she may have it already, or stay here
+  const have = Yard.stock(S, g);
+  popup(`<div class="yd-pop yd-src"><img class="big" src="${gdGood(g)}" alt=""><h2>${Garden.goods[g].name}</h2><p class="${n && have >= n ? 'ok' : ''}">${n ? have >= n ? `You have ${fmt(have)}, enough for this (${n}).` : `You have ${fmt(have)}, you need ${n}.` : `You have ${fmt(have)}.`}</p><p>Where it comes from:</p>${ydWhence(g).map(([tab, pic, t, x, ok]) => `<div class="yd-srow"><img src="${pic}" alt=""><span><b>${t}</b><small>${x}</small></span>${tab ? `<button onclick="$('#modal').close();ydGarden('${tab}')">${denPlain}Go</button>` : ''}</div>`).join('')}${back ? `<button class="yd-link" onclick="ydMakeCard('${back}')">${denPlain}Back to ${Yard.furn[back].name}</button>` : ''}</div>`);
 }
 function ydGarden(tab = 'beds') { gardenTab = tab; go('garden'); }
 function ydRules() {
@@ -325,12 +328,13 @@ function ydLeave() { ydGuestOn = 0; ydGetUp(); ydPetOut(); ydIn = false; showYar
 function ydSize(f, y) { return Yard.furn[f].wall ? Yard.furn[f].w : Yard.furn[f].w * (.74 + .5 * (y - 500) / 360); }
 function ydItem(f, i) { const F = Yard.furn[f[0]]; return `<div class="yd-f ${F.wall ? 'wall' : ''} ${i === ydSel ? 'on' : ''}" data-i="${i}" style="left:${f[1] / 10}%;top:${f[2] / 10}%;width:${ydSize(f[0], f[2]).toFixed(2)}%;z-index:${F.wall ? 1 : F.rug ? 2 : f[2]}" onpointerdown="ydGrab(event,${i})" onclick="event.stopPropagation()"><img ${f[3] ? 'class="fl"' : ''} src="${artPath('yard-f-' + f[0])}" alt="${F.name}" draggable="false">${f === ydRest ? ydRestArt(f) : ''}${f === ydNest ? ydNestArt(f) : ''}</div>`; }
 // --- sitting, lying, playing: a tap on a sofa, a bed or the piano; she walks there and takes the place. The picture lives inside the piece, so it moves, turns and grows with it.
-// Only Reina has these pictures (yard-r-*: her green home dress); the painted classes keep walking.
+// Reina: yard-r-<pose>, her green home dress; the painted classes: yard-r-<art>-<pose>, each in clothes of its own.
 let ydRest = null, ydTuneT = 0, ydTuneN = 0;
-function ydCanRest(id) { return !!Yard.seats[id] && !(typeof heroPainted === 'function' && heroPainted()); }
+function ydRestHero() { return typeof heroPainted === 'function' && heroPainted()?.art || ''; }
+function ydCanRest(id) { const a = ydRestHero(); return !!Yard.seats[id] && (!a || !!Yard.restAsp[a]); }
 function ydRestArt(f) {
-  const [p, x, y] = Yard.seats[f[0]], fl = f[3], X = fl ? 100 - x : x, w = Yard.seatW(f[0]);
-  return `<img class="yd-rest ${p}${fl ? ' fl' : ''}" style="left:${X}%;bottom:${100 - y}%;width:${w.toFixed(1)}%" src="${artPath('yard-r-' + p)}" alt="" draggable="false">${p === 'sit' ? '' : `<span class="yd-air ${p}" style="left:${p === 'lie' ? X + (fl ? 1 : -1) * w * .3 : X}%;bottom:${100 - y + (p === 'lie' ? 24 : 72)}%" aria-hidden="true">${p === 'lie' ? '<i>z</i><i>z</i><i>Z</i>' : '<i>♪</i><i>♫</i><i>♪</i>'}</span>`}`;
+  const [p, x, y] = Yard.seats[f[0]], fl = f[3], X = fl ? 100 - x : x, h = ydRestHero(), w = Yard.seatW(f[0], h);
+  return `<img class="yd-rest ${p}${fl ? ' fl' : ''}" style="left:${X}%;bottom:${100 - y}%;width:${w.toFixed(1)}%" src="${artPath('yard-r-' + (h ? h + '-' : '') + p)}" alt="" draggable="false">${p === 'sit' ? '' : `<span class="yd-air ${p}" style="left:${p === 'lie' ? X + (fl ? 1 : -1) * w * .3 : X}%;bottom:${100 - y + (p === 'lie' ? 24 : 72)}%" aria-hidden="true">${p === 'lie' ? '<i>z</i><i>z</i><i>Z</i>' : '<i>♪</i><i>♫</i><i>♪</i>'}</span>`}`;
 }
 function ydFront(f) { return [Math.round(Math.max(90, Math.min(930, f[1] * 1.024))), Math.round(Math.max(790, Math.min(1310, f[2] * 1.536 + 26)))]; }
 function ydSeatGo(f) {
@@ -461,7 +465,7 @@ function ydShopView(v) {
 let ydShopLast = '';
 function ydBuyCard(id) {
   const v = ydState(), F = Yard.furn[id], why = Yard.buyWhy(S, v, id), n = v.own[id] || 0;
-  popup(`<div class="yd-pop"><img class="big" src="${artPath('yard-f-' + id)}" alt=""><h2>${F.name}</h2><p>${Yard.sets[F.set].name}${F.wall ? ' · for the wall' : F.rug ? ' · for the floor' : F.out ? ' · for home or the pier' : ''}${n ? ` · you have ${n}` : ''}</p>${ydCanRest(id) ? `<p>${{ sit: 'She can sit here.', lie: 'She can sleep here.', play: 'She can play it.' }[Yard.seats[id][0]]}</p>` : ''}
+  popup(`<div class="yd-pop"><img class="big" src="${artPath('yard-f-' + id)}" alt=""><h2>${F.name}</h2><p>${Yard.sets[F.set].name}${F.wall ? ' · for the wall' : F.rug ? ' · for the floor' : F.out ? ' · for home or the pier' : ''}${n ? ` · you have ${n}` : ''}</p>${ydCanRest(id) ? `<p>${{ sit: 'You can sit here.', lie: 'You can sleep here.', play: 'You can play it.' }[Yard.seats[id][0]]}</p>` : ''}
     <div class="den-actions"><button class="den-gold" ${why ? 'disabled' : ''} onclick="ydBuy('${id}')">${denPlain}<span>Buy</span> ${ydPrice(F.pay, F.cost)}</button></div>${why ? `<p class="yd-why">${why}</p>${F.pay === 'prisms' && n < Yard.copies ? `<button class="yd-link" onclick="$('#modal').close();go('topup')">${denPlain}Get prisms</button>` : ''}` : ''}${Yard.spare(v, id) > 0 ? `<button class="yd-link" onclick="ydPlaceNow('${id}')">${denPlain}Place it at home</button>` : ''}</div>`);
 }
 function ydBuy(id) { if (!Yard.buy(S, id)) return; save(); showYard(); ydBuyCard(id); toast(Yard.furn[id].name + ' is yours!'); }
