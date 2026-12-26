@@ -7067,3 +7067,6 @@ places are painted quiet now: big soft sky, pale far hills, the same platform in
 RULE for a scene that carries icons: medium tones, two or three close colours, nothing detailed behind the left and right columns; look at it with all icons on before release. A new place needs such a quiet painting too. Captions of the left block are one word
 where two would touch (Rally, Pass, Siege, Elite). Flames on home: while Upgrade carries one, Pet, Companion, Skin, Fashion, Forge, the pet discs and the portrait stay quiet (the same upgrades lie behind it), the Bag calls only for chests to open (`marksPass`);
 inside the rooms nothing changed.
+Icons set off from the background (same day, photo of the reference: "their background is not simple either, but the icons are set off and clearer, and the white is another font"): a quiet lilac-dusk disc under every icon of the left and right columns (`#352a5e70`,
+never black) and one round font for the whole home screen (`WonderRound` = Nunito 800, OFL, `assets/fonts/wonder-round.woff2`), white with a thin soft shadow, no thick outline any more. This replaces "icons without dark discs" (2026-11-25) for the home columns;
+a pearl-white disc was tried too: nineteen bright circles were louder, and silver icons vanished on it. New home captions: this font, this shadow.
