@@ -70,8 +70,8 @@ if (typeof globalThis !== 'undefined') globalThis.GuildYard = GuildYard;
 // Shown inside the guild room as guildPage 'Castle' (screen cityGuild). All places are points of the painting (1024 x 1536); the walkers are the Yard's (ydW ...).
 const GYP_BUILD = { bell: [942, 640, 108], range: [398, 872, 126], lion: [617, 874, 106], balloon: [106, 1268, 168], carousel: [852, 884, 236], ship: [876, 1322, 282] };
 // [x, y of the name, name, x, y, w, h of the house itself, what it opens]
-const GYP_HOUSE = [[560, 352, 'Hall', 355, 10, 410, 455, "guildGo('Info','Info')"], [140, 372, 'Feast', 20, 330, 230, 215, 'guildFeastPop()'], [332, 470, 'Store', 262, 315, 140, 160, "guildGo('Warehouse')"], [776, 502, 'Beast', 690, 330, 160, 165, "guildGo('Beast')"],
-  [918, 350, 'Academy', 830, 110, 185, 430, "guildGo('Academy')"], [140, 690, 'Shop', 20, 605, 290, 310, "guildGo('Shop')"], [512, 1036, 'War', 320, 850, 385, 215, "guildGo('War')"], [512, 706, 'Fireside', 455, 540, 114, 130, 'gypTalePop()']];
+const GYP_HOUSE = [[555, 262, 'Hall', 355, 10, 410, 455, "guildGo('Info','Info')"], [140, 372, 'Feast', 20, 330, 230, 215, 'guildFeastPop()'], [332, 470, 'Store', 262, 315, 140, 160, "guildGo('Warehouse')"], [776, 502, 'Beast', 690, 330, 160, 165, "guildGo('Beast')"],
+  [918, 350, 'Academy', 830, 110, 185, 430, "guildGo('Academy')"], [140, 690, 'Shop', 20, 605, 290, 310, "guildGo('Shop')"], [716, 1000, 'War', 320, 850, 385, 215, "guildGo('War')"], [512, 706, 'Fireside', 455, 540, 114, 130, 'gypTalePop()']];
 const GYP_NODE = { P: [512, 1180], G: [512, 1000], A: [505, 880], S: [512, 790], iS: [512, 735], iW: [366, 640], iE: [658, 640], iN: [512, 556], N: [512, 500], ST: [345, 486], K: [212, 528], B: [772, 520], T: [902, 566], L: [226, 645], R: [800, 648], M: [306, 812], F1: [430, 706], F2: [596, 706], F3: [440, 580], F4: [586, 582] };
 const GYP_WAY = 'P-G G-A A-S S-iS iS-F1 F1-iW iS-F2 F2-iE iW-F3 F3-iN iE-F4 F4-iN iN-N iW-L iE-R N-ST ST-K N-B B-T T-R K-L L-M'.split(' ').map(x => x.split('-'));
 const GYP_DOOR = { ST: [336, 466], B: [776, 488], T: [914, 516] }, GYP_START = ['F3', 'F4', 'K', 'R', 'M', 'N'];
@@ -82,7 +82,11 @@ function gypPath(a, b) {   // from node to node, the shortest number of steps
   const out = []; for (let x = b; x && x in seen; x = seen[x]) out.unshift(GYP_NODE[x]); return out;
 }
 function gypNear(x, y) { return Object.keys(GYP_NODE).reduce((a, k) => Math.hypot(GYP_NODE[k][0] - x, (GYP_NODE[k][1] - y) * 1.3) < Math.hypot(GYP_NODE[a][0] - x, (GYP_NODE[a][1] - y) * 1.3) ? k : a, 'S'); }
-function gypSend(key, to, done) { const w = ydW[key], [x, y] = ydNow(w), from = gypNear(x, y); ydSend(key, gypPath(from, to), done); w.at = to; }
+function gypSend(key, to, done) { const w = ydW[key], [x, y] = ydNow(w), from = gypNear(x, y); ydSend(key, gypPath(from, to), done); w.at = to; if (key === 'gme') document.querySelector?.('.gyp .yd-map')?.style?.setProperty('--gk', gypSize(GYP_NODE[to][1])); if (key === 'gme') gypAside(to); }
+// whoever stands where she is going makes room for her
+function gypAside(to) { gypKeys().forEach(k => { const w = ydW[k]; if (!w || w.in || w.at !== to) return; const busy = new Set(['gme', ...gypKeys()].map(q => ydW[q]?.at)), go = ['F1', 'F2', 'F3', 'F4', 'iW', 'iE', 'L', 'M', 'T', 'K'].filter(n => !busy.has(n)); go.sort((a, b) => Math.hypot(GYP_NODE[a][0] - GYP_NODE[to][0], GYP_NODE[a][1] - GYP_NODE[to][1]) - Math.hypot(GYP_NODE[b][0] - GYP_NODE[to][0], GYP_NODE[b][1] - GYP_NODE[to][1])); if (go.length) gypSend(k, go[0], () => { w.next = Date.now() + 8e3; }); }); }
+// she grows a little smaller towards the hall, so she never towers over the others there
+function gypSize(y) { return Math.max(.74, Math.min(1, .74 + .26 * (y - 500) / 560)).toFixed(3); }
 function gypOn() { return screen === 'cityGuild' && guildPage === 'Castle' && !!S.guild; }
 function gypKeys() { return (S.guild?.members || []).slice(0, 6).map((id, i) => 'gm' + i); }
 function gypLife() {
@@ -95,8 +99,10 @@ function gypLife() {
     const taken = new Set(Object.keys(ydW).filter(k => k !== key && (k === 'gme' || k.startsWith('gm')) && !ydW[k].in).map(k => ydW[k].at)), eve = GuildYard.evening(now), free = Object.keys(GYP_NODE).filter(k => k !== w.at && !taken.has(k) && !['S', 'iS', 'A', 'G', 'P', 'iN', ...(S.gyard?.b > 4 ? ['R'] : [])].includes(k));
     const fire = free.filter(k => k[0] === 'F' || k === 'iW' || k === 'iE'), pool = eve && fire.length && Math.random() < .6 ? fire : free; if (pool.length) gypSend(key, pool[Math.floor(Math.random() * pool.length)], rest(6e3, 16e3)); else w.next = now + 4e3;
   }
-  if (now > gypSaid) { gypSaid = now + R(11e3, 20e3); const out = keys.filter(k => ydW[k] && !ydW[k].in && !ydW[k].to); if (out.length) gypBubble(out[Math.floor(Math.random() * out.length)], GYP_SAY[Math.floor(Math.random() * GYP_SAY.length)]); }
+  if (now > gypSaid) { gypSaid = now + R(11e3, 20e3); const out = keys.filter(k => ydW[k] && !ydW[k].in && !ydW[k].to && !gypHides(k)); if (out.length) gypBubble(out[Math.floor(Math.random() * out.length)], GYP_SAY[Math.floor(Math.random() * GYP_SAY.length)]); }
 }
+// would the words of this one cover her?
+function gypHides(k) { const a = ydW[k], b = ydW.gme; if (!b) return false; return [[b.x, b.y], ydNow(b), ...(b.to ? [b.to] : [])].some(([x, y]) => Math.abs(a.x - x) < 230 && a.y - 300 < y && a.y - 130 > y - 250); }
 function gypBubble(key, text) { const el = document.querySelector?.(`[data-w="${key}"]`); if (!el?.insertAdjacentHTML) return; el.querySelector('.gyp-say')?.remove(); el.insertAdjacentHTML('beforeend', `<span class="gyp-say">${/^gm\d/.test(key) ? `<b>${esc(folk(S.guild.members[+key[2]]).name)} <small>AI</small></b>` : ''}${text}</span>`); setTimeout(() => el.querySelector('.gyp-say')?.remove(), 4200); }
 function gypWalk(e) { const [x, y] = ydSpot(e), k = gypNear(x, y); gypSend('gme', k); }
 function gypMember(i) { const id = S.guild.members[i]; if (!id) return; gypBubble('gm' + i, GYP_SAY[Math.floor(Math.random() * GYP_SAY.length)]); }
@@ -110,7 +116,7 @@ function showGuildYard() {
   const houses = GYP_HOUSE.map(([x, y, n, l, t, w, h, act]) => `<div class="yd-tap" style="left:${l / 10.24}%;top:${t / 15.36}%;width:${w / 10.24}%;height:${h / 15.36}%" onclick="event.stopPropagation();${act}"></div><button class="yd-tag" style="${ydPct(x, y)}" onclick="event.stopPropagation();${act}">${denPlain}${n}</button>`).join('');
   const folkFigs = gypKeys().map((key, i) => { const id = S.guild.members[i], w = ydW[key], [x, y] = ydNow(w); return `<div class="yd-fig gyp-f${w.left ? ' left' : ''}${w.in ? ' gone' : ''}" data-w="${key}" style="${ydPct(x, y)};z-index:${ydZ(y)}" onclick="event.stopPropagation();gypMember(${i})"><img src="${ydFig(id)}" alt="" draggable="false"></div>`; }).join('');
   $('#main').innerHTML = `<section class="yd-page gyp${eve ? ' eve' : ''}" style="--yd-bg:url('${artPath(eve ? 'gyard-eve' : 'gyard-day')}')"><div class="yd-top"><button class="yd-back" data-back aria-label="Back" onclick="go('home')">‹</button><div class="yd-rib">${esc(g.name)} <small>Lv. ${g.lv}</small></div><button class="yd-q" aria-label="Rules" onclick="gypRules()">${denPlain}?</button></div>
-    <div class="yd-map" id="ydMap" onclick="gypWalk(event)">${built}${site}${houses}${folkFigs}${ydWalkFig('gme', pcHeroFig(), 'me')}</div>
+    <div class="yd-map" id="ydMap" style="--gk:${gypSize(GYP_NODE[ydW.gme.at][1])}" onclick="gypWalk(event)">${built}${site}${houses}${folkFigs}${ydWalkFig('gme', pcHeroFig(), 'me', `<span class="gyp-me">${esc(heroNm())}</span>`)}</div>
     <div class="yd-panel">${p ? `<div class="yd-proj"><img src="${pic(p.id)}" alt=""><div><b>${p.name}</b><span class="gyp-bar"><i style="width:${k}%"></i><em>${fmt(sum)} / ${fmt(goal)}</em></span></div>${full ? `<button class="den-gold" onclick="gypOpen()">${denPlain}Unveil!</button>` : `<button class="den-gold" onclick="${v.cart ? 'gypCarry()' : 'gypAbout()'}">${denPlain}${v.cart ? 'Bring ' + v.cart : 'Fill the cart'}</button>`}</div>`
       : `<div class="yd-proj"><img src="${pic('ship')}" alt=""><div><b>Everything is built!</b><small>Built together by your guild.</small></div></div>`}
       <div class="yd-acts four"><button onclick="gqTab='daily';go('guildQuests')">${denPlain}${wico('quest')}Quests</button><button onclick="guildDeedsPop()">${denPlain}${wico('star')}Deeds</button><button onclick="guildGo('Auction')">${denPlain}${wico('hammer')}Auction</button><button onclick="gypGift()" ${gift ? '' : 'disabled'}>${denPlain}${wico('gift')}${gift ? 'Gift' : 'Tomorrow'}</button></div></div></section>`;

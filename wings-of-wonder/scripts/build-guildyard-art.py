@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""The guild castle (2026-12-26, the owner chose painting 2, "but brighter"): art-source/guildyard/ -> gyard-day, gyard-eve (the same courtyard by day and at
-sunset, 1024 x 1536 and sharper copies at full size), gyard-b-<build> (what the guild builds together). Prints width / height of each build."""
+"""The guild castle (2026-12-26, the owner chose painting 2; the first bright version was "an eyesore, one cannot see the hero", so it was repainted calm, in
+the colours of the Home painting): art-source/guildyard/ calm-* -> gyard-day, gyard-eve (the same courtyard by day and in the evening, full size), gyard-b-<build> (what the guild builds together). Prints width / height of each build."""
 from pathlib import Path
-from PIL import Image
+from PIL import Image, ImageEnhance
 import numpy as np
 from scipy import ndimage
 HERE = Path(__file__).parent; SRC = HERE / 'art-source/guildyard'; OUT = HERE.parent / 'src/assets/generated'
-for a, b in (('v2-day', 'day'), ('v2-sunset', 'eve')): Image.open(SRC / f'{a}.png').convert('RGB').save(OUT / f'gyard-{b}.webp', quality=93, method=6)
-im = np.array(Image.open(SRC / 'builds.png').convert('RGBA')); a = np.clip((im[..., 3].astype(float) - 120) / 115, 0, 1) * 255; im[..., 3] = a; im[a < 1] = 0
+def clear(im): return ImageEnhance.Contrast(ImageEnhance.Color(im).enhance(1.12)).enhance(1.07)   # neither pale nor loud
+for b in ('day', 'eve'): clear(Image.open(SRC / f'calm-{b}.png').convert('RGB')).save(OUT / f'gyard-{b}.webp', quality=93, method=6)
+im = np.array(Image.open(SRC / 'calm-builds.png').convert('RGBA')); a = np.clip((im[..., 3].astype(float) - 120) / 115, 0, 1) * 255; im[..., 3] = a; im[a < 1] = 0
 lab, n = ndimage.label(ndimage.binary_dilation(a > 40, iterations=3)); H, W = lab.shape; own = np.full(n + 1, -1); size = ndimage.sum(lab > 0, lab, range(n + 1))
 for k, (cy, cx) in enumerate(ndimage.center_of_mass(lab > 0, lab, range(1, n + 1)), 1):
     if size[k] > 400: own[k] = int(cy / H * 2) * 3 + int(cx / W * 3)
