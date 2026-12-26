@@ -6962,3 +6962,7 @@ the cost each time (this replaces the older "paid pictures: ask first" notes). S
 - Every holiday has its set now (same day, user: "then for all holidays: Halloween, Easter, New Year with Grandfather Frost"): New Year `frost` (runs with Christmas), `ice` icefest, `mask` carnival, `luck` clover, `egg` easter, `petal` sakura, `sunny` summer, `maple` harvest, `hallow` halloween.
 - "Where do I get these materials?" (user): every material on a furniture card and on the yard's project can be tapped: `ydSource(g)` lists its sources from the garden's own data (`ydWhence`: bed, farm, workshop, a neighbour's door) with Go. The words shown: Make, never "craft".
 - Material cards open from the garden's recipes and orders too (`gdNeed` chips): "You have 9, enough for this (3)" or "You have 0, you need 2", then the sources; Go is only an offer (user: "not necessarily at once; maybe they have it in the bag").
+
+## The best quality at once (user, 2026-12-26)
+"Do everything in good quality at once, high resolution, so that all is crisp and bright. It must not be redone. Make everything beautiful at once." RULE: every new picture is painted at the biggest size straight away (sheets and scenes 2880 x 1920 or 1920 x 2880,
+quality high, transparent background without haze), built without shrinking below twice its size on screen, and looked at in the game before release. Never ship a small first version with "sharper later". Crisp and bright, but not neon (see the calm colours).
