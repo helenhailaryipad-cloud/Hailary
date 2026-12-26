@@ -6848,3 +6848,12 @@ the exact day or time left; never "stay tuned", "not available yet", "coming soo
   parcel. The parcel is written and read back BEFORE the giver's save changes. The receiver needs Friendship open (Lv. 200).
 - Test heroes (`S.test`) stay apart for `Pact.testDays` 30 days from the mark, then the exchange opens by itself (`testShut`, on the test server never); the partner list and Exchange say so with the date (`pcShutLine`), before the hero was
   just missing from the list. A warehouse her other hero cannot open yet says so (`pcWhOtherLine`). Before real players: decide whether moving everything between own heroes needs a limit.
+
+## Pets and companions measured (2026-12-26)
+Bots of four kinds, 85 days. Companions level up every day for everybody who plays (a rare visitor on every visit). Found and fixed:
+- Full bags swallowed better gear unseen: the companion gear bag (120) is full after a week for a player who never smelts, and from then on every drop was smelted; equipment (80) turned drops into one crystal. Now the weakest spare goes instead
+  (`CompUp.addPiece`: a spare no better than the worn piece and without enhancement; `makeRoom` in gear-data.js: the weakest food piece goes to the Maw). A drop weaker than everything there still becomes dust / a crystal.
+- Pets of a casual player stood at their level cap for weeks (one Rebirth Stone in about four days, 30 for a pet), a visitor's pets had no treats, while talent seals piled up in every profile. The Talent Shop (`PetEvo.wares`) sells Rebirth
+  Stones (200 seals, 7 a week) and Pet Treats x5 (60 seals, 10 a week), "Buy n" takes all at once; item cards name the Talent Shop. Days without growth of the three lead pets: casual 15 -> 1, visitor grows on every visit; pet Lv. on day 85: casual
+  56 -> 80, visitor 15 -> 31. The free Back Accessory look reaches its last tier around day 55; the reason line then says to raise another look.
+The sim bot now smelts companion spares, raises Back Accessory tiers and buys in the Talent Shop. Placeholders.

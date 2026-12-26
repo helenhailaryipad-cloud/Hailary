@@ -316,6 +316,7 @@ function itemSources(id){
  t(()=>{if(has(WonderGear.contestShop))add('Contest Shop',"storeOpen('contest')")});
  t(()=>{if(has(WonderGear.cloudShop))add('Cloud Shop',"storeOpen('cloud')")});
  t(()=>{if(S.guild&&has(WonderGear.guildShop))add('Guild Shop',"storeOpen('guild')")});
+ t(()=>{if(PetEvo.ware(id))add('Talent Shop',"petOpen('TalentShop')")});
  t(()=>{if(has(AllyHelp.shop))add("Helper's Exchange","allyHelpOpen('shop')")});
  t(()=>{const g=/^gem[RSWG](\d)$/.exec(id);if(!g)return;if(g[1]==='1'||g[1]==='4')add('Gem Shop',"forgeGo('Gem','Gem Shop')");if(g[1]!=='1')add('Synthesize',"forgeGo('Gem','Synthesize')")});
  for(const [re,n,act] of ITEM_FROM)if(re.test(id))add(n,act);

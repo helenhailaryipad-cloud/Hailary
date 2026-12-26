@@ -8,6 +8,7 @@ var SIM_GLYPH_DEW = 20;
 function simTry(tag, f) { SIM.tag = tag; const b = {}; for (const k in SIM_RES) b[k] = SIM_RES[k](S); try { return f(); } finally { if (SIM.flow) for (const k in SIM_RES) { const d = SIM_RES[k](S) - b[k]; if (d) { const o = SIM.flow[k] ??= {}; o[tag] = (o[tag] || 0) + d; } } } }
 function simTryOld(tag, f) { try { return f(); } catch (e) { SIM.fail[tag] = (SIM.fail[tag] || 0) + 1; SIM.lastErr = SIM.lastErr || {}; SIM.lastErr[tag] = String(e && e.message || e).slice(0, 140); return null; } }
 var simRand = (() => { let x = 12345; return () => (x = (x * 16807) % 2147483647) / 2147483647; })();
+function simNow() { return Date.now(); }
 function simPower() { return WonderGear.stats(S).power; }
 function simLv() { return WonderProgress.level(S.xp); }
 // one guardian win, paid like Boss Sweep (sweepGo) without the sweep limit
@@ -208,6 +209,7 @@ function simSpend() {
   simTry('devour', () => { const G = WonderGear, ids = G.devourable(S).filter(e => G.gearFood(G.gearRank(e))).map(e => e.uid); if (ids.length) G.devourGear(S, ids); });
   simTry('gems', () => { for (const g of WonderGear.gemKinds) Gems.synthAll(S, g.k); Gems.quickAll(S); const eq = WonderGear.state(S); for (const uid of Object.values(eq.equipped)) if (uid) { let k = 0; while (k++ < 3 && WonderGear.perform(S, uid, 'gem').ok); } });
   simTry('relics', () => { for (const r of Relics.list) { let k = 0; while (k++ < 6 && Relics.can(S, r.id)) Relics.act(S, r.id); } });
+  simTry('talentshop', () => { let k = 0; while (k++ < 9 && WonderGear.petTeam(S).slice(0, 3).some(id => WonderGear.petRebirth(S, id) < 5 && WonderGear.petLevel(S, id) >= WonderGear.petCapOf(S, id) && WonderGear.bagCount(S, 'rebirthStone') < WonderGear.petRebirthCost(S, id).stones) && PetEvo.buy(S, 'rebirthStone', simNow())); k = 0; while (k++ < 3 && PetEvo.buy(S, 'mythPlume', simNow())); k = 0; while (k++ < 10 && WonderGear.bagCount(S, 'petTreat') < 20 && PetEvo.buy(S, 'petTreat', simNow())); });
   simTry('badges', () => { const G = WonderGear; for (const id of G.petTeam(S).filter(Boolean)) { let k = 0; while (k++ < 20) { const rank = G.badgeRank(S, id), c = G.badgeCost(S, id); if (rank >= 20 || G.bagCount(S, 'badgeOre') < c) break; G.bagTake(S, 'badgeOre', c); (S.petBadges ??= {})[id] = rank + 1; } } });
   // pets: hatch eggs, Basic Summon with Wish Tickets then pearls (a daily budget), Star Orbs into Advanced, star up, deploy the strongest
   simTry('summon', () => { const G = WonderGear; let k = 0; const eggs = G.bagCount(S, 'petegg'); if (eggs) G.useBagItem(S, 'petegg', eggs, simRand);
@@ -229,7 +231,8 @@ function simSpend() {
   simTry('compup', () => { for (const key of ['elf', 'mount', 'cloak', 'back', 'footprint', 'tail']) {
     if (key !== 'back') CompUp.upgrade(S, key, 999); let k = 0; while (k++ < 20 && CompUp.tierUp(S, key));
     for (let i = 0; i < 3; i++) CompUp.useCharm(S, key, i, 999);
-    CompUp.fastEquip(S, key); for (const p of CompUp.worn(S, key)) if (p) CompUp.enhance(S, p.u, 999); } });
+    if (key === 'back') { const l = CompUp.ownedSkins(S, 'back'); let g = 0; while (g++ < 400) { const x = l.slice().sort((a, b) => CompUp.backTier(S, a.id) - CompUp.backTier(S, b.id))[0]; if (!x || !CompUp.backUp(S, x)) break; } }
+    CompUp.fastEquip(S, key); { const sp = CompUp.spares(S, key).map(p => p.u); if (sp.length) CompUp.smelt(S, sp); } for (const p of CompUp.worn(S, key)) if (p) CompUp.enhance(S, p.u, 999); } });
   simTry('talents', () => { let k = 0; while (Talents.left(S) > 0 && k++ < 400) { const t = Talents.list.find(t => Talents.learn(S, t.key, 1)); if (!t) break; } });
   for (const name of SIM_ROOMS) simTry('room:' + name, () => {
     const R = globalThis[name] || eval(name);
