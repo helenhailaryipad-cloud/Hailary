@@ -62,7 +62,11 @@ const Pact = {
   // (2 heroes +2%, 3 heroes +3%). `heroN` = heroes on the roster, kept fresh by the UI (heroes.js); never read from the roster here (stats() calls it).
   heroMul: 2, familyPct: 1, heroN: 0,
   mul(s, partner) { return !s?.test && this.isHero(partner || s.pact?.p) ? this.heroMul : 1; },
-  family(s) { return !s.test && this.on(s) && this.isHero(s.pact.p) ? Math.max(2, Math.min(3, this.heroN || 0)) : 0; },
+  // The comparison test (S.test) keeps her own heroes apart for `testDays` from its mark, then the exchange opens by itself; on the test server always.
+  testDays: 30,
+  testEnd(s) { return s && s.test ? (typeof Online !== 'undefined' && Online.on ? Infinity : (s.test.at || 0) + this.testDays * this.dayMs) : 0; },
+  testShut(s, now = Date.now()) { return now < this.testEnd(s); },
+  family(s) { return !this.testShut(s) && this.on(s) && this.isHero(s.pact.p) ? Math.max(2, Math.min(3, this.heroN || 0)) : 0; },
   familyStats(s) { const n = this.family(s); return n ? { finalPercent: n * this.familyPct } : {}; },
   copies(s, id) { return (s.pact?.own?.[id]) || 0; },
   owns(s, id) { return this.copies(s, id) > 0; },
@@ -112,7 +116,9 @@ const Pact = {
     const letters = []; let cur = {};
     for (const [id, all] of Object.entries(w.it || {})) for (let n = all; n > 0;) { const k = Math.min(n, 9999); if (cur[id] || Object.keys(cur).length >= this.mailKinds) { letters.push(cur); cur = {}; } cur[id] = k; n -= k; }
     if (Object.keys(cur).length) letters.push(cur);
-    let other = 0;
+    if (letters.length > 5) { letters.length = 0; for (const [id, n] of Object.entries(w.it || {})) WonderGear.bagAdd(s, id, n); }   // too much for the mail box (30 letters): straight into the bag
+    let other = letters.length ? 0 : Object.keys(w.it || {}).length;
+    while (w.eq?.length && this.whTakeEq(s, w, 0, '').ok) other++;
     for (const [id, n] of Object.entries(w.cd || {})) { if (typeof Album !== 'undefined') Album.add(s, id, n); other += n; }
     for (const [k, n] of Object.entries(w.rt || {})) { this.whTakeRt(s, w, k, n, ''); other += n; }
     if (typeof CompUp !== 'undefined') { const v = CompUp.state(s); for (const p of w.g || []) { if (v.bag.length < CompUp.bagMax) v.bag.push({ u: ++v.uid, ...p }); else WonderGear.bagAdd(s, 'compDust', CompUp.smeltValue(p)); other++; } }
@@ -240,7 +246,56 @@ const Pact = {
   // see it); with an AI friend it is in the save (`S.pact.wh`) and the friend leaves `whGift` small gifts of materials there each day.
   // Paid showpieces never go in (`exBlock`). Companion gear: spare bag pieces (not worn), a new uid when taken out.
   whMax: 50, whGift: 2, whLog: 20,
-  whEmpty() { return { it: {}, g: [], cd: {}, rt: {}, log: [] }; },
+  whEmpty() { return { it: {}, g: [], eq: [], cd: {}, rt: {}, log: [] }; },
+  whFull() { return `The warehouse is full (${this.whMax} places). Take something out first.`; },
+  gearMax: 80,
+  // Equipment (2026-12-26, user photo of the reference's Store items with bows and armour): spare pieces she does not wear; enhancement, stars and
+  // gems stay on the piece, which gets a new uid where it is taken out.
+  whEqSpare(s) { const G = WonderGear, e = G.state(s); return e.items.filter(x => !x.starter && !G.equipped(e, x.uid)); },
+  whEqName(p) { const G = WonderGear, c = G.catalog[p.template]; return G.gearRanks[G.gearRank(p)].name + ' T' + c.tier + ' ' + (G.slots.find(x => x.id === c.slot)?.name || ''); },
+  whEqStrip(x) { const { uid, stored, starter, ...p } = x; return p; },
+  whStoreEq(s, w, uid, who) {
+    if (!this.on(s)) return { ok: false, why: 'Make a friendship first' }; const e = WonderGear.state(s), x = this.whEqSpare(s).find(i => i.uid === uid);
+    if (!x) return { ok: false, why: 'You are wearing this piece. Put on another one first.' }; if (this.whSlots(w) >= this.whMax) return { ok: false, why: this.whFull() };
+    e.items.splice(e.items.indexOf(x), 1); s.equipment = e; (w.eq ||= []).push(this.whEqStrip(x)); this.whLogAdd(w, who, this.whEqName(x), 1, false); return { ok: true };
+  },
+  whTakeEq(s, w, i, who) {
+    const p = w.eq?.[i], e = WonderGear.state(s); if (!p) return { ok: false, why: 'Not in the warehouse' };
+    if (e.items.length >= this.gearMax) return { ok: false, why: `Your equipment is full (${this.gearMax} pieces). Feed spare gear in Devour first.` };
+    w.eq.splice(i, 1); e.items.push({ uid: e.nextId++, ...p }); s.equipment = e; if (who) this.whLogAdd(w, who, this.whEqName(p), 1, true); return { ok: true };
+  },
+  // Give everything (2026-12-26, user: "I do not want to play this hero any more; not piece by piece where there are 300 of them, all at once"): one
+  // parcel to another of her own heroes; no friendship and no waiting. It holds every bag and Warehouse stack, the five forge materials, spare
+  // equipment, spare companion gear, card copies and spare Star Rites copies, with `worn` also the gear she wears. Bound items stay. The parcel
+  // waits in the roster (`r.gift[slot]` = [{from, slot, at, w}]) until that hero collects it; until then the giver can take it back.
+  giftPack(s, worn = false) {
+    const G = WonderGear, w = this.whEmpty(), e = G.state(s); w.mt = {}; s.equipment = e;
+    const add = (o, k, n) => { if (n > 0) o[k] = (o[k] || 0) + n; };
+    for (const id of this.exItems(s)) { const n = this.exHave(s, id); this.exTake(s, id, n); add(w.it, id, n); }
+    if (s.vault) for (const [k, n] of Object.entries(s.vault)) { const id = k.slice(2); if (k[0] === 'm') add(w.mt, id, n); else if (this.exOk(id)) add(w.it, id, n); else continue; delete s.vault[k]; }
+    for (const m of G.materialDefs) { add(w.mt, m.id, e.materials[m.id] || 0); e.materials[m.id] = 0; }
+    if (worn) G.equipBasicSet(s);
+    const sp = this.whEqSpare(s); w.eq = sp.map(x => this.whEqStrip(x)); e.items = e.items.filter(x => !sp.includes(x));
+    if (typeof CompUp !== 'undefined') { const v = CompUp.state(s); w.g = v.bag.splice(0).map(({ u, ...p }) => p);
+      if (worn) for (const k of CompUp.keys) { const l = CompUp.worn(s, k); l.forEach((p, i) => { if (p) { const { u, ...q } = p; w.g.push(q); l[i] = null; } }); } }
+    if (typeof Album !== 'undefined') for (const [id, n] of Object.entries(Album.data(s).c || {})) if (n > 0 && this.whCard(id)) { add(w.cd, id, n); delete s.album.c[id]; }
+    for (const k of this.whRtList(s)) { const n = this.whRtSpare(s, k), [kind, id] = k.split(/:(.*)/), m = kind === 'aura' ? s.rites.auras : kind === 'skin' ? s.rites.sk : s.rites.wc; add(w.rt, k, n); m[id] -= n; if (!m[id] && kind === 'wing') delete m[id]; }
+    return w;
+  },
+  giftCount(w) { const sum = o => Object.values(o || {}).reduce((a, b) => a + b, 0), kinds = o => Object.keys(o || {}).length;
+    return { it: kinds(w.it), itN: sum(w.it), mt: kinds(w.mt), eq: w.eq.length, g: w.g.length, cd: sum(w.cd), rt: sum(w.rt), all: kinds(w.it) + kinds(w.mt) + w.eq.length + w.g.length + kinds(w.cd) + kinds(w.rt) }; },
+  // Everything that fits goes in; what does not (full equipment, full companion gear bag, a full stack) stays in the parcel.
+  giftTake(s, w) {
+    const G = WonderGear, e = G.state(s); s.equipment = e;
+    for (const [id, n] of Object.entries(w.it)) { const k = Math.min(n, Math.max(0, G.bagStackMax - G.bagCount(s, id))); if (k) G.bagAdd(s, id, k); if (n > k) w.it[id] = n - k; else delete w.it[id]; }
+    for (const [id, n] of Object.entries(w.mt || {})) { e.materials[id] = (e.materials[id] || 0) + n; delete w.mt[id]; }
+    // the best pieces first, so a full bag leaves the weakest waiting
+    const best = p => G.catalog[p.template].tier * 100 + G.gearRank(p); w.eq.sort((a, b) => best(b) - best(a)); while (w.eq.length && this.whTakeEq(s, w, 0, '').ok);
+    while (w.g.length && this.whTakeGear(s, w, 0, '').ok);
+    for (const [id, n] of Object.entries(w.cd)) this.whTakeCard(s, w, id, n, ''); for (const [k, n] of Object.entries(w.rt)) this.whTakeRt(s, w, k, n, '');
+    return this.giftCount(w).all;
+  },
+  gifts(r, slot) { return (r && r.gift && Array.isArray(r.gift[slot]) ? r.gift[slot] : []).filter(x => x && typeof x.from === 'string' && Number.isInteger(x.slot)).map(x => ({ ...x, w: this.whClean(x.w) })).filter(x => this.giftCount(x.w).all); },
   // Star Rites copies (user: "I pulled 300 times on my second hero too and he passed auras over; it was worth it while it was a real aura, not a
   // dud copy"): SPARE copies of rite auras, UR skins and Moonwell's set wings (the first copy stays active with its owner) go in as
   // "aura:<id>" / "skin:<id>" / "wing:<id>" and count for the receiver like won copies (stars). Grand prizes and the golden wings stay bound.
@@ -254,8 +309,8 @@ const Pact = {
     const keys = [...Object.keys(v.auras || {}).map(id => 'aura:' + id), ...Object.keys(v.sk || {}).map(id => 'skin:' + id), ...Object.keys(v.wc || {}).map(id => 'wing:' + id)];
     return keys.filter(k => this.whRtSpare(s, k) > 0); },
   whStoreRt(s, w, key, n, who) {
-    if (!this.on(s)) return { ok: false, why: 'Make a friendship first' }; if (!this.whRtOk(key)) return { ok: false, why: 'This prize is bound' };
-    if (!Number.isInteger(n) || n < 1 || this.whRtSpare(s, key) < n) return { ok: false, why: 'Only spare copies can go in' }; w.rt ||= {}; if (!w.rt[key] && this.whSlots(w) >= this.whMax) return { ok: false, why: 'The warehouse is full' };
+    if (!this.on(s)) return { ok: false, why: 'Make a friendship first' }; if (!this.whRtOk(key)) return { ok: false, why: 'Bound: grand prizes stay with the hero who won them' };
+    if (!Number.isInteger(n) || n < 1 || this.whRtSpare(s, key) < n) return { ok: false, why: 'Only spare copies can go in; the first one stays with you' }; w.rt ||= {}; if (!w.rt[key] && this.whSlots(w) >= this.whMax) return { ok: false, why: this.whFull() };
     const v = s.rites, [k, id] = key.split(/:(.*)/), m = k === 'aura' ? v.auras : k === 'skin' ? v.sk : v.wc; m[id] -= n; if (!m[id] && k === 'wing') delete m[id];
     w.rt[key] = (w.rt[key] || 0) + n; this.whLogAdd(w, who, this.whRtName(key), n, false); return { ok: true };
   },
@@ -278,13 +333,15 @@ const Pact = {
     const o = this.whEmpty(); if (!w || typeof w !== 'object') return o;
     for (const [id, n] of Object.entries(w.it || {})) if (this.exOk(id) && Number.isInteger(n) && n > 0 && n <= 1e7) o.it[id] = n;
     o.g = (Array.isArray(w.g) ? w.g : []).filter(p => this.whPiece(p)).map(({ u, ...p }) => p);
+    o.eq = (Array.isArray(w.eq) ? w.eq : []).map(x => x && typeof x === 'object' ? this.whEqStrip(x) : x).filter(p => WonderGear.pieceOk(p));
+    if (w.mt) { o.mt = {}; for (const m of WonderGear.materialDefs) if (Number.isInteger(w.mt[m.id]) && w.mt[m.id] > 0) o.mt[m.id] = w.mt[m.id]; }
     for (const [id, n] of Object.entries(w.cd || {})) if (this.whCard(id) && Number.isInteger(n) && n > 0 && n <= 999) o.cd[id] = n;
     for (const [k, n] of Object.entries(w.rt || {})) if (this.whRtOk(k) && Number.isInteger(n) && n > 0 && n <= 99) o.rt[k] = n;
     o.log = (Array.isArray(w.log) ? w.log : []).filter(x => x && typeof x.who === 'string').slice(-this.whLog);
     if (Number.isInteger(w.ad)) o.ad = w.ad; return o;
   },
   whKey(r, s) { const a = r.active, b = +s.pact.p.slice(4); return Math.min(a, b) + '-' + Math.max(a, b); },
-  whSlots(w) { return Object.keys(w.it).length + w.g.length + Object.keys(w.cd || {}).length + Object.keys(w.rt || {}).length; },
+  whSlots(w) { return Object.keys(w.it).length + w.g.length + (w.eq || []).length + Object.keys(w.cd || {}).length + Object.keys(w.rt || {}).length; },
   whLogAdd(w, who, what, n, out) { w.log.push({ who: String(who).slice(0, 20), what: String(what).slice(0, 40), n, out: !!out }); if (w.log.length > this.whLog) w.log.splice(0, w.log.length - this.whLog); },
   // An AI friend's daily gift: whGift materials of the swap pool, 5-15 each, seeded by day and friend.
   whAi(s, w, name, now = Date.now()) {
@@ -297,28 +354,28 @@ const Pact = {
     return w;
   },
   whStoreWhy(s, w, id, n) {
-    if (!this.on(s)) return 'Make a friendship first'; if (!this.exOk(id)) return 'This item cannot be stored';
+    if (!this.on(s)) return 'Make a friendship first'; if (!this.exOk(id)) return 'Bound: paid items stay with the hero who got them';
     if (!Number.isInteger(n) || n < 1) return 'Choose how many'; if (this.exHave(s, id) < n) return 'Not enough in the bag';
-    if (!w.it[id] && this.whSlots(w) >= this.whMax) return 'The warehouse is full'; return '';
+    if (!w.it[id] && this.whSlots(w) >= this.whMax) return this.whFull(); return '';
   },
   whStore(s, w, id, n, who) { const why = this.whStoreWhy(s, w, id, n); if (why) return { ok: false, why }; this.exTake(s, id, n); w.it[id] = (w.it[id] || 0) + n; this.whLogAdd(w, who, WonderGear.bagItemById[id]?.name || id, n, false); return { ok: true }; },
   whTake(s, w, id, n, who) { if (!(w.it[id] >= n) || n < 1) return { ok: false, why: 'Not in the warehouse' }; w.it[id] -= n; if (!w.it[id]) delete w.it[id]; WonderGear.bagAdd(s, id, n); this.whLogAdd(w, who, WonderGear.bagItemById[id]?.name || id, n, true); return { ok: true }; },
   whStoreGear(s, w, u, who) {
-    if (!this.on(s)) return { ok: false, why: 'Make a friendship first' }; if (this.whSlots(w) >= this.whMax) return { ok: false, why: 'The warehouse is full' };
+    if (!this.on(s)) return { ok: false, why: 'Make a friendship first' }; if (this.whSlots(w) >= this.whMax) return { ok: false, why: this.whFull() };
     const v = CompUp.state(s), k = v.bag.findIndex(p => p.u === u); if (k < 0) return { ok: false, why: 'Not in the gear bag' };
     const [{ u: _, ...p }] = v.bag.splice(k, 1); w.g.push(p); this.whLogAdd(w, who, CompUp.quals[p.q].name + ' T' + p.t + ' ' + (WonderGear.companionTypes[p.k]?.name || p.k) + ' gear', 1, false); return { ok: true };
   },
   whTakeGear(s, w, i, who) {
-    const p = w.g[i], v = CompUp.state(s); if (!p) return { ok: false, why: 'Not in the warehouse' }; if (v.bag.length >= CompUp.bagMax) return { ok: false, why: 'The companion gear bag is full' };
+    const p = w.g[i], v = CompUp.state(s); if (!p) return { ok: false, why: 'Not in the warehouse' }; if (v.bag.length >= CompUp.bagMax) return { ok: false, why: `The companion gear bag is full (${CompUp.bagMax} pieces). Smelt spare gear first.` };
     w.g.splice(i, 1); v.bag.push({ u: ++v.uid, ...p }); this.whLogAdd(w, who, CompUp.quals[p.q].name + ' T' + p.t + ' ' + (WonderGear.companionTypes[p.k]?.name || p.k) + ' gear', 1, true); return { ok: true };
   },
   whStoreCard(s, w, id, n, who) {
-    const A = Album, v = A.ensure(s); if (!this.on(s)) return { ok: false, why: 'Make a friendship first' }; if (!this.whCard(id)) return { ok: false, why: 'This card is bound' };
-    if (!Number.isInteger(n) || n < 1 || (v.c[id] || 0) < n) return { ok: false, why: 'Not enough copies' }; w.cd ||= {}; if (!w.cd[id] && this.whSlots(w) >= this.whMax) return { ok: false, why: 'The warehouse is full' };
+    const A = Album, v = A.ensure(s); if (!this.on(s)) return { ok: false, why: 'Make a friendship first' }; if (!this.whCard(id)) return { ok: false, why: 'Bound: this card came with a paid pack' };
+    if (!Number.isInteger(n) || n < 1 || (v.c[id] || 0) < n) return { ok: false, why: 'Not enough copies' }; w.cd ||= {}; if (!w.cd[id] && this.whSlots(w) >= this.whMax) return { ok: false, why: this.whFull() };
     v.c[id] -= n; if (!v.c[id]) delete v.c[id]; w.cd[id] = (w.cd[id] || 0) + n; this.whLogAdd(w, who, A.card(id).name + ' card', n, false); return { ok: true };
   },
   whTakeCard(s, w, id, n, who) { if (!(w.cd?.[id] >= n) || n < 1) return { ok: false, why: 'Not in the warehouse' }; w.cd[id] -= n; if (!w.cd[id]) delete w.cd[id]; Album.add(s, id, n); this.whLogAdd(w, who, Album.card(id).name + ' card', n, true); return { ok: true }; },
-  whTakeAll(s, w, who) { let n = 0; for (const id of Object.keys(w.it)) { this.whTake(s, w, id, w.it[id], who); n++; } for (const id of Object.keys(w.cd || {})) { this.whTakeCard(s, w, id, w.cd[id], who); n++; } for (const k of Object.keys(w.rt || {})) { this.whTakeRt(s, w, k, w.rt[k], who); n++; } while (w.g.length && this.whTakeGear(s, w, 0, who).ok) n++; return n; },
+  whTakeAll(s, w, who) { let n = 0; for (const id of Object.keys(w.it)) { this.whTake(s, w, id, w.it[id], who); n++; } for (const id of Object.keys(w.cd || {})) { this.whTakeCard(s, w, id, w.cd[id], who); n++; } for (const k of Object.keys(w.rt || {})) { this.whTakeRt(s, w, k, w.rt[k], who); n++; } while (w.g.length && this.whTakeGear(s, w, 0, who).ok) n++; while (w.eq?.length && this.whTakeEq(s, w, 0, who).ok) n++; return n; },
   due(s, now = Date.now()) { return this.chestReady(s, now) || this.annDue(s, now) > 0 || this.stageDue(s, now); },
   valid(v) {
     if (v === undefined) return true;
@@ -328,7 +385,7 @@ const Pact = {
       && Number.isSafeInteger(v.chest) && v.chest >= 0 && i(v.coin, 0, 1e8) && obj(v.own) && Object.entries(v.own).every(([k, n]) => !!this.outfits[k] && i(n, 0, this.outfitMax))
       && i(v.wk, -1e6, 1e7) && obj(v.b) && Object.entries(v.b).every(([k, n]) => { const w = this.wares.find(x => x.id === k); return !!w && i(n, 0, w.limit); })
       && i(v.ann, 0, 1e4) && i(v.n || 0, 0, 1e4) && i(v.e || 0, 0, 1e4) && (v.fest === undefined || (i(v.fest, 1, 1e6) && !!v.p)) && (v.sg === undefined || (i(v.sg, 1, this.fstages.length) && !!v.p))
-      && (v.wh === undefined || (obj(v.wh) && (c => JSON.stringify(c.it) === JSON.stringify(v.wh.it || {}) && c.g.length === (v.wh.g || []).length && JSON.stringify(c.cd) === JSON.stringify(v.wh.cd || {}) && JSON.stringify(c.rt) === JSON.stringify(v.wh.rt || {}))(this.whClean(v.wh))))
+      && (v.wh === undefined || (obj(v.wh) && (c => JSON.stringify(c.it) === JSON.stringify(v.wh.it || {}) && c.g.length === (v.wh.g || []).length && c.eq.length === (v.wh.eq || []).length && JSON.stringify(c.cd) === JSON.stringify(v.wh.cd || {}) && JSON.stringify(c.rt) === JSON.stringify(v.wh.rt || {}))(this.whClean(v.wh))))
       && (v.ex === undefined || (obj(v.ex) && i(v.ex.d, 0, 1e7) && i(v.ex.n, 0, this.exDaily) && Array.isArray(v.ex.t) && v.ex.t.every(x => i(x, 0, this.exTrades - 1)) && new Set(v.ex.t).size === v.ex.t.length));
   }
 };
@@ -339,7 +396,15 @@ let pcTab = 'pact', pcPick = null, pcRite = 0, pcFrom = '';
 function pcFolk() { return typeof WonderGear !== 'undefined' ? WonderGear.socialFolk : []; }
 function pcHearts(id) { if (Pact.isHero(id)) return 5; try { return WonderGear.heartsOf(S, id); } catch { return 0; } }
 // partners: her own other heroes first, then the AI adventurers (her Blossom Vow partner first)
-function pcHeroes() { if (S.test) return []; /* test heroes stay independent players */ try { const r = heroRoster(); return r.slots.map((x, i) => x && i !== r.active ? { id: 'hero' + i, name: x.name, hero: x, slot: i } : null).filter(Boolean); } catch { return []; } }
+// Her other heroes, each with the end of its (or this hero's) test in `until`: test heroes stay independent players until then.
+let pcParkedAt = 0, pcParkedV = {};
+function pcParked(i) { if (Date.now() - pcParkedAt > 1500) { pcParkedV = {}; pcParkedAt = Date.now(); } if (!(i in pcParkedV)) { try { const s = JSON.parse(localStorage.getItem(Heroes.slotKey(i)) || 'null'); pcParkedV[i] = s ? { test: s.test, p: s.pact?.p || null } : null; } catch { pcParkedV[i] = null; } } return pcParkedV[i]; }
+function pcHeroAll() { try { const r = heroRoster(), mine = Pact.testEnd(S); return r.slots.map((x, i) => x && i !== r.active ? { id: 'hero' + i, name: x.name, hero: x, slot: i, until: Math.max(mine, Pact.testEnd(pcParked(i))) } : null).filter(Boolean); } catch { return []; } }
+function pcHeroes() { return pcHeroAll().filter(h => h.until <= Date.now()); }
+// why a hero of hers cannot be chosen, always with the day it opens
+function pcShutLine() { const h = pcHeroAll().filter(x => x.until > Date.now()); if (!h.length) return '';
+  const names = h.map(x => pcName(x)).join(' and '), t = Math.min(...h.map(x => x.until));
+  return `<p class="pc-shut">${uiIcon('lock')}<span><b>${esc(names)}: closed ${Number.isFinite(t) ? 'until ' + new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }) : 'on the test server'}</b>${Number.isFinite(t) ? `Test heroes play apart for ${Pact.testDays} days. ${pcLeft(t - Date.now())} left.` : 'Here every account plays on its own.'}</span></p>`; }
 function pcMates() { const vp = S.vow?.partner; return [...pcHeroes(), ...pcFolk().slice().sort((a, b) => (b.id === vp) - (a.id === vp))]; }
 function pcMate(id) { return id ? pcMates().find(m => m.id === id) || null : null; }
 function pcName(m) { if (!m) return ''; return Pact.isHero(m.id) ? (m.hero.name === 'REINA' ? 'Reina' : m.hero.name) : m.name; }
@@ -414,18 +479,19 @@ function pcBonusView() {
 let pcExSel = null, pcExN = 1;
 function pcExName(id) { return WonderGear.bagItemById[id]?.name || id; }
 function pcExPost() { if (typeof heroRoster !== 'function') return []; const r = heroRoster(); return Pact.post(r, r.active); }
-function pcExDue() { return pcExPost().length > 0 || (Pact.on(S) && !Pact.isHero(S.pact.p) && Pact.offers(S).some((o, i) => !Pact.tradeWhy(S, i))); }
+function pcGifts() { if (typeof heroRoster !== 'function') return []; const r = heroRoster(); return Pact.gifts(r, r.active); }
+function pcExDue() { return pcExPost().length > 0 || pcGifts().length > 0 || (Pact.on(S) && !Pact.isHero(S.pact.p) && Pact.offers(S).some((o, i) => !Pact.tradeWhy(S, i))); }
 function pcExchangeView() {
   const on = Pact.on(S), v = Pact.read(S), hero = on && Pact.isHero(v.p), m = on ? pcMate(v.p) : null, ex = Pact.exRead(S), post = pcExPost();
   if (typeof bagArtVars === 'function') bagArtVars();
-  const inbox = post.length ? `<div class="pc-exin"><p class="pc-head">Parcels for you</p><div class="pc-exrow">${post.map(x => `<span class="pc-extile">${bagIcon(x.id)}<b>${fmt(x.n)}</b><small>from ${esc(x.from)}</small></span>`).join('')}</div><div class="pc-acts"><button class="pc-gold" onclick="pcExCollect()">${denPlain}Collect all</button></div></div>` : '';
-  if (!on) return `<div class="pc-panel pc-swap">${inbox}<p class="pc-head">Exchange</p><p class="pc-note">Make a friendship first. With one of your own heroes you can send each other what one does not need and the other does; with an AI friend you swap materials every day.</p></div>`;
-  if (hero) return `<div class="pc-panel pc-swap">${inbox}${pcWhView()}</div>`;
+  const inbox = pcGiftView() + (post.length ? `<div class="pc-exin"><p class="pc-head">Parcels for you</p><div class="pc-exrow">${post.map(x => `<span class="pc-extile">${bagIcon(x.id)}<b>${fmt(x.n)}</b><small>from ${esc(x.from)}</small></span>`).join('')}</div><div class="pc-acts"><button class="pc-gold" onclick="pcExCollect()">${denPlain}Collect all</button></div></div>` : '');
+  if (!on) return `<div class="pc-panel pc-swap">${inbox}<p class="pc-head">Exchange</p><p class="pc-note">Friends share a warehouse. Make a friendship first.</p>${pcGiveCard()}</div>`;
+  if (hero) return `<div class="pc-panel pc-swap">${inbox}${pcWhView()}${pcGiveCard()}</div>`;
   const offers = Pact.offers(S).map((o, i) => { const why = Pact.tradeWhy(S, i), done = ex.t.includes(i);
     return `<div class="pc-exoff ${done ? 'done' : ''}"><span class="pc-extile">${bagIcon(o.want)}<b>${o.n}</b><small>${esc(pcExName(o.want))}</small></span><i>⇄</i><span class="pc-extile">${bagIcon(o.give)}<b>${o.n}</b><small>${esc(pcExName(o.give))}</small></span>
       ${done ? '<em>Done ✓</em>' : `<button class="pc-gold" ${why ? 'disabled' : ''} onclick="pcExTrade(${i})">${denPlain}Swap</button>`}<small class="pc-exhave">You have ${fmt(Pact.exHave(S, o.want))}</small></div>`; }).join('');
   return `<div class="pc-panel pc-swap">${inbox}${pcWhView()}<p class="pc-head">${esc(pcName(m))} offers swaps <small>new ones at 00:00 UTC</small></p>
-    <p class="pc-note">${esc(pcName(m))} needs something you have and gives what you may need. Give the left one, get the right one.</p><div class="pc-exoffs">${offers}</div></div>`;
+    <p class="pc-note">${esc(pcName(m))} needs something you have and gives what you may need. Give the left one, get the right one.</p><div class="pc-exoffs">${offers}</div>${pcGiveCard()}</div>`;
 }
 function pcExPick(id) {
   pcExSel = id; pcExN = 1; const max = Pact.exHave(S, id), m = pcMate(S.pact.p);
@@ -481,12 +547,12 @@ function pcWhCell(html, on) { return `<button class="pc-whc" onclick="${on}">${d
 function pcWhView() {
   const { w } = pcWh(), m = pcMate(S.pact.p), it = Object.entries(w.it), used = Pact.whSlots(w);
   if (typeof bagArtVars === 'function') bagArtVars();
-  const cd = Object.entries(w.cd || {}), rt = Object.entries(w.rt || {}), cells = pcWhTab === 'rt' ? rt.map(([k, n]) => pcWhCell(pcWhRtTile(k, n), `pcWhRtTip('${k}')`)) : pcWhTab === 'it' ? it.map(([id, n]) => pcWhCell(pcWhItem(id, n), `pcWhTip('${id}')`)) : pcWhTab === 'cd' ? cd.map(([id, n]) => pcWhCell(pcWhCardTile(id, n), `pcWhCardTip('${id}')`)) : w.g.map((p, i) => pcWhCell(cuTile(p), `pcWhGear(${i})`));
+  const cd = Object.entries(w.cd || {}), rt = Object.entries(w.rt || {}), cells = pcWhTab === 'rt' ? rt.map(([k, n]) => pcWhCell(pcWhRtTile(k, n), `pcWhRtTip('${k}')`)) : pcWhTab === 'it' ? it.map(([id, n]) => pcWhCell(pcWhItem(id, n), `pcWhTip('${id}')`)) : pcWhTab === 'cd' ? cd.map(([id, n]) => pcWhCell(pcWhCardTile(id, n), `pcWhCardTip('${id}')`)) : pcWhTab === 'eq' ? w.eq.map((p, i) => pcWhEqTile(p, `pcWhEqTip(${i})`)) : w.g.map((p, i) => pcWhCell(cuTile(p), `pcWhGear(${i})`));
   const empty = Math.max(0, (cells.length < 10 ? 10 : Math.ceil(cells.length / 5) * 5) - cells.length);
   const last = w.log.slice(-3).reverse().map(x => `<li><b>${esc(x.who)}</b> ${x.out ? 'took' : 'put in'} ${x.n > 1 ? fmt(x.n) + ' × ' : ''}${esc(x.what)}</li>`).join('');
   return `<div class="pc-wh"><p class="pc-head">Friendship Warehouse <b>${used}/${Pact.whMax}</b></p>
-    <p class="pc-note">Shared with ${esc(pcName(m) || 'your partner')}: put in what you do not need, take what you do.</p>
-    <div class="pc-whtabs">${[['it', 'General Items', it.length], ['g', 'Companion Gear', w.g.length], ['cd', 'Cards', cd.length], ['rt', 'Star Rites', rt.length]].map(([k, n, c]) => `<button class="${pcWhTab === k ? 'on' : ''}" onclick="pcWhTab='${k}';showPact()">${denPlain}${n} <small>${c}</small></button>`).join('')}</div>
+    <p class="pc-note">Shared with ${esc(pcName(m) || 'your partner')}: put in what you do not need, take what you do.</p>${pcWhOtherLine()}
+    <div class="pc-whtabs">${[['it', 'General Items', it.length], ['eq', 'Equipment', w.eq.length], ['g', 'Companion Gear', w.g.length], ['cd', 'Cards', cd.length], ['rt', 'Star Rites', rt.length]].map(([k, n, c]) => `<button class="${pcWhTab === k ? 'on' : ''}" onclick="pcWhTab='${k}';showPact()">${denPlain}${n} <small>${c}</small></button>`).join('')}</div>
     <div class="pc-whgrid">${cells.join('')}${'<span class="pc-whc nil"></span>'.repeat(empty)}</div>
     ${last ? `<ul class="pc-whlog">${last}</ul>` : ''}
     <div class="pc-acts"><button class="pc-lilac" ${used ? '' : 'disabled'} onclick="pcWhAll()">${denPlain}Quick Withdraw</button><button class="pc-gold" onclick="pcWhStorePop()">${denPlain}Store Items</button></div></div>`;
@@ -505,20 +571,76 @@ function pcWhGear(i) {
     <div class="pc-acts"><button class="pc-gold" onclick="pcWhGearTake(${i})">${denPlain}Withdraw</button></div></div>`); $('#modal')?.classList?.add('bw-pop', 'pc-mpop');
 }
 function pcWhGearTake(i) { const h = pcWh(), r = Pact.whTakeGear(S, h.w, i, pcMe()); if (!r.ok) return toast(r.why); h.save(); save(); $('#modal')?.close?.(); showPact(); }
-function pcWhAll() { const h = pcWh(); Pact.whTakeAll(S, h.w, pcMe()); h.save(); save(); showPact(); }
+function pcWhAll() { const h = pcWh(); Pact.whTakeAll(S, h.w, pcMe()); h.save(); save(); showPact(); pcWaitPop(h.w); }
+// what could not be taken, and why
+function pcWaitPop(w) { if (!w.eq.length && !w.g.length) return; popup(`<div class="pc-pop"><h3>Some gear still waits</h3>${w.eq.length ? `<p class="pc-note"><b>${w.eq.length} equipment</b>: yours is full (${Pact.gearMax} pieces).</p>` : ''}${w.g.length ? `<p class="pc-note"><b>${w.g.length} companion gear</b>: that bag is full (${CompUp.bagMax} pieces).</p>` : ''}
+    <p class="pc-note">Nothing is lost. Make room, then take the rest.</p><div class="pc-acts">${w.eq.length ? `<button class="pc-gold" onclick="$('#modal').close();go('cityDevour')">${denPlain}Feed spare gear</button>` : `<button class="pc-gold" onclick="$('#modal').close();go('cityCompanion')">${denPlain}Smelt spare gear</button>`}</div></div>`); $('#modal')?.classList?.add('bw-pop', 'pc-mpop'); }
+// an equipment tile: picture in a frame of its quality, tier bottom right, enhancement top left
+function pcWhEqTile(p, on) { const G = WonderGear, c = G.catalog[p.template]; return `<button class="pc-whc pc-wheq" ${on ? `onclick="${on}"` : 'disabled'} aria-label="${esc(Pact.whEqName(p))}">${denPlain}<span class="pc-whi" style="--rq:${G.gearRanks[G.gearRank(p)].color}">${gearArt(c)}${p.enhance ? `<i class="pc-whe">+${p.enhance}</i>` : ''}<b>T${c.tier}</b></span></button>`; }
+function pcWhEqPop(p, title, btn, go) { popup(`<div class="pc-pop pc-exsend"><h3>${title}</h3><div class="pc-exbig">${pcWhEqTile(p, '')}<span><b>${esc(Pact.whEqName(p))}</b><small>${p.enhance ? 'Enhanced +' + p.enhance : 'Not enhanced'}${p.sk?.some(Boolean) ? ' · with its gems' : ''}</small></span></div><div class="pc-acts"><button class="pc-gold" onclick="${go}">${denPlain}${btn}</button></div></div>`); $('#modal')?.classList?.add('bw-pop', 'pc-mpop'); }
+function pcWhEqTip(i) { const { w } = pcWh(); if (w.eq[i]) pcWhEqPop(w.eq[i], 'Take from the warehouse', 'Withdraw', `pcWhEqTake(${i})`); }
+function pcWhEqTake(i) { const h = pcWh(), r = Pact.whTakeEq(S, h.w, i, pcMe()); if (!r.ok) return toast(r.why); h.save(); save(); $('#modal')?.close?.(); showPact(); }
+function pcWhEqPut(u) { const x = Pact.whEqSpare(S).find(e => e.uid === u); if (x) pcWhEqPop(Pact.whEqStrip(x), 'Store in the warehouse', 'Store', `pcWhEqGo(${u})`); }
+function pcWhEqGo(u) { const h = pcWh(), r = Pact.whStoreEq(S, h.w, u, pcMe()); if (!r.ok) return toast(r.why); h.save(); save(); showPact(); pcWhStorePop(); }
+// her other hero opens this warehouse only with a friendship of its own
+function pcWhOtherLine() { if (!Pact.isHero(S.pact.p)) return ''; const o = pcParked(+S.pact.p.slice(4)), me = 'hero' + heroRoster().active, m = pcName(pcMate(S.pact.p)); return !o || o.p === me ? '' : `<p class="pc-shut">${uiIcon('lock')}<span><b>${esc(m)} cannot open it yet</b>Play as ${esc(m)} and make friends with ${esc(pcMe())} there too.</span></p>`; }
+// ---- Give everything (rules: Pact.gift*)
+let pcGiveTo = null, pcGiveWorn = false;
+const pcGiveRows = w => { const c = Pact.giftCount(w); return [[`<img src="${artPath('hud-bag')}" alt="">`, 'Items', c.it ? `${fmt(c.it)} kinds · ${fmt(c.itN)} in all` : ''], [uiIcon('enhance'), 'Forge materials', c.mt ? c.mt + ' kinds' : ''], [uiIcon('equipment'), 'Equipment', c.eq ? fmt(c.eq) : ''], [uiIcon('craft'), 'Companion gear', c.g ? fmt(c.g) : ''], [uiIcon('quests'), 'Card copies', c.cd ? fmt(c.cd) : ''], [uiIcon('star'), 'Star Rites copies', c.rt ? fmt(c.rt) : '']].filter(r => r[2]).map(r => `<li>${r[0]}<span>${r[1]}</span><b>${r[2]}</b></li>`).join(''); };
+// who can receive: Friendship must be open for that hero, or the parcel could not be collected
+function pcGiveLv() { return globalThis.WOW_NO_GATE || typeof Unlocks === 'undefined' ? 0 : Unlocks.get('pact')?.lv || 0; }
+function pcGiveList() { return pcHeroes().filter(h => h.hero.lv >= pcGiveLv()); }
+function pcGiveLow() { return pcHeroes().filter(h => h.hero.lv < pcGiveLv()).map(h => `<p class="pc-shut">${uiIcon('lock')}<span><b>${esc(pcName(h))}: from Lv. ${pcGiveLv()}</b>Now Lv. ${h.hero.lv}. Friendship opens there first.</span></p>`).join(''); }
+function pcGiveSent() { const r = heroRoster(), out = []; for (let i = 0; i < Heroes.max; i++) for (const g of Pact.gifts(r, i)) if (g.slot === r.active) out.push({ ...g, to: i, name: r.slots[i]?.name || 'your hero' }); return out; }
+function pcGiveCard() {
+  const all = pcHeroAll(); if (!all.length) return ''; const open = pcGiveList(), sent = pcGiveSent();
+  return `<div class="pc-give"><p class="pc-head">Give everything</p>${sent.map(g => `<p class="pc-note"><b>On its way to ${esc(g.name)}</b>: ${fmt(Pact.giftCount(g.w).all)} kinds of things. It waits there until collected.</p><div class="pc-acts"><button class="pc-lilac" onclick="pcGiveBack(${g.to},${g.at})">${denPlain}Take it back</button><button class="pc-gold" onclick="pcPlayAs(${g.to})">${denPlain}Play as ${esc(g.name)}</button></div>`).join('')}
+    ${open.length ? `<p class="pc-note">Stop playing ${esc(pcMe())}? Send the whole bag to another hero of yours in one go. No waiting.</p><div class="pc-acts"><button class="pc-gold" onclick="pcGivePop()">${denPlain}Give everything</button></div>` : ''}${pcGiveLow()}${pcShutLine()}</div>`;
+}
+function pcGivePop(to, worn) {
+  const list = pcGiveList(); if (!list.length) return; if (to !== undefined) pcGiveTo = to; if (worn !== undefined) pcGiveWorn = worn; if (!list.some(h => h.slot === pcGiveTo)) pcGiveTo = list[0].slot;
+  const h = list.find(x => x.slot === pcGiveTo), w = Pact.giftPack(JSON.parse(JSON.stringify(S)), pcGiveWorn), n = Pact.giftCount(w).all;
+  popup(`<div class="pc-pop pc-givepop"><h3>Give everything to ${esc(pcName(h))}</h3>${list.length > 1 ? `<div class="pc-givewho">${list.map(x => `<button class="${x.slot === pcGiveTo ? 'on' : ''}" onclick="pcGivePop(${x.slot})">${denPlain}${pcFace(x)}<b>${esc(pcName(x))}</b></button>`).join('')}</div>` : ''}
+    ${n ? `<ul class="pc-givelist">${pcGiveRows(w)}</ul>` : '<p class="pc-note">There is nothing to give: the bag is empty.</p>'}
+    <label class="pc-giveworn"><input type="checkbox" ${pcGiveWorn ? 'checked' : ''} onchange="pcGivePop(undefined,this.checked)"><span>Also the gear ${esc(pcMe())} is wearing</span></label>
+    <p class="pc-note"><b>Stays with ${esc(pcMe())}:</b> gold, pearls, prisms, pets, outfits, levels and 🔒 bound items.</p>
+    <div class="pc-acts"><button class="pc-lilac" onclick="$('#modal').close()">${denPlain}Not now</button><button class="pc-gold" ${n ? '' : 'disabled'} onclick="pcGiveAsk()">${denPlain}Next</button></div></div>`); $('#modal')?.classList?.add('bw-pop', 'pc-mpop');
+}
+function pcGiveAsk() { const h = pcGiveList().find(x => x.slot === pcGiveTo); if (!h) return;
+  popup(`<div class="pc-pop"><h3>Are you sure?</h3><p class="pc-note">${esc(pcMe())} will have an empty bag${pcGiveWorn ? ' and only plain gear on' : ''}. You can take it back until ${esc(pcName(h))} collects it.</p><div class="pc-acts"><button class="pc-lilac" onclick="pcGivePop()">${denPlain}Back</button><button class="pc-gold" onclick="pcGiveGo()">${denPlain}Yes, give all</button></div></div>`); $('#modal')?.classList?.add('bw-pop', 'pc-mpop'); }
+// The parcel is written first and read back; only then the giver's save changes, so a full device storage can never swallow it.
+function pcGiftWrite(f) { const r = heroRoster(); f(r); heroRosterSave(r); try { return JSON.stringify(JSON.parse(localStorage.getItem(Heroes.rosterKey)).gift || {}) === JSON.stringify(r.gift || {}); } catch { return false; } }
+function pcGiveGo() {
+  const h = pcGiveList().find(x => x.slot === pcGiveTo); if (!h) return; const s = JSON.parse(JSON.stringify(S)), w = Pact.giftPack(s, pcGiveWorn), at = Date.now(); if (!Pact.giftCount(w).all) return;
+  if (!valid(s)) return toast('Something in the bag cannot travel. Nothing was given.');
+  const ok = pcGiftWrite(r => { r.gift ||= {}; (r.gift[h.slot] ||= []).push({ from: pcMe(), slot: r.active, at, w }); });
+  if (!ok) { pcGiftWrite(r => { if (r.gift?.[h.slot]) r.gift[h.slot] = r.gift[h.slot].filter(g => g.at !== at); }); return toast('This device has no storage left. Nothing was given.'); }
+  S = s; pcGiveWorn = false; save(); if (typeof wallet === 'function') wallet(); $('#modal')?.close?.(); showPact();
+  resultShow({ win: true, title: 'All given!', kicker: pcMe() + ' → ' + pcName(h), body: `<ul class="pc-givelist">${pcGiveRows(w)}</ul><p class="pc-note">It waits for ${esc(pcName(h))} in Friendship, Exchange.</p>`, buttons: [['Stay here', 'violet', ''], ['Play as ' + pcName(h), 'gold', `pcPlayAs(${h.slot})`]] });
+}
+async function pcPlayAs(i) { if (await heroSwitch(i)) { pcPick = null; pactOpen('swap', 'home'); } }
+function pcGiftView() { const g = pcGifts(); return g.map(x => `<div class="pc-exin"><p class="pc-head">From ${esc(x.from)}: everything</p><ul class="pc-givelist">${pcGiveRows(x.w)}</ul><div class="pc-acts"><button class="pc-gold" onclick="pcGiftCollect(${x.at})">${denPlain}Collect all</button></div></div>`).join(''); }
+// takes a parcel out of `slot`'s post into the playing hero; what does not fit stays there
+function pcGiftOut(slot, at) {
+  const g = Pact.gifts(heroRoster(), slot).find(x => x.at === at); if (!g) return null; const s = JSON.parse(JSON.stringify(S)), all = JSON.parse(JSON.stringify(g.w)), left = Pact.giftTake(s, g.w); if (!valid(s)) { toast('This parcel could not be opened. It is still safe here.'); return null; }
+  if (!pcGiftWrite(r => { r.gift[slot] = left ? r.gift[slot].map(x => x.at === at ? { ...x, w: g.w } : x) : r.gift[slot].filter(x => x.at !== at); if (!r.gift[slot].length) delete r.gift[slot]; })) { toast('This device has no storage left. The parcel stays safe.'); return null; }
+  S = s; save(); if (typeof wallet === 'function') wallet(); showPact(); return { from: g.from, all, w: g.w, left };
+}
+function pcGiftCollect(at) { const o = pcGiftOut(heroRoster().active, at); if (!o) return; if (o.left) return pcWaitPop(o.w); resultShow({ win: true, title: 'All yours!', kicker: 'From ' + o.from, body: `<ul class="pc-givelist">${pcGiveRows(o.all)}</ul>`, buttons: [['Open the bag', 'gold', "go('cityBag')"]] }); }
+function pcGiveBack(slot, at) { const o = pcGiftOut(slot, at); if (o?.left) pcWaitPop(o.w); }
 function pcWhStorePop() {
-  const rts = Pact.whRtList(S);
+  const rts = Pact.whRtList(S), G = WonderGear, eqs = Pact.whEqSpare(S).sort((a, b) => G.catalog[b.template].tier - G.catalog[a.template].tier || G.gearRank(b) - G.gearRank(a));
   const cards = typeof Album !== 'undefined' ? Object.entries(Album.data(S).c || {}).filter(([id, n]) => n > 0 && Pact.whCard(id)) : [];
   const items = Pact.exItems(S).sort((a, b) => (/·\s*(SSR|UR|MR|SP)\b/.test(WonderGear.bagItemById[b]?.kind || '') ? 1 : 0) - (/·\s*(SSR|UR|MR|SP)\b/.test(WonderGear.bagItemById[a]?.kind || '') ? 1 : 0)), gear = typeof CompUp !== 'undefined' ? CompUp.state(S).bag : [];
   if (typeof bagArtVars === 'function') bagArtVars();
   const grid = pcWhPopTab === 'it' ? (items.length ? items.map(id => `<button class="pc-whc" onclick="pcWhPut('${id}')">${denPlain}${pcWhItem(id, Pact.exHave(S, id))}</button>`).join('') : '<p class="pc-note">Nothing in the bag that can be stored.</p>')
     : pcWhPopTab === 'rt' ? (rts.length ? rts.map(k => `<button class="pc-whc" onclick="pcWhRtPut('${k}')">${denPlain}${pcWhRtTile(k, Pact.whRtSpare(S, k))}</button>`).join('') : '<p class="pc-note">No spare copies yet. A second copy of a rite aura, UR skin or Moonwell wings can go in; the first stays active with you. Grand prizes and the golden wings are bound.</p>')
     : pcWhPopTab === 'cd' ? (cards.length ? cards.map(([id, n]) => `<button class="pc-whc" onclick="pcWhCardPut('${id}')">${denPlain}${pcWhCardTile(id, n)}</button>`).join('') : '<p class="pc-note">No spare card copies. Copies you have not used to ascend a card can go in.</p>')
+    : pcWhPopTab === 'eq' ? (eqs.length ? eqs.map(p => pcWhEqTile(p, `pcWhEqPut(${p.uid})`)).join('') : '<p class="pc-note">No spare equipment. The pieces you wear stay with you.</p>')
     : (gear.length ? gear.map(p => `<button class="pc-whc" onclick="pcWhPutGear(${p.u})">${denPlain}${cuTile(p)}</button>`).join('') : '<p class="pc-note">No spare companion gear in the bag.</p>');
   const bound = pcWhPopTab === 'it' ? pcWhBound().map(id => `<button class="pc-whc bound" onclick="pcWhBoundTip('${id}')">${denPlain}${pcWhItem(id, WonderGear.bagCount(S, id))}<i class="pc-whlock">🔒</i></button>`).join('') : '';
-  popup(`<div class="pc-pop pc-whpop"><h3>Store items</h3><div class="pc-whgrid">${grid}${bound}</div>
-    <p class="pc-note">Tap an item to put it in the warehouse. Materials, gacha items, look copies, spare gear and card copies can go in; 🔒 bound items stay with you.</p>
-    <div class="pc-whtabs">${[['it', 'General Items'], ['g', 'Companion Gear'], ['cd', 'Cards'], ['rt', 'Star Rites']].map(([k, n]) => `<button class="${pcWhPopTab === k ? 'on' : ''}" onclick="pcWhPopTab='${k}';pcWhStorePop()">${denPlain}${n}</button>`).join('')}</div></div>`);
+  popup(`<div class="pc-pop pc-whpop"><h3>Store items</h3><div class="pc-whtabs">${[['it', 'General Items'], ['eq', 'Equipment'], ['g', 'Companion Gear'], ['cd', 'Cards'], ['rt', 'Star Rites']].map(([k, n]) => `<button class="${pcWhPopTab === k ? 'on' : ''}" onclick="pcWhPopTab='${k}';pcWhStorePop()">${denPlain}${n}</button>`).join('')}</div><div class="pc-whgrid">${grid}${bound}</div>
+    <p class="pc-note">Tap an item to put it in the warehouse. 🔒 Bound items stay with you.</p></div>`);
   $('#modal')?.classList?.add('bw-pop', 'pc-mpop', 'pc-whm');
 }
 function pcWhPut(id) { pcWhAmount(id, Pact.exHave(S, id), 'Store in the warehouse', 'Store', `pcWhPutGo('${id}')`); }
@@ -552,7 +674,7 @@ function pcSteps() {
 }
 function pcPartner() {
   const list = pcMates();
-  popup(`<div class="pc-pop"><h3>Choose a partner</h3><p class="pc-note">Any adventurer you share ${Pact.needHearts} hearts with, or one of your own heroes.</p><div class="pc-list">${list.map(m => { const h = pcHearts(m.id), ok = Pact.canPartner(m.id, h);
+  popup(`<div class="pc-pop"><h3>Choose a partner</h3><p class="pc-note">Any adventurer you share ${Pact.needHearts} hearts with, or one of your own heroes.</p>${pcShutLine()}<div class="pc-list">${list.map(m => { const h = pcHearts(m.id), ok = Pact.canPartner(m.id, h);
     return `<button class="${pcPick === m.id ? 'on' : ''} ${ok ? '' : 'dim'}" onclick="pcPick='${m.id}';$('#modal').close();showPact()">${denPlain}${pcFace(m)}<span><b>${esc(pcName(m))} ${Pact.isHero(m.id) ? '<small>your hero</small>' : '<small>AI</small>'}${S.vow?.partner === m.id ? ' · Blossom Vow' : ''}</b><small>${Pact.isHero(m.id) ? Heroes.cls(m.hero.cls).name + ' · Lv. ' + m.hero.lv : '♥'.repeat(Math.floor(h)) + '♡'.repeat(5 - Math.floor(h))}</small></span></button>`; }).join('')}</div></div>`);
   $('#modal')?.classList?.add('bw-pop', 'pc-mpop');
 }
@@ -606,7 +728,9 @@ function pcEndRules() {
 function pcEnd() {
   $('#modal').close(); const v = S.pact; if (!v?.p) return; const m = pcMate(v.p), name = pcName(m) || 'your friend';
   let w = null; if (Pact.isHero(v.p)) { const ro = heroRoster(), k = Pact.whKey(ro, S); w = Pact.whClean(ro.wh?.[k]); if (ro.wh) delete ro.wh[k]; ro.pend = { ...(ro.pend || {}), [+v.p.slice(4)]: Date.now() }; heroRosterSave(ro); } else w = Pact.whClean(v.wh);
-  const back = Pact.whReturn(S, w); if (!Pact.end(S)) return;
+  const other = Pact.isHero(v.p) ? +v.p.slice(4) : -1, back = Pact.whReturn(S, w); if (!Pact.end(S)) return;
+  // equipment her full bag cannot take waits as a parcel for herself
+  if (w.eq.length) { const rest = { ...Pact.whEmpty(), eq: w.eq }; pcGiftWrite(r => { r.gift ||= {}; (r.gift[r.active] ||= []).push({ from: 'the Warehouse', slot: other, at: Date.now(), w: rest }); }); }
   pcEndMail(back, name); pcPick = null; save(); showPact();
 }
 // letters with the warehouse items ("Friendship Warehouse"); a note when nothing was left, a line for cards / prizes / gear put straight in
