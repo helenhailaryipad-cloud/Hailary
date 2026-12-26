@@ -3813,3 +3813,27 @@ vm.runInContext(`{ // Before a step that cannot be undone the game says what is 
  }finally{popup=oldPop;S=keep}
  console.log('PASS: Every step that cannot be undone says what is lost, kept and next before it.');
 }`,context);
+vm.runInContext(`{
+ // Together, not against (2026-12-26): nobody can take a boss, a prize or a place away from her.
+ const r=WonderGear,T0=JSON.stringify(S);S=defaults();S.xp=WonderProgress.xpAt(300);go('cloudWar');cloudRoundCheck();
+ const idx=3,boss=cloudPortalSlots.findIndex(x=>x[0]==='Boss');S.cloudPatrol={hits:{[idx]:Array(10).fill(9)},by:{[idx]:0},last:Date.now()};
+ if(cloudNextTarget(idx)!==-1||!cloudEcho(idx,boss)||cloudNextPick(idx)<0)throw Error('A defender beaten by others can be joined');
+ cloudPick={index:idx,slot:boss};cloudTerritory(idx);let h=$('#modalBody').innerHTML;if(!h.includes('portal-join')||!h.includes('Join in')||/cloudGo\\(3\\)" disabled/.test(h))throw Error('Join in the city window');
+ const pts=cloudFactionScores(idx).join();cloudGo(idx);if(!game?.cloudRun?.echo||game.cloudRun.frac!==CLOUD_ECHO)throw Error('Joining starts at half health');
+ game.enemy.hp=0;endBattle(true);if(r.cloudState(S).rk.Boss!==1||r.cloudState(S).carnage!==90||cloudFactionScores(idx).join()!==pts)throw Error('Own reward, no territory points');
+ if(cloudEcho(idx,boss)||cloudDefeat(idx,boss,true)!==null||!valid(JSON.parse(JSON.stringify(S))))throw Error('Joined once a window');
+ stopGame();game=null;go('cloudWar');cloudFightStop(false);
+ // the shared goal of the faction
+ const now=Date.now(),v=r.cloudState(S,now);v.carnage=100;S.cloud=v;if(r.cloudTeamClaim(S,0,9999,now))throw Error('Her own part is needed');
+ v.carnage=160;S.cloud=v;if(r.cloudTeamClaim(S,2,4400,now)||!r.cloudTeamClaim(S,2,4500,now)||r.cloudTeamClaim(S,2,4500,now)||r.cloudState(S,now).tg.join()!=='2'||r.cloudState(S,now+864e5).tg)throw Error('Each gift once a day');
+ cloudRankShow();h=$('#modalBody').innerHTML;if(!h.includes('Together')||!h.includes('AI')||/Rankings/.test(h))throw Error('Together window');
+ // Guild Beast: the same reward whatever the others deal
+ if(r.guildBossRank.length!==1||GuildWar.meritRanks||GuildWar.meritGoals.some((g,i,a)=>i&&g.at>=a[i-1].at))throw Error('One Beast reward, merit goals');
+ // newcomers on the Help Board pay on top of the five
+ const A=AllyHelp,t=Date.UTC(2026,11,26,9),K=defaults(),l=A.list(K,t,300,7),fresh=l.filter(x=>x.fresh);
+ if(fresh.length!==A.newcomers||fresh.some(x=>x.d.recommended>120||x.chance<.9))throw Error('Newcomers ask about easy guardians');
+ for(const x of l.filter(x=>!x.fresh))A.help(K,x.k,t,()=>0,300,7);const w=A.help(K,fresh[0].k,t,()=>0,300,7);
+ if(!w.paid||w.badges!==A.noteBadges+A.newBadges||!K.social.mail.some(m=>m.items?.helpBadge===w.badges))throw Error('Newcomer help pays on top');
+ S=JSON.parse(T0);go('home');
+}`,context);
+console.log('PASS: Together, not against: join a beaten defender for an own reward, the faction goal, one Guild Beast reward, merit goals, newcomers.');

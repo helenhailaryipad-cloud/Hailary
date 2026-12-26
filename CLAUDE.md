@@ -6872,3 +6872,15 @@ whether there is any waiting. Use `sureAsk(title, [['lose' | 'keep' | 'know', te
 - Asked now: leave / disband a guild, end a friendship (the price stands on the card, not behind "?"), Blossom Vow partner, test mark (30 days without exchange; was a surprise), another EXP potion strength while one runs, eating a dish that still works, crafting under
   100%, smelting a Red or enhanced companion piece, glyphs up to Orange, rerolling Epic / Legend enchant lines, forgetting a pet talent, New game / New run over a kept one.
 - Said in place: Star Rites pull count starts at 0 again in every rite (Rewards, rules, prize card); Sky Pass and Grove Gifts end date; Blessing Pass "works until ..., you can still get n of m days"; Limited Editions shards become prisms; pet talents with full cells; "The class stays for good".
+
+## Together, not against (2026-12-26): direction of the game, stage 1
+User: long-term players are not kept by competition, rankings, CP and gacha alone; keep the concept, the automation, the clear interface and the 2D art, add more social and creative content, step by step. Plan in
+Russian: `wings-of-wonder/docs/PLAN-WORLD.md` (stage 2 = a yard of five houses, 3 = the guild as a place, 4 = professions / creatures / museum, 5 = the live server; pictures and paid hosting only after her yes).
+RULES for everything new: more people never lower anybody's reward (a joint fight gets easier, never poorer); alone she can reach everything that matters for growth, together it is quicker; helping somebody weaker pays the stronger one; a missed
+day takes nothing away; a result every day without luck; costs and consequences before the tap. Rewards by place only for things that are a contest by nature.
+Built (placeholders):
+- Cloud War: a defender others have beaten this window can still be joined once (`cloudEcho`, `cloudNextPick`; "Join" on the city map, `CLOUD_ECHO` half its health, own full reward inside the daily limits, no territory points; `S.cloud.ec`).
+  `cloudDefeat` is the one place a won fight is written down and paid. Carnage Rankings are gone: tool "Together" (`cloudRankShow`, `cloudTeam`): the faction fills one goal a day, the same gifts for everybody with 150 Carnage (`S.cloud.tg`).
+- Guild Beast: one reward for everyone who struck (the former No.1 prize). Guild War: merit goals (`meritGoals`) instead of places. Forgotten Realm: `realmPrize` (one challenge at least the No.4-5 prize, both on one life No.2-3).
+- Ally Help: the last two requests bring a newcomer (easy guardian, from Lv. 40), paid on top of the five, +1 badge (`isNew`, `payK`).
+Still by place (contests): Sky Arena, Star Duel, Ranking Rush, Blossom Vow, Pet Siege, mini game event.

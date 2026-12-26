@@ -78,8 +78,9 @@ const Marks = {
     ['get', 'huntGo(', () => contestDue('Hunt')],
     ['get', /^duelGo\('(\w+)'\)/, t => screen === 'cityGameplay' ? !!Marks.duel() : Marks.duel() === t],
     ['get', 'duelMatch(', () => !!Marks.duel()],
-    ['get', /^allyHelpGo\((\d+)\)/, k => AllyHelp.due(S) && S.allyhelp?.done?.indexOf(+k) === -1 && [...Array(+k).keys()].every(i => S.allyhelp.done.includes(i))],
+    ['get', /^allyHelpGo\((\d+)\)/, k => AllyHelp.payK(S) === +k],
     ['get', /^cloudGo\(/, () => Marks.war()],
+    ['get', 'cloudRankShow(', () => cloudTeamDue()],
     ['get', 'cloudHuntShow(', () => Marks.beasts()],
     ['get', 'rallyJoin(', () => SkyRally.due(S)],
     ['get', /^skinDunSweep\('(\w+)'\)/, k => Marks.sweep(k)],
@@ -167,7 +168,7 @@ const Marks = {
     if (k === 'contest') return Marks.isOpen('contest') && (contestDue(true) || contestDue('Brawl') || contestDue('Hunt') || !!Marks.duel());
     if (k === 'hunt') return NextTask.guardianReady(S);
     if (k === 'realms') return Marks.isOpen('realms') && Realms.list.some(x => !x.gear && !x.paid && Realms.can(S, x.id, Marks.power()));
-    if (k === 'cloud') return Marks.war() || Marks.beasts();
+    if (k === 'cloud') return Marks.war() || Marks.beasts() || cloudTeamDue();
     if (k === 'arcade') return row('arcade');
     return false;
   },

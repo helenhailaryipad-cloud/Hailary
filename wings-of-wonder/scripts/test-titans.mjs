@@ -60,7 +60,8 @@ console.log('PASS: every titan mix fits its tablet with the largest stones of it
   if (T.realmTake(s, L1.e - 1)) fail('paid while the life lives');
   const m = T.realmTake(s, L1.e + 1e3), v = s.titans;
   if (!m || m.length !== 1 || m[0].b !== 'f1' || m[0].k !== 0) fail('one letter for the life');
-  const list = T.lifeList(w.start, 'f1', 0, 5e4, r1.dmg + r2.dmg), me = list.find(x => x.me), P = T.realmPay(T.realmRank(me.rank), 'fallen');
+  const list = T.lifeList(w.start, 'f1', 0, 5e4, r1.dmg + r2.dmg), me = list.find(x => x.me), P = T.realmPay(T.realmPrize(me.rank, 2), 'fallen');
+  if (T.realmPrize(900, 1).top !== 5 || T.realmPrize(900, 2).top !== 3 || T.realmPrize(1, 1).top !== 1 || s.titans.fr.hits[0][4] !== 2) fail('her own effort sets the least she gets');
   const lucky = m[0].lucky ? T.realmLucky.dust : 0;
   if (m[0].rank !== me.rank || v.p.length - n0 !== P.n || v.dust - d0 !== P.dust + lucky || v.p.slice(n0).some(p => p.q !== P.q) || v.frl.rank !== me.rank) fail('life payout wrong');
   if (!T.valid(v) || T.realmTake(s, L1.e + 6e4) || T.realmTake(s, w.end + 864e5)) fail('paid twice');

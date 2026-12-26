@@ -15,6 +15,8 @@
 const AllyHelp = {
   requests: 8,                 // requests on the board a day
   dailyPaid: 5,                // helps a day that pay
+  newcomers: 2,                // the last requests of the board: an ally brings a newcomer to an easy guardian (from hero Lv. `newFrom`); they pay on top of `dailyPaid`
+  newFrom: 40, newPart: .4, newBadges: 1,   // guardians up to 40% of her level, +1 badge: helping somebody weaker is always worth it
   noteBadges: 2,               // Help Badges in each thank-you note (a won, paid help)
   lossBadges: 1,               // consolation badges for a lost, paid help
   heartsWin: 30, heartsLoss: 10,   // intimacy points (100 = one heart)
@@ -31,6 +33,7 @@ const AllyHelp = {
   // the ally's thank-you note (own wording)
   thanks: ['Thank you, friend! With your help I cleared {d} and came home with great rewards.', 'We did it! {d} is cleared, and I could not have done it without you.',
     'Your arrows turned the fight at {d}. Thank you for coming!', 'Cleared {d} at last! Here is a little something to say thanks.'],
+  thanksNew: ['It was my very first {d}. Thank you for not passing by!', 'I was afraid of {d}, and you made it look easy. One day I will help somebody too!'],
   day(now = Date.now()) { return new Date(now).toISOString().slice(0, 10); },
   hash(str) { let h = 2166136261; for (const c of String(str)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16; return h >>> 0; },  // FNV-1a + a final mix (keys that differ only at the end spread over the range)
   frac(str) { return this.hash(str) / 4294967296; },
@@ -51,7 +54,8 @@ const AllyHelp = {
     const pick = order.map(id => [id, this.frac('ahf' + day + id)]).sort((a, b) => (mates.includes(b[0]) - mates.includes(a[0])) || a[1] - b[1]).map(x => x[0]);
     const pool = this.pool(lv, tier), out = [];
     for (let k = 0; k < this.requests; k++) {
-      const id = pick[k % pick.length], d = pool[Math.floor(this.frac('ahd' + day + '#' + k) * pool.length)];
+      const easy = k >= this.requests - this.newcomers && lv >= this.newFrom ? this.dungeons().filter(d => d.recommended <= lv * this.newPart) : [], from = easy.length ? easy : pool;
+      const id = pick[k % pick.length], d = from[Math.floor(this.frac('ahd' + day + '#' + k) * from.length)];
       if (id && d) out.push([id, d.id]);
     }
     return out;
@@ -76,23 +80,29 @@ const AllyHelp = {
     return v.req.map(([id, did], k) => {
       const f = folks.find(x => x.id === id), d = this.dungeon(did);
       const mate = folks.filter(x => x.id !== id)[Math.floor(this.frac('ahm' + v.day + k) * Math.max(1, folks.length - 1))];
-      return { k, id, name: f?.name || id, d, mate: mate?.id, guild: !!s.guild?.members?.includes(id), done: v.done.includes(k), chance: d ? this.chance(lv, d.recommended) : .5 };
+      return { k, id, name: f?.name || id, d, mate: mate?.id, guild: !!s.guild?.members?.includes(id), done: v.done.includes(k), fresh: this.isNew(k, d, lv), chance: d ? this.chance(lv, d.recommended) : .5 };
     }).filter(r => r.d);
   },
-  paidLeft(s, now = Date.now()) { const v = this.state(s, now, ...Object.values(this.ctx())); return Math.max(0, this.dailyPaid - v.done.length); },
+  isNew(k, d, lv) { return !!d && k >= this.requests - this.newcomers && lv >= this.newFrom && d.recommended <= lv * this.newPart; },
+  // paid helps used today (newcomers are extra)
+  used(s, v, lv) { return v.done.filter(k => !this.isNew(k, this.dungeon(v.req[k]?.[1]), lv)).length; },
+  paidLeft(s, now = Date.now()) { const c = this.ctx(), v = this.state(s, now, c.lv, c.tier); return Math.max(0, this.dailyPaid - this.used(s, v, c.lv)); },
+  newLeft(s, now = Date.now()) { const c = this.ctx(); return this.list(s, now, c.lv, c.tier).filter(r => r.fresh && !r.done).length; },
+  // the next request that still pays (newcomers first), -1 = none
+  payK(s, now = Date.now()) { const c = this.ctx(), l = this.list(s, now, c.lv, c.tier).filter(r => !r.done), left = this.paidLeft(s, now); return (l.find(r => r.fresh) || (left > 0 ? l[0] : null) || { k: -1 }).k; },
   // One help: settles at once (the UI plays the fight back). rng() < chance = a win.
   help(s, k, now = Date.now(), rng = Math.random, lv = 1, tier = 1) {
     const v = this.state(s, now, lv, tier), r = this.list(s, now, lv, tier).find(x => x.k === k);
     if (!r || r.done) return null;
-    const paid = v.done.length < this.dailyPaid, win = rng() < r.chance, W = typeof WonderGear !== 'undefined' ? WonderGear : null;
+    const paid = r.fresh || this.used(s, v, lv) < this.dailyPaid, win = rng() < r.chance, W = typeof WonderGear !== 'undefined' ? WonderGear : null;
     v.done.push(k); v.total = Math.min(1e9, v.total + 1); if (win) v.wins = Math.min(1e9, v.wins + 1);
     const out = { k, win, paid, ally: r, gold: 0, items: {}, badges: 0, note: false, hearts: 0 };
     if (!paid) return out;
     if (win) {
-      const sh = this.share(r.d.tier); out.gold = sh.gold; out.items = { ...sh.items }; out.badges = this.noteBadges; out.note = true; out.hearts = this.heartsWin;
+      const sh = this.share(r.d.tier); out.gold = sh.gold; out.items = { ...sh.items }; out.badges = this.noteBadges + (r.fresh ? this.newBadges : 0); out.note = true; out.hearts = this.heartsWin;
       s.gold = (s.gold || 0) + sh.gold; if (W) for (const [id, n] of Object.entries(sh.items)) W.bagAdd(s, id, n);
-      const text = this.thanks[Math.floor(this.frac('aht' + v.day + k) * this.thanks.length)].replace('{d}', r.d.name);
-      if (W) W.mailGift(s, { kind: 'note', title: 'Thank-you Note', from: r.name, text, items: { helpBadge: this.noteBadges } }, now);
+      const said = r.fresh ? this.thanksNew : this.thanks, text = said[Math.floor(this.frac('aht' + v.day + k) * said.length)].replace('{d}', r.d.name);
+      if (W) W.mailGift(s, { kind: 'note', title: 'Thank-you Note', from: r.name, text, items: { helpBadge: out.badges } }, now);
     } else {
       const c = this.consolation(r.d.tier); out.gold = c.gold; out.badges = this.lossBadges; out.hearts = this.heartsLoss;
       s.gold = (s.gold || 0) + c.gold; if (W && this.lossBadges) W.bagAdd(s, 'helpBadge', this.lossBadges);
@@ -101,8 +111,7 @@ const AllyHelp = {
     return out;
   },
   due(s, now = Date.now()) {
-    const c = this.ctx(), v = this.state(s, now, c.lv, c.tier);
-    return v.done.length < this.dailyPaid && v.req.some((x, k) => !v.done.includes(k));
+    return this.payK(s, now) >= 0;
   },
   // ---- Helper's Exchange (daily limits) ----
   shopState(s, now = Date.now()) {
@@ -168,6 +177,7 @@ function allyRules() {
   howPop('Ally Help', [
     [howPic('guardian-t9'), 'Allies ask', `${A.requests} requests a day. No energy needed.`],
     [howPic('forge-helpBadge'), 'Win badges', `First ${A.dailyPaid} a day: gold + ${A.noteBadges} badges.`],
+    [howPic('hud-ally1'), 'Newcomers', `Easy fights on top: ${A.noteBadges + A.newBadges} badges each.`],
     [howPic('help-shop', 'cover'), 'Spend them', "Helper's Exchange restocks every day."]],
     'Helping also raises intimacy with that ally.');
 }
@@ -188,15 +198,15 @@ function showAllyHelp() {
     body = `<div class="ah-banner shop" style="--ah-bg:url('${artPath('help-shop')}')"><div class="ah-hello"><b>Helper's Exchange</b><small>Helping others in battle earns Help Badges!</small><em>Restocks daily · 00:00 UTC</em></div></div>
       <div class="ah-grid">${wares}</div>`;
   } else {
-    const cards = AllyHelp.list(S, Date.now(), c.lv, c.tier).map(r => {
+    const cards = AllyHelp.list(S, Date.now(), c.lv, c.tier).sort((a, b) => (b.fresh - a.fresh) || a.k - b.k).map(r => {
       const pct = Math.round(r.chance * 100), tone = pct >= 70 ? 'ok' : pct >= 45 ? 'mid' : 'low';
       return `<div class="ah-card ${r.done ? 'done' : ''}"><span class="ah-who">${allyFace(r.id)}<i class="ah-ai">AI</i></span>
-        <div class="ah-txt"><b>${esc(r.name)}${r.guild ? ' <small class="ah-gtag">Guild</small>' : ''}</b><small>needs help with</small><strong>T${r.d.tier} ${esc(r.d.boss)}</strong><em>Lv. ${r.d.recommended} · <u class="${tone}">win ${pct}%</u></em></div>
+        <div class="ah-txt"><b>${esc(r.name)}${r.guild ? ' <small class="ah-gtag">Guild</small>' : ''}</b><small>${r.fresh ? `<i class="ah-new">Brings a newcomer · +${AllyHelp.newBadges} badge</i>` : 'needs help with'}</small><strong>T${r.d.tier} ${esc(r.d.boss)}</strong><em>Lv. ${r.d.recommended} · <u class="${tone}">win ${pct}%</u></em></div>
         <span class="ah-boss"><img src="${artPath(r.d.art || r.d.id)}" alt=""></span>
         ${r.done ? '<i class="ah-stamp">Helped</i>' : `<button class="ah-gold" onclick="allyHelpGo(${r.k})">${denPlain}Help</button>`}</div>`;
     }).join('');
     body = `<div class="ah-head"><div class="ah-left"><b>${left}/${AllyHelp.dailyPaid}</b><small>rewarded helps left today</small></div><p>Help an ally clear a guardian: no energy needed. After a win they send a Thank-you Note with ${AllyHelp.noteBadges} Help Badges.</p></div>
-      <div class="ah-list">${cards}</div>${left ? '' : '<p class="ah-note">Today\'s rewarded helps are used. More helps are practice; new requests at 00:00 UTC.</p>'}`;
+      <div class="ah-list">${cards}</div>${left || AllyHelp.newLeft(S) ? '' : '<p class="ah-note">Today\'s rewarded helps are used. More helps are practice; new requests at 00:00 UTC.</p>'}`;
   }
   $('#main').innerHTML = `<section class="ah-room">
     <div class="ah-top"><button class="ah-back" data-back aria-label="Back" onclick="allyBack()">‹</button><h2>Ally Help</h2>
@@ -288,4 +298,4 @@ function allyFinish() {
 }
 function allyAutoStop() { if (allyAutoT) { clearInterval(allyAutoT); allyAutoT = 0; } }
 // the guild Info page button
-function allyHelpButton() { return `<button class="ah-gbtn" onclick="allyHelpOpen('board','cityGuild')">${denPlain}${allyBadgeIcon()}<b>Ally Help</b><small>${AllyHelp.paidLeft(S)}/${AllyHelp.dailyPaid} today</small>${AllyHelp.due(S) ? '<i class="gld-dot"></i>' : ''}</button>`; }
+function allyHelpButton() { return `<button class="ah-gbtn" onclick="allyHelpOpen('board','cityGuild')">${denPlain}${allyBadgeIcon()}<b>Ally Help</b><small>${AllyHelp.paidLeft(S)}/${AllyHelp.dailyPaid} today${AllyHelp.newLeft(S) ? ' · ' + AllyHelp.newLeft(S) + ' newcomers' : ''}</small>${AllyHelp.due(S) ? '<i class="gld-dot"></i>' : ''}</button>`; }
