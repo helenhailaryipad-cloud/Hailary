@@ -149,7 +149,7 @@ const CompUp = {
   backTierStats(skin, t) { const p = this.back.per[this.rarOf(skin)] || {}, o = {}; for (const [k, n] of Object.entries(p)) o[k] = +(n * t).toFixed(2); return t ? o : {}; },
   backWhy(s, skin) {
     if (!WonderGear.ownsCompanionSkin(s, 'back', skin.id)) return 'Activate this look first';
-    if (this.backTier(s, skin.id) >= this.back.max) return 'Highest tier reached';
+    if (this.backTier(s, skin.id) >= this.back.max) return 'Highest tier! Raise another look now';
     if (!this.backEssPts(s) && this.backPts(s, skin.id) < this.backNeed(this.rarOf(skin), this.backTier(s, skin.id))) return 'No Back Accessory essence';
     return '';
   },
@@ -338,9 +338,15 @@ const CompUp = {
   setPct(s, key) { const n = this.setCount(s, key); return this.setTiers.reduce((a, x) => a + (n >= x.n ? x.gear : 0), 0); },
   setGive(s, key) { const n = this.setCount(s, key), o = {}; for (const x of this.setTiers) if (n >= x.n) for (const [k, v] of Object.entries(x.give)) o[k] = (o[k] || 0) + v; return o; },
   make(s, key, t, q, i) { const v = this.state(s); return { u: ++v.uid, k: key, i, t, q, e: 0 }; },
-  // A new piece goes to the companion gear bag; a full bag smelts it at once.
+  // A new piece goes to the companion gear bag. A full bag smelts the weakest spare nobody needs, and the new piece only when it is the weaker one
+  // (2026-12-26: a casual player's bag was full after a week, and from then on every better piece was smelted unseen).
   addPiece(s, p) {
     const v = this.state(s);
+    if (v.bag.length >= this.bagMax) {
+      const better = x => { const w = this.worn(s, x.k)[x.i]; return !w || this.score(x) > this.score(w); }, inv = x => x.a || x.s || x.e;
+      const weak = v.bag.filter(x => !inv(x) && !better(x)).sort((a, b) => this.score(a) - this.score(b))[0];
+      if (weak && (better(p) || this.score(p) > this.score(weak))) this.smelt(s, [weak.u]);
+    }
     if (v.bag.length >= this.bagMax) { WonderGear.bagAdd(s, 'compDust', this.smeltValue(p)); return false; }
     v.bag.push(p); return true;
   },

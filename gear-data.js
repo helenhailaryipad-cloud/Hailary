@@ -657,7 +657,11 @@ function perform(save,uid,action,donors=[]){const eq=state(save);const i=eq.item
  if(target<=maxTier&&target>unlockedTier(save))return {ok:false,error:'T'+target+' unlocks at hero level '+requiredLevel(target)+'.'};
 }if(action==='equip'){const t=catalog[i.template];if(eq.equipped[t.slot]===uid)return {ok:false,error:'Already equipped.'};save.equipment=eq;enhanceMove(eq.items.find(e=>e.uid===eq.equipped[t.slot]),i);eq.equipped[t.slot]=uid;return {ok:true,entry:i}}const price=cost(i,action);if(!price)return {ok:false,error:'This upgrade is already complete.'};if((price.gold||0)>save.gold||materialDefs.some(m=>(price[m.id]||0)>eq.materials[m.id]))return {ok:false,error:'Not enough gold or materials.'};save.equipment=eq;save.gold-=price.gold||0;for(const m of materialDefs)eq.materials[m.id]-=price[m.id]||0;if(action==='enhance')i.enhance++;else if(action==='gem')i.gems++;else if(action==='craft'){const t=catalog[i.template];i.template=t.slot+'-t'+(t.tier+1)}return {ok:true,entry:i}}
 function salvage(save,uid){const eq=state(save),i=eq.items.find(e=>e.uid===uid);if(i?.starter)return {ok:false,error:'Keep your basic equipment set.'};if(i?.stored)return {ok:false,error:'Withdraw this item first.'};if(!i||equipped(eq,uid))return {ok:false,error:'Equipped items cannot be salvaged.'};const t=catalog[i.template];save.equipment=eq;eq.items=eq.items.filter(e=>e.uid!==uid);eq.materials.stone+=3+t.grade*3+i.enhance;eq.materials.shard+=i.stars;eq.materials.gem+=i.gems;save.gold+=50*(t.grade+1);return {ok:true}}
-function addDrop(save,tier=1,slotId=null,rank=0){const eq=state(save);if(eq.items.length>=80){save.equipment=eq;eq.materials.stone+=1;return {converted:true}}const allowed=tiers.filter(t=>t.tier<=tier),t=allowed[allowed.length-1],slot=slots.find(s=>s.id===slotId)||slots[Math.floor(Math.random()*slots.length)],entry={uid:eq.nextId++,template:slot.id+'-t'+t.tier,enhance:0,stars:gearRanks[rank].stars,gems:0};if(rank)entry.rank=rank;save.equipment=eq;eq.items.push(entry);return entry}
+// A full equipment list feeds its weakest food piece (Blue, Purple, 1-Star Orange) to the Maw when the new one is better (2026-12-26: a player who
+// never opened the bag lost every better drop for one crystal).
+const pieceWorth=(tier,rank)=>tier*(1+gearRanks[rank].bonus);
+function makeRoom(save,eq,tier,rank){const food=devourable(save).filter(e=>gearFood(gearRank(e))).map(e=>[pieceWorth(catalog[e.template].tier,gearRank(e)),e.uid]).sort((a,b)=>a[0]-b[0])[0];if(food&&food[0]<pieceWorth(tier,rank))devourGear(save,[food[1]])}
+function addDrop(save,tier=1,slotId=null,rank=0){const eq=state(save);if(eq.items.length>=80){save.equipment=eq;makeRoom(save,eq,tier,rank)}if(eq.items.length>=80){save.equipment=eq;eq.materials.stone+=1;return {converted:true}}const allowed=tiers.filter(t=>t.tier<=tier),t=allowed[allowed.length-1],slot=slots.find(s=>s.id===slotId)||slots[Math.floor(Math.random()*slots.length)],entry={uid:eq.nextId++,template:slot.id+'-t'+t.tier,enhance:0,stars:gearRanks[rank].stars,gems:0};if(rank)entry.rank=rank;save.equipment=eq;eq.items.push(entry);return entry}
 const bossLootTables={
 mistwood:{slots:['bow','boots','bracers'],enhance:1,stars:1,stone:12,shard:3,gem:1,essence:2},
 moonfall:{slots:['crown','necklace','spiritguard'],enhance:1,stars:1,stone:16,shard:4,gem:1,essence:3},
@@ -720,6 +724,8 @@ function bossLoot(save,id,random=Math.random){
   const rank=bossDropRank(random(),bossDropsOf(id)),slot=table.slots[Math.min(table.slots.length-1,Math.max(0,Math.floor(random()*table.slots.length)))],drop=addDrop(save,tier,slot,rank);
   if(drop.converted){converted=true;materials.stone+=1}else entries.push(drop);
  }
+ // with a full list a piece of this very haul may have fed the Maw to make room for a better one
+ for(let i=entries.length-1;i>=0;i--)if(!eq.items.includes(entries[i])){entries.splice(i,1);converted=true}
  entries.sort((a,b)=>gearOrder(gearRank(b))-gearOrder(gearRank(a)));
  const rare=entries.filter(e=>gearRank(e)>=gearCraftFrom).map(e=>({kind:'gear',rank:gearRank(e)}));
  // a full gear list turns each new piece into one crystal (was 5 + 15 a win: the biggest crystal source in the sim)
