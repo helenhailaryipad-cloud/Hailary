@@ -7000,3 +7000,14 @@ User chose painting 2 of three ("the beautiful castle, but the colour is pale: b
   colours of the Home painting she likes: warm cream stone, gentle green, slate blue, muted gold, a third of the flowers, quiet lawn and plaza. This replaces "Liked colours: saturated and bright like v2-day" above. RULE for every scene
   people walk in: its colours follow `yard-bg`, the ground is a quiet even area lighter than the figures, and the hero is found at once: biggest figure, still golden ring of light, name (`.gyp-me`), always in front; others step
   aside (`gypAside`), nobody's words cover her (`gypHides`), smaller towards the back (`gypSize`). Check: squint at the screenshot; if she is not the first thing seen, it is not finished.
+
+## One style for the whole game (2026-12-26)
+User: "everything in one style, all pictures, rooms, attributes: not the same, but one style; not one cartoonish, another too colourful, one with neon colours, another too pale. The colour range is very important. The pond between the houses
+is painted very beautifully, so that is for the whole game." THE SAMPLE IS `yard-bg`: fine painterly storybook rendering, late-afternoon light, cream stone, honey wood, moss green, slate blue, lilac-white clouds, wisteria lilac, muted gold.
+- ~150 backgrounds, halls, banners and mini game covers were repainted from the old picture (layout) + `yard-bg` (style): sources `scripts/art-source/onestyle/<name>.webp`, built by `scripts/build-onestyle.py [names]` over the old names in the same shape
+  (long side 2160; `even` brings the saturation into one band, `fresh` keeps lawns green, not olive). Run it AFTER an older builder that writes the same name, or that builder brings the old picture back.
+- Five shared rooms for every screen that was an empty pale gradient: `room-terrace` (a figure or relic stands there), `room-workshop` (bag, forge, crafting), `room-petgarden` (pets), `room-hall` (lists, shops, books), `room-dusk` (Fashion, Skill, Talents); CSS
+  variables `--rm-*` (`roomArtVars`, app.js). A new screen takes one of them, never a flat blue gradient.
+- CSS "One style" at the end of `stage.css`: room names = one cream-gold ribbon, titles on a painting = one cream Georgia lettering with a plum edge, words that would lie on a painting stand on a small ivory plate, navy became dusk violet. Add new titles
+  / loose words to those lists.
+- RULE for every new picture: give the image model `yard-bg` as the style reference (second image) and name the palette; compare it beside `yard-bg` before release. Kept as they were: title painting, app icon, start sky, `td2-board`, Dragon Merge sky.

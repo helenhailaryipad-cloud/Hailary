@@ -26393,3 +26393,90 @@ html body #stage #main .gyp .yd-proj .den-gold{min-width:112px;min-height:46px;f
 .yd-page.gyp::before{background:linear-gradient(#86a8ea,#b9cef6);filter:none;opacity:1}.yd-page.gyp.eve::before{background:linear-gradient(#8f87d9,#cbb9f0)}
 .gyp .yd-fig.me{z-index:440!important}
 .gyp-say.r{transform:translateX(-84%)}.gyp-say.l{transform:translateX(-16%)}
+
+/* === One style (user, 2026-12-26): "everything in one style, the colours very important; the pond between the houses is painted very beautifully, so for the whole game" ===
+   The sample is the painting `yard-bg`. Rooms that were an empty pale gradient stand in one of five shared painted rooms (`roomArtVars`, art room-*.webp);
+   every room name is the same cream-gold ribbon, every title on a painting the same cream letters with a plum edge. New rooms: use --rm-*, add the title to the lists below. */
+:root{--veil:linear-gradient(#fffaf000,#fffaf000);--ink:#4a3420;--rib:linear-gradient(#fff8e2,#f2d99a)}
+/* figure stands on the terrace */
+html body #stage #main :is(.wg-room,.comp-room.cu-room,.reina-sheet,.tt-room.tt2,.sup-room,.atl-room,.pc-room,.rc-room:has(.rc-top)){background:var(--rm-terrace) 50% 0/cover no-repeat #e6d3bb!important}
+/* things are made, kept and counted */
+html body #stage #main :is(.fg-room,.smith-room,.satchel:not(.well,.soc,.gld,.gw,.sb,.sh,.tw,.duel-room)){background:var(--rm-workshop) 50% 0/cover no-repeat #d9b48c!important}
+/* pets */
+html body #stage #main :is(.spirit-room.den,.mr-room){background:var(--rm-petgarden) 50% 0/cover no-repeat #a9bf77!important}
+/* lists, shops, books */
+html body #stage #main :is(.tp-room,.pt-room,.gs-room,.ah-room,.sch-room,.gd2-room,.ph-room,.mu-room,.gq-room,.ed-room,.tq-room,.bl-room,.skp-room,.hol-room,.ry-room,.al-room,.qj-room,.ti-room,.satchel.soc,.pl-room,.bw-room,.satchel.well-mart,.satchel.well-feat,.satchel.gld.ga-room){background:var(--rm-hall) 50% 0/cover no-repeat #ead9c0!important}
+/* evening: wardrobe, skills */
+html body #stage #main :is(.fashion-showcase.fx-room,.tl-room){background:var(--rm-dusk) 50% 0/cover no-repeat #4a4486!important}
+html body #stage #main :is(.fashion-showcase.fx-room,.tl-room,.tt-room.tt2)::before{background:none!important}
+
+/* room names: one ribbon */
+html body #stage #main#main :is(.wg-ribbon,.ssv-ribbon,.cat-ribbon,.mbl-ribbon,.sl-ribbon,.tm-ribbon,.pc-ribbon,.al-ribbon,.ti-ribbon,.rl-ribbon,.tp-ribbon,.tl-ribbon,.gg-ribbon,.gr-ribbon b,.den-ribbon,.satchel-top>strong,.sup-top>strong,.fx-top>strong,.reina-sheet>header>strong,.comp-top>strong,.fg-title,.tt-head h1,.pl-top h2,.ph-top h2,.gd2-top h2,.sch-top h2,.qj-top h1,.xf-top h1,.hol-top h2,.ry-top h1,.mr-top h2,.atl-top h2,.ed-top h2,.mg-head h1,.gl-top h2){
+  background:var(--rib)!important;color:#6b3f0c!important;-webkit-text-fill-color:#6b3f0c;-webkit-text-stroke:0;font-family:Georgia,serif!important;font-style:normal!important;font-weight:800!important;letter-spacing:0;text-shadow:none!important;filter:none!important;
+  border:0;border-radius:0;clip-path:polygon(0 0,100% 0,calc(100% - 12px) 50%,100% 100%,0 100%);padding:.32em 1.35em .36em .8em!important}
+html body #stage #main#main .gr-ribbon{background:none!important;clip-path:none!important;border:0!important;box-shadow:none!important}
+html body #stage #main#main .tl-ribbon :is(b,i){color:#6b3f0c!important;-webkit-text-fill-color:#6b3f0c;text-shadow:none!important}
+html body #stage #main#main .tl-ribbon i{display:none}
+
+/* titles on a painting: one lettering */
+html body #stage #main#main :is(.vw-title,.ww-title,.ww-title span,.bb-title,.bb-title span,.rk-top h1,.bl-room h1,.bl-room h1 span,.ra-head h1,.th-title b,.rr-title,.tp-banner h1,.well-title,.lr-title b,.cwm-title,.mu-banner h2,.gq-banner h2,.tq-banner h1,.av-top h2,.mi-top h2,.rc-top h2,.gs-top h2,.ah-top h2,.md-banner h2,.soc-banner strong,.skp-title,.hh-title,.sb-title h2,.dfl-title,.pl3-title,.mart-banner h2,.el-title,.gala-head h2,.rc-title,.bk-title,.pairs-lobby>h1){
+  background:none!important;color:#fff4d2!important;-webkit-text-fill-color:#fff4d2;-webkit-text-stroke:0!important;font-family:Georgia,serif!important;font-style:normal!important;font-weight:900!important;letter-spacing:0;filter:none!important;
+  text-shadow:-2px 0 #6b4a70,2px 0 #6b4a70,0 -2px #6b4a70,0 2px #6b4a70,-1.5px -1.5px #6b4a70,1.5px -1.5px #6b4a70,-1.5px 1.5px #6b4a70,1.5px 1.5px #6b4a70!important}
+/* words that would lie on the painting itself stand on a small ivory plate */
+html body #stage #main#main :is(.wg-stage>h2,.wg-stage>.wg-cp,.comp-stage>h2,.reina-sheet>header>h1,.satchel>h1,.loom-info>strong,.loom-info>em,.loom-rate,.loom-work>p,.duel-hero>small,.sup-room>h1,
+ .fg-name,.fg-note,.fg-why,.fg-cost>b,.den-head h2,.den-head h2+small,.den-shophead h2,.den-shophead p,h2.den-name,.den-level>span,.den-exp,.den-stats,.den-body>.den-cost,.den-starup>.den-cost,.den-banner,.den-note,.den-reborn,.den-link,.den-learn>.den-cost,.pe-go>small,.pe-track small,.den-rule,
+ .maw-info h2,.maw-info .maw-stats,.maw-auto,.gb-btn,.reina-display aside button,.mr-name,.mr-win,.pc-note,.pc-why,.pt-rule,.tp-note,.ti-name,.ti-need,.tz-sub,.tz-box,.rl-place,.atl-time,.atl-next,.atl-h,.atl-tier>span,.gs-restock>span:first-child,.gs-head,.gs-note,.skp-theme,.ry-time,.fair-h,.fair-say,.fair-foot,.pl-lead,.tt-count,.bw-result,.bw-skip,.bw-head,.hh-luck,.hh-note,.hh-dw small,.gala-foot,.sch-now,.sup-round small,.rk-pod>b,.rk-pod>span:not([class]),.soc-mailbar,.ed-item>h3,.duel-tool small,.tw-shop,.tw-side,.gm-note,.gd2-head){
+  background:#fffaeef0!important;border-radius:.7em;padding:.16em .7em!important;text-shadow:none!important;filter:none!important;box-shadow:0 0 0 1px #d9b56a55}
+html body #stage #main#main :is(.fg-note,.fg-name,.fg-why,.loom-info>strong,.loom-info>em,.loom-rate,.den-body>.den-cost,.den-banner,.den-note,.mr-win,.pc-note,.pc-why,.pt-rule,.tp-note,.atl-time,.atl-next,.atl-h,.gs-head,.gs-note,.ry-time,.fair-h,.fair-say,.fair-foot,.pl-lead,.bw-result,.hh-note,.gala-foot,.rl-place,.ti-name,.ti-need,.sup-room>h1,.tz-sub){width:fit-content;max-width:94%;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box}
+html body #stage #main#main :is(.gs-head,.gs-note,.ed-item>h3){margin-left:0!important}
+html body #stage #main#main :is(.den-side,.den-rounds,.soc-actions) button span,html body #stage #main#main .den-rec,html body #stage #main#main .rl-side .rl-ic span{text-shadow:none!important}
+html body #stage #main#main .den-side button,html body #stage #main#main .den-rec,html body #stage #main#main .den-rounds span button{background:#fffaeee6!important;border-radius:.8em!important;box-shadow:0 0 0 1px #d9b56a55;padding:.3em .35em!important}
+/* wardrobe and skills: dusk violet instead of navy */
+html body #stage #main#main .fx-room .fx-panel{background:linear-gradient(#6a62a8f0,#564f94f0)!important;border-color:#d9c08a99}
+html body #stage #main#main .fx-room .fx-grid{background:#5a5298f0!important}
+html body #stage #main#main .fx-room .fx-tabs button{background:#48417f;border-color:#a79ddb88}
+html body #stage #main#main .fx-room .fx-tabs button[aria-pressed=true]{background:linear-gradient(#7a72ba,#5a5298)!important}
+html body #stage #main#main .fx-room .fx-nav,html body #stage #main#main .tl-room .tl-pages{background:linear-gradient(#4b4486,#3d376f)!important}
+html body #stage #main#main .fx-room .fx-nav button:not([aria-current]){background:#5a5298!important;border-color:#d9c08a88!important}
+html body #stage #main#main .fx-room .fx-theme{background:#4b4486e6}
+html body #stage #main#main .fx-room .fx-wallet{background:#fffaeef2!important;border-color:#d9b56a88!important}html body #stage #main#main .fx-room .fx-wallet b{color:#4a3420!important;text-shadow:none!important}
+html body #stage #main#main .fx-room .fx-round small,html body #stage #main#main .tl-bar p,html body #stage #main#main .tl-rule{text-shadow:none!important;background:#4b4486d9;border-radius:.7em;padding:.15em .6em}
+html body #stage #main#main .tl-room .tl-pages button.on{background:linear-gradient(#fff8e2,#f2d99a)!important;color:#6b3f0c!important;box-shadow:none}
+html body #stage #main#main .fg-room .fg-nav{background:linear-gradient(#fffaf0,#f6ead0)!important}
+html body #stage #main#main .pt-room .pt-strip button{background-color:#fffaeef2;opacity:1}
+html body #stage #main#main :is(.ed-item,.skp-row>div){--x:0}
+html body #stage #main#main .bw-top h1{background:#fffaeef0!important;border-radius:.6em;padding:.15em .8em;text-shadow:none!important;width:fit-content}
+html body #stage #main#main :is(h2.den-name,.satchel>h1){width:fit-content;max-width:96%;margin-inline:auto!important;justify-self:center}
+html body #stage #main#main .bw-skip{align-self:center;height:auto;min-height:0}
+html body #stage #main#main .mr-room{padding-bottom:22px}html body #stage #main#main .atl-room{padding-bottom:14px}
+/* Blossom Vow, the bakery, Ranking Rush: the paintings are calm now, so no milky veil over them; bars in dusty rose and plum */
+html body #stage #main#main .vw-room::before{background:linear-gradient(#fff0 45%,#fff6ee99)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body #stage #main#main .ck-room::before{background:none!important}
+html body #stage #main#main .rr-room::before{background:linear-gradient(#fff0 45%,#fff8e899)!important}
+html body #stage #main#main .vw-card h3{background:linear-gradient(90deg,#8d6a9c,#b391bd)!important}
+html body #stage #main#main .vw-cbody,html body #stage #main#main .vw-card{background:#fffaf2!important}
+html body #stage #main#main .vw-ribbon,html body #stage #main#main .vw-tag{background:linear-gradient(#d796a8,#b86f86)!important}
+html body #stage #main#main .vw-help{background:#fffaee!important;color:#6b3f0c!important;border-color:#d9b56a!important}
+html body #stage #main#main .vw-subs button{background:linear-gradient(#f3eafa,#d9c8ea)!important;color:#4e3568!important;text-shadow:none!important;box-shadow:0 0 0 1px #b8a0cc!important}
+html body #stage #main#main .vw-chip,html body #stage #main#main .vw-top>span{background:#fffaeef0!important;color:#4a3420!important;text-shadow:none!important}
+.c-b{background:linear-gradient(#8fb2d8,#5d83b4)}.c-p{background:linear-gradient(#b79ad2,#8767ab)}.c-o{background:linear-gradient(#e0b073,#bd7f43)}
+html body #stage #main#main .hol-room{--h1:#a8564f;--h2:#5d8160}
+html body #stage #main#main .hol-room .hol-tabs button.on{background:linear-gradient(#fff3cf,#eccb7c)!important;border-color:#d9b56a!important;color:#6b3f0c!important}
+/* Elite Sale lower tabs: lilac pills like everywhere */
+html body #stage #main#main .el-nav button:not([aria-current]):not(.on):not([data-back]){background:linear-gradient(#f3eafa,#d9c8ea)!important;color:#4e3568!important;text-shadow:none!important;border-radius:999px!important}
+html body #stage #main#main .vw-chip b{color:#4a3420!important}
+html body #stage #main#main .vw-bhead{background:linear-gradient(#a5708a,#80546c)!important}
+html body #stage #main#main .vw-wallet>span,html body #stage #main#main .vw-count{background:#fffaeef0!important;color:#4a3420!important;text-shadow:none!important;box-shadow:0 0 0 1px #d9b56a66}
+html body #stage #main#main .bw-spinbar .bw-skip{max-height:36px;padding:.2em .6em!important;display:inline-flex;align-items:center;gap:.35em}
+/* last flat blue rooms */
+html body:is([data-screen=quests],[data-screen=settings],[data-screen=expLobby]) #stage #main#main{background:var(--rm-hall) 50% 0/cover no-repeat #ead9c0!important}
+html body:is([data-screen=quests],[data-screen=settings],[data-screen=expLobby]) #stage #main#main .qj-room{background:none!important}
+html body #stage #main#main :is(.gp-room,.zc-room,.mi-room){background:var(--rm-hall) 50% 0/cover no-repeat #ead9c0!important}
+html body #stage #main#main .gl-room{background:var(--rm-terrace) 50% 0/cover no-repeat #e6d3bb!important}
+html body #stage #main#main .bb-lobby::after{background:linear-gradient(#fff0 55%,#fff6e266)!important}
+html body #stage #main#main .duel-hero>small{width:fit-content;justify-self:center;margin-inline:auto}
+html body #stage #main#main .gv-line,html body #stage #main#main .bb-tools button span{background:#fffaeef0;border-radius:.7em;padding:.16em .7em;width:fit-content;margin-inline:auto;text-shadow:none!important;color:#4a3420!important}
+html body #stage #main#main .md-strip button.on,html body #stage #main#main .md-strip button.on small{background-color:#f2d07c!important;color:#5a3410!important}
+html body #stage #main#main .md-strip button.on{background:linear-gradient(#fff3cf,#eccb7c)!important}html body #stage #main#main .md-strip button.on small{background:none!important}
+html body #modal#modal:has(.cloud-city){background:linear-gradient(#fffdf6,#fbf1dc)!important}
+html body[data-screen=jungle] #stage #main#main{background:var(--rm-terrace) 50% 0/cover no-repeat #e6d3bb!important}
