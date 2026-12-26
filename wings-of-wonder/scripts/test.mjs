@@ -162,7 +162,7 @@ vm.runInContext(`{const G=Garden,s=defaults(),t=Date.UTC(2026,10,27,8);s.gold=10
  G.collectShop(w,'mill',t0+7*60e3);if(G.have(w,'flour')!==3)throw Error('Collect rest');
  if(G.buyShop(w,'bakery'))throw Error('Bakery needs garden level');v.exp=200;if(!G.buyShop(w,'bakery')||!G.make(w,'bakery',0,t0))throw Error('Bread');
  const b=G.board(w,t0);if(b.length!==6||b.some(o=>!Object.keys(o.need).length))throw Error('Order board');
- v.store.egg=50;v.store.flour=50;v.feed.wheat=50;const o=b.find(x=>G.canDeliver(w,x,t0));if(o){const g0=w.gold,i=b.indexOf(o);if(!G.deliver(w,i,t0)||w.gold!==g0+o.gold||v.orders[i].at!==t0+120e3)throw Error('Deliver')}
+ v.store.egg=50;v.store.flour=50;v.feed.wheat=50;const o=b.find(x=>G.canDeliver(w,x,t0));if(o){const g0=w.gold,i=b.indexOf(o);if(!G.deliver(w,i,t0)||w.gold!==g0+G.orderPay(w,o,t0).gold||v.orders[i].at!==t0+120e3)throw Error('Deliver')}{let pr=0;const tn=Date.now(),p0=w.scales||0;for(let k=0;k<9;k++){v.orders[0]={need:{egg:1},gold:60,gexp:4,prisms:10,at:tn};v.store.egg=9;pr+=G.deliver(w,0,tn).prisms}if(pr!==G.orderPrisms*10||(w.scales||0)-p0!==pr||!G.valid(v)||G.prismLeft(w,tn+864e5)!==G.orderPrisms)throw Error('Prism orders a day '+pr)}
  const g1=w.gold;if(G.sell(w,'flour',2)!==24||w.gold!==g1+24)throw Error('Sell');
  if(!G.valid(v)||G.valid({...v,store:{nope:1}})||!valid(JSON.parse(JSON.stringify(w))))throw Error('Workshop save');}
  if(!G.valid(s.garden)||G.valid({...s.garden,farm:[{k:'cow',at:1}]}))throw Error('Farm save order');
@@ -3151,9 +3151,10 @@ const r=P.send(s,'wingPlume',12,T);if(!r.ok||r.to!==1||WonderGear.bagCount(s,'wi
 for(let k=0;k<4;k++)P.send(s,'wingPlume',1,T);if(P.send(s,'wingPlume',1,T).ok||!P.send(s,'wingPlume',1,T+864e5).ok)throw Error('parcels a day');
 const ro={active:1,slots:[]};P.postAdd(ro,1,{id:'wingPlume',n:12,from:'Reina',at:T});P.postAdd(ro,1,{id:'wingPlume',n:3,from:'Reina',at:T});const t=defaults();normalizeAdventure(t);const b0=WonderGear.bagCount(t,'wingPlume');
 if(P.post(ro,1).length!==1||P.postTake(t,ro,1).length!==1||WonderGear.bagCount(t,'wingPlume')-b0!==15||P.post(ro,1).length)throw Error('post');
+for(let d=0;d<40;d++){s.pact.p='nyra';for(const x of P.offers(s,T+d*864e5)){const a=P.exCost[x.want]*x.n,b=P.exCost[x.give]*x.m;if(!(a>0&&b>0)||b>a*1.6||a>b*1.6)throw Error('swap worth '+JSON.stringify(x))}}
 s.pact.p='nyra';const o=P.offers(s,T);if(o.length!==P.exTrades||JSON.stringify(o)!==JSON.stringify(P.offers(s,T+1000)))throw Error('offers seeded');
 WonderGear.bagAdd(s,o[0].want,o[0].n);const g0=WonderGear.bagCount(s,o[0].give),w0=WonderGear.bagCount(s,o[0].want);
-if(!P.trade(s,0,T).ok||P.trade(s,0,T).ok||WonderGear.bagCount(s,o[0].give)-g0!==(o[0].give===o[0].want?0:o[0].n))throw Error('trade once');
+if(!P.trade(s,0,T).ok||P.trade(s,0,T).ok||WonderGear.bagCount(s,o[0].give)-g0!==o[0].m)throw Error('trade once');
 if(!valid(s)||P.valid({...s.pact,ex:{d:1,n:9,t:[]}}))throw Error('exchange save');}`,context);
 console.log('PASS: Friendship Exchange: parcels to her own hero (5 a UTC day, roster post, collect), no paid showpieces, seeded daily swaps with an AI friend once each');
 vm.runInContext(`{const P=Pact,s=defaults();normalizeAdventure(s);const T=Date.UTC(2026,11,17,10);

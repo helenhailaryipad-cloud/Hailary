@@ -115,6 +115,11 @@ const Garden = {
     ] },
   ],
   queue: 3, orderSlots: 6, orderWait: 2 * 60e3,
+  // Economy pass 2026-12-26: `orderPrisms` prism orders a UTC day pay their prisms (turning the board over had no end), and the gold of an order grows with
+  // the hero (`orderGrow` levels = once more its worth), or a day's cooking is worth nothing beside one dungeon
+  orderPrisms: 2, orderGrow: 100,
+  prismLeft(s, now = Date.now()) { const t = Garden.state(s, now).today; return Math.max(0, Garden.orderPrisms - (t.p || 0)); },
+  orderPay(s, o, now = Date.now()) { const lv = globalThis.WonderProgress?.level ? WonderProgress.level(s.xp || 0) : 1; return { gold: Math.round((40 + (o.gold - 40) * (1 + lv / Garden.orderGrow)) * (1 + Garden.perk(s, 'orders'))), prisms: o.prisms && Garden.prismLeft(s, now) ? o.prisms : 0 }; },
   have(s, id) { const v = Garden.state(s); return Garden.feeds.some(f => f.id === id) ? v.feed[id] || 0 : v.store[id] || 0; },
   take(s, id, n) { const v = Garden.state(s), box = Garden.feeds.some(f => f.id === id) ? v.feed : v.store; box[id] = (box[id] || 0) - n; },
   put(s, id, n) { const v = Garden.state(s), box = Garden.feeds.some(f => f.id === id) ? v.feed : v.store; box[id] = (box[id] || 0) + n; },
@@ -157,9 +162,9 @@ const Garden = {
   deliver(s, i, now = Date.now()) {
     const v = Garden.state(s, now), o = Garden.board(s, now)[i]; if (!o || now < o.at || Object.entries(o.need).some(([k, n]) => Garden.have(s, k) < n)) return null;
     for (const [k, n] of Object.entries(o.need)) Garden.take(s, k, n);
-    const gold = Math.round(o.gold * (1 + Garden.perk(s, 'orders')));
-    s.gold += gold; s.scales = (s.scales || 0) + o.prisms; v.exp += o.gexp; v.odone++;
-    v.orders[i] = { ...Garden.newOrder(s, v.oseq++, now), at: now + Garden.orderWait }; return { ...o, gold };
+    const { gold, prisms } = Garden.orderPay(s, o, now); if (prisms) v.today.p = (v.today.p || 0) + 1;
+    s.gold += gold; s.scales = (s.scales || 0) + prisms; v.exp += o.gexp; v.odone++;
+    v.orders[i] = { ...Garden.newOrder(s, v.oseq++, now), at: now + Garden.orderWait }; return { ...o, gold, prisms };
   },
   skipOrder(s, i, now = Date.now()) { const v = Garden.state(s, now); Garden.board(s, now); if (!v.orders[i] || now < v.orders[i].at) return false; v.orders[i] = { ...Garden.newOrder(s, v.oseq++, now), at: now + Garden.orderWait }; return true; },
   canDeliver(s, o, now = Date.now()) { return now >= o.at && Object.entries(o.need).every(([k, n]) => Garden.have(s, k) >= n); },
@@ -282,7 +287,7 @@ const Garden = {
       && (v.feed === undefined || !!v.feed && typeof v.feed === 'object' && Object.entries(v.feed).every(([k, n]) => Garden.feeds.some(x => x.id === k) && int(n)))
       && (v.exp === undefined || int(v.exp)) && (v.harvests === undefined || int(v.harvests))
       && (v.got === undefined || Array.isArray(v.got) && v.got.every(i => int(i) && i < Garden.chests.length) && new Set(v.got).size === v.got.length)
-      && (v.today === undefined || !!v.today && /^\d{4}-\d{2}-\d{2}$/.test(v.today.d) && int(v.today.water) && Array.isArray(v.today.friends) && v.today.friends.length <= Garden.friendDaily)
+      && (v.today === undefined || !!v.today && /^\d{4}-\d{2}-\d{2}$/.test(v.today.d) && int(v.today.water) && (v.today.p === undefined || int(v.today.p)) && Array.isArray(v.today.friends) && v.today.friends.length <= Garden.friendDaily)
       && (v.cook === undefined || !!v.cook && typeof v.cook === 'object' && int(v.cook.exp) && v.cook.exp <= 1e9)
       && (v.buffs === undefined || !!v.buffs && typeof v.buffs === 'object' && !Array.isArray(v.buffs) && Object.entries(v.buffs).every(([k, t]) => Garden.buffKinds().includes(k) && int(t) && t <= 1e15))
       && (v.pets === undefined || Array.isArray(v.pets) && new Set(v.pets).size === v.pets.length && v.pets.every(id => !!Garden.pet(id)))
@@ -454,9 +459,9 @@ function gdOrders(v, now) {
   const cards = board.map((o, i) => {
     if (now < o.at) return `<div class="gd-order wait"><img src="${gdArt('board')}" alt=""><small>New order in</small><b data-job="${o.at}">${gdClock(o.at - now)}</b></div>`;
     const ok = Garden.canDeliver(S, o, now);
-    return `<div class="gd-order ${ok ? 'ready' : ''}"><div class="gd-needs">${gdNeed(o.need)}</div><div class="gd-pay"><span>${uiIcon('gold')}${fmt(o.gold)}</span><span>${wico('sprout')} +${o.gexp}</span>${o.prisms ? `<span><img src="${artPath('ui-prism')}" alt="">${o.prisms}</span>` : ''}</div><div class="gd-obtns"><button class="gd-mini2" ${ok ? '' : 'disabled'} onclick="gardenDeliver(${i})">${denPlain}Deliver</button><button class="gd-skip" onclick="gardenSkipOrder(${i})" title="Swap for another order">${denPlain}↻</button></div></div>`;
+    const pay = Garden.orderPay(S, o); return `<div class="gd-order ${ok ? 'ready' : ''}"><div class="gd-needs">${gdNeed(o.need)}</div><div class="gd-pay"><span>${uiIcon('gold')}${fmt(pay.gold)}</span><span>${wico('sprout')} +${o.gexp}</span>${pay.prisms ? `<span><img src="${artPath('ui-prism')}" alt="">${pay.prisms}</span>` : ''}</div><div class="gd-obtns"><button class="gd-mini2" ${ok ? '' : 'disabled'} onclick="gardenDeliver(${i})">${denPlain}Deliver</button><button class="gd-skip" onclick="gardenSkipOrder(${i})" title="Swap for another order">${denPlain}↻</button></div></div>`;
   }).join('');
-  return `${gdStoreStrip(v)}<div class="gd-workscroll"><p class="gd-ohead">Order Board · ${v.odone} delivered · every 5th order pays prisms</p><div class="gd-orders">${cards}</div></div>`;
+  return `${gdStoreStrip(v)}<div class="gd-workscroll"><p class="gd-ohead">Order Board · ${v.odone} delivered · ${Garden.prismLeft(S) ? `${Garden.prismLeft(S)} more with prisms today` : 'prisms again tomorrow'}</p><div class="gd-orders">${cards}</div></div>`;
 }
 function gardenShopBuy(id) { if (!Garden.buyShop(S, id)) { toast('Not enough gold'); return; } save(); wallet(); showGarden(); }
 function gardenMake(id, r) { if (!Garden.make(S, id, r)) { toast('Not enough goods'); return; } save(); showGarden(); }

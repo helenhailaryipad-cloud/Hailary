@@ -7028,3 +7028,15 @@ No AI neighbour with her own name stands on the islands (user photo: her hero Wr
 ## Read first, think, then do (user, 2026-12-26)
 "First read what I write, then do; otherwise you do it and redo it a million times. Think first, then do." RULE: before changing how something looks, look at it on the real screen and ask whether it is needed there at all (removing is often the answer,
 not making it smaller); decide on ONE solution, then release once. When the wish is open ("think how"), describe the idea in two sentences first instead of releasing a guess.
+
+## Economy with the peaceful half of the game (2026-12-26)
+User: "how do we calculate everything we added last: gardens, houses, exchange; let's do the economy". The bot never played any of it. `scripts/sim-life.js` (loaded by sim-economy.mjs, runs after `simDaily`) now does: Sky
+Garden, Home (gifts, project, furniture), quiz, Gathering, Ally Help + badge shop, mentor, guild feast / deeds / castle, holiday fairs. Flags `--nolife` (without it), `--spin=<min>` (turns the Order Board that long a day),
+`--alts=<n>` (n more heroes of hers, half a day each, who hand every material over). A new peaceful system: add it there.
+- Measured, 90 days: these things are 11-13% of the gold of an active player (17% of a light one), ~4% of the Moon Pearls, ~10% of the free prisms; power on day 90 +14% (full) / +28% (half) / +48% (light), levels +4 ... +24: whoever
+  plays quietly falls behind less. One run differs from another by about 15% (gacha luck).
+- What things cost in days of income (light / half / full: gold 186k / 337k / 411k, pearls 2.9k / 11.7k / 14k, prisms 34 / 115 / 131 a day): a holiday set (~30k pearls) 10 / 2.6 / 2 days, a prism set (~780) 23 / 7 / 6, all three gold sets
+  half a day. All 24 animals and workshops 342k gold. RULE for a new price: count it in days of income of these three players; a holiday thing must be within reach of the light one before the holiday ends.
+- Another own hero who gives everything away adds about a quarter of power, a second one hardly more: no limit needed for own heroes.
+- Fixed: prisms of the Order Board had no daily end (turn it over, deliver, again): `orderPrisms` 2 a UTC day (`today.p`). Orders pay by hero level (`orderPay`, `orderGrow` 100): 3-6% of the day's gold instead of nothing.
+  Friend swaps and the friend's daily gifts went piece for piece although an Ascension Shard is worth twenty Pet Treats: they go by worth now (`Pact.exCost`, from the General Store's Materials prices; offers {n, m}).
