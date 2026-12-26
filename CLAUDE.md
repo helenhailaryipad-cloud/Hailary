@@ -6857,3 +6857,6 @@ Bots of four kinds, 85 days. Companions level up every day for everybody who pla
   Stones (200 seals, 7 a week) and Pet Treats x5 (60 seals, 10 a week), "Buy n" takes all at once; item cards name the Talent Shop. Days without growth of the three lead pets: casual 15 -> 1, visitor grows on every visit; pet Lv. on day 85: casual
   56 -> 80, visitor 15 -> 31. The free Back Accessory look reaches its last tier around day 55; the reason line then says to raise another look.
 The sim bot now smelts companion spares, raises Back Accessory tiers and buys in the Talent Shop. Placeholders.
+
+## No subscriptions (user, 2026-12-26)
+"I never take auto-renewals or paid subscriptions in games: either a one-time purchase or nothing; though some people like them." Every paid offer in the game is a one-time purchase; never add auto-renewing ones without her asking.
