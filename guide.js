@@ -72,7 +72,7 @@ const Guide = {
       { name: 'Gathering', pic: 'gather-icon', go: "go('gathering')", text: 'Sit with friends at 20:00 for EXP.' }
     ] },
     { id: 'guild', name: 'Guild', pic: 'hud-clan', line: 'Guildmates make you stronger together.', cards: [
-      { name: 'Guild', pic: 'hud-clan', u: 'guild', go: "go('cityGuild')", text: 'Join a guild: sign in and donate.' },
+      { name: 'Guild', pic: 'hud-clan', u: 'guild', go: "go('cityGuild')", text: 'Join a guild and build its castle.' },
       { name: 'Academy', pic: 'drawer-clan', u: 'guild', go: "guildPage='Academy';go('cityGuild')", text: 'Contribution buys lasting stats.' },
       { name: 'Guild Beast', pic: 'hud-siege', u: 'guild', go: "guildPage='Beast';go('cityGuild')", text: 'Three attacks a day; reward by damage.' },
       { name: 'Guild Quests', pic: 'gquest-board', wide: 1, u: 'guild', go: "go('guildQuests')", text: 'Daily quests and Activity chests.' },
