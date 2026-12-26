@@ -3761,3 +3761,24 @@ vm.runInContext(`{ // Pet Siege, Resource Realms and Star Duel never lead into a
  for(let c=0;c<5;c++)for(let s=0;s<5;s++)S.siege.hp[c+':'+s]=0;if(NextTask.doable(S,{id:'siege'}))throw Error('Nothing left to besiege');
  console.log('PASS: Star Duel, Resource Realms and Pet Siege: every match can be fought, the group stage is in reach, only possible realms and one siege target are marked.');
 }`,context);
+vm.runInContext(`{ // Friendship Warehouse: equipment, clear reasons, Give everything (2026-12-26)
+ const P=Pact,G=WonderGear,s=defaults(),now=Date.now();s.pact={p:'hero1',at:now,done:[0],chest:0,coin:0,own:{},wk:0,b:{},ann:0};
+ const e=G.state(s);s.equipment=e;const x=G.addDrop(s,5,'bow',3);x.enhance=7;const w=P.whEmpty(),worn=e.equipped.bow;
+ if(P.whStoreEq(s,w,worn,'R').ok)throw Error('Worn gear stays');if(!P.whStoreEq(s,w,x.uid,'R').ok||w.eq.length!==1||w.eq[0].uid!==undefined||e.items.some(i=>i.uid===x.uid))throw Error('Equipment in');
+ if(P.whClean(JSON.parse(JSON.stringify(w))).eq.length!==1||P.whClean({eq:[{template:'nope'},{...w.eq[0],enhance:9999}]}).eq.length)throw Error('Only real pieces');
+ const t=defaults();t.equipment=G.state(t);if(!P.whTakeEq(t,w,0,'A').ok||!t.equipment.items.some(i=>i.enhance===7&&i.template===x.template&&i.uid>0)||!valid(t))throw Error('Equipment out');
+ while(t.equipment.items.length<P.gearMax)G.addDrop(t,1,'bow',1);w.eq.push({template:'bow-t1',enhance:0,stars:0,gems:0});const full=P.whTakeEq(t,w,0,'A');if(full.ok||!full.why.includes('80'))throw Error('Full equipment says why');
+ // everything in one go: nothing lost, bound items and gold stay
+ const a=defaults();a.gold=777;a.bag={wingPlume:300,petTreat:5,museCard0:2};a.vault={'i:wingPlume':20,'m:stone':9};const q=G.state(a);a.equipment=q;q.materials.stone=50;for(let k=0;k<30;k++)G.addDrop(a,4,'boots',2);const n0=q.items.length;
+ const cp=JSON.parse(JSON.stringify(a)),g=P.giftPack(a,false),c=P.giftCount(g);
+ if(g.it.wingPlume!==320||g.mt.stone!==59||a.bag.museCard0!==2||g.it.museCard0||a.gold!==777||c.eq!==n0-10||q.items.length!==10||!valid(a))throw Error('Give everything '+JSON.stringify(c));
+ const gw=P.giftPack(cp,true);if(gw.eq.length<c.eq||!valid(cp))throw Error('With the worn gear');
+ const r={active:0,slots:[{},{},null],gift:{1:[{from:'Summer',slot:0,at:1,w:JSON.parse(JSON.stringify(g))}]}},box=P.gifts(r,1);if(box.length!==1||P.gifts(r,0).length)throw Error('Parcel');
+ const b=defaults();b.equipment=G.state(b);const p0=G.bagCount(b,'wingPlume'),m0=b.equipment.materials.stone,h0=b.equipment.items.length;if(P.giftTake(b,box[0].w)!==0||G.bagCount(b,'wingPlume')!==p0+320||b.equipment.materials.stone!==m0+59||b.equipment.items.length!==h0+c.eq||!valid(b))throw Error('Collected');
+ const f=defaults();f.equipment=G.state(f);while(f.equipment.items.length<75)G.addDrop(f,1,'bow',1);const w2=JSON.parse(JSON.stringify(g)),left=P.giftTake(f,w2);if(f.equipment.items.length!==80||w2.eq.length!==c.eq-5||left!==w2.eq.length||G.bagCount(f,'wingPlume')<320)throw Error('What does not fit waits');
+ // the comparison test keeps heroes apart for thirty days, then it opens by itself
+ const z=defaults();z.test={m:'free',b:0,at:now};if(!P.testShut(z,now)||P.testShut(z,now+30*864e5)||P.testShut(defaults(),now))throw Error('Test end');
+ // ending a friendship with a very full warehouse never overflows the mail box
+ const y=defaults(),big=P.whEmpty();for(const it of G.bagItems.filter(i=>P.exOk(i.id)).slice(0,60))big.it[it.id]=3;const id0=Object.keys(big.it)[0],had=G.bagCount(y,id0),ret=P.whReturn(y,big);if(ret.letters.length||G.bagCount(y,id0)!==had+3)throw Error('Straight into the bag');
+ console.log('PASS: Friendship Warehouse holds equipment, says why it refuses, and Give everything moves a whole bag without losing a thing.');
+}`,context);

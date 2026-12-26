@@ -6838,3 +6838,13 @@ are fine, the gear halls always have a boss she can beat. Changed:
 User's decision the same day ("add floors and make the Pet Siege rivals stronger"): the resource realms have THIRTY floors (ten were done in 6-19 days): 11-30 climb `lateStep` 45 hero levels each (`Realms.floorLv`, last ones Lv. 1000-1140) and pay half a step
 more each (`rlPay`, floor 30 = about twice floor 10); a daily player stands on floor ~17 after two weeks, ~24 after two months. `Realms.fresh` = a boss of that floor she has not beaten yet and can beat: only then the next floor is offered, else the best one.
 Pet Siege: AI scores up to 2,680 (`aiTop`, `aiExp`), the other factions 3,000-5,800 (`facLow`, `facTop`): two attacks a day end around place 10, every pet every day around 1-4. Defenders themselves are unchanged. Placeholders.
+
+## Refusals say why and until when; Equipment and Give everything in the Friendship Warehouse (2026-12-26)
+User about the reference ("The X-server marriage warehouse has not been opened yet. Please stay tuned"): "what does stay tuned mean, how many days, hours? It misleads the player." RULE: every refusal names the reason and, if waiting helps,
+the exact day or time left; never "stay tuned", "not available yet", "coming soon". And: "not piece by piece where there are 300 of them, all at once".
+- Friendship Warehouse tab Equipment (`w.eq`, `Pact.whStoreEq / whTakeEq`, spare pieces only, enhancement and gems stay, `WonderGear.pieceOk` checks them). Full warehouse / full bags name their limit and what to do.
+- Give everything (`Pact.giftPack / giftTake`, UI `pcGive*`, Friendship -> Exchange): one parcel to another of her OWN heroes, no friendship and no waiting: every bag and Warehouse stack, forge materials, spare equipment, companion gear, card
+  copies, spare Star Rites copies, optionally the worn gear. Stays: gold, pearls, prisms, pets, outfits, levels, bound items. It waits in the roster (`r.gift[slot]`) until collected; until then "Take it back". What does not fit stays in the
+  parcel. The parcel is written and read back BEFORE the giver's save changes. The receiver needs Friendship open (Lv. 200).
+- Test heroes (`S.test`) stay apart for `Pact.testDays` 30 days from the mark, then the exchange opens by itself (`testShut`, on the test server never); the partner list and Exchange say so with the date (`pcShutLine`), before the hero was
+  just missing from the list. A warehouse her other hero cannot open yet says so (`pcWhOtherLine`). Before real players: decide whether moving everything between own heroes needs a limit.
