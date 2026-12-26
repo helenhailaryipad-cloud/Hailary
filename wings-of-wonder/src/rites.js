@@ -1113,7 +1113,7 @@ function riteFeedKey(w) { return w ? w.t + ':' + w.name + ':' + w.kind : ''; }
 function riteFeedStrip(where) {
   const w = Rites.feed(S, Date.now(), 1)[0];
   const tag = where === 'altar' ? 'button' : 'div';
-  return `<${tag} class="rite-feed rf-${where} ${w && (w.kind === 'wings' || w.kind === 'ultra' || w.kind === 'pet') ? 'big' : ''}" data-rite-feed="${riteFeedKey(w)}" onclick="event.stopPropagation();riteFeedPop()" role="button" aria-label="Lucky winners">${tag === 'button' ? denPlain : ''}<i class="rf-horn">📣</i><span class="rf-win">${riteFeedLine(w)}</span></${tag}>`;
+  return `<${tag} class="rite-feed rf-${where} ${w && (w.kind === 'wings' || w.kind === 'ultra' || w.kind === 'pet') ? 'big' : ''}" data-rite-feed="${riteFeedKey(w)}" onclick="event.stopPropagation();riteFeedPop()" role="button" aria-label="Lucky winners">${tag === 'button' ? denPlain : ''}<i class="rf-horn">${wico('horn')}</i><span class="rf-win">${riteFeedLine(w)}</span></${tag}>`;
 }
 function riteFeedTick() {
   const els = document.querySelectorAll('[data-rite-feed]'); if (!els.length || typeof S === 'undefined') return;

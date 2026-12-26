@@ -35,7 +35,7 @@ const FAM_KID_TXT = { blocks: 'simple pieces, the board never fills up', petal: 
 function familyBar(game) {
   const on = Family.kid(game);
   return `<div class="fam-bar"><button class="fam-kid ${on ? 'on' : ''}" onclick="familyKid('${game}')" aria-pressed="${on}">${denPlain}<i>${wico('bear')}</i><span><b>Kid mode</b><small>${on ? 'On · ' + FAM_KID_TXT[game] : 'Off'}</small></span><em class="fam-sw"></em></button>
-    <button class="fam-duo" onclick="familyDuoPop('${game}')">${denPlain}<i>👫</i><span><b>Play together</b><small>Two players, one iPad</small></span></button></div>`;
+    <button class="fam-duo" onclick="familyDuoPop('${game}')">${denPlain}<i>${wico('friends')}</i><span><b>Play together</b><small>Two players, one iPad</small></span></button></div>`;
 }
 function familyKid(game) { Family.setKid(game, !Family.kid(game)); famCall(FAM_LOBBY[game]); }
 function familyEsc(s) { return Family.clean(s); }

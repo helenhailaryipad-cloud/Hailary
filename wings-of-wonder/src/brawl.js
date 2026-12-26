@@ -387,7 +387,7 @@ function huntRoom() {
   <div class="satchel-top"><strong>Shadow Hunt</strong>${sumChip(warIcon(3), c.medals, 'Contest medals')}${sumChip(`<img class="sk-prism" src="${artPath('ui-prism')}" alt="">`, S.scales, 'Prisms')}</div>
   <div class="sh-stage"><p class="sh-week">This week's shadow · ends in <b>${huntLeft(Hunt.weekEnds() - Date.now())}</b></p>
    <button class="maw-help" aria-label="Rules" onclick="huntRules()">${denPlain}?</button>
-   <div class="sh-side"><button onclick="huntBoard()">${denPlain}${warIcon(7)}<span>Ranking</span></button><button onclick="huntMiles()">${denPlain}${warIcon(3)}<span>Damage<br>Rewards</span>${due ? '<i class="sh-dot"></i>' : ''}</button><button onclick="huntLog()">${denPlain}<b>☰</b><span>Hunt<br>Record</span></button></div>
+   <div class="sh-side"><button onclick="huntBoard()">${denPlain}${warIcon(7)}<span>Ranking</span></button><button onclick="huntMiles()">${denPlain}${warIcon(3)}<span>Damage<br>Rewards</span>${due ? '<i class="sh-dot"></i>' : ''}</button><button onclick="huntLog()">${denPlain}<b>${wico('report')}</b><span>Hunt<br>Record</span></button></div>
    ${huntBossArt(b)}
    <div class="sh-name"><h2>${esc(b.name)}</h2><span>Lv. ${v.lv}</span></div>
    <div class="sh-bar"><u style="width:${Math.max(0, 100 - v.hp / need * 100)}%"></u><b>${Pvp.short(need - v.hp)} / ${Pvp.short(need)}</b></div></div>
