@@ -428,7 +428,7 @@ function gardenFeed(idx) {
 
 // Workshop and Order Board views
 const gdGood = id => gdArt(Garden.goods[id]?.art || id);
-function gdNeed(need) { return Object.entries(need).map(([k, n]) => { const h = Garden.have(S, k); return `<span class="gd-need ${h >= n ? 'ok' : ''}" title="${Garden.goods[k].name}"><img src="${gdGood(k)}" alt="">${h}/${n}</span>`; }).join(''); }
+function gdNeed(need) { return Object.entries(need).map(([k, n]) => { const h = Garden.have(S, k); return `<span class="gd-need ${h >= n ? 'ok' : ''}" role="button" tabindex="0" aria-label="Where to get ${Garden.goods[k].name}" onclick="event.stopPropagation();ydSource('${k}','',${n})"><img src="${gdGood(k)}" alt="">${h}/${n}</span>`; }).join(''); }
 function gdStoreStrip(v) {
   const ids = Object.keys(Garden.goods).filter(k => Garden.have(S, k) > 0);
   return `<div class="gd-store"><button class="gd-btn" onclick="gardenBarn()">${denPlain}🏠 Barn · sell</button>${ids.map(k => `<span class="gd-chip"><img src="${gdGood(k)}" alt="">${Garden.have(S, k)}</span>`).join('')}</div>`;

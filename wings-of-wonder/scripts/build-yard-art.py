@@ -41,3 +41,11 @@ for x in ('sit', 'lie', 'play'):
     if ONLY and 'rest' not in ONLY: break
     im = np.array(Image.open(SRC / f'rest-{x}.png').convert('RGBA')); a = im[..., 3].astype(float); a = np.clip((a - 40) / 185, 0, 1) * 255
     lab, n = ndimage.label(a > 40); a[lab != 1 + np.argmax(ndimage.sum(a > 40, lab, range(1, n + 1)))] = 0; im[..., 3] = a; p = Image.fromarray(im); p = p.crop(p.getchannel('A').getbbox()); p.save(OUT / f'yard-r-{x}.webp', quality=95, method=6); print('rest', x, p.size)
+# the five painted classes: one sheet each (sitting top left, playing top right, asleep below); prints width / height for Yard.restAsp
+for h in ('male', 'mage', 'rogue', 'summ', 'pal'):
+    if ONLY and 'rest' not in ONLY: break
+    im = np.array(Image.open(SRC / f'rest-{h}.png').convert('RGBA')); a = np.clip((im[..., 3].astype(float) - 40) / 185, 0, 1) * 255; lab, n = ndimage.label(a > 40); big = np.argsort(ndimage.sum(a > 40, lab, range(1, n + 1)))[-3:] + 1
+    c = {k: ndimage.center_of_mass(lab == k) for k in big}; lie = max(c, key=lambda k: c[k][0]); sit, play = sorted((k for k in c if k != lie), key=lambda k: c[k][1]); out = {}
+    for x, k in (('sit', sit), ('lie', lie), ('play', play)):
+        q = im.copy(); q[..., 3] = np.where(lab == k, a, 0); p = Image.fromarray(q); p = p.crop(p.getchannel('A').getbbox()); p.save(OUT / f'yard-r-{h}-{x}.webp', quality=95, method=5); out[x] = round(p.width / p.height, 3)
+    print(h, out)

@@ -3963,7 +3963,7 @@ vm.runInContext(`{
  const v=Y.state(S,Date.now(),['nyra','kael','pip','vesper']);v.own.rosec=v.own.bed=1;Y.place(S,'rosec',400,700);Y.place(S,'bed',700,650);screen='yard';ydEnter();const kept=JSON.stringify(S.yard),f=S.yard.f[0];
  if(!ydCanRest('rosec')||ydCanRest('lamp'))throw Error('Can rest');ydRest=f;ydW.in.in=1;showYard();if(!$('#main').innerHTML.includes('yard-r-play')||JSON.stringify(S.yard)!==kept||!valid(S))throw Error('At the piano');
  Y.away(S,0);showYard();if(ydRest||ydW.in.in||ydTuneT||$('#main').innerHTML.includes('yard-r-'))throw Error('Piece gone, she stands');ydRest=S.yard.f[0];ydW.in.in=1;ydLeave();if(ydRest||ydW.in.in)throw Error('Leaving');
- S.hero={cls:'saber'};if(ydCanRest('bed'))throw Error('Only Reina has these pictures');S=defaults();
+ for(const c of ['saber','caster','assassin','summoner','paladin']){S.hero={cls:c};const a=heroPainted().art;if(!ydCanRest('bed')||!Yard.restAsp[a]||!ydRestArt(['rosec',500,700,0]).includes('yard-r-'+a+'-play')||!(Y.seatW('armchair',a)>25&&Y.seatW('armchair',a)<90))throw Error('Rest '+c)}S=defaults();
 }`,context);console.log('PASS She sits, sleeps and plays the piano at home');
 vm.runInContext(`{
  // a pet lives at home: her lead pet unless she picks another one she owns; the basket keeps it, nothing but the choice is saved
@@ -3980,7 +3980,7 @@ vm.runInContext(`{
  for(let k=0;k<4;k++){const a=Y.lives('nyra',k,xm);if(!/^(xmas|frost)/.test(a.fresh)||Y.lives('nyra',k,jun).fresh.startsWith('xmas'))throw Error('Neighbours keep the holiday too')}
  // every holiday of the calendar but the sale week has its set; every material of a recipe or a build says where it comes from
  for(const e of Season.events)if(e.id!=='friday'&&!Object.values(Y.sets).some(x=>x.hol===e.id))throw Error('No furniture for '+e.id);for(const k in Y.sets)if(Y.sets[k].hol&&!Season.events.some(e=>e.id===Y.sets[k].hol))throw Error('Unknown holiday '+k);
- for(const g of new Set([...Object.values(Y.furn),...Y.builds].flatMap(x=>Object.keys(x.need||{})))){const w=ydWhence(g);if(!w.length||w.some(x=>!x[1]||!x[2]||/undefined|NaN/.test(x.join())))throw Error('Where is '+g+' from: '+JSON.stringify(w))}
+ for(const g of new Set([...Object.values(Y.furn),...Y.builds,...Garden.shopsList.flatMap(x=>x.recipes)].flatMap(x=>Object.keys(x.need||{})))){const w=ydWhence(g);if(!w.length||w.some(x=>!x[1]||!x[2]||/undefined|NaN/.test(x.join())))throw Error('Where is '+g+' from: '+JSON.stringify(w))}
  if(!ssFurniture(Season.events.find(e=>e.id==='xmas')).includes('Christmas furniture')&&!unlockOfCall("yardOpen('shop')"))throw Error('On the fair');
  S=defaults();v=Y.state(S,Date.now(),['nyra','kael','pip','vesper']);v.own={armchair:1,lamp:1,rug:1};for(const id of ['armchair','lamp','rug'])Y.place(S,id,500,700);screen='yard';ydEnter();if(!ydGuestOn||!$('#main').innerHTML.includes('yd-guest'))throw Error('Guest comes');
  const g=S.gold;ydGreet();ydGreet();if(S.gold<=g||S.yard.g!==1)throw Error('Greeted once');ydGuestOn=0;ydGuestGone=true;showYard();if($('#main').innerHTML.includes('yd-guest'))throw Error('Guest gone');ydEnter();if($('#main').innerHTML.includes('yd-guest'))throw Error('Not twice a day');ydLeave();S=defaults();
