@@ -61,12 +61,12 @@ function skillPct(n) { return Math.round(n * 100) + '%'; }
 function skillBarPage() {
   const b = Skills.bar(S), pick = Skills.get(skillPick) || Skills.list[0], open = pick.id === 'normal' || Skills.open(S, pick.id), st = stats();
   const card = k => { const ok = k.id === 'normal' || Skills.open(S, k.id);
-    return `<button class="sk2-card ${skillPick === k.id ? 'on' : ''} ${ok ? '' : 'lock'}" onclick="skillTap('${k.id}')">${denPlain}${skillArt(k.id)}<b>${k.name}</b>${k.id === 'normal' ? '' : '<i class="sk2-rib">Battle</i>'}${ok ? '' : `<em>🔒${Skills.need(k)}</em>`}</button>`; };
+    return `<button class="sk2-card ${skillPick === k.id ? 'on' : ''} ${ok ? '' : 'lock'}" onclick="skillTap('${k.id}')">${denPlain}${skillArt(k.id)}<b>${k.name}</b>${k.id === 'normal' ? '' : '<i class="sk2-rib">Battle</i>'}${ok ? '' : `<em>${wico('lock')}${Skills.need(k)}</em>`}</button>`; };
   const tags = pick.tags.map(t => `<i class="sk2-tag ${t.toLowerCase()}">${t}</i>`).join('');
   const dmg = pick.dmg ? `Deals <em>${skillPct(pick.dmg[0])}</em> ATK + <em>${skillPct(pick.dmg[1])}</em> ELEM. ATK (now about <em>${fmt(Math.round(st.attack * pick.dmg[0] + (st.elementalAttack || 0) * pick.dmg[1]))}</em>)${pick.stun ? ` and stuns for <em>${pick.stun}s</em>` : ''}.` : `ATK <em>${fmt(st.attack)}</em> · Crit <em>${(+st.crit || 0).toFixed(1)}%</em>.`;
   const head = pick.cd ? `<span class="sk2-cd">Cooldown: ${pick.cd}s</span><label class="sk2-auto"><input type="checkbox" ${Skills.auto(S, pick.id) ? 'checked' : ''} ${open ? '' : 'disabled'} onchange="skillAutoSet('${pick.id}',this.checked)"><span>Auto</span></label>` : '<span class="sk2-cd">Basic</span>';
   const slot = (id, i) => { const ok = Skills.slotOpen(S, i);
-    return `<button class="sk2-slot ${ok ? '' : 'lock'} ${id && id === skillPick ? 'on' : ''}" onclick="skillSlot(${i})" aria-label="Slot ${i + 1}">${denPlain}${ok ? (id ? skillArt(id) : '<i class="sk2-empty">+</i>') : `<i class="sk2-pad">🔒</i><small>${Skills.need(Skills.slots[i])}</small>`}</button>`; };
+    return `<button class="sk2-slot ${ok ? '' : 'lock'} ${id && id === skillPick ? 'on' : ''}" onclick="skillSlot(${i})" aria-label="Slot ${i + 1}">${denPlain}${ok ? (id ? skillArt(id) : '<i class="sk2-empty">+</i>') : `<i class="sk2-pad">${wico('lock')}</i><small>${Skills.need(Skills.slots[i])}</small>`}</button>`; };
   return `<div class="sk2"><div class="sk2-grid">${[Skills.normal, ...Skills.list].map(card).join('')}</div>
     <div class="sk2-info"><div class="sk2-big">${skillArt(pick.id)}<small>${pick.name}</small></div><div class="sk2-txt"><div class="sk2-row">${tags}${head}</div><p>${pick.text} ${dmg}</p>${open ? '' : `<p class="sk2-need">Opens at ${Skills.need(pick)}.</p>`}</div></div>
     <div class="sk2-bar"><b class="sk2-bt">Combat Skill</b><div class="sk2-slots">${b.map(slot).join('')}</div><small class="sk2-hint">Tap a skill, then a slot to put it there. On Auto the skills go from left to right.</small></div></div>`;

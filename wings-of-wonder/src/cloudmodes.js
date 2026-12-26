@@ -69,7 +69,7 @@ function cloudSanctumsShow(){
  const rows=cloudSanctIdx().map(i=>{const p=cloudTerritories()[i],o=cloudOwner(i),open=!cloudVeiled(i);
   return '<div class="cwm-srow"><img src="'+artPath('cwm-sanctum')+'" alt=""><div><b>'+p.name+'</b><small>Owner: <em style="color:'+(o>=0?cloudFactions[o][3]:'#7a6a4a')+'">'+(o>=0?cloudFactions[o][0]:'None')+'</em> · Boss: '+cloudAlive(i)+'</small></div>'
    +(cloudChestReady(i)?'<button class="den-gold" onclick="cloudOwnClaim('+i+')">'+denPlain+'Reward</button>':'')
-   +'<button class="den-gold" onclick="$(\'#modal\').close();cloudTerritory('+i+')" '+(open||o===cloudMine?'':'disabled')+'>'+denPlain+(open||o===cloudMine?'Go':'🔒')+'</button></div>'}).join('');
+   +'<button class="den-gold" onclick="$(\'#modal\').close();cloudTerritory('+i+')" '+(open||o===cloudMine?'':'disabled')+'>'+denPlain+(open||o===cloudMine?'Go':wico('lock'))+'</button></div>'}).join('');
  popup('<h2>Sanctums</h2><p class="cwm-note">'+(holy?'Your Holy City is held: the sanctums are open to '+cloudFactions[cloudMine][0]+'.':'Hold your Holy City ('+cloudSectorNames[cloudMine][0]+') to open the sanctums.')+' 80 points take a sanctum; it pays the richest ownership reward every round, and each sanctum '+cloudFactions[cloudMine][0]+' holds blesses its defeats with +10% Cloud Tokens'+(sanctHeld()?' (now <b>+'+sanctHeld()*10+'%</b>)':'')+'.</p>'+rows);
  $('#modal').classList.add('bw-pop','cwm-pop');
 }

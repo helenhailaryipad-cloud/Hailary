@@ -182,7 +182,7 @@ function showDefenseLobby() {
     ['Gift Pack', 'chest', 'dflPacks()', false], ['Gallery', 'star', 'dflGallery()', false]];
   const navHtml = `<div class="dfl-nav">${nav.map(([n, ic, act, dot]) => `<button onclick="${act}">${denPlain}${dot ? '<i class="dfl-dot"></i>' : ''}${uiIcon(ic)}<span>${n}</span></button>`).join('')}</div>`;
   const top = `<div class="dfl-top"><button class="dfl-back" data-back aria-label="Back" onclick="${dflPage === 'pass' ? "dflGo('home')" : "go('games')"}">‹</button>
-    <span class="dfl-time">⏳ <b>${dflClock(DefLobby.ends(now) - now)}</b></span><span class="dfl-chip">${dflPrism()}${fmt(S.scales || 0)}</span></div>`;
+    <span class="dfl-time">${wico('time')} <b>${dflClock(DefLobby.ends(now) - now)}</b></span><span class="dfl-chip">${dflPrism()}${fmt(S.scales || 0)}</span></div>`;
   let body;
   if (dflPage === 'pass') body = dflPassPage(v);
   else body = `<div class="dfl-side"><button class="dfl-round" onclick="dflRules()" aria-label="Rules">${denPlain}?</button>
@@ -274,12 +274,12 @@ function dflPassPage(v) {
   const cell = (tr, r, k) => {
     const open = DefLobby.has(v, tr), ok = v.total >= r.at, got = v[tr].includes(k);
     const act = got ? '' : open && ok ? ` onclick="dflPassClaim('${tr}',${k})"` : '';
-    return `<div class="dfl-cell ${tr}${got ? ' got' : ''}${open && ok && !got ? ' ready' : ''}"${act}>${open ? '' : '<i class="dfl-lock">🔒</i>'}<div class="dfl-gains">${dflGains(r[tr])}</div>${got ? '<i class="dfl-tick">✓</i>' : ''}</div>`;
+    return `<div class="dfl-cell ${tr}${got ? ' got' : ''}${open && ok && !got ? ' ready' : ''}"${act}>${open ? '' : '<i class="dfl-lock">' + wico('lock') + '</i>'}<div class="dfl-gains">${dflGains(r[tr])}</div>${got ? '<i class="dfl-tick">✓</i>' : ''}</div>`;
   };
   const rows = DefLobby.rows.map((r, k) => `<div class="dfl-prow${v.total >= r.at ? ' on' : ''}">${cell('base', r, k)}<span class="dfl-at"><b>${fmt(r.at)}</b></span>${cell('adv', r, k)}${cell('prem', r, k)}</div>`).join('');
   const p = DefLobby.passes;
   return `<div class="dfl-pass"><h1 class="dfl-ptitle">Grove Gifts</h1>
-    <div class="dfl-phead"><span>Base</span><span></span><span>Advanced${v.hasAdv ? ' ✓' : ' 🔒'}</span><span>Premium${v.hasPrem ? ' ✓' : ' 🔒'}</span></div>
+    <div class="dfl-phead"><span>Base</span><span></span><span>Advanced${v.hasAdv ? ' ✓' : ' ' + wico('lock')}</span><span>Premium${v.hasPrem ? ' ✓' : ' ' + wico('lock')}</span></div>
     <div class="dfl-plist">${rows}</div>
     <div class="dfl-ptotal">Total points this week: <b>${fmt(v.total)}</b></div>
     <div class="dfl-buys"><button class="adv" ${v.hasAdv ? 'disabled' : ''} onclick="dflBuyAsk('adv')">${denPlain}<b>Advanced</b><small>${v.hasAdv ? 'Owned' : euro(p.adv.eur)}</small></button>

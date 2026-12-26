@@ -142,7 +142,7 @@ function showBlocks() {
       <p class="bz-howf">No timer. The game ends when no piece fits on the board.</p></div>
     <div class="bz-stats"><span>Best<b>${fmt(st.best)}</b></span><span>Rewarded games today<b>${left}/${RUN_DAILY}</b></span></div>
     ${typeof familyBar === 'function' ? familyBar('blocks') : ''}
-    <div class="bk-acts">${kid ? `<button class="bk-gold" onclick="blocksNew()">${denPlain}🧸 Play</button>` : st.run && !st.run.over ? `<button class="bk-gold" onclick="blocksPlay()">${denPlain}Continue · ${fmt(st.run.score)}</button><button class="bk-lilac" onclick="blocksNewAsk()">${denPlain}New game</button>` : `<button class="bk-gold" onclick="blocksNew()">${denPlain}${left ? 'Play' : 'Practice'}</button>`}</div>
+    <div class="bk-acts">${kid ? `<button class="bk-gold" onclick="blocksNew()">${denPlain}${wico('bear')} Play</button>` : st.run && !st.run.over ? `<button class="bk-gold" onclick="blocksPlay()">${denPlain}Continue · ${fmt(st.run.score)}</button><button class="bk-lilac" onclick="blocksNewAsk()">${denPlain}New game</button>` : `<button class="bk-gold" onclick="blocksNew()">${denPlain}${left ? 'Play' : 'Practice'}</button>`}</div>
   </section>`;
 }
 function blocksNewAsk() { sureAsk('Start a new game?', [['lose', `Your open game with ${fmt(blocksState().run?.score || 0)} points. It pays nothing.`]], 'New game', blocksNew, { no: 'Keep it' }); }
@@ -167,7 +167,7 @@ function blkTopHtml() {
   const g = blkRun(), st = blocksState();
   if (blkMode === 'duo') return familyScoreBar(g.over ? -1 : g.duo.turn, g.duo.pts, `<span class="fam-left">${g.duo.left[0] + g.duo.left[1]} pieces left</span>`);
   return `<div class="bz-score"><small>Score</small><b id="bkScore">${fmt(g.score)}</b></div>`
-    + (blkMode === 'kid' ? `<span class="bz-chip kid">🧸 Kid mode</span>` : `<span class="bz-chip">👑 Best <b>${fmt(Math.max(st.best, g.score))}</b></span>`)
+    + (blkMode === 'kid' ? `<span class="bz-chip kid">${wico('bear')} Kid mode</span>` : `<span class="bz-chip">${wico('crown')} Best <b>${fmt(Math.max(st.best, g.score))}</b></span>`)
     + `<span class="bz-streak ${g.streak > 1 ? 'on' : ''}" id="bzStreak">Streak ×${Blocks.streakMul(g.streak)}</span>`;
 }
 function blkTrayHtml() {

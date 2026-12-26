@@ -646,7 +646,7 @@ function pcGivePop(to, worn) {
   popup(`<div class="pc-pop pc-givepop"><h3>Give everything to ${esc(pcName(h))}</h3>${list.length > 1 ? `<div class="pc-givewho">${list.map(x => `<button class="${x.slot === pcGiveTo ? 'on' : ''}" onclick="pcGivePop(${x.slot})">${denPlain}${pcFace(x)}<b>${esc(pcName(x))}</b></button>`).join('')}</div>` : ''}
     ${n ? `<ul class="pc-givelist">${pcGiveRows(w)}</ul>` : '<p class="pc-note">There is nothing to give: the bag is empty.</p>'}
     <label class="pc-giveworn"><input type="checkbox" ${pcGiveWorn ? 'checked' : ''} onchange="pcGivePop(undefined,this.checked)"><span>Also the gear ${esc(pcMe())} is wearing</span></label>
-    <p class="pc-note"><b>Stays with ${esc(pcMe())}:</b> gold, pearls, prisms, pets, outfits, levels and 🔒 bound items.</p>
+    <p class="pc-note"><b>Stays with ${esc(pcMe())}:</b> gold, pearls, prisms, pets, outfits, levels and ${wico('lock')} bound items.</p>
     <div class="pc-acts"><button class="pc-lilac" onclick="$('#modal').close()">${denPlain}Not now</button><button class="pc-gold" ${n ? '' : 'disabled'} onclick="pcGiveAsk()">${denPlain}Next</button></div></div>`); $('#modal')?.classList?.add('bw-pop', 'pc-mpop');
 }
 function pcGiveAsk() { const h = pcGiveList().find(x => x.slot === pcGiveTo); if (!h) return;
@@ -681,9 +681,9 @@ function pcWhStorePop() {
     : pcWhPopTab === 'cd' ? (cards.length ? cards.map(([id, n]) => `<button class="pc-whc" onclick="pcWhCardPut('${id}')">${denPlain}${pcWhCardTile(id, n)}</button>`).join('') : '<p class="pc-note">No spare card copies. Copies you have not used to ascend a card can go in.</p>')
     : pcWhPopTab === 'eq' ? (eqs.length ? eqs.map(p => pcWhEqTile(p, `pcWhEqPut(${p.uid})`)).join('') : '<p class="pc-note">No spare equipment. The pieces you wear stay with you.</p>')
     : (gear.length ? gear.map(p => `<button class="pc-whc" onclick="pcWhPutGear(${p.u})">${denPlain}${cuTile(p)}</button>`).join('') : '<p class="pc-note">No spare companion gear in the bag.</p>');
-  const bound = pcWhPopTab === 'it' ? pcWhBound().map(id => `<button class="pc-whc bound" onclick="pcWhBoundTip('${id}')">${denPlain}${pcWhItem(id, WonderGear.bagCount(S, id))}<i class="pc-whlock">🔒</i></button>`).join('') : '';
+  const bound = pcWhPopTab === 'it' ? pcWhBound().map(id => `<button class="pc-whc bound" onclick="pcWhBoundTip('${id}')">${denPlain}${pcWhItem(id, WonderGear.bagCount(S, id))}<i class="pc-whlock">${wico('lock')}</i></button>`).join('') : '';
   popup(`<div class="pc-pop pc-whpop"><h3>Store items</h3><div class="pc-whtabs">${[['it', 'General Items'], ['eq', 'Equipment'], ['g', 'Companion Gear'], ['cd', 'Cards'], ['rt', 'Star Rites']].map(([k, n]) => `<button class="${pcWhPopTab === k ? 'on' : ''}" onclick="pcWhPopTab='${k}';pcWhStorePop()">${denPlain}${n}</button>`).join('')}</div><div class="pc-whgrid">${grid}${bound}</div>
-    <p class="pc-note">Tap an item to put it in the warehouse. 🔒 Bound items stay with you.</p></div>`);
+    <p class="pc-note">Tap an item to put it in the warehouse. ${wico('lock')} Bound items stay with you.</p></div>`);
   $('#modal')?.classList?.add('bw-pop', 'pc-mpop', 'pc-whm');
 }
 function pcWhPut(id) { pcWhAmount(id, Pact.exHave(S, id), 'Store in the warehouse', 'Store', `pcWhPutGo('${id}')`); }
@@ -827,7 +827,7 @@ function pcFestView() {
   const f = pcFest, m = pcMate(S.pact.p), joy = pcFestJoy(), top = Pact.fest.goals[2].at, left = Math.max(0, Pact.fest.secs - Math.floor((Date.now() - f.t0) / 1000));
   const marks = Pact.fest.goals.map((g, i) => `<i class="${joy >= g.at ? 'on' : ''}" style="left:${g.at / top * 100}%"><b>${fmt(g.at)}</b></i>`).join('');
   const acts = Pact.fest.acts.map(a => { const n = a.max - (f.used[a.id] || 0); return `<button class="pc-fact" ${n ? '' : 'disabled'} onclick="pcFestDo('${a.id}')">${denPlain}<b>${a.name}</b><small>+${a.joy} Joy · ${a.cost.gold ? uiIcon('gold') + fmt(a.cost.gold) : uiIcon('prism') + a.cost.prisms}</small><em>${n}/${a.max}</em></button>`; }).join('');
-  $('#main').innerHTML = `<section class="pc-room pc-festroom" style="--pc-bg:url('${artPath('pact-bg')}')"><div class="pc-top"><button class="pc-back" data-back aria-label="Back" onclick="pcFestFinish()">‹</button><b class="pc-ribbon">Lantern Festival</b><span class="pc-wal">⏱ <b id="pcFestLeft">${left}s</b></span></div>
+  $('#main').innerHTML = `<section class="pc-room pc-festroom" style="--pc-bg:url('${artPath('pact-bg')}')"><div class="pc-top"><button class="pc-back" data-back aria-label="Back" onclick="pcFestFinish()">‹</button><b class="pc-ribbon">Lantern Festival</b><span class="pc-wal">${wico('time')} <b id="pcFestLeft">${left}s</b></span></div>
     <div class="pc-stage"><div class="pc-fsky" id="pcFestSky"></div><div class="pc-pair"><div class="pc-fig me"><img src="${pcHeroFig()}" alt=""></div><div></div><div class="pc-fig him"><img src="${pcFig(m)}" alt=""></div></div>
       <div class="pc-guests">${f.guests.map(g => `<span>${folkFace(g.id)}</span>`).join('')}</div><div class="pc-feed" id="pcFestFeed">${f.feed.slice(-3).map(x => `<p>${x}</p>`).join('')}</div></div>
     <div class="pc-panel pc-fpanel"><p class="pc-head">Joy <b id="pcFestJoy">${fmt(joy)}</b></p><div class="pc-joy"><u id="pcFestBar" style="width:${Math.min(100, joy / top * 100)}%"></u>${marks}</div><div class="pc-facts">${acts}</div></div></section>`;

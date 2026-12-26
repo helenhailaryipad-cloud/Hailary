@@ -102,7 +102,7 @@ function showHuntHall() {
   $('#main').innerHTML = `<section class="hh-room" style="--hh-bg:url('${artPath('hunt-bg')}')">
     <div class="hh-top"><button class="hh-back" data-back aria-label="Back" onclick="huntBack()">‹</button><div class="hh-wallet">${wallet}</div></div>
     <h1 class="hh-title">${P.name}</h1>
-    <div class="hh-side"><button onclick="huntHistory()">${denPlain}<i>📜</i>History</button><button onclick="huntShop()">${denPlain}<i>🏷</i>Shop<b>${fmt(v.marks || 0)}</b></button><button onclick="hhRules()">${denPlain}<i>?</i>Rules</button></div>
+    <div class="hh-side"><button onclick="huntHistory()">${denPlain}<i>${wico('scroll')}</i>History</button><button onclick="huntShop()">${denPlain}<i>🏷</i>Shop<b>${fmt(v.marks || 0)}</b></button><button onclick="hhRules()">${denPlain}<i>?</i>Rules</button></div>
     <div class="hh-stage"><button class="hh-grand" onclick="huntPiece('${gp[0]}',${gp[1]})">${denPlain}${huntGear(gp[0], gp[1], tier, 'big')}<em>Grand prize · ${esc(eqRules().gearRanks[gp[1]].name)}</em></button>${P.orbs.map(orb).join('')}</div>
     <div class="hh-low">
       <div class="hh-pill">Grand prize in draw ×${H.left(S, huntTab)}</div>

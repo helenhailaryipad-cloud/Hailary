@@ -37,7 +37,7 @@ function expBuyMax(){return typeof Patron!=='undefined'?Patron.perk(S,'expBuy')|
 let expBuyN=1;
 function expBuyPop(){const a=WonderProgress.daily(S),b=a.bought||0,max=expBuyMax(),room=Math.max(0,max-b),lv=typeof Patron!=='undefined'?Patron.level(S):0;expBuyN=Math.max(room?1:0,Math.min(expBuyN,room));
   const v=typeof Patron!=='undefined'?Patron.perks.expBuy.v:[];let nx=-1;for(let k=lv+1;k<v.length;k++)if(v[k]>max){nx=k;break}
-  const crown=(n,txt,cls)=>`<div class="mb-lv ${cls}"><span>👑<b>SVIP ${n}</b></span><small>${txt}</small></div>`;
+  const crown=(n,txt,cls)=>`<div class="mb-lv ${cls}"><span>${wico('crown')}<b>SVIP ${n}</b></span><small>${txt}</small></div>`;
   popup(`<div class="md-pop mb-pop"><h2>Number of purchases</h2><p>${max?`Spend <b>${fmt(expBuyN*EXP_BUY_PRICE)}</b> prisms to buy <b>${expBuyN}</b> EXP Forest entr${expBuyN===1?'y':'ies'}?`:'EXP Forest entries can be bought from SVIP '+(nx>0?nx:4)+'.'}</p>
     <div class="mb-row">${crown(lv,`Can buy <b>${b}/${max}</b> a day`,'now')}${nx>0?`<i>➜</i>${crown(nx,`Can buy <b>${v[nx]}</b> a day`,'next')}`:''}</div>
     ${max?`<div class="mb-step"><button onclick="expBuyN=Math.max(1,expBuyN-1);expBuyPop()">${denPlain}−</button><b>${expBuyN}</b><button onclick="expBuyN++;expBuyPop()">${denPlain}+</button></div>`:''}

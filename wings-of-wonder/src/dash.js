@@ -116,7 +116,7 @@ function showDash() {
       <div class="wd-tips"><span><b class="wd-tap">👆</b>Tap = fly up</span><span>${wdItem(0)}Stars</span><span>${wdItem(1)}Prism star +5</span></div>
       ${kid ? '' : `<div class="wd-modes">${WD_MODES.map(([id, name, sub]) => `<button class="${pick === id ? 'on' : ''}" onclick="dashMode('${id}')" aria-pressed="${pick === id}">${denPlain}<b>${id === 'hearts' ? '<i class="wd-mh">❤❤❤</i> ' : ''}${name}</b><small>${sub}</small></button>`).join('')}</div>`}
       <p class="wd-stats"><span>Best <b>${fmt(st.best)}</b></span><span>Rocks <b>${st.bg}</b></span><span>Rewarded runs <b>${left}/2</b></span></p>
-      <button class="wd-gold" onclick="dashStart('${kid ? 'kid' : pick}')">${denPlain}${kid ? '🧸 Fly!' : left ? 'Fly!' : 'Practice flight'}</button></div>
+      <button class="wd-gold" onclick="dashStart('${kid ? 'kid' : pick}')">${denPlain}${kid ? wico('bear') + ' Fly!' : left ? 'Fly!' : 'Practice flight'}</button></div>
     ${typeof familyBar === 'function' ? familyBar('dash') : ''}
   </section>`;
 }
@@ -144,7 +144,7 @@ function dashStart(mode) {
 // hearts left (three-hearts mode) or the kid flight's clock
 function wdHearts() {
   const h = $('#wdHearts'), g = wdG; if (!h || !g) return;
-  h.innerHTML = g.kid ? `<b class="wd-kid">🧸 ${Math.max(0, Math.ceil(Dash.kidSecs - (g.started ? g.t : 0)))}s</b>` : g.mode === 'hearts' ? Array.from({ length: Dash.hearts }, (_, i) => `<i class="${i < g.hearts ? 'on' : ''}">❤</i>`).join('') : '';
+  h.innerHTML = g.kid ? `<b class="wd-kid">${wico('bear')} ${Math.max(0, Math.ceil(Dash.kidSecs - (g.started ? g.t : 0)))}s</b>` : g.mode === 'hearts' ? Array.from({ length: Dash.hearts }, (_, i) => `<i class="${i < g.hearts ? 'on' : ''}">❤</i>`).join('') : '';
 }
 function wdKey(e) { if (!wdG) { document.removeEventListener('keydown', wdKey); return; } if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); wdTap(); } }
 function wdTap() {

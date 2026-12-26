@@ -216,7 +216,7 @@ function albumTabsHtml() {
 }
 function albumShell(inner) {
   $('#main').innerHTML = `<section class="al-room"><button data-back aria-label="Back" onclick="albumBack()">‹</button><div class="al-book"><div class="al-page"><div class="al-ribbon">Wonder Album</div>${inner}</div><div class="al-tabs">${albumTabsHtml()}</div></div>
-  <div class="al-bottom"><button class="al-bb" onclick="albumCollector()">${alPlain()}<b>🏆</b><span>Collector</span>${Album.collectorDue(S) ? '<i class="al-dot"></i>' : ''}</button><button class="al-bb" onclick="albumRes()">${alPlain()}<b>✦</b><span>Resonance</span></button><button class="al-bb" onclick="albumStudy()">${alPlain()}<b>📖</b><span>Study</span></button></div></section>`;
+  <div class="al-bottom"><button class="al-bb" onclick="albumCollector()">${alPlain()}<b>${wico('cup')}</b><span>Collector</span>${Album.collectorDue(S) ? '<i class="al-dot"></i>' : ''}</button><button class="al-bb" onclick="albumRes()">${alPlain()}<b>✦</b><span>Resonance</span></button><button class="al-bb" onclick="albumStudy()">${alPlain()}<b>${wico('book')}</b><span>Study</span></button></div></section>`;
   const on = document.querySelector('.al-tab.on'); if (on) on.scrollIntoView({ block: 'nearest' });
 }
 function showAlbum() {
@@ -232,7 +232,7 @@ function showAlbum() {
   const cost = lv ? (lv >= Album.maxLv ? '<p class="al-maxed">Max level</p>' + spBtn : `<div class="al-cost"><span class="al-ct${cp >= cc ? ' ok' : ''}">${albumCardHtml(id, true)}<small>${cp}/${cc}</small></span><i>or</i><span class="al-ct${w >= wc ? ' ok' : ''}" onclick="albumWildInfo()">${albumWildIcon('big')}<small>${w}/${wc}</small></span></div><button class="al-asc" ${why ? 'disabled' : ''} onclick="albumAscend()">${alPlain()}Ascend</button>${spBtn}`) : `<div class="al-src"><b>Not collected yet</b><span>${esc(x.src)}</span><button onclick="${x.go}">${alPlain()}Go</button></div>`;
   const tierLine = tn.max ? `T${tn.t} · Set fully activated` : `T${tn.t + 1}: (${tn.have}/9) cards at Lv. ${tn.need}`;
   const pages = tab.sets.length > 1 ? `<div class="al-pages">${tab.sets.map(sid => `<button class="${sid === albumSet ? 'on' : ''}" onclick="albumPage('${sid}')">${alPlain()}${Album.set(sid).name}${Album.setDue(S, sid) ? '<i class="al-dot"></i>' : ''}</button>`).join('')}</div>` : '';
-  const fullBtn = Album.setClaimable(S, albumSet) ? `<button class="al-setgift" onclick="albumClaimSet('${albumSet}')">${alPlain()}🎁 Set reward</button>` : Album.full(S, albumSet) ? '<em class="al-full">Full set ✓</em>' : `<em class="al-cnt9">${Album.owned(S, albumSet)}/9</em>`;
+  const fullBtn = Album.setClaimable(S, albumSet) ? `<button class="al-setgift" onclick="albumClaimSet('${albumSet}')">${alPlain()}${wico('gift')} Set reward</button>` : Album.full(S, albumSet) ? '<em class="al-full">Full set ✓</em>' : `<em class="al-cnt9">${Album.owned(S, albumSet)}/9</em>`;
   albumShell(`<div class="al-head"><strong>${x.name}</strong>${fullBtn}<span>${tierLine}</span><button class="al-q" onclick="albumSetInfo()" aria-label="Set bonus">${alPlain()}?</button></div>
     <div class="al-grid">${ids.map(i => albumCardHtml(i)).join('')}</div>${albumNextLine(albumSet, id)}
     <div class="al-panel"><div class="al-pl"><p class="al-pn">${esc(c.name)}${lv ? ` · Lv. ${lv}` : ''}</p><ul class="al-stats">${rows}</ul></div><div class="al-pr">${cost}</div></div>${pages}`);
@@ -249,7 +249,7 @@ function showAlbumFish() {
   const fish = F.byId.get(albumFishSel), r = rec[fish.id], caught = Object.keys(rec).length;
   const cards = list.map((f, i) => { const rr = rec[f.id]; return `<button class="al-card full al-${AL_RAR[Math.floor(i / 3)]}${rr ? '' : ' off'}${f.id === albumFishSel ? ' on' : ''}" onclick="albumFishPick('${f.id}')" aria-label="${esc(f.name)}">${alPlain()}<span class="al-art"><img src="${F.artUrl(f)}" alt="" loading="lazy"></span>${rr ? `<em class="al-lv al-cnt">×${rr.count}</em>` : '<em class="al-obt">Fishing</em>'}<b class="al-name">${esc(f.name)}</b></button>`; }).join('');
   const b = fish.bonus;
-  albumShell(`<div class="al-head"><strong>Moonwater Fish</strong><span>${caught}/${F.species.length} discovered</span><button class="al-q" onclick="albumFishOpen('')" aria-label="Fish Journal">${alPlain()}📖</button></div>
+  albumShell(`<div class="al-head"><strong>Moonwater Fish</strong><span>${caught}/${F.species.length} discovered</span><button class="al-q" onclick="albumFishOpen('')" aria-label="Fish Journal">${alPlain()}${wico('book')}</button></div>
     <div class="al-grid">${cards}</div>
     <div class="al-panel"><div class="al-pl"><p class="al-pn">${esc(fish.name)}</p><ul class="al-stats"><li><span>${esc(fish.water)}</span></li><li><span>${b.label} per catch</span><b>+${b.amount}</b></li><li><span>Caught</span><b>${r ? r.count : 0}</b>${r ? `<em>best ${r.kg} kg</em>` : ''}</li><li><span>${b.label} now</span><b>+${fmt((r ? r.count : 0) * b.amount)}</b></li></ul></div>
     <div class="al-pr"><button class="al-asc" onclick="albumFishOpen('${fish.id}')">${alPlain()}Fish card</button><button class="al-asc" onclick="fishSwapPop()">${alPlain()}Swap fish</button><button class="al-asc al-go" onclick="go('fishing')">${alPlain()}Go fishing</button></div></div>
@@ -309,8 +309,8 @@ function albumCollector() {
   const miles = Album.miles.map((m, i) => { const done = got.includes(i), ok = fc >= m.n;
     return `<li class="al-mile${done ? ' done' : ok ? ' ok' : ''}${m.grand ? ' grand' : ''}"><div class="al-mh"><b>${m.grand ? 'Grand prize · every set' : m.n + ' full sets'}</b><span>${Math.min(fc, m.n)}/${m.n}</span></div><div class="al-mg">${albumGiftTiles(m)}</div>${done ? '<em class="al-got">Claimed</em>' : `<button class="al-asc" ${ok ? '' : 'disabled'} onclick="albumClaimMile(${i})">${alPlain()}Claim</button>`}</li>`; }).join('');
   const sets = Album.sets.map(x => { const own = Album.owned(S, x.id), cl = Album.setClaimable(S, x.id), done = (Album.data(S).g || []).includes(x.id);
-    return `<li class="${done ? 'done' : cl ? 'ok' : ''}"><span>${esc(x.name)}${x.pink ? ' <span class="al-pkt">pink</span>' : ''}</span><b>${own}/9</b>${done ? '<em>✓</em>' : cl ? `<button onclick="albumClaimSet('${x.id}');albumCollector()">${alPlain()}🎁</button>` : '<em></em>'}</li>`; }).join('');
-  albumPop(`<h2>🏆 Collector</h2><p>Full sets: <b>${fc}/${all}</b> · each full set: ATK / HP Bonus +${Album.setPct}% for good and a one-time Set Reward.</p>
+    return `<li class="${done ? 'done' : cl ? 'ok' : ''}"><span>${esc(x.name)}${x.pink ? ' <span class="al-pkt">pink</span>' : ''}</span><b>${own}/9</b>${done ? '<em>✓</em>' : cl ? `<button onclick="albumClaimSet('${x.id}');albumCollector()">${alPlain()}${wico('gift')}</button>` : '<em></em>'}</li>`; }).join('');
+  albumPop(`<h2>${wico('cup')} Collector</h2><p>Full sets: <b>${fc}/${all}</b> · each full set: ATK / HP Bonus +${Album.setPct}% for good and a one-time Set Reward.</p>
     <ul class="al-miles">${miles}</ul>
     <div class="al-spare"><p><b>Spare copies</b> (past what a card needs for Lv. ${Album.maxLv}): <b>${sp.n}</b> → ${albumWildIcon()} <b>${sp.w}</b> Wonder Cards</p><button class="al-asc" ${sp.n ? '' : 'disabled'} onclick="albumTradeAll()">${alPlain()}Exchange all</button></div>
     <h3>Sets</h3><ul class="al-setlist">${sets}</ul>`);

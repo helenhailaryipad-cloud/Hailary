@@ -107,17 +107,17 @@ function schRow(r, now) {
     <div class="sch-time"><b>${Schedule.hm(r.from)}${inst ? '' : '<i>–</i>' + Schedule.hm(r.to)}</b><small>your time ${schLocal(r.s)}</small></div>
     <img class="sch-art" src="${artPath(r.art)}" alt="">
     <div class="sch-txt"><b>${esc(r.name)}${r.bonus ? ' <em>bonus hour</em>' : ''}</b><span>${esc(r.line)}</span></div>
-    <div class="sch-side"><span class="sch-st">${st.t}</span>${lock ? `<span class="sch-lock">🔒 ${esc(lock.replace('Opens at ', ''))}</span>` : `<button class="sch-go" onclick="schGo(${esc(JSON.stringify(r.go))})">${denPlain}Go</button>`}</div></div>`;
+    <div class="sch-side"><span class="sch-st">${st.t}</span>${lock ? `<span class="sch-lock">${wico('lock')} ${esc(lock.replace('Opens at ', ''))}</span>` : `<button class="sch-go" onclick="schGo(${esc(JSON.stringify(r.go))})">${denPlain}Go</button>`}</div></div>`;
 }
 function schToday(now) {
   const rows = Schedule.today(now);
   return `<div class="sch-list">${rows.map(r => schRow(r, now)).join('')}</div>
     <h3 class="sch-h">Any time</h3><div class="sch-any">${Schedule.anytime().map(([n, l, a, g, sc]) => { const lock = schLock(sc);
-      return `<button class="sch-card" ${lock ? 'disabled' : `onclick="schGo(${esc(JSON.stringify(g))})"`}>${denPlain}<img src="${artPath(a)}" alt=""><b>${esc(n)}</b><span>${lock ? '🔒 ' + esc(lock) : esc(l)}</span></button>`; }).join('')}</div>`;
+      return `<button class="sch-card" ${lock ? 'disabled' : `onclick="schGo(${esc(JSON.stringify(g))})"`}>${denPlain}<img src="${artPath(a)}" alt=""><b>${esc(n)}</b><span>${lock ? wico('lock') + ' ' + esc(lock) : esc(l)}</span></button>`; }).join('')}</div>`;
 }
 function schWeek(now) {
   return `<div class="sch-week">${Schedule.week(now).map(d => `<div class="sch-day${d.k ? '' : ' today'}"><div class="sch-dh"><b>${d.k ? schDate(d.t) : 'Today'}</b>${d.k ? '' : `<small>${schDate(d.t)}</small>`}</div>
-    <ul>${d.items.map(i => { const lock = schLock(i.screen); return `<li><span>${esc(i.label)}</span><b>${esc(i.value)}</b>${lock ? '<em>🔒</em>' : ''}</li>`; }).join('')}</ul></div>`).join('')}</div>`;
+    <ul>${d.items.map(i => { const lock = schLock(i.screen); return `<li><span>${esc(i.label)}</span><b>${esc(i.value)}</b>${lock ? '<em>' + wico('lock') + '</em>' : ''}</li>`; }).join('')}</ul></div>`).join('')}</div>`;
 }
 function schRot(now) {
   return `<div class="sch-rot">${Schedule.rotations(now).map(r => `<div class="sch-rc"><img src="${artPath(r.art)}" alt=""><div class="sch-rb"><div class="sch-rt"><b>${esc(r.name)}</b><small>${esc(r.every)}</small></div>

@@ -358,7 +358,7 @@ function fxBowArt(click){const m=click.match(/previewRegisteredEquipment\('Weapo
 function fashionCard(name,icon,selected,click){
   if(screen!=='fashion')return `<button class="fashion-card" aria-pressed="${selected}" onclick="${click}"><img src="${icon}" alt=""><span>${name}</span></button>`;
   const m=fashionCardMeta(click);
-  return `<button class="fashion-card fx-card r-${m.r} ${m.own?'':'locked'} ${m.worn?'worn':''}" aria-pressed="${selected}" onclick="${click}">${denPlain}<i class="fx-art">${fxBowArt(click)||fxDressArt(click,icon)}</i><b class="fx-rar">${m.r.toUpperCase()}</b>${m.worn?'<i class="fx-tick">✓</i>':m.own?'':'<i class="fx-lock">🔒</i>'}${apparelChip(click)}<span>${name}</span></button>`;
+  return `<button class="fashion-card fx-card r-${m.r} ${m.own?'':'locked'} ${m.worn?'worn':''}" aria-pressed="${selected}" onclick="${click}">${denPlain}<i class="fx-art">${fxBowArt(click)||fxDressArt(click,icon)}</i><b class="fx-rar">${m.r.toUpperCase()}</b>${m.worn?'<i class="fx-tick">✓</i>':m.own?'':'<i class="fx-lock">' + wico('lock') + '</i>'}${apparelChip(click)}<span>${name}</span></button>`;
 }
 // Apparel key of a Fashion card's action (garment d:, hairstyle h:, bow w:), '' for the rest.
 function apparelKey(click){let m;
@@ -387,7 +387,7 @@ function decoRoom(cat){
  const label=k=>k==='penetration'?'ARP':r.percentKeys.has(k)?'Fashion '+(r.labels[k]||k).replace(' Bonus',''):(r.labels[k]||k),val=(k,x)=>r.percentKeys.has(k)?x+'%':fmt(x);
  const rows=Object.keys(next).map(k=>`<div><span>${label(k)} <b>${val(k,now[k]||0)}</b></span>${max?'':`<em class="up">▲ ${val(k,i.own?Math.round((next[k]-(now[k]||0))*100)/100:next[k])}</em>`}</div>`).join('');
  const cards=all.map(f=>{const o=info(f);
-  return `<button class="fashion-card fx-card r-${f.rar} ${o.own?'':'locked'} ${worn===f.id?'worn':''}" aria-pressed="${f.id===sel.id}" onclick="decoPick['${cat}']='${f.id}';reinaAtelier()">${denPlain}<i class="fx-art fx-deco">${art(f.id,false)}</i><b class="fx-rar">${f.rar.toUpperCase()}</b>${worn===f.id?'<i class="fx-tick">✓</i>':o.own?'':'<i class="fx-lock">🔒</i>'}${o.tier?`<i class="sup-tier">T${o.tier}</i>`:''}<span>${f.name}</span></button>`}).join('');
+  return `<button class="fashion-card fx-card r-${f.rar} ${o.own?'':'locked'} ${worn===f.id?'worn':''}" aria-pressed="${f.id===sel.id}" onclick="decoPick['${cat}']='${f.id}';reinaAtelier()">${denPlain}<i class="fx-art fx-deco">${art(f.id,false)}</i><b class="fx-rar">${f.rar.toUpperCase()}</b>${worn===f.id?'<i class="fx-tick">✓</i>':o.own?'':'<i class="fx-lock">' + wico('lock') + '</i>'}${o.tier?`<i class="sup-tier">T${o.tier}</i>`:''}<span>${f.name}</span></button>`}).join('');
  let act=!i.own?'Activate':max?'Max tier':'Tier-up',dis=max,note;
  if(sel.set){const onSale=r.supremeSale().set.id===sel.id;dis=dis||!onSale;note=i.own?'Owned · T'+i.tier:onSale?'Supreme Set · on sale now':'Supreme Set · in a later Elite Sale'}
  else{const cur=sel.price.gold?'gold':'scales',cost=sel.price[cur];dis=dis||(S[cur]||0)<cost;note=(i.own?'Owned '+i.own+' · T'+i.tier+' · ':'')+(max?'':fmt(cost)+(cur==='gold'?' gold':' prisms'))}
@@ -463,11 +463,11 @@ function fashionShowcase({portrait,alt,title,bonus,owned,price,equipped,action,c
     return `<section class="fashion-showcase fx-room" data-category="${category}">
     <div class="fx-top"><button data-back aria-label="Back" onclick="go('home')">‹</button><strong>Fashion</strong><span class="fx-wallet">${uiIcon('gold')}<b>${fmt(S.gold)}</b></span><span class="fx-wallet">${uiIcon('prism')}<b>${fmt(S.scales||0)}</b></span></div>
     <div class="fx-stage">${stage||`<div class="fashion-stage"><div class="fashion-model"><img src="${portrait}" alt="${alt}"></div>${themeChips(pickTheme)}</div>`}<span class="fx-cp">⚔ ${fmt(current.power)}</span>
-      <button class="fx-round l" onclick="apparelRecords()">${denPlain}<i>📜</i><small>Apparel Records</small>${Apparel.due(S)?'<i class="ap-dot"></i>':''}</button><button class="fx-round r" onclick="go('eliteSale')">${denPlain}<i>✧</i><small>Elite Sale</small></button></div>
+      <button class="fx-round l" onclick="apparelRecords()">${denPlain}<i>${wico('scroll')}</i><small>Apparel Records</small>${Apparel.due(S)?'<i class="ap-dot"></i>':''}</button><button class="fx-round r" onclick="go('eliteSale')">${denPlain}<i>✧</i><small>Elite Sale</small></button></div>
     <div class="fx-panel">${panel||`<div class="fx-stats${ai?' ap-stats':''}">${ai?apRows:statRows}</div><div class="fx-pick"><span class="fx-ptile r-${meta}">${artHtml||(art?`<img src="${art}" alt="">`:'')}</span><b>${title}</b><small>${bonus?bonus+' · ':''}${owned?'Owned'+apNote:excl||fmt(price)+' gold'}</small><button class="fx-btn" ${equipped||(!owned&&!excl&&S.gold<price)?'disabled':''} onclick="${action}">${denPlain}${btn}</button>${alt2}${apBtn}</div>`}</div>
     <div class="fx-tabs" role="group" aria-label="Fashion categories">${FX_TABS.map(([id,label,ic])=>`<button aria-pressed="${id===category}" onclick="changeFashionTab('${id}')">${denPlain}${ic?`<img src="${artPath(ic)}" alt="">`:`<i class="fx-tabico">${id==='Avatar'?'◯':'💬'}</i>`}<span>${label}</span></button>`).join('')}</div>
     <div class="fashion-cards fx-grid">${cards}</div>${extra}
-    <div class="fx-nav"><button aria-current="page">${denPlain}<b>👗</b><span>Fashion</span></button><button onclick="go('citySupreme')">${denPlain}<b>👑</b><span>Supreme Set</span></button><button class="fx-relics" onclick="relicsOpen('fashion')">${denPlain}<b>🔮</b><span>Relics</span>${typeof Relics!=='undefined'&&Relics.due(S)?'<i class="fx-dot"></i>':''}</button><button onclick="go('eliteSale')">${denPlain}<b>💎</b><span>Elite Sale</span></button></div></section>`;
+    <div class="fx-nav"><button aria-current="page">${denPlain}<b>👗</b><span>Fashion</span></button><button onclick="go('citySupreme')">${denPlain}<b>${wico('crown')}</b><span>Supreme Set</span></button><button class="fx-relics" onclick="relicsOpen('fashion')">${denPlain}<b>🔮</b><span>Relics</span>${typeof Relics!=='undefined'&&Relics.due(S)?'<i class="fx-dot"></i>':''}</button><button onclick="go('eliteSale')">${denPlain}<b>${wico('casket')}</b><span>Elite Sale</span></button></div></section>`;
   }
   return `<section class="fashion-showcase" data-category="${category}">
     ${stage||`<div class="fashion-stage"><div class="fashion-model"><img src="${portrait}" alt="${alt}"></div><span class="fashion-power">${uiIcon('power')} ${fmt(current.power)}</span></div>`}
@@ -1809,7 +1809,7 @@ const MINI_GAMES=[['party','comp-party-bg','Pet Merge','Merge the pets',()=>'Bes
  ['blocks','blocks-cover','Bloom Blocks','Easy · no timer',()=>'Best '+fmt(S.blocks?.best||0)],
  ['petal','petal-cover','Petal Swap','Easy · level map',()=>'Level '+((S.petal?.lv||0)+1)],
  ['dash','dash-cover','Starwing Dash','Easy · endless flight',()=>'Best '+fmt(S.dash?.best||0)],
- ['bakery','bake-cover','Cloud Bakery','Kids · bake a cake',()=>typeof Bakery==='undefined'?'':(Bakery.count()?'🎂 '+Bakery.count()+' cakes':'Mix, bake, eat!')],
+ ['bakery','bake-cover','Cloud Bakery','Kids · bake a cake',()=>typeof Bakery==='undefined'?'':(Bakery.count()?wico('cake') + ' '+Bakery.count()+' cakes':'Mix, bake, eat!')],
  ['racers','race-cover','Rainbow Racers','Kids · toy car race',()=>'Loops and jumps'],
  ['swarm','swarm-cover','Skyling Rush','Crowd run',()=>'Level '+((S.swarm?.lv||0)+1)],
  ['quiz','blessings-banner','Sky Quiz','Five questions a day',()=>typeof Quiz==='undefined'?'':(Quiz.left(S)?Quiz.left(S)+(Quiz.left(S)===1?' question left':' questions today'):'New ones at 00:00 UTC')]];

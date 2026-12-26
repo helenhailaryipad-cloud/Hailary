@@ -267,7 +267,7 @@ function cloudHuntGo(id) {
 function chuntFightView() {
   const p = chuntPlay; if (!p) return;
   const b = p.r.b, gen = ++chuntGen, body = $('#main');
-  body.innerHTML = `<section class="ch2-fight${b.golden ? ' gold' : ''}"><div class="ch2-top"><button data-back aria-label="Back to the map" onclick="cloudHuntSkip(true)">‹</button><h2>${esc(b.name)} <small>Lv. ${b.lv}</small></h2><span class="ch2-clock">⏱ <b data-ch2-clock></b></span></div>
+  body.innerHTML = `<section class="ch2-fight${b.golden ? ' gold' : ''}"><div class="ch2-top"><button data-back aria-label="Back to the map" onclick="cloudHuntSkip(true)">‹</button><h2>${esc(b.name)} <small>Lv. ${b.lv}</small></h2><span class="ch2-clock">${wico('time')} <b data-ch2-clock></b></span></div>
   <div class="ch2-field" style="background-image:url('${artPath('cloud-arena-' + (b.id % 10))}')"><canvas width="1280" height="840" aria-label="${esc(heroNm())} hunting ${esc(b.name)}"></canvas>
    <label class="ch2-hp"><i>${b.golden ? 'Golden beast' : 'Sky beast'}</i><progress max="1000" value="1000"></progress><b data-ch2-hp>100%</b></label></div>
   <div class="ch2-bottom"><span>Auto-hunting · <b>${esc(heroNm())}</b></span><button class="ch2-skip" onclick="cloudHuntSkip()">${denPlain}Skip ››</button></div>

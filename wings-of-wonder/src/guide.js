@@ -98,7 +98,7 @@ function showGuide() {
   const tabs = Guide.sections.map(x => `<button class="gd2-tab${x.id === sec.id ? ' on' : ''}" onclick="guideGo('${x.id}')">${denPlain}<img src="${artPath(x.pic)}" alt=""><span>${x.name}</span></button>`).join('');
   const cards = sec.cards.map((c, i) => {
     const u = Guide.lock(S, c);
-    return `<div class="gd2-card${u ? ' lock' : ''}"><span class="gd2-pic${c.wide ? ' wide' : ''}"><img src="${artPath(c.pic)}" alt=""></span><div class="gd2-txt"><b>${c.name}${u ? `<em>🔒 ${Unlocks.chip(u)}</em>` : ''}</b><p>${c.text}</p></div>${u ? `<button class="gd2-go off" disabled aria-label="Opens at ${Unlocks.need(u)}">${denPlain}Locked</button>` : `<button class="gd2-go" onclick="guideRet='';${c.go.replace(/"/g, '&quot;')};guideMark()">${denPlain}Go</button>`}</div>`;
+    return `<div class="gd2-card${u ? ' lock' : ''}"><span class="gd2-pic${c.wide ? ' wide' : ''}"><img src="${artPath(c.pic)}" alt=""></span><div class="gd2-txt"><b>${c.name}${u ? `<em>${wico('lock')} ${Unlocks.chip(u)}</em>` : ''}</b><p>${c.text}</p></div>${u ? `<button class="gd2-go off" disabled aria-label="Opens at ${Unlocks.need(u)}">${denPlain}Locked</button>` : `<button class="gd2-go" onclick="guideRet='';${c.go.replace(/"/g, '&quot;')};guideMark()">${denPlain}Go</button>`}</div>`;
   }).join('');
   $('#main').innerHTML = `<section class="gd2-room">
     <div class="gd2-top"><button class="gd2-back" data-back aria-label="Back" onclick="go('home')">‹</button><h2>Guide</h2><button class="gd2-road" onclick="unlockRoad()">${denPlain}Level road</button></div>

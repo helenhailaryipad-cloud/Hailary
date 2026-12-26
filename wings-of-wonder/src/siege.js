@@ -148,16 +148,16 @@ function siegePay(give) { for (const [k, n] of Object.entries(give || {})) { if 
 function siegeGifts(give) { return typeof partyGifts === 'function' ? partyGifts(give) : ''; }
 function sgClock(ms) { const s = Math.max(0, Math.floor(ms / 1000)), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60); return (d ? d + 'd ' : '') + String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
 function siegeStop() { clearInterval(siegeTimer); siegeTimer = 0; clearInterval(siegeFight?.timer); }
-function siegeTick() { if (screen !== 'siege') return siegeStop(); const t = document.querySelector('.sg-clock'); if (t && S.siege) t.textContent = '⏳ ' + sgClock(Siege.ends(S.siege.period) - Date.now()); }
+function siegeTick() { if (screen !== 'siege') return siegeStop(); const t = document.querySelector('.sg-clock>b'); if (t && S.siege) t.textContent = sgClock(Siege.ends(S.siege.period) - Date.now()); }
 function siegeHead(v) {
   const ally = v.points + Siege.allyAi(v.period, Date.now());
   return `<div class="sg-vs"><b class="a">${Siege.ally} (Ally)</b><i>VS</i><b class="e">${Siege.enemy} (Enemy)</b></div>
-   <div class="sg-pts"><span>Points: ${fmt(ally)}</span><span class="sg-clock">⏳ ${sgClock(Siege.ends(v.period) - Date.now())}</span><span>Points: 0</span></div>`;
+   <div class="sg-pts"><span>Points: ${fmt(ally)}</span><span class="sg-clock">${wico('time')} <b>${sgClock(Siege.ends(v.period) - Date.now())}</b></span><span>Points: 0</span></div>`;
 }
 function siegeBar(back) {
   const v = S.siege, q = Siege.quests.some(x => Siege.questDone(v, x) && !v.qdone.includes(x.id)), p = Siege.pointRewards.some((r, i) => v.points >= r.at && !v.claimed.includes(i));
-  return `<div class="sg-bar"><button data-back aria-label="Back" onclick="${back}">‹</button>${[['📜', 'Rules', 'siegeRules()'], ['📝', 'Report', 'siegeReport()'], ['🎁', 'Reward Preview', 'siegePreview()'],
-    ['🗒️', 'Siege Quest', 'siegeQuests()', q], ['💰', 'Point Rewards', 'siegePoints()', p], ['🏆', 'Rankings', 'siegeRanks()']].map(([i, t, f, dot]) => `<button onclick="${f}">${denPlain}<i>${i}</i><small>${t}</small>${dot ? '<em></em>' : ''}</button>`).join('')}</div>`;
+  return `<button data-back aria-label="Back" onclick="${back}">‹</button><div class="sg-bar ico-bar">${[[wico('scroll'), 'Rules', 'siegeRules()'], [wico('report'), 'Report', 'siegeReport()'], [wico('gift'), 'Rewards', 'siegePreview()'],
+    [wico('quest'), 'Quests', 'siegeQuests()', q], [wico('purse'), 'Points', 'siegePoints()', p], [wico('cup'), 'Ranking', 'siegeRanks()']].map(([i, t, f, dot]) => `<button onclick="${f}">${denPlain}<i>${i}</i><small>${t}</small>${dot ? '<em></em>' : ''}</button>`).join('')}</div>`;
 }
 function showSiege() {
   const v = siegeState(); save(); siegeCity = -1; siegeStop();
@@ -240,7 +240,7 @@ function siegeResult() {
   if (res.fight && typeof PetStats !== 'undefined') {
     res.A.forEach((f, i) => { f.name = sgItem(team[i].id)?.name || f.name; });
     const r = PetStats.report(res.A, res.B, res.fight);
-    rep = `<div class="sg-rep"><b>Battle report</b>${r.lines.map(l => `<p class="${l.ok ? 'ok' : 'bad'}">${l.ok ? '▲' : '▼'} ${esc(l.t)}</p>`).join('')}<p class="tip">💡 ${esc(r.tip)}</p></div>`;
+    rep = `<div class="sg-rep"><b>Battle report</b>${r.lines.map(l => `<p class="${l.ok ? 'ok' : 'bad'}">${l.ok ? '▲' : '▼'} ${esc(l.t)}</p>`).join('')}<p class="tip">${wico('lantern')} ${esc(r.tip)}</p></div>`;
   }
   popup(`<div class="sg-pop sg-win"><h2 class="sg-victory">${res.broke ? 'VICTORY' : 'BATTLE OVER'}</h2><p class="sg-line">Deal <b>${res.dmg}%</b> damage and gain <b>${res.dmg}</b> points</p>${res.broke ? `<p class="sg-line">Break the arena and gain <b>${Siege.breakBonus}</b> points</p>` : ''}
    <div class="sg-statrow">${team.map((p, i) => `<span><img src="${sgPet(p.id)}" alt=""><i><u style="width:${res.shares[i]}%"></u></i><b>${res.shares[i]}%</b></span>`).join('')}</div>${rep}

@@ -6966,3 +6966,10 @@ the cost each time (this replaces the older "paid pictures: ask first" notes). S
 ## The best quality at once (user, 2026-12-26)
 "Do everything in good quality at once, high resolution, so that all is crisp and bright. It must not be redone. Make everything beautiful at once." RULE: every new picture is painted at the biggest size straight away (sheets and scenes 2880 x 1920 or 1920 x 2880,
 quality high, transparent background without haze), built without shrinking below twice its size on screen, and looked at in the game before release. Never ship a small first version with "sharper later". Crisp and bright, but not neon (see the calm colours).
+
+## The true height of the window, our own small icons, one bottom bar (2026-12-26)
+User photos from her iPad (13 inch, 2752 x 2064, page about 1376 x 946 lying): bottom captions cut in Pet Siege; Pet Merge's pieces slid to the right, the "?" was gone, captions lay on the edge.
+- Cause, all screens: inside the Claude app the page is ~21 px shorter than `100dvh` says and `<body>` clips. `#stage` follows `<body>` now (height 100%). RULE: never `height:100dvh` for a room; test with `<style>html{height:calc(100% - 21px)}</style>` at 1376 x 946 and 1032 x 1290.
+- `wico('gift')` (generated-art.js, list `WICO`, atlas `ui-wico` by `scripts/build-wico.py`) = twenty painted icons of our own instead of emoji (scroll, report, gift, quest, purse, cup, medal, casket, star, crown, calendar, book, time, lock, bear, shield, lantern, bell,
+  cake, flag). Html only, never through textContent. RULE: no new emoji as icons in the game; use `wico` or paint one.
+- `.ico-bar` = one bottom bar of picture buttons (equal cells, one-line caption on an ivory pill). Pet Merge's lobby (`.pl3`) is one column of rows, nothing is placed by hand.

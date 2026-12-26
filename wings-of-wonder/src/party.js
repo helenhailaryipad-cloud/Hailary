@@ -279,30 +279,24 @@ function showParty() {
   partyMark('lobby');
   partyView = 'lobby'; partyWandArmed = false; const v = partyState(); save();
   const rank = Party.rankOf(v.best, v.bestAt, v.period), claim = partyClaimable(v);
-  $('#main').innerHTML = `<section class="pp-room" style="--ppbg:url('${artPath('comp-party-bg')}')">
-   <div class="pp-top"><button data-back aria-label="Back" onclick="go('games')">‹</button><span class="pp-time">${partyClock(Party.ends(v.period) - Date.now())}</span><span class="pp-wallet">${uiIcon('prism')}<b>${fmt(S.scales || 0)}</b></span></div>
-   <h1 class="pp-title">Pet Merge</h1>
-   <div class="pp-score"><span>My Point: <b>${fmt(v.best)}</b></span><span>My Rank: <b>${rank || 'None'}</b></span></div>
-   <button class="pp-side pp-help" onclick="partyRules()">${denPlain}?</button>
-   <button class="pp-side pp-gifts" onclick="partyTrack()">${denPlain}<i>🎁</i><small>Point Rewards</small>${claim.track ? '<em></em>' : ''}</button>
-   <div class="pp-passes"><button class="a ${v.unlock.a ? 'on' : ''}" onclick="partyUnlock('a')">${denPlain}<img src="${partyArt(10)}" alt=""><span>Plus<br>Pass</span>${v.unlock.a ? '<b>✓</b>' : ''}</button><button class="h ${v.unlock.h ? 'on' : ''}" onclick="partyUnlock('h')">${denPlain}<img src="${partyArt(11)}" alt=""><span>Premium<br>Pass</span>${v.unlock.h ? '<b>✓</b>' : ''}</button></div>
-   ${partyHow()}
-   <button class="pp-start pmg-play" onclick="partyPlay()">${denPlain}<i>▶</i>${(r => r.score || r.board.filter(Boolean).length > 2)(partyCur()) ? 'Continue' : 'Play'}</button>
-   <div class="pp-bar"><button onclick="partyRewardsPop()">${denPlain}<i>🏅</i><small>Rewards</small></button><button onclick="partyRankPop()">${denPlain}<i>🏆</i><small>Rank</small></button>
-    <button onclick="partyPacksPop()">${denPlain}<i>💎</i><small>Gift Pack</small></button><button onclick="partyAchPop()">${denPlain}<i>⭐</i><small>Achievements</small>${claim.ach ? '<em></em>' : ''}</button></div>
+  // One column of even rows (2026-12-26, owner photo of a 13-inch iPad lying: single pieces had slid to the right, "?" was gone, captions lay on the edge): nothing is placed by hand any more.
+  $('#main').innerHTML = `<section class="pp-room pl3" style="--ppbg:url('${artPath('comp-party-bg')}')">
+   <div class="pl3-top"><button data-back aria-label="Back" onclick="go('games')">‹</button><span class="pl3-pill">${wico('time')}<b class="pp-time">${partyClock(Party.ends(v.period) - Date.now())}</b></span><i></i><span class="pl3-pill">${uiIcon('prism')}<b>${fmt(S.scales || 0)}</b></span><button class="pl3-q" onclick="partyRules()" aria-label="How to play">${denPlain}?</button></div>
+   <h1 class="pl3-title">Pet Merge</h1>
+   <div class="pl3-score"><span>Best <b>${fmt(v.best)}</b></span><span>Rank <b>${rank || '–'}</b></span></div>
+   <div class="pl3-pass">${[['a', 10, 'Plus Pass'], ['h', 11, 'Premium Pass']].map(([k, t, n]) => `<button class="${k} ${v.unlock[k] ? 'on' : ''}" onclick="partyUnlock('${k}')">${denPlain}<img src="${partyArt(t)}" alt=""><span>${n}</span>${v.unlock[k] ? '<b>✓</b>' : ''}</button>`).join('')}</div>
+   <div class="pl3-mid">${partyHow()}</div>
+   <button class="pp-start pmg-play" onclick="partyPlay()">${denPlain}<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2.5v15l13-7.5z" fill="currentColor"/></svg>${(r => r.score || r.board.filter(Boolean).length > 2)(partyCur()) ? 'Continue' : 'Play'}</button>
+   <div class="pp-bar ico-bar">${[['purse', 'Points', 'partyTrack()', claim.track], ['gift', 'Rewards', 'partyRewardsPop()'], ['cup', 'Ranking', 'partyRankPop()'], ['casket', 'Gift Pack', 'partyPacksPop()'], ['star', 'Awards', 'partyAchPop()', claim.ach]].map(([i, t, f, dot]) => `<button onclick="${f}">${denPlain}<i>${wico(i)}</i><small>${t}</small>${dot ? '<em></em>' : ''}</button>`).join('')}</div>
   </section>`;
   partyStop(); partyTimer = setInterval(partyTick, 1000); partyTick(); pmgFit();
 }
-// The How to play card must never cover Play (owner photo on a 4:5 iPad window): measured after drawing, the card is
-// scaled down from its top until it ends PMG_GAP px above the button.
-const PMG_GAP = 10;
+// The How to play card must never cover Play (owner photo on a 4:5 iPad window): it is fitted into its own row.
 function pmgFit() {
-  const c = document.querySelector('.pp-room .pmg-how'), b = document.querySelector('.pp-room .pmg-play'); if (!c || !b) return;
-  c.style.transform = ''; c.classList.remove('tight'); b.classList.remove('tight');
-  const over = () => c.getBoundingClientRect().bottom > b.getBoundingClientRect().top - PMG_GAP;
-  if (over()) { c.classList.add('tight'); b.classList.add('tight'); }
-  const r = c.getBoundingClientRect(), room = b.getBoundingClientRect().top - PMG_GAP - r.top;
-  if (r.height > room && room > 40) c.style.transform = `translateX(-50%) scale(${Math.max(.55, room / r.height).toFixed(3)})`;
+  const c = document.querySelector('.pl3-mid .pmg-how'), m = c?.parentElement; if (!c || !m) return;
+  c.style.transform = ''; c.classList.remove('tight');
+  if (c.offsetHeight > m.clientHeight) c.classList.add('tight');
+  if (c.offsetHeight > m.clientHeight && m.clientHeight > 40) c.style.transform = `scale(${Math.max(.55, m.clientHeight / c.offsetHeight).toFixed(3)})`;
 }
 if (typeof addEventListener === 'function') addEventListener('resize', () => { if (partyView === 'lobby') pmgFit(); });
 function partyClaimable(v) { return { track: Party.track.some((row, i) => Party.trackOpen(v, i) && (!v.track.b.includes(i) || (v.unlock.a && !v.track.a.includes(i)) || (v.unlock.h && !v.track.h.includes(i)))), ach: Object.keys(Party.achieve).some(t => v.reach >= +t && !v.ach.includes(+t)) }; }
@@ -380,7 +374,7 @@ function partyBoard(fx = null) {
   const msg = partyWandArmed ? 'Tap a pet to raise it one tier.' : fx?.fresh ? 'Fresh garden! The smallest pets made room.' : '';
   $('#main').innerHTML = `<section class="pp-room pp-play pmb" style="--ppbg:url('${artPath('comp-party-bg')}')">
    <div class="pmb-top"><button data-back aria-label="Back" onclick="showParty()">‹</button><div class="pmb-hud">${hud}</div>
-    <div class="pmb-tools"><button onclick="partyAskRestart()" aria-label="New round">${denPlain}↻</button><button onclick="partyGallery()" aria-label="Gallery">${denPlain}📖</button><button onclick="partyRules()" aria-label="Rules">${denPlain}?</button></div></div>
+    <div class="pmb-tools"><button onclick="partyAskRestart()" aria-label="New round">${denPlain}↻</button><button onclick="partyGallery()" aria-label="Gallery">${denPlain}${wico('book')}</button><button onclick="partyRules()" aria-label="Rules">${denPlain}?</button></div></div>
    <div class="pmb-mid"><div class="pp-board ${kid ? 'pmg-b3' : ''}" id="ppBoard" style="--pn:${Party.dim(r.board)}">${cells}${dead}</div></div>
    ${fx?.points ? `<div class="pp-float">+${fx.points}</div>` : ''}
    <p class="pp-hint ${msg ? 'pmg-on' : ''}" id="ppHint">${msg}</p>
@@ -416,7 +410,7 @@ function partyMove(dir) {
 // Kids made the goal pet: a happy end, then the board stays to keep playing.
 function partyKidWin() {
   if (screen !== 'party') return; const t = Party.modes.kid.goal;
-  resultShow({ win: true, title: 'Well done!', kicker: '🧸 Kids · you made a ' + Party.tiers[t - 1][1], stars: 3,
+  resultShow({ win: true, title: 'Well done!', kicker: wico('bear') + ' Kids · you made a ' + Party.tiers[t - 1][1], stars: 3,
     body: `<p class="wr-line"><img class="pmg-winpet" src="${partyArt(t)}" alt=""></p><p class="wr-line">Just for fun · no rewards</p>`,
     buttons: [['Keep playing', 'gold', 'partyBoard()'], ['New round', 'violet', 'partyRestart()']] });
 }
@@ -465,8 +459,8 @@ function partyRules() {
 }
 function partyTrack() {
   const v = S.party, col = (row, c, i) => { const got = v.track[c].includes(i), open = Party.trackOpen(v, i), locked = c !== 'b' && !v.unlock[c];
-    return `<button class="pp-cellg ${c} ${got ? 'got' : ''} ${open && !got && !locked ? 'ready' : ''}" onclick="partyTrackTap('${c}',${i})">${denPlain}${partyGifts(row[c])}${locked ? '<i class="pp-lock">🔒</i>' : got ? '<i class="pp-tick">✓</i>' : ''}</button>`; };
-  popup(`<div class="pp-track"><h2>Point Rewards</h2><div class="pp-thead"><span>Basic</span><button onclick="partyUnlock('a')" ${v.unlock.a ? 'disabled' : ''}>${denPlain}Plus Pass ${v.unlock.a ? '✓' : '🔒 ' + Party.unlock.a}</button><button onclick="partyUnlock('h')" ${v.unlock.h ? 'disabled' : ''}>${denPlain}Premium Pass ${v.unlock.h ? '✓' : '🔒 ' + Party.unlock.h}</button></div>
+    return `<button class="pp-cellg ${c} ${got ? 'got' : ''} ${open && !got && !locked ? 'ready' : ''}" onclick="partyTrackTap('${c}',${i})">${denPlain}${partyGifts(row[c])}${locked ? '<i class="pp-lock">' + wico('lock') + '</i>' : got ? '<i class="pp-tick">✓</i>' : ''}</button>`; };
+  popup(`<div class="pp-track"><h2>Point Rewards</h2><div class="pp-thead"><span>Basic</span><button onclick="partyUnlock('a')" ${v.unlock.a ? 'disabled' : ''}>${denPlain}Plus Pass ${v.unlock.a ? '✓' : wico('lock') + ' ' + Party.unlock.a}</button><button onclick="partyUnlock('h')" ${v.unlock.h ? 'disabled' : ''}>${denPlain}Premium Pass ${v.unlock.h ? '✓' : wico('lock') + ' ' + Party.unlock.h}</button></div>
    <div class="pp-tlist">${Party.track.map((row, i) => `<div class="pp-trow ${Party.trackOpen(v, i) ? 'open' : ''} ${Party.track[i + 1] && Party.trackOpen(v, i + 1) ? 'next' : ''}">${col(row, 'b', i)}<span class="pp-at ${Party.trackOpen(v, i) ? 'on' : ''}"><i>${fmt(row.at)}</i></span>${col(row, 'a', i)}${col(row, 'h', i)}</div>`).join('')}</div>
    <p class="pp-total">Total points earned: <b>${fmt(v.total)}</b> · unlocks cost prisms</p></div>`);
 }

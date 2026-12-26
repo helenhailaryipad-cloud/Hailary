@@ -287,7 +287,7 @@ function showMustDo() {
   const lv = level(), v = MustDo.state(S), pts = MustDo.points(S, lv), top = MustDo.track[MustDo.track.length - 1][0];
   const dots = { sweep: WonderGear.bagCount(S, 'superTicket') > 0 && MatDun.superPlan(S, lv).length > 0, retrieve: MustDo.misses(S, lv).length > 0, bags: MustDo.bagDue(S, lv), timed: MustDo.timedDue(S) };
   if (mustTab !== 'timed') mustTimedStop();
-  const nav = `<div class="mu-nav mu-nav4 mu-nav5">${[['daily', 'Daily', '📜'], ['sweep', 'Auto Sweep', '⚔'], ['retrieve', 'Missed', '↺'], ['bags', 'Lucky Bags', '🎁'], ['timed', 'Timed', '⏰']].map(([k, n, i]) => `<button class="${mustTab === k ? 'on' : ''}" onclick="mustTab='${k}';showMustDo()">${denPlain}<i>${i}</i><span>${n}</span>${dots[k] ? '<em class="mu-dot"></em>' : ''}</button>`).join('')}</div>`;
+  const nav = `<div class="mu-nav mu-nav4 mu-nav5">${[['daily', 'Daily', wico('scroll')], ['sweep', 'Auto Sweep', '⚔'], ['retrieve', 'Missed', '↺'], ['bags', 'Lucky Bags', wico('gift')], ['timed', 'Timed', wico('bell')]].map(([k, n, i]) => `<button class="${mustTab === k ? 'on' : ''}" onclick="mustTab='${k}';showMustDo()">${denPlain}<i>${i}</i><span>${n}</span>${dots[k] ? '<em class="mu-dot"></em>' : ''}</button>`).join('')}</div>`;
   const back = `<button class="mu-back" data-back aria-label="Back to the city" onclick="go('home')">‹</button>`;
   const wallet = `<span class="mu-chip">${uiIcon('gold')}${fmt(S.gold || 0)}</span><span class="mu-chip">${typeof pearlIcon === 'function' ? pearlIcon() : ''}${fmt(S.pearls || 0)}</span><span class="mu-chip">${uiIcon('prism')}${fmt(S.scales || 0)}</span>`;
   if (mustTab === 'sweep') { $('#main').innerHTML = `<section class="mu-room">${mustSweep(back, wallet)}${nav}</section>`; return; }

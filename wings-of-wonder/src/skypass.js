@@ -275,7 +275,7 @@ function showSkyPass() {
   const into = max ? v.xp - SkyPass.perLv * SkyPass.maxLv : v.xp - L * SkyPass.perLv;
   const taskDot = SkyPass.readyDaily(v).length + SkyPass.readyTasks(v).length > 0, rowDot = SkyPass.readyRows(v).length > 0;
   const top = `<div class="skp-top"><button class="skp-back" data-back aria-label="Back" onclick="go('${skpFrom === 'store' ? 'shop' : 'home'}')">‹</button>
-    <span class="skp-time">⏳ <b>${skpClock(SkyPass.ends(now) - now)}</b></span><span class="skp-chip">${typeof prismIcon === 'function' ? prismIcon() : uiIcon('prism')}${fmt(S.scales || 0)}</span></div>
+    <span class="skp-time">${wico('time')} <b>${skpClock(SkyPass.ends(now) - now)}</b></span><span class="skp-chip">${typeof prismIcon === 'function' ? prismIcon() : uiIcon('prism')}${fmt(S.scales || 0)}</span></div>
     <div class="skp-head"><div class="skp-hl"><h1 class="skp-title">Sky Pass</h1>
       <div class="skp-lvrow"><span class="skp-lv"><b>${L}</b></span><div class="skp-bar"><small>Sky Feathers</small><i style="width:${max ? 100 : Math.round(into / SkyPass.perLv * 100)}%"></i><em>${max ? 'MAX' + (into > 0 ? ' +' + fmt(into) : '') : fmt(into) + ' / ' + SkyPass.perLv}</em></div></div>
       <small class="skp-theme">${esc(SkyPass.rite(now).name)} · tickets for <b>${esc(SkyPass.nextRite(now).name)}</b> · SR look: <b>${esc(th ? th.name : '')}</b></small></div>
@@ -295,13 +295,13 @@ function showSkyPass() {
       const on = k < L, fgot = v.fr.includes(k), ggot = v.gr.includes(k);
       return `<div class="skp-row${on ? ' on' : ''}"><div class="skp-cell${fgot ? ' got' : on ? ' ready' : ''}">${skpTiles(r.free, th)}${fgot ? '<i class="skp-tick">✓</i>' : ''}</div>
         <span class="skp-n"><b>${k + 1}</b></span>
-        <div class="skp-cell gold${ggot ? ' got' : on && v.gp ? ' ready' : ''}">${v.gp ? '' : '<i class="skp-lock">🔒</i>'}${r.gold.map(x => skpTiles(x, th)).join('')}${ggot ? '<i class="skp-tick">✓</i>' : ''}</div></div>`;
+        <div class="skp-cell gold${ggot ? ' got' : on && v.gp ? ' ready' : ''}">${v.gp ? '' : '<i class="skp-lock">' + wico('lock') + '</i>'}${r.gold.map(x => skpTiles(x, th)).join('')}${ggot ? '<i class="skp-tick">✓</i>' : ''}</div></div>`;
     }).join('');
     body = `<div class="skp-pass"><div class="skp-cols"><span>Breeze Pass</span><span></span><span class="g">Gold Feather Pass${v.gp ? ' ✓' : ''}</span></div>
       <div class="skp-rows">${rows}</div>
       <div class="skp-foot">${rowDot ? `<button class="skp-all" onclick="skpClaimRows()">${denPlain}Claim rewards</button>` : ''}
         ${v.gp ? '<span class="skp-owned">Gold Feather Pass active</span>' : `<button class="skp-buy" onclick="skpGoldAsk()">${denPlain}<b>${euro(SkyPass.goldEur)}</b><small>unlocks the Gold Feather Pass</small></button>`}
-        <button class="skp-prev" onclick="skpPreview()">${denPlain}🎁<span>Reward Preview</span></button></div></div>`;
+        <button class="skp-prev" onclick="skpPreview()">${denPlain}${wico('gift')}<span>Reward Preview</span></button></div></div>`;
   }
   const nav = `<div class="skp-nav"><button class="${skpPage === 'tasks' ? 'on' : ''}" onclick="skpGo('tasks')">${denPlain}${taskDot ? '<i class="skp-dot"></i>' : ''}${skpToken('n')}<span>Pass Tasks</span></button>
     <button class="${skpPage === 'pass' ? 'on' : ''}" onclick="skpGo('pass')">${denPlain}${rowDot ? '<i class="skp-dot"></i>' : ''}<img class="skp-tok n" src="${artPath('skypass-chest')}" alt=""><span>Sky Pass</span></button></div>`;

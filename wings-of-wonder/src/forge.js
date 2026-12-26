@@ -291,7 +291,7 @@ function forgeEnchantView() {
   const r = WonderGear, piece = Forge.piece(S, fgSlot), t = piece ? r.catalog[piece.template] : null, lines = Forge.lines(S, fgSlot), why = Forge.enchantWhy(S, fgSlot), cost = Forge.enchantCost(S, fgSlot);
   const v = (k, n) => r.percentKeys.has(k) ? n + '%' : '+' + fmt(n);
   const rows = Array.from({ length: Forge.enchantLines }, (_, i) => { const l = lines[i]; if (!l) return `<div class="fg-line empty"><span>Line ${i + 1}</span><em>Not enchanted yet</em></div>`;
-    const g = Forge.grades[l[2]]; return `<div class="fg-line" style="--g:${g.color}"><span class="fg-grade">${g.name}</span><b>${r.labels[l[0]] || l[0]}</b><em>${v(l[0], l[1])}</em><button class="fg-lock ${l[3] ? 'on' : ''}" onclick="fgLock(${i})" aria-pressed="${l[3]}">${denPlain}${l[3] ? '🔒 Locked' : 'Lock'}</button></div>`; }).join('');
+    const g = Forge.grades[l[2]]; return `<div class="fg-line" style="--g:${g.color}"><span class="fg-grade">${g.name}</span><b>${r.labels[l[0]] || l[0]}</b><em>${v(l[0], l[1])}</em><button class="fg-lock ${l[3] ? 'on' : ''}" onclick="fgLock(${i})" aria-pressed="${l[3]}">${denPlain}${l[3] ? wico('lock') + ' Locked' : 'Lock'}</button></div>`; }).join('');
   fgFrame('Awaken', 'Enchant', `<h3 class="fg-name">Enchant lines <small>lock = keep, +1 scroll</small></h3><div class="fg-lines">${rows}</div>
    <p class="fg-note">Lines stay with the slot when you change gear.</p>`,
     fgBig(piece, t, `<span class="fg-awlv">${lines.length ? 'Enchanted' : 'Enchant'}</span>`), fgRail(id => { const n = Forge.lines(S, id).length, best = Math.max(-1, ...Forge.lines(S, id).map(l => l[2])); return !Forge.tierOf(S, id) ? ['Empty', 'bad'] : n ? [Forge.grades[best].name, 'ok'] : ['None', '']; }, 'forgeEnchantView'),

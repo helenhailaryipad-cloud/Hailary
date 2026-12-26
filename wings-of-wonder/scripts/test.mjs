@@ -1889,7 +1889,7 @@ console.log('PASS: Beginner tips: only new heroes, step baselines, starter gift 
 }
 vm.runInContext(`{
  S=defaults();window.WOW_NO_GATE=false;go('guide');guideGo('battle');let html=$('#main').innerHTML;
- if(screen!=='guide'||!html.includes('Guardian Hunt')||!html.includes('🔒 Lv.30')||!html.includes('Locked')||!html.includes('unlockRoad()'))throw Error('Guide battle page with padlocks');
+ if(screen!=='guide'||!html.includes('Guardian Hunt')||!html.includes('</w-i> Lv.30')||!html.includes('Locked')||!html.includes('unlockRoad()'))throw Error('Guide battle page with padlocks');
  S.xp=WonderProgress.xpAt(120);guideGo('guild');html=$('#main').innerHTML;if(html.includes('Locked')||!html.includes('Join a guild'))throw Error('Guild cards open at Lv. 100');
  window.WOW_NO_GATE=true;guideRet='cityTrail';guideLeave('home');if(guideRet)throw Error('Leaving another way forgets the Guide');
  if(!valid(S))throw Error('Save valid after the Guide');
@@ -2601,7 +2601,7 @@ console.log('PASS: Star Rites room: pulls, free pull, exchange, result window, r
 vm.runInContext(`
 {S=defaults();go('cityTrail');let h=$('#main').innerHTML;if(!h.includes('Wayfarer Quests')||!h.includes('Go</button>'))throw Error('Wayfarer Quests room');
  trailTick('flower',5);cityTrail();h=$('#main').innerHTML;if(!h.includes('Claim</button>'))throw Error('Done task shows Claim');
- const g=S.gold;trailClaim('flower');if(S.gold!==g+1000||S.trail.exp!==100)throw Error('Claim pays');trailTab='g';cityTrail();if($('#main').innerHTML.includes('🔒'))throw Error('Gold tab is free');
+ const g=S.gold;trailClaim('flower');if(S.gold!==g+1000||S.trail.exp!==100)throw Error('Claim pays');trailTab='g';cityTrail();if($('#main').innerHTML.includes('w-lock'))throw Error('Gold tab is free');
  trailClaim('flower');if(!S.trail.got.g.includes('flower'))throw Error('Gold claim');trailTab='d';cityTrail();trailClaimAll();trailMilestone(0);trailTab='s';
  S.gold+=5000;save();S.gold-=4000;save();if(S.trail.c.goldspend!==4000)throw Error('Gold spending counts');
  const v0=Rites.vouchers(S),w0=S.trail.c.wheel||0;S.adventure={...WonderAdventure.fresh(),pending:3,wheelDay:WonderProgress.day()};let vg=0;for(let i=0;i<3;i++)vg+=WonderAdventure.spin(S,()=>.6).voucher||0;if(!vg||Rites.vouchers(S)!==v0+vg||S.trail.c.wheel!==w0+3)throw Error('Wheel pays Starlit Vouchers and counts');const tk=Rites.tickets(S,Rites.rite(Rites.period()).id);const vv=Rites.vouchers(S);riteVoucher();riteRedeem();if(Rites.vouchers(S)!==0||Rites.tickets(S,Rites.rite(Rites.period()).id)!==tk+vv)throw Error('Vouchers swap 1:1');
