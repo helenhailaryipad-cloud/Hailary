@@ -168,7 +168,7 @@ function leaseOk(acct, slot, lease) { const r = charRow(acct, slot); if (!r || !
 // The look other players see on their home screen: short plain ids only (the game checks them against its own lists).
 function cleanLook(a) {
   if (!a || typeof a !== 'object') return null; const out = {};
-  for (const k of ['c', 'd', 'h', 'w', 'g', 'l', 'm']) if (a[k] !== undefined && /^[a-z0-9-]{1,24}$/.test(String(a[k]))) out[k] = typeof a[k] === 'number' ? a[k] : String(a[k]);
+  for (const k of ['c', 'd', 'h', 'w', 'g', 'l', 'm']) if (a[k] !== undefined && /^[a-z0-9_-]{1,24}$/.test(String(a[k]))) out[k] = typeof a[k] === 'number' ? a[k] : String(a[k]);
   return out.c ? out : null;
 }
 const PLACE = new Map();

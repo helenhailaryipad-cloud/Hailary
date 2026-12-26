@@ -6919,5 +6919,13 @@ CSS `.yd-*`), screen `yard`, drawer "The Yard", Level road Lv. 20, Guide, Schedu
   day, bigger with every finished thing.
 - My home: 23 pieces of furniture (made from goods + gold, up to 3 of each), dragged with a finger (`ydUnder` = the piece really under the finger, not an empty corner of a taller one); three placed = a neighbour visits daily. Two places on the pier.
 - Art (image model, five pictures): `art-source/yard/` -> `yard-bg`, `yard-room`, `yard-b-*`, `yard-f-*`, `drawer-yard` by `scripts/build-yard-art.py`; chat preview: STORE. Unused candidates yard-v1 / v2 / v4 stay in the sources.
-- Next (user's idea from another game, take only the thought; notes in PLAN-WORLD): gathering walks with a basket limit, an alchemist who makes dyes, a tailor who dyes clothes, swapping dye for food with neighbours. Recolouring a dress in code
-  was tried on three gowns and works; gold embroidery still shifts with the cloth in places; painted classes need their own check.
+- The neighbours LIVE there (same day, user: "will they just stand? or go into the house and disappear there?"): they stroll, stand a while, walk to their door, are gone, come out again (`ydLife`, one CSS move per step of a way, nothing per
+  frame; `ydWay` goes round the pond); whoever has asked for something stays outside. They glide with a small step, no walk sheets yet (paid pictures: ask first). A tap on a person or a house opens the door card.
+
+## The Walk and dyes (2026-12-26)
+User, from a game she liked (only the thought): walk about and gather, limited like mana; an alchemist makes paint from it, a gown is painted for a day; friends swap paint for food; more fashion than power. No new pictures.
+- `src/forage.js` (`Forage`, screen `walk`, `.wk-*`): the five World Map places as clearings of seven finds; basket 20 finds a UTC day, up to 40 wait; a neighbour comes along (+1 find per finished clearing). `src/dye.js` (`Dyes`, screen `dyes`,
+  `.dy-*`): 12 colours by Alchemy level, 1 jar = a day, 6 jars of one colour = for good, washing out is free. Lantern House: a jar for garden food once a day (`Yard.swap`). Buttons under the Yard; "Dye" on every owned gown in Fashion.
+- A dyed gown is the id "<gown>_<dye>" for the compositor only (`dyeOn`, `dyedLook()`); the save keeps the plain id in `reinaLayers` and the colour in `S.dyes.on`. RULE: pictures of HER use `dyedLook()`, rules and comparisons `registeredLook()`.
+  `Dyes.paint` colours pixels (~0.1 s a picture): the cloth turns, gold, skin, silver stay. A new gown needs its line in `DYE_TONES` (`scripts/dye_tones.py`; test.mjs fails without). Works standing, running sheet, riding, shooting, and for others who see her.
+- The five painted classes cannot be dyed yet: skin and clothes are one picture (masks needed). Saves `S.walk`, `S.dyes`. Placeholders.

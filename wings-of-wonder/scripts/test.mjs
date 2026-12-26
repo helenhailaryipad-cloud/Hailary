@@ -44,7 +44,7 @@ vm.runInContext(fs.readFileSync('src/guildauction.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/guildvault.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/gathering.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/allyhelp.js','utf8'),context);
-for(const f of ['quiz','guildlife','mentor','fishswap','holiday','yard'])vm.runInContext(fs.readFileSync(`src/${f}.js`,'utf8'),context);
+for(const f of ['quiz','guildlife','mentor','fishswap','holiday','yard','forage','dye'])vm.runInContext(fs.readFileSync(`src/${f}.js`,'utf8'),context);
 vm.runInContext(fs.readFileSync('src/mirage.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/pact.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/tierup.js','utf8'),context);
@@ -3919,3 +3919,24 @@ vm.runInContext(`{
  for(const bad of [{...v,r:['<b>','','','']},{...v,f:[['bed',1,1,0],['bed',2,2,0]]},{...v,o:['bed','']},{...v,b:{table:{m:{wheat:31},n:{},at:0}}},{...v,own:{x:1}}])if(Yard.valid(JSON.parse(JSON.stringify(bad))))throw Error('Bad save');
  const c=JSON.stringify(S.yard);Y.due(S,day+D);if(JSON.stringify(S.yard)!==c)throw Error('Marks only look');S=defaults();
 }`,context);console.log('PASS The Yard: built together, neighbours, a home of her own');
+vm.runInContext(`{
+ const t=Date.UTC(2027,0,15,12),D=864e5,F=Forage,Y=Dyes,ok=()=>Forage.valid(S.walk)&&Dyes.valid(S.dyes)&&valid(S);S=defaults();S.gold=1e5;
+ // the walk: a basket instead of mana, two days at most wait, every place grows its own
+ if(F.left(S,t)!==20||S.walk)throw Error('Looking must not write');const v=F.state(S,t);if(F.clearing(v).length!==7||JSON.stringify(F.clearing(v))!==JSON.stringify(F.clearing(v)))throw Error('Clearing');
+ let got=0;for(let c=0;c<3;c++){for(let i=0;i<7;i++){const p=F.pick(S,i,t,()=>.5);if(p){got+=p.n+(p.gift?1:0);if(F.pick(S,i,t))throw Error('Picked twice')}}if(c<2&&!F.done(v))throw Error('Done');F.next(S,t)}
+ const sum=()=>Object.values(S.dyes.f).reduce((a,b)=>a+b,0);if(v.b!==0||sum()!==got||got!==22||F.pick(S,0,t)||!ok())throw Error('Basket '+got+' '+sum());
+ if(F.left(S,t+D)!==20||F.left(S,t+9*D)!==40||F.state(S,t+9*D).b!==40)throw Error('Two days wait');for(const pl in F.grows){if(!PLACES.some(p=>p.id===pl))throw Error('Place '+pl);F.go(S,pl,t+9*D);if(!F.clearing(S.walk).every(x=>F.grows[pl].includes(x.id)))throw Error('Grows');}
+ // every find is good for something, every dye can be made
+ for(const f in F.finds)if(!F.where(f).length||!Object.values(Y.list).some(y=>y.need[f]))throw Error('Useless '+f);for(const y of Object.values(Y.list))for(const f in y.need)if(!F.finds[f])throw Error('Need '+f);
+ S.dyes={f:{},d:{},x:0,on:{}};if(Y.make(S,'rose',5)||Y.due(S))throw Error('Nothing to make');for(const f in F.finds)S.dyes.f[f]=900;if(Y.can(S,'snow')||Y.make(S,'rose',7)!==7||Y.finds(S,'redberry')!==879)throw Error('Make');while(Y.level(S).lv<7)Y.make(S,'sky',5);if(Y.make(S,'snow',2)!==2||!ok())throw Error('Level opens colours');
+ // a day, for good, over it, washed out
+ const g='grove';if(!Y.color(S,g,'rose',false,t)||Y.worn(S,g,t+D-1)?.[0]!=='rose'||Y.worn(S,g,t+D+1)||Y.jars(S,'rose')!==6)throw Error('One day');Y.color(S,g,'snow',false,t);if(Y.worn(S,g,t)[0]!=='snow'||!Y.color(S,g,'rose',true,t)||Y.worn(S,g,t+900*D)?.[0]!=='rose'||Y.jars(S,'rose')!==0||Y.color(S,g,'rose',false,t)||!ok())throw Error('For good');
+ S.reinaLayers={dress:'grove',hair:11};if(dyedLook().dress!=='grove_rose'||registeredLook().dress!=='grove'||fittedDressId('grove_rose')!=='grove_rose'||fittedDressId('grove_mud')!=='grove'||fittedDressId('nope_rose')!=='grove'||Neighbors.clean({c:'archer',d:'grove_rose',h:11,w:14,g:'w0'}).d!=='grove_rose')throw Error('Dyed look');if(!registeredLookPath().includes('#registered-grove_rose-11-'))throw Error('Look key');Y.wash(S,g);if(dyedLook().dress!=='grove')throw Error('Washed');
+ for(const [id] of fittingDresses)if(id!=='base'&&!DYE_TONES[id])throw Error('No tone for '+id);
+ // the colouring: green cloth turns, gold thread, skin and empty pixels stay
+ const px=new Uint8ClampedArray([40,110,50,255, 220,170,60,255, 245,200,170,255, 40,110,50,0]);Y.paint(px,DYE_TONES.grove,'rose');if(!(px[0]>px[1]+20)||px[4]!==220||px[8]!==245||px[12]!==40)throw Error('Paint '+px);
+ // the Lantern House swaps a jar for food once a day; the way over the lawn never crosses the pond
+ const y=Yard.state(S,t,['nyra','kael','pip','vesper']);Garden.state(S,t);const w=Yard.swapOf(y);if(Yard.canSwap(S,y))throw Error('No food');Garden.put(S,w.g,99);const j=Y.jars(S,w.dye);if(!Yard.swap(S,t)||Yard.swap(S,t)||Y.jars(S,w.dye)!==j+1||!ok()||!Yard.valid(S.yard))throw Error('Swap');
+ const P=[...YD_SPOTS,...YD_HOUSE.map(h=>h.slice(6)),...YD_DOOR.map(d=>d[0])];for(const a of P)for(const b of P)if(a!==b){let q=a;for(const p of ydWay(a,b)){if(ydWet(q,p))throw Error('Into the pond '+a+' > '+b);q=p}}
+ for(const bad of [{f:{x:1},d:{},x:0,on:{}},{f:{},d:{rose:-1},x:0,on:{}},{f:{},d:{},x:0,on:{grove:['mud',0]}}])if(Dyes.valid(bad))throw Error('Bad dyes');S=defaults();
+}`,context);console.log('PASS The Walk, dyes and coloured gowns');
