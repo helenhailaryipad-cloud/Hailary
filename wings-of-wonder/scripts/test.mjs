@@ -3695,6 +3695,7 @@ console.log('PASS: Upright fields on a phone: the nest has the same room and hol
   {const now=Date.now(),chk=(on,f,n)=>{if(!kind(on))throw Error('Marked while waiting: '+n);f();if(kind(on))throw Error('Clean when done: '+n)};
    chk("ladderGo()",()=>{Ladder.state(S,now);S.arena.att=0;S.arena.at=now},'arena');
    chk("realmGo('gold')",()=>{const v=Realms.state(S);v.used.gold=99;S.realms=v},'realm entries');
+   Realms.state(S).best.gem=3;   // a sweep needs a cleared floor
    chk("realmSweep('gem')",()=>{const v=Realms.state(S);v.used.gem=99;S.realms=v},'realm sweep');
    chk("gardenFriends()",()=>{for(const f of [...W.socialState(S).friends])Garden.friendWater(S,f)},'friends gardens');
    {const v=Rites.state(S),r=Rites.rite(v.ev.period).id;v.t[r]=Rites.cost*10;chk("ritePull(10)",()=>{v.t[r]=Rites.cost*9},'ten pulls in tickets');chk("ritePull(1)",()=>{v.t[r]=Rites.cost-1},'one pull in tickets');}
@@ -3737,3 +3738,18 @@ vm.runInContext(`{
 }`,context);
 }
 console.log('PASS: Guardians tire after a while, so no hall drags on; Cloud War keeps its clock.');
+vm.runInContext(`{ // Pet Siege, Resource Realms and Star Duel never lead into a dead end (measured 2026-12-26)
+ const r=WonderGear,R=r.duelRules,D=864e5,A=R.anchor,rng=(()=>{let x=77;return()=>(x=(x*16807)%2147483647)/2147483647})();
+ // Star Duel: a casual level-100 hero fights all fifteen matches and reaches the group in most seasons
+ let q=0,n=0;for(let k=0;k<12;k++){S=defaults();S.xp=WonderProgress.xpAt(100);const t=A+k*14*D+36e5;let f,c=0;while((f=r.duelQualFight(S,rng,t))&&c<20)c++;n+=c;if(r.duelQualRank(S,t+3*D).qualified)q++}
+ if(n!==12*R.matches)throw Error('Every season allows all matches: '+n);if(q<4)throw Error('Group stage out of reach: '+q+' of 12 seasons');
+ // Realms: a hero too weak for a realm's first floor is not sent there; a cleared floor always counts
+ S=defaults();const now=A+D;if(Realms.can(S,'beast',1,now)||!Realms.can(S,'gold',Realms.need('gold',1,0),now))throw Error('Realm reach');
+ S.realms={best:{beast:2}};if(!Realms.can(S,'beast',1,now))throw Error('A cleared floor can be swept');S.realms={};
+ if(Realms.can(S,'gold',Realms.need('gold',1,0)-1,now))throw Error('Too weak');
+ // Pet Siege: one marked defender until the daily quests are done
+ S=defaults();S.siege=Siege.fresh(Date.now(),500);const m=Marks.siege();if(!m.at||m.at.c===undefined)throw Error('Siege is marked');
+ S.siege.today={attacks:1,breaks:1,pts:110};const m2=Marks.siege();if(m2.at||!m2.quest)throw Error('Quests done: only the claim is left');S.siege.qdone=['attack','break','points'];const m3=Marks.siege();if(m3.quest||m3.at||m3.point)throw Error('Clean');
+ for(let c=0;c<5;c++)for(let s=0;s<5;s++)S.siege.hp[c+':'+s]=0;if(NextTask.doable(S,{id:'siege'}))throw Error('Nothing left to besiege');
+ console.log('PASS: Star Duel, Resource Realms and Pet Siege: every match can be fought, the group stage is in reach, only possible realms and one siege target are marked.');
+}`,context);

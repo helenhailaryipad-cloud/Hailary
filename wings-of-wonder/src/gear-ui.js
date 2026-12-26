@@ -1190,9 +1190,9 @@ function duelInfo(tab){
  if(tab)duelInfoTab=tab;const r=WonderGear,R=r.duelRules,v=r.duelState(S),d=n=>duelDate(v.start+n*864e5),wi=n=>(warArtVars(),warIcon(n).replace('style="','style="width:56px;'));
  const sched={Qualification:[['Starts',d(0)+' 00:00'],['Ends',d(R.qualDays-1)+' 24:00']],Group:[['Group day',d(R.groupDay)]],
   Peak:Array.from({length:R.peakRounds},(_,k)=>['Round '+(k+1),'until '+String(R.peakHours*(k+1)).padStart(2,'0')+':00'])}[duelInfoTab];
- const steps={Qualification:[[wi(4),R.matches+' matches','Over '+R.qualDays+' days; a reward after each.'],[uiIcon('health'),'HP lasts a day','It refills the next day.'],[uiIcon('ranking'),'Top '+R.promote+' go on','Strong foes and HP left score more.']],
+ const steps={Qualification:[[wi(4),R.matches+' matches','Over '+R.qualDays+' days; a reward after each.'],[uiIcon('health'),'Full health each match','Strong foes and HP left score more.'],[uiIcon('ranking'),'Top '+R.promote+' go on','They meet in the group stage.']],
   Group:[[howPic('arena-fig-3'),'Groups of '+R.groupSize,'Everyone fights everyone, one day.'],[wi(3),R.groupWin+' points a win','Unfought rounds count as losses.'],[wi(7),'Top two advance','On to the Peak Game.']],
-  Peak:[[wi(7),R.peakSize+' in four groups','Knock-out rounds, all on '+d(R.peakDay)+'.'],[uiIcon('health'),'HP carries over','Fight each round before its time.'],[uiIcon('gold'),'Bet and guess','Right bet ×'+R.betPay+', champion '+fmt(R.guessPay)+' gold.']]}[duelInfoTab];
+  Peak:[[wi(7),R.peakSize+' in four groups','Knock-out rounds, all on '+d(R.peakDay)+'.'],[uiIcon('health'),'Part of your HP heals','Fight each round before its time.'],[uiIcon('gold'),'Bet and guess','Right bet ×'+R.betPay+', champion '+fmt(R.guessPay)+' gold.']]}[duelInfoTab];
  howPop(duelInfoTab==='Peak'?'Peak Game':duelInfoTab==='Group'?'Group Stage':'Qualification',steps,duelInfoTab==='Peak'?'Rewards arrive by mail when it ends.':'',sched);
  $('#modalBody').insertAdjacentHTML('beforeend',`<div class="duel-infotabs">${['Qualification','Group','Peak'].map(t=>`<button ${t===duelInfoTab?'aria-current="page"':''} onclick="duelInfo('${t}')">${denPlain}${t==='Peak'?'Peak Game':t}</button>`).join('')}</div>`);
 }
@@ -1229,10 +1229,10 @@ function duelShow(f,title,after){
 function duelReport(f){const lines=Pvp.report(f.me,f.them,{st:f.st}),tip=Pvp.tip(f.me,f.them),b=f.build||Pvp.builds[4];return `<div class="ar-rep duel-rep"><h4>Battle report</h4><p class="ar-rep-foe">${esc(f.foe.name)}: <b>${b.name}</b> · ${b.line}</p><ul>${lines.map(l=>`<li class="${l.ok?'ok':'bad'}">${l.ok?'▲':'▼'} ${esc(l.t)}</li>`).join('')}</ul>${tip.best?`<p class="ar-rep-tip">Best upgrade against such rivals: <b>${tip.best.name}</b> <span class="w">(${esc(tip.best.where)})</span></p>`:''}</div>`}
 function duelMatch(){
  const r=WonderGear,v=r.duelState(S);let f=null,title='',after='';
- if(duelTab==='Qualification'){f=r.duelQualFight(S);if(f?.tired){toast('No HP left today. It is full again tomorrow.');return}title='Qualification · Match '+r.duelState(S).n;if(f)after=`<br>+${f.pts} points · participation reward in the bag`}
+ if(duelTab==='Qualification'){f=r.duelQualFight(S);title='Qualification · Match '+r.duelState(S).n;if(f)after=`<br>+${f.pts} points · participation reward in the bag`}
  else if(duelTab==='Group'){f=r.duelGroupFight(S);title='Group stage · Round '+r.duelState(S).g.length;if(f)after=f.win?'<br>+'+r.duelRules.groupWin+' points':''}
- else if(duelTab==='Peak'||duelTab==='Ultimate'){f=r.duelPeakFight(S);if(f){title=['Round of 32','Round of 16','Group final','Semi-final','Final'][f.round];after=f.win?'<br>HP carried to the next round: '+r.duelState(S).php+'%':'<br>Out of the Peak Game.'}}
- if(f&&!f.tired&&typeof trailTick==='function')trailTick('duel');
+ else if(duelTab==='Peak'||duelTab==='Ultimate'){f=r.duelPeakFight(S);if(f){title=['Round of 32','Round of 16','Group final','Semi-final','Final'][f.round];after=f.win?'<br>HP for the next round: '+r.duelState(S).php+'%':'<br>Out of the Peak Game.'}}
+ if(f&&typeof trailTick==='function')trailTick('duel');
  if(!f){toast('No match open right now.');return}
  save();cityContest();duelShow(f,title,after);
 }
@@ -1308,10 +1308,10 @@ function duelRoom(){
  if(!['Qualification','Group','Peak','Ultimate'].includes(duelTab))duelTab='Qualification';
  let panel='',canMatch=false,matchNote='';
  if(duelTab==='Qualification'){
-  canMatch=v.stage==='qual'&&v.n<R.matches&&v.hp>0;matchNote=v.stage!=='qual'?'Closed':v.n>=R.matches?'Done':v.hp<=0?'Rest':'';
+  canMatch=v.stage==='qual'&&v.n<R.matches;matchNote=v.stage!=='qual'?'Closed':v.n>=R.matches?'Done':'';
   panel=`<h3>Qualification <small>Top ${R.promote} go on</small><button class="duel-q" onclick="duelInfo('Qualification')">${denPlain}?</button></h3>
   <div class="duel-stats"><span>Your place:</span><b>${q.rank||'—'}</b><span>Fights left:</span><b>${R.matches-v.n}</b><span>Match Points:</span><b>${v.pts}</b><span>Win Rate:</span><b>${v.n?Math.round(v.w/v.n*100):0}%</b></div>
-  <i class="gld-bar duel-hp"><u style="width:${v.hp}%"></u><em>HP today ${v.hp}%</em></i>
+  <i class="gld-bar duel-hp"><u style="width:${v.n/R.matches*100}%"></u><em>Matches ${v.n} / ${R.matches}</em></i>
   <div class="duel-part"><span>Participation Rewards</span>${Object.entries(r.duelPart).map(([id,n])=>`<span class="bag-gain" style="--rarity:${bagHue(r.bagItemById[id].rarity)}">${bagIcon(id)}<b>×${n}</b></span>`).join('')}</div>`;
  }else if(duelTab==='Group'){
   const g=r.duelGroup(S);

@@ -6825,3 +6825,14 @@ The sim bots (light, half, full) played the three modes day by day for 90-150 da
   for the day, up to `replayMax` 3 clears a day, 20% of its gold. `Challenge.ready` drives the flame, the next-task line and `chExplore()`.
 - Guild War: fine (85-100% wins, never stuck). No flame, no next task when her guild holds every stronghold (`GuildWar.targets`). Noted, not changed: with five attacks a day she is nearly always No.1 in the merit ranking.
 Also: in a Challenge fight the boss stands back and high (on a phone the hero covered it); arena tags on one line on a phone. Placeholders.
+
+## Resource Realms, Pet Siege and Sky Contest measured (2026-12-26)
+Bots of four kinds (a visitor every other day, light, half, full) played the three modes for 100 days; Star Duel seasons were also played by five saved heroes. Totem War (place 5 of 15 on average) and Storm Brawl (5-6 of 12)
+are fine, the gear halls always have a boss she can beat. Changed:
+- Star Duel was a dead end: health was carried from match to match and one defeat ended the day, so about 5 of the 15 matches were ever fought and NOBODY ever reached the group stage. Now every qualification match starts at full
+  health, the field scores lower and stands closer to her (`duelRules.pts*`, `pow*`), and in the Peak Game `peakRest` 60% of the lost health comes back between rounds. Measured: 75-97% of the seasons reach the group, 0-33% the Peak Game
+  (45-83% with all five Inspirations), champion now and then only with Inspirations.
+- Resource Realms: a new hero was sent to and saw flames on realms whose first boss was far too strong. `Realms.can` (cleared floor or a boss within her power) drives flames, `realmsToday` and the next-task line; opening a realm shows the
+  last cleared floor while the next one is too strong.
+- Pet Siege had no flame at all: home icon -> ONE city -> ONE defender (the weakest standing) while a daily quest is open (`Marks.siege`). Map tags stand over the city names, health in the hall is readable.
+Noted, not changed (balance, the user decides): all seven free realms reach their last floor 10 within 6-19 days and then never grow again; in the Pet Siege even a light player is No.1 nearly every week. Placeholders.

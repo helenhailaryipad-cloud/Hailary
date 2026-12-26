@@ -25878,3 +25878,13 @@ html body #stage#stage#stage :is(.vw-nav em,.vw-big em,.ch-tool em):empty{right:
 #stage .ch-me{height:min(46cqh,560px);bottom:5cqh;left:3%}
 @media (max-width:560px){#stage #main .ar-tag .ar-pw{white-space:nowrap;padding:1px 6px 1px 1px;gap:3px}#stage #main .ar-tag .ar-pw i{padding:2px 5px;white-space:nowrap}#stage #main .ar-tag .ar-build{white-space:nowrap}}
 #stage #main .satchel.gw .gw-fort .gw-val{margin-top:.45em}
+
+/* Pet Siege, readable everywhere (2026-12-26): the city's state stands over its name instead of on it, the points line has its light pill on every device, health is never under the name */
+html body[data-screen=siege] #stage #main .sg-city em{position:static;order:-1;margin-bottom:1px;font-size:11px}
+html body[data-screen=siege] #stage #main .sg-stage{background:#fffdf6e6;border-radius:99px;padding:3px 12px;left:50%!important;right:auto!important;transform:translateX(-50%);white-space:nowrap}
+html body[data-screen=siege] #stage #main .sg-hall .sg-ped .sg-hp{position:relative;z-index:1;margin-bottom:3px}
+html body[data-screen=siege] #stage #main .sg-enemy .sg-role{margin-top:1px}
+html body[data-screen=siege] #stage #main .sg-hall .sg-ped .sg-hp{height:18px;border-radius:9px;display:grid;place-items:center}
+html body[data-screen=siege] #stage #main .sg-hall .sg-ped .sg-hp b{font-size:13px!important;line-height:18px}
+html body[data-screen=siege] #stage #main .sg-bar small{background:#fffdf6e6;border-radius:9px;padding:1px 6px}
+@media (min-aspect-ratio:9/10){body[data-screen=siege] #stage:has(#main>.sg-hall){width:min(100%,64dvh)!important}}

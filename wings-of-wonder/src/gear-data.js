@@ -1692,7 +1692,7 @@ function validGuild(g){
 // champion guess), then the results and rewards by mail. Everyone else is an AI adventurer. Optional save field
 // `duel` {season, n, w, pts, hp, hpDay, insp, auto, g[], p[], php, bets{round:slot}, guess, done}. Placeholders.
 const duelRules={anchor:Date.UTC(2026,10,21),period:14,qualDays:3,groupDay:3,peakDay:4,matches:15,promote:160,field:1200,groupSize:10,peakSize:32,peakRounds:5,
- peakHours:4,inspCost:50,inspStep:6,inspMax:5,winBase:20,winPower:10,winHp:10,lossPts:5,groupWin:3,betStake:1000,betPay:2.5,guessPay:5000};
+ peakHours:4,peakRest:.6,ptsLow:30,ptsTop:460,ptsExp:3.7,powLow:.66,powTop:.3,inspCost:50,inspStep:6,inspMax:5,winBase:20,winPower:10,winHp:10,lossPts:5,groupWin:3,betStake:1000,betPay:2.5,guessPay:5000};
 const duelPart={exp1:1,gold1:1};
 const duelRanks=[{to:1,label:'Champion',items:{chest3:2,gembox:2,wish:5}},{to:2,label:'Runner-up',items:{chest3:1,gembox:2,wish:3}},{to:4,label:'Top 4',items:{chest2:2,gembox:1,wish:2}},
  {to:8,label:'Top 8',items:{chest2:1,gembox:1}},{to:16,label:'Top 16',items:{chest2:1,shardbag:1}},{to:32,label:'Top 32',items:{chest1:2,shardbag:1}},{to:160,label:'Top 160',items:{chest1:1,stonebag:1}},
@@ -1705,7 +1705,7 @@ function duelSeason(now=Date.now()){
 }
 // The AI field: final qualification points, power (relative to Reina's) and a name, all from the season and the slot.
 const duelMix=n=>{n=Math.imul(n^(n>>>16),0x45d9f3b);n=Math.imul(n^(n>>>16),0x45d9f3b);return (n^(n>>>16))>>>0};
-function duelAi(season,i){const h=hashOf('duel'+season+':'+i),u=(h%1000)/1000,m=duelMix(h+i*7919);return {i,name:duelNames[m%duelNames.length]+' S-'+(5000+Math.floor(m/97)%400),pts:Math.round(30+570*u**1.7),pow:.6+u*.6+(h%7)/100}}
+function duelAi(season,i){const h=hashOf('duel'+season+':'+i),u=(h%1000)/1000,m=duelMix(h+i*7919);return {i,name:duelNames[m%duelNames.length]+' S-'+(5000+Math.floor(m/97)%400),pts:Math.round(duelRules.ptsLow+duelRules.ptsTop*u**duelRules.ptsExp),pow:duelRules.powLow+u*duelRules.powTop+(h%7)/100}}
 function duelField(season){const out=[];for(let i=0;i<duelRules.field;i++)out.push(duelAi(season,i));return out}
 function duelState(s,now=Date.now()){
  const se=duelSeason(now),v=s.duel&&s.duel.season===se.season?s.duel:{},today=utcDay(now);
@@ -1720,6 +1720,9 @@ function duelQualRank(s,now=Date.now()){
  const rank=v.n?1+ai.filter(a=>a.now>v.pts).length:0;
  return {rank,top:ai.slice(0,30),qualified:v.n>0&&rank<=r.promote&&v.stage!=='qual',open:v.stage==='qual'};
 }
+// Measured (2026-12-26, 100 simulated days, four kinds of players): health carried from match to match, one defeat ended the day, about 5 of the
+// 15 matches were ever fought and nobody ever reached the group stage. Now every qualification match starts at full health, the field scores and
+// stands closer to her (`pts*`, `pow*`), and between the rounds of the Peak Game `peakRest` of the lost health comes back.
 // One duel: turn by turn until one side falls. Inspiration lowers the damage Reina takes.
 function duelSim(me,op,rng=Math.random){
  const maxA=me.power*12,maxB=op.power*12;let a=maxA*me.hp,b=maxB*op.hp;const hits=[];
@@ -1739,11 +1742,10 @@ function duelAuto(s,on,now=Date.now()){const v=duelState(s,now);v.auto=!!on;duel
 function duelAutoBuy(s,now){const v=duelState(s,now);if(v.auto&&v.insp<duelRules.inspMax)duelInspire(s,duelRules.inspMax-v.insp,now)}
 function duelQualFight(s,rng=Math.random,now=Date.now()){
  duelAutoBuy(s,now);const v=duelState(s,now),r=duelRules;if(v.stage!=='qual'||v.n>=r.matches)return null;
- if(v.hp<=0)return {tired:true};
  const power=stats(s).power,foe=duelAi(v.season,hashOf('q'+v.season+':'+v.n)%r.field),opPower=Math.max(1,Math.round(power*foe.pow));
- const f=duelFight(s,{power,hp:v.hp/100,red:duelRed(v),boost:duelBoost(s)},{power:opPower,hp:1,name:foe.name},rng);
+ const f=duelFight(s,{power,hp:1,red:duelRed(v),boost:duelBoost(s)},{power:opPower,hp:1,name:foe.name},rng);
  const pts=f.win?r.winBase+Math.round(r.winPower*Math.min(2,opPower/power))+Math.round(r.winHp*f.hp):r.lossPts;
- v.n++;if(f.win)v.w++;v.pts+=pts;if(typeof trailTick==='function')trailTick('contest');v.hp=Math.round(f.hp*100);duelPack(s,v);for(const [id,k] of Object.entries(duelPart))bagAdd(s,id,k);
+ v.n++;if(f.win)v.w++;v.pts+=pts;if(typeof trailTick==='function')trailTick('contest');duelPack(s,v);for(const [id,k] of Object.entries(duelPart))bagAdd(s,id,k);
  return {...f,pts,foe:{name:foe.name,power:opPower},items:duelPart};
 }
 // Group stage: Reina (slot 0) and nine AI adventurers ranked near her; a round-robin by the circle method.
@@ -1789,7 +1791,7 @@ function duelPeakFight(s,rng=Math.random,now=Date.now()){
  duelAutoBuy(s,now);const v=duelState(s,now),pk=duelPeak(s,now);if(v.stage!=='peak'||!pk.inn||pk.myRound<0||v.hours>=duelRules.peakHours*(pk.myRound+1)||v.php<=0)return null;
  const m=pk.rounds[pk.myRound].matches.find(x=>x.a===0||x.b===0),foe=pk.players[m.a===0?m.b:m.a];
  const f=duelFight(s,{power:pk.players[0].power,hp:v.php/100,red:duelRed(v),boost:duelBoost(s)},{power:foe.power,hp:1,name:foe.name},rng);
- v.p.push(f.win?1:0);v.php=f.win?Math.max(1,Math.round(f.hp*100)):0;duelPack(s,v);return {...f,foe:{name:foe.name,power:foe.power},round:pk.myRound};
+ v.p.push(f.win?1:0);v.php=f.win?Math.max(1,Math.round((f.hp+(1-f.hp)*duelRules.peakRest)*100)):0;duelPack(s,v);return {...f,foe:{name:foe.name,power:foe.power},round:pk.myRound};
 }
 // Bets: before a round is revealed, stake gold on one AI player of an AI match; a right guess pays stake x betPay.
 function duelBet(s,round,slot,now=Date.now()){

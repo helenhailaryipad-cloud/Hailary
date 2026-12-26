@@ -62,14 +62,18 @@ const Marks = {
     ['get', 'openBossWheel(', () => Marks.wheel()],
     // the last button of the way carries the dot too (user, 2026-12-25: "wherever something is to be done, even a little")
     ['get', "launchBattle('dungeon'", () => Marks.today('hunt')],
-    ['get', /^realmGo\('(\w+)'\)/, id => Realms.left(S, id) > 0],
-    ['get', /^realmSweep\('(\w+)'\)/, id => Realms.left(S, id) > 0],
+    ['get', /^realmGo\('(\w+)'\)/, id => Realms.can(S, id, Marks.power())],
+    ['get', /^realmSweep\('(\w+)'\)/, id => Realms.left(S, id) > 0 && (Realms.raw(S).best[id] || 0) > 0],
     ['get', /^matRaid\(/, () => MatDun.left(S, matPick) > 0],
     ['get', 'startExpDungeon(', () => WonderProgress.entries(S).left > 0],
     ['get', 'mirAsk(', () => Mirage.left(S) > 0],
     ['get', 'ladderGo(', () => Marks.today('arena')],
     ['get', 'contestEnter(', () => contestDue(true)],
     ['get', 'brawlEnter(', () => contestDue('Brawl')],
+    ['get', /(?:go|cityAction)\('(siege)'/, () => { const x = Marks.siege(); return x.quest || x.point || !!x.at; }],
+    ['get', /^siegeOpen\((\d)\)/, c => Marks.siege().at?.c === +c],
+    ['get', /^siege(?:Lineup|Form)\((\d,\d)\)/, k => { const a = Marks.siege().at; return !!a && a.c + ',' + a.s === k; }],
+    ['get', 'siegeGo(', () => !!Marks.siege().at],
     ['get', 'huntGo(', () => contestDue('Hunt')],
     ['get', /^duelGo\('(\w+)'\)/, t => screen === 'cityGameplay' ? !!Marks.duel() : Marks.duel() === t],
     ['get', 'duelMatch(', () => !!Marks.duel()],
@@ -161,7 +165,7 @@ const Marks = {
     if (k === 'arena') return Ladder.state(S, Date.now()).att > 0;
     if (k === 'contest') return Marks.isOpen('contest') && (contestDue(true) || contestDue('Brawl') || contestDue('Hunt') || !!Marks.duel());
     if (k === 'hunt') return NextTask.guardianReady(S);
-    if (k === 'realms') return Marks.isOpen('realms') && Realms.list.some(x => !x.gear && !x.paid && Realms.left(S, x.id) > 0);
+    if (k === 'realms') return Marks.isOpen('realms') && Realms.list.some(x => !x.gear && !x.paid && Realms.can(S, x.id, Marks.power()));
     if (k === 'cloud') return Marks.war() || Marks.beasts();
     if (k === 'arcade') return row('arcade');
     return false;
@@ -169,11 +173,19 @@ const Marks = {
   // Cloud War: the window is open and a defender still pays; a sky beast she can hunt
   war() { const v = WonderGear.cloudState(S), cap = WonderGear.cloudRewardCap; return WonderGear.cloudWin().open && Object.keys(cap).some(r => (v.rk?.[r] || 0) < cap[r]); },
   beasts() { const p = WonderGear.stats(S).power, v = CloudHunt.roll(S, p); return CloudHunt.left(v) > 0 && CloudHunt.onMap(S).some(b => p >= CloudHunt.need(b, v.base)); },
+  power() { return WonderGear.stats(S).power; },
+  // Pet Siege: a daily quest still open that a rested pet can work on; only ONE place is marked, the weakest standing defender
+  siege() {
+    const v = Siege.roll(S.siege, Date.now(), sgBase()).v, out = { quest: Siege.quests.some(q => Siege.questDone(v, q) && !v.qdone.includes(q.id)), point: Siege.pointRewards.some((r, i) => v.points >= r.at && !v.claimed.includes(i)), at: null };
+    if (Siege.quests.every(q => Siege.questDone(v, q)) || !sgOwned().some(id => !v.used.includes(id))) return out;
+    for (let c = 0; c < 5; c++) for (let s = 0; s < 5; s++) { const d = Siege.defender(v, c, s); if (d.hp > 0 && (!out.at || d.cp * d.hp < out.at.n)) out.at = { c, s, n: d.cp * d.hp }; }
+    return out;
+  },
   // Star Duel: the page where a match can be fought now, tried on a throwaway copy
   duel() {
     const W = WonderGear, real = S;
     for (const [t, f] of [['Qualification', 'duelQualFight'], ['Group', 'duelGroupFight'], ['Peak', 'duelPeakFight']]) {
-      try { S = JSON.parse(JSON.stringify(real)); const r = W[f](S); if (r && !r.tired) return t; } catch { /* not open */ } finally { S = real; }
+      try { S = JSON.parse(JSON.stringify(real)); const r = W[f](S); if (r) return t; } catch { /* not open */ } finally { S = real; }
     }
     return '';
   },
