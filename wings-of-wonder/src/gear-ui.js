@@ -3150,7 +3150,7 @@ function citySynth(){
    away from other players, or if the colour of the place is too bright"). The place pill at the top right of the home screen
    opens the map; a place needs its hero level; Confirm swaps the home background (optional save field S.place = id). */
 const PLACES=[
- {id:'garden',name:'Sky Garden',lv:1,x:42,y:41,art:'home-garden',note:'Sunny meadows, where it all began.'},
+ {id:'garden',name:'Sky Garden',lv:1,x:42,y:41,art:'assets/sunny-garden.webp',note:'Sunny meadows, where it all began.'},
  {id:'grove',name:'Whisperwood Grove',lv:15,x:27,y:22,art:'place-grove',note:'A misty dusk wood of glowing seeds.'},
  {id:'fortress',name:'Amberwatch Fortress',lv:40,x:68,y:19,art:'place-fortress',note:'Autumn ramparts in the evening light.'},
  {id:'bay',name:'Lantern Bay',lv:125,x:78,y:50,art:'place-bay',note:'A calm moonlit cove with hanging lanterns.'},
@@ -3163,7 +3163,7 @@ function placeLook(id){if(!PLACES.some(p=>p.id===id))return;try{$('#modal').clos
 function placeBack(){placePeek='';home()}
 function placePeekPill(){const p=placePeekId()&&placeNow();return p?`<div class="city-try place"><span><b>${esc(p.name)}</b><small>Opens at Lv. ${p.lv}</small></span><button onclick="go('worldMap')">${denPlain}Map</button><button onclick="placeBack()">${denPlain}Back</button></div>`:''}
 function placeOpen(p){return window.WOW_NO_GATE||level()>=p.lv}
-function placeBgStyle(){const p=placeNow();return `--home-bg:url('${artPath(p.art)}')`}
+function placeBgStyle(){const p=placeNow();if(p.id==='garden')return '';return `--home-bg:url('${artPath(p.art)}')`}
 function placeTap(id){const p=PLACES.find(x=>x.id===id);if(!p)return;
  if(!placeOpen(p)){popup(`<div class="pl-ask"><h3>${esc(p.name)}</h3><img class="pl-shot" src="${artPath(p.art)}" alt=""><p>Opens at <b>Lv. ${p.lv}</b></p><small>${p.note}</small><div class="pl-btns"><button class="pl-no" onclick="$('#modal').close()">${denPlain}Cancel</button><button class="pl-yes" onclick="placeLook('${p.id}')">${denPlain}Look around</button></div></div>`);$('#modal').classList.add('bw-pop');return}
  if(p.id===placeNow().id){toast('You are already in '+p.name);return}
