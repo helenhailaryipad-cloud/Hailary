@@ -44,6 +44,32 @@ const Pact = {
   // 520 / 1,314 / 3,344 pay prizes. Guests add `guestPerSec`; her acts cost gold or prisms and add their joy.
   fest: { secs: 60, guestPerSec: 18, goals: [{ at: 520, give: { rose: 10, crystal: 20, coin: 100 } }, { at: 1314, give: { ring: 2, crystal: 40, coin: 200 } }, { at: 3344, give: { box: 2, crystal: 80, coin: 400 } }],
     acts: [{ id: 'fire', name: 'Fireworks', joy: 120, cost: { gold: 20000 }, max: 5 }, { id: 'petal', name: 'Petal Rain', joy: 260, cost: { prisms: 20 }, max: 5 }, { id: 'env', name: 'Lantern Envelope', joy: 520, cost: { prisms: 60 }, max: 3 }] },
+  // Together today (2026-12-26, user: joint tasks for friends, a bonus for dungeons done together): three tasks a UTC day, what BOTH do counts. An AI friend
+  // does up to `duoAi` of a goal through the day, her own other hero really has to play (its own `du`); each task can be done alone.
+  duoPool: [['dungeon', 'Defeat guardians', 8, "go('dungeons')"], ['expdun', 'Clear the EXP Forest', 2, "go('expLobby')"], ['matdun', 'Raid Material Dungeons', 6, "playSection=0;matPick='';go('cityGameplay')"],
+    ['harvest', 'Harvest the Sky Garden', 8, "go('garden')"], ['realm', 'Visit the Resource Realms', 3, 'realmsToday()'], ['quiz', 'Answer the Sky Quiz right', 5, "quizOpen('pact')"], ['allyhelp', 'Help other adventurers', 4, "allyHelpOpen('board','home')"]],
+  duoAi: .5, duoGive: { coin: 20, crystal: 5 }, duoAll: { coin: 40, mirShard: 5 },
+  sidePct: [0, 5, 8, 11, 15],   // gold and EXP in guardian dungeons and the EXP Forest, by friendship stage, while the friendship holds
+  side(s, now = Date.now()) { return this.sidePct[this.fStage(s, now)] || 0; },
+  hash(str) { let h = 2166136261; for (const c of String(str)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } h ^= h >>> 15; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; return (h >>> 0) / 4294967296; },
+  duo(s, now = Date.now()) { const d = this.day(now), v = s.pact?.du; return v && v.d === d ? v : { d, c: {}, g: [], a: 0 }; },
+  duoTick(s, key, n = 1, now = Date.now()) { if (!this.on(s) || !(n > 0) || !this.duoPool.some(x => x[0] === key)) return; const v = this.duo(s, now); v.c[key] = Math.min(1e6, (v.c[key] || 0) + Math.floor(n)); s.pact.du = v; },
+  // `friend` = her other hero's own counters of today ({key: n}) or null for an AI friend
+  duoList(s, now = Date.now(), friend = null) {
+    if (!this.on(s)) return []; const v = this.duo(s, now), d = v.d, p = s.pact.p, h = (now % this.dayMs) / 36e5;
+    return this.duoPool.map(x => [x, this.hash('duo' + d + p + x[0])]).sort((a, b) => a[1] - b[1]).slice(0, 3).map(([[key, name, goal, go]], i) => {
+      const mine = v.c[key] || 0, theirs = this.isHero(p) ? (friend?.[key] || 0) : Math.floor(goal * this.duoAi * (.6 + .4 * this.hash('dua' + d + p + key)) * Math.min(1, h / 18));
+      return { i, key, name, goal, go, mine, theirs, sum: Math.min(goal, mine + theirs), got: v.g.includes(i), ready: !v.g.includes(i) && mine > 0 && mine + theirs >= goal };
+    });
+  },
+  duoClaim(s, i, now = Date.now(), friend = null) {   // i = 0-2 a task, 3 = all three
+    const l = this.duoList(s, now, friend), v = this.duo(s, now), m = this.mul(s); if (i === 3 ? v.a || v.g.length < 3 : !l[i]?.ready) return null;
+    const g = i === 3 ? { coin: this.duoAll.coin * m, mirShard: this.duoAll.mirShard } : { coin: this.duoGive.coin * m, crystal: this.duoGive.crystal };
+    if (i === 3) v.a = 1; else v.g = [...v.g, i]; s.pact.du = v; s.pact.coin = (s.pact.coin || 0) + g.coin;
+    if (g.crystal && typeof Vow !== 'undefined') { if (!s.vow) s.vow = Vow.fresh(now); Vow.take(s.vow, { crystal: g.crystal }); }
+    if (g.mirShard && typeof WonderGear !== 'undefined') WonderGear.bagAdd(s, 'mirShard', g.mirShard); return g;
+  },
+  duoDue(s, now = Date.now(), friend = null) { if (!this.on(s)) return false; const v = this.duo(s, now); return this.duoList(s, now, friend).some(x => x.ready) || (v.g.length === 3 && !v.a); },
   mirageCoin: 5, mirageCoinMate: 10,   // Union Coins per Twin Mirage run while the pact holds (more with the pact partner)
   dayMs: 864e5,
   day(now = Date.now()) { return Math.floor(now / this.dayMs); },
@@ -108,7 +134,7 @@ const Pact = {
     'Friendship titles you have activated stay yours.',
     'Everything left in the Friendship Warehouse comes back to you by mail.',
     'Friendship outfits and Friendship Coins stay; the Friendship Pups rest until your next friendship.'],
-  end(s, now = Date.now()) { const v = this.state(s, now); if (!v.p) return false; v.p = null; v.at = 0; v.done = []; v.chest = 0; v.ann = 0; v.e = (v.e || 0) + 1; delete v.fest; delete v.sg; delete v.wh; delete v.ex; return true; },
+  end(s, now = Date.now()) { const v = this.state(s, now); if (!v.p) return false; v.p = null; v.at = 0; v.done = []; v.chest = 0; v.ann = 0; v.e = (v.e || 0) + 1; delete v.fest; delete v.sg; delete v.du; delete v.wh; delete v.ex; return true; },
   // warehouse contents back to her: bag items in letters (`mailKinds` kinds a letter, up to 9,999 each), cards, Star Rites copies and
   // companion gear straight in (gear past the full gear bag is smelted into Spirit Dust). Returns the letters and how many other things came.
   mailKinds: 6,
@@ -386,6 +412,7 @@ const Pact = {
       && i(v.wk, -1e6, 1e7) && obj(v.b) && Object.entries(v.b).every(([k, n]) => { const w = this.wares.find(x => x.id === k); return !!w && i(n, 0, w.limit); })
       && i(v.ann, 0, 1e4) && i(v.n || 0, 0, 1e4) && i(v.e || 0, 0, 1e4) && (v.fest === undefined || (i(v.fest, 1, 1e6) && !!v.p)) && (v.sg === undefined || (i(v.sg, 1, this.fstages.length) && !!v.p))
       && (v.wh === undefined || (obj(v.wh) && (c => JSON.stringify(c.it) === JSON.stringify(v.wh.it || {}) && c.g.length === (v.wh.g || []).length && c.eq.length === (v.wh.eq || []).length && JSON.stringify(c.cd) === JSON.stringify(v.wh.cd || {}) && JSON.stringify(c.rt) === JSON.stringify(v.wh.rt || {}))(this.whClean(v.wh))))
+      && (v.du === undefined || (obj(v.du) && i(v.du.d, 0, 1e7) && i(v.du.a, 0, 1) && obj(v.du.c) && Object.entries(v.du.c).every(([k, n]) => this.duoPool.some(x => x[0] === k) && i(n, 0, 1e6)) && Array.isArray(v.du.g) && new Set(v.du.g).size === v.du.g.length && v.du.g.every(x => i(x, 0, 2))))
       && (v.ex === undefined || (obj(v.ex) && i(v.ex.d, 0, 1e7) && i(v.ex.n, 0, this.exDaily) && Array.isArray(v.ex.t) && v.ex.t.every(x => i(x, 0, this.exTrades - 1)) && new Set(v.ex.t).size === v.ex.t.length));
   }
 };
@@ -398,7 +425,7 @@ function pcHearts(id) { if (Pact.isHero(id)) return 5; try { return WonderGear.h
 // partners: her own other heroes first, then the AI adventurers (her Blossom Vow partner first)
 // Her other heroes, each with the end of its (or this hero's) test in `until`: test heroes stay independent players until then.
 let pcParkedAt = 0, pcParkedV = {};
-function pcParked(i) { if (Date.now() - pcParkedAt > 1500) { pcParkedV = {}; pcParkedAt = Date.now(); } if (!(i in pcParkedV)) { try { const s = JSON.parse(localStorage.getItem(Heroes.slotKey(i)) || 'null'); pcParkedV[i] = s ? { test: s.test, p: s.pact?.p || null } : null; } catch { pcParkedV[i] = null; } } return pcParkedV[i]; }
+function pcParked(i) { if (Date.now() - pcParkedAt > 1500) { pcParkedV = {}; pcParkedAt = Date.now(); } if (!(i in pcParkedV)) { try { const s = JSON.parse(localStorage.getItem(Heroes.slotKey(i)) || 'null'); pcParkedV[i] = s ? { test: s.test, p: s.pact?.p || null, du: s.pact?.du || null } : null; } catch { pcParkedV[i] = null; } } return pcParkedV[i]; }
 function pcHeroAll() { try { const r = heroRoster(), mine = Pact.testEnd(S); return r.slots.map((x, i) => x && i !== r.active ? { id: 'hero' + i, name: x.name, hero: x, slot: i, until: Math.max(mine, Pact.testEnd(pcParked(i))) } : null).filter(Boolean); } catch { return []; } }
 function pcHeroes() { return pcHeroAll().filter(h => h.until <= Date.now()); }
 // why a hero of hers cannot be chosen, always with the day it opens
@@ -432,8 +459,8 @@ function showPact() {
   pcSyncEnd();
   const v = Pact.read(S), on = Pact.on(S), dot = Pact.due(S);
   const top = `<div class="pc-top"><button class="pc-back" data-back aria-label="Back" onclick="pcBack()">‹</button><b class="pc-ribbon">Friendship</b><span class="pc-wal">${uiIcon('pearl')}${fmt(S.pearls || 0)}</span><span class="pc-wal">${uiIcon('prism')}${fmt(S.scales || 0)}</span><span class="pc-wal">${pcCoinIco()}${fmt(v.coin || 0)}</span><button class="pc-help" onclick="pcRules()" aria-label="Rules">${denPlain}?</button></div>`;
-  const nav = `<div class="pc-nav">${[['pact', 'Friendship', dot], ['bonus', 'Bonus', Pact.stageDue(S)], ['swap', 'Exchange', pcExDue()], ['store', 'Store', Pact.annDue(S) > 0]].map(([k, n, d]) => `<button class="${pcTab === k ? 'on' : ''}" onclick="pcTab='${k}';showPact()">${denPlain}${n}${d ? '<i class="pc-dot"></i>' : ''}</button>`).join('')}</div>`;
-  const body = pcTab === 'bonus' ? pcBonusView() : pcTab === 'store' ? pcStoreView() : pcTab === 'swap' ? pcExchangeView() : pcPactView();
+  const nav = `<div class="pc-nav">${[['pact', 'Friendship', dot], ['duo', 'Together', pcDuoDue()], ['bonus', 'Bonus', Pact.stageDue(S)], ['swap', 'Exchange', pcExDue()], ['store', 'Store', Pact.annDue(S) > 0]].map(([k, n, d]) => `<button class="${pcTab === k ? 'on' : ''}" onclick="pcTab='${k}';showPact()">${denPlain}${n}${d ? '<i class="pc-dot"></i>' : ''}</button>`).join('')}</div>`;
+  const body = pcTab === 'bonus' ? pcBonusView() : pcTab === 'store' ? pcStoreView() : pcTab === 'swap' ? pcExchangeView() : pcTab === 'duo' ? pcDuoView() : pcPactView();
   $('#main').innerHTML = `<section class="pc-room pc-${pcTab}" style="--pc-bg:url('${artPath('pact-bg')}')">${top}${body}${nav}</section>`;
 }
 function pcPactView() {
@@ -456,6 +483,22 @@ function pcPactView() {
       <button class="pc-gold" ${why ? 'disabled' : ''} onclick="pcDo()">${denPlain}${on ? 'Perform the rite' : 'Become friends'}</button></div>
     ${why ? `<p class="pc-why">${esc(why)}</p>` : ''}`;
 }
+// Together today: three shared tasks and the side-by-side bonus
+function pcDuoFriend() { if (!Pact.isHero(S.pact?.p)) return null; const o = pcParked(+S.pact.p.slice(4)); return o?.du && o.du.d === Pact.day() ? o.du.c : {}; }
+function pcDuoDue() { return Pact.duoDue(S, Date.now(), pcDuoFriend()); }
+function pcDuoView() {
+  if (!Pact.on(S)) return `<div class="pc-panel"><p class="pc-head">Together today</p><p class="pc-note">Make a friendship first: then every day brings three tasks for the two of you.</p><div class="pc-acts"><button class="pc-gold" onclick="pcTab='pact';showPact()">${denPlain}Choose a friend</button></div></div>`;
+  const m = pcMate(S.pact.p), name = esc(pcName(m)), ai = Pact.isHero(m.id) ? '' : ' <small>AI</small>', v = Pact.duo(S), l = Pact.duoList(S, Date.now(), pcDuoFriend()), k = Pact.fStage(S), mul = Pact.mul(S);
+  return `<div class="pc-panel pcd"><p class="pc-head">Together today</p><p class="pc-note">What you and ${name} do counts for both.</p>
+    ${l.map(x => `<div class="pcd-row ${x.got ? 'got' : ''}"><b>${x.name}</b><div class="glf-bar"><i style="width:${x.sum / x.goal * 100}%"></i><em>${x.sum} / ${x.goal}</em></div><small>You ${x.mine} · ${name}${ai} ${x.theirs}</small>
+      <span class="pcd-give">${pcCoinIco()}${Pact.duoGive.coin * mul} ${pcIco('crystal')}${Pact.duoGive.crystal}</span>${x.got ? '<u>✓</u>' : x.ready ? `<button class="pc-gold" onclick="pcDuoClaim(${x.i})">${denPlain}Claim</button>` : `<button class="pc-lilac" onclick="${x.go}">${denPlain}Go</button>`}</div>`).join('')}
+    <div class="pcd-row all ${v.a ? 'got' : ''}"><b>All three</b><div class="glf-bar"><i style="width:${v.g.length / 3 * 100}%"></i><em>${v.g.length} / 3</em></div><span class="pcd-give">${pcCoinIco()}${Pact.duoAll.coin * mul} <img src="${artPath('forge-mirShard')}" alt="Mirage Shards">${Pact.duoAll.mirShard}</span>${v.a ? '<u>✓</u>' : `<button class="pc-gold" ${v.g.length === 3 ? '' : 'disabled'} onclick="pcDuoClaim(3)">${denPlain}Claim</button>`}</div>
+    <p class="pc-head">Side by side <b class="ok">+${Pact.side(S)}%</b></p><p class="pc-note">Gold and EXP in guardian dungeons and the EXP Forest. Grows with your friendship.</p>
+    <div class="pcd-side">${Pact.fstages.map((x, i) => `<span class="${i + 1 <= k ? 'on' : ''}"><b>+${Pact.sidePct[i + 1]}%</b><small>${x.name}</small></span>`).join('')}</div>
+    <div class="pc-acts"><button class="pc-lilac" onclick="mirageOpen()">${denPlain}Twin Mirage</button></div></div>`;
+}
+function pcDuoClaim(i) { const g = Pact.duoClaim(S, i, Date.now(), pcDuoFriend()); if (!g) return; save(); showPact(); toast('+' + g.coin + ' Friendship Coins' + (g.crystal ? ' · +' + g.crystal + ' Heart Crystals' : '') + (g.mirShard ? ' · +' + g.mirShard + ' Mirage Shards' : '')); }
+function pcSideLine() { const p = Pact.side(S); return p ? `Side by side with ${esc(pcName(pcMate(S.pact.p)))}: +${p}% gold and EXP` : ''; }
 function pcLeft(ms) { ms = Math.max(0, ms); const h = Math.floor(ms / 36e5), d = Math.floor(h / 24); return d ? d + 'd ' + (h % 24) + 'h' : h + 'h ' + Math.floor(ms % 36e5 / 6e4) + 'm'; }
 function pcBonusView() {
   const lv = Pact.lockLv(S), done = Pact.stagesDone(S), on = Pact.on(S), max = typeof Vow !== 'undefined' ? Vow.lockMax : 100;

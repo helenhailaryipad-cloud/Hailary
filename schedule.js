@@ -35,6 +35,7 @@ const Schedule = {
       ['Material Dungeons', '2 free attempts each a day', 'realm-gold', "go('cityGameplay');playSection=0;cityGameplay()", 'cityGameplay'],
       ['EXP Forest', '2 free entries a day', 'forge-zphEssence', "go('expLobby')", 'expLobby'],
       ...(fishAll ? [['Fishing', 'Open all day · rarest fish 22:00-23:00', 'cover-fishing', "go('fishing')", 'fishing']] : []),
+      ['Sky Quiz', 'Five new questions a day', 'blessings-banner', "quizOpen('schedule')", ''],
       ['Mini Games', 'New event game every ' + (typeof ARCADE !== 'undefined' ? ARCADE.days : 2) + ' days', 'comp-minigames-icon', "go('games')", 'games']
     ];
   },
