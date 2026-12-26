@@ -25888,3 +25888,4 @@ html body[data-screen=siege] #stage #main .sg-hall .sg-ped .sg-hp{height:18px;bo
 html body[data-screen=siege] #stage #main .sg-hall .sg-ped .sg-hp b{font-size:13px!important;line-height:18px}
 html body[data-screen=siege] #stage #main .sg-bar small{background:#fffdf6e6;border-radius:9px;padding:1px 6px}
 @media (min-aspect-ratio:9/10){body[data-screen=siege] #stage:has(#main>.sg-hall){width:min(100%,64dvh)!important}}
+#modal .sg-prev .sg-fname small{font-size:.7em!important;font-weight:700}

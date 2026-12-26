@@ -1,7 +1,7 @@
 'use strict';
 // Resource Realms (2026-11-27, user: "in that game there are very many different dungeons that each give something";
 // then twelve photos of the reference's boss halls). Own design and names: eight realms, each pays ONE kind of
-// resource. Ten floors, four bosses on each floor (power need rises with floor and boss). An entry sends Reina through
+// resource. Thirty floors, four bosses on each floor (power need rises with floor and boss). An entry sends Reina through
 // the floor's ready bosses (the chosen one first, then focused ones); every defeat fills her Rage by `rage`, at 100 she
 // leaves. A defeated boss respawns after `respawnMs`. The first defeat of each boss pays double; when all four bosses
 // of a floor have fallen once, the next floor opens. Merge spends several entries on one run for that many times the
@@ -9,18 +9,21 @@
 // Bosses too strong for her power are skipped; a run that defeats nobody keeps its entries.
 // Optional save field S.realms {day, used{id:n}, bought{id:n}, best{id:floor}, beat{id:{floor:mask}},
 // dead{id:{"f.b":time}}, focus["id:f.b"], log[{t,id,f,k,m,r}]}. All numbers are placeholders.
+// Thirty floors since 2026-12-26 (ten were finished in one to three weeks, then nothing ever grew): floors 11-30 climb `lateStep` 45 hero levels each
+// (the last realm's last floor stands at Lv. 1120) and pay half a step more a floor (`rlPay`), so floor 30 pays about twice floor 10.
+const rlPay = f => f <= 10 ? f : 10 + (f - 10) / 2;
 const Realms = {
-  free: 2, buyMax: 3, buyPrice: 30, paidMax: 6, floors: 10, bosses: 4, rage: 25, respawnMs: 10 * 60e3, logMax: 20, focusMax: 12,
+  free: 2, buyMax: 3, buyPrice: 30, paidMax: 6, floors: 30, lateFrom: 10, lateStep: 45, lateBoss: 10, bosses: 4, rage: 25, respawnMs: 10 * 60e3, logMax: 20, focusMax: 12,
   share: [.2, .25, .25, .3],
   list: [
-    { id: 'gold', name: 'Gold Vault', gives: 'Gold', base: 1200, art: 'guardian-t9', reward: f => ({ gold: 1500 + 700 * f }) },
-    { id: 'crystal', name: 'Crystal Mine', gives: 'Crystals', base: 1300, art: 'guardian-t12', reward: f => ({ stone: 20 + 10 * f }) },
-    { id: 'gem', name: 'Gem Grotto', gives: 'Gems', base: 1500, art: 'guardian-t15', reward: f => ({ gem: 2 + f }) },
-    { id: 'essence', name: 'Essence Spring', gives: 'Essence', base: 1600, art: 'guardian-t18', reward: f => ({ essence: 4 + 2 * f, synthesis: f >= 3 ? Math.ceil((f - 2) / 3) : 0 }) },
-    { id: 'shard', name: 'Starfall Ruins', gives: 'Star shards', base: 1700, art: 'guardian-t21', reward: f => ({ shard: 3 + 2 * f }) },
-    { id: 'seal', name: 'Seal Sanctum', gives: 'Talent seals', base: 1800, art: 'guardian-t24', reward: f => ({ seals: 40 + 20 * f }) },
-    { id: 'beast', name: 'Beast Lair', gives: 'Pet eggs', base: 2000, art: 'guardian-t27', reward: f => ({ gold: 300 * f, items: { petegg: f >= 6 ? 2 : 1 } }) },
-    { id: 'wish', name: 'Wish Garden', gives: 'Wish Tickets', base: 2200, paid: 2000, art: 'guardian-t30', reward: f => ({ items: { wish: 1 + Math.floor(f / 3) } }) },
+    { id: 'gold', name: 'Gold Vault', gives: 'Gold', base: 1200, art: 'guardian-t9', reward: f => ({ gold: 1500 + 700 * rlPay(f) }) },
+    { id: 'crystal', name: 'Crystal Mine', gives: 'Crystals', base: 1300, art: 'guardian-t12', reward: f => ({ stone: 20 + 10 * rlPay(f) }) },
+    { id: 'gem', name: 'Gem Grotto', gives: 'Gems', base: 1500, art: 'guardian-t15', reward: f => ({ gem: 2 + Math.floor(rlPay(f)) }) },
+    { id: 'essence', name: 'Essence Spring', gives: 'Essence', base: 1600, art: 'guardian-t18', reward: f => ({ essence: 4 + 2 * rlPay(f), synthesis: f >= 3 ? Math.ceil((rlPay(f) - 2) / 3) : 0 }) },
+    { id: 'shard', name: 'Starfall Ruins', gives: 'Star shards', base: 1700, art: 'guardian-t21', reward: f => ({ shard: 3 + 2 * rlPay(f) }) },
+    { id: 'seal', name: 'Seal Sanctum', gives: 'Talent seals', base: 1800, art: 'guardian-t24', reward: f => ({ seals: 40 + 20 * rlPay(f) }) },
+    { id: 'beast', name: 'Beast Lair', gives: 'Pet eggs', base: 2000, art: 'guardian-t27', reward: f => ({ gold: 300 * rlPay(f), items: { petegg: f >= 25 ? 4 : f >= 15 ? 3 : f >= 6 ? 2 : 1 } }) },
+    { id: 'wish', name: 'Wish Garden', gives: 'Wish Tickets', base: 2200, paid: 2000, art: 'guardian-t30', reward: f => ({ items: { wish: 1 + Math.floor(rlPay(f) / 3) } }) },
     // Gear halls (2026-12-07, user photos of the reference's six boss halls: "then one gear dungeon, then another and another,
     // now six"). Guardian Hunt is the first (equipment); these open one after another by hero level (`lv`). Their floors are
     // the gear tiers T1-T31 (a tier opens at its level, no floor order), four bosses a tier at Lv. tier start + 0 / 10 / 25 / 35
@@ -76,12 +79,13 @@ const Realms = {
   ready(s, id, f, b, power) { const R = Realms.get(id); return R?.gear ? Realms.heroLv(s) >= Realms.gearLv(f, b) : power >= Realms.need(id, f, b); },
   // Power scale (2026-12-16): a boss needs `needF` of an on-curve player's power at its level (gear halls: the tier's boss level).
   needF: .75,
-  need(id, f, b = 0) { const R = Realms.get(id); return Math.round(WonderScale.power(R.gear ? Realms.gearLv(f, b) : Realms.index(id) * 20 + f * 10 + b * 3) * Realms.needF); },
+  floorLv(id, f, b = 0) { const o = Realms.index(id) * 20, L = Realms.lateFrom; return f <= L ? o + f * 10 + b * 3 : o + L * 10 + (f - L) * Realms.lateStep + b * Realms.lateBoss; },
+  need(id, f, b = 0) { const R = Realms.get(id); return Math.round(WonderScale.power(R.gear ? Realms.gearLv(f, b) : Realms.floorLv(id, f, b)) * Realms.needF); },
   boss(id, f, b) {
     const ri = Realms.index(id), p = Realms.pool[(ri * 7 + (f - 1) * 4 + b) % Realms.pool.length];
     const R = Realms.list[ri];
     if (R.gear) return { art: p[0], name: R.prefix + ' ' + p[1].replace(/^The /, ''), b, f, key: f + '.' + b, need: Realms.need(id, f, b), lv: Realms.gearLv(f, b) };
-    return { art: p[0], name: p[1], b, f, key: f + '.' + b, need: Realms.need(id, f, b), lv: ri * 20 + f * 10 + b * 3 };
+    return { art: p[0], name: p[1], b, f, key: f + '.' + b, need: Realms.need(id, f, b), lv: Realms.floorLv(id, f, b) };
   },
   day(now = Date.now()) { return new Date(now).toISOString().slice(0, 10); },
   raw(s) { const v = s.realms ??= {}; v.best ??= {}; v.beat ??= {}; v.dead ??= {}; v.focus ??= []; v.log ??= []; return v; },
@@ -148,6 +152,8 @@ const Realms = {
   // Can an entry be used now? A cleared floor can always be swept; before that a boss of the next floor must be awake and within her power
   // (a new hero saw every realm marked although only the first one could be beaten).
   winnable(s, id, f, power, now = Date.now()) { return [0, 1, 2, 3].some(b => Realms.ready(s, id, f, b, power) && (Realms.get(id).personal || Realms.alive(s, id, f, b, now))); },
+  // a boss of this floor she has not beaten yet and can beat now: only then the next floor is worth an entry (else sweep the best one)
+  fresh(s, id, f, power, now = Date.now()) { const m = Realms.mask(s, id, f); return Realms.open(s, id, f) && [0, 1, 2, 3].some(b => !(m & (1 << b)) && Realms.ready(s, id, f, b, power) && Realms.alive(s, id, f, b, now)); },
   can(s, id, power, now = Date.now()) { const R = Realms.get(id); return Realms.hallOpen(s, id) && Realms.left(s, id, now) > 0 && (!!R.gear || (Realms.raw(s).best[id] || 0) > 0 || Realms.winnable(s, id, 1, power, now)); },
   run(s, id, f, pick, power, merge = 1, now = Date.now()) {
     const v = Realms.state(s, now), R = Realms.get(id);
@@ -219,8 +225,9 @@ function rlPick(id) {
   realmPick = id; realmMerge = 1;
   realmFloor = Realms.get(id)?.gear ? Math.max(1, Math.min(Realms.gearTiers, WonderGear.bossTier ? WonderGear.bossTier(S) : 1)) : Math.min(Realms.floors, (Realms.state(S).best[id] || 0) + 1);
   // the next floor is still too strong: show the last cleared one, where Proceed Now works
-  if (!Realms.get(id)?.gear && realmFloor > 1 && !Realms.winnable(S, id, realmFloor, stats().power) && Realms.winnable(S, id, realmFloor - 1, stats().power)) realmFloor--;
-  const order = Realms.order(S, id, realmFloor, -1); realmBoss = order.length ? order[0] : 0;
+  if (!Realms.get(id)?.gear && realmFloor > 1 && !Realms.fresh(S, id, realmFloor, stats().power) && Realms.winnable(S, id, realmFloor - 1, stats().power)) realmFloor--;
+  const order = Realms.order(S, id, realmFloor, -1), pw = stats().power, m = Realms.mask(S, id, realmFloor);
+  realmBoss = order.find(b => !(m & (1 << b)) && Realms.ready(S, id, realmFloor, b, pw)) ?? order[0] ?? 0;
 }
 // From the day's list: the realm she had open while it still has free entries, else the next one that has (never a spent one)
 function realmsFree() { const p = stats().power; return Realms.list.filter(r => !r.gear && !r.paid && Realms.can(S, r.id, p)); }
@@ -258,7 +265,7 @@ function showRealm(id) {
     <span class="rl-chip">${uiIcon('gold')}${fmt(S.gold)}</span><span class="rl-chip"><img src="${artPath('ui-pearl')}" alt="">${fmt(S.pearls || 0)}</span><span class="rl-chip"><img src="${artPath('ui-prism')}" alt="">${fmt(S.scales || 0)}</span></div>
    <div class="rl-stage">
     <img class="rl-boss" src="${artPath(B.art)}" alt="">
-    <div class="rl-head"><h2>${gear ? 'T' + f + ' ' : ''}${B.name}</h2><p>${gear ? `Recommended Level: <b class="${ok ? 'ok' : 'low'}">${B.lv}</b>` : `Recommended Power: <b class="${ok ? 'ok' : 'low'}">${fmt(B.need)}</b>`}</p></div>
+    <div class="rl-head"><h2>${gear ? 'T' + f + ' ' : ''}${B.name}</h2><p>${gear ? `Recommended Level: <b class="${ok ? 'ok' : 'low'}">${B.lv}</b>` : `Recommended Power: <b class="${ok ? 'ok' : 'low'}">${typeof gldPower === 'function' ? gldPower(B.need) : fmt(B.need)}</b>`}</p></div>
     <div class="rl-side">${side(uiIcon('quests'), 'Boss Stats', `realmStats('${id}')`)}${side(uiIcon('equipment'), 'Loot Records', `realmLoot('${id}')`)}${side(uiIcon('attack'), 'Killing Log', `realmLog('${id}')`)}</div>
     <aside class="rl-rew"><i class="rl-shared ${beat ? '' : 'x2'}">${R.personal ? (beat ? 'Guaranteed' : 'First ×2') : beat ? 'Per defeat' : 'First ×2'}</i><h3>Rewards</h3>${rlLines(part).map(x => `<span class="rl-rt" style="--rarity:${x.hue}" title="${x.name}">${x.icon}<b>${fmt(x.n)}</b></span>`).join('')}</aside>
     ${lock ? '' : `<label class="rl-focus"><input type="checkbox" ${foc ? 'checked' : ''} onchange="realmFocus('${id}')"><span>Focus</span></label>`}
