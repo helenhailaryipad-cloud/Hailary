@@ -3971,3 +3971,14 @@ vm.runInContext(`{
  S.yard.own.basket=1;Yard.place(S,'basket',300,700);ydNest=S.yard.f.at(-1);ydW.p.in=1;ydTab='pet';showYard();const h=$('#main').innerHTML;if(!h.includes('yd-nest')||!h.includes('yd-rim')||!h.includes('lives here'))throw Error('In the basket');Yard.away(S,S.yard.f.length-1);showYard();if(ydNest||ydW.p.in)throw Error('Basket gone');
  for(const pt of ['x','d',5,'d12345'])if(Yard.valid({...S.yard,pt}))throw Error('Bad pet '+pt);S.owned=S.owned.filter(x=>x!=='d21');if(ydPetId(S.yard)==='d21')throw Error('Pet not owned');ydTab='place';ydLeave();S=defaults();
 }`,context);console.log('PASS A pet lives at home');
+vm.runInContext(`{
+ // holiday furniture: only while its holiday runs, hers for good; one guest a day comes, is greeted and goes home
+ const Y=Yard,xm=Date.UTC(2026,11,26,12),jun=Date.UTC(2027,5,10);S=defaults();S.pearls=2e5;let v=Y.state(S,xm,['nyra','kael','pip','vesper']);
+ if(!Y.holiday('xmas',xm)||Y.holiday('lunar',xm)||Y.shopSets(v,xm)[0]!=='xmas'||Y.shopSets(v,xm).includes('heart')||Y.shopSets(v,Date.UTC(2027,1,10)).slice(0,2).join()!=='lunar,heart')throw Error('Holiday sets '+Y.shopSets(v,xm));
+ if(!Y.buy(S,'xmasa',xm)||Y.buy(S,'lunara',xm)||Y.setBuy(S,'heart',xm)||!Y.buyWhy(S,v,'lunara',1,xm).includes('22 January'))throw Error('Buy '+Y.buyWhy(S,v,'lunara',1,xm));
+ v=Y.state(S,jun);if(Y.buy(S,'xmasa',jun)||!Y.shopSets(v,jun).includes('xmas')||!Y.place(S,'xmasa',500,700,jun)||!valid(S)||!Y.buyWhy(S,v,'xmasb',1,jun).includes('15 December'))throw Error('After the holiday');
+ for(let k=0;k<4;k++){const a=Y.lives('nyra',k,xm);if(!a.fresh.startsWith('xmas')||Y.lives('nyra',k,jun).fresh.startsWith('xmas'))throw Error('Neighbours keep the holiday too')}
+ if(!ssFurniture(Season.events.find(e=>e.id==='xmas')).includes('Christmas furniture')&&!unlockOfCall("yardOpen('shop')"))throw Error('On the fair');
+ S=defaults();v=Y.state(S,Date.now(),['nyra','kael','pip','vesper']);v.own={armchair:1,lamp:1,rug:1};for(const id of ['armchair','lamp','rug'])Y.place(S,id,500,700);screen='yard';ydEnter();if(!ydGuestOn||!$('#main').innerHTML.includes('yd-guest'))throw Error('Guest comes');
+ const g=S.gold;ydGreet();ydGreet();if(S.gold<=g||S.yard.g!==1)throw Error('Greeted once');ydGuestOn=0;ydGuestGone=true;showYard();if($('#main').innerHTML.includes('yd-guest'))throw Error('Guest gone');ydEnter();if($('#main').innerHTML.includes('yd-guest'))throw Error('Not twice a day');ydLeave();S=defaults();
+}`,context);console.log('PASS Holiday furniture, and the guest who goes home');

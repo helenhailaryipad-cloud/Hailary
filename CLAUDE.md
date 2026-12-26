@@ -6948,3 +6948,14 @@ User: "sit on the sofa, lie in bed, play the piano" (three paid pictures, agreed
 - `build-yard-art.py`: `nook` = pieces whose white haze between leaves and wickerwork is cut out too (Seaside partly, Forest all).
 - A pet lives there too (same day, user: "yes, the pet at home"; no new pictures): tab Pet = which of her pets (optional `S.yard.pt`, else her lead pet). It strolls, plays at the Toy chest, naps in the Pet basket (`ydNest`; the front rim of the basket is
   drawn once more over it, `.yd-rim`), sits down beside her when she rests; a tap = hop and heart; a tap on the basket sends it to nap or calls it out. No power, no duty, nothing to miss. The guest keeps clear of both (`ydClear`).
+
+## Pictures are part of the work (user, 2026-12-26)
+"You need not write 'through your OpenAI account' every time. Pictures are needed, how else; if we make a game they are part of the process, not only adding systems." So: paint what a feature needs without asking and without mentioning
+the cost each time (this replaces the older "paid pictures: ask first" notes). Still: no waste (one sheet for many things, no needless variants), and a new sign or look for the WHOLE game is shown to her as a picture first. Paid hosting and services still need her yes.
+
+## Holiday furniture, and the guest goes home (2026-12-26)
+- Three holiday sets of twelve for Moon Pearls (`Yard.sets` with `hol` = an event of `Season.events`): Christmas (`xmas`), Lantern Year (`lunar`), Sweethearts (`heart`, valentine). For sale only while that holiday runs (`Yard.onSale`), first in the shop then
+  (`shopSets`); afterwards only what she owns stays (hers for good) and the refusal names the exact day it returns. AI neighbours show holiday pieces in that time. Entry also on the Holiday Fair (`ssFurniture`). The next holidays: one 4 x 3 sheet + one row each.
+- Sheets are painted at 2880 x 1920 now (pieces ~600 px, no haze); the first eight sheets are 1536 x 1024 (~300 px, a little soft on the iPad).
+- The guest at home (user: "why is Pip always there when Reina is at home alone?"): one neighbour a day comes in at the door, is greeted (`ydGreet`), gives the present and leaves (`ydGuestLeave`); not greeted within 80 s = goes, and looks in again next time.
+- Fixed: `unlockOfCall(on)` without its second argument threw, so the General Store's All Shops tab was broken for one day; it works the locked list out by itself now.

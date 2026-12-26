@@ -26245,3 +26245,13 @@ html body #stage #main .yd-page.in .yd-fig.pet{width:17%;height:12%}.yd-fig.pet 
 @keyframes yd-hop{0%,100%{translate:0 0;scale:1 1}12%{scale:1.06 .92}50%{translate:0 -20%;scale:.97 1.04}88%{scale:1.05 .94}}
 .yd-love{position:absolute;top:-6px;z-index:2;font:800 34px/1 Arial;font-style:normal;color:#e0486e;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff;pointer-events:none;animation:yd-love 1.4s ease-out forwards}@keyframes yd-love{from{translate:-50% 0;opacity:1}65%{opacity:1}to{translate:-50% -52px;opacity:0}}
 @media (prefers-reduced-motion:reduce){.yd-nest{animation:none!important}}html.fx-still .yd-nest{animation:none!important}
+
+/* the guest goes home; holiday furniture on the Holiday Fair */
+.yd-guest.gone{opacity:0;visibility:hidden}
+html body #stage #main .hol-room .hol-furn{display:flex;align-items:center;gap:8px;width:min(100%,560px);margin:14px auto;padding:10px 16px;border-radius:18px;border:1.5px solid #dcb868;background:linear-gradient(#fffdf6,#f7ecd2);color:#4a2f10;text-align:left;box-shadow:none;position:relative;transform:none}
+.hol-furn>svg:first-child{display:none}.hol-furn img{width:62px;height:62px;object-fit:contain}.hol-furn span{flex:1;min-width:0}.hol-furn b{display:block;font:800 18px/1.15 Arial;color:#4a2f10}.hol-furn small{font:600 14px/1.2 Arial;color:#7a5f36}.hol-furn i{font:800 24px/1 Arial;font-style:normal;color:#b5862f}
+@media (max-width:560px){.hol-furn img{width:44px;height:44px}.hol-furn img:nth-of-type(3){display:none}}
+@media (min-width:561px){html body #stage #main .yd-shop .yd-sets{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}}
+@media (max-width:560px){html body #stage #main .yd-shop .yd-sets button{flex:0 0 88px}}
+html body #stage #main .yd-shop .yd-sets button{padding-left:0;padding-right:0}html body #stage #main .yd-shop .yd-sets b{overflow-wrap:normal;letter-spacing:-.2px}
+html body #stage #main .yd-shop .yd-whole small{display:block;line-height:1.25!important;margin-top:2px}
