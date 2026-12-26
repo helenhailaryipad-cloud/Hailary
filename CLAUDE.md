@@ -6815,3 +6815,13 @@ Real Auto fights measured without help (`updateBattle` driven on a virtual clock
 3 minutes and 86 s in the last hall, and a casual Lv. 58 hero lost two of three EXP Forest runs. Now a guardian tires (`foeTire`, world.js): after `FOE_TIRE_AT` 25 s in a hall it takes +10% more damage every second (its blows stay the same,
 so a hero too weak to survive still loses): every hall stays under a minute; EXP Forest foes stand at `EXP_FOE_F` .5 of her level (was .8): never lost in the test. Placeholders.
 Leftovers: Star Rites tags on one line, Limited Editions text under its picture on a phone, pack counts as 128K, Learn / Prophecy apart, "Stars 0/6".
+
+## Challenge, Sky Arena and Guild War measured (2026-12-26)
+The sim bots (light, half, full) played the three modes day by day for 90-150 days, and the real saves were looked at. A casual player got stuck in two of them:
+- Sky Arena: points never fall, so after about a month all three rivals were too strong and she lost every fight for good (light bot 3% wins, later 0). Now one of the three can always be beaten (`Ladder.easyRival`): when none is
+  at most `easyAt` .85 of her power, the third one is looked for further down (`easyPow` .8; a hero below even the weakest place meets that rival at .8 of her power). Few points for it (1 at least, was 5). The choice is kept in optional
+  `S.arena.ez`. `Ladder.best` picks first the highest rival with a 60% chance. The weakest 300 places hardly play (`tail`, `tailLow`). Light bot after: 91-98% wins, place about the same.
+- Challenge: after two weeks the next stage is out of reach most days, so "clear 3 stages" (Assignment, Daily Must-Do) could not be finished. While the next stage is too strong the button reads "Replay 28-7": the last stage again, counted
+  for the day, up to `replayMax` 3 clears a day, 20% of its gold. `Challenge.ready` drives the flame, the next-task line and `chExplore()`.
+- Guild War: fine (85-100% wins, never stuck). No flame, no next task when her guild holds every stronghold (`GuildWar.targets`). Noted, not changed: with five attacks a day she is nearly always No.1 in the merit ranking.
+Also: in a Challenge fight the boss stands back and high (on a phone the hero covered it); arena tags on one line on a phone. Placeholders.

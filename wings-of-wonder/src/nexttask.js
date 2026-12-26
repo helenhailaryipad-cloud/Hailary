@@ -18,7 +18,8 @@ const NextTask = {
     const copy = (k, f) => f({ ...s, [k]: s[k] ? JSON.parse(JSON.stringify(s[k])) : undefined });   // their `state()` writes: a look must not change the save
     try {
       if (r.id === 'arena' && typeof Ladder !== 'undefined') return !s.arena || copy('arena', c => Ladder.state(c, now).att) > 0;
-      if (r.id === 'challenge' && typeof Challenge !== 'undefined') return WonderGear.stats(s).power >= Challenge.power(s.exploreCleared || 0);
+      if (r.id === 'challenge' && typeof Challenge !== 'undefined') return copy('challenge', c => Challenge.ready(c, WonderGear.stats(s).power, now));
+      if (r.id === 'guildwar' && typeof GuildWar !== 'undefined' && s.gwar && s.gwar.week === GuildWar.week(now)) return copy('gwar', c => { const v = GuildWar.state(c, now); return GuildWar.left(v) > 0 && GuildWar.targets(v).length > 0; });
       if (r.id === 'carnage') return WonderGear.cloudWin(now).open;
       if (r.id === 'realms' && typeof Realms !== 'undefined') return !s.realms || copy('realms', c => Realms.list.some(x => !x.gear && !x.paid && Realms.hallOpen(c, x.id) && Realms.left(c, x.id, now) > 0));
       if (r.id === 'rally' && typeof SkyRally !== 'undefined') return !!SkyRally.live(now);

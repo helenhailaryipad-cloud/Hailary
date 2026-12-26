@@ -59,7 +59,7 @@ function simDaily(now, mode) {
     }
   });
   // Challenge: idle loot, then every stage her power clears
-  simTry('challenge', () => { Challenge.claimIdle(S, now); const pw = simPower(); let k = 0; while (pw >= Challenge.power(S.exploreCleared || 0) && k++ < SIM_STAGES && Challenge.win(S, S.exploreCleared || 0, now)); });
+  simTry('challenge', () => { Challenge.claimIdle(S, now); const pw = simPower(); let k = 0; while (pw >= Challenge.power(S.exploreCleared || 0) && k++ < SIM_STAGES && Challenge.win(S, S.exploreCleared || 0, now));  while (Challenge.replay(S, pw, now)); });
   if (!half) {
     // mini games: two rewarded runs of the five run-limited games, at a middling score (placeholder income per run)
     simTry('minigames', () => { for (let i = 0; i < 10; i++) gain(450, 120, 60); });
@@ -81,7 +81,7 @@ function simDaily(now, mode) {
   });
   // PvP and faction modes (economy pass 2026-12-15): Sky Arena, Cloud War, Sky Contest, Cloud Hunt, Guild Beast; their currencies go to their shops
   const dayStart = Math.floor(now / 864e5) * 864e5;
-  simTry('arena', () => { const pw = simPower(); Ladder.roll(S, pw, now); let k = 0; while (Ladder.state(S, now).att > 0 && k++ < 12) { const f = Ladder.rivals(S, now).sort((a, b) => a.power - b.power)[0]; if (!Ladder.fight(S, f.i, pw, now)) break; } for (const w of Ladder.shop) { let j = 0; while (j++ < 20 && Ladder.shopBuy(S, w[0], now)); } });
+  simTry('arena', () => { const pw = simPower(); Ladder.roll(S, pw, now); let k = 0; while (Ladder.state(S, now).att > 0 && k++ < 12) { const fs3 = Ladder.rivals(S, now, pw), f = fs3[Ladder.best(S, fs3, pw)]; if (!Ladder.fight(S, f.i, pw, now)) break; } for (const w of Ladder.shop) { let j = 0; while (j++ < 20 && Ladder.shopBuy(S, w[0], now)); } });
   if (!light && Unlocks.open(S, 'cloud')) simTry('cloud', () => { const G = WonderGear; let k = 0;
     for (const role of ['Guard', 'Guard', 'Elite', 'Boss'].flatMap(r => Array(8).fill(r))) { if (k++ > 40) break; const got = G.cloudGain(S, cloudCarnageCost[role], now); if (!got) break; for (const [id, n] of Object.entries(cloudLootRoll(role, simRand))) G.bagAdd(S, id, n); }
     G.cloudPointRewards.forEach((_, n) => G.cloudClaim(S, n, now));

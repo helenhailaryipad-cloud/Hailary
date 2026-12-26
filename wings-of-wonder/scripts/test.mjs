@@ -3715,5 +3715,25 @@ console.log('PASS: Marks: chests, treats and materials are marked from the dock 
   g.crawl.roomTime=FOE_TIRE_AT+10;if(Math.abs(foeTire(g)-2)>1e-9)throw Error('Ten seconds later it takes twice the damage');
   g.mode='cloud';if(foeTire(g)!==1)throw Error('Cloud War keeps its own clock');g.mode='exp';if(foeTire(g)<=1)throw Error('EXP Forest foes tire too');
  }`,context);
+vm.runInContext(`{
+  // A casual player never gets stuck (measured 2026-12-26): one arena rival can always be beaten, three Challenge stages a day can always be cleared, no Guild War mark without a target
+  const now=Date.now();S=defaults();S.srv=now;const P=WonderGear.stats(S).power,A=Ladder;
+  A.roll(S,P,now);S.arena.pts=5000;const base=S.arena.base;
+  const list=A.rivals(S,now,P),weak=list[2];if(list.slice(0,2).some(f=>f.power<=P)||weak.power>P*A.easyPow||weak.i<=A.rankOf(5000))throw Error('Easy rival: '+JSON.stringify(list.map(f=>f.power/P)));
+  if(A.rivals(S,now,P*3)[2].i!==weak.i)throw Error('The chosen rival stays while she grows');
+  if(A.best(S,list,P)!==2)throw Error('The one she can beat is chosen first');
+  if(!A.valid(S.arena)||A.valid({...S.arena,ez:[1,2]}))throw Error('Arena save');
+  let w=0;for(let k=0;k<20;k++){A.state(S,now).att=5;const l=A.rivals(S,now,P),r=A.fight(S,l[A.best(S,l,P)].i,P,now);if(r.win)w++}if(w<12)throw Error('She mostly wins against it: '+w);
+  {const q=defaults();q.srv=now-120*864e5;A.roll(q,P,now);const l=A.rivals(q,now,P);if(l[2].power!==Math.round(P*A.easyPow)||!A.valid(q.arena)||A.fight(q,l[2].i,P,now)?.foe.power!==l[2].power)throw Error('Far behind her server she still has one rival to beat')}
+  if(A.gain(5000,900,true)!==1||A.gain(5000,900,false)!==0||A.gain(1000,1400,true)!==40)throw Error('Few points for a weak rival');
+  const C=Challenge;S.exploreCleared=0;if(C.replay(S,1,now))throw Error('Nothing to replay yet');
+  let n=0;while(C.power(n)<=P)n++;S.exploreCleared=n+20;const g0=S.gold;let k=0;while(C.replay(S,P,now))k++;
+  if(k!==3||S.exploreCleared!==n+20||S.gold<=g0||!C.taskDone(S,C.tasks[1])||C.ready(S,P,now)||!C.ready(S,P,now+864e5))throw Error('Three replays a day: '+k);
+  if(C.canReplay(S,C.power(n+20),now+864e5))throw Error('No replay while the next stage is within reach');
+  if(!C.valid(S.challenge)||!valid(JSON.parse(JSON.stringify(S))))throw Error('Save after replays');
+  S.guild=undefined;WonderGear.guildJoin(S,'dawn');const v=GuildWar.roll(S,gwCtx(),now).v;GuildWar.claimHold(S,now);if(!GuildWar.due(S,now))throw Error('Attacks left are marked');
+  v.own=v.own.map((o,i)=>GuildWar.forts[i].gate===undefined?0:o);if(GuildWar.targets(v).length||GuildWar.due(S,now))throw Error('Nothing left to attack: no mark');
+  console.log('PASS: a casual player never gets stuck in Challenge, Sky Arena or the Guild War');
+}`,context);
 }
 console.log('PASS: Guardians tire after a while, so no hall drags on; Cloud War keeps its clock.');
