@@ -7168,5 +7168,10 @@ The chat looks the same everywhere (user, same evening: "the chat in the dungeon
 task a small pill over it ("Guardian Hunt 0/15"). RULE: a thing that appears on several screens keeps one look and one size.
 
 ## Mail and thanks (user, 2026-12-27)
-She circled "Select All" far left and "Delete / Claim" far right: the three stand together in the middle, the letter and the rows in one 560 px column of the same place (CSS "Mail and notes"). The room's bar shows whole captions on every screen (they were cut on her lying iPad), "Thank-you Note" is "Thanks",
+She circled "Select All" far left and "Delete / Claim" far right: one row of 560 px, Delete at the left end, Select All in the middle, Claim at the right end (her order), the letter and the rows in one 560 px column of the same place (CSS "Mail and notes"). The room's bar shows whole captions on every screen (they were cut on her lying iPad), "Thank-you Note" is "Thanks",
 "Claimed ✓" stands beside the gift, not over it. All ~240 screens were measured for captions cut at the bottom: none left. RULE: what is used together stands together.
+
+## Summon console and Challenge battle: drafts, NOT in the game (user, 2026-12-27)
+Summon: "the backgrounds and the animals are beautiful, keep them; the blue pills Draw ×1 / ×10, Skip, the level bar are not in the style of our game. Basic simpler, Advanced richer and more desirable, both built alike, different animals. First show me several versions, do not insert at once." Shown: A one winged
+console (wood and ivy / gold wings and violet enamel), B tickets (one / a fan of ten), C eggs (nest / winged cup); the level as ten small amethyst stars. Sources `art-source/summon/draft/console-{a,b,c}.webp`. Basic shows Common pets (familiar 6, 10, 5), Advanced the rarest (43, 42, 40). WAIT for her choice.
+Challenge: "two just stand there and a bar gets shorter, no fight at all, boring background." Shown as a video: the real battle hall engine on the chapter's own clearing (`art-source/challenge/arena-blossom.webp`), her pets with her, a guard, then the stage's boss, about 15 seconds, Skip stays. WAIT for her yes.
