@@ -362,8 +362,7 @@ function crawlInfo(g){
  let task='';try{if(typeof MustDo!=='undefined'){const id=g.mode==='exp'?'exp':'dungeon',r=MustDo.list(S,typeof level==='function'?level():1,now).find(x=>x.id===id),pts=MustDo.points(S,typeof level==='function'?level():1,now),top=MustDo.track[MustDo.track.length-1][0];
   if(r)task=`<div class="ci-task"><b>Daily</b><span>${esc(r.name)} <em class="${r.done?'ok':''}">${r.n}/${r.times}</em></span><span>Activity <em>${pts}/${top}</em></span></div>`}}catch{}
  let chat='';try{if(typeof WonderGear!=='undefined'&&WonderGear.chatFeed){const lines=WonderGear.chatFeed(S,'Globe',now,2).map(c=>`<div><small>Globe</small> ${c.kind==='sys'?'✦ '+esc(c.text):`<b>${c.from==='me'?esc(heroNm()):esc(typeof folk==='function'?(folk(c.from)?.name||'Adventurer'):c.from)}:</b> `+esc(c.text)}</div>`).join('');
-  const due=typeof socialDue==='function'?socialDue():{mail:0,notes:0,requests:0},n=(due.mail||0)+(due.notes||0)+(due.requests||0);
-  chat=`<div class="ci-chat" role="button" tabindex="0" onclick="chatSheetOpen()">${lines}${n?`<i class="ci-dot">${n}</i>`:''}</div>`}}catch{}
+  chat=`<div class="ci-chat" role="button" tabindex="0" onclick="chatSheetOpen()">${lines}</div>`}}catch{}
  paintGameHTML('#crawlInfo',task+chat);
 }
 // Figures stand out in the halls: a white rim (shadowBlur, which iPad Safari draws) and a soft coloured light pool on
@@ -472,7 +471,9 @@ function drawCrawlHud(c,g,color,LW=720){const K=crawlHudK(),big=K>1.15&&typeof W
  c.textAlign='right';c.fillStyle=boss?'#a3302a':'#4a3010';c.font='bold 16px WonderStory';c.fillText(foe,tx,31,151);
  crawlBar(c,tx-150,40,150,13,g.enemy.hp/g.enemy.maxhp,boss?'#e5485e':'#f08a3c');c.fillStyle='#8a5a14';c.font='bold '+(big?14:12)+'px WonderStory';c.fillText('HP '+num(Math.max(0,g.enemy.hp))+' / '+num(g.enemy.maxhp),tx,66,150);c.textAlign='left';c.restore()}
 // The foe's head and shoulders in a round frame (its own animated sprite, still, clipped).
-function crawlFoeFace(c,g,x,y,size){const boss=g.enemy.boss,k=size*(boss?1.5/285:1.9/230);c.save();c.beginPath();c.arc(x,y,size/2,0,Math.PI*2);c.closePath();c.fillStyle='#f3e6c8';c.fill();c.clip();c.translate(x,y);c.scale(k,k);c.translate(-520,-(boss?215:222));try{drawDungeonCreature(c,{...g,clock:0,flash:0})}catch(e){}c.restore();c.save();c.beginPath();c.arc(x,y,size/2,0,Math.PI*2);c.lineWidth=2.5;c.strokeStyle=boss?'#e5485e':'#e8c46a';c.stroke();c.restore()}
+// where the face is on a painted foe: x, y (share of the picture), side of the cut-out (share of its width)
+const FOE_FACE={'cloud-def-boss':[.5,.2,.3],'cloud-def-elite1':[.52,.24,.3],'cloud-def-elite2':[.36,.21,.34],'cloud-def-guard1':[.5,.2,.3],'cloud-def-guard2':[.18,.42,.38],'rally-boss':[.16,.19,.24]};
+function crawlFoeFace(c,g,x,y,size){const boss=g.enemy.boss,k=size*(boss?1.5/285:1.9/230);c.save();c.beginPath();c.arc(x,y,size/2,0,Math.PI*2);c.closePath();c.fillStyle='#f3e6c8';c.fill();c.clip();const fid=g.mode==='cloud'?'cloud-def-'+cloudDefId(g.cloudRun.slot):g.mode==='wboss'?'rally-boss':'',fp=FOE_FACE[fid],fim=fp&&artBitmap(fid);if(fp){if(fim?.complete&&fim.naturalWidth){const w=fim.naturalWidth,s=w*fp[2];c.drawImage(fim,w*fp[0]-s/2,fim.naturalHeight*fp[1]-s/2,s,s,x-size/2,y-size/2,size,size)}}else{c.translate(x,y);c.scale(k,k);const fc=boss?[520,215]:[[463,142],[523,108],[467,140]][Math.max(0,DUNGEONS.findIndex(d=>d.id===g.source))%3];c.translate(-fc[0],-fc[1]);try{drawDungeonCreature(c,{...g,clock:0,flash:0})}catch(e){}}c.restore();c.save();c.beginPath();c.arc(x,y,size/2,0,Math.PI*2);c.lineWidth=2.5;c.strokeStyle=boss?'#e5485e':'#e8c46a';c.stroke();c.restore()}
 
 // A bright moment when a skill fires (user 2026-12-11: "add bright effects, flashes"): a coloured glow over the hall that fades
 // in SKILL_FLASH_S, a ring and light rays at the enemy. Render only; colour by skill in SKILL_FLASH_COL.

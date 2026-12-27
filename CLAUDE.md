@@ -7159,3 +7159,8 @@ golden wings, a thin ivory edge; cell 3 of `art-source/ui/close-sheet.png`, `scr
 Photo of Basic Summon: "some kind of pile-up came out here, it has to be put right". The room (`citySummon`, CSS "Summon, tidied"): ONE name on the ribbon (the big second title is gone, it also covered the oracle's face), one bottom bar with the four pages Basic | Advanced | Featured |
 Festival (the two big Advanced / Basic tiles are gone), three pets side by side on the golden circle instead of a heap of six, prizes in one row above the level card, one short line of text per page, Skip in the middle. Notes above about the switch tiles are outdated. RULE for every
 room: a name stands once, pages are chosen in one place, nothing lies on anything else.
+
+## The line under the fight (user, 2026-12-27)
+She circled the chat strip: over the whole width of a lying iPad for two short lines. From 760 px on it is one small card in the middle (task of the day + two chat lines), the skill wheel and the Boss List stand on the hall's lower edge beside it (CSS "Fight, the line under
+it"); no count of letters in a fight. Fixed on the way: a sliver of another picture beside the hall guards (the strike frame reached past its cell; `scripts/build-enemy-motion.py` gives wider cells), hit numbers cut by the upper edge or hidden behind the foe's card
+(`top` in `battleDamage`), the foe's round picture shows its FACE (`FOE_FACE` for painted foes; it showed feet), the hall starts below the cross.

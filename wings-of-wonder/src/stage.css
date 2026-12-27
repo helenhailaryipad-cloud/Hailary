@@ -26717,3 +26717,18 @@ html body #stage#stage #main#main .well-shop{top:0}
 .well-gala .gala-head{grid-template-columns:minmax(0,1fr)}
 @media (min-width:561px){html body #stage#stage #main#main .well-mart .mart-banner h2{display:none}}
 @media (max-width:560px) and (min-height:640px){.well-basic .well-crowd{padding-bottom:27cqh}}
+
+/* ==== Fight, the line under it (2026-12-27, owner circled the chat strip: it ran over the whole width for two short lines). On a wide hall it is one small card in the middle,
+   the wheel and the Boss List stand on the hall's lower edge beside it */
+html body #stage .crawl-list .cl-row u{text-decoration:none}
+@media (min-width:760px) and (min-height:481px){
+ html body[data-screen=dungeon]:has(.crawl-info) #stage#stage #main .canvas-wrap{--ci:0px}
+ html body[data-screen=dungeon]:has(.crawl-info) #stage#stage #main .crawl-info{left:50%!important;right:auto!important;translate:-50% 0;width:min(480px,calc(100% - 500px));gap:0;padding:6px 14px 7px;border-radius:14px;background:linear-gradient(#fffdf6ee,#f3ead6ee);border:1.5px solid #e2c47a;box-shadow:0 2px 8px #2a4a7a2e;box-sizing:border-box}
+ html body[data-screen=dungeon] #stage#stage #main .crawl-info .ci-task{padding:0 0 4px;margin-bottom:4px;border:0;border-bottom:1px solid #e2c47a88;border-radius:0;background:none;box-shadow:none;align-self:stretch;font-size:14px}
+ html body[data-screen=dungeon] #stage#stage #main .crawl-info .ci-chat{padding:0;border:0;background:none;box-shadow:none;font-size:14px}
+ html body[data-screen=dungeon] #stage#stage #main .crawl-info .ci-chat small{font-size:11px}
+ html body[data-playing][data-screen=dungeon]:has(.crawl-info) #stage#stage #main .crawl-actions{bottom:14px!important}
+ html body[data-playing] #stage#stage #main .crawl-actions #skillAuto{bottom:4px!important}
+ html body[data-screen=dungeon]:has(.crawl-info) #stage#stage #main .crawl-list{bottom:96px}
+ html body[data-screen=dungeon]:has(.crawl-actions) #stage#stage #main>.topline{min-height:calc(var(--xh) + 12px)}
+}
