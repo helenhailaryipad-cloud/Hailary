@@ -27,7 +27,9 @@ const Patron = {
     expBuy: { text: n => `EXP Forest purchases +${n} a day`, v: [0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 3, 3, 4, 4, 4, 5] },
     matBuy: { text: n => `Material dungeon purchases +${n} a day`, v: [0, 0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 5, 6] },
     realmBuy: { text: n => `Resource Realm purchase attempts +${n}`, v: [0, 0, 0, 0, 1, 1, 1, 1, 1, 2, 2, 2, 3, 3, 3, 3] },
-    sweep: { text: n => `Boss Sweeps a day +${n}`, v: [0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5] }
+    sweep: { text: n => `Boss Sweeps a day +${n}`, v: [0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5] },
+    // the rule itself is Pact.giveSvip
+    give: { text: () => 'Give items to a friend', v: [0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] }
   },
   packs: [
     { was: 470, price: 68, items: { setAurora: 4, awakenCore: 6, chest2: 2 } },

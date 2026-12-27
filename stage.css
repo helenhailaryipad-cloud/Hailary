@@ -26605,3 +26605,6 @@ html body #stage #modal .mz-grow button{display:inline-flex;align-items:center;j
 /* Ascension Shards instead of prisms in small buttons (2026-12-27) */
 #main .qz-mile .bag-ico,#main .qz-mile img,#modal .cvn-mile .bag-ico,#modal .cvn-mile button img{width:30px;height:30px;flex:none;object-fit:contain;vertical-align:middle}
 #modal .al-mg .bag-gain{min-width:86px}
+/* Giving opens at SVIP 4 (Friendship, 2026-12-27) */
+#stage .pc-svip>button.pc-lilac{flex:none!important;width:auto!important;height:46px!important;min-height:46px!important;margin:0 0 0 auto!important;padding:0 24px!important;font-size:17px!important;border-radius:23px!important}
+@media (max-width:560px){#stage .pc-svip>button.pc-lilac{padding:0 12px!important;font-size:14px!important;height:40px!important;min-height:40px!important}}
