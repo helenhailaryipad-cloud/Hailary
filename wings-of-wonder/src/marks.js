@@ -83,7 +83,7 @@ const Marks = {
     ['get', /^matPick='([\w-]+)'/, id => id === 'realms' ? Marks.today('realms') : (MatDun.get(id)?.open[0] ?? 1e9) <= level() && MatDun.left(S, id) > 0],
     ['get', /rlPick\('([\w-]+)'\)/, id => Realms.left(S, id) > 0],
     ['get', "cityAction('cloudWar'", () => Marks.today('cloud')],
-    ['get', /^go\('(fishing)'\)/, () => Marks.casts() > 0 && fishWindow().open],
+    ['get', /^go\('(fishing)'\)/, () => Marks.casts() > 0 && fishWindow().open || Lake.prize(S)],
     ['get', "cityAction('isleArena'", () => runsLeft('isle') > 0],
     ['get', /^go\('(games)'\)/, () => Marks.today('arcade')],
     ['get', 'openBossWheel(', () => Marks.wheel()],
@@ -196,7 +196,7 @@ const Marks = {
   friendBeds() { const v = Garden.state(S), f = v.today.friends; return Marks.isOpen('garden') ? Math.min(Garden.friendDaily - f.length, (WonderGear.socialState(S).friends || []).filter(id => !f.includes(id)).length) : 0; },
   tickets(n) { const v = Rites.state(S); return (v.ev.fp || 0) >= n || (v.t[Rites.rite(v.ev.period).id] || 0) >= n * Rites.cost; },
   beds() { const v = Garden.state(S), can = Garden.seeds.some((x, i) => Garden.unlocked(S, i) && S.gold >= x.price); return can ? v.plots.map((p, i) => !p && i < v.open ? i : -1).filter(i => i >= 0) : []; },
-  casts() { let q = null; try { q = JSON.parse(localStorage.getItem('moonwater-daily-casts') || 'null'); } catch { /* no storage */ } return q?.day === new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Lisbon' }) ? Math.max(0, 10 - (q.used || 0)) : 10; },   // fishing.html keeps the ten free casts per device, by the Lisbon day
+  casts() { return Lake.left(S); },
   // what still pays today
   today(k) {
     const row = id => { const r = MustDo.list(S, level()).find(x => x.id === id); return !!r && !r.lock && !r.done; };

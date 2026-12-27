@@ -151,7 +151,7 @@ const Yard = {
   },
   pick(s, id, now = Date.now()) { const v = this.state(s, now); if (!this.build(id) || this.open(v, id)) return false; v.p = id; return true; },
   canBring(s, v, g) { const G = this.G(); return G && s.garden && !this.open(v, v.p) ? Math.min(this.miss(v, v.p, g), s.garden ? this.stock(s, g) : 0) : 0; },
-  stock(s, g) { const v = s.garden || {}, G = this.G(); return (G?.feeds.some(f => f.id === g) ? v.feed : v.store)?.[g] || 0; },
+  stock(s, g) { const v = s.garden || {}, G = this.G(); if (g === 'fish' || G?.goods[g]?.herb) return G.have(s, g); return (G?.feeds.some(f => f.id === g) ? v.feed : v.store)?.[g] || 0; },
   bring(s, g, now = Date.now()) {
     const v = this.state(s, now), b = this.build(v.p); if (!b?.need[g]) return 0; const n = this.canBring(s, v, g); if (n < 1) return 0;
     Garden.take(s, g, n); const p = v.b[v.p] ??= { m: {}, n: {}, at: 0 }; p.m[g] = (p.m[g] || 0) + n; return n;
@@ -301,6 +301,8 @@ function ydWhence(g) {
   const i = G.animals.findIndex(a => a.prod === g), a = G.animals[i]; if (a) { const mine = v.farm.filter(f => f.k === a.k).length, gap = i * G.perKind - v.farm.length, before = G.animals.slice(0, i).map(pl).join(' and ');
     out.push(['farm', gdArt(a.k), `Your ${pl(a)} give it`, mine ? `One every ${dur(a.min)} from each. You have ${mine}.` : gap > 0 ? `They come after the ${before}: ${gap} more to buy first.` : 'Buy the first one on the farm.', !!mine]); }
   for (const sh of G.shopsList) { const r = sh.recipes.find(x => x.out === g); if (r) out.push([sh.cook ? 'cook' : 'work', gdArt(sh.id), `The ${sh.name} makes it`, `From ${Object.entries(r.need).map(([x, n]) => n + ' ' + G.goods[x].name.toLowerCase()).join(', ')}, in ${dur(r.min)}.` + (lv < (r.lv || 1) ? ` From Garden Lv. ${r.lv} (you: ${lv}).` : ''), !!v.shops[sh.id] && lv >= (r.lv || 1)]); }
+  if (g === 'fish') out.push(['lake', artPath('cover-fishing'), 'From Moonwater Lake', `Every catch lies in your basket too. ${Lake.left(S)} casts left today.`, true]);
+  if (G.goods[g].herb) out.push(['walk', artPath('yard-f-basket'), 'Pick it on the Walk', `It grows in ${Forage.where(g).map(p => PLACES.find(x => x.id === p)?.name || p).join(', ')}.`, true]);
   const k = typeof unlockOfCall === 'function' && unlockOfCall("yardOpen('garden')") ? -1 : Yard.houses.findIndex(h => h.goods.includes(g)); if (k >= 0) out.push(['', ydFig(ydState().r[k]), `${ydName(ydState().r[k])} at the ${Yard.houses[k].name}`, `Sometimes gives ${name.toLowerCase()} at the door, once a day.`, true]);
   return out;
 }
@@ -308,7 +310,7 @@ function ydSource(g, back = '', n = back ? Yard.furn[back].need[g] : 0) {   // G
   const have = Yard.stock(S, g);
   popup(`<div class="yd-pop yd-src"><img class="big" src="${gdGood(g)}" alt=""><h2>${Garden.goods[g].name}</h2><p class="${n && have >= n ? 'ok' : ''}">${n ? have >= n ? `You have ${fmt(have)}, enough for this (${n}).` : `You have ${fmt(have)}, you need ${n}.` : `You have ${fmt(have)}.`}</p><p>Where it comes from:</p>${ydWhence(g).map(([tab, pic, t, x, ok]) => `<div class="yd-srow"><img src="${pic}" alt=""><span><b>${t}</b><small>${x}</small></span>${tab ? `<button onclick="$('#modal').close();ydGarden('${tab}')">${denPlain}Go</button>` : ''}</div>`).join('')}${back ? `<button class="yd-link" onclick="ydMakeCard('${back}')">${denPlain}Back to ${Yard.furn[back].name}</button>` : ''}</div>`);
 }
-function ydGarden(tab = 'beds') { gardenTab = tab; go('garden'); }
+function ydGarden(tab = 'beds') { if (tab === 'lake') return lakeOpen(); if (tab === 'walk') return walkOpen(); gardenTab = tab; go('garden'); }
 function ydRules() {
   howPop('Home', [[howPic('yard-b-table'), 'Build together', 'Bring goods from your Sky Garden. Neighbours help every day.'], [howPic('yard-f-shell'), 'Knock on the doors', 'A small present a day. Hearts bring gifts.'],
     [howPic('yard-f-armchair'), 'Make your home', 'Make or buy furniture and move it with a finger.'], [howPic('yard-f-stara'), 'Look into their homes', 'Tap anything you like there to have it too.'], [howPic('yard-f-basket'), 'Evening basket', 'Once a day, bigger with every thing you built.']], 'Nothing breaks or spoils while you are away.');

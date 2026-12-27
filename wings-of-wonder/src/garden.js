@@ -84,6 +84,11 @@ const Garden = {
     chowder: { name: 'Golden Corn Chowder', sell: 340, art: 'd-chowder', cook: true }, porridge: { name: "Scholar's Porridge", sell: 290, art: 'd-porridge', cook: true },
     roast: { name: 'Pumpkin Roast', sell: 450, art: 'd-roast', cook: true }, crumble: { name: 'Apple Crumble', sell: 380, art: 'd-crumble', cook: true },
     risotto: { name: 'Truffle Risotto', sell: 720, art: 'd-risotto', cook: true }, feast: { name: 'Starlight Feast', sell: 2200, art: 'd-feast', cook: true },
+    // from outside the garden (2026-12-27): fish lie in the basket of Moonwater Lake (lake.js), herbs come home from the Walk (forage.js, kept with the dyes; `herb` = not for sale here)
+    fish: { name: 'Fish', sell: 25, pic: 'lake-basket' }, dewleaf: { name: 'Dewleaf', sell: 4, art: 'dewleaf', herb: true }, lotus: { name: 'Lotus', sell: 4, art: 'lotus', herb: true }, sunpetal: { name: 'Sunpetal', sell: 4, art: 'sunpetal', herb: true },
+    fingers: { name: 'Fish Fingers', sell: 150, art: 'd-fingers', cook: true }, grill: { name: 'Grilled Fish', sell: 160, art: 'd-grill', cook: true }, fishsoup: { name: "Fisherman's Soup", sell: 210, art: 'd-fishsoup', cook: true },
+    fishpie: { name: 'Fish Pie', sell: 340, art: 'd-fishpie', cook: true }, burger: { name: 'Fish Burger', sell: 400, art: 'd-burger', cook: true }, salad: { name: 'Herb Salad', sell: 110, art: 'd-salad', cook: true },
+    tea: { name: 'Lotus Tea', sell: 140, art: 'd-tea', cook: true }, herring: { name: 'Winter Herring', sell: 420, art: 'd-herring', cook: true },
   },
   // Recipe ladder (second pass, user: "with levels new buildings open and each building's recipes rise: wheat, then
   // bread, then a bun, then a cake"): every recipe has `lv` (Garden level). Job `r` is the index in this list, so new
@@ -112,6 +117,15 @@ const Garden = {
       { out: 'crumble', min: 25, need: { apple: 2, flour: 1, butter: 1, sugar: 1 }, clv: 7, cexp: 50, buff: { k: 'cdmg', fx: { critDamage: 15 }, h: 2, text: 'Crit DMG +15%' } },
       { out: 'risotto', min: 30, need: { truffle: 1, cheese: 1, cream: 1, corn: 1 }, clv: 8, cexp: 60, buff: { k: 'dmg', fx: { damageBonus: 4 }, h: 2, text: 'DMG +4%' } },
       { out: 'feast', min: 45, need: { pumpsoup: 1, tart: 1, puff: 1, soup: 1 }, clv: 10, cexp: 90, buff: { k: 'feast', fx: { attackPercent: 4, healthPercent: 4, defensePercent: 4 }, h: 3, text: 'ATK, HP, DEF +4%' } },
+      // fish and herbs (2026-12-27); no meat: the animals of the farm live. A dish with `month` opens for good with the first guest of that month
+      { out: 'fingers', min: 8, need: { fish: 3, flour: 1, egg: 1 }, clv: 1, cexp: 12, buff: { k: 'acc', fx: { accuracy: 3 }, h: 2, text: 'Accuracy +3%' } },
+      { out: 'grill', min: 10, need: { fish: 3, potato: 2, carrot: 1 }, clv: 2, cexp: 16, buff: { k: 'elem', fx: { elementalAttackPercent: 5 }, h: 2, text: 'ELEM. ATK +5%' } },
+      { out: 'salad', min: 6, need: { dewleaf: 3, carrot: 2 }, clv: 2, cexp: 14, buff: { k: 'dodge', fx: { dodge: 3 }, h: 2, text: 'Dodge +3%' } },
+      { out: 'fishsoup', min: 15, need: { fish: 3, potato: 2, carrot: 1, milk: 1 }, clv: 3, cexp: 22, buff: { k: 'eldef', fx: { elementalDefensePercent: 6 }, h: 2, text: 'ELEM. DEF +6%' } },
+      { out: 'tea', min: 10, need: { lotus: 2, sunpetal: 1, sugar: 1 }, clv: 4, cexp: 24, buff: { k: 'cres', fx: { critResistance: 4 }, h: 2, text: 'Crit RES +4%' } },
+      { out: 'fishpie', min: 20, need: { fish: 3, flour: 2, butter: 1, egg: 1 }, clv: 5, cexp: 34, buff: { k: 'arp', fx: { penetrationPercent: 5 }, h: 2, text: 'ARP +5%' } },
+      { out: 'burger', min: 20, need: { fish: 3, bread: 1, cheese: 1, beet: 1 }, clv: 6, cexp: 42, buff: { k: 'block', fx: { block: 4 }, h: 2, text: 'Block +4%' } },
+      { out: 'herring', min: 25, need: { fish: 5, beet: 2, potato: 2, egg: 1 }, clv: 1, month: 1, cexp: 40, buff: { k: 'guest', fx: { attackPercent: 3, healthPercent: 3 }, h: 3, text: 'ATK, HP +3%' } },
     ] },
   ],
   queue: 3, orderSlots: 6, orderWait: 2 * 60e3,
@@ -120,8 +134,9 @@ const Garden = {
   orderPrisms: 2, orderGrow: 100,
   prismLeft(s, now = Date.now()) { const t = Garden.state(s, now).today; return Math.max(0, Garden.orderPrisms - (t.p || 0)); },
   orderPay(s, o, now = Date.now()) { const lv = globalThis.WonderProgress?.level ? WonderProgress.level(s.xp || 0) : 1; return { gold: Math.round((40 + (o.gold - 40) * (1 + lv / Garden.orderGrow)) * (1 + Garden.perk(s, 'orders'))), prisms: o.prisms && Garden.prismLeft(s, now) ? o.prisms : 0 }; },
-  have(s, id) { const v = Garden.state(s); return Garden.feeds.some(f => f.id === id) ? v.feed[id] || 0 : v.store[id] || 0; },
-  take(s, id, n) { const v = Garden.state(s), box = Garden.feeds.some(f => f.id === id) ? v.feed : v.store; box[id] = (box[id] || 0) - n; },
+  herbs(s, w) { const D = globalThis.Dyes; return D ? (w ? D.state(s) : D.look(s)).f : {}; },
+  have(s, id) { if (id === 'fish') return globalThis.Lake?.basket(s) || 0; if (Garden.goods[id]?.herb) return Garden.herbs(s)[id] || 0; const v = Garden.state(s); return Garden.feeds.some(f => f.id === id) ? v.feed[id] || 0 : v.store[id] || 0; },
+  take(s, id, n) { if (id === 'fish') { Lake.state(s).k -= n; return; } if (Garden.goods[id]?.herb) { const f = Garden.herbs(s, true); f[id] = (f[id] || 0) - n; return; } const v = Garden.state(s), box = Garden.feeds.some(f => f.id === id) ? v.feed : v.store; box[id] = (box[id] || 0) - n; },
   put(s, id, n) { const v = Garden.state(s), box = Garden.feeds.some(f => f.id === id) ? v.feed : v.store; box[id] = (box[id] || 0) + n; },
   shop(id) { return Garden.shopsList.find(x => x.id === id); },
   buyShop(s, id) { const v = Garden.state(s), w = Garden.shop(id); if (!w || v.shops[id] || Garden.level(s).lv < w.lv || s.gold < w.price) return false; s.gold -= w.price; v.shops[id] = { jobs: [] }; return true; },
@@ -222,7 +237,7 @@ const Garden = {
   due(s, now = Date.now()) { const v = Garden.state(s, now); return v.farm.some(f => f.at ? now >= f.at : v.feed[Garden.animal(f.k).eat] > 0) || Object.values(v.shops).some(q => q.jobs.some(j => now >= j.at)) || v.orders.some(o => Garden.canDeliver(s, o, now)) || v.plots.some(p => Garden.ripe(p, now)) || Garden.chests.some((c, i) => v.harvests >= c.at && !v.got.includes(i)); },
   // ---- second pass (2026-12-05): recipe gates, Cooking, buffs, garden pets ----
   // why a recipe cannot be started now ('' = it can): Garden level for workshop recipes, Cooking level for dishes
-  recipeWhy(s, w, rc) { if (w.cook) { const c = Garden.cookLevel(s).lv; return c < (rc.clv || 1) ? 'Cooking Lv. ' + rc.clv : ''; } const L = Garden.level(s).lv, need = rc.lv || w.lv; return L < need ? 'Garden Lv. ' + need : ''; },
+  recipeWhy(s, w, rc) { if (w.cook) { const c = Garden.cookLevel(s).lv; return c < (rc.clv || 1) ? 'Cooking Lv. ' + rc.clv : rc.month && !globalThis.Lake?.had(s, rc.month) ? `Catch a ${LK_MONTHS[rc.month]} guest` : ''; } const L = Garden.level(s).lv, need = rc.lv || w.lv; return L < need ? 'Garden Lv. ' + need : ''; },
   jobMs(s, rc) { return Math.round(rc.min * 60e3 * (1 - Garden.perk(s, 'work'))); },
   farmMs(s, a) { return Math.round(a.min * 60e3 * (1 - Garden.perk(s, 'farm'))); },
   waterMax(s) { return Garden.waterDaily + Garden.perk(s, 'wet'); },
@@ -432,10 +447,10 @@ function gardenFeed(idx) {
 }
 
 // Workshop and Order Board views
-const gdGood = id => gdArt(Garden.goods[id]?.art || id);
+const gdGood = id => Garden.goods[id]?.pic ? artPath(Garden.goods[id].pic) : gdArt(Garden.goods[id]?.art || id);
 function gdNeed(need) { return Object.entries(need).map(([k, n]) => { const h = Garden.have(S, k); return `<span class="gd-need ${h >= n ? 'ok' : ''}" role="button" tabindex="0" aria-label="Where to get ${Garden.goods[k].name}" onclick="event.stopPropagation();ydSource('${k}','',${n})"><img src="${gdGood(k)}" alt="">${h}/${n}</span>`; }).join(''); }
 function gdStoreStrip(v) {
-  const ids = Object.keys(Garden.goods).filter(k => Garden.have(S, k) > 0);
+  const ids = Object.keys(Garden.goods).filter(k => !Garden.goods[k].herb && Garden.have(S, k) > 0);
   return `<div class="gd-store"><button class="gd-btn" onclick="gardenBarn()">${denPlain}${wico('hammer')} Barn · sell</button>${ids.map(k => `<span class="gd-chip"><img src="${gdGood(k)}" alt="">${Garden.have(S, k)}</span>`).join('')}</div>`;
 }
 function gdWork(v, now) {
@@ -471,7 +486,7 @@ function gardenShopCollect(id) {
 function gardenDeliver(i) { const o = Garden.deliver(S, i); if (!o) return; save(); wallet(); showGarden(); }
 function gardenSkipOrder(i) { if (Garden.skipOrder(S, i)) { save(); showGarden(); } }
 function gardenBarn() {
-  const ids = Object.keys(Garden.goods).filter(k => Garden.have(S, k) > 0);
+  const ids = Object.keys(Garden.goods).filter(k => !Garden.goods[k].herb && Garden.have(S, k) > 0);
   popup(`<div class="gd-pop"><h2>Barn</h2><p>Everything you have grown, collected and made. Sell what you do not need.</p>${ids.length ? ids.map(k => `<div class="gd-friend"><span class="gd-ci"><img src="${gdGood(k)}" alt="" style="width:40px;height:40px;object-fit:contain"></span><span><b>${Garden.goods[k].name}</b><small>×${Garden.have(S, k)} · ${Garden.goods[k].sell} gold each</small></span>${Garden.dish(k) ? `<button class="gd-mini gd-eat" onclick="gardenEat('${k}',1)">${denPlain}Eat</button>` : ''}<button class="gd-mini" onclick="gardenSell('${k}',1)">${denPlain}Sell 1</button><button class="gd-mini" onclick="gardenSell('${k}',${Garden.have(S, k)})">${denPlain}All</button></div>`).join('') : '<p>The barn is empty.</p>'}</div>`); $('#modal').classList.add('bw-pop');
 }
 function gardenSell(id, n) { const g = Garden.sell(S, id, n); if (!g) return; save(); wallet(); showGarden(); gardenBarn(); }

@@ -44,7 +44,7 @@ vm.runInContext(fs.readFileSync('src/guildauction.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/guildvault.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/gathering.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/allyhelp.js','utf8'),context);
-for(const f of ['quiz','guildlife','mentor','holiday','yard','guildyard','caravan','forage','museum','dye'])vm.runInContext(fs.readFileSync(`src/${f}.js`,'utf8'),context);
+for(const f of ['quiz','guildlife','mentor','lake','holiday','yard','guildyard','caravan','forage','museum','dye'])vm.runInContext(fs.readFileSync(`src/${f}.js`,'utf8'),context);
 vm.runInContext(fs.readFileSync('src/mirage.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/pact.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/tierup.js','utf8'),context);
@@ -566,7 +566,7 @@ console.log('PASS: one egg per drop, no ghost egg at landing and no overlapping 
 vm.runInContext(`
 S=defaults();
 const catalogue=MoonwaterFish;
-if(catalogue.species.length!==100||catalogue.byId.size!==100)throw Error('Incomplete fish collection');
+if(catalogue.species.length!==100||catalogue.byId.size!==100+catalogue.guests.length)throw Error('Incomplete fish collection');
 const legacyFish=catalogue.migrateLegacy({'Moonfin Trout':{count:2,kg:4.2}});
 if(legacyFish['moonfin-trout'].count!==2||!catalogue.valid(legacyFish))throw Error('Legacy catch migration');
 S.fishCards={};
@@ -3954,8 +3954,8 @@ vm.runInContext(`{
 }`,context);console.log('PASS The Yard: built together, neighbours, a home of her own');
 vm.runInContext(`{ // the museum
  const M=Museum,ok=()=>M.valid(S.museum)&&valid(JSON.parse(JSON.stringify(S))),F=MoonwaterFish.species;S=defaults();delete S.museum;delete S.fishCards;S.album=undefined;S.relics=undefined;
- const forms=M.tanks.flatMap(t=>t.forms);if(new Set(forms).size!==forms.length||F.some(f=>!forms.includes(f.form))||M.tanks.reduce((a,t)=>a+M.tankFish(t.id).length,0)!==F.length)throw Error('Every fish in one tank');
- if(F.some(f=>!MZ_FISH[f.id])||Object.keys(MZ_FISH).length!==F.length)throw Error('Every fish is cut out');for(const t of M.tanks)M.tankFish(t.id).forEach(f=>{if(MZ_FISH[f.id][0]!==t.id)throw Error('Atlas of '+f.id)});
+ const forms=M.tanks.flatMap(t=>t.forms||[]);if(new Set(forms).size!==forms.length||F.some(f=>!forms.includes(f.form))||M.tanks.reduce((a,t)=>a+(t.forms?M.tankFish(t.id).length:0),0)!==F.length)throw Error('Every fish in one tank');
+ if(F.some(f=>!MZ_FISH[f.id])||Object.keys(MZ_FISH).length!==MoonwaterFish.all.length)throw Error('Every fish is cut out');for(const t of M.tanks)M.tankFish(t.id).forEach(f=>{if(MZ_FISH[f.id][0]!==t.id)throw Error('Atlas of '+f.id)});
  if(M.count(S)!==0||M.due(S)||S.museum||M.take(S))throw Error('Looking must not write');M.state(S);if(!ok())throw Error('Fresh');
  S.fishCards={};F.slice(0,12).forEach(f=>S.fishCards[f.id]={count:2,kg:f.max});Album.add(S,'gl:0');S.relics={own:{conch:0}};if(M.count(S)!==14||M.count(S,'cards')!==1||M.fresh(S,'fish').length!==12||!M.isNew(S,'r:conch')||!M.isNew(S,'c:gl:0'))throw Error('New pieces');
  M.see(S,['f:'+F[3].id,'c:gl:0','r:conch','f:nonsense']);if(M.isNew(S,'f:'+F[3].id)||!M.isNew(S,'f:'+F[4].id)||M.isNew(S,'r:conch')||M.isNew(S,'c:gl:0')||!ok())throw Error('Seen');
@@ -3967,6 +3967,27 @@ vm.runInContext(`{ // the museum
  screen='museum';museumOpen('yard');let h=$('#main').innerHTML;if(!h.includes('mz-lobby')||!h.includes('Aquarium'))throw Error('Entrance hall');for(let i=0;i<M.tanks.length;i++){mzHall='fish';mzPage.fish=i;showMuseum();h=$('#main').innerHTML;if(!h.includes('mz-tank-'+M.tanks[i].id)||(h.match(/data-k="f:/g)||[]).length!==M.tankFish(M.tanks[i].id).filter(f=>S.fishCards[f.id]).length)throw Error('Tank '+i)}
  for(let i=0;i<Album.sets.length;i++){mzHall='cards';mzPage.cards=i;showMuseum();if(($('#main').innerHTML.match(/mz-c"/g)||[]).length!==9)throw Error('Wall '+i)}mzHall='relics';showMuseum();if(($('#main').innerHTML.match(/class="mz-r/g)||[]).length!==12)throw Error('Shelves');for(const k of ['f:'+F[0].id,'f:'+F[1].id,'c:gl:0','r:aegis'])mzPop(k);mzStar('r:aegis');mzTalk();if(S.museum.st!=='r:aegis'||mzHall)throw Error('Star by hand');mzBack();S=defaults();screen='home';
 }`,context);console.log('PASS The museum: aquarium, gallery, treasury, new pieces, gifts, a star');
+// Moonwater Lake (2026-12-27): casts wait, worms end after two bundles, guests on top, five grow, ten golden, the basket feeds fish and kitchen, the Cup pays
+vm.runInContext(`{const L=Lake,F=MoonwaterFish,day=864e5,t=Date.UTC(2027,0,3,12),ok=()=>L.valid(S.lake)&&valid(JSON.parse(JSON.stringify(S)));
+ S=defaults();delete S.lake;S.fishCards={};if(L.left(S,t)!==10||S.lake||L.basket(S)!==0)throw Error('Ten casts, looking writes nothing');
+ for(let i=0;i<4;i++)if(!L.cast(S,t))throw Error('Cast');if(L.left(S,t)!==6||L.left(S,t+day)!==16||L.left(S,t+9*day)!==20)throw Error('Casts wait');L.state(S,t+day);if(S.lake.b!==16||!ok())throw Error('Refill');
+ S.gold=30000;S.scales=0;if(!L.buy(S,'gold',t+day)||!L.buy(S,'gold',t+day)||S.gold!==0||L.buy(S,'gold',t+day)||L.offer(S,t+day)||L.left(S,t+day)!==26||!L.offer(S,t+2*day))throw Error('Two bundles of worms a day');S.scales=5;if(!L.buy(S,'prisms',t+2*day)||S.scales!==0)throw Error('Worms for prisms');
+ if(L.month(Date.UTC(2026,11,28))!==1||L.month(Date.UTC(2026,11,20))!==12||L.month(t)!==1||L.guests(t).length!==5||L.guests(Date.UTC(2027,1,3)).length||L.until(Date.UTC(2026,11,28))!==Date.UTC(2027,1,1)||L.until(t)!==Date.UTC(2027,1,1))throw Error('Guests of January');
+ if(new Set(F.all.map(f=>f.id)).size!==F.species.length+F.guests.length||F.all.some(f=>!MZ_FISH[f.id]))throw Error('Every fish has its picture');
+ S=defaults();delete S.lake;S.fishCards={};let q=[0,.5,.1,0,.5],n=0;const rng=()=>q[n++%5];for(let i=1;i<=10;i++){L.cast(S,t);const c=L.catch(S,1,t,rng);if(!c.guest||c.fish.count!==i||L.stage(S,c.fish.id)!==(i>=10?2:i>=5?1:0)||L.stage(S,c.guest.id)!==(i>=10?2:i>=5?1:0))throw Error('Grow at five, golden at ten '+i)}
+ if(S.lake.k!==20||L.left(S,t)!==0||L.cast(S,t)||!ok())throw Error('Every catch in the basket');
+ const id=F.guests[2].id;if(L.feedFish(S,id,t))throw Error('Only her own fish are fed');S.fishCards[id]={count:1,kg:F.guests[2].min};if(L.feedFish(S,id,t)!==2||S.lake.k!==10||L.feedFish(S,F.species[0].id,t)||S.lake.k!==10||!ok())throw Error('Feeding');S.lake.k=80;for(let i=0;i<8;i++)L.feedFish(S,id,t);if(L.stage(S,id)!==2||S.lake.k!==0||S.fishCards[id].count!==1)throw Error('A guest caught once turns golden');
+ // the Cup: only the first ten casts, one prize for the day, everybody who fished gets one
+ const kg=S.lake.c.kg;S.lake.wc=1;L.cast(S,t);L.catch(S,1,t,()=>.99);if(S.lake.c.kg!==kg||L.prize(S,t)||L.board(S,t).length!==5)throw Error('Worms do not count for the Cup');if(!L.prize(S,t+day))throw Error('A prize waits');
+ const g=S.pearls||0,p=L.take(S,t+day);if(!p||S.pearls!==g+p.pearls||p.pearls<500||L.take(S,t+day)||!ok())throw Error('One prize');S.lake.c={d:L.day(t+day),n:3,kg:1e5};const z=S.scales||0;if(L.take(S,t+2*day).place!==1||S.scales!==z+30)throw Error('First place');
+ let win=0;for(let d=0;d<400;d++){const b=L.rivals(d).map(x=>Math.max(...x.catches.map(c=>c.kg)));if(b[0]===Math.max(...b))win++}if(win<60||win>150)throw Error('An even Cup '+win);
+ // the kitchen: fish from the basket, herbs from the Walk, no meat, a dish of the month opens with its guest
+ const G=Garden,w=G.shop('cook'),i=o=>w.recipes.findIndex(r=>r.out===o);S.garden=undefined;const v=G.state(S,t);v.shops.cook={jobs:[]};v.cook={exp:0};S.lake.k=9;v.feed={wheat:9,carrot:9,potato:9};v.store={flour:2,egg:3,beet:4};if(!G.make(S,'cook',i('fingers'),t)||S.lake.k!==6||v.store.fish!==undefined)throw Error('Fish from the basket');
+ if(!G.make(S,'cook',i('herring'),t)||S.lake.k!==1)throw Error('Winter dish');for(const f of F.guests)delete S.fishCards[f.id];if(!G.recipeWhy(S,w,w.recipes[i('herring')]).includes('January'))throw Error('Opens with a guest');
+ v.cook.exp=9999;S.dyes=undefined;Forage.add(S,'dewleaf',3);if(!G.make(S,'cook',i('salad'),t)||Dyes.look(S).f.dewleaf!==0||!ok())throw Error('Herbs');if(w.recipes.some(r=>Object.keys(r.need).some(k=>/hen|cow|pig|sheep|meat/.test(k))))throw Error('No meat');
+ S.fishTackle={worms:3,feed:2};S.gold=0;normalizeAdventure(S);if(S.gold!==800||S.fishTackle)throw Error('Old tackle is paid back');
+ screen='museum';lakeAqua();S.lake.k=30;S.fishCards[F.guests[0].id]={count:3,kg:1};mzPage.fish=Museum.open(S,t).length-1;showMuseum();if(!$('#main').innerHTML.includes('Winter Guests'))throw Error('Winter tank');mzPop('f:'+F.guests[0].id);if(!$('#modalBody').innerHTML.includes('3 of 5 to grow'))throw Error('Feed card');lakeRules();S=defaults();}`,context);
+console.log('PASS: Moonwater Lake: waiting casts, worms with an end, guests of the month, golden fish, basket for aquarium and kitchen, an even Cup');
 vm.runInContext(`{ // the list of today behind the next-task line
  const s=defaults(),now=Date.UTC(2027,0,15,12);s.xp=WonderProgress.xpAt(120);const first=NextTask.pick(s,120,now),l=NextTask.today(s,120,now,first);if(l.length!==NextTask.todayMax||l[0]!==first||new Set(l.map(t=>t.go)).size!==l.length||l.some(t=>!t.go||!t.text))throw Error('List of today');
  if(NextTask.today(s,120,now,{kind:'done'}).some(t=>t.kind==='done')||!homeNextTask().includes('ntToday(event)'))throw Error('Line');

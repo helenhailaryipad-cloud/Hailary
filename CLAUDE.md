@@ -7095,3 +7095,17 @@ She said yes to both. `src/museum.js` (`Museum`, UI below `MUSEUM_UI`, functions
 - Next-task line: a tap on it opens the short list "Today" (`NextTask.today`, `ntToday`, `.nt-day`): the next step and up to three more, the Activity bar on top (tap = Daily). A tap on "Go" goes straight there as before. It never opens by itself.
 - Album cards: the sheets' rows are not exact thirds, so 45 cards showed a stripe of the neighbour or a cut head; `build-album-art.py` finds the real seams now.
 
+## Moonwater Lake: one rule for every fish (2026-12-27)
+Worked out with the user over many messages ("300 fish, and then what?"; "2 fish at once, one ordinary, one of the month"; "first a plan for those who do not buy worms, then for those who do"; "a price not too cheap, not too dear";
+"at most 10 worms, then the purchase is simply gone"). `src/lake.js` (`Lake`, UI below `LAKE_UI`, functions `lake*`), save `S.lake`; the page is still `fishing.html`, which keeps no rules of its own any more.
+- Ten casts a UTC day, up to 20 wait. Worms: two bundles of five a day (10,000 gold or 5 prisms, 20,000 or 10), then the button is gone until tomorrow. The old worms and fish feed were paid back.
+- Every cast lands one of the hundred; one in five brings a second fish too, a GUEST OF THE MONTH (`MoonwaterFish.guests`, the list `visit` in fish-catalog.js with its month). FIVE OF A KIND = it swims bigger, TEN = golden, the same for all.
+  Every catch also lies in the basket (`k`): 10 fish feed any fish of hers by one (so a guest caught once can be raised all year), or they go into the kitchen (`Garden.goods.fish`).
+- Counted: without worms the first golden fish after ~10 days, 4 of 5 guests golden in their month, all hundred in ~7 months; with ten worms a day all guests in ~17 days, all hundred in ~3.5 months.
+- The Fishing Cup: the heaviest fish of the first ten casts of the day (worms do not count) against four AI with ten casts each; first 1,500 pearls + 30 prisms, everybody who fished 500 pearls, paid at the next visit. Before it paid nothing at all.
+- Kitchen: eight new dishes, five of fish, Herb Salad and Lotus Tea from what the Walk brings home (`herb` goods, kept with the dyes), Winter Herring that opens for good with the first January guest (`month`). NO MEAT, ever: the animals of the
+  farm are fed by children and live; a burger is a fish burger.
+- Aquarium: tanks of guests by season (`months` in `Museum.tanks`, now Winter Guests), they do not count for the hundred. Golden fish = second atlas `mz-fish-<tank>-g`, made by `build-museum-art.py fish`.
+- NEW GUESTS BEFORE EVERY MONTH BEGINS: five paintings 1920 x 1536 into `art-source/museum/winter/` style folders, cut out with BiRefNet into `museum/fish/<id>.webp`, the card as `assets/moonwater/<id>.avif` (1320 x 1056), a row in `visit`, a tank painting
+  per season, a dish of the month. January 2027 swims in from 27 December. February is still to be painted. Promised for the second year: the old guests return and one or two new ones come with them.
+- Agreed, not built: a separate tank for rare fish from SVIP packs (prisms, beauty only, never part of the hundred; whoever has none does not see the tank).
