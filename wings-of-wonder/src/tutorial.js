@@ -21,7 +21,7 @@ const Tutorial = {
     { id: 'hall', ok: 'powerHall', done: () => false, at: {
       cityPet: ['[data-back]', 'Well fed! Back home now.'],
       home: ['.city-dock .wd-hero', 'Every way to grow stronger is in the Upgrade Hall. Tap Upgrade.'],
-      powerHall: ['.ph-tabs button', 'Cards with a red dot can be done right now. Come here whenever you have new materials.', null, 'mid'] } },
+      powerHall: ['.ph-tabs button', 'Cards with a little flame can be done right now. Come here whenever you have new materials.', null, 'mid'] } },
     { id: 'rites', done: (s) => typeof Rites !== 'undefined' && !Rites.freeReady(s), at: {
       powerHall: ['[data-back]', 'Back home: the stars are waiting.'],
       home: ['.city-rites', 'The Star Rites give one free pull every day. Tap Star Rites.'],
