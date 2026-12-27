@@ -7181,5 +7181,6 @@ She circled "Select All" far left and "Delete / Claim" far right: one row of 560
   behind "?". No blue pills anywhere in the Summon room. Notes above about `.well-draw`, `.well-level` and the drafts are outdated.
 - OPEN (user, same evening): the three Advanced pets do not match (familiar 43 has its star frame painted in) and sink into the background; "all in one kind, on a glowing base". Three looks shown on the whole screen: 1 every pet in the star frame, 2 winged medallions,
   3 winged pedestals with light. Sources `art-source/summon/draft/pet-stands.webp` + `pet43-free.webp` (the same pet without its star). NOT in the game: wait for her choice.
+  She chose 3 (same evening: "the animals are seen better there") and asked for a glowing base under them: two looks shown, 1 golden light on the pedestal's top, 2 lilac (`draft/pedestal-light-mock.js` = the geometry). Wait for that number, then build it in.
 - Home icons, reopened by the user herself (2026-12-27, two pictures without words): a white glow behind the left and right icons, wide (1) or narrow along the outline (2). Both shown on our real screen, not in the game yet: wait for her choice. Narrow = only a filter on
   `.city-left-events` / `.city-extra` `.city-glyph img` (white drop-shadows 1.5 / 5 / 9 px, still); wide = a round soft light 215% behind the glyph (looks like fog over the painting).
