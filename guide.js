@@ -73,8 +73,9 @@ const Guide = {
     ] },
     { id: 'guild', name: 'Guild', pic: 'hud-clan', line: 'Guildmates make you stronger together.', cards: [
       { name: 'Guild', pic: 'hud-clan', u: 'guild', go: "go('cityGuild')", text: 'Join a guild and build its castle.' },
+      { name: 'Journey', pic: 'cvn-wagon', u: 'guild', go: "guildPage='Journey';go('cityGuild')", text: 'One halt a day, one small story.' },
       { name: 'Academy', pic: 'drawer-clan', u: 'guild', go: "guildPage='Academy';go('cityGuild')", text: 'Contribution buys lasting stats.' },
-      { name: 'Guild Beast', pic: 'hud-siege', u: 'guild', go: "guildPage='Beast';go('cityGuild')", text: 'Three attacks a day; reward by damage.' },
+      { name: 'Guild Beast', pic: 'hud-siege', u: 'guild', go: "guildPage='Beast';go('cityGuild')", text: 'Three attacks a day, one reward for all.' },
       { name: 'Guild Quests', pic: 'gquest-board', wide: 1, u: 'guild', go: "go('guildQuests')", text: 'Daily quests and Activity chests.' },
       { name: 'Guild War', pic: 'gwar-keep', u: 'guild', go: "guildPage='War';go('cityGuild')", text: 'Take strongholds for a week.' },
       { name: 'Ally Help', pic: 'hud-ally1', go: "go('allyHelp')", text: 'Help friends, teach a pupil of your own.' },

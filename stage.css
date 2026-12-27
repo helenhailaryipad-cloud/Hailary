@@ -26523,3 +26523,34 @@ html body #stage #main .yd-page.gyp .yd-tag.gyp-mt{background:linear-gradient(#f
 html body #stage #main .gyp .gyp-shop button{position:relative;display:flex;align-items:center;gap:9px;width:100%;min-height:40px;margin:0;padding:2px 12px 2px 6px;border-radius:12px;border:1.5px solid #dcb868;background:linear-gradient(#fff8dc,#f6dc92);color:#4a2f10;font:800 15px/1.1 Arial;text-shadow:none;box-shadow:none;text-align:left}
 .gyp-shop img{width:34px;height:34px;object-fit:contain;flex:none}
 @media (max-width:560px){.gyp-shop{width:162px;padding:7px;gap:5px}html body #stage #main .gyp .gyp-shop button{min-height:40px;font-size:14px}}
+/* The guild journey (2026-12-27): one long painted road that scrolls, the wagon on it, the story in the panel below */
+body[data-screen=cityGuild]:has(.cvn) #stage{width:min(100%,86dvh)!important;max-width:none!important}
+body[data-screen=cityGuild]:has(.cvn) #stage>:is(header,nav,footer),body[data-screen=cityGuild]:has(.cvn) .return-to-menu{display:none!important}
+body[data-screen=cityGuild]:has(.cvn) #stage>#main{inset:0!important;width:100%;height:100%;padding:0!important;display:block;overflow:hidden}
+.yd-page.cvn{background:#a9a4e2;display:flex;flex-direction:column;--mw:max(100cqw,calc((100cqh - 150px)/1.5))}.yd-page.cvn::before{inset:-20px;background:var(--yd-bg) 50% 100%/230%;filter:blur(14px)}.yd-page.cvn-c::before{display:none}
+.cvn-view{position:absolute;inset:0;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none}@container (max-aspect-ratio:3/5){.cvn-view{box-sizing:border-box;padding-bottom:calc(var(--ph,190px) - 20px)}}.cvn-view::-webkit-scrollbar{display:none}
+.cvn .yd-map{position:relative;left:50%;top:0;width:var(--mw);-webkit-mask:none;mask:none;touch-action:pan-y}
+.yd-page.cvn .yd-panel{gap:10px;padding-top:14px}
+html body #stage #main .cvn .yd-fig{height:calc(7.4%*var(--ck));width:calc(12%*var(--ck));pointer-events:none}html body #stage #main .cvn .yd-fig.me{height:calc(9.6%*var(--ck));width:calc(20%*var(--ck))}
+html body #stage #main .cvn .yd-fig.cvn-w{height:auto;width:calc(19%*var(--ck))}.cvn .cvn-w>img{height:auto}.cvn .cvn-w::after{left:4%;right:4%;height:14%}
+.cvn .yd-fig>img{filter:drop-shadow(0 0 1.5px #fffbe9) saturate(1.08) contrast(1.05)}.cvn .yd-fig.me::after{left:14%;right:14%;bottom:-3.5%;height:15%;border:2px solid #ffe08a;background:radial-gradient(closest-side,rgba(255,240,180,.85),rgba(255,226,130,.45) 60%,rgba(255,220,120,.15))}
+.cvn .yd-fig.cvn-w.go>img{animation-duration:.3s}
+.cvn-fire{transition:opacity .5s}.cvn-fire.off{opacity:0}.cvn-fire img{width:100%;display:block}
+.cvn-flag{position:absolute;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#fffdf6e6;border:1.5px solid #dcb868;font:800 16px/1 Arial;color:#6b4a1c;font-style:normal}.cvn-flag.ok{background:#e6f3dae6;border-color:#a8cc8c;color:#3f7a2f}
+.cvn-t{text-align:center;display:grid;gap:4px;justify-items:center}.cvn-t small{font:700 14px/1 Arial;color:#8a6a34}.cvn-t>b{font:800 20px/1.15 Arial;color:#4a2f10}.cvn-t p{margin:0;max-width:540px;font:500 18px/1.35 Georgia,serif;color:#3b2a14}.cvn-t p b{font:800 17px/1 Arial;color:#4a2f10}.cvn-t em{font:700 14px/1.2 Arial;color:#3f7a2f}
+.cvn-ans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+html body #stage #main .yd-page.cvn .cvn-ans button{position:relative;min-width:0;width:100%;min-height:78px;margin:0;padding:9px 6px 7px;border-radius:16px;border:1.5px solid #dcb868;background:linear-gradient(#fffaf0,#f7e2ae);color:#4a2f10;font:800 16px/1.15 Arial;box-shadow:none;text-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px}
+.cvn-ans i{display:flex;height:30px;font-style:normal}.cvn-ans i>*{width:30px!important;height:30px!important;border-radius:50%!important;object-fit:cover;margin:0 -3px!important;border:1.5px solid #fffdf6}
+.cvn-pay{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin-top:4px}.cvn-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 11px 3px 5px;border-radius:999px;background:#fff8e2;border:1.5px solid #ecd49a;font:800 15px/1 Arial;color:#4a2f10}.cvn-chip>*{width:26px!important;height:26px!important;flex:none}
+html body #stage #main .cvn .yd-acts.one .den-gold{background:linear-gradient(#fff6cf,#f3d77e);min-width:230px;min-height:48px;font-size:17px}
+html body #stage #main .cvn .yd-acts button w-i{width:30px;height:30px;flex:none}
+.yd-page.cvn.cvn-c{padding:76px 12px 16px;box-sizing:border-box;gap:12px;align-items:center;background:linear-gradient(#a99fe0,#e8dcf6)}.cvn-roads{flex:1;min-height:0;width:100%;max-width:760px;display:grid;grid-template:1fr 1fr/1fr 1fr;gap:12px}
+html body #stage #main .yd-page.cvn .cvn-road{position:relative;width:100%;height:100%;min-height:0;min-width:0;margin:0;padding:0;border-radius:22px;border:2px solid #e6c877;background:#fffdf6;overflow:hidden;box-shadow:0 3px 10px #3b245433;display:flex;flex-direction:column}
+.cvn-road i{flex:1;min-height:0;width:100%;background:center 4%/cover}.cvn-road>img{position:absolute;right:10px;bottom:66px;width:26%;max-height:34%;object-fit:contain;filter:drop-shadow(0 0 2px #fffdf4) drop-shadow(0 2px 4px #3b245466)}
+.cvn-road span{height:58px;display:grid;align-content:center;justify-items:center;gap:3px;width:100%}.cvn-road b{font:800 18px/1.1 Arial;color:#4a2f10}.cvn-road small{font:600 15px/1.1 Arial;color:#7a5f36}
+.cvn-c .yd-acts{width:100%;max-width:420px}
+.cvn-list{display:grid;grid-template-columns:1fr 1fr;gap:9px;justify-self:stretch}html body #stage #modal .cvn-list button{width:100%;min-width:0;margin:0;padding:0 0 8px;border-radius:16px;border:1.5px solid #dcb868;background:#fffdf6;overflow:hidden;display:grid;justify-items:center;gap:4px;box-shadow:none;color:#4a2f10;text-shadow:none}.cvn-list i{width:100%;height:92px;background:center 6%/cover}.cvn-list b{font:800 15px/1.1 Arial}.cvn-list small{font:700 14px/1 Arial;color:#7a5f36}
+.cvn-mile{display:flex;align-items:center;gap:10px;justify-self:stretch}.cvn-mile .gyp-bar{flex:1;height:24px;margin:0}html body #stage #modal .cvn-mile .den-gold{width:auto;min-width:96px;display:flex;align-items:center;justify-content:center;gap:6px}
+.cvn-h{justify-self:stretch;text-align:left;padding:8px 10px;border-radius:14px;background:#fff8e6;display:grid;gap:5px}.cvn-h>b{font:800 16px/1.15 Arial;color:#4a2f10}.cvn-h p{font:500 15px/1.35 Georgia,serif!important;text-align:left}.cvn-h small{font:700 14px/1 Arial;color:#8a6a34}
+@media (max-width:560px){.cvn-t p{font-size:16.5px}.cvn-road b{font-size:15.5px}.cvn-road small{font-size:14px}html body #stage #main .yd-page.cvn .cvn-ans button{font-size:15px}.cvn-road>img{bottom:62px}}
+@container (max-aspect-ratio:3/5){.yd-page.cvn .cvn-p{min-height:206px;align-content:center;box-sizing:border-box}}
