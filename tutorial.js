@@ -14,14 +14,14 @@ const Tutorial = {
       dungeon: ['#skillAuto:not(.on):not([aria-pressed="true"])', 'Tap Auto: you fight by yourself and use your skills in turn.', 'Watch the fight! Beat the guardian and walk through the golden door.'] } },
     { id: 'back', done: (s, b, scr) => scr === 'home', at: {
       dungeon: ['#resultCard .wr-buttons button:last-child', 'Victory! Gold, gear and a chest went into your bag. Tap Guardian Hunt.'],
-      dungeons: ['[data-back]', 'Now back home: tap the round back button.'] } },
+      dungeons: ['[data-back]', 'Now back home: tap the winged cross.'] } },
     { id: 'pet', done: (s, b) => Tutorial.petLv(s) > b.pl, at: {
       home: ['.city-skills .home-pet:not(.empty)', 'This little dragon fights at your side. Tap it.'],
       cityPet: ['button[onclick^="petFeed"]', 'Pet Treats make your pet stronger. Tap Fast Feed.'] } },
     { id: 'hall', ok: 'powerHall', done: () => false, at: {
       cityPet: ['[data-back]', 'Well fed! Back home now.'],
       home: ['.city-dock .wd-hero', 'Every way to grow stronger is in the Upgrade Hall. Tap Upgrade.'],
-      powerHall: ['.ph-tabs button', 'Cards with a red dot can be done right now. Come here whenever you have new materials.', null, 'mid'] } },
+      powerHall: ['.ph-tabs button', 'Cards with a little flame can be done right now. Come here whenever you have new materials.', null, 'mid'] } },
     { id: 'rites', done: (s) => typeof Rites !== 'undefined' && !Rites.freeReady(s), at: {
       powerHall: ['[data-back]', 'Back home: the stars are waiting.'],
       home: ['.city-rites', 'The Star Rites give one free pull every day. Tap Star Rites.'],
@@ -65,7 +65,7 @@ function tutTick() {
   if (step.done(S, t.b, screen)) { Tutorial.next(S); save(); return tutTick(); }
   // Pop-ups that are not part of the step cover the screen: wait.
   if (document.querySelector('#modal[open]') || (document.getElementById('resultCard') && !(step.id === 'back' && screen === 'dungeon'))) return tutHide();
-  const at = step.at[screen] || (screen !== 'home' ? ['[data-back]', 'Tap the round back button to go home.'] : null);
+  const at = step.at[screen] || (screen !== 'home' ? ['[data-back]', 'Tap the winged cross to go home.'] : null);
   const l = tutLayer(); if (!at) { l.hidden = true; return; }
   const target = tutFind(at[0]), text = (!target && at[2] ? at[2] : at[1]).replace('{name}', /^[A-Z]+$/.test(S.name || '') ? S.name[0] + S.name.slice(1).toLowerCase() : S.name), ok = step.ok === screen;
   l.hidden = false; l.classList.toggle('has-ok', ok); l.classList.toggle('spot', !!target);

@@ -26605,3 +26605,83 @@ html body #stage #modal .mz-grow button{display:inline-flex;align-items:center;j
 /* Ascension Shards instead of prisms in small buttons (2026-12-27) */
 #main .qz-mile .bag-ico,#main .qz-mile img,#modal .cvn-mile .bag-ico,#modal .cvn-mile button img{width:30px;height:30px;flex:none;object-fit:contain;vertical-align:middle}
 #modal .al-mg .bag-gain{min-width:86px}
+
+/* ==== One close button everywhere (2026-12-27, owner: "a cross, on the right, in every window"; "when it is bigger one sees at once where to press").
+   Our winged cross (ui-close.webp, build-close.py) stands top right in every room and in every pop-up; the blue arrow top left is gone. It still goes ONE step
+   back. --xw / --xh = its size, --xr = the room a top bar keeps free for it. New rooms: a button with data-back, and the top bar gets padding-right:var(--xr). ==== */
+:root{--xh:78px;--xw:70px;--xr:86px;--xp:56px}
+@media (max-width:560px),(max-height:520px){:root{--xh:56px;--xw:50px;--xr:62px;--xp:48px}}
+html body #stage#stage button[data-back][data-back][data-back][data-back][data-back],html body #stage#stage .return-to-menu.return-to-menu.return-to-menu{position:fixed!important;top:max(8px,env(safe-area-inset-top))!important;right:calc(var(--str,0px) + 8px)!important;left:auto!important;bottom:auto!important;z-index:60!important;width:var(--xw)!important;height:var(--xh)!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;translate:none!important;transform:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:url(assets/generated/ui-close.webp) center/contain no-repeat!important;filter:drop-shadow(0 2px 3px #0005)!important}
+html body #stage#stage button[data-back][data-back][data-back][data-back][data-back]:active{scale:.92}
+html body #stage#stage #modal#modal>.dialog-dismiss{inset:8px 8px auto auto;width:calc(var(--xp)*.9)!important;height:var(--xp)!important;min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;border-image:none!important;border-radius:0!important;outline:0!important;box-shadow:none!important;opacity:1!important;background:url(assets/generated/ui-close.webp) center/contain no-repeat!important;filter:drop-shadow(0 2px 3px #0004)!important}
+html body #stage#stage #modal#modal>.dialog-dismiss>*{visibility:hidden}
+html body #stage#stage #modal#modal>.dialog-dismiss::before,html body #stage#stage #modal#modal>.dialog-dismiss::after{display:none!important}
+/* what used to make room top left moves back to the edge; every top bar keeps --xr free on its right */
+html body #stage#stage #main#main :is(.av-top,.wg-top,.ah-top,.cat-top,.satchel-top,.comp-top,.dfl-top,.ed-top,.el-top,.sup-top,.xf-top,.fx-top,.fg-top,.tp-top,.gg-top,.gr-top,.ph-top,.sl-top,.tm-top,.mbl-top,.mr-top,.mi-top,.pc-top,.pl3-top,.pmb-top,.skp-top,.lr-top,.ry-top,.rl-top,.sch-top,.ssv-top,.hol-top,.tl-top,.gs-top,.tt-head,.ti-top,.th-top,.vw-top,.ww-top,.ra-top,.atl-top,.gl-top,.rc-top,.sy-top,.sw-top,.sk2-top,.hh-top,.rr-top,.tq-top,.qz-top,.cwm-top,.ch2-top,.bz-top,.ck-top,.ps-top,.wd-top,.sw2-top,.rc-hud){padding-left:12px!important;padding-right:var(--xr)!important}
+html body #stage#stage #main#main .den-top{padding-right:var(--xr)!important}
+html body #stage#stage #main#main :is(.satchel-top>strong,.comp-top>strong,.den-ribbon,.sup-top>strong,.reina-sheet>header>strong){translate:none}
+html body #stage#stage #main#main :is(.gl-top>h2,.rc-top>h2,.md-banner){margin-left:0!important}
+html body #stage#stage #main#main :is(.xf-top h1,.sch-top h2,.mr-top h2,.ry-top h1,.hol-top h2,.tt-head h1,.atl-top h2,.qz-top h2){flex:0 1 auto;margin-right:auto;text-align:left}
+html body #stage#stage #main#main :is(.hh-top,.rr-top,.tq-top){justify-content:flex-end}
+html body #stage#stage #main#main .hs-list{margin-top:0}
+html body #stage#stage #main#main .sg-vs{margin:0 calc(var(--xr) - 2cqw) 0 0}
+html body #stage#stage #main#main .sg-pts{margin-right:calc(var(--xr) - 2cqw);left:3cqw}
+html body #stage#stage #main#main .sg-pts>span:first-child{margin-left:0}
+html body #stage#stage #main#main .gd-top{grid-template-columns:auto 1fr;padding-left:12px;padding-right:var(--xr)}
+html body #stage#stage #main#main .mu-wallet{right:var(--xr)}
+html body #stage#stage #main#main .gq-wallet{right:var(--xr)}
+html body #stage#stage #main#main .sw2-wallet{right:var(--xr)}
+html body #stage#stage #main#main .yd-q{right:calc(var(--xr) + 2px)}
+html body #stage#stage #main#main .ra-rec{right:0;top:calc(var(--xh) - 40px)}
+html body #stage#stage #main#main .rl-rew{top:calc(var(--xh) + 14px)}
+html body #stage#stage #main#main .mg-head{padding-left:0}
+/* rooms whose next row reaches to the right edge: the bar is as high as the cross */
+html body #stage#stage #main#main :is(.gd-top,.ph-top,.mr-top,.cat-top,.tl-top,.skp-top){min-height:calc(var(--xh) + 10px);box-sizing:border-box}
+html body #stage#stage #main#main .tj-top{padding-right:var(--xr)}
+html body #stage#stage #main#main .hn-classes{right:var(--xr)}
+html body #stage#stage #main#main .satchel-top>strong{margin-left:0!important}
+html body #stage#stage #main#main .md-banner{margin-right:calc(var(--xr) - 10px)!important}
+html body #stage#stage #main#main .th-title{flex:none;white-space:nowrap}
+html body #stage#stage #main#main .tl-reset{right:var(--xr)}
+html body #stage#stage #main#main .rc-top{justify-content:flex-start}
+html body #stage#stage #main#main .qj-top h1{flex:0 1 auto;margin-right:auto}
+html body #stage#stage #main#main .satchel-top>strong{margin-right:auto}
+html body #stage#stage #main#main .rk-top h1{padding:0 var(--xr)}
+html body #stage#stage #main#main .tj-top{padding-left:14px}
+@media (max-width:560px){
+ html body #stage#stage>header{padding-right:var(--xr)!important}
+ html body #stage#stage #main#main :is(.mg-head,.qj-top){padding-right:calc(var(--xr) - 10px)}
+ html body #stage#stage #main#main :is(.ah-top,.sy-top,.sl-top,.gr-top,.rk-top,.satchel-top,.zc-top){min-height:calc(var(--xh) + 10px);box-sizing:border-box}
+ html body #stage#stage #main#main :is(.xf-top h1,.mr-top h2,.sch-top h2,.tj-top h2,.ph-top h2){font-size:20px!important;white-space:nowrap}
+ html body #stage#stage #main#main .hol-top h2{font-size:16px!important;white-space:nowrap}
+ html body #stage#stage #main#main :is(.ph-cp,.tj-markb,.hol-time,.xf-left){white-space:nowrap;font-size:14px!important}
+ html body #stage#stage #main#main .den-rec{position:absolute;right:6px;top:calc(var(--xh) + 12px);margin:0;z-index:3}
+ html body #stage#stage #main#main :is(.th-title,.gr-ribbon img){display:none}
+ html body #stage#stage #main#main .gr-ribbon b{font-size:17px!important}
+ html body #stage#stage #main#main .cloud-heading{left:8px;right:var(--xr)}
+ html body #stage#stage #main#main .rr-side{top:8px}
+ html body #stage#stage #main#main .vw-help{top:calc(var(--xh) + 14px)}
+ html body #stage#stage #main#main .fx-theme{margin-top:14px}
+}
+html body #stage#stage .gpt-icon.back-ico{background:url(assets/generated/ui-close.webp) center/contain no-repeat!important}
+/* in the games */
+html body #stage#stage #main#main .rc-prog{left:24px;right:calc(var(--xr) + 10px);width:auto}
+html body #stage#stage #main#main .wd-stars{right:var(--xr)}
+html body #stage#stage #main#main .wd-top{padding-right:calc(var(--xr) + 70px)!important}
+html body #stage#stage #main#main .pairs-banner h1{right:calc(var(--xr) + 4px)}
+html body #stage#stage #main#main :is(.tw-fight .tw-top,.sb-fight .sb-top){padding-left:12px!important;padding-right:var(--xr)!important}
+html body #stage#stage #main#main .isle-heading{padding-left:12px;padding-right:var(--xr)}
+html body #stage#stage #main#main .isle-heading h1{margin:0 0 0 calc(var(--xr) - 12px)}
+html body:is([data-screen=merge],[data-screen=vale]) #stage#stage #main#main #hud{margin-right:calc(var(--xr) - 12px)!important;width:auto!important}
+@media (max-width:560px){html body[data-screen=merge] #stage#stage #main#main #hud{margin-right:0!important}}
+html body #stage#stage #main#main .rc-pill b{color:#5a3410}
+@media (max-height:1000px) and (min-width:561px){
+ html body #stage#stage #main#main :is(.wg-top,.comp-top,.fg-top,.satchel-top,.rk-top,.ah-top,.gr-top){min-height:calc(var(--xh) + 8px);box-sizing:border-box}
+ html body #stage#stage #main#main .vw-help{top:calc(var(--xh) + 16px)}
+ html body #stage#stage #main#main .cvn-roads{margin-top:14px}
+ html body #stage#stage #main#main .fx-theme{margin-top:22px}
+}
+@media (max-height:1000px) and (min-width:561px){html body[data-screen=cityBag] #stage#stage #main#main .satchel-top{min-height:0;align-items:flex-start}}
+/* the bottom bars no longer leave a gap where the old arrow stood */
+html body #stage#stage #main#main .satchel-nav{justify-content:space-evenly}
+html body #stage#stage #main#main .reina-sheet-nav{justify-content:center;gap:24px}
