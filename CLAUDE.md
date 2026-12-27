@@ -7084,3 +7084,15 @@ wagon waits for her, a missed day costs nothing; "For the pot" (something from h
 - The map is one long painting that scrolls (`.cvn-view`, `cvnLook`); points of a road (`at` halts, `way` legs) are those of the painting at 1024 x 1536. A new road: one 1920 x 2880 painting in the `yard-bg` style with six clearings, a row in `Caravan.roads`, a souvenir.
 - Stories: two lines at most, kind and a little funny, no reading walls (the test checks the lengths). Art `art-source/caravan/`, `scripts/build-caravan-art.py`; chat preview: STORE.
 - The home icons stay parked (she, 2026-12-27: many variants at once "melt into one mush; it has to be: once, and I like it"). Show ONE or two looks at a time, never a sheet of fourteen.
+
+## The museum at Home, the list of today (2026-12-27)
+She said yes to both. `src/museum.js` (`Museum`, UI below `MUSEUM_UI`, functions and CSS `mz*` / `.mz-`), screen `museum`, a house on its own floating island over the yard ("Museum"), Guide card.
+- Nothing is given away: whatever she has caught, won or lit stands there too, by itself. Entrance hall with three arches: Aquarium (her fish SWIM in five tanks, bigger fish swim bigger; crabs, stars, shells lie on the ground), Gallery (one wall
+  of nine frames per album set; a curtain says where a missing card comes from), Treasury (twelve niches for the relics). New pieces carry "New" until she has seen them (`sn`, bit masks). One treasure of her choice stands on the pedestal of the
+  entrance hall. A visitor of the day strolls about and talks (AI, only words). Gifts for 10 / 25 / 50 ... treasures, three of them furniture (`Yard.furn` with `mus`). No power, no daily duty, one flame only when a gift waits. `S.museum`.
+- The fish were cut out of the Moonwater paintings once (BiRefNet; `art-source/museum/fish/<id>.webp`), five atlases `mz-fish-<tank>`; `scripts/build-museum-art.py [rooms|things|fish]` writes `MZ_FISH`. A new fish: its cut-out, the row in the catalog
+  (append only), run it with `fish`. `looks-left.txt` = fish painted looking to the left.
+- Halls: people stand low (y 1225+) so that nobody covers the exhibits; the paintings have the wall object from 13 to 60 percent of the height.
+- Next-task line: a tap on it opens the short list "Today" (`NextTask.today`, `ntToday`, `.nt-day`): the next step and up to three more, the Activity bar on top (tap = Daily). A tap on "Go" goes straight there as before. It never opens by itself.
+- Album cards: the sheets' rows are not exact thirds, so 45 cards showed a stripe of the neighbour or a cut head; `build-album-art.py` finds the real seams now.
+

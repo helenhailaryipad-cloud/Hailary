@@ -44,7 +44,7 @@ vm.runInContext(fs.readFileSync('src/guildauction.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/guildvault.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/gathering.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/allyhelp.js','utf8'),context);
-for(const f of ['quiz','guildlife','mentor','fishswap','holiday','yard','guildyard','caravan','forage','dye'])vm.runInContext(fs.readFileSync(`src/${f}.js`,'utf8'),context);
+for(const f of ['quiz','guildlife','mentor','fishswap','holiday','yard','guildyard','caravan','forage','museum','dye'])vm.runInContext(fs.readFileSync(`src/${f}.js`,'utf8'),context);
 vm.runInContext(fs.readFileSync('src/mirage.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/pact.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/tierup.js','utf8'),context);
@@ -3955,6 +3955,25 @@ vm.runInContext(`{
  for(const bad of [{...v,r:['<b>','','','']},{...v,f:[['bed',1,1,0],['bed',2,2,0]]},{...v,o:['bed','']},{...v,b:{table:{m:{wheat:31},n:{},at:0}}},{...v,own:{x:1}}])if(Yard.valid(JSON.parse(JSON.stringify(bad))))throw Error('Bad save');
  const c=JSON.stringify(S.yard);Y.due(S,day+D);if(JSON.stringify(S.yard)!==c)throw Error('Marks only look');S=defaults();
 }`,context);console.log('PASS The Yard: built together, neighbours, a home of her own');
+vm.runInContext(`{ // the museum
+ const M=Museum,ok=()=>M.valid(S.museum)&&valid(JSON.parse(JSON.stringify(S))),F=MoonwaterFish.species;S=defaults();delete S.museum;delete S.fishCards;S.album=undefined;S.relics=undefined;
+ const forms=M.tanks.flatMap(t=>t.forms);if(new Set(forms).size!==forms.length||F.some(f=>!forms.includes(f.form))||M.tanks.reduce((a,t)=>a+M.tankFish(t.id).length,0)!==F.length)throw Error('Every fish in one tank');
+ if(F.some(f=>!MZ_FISH[f.id])||Object.keys(MZ_FISH).length!==F.length)throw Error('Every fish is cut out');for(const t of M.tanks)M.tankFish(t.id).forEach(f=>{if(MZ_FISH[f.id][0]!==t.id)throw Error('Atlas of '+f.id)});
+ if(M.count(S)!==0||M.due(S)||S.museum||M.take(S))throw Error('Looking must not write');M.state(S);if(!ok())throw Error('Fresh');
+ S.fishCards={};F.slice(0,12).forEach(f=>S.fishCards[f.id]={count:2,kg:f.max});Album.add(S,'gl:0');S.relics={own:{conch:0}};if(M.count(S)!==14||M.count(S,'cards')!==1||M.fresh(S,'fish').length!==12||!M.isNew(S,'r:conch')||!M.isNew(S,'c:gl:0'))throw Error('New pieces');
+ M.see(S,['f:'+F[3].id,'c:gl:0','r:conch','f:nonsense']);if(M.isNew(S,'f:'+F[3].id)||!M.isNew(S,'f:'+F[4].id)||M.isNew(S,'r:conch')||M.isNew(S,'c:gl:0')||!ok())throw Error('Seen');
+ if(!M.due(S))throw Error('Ten treasures');const p=S.pearls||0;if(M.take(S).pearls!==1000||S.pearls!==p+1000||M.due(S)||M.take(S)||!ok())throw Error('First gift');
+ F.forEach(f=>S.fishCards[f.id]={count:1,kg:f.max});if(M.take(S).furn!=='musglobe'||S.yard.own.musglobe!==1||!ok()||!M.take(S).prisms||!M.take(S)?.furn||M.ready(S))throw Error('Furniture');Album.all().forEach(id=>Album.add(S,id));Relics.list.forEach(r=>S.relics.own[r.id]=0);let n=0;while(M.take(S))n++;if(n!==4||M.count(S)!==M.size()||M.due(S)||!ok())throw Error('Everything '+n);
+ for(const[,g]of M.miles)if(g.furn&&(!Yard.furn[g.furn]||Yard.furn[g.furn].pay||!Yard.makeWhy(S,S.yard,g.furn).includes('museum')))throw Error('Museum furniture');
+ if(M.setStar(S,'r:nothing')||!M.setStar(S,'f:'+F[0].id)||M.star(S)!=='f:'+F[0].id||!ok())throw Error('Star');delete S.fishCards[F[0].id];if(M.star(S)!=='')throw Error('A star she no longer has');
+ for(const bad of [{m:-1},{m:99},{st:'<b>'},{sn:null},{sn:{f:'xyz',c:{},r:0}},{sn:{f:'',c:{gl:900},r:0}}])if(M.valid({...S.museum,...bad}))throw Error('Bad save');
+ screen='museum';museumOpen('yard');let h=$('#main').innerHTML;if(!h.includes('mz-lobby')||!h.includes('Aquarium'))throw Error('Entrance hall');for(let i=0;i<M.tanks.length;i++){mzHall='fish';mzPage.fish=i;showMuseum();h=$('#main').innerHTML;if(!h.includes('mz-tank-'+M.tanks[i].id)||(h.match(/data-k="f:/g)||[]).length!==M.tankFish(M.tanks[i].id).filter(f=>S.fishCards[f.id]).length)throw Error('Tank '+i)}
+ for(let i=0;i<Album.sets.length;i++){mzHall='cards';mzPage.cards=i;showMuseum();if(($('#main').innerHTML.match(/mz-c"/g)||[]).length!==9)throw Error('Wall '+i)}mzHall='relics';showMuseum();if(($('#main').innerHTML.match(/class="mz-r/g)||[]).length!==12)throw Error('Shelves');for(const k of ['f:'+F[0].id,'f:'+F[1].id,'c:gl:0','r:aegis'])mzPop(k);mzStar('r:aegis');mzTalk();if(S.museum.st!=='r:aegis'||mzHall)throw Error('Star by hand');mzBack();S=defaults();screen='home';
+}`,context);console.log('PASS The museum: aquarium, gallery, treasury, new pieces, gifts, a star');
+vm.runInContext(`{ // the list of today behind the next-task line
+ const s=defaults(),now=Date.UTC(2027,0,15,12);s.xp=WonderProgress.xpAt(120);const first=NextTask.pick(s,120,now),l=NextTask.today(s,120,now,first);if(l.length!==NextTask.todayMax||l[0]!==first||new Set(l.map(t=>t.go)).size!==l.length||l.some(t=>!t.go||!t.text))throw Error('List of today');
+ if(NextTask.today(s,120,now,{kind:'done'}).some(t=>t.kind==='done')||!homeNextTask().includes('ntToday(event)'))throw Error('Line');
+}`,context);console.log('PASS The list of today');
 vm.runInContext(`{
  const t=Date.UTC(2027,0,15,12),D=864e5,F=Forage,Y=Dyes,ok=()=>Forage.valid(S.walk)&&Dyes.valid(S.dyes)&&valid(S);S=defaults();S.gold=1e5;
  // the walk: a basket instead of mana, two days at most wait, every place grows its own
