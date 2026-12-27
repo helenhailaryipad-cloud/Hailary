@@ -117,7 +117,16 @@ Moonshadow Blue Whale|whale|hp|8000|60000`.trim().split('\n');
   const [name,form,stat,low,high]=row.split('|');
   return {id:name.toLowerCase().replaceAll(' ','-'),name,form,water:families[form],bonus:bonuses[stat],min:Number(low),max:Number(high)};
  });
- const byId=new Map(species.map(f=>[f.id,f]));
+ // guests of the month (lake.js): they come on top of the hundred and never count for them; append only. name|form|stat|kg low|kg high|month
+ const visit=`
+Ice Herring|minnow|def|0.2|1.1|1
+Snowflake Ray|ray|ward|3|24|1
+Icicle Seahorse|horse|reef|0.05|0.6|1
+Frostbell Jelly|jelly|tide|0.4|6|1
+Snowcap Puffer|puffer|hp|0.8|7|1`.trim().split('\n');
+ const guests=visit.map(row=>{const [name,form,stat,low,high,m]=row.split('|');return {id:name.toLowerCase().replaceAll(' ','-'),name,form,water:'Guest of the month',bonus:bonuses[stat],min:Number(low),max:Number(high),month:Number(m)}});
+ const all=[...species,...guests];
+ const byId=new Map(all.map(f=>[f.id,f]));
  function valid(records){
   return records===undefined || (records!==null && typeof records==='object' && !Array.isArray(records) &&
    Object.entries(records).every(([id,r])=>byId.has(id) && r && Object.keys(r).length===2 &&
@@ -154,5 +163,6 @@ Moonshadow Blue Whale|whale|hp|8000|60000`.trim().split('\n');
   }catch{return {}}
  }
  const artUrl=fish=>'assets/moonwater/'+fish.id+'.avif';
- return {species,byId,bonuses,valid,migrateLegacy,recordCatch,totals,deviceRecords,artUrl};
+ const found=records=>species.filter(f=>records?.[f.id]).length;
+ return {species,guests,all,found,byId,bonuses,valid,migrateLegacy,recordCatch,totals,deviceRecords,artUrl};
 })();

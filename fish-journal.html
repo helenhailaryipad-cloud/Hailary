@@ -86,9 +86,9 @@ function showCard(fish){
  if(!detail.open)detail.showModal();
 }
 function renderAlbum(){
- const records=read(),species=MoonwaterFish.species;
- const owned=species.filter(f=>records[f.id]?.count).length;
- el('collectionCount').textContent=owned+' / '+species.length+' discovered';
+ const records=read(),species=MoonwaterFish.all;
+ const owned=MoonwaterFish.found(records);
+ el('collectionCount').textContent=owned+' / '+MoonwaterFish.species.length+' discovered';
  for(const button of el('filters').children)button.setAttribute('aria-pressed',String(filter===button.textContent));
  const totals=MoonwaterFish.totals(records);
  el('bonusTotal').textContent=Object.values(MoonwaterFish.bonuses).filter(b=>totals[b.key]).map(b=>'+'+totals[b.key]+' '+b.label).join(' · ');
