@@ -7166,3 +7166,7 @@ it"; none in Sky Rally, the allies stand there); no count of letters in a fight.
 (`top` in `battleDamage`), the foe's round picture shows its FACE (`FOE_FACE` for painted foes; it showed feet), the hall starts below the cross.
 The chat looks the same everywhere (user, same evening: "the chat in the dungeons became some kind of a smear, it must not change like that"): in a fight it is the very strip of the home screen (`homeChat`: lilac "Globe", round font, blue bubble, 488 px on an iPad), the day's
 task a small pill over it ("Guardian Hunt 0/15"). RULE: a thing that appears on several screens keeps one look and one size.
+
+## Mail and thanks (user, 2026-12-27)
+She circled "Select All" far left and "Delete / Claim" far right: the three stand together in the middle, the letter and the rows in one 560 px column of the same place (CSS "Mail and notes"). The room's bar shows whole captions on every screen (they were cut on her lying iPad), "Thank-you Note" is "Thanks",
+"Claimed ✓" stands beside the gift, not over it. All ~240 screens were measured for captions cut at the bottom: none left. RULE: what is used together stands together.
