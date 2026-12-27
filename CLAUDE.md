@@ -7143,9 +7143,12 @@ no locks, no notices, no SVIP button, no perk line; only one small line among ot
   Doubling the money (+EUR 88 by day 30, +158 by day 60) gives +25% / +37%. So the extreme second hero saves about EUR 80 in the first month, about EUR 50-60 after two: SVIP 4 (EUR 50) would not cover it, SVIP 5 does. This replaces "gives about a quarter of power" and "opens at SVIP 4" above.
 - Open for the live server: the Guild Warehouse and the Guild Auction are doors for the same thing once guilds have real members (now all AI).
 
-## Close cross instead of the back arrow (user, 2026-12-27): waiting for her choice
-Agreed: a cross TOP RIGHT in every room and pop-up instead of the round blue arrow top left. First round: plain ivory square "too simple", golden feathers "a flower, not a cross", lilac blossom "cannot be seen", slate-blue shield with gold X "the most interesting, but too many elements". Second round in that
-style, shown at real size (`scripts/art-source/ui/close-sheet.png`): A = cell 1 (blue shield, gold X), B = cell 3 (dusk violet shield, X of two crossed wings); cell 2 reads as horns, never use it. When she has chosen: one picture for all, wallets and "?" move left, every screen looked at.
+## One close cross, top right, everywhere (user, 2026-12-27)
+Chosen after two rounds of pictures on real screens (B, then bigger: "when it is bigger one sees at once where to press"). Replaces every note above about the round blue arrow top left. `ui-close.webp` (dusk violet shield, two crossed
+golden wings, a thin ivory edge; cell 3 of `art-source/ui/close-sheet.png`, `scripts/build-close.py`) is the picture of every `[data-back]` button, of `.return-to-menu`, of every pop-up's cross and of fishing.html's exit. It still goes ONE step back.
+- CSS "One close button everywhere" (end of `stage.css`): fixed top right of the stage (`--str` = its right edge, `stageLeftVar`), size `--xh` / `--xw` 78 x 70 (phone 56 x 50), in pop-ups `--xp` 56 (48). A new room: any button with `data-back`; its top bar goes into the
+  list of bars that keep `padding-right:var(--xr)` free; nothing is placed by hand. If the next row reaches the right edge, the bar gets `min-height:calc(var(--xh) + 10px)`.
+- Rooms no longer slide in (only fade): a moving room carries its fixed cross along. Castle Defense draws its small top plates left of the cross on a phone (`drawDefenseTopSmall`).
 
 ## Free gacha = 8-10 pulls a rite (user, 2026-12-27)
 "The yellow tickets with the star: perhaps 200-400 for all these days, divide by 50: 8-10 free pulls, they give nothing at all. What opens at a number of pulls pays for the NEXT gacha, at best under 5,000 tickets. Then one saves up or buys: 200, 300 pulls." Done: Moon Pearls into rite tickets only from SVIP 4 (`Topup.swapSvip`,

@@ -308,14 +308,14 @@ function drawDefenseShots(c,g){
   else{const gr=c.createRadialGradient(x-2.5,y-2.5,1,x,y,8);gr.addColorStop(0,'#9a9088');gr.addColorStop(1,'#1e1a18');c.fillStyle=gr;c.beginPath();c.arc(x,y,7.5,0,Math.PI*2);c.fill();}}}
 // Top HUD like the reference: points plate left, wave ribbon centre, gate gems + coins right; no bar across the field.
 // On a phone the 600 units of the field are only ~375 px wide: the same three plates, shorter and drawn bigger (the coins stand in the dock).
-function drawDefenseTopSmall(c,g,K){const W=TDW/K,plate=(x,w)=>{c.fillStyle='rgba(255,251,240,.93)';tdRound(c,x,6,w,46,12);c.fill();c.strokeStyle='rgba(206,170,96,.9)';c.lineWidth=1.5;c.stroke()};
+function drawDefenseTopSmall(c,g,K){const cw=+(typeof document!=='undefined'&&document.querySelector('#game')?.dataset?.cw)||371,/* the close cross stands top right */W=TDW/K-60*TDW/cw/K,plate=(x,w)=>{c.fillStyle='rgba(255,251,240,.93)';tdRound(c,x,6,w,46,12);c.fill();c.strokeStyle='rgba(206,170,96,.9)';c.lineWidth=1.5;c.stroke()};
  c.save();c.scale(K,K);c.lineJoin='round';c.textBaseline='middle';const rk=g.mode==='ranked';
- plate(6,100);c.textAlign='center';c.font='700 13px Arial, sans-serif';c.fillStyle='#7a5a2a';c.fillText(rk?'Time':'Points',56,19);c.font='900 18px Arial, sans-serif';c.fillStyle='#c0661a';c.fillText(rk?clockText(g.clock||0):fmt(g.score||0),56,39,92);
- plate(W-106,100);for(let i=0;i<6;i++){const gx=W-94+i*15.2,gy=19,fill=i*2<g.hp;c.fillStyle=fill?(g.hp<=4?'#ff6a5a':'#5ec890'):'#d8ccb2';c.strokeStyle='#7a6448';c.lineWidth=1;c.beginPath();c.moveTo(gx,gy-6);c.lineTo(gx+5,gy);c.lineTo(gx,gy+6);c.lineTo(gx-5,gy);c.closePath();c.fill();c.stroke()}
- c.font='900 17px Arial, sans-serif';c.fillStyle=g.hp<=4?'#c0402a':'#3a7a50';c.fillText(g.hp+'/'+g.hpMax,W-56,39);
- const w=W-250,x=(W-w)/2,rib=c.createLinearGradient(0,6,0,40);rib.addColorStop(0,'#fff2c8');rib.addColorStop(1,'#f0cf80');c.fillStyle=rib;c.beginPath();c.moveTo(x-9,7);c.lineTo(x+w+9,7);c.lineTo(x+w,23);c.lineTo(x+w+9,39);c.lineTo(x-9,39);c.lineTo(x,23);c.closePath();c.fill();c.strokeStyle='#b8873a';c.lineWidth=1.4;c.stroke();
- c.font='900 19px WonderDisplay, Georgia, serif';c.fillStyle='#6a3a10';c.fillText('Wave '+Math.max(1,g.wave)+'/'+TD_WAVES,W/2,24,w-6);
- const s=g.perk?'Choose a skill':g.active?(g.left+g.enemies.length)+' zombies left':g.ended?'':g.towers.length?'Press Activate':'Place a hero';c.font='800 14px Arial, sans-serif';c.strokeStyle='rgba(255,255,255,.95)';c.lineWidth=4;c.strokeText(s,W/2,52);c.fillStyle='#4a3414';c.fillText(s,W/2,52);c.restore()}
+ plate(6,76);c.textAlign='center';c.font='700 13px Arial, sans-serif';c.fillStyle='#7a5a2a';c.fillText(rk?'Time':'Points',44,19);c.font='900 18px Arial, sans-serif';c.fillStyle='#c0661a';c.fillText(rk?clockText(g.clock||0):fmt(g.score||0),44,39,70);
+ plate(W-86,82);for(let i=0;i<6;i++){const gx=W-76+i*12.4,gy=19,fill=i*2<g.hp;c.fillStyle=fill?(g.hp<=4?'#ff6a5a':'#5ec890'):'#d8ccb2';c.strokeStyle='#7a6448';c.lineWidth=1;c.beginPath();c.moveTo(gx,gy-6);c.lineTo(gx+5,gy);c.lineTo(gx,gy+6);c.lineTo(gx-5,gy);c.closePath();c.fill();c.stroke()}
+ c.font='900 17px Arial, sans-serif';c.fillStyle=g.hp<=4?'#c0402a':'#3a7a50';c.fillText(g.hp+'/'+g.hpMax,W-45,39);
+ const w=W-200,x=97,rib=c.createLinearGradient(0,6,0,40);rib.addColorStop(0,'#fff2c8');rib.addColorStop(1,'#f0cf80');c.fillStyle=rib;c.beginPath();c.moveTo(x-9,7);c.lineTo(x+w+9,7);c.lineTo(x+w,23);c.lineTo(x+w+9,39);c.lineTo(x-9,39);c.lineTo(x,23);c.closePath();c.fill();c.strokeStyle='#b8873a';c.lineWidth=1.4;c.stroke();
+ c.font='900 19px WonderDisplay, Georgia, serif';c.fillStyle='#6a3a10';c.fillText('Wave '+Math.max(1,g.wave)+'/'+TD_WAVES,x+w/2,24,w-6);
+ const s=g.perk?'Choose a skill':g.active?(g.left+g.enemies.length)+' zombies left':g.ended?'':g.towers.length?'Press Activate':'Place a hero';c.font='800 14px Arial, sans-serif';c.strokeStyle='rgba(255,255,255,.95)';c.lineWidth=4;c.strokeText(s,x+w/2,52);c.fillStyle='#4a3414';c.fillText(s,x+w/2,52);c.restore()}
 function drawDefenseTop(c,g){const cw=+(typeof document!=='undefined'&&document.querySelector('#game')?.dataset?.cw)||600;if(cw<470)return drawDefenseTopSmall(c,g,Math.min(1.5,560/cw));
  c.save();c.lineJoin='round';
  c.fillStyle='rgba(255,251,240,.9)';tdRound(c,8,8,170,52,12);c.fill();c.strokeStyle='rgba(206,170,96,.9)';c.lineWidth=1.6;c.stroke();

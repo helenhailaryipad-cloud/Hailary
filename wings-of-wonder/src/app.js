@@ -2129,5 +2129,5 @@ function scrEven(all){const rows=new Map();for(const [e] of all){const b=e.close
  document.addEventListener('contextmenu',e=>{if(!typing(e.target))e.preventDefault()})})();
 
 // Fixed corner buttons follow the game's own left edge when the iPad is turned sideways (the stage is centred there).
-function stageLeftVar(){const st=document.getElementById('stage');if(st)document.documentElement.style.setProperty('--stl',Math.max(0,Math.round(st.getBoundingClientRect().left))+'px')}
-if(typeof window!=='undefined'&&typeof MutationObserver!=='undefined'){addEventListener('resize',stageLeftVar);new MutationObserver(()=>requestAnimationFrame(stageLeftVar)).observe(document.body,{attributes:true,attributeFilter:['data-screen']});setTimeout(stageLeftVar,300)}
+function stageLeftVar(){const st=document.getElementById('stage');if(st){const r=st.getBoundingClientRect(),d=document.documentElement.style;d.setProperty('--stl',Math.max(0,Math.round(r.left))+'px');d.setProperty('--str',Math.max(0,Math.round(innerWidth-r.right))+'px')}}
+if(typeof window!=='undefined'&&typeof MutationObserver!=='undefined'){addEventListener('resize',stageLeftVar);new MutationObserver(()=>requestAnimationFrame(stageLeftVar)).observe(document.body,{attributes:true,attributeFilter:['data-screen']});setTimeout(stageLeftVar,300);if(typeof ResizeObserver!=='undefined')new ResizeObserver(stageLeftVar).observe(document.getElementById('stage')||document.body)}
