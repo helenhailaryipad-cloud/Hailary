@@ -672,7 +672,6 @@ function featPage(top,nav,v){
  ${top}
  <div class="feat-card">
   <button class="maw-help" aria-label="Chances" onclick="featOdds()">${denPlain}?</button>
-  <p class="feat-kicker">Featured Summon</p>
   <h2>${esc(p.name)}</h2>
   <p class="feat-tags"><span class="feat-rar">${p.rarity}</span><span>${owned?'Collected · '+sh+' shards':'Not collected · '+sh+' / '+r.petShardNeed+' shards'}</span></p>
   <div class="feat-art"><img src="${petPicture(p)}" alt="${esc(p.name)}" draggable="false"></div>
@@ -711,8 +710,8 @@ function galaOpen(n){
 function citySummon(){
  const r=WonderGear,v=r.summonState(S),lv=r.summonLevel(S);summonArtVars();bagArtVars();
  if(!['Basic','Advanced','Shop','Gala','Featured'].includes(summonPage))summonPage='Basic';
- const tab=summonPage==='Gala'||summonPage==='Featured'?summonPage:'Summon',featDot=r.featDue(S)?'<u class="feat-dot" aria-label="spark ready"></u>':'';
- const nav=`<div class="satchel-nav well-nav"><button data-back aria-label="Back" onclick="summonLeave()">‹</button><button ${tab==='Summon'?'aria-current="page"':''} onclick="summonGo('Basic')">${denPlain}${sumIcon(0)}Summon</button><button class="feat-tab" ${tab==='Featured'?'aria-current="page"':''} onclick="summonGo('Featured')">${denPlain}${sumIcon(3)}Featured${featDot}</button><button ${tab==='Gala'?'aria-current="page"':''} onclick="summonGo('Gala')">${denPlain}${sumIcon(4)}Festival</button></div>`;
+ const tab=summonPage==='Shop'?'Advanced':summonPage,featDot=r.featDue(S)?'<u class="feat-dot" aria-label="spark ready"></u>':'';
+ const nav=`<div class="satchel-nav well-nav"><button data-back aria-label="Back" onclick="summonLeave()">‹</button><button ${tab==='Basic'?'aria-current="page"':''} onclick="summonGo('Basic')">${denPlain}${bagIcon('wish')}Basic</button><button ${tab==='Advanced'?'aria-current="page"':''} onclick="summonGo('Advanced')">${denPlain}${sumIcon(0)}Advanced</button><button class="feat-tab" ${tab==='Featured'?'aria-current="page"':''} onclick="summonGo('Featured')">${denPlain}${sumIcon(3)}Featured${featDot}</button><button ${tab==='Gala'?'aria-current="page"':''} onclick="summonGo('Gala')">${denPlain}${sumIcon(4)}Festival</button></div>`;
  const wishes=sumChip(uiIcon('pearl'),S.pearls||0,'Moon Pearls'),prisms=sumChip(uiIcon('prism'),S.scales,'Prisms');
  const top=(title,chips)=>`<div class="satchel-top"><strong>${title}</strong>${chips}</div>`;
  const sr=r.familiars.filter(p=>p.rarity==='Super Rare').sort((a,b)=>b.power-a.power);
@@ -720,17 +719,16 @@ function citySummon(){
  if(summonPage==='Basic'||summonPage==='Advanced'){
   const basic=summonPage==='Basic',kind=basic?'basic':'advanced',well=r.summonWells[kind];
   const draw=n=>{const pay=r.summonPay(S,kind,n);return `<button class="well-draw-${n}" onclick="summonDo('${kind}',${n})" ${pay?'':'disabled'}>${denPlain}<b>Draw ×${n}</b><small>${fmt(n*well.unit)}${basic?uiIcon('pearl'):uiIcon('prism')} or ${n}${basic?bagIcon('wish'):sumIcon(0)}</small></button>`};
-  const crowd=basic?[sr[0],...['Epic','Rare','Common','Epic','Rare'].map((rarity,i)=>r.familiars.filter(p=>p.rarity===rarity)[i*2])]:sr.slice(0,3);
+  const crowd=basic?[sr[0],...['Epic','Rare'].map((rarity,i)=>r.familiars.filter(p=>p.rarity===rarity)[i*2])]:sr.slice(0,3);
   const stage=basic
-   ?`<h2 class="well-title">Basic Summon</h2><p class="well-ribbon">Randomly obtain a <b>Common – Super Rare</b> pet</p><div class="well-crowd">${crowd.map((p,i)=>`<img class="crowd-${i}" src="${petPicture(p)}" alt="${esc(p.name)}">`).join('')}</div>`
-   :`<h2 class="well-title">Advanced Summon</h2><button class="well-shop" onclick="summonGo('Shop')">${denPlain}${markIcon('s')}Mark Shop</button><div class="well-orbs">${crowd.map((p,i)=>`<span class="orb-${i}"><img src="${petPicture(p)}" alt="${esc(p.name)}"></span>`).join('')}</div>
+   ?`<div class="well-crowd">${crowd.map((p,i)=>`<img class="crowd-${i}" src="${petPicture(p)}" alt="${esc(p.name)}">`).join('')}</div>`
+   :`<button class="well-shop" onclick="summonGo('Shop')">${denPlain}${markIcon('s')}Mark Shop</button><div class="well-orbs">${crowd.map((p,i)=>`<span class="orb-${i}"><img src="${petPicture(p)}" alt="${esc(p.name)}"></span>`).join('')}</div>
     <div class="well-level"><span>Summon Level: <b>${lv.level}</b></span><i><u style="width:${lv.into/lv.need*100}%"></u><em>${lv.max?'max':lv.into+' / '+lv.need}</em></i><span class="well-card">${sumIcon(5)}<b>${lv.level}</b></span>
-     <p>Guaranteed <b class="hot">Super Rare</b> after ${r.summonPity.top-v.pityS}</p><p>Guaranteed <b class="warm">Epic or higher</b> after ${r.summonPity.epic-v.pityE}</p></div>`;
+     <p>For sure: <b class="hot">Super Rare</b> in ${r.summonPity.top-v.pityS} · <b class="warm">Epic</b> in ${r.summonPity.epic-v.pityE}</p></div>`;
   $('#main').innerHTML=`<section class="satchel well well-${kind}" style="background-image:url('${artPath(basic?'comp-summon-glade':'comp-summon-oracle')}')">
-  ${top('Summon',(basic?sumChip(bagIcon('wish'),r.bagCount(S,'wish'),'Wish Tickets'):sumChip(sumIcon(0),v.orbs,'Star Orbs'))+wishes+prisms)}
+  ${top(basic?'Basic Summon':'Advanced Summon',(basic?sumChip(bagIcon('wish'),r.bagCount(S,'wish'),'Wish Tickets'):sumChip(sumIcon(0),v.orbs,'Star Orbs'))+wishes+prisms)}
   <div class="well-stage"><button class="maw-help" aria-label="Chances" onclick="summonOdds('${kind}')">${denPlain}?</button>${stage}</div>
   <div class="well-draw">${draw(1)}${draw(10)}<button class="well-skip" aria-pressed="${summonSkip}" onclick="summonSkipToggle()">${denPlain}<i></i>Skip</button></div>
-  <div class="well-banners"><button class="ban-adv" aria-pressed="${!basic}" onclick="summonGo('Advanced')">${denPlain}Advanced<br>Summoning</button><button class="ban-basic" aria-pressed="${basic}" onclick="summonGo('Basic')">${denPlain}Basic<br>Summoning</button></div>
   ${nav}</section>`;
   return;
  }
@@ -751,13 +749,13 @@ function citySummon(){
  const miles=r.galaMilestones.map((m,n)=>{const got=g.got.includes(n),ready=!got&&g.tokens>=m.at;
   return `<button class="mile ${got?'got':ready?'ready':''}" aria-label="Reward at ${m.at} tokens" onclick="${ready?'galaOpen('+n+')':"toast('"+(got?'Already taken.':'Needs '+m.at+' Festival tokens.')+"')"}">${denPlain}<span>${gift(m)}${m.pet?'<small>'+m.pet+'</small>':m.n>1?'<small>×'+m.n+'</small>':''}</span><b>${m.at}</b></button>`}).join('');
  const order=r.galaQuests.map((q,n)=>({q,n,state:g.claimed.includes(n)?2:g.basic>=q.need?0:1})).sort((a,b)=>a.state-b.state||a.n-b.n);
- const rows=order.map(({q,n,state})=>`<div class="gala-row ${state===2?'done':''}"><h3>Perform Basic Summon ${q.need} times (<b class="${g.basic>=q.need?'ok':'low'}">${Math.min(g.basic,q.need)}</b>/${q.need})</h3><div><span class="gala-prize">${sumIcon(0)}<b>${q.orbs}</b></span><span class="gala-prize">${sumIcon(4)}<b>${q.tokens}</b></span>${state===0?`<button class="gala-claim" onclick="galaTake(${n})">${denPlain}Claim</button>`:state===1?`<button class="gala-go" onclick="summonGo('Basic')">${denPlain}Summon</button>`:'<em>Claimed</em>'}</div></div>`).join('');
+ const rows=order.map(({q,n,state})=>`<div class="gala-row ${state===2?'done':''}"><h3>${q.need} Basic summons (<b class="${g.basic>=q.need?'ok':'low'}">${Math.min(g.basic,q.need)}</b>/${q.need})</h3><div><span class="gala-prize">${sumIcon(0)}<b>${q.orbs}</b></span><span class="gala-prize">${sumIcon(4)}<b>${q.tokens}</b></span>${state===0?`<button class="gala-claim" onclick="galaTake(${n})">${denPlain}Claim</button>`:state===1?`<button class="gala-go" onclick="summonGo('Basic')">${denPlain}Summon</button>`:'<em>Claimed</em>'}</div></div>`).join('');
  $('#main').innerHTML=`<section class="satchel well well-gala" style="background-image:url('${artPath('comp-summon-glade')}')">
- ${top('Summon Festival',sumChip(sumIcon(4),g.tokens,'Festival tokens')+sumChip(sumIcon(0),v.orbs,'Star Orbs'))}
- <div class="gala-head"><em>${days} d ${String(hours).padStart(2,'0')}:${String(mins).padStart(2,'0')}</em><h2>Claim Star Orbs</h2><p>for the Advanced Summon: a <b>Super Rare</b> pet is guaranteed!</p><div class="well-crowd">${sr.slice(0,4).map((p,i)=>`<img class="gala-${i}" src="${petPicture(p)}" alt="${esc(p.name)}">`).join('')}</div></div>
+ ${top('Festival',sumChip(sumIcon(4),g.tokens,'Festival tokens')+sumChip(sumIcon(0),v.orbs,'Star Orbs'))}
+ <div class="gala-head"><p>Draw Basic, get <b>Star Orbs</b> · ${days?days+'d '+hours+'h':hours+'h '+mins+'m'} left</p><div class="well-crowd">${sr.slice(0,4).map((p,i)=>`<img class="gala-${i}" src="${petPicture(p)}" alt="${esc(p.name)}">`).join('')}</div></div>
  <div class="gala-track"><span class="gala-tokens">${sumIcon(4)}<b>${g.tokens}</b></span>${miles}</div>
  <div class="satchel-scroll gala-list">${rows}</div>
- <p class="gala-foot">Quests reset at 00:00 UTC · tokens and rewards reset when the Festival ends</p>
+ <p class="gala-foot">New quests at 00:00 UTC</p>
  ${nav}</section>`;
 }
 

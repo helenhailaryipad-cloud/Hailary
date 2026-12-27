@@ -13696,7 +13696,7 @@ body[data-screen=relics] #stage>#main{inset:0!important;width:100%;height:100%;p
 #stage #main .satchel.well-feat{grid-template-rows:5.6% minmax(0,1fr) auto auto auto 8%;gap:.8cqh;background:radial-gradient(ellipse at 50% 30%,#fff9e6 0,transparent 55%),linear-gradient(#cfe6fb,#e8f3fd 40%,#f8f4ea 75%,#fbefd6);color:#3a3020}
 #stage #main .well-feat .satchel-top strong{background:linear-gradient(#fff6d8,#f3d68c);border:1px solid #d6a94a;border-radius:0 2em 2em 0;color:#6b3f0c;text-shadow:0 1px 0 #fff8}
 #stage #main .well-feat .satchel-top>span{background:#fffdf6;border:1px solid #e2c47a;color:#5a4020}
-.feat-card{position:relative;min-height:0;display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto auto;justify-items:center;margin:0 3cqw;padding:1.2cqh 3cqw 1cqh;border-radius:1.2em;background:linear-gradient(#fffdf7,#fff6e0);border:2px solid #ecd08e;box-shadow:0 .6cqh 1.6cqh #8a5a1222;text-align:center;overflow:hidden}
+.feat-card{position:relative;min-height:0;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;justify-items:center;margin:0 3cqw;padding:1.2cqh 3cqw 1cqh;border-radius:1.2em;background:linear-gradient(#fffdf7,#fff6e0);border:2px solid #ecd08e;box-shadow:0 .6cqh 1.6cqh #8a5a1222;text-align:center;overflow:hidden}
 #stage #main .satchel.well-feat .feat-card .maw-help{top:1.2cqh;left:auto;right:3cqw;background:#fff3d6;border:1px solid #d9b25a;color:#8a5a12}
 #stage #main .satchel.well-feat .feat-card .maw-help::before{display:none}
 .feat-kicker{margin:0;font:700 min(2.8cqw,1.9cqh)/1 Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#b07a1a}
@@ -26685,3 +26685,35 @@ html body #stage#stage #main#main .rc-pill b{color:#5a3410}
 /* the bottom bars no longer leave a gap where the old arrow stood */
 html body #stage#stage #main#main .satchel-nav{justify-content:space-evenly}
 html body #stage#stage #main#main .reina-sheet-nav{justify-content:center;gap:24px}
+
+/* ==== Summon, tidied (2026-12-27, owner: "a pile-up, it has to be put right"): one name on the ribbon, one bar with the four pages, nothing lies on anything */
+html body #stage #main .satchel.well{grid-template-rows:auto minmax(0,1fr) auto 8%}
+html body #stage #main .satchel.well-mart{grid-template-rows:auto 24% minmax(0,1fr) auto 8%}
+html body #stage #main .satchel.well-gala{grid-template-rows:auto 23% auto minmax(0,1fr) auto 8%}
+html body #stage #main .satchel.well-feat{grid-template-rows:auto minmax(0,1fr) auto auto auto 8%}
+html body[data-screen=citySummon] #stage#stage #main#main .satchel-top{min-height:calc(var(--xh) + 10px);box-sizing:border-box}
+html body #stage#stage #main#main .well-nav button:not([data-back]){width:23%}
+html body #stage#stage #main#main .well-nav :is(.sum-ico,.bag-ico){width:min(6.4cqw,4.2cqh);height:auto;aspect-ratio:1}
+html body[data-screen=citySummon] #stage#stage #main#main .well-stage>.maw-help{top:0!important}
+html body #stage#stage #main#main .well-draw{padding-bottom:1.6cqh}
+html body #stage#stage #main#main .well-draw .well-skip{grid-column:1/-1}
+/* Basic: three pets side by side on the golden circle */
+.well-basic .well-crowd{inset:0;display:flex;align-items:flex-end;justify-content:center;gap:1cqw;padding:0 3cqw 2cqh}
+.well-basic .well-crowd img{position:static;width:auto;min-width:0;object-position:50% 100%}
+.well-basic .crowd-0{order:2;flex:0 1 46%;max-height:92%}
+.well-basic .crowd-1{order:1;flex:0 1 25%;max-height:60%}
+.well-basic .crowd-2{order:3;flex:0 1 25%;max-height:60%}
+/* Advanced: the three prizes stand in one row above the level card */
+.well-advanced .well-stage{display:flex;flex-direction:column;justify-content:flex-end;gap:1.6cqh}
+.well-advanced .well-orbs{position:static;display:flex;justify-content:center;align-items:center;gap:7cqw;order:1}
+.well-advanced .well-orbs span{position:static;width:min(18cqw,13cqh)!important}
+.well-advanced .well-orbs .orb-0{order:0}
+.well-advanced .well-level{position:static;order:2;margin:0 5%}
+html body #stage#stage #main#main .well-shop{top:0}
+/* Festival */
+.well-gala .gala-head{display:grid;grid-template-rows:auto minmax(0,1fr)}
+.well-gala .gala-head .well-crowd{position:static;display:flex;justify-content:center;gap:1cqw;min-height:0;padding:.6cqh 3cqw}
+.well-gala .gala-head .well-crowd img{position:static;width:auto;height:100%;min-width:0;flex:0 1 24%}
+.well-gala .gala-head{grid-template-columns:minmax(0,1fr)}
+@media (min-width:561px){html body #stage#stage #main#main .well-mart .mart-banner h2{display:none}}
+@media (max-width:560px) and (min-height:640px){.well-basic .well-crowd{padding-bottom:27cqh}}

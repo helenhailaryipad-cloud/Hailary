@@ -7154,3 +7154,8 @@ golden wings, a thin ivory edge; cell 3 of `art-source/ui/close-sheet.png`, `scr
 "The yellow tickets with the star: perhaps 200-400 for all these days, divide by 50: 8-10 free pulls, they give nothing at all. What opens at a number of pulls pays for the NEXT gacha, at best under 5,000 tickets. Then one saves up or buys: 200, 300 pulls." Done: Moon Pearls into rite tickets only from SVIP 4 (`Topup.swapSvip`,
 `canSwap`); Celestial Bloom's early Jackpot returns moved later (10 / 26 pulls pay 100 / 150 tickets, 50 / 70 pay 350 / 800; the sum by pull 70 is the same). Measured, free, 30 days (without the first rite with its 1,000 welcome tickets): full day 5-11, in Bloom 15-17; half 4-7, light 2-5. This replaces 5 / 14 / 22 above.
 - What a second hero is good for (her experience): not the stones but playing for two: in Cloud War one takes the golden defender and the other the violet, two places in the Rush, both gather for the love event. Her two heroes can share a Cloud War only on the live server (each hero has its own server now): build it there.
+
+## Summon, tidied (user, 2026-12-27)
+Photo of Basic Summon: "some kind of pile-up came out here, it has to be put right". The room (`citySummon`, CSS "Summon, tidied"): ONE name on the ribbon (the big second title is gone, it also covered the oracle's face), one bottom bar with the four pages Basic | Advanced | Featured |
+Festival (the two big Advanced / Basic tiles are gone), three pets side by side on the golden circle instead of a heap of six, prizes in one row above the level card, one short line of text per page, Skip in the middle. Notes above about the switch tiles are outdated. RULE for every
+room: a name stands once, pages are chosen in one place, nothing lies on anything else.

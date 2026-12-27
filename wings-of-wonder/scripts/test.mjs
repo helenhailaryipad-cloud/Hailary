@@ -2163,9 +2163,9 @@ vm.runInContext(`
  if(!html.includes('Basic Summon')||!html.includes("summonDo('basic',10)")||!html.includes('well-skip'))throw Error('Basic page');
  summonDo('basic',10);if(S.pearls!==400||!S.summon||r.summonState(S).gala.basic!==10||!$('#modalBody').innerHTML.includes('Basic Summon')||!$('#modalBody').innerHTML.includes('sum-reveal'))throw Error('Draw from the room');
  summonSkipToggle();summonDo('basic',1);if($('#modalBody').innerHTML.includes('sum-reveal')||S.pearls!==200)throw Error('Skip');
- summonGo('Gala');html=$('#main').innerHTML;if(!html.includes('galaTake(0)')||!html.includes('Perform Basic Summon 80 times')||!html.includes('mile'))throw Error('Festival page');
+ summonGo('Gala');html=$('#main').innerHTML;if(!html.includes('galaTake(0)')||!html.includes('80 Basic summons')||!html.includes('mile'))throw Error('Festival page');
  galaTake(0);if(r.summonState(S).orbs!==1||!$('#main').innerHTML.includes('Claimed'))throw Error('Claim on the page');
- summonGo('Advanced');html=$('#main').innerHTML;if(!html.includes('Summon Level')||!html.includes('Guaranteed')||html.includes("summonDo('advanced',1)\\" disabled"))throw Error('Advanced page');
+ summonGo('Advanced');html=$('#main').innerHTML;if(!html.includes('Summon Level')||!html.includes('Super Rare</b> in')||html.includes("summonDo('advanced',1)\\" disabled"))throw Error('Advanced page');
  summonDo('advanced',1);if(r.summonState(S).orbs!==0||S.summon.adv!==1)throw Error('Advanced draw from the room');
  summonGo('Shop');markFilter='Epic';citySummon();html=$('#main').innerHTML;if(!html.includes('Spirit Mark Shop')||(html.match(/shop-card/g)||[]).length!==10||!html.includes('Summon Lv. 5'))throw Error('Mark Shop page');
  const one=r.familiars.find(p=>p.rarity==='Rare');markFilter='All';S.summon.marks.r=40;markAsk(one.id);if(!$('#modalBody').innerHTML.includes("markBuy('"+one.id+"')"))throw Error('Shop card');
