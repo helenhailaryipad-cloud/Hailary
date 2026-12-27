@@ -359,10 +359,11 @@ function crawlList(g){if(!$('#crawlList'))return;if(g.mode==='cloud'){cloudCrawl
 const CRAWL_INFO_MS=2500;
 function crawlInfo(g){
  const el=$('#crawlInfo');if(!el||typeof S==='undefined')return;const now=Date.now();if(now-(g.infoAt||0)<CRAWL_INFO_MS&&el.childElementCount)return;g.infoAt=now;
- let task='';try{if(typeof MustDo!=='undefined'){const id=g.mode==='exp'?'exp':'dungeon',r=MustDo.list(S,typeof level==='function'?level():1,now).find(x=>x.id===id),pts=MustDo.points(S,typeof level==='function'?level():1,now),top=MustDo.track[MustDo.track.length-1][0];
-  if(r)task=`<div class="ci-task"><b>Daily</b><span>${esc(r.name)} <em class="${r.done?'ok':''}">${r.n}/${r.times}</em></span><span>Activity <em>${pts}/${top}</em></span></div>`}}catch{}
- let chat='';try{if(typeof WonderGear!=='undefined'&&WonderGear.chatFeed){const lines=WonderGear.chatFeed(S,'Globe',now,2).map(c=>`<div><small>Globe</small> ${c.kind==='sys'?'✦ '+esc(c.text):`<b>${c.from==='me'?esc(heroNm()):esc(typeof folk==='function'?(folk(c.from)?.name||'Adventurer'):c.from)}:</b> `+esc(c.text)}</div>`).join('');
-  chat=`<div class="ci-chat" role="button" tabindex="0" onclick="chatSheetOpen()">${lines}</div>`}}catch{}
+ let task='';try{if(typeof MustDo!=='undefined'){const id=g.mode==='exp'?'exp':'dungeon',r=MustDo.list(S,typeof level==='function'?level():1,now).find(x=>x.id===id);
+  if(r)task=`<div class="ci-task"><span>${esc(r.name)}</span><em>${r.n}/${r.times}</em></div>`}}catch{}
+ // the same strip as on the home screen (homeChat): same words, same look, same size
+ let chat='';try{if(typeof WonderGear!=='undefined'&&WonderGear.chatFeed){socialArtVars();const lines=WonderGear.chatFeed(S,'Globe',now,2).map(c=>`<div><small>Globe</small> ${c.kind==='sys'?'✦ '+esc(c.text):(c.from==='me'?esc(heroNm()):esc(typeof folk==='function'?(folk(c.from)?.name||'Adventurer'):c.from))+': '+esc(c.text)}</div>`).join('');
+  chat=`<div class="ci-chat" role="button" tabindex="0" onclick="chatSheetOpen()">${lines}${socIcon(6)}</div>`}}catch{}
  paintGameHTML('#crawlInfo',task+chat);
 }
 // Figures stand out in the halls: a white rim (shadowBlur, which iPad Safari draws) and a soft coloured light pool on
