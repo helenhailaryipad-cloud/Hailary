@@ -173,7 +173,7 @@ body[data-lake=shut] #cast{filter:grayscale(.85) brightness(1.05);opacity:.6}
 .fish-btns{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
 
 /* Moonwater Lake, one page with worms and basket (2026-12-27) */
-.tackle{width:min(94%,620px)}.tk{grid-template-columns:64px minmax(0,1fr)!important;grid-template-rows:auto auto!important;justify-items:start!important;text-align:left!important;align-content:center;gap:4px 10px}
+.tackle{width:min(94%,440px);grid-template-columns:1fr!important}.tk{grid-template-columns:64px minmax(0,1fr)!important;grid-template-rows:auto auto!important;justify-items:start!important;text-align:left!important;align-content:center;gap:4px 10px}
 .tk>img{grid-row:span 2;width:64px;height:64px;object-fit:contain}.tk b{font:800 17px/1.15 Arial,sans-serif}.tk b em{font:800 15px/1 Arial,sans-serif;margin-left:8px;white-space:nowrap}.tk small{font:600 14px/1.25 Arial,sans-serif!important}
 .tk-buy{display:flex;flex-wrap:wrap;gap:6px}.tk .tk-buy button{display:inline-flex;align-items:center;gap:4px;margin:0;min-height:40px;padding:6px 14px;font:800 15px/1 Arial,sans-serif;justify-self:auto}.tk .tk-buy img{width:20px;height:20px;object-fit:contain}
 #guests{display:inline-block;margin-top:5px;padding:4px 12px;border-radius:999px;background:#fffaf0;border:1.5px solid #e2bf6e;color:#5a3a10!important;font:800 14px/1.2 Arial,sans-serif;text-shadow:none!important}#guests[hidden]{display:none}
@@ -182,8 +182,8 @@ dialog h2{font-size:24px!important}#message{font:600 17px/1.45 Arial,sans-serif!
 #guestCatch{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:8px 12px 8px 8px;border-radius:16px;background:#eaf4fb;border:1.5px solid #a9cbe4;text-align:left}#guestCatch[hidden]{display:none}#guestCatch img{width:112px;height:90px;object-fit:cover;border-radius:12px;flex:none;margin:0!important}
 #guestCatch b,#guestCatch small{display:block}#guestCatch b{font:800 17px/1.2 Arial,sans-serif;color:#23496b}#guestCatch small{margin-top:4px;font:600 15px/1.3 Arial,sans-serif;color:#3a5a76}
 #best,#dailyCasts{font:700 16px/1.35 Arial,sans-serif!important}#guests{margin-left:6px}.fish-btns{flex-wrap:nowrap!important;align-items:center}
-@media(max-width:560px){#guests{margin-left:0}.tackle{width:96%;gap:8px}.tk{grid-template-columns:44px minmax(0,1fr)!important;padding:7px 8px}.tk>img{grid-row:auto;width:44px;height:44px}.tk b{font-size:15px}.tk b em{display:block;margin:2px 0 0;font-size:14px}.tk-buy,.tk small{grid-column:1/-1}.tk-buy{flex-wrap:nowrap}.tk .tk-buy button{flex:1;justify-content:center;min-height:36px;padding:5px 6px;font-size:14px;letter-spacing:-.2px;white-space:nowrap}#basket{white-space:nowrap}#lakeHelp{width:36px;height:36px}#guestCatch img{width:88px;height:70px}}
-</style><main><header><div><button type="button" id="exitFishing">‹ Mini Games</button><h1>Moonwater Fishing</h1><span id="best"></span><span id="dailyCasts" style="display:block"></span><span id="lakeTime"></span><span id="guests" hidden></span></div><span class="fish-btns"><button id="basket">Fish cards</button><button id="lakeHelp" aria-label="Rules">?</button></span></header><details id="cup"><summary id="cupTitle"></summary><ol id="ranks"></ol><p id="cupPrize">First prize · Moonwater Pearl</p></details><div class="lagoon" id="lagoon">
+@media(max-width:560px){#guests{margin-left:0}.tackle{width:min(96%,380px)}.tk{grid-template-columns:44px minmax(0,1fr)!important;padding:7px 8px}.tk>img{grid-row:auto;width:44px;height:44px}.tk b{font-size:15px}.tk b em{display:block;margin:2px 0 0;font-size:14px}.tk-buy,.tk small{grid-column:1/-1}.tk-buy{flex-wrap:nowrap}.tk .tk-buy button{flex:1;justify-content:center;min-height:36px;padding:5px 6px;font-size:14px;letter-spacing:-.2px;white-space:nowrap}#basket{white-space:nowrap}#lakeHelp{width:36px;height:36px}#guestCatch img{width:88px;height:70px}}
+</style><main><header><div><button type="button" id="exitFishing">‹ Mini Games</button><h1>Moonwater Fishing</h1><span id="best"></span><span id="dailyCasts" style="display:block"></span><span id="lakeTime"></span><span id="guests" hidden></span></div><span class="fish-btns"><button id="basket">Fish cards</button><button id="lakeHelp" aria-label="Rules">?</button></span></header><div class="lagoon" id="lagoon">
  <div class="lake-closed" id="lakeClosed"></div><div class="lake" id="lake"><i class="glint"></i><i class="glint g2"></i></div><div class="water"></div><div id="folkRow"></div><img class="reina-angler" id="reinaAngler" alt="Reina fishing" draggable="false"><svg class="line" id="lineSvg" aria-hidden="true"><path id="linePath" fill="none" stroke="#fff4cd" stroke-width="1.6"/></svg>
  <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M3 100 Q18 31 34 10" fill="none" stroke="#d9b36c" stroke-width="3" vector-effect="non-scaling-stroke"/><path d="M34 10 Q43 39 57 51" fill="none" stroke="#fff4cd" stroke-width="1.3" vector-effect="non-scaling-stroke"/></svg>
  <div class="float" id="float" role="progressbar" aria-label="Catch progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
@@ -268,17 +268,10 @@ function lakeWindow(){
  if(box)box.innerHTML=w.open?'':`<h2>The lake is resting</h2><p>Fishing is open twice a day for an hour: ${list} (your time). The evening hour is Moonlit Fishing: rarer fish bite.</p><p class="lc-next">Next opening in <b>${winClock(w.next-Date.now())}</b></p>`;
  return w;
 }
-// The lake's rules live in the game (lake.js): casts, worms, the basket, growing fish and the Cup are kept in the hero's save.
+// The lake's rules live in the game (lake.js): casts, the basket and the growing fish are kept in the hero's save.
 const host=(()=>{try{return parent!==window&&typeof parent.fishSave==='function'&&parent.Lake?{get S(){return parent.fishSave()},save:()=>parent.save(),wallet:()=>parent.wallet(),go:(f,...a)=>parent[f](...a)}:null}catch{return null}})(),L=host?parent.Lake:null;
 if(!L)location.assign('./');
 const anglers=L?L.anglers:[];
-function standings(){
- if(!L)return;const rows=L.board(host.S),worth=(L.look(host.S).c?.n||0)<L.casts;
- el('cupPrize').textContent=worth?'First prize: '+L.first.pearls.toLocaleString('en')+' pearls and '+L.first.prisms+' prisms. A gift for everyone who fishes.':'Your ten casts for the Cup are done. The prize comes tomorrow.';
- el('cupTitle').textContent='Fishing Cup · heaviest fish today';
- el('ranks').innerHTML=rows.map(row=>'<li class="'+(row.me?'self':'')+'">'+(row.me?'You':row.name+' · AI')+' · '+(row.kg?row.kg.toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2})+' kg':'No catch')+'</li>').join('');
-}
-standings();setInterval(standings,1000);
 // ---- anglers on the shore ----
 const art=id=>{try{if(parent!==window&&typeof parent.artPath==='function')return parent.artPath(id)}catch{}return 'assets/generated/'+id+'.webp'};
 const ROD={reina:[.998,.002],folk:[[.995,.057],[.996,.003],[.96,.06]]},FOLK_SPOT=[[47,.95],[62,1],[76,.9]];
@@ -298,20 +291,18 @@ el('reinaAngler').onload=drawLine;addEventListener('resize',drawLine);setInterva
 // AI catches pop up over their heads when their scheduled catch time passes.
 let folkSeen=null;
 function folkCatches(){
- if(!L)return;const n0=Date.now(),sec=n0/1000%86400,R=L.rivals(L.day(n0)),now=R.slice(0,3).map(b=>b.catches.filter(c=>c.at<=sec).length);
+ if(!L)return;const n0=Date.now(),sec=n0/1000%86400,R=L.shore(L.day(n0)),now=R.map(b=>b.catches.filter(c=>c.at<=sec).length);
  if(folkSeen)now.forEach((n,i)=>{if(n>folkSeen[i]){const c=R[i].catches[n-1],f=el('folk'+i);if(f){document.querySelectorAll('.folk em').forEach(e=>e.remove());f.insertAdjacentHTML('beforeend',`<em>${c.species} · ${c.kg.toFixed(2)} kg</em>`)}}});
  folkSeen=now;
 }
 folkCatches();setInterval(folkCatches,1000);
 
 
-// ---- worms (two bundles of five a day, then the button is gone) and the basket ----
+// ---- the basket: what a catch is good for ----
 function renderTackle(){
- if(!L)return;const S=host.S,o=L.offer(S),v=L.look(S),n=x=>x.toLocaleString('en'),pic=k=>`<img src="${art(k)}" alt="">`;
- el('tackle').innerHTML=`<div class="tk">${pic('lake-worms')}<b>${o?L.bundle+' more casts':'Worm casts'}${v.wc?`<em>${v.wc} left</em>`:''}</b>${o?`<span class="tk-buy"><button type="button" ${S.gold<o.gold?'disabled':''} onclick="buyWorms('gold')">${n(o.gold)} gold</button><button type="button" class="pr" ${(S.scales||0)<o.prisms?'disabled':''} onclick="buyWorms('prisms')">${pic('ui-prism')}${o.prisms}</button></span>`:'<small>You can buy more tomorrow.</small>'}</div>
- <div class="tk">${pic('lake-basket')}<b>Your basket<em>${n(v.k)} fish</em></b><span class="tk-buy"><button type="button" onclick="host.go('lakeAqua')">Aquarium</button><button type="button" onclick="host.go('lakeKitchen')">Kitchen</button></span></div>`;
+ if(!L)return;const n=L.look(host.S).k;
+ el('tackle').innerHTML=`<div class="tk"><img src="${art('lake-basket')}" alt=""><b>Your basket<em>${n.toLocaleString('en')} fish</em></b><span class="tk-buy"><button type="button" onclick="host.go('lakeAqua')">Aquarium</button><button type="button" onclick="host.go('lakeKitchen')">Kitchen</button><button type="button" onclick="host.go('lakeOrders')">Orders</button></span></div>`;
 }
-function buyWorms(cur){if(phase!=='idle'||!L.buy(host.S,cur))return;host.save();try{host.wallet()}catch{}refreshQuota()}
 function best(){el('best').textContent='Personal best · '+Math.max(0,...Object.values(album.read()).map(r=>r.kg)).toLocaleString('en',{maximumFractionDigits:2})+' kg'}
 function popup(title,message,cardId,guest){
  const fish=MoonwaterFish.byId.get(cardId),pic=el('caughtArt');
@@ -320,10 +311,10 @@ function popup(title,message,cardId,guest){
 // one short line on how this fish is doing in the aquarium
 function grown(c){return c.count===1?'new in your aquarium!':c.size>=L.gold&&c.before<L.gold?'it is golden now!':c.size>=L.grow&&c.before<L.grow?'it has grown!':c.size>=L.gold?'golden already, into the basket':c.size+' of '+L.gold+' to golden'}
 function refreshQuota(){
- if(!L)return;const S=host.S,v=L.look(S),left=v.b+v.wc,g=L.guests(),days=Math.ceil((L.until()-Date.now())/864e5),lw=lakeWindow();
- el('dailyCasts').textContent='Casts: '+v.b+(v.wc?' + '+v.wc+' with worms':'');el('guests').hidden=!g.length;if(g.length)el('guests').textContent=parent.LK_MONTHS_OF(L.month())+' guests · '+days+(days===1?' day left':' days left');
+ if(!L)return;const S=host.S,v=L.look(S),left=v.b,g=L.guests(),days=Math.ceil((L.until()-Date.now())/864e5),lw=lakeWindow();
+ el('dailyCasts').textContent='Casts: '+left;el('guests').hidden=!g.length;if(g.length)el('guests').textContent=parent.LK_MONTHS_OF(L.month())+' guests · '+days+(days===1?' day left':' days left');
  el('cast').disabled=phase!=='idle'||!lw.open||!left;
- if(phase==='idle'){el('status').textContent=!lw.open?'The lake is closed now · it opens in '+winClock(lw.next-Date.now())+'.':left?'Cast your line to start fishing.':'Ten new casts in '+winClock((L.day()+1)*864e5-Date.now())+'.';const k=JSON.stringify([v.w,v.wc,v.k,S.gold,S.scales]);if(el('tackle').dataset.k!==k){el('tackle').dataset.k=k;renderTackle()}}
+ if(phase==='idle'){el('status').textContent=!lw.open?'The lake is closed now · it opens in '+winClock(lw.next-Date.now())+'.':left?'Cast your line to start fishing.':'Ten new casts in '+winClock((L.day()+1)*864e5-Date.now())+'.';const k=String(v.k);if(el('tackle').dataset.k!==k){el('tackle').dataset.k=k;renderTackle()}}
 }
 const greenArcWidth=0.20;
 let phase='idle',pos=.5,target=.5,progress=0,time=0,last=0,seed=0;
@@ -387,7 +378,7 @@ function moonMul(){try{const m=parent!==window&&parent.MustDo?parent.MustDo.time
 function finish(won){
  phase=won?'landed':'idle';stopArrow();controls();el('castLabel').textContent='Cast again';
  if(!won){popup('The fish slipped away','Cast again and keep the marker inside the green band.');return}
- const c=L.catch(host.S,moonMul()),f=MoonwaterFish.byId.get(c.fish.id);host.save();standings();
+ const c=L.catch(host.S,moonMul()),f=MoonwaterFish.byId.get(c.fish.id);host.save();
  best();
  el('status').textContent='Fish caught!';
  setTimeout(()=>{
@@ -460,5 +451,5 @@ dialog.addEventListener('close',()=>{
  if(phase==='idle'){progress=0;pos=target=steeringGoal=.5;renderCatch();renderDial()}
 });
 el('close').onclick=()=>dialog.close();best();controls();renderDial();
-el('lakeHelp').onclick=()=>host.go('lakeRules');if(host)setTimeout(()=>host.go('lakePrize'),500);
+el('lakeHelp').onclick=()=>host.go('lakeRules');
 </script></html>

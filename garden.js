@@ -160,6 +160,7 @@ const Garden = {
     for (const f of v.farm) ids.add(Garden.animal(f.k).prod);
     // a product is asked for once its workshop is built and its recipe is open (dishes are not ordered)
     for (const w of Garden.shopsList) if (v.shops[w.id] && !w.cook) w.recipes.forEach(rc => { if ((rc.lv || w.lv) <= L && Object.keys(rc.need).every(k => ids.has(k) || Garden.goods[k])) ids.add(rc.out); });
+    if (s.fishCards && globalThis.Lake) ids.add('fish');   // neighbours like fish too
     return [...ids].filter(id => Garden.goods[id]);
   },
   newOrder(s, n, now = Date.now()) {

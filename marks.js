@@ -83,7 +83,7 @@ const Marks = {
     ['get', /^matPick='([\w-]+)'/, id => id === 'realms' ? Marks.today('realms') : (MatDun.get(id)?.open[0] ?? 1e9) <= level() && MatDun.left(S, id) > 0],
     ['get', /rlPick\('([\w-]+)'\)/, id => Realms.left(S, id) > 0],
     ['get', "cityAction('cloudWar'", () => Marks.today('cloud')],
-    ['get', /^go\('(fishing)'\)/, () => Marks.casts() > 0 && fishWindow().open || Lake.prize(S)],
+    ['get', /^go\('(fishing)'\)/, () => Marks.casts() > 0 && fishWindow().open],
     ['get', "cityAction('isleArena'", () => runsLeft('isle') > 0],
     ['get', /^go\('(games)'\)/, () => Marks.today('arcade')],
     ['get', 'openBossWheel(', () => Marks.wheel()],
