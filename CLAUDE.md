@@ -7133,4 +7133,9 @@ Boss Roulette with SVIP: one 88 field each at SVIP 4 / 5 / 6 (`spinPool`; before
 "A clear split: a free currency and a paid one, given the more the higher the SVIP. Whoever pours in money at once uses prisms, fine; whoever does not plays under limits: a lot can be done, but not everything, otherwise there is no sense in paying." Free hero's tickets: Starlit Vouchers
 from guardians (5 each) and the roulette, one free pull a day, pearls swapped in the Prism Bazaar. Wayfarer Quests (tasks, track, shop) pay no tickets any more (ores, crystals, shards); Wishwell goals start at 60 pulls (60 / 100 / 135 / 240 = 1,200 / 1,180 / 1,240 / 1,240,
 the same 4,860 in all). Measured, free, pulls a rite: light 5, half 14, full day 22 (was 10 / 54 / 73). Do not add free tickets elsewhere.
-- Open with her: in the reference a hero without SVIP (Ilona) could not hand anything over in a marriage. Ours: the Friendship Warehouse is free for all; "Give everything" was meant for a leaving hero (2026-12-26). Decide together before the server opens.
+
+## Giving things away opens at SVIP 4 (user, 2026-12-27)
+"Heroes like Ilona (free, only gather stones and pass them on) can be made three for every player; that must be forbidden, we would lose money. Who wants a second hero to help, fine, but he has to pay for it too: for us it makes no difference whether he pays for the main hero or for the
+alt." And: a player who has paid (SVIP 7) and leaves may hand over what he has. RULE: only a hero from `Pact.giveSvip` 4 (EUR 50) may put anything into the Friendship Warehouse, send a parcel or Give everything (`Pact.mayGive`, `giveWhy`); taking out and receiving is open to all; bound paid
+items never travel. It is said BEFORE the friendship (partner list, Friendship rules, SVIP 4 perk "Give items to a friend", `pcGiveShut`). Swaps with an AI friend stay (equal worth). Any later way to hand things to another real player uses the same check. This replaces "no limit needed for own heroes" above.
+- For the live server: paying players may give across servers (the reference's missing cross-server warehouse was "a huge minus").

@@ -3146,7 +3146,7 @@ s.album.l['pk:0']=30;s.album.c['pk:0']=1;if(A.trade(s,'pk:0')!==10)throw Error('
 if(!valid(s)||A.valid({l:{},c:{},g:['zz']})||A.valid({l:{},c:{},m:[0,0]}))throw Error('collector saves');}`,context);
 console.log('PASS: Wonder Album Collector: one-time Set Reward and lasting bonus for a full set, milestones 3 / 7 / every set (Album Curator, Grand Collector, All Stats), spare copies past Lv. 30 into Wonder Cards');
 vm.runInContext(`{const P=Pact,s=defaults();normalizeAdventure(s);const T=Date.UTC(2026,11,17,10);
-if(P.send(s,'wingPlume',1,T).ok)throw Error('no exchange without a friendship');
+s.patron={xp:7500,vip:[],packs:[]};if(P.send(s,'wingPlume',1,T).ok)throw Error('no exchange without a friendship');
 s.pact={...P.read(s),p:'hero1',at:T,done:[0]};WonderGear.bagAdd(s,'wingPlume',30);WonderGear.bagAdd(s,'museCard0',1);
 if(P.send(s,'museCard0',1,T).ok||P.send(s,'wingPlume',99,T).ok)throw Error('blocked / too many');
 const r=P.send(s,'wingPlume',12,T);if(!r.ok||r.to!==1||WonderGear.bagCount(s,'wingPlume')!==18)throw Error('send');
@@ -3161,7 +3161,7 @@ if(!valid(s)||P.valid({...s.pact,ex:{d:1,n:9,t:[]}}))throw Error('exchange save'
 console.log('PASS: Friendship Exchange: parcels to her own hero (5 a UTC day, roster post, collect), no paid showpieces, seeded daily swaps with an AI friend once each');
 vm.runInContext(`{const P=Pact,s=defaults();normalizeAdventure(s);const T=Date.UTC(2026,11,17,10);
 // Friendship Warehouse: store from the bag and take back (any side), slots limit, no paid showpieces, companion gear keeps its stats
-s.pact={...P.read(s),p:'hero1',at:T,done:[0]};const w=P.whEmpty();WonderGear.bagAdd(s,'wingPlume',30);WonderGear.bagAdd(s,'museCard0',1);
+s.patron={xp:7500,vip:[],packs:[]};s.pact={...P.read(s),p:'hero1',at:T,done:[0]};const w=P.whEmpty();WonderGear.bagAdd(s,'wingPlume',30);WonderGear.bagAdd(s,'museCard0',1);
 if(P.whStore(s,w,'museCard0',1,'R').ok||P.whStore(s,w,'wingPlume',99,'R').ok||!P.whStore(s,w,'wingPlume',20,'R').ok||w.it.wingPlume!==20||WonderGear.bagCount(s,'wingPlume')!==10)throw Error('wh store');
 const t=defaults();normalizeAdventure(t);t.pact={...P.read(t),p:'hero0',at:T,done:[0]};const b0=WonderGear.bagCount(t,'wingPlume');if(!P.whTake(t,w,'wingPlume',15,'A').ok||WonderGear.bagCount(t,'wingPlume')-b0!==15||w.it.wingPlume!==5)throw Error('wh take');
 const v=CompUp.state(s);v.bag.push({u:++v.uid,k:'mount',i:2,t:5,q:2,e:7});const u=v.uid;if(!P.whStoreGear(s,w,u,'R').ok||v.bag.some(p=>p.u===u)||w.g.length!==1||w.g[0].u!==undefined)throw Error('wh gear in');if(P.whClean(w).g.length!==1)throw Error('wh gear kept');
@@ -3770,6 +3770,10 @@ vm.runInContext(`{ // Pet Siege, Resource Realms and Star Duel never lead into a
 vm.runInContext(`{ // Friendship Warehouse: equipment, clear reasons, Give everything (2026-12-26)
  const P=Pact,G=WonderGear,s=defaults(),now=Date.now();s.pact={p:'hero1',at:now,done:[0],chest:0,coin:0,own:{},wk:0,b:{},ann:0};
  const e=G.state(s);s.equipment=e;const x=G.addDrop(s,5,'bow',3);x.enhance=7;const w=P.whEmpty(),worn=e.equipped.bow;
+ // giving opens at SVIP 4 (2026-12-27): below it nothing can be put in, taking out stays open
+ for(const xp of [undefined,1600,7499]){if(xp)s.patron={xp,vip:[],packs:[]};WonderGear.bagAdd(s,'wingPlume',9);if(P.mayGive(s)||P.whStore(s,w,'wingPlume',1,'R').ok||P.whStoreEq(s,w,x.uid,'R').ok||P.whStoreGear(s,w,1,'R').ok||P.send(s,'wingPlume',1).ok||!P.whStore(s,w,'wingPlume',1,'R').why.includes('SVIP 4')||P.whSlots(w))throw Error('Giving without SVIP '+xp)}
+ {const w0=P.whEmpty();w0.it.wingPlume=2;if(!P.whTake(s,w0,'wingPlume',2,'R').ok)throw Error('Taking is open to all')}
+ s.patron={xp:7500,vip:[],packs:[]};if(!P.mayGive(s)||Patron.perk(s,'give')!==1||Patron.perks.give.v.indexOf(1)!==P.giveSvip)throw Error('SVIP 4 gives');
  if(P.whStoreEq(s,w,worn,'R').ok)throw Error('Worn gear stays');if(!P.whStoreEq(s,w,x.uid,'R').ok||w.eq.length!==1||w.eq[0].uid!==undefined||e.items.some(i=>i.uid===x.uid))throw Error('Equipment in');
  if(P.whClean(JSON.parse(JSON.stringify(w))).eq.length!==1||P.whClean({eq:[{template:'nope'},{...w.eq[0],enhance:9999}]}).eq.length)throw Error('Only real pieces');
  const t=defaults();t.equipment=G.state(t);if(!P.whTakeEq(t,w,0,'A').ok||!t.equipment.items.some(i=>i.enhance===7&&i.template===x.template&&i.uid>0)||!valid(t))throw Error('Equipment out');
