@@ -136,8 +136,8 @@ const Album = {
   // ATK / HP Bonus `setPct`. Album milestones count full regular sets (pink not counted): `miles` (claimed by hand, `S.album.m`);
   // the last one (every regular set) is the grand prize with a lasting All Stats bonus. Titles Album Curator / Grand Collector.
   setPct: .5, grandPct: 2,
-  setGift(sid) { return this.set(sid).pink ? { wild: 50, prisms: 100, items: { chest3: 1 } } : { wild: 10, pearls: 3000, prisms: 20, items: { chest2: 1 } }; },
-  miles: [{ n: 3, wild: 20, prisms: 50, items: { chest3: 2 } }, { n: 7, wild: 40, prisms: 200, items: { chest3: 3 }, title: 'curator' }, { n: 14, wild: 100, prisms: 500, items: { chest3: 5 }, title: 'collector', grand: true }],
+  setGift(sid) { return this.set(sid).pink ? { wild: 50, items: { chest3: 1, ascendShard: 3 } } : { wild: 10, pearls: 3000, items: { chest2: 1, ascendShard: 1 } }; },
+  miles: [{ n: 3, wild: 20, items: { chest3: 2, ascendShard: 2 } }, { n: 7, wild: 40, items: { chest3: 3, ascendShard: 6 }, title: 'curator' }, { n: 14, wild: 100, items: { chest3: 5, ascendShard: 15 }, title: 'collector', grand: true }],
   regular() { return this.sets.filter(x => !x.pink); },
   full(s, sid) { return this.owned(s, sid) === 9; },
   fullCount(s) { return this.regular().filter(x => this.full(s, x.id)).length; },

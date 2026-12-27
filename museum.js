@@ -14,7 +14,7 @@ const Museum = {
     { id: 'deep', name: 'The Deep', forms: ['shark', 'whale', 'eel', 'angler', 'octopus'] },
     { id: 'winter', name: 'Winter Guests', months: [12, 1, 2] }],   // the guests of the month (lake.js), a tank for a season; they do not count for the hundred
   floor: new Set(['crab', 'lobster', 'star', 'urchin', 'shell', 'slug', 'anemone']),   // these live on the ground
-  miles: [[10, { pearls: 1000 }], [25, { furn: 'musglobe' }], [50, { prisms: 20 }], [80, { furn: 'musship' }], [120, { pearls: 4000 }], [160, { furn: 'musscope' }], [200, { prisms: 60 }], [0, { prisms: 200 }]],
+  miles: [[10, { pearls: 1000 }], [25, { furn: 'musglobe' }], [50, { items: { ascendShard: 2 } }], [80, { furn: 'musship' }], [120, { pearls: 4000 }], [160, { furn: 'musscope' }], [200, { items: { ascendShard: 5 } }], [0, { items: { ascendShard: 15 } }]],
   F() { return globalThis.MoonwaterFish; }, A() { return globalThis.Album; }, R() { return globalThis.Relics; },
   hash(str) { let h = 2166136261; for (const c of String(str)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } h ^= h >>> 15; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; return h >>> 0; },
   tankOf(form) { return this.tanks.find(t => t.forms?.includes(form)); },
@@ -54,7 +54,7 @@ const Museum = {
   ready(s) { const v = this.look(s); return !!this.miles[v.m] && this.count(s) >= this.need(v.m); },
   due(s) { return this.ready(s); },
   take(s) {
-    if (!this.ready(s)) return null; const v = this.state(s), g = this.miles[v.m++][1], Y = globalThis.Yard; if (g.gold) s.gold += g.gold; if (g.pearls) s.pearls = (s.pearls || 0) + g.pearls; if (g.prisms) s.scales = (s.scales || 0) + g.prisms;
+    if (!this.ready(s)) return null; const v = this.state(s), g = this.miles[v.m++][1], Y = globalThis.Yard; if (g.gold) s.gold += g.gold; if (g.pearls) s.pearls = (s.pearls || 0) + g.pearls; for (const [id, c] of Object.entries(g.items || {})) globalThis.WonderGear?.bagAdd?.(s, id, c);
     if (g.furn && Y) { const y = Y.state(s); y.own[g.furn] = (y.own[g.furn] || 0) + 1; } return g;
   },
   star(s) { const k = this.look(s).st; return k && this.has(s, k) ? k : ''; },
@@ -101,7 +101,7 @@ function mzLobby() {
 }
 function mzLobbyPanel() {
   const M = Museum, v = M.look(S), n = M.count(S), m = M.miles[v.m], need = M.need(v.m), g = m?.[1], st = M.star(S);
-  return `<div class="mz-sum"><div><b>${n} of ${M.size()} treasures</b>${m ? `<div class="gyp-bar"><i style="width:${Math.min(100, n / need * 100)}%"></i><b>${Math.min(n, need)}/${need}</b></div>` : '<small>Every treasure is here!</small>'}</div>${m ? `<div class="mz-gift">${g.furn ? `<img src="${artPath('yard-f-' + g.furn)}" alt="${Yard.furn[g.furn].name}">` : `${g.pearls ? uiIcon('pearl') : uiIcon('prism')}<b>${fmt(g.pearls || g.prisms)}</b>`}</div>${M.ready(S) ? `<button class="den-gold" onclick="mzGift()">${denPlain}Take</button>` : ''}` : ''}</div>
+  return `<div class="mz-sum"><div><b>${n} of ${M.size()} treasures</b>${m ? `<div class="gyp-bar"><i style="width:${Math.min(100, n / need * 100)}%"></i><b>${Math.min(n, need)}/${need}</b></div>` : '<small>Every treasure is here!</small>'}</div>${m ? `<div class="mz-gift">${g.furn ? `<img src="${artPath('yard-f-' + g.furn)}" alt="${Yard.furn[g.furn].name}">` : g.pearls ? `${uiIcon('pearl')}<b>${fmt(g.pearls)}</b>` : Object.entries(g.items).map(([id, c]) => `${bagIcon(id)}<b>${c}</b>`).join('')}</div>${M.ready(S) ? `<button class="den-gold" onclick="mzGift()">${denPlain}Take</button>` : ''}` : ''}</div>
     <div class="yd-acts three">${Object.entries(MZ_HALLS).map(([h, H]) => `<button onclick="mzGo('${h}')">${denPlain}${H.name}<small>${M.count(S, h)}/${M.size(h)}</small></button>`).join('')}</div>${st ? '' : '<p class="mz-tip">Choose your star: tap a treasure and set it on the pedestal here.</p>'}`;
 }
 function mzGo(h) { if (mzBusy) return; mzBusy = 1; mzSay = ''; const [x, y] = MZ_HALLS[h].door, go = () => { if (screen !== 'museum') return; mzHall = h; mzPut('mz', 560, 1290); mzPut('mv', 250, 1240); mzBusy = 0; showMuseum(); }; ydSend('mz', [[x, y + 40], [x, y]], go); }
@@ -151,7 +151,7 @@ function mzFeed(id) { const was = Lake.stage(S, id); if (!Lake.feedFish(S, id)) 
 function mzStar(k) { if (!Museum.setStar(S, k)) return; save(); $('#modal').close(); mzSeen(); mzHall = ''; mzPut('mz', 800, 1060); mzPut('mv', 215, 1060); mzSay = `So this is ${esc(mzName(k))}!`; showMuseum(); setTimeout(() => { if (mzSay.startsWith('So this')) mzHush(); }, 7000); }
 function mzGift() {
   const g = (Yard.state(S, Date.now(), ydFolk()), Museum.take(S)); if (!g) return; save(); showMuseum(); bagArtVars?.();
-  resultShow({ win: true, title: 'Well collected!', kicker: 'Museum', stars: null, body: g.furn ? `<div class="yd-pop"><img class="big" src="${artPath('yard-f-' + g.furn)}" alt=""><p><b>${Yard.furn[g.furn].name}</b> for your home.</p></div>` : `<div class="bag-gains"><span class="bag-gain" style="--rarity:#ffcf5a">${g.pearls ? uiIcon('pearl') : uiIcon('prism')}<b>+${fmt(g.pearls || g.prisms)}</b><small>${g.pearls ? 'Moon Pearls' : 'Prisms'}</small></span></div>`, buttons: [['Collect', 'gold', '']] });
+  resultShow({ win: true, title: 'Well collected!', kicker: 'Museum', stars: null, body: g.furn ? `<div class="yd-pop"><img class="big" src="${artPath('yard-f-' + g.furn)}" alt=""><p><b>${Yard.furn[g.furn].name}</b> for your home.</p></div>` : `<div class="bag-gains">${mustGains(g)}</div>`, buttons: [['Collect', 'gold', '']] });
 }
 // --- the visitor of the day
 const MZ_LINES = { fish: ['I could watch them for hours.', 'That one looked at me!', 'So calm in here.'], cards: ['I know this one!', 'What fine frames.', 'I like the last one best.'], relics: ['Do not touch, I know.', 'It almost glows.', 'Where did you find all this?'], '': ['You collected all this yourself?', 'I come here every week.', 'Which hall first?'] };

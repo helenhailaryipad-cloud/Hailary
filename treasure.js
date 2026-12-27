@@ -1,6 +1,6 @@
 'use strict';
 // Treasure Hunt (2026-12-02): a board-game event on the painted Sunstone Isle behind the home promo icon. Thirty tiles
-// run around the island; a roll of the Compass Dice moves the hero's token. Tiles pay gold, bag items, a few prisms,
+// run around the island; a roll of the Compass Dice moves the hero's token. Tiles pay gold, bag items, crystals,
 // Moon Pearls or an extra die; a dig site opens a 3 x 3 grid (pick three squares, one may hide the Grand Chest), a storm
 // sends her back or loses the next roll, the Wandering Merchant sells three deals. Every pass of the Harbor is a lap;
 // laps open lap rewards (1 / 3 / 5 / 10 / 20) and rank her against 40 simulated AI explorers. The event lasts 7 UTC
@@ -19,7 +19,7 @@ const Treasure = {
     start: { name: 'Harbor', text: 'Start of every lap. Landing here exactly pays a Harbor bonus.' },
     gold: { name: 'Gold Cache', text: 'Gold; more with every lap.' },
     item: { name: 'Explorer Satchel', text: 'A useful bag item.' },
-    prism: { name: 'Prism Vein', text: 'A few prisms.' },
+    prism: { name: 'Crystal Vein', text: 'A Crystal Bundle.' },
     pearl: { name: 'Pearl Shell', text: 'Moon Pearls.' },
     dice: { name: 'Compass Shrine', text: 'One more Compass Die.' },
     dig: { name: 'Dig Site', text: 'Pick 3 of 9 sand mounds. One may hide the Grand Chest.' },
@@ -29,13 +29,13 @@ const Treasure = {
   harborGold: 1500,
   gold: [600, 60],                         // gold tile: base + per lap done
   goldCap: 30,                             // laps counted for the gold tile
-  prisms: 5, pearls: 300, stormBack: 3,
+  pearls: 300, stormBack: 3,
   items: [['exp1', 2, 30], ['gold1', 1, 20], ['chest1', 1, 15], ['stonebag', 1, 10], ['petTreat', 3, 10], ['stam', 1, 8], ['wish', 1, 5], ['sealbag', 1, 2], ['expPot2', 1, 2]],
   // dig grid: the Grand Chest is in a grid with `grandOdds`; other squares from `digPool` [kind, weight]
   grandOdds: .4, digPicks: 3,
-  grand: { prisms: 15, gold: 5000, items: { chest3: 1, chest2: 1 } },
+  grand: { gold: 5000, items: { ascendShard: 1, chest3: 1, chest2: 1 } },
   digPool: [['sand', 30], ['gold', 25], ['pearl', 15], ['item', 15], ['dice', 8], ['prism', 7]],
-  digGive: { gold: { gold: 1500 }, pearl: { pearls: 200 }, item: { items: { chest1: 1 } }, dice: { dice: 1 }, prism: { prisms: 3 }, sand: {} },
+  digGive: { gold: { gold: 1500 }, pearl: { pearls: 200 }, item: { items: { chest1: 1 } }, dice: { dice: 1 }, prism: { items: { evoOre: 1 } }, sand: {} },
   shopPool: [
     { id: 'dice3', name: '3 Compass Dice', give: { dice: 3 }, cost: { prisms: 45 } },
     { id: 'dice1', name: 'Compass Die', give: { dice: 1 }, cost: { gold: 6000 } },
@@ -50,8 +50,8 @@ const Treasure = {
     [1, { gold: 3000, items: { exp1: 3 } }],
     [3, { dice: 2, items: { chest1: 2 } }],
     [5, { pearls: 1500, items: { chest2: 1 } }],
-    [10, { prisms: 30, dice: 3, items: { chest2: 2, wish: 2 } }],
-    [20, { prisms: 60, items: { chest3: 2, petegg: 1 } }]
+    [10, { dice: 3, items: { ascendShard: 2, chest2: 2, wish: 2 } }],
+    [20, { items: { ascendShard: 3, chest3: 2, petegg: 1 } }]
   ],
   // ranking by laps (ties: whoever got there first); mailed when the event ends
   ranks: [
@@ -131,7 +131,7 @@ const Treasure = {
   tileGive(kind, laps, rng = Math.random) {
     if (kind === 'gold') return { gold: this.tileGold(laps) };
     if (kind === 'item') { const r = this.pickW(this.items, rng()); return { items: { [r[0]]: r[1] } }; }
-    if (kind === 'prism') return { prisms: this.prisms };
+    if (kind === 'prism') return { items: { stonebag: 1 } };
     if (kind === 'pearl') return { pearls: this.pearls };
     if (kind === 'dice') return { dice: 1 };
     if (kind === 'start') return { gold: this.harborGold };

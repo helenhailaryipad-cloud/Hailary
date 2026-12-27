@@ -15,7 +15,7 @@ const Yard = {
     { id: 'table', name: 'Picnic table', need: { wheat: 30, carrot: 20, egg: 8 } }, { id: 'arch', name: 'Lantern arch', need: { corn: 20, bread: 10, milk: 8 } },
     { id: 'tree', name: 'Blossom tree', need: { berry: 24, egg: 14, flour: 12 } }, { id: 'swing', name: 'Garden swing', need: { wool: 10, bun: 8, cheese: 5 } },
     { id: 'fountain', name: 'Feather fountain', need: { yarn: 8, butter: 8, cake: 6 } }, { id: 'pavilion', name: 'Music pavilion', need: { pie: 8, scarf: 4, soup: 4 } }],
-  buildGift: i => ({ gold: 3000 * (i + 1), prisms: 20, items: { ['chest' + (i < 2 ? 1 : i < 4 ? 2 : 3)]: 1 } }),
+  buildGift: i => ({ gold: 3000 * (i + 1), items: { ascendShard: 1, ['chest' + (i < 2 ? 1 : i < 4 ? 2 : 3)]: 1 } }),
   // w = width in % of the room (at the middle of the floor), wall = hangs on the wall, rug = lies under everything, out = also fits the pier outside
   furn: {
     armchair: { name: 'Rose armchair', w: 27, gold: 1800, need: { wool: 2 } }, lamp: { name: 'Blossom lamp', w: 17, gold: 1200, need: { corn: 6 } }, rug: { name: 'Lilac rug', w: 46, rug: 1, gold: 1500, need: { wool: 3 } },
@@ -119,7 +119,7 @@ const Yard = {
   },
   praised(v) { return v.cd === v.d; },   // kind words once a day, to the one home she likes best today
   praise(s, k, now = Date.now()) { const v = this.state(s, now); if (this.praised(v)) return false; v.cd = v.d; v.c = k; v.h[k] = Math.min(9999, v.h[k] + 1); return true; },
-  hearts: [4, 12, 25, 45], heartGift: [null, { gold: 5000, pearls: 300 }, { prisms: 20, items: { chest2: 1 } }, { prisms: 40, items: { chest3: 1 } }],
+  hearts: [4, 12, 25, 45], heartGift: [null, { gold: 5000, pearls: 300 }, { items: { chest2: 1, ascendShard: 1 } }, { items: { chest3: 1, ascendShard: 2 } }],
   carry: 4, carryDays: 7,
   hash(str) { let h = 2166136261; for (const c of String(str)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } h ^= h >>> 15; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; return h >>> 0; },
   day(now = Date.now()) { return Math.floor(now / 864e5); },
@@ -323,7 +323,7 @@ function ydBasket() { const g = Yard.basketTake(S); if (!g) return; save(); show
 const YD_HELLO = ['Come in, the kettle is on!', 'What a lovely evening!', 'I kept something for you.', 'Your home looks better every day.', 'So good to have you next door!'];
 function ydHouse(k) { event?.stopPropagation?.(); ydDoor(k); }
 function ydDoor(k) {
-  event?.stopPropagation?.(); const v = ydState(), H = Yard.houses[k], id = v.r[k], q = Yard.askOf(v, k), [g, n] = Yard.present(v, k), st = Yard.heartStep(v, k), to = Yard.hearts[Math.min(st, 3)], ready = Yard.heartReady(v, k), nx = v.hg[k], gift = nx >= 4 ? '' : nx ? Object.entries(Yard.heartGift[nx]).map(([a, x]) => a === 'items' ? WonderGear.bagItemById[Object.keys(x)[0]].name : fmt(x) + ' ' + ({ gold: 'gold', pearls: 'Moon Pearls', prisms: 'prisms' })[a]).join(' + ') : Yard.furn[H.gift].name;
+  event?.stopPropagation?.(); const v = ydState(), H = Yard.houses[k], id = v.r[k], q = Yard.askOf(v, k), [g, n] = Yard.present(v, k), st = Yard.heartStep(v, k), to = Yard.hearts[Math.min(st, 3)], ready = Yard.heartReady(v, k), nx = v.hg[k], gift = nx >= 4 ? '' : nx ? Object.entries(Yard.heartGift[nx]).map(([a, x]) => a === 'items' ? Object.entries(x).map(([k, c]) => WonderGear.bagItemById[k].name + (c > 1 ? ' ×' + c : '')).join(' + ') : fmt(x) + ' ' + ({ gold: 'gold', pearls: 'Moon Pearls', prisms: 'prisms' })[a]).join(' + ') : Yard.furn[H.gift].name;
   popup(`<div class="yd-pop"><div class="yd-who"><img src="${ydFig(id)}" alt=""><div><h2>${ydName(id)} <small>${/^hero/.test(id) ? 'Your hero' : 'AI'}</small></h2><p>${H.name}</p><p class="yd-say">“${YD_HELLO[Yard.hash(v.d + H.id) % YD_HELLO.length]}”</p></div></div>
     <div class="yd-line"><img src="${gdGood(g)}" alt=""><span><b>A little present</b><small>${Garden.goods[g].name} ×${n}</small></span>${Yard.visited(v, k) ? '<u>Taken today</u>' : `<button class="den-gold" onclick="ydVisit(${k})">${denPlain}Take</button>`}</div>
     ${q ? `<div class="yd-line"><img src="${gdGood(q[1])}" alt=""><span><b>${q[3] ? 'Thank you!' : 'Could you spare this?'}</b><small>${Garden.goods[q[1]].name} ${q[3] ? '×' + q[2] : Yard.stock(S, q[1]) + ' / ' + q[2]} · ${fmt(Yard.askPay(q))} gold</small></span>${q[3] ? '<u>Given</u>' : `<button class="den-gold" ${Yard.canAsk(S, v, k) ? '' : 'disabled'} onclick="ydGive(${k})">${denPlain}Give</button>`}</div>` : ''}

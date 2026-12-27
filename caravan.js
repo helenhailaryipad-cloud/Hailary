@@ -49,8 +49,8 @@ const Caravan = {
   road(v) { return this.roads[v.j] || null; },
   halt(v) { return this.road(v)?.halts[v.st] || null; },
   pay: lv => ({ gold: 3000 + 50 * lv, pearls: 60, coins: 20, contrib: 40 }),   // one story
-  end: (lv, again) => ({ gold: 10000 + 100 * lv, prisms: again ? 60 : 40, coins: 150, items: { chest3: 1 } }),
-  miles: [[18, 30], [36, 50], [54, 70], [72, 100]],   // stories in the book: prisms
+  end: (lv, again) => ({ gold: 10000 + 100 * lv, coins: 150, items: { chest3: 1, ascendShard: again ? 3 : 2 } }),
+  miles: [[18, 2], [36, 3], [54, 4], [72, 6]],   // stories in the book: Ascension Shards
   depart(s, j) { const v = this.state(s); if (!s.guild || v.j >= 0 || !this.roads[j]) return false; Object.assign(v, { j, st: 0, c: -1, pot: 0 }); return true; },
   tellable(v, now = Date.now()) { return v.j >= 0 && v.c < 0 && this.day(now) > v.d; },
   answer(s, c, lv = 1, now = Date.now()) {
@@ -70,7 +70,7 @@ const Caravan = {
   potGive(s) { const v = this.state(s); if (!s.guild || this.potWhy(s, v)) return null; const [g, n] = this.wish(v); Garden.take(s, g, n); v.pot = 1; return this.give(s, this.potGift(v)); },
   seen(v, j = -1) { return v.b.reduce((a, x, i) => a + (j < 0 || Math.floor(i / 6) === j ? (x & 1) + (x >> 1 & 1) + (x >> 2 & 1) : 0), 0); },
   mileReady(v) { return v.m < this.miles.length && this.seen(v) >= this.miles[v.m][0]; },
-  mile(s) { const v = this.state(s); if (!this.mileReady(v)) return null; const g = { prisms: this.miles[v.m][1] }; v.m++; return this.give(s, g); },
+  mile(s) { const v = this.state(s); if (!this.mileReady(v)) return null; const g = { items: { ascendShard: this.miles[v.m][1] } }; v.m++; return this.give(s, g); },
   due(s, now = Date.now()) { if (!s.guild) return false; const v = this.read(s); return v.j < 0 || v.c >= 0 || this.tellable(v, now) || this.mileReady(v); },
   // what the others would do (their faces beside the answers)
   votes(s, v) { return (s.guild?.members || []).slice(0, 5).map((id, i) => [id, (v.j * 5 + v.st * 7 + v.n * 3 + i * i + i + id.length) % 3]); },
@@ -134,10 +134,10 @@ function cvnGo() {
 }
 function cvnPot() { const r = Caravan.potGive(S); if (!r) return; save(); showCaravan(); toast(`Delicious! +${fmt(r.gold)} gold, +${r.coins} guild coins`); }
 function cvnWant() { const [g, n] = Caravan.wish(Caravan.read(S)); ydSource(g, '', n); }
-function cvnMile() { const r = Caravan.mile(S); if (!r) return; save(); cvnBook(); toast('+' + r.prisms + ' prisms'); }
+function cvnMile() { const r = Caravan.mile(S); if (!r) return; save(); cvnBook(); toast('Ascension Shard ×' + r.items.ascendShard); }
 function cvnBook(j = -1) {
   const C = Caravan, v = C.read(S), R = C.roads[j], n = C.seen(v), m = C.miles[v.m];
   if (R) return popup(`<div class="yd-pop cvn-book"><h2>${R.name}</h2>${R.halts.map((h, i) => { const b = v.b[j * 6 + i]; return `<div class="cvn-h"><b>${b ? h[0] : 'Halt ' + (i + 1)}</b>${h[2].map((a, c) => b & 1 << c ? `<p><b>${a[0]}.</b> ${a[1]}</p>` : '').join('')}${b === 7 ? '' : `<small>${3 - (b & 1) - (b >> 1 & 1) - (b >> 2 & 1)} more to find</small>`}</div>`; }).join('')}<div class="den-actions"><button class="den-violet" onclick="cvnBook()">${denPlain}All roads</button></div></div>`);
-  popup(`<div class="yd-pop cvn-book"><h2>Travel book</h2><p>Every halt has three endings.</p><div class="cvn-list">${C.roads.map((r, i) => `<button onclick="cvnBook(${i})">${denPlain}<i style="background-image:url('${artPath('cvn-' + r.id)}')"></i><b>${r.name}</b><small>${C.seen(v, i)} / 18</small></button>`).join('')}</div>${m ? `<div class="cvn-mile"><span class="gyp-bar"><i style="width:${Math.min(100, n / m[0] * 100)}%"></i><em>${n} / ${m[0]}</em></span><button class="den-gold" ${C.mileReady(v) ? '' : 'disabled'} onclick="cvnMile()">${denPlain}${uiIcon('prism')} ${m[1]}</button></div>` : '<p>You know every story!</p>'}</div>`);
+  popup(`<div class="yd-pop cvn-book"><h2>Travel book</h2><p>Every halt has three endings.</p><div class="cvn-list">${C.roads.map((r, i) => `<button onclick="cvnBook(${i})">${denPlain}<i style="background-image:url('${artPath('cvn-' + r.id)}')"></i><b>${r.name}</b><small>${C.seen(v, i)} / 18</small></button>`).join('')}</div>${m ? `<div class="cvn-mile"><span class="gyp-bar"><i style="width:${Math.min(100, n / m[0] * 100)}%"></i><em>${n} / ${m[0]}</em></span><button class="den-gold" ${C.mileReady(v) ? '' : 'disabled'} onclick="cvnMile()">${denPlain}${bagIcon('ascendShard')} ${m[1]}</button></div>` : '<p>You know every story!</p>'}</div>`);
 }
 function cvnRules() { const p = id => `<img class="hw-img" src="${artPath(id)}" alt="">`; howPop('The journey', [[p('cvn-wagon'), 'One halt a day', 'A new story at 00:00 UTC. The wagon always waits for you.'], [p('cvn-fire'), 'Every answer is right', 'Same gifts for all three, only the ending differs.'], [p('yard-f-tripbell'), 'A souvenir at the end', 'It is for your home.']], 'Miss a day? Nothing is lost.'); }

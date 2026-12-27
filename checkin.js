@@ -7,28 +7,28 @@ const Blessings = {
   cycleDays: 31, passPrice: 300,
   // Day n (1-30): [kind, amount, doubled by the pass]. kind = gold | prisms | pearls | a bag item id.
   days: [
-    ['stam', 2, 0], ['gold', 2000, 1], ['wish', 1, 0], ['prisms', 20, 0], ['exp1', 2, 1], ['gold', 3000, 1],
-    ['stam', 2, 0], ['gold', 2000, 1], ['stonebag', 1, 0], ['prisms', 20, 0], ['exp1', 2, 1], ['gold', 3000, 1],
-    ['stam', 2, 0], ['gold', 2000, 1], ['wish', 1, 0], ['prisms', 20, 0], ['shardbag', 1, 1], ['gold', 3000, 1],
-    ['stam', 2, 0], ['gold', 2000, 1], ['sealbag', 1, 0], ['prisms', 20, 0], ['exp2', 1, 1], ['gold', 3000, 1],
-    ['stam', 2, 0], ['gold', 2000, 1], ['chest2', 1, 0], ['prisms', 30, 0], ['gembox', 1, 1], ['chest3', 1, 0], ['wish', 2, 1]
+    ['stam', 2, 0], ['gold', 2000, 1], ['wish', 1, 0], ['evoOre', 2, 0], ['exp1', 2, 1], ['gold', 3000, 1],
+    ['stam', 2, 0], ['gold', 2000, 1], ['stonebag', 1, 0], ['ascendShard', 1, 0], ['exp1', 2, 1], ['gold', 3000, 1],
+    ['stam', 2, 0], ['gold', 2000, 1], ['wish', 1, 0], ['awakenCore', 2, 0], ['shardbag', 1, 1], ['gold', 3000, 1],
+    ['stam', 2, 0], ['gold', 2000, 1], ['sealbag', 1, 0], ['ascendShard', 1, 0], ['exp2', 1, 1], ['gold', 3000, 1],
+    ['stam', 2, 0], ['gold', 2000, 1], ['chest2', 1, 0], ['ascendShard', 2, 0], ['gembox', 1, 1], ['chest3', 1, 0], ['wish', 2, 1]
   ],
   // Level Gift (user photo 2026-12-13 of the reference's Benefit Gift -> Level Gift: "Can be claimed after reaching level 150 / 170 /
   // 200 ..." rows of a few materials each). Claimed by hand, once per row; optional `S.lvgift` [levels taken] (validated in app.js).
   levelGifts: [[10, { gold: 5000, chest1: 2 }], [20, { gold: 8000, wish: 2, stam: 1 }], [30, { gold: 10000, chest1: 3, stonebag: 2 }],
-    [50, { prisms: 30, chest2: 1, ascendShard: 2 }], [70, { gold: 20000, petTreat: 10, wish: 3 }], [100, { prisms: 50, chest2: 2, gembox: 1 }],
-    [130, { gold: 40000, ascendShard: 3, setAurora: 3 }], [150, { prisms: 60, chest2: 2, awakenCore: 3, petegg: 1 }],
-    [170, { gold: 60000, shardbag: 3, stonebag: 5 }], [200, { prisms: 80, chest3: 1, ascendShard: 5 }], [230, { gold: 80000, gembox: 2, petTreat: 20 }],
-    [250, { prisms: 100, chest3: 1, awakenCore: 5, wish: 5 }], [280, { gold: 100000, ascendShard: 6, setAurora: 5 }],
-    [300, { prisms: 150, chest3: 2, petegg: 2 }], [350, { gold: 150000, ascendShard: 8, gembox: 3 }], [400, { prisms: 200, chest3: 2, awakenCore: 8 }],
-    [450, { gold: 200000, ascendShard: 10, petegg: 2 }], [500, { prisms: 250, chest3: 3, gembox: 4 }]],
+    [50, { awakenCore: 2, chest2: 1, ascendShard: 2 }], [70, { gold: 20000, petTreat: 10, wish: 3 }], [100, { ascendShard: 2, chest2: 2, gembox: 1 }],
+    [130, { gold: 40000, ascendShard: 3, setAurora: 3 }], [150, { evoOre: 5, chest2: 2, awakenCore: 3, petegg: 1 }],
+    [170, { gold: 60000, shardbag: 3, stonebag: 5 }], [200, { evoOre: 4, chest3: 1, ascendShard: 6 }], [230, { gold: 80000, gembox: 2, petTreat: 20 }],
+    [250, { ascendShard: 4, chest3: 1, awakenCore: 5, wish: 5 }], [280, { gold: 100000, ascendShard: 6, setAurora: 5 }],
+    [300, { ascendShard: 6, chest3: 2, petegg: 2 }], [350, { gold: 150000, ascendShard: 8, gembox: 3 }], [400, { ascendShard: 8, chest3: 2, awakenCore: 8 }],
+    [450, { gold: 200000, ascendShard: 10, petegg: 2 }], [500, { ascendShard: 10, chest3: 3, gembox: 4 }]],
   levelGiftClaim(s, lv) {
     const row = this.levelGifts.find(r => r[0] === lv); if (!row) return null; const got = s.lvgift || [];
     if (got.includes(lv) || globalThis.WonderProgress.level(s.xp) < lv) return null;
     s.lvgift = [...got, lv]; return { give: { ...row[1] } };
   },
   levelGiftDue(s) { const L = globalThis.WonderProgress.level(s.xp), got = s.lvgift || []; return this.levelGifts.some(r => r[0] <= L && !got.includes(r[0])); },
-  milestones: [[2, 'wish', 2], [7, 'chest2', 1], [14, 'petegg', 1], [21, 'chest3', 1], [28, 'prisms', 200]],
+  milestones: [[2, 'wish', 2], [7, 'chest2', 1], [14, 'petegg', 1], [21, 'chest3', 1], [28, 'ascendShard', 6]],
   day(now = Date.now()) { return new Date(now).toISOString().slice(0, 10); },
   // Cycle = months since year 0 (UTC); length = days in that month.
   cycle(now = Date.now()) { const d = new Date(now); return d.getUTCFullYear() * 12 + d.getUTCMonth(); },

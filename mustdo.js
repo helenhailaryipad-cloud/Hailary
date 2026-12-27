@@ -30,8 +30,8 @@ const MustDo = {
     ['mirage', 'Twin Mirage', 'Friends', 1, 10, 'mirage-bg', "mirageOpen('run','mustdo')"]
   ],
   matTimes: 2, matAct: 10,                     // each material dungeon: 2 runs = 10 activity
-  track: [[60, { gold: 3000, items: { exp1: 3 } }], [120, { prisms: 20, items: { chest1: 2 } }], [180, { items: { stonebag: 2, chest2: 1 } }],
-    [240, { prisms: 30, items: { shardbag: 2 } }], [300, { prisms: 50, items: { chest3: 1, superTicket: 1 } }]],
+  track: [[60, { gold: 3000, items: { exp1: 3 } }], [120, { items: { evoOre: 2, chest1: 2 } }], [180, { items: { stonebag: 2, chest2: 1 } }],
+    [240, { items: { awakenCore: 2, shardbag: 2 } }], [300, { items: { ascendShard: 2, chest3: 1, superTicket: 1 } }]],
   day(now = Date.now()) { return new Date(now).toISOString().slice(0, 10); },
   state(s, now = Date.now()) {
     const v = s.mustdo && typeof s.mustdo === 'object' ? s.mustdo : {}, today = this.day(now);
@@ -180,12 +180,12 @@ const MustDo = {
   // Weekly Lucky Bags: the Activeness of the UTC week (Monday 00:00; finished days in `wk.pts` + today's) opens bags at
   // `need`; each pays its gold and ONE prize drawn from `pick` (weights), seeded by the week and the bag. Placeholders.
   bags: [
-    { need: 150, art: 1, name: 'Sky Silk Bag', gold: 2000, pick: [[50, { items: { exp1: 5 } }], [30, { items: { stonebag: 2 } }], [20, { prisms: 10 }]] },
-    { need: 400, art: 1, name: 'Cloud Silk Bag', gold: 3000, pick: [[45, { items: { chest1: 3 } }], [35, { pearls: 1000 }], [20, { prisms: 20 }]] },
+    { need: 150, art: 1, name: 'Sky Silk Bag', gold: 2000, pick: [[50, { items: { exp1: 5 } }], [30, { items: { stonebag: 2 } }], [20, { items: { evoOre: 2 } }]] },
+    { need: 400, art: 1, name: 'Cloud Silk Bag', gold: 3000, pick: [[45, { items: { chest1: 3 } }], [35, { pearls: 1000 }], [20, { items: { ascendShard: 1 } }]] },
     { need: 700, art: 2, name: 'Jade Brocade Bag', gold: 5000, pick: [[40, { items: { chest2: 1 } }], [30, { items: { shardbag: 2 } }], [20, { pearls: 2000 }], [10, { items: { gembox: 2 } }]] },
-    { need: 1000, art: 2, name: 'Clover Brocade Bag', gold: 6000, pick: [[40, { items: { sealbag: 2 } }], [30, { items: { awakenCore: 2 } }], [20, { prisms: 40 }], [10, { items: { petegg: 1 } }]] },
-    { need: 1400, art: 3, name: 'Jeweled Velvet Bag', gold: 8000, pick: [[40, { items: { chest2: 2 } }], [30, { items: { gearbox: 1 } }], [20, { prisms: 60 }], [10, { items: { chest3: 1 } }]] },
-    { need: 1800, art: 4, name: 'Radiant Wing Bag', gold: 12000, pick: [[40, { prisms: 80 }], [30, { items: { chest3: 1 } }], [20, { items: { petegg: 2 } }], [10, { prisms: 300 }]] }
+    { need: 1000, art: 2, name: 'Clover Brocade Bag', gold: 6000, pick: [[40, { items: { sealbag: 2 } }], [30, { items: { awakenCore: 2 } }], [20, { items: { ascendShard: 2 } }], [10, { items: { petegg: 1 } }]] },
+    { need: 1400, art: 3, name: 'Jeweled Velvet Bag', gold: 8000, pick: [[40, { items: { chest2: 2 } }], [30, { items: { gearbox: 1 } }], [20, { items: { ascendShard: 3 } }], [10, { items: { chest3: 1 } }]] },
+    { need: 1800, art: 4, name: 'Radiant Wing Bag', gold: 12000, pick: [[40, { items: { ascendShard: 4 } }], [30, { items: { chest3: 1 } }], [20, { items: { petegg: 2 } }], [10, { items: { ascendShard: 12 } }]] }
   ],
   week(now = Date.now()) { const t = typeof now === 'string' ? Date.parse(now + 'T00:00:00Z') : now, d = new Date(t), k = (d.getUTCDay() + 6) % 7; return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - k)).toISOString().slice(0, 10); },
   weekLeft(now = Date.now()) { return Date.parse(this.week(now) + 'T00:00:00Z') + 7 * 864e5 - now; },
@@ -226,7 +226,7 @@ const MustDo = {
     // fishing: species are drawn with random() ** (1.7 / mul), so 1.36 turns the usual 1.7 into 1.25 (rarer fish)
     { id: 'moon', name: 'Moonlit Fishing', from: 22, to: 23, kind: 'fish', mul: 1.36, keys: ['fish'], bonus: 'Rarer fish bite at Moonwater Lake', art: 'cover-fishing', go: "go('fishing')" }
   ],
-  timedTrack: [[1, { gold: 2000, items: { exp1: 2 } }], [2, { pearls: 500, items: { chest1: 2 } }], [3, { prisms: 10, items: { stonebag: 1 } }], [4, { prisms: 20, items: { chest2: 1 } }]],
+  timedTrack: [[1, { gold: 2000, items: { exp1: 2 } }], [2, { pearls: 500, items: { chest1: 2 } }], [3, { items: { stonebag: 2 } }], [4, { items: { ascendShard: 1, chest2: 1 } }]],
   timedById(id) { return this.timed.find(w => w.id === id); },
   dayStart(now = Date.now()) { return Date.parse(this.day(now) + 'T00:00:00Z'); },
   timedSpan(w, now = Date.now()) { const d = this.dayStart(now); return { start: d + w.from * 36e5, end: d + w.to * 36e5 }; },

@@ -19,7 +19,7 @@ const Mentor = {
   asks: [['dungeon', 'beat 3 guardians', 3, "go('dungeons')"], ['expdun', 'walk through the EXP Forest', 1, "go('expLobby')"], ['fish', 'cast a line 3 times', 3, "go('fishing')", 'fishing'],
     ['harvest', 'harvest 3 beds in the garden', 3, "go('garden')", 'garden'], ['allyhelp', 'help a friend in a fight', 1, "allyTab='board';showAllyHelp()"]],
   teach(lv) { return { gold: 1000 + 10 * lv, items: { helpBadge: 2 } }; },
-  gradGift: { prisms: 30, items: { helpBadge: 10, chest3: 1 } }, bigGift: { prisms: 50, items: { chest3: 1, helpBadge: 5 } },   // a pupil's graduation; her own at Lv. `full`
+  gradGift: { items: { ascendShard: 2, helpBadge: 10, chest3: 1 } }, bigGift: { items: { ascendShard: 3, chest3: 1, helpBadge: 5 } },   // a pupil's graduation; her own at Lv. `full`
   said: [
     ['I hit the target! Well... the wall behind it.', 'I did not run away today. Not even a little.', 'The guardian blinked first!', 'I carried the banner all the way home.'],
     ['I gave my cake to a lost pup. It was worth it.', 'I waited for the slowest one. We came in last and happy.', 'I mended a bird\'s wing with you in mind.', 'Somebody cried, and I knew what to say.'],
@@ -109,7 +109,7 @@ function mtrLeave() {
 }
 function mtrLesson(i) {
   const r = Mentor.lesson(S, i, level()); if (!r) return; S.mentor.lw = i; mtrRedraw(); const name = esc(Mentor.pupil(r.id)?.name || folk(r.id)?.name || '');
-  const g = r.extra ? { gold: r.gift.gold, prisms: r.extra.prisms, items: { ...r.gift.items, ...r.extra.items, helpBadge: r.gift.items.helpBadge + r.extra.items.helpBadge } } : r.gift;
+  const g = r.extra ? { gold: r.gift.gold, items: { ...r.gift.items, ...r.extra.items, helpBadge: r.gift.items.helpBadge + r.extra.items.helpBadge } } : r.gift;
   resultShow({ win: true, title: r.grad ? 'Graduation!' : 'Lesson learned', kicker: r.grad ? `${name} is a ${r.grad.job} now` : Mentor.ways[i].name + ' · ' + name, stars: null, body: `${r.said && !r.grad ? `<p class="mtr-say">“${esc(r.said)}”</p>` : ''}${r.grad ? `<div class="mtr-gradpic">${mtrFace(r.id, 'big')}</div><p class="mtr-say">“Thank you for every day. I will write!”</p>` : ''}<div class="bag-gains">${mustGains(g)}</div>`, buttons: [['Collect', 'gold', '']] });
 }
 function mtrGraduate() { const g = Mentor.graduate(S, level()); if (!g) return; mtrRedraw(); resultShow({ win: true, title: 'Graduation!', kicker: 'You are a mentor now', stars: null, body: `<div class="bag-gains">${mustGains(g)}</div>`, buttons: [['Collect', 'gold', '']] }); }

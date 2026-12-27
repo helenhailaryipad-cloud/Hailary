@@ -22,7 +22,7 @@ const Marks = {
     ['up', "'petAssist'", () => Marks.assist()],
     // --- the button at the end of a "get" way ---
     ['get', /summonDo\('(\w+',\d+)\)/, a => { const [k, n] = a.split("',"), W = WonderGear; return (k === 'basic' ? W.bagCount(S, 'wish') : W.summonState(S).orbs || 0) >= +n; }],
-    ['get', 'spinBossWheel(', () => { const a = WonderAdventure.wheelToday(S); return a.pending > 0 && a.wheelOpen.length < WonderAdventure.wheel.length; }],
+    ['get', 'spinBossWheel(', () => { const a = WonderAdventure.wheelToday(S); return a.pending > 0 && WonderAdventure.spinPool(S).length > 0; }],
     ['get', "go('garden')", () => Marks.beds().length > 0 || Marks.friendBeds() > 0],
     ['get', 'gardenFriends()', () => Marks.friendBeds() > 0],
     ['get', /^gardenTab='(beds)'/, () => Marks.beds().length > 0 || Marks.friendBeds() > 0],
@@ -242,7 +242,7 @@ const Marks = {
   stage() { return Challenge.ready(S, WonderGear.stats(S).power); },
   guild() { return !!WonderGear.guildState(S) && (Marks.guildHome() || Marks.envelopes() || Marks.beast() || Marks.guildWar() || Marks.academy() || GuildAuction.due(S) || GuildQuests.due(S) || GuildYard.due(S) || Caravan.due(S)); },
   flowers() { const W = WonderGear, v = W.socialState(S), n = W.socialRules.giftsPerDay; return v.sent.length < n && v.friends.some(id => !v.sent.includes(id)) || Math.min(n, v.friends.length) > v.got; },
-  wheel() { const A = WonderAdventure, a = A.wheelToday(S), k = A.bossKills(S); return a.pending > 0 && a.wheelOpen.length < A.wheel.length || A.WHEEL_STEPS.some((n, i) => k >= n && !a.wheelGot.includes(i) && (!A.stepOpen || A.stepOpen(S, i))); },
+  wheel() { const A = WonderAdventure, a = A.wheelToday(S), k = A.bossKills(S); return a.pending > 0 && A.spinPool(S).length > 0 || A.WHEEL_STEPS.some((n, i) => k >= n && !a.wheelGot.includes(i) && (!A.stepOpen || A.stepOpen(S, i))); },
   isOpen(id) { return typeof Unlocks === 'undefined' || globalThis.WOW_NO_GATE || Unlocks.open(S, id); },
   slots(f) { return WonderGear.slots.some(x => f(x.id)); },
   // bag

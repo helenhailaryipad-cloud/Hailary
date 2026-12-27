@@ -4,8 +4,8 @@
 // Awakening Crystals, Ascension Shards, Mythic Plumes, Winged Chests, Pet Eggs ... Each lot runs `life` hours. Bids are
 // in prisms (`s.scales`): a start price, every new bid at least `step` higher, and a buy-out price that ends the lot at
 // once. Her AI guildmates (labelled AI) bid on a seeded schedule up to their own limit; when one outbids her, her prisms
-// come back at once with a letter from the "Guild Auctioneer". A lot she wins goes straight into the bag. Every prism
-// paid for a lot is shared among the members who took part (equal split by head count, AI included); she claims her
+// come back at once with a letter from the "Guild Auctioneer". A lot she wins goes straight into the bag. The price
+// paid for a lot is shared, in Moon Pearls, among the members who took part (equal split by head count, AI included); she claims her
 // dividend once a UTC day. Everything settles lazily from the clock (`advance`). Rules first (pure), UI below
 // GAUCTION_UI. All numbers are placeholders.
 const GuildAuction = {
@@ -17,6 +17,7 @@ const GuildAuction = {
   aiBids: [2, 6],                        // AI bid moments per lot (range)
   aiCap: [1.2, 2.6],                     // an AI bidder goes up to start x this (always below the buy-out)
   keepMs: 48 * 36e5,                     // closed lots stay listed this long
+  pearlsPer: 50,                         // the shared price is paid out in Moon Pearls (prisms are never free, user 2026-12-27)
   lotMax: 30, keyMax: 8, logMax: 10,
   from: 'Guild Auctioneer',
   // [bag item id, count range, prisms per piece, weight]
@@ -68,7 +69,7 @@ const GuildAuction = {
     if (!l.lead) return;
     l.win = l.lead; l.paid = l.bid;
     if (l.lead === 'me') { l.my = 0; l.seen = 0; if (typeof WonderGear !== 'undefined') WonderGear.bagAdd(s, l.item, l.n); }
-    l.dv = Math.floor(l.paid / l.heads); v.pend += l.dv;
+    l.dv = Math.floor(l.paid * this.pearlsPer / l.heads); v.pend += l.dv;
   },
   advance(s, v, now) {
     for (const l of v.lots) {
@@ -146,7 +147,7 @@ const GuildAuction = {
   canClaim(v, now = Date.now()) { return !!v && v.pend > 0 && v.claim !== this.day(now); },
   claim(s, now = Date.now()) {
     const v = this.state(s, now); if (!this.canClaim(v, now)) return null;
-    const n = v.pend; s.scales = (s.scales || 0) + n; v.got += n; v.pend = 0; v.claim = this.day(now);
+    const n = v.pend; s.pearls = (s.pearls || 0) + n; v.got += n; v.pend = 0; v.claim = this.day(now);
     for (const l of v.lots) if (l.dv) l.dc = 1;
     v.log.unshift({ t: now, n }); v.log.length = Math.min(v.log.length, this.logMax);
     return n;
@@ -169,7 +170,7 @@ const GuildAuction = {
     const lot = l => !!l && typeof l === 'object' && str(l.id, 24) && l.id.length > 0 && ids.has(l.item) && int(l.n, 99) && l.n > 0 && int(l.start, 1e7) && l.start > 0
       && int(l.buy, 1e8) && l.buy > l.start && int(l.at, 1e15) && int(l.end, 1e15) && l.end >= l.at && int(l.heads, 99) && l.heads > 0 && ['b', 'w'].includes(l.src)
       && int(l.bid) && l.bid <= l.buy && str(l.lead, 16) && int(l.my) && l.my <= l.buy && (l.lead === 'me' || l.my === 0) && int(l.e, 16)
-      && [l.me, l.done, l.dc, l.seen].every(bit) && str(l.win, 16) && int(l.paid) && l.paid <= l.buy && int(l.dv) && l.dv <= l.paid && (!l.done || l.my === 0 || l.win === 'me');
+      && [l.me, l.done, l.dc, l.seen].every(bit) && str(l.win, 16) && int(l.paid) && l.paid <= l.buy && int(l.dv) && l.dv <= l.paid * this.pearlsPer && (!l.done || l.my === 0 || l.win === 'me');
     return !!v && typeof v === 'object' && !Array.isArray(v) && str(v.gid, 16) && Array.isArray(v.keys) && v.keys.length <= this.keyMax && v.keys.every(k => str(k, 16) && k.length > 0)
       && Array.isArray(v.lots) && v.lots.length <= this.lotMax && v.lots.every(lot) && new Set(v.lots.map(l => l.id)).size === v.lots.length
       && int(v.pend) && int(v.got) && int(v.ob) && date(v.claim)
@@ -226,10 +227,10 @@ function guildAuctionRoom() {
     }).join('') : `<div class="ga-empty">${bagIcon('petegg')}<h3>No bids yet</h3><p>Lots you bid on show here: leading, outbid, won or lost. When someone outbids you, your prisms come back at once.</p></div>`;
   } else {
     const t = G.today(v, now), can = G.canClaim(v, now), claimed = v.claim === G.day(now);
-    body = `<div class="ga-div"><div class="ga-divtop">${gaPrism()}<span><small>Dividend waiting</small><b>${gaN(v.pend)}</b></span>
+    body = `<div class="ga-div"><div class="ga-divtop">${uiIcon('pearl')}<span><small>Dividend waiting</small><b>${gaN(v.pend)}</b></span>
       <button class="ga-claim" ${can ? '' : 'disabled'} onclick="gaClaim()">${denPlain}${can ? 'Claim' : claimed ? 'Claimed today' : 'Nothing yet'}</button></div>
-      <p>Every prism paid for a lot is shared equally among the guild members who took part (you and your AI guildmates). You claim your share once a UTC day.</p>
-      <div class="ga-stats"><span><small>Sold today</small><b>${t.sold.length}</b></span><span><small>Paid today</small><b>${gaPrism()}${gaN(t.paid)}</b></span><span><small>Your share today</small><b>${gaPrism()}${gaN(t.share)}</b></span><span><small>Claimed in all</small><b>${gaPrism()}${gaN(v.got)}</b></span></div></div>
+      <p>Every sold lot pays Moon Pearls to all members who took part.</p>
+      <div class="ga-stats"><span><small>Sold today</small><b>${t.sold.length}</b></span><span><small>Paid today</small><b>${gaPrism()}${gaN(t.paid)}</b></span><span><small>Your share today</small><b>${uiIcon('pearl')}${gaN(t.share)}</b></span><span><small>Claimed in all</small><b>${uiIcon('pearl')}${gaN(v.got)}</b></span></div></div>
      <h3 class="ga-sub">Sold lots</h3>${v.lots.filter(l => l.done && l.paid).sort((a, b) => b.end - a.end).map(l => `<div class="ga-row">${gaTile(l)}<span><b>${esc(G.nameOf(l.item))}</b><small>${gaWho(l.win)} · ${gaPrism()}${gaN(l.paid)} ÷ ${l.heads} members</small></span><em class="${l.dc ? 'done' : ''}">+${gaN(l.dv)}${l.dc ? ' ✓' : ''}</em></div>`).join('') || '<p class="ga-note">Nothing sold in the last two days.</p>'}
      ${v.log.length ? `<h3 class="ga-sub">Claimed</h3>${v.log.map(x => `<div class="ga-row ga-log"><span><b>${new Date(x.t).toISOString().slice(0, 10)}</b></span><em>+${gaN(x.n)}</em></div>`).join('')}` : ''}`;
   }
@@ -252,7 +253,7 @@ function gaWinShow(list) {
   const G = GuildAuction;
   resultShow({ title: 'Lot won!', kicker: list.length > 1 ? list.length + ' lots of the Guild Auction are yours' : esc(G.nameOf(list[0].item)) + ' is yours',
     stars: 3, score: list.reduce((n, l) => n + l.paid, 0), label: 'Prisms paid', win: true,
-    body: `<div class="bag-gains">${typeof warPrizes === 'function' ? warPrizes(Object.fromEntries(list.map(l => [l.item, l.n]))) : ''}</div><p class="gw-note">In your bag now. The prisms you paid are shared among the guild as dividends.</p>`,
+    body: `<div class="bag-gains">${typeof warPrizes === 'function' ? warPrizes(Object.fromEntries(list.map(l => [l.item, l.n]))) : ''}</div><p class="gw-note">In your bag now. The guild shares the price as Moon Pearls.</p>`,
     buttons: [['Confirm', 'gold', 'resultClose()']] });
 }
 function gaBidAsk(id) {
@@ -286,14 +287,14 @@ function gaClaim() {
   const n = GuildAuction.claim(S);
   if (!n) { toast('Your dividend is claimed once a UTC day.'); return; }
   save(); guildAuctionRoom();
-  resultShow({ title: 'Dividend', kicker: 'Your share of the Guild Auction', stars: 0, score: n, label: 'Prisms', win: true,
-    body: `<p class="gw-note">${gaN(n)} prisms are in your purse. The next dividend can be claimed after 00:00 UTC.</p>`, buttons: [['Confirm', 'gold', 'resultClose()']] });
+  resultShow({ title: 'Dividend', kicker: 'Your share of the Guild Auction', stars: 0, score: n, label: 'Moon Pearls', win: true,
+    body: `<p class="gw-note">${gaN(n)} Moon Pearls are in your purse. The next dividend can be claimed after 00:00 UTC.</p>`, buttons: [['Confirm', 'gold', 'resultClose()']] });
 }
 function gaRules() {
   const G = GuildAuction;
   howPop('Guild Auction', [
     [howPic('guardian-t21'), 'Lots from victories', 'Guild Beast and Guild War wins add lots.'],
     [uiIcon('prism'), 'Bid in prisms', `+${Math.round(G.step * 100)}% a bid; ${G.buyMul}× the start buys it out.`],
-    [uiIcon('gift'), 'Everyone shares', 'Prisms paid are split among the members.']],
+    [uiIcon('gift'), 'Everyone shares', 'A sale pays Moon Pearls to all members.']],
     `Outbid? Your prisms come back · dividend once a day.`);
 }
