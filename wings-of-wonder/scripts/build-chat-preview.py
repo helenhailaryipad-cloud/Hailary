@@ -58,7 +58,7 @@ for f in filter(None, tracked):
     # Lazy art (2026-12-14, iPad reloads under memory pressure): the PACKS families used to be ~105 MB of data URIs in
     # pack-*.js that every start loaded at once. They live in the asset store now, one file each, so a picture is fetched
     # only when a screen shows it; WOW_PACK maps each path to its /_blob/ url (pack-store.js).
-    if STORE.match(rel) or any(rx.match(rel) for k, rx in PACKS.items() if k != 'fish'):   # fish are AVIF, which the store refuses: pack-fish.js stays
+    if '/challenge-arena-' not in rel and (STORE.match(rel) or any(rx.match(rel) for k, rx in PACKS.items() if k != 'fish')):   # the asset store is full (1 GB), so the Challenge clearings travel in the version itself; fish are AVIF, which the store refuses: pack-fish.js stays
         rec = stored.get(rel); sha = hashlib.sha256(data).hexdigest()
         if rec and rec.get('sha') == sha: store_map[rel] = rec['url']
         else: store_todo.append(str(SRC/rel))
