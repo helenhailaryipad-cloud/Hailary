@@ -7184,3 +7184,5 @@ She circled "Select All" far left and "Delete / Claim" far right: one row of 560
   opaque, lies above, and no golden light goes below the pedestals).
 - Home icons (IN THE GAME, 2026-12-27; ends the parked topic): she wanted something between a wide and a narrow white glow ("not too blurred, not too thin; without squares, every element is seen") and chose the middle one from a picture: a white light along the outline
   (2 / 6 / 12 px) + a faint round light behind (150%), on the left and right columns (`.city-left-events`, `.city-extra`), still; CSS "Home icons in a soft white light" at the end of `stage.css`. No tiles, no discs.
+- Marks measure the DRAWN picture, not its box (`markSpot`, object-fit contain): in Safari an `img` with `width:100%` inside a shrink-to-fit button is as wide as the whole row, Chromium does not show it (user photo: the Claim chest's flame stood
+  far to the right). RULE: a picture button gets its own size (`aspect-ratio` + height), never its size from the picture inside.

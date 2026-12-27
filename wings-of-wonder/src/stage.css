@@ -26809,3 +26809,6 @@ html body[data-screen=citySummon] #stage#stage #main#main .mart-filters button:n
 html body #stage#stage #main .city-hud :is(.city-left-events,.city-extra) .city-icon .city-glyph{position:relative;overflow:visible}
 html body #stage#stage #main .city-hud :is(.city-left-events,.city-extra) .city-icon .city-glyph::before{content:'';position:absolute;left:50%;top:50%;width:150%;aspect-ratio:1;height:auto;translate:-50% -50%;border-radius:50%;background:radial-gradient(closest-side,#f6faffb0,#f0f5ff80 55%,#e8f0ff00);z-index:-1;pointer-events:none}
 html body #stage#stage #main .city-hud :is(.city-left-events,.city-extra) .city-icon .city-glyph img{filter:saturate(1.25) contrast(1.08) brightness(1.04) drop-shadow(0 0 2px #ffffff) drop-shadow(0 0 6px #ffffff) drop-shadow(0 0 12px #f4f8ffe0)!important}
+
+/* The Claim chest: the button is exactly its disc (Safari made it as wide as the whole row, so its flame stood far away) */
+html body #stage#stage #main .city-hud .city-quick .city-tool{height:100%!important;width:auto!important;aspect-ratio:1!important}
