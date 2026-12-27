@@ -105,7 +105,7 @@ const Rites = {
       { id: 'papillon', kind: 'footprint', name: 'Papillon Trail', rar: 'ur', w: 1 }] },
   // Grand prize elves (user 2026-12-06, photo of the reference's dragon gacha: "the main prize is an elf", certain at pull
   // 1,800): not in the skin band, only the grand band, the 1,800 guarantee and a Dragon Resonance blessing. MR.
-  // Since 2026-12-17 the elf is a Hoard Skin (skinsBy.ember, `grand` = a grand prize).
+  // Since 2026-12-17 the elf is a Hoard Skin (skinsBy.ember, still bound: `grand` keeps it out of the Friendship Warehouse).
   grandSkins: [],
   skinsName: { ember: 'Hoard Skins', moon: 'Moonwell Skins', star: 'Starfall Skins', bloom: 'Bloom Skins' },
   get hoardSkins() { return this.skinsBy.ember; },

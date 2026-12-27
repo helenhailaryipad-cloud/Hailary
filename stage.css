@@ -20581,6 +20581,33 @@ body[data-screen=album] .al-room>[data-back]{position:fixed!important;left:calc(
 #modal.al-cpop .al-setlist .al-pkt{display:inline-block;font:800 10px/1 Arial,sans-serif!important;color:#b0306a!important;background:#ffe0ef;border-radius:6px;padding:2px 5px;vertical-align:middle}
 #modal.al-cpop .al-setlist li button{height:auto;min-width:0;width:auto}
 
+/* Friendship Exchange (2026-12-17): parcels between her own heroes, daily swaps with an AI friend */
+#stage .pc-swap{overflow:auto}
+#stage .pc-swap .pc-head small{font:700 13px/1.2 Arial;color:#7a6a8a}
+#stage .pc-exgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;padding:4px 2px}
+#stage #main .pc-exit{position:relative;min-height:0;aspect-ratio:1;padding:4px;border-radius:12px;border:1.5px solid #e0cdee;background:linear-gradient(#fff,#f6eefc);display:grid;place-items:center}
+#stage #main .pc-exit.on{border-color:#d8a83a;box-shadow:0 0 0 2px #f3d27a}
+#stage .pc-exit .bag-ico,#stage .pc-extile .bag-ico,#stage .pc-exbig .bag-ico{width:80%;height:80%;background-size:400% 400%}
+#stage .pc-exit>b,#stage .pc-extile>b{position:absolute;right:4px;bottom:2px;font:900 13px/1 Arial;color:#4a2a4a;text-shadow:0 0 2px #fff,0 0 2px #fff}
+#stage .pc-extile{position:relative;width:64px;height:64px;border-radius:12px;border:1.5px solid #e0cdee;background:linear-gradient(#fff,#f6eefc);display:grid;place-items:center;flex:none}
+#stage .pc-extile>small{position:absolute;top:100%;left:50%;transform:translateX(-50%);width:96px;margin-top:3px;font:700 11px/1.15 Arial;color:#5a4a6a;text-align:center}
+#stage .pc-exin{padding:8px;border-radius:14px;background:#fff8e4;border:1.5px solid #ecd59a;margin-bottom:10px}
+#stage .pc-exrow{display:flex;flex-wrap:wrap;gap:10px 14px;padding:4px 4px 28px}
+#stage .pc-exoffs{display:grid;gap:10px}
+#stage .pc-exoff{position:relative;display:flex;align-items:center;gap:14px;padding:10px 12px 30px;border-radius:14px;background:#fff;border:1.5px solid #e6d6f2}
+#stage .pc-exoff>i{font:900 22px/1 Arial;font-style:normal;color:#a07ad0}
+#stage #main .pc-exoff .pc-gold{margin-left:auto;flex:none;width:auto;min-width:110px;padding:0 22px;min-height:44px}
+#stage .pc-exoff>em{margin-left:auto;font:800 14px/1 Arial;font-style:normal;color:#3a8a4a}
+#stage .pc-exoff.done{opacity:.7}
+#stage .pc-exhave{position:absolute;right:12px;bottom:8px;font:700 12px/1 Arial;color:#7a6a8a}
+#modal .pc-exbig{display:flex;align-items:center;gap:12px;margin:8px 0}
+#modal .pc-exbig .bag-ico{width:64px;height:64px;background-size:400% 400%}
+#modal .pc-exbig span{display:grid;gap:3px}
+#modal .pc-exbig b{font:800 16px/1.2 Arial;color:#3a2a5a}
+#modal .pc-exbig small{font:700 13px/1.2 Arial;color:#6a5a7a}
+#modal .pc-step{display:flex;align-items:center;justify-content:center;gap:6px;margin:8px 0}
+#modal .pc-step button{min-width:42px;min-height:38px;padding:0 8px;border-radius:12px;border:1.5px solid #e0cdee;background:#fff;font:800 14px/1 Arial;color:#4a2a5a}
+#modal .pc-step b{min-width:52px;text-align:center;font:900 20px/1 Arial;color:#3a2a5a}
 
 /* Three easy mini games (2026-12-17): Bloom Blocks (.bk-), Petal Swap (.ps-), Skyward Glide (.gl-). Full screen, light. */
 body:is([data-screen=blocks],[data-screen=petal],[data-screen=glide]) #stage{width:min(100%,86dvh)!important;max-width:none!important}
@@ -20930,6 +20957,41 @@ body:is([data-screen=bakery],[data-screen=racers]) #stage>#main{inset:0!importan
 #stage #main .bkr-dots i{opacity:.6}
 #stage #main :is(.rc-card,.bkr-card){display:block}
 #stage #main .rc-cars{width:100%;box-sizing:border-box}
+/* Friendship Warehouse (2026-12-17): a shared store of the pair (.pc-wh*). */
+#stage .pc-wh{padding:10px;border-radius:16px;background:#fff7fb;border:1.5px solid #efc6dc;margin-bottom:12px}
+#stage .pc-wh .pc-head b{color:#a0306a}
+#stage .pc-whtabs{display:flex;gap:8px;margin:6px 0 8px}
+#stage #main .pc-whtabs button,#modal .pc-whtabs button{all:unset;cursor:pointer;flex:1;text-align:center;padding:9px 6px;border-radius:12px;background:#f2e2ee;color:#7a4a6a;font:800 14px/1.1 Arial}
+#stage #main .pc-whtabs button.on,#modal .pc-whtabs button.on{background:linear-gradient(#fff,#ffe6f2);color:#a0306a;box-shadow:0 0 0 2px #ef9cc4}
+#stage #main .pc-whtabs button small,#modal .pc-whtabs button small{font-size:12px;color:#9a7a8a}
+#stage :is(.pc-room,.pc-pop) .pc-whtabs svg,#stage .pc-whc svg{display:none}
+#stage .pc-whgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:8px;border-radius:12px;background:#fff;max-height:min(46cqh,340px);overflow:auto}
+#stage #main .pc-whc,#modal .pc-whc{all:unset;position:relative;cursor:pointer;aspect-ratio:1;border-radius:12px;background:linear-gradient(#fff,#f6eefc);border:1.5px solid #e0cdee;display:grid;place-items:center;box-sizing:border-box}
+#stage .pc-whc.nil{cursor:default;background:#f1eef3;border-color:#e6e1ea}
+#stage .pc-whc .bag-ico{width:80%;height:80%;background-size:400% 400%}
+#stage .pc-whc>b{position:absolute;right:5px;bottom:3px;font:900 13px/1 Arial;color:#4a2a4a;text-shadow:0 0 2px #fff,0 0 2px #fff}
+#stage .pc-whc .cu-tile{width:86%}
+#stage .pc-whlog{list-style:none;margin:8px 2px 0;padding:0;font:13px/1.35 Arial;color:#6a5a7a}
+#stage .pc-whlog b{color:#4a2a5a}
+#modal.pc-whm .pc-whpop .pc-whgrid{max-height:52dvh}
+#modal.pc-whm .pc-whpop h3{margin:0 0 8px}
+#modal .pc-exbig .cu-tile{width:64px}
+#modal .pc-whgrid{grid-template-columns:repeat(auto-fill,minmax(64px,1fr))}
+#stage .pc-whi{position:absolute;inset:0;display:grid;place-items:center;border-radius:11px;box-shadow:inset 0 0 0 2.5px var(--rq);background:linear-gradient(#fff,color-mix(in srgb,var(--rq) 22%,#fff))}
+#stage .pc-whi .bag-ico{width:80%;height:80%;background-size:400% 400%}
+#stage .pc-whi>b{position:absolute;right:5px;bottom:3px;font:900 13px/1 Arial;color:#4a2a4a;text-shadow:0 0 2px #fff,0 0 2px #fff}
+#stage .pc-whr{position:absolute;right:3px;top:3px;padding:1px 5px;border-radius:6px;font:900 11px/1.2 Arial;font-style:normal;color:#fff;background:#e0843a}
+#stage .pc-whr.r-UR{background:#d83a4a}#stage .pc-whr.r-MR,#stage .pc-whr.r-SP{background:#b03ad8}#stage .pc-whr.r-SR{background:#8a5ad8}
+#stage .pc-whcard{overflow:hidden;box-shadow:inset 0 0 0 2.5px #7aa8e8;background:#eef4ff}
+#stage .pc-whcard.r1{box-shadow:inset 0 0 0 2.5px #a45cf0;background:#f4ecff}#stage .pc-whcard.r2{box-shadow:inset 0 0 0 2.5px #e0393a;background:#fff0ee}
+#stage .pc-whcard img{width:88%;height:88%;object-fit:cover;border-radius:8px}
+#modal .pc-exbig .pc-whi.big{position:relative;width:64px;height:64px;flex:none}
+#stage .pc-whc.bound{filter:grayscale(.85);opacity:.7}
+#stage .pc-whlock{position:absolute;left:3px;top:2px;font-style:normal;font-size:16px;filter:none}
+#stage .pc-whrt{box-shadow:inset 0 0 0 2.5px #c04ad8;background:linear-gradient(#fff,#f6e4ff)}
+#stage .pc-whart{width:84%;height:84%;display:grid;place-items:center}
+#stage .pc-whart img{max-width:100%;max-height:100%;object-fit:contain}
+#stage #main .pc-whtabs button,#modal .pc-whtabs button{font-size:13px;padding:9px 4px}
 
 /* Sky Pass (2026-12-17): light room, Breeze Pass | level | Gold Feather Pass rows, Pass Tasks, Skyhoard Chest (#modal.skp-pop). */
 body[data-screen=skyPass] #stage{width:min(100%,86dvh)!important;max-width:none!important}
@@ -25829,10 +25891,30 @@ html body[data-screen=siege] #stage #main .sg-bar small{background:#fffdf6e6;bor
 @media (min-aspect-ratio:9/10){body[data-screen=siege] #stage:has(#main>.sg-hall){width:min(100%,64dvh)!important}}
 #modal .sg-prev .sg-fname small{font-size:.7em!important;font-weight:700}
 
-/* Friendship: why a partner cannot be chosen yet */
+/* Friendship Warehouse: Equipment, clear reasons, Give everything (2026-12-26) */
+#stage .pc-wheq .pc-whi img{width:80%;height:80%;object-fit:contain}
+#stage .pc-whe{position:absolute;left:4px;top:3px;padding:0 4px;border-radius:6px;background:#fffdf6;font:800 12px/1.3 Arial;font-style:normal;color:#2f8a3a}
+#modal .pc-exbig .pc-wheq{width:76px;height:76px;flex:none;aspect-ratio:auto;border:0}
+#stage .pc-give{margin-top:14px;padding:10px 12px;border-radius:16px;background:#f7f2ff;border:1.5px solid #d6c4ee}
+#stage .pc-give .pc-note,#stage .pc-give .pc-head{margin:2px 0 8px}
 #stage .pc-shut{display:flex;align-items:center;gap:10px;margin:8px 0;padding:8px 12px;border-radius:12px;background:#fff8e4;border:1.5px solid #ecd59a;text-align:left;font:600 15px/1.35 Arial;color:#5a4a3a}
 #stage .pc-shut b{display:block;color:#6a4a1a;font-weight:800}
 #stage .pc-shut>:first-child{flex:none;width:28px;height:28px}
+#stage .pc-givelist{list-style:none;margin:6px auto 10px;padding:0;max-width:340px;display:grid;gap:4px}
+#stage .pc-givelist li{display:grid;grid-template-columns:30px auto 1fr;align-items:center;gap:8px;padding:5px 10px;border-radius:10px;background:#fffaf0;border:1px solid #ead9b0;font:700 15px/1.3 Arial;color:#4a3a2a;text-align:left}
+#stage .pc-givelist li>:first-child{width:28px;height:28px;object-fit:contain}
+#stage .pc-givelist li b{color:#2f7a3a;text-align:right}
+#modal .pc-giveworn{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0;font:700 15px/1.3 Arial;color:#4a3a5a}
+#modal .pc-giveworn input{width:24px;height:24px;min-height:0;margin:0;outline:0;accent-color:#d9a83a;flex:none}
+#modal .pc-givewho{display:flex;justify-content:center;gap:10px;margin:4px 0 8px}
+#modal .pc-givewho button{all:unset;cursor:pointer;display:grid;justify-items:center;gap:3px;padding:6px 14px;border-radius:14px;background:#f2ecf8}
+#modal .pc-givewho button svg{display:none}
+#modal .pc-givewho button.on{background:#fff3cf;box-shadow:0 0 0 2px #e2b94c}
+#modal .pc-givewho .portrait{width:52px;height:52px;border-radius:50%;object-fit:cover}
+@media (max-width:560px){#stage #main .pc-whtabs,#modal .pc-whtabs{flex-wrap:wrap}#stage #main .pc-whtabs button,#modal .pc-whtabs button{flex:1 1 28%}}
+#modal.pc-whm .pc-whpop .pc-whgrid{grid-template-columns:repeat(auto-fill,66px);grid-auto-rows:66px;justify-content:center;align-content:start;max-height:46dvh}
+#modal.pc-whm .pc-whpop .pc-whc{width:66px;height:66px;aspect-ratio:auto}
+#stage #main .pc-give .pc-note b{color:#4a2a6a!important;text-shadow:none!important}
 
 /* What a step costs, said before it (sureAsk, 2026-12-26) */
 #stage #modal .sure-pop{display:block;text-align:left}
@@ -26395,6 +26477,8 @@ html body[data-screen=home] #stage#stage #main .city-hud .city-chat{overflow:vis
 /* Schedule: the clock at the top opens it; in More it stands only on a phone, where there is no clock (no duplicates) */
 @media (min-width:501px){html body[data-screen=home] #stage#stage #main .city-hud .city-drawer .city-icon[data-go=schedule]{display:none!important}}
 
+/* Friend swaps: pictures and button stand together on a wide iPad */
+#stage#stage .pc-exoff{max-width:430px;margin-left:auto!important;margin-right:auto!important;width:100%;box-sizing:border-box}
 
 /* Furniture for money and the deal of the week */
 html body #stage #main .yd-deal{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:0;padding:6px 14px;border-radius:16px;background:linear-gradient(#fffefb,#eef3e2);border:1.5px solid #cfdcb0;outline:0;box-shadow:0 2px 5px rgba(120,90,40,.12)}
