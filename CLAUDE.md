@@ -7134,14 +7134,15 @@ Boss Roulette with SVIP: one 88 field each at SVIP 4 / 5 / 6 (`spinPool`; before
 from guardians (5 each) and the roulette, one free pull a day, pearls swapped in the Prism Bazaar. Wayfarer Quests (tasks, track, shop) pay no tickets any more (ores, crystals, shards); Wishwell goals start at 60 pulls (60 / 100 / 135 / 240 = 1,200 / 1,180 / 1,240 / 1,240,
 the same 4,860 in all). Measured, free, pulls a rite: light 5, half 14, full day 22 (was 10 / 54 / 73). Do not add free tickets elsewhere.
 
-## Giving things away opens at SVIP 4 (user, 2026-12-27)
-"Heroes like Ilona (free, only gather stones and pass them on) can be made three for every player; that must be forbidden, we would lose money. Who wants a second hero to help, fine, but he has to pay for it too: for us it makes no difference whether he pays for the main hero or for the
-alt." And: a player who has paid (SVIP 7) and leaves may hand over what he has. RULE: only a hero from `Pact.giveSvip` 4 (EUR 50) may put anything into the Friendship Warehouse, send a parcel or Give everything (`Pact.mayGive`, `giveWhy`); taking out and receiving is open to all; bound paid
-items never travel. It is said BEFORE the friendship (partner list, Friendship rules, SVIP 4 perk "Give items to a friend", `pcGiveShut`). Swaps with an AI friend stay (equal worth). Any later way to hand things to another real player uses the same check. This replaces "no limit needed for own heroes" above.
-- For the live server: paying players may give across servers (the reference's missing cross-server warehouse was "a huge minus").
+## Nothing is passed between players or heroes (user, 2026-12-27)
+"Neither give nor receive. Whoever raises a second hero does not need many things at high levels and would simply hand them over, instead of the other one going, grinding or buying. Remove all of it." RULE: every hero earns or buys its own things; no
+warehouse, parcels, swaps, gifts of items or buying as a gift, at no SVIP level, for nobody. Do not propose it again. Removed: Friendship tab Exchange (Friendship Warehouse, parcels, Give everything, daily swaps, the AI friend's daily materials), SVIP 4 perk
+"Give items to a friend", sim flag `--alts`. All notes above about them are outdated (also "free between own heroes" and "opens at SVIP 4"). The friendship rules say so before a friendship is made.
+- What still lay in a warehouse or parcel goes back to its owner once, with a letter (`Pact.homecoming`, `pcHomecoming` from home and Friendship); what a full bag cannot take waits in the roster.
+- What two heroes may do for each other is PLAY together: Together tasks, Twin Mirage, Side by side, later one Cloud War on the live server.
+- Open for the live server: the Guild Warehouse and the Guild Auction are doors for the same thing once guilds have real members (now all AI).
 
 ## Free gacha = 8-10 pulls a rite (user, 2026-12-27)
 "The yellow tickets with the star: perhaps 200-400 for all these days, divide by 50: 8-10 free pulls, they give nothing at all. What opens at a number of pulls pays for the NEXT gacha, at best under 5,000 tickets. Then one saves up or buys: 200, 300 pulls." Done: Moon Pearls into rite tickets only from SVIP 4 (`Topup.swapSvip`,
 `canSwap`); Celestial Bloom's early Jackpot returns moved later (10 / 26 pulls pay 100 / 150 tickets, 50 / 70 pay 350 / 800; the sum by pull 70 is the same). Measured, free, 30 days (without the first rite with its 1,000 welcome tickets): full day 5-11, in Bloom 15-17; half 4-7, light 2-5. This replaces 5 / 14 / 22 above.
 - What a second hero is good for (her experience): not the stones but playing for two: in Cloud War one takes the golden defender and the other the violet, two places in the Rush, both gather for the love event. Her two heroes can share a Cloud War only on the live server (each hero has its own server now): build it there.
-- Open: may bought things go to a friend? She: "whoever pays, it is the same till; but one could buy everything on one hero to raise his SVIP". Proposed to her: buy AS A GIFT (the buyer gets the SVIP points, the receiver keeps the thing, it cannot be passed on). Not built.
