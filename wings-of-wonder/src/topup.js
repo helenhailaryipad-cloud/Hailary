@@ -117,8 +117,11 @@ const Topup = {
     v[store][d.id] = (v[store][d.id] || 0) + 1; if (!v[kind]) v[kind] = d.id; g.supremePack(s, v); return { kind, id: d.id, name: d.name };
   },
   // pearls -> tickets of the running rite
+  // from SVIP `swapSvip` only (user 2026-12-27: a free hero has 8-10 pulls a rite, not more)
+  swapSvip: 4,
+  canSwap(s) { const P = typeof Patron !== 'undefined' ? Patron : globalThis.Patron; return !!P && P.level(s) >= this.swapSvip; },
   pearlSwap(s, n, now = Date.now()) {
-    if (!Number.isInteger(n) || n < 1 || (s.pearls || 0) < n * Topup.pearlTicket || !(typeof Rites !== 'undefined')) return false;
+    if (!this.canSwap(s) || !Number.isInteger(n) || n < 1 || (s.pearls || 0) < n * Topup.pearlTicket || !(typeof Rites !== 'undefined')) return false;
     s.pearls -= n * Topup.pearlTicket; const r = Rites.state(s, now), rite = Rites.rite(Rites.period(now)); r.t[rite.id] = (r.t[rite.id] || 0) + n; return true;
   },
   valid(v) {
@@ -310,7 +313,8 @@ function showTopup() {
      <p class="tp-note">Rewards on top of every prism pack · ${festTab === 'd' ? 'resets' : 'ends'} in <b>${tpClock(ends)}</b>. Real-money payments are not connected yet, so progress stays at ${euro(0)} for now.</p><div class="tp-flist">${list}</div>`;
   }
   if (topupTab === 'prisms' && typeof Grace !== 'undefined') body += `<button class="tp-grace" onclick="graceOpen('topup')">${denPlain}<img src="${artPath('grace-seal')}" alt=""><span><b>Every top-up brings Grace Sigils</b><small>A thank-you for each purchase: raise the seven emblems of Starlight Grace</small></span>${Grace.due(S) ? '<i class="gr-dot"></i>' : ''}<em>›</em></button>`;
-  if (topupTab === 'prisms') body += `<div class="tp-swap"><h3>Spend Moon Pearls</h3><p>Swap pearls for tickets of the running rite, ${Rites.rite(Rites.period()).name}: ${pearlIcon()} ${fmt(Topup.pearlTicket)} = 1 ticket.</p><div class="tp-swaprow">${[1, 10, 50].map(n => `<button class="tp-buy" ${(S.pearls || 0) < n * Topup.pearlTicket ? 'disabled' : ''} onclick="topupSwap(${n})">${denPlain}${pearlIcon()}${fmt(n * Topup.pearlTicket)} → ${n}</button>`).join('')}</div></div>`;
+  if (topupTab === 'prisms' && Topup.canSwap(S)) body += `<div class="tp-swap"><h3>Spend Moon Pearls</h3><p>Swap pearls for tickets of the running rite, ${Rites.rite(Rites.period()).name}: ${pearlIcon()} ${fmt(Topup.pearlTicket)} = 1 ticket.</p><div class="tp-swaprow">${[1, 10, 50].map(n => `<button class="tp-buy" ${(S.pearls || 0) < n * Topup.pearlTicket ? 'disabled' : ''} onclick="topupSwap(${n})">${denPlain}${pearlIcon()}${fmt(n * Topup.pearlTicket)} → ${n}</button>`).join('')}</div></div>`;
+  else if (topupTab === 'prisms') body += `<p class="tp-note">${wico('lock')} Moon Pearls into rite tickets: from SVIP ${Topup.swapSvip}.</p>`;
   $('#main').innerHTML = `<section class="tp-room" data-tab="${topupTab}">
    <div class="tp-top"><button data-back aria-label="Back" onclick="go('home')">‹</button><div class="tp-ribbon">Prism Bazaar</div>
     <span class="tp-chip">${uiIcon('gold') + fmt(S.gold)}</span><span class="tp-chip">${pearlIcon()}${fmt(S.pearls || 0)}</span><span class="tp-chip">${prismIcon()}${fmt(S.scales || 0)}</span></div>

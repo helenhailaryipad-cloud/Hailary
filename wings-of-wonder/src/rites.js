@@ -246,8 +246,8 @@ const Rites = {
     returns: [{ at: 80, cur: 800 }, { at: 160, cur: 1600 }, { at: 250, cur: 2400 }, { at: 385, cur: 3200 }, { at: 585, cur: 4000 }],
     // Celestial Bloom (the reference's GodGacha): Total Draw tickets at 1 / 20 / 35 / 50 pulls and Jackpot Levels 2-7 (jl): own
     // tickets back, 50 free pulls at Lv. 6 and Lv. 7 (fp, banked in ev.fp, used before tickets).
-    jackpot: [{ at: 1, cur: 50 }, { at: 10, cur: 500, jl: 2 }, { at: 20, cur: 50 }, { at: 26, cur: 500, jl: 3 }, { at: 35, cur: 100 }, { at: 50, cur: 150 },
-      { at: 70, cur: 250, jl: 4 }, { at: 136, cur: 1000, jl: 5 }, { at: 241, fp: 50, jl: 6 }, { at: 409, fp: 50, jl: 7 }]
+    jackpot: [{ at: 1, cur: 50 }, { at: 10, cur: 100, jl: 2 }, { at: 20, cur: 50 }, { at: 26, cur: 150, jl: 3 }, { at: 35, cur: 100 }, { at: 50, cur: 350 },
+      { at: 70, cur: 800, jl: 4 }, { at: 136, cur: 1000, jl: 5 }, { at: 241, fp: 50, jl: 6 }, { at: 409, fp: 50, jl: 7 }]
   },
   // Ticket packs for prisms, once each per event, each step dearer (user photos of the reference's Secret Shop: 500
   // tickets for 50, 100 ... 450 crystals), all cheaper than the 1:1 exchange; and the Dust Shop. Tickets are NEVER sold
