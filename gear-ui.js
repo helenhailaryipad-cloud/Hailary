@@ -727,7 +727,7 @@ function citySummon(){
   const crowd=(basic?['d6','d10','d5']:['d43','d42','d40']).map(id=>r.familiars.find(p=>p.id===id));
   const stage=basic
    ?`<div class="well-crowd">${crowd.map((p,i)=>`<img class="crowd-${i}" src="${petPicture(p)}" alt="${esc(p.name)}">`).join('')}</div>`
-   :`<button class="well-shop" onclick="summonGo('Shop')">${denPlain}${markIcon('s')}Mark Shop</button><div class="well-orbs">${crowd.map((p,i)=>`<span class="orb-${i}"><img src="${petPicture(p)}" alt="${esc(p.name)}"></span>`).join('')}</div>
+   :`<button class="well-shop" onclick="summonGo('Shop')">${denPlain}${markIcon('s')}Mark Shop</button><div class="well-orbs">${crowd.map((p,i)=>`<span class="orb-${i}"><i class="wst-lamp"></i><img class="wst-base" src="${artPath('comp-summon-pedestal')}" alt=""><i class="wst-top"></i><img class="wst-pet" src="${p.id==='d43'?artPath('comp-summon-pet43'):petPicture(p)}" alt="${esc(p.name)}"></span>`).join('')}</div>
     <div class="scn-level"><b>Summon Level ${lv.level}</b><span class="scn-stars" role="img" aria-label="${lv.max?'highest level':lv.into+' of '+lv.need+' draws to the next level'}">${Array.from({length:10},(_,i)=>`<i class="${lv.max||i<Math.floor(lv.into/lv.need*10)?'lit':''}"></i>`).join('')}</span><em><b class="hot">Super Rare</b> in ${r.summonPity.top-v.pityS}</em></div>`;
   $('#main').innerHTML=`<section class="satchel well well-${kind}" style="background-image:url('${artPath(basic?'comp-summon-glade':'comp-summon-oracle')}')">
   ${top(basic?'Basic Summon':'Advanced Summon',(basic?sumChip(bagIcon('wish'),r.bagCount(S,'wish'),'Wish Tickets'):sumChip(sumIcon(0),v.orbs,'Star Orbs'))+wishes+prisms)}
