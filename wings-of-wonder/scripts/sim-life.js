@@ -49,8 +49,8 @@ function lifeEvening(t0) {   // 20:00 UTC: the ball or the pool (full: all of it
     for (const g of [c, ...[0, 1, 2].map(i => Gathering.gift(S, i, day + 20.5 * 36e5 - 1))]) if (g) { S.gold += g.gold || 0; S.pearls = (S.pearls || 0) + (g.pearls || 0); for (const [id, n] of Array.isArray(g.items) ? g.items : Object.entries(g.items || {})) WonderGear.bagAdd(S, id, n); } });
 }
 function simLife(now, mode) {
-  // the lake: all casts of the day (a light player leaves some), the prize of the Cup, half the basket feeds the aquarium
-  if (typeof Lake !== 'undefined') simTry('lake', () => { const n = mode === 'light' ? 5 : 10; for (let i = 0; i < n && Lake.cast(S, now); i++) { trailTick('fish'); Lake.catch(S, 1, now, simRand); } Lake.take(S, now); for (const id of Object.keys(S.fishCards || {})) if (Lake.basket(S) > 20) Lake.feedFish(S, id, now); });
+  // the lake: all casts of the day (a light player leaves some), half the basket feeds the aquarium
+  if (typeof Lake !== 'undefined') simTry('lake', () => { const n = mode === 'light' ? 5 : 10; for (let i = 0; i < n && Lake.cast(S, now); i++) { trailTick('fish'); Lake.catch(S, 1, now, simRand); } for (const id of Object.keys(S.fishCards || {})) if (Lake.basket(S) > 20) Lake.feedFish(S, id, now); });
   if (!SIM_LIFE || (mode === 'visit' && Math.floor(now / 864e5) % 2)) return;
   const lv = simLv(), n = SIM_VISITS[mode] || 1, gap = 11 * 36e5 / n;
   simTry('quiz', () => { let k = 0; while (k++ < Quiz.daily && Quiz.left(S, now) > 0) { const q = Quiz.ask(Quiz.state(S, now).n, now); Quiz.answer(S, simRand() < .7 ? q.right : (q.right + 1) % 3, now); trailTick('quiz'); } Quiz.miles.forEach((_, i) => Quiz.claimMile(S, i)); });

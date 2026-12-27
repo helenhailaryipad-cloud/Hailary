@@ -7096,13 +7096,17 @@ She said yes to both. `src/museum.js` (`Museum`, UI below `MUSEUM_UI`, functions
 - Album cards: the sheets' rows are not exact thirds, so 45 cards showed a stripe of the neighbour or a cut head; `build-album-art.py` finds the real seams now.
 
 ## Moonwater Lake: one rule for every fish (2026-12-27)
-Worked out with the user over many messages ("300 fish, and then what?"; "2 fish at once, one ordinary, one of the month"; "first a plan for those who do not buy worms, then for those who do"; "a price not too cheap, not too dear";
-"at most 10 worms, then the purchase is simply gone"). `src/lake.js` (`Lake`, UI below `LAKE_UI`, functions `lake*`), save `S.lake`; the page is still `fishing.html`, which keeps no rules of its own any more.
-- Ten casts a UTC day, up to 20 wait. Worms: two bundles of five a day (10,000 gold or 5 prisms, 20,000 or 10), then the button is gone until tomorrow. The old worms and fish feed were paid back.
+Worked out with the user over many messages ("300 fish, and then what?"; "2 fish at once, one ordinary, one of the month"). `src/lake.js` (`Lake`, UI below `LAKE_UI`, functions `lake*`), save `S.lake`; the page is still `fishing.html`, which keeps
+no rules of its own any more.
+- Ten casts a UTC day, up to 20 wait. NOBODY CAN BUY MORE, not for gold and not for money ("10 casts, that is all, no more and no less; stop after one or do all ten"). Worms (two bundles a day) existed for an hour on 2026-12-27 and were taken out:
+  "the purchase is simply gone" had meant no purchase at all.
+- NO RANKING HERE ("the heaviest fish is pure chance, today you, tomorrow another: it is like a gacha"): the Fishing Cup is gone too. RULE: no ranking for something decided by luck.
+- RULE (user): prisms are never given for a ranking; in the reference they come only from the boss roulette or for money. Our game still gives a few in other places (tasks, garden orders, museum, quiz ...): asked her on 2026-12-27 what to do with them.
 - Every cast lands one of the hundred; one in five brings a second fish too, a GUEST OF THE MONTH (`MoonwaterFish.guests`, the list `visit` in fish-catalog.js with its month). FIVE OF A KIND = it swims bigger, TEN = golden, the same for all.
   Every catch also lies in the basket (`k`): 10 fish feed any fish of hers by one (so a guest caught once can be raised all year), or they go into the kitchen (`Garden.goods.fish`).
-- Counted: without worms the first golden fish after ~10 days, 4 of 5 guests golden in their month, all hundred in ~7 months; with ten worms a day all guests in ~17 days, all hundred in ~3.5 months.
-- The Fishing Cup: the heaviest fish of the first ten casts of the day (worms do not count) against four AI with ten casts each; first 1,500 pearls + 30 prisms, everybody who fished 500 pearls, paid at the next visit. Before it paid nothing at all.
+  Neighbours ask for fish on the Order Board, and the barn sells it.
+- Counted with ten casts every day (6 fish a day cooked, the rest fed): kinds found after a week 47, two weeks 70, a month 91, two months 99, three months all; golden: the first after two weeks, 5 after a month, 35 after three, 92 after six, all
+  hundred after about seven. A fish counts for the aquarium AND lies in the basket; used only once, the kitchen would stand empty for the first month, the dates stay the same.
 - Kitchen: eight new dishes, five of fish, Herb Salad and Lotus Tea from what the Walk brings home (`herb` goods, kept with the dyes), Winter Herring that opens for good with the first January guest (`month`). NO MEAT, ever: the animals of the
   farm are fed by children and live; a burger is a fish burger.
 - Aquarium: tanks of guests by season (`months` in `Museum.tanks`, now Winter Guests), they do not count for the hundred. Golden fish = second atlas `mz-fish-<tank>-g`, made by `build-museum-art.py fish`.
