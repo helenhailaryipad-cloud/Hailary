@@ -9,7 +9,8 @@
 // Rules are pure (node scripts/test-wishwell.mjs); the screen is below WISHWELL_UI. All numbers are placeholders.
 const Wishwell = {
   coinPerPull: 1,
-  goals: [{ at: 15, n: 400 }, { at: 30, n: 740 }, { at: 60, n: 1240 }, { at: 135, n: 1240 }, { at: 240, n: 1240 }],
+  // from 60 pulls (user 2026-12-27: who gets there pays); the sum 4,860 is what it was, 15 / 30 are only known to old saves
+  goals: [{ at: 60, n: 1200 }, { at: 100, n: 1180 }, { at: 135, n: 1240 }, { at: 240, n: 1240 }],
   tasks: [
     { id: 'free', name: 'Make today\'s free pull', goal: 1, coins: 10, kind: 'free' },
     { id: 'p1', name: 'Pull once today', goal: 1, coins: 10, kind: 'pulls' },
@@ -95,7 +96,7 @@ const Wishwell = {
   valid(v) {
     if (v === undefined) return true;
     const int = n => Number.isSafeInteger(n) && n >= 0 && n <= 1e9;
-    const gl = g => g === undefined || g === null || !!g && typeof g === 'object' && Number.isSafeInteger(g.p) && Array.isArray(g.got) && g.got.length <= this.goals.length && g.got.every(at => this.goals.some(m => m.at === at));
+    const gl = g => g === undefined || g === null || !!g && typeof g === 'object' && Number.isSafeInteger(g.p) && Array.isArray(g.got) && g.got.length <= 8 && g.got.every(at => at === 15 || at === 30 || this.goals.some(m => m.at === at));
     return !!v && typeof v === 'object' && /^\d{4}-\d{2}-\d{2}$/.test(v.day) && int(v.dayPulls) && Array.isArray(v.done) && v.done.every(id => this.tasks.some(t => t.id === id))
       && int(v.coins) && !!v.seen && Number.isSafeInteger(v.seen.period) && int(v.seen.pulls) && (v.claimed === undefined || Number.isSafeInteger(v.claimed)) && Number.isSafeInteger(v.bp) && gl(v.g) && gl(v.pg)
       && !!v.buys && typeof v.buys === 'object' && Object.entries(v.buys).every(([k, n]) => this.wares.some(w => w.id === k) && int(n));
