@@ -41,6 +41,14 @@ const NextTask = {
     const A = WonderAdventure, lv = typeof level === 'function' ? level() : 1, left = A.energyLeft ? A.energyLeft(s) : 99;
     return DUNGEONS.some(d => lv >= d.recommended && (globalThis.WonderGear?.bossTryout(d.id) ? !A.tryoutDone(s, d.tier) : left >= A.bossEnergy(d.tier)));
   },
+  task(r) { return { kind: 'task', text: this.verb[r.id] || 'Raid the ' + r.name, sub: r.id.startsWith('md-') ? 'Material Dungeon' : r.name, art: r.art || (r.mat ? 'forge-' + r.mat : 'hud-quest'), go: r.go, n: r.n, of: r.times }; },
+  // the list behind the line (user 2026-12-27: yes): the next step and what is still open today, a few rows only
+  todayMax: 4,
+  today(s, lv, now, first) {
+    const out = first && first.kind !== 'done' ? [first] : [];
+    if (typeof MustDo !== 'undefined') for (const r of MustDo.list(s, lv, now).filter(r => !r.done && this.usable(s, r, now)).sort((a, b) => this.rank(a.id) - this.rank(b.id))) { if (out.length >= this.todayMax) break; if (!out.some(o => o.go === r.go)) out.push(this.task(r)); }
+    return out;
+  },
   // {kind, text, sub, art, go, n, of}
   pick(s, lv, now = Date.now(), extra = {}) {
     if (typeof MustDo !== 'undefined') {
@@ -49,7 +57,7 @@ const NextTask = {
       if (ready >= 0) return { kind: 'chest', text: 'Open your Activity chest', sub: MustDo.points(s, lv, now) + ' activity', art: 'mustdo-bag-' + Math.min(4, ready + 1), go: "mustTab='daily';go('mustdo')" };
       if (extra.gear) return extra.gear;
       const todo = rows.filter(r => !r.done).sort((a, b) => this.rank(a.id) - this.rank(b.id))[0];
-      if (todo) return { kind: 'task', text: this.verb[todo.id] || 'Raid the ' + todo.name, sub: todo.id.startsWith('md-') ? 'Material Dungeon' : todo.name, art: todo.art || (todo.mat ? 'forge-' + todo.mat : 'hud-quest'), go: todo.go, n: todo.n, of: todo.times };
+      if (todo) return this.task(todo);
     }
     if (extra.claim) return { kind: 'claim', text: 'Collect your rewards', sub: extra.claim, art: 'tool-rewards', go: extra.claimGo || "go('mustdo')" };
     if (extra.power) return { kind: 'power', text: 'Power up: ' + extra.power, sub: 'Upgrade Hall', art: extra.powerArt || 'tool-upgrade', go: extra.powerGo || "go('powerHall')" };
@@ -87,5 +95,17 @@ function nextTaskNow() {
 }
 function homeNextTask() {
   const t = nextTaskNow(), cnt = t.of ? `<em>${t.n}/${t.of}</em>` : '';
-  return `<button class="city-quest nt-line nt-${t.kind}" onclick="${t.go.replace(/"/g, '&quot;')}" aria-label="${t.text}">${typeof denPlain !== 'undefined' ? denPlain : ''}<span class="nt-pic"><img src="${artPath(t.art)}" alt="" onerror="this.src=artPath('hud-quest')"></span><span class="nt-txt"><b>${t.text}</b>${t.sub && t.sub !== t.text ? `<small>${t.sub}</small>` : ''}</span>${cnt}<span class="nt-go">${t.kind === 'done' ? '✓' : 'Go ›'}</span></button>`;
+  return `<button class="city-quest nt-line nt-${t.kind}" onclick="if(ntToday(event))return;${t.go.replace(/"/g, '&quot;')}" aria-label="${t.text}">${typeof denPlain !== 'undefined' ? denPlain : ''}<span class="nt-pic"><img src="${artPath(t.art)}" alt="" onerror="this.src=artPath('hud-quest')"></span><span class="nt-txt"><b>${t.text}</b>${t.sub && t.sub !== t.text ? `<small>${t.sub}</small>` : ''}</span>${cnt}<span class="nt-go">${t.kind === 'done' ? '✓' : 'Go ›'}</span></button>`;
+}
+// A tap on the line opens the short list of today, a tap on its Go leads there at once; a tap anywhere else closes the list. It never opens by itself.
+function ntClose() { document.querySelector?.('.nt-day')?.remove(); document.removeEventListener?.('pointerdown', ntOutside, true); }
+function ntOutside(e) { if (!e.target.closest?.('.nt-day,.nt-line')) ntClose(); }
+function ntToday(e) {
+  if (e?.target?.closest?.('.nt-go')) return false; if (document.querySelector?.('.nt-day')) { ntClose(); return true; }
+  const line = document.querySelector?.('.nt-line'), now = Date.now(), list = NextTask.today(S, level(), now, nextTaskNow()); if (!line || list.length < 2) return false;
+  const p = MustDo.points(S, level(), now), got = MustDo.state(S, now).got, k = MustDo.track.findIndex((t, i) => !got.includes(i)), i = k < 0 ? MustDo.track.length - 1 : k, goal = MustDo.track[i][0], el = document.createElement('div'); el.className = 'nt-day';
+  el.innerHTML = `<button class="nd-head" onclick="mustTab='daily';go('mustdo')" aria-label="Daily">${denPlain}<b>Today</b><span class="nd-bar"><i style="width:${Math.min(100, p / goal * 100)}%"></i><em>${p} / ${goal}</em></span><img src="${artPath('mustdo-bag-' + Math.min(4, i + 1))}" alt=""></button>`
+    + list.map((t, n) => `<button class="nd-row${n ? '' : ' first'}" onclick="${t.go.replace(/"/g, '&quot;')}">${denPlain}<span class="nd-pic"><img src="${artPath(t.art)}" alt=""></span><b>${t.text.replace(/^Raid the (.+ Dungeon)$/, '$1')}</b>${t.of ? `<em>${t.n}/${t.of}</em>` : ''}<span class="nd-go">Go ›</span></button>`).join('');
+  const hud = line.closest('.city-hud'); hud.append(el); const h = hud.getBoundingClientRect(), r = line.getBoundingClientRect(); Object.assign(el.style, { left: r.left - h.left + 'px', width: r.width + 'px', bottom: h.bottom - r.bottom + 'px' });
+  document.addEventListener('pointerdown', ntOutside, true); return true;
 }
