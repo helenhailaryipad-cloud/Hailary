@@ -7113,3 +7113,11 @@ no rules of its own any more.
 - NEW GUESTS BEFORE EVERY MONTH BEGINS: five paintings 1920 x 1536 into `art-source/museum/winter/` style folders, cut out with BiRefNet into `museum/fish/<id>.webp`, the card as `assets/moonwater/<id>.avif` (1320 x 1056), a row in `visit`, a tank painting
   per season, a dish of the month. January 2027 swims in from 27 December. February is still to be painted. Promised for the second year: the old guests return and one or two new ones come with them.
 - Agreed, not built: a separate tank for rare fish from SVIP packs (prisms, beauty only, never part of the hundred; whoever has none does not see the tank).
+
+## The game is the grind first (user, 2026-12-27)
+Asked whether free prisms should stay only in the roulette: "hard to say; the test with the free hero will show how much he needs them and where he uses them. If enough of them are given, most see no sense in buying. People play first of all for the grind, not for
+fashion or for collecting fish, clothes and things in houses; do not go away from that. The stronger you are, the higher you stand, that is why they put money in. Players who just sit there for free and enjoy the calm game should be very few." RULE: power, dungeons,
+upgrades and the race for the first place are the core; every new system serves them first. Peaceful places (Home, museum, lake, furniture, walk) stay small extras: no more of them on our own idea, and they give no prisms beyond what is there now.
+- Prisms are NOT changed until the free hero's test. Test journal card "Prisms" (`S.tlog.ps` {screen: [earned, spent]}, `TestLog.prism / prisms`, since the hero was marked): Free / Bought / Spent / Left, came from, went into.
+- Measured (sim, 30 days, free): about 48 / 95 / 132 prisms a day (light / half / full day) = EUR 23 / 46 / 64 a month at our prices. The roulette's 88s need SVIP, so free heroes get none there. Daily Must-Do gives 19 / 47 / 73; the peaceful places together
+  30 / 33 / 36: for a player who hardly fights that is more than half. If the test shows too much, cut THERE first.

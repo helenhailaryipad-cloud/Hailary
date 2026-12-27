@@ -3462,6 +3462,7 @@ vm.runInContext(`{
  T.set(S,'free',0);if(T.canPay(S))throw Error('A free hero gets no test purchases');if(levelToolOn())throw Error('No level tool for a marked hero');
  T.set(S,'paid',20);if(!T.canPay(S))throw Error('A paid hero buys within its budget');T.buy(S,19.99,'Test pack');if(!T.canPay(S))throw Error('Budget left');T.buy(S,0.5,'x');if(T.canPay(S))throw Error('Budget used up');
  const g=S.gold;S.gold=g+700;save();S.gold=g;save();if(S.tlog.a[0]<700||S.tlog.a[1]<700)throw Error('Gold in and out');
+ {T.paid=false;const scr=screen,ps0=S.scales;screen='garden';S.scales+=40;save();screen='rites';S.scales-=15;save();T.buy(S,.01,'y');S.scales+=100;save();S.scales=ps0;screen=scr;S.tlog.l=T.bal(S);const q=T.prisms(S);if(q.got.find(x=>x[0]==='Sky Garden')?.[1]!==40||q.used.find(x=>x[0]==='Star Rites')?.[1]!==15||q.bought!==100||q.free!==40)throw Error('Prisms by place '+JSON.stringify(q));if(!tjPrisms(S).includes('Sky Garden')||!valid(S))throw Error('Prisms card');}
  trailTick('dungeon',2);if(S.tlog.k.dungeon!==2)throw Error('Activities counted');
  S.tlog.d-=1;save();if(S.tlog.r.length<1||S.tlog.r.at(-1).k.dungeon!==2||Object.keys(S.tlog.k).length)throw Error('A new UTC day closes the row');
  if(!valid(S))throw Error('Test journal save valid');const o=S.test;S.test={m:'gold',b:1,at:1};if(valid(S))throw Error('Bad test mark accepted');S.test=o;
