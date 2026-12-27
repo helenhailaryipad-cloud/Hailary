@@ -69,7 +69,7 @@ const Guide = {
       { name: 'Sky Garden', pic: 'garden-icon', u: 'garden', go: "go('garden')", text: 'Plant, farm, craft and cook.' },
       { name: 'Mini Games', pic: 'comp-minigames-icon', go: "go('games')", text: 'Two rewarded runs a day each.' },
       { name: 'Sky Quiz', pic: 'blessings-banner', go: "quizOpen()", text: 'Five new questions every day.' },
-      { name: 'Fishing', pic: 'cover-fishing', u: 'fishing', go: "go('fishing')", text: 'Catch fish, collect cards, swap with friends.' },
+      { name: 'Fishing', pic: 'cover-fishing', u: 'fishing', go: "go('fishing')", text: 'Catch fish, collect their cards.' },
       { name: 'Gathering', pic: 'gather-icon', go: "go('gathering')", text: 'Sit with friends at 20:00 for EXP.' }
     ] },
     { id: 'guild', name: 'Guild', pic: 'hud-clan', line: 'Guildmates make you stronger together.', cards: [

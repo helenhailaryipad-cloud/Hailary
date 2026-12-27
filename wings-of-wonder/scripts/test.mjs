@@ -44,7 +44,7 @@ vm.runInContext(fs.readFileSync('src/guildauction.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/guildvault.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/gathering.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/allyhelp.js','utf8'),context);
-for(const f of ['quiz','guildlife','mentor','fishswap','holiday','yard','guildyard','caravan','forage','museum','dye'])vm.runInContext(fs.readFileSync(`src/${f}.js`,'utf8'),context);
+for(const f of ['quiz','guildlife','mentor','holiday','yard','guildyard','caravan','forage','museum','dye'])vm.runInContext(fs.readFileSync(`src/${f}.js`,'utf8'),context);
 vm.runInContext(fs.readFileSync('src/mirage.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/pact.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/tierup.js','utf8'),context);
@@ -3887,11 +3887,8 @@ vm.runInContext(`{
  for(let i=0;i<M.lessons;i++){const n=t+(1+i*3)*day;a=M.ask(S,120,n);M.tick(S,a.key,a.goal,120,n);x=M.lesson(S,i<7?1:0,120,n);if(!x||!!x.grad!==(i===M.lessons-1))throw Error('Lesson '+i)}
  const end=t+(1+11*3)*day;if(x.grad.job!=='Healer'||S.scales!==z+30||S.mentor.p||M.parcel(S,end).from||M.parcel(S,end+7*day).items.petTreat!==6||M.parcel(S,end+90*day).items.petTreat!==24||!M.collect(S,end+7*day)||M.collect(S,end+7*day)||!ok())throw Error('Graduate and parcels');
  S.xp=WonderProgress.xpAt(120);allyTab='mentor';go('allyHelp');if(!$('#main').innerHTML.includes('mtr-three'))throw Error('Pupil tab');allyTab='board';
- // fish: one for one, the last one stays, the offers do not change during the day
- const F=FishSwap,sp=MoonwaterFish.species;S=defaults();S.fishCards={};if(F.today(S,t,true).length||S.fswap||F.due(S,t))throw Error('Nothing to swap');
- sp.slice(0,5).forEach((f,i)=>S.fishCards[f.id]={count:i?2:1,kg:f.min});const o=F.today(S,t,true),sum=()=>Object.values(S.fishCards).reduce((n,f)=>n+f.count,0),c0=sum();
- if(o.length!==3||o.some(q=>q[1]===sp[0].id||S.fishCards[q[2]]))throw Error('Offers');for(let k=0;k<3;k++){const q=F.swap(S,k,t);if(!q||!q.isNew||F.swap(S,k,t)||S.fishCards[q.want].count!==1)throw Error('Swap once')}
- if(sum()!==c0||F.due(S,t)||F.today(S,t)!==S.fswap.o||S.fswap.n!==3||!ok())throw Error('One for one');for(const f of sp){const R0={};MoonwaterFish.recordCatch(R0,f.id,Math.max(f.min,+(f.min+(f.max-f.min)*.3).toFixed(2)));if(!MoonwaterFish.valid(R0))throw Error('Weight '+f.id)}
+ // swapping fish is gone (2026-12-27); a save that still has it loads
+ S=defaults();S.fswap={d:1,o:[],n:3};if(!ok()||normalizeAdventure(S).fswap!==undefined)throw Error('Old fish swap field');
  // the fair: every holiday complete, three tasks a day, lights wait, presents once, the rest by itself after the holiday
  const H=Holiday;for(const [id,k] of Object.entries(H.kinds))if(!H.event(id)||k.tasks.length!==H.keys.length||new Set(k.tasks).size!==7||k.cols.length!==4||!r.frameById[k.theme])throw Error('Fair '+id);
  S=defaults();S.xp=WonderProgress.xpAt(60);if(H.running(t).join()!=='xmas'||H.running(Date.UTC(2027,1,10)).length!==3||H.running(Date.UTC(2027,4,15)).length)throw Error('Calendar');

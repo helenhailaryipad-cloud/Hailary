@@ -63,7 +63,6 @@ const Marks = {
     ['up', /^dyMake\('(\w+)'\)/, id => Dyes.can(S, id) > 0],
     ['get', 'ydBasket(', () => !!Yard.basket(Yard.look(S))],
     ['get', /ydEnter\(|ydGreet\(/, () => Yard.guestDue(Yard.look(S))],
-    ['get', 'fishSwapPop(', () => FishSwap.due(S)],
     ['get', /allyTab='mentor'/, () => Mentor.due(S, level())],
     ['get', 'hunterPickPop(', () => HunterPick.ready(S) > 0],
     ['get', /quizOpen\(|go\('quiz'\)/, () => Quiz.due(S)],
