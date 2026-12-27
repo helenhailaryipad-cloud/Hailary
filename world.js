@@ -208,8 +208,9 @@ function battleDamage(amount,burst=false,kind=''){const g=game;if(!g||g.ended||g
  // Readable numbers (2026-12-20): at most DMG_LIVE on screen (the oldest fades out at once), each in its own row of a stack
  // over the enemy (rows DMG_ROW apart, left / right in turn), so two numbers never sit on top of each other.
  const live=g.particles.filter(q=>q.dmg&&q.life>.2);if(live.length>=DMG_LIVE)live.sort((a,b)=>a.life-b.life).slice(0,live.length-DMG_LIVE+1).forEach(q=>q.life=Math.min(q.life,.2));
- const used=new Set(g.particles.filter(q=>q.dmg&&q.life>.03).map(q=>q.row));let row=0;while(used.has(row)&&row<DMG_LIVE)row++;
- if(row>=DMG_LIVE){const old=g.particles.filter(q=>q.dmg&&q.row<DMG_LIVE).sort((a,b)=>a.life-b.life)[0];row=old?old.row:0;g.particles=g.particles.filter(q=>q!==old)}   // no free row: the most faded number gives up its own
+ const cv=typeof crawlView==='function'?crawlView():{LW:720,OY:0},top=74+(cv.LW<900&&cv.LH>640?88*(typeof crawlHudK==='function'?crawlHudK():1):0)-cv.OY,rows=Math.max(2,Math.min(DMG_LIVE,Math.floor((e.y-(g.enemy.boss?175:135)-16-top)/DMG_ROW)+1));// never above the hall's upper edge or behind the foe's card
+ const used=new Set(g.particles.filter(q=>q.dmg&&q.life>.03).map(q=>q.row));let row=0;while(used.has(row)&&row<rows)row++;
+ if(row>=rows){const old=g.particles.filter(q=>q.dmg&&q.row<rows).sort((a,b)=>a.life-b.life)[0];row=old?old.row:0;g.particles=g.particles.filter(q=>q!==old)}   // no free row: the most faded number gives up its own
  const dx=(row%2?1:-1)*(row?34:0)+((n*37)%21-10);g.particles.push({dmg:true,row,text:fmt(lostHP),x:e.x+dx,y:e.y-(g.enemy.boss?175:135)-row*DMG_ROW,life:1.15,kind:kind||(burst?'burst':'')});
 }else g.particles.push({text:fmt(amount),x:505,y:155,color:burst?'#ffe3a5':'#e4e9db',life:1});if(g.enemy.hp<=0){g.cleared++;battleLog(g.enemy.name+' defeated.');if(g.mode==='spar'||g.stage===2){endBattle(true);return}if(g.crawl){g.crawl.exitReady=true;g.crawl.danger=null;g.crawl.hero.tx=g.crawl.hero.x;g.crawl.hero.ty=g.crawl.hero.y;battleLog('The door is open. Walk to the next hall.');}else g.transition=1.8;g.telegraph=0;g.hp=Math.min(g.maxhp,g.hp+Math.round(g.maxhp*.08));battleLog('A short rest restores 8% health.')}}
 function battleFloat(text,color){const g=game;g.particles.push({text,x:g.crawl?g.crawl.hero.x:205,y:g.crawl?g.crawl.hero.y-110:180,color,life:1})}
