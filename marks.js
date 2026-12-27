@@ -375,7 +375,9 @@ function markSpot(b, k, W, H, cs, at) {
   if (b.matches('.gw-sword')) { const r = b.getBoundingClientRect(); return [(r.right - at.left) / k - MARK_D * .8, (r.top - at.top) / k - 1]; }
   const q = b.getBoundingClientRect(), free = cs.overflowX === 'visible' && cs.overflowY === 'visible' && cs.clipPath === 'none';
   for (const p of b.querySelectorAll('img,.city-glyph,.soc-ico')) {
-    const r = p.getBoundingClientRect(), w = r.width / k, h = r.height / k, cx = (r.left + w * k / 2 - q.left) / k;
+    const r = p.getBoundingClientRect(), h = r.height / k, cx = (r.left + r.width / 2 - q.left) / k;
+    // the picture as it is drawn, not its box: Safari makes the box as wide as the button (the Claim chest had its flame far to the right)
+    const w = Math.min(r.width / k, p.naturalHeight && getComputedStyle(p).objectFit === 'contain' ? h * p.naturalWidth / p.naturalHeight : 1e9);
     if (w < 20 || h < 20 || w > W * .97 && W > 90 || Math.abs(cx - W / 2) > Math.max(10, W * .22)) continue;
     const x = cx + Math.min(w, h * 1.15) / 2 - MARK_D * .5, y = (r.top - q.top) / k - MARK_D * .3;
     return free ? [x, Math.max(-MARK_D * .4, y)] : [Math.min(x, W - MARK_D - 1), Math.max(1, y)];
