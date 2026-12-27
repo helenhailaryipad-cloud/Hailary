@@ -269,7 +269,7 @@ function lakeWindow(){
  return w;
 }
 // The lake's rules live in the game (lake.js): casts, worms, the basket, growing fish and the Cup are kept in the hero's save.
-const host=(()=>{try{return parent!==window&&typeof parent.fishSave==='function'&&parent.Lake?{get S(){return parent.fishSave()},save:()=>parent.save(),wallet:()=>parent.wallet(),go:f=>parent[f]()}:null}catch{return null}})(),L=host?parent.Lake:null;
+const host=(()=>{try{return parent!==window&&typeof parent.fishSave==='function'&&parent.Lake?{get S(){return parent.fishSave()},save:()=>parent.save(),wallet:()=>parent.wallet(),go:(f,...a)=>parent[f](...a)}:null}catch{return null}})(),L=host?parent.Lake:null;
 if(!L)location.assign('./');
 const anglers=L?L.anglers:[];
 function standings(){
@@ -316,7 +316,7 @@ function best(){el('best').textContent='Personal best · '+Math.max(0,...Object.
 function popup(title,message,cardId,guest){
  const fish=MoonwaterFish.byId.get(cardId),pic=el('caughtArt');
  pic.hidden=!fish;if(fish)pic.src=MoonwaterFish.artUrl(fish);const box=el('guestCatch');box.hidden=!guest;if(guest){const f=MoonwaterFish.byId.get(guest.id);box.innerHTML='<img src="'+MoonwaterFish.artUrl(f)+'" alt=""><span><b>And a guest: '+f.name+'!</b><small>'+guest.kg.toFixed(2)+' kg · '+grown(guest)+'</small></span>'}
- el('openCatchCard').hidden=!cardId;el('openCatchCard').onclick=()=>{dialog.close();host.go('lakeAqua')};el('title').textContent=title;el('message').innerHTML=message;dialog.showModal()}
+ el('openCatchCard').hidden=!cardId;el('openCatchCard').onclick=()=>{dialog.close();host.go('lakeAqua',guest?.id||cardId)};el('title').textContent=title;el('message').innerHTML=message;dialog.showModal()}
 // one short line on how this fish is doing in the aquarium
 function grown(c){return c.count===1?'new in your aquarium!':c.size>=L.gold&&c.before<L.gold?'it is golden now!':c.size>=L.grow&&c.before<L.grow?'it has grown!':c.size>=L.gold?'golden already, into the basket':c.size+' of '+L.gold+' to golden'}
 function refreshQuota(){

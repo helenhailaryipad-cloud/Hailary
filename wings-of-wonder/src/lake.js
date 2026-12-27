@@ -72,7 +72,7 @@ if (typeof globalThis !== 'undefined') globalThis.Lake = Lake;
 const LK_MONTHS = ['', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 function LK_MONTHS_OF(m) { return LK_MONTHS[m]; }   // for the lake's own page
 function lakeOpen() { go('fishing'); }
-function lakeAqua() { museumOpen('fishing', 'fish'); }
+function lakeAqua(id) { const i = Museum.open(S).findIndex(t => Museum.tankFish(t.id).some(f => f.id === id)); if (i >= 0) mzPage.fish = i; museumOpen('fishing', 'fish'); }   // to the tank where this fish swims
 function lakeKitchen() { gardenTab = 'cook'; go('garden'); }
 function lakePrize() {
   if (screen !== 'fishing' || !Lake.prize(S)) return; const p = Lake.take(S); if (!p) return; save(); wallet?.(); const tile = (ic, n, t) => n ? `<span class="bag-gain" style="--rarity:#ffcf5a">${ic}<b>+${fmt(n)}</b><small>${t}</small></span>` : ''; bagArtVars?.();
