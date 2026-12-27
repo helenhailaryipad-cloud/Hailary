@@ -74,7 +74,7 @@ for f in filter(None, tracked):
             import io as _io
             im = _I.open(_io.BytesIO(data)); buf = _io.BytesIO()
             im.resize((round(im.width * .75), round(im.height * .75)), _I.LANCZOS).save(buf, 'WEBP', quality=93, method=6); data = buf.getvalue()
-    group = next((k for k, rx in PACKS.items() if rx.match(rel)), None)
+    group = None if '/challenge-arena-' in rel else next((k for k, rx in PACKS.items() if rx.match(rel)), None)
     shoot = re.match(r'^assets/generated/fit-shoot-([a-z]+)', rel)
     if shoot:
         lazy.setdefault(shoot.group(1), {})[rel] = data
