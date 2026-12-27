@@ -66,3 +66,5 @@ function simLife(now, mode) {
   if (mode !== 'visit') lifeEvening(now);
 }
 
+var SIM_ALTS = 0;   // n more heroes of hers, played half a day each, who keep nothing: what they earn lands in this hero's bag (no gold, pearls, prisms, gear)
+function simAlts(A, B) { for (const k of Object.keys(B)) { const d = Math.floor(Math.max(0, B[k] - (A[k] || 0)) * SIM_ALTS); if (!d) continue; if (k[0] === '$') WonderGear.state(S).materials[k.slice(1)] += d; else if (Pact.exOk(k)) WonderGear.bagAdd(S, k, d); } }

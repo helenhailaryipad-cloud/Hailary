@@ -318,7 +318,7 @@ function simWrapXp() {
   const W = WonderProgress, award = W.award.bind(W); SIM.xp = {}; SIM.gold = {};
   W.award = (s, x, b) => { const lv0 = W.level(s.xp), xp0 = s.xp, r = award(s, x, b); const t = SIM.tag || '?'; SIM.xp[t] = (SIM.xp[t] || 0) + (s.xp - xp0); return r; };
 }
-function simRun(days, args) { simWrapXp(); SIM.flow = {}; SIM_LIFE = !args.includes('--nolife'); { const a = args.find(x => x.startsWith('--beauty=')); if (a) SIM_BEAUTY = +a.slice(9); } SIM_SPIN = +((args.find(a => a.startsWith('--spin=')) || '').slice(7) || 0);
+function simRun(days, args) { simWrapXp(); SIM.flow = {}; SIM_LIFE = !args.includes('--nolife'); { const a = args.find(x => x.startsWith('--beauty=')); if (a) SIM_BEAUTY = +a.slice(9); } SIM_ALTS = +((args.find(a => a.startsWith('--alts=')) || '').slice(7) || 0); SIM_SPIN = +((args.find(a => a.startsWith('--spin=')) || '').slice(7) || 0);
   SIM_NOEXPBUY = args.includes('--noexpbuy'); SIM_NOSWAP = args.includes('--noswap'); SIM_PAY = (args.find(a => a.startsWith('--pay=')) || '').slice(6); SIM_EUR = 0; SIM_PACKS = args.includes('--packs') || !!SIM_PAY; const mode = args.includes('--visit') ? 'visit' : args.includes('--light') ? 'light' : args.includes('--half') ? 'half' : 'full', spend = !args.includes('--nospend'); SIM.mode = mode;
   { const a = args.find(x => x.startsWith('--dup=')); if (a) Rites.dupStep = +a.slice(6); const b = args.find(x => x.startsWith('--need=')); if (b) Rites.copyNeed = b.slice(7).split(',').map(Number); }
   S = defaults(); if (typeof normalizeAdventure === 'function') simTry('norm', () => normalizeAdventure(S));
@@ -326,7 +326,7 @@ function simRun(days, args) { simWrapXp(); SIM.flow = {}; SIM_LIFE = !args.inclu
   for (let d = 0; d < days; d++) {
     __setClock(t0 + d * 864e5); SIM.day = {};
     const bagOf = () => { const m = WonderGear.state(S).materials, o = { ...(S.bag || {}) }; for (const k of ['stone', 'shard', 'gem', 'essence', 'synthesis']) o['$' + k] = m[k] || 0; return o; };
-    const now = Date.now(); if (d % 7 === 0) simPay(now); simDaily(now, mode); simLife(now, mode); if (!S.guild && WonderGear.guildJoin) WonderGear.guildJoin(S, "dawn"); if (spend) { simSpend(); simTitans(now); } SIM.left = { gold: S.gold || 0, pearls: S.pearls || 0 }; const C = bagOf();
+    const A = bagOf(); const now = Date.now(); if (d % 7 === 0) simPay(now); simDaily(now, mode); simLife(now, mode); if (!S.guild && WonderGear.guildJoin) WonderGear.guildJoin(S, "dawn"); const B = bagOf(); if (SIM_ALTS) simAlts(A, B); if (spend) { simSpend(); simTitans(now); } SIM.left = { gold: S.gold || 0, pearls: S.pearls || 0 }; const C = bagOf();
     SIM.items = SIM.items || {}; for (const k of new Set([...Object.keys(A), ...Object.keys(B), ...Object.keys(C)])) { const r = SIM.items[k] = SIM.items[k] || [0, 0]; r[0] += (B[k] || 0) - (A[k] || 0); r[1] += (B[k] || 0) - (C[k] || 0); }
     rows.push(simSnap(d + 1));
     if (args.includes('--json') && ((d + 1) % 5 === 0 || d === 0)) rows[rows.length - 1].sys = simSys();

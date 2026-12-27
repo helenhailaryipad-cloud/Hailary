@@ -7134,13 +7134,16 @@ Boss Roulette with SVIP: one 88 field each at SVIP 4 / 5 / 6 (`spinPool`; before
 from guardians (5 each) and the roulette, one free pull a day, pearls swapped in the Prism Bazaar. Wayfarer Quests (tasks, track, shop) pay no tickets any more (ores, crystals, shards); Wishwell goals start at 60 pulls (60 / 100 / 135 / 240 = 1,200 / 1,180 / 1,240 / 1,240,
 the same 4,860 in all). Measured, free, pulls a rite: light 5, half 14, full day 22 (was 10 / 54 / 73). Do not add free tickets elsewhere.
 
-## Nothing is passed between players or heroes (user, 2026-12-27)
-"Neither give nor receive. Whoever raises a second hero does not need many things at high levels and would simply hand them over, instead of the other one going, grinding or buying. Remove all of it." RULE: every hero earns or buys its own things; no
-warehouse, parcels, swaps, gifts of items or buying as a gift, at no SVIP level, for nobody. Do not propose it again. Removed: Friendship tab Exchange (Friendship Warehouse, parcels, Give everything, daily swaps, the AI friend's daily materials), SVIP 4 perk
-"Give items to a friend", sim flag `--alts`. All notes above about them are outdated (also "free between own heroes" and "opens at SVIP 4"). The friendship rules say so before a friendship is made.
-- What still lay in a warehouse or parcel goes back to its owner once, with a letter (`Pact.homecoming`, `pcHomecoming` from home and Friendship); what a full bag cannot take waits in the roster.
-- What two heroes may do for each other is PLAY together: Together tasks, Twin Mirage, Side by side, later one Cloud War on the live server.
+## Sharing items: only between two heroes who both pay, SVIP 5 (user, 2026-12-27)
+(Taken out for an hour on the same day by a misunderstanding: "neither give nor receive" had meant a hero who does not pay.) "Whoever makes a second hero makes him to hand things over, and he is usually free; free ones take time and bring nothing, so he has to cost something too." RULE: warehouse,
+parcels and Give everything work only when BOTH heroes have SVIP `Pact.giveSvip` 5 (EUR 100 each); below it the tab Exchange is simply not there (`pcExOpen`, `pcShare`; what still waits can always be collected). Swaps with an AI friend stay (equal worth). No buying as a gift. NOT ADVERTISED:
+no locks, no notices, no SVIP button, no perk line; only one small line among others in the Friendship rules ("Sharing items: both heroes from SVIP 5."). Never write "giving opens at ...".
+- Why 5 (sim, 60 days, a half-day hero who spends EUR 18 a week, 5 runs each): a second hero who hands over about 40% of a day's materials changes nothing measurable; one who plays the same and hands over EVERYTHING gives +26% power on day 30, +13% on day 45, about +10-15% on day 60.
+  Doubling the money (+EUR 88 by day 30, +158 by day 60) gives +25% / +37%. So the extreme second hero saves about EUR 80 in the first month, about EUR 50-60 after two: SVIP 4 (EUR 50) would not cover it, SVIP 5 does. This replaces "gives about a quarter of power" and "opens at SVIP 4" above.
 - Open for the live server: the Guild Warehouse and the Guild Auction are doors for the same thing once guilds have real members (now all AI).
+
+## Close cross instead of the back arrow (user, 2026-12-27): waiting for her choice
+Agreed: a cross TOP RIGHT in every room and pop-up instead of the round blue arrow top left. Four candidates shown on the real screen (`scripts/art-source/ui/close-sheet.png`: 1 ivory square, 2 golden feathers with the emerald, 3 lilac blossom, 4 slate blue with wing tips). When she has chosen: one picture for all, wallets and "?" move left, every screen looked at.
 
 ## Free gacha = 8-10 pulls a rite (user, 2026-12-27)
 "The yellow tickets with the star: perhaps 200-400 for all these days, divide by 50: 8-10 free pulls, they give nothing at all. What opens at a number of pulls pays for the NEXT gacha, at best under 5,000 tickets. Then one saves up or buys: 200, 300 pulls." Done: Moon Pearls into rite tickets only from SVIP 4 (`Topup.swapSvip`,

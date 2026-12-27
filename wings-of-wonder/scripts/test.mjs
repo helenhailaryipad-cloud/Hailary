@@ -3145,28 +3145,42 @@ const w1=A.wild(s);if(A.tradeAll(s)!==18||A.wild(s)-w1!==18||A.copies(s,'gl:0')|
 s.album.l['pk:0']=30;s.album.c['pk:0']=1;if(A.trade(s,'pk:0')!==10)throw Error('pink spare');
 if(!valid(s)||A.valid({l:{},c:{},g:['zz']})||A.valid({l:{},c:{},m:[0,0]}))throw Error('collector saves');}`,context);
 console.log('PASS: Wonder Album Collector: one-time Set Reward and lasting bonus for a full set, milestones 3 / 7 / every set (Album Curator, Grand Collector, All Stats), spare copies past Lv. 30 into Wonder Cards');
-vm.runInContext(`{ // Nothing is passed between heroes (2026-12-27); what lay in the old warehouse or a parcel goes home, nothing lost, nothing twice
-const P=Pact,G=WonderGear,T=Date.UTC(2026,11,28,10);
-for(const k of ['send','offers','trade','whStore','whStoreEq','whStoreGear','whStoreCard','whStoreRt','giftPack','mayGive','giveSvip'])if(P[k]!==undefined)throw Error('Giving is gone: '+k);if(Patron.perks.give)throw Error('No giving perk');
-const mk=(name,p)=>{const s=defaults();normalizeAdventure(s);s.name=name;s.equipment=G.state(s);s.pact={...P.read(s),p,at:T,done:[0]};return s};
-const a=mk('REINA','hero1'),b=mk('Ragnar','hero0'),bow={template:'bow-t1',enhance:7,stars:0,gems:0},mount={k:'mount',i:2,t:5,q:2,e:7},mats=s=>({p:G.bagCount(s,'wingPlume'),t:G.bagCount(s,'petTreat'),m:s.equipment.materials.stone,e:s.equipment.items.length,g:CompUp.state(s).bag.length,a:s.rites?.auras?.moon||0});
-Rites.state(a,T).auras={moon:1};Rites.state(b,T).auras={moon:1};
-const r={active:0,slots:[{name:'REINA'},{name:'Ragnar'},null],
- post:{1:[{id:'wingPlume',n:12,from:'Reina',at:1}],0:[{id:'petTreat',n:4,from:'Ragnar',at:1}]},
- gift:{1:[{from:'Reina',slot:0,at:1,w:{it:{wingPlume:300},mt:{stone:9},g:[mount],eq:[bow],cd:{'gl:0':2},rt:{'aura:moon':2},log:[]}}]},
- wh:{'0-1':{it:{petTreat:50},g:[],eq:[bow],cd:{},rt:{},log:[{who:'Ragnar',what:'Pet Treat',n:50,out:false},{who:'Ragnar',what:'bow',n:1,out:false},{who:'Reina',what:'x',n:1,out:false}]}}};
-const A0=mats(a),B0=mats(b);if(!(P.homecoming(a,r,T)>0))throw Error('Something came home');
-let A=mats(a);if(A.p!==A0.p+312||A.m!==A0.m+9||A.e!==A0.e+1||A.g!==A0.g+1||A.t!==A0.t||A.a!==3||!Album.lv(a,'gl:0')||!valid(a))throw Error('Giver has it back '+JSON.stringify([A0,A]));
-if(r.gift||!r.wh||r.post[1]||!r.post[0])throw Error('Only her own');if(P.homecoming(a,r,T)!==0||mats(a).p!==A.p)throw Error('Once');
-r.active=1;P.homecoming(b,r,T);const B=mats(b);if(B.t!==B0.t+54||B.e!==B0.e+1||B.p!==B0.p||r.wh||r.post||r.gift||!valid(b))throw Error('The other hero too '+JSON.stringify([B0,B,r]));
-// with an AI friend it lay in the save; an old save with it still loads
-const c=mk('REINA','nyra');c.pact.wh={it:{wingPlume:3},g:[],log:[],ad:5};c.pact.ex={d:1,n:2,t:[0]};if(!valid(c))throw Error('Old save');const c0=G.bagCount(c,'wingPlume');P.homecoming(c,{active:0,slots:[{name:'REINA'}]},T);if(G.bagCount(c,'wingPlume')!==c0+3||c.pact.wh||c.pact.ex||!valid(c))throw Error('AI warehouse');
-// full equipment: the rest waits and comes when there is room
-const f=mk('REINA','hero1');while(f.equipment.items.length<G.gearMax-1)G.addDrop(f,1,'bow',1);const q={active:0,slots:[{name:'REINA'},{name:'Ragnar'}],gift:{1:[{from:'Reina',slot:0,at:1,w:{it:{},g:[],eq:[bow,bow,bow],cd:{},rt:{}}}]}};P.homecoming(f,q,T);
-if(f.equipment.items.length!==G.gearMax||q.gift[0][0].w.eq.length!==2||q.gift[1])throw Error('The rest waits');f.equipment.items.length-=5;P.homecoming(f,q,T);if(q.gift||f.equipment.items.length!==G.gearMax-3)throw Error('and comes');
-if(P.whClean({it:{nope:3,wingPlume:-1},eq:[{template:'nope'},{...bow,enhance:9999}],rt:{'wing:x':1},cd:{zz:1}}).eq.length)throw Error('Only real things');
-const z=defaults();z.test={m:'free',b:0,at:T};if(!P.testShut(z,T)||P.testShut(z,T+30*864e5)||P.testShut(defaults(),T))throw Error('Test end');}`,context);
-console.log('PASS: Nothing is passed between heroes; the old warehouse, parcels and gifts go back to their owner once');
+vm.runInContext(`{const P=Pact,s=defaults();normalizeAdventure(s);const T=Date.UTC(2026,11,17,10);
+s.patron={xp:Patron.svipSteps[P.giveSvip-1],vip:[],packs:[]};if(P.send(s,'wingPlume',1,T).ok)throw Error('no exchange without a friendship');
+s.pact={...P.read(s),p:'hero1',at:T,done:[0]};WonderGear.bagAdd(s,'wingPlume',30);WonderGear.bagAdd(s,'museCard0',1);
+if(P.send(s,'museCard0',1,T).ok||P.send(s,'wingPlume',99,T).ok)throw Error('blocked / too many');
+const r=P.send(s,'wingPlume',12,T);if(!r.ok||r.to!==1||WonderGear.bagCount(s,'wingPlume')!==18)throw Error('send');
+for(let k=0;k<4;k++)P.send(s,'wingPlume',1,T);if(P.send(s,'wingPlume',1,T).ok||!P.send(s,'wingPlume',1,T+864e5).ok)throw Error('parcels a day');
+const ro={active:1,slots:[]};P.postAdd(ro,1,{id:'wingPlume',n:12,from:'Reina',at:T});P.postAdd(ro,1,{id:'wingPlume',n:3,from:'Reina',at:T});const t=defaults();normalizeAdventure(t);const b0=WonderGear.bagCount(t,'wingPlume');
+if(P.post(ro,1).length!==1||P.postTake(t,ro,1).length!==1||WonderGear.bagCount(t,'wingPlume')-b0!==15||P.post(ro,1).length)throw Error('post');
+for(let d=0;d<40;d++){s.pact.p='nyra';for(const x of P.offers(s,T+d*864e5)){const a=P.exCost[x.want]*x.n,b=P.exCost[x.give]*x.m;if(!(a>0&&b>0)||b>a*1.6||a>b*1.6)throw Error('swap worth '+JSON.stringify(x))}}
+s.pact.p='nyra';const o=P.offers(s,T);if(o.length!==P.exTrades||JSON.stringify(o)!==JSON.stringify(P.offers(s,T+1000)))throw Error('offers seeded');
+WonderGear.bagAdd(s,o[0].want,o[0].n);const g0=WonderGear.bagCount(s,o[0].give),w0=WonderGear.bagCount(s,o[0].want);
+if(!P.trade(s,0,T).ok||P.trade(s,0,T).ok||WonderGear.bagCount(s,o[0].give)-g0!==o[0].m)throw Error('trade once');
+if(!valid(s)||P.valid({...s.pact,ex:{d:1,n:9,t:[]}}))throw Error('exchange save');}`,context);
+console.log('PASS: Friendship Exchange: parcels to her own hero (5 a UTC day, roster post, collect), no paid showpieces, seeded daily swaps with an AI friend once each');
+vm.runInContext(`{const P=Pact,s=defaults();normalizeAdventure(s);const T=Date.UTC(2026,11,17,10);
+// Friendship Warehouse: store from the bag and take back (any side), slots limit, no paid showpieces, companion gear keeps its stats
+s.patron={xp:Patron.svipSteps[P.giveSvip-1],vip:[],packs:[]};s.pact={...P.read(s),p:'hero1',at:T,done:[0]};const w=P.whEmpty();WonderGear.bagAdd(s,'wingPlume',30);WonderGear.bagAdd(s,'museCard0',1);
+if(P.whStore(s,w,'museCard0',1,'R').ok||P.whStore(s,w,'wingPlume',99,'R').ok||!P.whStore(s,w,'wingPlume',20,'R').ok||w.it.wingPlume!==20||WonderGear.bagCount(s,'wingPlume')!==10)throw Error('wh store');
+const t=defaults();normalizeAdventure(t);t.pact={...P.read(t),p:'hero0',at:T,done:[0]};const b0=WonderGear.bagCount(t,'wingPlume');if(!P.whTake(t,w,'wingPlume',15,'A').ok||WonderGear.bagCount(t,'wingPlume')-b0!==15||w.it.wingPlume!==5)throw Error('wh take');
+const v=CompUp.state(s);v.bag.push({u:++v.uid,k:'mount',i:2,t:5,q:2,e:7});const u=v.uid;if(!P.whStoreGear(s,w,u,'R').ok||v.bag.some(p=>p.u===u)||w.g.length!==1||w.g[0].u!==undefined)throw Error('wh gear in');if(P.whClean(w).g.length!==1)throw Error('wh gear kept');
+const tv=CompUp.state(t);if(!P.whTakeGear(t,w,0,'A').ok||!tv.bag.some(p=>p.k==='mount'&&p.e===7&&p.t===5&&p.u===tv.uid)||w.g.length)throw Error('wh gear out');
+const full=P.whEmpty();P.exPool.forEach((id,k)=>{full.it[id]=1});while(P.whSlots(full)<P.whMax)full.g.push({k:'elf',i:0,t:1,q:0,e:0});WonderGear.bagAdd(s,'petTreat',5);delete full.it.petTreat;full.g.push({k:'elf',i:0,t:1,q:0,e:0});
+if(P.whSlots(full)<P.whMax||P.whStore(s,full,'petTreat',1,'R').ok)throw Error('wh full');
+// an AI friend leaves daily gifts once a day; the warehouse validates in the save
+s.pact.p='nyra';const a=P.whAi(s,P.whEmpty(),'Nyra',T);const n1=Object.values(a.it).reduce((x,y)=>x+y,0);P.whAi(s,a,'Nyra',T+3600e3);if(!n1||Object.values(a.it).reduce((x,y)=>x+y,0)!==n1||!a.log.length)throw Error('wh gifts');
+s.pact.wh=P.whClean(a);if(!valid(s))throw Error('wh save');const old={it:{wingPlume:3},g:[],log:[]};s.pact.wh=old;if(!valid(s))throw Error('wh save without cards');s.pact.wh=P.whClean(a);
+// Wonder Album card copies travel (pink paid cards are bound); the receiver gets the card or more copies
+s.pact.p='hero1';Album.add(s,'gl:0',4);const c0=Album.copies(s,'gl:0'),cw=P.whEmpty();if(!P.whStoreCard(s,cw,'gl:0',2,'R').ok||Album.copies(s,'gl:0')!==c0-2||cw.cd['gl:0']!==2||P.whStoreCard(s,cw,'pk:0',1,'R').ok)throw Error('wh cards in');
+if(!P.whTakeCard(t,cw,'gl:0',2,'A').ok||!Album.lv(t,'gl:0')||P.whClean(cw).cd['gl:0'])throw Error('wh cards out');
+// Star Rites spare copies: auras, UR skins, Moonwell set wings travel and count as won copies; the first copy and grand prizes stay
+const rv=Rites.state(s,T);rv.auras={moon:3};const sk=Object.values(Rites.skinsBy).flat().find(k=>!k.grand);rv.sk={[sk.id]:2};s.reinaFashion={...(s.reinaFashion||{}),wingSkins:['fashion-wing-33','fashion-wing-28']};rv.wc={'fashion-wing-33':2,'fashion-wing-28':3};
+const rw=P.whEmpty();if(P.whRtSpare(s,'aura:moon')!==2||P.whStoreRt(s,rw,'aura:moon',3,'R').ok||!P.whStoreRt(s,rw,'aura:moon',2,'R').ok||rv.auras.moon!==1)throw Error('wh aura in');
+if(!P.whStoreRt(s,rw,'skin:'+sk.id,1,'R').ok||rv.sk[sk.id]!==1||!P.whStoreRt(s,rw,'wing:fashion-wing-33',2,'R').ok||rv.wc['fashion-wing-33'])throw Error('wh skin / wings in');
+if(P.whRtOk('wing:fashion-wing-28')||P.whStoreRt(s,rw,'wing:fashion-wing-28',1,'R').ok||P.whRtOk('skin:hoarddrake'))throw Error('grand prizes bound');
+Rites.state(t,T);if(!P.whTakeAll(t,rw,'A')||Rites.auraTier(t,'moon')<1||t.rites.auras.moon!==2||!(t.reinaFashion?.wingSkins||[]).includes('fashion-wing-33')||t.rites.wc['fashion-wing-33']!==1||t.rites.sk[sk.id]!==1||P.whSlots(rw))throw Error('wh rites out');s.pact.wh.it.museCard0=1;if(valid(s))throw Error('wh blocked item');delete s.pact.wh.it.museCard0;}`,context);
+console.log('PASS: Friendship Warehouse: a shared store of the pair (items and companion gear in and out, 50 slots, no paid showpieces), daily gifts from an AI friend');
 vm.runInContext(`{let seed=7;const rng=()=>{seed=(Math.imul(seed,1103515245)+12345)>>>0;return seed/4294967296};
 // Bloom Blocks: a full row bursts, the tray refills when empty, a run ends only when nothing fits, scores and rewards by score
 const B=Blocks,g=B.create(rng);for(let c=0;c<8;c++)g.grid[c]=0;const one=B.shapes.findIndex(x=>x.c.length===1);g.tray=[{s:one,k:2},{s:one,k:1},null];
@@ -3752,6 +3766,31 @@ vm.runInContext(`{ // Pet Siege, Resource Realms and Star Duel never lead into a
  S.siege.today={attacks:1,breaks:1,pts:110};const m2=Marks.siege();if(m2.at||!m2.quest)throw Error('Quests done: only the claim is left');S.siege.qdone=['attack','break','points'];const m3=Marks.siege();if(m3.quest||m3.at||m3.point)throw Error('Clean');
  for(let c=0;c<5;c++)for(let s=0;s<5;s++)S.siege.hp[c+':'+s]=0;if(NextTask.doable(S,{id:'siege'}))throw Error('Nothing left to besiege');
  console.log('PASS: Star Duel, Resource Realms and Pet Siege: every match can be fought, the group stage is in reach, only possible realms and one siege target are marked.');
+}`,context);
+vm.runInContext(`{ // Friendship Warehouse: equipment, clear reasons, Give everything (2026-12-26)
+ const P=Pact,G=WonderGear,s=defaults(),now=Date.now();s.pact={p:'hero1',at:now,done:[0],chest:0,coin:0,own:{},wk:0,b:{},ann:0};
+ const e=G.state(s);s.equipment=e;const x=G.addDrop(s,5,'bow',3);x.enhance=7;const w=P.whEmpty(),worn=e.equipped.bow;
+ // sharing needs SVIP giveSvip (2026-12-27): below it nothing can be put in
+ const open=Patron.svipSteps[P.giveSvip-1];for(const xp of [undefined,1600,open-1]){if(xp)s.patron={xp,vip:[],packs:[]};WonderGear.bagAdd(s,'wingPlume',9);if(P.mayGive(s)||P.whStore(s,w,'wingPlume',1,'R').ok||P.whStoreEq(s,w,x.uid,'R').ok||P.whStoreGear(s,w,1,'R').ok||P.send(s,'wingPlume',1).ok||!P.whStore(s,w,'wingPlume',1,'R').why.includes('SVIP '+P.giveSvip)||P.whSlots(w))throw Error('Giving without SVIP '+xp)}
+ {const w0=P.whEmpty();w0.it.wingPlume=2;if(!P.whTake(s,w0,'wingPlume',2,'R').ok)throw Error('Taking')}
+ s.patron={xp:open,vip:[],packs:[]};if(!P.mayGive(s)||Patron.perks.give)throw Error('Sharing opens, and no perk line advertises it');
+ if(P.whStoreEq(s,w,worn,'R').ok)throw Error('Worn gear stays');if(!P.whStoreEq(s,w,x.uid,'R').ok||w.eq.length!==1||w.eq[0].uid!==undefined||e.items.some(i=>i.uid===x.uid))throw Error('Equipment in');
+ if(P.whClean(JSON.parse(JSON.stringify(w))).eq.length!==1||P.whClean({eq:[{template:'nope'},{...w.eq[0],enhance:9999}]}).eq.length)throw Error('Only real pieces');
+ const t=defaults();t.equipment=G.state(t);if(!P.whTakeEq(t,w,0,'A').ok||!t.equipment.items.some(i=>i.enhance===7&&i.template===x.template&&i.uid>0)||!valid(t))throw Error('Equipment out');
+ while(t.equipment.items.length<P.gearMax)G.addDrop(t,1,'bow',1);w.eq.push({template:'bow-t1',enhance:0,stars:0,gems:0});const full=P.whTakeEq(t,w,0,'A');if(full.ok||!full.why.includes(String(P.gearMax)))throw Error('Full equipment says why');
+ // everything in one go: nothing lost, bound items and gold stay
+ const a=defaults();a.gold=777;a.bag={wingPlume:300,petTreat:5,museCard0:2};a.vault={'i:wingPlume':20,'m:stone':9};const q=G.state(a);a.equipment=q;q.materials.stone=50;for(let k=0;k<30;k++)G.addDrop(a,4,'boots',2);const n0=q.items.length;
+ const cp=JSON.parse(JSON.stringify(a)),g=P.giftPack(a,false),c=P.giftCount(g);
+ if(g.it.wingPlume!==320||g.mt.stone!==59||a.bag.museCard0!==2||g.it.museCard0||a.gold!==777||c.eq!==n0-10||q.items.length!==10||!valid(a))throw Error('Give everything '+JSON.stringify(c));
+ const gw=P.giftPack(cp,true);if(gw.eq.length<c.eq||!valid(cp))throw Error('With the worn gear');
+ const r={active:0,slots:[{},{},null],gift:{1:[{from:'Summer',slot:0,at:1,w:JSON.parse(JSON.stringify(g))}]}},box=P.gifts(r,1);if(box.length!==1||P.gifts(r,0).length)throw Error('Parcel');
+ const b=defaults();b.equipment=G.state(b);const p0=G.bagCount(b,'wingPlume'),m0=b.equipment.materials.stone,h0=b.equipment.items.length;if(P.giftTake(b,box[0].w)!==0||G.bagCount(b,'wingPlume')!==p0+320||b.equipment.materials.stone!==m0+59||b.equipment.items.length!==h0+c.eq||!valid(b))throw Error('Collected');
+ const f=defaults();f.equipment=G.state(f);while(f.equipment.items.length<G.gearMax-5)G.addDrop(f,1,'bow',1);const w2=JSON.parse(JSON.stringify(g)),left=P.giftTake(f,w2);if(f.equipment.items.length!==G.gearMax||w2.eq.length!==c.eq-5||left!==w2.eq.length||G.bagCount(f,'wingPlume')<320)throw Error('What does not fit waits');
+ // the comparison test keeps heroes apart for thirty days, then it opens by itself
+ const z=defaults();z.test={m:'free',b:0,at:now};if(!P.testShut(z,now)||P.testShut(z,now+30*864e5)||P.testShut(defaults(),now))throw Error('Test end');
+ // ending a friendship with a very full warehouse never overflows the mail box
+ const y=defaults(),big=P.whEmpty();for(const it of G.bagItems.filter(i=>P.exOk(i.id)).slice(0,60))big.it[it.id]=3;const id0=Object.keys(big.it)[0],had=G.bagCount(y,id0),ret=P.whReturn(y,big);if(ret.letters.length||G.bagCount(y,id0)!==had+3)throw Error('Straight into the bag');
+ console.log('PASS: Friendship Warehouse holds equipment, says why it refuses, and Give everything moves a whole bag without losing a thing.');
 }`,context);
 vm.runInContext(`{ // Full bags never swallow a better piece; pets keep growing (2026-12-26)
  const G=WonderGear,C=CompUp,s=defaults(),v=C.state(s);
