@@ -624,7 +624,7 @@ function cityCraft(){
 }
 // ---- Summon room: Basic and Advanced wells, the Mark Shop and the Summon Festival (rules: WonderGear.summon*) --------
 let summonPage='Basic',summonSkip=false,markFilter='All';
-function summonArtVars(){const root=document.documentElement;if(!root?.style?.setProperty||root.style.getPropertyValue('--sum-icons'))return;root.style.setProperty('--sum-icons','url("'+artPath('comp-summon-icons')+'")')}
+function summonArtVars(){const root=document.documentElement;if(!root?.style?.setProperty||root.style.getPropertyValue('--sum-icons'))return;root.style.setProperty('--sum-icons','url("'+artPath('comp-summon-icons')+'")');root.style.setProperty('--scn-star','url("'+artPath('comp-summon-star')+'")')}
 // 0 Star Orb, 1 Rare Mark, 2 Epic Mark, 3 Royal Mark, 4 Festival token, 5 level card
 const sumIcon=n=>'<i class="sum-ico" style="background-position:'+(n%3)/2*100+'% '+Math.floor(n/3)*100+'%"></i>';
 const markIcon=key=>sumIcon(1+'res'.indexOf(key));
@@ -665,7 +665,6 @@ function featOdds(){
 function featPage(top,nav,v){
  const r=WonderGear,f=r.featRules,now=Date.now(),p=r.familiars.find(x=>x.id===r.featPet(now)),next=r.featPet(now,1),fe=v.feat,well=r.summonWells.featured;
  const pts=Math.min(fe.pts,f.spark),ready=!fe.took&&fe.pts>=f.spark,until=new Date(r.featEnds(now)).toLocaleDateString('en-GB',{weekday:'long',timeZone:'UTC'});
- const draw=n=>{const pay=r.summonPay(S,'featured',n);return `<button class="well-draw-${n}" onclick="summonDo('featured',${n})" ${pay?'':'disabled'}>${denPlain}<b>Draw ×${n}</b><small>${fmt(n*well.unit)}${uiIcon('prism')} or ${n}${sumIcon(0)}</small></button>`};
  const owned=S.owned.includes(p.id),sh=r.petShards(S,p.id);
  if(!featTimer&&typeof setInterval==='function')featTimer=setInterval(featTick,1000);
  return `<section class="satchel well well-feat">
@@ -679,9 +678,15 @@ function featPage(top,nav,v){
   <p class="feat-odds">Super Rare ${Math.round(well.odds[2][1]*100)}% · half of them ${esc(p.name)} · Epic ${Math.round(well.odds[1][1]*100)}% · Rare ${Math.round(well.odds[0][1]*100)}%</p>
  </div>
  <div class="feat-spark"><span>Spark</span><i><u style="width:${pts/f.spark*100}%"></u><em>${fe.pts} / ${f.spark}</em></i>${fe.took?'<em class="feat-took">Claimed ✓</em>':`<button class="feat-claim" onclick="featTake()" ${ready?'':'disabled'}>${denPlain}${ready?'Claim':'Claim at '+f.spark}</button>`}<small>${fe.took?'Taken this week. A new spark starts on Monday.':'At '+f.spark+' points take '+r.petShardNeed+' '+esc(p.name)+' shards, once a week.'}</small></div>
- <div class="well-draw">${draw(1)}${draw(10)}<button class="well-skip" aria-pressed="${summonSkip}" onclick="summonSkipToggle()">${denPlain}<i></i>Skip</button></div>
+ ${sumConsole('featured')}
  <div class="feat-next">${petCard(next,"toast('Featured from next Monday.')",'Next week')}<p><small>Next week</small><b>${esc(r.familiars.find(x=>x.id===next).name)}</b><span>from Monday 00:00 UTC</span></p></div>
  ${nav}</section>`;
+}
+// The winged console (2026-12-27): one picture with two faces, the words stand on them. Wood and ivy = Basic, gold wings and violet enamel = Advanced, Featured.
+function sumConsole(kind){
+ const r=WonderGear,well=r.summonWells[kind],basic=kind==='basic',look=basic?'wood':'wing',ph=(document.querySelector('#stage')?.clientWidth||900)<=560;
+ const face=n=>`<button class="scn-face scn-x${n}" onclick="summonDo('${kind}',${n})" ${r.summonPay(S,kind,n)?'':'disabled'}>${denPlain}<b>Draw ×${n}</b><small>${fmt(n*well.unit)}${basic?uiIcon('pearl'):uiIcon('prism')} or ${n}${basic?bagIcon('wish'):sumIcon(0)}</small></button>`;
+ return `<div class="scn-dock"><div class="scn scn-${look} ${ph?'narrow':'wide'}"><img src="${artPath('comp-summon-'+look+(ph?'-narrow':'-wide'))}" alt="" draggable="false">${face(1)}${face(10)}</div><button class="scn-skip ${look}" aria-pressed="${summonSkip}" onclick="summonSkipToggle()">${denPlain}<i></i>Skip</button></div>`;
 }
 function summonSkipToggle(){summonSkip=!summonSkip;citySummon()}
 function summonOdds(kind){
@@ -718,17 +723,16 @@ function citySummon(){
  if(summonPage==='Featured'){$('#main').innerHTML=featPage(top('Featured',sumChip(sumIcon(0),v.orbs,'Star Orbs')+prisms),nav,v);return}
  if(summonPage==='Basic'||summonPage==='Advanced'){
   const basic=summonPage==='Basic',kind=basic?'basic':'advanced',well=r.summonWells[kind];
-  const draw=n=>{const pay=r.summonPay(S,kind,n);return `<button class="well-draw-${n}" onclick="summonDo('${kind}',${n})" ${pay?'':'disabled'}>${denPlain}<b>Draw ×${n}</b><small>${fmt(n*well.unit)}${basic?uiIcon('pearl'):uiIcon('prism')} or ${n}${basic?bagIcon('wish'):sumIcon(0)}</small></button>`};
-  const crowd=basic?[sr[0],...['Epic','Rare'].map((rarity,i)=>r.familiars.filter(p=>p.rarity===rarity)[i*2])]:sr.slice(0,3);
+  // Basic shows simple pets, Advanced the rarest ones: middle, left, right (owner's choice 2026-12-27)
+  const crowd=(basic?['d6','d10','d5']:['d43','d42','d40']).map(id=>r.familiars.find(p=>p.id===id));
   const stage=basic
    ?`<div class="well-crowd">${crowd.map((p,i)=>`<img class="crowd-${i}" src="${petPicture(p)}" alt="${esc(p.name)}">`).join('')}</div>`
    :`<button class="well-shop" onclick="summonGo('Shop')">${denPlain}${markIcon('s')}Mark Shop</button><div class="well-orbs">${crowd.map((p,i)=>`<span class="orb-${i}"><img src="${petPicture(p)}" alt="${esc(p.name)}"></span>`).join('')}</div>
-    <div class="well-level"><span>Summon Level: <b>${lv.level}</b></span><i><u style="width:${lv.into/lv.need*100}%"></u><em>${lv.max?'max':lv.into+' / '+lv.need}</em></i><span class="well-card">${sumIcon(5)}<b>${lv.level}</b></span>
-     <p>For sure: <b class="hot">Super Rare</b> in ${r.summonPity.top-v.pityS} · <b class="warm">Epic</b> in ${r.summonPity.epic-v.pityE}</p></div>`;
+    <div class="scn-level"><b>Summon Level ${lv.level}</b><span class="scn-stars" role="img" aria-label="${lv.max?'highest level':lv.into+' of '+lv.need+' draws to the next level'}">${Array.from({length:10},(_,i)=>`<i class="${lv.max||i<Math.floor(lv.into/lv.need*10)?'lit':''}"></i>`).join('')}</span><em><b class="hot">Super Rare</b> in ${r.summonPity.top-v.pityS}</em></div>`;
   $('#main').innerHTML=`<section class="satchel well well-${kind}" style="background-image:url('${artPath(basic?'comp-summon-glade':'comp-summon-oracle')}')">
   ${top(basic?'Basic Summon':'Advanced Summon',(basic?sumChip(bagIcon('wish'),r.bagCount(S,'wish'),'Wish Tickets'):sumChip(sumIcon(0),v.orbs,'Star Orbs'))+wishes+prisms)}
   <div class="well-stage"><button class="maw-help" aria-label="Chances" onclick="summonOdds('${kind}')">${denPlain}?</button>${stage}</div>
-  <div class="well-draw">${draw(1)}${draw(10)}<button class="well-skip" aria-pressed="${summonSkip}" onclick="summonSkipToggle()">${denPlain}<i></i>Skip</button></div>
+  ${sumConsole(kind)}
   ${nav}</section>`;
   return;
  }

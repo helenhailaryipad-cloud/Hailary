@@ -50,7 +50,7 @@ vm.runInContext(fs.readFileSync('src/pact.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/tierup.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/cloudhunt.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/cloudmodes.js','utf8'),context);
-vm.runInContext(fs.readFileSync('src/cloudfight.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/cloudfight.js','utf8'),context);vm.runInContext(fs.readFileSync('src/stagefight.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/petevo.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/wingup.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/wingroom.js','utf8'),context);
@@ -2160,7 +2160,7 @@ vm.runInContext(`
  // The room: Home > Summon opens it; four pages; the Pets room's own Summon page uses the same rule.
  if(!cityGroups.flat().some(x=>x[1]==='Summon'&&x[2]==='citySummon'))throw Error('Home Summon icon');
  S=defaults();S.pearls=2400;summonPage='Basic';openScreen('citySummon');let html=$('#main').innerHTML;
- if(!html.includes('Basic Summon')||!html.includes("summonDo('basic',10)")||!html.includes('well-skip'))throw Error('Basic page');
+ if(!html.includes('Basic Summon')||!html.includes("summonDo('basic',10)")||!html.includes('scn-skip')||!html.includes('scn-wood'))throw Error('Basic page');
  summonDo('basic',10);if(S.pearls!==400||!S.summon||r.summonState(S).gala.basic!==10||!$('#modalBody').innerHTML.includes('Basic Summon')||!$('#modalBody').innerHTML.includes('sum-reveal'))throw Error('Draw from the room');
  summonSkipToggle();summonDo('basic',1);if($('#modalBody').innerHTML.includes('sum-reveal')||S.pearls!==200)throw Error('Skip');
  summonGo('Gala');html=$('#main').innerHTML;if(!html.includes('galaTake(0)')||!html.includes('80 Basic summons')||!html.includes('mile'))throw Error('Festival page');
@@ -4067,3 +4067,12 @@ vm.runInContext(`{
  S=defaults();v=Y.state(S,Date.now(),['nyra','kael','pip','vesper']);v.own={armchair:1,lamp:1,rug:1};for(const id of ['armchair','lamp','rug'])Y.place(S,id,500,700);screen='yard';ydEnter();if(!ydGuestOn||!$('#main').innerHTML.includes('yd-guest'))throw Error('Guest comes');
  const g=S.gold;ydGreet();ydGreet();if(S.gold<=g||S.yard.g!==1)throw Error('Greeted once');ydGuestOn=0;ydGuestGone=true;showYard();if($('#main').innerHTML.includes('yd-guest'))throw Error('Guest gone');ydEnter();if($('#main').innerHTML.includes('yd-guest'))throw Error('Not twice a day');ydLeave();S=defaults();
 }`,context);console.log('PASS Holiday furniture, and the guest who goes home');
+vm.runInContext(`{
+ // Challenge stages are fought (2026-12-27): guard, then the stage's boss, never lost, paid once, about ten seconds, no Skip on the map
+ for(const [lv,cl,again] of [[12,0,false],[300,12,false],[60,2,true]]){stopGame();S=defaults();S.tut={d:1};S.xp=WonderProgress.xpAt(lv);S.exploreCleared=cl;screen='cityExplore';cityExplore();if($('#main').innerHTML.includes('Skip'))throw Error('No Skip in Challenge');
+  const idx=again?cl-1:cl,g0=S.gold;stgStart(idx,again,false);if(game.mode!=='stage'||!game.auto||game.stage!==1||game.enemy.boss)throw Error('Stage fight starts with the guard');
+  let t=0,boss=0;while(!game.ended&&t<40){updateBattle(1/30);t+=1/30;if(game.stage===2&&!boss){boss=t;if(game.enemy.name!==BOSS_NAMES[exploreBosses[idx%9]]||game.crawl.exitReady)throw Error('The boss follows at once')}if(game.hp<game.maxhp*.2)throw Error('She cannot lose')}
+  if(!game.won||t<9||t>19||boss<2||boss>7)throw Error('Stage fight takes '+t.toFixed(1)+' s, boss at '+boss.toFixed(1));
+  if(S.exploreCleared!==(again?cl:cl+1)&&!(again&&!game.stageRun.pay))throw Error('Stage paid');const s1=S.exploreCleared,g1=S.gold;endBattle(true);stgLeave();if(S.exploreCleared!==s1||S.gold!==g1||screen!=='cityExplore'||!again&&g1<=g0||!valid(S))throw Error('Paid once')}
+ stopGame();S=defaults();S.tut={d:1};S.xp=WonderProgress.xpAt(60);screen='cityExplore';stgStart(0,false,true);updateBattle(.1);stgLeave();if(S.exploreCleared||screen!=='cityExplore')throw Error('Leaving in the middle clears nothing');stopGame();
+}`,context);console.log('PASS Challenge stages are fought: guard, boss, paid once');

@@ -17,3 +17,6 @@ for n, side in [('flag', 384), ('boss', 384), ('gate', 384), ('chest', 384), ('p
     a = np.array(Image.open(SRC/f'{n}.webp').convert('RGBA')); a[a[..., 3] < 16] = 0; im = Image.fromarray(a); im = im.crop(im.getbbox())
     f = side/max(im.size); im = im.resize((round(im.width*f), round(im.height*f)), Image.Resampling.LANCZOS)
     im.save(OUT/f'challenge-{n}.webp', quality=95, method=6); print(n, im.size, (OUT/f'challenge-{n}.webp').stat().st_size)
+# The clearings the stages are fought on (stgScene in src/stagefight.js: the ring stands at 44 % of the height in all four).
+for t in ('blossom', 'frost', 'amber', 'moon'):
+    Image.open(SRC/f'arena-{t}.webp').convert('RGB').save(OUT/f'challenge-arena-{t}.webp', quality=92, method=6)
