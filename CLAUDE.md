@@ -7186,3 +7186,9 @@ She circled "Select All" far left and "Delete / Claim" far right: one row of 560
   (2 / 6 / 12 px) + a faint round light behind (150%), on the left and right columns (`.city-left-events`, `.city-extra`), still; CSS "Home icons in a soft white light" at the end of `stage.css`. No tiles, no discs.
 - Marks measure the DRAWN picture, not its box (`markSpot`, object-fit contain): in Safari an `img` with `width:100%` inside a shrink-to-fit button is as wide as the whole row, Chromium does not show it (user photo: the Claim chest's flame stood
   far to the right). RULE: a picture button gets its own size (`aspect-ratio` + height), never its size from the picture inside.
+
+## Guardian Hunt is one hall (user, 2026-12-27)
+"These dungeons are the base of the game ... three halls, scroll, button, again: 30 bosses a day take over an hour; one hall is enough." A guardian for energy starts straight at its boss (`startBattle` kind 'dungeon': `stage` 2, no doors, no padlock, the
+card lists only the boss). Measured on Auto: 66 -> 21 s a fight; 15 guardians with their windows ~19 -> ~7 min, 30 ~37 -> ~14. Same prize, same energy, same number a day, same difficulty (win rates of strong and weak heroes unchanged). A lost fight
+pays by the share of health fought down. The first fight of a new hero ~15 s (`AUTO_FIRST_MIN` 14, `FIRST_FIGHT_HP` .7). The EXP Forest (twice a day) keeps its three halls. Notes above about three halls in Guardian Hunt are outdated.
+- Open (told her): the Secret Shop deal is only 50 energy for 28 prisms about every third day; 300 energy at the usual price cost 1,800 prisms while the last three wheel fields (20 / 25 / 30 kills, SVIP 4 / 5 / 6) give back 264.

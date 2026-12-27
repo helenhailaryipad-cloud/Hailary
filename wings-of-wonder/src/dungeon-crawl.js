@@ -283,7 +283,7 @@ return false;}
 // (the boss hall AUTO_BOSS_MIN): until then the guardian cannot drop below the share of its health the clock allows,
 // so a strong Reina still sees a real fight. A tap on the floor takes the wheel for AUTO_HOLD seconds.
 // The very first guardian of a new hero (beginner tips running, no win yet) takes AUTO_FIRST_MIN a hall, so the first fight is short.
-const AUTO_FIRST_MIN=7,AUTO_HEAL_AT=.45,AUTO_HALL_MIN=20,AUTO_BOSS_MIN=20,AUTO_HOLD=2.5,AUTO_KEY='wow-auto-fight';
+const AUTO_FIRST_MIN=14,AUTO_HEAL_AT=.45,AUTO_HALL_MIN=20,AUTO_BOSS_MIN=20,AUTO_HOLD=2.5,AUTO_KEY='wow-auto-fight';
 function autoFightOn(){try{return localStorage.getItem(AUTO_KEY)==='1'}catch{return false}}
 function autoFightToggle(){const g=game;if(!g?.crawl)return;g.auto=!g.auto;if(g.auto&&g.crawl.engaged&&g.enemy&&g.mode!=='cloud'&&g.mode!=='wboss')g.crawl.engagedAt=g.crawl.roomTime-(1-g.enemy.hp/g.enemy.maxhp)*(g.enemy.boss?AUTO_BOSS_MIN:AUTO_HALL_MIN);if(g.mode!=='cloud'&&g.mode!=='wboss')try{localStorage.setItem(AUTO_KEY,g.auto?'1':'0')}catch{}battleLog(g.auto?'Auto battle on: '+(S.name||'REINA')+' fights on '+(typeof heroWord==='function'?heroWord('own'):'her own')+'.':'Auto battle off: you are in control.');autoButton(g);battleHUD()}
 function autoButton(g){const b=$('#skillAuto');if(!b)return;hudAttr(b,'aria-pressed',String(!!g.auto));const ca=b.closest?.('.crawl-actions');if(ca)hudCls(ca,'is-auto',!!g.auto);paintGameHTML('#skillAuto',`<img class="auto-art" src="${artPath('tool-auto')}" alt=""><span class="auto-dot"></span><strong>Auto</strong><small>${g.auto?'On':'Off'}</small>`)}
@@ -350,10 +350,10 @@ function crawlHUD(g){const a=g.crawl;if(!a)return;const buttons=$('#crawlCombatB
 crawlList(g);crawlInfo(g);const route=$('#dungeonRoute');if(route)paintGameHTML('#dungeonRoute',CRAWL_ROOMS.map((label,i)=>`<span class="${i===g.stage?'current':i<g.stage?'cleared':''}">${i<g.stage?uiIcon('check'):i+1} ${label}</span>`).join('<b>›</b>'));const objective=$('#dungeonObjective');if(objective)hudText(objective,g.ended?(g.won?'Boss defeated! Your treasure is ready.':'Retreat, upgrade and try again.'):a.exitReady?'Hall cleared! Tap the glowing arrow on the right.':g.stage===2?'Final boss: '+g.enemy.name+' · Dodge the incoming strike!':a.engaged?'Defeat the guardian to open the next hall.':'Explore the hall. Tap the floor to guide REINA.');}
 // Boss List beside the skill wheel (the reference's fight shows its bosses and the energy): the three halls of this run
 // with their guardians (Defeated / Fighting / Hall n) and, in Guardian Hunt, the energy chip.
-function crawlList(g){if(!$('#crawlList')||g.mode==='stage')return;if(g.mode==='cloud'){cloudCrawlList(g);return}if(g.mode==='wboss'){rallyList(g);return}const rows=CRAWL_ROOMS.map((label,i)=>{const done=i<g.stage||i===g.stage&&(g.enemy.hp<=0||g.crawl.exitReady),st=done?'done':i===g.stage?'now':'next',name=g.dungeon?.enemy?.[i]||label;
- return `<div class="cl-row ${st}"><b>${i===2?'Boss · ':''}${name}</b><span>${st==='done'?'Defeated':st==='now'?'Fighting':'<u>Hall </u>'+(i+1)}</span></div>`}).join('');
+function crawlList(g){if(!$('#crawlList')||g.mode==='stage')return;if(g.mode==='cloud'){cloudCrawlList(g);return}if(g.mode==='wboss'){rallyList(g);return}const rows=CRAWL_ROOMS.map((label,i)=>{if(g.mode==='dungeon'&&i<2)return '';const done=i<g.stage||i===g.stage&&(g.enemy.hp<=0||g.crawl.exitReady),st=done?'done':i===g.stage?'now':'next',name=g.dungeon?.enemy?.[i]||label;
+ return `<div class="cl-row ${st}"><b>${i===2&&g.mode!=='dungeon'?'Boss · ':''}${name}</b><span>${st==='done'?'Defeated':st==='now'?'Fighting':'<u>Hall </u>'+(i+1)}</span></div>`}).join('');
  const en=g.mode==='dungeon'&&typeof energyChip==='function'&&typeof S!=='undefined'&&S.adventure?`<div class="cl-en"><span>Energy</span>${energyChip()}</div>`:'';
- paintGameHTML('#crawlList',`<div class="cl-head">Boss List</div>${rows}${en}`)}
+ paintGameHTML('#crawlList',`<div class="cl-head">${g.mode==='dungeon'?'Boss':'Boss List'}</div>${rows}${en}`)}
 // Info under the fight (user 2026-12-11: "besides the fight we have no chat and no information"): the day's task for this
 // kind of fight (Daily Must-Do row with its count, tap = nothing while fighting) and the latest Globe chat lines; a tap on
 // the chat opens the chat sheet over the hall (the fight goes on). Refreshed every CRAWL_INFO_MS.
@@ -390,7 +390,7 @@ if(a.exitReady){
   c.shadowColor='#ffcf60';
   c.shadowBlur=motionAllowed()?12+3*Math.sin(g.clock*3):12;
 }
-if(g.mode!=='cloud'&&g.mode!=='wboss'&&g.mode!=='stage')drawAtlasIcon(c,a.exitReady?'play':'lock',649,316,62);
+if(g.mode!=='dungeon'&&g.mode!=='cloud'&&g.mode!=='wboss'&&g.mode!=='stage')drawAtlasIcon(c,a.exitReady?'play':'lock',649,316,62);
 c.restore();
 
 if(g.enemy.hp>0){crawlSpot(c,e.x,e.y+4,g.enemy.boss?120:86,g.enemy.boss?'255,120,90':'255,210,140');c.save();c.shadowColor='rgba(255,250,235,.95)';c.shadowBlur=CRAWL_RIM;c.translate(e.x,e.y);c.scale(g.enemy.boss?.88:.68,g.enemy.boss?.88:.68);c.translate(-520,-290);drawDungeonCreature(c,{...g,clock:motionAllowed()?g.clock:0});c.restore();}if(g.mode==='wboss'&&typeof drawRallyAllies==='function')drawRallyAllies(c,g,e);

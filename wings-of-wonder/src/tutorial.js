@@ -11,7 +11,7 @@ const Tutorial = {
     { id: 'hunt', done: (s, b) => (s.dungeonWins || 0) > b.w, at: {
       home: ['.city-jobs button[onclick*="dungeons"]', 'Hello, {name}! I am Flick. Guardians threaten the sky isles. Tap Hunting to face your first one.'],
       dungeons: ['.rl-go', 'The Try-out guardian is free once a day. Tap Proceed Now.'],
-      dungeon: ['#skillAuto:not(.on):not([aria-pressed="true"])', 'Tap Auto: you fight by yourself and use your skills in turn.', 'Watch the fight! Beat the guardian and walk through the golden door.'] } },
+      dungeon: ['#skillAuto:not(.on):not([aria-pressed="true"])', 'Tap Auto: you fight by yourself and use your skills in turn.', 'Watch the fight! Beat the guardian and take the treasure.'] } },
     { id: 'back', done: (s, b, scr) => scr === 'home', at: {
       dungeon: ['#resultCard .wr-buttons button:last-child', 'Victory! Gold, gear and a chest went into your bag. Tap Guardian Hunt.'],
       dungeons: ['[data-back]', 'Now back home: tap the winged cross.'] } },

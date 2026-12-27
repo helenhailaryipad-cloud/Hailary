@@ -310,9 +310,9 @@ launchBattle('dungeon','frost');if(game?.running)throw Error('Locked boss entere
 S.xp=WonderProgress.xpAt(50);launchBattle('dungeon','frost');
 if(game?.source!=='frost'||bossEntryButton(frostGate).includes('disabled'))throw Error('Boss failed to unlock');
 stopGame();S.xp=1500;launchBattle('dungeon','mistwood');gamePaused=true;const cd=game.burstCD;battleSkill('burst');if(game.burstCD!==cd)throw Error('Paused skill executed');gamePaused=false;
-const dungeonRun=game;for(let i=0;i<12000&&!dungeonRun.ended;i++){if(game.crawl?.exitReady)walkDungeon();battleSkill('burst');if(!game)break;if(game.hp<game.maxhp*.72)battleSkill('heal');if(game.telegraph>0&&game.telegraph<.65)battleSkill('dodge');updateBattle(1/60)}if(!dungeonRun.ended||!dungeonRun.won||!dungeonRun.victoryAt||!dungeonRun.prize||dungeonRun.cleared!==3||S.dungeonWins!==1)throw Error('Dungeon cannot be cleared (victory shown in the hall, prize kept)');const dg=S.gold;endBattle(true);if(S.gold!==dg)throw Error('Dungeon duplicated reward');
+const dungeonRun=game;for(let i=0;i<12000&&!dungeonRun.ended;i++){if(game.crawl?.exitReady)walkDungeon();battleSkill('burst');if(!game)break;if(game.hp<game.maxhp*.72)battleSkill('heal');if(game.telegraph>0&&game.telegraph<.65)battleSkill('dodge');updateBattle(1/60)}if(!dungeonRun.ended||!dungeonRun.won||!dungeonRun.victoryAt||!dungeonRun.prize||dungeonRun.cleared!==1||S.dungeonWins!==1)throw Error('Dungeon cannot be cleared (victory shown in the hall, prize kept)');const dg=S.gold;endBattle(true);if(S.gold!==dg)throw Error('Dungeon duplicated reward');
 launchBattle('spar','pip');game.enemy.hp=1;battleDamage(100);if(!game.won||S.sparWins!==1)throw Error('AI spar does not complete');const sg=S.gold;endBattle(true);if(S.gold!==sg)throw Error('Spar duplicated reward');
-launchBattle('dungeon','moonfall');game.cleared=1;const early=S.gold;finishEarly();if(S.gold!==early+60||!game.ended)throw Error('Dungeon finish routing');
+launchBattle('dungeon','moonfall');game.enemy.hp=Math.round(game.enemy.maxhp/2);const early=S.gold;finishEarly();if(S.gold!==early+60||!game.ended)throw Error('Dungeon finish routing');
 const oldSave=defaults();delete oldSave.dungeonWins;delete oldSave.sparWins;if(!valid(oldSave))throw Error('Old saves rejected');if(valid({...oldSave,dungeonWins:-1}))throw Error('Invalid dungeon wins accepted');
 `,context);
 
@@ -345,7 +345,9 @@ stopGame();S=defaults();launchBattle('dungeon','mistwood');game.stage=2;game.cle
 stopGame();S=defaults();launchBattle('dungeon','mistwood');game.cleared=1;endBattle(false);if(WonderAdventure.bossKills(S))throw Error('Loss counted a boss');
 `,context);
 vm.runInContext(`
-stopGame();S=defaults();launchBattle('dungeon','mistwood');const startX=game.crawl.hero.x;updateBattle(.2);if(game.crawl.hero.x<=startX)throw Error('Dungeon ranger does not walk');
+stopGame();S=defaults();launchBattle('dungeon','mistwood');if(game.stage!==2||!game.enemy.boss||game.enemy.name!==DUNGEONS[0].enemy[2])throw Error('Guardian Hunt starts at its boss: one hall');
+{const g=game;g.enemy.hp=Math.round(g.enemy.maxhp*.5);endBattle(false);if(g.cleared!==1)throw Error('A lost fight pays for what was fought down')}stopGame();S=defaults();launchBattle('dungeon','mistwood');
+game.stage=0;crawlRoom(game);battleEnemy();const startX=game.crawl.hero.x;updateBattle(.2);if(game.crawl.hero.x<=startX)throw Error('Dungeon ranger does not walk');
 moveRanger(999,-999);if(game.crawl.hero.tx!==640||game.crawl.hero.ty!==HERO_TOP)throw Error('Movement escapes room bounds');
 const h=game.crawl.hero;h.x=638;h.y=316;h.tx=h.x;h.ty=h.y;updateBattle(.01);if(game.stage!==0)throw Error('Locked door skipped guardian');
 h.x=280;h.tx=280;battleDamage(999999);if(!game.crawl.exitReady||game.ended||S.adventure?.pending)throw Error('Guardian should open door without boss reward');
