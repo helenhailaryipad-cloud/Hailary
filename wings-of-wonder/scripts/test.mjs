@@ -162,7 +162,7 @@ vm.runInContext(`{const G=Garden,s=defaults(),t=Date.UTC(2026,10,27,8);s.gold=10
  G.collectShop(w,'mill',t0+7*60e3);if(G.have(w,'flour')!==3)throw Error('Collect rest');
  if(G.buyShop(w,'bakery'))throw Error('Bakery needs garden level');v.exp=200;if(!G.buyShop(w,'bakery')||!G.make(w,'bakery',0,t0))throw Error('Bread');
  const b=G.board(w,t0);if(b.length!==6||b.some(o=>!Object.keys(o.need).length))throw Error('Order board');
- v.store.egg=50;v.store.flour=50;v.feed.wheat=50;const o=b.find(x=>G.canDeliver(w,x,t0));if(o){const g0=w.gold,i=b.indexOf(o);if(!G.deliver(w,i,t0)||w.gold!==g0+G.orderPay(w,o,t0).gold||v.orders[i].at!==t0+120e3)throw Error('Deliver')}{let pr=0;const tn=Date.now(),p0=w.scales||0;for(let k=0;k<9;k++){v.orders[0]={need:{egg:1},gold:60,gexp:4,prisms:10,at:tn};v.store.egg=9;pr+=G.deliver(w,0,tn).prisms}if(pr!==G.orderPrisms*10||(w.scales||0)-p0!==pr||!G.valid(v)||G.prismLeft(w,tn+864e5)!==G.orderPrisms)throw Error('Prism orders a day '+pr)}
+ v.store.egg=50;v.store.flour=50;v.feed.wheat=50;const o=b.find(x=>G.canDeliver(w,x,t0));if(o){const g0=w.gold,i=b.indexOf(o);if(!G.deliver(w,i,t0)||w.gold!==g0+G.orderPay(w,o,t0).gold||v.orders[i].at!==t0+120e3)throw Error('Deliver')}{let pr=0;const tn=Date.now(),p0=w.scales||0;for(let k=0;k<9;k++){v.orders[0]={need:{egg:1},gold:60,gexp:4,prisms:10,at:tn};v.store.egg=9;pr+=G.deliver(w,0,tn).bundle}if(pr!==G.orderBundles||(w.scales||0)!==p0||WonderGear.bagCount(w,'stonebag')<2||!G.valid(v)||G.bundleLeft(w,tn+864e5)!==G.orderBundles)throw Error('Crystal orders a day '+pr)}
  const g1=w.gold;if(G.sell(w,'flour',2)!==24||w.gold!==g1+24)throw Error('Sell');
  if(!G.valid(v)||G.valid({...v,store:{nope:1}})||!valid(JSON.parse(JSON.stringify(w))))throw Error('Workshop save');}
  if(!G.valid(s.garden)||G.valid({...s.garden,farm:[{k:'cow',at:1}]}))throw Error('Farm save order');
@@ -333,7 +333,9 @@ if(A.claim(S,'first')!==600||A.claim(S,'first')!==0||A.claim(S,'hunter')!==0)thr
 if(A.stepClaim(S,2)!==0||A.stepClaimAll(S)!==2||A.stepClaimAll(S)!==0||S.adventure.pending!==2)throw Error('Boss kill milestones');
 const snapshot=JSON.parse(JSON.stringify(S));if(!valid(snapshot)||snapshot.adventure.pending!==2)throw Error('Pending spins not saved');S=snapshot;
 {const T=JSON.parse(JSON.stringify(S)),y=WonderProgress.day(Date.now()-864e5);T.adventure.pending=2;T.adventure.wheelDay=y;T.adventure.wheelGot=[0];T.adventure.bossDay={day:y,n:3};if(A.wheelToday(T).pending!==4)throw Error('Earned spins (2 unspun + 2 unclaimed milestones) must carry over');const U=JSON.parse(JSON.stringify(S));U.adventure.pending=0;U.adventure.wheelDay=y;U.adventure.wheelGot=[0,1];U.adventure.bossDay={day:y,n:2};if(A.wheelToday(U).pending!==0||A.bossKills(U)!==0)throw Error('Milestones not reached must not carry over')}const beforeWheel=S.gold;const plainW=A.wheel.map((r,i)=>i).filter(i=>!A.wheel[i].prisms&&!(S.adventure.wheelOpen||[]).includes(i)),goldAt=(plainW.findIndex(i=>A.wheel[i].gold===700)+.5)/plainW.length;const prize=A.spin(S,()=>goldAt);if(prize.gold!==700||S.gold!==beforeWheel+700||S.adventure.pending!==1)throw Error('Wheel prize mismatch');
-{const T=JSON.parse(JSON.stringify(S));T.adventure.pending=40;T.adventure.wheelOpen=[];const p0=T.scales||0,seen=new Set();for(let i=0;i<12;i++){const r=A.spin(T,Math.random);if(!r||seen.has(r.index))throw Error('Wheel repeated a field');seen.add(r.index)}if(seen.size!==12||[...seen].slice(0,9).some(i=>A.wheel[i].prisms))throw Error('Prism fields come last');if(T.scales!==p0+264||A.spin(T)!==null||T.adventure.pending!==28||!A.valid(T.adventure))throw Error('Full wheel = three 88-prism fields');if(A.valid({...T.adventure,wheelOpen:[1,1]})||A.valid({...T.adventure,wheelGot:[99]}))throw Error('Bad wheel board accepted');T.adventure.wheelDay='2000-01-01';A.wheelToday(T);if(T.adventure.wheelOpen.length||T.adventure.wheelGot.length)throw Error('Wheel daily reset')}
+{const F=JSON.parse(JSON.stringify(S));F.adventure.pending=40;F.adventure.wheelOpen=[];const f0=F.scales||0;delete F.patron;for(let i=0;i<20;i++)A.spin(F,Math.random);if((F.scales||0)!==f0||F.adventure.wheelOpen.length!==9||A.spinPool(F).length)throw Error('No SVIP, no prisms, also with carried spins');F.patron={xp:Patron.svipSteps[3]};if(!A.spin(F,Math.random).prisms||A.spin(F,Math.random)!==null)throw Error('SVIP 4 opens one 88');
+ const FREE={must:MustDo.track,timed:MustDo.timedTrack,bags:MustDo.bags,trail:Trail.track,bless:[Blessings.levelGifts,Blessings.milestones,Blessings.days],chal:[Challenge.objectives,Challenge.tasks,Challenge.passRow(3).free],race:[LevelRace.miles,LevelRace.ranks],trea:[Treasure.laps,Treasure.grand,Treasure.digGive,Treasure.tileGive('prism',1)],tut:Tutorial.gift,yard:[Yard.heartGift,Yard.buildGift(2)],castle:GuildYard.gift(3),mentor:[Mentor.gradGift,Mentor.bigGift],mus:Museum.miles,trip:Caravan.end(50),fair:Holiday.goals,album:[Album.miles,Album.setGift('gl')],def:DefLobby.ptsTiers,path:Unlocks.pay({lv:50},2),jack:Object.values(Rites.extras)};for(const k in FREE){if(FREE[k]===undefined)throw Error('Free table missing '+k);if(/"prisms"/.test(JSON.stringify(FREE[k])))throw Error('Free prisms in '+k)}}
+{const T=JSON.parse(JSON.stringify(S));T.patron={xp:Patron.svipSteps[5]};T.adventure.pending=40;T.adventure.wheelOpen=[];const p0=T.scales||0,seen=new Set();for(let i=0;i<12;i++){const r=A.spin(T,Math.random);if(!r||seen.has(r.index))throw Error('Wheel repeated a field');seen.add(r.index)}if(seen.size!==12||[...seen].slice(0,9).some(i=>A.wheel[i].prisms))throw Error('Prism fields come last');if(T.scales!==p0+264||A.spin(T)!==null||T.adventure.pending!==28||!A.valid(T.adventure))throw Error('Full wheel = three 88-prism fields');if(A.valid({...T.adventure,wheelOpen:[1,1]})||A.valid({...T.adventure,wheelGot:[99]}))throw Error('Bad wheel board accepted');T.adventure.wheelDay='2000-01-01';A.wheelToday(T);if(T.adventure.wheelOpen.length||T.adventure.wheelGot.length)throw Error('Wheel daily reset')}
 {const T=JSON.parse(JSON.stringify(S));T.adventure.wheelGot=[];T.adventure.bossDay={day:WonderProgress.day(),n:30};delete T.patron;if(A.stepClaim(T,9)||!A.stepClaim(T,8))throw Error('Wheel step 20 needs SVIP 4');T.patron={xp:Patron.svipSteps[4]};if(!A.stepClaim(T,9)||!A.stepClaim(T,10)||A.stepClaim(T,11))throw Error('SVIP 5 opens steps 20 and 25, not 30')}
 A.spin(S,()=>.99);const once=JSON.stringify(S);if(A.spin(S)!==null||JSON.stringify(S)!==once)throw Error('Wheel double award');
 S.dungeonWins=6;if(A.contract(S)!==900||A.contract(S)!==900||A.contract(S)!==0)throw Error('Repeat contract overpaid');
@@ -1560,13 +1562,13 @@ vm.runInContext(`{
  if(!A.valid(S.gauction)||!valid(S))throw Error('Save valid after an outbid');
  // Buy-out wins at once and puts the item into the bag.
  const l2=v.lots[1],n2=r.bagCount(S,l2.item),p0=v.pend;
- if(!A.buyout(S,l2.id,t1)||S.scales!==10000-l2.buy||r.bagCount(S,l2.item)!==n2+l2.n||!l2.done||l2.win!=='me'||v.pend!==p0+Math.floor(l2.buy/l2.heads)||A.buyout(S,l2.id,t1)||A.bid(S,l2.id,t1))throw Error('Buy-out wins');
+ if(!A.buyout(S,l2.id,t1)||S.scales!==10000-l2.buy||r.bagCount(S,l2.item)!==n2+l2.n||!l2.done||l2.win!=='me'||v.pend!==p0+Math.floor(l2.buy*A.pearlsPer/l2.heads)||A.buyout(S,l2.id,t1)||A.bid(S,l2.id,t1))throw Error('Buy-out wins');
  // A bid after the last AI moment wins when the lot closes.
  const l3=v.lots[2],e3=A.events(v,l3),late=e3[e3.length-1].t+1;
  if(!A.why(S,l3.id,late)){const n3=r.bagCount(S,l3.item);A.bid(S,l3.id,late);A.state(S,t+A.life);if(l3.win!=='me'||r.bagCount(S,l3.item)!==n3+l3.n||A.takeWins(S,t+A.life).length!==1||A.takeWins(S,t+A.life).length)throw Error('Highest bid wins at the close')}
- A.state(S,t+A.life);if(!l.done||!l.win||l.win==='me'||l.dv!==Math.floor(l.paid/l.heads))throw Error('AI wins its lot');
+ A.state(S,t+A.life);if(!l.done||!l.win||l.win==='me'||l.dv!==Math.floor(l.paid*A.pearlsPer/l.heads))throw Error('AI wins its lot');
  // Dividend: once a UTC day.
- const pend=v.pend,sc=S.scales,now=t+A.life+1;if(!(pend>0)||A.claim(S,now)!==pend||S.scales!==sc+pend||v.pend||A.claim(S,now)!==null||v.got!==pend)throw Error('Dividend claimed once');
+ const pend=v.pend,sc=S.scales,now=t+A.life+1;if(!(pend>0)||A.claim(S,now)!==pend||S.scales!==sc||S.pearls<pend||v.pend||A.claim(S,now)!==null||v.got!==pend)throw Error('Dividend claimed once');
  if(A.claim(S,now+day)!==null)throw Error('No dividend without sales');
  // Guild War week: lots by the final place; leaving the guild returns open bids.
  const gw=GuildWar.roll(S,gwCtx(),t).v;gw.merit=10;const nx=GuildWar.roll(S,gwCtx(),t+7*day);
@@ -1875,7 +1877,7 @@ vm.runInContext(`{
  const old=defaults();old.dungeonWins=5;T.state(old,40);if(T.on(old)||old.tut.d!==1)throw Error('A hero further along gets none');
  S.dungeonWins=1;if(!T.steps[0].done(S,S.tut.b,'dungeon'))throw Error('First guardian beaten ends step 1');T.next(S);if(S.tut.s!==1||S.tut.b.w!==1)throw Error('Next step keeps a fresh baseline');
  if(!T.steps[1].done(S,S.tut.b,'home'))throw Error('Back home ends step 2');
- const g=S.gold,p=S.scales,c=WonderGear.bagCount(S,'chest1');T.finish(S);if(S.gold!==g+T.gift.gold||S.scales!==p+T.gift.prisms||WonderGear.bagCount(S,'chest1')!==c+2||S.tut.d!==1||!valid(S))throw Error('Starter gift once, tips done');
+ const g=S.gold,p=S.scales,c=WonderGear.bagCount(S,'chest1');T.finish(S);if(S.gold!==g+T.gift.gold||S.scales!==p||WonderGear.bagCount(S,'chest1')!==c+2||S.tut.d!==1||!valid(S))throw Error('Starter gift once, tips done');
  T.restart(S);if(!T.on(S)||!valid(S))throw Error('Tips can be replayed');T.skip(S);if(T.on(S))throw Error('Skip ends the tips');
  for(const bad of [{s:-1},{s:99},{d:2},{d:1,s:0},{s:1,b:{w:-1,pl:1}},[]])if(T.valid(bad))throw Error('Bad tips state rejected '+JSON.stringify(bad));
 }`,context);
@@ -2903,9 +2905,9 @@ if(!U.valid(f.unl)||U.valid({old:['nope'],seen:[]})||!valid({...defaults(),unl:{
 S=f;f.xp=0;go('garden');if(!$('#modalBody').innerHTML.includes('Opens at Lv. 10'))throw Error('lock card');unlockRoad();if(!$('#modalBody').innerHTML.includes('Level road'))throw Error('road');
 f.xp=WonderProgress.xpAt(13);screen='home';$('#modal').close();unlockNews();if(!$('#modalBody').innerHTML.includes('New system!')||!f.unl.seen.includes('garden'))throw Error('news');window.WOW_NO_GATE=true}`,context);console.log('PASS Level road: systems open by level / rank, lock card, road, New system!, used systems stay open');
 vm.runInContext(`{const R=LevelRace,P=WonderProgress,t0=Date.UTC(2027,0,4,10),f=defaults();f.xp=P.xpAt(5);const v=R.state(f,t0);if(v.done||v.top!==5||!R.active(f,t0)||R.ready(v).length)throw Error('race start');
-f.xp=P.xpAt(65);R.state(f,t0+864e5);if(R.ready(f.lrace).join()!=='0,1'||!R.due(f,t0+864e5))throw Error('milestones');const pr=f.scales||0;if(!R.claim(f,1,t0+864e5)||f.scales!==pr+50||R.claim(f,1,t0+864e5))throw Error('claim once');
+f.xp=P.xpAt(65);R.state(f,t0+864e5);if(R.ready(f.lrace).join()!=='0,1'||!R.due(f,t0+864e5))throw Error('milestones');const pr=f.scales||0;if(!R.claim(f,1,t0+864e5)||(f.scales||0)!==pr||R.claim(f,1,t0+864e5))throw Error('claim once');
 const r1=R.rankOf(f.lrace,t0+864e5);f.xp=P.xpAt(300);R.state(f,t0+2*864e5);if(!f.lrace.fin||R.rankOf(f.lrace,t0+2*864e5)!==1||r1<1)throw Error('finish first');
-const end=R.ends(f.lrace)+1e3,before=f.scales;R.state(f,end);const d=R.takeDue(f,end);if(!d||d.rank!==1||f.scales!==before+1000||R.takeDue(f,end)||R.active(f,end))throw Error('rank reward once');
+const end=R.ends(f.lrace)+1e3,before=f.scales;R.state(f,end);const d=R.takeDue(f,end);if(!d||d.rank!==1||f.scales!==before||!(d.items.ascendShard>0)||R.takeDue(f,end)||R.active(f,end))throw Error('rank reward once');
 const old=defaults();old.xp=P.xpAt(400);if(!R.state(old,t0).done||R.active(old,t0)||R.due(old,t0))throw Error('no race past 300');
 if(!R.valid(f.lrace)||R.valid({...f.lrace,got:[6,6]})||R.valid({...f.lrace,top:2000}))throw Error('race valid');
 const b=R.board(R.state(defaults(),t0),t0+5*864e5);if(b.length!==41||!b.some(x=>x.you)||b.filter(x=>x.ai).length!==40)throw Error('board');
@@ -3850,7 +3852,7 @@ vm.runInContext(`{
  const n=Q.bank.length,k0=Math.ceil(Q.dayNo(t)*5/n)*n;if(new Set(Array.from({length:n},(_,i)=>Q.pick(k0+i,11).id)).size!==n)throw Error('A question repeats');
  S=defaults();const p0=S.pearls||0;for(let i=0;i<5;i++){const q=Q.ask(i,t);if(q.a[q.right]!==Q.bank[q.id][1])throw Error('Right option');const x=Q.answer(S,i<2?(q.right+1)%3:q.right,t);if(x.ok!==(i>1)||x.done!==(i===4))throw Error('Answer')}
  if(Q.answer(S,0,t)||S.quiz.t!==3||S.pearls!==p0+3*20+60||Q.left(S,t)||Q.left(S,t+day)!==5||!valid(JSON.parse(JSON.stringify(S))))throw Error('Daily quiz');
- S.quiz.t=30;const z=S.scales;if(Q.claimMile(S,0)!==20||Q.claimMile(S,0)||S.scales!==z+20||Q.claimMile(S,1))throw Error('Quiz gifts');
+ S.quiz.t=30;const z=S.scales;const b0=WonderGear.bagCount(S,'ascendShard');if(Q.claimMile(S,0)!==1||Q.claimMile(S,0)||S.scales!==z||WonderGear.bagCount(S,'ascendShard')!==b0+1||Q.claimMile(S,1))throw Error('Quiz gifts');
  // warm evening: per head, never harder with more people; quiz answers once a slot
  const G=Gathering,ev=d0+20*36e5;S=defaults();const w1=G.warmth(S,ev+6e5);if(G.warmStep(S,ev)!==0||!(w1>0)||!(G.warmth(S,ev+12e5)>w1))throw Error('Warmth grows');
  const zq=G.quizAt(ev+121e3);if(zq.k!==1||zq.phase!=='ask'||G.quizAt(ev+170e3).phase!=='show'||G.quizAt(ev+200e3).phase!=='rest'||G.quizAt(t))throw Error('Quiz slots');
@@ -3886,7 +3888,7 @@ vm.runInContext(`{
  // a pupil: twelve lessons, missed days cost nothing, weekly parcels wait four weeks at most
  const kid=M.candidates(S,t)[0];if(!M.choose(S,kid,120,t)||M.choose(S,M.candidates(S,t)[1],120,t))throw Error('One pupil');let x=null,z=S.scales||0;
  for(let i=0;i<M.lessons;i++){const n=t+(1+i*3)*day;a=M.ask(S,120,n);M.tick(S,a.key,a.goal,120,n);x=M.lesson(S,i<7?1:0,120,n);if(!x||!!x.grad!==(i===M.lessons-1))throw Error('Lesson '+i)}
- const end=t+(1+11*3)*day;if(x.grad.job!=='Healer'||S.scales!==z+30||S.mentor.p||M.parcel(S,end).from||M.parcel(S,end+7*day).items.petTreat!==6||M.parcel(S,end+90*day).items.petTreat!==24||!M.collect(S,end+7*day)||M.collect(S,end+7*day)||!ok())throw Error('Graduate and parcels');
+ const end=t+(1+11*3)*day;if(x.grad.job!=='Healer'||S.scales!==z||S.mentor.p||M.parcel(S,end).from||M.parcel(S,end+7*day).items.petTreat!==6||M.parcel(S,end+90*day).items.petTreat!==24||!M.collect(S,end+7*day)||M.collect(S,end+7*day)||!ok())throw Error('Graduate and parcels');
  S.xp=WonderProgress.xpAt(120);allyTab='mentor';go('allyHelp');if(!$('#main').innerHTML.includes('mtr-three'))throw Error('Pupil tab');allyTab='board';
  // swapping fish is gone (2026-12-27); a save that still has it loads
  S=defaults();S.fswap={d:1,o:[],n:3};if(!ok()||normalizeAdventure(S).fswap!==undefined)throw Error('Old fish swap field');
@@ -3910,7 +3912,7 @@ vm.runInContext(`{
  r.guildJoin(S,'dawn',t);let v=G.state(S,t);if(v.b!==1||G.goal(S,v)!==600||G.theirs(S,v,t+day)!==60||!ok())throw Error('An old guild has its bell');
  G.tick(S,'nothing',5,t);if(v.cart)throw Error('Only deeds count');G.tick(S,'dungeon',50,t);if(v.cart!==20||G.tick(S,'rally',1,t))throw Error('A day has its most');for(let i=1;i<9;i++)G.tick(S,'dungeon',99,t+i*day);if(v.cart!==60)throw Error('The cart waits, up to its size');
  const c0=S.guild.contrib;if(G.bring(S,t)!==60||G.bring(S,t)||S.guild.contrib!==c0+120||G.sum(S,v,t)!==60||G.open(S,t))throw Error('Bring');
- if(!G.full(S,v,t+30*day)||G.bring(S,t+30*day)||G.sum(S,v,t+300*day)!==600)throw Error('It waits for her');const p0=S.scales||0,o=G.open(S,t+30*day);if(o.build.id!=='range'||S.scales!==p0+30||v.b!==2||v.c||G.open(S,t+30*day)||G.sum(S,v,t+30*day))throw Error('Unveil once');
+ if(!G.full(S,v,t+30*day)||G.bring(S,t+30*day)||G.sum(S,v,t+300*day)!==600)throw Error('It waits for her');const p0=S.scales||0,o=G.open(S,t+30*day);if(o.build.id!=='range'||(S.scales||0)!==p0||v.b!==2||v.c||G.open(S,t+30*day)||G.sum(S,v,t+30*day))throw Error('Unveil once');
  if(!G.takeGift(S,t)||G.takeGift(S,t)||!G.takeGift(S,t+day))throw Error('A gift a day');const a=G.tale(S,t);if(!G.hear(S,t)||G.hear(S,t)||G.tale(S,t).n!==a.n||G.tale(S,t+3*day).n!==a.n+1)throw Error('A tale a day, in order');
  while(G.project(v)){v.at=0;G.open(S,t)}if(v.b!==6||G.canBring(S,t)||!ok())throw Error('All built');
  for(const [x,y] of GYP_WAY)if(!GYP_NODE[x]||!GYP_NODE[y])throw Error('Way '+x+y);for(const x in GYP_NODE)if(gypPath('P',x).length<1||gypPath('P',x).at(-1)!==GYP_NODE[x])throw Error('Every place is reached: '+x);
@@ -3961,7 +3963,7 @@ vm.runInContext(`{ // the museum
  S.fishCards={};F.slice(0,12).forEach(f=>S.fishCards[f.id]={count:2,kg:f.max});Album.add(S,'gl:0');S.relics={own:{conch:0}};if(M.count(S)!==14||M.count(S,'cards')!==1||M.fresh(S,'fish').length!==12||!M.isNew(S,'r:conch')||!M.isNew(S,'c:gl:0'))throw Error('New pieces');
  M.see(S,['f:'+F[3].id,'c:gl:0','r:conch','f:nonsense']);if(M.isNew(S,'f:'+F[3].id)||!M.isNew(S,'f:'+F[4].id)||M.isNew(S,'r:conch')||M.isNew(S,'c:gl:0')||!ok())throw Error('Seen');
  if(!M.due(S))throw Error('Ten treasures');const p=S.pearls||0;if(M.take(S).pearls!==1000||S.pearls!==p+1000||M.due(S)||M.take(S)||!ok())throw Error('First gift');
- F.forEach(f=>S.fishCards[f.id]={count:1,kg:f.max});if(M.take(S).furn!=='musglobe'||S.yard.own.musglobe!==1||!ok()||!M.take(S).prisms||!M.take(S)?.furn||M.ready(S))throw Error('Furniture');Album.all().forEach(id=>Album.add(S,id));Relics.list.forEach(r=>S.relics.own[r.id]=0);let n=0;while(M.take(S))n++;if(n!==4||M.count(S)!==M.size()||M.due(S)||!ok())throw Error('Everything '+n);
+ F.forEach(f=>S.fishCards[f.id]={count:1,kg:f.max});if(M.take(S).furn!=='musglobe'||S.yard.own.musglobe!==1||!ok()||!M.take(S).items||!M.take(S)?.furn||M.ready(S))throw Error('Furniture');Album.all().forEach(id=>Album.add(S,id));Relics.list.forEach(r=>S.relics.own[r.id]=0);let n=0;while(M.take(S))n++;if(n!==4||M.count(S)!==M.size()||M.due(S)||!ok())throw Error('Everything '+n);
  for(const[,g]of M.miles)if(g.furn&&(!Yard.furn[g.furn]||Yard.furn[g.furn].pay||!Yard.makeWhy(S,S.yard,g.furn).includes('museum')))throw Error('Museum furniture');
  if(M.setStar(S,'r:nothing')||!M.setStar(S,'f:'+F[0].id)||M.star(S)!=='f:'+F[0].id||!ok())throw Error('Star');delete S.fishCards[F[0].id];if(M.star(S)!=='')throw Error('A star she no longer has');
  for(const bad of [{m:-1},{m:99},{st:'<b>'},{sn:null},{sn:{f:'xyz',c:{},r:0}},{sn:{f:'',c:{gl:900},r:0}}])if(M.valid({...S.museum,...bad}))throw Error('Bad save');

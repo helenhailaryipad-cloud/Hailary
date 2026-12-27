@@ -5,7 +5,7 @@
 // Optional save S.tut {s: step, b: baseline numbers of the step} or {d: 1} when finished / skipped. Placeholders.
 const Tutorial = {
   guide: 'comp-elf-firefly', name: 'Flick',
-  gift: { gold: 2000, prisms: 100, bag: [['chest1', 2], ['petTreat', 10]] },
+  gift: { gold: 2000, bag: [['stonebag', 3], ['chest1', 2], ['petTreat', 10]] },
   // Each step: screens -> [selector to point at, text]; done(s, b) ends it; ok = the bubble has a "Got it" button that ends it.
   steps: [
     { id: 'hunt', done: (s, b) => (s.dungeonWins || 0) > b.w, at: {
@@ -37,7 +37,7 @@ const Tutorial = {
   state(s, lv) { if (!s.tut) s.tut = lv <= 3 && !(s.dungeonWins > 0) ? { s: 0, b: this.base(s) } : { d: 1 }; return s.tut; },
   on(s) { return !!s.tut && !s.tut.d; },
   next(s) { const t = s.tut; if (!t || t.d) return; t.s++; t.b = this.base(s); if (t.s >= this.steps.length) { delete t.b; t.s = this.steps.length; } },
-  finish(s) { const g = this.gift; s.gold += g.gold; s.scales += g.prisms; for (const [id, n] of g.bag) WonderGear.bagAdd(s, id, n); s.tut = { d: 1 }; },
+  finish(s) { const g = this.gift; s.gold += g.gold; for (const [id, n] of g.bag) WonderGear.bagAdd(s, id, n); s.tut = { d: 1 }; },
   skip(s) { s.tut = { d: 1 }; },
   restart(s) { s.tut = { s: 0, b: this.base(s) }; },
   valid(v) { return v === undefined || !!v && typeof v === 'object' && !Array.isArray(v) && (v.d === 1 && Object.keys(v).length === 1 || v.d === undefined && Number.isInteger(v.s) && v.s >= 0 && v.s <= this.steps.length && (v.b === undefined || !!v.b && Number.isInteger(v.b.w) && v.b.w >= 0 && Number.isInteger(v.b.pl) && v.b.pl >= 0)); }
@@ -87,7 +87,7 @@ function tutSkip() { Tutorial.skip(S); save(); tutHide(); }
 function tutEnd() {
   if (S.tut?.d) return; Tutorial.finish(S); save();
   const g = Tutorial.gift;
-  resultShow({ title: 'Ready to fly!', kicker: 'Flick\'s starter gift', stars: 3, win: true, body: `<p class="tut-end">You know the way now. Grow stronger every day, and the sky isles are yours!</p><div class="wr-prizes tut-prizes">${[tutPrize('gold', g.gold), tutPrize('prisms', g.prisms), ...g.bag.map(([id, n]) => tutPrize(id, n))].join('')}</div>`, buttons: [['Thank you, Flick!', 'gold', '']] });
+  resultShow({ title: 'Ready to fly!', kicker: 'Flick\'s starter gift', stars: 3, win: true, body: `<p class="tut-end">You know the way now. Grow stronger every day, and the sky isles are yours!</p><div class="wr-prizes tut-prizes">${[tutPrize('gold', g.gold), ...g.bag.map(([id, n]) => tutPrize(id, n))].join('')}</div>`, buttons: [['Thank you, Flick!', 'gold', '']] });
 }
 function tutPrize(id, n) { try { if (id === 'gold') return `<span class="wr-prize">${uiIcon('gold')}<b>${fmt(n)}</b><small>Gold</small></span>`; if (id === 'prisms') return `<span class="wr-prize">${artImage('ui-prism', 'Prisms')}<b>${fmt(n)}</b><small>Prisms</small></span>`; const it = WonderGear.bagItems.find(i => i.id === id); return `<span class="wr-prize">${bagIcon(id)}<b>×${n}</b><small>${esc(it?.name || id)}</small></span>`; } catch { return ''; } }
 function tutRestart() { Tutorial.restart(S); save(); tutKey = ''; go('home'); }

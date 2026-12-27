@@ -11,19 +11,19 @@ const LevelRace = {
   goal: 300,
   miles: [
     [30, { gold: 20000, items: { exp1: 3, chest1: 2 } }],
-    [60, { prisms: 50, items: { chest2: 1, wish: 2 } }],
-    [100, { prisms: 80, pearls: 3000, items: { chest2: 2, stonebag: 2 } }],
-    [150, { prisms: 120, items: { chest3: 1, petegg: 1 } }],
-    [200, { prisms: 150, items: { chest3: 2, wish: 3 } }],
-    [250, { prisms: 200, items: { chest3: 2, petegg: 2 } }],
-    [300, { prisms: 300, items: { chest3: 3, petegg: 2, wish: 5 } }]
+    [60, { items: { chest2: 1, wish: 2, ascendShard: 1 } }],
+    [100, { pearls: 3000, items: { ascendShard: 2, chest2: 2, stonebag: 2 } }],
+    [150, { items: { ascendShard: 3, chest3: 1, petegg: 1 } }],
+    [200, { items: { ascendShard: 4, chest3: 2, wish: 3 } }],
+    [250, { items: { ascendShard: 5, chest3: 2, petegg: 2 } }],
+    [300, { items: { ascendShard: 8, chest3: 3, petegg: 2, wish: 5 } }]
   ],
   ranks: [
-    { from: 1, to: 1, prisms: 1000, items: { chest3: 5, petegg: 3, wish: 10 } },
-    { from: 2, to: 3, prisms: 600, items: { chest3: 3, petegg: 2, wish: 6 } },
-    { from: 4, to: 10, prisms: 300, items: { chest3: 2, wish: 4 } },
-    { from: 11, to: 20, prisms: 150, items: { chest2: 3, wish: 2 } },
-    { from: 21, to: 41, prisms: 60, items: { chest2: 1, chest1: 2 } }
+    { from: 1, to: 1, items: { ascendShard: 20, chest3: 5, petegg: 3, wish: 10 } },
+    { from: 2, to: 3, items: { ascendShard: 12, chest3: 3, petegg: 2, wish: 6 } },
+    { from: 4, to: 10, items: { ascendShard: 6, chest3: 2, wish: 4 } },
+    { from: 11, to: 20, items: { ascendShard: 3, chest2: 3, wish: 2 } },
+    { from: 21, to: 41, items: { ascendShard: 1, chest2: 1, chest1: 2 } }
   ],
   names: ['Aster', 'Bryn', 'Calla', 'Dax', 'Eira', 'Fenn', 'Gilda', 'Hale', 'Ione', 'Jarek', 'Kira', 'Lorne', 'Mira', 'Niall', 'Odette',
     'Pax', 'Quinn', 'Rhea', 'Silas', 'Tamsin', 'Ulla', 'Vale', 'Wren', 'Xavi', 'Yara', 'Zane', 'Arwen', 'Bastian', 'Celyn', 'Dorian',
@@ -47,7 +47,7 @@ const LevelRace = {
     if (!live && !v.paid) {
       v.paid = true;
       const rank = this.rankOf(v, end), tier = this.tier(rank);
-      v.due = { rank, top: v.top, prisms: tier ? tier.prisms : 0, items: tier ? { ...tier.items } : {} };
+      v.due = { rank, top: v.top, prisms: 0, items: tier ? { ...tier.items } : {} };
     }
     return v;
   },
@@ -166,7 +166,7 @@ function lrRanking() {
   if (me > 9) setTimeout(() => { const r = document.querySelectorAll('.lr-rks .lr-rk')[me - 4]; r?.scrollIntoView?.({ block: 'start' }); }, 60);
 }
 function lrRewards() {
-  lrPop(`<h2>Rank rewards</h2><p class="lr-sub">Paid once when the race ends: prisms at once, items by mail.</p>${LevelRace.ranks.map(t => `<div class="lr-tier"><b>${t.from === t.to ? 'No.' + t.from : 'No.' + t.from + '-' + t.to}</b><div class="lr-gains">${lrGains({ prisms: t.prisms, items: t.items })}</div></div>`).join('')}`);
+  lrPop(`<h2>Rank rewards</h2><p class="lr-sub">Paid once when the race ends, by mail.</p>${LevelRace.ranks.map(t => `<div class="lr-tier"><b>${t.from === t.to ? 'No.' + t.from : 'No.' + t.from + '-' + t.to}</b><div class="lr-gains">${lrGains({ items: t.items })}</div></div>`).join('')}`);
 }
 function lrRules() {
   howPop('Skyward Sprint', [

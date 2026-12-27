@@ -1594,7 +1594,7 @@ function homeClaims(){
   ['Wayfarer Quests',"go('cityTrail')",()=>Trail.ready(S)>0],
   ['Quest Journal',"go('quests')",()=>{const a=A.state(S),d=A.dailyForge(S);return A.quests.some(q=>!a.claimed.includes(q.id)&&A.progress(S,q)>=q.target)||d.wins>d.claimed||Math.floor((S.dungeonWins||0)/3)>a.contracts}],
   ['Challenge rewards',"go('cityExplore')",()=>{const d=Challenge.due(S);return d.idle||d.pass||d.obj||d.task}],
-  ['Boss Roulette',"openBossWheel()",()=>{const W=A,a=W.wheelToday(S),k=W.bossKills(S);return a.pending>0&&a.wheelOpen.length<W.wheel.length||W.WHEEL_STEPS.some((n,i)=>k>=n&&!a.wheelGot.includes(i))}],
+  ['Boss Roulette',"openBossWheel()",()=>{const W=A,a=W.wheelToday(S),k=W.bossKills(S);return a.pending>0&&W.spinPool(S).length>0||W.WHEEL_STEPS.some((n,i)=>k>=n&&!a.wheelGot.includes(i)&&W.stepOpen(S,i))}],
   ['Wishwell',"go('wishwell')",()=>cityDue('snow')],
   ['Star Rites free pull',"go('rites')",()=>cityDue('gacha')],
   ['Mail',"socialOpen('Mail')",()=>socialDue().mail>0],

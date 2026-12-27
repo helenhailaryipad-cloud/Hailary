@@ -23,7 +23,7 @@ const DefLobby = {
     [7000, { items: { petTreat: 10, essence: 3 } }],
     [14000, { items: { chest2: 2, wish: 2 } }],
     [25000, { items: { ascendShard: 3, relicDust: 10 } }],
-    [40000, { prisms: 100, items: { chest3: 2 } }]
+    [40000, { items: { chest3: 2, ascendShard: 4 } }]
   ],
   // pass track: the week's total points; one base reward, one Advanced reward, two Premium rewards
   rows: [

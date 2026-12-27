@@ -9,7 +9,7 @@ const Achieve = {
   phaseNeed: 20,
   steps: [1, 3, 6, 10, 20, 35, 50, 80, 120, 200, 300, 500, 800, 1200, 2000],
   tabs: [['act', 'Achievement Points'], ['grow', 'Growth'], ['comp', 'Companion'], ['gear', 'Gear']],
-  phaseGive: [['pearls', 1000], ['prisms', 50], ['chest3', 1]],
+  phaseGive: [['pearls', 1000], ['ascendShard', 1], ['chest3', 1]],
   list: [
     // Activity: lifetime counts of trailTick keys
     { id: 'dungeon', tab: 'act', key: 'dungeon', name: 'Guardian Hunter', line: 'Defeat dungeon guardians', base: 10, give: ['pearls', 100], go: "go('dungeons')" },
@@ -29,10 +29,10 @@ const Achieve = {
     { id: 'allyhelp', tab: 'act', key: 'allyhelp', name: 'Helping Hand', line: 'Help allies in dungeons', base: 3, give: ['pearls', 100], go: "go('allyHelp')" },
     { id: 'guildhit', tab: 'act', key: 'guildhit', name: 'Guild Beast', line: 'Attack the Guild Beast', base: 3, give: ['pearls', 100], go: "go('cityGuild')" },
     // Growth: read from the save
-    { id: 'level', tab: 'grow', get: 'level', name: 'Adventurer', line: 'Reach hero level', goals: [10, 20, 30, 50, 75, 100, 150, 200, 300, 400, 500, 650, 800, 1000, 1200, 1500], give: ['prisms', 10], go: "go('dungeons')" },
-    { id: 'power', tab: 'grow', get: 'power', name: 'Rising Power', line: 'Reach power', goals: [2e5, 5e5, 1e6, 2e6, 5e6, 1e7, 2e7, 5e7, 1e8, 2e8, 5e8, 1e9, 2e9, 5e9, 1e10], give: ['prisms', 10], go: "go('character')" },
-    { id: 'rank', tab: 'grow', get: 'rank', name: 'Rank Advance', line: 'Reach rank', goals: Array.from({ length: 28 }, (_, i) => i + 1), give: ['prisms', 20], go: "go('advance')" },
-    { id: 'titles', tab: 'grow', get: 'titles', name: 'Titled', line: 'Activate titles', goals: [1, 2, 3, 5, 8, 12, 16, 20], give: ['prisms', 10], go: "typeof openTitles==='function'&&openTitles('character')" },
+    { id: 'level', tab: 'grow', get: 'level', name: 'Adventurer', line: 'Reach hero level', goals: [10, 20, 30, 50, 75, 100, 150, 200, 300, 400, 500, 650, 800, 1000, 1200, 1500], give: ['pearls', 100], go: "go('dungeons')" },
+    { id: 'power', tab: 'grow', get: 'power', name: 'Rising Power', line: 'Reach power', goals: [2e5, 5e5, 1e6, 2e6, 5e6, 1e7, 2e7, 5e7, 1e8, 2e8, 5e8, 1e9, 2e9, 5e9, 1e10], give: ['pearls', 100], go: "go('character')" },
+    { id: 'rank', tab: 'grow', get: 'rank', name: 'Rank Advance', line: 'Reach rank', goals: Array.from({ length: 28 }, (_, i) => i + 1), give: ['pearls', 100], go: "go('advance')" },
+    { id: 'titles', tab: 'grow', get: 'titles', name: 'Titled', line: 'Activate titles', goals: [1, 2, 3, 5, 8, 12, 16, 20], give: ['pearls', 100], go: "typeof openTitles==='function'&&openTitles('character')" },
     { id: 'garden', tab: 'grow', get: 'garden', name: 'Green Thumb', line: 'Total Sky Garden harvests', goals: [10, 30, 60, 100, 200, 400, 700, 1000, 2000, 5000], give: ['pearls', 100], go: "go('garden')" },
     // Companion
     { id: 'pets', tab: 'comp', get: 'pets', name: 'Pet Collector', line: 'Own pets', goals: [2, 3, 5, 8, 12, 16, 20, 25, 30, 35, 40, 45, 50, 54], give: ['pearls', 100], go: "go('cityPet')" },

@@ -7118,6 +7118,14 @@ no rules of its own any more.
 Asked whether free prisms should stay only in the roulette: "hard to say; the test with the free hero will show how much he needs them and where he uses them. If enough of them are given, most see no sense in buying. People play first of all for the grind, not for
 fashion or for collecting fish, clothes and things in houses; do not go away from that. The stronger you are, the higher you stand, that is why they put money in. Players who just sit there for free and enjoy the calm game should be very few." RULE: power, dungeons,
 upgrades and the race for the first place are the core; every new system serves them first. Peaceful places (Home, museum, lake, furniture, walk) stay small extras: no more of them on our own idea, and they give no prisms beyond what is there now.
-- Prisms are NOT changed until the free hero's test. Test journal card "Prisms" (`S.tlog.ps` {screen: [earned, spent]}, `TestLog.prism / prisms`, since the hero was marked): Free / Bought / Spent / Left, came from, went into.
-- Measured (sim, 30 days, free): about 48 / 95 / 132 prisms a day (light / half / full day) = EUR 23 / 46 / 64 a month at our prices. The roulette's 88s need SVIP, so free heroes get none there. Daily Must-Do gives 19 / 47 / 73; the peaceful places together
-  30 / 33 / 36: for a player who hardly fights that is more than half. If the test shows too much, cut THERE first.
+- Test journal card "Prisms" (`S.tlog.ps` {screen: [earned, spent]}, `TestLog.prism / prisms`, since the hero was marked): Free / Bought / Spent / Left, came from, went into.
+
+## Prisms are never free (user, 2026-12-27)
+"In the roulette the 88s came only with SVIP 4, 5, 6. Whoever plays entirely for free has neither SVIP nor prisms: it is the currency paid in euros. If they are given out he just piles them up, and those who like to pay lose the wish. The gacha is played by those
+who pay; the free one plays it a few pulls, on the universal tickets from the dungeons; that is his choice, he may do a couple of dungeons a day and that is all." RULE: prisms come only from euros (packs, passes, shards), from things bought with prisms, and from the
+Boss Roulette with SVIP: one 88 field each at SVIP 4 / 5 / 6 (`spinPool`; before, spins carried over a day let a free hero into them). Every other reward pays gold, Moon Pearls or materials that make the hero stronger. test.mjs walks all free reward tables
+("Free prisms in ..."): a new free reward goes into that list.
+- Gone from: Must-Do chests, timed track, lucky bags, Wayfarer track, Blessings and Level Gifts, Challenge, Skyward Sprint, Treasure Hunt (Crystal Vein), Sky Path, starter gift, Order Board (a Crystal Bundle now), Home hearts and buildings, castle, journey, mentor, museum,
+  quiz, fairs, album, Castle Defense points, Celestial Bloom's Total Draw (its own tickets). Instead mostly Ascension Shards, ores, crystals. The Guild Auction shares its sales in Moon Pearls (`pearlsPer` 50 a prism). What she already has stays.
+- Measured (sim, 30 days, free): before ~170 prisms a day for a full day (about EUR 80 a month) and ~3,000 once in the first weeks; now 0. Power on day 30 the same within the noise (light 88M, half 187M, full 241M). Pulls a rite 10 / 54 / 73, mostly Wishwell (it feeds
+  itself: 60 pulls give ~47 for the next rite) and Wayfarer tickets: more than "a few pulls", to be settled with her.

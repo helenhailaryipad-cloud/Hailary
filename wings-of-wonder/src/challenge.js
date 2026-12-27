@@ -22,11 +22,11 @@ const Challenge = {
   stageLoot(i) { const boss = i % 9 === 4, gate = i % 9 === 8; return { gold: 150 + 15 * i, xp: 60 + 2 * i, items: gate ? { chest2: 1, wish: 1 } : boss ? { chest1: 1 } : {} }; },
   // Battle Pass: one row per chapter cleared (free and pass columns)
   passRow(ch) { return { free: { gold: 500 + 100 * ch, items: { chest1: 1 } }, pass: { prisms: 60, items: { chest2: 1, wish: 1 } } }; },
-  objectives: [9, 27, 54, 90, 135, 180, 270, 360].map((at, i) => ({ at, prisms: 50 + 25 * i, items: { [i % 2 ? 'chest3' : 'chest2']: 1 } })),
+  objectives: [9, 27, 54, 90, 135, 180, 270, 360].map((at, i) => ({ at, items: { [i % 2 ? 'chest3' : 'chest2']: 1, ascendShard: 1 + i } })),
   tasks: [
-    { id: 'win1', name: 'Clear 1 stage', kind: 'clears', n: 1, gold: 300, prisms: 10 },
-    { id: 'win3', name: 'Clear 3 stages', kind: 'clears', n: 3, gold: 600, prisms: 20 },
-    { id: 'idle', name: 'Collect idle loot', kind: 'idles', n: 1, gold: 300, prisms: 10 }],
+    { id: 'win1', name: 'Clear 1 stage', kind: 'clears', n: 1, gold: 300, items: { evoOre: 1 } },
+    { id: 'win3', name: 'Clear 3 stages', kind: 'clears', n: 3, gold: 600, items: { ascendShard: 1 } },
+    { id: 'idle', name: 'Collect idle loot', kind: 'idles', n: 1, gold: 300, items: { stonebag: 1 } }],
   day(now = Date.now()) { return new Date(now).toISOString().slice(0, 10); },
   state(s, now = Date.now()) {
     const v = s.challenge ??= {}; v.idleAt ??= now; v.pf ??= []; v.pp ??= []; v.obj ??= [];
@@ -207,11 +207,12 @@ function chPassTake(ch, col) { if (Challenge.passClaim(S, ch, col)) { save(); wa
 function chPassBuy() { if (!Challenge.passBuy(S)) { toast('Not enough prisms'); return; } save(); wallet(); chPass(); }
 function chTasks() {
   const v = Challenge.state(S);
-  popup(`<div class="ch-pop"><h2>Assignment</h2><p>Today's tasks reset at 00:00 UTC.</p>${Challenge.tasks.map(t => { const n = Math.min(t.n, v.day[t.kind] || 0), got = v.day.got.includes(t.id); return `<div class="ch-task"><span><b>${t.name}</b><small>${n} / ${t.n} · ${fmt(t.gold)} gold · ${t.prisms} prisms</small></span>${got ? '<i class="ch-got">✓</i>' : n >= t.n ? `<button class="ch-mini" onclick="chTaskTake('${t.id}')">${denPlain}Claim</button>` : '<em>In progress</em>'}</div>`; }).join('')}</div>`); $('#modal').classList.add('bw-pop');
+  popup(`<div class="ch-pop"><h2>Assignment</h2><p>Today's tasks reset at 00:00 UTC.</p>${Challenge.tasks.map(t => { const n = Math.min(t.n, v.day[t.kind] || 0), got = v.day.got.includes(t.id); return `<div class="ch-task"><span><b>${t.name}</b><small>${n} / ${t.n} · ${fmt(t.gold)} gold · ${chItems(t.items)}</small></span>${got ? '<i class="ch-got">✓</i>' : n >= t.n ? `<button class="ch-mini" onclick="chTaskTake('${t.id}')">${denPlain}Claim</button>` : '<em>In progress</em>'}</div>`; }).join('')}</div>`); $('#modal').classList.add('bw-pop');
 }
+function chItems(items) { return Object.entries(items).map(([id, n]) => WonderGear.bagItemById[id].name + ' ×' + n).join(' · '); }
 function chTaskTake(id) { if (Challenge.taskClaim(S, id)) { save(); wallet(); chTasks(); toast('Claimed'); } }
 function chObjectives() {
   const v = Challenge.state(S), cl = S.exploreCleared || 0;
-  popup(`<div class="ch-pop"><h2>Clearance Objective</h2><p>Big rewards for reaching these stages. Cleared: <b>${cl}</b>.</p>${Challenge.objectives.map((o, i) => { const got = v.obj.includes(i), ok = cl >= o.at; return `<div class="ch-task"><span><b>Clear ${o.at} stages</b><small>${o.prisms} prisms + ${WonderGear.bagItemById[Object.keys(o.items)[0]].name}</small></span>${got ? '<i class="ch-got">✓</i>' : ok ? `<button class="ch-mini" onclick="chObjTake(${i})">${denPlain}Claim</button>` : `<em>${cl} / ${o.at}</em>`}</div>`; }).join('')}</div>`); $('#modal').classList.add('bw-pop');
+  popup(`<div class="ch-pop"><h2>Clearance Objective</h2><p>Big rewards for reaching these stages. Cleared: <b>${cl}</b>.</p>${Challenge.objectives.map((o, i) => { const got = v.obj.includes(i), ok = cl >= o.at; return `<div class="ch-task"><span><b>Clear ${o.at} stages</b><small>${chItems(o.items)}</small></span>${got ? '<i class="ch-got">✓</i>' : ok ? `<button class="ch-mini" onclick="chObjTake(${i})">${denPlain}Claim</button>` : `<em>${cl} / ${o.at}</em>`}</div>`; }).join('')}</div>`); $('#modal').classList.add('bw-pop');
 }
 function chObjTake(i) { if (Challenge.objClaim(S, i)) { save(); wallet(); chObjectives(); toast('Claimed'); } }

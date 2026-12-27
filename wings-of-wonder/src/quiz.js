@@ -7,7 +7,7 @@
 // Optional save `S.quiz {d, n, r, t, g[], a[]}` (`Quiz.valid`). Rules first, UI below QUIZ_UI. New questions: append to `bank`. Placeholders.
 const Quiz = {
   daily: 5, right: { gold: 500, pearls: 20 }, finish: { pearls: 60, items: { exp1: 2 } },
-  miles: [[25, 20], [75, 30], [150, 40], [300, 60], [500, 80], [800, 100], [1200, 150]],   // right answers -> prisms
+  miles: [[25, 1], [75, 2], [150, 2], [300, 3], [500, 4], [800, 5], [1200, 8]],   // right answers -> Ascension Shards
   // [question, right, wrong, wrong]
   bank: [
     ['Which bird can fly backwards?', 'Hummingbird', 'Eagle', 'Swan'], ['What do bees make?', 'Honey', 'Milk', 'Silk'], ['How many legs does a spider have?', '8', '6', '10'],
@@ -78,7 +78,7 @@ const Quiz = {
   pay(s, g) { s.gold = (s.gold || 0) + (g.gold || 0); s.pearls = (s.pearls || 0) + (g.pearls || 0); for (const [id, n] of Object.entries(g.items || {})) globalThis.WonderGear?.bagAdd?.(s, id, n); },
   know(s, now = Date.now()) { const v = this.state(s, now); v.t = Math.min(1e6, v.t + 1); },   // an evening answer counts for the gifts too
   mileDue(s) { const v = s.quiz; return !!v && this.miles.some(([at], i) => v.t >= at && !(v.g || []).includes(i)); },
-  claimMile(s, i) { const v = this.state(s), m = this.miles[i]; if (!m || v.t < m[0] || v.g.includes(i)) return 0; v.g.push(i); s.scales = (s.scales || 0) + m[1]; return m[1]; },
+  claimMile(s, i) { const v = this.state(s), m = this.miles[i]; if (!m || v.t < m[0] || v.g.includes(i)) return 0; v.g.push(i); globalThis.WonderGear?.bagAdd?.(s, 'ascendShard', m[1]); return m[1]; },
   due(s, now = Date.now()) { return this.left(s, now) > 0 || this.mileDue(s); },
   valid(v) {
     if (v === undefined) return true; const int = (n, max) => Number.isSafeInteger(n) && n >= 0 && n <= max;
@@ -100,7 +100,7 @@ function showQuiz() {
   const foot = qzShown ? `<p class="qz-say ${qzShown.res.ok ? 'ok' : ''}">${qzShown.res.ok ? `Right! +${fmt(Quiz.right.gold)} gold · +${Quiz.right.pearls} Moon Pearls` : `Now you know: ${esc(q.a[qzShown.res.right])}`}</p><button class="qz-gold" onclick="quizNext()">${denPlain}${qzShown.res.done ? 'Finish' : 'Next question'}</button>`
     : done ? `<button class="qz-gold" onclick="gatherOpen()">${denPlain}Evening quiz · ${ggLocal(Gathering.next(now).start)}</button>` : '';
   const at = Quiz.miles.findIndex(([n], i) => !v.g.includes(i)), m = Quiz.miles[at];
-  const mile = m ? `<div class="qz-mile"><span>Right answers <b>${fmt(v.t)} / ${fmt(m[0])}</b></span><i><u style="width:${Math.min(100, v.t / m[0] * 100)}%"></u></i>${v.t >= m[0] ? `<button class="qz-gold" onclick="quizMileClaim(${at})">${denPlain}Take ${m[1]} ${uiIcon('prism')}</button>` : `<em>${uiIcon('prism')} ${m[1]}</em>`}</div>` : '';
+  const mile = m ? `<div class="qz-mile"><span>Right answers <b>${fmt(v.t)} / ${fmt(m[0])}</b></span><i><u style="width:${Math.min(100, v.t / m[0] * 100)}%"></u></i>${v.t >= m[0] ? `<button class="qz-gold" onclick="quizMileClaim(${at})">${denPlain}Take ${bagIcon('ascendShard')} ${m[1]}</button>` : `<em>${bagIcon('ascendShard')} ${m[1]}</em>`}</div>` : '';
   $('#main').innerHTML = `<section class="qz-room"><div class="qz-top"><button data-back aria-label="Back" onclick="go(qzFrom==='games'?'games':qzFrom)">‹</button><h2>Sky Quiz</h2><div class="qz-dots">${dots}</div></div>
     <div class="qz-pic" style="background-image:url('${artPath('blessings-banner')}')"><div class="qz-board">${board}</div></div>${answers}<div class="qz-foot">${foot}</div>${mile}</section>`;
 }
@@ -112,4 +112,4 @@ function quizNext() {
   const d = qzShown?.res.done; qzShown = null; showQuiz(); if (!d) return; const v = Quiz.state(S); bagArtVars?.();
   resultShow({ win: true, title: v.r === Quiz.daily ? 'All right!' : 'Well done!', kicker: 'Sky Quiz', stars: v.r >= Quiz.daily ? 3 : v.r >= 3 ? 2 : 1, body: `<div class="bag-gains">${mustGains({ gold: v.r * Quiz.right.gold, pearls: v.r * Quiz.right.pearls + Quiz.finish.pearls, items: Quiz.finish.items })}</div>`, buttons: [['Collect', 'gold', '']] });
 }
-function quizMileClaim(i) { const n = Quiz.claimMile(S, i); if (!n) return; save(); showQuiz(); toast('+' + n + ' prisms'); }
+function quizMileClaim(i) { const n = Quiz.claimMile(S, i); if (!n) return; save(); showQuiz(); toast('Ascension Shard ×' + n); }

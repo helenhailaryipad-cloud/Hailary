@@ -142,12 +142,12 @@ const Unlocks = {
     ];
   },
   // reward of a step, by the level the system opens at; placeholders
-  pay(u, i) { const L = u.rank ? Math.max(u.lv || 0, this.rankLv(u.rank)) : (u.lv || 1); return [{ gold: Math.round(2000 + 60 * L) }, { pearls: Math.round(300 + 6 * L) }, { prisms: Math.round(20 + L / 20) }][i]; },
+  pay(u, i) { const L = u.rank ? Math.max(u.lv || 0, this.rankLv(u.rank)) : (u.lv || 1); return [{ gold: Math.round(2000 + 60 * L) }, { pearls: Math.round(300 + 6 * L) }, { items: { ascendShard: 1 + Math.floor(L / 300) } }][i]; },
   got(s, u, i) { return !!(((this.st(s).fp || {})[u.id] || 0) & (1 << i)); },
   claim(s, u, i) {
     if (this.got(s, u, i) || !this.steps(s, u)[i].done) return null;
     const st = this.st(s), r = this.pay(u, i); st.fp = st.fp || {}; st.fp[u.id] = (st.fp[u.id] || 0) | (1 << i);
-    if (r.gold) s.gold = (s.gold || 0) + r.gold; if (r.pearls) s.pearls = (s.pearls || 0) + r.pearls; if (r.prisms) s.scales = (s.scales || 0) + r.prisms;
+    if (r.gold) s.gold = (s.gold || 0) + r.gold; if (r.pearls) s.pearls = (s.pearls || 0) + r.pearls; for (const [id, n] of Object.entries(r.items || {})) globalThis.WonderGear?.bagAdd?.(s, id, n);
     return r;
   },
   claimable(s) { let n = 0; for (const u of this.list) if (this.open(s, u)) { const sp = this.steps(s, u); for (let i = 0; i < 3; i++) if (sp[i].done && !this.got(s, u, i)) n++; } return n; },
@@ -244,10 +244,10 @@ function fpGo(id, i) {
 }
 function fpClaim(id, i) {
   const u = Unlocks.get(id), r = u && Unlocks.claim(S, u, i); if (!r) return; save();
-  toast('+' + fmt(r.gold || r.pearls || r.prisms) + (r.gold ? ' gold' : r.pearls ? ' Moon Pearls' : ' prisms'));
+  toast(r.items ? Object.entries(r.items).map(([k, n]) => WonderGear.bagItemById[k].name + ' ×' + n).join(', ') : '+' + fmt(r.gold || r.pearls) + (r.gold ? ' gold' : ' Moon Pearls'));
   unlockPreviewPop(true); if (screen === 'home') home();
 }
-function fpReward(r) { return r.gold ? uiIcon('gold') + fmt(r.gold) : r.pearls ? uiIcon('pearl') + fmt(r.pearls) : uiIcon('prism') + fmt(r.prisms); }
+function fpReward(r) { return r.gold ? uiIcon('gold') + fmt(r.gold) : r.pearls ? uiIcon('pearl') + fmt(r.pearls) : Object.entries(r.items).map(([k, n]) => bagIcon(k) + n).join(''); }
 // Sky Path (2026-12-21, user: "our own way, not their list"): upcoming systems as floating islands climbing into the sky. Islands she
 // reached sit low and bright, the next two show their picture, the farther ones wait in the mist with a riddle. Each open island has
 // three lanterns (its three steps); a lit lantern holds a gift. The hero's face stands on the island she is at.

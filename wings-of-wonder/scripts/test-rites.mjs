@@ -28,8 +28,8 @@ assert.ok(!g.rites.t.ember);assert.ok(g.rites.ev.got.includes(80)&&g.rites.ev.go
 const st={scales:0};const T2=R.anchor+2*R.eventDays*day+1000;R.state(st,T2);assert.equal(R.rite(st.rites.ev.period).id,'star');st.rites.t.star=1e6;
 for(let i=0;i<36;i++)R.pull(st,10,never,T2);assert.equal(R.picksOpen(st),1);assert.equal(R.choose(st,'wings','fashion-wing-31'),null);assert.ok(R.choose(st,'aura','moon'));assert.equal(R.picksOpen(st),0);assert.equal(R.choose(st,'orb','sun'),null);
 assert.ok(!(st.reinaFashion?.wingSkins||[]).includes('fashion-wing-31'));
-// Celestial Bloom: Total Draw prisms, Jackpot Levels (tickets back, odds up), 50 free pulls at Lv. 6 used before tickets.
-const b={scales:0};const T3=R.anchor+3*R.eventDays*day+1000;R.state(b,T3);b.rites.t.bloom=1e6;R.pull(b,10,never,T3);for(let i=0;i<5;i++)R.pull(b,10,never,T3);assert.equal(b.scales,200);
+// Celestial Bloom: Total Draw tickets, Jackpot Levels (tickets back, odds up), 50 free pulls at Lv. 6 used before tickets.
+const b={scales:0};const T3=R.anchor+3*R.eventDays*day+1000;R.state(b,T3);b.rites.t.bloom=1e6;R.pull(b,10,never,T3);for(let i=0;i<5;i++)R.pull(b,10,never,T3);assert.equal(b.scales,0);
 assert.equal(R.jackLevel(b.rites,R.rite(b.rites.ev.period)),3);
 for(let i=0;i<18;i++)R.pull(b,10,never,T3);R.pull(b,1,never,T3);assert.equal(b.rites.ev.pulls,241);assert.equal(b.rites.ev.fp,50);assert.equal(R.jackLevel(b.rites,R.rite(b.rites.ev.period)),6);
 {const t0=b.rites.t.bloom;R.pull(b,10,never,T3);assert.equal(b.rites.t.bloom,t0);assert.equal(b.rites.ev.fp,40);assert.ok(R.valid(b.rites));assert.ok(!R.valid({...b.rites,ev:{...b.rites.ev,fp:-1}}));}

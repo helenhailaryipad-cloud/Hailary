@@ -3,7 +3,7 @@
 // Shop calendar (season.js) has its own fair: a picture at dusk that grows bright with every light hung on it.
 // - Three tasks a UTC day out of the holiday's seven (`kinds[].tasks`, counted by trailTick). Each finished one gives a light; she picks its colour and the
 //   place on the picture. All three done: a friend (AI, labelled) hangs one too. Lights wait, nothing is lost on a missed day.
-// - `goals` = presents by the number of lights: the holiday's avatar frame and chat bubble (the free theme line), materials, prisms. What was reached and not
+// - `goals` = presents by the number of lights: the holiday's avatar frame and chat bubble (the free theme line), materials. What was reached and not
 //   opened comes by mail when the holiday ends, and the picture with her lights stays in the festival album (`al`).
 // - Holidays may overlap (February): each has its own picture and counts at the same time.
 // Optional save `S.hol {e:{id:{y, d, c{}, t[], w, l[[x, y, colour, who?]], g[]}}, al[[id, year, lights]]}`. Rules first, UI below HOLIDAY_UI. Placeholders.
@@ -25,7 +25,7 @@ const Holiday = {
     harvest: { theme: 'harvest', shape: 'lantern', pic: 'place-fortress', cols: ['#ffc060', '#ff9a5a', '#ffe59a', '#d8a0ff'], tasks: ['Guard the full barns', 'Invite friends to the table', 'Bring in the harvest', 'Fish by moonlight', 'Riddles by the fire', "Help in a friend's field", 'Gather mushrooms'] },
     halloween: { theme: 'pumpkin', shape: 'lantern', pic: 'place-grove', cols: ['#ffa040', '#c08aff', '#9af08a', '#ffe08a'], tasks: ['Scare the guardians', 'Treats for friends', 'Pick the biggest pumpkin', 'Fish in the fog', 'Spooky riddles', 'Walk a friend home', 'Cross the dark forest'] }
   },
-  goals: [{ at: 3, deco: 'frame' }, { at: 7, gold: 5000, items: { chest1: 3 } }, { at: 12, deco: 'bubble' }, { at: 18, prisms: 40, items: { chest2: 1 } }, { at: 24, pearls: 2000, items: { chest3: 1 } }],
+  goals: [{ at: 3, deco: 'frame' }, { at: 7, gold: 5000, items: { chest1: 3 } }, { at: 12, deco: 'bubble' }, { at: 18, items: { ascendShard: 2, chest2: 1 } }, { at: 24, pearls: 2000, items: { chest3: 1 } }],
   hash(str) { let h = 2166136261; for (const c of String(str)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } h ^= h >>> 15; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; return h >>> 0; },
   day(now = Date.now()) { return Math.floor(now / 864e5); },
   event(id) { return Season.events.find(e => e.id === id); },

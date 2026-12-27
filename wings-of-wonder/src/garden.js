@@ -64,7 +64,7 @@ const Garden = {
     v.farm.forEach((f, i) => { if (Garden.hungry(f)) Garden.feed(s, i, now); else if (now >= f.at) { const a = Garden.collect(s, i, now); for (const k of ['gold', 'xp', 'stone', 'essence']) sum[k] += a.give[k] || 0; sum.n++; } }); return sum; },
   // Workshops and orders (user: "like FarmVille: lots to craft so the player stays busy"). Crops (barn feed) and animal
   // goods (store) are made into products in workshops (a queue of 3 jobs each, one after another, collect when done);
-  // the Order Board asks for mixes of goods and pays gold, Garden EXP and now and then prisms. Goods can also be sold.
+  // the Order Board asks for mixes of goods and pays gold, Garden EXP and now and then a Crystal Bundle. Goods can also be sold.
   // goods: every crop, animal good, product and dish has a barn sell price (`art` = picture id when not garden-<id>)
   goods: {
     wheat: { name: 'Wheat', sell: 2, art: 'i-wheat' }, carrot: { name: 'Carrot', sell: 4, art: 'i-carrot' }, potato: { name: 'Potato', sell: 6, art: 'i-potato' }, corn: { name: 'Corn', sell: 10, art: 'i-corn' },
@@ -129,11 +129,11 @@ const Garden = {
     ] },
   ],
   queue: 3, orderSlots: 6, orderWait: 2 * 60e3,
-  // Economy pass 2026-12-26: `orderPrisms` prism orders a UTC day pay their prisms (turning the board over had no end), and the gold of an order grows with
+  // `orderBundles` marked orders a UTC day pay a Crystal Bundle on top (prisms until 2026-12-27: no free prisms any more; the order's flag is still called `prisms`) (turning the board over had no end), and the gold of an order grows with
   // the hero (`orderGrow` levels = once more its worth), or a day's cooking is worth nothing beside one dungeon
-  orderPrisms: 2, orderGrow: 100,
-  prismLeft(s, now = Date.now()) { const t = Garden.state(s, now).today; return Math.max(0, Garden.orderPrisms - (t.p || 0)); },
-  orderPay(s, o, now = Date.now()) { const lv = globalThis.WonderProgress?.level ? WonderProgress.level(s.xp || 0) : 1; return { gold: Math.round((40 + (o.gold - 40) * (1 + lv / Garden.orderGrow)) * (1 + Garden.perk(s, 'orders'))), prisms: o.prisms && Garden.prismLeft(s, now) ? o.prisms : 0 }; },
+  orderBundles: 2, orderGrow: 100,
+  bundleLeft(s, now = Date.now()) { const t = Garden.state(s, now).today; return Math.max(0, Garden.orderBundles - (t.p || 0)); },
+  orderPay(s, o, now = Date.now()) { const lv = globalThis.WonderProgress?.level ? WonderProgress.level(s.xp || 0) : 1; return { gold: Math.round((40 + (o.gold - 40) * (1 + lv / Garden.orderGrow)) * (1 + Garden.perk(s, 'orders'))), bundle: o.prisms && Garden.bundleLeft(s, now) ? 1 : 0 }; },
   herbs(s, w) { const D = globalThis.Dyes; return D ? (w ? D.state(s) : D.look(s)).f : {}; },
   have(s, id) { if (id === 'fish') return globalThis.Lake?.basket(s) || 0; if (Garden.goods[id]?.herb) return Garden.herbs(s)[id] || 0; const v = Garden.state(s); return Garden.feeds.some(f => f.id === id) ? v.feed[id] || 0 : v.store[id] || 0; },
   take(s, id, n) { if (id === 'fish') { Lake.state(s).k -= n; return; } if (Garden.goods[id]?.herb) { const f = Garden.herbs(s, true); f[id] = (f[id] || 0) - n; return; } const v = Garden.state(s), box = Garden.feeds.some(f => f.id === id) ? v.feed : v.store; box[id] = (box[id] || 0) - n; },
@@ -178,9 +178,9 @@ const Garden = {
   deliver(s, i, now = Date.now()) {
     const v = Garden.state(s, now), o = Garden.board(s, now)[i]; if (!o || now < o.at || Object.entries(o.need).some(([k, n]) => Garden.have(s, k) < n)) return null;
     for (const [k, n] of Object.entries(o.need)) Garden.take(s, k, n);
-    const { gold, prisms } = Garden.orderPay(s, o, now); if (prisms) v.today.p = (v.today.p || 0) + 1;
-    s.gold += gold; s.scales = (s.scales || 0) + prisms; v.exp += o.gexp; v.odone++;
-    v.orders[i] = { ...Garden.newOrder(s, v.oseq++, now), at: now + Garden.orderWait }; return { ...o, gold, prisms };
+    const { gold, bundle } = Garden.orderPay(s, o, now); if (bundle) { v.today.p = (v.today.p || 0) + 1; globalThis.WonderGear?.bagAdd?.(s, 'stonebag', bundle); }
+    s.gold += gold; v.exp += o.gexp; v.odone++;
+    v.orders[i] = { ...Garden.newOrder(s, v.oseq++, now), at: now + Garden.orderWait }; return { ...o, gold, bundle };
   },
   skipOrder(s, i, now = Date.now()) { const v = Garden.state(s, now); Garden.board(s, now); if (!v.orders[i] || now < v.orders[i].at) return false; v.orders[i] = { ...Garden.newOrder(s, v.oseq++, now), at: now + Garden.orderWait }; return true; },
   canDeliver(s, o, now = Date.now()) { return now >= o.at && Object.entries(o.need).every(([k, n]) => Garden.have(s, k) >= n); },
@@ -475,9 +475,9 @@ function gdOrders(v, now) {
   const cards = board.map((o, i) => {
     if (now < o.at) return `<div class="gd-order wait"><img src="${gdArt('board')}" alt=""><small>New order in</small><b data-job="${o.at}">${gdClock(o.at - now)}</b></div>`;
     const ok = Garden.canDeliver(S, o, now);
-    const pay = Garden.orderPay(S, o); return `<div class="gd-order ${ok ? 'ready' : ''}"><div class="gd-needs">${gdNeed(o.need)}</div><div class="gd-pay"><span>${uiIcon('gold')}${fmt(pay.gold)}</span><span>${wico('sprout')} +${o.gexp}</span>${pay.prisms ? `<span><img src="${artPath('ui-prism')}" alt="">${pay.prisms}</span>` : ''}</div><div class="gd-obtns"><button class="gd-mini2" ${ok ? '' : 'disabled'} onclick="gardenDeliver(${i})">${denPlain}Deliver</button><button class="gd-skip" onclick="gardenSkipOrder(${i})" title="Swap for another order">${denPlain}↻</button></div></div>`;
+    const pay = Garden.orderPay(S, o); return `<div class="gd-order ${ok ? 'ready' : ''}"><div class="gd-needs">${gdNeed(o.need)}</div><div class="gd-pay"><span>${uiIcon('gold')}${fmt(pay.gold)}</span><span>${wico('sprout')} +${o.gexp}</span>${pay.bundle ? `<span>${bagIcon('stonebag')}${pay.bundle}</span>` : ''}</div><div class="gd-obtns"><button class="gd-mini2" ${ok ? '' : 'disabled'} onclick="gardenDeliver(${i})">${denPlain}Deliver</button><button class="gd-skip" onclick="gardenSkipOrder(${i})" title="Swap for another order">${denPlain}↻</button></div></div>`;
   }).join('');
-  return `${gdStoreStrip(v)}<div class="gd-workscroll"><p class="gd-ohead">Order Board · ${v.odone} delivered · ${Garden.prismLeft(S) ? `${Garden.prismLeft(S)} more with prisms today` : 'prisms again tomorrow'}</p><div class="gd-orders">${cards}</div></div>`;
+  return `${gdStoreStrip(v)}<div class="gd-workscroll"><p class="gd-ohead">Order Board · ${v.odone} delivered · ${Garden.bundleLeft(S) ? `${Garden.bundleLeft(S)} more with crystals today` : 'crystals again tomorrow'}</p><div class="gd-orders">${cards}</div></div>`;
 }
 function gardenShopBuy(id) { if (!Garden.buyShop(S, id)) { toast('Not enough gold'); return; } save(); wallet(); showGarden(); }
 function gardenMake(id, r) { if (!Garden.make(S, id, r)) { toast('Not enough goods'); return; } save(); showGarden(); }
