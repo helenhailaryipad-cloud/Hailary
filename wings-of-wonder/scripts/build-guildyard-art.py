@@ -15,3 +15,7 @@ for k, (cy, cx) in enumerate(ndimage.center_of_mass(lab > 0, lab, range(1, n + 1
 who = own[lab]
 for i, x in enumerate(('bell', 'range', 'lion', 'balloon', 'carousel', 'ship')):
     c = im.copy(); c[who != i] = 0; p = Image.fromarray(c); p = p.crop(p.getchannel('A').getbbox()); p.save(OUT / f'gyard-b-{x}.webp', quality=95, method=5); print(x, p.size, round(p.width / p.height, 3))
+# the masters at their work (2026-12-26): smith, dyer, cook, each with the workplace
+for k in ('smith', 'dyer', 'cook'):
+    c = Image.open(SRC / f'master-{k}.png').convert('RGBA'); a = np.array(c); v = np.clip((a[..., 3].astype(float) - 24) / 231, 0, 1) * 255; a[..., 3] = v; a[v < 1] = 0
+    c = Image.fromarray(a); c = c.crop(c.getchannel('A').getbbox()); c.thumbnail((960, 960), Image.LANCZOS); c.save(OUT / f'gyard-m-{k}.webp', quality=94, method=6); print(k, c.size)

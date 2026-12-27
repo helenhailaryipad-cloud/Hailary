@@ -26390,7 +26390,7 @@ html body #stage #main .gyp .yd-proj .den-gold{min-width:112px;min-height:46px;f
 .gyp .yd-fig.me>img{scale:var(--gk,1);transform-origin:50% 100%;transition:scale 1.6s linear}
 .gyp-me{position:absolute;left:50%;top:calc((1 - var(--gk,1))*100% - 20px);transition:top 1.6s linear;transform:translateX(-50%);padding:3px 10px;border-radius:999px;background:#ffe9a8;border:1.5px solid #c99632;font:800 14px/1.15 Arial;color:#4a2f10;white-space:nowrap}
 .yd-page.gyp::before{background:linear-gradient(#86a8ea,#b9cef6);filter:none;opacity:1}.yd-page.gyp.eve::before{background:linear-gradient(#8f87d9,#cbb9f0)}
-.gyp .yd-fig.me{z-index:440!important}
+.gyp .yd-fig.me{z-index:455!important}
 .gyp-say.r{transform:translateX(-84%)}.gyp-say.l{transform:translateX(-16%)}
 
 /* === One style (user, 2026-12-26): "everything in one style, the colours very important; the pond between the houses is painted very beautifully, so for the whole game" ===
@@ -26513,3 +26513,13 @@ html body #stage#stage #main .city-hud :is(.city-left-events .city-caption,.city
 html body #stage#stage #main .city-hud .city-left-events.cols3 .city-icon{height:calc(var(--hglyph) + var(--hcap) * 2.05 + 9px)!important}
 @media (max-width:560px){.wd-side.l{padding-left:calc(var(--wdh) * .3)}.wd-side.r{padding-right:calc(var(--wdh) * .36)}html body[data-screen=home] #stage#stage #main .city-hud .city-dock .city-caption{letter-spacing:-.03em!important}}
 html body[data-screen=home] #stage#stage #main .city-hud .city-dock .wd-side .city-caption{letter-spacing:-.025em!important;font-size:calc(var(--dcap)*.95)!important}
+
+/* ---- The masters of the castle (guildyard.js) */
+.gyp-m>img{filter:drop-shadow(0 0 1.5px #fffbe9) saturate(1.05) contrast(1.05)}.gyp-m::before{content:'';position:absolute;left:4%;right:4%;bottom:-4%;height:18%;border-radius:50%;background:radial-gradient(closest-side,#2c1d3066,#2c1d3000)}.gyp-m>img{position:relative}
+html body #stage #main .yd-page.gyp .yd-tag.gyp-mt{background:linear-gradient(#fff6cf,#f3d77e)}
+.gyp-shop{position:absolute;z-index:620;transform:translate(-50%,0);display:grid;gap:5px;width:172px;padding:7px;border-radius:16px;background:#fffdf6;border:1.5px solid #dcb868;box-shadow:0 4px 12px #3b245450;cursor:default}
+.gyp-shop.l{transform:translate(-24%,0)}.gyp-shop.r{transform:translate(-60%,0)}
+.gyp-shop p{margin:1px 2px 0;white-space:nowrap;font:700 14px/1.25 Arial;color:#4a2f10;text-align:center}
+html body #stage #main .gyp .gyp-shop button{position:relative;display:flex;align-items:center;gap:9px;width:100%;min-height:40px;margin:0;padding:2px 12px 2px 6px;border-radius:12px;border:1.5px solid #dcb868;background:linear-gradient(#fff8dc,#f6dc92);color:#4a2f10;font:800 15px/1.1 Arial;text-shadow:none;box-shadow:none;text-align:left}
+.gyp-shop img{width:34px;height:34px;object-fit:contain;flex:none}
+@media (max-width:560px){.gyp-shop{width:162px;padding:7px;gap:5px}html body #stage #main .gyp .gyp-shop button{min-height:40px;font-size:14px}}

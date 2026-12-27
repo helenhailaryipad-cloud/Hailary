@@ -7070,3 +7070,9 @@ spoiled it. All players as if in fog. First consult me, then do." RULE: a visibl
 - PARKED (user, same evening): fourteen square looks were shown as pictures (`docs/home-icons/`), none taken: "not it, we have to think; leave this topic for now". What she said on the way: cards with the name inside "look like nothing"; pearl squares melt into the
   background; light ground makes any icon unreadable; five tile colours are unclear and motley; lilac square and cream petal "more or less, but something is off"; dark translucent squares, bigger: also no. The game keeps its old icons without tiles. Do not bring it up or
   change it without her.
+
+## The masters of the guild castle (2026-12-26)
+From a town the user liked (only the thought: the smith and the alchemist stand at their work and one walks up to them). Shown as a picture first; "why not, they are good, especially the one with the buns". `GYP_MASTER` in guildyard.js: Smith (Enhance, Gems, Make gear),
+Dyer (Make dye, Dye gown, Pick plants), Cook (Cook, Guild Feast, Garden). A tap: she walks there (nodes SM, DY, L), a greeting of two or three words, the buttons open UNDER the master so nobody is covered. They only open rooms that exist anyway; Back leads to
+the castle once (`gypRet`). No new system, no save fields, no flames on them. Never `eval` a string in game code (the artifact forbids it): functions in the table. Art: `art-source/guildyard/master-*.png` -> `gyard-m-*` (`build-guildyard-art.py`). A new master:
+one picture, one row, a place on the grass and a way to it in `GYP_NODE` / `GYP_WAY`.

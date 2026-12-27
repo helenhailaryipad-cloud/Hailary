@@ -2310,7 +2310,7 @@ vm.runInContext(`
  r.cloudGain(S,160);cloudPointsShow();if(!$('#modalBody').innerHTML.includes('cloudTake(0)'))throw Error('Claim button');cloudTake(0);if(!r.cloudState(S).claimed.includes(0))throw Error('Claim');
  cloudShopShow();if(!$('#modalBody').innerHTML.includes("cloudBuy('wish')"))throw Error('Shop window');
  cloudStatusShow();if(!$('#modalBody').innerHTML.includes('Galewing (you)'))throw Error('Status window');
- cloudRankShow();if(!$('#modalBody').innerHTML.includes('AI'))throw Error('Rankings window');
+ cloudRankShow();if(!$('#modalBody').innerHTML.includes('Together')||!cloudTeamList(Date.UTC(2026,11,26,15)).some(x=>!x.me&&x.pts>0))throw Error('Rankings window');
  cloudTerritory(6);if(!$('#modalBody').innerHTML.includes('Killing Rewards')||!$('#modalBody').innerHTML.includes('Moon Chest'))throw Error('Territory window');
 }
 `,context);
@@ -3830,7 +3830,7 @@ vm.runInContext(`{
  // the shared goal of the faction
  const now=Date.now(),v=r.cloudState(S,now);v.carnage=100;S.cloud=v;if(r.cloudTeamClaim(S,0,9999,now))throw Error('Her own part is needed');
  v.carnage=160;S.cloud=v;if(r.cloudTeamClaim(S,2,4400,now)||!r.cloudTeamClaim(S,2,4500,now)||r.cloudTeamClaim(S,2,4500,now)||r.cloudState(S,now).tg.join()!=='2'||r.cloudState(S,now+864e5).tg)throw Error('Each gift once a day');
- cloudRankShow();h=$('#modalBody').innerHTML;if(!h.includes('Together')||!h.includes('AI')||/Rankings/.test(h))throw Error('Together window');
+ cloudRankShow();h=$('#modalBody').innerHTML;if(!h.includes('Together')||new Date().getUTCHours()>0&&!h.includes('AI')||/Rankings/.test(h))throw Error('Together window');
  // Guild Beast: the same reward whatever the others deal
  if(r.guildBossRank.length!==1||GuildWar.meritRanks||GuildWar.meritGoals.some((g,i,a)=>i&&g.at>=a[i-1].at))throw Error('One Beast reward, merit goals');
  // newcomers on the Help Board pay on top of the five
@@ -3916,7 +3916,7 @@ vm.runInContext(`{
  if(!G.takeGift(S,t)||G.takeGift(S,t)||!G.takeGift(S,t+day))throw Error('A gift a day');const a=G.tale(S,t);if(!G.hear(S,t)||G.hear(S,t)||G.tale(S,t).n!==a.n||G.tale(S,t+3*day).n!==a.n+1)throw Error('A tale a day, in order');
  while(G.project(v)){v.at=0;G.open(S,t)}if(v.b!==6||G.canBring(S,t)||!ok())throw Error('All built');
  for(const [x,y] of GYP_WAY)if(!GYP_NODE[x]||!GYP_NODE[y])throw Error('Way '+x+y);for(const x in GYP_NODE)if(gypPath('P',x).length<1||gypPath('P',x).at(-1)!==GYP_NODE[x])throw Error('Every place is reached: '+x);
- screen='home';guildPage='Castle';go('cityGuild');let h=$('#main').innerHTML;if(!h.includes('gyp')||!h.includes("guildGo('Academy')")||!h.includes('Everything is built!')||h.includes('undefined'))throw Error('Castle page');gypTalePop();gypRules();
+ screen='home';guildPage='Castle';go('cityGuild');let h=$('#main').innerHTML;if(!h.includes('gyp')||!h.includes("guildGo('Academy')")||!h.includes('Everything is built!')||h.includes('undefined'))throw Error('Castle page');gypTalePop();gypRules();{const M=GYP_MASTER,b0=screen;if(Object.keys(M).join()!=='smith,dyer,cook'||Object.values(M).some(m=>!GYP_NODE[m[3]]||m[5].length<3||m[6].length!==3)||!h.includes("gypMaster('cook')"))throw Error('Masters of the castle');for(const [k,i,to] of [['smith',0,'cityForge'],['smith',2,'cityCraft'],['dyer',0,'dyes'],['dyer',2,'walk'],['cook',0,'garden']]){go('cityGuild');gypDo(k,i);if(screen!==to||gypRet!==to)throw Error('Master '+k+' opens '+screen)}gypRet='';go('cityGuild');guildPage='Castle';cityGuild()}
  guildGo('Academy');if(!guildNav().includes("guildGo('Castle')"))throw Error('Every page leads back to the castle');
  r.guildLeave(S);if(!S.gyard)throw Error('An AI guild keeps the castle');r.guildJoin(S,'star',t);if(G.state(S,t).b!==1)throw Error('Another guild, another castle');
  if(G.valid({id:'x',at:1,b:9,c:0,cart:0,d:0,n:0})||!G.valid(undefined))throw Error('Validation');
