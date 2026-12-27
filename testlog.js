@@ -35,17 +35,31 @@ const TestLog = {
   onSave(s, now = Date.now()) {
     if (!s) return; const t = this.log(s, now), cur = this.bal(s);
     if (!Array.isArray(t.l) || t.l.length !== 3) t.l = cur;
-    for (let i = 0; i < 3; i++) { const d = cur[i] - t.l[i]; if (d > 0) t.a[2 * i] += d; else if (d < 0) t.a[2 * i + 1] -= d; }
-    t.l = cur;
+    for (let i = 0; i < 3; i++) { const d = cur[i] - t.l[i]; if (d > 0) t.a[2 * i] += d; else if (d < 0) t.a[2 * i + 1] -= d; if (i === 2 && d) this.prism(t, d); }
+    t.l = cur; this.paid = false;
   },
+  // Prisms by place (2026-12-27, user: "the free hero's test will show how much he needs prisms and where he uses them"):
+  // t.ps {screen: [earned, spent]} since the test began; a real-money grant counts as 'bought'.
+  prism(t, d) {
+    let k = 'home'; try { k = String(screen || 'home'); } catch { } if (!/^[A-Za-z]{1,30}$/.test(k)) k = 'home'; if (d > 0 && this.paid) k = 'bought';
+    const ps = t.ps || (t.ps = {}); if (!ps[k] && Object.keys(ps).length >= 120) k = 'home';
+    const o = ps[k] || (ps[k] = [0, 0]); o[d > 0 ? 0 : 1] += Math.abs(d);
+  },
+  prisms(s) {
+    const e = Object.entries(s.tlog?.ps || {}), pick = i => e.filter(([, v]) => v[i] > 0).map(([k, v]) => [this.place(k), v[i]]).sort((a, b) => b[1] - a[1]);
+    const free = e.filter(([k]) => k !== 'bought').reduce((n, [, v]) => n + v[0], 0);
+    return { got: pick(0), used: pick(1), free, bought: s.tlog?.ps?.bought?.[0] || 0, spent: e.reduce((n, [, v]) => n + v[1], 0) };
+  },
+  places: { bought: 'Bought', home: 'Main screen', mustdo: 'Daily Must-Do', cityTrail: 'Wayfarer Quests', quests: 'Quest Journal', citySocial: 'Mail', bossWheel: 'Boss Roulette', blessings: 'Daily Blessings', cityGuild: 'Guild', cityExplore: 'Challenge', cityGameplay: 'Gameplay', garden: 'Sky Garden', yard: 'Home', quiz: 'Sky Quiz', museum: 'Museum', allyHelp: 'Ally Help', season: 'Holiday', rites: 'Star Rites', citySummon: 'Summon', shop: 'General Store', eliteSale: 'Elite Sale', topup: 'Prism Bazaar', dungeon: 'Guardians', expDungeon: 'EXP Forest', patron: 'SVIP', wishwell: 'Wishwell', realms: 'Realms', titans: 'Titans', huntHall: 'Gear Hunt', levelRace: 'Skyward Sprint', album: 'Wonder Album', fashion: 'Fashion', cityPet: 'Pets', cityCompanion: 'Companion' },
+  place(k) { return this.places[k] || k.replace(/^city(?=[A-Z])/, '').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, c => c.toUpperCase()); },
   tick(s, key, n = 1) { if (!s || !this.keys.includes(key) || !(n > 0)) return; const t = this.log(s); t.k[key] = Math.min(1e9, (t.k[key] || 0) + n); },
   buy(s, eur, label, now = Date.now()) {
-    if (!s || !(eur > 0)) return; const t = this.log(s, now);
+    if (!s || !(eur > 0)) return; const t = this.log(s, now); this.paid = true;
     t.p.push([now, Math.round(eur * 100), String(label || 'Purchase').slice(0, 40)]);
     if (t.p.length > this.buyMax) t.p.splice(0, t.p.length - this.buyMax);
   },
   // Test mark and budget.
-  set(s, m, b, now = Date.now()) { const old = s.test; s.test = { m, b: m === 'paid' ? b : 0, at: old?.at || now }; },
+  set(s, m, b, now = Date.now()) { const old = s.test; if (!old && s.tlog) delete s.tlog.ps; s.test = { m, b: m === 'paid' ? b : 0, at: old?.at || now }; },
   startDay(s) { if (s.test?.at) return this.day(s.test.at); const r = s.tlog?.r?.[0]; return r ? r.d : (s.tlog?.d ?? this.day()); },
   testDay(s, now = Date.now()) { return this.day(now) - this.startDay(s) + 1; },
   spent(s) { const at = s.test?.at || 0; return (s.tlog?.p || []).filter(b => b[0] >= at).reduce((n, b) => n + b[1], 0) / 100; },
@@ -68,7 +82,7 @@ const TestLog = {
   hall(s, pw, now = Date.now()) { let n = typeof Bots !== 'undefined' ? Bots.rank(s, pw, now) : 1; try { if (s === S && typeof Online !== 'undefined' && Online.on) n += onlineMates().filter(m => m.power > pw).length; else if (s === S && s.test && typeof tjMates === 'function') n += tjMates().filter(m => m.power > pw).length; } catch { } return n; },
   valid(test, log) {
     const okT = test === undefined || (!!test && typeof test === 'object' && (test.m === 'free' || test.m === 'paid') && Number.isFinite(test.b) && test.b >= 0 && test.b <= 1e6 && Number.isFinite(test.at) && test.at > 0);
-    const okL = log === undefined || (!!log && typeof log === 'object' && Number.isInteger(log.d) && Array.isArray(log.r) && log.r.length <= this.rowMax && Array.isArray(log.p) && log.p.length <= this.buyMax && Array.isArray(log.a) && log.a.length === 6 && !!log.k && typeof log.k === 'object');
+    const okL = log === undefined || (!!log && typeof log === 'object' && Number.isInteger(log.d) && Array.isArray(log.r) && log.r.length <= this.rowMax && Array.isArray(log.p) && log.p.length <= this.buyMax && Array.isArray(log.a) && log.a.length === 6 && !!log.k && typeof log.k === 'object' && (log.ps === undefined || (!!log.ps && typeof log.ps === 'object' && Object.keys(log.ps).length <= 121 && Object.values(log.ps).every(v => Array.isArray(v) && v.length === 2 && v.every(n => Number.isFinite(n) && n >= 0)))));
     return okT && okL;
   }
 };
@@ -111,6 +125,11 @@ function tjHeroes() {
   if (!r) return [{ s: S, me: true }];
   return r.slots.map((x, i) => { if (!x) return null; if (i === r.active) return { s: S, me: true }; let s = null; try { s = JSON.parse(localStorage.getItem(Heroes.slotKey(i)) || 'null'); } catch { } return s ? { s, me: false } : null; }).filter(Boolean);
 }
+// Where the hero's prisms come from and what they go into.
+function tjPrisms(s) {
+  const p = TestLog.prisms(s), list = (a, sign) => a.length ? a.slice(0, 12).map(([n, v]) => `<div class="tj-buy tj-pr"><b>${esc(n)}</b><em>${sign}${fmt(v)}</em></div>`).join('') : '<p class="tj-none">Nothing yet.</p>';
+  return `<div class="tj-card"><h3>Prisms</h3><p class="tj-note">Free ${fmt(p.free)} · Bought ${fmt(p.bought)} · Spent ${fmt(p.spent)} · Left ${fmt(s.scales || 0)}</p><div class="tj-prs"><div><h4>Came from</h4>${list(p.got, '+')}</div><div><h4>Went into</h4>${list(p.used, '−')}</div></div></div>`;
+}
 function showTestJournal() {
   const s = S, t = TestLog.log(s), pw = TestLog.power(s), lv = TestLog.level(s), day = TestLog.testDay(s), gain = pw - (t.p0 || 0);
   const budget = globalThis.WOW_SERVER && s.test ? `<p class="tj-note">${s.test.m === 'paid' ? `Test purchases on (nothing is charged) · ${tjEur(TestLog.spent(s))} logged` : 'No purchases for this hero. Everything comes from playing.'} · mode set by the server</p>` : s.test?.m === 'paid' ? `<div class="tj-bud"><div class="tj-bar"><i style="width:${Math.min(100, TestLog.spent(s) / Math.max(1, s.test.b) * 100)}%"></i></div><span>${tjEur(TestLog.spent(s))} of ${tjEur(s.test.b)} spent · ${tjEur(TestLog.left(s))} left</span></div>` : s.test?.m === 'free' ? '<p class="tj-note">No purchases for this hero. Everything comes from playing.</p>' : '<p class="tj-note">Mark this hero for the 30-day test: free, or paid with a test budget.</p>';
@@ -127,6 +146,7 @@ function showTestJournal() {
       <div class="tj-card"><div class="tj-hh"><b>${esc(heroNm())}</b>${tjMode(s)}<span>Test day ${day}${day <= 30 ? ' of 30' : ''}</span></div>${budget}</div>
       <div class="tj-card"><h3>Today</h3><div class="tj-today"><span><i>Level</i>${lv}</span><span><i>Power</i>${tjBig(pw)}</span><span><i>Hall of Wonders</i>#${TestLog.hall(s, pw)} of ${(typeof Bots !== 'undefined' ? Bots.rows(s).length : 0) + 1 + (s.test && typeof tjMates === 'function' ? tjMates().length : 0)}</span><span><i>Today</i><b class="${gain > 0 ? 'up' : 'flat'}">${gain > 0 ? '+' + tjBig(gain) : '0'} (${tjPct(pw, t.p0).toFixed(1)}%)</b></span></div>
         <div class="tj-ios">${tjInOut(t.a, 0, 'Gold')}${tjInOut(t.a, 1, 'Moon Pearls')}${tjInOut(t.a, 2, 'Prisms')}</div><div class="tj-acts">${tjActs(t.k)}</div></div>
+      ${tjPrisms(s)}
       <div class="tj-card"><h3>Heroes side by side</h3>${cmp}</div>
       <div class="tj-card"><h3>Day by day</h3>${rows ? `<table class="tj-tab"><thead><tr><th>Day</th><th>Lv</th><th>Power</th><th>Growth</th><th>Paid</th><th>Pulls</th><th>Hall</th><th>Arena</th></tr></thead><tbody>${rows}</tbody></table>` : '<p class="tj-none">The first day closes at 00:00 UTC.</p>'}</div>
       <div class="tj-card"><h3>Star Rites</h3>${rites}</div>
