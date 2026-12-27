@@ -30,14 +30,14 @@ def golden(im):
     a = np.asarray(im).astype('f4') / 255; al = a[..., 3]; c = a[..., :3]; on = al > .5; l = c @ np.array([.3, .59, .11]); lo, hi = np.percentile(l[on], [4, 97]); l = np.clip((l - lo) / (hi - lo + 1e-3), 0, 1) ** .85
     ramp = np.array([[.47, .27, .06], [.77, .51, .13], [.95, .74, .27], [1, .89, .53], [1, .98, .84]]); x = l * 4; i = np.minimum(x.astype(int), 3); f = (x - i)[..., None]; g = ramp[i] * (1 - f) + ramp[i + 1] * f
     out = np.zeros_like(a); body = g * .86 + c * .14
-    near = lambda s: gaussian_filter(al, s); rim = np.clip(near(2.2) * 1.9, 0, 1); glow = np.clip(near(7) * .85, 0, .55); u = np.maximum(rim * .85, glow)
+    near = lambda s: gaussian_filter(al, s); rim = np.clip(near(2.2) * 1.9, 0, 1); glow = np.clip(near(3) * 1.2, 0, .5); u = np.maximum(rim * .85, glow)
     out[..., :3] = body * al[..., None] + np.array([1, .88, .52]) * (1 - al[..., None]); out[..., 3] = al + (1 - al) * u
     return Image.fromarray((np.clip(out, 0, 1) * 255).round().astype('u1'))
 if 'fish' in want:
     src = open(R + '/src/fish-catalog.js').read(); rows = [l.split('|') for k in ('rows', 'visit') for l in src.split('const ' + k + '=`')[1].split('`')[0].strip().split('\n')]
     js = open(R + '/src/museum.js').read(); tanks = re.findall(r"\{ id: '(\w+)', name: '[^']+', forms: \[([^\]]+)\]", js); LEFT = set(open(A + 'looks-left.txt').read().split()) if os.path.exists(A + 'looks-left.txt') else set()
     from concurrent.futures import ThreadPoolExecutor
-    pool = ThreadPoolExecutor(6); meta = []; W, H, P = 480, 384, 12
+    pool = ThreadPoolExecutor(6); meta = []; W, H, P = 480, 384, 6
     tanks += [(a, [int(x) for x in b.split(',')]) for a, b in re.findall(r"\{ id: '(\w+)', name: '[^']+', months: \[([^\]]+)\]", js)]   # a tank of guests: by the month they come in
     for tid, forms in tanks:
         ids = [r[0].lower().replace(' ', '-') for r in rows if (len(r) > 5 and int(r[5]) in forms if type(forms) is list else len(r) == 5 and r[1] in re.findall(r"\w+", forms))]; n = -(-len(ids) // 5); at = Image.new('RGBA', (5 * W, n * H))
