@@ -26718,15 +26718,24 @@ html body #stage#stage #main#main .well-shop{top:0}
 @media (min-width:561px){html body #stage#stage #main#main .well-mart .mart-banner h2{display:none}}
 @media (max-width:560px) and (min-height:640px){.well-basic .well-crowd{padding-bottom:27cqh}}
 
-/* ==== Fight, the line under it (2026-12-27, owner circled the chat strip: it ran over the whole width for two short lines). On a wide hall it is one small card in the middle,
-   the wheel and the Boss List stand on the hall's lower edge beside it */
+/* ==== Fight, the line under it (2026-12-27, owner: "the chat must not change like that"): the very same strip as on the home screen, same size, in the middle; the day's task is a
+   small pill over it; the wheel and the Boss List stand on the hall's lower edge beside it */
 html body #stage .crawl-list .cl-row u{text-decoration:none}
+html body[data-screen=dungeon] #stage#stage #main .crawl-info .ci-task{gap:8px;padding:3px 5px 3px 14px;font:800 14px/1.3 WonderRound,Arial,sans-serif;color:#4a3420;background:linear-gradient(#fffdf6eb,#fbf1dceb)}
+html body[data-screen=dungeon] #stage#stage #main .crawl-info .ci-task em{padding:1px 9px;border-radius:99px;background:#dff3d8;border:1px solid #a8d79c;color:#2e7a3a;font:800 13px/1.35 WonderRound,Arial,sans-serif}
+html body[data-screen=dungeon] #stage#stage #main .crawl-info .ci-chat{display:grid;align-content:center;gap:2px;height:47px;min-height:0;box-sizing:border-box;padding:0 49px 0 8px;border:1.5px solid #e2bf6e;border-radius:14px;background:linear-gradient(#fffdf6eb,#fbf1dceb);box-shadow:none;font:600 14.6px/21px WonderRound,Arial,sans-serif;color:#3a3020}
+html body[data-screen=dungeon] #stage#stage #main .crawl-info .ci-chat>div{font:inherit!important;color:#3a3020!important}
+html body[data-screen=dungeon] #stage#stage #main .crawl-info .ci-chat small{display:inline-block;box-sizing:border-box;width:70px;margin-right:4px;padding:0;border-radius:4px;background:#ecdcf6;color:#5a2a75!important;text-align:center;font:600 12.4px/19px WonderRound,Arial,sans-serif!important;vertical-align:0}
+html body[data-screen=dungeon] #stage#stage #main .crawl-info .ci-chat .soc-ico{position:absolute;right:4px;top:50%;translate:0 -50%;width:42px;height:42px;aspect-ratio:auto}
+@media (max-width:560px){
+ html body[data-screen=dungeon] #stage#stage #main .crawl-info .ci-task{font-size:13px;align-self:flex-start}
+ html body[data-screen=dungeon] #stage#stage #main .crawl-info .ci-chat{height:42px;padding:0 40px 0 5px;border-radius:12px;font-size:12px;line-height:16px}
+ html body[data-screen=dungeon] #stage#stage #main .crawl-info .ci-chat small{width:auto;padding:0 5px;font-size:11px!important;line-height:14px!important}
+ html body[data-screen=dungeon] #stage#stage #main .crawl-info .ci-chat .soc-ico{width:34px;height:34px;right:3px}
+}
 @media (min-width:760px) and (min-height:481px){
  html body[data-screen=dungeon]:has(.crawl-info) #stage#stage #main .canvas-wrap{--ci:0px}
- html body[data-screen=dungeon]:has(.crawl-info) #stage#stage #main .crawl-info{left:50%!important;right:auto!important;translate:-50% 0;width:min(480px,calc(100% - 500px));gap:0;padding:6px 14px 7px;border-radius:14px;background:linear-gradient(#fffdf6ee,#f3ead6ee);border:1.5px solid #e2c47a;box-shadow:0 2px 8px #2a4a7a2e;box-sizing:border-box}
- html body[data-screen=dungeon] #stage#stage #main .crawl-info .ci-task{padding:0 0 4px;margin-bottom:4px;border:0;border-bottom:1px solid #e2c47a88;border-radius:0;background:none;box-shadow:none;align-self:stretch;font-size:14px}
- html body[data-screen=dungeon] #stage#stage #main .crawl-info .ci-chat{padding:0;border:0;background:none;box-shadow:none;font-size:14px}
- html body[data-screen=dungeon] #stage#stage #main .crawl-info .ci-chat small{font-size:11px}
+ html body[data-screen=dungeon]:has(.crawl-info) #stage#stage #main .crawl-info{left:50%!important;right:auto!important;translate:-50% 0;width:min(488px,calc(100% - 480px));gap:6px}
  html body[data-playing][data-screen=dungeon]:has(.crawl-info) #stage#stage #main .crawl-actions{bottom:14px!important}
  html body[data-playing] #stage#stage #main .crawl-actions #skillAuto{bottom:4px!important}
  html body[data-screen=dungeon]:has(.crawl-info) #stage#stage #main .crawl-list{bottom:96px}
