@@ -7135,6 +7135,7 @@ from guardians (5 each) and the roulette, one free pull a day, pearls swapped in
 the same 4,860 in all). Measured, free, pulls a rite: light 5, half 14, full day 22 (was 10 / 54 / 73). Do not add free tickets elsewhere.
 
 ## Sharing items: only between two heroes who both pay, SVIP 5 (user, 2026-12-27)
+OPEN QUESTION (user, same day): "leave it as it is, we shall think about it and decide under which conditions and from which SVIP"; she works the rule out (also what may be passed: rather upgrade materials, clothes and wings are personal). DO NOT TOUCH it and do not bring it up before she comes back with it.
 (Taken out for an hour on the same day by a misunderstanding: "neither give nor receive" had meant a hero who does not pay.) "Whoever makes a second hero makes him to hand things over, and he is usually free; free ones take time and bring nothing, so he has to cost something too." RULE: warehouse,
 parcels and Give everything work only when BOTH heroes have SVIP `Pact.giveSvip` 5 (EUR 100 each); below it the tab Exchange is simply not there (`pcExOpen`, `pcShare`; what still waits can always be collected). Swaps with an AI friend stay (equal worth). No buying as a gift. NOT ADVERTISED:
 no locks, no notices, no SVIP button, no perk line; only one small line among others in the Friendship rules ("Sharing items: both heroes from SVIP 5."). Never write "giving opens at ...".
@@ -7143,7 +7144,8 @@ no locks, no notices, no SVIP button, no perk line; only one small line among ot
 - Open for the live server: the Guild Warehouse and the Guild Auction are doors for the same thing once guilds have real members (now all AI).
 
 ## Close cross instead of the back arrow (user, 2026-12-27): waiting for her choice
-Agreed: a cross TOP RIGHT in every room and pop-up instead of the round blue arrow top left. Four candidates shown on the real screen (`scripts/art-source/ui/close-sheet.png`: 1 ivory square, 2 golden feathers with the emerald, 3 lilac blossom, 4 slate blue with wing tips). When she has chosen: one picture for all, wallets and "?" move left, every screen looked at.
+Agreed: a cross TOP RIGHT in every room and pop-up instead of the round blue arrow top left. First round: plain ivory square "too simple", golden feathers "a flower, not a cross", lilac blossom "cannot be seen", slate-blue shield with gold X "the most interesting, but too many elements". Second round in that
+style, shown at real size (`scripts/art-source/ui/close-sheet.png`): A = cell 1 (blue shield, gold X), B = cell 3 (dusk violet shield, X of two crossed wings); cell 2 reads as horns, never use it. When she has chosen: one picture for all, wallets and "?" move left, every screen looked at.
 
 ## Free gacha = 8-10 pulls a rite (user, 2026-12-27)
 "The yellow tickets with the star: perhaps 200-400 for all these days, divide by 50: 8-10 free pulls, they give nothing at all. What opens at a number of pulls pays for the NEXT gacha, at best under 5,000 tickets. Then one saves up or buys: 200, 300 pulls." Done: Moon Pearls into rite tickets only from SVIP 4 (`Topup.swapSvip`,
