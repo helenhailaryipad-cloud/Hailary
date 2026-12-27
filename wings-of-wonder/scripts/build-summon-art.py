@@ -38,3 +38,11 @@ for shape, split in (('wide', .46), ('narrow', .47)):
         p.save(OUT/f'comp-summon-{name}-{shape}.webp', quality=94, method=6); print(name, shape, p.size, (OUT/f'comp-summon-{name}-{shape}.webp').stat().st_size)
         if name == 'wing' and shape == 'wide':   # its star gem = one step of the Summon Level
             w, hh = p.size; g = p.crop((int(w*.458), int(hh*.07), int(w*.542), int(hh*.42))); g.save(OUT/'comp-summon-star.webp', quality=94, method=6); print('star', g.size)
+
+# Advanced Summon (owner's choice 2026-12-27): the winged pedestal (right third of the sheet) and familiar 43 without its painted star frame
+im = Image.open(SRC/'pet-stands.webp').convert('RGBA'); w, h = im.size
+for name, cut, side in (('pedestal', im.crop((int(w*.664), 0, w, h)), 930), ('pet43', Image.open(SRC/'pet43-free.webp').convert('RGBA'), 1100)):
+    a = np.array(cut); a[a[..., 3] < 8] = 0; lab, n = ndimage.label(a[..., 3] > 0)
+    keep = 1+int(np.argmax(ndimage.sum(a[..., 3] > 0, lab, range(1, n+1)))); a[lab != keep] = 0
+    p = Image.fromarray(a); p = p.crop(p.getbbox()); p.thumbnail((side, 1200), Image.Resampling.LANCZOS)
+    p.save(OUT/f'comp-summon-{name}.webp', quality=94, method=6); print(name, p.size, (OUT/f'comp-summon-{name}.webp').stat().st_size)

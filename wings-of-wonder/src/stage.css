@@ -26783,12 +26783,19 @@ html body #stage#stage #main#main .scn-level em b.hot{color:#ffb3cf}
 .scn-stars{display:flex;gap:3px}
 .scn-stars i{width:21px;height:27px;background:#e9dcff40;clip-path:polygon(50% 0,64% 38%,100% 50%,64% 62%,50% 100%,36% 62%,0 50%,36% 38%)}
 .scn-stars i.lit{background:var(--scn-star) 50% 52%/134% auto no-repeat}
-/* Advanced: the three prizes stand free, in a soft golden light, no discs */
-.well-advanced .well-orbs{gap:3cqw;align-items:center;min-height:0;flex:0 1 auto}
-.well-advanced .well-orbs span{width:min(25cqw,20cqh)!important;border:0;border-radius:0;overflow:visible;background:radial-gradient(closest-side,#fff3c0cc,#ffd77a66 48%,#ffd77a00);box-shadow:none}
+/* Advanced (owner's choice 2026-12-27): every prize sits on a golden winged pedestal with a diffused white lamp BEHIND it. All measures are shares of the
+   pedestal's width (cqi). No golden light goes below the pedestal, and the Summon Level card is opaque and lies above, so it stays easy to read. */
+.well-advanced .well-orbs{gap:1.4cqw;align-items:flex-end;min-height:0;flex:0 1 auto;margin-bottom:.6cqh}
+.well-advanced .well-orbs span{position:relative;inset:auto!important;container-type:inline-size;width:min(27.6cqw,23.4cqh)!important;aspect-ratio:1;border:0;border-radius:0;overflow:visible;background:none;box-shadow:none}
 .well-advanced .well-orbs span.orb-1{order:0}.well-advanced .well-orbs span.orb-2{order:2}
-.well-advanced .well-orbs span.orb-0{order:1!important;width:min(32cqw,26cqh)!important}
-.well-advanced .well-orbs img{object-fit:contain;object-position:50% 50%;filter:drop-shadow(0 8px 7px #2a1a4a55)}
+.well-advanced .well-orbs span.orb-0{order:1!important;width:min(33cqw,28cqh)!important}
+.well-advanced .well-orbs span>*{position:absolute;left:50%;translate:-50% -50%;border-radius:50%}
+.well-advanced .well-orbs .wst-lamp{top:38%;width:138cqi;height:124cqi;background:radial-gradient(closest-side,#ffffff,#fffffff0 30%,#fbfcffc8 52%,#f4f8ff70 76%,#f0f5ff00)}
+.well-advanced .well-orbs .wst-base{top:auto;bottom:0;translate:-50% 0;width:100cqi;height:auto;border-radius:0}
+.well-advanced .well-orbs .wst-top{top:71.5%;width:73cqi;height:20cqi;background:radial-gradient(closest-side,#ffffff,#fff6cc 38%,#ffe07c 72%,#ffc23e 100%);box-shadow:0 0 1.3cqi .6cqi #fffbe6}
+.well-advanced .well-orbs .wst-top::after{content:"";position:absolute;inset:20% 18%;border-radius:50%;border:.7cqi solid #ffffffd9}
+.well-advanced .well-orbs .wst-pet{top:37%;width:74cqi;height:74cqi;border-radius:0;object-fit:contain;object-position:50% 50%;filter:drop-shadow(0 0 2px #ffffff) drop-shadow(0 0 6px #ffffff) drop-shadow(0 0 12px #f4f8ffe0)}
+.well-advanced .scn-level{position:relative;z-index:2;background:linear-gradient(#5a3f8c,#3d2868);box-shadow:0 0 0 3px #2a1a4a40,0 3px 10px #2a1a4a66}
 @media (max-width:560px){.scn-dock{padding-bottom:1.2cqh}html body #stage#stage #main#main .scn-level :is(b,em){font-size:15px!important}.scn-level{padding:7px 14px;gap:5px 10px}.scn-stars{gap:2px}.scn-stars i{width:15px;height:20px}}
 /* Featured: a smaller console leaves the pet its room; on a low phone next week's card steps back */
 .well-feat .scn.wide{width:min(82cqw,64cqh)}
