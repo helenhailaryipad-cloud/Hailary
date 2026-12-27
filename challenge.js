@@ -108,7 +108,7 @@ const CH_TRAILS = {
   amber: [[52, 86], [44, 80], [38, 70], [44, 60], [56, 51], [62, 42], [52, 33], [60, 24], [60, 14]],
   moon: [[55, 86], [48, 79], [38, 70], [42, 60], [55, 51], [60, 42], [48, 33], [42, 24], [55, 14]],
 };
-let chFight = null, chTimer = 0;
+let chTimer = 0;
 const chArt = n => artPath('challenge-' + n);
 const chLabel = i => Math.floor(i / 9) + 1 + '-' + (i % 9 + 1);
 const chTheme = cl => Challenge.themes[Math.floor(cl / 9) % Challenge.themes.length];
@@ -116,7 +116,7 @@ const chClock = ms => { const s = Math.floor(ms / 1000); return [Math.floor(s / 
 function chTool(key, art, name, dot, act) { return `<button class="ch-tool" onclick="${act}">${denPlain}<img src="${chArt(art)}" alt="">${dot ? '<em></em>' : ''}<small>${name}</small></button>`; }
 function cityExplore() {
   clearInterval(chTimer);
-  if (chFight) { chBattle(); return; }
+  if (typeof stgPreload === 'function') stgPreload(Challenge.canReplay(S, stats().power) ? (S.exploreCleared || 1) - 1 : S.exploreCleared || 0);
   const cl = S.exploreCleared || 0, ch = Math.floor(cl / 9) + 1, at = cl % 9, base = cl - at, th = chTheme(cl), v = Challenge.state(S), due = Challenge.due(S);
   const power = stats().power, need = Challenge.power(cl), ok = power >= need, easy = power >= need * Challenge.easy, r = Challenge.rate(Challenge.benefitStage(cl)), bonus = Challenge.bonusPct(cl), again = Challenge.canReplay(S, power);
   const trail = CH_TRAILS[th.id], marks = trail.map(([x, y], i) => {
@@ -133,7 +133,7 @@ function cityExplore() {
     ${chTool('pass', 'pass', 'Clear Battle Pass', due.pass, 'chPass()')}${chTool('assign', 'assign', 'Assignment', due.task, 'chTasks()')}${chTool('obj', 'objective', 'Clearance Objective', due.obj, 'chObjectives()')}${chTool('train', 'training', 'Training', false, "go('expLobby')")}</div>
    <div class="ch-foot"><button data-back aria-label="Back to city" onclick="go('home')">‹</button>
     <div class="ch-go"><button class="ch-explore" onclick="chExplore()">${denPlain}${again ? 'Replay ' + chLabel(cl - 1) : 'Explore'}${easy ? '<i>Easy Clear</i>' : ''}</button><small class="${ok ? 'ok' : 'low'}">${ok ? 'Power ' + fmt(power) + ' / ' + fmt(need) : (again ? 'Today ' + v.day.clears + ' / ' + Challenge.replayMax + ' · next stage at <b>' : 'Next stage at <b>') + (($('#stage')?.clientWidth || 900) <= 560 ? WonderProgress.fmtBig(need) : fmt(need)) + '</b> power'}</small></div>
-    <div class="ch-right">${chTool('up', 'power', 'Power Up', !ok, "go('cityForge')")}<label class="ch-skip"><input type="checkbox" ${v.skip ? 'checked' : ''} onchange="Challenge.state(S).skip=this.checked;save()">Skip</label></div></div>
+    <div class="ch-right">${chTool('up', 'power', 'Power Up', !ok, "go('cityForge')")}</div></div>
   </section>`;
   const sc = document.querySelector('.ch-scroll'), me = document.querySelector('.ch-hero'); if (sc && me && sc.scrollTo) sc.scrollTop = Math.max(0, me.offsetTop - sc.clientHeight * .55);
   chTimer = setInterval(() => { const el = document.querySelector('[data-idle]'); if (!el || screen !== 'cityExplore') { clearInterval(chTimer); return; } el.textContent = chClock(Challenge.idle(S).ms); }, 1000);
@@ -155,38 +155,16 @@ function chGains(r) {
 }
 function chExplore() {
   const cl = S.exploreCleared || 0, power = stats().power, need = Challenge.power(cl);
-  if (Challenge.canReplay(S, power)) {
-    if (Challenge.state(S).skip) { chReplayed(cl - 1); return; }
-    chFight = { idx: cl - 1, again: true, start: Date.now(), dur: 2600 }; chBattle(); return;
-  }
+  if (Challenge.canReplay(S, power)) { stgBegin(cl - 1, true, true); return; }
   if (power < need) { popup(`<div class="ch-pop"><h2>Not strong enough yet</h2><p>Stage ${Math.floor(cl / 9) + 1}-${cl % 9 + 1} needs power <b>${fmt(need)}</b>; you have ${fmt(power)}.</p><button class="ch-btn" onclick="$('#modal').close();go('cityForge')">${denPlain}Power Up</button></div>`); $('#modal').classList.add('bw-pop'); return; }
-  if (Challenge.state(S).skip) { chWin(cl); return; }
-  chFight = { idx: cl, start: Date.now(), dur: power >= need * Challenge.easy ? 2600 : 4200 }; chBattle();
+  stgBegin(cl, false, power >= need * Challenge.easy);
 }
-function chBattle() {
-  const f = chFight; if (!f) return; const th = chTheme(f.idx), boss = exploreBosses[f.idx % 9], label = Math.floor(f.idx / 9) + 1 + '-' + (f.idx % 9 + 1);
-  $('#main').innerHTML = `<section class="ch-room ch-fight" style="--chbg:url('${chArt('bg-' + th.id)}')"><div class="ch-title"><b>Stage ${label}</b><small>${BOSS_NAMES[boss]}</small></div>
-   <div class="ch-hp"><i style="width:100%"></i></div><img class="ch-foe" src="${artPath(boss)}" alt=""><img class="ch-me" src="${reinaLookPath(false)}" alt="Reina"><div class="ch-nums"></div></section>`;
-  const bar = document.querySelector('.ch-hp i'), nums = document.querySelector('.ch-nums'), foe = document.querySelector('.ch-foe');
-  const tick = () => {
-    if (chFight !== f || screen !== 'cityExplore') return;
-    const p = Math.min(1, (Date.now() - f.start) / f.dur); if (bar) bar.style.width = (100 - p * 100) + '%';
-    if (Math.random() < .35 && nums) { const n = document.createElement('b'); n.textContent = fmt(Math.round(800 + Math.random() * 1800)); n.style.left = 55 + Math.random() * 30 + '%'; n.style.top = 30 + Math.random() * 25 + '%'; nums.append(n); setTimeout(() => n.remove(), 900); foe?.classList.remove('hit'); void foe?.offsetWidth; foe?.classList.add('hit'); }
-    if (p < 1) setTimeout(tick, 160); else { chFight = null; f.again ? chReplayed(f.idx) : chWin(f.idx); }
-  };
-  setTimeout(tick, 300);
-}
-function chReplayed(idx) {
-  const r = Challenge.replay(S, stats().power); if (!r) { cityExplore(); return; } save(); wallet();
-  cityExplore();
+// Pay a stage that has been won (null = nothing to pay), then show it over the map.
+function chPay(idx, again) { const r = again ? Challenge.replay(S, stats().power) : Challenge.win(S, idx); if (r) { save(); if (again) wallet(); } return r; }
+function chShow(idx, again, r) {
   const n = Math.min(Challenge.replayMax, Challenge.state(S).day.clears);
-  resultShow({ title: 'Stage cleared!', kicker: chLabel(idx) + ' again · today ' + n + ' / ' + Challenge.replayMax, stars: 3, win: true, body: `<div class="bag-gains">${chGains(r)}</div>`,
-    buttons: [...(Challenge.canReplay(S, stats().power) ? [['Once more', 'gold', 'chExplore()']] : []), ['Continue', 'violet', '']] });
-}
-function chWin(idx) {
-  const r = Challenge.win(S, idx); if (!r) { cityExplore(); return; } save(); 
-  cityExplore();
-  resultShow({ title: 'Stage cleared!', kicker: 'Stage ' + (Math.floor(idx / 9) + 1) + '-' + (idx % 9 + 1), stars: 3, win: true, body: `<div class="bag-gains">${chGains(r)}</div>`, buttons: [['Continue', 'gold', '']] });
+  resultShow({ title: 'Stage cleared!', kicker: again ? chLabel(idx) + ' again · today ' + n + ' / ' + Challenge.replayMax : 'Stage ' + chLabel(idx), stars: 3, win: true, body: `<div class="bag-gains">${chGains(r)}</div>`,
+    buttons: again ? [...(Challenge.canReplay(S, stats().power) ? [['Once more', 'gold', 'chExplore()']] : []), ['Continue', 'violet', '']] : [['Continue', 'gold', '']] });
 }
 function chIdle() {
   const g = Challenge.idle(S), r = Challenge.rate(Challenge.benefitStage(S.exploreCleared || 0));
