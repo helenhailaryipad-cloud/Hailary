@@ -7127,5 +7127,10 @@ Boss Roulette with SVIP: one 88 field each at SVIP 4 / 5 / 6 (`spinPool`; before
 ("Free prisms in ..."): a new free reward goes into that list.
 - Gone from: Must-Do chests, timed track, lucky bags, Wayfarer track, Blessings and Level Gifts, Challenge, Skyward Sprint, Treasure Hunt (Crystal Vein), Sky Path, starter gift, Order Board (a Crystal Bundle now), Home hearts and buildings, castle, journey, mentor, museum,
   quiz, fairs, album, Castle Defense points, Celestial Bloom's Total Draw (its own tickets). Instead mostly Ascension Shards, ores, crystals. The Guild Auction shares its sales in Moon Pearls (`pearlsPer` 50 a prism). What she already has stays.
-- Measured (sim, 30 days, free): before ~170 prisms a day for a full day (about EUR 80 a month) and ~3,000 once in the first weeks; now 0. Power on day 30 the same within the noise (light 88M, half 187M, full 241M). Pulls a rite 10 / 54 / 73, mostly Wishwell (it feeds
-  itself: 60 pulls give ~47 for the next rite) and Wayfarer tickets: more than "a few pulls", to be settled with her.
+- Measured (sim, 30 days, free): before ~170 prisms a day for a full day (about EUR 80 a month) and ~3,000 once in the first weeks; now 0. Power on day 30 the same within the noise (light 88M, half 187M, full 241M).
+
+## Free gacha = a few pulls (user, 2026-12-27)
+"A clear split: a free currency and a paid one, given the more the higher the SVIP. Whoever pours in money at once uses prisms, fine; whoever does not plays under limits: a lot can be done, but not everything, otherwise there is no sense in paying." Free hero's tickets: Starlit Vouchers
+from guardians (5 each) and the roulette, one free pull a day, pearls swapped in the Prism Bazaar. Wayfarer Quests (tasks, track, shop) pay no tickets any more (ores, crystals, shards); Wishwell goals start at 60 pulls (60 / 100 / 135 / 240 = 1,200 / 1,180 / 1,240 / 1,240,
+the same 4,860 in all). Measured, free, pulls a rite: light 5, half 14, full day 22 (was 10 / 54 / 73). Do not add free tickets elsewhere.
+- Open with her: in the reference a hero without SVIP (Ilona) could not hand anything over in a marriage. Ours: the Friendship Warehouse is free for all; "Give everything" was meant for a leaving hero (2026-12-26). Decide together before the server opens.

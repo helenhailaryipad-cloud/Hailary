@@ -35,15 +35,15 @@ const Trail = {
     g: { dungeon: 3, wheel: 3, expdun: 2, fish: 6, carnage: 800, guildhit: 2, flower: 5, contest: 2, summon: 20, pull: 30, goldspend: 20000, prisms: 300, guildwar: 1, cloudhunt: 2, allyhelp: 2, gather: 1 },
     d: { dungeon: 5, wheel: 5, fish: 10, carnage: 1200, guildhit: 3, flower: 10, contest: 4, summon: 40, pull: 60, goldspend: 50000, prisms: 1280, guildwar: 2, cloudhunt: 4 }
   },
-  // Reward of one task in each tab. rite = tickets of the running Star Rite.
+  // Reward of one task in each tab. No gacha tickets here (user 2026-12-27: the gacha is for those who pay; a free hero pulls on the vouchers of dungeons and roulette).
   tiers: [
-    { id: 's', name: 'Silver', give: { exp: 100, coins: 20, rite: 5, gold: 1000, pearls: 300 } },
-    { id: 'g', name: 'Gold', give: { exp: 150, coins: 30, rite: 10, gold: 1500, pearls: 500 } },
-    { id: 'd', name: 'Diamond', give: { exp: 200, coins: 40, rite: 15, gold: 2000, pearls: 800, items: { stonebag: 1 } } }
+    { id: 's', name: 'Silver', give: { exp: 100, coins: 20, gold: 1000, pearls: 300 } },
+    { id: 'g', name: 'Gold', give: { exp: 150, coins: 30, gold: 1500, pearls: 500, items: { evoOre: 1 } } },
+    { id: 'd', name: 'Diamond', give: { exp: 200, coins: 40, gold: 2000, pearls: 800, items: { stonebag: 1, awakenCore: 1 } } }
   ],
   // Daily Wayfarer EXP chests (Silver alone is 1,500 a day; every task of all three tabs = 5,500, the last chest).
-  track: [[300, { voucher: 20 }], [600, { items: { chest1: 1 } }], [1000, { gold: 2000 }], [1500, { rite: 60 }], [2000, { items: { stonebag: 1 } }],
-    [2500, { items: { evoOre: 2 } }], [3000, { items: { chest2: 1 } }], [3500, { voucher: 50 }], [4000, { items: { shardbag: 1 } }], [4500, { rite: 120 }],
+  track: [[300, { items: { exp1: 2 } }], [600, { items: { chest1: 1 } }], [1000, { gold: 2000 }], [1500, { items: { evoOre: 3 } }], [2000, { items: { stonebag: 1 } }],
+    [2500, { items: { evoOre: 2 } }], [3000, { items: { chest2: 1 } }], [3500, { items: { awakenCore: 3 } }], [4000, { items: { shardbag: 1 } }], [4500, { items: { ascendShard: 2 } }],
     [5000, { items: { gembox: 1 } }], [5500, { items: { ascendShard: 2, chest3: 1 } }]],
   dungeonTickets: 5,
   // Wayfarer Shop (user photo of the reference's Adventure Shop: six wares for adventure coins, one at -30%, "automatically
@@ -53,7 +53,7 @@ const Trail = {
   shopRefresh: 100, shopSlots: 6, shopOff: .3,
   wares: [['frame', 'sr', 1, 900], ['frame', 'ssr', 1, 1400], ['bubble', 'sr', 1, 900], ['bubble', 'ssr', 1, 1400],
     ['item', 'chest2', 1, 300], ['item', 'chest3', 1, 700], ['item', 'petegg', 1, 600], ['item', 'gembox', 2, 400], ['item', 'wish', 3, 300],
-    ['item', 'sealbag', 2, 350], ['item', 'shardbag', 2, 250], ['voucher', '', 100, 400], ['voucher', '', 250, 900]],
+    ['item', 'sealbag', 2, 350], ['item', 'shardbag', 2, 250], ['item', 'awakenCore', 3, 300], ['item', 'ascendShard', 2, 400]],
 
   get quests() { return this.kinds; },
   // A fresh set of six wares; frames and bubbles are picked from the theme list by rarity.
