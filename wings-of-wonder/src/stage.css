@@ -26797,3 +26797,8 @@ html body #stage#stage #main#main .scn-level em b.hot{color:#ffb3cf}
 /* Festival, Mark Shop: no blue pills here either */
 html body[data-screen=citySummon] #stage#stage #main#main .gala-go{background:linear-gradient(#fff6d8,#f0cf7e);border:1.5px solid #c9993c;color:#5a3a16;text-shadow:none;box-shadow:0 2px 5px #8a5a1230;filter:none}
 html body[data-screen=citySummon] #stage#stage #main#main .mart-filters button:not([aria-pressed=true]){background:#fffaf0;border:1.5px solid #d9b46a;color:#5a3a16;text-shadow:none}
+
+/* Home icons in a soft white light (user, 2026-12-27: "between the first and the second"): the outline glows, a faint round light lies behind. Still, no tiles. */
+html body #stage#stage #main .city-hud :is(.city-left-events,.city-extra) .city-icon .city-glyph{position:relative;overflow:visible}
+html body #stage#stage #main .city-hud :is(.city-left-events,.city-extra) .city-icon .city-glyph::before{content:'';position:absolute;left:50%;top:50%;width:150%;aspect-ratio:1;height:auto;translate:-50% -50%;border-radius:50%;background:radial-gradient(closest-side,#f6faffb0,#f0f5ff80 55%,#e8f0ff00);z-index:-1;pointer-events:none}
+html body #stage#stage #main .city-hud :is(.city-left-events,.city-extra) .city-icon .city-glyph img{filter:saturate(1.25) contrast(1.08) brightness(1.04) drop-shadow(0 0 2px #ffffff) drop-shadow(0 0 6px #ffffff) drop-shadow(0 0 12px #f4f8ffe0)!important}
