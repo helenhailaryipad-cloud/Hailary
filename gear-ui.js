@@ -155,7 +155,7 @@ accuracy:'Counters enemy dodge. Your hit chance is Accuracy minus enemy Dodge, c
 dodge:'Chance to evade regular strikes. Accuracy above 100% counters Dodge. Windstep and moving out of danger also evade strikes.',
 crit:'Chance for an automatic arrow to critically strike, before enemy Crit RES. Maximum 75%.',
 critResistance:'Reduces enemy critical chance by this many percentage points. Maximum 30%.',
-shieldHealth:'A barrier at the start of each dungeon, EXP dungeon or friendly spar. Absorbs damage before HP and lasts through all three halls. Guardian Ring upgrades increase it.',
+shieldHealth:'A barrier at the start of each dungeon, EXP dungeon or friendly spar. Absorbs damage before HP. Guardian Ring upgrades increase it.',
 speed:'100 Speed gives one automatic arrow per second. Higher Speed reduces the attack interval.',
 damageBonus:'Percentage bonus to all outgoing damage.',
 damageReduction:'Additional percentage reduction after defense. Maximum 50%.',
