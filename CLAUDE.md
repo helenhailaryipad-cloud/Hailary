@@ -7076,3 +7076,11 @@ From a town the user liked (only the thought: the smith and the alchemist stand 
 Dyer (Make dye, Dye gown, Pick plants), Cook (Cook, Guild Feast, Garden). A tap: she walks there (nodes SM, DY, L), a greeting of two or three words, the buttons open UNDER the master so nobody is covered. They only open rooms that exist anyway; Back leads to
 the castle once (`gypRet`). No new system, no save fields, no flames on them. Never `eval` a string in game code (the artifact forbids it): functions in the table. Art: `art-source/guildyard/master-*.png` -> `gyard-m-*` (`build-guildyard-art.py`). A new master:
 one picture, one row, a place on the grass and a way to it in `GYP_NODE` / `GYP_WAY`.
+
+## The guild journey (2026-12-27)
+Stage 3 of the plan. `src/caravan.js` (`Caravan`, UI below `CARAVAN_UI`, functions `cvn*`, CSS `.cvn-*`), `guildPage==='Journey'`, tag "Journey" at the pier of the guild castle, Guide card. The guild's wagon travels one of four roads (woods and a dark
+lighthouse, snow mountains, warm coast, golden dunes), she chooses which; six halts each, one short story a UTC day with three answers. EVERY answer is right and pays the same, only the ending differs; the Travel book collects all 72 (gifts at 18 / 36 / 54 / 72). The
+wagon waits for her, a missed day costs nothing; "For the pot" (something from her Sky Garden) is optional. End of a road: gift + a souvenir for her home (`Yard.furn` with `trip`: lighthouse lamp, snow bell, singing shell, sleepy star). No power. `S.carav`.
+- The map is one long painting that scrolls (`.cvn-view`, `cvnLook`); points of a road (`at` halts, `way` legs) are those of the painting at 1024 x 1536. A new road: one 1920 x 2880 painting in the `yard-bg` style with six clearings, a row in `Caravan.roads`, a souvenir.
+- Stories: two lines at most, kind and a little funny, no reading walls (the test checks the lengths). Art `art-source/caravan/`, `scripts/build-caravan-art.py`; chat preview: STORE.
+- The home icons stay parked (she, 2026-12-27: many variants at once "melt into one mush; it has to be: once, and I like it"). Show ONE or two looks at a time, never a sheet of fourteen.

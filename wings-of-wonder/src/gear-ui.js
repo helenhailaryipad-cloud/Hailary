@@ -1143,6 +1143,7 @@ function cityGuild(){
   return;
  }
  if(guildPage==='Castle'&&typeof showGuildYard==='function')return showGuildYard();
+ if(guildPage==='Journey'&&typeof showCaravan==='function')return showCaravan();
  if(guildPage==='War'&&typeof guildWarRoom==='function')return guildWarRoom();
  if(guildPage==='Auction'&&typeof guildAuctionRoom==='function')return guildAuctionRoom();
  if(guildPage==='Warehouse'&&typeof guildVaultRoom==='function')return guildVaultRoom();

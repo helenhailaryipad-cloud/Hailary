@@ -44,7 +44,7 @@ vm.runInContext(fs.readFileSync('src/guildauction.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/guildvault.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/gathering.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/allyhelp.js','utf8'),context);
-for(const f of ['quiz','guildlife','mentor','fishswap','holiday','yard','guildyard','forage','dye'])vm.runInContext(fs.readFileSync(`src/${f}.js`,'utf8'),context);
+for(const f of ['quiz','guildlife','mentor','fishswap','holiday','yard','guildyard','caravan','forage','dye'])vm.runInContext(fs.readFileSync(`src/${f}.js`,'utf8'),context);
 vm.runInContext(fs.readFileSync('src/mirage.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/pact.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/tierup.js','utf8'),context);
@@ -3923,6 +3923,21 @@ vm.runInContext(`{
  guildPage='Castle';S=JSON.parse(T0);go('home');
 }`,context);
 console.log('PASS: The guild castle.');
+vm.runInContext(`{
+ // The guild journey (2026-12-27): one story a day, the wagon waits, every answer pays the same, a souvenir at the end of a road, 72 endings in the book.
+ const C=Caravan,r=WonderGear,T0=JSON.stringify(S),D=864e5,t=Date.UTC(2026,11,27,12),ok=()=>valid(JSON.parse(JSON.stringify(S)));
+ if(C.roads.length!==4)throw Error('Roads');for(const R of C.roads){if(R.at.length!==6||R.way.length!==6||R.halts.length!==6||!Yard.furn[R.gift]?.trip)throw Error(R.id);for(const h of R.halts)if(h[2].length!==3||h[1].length>90||h[2].some(a=>a[0].length>20||a[1].length>110||Profanity.bad(a[1])))throw Error('Story too long '+h[0]);for(const p of [...R.at,...R.way.flat()])if(p[0]<60||p[0]>964||p[1]<200||p[1]>1500)throw Error('Off the road')}
+ for(const [g] of C.wants)if(!Garden.goods[g])throw Error('No such good '+g);
+ S=defaults();delete S.guild;if(C.due(S,t)||S.carav||C.depart(S,0))throw Error('No guild, no journey');r.guildJoin(S,'dawn',t);Yard.state(S,t,['nyra','kael','pip','vesper']);if(!C.due(S,t)||S.carav)throw Error('Looking must not write');
+ if(!C.depart(S,1)||C.depart(S,2)||C.go(S,50))throw Error('Depart once');const g0=S.gold,a=C.answer(S,0,50,t);if(!a.fresh||S.gold!==g0+5500||C.answer(S,1,50,t)||!ok())throw Error('One answer');if(!C.go(S,50).st||C.go(S,50)||C.answer(S,0,50,t+3600e3)||C.due(S,t)||!C.due(S,t+30*D))throw Error('One story a day, and it waits');
+ Garden.state(S,t);const [w,n]=C.wish(S.carav);if(C.potGive(S))throw Error('Nothing for the pot');Garden.put?Garden.put(S,w,n):0;if(Garden.have(S,w)>=n&&(!C.potGive(S)||C.potGive(S)||Garden.have(S,w)))throw Error('The pot once');
+ let d=1,e;for(let k=1;k<6;k++){if(!C.answer(S,k%3,50,t+D*d++))throw Error('Day '+k);e=C.go(S,50)}if(e.furn!=='tripbell'||S.yard.own.tripbell!==1||S.carav.j!==-1||S.carav.n!==1||C.seen(S.carav)!==6||!ok())throw Error('The end of the road');
+ for(let q=0;q<11;q++){C.depart(S,[1,1,0,0,0,2,2,2,3,3,3][q]);for(let k=0;k<6;k++){C.answer(S,(k+q)%3,50,t+D*d++);C.go(S,50)}}if(S.yard.own.tripbell!==1||S.yard.own.tripstar!==1||!ok())throw Error('One souvenir a road');if(!C.mileReady(S.carav)||!C.mile(S))throw Error('Gifts of the book');while(C.mile(S));if(C.mileReady(S.carav))throw Error('Each gift once');
+ if(C.valid({j:9})||!C.valid(undefined)||C.valid({...C.empty(),b:[1]}))throw Error('Validation');
+ go('cityGuild');guildGo('Journey');let h=$('#main').innerHTML;if((h.match(/cvnDepart/g)||[]).length!==4||h.includes('undefined'))throw Error('Choose a road');C.depart(S,2);showCaravan();h=$('#main').innerHTML;if(!h.includes('The fishing village')||h.includes('undefined'))throw Error('Halt');cvnBook();cvnBook(1);cvnRules();
+ guildPage='Castle';cityGuild();if(!$('#main').innerHTML.includes("guildGo('Journey')"))throw Error('The road starts at the gate');S=JSON.parse(T0);go('home');
+}`,context);
+console.log('PASS: The guild journey.');
 vm.runInContext(`{
  const t=Date.UTC(2027,0,15,12),D=864e5,F=['hero1','nyra','kael','pip','vesper','briar'],Y=Yard,ok=()=>Yard.valid(S.yard)&&valid(S);S=defaults();S.gold=1e5;
  if(Y.due(S,t)!==true||S.yard)throw Error('Looking must not write');const v=Y.state(S,t,F);if(v.r.join()!=='hero1,nyra,kael,pip'||!ok())throw Error('Residents');

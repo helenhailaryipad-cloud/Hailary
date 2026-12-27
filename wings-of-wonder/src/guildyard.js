@@ -10,7 +10,7 @@ const GuildYard = {
     { id: 'lion', name: 'Winged lion', per: 150, joy: 'He watches over the gate.' }, { id: 'balloon', name: 'Sky balloon', per: 210, joy: 'From up there you see every island.' },
     { id: 'carousel', name: 'Pegasus carousel', per: 280, joy: 'Everybody wants the front horse.' }, { id: 'ship', name: 'Guild skyship', per: 360, joy: 'Built by all of you.' }],
   carry: 12, dayMax: 20, cartMax: 60,   // loads: an AI member a day, her deeds of a day at most, waiting on the cart at most
-  deeds: { dungeon: 1, expdun: 2, matdun: 1, realm: 1, gearhall: 1, harvest: 1, arena: 1, contest: 2, arcade: 2, guildhit: 2, guildwar: 2, quiz: 1, gather: 3, allyhelp: 2, cloudkill: 1, rally: 4, mirage: 3, walk: 1, siege: 2, fish: 1, dish: 2 },
+  deeds: { dungeon: 1, expdun: 2, matdun: 1, realm: 1, gearhall: 1, harvest: 1, arena: 1, contest: 2, arcade: 2, guildhit: 2, guildwar: 2, quiz: 1, gather: 3, allyhelp: 2, cloudkill: 1, rally: 4, mirage: 3, walk: 1, journey: 3, siege: 2, fish: 1, dish: 2 },
   gift: i => ({ gold: 5000 * (i + 1), prisms: 20 + 10 * i, coins: 100 * (i + 1), items: { ['chest' + (i < 2 ? 2 : 3)]: 1 } }),
   daily: b => ({ gold: 1000 * b, coins: 10 * b, items: b > 3 ? { chest1: 1 } : {} }),
   tales: [
@@ -71,7 +71,7 @@ if (typeof globalThis !== 'undefined') globalThis.GuildYard = GuildYard;
 const GYP_BUILD = { bell: [942, 640, 108], range: [398, 872, 126], lion: [617, 874, 106], balloon: [106, 1268, 168], carousel: [852, 884, 236], ship: [876, 1322, 282] };
 // [x, y of the name, name, x, y, w, h of the house itself, what it opens]
 const GYP_HOUSE = [[555, 262, 'Hall', 355, 10, 410, 455, "guildGo('Info','Info')"], [140, 372, 'Feast', 20, 330, 230, 215, 'guildFeastPop()'], [332, 470, 'Store', 262, 315, 140, 160, "guildGo('Warehouse')"], [776, 502, 'Beast', 690, 330, 160, 165, "guildGo('Beast')"],
-  [918, 350, 'Academy', 830, 110, 185, 430, "guildGo('Academy')"], [140, 690, 'Shop', 20, 605, 290, 310, "guildGo('Shop')"], [700, 1052, 'War', 320, 850, 385, 215, "guildGo('War')"], [512, 706, 'Fireside', 455, 540, 114, 130, 'gypTalePop()']];
+  [918, 350, 'Academy', 830, 110, 185, 430, "guildGo('Academy')"], [140, 690, 'Shop', 20, 605, 290, 310, "guildGo('Shop')"], [700, 1052, 'War', 320, 850, 385, 215, "guildGo('War')"], [512, 706, 'Fireside', 455, 540, 114, 130, 'gypTalePop()'], [512, 1258, 'Journey', 390, 1200, 244, 110, "guildGo('Journey')"]];
 const GYP_NODE = { P: [512, 1180], G: [512, 1000], A: [505, 880], S: [512, 790], iS: [512, 735], iW: [366, 640], iE: [658, 640], iN: [512, 556], N: [512, 500], ST: [345, 486], K: [212, 528], B: [772, 520], T: [902, 566], L: [226, 645], R: [800, 648], M: [306, 812], F1: [430, 706], F2: [596, 706], F3: [440, 580], F4: [586, 582], SM: [402, 892], DY: [690, 812] };
 const GYP_WAY = 'P-G G-A A-S S-iS iS-F1 F1-iW iS-F2 F2-iE iW-F3 F3-iN iE-F4 F4-iN iN-N iW-L iE-R N-ST ST-K N-B B-T T-R K-L L-M A-SM S-DY'.split(' ').map(x => x.split('-'));
 const GYP_DOOR = { ST: [336, 466], B: [776, 488], T: [914, 516] }, GYP_START = ['F3', 'F4', 'K', 'R', 'M', 'N'];
