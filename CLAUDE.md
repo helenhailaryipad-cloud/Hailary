@@ -7162,5 +7162,5 @@ room: a name stands once, pages are chosen in one place, nothing lies on anythin
 
 ## The line under the fight (user, 2026-12-27)
 She circled the chat strip: over the whole width of a lying iPad for two short lines. From 760 px on it is one small card in the middle (task of the day + two chat lines), the skill wheel and the Boss List stand on the hall's lower edge beside it (CSS "Fight, the line under
-it"); no count of letters in a fight. Fixed on the way: a sliver of another picture beside the hall guards (the strike frame reached past its cell; `scripts/build-enemy-motion.py` gives wider cells), hit numbers cut by the upper edge or hidden behind the foe's card
+it"; none in Sky Rally, the allies stand there); no count of letters in a fight. Fixed on the way: a sliver of another picture beside the hall guards (the strike frame reached past its cell; `scripts/build-enemy-motion.py` gives wider cells), hit numbers cut by the upper edge or hidden behind the foe's card
 (`top` in `battleDamage`), the foe's round picture shows its FACE (`FOE_FACE` for painted foes; it showed feet), the hall starts below the cross.

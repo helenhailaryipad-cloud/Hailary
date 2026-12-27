@@ -26732,3 +26732,5 @@ html body #stage .crawl-list .cl-row u{text-decoration:none}
  html body[data-screen=dungeon]:has(.crawl-info) #stage#stage #main .crawl-list{bottom:96px}
  html body[data-screen=dungeon]:has(.crawl-actions) #stage#stage #main>.topline{min-height:calc(var(--xh) + 12px)}
 }
+/* Sky Rally: the allies stand there with their names */
+@media (min-width:760px){html body[data-screen=dungeon]:has(.ry-panel) #stage#stage #main .crawl-info{display:none!important}}
