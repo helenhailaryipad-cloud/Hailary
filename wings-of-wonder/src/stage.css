@@ -25762,7 +25762,8 @@ html body #stage #main .den>.den-body>.den-stage{grid-column:1;grid-row:1/span 1
 #stage #main .den[data-page=Formation] .den-lineup>div{width:8.6cqw}
 .al-room .al-page{display:grid!important;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto;column-gap:14px}
 .al-room .al-page>:is(.al-ribbon,.al-head){grid-column:1/-1}
-html body #stage #main .al-head button.al-q{flex:none;aspect-ratio:1;padding:0!important;display:grid;place-items:center}
+html body #stage #main .al-room .al-head button.al-q{flex:none;width:44px!important;height:44px!important;min-width:0!important;min-height:0!important;padding:0!important;display:grid;place-items:center}
+@media (max-width:560px){html body #stage #main .al-room .al-head button.al-q{width:32px!important;height:32px!important}}
 .al-room .al-page>.al-grid{grid-column:1;grid-row:3/span 3;height:100%}
 .al-room .al-page>:is(.al-next,.al-panel,.al-pages){grid-column:2}
 #stage #main .ph-grid{grid-template-columns:repeat(6,1fr)}
