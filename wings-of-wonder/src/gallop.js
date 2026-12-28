@@ -93,14 +93,18 @@ function tglVars() { const st = document.documentElement?.style; if (st?.setProp
 function showGallop() {
   if (tglG?.on) return; tglVars(); tglBuild(); tglG = null;
   const v = Gallop.state(S), left = Gallop.left(S), wait = Gallop.waits(S);
-  $('#main').innerHTML = `<section class="tgl-room"><div class="tgl-top"><button data-back aria-label="Back" onclick="tglBack()">‹</button><h1 class="tgl-name">Treasure Gallop</h1></div>
-    <img class="tgl-me" src="${mountedLookPath(tglMount())}" alt="">
-    <div class="tgl-card">
-      <div class="tgl-kinds">${Gallop.kinds.map((n, k) => `<span>${tglChest(k, true, true)}<b>${n}</b><small>${Gallop.gives[k]}</small></span>`).join('')}</div>
-      <p>Stop beside a chest until its ring is full. Big ones hold an item too.</p>
-      <div class="tgl-best"><span>Best ride <b>${v.top}</b>${v.top === 1 ? ' chest' : ' chests'}</span><span>Rides left <b>${left}</b></span></div>
-      <div class="tgl-acts"><button class="tgl-q" onclick="tglRules()" aria-label="Rules">${denPlain}?</button>${wait ? `<button class="tgl-go" onclick="${wait === 'boss' ? 'tglBoss()' : 'tglLast()'}">${denPlain}${wait === 'boss' ? 'Fight the boss' : 'The last chest'}</button>` : `<button class="tgl-go" ${left ? '' : 'disabled'} onclick="tglStart()">${denPlain}${left ? 'Ride!' : `New rides in ${tglNext()}`}</button>`}</div>
-    </div></section>`;
+  // the same lobby as every hall (user: "first one chooses Guardian Hunt, Treasure Gallop or Solo Sanctum, it must not throw her straight into it"): the strip below, one button that starts
+  const go = wait ? `<button class="rl-go" onclick="${wait === 'boss' ? 'tglBoss()' : 'tglLast()'}">${denPlain}${wait === 'boss' ? 'Fight the boss' : 'The last chest'}</button>` : `<button class="rl-go" ${left ? '' : 'disabled'} onclick="tglStart()">${denPlain}${left ? 'Proceed Now' : `New rides in ${tglNext()}`}</button>`;
+  $('#main').innerHTML = `<section class="rl-room rl-v2 tgl-hall" style="--rlbg:url('${artPath('chh-meadow')}')">
+   <div class="rl-top"><button data-back aria-label="Back" onclick="tglBack()">‹</button><div class="rl-ribbon">Treasure Gallop</div><span class="rl-chip">${uiIcon('gold')}${fmt(S.gold)}</span></div>
+   <div class="rl-stage"><img class="rl-boss" src="${mountedLookPath(tglMount())}" alt=""><div class="rl-head"><h2>One minute of chests</h2><p>Then the boss comes with the last one.</p></div></div>
+   <div class="rl-panel">
+    <div class="tgl-kinds">${Gallop.kinds.map((n, k) => `<span>${tglChest(k, true, true)}<b>${n}</b><small>${Gallop.gives[k]}</small></span>`).join('')}</div>
+    <div class="rl-line"><span>◆ Rides left: <i class="rl-cnt"><b class="${left ? '' : 'none'}">${left}</b></i></span><span>Best ride: <b>${v.top}</b>${v.top === 1 ? ' chest' : ' chests'}</span></div>
+    <div class="rl-act"><span></span>${go}<span></span><button class="rl-help" onclick="tglRules()" aria-label="Rules">${denPlain}?</button></div>
+   </div>
+   <div class="rl-strip">${rlStrip('gallop')}</div></section>`;
+  const st = document.querySelector('.rl-strip'), on = st?.querySelector?.('.on'); if (st && on) st.scrollLeft = on.offsetLeft - st.clientWidth / 2 + on.offsetWidth / 2;
 }
 function tglNext() { const m = Math.ceil((864e5 - Date.now() % 864e5) / 6e4); return m >= 60 ? Math.floor(m / 60) + 'h ' + m % 60 + 'm' : m + 'm'; }
 function tglRules() { howPop('Treasure Gallop', [[tglChest(0, false, false), 'Hold a finger', 'You ride where it is.'], [tglChest(1, true, false), 'Stop beside a chest', 'It opens when its ring is full.'], [tglChest(2, true, true), 'Beat the boss', 'He leaves one last big chest.']], `${Gallop.free} rides a day, more with SVIP. Golden chests take the longest.`); }

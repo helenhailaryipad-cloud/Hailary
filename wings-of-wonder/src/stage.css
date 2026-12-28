@@ -26955,20 +26955,7 @@ body[data-screen=gallop] #stage>#main{inset:0!important;width:100%;height:100%;p
 #stage .tgl-room{position:absolute;inset:0;overflow:hidden;background:#8fa86a var(--tgl-bg) 50% 38%/cover no-repeat;font-family:Arial,sans-serif;color:#4a3010;user-select:none}
 #stage .tgl-room .tgl-top{position:absolute;z-index:4;inset:0 0 auto 0;min-height:calc(var(--xh) + 10px);padding:10px var(--xr) 0 12px;display:flex;align-items:flex-start;pointer-events:none}
 #stage .tgl-room .tgl-top button{pointer-events:auto}
-#stage#stage .tgl-room h1.tgl-name{margin:6px 0 0;padding:8px 26px;border-radius:99px;border:1.5px solid #d9b25c;background:linear-gradient(#fff6da,#f3dfab);color:#5a2f12;font:800 25px/1.15 Georgia,serif;text-shadow:none;letter-spacing:0;-webkit-text-stroke:0}
-#stage .tgl-room .tgl-me{position:absolute;left:50%;top:41.5%;height:30%;transform:translate(-50%,-72%);filter:drop-shadow(0 6px 5px #2a38204d);pointer-events:none}
-#stage .tgl-room .tgl-card{position:absolute;left:50%;bottom:max(26px,env(safe-area-inset-bottom));translate:-50% 0;width:min(94%,600px);display:grid;gap:12px;padding:16px 18px 18px;border-radius:24px;border:1.5px solid #e2bf6e;background:linear-gradient(#fffdf6f7,#fbf1dcf7);box-shadow:0 8px 22px #2a382033;text-align:center}
-#stage .tgl-room .tgl-kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-#stage .tgl-room .tgl-kinds span{display:grid;justify-items:center;gap:1px}
-#stage .tgl-room .tgl-kinds .tgl-c{width:min(112px,25vw)}
 #stage#stage .tgl-room .tgl-card b{color:#4a2c10;text-shadow:none}#stage .tgl-room .tgl-kinds b{font-size:18px}#stage .tgl-room .tgl-kinds small{font-size:16px;color:#7a5a34}
-#stage .tgl-room .tgl-card p{margin:0;font-size:17px;line-height:1.35;color:#5b4224}
-#stage .tgl-room .tgl-best{display:flex;justify-content:center;gap:8px 22px;flex-wrap:wrap;font-size:17px}
-#stage .tgl-room .tgl-acts{display:flex;justify-content:center;gap:12px}
-#stage#stage .tgl-room .tgl-acts button{min-height:56px;border-radius:99px;font:800 20px/1.1 Arial,sans-serif;color:#4a2c10;text-shadow:none;border:1.5px solid #cf9f45;background:linear-gradient(#fff0b8,#f2cf74);box-shadow:none}
-#stage#stage .tgl-room .tgl-acts .tgl-go{padding:0 44px;min-width:220px;position:relative}
-#stage#stage .tgl-room .tgl-acts .tgl-go:disabled{background:#e9e2d2;border-color:#cfc4ab;color:#7d705a;font-size:18px;opacity:1;filter:none}
-#stage#stage .tgl-room .tgl-acts .tgl-q{width:56px;padding:0;background:#fffaf0}
 #stage .tgl-room.ride{background-size:cover}
 #stage .tgl-room #tglCv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;background:var(--tgl-bg) no-repeat;border-radius:0}
 #stage .tgl-room .tgl-hud{flex:1;max-width:560px;margin:4px auto 0;display:flex;align-items:center;gap:12px;padding:7px 14px 7px 8px;border-radius:99px;border:1.5px solid #e2bf6e;background:linear-gradient(#fffdf6f2,#fbf1dcf2)}
@@ -27096,3 +27083,9 @@ html body #stage #main .rl-dg .rl-side button.rl-ic{width:auto;min-width:min(16c
 @media (min-width:561px){html body #stage #main .rl-dg button.rl-bc>b{white-space:normal!important;text-overflow:clip;min-height:2.2em;display:grid;align-content:center;text-wrap:balance}}
 html body #stage#stage #main .rl-sc.lock em.lk{display:flex;align-items:center;gap:2px;height:18px;padding:0 6px;background:#fffdf6;color:#7a5a2a;font-size:11.5px!important}
 html body #stage#stage #main .rl-sc.lock em.lk :is(i,svg,img){position:static;flex:none;width:13px;height:13px;margin:0}
+/* Treasure Gallop's lobby = the lobby of every hall (2026-12-28) */
+#stage .tgl-hall .rl-boss{height:60%;max-width:80%;bottom:7%}
+#stage .tgl-hall .tgl-kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:6px 0 2px}
+#stage .tgl-hall .tgl-kinds span{display:grid;justify-items:center;gap:1px;padding:6px 4px 9px;border-radius:14px;border:2px solid #cfe2f3;background:linear-gradient(#fff,#eef6fd)}
+#stage .tgl-hall .tgl-kinds .tgl-c{width:min(112px,24vw,13vh)}
+#stage .tgl-hall .tgl-kinds b{font:800 18px/1.15 Arial,sans-serif;color:#4a2c10}#stage .tgl-hall .tgl-kinds small{font:700 16px/1.15 Arial,sans-serif;color:#5a6a8a}
