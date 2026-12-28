@@ -36,8 +36,9 @@ if (typeof globalThis !== 'undefined') globalThis.Parade = Parade;
 
 // ================================================================================================ PARADE_UI
 let prdR = null; const prdShots = new Map();
-// Two ships (2026-12-28, user: "lying everything fits, upright it is cut off a lot"): the long one for a lying screen, a short one with wide platforms for an upright screen. art, height / width, spots, height and x of the medals 1 / 2 / 3.
-const PRD_SHIP = { long: { art: 'parade-ship', ar: 1278 / 2792, spot: [[.513, .528, .325], [.337, .566, .285], [.697, .566, .285]], lab: .655, at: [.513, .3436, .687] }, short: { art: 'parade-shiptall', ar: 1859 / 2334, spot: [[.501, .572, .262], [.268, .598, .232], [.740, .598, .232]], lab: .685, at: [.501, .2755, .728] } };
+// Two ships (2026-12-28, user: "lying everything fits, upright it is cut off a lot"): the long one for a lying screen, a short one with wide platforms for an upright screen. The golden numerals 1 / 2 / 3 are part of
+// the painting (user: "no plates, no frames, no white ground; on the pedestal"). ar = height / width; spot = feet of a pair and height of a figure; name = x, y of the names carved into the stone, r = half a pedestal.
+const PRD_SHIP = { long: { art: 'parade-ship', ar: 1279 / 2796, spot: [[.511, .528, .325], [.338, .552, .285], [.692, .552, .285]], name: [[.511, .564, .08], [.341, .587, .062], [.686, .587, .062]] }, short: { art: 'parade-shiptall', ar: 1862 / 2334, spot: [[.5, .556, .262], [.272, .570, .232], [.734, .570, .232]], name: [[.5, .596, .103], [.279, .610, .096], [.723, .610, .096]] } };
    // the three platforms on the ship: x, y of the feet, height of a figure (shares of the picture's width, height, height)
 // The clothes of places 1 / 2 / 3 (2026-12-28, user chose them from a picture: "they need no wings, it would be too much"): gold feathers and sun, silver and sapphire, a quiet wine-rose with a train of feathers (its own cut, not a recoloured copy, and never brighter than the first two). No wings,
 // no weapons on the ship. A painted class = <art>-look-win<n>, Reina = the wardrobe dress win<n> with her own hair. Nobody can buy them.
@@ -104,8 +105,9 @@ function prdCrew(c, pairs, sw, sh, shots, spot) { pairs.forEach((p, i) => { cons
 function prdShip(r) {
   if (r.ship) return r.ship; const im = artBitmap(r.sp.art); if (!im?.complete || !im.naturalWidth) return null; const q = r.q, cv = document.createElement('canvas'), up = Math.round(r.sh * .06); cv.width = Math.round(r.sw * q); cv.height = Math.round((r.sh + up) * q); const c = cv.getContext('2d'); c.scale(q, q); c.imageSmoothingQuality = 'high'; c.translate(0, up); c.drawImage(im, 0, 0, r.sw, r.sh);
   prdCrew(c, r.pairs, r.sw, r.sh, prdShots, r.sp.spot);
-  // only the place, no names (the user crossed them out): who they are stands in "Best pairs"
-  r.pairs.forEach((p, i) => { const z = Math.max(12, Math.min(20, r.sw * .021)), X = r.sp.at[i] * r.sw, Y = r.sh * r.sp.lab; c.beginPath(); c.arc(X, Y, z, 0, 6.3); c.fillStyle = ['#ffe08a', '#e6ebf4', '#efc4c9'][i]; c.strokeStyle = ['#c08a24', '#8b97b3', '#a8606f'][i]; c.lineWidth = z * .13; c.fill(); c.stroke(); c.font = `800 ${z * 1.25}px WonderRound,Arial,sans-serif`; c.fillStyle = '#4a3626'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(i + 1, X, Y + z * .08); });
+  // the names carved into the marble, following its curve; a phone's pedestals are too small for them ("Best pairs" lists them)
+  if (r.sw >= 600) r.pairs.forEach((p, i) => { const [nx, ny, nr] = r.sp.name[i], X = nx * r.sw, Y = ny * r.sh, R = nr * r.sw, t = p.names.join(' \u2726 '); let f = Math.min(17, r.sw * (r.sp === PRD_SHIP.long ? .0118 : .0195)); c.textAlign = 'center'; c.textBaseline = 'middle'; const font = () => c.font = `700 ${f}px Georgia,serif`; font(); let w = c.measureText(t).width; if (w > R * 1.62) { f *= R * 1.62 / w; font(); w = c.measureText(t).width; }
+    let x = -w / 2; for (const ch of t) { const q = c.measureText(ch).width, u = (x + q / 2) / R; c.save(); c.translate(X + x + q / 2, Y - R * .085 * u * u * 1.6); c.rotate(-u * .17); c.fillStyle = '#fffbea'; c.fillText(ch, 0, .9); c.fillStyle = '#6e430f'; c.fillText(ch, 0, 0); c.restore(); x += q; } });
   r.up = up; return r.ship = cv;
 }
 function prdPill(c, x, y, w, h) { const a = h / 2; c.beginPath(); c.moveTo(x + a, y); c.arcTo(x + w, y, x + w, y + h, a); c.arcTo(x + w, y + h, x, y + h, a); c.arcTo(x, y + h, x, y, a); c.arcTo(x, y, x + w, y, a); c.closePath(); c.fill(); c.stroke(); }
