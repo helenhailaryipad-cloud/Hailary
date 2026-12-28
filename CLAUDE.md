@@ -7291,6 +7291,9 @@ The old run there was a picture of a fight (1.7 s, nobody struck). `src/arches.j
   ~6 s, she loses health (kept for the whole run, never beaten), throws can be avoided. No clock.
 - Every boss pays the same quarter of what one run paid before (`total`, `part`; first time twice, Merge as before), so small Rage first = five bosses, big first = four: a little choice of her own. Entry used with the first beaten boss; everything is paid at once. ~35 s a run.
 - The gates stand all along the edges, against the flower walls (she drew it on a screenshot, same day): the middle of the floor stays free for the fight; the boss jumps out towards the middle (`spots`, `place`).
+- Gates, second look (user, same day: "like little coffins ... turn them, at the sides, so that there is room for the fight; no Rage written; doors of different colours, that shining space; one comes out, the door closes"): two looks painted, `arcB` (two golden
+  wings that meet = an arch) and `arcA` (round moon gate), shown to her as pictures, NOT released before her choice. `build-arches-art.py A|B` writes floor + gates into ONE file `chh-arches.webp` and `ARC_ART` in arches.js. Side gates are painted turned (mirrored on the
+  right), every door is a slowly turning galaxy of its own colour (`ARC_HUE`: teal / blue = little Rage, gold / red = much), wooden leaves close behind the boss. The Rage bar stays only on top.
 - If she likes it: the other halls that still use the picture of a fight (`realmRunView`: Moonless Deep, Spirit Pet Haven, Starwoven, Wildtotem, Runebound, Mirage, Wildheart, Dawnmind, Wyrmsoul and the resource realms), each with its own floor and foes.
 - The level of a locked hall stands on its red line in the strip, it no longer covers the name.
 
@@ -7299,3 +7302,7 @@ User photo: after "Invitation sent to Kael" the list, both gold buttons, the cro
 layers above it moved. Toast, Herald and the online pill are centred by margins now, the two endless bobbing animations of that room are gone. RULE: a message over a room is never centred with a percentage transform.
 - `portrait('reina')` shows her real face in what she wears (`reinaFaceUrl`, class `own`) everywhere; the old blonde elf only until it is cut out.
 - Send the Oath: names inside their frames, no line through the note, the message stands under the countdown instead of on the title.
+
+## Guardian Hunt lobby, tidied (2026-12-28)
+User photo without words (Lv. 54, lying iPad): the sixth round button was cut, the flame lay on the Roulette's picture, names ended in "...", a green pill with a big lock lay over "Necklace Amulet". Fixed (CSS "Guardian Hunt, a tidy lobby"); the lobby never opens on a Try-out
+already beaten today (`lobbyBest`): it lands on the hardest guardian she can fight now.

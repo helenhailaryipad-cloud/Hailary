@@ -90,14 +90,16 @@ const dgTier=t=>'T'+t;
 // tier than her own was chosen on purpose (user 2026-12-27: Lv. 850 = T18, but she hunts T15 for that tier's gear): it stays.
 let lobbyLv=0;
 function lobbyFresh(){const d=DUNGEONS.find(x=>x.id===lobbyDungeon);const own=d&&d.tier<Math.min(WonderGear.maxTier||31,1+Math.floor(lobbyLv/48));if(d&&(!own&&level()!==lobbyLv&&DUNGEONS.some(x=>x.recommended>lobbyLv&&x.recommended<=level())||WonderGear.bossTryout(d.id)&&WonderAdventure.tryoutDone(S,d.tier)))lobbyDungeon='';lobbyLv=level()}
+// the hardest guardian of a list she can fight now; a Try-out already beaten today only if there is nothing else
+function lobbyBest(list){const can=[...list].reverse().filter(d=>level()>=d.recommended);return can.find(d=>!(WonderGear.bossTryout(d.id)&&WonderAdventure.tryoutDone(S,d.tier)))||can[0]||list[0]}
 function lobbyPick(id){const d=DUNGEONS.find(d=>d.id===id);if(!d)return;lobbyDungeon=id;lobbyTier=d.tier;dungeonLobby()}
 function lobbyTierPick(tier){const list=DUNGEONS.filter(d=>d.tier===tier);if(!list.length)return;lobbyTier=tier;
  // Land on the hardest guardian of that tier Reina can already enter, or its first one.
- lobbyDungeon=([...list].reverse().find(d=>level()>=d.recommended)||list[0]).id;dungeonLobby()}
+ lobbyDungeon=lobbyBest(list).id;dungeonLobby()}
 function dungeonRules(){const A=WonderAdventure;howPop('Guardian Hunt',[[howPic('guardian-t9'),'Five per tier','Each opens at its level.'],[howPic('forge-stam'),'Costs energy',`${A.staminaLimit} free a day; the + buys more.`],[uiIcon('chest'),'Win loot',`Gold, ${WonderGear.bossDropCount} gear pieces, Roulette spins.`]],'Red gear is made in Gear Crafting.',[['Try-out','free once a day'],['Sweep',`instant · ${A.SWEEP_BASE} a day`]])}
 function dungeonLobby(){clearInterval(worldTimer);
  const tiers=[...new Set(DUNGEONS.map(d=>d.tier))],open=WonderGear.bossTier(S);
- if(!DUNGEONS.some(d=>d.id===lobbyDungeon)){const list=DUNGEONS.filter(d=>d.tier===open);lobbyDungeon=([...list].reverse().find(d=>level()>=d.recommended)||list[0]||DUNGEONS[0]).id;lobbyTier=DUNGEONS.find(d=>d.id===lobbyDungeon).tier}
+ if(!DUNGEONS.some(d=>d.id===lobbyDungeon)){const list=DUNGEONS.filter(d=>d.tier===open);lobbyDungeon=(lobbyBest(list)||DUNGEONS[0]).id;lobbyTier=DUNGEONS.find(d=>d.id===lobbyDungeon).tier}
  const d=DUNGEONS.find(d=>d.id===lobbyDungeon),row=DUNGEONS.filter(x=>x.tier===lobbyTier),ally=ADVENTURERS.find(b=>b.id===activeAlly);
  const A=WonderAdventure,a=A.wheelToday(S),daily=A.dailyDungeon(S),stamina=A.energyLeft(S),locked=level()<d.recommended;
  const ready=A.quests.filter(q=>!a.claimed.includes(q.id)&&A.progress(S,q)>=q.target).length,exp=WonderProgress.daily(S);
@@ -114,7 +116,7 @@ function dungeonLobby(){clearInterval(worldTimer);
   <div class="rl-stage">
    <img class="rl-boss" src="${art(d)}" alt="${d.boss}" onclick="inspectBoss('${d.id}')">
    <div class="rl-head"><h2>${dgTier(d.tier)} ${d.boss}</h2><p>Recommended level: <b class="${locked?'low':'ok'}">${d.recommended}</b>${locked?` · you are Lv. ${level()}`:''}</p></div>
-   <div class="rl-side">${side(uiIcon('quests'),'Boss Info',`inspectBoss('${d.id}');huntPopLight()`)}${side(uiIcon('gold'),'Boss Roulette','openBossWheel()',a.pending||'')}${side(uiIcon('check'),'Quests',"go('quests')",ready||'')}${side(ally?portrait(ally.id):uiIcon('party'),ally?ally.name.split(' ')[0]:'Party',"partyPick()")}${side(uiIcon('exp'),'EXP Trial',"go('expLobby')",level()>=1500?'':WonderProgress.entries(S).left||'')}${typeof AllyHelp!=='undefined'?side(allyBadgeIcon(),'Ally Help',"allyHelpOpen('board','dungeons')",AllyHelp.due(S)?AllyHelp.paidLeft(S):''):''}</div>
+   <div class="rl-side">${side(uiIcon('quests'),'Boss Info',`inspectBoss('${d.id}');huntPopLight()`)}${side(uiIcon('gold'),'Roulette','openBossWheel()',a.pending||'')}${side(uiIcon('check'),'Quests',"go('quests')",ready||'')}${side(ally?portrait(ally.id):uiIcon('party'),ally?ally.name.split(' ')[0]:'Party',"partyPick()")}${side(uiIcon('exp'),'EXP Trial',"go('expLobby')",level()>=1500?'':WonderProgress.entries(S).left||'')}${typeof AllyHelp!=='undefined'?side(allyBadgeIcon(),'Ally Help',"allyHelpOpen('board','dungeons')",AllyHelp.due(S)?AllyHelp.paidLeft(S):''):''}</div>
    <aside class="rl-rew">${first?'<i class="rl-shared x2">First clear</i>':'<i class="rl-shared" role="button" onclick="dungeonLoot()">Drops ›</i>'}<h3>Rewards</h3><div class="rl-rscroll">${tile(uiIcon('equipment'),WonderGear.bossGearLabel(d.id)+'×'+WonderGear.bossDropCount,'Gear '+WonderGear.bossGearLabel(d.id),'#e08a40')}${tile(uiIcon('gold'),fmt(d.gold+first),'Gold')}${tile(uiIcon('enhance'),loot.stone,'Crystals','#5ac8c0')}${tile(uiIcon('star'),loot.shard,'Star shards','#6a8ef0')}${tile(uiIcon('gem'),loot.gem,'Gems','#e05a8a')}${tile(uiIcon('craft'),loot.essence,'Essence','#8a6af0')}${tile(uiIcon('exp'),xpFmt(d.xp),'XP','#5ab84a')}</div><button class="rl-rare" onclick="dungeonLoot()">${denPlain}Rare ›</button></aside>
    <p class="rl-place">${d.name} · ${mechanic}</p>
   </div>
