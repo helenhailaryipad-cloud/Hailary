@@ -377,7 +377,7 @@ function bagGain(g){
 }
 // Sort (user: "when you press Sort, every chest that can be opened should open"): opens all chests, coffers, bundles and
 // seal satchels in the bag (a chest that drops another chest opens that too), shows one window with everything merged,
-// then sorts the bag. Pet Eggs, XP items, tonics, tickets and set / awaken materials stay for her to use herself.
+// then sorts the bag. Pet Eggs, XP items, Sundrops, tickets and set / awaken materials stay for her to use herself.
 const BAG_OPEN_KINDS=['Chest','Treasure','Bundle'],BAG_OPEN_IDS=['sealbag'];
 function bagSortOpen(redraw=cityBag){
  const r=WonderGear,merged=new Map(),gear=[];let opened=0;

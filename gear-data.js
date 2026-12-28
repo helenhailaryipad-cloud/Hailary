@@ -763,7 +763,7 @@ const bagItems=[
  {id:'expPot15',name:'1.5x EXP Potion',kind:'Potion',rarity:'b',art:true,text:'EXP x1.5 in the EXP Forest for 1 hour. Same strength adds an hour; another strength replaces it.',give:{expPot:1.5}},
  {id:'expPot2',name:'2x EXP Potion',kind:'Potion',rarity:'p',art:true,text:'EXP x2 in the EXP Forest for 1 hour. Same strength adds an hour; another strength replaces it.',give:{expPot:2}},
  {id:'expPot3',name:'3x EXP Potion',kind:'Potion',rarity:'r',art:true,text:'EXP x3 in the EXP Forest for 1 hour. Same strength adds an hour; another strength replaces it.',give:{expPot:3}},
- {id:'stam',name:'Vigor Tonic',kind:'Tonic',rarity:'b',text:'+20 boss energy, any time. Keeps as long as you like.',give:{stamina:1}},
+ {id:'stam',name:'Sundrop',kind:'Energy',rarity:'b',art:true,text:'+20 boss energy, any time. Keeps as long as you like.',give:{stamina:1}},
  {id:'wish',name:'Wish Ticket',kind:'Ticket',rarity:'p',text:'One Basic pet summon (or 200 Moon Pearls when used).',give:{pearls:200}},
  {id:'petegg',name:'Pet Egg',kind:'Pet',rarity:'o',pet:true,text:'Hatches into one random pet. A pet she already has becomes a spare copy.',give:{pet:1}},
  {id:'sealbag',name:'Seal Satchel',kind:'Pet',rarity:'p',pet:true,text:'Holds 50 talent seals for the Pet Talent room.',give:{seals:50}},
