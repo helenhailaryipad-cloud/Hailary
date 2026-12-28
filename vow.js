@@ -284,7 +284,8 @@ function vowWitness(v) {
   const now = Date.now(), buff = Vow.buffOn(v), on = Vow.paradeOn(now), n = Vow.open(now) ? v.venue : 0, lan = i => `<i class="prd-ln" style="--i:${i}"></i>`, d = Vow.day(Vow.paradeNext(now)) - Vow.day(now);
   const steps = [[lan(0), 'Catch the lanterns', `Each brings a present, ${Vow.paradeCap} in one evening.`], [lan(2), 'Golden ones fall faster', 'Something better is inside.'], [lan(3), 'Send a wish', 'A handful falls for everybody.']];
   const body = `<div class="prd-pic" style="background-image:url('${artPath('parade-ship')}'),url('${artPath('parade-wide')}')"></div><div class="prd-steps">${steps.map(([p, h, l]) => `<div>${p}<p><b>${h}</b>${l}</p></div>`).join('')}
-   ${on ? `<button class="vw-go prd-go" onclick="vowGo('venue')">${denPlain}To the parade <small>${n}/${Vow.paradeCap}</small></button>` : `<p class="vw-shut">The parade begins ${d ? d === 1 ? 'tomorrow' : 'on Saturday' : 'today'} at 22:00 server time, in ${vowUntil(Vow.paradeNext(now) - now)}.</p>`}</div>`;
+   ${on ? `<button class="vw-go prd-go" onclick="vowGo('venue')">${denPlain}To the parade <small>${n}/${Vow.paradeCap}</small></button>` : `<p class="vw-shut">The parade begins ${d ? d === 1 ? 'tomorrow' : 'on Saturday' : 'today'} at 22:00 server time, in ${vowUntil(Vow.paradeNext(now) - now)}.</p>`}
+   <button class="vw-go prd-go alt" onclick="pierOpen('vow')">${denPlain}The winners on the ship</button></div>`;
   $('#main').innerHTML = vowChrome('Evening Parade', buff ? `EXP +${buff}% is active today!` : on || !Vow.open(now) ? 'The best pairs invite everybody' : 'After the ranking closes', body);
 }
 function vowUntil(ms) { const m = Math.max(1, Math.ceil(ms / 6e4)), h = Math.floor(m / 60), d = Math.floor(h / 24); return d ? d + 'd ' + h % 24 + 'h' : h ? h + 'h ' + m % 60 + 'm' : m + 'm'; }
