@@ -35,7 +35,7 @@ const int=n=>Number.isSafeInteger(n)&&n>=0&&n<=1e9;
 // in a.energyExtra (kept across days) and is used after the free energy. The Secret Shop drops in by itself after a
 // guardian she has beaten (user 2026-12-28: "it pops up at random after any of the bosses, one has to catch it; once a day, no more"): `odds` a win, at most once a UTC
 // day, open for `mins` minutes (a.deal {d: day, u: until, b: bought}); 15 Vigor Tonics = 300 energy, they wait in the bag as long as she likes. Numbers are placeholders.
-const staminaLimit=300,ENERGY_BOSS=20,ENERGY_BUY={n:10,price:60},ENERGY_DEAL={n:15,item:'stam',e:20,price:40,was:1800,odds:.08,mins:5};
+const staminaLimit=300,ENERGY_BOSS=20,ENERGY_BUY={n:10,price:60},ENERGY_DEAL={n:15,item:'stam',e:20,price:35,was:1800,odds:.08,mins:5};
 // Energy per guardian by tier (user photos 2026-11-27): T1-3 3, T4 6, T5 10, T6 12, T7 16, T8 18, T9+ 20. The Try-out
 // guardian (first of a tier) is free, once per tier per UTC day. Boss Sweep: a guardian cleared before can be swept
 // (instant win) SWEEP_DAILY times a UTC day for its energy + SWEEP_PRISMS prisms. Placeholders.

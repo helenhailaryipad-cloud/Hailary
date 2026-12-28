@@ -3,8 +3,8 @@
 // the second hall two chests, in the third three; a Rage counter to 100, then ten seconds and everybody is thrown out. Not 30 of them: three or four a day, more with SVIP").
 // A gear hall of realms.js with `rooms: true` is played here instead of the automatic run: three bosses one after another (the crawl engine, kind 'chest'), after each one
 // the chests stand on the floor and only SHE opens them (walk into them), then the gate wakes. Auto may fight, it never collects or walks.
-// The entry is used when the first boss falls, so an interrupted start costs nothing; every chest is paid the moment it opens, and whatever is still closed when the time
-// is up is given to her too: nothing she has fought for is lost.
+// The entry is used when the first boss falls, so an interrupted start costs nothing; every chest is paid the moment it opens. A chest that is still
+// closed when the time is up (or when she leaves) is gone (user 2026-12-28: "your chest is only the one you managed to open"); the hall, the rules and the leave card say so before.
 const ChestHall = {
   halls: 3, chests: [1, 2, 3], rage: [33, 66, 100], outS: 10,
   secs: [9, 11, 14],            // the shortest fight per hall on Auto
@@ -119,20 +119,20 @@ function chhList(g) {
   const say = chhSay(g); paintGameHTML('#crawlList', `<div class="chh-rage"><span>Rage <b>${r.rage}</b>/100</span><i><u style="width:${r.rage}%"></u></i></div>${rows}`);
   let el = $('#chhSay'); if (!el && $('#crawlInfo')) { el = document.createElement('div'); el.id = 'chhSay'; $('#crawlInfo').parentNode.append(el); } if (el) { if (el.textContent !== say) el.textContent = say; if (el.hidden !== !say) el.hidden = !say; }
 }
-// The end: thrown out with everything (closed chests too), beaten, or left.
+// The end: thrown out with what she opened, beaten, or left.
 function chhEnd(g, won) {
-  const r = g.chestRun; r.box.forEach(b => { if (!b.open) chhGain(g, b); }); if (r.used) ChestHall.log(S, r.id, r.f, r.kills, r.got); save(); wallet();
+  const r = g.chestRun, shut = r.box.filter(b => !b.open).length; if (r.used) ChestHall.log(S, r.id, r.f, r.kills, r.got); save(); wallet();
   const R = Realms.get(r.id), any = Object.keys(r.got).length, left = Realms.left(S, r.id); rlPick(r.id); realmFloor = r.f; openScreen('realms');
   if (!won && !any) { resultShow({ win: false, title: 'Defeat', kicker: g.enemy.name, stars: 0, body: '<p class="wr-line">Your entry is kept.</p>', buttons: [['Try again', 'gold', `resultClose();chhStart('${r.id}',${r.f})`], ['Close', 'violet', '']] }); return; }
-  resultShow({ title: won ? 'All collected!' : 'Out of the hall', kicker: `${R.name} · T${r.f} · ${r.n} ${r.n === 1 ? 'chest' : 'chests'}`, stars: Math.min(3, r.kills), win: won, body: `<div class="bag-gains">${rlGains(r.got)}</div>`, buttons: [...(left > 0 ? [[`Again · ${left} left`, 'gold', `resultClose();chhStart('${r.id}',${r.f})`]] : []), ['Collect', left > 0 ? 'violet' : 'gold', '']] });
+  resultShow({ title: !won ? 'Out of the hall' : shut ? 'Time is up!' : 'All collected!', kicker: `${R.name} · T${r.f} · ${shut ? `${r.n} of ${r.n + shut} chests` : r.n === 1 ? '1 chest' : r.n + ' chests'}`, stars: Math.min(3, r.kills), win: won, body: `${any ? `<div class="bag-gains">${rlGains(r.got)}</div>` : ''}${shut ? `<p class="wr-line">${shut === 1 ? '1 chest stayed closed.' : shut + ' chests stayed closed.'}</p>` : ''}`, buttons: [...(left > 0 ? [[`Again · ${left} left`, 'gold', `resultClose();chhStart('${r.id}',${r.f})`]] : []), [any ? 'Collect' : 'Close', left > 0 ? 'violet' : 'gold', '']] });
 }
 function chhRules() {
-  howPop('Chest halls', [[howPic('guardian-t16'), 'Beat the boss', 'Rage rises with every hall.'], [howPic('trek-chest-open'), 'Run to the chests', 'One, two, then three. Tap where to go.'], [`<div class="chh-hw" style="background-image:url('${artPath('chh-gate')}')"></div>`, 'Through the gate', 'At 100 Rage you have ten seconds left.']],
-    `${Realms.get(realmPick)?.free || 3} runs a day, more with SVIP. No chest is ever lost.`);
+  howPop('Chest halls', [[howPic('guardian-t16'), 'Beat the boss', 'Rage rises with every hall.'], [howPic('trek-chest-open'), 'Run to the chests', 'One, two, then three. Tap where to go.'], [`<div class="chh-hw" style="background-image:url('${artPath('chh-gate')}')"></div>`, 'Through the gate', 'In the last hall you have ten seconds.']],
+    `${Realms.get(realmPick)?.free || 3} runs a day, more with SVIP. Only a chest you open is yours.`);
 }
 function chhLeave(to) {
   const g = game, r = g?.chestRun; if (!r || g.ended) { openScreen(to || 'realms'); return; }
-  const was = gamePaused; gamePaused = true;
-  sureAsk('Leave the hall?', r.used ? [['keep', 'The chests you opened are yours.'], ['lose', 'The other halls of this run.']] : [['keep', 'Your entry is not used yet.']], 'Leave', () => { gamePaused = false; if (game === g) { g.running = false; g.ended = true; if (r.used) { r.box.forEach(b => { if (!b.open) chhGain(g, b); }); ChestHall.log(S, r.id, r.f, r.kills, r.got); save(); } } openScreen(to || 'realms'); }, { no: 'Stay' });
+  const was = gamePaused, shut = r.box.filter(b => !b.open).length; gamePaused = true;
+  sureAsk('Leave the hall?', r.used ? [['keep', 'The chests you opened are yours.'], ...(shut ? [['lose', shut === 1 ? 'The chest you did not open.' : `The ${shut} chests you did not open.`]] : []), ...(r.out ? [] : [['lose', 'The other halls of this run.']])] : [['keep', 'Your entry is not used yet.']], 'Leave', () => { gamePaused = false; if (game === g) { g.running = false; g.ended = true; if (r.used) { ChestHall.log(S, r.id, r.f, r.kills, r.got); save(); } } openScreen(to || 'realms'); }, { no: 'Stay' });
   $('#modal').addEventListener('close', () => { if (game === g && !g.ended) gamePaused = was; }, { once: true });
 }
