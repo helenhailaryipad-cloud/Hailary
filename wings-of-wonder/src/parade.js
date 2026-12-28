@@ -37,15 +37,17 @@ if (typeof globalThis !== 'undefined') globalThis.Parade = Parade;
 // ================================================================================================ PARADE_UI
 let prdR = null; const prdShots = new Map();
 const PRD_SPOT = [[.513, .528, .325], [.3436, .566, .285], [.687, .566, .285]];   // the three platforms on the ship: x, y of the feet, height of a figure (shares of the picture's width, height, height)
-const PRD_PACT = ['pactmoon', 'pactlantern', 'pactpicnic'];
+// The clothes of places 1 / 2 / 3 (2026-12-28, user chose them from a picture: "they need no wings, it would be too much"): gold feathers and sun, silver and sapphire, copper and forest green. No wings,
+// no weapons on the ship. A painted class = <art>-look-win<n>, Reina = the wardrobe dress win<n> with her own hair. Nobody can buy them.
 function prdClock(ms) { const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600); return h ? h + 'h ' + Math.floor(s % 3600 / 60) + 'm' : Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
 // The best three pairs: after the close with hers among them if she earned it; before (try-out days) the pairs as they stand now.
 function prdPairs(now = Date.now()) {
   const v = S.vow, d = Vow.day(now), end = Math.max(now, d * 864e5 + 6 * 36e5), me = v.partner && Vow.score(v) > 0 ? { me: true, names: [heroNm(), vwName(v.partner)], score: Vow.score(v) } : null;
   return Vow.board(d, Vow.closed(now) ? Vow.closeAt(d) : end, me).map(r => r.couple).filter(Boolean).slice(0, 3);
 }
-function prdLook(name, her, i) { const c = her ? ['caster', 'summoner'] : ['paladin', 'assassin', 'saber']; return { c: c[Vow.hash(name) % c.length], l: PRD_PACT[i] }; }
-function prdDuo(p, i) { return p.me ? [prdMine(), prdLook(p.names[1], vwFolk()[p.who || S.vow.partner]?.sex !== 'm', i)] : [prdLook(p.names[0], true, i), prdLook(p.names[1], false, i)]; }
+function prdLook(name, her, i) { const c = her ? ['caster', 'summoner'] : ['paladin', 'assassin', 'saber']; return { c: c[Vow.hash(name) % c.length], l: 'win' + (i + 1) }; }
+function prdBest(i) { const l = prdMine(); return l.c === 'archer' ? { c: 'archer', d: 'win' + (i + 1), h: l.h, w: 0, g: '' } : { c: l.c, l: 'win' + (i + 1) }; }
+function prdDuo(p, i) { return p.me ? [prdBest(i), prdLook(p.names[1], vwFolk()[p.who || S.vow.partner]?.sex !== 'm', i)] : [prdLook(p.names[0], true, i), prdLook(p.names[1], false, i)]; }
 function prdMine() { const l = Neighbors.mine(S); delete l.m; return l; }
 function prdGuests(n) {
   const day = Vow.day(Date.now()), mine = heroNm(), seen = new Set();
