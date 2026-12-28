@@ -4,6 +4,7 @@
 from pathlib import Path
 from PIL import Image
 R = Path(__file__).resolve().parent; SRC, OUT = R / 'art-source/win', R.parent / 'src/assets/generated'
-for f in sorted(SRC.glob('*.webp')):
+import sys
+for f in sorted(SRC.glob(f'*{sys.argv[1] if len(sys.argv) > 1 else ""}.webp')):   # optional: 1 | 2 | 3 = only this place
     im = Image.open(f).convert('RGBA'); im = im.crop(im.getchannel('A').point(lambda v: 255 if v > 24 else 0).getbbox()); h = 900
     a, n = f.stem.split('-'); o = OUT / f'{a}-look-win{n}.webp'; im.resize((round(im.width * h / im.height), h), Image.LANCZOS).save(o, quality=90, method=6); print(o.name, o.stat().st_size)
