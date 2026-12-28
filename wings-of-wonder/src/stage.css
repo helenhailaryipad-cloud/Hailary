@@ -23972,11 +23972,11 @@ html body #modal .sp-pop .sp-isl.fog .sp-rock{background:radial-gradient(58% 34%
 html body #modal .sp-pop .sp-isl.on .sp-name{color:#8a5a10}
 html body #modal .sp-pop .sp-rock img{margin-bottom:30px}
 /* Herald: event reminder banner on the home screen (2026-12-21) */
-#stage>.herald{position:absolute;z-index:60;left:50%;top:calc(env(safe-area-inset-top,0px) + 9.5%);width:min(86%,440px);display:flex;align-items:center;gap:10px;
+#stage>.herald{position:absolute;z-index:60;left:0;right:0;margin-inline:auto;top:calc(env(safe-area-inset-top,0px) + 9.5%);width:min(86%,440px);display:flex;align-items:center;gap:10px;
   padding:7px 8px 7px 10px;border-radius:16px;border:1.5px solid #e2bf6e;background:linear-gradient(#fffdf6f2,#fff1d4f2);box-shadow:0 6px 18px #2a4a7a33;
-  font-family:Arial,sans-serif;color:#4a3410;transform:translate(-50%,-14px);opacity:0;transition:transform .45s cubic-bezier(.2,.9,.3,1.2),opacity .35s ease;pointer-events:none}
-#stage>.herald.in{transform:translate(-50%,0);opacity:1}
-#stage>.herald.out{transform:translate(-50%,-10px);opacity:0;transition:transform .4s ease,opacity .4s ease}
+  font-family:Arial,sans-serif;color:#4a3410;transform:translateY(-14px);opacity:0;transition:transform .45s cubic-bezier(.2,.9,.3,1.2),opacity .35s ease;pointer-events:none}
+#stage>.herald.in{transform:none;opacity:1}
+#stage>.herald.out{transform:translateY(-10px);opacity:0;transition:transform .4s ease,opacity .4s ease}
 #stage>.herald.live{border-color:#7fbf6c;background:linear-gradient(#fbfff4f2,#e6f6d8f2)}
 #stage>.herald img{flex:none;width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 2px 3px #2a4a7a33)}
 #stage>.herald .hd-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
@@ -24394,8 +24394,8 @@ html body[data-screen=defense] #stage #main .game-layout{padding-top:6px!importa
 #stage #main .on-login input{width:min(260px,70vw);box-sizing:border-box;font:600 16px Arial,sans-serif;color:#3a2a14;background:#fffdf6;border:1px solid #d9bd78;border-radius:12px;padding:10px 12px;outline:none;-webkit-user-select:text;user-select:text}
 #stage #main .on-login input:focus{border-color:#b8902c;box-shadow:0 0 0 3px rgba(240,200,90,.35)}
 #stage #main .on-login .on-go{justify-content:center;background:linear-gradient(#fff3c4,#f1d27a);border:1px solid #c9a54a;color:#4a3410}
-#onPill{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translate(-50%,-140%);z-index:9998;font:700 13px Arial,sans-serif;padding:6px 14px;border-radius:999px;background:#fffdf3;color:#5a3a10;border:1px solid #e0c27a;box-shadow:0 3px 12px rgba(60,40,10,.18);transition:transform .25s;pointer-events:none;white-space:nowrap}
-#onPill.show{transform:translate(-50%,0)}
+#onPill{position:fixed;left:0;right:0;width:max-content;margin-inline:auto;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateY(-140%);z-index:9998;font:700 13px Arial,sans-serif;padding:6px 14px;border-radius:999px;background:#fffdf3;color:#5a3a10;border:1px solid #e0c27a;box-shadow:0 3px 12px rgba(60,40,10,.18);transition:transform .25s;pointer-events:none;white-space:nowrap}
+#onPill.show{transform:none}
 #onPill.offline,#onPill.error{background:#fff1ec;color:#9a2a14;border-color:#eba48f}
 #onLock{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:rgba(240,234,220,.82);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 #onLock .on-lock{max-width:340px;margin:16px;padding:20px 22px;text-align:center;background:#fffdf6;border:2px solid #e3c47a;border-radius:18px;box-shadow:0 10px 30px rgba(60,40,10,.25);font:15px/1.4 Arial,sans-serif;color:#3a2a14}
@@ -27069,3 +27069,19 @@ html body #stage#stage#stage #main .chat-sheet .chat-tool{border:0!important;bac
 #stage#stage #main .rl-sc em.lk{bottom:auto;top:3px;right:4px;gap:2px;grid-auto-flow:column}
 #stage#stage #main .rl-sc.lock .rl-red{right:auto;max-width:58%}
 @media (max-width:560px){#stage .arc-room .arc-rage small{font-size:13px}#stage .arc-room .arc-rage{gap:5px!important}}
+
+/* Toasts stand in the middle without a transform (user photo, 2026-12-28, Blossom Vow on a lying iPad): "Invitation sent to Kael" was centred by
+   translateX(-50%); when it went, iPad Safari kept every layer over the room (list, buttons, cross, ?) moved by half its width. Never centre a
+   message over a room with a percentage transform. */
+html body #stage#stage #toast#toast.toast{left:0!important;right:0!important;margin:0 auto!important;width:max-content!important;transform:none!important;translate:none!important;animation:none!important;transition:opacity .2s!important}
+#stage .vw-gift .vw-nico,#stage .vw-board .vw-more{animation:none!important}
+/* Reina's own face in the round portraits */
+#stage#stage .portrait-badge.own{background-size:cover!important;background-position:50% 50%!important;background-color:#e9e1f4!important}
+/* Send the Oath: names inside their frames, no line through the note, the words in the middle of the plate */
+html body #stage#stage #modal .vp .vp-who button{min-width:84px;padding:7px 8px 6px!important;border:1.5px solid #ecd2b0!important;border-radius:14px!important;background:#fffafc!important;opacity:.8}
+html body #stage#stage #modal .vp .vp-who button.on{border-color:#dba53a!important;background:#fff3d2!important;opacity:1}
+html body #stage#stage #modal .vp .vp-who button small{white-space:nowrap}
+#stage#stage #modal .vp .vp-note{background:#fff}
+#stage#stage #modal .vp .vp-send{padding:0 14px!important;gap:3px}#stage#stage #modal .vp .vp-send span{font:900 18px/1 Georgia,serif!important}#stage#stage #modal .vp .vp-send small{font:800 13px/1 Arial,sans-serif!important}
+#stage#stage #modal .vp .vp-petal.l{left:36px}#stage#stage #modal .vp .vp-petal.r{right:calc(var(--xp,56px) + 14px)}#stage#stage #modal .vp .vp-head{padding-left:0;padding-right:0}
+html body[data-screen=vow] #stage#stage #toast#toast.toast{top:22.5%!important}

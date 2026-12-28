@@ -7292,3 +7292,9 @@ The old run there was a picture of a fight (1.7 s, nobody struck). `src/arches.j
 - Every boss pays the same quarter of what one run paid before (`total`, `part`; first time twice, Merge as before), so small Rage first = five bosses, big first = four: a little choice of her own. Entry used with the first beaten boss; everything is paid at once. ~35 s a run.
 - If she likes it: the other halls that still use the picture of a fight (`realmRunView`: Moonless Deep, Spirit Pet Haven, Starwoven, Wildtotem, Runebound, Mirage, Wildheart, Dawnmind, Wyrmsoul and the resource realms), each with its own floor and foes.
 - The level of a locked hall stands on its red line in the strip, it no longer covers the name.
+
+## Blossom Vow slid aside on the iPad (2026-12-28)
+User photo: after "Invitation sent to Kael" the list, both gold buttons, the cross, "?" and the gift stood 118 px too far right (exactly half the message's width). Not reproducible in Chromium or WebKitGTK; the likely cause is the toast, centred by `translateX(-50%)`: when it goes, iPad Safari keeps the
+layers above it moved. Toast, Herald and the online pill are centred by margins now, the two endless bobbing animations of that room are gone. RULE: a message over a room is never centred with a percentage transform.
+- `portrait('reina')` shows her real face in what she wears (`reinaFaceUrl`, class `own`) everywhere; the old blonde elf only until it is cut out.
+- Send the Oath: names inside their frames, no line through the note, the message stands under the countdown instead of on the title.

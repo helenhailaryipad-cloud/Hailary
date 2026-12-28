@@ -194,7 +194,7 @@ function vowChrome(title, sub, body, extra = '') {
   const v = S.vow, tabs = [['main', 'Vow', 0], ['goal', 'Goals', 1], ['ceremony', 'Ceremony', 2], ['test', 'Test', 3], ['witness', 'Witness', 4]];
   const goalDot = Vow.goals.some((g, i) => Vow.score(v) >= g.at && !v.goal.includes(i));
   return `<section class="vw-room vw-tab-${vowTab}" style="--vwbg:url('${artPath('comp-vow-bg')}');--vwico:url('${artPath('comp-vow-icons')}');--vwnav:url('${artPath('comp-vow-nav')}');--vwbadge:url('${artPath('comp-vow-badges')}');--vwcouple:url('${artPath('comp-vow-couple')}')">
-   <div class="vw-top"><span class="vw-chip">${vwIco('point')}My Point: <b>${fmt(Vow.score(v))}</b></span><span class="vw-wallet"><span>${uiIcon('gold')}${fmt(S.gold)}</span><span><img src="${artPath('ui-prism')}" alt="">${fmt(S.scales)}</span><span>${vwIco('crystal')}${fmt(v.crystal)}</span></span></div>
+   <div class="vw-top"><span class="vw-chip">${vwIco('point')}My Points: <b>${fmt(Vow.score(v))}</b></span><span class="vw-wallet"><span>${uiIcon('gold')}${fmt(S.gold)}</span><span><img src="${artPath('ui-prism')}" alt="">${fmt(S.scales)}</span><span>${vwIco('crystal')}${fmt(v.crystal)}</span></span></div>
    <h1 class="vw-title">${title}</h1>${sub ? `<div class="vw-ribbon">${sub}</div>` : ''}<div class="vw-count">${vowCountText()}</div>
    <button class="vw-help" aria-label="Rules" onclick="vowRules()">${denPlain}?</button>${body}${extra}
    <div class="vw-nav"><button data-back aria-label="Back" onclick="go('home')">‹</button>${tabs.map(([id, t, n]) => `<button class="${vowTab === id ? 'on' : ''}" onclick="vowGo('${id}')">${denPlain}${vwNav(n)}<small>${t}</small>${id === 'goal' && goalDot ? '<em></em>' : ''}</button>`).join('')}</div></section>`;
