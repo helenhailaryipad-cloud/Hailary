@@ -25,7 +25,8 @@ const rest=V.take(v,b.give);assert.equal(Object.keys(rest).join(),"chest1");asse
 // Treats of the dungeons: the first 20 wins of the day, enough for the goals: about half of them after 8 wins, all after 20.
 assert.equal(V.drop(v,T0+2*day),null,'no treats on other days');const sum={rose:0,ring:0,box:0};let at8=0;for(let i=1;i<=V.dropDaily;i++){const g=V.drop(v,T0);assert.ok(g.rose);for(const k in g)sum[k]+=g[k];if(i===8)at8=V.giftIds.reduce((a,k)=>a+sum[k]*V.gifts[k].pts,0)*V.mutual}
 assert.equal(V.drop(v,T0),null);assert.deepEqual({...sum},{rose:20,ring:5,box:2});const all=V.giftIds.reduce((a,k)=>a+sum[k]*V.gifts[k].pts,0)*V.mutual;assert.ok(at8>=V.goals[1].at&&at8<V.goals[2].at,'8 wins '+at8);assert.ok(all>=V.goals.at(-1).at,'20 wins '+all);
-for(let i=0;i<V.venueDaily;i++)assert.ok(V.venueCatch(v,T0));assert.equal(V.venueCatch(v,T0),null);assert.ok(V.inCeremony(D*day+22*h+15*6e4)&&!V.inCeremony((D+1)*day+22*h+15*6e4));
+assert.equal(V.lantern(v,false,Math.random,()=>true,T0),null,'before the parade');const P0=D*day+22*h+5*6e4;assert.ok(V.paradeOn(P0)&&!V.paradeOn(P0+h)&&!V.paradeOn(P0+day)&&V.paradeNext(T0)===D*day+22*h&&V.paradeNext(P0)>P0+day);
+const got={};for(let i=0;i<V.paradeCap;i++){const g=V.lantern(v,i%3===0,Math.random,id=>id!=='relics',P0);assert.ok(g);for(const k in g)got[k]=(got[k]||0)+g[k]}assert.equal(V.lantern(v,true,Math.random,()=>true,P0),null);assert.ok(v.vg===V.paradeGold&&!got.relicDust&&V.valid(v));
 assert.ok(V.valid(v));
 // Ranking: 20 places, AI pairs labelled, top three need the high mark.
 const board=V.board(D,V.closeAt(D),{me:true,names:['Reina','Nyra'],score:12000});assert.equal(board.length,20);
@@ -45,4 +46,4 @@ const s2=V.fresh(T0);V.bond(s2,'pip');s2.pts=900;s2.back=110;const late=V.roll(s
 const old={...V.fresh(T0),period:17,day:D-3,partner:'kael',lock:900,gifts:{rose:7,ring:2,box:1}};assert.ok(V.valid(old));const o2=V.roll(old,T0-2*day).v;assert.ok(V.valid(o2)&&o2.partner==='kael'&&o2.gifts.ring===2&&o2.gifts.rose===7&&o2.lock===900);
 {const c=V.roll({...V.fresh(T0),crystal:75},T0).v;assert.ok(c.crystal===0&&c.gifts.ring===2&&c.gifts.rose===V.freeRoses+2&&V.valid(c),'old crystals become treats')}
 assert.ok(V.valid(late.v));assert.ok(!V.valid({...n,gifts:{rose:-1,ring:0,box:0}}));assert.ok(!V.valid({...n,buys:{p1:5}}));assert.ok(!V.valid({...n,partner:'<x>'}));
-console.log('PASS Two Wings: Saturdays only, treats from the first 20 wins, one friend, points when both give, globe, goals, shop, birds, ranking paid once, old saves');
+console.log('PASS Two Wings: Saturdays only, treats from the first 20 wins, one friend, points when both give, globe, goals, shop, lanterns of the parade, ranking paid once, old saves');

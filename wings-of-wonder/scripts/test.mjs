@@ -23,7 +23,7 @@ vm.runInContext(fs.readFileSync('src/burrow.js','utf8'),context);vm.runInContext
 vm.runInContext(fs.readFileSync('src/talents.js','utf8'),context);vm.runInContext(fs.readFileSync('src/skills.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/petstats.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/siege.js','utf8'),context);
-vm.runInContext(fs.readFileSync('src/vow.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/vow.js','utf8'),context);vm.runInContext(fs.readFileSync('src/parade.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/rites.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/wishwell.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/checkin.js','utf8'),context);
@@ -2651,6 +2651,8 @@ vm.runInContext(`
  vowRewards();vowRules();for(const k of ['goal','ceremony','test','witness','bond','shop','venue','main'])vowGo(k);vowBondPop();vowShopPop();vowTransferPop();vowMoveTo='orin';S.vow.gifts.ring+=Vow.transferCost.ring;vowTransfer('ring');if(S.vow.partner!=='orin'||!S.vow.moved||!valid(S))throw Error('Change Pair');vowMoveTo='pip';vowTransfer('ring');if(S.vow.partner!=='orin')throw Error('Change once per event');
  S.scales=1000;vowBuy('p1');if(!(S.vow.gifts.rose>=12)||S.scales!==1000-Vow.packs[0].price||!valid(S))throw Error('Balloon pack');vowBuy('rose');
  delete S.vow.frozen;S.vow.goal=[];S.vow.pts=9000;S.vow.back=600;for(const n of [0,1,2,3])vowClaimGoal(n);if(S.vow.goal.length!==4||S.yard?.own.pairpearl||Vow.goals.some(g=>g.keep)||!valid(S))throw Error('Goals, no furniture');Yard.state(S,Date.now(),ydFolk()).own.pairjar=1;if(!valid(S))throw Error('An old keepsake stays');for(const k of ['pairpearl','pairjar','pairbox'])ydMakeCard(k);
+ {const old=Vow.parade;Vow.parade=[0,1440];if(!Vow.paradeOn()||prdPairs().length!==3||prdGuests(6).length<4)throw Error('Parade');vowGo('witness');if(!$('#main').innerHTML.includes('To the parade'))throw Error('Way to the parade');vowGo('venue');if(!$('#main').innerHTML.includes('prdCv'))throw Error('Parade scene');paradeStop();Vow.parade=old;vowTab='main';
+  const g=Parade.create(1000,800,{w:900,x0:.1,x1:.9,y:300},700,80);let n=0,land=0;for(let i=0;i<60*120;i++){Parade.tick(g,1/60);land+=g.ev.splice(0).filter(e=>e[0]==='land').length;for(const o of g.l)if(o.y>450&&i%2)n+=Parade.sweep(g,Parade.at(o)-30,o.y,Parade.at(o)+30,o.y).length}if(n<25||n>60||land>4||g.l.some(o=>o.x<0||o.x>g.w))throw Error('Lanterns fall and are caught: '+n+' '+land)}
  const d0=S.vow.gifts.rose;if(!vowDrop()?.includes('Star Candy')||S.vow.drops!==1||S.vow.gifts.rose!==d0+1)throw Error('Treat of a dungeon');for(let n=0;n<30;n++)vowWin();if(S.vow.drops!==Vow.dropDaily||S.vow.gifts.box<2||vowWin())throw Error('Twenty wins');
  if(!Marks.rules.find(r=>r[1]==="cityAction('vow'")[2]())throw Error('Two Wings mark');if(!Schedule.today().some(r=>r.id==='vowd'))throw Error('Two Wings in the schedule');
  const v0=S.vow;Vow.extra=[today-1];S.vow={...v0,last:null,paid:-1,day:today-1,pts:3000,back:600,goal:[]};delete S.vow.frozen;vowState();if(S.vow.paid!==today-1&&S.vow.paid!==today)throw Error('Day settle');

@@ -7320,3 +7320,13 @@ Blossom Vow, roses, rings, boxes, oaths, the couple, partners of the other sex, 
 - Same day, user: "Aurora Crystal is like our currency, we cannot use it in other events": RULE: nothing in an event looks or is called like a currency (pearl, crystal, prism, gem). The Aurora Crystals are gone from the whole game (old ones became Moon Tea and Star Candy); the event, Friendship and
   Twin Mirage pay only the three treats; changing the pair costs one Moon Tea or 120 prisms. The Sky Pearl became the Wing Chime (hangs on the wall; id `pairpearl` stays). "Instead of roses, boxes of sweets and flowers we give Star Candy, Moon Tea, Festival Basket": the daily flowers for friends and
   neighbors are Star Candy too (code ids `flower` stay; ten free ones a day, apart from the pouch of Two Wings).
+
+## The Evening Parade (2026-12-28)
+User about the reference: after the ranking closes the best three pairs invite everybody, one sends wishes and gets small free materials; "ours need not be the same". Of the ideas shown to her she chose: "I like that lanterns fall
+from the ship and you catch them", then "yes, build it, I will try to catch them". `src/parade.js` (`Parade` = how lanterns move, pure; functions `prd*`, CSS `.prd-*`), last tab of Two Wings (the paper birds are gone).
+- Clock and contents in vow.js: `parade` 22:00-23:00 UTC on the day of the event (`paradeOn`, `paradeLeft`, `paradeNext`); on the try-out days (`Vow.extra`) open all day. 48 lanterns a day hold something (`paradeCap`, count = `S.vow.venue`),
+  at most 6 of them the better thing of a golden one (`vg`): treats, ores, dust; shards, Wonder Cards, scrolls. After 48 they fall just for fun. About three minutes of catching. No prisms, no furniture, no currency-looking things.
+- The three best pairs stand on the ship in the matching friendship outfits (hers too if she is among them); the ship is painted once with them (`prdShip`) and only that picture moves. Guests on the terrace are the server's AI adventurers, labelled AI,
+  until the live server. A wish (three ready ones or own words, filtered) every 30 s shakes five lanterns down for everybody; guests wish too.
+- Art `art-source/parade/` -> `parade-wide / -tall / -ship / -lanterns` (`scripts/build-parade-art.py`); chat preview: STORE.
+- Proposed, not decided: Two Wings that the friend fills with feathers; what each treat gives at once to both; server against server; prizes of places 1-3 (EXP for the whole server next day, a champion's outfit for one week). Do not build before she says so.

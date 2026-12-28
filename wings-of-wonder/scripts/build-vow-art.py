@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Two Wings art (image model, sources in scripts/art-source/vow/; the treats and keepsakes are the user's idea, repainted in our style):
   comp-vow-bg      the terrace under the wisteria tree with floating islands (1440 x 2160)
-  comp-vow-icons   atlas 4 x 2 of 256 px in the order of Vow.icons (src/vow.js): Star Candy, Moon Tea, Festival Basket, Aether Globe, an empty cell, Wing Point, the pair's wings, paper bird
-  comp-vow-nav     atlas 3 x 2 of 256 px: wings, compass, balloon, basket, cage, acorn present
+  comp-vow-icons   atlas 4 x 2 of 256 px in the order of Vow.icons (src/vow.js): Star Candy, Moon Tea, Festival Basket, Aether Globe, an empty cell, Wing Point, the pair's wings, an empty cell
+  comp-vow-nav     atlas 3 x 2 of 256 px: wings, compass, balloon, basket, lantern of the parade, acorn present
   comp-vow-badges  the token in gold, silver and bronze for places 1-3 (3 x 256)
   comp-vow-icon, left-vow (home icon)  the pair's wings;  comp-vow-shrine  the balloon (640)
   yard-f-pairpearl / pairjar / pairbox  the keepsakes for her home
@@ -29,9 +29,10 @@ def atlas(l, cols, n=256):
     return o
 def save(im, name): im.save(OUT / (name + '.webp'), quality=94, method=4); print(name, im.size, (OUT / (name + '.webp')).stat().st_size)
 sign, treat, keep = cells('signs.webp', 4, 3), cells('treats.webp', 3, 1), cells('keepsakes.webp', 3, 2)
+lantern = cells('../parade/lanterns.webp', 2, 2)[0]
 bg = Image.open(SRC / 'bg.webp').convert('RGB'); save(ImageEnhance.Color(bg.resize((1440, 2160), Image.LANCZOS)).enhance(.94), 'comp-vow-bg')
-save(atlas([*treat, keep[5], Image.new('RGBA', (256, 256)), sign[5], sign[6], sign[9]], 4), 'comp-vow-icons')
-save(atlas([sign[6], keep[4], sign[8], treat[2], sign[10], sign[11]], 3), 'comp-vow-nav')
+save(atlas([*treat, keep[5], Image.new('RGBA', (256, 256)), sign[5], sign[6], Image.new('RGBA', (256, 256))], 4), 'comp-vow-icons')
+save(atlas([sign[6], keep[4], sign[8], treat[2], lantern, sign[11]], 3), 'comp-vow-nav')
 def tint(im, hue, sat, lum): a = np.array(im.convert('RGBA')).astype(float); g = a[..., :3].mean(2, keepdims=True); a[..., :3] = np.clip((g + (a[..., :3] - g) * sat) * np.array(hue) * lum, 0, 255); return Image.fromarray(a.astype('uint8'))
 save(atlas([sign[5], tint(sign[5], (.95, 1, 1.12), .35, 1.05), tint(sign[5], (1.1, .86, .74), .8, .92)], 3), 'comp-vow-badges')
 save(fit(sign[6], 256), 'comp-vow-icon'); save(fit(sign[6], 320, k=.98), 'left-vow'); save(fit(sign[8], 640, k=.98), 'comp-vow-shrine')
