@@ -26,7 +26,7 @@ const Neighbors = {
   unfriend(s, id) { const v = this.raw(s); v.f = (v.f || []).filter(x => x[0] !== id); },
   block(s, id, name, on = true) { const v = this.raw(s); v.b = (v.b || []).filter(x => x[0] !== id); if (on) { this.unfriend(s, id); v.b.push([id, String(name).slice(0, 24)]); v.b = v.b.slice(-this.blockMax); } },
   flowersToday(s, now = Date.now()) { const f = s?.nbr?.fl; return f && f.d === this.day(now) ? f.ids : []; },
-  flowerWhy(s, id, now = Date.now()) { const t = this.flowersToday(s, now); return t.includes(id) ? 'Sent today' : t.length >= this.flowersDay ? 'No flowers left today' : ''; },
+  flowerWhy(s, id, now = Date.now()) { const t = this.flowersToday(s, now); return t.includes(id) ? 'Sent today' : t.length >= this.flowersDay ? 'No candies left today' : ''; },
   flower(s, id, now = Date.now()) { if (this.flowerWhy(s, id, now)) return false; const v = this.raw(s), t = this.flowersToday(s, now); v.fl = { d: this.day(now), ids: [...t, id] }; (v.h ??= {})[id] = Math.min(9999, (v.h[id] || 0) + 1); return true; },
   valid(v) {
     if (v === undefined) return true; if (!v || typeof v !== 'object' || Array.isArray(v)) return false;
@@ -108,7 +108,7 @@ const Neighbors = {
     d: ['What a beautiful outfit!', 'New outfit? So pretty!', 'That suits you!'],
     m: ['What a mount!', 'Oh, who is this? So cute!', 'Can I ride too?']
   },
-  thanks: ['Thank you! ✿', 'How sweet of you!', 'A flower! Thanks!']
+  thanks: ['Thank you!', 'How sweet of you!', 'A Star Candy! Thanks!']
 };
 if (typeof globalThis !== 'undefined') globalThis.Neighbors = Neighbors;
 
@@ -192,7 +192,7 @@ function nbCard(id) {
   socialArtVars();
   popup(`<div class="nb-card"><div class="nb-pic">${s ? `${s.wing ? `<img src="${s.wing}" alt="">` : ''}<img src="${s.body}" alt="">` : ''}</div><h2>${esc(p.name)} <small>${p.ai ? 'AI' : p.mine ? 'Your hero' : 'Player'}</small></h2>${p.ai ? '' : `<p class="nb-now">${p.from === 'own' ? 'Nobody plays now · strolls alone' : p.mine ? 'Plays now on your other device' : 'Plays now'}</p>`}<p class="nb-lv">Lv. ${p.level}${cls ? ' · ' + esc(cls) : ''}</p><p class="nb-lv pw">⚔&#xFE0E; ${fmt(p.power)}</p>
    <ul class="nb-wear">${nbWears(p.look).map(([a, b]) => `<li><span>${a}</span><b>${esc(b)}</b></li>`).join('')}</ul>
-   <div class="nb-acts">${p.ai ? `<button class="den-gold" ${no ? 'disabled' : ''} onclick="nbFlower('${id}')">${denPlain}${socIcon(0)}<span>${no || 'Give a flower'}${n ? ` · ${n}` : ''}</span></button><button onclick="nbFriend('${id}')">${denPlain}${socIcon(7)}<span>${fr ? 'Friends ✓' : 'Add friend'}</span></button>` : p.from === 'own' ? `<button class="den-gold" onclick="tgPlay(${p.slot})">${denPlain}<span>Play as ${esc(p.name)}</span></button>` : `<div class="nb-words">${Together.words.map((w, i) => `<button onclick="tgSay(${i})">${denPlain}${w}</button>`).join('')}</div>`}${p.mine ? '' : `<button class="nb-block" onclick="nbBlock('${id}')">${denPlain}<span>Block</span></button>`}</div></div>`);
+   <div class="nb-acts">${p.ai ? `<button class="den-gold" ${no ? 'disabled' : ''} onclick="nbFlower('${id}')">${denPlain}${socIcon(0)}<span>${no || 'Give a candy'}${n ? ` · ${n}` : ''}</span></button><button onclick="nbFriend('${id}')">${denPlain}${socIcon(7)}<span>${fr ? 'Friends ✓' : 'Add friend'}</span></button>` : p.from === 'own' ? `<button class="den-gold" onclick="tgPlay(${p.slot})">${denPlain}<span>Play as ${esc(p.name)}</span></button>` : `<div class="nb-words">${Together.words.map((w, i) => `<button onclick="tgSay(${i})">${denPlain}${w}</button>`).join('')}</div>`}${p.mine ? '' : `<button class="nb-block" onclick="nbBlock('${id}')">${denPlain}<span>Block</span></button>`}</div></div>`);
 }
 function nbFlower(id) { const p = nbPerson(id); if (!p || !Neighbors.flower(S, id)) return; if (typeof trailTick === 'function') trailTick('flower'); save(); $('#modal').close(); nbSay(id, Neighbors.pick(Neighbors.thanks, id + Date.now())); }
 function nbFriend(id) { const p = nbPerson(id); if (!p) return; if (Neighbors.isFriend(S, id)) Neighbors.unfriend(S, id); else if (!Neighbors.befriend(S, id, p.name)) { toast('Your friends list is full'); return; } save(); nbCard(id); }
@@ -202,7 +202,7 @@ function nbFriendRows(tab) {
   const list = tab === 'Blacklist' ? S.nbr?.b : tab === 'Friends' ? S.nbr?.f : null; if (!list?.length) return '';
   const rows = Bots.rows(S);
   return list.map(([id, name]) => { const x = rows.find(r => r.b.id === id), black = tab === 'Blacklist', look = x && Neighbors.botLook(S, x.b, x.v.level), face = look ? `<img class="nb-face${look.l ? '' : ' hair'}" src="${artPath(look.l ? HERO_ART[look.c].art + '-face-' + look.l : 'fit-icon-hair-' + look.h)}" alt="">` : portrait('guest'), at = nbNow.some(p => p.id === id) ? 'Near you now' : '';
-    return `<div class="soc-card nb-row">${face}<div><b>${esc(name)} <small>${/^bot/.test(id) ? 'AI' : 'Player'}</small>${at && !black ? ` <em>${at}</em>` : ''}</b><span>${x ? 'Lv. ' + x.v.level : ''}${S.nbr.h?.[id] ? ' · flowers ' + S.nbr.h[id] : ''}</span></div>${black ? `<button class="den-gold" onclick="nbUnblock('${id}')">${denPlain}Remove</button>` : `<button class="soc-round" aria-label="Give a flower" ${Neighbors.flowerWhy(S, id) ? 'disabled' : ''} onclick="nbRowFlower('${id}')">${denPlain}${socIcon(0)}</button><button class="soc-round soc-more" aria-label="Remove friend" onclick="Neighbors.unfriend(S,'${id}');save();citySocial()">${denPlain}✕</button>`}</div>`; }).join('');
+    return `<div class="soc-card nb-row">${face}<div><b>${esc(name)} <small>${/^bot/.test(id) ? 'AI' : 'Player'}</small>${at && !black ? ` <em>${at}</em>` : ''}</b><span>${x ? 'Lv. ' + x.v.level : ''}${S.nbr.h?.[id] ? ' · candies ' + S.nbr.h[id] : ''}</span></div>${black ? `<button class="den-gold" onclick="nbUnblock('${id}')">${denPlain}Remove</button>` : `<button class="soc-round" aria-label="Give a Star Candy" ${Neighbors.flowerWhy(S, id) ? 'disabled' : ''} onclick="nbRowFlower('${id}')">${denPlain}${socIcon(0)}</button><button class="soc-round soc-more" aria-label="Remove friend" onclick="Neighbors.unfriend(S,'${id}');save();citySocial()">${denPlain}✕</button>`}</div>`; }).join('');
 }
 function nbRowFlower(id) { if (Neighbors.flower(S, id)) { if (typeof trailTick === 'function') trailTick('flower'); save(); citySocial(); } }
 function nbUnblock(id) { Neighbors.block(S, id, '', false); save(); citySocial(); }

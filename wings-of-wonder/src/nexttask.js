@@ -10,7 +10,7 @@ const NextTask = {
   verb: { dungeon: 'Defeat guardians', exp: 'Run the EXP Forest', challenge: 'Clear Challenge stages', realms: 'Raid Resource Realms', gallop: 'Ride for treasure chests', wheel: 'Spin the Boss Roulette',
     arena: 'Fight in the Sky Arena', carnage: 'Fight in the Cloud War', cloudhunt: 'Hunt sky beasts', contest: 'Join the Sky Contest', tomb: 'Search the Titan tomb',
     guildsign: 'Sign in at the guild', allyhelp: 'Help an ally', mirage: 'Team up in Twin Mirage', summon: 'Summon a pet', pull: 'Pull in Star Rites',
-    guildwar: 'Attack in the Guild War', siege: 'Join the Pet Siege', flower: 'Send flowers to friends', arcade: 'Play the featured mini game' },
+    guildwar: 'Attack in the Guild War', siege: 'Join the Pet Siege', flower: 'Send Star Candy to friends', arcade: 'Play the featured mini game' },
   rank(id) { const i = this.order.indexOf(id.startsWith('md-') ? 'md-*' : id); return i < 0 ? 99 : i; },
   // a row is usable when its level and its screen are open
   // can this be done right now? (no attempts left, a stage above her power, a closed war: come back to it later)

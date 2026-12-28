@@ -116,7 +116,7 @@ const Marks = {
     ['get', /^skinDunSweep\('(\w+)'\)/, k => Marks.sweep(k)],
     ['get', /^skinDunGo\('([\w-]+)'\)/, id => MatDun.left(S, id) > 0],
     ['get', /^(\w+Open)\(/, f => Marks.sweep(Marks.sweepRoom[f])],
-    // --- friends: flowers to give and to receive ---
+    // --- friends: candies to give and to receive ---
     ['get', 'friendGiftAll(', () => Marks.flowers()],
     ['get', "socialOpen('Friends')", () => Marks.flowers() || socialDue().requests > 0],
     // --- bag ---

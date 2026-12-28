@@ -31,7 +31,7 @@ const Yard = {
     // gifts of the museum (museum.js) for the number of treasures there
     musglobe: { name: 'Star globe', w: 17, out: 1, mus: 25 }, musship: { name: 'Ship in a bottle', w: 21, mus: 80 }, musscope: { name: 'Brass telescope', w: 20, out: 1, mus: 160 },
     // keepsakes of Two Wings (vow.js) for the goals of the day; the pictures are the user's idea
-    pairpearl: { name: 'Sky Pearl', w: 17, out: 1, pair: 1 }, pairjar: { name: 'Firefly Jar', w: 13, out: 1, pair: 1 }, pairbox: { name: 'Melody Box', w: 19, pair: 1 }
+    pairpearl: { name: 'Wing Chime', w: 14, wall: 1, pair: 1 }, pairjar: { name: 'Firefly Jar', w: 13, out: 1, pair: 1 }, pairbox: { name: 'Melody Box', w: 19, pair: 1 }
   },
   // The furniture shop (user: "I remember you could add furniture to the house; look into the neighbours' homes, which flowers and beds they buy; draw many pictures, all of it for
   // sale"): six sets of twelve, each for one currency; pieces are `furn` too (id = set + letter a-l, joined below). [name, width, price, 'wall' | 'rug' | 'out' | '']
@@ -134,6 +134,7 @@ const Yard = {
   state(s, now = Date.now(), folk = null, src = s) {
     const v = s.yard ??= this.fresh(now), d = this.day(now);
     if (folk) for (let k = 0; k < 4; k++) if (!v.r[k] || !folk.includes(v.r[k])) v.r[k] = folk.find(x => !v.r.includes(x)) || '';
+    if (v.o.includes('pairpearl')) v.o = v.o.map(x => x === 'pairpearl' ? '' : x); for (const f of v.f) if (f[0] === 'pairpearl' && f[2] > 450) f[2] = 370;   // it stood on the floor for one evening, it hangs on the wall
     if (d > v.pd) { this.carried(v, Math.min(this.carryDays, d - v.pd) * this.carry); v.pd = d; }
     if (v.d !== d) { v.d = d; v.v = 0; v.k = 0; v.g = 0; v.q = this.asks(src, d); }
     return v;
@@ -221,7 +222,7 @@ const Yard = {
       && Object.entries(v.b).every(([id, p]) => { const b = this.build(id); return !!b && obj(p) && box(p.m, b.need) && box(p.n, b.need) && int(p.at, 0, 1e6); }) && !!this.build(v.p) && int(v.pd, 0, 1e6) && int(v.d, 0, 1e6) && int(v.v, 0, 15) && int(v.k, 0, 1) && int(v.g, 0, 1) && (v.x === undefined || int(v.x, 0, 1e6)) && (v.c === undefined || int(v.c, 0, 3) && int(v.cd, 0, 1e6)) && (v.rs === undefined || Array.isArray(v.rs) && v.rs.length <= 9 && new Set(v.rs).size === v.rs.length && v.rs.every(x => x in this.rooms)) && (v.rm === undefined || this.hasRoom(v, v.rm))
       && Array.isArray(v.q) && v.q.length <= 4 && v.q.every(q => Array.isArray(q) && q.length === 4 && int(q[0], 0, 3) && good(q[1]) && int(q[2], 1, 99) && int(q[3], 0, 1))
       && obj(v.own) && Object.entries(v.own).every(([id, n]) => !!this.furn[id] && int(n, 0, 9)) && Array.isArray(v.f) && v.f.length <= this.placeMax && v.f.every(f => Array.isArray(f) && f.length === 4 && !!this.furn[f[0]] && int(f[1], 0, 1000) && int(f[2], 0, 1000) && int(f[3], 0, 1))
-      && Array.isArray(v.o) && v.o.length === 2 && v.o.every(x => x === '' || !!this.furn[x]?.out) && Object.keys(this.furn).every(id => this.spare(v, id) >= 0);
+      && Array.isArray(v.o) && v.o.length === 2 && v.o.every(x => x === '' || x === 'pairpearl' || !!this.furn[x]?.out) && Object.keys(this.furn).every(id => this.spare(v, id) >= 0);
   }
 };
 for (const [k, x] of Object.entries(Yard.sets)) x.list.forEach(([name, w, cost, t], i) => { Yard.furn[k + 'abcdefghijkl'[i]] = { name, w, cost: cost * Yard.priceMul[x.pay], pay: x.pay, set: k, ...(t ? { [t]: 1 } : {}) }; });
