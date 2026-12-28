@@ -51,7 +51,7 @@ const chhMin = g => ChestHall.secs[g.chestRun.hall];
 // The boss of this hall is down: his chests fall to the floor.
 function chhDown(g) {
   const r = g.chestRun, a = g.crawl, h = r.hall;
-  if (!r.used) { r.used = true; ChestHall.enter(S, r.id); if (typeof trailTick === 'function') { trailTick('realm'); trailTick('gearhall'); } }
+  if (!r.used) { r.used = true; ChestHall.enter(S, r.id); vowWin(); if (typeof trailTick === 'function') { trailTick('realm'); trailTick('gearhall'); } }
   if (typeof trailTick === 'function') trailTick('hall_' + r.id);
   ChestHall.beat(S, r.id, r.f, h); r.kills++; r.rage = ChestHall.rage[h]; save();
   const e = a.enemy; for (let i = 0; i < 6; i++) addImpact(g, e.x + (i - 2.5) * 30, e.y - 40 - (i % 3) * 40, '#ffe3a5');

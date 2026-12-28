@@ -67,7 +67,7 @@ function stgScene(c, g, LW, LH, OY) {
 // Paid the moment the boss falls, shown when he has burst; leaving in between loses nothing.
 function stgEnd(g, won) {
   const r = g.stageRun; if (!won) { stgLeave(); return; }
-  r.pay = r.md ? matPay(r.md.id, r.md.diff) : chPay(r.idx, r.again); battleHUD(); g.particles = []; g.crawl.shots = []; g.prize = { loot: null }; g.victoryAt = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  r.pay = r.md ? matPay(r.md.id, r.md.diff) : chPay(r.idx, r.again); if (r.md && r.pay) vowWin(); battleHUD(); g.particles = []; g.crawl.shots = []; g.prize = { loot: null }; g.victoryAt = typeof performance !== 'undefined' ? performance.now() : Date.now();
   setTimeout(() => { if (game === g) stgShow(g); }, DUNGEON_WIN_SHOW);
 }
 function stgShow(g) { const r = g.stageRun; if (r.shown) return; r.shown = true; if (r.md) { stgMatBack(r); if (r.pay) matShow(r.pay.first ? 'Cleared!' : 'Victory!', r.pay, MatDun.get(r.md.id)); return; } openScreen('cityExplore'); if (r.pay) chShow(r.idx, r.again, r.pay); }

@@ -1403,7 +1403,7 @@ function socialTick(s,now=Date.now(),rng=Math.random){
 function socialPack(v){const out={day:v.day,sent:v.sent,got:v.got,hearts:v.hearts,friends:v.friends,requests:v.requests,blocked:v.blocked,recent:v.recent,mail:v.mail,nextId:v.nextId,chat:v.chat};if(v.sys.length)out.sys=v.sys;if(v.xblock)out.xblock=true;if(v.post)out.post=v.post;if(v.live)out.live={day:v.day,n:v.live};if(v.rules)out.rules=true;if(v.mute)out.mute=v.mute;if(v.hide&&v.hide.length)out.hide=v.hide.slice(-60);return out}
 // A line in the System channel about something that happened to her (a victory, a summon, a craft...).
 function socialNote(s,text,now=Date.now()){const v=socialState(s,now);v.sys.push({text:String(text).replace(/[<>]/g,'').slice(0,120),t:now});v.sys=v.sys.slice(-20);s.social=socialPack(v)}
-// Event helpers: a letter with bag items into her mail (Blossom Vow ranking rewards), and intimacy from an event gift.
+// Event helpers: a letter with bag items into her mail (Two Wings ranking rewards), and intimacy from an event gift.
 function mailGift(s,m,now=Date.now()){const v=socialState(s,now);mailSend(v,m,now);s.social=socialPack(v)}
 function socialGiftHearts(s,id,n,now=Date.now()){if(!socialById[id])return false;const v=socialState(s,now);v.hearts[id]=Math.min(socialRules.hearts*socialRules.heartPoints,(v.hearts[id]||0)+Math.max(0,Math.floor(n)));s.social=socialPack(v);return true}
 function chatBlockX(s,on){const v=socialState(s);v.xblock=!!on;s.social=socialPack(v);return v.xblock}

@@ -350,7 +350,7 @@ function realmGo(id) {
     if (Realms.get(id).gear) return rlPop(`<h2>Not yet</h2><p>This boss of T${f} needs <b>Lv. ${Math.min(...out.strong.map(b => Realms.gearLv(f, b)))}</b>; you are Lv. ${Realms.heroLv(S)}. Your entry is kept.</p>${rlLower(id, f, power)}`);
     return rlPop(`<h2>Too strong for now</h2><p>The ready bosses on ${f}F need power <b>${fmt(Math.min(...out.strong.map(b => Realms.need(id, f, b))))}</b>; you have ${fmt(power)}. Your entry is kept.</p><button class="gd-big" onclick="$('#modal').close();go('cityForge')">${denPlain}Power Up</button>`);
   }
-  if (typeof trailTick === 'function') { trailTick('realm'); rlHallTick(id, out); }
+  if (typeof trailTick === 'function') { trailTick('realm'); rlHallTick(id, out); } vowWin();
   save(); wallet(); realmMerge = 1; realmRunView(id, f, out);
 }
 function realmRunView(id, f, out) {

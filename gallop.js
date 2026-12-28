@@ -287,7 +287,7 @@ function tglHero(c, r, x, y, H) {
   }
   c.setTransform(r.q, 0, 0, r.q, 0, 0);
 }
-function tglPay() { const v = Gallop.state(S); v.boss = null; v.last = 1; save(); }   // he falls: his chest stands on the meadow, also if the page reloads now
+function tglPay() { const v = Gallop.state(S); v.boss = null; v.last = 1; save(); vowWin(); }   // he falls: his chest stands on the meadow, also if the page reloads now
 function tglShow(r) {
   tglG = null; showGallop(); const left = Gallop.left(S), n = r.mode ? 0 : Gallop.count(r.g);
   resultShow({ win: true, title: 'Well ridden!', kicker: n ? `${n} chests opened` : 'The last chest', stars: n ? 1 + Gallop.stars.filter(m => n > m).length : 3, body: `<div class="bag-gains">${rlGains(r.got)}</div>`, buttons: [...(left ? [[`Ride again · ${left} left`, 'gold', 'resultClose();tglStart()']] : []), ['Collect', left ? 'violet' : 'gold', '']] });

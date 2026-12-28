@@ -68,7 +68,7 @@ const Unlocks = {
     { id: 'fest', name: 'Top-up Fest', lv: 20, late: 1, screens: ['festTop'], key: s => !!s.fest, text: 'Every top-up during the festival fills reward tracks and lottery draws.' },
     { id: 'editions', name: 'Limited Editions', lv: 20, late: 1, screens: ['editions'], act: "editionsOpen('home')", key: s => !!(s.ed && (s.ed.o || s.ed.p)), text: 'One-of-a-kind wings, mounts and elves: only one copy on the server.' },
     { id: 'siege', name: 'Pet Siege', lv: 28, late: 1, screens: ['siege'], key: s => !!s.siege, text: 'A week-long faction siege fought by your pets.' },
-    { id: 'vow', name: 'Blossom Vow', lv: 32, late: 1, screens: ['vow'], key: s => !!s.vow, text: 'A two-day event with a partner: gifts, Bond Points and a couple ranking.' },
+    { id: 'vow', name: 'Two Wings', lv: 32, late: 1, screens: ['vow'], key: s => !!s.vow, text: 'Every Saturday: win dungeons, find treats and share them with a friend.' },
     { id: 'treasure', name: 'Treasure Hunt', lv: 35, late: 1, screens: ['treasure'], key: s => !!s.treasure, text: 'A board game on Sunstone Isle: roll dice, dig, earn lap rewards.' },
   ],
   rankLv(r) { return typeof Advance !== 'undefined' ? Advance.levels[r - 1] || 0 : 0; },

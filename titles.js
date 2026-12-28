@@ -4,14 +4,14 @@
 // in the style of the game logo (image model with logo-v2 as the style reference, scripts/art-source/titles/
 // mark-<id>.webp -> atlas title-marks by scripts/build-title-art.py; user: "beautiful, in the style of our game, varied,
 // for some merit"). Celebrity = No.1 in a daily event, Ranking = No.1 in a weekly / season ranking (granted where those
-// rankings pay, titleGrant), Romance = Blossom Vow milestones, Event = achievements from the save (Titles.check). A new
+// rankings pay, titleGrant), Friends = Two Wings and Friendship milestones, Event = achievements from the save (Titles.check). A new
 // title arrives "Activatable" with a letter in the Mail; Activate turns its stats on for good. Nothing is worn (user 2026-12-26): titles live in this room.
 // Rules are pure (node scripts/test-titles.mjs); the screen is below TITLES_UI. All numbers are placeholders.
 const Titles = {
   cats: [['celeb', 'Fame'], ['event', 'Events'], ['romance', 'Friends'], ['rank', 'Ranks']],
   list: [
     { id: 'meadow', cat: 'celeb', name: 'Meadow Champion', look: 'flame', motif: '🌼', how: '1st place in a Burrow Blitz daily ranking', stats: { attack: 300, defense: 100, health: 6000, penetration: 100 } },
-    { id: 'sweetheart', cat: 'romance', name: 'Blossom Sweetheart', look: 'rose', motif: '💗', how: '1st place in a Blossom Vow daily ranking', stats: { attack: 300, defense: 100, health: 6000, penetration: 100 } },
+    { id: 'sweetheart', cat: 'romance', name: 'Sky Duet', look: 'tide', motif: '🪽', how: 'Your pair was No.1 of a Two Wings day', stats: { attack: 300, defense: 100, health: 6000, penetration: 100 } },
     { id: 'lagoon', cat: 'celeb', name: 'Lagoon Star', look: 'tide', motif: '🐚', how: '1st place in a Pet Merge event', stats: { attack: 350, defense: 120, health: 7000, penetration: 120 } },
     { id: 'arcade', cat: 'celeb', name: 'Arcade Legend', look: 'flame', motif: '🎯', how: '1st place in a featured mini game turn', stats: { attack: 350, defense: 120, health: 7000, penetration: 120 } },
     { id: 'siege', cat: 'rank', name: 'Siege Breaker', look: 'gold', motif: '🏰', how: '1st place in a Pet Siege week', stats: { attack: 400, defense: 150, health: 8000, penetration: 150 } },
@@ -29,15 +29,15 @@ const Titles = {
     { id: 'faithful', cat: 'event', name: 'Faithful Wayfarer', look: 'star', motif: '🏮', how: 'Sign in on 28 days of one month', stats: { attack: 120, health: 2500, defense: 60 }, check: s => (s.blessings?.n || 0) >= 28 },
     { id: 'patron', cat: 'event', name: 'Golden Patron', look: 'gold', motif: '💰', how: 'Hold 500,000 gold at once', stats: { attack: 120, health: 2500, penetration: 60 }, check: s => (s.gold || 0) >= 500000 },
     { id: 'cloud', cat: 'event', name: 'Storm Conqueror', look: 'frost', motif: '⚡', how: 'Earn 1,320 Carnage Points in one Cloud War day', stats: { attack: 200, health: 4000, penetration: 80 }, check: s => (s.cloud?.carnage || 0) >= 1320 },
-    { id: 'bond', cat: 'romance', name: 'Blossom Bond', look: 'rose', motif: '🌸', how: 'Bond with a partner in Blossom Vow', stats: { attack: 299, defense: 120, health: 5200, penetration: 120 }, check: s => !!s.vow?.partner },
-    { id: 'eternal', cat: 'romance', name: 'Eternal Vow', look: 'rose', motif: '💍', how: 'Raise the Love Lock to level 5', stats: { attack: 450, defense: 160, health: 8000, penetration: 160 }, check: s => typeof Vow !== 'undefined' && Number.isInteger(s.vow?.lock) && Vow.lockLevel(s.vow.lock).lv >= 5 },
+    { id: 'bond', cat: 'romance', name: 'Kind Wing', look: 'star', motif: '🕊️', how: 'Fly with a friend in Two Wings', stats: { attack: 299, defense: 120, health: 5200, penetration: 120 }, check: s => !!s.vow?.partner },
+    { id: 'eternal', cat: 'romance', name: 'Globe Keeper', look: 'star', motif: '🔮', how: 'Raise the Aether Globe to level 5', stats: { attack: 450, defense: 160, health: 8000, penetration: 160 }, check: s => typeof Vow !== 'undefined' && Number.isInteger(s.vow?.lock) && Vow.lockLevel(s.vow.lock).lv >= 5 },
     { id: 'dragonheart', cat: 'event', name: 'Dragonheart', look: 'flame', motif: '🐉', how: 'Defeat 300 dungeon guardians', stats: { attack: 400, health: 8000, defense: 150 }, check: s => (s.dungeonWins || 0) >= 300 },
     { id: 'wildcrown', cat: 'event', name: 'Wildcrown Sovereign', look: 'gold', motif: '🦁', how: 'Activate the Companion Privilege', stats: { attack: 400, defense: 200, health: 8000, penetration: 200 }, check: s => typeof CompUp !== 'undefined' && CompUp.privOn(s) },
     { id: 'curator', cat: 'event', name: 'Album Curator', look: 'star', motif: '📚', how: 'Complete 7 sets of the Wonder Album', stats: { attack: 300, defense: 120, health: 6000, penetration: 120 }, check: s => typeof Album !== 'undefined' && Album.fullCount(s) >= 7 },
     { id: 'collector', cat: 'event', name: 'Grand Collector', look: 'gold', motif: '🏆', how: 'Complete every regular set of the Wonder Album', stats: { attack: 600, defense: 240, health: 12000, penetration: 240 }, check: s => typeof Album !== 'undefined' && Album.fullCount(s) >= Album.regular().length },
     { id: 'pactkindred', cat: 'romance', name: 'Kindred Lanterns', look: 'gold', motif: '🏮', how: 'Become friends (Friendship)', stats: { attack: 200, defense: 80, health: 4000, penetration: 80 }, check: s => !!s.pact?.p },
-    { id: 'pactstarbound', cat: 'romance', name: 'Starbound Pair', look: 'star', motif: '🌠', how: 'Be in a Friendship with the Love Lock at level 30', stats: { attack: 350, defense: 130, health: 7000, penetration: 130 }, check: s => !!s.pact?.p && typeof Pact !== 'undefined' && Pact.lockLv(s) >= 30 },
-    { id: 'pactaccord', cat: 'romance', name: 'Moonlit Accord', look: 'frost', motif: '🌙', how: 'Perform the Moonlit Grand Rite and reach Love Lock 60', stats: { attack: 500, defense: 180, health: 10000, penetration: 180 }, check: s => !!s.pact?.p && (s.pact.done || []).includes(2) && typeof Pact !== 'undefined' && Pact.lockLv(s) >= 60 },
+    { id: 'pactstarbound', cat: 'romance', name: 'Starbound Pair', look: 'star', motif: '🌠', how: 'Be in a Friendship with the Aether Globe at level 30', stats: { attack: 350, defense: 130, health: 7000, penetration: 130 }, check: s => !!s.pact?.p && typeof Pact !== 'undefined' && Pact.lockLv(s) >= 30 },
+    { id: 'pactaccord', cat: 'romance', name: 'Moonlit Accord', look: 'frost', motif: '🌙', how: 'Perform the Moonlit Grand Rite and reach Aether Globe 60', stats: { attack: 500, defense: 180, health: 10000, penetration: 180 }, check: s => !!s.pact?.p && (s.pact.done || []).includes(2) && typeof Pact !== 'undefined' && Pact.lockLv(s) >= 60 },
   ],
   // Painted emblems (atlas title-marks, 4 columns, one cell per title in this order).
   markOrder: ['meadow', 'lagoon', 'arcade', 'siege', 'duel', 'sweetheart', 'bond', 'eternal', 'slayer', 'dragonheart', 'harvester', 'virtuoso', 'burrow', 'orbs', 'halo', 'sunwing', 'angler', 'winged', 'beast', 'faithful', 'patron', 'cloud', 'wildcrown', 'pactkindred', 'pactstarbound', 'pactaccord', 'curator', 'collector'],

@@ -29,7 +29,7 @@ const Marks = {
     ['get', /^gardenFriendWater\(/, () => Marks.friendBeds() > 0],
     ['get', /^gardenTap\((\d)\)/, i => Garden.ripe(Garden.state(S).plots[i], Date.now())],
     ['get', /^gardenSeeds\((\d)\)/, i => Marks.beds().includes(+i)],
-    ['get', "cityAction('vow'", () => { const v = S.vow; return !v || v.period !== Vow.period() || !v.partner || Vow.goals.some((g, i) => Vow.score(v) >= g.at && !v.goal.includes(i)); }],
+    ['get', "cityAction('vow'", () => { if (!Vow.open()) return false; const v = S.vow; return !v || v.period !== Vow.period() || !v.partner || Vow.giftIds.some(k => v.gifts[k] > 0) && !Vow.closed(Date.now()) || Vow.goals.some((g, i) => Vow.score(v) >= g.at && !v.goal.includes(i)); }],
     ['get', /^(thRoll|thDigPop)\(/, () => Treasure.due(S)],
     ['get', /^huntDraw\((\d)\)/, i => WonderGear.bagCount(S, HuntHall.pools[huntTab].key) >= HuntHall.draws[i][1]],
     ['get', /huntTab='(gear|supreme)'/, k => WonderGear.bagCount(S, HuntHall.pools[k].key) > 0],
@@ -378,7 +378,7 @@ let MARK_D = 18;   // 14 on a phone (stage.css)
 function markSpot(b, k, W, H, cs, at) {
   if (b.matches('.gw-sword')) { const r = b.getBoundingClientRect(); return [(r.right - at.left) / k - MARK_D * .8, (r.top - at.top) / k - 1]; }
   const q = b.getBoundingClientRect(), free = cs.overflowX === 'visible' && cs.overflowY === 'visible' && cs.clipPath === 'none';
-  for (const p of b.querySelectorAll(b.matches('.rl-ic') ? ':scope>i:not(.mk)' : 'img,.city-glyph,.soc-ico')) {
+  for (const p of b.querySelectorAll(b.matches('.rl-ic') ? ':scope>i:not(.mk)' : 'img,.city-glyph,.soc-ico,.vw-nico')) {
     const r = p.getBoundingClientRect(), h = r.height / k, cx = (r.left + r.width / 2 - q.left) / k;
     // the picture as it is drawn, not its box: Safari makes the box as wide as the button (the Claim chest had its flame far to the right)
     const w = Math.min(r.width / k, p.naturalHeight && getComputedStyle(p).objectFit === 'contain' ? h * p.naturalWidth / p.naturalHeight : 1e9);
