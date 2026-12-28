@@ -59,14 +59,18 @@ function paradeView() {
    <div class="prd-top"><b>Evening Parade</b><span id="prdT">${prdClock(Vow.paradeLeft(now))}</span><span class="prd-n"><i class="prd-ln"></i><u id="prdN">${v.venue}/${Vow.paradeCap}</u></span><div class="prd-got" id="prdG" hidden></div></div>
    <button data-back aria-label="Back" onclick="vowGo('witness')">‹</button>
    <div class="prd-low"><div class="prd-wish"><small id="prdW">Send a wish: lanterns fall for everybody</small><div>${Parade.wishes.map((t, i) => `<button onclick="prdWish(${i})">${denPlain}${t}</button>`).join('')}<button onclick="prdOwn()">${denPlain}My own words</button></div></div></div></section>`;
-  const cv = $('#prdCv'), r = { on: true, cv, c: cv?.getContext?.('2d'), fx: [], got: {}, say: null, hop: 9, slow: 0, wishAt: -99 }; prdR = r; if (!r.c || !cv.clientWidth) return;
+  prdScene(false);
+}
+// The scene of the terrace and the ship: the parade with its lanterns, or (`quiet`) the Festival Pier, where nothing falls and a tap on the ship opens the list of the best pairs.
+function prdScene(quiet) {
+  const now = Date.now(), cv = $('#prdCv'), r = { on: true, quiet, cv, c: cv?.getContext?.('2d'), fx: [], got: {}, say: null, hop: 9, slow: 0, wishAt: -99 }; prdR = r; if (!r.c || !cv.clientWidth) return;
   for (const a of ['parade-ship', 'parade-lanterns']) artBitmap(a);
-  r.pairs = prdPairs(now); r.mine = r.pairs.findIndex(p => p.me); r.guests = prdGuests(6); prdSize(r); prdLoad(r);
+  r.pairs = quiet ? pierPairs(now) : prdPairs(now); r.mine = quiet ? -1 : r.pairs.findIndex(p => p.me); r.guests = prdGuests(6); prdSize(r); prdLoad(r);
   let id = null, px = 0, py = 0; const at = e => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
-  cv.onpointerdown = e => { id = e.pointerId; try { cv.setPointerCapture(id); } catch { } [px, py] = at(e); prdTouch(r, px, py, px, py); e.preventDefault(); };
+  if (quiet) cv.onclick = e => { const [x, y] = at(e); if (Math.abs(x - r.W / 2) < r.sw * .42 && y > r.sy && y < r.sy + r.sh * .95) pierCard(); }; else cv.onpointerdown = e => { id = e.pointerId; try { cv.setPointerCapture(id); } catch { } [px, py] = at(e); prdTouch(r, px, py, px, py); e.preventDefault(); };
   cv.onpointermove = e => { if (e.pointerId !== id) return; const [x, y] = at(e); prdTouch(r, px, py, x, y); px = x; py = y; };
   cv.onpointerup = cv.onpointercancel = e => { if (e.pointerId === id) id = null; };
-  let last = performance.now(); const loop = t => { if (prdR !== r || !r.on) return; if (screen !== 'vow' || vowTab !== 'venue') { paradeStop(); return; } const real = (t - last) / 1000, dt = Math.min(.05, real); last = t; prdFit(r, real); prdStep(r, dt); prdDraw(r); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
+  let last = performance.now(); const loop = t => { if (prdR !== r || !r.on) return; if (quiet ? screen !== 'pier' : screen !== 'vow' || vowTab !== 'venue') { paradeStop(); return; } const real = (t - last) / 1000, dt = Math.min(.05, real); last = t; prdFit(r, real); prdStep(r, dt); prdDraw(r); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
 }
 function paradeStop() { const r = prdR; if (!r) return; r.on = false; prdR = null; prdShots.clear(); if (r.dirty) save(); }
 // Slower than 25 ms a picture for a second and a half: one step coarser (never back, so nothing jumps).
@@ -109,12 +113,12 @@ function prdSpots(r) {
   return (r.tall ? [[-.2, .95, .7], [.2, .9, .7], [-.335, .62, .74], [.335, .56, .74]] : [[-.13, .95, .72], [.14, 1, .72], [-.225, .55, .76], [.235, .5, .76], [-.325, .85, .72], [.33, .8, .72]]).map(([x, d, z]) => [m + x * W, y - d * (y - top), r.fig * z]);
 }
 function prdStep(r, dt) {
-  prdSize(r); const g = r.g; Parade.tick(g, dt); r.hop += dt; for (const f of r.fx) f.t += dt; r.fx = r.fx.filter(f => f.t < f.l).slice(-70);
+  prdSize(r); const g = r.g; if (r.quiet) g.t += dt; else Parade.tick(g, dt); r.hop += dt; for (const f of r.fx) f.t += dt; r.fx = r.fx.filter(f => f.t < f.l).slice(-70);
   for (const [n, o] of g.ev.splice(0)) {
     if (n === 'wish') { if (!o) { const i = Math.floor(Math.random() * Math.min(r.guests.length, prdSpots(r).length)); r.say = { i, text: Parade.aiWishes[Math.floor(Math.random() * Parade.aiWishes.length)], t: g.t }; } prdSparks(r, Parade.shipX(g), r.sy + r.sh * .2, 16, 190); wowSfx?.('pass'); }
     else prdSparks(r, Parade.at(o), g.floor, 3, 34);
   }
-  if (g.t - (r.sec || -1) >= .5) { r.sec = g.t; const left = Vow.paradeLeft(Date.now()), T = $('#prdT'), s = prdClock(left); if (T && T.textContent !== s) T.textContent = s; if (left <= 0) { paradeStop(); vowTab = 'witness'; showVow(); toast('The parade is over. Thank you for coming!'); return; }
+  if (!r.quiet && g.t - (r.sec || -1) >= .5) { r.sec = g.t; const left = Vow.paradeLeft(Date.now()), T = $('#prdT'), s = prdClock(left); if (T && T.textContent !== s) T.textContent = s; if (left <= 0) { paradeStop(); vowTab = 'witness'; showVow(); toast('The parade is over. Thank you for coming!'); return; }
     const w = Math.ceil(r.wishAt + Parade.herWish - g.t), W = $('#prdW'), line = w > 0 ? `Next wish in ${w} s` : 'Send a wish: lanterns fall for everybody'; if (W && W.textContent !== line) { W.textContent = line; W.parentElement?.classList?.toggle?.('wait', w > 0); } }
 }
 function prdSparks(r, x, y, n, v) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, s = v * (.35 + Math.random() * .65); r.fx.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - v * .25, t: 0, l: .5 + Math.random() * .5, s: 5 + Math.random() * 7 }); } }
@@ -144,13 +148,13 @@ function prdOwnSend() {
 function prdSay(c, r, x, y, text, al) { const f = r.W < 560 ? 13 : 15; c.globalAlpha = al; c.font = `800 ${f}px WonderRound,Arial,sans-serif`; const w = c.measureText(text).width + f * 1.6; x = Math.max(w / 2 + 6, Math.min(r.W - w / 2 - 6, x)); c.fillStyle = '#fffaf0'; c.strokeStyle = '#d9b46a'; c.lineWidth = 1.2; prdPill(c, x - w / 2, y - f * 2, w, f * 2); c.fillStyle = '#4a3626'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, x, y - f * .95); c.globalAlpha = 1; }
 function prdDraw(r) {
   const c = r.c, g = r.g, t = g.t, gl = prdGlow(), im = artBitmap('parade-lanterns'), ok = im?.complete && im.naturalWidth; c.setTransform(r.q, 0, 0, r.q, 0, 0); c.clearRect(0, 0, r.W, r.H); c.imageSmoothingQuality = 'high';
-  const sx = Parade.shipX(g), bob = Math.sin(t * .8) * 4, sh = prdShip(r); if (sh) c.drawImage(sh, sx - r.sw / 2, r.sy + bob - r.up, r.sw, r.sh + r.up);
+  const sx = r.quiet ? r.W / 2 : Parade.shipX(g), bob = Math.sin(t * .8) * 4, sh = prdShip(r); if (sh) c.drawImage(sh, sx - r.sw / 2, r.sy + bob - r.up, r.sw, r.sh + r.up);
   const name = (x, y, text, col, f) => { c.font = `800 ${f}px WonderRound,Arial,sans-serif`; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.lineWidth = 3; c.lineJoin = 'round'; c.strokeStyle = '#3a2652cc'; c.strokeText(text, x, y); c.fillStyle = col; c.fillText(text, x, y); };
   const sp = prdSpots(r), f = r.W < 560 ? 12 : 14, order = r.guests.slice(0, sp.length).map((p, i) => i).sort((a, b) => sp[a][1] - sp[b][1]);
   for (const i of order) { const [x, y, h] = sp[i]; if (!prdShots.has(nbLookKey(r.guests[i].look))) continue; c.fillStyle = 'rgba(58,40,70,.26)'; c.beginPath(); c.ellipse(x, y, h * .2, h * .05, 0, 0, 6.3); c.fill(); prdFig(c, r.guests[i].look, x, y, h, t); name(x, y - h - 7, r.guests[i].name + ' AI', '#fff', f); }
   const me = r.mine < 0, mx = me ? r.W / 2 : sx + (PRD_SPOT[r.mine][0] - .5) * r.sw, my = me ? r.feet : r.sy + bob + PRD_SPOT[r.mine][1] * r.sh, mh = me ? r.fig : PRD_SPOT[r.mine][2] * r.sh * 1.38;
   if (me) { const j = r.hop < .42 ? Math.sin(r.hop / .42 * Math.PI) * mh * .07 : 0; c.strokeStyle = '#ffdf8f'; c.lineWidth = 3; c.beginPath(); c.ellipse(mx, my, mh * .34, mh * .085, 0, 0, 6.3); c.stroke(); prdFig(c, prdMineOf(r), mx, my - j, mh, t); name(mx, my - mh - 9 - j, heroNm(), '#ffe9a8', f + 2); }
-  const s = r.say; if (s) { const a = t - s.t; if (a < 4.2) { const al = Math.min(1, a * 6, (4.2 - a) * 3), p = s.me ? [mx, my - mh] : sp[s.i] && [sp[s.i][0], sp[s.i][1] - sp[s.i][2]]; if (p) prdSay(c, r, p[0], p[1] - f - 13, s.text, al); } else r.say = null; }
+  const s = r.say; if (s) { const a = t - s.t; if (a < 4.2) { const al = Math.min(1, a * 6, (4.2 - a) * 3), p = s.ship ? [sx + (PRD_SPOT[s.i][0] - .5) * r.sw, Math.max(f * 2 + 8, r.sy + bob + r.sh * (PRD_SPOT[s.i][1] - PRD_SPOT[s.i][2] * 1.38 - (r.pairs[s.i].me ? .09 : .01))) + f + 13] : s.me ? [mx, my - mh] : sp[s.i] && [sp[s.i][0], sp[s.i][1] - sp[s.i][2]]; if (p) prdSay(c, r, p[0], p[1] - f - 13, s.text, al); } else r.say = null; }
   if (ok) for (const o of g.l) { const x = Parade.at(o), z = g.B * o.z * Math.min(1, .3 + o.t * 1.6), G = z * (o.k === 2 ? 2.7 : 2.1), end = Math.min(1, (g.floor - o.y) / 26); c.globalAlpha = Math.max(0, end); c.drawImage(gl, x - G / 2, o.y - G / 2, G, G); c.save(); c.translate(x, o.y); c.rotate(Math.sin(o.t * 1.3 + o.a + .7) * .13); c.drawImage(im, o.k * 384, 0, 384, 384, -z / 2, -z / 2, z, z); c.restore(); } c.globalAlpha = 1;
   for (const p of r.fx) { const u = p.t / p.l;
     if (p.kind === 'open') { const z = g.B * p.z * (1 + u * .5); c.globalAlpha = 1 - u * u; const G = z * 3.2; c.drawImage(gl, p.x - G / 2, p.y - G / 2, G, G); if (ok) c.drawImage(im, 1152, 0, 384, 384, p.x - z / 2, p.y - z / 2, z, z); }
@@ -160,40 +164,33 @@ function prdDraw(r) {
 function prdMineOf(r) { return r.me || (r.me = prdMine()); }
 
 // ================================================================================================ FESTIVAL PIER
-// (2026-12-28, user: "this picture can stand like a trophy: first, second, third place, in pairs, for a week, as one of the places of the game") The World Map place `festival`: the ship
-// with the best three pairs of the last Two Wings hangs over the terrace until the next ranking closes. Painted once (figures and ship in one picture), drawn by the scene of the home screen.
-const pier = { key: '', cv: null, pairs: [], busy: false, at: -1e9, say: null };
+// (2026-12-28, user: "this picture can stand like a trophy: first, second, third place, in pairs, for a week, as one of the places of the game"; then: "not on the main screen, a platform of its own,
+// without the icons") Its own screen `pier`: the terrace of the parade with the ship and the best three pairs of the last Two Wings, until the next ranking closes. Doors: World Map, Two Wings -> Parade.
+let pierFrom = 'worldMap';
 function pierDay(now = Date.now()) { let d = Vow.period(now); if (now < Vow.closeAt(d)) do d--; while (!Vow.isOpen(d)); return d; }   // the last day whose ranking has closed
 function pierNext(now = Date.now()) { const d = Vow.day(now); return Vow.closeAt(Vow.isOpen(d) && now < Vow.closeAt(d) ? d : Vow.day(Vow.next(now))); }
 function pierPairs(now = Date.now()) {
   const d = pierDay(now), sh = S.vow ? Vow.roll(S.vow, now).v.sh : null, me = sh && sh.d === d ? { me: true, names: [heroNm(), vwName(sh.p)], who: sh.p, score: sh.s } : null;
   return Vow.board(d, Vow.closeAt(d), me).map(r => r.couple).filter(Boolean).slice(0, 3);
 }
-async function pierBuild() {
-  if (pier.busy) return; const pairs = pierPairs(), key = pierDay() + JSON.stringify(pairs.map(p => [p.names, p.score, p.me ? prdMine() : 0])); if (pier.key === key) return;
-  pier.busy = true; const shots = new Map();
-  try {
-    const load = async u => { const i = new Image(); i.src = u; await i.decode(); return i; }, ship = await load(artPath('parade-ship'));
-    for (const l of pairs.flatMap(prdDuo)) { const k = nbLookKey(l); if (shots.has(k)) continue; if (screen !== 'home') return; const s = await nbShot(l); shots.set(k, { ...s, im: await load(s.body), wg: s.wing ? await load(s.wing) : null }); await new Promise(z => setTimeout(z, 30)); }
-    const w = Math.round(Math.min(1500, Math.max(700, strollGeo.W * 1.25 * Math.min(2, window.devicePixelRatio || 1)))), h = Math.round(w * 1278 / 2792), up = Math.round(h * .06), cv = document.createElement('canvas'), c = cv.getContext('2d'); cv.width = w; cv.height = h + up; c.imageSmoothingQuality = 'high'; c.translate(0, up); c.drawImage(ship, 0, 0, w, h); prdCrew(c, pairs, w, h, shots);
-    Object.assign(pier, { cv, pairs, key });
-  } catch { } finally { pier.busy = false; }
+const pierWhen = now => new Date(pierNext(now)).toLocaleString('en-GB', { weekday: 'long', hour: '2-digit', minute: '2-digit' }).replace(/,? (?=\d)/, ' at ');
+const pierDate = now => new Date(pierDay(now) * 864e5 + 432e5).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+function pierOpen(from) { pierFrom = from || 'worldMap'; go('pier'); }
+function pierBack() { go(pierFrom); if (pierFrom === 'vow') vowGo('witness'); }
+function showPier() {
+  const now = Date.now(), on = Vow.paradeOn(now);
+  $('#main').innerHTML = `<section class="prd-room" style="--prw:url('${artPath('parade-wide')}');--prt:url('${artPath('parade-tall')}')"><canvas id="prdCv" aria-label="The ship of the best pairs"></canvas>
+   <div class="prd-top"><b>Festival Pier</b><span>Two Wings, ${pierDate(now)}</span></div>
+   <button data-back aria-label="Back" onclick="pierBack()">‹</button>
+   <div class="prd-low"><div class="prd-wish"><small>The next pairs come on board on ${pierWhen(now)}</small><div><button onclick="pierCheer()">${denPlain}Congratulate</button><button onclick="pierCard()">${denPlain}Best pairs</button><button onclick="go('vow')${on ? ";vowGo('venue')" : ''}">${denPlain}${on ? 'To the parade' : 'Two Wings'}</button></div></div></div></section>`;
+  prdScene(true);
 }
-// where the ship hangs: between the icons, over her head
-function pierBox(g) { const small = g.W <= 560, w = small ? g.W * .86 : (g.right - g.left) * 1.02, h = w * 1278 / 2792; return { small, w, h, x: small ? g.W * .58 : g.x0, y: g.H * .375 - h }; }
-function pierDraw(g) {
-  if (sc.t - pier.at > 15 || sc.t < pier.at) { pier.at = sc.t; pierBuild(); }
-  const b = pierBox(g), cv = pier.cv, T = cv ? scMade('_ship' + pier.key, cv.width, cv.height, x => x.drawImage(cv, 0, 0)) : scTex('parade-ship'), still = strollStill(), y = b.y + (still ? 0 : Math.sin(sc.t * .7) * b.h * .012), H = cv ? b.w * cv.height / cv.width : b.h;
-  scPic(T, SC_ID, b.x - b.w / 2, y - (H - b.h), b.w, H, { g: [1, 1, 1.02, 0] }); if (!cv) return;   // the ship is there at once, the pairs come on board a moment later
-  const px = Math.max(b.small ? 10 : 11, Math.min(15, b.w * .021)); pier.pairs.forEach((p, i) => (b.small && i) || scText(scLabel('pier' + pier.key + i, [{ t: `${i + 1}  ${p.names.join(' ✦ ')}${p.me ? '' : '  AI'}`, c: '#4a3626', f: 34, pill: ['#ffe9a8', '#eef1f7', '#f6dcc6'][i] }]), b.x + (PRD_SPOT[i][0] - .5) * b.w, y + b.h * (i ? .70 : .80), px));
-  sc.hits.push({ box: [b.x - b.w * .42, y, b.x + b.w * .42, y + b.h * .95], act: pierCard });
-  if (pier.say) { if (sc.t > pier.say.to) pier.say = null; else { scSayAt(pier.say.t, b.x, y - b.h * .02, g.W < 500 ? 12 : 15); scSparks(b.x, y + b.h * .7, b.h * 1.2, [1, .85, .5], 1); } }
-}
-// two people who stand on the terrace at the sides, a little behind her
-function pierSpots(n, g, B) { const y = g.y0 - B * .1, z = .72, m = B * .3; return [[Math.max(g.left + m, g.x0 - B * 1.25), y, z], [Math.min(g.right - m, g.x0 + B * 1.2), y, z]].slice(0, n); }
 function pierCard() {
-  const now = Date.now(), on = Vow.paradeOn(now), mine = pier.pairs.some(p => p.me), day = new Date(pierDay(now) * 864e5 + 432e5).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }), next = new Date(pierNext(now)).toLocaleString('en-GB', { weekday: 'long', hour: '2-digit', minute: '2-digit' }).replace(/,? (?=\d)/, ' at ');
-  popup(`<div class="pir-card"><h2>The best pairs</h2><p>Two Wings, ${day}</p><ol>${pier.pairs.map((p, i) => `<li class="n${i + 1}${p.me ? ' me' : ''}"><b>${i + 1}</b><span>${p.names.map(esc).join(' ✦ ')}${p.me ? '' : ' <small>AI</small>'}</span><i>${fmt(p.score)}</i></li>`).join('')}</ol>
-   <p>${mine ? 'You stand on the ship until' : 'The next pairs come on board on'} ${next}.</p><div class="pl-btns"><button class="pl-no" onclick="pierCheer()">${denPlain}Congratulate</button><button class="pl-yes" onclick="$('#modal').close();go('vow')${on ? ";vowGo('venue')" : ''}">${denPlain}${on ? 'To the parade' : 'Two Wings'}</button></div></div>`);
+  const now = Date.now(), pairs = prdR?.pairs || pierPairs(now), mine = pairs.some(p => p.me);
+  popup(`<div class="pir-card"><h2>The best pairs</h2><p>Two Wings, ${pierDate(now)}</p><ol>${pairs.map((p, i) => `<li class="n${i + 1}${p.me ? ' me' : ''}"><b>${i + 1}</b><span>${p.names.map(esc).join(' ✦ ')}${p.me ? '' : ' <small>AI</small>'}</span><i>${fmt(p.score)}</i></li>`).join('')}</ol>
+   <p>${mine ? 'You stand on the ship until' : 'The next pairs come on board on'} ${pierWhen(now)}.</p></div>`);
 }
-function pierCheer() { $('#modal').close(); const p = pier.pairs[Math.floor(Math.random() * pier.pairs.length)]; pier.say = { t: `${p.names[p.me ? 1 : 0]}: Thank you!`, to: sc.t + 4 }; wowSfx?.('prism'); }
+function pierCheer() {
+  const r = prdR; if (!r?.g || r.say && r.g.t - r.say.t < 1.5) return; r.at = ((r.at ?? -1) + 1) % r.pairs.length; const p = r.pairs[r.at];
+  r.say = { ship: 1, i: r.at, text: `${p.names[p.me ? 1 : 0]}: Thank you!`, t: r.g.t }; r.hop = 0; for (const [x] of PRD_SPOT) prdSparks(r, r.W / 2 + (x - .5) * r.sw, r.sy + r.sh * .3, 9, 150); wowSfx?.('prism');
+}

@@ -7332,11 +7332,11 @@ from the ship and you catch them", then "yes, build it, I will try to catch them
 - Proposed, not decided: Two Wings that the friend fills with feathers; what each treat gives at once to both; server against server; prizes of places 1-3 (EXP for the whole server next day, a champion's outfit for one week). Do not build before she says so.
 
 ## Festival Pier: the best pairs stand on the ship for a week (2026-12-28)
-User about the parade ship: "this picture can stand like a trophy, first, second, third place, in pairs, for a week, like one of the places in the game ... whoever likes that wants to be up there again next week"; shown as a picture on the home
-screen first, she liked it. World Map place `festival` (Lv. 1, `fest: true`, `fl` = where the terrace begins in the painting): no floating islands, the ship with the three best pairs of the last closed ranking hangs over the terrace until the next one
-closes (`pier*` at the end of parade.js: `pierDay`, `pierPairs`, `pierBuild` paints ship + six figures once, `pierDraw` in the home scene, `pierCard` on a tap). Her own pair from optional `S.vow.sh` {d, p, s} (kept by `settle` for places 1-3). Two people of the place
-stand at the sides (none on a phone). Not a walking place (`Forage.grows` has no row). Painting `art-source/places/place-festival.png`.
+User about the parade ship: "this picture can stand like a trophy, first, second, third place, in pairs, for a week, like one of the places in the game ... whoever likes that wants to be up there again next week". A first version made it a background of the HOME
+screen (World Map place): "why on the main screen? It has to be a platform of its own, without the icons". RULE: nothing of an event goes onto the home screen. Now a screen of its own, `pier` (`showPier`, end of parade.js): the very scene of the parade (`prdScene(quiet)`), nothing
+falls, the ship with the three best pairs of the last closed ranking until the next one closes (`pierDay`, `pierNext`, `pierPairs`), she and the guests on the terrace, Congratulate / Best pairs / Two Wings. Doors: a pin with the little ship on the World Map, Two Wings -> Parade ->
+"The winners on the ship". Her own pair from optional `S.vow.sh` {d, p, s} (kept by `settle` for places 1-3).
 - DECIDED for the Saturday evening: NO table, NO birthday dinner; everything happens under the ship. Planned, not built: invitation letter in the name of the first pair, presents that fly up on small balloons, quiz (20 questions of 10 s; a pair: both right 2, one right 1, none 0, nothing
   is ever taken away; speed only decides a tie; the friend's answer shows after the time), a big surprise star everybody hits together, then the lanterns.
 - Wanted by her: special clothes for places 1 / 2 / 3, worn for that one week only (now the pairs wear friendship outfits everybody can get); and every event must also sell something, cheaper and dearer, for prisms and for euros, also for those who always want the first place.
-  Clothes: pictures first. Offer: her yes first.
+  Clothes: shown as a picture (gold feathers and sun / silver and sapphire moon / copper and green leaves; `generated-images/wings-winners.png`), not decided. Offer proposed (treat packs EUR 4.49 / 17.99 / 64.99, the last without a limit), not decided: her yes first.

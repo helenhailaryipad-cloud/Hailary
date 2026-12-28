@@ -50,7 +50,7 @@ function showWalk() {
       ${mate ? ydWalkFig('wc', ydFig(mate), 'mate', `<b class="wk-name">${ydName(mate)} <small>${ydTag(mate)}</small></b>`) : ''}${ydWalkFig('wk', pcHeroFig(), 'me')}</div>
     <div class="yd-panel"><div class="wk-head"><img src="${artPath('yard-f-basket')}" alt=""><div><b>${left ? `${left} finds left` : 'The basket is full'}</b><small>${left ? 'Tap a plant to pick it.' : `Room for ${Forage.daily} more in ${sureTime((Forage.day() + 1) * 864e5 - Date.now())}.`}</small></div><button class="den-gold" onclick="wkNext()" ${left ? '' : 'disabled'}>${denPlain}${done ? 'Walk on' : 'Other path'}</button></div>
       <div class="wk-have">${Object.keys(Forage.finds).map(id => `<span class="${f[id] ? '' : 'no'}">${wkArt(id)}<b>${f[id] || 0}</b></span>`).join('')}</div>
-      <div class="yd-row wk-places">${PLACES.filter(p => Forage.grows[p.id]).map(p => { const lock = !window.WOW_NO_GATE && L < p.lv; return `<button class="${p.id === v.pl ? 'on' : ''}" onclick="wkGo('${p.id}')" aria-label="${p.name}">${denPlain}<i style="background-image:url('${wkBg(p)}')"></i><small>${lock ? 'Lv. ' + p.lv : p.name.split(' ').pop()}</small></button>`; }).join('')}</div>
+      <div class="yd-row wk-places">${PLACES.map(p => { const lock = !window.WOW_NO_GATE && L < p.lv; return `<button class="${p.id === v.pl ? 'on' : ''}" onclick="wkGo('${p.id}')" aria-label="${p.name}">${denPlain}<i style="background-image:url('${wkBg(p)}')"></i><small>${lock ? 'Lv. ' + p.lv : p.name.split(' ').pop()}</small></button>`; }).join('')}</div>
       <div class="yd-acts"><button onclick="dyesOpen('walk')">${denPlain}${dyeJar('violet')}Make dyes</button></div></div></section>`;
   ydResume();
 }
@@ -66,5 +66,5 @@ function wkPick(i) {
   });
 }
 function wkNext() { Forage.next(S); wkEnter(); }
-function wkGo(id) { const p = PLACES.find(x => x.id === id); if (!Forage.grows[id]) return; if (!window.WOW_NO_GATE && level() < p.lv) return toast(`${p.name} opens at Lv. ${p.lv}. You are Lv. ${level()}.`); if (Forage.go(S, id)) wkEnter(); }
+function wkGo(id) { const p = PLACES.find(x => x.id === id); if (!window.WOW_NO_GATE && level() < p.lv) return toast(`${p.name} opens at Lv. ${p.lv}. You are Lv. ${level()}.`); if (Forage.go(S, id)) wkEnter(); }
 function wkEnter() { wkBusy = -1; save(); for (const [k, x] of [['wk', 580], ['wc', 390]]) { const w = ydW[k]; if (w) { clearTimeout(w.tm); w.to = null; w.path = []; w.x = x; w.y = 1340; } } showWalk(); requestAnimationFrame(() => { if (screen === 'walk') wkWalk([600, 1180]); }); }
