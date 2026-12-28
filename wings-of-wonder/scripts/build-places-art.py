@@ -7,6 +7,9 @@ from PIL import Image, ImageFilter
 import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 SRC, OUT = ROOT / 'scripts/art-source/places', ROOT / 'src/assets/generated'
+Image.open(SRC / 'place-festival.png').convert('RGB').resize((1600, 2400), Image.LANCZOS).save(OUT / 'place-festival.webp', quality=92, method=6)   # the terrace under the ship of the best pairs
+import sys
+if sys.argv[1:] == ['festival']: raise SystemExit
 for n in ('grove', 'fortress', 'bay', 'spire'):
     Image.open(SRC / f'place-{n}.png').convert('RGB').save(OUT / f'place-{n}.webp', quality=93, method=6)
 im = Image.open(SRC / 'place-map.png').convert('RGB')

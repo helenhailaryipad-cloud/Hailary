@@ -3157,7 +3157,9 @@ const PLACES=[
  {id:'grove',name:'Whisperwood Grove',lv:15,x:27,y:22,art:'place-grove',note:'A misty dusk wood of glowing seeds.'},
  {id:'fortress',name:'Amberwatch Fortress',lv:40,x:68,y:19,art:'place-fortress',note:'Autumn ramparts in the evening light.'},
  {id:'bay',name:'Lantern Bay',lv:125,x:78,y:50,art:'place-bay',note:'A calm moonlit cove with hanging lanterns.'},
- {id:'spire',name:'Pharos Spire',lv:250,x:48,y:68,art:'place-spire',note:'A quiet marble terrace above the clouds.'}];
+ {id:'spire',name:'Pharos Spire',lv:250,x:48,y:68,art:'place-spire',note:'A quiet marble terrace above the clouds.'},
+ // fest: no islands here, the ship of the best three pairs of Two Wings hangs over the terrace all week (parade.js); fl = where the terrace begins in the painting
+ {id:'festival',name:'Festival Pier',lv:1,x:84,y:83,art:'place-festival',fest:true,fl:.612,note:'The ship of the best pairs stays here all week.'}];
 // A look at a place that is not open yet (2026-12-25, user: "I cannot see all the maps, only Lv. 1 and Lv. 15"): the home screen shows it until she goes back or leaves home; nothing is saved.
 let placePeek='';
 function placePeekId(){return placePeek&&screen==='home'?placePeek:''}
@@ -3174,5 +3176,5 @@ function placeTap(id){const p=PLACES.find(x=>x.id===id);if(!p)return;
 function placeGo(id){const p=PLACES.find(x=>x.id===id);if(!p||!placeOpen(p))return;S.place=id;save();$('#modal').close();go('home')}
 function showWorldMap(){const cur=placeNow();
  $('#main').innerHTML=`<section class="pl-room"><div class="pl-top"><button data-back aria-label="Back" onclick="go('home')">‹</button><h2>World Map</h2></div>
- <div class="pl-mapbox"><div class="pl-map"><img src="${artPath('place-map')}" alt="">${PLACES.map(p=>{const open=placeOpen(p);return `<button class="pl-pin${p.id===cur.id?' here':''}${open?'':' lock'}" style="left:${p.x}%;top:${p.y}%" onclick="placeTap('${p.id}')">${denPlain}${p.id===cur.id?`<img class="pl-face" src="${reinaFaceUrl()||artPath('reina-avatar')}" alt="">`:''}<b>${p.name}</b><span>${open?'Lv. '+p.lv:wico('lock') + ' Lv. '+p.lv}</span></button>`}).join('')}</div></div>
+ <div class="pl-mapbox"><div class="pl-map"><img src="${artPath('place-map')}" alt=""><img class="pl-ship" src="${artPath('parade-ship')}" alt="">${PLACES.map(p=>{const open=placeOpen(p);return `<button class="pl-pin${p.id===cur.id?' here':''}${open?'':' lock'}" style="left:${p.x}%;top:${p.y}%" onclick="placeTap('${p.id}')">${denPlain}${p.id===cur.id?`<img class="pl-face" src="${reinaFaceUrl()||artPath('reina-avatar')}" alt="">`:''}<b>${p.name}</b><span>${open?'Lv. '+p.lv:wico('lock') + ' Lv. '+p.lv}</span></button>`}).join('')}</div></div>
  <p class="pl-lead">Tap a place to go there. Locked ones can be visited for a look.</p></section>`}
