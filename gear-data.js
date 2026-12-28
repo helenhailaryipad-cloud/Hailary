@@ -763,7 +763,7 @@ const bagItems=[
  {id:'expPot15',name:'1.5x EXP Potion',kind:'Potion',rarity:'b',art:true,text:'EXP x1.5 in the EXP Forest for 1 hour. Same strength adds an hour; another strength replaces it.',give:{expPot:1.5}},
  {id:'expPot2',name:'2x EXP Potion',kind:'Potion',rarity:'p',art:true,text:'EXP x2 in the EXP Forest for 1 hour. Same strength adds an hour; another strength replaces it.',give:{expPot:2}},
  {id:'expPot3',name:'3x EXP Potion',kind:'Potion',rarity:'r',art:true,text:'EXP x3 in the EXP Forest for 1 hour. Same strength adds an hour; another strength replaces it.',give:{expPot:3}},
- {id:'stam',name:'Vigor Tonic',kind:'Tonic',rarity:'b',text:'Restores 20 boss energy spent today.',give:{stamina:1}},
+ {id:'stam',name:'Vigor Tonic',kind:'Tonic',rarity:'b',text:'+20 boss energy, any time. Keeps as long as you like.',give:{stamina:1}},
  {id:'wish',name:'Wish Ticket',kind:'Ticket',rarity:'p',text:'One Basic pet summon (or 200 Moon Pearls when used).',give:{pearls:200}},
  {id:'petegg',name:'Pet Egg',kind:'Pet',rarity:'o',pet:true,text:'Hatches into one random pet. A pet she already has becomes a spare copy.',give:{pet:1}},
  {id:'sealbag',name:'Seal Satchel',kind:'Pet',rarity:'p',pet:true,text:'Holds 50 talent seals for the Pet Talent room.',give:{seals:50}},
@@ -972,7 +972,7 @@ function useBagItem(s,id,count=1,rng=Math.random){
  const eq=state(s),sum={},note=(key,n)=>{if(n)sum[key]=(sum[key]||0)+n},gains=[];let used=0;
  for(;used<count;used++){
   const g=item.give||{};
-  if(g.stamina){const a=globalThis.WonderAdventure,day=a.dailyDungeon(s);if(!day.spent)break;const back=Math.min(day.spent,a.ENERGY_BOSS);a.state(s).dungeonDay={...day,spent:day.spent-back};note('stamina',back)}
+  if(g.stamina){const a=globalThis.WonderAdventure,day=a.dailyDungeon(s),back=Math.min(day.spent,a.ENERGY_BOSS),st=a.state(s);if(back)st.dungeonDay={...day,spent:day.spent-back};if(back<a.ENERGY_BOSS)st.energyExtra=(st.energyExtra||0)+a.ENERGY_BOSS-back;note('stamina',a.ENERGY_BOSS)}
   if(g.expPot){if(!globalThis.WonderProgress.potUse(s,g.expPot))break}
   if(g.xp)note('xp',globalThis.WonderProgress.award(s,g.xp));
   if(g.gold){s.gold+=g.gold;note('gold',g.gold)}
@@ -991,7 +991,7 @@ function useBagItem(s,id,count=1,rng=Math.random){
   if(g.titan&&typeof Titans!=='undefined'){const p=Titans.sealRoll(s,rng);if(p)gains.push({kind:'titan',k:p.k,q:p.q,t:p.t,sm:p.sm||0})}
   if(item.pick){const other=item.pick[Math.min(item.pick.length-1,Math.floor(rng()*item.pick.length))];bagAdd(s,other,1);note('i:'+other,1)}
  }
- if(!used)return {ok:false,error:item.give?.expPot?'Already 200 hours stored.':item.give?.stamina?'Stamina is already full.':item.give?.hoard?'Already at the top: '+(typeof Rites!=='undefined'?Rites.hoardMax:20)+' used.':'Nothing to use.'};
+ if(!used)return {ok:false,error:item.give?.expPot?'Already 200 hours stored.':item.give?.hoard?'Already at the top: '+(typeof Rites!=='undefined'?Rites.hoardMax:20)+' used.':'Nothing to use.'};
  const bag=bagOf(s);if(bag[id]>used)bag[id]-=used;else delete bag[id];s.bag=bag;
  for(const [key,n] of Object.entries(sum))gains.unshift(key.startsWith('hoard:')?{kind:'hoard',id:key.slice(6),n}:key.startsWith('m:')?{kind:'material',id:key.slice(2),n}:key.startsWith('i:')?{kind:'item',id:key.slice(2),n}:{kind:key,n});
  return {ok:true,used,gains};
