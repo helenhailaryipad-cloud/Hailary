@@ -10,29 +10,28 @@ const Vow = {
   gifts: { rose: { name: 'Star Candy', pts: 110, lock: 25, card: 'b' }, ring: { name: 'Moon Tea', pts: 480, lock: 90, card: 'p' }, box: { name: 'Festival Basket', pts: 1250, lock: 190, card: 'o' } },
   giftIds: ['rose', 'ring', 'box'],
   // Own items kept in S.vow (everything else in a reward is a bag item or gold). Order = comp-vow-icons atlas.
-  icons: ['rose', 'ring', 'box', 'lock', 'crystal', 'point', 'badge', 'bouquet'],
-  names: { rose: 'Star Candy', ring: 'Moon Tea', box: 'Festival Basket', crystal: 'Aurora Crystal', lock: 'Aether Globe', point: 'Wing Point', bouquet: 'Paper Bird' },
+  icons: ['rose', 'ring', 'box', 'lock', '', 'point', 'badge', 'bouquet'],
+  names: { rose: 'Star Candy', ring: 'Moon Tea', box: 'Festival Basket', lock: 'Aether Globe', point: 'Wing Point', bouquet: 'Paper Bird' },
   freeRoses: 3, msgMax: 20, sendMax: 99, mutual: 2, replyOdds: .6, replyRing: .15,
   topNeed: 9500, rankNeed: 1200, partNeed: 480, slots: 20, topSlots: 3,
   lockStep: 150, lockMax: 100,   // ten stages of ten levels feed the Friendship Bonus (pact.js)
   lockStats: { attack: 12, health: 120, defense: 6 },
   expBuff: 15, dropDaily: 20, dropEvery: { rose: 1, ring: 4, box: 10 },   // every win a candy, every 4th a tea, the 10th and 20th a basket: about 8 wins = half of the day's goals, 20 = all
-  venueSecs: 25, venueDaily: 12, venueCeremony: 24, venueGive: { rose: .35 }, venueCrystals: 2,
+  venueSecs: 25, venueDaily: 6, venueCeremony: 12,
   // keep: a thing for her home (Yard.furn), up to three of each, then `keepElse` instead
-  keepElse: { crystal: 15 },
-  goals: [{ at: 480, give: { rose: 2, crystal: 3, exp1: 2, gold1: 1 } }, { at: 1200, keep: 'pairpearl', give: { ring: 1, crystal: 5, chest1: 2, stonebag: 2 } },
-    { at: 4800, keep: 'pairjar', give: { ring: 2, crystal: 8, chest2: 1, shardbag: 2 } }, { at: 12500, keep: 'pairbox', give: { box: 1, crystal: 12, chest3: 1, gembox: 2 } }],
-  ranks: [{ from: 1, to: 1, give: { crystal: 35, box: 2, chest3: 2, exp2: 3 } }, { from: 2, to: 3, give: { crystal: 25, box: 1, chest3: 1, exp2: 2 } },
-    { from: 4, to: 10, give: { crystal: 15, ring: 2, chest2: 2, exp2: 1 } }, { from: 11, to: 20, give: { crystal: 10, ring: 1, chest2: 1, exp1: 3 } }],
-  part: { give: { crystal: 10, rose: 3 } },
-  // Gift Shop (gold / prisms / Aurora Crystals) and the balloon's packs (prisms only), open on the day of the event.
+  keepElse: { rose: 2 },
+  goals: [{ at: 480, give: { rose: 3, exp1: 2, gold1: 1 } }, { at: 1200, keep: 'pairpearl', give: { ring: 1, chest1: 2, stonebag: 2 } },
+    { at: 4800, keep: 'pairjar', give: { rose: 2, ring: 2, chest2: 1, shardbag: 2 } }, { at: 12500, keep: 'pairbox', give: { ring: 1, box: 1, chest3: 1, gembox: 2 } }],
+  ranks: [{ from: 1, to: 1, give: { ring: 2, box: 2, chest3: 2, exp2: 3 } }, { from: 2, to: 3, give: { ring: 1, box: 1, chest3: 1, exp2: 2 } },
+    { from: 4, to: 10, give: { rose: 2, ring: 2, chest2: 2, exp2: 1 } }, { from: 11, to: 20, give: { rose: 2, ring: 1, chest2: 1, exp1: 3 } }],
+  part: { give: { rose: 4 } },
+  // Gift Shop (gold / prisms) and the balloon's packs (prisms only), open on the day of the event.
   wares: [{ id: 'rose', item: 'rose', n: 1, cost: { gold: 2000 }, limit: 10 }, { id: 'ring', item: 'ring', n: 1, cost: { prisms: 60 }, limit: 5 },
-    { id: 'box', item: 'box', n: 1, cost: { prisms: 150 }, limit: 3 }, { id: 'ringc', item: 'ring', n: 1, cost: { crystal: 30 }, limit: 5 },
-    { id: 'boxc', item: 'box', n: 1, cost: { crystal: 80 }, limit: 2 }],
-  packs: [{ id: 'p1', name: 'Breeze Pack', limit: 1, price: 60, was: 600, give: { rose: 10, ring: 1, crystal: 10, chest1: 2 } },
-    { id: 'p2', name: 'Cloud Pack', limit: 3, price: 190, was: 950, give: { rose: 15, ring: 3, crystal: 20, chest2: 1 } },
-    { id: 'p3', name: 'Sunrise Pack', limit: 5, price: 640, was: 3200, give: { ring: 8, box: 2, crystal: 40, chest2: 2 } },
-    { id: 'p4', name: 'Starlight Pack', limit: 5, price: 1220, was: 3050, give: { ring: 5, box: 5, crystal: 60, chest3: 1 } }],
+    { id: 'box', item: 'box', n: 1, cost: { prisms: 150 }, limit: 3 }],
+  packs: [{ id: 'p1', name: 'Breeze Pack', limit: 1, price: 60, was: 600, give: { rose: 12, ring: 1, chest1: 2 } },
+    { id: 'p2', name: 'Cloud Pack', limit: 3, price: 190, was: 950, give: { rose: 18, ring: 3, chest2: 1 } },
+    { id: 'p3', name: 'Sunrise Pack', limit: 5, price: 640, was: 3200, give: { ring: 9, box: 2, chest2: 2 } },
+    { id: 'p4', name: 'Starlight Pack', limit: 5, price: 1220, was: 3050, give: { ring: 7, box: 5, chest3: 1 } }],
   aiNames: ['Aster', 'Briar', 'Cael', 'Dara', 'Elio', 'Faye', 'Gwyn', 'Hale', 'Isra', 'Jory', 'Kestrel', 'Lark', 'Mira', 'Nyx', 'Oren', 'Pell', 'Quinn', 'Rhea',
     'Sol', 'Teo', 'Una', 'Vey', 'Wren', 'Xyla', 'Yori', 'Zane', 'Arlo', 'Bree', 'Cato', 'Dune', 'Elowen', 'Fen', 'Gale', 'Hollis', 'Ione', 'Jace', 'Kaia', 'Lio', 'Maren', 'Niko'],
   aiCouples: 20,
@@ -73,17 +72,19 @@ const Vow = {
     }
     if (v.period !== this.period(now)) { v.period = this.period(now); v.partner = null; v.bond = 0; delete v.moved; }
     if (this.closed(now)) settle();
+    // Aurora Crystals of older saves (gone: too close to the prisms) become treats at their old shop price
+    if (v.crystal) { const t = Math.floor(v.crystal / 30); v.gifts.ring = Math.min(9999, v.gifts.ring + t); v.gifts.rose = Math.min(9999, v.gifts.rose + Math.ceil((v.crystal - t * 30) / 8)); v.crystal = 0; }
     return { v, due, late };
   },
   rewardFor(rank, score) { const t = this.ranks.find(r => rank >= r.from && rank <= r.to); return t ? t.give : score >= this.partNeed ? this.part.give : null; },
   // ---- partner ----
   bond(v, id) { if (v.partner || !id) return false; v.partner = id; v.bond = 0; return true; },
-  // Change Pair: once per event she may choose another friend for a fee (Aurora Crystals or prisms). Her Wing Points stay; the new pair starts with no return gifts yet.
-  transferCost: { crystal: 30, prisms: 120 },
+  // Change Pair: once per event she may choose another friend for a fee (a Moon Tea or prisms). Her Wing Points stay; the new pair starts with no return gifts yet.
+  transferCost: { ring: 1, prisms: 120 },
   transfer(v, id, pay, wallet) {
     if (!v.partner || !id || id === v.partner || v.moved) return { ok: false, err: v.moved ? 'once' : 'who' };
     const c = this.transferCost[pay]; if (!c) return { ok: false, err: 'pay' };
-    if (pay === 'crystal') { if (v.crystal < c) return { ok: false, err: 'crystal' }; v.crystal -= c; }
+    if (pay === 'ring') { if ((v.gifts.ring || 0) < c) return { ok: false, err: 'ring' }; v.gifts.ring -= c; }
     else { if ((wallet.scales || 0) < c) return { ok: false, err: 'prisms' }; wallet.scales -= c; }
     const from = v.partner; v.partner = id; v.bond = 0; v.back = 0; v.moved = true; return { ok: true, from };
   },
@@ -112,7 +113,7 @@ const Vow = {
   // ---- goals, shop, packs, drops, venue ----
   claimGoal(v, i) { const g = this.goals[i]; if (!g || v.goal.includes(i) || this.score(v) < g.at) return null; v.goal.push(i); return g; },
   // Adds the event's own items to v and returns the rest (bag items and gold) for the caller.
-  take(v, give) { const rest = {}; for (const [k, n] of Object.entries(give || {})) { if (this.gifts[k]) v.gifts[k] = Math.min(9999, v.gifts[k] + n); else if (k === 'crystal') v.crystal = Math.min(1e6, v.crystal + n); else rest[k] = n; } return rest; },
+  take(v, give) { const rest = {}; for (const [k, n] of Object.entries(give || {})) { if (this.gifts[k]) v.gifts[k] = Math.min(9999, v.gifts[k] + n); else rest[k] = n; } return rest; },
   left(v, id) { const w = this.wares.find(x => x.id === id) || this.packs.find(x => x.id === id); return w ? Math.max(0, w.limit - (v.buys[id] || 0)) : 0; },
   // wallet = the save ({gold, scales}); pays the price and returns what the ware gives.
   buy(v, id, wallet, now = Date.now()) {
@@ -120,8 +121,8 @@ const Vow = {
     if (!this.open(now)) return { ok: false, err: 'closed' };
     if (!this.left(v, id)) return { ok: false, err: 'limit' };
     const cost = w ? w.cost : { prisms: p.price };
-    if ((cost.gold || 0) > wallet.gold) return { ok: false, err: 'gold' }; if ((cost.prisms || 0) > wallet.scales) return { ok: false, err: 'prisms' }; if ((cost.crystal || 0) > v.crystal) return { ok: false, err: 'crystal' };
-    wallet.gold -= cost.gold || 0; wallet.scales -= cost.prisms || 0; v.crystal -= cost.crystal || 0; v.buys[id] = (v.buys[id] || 0) + 1;
+    if ((cost.gold || 0) > wallet.gold) return { ok: false, err: 'gold' }; if ((cost.prisms || 0) > wallet.scales) return { ok: false, err: 'prisms' };
+    wallet.gold -= cost.gold || 0; wallet.scales -= cost.prisms || 0; v.buys[id] = (v.buys[id] || 0) + 1;
     return { ok: true, give: w ? { [w.item]: w.n } : { ...p.give } };
   },
   off(p) { return Math.round((1 - p.price / p.was) * 100); },
@@ -129,8 +130,8 @@ const Vow = {
   dropAt(n) { return Object.fromEntries(Object.entries(this.dropEvery).filter(([, k]) => n % k === 0).map(([id]) => [id, 1])); },
   drop(v, now = Date.now()) { if (!this.open(now) || v.drops >= this.dropDaily) return null; const got = this.dropAt(++v.drops); this.take(v, got); return got; },
   venueCap(now) { return this.inCeremony(now) ? this.venueCeremony : this.venueDaily; },
-  // A caught paper bird: a candy or Aurora Crystals, up to the day's cap (then it is only for fun).
-  venueCatch(v, now = Date.now(), rng = Math.random) { if (!this.open(now) || v.venue >= this.venueCap(now)) return null; v.venue++; const got = rng() < this.venueGive.rose ? { rose: 1 } : { crystal: this.venueCrystals }; this.take(v, got); return got; },
+  // A caught paper bird: a Star Candy, up to the day's cap (then it is only for fun).
+  venueCatch(v, now = Date.now()) { if (!this.open(now) || v.venue >= this.venueCap(now)) return null; v.venue++; const got = { rose: 1 }; this.take(v, got); return got; },
   // ---- simulated AI couples and the daily ranking ----
   progress(d, now) { return Math.min(1, Math.max(0, (now - d * 864e5) / (this.closeHour * 36e5))); },
   couples(d, now = Date.now()) {
@@ -180,13 +181,13 @@ function vowLeftLabel(now = Date.now()) { const s = Math.max(0, (Vow.open(now) ?
 function vowNextDay(now = Date.now()) { const n = Vow.next(now); return Vow.day(n) - Vow.day(now) === 1 ? 'tomorrow' : 'on ' + new Date(n).toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' }); }
 function vowShut() { return `Two Wings opens ${vowNextDay()}, in ${vowLeftLabel()}.`; }
 function vowCountText(now = Date.now()) { if (!Vow.open(now)) return 'Opens ' + vowNextDay(now) + ' · in ' + vowLeftLabel(now); return Vow.closed(now) ? 'Ranking closed · the day ends in ' + vwClock(Vow.ends(Vow.day(now)) - now) : 'Today only · ranking closes in ' + vwClock(Vow.closeAt(Vow.day(now)) - now); }
-// State with the clock applied; a closed day's ranking reward is mailed once (treats and crystals go straight to S.vow).
+// State with the clock applied; a closed day's ranking reward is mailed once (treats go straight to S.vow).
 function vowState() {
   const { v, due, late } = Vow.roll(S.vow, Date.now()); S.vow = v;
   if (due) {
     const rest = Vow.take(v, due.give), mail = {}; for (const [k, n] of Object.entries(rest)) if (WonderGear.bagItemById[k]) mail[k] = Math.min(99, n);
     const label = due.rank ? 'No.' + due.rank : 'taking part';
-    if (WonderGear.mailGift) WonderGear.mailGift(S, { title: 'Two Wings: ' + label, from: 'Wind Courier', text: 'The pairs of the day are counted. Your place: ' + label + ' (' + fmt(due.score) + ' Wing Points). Treats and crystals went straight to your gift pouch.', items: mail });
+    if (WonderGear.mailGift) WonderGear.mailGift(S, { title: 'Two Wings: ' + label, from: 'Wind Courier', text: 'The pairs of the day are counted. Your place: ' + label + ' (' + fmt(due.score) + ' Wing Points). Treats went straight to your gift pouch.', items: mail });
     else for (const [k, n] of Object.entries(rest)) WonderGear.bagAdd(S, k, n);
     if (WonderGear.socialNote) WonderGear.socialNote(S, 'Two Wings: reward for ' + label + ' sent by mail.');
     if (typeof toast === 'function') toast('Two Wings reward (' + label + ') sent by mail');
@@ -209,7 +210,7 @@ function vowChrome(title, sub, body, extra = '') {
   const v = S.vow, tabs = [['main', 'Pair', 0], ['goal', 'Goals', 1], ['ceremony', 'Balloon', 2], ['test', 'Treats', 3], ['witness', 'Birds', 4]];
   const goalDot = Vow.goals.some((g, i) => Vow.score(v) >= g.at && !v.goal.includes(i));
   return `<section class="vw-room vw-tab-${vowTab}" style="--vwbg:url('${artPath('comp-vow-bg')}');--vwico:url('${artPath('comp-vow-icons')}');--vwnav:url('${artPath('comp-vow-nav')}');--vwbadge:url('${artPath('comp-vow-badges')}')">
-   <div class="vw-top"><span class="vw-chip">${vwIco('point')}<span class="vw-lab">My Points:</span> <b>${fmt(Vow.score(v))}</b></span><span class="vw-wallet"><span>${uiIcon('gold')}${fmt(S.gold)}</span><span><img src="${artPath('ui-prism')}" alt="">${fmt(S.scales)}</span><span>${vwIco('crystal')}${fmt(v.crystal)}</span></span></div>
+   <div class="vw-top"><span class="vw-chip">${vwIco('point')}<span class="vw-lab">My Points:</span> <b>${fmt(Vow.score(v))}</b></span><span class="vw-wallet"><span>${uiIcon('gold')}${fmt(S.gold)}</span><span><img src="${artPath('ui-prism')}" alt="">${fmt(S.scales)}</span></span></div>
    <h1 class="vw-title">${title}</h1>${sub ? `<div class="vw-ribbon">${sub}</div>` : ''}<div class="vw-count">${vowCountText()}</div>
    <button class="vw-help" aria-label="Rules" onclick="vowRules()">${denPlain}?</button>${body}${extra}
    <div class="vw-nav"><button data-back aria-label="Back" onclick="go('home')">‹</button>${tabs.map(([id, t, n]) => `<button class="${vowTab === id ? 'on' : ''}" onclick="vowGo('${id}')">${denPlain}${vwNav(n)}<small>${t}</small>${id === 'goal' && goalDot ? '<em></em>' : ''}</button>`).join('')}</div></section>`;
@@ -259,7 +260,7 @@ function vowCeremony(v) {
      <button class="vw-price" ${left && open ? '' : 'disabled'} onclick="vowBuy('${p.id}')">${denPlain}${!open ? 'Opens ' + vowNextDay() : left ? `<span><img src="${artPath('ui-prism')}" alt="">${fmt(p.price)}</span><s>${fmt(p.was)}</s>` : 'Sold out'}</button></div></div>`; }).join('');
   $('#main').innerHTML = vowChrome('Gift Balloon', 'It lands once a week', `<img class="vw-shrine" src="${artPath('comp-vow-shrine')}" alt=""><div class="vw-cards">${rows}</div>`);
 }
-const vowNo = err => ({ closed: vowShut(), limit: 'Sold out for today', gold: 'Not enough gold', prisms: 'Not enough prisms', crystal: 'Not enough Aurora Crystals' }[err] || 'Cannot buy');
+const vowNo = err => ({ closed: vowShut(), limit: 'Sold out for today', gold: 'Not enough gold', prisms: 'Not enough prisms', ring: 'You have no Moon Tea' }[err] || 'Cannot buy');
 function vowBuy(id) {
   const r = Vow.buy(S.vow, id, S); if (!r.ok) return toast(vowNo(r.err));
   vowPay(r.give); save(); showVow(); toast('Bought · added to your pouch and bag');
@@ -273,7 +274,7 @@ function vowTest(v) {
   $('#main').innerHTML = vowChrome('Treats', 'Found in dungeons, given to friends', body);
 }
 function vowWitness(v) {
-  const open = Vow.open(), cards = [['bouquet', 'Tap the paper birds: each one brings a Star Candy or Aurora Crystals.'], ['point', '22:10 – 22:30 server time: twice as many presents.'], ['badge', `Is your pair No.1 of the day? EXP +${Vow.expBuff}% for you tomorrow.`]];
+  const open = Vow.open(), cards = [['bouquet', 'Tap the paper birds: each one brings a Star Candy.'], ['point', '22:10 – 22:30 server time: twice as many presents.'], ['badge', `Is your pair No.1 of the day? EXP +${Vow.expBuff}% for you tomorrow.`]];
   const buff = Vow.buffOn(v) ? `<p class="vw-buff">EXP +${Vow.expBuff}% is active today!</p>` : '';
   const body = `<div class="vw-cage">${vwNav(4)}</div>${buff}<div class="vw-wcards">${cards.map(([k, t]) => `<div class="vw-wcard">${vwIco(k)}<p>${t}</p></div>`).join('')}</div>
    ${open ? `<button class="vw-go" onclick="vowGo('venue')">${denPlain}Let them fly</button>` : `<p class="vw-shut out">${vowShut()}</p>`}`;
@@ -300,7 +301,7 @@ function vowTransferPop() {
    ${v.moved ? '<p class="vp-empty">You have already changed your pair in this event. Next time you choose freely again.</p>' : `<p class="vp-lead">Your points stay. The new friend has not given anything yet.</p>
    <div class="vp-who">${ids.map(id => `<button class="${id === vowMoveTo ? 'on' : ''}" onclick="vowMoveTo='${id}';vowTransferPop()">${denPlain}${vwFace(id)}<small>${esc(vwName(id))}</small></button>`).join('')}</div>
    <div class="vp-two">
-    <button class="vp-pay" onclick="vowTransfer('crystal')">${denPlain}<span>${vwIco('crystal')}${fmt(c.crystal)}</span><small>you have ${fmt(v.crystal)}</small></button>
+    <button class="vp-pay" onclick="vowTransfer('ring')">${denPlain}<span>${vwIco('ring')}${fmt(c.ring)}</span><small>you have ${fmt(v.gifts.ring)}</small></button>
     <button class="vp-pay alt" onclick="vowTransfer('prisms')">${denPlain}<span><img src="${artPath('ui-prism')}" alt="">${fmt(c.prisms)}</span><small>you have ${fmt(S.scales || 0)}</small></button></div>`}</div>`);
 }
 function vowTransfer(pay) {
@@ -310,9 +311,9 @@ function vowTransfer(pay) {
 }
 function vowShopPop() {
   const v = vowState(), open = Vow.open();
-  const rows = Vow.wares.map(w => { const left = Vow.left(v, w.id), [ck, cn] = Object.entries(w.cost)[0], cur = ck === 'gold' ? uiIcon('gold') : ck === 'prisms' ? `<img src="${artPath('ui-prism')}" alt="">` : vwIco('crystal'), g = Vow.gifts[w.item];
+  const rows = Vow.wares.map(w => { const left = Vow.left(v, w.id), [ck, cn] = Object.entries(w.cost)[0], cur = ck === 'gold' ? uiIcon('gold') : `<img src="${artPath('ui-prism')}" alt="">`, g = Vow.gifts[w.item];
     return `<div class="vp-card"><span class="vp-gico c-${g ? g.card : 'b'}">${vwIco(w.item, 'big')}</span><div class="vp-info"><b>${Vow.names[w.item]}</b><span class="vp-tag">+${fmt(g.pts)} points</span><span class="vp-tag">${left} left today</span></div><button class="vp-invite vp-price" ${left && open ? '' : 'disabled'} onclick="vowBuyPop('${w.id}')">${denPlain}${left ? `<span>${cur}${fmt(cn)}</span>` : 'Sold out'}</button></div>`; }).join('');
-  popup(`<div class="vp vp-shop">${vpHead('Gift Shop')}<div class="vp-own">${Vow.giftIds.map(k => `<span>${vwIco(k)}<b>${fmt(v.gifts[k])}</b></span>`).join('')}<span>${vwIco('crystal')}<b>${fmt(v.crystal)}</b></span></div>
+  popup(`<div class="vp vp-shop">${vpHead('Gift Shop')}<div class="vp-own">${Vow.giftIds.map(k => `<span>${vwIco(k)}<b>${fmt(v.gifts[k])}</b></span>`).join('')}</div>
    <div class="vp-list">${rows}</div><p class="vp-lead">${open ? `${Vow.freeRoses} Star Candies are free on the day. Dungeons bring more.` : vowShut()}</p></div>`);
 }
 function vowBuyPop(id) {
@@ -335,7 +336,7 @@ function vowRewards() {
 }
 // Find a Friend: anybody may be the other wing (user: "a friendship; two girlfriends or two friends as well"). Friends, guild members, every other AI adventurer.
 const VOW_TAGS = { nyra: 'Bright archer · likes adventures', briar: 'Gentle herbalist · likes Moon Tea', wren: 'Merry songbird · likes Star Candy', juno: 'Proud sky-rider · likes races', lumi: 'Dreamy stargazer · likes quiet evenings',
-  kael: 'Gallant knight · likes Festival Baskets', pip: 'Cheerful tinkerer · likes Star Candy', orin: 'Silver-haired sage · likes Moon Tea', vesper: 'Mysterious ranger · likes moonlit walks', thane: 'Quiet wanderer · likes wild flowers' };
+  kael: 'Gallant knight · likes Festival Baskets', pip: 'Cheerful tinkerer · likes Star Candy', orin: 'Silver-haired sage · likes Moon Tea', vesper: 'Mysterious ranger · likes moonlit walks', thane: 'Quiet wanderer · likes quiet evenings' };
 function vowAll() { return Object.keys(vwFolk()); }
 function vowHearts(id) { const soc = WonderGear.socialState ? WonderGear.socialState(S) : { hearts: {} }, h = (soc.hearts?.[id] || 0) / 100; return Array.from({ length: 5 }, (_, i) => `<i class="${h >= i + 1 ? 'on' : h > i ? 'half' : ''}">♥</i>`).join(''); }
 function vowFindPop(tab = vowFind) {
@@ -353,7 +354,7 @@ function vowFindPop(tab = vowFind) {
 }
 function vowInvite(id, ok) {
   if (!Vow.open()) return toast(vowShut()); if (S.vow.partner || !vwFolk()[id]) return; const c = Vow.transferCost;
-  if (!ok) return sureAsk('Fly with ' + esc(vwName(id)) + '?', [['know', `One friend for this event. It ends in ${vowLeftLabel()}.`], ['know', `Changing later: once, for ${fmt(c.crystal)} Aurora Crystals or ${fmt(c.prisms)} prisms.`]], 'Invite', () => vowInvite(id, true), { back: () => vowFindPop() });
+  if (!ok) return sureAsk('Fly with ' + esc(vwName(id)) + '?', [['know', `One friend for this event. It ends in ${vowLeftLabel()}.`], ['know', `Changing later: once, for ${c.ring} Moon Tea or ${fmt(c.prisms)} prisms.`]], 'Invite', () => vowInvite(id, true), { back: () => vowFindPop() });
   toast('Invitation sent to ' + vwName(id) + '…'); setTimeout(() => vowAccept(id), 1200); }
 function vowAccept(id) {
   if (!Vow.bond(S.vow, id)) return; if (WonderGear.socialNote) WonderGear.socialNote(S, vwName(id) + ' flies with you today (Two Wings).');
@@ -399,7 +400,7 @@ function vowBurst(to, r) {
 // A dungeon won on the day of the event. vowDrop = the words for a result window that has its own line (Guardian Hunt), vowWin = everywhere else, a short note.
 function vowDrop() { if (typeof Vow === 'undefined' || !S || !Vow.open() || S.vow && !Vow.valid(S.vow)) return null; if (typeof Unlocks !== 'undefined' && Unlocks.why?.(S, 'vow')) return null; const v = vowState(), got = Vow.drop(v); if (!got) return null; return Object.keys(got).map(k => Vow.names[k]).join(', ') + ` (${v.drops}/${Vow.dropDaily})`; }
 function vowWin() { const x = vowDrop(); if (x) { save(); toast('Two Wings: ' + x); } return x; }
-// Paper birds fly down for 25 s; a tap catches one (a candy or Aurora Crystals up to the day's cap).
+// Paper birds fly down for 25 s; a tap catches one (a Star Candy, up to the day's cap).
 function vowVenueView(v) {
   const cap = Vow.venueCap(Date.now());
   $('#main').innerHTML = vowChrome('Paper Birds', Vow.inCeremony(Date.now()) ? 'Twice as many presents now!' : 'Tap them before they land', `<div class="vw-venue" id="vwVenue"><img class="vw-hero" src="${reinaLookPath(false)}" alt="Reina"></div>

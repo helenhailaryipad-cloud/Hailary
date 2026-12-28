@@ -25,7 +25,7 @@ const MustDo = {
     ['summon', 'Pet Summon', 'Pet', 1, 10, 'comp-summon-glade', "go('citySummon')"],
     ['guildsign', 'Guild sign-in', 'Guild', 1, 10, 'comp-guild-hall', "go('cityGuild')"],
     ['guildwar', 'Guild War', 'Guild', 3, 20, 'gwar-keep', "guildPage='War';go('cityGuild')"],
-    ['flower', 'Send flowers', 'Friends', 3, 10, 'comp-social-banner', "go('citySocial')"],
+    ['flower', 'Send Star Candy', 'Friends', 3, 10, 'comp-social-banner', "go('citySocial')"],
     ['allyhelp', 'Help allies', 'Friends', 3, 15, 'help-shop', "allyHelpOpen('board','mustdo')"],
     ['gallop', 'Treasure Gallop', 'Gear', 2, 15, 'chh-meadow', "gallopOpen('mustdo')"],
     ['mirage', 'Twin Mirage', 'Friends', 1, 10, 'mirage-bg', "mirageOpen('run','mustdo')"]

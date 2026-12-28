@@ -17,7 +17,7 @@ const Trail = {
     ['carnage', 'Earn Carnage Points in Cloud War', 'cityCloudWar'],
     ['guildsign', 'Sign in at your guild', 'cityGuild'],
     ['guildhit', 'Strike the Guild Boss', 'cityGuild'],
-    ['flower', 'Send flowers to friends', 'citySocial'],
+    ['flower', 'Send Star Candy to friends', 'citySocial'],
     ['chat', 'Send a message in the chat', 'citySocial'],
     ['contest', 'Fight in the Sky Contest', 'cityContest'],
     ['siege', 'Attack in Pet Siege', 'siege'],

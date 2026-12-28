@@ -3,11 +3,11 @@
 // "Synchronized Illusion" (a couple, or a single player with someone of the opposite sex, beats a boss together; then both
 // make a "tacit choice" of one of three items: the same pick doubles the rewards). Own names, art and numbers.
 // Her partner is an AI adventurer of ANY sex (user 2026-12-15: two girlfriends or two friends may team up as well; no real players).
-// 1 free run a UTC day, then one bought entry from each side: hers for prisms, the partner's (free when they share 3+ hearts) = 3 at most. Rewards: Mirage Shards (they raise Heart Sync, a small lasting stat track), Aurora Crystals and Star Candies (Two
+// 1 free run a UTC day, then one bought entry from each side: hers for prisms, the partner's (free when they share 3+ hearts) = 3 at most. Rewards: Mirage Shards (they raise Heart Sync, a small lasting stat track), Star Candies (Two
 // Wings' pouch), intimacy with the partner. A matching pick (Hearts in Tune) doubles them. Placeholders throughout.
 const Mirage = {
   free: 1, buyPrice: [20], mateEntry: { hearts: 3, prisms: 40 }, openLv: 190,
-  give: { mirShard: 5, crystal: 8, rose: 5 },        // per run; x2 when the picks match
+  give: { mirShard: 5, rose: 6 },        // per run; x2 when the picks match
   hearts: 20, heartsTune: 20,                         // intimacy points (100 = one heart)
   tuneBase: .34, tunePerHeart: .06, tuneVow: .1,      // chance that the partner makes the same pick
   syncMax: 300, syncPer: { attack: 30, health: 600, defense: 15, attackPercent: .04, healthPercent: .04 },
@@ -48,7 +48,7 @@ const Mirage = {
     const k = tuned ? 2 : 1, give = Object.fromEntries(Object.entries(this.give).map(([id, n]) => [id, n * k]));
     if (tuned) v.tune = (v.tune || 0) + 1;
     if (!s.vow && typeof Vow !== 'undefined') s.vow = Vow.fresh(now);
-    if (typeof Vow !== 'undefined' && s.vow) Vow.take(s.vow, { rose: give.rose, crystal: give.crystal });
+    if (typeof Vow !== 'undefined' && s.vow) Vow.take(s.vow, { rose: give.rose });
     if (typeof WonderGear !== 'undefined') { WonderGear.bagAdd(s, 'mirShard', give.mirShard); if (WonderGear.socialGiftHearts) WonderGear.socialGiftHearts(s, mateId, this.hearts + (tuned ? this.heartsTune : 0), now); }
     const coin = typeof Pact !== 'undefined' ? Pact.mirage(s, mateId) : 0;   // Star Pact: Union Coins while the pact holds
     return { tuned, mine: choice, his, give, chance: p, coin };
@@ -85,7 +85,7 @@ function mirageOpen(tab, from) { mirTab = tab || 'run'; mirFrom = from || (scree
 function mirBack() { mirStop(); mirPlay = null; const f = mirFrom || 'cityGameplay'; mirFrom = ''; if (f === 'cityGameplay') { go('cityGameplay'); playSection = 2; cityGameplay(); } else go(f); }
 function mirStop() { if (mirTimer) { clearInterval(mirTimer); mirTimer = 0; } }
 function mirIco(k) { if (typeof vowArtVars === 'function') vowArtVars(); return vwIco(k, 'tm-ico'); }
-function mirTile(id, n) { const pic = id === 'mirShard' ? `<img src="${artPath('forge-mirShard')}" alt="">` : mirIco(id === 'crystal' ? 'crystal' : 'rose'); const name = id === 'mirShard' ? 'Mirage Shard' : id === 'crystal' ? 'Aurora Crystal' : 'Star Candy';
+function mirTile(id, n) { const pic = id === 'mirShard' ? `<img src="${artPath('forge-mirShard')}" alt="">` : mirIco('rose'); const name = id === 'mirShard' ? 'Mirage Shard' : 'Star Candy';
   return `<button class="tm-tile" onclick="${id === 'mirShard' ? "bagOpen('i:mirShard')" : "toast('" + name + "' + ' · Two Wings gift pouch')"}" aria-label="${name}">${denPlain}${pic}<b>${n}</b></button>`; }
 function mirHeroPic() { try { return reinaWorldLookPath(); } catch { return artPath('title-archer'); } }
 function mirMateFig(id) { const men = [1, 3, 5, 7], women = [2, 4, 6, 8], f = WonderGear.socialById[id], list = f?.sex === 'f' ? women : men; return artPath('arena-fig-' + list[Math.floor(Mirage.hash('fig' + id) * 4)]); }
@@ -195,9 +195,9 @@ function mirChoose(i) {
 function mirFinish() {
   const p = mirPlay; if (!p || !p.out) return; mirPlay = null; if ($('#modal').open) $('#modal').close();
   const o = p.out; showMirage();
-  const tiles = [bagGain({ kind: 'item', id: 'mirShard', n: o.give.mirShard })].join('') + `<span class="tm-wt">${mirIco('crystal')}<b>${o.give.crystal}</b></span><span class="tm-wt">${mirIco('rose')}<b>${o.give.rose}</b></span>`;
+  const tiles = [bagGain({ kind: 'item', id: 'mirShard', n: o.give.mirShard })].join('') + `<span class="tm-wt">${mirIco('rose')}<b>${o.give.rose}</b></span>`;
   resultShow({ win: true, title: 'Victory!', kicker: o.tuned ? 'Hearts in Tune · double rewards' : esc(p.boss.name) + ' defeated', stars: 3,
-    body: `<div class="bag-gains tm-gains">${tiles}</div><p class="ah-wr small">Aurora Crystals and Star Candies went to your gift pouch. Intimacy +${Mirage.hearts + (o.tuned ? Mirage.heartsTune : 0)}.</p>`,
+    body: `<div class="bag-gains tm-gains">${tiles}</div><p class="ah-wr small">The Star Candies went to your gift pouch. Intimacy +${Mirage.hearts + (o.tuned ? Mirage.heartsTune : 0)}.</p>`,
     buttons: [['Heart Sync', 'violet', "mirTab='sync';showMirage()"], ['Collect', 'gold', '']] });
 }
 // Gameplay -> Team Dungeon: the two team dungeons as cards (the tab used to show one EXP Forest button)

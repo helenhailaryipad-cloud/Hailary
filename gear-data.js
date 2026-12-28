@@ -1372,11 +1372,11 @@ const quizBook=[{q:'Which colour is the Holy City of Galewing?',a:'gold'},{q:'Ho
 const chatLines=['Anyone up for the Moonfall guardian?','Just hatched a Pet Egg, it was an Epic!','Cloud War round starts soon, Galewing gather at Larkspire!',
  'Tip: 1-Star Orange gear is great food for the Glimmer Maw.','Who has a spare Star Shard Pouch to trade?','The Jungle Trek dragon finally fell, three chests!',
  'Good luck on your summons today!','Three Orange pieces make a 2-Star Red, do not devour them.','Harvest Pairs under a minute, new record!',
- 'Totem War tip: hold two totems and your points grow.','Thanks for the flowers, friend!','Mind the Golden Boss, it hits hard.',
+ 'Totem War tip: hold two totems and your points grow.','Thanks for the candy, friend!','Mind the Golden Boss, it hits hard.',
  'Is the Summon Festival worth it? Star Orbs are nice.','Fishing at dawn gives the rarest catches, I think.','Let us clear the EXP trial together.'];
 const chatReplies=['Hello! Nice to meet you.','Good luck out there!','Haha, same here.','See you in the dungeon!','Sounds good to me.','Thank you, friend!','On my way!'];
 const thankLines=['With your help I cleared the EXP trial and got great rewards. Thank you!','Your arrows saved me at the Moonfall gate. Thanks!',
- 'We took a city in Cloud War thanks to you!','Thank you for the flowers, here is a little something back.'];
+ 'We took a city in Cloud War thanks to you!','Thank you for the candy, here is a little something back.'];
 const hashOf=str=>{let h=7;for(const c of String(str))h=(h*31+c.charCodeAt(0))%2147483647;return h};
 function socialState(s,now=Date.now()){
  const v=s.social||{},day=utcDay(now),today=v.day===day;
@@ -1408,7 +1408,7 @@ function mailGift(s,m,now=Date.now()){const v=socialState(s,now);mailSend(v,m,no
 function socialGiftHearts(s,id,n,now=Date.now()){if(!socialById[id])return false;const v=socialState(s,now);v.hearts[id]=Math.min(socialRules.hearts*socialRules.heartPoints,(v.hearts[id]||0)+Math.max(0,Math.floor(n)));s.social=socialPack(v);return true}
 function chatBlockX(s,on){const v=socialState(s);v.xblock=!!on;s.social=socialPack(v);return v.xblock}
 const squadOf=s=>{const v=socialState(s);return v.friends.filter(id=>!v.blocked.includes(id)).slice(0,3)};
-// Flowers: up to ten sent and ten received a day. Gift All does both for every friend.
+// Star Candy for friends (flowers before 2026-12-28, ids stay): up to ten sent and ten received a day. Gift All does both for every friend.
 function sendFlower(s,id,now=Date.now()){
  const v=socialState(s,now);if(!v.friends.includes(id)||v.sent.includes(id)||v.sent.length>=socialRules.giftsPerDay)return false;
  v.sent.push(id);if(typeof trailTick==='function')trailTick('flower');v.hearts[id]=Math.min(socialRules.hearts*socialRules.heartPoints,(v.hearts[id]||0)+socialRules.flowerHeart);s.social=socialPack({...v,day:v.day});return true;
