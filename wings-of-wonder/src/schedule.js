@@ -17,9 +17,10 @@ const Schedule = {
     if (typeof Gathering !== 'undefined') { const [a, b] = Gathering.window, v = Gathering.venue(now); add(a * 60, b * 60, { id: 'gather', name: v.name, line: 'Sit with friends: EXP and a chest', art: 'gather-icon', go: "go('gathering')", screen: 'gathering' }); }
     if (typeof MustDo !== 'undefined') for (const t of MustDo.timed) if (t.id !== 'gather') add(t.from * 60, t.to * 60, { id: 'tl-' + t.id, name: t.name, line: t.bonus, art: t.art, go: t.go, bonus: true });
     if (typeof Titans !== 'undefined' && Titans.realmDays.includes(wd)) add(Titans.realmFrom, Titans.realmTo, { id: 'realm', name: 'Forgotten Realm', line: 'Fallen Titans rise · 2 entries', art: 'titan-boss-f1', go: "titanOpen('realm','schedule')", screen: 'titans' });
-    if (typeof Vow !== 'undefined') {
-      add(Vow.closeHour * 60, Vow.closeHour * 60 + 1, { id: 'vow', name: 'Blossom Vow ranking closes', line: 'The day\'s ranking pays', art: 'left-vow', go: "go('vow')", screen: 'vow', mark: true });
-      add(Vow.ceremony[0], Vow.ceremony[1], { id: 'vowc', name: 'Oath Witness ceremony', line: 'Twice the bouquets', art: 'left-vow', go: "go('vow')", screen: 'vow' });
+    if (typeof Vow !== 'undefined' && Vow.open(now)) {
+      add(0, 24 * 60, { id: 'vowd', name: 'Two Wings', line: 'Dungeons bring treats for a friend', art: 'left-vow', go: "go('vow')", screen: 'vow' });
+      add(Vow.closeHour * 60, Vow.closeHour * 60 + 1, { id: 'vow', name: 'Two Wings ranking closes', line: 'The pairs of the day are paid', art: 'left-vow', go: "go('vow')", screen: 'vow', mark: true });
+      add(Vow.ceremony[0], Vow.ceremony[1], { id: 'vowc', name: 'Paper Birds', line: 'Twice as many presents', art: 'left-vow', go: "go('vow')", screen: 'vow' });
     }
     if (typeof Ladder !== 'undefined') add(Ladder.settleHour * 60, Ladder.settleHour * 60 + 1, { id: 'arena', name: 'Sky Arena rewards', line: 'Your Arena place pays', art: 'arena-bg', go: "go('cityGameplay');playSection=3;cityGameplay()", screen: 'cityGameplay', mark: true });
     if (typeof FISH_ALWAYS !== 'undefined' && !FISH_ALWAYS && typeof FISH_TIMES !== 'undefined') FISH_TIMES.forEach(([a, b], i) => add(a * 60, b * 60, { id: 'fish' + i, name: 'Fishing', line: 'The lake is open for an hour', art: 'cover-fishing', go: "go('fishing')", screen: 'fishing' }));
@@ -153,9 +154,9 @@ setInterval(() => { try { if (document.hidden) return; document.querySelectorAll
 // a slim banner slides in under the power plate on the HOME screen 5 minutes before a timed event and when it starts, once per
 // window and phase, then leaves by itself after HERALD_SHOW ms; never blocks taps, waits while a pop-up, a fight, a game or the
 // beginner tips are on, shows events one at a time. Timed events come from Schedule.today (Cloud War, Sky Rally, the evening
-// Gathering, Forgotten Realm, the Oath ceremony, Fishing hours), plus a new Star Rite. Locked systems never herald. Seen keys per
+// Gathering, Forgotten Realm, Paper Birds, Fishing hours), plus a new Star Rite. Locked systems never herald. Seen keys per
 // device (localStorage `wow-herald`), off in Settings (`herald`). Red dots on the icons stay as they are.
-const HERALD_SHOW = 6500, HERALD_SOON = 5 * 6e4, HERALD_LATE = 10 * 6e4, HERALD_IDS = /^(cloud\d|rally\d|gather|realm|vowc|fish\d)$/;
+const HERALD_SHOW = 6500, HERALD_SOON = 5 * 6e4, HERALD_LATE = 10 * 6e4, HERALD_IDS = /^(cloud\d|rally\d|gather|realm|vowd|vowc|fish\d)$/;
 let heraldQ = [], heraldBusy = false, heraldTimer = 0;
 function heraldSeen() { try { return JSON.parse(localStorage.getItem('wow-herald') || '{}') || {}; } catch { return {}; } }
 function heraldMark(k) { const v = heraldSeen(), now = Date.now(); for (const key of Object.keys(v)) if (now - v[key] > 2 * 864e5) delete v[key]; v[k] = now; try { localStorage.setItem('wow-herald', JSON.stringify(v)); } catch { } }

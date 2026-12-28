@@ -2641,18 +2641,23 @@ vm.runInContext(`
  if(!siegeTeam.includes('d0'))throw Error('Quick deploy');const pts=S.siege.points;siegeGo();if(!(S.siege.points>pts)||!S.siege.used.includes('d0')||!valid(S))throw Error('Siege attack');
  siegeResult();siegeRules();siegeReport();siegePoints();siegeQuests();siegeQuest('attack');siegeRanks();siegePreview();if(!(S.bag.exp1>0))throw Error('Quest reward');
  if(valid({...S,siege:{...S.siege,points:-1}}))throw Error('Invalid siege save accepted');}
-{S=defaults();go('vow');let h=$('#main').innerHTML;if(!h.includes('Blossom Vow')||!h.includes('Searching Partner')||!S.vow||!valid(S))throw Error('Blossom Vow page');
- vowFindPop('Friends');vowFindPop('Guild');vowFindPop('Nearby');vowAccept('kael');if(S.vow.partner!=='kael')throw Error('Vow partner');vowAccept('nyra');if(S.vow.partner!=='kael')throw Error('One partner per event');
- vowSendPop();vowPick('rose');vowSel.to='kael';vowSend();if(S.vow.gifts.rose!==Vow.freeRoses-1||!(S.vow.lock>0)||!(WonderGear.socialState(S).hearts.kael>0)||!valid(S))throw Error('Vow send');
+{const ex=Vow.extra;Vow.extra=[];const today=Vow.day(Date.now());S=defaults();S.xp=WonderProgress.xpAt(60);
+ // on a day without the event: everything can be looked at, treats can be given, nothing drops and the shop says when it opens
+ Vow.weekday=(today+4+3)%7;go('vow');let h=$('#main').innerHTML;if(!h.includes('Two Wings')||!h.includes('Opens on ')||!valid(S)||vowDrop()||vowWin())throw Error('Two Wings on another day');for(const k of ['goal','ceremony','test','witness','main'])vowGo(k);vowFindPop();vowShopPop();vowTransferPop();vowRewards();vowInvite('kael',true);if(S.vow.partner)throw Error('No pair on another day');S.scales=1000;vowBuy('p1');if(S.scales!==1000)throw Error('Closed balloon');home();if(!$('#main').innerHTML.includes('Two Wings'))throw Error('Home icon');
+ Vow.weekday=(today+4)%7;S.vow=undefined;go('vow');h=$('#main').innerHTML;if(!h.includes('Find a Friend')||!h.includes('Send a Gift')||!S.vow||!valid(S))throw Error('Two Wings page');
+ vowFindPop('Friends');vowFindPop('Guild');vowFindPop('Others');vowAccept('nyra');if(S.vow.partner!=='nyra')throw Error('Any friend may be the pair');vowAccept('kael');if(S.vow.partner!=='nyra')throw Error('One friend per event');
+ vowSendPop();vowPick('rose');vowSel.to='nyra';vowSend();if(S.vow.gifts.rose!==Vow.freeRoses-1||!(S.vow.lock>0)||!(WonderGear.socialState(S).hearts.nyra>0)||!valid(S))throw Error('Send a gift');
  if(!Vow.closed(Date.now())&&!(Vow.score(S.vow)>0))throw Error('Mutual gifts score');
- vowRewards();vowRules();vowItem('ring');for(const t of ['goal','ceremony','test','witness','bond','shop','venue','main'])vowGo(t);vowBondPop();vowShopPop();vowTransferPop();vowMoveTo='orin';S.vow.crystal=(S.vow.crystal||0)+Vow.transferCost.crystal;vowTransfer('crystal');if(S.vow.partner!=='orin'||!S.vow.moved||!valid(S))throw Error('Bond Transfer');vowMoveTo='pip';vowTransfer('crystal');if(S.vow.partner!=='orin')throw Error('Transfer once per event');S.vow.partner='kael';delete S.vow.moved;
- S.scales=1000;vowBuy('p1');if(!(S.vow.crystal>=10)||S.scales!==1000-Vow.packs[0].price||!valid(S))throw Error('Vow pack');vowBuy('rose');
- if(Vow.score(S.vow)>=Vow.goals[0].at){vowClaimGoal(0);if(!S.vow.goal.includes(0))throw Error('Oath Goal')}
- if(!vowDrop()||!(S.vow.drops===1))throw Error('Vow dungeon drop');
- const v0=S.vow;S.vow={...v0,last:null,paid:-1,day:v0.day-1,pts:3000,back:600};delete S.vow.frozen;vowState();if(S.vow.paid!==S.vow.day-1&&S.vow.paid!==S.vow.day)throw Error('Vow day settle');
- if(!WonderGear.socialState(S).mail.some(m=>m.title.startsWith('Blossom Vow')))throw Error('Vow reward mail');if(!valid(S))throw Error('Vow after settle');
- S.vow={...S.vow,buff:Vow.day(Date.now())};if(Vow.buffOn(S.vow)!==Vow.expBuff)throw Error('Vow EXP buff');home();if(!$('#main').innerHTML.includes('Blossom Vow'))throw Error('Vow home icon');
- if(valid({...S,vow:{...S.vow,pts:-1}}))throw Error('Invalid vow save accepted');}
+ vowRewards();vowRules();for(const k of ['goal','ceremony','test','witness','bond','shop','venue','main'])vowGo(k);vowBondPop();vowShopPop();vowTransferPop();vowMoveTo='orin';S.vow.crystal=(S.vow.crystal||0)+Vow.transferCost.crystal;vowTransfer('crystal');if(S.vow.partner!=='orin'||!S.vow.moved||!valid(S))throw Error('Change Pair');vowMoveTo='pip';vowTransfer('crystal');if(S.vow.partner!=='orin')throw Error('Change once per event');
+ S.scales=1000;vowBuy('p1');if(!(S.vow.crystal>=10)||S.scales!==1000-Vow.packs[0].price||!valid(S))throw Error('Balloon pack');vowBuy('rose');
+ delete S.vow.frozen;S.vow.goal=[];S.vow.pts=9000;S.vow.back=600;for(const n of [0,1,2,3])vowClaimGoal(n);if(S.vow.goal.length!==4||S.yard.own.pairpearl!==1||S.yard.own.pairjar!==1||S.yard.own.pairbox!==1||!valid(S))throw Error('Goals and keepsakes');S.yard.own.pairpearl=3;const c0=S.vow.crystal;if(vowKeep('pairpearl')||S.yard.own.pairpearl!==3||S.vow.crystal!==c0+Vow.keepElse.crystal)throw Error('Three keepsakes are enough');for(const k of ['pairpearl','pairjar','pairbox'])ydMakeCard(k);
+ const d0=S.vow.gifts.rose;if(!vowDrop()?.includes('Star Candy')||S.vow.drops!==1||S.vow.gifts.rose!==d0+1)throw Error('Treat of a dungeon');for(let n=0;n<30;n++)vowWin();if(S.vow.drops!==Vow.dropDaily||S.vow.gifts.box<2||vowWin())throw Error('Twenty wins');
+ if(!Marks.rules.find(r=>r[1]==="cityAction('vow'")[2]())throw Error('Two Wings mark');if(!Schedule.today().some(r=>r.id==='vowd'))throw Error('Two Wings in the schedule');
+ const v0=S.vow;Vow.extra=[today-1];S.vow={...v0,last:null,paid:-1,day:today-1,pts:3000,back:600,goal:[]};delete S.vow.frozen;vowState();if(S.vow.paid!==today-1&&S.vow.paid!==today)throw Error('Day settle');
+ if(!WonderGear.socialState(S).mail.some(m=>m.title.startsWith('Two Wings')))throw Error('Reward mail');if(!valid(S))throw Error('After settle');
+ S.vow={...S.vow,buff:today};if(Vow.buffOn(S.vow)!==Vow.expBuff)throw Error('EXP buff');
+ if(valid({...S,vow:{...S.vow,pts:-1}}))throw Error('Invalid save accepted');Vow.extra=ex;Vow.weekday=6;}
+{const old=/Blossom Vow|Love Lock|Heart Crystal|Red Rose|Rosebox|Blossom Bond|Oath (Goal|Test|Witness|Ceremony)/i;for(const f of [Vow,Titles.list,Unlocks.list,Pact,Mirage])if(old.test(JSON.stringify(f)))throw Error('Leftover of the couple event');for(const f of [showVow,vowMain,vowGoal,vowTest,vowWitness,vowCeremony,vowSendPop,vowFindPop,showPact,pcRules])if(old.test(String(f)))throw Error('Leftover in '+f.name)}
 `,context);
 vm.runInContext(`{S=defaults();const f=PetStats.build('d0',300),g=PetStats.build('d1',300);if(!(PetStats.of(S,'d0').atk>0))throw Error('Pet stats of a pet');if(f.role!=='guardian'||g.role!=='striker'||!(f.hp>g.hp)||!(g.crit>f.crit))throw Error('Pet roles');
  const roles=new Set(WonderGear.familiars.map(p=>PetStats.roleOf(p.id).id));if(roles.size!==4)throw Error('All four pet roles');
@@ -2673,7 +2678,7 @@ assert.equal(vm.runInContext("typeof petGuard",context),'function','dungeon guar
 console.log('PASS: Pet stats in dungeons: speed, crit, element, guardian cover.')}
 
 console.log('PASS: Pet Siege: map, city hall, lineup, formation, attack, result, rules, report, rewards, quests, rankings, validation.');
-console.log('PASS: Blossom Vow: page, partner search and one partner, send oath, intimacy and Love Lock, tabs, packs, goals, dungeon drop, day settle by mail, EXP buff, home icon, validation.');
+console.log('PASS: Two Wings: page, one friend, gifts, friendship and Aether Globe, tabs, another day, packs, goals, dungeon drop, day settle by mail, EXP buff, home icon, validation.');
 
 vm.runInContext(`
 {const r=WonderGear,R=r.supremeRules,T=R.saleStart+864e5,set=r.supremeSale(T).set;S=defaults();S.scales=1e5;
@@ -3020,14 +3025,14 @@ if(P.chestReady(s,now)||!P.chestReady(s,now+3*D))throw Error('chest every 3 days
 if(P.annDue(s,now+29*D)!==0||P.annDue(s,now+30*D)!==1||!P.claimAnn(s,now+30*D)||P.annDue(s,now+30*D)!==0)throw Error('anniversary');
 s.pact.coin=5000;if(!P.buy(s,'olantern',now).ok||P.copies(s,'pactlantern')!==3||P.buy(s,'olantern',now).ok)throw Error('store outfit copy weekly');
 if(!P.rite(defaults(),0,'hero1',0,now).why.includes('Moon Pearls'))throw Error('own hero needs no hearts');
-if(P.fStage(s,now)!==1||P.fStage(s,now+864e5*8)!==2||P.together(s,now+864e5*8).finalPercent!==2)throw Error('stage 2 after 20 Love Lock and 7 days '+P.fStage(s,now));if(!P.stageDue(s,now+864e5*8)||!P.stageClaim(s,2,now+864e5*8)||P.stageClaim(s,2,now+864e5*8)||s.pact.sg!==2)throw Error('stage claim once');
+if(P.fStage(s,now)!==1||P.fStage(s,now+864e5*8)!==2||P.together(s,now+864e5*8).finalPercent!==2)throw Error('stage 2 after 20 globe levels and 7 days '+P.fStage(s,now));if(!P.stageDue(s,now+864e5*8)||!P.stageClaim(s,2,now+864e5*8)||P.stageClaim(s,2,now+864e5*8)||s.pact.sg!==2)throw Error('stage claim once');
 while(Vow.lockLevel(s.vow.lock).lv<45)s.vow.lock+=2000;if(P.stageWhy(s,3,now+864e5*8)!=='21 days together needed'||!P.stageClaim(s,3,now+864e5*22)||!P.owns(s,'pactpicnic'))throw Error('stage 3 outfit');
 if(!s.garden)s.garden=Garden.state(s);if(Garden.adoptWhy(s,'pupl'))throw Error('pup free in a friendship '+Garden.adoptWhy(s,'pupl'));Garden.adopt(s,'pupl');Garden.adopt(s,'pupc');if(Garden.outCount(s.garden)!==0||!(Garden.perk(s,'harvest')>0))throw Error('pups out, not counted');
 const pp=P.bonus(s).attackPercent;P.end(s,now);if(Garden.perk(s,'harvest')!==0||Garden.adoptWhy(defaults(),'pupc')!=='Needs a friendship')throw Error('pups need a friendship');if(P.on(s)||!P.owns(s,'pactmoon')||P.bonus(s).attackPercent||!pp)throw Error('end keeps outfits, drops the Union Bonus');
 if(!valid(s))throw Error('valid after end');const t=defaults();t.pact={p:null,at:0,done:[1],chest:0,coin:0,own:{},wk:1,b:{},ann:0};if(valid(t))throw Error('done without pact');
-const S0=S;S=s;screen='pact';pcTab='pact';showPact();if(!$('#main').innerHTML.includes('Lantern Rite'))throw Error('pact room');pcTab='bonus';showPact();if(!$('#main').innerHTML.includes('Love Lock of Kindness'))throw Error('bonus tab');pcTab='store';showPact();if(!$('#main').innerHTML.includes('Friendship Coins'))throw Error('store tab');
+const S0=S;S=s;screen='pact';pcTab='pact';showPact();if(!$('#main').innerHTML.includes('Lantern Rite'))throw Error('pact room');pcTab='bonus';showPact();if(!$('#main').innerHTML.includes('Aether Globe of Kindness'))throw Error('bonus tab');pcTab='store';showPact();if(!$('#main').innerHTML.includes('Friendship Coins'))throw Error('store tab');
 if(!ownsOutfit('pactmoon')||premiumLocked('pactmoon')||!premiumLocked('pactlantern')===false)throw Error('fashion owns the outfit');S=defaults();if(!premiumLocked('pactmoon'))throw Error('locked without a rite');S=S0;}`,context);
-console.log('PASS: Star Pact: any partner (3 hearts or own hero), three rites once per pact, outfit copies tier up, Love Lock stages = Union Bonus, chest, anniversary, store');
+console.log('PASS: Star Pact: any partner (3 hearts or own hero), three rites once per pact, outfit copies tier up, globe stages = Union Bonus, chest, anniversary, store');
 vm.runInContext(`{const s=defaults(),P=Pact,now=Date.UTC(2026,11,15,12);s.pearls=100000;P.rite(s,0,'hero1',0,now);if(!P.festOpen(s))throw Error('festival open after a pact');
 s.gold=100000;s.scales=200;const used={};if(!P.festAct(s,'fire',used).ok||s.gold!==80000||!P.festAct(s,'env',used).ok||s.scales!==140)throw Error('festival acts cost');for(let k=0;k<9;k++)P.festAct(s,'fire',used);if(used.fire!==5)throw Error('act limit');
 const r0=s.vow.crystal,r=P.festEnd(s,1500,now);if(!r||r.goals!==2||s.vow.crystal!==r0+60*P.heroMul||P.festOpen(s)||P.festEnd(s,9999,now))throw Error('festival once, goals 520 and 1314 '+JSON.stringify(r));

@@ -49,7 +49,7 @@ async function initDbSave(){try{
 function fishSave(){return S}
 function save(){if(typeof Marks!=='undefined')Marks.stale();reconcileLeaflightMount();if(typeof trailSpend==='function')trailSpend();if(typeof TestLog!=='undefined')try{TestLog.onSave(S)}catch{}S.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch{toast('Device storage is unavailable. Export a backup.')}wallet();dbSaveWrite();if(typeof onlineSave==='function')onlineSave();if(cloudReady&&!cloudBlocked){clearTimeout(saveTimer);saveTimer=setTimeout(syncCloud,900)}}
 function wallet(){const compact=n=>n>=1000?new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:1}).format(n):fmt(n);for(const [id,value,icon,label] of [['gold',S.gold,'◈','gold'],['scales',S.scales,'◇','prisms'],['pearls',S.pearls||0,'◦','pearls']]){const cell=$('#'+id);if(!cell)continue;cell.innerHTML=(id==='pearls'?`<img class="pearl-ico" src="${artPath('ui-pearl')}" alt="">`:uiIcon(id==='gold'?'gold':id==='tickets'?'wishes':'prism'))+compact(value)+' <small>'+label+'</small>';cell.title=fmt(value)+' '+label;cell.setAttribute('aria-label',fmt(value)+' '+label)}}
-// Every EXP bonus % in force now (stats, Blossom Vow No.1, SVIP, timed Day Plan window): gain() and the EXP previews share it.
+// Every EXP bonus % in force now (stats, Two Wings No.1, SVIP, timed Day Plan window): gain() and the EXP previews share it.
 function xpBonusNow(){return stats().expBonus+(typeof Vow!=='undefined'&&S.vow?Vow.buffOn(S.vow):0)+(typeof Patron!=='undefined'?Patron.perk(S,'exp'):0)+(typeof MustDo!=='undefined'?Math.round((MustDo.timedMul('xp')-1)*100):0)}
 function gain(g,t,x){if(g>0&&typeof Garden!=='undefined'&&Garden.goldMul)g=Math.round(g*Garden.goldMul(S));const awardedXP=globalThis.WonderProgress.award(S,x,xpBonusNow());S.gold+=g;S.pearls=(S.pearls||0)+t;save();return {gold:g,pearls:t,wishes:t,xp:awardedXP}}
 // A small pop-up card in the middle of the screen (Pets room): same dialog, compact look, no Menu button.
@@ -1474,13 +1474,13 @@ function homeDock(){const g=cityGroups[2],put=l=>l.map(k=>cityIcon(g.find(i=>i[0
 const cityGroups=[
  [['top-up','Top-up','topup'],['first','First Top-up','firstPack'],['mrpet','Mythic Pets','mrPets'],['season','Holiday Shop','season'],['edition','Limited','editions'],['shop','Shop','shop'],['benefits','Blessings','blessings'],['summon','Summon','citySummon'],['hunt','Gear Hunt','huntHall'],['fest','Top-up Fest','festTop'],['treasure','Treasure Hunt','treasure'],['race','Sky Sprint','levelRace'],['skypass','Sky Pass','skyPass'],['rally','Sky Rally','skyRally']],
  // No duplicates (user 2026-12-07): Master of Gear opened the same Forge page as Reinforce; Rush Rank the same room as the Ranking
- // Rush card top right; DailyGift the Quest Journal of the Quest Board. Couple (= Blossom Vow) left the drawer.
+ // Rush card top right; DailyGift the Quest Journal of the Quest Board. Couple (= Two Wings) left the drawer.
  // User (same day): Guild lives in the drawer (with its "!"), Fashion took its promo place (and left the drawer).
  // 'Discord' promo removed (QA 2026-12-03): a brand name with no screen behind it.
 // Promotions: only events with a working screen (user: "too messy"). ValuePass, GoldPass, SuperPack, DreamPass,
  // FestEvent, SpendRank and Chain Buy had nothing behind them; Rush Rank only repeated the Rank button. Bring an icon
  // back here when its screen exists.
- [['siege','Pet Siege','siege'],['vow','Blossom Vow','vow'],['elite','Crown Boutique','sale'],['snow','Wishwell','wishwell']],
+ [['siege','Pet Siege','siege'],['vow','Two Wings','vow'],['elite','Crown Boutique','sale'],['snow','Wishwell','wishwell']],
  [['character','Character','character'],['bag','Bag','cityBag'],['pet','Pet','cityPet'],['companion','Companion','cityCompanion'],['skin','Skin','citySkin'],['forge','Forge','cityForge'],['fashion','Fashion','fashion']]
 ];
 // Drawer items with no screen yet are left out (QA 2026-12-03); add them back with their screen:
@@ -1657,11 +1657,11 @@ function homeMenu(kind,btn){
  const r=btn.getBoundingClientRect(),h=el.parentElement.getBoundingClientRect();el.style.left=Math.max(4,Math.min(h.width-el.offsetWidth-4,r.left-h.left+r.width/2-el.offsetWidth/2))+'px';el.style.top=Math.max(4,r.top-h.top-el.offsetHeight-8)+'px';
  setTimeout(()=>document.addEventListener('pointerdown',function off(e){if(!el.contains(e.target)&&!btn.contains(e.target)){el.remove();document.removeEventListener('pointerdown',off,true)}},true),0);
 }
-// Crown Boutique as a plain promo icon beside Blossom Vow (user 2026-12-07: the big card was "colourful like a newspaper"):
-// painted icon + caption + time-left chip like Blossom Vow; opens the sale on its first tab.
+// Crown Boutique as a plain promo icon beside Two Wings (user 2026-12-07: the big card was "colourful like a newspaper"):
+// painted icon + caption + time-left chip like Two Wings; opens the sale on its first tab.
 function eliteLeftLabel(){try{const ms=Math.max(0,WonderGear.supremeSale().end-Date.now()),d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5);return d?d+'d '+h+'h':h+'h '+Math.floor(ms%36e5/6e4)+'m'}catch{return ''}}
 // Home captions stay one short line (2026-12-18, one look for every home icon); the full name stays in aria-label.
-const HOME_SHORT={'Holiday Shop':'Holiday','Top-up Fest':'Fest','Treasure Hunt':'Treasure','Blossom Vow':'Vow','Crown Boutique':'Boutique','Pet Siege':'Siege','Sky Pass':'Pass','Sky Rally':'Rally','Isle Expedition':'Expedition','Mythic Pets':'Mythic','Sky Sprint':'Sprint'};
+const HOME_SHORT={'Two Wings':'Wings','Holiday Shop':'Holiday','Top-up Fest':'Fest','Treasure Hunt':'Treasure','Crown Boutique':'Boutique','Pet Siege':'Siege','Sky Pass':'Pass','Sky Rally':'Rally','Isle Expedition':'Expedition','Mythic Pets':'Mythic','Sky Sprint':'Sprint'};
 function homeCap(l){return HOME_SHORT[l]||l}
 function cityIcon([icon,label,target=''], artPrefix='hud-'){
  if(icon==='more')return '<button class="city-icon city-more" id="city-drawer-toggle" aria-label="More" aria-controls="city-drawer" aria-expanded="false" onclick="toggleCityDrawer()"><span class="city-glyph"><img class="city-four" src="'+artPath('drawer-more')+'" alt=""></span><span class="city-caption">More</span></button>';
@@ -1673,7 +1673,7 @@ function cityIcon([icon,label,target=''], artPrefix='hud-'){
  if(icon==='rally'){if(typeof SkyRally==='undefined')return '';try{if(rallySettle().length)setTimeout(rallyNewsShow,400)}catch{}return `<button class="city-icon city-vow city-rally" onclick="go('skyRally')" aria-label="${label}"><span class="city-glyph"><img src="${artPath('left-rally')}" alt="">${cityDue('rally')?'<i class="city-notice" aria-hidden="true">!</i>':''}</span><span class="city-caption">${homeCap(label)}</span><small class="city-time">${rallyHomeTime()}</small></button>`}
  if(icon==='mrpet'){if(typeof MrPets==='undefined'||!MrPets.win().open)return '';return `<button class="city-icon city-mrpet" onclick="mrPetsOpen('','home')" aria-label="${label}"><span class="city-glyph"><img src="${artPath('familiar-64u')}" alt=""></span><span class="city-caption">${homeCap(label)}</span></button>`}
  const notice=cityDue(icon)?'<i class="city-notice" aria-hidden="true">!</i>':'';
- if(icon==='vow')return `<button class="city-icon city-vow" onclick="cityAction('${target}','${label}')" aria-label="${label}"><span class="city-glyph"><img src="${artPath('left-vow')}" alt=""></span><span class="city-caption">${homeCap(label)}</span><small class="city-time">${typeof vowLeftLabel==='function'?vowLeftLabel():''}</small></button>`;
+ if(icon==='vow')return `<button class="city-icon city-vow" onclick="cityAction('${target}','${label}')" aria-label="${label}"><span class="city-glyph"><img src="${artPath('left-vow')}" alt=""></span><span class="city-caption">${homeCap(label)}</span><small class="city-time">${typeof vowLeftLabel==='function'?(Vow.open()?'':'in ')+vowLeftLabel():''}</small></button>`;
  if(icon==='elite')return `<button class="city-icon city-vow city-elite-ico" onclick="eliteTab=0;cityAction('${target}','${label}')" aria-label="${label}"><span class="city-glyph"><img src="${artPath('left-elite')}" alt=""></span><span class="city-caption">${homeCap(label)}</span><small class="city-time">${eliteLeftLabel()}</small></button>`;
  return `<button class="city-icon" onclick="cityAction('${target}','${label}')" aria-label="${label}"><span class="city-glyph"><img src="${artPath(icon==='cloud-war-citadel'?icon:artPrefix+icon)}${cityArtVersion?'?v='+cityArtVersion:''}" alt="">${notice}</span><span class="city-caption">${homeCap(label)}</span></button>`;
 }

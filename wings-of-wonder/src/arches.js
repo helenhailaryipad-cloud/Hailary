@@ -75,7 +75,7 @@ function arcStep(r, dt) {
 // A boss is down: his Rage is added, his share is hers at once.
 function arcPaid(r, f) {
   const g = r.g, B = g.B; g.n++; g.rage = Math.min(100, g.rage + f.rage); r.num = r.num.slice(-1); wowSfx?.('crit');
-  if (!r.used) { r.used = true; r.clear = Arches.begin(S, r.id, r.tier, r.b, r.merge) === 'cleared'; if (typeof trailTick === 'function') { trailTick('realm'); rlHallTick(r.id, null); } }
+  if (!r.used) { r.used = true; vowWin(); r.clear = Arches.begin(S, r.id, r.tier, r.b, r.merge) === 'cleared'; if (typeof trailTick === 'function') { trailTick('realm'); rlHallTick(r.id, null); } }
   const add = Arches.part(r.total, g.n); if (add.gold) add.gold = Math.round(add.gold * Realms.goldMul()); Realms.give(S, add, r.id, r.tier); r.got = Realms.add(r.got, add); save(); wallet?.();
   if (Object.keys(add).length) tglPop(r, { x: f.x, y: f.y, big: true }, add);
   const bar = $('#arcBar'), n = $('#arcN'); if (bar?.style) bar.style.width = g.rage + '%'; if (n) n.textContent = g.rage + '/100'; for (const k of ['gold', 'gear']) { const el = $('#arc-' + k); if (el) el.textContent = tglN(r.got[k] || 0); }

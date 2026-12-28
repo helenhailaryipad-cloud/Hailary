@@ -1,8 +1,8 @@
 'use strict';
 // Star Pact (2026-12-15): a union of two adventurers of ANY sex (user: "not a wedding: two girlfriends or two friends may
 // team up too; their own name; matching outfits, not lavish white dresses"). User photos of the reference's couple system:
-// three ceremonies (one for the free blue currency, two for the paid one, each with an SR outfit, a Love Lock and a scroll,
-// "Number 1"), a Marriage Bonus from Love Lock levels (stages of 10 levels, ATK / HP / ARP / DEF Bonus .05 ... .10% each,
+// three ceremonies (one for the free blue currency, two for the paid one, each with an SR outfit, a Aether Globe and a scroll,
+// "Number 1"), a Marriage Bonus from Aether Globe levels (stages of 10 levels, ATK / HP / ARP / DEF Bonus .05 ... .10% each,
 // "Activated" only while married), a chest, a store, titles. It gives little power: one more item of the daily list.
 // Own names, art and numbers. Her partner is an AI adventurer (3+ hearts) or one of her OWN other heroes (she plays for two).
 // The pact belongs to this hero's save; the outfits and titles stay when it ends, the Union Bonus does not. Placeholders.
@@ -11,23 +11,23 @@ const Pact = {
   // Rites: the first one done forms the pact; each once per pact. Cost in Moon Pearls (free currency) or prisms.
   rites: [
     { id: 'lantern', name: 'Lantern Rite', cost: { pearls: 85000 }, outfit: 'pactlantern', lock: 300, coin: 100, give: {}, cere: false,
-      pledge: 'Friends from this day on', text: 'Release one paper lantern together and seal your friendship. The Lantern Promise outfit and a Love Lock.' },
+      pledge: 'Friends from this day on', text: 'Release one paper lantern together and seal your friendship. The Lantern Promise outfit and a Aether Globe.' },
     { id: 'starlight', name: 'Starlight Rite', cost: { prisms: 950 }, outfit: 'pactlantern', lock: 960, coin: 300, give: { rose: 10, crystal: 20 }, cere: true,
-      pledge: 'Friends under every star', text: 'A friendship ceremony under the first stars: lanterns and a pledge of friendship. The Lantern Promise outfit, a bigger Love Lock and gifts.' },
+      pledge: 'Friends under every star', text: 'A friendship ceremony under the first stars: lanterns and a pledge of friendship. The Lantern Promise outfit, a bigger Aether Globe and gifts.' },
     { id: 'moon', name: 'Moonlit Grand Rite', cost: { prisms: 1350 }, outfit: 'pactmoon', lock: 1400, coin: 500, give: { rose: 20, ring: 2, crystal: 40 }, cere: true,
-      pledge: 'Friends through every sky, by moon and by sun', grand: true, text: 'The grand friendship ceremony by moonlight: lanterns, fireworks, petals and a pledge of friendship. The Moonlit Accord outfit, the biggest Love Lock and gifts.' }],
+      pledge: 'Friends through every sky, by moon and by sun', grand: true, text: 'The grand friendship ceremony by moonlight: lanterns, fireworks, petals and a pledge of friendship. The Moonlit Accord outfit, the biggest Aether Globe and gifts.' }],
   outfits: {
     pactlantern: { name: 'Lantern Promise', stats: { attack: 40, health: 600, defense: 20 } },
     pactmoon: { name: 'Moonlit Accord', stats: { attack: 60, health: 900, defense: 30 } },
     pactpicnic: { name: 'Blossom Picnic', stats: { attack: 80, health: 1200, defense: 40 } },
     pactcomet: { name: 'Twin Comet', stats: { attack: 110, health: 1600, defense: 55 } } },
-  // Friendship stages (user 2026-12-15: "stage 1, 2, 3, 4 of friendship, an outfit each; upgrade it or switch"): reached by Love Lock level and
+  // Friendship stages (user 2026-12-15: "stage 1, 2, 3, 4 of friendship, an outfit each; upgrade it or switch"): reached by Aether Globe level and
   // days together, claimed by hand (outfit copy + coins). The Together bonus (All Stats %) of the stage holds while the friendship holds
   // (user: "in other games two partners together are 5-10% stronger"). Stage 1 = the friendship itself.
   fstages: [{ name: 'New Friends', lock: 0, days: 0, all: 1 }, { name: 'Good Friends', lock: 20, days: 7, all: 2, give: { coin: 200 } },
     { name: 'Close Friends', lock: 45, days: 21, all: 3, outfit: 'pactpicnic', give: { coin: 400 } }, { name: 'Best Friends', lock: 75, days: 45, all: 5, outfit: 'pactcomet', give: { coin: 800 } }],
   outfitStep: .5,   // every further copy (tier) adds half of the first copy's stats
-  // Union Bonus: Love Lock stages of 10 levels; a finished stage adds its % (only while the pact holds)
+  // Union Bonus: Aether Globe stages of 10 levels; a finished stage adds its % (only while the pact holds)
   stages: ['Kindness', 'Trust', 'Laughter', 'Promise', 'Comfort', 'Courage', 'Starlight', 'Harmony', 'Destiny', 'Forever'],
   stagePct(k) { return Math.round((.04 + .01 * k) * 100) / 100; },   // stage 1 .05% ... stage 10 .14%
   chest: { rose: 3, crystal: 10, coin: 60, mirShard: 5 },
@@ -117,7 +117,7 @@ const Pact = {
     if (r.cost.prisms && (s.scales || 0) < r.cost.prisms) return 'Not enough prisms';
     return '';
   },
-  // performs a rite: forms the pact on the first one; pays the outfit copy, Love Lock EXP, Union Coins and gifts
+  // performs a rite: forms the pact on the first one; pays the outfit copy, Aether Globe EXP, Union Coins and gifts
   rite(s, i, partner, hearts = 0, now = Date.now()) {
     const why = this.riteWhy(s, i, partner, hearts, now); if (why) return { ok: false, why };
     const r = this.rites[i], v = this.state(s, now), first = !v.p;
@@ -130,11 +130,11 @@ const Pact = {
     return { ok: true, first, rite: r, outfit: r.outfit, newOutfit: !had, coin, lock: r.lock, give: r.give };
   },
   // Ending a friendship (2026-12-18, user photo of the reference's Terminate Romance rules, made our own): both go back to no friendship,
-  // `v.e` counts how often she ended one. Kept: outfits, titles, Friendship Coins, Love Lock levels (it keeps growing in Blossom Vow).
+  // `v.e` counts how often she ended one. Kept: outfits, titles, Friendship Coins, Aether Globe levels (it keeps growing in Two Wings).
   // Stopped: Friendship Bonus and Together bonus, chest and anniversary gift (unclaimed ones are lost), an unused Lantern Festival, the
   // daily swaps and Twin Mirage coins, the Friendship Pups (they rest). Warehouse items come back to her (`whReturn`, by mail).
   endRules: ['Both of you go back to having no friendship; a new one can start at once, with anyone.',
-    'Love Lock levels stay and keep growing in Blossom Vow; the Friendship Bonus and the Together bonus stop.',
+    'Aether Globe levels stay and keep growing in Two Wings; the Friendship Bonus and the Together bonus stop.',
     'The friendship chest and the anniversary gift stop; any not opened yet are lost.',
     'Twin Mirage no longer pays Friendship Coins, and the daily swaps with your friend end.',
     'An unused Lantern Festival is lost; every rite can be done again in a new friendship.',
@@ -193,7 +193,7 @@ const Pact = {
   },
   fStage(s, now = Date.now()) { if (!this.on(s)) return 0; const lv = this.lockLv(s), d = this.days(s, now); let k = 0; this.fstages.forEach((x, i) => { if (lv >= x.lock && d >= x.days) k = i + 1; }); return k; },
   stageWhy(s, k, now = Date.now()) { const x = this.fstages[k - 1]; if (!x || k < 2) return 'No reward'; if (!this.on(s)) return 'Make a friendship first'; if ((s.pact.sg || 1) >= k) return 'Claimed';
-    if (this.lockLv(s) < x.lock) return `Love Lock ${x.lock} needed`; if (this.days(s, now) < x.days) return `${x.days} days together needed`; if ((s.pact.sg || 1) < k - 1) return 'Claim the stage before'; return ''; },
+    if (this.lockLv(s) < x.lock) return `Aether Globe ${x.lock} needed`; if (this.days(s, now) < x.days) return `${x.days} days together needed`; if ((s.pact.sg || 1) < k - 1) return 'Claim the stage before'; return ''; },
   stageClaim(s, k, now = Date.now()) {
     if (this.stageWhy(s, k, now)) return null; const x = this.fstages[k - 1], v = this.state(s, now), coin = (x.give?.coin || 0) * this.mul(s); v.sg = k; v.coin = (v.coin || 0) + coin;
     if (x.outfit) v.own = { ...v.own, [x.outfit]: Math.min(this.outfitMax, this.copies(s, x.outfit) + 1) };
@@ -432,7 +432,7 @@ if (typeof globalThis !== 'undefined') globalThis.Pact = Pact;
 let pcTab = 'pact', pcPick = null, pcRite = 0, pcFrom = '';
 function pcFolk() { return typeof WonderGear !== 'undefined' ? WonderGear.socialFolk : []; }
 function pcHearts(id) { if (Pact.isHero(id)) return 5; try { return WonderGear.heartsOf(S, id); } catch { return 0; } }
-// partners: her own other heroes first, then the AI adventurers (her Blossom Vow partner first)
+// partners: her own other heroes first, then the AI adventurers (her Two Wings partner first)
 // Her other heroes, each with the end of its (or this hero's) test in `until`: test heroes stay independent players until then.
 let pcParkedAt = 0, pcParkedV = {};
 function pcParked(i) { if (Date.now() - pcParkedAt > 1500) { pcParkedV = {}; pcParkedAt = Date.now(); } if (!(i in pcParkedV)) { try { const s = JSON.parse(localStorage.getItem(Heroes.slotKey(i)) || 'null'); pcParkedV[i] = s ? { test: s.test, p: s.pact?.p || null, du: s.pact?.du || null, sv: Pact.svip(s) } : null; } catch { pcParkedV[i] = null; } } return pcParkedV[i]; }
@@ -507,26 +507,26 @@ function pcDuoView() {
     <div class="pcd-side">${Pact.fstages.map((x, i) => `<span class="${i + 1 <= k ? 'on' : ''}"><b>+${Pact.sidePct[i + 1]}%</b><small>${x.name}</small></span>`).join('')}</div>
     <div class="pc-acts"><button class="pc-lilac" onclick="mirageOpen()">${denPlain}Twin Mirage</button></div></div>`;
 }
-function pcDuoClaim(i) { const g = Pact.duoClaim(S, i, Date.now(), pcDuoFriend()); if (!g) return; save(); showPact(); toast('+' + g.coin + ' Friendship Coins' + (g.crystal ? ' · +' + g.crystal + ' Heart Crystals' : '') + (g.mirShard ? ' · +' + g.mirShard + ' Mirage Shards' : '')); }
+function pcDuoClaim(i) { const g = Pact.duoClaim(S, i, Date.now(), pcDuoFriend()); if (!g) return; save(); showPact(); toast('+' + g.coin + ' Friendship Coins' + (g.crystal ? ' · +' + g.crystal + ' Aurora Crystals' : '') + (g.mirShard ? ' · +' + g.mirShard + ' Mirage Shards' : '')); }
 function pcSideLine() { const p = Pact.side(S); return p ? `Side by side with ${esc(pcName(pcMate(S.pact.p)))}: +${p}% gold and EXP` : ''; }
 function pcLeft(ms) { ms = Math.max(0, ms); const h = Math.floor(ms / 36e5), d = Math.floor(h / 24); return d ? d + 'd ' + (h % 24) + 'h' : h + 'h ' + Math.floor(ms % 36e5 / 6e4) + 'm'; }
 function pcBonusView() {
   const lv = Pact.lockLv(S), done = Pact.stagesDone(S), on = Pact.on(S), max = typeof Vow !== 'undefined' ? Vow.lockMax : 100;
   const rows = Pact.stages.map((n, i) => { const k = i + 1, p = Pact.stagePct(k), got = done >= k;
-    return `<div class="pc-stg ${got ? 'got' : ''}"><b>Love Lock of ${n}<small>Lv. ${k * 10}</small></b><span>ATK Bonus ${p}%</span><span>HP Bonus ${p}%</span><span>ARP Bonus ${p}%</span><span>DEF Bonus ${p}%</span>${got ? '<i>✓</i>' : ''}</div>`; }).join('');
+    return `<div class="pc-stg ${got ? 'got' : ''}"><b>Aether Globe of ${n}<small>Lv. ${k * 10}</small></b><span>ATK Bonus ${p}%</span><span>HP Bonus ${p}%</span><span>ARP Bonus ${p}%</span><span>DEF Bonus ${p}%</span>${got ? '<i>✓</i>' : ''}</div>`; }).join('');
   const own = Object.keys(Pact.outfits).filter(id => Pact.owns(S, id));
   const fk = Pact.fStage(S), sg = S.pact?.sg || 1;
   const fst = Pact.fstages.map((x, i) => { const k = i + 1, why = Pact.stageWhy(S, k), got = on && sg >= k, here = on && fk >= k;
-    return `<div class="pc-fst ${here ? 'here' : ''}"><b>${k}. ${x.name}</b><span>${k === 1 ? 'Make a friendship' : `Love Lock ${x.lock} · ${x.days} days together`}</span><span class="pc-tog">Together: All Stats +${x.all}%</span>
+    return `<div class="pc-fst ${here ? 'here' : ''}"><b>${k}. ${x.name}</b><span>${k === 1 ? 'Make a friendship' : `Aether Globe ${x.lock} · ${x.days} days together`}</span><span class="pc-tog">Together: All Stats +${x.all}%</span>
       ${x.outfit ? pcTile(x.outfit) : ''}${k > 1 ? (got ? '<i>✓</i>' : `<button class="pc-gold" ${why ? 'disabled' : ''} onclick="pcStage(${k})">${denPlain}Claim</button>`) : ''}</div>`; }).join('');
   return `<div class="pc-panel pc-bonus"><p class="pc-head">Friendship stage <b class="${on ? 'ok' : 'off'}">${on ? Pact.fstages[fk - 1].name : 'No friendship'}</b></p>${pcFamilyCard()}
-    <p class="pc-note">Stages grow with the Love Lock and your days together. Each one raises the Together bonus while the friendship holds, stages 3 and 4 bring a new outfit.</p>
+    <p class="pc-note">Stages grow with the Aether Globe and your days together. Each one raises the Together bonus while the friendship holds, stages 3 and 4 bring a new outfit.</p>
     <div class="pc-fsts">${fst}</div>
-    <p class="pc-head">Love Lock <b>${lv}/${max}</b> · Friendship Bonus <b class="${on ? 'ok' : 'off'}">${on ? 'Active' : 'Not active'}</b></p>
-    <p class="pc-note">Every 10 Love Lock levels finish a stage. Finished stages add their bonus while the friendship holds. Love Lock grows with Blossom Vow gifts and the rites.</p>
+    <p class="pc-head">Aether Globe <b>${lv}/${max}</b> · Friendship Bonus <b class="${on ? 'ok' : 'off'}">${on ? 'Active' : 'Not active'}</b></p>
+    <p class="pc-note">Every 10 Aether Globe levels finish a stage. Finished stages add their bonus while the friendship holds. Aether Globe grows with Two Wings gifts and the rites.</p>
     <div class="pc-stgs">${rows}</div>
     ${own.length ? `<p class="pc-head">Friendship outfits</p><div class="pc-outs">${own.map(id => { const st = Pact.outfitStats(id, Pact.copies(S, id)); return `<button onclick="pcOutfitCard('${id}')">${denPlain}${pcTile(id)}<span><b>${Pact.outfits[id].name} <small>T${Pact.copies(S, id)}</small></b><small>ATK +${st.attack} · HP +${fmt(st.health)} · DEF +${st.defense}</small></span></button>`; }).join('')}</div>` : ''}
-    <div class="pc-acts"><button class="pc-gold" onclick="go('vow')">${denPlain}Raise the Love Lock</button></div></div>`;
+    <div class="pc-acts"><button class="pc-gold" onclick="go('vow')">${denPlain}Raise the Aether Globe</button></div></div>`;
 }
 // Friendship Exchange (rules: Pact.send / offers / trade)
 let pcExSel = null, pcExN = 1;
@@ -731,13 +731,13 @@ function pcRules() {
     `Your own hero as friend: +${Pact.familyPct}% per hero, double coins. Outfits stay after a friendship ends. ${Pact.giveWhy()}.`);
 }
 function pcSteps() {
-  const st = [['Meet', 'Make friends and share hearts, or pick one of your own heroes.'], ['Choose a rite', 'Lantern Rite for Moon Pearls, Starlight or Moonlit Grand Rite for prisms.'], ['The ceremony', 'Lanterns rise and the friendship is sealed.'], ['Together', 'Friendship outfits, Love Lock stages, the friendship chest and the store.']];
+  const st = [['Meet', 'Make friends and share hearts, or pick one of your own heroes.'], ['Choose a rite', 'Lantern Rite for Moon Pearls, Starlight or Moonlit Grand Rite for prisms.'], ['The ceremony', 'Lanterns rise and the friendship is sealed.'], ['Together', 'Friendship outfits, Aether Globe stages, the friendship chest and the store.']];
   rulesPop(`<h3>How Friendship works</h3>${st.map(([a, b], i) => `<p><b>${i + 1}. ${a}</b><br>${b}</p>`).join('')}`);
 }
 function pcPartner() {
   const list = pcMates();
   popup(`<div class="pc-pop"><h3>Choose a partner</h3><p class="pc-note">Any adventurer you share ${Pact.needHearts} hearts with, or one of your own heroes.</p>${pcShutLine()}<div class="pc-list">${list.map(m => { const h = pcHearts(m.id), ok = Pact.canPartner(m.id, h);
-    return `<button class="${pcPick === m.id ? 'on' : ''} ${ok ? '' : 'dim'}" onclick="pcPick='${m.id}';$('#modal').close();showPact()">${denPlain}${pcFace(m)}<span><b>${esc(pcName(m))} ${Pact.isHero(m.id) ? '<small>your hero</small>' : '<small>AI</small>'}${S.vow?.partner === m.id ? ' · Blossom Vow' : ''}</b><small>${Pact.isHero(m.id) ? Heroes.cls(m.hero.cls).name + ' · Lv. ' + m.hero.lv : '♥'.repeat(Math.floor(h)) + '♡'.repeat(5 - Math.floor(h))}</small></span></button>`; }).join('')}</div></div>`);
+    return `<button class="${pcPick === m.id ? 'on' : ''} ${ok ? '' : 'dim'}" onclick="pcPick='${m.id}';$('#modal').close();showPact()">${denPlain}${pcFace(m)}<span><b>${esc(pcName(m))} ${Pact.isHero(m.id) ? '<small>your hero</small>' : '<small>AI</small>'}${S.vow?.partner === m.id ? ' · Two Wings' : ''}</b><small>${Pact.isHero(m.id) ? Heroes.cls(m.hero.cls).name + ' · Lv. ' + m.hero.lv : '♥'.repeat(Math.floor(h)) + '♡'.repeat(5 - Math.floor(h))}</small></span></button>`; }).join('')}</div></div>`);
   $('#modal')?.classList?.add('bw-pop', 'pc-mpop');
 }
 function pcDo() {
@@ -775,7 +775,7 @@ function pcFireworks(n, start = .5) {
 // what ending costs, said on the card itself and not behind the "?"
 function pcEndRows() {
   const v = S.pact || {}, lost = powerWithout({ pact: { ...v, p: null } }), open = [Pact.chestReady(S) && 'the friendship chest', Pact.annDue(S) > 0 && 'the anniversary gift', v.done?.length && v.fest === undefined && 'the Lantern Festival'].filter(Boolean);
-  return [['lose', `Friendship and Together bonus.${surePower(lost)}`], ...(open.length ? [['lose', `Not opened yet: ${open.join(', ')}.`]] : []), ['keep', 'Outfits, titles, coins, Love Lock. Warehouse items come back.'],
+  return [['lose', `Friendship and Together bonus.${surePower(lost)}`], ...(open.length ? [['lose', `Not opened yet: ${open.join(', ')}.`]] : []), ['keep', 'Outfits, titles, coins, Aether Globe. Warehouse items come back.'],
     ['know', `No waiting. A new friendship costs ${fmt(Pact.rites[0].cost.pearls)} Moon Pearls and starts at stage 1.`]];
 }
 function pcEndAsk() {
@@ -788,7 +788,7 @@ function pcEndAsk() {
 function pcEndRules() {
   const at = (id, c, r, n, w = 60, h = 60) => `<span style="display:block;width:${w}px;height:${h}px;background:url('${artPath(id)}') ${c > 1 ? (n % c) / (c - 1) * 100 : 0}% ${r > 1 ? Math.floor(n / c) / (r - 1) * 100 : 0}% / ${c * 100}% ${r * 100}% no-repeat"></span>`;
   howPop('Ending a friendship', [
-    [uiIcon('check'), 'You keep', 'Outfits, titles, coins and Love Lock.'],
+    [uiIcon('check'), 'You keep', 'Outfits, titles, coins and Aether Globe.'],
     [uiIcon('lock'), 'It stops', 'Bonuses, chests and gifts together.'],
     [at('comp-social-icons', 4, 3, 3), 'Warehouse comes back', 'Its items reach you by mail.']],
     'A new friendship can start at once.');

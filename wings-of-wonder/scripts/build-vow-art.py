@@ -1,59 +1,38 @@
 #!/usr/bin/env python3
-"""Blossom Vow art (image model, sources in scripts/art-source/vow/):
-  comp-vow-bg      blossom trees, red carpet and rose arch (768 x 1152), the backdrop of every tab
-  comp-vow-icons   atlas 4 x 2 of 192 px in the order of Vow.icons (src/vow.js): rose, ring, box, lock, crystal,
-                   bond point token, event badge, bouquet
-  comp-vow-icon    the event badge alone (160 px), home promo icon
-  comp-vow-badges  three winged rank emblems 1-3 (3 x 192 px)
-  comp-vow-nav     atlas 3 x 2 of 160 px: rings, scroll, pavilion, sword and rose, spyglass, gift (bottom nav, Ranking Reward)
-  comp-vow-shrine  blossom shrine of the Oath Ceremony (512 px)
-  comp-vow-couple  Reina and an original AI partner under the tree (Oath Witness, 900 x 600)
-Writes WebP into src/assets/generated and AVIF copies into scripts/hosting-art.
-
-    python3 scripts/build-vow-art.py
-"""
+"""Two Wings art (image model, sources in scripts/art-source/vow/; the treats and keepsakes are the user's idea, repainted in our style):
+  comp-vow-bg      the terrace under the wisteria tree with floating islands (1440 x 2160)
+  comp-vow-icons   atlas 4 x 2 of 256 px in the order of Vow.icons (src/vow.js): Star Candy, Moon Tea, Festival Basket, Aether Globe, Aurora Crystal, Wing Point, the pair's wings, paper bird
+  comp-vow-nav     atlas 3 x 2 of 256 px: wings, compass, balloon, basket, cage, acorn present
+  comp-vow-badges  the token in gold, silver and bronze for places 1-3 (3 x 256)
+  comp-vow-icon, left-vow (home icon)  the pair's wings;  comp-vow-shrine  the balloon (640)
+  yard-f-pairpearl / pairjar / pairbox  the keepsakes for her home
+signs.webp = 4 x 3 cells, treats.webp = 3 x 1, keepsakes.webp = 3 x 2.
+    python3 scripts/build-vow-art.py"""
 from pathlib import Path
-from PIL import Image
-SRC = Path('scripts/art-source/vow'); OUT = Path('src/assets/generated'); HOST = Path('scripts/hosting-art')
-
-
-def clean(im):
-    """Blank the colour under fully transparent pixels (smaller files)."""
-    im = im.convert('RGBA'); px = im.load()
-    for y in range(im.height):
-        for x in range(im.width):
-            if px[x, y][3] < 4: px[x, y] = (0, 0, 0, 0)
-    return im
-
-
-def cell(sheet, box, size, pad=.04):
-    """Cut one icon out of a sheet cell: tight box around its opaque pixels, centred on a square."""
-    c = sheet.crop(box); bb = c.getchannel('A').point(lambda a: 255 if a > 24 else 0).getbbox() or (0, 0, c.width, c.height)
-    c = c.crop(bb); side = int(max(c.size) * (1 + 2 * pad)); sq = Image.new('RGBA', (side, side))
-    sq.paste(c, ((side - c.width) // 2, (side - c.height) // 2)); return sq.resize((size, size), Image.Resampling.LANCZOS)
-
-
-def atlas(sheet, cols, rows, size):
-    w, h = sheet.width // cols, sheet.height // rows; out = Image.new('RGBA', (cols * size, rows * size))
-    for r in range(rows):
-        for c in range(cols): out.alpha_composite(cell(sheet, (c * w, r * h, (c + 1) * w, (r + 1) * h), size), (c * size, r * size))
+from PIL import Image, ImageEnhance
+import numpy as np
+from scipy import ndimage as nd
+ROOT = Path(__file__).resolve().parent.parent; SRC = ROOT / 'scripts/art-source/vow'; OUT = ROOT / 'src/assets/generated'
+def cells(name, c, r):
+    a = np.array(Image.open(SRC / name).convert('RGBA')); a[a[..., 3] < 40] = 0; im = Image.fromarray(a); w, h = im.width // c, im.height // r; out = []
+    for i in range(c * r):
+        a = np.array(im.crop((i % c * w, i // c * h, (i % c + 1) * w, (i // c + 1) * h))); l, n = nd.label(a[..., 3] > 60); s = nd.sum(l > 0, l, range(n + 1)); ys = nd.find_objects(l)
+        for j in range(1, n + 1):   # the tip of a neighbour that reaches over the edge of its cell
+            if s[j] < s.max() * .06 and (ys[j - 1][0].start < 3 or ys[j - 1][0].stop > h - 3): a[l == j] = 0
+        a[l == 0] = np.where((nd.binary_dilation(l > 0, iterations=3) & (a[..., 3] > 0))[l == 0][:, None], a[l == 0], 0); q = Image.fromarray(a); out.append(q.crop(q.getbbox()))
     return out
-
-
-def save(im, name, q=95, aq=36):
-    if im.mode == 'RGBA': im = clean(im)
-    im.save(OUT/f'{name}.webp', quality=q, method=6); im.save(HOST/f'{name}.avif', quality=aq)
-    print(name, im.size, (OUT/f'{name}.webp').stat().st_size, (HOST/f'{name}.avif').stat().st_size)
-
-
-icons = Image.open(SRC/'icons.webp').convert('RGBA')
-save(Image.open(SRC/'bg.webp').convert('RGB').resize((1024, 1536), Image.Resampling.LANCZOS), 'comp-vow-bg', 93, 34)
-save(atlas(icons, 4, 2, 192), 'comp-vow-icons')
-save(cell(icons, (768, 512, 1152, 1024), 160), 'comp-vow-icon')
-save(atlas(Image.open(SRC/'badges.webp').convert('RGBA'), 3, 1, 192), 'comp-vow-badges')
-save(atlas(Image.open(SRC/'nav.webp').convert('RGBA'), 3, 2, 160), 'comp-vow-nav')
-save(Image.open(SRC/'shrine.webp').convert('RGBA').resize((512, 512), Image.Resampling.LANCZOS), 'comp-vow-shrine')
-save(Image.open(SRC/'couple.webp').convert('RGB').resize((1536, 1024), Image.Resampling.LANCZOS), 'comp-vow-couple', 93, 34)
-# Oath Witness couple for every painted class (2026-11-30): the hero with an AI partner of the other sex.
-for art in ('male', 'rogue', 'pal', 'mage', 'summ'):
-    save(Image.open(SRC/'couples'/f'{art}.webp').convert('RGB').resize((1536, 1024), Image.Resampling.LANCZOS), f'vow-couple-{art}', 95, 40)
+def fit(im, w, h=0, k=.9):
+    h = h or w; s = min(w * k / im.width, h * k / im.height); q = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS); o = Image.new('RGBA', (w, h)); o.paste(q, ((w - q.width) // 2, (h - q.height) // 2)); return o
+def atlas(l, cols, n=256):
+    o = Image.new('RGBA', (cols * n, (len(l) + cols - 1) // cols * n))
+    for i, im in enumerate(l): o.paste(fit(im, n), (i % cols * n, i // cols * n))
+    return o
+def save(im, name): im.save(OUT / (name + '.webp'), quality=94, method=4); print(name, im.size, (OUT / (name + '.webp')).stat().st_size)
+sign, treat, keep = cells('signs.webp', 4, 3), cells('treats.webp', 3, 1), cells('keepsakes.webp', 3, 2)
+bg = Image.open(SRC / 'bg.webp').convert('RGB'); save(ImageEnhance.Color(bg.resize((1440, 2160), Image.LANCZOS)).enhance(.94), 'comp-vow-bg')
+save(atlas([*treat, keep[5], keep[3], sign[5], sign[6], sign[9]], 4), 'comp-vow-icons')
+save(atlas([sign[6], keep[4], sign[8], treat[2], sign[10], sign[11]], 3), 'comp-vow-nav')
+def tint(im, hue, sat, lum): a = np.array(im.convert('RGBA')).astype(float); g = a[..., :3].mean(2, keepdims=True); a[..., :3] = np.clip((g + (a[..., :3] - g) * sat) * np.array(hue) * lum, 0, 255); return Image.fromarray(a.astype('uint8'))
+save(atlas([sign[5], tint(sign[5], (.95, 1, 1.12), .35, 1.05), tint(sign[5], (1.1, .86, .74), .8, .92)], 3), 'comp-vow-badges')
+save(fit(sign[6], 256), 'comp-vow-icon'); save(fit(sign[6], 320, k=.98), 'left-vow'); save(fit(sign[8], 640, k=.98), 'comp-vow-shrine')
+for k, i in (('pearl', 0), ('jar', 1), ('box', 2)): save(keep[i], 'yard-f-pair' + k)

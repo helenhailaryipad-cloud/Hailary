@@ -7309,3 +7309,11 @@ layers above it moved. Toast, Herald and the online pill are centred by margins 
 ## Guardian Hunt lobby, tidied (2026-12-28)
 User photo without words (Lv. 54, lying iPad): the sixth round button was cut, the flame lay on the Roulette's picture, names ended in "...", a green pill with a big lock lay over "Necklace Amulet". Fixed (CSS "Guardian Hunt, a tidy lobby"); the lobby never opens on a Try-out
 already beaten today (`lobbyBest`): it lands on the hardest guardian she can fight now.
+
+## Two Wings instead of Blossom Vow (2026-12-28)
+User: the couple event becomes ours, once a week; the gifts are found in dungeons, "make sure there are enough of them"; she confirmed the trio Star Candy, Moon Tea, Festival Basket: "collect them in dungeons and give them to other players". Everything above about
+Blossom Vow, roses, rings, boxes, oaths, the couple, partners of the other sex, the parade and two-day periods is outdated; code ids stay (`Vow`, `S.vow`, `src/vow.js`, gifts `rose` / `ring` / `box` / `crystal` / `lock`).
+- Every Saturday (UTC), plus 28 and 29 Dec 2026 to try it out (`Vow.weekday`, `Vow.extra`). Any friend may be the pair, man or woman: friendship, never a wedding. On the other days the room shows the last ranking and says when it opens; found treats are kept.
+- The first 20 FOUGHT dungeon wins of the day bring a treat: Star Candy every win, Moon Tea every 4th, Festival Basket at 10 and 20 (`dropEvery`, `vowDrop`, `vowWin`): Guardian Hunt, material dungeons, EXP Forest, chest and arch halls, Treasure Gallop. Sweeps bring none.
+- Goals of the Day give keepsakes for her home (`Yard.furn` with `pair`): Sky Pearl 1,200, Firefly Jar 4,800, Melody Box 12,500 points, up to three of each. The Aether Globe (Love Lock before) keeps its level and stats. No showpiece, no power prize for the ranking.
+- Pictures are our own (the ChatGPT sheets she sent were only the idea): `art-source/vow/{bg,signs,treats,keepsakes}.webp`, `scripts/build-vow-art.py`. A new room whose bottom bar draws icons as CSS backgrounds: add its class to the list in `markSpot`, else the flame stands in the button's corner.
