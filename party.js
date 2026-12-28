@@ -503,7 +503,7 @@ function partyRankPop() {
 function partyRewardsPop() {
   const v = S.party, rank = Party.rankOf(v.best, v.bestAt, v.period);
   popup(`<h2>Personal rewards</h2><div class="pp-packs">${Party.ranks.map(t => `<div class="pp-pack"><div><b>No.${t.from}${t.to > t.from ? '~' + t.to : ''}</b><small>Best score at least ${fmt(t.min)}</small></div><div class="pp-gl">${partyGifts(t.give)}</div></div>`).join('')}</div>
-   <p class="pp-total">My Rank: <b>${rank || 'None'}</b> · My Point: <b>${fmt(v.best)}</b></p><p class="pp-p">Sent to the bag automatically when the event ends (in ${partyClock(Party.ends(v.period) - Date.now())}).</p>`);
+   <p class="pp-total">My Rank: <b>${rank || 'None'}</b> · My Points: <b>${fmt(v.best)}</b></p><p class="pp-p">Sent to the bag automatically when the event ends (in ${partyClock(Party.ends(v.period) - Date.now())}).</p>`);
 }
 let partyAchTab = 'ach';
 function partyAchPop(tab = partyAchTab) {
