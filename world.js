@@ -86,9 +86,10 @@ function inviteBot(id){if(!ADVENTURERS.some(b=>b.id===id))return;activeAlly=id;$
 let lobbyDungeon='',lobbyTier=0;
 // Tier label of Guardian Hunt (T1 / T2 kept, user 2026-12-10).
 const dgTier=t=>'T'+t;
-// Coming (back) to the hunt: never stay on a Try-out already beaten today, and move on when a harder guardian has opened since.
+// Coming (back) to the hunt: never stay on a Try-out already beaten today, and move on when a harder guardian has opened since. A lower
+// tier than her own was chosen on purpose (user 2026-12-27: Lv. 850 = T18, but she hunts T15 for that tier's gear): it stays.
 let lobbyLv=0;
-function lobbyFresh(){const d=DUNGEONS.find(x=>x.id===lobbyDungeon);if(d&&(level()!==lobbyLv&&DUNGEONS.some(x=>x.recommended>lobbyLv&&x.recommended<=level())||WonderGear.bossTryout(d.id)&&WonderAdventure.tryoutDone(S,d.tier)))lobbyDungeon='';lobbyLv=level()}
+function lobbyFresh(){const d=DUNGEONS.find(x=>x.id===lobbyDungeon);const own=d&&d.tier<Math.min(WonderGear.maxTier||31,1+Math.floor(lobbyLv/50));if(d&&(!own&&level()!==lobbyLv&&DUNGEONS.some(x=>x.recommended>lobbyLv&&x.recommended<=level())||WonderGear.bossTryout(d.id)&&WonderAdventure.tryoutDone(S,d.tier)))lobbyDungeon='';lobbyLv=level()}
 function lobbyPick(id){const d=DUNGEONS.find(d=>d.id===id);if(!d)return;lobbyDungeon=id;lobbyTier=d.tier;dungeonLobby()}
 function lobbyTierPick(tier){const list=DUNGEONS.filter(d=>d.tier===tier);if(!list.length)return;lobbyTier=tier;
  // Land on the hardest guardian of that tier Reina can already enter, or its first one.
@@ -114,7 +115,7 @@ function dungeonLobby(){clearInterval(worldTimer);
    <img class="rl-boss" src="${art(d)}" alt="${d.boss}" onclick="inspectBoss('${d.id}')">
    <div class="rl-head"><h2>${dgTier(d.tier)} ${d.boss}</h2><p>Recommended level: <b class="${locked?'low':'ok'}">${d.recommended}</b>${locked?` · you are Lv. ${level()}`:''}</p></div>
    <div class="rl-side">${side(uiIcon('quests'),'Boss Info',`inspectBoss('${d.id}');huntPopLight()`)}${side(uiIcon('gold'),'Boss Roulette','openBossWheel()',a.pending||'')}${side(uiIcon('check'),'Quests',"go('quests')",ready||'')}${side(ally?portrait(ally.id):uiIcon('party'),ally?ally.name.split(' ')[0]:'Party',"partyPick()")}${side(uiIcon('exp'),'EXP Trial',"go('expLobby')",level()>=1500?'':WonderProgress.entries(S).left||'')}${typeof AllyHelp!=='undefined'?side(allyBadgeIcon(),'Ally Help',"allyHelpOpen('board','dungeons')",AllyHelp.due(S)?AllyHelp.paidLeft(S):''):''}</div>
-   <aside class="rl-rew">${first?'<i class="rl-shared x2">First clear</i>':'<i class="rl-shared" role="button" onclick="dungeonLoot()">Drops ›</i>'}<h3>Rewards</h3><div class="rl-rscroll">${tile(uiIcon('equipment'),WonderGear.bossDropCount,'Gear '+WonderGear.bossGearLabel(S),'#e08a40')}${tile(uiIcon('gold'),fmt(d.gold+first),'Gold')}${tile(uiIcon('enhance'),loot.stone,'Crystals','#5ac8c0')}${tile(uiIcon('star'),loot.shard,'Star shards','#6a8ef0')}${tile(uiIcon('gem'),loot.gem,'Gems','#e05a8a')}${tile(uiIcon('craft'),loot.essence,'Essence','#8a6af0')}${tile(uiIcon('exp'),xpFmt(d.xp),'XP','#5ab84a')}</div><button class="rl-rare" onclick="dungeonLoot()">${denPlain}Rare ›</button></aside>
+   <aside class="rl-rew">${first?'<i class="rl-shared x2">First clear</i>':'<i class="rl-shared" role="button" onclick="dungeonLoot()">Drops ›</i>'}<h3>Rewards</h3><div class="rl-rscroll">${tile(uiIcon('equipment'),WonderGear.bossGearLabel(d.id)+'×'+WonderGear.bossDropCount,'Gear '+WonderGear.bossGearLabel(d.id),'#e08a40')}${tile(uiIcon('gold'),fmt(d.gold+first),'Gold')}${tile(uiIcon('enhance'),loot.stone,'Crystals','#5ac8c0')}${tile(uiIcon('star'),loot.shard,'Star shards','#6a8ef0')}${tile(uiIcon('gem'),loot.gem,'Gems','#e05a8a')}${tile(uiIcon('craft'),loot.essence,'Essence','#8a6af0')}${tile(uiIcon('exp'),xpFmt(d.xp),'XP','#5ab84a')}</div><button class="rl-rare" onclick="dungeonLoot()">${denPlain}Rare ›</button></aside>
    <p class="rl-place">${d.name} · ${mechanic}</p>
   </div>
   <div class="rl-panel">
