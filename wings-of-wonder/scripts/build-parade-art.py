@@ -10,6 +10,8 @@ for n, w in (('wide', 2400), ('tall', 1600)):
     im = Image.open(SRC / f'{n}.webp').convert('RGB'); im = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS); im.save(OUT / f'parade-{n}.webp', quality=88, method=6)
 ship = clean(Image.open(SRC / 'ship.webp').convert('RGBA')); W, H = ship.size; b = box(ship); ship = ship.crop(b); print('ship', b, ship.size)
 ship.save(OUT / 'parade-ship.webp', quality=90, method=6)
+up = Image.open(SRC / 'ship-tall.webp').convert('RGBA'); b = up.getchannel('A').point(lambda v: 255 if v > 24 else 0).getbbox(); up = up.crop(b); print('ship-tall', b, up.size, up.width / up.height)   # the short ship of an upright screen: seen whole (PRD_SHIP in parade.js)
+up.resize((1640, round(up.height * 1640 / up.width)), Image.LANCZOS).save(OUT / 'parade-shiptall.webp', quality=88, method=6)
 sheet = clean(Image.open(SRC / 'lanterns.webp').convert('RGBA')); C = 384; out = Image.new('RGBA', (C * 4, C)); h = sheet.width // 2
 for i in range(4):
     c = sheet.crop((i % 2 * h, i // 2 * h, i % 2 * h + h, i // 2 * h + h)); c = c.crop(box(c)); k = min(368 / c.width, 372 / c.height); c = c.resize((round(c.width * k), round(c.height * k)), Image.LANCZOS)
