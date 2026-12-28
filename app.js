@@ -871,6 +871,7 @@ function ensureWardrobeCatalog(){
  // parts it hides. Neck, wrists, hands and legs need no clip paths.
  for(const [id] of fittingDresses)
   WonderWardrobe.register({id:'dress:'+id,kind:'dress',frame:[500,800],bodyErase:'fit-control-'+id+'-erase',layers:[{slot:'garmentFront',asset:'fit-control-'+id}]});
+ for(const id of ['win1','win2','win3'])WonderWardrobe.register({id:'dress:'+id,kind:'dress',frame:[500,800],bodyErase:'fit-control-'+id+'-erase',layers:[{slot:'garmentFront',asset:'fit-control-'+id}]});   // the best pairs on the ship (parade.js), never in the shop
  WonderWardrobe.register({id:'dress:swim',kind:'dress',frame:[500,800],bodyErase:'fit-control-swim-erase',layers:[{slot:'garmentFront',asset:'fit-control-swim'}]});
  // Hair tails render behind the same body; cap and face-framing strands render last.
  const hairFront='M0 0 H500 V154 H285 V195 H262 V154 H220 V204 H194 V154 H0 Z';
@@ -1040,6 +1041,7 @@ function styleImage(url){
 // Every standing Reina uses the same complete body, including its head.
 function fittedDressId(id){
   if(id==='moonblossom')return 'frostlace';
+  if(/^win[123]$/.test(id))return id;   // the clothes of the best three pairs (parade.js)
   if(id==='swim')return 'swim';   // Moonpool Springs swimsuit (gathering.js), never in the shop
   const [plain,dyed]=Dyes.split(id);if(dyed)return fittingDresses.some(([key])=>key===plain)&&Dyes.list[dyed]?id:fittedDressId(plain);   // a dyed gown: "<gown>_<dye>"
   return fittingDresses.some(([key])=>key===id)?id:'grove';
