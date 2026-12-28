@@ -7283,3 +7283,12 @@ User: "the chat must always be the same window everywhere, from the main menu to
 - `fightDock()` (bgfight.js) = the home dock in Guardian Hunt and Cloud War (the two fights that go on without her): Pet, Companion, Skin, Upgrade, Bag, Fashion, Forge; `go()` hands the fight over, the tag at the cross brings her back. It replaced the two icons Bag / Upgrade (no duplicates).
 - `STRIKE_LEAST` (world.js): a blow that lands costs at least a share of her health whatever shield and defence she has (stage and chest halls 7.5 / 13%, war 6 / 11, guardians of her level 5 / 9, weaker ones by the 4th power of level / level), never below `STRIKE_KEEP` 40%, so it decides no fight.
   Measured at Lv. 720 and 882: Challenge 2-4% -> 19-24% lost, material dungeons 1-6 -> 21-34, chest halls 4 -> 15, own guardians ~45 as before, wins unchanged. Treasure Gallop's boss takes ~15% a hit too (a bar over her head).
+
+## The hall of six arches: Solo Sanctum (2026-12-28)
+User (photo of Solo Sanctum circled): "I went in, she killed something fast and that was it; Rage 30 and out, not right. Think of closed windows, five or six arches, the bosses jump out of them, not that huge; you choose which one, beat him, 23 Rage, run to the next; no time limit, until she has used her 100".
+The old run there was a picture of a fight (1.7 s, nobody struck). `src/arches.js` (`Arches` = `Gallop` with its own numbers, functions `arc*`, CSS `.arc-*`), a gear hall with `arches: true` in realms.js; so far only Solo Sanctum.
+- Six gates (the gates of the chest halls) around a quiet marble floor (`chh-arches`, `build-chest-art.py`, inside the version; `cover-castle-v2` left it for that). Every gate shows its Rage (18 ... 33, shuffled every run). A tap: she rides there on her mount, the boss jumps out,
+  ~6 s, she loses health (kept for the whole run, never beaten), throws can be avoided. No clock.
+- Every boss pays the same quarter of what one run paid before (`total`, `part`; first time twice, Merge as before), so small Rage first = five bosses, big first = four: a little choice of her own. Entry used with the first beaten boss; everything is paid at once. ~35 s a run.
+- If she likes it: the other halls that still use the picture of a fight (`realmRunView`: Moonless Deep, Spirit Pet Haven, Starwoven, Wildtotem, Runebound, Mirage, Wildheart, Dawnmind, Wyrmsoul and the resource realms), each with its own floor and foes.
+- The level of a locked hall stands on its red line in the strip, it no longer covers the name.

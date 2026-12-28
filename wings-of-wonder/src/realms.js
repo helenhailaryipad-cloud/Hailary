@@ -30,7 +30,7 @@ const Realms = {
     // (`gearLv`, level decides, not power); `free` entries a day. Solo Sanctum is personal: one boss a run, no respawn
     // timers, its whole reward every run (better quality odds). Moonless Deep drops Necklaces & Amulets, Starwoven Labyrinth
     // set stones of the tier, Runebound Vault Titan rune caskets, Dawnmind Ruins dream reliquaries.
-    { id: 'solo', name: 'Solo Sanctum', gives: 'High drop rate', gear: true, lv: 52, free: 5, personal: true, prefix: 'Lone',
+    { id: 'solo', name: 'Solo Sanctum', gives: 'High drop rate', gear: true, lv: 52, free: 5, personal: true, arches: true, prefix: 'Lone',
       ranks: [[1, .5], [10, .22], [2, .28]], reward: f => ({ gold: 600 + 150 * f, gear: 2, items: { chest1: 1 } }) },
     { id: 'deep', name: 'Moonless Deep', gives: 'Necklace & Amulet', gear: true, lv: 105, free: 3, prefix: 'Abyssal', slots: ['necklace', 'amulet'],
       ranks: [[1, .72], [10, .12], [2, .16]], reward: f => ({ gold: 500 + 120 * f, gear: 4 }) },
@@ -201,7 +201,7 @@ const Realms = {
       && (v.beat === undefined || obj(v.beat) && Object.entries(v.beat).every(([id, x]) => !!Realms.get(id) && obj(x) && Object.entries(x).every(([f, m]) => /^\d+$/.test(f) && +f >= 1 && +f <= Realms.floorsOf(id) && int(m) && m <= 15)))
       && nested(v.dead, ([k, t]) => /^\d+\.[0-3]$/.test(k) && Number.isFinite(t) && t >= 0 && t <= 1e15)
       && (v.focus === undefined || Array.isArray(v.focus) && v.focus.length <= Realms.focusMax && v.focus.every(k => typeof k === 'string' && /^[a-z]+:\d+\.[0-3]$/.test(k) && !!Realms.get(k.split(':')[0])))
-      && (v.log === undefined || Array.isArray(v.log) && v.log.length <= Realms.logMax && v.log.every(e => obj(e) && Number.isFinite(e.t) && !!Realms.get(e.id) && int(e.f) && e.f <= Realms.floorsOf(e.id) && int(e.k) && e.k <= 4 && int(e.m) && e.m <= 99 && rew(e.r))));
+      && (v.log === undefined || Array.isArray(v.log) && v.log.length <= Realms.logMax && v.log.every(e => obj(e) && Number.isFinite(e.t) && !!Realms.get(e.id) && int(e.f) && e.f <= Realms.floorsOf(e.id) && int(e.k) && e.k <= 6 && int(e.m) && e.m <= 99 && rew(e.r))));
   },
 };
 globalThis.Realms = Realms;
@@ -271,15 +271,15 @@ function showRealm(id) {
     <div class="rl-head"><h2>${gear ? 'T' + f + ' ' : ''}${B.name}</h2><p>${gear ? `Recommended Level: <b class="${ok ? 'ok' : 'low'}">${B.lv}</b>` : `Recommended Power: <b class="${ok ? 'ok' : 'low'}">${typeof gldPower === 'function' ? gldPower(B.need) : fmt(B.need)}</b>`}</p></div>
     <div class="rl-side">${side(uiIcon('quests'), 'Boss Stats', `realmStats('${id}')`)}${side(uiIcon('equipment'), 'Loot Records', `realmLoot('${id}')`)}${side(uiIcon('attack'), 'Killing Log', `realmLog('${id}')`)}</div>
     <aside class="rl-rew"><i class="rl-shared ${rooms ? '' : beat ? '' : 'x2'}">${rooms ? 'One run' : R.personal ? (beat ? 'Guaranteed' : 'First ×2') : beat ? 'Per defeat' : 'First ×2'}</i><h3>Rewards</h3>${rlLines(rooms ? ChestHall.total(S, id, f, Math.max(1, ChestHall.open(S, f))) : part).map(x => `<span class="rl-rt" style="--rarity:${x.hue}" title="${x.name}">${x.icon}<b>${fmt(x.n)}</b></span>`).join('')}</aside>
-    ${lock || rooms ? '' : `<label class="rl-focus"><input type="checkbox" ${foc ? 'checked' : ''} onchange="realmFocus('${id}')"><span>Focus</span></label>`}
+    ${lock || rooms || R.arches ? '' : `<label class="rl-focus"><input type="checkbox" ${foc ? 'checked' : ''} onchange="realmFocus('${id}')"><span>Focus</span></label>`}
    </div>
    <div class="rl-panel">
     <div class="rl-floors">${floors}</div>
     <div class="rl-cards ${rooms ? 'three' : ''}">${cards}</div>
-    <div class="rl-line"><span>${rooms ? 'Beat the boss, collect the chests, run on' : R.personal ? '⚔&#xFE0E; Personal boss · one fight a run' : `${uiIcon('party')} Adventurers here: <b>${Realms.crowd(id, now)}</b> <small>AI</small>`}</span>
+    <div class="rl-line"><span>${rooms ? 'Beat the boss, collect the chests, run on' : R.arches ? 'Six arches, you choose who comes out' : `${uiIcon('party')} Adventurers here: <b>${Realms.crowd(id, now)}</b> <small>AI</small>`}</span>
      <span>◆ Entries: <i class="rl-cnt"><b class="${left ? '' : 'none'}">${left}</b>/${tot}</i><button class="rl-plus" onclick="realmNotice('${id}')" aria-label="More entries">${denPlain}+</button>${R.paid && (v.bought[id] || 0) < Realms.paidMax ? `<small class="rl-price"><img src="${artPath('ui-pearl')}" alt="">${fmt(Realms.price(S, id))}</small>` : ''}</span>
      ${rooms ? '' : `<span class="rl-merge">Merge<button onclick="realmMergeStep(-1)" ${realmMerge > 1 ? '' : 'disabled'}>${denPlain}−</button><b>${realmMerge}</b><button onclick="realmMergeStep(1)" ${realmMerge < left ? '' : 'disabled'}>${denPlain}+</button></span>`}</div>
-    <div class="rl-act"><span></span>${goBtn}${rooms ? '<span></span>' : `<button class="rl-sweep" ${best ? '' : 'disabled'} onclick="realmSweep('${id}')">${denPlain}<i>${uiIcon('attack')}</i><span>Sweep${best ? ' ' + rlF(id, best) : ''}</span></button>`}<button class="rl-help" onclick="${rooms ? 'chhRules()' : 'realmRules()'}" aria-label="Rules">${denPlain}?</button></div>
+    <div class="rl-act"><span></span>${goBtn}${rooms ? '<span></span>' : `<button class="rl-sweep" ${best ? '' : 'disabled'} onclick="realmSweep('${id}')">${denPlain}<i>${uiIcon('attack')}</i><span>Sweep${best ? ' ' + rlF(id, best) : ''}</span></button>`}<button class="rl-help" onclick="${rooms ? 'chhRules()' : R.arches ? 'arcRules()' : 'realmRules()'}" aria-label="Rules">${denPlain}?</button></div>
    </div>
    <div class="rl-strip">${strip}</div>
   </section>`;
@@ -309,7 +309,7 @@ function realmStats(id) {
   const B = Realms.boss(id, realmFloor, realmBoss), mask = Realms.mask(S, id, realmFloor), first = !(mask & (1 << realmBoss));
   rlPop(`<h2>${B.name}</h2><p class="rl-sub">${Realms.get(id).name} · ${rlF(id, realmFloor)} · Lv. ${B.lv}</p>
    <div class="rl-statgrid"><span>HP<b>${fmt(WonderScale.foe(B.lv, 1, 30).hp)}</b></span><span>ATK<b>${fmt(Math.round(WonderScale.at(B.lv, 'atk')))}</b></span><span>DEF<b>${fmt(Math.round(WonderScale.at(B.lv, 'def')))}</b></span><span>Recommended<b>${fmt(B.need)}</b></span></div>
-   <p>${Realms.get(id).personal ? 'A personal boss: always ready, one fight a run.' : `Respawns ${Realms.respawnMs / 6e4} min after it falls. Each defeat fills Rage by ${Realms.rage}.`}</p>
+   <p>${Realms.get(id).arches ? 'He and five others wait behind the arches.' : `Respawns ${Realms.respawnMs / 6e4} min after it falls. Each defeat fills Rage by ${Realms.rage}.`}</p>
    <h3>Drops${first ? ' (first defeat ×2)' : ''}</h3><div class="bag-gains">${rlGains(first ? Realms.double(Realms.part(id, realmFloor, realmBoss)) : Realms.part(id, realmFloor, realmBoss))}</div>`);
 }
 function realmLoot(id) {
@@ -342,6 +342,7 @@ function rlLower(id, f, power) {
 function realmGo(id) {
   const f = realmFloor, power = stats().power;
   if (Realms.get(id).rooms) return chhStart(id, f);
+  if (Realms.get(id).arches) return arcStart(id, f, realmBoss, realmMerge);
   if (Realms.left(S, id) < 1) return realmNotice(id);
   const out = Realms.run(S, id, f, realmBoss, power, realmMerge); if (!out) return showRealm(id);
   if (!out.win) {
