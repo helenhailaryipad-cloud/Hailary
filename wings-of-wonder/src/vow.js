@@ -18,10 +18,9 @@ const Vow = {
   lockStats: { attack: 12, health: 120, defense: 6 },
   expBuff: 15, dropDaily: 20, dropEvery: { rose: 1, ring: 4, box: 10 },   // every win a candy, every 4th a tea, the 10th and 20th a basket: about 8 wins = half of the day's goals, 20 = all
   venueSecs: 25, venueDaily: 6, venueCeremony: 12,
-  // keep: a thing for her home (Yard.furn), up to three of each, then `keepElse` instead
-  keepElse: { rose: 2 },
-  goals: [{ at: 480, give: { rose: 3, exp1: 2, gold1: 1 } }, { at: 1200, keep: 'pairpearl', give: { ring: 1, chest1: 2, stonebag: 2 } },
-    { at: 4800, keep: 'pairjar', give: { rose: 2, ring: 2, chest2: 1, shardbag: 2 } }, { at: 12500, keep: 'pairbox', give: { ring: 1, box: 1, chest3: 1, gembox: 2 } }],
+  // things that are used up only: no furniture here (user: "every week three presents for the home just like that")
+  goals: [{ at: 480, give: { rose: 3, exp1: 2, gold1: 1 } }, { at: 1200, give: { ring: 1, chest1: 2, stonebag: 2 } },
+    { at: 4800, give: { rose: 2, ring: 2, chest2: 1, shardbag: 2 } }, { at: 12500, give: { ring: 1, box: 1, chest3: 1, gembox: 2 } }],
   ranks: [{ from: 1, to: 1, give: { ring: 2, box: 2, chest3: 2, exp2: 3 } }, { from: 2, to: 3, give: { ring: 1, box: 1, chest3: 1, exp2: 2 } },
     { from: 4, to: 10, give: { rose: 2, ring: 2, chest2: 2, exp2: 1 } }, { from: 11, to: 20, give: { rose: 2, ring: 1, chest2: 1, exp1: 3 } }],
   part: { give: { rose: 4 } },
@@ -193,11 +192,9 @@ function vowState() {
     if (typeof toast === 'function') toast('Two Wings reward (' + label + ') sent by mail');
     if (due.rank === 1 && typeof titleGrant === 'function') titleGrant('sweetheart');
   }
-  for (const g of late) { vowPay(g.give); vowKeep(g.keep); }
+  for (const g of late) { vowPay(g.give); }
   return v;
 }
-// a keepsake for her home; three of a kind are enough
-function vowKeep(id) { if (!id || typeof Yard === 'undefined') return ''; const y = Yard.state(S, Date.now(), typeof ydFolk === 'function' ? ydFolk() : undefined); if ((y.own[id] || 0) >= Yard.copies) { vowPay(Vow.keepElse); return ''; } y.own[id] = (y.own[id] || 0) + 1; return id; }
 function vowPay(give) { const rest = Vow.take(S.vow, give); for (const [k, n] of Object.entries(rest)) { if (k === 'gold') S.gold += n; else WonderGear.bagAdd(S, k, n); } }
 function vowStop() { clearInterval(vowTimer); vowTimer = 0; if (vowVenue) { clearInterval(vowVenue.timer); vowVenue = null; } }
 function vowTick() {
@@ -242,17 +239,16 @@ function vowMain(v) {
    <div class="vw-cta"><button class="vw-big" onclick="vowFindPop()">${denPlain}${v.partner ? 'With ' + esc(vwName(v.partner)) : 'Find a Friend'}${v.partner || !open ? '' : '<em></em>'}</button><button class="vw-big" onclick="vowSendPop()">${denPlain}Send a Gift</button></div>${vowSubTabs()}`;
   $('#main').innerHTML = vowChrome('Two Wings', 'One wing is yours, one is your friend’s', body);
 }
-const vwKeepTile = id => id ? `<span class="vw-tile keep" title="${Yard.furn[id].name}, for your home"><img src="${artPath('yard-f-' + id)}" alt=""></span>` : '';
 function vowGoal(v) {
   const sc = Vow.score(v), now = Date.now(), open = Vow.open(now), closed = Vow.closed(now);
   const rows = Vow.goals.map((g, i) => { const got = v.goal.includes(i), ok = sc >= g.at;
     const btn = got ? '<span class="vw-stamp done">Claimed</span>' : ok ? `<button class="vw-claim" onclick="vowClaimGoal(${i})">${denPlain}Claim</button>` : closed && open ? '<span class="vw-stamp miss">Next time</span>' : `<span class="vw-prog">${fmt(sc)}/${fmt(g.at)}</span>`;
-    return `<div class="vw-card"><h3>${fmt(g.at)} Wing Points${g.keep ? ` <small>· ${Yard.furn[g.keep].name} for your home</small>` : ''}</h3><div class="vw-cbody"><div class="vw-tiles">${vwKeepTile(g.keep)}${vwTiles(g.give)}</div>${btn}</div></div>`; }).join('');
+    return `<div class="vw-card"><h3>${fmt(g.at)} Wing Points</h3><div class="vw-cbody"><div class="vw-tiles">${vwTiles(g.give)}</div>${btn}</div></div>`; }).join('');
   $('#main').innerHTML = vowChrome('Goals of the Day', 'Your points and your friend’s together', `<div class="vw-cards">${rows}</div>`);
 }
 function vowClaimGoal(i) {
-  const g = Vow.claimGoal(S.vow, i); if (!g) return; vowPay(g.give); const k = vowKeep(g.keep); save(); showVow(); bagArtVars?.();
-  resultShow({ win: true, title: 'Goal reached!', kicker: fmt(g.at) + ' Wing Points', stars: null, body: `${k ? `<div class="yd-pop"><img class="big" src="${artPath('yard-f-' + k)}" alt=""><p><b>${Yard.furn[k].name}</b> for your home.</p></div>` : ''}<div class="vw-tiles vw-res">${vwTiles(g.give)}${g.keep && !k ? vwTiles(Vow.keepElse) : ''}</div>`, buttons: [['Lovely', 'gold', '']] });
+  const g = Vow.claimGoal(S.vow, i); if (!g) return; vowPay(g.give); save(); showVow(); bagArtVars?.();
+  resultShow({ win: true, title: 'Goal reached!', kicker: fmt(g.at) + ' Wing Points', stars: null, body: `<div class="vw-tiles vw-res">${vwTiles(g.give)}</div>`, buttons: [['Lovely', 'gold', '']] });
 }
 function vowCeremony(v) {
   const open = Vow.open(), rows = Vow.packs.map((p, i) => { const left = Vow.left(v, p.id);
