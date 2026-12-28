@@ -5,15 +5,15 @@
 // Every arch shows the Rage it costs, every boss pays the same, so the small ones first = five bosses instead of four. The entry is used when the first boss falls; every boss is paid at once.
 const Arches = Object.assign(Object.create(Gallop), {
   rages: [18, 22, 24, 27, 30, 33],                    // together 154: always four or five bosses until 100
-  // feet of the six gates in shares of the field, and where the boss lands (towards the middle)
-  spots: [[.12, .68], [.13, .34], [.355, .13], [.645, .13], [.87, .34], [.88, .68]],
+  // feet of the six gates in shares of the field: all along the edges (user drew it: against the walls, the middle stays free for the fight); the boss lands towards the middle
+  spots: [[.03, .76], [.03, .37], [.22, .03], [.78, .03], [.97, .37], [.97, .76]],
   walk: .75, blow: 2.2, first: .55, hurt: .045, keepHer: .2, need: 13,
   on: id => !!globalThis.Realms?.get(id)?.arches,
   hall(w, h, foes, soft = 1, rng = Math.random) {
     const g = this.create(w, h, rng), l = [...this.rages]; for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; }
     g.B = Math.min(g.B, w * .33); g.G = Math.min(g.B * 1.3, w * .29); g.x = w * .5; g.y = h * .66; g.rage = 0; g.n = 0; g.her = 1; g.goal = -1; g.soft = soft; g.gates = l.map((rage, i) => ({ i, rage, foe: foes[i], sx: this.spots[i][0], sy: this.spots[i][1], done: 0 })); this.place(g); return g;
   },
-  place(g) { for (const a of g.gates) { a.x = a.sx * g.w; a.y = a.sy * g.h; const dx = g.w * .5 - a.x, dy = g.h * .58 - a.y, d = Math.hypot(dx, dy) || 1, k = g.B * (a.sy < .2 ? .95 : .85); a.bx = a.x + dx / d * k; a.by = a.y + Math.max(dy / d * k, g.B * .12); } },
+  place(g) { for (const a of g.gates) { a.x = a.sx * g.w; a.y = a.sy * g.h; const dx = g.w * .5 - a.x, dy = g.h * .58 - a.y, d = Math.hypot(dx, dy) || 1, k = g.B * 1.3; a.bx = a.x + dx / d * k; a.by = a.y + Math.max(dy / d * k, g.B * .12); } },
   // where she stands to fight the boss of a gate: a little below him, on the side with more room, never on another gate
   stand(g, a) { const s = a.bx < g.w * .5 ? 1 : -1; return [Math.max(0, Math.min(g.w, a.bx + s * g.B * (g.w > 520 ? 1.3 : .95))), Math.min(g.h, a.by + g.B * (g.w > 520 ? .55 : .72))]; },
   over(g) { return g.rage >= 100 || g.gates.every(a => a.done); },

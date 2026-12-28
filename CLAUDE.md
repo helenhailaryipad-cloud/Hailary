@@ -7290,6 +7290,7 @@ The old run there was a picture of a fight (1.7 s, nobody struck). `src/arches.j
 - Six gates (the gates of the chest halls) around a quiet marble floor (`chh-arches`, `build-chest-art.py`, inside the version; `cover-castle-v2` left it for that). Every gate shows its Rage (18 ... 33, shuffled every run). A tap: she rides there on her mount, the boss jumps out,
   ~6 s, she loses health (kept for the whole run, never beaten), throws can be avoided. No clock.
 - Every boss pays the same quarter of what one run paid before (`total`, `part`; first time twice, Merge as before), so small Rage first = five bosses, big first = four: a little choice of her own. Entry used with the first beaten boss; everything is paid at once. ~35 s a run.
+- The gates stand all along the edges, against the flower walls (she drew it on a screenshot, same day): the middle of the floor stays free for the fight; the boss jumps out towards the middle (`spots`, `place`).
 - If she likes it: the other halls that still use the picture of a fight (`realmRunView`: Moonless Deep, Spirit Pet Haven, Starwoven, Wildtotem, Runebound, Mirage, Wildheart, Dawnmind, Wyrmsoul and the resource realms), each with its own floor and foes.
 - The level of a locked hall stands on its red line in the strip, it no longer covers the name.
 
