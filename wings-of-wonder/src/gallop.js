@@ -3,8 +3,8 @@
 // chests, small and big ones, first the blue, then golden or another colour, against the clock: the more you collected the better. No super rewards. And at the end a boss."
 // She rides her own mount over a meadow (finger = where to ride): a minute, first blue chests, then golden, then violet (`ends`). Few chests, each worth the wait (user: "22 are too many"). She stops beside a chest and a violet ring on the grass fills
 // around it, then it opens and pays at once (`loot`): a small one a little of its colour, a big winged one three times that much and an item.
-// The boss (stage engine, stagefight.js, a run with `gl`, always Auto, never lost) gives nothing himself: when he falls ONE LAST CHEST stands on the meadow and she opens it
-// the same way. A boss not fought yet and a last chest not opened yet wait (`boss`, `last`). The run is used with the first chest.
+// Everything happens on this one meadow (user: "the change of the picture is very abrupt; let him come onto this very field out of an arch"): the time is up, the boss walks
+// out of the stone arch of the painting, she shoots by herself (never lost), and ONE LAST CHEST stands where he stood; she opens it the same way. A boss not fought yet and a last chest not opened yet wait (`boss`, `last`). The run is used with the first chest.
 // Optional save S.gallop {day, used, top: most chests in a ride, runs, boss: null | n = he waits, last?: 1 = the last chest waits, n}. All numbers are placeholders.
 const Gallop = {
   free: 2, ends: [16, 38, 60], keep: [3, 3, 3], life: 15, bigLife: 13, bigEvery: 11, stars: [4, 7],
@@ -30,8 +30,24 @@ const Gallop = {
   },
   // --- the ride, without pictures: a field of w x h, positions are the feet
   create(w, h, rng = Math.random) { const g = { w, h, t: 0, rng, box: [], cnt: [0, 0, 0], big: 0, next: [0, 0], x: w / 2, y: h * .5, vx: 0, vy: 0, dir: 1, tx: null, ty: null, sp: Math.sqrt(w * h) * .92, B: Math.min(h * .24, w * .35), ev: [] }; return g; },
-  // the meadow after the boss: nothing but the last chest, no clock
-  after(w, h) { const g = this.create(w, h); g.last = true; g.k = 2; g.x = w * .16; g.y = h * .62; g.box = [{ x: w * .6, y: h * .56, k: 1, big: true, last: true, at: 0, out: Infinity, open: 0 }]; return g; },
+  // the last chest where the boss stood, no clock; `after` = the meadow of somebody who comes back for it
+  chest(g, x, y) { g.foe = null; g.last = true; g.k = 2; g.tx = null; g.box = [{ x, y, k: 1, big: true, last: true, from: 1, at: g.t, out: Infinity, open: 0 }]; },
+  after(w, h) { const g = this.create(w, h); g.x = w * .16; g.y = h * .6; this.chest(g, w * .68, h * .52); return g; },
+  // --- the boss: (ax, ay) = the arch he comes out of, hit = what one shot of hers does. He walks `walk` seconds, falls after about `need` shots' worth of damage.
+  // His own throw goes where she stood when he raised himself (a shadow on the grass shows the place); being hit only stops her for a moment.
+  walk: 2.3, shot: .5, need: 24, blow: 2.7, wind: .8, fly: .45, fade: 1.05,
+  meet(g, ax, ay, id, hit = 100) { const hx = g.w * .68, hy = g.h * .52; g.box = []; g.by = null; g.tx = Math.max(g.B * .55, hx - g.B * 1.6); g.ty = hy + g.B * .06; return g.foe = { id, ax, ay, hx, hy, x: ax, y: ay, z: .4, t: 0, hit, max: hit * this.need, hp: hit * this.need, cd: .25, n: 0, next: this.walk + 1.3, sh: [], th: null, dead: 0 }; },
+  fight(g, dt) {
+    const f = g.foe, B = g.B; f.t += dt; if (f.dead) { f.dead += dt; if (f.dead > this.fade) { g.ev.push(['left', f]); this.chest(g, f.x, f.y); } return; }
+    const k = Math.min(1, f.t / this.walk), e = k * (2 - k) * .5 + k * k * (3 - 2 * k) * .5; f.x = f.ax + (f.hx - f.ax) * e; f.y = f.ay + (f.hy - f.ay) * e; f.z = .4 + .6 * e; if (k === 1 && !f.in) { f.in = 1; g.ev.push(['in', f]); }
+    const dx = g.x - f.x, dy = (g.y - f.y) * 1.5, d = Math.hypot(dx, dy) || 1, R = B * 1.05 * f.z; if (d < R) { g.x = Math.max(0, Math.min(g.w, f.x + (dx || -1) / d * R)); g.y = Math.max(0, Math.min(g.h, f.y + dy / d * R / 1.5)); }   // she rides round him, not through him
+    if (Math.abs(g.vx) < g.sp * .12) g.dir = f.x > g.x ? 1 : -1; if (!f.in) return;
+    if ((f.cd -= dt) <= 0) { f.cd += this.shot; f.sh.push({ x: g.x + g.dir * B * .28, y: g.y - B * .6, t: 0, sp: ++f.n % 5 === 0 }); g.ev.push(['shot', f]); }
+    for (const s of f.sh) if ((s.t += dt) >= .27) { s.end = 1; const crit = !s.sp && g.rng() < .2, a = Math.round(f.hit * (s.sp ? 2.6 : crit ? 1.7 : 1) * (.88 + g.rng() * .24)); f.hp = Math.max(0, f.hp - a); g.ev.push(['hit', { a, kind: s.sp ? 'burst' : crit ? 'crit' : '', x: f.x, y: f.y }]); }
+    f.sh = f.sh.filter(s => !s.end);
+    if (f.th) { f.th.t += dt; if (f.th.t >= this.wind + this.fly) { const h = f.th, on = Math.hypot(g.x - h.x, (g.y - h.y) * 1.4) < B * .45; f.th = null; f.next = f.t + this.blow - this.wind; if (on) { f.cd += .45; g.vx += Math.sign(g.x - f.x || -1) * g.sp * .5; } g.ev.push(['blow', { x: h.x, y: h.y, on }]); } } else if (f.t >= f.next) f.th = { x: g.x, y: g.y, t: 0 };
+    if (!f.hp) { f.dead = .001; f.sh = []; f.th = null; g.ev.push(['fell', f]); }
+  },
   length() { return this.ends[2]; },
   phase(t) { return t < this.ends[0] ? 0 : t < this.ends[1] ? 1 : 2; },
   count(g) { return g.cnt[0] + g.cnt[1] + g.cnt[2]; },
@@ -41,7 +57,7 @@ const Gallop = {
     g.box.push({ x: best[0], y: best[1], k, big, at: g.t, out: g.t + (big ? this.bigLife : this.life + g.rng() * 2), open: 0 });
   },
   tick(g, dt) {
-    g.t += dt; const L = this.length(), k = this.phase(g.t), live = g.last || g.t < L;
+    g.t += dt; const L = this.length(), k = this.phase(g.t), live = g.last || !g.foe && g.t < L;
     if (live && !g.last) {
       if (g.k !== k) { g.k = k; g.next = [g.t, g.t + 2.2]; for (const b of g.box) if (!b.open && b !== g.by) b.out = Math.min(b.out, g.t + 2.5); g.ev.push(['phase', k]); }
       if (g.t >= g.next[0] && g.box.filter(b => !b.open && !b.big).length < this.keep[k]) { this.spawn(g, k, false); g.next[0] = g.t + .22; }
@@ -49,13 +65,13 @@ const Gallop = {
     }
     // she rides where the finger is, quick to start and soft to stop
     let ax = 0, ay = 0; if (g.tx != null) { const dx = g.tx - g.x, dy = g.ty - g.y, d = Math.hypot(dx, dy), v = g.sp * Math.min(1, d / (g.sp * .16)); if (d > 2) { ax = dx / d * v; ay = dy / d * v; } }
-    const q = Math.min(1, dt * 9); g.vx += (ax - g.vx) * q; g.vy += (ay - g.vy) * q; g.x = Math.max(0, Math.min(g.w, g.x + g.vx * dt)); g.y = Math.max(0, Math.min(g.h, g.y + g.vy * dt)); if (Math.abs(g.vx) > g.sp * .06) g.dir = g.vx > 0 ? 1 : -1;
+    const q = Math.min(1, dt * 9); g.vx += (ax - g.vx) * q; g.vy += (ay - g.vy) * q; g.x = Math.max(0, Math.min(g.w, g.x + g.vx * dt)); g.y = Math.max(0, Math.min(g.h, g.y + g.vy * dt)); if (Math.abs(g.vx) > g.sp * .06) g.dir = g.vx > 0 ? 1 : -1; if (g.foe) this.fight(g, dt);
     // a chest opens only while she stands by it (`opening` seconds, the turning ring); riding off lets it close again, slowly
     let by = null, near = 9e9; if (live) for (const b of g.box) { if (b.open || g.t < b.at + .22 || g.t >= b.out) continue; const d = Math.hypot(b.x - g.x, (b.y - g.y) * 1.25); if (d < g.B * (b.big ? .82 : .68) && d < near) { near = d; by = b; } }
     g.by = by; for (const b of g.box) if (!b.open) { b.p = Math.max(0, (b.p || 0) + (b === by ? dt / (b.last ? this.lastOpening : this.opening[b.k][b.big ? 1 : 0]) : -dt * .3)); if (b === by) b.out = Math.max(b.out, g.t + .3); if (b.p < 1) continue;
       b.open = g.t; g.cnt[b.k]++; if (b.big) g.big++; g.ev.push(['open', b]);
     }
-    g.box = g.box.filter(b => b.open ? g.t < b.open + .8 : g.t < b.out); if (!live) for (const b of g.box) if (!b.open) b.out = Math.min(b.out, L + .3);
+    g.box = g.box.filter(b => b.open ? g.t < b.open + .8 : g.t < b.out); if (!live && !g.foe && !g.last) for (const b of g.box) if (!b.open) b.out = Math.min(b.out, L + .3);
     return !live;
   },
   // where she stops when the finger is on a chest: beside it, on the side she comes from, so that it stays in view
@@ -104,18 +120,19 @@ function tglBuild() {
   })().catch(() => { tglKey = ''; });
 }
 // --- the ride
-function tglStart() { if (Gallop.left(S) > 0 && !Gallop.waits(S)) tglRide(null); }
-function tglLast(run) { if (S.gallop?.last) tglRide(run || { gl: { got: {}, cnt: null } }); }
-// after = the finished boss run: only the last chest is there
-function tglRide(after) {
-  if (tglG?.on) return; tglVars(); tglBuild();
+function tglStart() { if (Gallop.left(S) > 0 && !Gallop.waits(S)) tglRide(''); }
+function tglBoss() { if (S.gallop?.boss != null && !S.gallop.last) tglRide('boss'); }
+function tglLast() { if (S.gallop?.last) tglRide('chest'); }
+// mode: '' = the whole ride; 'boss', 'chest' = she comes back for the one that waited
+function tglRide(mode) {
+  if (tglG?.on) return; tglVars(); tglBuild(); if (!mode || mode === 'boss') artBitmap(stgFoeArt(tglFoeId(mode ? 0 : 1)));
   $('#main').innerHTML = `<section class="tgl-room ride"><canvas id="tglCv" aria-label="Meadow. Hold a finger where you want to ride."></canvas>
-    <div class="tgl-top"><button data-back aria-label="Back" onclick="tglLeave()">‹</button><div class="tgl-hud">${after ? '' : `<b class="tgl-time" id="tglTime">${Gallop.length()}</b>`}${TGL_HUD.map(([k, i]) => `<span>${uiIcon(i)}<b id="tgl-${k}">${tglN(after?.gl.got[k] || 0)}</b></span>`).join('')}</div></div>
+    <div class="tgl-top"><button data-back aria-label="Back" onclick="tglLeave()">‹</button><div class="tgl-hud">${mode ? '' : `<b class="tgl-time" id="tglTime">${Gallop.length()}</b>`}${TGL_HUD.map(([k, i]) => `<span>${uiIcon(i)}<b id="tgl-${k}">0</b></span>`).join('')}</div></div>
     <div class="tgl-say" id="tglSay" hidden></div></section>`;
-  const cv = $('#tglCv'), r = { on: true, cv, c: cv.getContext?.('2d'), after, got: after ? { ...after.gl.got } : {}, fx: [], f: 0, go: 0, saved: 0, wait: after ? .5 : 1.1, used: false, t: 0 }; tglG = r; tglSize(r); if (!r.g) return;
+  const cv = $('#tglCv'), r = { on: true, cv, c: cv.getContext?.('2d'), mode, got: {}, fx: [], num: [], f: 0, go: 0, saved: 0, wait: mode ? .5 : 1.1, used: false, t: 0 }; tglG = r; tglSize(r); if (!r.g) return;
   const at = e => { const b = cv.getBoundingClientRect(); [r.g.tx, r.g.ty] = Gallop.aim(r.g, Math.max(0, Math.min(r.g.w, e.clientX - b.left - r.x0)), Math.max(0, Math.min(r.g.h, e.clientY - b.top - r.y0))); }; let id = null;
   cv.onpointerdown = e => { id = e.pointerId; try { cv.setPointerCapture(id); } catch { } at(e); e.preventDefault(); }; cv.onpointermove = e => { if (e.pointerId === id) at(e); }; cv.onpointerup = cv.onpointercancel = e => { if (e.pointerId === id) id = null; };
-  if (after) tglSay('One last chest!', TGL_COL[1]); else tglSay(Gallop.kinds[0] + ' chests!', TGL_COL[0]); let last = performance.now();
+  if (mode === 'chest') tglSay('One last chest!', TGL_COL[1]); else if (mode) tglMeet(r); else tglSay(Gallop.kinds[0] + ' chests!', TGL_COL[0]); let last = performance.now();
   const loop = now => { if (tglG !== r || !r.on) return; if (screen !== 'gallop') { tglStop(r); return; } const dt = Math.min(.05, (now - last) / 1000); last = now; if (!$('#modal')?.open) tglStep(r, dt); tglDraw(r); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
 }
 const TGL_KEYS = {}; if (typeof document !== 'undefined' && document.addEventListener) for (const [ev, on] of [['keydown', 1], ['keyup', 0]]) document.addEventListener(ev, e => { if (!tglG?.on || !/^Arrow/.test(e.key)) return; TGL_KEYS[e.key] = on; const x = (TGL_KEYS.ArrowRight || 0) - (TGL_KEYS.ArrowLeft || 0), y = (TGL_KEYS.ArrowDown || 0) - (TGL_KEYS.ArrowUp || 0), g = tglG.g; tglG.key = x || y ? [x, y] : null; if (!tglG.key) { g.tx = g.x; g.ty = g.y; } e.preventDefault?.(); });
@@ -123,20 +140,37 @@ const TGL_KEYS = {}; if (typeof document !== 'undefined' && document.addEventLis
 function tglSize(r) {
   const W = r.cv.clientWidth, H = r.cv.clientHeight; if (!W || !H) return; if (r.W === W && r.H === H) return; const old = r.g, q = Math.min(2, window.devicePixelRatio || 1); r.W = W; r.H = H; r.q = q; r.cv.width = W * q; r.cv.height = H * q;
   const k = Math.max(W / 1920, H / 2880), w = 1920 * k, h = 2880 * k, px = (W - w) / 2, py = Math.min(0, Math.max(H - h, -h * .10)), top = Math.max(py + h * .225, 74 + Math.min(H * .19, W * .29)), bot = Math.min(py + h * .885, H - 34), l = Math.max(px + w * .09, 34), rt = Math.min(px + w * .91, W - 34);
-  r.x0 = l; r.y0 = top; r.bg = [px, py, w, h]; const g = r.after ? Gallop.after(rt - l, bot - top) : Gallop.create(rt - l, bot - top); if (old) { const a = g.w / old.w, b = g.h / old.h; Object.assign(old, { w: g.w, h: g.h, sp: g.sp, B: g.B, x: old.x * a, y: old.y * b, tx: null }); old.box.forEach(o => { o.x *= a; o.y *= b; }); } else r.g = g;
+  r.x0 = l; r.y0 = top; r.bg = [px, py, w, h]; const g = r.mode === 'chest' ? Gallop.after(rt - l, bot - top) : Gallop.create(rt - l, bot - top); if (old) { const a = g.w / old.w, b = g.h / old.h; Object.assign(old, { w: g.w, h: g.h, sp: g.sp, B: g.B, x: old.x * a, y: old.y * b, tx: null }); old.box.forEach(o => { o.x *= a; o.y *= b; }); const f = old.foe; if (f) { [f.ax, f.ay] = tglArch(r); f.hx *= a; f.hy *= b; if (f.in) { f.x = f.hx; f.y = f.hy; } f.sh = []; f.th = null; } } else r.g = g;
   r.cv.style.backgroundSize = `${w}px ${h}px`; r.cv.style.backgroundPosition = `${px}px ${py}px`;
 }
-function tglSay(text, col) { const el = $('#tglSay'); if (!el) return; el.textContent = text; el.style?.setProperty?.('--k', col || '#ffe3a5'); el.hidden = false; el.classList?.remove('in'); void el.offsetWidth; el.classList?.add('in'); }
+// the stone arch of the painting, as a point of the field (its threshold)
+const tglArch = r => [r.bg[0] + r.bg[2] * .5 - r.x0, r.bg[1] + r.bg[3] * .187 - r.y0];
+function tglSay(text, col, low) { const el = $('#tglSay'); if (!el) return; el.textContent = text; el.classList?.toggle('low', !!low); el.style?.setProperty?.('--k', col || '#ffe3a5'); el.hidden = false; el.classList?.remove('in'); void el.offsetWidth; el.classList?.add('in'); }
 function tglStep(r, dt) {
   tglSize(r); const g = r.g; r.t += dt; if (r.wait > 0) { r.wait -= dt; return; } if (r.key) { g.tx = Math.max(0, Math.min(g.w, g.x + r.key[0] * g.B)); g.ty = Math.max(0, Math.min(g.h, g.y + r.key[1] * g.B)); }
   const end = Gallop.tick(g, dt), v = Math.hypot(g.vx, g.vy) / g.sp; r.go += ((v > .1 ? 1 : 0) - r.go) * Math.min(1, dt * 10); r.f = (r.f + dt * (12 + 13 * v)) % 16;
-  for (const [n, x] of g.ev.splice(0)) { if (n === 'phase') { if (x) { tglSay(Gallop.kinds[x] + ' chests!', TGL_COL[x]); wowSfx?.('levelup'); } } else tglOpen(r, x); }
-  if (g.last) { if (!g.box.length && !r.end) r.end = g.t; if (r.end && g.t > r.end + .5) { r.on = false; tglShow(r); } return; }
+  for (const [n, x] of g.ev.splice(0)) { if (n === 'phase') { if (x) { tglSay(Gallop.kinds[x] + ' chests!', TGL_COL[x]); wowSfx?.('levelup'); } } else if (n === 'open') tglOpen(r, x); else tglFightEv(r, n, x); }
+  if (g.last) { if (!g.box.length && !r.out) r.out = g.t; if (r.out && g.t > r.out + .5) { r.on = false; tglShow(r); } return; } if (g.foe) return;
   const tm = String(Math.max(0, Math.ceil(Gallop.length() - g.t))), T = $('#tglTime'); if (T.textContent !== tm) { T.textContent = tm; T.classList.toggle('low', +tm <= 5); }
-  if (end && !r.end) { r.end = g.t; g.tx = null; if (r.used) { tglSay('The boss is coming!', '#ffb38a'); tglKeep(r); } else tglSay('No chest this time', '#ffb38a'); } if (r.end && g.t > r.end + 1.7) { r.on = false; if (r.used) tglBoss(r); else { tglG = null; showGallop(); } }
+  if (end && !r.end) { r.end = g.t; g.tx = null; if (r.used) tglKeep(r); else tglSay('No chest this time', '#ffb38a'); } if (r.end && g.t > r.end + (r.used ? .35 : 1.7)) { if (r.used) tglMeet(r); else { r.on = false; tglG = null; showGallop(); } }
+}
+// The boss: another one every ride (the run counter names him; next = the ride that has not opened a chest yet).
+function tglFoeId(next = 0) { const v = Gallop.state(S), l = DUNGEONS.filter(d => !WonderGear.bossTryout(d.id)); return l[((v.runs + next) * 7 + 3) % l.length].id; }
+// The top bar steps aside while he walks out, so that the arch can be seen.
+function tglMeet(r) {
+  const id = tglFoeId(), st = WonderGear.stats(S), e = WonderScale.foe(level(), 1, 10), q = { stats: st, enemy: { def: e.def, edef: e.edef } }; Gallop.meet(r.g, ...tglArch(r), id, Math.max(1, Math.round((st.attack * heroMitK(q) + heroElem(q)) * .64 * (1 + (st.damageBonus || 0) / 100))));
+  r.name = DUNGEONS.find(d => d.id === id).boss; document.querySelector('.tgl-hud')?.classList?.add('off'); setTimeout(() => $('#tglTime')?.remove(), 320); tglSay('The boss is coming!', '#ffb38a', true); wowSfx?.('open');
+}
+function tglFightEv(r, n, x) {
+  const g = r.g, B = g.B, burst = (X, Y, m, s, k) => { for (let i = 0; i < m; i++) { const a = Math.random() * 6.28, v = s * (.35 + Math.random() * .65); r.fx.push({ x: X, y: Y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - s * .4, t: 0, l: .4 + Math.random() * .35, k, s: 4 + Math.random() * 5 }); } };
+  if (n === 'in') document.querySelector('.tgl-hud')?.classList?.remove('off');
+  else if (n === 'hit') { r.nn = (r.nn || 0) + 1; r.num.push({ text: fmt(x.a), kind: x.kind, x: x.x + (r.nn % 2 ? 1 : -1) * B * .3, y: x.y - B * (1.25 - (r.nn % 3) * .3), life: 1.15, row: r.nn % 3 }); if (r.num.length > 4) r.num.shift(); r.hit = r.t; burst(x.x, x.y - B * .75, x.kind ? 7 : 4, 150, 1); wowSfx?.(x.kind ? 'crit' : 'hit'); }
+  else if (n === 'blow') { r.boom = { ...x, t: r.t }; burst(x.x, x.y - B * .1, 8, 170, 2); if (x.on) wowSfx?.('hurt'); }
+  else if (n === 'fell') { tglPay(); r.num = r.num.slice(-1); burst(x.x, x.y - B * .7, 14, 240, 1); wowSfx?.('crit'); }
+  else if (n === 'left') { burst(x.x, x.y - B * .4, 20, 260, 1); tglSay('One last chest!', TGL_COL[1]); wowSfx?.('levelup'); }
 }
 function tglOpen(r, b) {
-  const v = Gallop.state(S), g = r.g; if (!r.used && !g.last) { r.used = true; v.used++; v.runs++; if (typeof trailTick === 'function') trailTick('gallop'); artBitmap(stgFoeArt(tglRun(r).gl.boss)); } v.n++;
+  const v = Gallop.state(S), g = r.g; if (!r.used && !g.last) { r.used = true; v.used++; v.runs++; if (typeof trailTick === 'function') trailTick('gallop'); } v.n++;
   const add = Gallop.loot(level(), b.k, b.last ? 2 : b.big ? 1 : 0); if (add.gold) add.gold = Math.round(add.gold * Realms.goldMul()); Realms.give(S, add); r.got = Realms.add(r.got, add); if (b.last) { delete v.last; save(); wallet?.(); }
   tglPop(r, b, add); for (const [k] of TGL_HUD) if (add[k]) { const el = $('#tgl-' + k); if (el) el.textContent = tglN(r.got[k]); }
   for (let i = 0; i < (b.big ? 12 : 7); i++) { const a = Math.random() * 6.28, s = 60 + Math.random() * (b.big ? 170 : 110); r.fx.push({ x: b.x, y: b.y - g.B * .25, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 90, t: 0, l: .55 + Math.random() * .3, k: b.k, s: 5 + Math.random() * 5 }); }
@@ -149,28 +183,58 @@ function tglPop(r, b, add) {
   el.style.left = Math.max(70, Math.min(r.W - 70, r.x0 + b.x)) + 'px'; el.style.top = Math.max(150, r.y0 + b.y - r.g.B * (b.big ? .74 : .36)) + 'px'; box.append(el); setTimeout(() => el.remove(), 1500);
 }
 // kept while she rides: a page that reloads loses the rest of the ride, never the chests or the boss
-function tglKeep(r) { r.saved = r.t; const v = Gallop.state(S); if (!r.used) return; v.boss = 1; v.top = Math.max(v.top, Gallop.count(r.g)); save(); }
+function tglKeep(r) { r.saved = r.t; const v = Gallop.state(S); if (!r.used || r.g.foe || r.g.last) return; v.boss = 1; v.top = Math.max(v.top, Gallop.count(r.g)); save(); }
 function tglStop(r) { r.on = false; if (r.used) tglKeep(r); if (tglG === r) tglG = null; }
 function tglLeave() {
-  const r = tglG; if (!r?.on) { tglBack(); return; } if (r.end) return; if (r.after) { if (r.g.box[0]?.open) return; tglStop(r); screen = 'gallop'; showGallop(); return; }
+  const r = tglG, g = r?.g; if (!r?.on) { tglBack(); return; } if (g.foe || g.last) { if (g.foe?.dead || g.box[0]?.open || r.out) return; tglStop(r); screen = 'gallop'; showGallop(); return; } if (r.end) return;
   sureAsk('Stop the ride?', r.used ? [['keep', 'The chests you opened are yours, and the boss waits for you.'], ['lose', 'The rest of this ride.']] : [['keep', 'This ride is not used yet.']], 'Stop', () => { tglStop(r); screen = 'gallop'; showGallop(); }, { no: 'Ride on' });
 }
 // --- pictures
 let tglDot = null; function tglGlow() { if (tglDot) return tglDot; const c = tglDot = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), a = x.createRadialGradient(32, 32, 0, 32, 32, 32); a.addColorStop(0, 'rgba(24,34,20,.55)'); a.addColorStop(1, 'rgba(24,34,20,0)'); x.fillStyle = a; x.fillRect(0, 0, 64, 64); return c; }
 const tglRing = []; function tglHalo(k) { if (tglRing[k]) return tglRing[k]; const c = tglRing[k] = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), a = x.createRadialGradient(64, 64, 0, 64, 64, 64); a.addColorStop(0, TGL_COL[k] + 'cc'); a.addColorStop(.5, TGL_COL[k] + '55'); a.addColorStop(1, TGL_COL[k] + '00'); x.fillStyle = a; x.fillRect(0, 0, 128, 128); return c; }
+// A picture of the boss as pure white light (he flashes when he is hit), made once.
+const tglWhites = new Map(); function tglWhite(im) { let v = tglWhites.get(im); if (v) return v; v = document.createElement('canvas'); v.width = im.naturalWidth >> 1; v.height = im.naturalHeight >> 1; const x = v.getContext('2d'); x.drawImage(im, 0, 0, v.width, v.height); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#fff8e4'; x.fillRect(0, 0, v.width, v.height); tglWhites.clear(); tglWhites.set(im, v); return v; }
 const TGL_H = b => b.last ? .92 : b.big ? .74 : .55;   // height of a chest's cell, in shares of her size
 function tglDraw(r) {
   const c = r.c, g = r.g; if (!c) return; const D = (y) => .84 + .28 * y / g.h, im = artBitmap('chh-chests'), ok = im?.complete && im.naturalWidth; c.setTransform(r.q, 0, 0, r.q, 0, 0); c.clearRect(0, 0, r.W, r.H); c.imageSmoothingQuality = 'high';
+  const f = g.foe; if (f) tglGate(c, r, f);
   const ring = (b, front) => { if (!b.open && b.p > 0) tglHoop(c, r.x0 + b.x, r.y0 + b.y, g.B * (b.big ? TGL_H(b) * .9 : .3) * D(b.y), Math.min(1, b.p), r.t, front); }; g.box.forEach(b => ring(b, false));
-  const list = g.box.map(b => [b === g.by || b.open ? Math.max(b.y, g.y + 1) : b.y, () => chest(b)]); list.push([g.y, () => tglHero(c, r, r.x0 + g.x, r.y0 + g.y, g.B * D(g.y))]); list.sort((a, b) => a[0] - b[0]).forEach(l => l[1]());
+  const list = g.box.map(b => [b === g.by || b.open ? Math.max(b.y, g.y + 1) : b.y, () => chest(b)]); list.push([g.y, () => tglHero(c, r, r.x0 + g.x, r.y0 + g.y, g.B * D(g.y))]); if (f) list.push([f.y, () => tglFoe(c, r, f, D(f.y))]); list.sort((a, b) => a[0] - b[0]).forEach(l => l[1]());
   function chest(b) {
-    const x = r.x0 + b.x, y = r.y0 + b.y, z = D(b.y), a = g.t - b.at, h = g.B * TGL_H(b) * z, w = h * 360 / 330, fall = Math.max(0, 1 - a / .3), o = b.open ? (g.t - b.open) / .8 : 0, end = b.out - g.t, fly = b.big && !b.open && end < .7 ? 1 - end / .7 : 0, blink = !b.open && !b.big && end < 1.6 ? .55 + .45 * Math.cos(end * 14) : 1;
-    const land = a > .3 && a < .5 ? Math.sin((a - .3) / .2 * Math.PI) * .12 : 0, wait = b.open ? 0 : Math.min(1, b.p || 0), pop = b.open ? 1 + .25 * Math.sin(Math.min(1, o * 2.4) * Math.PI) : 1 + .14 * wait, al = (b.open ? Math.min(1, (1 - o) * 2.2) : 1) * blink * (1 - fly);
+    const x = r.x0 + b.x, y = r.y0 + b.y, z = D(b.y), a = g.t - b.at, h = g.B * TGL_H(b) * z, w = h * 360 / 330, fall = b.from ? 0 : Math.max(0, 1 - a / .3), up = b.from ? Math.min(1, a / .45) : 1, rise = up < 1 ? Math.max(.05, 1 + 2.2 * Math.pow(up - 1, 3) + 1.2 * Math.pow(up - 1, 2)) : 1, o = b.open ? (g.t - b.open) / .8 : 0, end = b.out - g.t, fly = b.big && !b.open && end < .7 ? 1 - end / .7 : 0, blink = !b.open && !b.big && end < 1.6 ? .55 + .45 * Math.cos(end * 14) : 1;
+    const land = !b.from && a > .3 && a < .5 ? Math.sin((a - .3) / .2 * Math.PI) * .12 : 0, wait = b.open ? 0 : Math.min(1, b.p || 0), pop = b.open ? 1 + .25 * Math.sin(Math.min(1, o * 2.4) * Math.PI) : 1 + .14 * wait, al = (b.open ? Math.min(1, (1 - o) * 2.2) : 1) * blink * (1 - fly);
     c.globalAlpha = .9 * (1 - fall) * al; c.drawImage(tglGlow(), x - w * .52, y - h * .16, w * 1.04, h * .3); c.globalAlpha = al * (b.open ? 1 : Math.min(1, (b.big ? .85 : .5) + wait)); c.drawImage(tglHalo(b.k), x - w * .75, y - h * .95, w * 1.5, w * 1.1);
-    if (!ok) return; c.globalAlpha = al * Math.min(1, a / .12); c.save(); c.translate(x, y - fall * fall * g.B * 1.6 - fly * fly * g.B * 2.2 + 3); c.scale(pop * (1 + land), pop * (1 - land)); if (b.p > 0 && !b.open) c.rotate(Math.sin(r.t * 34) * .035 * b.p * b.p); c.drawImage(im, 360 * ((b.big ? 2 : 0) + (b.open ? 1 : 0)), 330 * b.k, 360, 330, -w / 2, -h, w, h); if (wait) { c.globalAlpha = al * wait; const sw = w * (b.big ? .86 : .5), sh = sw * .3; c.drawImage(tglSeam(), -sw / 2, -h * (b.big ? .47 : .3) - sh / 2, sw, sh); } c.restore(); ring(b, true);
+    if (!ok) return; c.globalAlpha = al * Math.min(1, a / .12); c.save(); c.translate(x, y - fall * fall * g.B * 1.6 - fly * fly * g.B * 2.2 + 3); c.scale(pop * rise * (1 + land), pop * rise * (1 - land)); if (b.p > 0 && !b.open) c.rotate(Math.sin(r.t * 34) * .035 * b.p * b.p); c.drawImage(im, 360 * ((b.big ? 2 : 0) + (b.open ? 1 : 0)), 330 * b.k, 360, 330, -w / 2, -h, w, h); if (wait) { c.globalAlpha = al * wait; const sw = w * (b.big ? .86 : .5), sh = sw * .3; c.drawImage(tglSeam(), -sw / 2, -h * (b.big ? .47 : .3) - sh / 2, sw, sh); } c.restore(); ring(b, true);
     c.globalAlpha = 1;
   }
-  const dt = Math.min(.05, r.t - (r.dt || r.t)); r.dt = r.t; for (const p of r.fx) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 420 * dt; const q = p.t / p.l; if (q >= 1) continue; c.globalAlpha = 1 - q * q; c.fillStyle = TGL_COL[p.k]; const x = r.x0 + p.x, y = r.y0 + p.y, s = p.s * (1 - q * .4); c.beginPath(); c.moveTo(x, y - s * 1.4); c.lineTo(x + s, y); c.lineTo(x, y + s * 1.4); c.lineTo(x - s, y); c.fill(); } r.fx = r.fx.filter(p => p.t < p.l); c.globalAlpha = 1;
+  const dt = Math.min(.05, r.t - (r.dt || r.t)); r.dt = r.t; for (const p of r.fx) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 420 * dt; const q = p.t / p.l; if (q >= 1) continue; c.globalAlpha = 1 - q * q; c.fillStyle = TGL_COL[p.k]; const x = r.x0 + p.x, y = r.y0 + p.y, s = p.s * (1 - q * .4); c.beginPath(); c.moveTo(x, y - s * 1.4); c.lineTo(x + s, y); c.lineTo(x, y + s * 1.4); c.lineTo(x - s, y); c.fill(); } r.fx = r.fx.filter(p => p.t < p.l); c.globalAlpha = 1; tglOver(c, r, dt);
+}
+// --- the boss on the meadow. Warm light fills the arch before he steps out of it.
+function tglGate(c, r, f) {
+  const [px, py, w, h] = r.bg, k = Math.min(1, f.t / .4) * Math.max(0, Math.min(1, (Gallop.walk * .8 - f.t) / .8)); if (k <= 0) return; const x = px + w * .5, y = py + h * .135, L = w * (.17 + .012 * Math.sin(r.t * 5)); c.globalAlpha = k; c.drawImage(tglShine(), x - L / 2, y - L * .62, L, L * 1.24); c.globalAlpha = 1;
+}
+function tglFoe(c, r, f, D) {
+  const g = r.g, B = g.B, im = artBitmap(stgFoeArt(f.id)), x = r.x0 + f.x, y = r.y0 + f.y, z = f.z * D, ok = im?.complete && im.naturalWidth, q = ok ? im.naturalWidth / im.naturalHeight : 1, H = Math.min(1.62 * B, 1.85 * B / q) * z, W = H * q, step = f.in ? 0 : Math.abs(Math.sin(f.t * 6.2)), th = f.th, up = th ? Math.min(1, th.t / Gallop.wind) : 0, go = th && th.t > Gallop.wind ? Math.sin(Math.min(1, (th.t - Gallop.wind) / Gallop.fly) * Math.PI) : 0, side = g.x > f.x ? -1 : 1;
+  if (th) { const e = .55 + .45 * up; c.globalAlpha = .75 * up; c.fillStyle = '#7a3fc0'; c.beginPath(); c.ellipse(r.x0 + th.x, r.y0 + th.y, B * .42 * e, B * .17 * e, 0, 0, 7); c.fill(); c.lineWidth = 3; c.strokeStyle = '#fff'; c.stroke(); }
+  const die = f.dead ? Math.min(1, f.dead / Gallop.fade) : 0, a = Math.min(1, f.t / .35) * (1 - Math.max(0, die - .55) / .45); c.globalAlpha = a * .95; c.drawImage(tglGlow(), x - W * .5, y - W * .09, W, W * .2); if (!ok) { c.globalAlpha = 1; return; }
+  c.save(); c.globalAlpha = a; c.translate(x + (die ? Math.sin(r.t * 60) * 5 * (1 - die) : 0) - side * go * B * .22, y - step * H * .045); c.scale(side, 1); c.rotate(f.in ? up * (1 - go) * .06 - go * .08 : Math.sin(f.t * 6.2) * .035); const br = Math.sin(r.t * 2.6) * .012, s = 1 + die * .12 + (th && !go ? up * .05 : 0); c.scale(s * (1 - br), s * (1 + br)); c.drawImage(im, -W / 2, -H + 4, W, H);
+  const fl = die ? Math.min(1, die * 1.8) : Math.max(0, .55 - (r.t - (r.hit ?? -9)) * 4.5); if (fl > 0) { c.globalAlpha = a * fl; c.drawImage(tglWhite(im), -W / 2, -H + 4, W, H); } c.restore(); c.globalAlpha = 1;
+  if (f.in && !f.dead) {   // his name and health on one ivory plate over his head
+    if (!r.nameW) { c.font = `800 ${r.W < 560 ? 14 : 16}px Arial,sans-serif`; r.nameW = c.measureText(r.name).width; } const w = Math.min(r.W - 16, Math.max(150, r.nameW + 28)), X = Math.max(8, Math.min(r.W - w - 8, x - w / 2)), Y = Math.max(74, y - H - 62), sm = r.W < 560; c.fillStyle = '#fffaf0f0'; c.strokeStyle = '#d9b25c'; c.lineWidth = 1.5; c.beginPath(); c.roundRect(X, Y, w, 46, 14); c.fill(); c.stroke(); c.fillStyle = '#4a2c10'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `800 ${sm ? 14 : 16}px Arial,sans-serif`; c.fillText(r.name, X + w / 2, Y + 15, w - 16);
+    c.fillStyle = '#e5d8bd'; c.beginPath(); c.roundRect(X + 10, Y + 28, w - 20, 10, 5); c.fill(); const p = f.hp / f.max; r.bar = r.bar == null ? p : r.bar + (p - r.bar) * .2; c.fillStyle = '#d8573c'; c.beginPath(); c.roundRect(X + 10, Y + 28, Math.max(10, (w - 20) * r.bar), 10, 5); c.fill();
+  }
+}
+let tglOrbPic; function tglOrb() { if (tglOrbPic) return tglOrbPic; const v = tglOrbPic = document.createElement('canvas'); v.width = v.height = 128; const c = v.getContext('2d'), g = c.createRadialGradient(60, 58, 0, 64, 64, 64); g.addColorStop(0, '#fff'); g.addColorStop(.16, '#f4e2ff'); g.addColorStop(.34, '#b47bff'); g.addColorStop(.52, '#7a3fc0'); g.addColorStop(.62, 'rgba(140,84,220,.45)'); g.addColorStop(1, 'rgba(150,96,230,0)'); c.fillStyle = g; c.fillRect(0, 0, 128, 128); return v; }
+// What flies: her shots, his throw, the light he turns into, the numbers.
+function tglOver(c, r, dt) {
+  const g = r.g, B = g.B, f = g.foe;
+  if (f) {
+    for (const s of f.sh) { const k = Math.min(1, s.t / .27), tx = f.x, ty = f.y - B * .75, an = Math.atan2(ty - s.y, tx - s.x), X = r.x0 + s.x + (tx - s.x) * k, Y = r.y0 + s.y + (ty - s.y) * k, w = B * .55; if (s.sp) for (const o of [-1, 1]) drawGoldenArrow(c, X, Y + o * B * .16 * (1 - k * .5), w, an - o * .05); drawGoldenArrow(c, X, Y, s.sp ? w * 1.25 : w, an); }
+    if (f.th && f.th.t > Gallop.wind) { const k = Math.min(1, (f.th.t - Gallop.wind) / Gallop.fly), sx = f.x - (g.x > f.x ? -1 : 1) * B * .45, sy = f.y - B * .85, R = B * .2; for (let i = 6; i >= 0; i--) { const j = Math.max(0, k - i * .055), q = R * 2.5 * (1 - i * .11); c.globalAlpha = i ? .5 - i * .06 : 1; c.drawImage(tglOrb(), r.x0 + sx + (f.th.x - sx) * j - q / 2, r.y0 + sy + (f.th.y - B * .15 - sy) * j - Math.sin(j * Math.PI) * B * .35 - q / 2, q, q); } c.globalAlpha = 1; }
+  }
+  const b = r.boom, k = b ? (r.t - b.t) / .4 : 1; if (k < 1) { c.globalAlpha = 1 - k; c.lineWidth = 6 * (1 - k) + 1; c.strokeStyle = b.on ? '#ff8a6a' : '#c9a2ff'; c.beginPath(); c.ellipse(r.x0 + b.x, r.y0 + b.y, B * (.25 + .5 * k), B * (.1 + .2 * k), 0, 0, 7); c.stroke(); c.globalAlpha = 1; }
+  const o = g.last && g.box[0]?.from && !g.box[0].open ? g.box[0] : null, lit = f?.dead ? Math.max(0, (f.dead / Gallop.fade - .35) / .65) : o ? Math.max(0, 1 - (g.t - o.at) / .55) : 0; if (lit > 0) { const p = f || o, L = B * (1.4 + 2 * lit); c.globalAlpha = Math.min(1, lit * 1.1); c.drawImage(tglShine(), r.x0 + p.x - L / 2, r.y0 + p.y - B * .6 - L / 2, L, L); c.globalAlpha = 1; }
+  const z = r.W < 560 ? .74 : 1; for (const p of r.num) { p.life -= dt; if (p.life <= 0) continue; c.save(); c.translate(r.x0 + p.x, r.y0 + p.y); c.scale(z, z); crawlNumber(c, { ...p, x: 0, y: 0 }); c.restore(); } r.num = r.num.filter(p => p.life > 0);
 }
 // The moment of opening: a violet ring lies on the grass AROUND the chest and fills while she stands by it, a small star runs ahead of it (x, y = the chest's foot, h = the height of the drawn chest, p = 0 ... 1; front = the half before the chest)
 // the golden star of the ring (scripts/build-chest-art.py writes it from art-source/realms/chh-open.webp)
@@ -216,14 +280,8 @@ function tglHero(c, r, x, y, H) {
   }
   c.setTransform(r.q, 0, 0, r.q, 0, 0);
 }
-// --- the boss (stagefight.js): every ride another one
-function tglRun(r) { const v = Gallop.state(S), l = DUNGEONS.filter(d => !WonderGear.bossTryout(d.id)), b = l[(v.runs * 7 + 3) % l.length]; return { gl: { boss: b.id, got: r?.got || {}, cnt: r?.g ? [...r.g.cnt] : null }, row: 0, secs: [0, 0, 9.5], t0: STG_START }; }
-function tglBoss(r) {
-  if (S.gallop?.boss == null) { tglG = null; showGallop(); return; } const run = tglRun(r); artBitmap(stgFoeArt(run.gl.boss)); artBitmap('chh-meadow'); tglG = null;
-  stopGame(); screen = 'dungeon'; document.body.dataset.screen = screen; nav(); $('#main').scrollTop = 0; startBattle('stage', 'stage', run);
-}
-function tglPay() { const v = Gallop.state(S); v.boss = null; v.last = 1; save(); return { last: true }; }   // he falls: his chest stands on the meadow
+function tglPay() { const v = Gallop.state(S); v.boss = null; v.last = 1; save(); }   // he falls: his chest stands on the meadow, also if the page reloads now
 function tglShow(r) {
-  tglG = null; openScreen('gallop'); const left = Gallop.left(S), c = r.after.gl.cnt, n = c ? c[0] + c[1] + c[2] : 0;
-  resultShow({ win: true, title: 'Well ridden!', kicker: n ? `${n + 1} chests opened` : 'The last chest', stars: n ? 1 + Gallop.stars.filter(m => n >= m).length : 3, body: `<div class="bag-gains">${rlGains(r.got)}</div>`, buttons: [...(left ? [[`Ride again · ${left} left`, 'gold', 'resultClose();tglStart()']] : []), ['Collect', left ? 'violet' : 'gold', '']] });
+  tglG = null; showGallop(); const left = Gallop.left(S), n = r.mode ? 0 : Gallop.count(r.g);
+  resultShow({ win: true, title: 'Well ridden!', kicker: n ? `${n} chests opened` : 'The last chest', stars: n ? 1 + Gallop.stars.filter(m => n > m).length : 3, body: `<div class="bag-gains">${rlGains(r.got)}</div>`, buttons: [...(left ? [[`Ride again · ${left} left`, 'gold', 'resultClose();tglStart()']] : []), ['Collect', left ? 'violet' : 'gold', '']] });
 }
