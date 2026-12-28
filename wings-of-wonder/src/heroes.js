@@ -68,6 +68,7 @@ function heroFace(slot, i, r) { if (Heroes.cls(slot?.cls).face) return artPath(s
 function heroFaceShot() { try { return typeof reinaFaceUrl === 'function' ? reinaFaceUrl() || '' : ''; } catch { return ''; } }
 // Switch the playing character: park the current one in its slot, bring the other one in.
 async function heroSwitch(i) {
+  if (typeof bgfSettle === 'function' && S.hb) { bgfSettle(); bgfDone = null; }   // her guardian fight is hers: paid before the other hero comes
   const r = heroRoster(); if (i === r.active || !r.slots[i]) return true;
   save();
   const cur = r.active, json = JSON.stringify(S);

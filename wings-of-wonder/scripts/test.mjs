@@ -50,7 +50,7 @@ vm.runInContext(fs.readFileSync('src/pact.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/tierup.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/cloudhunt.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/cloudmodes.js','utf8'),context);
-vm.runInContext(fs.readFileSync('src/cloudfight.js','utf8'),context);vm.runInContext(fs.readFileSync('src/stagefight.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/cloudfight.js','utf8'),context);vm.runInContext('globalThis.WOW_NO_BGF=true;'+fs.readFileSync('src/bgfight.js','utf8'),context);vm.runInContext(fs.readFileSync('src/stagefight.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/petevo.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/wingup.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/wingroom.js','utf8'),context);
@@ -4079,3 +4079,13 @@ vm.runInContext(`{
   if(S.exploreCleared!==(again?cl:cl+1)&&!(again&&!game.stageRun.pay))throw Error('Stage paid');const s1=S.exploreCleared,g1=S.gold;endBattle(true);stgLeave();if(S.exploreCleared!==s1||S.gold!==g1||screen!=='cityExplore'||!again&&g1<=g0||!valid(S))throw Error('Paid once')}
  stopGame();S=defaults();S.tut={d:1};S.xp=WonderProgress.xpAt(60);screen='cityExplore';stgStart(0,false,true);updateBattle(.1);stgLeave();if(S.exploreCleared||screen!=='cityExplore')throw Error('Leaving in the middle clears nothing');stopGame();
 }`,context);console.log('PASS Challenge stages are fought: guard, boss, paid once');
+// The guardian fight goes on while she is in another room (bgfight.js): one outline in the save, paid once, never two at a time.
+vm.runInContext(`{const keep=[S,screen,Date.now];S=defaults();S.tut={d:1};S.xp=WonderProgress.xpAt(120);S.dungeonWins=3;let T=Date.parse('2026-12-28T10:00:00Z');Date.now=()=>T;
+const d=DUNGEONS.filter(d=>d.tier===2)[1];launchBattle('dungeon',d.id);if(game?.mode!=='dungeon')throw Error('bg: fight starts');
+const w0=S.dungeonWins,g0=S.gold;go('cityBag');if(screen!=='cityBag'||game||!S.hb||S.hb.id!==d.id||S.dungeonWins!==w0||!valid(JSON.parse(JSON.stringify(S))))throw Error('bg: leaves with the fight going on');
+const won=S.hb.w,secs=(S.hb.e-S.hb.s)/1000;if(!(secs>5&&secs<=180))throw Error('bg: real length '+secs);
+const e0=WonderAdventure.energyLeft(S);launchBattle('dungeon',d.id);if(game||WonderAdventure.energyLeft(S)!==e0)throw Error('bg: one fight at a time, no energy lost');
+T+=3000;bgfTick();if(!S.hb)throw Error('bg: not paid early');T+=200000;bgfTick();if(S.hb||S.dungeonWins!==w0+won||S.gold<=g0&&won)throw Error('bg: paid when its time has come');const g1=S.gold;bgfTick();if(S.gold!==g1||!bgfDone)throw Error('bg: paid once');
+if(valid({...S,hb:{...{id:d.id,s:1,e:2,w:1,f0:1,f1:0,h0:1,h1:1},w:2}})||valid({...S,hb:{id:d.id}}))throw Error('bg: bad outline');
+bgfDone=null;[S,screen,Date.now]=keep;stopGame()}`,context);
+console.log('PASS: the guardian fight goes on in the background, paid once');

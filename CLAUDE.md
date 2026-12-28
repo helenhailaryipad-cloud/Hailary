@@ -7197,3 +7197,11 @@ pays by the share of health fought down. The first fight of a new hero ~15 s (`A
 User: "sometimes one has to choose which level of boss to beat: at Lv. 850 that is T18, but I needed T15 to collect the gear, so I went and beat T15 bosses." REFUSED: background runs / one boss after another; every guardian is chosen by hand.
 Found: every guardian rolled its gear by the HERO's level (T18-T19 even from a T15 boss), so choosing was pointless. Now `bossGearTier(id)` = the guardian's tier, all six pieces, whatever her level (labels, Drops window, Boss Info say the same). Measured, 25 days:
 power the same. The lobby stays on a lower tier she picked by hand, also after a level-up (`lobbyFresh`). Notes above about "T2-T19" loot bands are outdated.
+
+## The guardian fight goes on while she is busy elsewhere (2026-12-28)
+User: "no queue, the choice of every boss must stay; the game must not become all Skip. But while he fights the boss, those 20 seconds, you look into your bag and upgrade something; then you go out and choose another boss." `src/bgfight.js` (`BgFight`,
+functions `bgf*`): the hall's top line has two doors, Bag and Upgrade, and the cross; all three leave the fight running (no "Leave this game?"). Leaving plays the rest at once on the real rules and keeps only the outline `S.hb` {id, start, end, won, health}; it is paid
+through `endBattle` when its time has come (also after a reload). One fight at a time (`launchBattle` says how long the running one still takes). A small tag on the lower edge of the cross (on home under the clock) shows boss + seconds, then "Victory" = tap for the loot
+window; in the Guardian Hunt lobby the window opens by itself. A tap while it runs = back into the hall. Not in the beginner tips. EXP Forest, Cloud War, Sky Rally and spars are unchanged.
+- That tag is the ONLY free place in every room; a bigger card there covered gear slots and upgrade tiles.
+- Wanted next (not built, the design goes to her first): a harder dungeon for later systems with the three halls, not for energy: Rage 0-100, chests to collect by hand (1, 2, 3), out after the last one.

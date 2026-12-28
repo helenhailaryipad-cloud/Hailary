@@ -26812,3 +26812,18 @@ html body #stage#stage #main .city-hud :is(.city-left-events,.city-extra) .city-
 
 /* The Claim chest: the button is exactly its disc (Safari made it as wide as the whole row, so its flame stood far away) */
 html body #stage#stage #main .city-hud .city-quick .city-tool{height:100%!important;width:auto!important;aspect-ratio:1!important}
+
+/* ==== The guardian fight goes on while she is busy elsewhere (2026-12-28, bgfight.js): two doors beside the cross of the hall, a small card under the cross in the rooms */
+html body #stage#stage #main .topline .bgf-doors{flex:none;display:flex;gap:10px;margin-left:auto;margin-right:calc(var(--xr) + 4px)}
+html body #stage#stage #main .topline .bgf-doors button{all:unset;box-sizing:border-box;width:64px;display:grid;justify-items:center;gap:1px;cursor:pointer;font:800 14px/1.1 WonderRound,Arial,sans-serif;color:#4a3010}
+html body #stage#stage #main .topline .bgf-doors button::before,html body #stage#stage #main .topline .bgf-doors button::after{display:none}
+html body #stage#stage #main .topline .bgf-doors img{height:46px;width:52px;object-fit:contain}html body #stage#stage #main .topline .bgf-doors button:last-child img{width:46px;border-radius:50%}
+html body #stage#stage .bgf-pill{all:unset;box-sizing:border-box;position:absolute;z-index:400;right:6px;top:calc(var(--xh) - 13px);min-width:78px;height:28px;padding:0 8px 0 3px;display:flex;align-items:center;justify-content:center;gap:4px;border-radius:99px;border:1.5px solid #e2bf6e;background:linear-gradient(#fffdf6,#fbf1dc);box-shadow:0 1px 4px #2a3a5a33;cursor:pointer}
+html body #stage#stage .bgf-pill::before,html body #stage#stage .bgf-pill::after{display:none}
+html body #stage#stage .bgf-pill img{width:24px;height:24px;object-fit:contain}
+html body #stage#stage .bgf-pill b{font:800 15px/1 WonderRound,Arial,sans-serif;color:#4a3010;white-space:nowrap}
+html body #stage#stage .bgf-pill.done{padding:0 8px;background:linear-gradient(#ffeeb0,#f3cf6c)}
+/* home has no cross: in the middle under the clock */
+html body[data-screen=home] #stage#stage .bgf-pill{right:auto;left:50%;translate:-50% 0;top:58px;height:32px;min-width:92px}
+@media (max-width:560px){html body #stage#stage #main>.topline:has(.bgf-doors){flex-wrap:nowrap!important}html body #stage#stage #main .topline .bgf-doors{gap:2px;margin-right:var(--xr)}html body #stage#stage #main .topline .bgf-doors button{width:54px;font-size:12px}html body #stage#stage #main .topline .bgf-doors img{height:36px;width:42px}html body #stage#stage #main .topline .bgf-doors button:last-child img{width:36px}
+ html body #stage#stage .bgf-pill{top:calc(var(--xh) - 2px);right:3px;min-width:62px;height:23px}html body #stage#stage .bgf-pill img{width:19px;height:19px}html body #stage#stage .bgf-pill b{font-size:13px}}
