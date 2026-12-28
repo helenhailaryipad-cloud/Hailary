@@ -26937,4 +26937,4 @@ html body #stage#stage #main#main .md-loot b{right:1px;bottom:1px;padding:1px 4p
 #resultCard .cu-tile>b{right:2px;top:2px;padding:1px 5px;border-radius:7px;background:#fffaf0f2;box-shadow:0 0 0 1px #e0c88c;color:#4a3418!important;text-shadow:none!important;font:800 12px/1.2 Arial,sans-serif}
 html body #stage#stage #main#main .md-card .md-disc{height:100%;min-height:0;align-content:center;grid-template-rows:auto}
 html body #stage#stage #main#main .md-card .md-disc .bag-ico{width:auto;height:min(9cqw,5.6cqh);aspect-ratio:1;margin:0}
-html body #stage#stage #main#main .gp-banner small{color:#4a3a28!important;text-shadow:none!important;padding:2px 10px;margin-left:-10px;border-radius:9px;background:#fffaf0d9}
+html body #stage#stage #main#main .gp-banner small{color:#4a3a28!important;text-shadow:none!important;padding:2px 10px;margin-left:-10px;border-radius:9px;background:#fffaf0d9;width:max-content;max-width:92%;justify-self:start;align-self:flex-start}
