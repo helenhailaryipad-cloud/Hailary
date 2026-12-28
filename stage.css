@@ -27120,3 +27120,12 @@ html body #stage #main .prd-steps>div p{margin:0;color:#463669;font:700 16px/1.2
 html body #stage#stage #main .vw-room .prd-go{position:static!important;translate:none;transform:none;justify-self:center;margin-top:4px;padding:.65em 2.2em!important}html body #stage#stage #main .vw-room .prd-go small{font:800 .8em/1 Arial,sans-serif;color:#7a5424!important;text-shadow:none;margin-left:.4em}
 @media (max-width:560px){.prd-top{gap:6px;left:8px}.prd-top>:not(.prd-got){height:32px;padding:0 11px;font-size:15px}.prd-top>b{display:none!important}.prd-top>.prd-got{padding:4px;gap:4px}.prd-got span{width:40px;height:40px}.prd-got span>:is(img,i,.bag-ico){width:32px!important;height:32px!important}html body #stage #main .prd-wish button{min-height:38px;padding:0 11px;font-size:14.5px}.prd-low{padding:0}.prd-wish{width:100%;border-radius:20px 20px 0 0;padding:9px 8px calc(14px + env(safe-area-inset-bottom));background:#fff9ec}}
 @media (min-aspect-ratio:21/20) and (max-height:1000px){.prd-pic{width:min(92cqw,560px);height:min(24cqh,240px)}.prd-steps{top:calc(28cqh + min(24cqh,240px));gap:6px}.prd-steps .prd-ln{width:44px;height:44px}.prd-steps>div{padding:3px 12px}}
+
+/* Festival Pier: the ship on the World Map and the card of the best three pairs */
+#stage .pl-map>img.pl-ship{inset:auto;left:70%;top:57.5%;width:28%;height:auto}
+#modal .pir-card{text-align:center;color:#4a3626}
+#modal .pir-card h2{margin:0 0 2px}#modal .pir-card p{margin:4px 0 10px}
+#modal .pir-card ol{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:8px}
+#modal .pir-card li{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;border:1.5px solid #d9b46a;background:#fffaf0;font-size:17px}
+#modal .pir-card li.n1{background:#ffefbf}#modal .pir-card li.n2{background:#f1f3f8}#modal .pir-card li.n3{background:#f8e4d3}
+#modal .pir-card li b{font-size:20px;color:#8a5a12}#modal .pir-card li span{text-align:left;font-weight:800}#modal .pir-card li i{margin-left:auto;font-style:normal;font-weight:800;color:#6b4a94}

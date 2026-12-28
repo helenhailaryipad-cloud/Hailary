@@ -69,7 +69,8 @@ const Vow = {
     let v = saved ? JSON.parse(JSON.stringify(saved)) : this.fresh(now), due = null; const late = [];
     if (v.period < 1000) v.period = this.period(now);   // the couple event counted its two-day turns
     const settle = () => { if (v.paid === v.day || !this.isOpen(v.day)) return; const sc = this.score(v), rank = sc ? this.rankOf(sc, v.day) : 0, give = this.rewardFor(rank, sc);
-      v.paid = v.day; v.last = { day: v.day, rank, score: sc }; if (rank === 1) v.buff = v.day + 1; if (give) due = { day: v.day, rank, score: sc, give }; };
+      v.paid = v.day; v.last = { day: v.day, rank, score: sc }; if (rank && rank <= 3 && v.partner) v.sh = { d: v.day, p: v.partner, s: sc };   // she stands on the ship of the Festival Pier for a week
+      if (rank === 1) v.buff = v.day + 1; if (give) due = { day: v.day, rank, score: sc, give }; };
     if (v.day !== this.day(now)) {
       if (v.day < this.day(now)) { settle(); this.goals.forEach((g, i) => { if (!v.goal.includes(i) && this.score(v) >= g.at) late.push(g); }); }
       v.day = this.day(now); v.pts = 0; v.back = 0; v.sends = 0; delete v.frozen; v.goal = []; v.buys = {}; v.drops = 0; v.venue = 0; delete v.vg;
@@ -164,6 +165,7 @@ const Vow = {
       && obj(v.buys) && Object.entries(v.buys).every(([k, n]) => { const w = allBuys.find(x => x.id === k); return !!w && int(n, w.limit); })
       && int(v.drops, this.dropDaily) && int(v.venue, this.paradeCap) && (v.vg === undefined || int(v.vg, this.paradeGold)) && Number.isInteger(v.paid) && Number.isInteger(v.buff)
       && (v.last === null || obj(v.last) && Number.isInteger(v.last.day) && int(v.last.rank, this.slots) && int(v.last.score))
+      && (v.sh === undefined || obj(v.sh) && Number.isInteger(v.sh.d) && id(v.sh.p) && int(v.sh.s))
       && Array.isArray(v.log) && v.log.length <= 10 && v.log.every(l => obj(l) && Number.isFinite(l.t) && id(l.to) && !!this.gifts[l.gift] && int(l.n, this.sendMax) && typeof l.msg === 'string' && l.msg.length <= this.msgMax);
   }
 };
