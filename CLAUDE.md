@@ -7211,3 +7211,10 @@ User: "300 energy a day are free; more only from the Secret Shop: it pops up at 
 15 Vigor Tonics (300 energy) for 40 prisms; `dealRoll` 8% per guardian won (fight or sweep, when its loot window opens), at most once a UTC day, open 5 minutes (`S.adventure.deal`), only for a hero who has the 40 prisms, never in the beginner tips. Window `energyMerchant`; while it is
 open also a row in Boss Energy and in the Secret Shop. A Vigor Tonic now gives +20 energy at any time (above the free energy it is kept), "Drink 1 / 5" in the Boss Energy window. The old "deal on some days" is gone. The tonic's picture is a pouch, not a bottle: repainting it was stopped by the user, ask first.
 - Same message: part of the dungeons should run by themselves, others (2-4 entries a day, more with SVIP) must involve the player.
+
+## Chest halls: dungeons she walks through herself (2026-12-28)
+User: "not every dungeon by one pattern, or it gets boring. Some run by themselves (30 bosses for energy, short, look into the bag meanwhile); others involve you: she beats the boss, runs and takes a chest, in the second hall two, in the third three; Rage to 100, then ten seconds
+and everybody is thrown out. Only 3-4 of them a day, more with SVIP." `src/chesthall.js` (`ChestHall`, functions `chh*`, engine kind 'chest'): a gear hall of realms.js with `rooms: true, mul` is played like this instead of the automatic run. First one: Elemental Shoals (Lv. 625),
+3 entries (was 5), a run worth 5/3 of before, no Sweep, no Merge, no resting bosses. Auto fights, but it never collects and never walks to the gate. The entry is used when the first boss falls; chests are paid the moment they open; closed ones are given at the end anyway.
+Measured (Lv. 882): fights 8 / 10 / 15 s, about a minute a run. Backdrop = the realm's own painting (its ring under the fighters, mirrored in hall 2, a light tint per hall); gate `chh-gate` (`build-chest-art.py`, inside the version: `INSIDE`).
+- If she likes it: Dawnmind Ruins (900) and Wyrmsoul Ruins (1000) the same way. Second kind, not built: ONE hall, the same boss comes back after about a minute until Rage is full, chests by hand.

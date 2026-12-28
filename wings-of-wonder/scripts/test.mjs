@@ -50,7 +50,7 @@ vm.runInContext(fs.readFileSync('src/pact.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/tierup.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/cloudhunt.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/cloudmodes.js','utf8'),context);
-vm.runInContext(fs.readFileSync('src/cloudfight.js','utf8'),context);vm.runInContext('globalThis.WOW_NO_BGF=true;'+fs.readFileSync('src/bgfight.js','utf8'),context);vm.runInContext(fs.readFileSync('src/stagefight.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/cloudfight.js','utf8'),context);vm.runInContext('globalThis.WOW_NO_BGF=true;'+fs.readFileSync('src/bgfight.js','utf8'),context);vm.runInContext(fs.readFileSync('src/chesthall.js','utf8'),context);vm.runInContext(fs.readFileSync('src/stagefight.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/petevo.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/wingup.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/wingroom.js','utf8'),context);
@@ -2924,7 +2924,7 @@ const got=WonderGear.state(g).items.slice(n0);if(got.length!==6||!got.every(x=>/
 const solo=R.run(g,'solo',3,1,1,1,t0);if(!solo.win||solo.kills.length!==1||R.respawn(g,'solo',3,1,t0)||R.left(g,'solo',t0)!==4)throw Error('personal boss');
 g.xp=P.xpAt(320);const b0=WonderGear.bagCount?WonderGear.bagCount(g,'titanSeal'):(g.bag?.titanSeal||0),rn=R.run(g,'rune',7,0,1,1,t0);if(!rn.win||((g.bag?.titanSeal)||0)<=b0)throw Error('rune caskets');
 const mz=R.run(g,'maze',6,0,1,1,t0);if(!mz.win||!mz.reward.items?.setAurora)throw Error('set stones by tier');
-for(const r of R.halls())for(const f of [1,10,31])for(const k of Object.keys(r.reward(f).items||{}))if(!WonderGear.bagItemById[k])throw Error('hall item '+k);g.xp=P.xpAt(1010);for(const id of ['pet','totem','element','mirage','isle','wyrm']){const o=R.run(g,id,20,0,1,1,t0);if(!o||!o.win)throw Error('hall '+id)}
+for(const r of R.halls())for(const f of [1,10,31])for(const k of Object.keys(r.reward(f).items||{}))if(!WonderGear.bagItemById[k])throw Error('hall item '+k);g.xp=P.xpAt(1010);for(const id of ['pet','totem','mirage','isle','wyrm']){const o=R.run(g,id,20,0,1,1,t0);if(!o||!o.win)throw Error('hall '+id)}
 if(!R.valid(g.realms)||R.valid({...g.realms,best:{deep:40}}))throw Error('gear hall valid');window.WOW_NO_GATE=true;
 S=g;rlPick('deep');screen='realms';showRealm('deep');const h=$('#main').innerHTML;if(!h.includes('T7')||!h.includes('Moonless Deep')||!h.includes('Recommended Level'))throw Error('hall view');realmStats('deep');realmRules()}`,context);console.log('PASS Gear halls: eleven halls open by level, tiers by level, Necklace / Amulet of the tier, personal boss, set stones, rune caskets');
 vm.runInContext(`{const P=WonderProgress;if(P.fmtBig(P.bigNeed(902))!=='354.9Q'||P.fmtBig(P.bigNeed(883))!=='242.6Q'||P.fmtBig(P.bigNeed(1))!=='1.07K')throw Error('shown scale');
@@ -4089,3 +4089,16 @@ T+=3000;bgfTick();if(!S.hb)throw Error('bg: not paid early');T+=200000;bgfTick()
 if(valid({...S,hb:{...{id:d.id,s:1,e:2,w:1,f0:1,f1:0,h0:1,h1:1},w:2}})||valid({...S,hb:{id:d.id}}))throw Error('bg: bad outline');
 bgfDone=null;[S,screen,Date.now]=keep;stopGame()}`,context);
 console.log('PASS: the guardian fight goes on in the background, paid once');
+// Halls she walks through herself (chesthall.js)
+vm.runInContext(`{const keep=[S,screen];S=defaults();S.tut={d:1};S.xp=WonderProgress.xpAt(1100);const id='element',f=17,C=ChestHall;
+if(Realms.run(S,id,f,0,1e12)||Realms.sweep(S,id))throw Error('chest hall: no automatic run or sweep');
+const L=C.loot(S,id,f);if(L.map(h=>h.length).join()!=='1,2,3')throw Error('chest hall: 1, 2, 3 chests');Realms.raw(S).beat.element={17:7};const plain=C.total(S,id,f),want=Realms.get(id).reward(f);if(Math.abs(plain.gold-want.gold*Realms.get(id).mul)>6||Object.values(plain.items).reduce((a,b)=>a+b)!==14)throw Error('chest hall: worth of a run '+JSON.stringify(plain));delete S.realms.beat.element;
+const n0=Realms.left(S,id),g0=S.gold;chhStart(id,f);if(game?.mode!=='chest'||Realms.left(S,id)!==n0)throw Error('chest hall: starts, entry kept until the first boss falls');game.auto=true;game.hp=game.maxhp=1e15;game.stats={...game.stats,attack:3e8,penetration:1e8};
+const run=(c,m)=>{let t=0;while(game&&!game.ended&&!c()&&t<m){updateBattle(1/30);t+=1/30}return t};
+for(let h=0;h<3;h++){const t=run(()=>game.crawl.exitReady,70);if(!game||!game.crawl.exitReady||t<C.secs[h]-2.5)throw Error('chest hall: boss '+h+' '+t);if(Realms.left(S,id)!==n0-1)throw Error('chest hall: one entry');const r=game.chestRun;if(r.box.length!==h+1||r.rage!==C.rage[h])throw Error('chest hall: chests '+h);
+ run(()=>false,1);if(r.box.some(b=>b.open)&&h<2)throw Error('chest hall: auto never collects');for(const b of r.box){chhTap(game,b.x,b.y);run(()=>b.open,8)}if(r.box.some(b=>!b.open))throw Error('chest hall: she collects');
+ if(h<2){chhTap(game,...C.gate);run(()=>game.chestRun.hall===h+1,8);if(game.chestRun.hall!==h+1)throw Error('chest hall: through the gate')}}
+run(()=>false,15);if(game&&!game.ended||screen!=='realms'||S.gold<=g0||S.realms.log[0].k!==3||S.realms.beat.element[17]!==7||!valid(JSON.parse(JSON.stringify(S))))throw Error('chest hall: out after the last chests');resultClose();
+chhStart(id,f);game.auto=true;game.hp=game.maxhp=1e15;game.stats={...game.stats,attack:3e8,penetration:1e8};run(()=>game.crawl.exitReady,70);const l1=Realms.left(S,id);run(()=>game.chestRun.hall>0,3);const before=S.gold;endBattle(false);if(S.gold<=before||Realms.left(S,id)!==l1)throw Error('chest hall: a closed chest is never lost');resultClose();
+stopGame();[S,screen]=keep}`,context);
+console.log('PASS: chest halls: three bosses, 1-2-3 chests, gate, out at 100 Rage');

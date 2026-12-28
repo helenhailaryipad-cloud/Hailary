@@ -47,7 +47,7 @@ const Realms = {
       reward: f => ({ gold: 400 + 100 * f, shard: 2 + Math.floor(f / 4), items: { petTreat: 2 + Math.floor(f / 5), badgeOre: 1 } }) },
     { id: 'totem', name: 'Wildtotem Ruins', gives: 'Companion gear', gear: true, lv: 250, free: 5, prefix: 'Totem', each: true,
       reward: f => ({ gold: 400 + 100 * f, items: { compDust: 2 + Math.floor(f / 4), compGearStone: 1 } }) },
-    { id: 'element', name: 'Elemental Shoals', gives: 'Element sigils', gear: true, lv: 625, free: 5, prefix: 'Tidal', each: true,
+    { id: 'element', name: 'Elemental Shoals', gives: 'Element sigils', gear: true, lv: 625, free: 3, rooms: true, mul: 5 / 3, prefix: 'Tidal', each: true,
       reward: f => { const g = Math.min(8, 1 + Math.floor(f / 5)); return { gold: 400 + 100 * f, items: { ['gemW' + g]: 1, ['gemG' + g]: 1 } }; } },
     { id: 'mirage', name: 'Mirage Gallery', gives: 'Relic dust', gear: true, lv: 500, free: 5, prefix: 'Mirage', each: true,
       reward: f => ({ gold: 400 + 100 * f, items: { relicDust: 3 + Math.floor(f / 4) } }) },
@@ -157,7 +157,7 @@ const Realms = {
   can(s, id, power, now = Date.now()) { const R = Realms.get(id); return Realms.hallOpen(s, id) && Realms.left(s, id, now) > 0 && (!!R.gear || (Realms.raw(s).best[id] || 0) > 0 || Realms.winnable(s, id, 1, power, now)); },
   run(s, id, f, pick, power, merge = 1, now = Date.now()) {
     const v = Realms.state(s, now), R = Realms.get(id);
-    if (!R || !Realms.open(s, id, f) || !Number.isInteger(merge) || merge < 1 || merge > Realms.left(s, id, now)) return null;
+    if (!R || R.rooms || !Realms.open(s, id, f) || !Number.isInteger(merge) || merge < 1 || merge > Realms.left(s, id, now)) return null;
     const order = R.personal ? [pick >= 0 && pick < 4 ? pick : 0] : Realms.order(s, id, f, pick, now), kills = [], strong = []; let rage = 0, total = {};
     for (const b of order) {
       if (rage >= 100) break;
@@ -179,7 +179,7 @@ const Realms = {
   },
   sweep(s, id, merge = 1, now = Date.now()) {
     const v = Realms.state(s, now), f = v.best[id] || 0, R = Realms.get(id);
-    if (!R || !f || !Number.isInteger(merge) || merge < 1 || merge > Realms.left(s, id, now)) return null;
+    if (!R || R.rooms || !f || !Number.isInteger(merge) || merge < 1 || merge > Realms.left(s, id, now)) return null;
     v.used[id] = (v.used[id] || 0) + merge; const r = Realms.scale(R.reward(f), merge); if (r.gold) r.gold = Math.round(r.gold * Realms.goldMul(now)); Realms.give(s, r, id, f);
     v.log.unshift({ t: now, id, f, k: 0, m: merge, r }); v.log.length = Math.min(v.log.length, Realms.logMax);
     return { floor: f, reward: r, merge };
@@ -254,9 +254,10 @@ function showRealm(id) {
   const side = (icon, label, act) => `<button class="rl-ic" onclick="${act}">${denPlain}<i>${icon}</i><span>${label}</span></button>`;
   const floors = Array.from({ length: Realms.floorsOf(id) }, (_, i) => { const n = i + 1, o = Realms.open(S, id, n), dn = gear ? mask === 15 && n === f || Realms.mask(S, id, n) === 15 : n <= best;
     return `<button class="rl-ft ${n === f ? 'on' : ''} ${o ? '' : 'lock'} ${dn ? 'done' : ''}" onclick="realmFloor=${n};realmBoss=0;showRealm('${id}')">${denPlain}${rlF(id, n)}${dn ? '<i>✓</i>' : ''}</button>`; }).join('');
-  const cards = [0, 1, 2, 3].map(b => { const x = Realms.boss(id, f, b), dead = Realms.respawn(S, id, f, b, now), fb = Realms.focused(S, id, f, b), got = mask & (1 << b), rd = Realms.ready(S, id, f, b, power);
+  const rooms = !!R.rooms; if (rooms && realmBoss > 2) realmBoss = 0;
+  const cards = (rooms ? [0, 1, 2] : [0, 1, 2, 3]).map(b => { const x = Realms.boss(id, f, b), dead = rooms ? 0 : Realms.respawn(S, id, f, b, now), fb = !rooms && Realms.focused(S, id, f, b), got = mask & (1 << b), rd = Realms.ready(S, id, f, b, power);
     return `<button class="rl-bc ${b === realmBoss ? 'on' : ''} ${lock ? 'lock' : ''} ${dead ? 'dead' : ''}" onclick="realmBoss=${b};showRealm('${id}')">${denPlain}${lock ? '<i class="rl-tag red">Locked</i>' : fb ? '<i class="rl-tag">Focused</i>' : ''}${!got && !lock ? '<i class="rl-x2">×2</i>' : ''}
-     <span class="rl-dia"><img src="${artPath(x.art)}" alt=""></span><i class="rl-lv">${rlF(id, f)}</i><b>${x.name}</b><small>Lv. ${x.lv}</small>
+     <span class="rl-dia"><img src="${artPath(x.art)}" alt=""></span><i class="rl-lv">${rooms ? 'Hall ' + (b + 1) : rlF(id, f)}</i><b>${x.name}</b><small>${rooms ? `<img class="chh-c" src="${artPath('trek-chest')}" alt=""> ${ChestHall.chests[b]} ${b ? 'chests' : 'chest'}` : 'Lv. ' + x.lv}</small>
      <em class="${lock ? 'lk' : dead ? 'wait' : rd ? 'ready' : 'strong'}" ${dead && !lock ? `data-until="${dead}"` : ''}>${lock ? (gear ? 'Lv. ' + Realms.tierLv(f) : 'Floor ' + (f - 1) + ' first') : dead ? rlClock(dead - now) : rd ? 'Ready' : gear ? 'Lv. ' + x.lv + ' to unlock' : 'Too strong'}</em></button>`; }).join('');
   const strip = rlStrip(id);
   const goBtn = lock ? `<button class="rl-go" disabled>${denPlain}${gear ? 'Opens at Lv. ' + Realms.tierLv(f) : 'Clear ' + (f - 1) + 'F first'}</button>` : `<button class="rl-go" onclick="realmGo('${id}')">${denPlain}Proceed Now</button>`;
@@ -267,16 +268,16 @@ function showRealm(id) {
     <img class="rl-boss" src="${artPath(B.art)}" alt="">
     <div class="rl-head"><h2>${gear ? 'T' + f + ' ' : ''}${B.name}</h2><p>${gear ? `Recommended Level: <b class="${ok ? 'ok' : 'low'}">${B.lv}</b>` : `Recommended Power: <b class="${ok ? 'ok' : 'low'}">${typeof gldPower === 'function' ? gldPower(B.need) : fmt(B.need)}</b>`}</p></div>
     <div class="rl-side">${side(uiIcon('quests'), 'Boss Stats', `realmStats('${id}')`)}${side(uiIcon('equipment'), 'Loot Records', `realmLoot('${id}')`)}${side(uiIcon('attack'), 'Killing Log', `realmLog('${id}')`)}</div>
-    <aside class="rl-rew"><i class="rl-shared ${beat ? '' : 'x2'}">${R.personal ? (beat ? 'Guaranteed' : 'First ×2') : beat ? 'Per defeat' : 'First ×2'}</i><h3>Rewards</h3>${rlLines(part).map(x => `<span class="rl-rt" style="--rarity:${x.hue}" title="${x.name}">${x.icon}<b>${fmt(x.n)}</b></span>`).join('')}</aside>
-    ${lock ? '' : `<label class="rl-focus"><input type="checkbox" ${foc ? 'checked' : ''} onchange="realmFocus('${id}')"><span>Focus</span></label>`}
+    <aside class="rl-rew"><i class="rl-shared ${rooms ? '' : beat ? '' : 'x2'}">${rooms ? 'One run' : R.personal ? (beat ? 'Guaranteed' : 'First ×2') : beat ? 'Per defeat' : 'First ×2'}</i><h3>Rewards</h3>${rlLines(rooms ? ChestHall.total(S, id, f, Math.max(1, ChestHall.open(S, f))) : part).map(x => `<span class="rl-rt" style="--rarity:${x.hue}" title="${x.name}">${x.icon}<b>${fmt(x.n)}</b></span>`).join('')}</aside>
+    ${lock || rooms ? '' : `<label class="rl-focus"><input type="checkbox" ${foc ? 'checked' : ''} onchange="realmFocus('${id}')"><span>Focus</span></label>`}
    </div>
    <div class="rl-panel">
     <div class="rl-floors">${floors}</div>
-    <div class="rl-cards">${cards}</div>
-    <div class="rl-line"><span>${R.personal ? '⚔&#xFE0E; Personal boss · one fight a run' : `${uiIcon('party')} Adventurers here: <b>${Realms.crowd(id, now)}</b> <small>AI</small>`}</span>
+    <div class="rl-cards ${rooms ? 'three' : ''}">${cards}</div>
+    <div class="rl-line"><span>${rooms ? 'Beat the boss, collect the chests, run on' : R.personal ? '⚔&#xFE0E; Personal boss · one fight a run' : `${uiIcon('party')} Adventurers here: <b>${Realms.crowd(id, now)}</b> <small>AI</small>`}</span>
      <span>◆ Entries: <i class="rl-cnt"><b class="${left ? '' : 'none'}">${left}</b>/${tot}</i><button class="rl-plus" onclick="realmNotice('${id}')" aria-label="More entries">${denPlain}+</button>${R.paid && (v.bought[id] || 0) < Realms.paidMax ? `<small class="rl-price"><img src="${artPath('ui-pearl')}" alt="">${fmt(Realms.price(S, id))}</small>` : ''}</span>
-     <span class="rl-merge">Merge<button onclick="realmMergeStep(-1)" ${realmMerge > 1 ? '' : 'disabled'}>${denPlain}−</button><b>${realmMerge}</b><button onclick="realmMergeStep(1)" ${realmMerge < left ? '' : 'disabled'}>${denPlain}+</button></span></div>
-    <div class="rl-act"><span></span>${goBtn}<button class="rl-sweep" ${best ? '' : 'disabled'} onclick="realmSweep('${id}')">${denPlain}<i>${uiIcon('attack')}</i><span>Sweep${best ? ' ' + rlF(id, best) : ''}</span></button><button class="rl-help" onclick="realmRules()" aria-label="Rules">${denPlain}?</button></div>
+     ${rooms ? '' : `<span class="rl-merge">Merge<button onclick="realmMergeStep(-1)" ${realmMerge > 1 ? '' : 'disabled'}>${denPlain}−</button><b>${realmMerge}</b><button onclick="realmMergeStep(1)" ${realmMerge < left ? '' : 'disabled'}>${denPlain}+</button></span>`}</div>
+    <div class="rl-act"><span></span>${goBtn}${rooms ? '<span></span>' : `<button class="rl-sweep" ${best ? '' : 'disabled'} onclick="realmSweep('${id}')">${denPlain}<i>${uiIcon('attack')}</i><span>Sweep${best ? ' ' + rlF(id, best) : ''}</span></button>`}<button class="rl-help" onclick="${rooms ? 'chhRules()' : 'realmRules()'}" aria-label="Rules">${denPlain}?</button></div>
    </div>
    <div class="rl-strip">${strip}</div>
   </section>`;
@@ -338,6 +339,7 @@ function rlLower(id, f, power) {
 }
 function realmGo(id) {
   const f = realmFloor, power = stats().power;
+  if (Realms.get(id).rooms) return chhStart(id, f);
   if (Realms.left(S, id) < 1) return realmNotice(id);
   const out = Realms.run(S, id, f, realmBoss, power, realmMerge); if (!out) return showRealm(id);
   if (!out.win) {
