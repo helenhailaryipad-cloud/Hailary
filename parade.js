@@ -37,9 +37,9 @@ if (typeof globalThis !== 'undefined') globalThis.Parade = Parade;
 // ================================================================================================ PARADE_UI
 let prdR = null; const prdShots = new Map();
 // Two ships (2026-12-28, user: "lying everything fits, upright it is cut off a lot"): the long one for a lying screen, a short one with wide platforms for an upright screen. art, height / width, spots, height of the names, of the first pair's name on a phone.
-const PRD_SHIP = { long: { art: 'parade-ship', ar: 1278 / 2792, spot: [[.513, .528, .325], [.3436, .566, .285], [.687, .566, .285]], lab: .655, low: .675 }, short: { art: 'parade-shiptall', ar: 1859 / 2334, spot: [[.501, .572, .262], [.2755, .598, .232], [.728, .598, .232]], lab: .675, low: .745 } };
+const PRD_SHIP = { long: { art: 'parade-ship', ar: 1278 / 2792, spot: [[.513, .528, .325], [.337, .566, .285], [.697, .566, .285]], lab: .655, low: .675 }, short: { art: 'parade-shiptall', ar: 1859 / 2334, spot: [[.501, .572, .262], [.268, .598, .232], [.740, .598, .232]], lab: .675, low: .745 } };
    // the three platforms on the ship: x, y of the feet, height of a figure (shares of the picture's width, height, height)
-// The clothes of places 1 / 2 / 3 (2026-12-28, user chose them from a picture: "they need no wings, it would be too much"): gold feathers and sun, silver and sapphire, copper and forest green. No wings,
+// The clothes of places 1 / 2 / 3 (2026-12-28, user chose them from a picture: "they need no wings, it would be too much"): gold feathers and sun, silver and sapphire, a quiet wine-rose with a train of feathers (its own cut, not a recoloured copy, and never brighter than the first two). No wings,
 // no weapons on the ship. A painted class = <art>-look-win<n>, Reina = the wardrobe dress win<n> with her own hair. Nobody can buy them.
 function prdClock(ms) { const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600); return h ? h + 'h ' + Math.floor(s % 3600 / 60) + 'm' : Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
 // The best three pairs: after the close with hers among them if she earned it; before (try-out days) the pairs as they stand now.
@@ -99,7 +99,7 @@ function prdFig(c, l, x, y, h, t = 0, shots = prdShots) {
   const s = shots.get(nbLookKey(l)); if (!s) return 0; const H = h * s.tall / s.grow, W = H * s.ar, br = 1 + Math.sin(t * 1.9 + x) * .007;
   if (s.wg) { const k = .93 + .07 * Math.sin(t * 2.4 + x); c.drawImage(s.wg, x - W * s.foot * k, y - H, W * k, H); } c.drawImage(s.im, x - W * s.foot, y - H * br, W, H * br); return h;
 }
-function prdCrew(c, pairs, sw, sh, shots, spot) { pairs.forEach((p, i) => { const [x, y, h] = spot[i], X = x * sw, Y = y * sh, H = h * sh * 1.38, d = H * .2, a = prdDuo(p, i); prdFig(c, a[0], X - d, Y, H, 0, shots); prdFig(c, a[1], X + d, Y + sh * .006, H * 1.03, 0, shots); }); }
+function prdCrew(c, pairs, sw, sh, shots, spot) { pairs.forEach((p, i) => { const [x, y, h] = spot[i], X = x * sw, Y = y * sh, H = h * sh * 1.38, d = H * .2, a = prdDuo(p, i), n = a[0].d === 'win1' ? H : 0; prdFig(c, a[0], X - d + n * .05, Y + n * .035, H, 0, shots); prdFig(c, a[1], X + d, Y + sh * .006, H * 1.03, 0, shots); }); }
 // The ship with its guests of honour is painted once at its size; only this one picture moves.
 function prdShip(r) {
   if (r.ship) return r.ship; const im = artBitmap(r.sp.art); if (!im?.complete || !im.naturalWidth) return null; const q = r.q, cv = document.createElement('canvas'), up = Math.round(r.sh * .06); cv.width = Math.round(r.sw * q); cv.height = Math.round((r.sh + up) * q); const c = cv.getContext('2d'); c.scale(q, q); c.imageSmoothingQuality = 'high'; c.translate(0, up); c.drawImage(im, 0, 0, r.sw, r.sh);
