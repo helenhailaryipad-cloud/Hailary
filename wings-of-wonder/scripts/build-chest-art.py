@@ -25,7 +25,7 @@ gate = clean(Image.open(SRC / 'chh-gate.webp').convert('RGBA')); GW = gate.width
 for i in (0, 1): out.paste(gate.crop((box[0] + i * GW // 2, box[1], box[2] + i * GW // 2, box[3])).resize((720, 792), Image.LANCZOS), (i * 720, 990))
 clean(out).save(OUT / 'chh-chests.webp', quality=95, method=6)
 f = ImageEnhance.Color(Image.open(SRC / 'chh-meadow.webp').convert('RGB')).enhance(.78); f.save(OUT / 'chh-meadow.webp', quality=90, method=6)
-f = ImageEnhance.Color(Image.open(SRC / 'chh-arches.webp').convert('RGB')).enhance(.74); f.save(OUT / 'chh-arches.webp', quality=90, method=6)   # the hall of six arches (arches.js)
+# the hall of six arches (chh-arches.webp: floor and gates in one file) is built by build-arches-art.py
 
 import base64, io, re   # the star: centred square, 132 px
 st = Image.open(SRC / 'chh-open.webp').convert('RGBA').crop((1985, 555, 2777, 1377)); a = np.array(st); a[a[..., 3] < 10] = 0; st = Image.fromarray(a); st = st.crop(st.getbbox())
