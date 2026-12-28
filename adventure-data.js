@@ -33,9 +33,10 @@ const int=n=>Number.isSafeInteger(n)&&n>=0&&n<=1e9;
 // 300 more; 60 prisms per 10 energy; sometimes the Secret Shop has it for 28 prisms, 90% off"). A dungeon guardian
 // entry costs ENERGY_BOSS. The free ENERGY_DAY refills at 00:00 UTC (dungeonDay.spent counts it); bought energy waits
 // in a.energyExtra (kept across days) and is used after the free energy. The Secret Shop drops in by itself after a
-// guardian she has beaten (user 2026-12-28: "it pops up at random after any of the bosses, one has to catch it; once a day, no more"): `odds` a win, at most once a UTC
-// day, open for `mins` minutes (a.deal {d: day, u: until, b: bought}); 15 Vigor Tonics = 300 energy, they wait in the bag as long as she likes. Numbers are placeholders.
-const staminaLimit=300,ENERGY_BOSS=20,ENERGY_BUY={n:10,price:60},ENERGY_DEAL={n:15,item:'stam',e:20,price:35,was:1800,odds:.08,mins:5};
+// guardian she has beaten (user 2026-12-28: "it pops up at random after any of the bosses, one has to catch it; once a day, no more"; then: "mostly towards the end of
+// the first cycle, never at the first boss, and it must come every day, without it there is no roulette"): from `from` of the free energy spent on, `odds` a fight, and for sure with the fight after which
+// the free energy no longer pays another one; at most once a UTC day, open for `mins` minutes (a.deal {d: day, u: until, b: bought}); 15 Vigor Tonics = 300 energy, they wait in the bag as long as she likes. Numbers are placeholders.
+const staminaLimit=300,ENERGY_BOSS=20,ENERGY_BUY={n:10,price:60},ENERGY_DEAL={n:15,item:'stam',e:20,price:35,was:1800,from:.65,odds:.12,mins:5};
 // Energy per guardian by tier (user photos 2026-11-27): T1-3 3, T4 6, T5 10, T6 12, T7 16, T8 18, T9+ 20. The Try-out
 // guardian (first of a tier) is free, once per tier per UTC day. Boss Sweep: a guardian cleared before can be swept
 // (instant win) SWEEP_DAILY times a UTC day for its energy + SWEEP_PRISMS prisms. Placeholders.
@@ -74,7 +75,8 @@ function spendStamina(s,now,cost=ENERGY_BOSS){
  const take=Math.min(free,cost),a=state(s);a.dungeonDay={...daily,spent:daily.spent+take};if(cost>take)a.energyExtra=extra-(cost-take);return true;
 }
 function buyEnergy(s,packs=1){packs=Math.max(1,Math.floor(packs));const price=packs*ENERGY_BUY.price;if((s.scales||0)<price)return 0;s.scales-=price;const a=state(s);a.energyExtra=(a.energyExtra||0)+packs*ENERGY_BUY.n;return packs*ENERGY_BUY.n;}
-function dealRoll(s,rng=Math.random,now=Date.now()){const a=state(s),day=WonderProgress.day(now);if(a.deal?.d===day||(s.scales||0)<ENERGY_DEAL.price||rng()>=ENERGY_DEAL.odds)return false;a.deal={d:day,u:now+ENERGY_DEAL.mins*6e4,b:0};return true;}
+function dealOdds(s,now,cost=ENERGY_BOSS){const free=energyFree(s,now);return free<cost?1:1-free/energyCap(s)<ENERGY_DEAL.from?0:ENERGY_DEAL.odds;}
+function dealRoll(s,rng=Math.random,now=Date.now(),cost=ENERGY_BOSS){const a=state(s),day=WonderProgress.day(now);if(a.deal?.d===day||(s.scales||0)<ENERGY_DEAL.price||rng()>=dealOdds(s,now,cost))return false;a.deal={d:day,u:now+ENERGY_DEAL.mins*6e4,b:0};return true;}
 function dealLeft(s,now=Date.now()){const d=s.adventure?.deal;return d&&!d.b?Math.max(0,Math.ceil((d.u-now)/1000)):0;}
 function buyDeal(s,now=Date.now()){if(!dealLeft(s,now)||(s.scales||0)<ENERGY_DEAL.price)return 0;s.scales-=ENERGY_DEAL.price;globalThis.WonderGear.bagAdd(s,ENERGY_DEAL.item,ENERGY_DEAL.n);state(s).deal.b=1;return ENERGY_DEAL.n;}
 const dayRx=/^\d{4}-\d{2}-\d{2}$/;
@@ -98,5 +100,5 @@ function contract(s){const a=state(s);if(Math.floor((s.dungeonWins||0)/3)<=a.con
 // Fields the next spin may land on: the plain ones first; one 88-prism field each at SVIP 4 / 5 / 6. Without SVIP none, also not with spins carried over (user 2026-12-27: prisms are never free).
 function spinPool(s){const a=wheelToday(s),shut=wheel.map((r,i)=>i).filter(i=>!a.wheelOpen.includes(i)),plain=shut.filter(i=>!wheel[i].prisms);return plain.length?plain:a.wheelOpen.filter(i=>wheel[i].prisms).length<Object.values(WHEEL_SVIP).filter(n=>wheelSvip(s)>=n).length?shut:[]}
 function spin(s,random=Math.random){const a=wheelToday(s),closed=spinPool(s);if(a.pending<1||!closed.length)return null;const index=closed[Math.min(closed.length-1,Math.max(0,Math.floor(random()*closed.length)))],reward=wheel[index];a.pending--;a.spins++;a.wheelOpen=[...a.wheelOpen,index];if(typeof trailTick==='function')trailTick('wheel');s.gold+=reward.gold||0;s.scales=(s.scales||0)+(reward.prisms||0);if(reward.voucher&&typeof Rites!=='undefined')Rites.addVouchers(s,reward.voucher);if(reward.wish&&globalThis.WonderGear?.bagAdd)globalThis.WonderGear.bagAdd(s,'wish',reward.wish);if(reward.stone){const eq=globalThis.WonderGear.state(s);s.equipment=eq;eq.materials.stone+=reward.stone}return {index,...reward};}
-globalThis.WonderAdventure={energyCap,energyBase,ENERGY_ROUNDS,ENERGY_TIER,SWEEP_DAILY,SWEEP_PRISMS,bossEnergy,tryoutDone,tryoutMark,sweepUsed,sweepLeft,sweepTake,sweepLimit,sweepPrice,sweepMore,sweepVipGrant,SWEEP_BASE,SWEEP_EXTRA,SWEEP_PEARLS,SWEEP_VIP,ENERGY_BOSS,ENERGY_BUY,ENERGY_DEAL,energyFree,energyLeft,buyEnergy,dealRoll,dealLeft,buyDeal,WHEEL_STEPS,WHEEL_SVIP,stepNeed,stepOpen,wheelToday,bossKills,addBossKill,stepClaim,stepClaimAll,ids,quests,wheel,staminaLimit,dailyDungeon,spendStamina,fresh,valid,state,progress,victory,claim,contract,spin,spinPool,dailyForge,claimForge};
+globalThis.WonderAdventure={energyCap,energyBase,ENERGY_ROUNDS,ENERGY_TIER,SWEEP_DAILY,SWEEP_PRISMS,bossEnergy,tryoutDone,tryoutMark,sweepUsed,sweepLeft,sweepTake,sweepLimit,sweepPrice,sweepMore,sweepVipGrant,SWEEP_BASE,SWEEP_EXTRA,SWEEP_PEARLS,SWEEP_VIP,ENERGY_BOSS,ENERGY_BUY,ENERGY_DEAL,energyFree,energyLeft,buyEnergy,dealOdds,dealRoll,dealLeft,buyDeal,WHEEL_STEPS,WHEEL_SVIP,stepNeed,stepOpen,wheelToday,bossKills,addBossKill,stepClaim,stepClaimAll,ids,quests,wheel,staminaLimit,dailyDungeon,spendStamina,fresh,valid,state,progress,victory,claim,contract,spin,spinPool,dailyForge,claimForge};
 })();

@@ -128,7 +128,9 @@ function energyDrink(n){const r=WonderGear.useBagItem(S,'stam',n);if(!r.ok)retur
 function energyBuy(n){const got=WonderAdventure.buyEnergy(S,n);if(!got){toast('Not enough prisms');return}save();wallet();toast('+'+got+' energy');energyShop();if(screen==='dungeons'||screen==='cityHunting'||screen==='bossWheel')render()}
 const energyDealClock=()=>{const n=WonderAdventure.dealLeft(S);return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')};
 // The Secret Shop drops in after a beaten guardian (rolled when its loot window opens): five minutes to catch the tonics.
-function energyDealRoll(){if(typeof tutActive==='function'&&tutActive()||level()<10||!WonderAdventure.dealRoll(S))return false;save();setTimeout(()=>{if(WonderAdventure.dealLeft(S)&&!$('#modal').open&&screen!=='title')energyMerchant()},900);return true}
+function energyDealRoll(tier){const A=WonderAdventure;if(typeof tutActive==='function'&&tutActive()||level()<10||!A.dealRoll(S,Math.random,Date.now(),A.bossEnergy(tier||WonderGear.bossTier(S))))return false;save();
+ // another window is open: it waits for that one, never lost unseen
+ const show=()=>{if(!A.dealLeft(S)||screen==='title')return;if($('#modal').open){setTimeout(show,500);return}energyMerchant()};setTimeout(show,900);return true}
 let energyDealTimer=0;
 function energyMerchant(){const D=WonderAdventure.ENERGY_DEAL;if(!WonderAdventure.dealLeft(S)){toast('The Secret Shop is gone for today.');return}bagArtVars();
  popup(`<div class="em-card"><div class="em-pic" style="background-image:url('${artPath('comp-secret-shop')}')"></div><h2>Secret Shop</h2><p class="em-sub">Only here for <b class="em-left">${energyDealClock()}</b></p><div class="em-row"><span class="em-tile">${bagIcon(D.item)}<b>×${D.n}</b></span><span class="em-txt"><b>Vigor Tonics</b><small>+${D.e} energy each, ${D.n*D.e} in all. They keep in your bag.</small></span></div><button class="em-buy" onclick="energyDeal()">${denPlain}<s>${fmt(D.was)}</s><img src="${artPath('ui-prism')}" alt="prisms"><b>${D.price}</b></button></div>`);
