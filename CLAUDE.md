@@ -7222,3 +7222,8 @@ Measured (Lv. 882): fights 8 / 10 / 15 s, about a minute a run. Backdrop = the r
 ## Energy: our own emblem (2026-12-28, waiting for her choice)
 User: "a bottle was theirs; energy can be something else, invent our own magical emblem, perhaps another name." Energy borrows the EXP star today and the sign ⚡. Three emblems painted (`art-source/ui/energy-{sunfeather,sundrop,lightseed}.webp`) and shown on whole screens. After her choice: energy chip,
 lobby line, cost on the boss cards, Boss Energy window, Boss Sweep, "Fight again", and the item Vigor Tonic (name + picture). RULE (user, same message): prices and numbers are never those of another game, take our own.
+
+## No leftovers (user, 2026-12-28)
+About the reference: "they changed things but never removed them from the conditions, that is why there are so many bugs; the coloured stones simply vanished from the dungeons." RULE: whoever changes a reward or price also changes every text, list and price that
+mentions it, or the test "no leftovers" fails. Found and fixed in ours: ten Ascent looks promised "and guardians" (never dropped there), Spirit Ember / Relic Dust / Pet Treat and the five gear materials named old numbers, Skyplume Spire and Satchel paid Starlight
+Quills / Grand Pack Essence without listing them. Texts name the PLACE, no counts. OPEN (asked her): the energy tonic is also sold in the General Store (1,200 gold, 2 a day) and the SVIP Shop (3 for 30 prisms), so neither "only from the Secret Shop" nor the struck price is true.
