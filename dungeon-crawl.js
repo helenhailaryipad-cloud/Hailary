@@ -235,7 +235,7 @@ function beginCrawlDodge(g){
  hero.dodgeUntil=g.clock+.22;
 }
 function walkDungeon(){const g=game;if(!g?.crawl||g.ended||gamePaused)return;if(g.crawl.exitReady)moveRanger(639,316);else moveRanger(Math.max(100,g.crawl.enemy.x-(g.enemy.boss ? BOSS_STANDOFF : 195)),g.crawl.enemy.y);}
-function bindCrawlInput(canvas){canvas.tabIndex=0;canvas.setAttribute('aria-label','Dungeon room. Tap the floor to move, tap an enemy to attack. Arrow keys move, E follows the path.');let pointer=null;const point=e=>{const r=canvas.getBoundingClientRect(),v=crawlView();return {x:(e.clientX-r.left)*v.LW/r.width-v.OX,y:(e.clientY-r.top)*v.LH/r.height-v.OY};};canvas.addEventListener('pointerdown',e=>{if(game?.kind!=='battle'||!game.crawl||game.ended||gamePaused||pointer!==null)return;pointer=e.pointerId;canvas.setPointerCapture?.(pointer);const p=point(e),a=game.crawl;if(a.exitReady&&Math.hypot(p.x-649,p.y-316)<43){walkDungeon();return;}game.autoHold=AUTO_HOLD;if(!a.exitReady&&hitsDungeonEnemy(game,p.x,p.y)){walkDungeon();battleSkill('burst');}else moveRanger(p.x,p.y);});canvas.addEventListener('pointermove',e=>{if(e.pointerId===pointer&&game?.crawl){const p=point(e);moveRanger(p.x,p.y);}});for(const event of ['pointerup','pointercancel'])canvas.addEventListener(event,()=>{pointer=null;});canvas.addEventListener('keydown',e=>{const g=game;if(!g?.crawl||g.ended||gamePaused)return;const delta={ArrowLeft:[-75,0],ArrowRight:[75,0],ArrowUp:[0,-55],ArrowDown:[0,55],a:[-75,0],d:[75,0],w:[0,-55],s:[0,55]}[e.key];if(delta){e.preventDefault();moveRanger(g.crawl.hero.x+delta[0],g.crawl.hero.y+delta[1]);}else if(e.key.toLowerCase()==='e'){e.preventDefault();walkDungeon();}});}
+function bindCrawlInput(canvas){canvas.tabIndex=0;canvas.setAttribute('aria-label','Dungeon room. Tap the floor to move, tap an enemy to attack. Arrow keys move, E follows the path.');let pointer=null;const point=e=>{const r=canvas.getBoundingClientRect(),v=crawlView();return {x:(e.clientX-r.left)*v.LW/r.width-v.OX,y:(e.clientY-r.top)*v.LH/r.height-v.OY};};canvas.addEventListener('pointerdown',e=>{if(game?.kind!=='battle'||!game.crawl||game.ended||gamePaused||pointer!==null)return;pointer=e.pointerId;canvas.setPointerCapture?.(pointer);const p=point(e),a=game.crawl;if(game.mode==='chest'){if(chhTap(game,p.x,p.y))return}else if(a.exitReady&&Math.hypot(p.x-649,p.y-316)<43){walkDungeon();return;}game.autoHold=AUTO_HOLD;if(!a.exitReady&&hitsDungeonEnemy(game,p.x,p.y)){walkDungeon();battleSkill('burst');}else moveRanger(p.x,p.y);});canvas.addEventListener('pointermove',e=>{if(e.pointerId===pointer&&game?.crawl){const p=point(e);moveRanger(p.x,p.y);}});for(const event of ['pointerup','pointercancel'])canvas.addEventListener(event,()=>{pointer=null;});canvas.addEventListener('keydown',e=>{const g=game;if(!g?.crawl||g.ended||gamePaused)return;const delta={ArrowLeft:[-75,0],ArrowRight:[75,0],ArrowUp:[0,-55],ArrowDown:[0,55],a:[-75,0],d:[75,0],w:[0,-55],s:[0,55]}[e.key];if(delta){e.preventDefault();moveRanger(g.crawl.hero.x+delta[0],g.crawl.hero.y+delta[1]);}else if(e.key.toLowerCase()==='e'){e.preventDefault();walkDungeon();}});}
 function crawlShot(g,enemy=false,burst=false,strike=null){
  const a=g.crawl;
  if(!enemy)g.heroShotAt=g.clock;
@@ -258,6 +258,7 @@ for(const shot of a.shots){
  Object.assign(shot,{x:aim.x,y:aim.y,tx:a.enemy.x,ty:a.enemy.y-(g.enemy.boss?120:85)});
  if(shot.life<=.37)shot.released=true;
 }
+if(g.mode==='chest'&&a.exitReady){chhTick(g);return true;}
 if(a.exitReady){if(h.x>610&&Math.abs(h.y-316)<65){g.stage++;crawlRoom(g);battleEnemy();battleLog(g.stage===2?'The final door opens. The boss awaits!':'A new hall opens before you.');}return true;}
 let gap=Math.hypot(h.x-a.enemy.x,h.y-a.enemy.y);if(gap<310)a.engaged=true;if(!a.engaged)return true;
 if(g.telegraph<=0 && g.enemy.boss){
@@ -291,6 +292,7 @@ function autoFloor(g){   // the least health the guardian may have right now in 
  if(g.mode==='cloud')return cloudFloor(g);
  if(g.mode==='wboss')return 0;
  if(g.mode==='stage')return stgFloor(g);
+ if(g.mode==='chest'){if(!g.auto||!g.enemy)return 0;const t0=g.crawl.roomTime-(g.crawl.engagedAt??g.crawl.roomTime);return Math.max(0,1-t0/chhMin(g))*g.enemy.maxhp}
  if(!g.auto||!g.crawl||!g.enemy)return 0;const min=(g.mode==='dungeon'&&!(S.dungeonWins>0)&&S.tut&&!S.tut.d)?AUTO_FIRST_MIN:g.enemy.boss?AUTO_BOSS_MIN:AUTO_HALL_MIN,t=g.crawl.roomTime-(g.crawl.engagedAt??g.crawl.roomTime);
  return Math.max(0,1-t/min)*g.enemy.maxhp;
 }
@@ -299,7 +301,7 @@ function autoPilot(g,dt){
  if(a.engaged&&a.engagedAt==null)a.engagedAt=a.roomTime;
  if((g.autoHold=(g.autoHold||0)-dt)>0)return;
  const h=a.hero;
- if(a.exitReady){walkDungeon();return}
+ if(a.exitReady){if(g.mode!=='chest')walkDungeon();return}/* chests are hers to collect */
  const warning=g.telegraph>0||a.shots.some(p=>p.strike?.special);
  if(warning&&g.evade<=0){if(g.dodgeCD<=0){battleSkill('dodge');return}const dz=a.danger;if(dz&&Math.hypot(h.x-dz.x,(h.y-dz.y)/.55)<dz.r+10){moveRanger(h.x-30,h.y+(h.y>=dz.y?60:-60));return}}
  if(g.hp<g.maxhp*AUTO_HEAL_AT&&g.healCD<=0){battleSkill('heal');return}
@@ -350,7 +352,7 @@ function crawlHUD(g){const a=g.crawl;if(!a)return;const buttons=$('#crawlCombatB
 crawlList(g);crawlInfo(g);const route=$('#dungeonRoute');if(route)paintGameHTML('#dungeonRoute',CRAWL_ROOMS.map((label,i)=>`<span class="${i===g.stage?'current':i<g.stage?'cleared':''}">${i<g.stage?uiIcon('check'):i+1} ${label}</span>`).join('<b>›</b>'));const objective=$('#dungeonObjective');if(objective)hudText(objective,g.ended?(g.won?'Boss defeated! Your treasure is ready.':'Retreat, upgrade and try again.'):a.exitReady?'Hall cleared! Tap the glowing arrow on the right.':g.stage===2?'Final boss: '+g.enemy.name+' · Dodge the incoming strike!':a.engaged?'Defeat the guardian to open the next hall.':'Explore the hall. Tap the floor to guide REINA.');}
 // Boss List beside the skill wheel (the reference's fight shows its bosses and the energy): the three halls of this run
 // with their guardians (Defeated / Fighting / Hall n) and, in Guardian Hunt, the energy chip.
-function crawlList(g){if(!$('#crawlList')||g.mode==='stage')return;if(g.mode==='cloud'){cloudCrawlList(g);return}if(g.mode==='wboss'){rallyList(g);return}const rows=CRAWL_ROOMS.map((label,i)=>{if(g.mode==='dungeon'&&i<2)return '';const done=i<g.stage||i===g.stage&&(g.enemy.hp<=0||g.crawl.exitReady),st=done?'done':i===g.stage?'now':'next',name=g.dungeon?.enemy?.[i]||label;
+function crawlList(g){if(!$('#crawlList')||g.mode==='stage')return;if(g.mode==='cloud'){cloudCrawlList(g);return}if(g.mode==='wboss'){rallyList(g);return}if(g.mode==='chest'){chhList(g);return}const rows=CRAWL_ROOMS.map((label,i)=>{if(g.mode==='dungeon'&&i<2)return '';const done=i<g.stage||i===g.stage&&(g.enemy.hp<=0||g.crawl.exitReady),st=done?'done':i===g.stage?'now':'next',name=g.dungeon?.enemy?.[i]||label;
  return `<div class="cl-row ${st}"><b>${i===2&&g.mode!=='dungeon'?'Boss · ':''}${name}</b><span>${st==='done'?'Defeated':st==='now'?'Fighting':'<u>Hall </u>'+(i+1)}</span></div>`}).join('');
  const en=g.mode==='dungeon'&&typeof energyChip==='function'&&typeof S!=='undefined'&&S.adventure?`<div class="cl-en"><span>Energy</span>${energyChip()}</div>`:'';
  paintGameHTML('#crawlList',`<div class="cl-head">${g.mode==='dungeon'?'Boss':'Boss List'}</div>${rows}${en}`)}
@@ -360,7 +362,7 @@ function crawlList(g){if(!$('#crawlList')||g.mode==='stage')return;if(g.mode==='
 const CRAWL_INFO_MS=2500;
 function crawlInfo(g){
  const el=$('#crawlInfo');if(!el||typeof S==='undefined'||g.mode==='stage')return;const now=Date.now();if(now-(g.infoAt||0)<CRAWL_INFO_MS&&el.childElementCount)return;g.infoAt=now;
- let task='';try{if(typeof MustDo!=='undefined'){const id=g.mode==='exp'?'exp':'dungeon',r=MustDo.list(S,typeof level==='function'?level():1,now).find(x=>x.id===id);
+ let task='';try{if(typeof MustDo!=='undefined'&&g.mode!=='chest'){const id=g.mode==='exp'?'exp':'dungeon',r=MustDo.list(S,typeof level==='function'?level():1,now).find(x=>x.id===id);
   if(r)task=`<div class="ci-task"><span>${esc(r.name)}</span><em>${r.n}/${r.times}</em></div>`}}catch{}
  // the same strip as on the home screen (homeChat): same words, same look, same size
  let chat='';try{if(typeof WonderGear!=='undefined'&&WonderGear.chatFeed){socialArtVars();const lines=WonderGear.chatFeed(S,'Globe',now,2).map(c=>`<div><small>Globe</small> ${c.kind==='sys'?'✦ '+esc(c.text):(c.from==='me'?esc(heroNm()):esc(typeof folk==='function'?(folk(c.from)?.name||'Adventurer'):c.from))+': '+esc(c.text)}</div>`).join('');
@@ -377,7 +379,7 @@ function crawlSpot(c,x,y,r,rgb){c.save();c.globalCompositeOperation='lighter';co
 const CRAWL_FLOOR=.5,CRAWL_MIN_H=760;// LW = logical width (720 upright, more in a wide window), OX = where the 720-wide floor starts
 function crawlView(){const cv=typeof document!=='undefined'?document.querySelector('#game'):null,LH=Math.max(520,+cv?.dataset?.h||520),LW=Math.max(720,+cv?.dataset?.w||720);return {LW,OX:Math.round((LW-720)/2),LH,OY:LH>580?Math.round(Math.max(0,Math.min(LH-560,LH*CRAWL_FLOOR-345))):0}}
 function drawCrawl(c,g){const a=g.crawl,h=a.hero,e=a.enemy,index=Math.max(0,DUNGEONS.findIndex(d=>d.id===g.source)),color=g.dungeon.color,{LW,OX,LH,OY}=crawlView(); c.clearRect(0,0,LW,LH);const bg=c.createLinearGradient(0,0,0,LH);bg.addColorStop(0,['#416b74','#626783','#925c68'][index%3]);bg.addColorStop(1,'#233e59');c.fillStyle=bg;c.fillRect(0,0,LW,LH);
-if(!(g.mode==='stage'&&stgScene(c,g,LW,LH,OY))&&!(LH>600&&drawArtScene(c,g.mode==='cloud'||g.mode==='wboss'?'cloud-hall-tall':'battle-hall-tall',LW,LH,1)))drawArtScene(c,'battle-dungeon',LW,LH,1);
+if(!(g.mode==='stage'&&stgScene(c,g,LW,LH,OY))&&!(g.mode==='chest'&&chhScene(c,g,LW,LH,OY))&&!(LH>600&&drawArtScene(c,g.mode==='cloud'||g.mode==='wboss'?'cloud-hall-tall':'battle-hall-tall',LW,LH,1)))drawArtScene(c,'battle-dungeon',LW,LH,1);
 c.save();c.translate(OX,OY);
 // Soften the painted scenery before drawing the combatants and effects.
 // (user: "Reina and the bosses blend into the background"): a light veil over the busy painting, a little darker at the
@@ -390,9 +392,10 @@ if(a.exitReady){
   c.shadowColor='#ffcf60';
   c.shadowBlur=motionAllowed()?12+3*Math.sin(g.clock*3):12;
 }
-if(g.mode!=='dungeon'&&g.mode!=='cloud'&&g.mode!=='wboss'&&g.mode!=='stage')drawAtlasIcon(c,a.exitReady?'play':'lock',649,316,62);
+if(g.mode!=='dungeon'&&g.mode!=='cloud'&&g.mode!=='wboss'&&g.mode!=='stage'&&g.mode!=='chest')drawAtlasIcon(c,a.exitReady?'play':'lock',649,316,62);
 c.restore();
 
+if(g.mode==='chest'){chhGate(c,g);chhChests(c,g)}
 if(g.enemy.hp>0){crawlSpot(c,e.x,e.y+4,g.enemy.boss?120:86,g.enemy.boss?'255,120,90':'255,210,140');c.save();c.shadowColor='rgba(255,250,235,.95)';c.shadowBlur=CRAWL_RIM;c.translate(e.x,e.y);c.scale(g.enemy.boss?.88:.68,g.enemy.boss?.88:.68);c.translate(-520,-290);drawDungeonCreature(c,{...g,clock:motionAllowed()?g.clock:0});c.restore();}if(g.mode==='wboss'&&typeof drawRallyAllies==='function')drawRallyAllies(c,g,e);
 
 // Pets standing farther back are drawn before Reina, nearer ones after her.
@@ -409,7 +412,7 @@ for(const shot of motionAllowed()?a.petShots:[]){if(shot.role!==undefined){drawP
 for(const f of motionAllowed()&&a.petFx?a.petFx:[])if(f.k==='boom'||f.k==='muzzle')drawPetFx(c,f);
 if(g.expRun?.party.length>1){const ally=ADVENTURERS.find(b=>b.id===g.expRun.party[1]);drawArtSprite(c,ally.id,h.x+55,h.y,65,105);}if(g.ally){drawArtSprite(c,g.ally.id,h.x-55,h.y,65,105);}
 for(const p of motionAllowed()?a.shots:[]){if(!p.enemy&&p.life>.37)continue;const t=p.enemy?1-p.life/p.max:Math.max(0,1-p.life/.37),x=p.x+(p.tx-p.x)*t,dy=p.ty-p.y,initial=bowSlope*Math.abs(p.tx-p.x),y=p.y+(p.enemy?dy*t:initial*t+(dy-initial)*t*t);drawSpell(c,p.enemy?'fire':'arrow',x,y,p.burst?98:70,45,g.clock,Math.atan2(p.enemy?dy:initial+2*(dy-initial)*t,p.tx-p.x));}
-for(const fx of motionAllowed()?g.effects:[]){if(fx.type==='dodge')continue;c.save();c.globalAlpha=Math.min(1,fx.life*2);if(fx.type==='beam'){drawRasterFX(c,'impact',e.x,e.y-60,100);}else drawSpell(c,fx.type==='heal'?'heal':'wind',h.x,h.y-45,150,130,g.clock);c.restore();}paintImpacts(c,g);drawSkillFlash(c,g);drawBattleAtmosphere(c,g);c.globalAlpha=1;
+for(const fx of motionAllowed()?g.effects:[]){if(fx.type==='dodge')continue;c.save();c.globalAlpha=Math.min(1,fx.life*2);if(fx.type==='beam'){drawRasterFX(c,'impact',e.x,e.y-60,100);}else drawSpell(c,fx.type==='heal'?'heal':'wind',h.x,h.y-45,150,130,g.clock);c.restore();}paintImpacts(c,g);drawSkillFlash(c,g);drawBattleAtmosphere(c,g);c.globalAlpha=1;if(g.mode==='chest')chhWords(c,g);
 for(const p of g.particles){
  if(p.text==='EVADED'||p.text==='DODGED')continue;
  if(p.dmg){crawlNumber(c,p);continue}

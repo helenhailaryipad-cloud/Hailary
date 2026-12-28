@@ -26849,3 +26849,16 @@ html body[data-screen=home] #stage#stage .bgf-pill{right:auto;left:50%;translate
 
 #stage #main .ss-head .em-left{color:#c03a2a!important}
 #stage #main .ss-banner .ra-time,#stage #main .ss-banner .rt-wallet{right:calc(var(--xr) + 4px)}
+
+/* ==== Chest halls (2026-12-28, chesthall.js): Rage and the chests of the three halls in the card, one line that says what to do */
+#stage .rl-cards.three{grid-template-columns:repeat(3,1fr)}
+#stage .chh-c{width:22px;height:20px;object-fit:contain;vertical-align:-4px;display:inline-block}
+html body #stage .crawl-list .chh-rage{display:grid;gap:3px;padding:0 2px 5px;font:800 14px/1.2 Arial,sans-serif;color:#4a3010}
+html body #stage .crawl-list .chh-rage span b{color:#c0392b}
+html body #stage .crawl-list .chh-rage i{display:block;height:9px;border-radius:9px;background:#efe0c0;overflow:hidden}html body #stage .crawl-list .chh-rage u{display:block;height:100%;border-radius:9px;background:linear-gradient(#f0a45a,#d9603a)}
+html body[data-screen=dungeon] #stage#stage #main #chhSay{position:absolute;z-index:7;left:50%;translate:-50% 0;top:clamp(92px,12.5%,150px);max-width:92%;padding:7px 20px;border-radius:99px;border:1.5px solid #e2bf6e;background:linear-gradient(#fffdf6f2,#fbf1dcf2);color:#4a3010;font:800 19px/1.2 WonderRound,Arial,sans-serif;white-space:nowrap;pointer-events:none}
+html body[data-screen=dungeon] #stage#stage #main #chhSay[hidden]{display:none}
+.chh-hw{width:64px;height:70px;background:right center/200% 100% no-repeat}
+@media (max-width:560px){html body[data-screen=dungeon] #stage#stage #main #chhSay{font-size:16px;padding:6px 14px;top:96px}}
+/* Every boss hall: the boss's name on the same ivory plate as in Guardian Hunt */
+#stage #main .rl-v2:not(.ti-realm) .rl-head h2{display:inline-block;color:#5a2f12!important;-webkit-text-stroke:0;text-shadow:none!important;padding:4px 18px;border-radius:99px;background:#fffdf6e6}
