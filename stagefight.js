@@ -5,39 +5,49 @@
 const STG_START = .9, STG_IN = .7;                                     // seconds: she runs up; the boss comes in
 const STG_SECS = { full: [3.2, 9.5], easy: [2.4, 6.8] };               // guard, boss
 const STG_LOOK = { blossom: [0, 'Petal Guard', '#8fc27a'], frost: [1, 'Frost Guard', '#7fb4e0'], amber: [2, 'Amber Guard', '#e0a050'], moon: [1, 'Moon Guard', '#a08ad8'] };   // row of enemy-motion, name, colour
-const stgArena = idx => 'challenge-arena-' + chTheme(idx).id;
+const stgArena = run => 'challenge-arena-' + (run.md ? run.md.theme : chTheme(run.idx).id);
+const stgBossArt = run => run.md ? run.md.boss : exploreBosses[run.idx % 9];
+const stgSec = g => { const r = g.stageRun; return r.md ? r.secs[g.stage] : r.secs[g.stage === 2 ? 1 : 0]; };
+// Material dungeons are fought on the same clearings (user 2026-12-28: "I try to go through it and it just sweeps"): two guards, then a boss of its own for every dungeon and difficulty.
+const MAT_SECS = [4.2, 4.6, 11.5];
+function matRun(id, diff) {
+  const n = MatDun.list.findIndex(d => d.id === id), th = Challenge.themes[n % Challenge.themes.length].id, bosses = DUNGEONS.filter(d => !WonderGear.bossTryout(d.id));
+  return { md: { id, diff, theme: th, boss: bosses[(n * 5 + diff * 3) % bosses.length].id }, row: STG_LOOK[th][0], secs: MAT_SECS, t0: STG_START };
+}
 function stgDungeon(run) {
+  if (run.md) { const look = STG_LOOK[run.md.theme], b = DUNGEONS.find(d => d.id === run.md.boss), d = MatDun.get(run.md.id);
+    return { id: 'stage', name: d.name, label: 'MATERIAL DUNGEON', boss: MatDun.diffs[run.md.diff], enemy: [look[1], look[1] + ' II', b.boss], recommended: level(), color: look[2], art: b.id, gold: 0, wishes: 0, xp: 0 }; }
   const look = STG_LOOK[chTheme(run.idx).id], boss = exploreBosses[run.idx % 9], name = BOSS_NAMES[boss];
   return { id: 'stage', name: 'Stage ' + chLabel(run.idx), label: 'CHALLENGE', boss: name, enemy: [look[1], look[1], name], recommended: level(), color: look[2], art: boss, gold: 0, wishes: 0, xp: 0 };
 }
 // Pictures first, then the fight (at most 2.5 s of waiting).
 let stgWait = 0;
-function stgPreload(idx) { return [stgArena(idx), exploreBosses[idx % 9], 'enemy-motion'].map(id => artBitmap(id)).filter(Boolean); }
+function stgPreload(run) { if (typeof run === 'number') run = { idx: run }; return [stgArena(run), stgBossArt(run), 'enemy-motion'].map(id => artBitmap(id)).filter(Boolean); }
 function stgBegin(idx, again, easy) {
-  const pics = stgPreload(idx), me = ++stgWait, t0 = Date.now();
-  const go2 = () => { if (me !== stgWait || screen !== 'cityExplore') return; if (pics.some(i => !i.complete) && Date.now() - t0 < 2500) { setTimeout(go2, 60); return; } stgStart(idx, again, easy); };
+  const run = typeof idx === 'object' ? idx : null, pics = stgPreload(run || idx), me = ++stgWait, t0 = Date.now(), from = run ? 'cityGameplay' : 'cityExplore';
+  const go2 = () => { if (me !== stgWait || screen !== from) return; if (pics.some(i => !i.complete) && Date.now() - t0 < 2500) { setTimeout(go2, 60); return; } stgStart(idx, again, easy); };
   go2();
 }
 function stgStart(idx, again, easy) {
   if ($('#modal')?.open) $('#modal').close();
   clearInterval(chTimer); stopGame(); screen = 'dungeon'; document.body.dataset.screen = screen; nav(); $('#main').scrollTop = 0;
-  startBattle('stage', 'stage', { idx, again: !!again, row: STG_LOOK[chTheme(idx).id][0], secs: STG_SECS[easy ? 'easy' : 'full'], t0: STG_START });
+  startBattle('stage', 'stage', typeof idx === 'object' ? idx : { idx, again: !!again, row: STG_LOOK[chTheme(idx).id][0], secs: STG_SECS[easy ? 'easy' : 'full'], t0: STG_START });
 }
 // The foes' health is made from what she really deals, so the numbers over them are her own; their blows only scratch her.
 function stgEnemy(g) {
   const r = g.stageRun, st = g.stats, boss = g.stage === 2, L = level(), foe = WonderScale.foe(L, 1, 10);
   g.enemy = { name: g.dungeon.enemy[g.stage], def: foe.def, edef: foe.edef, color: g.dungeon.color, boss, accuracy: 100, dodge: 0, crit: 0, critResistance: 0, special: 1 };
   const dps = (st.attack * heroMitK(g) + heroElem(g)) * .64 * (1 + st.damageBonus / 100) * Math.max(1, st.speed / 100);
-  g.enemy.hp = g.enemy.maxhp = Math.max(50, Math.round(dps * r.secs[boss ? 1 : 0] * 1.2));
+  g.enemy.hp = g.enemy.maxhp = Math.max(50, Math.round(dps * stgSec(g) * 1.2));
   g.enemy.attack = Math.max(1, Math.round(g.maxhp * (boss ? .035 : .02) * (100 + st.defense * .35) / 100));
   g.enemyCD = 1.6; g.telegraph = 0; g.specialCD = boss ? 3.6 : 9; g.attackCD = .3; battleLog(g.enemy.name + ' appears.');
 }
-function stgFloor(g) { const r = g.stageRun, t = g.clock - r.t0; return g.enemy.maxhp * Math.max(0, 1 - t / r.secs[g.stage === 2 ? 1 : 0]); }
+function stgFloor(g) { const r = g.stageRun, t = g.clock - r.t0; return g.enemy.maxhp * Math.max(0, 1 - t / stgSec(g)); }
 // The guard is down: the boss comes at once.
 function stgNext(g) {
   const a = g.crawl, r = g.stageRun, e = a.enemy;
   for (let i = 0; i < 5; i++) addImpact(g, e.x + (i - 2) * 26, e.y - 40 - (i % 3) * 34, '#ffe3a5');
-  g.stage = 2; a.shots = []; a.danger = null; a.exitReady = false; a.engaged = true; e.x = 860; e.y = BOSS_LANE.top; r.in = g.clock; r.t0 = g.clock + STG_IN; stgEnemy(g);
+  g.stage = r.md ? g.stage + 1 : 2; a.shots = []; a.danger = null; a.exitReady = false; a.engaged = true; e.x = 860; e.y = g.stage === 2 ? BOSS_LANE.top : 300; r.in = g.clock; r.t0 = g.clock + STG_IN; stgEnemy(g);
 }
 function stgTick(g) {
   const a = g.crawl, r = g.stageRun;
@@ -46,18 +56,19 @@ function stgTick(g) {
 }
 // The clearing: its ring lies under the fighters whatever the window's shape.
 function stgScene(c, g, LW, LH, OY) {
-  const im = artBitmap(stgArena(g.stageRun.idx)); if (!im?.complete || !im.naturalWidth) return false;
+  const im = artBitmap(stgArena(g.stageRun)); if (!im?.complete || !im.naturalWidth) return false;
   const k = Math.max(LW / im.naturalWidth, LH / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k;
   c.drawImage(im, (LW - w) / 2, Math.min(0, Math.max(LH - h, OY + 350 - h * .44)), w, h); return true;
 }
 // Paid the moment the boss falls, shown when he has burst; leaving in between loses nothing.
 function stgEnd(g, won) {
   const r = g.stageRun; if (!won) { stgLeave(); return; }
-  r.pay = chPay(r.idx, r.again); battleHUD(); g.particles = []; g.crawl.shots = []; g.prize = { loot: null }; g.victoryAt = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  r.pay = r.md ? matPay(r.md.id, r.md.diff) : chPay(r.idx, r.again); battleHUD(); g.particles = []; g.crawl.shots = []; g.prize = { loot: null }; g.victoryAt = typeof performance !== 'undefined' ? performance.now() : Date.now();
   setTimeout(() => { if (game === g) stgShow(g); }, DUNGEON_WIN_SHOW);
 }
-function stgShow(g) { const r = g.stageRun; if (r.shown) return; r.shown = true; openScreen('cityExplore'); if (r.pay) chShow(r.idx, r.again, r.pay); }
+function stgShow(g) { const r = g.stageRun; if (r.shown) return; r.shown = true; if (r.md) { stgMatBack(r); if (r.pay) matShow(r.pay.first ? 'Cleared!' : 'Victory!', r.pay, MatDun.get(r.md.id)); return; } openScreen('cityExplore'); if (r.pay) chShow(r.idx, r.again, r.pay); }
+function stgMatBack(r) { matPick = r.md.id; matDiff = r.md.diff; openScreen('cityGameplay'); playSection = 0; cityGameplay(); }
 function stgLeave() {
   const g = game; gamePaused = false; if (g?.stageRun?.pay) { stgShow(g); return; }
-  if (g) { g.running = false; g.ended = true; } openScreen('cityExplore');
+  if (g) { g.running = false; g.ended = true; } if (g?.stageRun?.md) { stgMatBack(g.stageRun); return; } openScreen('cityExplore');
 }

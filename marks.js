@@ -80,7 +80,8 @@ const Marks = {
     ['get', /(?:^|[;{ ])go\('(dungeons)'\)/, () => Marks.wheel() || Marks.today('hunt') || Realms.halls().some(r => Realms.hallOpen(S, r.id) && Realms.left(S, r.id) > 0)],
     ['get', /^go\('(cityGameplay)'\)/, () => ['material', 'challenge', 'team', 'arena', 'contest'].some(k => Marks.today(k))],
     ['get', /^playSection=(\d);cityGameplay/, i => Marks.today(['material', 'challenge', 'team', 'arena', 'contest'][i])],
-    ['get', /^matPick='([\w-]+)'/, id => id === 'realms' ? Marks.today('realms') : (MatDun.get(id)?.open[0] ?? 1e9) <= level() && MatDun.left(S, id) > 0],
+    ['get', /^matPick='([\w-]+)'/, id => id === 'realms' ? Marks.today('realms') : (MatDun.get(id)?.open[0] ?? 1e9) <= level() && (MatDun.left(S, id) > 0 || MatDun.fresh(S, id, stats().power, level()))],
+    ['get', /^matDiff=(\d)/, i => !MatDun.stars(S, matPick, +i) && MatDun.canFight(S, matPick, +i, stats().power, level())],
     ['get', /rlPick\('([\w-]+)'\)/, id => Realms.left(S, id) > 0],
     ['get', "cityAction('cloudWar'", () => Marks.today('cloud')],
     ['get', /^go\('(fishing)'\)/, () => Marks.casts() > 0 && fishWindow().open],
@@ -91,7 +92,8 @@ const Marks = {
     ['get', "launchBattle('dungeon'", () => Marks.today('hunt')],
     ['get', /^realmGo\('(\w+)'\)/, id => Realms.can(S, id, Marks.power())],
     ['get', /^realmSweep\('(\w+)'\)/, id => Realms.left(S, id) > 0 && (Realms.raw(S).best[id] || 0) > 0],
-    ['get', /^matRaid\(/, () => MatDun.left(S, matPick) > 0],
+    ['get', /^matFight\(/, () => MatDun.stars(S, matPick, matDiff) < 3 && MatDun.canFight(S, matPick, matDiff, stats().power, level())],
+    ['get', /^matSweepOne\(/, () => MatDun.stars(S, matPick, matDiff) >= 3 && MatDun.left(S, matPick) > 0],
     ['get', 'startExpDungeon(', () => WonderProgress.entries(S).left > 0],
     ['get', 'mirAsk(', () => Mirage.left(S) > 0],
     ['get', 'ladderGo(', () => Marks.today('arena')],
@@ -200,7 +202,7 @@ const Marks = {
   // what still pays today
   today(k) {
     const row = id => { const r = MustDo.list(S, level()).find(x => x.id === id); return !!r && !r.lock && !r.done; };
-    if (k === 'material') return MatDun.due(S, level(), Date.now()) || Marks.today('realms');
+    if (k === 'material') return MatDun.due(S, level(), Date.now()) || MatDun.list.some(d => MatDun.fresh(S, d.id, stats().power, level())) || Marks.today('realms');
     if (k === 'challenge') { const d = Challenge.due(S); return d.idle || d.pass || d.obj || d.task || Marks.stage() || Marks.today('arcade'); }
     if (k === 'team') return WonderProgress.entries(S).left > 0 || Marks.isOpen('mirage') && Mirage.due(S);
     if (k === 'arena') return Ladder.state(S, Date.now()).att > 0;
