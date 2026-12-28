@@ -4106,6 +4106,21 @@ chhStart(id,f);game.auto=true;game.hp=game.maxhp=1e15;game.stats={...game.stats,
 stopGame();[S,screen]=keep}`,context);
 console.log('PASS: chest halls: three bosses, 1-2-3 chests, gate, out at 100 Rage');
 // No leftovers (user 2026-12-28 about the reference: "they changed things and never cleaned up the conditions"): what a text or a list says must be what is really paid.
+vm.runInContext(String.raw`{const M=MatDun,t=Date.now(),run=dt=>{for(let i=0;i<400&&!game.ended;i++)updateBattle(dt)};
+ S=defaults();S.xp=WonderProgress.xpAt(45);const need=M.need('mount',0),lv=45;
+ if(M.pickDiff(S,'mount',need,lv)!==0||M.canFight(S,'mount',0,need-1,lv)||!M.canFight(S,'mount',0,need,lv)||M.canFight(S,'mount',2,1e12,lv))throw Error('Who may fight');
+ S.matdun={day:M.day(t),used:{},bought:{},stars:{mount:[3,0,0,0]}};if(M.pickDiff(S,'mount',M.need('mount',1),lv)!==1||!M.fresh(S,'mount',M.need('mount',1),lv))throw Error('A new difficulty comes first');
+ S.matdun.stars.mount=[3,3,0,0];if(M.pickDiff(S,'mount',1e12,lv)!==1)throw Error('else the best sweep');
+ S.matdun.used.mount=2;if(M.canFight(S,'mount',0,1e12,lv))throw Error('No attempts, no fight');S.matdun.stars.mount=[3,0,0,0];if(!M.canFight(S,'mount',1,1e12,lv))throw Error('The first clear is free');
+ if(MatDun.list.some((d,i)=>!DUNGEONS.some(b=>b.id===matRun(d.id,i%4).md.boss)))throw Error('Every dungeon has its boss');
+ openScreen('cityGameplay');matPick='mount';matDiff=0;const bag0=WonderGear.bagCount(S,'matMount'),st0=JSON.stringify(S.matdun.stars);S.matdun.used={};
+ screen='dungeon';startBattle('stage','stage',matRun('mount',0));if(game.mode!=='stage'||game.stage!==0||!game.auto||game.enemy.boss)throw Error('The fight starts with the first guard');
+ if(WonderGear.bagCount(S,'matMount')!==bag0||S.matdun.used.mount)throw Error('Nothing is paid or used before the boss falls');
+ const seen=new Set();for(let i=0;i<1600&&!game.ended;i++){seen.add(game.stage);updateBattle(.03)}
+ if(!game.won||[...seen].join()!=='0,1,2'||game.clock<18||game.clock>32)throw Error('Three waves in about 22 seconds: '+[...seen]+' '+game.clock);
+ if(WonderGear.bagCount(S,'matMount')-bag0!==M.lootOf('mount',0).mat*M.sweepMul||S.matdun.used.mount!==1||game.stageRun.pay.sweep)throw Error('A fight with three stars pays like the sweep');
+ game=null;}`,context);
+console.log('PASS Material dungeons are fought: two guards and a boss, the page opens on the next difficulty, Sweep after three stars');
 vm.runInContext(`{const boss=new Set(WonderGear.bossItemIds()),odds=/guardian/i;boss.add('chest1');for(const i of WonderGear.bagItems){if(odds.test(i.text)&&!boss.has(i.id)&&i.id!=='wonderCard')throw Error('text names guardians, they never drop it: '+i.id);if(/[0-9]+ from every guardian|one from every dungeon guardian/i.test(i.text)&&i.id!=='relicDust')throw Error('stale guardian number: '+i.id)}
 for(const d of MatDun.list)for(const k of [0,3]){const s=defaults();s.xp=WonderProgress.xpAt(1500);WonderGear.bagAdd(s,'exp1',1);const said=new Set(MatDun.drops(d.id,k).map(r=>r[0]));for(let n=0;n<60;n++){const b={...s.bag};MatDun.pay(s,d.id,k,2);for(const x in s.bag)if(s.bag[x]>(b[x]||0)&&!said.has(x)&&x!=='compDust')throw Error('dungeon '+d.id+' pays '+x+' and does not say so')}}}`,context);
 vm.runInContext(String.raw`{const it=WonderGear.bagItemById.stam;if(it.name!=='Sundrop'||!it.art||!uiIcon('energy').includes('icon-energy')||!energyChip().includes('icon-energy'))throw Error('Energy has its own emblem');

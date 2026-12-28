@@ -2,7 +2,7 @@
 // Daily Must-Do (user 2026-11-28 pointed at the home "Daily" button and sent photos of the reference's Daily: an
 // Activeness bar with five chests (60 ... 300), one card per daily activity with a picture, a tag (EXP / Material /
 // Gear / Honor), Times x/y, Activity x/y and Completed; bottom tabs, one of them Auto Sweep: every material dungeon at
-// its best difficulty, attempts +, drops, "Sweep not available", Auto-purchase / Double Raid, Auto Sweep).
+// its best difficulty, attempts +, drops, "Sweep not available", Auto-purchase / Sweep ×3, Auto Sweep).
 // Own names and wording. Counts come from the systems themselves (Material dungeons, EXP Forest, Resource Realms,
 // Challenge) or from `trailTick` hooks (`MustDo.tick`). Rules first, UI below MUSTDO_UI. All numbers are placeholders.
 const MustDo = {
@@ -64,7 +64,7 @@ const MustDo = {
   // The rows without counts: the fixed ones and one per material dungeon (lock = the level it opens at, 0 = open).
   specs(lv) {
     const out = this.rows.map(([id, name, tag, times, act, art, go]) => ({ id, name, tag, times, act, art, go }));
-    if (typeof MatDun !== 'undefined') for (const d of MatDun.list) out.push({ id: 'md-' + d.id, name: d.name, tag: 'Material', times: this.matTimes, act: this.matAct, mat: d.mat, go: `go('cityGameplay');matPick='${d.id}';matDiff=0;cityGameplay()`, lock: lv < d.open[0] ? d.open[0] : 0 });
+    if (typeof MatDun !== 'undefined') for (const d of MatDun.list) out.push({ id: 'md-' + d.id, name: d.name, tag: 'Material', times: this.matTimes, act: this.matAct, mat: d.mat, go: `go('cityGameplay');matPick='${d.id}';matDiff=-1;cityGameplay()`, lock: lv < d.open[0] ? d.open[0] : 0 });
     return out;
   },
   ids() { return new Set(this.specs(0).map(r => r.id).concat(this.rows.map(r => r[0]), ['mount', 'elf', 'cloak', 'back', 'footprint', 'tail'].map(k => 'md-' + k))); },
@@ -325,15 +325,15 @@ function mustSweep(back, wallet) {
     const locked = lv < d.open[0], rush = rushMat === d.mat;
     return `<div class="mu-sw ${p ? 'ok' : ''} ${rush ? 'rush' : ''}"><div class="mu-swh"><b>${esc(d.name)}${best >= 0 ? ' (' + MatDun.diffs[best] + ')' : locked ? '' : ' (' + MatDun.diffs[d.open.filter(x => lv >= x).length - 1] + ')'}</b>${rush ? `<em class="mu-rushtag" onclick="rankRushOpen('rank','mustdo')">Rush today</em>` : ''}<span class="mu-swa">Attempts: <i class="${left > 0 ? '' : 'no'}">${Math.max(0, left)}/${MatDun.free}</i>${locked ? '' : `<button onclick="matBuyPop('${d.id}')">${denPlain}+</button>`}</span></div>
       <div class="mu-swb"><span class="mu-drops">${MatDun.drops(d.id, Math.max(0, best)).map(([id, n, c]) => `<button class="mu-dr" onclick="bagOpen('i:${id}')">${denPlain}${bagIcon(id)}${n ? `<b>${fmt(n)}</b>` : `<small>${Math.round(c * 100)}%</small>`}</button>`).join('')}</span>
-      ${p ? `<span class="mu-ready">Ready<b>×${p.runs}</b>${p.doubles ? `<small>${p.doubles} × Double Raid</small>` : ''}</span>` : `<span class="mu-not">${locked ? 'Unlocks at Lv. ' + d.open[0] : best < 0 ? 'Sweep not available' : 'No attempts left'}</span>`}</div></div>`;
+      ${p ? `<span class="mu-ready">Ready<b>×${p.runs}</b>${p.doubles ? `<small>${p.doubles} × Sweep ×3</small>` : ''}</span>` : `<span class="mu-not">${locked ? 'Unlocks at Lv. ' + d.open[0] : best < 0 ? 'Sweep not available' : 'No attempts left'}</span>`}</div></div>`;
   }).join('');
   const box = (k, label, on) => `<button class="mu-check ${on ? 'on' : ''}" onclick="mustOpt('${k}')">${denPlain}<i>${on ? '✓' : ''}</i>${label}</button>`;
   return `<div class="mu-banner sw"><img src="${artPath('mustdo-banner')}" alt="">${back}<div class="mu-wallet">${wallet}</div><h2>Sweep</h2><div class="mu-super"><span>Super Dungeon Ticket: ${bagIcon('superTicket')}<b>${fmt(tix)}</b></span><button ${tix && sup.length ? '' : 'disabled'} onclick="mustSuperGo()">${denPlain}Use</button></div><p>${tix ? sup.length ? 'Use = free sweep ×' + MatDun.superMul + ' of ' + sup.length + ' dungeons, attempts stay' : 'Clear a difficulty with 3 stars first' : 'One ticket a day from the 300 Activeness chest'}</p></div>
     <div class="mu-list">${rows}</div>
-    <div class="mu-swfoot"><div>${box('buy', 'Auto-purchase', o.buy)}${box('dbl', 'Double Raid', o.dbl)}</div>
+    <div class="mu-swfoot"><div>${box('buy', 'Auto-purchase', o.buy)}${box('dbl', 'Sweep ×3', o.dbl)}</div>
       <div class="mu-cost">${plan.prisms ? `<span>${uiIcon('prism')}${fmt(plan.prisms)}</span>` : ''}${plan.pearls ? `<span>${typeof pearlIcon === 'function' ? pearlIcon() : ''}${fmt(plan.pearls)}</span>` : ''}${!plan.prisms && !plan.pearls ? '<span>Free</span>' : ''}
       <button class="mu-sweep" ${plan.runs ? '' : 'disabled'} onclick="mustSweepGo()">${denPlain}Auto Sweep${plan.runs ? ' ×' + plan.runs : ''}</button></div>
-      <p>3 stars open the sweep. Auto-purchase: ${MatDun.buyPrice} prisms an attempt. Double Raid: ×3 for ${fmt(MatDun.doublePrice)} Moon Pearls.</p></div>`;
+      <p>3 stars open the sweep. Auto-purchase: ${MatDun.buyPrice} prisms an attempt. Sweep ×3 costs ${fmt(MatDun.doublePrice)} Moon Pearls.</p></div>`;
 }
 function mustSuperGo() {
   const all = MatDun.superUse(S, level());

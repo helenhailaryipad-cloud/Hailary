@@ -238,7 +238,7 @@ function unlockPreview() {
 let fpOpenId = '';
 function fpGo(id, i) {
   const u = Unlocks.get(id); if (!u) return; $('#modal').close();
-  if (i === 2) { const d = Unlocks.dunOf(u); if (d && typeof matPick !== 'undefined') { try { matPick = d.id; playSection = 0; go('cityGameplay'); return } catch { } } }
+  if (i === 2) { const d = Unlocks.dunOf(u); if (d && typeof matPick !== 'undefined') { try { matPick = d.id; matDiff = -1; playSection = 0; go('cityGameplay'); return } catch { } } }
   if (u.act) { try { new Function(u.act)(); } catch { } return; }
   if (u.screens[0]) go(u.screens[0]);
 }

@@ -252,7 +252,7 @@ function loomCell(i) {
 function loomSpin() { const n = Loom.spin(S, slSel); if (!n) return toast(Loom.spinWhy(S, slSel)); const p = Loom.parse(slSel); slSel = p.k + (p.g + 1); save(); showLoomRoom(); }
 function loomSpinAll() { const n = Loom.spinAll(S); if (!n) return toast('Nothing to spin'); save(); showLoomRoom(); toast('Spun ' + n + ' new thread' + (n === 1 ? '' : 's')); }
 function loomAuto() { const p0 = slPower(); Loom.autoWeave(S); slSel = ''; save(); showLoomRoom(); const p1 = slPower(); if (p1 > p0) toast('Power +' + fmt(p1 - p0)); }
-function loomSpire() { if (typeof skinDunGo === 'function') skinDunGo('loom'); else { matPick = 'loom'; matDiff = 0; go('cityGameplay'); } }
+function loomSpire() { if (typeof skinDunGo === 'function') skinDunGo('loom'); else { matPick = 'loom'; matDiff = -1; go('cityGameplay'); } }
 function loomCard(key) {
   const p = Loom.parse(key); if (!p) return;
   const n = Loom.count(S, key), why = Loom.spinWhy(S, key), cost = Loom.recolourCost[p.g - 1], sp = Loom.spools(S);

@@ -142,4 +142,4 @@ function wingUpStar(id) {
   if (!WingUp.starUp(S, id)) { toast(WingUp.why(S, id, 'st') || 'Cannot star up now'); return; }
   toast('★' + WingUp.stars(S, id) + ' lit'); wingUpAfter(id);
 }
-function wingUpGet() { $('#modal').close(); go('cityGameplay'); playSection = 0; matPick = 'wing'; matDiff = 0; cityGameplay(); }
+function wingUpGet() { $('#modal').close(); go('cityGameplay'); playSection = 0; matPick = 'wing'; matDiff = -1; cityGameplay(); }
