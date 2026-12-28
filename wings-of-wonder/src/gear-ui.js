@@ -924,7 +924,7 @@ function chatLine(c){
  return `<div class="chat-line ${me?'me':''} ${bub?'pb-line':''}" ${bub?'style="--bp:'+bub+'"':''}>${me?'':`<button class="chat-face" aria-label="Mention ${esc(f.name)}" onclick="chatMention('${f.name}')">${denPlain}${folkFace(c.from)}</button>`}<div><b>${me?esc(heroNm()):tag+esc(f.name)+' <small>AI</small>'+fac}<em>${time}</em>${me?'':`<button class="chat-more" aria-label="Hide or block" onclick="chatMsgMenu('${c.from}',${c.t})">${denPlain}⋯</button>`}</b><p>${chatPending.has(c.t)?'<i class="chat-typing">typing…</i>':esc(!me&&typeof Profanity!=='undefined'?Profanity.mask(c.text):c.text)}</p></div></div>`;
 }
 const chatTarget=()=>chatChannel==='Squad'&&chatWith?'p:'+chatWith:chatChannel;
-function chatSheet(room){
+function chatSheet(){
  const r=WonderGear,v=r.socialState(S),ch=chatTarget(),squad=r.squadOf(S),members=chatWith&&!squad.includes(chatWith)?[...squad,chatWith]:squad;
  const feed=r.chatFeed(S,ch).map(chatLine).join(''),sys=chatChannel==='System';
  const top=chatChannel==='X-server'?`<label class="chat-block"><button class="soc-check" aria-pressed="${v.xblock}" onclick="WonderGear.chatBlockX(S,${!v.xblock});save();chatRefresh()">${denPlain}</button>Block all messages in cross-server channel</label>`
@@ -932,7 +932,7 @@ function chatSheet(room){
  if(!v.rules&&!chatRulesAsked){chatRulesAsked=true;let n=0;const tryShow=()=>{if(WonderGear.socialState(S).rules||!document.querySelector('.chat-sheet')||++n>200){chatRulesAsked=false;return}if($('#modal').open){setTimeout(tryShow,500);return}chatRulesShow(true)};setTimeout(tryShow,150)}
  const ban=chatBanNow();if(ban)chatBanNotice(ban);
  const mute=WonderGear.chatMuteLeft(S),off=sys||mute>0||!!ban,ph=sys?'System messages only':ban?chatBanLine(ban):mute?'Chat paused · '+chatMins(mute)+' left':'Message…';
- return `<div class="chat-sheet ${room?'in-room':'over'}">${room?'':`<button class="chat-fold" aria-label="Close chat" onclick="chatSheetClose()">${denPlain}⌄</button>`}
+ return `<div class="chat-sheet over"><button class="chat-fold" aria-label="Close chat" onclick="chatSheetClose()">${denPlain}⌄</button>
   <div class="chat-side">${r.chatChannels.map(c=>`<button aria-pressed="${c===chatChannel}" onclick="chatChannel='${c}';chatWith=null;chatEmoji=false;chatRefresh()">${denPlain}${c}</button>`).join('')}
    <span></span><button class="chat-tool" onclick="chatQuick('📍 I am at Sky Garden · Lv. '+level())">${denPlain}${uiIcon('travel')}Here</button><button class="chat-tool" onclick="chatShortcutsShow()">${denPlain}${socIcon(6)}Phrases</button><button class="chat-tool" onclick="chatSheetClose();go('cityBag')">${denPlain}${uiIcon('equipment')}Bag</button><button class="chat-tool" onclick="chatRulesShow()">${denPlain}${socIcon(8)}Rules</button></div>
   <div class="chat-main">${top}<div class="chat-feed">${feed||`<p class="soc-empty">${v.xblock&&chatChannel==='X-server'?'Cross-server messages are blocked.':'No messages yet. Say hello!'}</p>`}</div>
@@ -942,7 +942,7 @@ function chatSheet(room){
 function chatRefresh(){
  const el=document.querySelector('.chat-sheet');if(!el){chatStop();return}
  const box=document.getElementById('chatText'),keep=box?.value||'';
- el.outerHTML=chatSheet(el.classList.contains('in-room'));
+ el.outerHTML=chatSheet();
  const nb=document.getElementById('chatText');if(nb)nb.value=keep;
  const feed=document.querySelector('.chat-feed');if(feed)feed.scrollTop=feed.scrollHeight;
 }
@@ -957,7 +957,7 @@ function chatTick(){chatStop();chatTimer=setInterval(()=>{if(!document.querySele
 function chatSheetOpen(){
  if(WonderGear.socialTick(S))save();socialArtVars();
  const host=document.querySelector('.city-hud')||document.querySelector('#main');if(!host)return;
- document.querySelector('.chat-sheet')?.remove();host.insertAdjacentHTML('beforeend',chatSheet(false));
+ document.querySelector('.chat-sheet')?.remove?.();host.insertAdjacentHTML?.('beforeend',chatSheet());
  const el=document.querySelector('.chat-sheet');el?.classList.add('opening');setTimeout(()=>el?.classList.remove('opening'),300);
  const feed=document.querySelector('.chat-feed');if(feed)feed.scrollTop=feed.scrollHeight;chatTick();
 }
@@ -1023,13 +1023,11 @@ function mailTake(kind){
 function mailDrop(){const n=WonderGear.mailDelete(S,mailChecked);mailChecked=[];if(!n){toast('Claim the items first; only claimed letters can be deleted.');return}save();mailPick=null;citySocial();toast(n+' deleted')}
 function citySocial(){
  const r=WonderGear;if(r.socialTick(S))save();const v=r.socialState(S),due=socialDue();socialArtVars();bagArtVars();
- socialStop();chatStop();if(!['Chat','Friends','Mail','Notes'].includes(socialPage))socialPage='Chat';
+ socialStop();chatStop();const chatNow=!['Friends','Mail','Notes'].includes(socialPage);if(chatNow)socialPage='Friends';/* the chat is one and the same window everywhere: here too it only slides up */
  const dot=n=>n?'<i class="soc-dot">'+n+'</i>':'';
  const nav=`<div class="satchel-nav well-nav soc-nav"><button data-back aria-label="Back to city" onclick="socialStop();chatStop();go('home')">‹</button>${[['Chat',6,'Chat',0],['Friends',7,'Friends',due.requests],['Mail',3,'Mail',due.mail],['Notes',5,'Thanks',due.notes]].map(([p,i,label,n])=>`<button ${p===socialPage?'aria-current="page"':''} onclick="socialOpen('${p}')">${denPlain}${socIcon(i)}${label}${dot(n)}</button>`).join('')}</div>`;
  let body='';
- if(socialPage==='Chat'){
-  body=`<div class="satchel-top"><strong>Chat</strong></div>${chatSheet(true)}`;
- }else if(socialPage==='Friends'){
+ if(socialPage==='Friends'){
   const list=friendTab==='Blacklist'?v.blocked:friendTab==='Recent Contacts'?v.recent.filter(id=>!v.blocked.includes(id)):v.friends;
   const card=id=>{const st=folkStatus(id),black=friendTab==='Blacklist';return `<div class="soc-card">${folkFace(id)}<div><b>${folk(id).name} <small>AI</small> <em class="${st.on?'on':''}">${st.text}</em></b><span>Lv. ${folkLevel(id)}</span><span class="soc-hearts">${hearts(id)}</span></div>${black?`<button class="den-gold" onclick="friendBan('${id}',false)">${denPlain}Remove</button>`:`<button class="soc-round" aria-label="Send flowers" onclick="friendFlower('${id}')" ${v.sent.includes(id)?'disabled':''}>${denPlain}${socIcon(0)}</button><button class="soc-round" aria-label="Chat" onclick="friendChat('${id}')">${denPlain}${socIcon(6)}</button><button class="soc-round soc-more" aria-label="More" onclick="friendManage('${id}')">${denPlain}⋯</button>`}</div>`};
   body=`<div class="soc-banner" style="background-image:url('${artPath('comp-social-banner')}')"><strong>Friends</strong><p>Giftable: <b>${r.socialRules.giftsPerDay-v.sent.length}/${r.socialRules.giftsPerDay}</b></p><p>Receivable: <b>${Math.max(0,Math.min(r.socialRules.giftsPerDay,v.friends.length)-v.got)}/${r.socialRules.giftsPerDay}</b></p><span class="soc-count">${v.friends.length}/${r.socialRules.friendsMax}</span></div>
@@ -1046,7 +1044,7 @@ function citySocial(){
   <div class="soc-mailbar"><button class="soc-del" onclick="mailDrop()">${denPlain}Delete</button><div class="soc-all"><button class="soc-check" aria-pressed="${list.length&&list.every(x=>mailChecked.includes(x.id))}" onclick="mailAll('${kind}')">${denPlain}</button><span onclick="mailAll('${kind}')">Select All <b>${list.length}/${r.socialRules.mailMax}</b></span></div><button class="den-gold" onclick="mailTake('${kind}')">${denPlain}Claim</button></div>`;
  }
  $('#main').innerHTML=`<section class="satchel soc soc-p-${socialPage.toLowerCase()}">${body}${nav}</section>`;
- if(socialPage==='Chat'){const feed=document.querySelector('.chat-feed');if(feed)feed.scrollTop=feed.scrollHeight;chatTick()}
+ if(chatNow)chatSheetOpen();
 }
 // The strip on the home screen: the latest two World lines; tap it for the chat, the bubble for friends and mail.
 function homeChat(){

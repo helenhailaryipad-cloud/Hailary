@@ -434,7 +434,7 @@ c.save();c.translate(OX,0);drawPetUlt(c,g,LH,OY);c.restore();
 drawCrawlHud(c,g,color,LW);}
 // Hit numbers (user 2026-12-11, the reference's fight): big, chunky, outlined; a short pop-in, then they rise and fade.
 // Kinds: '' plain hit, 'crit' (gold, "Crit" in front), 'burst' skills, 'pet' pets and the Elf (lilac), 'ult' Pet's Ultimate.
-const CRAWL_NUM={'':[38,'#ffffff','#ffe7a6','#4a2a08'],crit:[54,'#fff3a0','#ff9a1e','#6a2400'],burst:[46,'#fff6c8','#ffc23e','#5a3208'],pet:[34,'#f2e6ff','#b98cff','#34185e'],ult:[62,'#fff4c0','#ff6a2a','#5a1400']};
+const CRAWL_NUM={'':[38,'#ffffff','#ffe7a6','#4a2a08'],crit:[54,'#fff3a0','#ff9a1e','#6a2400'],burst:[46,'#fff6c8','#ffc23e','#5a3208'],pet:[34,'#f2e6ff','#b98cff','#34185e'],ult:[62,'#fff4c0','#ff6a2a','#5a1400'],hurt:[34,'#ffe1d6','#ff7a5c','#5a1408']};
 function crawlNumber(c,p){
  const st=CRAWL_NUM[p.kind]||CRAWL_NUM[''],age=1.15-p.life,moving=motionAllowed(),pop=moving&&age<.14?(p.row!=null?1.2-age/.14*.2:1.45-age/.14*.45):1;
  const y=p.y-(moving?(p.row!=null?16:52)*Math.min(1,age/1.15)*(2-Math.min(1,age/1.15)):0);
@@ -451,9 +451,9 @@ function crawlNumber(c,p){
 // wheel and the Boss List covered it), centred, clear of both bottom corners.
 function drawPetUlt(c,g,LH,OY){
  const u=g.ult;if(!u)return;const t=g.clock-u.at;if(t<0||t>PET_ULT_S)return;
- const LW0=crawlView().LW,ease=x=>1-Math.pow(1-Math.max(0,Math.min(1,x)),3),slide=motionAllowed()?(1-ease(t/.3))*760:0,fade=t>PET_ULT_S-.35?(PET_ULT_S-t)/.35:1;
+ const ease=x=>1-Math.pow(1-Math.max(0,Math.min(1,x)),3),slide=motionAllowed()?(1-ease(t/.3))*760:0,fade=t>PET_ULT_S-.35?(PET_ULT_S-t)/.35:1;
  const cy=g.mode==='stage'?OY+(LH-OY>560?478:440):Math.max(PET_ULT_Y,8+62*crawlHudK()+60+crawlSafe().t,OY+55),/* Challenge: the floor below the fighters is empty, nothing is covered there */rgb=petEvoRgba(u.col,1).slice(5,-3);
- c.save();c.globalAlpha=Math.max(0,fade);c.translate(slide-(LW0<800&&crawlSafe().r?56:0),0);/* clear of Bag and Upgrade on an upright iPad */
+ c.save();c.globalAlpha=Math.max(0,fade);c.translate(slide,0);
  // ribbon
  c.beginPath();c.moveTo(70,cy-30);c.lineTo(690,cy-40);c.lineTo(690,cy+36);c.lineTo(40,cy+30);c.closePath();
  const band=c.createLinearGradient(40,0,690,0);band.addColorStop(0,'rgba('+rgb+',0)');band.addColorStop(.3,'rgba('+rgb+',.55)');band.addColorStop(1,'rgba('+rgb+',.85)');c.fillStyle=band;c.fill();
@@ -474,10 +474,9 @@ function crawlBar(c,x,y,w,h,k,fill){c.save();c.beginPath();if(c.roundRect)c.roun
 // On a narrow screen (phone) both cards are drawn crawlHudK() times bigger and the health is short (14.4M), else nobody can read them.
 function crawlHudK(){const cv=typeof document!=='undefined'?document.querySelector('#game'):null,w=(+cv?.dataset?.cw||720)*720/Math.max(720,+cv?.dataset?.w||720);return Math.max(1,Math.min(1.58,620/w))}
 // The hall fills the whole screen (user 2026-12-28: "no such white strips at the top"): the cross lies on it, top right. The foe's card stands left of it (r); on a phone, where both
-// cards take the width, they stand under it (t). Logical units. Bag and Upgrade hang under the cards (CSS, --hb).
+// cards take the width, they stand under it (t). Logical units.
 function crawlSafe(){const cv=typeof document!=='undefined'?document.querySelector('#game'):null,cw=+cv?.dataset?.cw||0;if(!cw)return {r:0,t:0,s:1};const s=Math.max(720,+cv.dataset.w||720)/cw,phone=cw<=560;return phone?{r:0,t:Math.round(60*s),s}:{r:Math.round(80*s),t:0,s}}
-let crawlHb='';function crawlHudSpot(K,f){const v=Math.round((f.t+8+62*K)/f.s)+'px',m=document.querySelector?.('#main');if(m?.style?.setProperty&&(v!==crawlHb||!m.style.getPropertyValue('--hb'))){crawlHb=v;m.style.setProperty('--hb',v)}}
-function drawCrawlHud(c,g,color,LW=720){const sf=crawlSafe();c.save();c.translate(0,sf.t);const K=crawlHudK();crawlHudSpot(K,sf);const big=K>1.15&&typeof WonderProgress!=='undefined',num=n=>big?WonderProgress.fmtBig(n):Math.ceil(n).toLocaleString('en-US'),heroHealth=Math.max(0,Math.min(1,g.hp/g.maxhp));c.save();c.translate(10*(1-K),8*(1-K));c.scale(K,K);crawlCard(c,10,8,222,62,14);c.textAlign='left';(typeof heroSaber==='function'&&heroSaber()&&saberHudFace(c,40,31,46))||drawAtlasIcon(c,'hero',40,31,46);c.fillStyle='#7a4a12';c.font='bold 13px WonderStory';c.textAlign='center';c.fillText('Lv. '+level(),40,63);c.textAlign='left';c.fillStyle='#4a3010';c.font='bold '+(big?17:16)+'px WonderStory';c.fillText('HP '+num(Math.max(0,g.hp))+' / '+num(g.maxhp),71,31,151);crawlBar(c,71,40,150,13,heroHealth,heroHealth>.5?'#4cc46e':heroHealth>.25?'#f0a832':'#e5485e');if(g.maxshield>0)crawlBar(c,71,57,150,6,g.shield/g.maxshield,'#46b8e0');c.restore();
+function drawCrawlHud(c,g,color,LW=720){const sf=crawlSafe();c.save();c.translate(0,sf.t);const K=crawlHudK(),big=K>1.15&&typeof WonderProgress!=='undefined',num=n=>big?WonderProgress.fmtBig(n):Math.ceil(n).toLocaleString('en-US'),heroHealth=Math.max(0,Math.min(1,g.hp/g.maxhp));c.save();c.translate(10*(1-K),8*(1-K));c.scale(K,K);crawlCard(c,10,8,222,62,14);c.textAlign='left';(typeof heroSaber==='function'&&heroSaber()&&saberHudFace(c,40,31,46))||drawAtlasIcon(c,'hero',40,31,46);c.fillStyle='#7a4a12';c.font='bold 13px WonderStory';c.textAlign='center';c.fillText('Lv. '+level(),40,63);c.textAlign='left';c.fillStyle='#4a3010';c.font='bold '+(big?17:16)+'px WonderStory';c.fillText('HP '+num(Math.max(0,g.hp))+' / '+num(g.maxhp),71,31,151);crawlBar(c,71,40,150,13,heroHealth,heroHealth>.5?'#4cc46e':heroHealth>.25?'#f0a832':'#e5485e');if(g.maxshield>0)crawlBar(c,71,57,150,6,g.shield/g.maxshield,'#46b8e0');c.restore();
  // Foe card mirrors hers at the right edge (user 2026-12-13 circled the centred hall card): name, HP bar, hall, foe's face.
  c.save();c.translate(LW-720+710*(1-K)-sf.r,8*(1-K));c.scale(K,K);const fw=222,fx=720-10-fw,tx=720-71,boss=g.enemy.boss,foe=(boss&&!big?'BOSS · ':'')+g.enemy.name;crawlCard(c,fx,8,fw,62,14);crawlFoeFace(c,g,720-40,38,50);
  c.textAlign='right';c.fillStyle=boss?'#a3302a':'#4a3010';c.font='bold 16px WonderStory';c.fillText(foe,tx,31,151);

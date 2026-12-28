@@ -524,7 +524,7 @@ stopGame();S=defaults();S.equipment=WonderGear.fresh(S);const extended=stats();
 for(const key of ['accuracy','dodge','critDamage','critResistance','shieldHealth','elementalAttack','elementalDefense','armor','attackInterval','healing'])if(!Number.isFinite(extended[key]))throw Error('Missing advanced stat '+key);
 const gearBefore=JSON.stringify(S);openHeroStats();showHeroStatTab('advanced');explainHeroStat('armor');if(JSON.stringify(S)!==gearBefore)throw Error('Inspecting stats changed save');
 const savedRandom=Math.random;Math.random=()=>.99;
-launchBattle('dungeon','mistwood');game.enemy.attack=100;game.stats.defense=0;game.stats.damageReduction=0;game.stats.block=0;game.stats.dodge=0;game.stats.critResistance=100;game.shield=60;const hpBefore=game.hp;
+launchBattle('dungeon','mistwood');game.enemy.attack=100;game.stats.defense=0;game.stats.damageReduction=0;game.stats.block=0;game.stats.dodge=0;game.stats.critResistance=100;game.shield=60;const hpBefore=game.hp;globalThis.least0=STRIKE_LEAST.dungeon;STRIKE_LEAST.dungeon=[0,0];
 launchEnemyStrike(game,1);if(game.shield!==60||game.hp!==hpBefore)throw Error('Damage before projectile arrival');
 const dodgeStartY=game.crawl.hero.y;
 battleSkill('dodge');updateCrawl(game,.46);
@@ -535,6 +535,7 @@ game.stage=1;battleEnemy();if(game.shield!==0)throw Error('New hall refilled bar
 game.stats.dodge=100;const dodgeHP=game.hp;Math.random=()=>0;enemyStrike(1);if(game.hp!==dodgeHP)throw Error('Dodge stat inactive');
 const _petGuard=petGuard;petGuard=()=>1;game.stats.dodge=0;game.stats.critResistance=30;game.stats.elementalDefense=100;game.stats.defense=0;game.stats.block=0;game.stats.damageReduction=0;game.enemy.attack=100;game.enemy.special=1;const elementalHP=game.hp;enemyStrike(1,true);if(elementalHP-game.hp!==Math.round(100*100/135))throw Error('Elemental DEF must apply only to power strikes');petGuard=_petGuard;
 Math.random=savedRandom;stopGame();
+STRIKE_LEAST.dungeon=least0;
 `,context);
 console.log('PASS: advanced stats, read-only inspection, shield spillover and no hall refill, passive dodge and elemental defense.');
 
@@ -2357,13 +2358,13 @@ vm.runInContext(`
  for(const bad of [{day:'x'},{friends:['nope']},{sent:['nyra','nyra']},{mail:[{id:1}]},{chat:[{ch:'Globe',from:'x',text:'a',t:1}]},{xblock:1},{sys:[{text:1,t:1}]},{hearts:{nyra:999}}])if(valid({...S,social:{...S.social,...bad}}))throw Error('Invalid social accepted '+JSON.stringify(bad));
  // Screens: the home strip opens the chat; the four pages render; Gift All and Claim from the pages.
  S=defaults();openScreen('home');if(!$('#main').innerHTML.includes('city-chat')||!$('#main').innerHTML.includes('chatSheetOpen()'))throw Error('Home chat strip');
- chatChannel='Guild';let sheet=chatSheet(false);if(!sheet.includes('chat-sheet over')||!sheet.includes('Here')||!sheet.includes('Phrases')||!sheet.includes('rolled'))throw Error('Chat sheet');
+ chatChannel='Guild';let sheet=chatSheet();if(!sheet.includes('chat-sheet over')||!sheet.includes('Here')||!sheet.includes('Phrases')||!sheet.includes('rolled'))throw Error('Chat sheet');
  chatChannel='Squad';chatWith='nyra';if(chatTarget()!=='p:nyra'||!chatSheet(true).includes('chat-squad'))throw Error('Squad member talk');chatWith=null;
  chatChannel='System';if(!chatSheet(true).includes('System messages only'))throw Error('System is read-only');
- for(const page of ['Chat','Friends','Mail','Notes']){socialOpen(page);if(screen!=='citySocial'||!$('#main').innerHTML.includes('soc-p-'+page.toLowerCase()))throw Error('Social page '+page)}
+ for(const page of ['Chat','Friends','Mail','Notes']){socialOpen(page);if(screen!=='citySocial'||!$('#main').innerHTML.includes('soc-p-'+(page==='Chat'?'friends':page.toLowerCase())))throw Error('Social page '+page)}
  socialOpen('Friends');friendGiftAll();if(r.socialState(S).sent.length!==4)throw Error('Gift All from the page');
  socialOpen('Mail');const before=r.bagCount(S,'chest1');mailChecked=[];mailAll('mail');mailTake('mail');if(r.bagCount(S,'chest1')!==before+1||r.socialState(S).mail.some(m=>m.kind==='mail'&&!m.claimed))throw Error('Claim all mail');
- chatChannel='Globe';socialOpen('Chat');if(!$('#main').innerHTML.includes('chat-line')||!$('#main').innerHTML.includes('chat-sheet in-room'))throw Error('Chat page feed');socialStop();chatStop();
+ chatChannel='Globe';socialOpen('Chat');if(socialPage!=='Friends'||!chatSheet().includes('chat-line'))throw Error('Chat is one window');socialStop();chatStop();
 }
 `,context);
 console.log('PASS: Social: daily mail and thank-you notes, claim and delete, flowers and hearts, requests and blacklist, chat feed and replies, screens.');
@@ -4108,6 +4109,10 @@ console.log('PASS: chest halls: three bosses, 1-2-3 chests, gate, out at 100 Rag
 // Auto off = she waits for the player: no arrow of her own; one tap on Attack one arrow, a held Attack keeps shooting, Auto on shoots by itself
 vm.runInContext(String.raw`{const keep=[S,screen];S=defaults();S.tut={d:1};S.xp=WonderProgress.xpAt(60);S.dungeonWins=3;startBattle('dungeon','mistwood');const g=game,c0=crawlShot;let n=0;crawlShot=function(q,e){if(!e)n++;return c0.apply(this,arguments)};g.auto=false;g.crawl.hero.x=g.crawl.hero.tx=330;g.crawl.engaged=true;g.hp=g.maxhp=1e12;g.enemy.hp=g.enemy.maxhp=1e12;
 const run=s=>{n=0;for(let i=0;i<s*30;i++){for(const k in g)if(/^(burst|volley|rain|falcon|thorn|comet)CD$/.test(k))g[k]=99;updateBattle(1/30)}return n};if(run(4)!==0)throw Error('Auto off: she still shoots');battleSkill('main');if(run(3)!==1)throw Error('Auto off: one tap, one arrow');g.holdShot=1;if(run(4)<3)throw Error('Auto off: held Attack');g.holdShot=0;if(run(2)>0)throw Error('Auto off: let go');g.auto=true;if(run(4)<3)throw Error('Auto on');crawlShot=c0;stopGame();[S,screen]=keep}`,context);
+// No fake bosses: a blow that lands always costs some health, weak foes less, and it never decides a fight
+vm.runInContext(String.raw`{const keep=[S,screen,Math.random];S=defaults();S.tut={d:1};S.xp=WonderProgress.xpAt(300);S.dungeonWins=3;const lost=(m,rec)=>{startBattle('dungeon','mistwood');const g=game;g.mode=m;g.dungeon={...g.dungeon,recommended:rec};g.enemy.attack=1;g.enemy.crit=0;g.stats={...g.stats,dodge:0};g.hp=g.maxhp=1e6;g.shield=1e9;Math.random=()=>.5;enemyStrike(1);const a=1-g.hp/g.maxhp;for(let i=0;i<60;i++)enemyStrike(1);const b=g.hp/g.maxhp;Math.random=keep[2];stopGame();return [a,b]};
+const own=lost('dungeon',300),low=lost('dungeon',150),st=lost('stage',300);if(!(own[0]>.03&&own[0]<.1)||!(low[0]>0&&low[0]<own[0]/8)||!(st[0]>.05))throw Error('Blows that cost health '+[own,low,st]);if(own[1]<STRIKE_KEEP-.01||st[1]<STRIKE_KEEP-.01||own[1]>STRIKE_KEEP+.05)throw Error('They never decide a fight '+[own,st]);[S,screen]=keep}`,context);
+console.log('PASS: every blow costs health, none decides the fight by itself');
 console.log('PASS: Auto off waits for the player');
 // Treasure Gallop (gallop.js) and the picture of every stage boss
 {const arts=vm.runInContext(`JSON.stringify([...new Set([...MatDun.list.flatMap(d=>[0,1,2,3].map(k=>stgDungeon(matRun(d.id,k)).art)),...DUNGEONS.filter(d=>!WonderGear.bossTryout(d.id)).map(d=>stgFoeArt(d.id))])])`,context);for(const a of JSON.parse(arts))assert(fs.existsSync('src/assets/generated/'+a+'.webp'),'Stage boss has a picture: '+a);}

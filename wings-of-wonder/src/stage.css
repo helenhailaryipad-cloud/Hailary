@@ -26815,10 +26815,6 @@ html body #stage#stage #main .city-hud :is(.city-left-events,.city-extra) .city-
 html body #stage#stage #main .city-hud .city-quick .city-tool{height:100%!important;width:auto!important;aspect-ratio:1!important}
 
 /* ==== The guardian fight goes on while she is busy elsewhere (2026-12-28, bgfight.js): two doors beside the cross of the hall, a small card under the cross in the rooms */
-html body #stage#stage #main .topline .bgf-doors{flex:none;display:flex;gap:10px;margin-left:auto;margin-right:calc(var(--xr) + 4px)}
-html body #stage#stage #main .topline .bgf-doors button{all:unset;box-sizing:border-box;width:64px;display:grid;justify-items:center;gap:1px;cursor:pointer;font:800 14px/1.1 WonderRound,Arial,sans-serif;color:#4a3010}
-html body #stage#stage #main .topline .bgf-doors button::before,html body #stage#stage #main .topline .bgf-doors button::after{display:none}
-html body #stage#stage #main .topline .bgf-doors img{height:46px;width:52px;object-fit:contain}html body #stage#stage #main .topline .bgf-doors button:last-child img{width:46px;border-radius:50%}
 html body #stage#stage .bgf-pill{all:unset;box-sizing:border-box;position:absolute;z-index:400;right:6px;top:calc(var(--xh) - 13px);min-width:78px;height:28px;padding:0 8px 0 3px;display:flex;align-items:center;justify-content:center;gap:4px;border-radius:99px;border:1.5px solid #e2bf6e;background:linear-gradient(#fffdf6,#fbf1dc);box-shadow:0 1px 4px #2a3a5a33;cursor:pointer}
 html body #stage#stage .bgf-pill::before,html body #stage#stage .bgf-pill::after{display:none}
 html body #stage#stage .bgf-pill img{width:24px;height:24px;object-fit:contain}
@@ -26826,8 +26822,6 @@ html body #stage#stage .bgf-pill b{font:800 15px/1 WonderRound,Arial,sans-serif;
 html body #stage#stage .bgf-pill.done{padding:0 8px;background:linear-gradient(#ffeeb0,#f3cf6c)}
 /* home has no cross: in the middle under the clock */
 html body[data-screen=home] #stage#stage .bgf-pill{right:auto;left:50%;translate:-50% 0;top:58px;height:32px;min-width:92px}
-@media (max-width:560px){html body #stage#stage #main>.topline:has(.bgf-doors){flex-wrap:nowrap!important}html body #stage#stage #main .topline .bgf-doors{gap:2px;margin-right:var(--xr)}html body #stage#stage #main .topline .bgf-doors button{width:54px;font-size:12px}html body #stage#stage #main .topline .bgf-doors img{height:36px;width:42px}html body #stage#stage #main .topline .bgf-doors button:last-child img{width:36px}
- html body #stage#stage .bgf-pill{top:calc(var(--xh) - 2px);right:3px;min-width:62px;height:23px}html body #stage#stage .bgf-pill img{width:19px;height:19px}html body #stage#stage .bgf-pill b{font-size:13px}}
 
 /* Boss energy: the tonics from the bag first */
 #stage #modal.bw-pop .en-row.tonic{background:#eef8ea;border-color:#b9dcaa}
@@ -26998,29 +26992,25 @@ body[data-screen=gallop] #stage>#main{inset:0!important;width:100%;height:100%;p
 @media (max-width:560px){.tgl-c{width:62px}#stage#stage .tgl-room h1.tgl-name{font-size:21px;padding:7px 18px}#stage .tgl-room .tgl-hud{gap:8px;padding:5px 10px 5px 6px;margin-left:0}#stage .tgl-room .tgl-time{min-width:48px;height:38px;font-size:23px}#stage#stage .tgl-room .tgl-hud span b{font-size:16px}#stage .tgl-room .tgl-hud>span>:not(b){width:22px;height:22px}#stage .tgl-room .tgl-hud>span{gap:3px}#stage .tgl-room .tgl-say{font-size:22px;padding:8px 20px}#stage .tgl-room .tgl-card{padding:12px 12px 14px;gap:9px}#stage .tgl-room .tgl-card p,#stage .tgl-room .tgl-best{font-size:15px}#stage .tgl-room .tgl-best{gap:6px 14px}}
 #stage .td2-card{position:relative}.tgl-c.td{position:absolute;right:5%;top:50%;translate:0 -50%;width:auto;height:min(82%,150px)}
 /* ==== Fight on the whole screen (user 2026-12-28, photo: title crossed out, "no such white strips at the top, put the icons on the right"): the hall reaches every edge, no title, no cream frame; the cross lies on it,
-   Bag and Upgrade hang one under the other below the foe's card (--hb = the cards' lower edge, crawlHudSpot). */
+   the foe's card stands left of it. */
 html body[data-screen=dungeon]:has(.crawl-actions) #stage#stage #main{position:relative;padding:0!important;gap:0!important}
 html body[data-screen=dungeon]:has(.crawl-actions) #stage#stage #main>.topline{position:absolute!important;z-index:9;inset:0 0 auto 0;height:0!important;min-height:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;pointer-events:none}
-html body[data-screen=dungeon]:has(.crawl-actions) #stage#stage #main>.topline>div:not(.bgf-doors){display:none!important}
+html body[data-screen=dungeon]:has(.crawl-actions) #stage#stage #main>.topline>div{display:none!important}
 html body[data-screen=dungeon]:has(.crawl-actions) #stage#stage #main>.topline>*{pointer-events:auto}
 html body[data-screen=dungeon]:has(.crawl-actions) #stage#stage #main .game-layout .canvas-wrap,html body[data-screen=dungeon]:has(.crawl-actions) #stage#stage #main .game-layout .canvas-wrap canvas#game{border-radius:0!important;box-shadow:none!important}
-html body[data-screen=dungeon]:has(.crawl-actions) #stage#stage #main .topline .bgf-doors{position:absolute;right:12px;top:calc(var(--hb,96px) + 12px);margin:0;flex-direction:column;gap:8px}
-html body[data-screen=dungeon]:has(.crawl-actions) #stage#stage #main .topline .bgf-doors button span{padding:1px 7px 2px;border-radius:99px;background:#fffaf0e6;color:#4a3010}
-@media (max-height:560px){html body[data-screen=dungeon]:has(.crawl-actions) #stage#stage #main .topline .bgf-doors{flex-direction:row}}
 /* Auto off is seen at once: the round picture is grey */
 html body[data-playing][data-screen=dungeon] #stage#stage #main .crawl-actions #skillAuto[aria-pressed=false] .auto-art{filter:grayscale(1) brightness(.92)!important}
 html body[data-playing][data-screen=dungeon] #stage#stage #main .crawl-actions #skillAuto strong{white-space:nowrap}
 /* ==== Chat, normal size (user 2026-12-28: "the chat is toooooo big"): its sizes were shares of the screen's width, on a lying iPad letters of 40 px. Fixed sizes now, one card in the middle. */
-html body #stage#stage#stage #main .chat-sheet.over{left:50%;right:auto;margin-left:calc(min(94%,540px) / -2);width:min(94%,540px);height:min(56%,430px);grid-template-columns:126px minmax(0,1fr);border-radius:16px 16px 0 0}
-html body #stage#stage#stage #main .chat-sheet.in-room{width:min(96%,760px);margin:0 auto;grid-template-columns:132px minmax(0,1fr)}
+html body #stage#stage#stage #main .chat-sheet.over{left:50%;right:auto;margin-left:calc(min(94%,540px) / -2);width:min(94%,540px);height:min(62%,336px);grid-template-columns:126px minmax(0,1fr);border-radius:16px 16px 0 0}
 html body #stage#stage#stage #main .chat-sheet .chat-fold{width:76px;height:27px!important;min-height:0!important;font-size:22px;line-height:20px;padding:0 0 5px!important;display:grid;place-items:center}
-html body #stage#stage#stage #main .chat-side{padding:12px 0 6px;gap:3px}
+html body #stage#stage#stage #main .chat-side{padding:8px 0 4px;gap:3px}
 html body #stage#stage#stage #main .chat-side>span{display:none}
-html body #stage#stage#stage #main .chat-side>button:not(.chat-tool){flex:none;min-height:0;height:35px;padding:0;font:700 16px/1 Arial,sans-serif;margin-right:8px;border-radius:0 12px 12px 0}
+html body #stage#stage#stage #main .chat-side>button:not(.chat-tool){flex:none;min-height:0;height:30px;padding:0;font:700 16px/1 Arial,sans-serif;margin-right:8px;border-radius:0 12px 12px 0}
 html body #stage#stage#stage #main .chat-side{display:grid;grid-template-columns:1fr 1fr;align-content:start}
 html body #stage#stage#stage #main .chat-side>button:not(.chat-tool){grid-column:1/-1}
-html body #stage#stage#stage #main .chat-side .chat-tool{min-width:0;min-height:0;height:auto;margin:3px 0 0;padding:3px 0;gap:1px;border:0;border-radius:0;box-shadow:none;background:none;font:700 13px/1.1 Arial,sans-serif;overflow:visible}
-html body #stage#stage#stage #main .chat-tool :is(.gpt-icon,.soc-ico){width:36px;height:36px;margin:0}
+html body #stage#stage#stage #main .chat-side .chat-tool{min-width:0;min-height:0;height:auto;margin:0;padding:2px 0;gap:0;border:0;border-radius:0;box-shadow:none;background:none;font:700 13px/1.1 Arial,sans-serif;overflow:visible}
+html body #stage#stage#stage #main .chat-tool :is(.gpt-icon,.soc-ico){width:30px;height:30px;margin:0}
 html body #stage#stage#stage #main .chat-main{padding:12px 10px 8px}
 html body #stage#stage#stage #main .chat-sheet.over .chat-main{padding-top:35px}
 html body #stage#stage#stage #main .chat-sheet .chat-line{gap:8px}
@@ -27044,5 +27034,32 @@ html body #stage#stage#stage #main .chat-sheet .chat-input input{height:42px;min
 html body #stage#stage#stage #main .chat-sheet .chat-smile{width:42px;height:42px;min-height:0;font-size:24px}
 html body #stage#stage#stage #main .chat-sheet .chat-input .den-gold{height:42px;min-height:0;padding:0 18px;font-size:16px}
 html body #stage#stage#stage #main .chat-sheet .chat-live{font-size:12.5px;padding:3px 4px 0}
-@media (max-width:560px){html body #stage#stage#stage #main .chat-sheet:is(.over,.in-room){grid-template-columns:106px minmax(0,1fr)}html body #stage#stage#stage #main .chat-side>button:not(.chat-tool){font-size:14px;margin-right:4px}html body #stage#stage#stage #main .chat-side .chat-tool{font-size:12px}html body #stage#stage#stage #main .chat-sheet .chat-input .den-gold{padding:0 12px}html body #stage#stage#stage #main .chat-sheet .chat-line .portrait-badge{width:36px!important;height:36px!important}}
-@media (max-width:560px){html body[data-screen=dungeon]:has(.crawl-actions) #stage#stage #main .topline .bgf-doors{flex-direction:row;gap:4px;top:5px;right:var(--xr)}html body[data-screen=dungeon]:has(.crawl-actions) #stage#stage #main .topline .bgf-doors img{height:34px}html body[data-screen=dungeon]:has(.crawl-actions) #stage#stage #main .topline .bgf-doors button span{font-size:13px}}
+@media (max-width:560px){html body #stage#stage#stage #main .chat-sheet.over{grid-template-columns:106px minmax(0,1fr)}html body #stage#stage#stage #main .chat-side>button:not(.chat-tool){font-size:14px;margin-right:4px}html body #stage#stage#stage #main .chat-side .chat-tool{font-size:12px}html body #stage#stage#stage #main .chat-sheet .chat-input .den-gold{padding:0 12px}html body #stage#stage#stage #main .chat-sheet .chat-line .portrait-badge{width:36px!important;height:36px!important}}
+/* ==== The home dock in the hall (user 2026-12-28): the same wings, a little smaller, along the lower edge; what stood there stands on it. */
+html body[data-screen=dungeon] #stage#stage #main .fight-dock{--wdh:62px;--ring:66px;--dcap:13px;position:absolute;z-index:8;left:50%;translate:-50% 0;bottom:max(4px,env(safe-area-inset-bottom));width:min(600px,100%);height:var(--wdh)}
+html body[data-screen=dungeon] #stage#stage #main .fight-dock .city-dock{position:absolute;inset:0;width:auto;height:auto;display:flex;align-items:stretch;margin:0;padding:0;background:none;border:0;box-shadow:none;overflow:visible}
+html body[data-screen=dungeon] #stage#stage #main .fight-dock .city-icon{all:unset;box-sizing:border-box;position:relative;z-index:1;flex:1 1 0;max-width:110px;min-width:0;display:block;cursor:pointer}
+html body[data-screen=dungeon] #stage#stage #main .fight-dock .city-icon::before,html body[data-screen=dungeon] #stage#stage #main .fight-dock .city-icon::after{display:none}
+html body[data-screen=dungeon] #stage#stage #main .fight-dock .city-glyph{position:absolute;left:0;right:0;top:5px;bottom:calc(var(--dcap) + 11px);width:auto;height:auto;margin:0}
+html body[data-screen=dungeon] #stage#stage #main .fight-dock .city-glyph img{position:absolute;inset:0;width:100%;height:100%;margin:0;object-fit:contain}
+html body[data-screen=dungeon] #stage#stage #main .fight-dock .city-caption{position:absolute;left:0;right:0;bottom:5px;margin:0;padding:0;text-align:center;white-space:nowrap;font:800 var(--dcap)/1.15 WonderRound,Arial,sans-serif;letter-spacing:-.02em;color:#4a3010;text-shadow:none;background:none}
+html body[data-screen=dungeon] #stage#stage #main .fight-dock .wd-hero{flex:0 0 0;width:0;z-index:3}
+html body[data-screen=dungeon] #stage#stage #main .fight-dock .wd-hero .city-glyph{max-width:none;left:calc(var(--ring) / -2);right:auto;width:var(--ring);height:var(--ring);top:auto;bottom:calc(var(--dcap) + 5px)}
+html body[data-screen=dungeon] #stage#stage #main .fight-dock .wd-hero .wd-face{inset:16% 11% 9%;width:78%;height:75%;border-radius:50%;object-fit:cover;background:radial-gradient(#fffdf6,#cfe6fb)}
+html body[data-screen=dungeon] #stage#stage #main .fight-dock .wd-hero .wd-ring{inset:-3% -1% -7%;width:102%;height:110%}
+html body[data-screen=dungeon] #stage#stage #main .fight-dock .wd-hero .city-caption{left:0;right:auto;width:max-content;max-width:none;translate:-50% 0;bottom:3px;padding:0 8px;border-radius:9px;background:#fffdf6;box-shadow:0 0 0 1.5px #d9a94a;z-index:4}
+html body[data-screen=dungeon]:has(.fight-dock) #stage#stage #main .crawl-info{margin-bottom:86px}
+@media (max-width:999px){html body[data-screen=dungeon]:has(.fight-dock) #stage#stage #main :is(.crawl-actions,.crawl-list){margin-bottom:76px}}
+@media (max-width:560px){html body[data-screen=dungeon] #stage#stage #main .fight-dock{--wdh:54px;--ring:56px;--dcap:11px}html body[data-screen=dungeon]:has(.fight-dock) #stage#stage #main .crawl-info{margin-bottom:70px}html body[data-screen=dungeon]:has(.fight-dock) #stage#stage #main .crawl-list{margin-bottom:62px}html body[data-screen=dungeon]:has(.fight-dock) #stage#stage #main .crawl-actions{margin-bottom:78px}html body[data-screen=dungeon]:has(.fight-dock) #stage#stage #main .crawl-actions #skillAuto{margin-bottom:-14px}}
+@media (max-width:560px){html body #stage#stage .bgf-pill{top:calc(var(--xh) - 2px);right:3px;min-width:62px;height:23px}html body #stage#stage .bgf-pill img{width:19px;height:19px}html body #stage#stage .bgf-pill b{font-size:13px}}
+html body #stage#stage#stage #main .chat-sheet .chat-line p{font-weight:400!important}
+html body #stage#stage#stage #main .chat-side>button:not(.chat-tool){background:linear-gradient(#f4f9ff,#e6f0fb)!important;border:1px solid #d9c48a!important;border-left:0!important}
+html body #stage#stage#stage #main .chat-side>button[aria-pressed=true]:not(.chat-tool){background:linear-gradient(90deg,#fff3b8,#f3cf6a)!important}
+html body #stage#stage#stage #main .chat-sheet .chat-more{min-height:0;height:22px;width:30px;padding:0;border:1px solid #d9c48a!important;border-radius:9px;background:#fffdf6!important;font-size:14px;line-height:1}
+html body #stage#stage#stage #main .chat-sheet :is(p,b,button,small,em,input){text-shadow:none!important;-webkit-text-stroke:0!important;filter:none!important}
+/* the very same window on every screen: one font, the same rims */
+html body #stage#stage#stage #main .chat-sheet,html body #stage#stage#stage #main .chat-sheet *{font-family:Arial,Helvetica,sans-serif!important}
+html body #stage#stage#stage #main .chat-sheet .chat-smile{border:1px solid #e2c47a!important;background:#fffdf6!important;box-shadow:none!important}
+html body #stage#stage#stage #main .chat-sheet .chat-input .den-gold{border:1.5px solid #d4ad5c!important;background:linear-gradient(#fff3a8,#f5cd5c)!important;box-shadow:none!important}
+html body #stage#stage#stage #main .chat-sheet .chat-fold{border:1.5px solid #e2c47a!important;border-top:0!important;background:linear-gradient(#fffdf6,#f3e6c6)!important;box-shadow:none!important}
+html body #stage#stage#stage #main .chat-sheet .chat-tool{border:0!important;background:none!important;outline:0!important;box-shadow:none!important}
