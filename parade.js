@@ -9,8 +9,8 @@ const Parade = {
   aiWishes: ['Congratulations!', 'What a lovely pair!', 'Fly high!', 'Such beautiful outfits!', 'Happy evening, everybody!', 'You earned it!', 'Hooray!', 'What a night!'],
   // w, h = the field in px; ship = {w, x0, x1, y} width, the shares of it that lanterns fall from, the height they start at; floor = where they land; B = size of a lantern
   create(w, h, ship, floor, B, rnd = Math.random) { return { w, h, ship, floor, B, rnd, t: 0, next: .8, wish: 9, n: 0, l: [], ev: [] }; },
-  // the ship sails to and fro; on a narrow screen it is wider than the screen, so everybody comes by
-  shipX(g, t = g.t) { const room = Math.max(g.w * .05, Math.abs(g.w - g.ship.w) / 2 + g.w * .03); return g.w / 2 + Math.sin(t / this.sail * Math.PI * 2) * room; },
+  // the ship sails to and fro and is always seen whole
+  shipX(g, t = g.t) { const room = g.w > g.ship.w ? (g.w - g.ship.w) / 2 : g.w * .05; return g.w / 2 + Math.sin(t / this.sail * Math.PI * 2) * room; },
   drop(g, spread = 0) {
     const k = ++g.n % this.goldEvery === 0 ? 2 : g.rnd() < .5 ? 0 : 1, s = g.ship, cx = this.shipX(g), m = g.B * .6;
     let x = cx + s.w * (s.x0 + g.rnd() * (s.x1 - s.x0) - .5); if (x < m || x > g.w - m) x = m + g.rnd() * (g.w - 2 * m);
@@ -36,7 +36,9 @@ if (typeof globalThis !== 'undefined') globalThis.Parade = Parade;
 
 // ================================================================================================ PARADE_UI
 let prdR = null; const prdShots = new Map();
-const PRD_SPOT = [[.513, .528, .325], [.3436, .566, .285], [.687, .566, .285]];   // the three platforms on the ship: x, y of the feet, height of a figure (shares of the picture's width, height, height)
+// Two ships (2026-12-28, user: "lying everything fits, upright it is cut off a lot"): the long one for a lying screen, a short one with wide platforms for an upright screen. art, height / width, spots, height of the names, of the first pair's name on a phone.
+const PRD_SHIP = { long: { art: 'parade-ship', ar: 1278 / 2792, spot: [[.513, .528, .325], [.3436, .566, .285], [.687, .566, .285]], lab: .655, low: .675 }, short: { art: 'parade-shiptall', ar: 1859 / 2334, spot: [[.501, .572, .262], [.2755, .598, .232], [.728, .598, .232]], lab: .675, low: .745 } };
+   // the three platforms on the ship: x, y of the feet, height of a figure (shares of the picture's width, height, height)
 // The clothes of places 1 / 2 / 3 (2026-12-28, user chose them from a picture: "they need no wings, it would be too much"): gold feathers and sun, silver and sapphire, copper and forest green. No wings,
 // no weapons on the ship. A painted class = <art>-look-win<n>, Reina = the wardrobe dress win<n> with her own hair. Nobody can buy them.
 function prdClock(ms) { const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600); return h ? h + 'h ' + Math.floor(s % 3600 / 60) + 'm' : Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
@@ -66,7 +68,7 @@ function paradeView() {
 // The scene of the terrace and the ship: the parade with its lanterns, or (`quiet`) the Festival Pier, where nothing falls and a tap on the ship opens the list of the best pairs.
 function prdScene(quiet) {
   const now = Date.now(), cv = $('#prdCv'), r = { on: true, quiet, cv, c: cv?.getContext?.('2d'), fx: [], got: {}, say: null, hop: 9, slow: 0, wishAt: -99 }; prdR = r; if (!r.c || !cv.clientWidth) return;
-  for (const a of ['parade-ship', 'parade-lanterns']) artBitmap(a);
+  artBitmap('parade-lanterns');
   r.pairs = quiet ? pierPairs(now) : prdPairs(now); r.mine = quiet ? -1 : r.pairs.findIndex(p => p.me); r.guests = prdGuests(6); prdSize(r); prdLoad(r);
   let id = null, px = 0, py = 0; const at = e => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
   if (quiet) cv.onclick = e => { const [x, y] = at(e); if (Math.abs(x - r.W / 2) < r.sw * .42 && y > r.sy && y < r.sy + r.sh * .95) pierCard(); }; else cv.onpointerdown = e => { id = e.pointerId; try { cv.setPointerCapture(id); } catch { } [px, py] = at(e); prdTouch(r, px, py, px, py); e.preventDefault(); };
@@ -79,7 +81,7 @@ function paradeStop() { const r = prdR; if (!r) return; r.on = false; prdR = nul
 function prdFit(r, dt) { r.slow = dt > .025 && dt < .2 ? r.slow + dt : Math.max(0, r.slow - dt * .5); if (r.slow > 1.5 && r.q > 1.2) { r.slow = 0; r.qMax = r.q * .8; r.W = 0; prdSize(r); } }
 function prdSize(r) {
   const W = r.cv.clientWidth, H = r.cv.clientHeight; if (!W || !H || r.W === W && r.H === H) return; const old = r.g, tall = H > W * 1.05, q = Math.min(r.qMax || 2, window.devicePixelRatio || 1); Object.assign(r, { W, H, q, tall }); r.cv.width = Math.round(W * q); r.cv.height = Math.round(H * q);
-  const low = document.querySelector('.prd-low')?.offsetHeight || 90, cut = W <= 560 && tall ? low - 18 : 0, sw = tall ? Math.min(W * 1.5, H * .92) : Math.min(W * .9, H * 1.26), sh = sw * 1278 / 2792, top = tall ? Math.max(76, H * .13) : Math.max(8, H * .035); r.cut = cut; r.cv.parentElement.style.setProperty('--cut', cut + 'px'); r.sw = sw; r.sh = sh; r.sy = top;
+  const low = document.querySelector('.prd-low')?.offsetHeight || 90, cut = W <= 560 && tall ? low - 18 : 0, sp = r.sp = tall ? PRD_SHIP.short : PRD_SHIP.long, sw = tall ? Math.min(W * .97, H * .64) : Math.min(W * .9, H * 1.26), sh = sw * sp.ar, top = tall ? Math.max(76, H * .13) : Math.max(8, H * .035); r.cut = cut; r.cv.parentElement.style.setProperty('--cut', cut + 'px'); r.sw = sw; r.sh = sh; r.sy = top;
   const B = Math.max(54, Math.min(84, Math.min(W, H) * .1)), feet = H - low - 14; r.feet = feet; r.fig = Math.min(H * (tall ? .17 : .21), W * .4);
   r.g = Parade.create(W, H, { w: sw, x0: .14, x1: .9, y: top + sh * .74 }, feet - 4, B); if (old) { Object.assign(r.g, { t: old.t, next: old.next, wish: old.wish, n: old.n }); }
   r.ship = null;
@@ -97,13 +99,13 @@ function prdFig(c, l, x, y, h, t = 0, shots = prdShots) {
   const s = shots.get(nbLookKey(l)); if (!s) return 0; const H = h * s.tall / s.grow, W = H * s.ar, br = 1 + Math.sin(t * 1.9 + x) * .007;
   if (s.wg) { const k = .93 + .07 * Math.sin(t * 2.4 + x); c.drawImage(s.wg, x - W * s.foot * k, y - H, W * k, H); } c.drawImage(s.im, x - W * s.foot, y - H * br, W, H * br); return h;
 }
-function prdCrew(c, pairs, sw, sh, shots) { pairs.forEach((p, i) => { const [x, y, h] = PRD_SPOT[i], X = x * sw, Y = y * sh, H = h * sh * 1.38, d = H * .2, a = prdDuo(p, i); prdFig(c, a[0], X - d, Y, H, 0, shots); prdFig(c, a[1], X + d, Y + sh * .006, H * 1.03, 0, shots); }); }
+function prdCrew(c, pairs, sw, sh, shots, spot) { pairs.forEach((p, i) => { const [x, y, h] = spot[i], X = x * sw, Y = y * sh, H = h * sh * 1.38, d = H * .2, a = prdDuo(p, i); prdFig(c, a[0], X - d, Y, H, 0, shots); prdFig(c, a[1], X + d, Y + sh * .006, H * 1.03, 0, shots); }); }
 // The ship with its guests of honour is painted once at its size; only this one picture moves.
 function prdShip(r) {
-  if (r.ship) return r.ship; const im = artBitmap('parade-ship'); if (!im?.complete || !im.naturalWidth) return null; const q = r.q, cv = document.createElement('canvas'), up = Math.round(r.sh * .06); cv.width = Math.round(r.sw * q); cv.height = Math.round((r.sh + up) * q); const c = cv.getContext('2d'); c.scale(q, q); c.imageSmoothingQuality = 'high'; c.translate(0, up); c.drawImage(im, 0, 0, r.sw, r.sh);
+  if (r.ship) return r.ship; const im = artBitmap(r.sp.art); if (!im?.complete || !im.naturalWidth) return null; const q = r.q, cv = document.createElement('canvas'), up = Math.round(r.sh * .06); cv.width = Math.round(r.sw * q); cv.height = Math.round((r.sh + up) * q); const c = cv.getContext('2d'); c.scale(q, q); c.imageSmoothingQuality = 'high'; c.translate(0, up); c.drawImage(im, 0, 0, r.sw, r.sh);
   const small = r.sw < 700;
-  prdCrew(c, r.pairs, r.sw, r.sh, prdShots);
-  r.pairs.forEach((p, i) => { const f = small ? 11.5 : Math.max(14, Math.min(17, r.sw * .0125)), t = small && r.pairs.length > 1 ? p.names.join(' \u2726 ') : `${i + 1}   ${p.names.join(' \u2726 ')}${p.me ? '' : '  AI'}`; c.font = `800 ${f}px WonderRound,Arial,sans-serif`; const w = c.measureText(t).width + f * 1.3, X = PRD_SPOT[i][0] * r.sw + (small ? (i === 1 ? -1 : i === 2 ? 1 : 0) * r.sw * .008 : 0), Y = r.sh * (small && i === 0 ? .675 : .655); c.fillStyle = p.me ? '#ffedb8' : '#fffaf0ee'; c.strokeStyle = '#d9b46a'; c.lineWidth = 1.2; prdPill(c, X - w / 2, Y - f * .85, w, f * 1.75); c.fillStyle = '#4a3626'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, X, Y + f * .06); });
+  prdCrew(c, r.pairs, r.sw, r.sh, prdShots, r.sp.spot);
+  r.pairs.forEach((p, i) => { const f = small ? 11.5 : Math.max(14, Math.min(17, r.sw * .0125)), t = small && r.pairs.length > 1 ? p.names.join(' \u2726 ') : `${i + 1}   ${p.names.join(' \u2726 ')}${p.me ? '' : '  AI'}`; c.font = `800 ${f}px WonderRound,Arial,sans-serif`; const w = c.measureText(t).width + f * 1.3, X = r.sp.spot[i][0] * r.sw + (small ? (i === 1 ? -1 : i === 2 ? 1 : 0) * r.sw * .008 : 0), Y = r.sh * (small && i === 0 ? r.sp.low : r.sp.lab); c.fillStyle = p.me ? '#ffedb8' : '#fffaf0ee'; c.strokeStyle = '#d9b46a'; c.lineWidth = 1.2; prdPill(c, X - w / 2, Y - f * .85, w, f * 1.75); c.fillStyle = '#4a3626'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, X, Y + f * .06); });
   r.up = up; return r.ship = cv;
 }
 function prdPill(c, x, y, w, h) { const a = h / 2; c.beginPath(); c.moveTo(x + a, y); c.arcTo(x + w, y, x + w, y + h, a); c.arcTo(x + w, y + h, x, y + h, a); c.arcTo(x, y + h, x, y, a); c.arcTo(x, y, x + w, y, a); c.closePath(); c.fill(); c.stroke(); }
@@ -154,9 +156,9 @@ function prdDraw(r) {
   const name = (x, y, text, col, f) => { c.font = `800 ${f}px WonderRound,Arial,sans-serif`; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.lineWidth = 3; c.lineJoin = 'round'; c.strokeStyle = '#3a2652cc'; c.strokeText(text, x, y); c.fillStyle = col; c.fillText(text, x, y); };
   const sp = prdSpots(r), f = r.W < 560 ? 12 : 14, order = r.guests.slice(0, sp.length).map((p, i) => i).sort((a, b) => sp[a][1] - sp[b][1]);
   for (const i of order) { const [x, y, h] = sp[i]; if (!prdShots.has(nbLookKey(r.guests[i].look))) continue; c.fillStyle = 'rgba(58,40,70,.26)'; c.beginPath(); c.ellipse(x, y, h * .2, h * .05, 0, 0, 6.3); c.fill(); prdFig(c, r.guests[i].look, x, y, h, t); name(x, y - h - 7, r.guests[i].name + ' AI', '#fff', f); }
-  const me = r.mine < 0, mx = me ? r.W / 2 : sx + (PRD_SPOT[r.mine][0] - .5) * r.sw, my = me ? r.feet : r.sy + bob + PRD_SPOT[r.mine][1] * r.sh, mh = me ? r.fig : PRD_SPOT[r.mine][2] * r.sh * 1.38;
+  const me = r.mine < 0, mx = me ? r.W / 2 : sx + (r.sp.spot[r.mine][0] - .5) * r.sw, my = me ? r.feet : r.sy + bob + r.sp.spot[r.mine][1] * r.sh, mh = me ? r.fig : r.sp.spot[r.mine][2] * r.sh * 1.38;
   if (me) { const j = r.hop < .42 ? Math.sin(r.hop / .42 * Math.PI) * mh * .07 : 0; c.strokeStyle = '#ffdf8f'; c.lineWidth = 3; c.beginPath(); c.ellipse(mx, my, mh * .34, mh * .085, 0, 0, 6.3); c.stroke(); prdFig(c, prdMineOf(r), mx, my - j, mh, t); name(mx, my - mh - 9 - j, heroNm(), '#ffe9a8', f + 2); }
-  const s = r.say; if (s) { const a = t - s.t; if (a < 4.2) { const al = Math.min(1, a * 6, (4.2 - a) * 3), p = s.ship ? [sx + (PRD_SPOT[s.i][0] - .5) * r.sw, Math.max(f * 2 + 8, r.sy + bob + r.sh * (PRD_SPOT[s.i][1] - PRD_SPOT[s.i][2] * 1.38 - (r.pairs[s.i].me ? .09 : .01))) + f + 13] : s.me ? [mx, my - mh] : sp[s.i] && [sp[s.i][0], sp[s.i][1] - sp[s.i][2]]; if (p) prdSay(c, r, p[0], p[1] - f - 13, s.text, al); } else r.say = null; }
+  const s = r.say; if (s) { const a = t - s.t; if (a < 4.2) { const al = Math.min(1, a * 6, (4.2 - a) * 3), p = s.ship ? [sx + (r.sp.spot[s.i][0] - .5) * r.sw, Math.max(f * 2 + 8, r.sy + bob + r.sh * (r.sp.spot[s.i][1] - r.sp.spot[s.i][2] * 1.38 - (r.pairs[s.i].me ? .09 : .01))) + f + 13] : s.me ? [mx, my - mh] : sp[s.i] && [sp[s.i][0], sp[s.i][1] - sp[s.i][2]]; if (p) prdSay(c, r, p[0], p[1] - f - 13, s.text, al); } else r.say = null; }
   if (ok) for (const o of g.l) { const x = Parade.at(o), z = g.B * o.z * Math.min(1, .3 + o.t * 1.6), G = z * (o.k === 2 ? 2.7 : 2.1), end = Math.min(1, (g.floor - o.y) / 26); c.globalAlpha = Math.max(0, end); c.drawImage(gl, x - G / 2, o.y - G / 2, G, G); c.save(); c.translate(x, o.y); c.rotate(Math.sin(o.t * 1.3 + o.a + .7) * .13); c.drawImage(im, o.k * 384, 0, 384, 384, -z / 2, -z / 2, z, z); c.restore(); } c.globalAlpha = 1;
   for (const p of r.fx) { const u = p.t / p.l;
     if (p.kind === 'open') { const z = g.B * p.z * (1 + u * .5); c.globalAlpha = 1 - u * u; const G = z * 3.2; c.drawImage(gl, p.x - G / 2, p.y - G / 2, G, G); if (ok) c.drawImage(im, 1152, 0, 384, 384, p.x - z / 2, p.y - z / 2, z, z); }
@@ -194,5 +196,5 @@ function pierCard() {
 }
 function pierCheer() {
   const r = prdR; if (!r?.g || r.say && r.g.t - r.say.t < 1.5) return; r.at = ((r.at ?? -1) + 1) % r.pairs.length; const p = r.pairs[r.at];
-  r.say = { ship: 1, i: r.at, text: `${p.names[p.me ? 1 : 0]}: Thank you!`, t: r.g.t }; r.hop = 0; for (const [x] of PRD_SPOT) prdSparks(r, r.W / 2 + (x - .5) * r.sw, r.sy + r.sh * .3, 9, 150); wowSfx?.('prism');
+  r.say = { ship: 1, i: r.at, text: `${p.names[p.me ? 1 : 0]}: Thank you!`, t: r.g.t }; r.hop = 0; for (const [x] of r.sp.spot) prdSparks(r, r.W / 2 + (x - .5) * r.sw, r.sy + r.sh * .3, 9, 150); wowSfx?.('prism');
 }
