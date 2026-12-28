@@ -163,7 +163,7 @@ if (typeof module !== 'undefined') module.exports = Atlas;
 if (typeof window !== 'undefined') window.Atlas = Atlas;
 // bag items and the Material Dungeon (the files they live in load before this one)
 if (typeof WonderGear !== 'undefined') for (const [id, it] of Object.entries(Atlas.items)) if (!WonderGear.bagItemById[id]) { const x = { id, ...it, mat: true, art: true, catl: true }; WonderGear.bagItems.push(x); WonderGear.bagItemById[id] = x; }
-if (typeof MatDun !== 'undefined' && !MatDun.list.some(d => d.id === 'atlas')) MatDun.list.push({ id: 'atlas', mat: 'caDust', name: 'Starwatch Observatory', short: 'Starwatch', what: 'Celestial Atlas', open: [650, 700, 750, 800], mats: [6, 10, 16, 24], art: 'atlas-observatory', btn: ['Celestial Atlas', "atlasOpen('cityGameplay')"],
+if (typeof MatDun !== 'undefined' && !MatDun.list.some(d => d.id === 'atlas')) MatDun.list.push({ id: 'atlas', mat: 'caDust', name: 'Starwatch Observatory', short: 'Starwatch', what: 'Celestial Atlas', open: [650, 690, 745, 810], mats: [6, 10, 16, 24], art: 'atlas-observatory', btn: ['Celestial Atlas', "atlasOpen('cityGameplay')"],
   pay: (s, diff, mul, rng) => Atlas.dungeonPay(s, diff, mul, rng), hall: () => Atlas.hall,
   show: diff => { const p = Math.round(Atlas.hall.caLens[0][diff] * 100); return typeof bagIcon === 'function' ? `<span class="md-loot" title="Starglass Lens: ${p}% a run">${bagIcon('caLens')}<b>${p}%</b></span>` : ''; } });
 if (typeof SKIN_DUN !== 'undefined') SKIN_DUN.atlas = 'atlas';

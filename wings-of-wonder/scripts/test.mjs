@@ -801,17 +801,17 @@ vm.runInContext(`{
 console.log('PASS: bag Sort opens every chest, coffer, bundle and seal satchel at once.');
 vm.runInContext(`{
  const r=WonderGear,M=MatDun;S=defaults();const t=Date.UTC(2026,10,28,12);
- if(M.raid(S,'mount',0,1e15,10,t))throw Error('Mount Dungeon locked below Lv. 20');
+ if(M.raid(S,'mount',0,1e15,10,t))throw Error('Mount Dungeon locked below Lv. 18');
  if(M.raid(S,'mount',0,100,30,t).win)throw Error('Too weak loses');if(M.left(S,'mount',t)!==2)throw Error('A lost raid keeps the attempt');
- const a=M.raid(S,'mount',0,1e15,30,t);if(!a.win||a.stars!==3||r.bagCount(S,'matMount')!==6)throw Error('First clear pays 6 Steed Charms');
+ const a=M.raid(S,'mount',0,1e15,30,t);if(!a.win||a.stars!==3||r.bagCount(S,'matMount')!==M.loot(0).mat)throw Error('First clear pays the Steed Charms');
  if(M.left(S,'mount',t)!==2)throw Error('The first clearance costs no attempt');M.raid(S,'mount',0,0,30,t);
- const b=M.raid(S,'mount',0,0,30,t);if(!b.sweep||b.n!==12)throw Error('3 stars = 2x sweep');
+ const b=M.raid(S,'mount',0,0,30,t);if(!b.sweep||b.n!==M.loot(0).mat*2)throw Error('3 stars = 2x sweep');
  if(M.left(S,'mount',t)!==0||M.raid(S,'mount',0,1e15,30,t))throw Error('2 attempts a day');
  if(M.left(S,'mount',t+864e5)!==2)throw Error('Attempts reset at 00:00 UTC');
  if(M.maxBuy(S)!==0||M.buy(S,'mount',t+864e5))throw Error('No purchases below SVIP 4');
  const px=Patron.svipSteps;for(const [lv,n] of [[4,1],[6,1],[7,2],[9,2],[10,3],[12,3],[13,4],[14,5],[15,6]]){S.patron={xp:px[lv-1]};if(M.maxBuy(S)!==n)throw Error('SVIP '+lv+' buys '+n);}S.patron={xp:px[3]};
  S.scales=100;if(!M.buy(S,'mount',t+864e5)||S.scales!==70)throw Error('Extra attempt for 30 prisms');
- S.pearls=600;const d=M.double(S,'mount',0,30,t+864e5);if(!d||d.n!==18||S.pearls!==100)throw Error('Double Sweep 3x for 500 pearls');
+ S.pearls=600;const d=M.double(S,'mount',0,30,t+864e5);if(!d||d.n!==M.loot(0).mat*3||S.pearls!==100)throw Error('Double Sweep 3x for 500 pearls');
  if(!valid(S))throw Error('Material save valid');S.matdun.stars={mount:[4,0,0,0]};if(valid(S))throw Error('5 stars refused');
  S=defaults();
  if(r.companionMatCost({level:5},false)!==0||r.companionMatCost({level:10},false)!==1||r.companionMatCost({tier:2},true)!==20)throw Error('Companion material cost');
@@ -839,7 +839,7 @@ vm.runInContext(`{
  const d=M.get('wing');if(!d||d.mat!=='wingPlume'||!M.list.includes(d))throw Error('Skyplume Spire is a material dungeon');
  S.xp=WonderProgress.xpAt(111);M.rng=()=>0;const r=M.raid(S,'wing',0,1e15,110,t);M.rng=Math.random;
  if(!r||!r.win||r.mat!=='wingPlume'||!r.extra||r.extra.id!=='wingQuill')throw Error('Skyplume Spire pays plumes and quills');
- if(M.raid(S,'wing',1,1e15,60,t))throw Error('Elite opens at Lv. 75');
+ if(M.raid(S,'wing',1,1e15,60,t))throw Error('Clouds open later');
  if(!MustDo.list(S,110).some(x=>x.id==='md-wing'&&!x.lock))throw Error('Must-Do card for Skyplume Spire');
  if(!W.due(S)||!homePowers().some(([n,,dot])=>n==='Wing Ascension'&&dot))throw Error('Power Up row with a dot');
  go('fashion');changeFashionTab('Wings');wingPreview='fashion-wing-3';reinaAtelier();if(!$('#main').innerHTML.includes('wu-asc'))throw Error('Fashion Wings panel has Ascend');
@@ -1078,7 +1078,7 @@ vm.runInContext(`{
  const Z=Zephyr,g=WonderGear,M=MatDun;S=defaults();
  if(Object.keys(Z.bonus(S)).length||Z.harmony(S)!==0||!valid(S)||S.zephyr!==undefined)throw Error('Zephyr: fresh save has no data and stays valid');
  for(const id of ['zphEssence','zphCrystal'])if(!g.bagItemById[id]||!g.bagItemById[id].zph)throw Error('Zephyr bag item '+id);
- const d=M.get('zephyr');if(!d||d.mat!=='zphEssence'||d.open.join()!=='450,500,550,600')throw Error('Gale Ridge dungeon opens Lv. 450 / 500 / 550 / 600');
+ const d=M.get('zephyr');if(!d||d.mat!=='zphEssence'||d.open.join()!=='450,490,540,605')throw Error('Gale Ridge dungeon opens Lv. 450 / 490 / 540 / 605');
  if(Z.need(0)!==3||Z.need(49)!==10)throw Error('Essence need');
  g.bagAdd(S,'zphEssence',3);const a0=stats().attack;if(Z.step(S,0)!=='level'||Z.level(S,0)!==1||g.bagCount(S,'zphEssence')!==0||!(stats().attack>a0))throw Error('Feed: one level, ATK grows');
  if(Z.stepWhy(S,0)==='')throw Error('No essence: blocked');if(!valid(S))throw Error('Save with Zephyr is valid');
@@ -1777,7 +1777,7 @@ vm.runInContext(`{
  const v=D.state(S,t);v.stars.mount=[3,3,0,0];v.stars.elf=[3,0,0,0];S.scales=100;S.pearls=1000;
  const p=D.plan(S,50,t,{buy:true,double:true});if(p.runs!==6||p.prisms!==60||p.pearls!==1000)throw Error('Sweep plan: 2 dungeons x (2 + 1 bought), 2 doubles');
  const all=D.autoSweep(S,50,t,{buy:true,double:true});if(all.length!==6||S.scales!==40||S.pearls!==0||D.left(S,'mount',t)!==0)throw Error('Auto Sweep buys and doubles');
- if(WonderGear.bagCount(S,'matMount')!==10*3*2+10*2)throw Error('Mount: Elite 10 x (two doubles x3 + one sweep x2)');
+ if(WonderGear.bagCount(S,'matMount')!==D.loot(1).mat*8)throw Error('Mount: Clouds x 8 (two doubles x3 + one sweep x2)');
  S=defaults();go('mustdo');if(!$('#main').innerHTML.includes('Daily Must-Do'))throw Error('Daily Must-Do screen');mustTab='sweep';showMustDo();if(!$('#main').innerHTML.includes('Auto-purchase'))throw Error('Auto Sweep page');mustTab='daily';
 }`,context);
 vm.runInContext(`{
@@ -2763,7 +2763,7 @@ out.proc=[C.procOn(save,'cloak',4),C.tideCd,C.furyCrit].join();out.skTail=[1,90,
  assert.equal(r.charm,66,'charm limit 6 a level');assert.equal(r.lim,66);
  assert.match(r.tierWhy,/Lv\. 20/);assert.equal(r.t1,1);assert.equal(r.tier,2);
  assert.ok(r.asc&&r.star===2,'ascend');assert.equal(r.bag,3);assert.equal(r.syn,1,'three Purple make an Orange');assert.ok(r.fast>=1);
- assert.ok(r.after>0&&r.valid,'stats and save valid');assert.equal(r.pay.compStone,2);assert.equal(r.pay.fruitWind,8);assert.equal(r.gearN,2);assert.equal(r.bad,false);
+ assert.ok(r.after>0&&r.valid,'stats and save valid');assert.equal(r.pay.compStone,2);assert.equal(r.pay.fruitWind,10);assert.equal(r.gearN,2);assert.equal(r.bad,false);
  assert.match(r.advNo,/Gems/);assert.equal(r.adv,true);assert.equal(r.advT,2);assert.equal(r.advA,2);assert.equal(r.gems,0,'T1 to T2 takes 2 gems');
  assert.match(r.purWhy,/Only Red/);assert.ok(r.sub1&&r.sub2);assert.equal(r.subS,2);assert.equal(r.fire,0,'sublime 1 + 2 firestones');
  assert.equal(r.subSt,.4,'sublime 2 = ATK % +0.4');assert.equal(r.subValid,true);assert.equal(r.smGems,4,'smelt returns 2 + gems spent');assert.equal(r.smFire,3,'smelt returns firestones');
@@ -3398,7 +3398,7 @@ vm.runInContext(`{
  const R=Rainbow,g=WonderGear,M=MatDun;S=defaults();
  if(Object.keys(R.bonus(S)).length||R.due(S)||!valid(S)||S.rainbow!==undefined)throw Error('Rainbow: fresh save has no data, valid, no dot');
  for(const id of ['rbwShard','rbwDew'])if(!g.bagItemById[id]||!g.bagItemById[id].rbw)throw Error('Rainbow bag item '+id);
- const d=M.get('rainbow');if(!d||d.mat!=='rbwShard'||d.open.join()!=='850,900,950,1000')throw Error('Prism Falls opens Lv. 850 / 900 / 950 / 1000');
+ const d=M.get('rainbow');if(!d||d.mat!=='rbwShard'||d.open.join()!=='850,885,940,1005')throw Error('Prism Falls opens Lv. 850 / 885 / 940 / 1005');
  if(!Unlocks.get('rainbow')||Unlocks.get('rainbow').lv!==850)throw Error('Level road Lv. 850');
  const mon=Date.UTC(2026,11,21,10),tue=Date.UTC(2026,11,22,10),sun=Date.UTC(2026,11,20,10);if(R.bloomOf(mon)!==0||R.bloomOf(tue)!==1||R.bloomOf(sun)!==6)throw Error('Bloom: Monday Ruby ... Sunday Amethyst');
  const need0=R.trialPower(0);if(!(need0>0)||!(R.trialPower(6)>need0))throw Error('Light Trial power rises per arch');
@@ -3432,7 +3432,7 @@ vm.runInContext(`{
  const A=Atlas,g=WonderGear,D=MatDun;S=defaults();
  if(Object.keys(A.bonus(S)).length||!valid(S)||S.atlas!==undefined||A.due(S))throw Error('Atlas: fresh save has no data, valid, no dot below Lv. 650');
  for(const id of ['caDust','caLens'])if(!g.bagItemById[id]||!g.bagItemById[id].catl)throw Error('Atlas bag item '+id);
- const dun=D.get('atlas');if(!dun||dun.mat!=='caDust'||dun.open.join()!=='650,700,750,800')throw Error('Starwatch Observatory opens Lv. 650 / 700 / 750 / 800');
+ const dun=D.get('atlas');if(!dun||dun.mat!=='caDust'||dun.open.join()!=='650,690,745,810')throw Error('Starwatch Observatory opens Lv. 650 / 690 / 745 / 810');
  if(!Unlocks.get('atlas')||Unlocks.get('atlas').lv!==650)throw Error('Level road Lv. 650');
  if(A.cons.length!==6||A.cons.map(x=>x.lv).join()!=='650,700,750,800,850,900'||A.cons.some((x,c)=>x.stars.length<7||x.stars.length>9||!A.connected(c,(1<<x.stars.length)-1)))throw Error('Six joined constellations of 7-9 stars');
  const t0=Date.UTC(2026,11,18,10);S.xp=WonderProgress.xpAt(660);
@@ -4107,10 +4107,10 @@ stopGame();[S,screen]=keep}`,context);
 console.log('PASS: chest halls: three bosses, 1-2-3 chests, gate, out at 100 Rage');
 // No leftovers (user 2026-12-28 about the reference: "they changed things and never cleaned up the conditions"): what a text or a list says must be what is really paid.
 vm.runInContext(String.raw`{const M=MatDun,t=Date.now(),run=dt=>{for(let i=0;i<400&&!game.ended;i++)updateBattle(dt)};
- S=defaults();S.xp=WonderProgress.xpAt(45);const need=M.need('mount',0),lv=45;
+ S=defaults();S.xp=WonderProgress.xpAt(85);const need=M.need('mount',0),lv=85;
  if(M.pickDiff(S,'mount',need,lv)!==0||M.canFight(S,'mount',0,need-1,lv)||!M.canFight(S,'mount',0,need,lv)||M.canFight(S,'mount',2,1e12,lv))throw Error('Who may fight');
  S.matdun={day:M.day(t),used:{},bought:{},stars:{mount:[3,0,0,0]}};if(M.pickDiff(S,'mount',M.need('mount',1),lv)!==1||!M.fresh(S,'mount',M.need('mount',1),lv))throw Error('A new difficulty comes first');
- S.matdun.stars.mount=[3,3,0,0];if(M.pickDiff(S,'mount',1e12,lv)!==1)throw Error('else the best sweep');
+ S.matdun.stars.mount=[3,3,0,0];if(M.pickDiff(S,'mount',1e12,lv)!==1)throw Error('else the best sweep');if(MAT_PLACE.length!==M.diffs.length)throw Error('Every height has its place');
  S.matdun.used.mount=2;if(M.canFight(S,'mount',0,1e12,lv))throw Error('No attempts, no fight');S.matdun.stars.mount=[3,0,0,0];if(!M.canFight(S,'mount',1,1e12,lv))throw Error('The first clear is free');
  if(MatDun.list.some((d,i)=>!DUNGEONS.some(b=>b.id===matRun(d.id,i%4).md.boss)))throw Error('Every dungeon has its boss');
  openScreen('cityGameplay');matPick='mount';matDiff=0;const bag0=WonderGear.bagCount(S,'matMount'),st0=JSON.stringify(S.matdun.stars);S.matdun.used={};
@@ -4119,6 +4119,14 @@ vm.runInContext(String.raw`{const M=MatDun,t=Date.now(),run=dt=>{for(let i=0;i<4
  const seen=new Set();for(let i=0;i<1600&&!game.ended;i++){seen.add(game.stage);updateBattle(.03)}
  if(!game.won||[...seen].join()!=='0,1,2'||game.clock<18||game.clock>32)throw Error('Three waves in about 22 seconds: '+[...seen]+' '+game.clock);
  if(WonderGear.bagCount(S,'matMount')-bag0!==M.lootOf('mount',0).mat*M.sweepMul||S.matdun.used.mount!==1||game.stageRun.pay.sweep)throw Error('A fight with three stars pays like the sweep');
+ // the gift: once a day in a dungeon, only after a fight, waits until it is chosen
+ if(!M.gifts(S,'mount')||M.giftReady(S,'mount')||!valid(S))throw Error('A won fight leaves a gift');const g=M.gifts(S,'mount'),p0=S.pearls||0;if(g.length!==3||g.some(x=>!x.pearls&&!WonderGear.bagItemById[x.item]))throw Error('Three gifts');
+ M.state(S,t+864e5);if(!M.gifts(S,'mount'))throw Error('It waits over the night');if(M.giftTake(S,'mount',2).pearls!==M.giftPearls[0]||S.pearls!==p0+M.giftPearls[0]||M.gifts(S,'mount')||M.giftTake(S,'mount',0))throw Error('One gift, once');
+ for(const d of M.list)for(let k=0;k<4;k++)for(let n=0;n<48;n++){S.matdun.gw={[d.id]:[k,n]};for(const x of M.gifts(S,d.id))if(!(x.pearls>0||x.n>0&&WonderGear.bagItemById[x.item]))throw Error('Gift '+d.id)}
+ S.matdun.gw={mount:[4,1]};if(valid(S))throw Error('A height that does not exist');S.matdun.gw={};
+ // our own ladder: no steps of twenty, the early dungeons reach Lv. 300, a height once won stays open
+ for(const d of M.list)if(d.open.some((x,i)=>i&&x<d.open[i-1])||d.open.every((x,i)=>!i||x-d.open[i-1]===d.open[1]-d.open[0]))throw Error('Own levels '+d.id+' '+d.open);if(M.get('footprint').open[3]!==300)throw Error('up to Lv. 300');
+ if(M.unlocked('mount',3,100,S))throw Error('Starlight waits');S.matdun.stars.mount=[3,3,3,3];if(!M.unlocked('mount',3,100,S)||M.best(S,'mount',100)!==3)throw Error('What she won stays open');
  game=null;}`,context);
 console.log('PASS Material dungeons are fought: two guards and a boss, the page opens on the next difficulty, Sweep after three stars');
 vm.runInContext(`{const boss=new Set(WonderGear.bossItemIds()),odds=/guardian/i;boss.add('chest1');for(const i of WonderGear.bagItems){if(odds.test(i.text)&&!boss.has(i.id)&&i.id!=='wonderCard')throw Error('text names guardians, they never drop it: '+i.id);if(/[0-9]+ from every guardian|one from every dungeon guardian/i.test(i.text)&&i.id!=='relicDust')throw Error('stale guardian number: '+i.id)}

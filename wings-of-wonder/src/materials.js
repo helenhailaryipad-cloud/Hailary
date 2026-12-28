@@ -7,26 +7,28 @@
 // All numbers are placeholders.
 const MatDun = {
   list: [
-    { id: 'mount', comp: 'mount', mat: 'matMount', name: 'Mount Dungeon', what: 'Mount', open: [20, 40, 60, 80] },
-    { id: 'elf', comp: 'elf', mat: 'matElf', name: 'Elf Dungeon', what: 'Elf', open: [25, 45, 65, 90] },
-    { id: 'cloak', comp: 'cloak', mat: 'matCloak', name: 'Cloak Dungeon', what: 'Cloak', open: [30, 50, 75, 100] },
-    { id: 'back', comp: 'back', mat: 'matBack', name: 'Satchel Dungeon', what: 'Back Accessory', open: [35, 55, 80, 110] },
-    { id: 'footprint', comp: 'footprint', mat: 'matFootprint', name: 'Starstep Dungeon', what: 'Footprint', open: [40, 60, 90, 120] },
-    { id: 'tail', comp: 'tail', mat: 'matTail', name: 'Plume Dungeon', what: 'Tail', open: [45, 70, 100, 130] },
+    { id: 'mount', comp: 'mount', mat: 'matMount', name: 'Mount Dungeon', what: 'Mount', open: [18, 75, 155, 260] },
+    { id: 'elf', comp: 'elf', mat: 'matElf', name: 'Elf Dungeon', what: 'Elf', open: [24, 85, 170, 270] },
+    { id: 'cloak', comp: 'cloak', mat: 'matCloak', name: 'Cloak Dungeon', what: 'Cloak', open: [32, 95, 180, 280] },
+    { id: 'back', comp: 'back', mat: 'matBack', name: 'Satchel Dungeon', what: 'Back Accessory', open: [38, 105, 195, 290] },
+    { id: 'footprint', comp: 'footprint', mat: 'matFootprint', name: 'Starstep Dungeon', what: 'Footprint', open: [44, 115, 205, 300] },
+    { id: 'tail', comp: 'tail', mat: 'matTail', name: 'Plume Dungeon', what: 'Tail', open: [50, 122, 212, 298] },
     // Wing Ascension (wingup.js): plumes for levels, a chance of Starlight Quills per run (x the sweep multiplier)
-    { id: 'wing', comp: 'wings', mat: 'wingPlume', name: 'Skyplume Spire', short: 'Skyplume', what: 'Wings', open: [100, 150, 200, 250], extra: ['wingQuill', [.2, .3, .45, .6]] },
+    { id: 'wing', comp: 'wings', mat: 'wingPlume', name: 'Skyplume Spire', short: 'Skyplume', what: 'Wings', open: [100, 145, 205, 275], extra: ['wingQuill', [.2, .3, .45, .6]] },
     // Three more (2026-12-05, user photos of the reference's Auto Sweep list of ten dungeons): one per system of ours that
     // still lacked a dungeon. `mats` overrides the material count per difficulty, `art` the banner, `btn` the result link.
-    { id: 'beast', mat: 'petTreat', name: 'Beastfang Den', short: 'Beastfang', what: 'Pet', open: [55, 80, 110, 145], mats: [3, 5, 8, 12], extra: ['spiritEmber', [.2, .3, .45, .6]], art: 'd1', btn: ['Pets', "petOpen('Formation')"] },
-    { id: 'relic', mat: 'relicDust', name: 'Relic Vault', short: 'Relic Vault', what: 'Relic', open: [60, 85, 115, 150], mats: [3, 5, 8, 12], extra: ['relicChest', [.05, .08, .12, .18]], art: 'relic-embercrown', btn: ['Relics', "relicsOpen('cityGameplay')"] },
-    { id: 'soul', mat: 'sfEssence', name: 'Soulforge Hall', short: 'Soulforge', what: 'Soulforge', open: [500, 550, 600, 650], mats: [3, 5, 8, 12], extra: ['enchantScroll', [.2, .3, .45, .6]], art: 'soulforge-dawn', btn: ['Soulforge', "soulRoomOpen('up','cityGameplay')"] },
-    { id: 'holy', mat: 'hwEssence', name: 'Hallowed Grove', short: 'Hallowed', what: 'Hallowed Weapon', open: [700, 750, 800, 850], mats: [3, 5, 8, 12], extra: ['hwSeraph', [.2, .3, .45, .6]], art: 'holyweapon-verdant', btn: ['Hallowed Weapon', "holyRoomOpen('up','cityGameplay')"] },
-    { id: 'aegis', mat: 'agEssence', name: 'Aegis Bastion', short: 'Aegis', what: 'Aegis', open: [800, 850, 900, 950], mats: [8, 14, 22, 32], extra: ['agDual', [.2, .3, .45, .6]], art: 'aegis-oak', btn: ['Aegis', "aegisRoomOpen('up','cityGameplay')"] },
-    { id: 'dragon', mat: 'sdStone', name: 'Dragon\'s Lair', short: 'Dragon', what: 'Spirit Dragon', open: [1000, 1050, 1100, 1150], mats: [1, 2, 3, 4], extra: ['sdLotus', [.1, .15, .22, .3]], art: 'sdragon-mist', btn: ['Spirit Dragon', "dragonRoomOpen('up','cityGameplay')"] },
-    { id: 'aura', mat: 'paEssence', name: 'Aura Sanctum', short: 'Aura', what: 'Pet Aura', open: [300, 350, 400, 450], mats: [3, 5, 8, 12], extra: ['paHoly', [.1, .15, .22, .3]], art: 'petaura-sunflare', btn: ['Pet Aura', "auraRoomOpen('up','cityGameplay')"] },
-    { id: 'rad', mat: 'rxEssence', name: 'Radiant Spire', short: 'Radiant', what: 'Radiance', open: [600, 650, 700, 750], mats: [3, 5, 8, 12], extra: ['rxHoly', [.1, .15, .22, .3]], art: 'radiance-aurora', btn: ['Radiance', "radRoomOpen('up','cityGameplay')"] }
+    { id: 'beast', mat: 'petTreat', name: 'Beastfang Den', short: 'Beastfang', what: 'Pet', open: [56, 132, 220, 294], mats: [5, 8, 10, 13], extra: ['spiritEmber', [.2, .3, .45, .6]], art: 'd1', btn: ['Pets', "petOpen('Formation')"] },
+    { id: 'relic', mat: 'relicDust', name: 'Relic Vault', short: 'Relic Vault', what: 'Relic', open: [62, 140, 228, 300], mats: [5, 8, 10, 13], extra: ['relicChest', [.05, .08, .12, .18]], art: 'relic-embercrown', btn: ['Relics', "relicsOpen('cityGameplay')"] },
+    { id: 'soul', mat: 'sfEssence', name: 'Soulforge Hall', short: 'Soulforge', what: 'Soulforge', open: [500, 540, 595, 660], mats: [3, 5, 8, 12], extra: ['enchantScroll', [.2, .3, .45, .6]], art: 'soulforge-dawn', btn: ['Soulforge', "soulRoomOpen('up','cityGameplay')"] },
+    { id: 'holy', mat: 'hwEssence', name: 'Hallowed Grove', short: 'Hallowed', what: 'Hallowed Weapon', open: [700, 740, 795, 860], mats: [3, 5, 8, 12], extra: ['hwSeraph', [.2, .3, .45, .6]], art: 'holyweapon-verdant', btn: ['Hallowed Weapon', "holyRoomOpen('up','cityGameplay')"] },
+    { id: 'aegis', mat: 'agEssence', name: 'Aegis Bastion', short: 'Aegis', what: 'Aegis', open: [800, 835, 890, 955], mats: [8, 14, 22, 32], extra: ['agDual', [.2, .3, .45, .6]], art: 'aegis-oak', btn: ['Aegis', "aegisRoomOpen('up','cityGameplay')"] },
+    { id: 'dragon', mat: 'sdStone', name: 'Dragon\'s Lair', short: 'Dragon', what: 'Spirit Dragon', open: [1000, 1035, 1085, 1150], mats: [1, 2, 3, 4], extra: ['sdLotus', [.1, .15, .22, .3]], art: 'sdragon-mist', btn: ['Spirit Dragon', "dragonRoomOpen('up','cityGameplay')"] },
+    { id: 'aura', mat: 'paEssence', name: 'Aura Sanctum', short: 'Aura', what: 'Pet Aura', open: [300, 345, 405, 470], mats: [3, 5, 8, 12], extra: ['paHoly', [.1, .15, .22, .3]], art: 'petaura-sunflare', btn: ['Pet Aura', "auraRoomOpen('up','cityGameplay')"] },
+    { id: 'rad', mat: 'rxEssence', name: 'Radiant Spire', short: 'Radiant', what: 'Radiance', open: [600, 640, 695, 765], mats: [3, 5, 8, 12], extra: ['rxHoly', [.1, .15, .22, .3]], art: 'radiance-aurora', btn: ['Radiance', "radRoomOpen('up','cityGameplay')"] }
   ],
-  diffs: ['Hard', 'Elite', 'Nightmare', 'Hell'],
+  // Our own ladder (user 2026-12-28: "not 20, 40, 60, 80 like there; go up to 300, and put something of our own in"): every dungeon climbs from the meadow to the stars,
+  // each height a place of its own (stagefight.js MAT_PLACE). A height she has won before stays open whatever her level (`s` given).
+  diffs: ['Meadow', 'Clouds', 'Storm', 'Starlight'],
   free: 2, buyMax: 6, buyBase: 0, buyPrice: 30, // 2 free attempts a UTC day; purchases a day = SVIP perk `matBuy` (user 2026-12-14: SVIP 4-6 +1, 7-9 +2, 10-12 +3, 13 +4, 14 +5, 15 +6); prisms each
   maxBuy(s) { return Math.min(this.buyMax, this.buyBase + (typeof Patron !== 'undefined' ? Patron.perk(s, 'matBuy') : 0)); },
   doublePrice: 500,                           // Moon Pearls for a Double Sweep (x3)
@@ -38,19 +40,19 @@ const MatDun = {
   need(id, diff) { const d = this.get(id); return Math.round(WonderScale.power(d?.open?.[diff] || 20) * this.needF); },
   // Economy pass (2026-12-12): gold 2,000 ... 11,000 and diff + 1 Dew of Wisdom a run made the material dungeons the biggest gold
   // and XP source of the game (sim: 420k gold a day); they pay their material, a little gold and Dew only on the hard floors.
-  loot(diff) { return { mat: [6, 10, 16, 24][diff], gold: [300, 500, 800, 1200][diff], exp1: [0, 0, 1, 1][diff] }; },
+  loot(diff) { return { mat: [10, 18, 22, 26][diff], gold: [350, 700, 950, 1200][diff], exp1: [0, 1, 1, 1][diff] }; },   // 2026-12-28: the heights open later (up to Lv. 300), so the lower ones pay more
   get(id) { return this.list.find(d => d.id === id); },
   lootOf(id, diff) { const d = this.get(id), l = this.loot(diff); return d && d.mats ? { ...l, mat: d.mats[diff] } : l; },
   day(now = Date.now()) { return new Date(now).toISOString().slice(0, 10); },
   state(s, now = Date.now()) {
     const v = s.matdun && typeof s.matdun === 'object' ? s.matdun : {};
-    if (v.day !== this.day(now)) { v.day = this.day(now); v.used = {}; v.bought = {}; }
-    v.used ??= {}; v.bought ??= {}; v.stars ??= {};
+    if (v.day !== this.day(now)) { v.day = this.day(now); v.used = {}; v.bought = {}; v.gd = {}; }
+    v.used ??= {}; v.bought ??= {}; v.stars ??= {}; v.gd ??= {}; v.gw ??= {};
     s.matdun = v; return v;
   },
   left(s, id, now) { const v = this.state(s, now); return this.free + (v.bought[id] || 0) - (v.used[id] || 0); },
   stars(s, id, diff) { return s.matdun?.stars?.[id]?.[diff] || 0; },   // stars stay across days: no day reset here
-  unlocked(id, diff, lv) { return lv >= this.get(id).open[diff]; },
+  unlocked(id, diff, lv, s) { return lv >= this.get(id).open[diff] || !!(s && this.stars(s, id, diff)); },
   starsFor(power, need) { let n = 0; for (const k of this.starAt) if (power >= need * k) n++; return n; },
   buy(s, id, now) {
     const v = this.state(s, now); if ((v.bought[id] || 0) >= this.maxBuy(s) || (s.scales || 0) < this.buyPrice) return false;
@@ -81,7 +83,7 @@ const MatDun = {
   // One attempt: below 3 stars it is what a won FIGHT pays (power decides the stars; 0 stars = too strong, the attempt is kept),
   // with 3 stars the 2x pay, whether she sweeps or fights (user 2026-12-28: a new difficulty is really fought, the sweep comes after three stars).
   raid(s, id, diff, power, lv, now) {
-    if (!this.get(id) || !this.unlocked(id, diff, lv)) return null;
+    if (!this.get(id) || !this.unlocked(id, diff, lv, s)) return null;
     const v = this.state(s, now), had = this.stars(s, id, diff);
     if (had && this.left(s, id, now) < 1) return null;
     if (had >= 3) { v.used[id] = (v.used[id] || 0) + 1; return { win: true, sweep: true, stars: 3, ...this.pay(s, id, diff, this.sweepMul) }; }
@@ -92,21 +94,41 @@ const MatDun = {
     return { win: true, sweep: false, stars: got, first: !had, ...this.pay(s, id, diff, 1) };
   },
   double(s, id, diff, lv, now) {
-    if (!this.get(id) || !this.unlocked(id, diff, lv) || this.stars(s, id, diff) < 3 || this.left(s, id, now) < 1 || (s.pearls || 0) < this.doublePrice) return null;
+    if (!this.get(id) || !this.unlocked(id, diff, lv, s) || this.stars(s, id, diff) < 3 || this.left(s, id, now) < 1 || (s.pearls || 0) < this.doublePrice) return null;
     const v = this.state(s, now); s.pearls -= this.doublePrice; v.used[id] = (v.used[id] || 0) + 1;
     return { win: true, sweep: true, stars: 3, ...this.pay(s, id, diff, this.doubleMul) };
   },
+  // The gift after a FIGHT (never after a sweep): once a day in every dungeon one of three small things, her choice. `gd` = given today, `gw` = won and not chosen yet
+  // {id: [height, seed]}; it waits for her as long as she likes.
+  helps: [['petTreat', [2, 3, 4, 5]], ['evoOre', [1, 2, 2, 3]], ['stonebag', [1, 1, 2, 2]], ['compDust', [5, 8, 12, 18]], ['enchantScroll', [1, 1, 1, 2]], ['badgeOre', [1, 1, 2, 2]]],
+  giftPearls: [40, 60, 90, 130],
+  giftReady(s, id, now) { const v = this.state(s, now); return !v.gd[id] && !v.gw[id]; },
+  gifts(s, id) {
+    const w = s.matdun?.gw?.[id], d = w && this.get(id); if (!d) return null;
+    const [k, seed] = w, CU = typeof CompUp !== 'undefined' && CompUp.keys.includes(d.comp) ? CompUp.charmsOf(d.comp) : null, own = CU && seed % 3 ? { item: CU[seed % 2].id, n: [2, 3, 4, 6][k] } : d.extra && seed % 3 === 1 ? { item: d.extra[0], n: 1 } : { item: d.mat, n: Math.max(1, Math.round(this.lootOf(id, k).mat * .4)) };
+    let h = this.helps[(seed >> 3) % this.helps.length]; if (h[0] === own.item) h = this.helps[((seed >> 3) + 1) % this.helps.length];
+    return [own, { item: h[0], n: h[1][k] }, { pearls: this.giftPearls[k] }];
+  },
+  giftTake(s, id, i) {
+    const g = this.gifts(s, id)?.[i]; if (!g) return null; delete s.matdun.gw[id];
+    if (g.pearls) s.pearls = (s.pearls || 0) + g.pearls; else WonderGear.bagAdd(s, g.item, g.n); return g;
+  },
+  // A won fight: the attempt and the pay of `raid`, and the gift of the day.
+  fight(s, id, diff, power, lv, now) {
+    const ready = this.giftReady(s, id, now), r = this.raid(s, id, diff, power, lv, now); if (!r?.win) return r;
+    r.sweep = false; if (ready) { const v = this.state(s, now); v.gd[id] = 1; v.gw[id] = [diff, Math.floor(this.rng() * 1e6)]; r.gift = true; } return r;
+  },
   // Is there a fight now: strong enough, and an attempt left or the first clear (free).
-  canFight(s, id, diff, power, lv, now) { return this.unlocked(id, diff, lv) && power >= this.need(id, diff) && (!this.stars(s, id, diff) || this.left(s, id, now) > 0); },
+  canFight(s, id, diff, power, lv, now) { return this.unlocked(id, diff, lv, s) && power >= this.need(id, diff) && (!this.stars(s, id, diff) || this.left(s, id, now) > 0); },
   // A difficulty she has opened and can beat but never fought.
   fresh(s, id, power, lv) { return this.diffs.some((_, i) => !this.stars(s, id, i) && this.unlocked(id, i, lv) && power >= this.need(id, i)); },
   // The difficulty the page opens on: the hardest one that still brings her stars, else the best one to sweep, else the hardest she can beat.
   pickDiff(s, id, power, lv) {
-    const can = [3, 2, 1, 0].filter(i => this.unlocked(id, i, lv) && power >= this.need(id, i));
+    const can = [3, 2, 1, 0].filter(i => this.unlocked(id, i, lv, s) && power >= this.need(id, i));
     const more = can.find(i => this.starsFor(power, this.need(id, i)) > this.stars(s, id, i)); if (more !== undefined) return more;
     const b = this.best(s, id, lv); return b >= 0 ? b : can[0] ?? 0;
   },
-  best(s, id, lv) { for (let i = 3; i >= 0; i--) if (this.stars(s, id, i) >= 3 && this.unlocked(id, i, lv)) return i; return -1; },
+  best(s, id, lv) { for (let i = 3; i >= 0; i--) if (this.stars(s, id, i) >= 3) return i; return -1; },
   // Auto Sweep (Daily -> Auto Sweep and the Material room): every dungeon's best 3-star difficulty, all attempts left;
   // `buy` also buys the extra attempts the day allows (prisms), `double` turns sweeps into Double Sweeps while the
   // Moon Pearls last. `plan` counts the same without changing the save.
@@ -159,6 +181,8 @@ const MatDun = {
     if (v === undefined) return true;
     if (!v || typeof v !== 'object' || Array.isArray(v) || typeof v.day !== 'string') return false;
     const ids = new Set(this.list.map(d => d.id)), num = (o, max) => o === undefined || (o && typeof o === 'object' && !Array.isArray(o) && Object.entries(o).every(([k, n]) => ids.has(k) && Number.isInteger(n) && n >= 0 && n <= max));
+    if (v.gd !== undefined && !num(v.gd, 1)) return false;
+    if (v.gw !== undefined && !(v.gw && typeof v.gw === 'object' && !Array.isArray(v.gw) && Object.entries(v.gw).every(([k, a]) => ids.has(k) && Array.isArray(a) && a.length === 2 && Number.isInteger(a[0]) && a[0] >= 0 && a[0] <= 3 && Number.isInteger(a[1]) && a[1] >= 0 && a[1] < 1e6))) return false;
     return num(v.used, 99) && num(v.bought, this.buyMax) && (v.opt === undefined || (v.opt && typeof v.opt === 'object' && Object.values(v.opt).every(x => typeof x === 'boolean'))) && (v.stars === undefined || (v.stars && typeof v.stars === 'object' && Object.entries(v.stars).every(([k, a]) => ids.has(k) && Array.isArray(a) && a.length === 4 && a.every(n => Number.isInteger(n) && n >= 0 && n <= 3))));
   }
 };
@@ -177,11 +201,11 @@ function matArt(d) {
 function matDunRoom(tabs) {
   if (typeof bagArtVars === 'function') bagArtVars();
   const d = MatDun.get(matPick) || MatDun.list[0], lv = level(), v = MatDun.state(S), power = stats().power;
-  if (matDiff < 0 || !MatDun.unlocked(d.id, matDiff, lv)) matDiff = MatDun.pickDiff(S, d.id, power, lv);
+  if (matDiff < 0 || !MatDun.unlocked(d.id, matDiff, lv, S)) matDiff = MatDun.pickDiff(S, d.id, power, lv);
   const cards = MatDun.diffs.map((name, i) => {
-    const open = MatDun.unlocked(d.id, i, lv), st = MatDun.stars(S, d.id, i);
+    const open = MatDun.unlocked(d.id, i, lv, S), st = MatDun.stars(S, d.id, i);
     return `<button class="md-card ${i === matDiff ? 'on' : ''} ${open ? '' : 'locked'}" style="--md:${MD_COLORS[i]}" onclick="matDiff=${i};cityGameplay()">${denPlain}
-      <span class="md-disc">${bagIcon(d.mat)}</span><span class="md-txt"><small>${d.name} (${name})</small><b>${open ? 'Power ' + fmt(MatDun.need(d.id, i)) : 'Unlocks at Lv. ' + d.open[i]}</b></span>
+      <span class="md-disc">${bagIcon(d.mat)}</span><span class="md-txt"><small>${d.name} · ${name}</small><b>${open ? 'Power ' + fmt(MatDun.need(d.id, i)) : 'Unlocks at Lv. ' + d.open[i]}</b></span>
       <span class="md-stars">${[0, 1, 2].map(k => `<i class="${k < st ? 'on' : ''}">★</i>`).join('')}</span></button>`;
   }).join('');
   const l = MatDun.lootOf(d.id, matDiff), three = MatDun.stars(S, d.id, matDiff) >= 3, first = !MatDun.stars(S, d.id, matDiff), left = MatDun.left(S, d.id), need = MatDun.need(d.id, matDiff), strong = power >= need;
@@ -195,9 +219,9 @@ function matDunRoom(tabs) {
     <div class="md-banner"><img src="${matArt(d)}" alt=""><h2>${d.name}</h2><p>Plenty of ${d.what} upgrade materials!</p></div>
     <div class="md-cards">${cards}</div>
     <div class="md-info"><p><b>Recommended Power: <em class="${strong ? 'ok' : 'low'}">${fmt(need)}</em></b> <small>${three ? 'Three stars: Sweep is open' : `Three stars at power ${fmt(Math.ceil(need * MatDun.starAt[2]))}, then Sweep opens`}</small></p><div class="md-loots">${loot}</div>
-      <div class="md-own">${bagIcon(d.mat)}<span>You have <b>${fmt(WonderGear.bagCount(S, d.mat))}</b></span><button onclick="${matUse(d)}">${denPlain}Upgrade ${d.what}</button></div></div>
+      <div class="md-own">${bagIcon(d.mat)}<span>You have <b>${fmt(WonderGear.bagCount(S, d.mat))}</b></span><button onclick="${matUse(d)}">${denPlain}Upgrade ${d.what}</button>${v.gw[d.id] ? `<button class="mgf-open" onclick="matGiftPop('${d.id}')">${denPlain}${wico('gift')} Your gift</button>` : ''}</div></div>
     <div class="md-act ${left > 0 || (first && strong) ? '' : 'none'}"><button class="md-auto" onclick="matAuto()">${denPlain}<i>${wico('renew')}</i><small>Auto Sweep</small></button>
-      <div class="md-go"><button class="md-raid" ${MatDun.canFight(S, d.id, matDiff, power, lv) ? '' : 'disabled'} onclick="matFight()">${denPlain}Fight</button><small>${!strong ? 'Too strong yet' : first ? 'First time: free' : left > 0 ? 'Free' : ''}</small></div>
+      <div class="md-go"><button class="md-raid" ${MatDun.canFight(S, d.id, matDiff, power, lv) ? '' : 'disabled'} onclick="matFight()">${denPlain}Fight</button><small>${!strong ? 'Too strong yet' : first ? 'First time: free' : left > 0 ? MatDun.giftReady(S, d.id) ? 'Free · a gift' : 'Free' : ''}</small></div>
       <div class="md-go"><button class="md-raid" ${three && left > 0 ? '' : 'disabled'} onclick="matSweepOne()">${denPlain}Sweep ×${MatDun.sweepMul}</button><small>${!three ? 'Needs 3 stars' : left > 0 ? 'Free' : ''}</small></div>
       <div class="md-go"><button class="md-raid dbl" ${three && left > 0 ? '' : 'disabled'} onclick="matDouble()">${denPlain}Sweep ×${MatDun.doubleMul}</button><small>${typeof pearlIcon === 'function' ? pearlIcon() : ''}${fmt(MatDun.doublePrice)}</small></div>
       <div class="md-att"><small>Attempts</small><b class="${left > 0 ? '' : 'no'}">${Math.max(0, left)}/${MatDun.free}</b><button onclick="matBuyPop()" aria-label="More attempts">${denPlain}+</button><small>${MatDun.maxBuy(S) ? `Extra ${v.bought[d.id] || 0}/${MatDun.maxBuy(S)}` : 'Buy from SVIP 4'}</small></div>
@@ -222,10 +246,22 @@ function matStrip(cur, lv, realms) {
 // Where the material of a dungeon is spent, and the time until the free attempts are back.
 const matUse = d => d.btn ? d.btn[1] : d.comp === 'wings' ? 'wingUpOpen()' : `companionKeyNext='${d.comp}';go('cityCompanion')`;
 const matBack = () => { const m = Math.max(1, Math.ceil((864e5 - Date.now() % 864e5) / 6e4)); return m >= 60 ? Math.floor(m / 60) + 'h ' + m % 60 + 'm' : m + 'm'; };
+// The gift: three cards in the result window, or behind "Your gift" on the page when she did not choose at once.
+const matGiftArt = g => g.pearls ? pearlIcon() : bagIcon(g.item), matGiftName = g => g.pearls ? 'Moon Pearls' : esc(WonderGear.bagItemById[g.item].name);
+function matGift(id) {
+  const g = MatDun.gifts(S, id); if (!g) return '';
+  return `<div class="mgf" data-gift="${id}"><b class="mgf-h">Choose your gift</b><div class="mgf-row">${g.map((x, i) => `<button onclick="matGiftGo('${id}',${i})">${denPlain}${matGiftArt(x)}<b>+${fmt(x.pearls || x.n)}</b><small>${matGiftName(x)}</small></button>`).join('')}</div></div>`;
+}
+function matGiftPop(id) { popup(`<div class="md-pop"><h2>${esc(MatDun.get(id).name)}</h2>${matGift(id)}</div>`); }
+function matGiftGo(id, i) {
+  const g = MatDun.giftTake(S, id, i); if (!g) return; save();
+  for (const el of document.querySelectorAll('[data-gift]')) el.innerHTML = `<p class="mgf-got">${matGiftArt(g)} You took <b>${fmt(g.pearls || g.n)} ${matGiftName(g)}</b></p>`;
+  if (screen === 'cityGameplay') cityGameplay();
+}
 function matShow(title, res, d) {
   const g = WonderGear, item = g.bagItemById[res.mat];
   resultShow({ win: true, title, kicker: d.name + ' · ' + MatDun.diffs[matDiff], stars: res.stars,
-    body: `<div class="bag-gains">${bagGain({ kind: 'item', id: res.mat, n: res.n })}${bagGain({ kind: 'gold', n: res.gold })}${res.exp1 ? bagGain({ kind: 'item', id: 'exp1', n: res.exp1 }) : ''}${res.extra ? bagGain({ kind: 'item', id: res.extra.id, n: res.extra.n }) : ''}${Object.entries(res.more || {}).map(([id, n]) => bagGain({ kind: 'item', id, n })).join('')}${typeof cuTile === 'function' ? (res.gear || []).map(p => cuTile(p)).join('') : ''}</div>${res.sweep && res.mul > 1 ? `<p>${res.mul}× sweep</p>` : ''}<p>${esc(item.name)} in your bag: <b>${fmt(g.bagCount(S, res.mat))}</b></p>`,
+    body: `<div class="bag-gains">${bagGain({ kind: 'item', id: res.mat, n: res.n })}${bagGain({ kind: 'gold', n: res.gold })}${res.exp1 ? bagGain({ kind: 'item', id: 'exp1', n: res.exp1 }) : ''}${res.extra ? bagGain({ kind: 'item', id: res.extra.id, n: res.extra.n }) : ''}${Object.entries(res.more || {}).map(([id, n]) => bagGain({ kind: 'item', id, n })).join('')}${typeof cuTile === 'function' ? (res.gear || []).map(p => cuTile(p)).join('') : ''}</div>${res.sweep && res.mul > 1 ? `<p>${res.mul}× sweep</p>` : ''}<p>${esc(item.name)} in your bag: <b>${fmt(g.bagCount(S, res.mat))}</b></p>${res.gift ? matGift(d.id) : ''}`,
     buttons: [['Upgrade', 'violet', 'resultClose();' + matUse(d)], ['OK', 'gold', 'resultClose();cityGameplay()']] });
 }
 // Fight: three waves on a clearing (stagefight.js); the attempt is used and everything is paid the moment the boss falls, so leaving before costs nothing.
@@ -234,7 +270,7 @@ function matFight() {
   if (!MatDun.canFight(S, d.id, matDiff, power, level())) return power >= MatDun.need(d.id, matDiff) ? matBuyPop() : toast('Recommended Power ' + fmt(MatDun.need(d.id, matDiff)));
   stgBegin(matRun(d.id, matDiff));
 }
-function matPay(id, diff) { const res = MatDun.raid(S, id, diff, stats().power, level()); if (!res?.win) return null; res.sweep = false; if (typeof trailTick === 'function') trailTick('matdun'); save(); return res; }
+function matPay(id, diff) { const res = MatDun.fight(S, id, diff, stats().power, level()); if (!res?.win) return null; if (typeof trailTick === 'function') trailTick('matdun'); save(); return res; }
 function matSweepOne() {
   const d = MatDun.get(matPick); if (!d || MatDun.stars(S, d.id, matDiff) < 3) return;
   if (MatDun.left(S, d.id) < 1) return matBuyPop();

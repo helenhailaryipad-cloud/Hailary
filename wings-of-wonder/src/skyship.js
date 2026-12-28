@@ -182,7 +182,7 @@ if (typeof module !== 'undefined') module.exports = Skyship;
 if (typeof window !== 'undefined') window.Skyship = Skyship;
 // bag items and the Material Dungeon (the files they live in load before this one)
 if (typeof WonderGear !== 'undefined') for (const [id, it] of Object.entries(Skyship.items)) if (!WonderGear.bagItemById[id]) { const x = { id, ...it, mat: true, art: true, sship: true }; WonderGear.bagItems.push(x); WonderGear.bagItemById[id] = x; }
-if (typeof MatDun !== 'undefined' && !MatDun.list.some(d => d.id === 'skyship')) MatDun.list.push({ id: 'skyship', mat: 'svTimber', name: 'Cloudreach Shipyard', short: 'Shipyard', what: 'Skyship', open: [350, 400, 450, 500], mats: [4, 6, 9, 12], art: 'skyship-harbor', btn: ['Skyship', "skyshipOpen('cityGameplay')"],
+if (typeof MatDun !== 'undefined' && !MatDun.list.some(d => d.id === 'skyship')) MatDun.list.push({ id: 'skyship', mat: 'svTimber', name: 'Cloudreach Shipyard', short: 'Shipyard', what: 'Skyship', open: [350, 390, 445, 510], mats: [4, 6, 9, 12], art: 'skyship-harbor', btn: ['Skyship', "skyshipOpen('cityGameplay')"],
   pay: (s, diff, mul, rng) => Skyship.dungeonPay(s, diff, mul, rng), hall: () => Skyship.hall,
   show: diff => { const x = Math.round(Skyship.hall.svSilk[0][diff] * 100); return `<span class="md-loot" title="Cloud Silk: ${x}% a run">${typeof bagIcon === 'function' ? bagIcon('svSilk') : ''}<b>${x}%</b></span>`; } });
 

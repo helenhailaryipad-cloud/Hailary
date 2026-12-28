@@ -5,18 +5,20 @@
 const STG_START = .9, STG_IN = .7;                                     // seconds: she runs up; the boss comes in
 const STG_SECS = { full: [3.2, 9.5], easy: [2.4, 6.8] };               // guard, boss
 const STG_LOOK = { blossom: [0, 'Petal Guard', '#8fc27a'], frost: [1, 'Frost Guard', '#7fb4e0'], amber: [2, 'Amber Guard', '#e0a050'], moon: [1, 'Moon Guard', '#a08ad8'] };   // row of enemy-motion, name, colour
-const stgArena = run => 'challenge-arena-' + (run.md ? run.md.theme : chTheme(run.idx).id);
+const stgArena = run => run.md ? MAT_PLACE[run.md.diff][0] : 'challenge-arena-' + chTheme(run.idx).id;
 const stgBossArt = run => run.md ? run.md.boss : exploreBosses[run.idx % 9];
 const stgSec = g => { const r = g.stageRun; return r.md ? r.secs[g.stage] : r.secs[g.stage === 2 ? 1 : 0]; };
-// Material dungeons are fought on the same clearings (user 2026-12-28: "I try to go through it and it just sweeps"): two guards, then a boss of its own for every dungeon and difficulty.
+// Material dungeons are fought the same way, every height at its own place: picture, guard, row of enemy-motion, colour.
+const MAT_PLACE = [['challenge-arena-blossom', 'Meadow Guard', 0, '#8fc27a'], ['mat-arena-clouds', 'Cloud Guard', 1, '#8db4e0'], ['mat-arena-storm', 'Storm Guard', 2, '#8f8fc8'], ['mat-arena-starlight', 'Star Guard', 1, '#a894d8']];
+// (user 2026-12-28: "I try to go through it and it just sweeps"): two guards, then a boss of its own for every dungeon and difficulty.
 const MAT_SECS = [4.2, 4.6, 11.5];
 function matRun(id, diff) {
-  const n = MatDun.list.findIndex(d => d.id === id), th = Challenge.themes[n % Challenge.themes.length].id, bosses = DUNGEONS.filter(d => !WonderGear.bossTryout(d.id));
-  return { md: { id, diff, theme: th, boss: bosses[(n * 5 + diff * 3) % bosses.length].id }, row: STG_LOOK[th][0], secs: MAT_SECS, t0: STG_START };
+  const n = MatDun.list.findIndex(d => d.id === id), bosses = DUNGEONS.filter(d => !WonderGear.bossTryout(d.id));
+  return { md: { id, diff, boss: bosses[(n * 5 + diff * 3) % bosses.length].id }, row: MAT_PLACE[diff][2], secs: MAT_SECS, t0: STG_START };
 }
 function stgDungeon(run) {
-  if (run.md) { const look = STG_LOOK[run.md.theme], b = DUNGEONS.find(d => d.id === run.md.boss), d = MatDun.get(run.md.id);
-    return { id: 'stage', name: d.name, label: 'MATERIAL DUNGEON', boss: MatDun.diffs[run.md.diff], enemy: [look[1], look[1] + ' II', b.boss], recommended: level(), color: look[2], art: b.id, gold: 0, wishes: 0, xp: 0 }; }
+  if (run.md) { const look = MAT_PLACE[run.md.diff], b = DUNGEONS.find(d => d.id === run.md.boss), d = MatDun.get(run.md.id);
+    return { id: 'stage', name: d.name, label: 'MATERIAL DUNGEON', boss: MatDun.diffs[run.md.diff], enemy: [look[1], look[1] + ' II', b.boss], recommended: level(), color: look[3], art: b.id, gold: 0, wishes: 0, xp: 0 }; }
   const look = STG_LOOK[chTheme(run.idx).id], boss = exploreBosses[run.idx % 9], name = BOSS_NAMES[boss];
   return { id: 'stage', name: 'Stage ' + chLabel(run.idx), label: 'CHALLENGE', boss: name, enemy: [look[1], look[1], name], recommended: level(), color: look[2], art: boss, gold: 0, wishes: 0, xp: 0 };
 }
