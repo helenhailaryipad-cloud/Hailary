@@ -20,7 +20,7 @@ const Schedule = {
     if (typeof Vow !== 'undefined' && Vow.open(now)) {
       add(0, 24 * 60, { id: 'vowd', name: 'Two Wings', line: 'Dungeons bring treats for a friend', art: 'left-vow', go: "go('vow')", screen: 'vow' });
       add(Vow.closeHour * 60, Vow.closeHour * 60 + 1, { id: 'vow', name: 'Two Wings ranking closes', line: 'The pairs of the day are paid', art: 'left-vow', go: "go('vow')", screen: 'vow', mark: true });
-      add(Vow.ceremony[0], Vow.ceremony[1], { id: 'vowc', name: 'Paper Birds', line: 'Twice as many presents', art: 'left-vow', go: "go('vow')", screen: 'vow' });
+      add(...(Vow.extra.includes(Vow.day(now)) ? [0, 24 * 60] : Vow.parade), { id: 'vowc', name: 'Evening Parade', line: 'Catch the lanterns of the ship', art: 'left-vow', go: "go('vow')", screen: 'vow' });
     }
     if (typeof Ladder !== 'undefined') add(Ladder.settleHour * 60, Ladder.settleHour * 60 + 1, { id: 'arena', name: 'Sky Arena rewards', line: 'Your Arena place pays', art: 'arena-bg', go: "go('cityGameplay');playSection=3;cityGameplay()", screen: 'cityGameplay', mark: true });
     if (typeof FISH_ALWAYS !== 'undefined' && !FISH_ALWAYS && typeof FISH_TIMES !== 'undefined') FISH_TIMES.forEach(([a, b], i) => add(a * 60, b * 60, { id: 'fish' + i, name: 'Fishing', line: 'The lake is open for an hour', art: 'cover-fishing', go: "go('fishing')", screen: 'fishing' }));
@@ -154,7 +154,7 @@ setInterval(() => { try { if (document.hidden) return; document.querySelectorAll
 // a slim banner slides in under the power plate on the HOME screen 5 minutes before a timed event and when it starts, once per
 // window and phase, then leaves by itself after HERALD_SHOW ms; never blocks taps, waits while a pop-up, a fight, a game or the
 // beginner tips are on, shows events one at a time. Timed events come from Schedule.today (Cloud War, Sky Rally, the evening
-// Gathering, Forgotten Realm, Paper Birds, Fishing hours), plus a new Star Rite. Locked systems never herald. Seen keys per
+// Gathering, Forgotten Realm, the Evening Parade, Fishing hours), plus a new Star Rite. Locked systems never herald. Seen keys per
 // device (localStorage `wow-herald`), off in Settings (`herald`). Red dots on the icons stay as they are.
 const HERALD_SHOW = 6500, HERALD_SOON = 5 * 6e4, HERALD_LATE = 10 * 6e4, HERALD_IDS = /^(cloud\d|rally\d|gather|realm|vowd|vowc|fish\d)$/;
 let heraldQ = [], heraldBusy = false, heraldTimer = 0;

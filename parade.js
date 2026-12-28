@@ -1,0 +1,158 @@
+// Evening Parade of Two Wings (2026-12-28). User: after the ranking closes the best pairs invite everybody to an evening festival, one sends wishes and is given small free materials;
+// of our ideas she chose the lanterns: "I like that lanterns fall from the ship and you catch them". The three best pairs of the day stand on a flying ship that sails slowly over the
+// terrace; lanterns fall from it, a finger catches them (a tap or a sweep), each holds one small upgrade material. A wish, hers or a guest's, shakes a handful down for everybody.
+// Clock, cap and contents are rules of the event (`Vow.paradeOn`, `paradeCap`, `lantern` in vow.js); here only how the lanterns move (`Parade`, pure) and the scene below PARADE_UI.
+// AI guests stand on the terrace until the live server brings real ones. All numbers are placeholders.
+const Parade = {
+  every: 4.4, goldEvery: 8, handful: 5, wishEvery: [34, 52], herWish: 30, sail: 84,
+  wishes: ['You fly so beautifully!', 'Congratulations!', 'Happy evening!'],
+  aiWishes: ['Congratulations!', 'What a lovely pair!', 'Fly high!', 'Such beautiful outfits!', 'Happy evening, everybody!', 'You earned it!', 'Hooray!', 'What a night!'],
+  // w, h = the field in px; ship = {w, x0, x1, y} width, the shares of it that lanterns fall from, the height they start at; floor = where they land; B = size of a lantern
+  create(w, h, ship, floor, B, rnd = Math.random) { return { w, h, ship, floor, B, rnd, t: 0, next: .8, wish: 9, n: 0, l: [], ev: [] }; },
+  // the ship sails to and fro; on a narrow screen it is wider than the screen, so everybody comes by
+  shipX(g, t = g.t) { const room = Math.max(g.w * .05, Math.abs(g.w - g.ship.w) / 2 + g.w * .03); return g.w / 2 + Math.sin(t / this.sail * Math.PI * 2) * room; },
+  drop(g, spread = 0) {
+    const k = ++g.n % this.goldEvery === 0 ? 2 : g.rnd() < .5 ? 0 : 1, s = g.ship, cx = this.shipX(g), m = g.B * .6;
+    let x = cx + s.w * (s.x0 + g.rnd() * (s.x1 - s.x0) - .5); if (x < m || x > g.w - m) x = m + g.rnd() * (g.w - 2 * m);
+    g.l.push({ k, x, y: s.y, vx: spread * (g.rnd() - .5) * g.w * .16, vy: (g.floor - s.y) / (k === 2 ? 4.2 : 6.4 + g.rnd() * 2.4), a: g.rnd() * 6.28, amp: g.B * (.25 + g.rnd() * .35), z: k === 2 ? 1.12 : .82 + g.rnd() * .3, t: 0 });
+  },
+  shake(g, who) { g.pend = (g.pend || 0) + this.handful; g.ev.push(['wish', who]); },
+  tick(g, dt) {
+    g.t += dt; if (g.t >= g.next) { g.next = g.t + this.every * (.75 + g.rnd() * .5); this.drop(g); }
+    if (g.pend && g.t >= (g.pt || 0)) { g.pend--; g.pt = g.t + .16; this.drop(g, 1); }
+    if (g.t >= g.wish) { g.wish = g.t + this.wishEvery[0] + g.rnd() * (this.wishEvery[1] - this.wishEvery[0]); this.shake(g, ''); }
+    for (const o of g.l) { o.t += dt; o.x = Math.max(g.B * .5, Math.min(g.w - g.B * .5, o.x + o.vx * dt)); o.vx *= Math.exp(-dt * .9); o.y += o.vy * dt * Math.min(1, .35 + o.t); if (o.y >= g.floor && !o.got) { o.gone = 1; g.ev.push(['land', o]); } }
+    g.l = g.l.filter(o => !o.gone && !o.got);
+  },
+  at(o) { return o.x + Math.sin(o.t * 1.3 + o.a) * o.amp; },
+  // everything the finger passed on its way from (ax, ay) to (bx, by)
+  sweep(g, ax, ay, bx, by) {
+    const dx = bx - ax, dy = by - ay, d = dx * dx + dy * dy, out = [];
+    for (const o of g.l) { if (o.got) continue; const x = this.at(o), y = o.y, u = d ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / d)) : 0; if (Math.hypot(x - ax - dx * u, y - ay - dy * u) < g.B * .72 * o.z) { o.got = 1; out.push(o); } }
+    return out;
+  }
+};
+if (typeof globalThis !== 'undefined') globalThis.Parade = Parade;
+
+// ================================================================================================ PARADE_UI
+let prdR = null; const prdShots = new Map();
+const PRD_SPOT = [[.513, .528, .325], [.3436, .566, .285], [.687, .566, .285]];   // the three platforms on the ship: x, y of the feet, height of a figure (shares of the picture's width, height, height)
+const PRD_PACT = ['pactmoon', 'pactlantern', 'pactpicnic'];
+function prdClock(ms) { const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600); return h ? h + 'h ' + Math.floor(s % 3600 / 60) + 'm' : Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+// The best three pairs: after the close with hers among them if she earned it; before (try-out days) the pairs as they stand now.
+function prdPairs(now = Date.now()) {
+  const v = S.vow, d = Vow.day(now), end = Math.max(now, d * 864e5 + 6 * 36e5), me = v.partner && Vow.score(v) > 0 ? { me: true, names: [heroNm(), vwName(v.partner)], score: Vow.score(v) } : null;
+  return Vow.board(d, Vow.closed(now) ? Vow.closeAt(d) : end, me).map(r => r.couple).filter(Boolean).slice(0, 3);
+}
+function prdLook(name, her, i) { const c = her ? ['caster', 'summoner'] : ['paladin', 'assassin', 'saber']; return { c: c[Vow.hash(name) % c.length], l: PRD_PACT[i] }; }
+function prdMine() { const l = Neighbors.mine(S); delete l.m; return l; }
+function prdGuests(n) {
+  const day = Vow.day(Date.now()), mine = heroNm(), seen = new Set();
+  return Bots.rows(S).filter(x => x.b.name !== mine).sort((a, b) => Vow.mix(day, Vow.hash(a.b.name)) - Vow.mix(day, Vow.hash(b.b.name))).map(x => { const look = Neighbors.botLook(S, x.b, x.v.level); delete look.m; return { name: x.b.name, look }; })
+    .filter(p => { const k = p.look.c === 'archer' ? 'a' + seen.size : p.look.c; if (p.look.c !== 'archer' && [...seen].filter(z => z.startsWith(k)).length > 1) return false; seen.add(k + seen.size); return true; }).slice(0, n);
+}
+function paradeView() {
+  const now = Date.now(); if (!Vow.paradeOn(now)) { vowTab = 'witness'; showVow(); return; }
+  bagArtVars?.(); const v = S.vow;
+  $('#main').innerHTML = `<section class="prd-room" style="--prw:url('${artPath('parade-wide')}');--prt:url('${artPath('parade-tall')}')"><canvas id="prdCv" aria-label="The parade. Catch the lanterns with a finger."></canvas>
+   <div class="prd-top"><b>Evening Parade</b><span id="prdT">${prdClock(Vow.paradeLeft(now))}</span><span class="prd-n"><i class="prd-ln"></i><u id="prdN">${v.venue}/${Vow.paradeCap}</u></span><div class="prd-got" id="prdG" hidden></div></div>
+   <button data-back aria-label="Back" onclick="vowGo('witness')">‹</button>
+   <div class="prd-low"><div class="prd-wish"><small id="prdW">Send a wish: lanterns fall for everybody</small><div>${Parade.wishes.map((t, i) => `<button onclick="prdWish(${i})">${denPlain}${t}</button>`).join('')}<button onclick="prdOwn()">${denPlain}My own words</button></div></div></div></section>`;
+  const cv = $('#prdCv'), r = { on: true, cv, c: cv?.getContext?.('2d'), fx: [], got: {}, say: null, hop: 9, slow: 0, wishAt: -99 }; prdR = r; if (!r.c || !cv.clientWidth) return;
+  for (const a of ['parade-ship', 'parade-lanterns']) artBitmap(a);
+  r.pairs = prdPairs(now); r.mine = r.pairs.findIndex(p => p.me); r.guests = prdGuests(6); prdSize(r); prdLoad(r);
+  let id = null, px = 0, py = 0; const at = e => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+  cv.onpointerdown = e => { id = e.pointerId; try { cv.setPointerCapture(id); } catch { } [px, py] = at(e); prdTouch(r, px, py, px, py); e.preventDefault(); };
+  cv.onpointermove = e => { if (e.pointerId !== id) return; const [x, y] = at(e); prdTouch(r, px, py, x, y); px = x; py = y; };
+  cv.onpointerup = cv.onpointercancel = e => { if (e.pointerId === id) id = null; };
+  let last = performance.now(); const loop = t => { if (prdR !== r || !r.on) return; if (screen !== 'vow' || vowTab !== 'venue') { paradeStop(); return; } const real = (t - last) / 1000, dt = Math.min(.05, real); last = t; prdFit(r, real); prdStep(r, dt); prdDraw(r); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
+}
+function paradeStop() { const r = prdR; if (!r) return; r.on = false; prdR = null; prdShots.clear(); if (r.dirty) save(); }
+// Slower than 25 ms a picture for a second and a half: one step coarser (never back, so nothing jumps).
+function prdFit(r, dt) { r.slow = dt > .025 && dt < .2 ? r.slow + dt : Math.max(0, r.slow - dt * .5); if (r.slow > 1.5 && r.q > 1.2) { r.slow = 0; r.qMax = r.q * .8; r.W = 0; prdSize(r); } }
+function prdSize(r) {
+  const W = r.cv.clientWidth, H = r.cv.clientHeight; if (!W || !H || r.W === W && r.H === H) return; const old = r.g, tall = H > W * 1.05, q = Math.min(r.qMax || 2, window.devicePixelRatio || 1); Object.assign(r, { W, H, q, tall }); r.cv.width = Math.round(W * q); r.cv.height = Math.round(H * q);
+  const low = document.querySelector('.prd-low')?.offsetHeight || 90, cut = W <= 560 && tall ? low - 18 : 0, sw = tall ? Math.min(W * 1.5, H * .92) : Math.min(W * .9, H * 1.26), sh = sw * 1278 / 2792, top = tall ? Math.max(76, H * .13) : Math.max(8, H * .035); r.cut = cut; r.cv.parentElement.style.setProperty('--cut', cut + 'px'); r.sw = sw; r.sh = sh; r.sy = top;
+  const B = Math.max(54, Math.min(84, Math.min(W, H) * .1)), feet = H - low - 14; r.feet = feet; r.fig = Math.min(H * (tall ? .17 : .21), W * .4);
+  r.g = Parade.create(W, H, { w: sw, x0: .14, x1: .9, y: top + sh * .74 }, feet - 4, B); if (old) { Object.assign(r.g, { t: old.t, next: old.next, wish: old.wish, n: old.n }); }
+  r.ship = null;
+}
+async function prdLoad(r) {
+  const need = [[prdMine(), 0], ...r.pairs.flatMap((p, i) => (p.me ? [[prdMine(), 1], [prdLook(p.names[1], vwFolk()[S.vow.partner]?.sex !== 'm', i), 1]] : [[prdLook(p.names[0], true, i), 1], [prdLook(p.names[1], false, i), 1]])), ...r.guests.map(p => [p.look, 0])];
+  for (const [l, ship] of need) {
+    const k = nbLookKey(l); if (prdShots.has(k)) continue; if (prdR !== r) return;
+    try { const s = await nbShot(l), im = async u => { if (!u) return null; const i = new Image(); i.src = u; await i.decode(); return i; }; const o = { ...s, im: await im(s.body), wg: await im(s.wing) }; if (prdR !== r) return; prdShots.set(k, o); if (ship) r.ship = null; } catch { }
+    await new Promise(z => setTimeout(z, 30));
+  }
+}
+// A figure with its feet at (x, y): the wings behind her beat a little.
+function prdFig(c, l, x, y, h, t = 0) {
+  const s = prdShots.get(nbLookKey(l)); if (!s) return 0; const H = h * s.tall / s.grow, W = H * s.ar, br = 1 + Math.sin(t * 1.9 + x) * .007;
+  if (s.wg) { const k = .93 + .07 * Math.sin(t * 2.4 + x); c.drawImage(s.wg, x - W * s.foot * k, y - H, W * k, H); } c.drawImage(s.im, x - W * s.foot, y - H * br, W, H * br); return h;
+}
+// The ship with its guests of honour is painted once at its size; only this one picture moves.
+function prdShip(r) {
+  if (r.ship) return r.ship; const im = artBitmap('parade-ship'); if (!im?.complete || !im.naturalWidth) return null; const q = r.q, cv = document.createElement('canvas'), up = Math.round(r.sh * .06); cv.width = Math.round(r.sw * q); cv.height = Math.round((r.sh + up) * q); const c = cv.getContext('2d'); c.scale(q, q); c.imageSmoothingQuality = 'high'; c.translate(0, up); c.drawImage(im, 0, 0, r.sw, r.sh);
+  const small = r.sw < 700;
+  r.pairs.forEach((p, i) => { const [x, y, h] = PRD_SPOT[i], X = x * r.sw, Y = y * r.sh, H = h * r.sh * 1.38, d = H * .2, a = p.me ? [prdMine(), prdLook(p.names[1], vwFolk()[S.vow.partner]?.sex !== 'm', i)] : [prdLook(p.names[0], true, i), prdLook(p.names[1], false, i)]; prdFig(c, a[0], X - d, Y, H, 0); prdFig(c, a[1], X + d, Y + r.sh * .006, H * 1.03, 0); });
+  r.pairs.forEach((p, i) => { const f = small ? 11.5 : Math.max(14, Math.min(17, r.sw * .0125)), t = small && r.pairs.length > 1 ? p.names.join(' ✦ ') : `${i + 1}   ${p.names.join(' ✦ ')}${p.me ? '' : '  AI'}`; c.font = `800 ${f}px WonderRound,Arial,sans-serif`; const w = c.measureText(t).width + f * 1.3, X = PRD_SPOT[i][0] * r.sw + (small ? (i === 1 ? -1 : i === 2 ? 1 : 0) * r.sw * .008 : 0), Y = r.sh * (small && i === 0 ? .675 : .655); c.fillStyle = p.me ? '#ffedb8' : '#fffaf0ee'; c.strokeStyle = '#d9b46a'; c.lineWidth = 1.2; prdPill(c, X - w / 2, Y - f * .85, w, f * 1.75); c.fillStyle = '#4a3626'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, X, Y + f * .06); });
+  r.up = up; return r.ship = cv;
+}
+function prdPill(c, x, y, w, h) { const a = h / 2; c.beginPath(); c.moveTo(x + a, y); c.arcTo(x + w, y, x + w, y + h, a); c.arcTo(x + w, y + h, x, y + h, a); c.arcTo(x, y + h, x, y, a); c.arcTo(x, y, x + w, y, a); c.closePath(); c.fill(); c.stroke(); }
+let prdSoft = null; function prdGlow() { if (prdSoft) return prdSoft; const c = prdSoft = document.createElement('canvas'); c.width = c.height = 96; const x = c.getContext('2d'), a = x.createRadialGradient(48, 48, 0, 48, 48, 48); a.addColorStop(0, 'rgba(255,226,150,.85)'); a.addColorStop(.45, 'rgba(255,206,130,.3)'); a.addColorStop(1, 'rgba(255,200,120,0)'); x.fillStyle = a; x.fillRect(0, 0, 96, 96); return c; }
+// where people stand: she in the middle in front, the guests in two loose rows beside her
+function prdSpots(r) { 
+  // the lawn of stone in the painting: from its back edge to the line she stands on
+  const [pw, ph, at] = r.tall ? [1600, 2400, .815] : [2400, 1600, .74], k = Math.max(r.W / pw, (r.H - r.cut) / ph), y = r.feet, top = Math.min(y - 10, r.H - r.cut - ph * k * (1 - at)), W = Math.min(r.W, pw * k), m = r.W / 2;
+  return (r.tall ? [[-.2, .95, .7], [.2, .9, .7], [-.335, .62, .74], [.335, .56, .74]] : [[-.13, .95, .72], [.14, 1, .72], [-.225, .55, .76], [.235, .5, .76], [-.325, .85, .72], [.33, .8, .72]]).map(([x, d, z]) => [m + x * W, y - d * (y - top), r.fig * z]);
+}
+function prdStep(r, dt) {
+  prdSize(r); const g = r.g; Parade.tick(g, dt); r.hop += dt; for (const f of r.fx) f.t += dt; r.fx = r.fx.filter(f => f.t < f.l).slice(-70);
+  for (const [n, o] of g.ev.splice(0)) {
+    if (n === 'wish') { if (!o) { const i = Math.floor(Math.random() * Math.min(r.guests.length, prdSpots(r).length)); r.say = { i, text: Parade.aiWishes[Math.floor(Math.random() * Parade.aiWishes.length)], t: g.t }; } prdSparks(r, Parade.shipX(g), r.sy + r.sh * .2, 16, 190); wowSfx?.('pass'); }
+    else prdSparks(r, Parade.at(o), g.floor, 3, 34);
+  }
+  if (g.t - (r.sec || -1) >= .5) { r.sec = g.t; const left = Vow.paradeLeft(Date.now()), T = $('#prdT'), s = prdClock(left); if (T && T.textContent !== s) T.textContent = s; if (left <= 0) { paradeStop(); vowTab = 'witness'; showVow(); toast('The parade is over. Thank you for coming!'); return; }
+    const w = Math.ceil(r.wishAt + Parade.herWish - g.t), W = $('#prdW'), line = w > 0 ? `Next wish in ${w} s` : 'Send a wish: lanterns fall for everybody'; if (W && W.textContent !== line) { W.textContent = line; W.parentElement?.classList?.toggle?.('wait', w > 0); } }
+}
+function prdSparks(r, x, y, n, v) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, s = v * (.35 + Math.random() * .65); r.fx.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - v * .25, t: 0, l: .5 + Math.random() * .5, s: 5 + Math.random() * 7 }); } }
+function prdTouch(r, ax, ay, bx, by) {
+  const g = r.g; for (const o of Parade.sweep(g, ax, ay, bx, by)) {
+    const x = Parade.at(o), got = Vow.lantern(S.vow, o.k === 2, Math.random, id => typeof Unlocks === 'undefined' || Unlocks.open(S, id)), k = got && Object.keys(got)[0]; r.hop = 0;
+    r.fx.push({ kind: 'open', x, y: o.y, t: 0, l: .55, z: o.z, g: o.k === 2 }); prdSparks(r, x, o.y, o.k === 2 ? 14 : 8, o.k === 2 ? 200 : 130);
+    if (k) { WonderGear.bagAdd(S, k, got[k]); r.dirty = 1; artBitmap('forge-' + k); r.fx.push({ kind: 'item', id: k, n: got[k], x, y: o.y, t: 0, l: 1.25 }); prdGot(r, k, got[k]); wowSfx?.(o.k === 2 ? 'prism' : 'star'); if (S.vow.venue % 6 === 0) { save(); r.dirty = 0; } if (S.vow.venue === Vow.paradeCap) { save(); r.dirty = 0; toast('All ' + Vow.paradeCap + ' presents are yours. The rest is just for fun!'); wowSfx?.('levelup'); } } else wowSfx?.('pass');
+  }
+}
+function prdGot(r, k, n) {
+  r.got[k] = (r.got[k] || 0) + n; const N = $('#prdN'); if (N) N.textContent = S.vow.venue + '/' + Vow.paradeCap; const box = $('#prdG'); if (!box?.append) return; let el = box.querySelector('[data-k="' + k + '"]');
+  if (!el) { el = document.createElement('span'); el.dataset.k = k; el.innerHTML = bagIcon(k) + '<b></b>'; el.title = WonderGear.bagItemById[k]?.name || ''; box.append(el); box.hidden = false; } el.querySelector('b').textContent = fmt(r.got[k]);
+}
+function prdWish(i, own) {
+  const r = prdR; if (!r?.g) return; const w = Math.ceil(r.wishAt + Parade.herWish - r.g.t); if (w > 0) return toast('Your next wish in ' + w + ' s');
+  r.wishAt = r.g.t; r.say = { me: 1, text: own || Parade.wishes[i], t: r.g.t }; r.hop = 0; Parade.shake(r.g, 'me'); r.sec = -1;
+}
+function prdOwn() {
+  const ban = typeof chatBanNow === 'function' && chatBanNow(); if (ban) return chatBanToast(ban); const left = WonderGear.chatMuteLeft(S); if (left) return toast('Chat is paused for ' + chatMins(left) + ' for rude words.');
+  popup(`<div class="vp"><h2>My own words</h2><input id="prdI" class="prd-in" maxlength="36" placeholder="A wish for the pairs" autocomplete="off"><button class="vp-wide" onclick="prdOwnSend()">${denPlain}Send</button></div>`);
+}
+function prdOwnSend() {
+  const t = String($('#prdI')?.value || '').replace(/[<>]/g, '').trim().slice(0, 36); if (!t) return toast('Write something first.');
+  if (Profanity.bad(t)) { WonderGear.chatStrike(S); save(); return toast('Not sent: rude words are not allowed.'); } if (Profanity.contact(t)) return toast(Profanity.contactMsg); $('#modal').close(); prdWish(0, t);
+}
+function prdSay(c, r, x, y, text, al) { const f = r.W < 560 ? 13 : 15; c.globalAlpha = al; c.font = `800 ${f}px WonderRound,Arial,sans-serif`; const w = c.measureText(text).width + f * 1.6; x = Math.max(w / 2 + 6, Math.min(r.W - w / 2 - 6, x)); c.fillStyle = '#fffaf0'; c.strokeStyle = '#d9b46a'; c.lineWidth = 1.2; prdPill(c, x - w / 2, y - f * 2, w, f * 2); c.fillStyle = '#4a3626'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, x, y - f * .95); c.globalAlpha = 1; }
+function prdDraw(r) {
+  const c = r.c, g = r.g, t = g.t, gl = prdGlow(), im = artBitmap('parade-lanterns'), ok = im?.complete && im.naturalWidth; c.setTransform(r.q, 0, 0, r.q, 0, 0); c.clearRect(0, 0, r.W, r.H); c.imageSmoothingQuality = 'high';
+  const sx = Parade.shipX(g), bob = Math.sin(t * .8) * 4, sh = prdShip(r); if (sh) c.drawImage(sh, sx - r.sw / 2, r.sy + bob - r.up, r.sw, r.sh + r.up);
+  const name = (x, y, text, col, f) => { c.font = `800 ${f}px WonderRound,Arial,sans-serif`; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.lineWidth = 3; c.lineJoin = 'round'; c.strokeStyle = '#3a2652cc'; c.strokeText(text, x, y); c.fillStyle = col; c.fillText(text, x, y); };
+  const sp = prdSpots(r), f = r.W < 560 ? 12 : 14, order = r.guests.slice(0, sp.length).map((p, i) => i).sort((a, b) => sp[a][1] - sp[b][1]);
+  for (const i of order) { const [x, y, h] = sp[i]; if (!prdShots.has(nbLookKey(r.guests[i].look))) continue; c.fillStyle = 'rgba(58,40,70,.26)'; c.beginPath(); c.ellipse(x, y, h * .2, h * .05, 0, 0, 6.3); c.fill(); prdFig(c, r.guests[i].look, x, y, h, t); name(x, y - h - 7, r.guests[i].name + ' AI', '#fff', f); }
+  const me = r.mine < 0, mx = me ? r.W / 2 : sx + (PRD_SPOT[r.mine][0] - .5) * r.sw, my = me ? r.feet : r.sy + bob + PRD_SPOT[r.mine][1] * r.sh, mh = me ? r.fig : PRD_SPOT[r.mine][2] * r.sh * 1.38;
+  if (me) { const j = r.hop < .42 ? Math.sin(r.hop / .42 * Math.PI) * mh * .07 : 0; c.strokeStyle = '#ffdf8f'; c.lineWidth = 3; c.beginPath(); c.ellipse(mx, my, mh * .34, mh * .085, 0, 0, 6.3); c.stroke(); prdFig(c, prdMineOf(r), mx, my - j, mh, t); name(mx, my - mh - 9 - j, heroNm(), '#ffe9a8', f + 2); }
+  const s = r.say; if (s) { const a = t - s.t; if (a < 4.2) { const al = Math.min(1, a * 6, (4.2 - a) * 3), p = s.me ? [mx, my - mh] : sp[s.i] && [sp[s.i][0], sp[s.i][1] - sp[s.i][2]]; if (p) prdSay(c, r, p[0], p[1] - f - 13, s.text, al); } else r.say = null; }
+  if (ok) for (const o of g.l) { const x = Parade.at(o), z = g.B * o.z * Math.min(1, .3 + o.t * 1.6), G = z * (o.k === 2 ? 2.7 : 2.1), end = Math.min(1, (g.floor - o.y) / 26); c.globalAlpha = Math.max(0, end); c.drawImage(gl, x - G / 2, o.y - G / 2, G, G); c.save(); c.translate(x, o.y); c.rotate(Math.sin(o.t * 1.3 + o.a + .7) * .13); c.drawImage(im, o.k * 384, 0, 384, 384, -z / 2, -z / 2, z, z); c.restore(); } c.globalAlpha = 1;
+  for (const p of r.fx) { const u = p.t / p.l;
+    if (p.kind === 'open') { const z = g.B * p.z * (1 + u * .5); c.globalAlpha = 1 - u * u; const G = z * 3.2; c.drawImage(gl, p.x - G / 2, p.y - G / 2, G, G); if (ok) c.drawImage(im, 1152, 0, 384, 384, p.x - z / 2, p.y - z / 2, z, z); }
+    else if (p.kind === 'item') { const q = artBitmap('forge-' + p.id), z = g.B * .82 * Math.min(1, u * 6), y = p.y - g.B * .95 * (1 - Math.pow(1 - u, 3)) - 8; c.globalAlpha = Math.min(1, (1 - u) * 4); if (q?.complete && q.naturalWidth) c.drawImage(q, p.x - z / 2, y - z / 2, z, z); name(p.x + z * .5, y + z * .42, '+' + p.n, '#fff6d4', 18); }
+    else { c.globalAlpha = 1 - u; const z = p.s * 2.2 * (1 - u * .5); c.drawImage(gl, p.x + p.vx * p.t - z / 2, p.y + p.vy * p.t + 90 * p.t * p.t - z / 2, z, z); } } c.globalAlpha = 1;
+}
+function prdMineOf(r) { return r.me || (r.me = prdMine()); }
